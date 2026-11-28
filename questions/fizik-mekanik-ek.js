@@ -260,6 +260,26 @@
     ],
   });
 
+  add({
+    id: "fiz11-asansor-ip", topic: "kuvvet", grade: 11, level: 2,
+    vars: {
+      m: { values: [2, 4, 5, 10] },
+      a: { values: [1, 2, 2.5, 4] },
+      up: { values: [0, 1] },
+      fast: { values: [0, 1] },
+      dir: "if(up == fast, 1, -1)",
+      T: "m * (10 + dir * a)",
+    },
+    answer: "T",
+    unit: "N",
+    distractors: ["m * (10 - dir * a)", "m * 10", "m * a", "m * (10 + a) * 2"],
+    text: T(
+      "Bir asansörün tavanına bağlı hafif bir ipin ucunda {m} kg kütleli bir cisim asılıdır. Asansör {if:up|yukarı|aşağı} doğru giderken {a} m/s² büyüklüğündeki ivmeyle {if:fast|hızlanıyor|yavaşlıyor}. İpteki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+      "An object of mass {m} kg hangs from a light string tied to the ceiling of a lift. The lift is moving {if:up|up|down} and {if:fast|speeding up|slowing down} with an acceleration of magnitude {a} m/s². What is the tension in the string in N? (g = 10 m/s²)",
+      "Ein Körper der Masse {m} kg hängt an einem leichten Faden an der Decke eines Aufzugs. Der Aufzug fährt nach {if:up|oben|unten} und wird mit einer Beschleunigung vom Betrag {a} m/s² {if:fast|schneller|langsamer}. Wie groß ist die Fadenkraft in N? (g = 10 m/s²)",
+    ),
+  });
+
   // ===================== 11. SINIF · SERBEST DÜŞME =====================
 
   add({
@@ -342,6 +362,27 @@
       "Yatay zeminden, yatayla {ang}° açı yapacak biçimde {v0} m/s süratle atılan bir cisim, yörüngesinin tepe noktasından kaç m/s süratle geçer? (Hava direnci önemsiz)",
       "An object is launched from level ground at {v0} m/s at {ang}° above the horizontal. At what speed, in m/s, does it pass the highest point of its path? (Ignore air resistance)",
       "Ein Körper wird vom ebenen Boden mit {v0} m/s unter {ang}° zur Waagerechten abgeworfen. Mit welcher Geschwindigkeit in m/s durchläuft er den höchsten Punkt seiner Bahn? (Luftwiderstand vernachlässigbar)",
+    )),
+  });
+
+  add({
+    id: "fiz11-egik-atis-tepeden", topic: "atis", grade: 11, level: 3,
+    vars: {
+      s: { min: 1, max: 9 },
+      v0: "pick(s, 50, 50, 50, 50, 50, 50, 25, 25, 25)",
+      ang: "pick(s, 37, 37, 37, 53, 53, 53, 37, 37, 37)",
+      t: "pick(s, 7, 8, 10, 9, 10, 12, 4, 5, 6)",
+      sn: "if(ang == 37, 0.6, 0.8)", cs: "if(ang == 37, 0.8, 0.6)",
+      vx: "v0 * cs", vy: "v0 * sn",
+      H: "5 * t * t - vy * t",
+    },
+    answer: "vx * t",
+    unit: "m",
+    distractors: ["vx * 2 * vy / 10", "v0 * t", "vx * t / 2", "vx * (t - 2 * vy / 10)"],
+    text: withTrig(T(
+      "Yerden {H} m yükseklikteki bir uçurumun kenarından, yatayla yukarı doğru {ang}° açı yapacak biçimde {v0} m/s süratle bir taş atılıyor. Taş, uçurumun dibindeki yatay zemine düşüyor. Taşın düştüğü nokta, uçurumun dibinden yatayda kaç m uzaktadır? (Hava direnci önemsiz)",
+      "A stone is thrown from the edge of a cliff {H} m high at {v0} m/s, {ang}° above the horizontal. It lands on the level ground at the foot of the cliff. How far, in m, from the foot of the cliff does it land? (Ignore air resistance)",
+      "Von der Kante einer {H} m hohen Klippe wird ein Stein mit {v0} m/s unter {ang}° schräg nach oben geworfen. Er landet auf dem ebenen Boden am Fuß der Klippe. Wie weit in m vom Fuß der Klippe entfernt landet er? (Luftwiderstand vernachlässigbar)",
     )),
   });
 
@@ -816,6 +857,16 @@
       tr: ["Düşey ilk hızlar: v<sub>K,y</sub> = {vK} · sin{angK}° = {=vK*snK} m/s, v<sub>L,y</sub> = {vL} · sin{angL}° = {=vL*snL} m/s. Uçuş süresi t = 2·v<sub>y</sub> / g ve en büyük yükseklik h = v<sub>y</sub>² / 2g yalnız düşey ilk hıza bağlıdır.", "t<sub>K</sub> = {=2*vK*snK/10} s, h<sub>K</sub> = {=(vK*snK)^2/20} m; t<sub>L</sub> = {=2*vL*snL/10} s, h<sub>L</sub> = {=(vL*snL)^2/20} m.", "Menzil R = v<sub>0</sub>² · 2·sinθ·cosθ / g; 37° ve 53° için 2·sinθ·cosθ = 2 · 0,6 · 0,8 = 0,96 aynıdır. R<sub>K</sub> = {=vK*vK*0.96/10} m, R<sub>L</sub> = {=vL*vL*0.96/10} m.", "Açılar tümler olduğundan menzili yalnız ilk sürat belirler; I. yargı {if:vK > vL|doğrudur|yanlıştır}. II. yargı {if:vK * snK > vL * snL|doğrudur|yanlıştır}. Tepe noktasında sürat, hızın yatay bileşenidir: v<sub>K,x</sub> = {vK} · cos{angK}° = {=vK*snL} m/s, v<sub>L,x</sub> = {vL} · cos{angL}° = {=vL*snK} m/s; III. yargı {if:vL * snK > vK * snL|doğrudur|yanlıştır}."],
       en: ["Vertical initial velocities: v<sub>K,y</sub> = {vK} · sin{angK}° = {=vK*snK} m/s, v<sub>L,y</sub> = {vL} · sin{angL}° = {=vL*snL} m/s. Flight time t = 2·v<sub>y</sub> / g and maximum height h = v<sub>y</sub>² / 2g depend only on the vertical component.", "t<sub>K</sub> = {=2*vK*snK/10} s, h<sub>K</sub> = {=(vK*snK)^2/20} m; t<sub>L</sub> = {=2*vL*snL/10} s, h<sub>L</sub> = {=(vL*snL)^2/20} m.", "Range R = v<sub>0</sub>² · 2·sinθ·cosθ / g; for 37° and 53°, 2·sinθ·cosθ = 2 · 0.6 · 0.8 = 0.96 is the same. R<sub>K</sub> = {=vK*vK*0.96/10} m, R<sub>L</sub> = {=vL*vL*0.96/10} m.", "As the angles are complementary, only the launch speed decides the range; statement I is {if:vK > vL|true|false}. Statement II is {if:vK * snK > vL * snL|true|false}. At the top the speed is the horizontal component: v<sub>K,x</sub> = {vK} · cos{angK}° = {=vK*snL} m/s, v<sub>L,x</sub> = {vL} · cos{angL}° = {=vL*snK} m/s; statement III is {if:vL * snK > vK * snL|true|false}."],
       de: ["Senkrechte Anfangsgeschwindigkeiten: v<sub>K,y</sub> = {vK} · sin{angK}° = {=vK*snK} m/s, v<sub>L,y</sub> = {vL} · sin{angL}° = {=vL*snL} m/s. Flugzeit t = 2·v<sub>y</sub> / g und Gipfelhöhe h = v<sub>y</sub>² / 2g hängen nur von der senkrechten Komponente ab.", "t<sub>K</sub> = {=2*vK*snK/10} s, h<sub>K</sub> = {=(vK*snK)^2/20} m; t<sub>L</sub> = {=2*vL*snL/10} s, h<sub>L</sub> = {=(vL*snL)^2/20} m.", "Wurfweite R = v<sub>0</sub>² · 2·sinθ·cosθ / g; für 37° und 53° ist 2·sinθ·cosθ = 2 · 0,6 · 0,8 = 0,96 gleich. R<sub>K</sub> = {=vK*vK*0.96/10} m, R<sub>L</sub> = {=vL*vL*0.96/10} m.", "Da die Winkel sich zu 90° ergänzen, entscheidet nur die Abwurfgeschwindigkeit über die Wurfweite; Aussage I ist {if:vK > vL|richtig|falsch}. Aussage II ist {if:vK * snK > vL * snL|richtig|falsch}. Im höchsten Punkt ist die Geschwindigkeit die waagerechte Komponente: v<sub>K,x</sub> = {vK} · cos{angK}° = {=vK*snL} m/s, v<sub>L,x</sub> = {vL} · cos{angL}° = {=vL*snK} m/s; Aussage III ist {if:vL * snK > vK * snL|richtig|falsch}."],
+    },
+    "fiz11-asansor-ip": {
+      tr: ["İvmenin yönü: Asansör {if:up|yukarı|aşağı} giderken {if:fast|hızlandığı|yavaşladığı} için ivme {if:dir > 0|yukarı|aşağı} yöndedir. (Hızlanırken ivme hareket yönünde, yavaşlarken harekete zıttır.)", "Cisme ip gerilmesi T (yukarı) ve ağırlık m·g = {=m*10} N (aşağı) etki eder.", "{if:dir > 0|İvme yukarı: T − m·g = m·a → T = m·(g + a)|İvme aşağı: m·g − T = m·a → T = m·(g − a)}.", "T = {m} · (10 {if:dir > 0|+|−} {a}) = {T} N."],
+      en: ["Direction of the acceleration: the lift moves {if:up|up|down} and is {if:fast|speeding up|slowing down}, so the acceleration points {if:dir > 0|up|down}. (When speeding up the acceleration is along the motion, when slowing down it is opposite.)", "The tension T (up) and the weight m·g = {=m*10} N (down) act on the object.", "{if:dir > 0|Acceleration up: T − m·g = m·a → T = m·(g + a)|Acceleration down: m·g − T = m·a → T = m·(g − a)}.", "T = {m} · (10 {if:dir > 0|+|−} {a}) = {T} N."],
+      de: ["Richtung der Beschleunigung: Der Aufzug fährt nach {if:up|oben|unten} und wird {if:fast|schneller|langsamer}, also zeigt die Beschleunigung nach {if:dir > 0|oben|unten}. (Beim Schnellerwerden zeigt sie in Bewegungsrichtung, beim Abbremsen entgegen.)", "Auf den Körper wirken die Fadenkraft T (nach oben) und die Gewichtskraft m·g = {=m*10} N (nach unten).", "{if:dir > 0|Beschleunigung nach oben: T − m·g = m·a → T = m·(g + a)|Beschleunigung nach unten: m·g − T = m·a → T = m·(g − a)}.", "T = {m} · (10 {if:dir > 0|+|−} {a}) = {T} N."],
+    },
+    "fiz11-egik-atis-tepeden": {
+      tr: ["İlk hızın bileşenleri: yatay v<sub>x</sub> = {v0} · cos{ang}° = {vx} m/s, düşey (yukarı) v<sub>y</sub> = {v0} · sin{ang}° = {vy} m/s.", "Uçuş süresi düşey hareketten bulunur (yukarı yön pozitif, zemin −{H} m): −{H} = {vy}·t − 5·t² → 5t² − {vy}t − {H} = 0 → t = ({vy} + √({=vy*vy} + {=20*H})) / 10 = {t} s. Yatay hız ise sabittir.", "x = v<sub>x</sub> · t = {vx} · {t} = {=vx*t} m.", "Kontrol (düşey): {t} s sonra konum {vy} · {t} − 5 · {t}² = {=vy*t-5*t*t} m, yani atıldığı yerin {H} m altında (zemin) ✓."],
+      en: ["Components of the initial velocity: horizontal v<sub>x</sub> = {v0} · cos{ang}° = {vx} m/s, vertical (up) v<sub>y</sub> = {v0} · sin{ang}° = {vy} m/s.", "The flight time comes from the vertical motion (up positive, ground at −{H} m): −{H} = {vy}·t − 5·t² → 5t² − {vy}t − {H} = 0 → t = ({vy} + √({=vy*vy} + {=20*H})) / 10 = {t} s. The horizontal velocity is constant.", "x = v<sub>x</sub> · t = {vx} · {t} = {=vx*t} m.", "Check (vertical): after {t} s the height is {vy} · {t} − 5 · {t}² = {=vy*t-5*t*t} m, i.e. {H} m below the launch point (the ground) ✓."],
+      de: ["Komponenten der Anfangsgeschwindigkeit: waagerecht v<sub>x</sub> = {v0} · cos{ang}° = {vx} m/s, senkrecht (nach oben) v<sub>y</sub> = {v0} · sin{ang}° = {vy} m/s.", "Die Flugzeit folgt aus der senkrechten Bewegung (oben positiv, Boden bei −{H} m): −{H} = {vy}·t − 5·t² → 5t² − {vy}t − {H} = 0 → t = ({vy} + √({=vy*vy} + {=20*H})) / 10 = {t} s. Die waagerechte Geschwindigkeit ist konstant.", "x = v<sub>x</sub> · t = {vx} · {t} = {=vx*t} m.", "Kontrolle (senkrecht): Nach {t} s ist die Höhe {vy} · {t} − 5 · {t}² = {=vy*t-5*t*t} m, also {H} m unter dem Abwurfpunkt (Boden) ✓."],
     },
     "fiz11-asagi-atis-hiz": {
       tr: ["Aşağı atışta ivme g'dir ve ilk hız da aşağı yöndedir. Zamansız hız denklemi: v² = v<sub>0</sub>² + 2·g·h.", "v² = {=v0*v0} + 2 · 10 · {h} = {=v0*v0+20*h}.", "v = √{=v0*v0+20*h} = {=v0+10*t} m/s.", "Kontrol: düşüş süresi t = (v − v<sub>0</sub>) / g = {t} s."],

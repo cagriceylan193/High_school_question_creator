@@ -168,6 +168,8 @@ QB.curriculum({
   "fiz11-serbest-dusme-nsaniye": 11,
   "fiz11-serbest-dusme-iki-cisim": 11,
   "fiz11-atis-yargi": 11,
+  "fiz11-egik-atis-tepeden": 11,
+  "fiz11-asansor-ip": 11,
   "fiz11-asagi-atis-hiz": 11,
   "fiz11-yatay-atis-carpma": 11,
   "fiz11-egik-atis-tepe-hiz": 11,

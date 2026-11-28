@@ -95,6 +95,13 @@ const SOLVERS = {
   "fiz11-egik-duzlem-yukari": (s) => (s.F - s.m * G * SIN[s.ang] - s.k * s.m * G * COS[s.ang]) / s.m,
   "fiz11-masa-makara-surtunmeli": (s) => { const a = (s.m2 * G - s.k * s.m1 * G) / (s.m1 + s.m2); return s.m1 * (a + s.k * G); },
   "fiz11-cembersel-egimli-viraj": (s) => Math.sqrt(s.r * G * (SIN[s.ang] / COS[s.ang])),
+  "fiz11-asansor-ip": (s) => { const accUp = (s.up && s.fast) || (!s.up && !s.fast); return s.m * (G + (accUp ? s.a : -s.a)); },
+  "fiz11-egik-atis-tepeden": (s) => {
+    // yerden yüksekliği H olan noktadan atış: H + vy·t − 5t² = 0 denkleminin pozitif kökü
+    const vy = s.v0 * SIN[s.ang], vx = s.v0 * COS[s.ang];
+    const t = (vy + Math.sqrt(vy * vy + 2 * G * s.H)) / G;
+    return vx * t;
+  },
   "fiz11-serbest-dusme-nsaniye": (s) => 0.5 * G * s.n ** 2 - 0.5 * G * (s.n - 1) ** 2,
   "fiz11-serbest-dusme-iki-cisim": (s) => 0.5 * G * (s.t + s.d) ** 2 - 0.5 * G * s.t ** 2,
   "fiz11-asagi-atis-hiz": (s) => Math.sqrt(s.v0 * s.v0 + 2 * G * s.h),
