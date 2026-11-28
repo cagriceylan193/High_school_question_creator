@@ -1,0 +1,540 @@
+// FİZİK · Mekanik ek şablonlar (Maarif 2026)
+//   11. sınıf: limit hız (FİZ.11.1.8), statik/kinetik sürtünme (11.1.6–7), Newton yasaları (11.1.4–5),
+//              atışlar (11.1.3), düzgün çembersel hareket (11.1.9–10)
+//   10. sınıf: iş, güç ve mekanik enerji (FİZ.10.2.1–10.2.4)
+// Tüm sorular, metinler ve şekiller bu proje için özgün olarak yazılmıştır (MEB/ÖSYM sorularından
+// alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bunların çoğunu bağımsız olarak
+// yeniden hesaplar. Adım adım çözümler bu dosyanın sonundaki QB.solve bloğundadır.  g = 10 m/s².
+(function () {
+  "use strict";
+  const T = (tr, en, de) => ({ tr, en, de });
+  const add = (t) => QB.add({ subject: "fizik", ...t });
+  const V = (q, right, wrong, why) => ({ q, right, wrong, why });
+  const TRIG = T(
+    "(sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8; g = 10 m/s²)",
+    "(sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8; g = 10 m/s²)",
+    "(sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8; g = 10 m/s²)",
+  );
+  const withTrig = (t) => ({ tr: t.tr + " " + TRIG.tr, en: t.en + " " + TRIG.en, de: t.de + " " + TRIG.de });
+
+  // ===================== 11. SINIF · LİMİT HIZ =====================
+
+  add({
+    id: "fiz11-limit-hiz-kutle", topic: "kuvvet", grade: 11, level: 2,
+    vars: {
+      vK: { values: [6, 8, 10, 12, 15, 20] },
+      s: { values: [1, 2, 3] },
+      n: "pick(s, 4, 9, 16)",
+      r: "pick(s, 2, 3, 4)",
+    },
+    answer: "vK * r",
+    unit: "m/s",
+    distractors: ["vK * n", "vK / r", "vK", "vK / n"],
+    text: T(
+      "Biçimleri ve büyüklükleri aynı olan K ve L topları çok yüksekten bırakılıyor. Toplara etki eden hava direnci kuvveti F = k·v² bağıntısıyla veriliyor (k iki top için aynı). K topunun limit hızı {vK} m/s, L topunun kütlesi ise K'nin kütlesinin {n} katıdır. L topunun limit hızı kaç m/s'dir?",
+      "Balls K and L have the same shape and size and are dropped from a great height. The air resistance on them is F = k·v², with the same k for both balls. The terminal velocity of K is {vK} m/s, and the mass of L is {n} times the mass of K. What is the terminal velocity of L in m/s?",
+      "Die Kugeln K und L haben dieselbe Form und Größe und werden aus großer Höhe fallen gelassen. Für den Luftwiderstand gilt F = k·v² (k ist für beide Kugeln gleich). Die Grenzgeschwindigkeit von K beträgt {vK} m/s, die Masse von L ist {n}-mal so groß wie die von K. Wie groß ist die Grenzgeschwindigkeit von L in m/s?",
+    ),
+  });
+
+  add({
+    id: "fiz11-limit-hiz-ivme", topic: "kuvvet", grade: 11, level: 3,
+    vars: {
+      vL: { values: [40, 50, 60] },
+      s: { values: [1, 2, 3, 4, 5] },
+      q: "pick(s, 0.5, 0.2, 0.4, 0.6, 0.8)",
+      v: "q * vL",
+      a: "10 * (1 - q * q)",
+    },
+    answer: "a",
+    unit: "m/s²",
+    distractors: ["10 * (1 - q)", "10 * q * q", "10", "10 * (1 - q) * (1 - q)"],
+    text: T(
+      "Paraşütünü henüz açmamış bir paraşütçü düşey doğrultuda aşağı doğru hızlanarak düşüyor. Paraşütçüye etki eden hava direnci kuvveti süratinin karesiyle orantılıdır (F = k·v²) ve paraşütçünün limit hızı {vL} m/s'dir. Paraşütçünün sürati {v} m/s olduğu anda ivmesinin büyüklüğü kaç m/s²'dir? (g = 10 m/s²)",
+      "A skydiver who has not yet opened the parachute is falling vertically and speeding up. The air resistance is proportional to the square of the speed (F = k·v²), and the skydiver's terminal velocity is {vL} m/s. What is the magnitude of the skydiver's acceleration at the moment the speed is {v} m/s? (g = 10 m/s²)",
+      "Ein Fallschirmspringer mit noch geschlossenem Schirm fällt senkrecht nach unten und wird schneller. Der Luftwiderstand ist proportional zum Quadrat der Geschwindigkeit (F = k·v²); die Grenzgeschwindigkeit beträgt {vL} m/s. Wie groß ist seine Beschleunigung in dem Moment, in dem er {v} m/s schnell ist? (g = 10 m/s²)",
+    ),
+  });
+
+  add({
+    id: "fiz11-kavram-limit-hiz", topic: "kuvvet", grade: 11, level: 2,
+    bank: [
+      V(T("Havada düşen bir cisim limit hıza ulaştığında aşağıdakilerden hangisi doğrudur?", "When an object falling through air reaches its terminal velocity, which statement is true?", "Was gilt, wenn ein in Luft fallender Körper seine Grenzgeschwindigkeit erreicht hat?"),
+        T("Cisme etki eden net kuvvet sıfırdır ve sürati sabit kalır", "The net force on it is zero and its speed stays constant", "Die resultierende Kraft ist null, die Geschwindigkeit bleibt konstant"),
+        [T("Cismin ivmesi g'ye eşittir", "Its acceleration equals g", "Seine Beschleunigung ist g"), T("Hava direnci kuvveti sıfırdır", "The air resistance is zero", "Der Luftwiderstand ist null"), T("Hava direnci ağırlıktan büyüktür ve cisim yavaşlar", "The air resistance is larger than the weight and it slows down", "Der Luftwiderstand ist größer als die Gewichtskraft, der Körper wird langsamer"), T("Cismin sürati artmaya devam eder", "Its speed keeps increasing", "Seine Geschwindigkeit nimmt weiter zu"), T("Cismin ağırlığı sıfır olur", "Its weight becomes zero", "Seine Gewichtskraft wird null")],
+        T("Sürat arttıkça hava direnci de artar. Hava direnci ağırlığa eşit olduğunda net kuvvet, dolayısıyla ivme sıfır olur; cisim bu andan sonra sabit süratle (limit hızla) düşer. Ağırlık ve hava direnci sıfır değildir, birbirini dengeler.",
+          "As the speed increases, so does the air resistance. When the air resistance equals the weight, the net force and therefore the acceleration are zero; from then on the object falls at constant speed (terminal velocity). Weight and air resistance are not zero; they balance each other.",
+          "Mit wachsender Geschwindigkeit wächst der Luftwiderstand. Ist er so groß wie die Gewichtskraft, sind resultierende Kraft und Beschleunigung null; der Körper fällt dann mit konstanter Geschwindigkeit (Grenzgeschwindigkeit). Gewichtskraft und Luftwiderstand sind nicht null, sie heben sich auf.")),
+      V(T("Aynı maddeden yapılmış, biri diğerinden büyük iki dolu küre çok yüksekten bırakılıyor. Hava direnci önemli olduğuna göre aşağıdakilerden hangisi doğrudur?", "Two solid spheres made of the same material, one larger than the other, are dropped from a great height. Air resistance is important. Which statement is true?", "Zwei Vollkugeln aus demselben Material, eine größer als die andere, werden aus großer Höhe fallen gelassen. Der Luftwiderstand ist nicht vernachlässigbar. Was gilt?"),
+        T("Büyük kürenin limit hızı daha büyüktür", "The larger sphere has the larger terminal velocity", "Die größere Kugel hat die größere Grenzgeschwindigkeit"),
+        [T("İki kürenin limit hızı eşittir", "Both spheres have the same terminal velocity", "Beide Kugeln haben dieselbe Grenzgeschwindigkeit"), T("Küçük kürenin limit hızı daha büyüktür", "The smaller sphere has the larger terminal velocity", "Die kleinere Kugel hat die größere Grenzgeschwindigkeit"), T("Limit hız yalnızca bırakılma yüksekliğine bağlıdır", "The terminal velocity depends only on the drop height", "Die Grenzgeschwindigkeit hängt nur von der Fallhöhe ab"), T("Kürelerin hiçbiri limit hıza ulaşamaz", "Neither sphere can reach a terminal velocity", "Keine der Kugeln erreicht eine Grenzgeschwindigkeit"), T("Büyük küreye etki eden hava direnci daha küçüktür", "The air resistance on the larger sphere is smaller", "Der Luftwiderstand auf die größere Kugel ist kleiner")],
+        T("Hava direnci kesit alanıyla (r² ile), ağırlık ise hacimle (r³ ile) artar. Limit hızda k·A·v² = m·g olduğundan v² ∝ m / A ∝ r³ / r² = r bulunur: büyük kürenin limit hızı daha büyüktür. Büyük yağmur damlalarının küçüklerden hızlı düşmesi de bu yüzdendir.",
+          "Air resistance grows with the cross-sectional area (with r²), the weight with the volume (with r³). At terminal velocity k·A·v² = m·g, so v² ∝ m / A ∝ r³ / r² = r: the larger sphere has the larger terminal velocity. This is also why big raindrops fall faster than small ones.",
+          "Der Luftwiderstand wächst mit der Querschnittsfläche (mit r²), die Gewichtskraft mit dem Volumen (mit r³). Bei der Grenzgeschwindigkeit gilt k·A·v² = m·g, also v² ∝ m / A ∝ r³ / r² = r: Die größere Kugel ist schneller. Deshalb fallen große Regentropfen schneller als kleine.")),
+      V(T("Paraşütçü paraşütünü açtığında limit hızı küçülür. Bunun temel nedeni aşağıdakilerden hangisidir?", "When a skydiver opens the parachute, the terminal velocity becomes smaller. What is the main reason?", "Öffnet ein Fallschirmspringer den Schirm, wird die Grenzgeschwindigkeit kleiner. Was ist der Hauptgrund?"),
+        T("Havaya dik kesit alanı büyür, aynı süratte hava direnci artar", "The cross-sectional area facing the air grows, so the air resistance at the same speed increases", "Die Querschnittsfläche wird größer, der Luftwiderstand bei gleicher Geschwindigkeit steigt"),
+        [T("Paraşütçünün kütlesi azalır", "The skydiver's mass decreases", "Die Masse des Springers nimmt ab"), T("Yer çekimi ivmesi küçülür", "The gravitational acceleration decreases", "Die Fallbeschleunigung wird kleiner"), T("Paraşütçünün ağırlığı artar", "The skydiver's weight increases", "Die Gewichtskraft des Springers nimmt zu"), T("Havanın kaldırma kuvveti ağırlıktan büyük olur", "The buoyant force of the air becomes larger than the weight", "Der Auftrieb der Luft wird größer als die Gewichtskraft"), T("Hava direnci artık süratten bağımsız olur", "The air resistance no longer depends on speed", "Der Luftwiderstand hängt nicht mehr von der Geschwindigkeit ab")],
+        T("Hava direnci F = k·A·v² biçimindedir; A havaya dik kesit alanıdır. Paraşüt açılınca A çok büyür. Ağırlığı dengeleyen sürat, yani limit hız v<sub>L</sub> = √(m·g / (k·A)) küçülür; kütle ve g değişmez.",
+          "Air resistance has the form F = k·A·v², where A is the cross-sectional area facing the air. Opening the parachute makes A much larger. The speed at which the air resistance balances the weight, the terminal velocity v<sub>L</sub> = √(m·g / (k·A)), becomes smaller; mass and g do not change.",
+          "Der Luftwiderstand hat die Form F = k·A·v² mit der Querschnittsfläche A. Mit geöffnetem Schirm wird A viel größer. Die Geschwindigkeit, bei der der Luftwiderstand die Gewichtskraft ausgleicht, also v<sub>L</sub> = √(m·g / (k·A)), wird kleiner; Masse und g ändern sich nicht.")),
+    ],
+  });
+
+  // ===================== 11. SINIF · SÜRTÜNME VE NEWTON YASALARI =====================
+
+  add({
+    id: "fiz11-surtunme-statik", topic: "kuvvet", grade: 11, level: 2,
+    vars: {
+      m: { values: [2, 4, 5, 10] },
+      ms: { values: [0.4, 0.5, 0.6] },
+      mk: { values: [0.2, 0.25, 0.3] },
+      F: { values: [5, 10, 15, 20, 25, 30, 40, 50] },
+      fmax: "ms * m * 10",
+      fk: "mk * m * 10",
+    },
+    where: "abs(F - fmax) > 0.001",
+    answer: "if(F < fmax, F, fk)",
+    unit: "N",
+    distractors: ["fmax", "fk", "if(F < fmax, fk, F)", "m * 10"],
+    text: T(
+      "Yatay zeminde duran {m} kg kütleli bir kutuya {F} N büyüklüğünde yatay bir kuvvet uygulanıyor. Kutu ile zemin arasındaki statik sürtünme katsayısı {ms}, kinetik sürtünme katsayısı {mk} olduğuna göre kutuya etki eden sürtünme kuvvetinin büyüklüğü kaç N'dir? (g = 10 m/s²)",
+      "A horizontal force of {F} N is applied to a {m} kg box resting on a horizontal floor. The coefficient of static friction between the box and the floor is {ms} and the coefficient of kinetic friction is {mk}. What is the magnitude of the friction force on the box in N? (g = 10 m/s²)",
+      "Auf eine Kiste der Masse {m} kg, die auf einem waagerechten Boden steht, wirkt eine waagerechte Kraft von {F} N. Die Haftreibungszahl zwischen Kiste und Boden ist {ms}, die Gleitreibungszahl {mk}. Wie groß ist die Reibungskraft auf die Kiste in N? (g = 10 m/s²)",
+    ),
+  });
+
+  add({
+    id: "fiz11-surtunme-acili-cekme", topic: "kuvvet", grade: 11, level: 3,
+    vars: {
+      s: { values: [1, 2] },
+      ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)",
+      m: { values: [2, 4, 5, 10] },
+      F: { values: [10, 20, 25, 40, 50] },
+      k: { values: [0.1, 0.2, 0.25, 0.5] },
+      N: "m * 10 - F * sn",
+      a: "(F * cs - k * N) / m",
+    },
+    where: ["N > 0", "a > 0", "abs(a * 10 - round(a * 10)) < 0.000001"],
+    answer: "a",
+    unit: "m/s²",
+    distractors: ["abs(F * cs - k * m * 10) / m", "abs(F - k * m * 10) / m", "abs(F * cs - k * (m * 10 + F * sn)) / m", "F * cs / m"],
+    text: withTrig(T(
+      "Kütlesi {m} kg olan bir kutu, yatayla {ang}° açı yapan {F} N büyüklüğündeki bir kuvvetle yatay zeminde şekildeki gibi çekiliyor. Kutu ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutunun ivmesi kaç m/s²'dir?",
+      "A {m} kg box is pulled along a horizontal floor by a {F} N force at {ang}° above the horizontal, as shown. The coefficient of kinetic friction between the box and the floor is {k}. What is the acceleration of the box in m/s²?",
+      "Eine Kiste der Masse {m} kg wird wie abgebildet mit einer Kraft von {F} N, die mit der Waagerechten einen Winkel von {ang}° bildet, über einen waagerechten Boden gezogen. Die Gleitreibungszahl ist {k}. Wie groß ist die Beschleunigung der Kiste in m/s²?",
+    )),
+    figure: (v, f) => {
+      const s = f.svg(320, 150);
+      const y = 120, x = 90, w = 80, h = 50;
+      const rad = (v.ang * Math.PI) / 180, L = 95;
+      const x0 = x + w, y0 = y - h / 2;
+      s.add(
+        f.ground(10, 310, y),
+        f.box(x, y - h, w, h, f.$("m") + " kg"),
+        f.arrow(x0, y0, x0 + L * Math.cos(rad), y0 - L * Math.sin(rad), "acc"),
+        f.dashed(x0, y0, x0 + 80, y0),
+        f.path(`M ${x0 + 30} ${y0} A 30 30 0 0 0 ${x0 + 30 * Math.cos(rad)} ${y0 - 30 * Math.sin(rad)}`, "thin"),
+        f.text(x0 + 44, y0 - 12, f.$("ang") + "°", { cls: "mut" }),
+        f.text(x0 + L * Math.cos(rad) + 6, y0 - L * Math.sin(rad) - 10, "F = " + f.$("F") + " N", { a: "start" }),
+        f.text(x + w / 2, y + 22, "k = " + f.$("k"), { cls: "mut" }),
+      );
+      return s;
+    },
+  });
+
+  add({
+    id: "fiz11-ip-gerilme-surtunmeli", topic: "kuvvet", grade: 11, level: 3,
+    vars: {
+      m1: { min: 1, max: 6 },
+      m2: { min: 1, max: 6 },
+      k: { values: [0.1, 0.2, 0.25, 0.5] },
+      F: { values: [20, 24, 30, 36, 40, 48, 60] },
+      a: "(F - k * (m1 + m2) * 10) / (m1 + m2)",
+      T: "F * m1 / (m1 + m2)",
+    },
+    where: ["a > 0", "abs(T * 10 - round(T * 10)) < 0.000001", "abs(a * 100 - round(a * 100)) < 0.000001"],
+    answer: "T",
+    unit: "N",
+    distractors: ["F", "F * m2 / (m1 + m2)", "m1 * a", "F - k * m2 * 10"],
+    text: T(
+      "Yatay zemindeki {m1} kg kütleli K ve {m2} kg kütleli L blokları hafif bir iple birbirine bağlıdır. L bloğu {F} N büyüklüğündeki yatay bir kuvvetle şekildeki gibi çekiliyor. Her iki blok ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre ipteki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+      "Blocks K ({m1} kg) and L ({m2} kg) on a horizontal floor are joined by a light rope. Block L is pulled by a horizontal force of {F} N as shown. The coefficient of kinetic friction between each block and the floor is {k}. What is the tension in the rope in N? (g = 10 m/s²)",
+      "Die Klötze K ({m1} kg) und L ({m2} kg) auf einem waagerechten Boden sind durch ein leichtes Seil verbunden. L wird wie abgebildet mit einer waagerechten Kraft von {F} N gezogen. Die Gleitreibungszahl zwischen jedem Klotz und dem Boden ist {k}. Wie groß ist die Seilkraft in N? (g = 10 m/s²)",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(340, 120);
+      const y = 90, h = 44, w1 = 40 + v.m1 * 7, w2 = 40 + v.m2 * 7, x1 = 20, x2 = x1 + w1 + 60;
+      s.add(
+        f.ground(10, 330, y),
+        f.box(x1, y - h, w1, h, "K"), f.box(x2, y - h, w2, h, "L"),
+        f.line(x1 + w1, y - h / 2, x2, y - h / 2),
+        f.text(x1 + w1 / 2, y - h - 12, f.$("m1") + " kg", { cls: "mut" }),
+        f.text(x2 + w2 / 2, y - h - 12, f.$("m2") + " kg", { cls: "mut" }),
+        f.arrow(x2 + w2, y - h / 2, Math.min(x2 + w2 + 60, 335), y - h / 2, "acc"),
+        f.text(Math.min(x2 + w2 + 30, 305), y - h / 2 - 14, "F = " + f.$("F") + " N"),
+      );
+      return s;
+    },
+  });
+
+  // ===================== 11. SINIF · ATIŞLAR =====================
+
+  add({
+    id: "fiz11-asagi-atis-hiz", topic: "atis", grade: 11, level: 2,
+    vars: {
+      v0: { values: [5, 10, 15, 20] },
+      t: { values: [1, 2, 3, 4] },
+      h: "v0 * t + 5 * t * t",
+    },
+    answer: "v0 + 10 * t",
+    unit: "m/s",
+    distractors: ["sqrt(20 * h)", "v0 + sqrt(20 * h)", "10 * t", "sqrt(v0 * v0 + 10 * h)"],
+    text: T(
+      "Yerden {h} m yükseklikten düşey doğrultuda aşağı doğru {v0} m/s süratle atılan bir top yere kaç m/s süratle çarpar? (Hava direnci önemsiz, g = 10 m/s²)",
+      "A ball is thrown vertically downwards at {v0} m/s from a height of {h} m. At what speed, in m/s, does it hit the ground? (Ignore air resistance, g = 10 m/s²)",
+      "Ein Ball wird aus {h} m Höhe mit {v0} m/s senkrecht nach unten geworfen. Mit welcher Geschwindigkeit in m/s trifft er auf den Boden? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
+    ),
+  });
+
+  add({
+    id: "fiz11-yatay-atis-carpma", topic: "atis", grade: 11, level: 3,
+    vars: {
+      s: { values: [1, 2, 3, 4, 5, 6, 7, 8] },
+      t: "pick(s, 2, 4, 3, 1, 2, 3, 4, 2)",
+      v0: "pick(s, 15, 30, 40, 24, 21, 16, 9, 48)",
+      h: "5 * t * t",
+    },
+    answer: "sqrt(v0 * v0 + 100 * t * t)",
+    unit: "m/s",
+    distractors: ["v0 + 10 * t", "10 * t", "v0", "sqrt(v0 * v0 + 10 * h)"],
+    text: T(
+      "Yerden {h} m yükseklikten {v0} m/s süratle yatay olarak atılan bir cisim yere kaç m/s süratle çarpar? (Hava direnci önemsiz, g = 10 m/s²)",
+      "An object is thrown horizontally at {v0} m/s from a height of {h} m. At what speed, in m/s, does it hit the ground? (Ignore air resistance, g = 10 m/s²)",
+      "Ein Körper wird aus {h} m Höhe mit {v0} m/s waagerecht geworfen. Mit welcher Geschwindigkeit in m/s trifft er auf den Boden? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
+    ),
+  });
+
+  add({
+    id: "fiz11-egik-atis-tepe-hiz", topic: "atis", grade: 11, level: 2,
+    vars: {
+      s: { values: [1, 2] },
+      ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)",
+      v0: { values: [10, 20, 25, 30, 40, 50] },
+    },
+    answer: "v0 * cs",
+    unit: "m/s",
+    distractors: ["0", "v0", "v0 * sn", "v0 / 2"],
+    text: withTrig(T(
+      "Yatay zeminden, yatayla {ang}° açı yapacak biçimde {v0} m/s süratle atılan bir cisim, yörüngesinin tepe noktasından kaç m/s süratle geçer? (Hava direnci önemsiz)",
+      "An object is launched from level ground at {v0} m/s at {ang}° above the horizontal. At what speed, in m/s, does it pass the highest point of its path? (Ignore air resistance)",
+      "Ein Körper wird vom ebenen Boden mit {v0} m/s unter {ang}° zur Waagerechten abgeworfen. Mit welcher Geschwindigkeit in m/s durchläuft er den höchsten Punkt seiner Bahn? (Luftwiderstand vernachlässigbar)",
+    )),
+  });
+
+  // ===================== 11. SINIF · DÜZGÜN ÇEMBERSEL HAREKET =====================
+
+  add({
+    id: "fiz11-cembersel-cizgisel-hiz", topic: "cembersel", grade: 12, level: 1,
+    vars: {
+      r: { values: [0.2, 0.3, 0.5, 1, 2] },
+      n: { values: [2, 5, 10, 20, 30, 60] },
+      t: { values: [1, 2, 5, 10, 20, 60] },
+      f: "n / t",
+      v: "2 * 3 * r * n / t",
+    },
+    where: ["abs(v * 100 - round(v * 100)) < 0.000001", "abs(f * 100 - round(f * 100)) < 0.000001", "f <= 10"],
+    answer: "v",
+    unit: "m/s",
+    distractors: ["3 * r * n / t", "2 * 3 * r * t / n", "2 * 3 * n / t", "r * n / t"],
+    text: T(
+      "Yarıçapı {r} m olan bir çember üzerinde düzgün çembersel hareket yapan bir cisim {t} saniyede {n} tur atıyor. Cismin çizgisel sürati kaç m/s'dir? (π = 3)",
+      "An object in uniform circular motion on a circle of radius {r} m makes {n} revolutions in {t} seconds. What is its linear speed in m/s? (π = 3)",
+      "Ein Körper bewegt sich gleichförmig auf einem Kreis mit dem Radius {r} m und macht in {t} Sekunden {n} Umläufe. Wie groß ist seine Bahngeschwindigkeit in m/s? (π = 3)",
+    ),
+  });
+
+  add({
+    id: "fiz11-cembersel-viraj", topic: "cembersel", grade: 12, level: 2,
+    vars: {
+      mu: { values: [0.2, 0.4, 0.5, 0.8] },
+      r: { values: [20, 40, 45, 50, 80, 90, 100, 125, 160, 180, 200, 250, 320] },
+      v: "sqrt(mu * 10 * r)",
+    },
+    where: "abs(v - round(v)) < 0.000001",
+    answer: "v",
+    unit: "m/s",
+    distractors: ["mu * 10 * r", "sqrt(10 * r)", "v / 2", "2 * v"],
+    text: T(
+      "Yatay ve düz bir virajın yarıçapı {r} m'dir. Lastiklerle yol arasındaki statik sürtünme katsayısı {mu} olduğuna göre bir otomobil bu virajı kaymadan en fazla kaç m/s süratle dönebilir? (g = 10 m/s²)",
+      "A flat, horizontal bend has a radius of {r} m. The coefficient of static friction between the tyres and the road is {mu}. What is the maximum speed, in m/s, at which a car can take the bend without skidding? (g = 10 m/s²)",
+      "Eine ebene, waagerechte Kurve hat den Radius {r} m. Die Haftreibungszahl zwischen Reifen und Straße ist {mu}. Mit welcher Höchstgeschwindigkeit in m/s kann ein Auto die Kurve durchfahren, ohne zu rutschen? (g = 10 m/s²)",
+    ),
+  });
+
+  add({
+    id: "fiz11-cembersel-dusey-ip", topic: "cembersel", grade: 12, level: 3,
+    vars: {
+      m: { values: [0.2, 0.5, 1, 2] },
+      r: { values: [0.5, 0.8, 1, 1.6, 2] },
+      v: { values: [2, 3, 4, 5, 6, 8] },
+      top: { values: [0, 1] },
+      Fm: "m * v * v / r",
+      T: "Fm + if(top, -10, 10) * m",
+    },
+    where: ["T > 0", "abs(T * 10 - round(T * 10)) < 0.000001"],
+    answer: "T",
+    unit: "N",
+    distractors: ["Fm", "abs(Fm + if(top, 10, -10) * m)", "m * 10", "2 * Fm"],
+    text: T(
+      "Kütlesi {m} kg olan küçük bir top, {r} m uzunluğundaki hafif bir ipin ucunda düşey düzlemde çembersel hareket yapıyor. Top, çemberin {if:top|en üst|en alt} noktasından {v} m/s süratle geçtiği anda ipteki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+      "A small ball of mass {m} kg moves in a vertical circle on the end of a light string {r} m long. What is the tension in the string, in N, when the ball passes the {if:top|highest|lowest} point of the circle at {v} m/s? (g = 10 m/s²)",
+      "Eine kleine Kugel der Masse {m} kg bewegt sich an einem leichten, {r} m langen Faden auf einem senkrechten Kreis. Wie groß ist die Fadenkraft in N, wenn die Kugel den {if:top|höchsten|tiefsten} Punkt des Kreises mit {v} m/s durchläuft? (g = 10 m/s²)",
+    ),
+  });
+
+  add({
+    id: "fiz11-cembersel-tumsek", topic: "cembersel", grade: 12, level: 2,
+    vars: {
+      m: { values: [800, 1000, 1200, 1500] },
+      r: { values: [20, 40, 50, 80, 100] },
+      v: { values: [5, 10, 12, 15, 20] },
+      N: "m * (10 - v * v / r)",
+    },
+    where: ["N > 0", "abs(N - round(N)) < 0.000001"],
+    answer: "N",
+    unit: "N",
+    distractors: ["m * 10", "m * (10 + v * v / r)", "m * v * v / r", "m * 5"],
+    text: T(
+      "Kütlesi {m} kg olan bir otomobil, düşey kesiti {r} m yarıçaplı bir çember yayı biçimindeki tümseğin tepesinden {v} m/s süratle geçiyor. Bu anda yolun otomobile uyguladığı tepki kuvveti kaç N'dir? (g = 10 m/s²)",
+      "A car of mass {m} kg drives over the top of a hump whose vertical cross-section is a circular arc of radius {r} m, at a speed of {v} m/s. What is the normal force of the road on the car at that moment, in N? (g = 10 m/s²)",
+      "Ein Auto der Masse {m} kg fährt mit {v} m/s über die Kuppe eines Hügels, dessen senkrechter Querschnitt ein Kreisbogen mit dem Radius {r} m ist. Wie groß ist in diesem Moment die Normalkraft der Straße auf das Auto in N? (g = 10 m/s²)",
+    ),
+  });
+
+  // ===================== 10. SINIF · İŞ, GÜÇ, MEKANİK ENERJİ =====================
+
+  add({
+    id: "fiz10-guc-vinc", topic: "enerji", grade: 9, level: 1,
+    vars: {
+      m: { values: [50, 100, 200, 300, 500] },
+      h: { values: [4, 5, 10, 12, 15, 20] },
+      t: { values: [5, 10, 20, 25, 40, 50] },
+      P: "m * 10 * h / t",
+    },
+    where: "abs(P - round(P)) < 0.000001",
+    answer: "P",
+    unit: "W",
+    distractors: ["m * h / t", "m * 10 * h", "m * 10 * h / (2 * t)", "m * 10 / t"],
+    text: T(
+      "Bir vinç, {m} kg kütleli bir yükü {t} saniyede sabit süratle {h} m yukarı çıkarıyor. Vincin bu sırada yüke aktardığı güç kaç W'tır? (g = 10 m/s²)",
+      "A crane lifts a load of mass {m} kg at constant speed through {h} m in {t} seconds. What power, in W, does the crane deliver to the load? (g = 10 m/s²)",
+      "Ein Kran hebt eine Last der Masse {m} kg in {t} Sekunden mit konstanter Geschwindigkeit {h} m hoch. Welche Leistung in W überträgt der Kran dabei auf die Last? (g = 10 m/s²)",
+    ),
+  });
+
+  add({
+    id: "fiz10-guc-kuvvet-hiz", topic: "enerji", grade: 9, level: 2,
+    vars: {
+      P: { values: [20, 30, 40, 50, 60, 80] },
+      v: { values: [10, 15, 20, 25, 30] },
+      F: "P * 1000 / v",
+    },
+    where: "abs(F - round(F)) < 0.000001",
+    answer: "F",
+    unit: "N",
+    distractors: ["P * 1000 * v / 100", "P * 100 / v", "P * 1000", "F * 2"],
+    text: T(
+      "Bir otomobil düz ve yatay bir yolda {v} m/s sabit süratle gidiyor. Motorun bu sırada verdiği güç {P} kW olduğuna göre otomobile hareket yönüne zıt etki eden toplam direnç kuvveti (sürtünme ve hava direnci) kaç N'dir?",
+      "A car travels along a straight, level road at a constant speed of {v} m/s. The engine is delivering {P} kW. What is the total resistive force (friction and air resistance) acting against the motion, in N?",
+      "Ein Auto fährt auf einer geraden, ebenen Straße mit der konstanten Geschwindigkeit {v} m/s. Der Motor gibt dabei {P} kW ab. Wie groß ist die gesamte bremsende Kraft (Reibung und Luftwiderstand) in N?",
+    ),
+  });
+
+  add({
+    id: "fiz10-is-fx-grafik", topic: "enerji", grade: 9, level: 2,
+    vars: {
+      F0: { values: [10, 20, 30, 40, 50] },
+      x1: { values: [2, 3, 4, 5] },
+      d: { values: [2, 4, 6] },
+      x2: "x1 + d",
+      W: "F0 * x1 + F0 * d / 2",
+    },
+    answer: "W",
+    unit: "J",
+    distractors: ["F0 * x2", "F0 * x1", "F0 * x2 / 2", "F0 * d / 2"],
+    text: T(
+      "Sürtünmesiz yatay bir zeminde duran bir kutuya hareket doğrultusunda etki eden kuvvetin konuma bağlı grafiği şekildeki gibidir. Kuvvetin 0–{x2} m aralığında kutu üzerinde yaptığı iş kaç J'dür?",
+      "The graph shows the force acting on a box along its direction of motion on a frictionless horizontal floor, as a function of position. How much work, in J, does the force do on the box between 0 and {x2} m?",
+      "Das Diagramm zeigt die Kraft in Bewegungsrichtung auf eine Kiste auf einem reibungsfreien, waagerechten Boden in Abhängigkeit vom Ort. Wie viel Arbeit in J verrichtet die Kraft zwischen 0 und {x2} m an der Kiste?",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(320, 210);
+      s.add(f.graph({
+        x: 50, y: 30, w: 220, h: 140, xmax: v.x2 * 1.15, ymax: v.F0 * 1.3,
+        xticks: [v.x1, v.x2], yticks: [v.F0], fx: (x) => f.n(x), fy: (y) => f.n(y),
+        xLabel: f.t({ tr: "x (m)", en: "x (m)", de: "x (m)" }), yLabel: f.t({ tr: "F (N)", en: "F (N)", de: "F (N)" }),
+        pts: [[0, v.F0], [v.x1, v.F0], [v.x2, 0]],
+      }));
+      return s;
+    },
+  });
+
+  add({
+    id: "fiz10-enerji-surtunme-isi", topic: "enerji", grade: 9, level: 3,
+    vars: {
+      m: { values: [1, 2, 4, 5] },
+      h: { values: [2, 3, 5, 8, 10] },
+      v: { values: [4, 6, 8, 10] },
+      Q: "m * 10 * h - m * v * v / 2",
+    },
+    where: "Q > 0",
+    answer: "Q",
+    unit: "J",
+    distractors: ["m * 10 * h", "m * v * v / 2", "m * 10 * h + m * v * v / 2", "abs(m * 10 * h - m * v * v)"],
+    text: T(
+      "Kütlesi {m} kg olan bir blok, {h} m yükseklikteki sürtünmeli bir rampanın tepesinden ilk hızsız bırakılıyor ve rampanın alt ucuna {v} m/s süratle ulaşıyor. Bu sırada sürtünme nedeniyle ısıya dönüşen enerji kaç J'dür? (g = 10 m/s²)",
+      "A {m} kg block is released from rest at the top of a rough ramp {h} m high and reaches the bottom at {v} m/s. How much energy, in J, was turned into heat by friction? (g = 10 m/s²)",
+      "Ein Klotz der Masse {m} kg wird oben auf einer rauen, {h} m hohen Rampe ohne Anfangsgeschwindigkeit losgelassen und kommt unten mit {v} m/s an. Wie viel Energie in J wurde durch Reibung in Wärme umgewandelt? (g = 10 m/s²)",
+    ),
+  });
+
+  // ===================== 11. SINIF · YAZILI: LİMİT HIZ DENEYİ =====================
+
+  add({
+    id: "yazili-limit-hiz-deney", topic: "kuvvet", grade: 11, level: 3,
+    outcome: "FİZ.11.1.8",
+    vars: {
+      v1: { values: [0.8, 1, 1.2, 1.5] },
+      n: { values: [4, 9] },
+      r: "sqrt(n)",
+      v4: "v1 * 2",
+      v9: "v1 * 3",
+    },
+    text: T(
+      "Bir öğrenci grubu, özdeş kâğıt kek kalıplarını iç içe geçirip yüksekten bırakıyor. Kalıpların biçimi ve büyüklüğü aynı kaldığı için hava direnci kuvveti F = k·v² ile verilir (k sabit); iç içe kalıp sayısı arttıkça yalnız kütle artar. Kalıplar kısa sürede limit hıza ulaşıyor ve öğrenciler son 1 m'yi geçme süresinden limit hızı ölçüyor. Ölçümler tablodadır.",
+      "A group of students stack identical paper cake cases inside each other and drop them from a height. The shape and size stay the same, so the air resistance is F = k·v² (k constant); stacking more cases only increases the mass. The cases soon reach terminal velocity, which the students measure from the time to fall the last 1 m. The results are in the table.",
+      "Eine Schülergruppe steckt gleiche Papier-Muffinförmchen ineinander und lässt sie aus einer gewissen Höhe fallen. Form und Größe bleiben gleich, daher gilt für den Luftwiderstand F = k·v² (k konstant); mehr Förmchen erhöhen nur die Masse. Die Förmchen erreichen bald die Grenzgeschwindigkeit, die aus der Fallzeit für den letzten Meter bestimmt wird. Die Messwerte stehen in der Tabelle.",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(330, 82);
+      s.add(f.table(10, 8, [150, 80, 80], 32, [
+        [f.t({ tr: "Kalıp sayısı", en: "Number of cases", de: "Anzahl Förmchen" }), "1", "4"],
+        [f.t({ tr: "Limit hız (m/s)", en: "Terminal velocity (m/s)", de: "Grenzgeschw. (m/s)" }), f.n(v.v1, 1), f.n(v.v4, 1)],
+      ]));
+      return s;
+    },
+    parts: [
+      {
+        kind: "number", points: 4, unit: "m/s", answer: "v9", decimals: 1,
+        text: T("Tablodaki verilere göre 9 kalıp iç içe geçirilip bırakılırsa limit hız kaç m/s olur?", "Using the table, what will the terminal velocity be, in m/s, if 9 cases are stacked and dropped?", "Wie groß wird nach der Tabelle die Grenzgeschwindigkeit in m/s, wenn 9 Förmchen ineinandergesteckt werden?"),
+        partial: [{ points: 2, text: T("Limit hızda k·v² = m·g yazıp v ∝ √m sonucuna ulaşır.", "Writes k·v² = m·g at terminal velocity and concludes v ∝ √m.", "Setzt bei der Grenzgeschwindigkeit k·v² = m·g an und folgert v ∝ √m.") }],
+        solution: T("Limit hızda k·v² = m·g → v ∝ √m. 4 kalıpta √4 = 2 kat ({v1} → {v4} m/s, tablo doğruluyor). 9 kalıpta √9 = 3 kat: v = 3 · {v1} = {v9} m/s.",
+          "At terminal velocity k·v² = m·g → v ∝ √m. With 4 cases √4 = 2 times ({v1} → {v4} m/s, as in the table). With 9 cases √9 = 3 times: v = 3 · {v1} = {v9} m/s.",
+          "Bei der Grenzgeschwindigkeit gilt k·v² = m·g → v ∝ √m. Bei 4 Förmchen √4 = 2-fach ({v1} → {v4} m/s, wie in der Tabelle). Bei 9 Förmchen √9 = 3-fach: v = 3 · {v1} = {v9} m/s."),
+      },
+      {
+        kind: "select", points: 2,
+        text: T("Tek kalıbın kenarları kesilip açılarak havaya dik kesit alanı büyütülürse (kütle aynı) limit hız nasıl değişir?", "If a single case is cut open so that its cross-section facing the air becomes larger (same mass), how does the terminal velocity change?", "Wie ändert sich die Grenzgeschwindigkeit, wenn ein einzelnes Förmchen aufgeschnitten wird, sodass seine Querschnittsfläche größer wird (gleiche Masse)?"),
+        change: { before: "v1", after: "v1 / 2" },
+        solution: T("Kesit alanı büyüyünce aynı süratte hava direnci artar; ağırlık aynı olduğundan denge daha küçük süratte kurulur: limit hız azalır.", "A larger area means more air resistance at the same speed; the weight is unchanged, so balance is reached at a lower speed: the terminal velocity decreases.", "Größere Fläche bedeutet bei gleicher Geschwindigkeit mehr Luftwiderstand; die Gewichtskraft bleibt gleich, also stellt sich das Gleichgewicht bei kleinerer Geschwindigkeit ein: Die Grenzgeschwindigkeit nimmt ab."),
+      },
+      {
+        kind: "text",
+        text: T("Kalıpların bırakıldıktan bir süre sonra neden sabit süratle düştüğünü, kalıba etki eden kuvvetleri karşılaştırarak Newton'ın hareket yasalarıyla açıklayınız.", "Explain, using Newton's laws and comparing the forces on a case, why the cases fall at constant speed some time after being released.", "Erkläre mit den newtonschen Gesetzen und einem Vergleich der Kräfte, warum die Förmchen einige Zeit nach dem Loslassen mit konstanter Geschwindigkeit fallen."),
+        model: T("Bırakıldığı anda kalıbın sürati sıfırdır; hava direnci yoktur ve kalıp g ivmesiyle hızlanır. Sürat arttıkça hava direnci (k·v²) artar, net kuvvet ve ivme azalır. Hava direnci ağırlığa eşit olduğunda net kuvvet sıfır olur; Newton'ın birinci yasasına göre kalıp bundan sonra sabit süratle (limit hızla) düşer.",
+          "At release the speed is zero, there is no air resistance and the case accelerates at g. As the speed grows, the air resistance (k·v²) grows, so the net force and the acceleration decrease. When the air resistance equals the weight the net force is zero; by Newton's first law the case then falls at constant speed (terminal velocity).",
+          "Beim Loslassen ist die Geschwindigkeit null, es gibt keinen Luftwiderstand, das Förmchen wird mit g beschleunigt. Mit wachsender Geschwindigkeit wächst der Luftwiderstand (k·v²), resultierende Kraft und Beschleunigung nehmen ab. Ist der Luftwiderstand gleich der Gewichtskraft, ist die resultierende Kraft null; nach dem ersten newtonschen Gesetz fällt das Förmchen dann mit konstanter Geschwindigkeit (Grenzgeschwindigkeit)."),
+        rubric: [
+          { points: 2, text: T("Kalıba ağırlık (aşağı) ve hava direnci (yukarı) etki ettiğini belirtir.", "States that the weight (down) and air resistance (up) act on the case.", "Nennt Gewichtskraft (nach unten) und Luftwiderstand (nach oben).") },
+          { points: 2, text: T("Sürat arttıkça hava direncinin arttığını ve ivmenin azaldığını açıklar.", "Explains that air resistance grows with speed and the acceleration decreases.", "Erklärt, dass der Luftwiderstand mit der Geschwindigkeit wächst und die Beschleunigung abnimmt.") },
+          { points: 2, text: T("Kuvvetler eşitlenince net kuvvetin sıfır olduğunu ve Newton'ın 1. yasasıyla sabit süratle düştüğünü belirtir.", "States that when the forces are equal the net force is zero, so by Newton's 1st law it falls at constant speed.", "Gibt an, dass bei gleichen Kräften die resultierende Kraft null ist und der Körper nach dem 1. Gesetz gleichförmig fällt.") },
+        ],
+      },
+    ],
+  });
+
+  // ===================== ADIM ADIM ÇÖZÜMLER =====================
+
+  QB.solve({
+    "fiz11-limit-hiz-kutle": {
+      tr: ["Limit hızda net kuvvet sıfırdır: hava direnci ağırlığa eşittir, k·v<sub>L</sub>² = m·g.", "Buradan v<sub>L</sub> = √(m·g / k): limit hız kütlenin kareköküyle orantılıdır.", "Kütle {n} katına çıkınca limit hız √{n} = {r} katına çıkar.", "v<sub>L</sub> = {r} · {vK} = {=r*vK} m/s."],
+      en: ["At terminal velocity the net force is zero: air resistance equals weight, k·v<sub>T</sub>² = m·g.", "So v<sub>T</sub> = √(m·g / k): the terminal velocity is proportional to the square root of the mass.", "If the mass is {n} times larger, the terminal velocity is √{n} = {r} times larger.", "v<sub>T</sub> = {r} · {vK} = {=r*vK} m/s."],
+      de: ["Bei der Grenzgeschwindigkeit ist die resultierende Kraft null: Luftwiderstand = Gewichtskraft, k·v<sub>G</sub>² = m·g.", "Also v<sub>G</sub> = √(m·g / k): Die Grenzgeschwindigkeit ist proportional zur Wurzel der Masse.", "Bei {n}-facher Masse ist sie √{n} = {r}-mal so groß.", "v<sub>G</sub> = {r} · {vK} = {=r*vK} m/s."],
+    },
+    "fiz11-limit-hiz-ivme": {
+      tr: ["Limit hızda hava direnci ağırlığa eşittir: k·v<sub>L</sub>² = m·g.", "v = {v} m/s iken hava direnci: F = k·v² = m·g · (v / v<sub>L</sub>)² = m·g · ({v} / {vL})² = m·g · {=q*q}.", "Newton'ın 2. yasası: m·a = m·g − F → a = g · (1 − (v / v<sub>L</sub>)²) (kütle sadeleşir).", "a = 10 · (1 − {=q*q}) = {a} m/s²."],
+      en: ["At terminal velocity the air resistance equals the weight: k·v<sub>T</sub>² = m·g.", "At v = {v} m/s the air resistance is F = k·v² = m·g · (v / v<sub>T</sub>)² = m·g · ({v} / {vL})² = m·g · {=q*q}.", "Newton's 2nd law: m·a = m·g − F → a = g · (1 − (v / v<sub>T</sub>)²) (the mass cancels).", "a = 10 · (1 − {=q*q}) = {a} m/s²."],
+      de: ["Bei der Grenzgeschwindigkeit ist der Luftwiderstand gleich der Gewichtskraft: k·v<sub>G</sub>² = m·g.", "Bei v = {v} m/s ist F = k·v² = m·g · (v / v<sub>G</sub>)² = m·g · ({v} / {vL})² = m·g · {=q*q}.", "Zweites newtonsches Gesetz: m·a = m·g − F → a = g · (1 − (v / v<sub>G</sub>)²) (die Masse kürzt sich).", "a = 10 · (1 − {=q*q}) = {a} m/s²."],
+    },
+    "fiz11-surtunme-statik": {
+      tr: ["Normal kuvvet: N = m·g = {m} · 10 = {=m*10} N.", "En büyük statik sürtünme: f<sub>s,maks</sub> = μ<sub>s</sub>·N = {ms} · {=m*10} = {fmax} N.", "{if:F < fmax|Uygulanan kuvvet ({F} N) bu değerden küçüktür; kutu hareket etmez. Statik sürtünme uygulanan kuvveti tam dengeler: f = {F} N.|Uygulanan kuvvet ({F} N) bu değeri aşar; kutu kayar ve kinetik sürtünme etki eder: f = μ<sub>k</sub>·N = {mk} · {=m*10} = {fk} N.}", "Dikkat: Statik sürtünme her zaman μ<sub>s</sub>·N değildir; bu yalnızca alabileceği en büyük değerdir."],
+      en: ["Normal force: N = m·g = {m} · 10 = {=m*10} N.", "Maximum static friction: f<sub>s,max</sub> = μ<sub>s</sub>·N = {ms} · {=m*10} = {fmax} N.", "{if:F < fmax|The applied force ({F} N) is smaller than this, so the box does not move. Static friction exactly balances the applied force: f = {F} N.|The applied force ({F} N) exceeds this, so the box slides and kinetic friction acts: f = μ<sub>k</sub>·N = {mk} · {=m*10} = {fk} N.}", "Note: static friction is not always μ<sub>s</sub>·N; that is only its maximum value."],
+      de: ["Normalkraft: F<sub>N</sub> = m·g = {m} · 10 = {=m*10} N.", "Maximale Haftreibung: F<sub>H,max</sub> = μ<sub>H</sub>·F<sub>N</sub> = {ms} · {=m*10} = {fmax} N.", "{if:F < fmax|Die Kraft ({F} N) ist kleiner; die Kiste bleibt in Ruhe. Die Haftreibung gleicht die Kraft genau aus: F<sub>R</sub> = {F} N.|Die Kraft ({F} N) ist größer; die Kiste gleitet, es wirkt Gleitreibung: F<sub>R</sub> = μ<sub>G</sub>·F<sub>N</sub> = {mk} · {=m*10} = {fk} N.}", "Achtung: Die Haftreibung ist nicht immer μ<sub>H</sub>·F<sub>N</sub>; das ist nur ihr Höchstwert."],
+    },
+    "fiz11-surtunme-acili-cekme": {
+      tr: ["F kuvvetini bileşenlerine ayıralım: yatay F·cos{ang}° = {=F*cs} N, düşey (yukarı) F·sin{ang}° = {=F*sn} N.", "Düşeyde denge: N + F·sin{ang}° = m·g → N = {=m*10} − {=F*sn} = {N} N (normal kuvvet ağırlıktan küçüktür!).", "Kinetik sürtünme: f = k·N = {k} · {N} = {=k*N} N.", "Newton'ın 2. yasası (yatay): a = (F·cos{ang}° − f) / m = ({=F*cs} − {=k*N}) / {m} = {a} m/s²."],
+      en: ["Resolve F: horizontal F·cos{ang}° = {=F*cs} N, vertical (up) F·sin{ang}° = {=F*sn} N.", "Vertical balance: N + F·sin{ang}° = m·g → N = {=m*10} − {=F*sn} = {N} N (the normal force is less than the weight!).", "Kinetic friction: f = k·N = {k} · {N} = {=k*N} N.", "Newton's 2nd law (horizontal): a = (F·cos{ang}° − f) / m = ({=F*cs} − {=k*N}) / {m} = {a} m/s²."],
+      de: ["Zerlege F: waagerecht F·cos{ang}° = {=F*cs} N, senkrecht (nach oben) F·sin{ang}° = {=F*sn} N.", "Senkrechtes Gleichgewicht: F<sub>N</sub> + F·sin{ang}° = m·g → F<sub>N</sub> = {=m*10} − {=F*sn} = {N} N (kleiner als die Gewichtskraft!).", "Gleitreibung: F<sub>R</sub> = k·F<sub>N</sub> = {k} · {N} = {=k*N} N.", "Zweites newtonsches Gesetz (waagerecht): a = (F·cos{ang}° − F<sub>R</sub>) / m = ({=F*cs} − {=k*N}) / {m} = {a} m/s²."],
+    },
+    "fiz11-ip-gerilme-surtunmeli": {
+      tr: ["Bloklar birlikte hareket eder. Toplam sürtünme: k·(m<sub>K</sub> + m<sub>L</sub>)·g = {k} · {=m1+m2} · 10 = {=k*(m1+m2)*10} N.", "Sistemin ivmesi: a = (F − sürtünme) / (m<sub>K</sub> + m<sub>L</sub>) = ({F} − {=k*(m1+m2)*10}) / {=m1+m2} = {=a:2} m/s².", "K bloğunu yalnız ip çeker, sürtünme yavaşlatır: T − k·m<sub>K</sub>·g = m<sub>K</sub>·a → T = m<sub>K</sub>·(a + k·g).", "T = {m1} · ({=a:2} + {=k*10}) = {T} N. (Sonuç F · m<sub>K</sub> / (m<sub>K</sub> + m<sub>L</sub>) ile aynıdır; sürtünme katsayısı ip gerilmesini değiştirmez.)"],
+      en: ["The blocks move together. Total friction: k·(m<sub>K</sub> + m<sub>L</sub>)·g = {k} · {=m1+m2} · 10 = {=k*(m1+m2)*10} N.", "Acceleration: a = (F − friction) / (m<sub>K</sub> + m<sub>L</sub>) = ({F} − {=k*(m1+m2)*10}) / {=m1+m2} = {=a:2} m/s².", "Only the rope pulls K, friction slows it: T − k·m<sub>K</sub>·g = m<sub>K</sub>·a → T = m<sub>K</sub>·(a + k·g).", "T = {m1} · ({=a:2} + {=k*10}) = {T} N. (This equals F · m<sub>K</sub> / (m<sub>K</sub> + m<sub>L</sub>); the friction coefficient does not change the tension.)"],
+      de: ["Die Klötze bewegen sich gemeinsam. Gesamte Reibung: k·(m<sub>K</sub> + m<sub>L</sub>)·g = {k} · {=m1+m2} · 10 = {=k*(m1+m2)*10} N.", "Beschleunigung: a = (F − Reibung) / (m<sub>K</sub> + m<sub>L</sub>) = ({F} − {=k*(m1+m2)*10}) / {=m1+m2} = {=a:2} m/s².", "Nur das Seil zieht K, die Reibung bremst: T − k·m<sub>K</sub>·g = m<sub>K</sub>·a → T = m<sub>K</sub>·(a + k·g).", "T = {m1} · ({=a:2} + {=k*10}) = {T} N. (Das ist F · m<sub>K</sub> / (m<sub>K</sub> + m<sub>L</sub>); die Reibungszahl ändert die Seilkraft nicht.)"],
+    },
+    "fiz11-asagi-atis-hiz": {
+      tr: ["Aşağı atışta ivme g'dir ve ilk hız da aşağı yöndedir. Zamansız hız denklemi: v² = v<sub>0</sub>² + 2·g·h.", "v² = {=v0*v0} + 2 · 10 · {h} = {=v0*v0+20*h}.", "v = √{=v0*v0+20*h} = {=v0+10*t} m/s.", "Kontrol: düşüş süresi t = (v − v<sub>0</sub>) / g = {t} s."],
+      en: ["Thrown downwards, the acceleration is g and the initial velocity also points down. Use v² = v<sub>0</sub>² + 2·g·h.", "v² = {=v0*v0} + 2 · 10 · {h} = {=v0*v0+20*h}.", "v = √{=v0*v0+20*h} = {=v0+10*t} m/s.", "Check: the fall time is t = (v − v<sub>0</sub>) / g = {t} s."],
+      de: ["Beim Wurf nach unten ist die Beschleunigung g, die Anfangsgeschwindigkeit zeigt ebenfalls nach unten. Es gilt v² = v<sub>0</sub>² + 2·g·h.", "v² = {=v0*v0} + 2 · 10 · {h} = {=v0*v0+20*h}.", "v = √{=v0*v0+20*h} = {=v0+10*t} m/s.", "Kontrolle: Fallzeit t = (v − v<sub>0</sub>) / g = {t} s."],
+    },
+    "fiz11-yatay-atis-carpma": {
+      tr: ["Düşme süresi düşey hareketten bulunur: h = ½·g·t² → t = √(2 · {h} / 10) = {t} s.", "Yere çarparken hızın bileşenleri: yatay v<sub>x</sub> = {v0} m/s (değişmez), düşey v<sub>y</sub> = g·t = {=10*t} m/s.", "Sürat: v = √(v<sub>x</sub>² + v<sub>y</sub>²) = √({=v0*v0} + {=100*t*t}) = {=sqrt(v0*v0+100*t*t)} m/s.", "Sık hata: bileşenleri doğrudan toplamak ({=v0+10*t} m/s) yanlıştır; hızlar vektör olarak toplanır."],
+      en: ["The fall time comes from the vertical motion: h = ½·g·t² → t = √(2 · {h} / 10) = {t} s.", "Velocity components on impact: horizontal v<sub>x</sub> = {v0} m/s (unchanged), vertical v<sub>y</sub> = g·t = {=10*t} m/s.", "Speed: v = √(v<sub>x</sub>² + v<sub>y</sub>²) = √({=v0*v0} + {=100*t*t}) = {=sqrt(v0*v0+100*t*t)} m/s.", "Common mistake: adding the components directly ({=v0+10*t} m/s); velocities add as vectors."],
+      de: ["Die Fallzeit folgt aus der senkrechten Bewegung: h = ½·g·t² → t = √(2 · {h} / 10) = {t} s.", "Komponenten beim Aufprall: waagerecht v<sub>x</sub> = {v0} m/s (unverändert), senkrecht v<sub>y</sub> = g·t = {=10*t} m/s.", "Betrag: v = √(v<sub>x</sub>² + v<sub>y</sub>²) = √({=v0*v0} + {=100*t*t}) = {=sqrt(v0*v0+100*t*t)} m/s.", "Häufiger Fehler: die Komponenten einfach addieren ({=v0+10*t} m/s); Geschwindigkeiten werden vektoriell addiert."],
+    },
+    "fiz11-egik-atis-tepe-hiz": {
+      tr: ["İlk hızın bileşenleri: yatay v<sub>x</sub> = v<sub>0</sub>·cos{ang}° = {=v0*cs} m/s, düşey v<sub>y</sub> = v<sub>0</sub>·sin{ang}° = {=v0*sn} m/s.", "Tepe noktasında hızın düşey bileşeni sıfırdır; yatayda kuvvet olmadığından yatay bileşen değişmez.", "Tepe noktasındaki sürat: v = v<sub>x</sub> = {=v0*cs} m/s. Sürat tepede en küçüktür ama sıfır değildir."],
+      en: ["Components of the initial velocity: horizontal v<sub>x</sub> = v<sub>0</sub>·cos{ang}° = {=v0*cs} m/s, vertical v<sub>y</sub> = v<sub>0</sub>·sin{ang}° = {=v0*sn} m/s.", "At the top the vertical component is zero; with no horizontal force the horizontal component does not change.", "Speed at the top: v = v<sub>x</sub> = {=v0*cs} m/s. It is the smallest speed on the path, but not zero."],
+      de: ["Komponenten der Anfangsgeschwindigkeit: waagerecht v<sub>x</sub> = v<sub>0</sub>·cos{ang}° = {=v0*cs} m/s, senkrecht v<sub>y</sub> = v<sub>0</sub>·sin{ang}° = {=v0*sn} m/s.", "Im höchsten Punkt ist die senkrechte Komponente null; waagerecht wirkt keine Kraft, die waagerechte Komponente bleibt gleich.", "Geschwindigkeit im höchsten Punkt: v = v<sub>x</sub> = {=v0*cs} m/s. Sie ist dort am kleinsten, aber nicht null."],
+    },
+    "fiz11-cembersel-cizgisel-hiz": {
+      tr: ["Frekans: f = tur sayısı / süre = {n} / {t} = {f} Hz.", "Bir turda alınan yol çemberin çevresidir: 2πr = 2 · 3 · {r} = {=6*r} m.", "Çizgisel sürat: v = 2πr · f = {=6*r} · {f} = {v} m/s."],
+      en: ["Frequency: f = number of revolutions / time = {n} / {t} = {f} Hz.", "One revolution covers the circumference: 2πr = 2 · 3 · {r} = {=6*r} m.", "Linear speed: v = 2πr · f = {=6*r} · {f} = {v} m/s."],
+      de: ["Frequenz: f = Anzahl der Umläufe / Zeit = {n} / {t} = {f} Hz.", "Ein Umlauf ist der Kreisumfang: 2πr = 2 · 3 · {r} = {=6*r} m.", "Bahngeschwindigkeit: v = 2πr · f = {=6*r} · {f} = {v} m/s."],
+    },
+    "fiz11-cembersel-viraj": {
+      tr: ["Yatay virajda merkezcil kuvveti yalnız statik sürtünme sağlar: m·v²/r ≤ μ·m·g.", "Kütle sadeleşir: v<sub>maks</sub> = √(μ·g·r).", "v<sub>maks</sub> = √({mu} · 10 · {r}) = √{=mu*10*r} = {v} m/s.", "Yorum: Sonuç kütleye bağlı değildir; ıslak yolda μ küçülür, güvenli sürat de küçülür."],
+      en: ["On a flat bend only static friction provides the centripetal force: m·v²/r ≤ μ·m·g.", "The mass cancels: v<sub>max</sub> = √(μ·g·r).", "v<sub>max</sub> = √({mu} · 10 · {r}) = √{=mu*10*r} = {v} m/s.", "Note: the result does not depend on the mass; on a wet road μ is smaller, so the safe speed is lower."],
+      de: ["In einer ebenen Kurve liefert nur die Haftreibung die Zentripetalkraft: m·v²/r ≤ μ·m·g.", "Die Masse kürzt sich: v<sub>max</sub> = √(μ·g·r).", "v<sub>max</sub> = √({mu} · 10 · {r}) = √{=mu*10*r} = {v} m/s.", "Hinweis: Das Ergebnis hängt nicht von der Masse ab; auf nasser Straße ist μ kleiner und damit auch die sichere Geschwindigkeit."],
+    },
+    "fiz11-cembersel-dusey-ip": {
+      tr: ["Gereken merkezcil kuvvet: F<sub>m</sub> = m·v²/r = {m} · {=v*v} / {r} = {Fm} N (merkeze doğru).", "{if:top|En üst noktada merkez aşağıdadır; ağırlık ve ip gerilmesi ikisi de aşağı (merkeze) yönelir: T + m·g = m·v²/r.|En alt noktada merkez yukarıdadır; ip gerilmesi yukarı, ağırlık aşağı yöndedir: T − m·g = m·v²/r.}", "T = {Fm} {if:top|−|+} {=m*10} = {T} N."],
+      en: ["Required centripetal force: F<sub>c</sub> = m·v²/r = {m} · {=v*v} / {r} = {Fm} N (towards the centre).", "{if:top|At the top the centre is below; weight and tension both point down (towards the centre): T + m·g = m·v²/r.|At the bottom the centre is above; the tension points up and the weight down: T − m·g = m·v²/r.}", "T = {Fm} {if:top|−|+} {=m*10} = {T} N."],
+      de: ["Nötige Zentripetalkraft: F<sub>Z</sub> = m·v²/r = {m} · {=v*v} / {r} = {Fm} N (zum Mittelpunkt).", "{if:top|Im höchsten Punkt liegt der Mittelpunkt unten; Gewichtskraft und Fadenkraft zeigen beide nach unten: T + m·g = m·v²/r.|Im tiefsten Punkt liegt der Mittelpunkt oben; die Fadenkraft zeigt nach oben, die Gewichtskraft nach unten: T − m·g = m·v²/r.}", "T = {Fm} {if:top|−|+} {=m*10} = {T} N."],
+    },
+    "fiz11-cembersel-tumsek": {
+      tr: ["Tepede merkez aşağıdadır: ağırlık aşağı (merkeze), yolun tepki kuvveti yukarı yöndedir.", "Net kuvvet merkezcil kuvvettir: m·g − N = m·v²/r.", "N = m·(g − v²/r) = {m} · (10 − {=v*v/r}) = {N} N.", "Yorum: Tepki kuvveti ağırlıktan ({=m*10} N) küçüktür; yolcular kendini hafiflemiş hisseder. Sürat √(g·r) = {=sqrt(10*r):1} m/s olsaydı N sıfır olur, araç yoldan ayrılırdı."],
+      en: ["At the top the centre is below: the weight points down (towards the centre), the normal force up.", "The net force is the centripetal force: m·g − N = m·v²/r.", "N = m·(g − v²/r) = {m} · (10 − {=v*v/r}) = {N} N.", "Note: the normal force is less than the weight ({=m*10} N); passengers feel lighter. At √(g·r) = {=sqrt(10*r):1} m/s N would be zero and the car would leave the road."],
+      de: ["Auf der Kuppe liegt der Mittelpunkt unten: Gewichtskraft nach unten (zum Mittelpunkt), Normalkraft nach oben.", "Die resultierende Kraft ist die Zentripetalkraft: m·g − F<sub>N</sub> = m·v²/r.", "F<sub>N</sub> = m·(g − v²/r) = {m} · (10 − {=v*v/r}) = {N} N.", "Hinweis: Die Normalkraft ist kleiner als die Gewichtskraft ({=m*10} N); man fühlt sich leichter. Bei √(g·r) = {=sqrt(10*r):1} m/s wäre F<sub>N</sub> null und das Auto würde abheben."],
+    },
+    "fiz10-guc-vinc": {
+      tr: ["Sabit süratle kaldırırken vincin uyguladığı kuvvet yükün ağırlığına eşittir: F = m·g = {=m*10} N.", "Yapılan iş: W = F·h = {=m*10} · {h} = {=m*10*h} J.", "Güç = iş / süre: P = {=m*10*h} / {t} = {P} W."],
+      en: ["Lifting at constant speed, the crane's force equals the weight: F = m·g = {=m*10} N.", "Work done: W = F·h = {=m*10} · {h} = {=m*10*h} J.", "Power = work / time: P = {=m*10*h} / {t} = {P} W."],
+      de: ["Beim Heben mit konstanter Geschwindigkeit ist die Kraft des Krans gleich der Gewichtskraft: F = m·g = {=m*10} N.", "Arbeit: W = F·h = {=m*10} · {h} = {=m*10*h} J.", "Leistung = Arbeit / Zeit: P = {=m*10*h} / {t} = {P} W."],
+    },
+    "fiz10-guc-kuvvet-hiz": {
+      tr: ["Sürat sabit olduğundan net kuvvet sıfırdır: motorun itme kuvveti toplam direnç kuvvetine eşittir.", "Güç, kuvvet ve sürat arasındaki ilişki: P = W / t = F·x / t = F·v.", "F = P / v = {=P*1000} W / {v} m/s = {F} N (kW'ı W'a çevirmeyi unutmayın)."],
+      en: ["The speed is constant, so the net force is zero: the driving force equals the total resistive force.", "Power, force and speed: P = W / t = F·x / t = F·v.", "F = P / v = {=P*1000} W / {v} m/s = {F} N (remember to convert kW to W)."],
+      de: ["Die Geschwindigkeit ist konstant, also ist die resultierende Kraft null: Antriebskraft = gesamte bremsende Kraft.", "Leistung, Kraft und Geschwindigkeit: P = W / t = F·s / t = F·v.", "F = P / v = {=P*1000} W / {v} m/s = {F} N (kW in W umrechnen!)."],
+    },
+    "fiz10-is-fx-grafik": {
+      tr: ["Kuvvet–konum grafiğinin altında kalan alan işi verir.", "0–{x1} m (dikdörtgen): {F0} · {x1} = {=F0*x1} J.", "{x1}–{x2} m (üçgen): ½ · {F0} · {d} = {=F0*d/2} J.", "Toplam iş: W = {=F0*x1} + {=F0*d/2} = {W} J."],
+      en: ["The area under a force–position graph is the work done.", "0–{x1} m (rectangle): {F0} · {x1} = {=F0*x1} J.", "{x1}–{x2} m (triangle): ½ · {F0} · {d} = {=F0*d/2} J.", "Total work: W = {=F0*x1} + {=F0*d/2} = {W} J."],
+      de: ["Die Fläche unter dem Kraft-Ort-Diagramm ist die verrichtete Arbeit.", "0–{x1} m (Rechteck): {F0} · {x1} = {=F0*x1} J.", "{x1}–{x2} m (Dreieck): ½ · {F0} · {d} = {=F0*d/2} J.", "Gesamtarbeit: W = {=F0*x1} + {=F0*d/2} = {W} J."],
+    },
+    "fiz10-enerji-surtunme-isi": {
+      tr: ["Tepede blok yalnız çekim potansiyel enerjisine sahiptir: E<sub>p</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h} J.", "Altta kinetik enerjisi: E<sub>k</sub> = ½·m·v² = ½ · {m} · {=v*v} = {=m*v*v/2} J.", "Toplam enerji korunur; eksilen mekanik enerji sürtünme ile ısıya (iç enerjiye) dönüşmüştür.", "Q = {=m*10*h} − {=m*v*v/2} = {Q} J."],
+      en: ["At the top the block has only gravitational potential energy: E<sub>p</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h} J.", "At the bottom its kinetic energy is E<sub>k</sub> = ½·m·v² = ½ · {m} · {=v*v} = {=m*v*v/2} J.", "Total energy is conserved; the missing mechanical energy was turned into heat (internal energy) by friction.", "Q = {=m*10*h} − {=m*v*v/2} = {Q} J."],
+      de: ["Oben hat der Klotz nur Lageenergie: E<sub>pot</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h} J.", "Unten hat er die kinetische Energie E<sub>kin</sub> = ½·m·v² = ½ · {m} · {=v*v} = {=m*v*v/2} J.", "Die Gesamtenergie bleibt erhalten; die fehlende mechanische Energie wurde durch Reibung in Wärme (innere Energie) umgewandelt.", "Q = {=m*10*h} − {=m*v*v/2} = {Q} J."],
+    },
+  });
+})();

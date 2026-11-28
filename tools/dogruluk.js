@@ -86,6 +86,23 @@ const SOLVERS = {
   "fiz10-mercek-boy": (s) => s.h * (1 / (1 / s.f - 1 / s.u)) / s.u,
   "fiz11-transformator": (s) => (s.Vp * s.Ns) / s.Np,
   "fiz11-induksiyon": (s) => (s.B * s.L * s.v) / s.R,
+  // --- mekanik ek şablonlar (fizik-mekanik-ek.js) ---
+  "fiz11-limit-hiz-kutle": (s) => s.vK * Math.sqrt(s.n),
+  "fiz11-limit-hiz-ivme": (s) => { const k = 1 * G / (s.vL * s.vL); return (1 * G - k * s.v * s.v) / 1; },
+  "fiz11-surtunme-statik": (s) => (s.F < s.ms * s.m * G ? s.F : s.mk * s.m * G),
+  "fiz11-surtunme-acili-cekme": (s) => (s.F * COS[s.ang] - s.k * (s.m * G - s.F * SIN[s.ang])) / s.m,
+  "fiz11-ip-gerilme-surtunmeli": (s) => { const a = (s.F - s.k * (s.m1 + s.m2) * G) / (s.m1 + s.m2); return s.m1 * (a + s.k * G); },
+  "fiz11-asagi-atis-hiz": (s) => Math.sqrt(s.v0 * s.v0 + 2 * G * s.h),
+  "fiz11-yatay-atis-carpma": (s) => Math.hypot(s.v0, G * Math.sqrt((2 * s.h) / G)),
+  "fiz11-egik-atis-tepe-hiz": (s) => s.v0 * COS[s.ang],
+  "fiz11-cembersel-cizgisel-hiz": (s) => (2 * 3 * s.r) / (s.t / s.n),
+  "fiz11-cembersel-viraj": (s) => Math.sqrt(s.mu * G * s.r),
+  "fiz11-cembersel-dusey-ip": (s) => (s.top ? (s.m * s.v * s.v) / s.r - s.m * G : (s.m * s.v * s.v) / s.r + s.m * G),
+  "fiz11-cembersel-tumsek": (s) => s.m * G - (s.m * s.v * s.v) / s.r,
+  "fiz10-guc-vinc": (s) => (s.m * G * s.h) / s.t,
+  "fiz10-guc-kuvvet-hiz": (s) => (s.P * 1000) / s.v,
+  "fiz10-is-fx-grafik": (s) => s.F0 * s.x1 + 0.5 * s.F0 * (s.x2 - s.x1),
+  "fiz10-enerji-surtunme-isi": (s) => s.m * G * s.h - 0.5 * s.m * s.v * s.v,
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
   "yazili-hareket-yetisme": { parts: { 0: (s) => s.d / (s.vA - s.vB), 1: (s) => (s.vA * s.d) / (s.vA - s.vB), 2: (s) => (s.vB * s.d) / (s.vA - s.vB) } },
   "yazili-yatay-atis-masa": { parts: { 0: (s) => Math.sqrt((2 * s.h) / G), 1: (s) => s.v0 * Math.sqrt((2 * s.h) / G), 2: (s) => G * Math.sqrt((2 * s.h) / G) } },
@@ -94,6 +111,7 @@ const SOLVERS = {
   "maarif-kuvvet-asansor": { parts: { 0: (s) => s.m * (G + s.d * s.a) } },
   "maarif-basinc-kriko": { parts: { 0: (s) => (s.G * s.A1) / s.A2 } },
   "maarif-enerji-kaykay": { parts: { 0: (s) => Math.sqrt(2 * G * s.h) } },
+  "yazili-limit-hiz-deney": { parts: { 0: (s) => s.v1 * Math.sqrt(9) } },
 };
 
 function run(QB, opts = {}) {
