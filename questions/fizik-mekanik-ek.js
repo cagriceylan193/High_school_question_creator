@@ -177,6 +177,37 @@
     },
   });
 
+  // ===================== 11. SINIF · SERBEST DÜŞME =====================
+
+  add({
+    id: "fiz11-serbest-dusme-nsaniye", topic: "hareket", grade: 11, level: 2,
+    vars: { n: { min: 2, max: 6 } },
+    answer: "5 * (2 * n - 1)",
+    unit: "m",
+    distractors: ["5 * n * n", "10 * n", "5 * (n - 1) * (n - 1)", "10 * (2 * n - 1)"],
+    text: T(
+      "Yeterince yüksek bir yerden serbest bırakılan bir cisim, hareketinin {n}. saniyesi içinde kaç m yol alır? (Hava direnci önemsiz, g = 10 m/s²)",
+      "An object is dropped from a sufficiently high point. How far, in m, does it fall during the {n}th second of its motion? (Ignore air resistance, g = 10 m/s²)",
+      "Ein Körper wird aus genügend großer Höhe fallen gelassen. Welche Strecke in m legt er während der {n}. Sekunde seiner Bewegung zurück? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
+    ),
+  });
+
+  add({
+    id: "fiz11-serbest-dusme-iki-cisim", topic: "hareket", grade: 11, level: 3,
+    vars: {
+      d: { values: [1, 2] },
+      t: { min: 1, max: 4 },
+    },
+    answer: "5 * ((t + d) * (t + d) - t * t)",
+    unit: "m",
+    distractors: ["5 * d * d", "10 * d * t", "5 * (t + d) * (t + d)", "5 * t * t"],
+    text: T(
+      "Yüksek bir kulenin tepesinden K bilyesi serbest bırakılıyor; {d} saniye sonra aynı noktadan L bilyesi serbest bırakılıyor. L bırakıldıktan {t} saniye sonra (bilyeler henüz yere düşmemişken) iki bilye arasındaki uzaklık kaç m olur? (Hava direnci önemsiz, g = 10 m/s²)",
+      "Ball K is dropped from the top of a tall tower; {d} s later ball L is dropped from the same point. How far apart, in m, are the balls {t} s after L is released (before either hits the ground)? (Ignore air resistance, g = 10 m/s²)",
+      "Von der Spitze eines hohen Turms wird die Kugel K fallen gelassen, {d} s später vom selben Punkt die Kugel L. Wie weit in m sind die Kugeln {t} s nach dem Loslassen von L voneinander entfernt (bevor eine den Boden erreicht)? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
+    ),
+  });
+
   // ===================== 11. SINIF · ATIŞLAR =====================
 
   add({
@@ -480,6 +511,16 @@
       tr: ["Bloklar birlikte hareket eder. Toplam sürtünme: k·(m<sub>K</sub> + m<sub>L</sub>)·g = {k} · {=m1+m2} · 10 = {=k*(m1+m2)*10} N.", "Sistemin ivmesi: a = (F − sürtünme) / (m<sub>K</sub> + m<sub>L</sub>) = ({F} − {=k*(m1+m2)*10}) / {=m1+m2} = {=a:2} m/s².", "K bloğunu yalnız ip çeker, sürtünme yavaşlatır: T − k·m<sub>K</sub>·g = m<sub>K</sub>·a → T = m<sub>K</sub>·(a + k·g).", "T = {m1} · ({=a:2} + {=k*10}) = {T} N. (Sonuç F · m<sub>K</sub> / (m<sub>K</sub> + m<sub>L</sub>) ile aynıdır; sürtünme katsayısı ip gerilmesini değiştirmez.)"],
       en: ["The blocks move together. Total friction: k·(m<sub>K</sub> + m<sub>L</sub>)·g = {k} · {=m1+m2} · 10 = {=k*(m1+m2)*10} N.", "Acceleration: a = (F − friction) / (m<sub>K</sub> + m<sub>L</sub>) = ({F} − {=k*(m1+m2)*10}) / {=m1+m2} = {=a:2} m/s².", "Only the rope pulls K, friction slows it: T − k·m<sub>K</sub>·g = m<sub>K</sub>·a → T = m<sub>K</sub>·(a + k·g).", "T = {m1} · ({=a:2} + {=k*10}) = {T} N. (This equals F · m<sub>K</sub> / (m<sub>K</sub> + m<sub>L</sub>); the friction coefficient does not change the tension.)"],
       de: ["Die Klötze bewegen sich gemeinsam. Gesamte Reibung: k·(m<sub>K</sub> + m<sub>L</sub>)·g = {k} · {=m1+m2} · 10 = {=k*(m1+m2)*10} N.", "Beschleunigung: a = (F − Reibung) / (m<sub>K</sub> + m<sub>L</sub>) = ({F} − {=k*(m1+m2)*10}) / {=m1+m2} = {=a:2} m/s².", "Nur das Seil zieht K, die Reibung bremst: T − k·m<sub>K</sub>·g = m<sub>K</sub>·a → T = m<sub>K</sub>·(a + k·g).", "T = {m1} · ({=a:2} + {=k*10}) = {T} N. (Das ist F · m<sub>K</sub> / (m<sub>K</sub> + m<sub>L</sub>); die Reibungszahl ändert die Seilkraft nicht.)"],
+    },
+    "fiz11-serbest-dusme-nsaniye": {
+      tr: ["Serbest düşmede ilk t saniyede alınan yol h = ½·g·t² = 5·t²'dir.", "İlk {n} saniyede: 5 · {=n*n} = {=5*n*n} m; ilk {=n-1} saniyede: 5 · {=(n-1)*(n-1)} = {=5*(n-1)*(n-1)} m.", "{n}. saniye içinde alınan yol, ikisinin farkıdır: {=5*n*n} − {=5*(n-1)*(n-1)} = {=5*(2*n-1)} m.", "Not: Ardışık saniyelerde alınan yollar 5, 15, 25, 35 … m olur; her saniye g·(1 s)² = 10 m artar."],
+      en: ["In free fall the distance in the first t seconds is h = ½·g·t² = 5·t².", "First {n} s: 5 · {=n*n} = {=5*n*n} m; first {=n-1} s: 5 · {=(n-1)*(n-1)} = {=5*(n-1)*(n-1)} m.", "The distance during second number {n} is the difference: {=5*n*n} − {=5*(n-1)*(n-1)} = {=5*(2*n-1)} m.", "Note: the distances in successive seconds are 5, 15, 25, 35 … m; they grow by 10 m each second."],
+      de: ["Beim freien Fall gilt für die ersten t Sekunden h = ½·g·t² = 5·t².", "Erste {n} s: 5 · {=n*n} = {=5*n*n} m; erste {=n-1} s: 5 · {=(n-1)*(n-1)} = {=5*(n-1)*(n-1)} m.", "Die Strecke in der {n}. Sekunde ist die Differenz: {=5*n*n} − {=5*(n-1)*(n-1)} = {=5*(2*n-1)} m.", "Hinweis: Die Strecken in aufeinanderfolgenden Sekunden sind 5, 15, 25, 35 … m; sie wachsen jede Sekunde um 10 m."],
+    },
+    "fiz11-serbest-dusme-iki-cisim": {
+      tr: ["L bırakıldıktan {t} s sonra K, {=t+d} s'dir düşmektedir.", "K'nin düştüğü yol: 5 · {=t+d}² = {=5*(t+d)*(t+d)} m; L'nin düştüğü yol: 5 · {t}² = {=5*t*t} m.", "Aradaki uzaklık: {=5*(t+d)*(t+d)} − {=5*t*t} = {=5*((t+d)*(t+d)-t*t)} m.", "Yorum: İki bilyenin ivmesi aynıdır ama K'nin hızı her an {=10*d} m/s fazladır; bu yüzden aradaki uzaklık zamanla artar."],
+      en: ["{t} s after L is released, K has been falling for {=t+d} s.", "K has fallen 5 · {=t+d}² = {=5*(t+d)*(t+d)} m; L has fallen 5 · {t}² = {=5*t*t} m.", "Separation: {=5*(t+d)*(t+d)} − {=5*t*t} = {=5*((t+d)*(t+d)-t*t)} m.", "Note: both balls have the same acceleration, but K is always {=10*d} m/s faster, so the gap keeps growing."],
+      de: ["{t} s nach dem Loslassen von L fällt K schon seit {=t+d} s.", "K ist 5 · {=t+d}² = {=5*(t+d)*(t+d)} m gefallen, L 5 · {t}² = {=5*t*t} m.", "Abstand: {=5*(t+d)*(t+d)} − {=5*t*t} = {=5*((t+d)*(t+d)-t*t)} m.", "Hinweis: Beide haben dieselbe Beschleunigung, aber K ist stets {=10*d} m/s schneller; der Abstand wächst daher."],
     },
     "fiz11-asagi-atis-hiz": {
       tr: ["Aşağı atışta ivme g'dir ve ilk hız da aşağı yöndedir. Zamansız hız denklemi: v² = v<sub>0</sub>² + 2·g·h.", "v² = {=v0*v0} + 2 · 10 · {h} = {=v0*v0+20*h}.", "v = √{=v0*v0+20*h} = {=v0+10*t} m/s.", "Kontrol: düşüş süresi t = (v − v<sub>0</sub>) / g = {t} s."],

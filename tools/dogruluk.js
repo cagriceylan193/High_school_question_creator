@@ -92,6 +92,8 @@ const SOLVERS = {
   "fiz11-surtunme-statik": (s) => (s.F < s.ms * s.m * G ? s.F : s.mk * s.m * G),
   "fiz11-surtunme-acili-cekme": (s) => (s.F * COS[s.ang] - s.k * (s.m * G - s.F * SIN[s.ang])) / s.m,
   "fiz11-ip-gerilme-surtunmeli": (s) => { const a = (s.F - s.k * (s.m1 + s.m2) * G) / (s.m1 + s.m2); return s.m1 * (a + s.k * G); },
+  "fiz11-serbest-dusme-nsaniye": (s) => 0.5 * G * s.n ** 2 - 0.5 * G * (s.n - 1) ** 2,
+  "fiz11-serbest-dusme-iki-cisim": (s) => 0.5 * G * (s.t + s.d) ** 2 - 0.5 * G * s.t ** 2,
   "fiz11-asagi-atis-hiz": (s) => Math.sqrt(s.v0 * s.v0 + 2 * G * s.h),
   "fiz11-yatay-atis-carpma": (s) => Math.hypot(s.v0, G * Math.sqrt((2 * s.h) / G)),
   "fiz11-egik-atis-tepe-hiz": (s) => s.v0 * COS[s.ang],

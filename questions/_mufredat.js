@@ -157,6 +157,8 @@ QB.curriculum({
   "fiz11-surtunme-statik": 11,
   "fiz11-surtunme-acili-cekme": 11,
   "fiz11-ip-gerilme-surtunmeli": 11,
+  "fiz11-serbest-dusme-nsaniye": 11,
+  "fiz11-serbest-dusme-iki-cisim": 11,
   "fiz11-asagi-atis-hiz": 11,
   "fiz11-yatay-atis-carpma": 11,
   "fiz11-egik-atis-tepe-hiz": 11,
