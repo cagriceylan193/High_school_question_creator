@@ -187,7 +187,7 @@
     distractors: ["5 * n * n", "10 * n", "5 * (n - 1) * (n - 1)", "10 * (2 * n - 1)"],
     text: T(
       "Yeterince yüksek bir yerden serbest bırakılan bir cisim, hareketinin {n}. saniyesi içinde kaç m yol alır? (Hava direnci önemsiz, g = 10 m/s²)",
-      "An object is dropped from a sufficiently high point. How far, in m, does it fall during the {n}th second of its motion? (Ignore air resistance, g = 10 m/s²)",
+      "An object is dropped from a sufficiently high point. How far, in m, does it fall during the {if:n == 2|2nd|{if:n == 3|3rd|{n}th}} second of its motion? (Ignore air resistance, g = 10 m/s²)",
       "Ein Körper wird aus genügend großer Höhe fallen gelassen. Welche Strecke in m legt er während der {n}. Sekunde seiner Bewegung zurück? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
     ),
   });
