@@ -108,6 +108,54 @@ const SOLVERS = {
   "fiz10-guc-kuvvet-hiz": (s) => (s.P * 1000) / s.v,
   "fiz10-is-fx-grafik": (s) => s.F0 * s.x1 + 0.5 * s.F0 * (s.x2 - s.x1),
   "fiz10-enerji-surtunme-isi": (s) => s.m * G * s.h - 0.5 * s.m * s.v * s.v,
+  // --- 11–12 ve TYT/AYT ek konular ---
+  "fiz12-gezegen-g": (s) => (G * s.k) / (s.n * s.n),
+  "fiz12-kepler": (s) => Math.sqrt(s.k ** 3),
+  "fiz12-young": (s) => ((s.lam * 1e-9 * s.L) / (s.d * 1e-3)) * 1000,
+  "fiz12-yari-omur": (s) => s.N0 * 0.5 ** (s.t / s.T),
+  "fiz12-bohr": (s) => -13.6 / s.n2 ** 2 - -13.6 / s.n1 ** 2,
+  "fiz12-de-broglie": (s) => s.lam / (s.k * s.n),
+  "fiz12-zaman-genislemesi": (s) => s.t0 / Math.sqrt(1 - s.b * s.b),
+  "fiz12-bhh-yay": (s) => 2 * 3 * Math.sqrt(s.m / s.k),
+  "fiz12-sarkac": (s) => 2 * 3 * Math.sqrt(s.L / G),
+  "fiz12-fotoelektrik": (s) => s.Ef - s.W0,
+  "fiz12-foton-enerji": (s) => 1240 / s.lam,
+  "fiz11-makara-verim": (s) => s.G / 2 / (s.eta / 100),
+  "fiz11-paralel-levha": (s) => s.V / s.d,
+  "fiz11-bagil-hiz": (s) => Math.abs((s.same ? s.vL : -s.vL) - s.vK),
+  "fiz11-coulomb-oran": (s) => (s.F * s.a * s.b) / (s.n * s.n),
+  "fiz11-elektrik-alan": (s) => (9e9 * s.q * 1e-6) / (s.r * s.r),
+  "fiz11-potansiyel-is": (s) => s.q * (s.VA - s.VB),
+  "fiz11-sigac-enerji": (s) => 0.5 * s.C * s.V * s.V,
+  "fiz11-manyetik-kuvvet": (s) => s.B * s.I * s.L,
+  "fiz-elektrostatik-dokunma": (s) => ((s.qK + s.qL) / 2 + s.qM) / 2,
+  "fiz-elektrik-karisik": (s) => { const Rp = 1 / (1 / s.R2 + 1 / s.R3); return (s.V * Rp) / (s.R1 + Rp); },
+  "fiz-elektrik-kwh": (s) => (s.P / 1000) * s.t * s.n,
+  "fiz-optik-golge": (s) => (s.D * s.y) / s.x,
+  "fiz-optik-ayna": (s) => 2 * (s.x - s.v * s.t),
+  "fiz-dalga-yay": (s) => s.n * s.c * s.fr,
+  "fiz-basinc-tugla": (s) => (s.a * s.b) / (s.b * s.c),
+  "fiz-kaldirma-yuzen": (s) => (s.dS * s.k) / s.n,
+  "fiz-isi-grafik-erime": (s) => (s.P * (s.t2 - s.t1)) / s.m,
+  "fiz9-genlesme": (s) => s.L0 * s.k * 1e-5 * s.dT * 1000,
+  "fiz10-manometre": (s) => (s.up ? s.P0 + s.h : s.P0 - s.h),
+  "fiz10-ayna-sayisi": (s) => 360 / s.a - 1,
+  "fiz10-kirilma-snell": (s) => (s.n1 * SIN[s.a1]) / SIN[s.a2],
+  "fiz10-aydinlanma": (s) => s.I / (s.d * s.d),
+  "fiz10-dalga-hiz": (s) => s.lam * (s.n / s.t),
+  "fiz-elektrik-seri-yargi": {
+    statements: (s) => {
+      const I = s.V / (s.R1 + s.R2);
+      const shown2 = s.s2 ? s.I : s.V / s.R1, shown3 = s.s3 ? s.I * s.I * s.R2 : s.I * s.I * s.R1; // metinde gösterilen sayılar
+      return [I * s.R1 > I * s.R2, Math.abs(shown2 - I) < 1e-9, Math.abs(shown3 - I * I * s.R2) < 1e-9];
+    },
+  },
+  "fiz-kuvvet-yargi": {
+    statements: (s) => {
+      const shown2 = s.s2 ? s.a : s.a + 1, shown3 = s.s3 ? s.F1 / s.m : (s.F1 + s.F2) / s.m; // metinde gösterilen sayılar
+      return [s.F1 > s.F2, Math.abs(shown2 - Math.abs(s.F1 - s.F2) / s.m) < 1e-9, Math.abs(shown3 - s.F1 / s.m) < 1e-9];
+    },
+  },
   // --- sıralama (order): her harf için büyüklük; artar/azalır (changes): [önce, sonra] çiftleri;
   //     yargı (statements): her yargı doğru mu ---
   "fiz-elektrik-tel-siralama": { order: (s) => ({ K: s.lK / s.sK, L: s.lL / s.sL, M: s.lM / s.sM }) },
