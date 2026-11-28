@@ -146,7 +146,11 @@ server.listen(0, "127.0.0.1", async () => {
       await page.waitForSelector("#shareBox:not([hidden])");
       const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (sw > 0) fail(`öğretmen (320 px): cevap anahtarı sayfayı ${sw} px yana kaydırıyor`);
-      else ok("öğretmen cevap anahtarı telefonda taşmıyor");
+      await page.click("#tab-preview");
+      await page.waitForTimeout(1500);
+      const sw2 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (sw2 > 0) fail(`öğretmen (320 px): şablon önizlemesi sayfayı ${sw2} px yana kaydırıyor`);
+      if (!(sw > 0) && !(sw2 > 0)) ok("öğretmen cevap anahtarı ve şablon önizlemesi telefonda taşmıyor");
       await ctx.close();
     }
 

@@ -618,3 +618,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
 /* Panelin içindeki geniş tablolar (cevap anahtarı) paneli değil yalnız kendi kutusunu kaydırsın */
 .panel { grid-template-columns: minmax(0, 1fr); }
 .panel > * { min-width: 0; }
+.samples { grid-template-columns: minmax(0, 1fr); }
+.samples > li { min-width: 0; }
+.samples .sample { grid-template-columns: minmax(0, 1fr); }
+.samples .ans { white-space: normal; }
