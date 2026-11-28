@@ -630,6 +630,32 @@
     ],
   });
 
+  // ===================== 9. SINIF (ORTAOKUL İÇİN DE UYGUN) · BASINÇ KAVRAMLARI =====================
+
+  add({
+    id: "fiz9-kavram-basinc", topic: "basinc", grade: 9, level: 1,
+    bank: [
+      V(T("Karlı bir arazide yürürken kar ayakkabısı (geniş tabanlı raket) giymek batmayı neden azaltır?", "Why do snowshoes (wide-soled rackets) help you not to sink when walking on snow?", "Warum sinkt man mit Schneeschuhen (breiten Sohlen) im Schnee weniger ein?"),
+        T("Ağırlık daha geniş bir yüzeye dağıldığı için kara uygulanan basınç azalır", "The weight is spread over a larger area, so the pressure on the snow is smaller", "Die Gewichtskraft verteilt sich auf eine größere Fläche, der Druck auf den Schnee wird kleiner"),
+        [T("Kişinin ağırlığı azalır", "The person's weight decreases", "Die Gewichtskraft der Person wird kleiner"), T("Kara uygulanan kuvvet artar", "The force on the snow increases", "Die Kraft auf den Schnee wird größer"), T("Yüzey alanı küçüldüğü için basınç azalır", "The area becomes smaller, so the pressure decreases", "Die Fläche wird kleiner, deshalb sinkt der Druck"), T("Kişinin kütlesi azalır", "The person's mass decreases", "Die Masse der Person nimmt ab"), T("Kar daha sert hâle gelir", "The snow becomes harder", "Der Schnee wird härter")],
+        T("Katılarda basınç P = F / A'dır. Kişinin ağırlığı (F) değişmez; kar ayakkabısı temas alanını (A) büyütür, bu yüzden basınç küçülür ve kişi daha az batar.",
+          "For solids the pressure is P = F / A. The weight (F) does not change; snowshoes increase the contact area (A), so the pressure is smaller and you sink less.",
+          "Bei festen Körpern gilt p = F / A. Die Gewichtskraft (F) bleibt gleich; Schneeschuhe vergrößern die Auflagefläche (A), daher sinkt der Druck und man sinkt weniger ein.")),
+      V(T("Bir bıçağın keskin tarafının kör tarafına göre daha kolay kesmesinin nedeni aşağıdakilerden hangisidir?", "Why does the sharp edge of a knife cut more easily than the blunt side?", "Warum schneidet die scharfe Seite eines Messers leichter als die stumpfe?"),
+        T("Aynı kuvvet daha küçük bir yüzeye uygulandığından basınç daha büyüktür", "The same force acts on a smaller area, so the pressure is greater", "Dieselbe Kraft wirkt auf eine kleinere Fläche, der Druck ist größer"),
+        [T("Keskin tarafta kuvvet daha küçüktür", "The force is smaller on the sharp side", "Auf der scharfen Seite ist die Kraft kleiner"), T("Keskin tarafın yüzey alanı daha büyüktür", "The sharp side has a larger area", "Die scharfe Seite hat eine größere Fläche"), T("Basınç yüzey alanından bağımsızdır", "Pressure does not depend on the area", "Der Druck hängt nicht von der Fläche ab"), T("Keskin taraf daha ağırdır", "The sharp side is heavier", "Die scharfe Seite ist schwerer"), T("Kör taraf daha büyük basınç uygular", "The blunt side exerts a greater pressure", "Die stumpfe Seite übt einen größeren Druck aus")],
+        T("P = F / A bağıntısına göre aynı kuvvet küçük bir alana uygulanınca basınç büyür. Keskin kenarın alanı çok küçük olduğundan basınç çok büyüktür ve cisim kolayca kesilir. İğne ve çivi uçlarının sivri olması da bu yüzdendir.",
+          "By P = F / A, the same force on a smaller area gives a larger pressure. The sharp edge has a tiny area, so the pressure is very large and it cuts easily. Needles and nails are pointed for the same reason.",
+          "Nach p = F / A erzeugt dieselbe Kraft auf einer kleineren Fläche einen größeren Druck. Die scharfe Kante hat eine sehr kleine Fläche, der Druck ist sehr groß und sie schneidet leicht. Aus demselben Grund sind Nadeln und Nägel spitz.")),
+      V(T("Bir barajın duvarının alt kısmı üst kısmından daha kalın yapılır. Bunun nedeni aşağıdakilerden hangisidir?", "The wall of a dam is built thicker at the bottom than at the top. Why?", "Die Mauer eines Staudamms ist unten dicker als oben. Warum?"),
+        T("Sıvı basıncı derinlik arttıkça artar", "Liquid pressure increases with depth", "Der Flüssigkeitsdruck nimmt mit der Tiefe zu"),
+        [T("Suyun yoğunluğu yüzeyde daha büyüktür", "Water is denser at the surface", "Wasser ist an der Oberfläche dichter"), T("Sıvı basıncı derinlikle azalır", "Liquid pressure decreases with depth", "Der Flüssigkeitsdruck nimmt mit der Tiefe ab"), T("Açık hava basıncı yalnız tabana etki eder", "Air pressure acts only on the bottom", "Der Luftdruck wirkt nur auf den Boden"), T("Sıvı basıncı yalnız aşağı yönde etki eder", "Liquid pressure acts only downwards", "Der Flüssigkeitsdruck wirkt nur nach unten"), T("Sıvı basıncı barajın genişliğine bağlıdır", "Liquid pressure depends on the width of the dam", "Der Flüssigkeitsdruck hängt von der Breite des Damms ab")],
+        T("Durgun sıvıda basınç P = h · d · g'dir; derinlik (h) arttıkça büyür ve her yöne etki eder. Barajın tabana yakın kısmına daha büyük basınç ve kuvvet etki ettiği için duvar alt kısımda daha kalın yapılır.",
+          "In a liquid at rest the pressure is P = h · ρ · g; it grows with depth (h) and acts in all directions. The lower part of the dam feels greater pressure and force, so the wall is made thicker there.",
+          "In einer ruhenden Flüssigkeit gilt p = h · ρ · g; der Druck wächst mit der Tiefe (h) und wirkt in alle Richtungen. Unten wirken auf die Mauer größerer Druck und größere Kraft, deshalb ist sie dort dicker.")),
+    ],
+  });
+
   // ===================== YAZILI: ÇEMBERSEL HAREKET (11) VE GÜÇ (10) =====================
 
   add({
