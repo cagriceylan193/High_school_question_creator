@@ -177,6 +177,89 @@
     },
   });
 
+  add({
+    id: "fiz11-egik-duzlem-yukari", topic: "kuvvet", grade: 11, level: 3,
+    vars: {
+      s: { values: [1, 2] },
+      ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)",
+      m: { values: [1, 2, 4, 5] },
+      k: { values: [0.25, 0.5] },
+      F: { values: [20, 30, 40, 50, 60, 80, 100] },
+      a: "(F - m * 10 * sn - k * m * 10 * cs) / m",
+    },
+    where: ["a > 0", "a <= 10", "abs(a * 10 - round(a * 10)) < 0.000001"],
+    answer: "a",
+    unit: "m/s²",
+    distractors: ["(F - m * 10 * sn) / m", "(F - k * m * 10 * cs) / m", "(F - m * 10 * sn + k * m * 10 * cs) / m", "F / m"],
+    text: withTrig(T(
+      "Eğim açısı {ang}° olan sürtünmeli bir eğik düzlem üzerindeki {m} kg kütleli bir blok, düzleme paralel {F} N büyüklüğündeki bir kuvvetle düzlem boyunca yukarı doğru çekiliyor. Blok ile düzlem arasındaki kinetik sürtünme katsayısı {k} olduğuna göre bloğun ivmesi kaç m/s²'dir?",
+      "A {m} kg block on a rough incline of angle {ang}° is pulled up the incline by a {F} N force parallel to the surface. The coefficient of kinetic friction between the block and the incline is {k}. What is the acceleration of the block in m/s²?",
+      "Ein Klotz der Masse {m} kg auf einer rauen schiefen Ebene mit dem Neigungswinkel {ang}° wird mit einer Kraft von {F} N parallel zur Ebene nach oben gezogen. Die Gleitreibungszahl ist {k}. Wie groß ist die Beschleunigung des Klotzes in m/s²?",
+    )),
+  });
+
+  add({
+    id: "fiz11-masa-makara-surtunmeli", topic: "kuvvet", grade: 11, level: 3,
+    vars: {
+      m1: { values: [2, 3, 4, 5, 6, 8] },
+      m2: { values: [1, 2, 3, 4, 5] },
+      k: { values: [0.1, 0.2, 0.25, 0.5] },
+      a: "(m2 * 10 - k * m1 * 10) / (m1 + m2)",
+      T: "m2 * (10 - a)",
+    },
+    where: ["a > 0", "abs(a * 10 - round(a * 10)) < 0.000001", "abs(T * 10 - round(T * 10)) < 0.000001"],
+    answer: "T",
+    unit: "N",
+    distractors: ["m2 * 10", "m1 * a", "m2 * 10 * m1 / (m1 + m2)", "m2 * (10 + a)"],
+    text: T(
+      "Yatay bir masa üzerindeki {m1} kg kütleli K bloğu, masanın kenarındaki ağırlıksız ve sürtünmesiz bir makaradan geçen hafif bir iple {m2} kg kütleli asılı L cismine bağlıdır. K ile masa arasındaki kinetik sürtünme katsayısı {k} olduğuna göre sistem serbest bırakıldığında ipteki gerilme kuvveti kaç N olur? (g = 10 m/s²)",
+      "Block K ({m1} kg) on a horizontal table is tied by a light string, passing over a light frictionless pulley at the table's edge, to a hanging object L ({m2} kg). The coefficient of kinetic friction between K and the table is {k}. What is the tension in the string, in N, once the system is released? (g = 10 m/s²)",
+      "Der Klotz K ({m1} kg) auf einem waagerechten Tisch ist über eine leichte, reibungsfreie Rolle an der Tischkante mit einem leichten Faden an den hängenden Körper L ({m2} kg) gebunden. Die Gleitreibungszahl zwischen K und Tisch ist {k}. Wie groß ist die Fadenkraft in N, nachdem das System losgelassen wurde? (g = 10 m/s²)",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(300, 175);
+      const top = 70, edge = 200, w = 30 + v.m1 * 6, h = 40, px = edge + 10, py = top - 10, pr = 10;
+      const kx = edge - 30 - w;
+      s.add(
+        f.ground(10, 290, 168),
+        f.rect(20, top, edge - 20, 8, "obj"), f.line(30, top + 8, 30, 168), f.line(edge - 10, top + 8, edge - 10, 168),
+        f.box(kx, top - h, w, h, "K"),
+        f.line(edge, top, px, py), f.circle(px, py, pr),
+        f.line(kx + w, py - pr, px, py - pr),
+        f.line(px + pr, py, px + pr, 112),
+        f.box(px + pr - 15, 112, 30, 30, "L"),
+        f.text(kx + w / 2, top - h - 12, f.$("m1") + " kg", { cls: "mut" }),
+        f.text(px + pr + 22, 127, f.$("m2") + " kg", { cls: "mut", a: "start" }),
+        f.text(kx - 8, top - 10, "k = " + f.$("k"), { cls: "mut", a: "end" }),
+      );
+      return s;
+    },
+  });
+
+  add({
+    id: "fiz11-kavram-newton", topic: "kuvvet", grade: 11, level: 2,
+    bank: [
+      V(T("Bir kitap masanın üzerinde durmaktadır. Newton'ın 3. yasasına göre kitabın ağırlığının (Dünya'nın kitabı çekmesi) tepki kuvveti aşağıdakilerden hangisidir?", "A book rests on a table. According to Newton's third law, what is the reaction to the book's weight (the Earth pulling the book)?", "Ein Buch liegt auf einem Tisch. Was ist nach dem dritten newtonschen Gesetz die Gegenkraft zur Gewichtskraft des Buches (die Erde zieht das Buch an)?"),
+        T("Kitabın Dünya'yı yukarı doğru çekmesi", "The book pulling the Earth upwards", "Das Buch zieht die Erde nach oben"),
+        [T("Masanın kitabı yukarı itmesi (normal kuvvet)", "The table pushing the book up (normal force)", "Der Tisch drückt das Buch nach oben (Normalkraft)"), T("Kitabın masayı aşağı itmesi", "The book pushing the table down", "Das Buch drückt auf den Tisch"), T("Masanın ağırlığı", "The table's weight", "Die Gewichtskraft des Tisches"), T("Havanın kitaba uyguladığı kaldırma kuvveti", "The buoyant force of the air on the book", "Der Auftrieb der Luft auf das Buch"), T("Tepki kuvveti yoktur, çünkü kitap hareketsizdir", "There is no reaction, because the book is at rest", "Es gibt keine Gegenkraft, weil das Buch ruht")],
+        T("Etki–tepki kuvvetleri aynı türdendir ve iki farklı cisme etki eder: Dünya kitabı çekiyorsa kitap da Dünya'yı eşit büyüklükte, zıt yönde çeker. Masanın normal kuvveti ağırlığı dengeler ama ağırlığın tepkisi değildir; ikisi de aynı cisme (kitaba) etki eder.",
+          "Action–reaction forces are of the same kind and act on two different bodies: if the Earth pulls the book, the book pulls the Earth with an equal and opposite force. The table's normal force balances the weight but is not its reaction; both act on the same body (the book).",
+          "Kraft und Gegenkraft sind von derselben Art und wirken auf zwei verschiedene Körper: Zieht die Erde das Buch an, zieht das Buch die Erde gleich stark entgegengesetzt an. Die Normalkraft des Tisches gleicht die Gewichtskraft aus, ist aber nicht ihre Gegenkraft; beide wirken auf dasselbe Buch.")),
+      V(T("Sabit hızla giden bir otobüs aniden fren yapınca ayaktaki yolcular öne doğru savrulur. Bunun nedeni aşağıdakilerden hangisidir?", "When a bus moving at constant velocity brakes suddenly, standing passengers lurch forwards. Why?", "Bremst ein gleichförmig fahrender Bus plötzlich, kippen stehende Fahrgäste nach vorn. Warum?"),
+        T("Yolcuların eylemsizliği: hareket durumlarını korumaya devam ederler", "The passengers' inertia: they tend to keep moving as before", "Die Trägheit der Fahrgäste: Sie behalten ihren Bewegungszustand bei"),
+        [T("Otobüsün yolculara öne doğru bir kuvvet uygulaması", "The bus exerts a forward force on the passengers", "Der Bus übt eine Kraft nach vorn auf die Fahrgäste aus"), T("Yer çekiminin fren anında artması", "Gravity increases while braking", "Die Schwerkraft wird beim Bremsen größer"), T("Yolcuların kütlesinin fren anında artması", "The passengers' mass increases while braking", "Die Masse der Fahrgäste nimmt beim Bremsen zu"), T("Hava direncinin yolcuları öne itmesi", "Air resistance pushes the passengers forwards", "Der Luftwiderstand schiebt die Fahrgäste nach vorn"), T("Etki–tepki kuvvetlerinin birbirini yok etmesi", "Action and reaction cancel each other", "Kraft und Gegenkraft heben sich auf")],
+        T("Newton'ın 1. yasası (eylemsizlik): Net kuvvet etki etmedikçe cisim hareket durumunu korur. Fren yapan otobüs yavaşlar, ama yolcuların gövdesine onu yavaşlatacak yeterli kuvvet hemen etki etmez; yolcular eski hızlarıyla gitmeye devam eder ve otobüse göre öne savrulur. Öne doğru bir kuvvet yoktur.",
+          "Newton's first law (inertia): an object keeps its state of motion unless a net force acts. The braking bus slows down, but no sufficient force acts on the passengers' bodies at once, so they carry on at the old speed and lurch forwards relative to the bus. There is no forward force.",
+          "Erstes newtonsches Gesetz (Trägheit): Ein Körper behält seinen Bewegungszustand, solange keine resultierende Kraft wirkt. Der Bus wird langsamer, doch auf die Körper der Fahrgäste wirkt nicht sofort eine ausreichende Kraft; sie bewegen sich mit der alten Geschwindigkeit weiter und kippen relativ zum Bus nach vorn. Eine Kraft nach vorn gibt es nicht.")),
+      V(T("Sürtünmesiz yatay bir düzlemde hareket eden bir cisme etki eden net kuvvet sıfır olursa cisim nasıl hareket eder?", "If the net force on an object moving on a frictionless horizontal surface becomes zero, how does it move?", "Wie bewegt sich ein Körper auf einer reibungsfreien waagerechten Fläche, wenn die resultierende Kraft null wird?"),
+        T("O anki hızıyla sabit hızlı hareketine devam eder", "It continues at constant velocity with its speed at that moment", "Er bewegt sich mit seiner momentanen Geschwindigkeit gleichförmig weiter"),
+        [T("Hemen durur", "It stops immediately", "Er bleibt sofort stehen"), T("Yavaşlayarak durur", "It slows down and stops", "Er wird langsamer und bleibt stehen"), T("Hızlanmaya devam eder", "It keeps speeding up", "Er wird weiter schneller"), T("Geri döner", "It turns back", "Er kehrt um"), T("Çembersel hareket yapmaya başlar", "It starts moving in a circle", "Er beginnt eine Kreisbewegung")],
+        T("Net kuvvet sıfırsa ivme de sıfırdır (F = m·a). İvme sıfır olduğunda hız değişmez: cisim duruyorsa durur, hareket ediyorsa aynı hızla doğrusal hareketine devam eder. Durmak için yavaşlatan bir kuvvet (ör. sürtünme) gerekir.",
+          "If the net force is zero, the acceleration is zero (F = m·a). With zero acceleration the velocity does not change: an object at rest stays at rest, a moving object keeps moving in a straight line at the same speed. Stopping would need a slowing force such as friction.",
+          "Ist die resultierende Kraft null, ist auch die Beschleunigung null (F = m·a). Dann ändert sich die Geschwindigkeit nicht: Ein ruhender Körper bleibt in Ruhe, ein bewegter bewegt sich geradlinig gleich schnell weiter. Zum Anhalten bräuchte es eine bremsende Kraft wie Reibung.")),
+    ],
+  });
+
   // ===================== 11. SINIF · SERBEST DÜŞME =====================
 
   add({
@@ -340,6 +423,48 @@
       "A car of mass {m} kg drives over the top of a hump whose vertical cross-section is a circular arc of radius {r} m, at a speed of {v} m/s. What is the normal force of the road on the car at that moment, in N? (g = 10 m/s²)",
       "Ein Auto der Masse {m} kg fährt mit {v} m/s über die Kuppe eines Hügels, dessen senkrechter Querschnitt ein Kreisbogen mit dem Radius {r} m ist. Wie groß ist in diesem Moment die Normalkraft der Straße auf das Auto in N? (g = 10 m/s²)",
     ),
+  });
+
+  add({
+    id: "fiz11-cembersel-egimli-viraj", topic: "cembersel", grade: 12, level: 3,
+    vars: {
+      s: { values: [1, 2] },
+      ang: "pick(s, 37, 53)", tn: "pick(s, 0.75, 4 / 3)", sn: "pick(s, 0.6, 0.8)",
+      r: { values: [30, 120, 270] },
+      v: "sqrt(tn * 10 * r)",
+    },
+    answer: "v",
+    unit: "m/s",
+    distractors: ["sqrt(10 * r)", "sqrt(sn * 10 * r)", "sqrt(10 * r / tn)", "v / 2"],
+    text: T(
+      "Yarıçapı {r} m olan bir virajın yolu, yatayla {ang}° açı yapacak biçimde eğimli yapılmıştır. Sürtünme hiç olmasa bile bir aracın bu virajı kaymadan dönebilmesi için sürati kaç m/s olmalıdır? (tan {ang}° = {if:s == 1|0,75|4/3}; g = 10 m/s²)",
+      "The road on a bend of radius {r} m is banked at {ang}° to the horizontal. At what speed, in m/s, can a car take the bend without skidding even if there is no friction at all? (tan {ang}° = {if:s == 1|0.75|4/3}; g = 10 m/s²)",
+      "Die Fahrbahn einer Kurve mit dem Radius {r} m ist um {ang}° gegen die Waagerechte geneigt. Mit welcher Geschwindigkeit in m/s kann ein Auto die Kurve auch ganz ohne Reibung durchfahren, ohne zu rutschen? (tan {ang}° = {if:s == 1|0,75|4/3}; g = 10 m/s²)",
+    ),
+  });
+
+  add({
+    id: "fiz10-kavram-enerji", topic: "enerji", grade: 9, level: 1,
+    bank: [
+      V(T("Aşağıdakilerden hangisi yenilenebilir bir enerji kaynağıdır?", "Which of the following is a renewable energy source?", "Welche der folgenden ist eine erneuerbare Energiequelle?"),
+        T("Rüzgâr", "Wind", "Wind"),
+        [T("Kömür", "Coal", "Kohle"), T("Doğal gaz", "Natural gas", "Erdgas"), T("Petrol", "Oil", "Erdöl"), T("Uranyum", "Uranium", "Uran"), T("Linyit", "Lignite", "Braunkohle")],
+        T("Yenilenebilir kaynaklar doğada sürekli yeniden oluşur: güneş, rüzgâr, akarsu (hidroelektrik), jeotermal, dalga ve biyokütle. Kömür, linyit, petrol ve doğal gaz milyonlarca yılda oluşan fosil yakıtlardır; uranyum da tükenebilir bir nükleer yakıttır.",
+          "Renewable sources are replenished naturally: solar, wind, flowing water (hydroelectric), geothermal, waves and biomass. Coal, lignite, oil and natural gas are fossil fuels formed over millions of years; uranium is a finite nuclear fuel.",
+          "Erneuerbare Quellen erneuern sich ständig: Sonne, Wind, Wasserkraft, Erdwärme, Wellen und Biomasse. Kohle, Braunkohle, Erdöl und Erdgas sind über Jahrmillionen entstandene fossile Brennstoffe; Uran ist ein endlicher Kernbrennstoff.")),
+      V(T("Hidroelektrik santralinde barajdaki suyun enerjisi elektriğe dönüşürken enerji dönüşümlerinin sırası aşağıdakilerden hangisidir?", "In a hydroelectric power station, in what order is the energy of the water in the dam converted into electricity?", "In welcher Reihenfolge wird in einem Wasserkraftwerk die Energie des gestauten Wassers in elektrische Energie umgewandelt?"),
+        T("Çekim potansiyel → kinetik → elektrik enerjisi", "Gravitational potential → kinetic → electrical energy", "Lageenergie → kinetische → elektrische Energie"),
+        [T("Kinetik → çekim potansiyel → elektrik enerjisi", "Kinetic → gravitational potential → electrical energy", "Kinetische → Lage- → elektrische Energie"), T("Kimyasal → ısı → elektrik enerjisi", "Chemical → heat → electrical energy", "Chemische → Wärme → elektrische Energie"), T("Nükleer → ısı → elektrik enerjisi", "Nuclear → heat → electrical energy", "Kern- → Wärme → elektrische Energie"), T("Işık → elektrik enerjisi", "Light → electrical energy", "Licht → elektrische Energie"), T("Elektrik → kinetik → çekim potansiyel enerjisi", "Electrical → kinetic → gravitational potential energy", "Elektrische → kinetische → Lageenergie")],
+        T("Yüksekte tutulan suyun çekim potansiyel enerjisi vardır. Su düşerken bu enerji kinetik enerjiye dönüşür; hızlı akan su türbini döndürür ve jeneratör türbinin kinetik enerjisini elektrik enerjisine çevirir.",
+          "Water held high up has gravitational potential energy. As it falls this becomes kinetic energy; the fast water turns the turbine, and the generator converts the turbine's kinetic energy into electrical energy.",
+          "Hoch gestautes Wasser hat Lageenergie. Beim Herabfallen wird sie zu kinetischer Energie; das schnelle Wasser dreht die Turbine, und der Generator wandelt deren kinetische Energie in elektrische Energie um.")),
+      V(T("Aynı yükü aynı yüksekliğe biri 10 s'de, diğeri 20 s'de çıkaran iki motor için aşağıdakilerden hangisi doğrudur?", "Two motors lift the same load to the same height, one in 10 s and the other in 20 s. Which statement is true?", "Zwei Motoren heben dieselbe Last auf dieselbe Höhe, einer in 10 s, der andere in 20 s. Was gilt?"),
+        T("Yaptıkları iş eşittir; 10 s'de çıkaranın gücü iki katıdır", "They do the same work; the one taking 10 s has twice the power", "Sie verrichten dieselbe Arbeit; der 10-s-Motor hat die doppelte Leistung"),
+        [T("10 s'de çıkaran iki kat iş yapar", "The one taking 10 s does twice the work", "Der 10-s-Motor verrichtet doppelt so viel Arbeit"), T("Güçleri eşittir", "Their powers are equal", "Ihre Leistungen sind gleich"), T("20 s'de çıkaranın gücü daha büyüktür", "The one taking 20 s has more power", "Der 20-s-Motor hat die größere Leistung"), T("20 s'de çıkaran iki kat iş yapar", "The one taking 20 s does twice the work", "Der 20-s-Motor verrichtet doppelt so viel Arbeit"), T("İş ve güç süreye bağlı değildir", "Neither work nor power depends on time", "Weder Arbeit noch Leistung hängen von der Zeit ab")],
+        T("İş, kuvvet ile yolun çarpımıdır (W = m·g·h); süreye bağlı değildir, iki motor eşit iş yapar. Güç ise birim zamanda yapılan iştir (P = W / t): aynı işi yarı sürede yapan motorun gücü iki katıdır.",
+          "Work is force times distance (W = m·g·h); it does not depend on time, so both motors do the same work. Power is work per unit time (P = W / t): the motor doing the same work in half the time has twice the power.",
+          "Arbeit ist Kraft mal Weg (W = m·g·h) und hängt nicht von der Zeit ab; beide verrichten dieselbe Arbeit. Leistung ist Arbeit pro Zeit (P = W / t): Wer dieselbe Arbeit in der halben Zeit schafft, hat die doppelte Leistung.")),
+    ],
   });
 
   // ===================== 10. SINIF · İŞ, GÜÇ, MEKANİK ENERJİ =====================
@@ -521,6 +646,21 @@
       tr: ["L bırakıldıktan {t} s sonra K, {=t+d} s'dir düşmektedir.", "K'nin düştüğü yol: 5 · {=t+d}² = {=5*(t+d)*(t+d)} m; L'nin düştüğü yol: 5 · {t}² = {=5*t*t} m.", "Aradaki uzaklık: {=5*(t+d)*(t+d)} − {=5*t*t} = {=5*((t+d)*(t+d)-t*t)} m.", "Yorum: İki bilyenin ivmesi aynıdır ama K'nin hızı her an {=10*d} m/s fazladır; bu yüzden aradaki uzaklık zamanla artar."],
       en: ["{t} s after L is released, K has been falling for {=t+d} s.", "K has fallen 5 · {=t+d}² = {=5*(t+d)*(t+d)} m; L has fallen 5 · {t}² = {=5*t*t} m.", "Separation: {=5*(t+d)*(t+d)} − {=5*t*t} = {=5*((t+d)*(t+d)-t*t)} m.", "Note: both balls have the same acceleration, but K is always {=10*d} m/s faster, so the gap keeps growing."],
       de: ["{t} s nach dem Loslassen von L fällt K schon seit {=t+d} s.", "K ist 5 · {=t+d}² = {=5*(t+d)*(t+d)} m gefallen, L 5 · {t}² = {=5*t*t} m.", "Abstand: {=5*(t+d)*(t+d)} − {=5*t*t} = {=5*((t+d)*(t+d)-t*t)} m.", "Hinweis: Beide haben dieselbe Beschleunigung, aber K ist stets {=10*d} m/s schneller; der Abstand wächst daher."],
+    },
+    "fiz11-egik-duzlem-yukari": {
+      tr: ["Ağırlığın bileşenleri: düzleme paralel (aşağı) m·g·sin{ang}° = {=m*10*sn} N, düzleme dik m·g·cos{ang}° = {=m*10*cs} N.", "Normal kuvvet N = {=m*10*cs} N; blok yukarı kaydığı için sürtünme aşağı yöndedir: f = k·N = {k} · {=m*10*cs} = {=k*m*10*cs} N.", "Newton'ın 2. yasası (düzlem boyunca): m·a = F − m·g·sin{ang}° − f = {F} − {=m*10*sn} − {=k*m*10*cs} = {=F-m*10*sn-k*m*10*cs} N.", "a = {=F-m*10*sn-k*m*10*cs} / {m} = {a} m/s²."],
+      en: ["Components of the weight: along the incline (down) m·g·sin{ang}° = {=m*10*sn} N, perpendicular m·g·cos{ang}° = {=m*10*cs} N.", "Normal force N = {=m*10*cs} N; the block moves up, so friction points down the slope: f = k·N = {k} · {=m*10*cs} = {=k*m*10*cs} N.", "Newton's 2nd law along the incline: m·a = F − m·g·sin{ang}° − f = {F} − {=m*10*sn} − {=k*m*10*cs} = {=F-m*10*sn-k*m*10*cs} N.", "a = {=F-m*10*sn-k*m*10*cs} / {m} = {a} m/s²."],
+      de: ["Komponenten der Gewichtskraft: hangabwärts m·g·sin{ang}° = {=m*10*sn} N, senkrecht zur Ebene m·g·cos{ang}° = {=m*10*cs} N.", "Normalkraft F<sub>N</sub> = {=m*10*cs} N; der Klotz gleitet nach oben, die Reibung zeigt hangabwärts: F<sub>R</sub> = k·F<sub>N</sub> = {k} · {=m*10*cs} = {=k*m*10*cs} N.", "Zweites newtonsches Gesetz entlang der Ebene: m·a = F − m·g·sin{ang}° − F<sub>R</sub> = {F} − {=m*10*sn} − {=k*m*10*cs} = {=F-m*10*sn-k*m*10*cs} N.", "a = {=F-m*10*sn-k*m*10*cs} / {m} = {a} m/s²."],
+    },
+    "fiz11-masa-makara-surtunmeli": {
+      tr: ["Sistemi hareket ettiren kuvvet L'nin ağırlığı: {=m2*10} N; K'ye etki eden sürtünme: k·m<sub>K</sub>·g = {k} · {m1} · 10 = {=k*m1*10} N.", "Sistemin ivmesi: a = ({=m2*10} − {=k*m1*10}) / ({m1} + {m2}) = {a} m/s².", "L için Newton'ın 2. yasası (aşağı yön pozitif): m<sub>L</sub>·g − T = m<sub>L</sub>·a → T = m<sub>L</sub>·(g − a).", "T = {m2} · (10 − {a}) = {T} N. (L hızlandığı için ip gerilmesi L'nin ağırlığından küçüktür.)"],
+      en: ["The driving force is the weight of L: {=m2*10} N; friction on K: k·m<sub>K</sub>·g = {k} · {m1} · 10 = {=k*m1*10} N.", "Acceleration: a = ({=m2*10} − {=k*m1*10}) / ({m1} + {m2}) = {a} m/s².", "Newton's 2nd law for L (down positive): m<sub>L</sub>·g − T = m<sub>L</sub>·a → T = m<sub>L</sub>·(g − a).", "T = {m2} · (10 − {a}) = {T} N. (Since L accelerates, the tension is less than L's weight.)"],
+      de: ["Antreibende Kraft ist die Gewichtskraft von L: {=m2*10} N; Reibung auf K: k·m<sub>K</sub>·g = {k} · {m1} · 10 = {=k*m1*10} N.", "Beschleunigung: a = ({=m2*10} − {=k*m1*10}) / ({m1} + {m2}) = {a} m/s².", "Zweites newtonsches Gesetz für L (nach unten positiv): m<sub>L</sub>·g − T = m<sub>L</sub>·a → T = m<sub>L</sub>·(g − a).", "T = {m2} · (10 − {a}) = {T} N. (Da L beschleunigt, ist die Fadenkraft kleiner als die Gewichtskraft von L.)"],
+    },
+    "fiz11-cembersel-egimli-viraj": {
+      tr: ["Sürtünme yoksa araca yalnız ağırlık (m·g, aşağı) ve yolun tepki kuvveti (N, yola dik) etki eder.", "N'nin düşey bileşeni ağırlığı dengeler: N·cos{ang}° = m·g; yatay bileşeni merkezcil kuvveti sağlar: N·sin{ang}° = m·v²/r.", "Taraf tarafa bölersek: tan{ang}° = v² / (r·g) → v² = r·g·tan{ang}° = {r} · 10 · {if:s == 1|0,75|4/3} = {=tn*10*r}.", "v = √{=tn*10*r} = {v} m/s. (Kütle sadeleşir; daha yavaş giden araç içe, daha hızlı giden dışa kaymaya eğilimlidir.)"],
+      en: ["Without friction only the weight (m·g, down) and the normal force (N, perpendicular to the road) act on the car.", "The vertical component of N balances the weight: N·cos{ang}° = m·g; the horizontal component provides the centripetal force: N·sin{ang}° = m·v²/r.", "Dividing: tan{ang}° = v² / (r·g) → v² = r·g·tan{ang}° = {r} · 10 · {if:s == 1|0.75|4/3} = {=tn*10*r}.", "v = √{=tn*10*r} = {v} m/s. (The mass cancels; a slower car tends to slide inwards, a faster one outwards.)"],
+      de: ["Ohne Reibung wirken nur die Gewichtskraft (m·g, nach unten) und die Normalkraft (F<sub>N</sub>, senkrecht zur Fahrbahn).", "Die senkrechte Komponente von F<sub>N</sub> gleicht die Gewichtskraft aus: F<sub>N</sub>·cos{ang}° = m·g; die waagerechte liefert die Zentripetalkraft: F<sub>N</sub>·sin{ang}° = m·v²/r.", "Division ergibt: tan{ang}° = v² / (r·g) → v² = r·g·tan{ang}° = {r} · 10 · {if:s == 1|0,75|4/3} = {=tn*10*r}.", "v = √{=tn*10*r} = {v} m/s. (Die Masse kürzt sich; ein langsameres Auto rutscht eher nach innen, ein schnelleres nach außen.)"],
     },
     "fiz11-asagi-atis-hiz": {
       tr: ["Aşağı atışta ivme g'dir ve ilk hız da aşağı yöndedir. Zamansız hız denklemi: v² = v<sub>0</sub>² + 2·g·h.", "v² = {=v0*v0} + 2 · 10 · {h} = {=v0*v0+20*h}.", "v = √{=v0*v0+20*h} = {=v0+10*t} m/s.", "Kontrol: düşüş süresi t = (v − v<sub>0</sub>) / g = {t} s."],
