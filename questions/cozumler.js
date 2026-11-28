@@ -268,7 +268,7 @@ QB.solve({
 
   // ===================== Örnek şablonlar (ornekler.js) =====================
   "ornek-mat-denklem": {
-    tr: ["{b}'yi eşitliğin diğer tarafına atalım: {a}<i>x</i> = {c} − {b} = {=c-b}.", "Her iki tarafı {a}'ya bölelim: <i>x</i> = {=c-b} / {a} = {x}.", "Kontrol: {a} · ({x}) + {b} = {c} ✓."],
+    tr: ["{b} sayısını eşitliğin diğer tarafına atalım: {a}<i>x</i> = {c} − {b} = {=c-b}.", "Her iki tarafı {a} sayısına bölelim: <i>x</i> = {=c-b} / {a} = {x}.", "Kontrol: {a} · ({x}) + {b} = {c} ✓."],
     en: ["Subtract {b} from both sides: {a}<i>x</i> = {c} − {b} = {=c-b}.", "Divide both sides by {a}: <i>x</i> = {=c-b} / {a} = {x}.", "Check: {a} · ({x}) + {b} = {c} ✓."],
     de: ["Auf beiden Seiten {b} abziehen: {a}<i>x</i> = {c} − {b} = {=c-b}.", "Beide Seiten durch {a} teilen: <i>x</i> = {=c-b} / {a} = {x}.", "Probe: {a} · ({x}) + {b} = {c} ✓."],
   },

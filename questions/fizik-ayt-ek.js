@@ -105,7 +105,7 @@
     vars: { Np: { values: [100, 200, 400, 500, 1000] }, Ns: { values: [50, 100, 200, 1000, 2000] }, Vp: { values: [12, 24, 110, 220] }, Vs: "Vp * Ns / Np" },
     where: ["Np != Ns", "abs(Vs * 10 - round(Vs * 10)) < 0.000001"],
     answer: "Vs", unit: "V",
-    distractors: ["Vp * Np / Ns", "Vp", "Vp * Ns", "Vp + Ns - Np"],
+    distractors: ["Vp * Np / Ns", "Vp", "Vp * Ns", "Vp * Ns * Ns / (Np * Np)"],
     text: T(
       "İdeal bir transformatörün birincil bobininde {Np}, ikincil bobininde {Ns} sarım vardır. Birincil bobine {Vp} V'luk alternatif gerilim uygulanırsa ikincil bobinin uçları arasındaki gerilim kaç V olur?",
       "An ideal transformer has {Np} turns on the primary and {Ns} turns on the secondary. If {Vp} V AC is applied to the primary, what is the secondary voltage in volts?",
@@ -233,7 +233,7 @@
     id: "fiz11-paralel-levha", topic: "elektrikalan", grade: 11, level: 1,
     vars: { V: { values: [100, 200, 300, 600, 1200] }, d: { values: [0.02, 0.05, 0.1, 0.2] }, E: "V / d" },
     answer: "E", unit: "V/m",
-    distractors: ["V * d", "V", "V / (2 * d)", "d / V"],
+    distractors: ["V * d", "V", "V / (2 * d)", "V / (d * 100)"],
     text: T(
       "Aralarında {d} m uzaklık bulunan, birbirine paralel iki iletken levha arasına {V} V'luk potansiyel farkı uygulanıyor. Levhalar arasındaki düzgün elektrik alanın büyüklüğü kaç V/m'dir?",
       "Two parallel conducting plates {d} m apart have a potential difference of {V} V. What is the magnitude of the uniform electric field between them, in V/m?",

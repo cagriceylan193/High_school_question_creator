@@ -211,6 +211,7 @@
     },
     where: ["a > b", "b > c"],
     answer: "a / c",
+    unit: "",
     decimals: 2,
     distractors: ["b / c", "a / b", "a * b / (c * c)", "(a + b) / c"],
     text: {

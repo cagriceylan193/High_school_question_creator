@@ -156,6 +156,16 @@ if (QB.templates.length) {
   if (a !== b) errors.push("Aynı öğrenci için sınav tekrarlanabilir değil");
 }
 
+// 6b) Soru doğruluğu: bağımsız yeniden hesaplama, şıklar, yuvarlama, fiziksel olanaksızlıklar,
+//     Türkçe ekler (ayrıntı: tools/dogruluk.js)
+let accSummary = "";
+{
+  const acc = require("./dogruluk.js").run(QB, { samples: 200 });
+  errors.push(...acc.errors);
+  warnings.push(...acc.warnings);
+  accSummary = acc.summary;
+}
+
 // 7) Sanal laboratuvar: deney metinleri her dilde, sayfada yüklü, fizik doğrulama testleri geçiyor.
 let labSummary = "";
 {
@@ -219,6 +229,7 @@ let labSummary = "";
 
 console.log(`${QB.templates.length} şablon (${QB.active().length} tanesi sitede açık), ${qFiles.length} soru dosyası, diller: ${QB.LANGS.join(", ")}`);
 console.log(labSummary);
+console.log(accSummary);
 const act = QB.active();
 const byLevel = [1, 2, 3].map((lv) => act.filter((t) => QB.levelOf(t) === lv).length);
 const byKind = {};

@@ -1,0 +1,214 @@
+// Soru doğruluğu denetimi (tools/check.js tarafından çağrılır; tek başına da çalışır:
+//   node tools/dogruluk.js)
+//
+// 1) Her şablondan çok sayıda soru üretip (her dilde) şunlara bakar:
+//    - cevap sonlu bir sayı mı, yuvarlanınca 0'a ya da çok farklı bir değere dönüşüyor mu,
+//    - çoktan seçmelide 5 şık ekranda birbirinden farklı mı, doğru şık tam bir kez ve cevapla aynı mı,
+//    - hiç negatif cevap vermeyen (büyüklük soran) şablonda negatif çeldirici var mı,
+//    - doğru şıkkın harfi (A–E) dengeli dağılıyor mu,
+//    - metinde ışıktan hızlı, negatif kütle/süre/direnç, 1'den büyük sinüs gibi fiziksel olarak
+//      olanaksız değerler var mı,
+//    - Türkçe metinde değişkenden sonra ek kullanılmış mı ({k}'dir gibi: sayıya göre ek değişir).
+// 2) Fizik cevaplarının bir kısmını şablondaki formülden bağımsız olarak yeniden hesaplar
+//    (aşağıdaki SOLVERS tablosu) ve şablonun cevabıyla karşılaştırır.
+"use strict";
+
+const G = 10;
+const SIN = { 30: 0.5, 37: 0.6, 53: 0.8, 60: Math.sqrt(3) / 2, 90: 1 };
+const COS = { 30: Math.sqrt(3) / 2, 37: 0.8, 53: 0.6, 60: 0.5, 90: 0 };
+
+// Bağımsız çözümler: şablon kimliği → (değişkenler) → beklenen cevap.
+// Yazılı şablonlarda { parts: { madde no: fonksiyon } }.
+const SOLVERS = {
+  // --- hareket (9–10) ---
+  "fiz-hareket-yol": (s) => s.v * s.t,
+  "fiz-hareket-xt-hiz": (s) => (s.x1 - s.x0) / s.t,
+  "fiz-hareket-ortalama-hiz": (s) => (s.x1 + s.x2) / (s.t1 + s.t2),
+  "fiz-hareket-ivme": (s) => 0 + s.a * s.t,
+  "fiz-hareket-ivmeli-yol": (s) => 0.5 * s.a * s.t * s.t,
+  "fiz-hareket-karsilasma": (s) => s.d / (s.vK + s.vL),
+  "fiz-hareket-yetisme": (s) => s.vK * (s.d / (s.vK - s.vL)),
+  "fiz-hareket-vt-alan": (s) => 0.5 * (s.v0 + s.v1) * s.t1 + s.v1 * (s.t2 - s.t1) + 0.5 * s.v1 * (s.t3 - s.t2),
+  "fiz-hareket-vt-ortalama": (s) => (s.v1 * s.t1 - s.v2 * (s.t2 - s.t1)) / s.t2,
+  // --- kuvvet, Newton ---
+  "fiz-kuvvet-agirlik": (s) => s.m * G,
+  "fiz-kuvvet-newton2": (s) => s.F / s.m,
+  "fiz-kuvvet-net": (s) => Math.abs(s.F1 - s.F2),
+  "fiz-kuvvet-iki-blok": (s) => s.m2 * (s.F / (s.m1 + s.m2)),
+  "fiz-kuvvet-surtunme": (s) => (s.F - s.mu * s.m * G) / s.m,
+  "fiz11-egik-duzlem": (s) => G * (SIN[s.ang] - s.k * COS[s.ang]),
+  "fiz11-atwood": (s) => ((s.m1 - s.m2) * G) / (s.m1 + s.m2),
+  // --- atışlar ---
+  "fiz11-yatay-atis": (s) => s.v0 * Math.sqrt((2 * s.h) / G),
+  "fiz11-dusey-atis": (s) => (2 * s.v0) / G,
+  "fiz11-egik-atis-hmax": (s) => (s.v0 * SIN[s.ang]) ** 2 / (2 * G),
+  "fiz11-egik-atis-menzil": (s) => (2 * (s.v0 * SIN[s.ang]) / G) * s.v0 * COS[s.ang],
+  // --- çembersel ---
+  "fiz12-cembersel-kuvvet": (s) => (s.m * s.v * s.v) / s.r,
+  "fiz12-cembersel-ivme": (s) => (2 * 3 * s.r / s.T) ** 2 / s.r,
+  // --- enerji, momentum ---
+  "fiz-enerji-kinetik": (s) => 0.5 * s.m * s.v * s.v,
+  "fiz-enerji-potansiyel": (s) => s.m * G * s.h,
+  "fiz-enerji-is": (s) => s.F * s.x,
+  "fiz-enerji-serbest-dusme": (s) => Math.sqrt(2 * G * s.h),
+  "fiz-enerji-verim": (s) => (s.m * G * s.h) / s.t / (s.eta / 100),
+  "fiz11-surtunme-durma": (s) => (s.v0 * s.v0) / (2 * s.k * G),
+  "fiz11-yay-hiz": (s) => s.x * Math.sqrt(s.k / s.m),
+  "fiz11-momentum-yapisma": (s) => (s.m1 * s.v1) / (s.m1 + s.m2),
+  "fiz11-itme-kuvvet": (s) => Math.abs(s.m * (-s.v2 - s.v1)) / s.dt,
+  // --- tork, denge ---
+  "fiz11-kaldirac": (s) => (s.G * s.d2) / s.d1,
+  "fiz11-tork-tahterevalli": (s) => (s.G1 * s.d1) / s.G2,
+  "fiz11-tork-anahtar": (s) => s.F * s.d * SIN[s.ang],
+  "fiz11-kutle-merkezi": (s) => (s.m1 * 0 + s.m2 * s.L) / (s.m1 + s.m2),
+  "fiz11-vektor-bileske": (s) => Math.hypot(s.a, s.b),
+  "fiz11-bagil-nehir": (s) => s.va * (s.L / s.vb),
+  // --- madde, basınç, ısı ---
+  "fiz-madde-yogunluk": (s) => s.m / s.V,
+  "fiz-madde-karisim-hacim": (s) => (s.d1 * s.V1 + s.d2 * s.V2) / (s.V1 + s.V2),
+  "fiz-madde-karisim-kutle": (s) => 2 / (1 / s.d1 + 1 / s.d2),
+  "fiz-basinc-kati": (s) => s.F / s.A,
+  "fiz-basinc-sivi": (s) => (s.h * 1000 * G) / 1000,
+  "fiz-basinc-u-borusu": (s) => s.hS / s.hY,
+  "fiz-kaldirma-dinamometre": (s) => s.G1 / (s.G1 - s.G2),
+  "fiz-isi-q": (s) => s.m * 1 * (s.T2 - s.T1),
+  "fiz-isi-karisim": (s) => (s.m1 * s.T1 + s.m2 * s.T2) / (s.m1 + s.m2),
+  "fiz9-isi-buz-erime": (s) => s.m * 80 + s.m * 1 * (s.T2 - 0),
+  // --- elektrik, dalga, optik ---
+  "fiz-elektrik-ohm": (s) => s.I * s.R,
+  "fiz-elektrik-seri": (s) => s.V / (s.R1 + s.R2),
+  "fiz-elektrik-paralel": (s) => s.V / ((s.R1 * s.R2) / (s.R1 + s.R2)),
+  "fiz10-elektrik-guc": (s) => (s.V / s.R) * s.V,
+  "fiz10-uretec-seri": (s) => (s.n * s.e) / (s.R + s.n * s.r),
+  "fiz-dalga-yanki": (s) => (340 * s.t) / 2,
+  "fiz10-ses-dalgaboyu": (s) => 340 / s.f,
+  "fiz10-cukur-ayna": (s) => 1 / (1 / s.f - 1 / s.u),
+  "fiz10-mercek-boy": (s) => s.h * (1 / (1 / s.f - 1 / s.u)) / s.u,
+  "fiz11-transformator": (s) => (s.Vp * s.Ns) / s.Np,
+  "fiz11-induksiyon": (s) => (s.B * s.L * s.v) / s.R,
+  // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
+  "yazili-hareket-yetisme": { parts: { 0: (s) => s.d / (s.vA - s.vB), 1: (s) => (s.vA * s.d) / (s.vA - s.vB), 2: (s) => (s.vB * s.d) / (s.vA - s.vB) } },
+  "yazili-yatay-atis-masa": { parts: { 0: (s) => Math.sqrt((2 * s.h) / G), 1: (s) => s.v0 * Math.sqrt((2 * s.h) / G), 2: (s) => G * Math.sqrt((2 * s.h) / G) } },
+  "yazili-newton-kizak": { parts: { 0: (s) => s.F / s.m, 1: (s) => (s.F / s.m) * s.t } },
+  "yazili-dalga-ip": { parts: { 0: (s) => s.L / s.tt, 1: (s) => s.L / s.tt / s.f } },
+  "maarif-kuvvet-asansor": { parts: { 0: (s) => s.m * (G + s.d * s.a) } },
+  "maarif-basinc-kriko": { parts: { 0: (s) => (s.G * s.A1) / s.A2 } },
+  "maarif-enerji-kaykay": { parts: { 0: (s) => Math.sqrt(2 * G * s.h) } },
+};
+
+function run(QB, opts = {}) {
+  const N = opts.samples || 200;
+  const errors = [];
+  const warnings = [];
+  const err = (m) => { if (!errors.includes(m)) errors.push(m); };
+  const warn = (m) => { if (!warnings.includes(m)) warnings.push(m); };
+  const strip = (s) => String(s).replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ");
+  const close = (a, b, d) => Math.abs(a - b) <= Math.max(0.5 * Math.pow(10, -(d ?? 2)), 1e-6 * Math.abs(b));
+  let solved = 0;
+  const NUM = String.raw`(\d+(?:[.,]\d+)*)`;
+  const toNum = (x, l) => Number(l === "en" ? x.replace(/,/g, "") : x.replace(/\./g, "").replace(",", "."));
+  // negatif olamayacak büyüklükler (metinde "−5 kg" gibi)
+  const NONNEG = /−\d[\d.,]*\s*(kg|g|s|Ω|cm³|m³|mL|L|Hz|cd|lx|J\/kg|cal\/g)(?![\w/²³])/;
+
+  // Türkçe ek denetimi: kaynak metinlerde "{x}'dir" gibi kullanım (ek sayıya göre değişir)
+  const trSources = (tpl) => {
+    const out = [];
+    const push = (f) => { if (f && typeof f === "object" && f.tr) out.push(f.tr); };
+    push(tpl.text); push(tpl.ask);
+    (tpl.statements || []).forEach((st) => push(st.text));
+    (tpl.parts || []).forEach((p) => { push(p.text); push(p.model); push(p.solution); (p.rubric || []).concat(p.partial || []).forEach((r) => push(r.text)); });
+    (tpl.bank || []).forEach((b) => { push(b.q); push(b.right); (b.wrong || []).forEach(push); [].concat((b.why && b.why.tr) || []).forEach((w) => out.push(w)); });
+    const sol = QB.SOLUTIONS[tpl.id];
+    if (sol) { (sol.tr || []).forEach((x) => out.push(x)); Object.values(sol.parts || {}).forEach(push); }
+    return out;
+  };
+
+  for (const tpl of QB.templates) {
+    const kind = QB.kindOf(tpl);
+    for (const src of trSources(tpl)) {
+      const m = src.match(/\{[^{}]+\}['’][a-zçğıöşü]+/);
+      if (m) err(`${tpl.id} (tr): değişkenden sonra ek kullanılmış: "${m[0]}" (ek sayıya göre değişir; cümleyi eksiz kurun)`);
+    }
+    const pos = [0, 0, 0, 0, 0];
+    let nChoice = 0, anyNegAnswer = false;
+    const negDistractor = [];
+    const solver = SOLVERS[tpl.id];
+    for (let i = 0; i < N; i++) {
+      let inst;
+      try { inst = QB.generate(tpl, "dogruluk|" + i); } catch (e) { err(`${tpl.id}: ${e.message}`); break; }
+      if (kind === "mc" || kind === "open") {
+        if (!Number.isFinite(inst.answer)) { err(`${tpl.id}: cevap sonlu değil`); break; }
+        if (inst.answer < 0) anyNegAnswer = true;
+        const shown = toNum(QB.formatNum(inst.answer, inst.d, "en").replace("−", "-"), "en");
+        if (inst.answer !== 0 && shown === 0) err(`${tpl.id}: cevap (${inst.answer}) yuvarlanınca 0 görünüyor; 'decimals' artırılmalı`);
+        else if (inst.answer !== 0 && Math.abs(shown - inst.answer) > 0.05 * Math.abs(inst.answer)) err(`${tpl.id}: cevap ${inst.answer} ekranda ${shown} görünüyor (yuvarlama hatası %5'ten büyük)`);
+      }
+      if (inst.choices) {
+        nChoice++;
+        const ci = inst.choices.findIndex((c) => c.correct);
+        if (ci >= 0 && ci < 5) pos[ci]++;
+        if (kind === "mc") {
+          if (!close(inst.choices[ci].v, inst.answer, inst.d)) err(`${tpl.id}: doğru şık (${inst.choices[ci].v}) cevapla (${inst.answer}) uyuşmuyor`);
+          for (const c of inst.choices) if (!c.correct && c.v < 0) negDistractor.push(c.v);
+        }
+        for (const l of QB.LANGS) {
+          const txt = inst.choices.map((_, j) => QB.choiceText(inst, j, l));
+          if (new Set(txt).size !== txt.length) err(`${tpl.id} (${l}): ekranda aynı görünen şıklar var: ${txt.join(" | ")}`);
+          if (txt.some((t) => /^−0(?![,.]\d*[1-9])/.test(t))) err(`${tpl.id} (${l}): "−0" biçiminde şık var`);
+        }
+      }
+      if (kind === "yazili") inst.parts.forEach((p, j) => {
+        if (p.kind !== "number") return;
+        const shown = toNum(QB.formatNum(p.answer, p.d, "en").replace("−", "-"), "en");
+        if (p.answer !== 0 && shown === 0) err(`${tpl.id}: ${j + 1}. madde cevabı (${p.answer}) yuvarlanınca 0 görünüyor`);
+        else if (p.answer !== 0 && Math.abs(shown - p.answer) > 0.05 * Math.abs(p.answer)) err(`${tpl.id}: ${j + 1}. madde cevabı ${p.answer} ekranda ${shown} görünüyor`);
+      });
+      // fiziksel olarak olanaksız değerler (her dilde)
+      if (i < 60) for (const l of QB.LANGS) {
+        const t = strip(QB.render(inst, l));
+        for (const m of t.matchAll(new RegExp(NUM + String.raw`\s*m/s(?![²2])`, "g"))) if (toNum(m[1], l) > 3e8) err(`${tpl.id} (${l}): ışıktan hızlı değer: ${m[0]}`);
+        const neg = t.match(NONNEG);
+        if (neg) err(`${tpl.id} (${l}): negatif olamayacak büyüklük: ${neg[0]}`);
+        const sn = t.match(/(sin|cos)\s*\d+°\s*=\s*(\d+(?:[.,]\d+)?)/);
+        if (sn && toNum(sn[2], l) > 1) err(`${tpl.id} (${l}): ${sn[0]} (1'den büyük olamaz)`);
+      }
+      // bağımsız yeniden hesaplama
+      if (typeof solver === "function" && (kind === "mc" || kind === "open")) {
+        const want = solver(inst.scope);
+        if (!close(inst.answer, want, inst.d + 1)) err(`${tpl.id}: bağımsız hesap ${want}, şablonun cevabı ${inst.answer} (değişkenler: ${JSON.stringify(inst.scope)})`);
+        if (i === 0) solved++;
+      } else if (solver && solver.parts && kind === "yazili") {
+        for (const [j, f] of Object.entries(solver.parts)) {
+          const p = inst.parts[j], want = f(inst.scope);
+          if (!p || p.kind !== "number" || !close(p.answer, want, p.d + 1)) err(`${tpl.id}: ${Number(j) + 1}. madde bağımsız hesap ${want}, şablonun cevabı ${p && p.answer}`);
+        }
+        if (i === 0) solved++;
+      }
+    }
+    if (kind === "mc" && !anyNegAnswer && negDistractor.length) err(`${tpl.id}: cevap hep pozitif (bir büyüklük) ama negatif çeldirici çıkıyor (ör. ${negDistractor[0]})`);
+    if (nChoice >= 100) {
+      const lo = Math.min(...pos) / nChoice, hi = Math.max(...pos) / nChoice;
+      if (lo < 0.05 || hi > 0.4) warn(`${tpl.id}: doğru şıkkın harfi dengesiz dağılıyor (A–E: ${pos.join("/")})`);
+    }
+    if ((kind === "mc" || kind === "open") && tpl.unit === undefined && tpl.subject === "fizik") warn(`${tpl.id}: birim ('unit') yazılmamış; birimsizse unit: "" yazın`);
+    for (const l of QB.LANGS) if (l !== "tr" && tpl.text && tpl.text[l] && tpl.text[l] === tpl.text.tr && tpl.text.tr.length > 30) warn(`${tpl.id} (${l}): metin Türkçeyle aynı (çevrilmemiş olabilir)`);
+  }
+  for (const id of Object.keys(SOLVERS)) if (!QB.templates.some((t) => t.id === id)) errors.push(`tools/dogruluk.js: '${id}' adında şablon yok`);
+  return { errors, warnings, summary: `Doğruluk: ${QB.templates.length} şablon × ${N} tohum × ${QB.LANGS.length} dil; ${solved} şablonun cevabı bağımsız olarak yeniden hesaplandı` };
+}
+
+module.exports = { run, SOLVERS };
+
+if (require.main === module) {
+  const fs = require("fs"), path = require("path"), vm = require("vm");
+  const ROOT = path.join(__dirname, "..");
+  const ctx = vm.createContext({ console, Intl });
+  const load = (rel) => vm.runInContext(fs.readFileSync(path.join(ROOT, rel), "utf8"), ctx, { filename: rel });
+  ["config.js", "i18n.js", "faq.js", "engine.js", "figures.js"].forEach(load);
+  for (const f of fs.readdirSync(path.join(ROOT, "questions")).filter((f) => f.endsWith(".js")).sort()) load("questions/" + f);
+  const r = run(ctx.QB, { samples: Number(process.argv[2]) || 200 });
+  console.log(r.summary);
+  r.warnings.forEach((w) => console.log("UYARI: " + w));
+  r.errors.forEach((e) => console.log("HATA:  " + e));
+  process.exit(r.errors.length ? 1 : 0);
+}

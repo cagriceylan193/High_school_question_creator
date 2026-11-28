@@ -123,7 +123,7 @@
     answer: "x", unit: "m",
     distractors: ["v0 * v0 / (10 * k)", "v0 / (10 * k)", "v0 * v0 * k / 20", "v0 * v0 / 20"],
     text: T(
-      "Yatay zeminde {v0} m/s hızla kaymakta olan bir kutu ile zemin arasındaki kinetik sürtünme katsayısı {k}'dir. Kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
+      "Yatay zeminde {v0} m/s hızla kaymakta olan bir kutu ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
       "A box slides across a horizontal floor at {v0} m/s; the coefficient of kinetic friction is {k}. How far does it slide before stopping, in metres? (g = 10 m/s²)",
       "Eine Kiste gleitet mit {v0} m/s über einen waagerechten Boden; die Gleitreibungszahl beträgt {k}. Welche Strecke in Metern legt sie bis zum Stillstand zurück? (g = 10 m/s²)"),
   });
