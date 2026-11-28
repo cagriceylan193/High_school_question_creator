@@ -618,8 +618,13 @@
       }
       if (v instanceof NameRef) return wrap((NAMES[lang] || NAMES.tr)[v.i]);
       return wrap(formatNum(v, d, lang));
-    });
+    }).replace(NBSP_UNIT, "$1\u00A0").replace(NBSP_TRIG, "$1\u00A0");
   }
+  // Sayı ile birimi (20 m/s) ve "sin 30°" gibi ifadeleri aynı satırda tutar (dar ekranda
+  // "20" bir satırda, "m/s" alt satırda kalmasın). Yalnızca görünümü etkiler.
+  const UNITS = "m/s²|m/s|km/sa|km/h|g/cm³|kg/m³|cm³|cm²|mm²|m²|m³|kWh|kPa|cmHg|μC|μF|μJ|N·m|°C|kHz|Hz|km|cm|mm|nm|pm|kg|kJ|kW|eV|cal|mol|lx|cd|Pa|Ω|m|s|N|g|J|W|V|A|T|C";
+  const NBSP_UNIT = new RegExp("(\\d(?:</span>)?) (?=(?:" + UNITS + ")(?![\\p{L}\\d]))", "gu");
+  const NBSP_TRIG = /(\b(?:sin|cos|tan)) (?=\d)/g;
 
   function localized(field, lang) {
     if (field == null) return "";

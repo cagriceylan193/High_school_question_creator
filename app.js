@@ -107,6 +107,9 @@
   }
   const freshBox = $("fresh");
   freshBox.checked = UI.storageGet("qb-fresh") !== "0";
+  // Öğretmenin verdiği bağlantıyla (?kod=…) gelindiyse sorular öğretmenin cevap anahtarı ve
+  // kâğıtlarıyla aynı olmalı: kalıp çeşitliliği bu açılışta kapalı başlar (tercih kaydedilmez).
+  if (p.get("kod")) freshBox.checked = false;
   freshBox.addEventListener("change", () => UI.storageSet("qb-fresh", freshBox.checked ? "1" : "0"));
 
   function start(student, code, count, topics, levels, formats, opt = {}) {
