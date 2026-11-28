@@ -10,6 +10,29 @@ Lise öğrencileri için **kişiye özel soru** üreten, tarayıcıda çalışan
 - **Öğretmen sayfası:** sınıf listesi için cevap anahtarı, yazdırılabilir kişiye özel sınav kâğıtları ve şablon önizleme.
 - Kurulum gerekmez: düz HTML + JavaScript, sunucu ya da veritabanı yok.
 
+## Nasıl kullanılır?
+
+### Öğrenci
+
+1. **Sorular** sayfasını aç (öğretmenin bir bağlantı gönderdiyse onu aç; sınıf, kod ve soru sayısı hazır gelir).
+2. Sınıfını seç (9, 10, 11, 12, TYT, AYT), istersen konu ve zorluk seç.
+3. Adını ve sınav kodunu yaz. **Adını her seferinde aynı yaz**: aynı ad + aynı kod = aynı sorular.
+4. Soruları çöz, **Cevapları kontrol et**'e bas. Yanlış ve boş bıraktığın soruların altında **adım adım çözüm** açılır.
+5. **PDF indir** ile sınavı (kontrolden önce boş kâğıt, sonra cevaplarınla) kaydedebilirsin.
+6. İstersen **Hesabım**'dan e-postasız bir hesap aç: çözdüğün sınavlar, konulara göre başarın ve “Yanlışlarımı yeni sayılarla çöz” düğmesi orada.
+
+Kendi başına çalışırken her yeni sınav kodu yeni sayılar demektir. “Daha önce çözdüğüm soru kalıplarını tekrar verme” seçiliyse aynı kodla bile farklı kalıplar gelir (öğretmen bağlantısıyla açınca bu seçenek kapalı başlar ki sorular öğretmenin cevap anahtarıyla aynı olsun).
+
+### Öğretmen
+
+1. **Öğretmen** sayfasında sınıfı, sınav kodunu, soru sayısını (ve istersen konu, zorluk, biçim) seç; öğrenci adlarını her satıra bir ad gelecek şekilde yapıştır.
+2. **Cevap anahtarını oluştur**: her öğrencinin cevapları tabloda görünür; **Anahtarı yazdır** ile üstünde kod, sınıf ve tarih olan bir çıktı alınır.
+3. **Öğrenci bağlantısını** kopyalayıp gönderin. Öğrenci adını anahtardakiyle **aynı yazmalıdır** (büyük-küçük harf ve fazladan boşluk fark etmez).
+4. Not verilecek sınavlarda **Sınav kâğıtlarını yazdır** ya da **Kâğıtları PDF indir** ile her öğrenciye kendi kâğıdını verin; isterseniz PDF'in sonuna cevap anahtarı eklenir.
+5. **Soru şablonları** sekmesinde tüm kalıpları önizleyip “Yeni sayılar” ile farklı örnekler görebilirsiniz.
+
+Ortaokul öğrencileri (ör. 7. sınıf basınç) için **9. sınıf → Basınç / Kuvvet** konularının **Kolay** soruları uygundur.
+
 ## Sayfalar
 
 | Sayfa | Ne işe yarar |
@@ -170,7 +193,7 @@ Bilgisayarda denemek için `index.html` dosyasını tarayıcıda açmanız yeter
 
 ## Yeni soru ekleme
 
-Sorular `questions/` klasöründeki `.js` dosyalarındadır. Fizik soruları: `fizik.js` (temel), `fizik-madde.js` (madde, basınç, kaldırma kuvveti, ısı), `fizik-hareket.js` (hareket, kuvvet, enerji), `fizik-elektrik-optik.js` (elektrostatik, elektrik, optik, dalgalar), `fizik-maarif.js` (açık uçlu, bağlamlı sorular). Tüm sorular ve şekiller bu proje için özgün olarak yazılmıştır; yayınevi kitaplarından soru, metin veya şekil kopyalanmamalıdır. Yeni bir konu eklerseniz adını `i18n.js` içindeki `topics` listesine 3 dilde yazın. Her soru bir `QB.add({...})` bloğudur:
+Sorular `questions/` klasöründeki `.js` dosyalarındadır. Fizik soruları: `fizik.js` (temel), `fizik-madde.js` (madde, basınç, kaldırma kuvveti, ısı), `fizik-hareket.js` (hareket, kuvvet, enerji), `fizik-elektrik-optik.js` (elektrostatik, elektrik, optik, dalgalar), `fizik-maarif.js` (açık uçlu, bağlamlı sorular), `fizik-mekanik-ek.js` (11. sınıf limit hız, sürtünme, atışlar, çembersel hareket; 10. sınıf iş-güç-enerji — çözümleri dosyanın sonunda). Tüm sorular ve şekiller bu proje için özgün olarak yazılmıştır; yayınevi kitaplarından soru, metin veya şekil kopyalanmamalıdır. Yeni bir konu eklerseniz adını `i18n.js` içindeki `topics` listesine 3 dilde yazın. Her soru bir `QB.add({...})` bloğudur:
 
 ```js
 QB.add({
@@ -345,6 +368,8 @@ Tüm şablonları her dilde 300'er kez üretip hata arar. Eksik çeviri, çözü
 node tools/check.js
 ```
 
+`check.js`, **soru doğruluğu** denetimini (`tools/dogruluk.js`, tek başına da çalışır) de çağırır: her şablon 200 tohumla ve 3 dilde üretilir; ekranda aynı görünen şıklar, doğru şıkkın cevapla uyuşmaması, yuvarlanınca 0 görünen cevap, büyüklük soran sorularda negatif çeldirici, ışıktan hızlı / negatif kütle / 1'den büyük sinüs gibi olanaksız değerler ve Türkçe metinde değişkenden sonra ek kullanımı (`{k}'dir` — ek sayıya göre değişir) hata sayılır. Ayrıca 80'den fazla fizik şablonunun cevabı, şablondaki formülden **bağımsız** yazılmış bir çözümle (`SOLVERS` tablosu) yeniden hesaplanıp karşılaştırılır. Yeni şablon eklerken oraya da bir satır eklemeniz önerilir.
+
 Her `push` işleminde GitHub Actions bu kontrolü otomatik çalıştırır.
 
 ## Ayarlar
@@ -379,4 +404,5 @@ config.js, i18n.js Ayarlar ve çeviriler
 style.css          Görünüm
 questions/         Soru şablonları (cozumler.js: adım adım çözümler)
 tools/check.js     Şablon denetleyici
+tools/dogruluk.js  Soru doğruluğu denetimi (check.js çağırır)
 ```
