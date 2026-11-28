@@ -324,6 +324,7 @@ function run(QB, opts = {}) {
     for (const l of QB.LANGS) if (l !== "tr" && tpl.text && tpl.text[l] && tpl.text[l] === tpl.text.tr && tpl.text.tr.length > 30) warn(`${tpl.id} (${l}): metin Türkçeyle aynı (çevrilmemiş olabilir)`);
   }
   for (const id of Object.keys(SOLVERS)) if (!QB.templates.some((t) => t.id === id)) errors.push(`tools/dogruluk.js: '${id}' adında şablon yok`);
+  for (const t of QB.active()) if (t.subject === "fizik" && QB.kindOf(t) !== "kavram" && !SOLVERS[t.id]) warn(`${t.id}: bağımsız çözüm yok (tools/dogruluk.js → SOLVERS tablosuna bir satır ekleyin)`);
   return { errors, warnings, summary: `Doğruluk: ${QB.templates.length} şablon × ${N} tohum × ${QB.LANGS.length} dil; ${solved} şablonun cevabı bağımsız olarak yeniden hesaplandı` };
 }
 
