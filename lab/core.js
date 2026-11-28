@@ -1579,6 +1579,29 @@
       if (hooks.onData) hooks.onData();
     }
 
+    // PDF yazı tipinde (Roboto) olmayan karakterleri yakın karşılıklarıyla değiştirir; yoksa PDF'te boş
+    // kutu görünür: 10⁻⁵ → 10^-5, T₀ → T0, x̄ → <x>, → → ->, ▶ → >
+    const PDF_SUP = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-" };
+    const PDF_SUB = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "ₓ": "x", "ₖ": "k", "ₘ": "m", "ᵢ": "i" };
+    const PDF_OTHER = { "→": "->", "←": "<-", "↑": "^", "↓": "v", "∝": "~", "∥": "||", "∈": " in ", "▶": ">", "◀": "<", "✓": "" };
+    function pdfText(str) {
+      return String(str)
+        .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (m) => (/^[¹²³]+$/.test(m) ? m : "^" + [...m].map((c) => PDF_SUP[c]).join("")))
+        .replace(/[₀-₉ₓₖₘᵢ]/g, (c) => PDF_SUB[c])
+        .replace(/(\S)\u0304/g, "<$1>")
+        .replace(/[\u0304\u036F\u20D7]/g, "")
+        .replace(/[→←↑↓∝∥∈▶◀✓]/g, (c) => PDF_OTHER[c]);
+    }
+    function pdfSafe(node) {
+      if (Array.isArray(node)) { node.forEach((x, i) => { if (typeof x === "string") node[i] = pdfText(x); else pdfSafe(x); }); return; }
+      if (!node || typeof node !== "object") return;
+      for (const k of Object.keys(node)) {
+        if (k === "image" || k === "svg") continue;
+        if (typeof node[k] === "string" && k === "text") node[k] = pdfText(node[k]);
+        else if (typeof node[k] === "object") pdfSafe(node[k]);
+      }
+    }
+
     async function reportPdf() {
       await QBPDF.ensureLib();
       const L = lang();
@@ -1626,6 +1649,7 @@
         content.push({ text: t("labComments"), fontSize: 13, bold: true, margin: [0, 10, 0, 4] });
         content.push({ text: store.comments });
       }
+      pdfSafe(content);
       const doc = {
         pageSize: "A4",
         pageMargins: [42, 40, 42, 48],
