@@ -162,6 +162,8 @@ QB.curriculum({
   "fiz11-kavram-newton": 11,
   "fiz11-cembersel-egimli-viraj": 11,
   "fiz10-kavram-enerji": 10,
+  "yazili-cembersel-donme-dolap": 11,
+  "yazili-guc-merdiven": 10,
   "fiz11-serbest-dusme-nsaniye": 11,
   "fiz11-serbest-dusme-iki-cisim": 11,
   "fiz11-asagi-atis-hiz": 11,

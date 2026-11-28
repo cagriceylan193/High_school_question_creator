@@ -143,6 +143,8 @@ const SOLVERS = {
   "maarif-kuvvet-asansor": { parts: { 0: (s) => s.m * (G + s.d * s.a) } },
   "maarif-basinc-kriko": { parts: { 0: (s) => (s.G * s.A1) / s.A2 } },
   "maarif-enerji-kaykay": { parts: { 0: (s) => Math.sqrt(2 * G * s.h) } },
+  "yazili-cembersel-donme-dolap": { parts: { 0: (s) => (2 * 3 * s.r) / s.T, 1: (s) => ((2 * 3 * s.r) / s.T) ** 2 / s.r } },
+  "yazili-guc-merdiven": { parts: { 0: (s) => s.m * G * s.h, 1: (s) => (s.m * G * s.h) / s.t2 } },
   "yazili-limit-hiz-deney": { parts: { 0: (s) => s.v1 * Math.sqrt(9) } },
   "yazili-hareket-ivme-tablo": { parts: { 0: (s) => ((s.v0 + 3 * s.dt * s.a) - s.v0) / (3 * s.dt), 2: (s) => s.v0 + s.a * 10 } },
   "yazili-hareket-grafik-model": { parts: { 0: (s) => s.v1 / s.t1, 1: (s) => 0.5 * s.v1 * s.t1, 2: (s) => 0.5 * s.v1 * s.t1 + s.v1 * (s.t2 - s.t1) } },

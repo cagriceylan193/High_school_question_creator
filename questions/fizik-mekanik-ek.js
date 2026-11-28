@@ -609,6 +609,109 @@
     ],
   });
 
+  // ===================== YAZILI: ÇEMBERSEL HAREKET (11) VE GÜÇ (10) =====================
+
+  add({
+    id: "yazili-cembersel-donme-dolap", topic: "cembersel", grade: 12, level: 3,
+    outcome: "FİZ.11.1.10",
+    vars: {
+      r: { values: [10, 15, 20, 30] },
+      T: { values: [30, 40, 60] },
+      v: "2 * 3 * r / T",
+      ac: "v * v / r",
+    },
+    where: ["abs(v * 10 - round(v * 10)) < 0.000001", "abs(ac * 100 - round(ac * 100)) < 0.000001"],
+    text: T(
+      "Bir lunaparktaki dönme dolabın yarıçapı {r} m'dir. Dolap sabit süratle döner ve bir turunu {T} saniyede tamamlar. Bir öğrenci, kabinlerden birinde oturan arkadaşının hareketini inceliyor. (π = 3 alınız.) Buna göre aşağıdaki soruları cevaplayınız.",
+      "A Ferris wheel at a fair has a radius of {r} m. It turns at constant speed and completes one revolution in {T} seconds. A student studies the motion of a friend sitting in one of the cabins. (Take π = 3.) Answer the following questions.",
+      "Ein Riesenrad auf einem Jahrmarkt hat den Radius {r} m. Es dreht sich gleichförmig und braucht für eine Umdrehung {T} Sekunden. Ein Schüler untersucht die Bewegung einer Freundin in einer der Kabinen. (Rechne mit π = 3.) Beantworte die folgenden Fragen.",
+    ),
+    parts: [
+      {
+        kind: "number", points: 3, unit: "m/s", answer: "v",
+        text: T("Kabinin çizgisel sürati kaç m/s'dir?", "What is the linear speed of the cabin in m/s?", "Wie groß ist die Bahngeschwindigkeit der Kabine in m/s?"),
+        partial: [{ points: 1, text: T("Bir turda alınan yolu 2πr = {=6*r} m olarak bulur.", "Finds the distance per revolution, 2πr = {=6*r} m.", "Bestimmt den Weg pro Umdrehung, 2πr = {=6*r} m.") }],
+        solution: T("v = 2πr / T = 2 · 3 · {r} / {T} = {v} m/s", "v = 2πr / T = 2 · 3 · {r} / {T} = {v} m/s", "v = 2πr / T = 2 · 3 · {r} / {T} = {v} m/s"),
+      },
+      {
+        kind: "number", points: 3, unit: "m/s²", answer: "ac", decimals: 2,
+        text: T("Kabinin merkezcil ivmesinin büyüklüğü kaç m/s²'dir?", "What is the magnitude of the cabin's centripetal acceleration in m/s²?", "Wie groß ist die Zentripetalbeschleunigung der Kabine in m/s²?"),
+        partial: [{ points: 1, text: T("a<sub>m</sub> = v² / r bağıntısını doğru yazar.", "Writes a<sub>c</sub> = v² / r correctly.", "Schreibt a<sub>Z</sub> = v² / r richtig auf.") }],
+        solution: T("a<sub>m</sub> = v² / r = {=v*v} / {r} = {ac:2} m/s²", "a<sub>c</sub> = v² / r = {=v*v} / {r} = {ac:2} m/s²", "a<sub>Z</sub> = v² / r = {=v*v} / {r} = {ac:2} m/s²"),
+      },
+      {
+        kind: "select", points: 2,
+        text: T("Dolap aynı yarıçapla bir turunu yarı sürede tamamlayacak kadar hızlandırılırsa merkezcil ivme nasıl değişir?", "If the wheel is sped up so that it completes a revolution in half the time (same radius), how does the centripetal acceleration change?", "Wie ändert sich die Zentripetalbeschleunigung, wenn das Rad so beschleunigt wird, dass es für eine Umdrehung nur die halbe Zeit braucht (gleicher Radius)?"),
+        change: { before: "ac", after: "4 * ac" },
+        solution: T("Periyot yarıya inince sürat iki katına çıkar; a = v² / r olduğundan ivme 4 katına çıkar: artar.", "Halving the period doubles the speed; since a = v² / r the acceleration becomes 4 times larger: it increases.", "Halbe Umlaufzeit bedeutet doppelte Geschwindigkeit; wegen a = v² / r wird die Beschleunigung viermal so groß: Sie nimmt zu."),
+      },
+      {
+        kind: "text",
+        text: T("Kabinin sürati sabit olduğu hâlde neden ivmeli hareket yaptığını, hız vektörünün yönünü ve ivmenin yönünü belirterek açıklayınız.", "Explain why the cabin is accelerating even though its speed is constant, stating the direction of the velocity vector and of the acceleration.", "Erkläre, warum die Kabine beschleunigt ist, obwohl ihr Geschwindigkeitsbetrag konstant ist. Gib die Richtung des Geschwindigkeitsvektors und der Beschleunigung an."),
+        model: T("Hız bir vektördür; büyüklüğü (sürat) kadar yönü de önemlidir. Kabinin hız vektörü her an çembere teğettir ve kabin döndükçe yönü sürekli değişir. Hız vektörü değiştiği için ivme vardır. Bu ivme her an çemberin merkezine doğrudur (merkezcil ivme) ve büyüklüğü v² / r = {ac:2} m/s²'dir; sürati değil yalnızca hızın yönünü değiştirir.",
+          "Velocity is a vector: its direction matters as well as its magnitude (speed). The cabin's velocity is always tangent to the circle and its direction changes continuously as the wheel turns. Because the velocity changes, there is an acceleration. It always points to the centre of the circle (centripetal acceleration), its magnitude is v² / r = {ac:2} m/s², and it changes only the direction of the velocity, not the speed.",
+          "Die Geschwindigkeit ist ein Vektor: Neben dem Betrag zählt auch die Richtung. Der Geschwindigkeitsvektor der Kabine ist stets tangential zum Kreis und ändert beim Drehen ständig seine Richtung. Weil sich die Geschwindigkeit ändert, gibt es eine Beschleunigung. Sie zeigt stets zum Kreismittelpunkt (Zentripetalbeschleunigung), hat den Betrag v² / r = {ac:2} m/s² und ändert nur die Richtung, nicht den Betrag der Geschwindigkeit."),
+        rubric: [
+          { points: 2, text: T("Hızın vektörel olduğunu ve yönünün sürekli değiştiğini belirtir.", "States that velocity is a vector whose direction keeps changing.", "Gibt an, dass die Geschwindigkeit ein Vektor ist, dessen Richtung sich ständig ändert.") },
+          { points: 1, text: T("Hız vektörünün çembere teğet olduğunu belirtir.", "States that the velocity is tangent to the circle.", "Gibt an, dass die Geschwindigkeit tangential zum Kreis ist.") },
+          { points: 2, text: T("İvmenin merkeze doğru olduğunu ve yalnız yönü değiştirdiğini açıklar.", "Explains that the acceleration points to the centre and changes only the direction.", "Erklärt, dass die Beschleunigung zum Mittelpunkt zeigt und nur die Richtung ändert.") },
+        ],
+      },
+    ],
+  });
+
+  add({
+    id: "yazili-guc-merdiven", topic: "enerji", grade: 9, level: 2,
+    outcome: "FİZ.10.2.2",
+    vars: {
+      ad: { type: "name" },
+      m: { values: [40, 50, 60, 70] },
+      h: { values: [6, 9, 12] },
+      t1: { values: [20, 24, 30] },
+      t2: { values: [6, 8, 10] },
+      W: "m * 10 * h",
+      P2: "W / t2",
+    },
+    where: "abs(P2 - round(P2)) < 0.000001",
+    text: T(
+      "Kütlesi {m} kg olan {ad}, okulun {h} m yükseklikteki merdivenlerini bir gün yürüyerek {t1} saniyede, ertesi gün koşarak {t2} saniyede çıkıyor. (g = 10 m/s²; sürtünme ve diğer kayıpları önemsemeyiniz.) Buna göre aşağıdaki soruları cevaplayınız.",
+      "{ad}, whose mass is {m} kg, climbs the {h} m high school staircase one day by walking in {t1} seconds and the next day by running in {t2} seconds. (g = 10 m/s²; ignore friction and other losses.) Answer the following questions.",
+      "{ad} hat die Masse {m} kg und steigt die {h} m hohe Schultreppe an einem Tag gehend in {t1} Sekunden, am nächsten Tag rennend in {t2} Sekunden hinauf. (g = 10 m/s²; Reibung und andere Verluste vernachlässigen.) Beantworte die folgenden Fragen.",
+    ),
+    parts: [
+      {
+        kind: "number", points: 3, unit: "J", answer: "W",
+        text: T("Merdivenleri bir kez çıkarken yer çekimine karşı yapılan iş kaç J'dür?", "How much work, in J, is done against gravity in climbing the stairs once?", "Wie viel Arbeit in J wird beim einmaligen Hinaufsteigen gegen die Schwerkraft verrichtet?"),
+        partial: [{ points: 1, text: T("W = m·g·h bağıntısını doğru yazar.", "Writes W = m·g·h correctly.", "Schreibt W = m·g·h richtig auf.") }],
+        solution: T("W = m·g·h = {m} · 10 · {h} = {W} J", "W = m·g·h = {m} · 10 · {h} = {W} J", "W = m·g·h = {m} · 10 · {h} = {W} J"),
+      },
+      {
+        kind: "number", points: 3, unit: "W", answer: "P2",
+        text: T("Koşarak çıkarken ortalama gücü kaç W'tır?", "What is the average power, in W, when running up?", "Wie groß ist die mittlere Leistung in W beim Hinaufrennen?"),
+        solution: T("P = W / t = {W} / {t2} = {P2} W", "P = W / t = {W} / {t2} = {P2} W", "P = W / t = {W} / {t2} = {P2} W"),
+      },
+      {
+        kind: "select", points: 2,
+        text: T("İki gündeki işler için hangisi doğrudur?", "Which is true about the work done on the two days?", "Was gilt für die an beiden Tagen verrichtete Arbeit?"),
+        options: [T("Yürürken yapılan iş daha büyüktür", "More work is done when walking", "Beim Gehen wird mehr Arbeit verrichtet"), T("Koşarken yapılan iş daha büyüktür", "More work is done when running", "Beim Rennen wird mehr Arbeit verrichtet"), T("İki durumda yapılan iş eşittir", "The work is the same in both cases", "Die Arbeit ist in beiden Fällen gleich")],
+        answer: "3",
+        solution: T("İş W = m·g·h süreye bağlı değildir; kütle ve yükseklik aynı olduğundan işler eşittir.", "Work W = m·g·h does not depend on time; mass and height are the same, so the work is equal.", "Die Arbeit W = m·g·h hängt nicht von der Zeit ab; Masse und Höhe sind gleich, also auch die Arbeit."),
+      },
+      {
+        kind: "text",
+        text: T("Koşarak çıkmak neden daha yorucudur? İş ve güç kavramlarını ayırt ederek açıklayınız.", "Why is running up more tiring? Explain by distinguishing between work and power.", "Warum ist das Hinaufrennen anstrengender? Erkläre den Unterschied zwischen Arbeit und Leistung."),
+        model: T("İki durumda da {W} J iş yapılır, çünkü iş yalnızca kuvvete (ağırlığa) ve yüksekliğe bağlıdır. Güç ise işin ne kadar sürede yapıldığını gösterir: yürürken P = {W} / {t1} = {=W/t1:1} W, koşarken {P2} W'tır. Koşarken aynı enerji çok daha kısa sürede harcanır; vücudun birim zamanda daha fazla enerji aktarması gerektiği için daha yorucudur.",
+          "{W} J of work is done in both cases, because work depends only on the force (weight) and the height. Power shows how quickly the work is done: walking P = {W} / {t1} = {=W/t1:1} W, running {P2} W. When running the same energy is used in a much shorter time; the body must transfer more energy per second, which is more tiring.",
+          "In beiden Fällen werden {W} J Arbeit verrichtet, denn die Arbeit hängt nur von der Kraft (Gewichtskraft) und der Höhe ab. Die Leistung zeigt, wie schnell die Arbeit verrichtet wird: gehend P = {W} / {t1} = {=W/t1:1} W, rennend {P2} W. Beim Rennen wird dieselbe Energie in viel kürzerer Zeit umgesetzt; der Körper muss pro Sekunde mehr Energie aufbringen, das ist anstrengender."),
+        rubric: [
+          { points: 2, text: T("İki durumda işin eşit olduğunu gerekçesiyle belirtir.", "States with a reason that the work is equal in both cases.", "Begründet, dass die Arbeit in beiden Fällen gleich ist.") },
+          { points: 2, text: T("Gücün birim zamanda yapılan iş olduğunu ve koşarken daha büyük olduğunu açıklar.", "Explains that power is work per unit time and is larger when running.", "Erklärt, dass Leistung Arbeit pro Zeit ist und beim Rennen größer ist.") },
+          { points: 1, text: T("Yorgunluğu birim zamanda aktarılan enerjiyle ilişkilendirir.", "Links tiredness to the energy transferred per unit time.", "Verbindet die Anstrengung mit der pro Zeit umgesetzten Energie.") },
+        ],
+      },
+    ],
+  });
+
   // ===================== ADIM ADIM ÇÖZÜMLER =====================
 
   QB.solve({
