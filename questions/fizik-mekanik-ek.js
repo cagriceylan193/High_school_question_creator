@@ -117,7 +117,7 @@
     where: ["N > 0", "a > 0", "abs(a * 10 - round(a * 10)) < 0.000001"],
     answer: "a",
     unit: "m/s²",
-    distractors: ["abs(F * cs - k * m * 10) / m", "abs(F - k * m * 10) / m", "abs(F * cs - k * (m * 10 + F * sn)) / m", "F * cs / m"],
+    distractors: ["abs(F * cs - k * m * 10) / m", "abs(F - k * m * 10) / m", "(F - k * N) / m", "F * cs / m"],
     text: withTrig(T(
       "Kütlesi {m} kg olan bir kutu, yatayla {ang}° açı yapan {F} N büyüklüğündeki bir kuvvetle yatay zeminde şekildeki gibi çekiliyor. Kutu ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutunun ivmesi kaç m/s²'dir?",
       "A {m} kg box is pulled along a horizontal floor by a {F} N force at {ang}° above the horizontal, as shown. The coefficient of kinetic friction between the box and the floor is {k}. What is the acceleration of the box in m/s²?",

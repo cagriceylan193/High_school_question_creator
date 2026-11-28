@@ -644,8 +644,16 @@
       return formatNum(v, d ?? inst.dec[key], lang);
     };
     f.t = (field) => localized(field, lang);
-    return String(inst.tpl.figure(inst.scope, f));
+    let svg = String(inst.tpl.figure(inst.scope, f));
+    // Ekran okuyucular için ad: şekildeki yazılar (ör. "F = 10 N, 37°") — role="img" içeriği okunmaz
+    if (/^<svg\b/.test(svg) && !/^<svg[^>]*aria-label=/.test(svg)) {
+      const words = [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").trim()).filter(Boolean);
+      const name = (FIG_NAME[lang] || FIG_NAME.tr) + (words.length ? ": " + words.join(", ") : "");
+      svg = svg.replace(/^<svg\b/, `<svg aria-label="${name.replace(/"/g, "&quot;")}"`);
+    }
+    return svg;
   }
+  const FIG_NAME = { tr: "Soruya ait şekil", en: "Figure for the question", de: "Abbildung zur Aufgabe" };
 
   // Sorunun parçaları (HTML): metin, şekil (SVG), yargılar ve soru cümlesi.
   // mark = true → değişken değerleri <span class="v"> ile işaretlenir (ana sayfa örneği).
