@@ -41,6 +41,8 @@
         const owner = C.privacyOwner ? esc(C.privacyOwner) : P.ownerFallback;
         const contact = C.privacyContact ? esc(C.privacyContact) : P.contactFallback;
         document.getElementById("pBody").innerHTML = P.body.replace(/\{owner\}/g, owner).replace(/\{contact\}/g, contact);
+        // Asistan adresi boşken (asistan sitede yokken) asistan bölümü gösterilmez
+        if (!(C.assistant && C.assistant.endpoint)) document.querySelectorAll('#pBody [data-needs="assistant"]').forEach((x) => x.remove());
       }
       UI.onLang(render);
       render();

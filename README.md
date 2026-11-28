@@ -106,7 +106,7 @@ Soru sayfasında her sorunun altında **Yardım iste** paneli vardır. Öğrenci
 2. **Cloudflare (ücretsiz):** https://dash.cloudflare.com → hesap açın → **Workers & Pages** sayfasını bir kez açıp workers.dev alt alan adınızı seçin. **My Profile → API Tokens → Create Token → “Edit Cloudflare Workers”** şablonuyla bir anahtar oluşturun. **Account ID**'yi Workers & Pages sayfasının sağ tarafından kopyalayın.
 3. **GitHub gizli değerleri:** depo → **Settings → Secrets and variables → Actions → New repository secret**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ANTHROPIC_API_KEY`.
 4. **Yayınla:** depo → **Actions → “Asistanı yayınla (Cloudflare Worker)” → Run workflow**. Bitince Worker adresi (ör. `https://soru-ureteci-asistan.ADINIZ.workers.dev`) Cloudflare'de Workers & Pages altında görünür.
-5. Bu adresi `config.js → assistant.endpoint` alanına yazın. Boşken asistan sitede görünmez; SSS'teki “Yapay zekâ asistanı nedir?” sorusu da gizlenir (`faq.js` → `needs: "assistant"`).
+5. Bu adresi `config.js → assistant.endpoint` alanına yazın. Boşken asistan sitede görünmez; SSS’teki “Yapay zekâ asistanı nedir?” sorusu (`faq.js` → `needs: "assistant"`) ve gizlilik metnindeki asistan bölümü (`privacy.js` → `data-needs="assistant"`) da gizlenir.
 
 İsteğe bağlı **günlük sınır:** Cloudflare'de bir KV alanı oluşturun ve `worker/wrangler.toml` içindeki `USAGE` bağlamasının yorumunu kaldırıp kimliğini yazın; öğrenci başına günlük sınır `DAILY_LIMIT` ile ayarlanır.
 
