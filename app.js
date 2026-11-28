@@ -219,7 +219,20 @@
     });
     return Math.round(p);
   }
+  // Kontrolden sonra: yanlış/eksik yapılan konular (en çok yanlış önce)
+  function renderWeak() {
+    const box = $("weakTopics");
+    box.hidden = !exam.checked;
+    if (!exam.checked) return;
+    const r = results();
+    const miss = {};
+    exam.items.forEach((inst, qi) => { if (!inst.error && !r.ok[qi]) { const k = QB.topicOf(inst.tpl); miss[k] = (miss[k] || 0) + 1; } });
+    const list = Object.keys(miss).sort((a, b) => miss[b] - miss[a]).map((k) => `${UI.topicName(k)} (${miss[k]})`);
+    box.textContent = list.length ? t("weakTopics", { list: list.join(", ") }) : t("allCorrect");
+  }
+
   function renderScore() {
+    renderWeak();
     if (!exam.checked) { $("score").textContent = ""; return; }
     const r = results();
     if (allOpen()) { $("score").textContent = t("mebScore100", { p: score100() }); return; }
