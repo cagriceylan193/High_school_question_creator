@@ -148,3 +148,7 @@
 @media print {
   .lab-bench, .lab-report, .lab-parts { display: none !important; }
 }
+/* Dar telefonlarda (320 px) uydurma seçimi taşmasın */
+.lab-graph-head { min-width: 0; }
+.lab-fit-select { max-width: 100%; flex-wrap: wrap; }
+.lab-fit-select select { max-width: 100%; min-width: 0; }

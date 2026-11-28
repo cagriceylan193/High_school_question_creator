@@ -68,6 +68,26 @@ server.listen(0, "127.0.0.1", async () => {
     }
     ok("sayfalar açıldı (3 ekran genişliği)");
 
+    // 1b) Laboratuvar deneyleri dar telefonda
+    {
+      const ctx = await browser.newContext(devices["iPhone SE"]);
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      await page.goto(BASE + "laboratuvar.html");
+      const links = await page.$$eval('main a[href^="#"]', (a) => a.map((x) => x.getAttribute("href")));
+      for (const h of links) {
+        await page.goto(BASE + "laboratuvar.html" + h);
+        await page.waitForTimeout(300);
+        const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        if (sw > 0) fail(`laboratuvar ${h} (320 px): yatay kaydırma (${sw} px)`);
+      }
+      if (errs.length) fail("laboratuvar: " + errs.join(" | "));
+      ok(`laboratuvar: ${links.length} deney 320 px'te açıldı`);
+      await ctx.close();
+    }
+
     // 2) Öğrenci akışı
     {
       const ctx = await browser.newContext({ ...devices["iPhone 13"], acceptDownloads: true });
