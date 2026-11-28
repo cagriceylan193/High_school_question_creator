@@ -345,6 +345,27 @@
     )),
   });
 
+  add({
+    id: "fiz11-atis-yargi", topic: "atis", grade: 11, level: 3,
+    vars: {
+      s: { values: [1, 2] },
+      angK: "pick(s, 37, 53)", angL: "pick(s, 53, 37)",
+      snK: "pick(s, 0.6, 0.8)", snL: "pick(s, 0.8, 0.6)",
+      vK: { values: [20, 30, 40] },
+      vL: { values: [20, 30, 40] },
+    },
+    text: withTrig(T(
+      "Yatay zeminden K cismi {vK} m/s süratle yatayla {angK}° açı yapacak biçimde, L cismi ise {vL} m/s süratle yatayla {angL}° açı yapacak biçimde atılıyor. Hava direnci önemsiz olduğuna göre,",
+      "From level ground, object K is launched at {vK} m/s at {angK}° above the horizontal and object L at {vL} m/s at {angL}° above the horizontal. Ignoring air resistance,",
+      "Vom ebenen Boden wird der Körper K mit {vK} m/s unter {angK}° und der Körper L mit {vL} m/s unter {angL}° zur Waagerechten abgeworfen. Ohne Luftwiderstand gilt:",
+    )),
+    statements: [
+      { text: T("K'nin menzili L'ninkinden büyüktür.", "K has a greater range than L.", "K hat eine größere Wurfweite als L."), truth: "vK > vL" },
+      { text: T("K'nin havada kalma süresi L'ninkinden büyüktür.", "K stays in the air longer than L.", "K ist länger in der Luft als L."), truth: "vK * snK > vL * snL" },
+      { text: T("Tepe noktasında L'nin sürati K'ninkinden büyüktür.", "At the top of its path L is faster than K.", "Im höchsten Punkt ist L schneller als K."), truth: "vL * snK > vK * snL" },
+    ],
+  });
+
   // ===================== 11. SINIF · DÜZGÜN ÇEMBERSEL HAREKET =====================
 
   add({
@@ -764,6 +785,11 @@
       tr: ["Sürtünme yoksa araca yalnız ağırlık (m·g, aşağı) ve yolun tepki kuvveti (N, yola dik) etki eder.", "N'nin düşey bileşeni ağırlığı dengeler: N·cos{ang}° = m·g; yatay bileşeni merkezcil kuvveti sağlar: N·sin{ang}° = m·v²/r.", "Taraf tarafa bölersek: tan{ang}° = v² / (r·g) → v² = r·g·tan{ang}° = {r} · 10 · {if:s == 1|0,75|4/3} = {=tn*10*r}.", "v = √{=tn*10*r} = {v} m/s. (Kütle sadeleşir; daha yavaş giden araç içe, daha hızlı giden dışa kaymaya eğilimlidir.)"],
       en: ["Without friction only the weight (m·g, down) and the normal force (N, perpendicular to the road) act on the car.", "The vertical component of N balances the weight: N·cos{ang}° = m·g; the horizontal component provides the centripetal force: N·sin{ang}° = m·v²/r.", "Dividing: tan{ang}° = v² / (r·g) → v² = r·g·tan{ang}° = {r} · 10 · {if:s == 1|0.75|4/3} = {=tn*10*r}.", "v = √{=tn*10*r} = {v} m/s. (The mass cancels; a slower car tends to slide inwards, a faster one outwards.)"],
       de: ["Ohne Reibung wirken nur die Gewichtskraft (m·g, nach unten) und die Normalkraft (F<sub>N</sub>, senkrecht zur Fahrbahn).", "Die senkrechte Komponente von F<sub>N</sub> gleicht die Gewichtskraft aus: F<sub>N</sub>·cos{ang}° = m·g; die waagerechte liefert die Zentripetalkraft: F<sub>N</sub>·sin{ang}° = m·v²/r.", "Division ergibt: tan{ang}° = v² / (r·g) → v² = r·g·tan{ang}° = {r} · 10 · {if:s == 1|0,75|4/3} = {=tn*10*r}.", "v = √{=tn*10*r} = {v} m/s. (Die Masse kürzt sich; ein langsameres Auto rutscht eher nach innen, ein schnelleres nach außen.)"],
+    },
+    "fiz11-atis-yargi": {
+      tr: ["Düşey ilk hızlar: v<sub>K,y</sub> = {vK} · sin{angK}° = {=vK*snK} m/s, v<sub>L,y</sub> = {vL} · sin{angL}° = {=vL*snL} m/s. Uçuş süresi t = 2·v<sub>y</sub> / g ve en büyük yükseklik h = v<sub>y</sub>² / 2g yalnız düşey ilk hıza bağlıdır.", "t<sub>K</sub> = {=2*vK*snK/10} s, h<sub>K</sub> = {=(vK*snK)^2/20} m; t<sub>L</sub> = {=2*vL*snL/10} s, h<sub>L</sub> = {=(vL*snL)^2/20} m.", "Menzil R = v<sub>0</sub>² · 2·sinθ·cosθ / g; 37° ve 53° için 2·sinθ·cosθ = 2 · 0,6 · 0,8 = 0,96 aynıdır. R<sub>K</sub> = {=vK*vK*0.96/10} m, R<sub>L</sub> = {=vL*vL*0.96/10} m.", "Açılar tümler olduğundan menzili yalnız ilk sürat belirler; I. yargı {if:vK > vL|doğrudur|yanlıştır}. II. yargı {if:vK * snK > vL * snL|doğrudur|yanlıştır}. Tepe noktasında sürat, hızın yatay bileşenidir: v<sub>K,x</sub> = {vK} · cos{angK}° = {=vK*snL} m/s, v<sub>L,x</sub> = {vL} · cos{angL}° = {=vL*snK} m/s; III. yargı {if:vL * snK > vK * snL|doğrudur|yanlıştır}."],
+      en: ["Vertical initial velocities: v<sub>K,y</sub> = {vK} · sin{angK}° = {=vK*snK} m/s, v<sub>L,y</sub> = {vL} · sin{angL}° = {=vL*snL} m/s. Flight time t = 2·v<sub>y</sub> / g and maximum height h = v<sub>y</sub>² / 2g depend only on the vertical component.", "t<sub>K</sub> = {=2*vK*snK/10} s, h<sub>K</sub> = {=(vK*snK)^2/20} m; t<sub>L</sub> = {=2*vL*snL/10} s, h<sub>L</sub> = {=(vL*snL)^2/20} m.", "Range R = v<sub>0</sub>² · 2·sinθ·cosθ / g; for 37° and 53°, 2·sinθ·cosθ = 2 · 0.6 · 0.8 = 0.96 is the same. R<sub>K</sub> = {=vK*vK*0.96/10} m, R<sub>L</sub> = {=vL*vL*0.96/10} m.", "As the angles are complementary, only the launch speed decides the range; statement I is {if:vK > vL|true|false}. Statement II is {if:vK * snK > vL * snL|true|false}. At the top the speed is the horizontal component: v<sub>K,x</sub> = {vK} · cos{angK}° = {=vK*snL} m/s, v<sub>L,x</sub> = {vL} · cos{angL}° = {=vL*snK} m/s; statement III is {if:vL * snK > vK * snL|true|false}."],
+      de: ["Senkrechte Anfangsgeschwindigkeiten: v<sub>K,y</sub> = {vK} · sin{angK}° = {=vK*snK} m/s, v<sub>L,y</sub> = {vL} · sin{angL}° = {=vL*snL} m/s. Flugzeit t = 2·v<sub>y</sub> / g und Gipfelhöhe h = v<sub>y</sub>² / 2g hängen nur von der senkrechten Komponente ab.", "t<sub>K</sub> = {=2*vK*snK/10} s, h<sub>K</sub> = {=(vK*snK)^2/20} m; t<sub>L</sub> = {=2*vL*snL/10} s, h<sub>L</sub> = {=(vL*snL)^2/20} m.", "Wurfweite R = v<sub>0</sub>² · 2·sinθ·cosθ / g; für 37° und 53° ist 2·sinθ·cosθ = 2 · 0,6 · 0,8 = 0,96 gleich. R<sub>K</sub> = {=vK*vK*0.96/10} m, R<sub>L</sub> = {=vL*vL*0.96/10} m.", "Da die Winkel sich zu 90° ergänzen, entscheidet nur die Abwurfgeschwindigkeit über die Wurfweite; Aussage I ist {if:vK > vL|richtig|falsch}. Aussage II ist {if:vK * snK > vL * snL|richtig|falsch}. Im höchsten Punkt ist die Geschwindigkeit die waagerechte Komponente: v<sub>K,x</sub> = {vK} · cos{angK}° = {=vK*snL} m/s, v<sub>L,x</sub> = {vL} · cos{angL}° = {=vL*snK} m/s; Aussage III ist {if:vL * snK > vK * snL|richtig|falsch}."],
     },
     "fiz11-asagi-atis-hiz": {
       tr: ["Aşağı atışta ivme g'dir ve ilk hız da aşağı yöndedir. Zamansız hız denklemi: v² = v<sub>0</sub>² + 2·g·h.", "v² = {=v0*v0} + 2 · 10 · {h} = {=v0*v0+20*h}.", "v = √{=v0*v0+20*h} = {=v0+10*t} m/s.", "Kontrol: düşüş süresi t = (v − v<sub>0</sub>) / g = {t} s."],

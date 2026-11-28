@@ -134,6 +134,12 @@ const SOLVERS = {
       return [[Fk(s.d1), Fk(s.d2)], [sub(s.d1), sub(s.d2)]];
     },
   },
+  "fiz11-atis-yargi": {
+    statements: (s) => {
+      const R = (v, a) => (v * v * 2 * SIN[a] * COS[a]) / G, tf = (v, a) => (2 * v * SIN[a]) / G;
+      return [R(s.vK, s.angK) > R(s.vL, s.angL) + 1e-9, tf(s.vK, s.angK) > tf(s.vL, s.angL) + 1e-9, s.vL * COS[s.angL] > s.vK * COS[s.angK] + 1e-9];
+    },
+  },
   "fiz-kaldirma-yargi": { statements: (s) => [s.dK < s.dS, s.dL === s.dS, s.dM <= s.dS] },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
   "yazili-hareket-yetisme": { parts: { 0: (s) => s.d / (s.vA - s.vB), 1: (s) => (s.vA * s.d) / (s.vA - s.vB), 2: (s) => (s.vB * s.d) / (s.vA - s.vB) } },
