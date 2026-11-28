@@ -105,6 +105,33 @@ const SOLVERS = {
   "fiz10-guc-kuvvet-hiz": (s) => (s.P * 1000) / s.v,
   "fiz10-is-fx-grafik": (s) => s.F0 * s.x1 + 0.5 * s.F0 * (s.x2 - s.x1),
   "fiz10-enerji-surtunme-isi": (s) => s.m * G * s.h - 0.5 * s.m * s.v * s.v,
+  // --- sıralama (order): her harf için büyüklük; artar/azalır (changes): [önce, sonra] çiftleri;
+  //     yargı (statements): her yargı doğru mu ---
+  "fiz-elektrik-tel-siralama": { order: (s) => ({ K: s.lK / s.sK, L: s.lL / s.sL, M: s.lM / s.sM }) },
+  "fiz-enerji-ray-siralama": { order: (s) => ({ L: G * (s.hK - s.hL), M: G * (s.hK - s.hM), N: G * (s.hK - s.hN) }) },
+  "fiz-madde-kup-siralama": { order: (s) => ({ K: s.mK / s.aK ** 3, L: s.mL / s.aL ** 3, M: s.mM / s.aM ** 3 }) },
+  "fiz-basinc-kaplar-siralama": { order: (s) => ({ K: s.hK * s.dK * G, L: s.hL * s.dL * G, M: s.hM * s.dM * G }) },
+  "fiz10-lamba-parlaklik": {
+    order: (s) => {
+      const Rp = 1 / (1 / s.RL + 1 / s.RM), I = s.V / (s.RK + Rp), Vp = s.V - I * s.RK;
+      return { K: I * I * s.RK, L: (Vp * Vp) / s.RL, M: (Vp * Vp) / s.RM };
+    },
+  },
+  "fiz-elektrik-anahtar": {
+    changes: (s) => {
+      const open = { I1: s.V / (s.R1 + s.R2) }; open.I2 = open.I1;
+      const I1c = s.V / (s.R1 + 1 / (1 / s.R2 + 1 / s.R3)), shut = { I1: I1c, I2: (I1c * (1 / s.R2)) / (1 / s.R2 + 1 / s.R3) };
+      const [a, b] = s.closed ? [shut, open] : [open, shut];
+      return [[a.I1, b.I1], [a.I2, b.I2]];
+    },
+  },
+  "fiz-kaldirma-tuz": {
+    changes: (s) => {
+      const Fk = (d) => (s.dC <= d ? s.dC : d), sub = (d) => (s.dC <= d ? s.dC / d : 1);
+      return [[Fk(s.d1), Fk(s.d2)], [sub(s.d1), sub(s.d2)]];
+    },
+  },
+  "fiz-kaldirma-yargi": { statements: (s) => [s.dK < s.dS, s.dL === s.dS, s.dM <= s.dS] },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
   "yazili-hareket-yetisme": { parts: { 0: (s) => s.d / (s.vA - s.vB), 1: (s) => (s.vA * s.d) / (s.vA - s.vB), 2: (s) => (s.vB * s.d) / (s.vA - s.vB) } },
   "yazili-yatay-atis-masa": { parts: { 0: (s) => Math.sqrt((2 * s.h) / G), 1: (s) => s.v0 * Math.sqrt((2 * s.h) / G), 2: (s) => G * Math.sqrt((2 * s.h) / G) } },
@@ -114,6 +141,14 @@ const SOLVERS = {
   "maarif-basinc-kriko": { parts: { 0: (s) => (s.G * s.A1) / s.A2 } },
   "maarif-enerji-kaykay": { parts: { 0: (s) => Math.sqrt(2 * G * s.h) } },
   "yazili-limit-hiz-deney": { parts: { 0: (s) => s.v1 * Math.sqrt(9) } },
+  "yazili-hareket-ivme-tablo": { parts: { 0: (s) => ((s.v0 + 3 * s.dt * s.a) - s.v0) / (3 * s.dt), 2: (s) => s.v0 + s.a * 10 } },
+  "yazili-hareket-grafik-model": { parts: { 0: (s) => s.v1 / s.t1, 1: (s) => 0.5 * s.v1 * s.t1, 2: (s) => 0.5 * s.v1 * s.t1 + s.v1 * (s.t2 - s.t1) } },
+  "yazili-serbest-dusme-kanit": { parts: { 0: (s) => (2 * (5 * s.t1 * s.t1)) / (s.t1 * s.t1), 1: (s) => G * s.t4 } },
+  "yazili-periyodik-sarkac": { parts: { 0: (s) => (s.n * s.T0) / s.n, 1: (s) => 1 / s.T0 } },
+  "maarif-hareket-bisiklet": { parts: { 0: (s) => (60 * s.v1 + 60 * s.v2 + 60 * s.v3) / 180 } },
+  "maarif-bilim-sarkac": { parts: { 0: (s) => (s.s1 + s.s2 + s.s3) / 3 / 10 } },
+  "maarif-elektrik-tasarruf": { parts: { 0: (s) => (s.P1 / 1000) * s.t1 * 30 } },
+  "maarif-kuvvet-surtunme-deneyi": { parts: { 0: (s) => s.F2 / (s.m * G) } },
 };
 
 function run(QB, opts = {}) {
@@ -196,6 +231,22 @@ function run(QB, opts = {}) {
       if (typeof solver === "function" && (kind === "mc" || kind === "open")) {
         const want = solver(inst.scope);
         if (!close(inst.answer, want, inst.d + 1)) err(`${tpl.id}: bağımsız hesap ${want}, şablonun cevabı ${inst.answer} (değişkenler: ${JSON.stringify(inst.scope)})`);
+        if (i === 0) solved++;
+      } else if (solver && (solver.order || solver.changes || solver.statements)) {
+        let want;
+        const eq = (x, y) => Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x), Math.abs(y));
+        if (solver.order) {
+          const val = solver.order(inst.scope), labels = Object.keys(val);
+          const sorted = labels.slice().sort((a, b) => val[b] - val[a] || labels.indexOf(a) - labels.indexOf(b));
+          const groups = [];
+          for (const k of sorted) { const g = groups[groups.length - 1]; if (g && eq(val[g[0]], val[k])) g.push(k); else groups.push([k]); }
+          want = groups.map((g) => g.sort((a, b) => labels.indexOf(a) - labels.indexOf(b)).join(" = ")).join(" > ");
+        } else if (solver.changes) {
+          want = solver.changes(inst.scope).map(([b, a]) => (eq(a, b) ? "same" : a > b ? "up" : "down")).join(",");
+        } else {
+          want = solver.statements(inst.scope).map((t, k) => (t ? String(k + 1) : "")).join("");
+        }
+        if (want !== inst.answer) err(`${tpl.id}: bağımsız çözüm "${want}", şablonun cevabı "${inst.answer}" (değişkenler: ${JSON.stringify(inst.scope)})`);
         if (i === 0) solved++;
       } else if (solver && solver.parts && kind === "yazili") {
         for (const [j, f] of Object.entries(solver.parts)) {
