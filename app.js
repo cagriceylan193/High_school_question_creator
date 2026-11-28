@@ -129,7 +129,6 @@
     const items = QB.buildExam({ student, code: seedCode, count, topics, levels, formats, seen, ids: opt.ids, group: opt.group });
     markSeen(items);
     exam = { student, code, seedCode, count, topics, levels, formats, group: opt.group || "", items, responses: items.map(() => null), checked: false, savedId: null, retry: !!opt.ids };
-    $("examHint").textContent = opt.ids ? t("retryHint") : t("answerHint");
     $("start").hidden = true;
     $("exam").hidden = false;
     renderExam();
@@ -147,6 +146,9 @@
     if (!exam) return;
     const lang = UI.lang;
     $("examTitle").textContent = t("examFor", { name: exam.student, code: exam.code }) + (exam.group ? " · " + UI.gradeName(exam.group) : "");
+    // İpucu: yanlışları tekrar · yazılacak cevap varsa ondalık/kesir · yalnız şıklıysa işaretle
+    const typed = exam.items.some((i) => !i.error && !i.choices);
+    $("examHint").textContent = exam.retry ? t("retryHint") : t(typed ? "answerHint" : "answerHintMc");
     const list = $("questions");
     list.innerHTML = "";
     // Yalnız açık uçlu sorulardan oluşan sınav: MEB yazılısı gibi toplam 100 puan
