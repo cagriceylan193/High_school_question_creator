@@ -36,7 +36,10 @@
         const list = document.getElementById("faqList");
         const open = new Set([...list.querySelectorAll("details[open]")].map((d) => d.dataset.i));
         list.innerHTML = "";
+        // Henüz açılmamış özellikleri anlatan sorular gösterilmez (ör. asistan adresi boşken).
+        const on = { assistant: !!(QB_CONFIG.assistant && QB_CONFIG.assistant.endpoint) };
         (QB_FAQ[UI.lang] || QB_FAQ.tr).forEach((item, i) => {
+          if (item.needs && !on[item.needs]) return;
           const d = UI.el("details", { "data-i": i, id: "s" + (i + 1) },
             UI.el("summary", {}, item.q),
             UI.el("div", { class: "faq-answer", html: item.a }));

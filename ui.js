@@ -54,6 +54,12 @@
     ["account", "hesap.html", "navAccount"],
   ];
 
+  // Henüz açılmamış bölümler menüde gösterilmez (config.js → tutoring.live / showInMenu).
+  function menuItems() {
+    const tut = (globalThis.QB_CONFIG && QB_CONFIG.tutoring) || {};
+    return NAV.filter(([key]) => key !== "tutor" || tut.live || tut.showInMenu);
+  }
+
   function renderHeader() {
     const host = document.getElementById("siteHeader");
     if (!host) return;
@@ -67,7 +73,7 @@
 
     const nav = el("nav", { class: "nav", "aria-label": t("menu") });
     const me = globalThis.QBA && globalThis.QBA.current();
-    for (const [key, href, label] of NAV) {
+    for (const [key, href, label] of menuItems()) {
       const a = el("a", { href, "aria-current": key === page ? "page" : false, "aria-label": t(label) }, el("span", { class: "nav-label" }, t(label)));
       if (key === "account") {
         a.classList.add("nav-account");
@@ -90,7 +96,7 @@
     host.className = "site-footer";
     host.innerHTML = "";
     const links = el("nav", { class: "footer-links", "aria-label": t("menu") });
-    for (const [, href, label] of NAV) links.append(el("a", { href }, t(label)));
+    for (const [, href, label] of menuItems()) links.append(el("a", { href }, t(label)));
     links.append(el("a", { href: "gizlilik.html" }, t("privacyLink")));
     links.append(el("a", { href: REPO_URL, target: "_blank", rel: "noopener" }, t("footerSource")));
     host.append(el("div", { class: "site-footer-inner" },

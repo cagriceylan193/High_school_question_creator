@@ -83,7 +83,7 @@ Soru sayfasında her sorunun altında **Yardım iste** paneli vardır. Öğrenci
 2. **Cloudflare (ücretsiz):** https://dash.cloudflare.com → hesap açın → **Workers & Pages** sayfasını bir kez açıp workers.dev alt alan adınızı seçin. **My Profile → API Tokens → Create Token → “Edit Cloudflare Workers”** şablonuyla bir anahtar oluşturun. **Account ID**'yi Workers & Pages sayfasının sağ tarafından kopyalayın.
 3. **GitHub gizli değerleri:** depo → **Settings → Secrets and variables → Actions → New repository secret**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ANTHROPIC_API_KEY`.
 4. **Yayınla:** depo → **Actions → “Asistanı yayınla (Cloudflare Worker)” → Run workflow**. Bitince Worker adresi (ör. `https://soru-ureteci-asistan.ADINIZ.workers.dev`) Cloudflare'de Workers & Pages altında görünür.
-5. Bu adresi `config.js → assistant.endpoint` alanına yazın. Boşken asistan sitede görünmez.
+5. Bu adresi `config.js → assistant.endpoint` alanına yazın. Boşken asistan sitede görünmez; SSS'teki “Yapay zekâ asistanı nedir?” sorusu da gizlenir (`faq.js` → `needs: "assistant"`).
 
 İsteğe bağlı **günlük sınır:** Cloudflare'de bir KV alanı oluşturun ve `worker/wrangler.toml` içindeki `USAGE` bağlamasının yorumunu kaldırıp kimliğini yazın; öğrenci başına günlük sınır `DAILY_LIMIT` ile ayarlanır.
 
@@ -105,7 +105,8 @@ Yeni şablon eklerken `_mufredat.js`'e Maarif sınıfını da yazın; `node tool
 
 `ders.html`, ders vermek isteyenlerle ders almak isteyenleri buluşturur. Üniversite öğrencisi eğitmenler platforma ücret ödemez; diğer eğitmenler aylık üyelik ücreti öder. Ders ücretini eğitmen belirler, site komisyon almaz. Ayarlar `config.js` → `tutoring`:
 
-- `live: false` → sayfa açıkça işaretli örnek ilanlarla tanıtım modunda çalışır; mesaj ve başvuru kapalıdır, veri toplanmaz.
+- `live: false` → sayfa açıkça işaretli örnek ilanlarla tanıtım modunda (“Yakında”) çalışır; mesaj ve başvuru kapalıdır, veri toplanmaz.
+- `showInMenu: false` (varsayılan) → `live: false` iken **Özel Ders menüde ve alt bilgide görünmez**, öğrenciler yarım bir bölümle karşılaşmaz; sayfa yalnızca `ders.html` adresiyle açılır. Tanıtımı menüde göstermek için `true`, gerçek hizmeti açınca `live: true` yapın (ikisi de menüyü geri getirir).
 - `memberFeeMonthly` → aylık üyelik ücreti (TL); `null` iken "belirlenecek" yazar.
 
 Gerçek ilan, mesajlaşma ve ödeme açılmadan önce yapılacaklar raporda (veli onayı, eğitmen doğrulama, KVKK metni, fatura kesebilecek tüzel kişilik) anlatılmıştır.

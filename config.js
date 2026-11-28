@@ -40,8 +40,11 @@ globalThis.QB_CONFIG = {
   // Özel ders buluşturma (ders.html). Üniversite öğrencisi eğitmenler platforma ücret ödemez;
   // diğer eğitmenler aylık üyelik ücreti öder. Ücreti siz belirleyin (TL); null = "belirlenecek".
   // live: false iken sayfa örnek ilanlarla tanıtım modunda çalışır, hiçbir veri toplamaz.
+  // showInMenu: false iken (ve live: false iken) "Özel Ders" menüde görünmez; sayfa yalnızca
+  // doğrudan adresle (ders.html) açılır. Tanıtımı menüde göstermek için true yapın.
   tutoring: {
     live: false,
+    showInMenu: false,
     memberFeeMonthly: null,
     currency: "TL",
   },

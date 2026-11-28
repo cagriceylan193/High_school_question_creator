@@ -22,7 +22,7 @@
 
   const L = {
     tr: {
-      badge: "Pilot · örnek ilanlarla tanıtım",
+      badge: "Yakında · şu an yalnızca örnek ilanlarla tanıtım",
       title: "Özel Ders Buluşturma",
       lead: "Ders vermek isteyenlerle ders almak isteyenleri buluşturuyoruz. Ders ücretini eğitmen belirler, ödeme eğitmenle öğrenci arasında yapılır; site aradan komisyon almaz.",
       feeLine: "Üniversite öğrencisi eğitmenler platforma hiç ücret ödemez. Diğer eğitmenler (öğretmenler, mezunlar) aylık üyelik ücreti öder.",
@@ -52,7 +52,7 @@
       contactLabel: "İletişim", noContact: "İletişim adresi yakında eklenecek.",
     },
     en: {
-      badge: "Pilot · preview with sample listings",
+      badge: "Coming soon · preview with sample listings only",
       title: "Private Tutoring Match",
       lead: "We connect people who want to teach with people who want lessons. Tutors set their own price and are paid directly by the student; the site takes no commission.",
       feeLine: "University students who tutor pay nothing to use the platform. Other tutors (teachers, graduates) pay a monthly membership fee.",
@@ -82,7 +82,7 @@
       contactLabel: "Contact", noContact: "A contact address will be added soon.",
     },
     de: {
-      badge: "Pilot · Vorschau mit Beispielanzeigen",
+      badge: "Demnächst · nur Vorschau mit Beispielanzeigen",
       title: "Nachhilfe-Vermittlung",
       lead: "Wir bringen Menschen, die unterrichten möchten, mit Menschen zusammen, die Nachhilfe suchen. Den Preis legt die Lehrkraft fest, bezahlt wird direkt; die Seite nimmt keine Provision.",
       feeLine: "Studierende zahlen für die Plattform nichts. Andere Lehrkräfte (Lehrerinnen und Lehrer, Absolventen) zahlen einen monatlichen Mitgliedsbeitrag.",

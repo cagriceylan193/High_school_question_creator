@@ -51,6 +51,7 @@ globalThis.QB_FAQ = {
       a: "<b>Laboratuvar</b> sekmesinde Fizik I (Mekanik) dersinin laboratuvar deneyleri var: kumpas ve mikrometre, Hooke yasası, kuvvet masası, Young modülü, serbest düşme, eğik atış, sarkaçlar, hava rayı, dönme hareketi, açısal momentum, merkezcil kuvvet, hava masasında çarpışmalar, Cavendish deneyi ve burulma modülü. Düzeneği kendin kurar, ölçümleri aletlerden kendin okursun (büyüteçle cetvel, verniye, kronometre, fotosel ve sayaç). Tablo doldukça grafik ve en küçük kareler doğrusu çizilir, sonuç hata payıyla hesaplanır. Her düzenekte aletlerin değerleri biraz farklıdır ve ölçümler gerçek bir laboratuvardaki gibi hata içerir. Ölçümlerin tarayıcında saklanır; deney raporunu PDF olarak indirebilirsin.",
     },
     {
+      needs: "assistant",
       q: "Yapay zekâ asistanı nedir?",
       a: "Soru sayfasında her sorunun altında <b>Yardım iste</b> düğmesi vardır. Soruyu anlamadığında, ipucu istediğinde ya da bir kavramı merak ettiğinde asistana yazabilirsin; asistan sorunun metnini ve şeklini görerek cevap verir. Test sırasında cevabı söylemez, anlamana yardım eder ve ipucu verir. Cevaplarını kontrol ettikten sonra çözümü adım adım açıklar ve nerede hata yaptığını gösterir. Asistanı kullanmak için e-posta ile giriş yapman gerekir; her soru için sınırlı sayıda soru sorabilirsin. Yazdıkların cevap üretilmesi için yapay zekâ hizmetine gönderilir, bu yüzden kişisel bilgi yazma.",
     },
@@ -125,6 +126,7 @@ globalThis.QB_FAQ = {
       a: "The <b>Lab</b> tab contains the laboratory experiments of a Physics I (Mechanics) course: vernier caliper and micrometer, Hooke's law, force table, Young's modulus, free fall, projectile motion, pendulums, air track, rotational motion, angular momentum, centripetal force, collisions on an air table, the Cavendish experiment and the torsion modulus. You set up the apparatus and read the instruments yourself (ruler and vernier with a magnifier, stopwatch, light gates and counters). As the table fills, the graph and the least-squares line are drawn and the result is calculated with its uncertainty. Every setup has slightly different instrument values, and measurements contain errors just like in a real lab. Your measurements are saved in your browser, and you can download the lab report as a PDF.",
     },
     {
+      needs: "assistant",
       q: "What is the AI assistant?",
       a: "On the questions page there is an <b>Ask for help</b> button under every question. When you don't understand a question, want a hint or are curious about a concept, you can write to the assistant; it sees the question's text and diagram. During the test it won't give you the answer; it helps you understand and gives hints. After you check your answers it explains the solution step by step and shows where you went wrong. You need to sign in with email to use it, and you can ask a limited number of questions per item. What you write is sent to an AI service to generate a reply, so don't write personal information.",
     },
@@ -199,6 +201,7 @@ globalThis.QB_FAQ = {
       a: "Unter <b>Labor</b> findest du die Laborversuche zur Physik I (Mechanik): Messschieber und Messschraube, hookesches Gesetz, Kräftetisch, Elastizitätsmodul, freier Fall, schiefer Wurf, Pendel, Luftkissenbahn, Drehbewegung, Drehimpuls, Zentripetalkraft, Stöße auf dem Lufttisch, Cavendish-Versuch und Torsionsmodul. Du baust selbst auf und liest die Geräte selbst ab (Lineal und Nonius mit der Lupe, Stoppuhr, Lichtschranken und Zähler). Während sich die Tabelle füllt, werden Diagramm und Ausgleichsgerade gezeichnet und das Ergebnis mit Messunsicherheit berechnet. Jeder Aufbau hat leicht andere Gerätewerte, und die Messungen sind wie in einem echten Labor fehlerbehaftet. Deine Messwerte werden im Browser gespeichert; den Versuchsbericht kannst du als PDF herunterladen.",
     },
     {
+      needs: "assistant",
       q: "Was ist der KI-Assistent?",
       a: "Auf der Aufgabenseite gibt es unter jeder Aufgabe die Schaltfläche <b>Hilfe holen</b>. Wenn du eine Aufgabe nicht verstehst, einen Tipp möchtest oder ein Konzept erklärt haben willst, kannst du dem Assistenten schreiben; er sieht Text und Abbildung der Aufgabe. Während des Tests verrät er die Lösung nicht, sondern hilft beim Verstehen und gibt Tipps. Nach dem Prüfen erklärt er die Lösung Schritt für Schritt und zeigt, wo dein Fehler lag. Zur Nutzung musst du mit E-Mail angemeldet sein; pro Aufgabe kannst du eine begrenzte Zahl von Fragen stellen. Was du schreibst, wird zur Antworterzeugung an einen KI-Dienst geschickt, schreib also keine persönlichen Daten.",
     },
