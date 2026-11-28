@@ -13,7 +13,7 @@
   --bad: #b3312a;
   --bad-soft: #fbe9e7;
   --grid: #e3e8ef;
-  --warn: #a8640a;
+  --warn: #965a09; /* koyu turuncu: açık mavi zeminde de okunur (kontrast ≥ 4,5) */
   --fig-grid: #dfe5ec;
   --fig-obj: #ffffff;
   --fig-liq: #cfe3f7;
