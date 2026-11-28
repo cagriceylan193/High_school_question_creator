@@ -110,6 +110,13 @@
   }
 
   $("shareLink").addEventListener("focus", (e) => e.target.select());
+  $("copyLink").addEventListener("click", async () => {
+    const btn = $("copyLink"), input = $("shareLink");
+    try { await navigator.clipboard.writeText(input.value); }
+    catch { input.focus(); input.select(); try { document.execCommand("copy"); } catch { /* elle kopyalanır */ } }
+    btn.textContent = t("copied");
+    setTimeout(() => { btn.textContent = t("copyLink"); }, 1500);
+  });
   $("printKey").addEventListener("click", () => window.print());
 
   QBPDF.bindButton($("pdfSheets"), () => ({

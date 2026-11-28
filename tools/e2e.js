@@ -133,6 +133,23 @@ server.listen(0, "127.0.0.1", async () => {
       await sctx.close();
     }
 
+    // 3b) Öğretmen sayfası telefonda: uzun cevap anahtarı sayfayı yana kaydırmamalı
+    {
+      const ctx = await browser.newContext(devices["iPhone SE"]);
+      await block(ctx);
+      const page = await ctx.newPage();
+      await page.goto(BASE + "ogretmen.html");
+      await page.click("label[for=sinif-10]");
+      await page.fill("#count", "20");
+      await page.fill("#students", "Ali Yılmaz\nVeli Demir");
+      await page.click("#keyForm button[type=submit]");
+      await page.waitForSelector("#shareBox:not([hidden])");
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (sw > 0) fail(`öğretmen (320 px): cevap anahtarı sayfayı ${sw} px yana kaydırıyor`);
+      else ok("öğretmen cevap anahtarı telefonda taşmıyor");
+      await ctx.close();
+    }
+
     // 4) Tüm şablonlar dar ekranda taşmıyor
     {
       const ctx = await browser.newContext(devices["iPhone SE"]);
