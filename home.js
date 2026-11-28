@@ -31,8 +31,14 @@
     box.innerHTML = "";
     for (const key of UI.topicKeys()) {
       const tpls = QB.active().filter((x) => QB.topicOf(x) === key);
-      const grades = [...new Set(tpls.map((x) => x.grade).filter(Boolean))].sort((a, b) => a - b);
-      box.append(el("a", { class: "topic-card", href: "sorular.html?konu=" + encodeURIComponent(key) },
+      // Maarif (2026) programındaki sınıflar; bağlantı konunun en çok sorusu olan sınıfı seçili açar
+      const counts = {};
+      tpls.forEach((x) => { const g = QB.maarifGrade(x); if (g) counts[g] = (counts[g] || 0) + 1; });
+      const grades = Object.keys(counts).map(Number).sort((a, b) => a - b);
+      const best = grades.slice().sort((a, b) => counts[b] - counts[a] || a - b)[0];
+      const group = best ? String(best) : tpls.some((x) => Number(x.grade) >= 11) ? "ayt" : "tyt";
+      const href = "sorular.html?konu=" + encodeURIComponent(key) + "&sinif=" + group;
+      box.append(el("a", { class: "topic-card", href },
         el("span", { class: "topic-name" }, UI.topicName(key)),
         el("span", { class: "muted small" }, [
           t("topicTemplates", { n: tpls.length }),

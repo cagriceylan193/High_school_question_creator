@@ -148,6 +148,8 @@
       input.checked = first ? (!wanted || wanted.includes(k)) : !off.has(k);
       box.append(el("label", { class: "chip", for: id }, input, topicName(k)));
     }
+    // Bağlantıdaki konu bu sınıfta yoksa hiçbir konu işaretsiz kalmasın (hepsi seçili gelsin)
+    if (!box.querySelector("input:checked")) box.querySelectorAll("input").forEach((i) => { i.checked = true; });
   }
 
   function renderLevelChips(box, wanted, pool) {
