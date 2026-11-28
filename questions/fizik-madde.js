@@ -95,9 +95,10 @@
       de: "Die homogenen Würfel K, L, M haben wie abgebildet die Kantenlängen {aK} cm, {aL} cm und {aM} cm sowie die Massen {mK} g, {mL} g und {mM} g. Wie verhalten sich ihre Dichten d<sub>K</sub>, d<sub>L</sub>, d<sub>M</sub> zueinander?",
     },
     figure: (v, f) => {
-      const s = f.svg(340, 150);
+      const s = f.svg(360, 150);
       const base = 112, u = 26;
-      [["K", v.aK, v.mK, 20], ["L", v.aL, v.mL, 130], ["M", v.aM, v.mM, 240]].forEach(([n, a, m, x]) => {
+      // en büyük küp (3 cm) perspektifiyle 102 birim yer kaplar; sağdaki küp kesilmesin
+      [["K", v.aK, v.mK, 18], ["L", v.aL, v.mL, 133], ["M", v.aM, v.mM, 248]].forEach(([n, a, m, x]) => {
         const w = a * u, dz = w * 0.3;
         s.add(
           f.poly([[x, base - w], [x + dz, base - w - dz], [x + w + dz, base - w - dz], [x + w, base - w]], "obj"),
@@ -108,7 +109,7 @@
           f.text(x + w / 2, base + 30, f.n(m) + " g", { cls: "mut" }),
         );
       });
-      s.add(f.line(10, base, 330, base, "thin"));
+      s.add(f.line(10, base, 352, base, "thin"));
       return s;
     },
   });
@@ -265,7 +266,7 @@
       const yB = yS + v.k * part;
       s.add(f.vessel(30, 30, 200, 140, 170 - yS, "liq"));
       for (let i = 0; i < v.n; i++) s.add(f.rect(x, yB - (i + 1) * part, w, part, "obj"));
-      s.add(f.line(30, yS, 230, yS, "liq-edge"), f.text(215, 150, f.$("dS") + " g/cm³", { cls: "mut", a: "end" }));
+      s.add(f.line(30, yS, 230, yS, "liq-edge"), f.text(36, 158, f.$("dS") + " g/cm³", { cls: "mut", a: "start", size: 11 }));
       return s;
     },
   });
