@@ -193,6 +193,8 @@ Bilgisayarda denemek için `index.html` dosyasını tarayıcıda açmanız yeter
 
 ## Yeni soru ekleme
 
+> **Dikkat (sınav dönemi):** Bir sınıfa yeni şablon eklemek ya da bir şablonu silmek, o sınıf için **daha önce dağıtılmış sınav kodlarında hangi kalıpların seçildiğini değiştirir** (havuz yeniden karıştırılır). Öğrencilere bir kod ve cevap anahtarı verdiyseniz, sınav bitmeden yeni şablonları yayına almayın ya da yayına aldıktan sonra cevap anahtarını aynı kodla yeniden oluşturun. Hesaplarda kayıtlı eski sınavlar etkilenmez (kayıt, şablon kimliklerini saklar).
+
 Sorular `questions/` klasöründeki `.js` dosyalarındadır. Fizik soruları: `fizik.js` (temel), `fizik-madde.js` (madde, basınç, kaldırma kuvveti, ısı), `fizik-hareket.js` (hareket, kuvvet, enerji), `fizik-elektrik-optik.js` (elektrostatik, elektrik, optik, dalgalar), `fizik-maarif.js` (açık uçlu, bağlamlı sorular), `fizik-mekanik-ek.js` (11. sınıf limit hız, sürtünme, atışlar, çembersel hareket; 10. sınıf iş-güç-enerji — çözümleri dosyanın sonunda). Tüm sorular ve şekiller bu proje için özgün olarak yazılmıştır; yayınevi kitaplarından soru, metin veya şekil kopyalanmamalıdır. Yeni bir konu eklerseniz adını `i18n.js` içindeki `topics` listesine 3 dilde yazın. Her soru bir `QB.add({...})` bloğudur:
 
 ```js
