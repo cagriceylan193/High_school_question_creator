@@ -42,7 +42,7 @@
         el("span", { class: "topic-name" }, UI.topicName(key)),
         el("span", { class: "muted small" }, [
           t("topicTemplates", { n: tpls.length }),
-          grades.length ? t("grade", { g: grades.join(", ") }) : null,
+          grades.length ? t("grade", { g: grades.join(", ") }) : group.toUpperCase(),
           tpls.some((x) => QB.levelOf(x) === 3) ? t("levelCount", { n: tpls.filter((x) => QB.levelOf(x) === 3).length }) : null,
         ].filter(Boolean).join(" · ")),
         el("span", { class: "topic-arrow", "aria-hidden": "true" }, "→")));
