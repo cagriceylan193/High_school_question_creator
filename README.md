@@ -372,6 +372,8 @@ node tools/check.js
 
 Her `push` işleminde GitHub Actions bu kontrolü otomatik çalıştırır.
 
+**Tarayıcıda uçtan uca deneme (isteğe bağlı):** `node tools/e2e.js` siteyi kendi küçük sunucusuyla açar ve Playwright ile her sayfayı masaüstü, 320 px ve 390 px genişlikte (konsol hatası ve yatay kaydırma), öğrenci akışını (sınıf → ad/kod → çöz → kontrol → PDF), öğretmen cevap anahtarının öğrenci bağlantısıyla aynı sorular verdiğini ve tüm şablonların dar ekranda taşmadığını dener. Playwright kurulu değilse kendini atlar; CI'da çalışmaz.
+
 ## Ayarlar
 
 `config.js`: varsayılan dil, sınav kodu, soru sayısı, şık sayısı, varsayılan soru türü ve kontrol sonrası doğru cevabın gösterilip gösterilmeyeceği.
@@ -405,4 +407,5 @@ style.css          Görünüm
 questions/         Soru şablonları (cozumler.js: adım adım çözümler)
 tools/check.js     Şablon denetleyici
 tools/dogruluk.js  Soru doğruluğu denetimi (check.js çağırır)
+tools/e2e.js       Tarayıcıda uçtan uca deneme (Playwright, isteğe bağlı)
 ```
