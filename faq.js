@@ -32,7 +32,7 @@ globalThis.QB_FAQ = {
     },
     {
       q: "Hangi konular var?",
-      a: "Şu an 9. ve 10. sınıf (TYT) fizik konuları var: madde ve özellikleri, basınç, kaldırma kuvveti, ısı ve sıcaklık, hareket, kuvvet ve Newton yasaları, iş ve enerji, elektrostatik, elektrik akımı, optik ve dalgalar. Diğer dersler zamanla eklenecek.",
+      a: "Fizikte 9, 10 ve 11. sınıflar için Maarif programındaki (2026) konular, 12. sınıf konuları ve YKS (TYT/AYT) konuları var: hareket, kuvvet ve Newton yasaları, sürtünme ve limit hız, atışlar, çembersel hareket, iş-güç-enerji, basınç ve kaldırma kuvveti, ısı ve sıcaklık, elektrik, manyetizma, optik, dalgalar, momentum, tork ve modern fizik. Soru sayfasında sınıfını seçince o sınıfın konuları listelenir. Diğer dersler zamanla eklenecek.",
     },
     {
       q: "Soru tipleri ve zorluk seviyeleri neler?",
@@ -40,7 +40,7 @@ globalThis.QB_FAQ = {
     },
     {
       q: "Açık uçlu sorular nasıl puanlanır?",
-      a: "Açık uçlu sorular, Maarif Modeli'ndeki ortak yazılılara benzer biçimde gerçek yaşamdan bir bağlam ve a), b), c) bölümlerinden oluşur. Hesap ve kısa cevap bölümleri (sayı yazma, “Artar / Azalır / Değişmez” seçme) otomatik puanlanır. Açıklama bölümlerinde ise kontrol ettikten sonra <b>örnek cevap</b> ve <b>dereceli puanlama anahtarı</b> (rubrik) açılır; cevabını karşılaştırıp karşıladığın ölçütleri işaretlersin, puanın buna göre hesaplanır. Öğretmenler PDF'in sonundaki dereceli puanlama anahtarıyla kâğıt sınavı değerlendirebilir. Soru sayfasında “Soru biçimi → Açık uçlu” seçerek yalnızca bu sorulardan oluşan bir sınav oluşturabilirsin.",
+      a: "Açık uçlu sorular, Maarif Modeli'ndeki ortak yazılılara benzer biçimde gerçek yaşamdan bir bağlam ve 1.1, 1.2, 1.3 gibi maddelerden oluşur. Hesap ve kısa cevap bölümleri (sayı yazma, “Artar / Azalır / Değişmez” seçme) otomatik puanlanır. Açıklama bölümlerinde ise kontrol ettikten sonra <b>örnek cevap</b> ve <b>dereceli puanlama anahtarı</b> (rubrik) açılır; cevabını karşılaştırıp karşıladığın ölçütleri işaretlersin, puanın buna göre hesaplanır. Öğretmenler PDF'in sonundaki dereceli puanlama anahtarıyla kâğıt sınavı değerlendirebilir. Soru sayfasında “Soru biçimi → Açık uçlu” seçerek yalnızca bu sorulardan oluşan bir sınav oluşturabilirsin.",
     },
     {
       q: "Soruların çözümlerini nerede görürüm?",
@@ -107,7 +107,7 @@ globalThis.QB_FAQ = {
     },
     {
       q: "Which topics are available?",
-      a: "Currently grade 9 and 10 physics: matter and its properties, pressure, buoyancy, heat and temperature, motion, force and Newton's laws, work and energy, electrostatics, electric current, optics and waves. Other subjects will be added over time.",
+      a: "In physics: the topics of the Turkish Maarif curriculum (2026) for grades 9, 10 and 11, grade 12 topics and the university entrance exam (TYT/AYT) topics — motion, force and Newton's laws, friction and terminal velocity, projectile motion, circular motion, work, power and energy, pressure and buoyancy, heat and temperature, electricity, magnetism, optics, waves, momentum, torque and modern physics. When you pick your grade on the questions page, its topics are listed. Other subjects will be added over time.",
     },
     {
       q: "What question types and difficulty levels are there?",
@@ -115,7 +115,7 @@ globalThis.QB_FAQ = {
     },
     {
       q: "How are open-ended questions scored?",
-      a: "Open-ended questions, like the common written exams of Turkey's Maarif Model, consist of a real-life context and parts a), b), c). Calculation and short-answer parts (typing a number, choosing “increases / decreases / no change”) are scored automatically. For explanation parts, after checking you see a <b>sample answer</b> and a <b>scoring rubric</b>; compare your answer and tick the criteria you met, and your points are calculated from them. Teachers can mark paper exams with the rubric at the end of the PDF. Choose “Question format → Open-ended” on the questions page to get an exam with only these questions.",
+      a: "Open-ended questions, like the common written exams of Turkey's Maarif Model, consist of a real-life context and numbered parts (1.1, 1.2, 1.3 …). Calculation and short-answer parts (typing a number, choosing “increases / decreases / no change”) are scored automatically. For explanation parts, after checking you see a <b>sample answer</b> and a <b>scoring rubric</b>; compare your answer and tick the criteria you met, and your points are calculated from them. Teachers can mark paper exams with the rubric at the end of the PDF. Choose “Question format → Open-ended” on the questions page to get an exam with only these questions.",
     },
     {
       q: "Where can I see the solutions?",
@@ -182,7 +182,7 @@ globalThis.QB_FAQ = {
     },
     {
       q: "Welche Themen gibt es?",
-      a: "Derzeit Physik der Klassen 9 und 10: Stoffe und ihre Eigenschaften, Druck, Auftrieb, Wärme und Temperatur, Bewegung, Kraft und Newtonsche Gesetze, Arbeit und Energie, Elektrostatik, elektrischer Strom, Optik und Wellen. Weitere Fächer kommen nach und nach dazu.",
+      a: "In Physik: die Themen des türkischen Maarif-Lehrplans (2026) für die Klassen 9, 10 und 11, Themen der Klasse 12 und der Hochschulaufnahmeprüfung (TYT/AYT) — Bewegung, Kraft und newtonsche Gesetze, Reibung und Grenzgeschwindigkeit, Würfe, Kreisbewegung, Arbeit, Leistung und Energie, Druck und Auftrieb, Wärme und Temperatur, Elektrizität, Magnetismus, Optik, Wellen, Impuls, Drehmoment und moderne Physik. Wenn du auf der Aufgabenseite deine Klasse wählst, werden ihre Themen angezeigt. Weitere Fächer folgen.",
     },
     {
       q: "Welche Aufgabentypen und Schwierigkeitsstufen gibt es?",
@@ -190,7 +190,7 @@ globalThis.QB_FAQ = {
     },
     {
       q: "Wie werden offene Aufgaben bewertet?",
-      a: "Offene Aufgaben bestehen – ähnlich wie die gemeinsamen schriftlichen Prüfungen des türkischen Maarif-Modells – aus einem Alltagskontext und den Teilen a), b), c). Rechen- und Kurzantwortteile (Zahl eingeben, „nimmt zu / nimmt ab / bleibt gleich“ wählen) werden automatisch bewertet. Bei Erklärungsteilen erscheinen nach dem Prüfen eine <b>Musterlösung</b> und ein <b>Bewertungsraster</b>; vergleiche deine Antwort und hake die erfüllten Kriterien ab, daraus werden deine Punkte berechnet. Lehrkräfte können Papierprüfungen mit dem Raster am Ende des PDFs bewerten. Wähle auf der Aufgabenseite „Aufgabenformat → Offene Aufgaben“, um eine Prüfung nur mit diesen Aufgaben zu erhalten.",
+      a: "Offene Aufgaben bestehen – ähnlich wie die gemeinsamen schriftlichen Prüfungen des türkischen Maarif-Modells – aus einem Alltagskontext und den nummerierten Teilaufgaben (1.1, 1.2, 1.3 …). Rechen- und Kurzantwortteile (Zahl eingeben, „nimmt zu / nimmt ab / bleibt gleich“ wählen) werden automatisch bewertet. Bei Erklärungsteilen erscheinen nach dem Prüfen eine <b>Musterlösung</b> und ein <b>Bewertungsraster</b>; vergleiche deine Antwort und hake die erfüllten Kriterien ab, daraus werden deine Punkte berechnet. Lehrkräfte können Papierprüfungen mit dem Raster am Ende des PDFs bewerten. Wähle auf der Aufgabenseite „Aufgabenformat → Offene Aufgaben“, um eine Prüfung nur mit diesen Aufgaben zu erhalten.",
     },
     {
       q: "Wo sehe ich die Lösungen?",
