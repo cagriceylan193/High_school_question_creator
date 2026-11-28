@@ -88,6 +88,14 @@
     sel.addEventListener("change", () => setLang(sel.value));
 
     host.append(el("div", { class: "site-header-inner" }, brand, nav, sel));
+    // Dar ekranda menü yatay kayar: açık sayfa görünür olsun, sağda devamı varsa hafif solma ipucu
+    const cur = nav.querySelector('[aria-current="page"]');
+    const more = () => nav.classList.toggle("has-more", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
+    requestAnimationFrame(() => {
+      if (cur && cur.offsetLeft + cur.offsetWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - 8;
+      more();
+    });
+    nav.addEventListener("scroll", more, { passive: true });
   }
 
   function renderFooter() {

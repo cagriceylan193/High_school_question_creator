@@ -96,6 +96,9 @@
       });
       tbody.append(tr);
     }
+    // Başlık: yazdırılan anahtarda hangi sınava ait olduğu görünsün
+    const cap = [t("tabKey"), `${t("codeLabel")}: ${current.code}`, current.group ? UI.gradeName(current.group) : "", new Date().toLocaleDateString(lang)].filter(Boolean).join(" · ");
+    out.append(el("p", { class: "key-caption" }, cap));
     out.append(el("div", { class: "table-scroll" }, el("table", {}, el("thead", {}, head), tbody)));
 
     $("shareLink").value = shareLink();
