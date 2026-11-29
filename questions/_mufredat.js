@@ -258,4 +258,10 @@ QB.curriculum({
   "fiz11-momentum-dik-carpisma-yargi": 12,
   "fiz11-momentum-durma-suresi-siralama": 12,
   "yazili-momentum-balistik-sarkac": 12,
+  // --- Elektrik alan (questions/fizik-elektrikalan-abc.js); paralel levha/potansiyel programda yok ---
+  "fiz11-ealan-dik-ortay-bileske": 11,
+  "fiz11-ealan-sifir-nokta-yargi": 11,
+  "fiz11-ealan-dogru-uzeri-siralama": 11,
+  "yazili-ealan-yag-damlasi": 11,
+  "fiz11-ealan-levha-proton-sapma": 0,
 });
