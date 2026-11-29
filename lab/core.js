@@ -249,10 +249,11 @@
       dark, ink: v("--ink", LIGHT.ink), muted: v("--muted", LIGHT.muted), line: v("--line", LIGHT.line),
       surface: v("--surface", LIGHT.surface), bg: v("--bg", LIGHT.bg), accent: v("--accent", LIGHT.accent),
       ok: v("--ok", LIGHT.ok), bad: v("--bad", LIGHT.bad), warn: v("--warn", LIGHT.warn),
-      grid: dark ? "#25303c" : "#e6ebf1",
-      wallTop: dark ? "#1c2530" : "#f4f6f9", wallBottom: dark ? "#141b23" : "#e4e9ef",
-      string: dark ? "#d9dee4" : "#3b4148",
-      series: dark ? ["#79a3ff", "#ff9a5c", "#5fcf8f", "#b794ff", "#ff8a7e"] : LIGHT.series,
+      // Kara tahta (koyu): tebeşir renkleri; beyaz tahta (açık): kalem renkleri
+      grid: dark ? "#2f4a3b" : "#e3e6e2",
+      wallTop: dark ? "#22382d" : "#f9faf8", wallBottom: dark ? "#1a2b22" : "#eceee9",
+      string: dark ? "#f2f0e6" : "#2b2f33",
+      series: dark ? ["#f6d76b", "#f7a8b8", "#b6e6a3", "#a9d8f0", "#f6c08a"] : ["#1747a6", "#c3221f", "#17703a", "#7c3aed", "#b45309"],
     };
     return THEME;
   }
@@ -891,7 +892,7 @@
       const d = this.def;
       const L = 64, R = 16, T = 16, B = 50;
       const pw = W - L - R, ph = H - T - B;
-      c.font = "13px Lexend, system-ui, sans-serif";
+      c.font = "13px Kalam, system-ui, sans-serif";
       if (!all.length) {
         c.fillStyle = pal.muted;
         c.textAlign = "center";
@@ -1007,7 +1008,7 @@
       c.restore();
       // açıklama
       if (ser.length > 1) {
-        c.font = "12px Lexend, system-ui, sans-serif";
+        c.font = "12px Kalam, system-ui, sans-serif";
         c.textAlign = "left";
         c.textBaseline = "middle";
         let y = T + 12;
@@ -1220,7 +1221,7 @@
       const X = (x) => L + ((x - x0) / (x1 - x0)) * pw;
       const Y = (y) => T + ph - ((y - yr.min) / (yr.max - yr.min)) * ph;
       this.map = { L, pw, x0, x1 };
-      c.font = "12px Lexend, system-ui, sans-serif";
+      c.font = "12px Kalam, system-ui, sans-serif";
       c.strokeStyle = pal.grid;
       c.lineWidth = 1;
       c.beginPath();

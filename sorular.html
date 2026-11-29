@@ -7,11 +7,9 @@
   <!-- Tema seçimi (Sistem / Açık / Koyu) boyamadan önce uygulansın: titreme olmasın -->
   <script>try{var t=localStorage.getItem("qb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <title>Sorular · Soru Üreteci</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Yazı tipi sayfanın görünmesini bekletmesin (okul ağında Google engelliyse de sayfa hemen açılır) -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap"></noscript>
+  <!-- El yazısı yazı tipleri yerelde (fonts/, SIL OFL); Google Fonts'a bağlı değil -->
+  <link rel="preload" href="fonts/kalam-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/caveat-brush-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>

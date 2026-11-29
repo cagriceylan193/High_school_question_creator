@@ -431,7 +431,7 @@
         const pal = QBL.theme();
         g.fillStyle = pal.surface;
         g.fillRect(0, 0, W, H);
-        if (!r || !full(r)) { g.fillStyle = pal.muted; g.font = "13px Lexend, sans-serif"; g.textAlign = "center"; g.fillText(api.tg("labNoResults"), W / 2, H / 2); return; }
+        if (!r || !full(r)) { g.fillStyle = pal.muted; g.font = "13px Kalam, sans-serif"; g.textAlign = "center"; g.fillText(api.tg("labNoResults"), W / 2, H / 2); return; }
         const vec = [1, 2, 3].map((i) => { const F = (r["m" + i] / 1000) * gN, a = rad(r["a" + i]); return [F * Math.cos(a), F * Math.sin(a)]; });
         const pts = [[0, 0]];
         vec.forEach((v) => { const p = pts[pts.length - 1]; pts.push([p[0] + v[0], p[1] + v[1]]); });
@@ -445,7 +445,7 @@
           const q = pts[i];
           D.arrow(g, q[0] * sc, -q[1] * sc, p[0] * sc, -p[1] * sc, { color: pal.series[i], w: 2.4, head: 11 });
           g.fillStyle = pal.series[i];
-          g.font = "600 13px Lexend, sans-serif";
+          g.font = "600 13px Kalam, sans-serif";
           g.fillText("F" + "₁₂₃"[i], ((q[0] + p[0]) / 2) * sc + 6, (-(q[1] + p[1]) / 2) * sc - 6);
         });
         const last = pts[3];

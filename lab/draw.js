@@ -7,7 +7,7 @@
   "use strict";
   const QBL = (globalThis.QBL = globalThis.QBL || {});
   const D = (QBL.D = {});
-  const FONT = "Lexend, 'Segoe UI', system-ui, sans-serif";
+  const FONT = "Kalam, 'Segoe UI', system-ui, sans-serif";
 
   D.rr = function (c, x, y, w, h, r) {
     r = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
@@ -21,7 +21,7 @@
   };
   D.font = (size, weight = 500, family = FONT) => `${weight} ${size}px ${family}`;
   D.text = function (c, s, x, y, o = {}) {
-    c.font = D.font(o.size || 1, o.weight || 500, o.mono ? "'IBM Plex Mono', ui-monospace, monospace" : FONT);
+    c.font = D.font(o.size || 1, o.weight || 500, o.mono ? "ui-monospace, Menlo, Consolas, monospace" : FONT);
     c.fillStyle = o.color || "#18222d";
     c.textAlign = o.align || "left";
     c.textBaseline = o.base || "alphabetic";

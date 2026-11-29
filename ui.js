@@ -555,5 +555,16 @@
     storageSet,
     REPO_URL,
   };
+  // Tebeşir pürüzü: başlıklar koyu modda (kara tahta) bu SVG süzgeciyle hafifçe "tozlu" çizilir.
+  // CSS: filter: var(--chalkf) → koyu modda url(#chalk), açık modda ve yazdırmada none.
+  if (typeof document !== "undefined" && document.body && !document.getElementById("chalk")) {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("width", "0"); svg.setAttribute("height", "0"); svg.setAttribute("aria-hidden", "true");
+    svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+    svg.innerHTML = '<filter id="chalk" x="-2%" y="-10%" width="104%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" result="t"/>'
+      + '<feDisplacementMap in="SourceGraphic" in2="t" scale="2.2"/></filter>';
+    document.body.prepend(svg);
+  }
   applyStatic();
 })();
