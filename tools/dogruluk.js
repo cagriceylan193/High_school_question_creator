@@ -327,6 +327,32 @@ const SOLVERS = {
   },
   "fiz12-tork-acili-kuvvet": (s) => s.F * s.d * SIN[s.ang],
   "fiz12-tork-siralama": { order: (s) => { const t = (F, d, sn) => F * (d / 100) * Math.sin(((sn === 1 ? 90 : 30) * Math.PI) / 180); return { K: t(s.FK, s.dK, s.sK), L: t(s.FL, s.dL, s.sL), M: t(s.FM, s.dM, s.sM) }; } },
+  // --- ısı grafikleri (fizik-isi-grafik.js): eğim, düz bölge, iki madde karşılaştırma ---
+  "fiz9-isi-grafik-ozisi-oran": (s) => {
+    const P = 1; // özdeş ısıtıcı: Q = P·t, c = Q / (m·ΔT)
+    const cK = (P * s.tK) / (s.mK * s.dK), cL = (P * s.tL) / (s.mL * s.dL);
+    return cK / cL;
+  },
+  "fiz9-isi-grafik-tq-kutle": (s) => {
+    // grafikten (m gram için): katı bölgenin ısı sığası, erime ısısı ve sıvının ısı sığası; hedefe kadar topla, M için ölçekle
+    const Csolid = s.Q1 / (s.Te - s.T0), Lmelt = s.Q2 - s.Q1, Cliq = (s.Q3 - s.Q2) / (s.T3 - s.Te);
+    let Q;
+    if (s.ph === 0) Q = Csolid * (s.Tx - s.T0);                       // hedef katı bölgede
+    else if (s.ph === 1) Q = Csolid * (s.Te - s.T0) + s.fr * Lmelt;   // kütlenin fr kesri erir
+    else Q = Csolid * (s.Te - s.T0) + Lmelt + Cliq * (s.Tx - s.Te);   // hedef sıvı bölgede
+    return (Q / s.m) * s.M;
+  },
+  "fiz9-isi-grafik-iki-madde-yargi": {
+    statements: (s) => {
+      // özdeş ısıtıcı: Q ∝ t. Katı: C = t / ΔT, c = C / m. Sıvı: 2 dk'da r °C → c = 2 / (r · m). Erime: λ = süre / m.
+      const CK = s.tK1 / (s.TeK - s.T0), CL = s.tL1 / (s.TeL - s.T0);
+      const cK = CK / s.mK, cL = CL / s.mL;
+      const qK = 2 / (s.rK * s.mK), qL = 2 / (s.rL * s.mL);
+      const lK = (s.tK2 - s.tK1) / s.mK, lL = (s.tL2 - s.tL1) / s.mL;
+      const big = (flag, a, b) => (flag ? a > b * (1 + 1e-9) : b > a * (1 + 1e-9));
+      return [s.q1 ? big(s.s1, qK, qL) : big(s.s1, CK, CL), big(s.s2, cK, cL), big(s.s3, lK, lL)];
+    },
+  },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
   "yazili-hareket-yetisme": { parts: { 0: (s) => s.d / (s.vA - s.vB), 1: (s) => (s.vA * s.d) / (s.vA - s.vB), 2: (s) => (s.vB * s.d) / (s.vA - s.vB) } },
   "yazili-yatay-atis-masa": { parts: { 0: (s) => Math.sqrt((2 * s.h) / G), 1: (s) => s.v0 * Math.sqrt((2 * s.h) / G), 2: (s) => G * Math.sqrt((2 * s.h) / G) } },
