@@ -308,18 +308,23 @@ const SOLVERS = {
     return cK / cL;
   },
   "fiz9-isi-grafik-tq-kutle": (s) => {
-    // grafikten (m gram için) katının ısınma ısısı, erime ısısı ve sıvının öz ısısı; sonra M kütlesi için yeniden topla
-    const Qsolid = s.Q1, Qmelt = s.Q2 - s.Q1, cLiqPerDeg = (s.Q3 - s.Q2) / (s.T3 - s.Te);
-    const perGram = (Qsolid + Qmelt + cLiqPerDeg * (s.Tx - s.Te)) / s.m;
-    return perGram * s.M;
+    // grafikten (m gram için): katı bölgenin ısı sığası, erime ısısı ve sıvının ısı sığası; hedefe kadar topla, M için ölçekle
+    const Csolid = s.Q1 / (s.Te - s.T0), Lmelt = s.Q2 - s.Q1, Cliq = (s.Q3 - s.Q2) / (s.T3 - s.Te);
+    let Q;
+    if (s.ph === 0) Q = Csolid * (s.Tx - s.T0);                       // hedef katı bölgede
+    else if (s.ph === 1) Q = Csolid * (s.Te - s.T0) + s.fr * Lmelt;   // kütlenin fr kesri erir
+    else Q = Csolid * (s.Te - s.T0) + Lmelt + Cliq * (s.Tx - s.Te);   // hedef sıvı bölgede
+    return (Q / s.m) * s.M;
   },
   "fiz9-isi-grafik-iki-madde-yargi": {
     statements: (s) => {
+      // özdeş ısıtıcı: Q ∝ t. Katı: C = t / ΔT, c = C / m. Sıvı: 2 dk'da r °C → c = 2 / (r · m). Erime: λ = süre / m.
       const CK = s.tK1 / (s.TeK - s.T0), CL = s.tL1 / (s.TeL - s.T0);
       const cK = CK / s.mK, cL = CL / s.mL;
+      const qK = 2 / (s.rK * s.mK), qL = 2 / (s.rL * s.mL);
       const lK = (s.tK2 - s.tK1) / s.mK, lL = (s.tL2 - s.tL1) / s.mL;
-      const big = (flag, a, b) => (flag ? a > b + 1e-12 : b > a + 1e-12);
-      return [big(s.s1, CK, CL), big(s.s2, cK, cL), big(s.s3, lK, lL)];
+      const big = (flag, a, b) => (flag ? a > b * (1 + 1e-9) : b > a * (1 + 1e-9));
+      return [s.q1 ? big(s.s1, qK, qL) : big(s.s1, CK, CL), big(s.s2, cK, cL), big(s.s3, lK, lL)];
     },
   },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
