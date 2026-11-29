@@ -301,6 +301,27 @@ const SOLVERS = {
   },
   "fiz12-tork-acili-kuvvet": (s) => s.F * s.d * SIN[s.ang],
   "fiz12-tork-siralama": { order: (s) => { const t = (F, d, sn) => F * (d / 100) * Math.sin(((sn === 1 ? 90 : 30) * Math.PI) / 180); return { K: t(s.FK, s.dK, s.sK), L: t(s.FL, s.dL, s.sL), M: t(s.FM, s.dM, s.sM) }; } },
+  // --- ısı grafikleri (fizik-isi-abc.js): eğim, düz bölge, iki madde karşılaştırma ---
+  "fiz9-isi-grafik-ozisi-oran": (s) => {
+    const P = 1; // özdeş ısıtıcı: Q = P·t, c = Q / (m·ΔT)
+    const cK = (P * s.tK) / (s.mK * s.dK), cL = (P * s.tL) / (s.mL * s.dL);
+    return cK / cL;
+  },
+  "fiz9-isi-grafik-tq-kutle": (s) => {
+    // grafikten (m gram için) katının ısınma ısısı, erime ısısı ve sıvının öz ısısı; sonra M kütlesi için yeniden topla
+    const Qsolid = s.Q1, Qmelt = s.Q2 - s.Q1, cLiqPerDeg = (s.Q3 - s.Q2) / (s.T3 - s.Te);
+    const perGram = (Qsolid + Qmelt + cLiqPerDeg * (s.Tx - s.Te)) / s.m;
+    return perGram * s.M;
+  },
+  "fiz9-isi-grafik-iki-madde-yargi": {
+    statements: (s) => {
+      const CK = s.tK1 / (s.TeK - s.T0), CL = s.tL1 / (s.TeL - s.T0);
+      const cK = CK / s.mK, cL = CL / s.mL;
+      const lK = (s.tK2 - s.tK1) / s.mK, lL = (s.tL2 - s.tL1) / s.mL;
+      const big = (flag, a, b) => (flag ? a > b + 1e-12 : b > a + 1e-12);
+      return [big(s.s1, CK, CL), big(s.s2, cK, cL), big(s.s3, lK, lL)];
+    },
+  },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
   "yazili-hareket-yetisme": { parts: { 0: (s) => s.d / (s.vA - s.vB), 1: (s) => (s.vA * s.d) / (s.vA - s.vB), 2: (s) => (s.vB * s.d) / (s.vA - s.vB) } },
   "yazili-yatay-atis-masa": { parts: { 0: (s) => Math.sqrt((2 * s.h) / G), 1: (s) => s.v0 * Math.sqrt((2 * s.h) / G), 2: (s) => G * Math.sqrt((2 * s.h) / G) } },

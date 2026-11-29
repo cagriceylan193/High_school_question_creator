@@ -37,6 +37,9 @@ QB.curriculum({
   "fiz-isi-karisim": 9,
   "fiz-isi-grafik-erime": 9,
   "fiz9-isi-buz-erime": 9,
+  "fiz9-isi-grafik-ozisi-oran": 9,
+  "fiz9-isi-grafik-tq-kutle": 9,
+  "fiz9-isi-grafik-iki-madde-yargi": 9,
   "fiz9-kavram-isi": 9,
 
   // --- 10. sınıf ---
