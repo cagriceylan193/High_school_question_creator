@@ -91,6 +91,7 @@
   });
 
   // ---------- 3) Dik açılı kenetlenme (iki boyut): yargılar ----------
+  // Maarif: _maarif.js'te FİZ.12.1.4 "Momentumun korunumunu veriye dayalı tahmin edebilme" boyut sınırı koymuyor (resmî PDF bu oturumda açılamadı) → _mufredat 12 bırakıldı.
   // (m1, v1, m2, v2) birlikte seçilir: momentumlar dik; ortak sürat V = √(p1² + p2²) / (m1 + m2) yarım tam sayı.
   const CRASH = [
     [800, 9, 1200, 8], [800, 7, 1200, 16], [800, 16, 1200, 8], [800, 18, 1600, 12], [800, 20, 1200, 10],
@@ -200,15 +201,15 @@
     subject: "fizik", topic: "momentum", grade: 11, level: 3,
     outcome: "FİZ.12.1.4",
     vars: {
-      mg: { values: [10, 20, 25, 50] },
-      M: { values: [1, 2, 2.5, 4, 5] },
-      V: { values: [1, 2, 3] },
+      mg: { values: [10, 15, 20, 25, 40, 50] },
+      M: { values: [1, 2, 2.5, 3, 4, 5] },
+      V: { values: [1, 1.5, 2, 2.5, 3] },
       h: "5 * V * V",                        // cm: V² = 2gh → h = V² / 20 m
       mk: "mg / 1000",
-      v: "V * (mk + M) / mk",
-      dE: "0.5 * mk * v * v - 0.5 * (mk + M) * V * V",
+      v: "round(1000 * V * (mg + 1000 * M) / mg) / 1000",   // kayan nokta artığı (302,99999) yuvarlanır
+      dE: "round(1000 * (0.5 * mk * v * v - 0.5 * (mk + M) * V * V)) / 1000",
     },
-    where: ["v >= 150", "v <= 900"],
+    where: ["v >= 150", "v <= 900", "v * 10 == round(v * 10)"],   // mermi sürati en çok 1 ondalık: yuvarlama belirsizliği yok
     text: T(
       "Bir laboratuvarda mermi hızını ölçmek için uzun iplerle tavana asılmış {M} kg kütleli bir tahta takoz kullanılıyor. Kütlesi {mg} g olan mermi yatay olarak takoza ateşleniyor ve takozun içinde kalıyor. Takoz ve mermi birlikte salınarak ilk konumlarından en çok h = {h} cm yükseğe çıkıyor. (g = 10 m/s²; hava direnci önemsizdir; çarpışma çok kısa sürer.) Buna göre aşağıdaki soruları cevaplayınız.",
       "In a laboratory, a wooden block of mass {M} kg hanging from the ceiling on long strings is used to measure the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
@@ -245,16 +246,16 @@
           "h = {h} cm = {=h/100} m. ½ · (m + M) · V² = (m + M) · g · h → V = √(2 · 10 · {=h/100}) = √{=V*V} = {V} m/s. (Die Masse kürzt sich.)"),
       },
       {
-        kind: "number", points: 3, unit: "m/s", answer: "v", decimals: 0,
+        kind: "number", points: 3, unit: "m/s", answer: "v", decimals: 1,
         text: T("Merminin takoza çarpmadan hemen önceki sürati kaç m/s'dir?",
           "What was the speed of the bullet just before it hit the block, in m/s?",
           "Wie schnell war das Geschoss direkt vor dem Auftreffen auf den Klotz in m/s?"),
         partial: [{ points: 1, text: T("Çarpışma için momentumun korunumunu yazar: m · v = (m + M) · V (m kilogram cinsinden).",
           "Writes conservation of momentum for the collision: m · v = (m + M) · V (m in kilograms).",
           "Schreibt die Impulserhaltung für den Stoß: m · v = (m + M) · V (m in Kilogramm).") }],
-        solution: T("m = {mg} g = {mk} kg. {mk} · v = ({mk} + {M}) · {V} → v = {=(mk+M)*V} / {mk} = {v:0} m/s.",
-          "m = {mg} g = {mk} kg. {mk} · v = ({mk} + {M}) · {V} → v = {=(mk+M)*V} / {mk} = {v:0} m/s.",
-          "m = {mg} g = {mk} kg. {mk} · v = ({mk} + {M}) · {V} → v = {=(mk+M)*V} / {mk} = {v:0} m/s."),
+        solution: T("m = {mg} g = {mk} kg. {mk} · v = ({mk} + {M}) · {V} → v = {=(mk+M)*V:4} / {mk} = {v:1} m/s.",
+          "m = {mg} g = {mk} kg. {mk} · v = ({mk} + {M}) · {V} → v = {=(mk+M)*V:4} / {mk} = {v:1} m/s.",
+          "m = {mg} g = {mk} kg. {mk} · v = ({mk} + {M}) · {V} → v = {=(mk+M)*V:4} / {mk} = {v:1} m/s."),
       },
       {
         kind: "number", points: 3, unit: "J", answer: "dE", decimals: 1,
@@ -264,9 +265,9 @@
         partial: [{ points: 1, text: T("Çarpışmadan önceki kinetik enerjiyi (½ · m · v²) doğru hesaplar.",
           "Correctly computes the kinetic energy before the collision (½ · m · v²).",
           "Berechnet die kinetische Energie vor dem Stoß (½ · m · v²) richtig.") }],
-        solution: T("Önce: ½ · {mk} · {v:0}² = {=0.5*mk*v*v:1} J. Sonra: ½ · {=mk+M} · {V}² = {=0.5*(mk+M)*V*V:2} J. Kayıp: {dE:1} J.",
-          "Before: ½ · {mk} · {v:0}² = {=0.5*mk*v*v:1} J. After: ½ · {=mk+M} · {V}² = {=0.5*(mk+M)*V*V:2} J. Lost: {dE:1} J.",
-          "Vorher: ½ · {mk} · {v:0}² = {=0.5*mk*v*v:1} J. Nachher: ½ · {=mk+M} · {V}² = {=0.5*(mk+M)*V*V:2} J. Verlust: {dE:1} J."),
+        solution: T("Önce: ½ · {mk} · {v:1}² = {=0.5*mk*v*v:1} J. Sonra: ½ · {=mk+M:3} · {V}² = {=0.5*(mk+M)*V*V:2} J. Kayıp: {dE:1} J.",
+          "Before: ½ · {mk} · {v:1}² = {=0.5*mk*v*v:1} J. After: ½ · {=mk+M:3} · {V}² = {=0.5*(mk+M)*V*V:2} J. Lost: {dE:1} J.",
+          "Vorher: ½ · {mk} · {v:1}² = {=0.5*mk*v*v:1} J. Nachher: ½ · {=mk+M:3} · {V}² = {=0.5*(mk+M)*V*V:2} J. Verlust: {dE:1} J."),
       },
       {
         kind: "text",
