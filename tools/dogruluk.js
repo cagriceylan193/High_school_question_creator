@@ -413,9 +413,9 @@ const SOLVERS = {
   },
   "yazili-ealan-yag-damlasi": {
     parts: {
-      0: (s) => (s.mm * 1e-15 * G) / 1e-15,
-      1: (s) => (s.mm * 1e-15 * G) / (s.E4 * 1e4) / 1e-19,
-      2: (s) => Math.round((s.mm * 1e-15 * G) / (s.E4 * 1e4) / 1.6e-19),
+      0: (s) => (s.mm * 1e-15 * G) / (s.E4 * 1e4) / 1e-19,
+      1: (s) => Math.round((s.mm * 1e-15 * G) / (s.E4 * 1e4) / 1.6e-19),
+      3: (s) => (s.mm * 1e-15 * G) / (s.n2 * 1.6e-19) / 1e4,
       4: (s) => Math.abs(((s.mm * 1e-15 * G) / (s.E4 * 1e4)) * s.kk * s.E4 * 1e4 - s.mm * 1e-15 * G) / (s.mm * 1e-15),
     },
   },
