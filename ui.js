@@ -43,6 +43,51 @@
     return e;
   }
 
+  // --- Tema (Sistem / Açık / Koyu) ------------------------------------------------
+  // Seçim localStorage'da "qb-theme" anahtarında durur. Sayfa açılırken titreme olmasın diye
+  // her HTML dosyasının <head> kısmındaki küçük satır içi betik data-theme'i önceden ayarlar.
+  const THEMES = ["system", "light", "dark"];
+  const THEME_KEY = { system: "themeSystem", light: "themeLight", dark: "themeDark" };
+  const THEME_ICON = {
+    system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+    dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  };
+  function getTheme() {
+    const v = storageGet("qb-theme");
+    return v === "light" || v === "dark" ? v : "system";
+  }
+  function applyTheme(mode) {
+    const root = document.documentElement;
+    if (mode === "light" || mode === "dark") root.dataset.theme = mode;
+    else delete root.dataset.theme;
+    // Tuval çizimleri (laboratuvar) renkleri yeniden okusun
+    try { window.dispatchEvent(new CustomEvent("qb-theme", { detail: mode })); } catch { /* eski tarayıcı */ }
+  }
+  function setTheme(mode) {
+    storageSet("qb-theme", mode);
+    applyTheme(mode);
+  }
+  function themeButton() {
+    const btn = el("button", { type: "button", class: "theme-toggle", id: "themeToggle" });
+    const paint = () => {
+      const cur = getTheme();
+      const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+      btn.innerHTML = THEME_ICON[cur];
+      btn.append(el("span", { class: "theme-label" }, t(THEME_KEY[cur])));
+      btn.dataset.mode = cur;
+      btn.setAttribute("aria-label", `${t("themeLabel")}: ${t(THEME_KEY[cur])}`);
+      btn.title = `${t("themeLabel")}: ${t(THEME_KEY[cur])} → ${t(THEME_KEY[next])}`;
+    };
+    btn.addEventListener("click", () => {
+      setTheme(THEMES[(THEMES.indexOf(getTheme()) + 1) % THEMES.length]);
+      paint();
+    });
+    paint();
+    return btn;
+  }
+  applyTheme(getTheme());
+
   // --- Üst menü ---------------------------------------------------------------
   const NAV = [
     ["home", "index.html", "navHome"],
@@ -68,7 +113,7 @@
     host.innerHTML = "";
 
     const brand = el("a", { class: "brand", href: "index.html" },
-      el("span", { class: "mark", "aria-hidden": "true" }, "F=ma"),
+      el("img", { class: "brand-logo", src: "assets/logo.svg", alt: "", width: "32", height: "32", "aria-hidden": "true" }),
       el("span", { class: "brand-name" }, t("appName")));
 
     const nav = el("nav", { class: "nav", "aria-label": t("menu") });
@@ -87,7 +132,7 @@
     sel.value = lang;
     sel.addEventListener("change", () => setLang(sel.value));
 
-    host.append(el("div", { class: "site-header-inner" }, brand, nav, sel));
+    host.append(el("div", { class: "site-header-inner" }, brand, nav, el("div", { class: "header-tools" }, themeButton(), sel)));
     // Dar ekranda menü yatay kayar: açık sayfa görünür olsun, sağda devamı varsa hafif solma ipucu
     const cur = nav.querySelector('[aria-current="page"]');
     const more = () => nav.classList.toggle("has-more", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
@@ -108,7 +153,7 @@
     links.append(el("a", { href: "gizlilik.html" }, t("privacyLink")));
     links.append(el("a", { href: REPO_URL, target: "_blank", rel: "noopener" }, t("footerSource")));
     host.append(el("div", { class: "site-footer-inner" },
-      el("span", { class: "muted" }, t("appName")),
+      el("span", { class: "footer-brand" }, el("img", { src: "assets/logo.svg", alt: "", width: "22", height: "22", "aria-hidden": "true" }), t("appName")),
       links));
   }
 
@@ -488,6 +533,8 @@
     applyStatic,
     setLang,
     onLang: (fn) => listeners.push(fn),
+    getTheme,
+    setTheme,
     el,
     params,
     storageGet,

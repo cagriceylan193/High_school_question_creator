@@ -255,9 +255,20 @@
     };
     return THEME;
   }
-  if (typeof matchMedia === "function") {
-    try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { THEME = null; }); } catch { /* eski tarayıcı */ }
+  // Tema değişince (sistem tercihi ya da menüdeki düğme) renkleri yeniden oku; sahneler her karede
+  // çizildiği için kendiliğinden yenilenir, grafikler ise burada yeniden çizdirilir.
+  const CHARTS = new Set();
+  function themeChanged() {
+    THEME = null;
+    for (const c of CHARTS) {
+      if (c.el && !c.el.isConnected) { CHARTS.delete(c); continue; }
+      try { c.schedule(); } catch { /* yok say */ }
+    }
   }
+  if (typeof matchMedia === "function") {
+    try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeChanged); } catch { /* eski tarayıcı */ }
+  }
+  if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("qb-theme", themeChanged);
 
   // ---------------------------------------------------------------------------
   // Küçük DOM yardımcıları
@@ -1103,6 +1114,7 @@
   class LogChart {
     constructor(o) {
       this.o = o;
+      CHARTS.add(this);
       this.data = (o.series || [{}]).map(() => ({ x: [], y: [] }));
       this.sel = null;
       this.cross = null;
