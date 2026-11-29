@@ -231,8 +231,33 @@
     box.textContent = list.length ? t("weakTopics", { list: list.join(", ") }) : t("allCorrect");
   }
 
+  // Beta geri bildirimi (feedback.js): kontrolden sonra "Bu sınav nasıldı?" bağlantısı ve sınav bağlamı.
+  // Öğrenci adı bağlama EKLENMEZ; yalnız sınıf, konular, sınav kodu ve son ilgilenilen soru numarası.
+  let lastQ = 0;
+  $("questions").addEventListener("focusin", noteQ);
+  $("questions").addEventListener("click", noteQ);
+  function noteQ(ev) {
+    const li = ev.target.closest && ev.target.closest("#questions > li.q");
+    if (li) lastQ = [...$("questions").children].indexOf(li) + 1;
+  }
+  if (globalThis.QBF) {
+    QBF.addContext(() => {
+      if (!exam || $("exam").hidden) return {};
+      const c = { kod: exam.code };
+      if (exam.group) c.sinif = exam.group;
+      if (exam.topics && exam.topics.length) c.konu = exam.topics.join(",");
+      if (lastQ) c.soru = lastQ;
+      return c;
+    });
+    $("fbExamBtn").addEventListener("click", () => QBF.open({ soru: "genel" }));
+  }
+  function renderFeedbackLine() {
+    $("fbExamLine").hidden = !(exam && exam.checked && globalThis.QBF && QBF.enabled());
+  }
+
   function renderScore() {
     renderWeak();
+    renderFeedbackLine();
     if (!exam.checked) { $("score").textContent = ""; return; }
     const r = results();
     if (allOpen()) { $("score").textContent = t("mebScore100", { p: score100() }); return; }

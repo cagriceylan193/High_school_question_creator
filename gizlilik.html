@@ -30,6 +30,7 @@
   <script src="engine.js"></script>
   <script src="account.js"></script>
   <script src="ui.js"></script>
+  <script src="feedback.js"></script>
   <script>
     (function () {
       const C = QB_CONFIG;
@@ -44,6 +45,7 @@
         document.getElementById("pBody").innerHTML = P.body.replace(/\{owner\}/g, owner).replace(/\{contact\}/g, contact);
         // Asistan adresi boşken (asistan sitede yokken) asistan bölümü gösterilmez
         if (!(C.assistant && C.assistant.endpoint)) document.querySelectorAll('#pBody [data-needs="assistant"]').forEach((x) => x.remove());
+        if (!(globalThis.QBF && QBF.enabled())) document.querySelectorAll('#pBody [data-needs="feedback"]').forEach((x) => x.remove());
       }
       UI.onLang(render);
       render();

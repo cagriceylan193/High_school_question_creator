@@ -128,7 +128,8 @@
 
     const brand = el("a", { class: "brand", href: "index.html" },
       logo(32, "brand-logo"),
-      el("span", { class: "brand-name" }, t("appName")));
+      el("span", { class: "brand-name" }, t("appName")),
+      el("span", { class: "beta-tag", title: t("betaTitle") }, t("beta")));
 
     const nav = el("nav", { class: "nav", "aria-label": t("menu") });
     const me = globalThis.QBA && globalThis.QBA.current();

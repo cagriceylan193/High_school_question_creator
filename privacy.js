@@ -1,7 +1,7 @@
 // Gizlilik ve aydınlatma metni (gizlilik.html). {owner}, {contact} → config.js
 // Bu metin sitenin gerçekte topladığı verilere göre yazılmıştır; site değişirse güncelleyin.
 globalThis.QB_PRIVACY = {
-  updated: "2026-11-12",
+  updated: "2026-11-29",
   tr: {
     title: "Gizlilik ve aydınlatma metni",
     ownerFallback: "Bu siteyi yayınlayan öğretmen",
@@ -43,6 +43,9 @@ globalThis.QB_PRIVACY = {
 
 <section data-needs="assistant"><h2>Yapay zekâ asistanı</h2>
 <p>Asistanı yalnızca e-posta ile giriş yapan öğrenciler kullanabilir. “Yardım iste”ye yazdığın mesajlar, ilgili sorunun metni ve şekli, cevap üretilmesi için ara sunucumuz (Cloudflare) üzerinden Anthropic'in Claude yapay zekâ hizmetine (ABD) gönderilir. Kötüye kullanımı önlemek için hesabına ait anonim bir kimlik kodu da gönderilir; adın ve e-postan gönderilmez. Bu sohbetler sitede saklanmaz. Anthropic, ticari kullanım koşulları gereği API üzerinden gelen verileri modellerini eğitmek için kullanmaz. Asistana adını veya kişisel bilgilerini yazma.</p></section>
+
+<section data-needs="feedback"><h2>Beta geri bildirimi</h2>
+<p>“Geri bildirim” panelinden gönderdiğin puan, yorum ve isteğe bağlı takma ad, bağlam bilgisiyle (sayfa, sınıf, konu, dil, tema; sınav sayfasında sınav kodu ve soru numarası) birlikte <b>Google Formlar</b>'da saklanır. Geri bildirim için ad veya e-posta istenmez, IP adresi kaydedilmez; yorumuna kişisel bilgi yazmamanı rica ederiz.</p></section>
 
 <h2>Bu cihazda saklananlar</h2>
 <p>Seçtiğin dil, son yazdığın ad, e-postasız hesaplar, sanal laboratuvardaki ölçümlerin ve oturum bilgisi tarayıcının yerel depolamasında tutulur; laboratuvar verileri hiçbir sunucuya gönderilmez. Tarayıcı verilerini silerek bunları kaldırabilirsin.</p>
@@ -90,6 +93,9 @@ globalThis.QB_PRIVACY = {
 <section data-needs="assistant"><h2>AI assistant</h2>
 <p>Only students signed in with email can use the assistant. The messages you write under “Ask for help”, together with the text and diagram of the question, are sent through our relay server (Cloudflare) to Anthropic's Claude AI service (USA) to generate a reply. An anonymous ID code of your account is also sent to prevent misuse; your name and email are not sent. These chats are not stored by the site. Under its commercial terms, Anthropic does not use data received through its API to train its models. Don't write your name or other personal information to the assistant.</p></section>
 
+<section data-needs="feedback"><h2>Beta feedback</h2>
+<p>The rating, comment and optional nickname you send from the “Feedback” panel are stored in <b>Google Forms</b> together with context (page, grade, topic, language, theme; on the test page the test code and question number). Feedback does not ask for your name or email and no IP address is recorded; please do not write personal details in your comment.</p></section>
+
 <h2>Stored on this device</h2>
 <p>Your chosen language, the last name you typed, accounts without email, your virtual-lab measurements and sign-in state are kept in your browser's local storage; lab data is never sent to a server. Clearing your browser data removes them.</p>
 `,
@@ -135,6 +141,9 @@ globalThis.QB_PRIVACY = {
 
 <section data-needs="assistant"><h2>KI-Assistent</h2>
 <p>Den Assistenten können nur mit E-Mail angemeldete Schüler nutzen. Was du unter „Hilfe holen“ schreibst, wird zusammen mit Text und Abbildung der Aufgabe über unseren Vermittlungsserver (Cloudflare) an den KI-Dienst Claude von Anthropic (USA) geschickt, um eine Antwort zu erzeugen. Zur Missbrauchsvermeidung wird außerdem eine anonyme Kennung deines Kontos übermittelt; Name und E-Mail werden nicht übermittelt. Die Unterhaltungen werden von der Seite nicht gespeichert. Nach seinen gewerblichen Nutzungsbedingungen verwendet Anthropic über die API erhaltene Daten nicht zum Training seiner Modelle. Schreib dem Assistenten nicht deinen Namen oder andere persönliche Daten.</p></section>
+
+<section data-needs="feedback"><h2>Beta-Feedback</h2>
+<p>Bewertung, Kommentar und freiwilliger Spitzname aus dem „Feedback“-Fenster werden zusammen mit dem Kontext (Seite, Klasse, Thema, Sprache, Farbschema; auf der Testseite Testcode und Fragennummer) in <b>Google Formulare</b> gespeichert. Für Feedback werden weder Name noch E-Mail abgefragt und keine IP-Adresse gespeichert; bitte schreib keine persönlichen Daten in deinen Kommentar.</p></section>
 
 <h2>Auf diesem Gerät gespeichert</h2>
 <p>Deine Sprachwahl, der zuletzt eingegebene Name, Konten ohne E-Mail, deine Messwerte im virtuellen Labor und der Anmeldestatus liegen im lokalen Speicher deines Browsers; Labordaten werden an keinen Server geschickt. Wenn du die Browserdaten löschst, werden sie entfernt.</p>

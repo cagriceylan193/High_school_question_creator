@@ -49,6 +49,15 @@ globalThis.QB_CONFIG = {
     currency: "TL",
   },
 
+  // Beta geri bildirimi (feedback.js). Google Form'un "formResponse" adresi ve 4 kısa yanıt
+  // sorusunun entry.NNN alan adları (README → "Beta geri bildirimi"). formAction boşken
+  // "Geri bildirim" düğmesi ve "Bu sınav nasıldı?" bağlantısı görünmez; "Beta" etiketi görünür.
+  // Örnek: formAction: "https://docs.google.com/forms/d/e/<ID>/formResponse"
+  feedback: {
+    formAction: "",
+    fields: { puan: "", yorum: "", ad: "", baglam: "" },
+  },
+
   // Aydınlatma metninde (gizlilik.html) görünen veri sorumlusu ve iletişim.
   // Okulda kullanmadan önce kendi adınızı/okulunuzu ve bir iletişim adresi yazın.
   privacyOwner: "",
