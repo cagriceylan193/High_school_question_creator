@@ -301,7 +301,7 @@ const SOLVERS = {
   },
   "fiz12-tork-acili-kuvvet": (s) => s.F * s.d * SIN[s.ang],
   "fiz12-tork-siralama": { order: (s) => { const t = (F, d, sn) => F * (d / 100) * Math.sin(((sn === 1 ? 90 : 30) * Math.PI) / 180); return { K: t(s.FK, s.dK, s.sK), L: t(s.FL, s.dL, s.sL), M: t(s.FM, s.dM, s.sM) }; } },
-  // --- ısı grafikleri (fizik-isi-abc.js): eğim, düz bölge, iki madde karşılaştırma ---
+  // --- ısı grafikleri (fizik-isi-grafik.js): eğim, düz bölge, iki madde karşılaştırma ---
   "fiz9-isi-grafik-ozisi-oran": (s) => {
     const P = 1; // özdeş ısıtıcı: Q = P·t, c = Q / (m·ΔT)
     const cK = (P * s.tK) / (s.mK * s.dK), cL = (P * s.tL) / (s.mL * s.dL);
