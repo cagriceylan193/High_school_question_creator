@@ -40,7 +40,7 @@
   add({
     id: "fiz12-uydu-hiz-oran", topic: "kutlecekim", grade: 12, level: 2,
     vars: { vK: { values: [3, 6, 8, 12, 24] }, n: { values: [0.25, 4, 9, 16] }, v: "vK / sqrt(n)" },
-    answer: "v", unit: "km/s",
+    answer: "v", decimals: 2, unit: "km/s",
     distractors: ["vK / n", "vK * sqrt(n)", "vK * n", "vK"],
     text: T(
       "K ve L uyduları aynı gezegen çevresinde dairesel yörüngelerde dolanıyor. L uydusunun yörünge yarıçapı, K uydusununkinin {n} katıdır. K uydusunun yörünge sürati {vK} km/s olduğuna göre L uydusunun yörünge sürati kaç km/s'dir?",
@@ -336,7 +336,7 @@
   add({
     id: "fiz12-sarkac-gezegen", topic: "bhh", grade: 12, level: 2,
     vars: { T: { values: [1, 1.5, 2, 3] }, k: { values: [0.25, 0.16, 0.36, 2.25, 4] }, T2: "T / sqrt(k)" },
-    answer: "T2", unit: "s",
+    answer: "T2", decimals: 2, unit: "s",
     distractors: ["T * sqrt(k)", "T / k", "T * k", "T"],
     text: T(
       "Dünya'da periyodu {T} s olan bir basit sarkaç, yüzeyindeki çekim ivmesi Dünya'dakinin {k} katı olan bir gezegene götürülüyor. Sarkacın boyu değişmediğine göre bu gezegendeki periyodu kaç s olur?",
@@ -401,7 +401,7 @@
     },
     where: ["rK != rL", "qK + qL != 0"],
     answer: "q2", decimals: 1, unit: "μC",
-    distractors: ["(qK + qL) / 2", "(qK + qL) * rK / (rK + rL)", "qK + qL", "qL"],
+    distractors: ["(qK + qL) / 2", "(qK + qL) * rK / (rK + rL)", "qK + qL", "qK"],
     text: T(
       "Yarıçapı {rK} cm olan iletken K küresinin yükü {qK} μC, yarıçapı {rL} cm olan iletken L küresinin yükü ise {qL} μC olarak ölçülüyor. Küreler birbirine dokundurulup ayrıldıktan sonra L küresinin yükü kaç μC olur? (Küreler çevredeki cisimlerden uzaktadır.)",
       "Conducting sphere K with radius {rK} cm carries a charge of {qK} μC, and conducting sphere L with radius {rL} cm carries {qL} μC. The spheres are brought into contact and then separated. What is the charge on L afterwards, in μC? (The spheres are far from other objects.)",
@@ -480,7 +480,7 @@
   add({
     id: "fiz9-bilim-birim-donusum", topic: "bilim", grade: 9, level: 1,
     vars: { v: { values: [18, 36, 54, 72, 90, 108, 144] }, ms: "v / 3.6" },
-    answer: "ms", unit: "m/s",
+    answer: "ms", decimals: 1, unit: "m/s",
     distractors: ["v * 3.6", "v / 36", "v * 1000 / 60", "v / 60"],
     text: T(
       "Bir otomobilin hız göstergesi {v} km/sa değerini gösteriyor. Otomobilin bu sürati kaç m/s'dir?",
@@ -699,7 +699,7 @@
   add({
     id: "fiz11-manyetik-alan-tel", topic: "manyetizma", grade: 11, level: 1,
     vars: { I: { values: [2, 4, 5, 10, 20] }, d: { values: [2, 4, 5, 10] }, B: "20 * I / d" },
-    answer: "B", unit: "μT",
+    answer: "B", decimals: 2, unit: "μT",
     distractors: ["2 * I / d", "20 * I * d", "40 * I / d", "10 * I / d"],
     text: T(
       "Çok uzun, düz bir telden {I} A akım geçiyor. Telden {d} cm uzaklıktaki bir noktada akımın oluşturduğu manyetik alanın büyüklüğü kaç μT olur? (B = 2·10⁻⁷ · I / d; d metre cinsinden)",
@@ -787,7 +787,7 @@
   add({
     id: "fiz9-kaldirma-ip-gerilme", topic: "kaldirma", grade: 9, level: 2,
     vars: { Vc: { values: [200, 400, 500, 1000] }, dc: { values: [0.2, 0.4, 0.5, 0.6] }, d: { values: [1, 1.2] }, Tn: "Vc * (d - dc) / 100" },
-    answer: "Tn", unit: "N",
+    answer: "Tn", decimals: 2, unit: "N",
     distractors: ["Vc * d / 100", "Vc * dc / 100", "Vc * (d + dc) / 100", "Vc * (d - dc) / 10"],
     text: T(
       "Hacmi {Vc} cm³, özkütlesi {dc} g/cm³ olan bir cisim, özkütlesi {d} g/cm³ olan sıvının bulunduğu kabın tabanına bir iple bağlanıyor; cisim tamamen sıvının içinde dengede duruyor. İpteki gerilme kuvveti kaç N olur? (g = 10 m/s²)",
