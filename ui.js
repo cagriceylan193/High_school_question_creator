@@ -88,6 +88,20 @@
   }
   applyTheme(getTheme());
 
+  // --- Logo -------------------------------------------------------------------
+  // assets/logo.svg ile aynı çizim; satır içi olduğu için öndeki kartın rengi CSS'teki
+  // --logo-front / --logo-edge değişkenlerinden gelir ve menüdeki tema düğmesine uyar.
+  function logo(size, cls) {
+    const span = el("span", { class: cls, "aria-hidden": "true" });
+    span.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" focusable="false">`
+      + '<rect x="18" y="4" width="40" height="46" rx="7" fill="#ffb4a2"/>'
+      + '<rect x="12" y="10" width="40" height="46" rx="7" fill="#ff7a59"/>'
+      + '<rect class="logo-front" x="6" y="16" width="40" height="44" rx="7"/>'
+      + '<text x="26" y="46" font-family="Georgia,\'Times New Roman\',serif" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">?</text>'
+      + '<circle cx="37" cy="25" r="3" fill="#ffd166"/></svg>';
+    return span;
+  }
+
   // --- Üst menü ---------------------------------------------------------------
   const NAV = [
     ["home", "index.html", "navHome"],
@@ -113,7 +127,7 @@
     host.innerHTML = "";
 
     const brand = el("a", { class: "brand", href: "index.html" },
-      el("img", { class: "brand-logo", src: "assets/logo.svg", alt: "", width: "32", height: "32", "aria-hidden": "true" }),
+      logo(32, "brand-logo"),
       el("span", { class: "brand-name" }, t("appName")));
 
     const nav = el("nav", { class: "nav", "aria-label": t("menu") });
@@ -153,7 +167,7 @@
     links.append(el("a", { href: "gizlilik.html" }, t("privacyLink")));
     links.append(el("a", { href: REPO_URL, target: "_blank", rel: "noopener" }, t("footerSource")));
     host.append(el("div", { class: "site-footer-inner" },
-      el("span", { class: "footer-brand" }, el("img", { src: "assets/logo.svg", alt: "", width: "22", height: "22", "aria-hidden": "true" }), t("appName")),
+      el("span", { class: "footer-brand" }, logo(22, "footer-logo"), t("appName")),
       links));
   }
 

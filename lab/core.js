@@ -237,9 +237,10 @@
     accent: "#2356c4", ok: "#1b7343", bad: "#b3312a", warn: "#a8640a", grid: "#e6ebf1",
     wallTop: "#f4f6f9", wallBottom: "#e4e9ef", string: "#3b4148", series: ["#2356c4", "#c2410c", "#1b7343", "#7c3aed", "#b3312a"],
   };
+  let PRINTING = false;
   function theme() {
     if (THEME) return THEME;
-    if (typeof document === "undefined") return LIGHT;
+    if (typeof document === "undefined" || PRINTING) return LIGHT;
     const cs = getComputedStyle(document.documentElement);
     const v = (n, d) => (cs.getPropertyValue(n) || "").trim() || d;
     const t = document.documentElement.dataset.theme;
@@ -258,12 +259,23 @@
   // Tema değişince (sistem tercihi ya da menüdeki düğme) renkleri yeniden oku; sahneler her karede
   // çizildiği için kendiliğinden yenilenir, grafikler ise burada yeniden çizdirilir.
   const CHARTS = new Set();
-  function themeChanged() {
+  const STAGES = new Set();
+  function themeChanged(sync) {
     THEME = null;
     for (const c of CHARTS) {
-      if (c.el && !c.el.isConnected) { CHARTS.delete(c); continue; }
-      try { c.schedule(); } catch { /* yok say */ }
+      const n = c.cv || c.el;
+      if (n && !n.isConnected) continue;
+      try { if (sync === true || !c.schedule) c.update ? c.update() : c.draw(); else c.schedule(); } catch { /* yok say */ }
     }
+    for (const st of STAGES) {
+      if (!st.el.isConnected) continue;
+      try { st.render(); } catch { /* yok say */ }
+    }
+  }
+  // Yazdırma her zaman açık renkte: yazdırmadan hemen önce tuvalleri açık paletle yeniden çiz
+  if (typeof window !== "undefined" && window.addEventListener) {
+    window.addEventListener("beforeprint", () => { PRINTING = true; themeChanged(true); });
+    window.addEventListener("afterprint", () => { PRINTING = false; themeChanged(true); });
   }
   if (typeof matchMedia === "function") {
     try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeChanged); } catch { /* eski tarayıcı */ }
@@ -460,6 +472,9 @@
       },
     };
     S.stage = stage;
+    STAGES.add(stage);
+    const destroy = stage.destroy;
+    stage.destroy = () => { STAGES.delete(stage); destroy(); };
     return stage;
   }
 
@@ -823,6 +838,7 @@
       this.fitType = ctx.store.fits[def.id] || def.fit || "line";
       this.hy = ctx.store.hline[def.id] ?? null;
       this.el = null;
+      CHARTS.add(this);
     }
     series() {
       const d = this.def;
