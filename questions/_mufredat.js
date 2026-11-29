@@ -246,4 +246,10 @@ QB.curriculum({
   "fiz9-isi-buz-kismi-erime": 9,
   "fiz9-isi-ocak-tencere-buhar": 9, // "verim" sözcüğü yok: suya geçen pay yüzde olarak verilir
   "fiz9-isi-kalorimetre-ozisi": 9,
+  // --- Elektrik alan (questions/fizik-elektrikalan-abc.js); paralel levha/potansiyel programda yok ---
+  "fiz11-ealan-dik-ortay-bileske": 11,
+  "fiz11-ealan-sifir-nokta-yargi": 11,
+  "fiz11-ealan-dogru-uzeri-siralama": 11,
+  "yazili-ealan-yag-damlasi": 11,
+  "fiz11-ealan-levha-proton-sapma": 0,
 });

@@ -1,0 +1,337 @@
+// FİZİK · Elektrik alan (11. sınıf, Elektrik ve Manyetizma) — noktasal yüklerin bileşke alanı,
+//   sıfır alan noktası, doğru üzerindeki noktalarda alan sıralaması, paralel levhalarda saparak
+//   giden proton, düzgün alanda asılı kalan yağ damlası (yazılı).
+// Tüm sorular, metinler ve şekiller bu proje için özgün olarak yazılmıştır (MEB/ÖSYM/yayınevi
+// sorularından alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız olarak yeniden hesaplar.
+// Adım adım çözümler dosyanın sonundaki QB.solve bloğundadır.
+// Sabitler: k = 9·10⁹ N·m²/C², e = 1,6·10⁻¹⁹ C, g = 10 m/s², protonun q/m oranı ≈ 1·10⁸ C/kg.
+// Çeldiriciler d1…d4 değişkenlerinde tutulur; 'where' koşulları ekranda (yuvarlanmış hâlde)
+// hepsinin birbirinden ve doğru cevaptan farklı olmasını sağlar.
+
+(function () {
+  "use strict";
+  const T = (tr, en, de) => ({ tr, en, de });
+  const add = (t) => QB.add({ subject: "fizik", topic: "elektrikalan", grade: 11, ...t });
+  const distinct = (exprs, k) => {
+    const f = Math.pow(10, k);
+    const out = [];
+    for (let i = 0; i < exprs.length; i++)
+      for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`);
+    return out;
+  };
+  const K_DATA = "(k = 9·10<sup>9</sup> N·m²/C²)";
+
+  // Noktasal yük çizimi: daire + işaret, altında değer etiketi
+  const charge = (f, x, y, sign, lab) =>
+    f.circle(x, y, 12) + f.text(x, y, sign > 0 ? "+" : "−", { cls: "b" }) + (lab ? f.text(x, y + 24, lab) : "");
+
+  // ---------- 1) Şekilli: eşit büyüklükte iki yükün dik ortay üzerindeki bileşke alanı ----------
+  // A(−a, 0) ve B(+a, 0) noktalarında |q| büyüklüğünde yükler; P(0, h). Aynı işaretli yüklerde yatay
+  // bileşenler, zıt işaretlilerde düşey bileşenler birbirini götürür.
+  add({
+    id: "fiz11-ealan-dik-ortay-bileske", level: 3,
+    vars: {
+      s: { min: 1, max: 6 },
+      a: "pick(s, 30, 40, 60, 80, 15, 20)",   // cm
+      h: "pick(s, 40, 30, 80, 60, 20, 15)",   // cm
+      r: "pick(s, 50, 50, 100, 100, 25, 25)", // cm (3-4-5 üçgeni)
+      q: { values: [1, 2, 3, 4, 5, 6] },      // μC
+      sA: { values: [1, -1] }, sg: { values: [1, -1] }, // sg = 1: aynı işaret, −1: zıt işaret
+      E1: "9 * q / ((r / 100) * (r / 100))",  // bir yükün P'deki alanı (kN/C)
+      ans: "if(sg > 0, 2 * E1 * h / r, 2 * E1 * a / r)",
+      d1: "2 * E1",                                         // vektörleri skaler gibi toplamak
+      d2: "if(sg > 0, 2 * E1 * a / r, 2 * E1 * h / r)",     // yanlış bileşeni almak (sin ↔ cos)
+      d3: "E1",                                             // yalnız bir yükün alanı
+      d4: "sqrt(2) * E1",                                   // alanları birbirine dik sanmak
+    },
+    where: distinct(["ans", "d1", "d2", "d3", "d4"], 1),
+    answer: "ans", decimals: 1, unit: "kN/C",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Şekildeki A ve B noktalarına q<sub>A</sub> = {if:sA > 0|+|−}{q} μC ve q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC noktasal yükleri sabitlenmiştir. O noktası AB doğru parçasının orta noktasıdır; |AO| = |OB| = {a} cm, P noktası O'dan AB'ye dik doğrultuda |OP| = {h} cm uzaklıktadır. P noktasındaki bileşke elektrik alanın büyüklüğü kaç kN/C'dir? " + K_DATA,
+      "Point charges q<sub>A</sub> = {if:sA > 0|+|−}{q} μC and q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC are fixed at points A and B shown in the figure. O is the midpoint of AB; |AO| = |OB| = {a} cm, and point P lies |OP| = {h} cm from O, perpendicular to AB. What is the magnitude of the resultant electric field at P, in kN/C? " + K_DATA,
+      "In den Punkten A und B der Abbildung sind die Punktladungen q<sub>A</sub> = {if:sA > 0|+|−}{q} μC und q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC fest angebracht. O ist der Mittelpunkt von AB; |AO| = |OB| = {a} cm, und der Punkt P liegt senkrecht zu AB im Abstand |OP| = {h} cm von O. Wie groß ist der Betrag des resultierenden elektrischen Feldes in P, in kN/C? " + K_DATA,
+    ),
+    figure: (v, f) => {
+      const s = f.svg(400, 225);
+      const S = 120 / Math.max(v.a, v.h);
+      const ox = 170, oy = 150, ax = ox - v.a * S, bx = ox + v.a * S, py = oy - v.h * S;
+      const qs = (sg) => (sg > 0 ? "+" : "−") + f.n(v.q) + " μC";
+      const xr = bx + 36;
+      s.add(
+        f.line(ax, oy, bx, oy, "thin"),
+        f.dashed(ax, oy, ox, py), f.dashed(bx, oy, ox, py), f.dashed(ox, oy, ox, py),
+        f.dot(ox, oy), f.text(ox, oy + 14, "O"),
+        f.dot(ox, py, 3.5), f.text(ox, py - 13, "P", { cls: "b" }),
+        charge(f, ax, oy, v.sA, qs(v.sA)), f.text(ax - 20, oy - 16, "A"),
+        charge(f, bx, oy, v.sA * v.sg, qs(v.sA * v.sg)), f.text(bx + 20, oy - 16, "B"),
+        f.dimH(ax, ox, oy + 52, f.$("a") + " cm", true),
+        f.line(ox + 4, py, xr + 4, py, "thin"),
+        f.dimV(xr, py, oy, f.$("h") + " cm"),
+      );
+      return s;
+    },
+  });
+
+  // ---------- 2) Çok adımlı: paralel levhalar arasında saparak giden proton (AYT) ----------
+  // y = ½ · (q/m) · (V/d) · (L/v₀)²; d, L cm; v₀ ·10⁵ m/s; y mm  →  y = 0,05 · V · L² / (d · v₀²)
+  add({
+    id: "fiz11-ealan-levha-proton-sapma", level: 3,
+    vars: {
+      V: { values: [100, 150, 200, 250, 300, 400, 500, 600] },
+      d: { values: [1, 2, 4, 5] },        // cm
+      L: { values: [2, 3, 4, 5, 6] },     // cm
+      v0: { values: [2, 3, 4, 5, 6] },    // ·10⁵ m/s
+      y: "0.05 * V * L * L / (d * v0 * v0)",
+      d1: "2 * y",                            // ½ unutuldu (y = a·t²)
+      d2: "0.05 * V * d * d / (L * v0 * v0)", // levha boyu ile levha aralığı karıştı
+      d3: "5 * d - y",                        // sapma yerine çıkışta levhaya kalan uzaklık (d/2 − y)
+      d4: "4 * y",                            // E = V / (d/2) alındı ve ½ unutuldu
+    },
+    // proton levhaya çarpmadan çıkmalı; çeldiriciler de levhalar arasında kalabilecek (< d/2) değerler;
+    // cevap 0,01 mm'ye tam
+    where: ["abs(y * 100 - round(y * 100)) < 0.000001", "y >= 0.3", "d1 < 5 * d", "d2 < 5 * d", "d2 >= 0.1", "d4 < 5 * d", ...distinct(["y", "d1", "d2", "d3", "d4"], 2)],
+    answer: "y", decimals: 2, unit: "mm",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Boyları {L} cm olan, birbirine paralel iki iletken levha arasında {d} cm uzaklık vardır ve levhalar arasına {V} V'luk potansiyel farkı uygulanmıştır. Bir proton, levhaların tam ortasından levhalara paralel olarak {v0}·10<sup>5</sup> m/s büyüklüğündeki hızla giriyor. Proton levhaların arasından çıktığı anda giriş doğrultusundan kaç mm sapmış olur? (Protonun yük/kütle oranı q/m = 1·10<sup>8</sup> C/kg alınacak; alan yalnız levhalar arasında ve düzgündür; yer çekimi önemsizdir.)",
+      "Two parallel conducting plates {L} cm long are {d} cm apart, with a potential difference of {V} V between them. A proton enters exactly midway between the plates, moving parallel to them at {v0}·10<sup>5</sup> m/s. By how many millimetres has it been deflected from its original line when it leaves the region between the plates? (Take the proton's charge-to-mass ratio as q/m = 1·10<sup>8</sup> C/kg; the field is uniform and exists only between the plates; gravity is negligible.)",
+      "Zwei parallele leitende Platten der Länge {L} cm haben den Abstand {d} cm; zwischen ihnen liegt eine Spannung von {V} V. Ein Proton tritt genau in der Mitte zwischen den Platten parallel zu ihnen mit {v0}·10<sup>5</sup> m/s ein. Um wie viele Millimeter ist es beim Verlassen des Plattenbereichs von seiner ursprünglichen Bahnlinie abgelenkt? (Spezifische Ladung des Protons q/m = 1·10<sup>8</sup> C/kg; das Feld ist homogen und nur zwischen den Platten vorhanden; die Schwerkraft ist vernachlässigbar.)",
+    ),
+  });
+
+  // ---------- 3) Yargı: iki noktasal yükün sıfır alan noktası ve orta noktadaki alan ----------
+  add({
+    id: "fiz11-ealan-sifir-nokta-yargi", level: 2,
+    vars: {
+      m1: { values: [1, 2, 3, 4, 5] }, m2: { values: [1, 2, 3, 4, 5] }, // μC
+      s1: { values: [1, -1] }, s2: { values: [1, -1] },
+      d: { values: [40, 60, 120] },                                   // cm
+      t2: { values: [0, 1] }, t3: { values: [0, 1] },
+      same: "if(s1 == s2, 1, 0)",
+      c: "9 / ((d / 200) * (d / 200))",                               // kN/C (1 μC için, r = d/2)
+      Emid: "if(same, c * abs(m1 - m2), c * (m1 + m2))",
+      Ewr: "if(same, c * (m1 + m2), c * abs(m1 - m2))",                // toplama ile çıkarmayı karıştırmak
+    },
+    where: ["m1 != m2"],
+    statements: [
+      { text: T("Bileşke elektrik alanın sıfır olduğu nokta K ile L arasındadır.", "The point where the resultant electric field is zero lies between K and L.", "Der Punkt, an dem das resultierende elektrische Feld null ist, liegt zwischen K und L."), truth: "same" },
+      { text: T("Bileşke elektrik alanın sıfır olduğu nokta {if:t2|K|L} noktasına daha yakındır.", "The point where the resultant electric field is zero is closer to {if:t2|K|L}.", "Der Punkt, an dem das resultierende elektrische Feld null ist, liegt näher an {if:t2|K|L}."), truth: "if(t2, m1 < m2, m2 < m1)" },
+      { text: T("KL doğru parçasının orta noktasındaki bileşke elektrik alanın büyüklüğü {=if(t3, Emid, Ewr)} kN/C olur.", "The magnitude of the resultant electric field at the midpoint of KL is {=if(t3, Emid, Ewr)} kN/C.", "Der Betrag des resultierenden elektrischen Feldes im Mittelpunkt von KL beträgt {=if(t3, Emid, Ewr)} kN/C."), truth: "t3" },
+    ],
+    text: T(
+      "Şekildeki K ve L noktalarına, aralarındaki uzaklık {d} cm olacak biçimde q<sub>K</sub> = {if:s1 > 0|+|−}{m1} μC ve q<sub>L</sub> = {if:s2 > 0|+|−}{m2} μC noktasal yükleri sabitlenmiştir. Ortamda başka yük yoktur. " + K_DATA + " Buna göre,",
+      "Point charges q<sub>K</sub> = {if:s1 > 0|+|−}{m1} μC and q<sub>L</sub> = {if:s2 > 0|+|−}{m2} μC are fixed at points K and L shown in the figure, {d} cm apart. There are no other charges nearby. " + K_DATA,
+      "In den Punkten K und L der Abbildung sind im Abstand {d} cm die Punktladungen q<sub>K</sub> = {if:s1 > 0|+|−}{m1} μC und q<sub>L</sub> = {if:s2 > 0|+|−}{m2} μC fest angebracht. Weitere Ladungen gibt es nicht. " + K_DATA,
+    ),
+    figure: (v, f) => {
+      const s = f.svg(360, 130);
+      const kx = 90, lx = 270, y = 55;
+      const lab = (sg, m) => (sg > 0 ? "+" : "−") + f.n(m) + " μC";
+      s.add(
+        f.line(30, y, 330, y, "thin"),
+        charge(f, kx, y, v.s1, lab(v.s1, v.m1)), f.text(kx, y - 24, "K", { cls: "b" }),
+        charge(f, lx, y, v.s2, lab(v.s2, v.m2)), f.text(lx, y - 24, "L", { cls: "b" }),
+        f.dimH(kx, lx, y + 52, f.$("d") + " cm", true),
+      );
+      return s;
+    },
+  });
+
+  // ---------- 4) Sıralama: doğru üzerindeki K, L, M noktalarında bileşke alan ----------
+  // Yükler x = 0 ve x = 4 (birim: d) noktalarında; alan k·q/d² biriminde. İşaretli toplam:
+  // E(x) = Q₁·x/|x|³ + Q₂·(x − 4)/|x − 4|³.  'where': büyüklükler belirgin farklı ve skaler
+  // toplamla (yönleri hesaba katmadan) bulunan sıralama doğru sıralamadan farklı.
+  add({
+    id: "fiz11-ealan-dogru-uzeri-siralama", level: 3,
+    vars: {
+      m1: { values: [1, 2, 3, 4] }, m2: { values: [1, 2, 3, 4] },
+      s1: { values: [1, -1] }, s2: { values: [1, -1] },
+      Q1: "s1 * m1", Q2: "s2 * m2",
+      xK: { values: [-2, -1, 1, 2, 3] }, xL: { values: [-1, 1, 2, 3, 5] }, xM: { values: [1, 2, 3, 5, 6] },
+      EK: "abs(Q1 * xK / pow(abs(xK), 3) + Q2 * (xK - 4) / pow(abs(xK - 4), 3))",
+      EL: "abs(Q1 * xL / pow(abs(xL), 3) + Q2 * (xL - 4) / pow(abs(xL - 4), 3))",
+      EM: "abs(Q1 * xM / pow(abs(xM), 3) + Q2 * (xM - 4) / pow(abs(xM - 4), 3))",
+      NK: "m1 / (xK * xK) + m2 / ((xK - 4) * (xK - 4))",
+      NL: "m1 / (xL * xL) + m2 / ((xL - 4) * (xL - 4))",
+      NM: "m1 / (xM * xM) + m2 / ((xM - 4) * (xM - 4))",
+    },
+    where: [
+      "xK < xL", "xL < xM",
+      "abs(EK - EL) > 0.05 * max(EK, EL)", "abs(EK - EM) > 0.05 * max(EK, EM)", "abs(EL - EM) > 0.05 * max(EL, EM)",
+      "(EK - EL) * (NK - NL) < 0 or (EK - EM) * (NK - NM) < 0 or (EL - EM) * (NL - NM) < 0",
+    ],
+    items: { K: "EK", L: "EL", M: "EM" },
+    symbol: "E",
+    text: T(
+      "Şekildeki doğru, aralıkları d olan eşit bölmelere ayrılmıştır. Doğru üzerine q<sub>1</sub> = {if:s1 > 0|+|−}{m1}q ve q<sub>2</sub> = {if:s2 > 0|+|−}{m2}q yükleri sabitlenmiştir. Doğru üzerindeki K, L ve M noktalarında bu iki yükün oluşturduğu bileşke elektrik alanların büyüklükleri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+      "The line in the figure is divided into equal intervals of length d. Charges q<sub>1</sub> = {if:s1 > 0|+|−}{m1}q and q<sub>2</sub> = {if:s2 > 0|+|−}{m2}q are fixed on the line. How are the magnitudes E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of the resultant electric field produced by the two charges at points K, L and M on the line related?",
+      "Die Gerade in der Abbildung ist in gleiche Abschnitte der Länge d eingeteilt. Auf ihr sind die Ladungen q<sub>1</sub> = {if:s1 > 0|+|−}{m1}q und q<sub>2</sub> = {if:s2 > 0|+|−}{m2}q fest angebracht. Wie verhalten sich die Beträge E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> des resultierenden elektrischen Feldes der beiden Ladungen in den Punkten K, L und M auf der Geraden?",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(390, 130);
+      const X = (x) => 40 + (x + 2) * 38, y = 58;
+      const lab = (sg, m) => (sg > 0 ? "+" : "−") + (m === 1 ? "" : f.n(m)) + "q";
+      s.add(f.line(22, y, 368, y));
+      for (let x = -2; x <= 6; x++) if (x !== 0 && x !== 4) s.add(f.line(X(x), y - 5, X(x), y + 5));
+      s.add(
+        charge(f, X(0), y, v.s1, lab(v.s1, v.m1)), f.text(X(0), y - 22, "q_1", { cls: "mut" }),
+        charge(f, X(4), y, v.s2, lab(v.s2, v.m2)), f.text(X(4), y - 22, "q_2", { cls: "mut" }),
+      );
+      for (const [k, x] of [["K", v.xK], ["L", v.xL], ["M", v.xM]]) s.add(f.dot(X(x), y, 4), f.text(X(x), y - 18, k, { cls: "b" }));
+      s.add(f.dimH(X(-2), X(-1), y + 44, "d", true));
+      return s;
+    },
+  });
+
+  // ---------- 5) Yazılı: düzgün elektrik alanda asılı kalan yağ damlası ----------
+  // m = n · e · E / g  →  m (·10⁻¹⁵ kg) = 16 · n · E4 / 100  (E = E4·10⁴ N/C)
+  add({
+    id: "yazili-ealan-yag-damlasi", level: 2,
+    outcome: "FİZ.11.2.2", beceri: ["FBAB10"],
+    vars: {
+      n: { min: 2, max: 8 },
+      E4: { values: [2, 4, 5, 8] },
+      u: { values: [1, 0] },                         // 1: alan yukarı (yük +), 0: aşağı (yük −)
+      kk: { values: [0.5, 0.75, 1.25, 1.5, 2] },     // alan k katına getirilir
+      mm: "16 * n * E4 / 100",                       // ·10⁻¹⁵ kg
+      F15: "mm * 10",                                // elektriksel kuvvet = ağırlık (·10⁻¹⁵ N)
+      q19: "16 * n / 10",                            // ·10⁻¹⁹ C
+      acc: "10 * abs(kk - 1)",                       // m/s²
+    },
+    text: T(
+      "Bir deneyde, büyüklüğü {E4}·10<sup>4</sup> N/C olan ve düşey doğrultuda {if:u|yukarı|aşağı} yönlü düzgün bir elektrik alan oluşturuluyor. Kütlesi {mm}·10⁻¹⁵ kg olan yüklü küçük bir yağ damlası bu alanda havada hareketsiz asılı kalıyor. (g = 10 m/s², e = 1,6·10<sup>−19</sup> C; havanın kaldırma kuvveti ve sürtünmesi önemsizdir.) Buna göre aşağıdaki soruları cevaplayınız.",
+      "In an experiment a uniform vertical electric field of {E4}·10<sup>4</sup> N/C pointing {if:u|upwards|downwards} is set up. A small charged oil drop of mass {mm}·10⁻¹⁵ kg hangs motionless in the air in this field. (g = 10 m/s², e = 1.6·10<sup>−19</sup> C; buoyancy and air resistance are negligible.) Answer the following questions.",
+      "In einem Versuch wird ein homogenes, senkrecht nach {if:u|oben|unten} gerichtetes elektrisches Feld von {E4}·10<sup>4</sup> N/C erzeugt. Ein kleines geladenes Öltröpfchen der Masse {mm}·10⁻¹⁵ kg schwebt darin bewegungslos in der Luft. (g = 10 m/s², e = 1,6·10<sup>−19</sup> C; Auftrieb und Luftwiderstand sind vernachlässigbar.) Beantworte die folgenden Fragen.",
+    ),
+    parts: [
+      {
+        kind: "number", points: 2, answer: "F15", decimals: 1, unit: "·10⁻¹⁵ N",
+        text: T("Damlaya etki eden elektriksel kuvvetin büyüklüğü kaç ·10⁻¹⁵ N'dir?", "What is the magnitude of the electric force on the drop, in units of 10⁻¹⁵ N?", "Wie groß ist der Betrag der elektrischen Kraft auf das Tröpfchen in Einheiten von 10⁻¹⁵ N?"),
+        partial: [{ points: 1, text: T("Damla dengede olduğu için elektriksel kuvvetin ağırlığa eşit olduğunu belirtir.", "States that the electric force equals the weight because the drop is in equilibrium.", "Gibt an, dass die elektrische Kraft im Gleichgewicht gleich der Gewichtskraft ist.") }],
+        solution: T("Damla dengede: F<sub>e</sub> = m·g = {mm}·10<sup>−15</sup> · 10 = {F15}·10<sup>−15</sup> N.", "The drop is in equilibrium: F<sub>e</sub> = m·g = {mm}·10<sup>−15</sup> · 10 = {F15}·10<sup>−15</sup> N.", "Das Tröpfchen ist im Gleichgewicht: F<sub>e</sub> = m·g = {mm}·10<sup>−15</sup> · 10 = {F15}·10<sup>−15</sup> N."),
+      },
+      {
+        kind: "number", points: 3, answer: "q19", decimals: 1, unit: "·10⁻¹⁹ C",
+        text: T("Damlanın yükünün büyüklüğü kaç ·10⁻¹⁹ C'dir?", "What is the magnitude of the charge on the drop, in units of 10⁻¹⁹ C?", "Wie groß ist der Betrag der Ladung des Tröpfchens in Einheiten von 10⁻¹⁹ C?"),
+        partial: [{ points: 2, text: T("F = q·E bağıntısını yazıp q = F / E biçiminde doğru kurar.", "Writes F = q·E and rearranges it correctly to q = F / E.", "Schreibt F = q·E und formt richtig zu q = F / E um.") }],
+        solution: T("q = F / E = {F15}·10<sup>−15</sup> / ({E4}·10<sup>4</sup>) = {q19}·10<sup>−19</sup> C.", "q = F / E = {F15}·10<sup>−15</sup> / ({E4}·10<sup>4</sup>) = {q19}·10<sup>−19</sup> C.", "q = F / E = {F15}·10<sup>−15</sup> / ({E4}·10<sup>4</sup>) = {q19}·10<sup>−19</sup> C."),
+      },
+      {
+        kind: "number", points: 2, answer: "n", decimals: 0, unit: "",
+        text: T("Damlanın yükü kaç elektron yükü (e) büyüklüğündedir?", "The charge on the drop equals how many elementary charges (e)?", "Wie vielen Elementarladungen (e) entspricht die Ladung des Tröpfchens?"),
+        solution: T("n = q / e = {q19}·10<sup>−19</sup> / (1,6·10<sup>−19</sup>) = {n}. Yük, e'nin tam katıdır (yük kuantlıdır).", "n = q / e = {q19}·10<sup>−19</sup> / (1.6·10<sup>−19</sup>) = {n}. The charge is a whole multiple of e (charge is quantised).", "n = q / e = {q19}·10<sup>−19</sup> / (1,6·10<sup>−19</sup>) = {n}. Die Ladung ist ein ganzzahliges Vielfaches von e (Ladung ist gequantelt)."),
+      },
+      {
+        kind: "select", points: 2, answer: "if(u, 1, 2)",
+        options: [T("Pozitif (damlada elektron eksikliği var)", "Positive (the drop has lost electrons)", "Positiv (dem Tröpfchen fehlen Elektronen)"), T("Negatif (damlada elektron fazlalığı var)", "Negative (the drop has extra electrons)", "Negativ (das Tröpfchen hat überschüssige Elektronen)")],
+        text: T("Damlanın yükünün işareti nedir?", "What is the sign of the drop's charge?", "Welches Vorzeichen hat die Ladung des Tröpfchens?"),
+        solution: T("Elektriksel kuvvet ağırlığı dengelediği için yukarı yönlüdür. Alan {if:u|yukarı yönlü olduğundan kuvvet alanla aynı yönde, yük pozitiftir|aşağı yönlü olduğundan kuvvet alana zıt yönde, yük negatiftir}.", "The electric force balances the weight, so it points upwards. The field points {if:u|upwards, so the force is along the field and the charge is positive|downwards, so the force is opposite to the field and the charge is negative}.", "Die elektrische Kraft gleicht die Gewichtskraft aus und zeigt daher nach oben. Das Feld zeigt nach {if:u|oben, die Kraft also in Feldrichtung: die Ladung ist positiv|unten, die Kraft also gegen das Feld: die Ladung ist negativ}."),
+      },
+      {
+        kind: "number", points: 3, answer: "acc", decimals: 1, unit: "m/s²",
+        text: T("Alanın yönü değiştirilmeden büyüklüğü {kk} katına getirilirse damlanın ivmesinin büyüklüğü kaç m/s² olur?", "If the field's magnitude is multiplied by {kk} without changing its direction, what is the magnitude of the drop's acceleration, in m/s²?", "Wird der Betrag des Feldes ohne Richtungsänderung mit {kk} multipliziert, wie groß ist dann der Betrag der Beschleunigung des Tröpfchens in m/s²?"),
+        partial: [{ points: 2, text: T("Net kuvveti F<sub>net</sub> = |q·E' − m·g| olarak doğru kurar.", "Sets up the net force correctly as F<sub>net</sub> = |q·E' − m·g|.", "Stellt die resultierende Kraft richtig als F<sub>res</sub> = |q·E' − m·g| auf.") }],
+        solution: T("Yeni elektriksel kuvvet {kk}·m·g olur. F<sub>net</sub> = |{kk} − 1|·m·g → a = F<sub>net</sub> / m = |{kk} − 1| · 10 = {acc} m/s².", "The new electric force is {kk}·m·g. F<sub>net</sub> = |{kk} − 1|·m·g → a = F<sub>net</sub> / m = |{kk} − 1| · 10 = {acc} m/s².", "Die neue elektrische Kraft ist {kk}·m·g. F<sub>res</sub> = |{kk} − 1|·m·g → a = F<sub>res</sub> / m = |{kk} − 1| · 10 = {acc} m/s²."),
+      },
+      {
+        kind: "text",
+        text: T("Bir önceki durumda damla hangi yönde harekete başlar? Nedenini damlaya etki eden kuvvetleri karşılaştırarak açıklayınız.", "In the previous situation, in which direction does the drop start to move? Explain by comparing the forces acting on it.", "In welche Richtung setzt sich das Tröpfchen in der vorigen Situation in Bewegung? Begründe mit einem Vergleich der wirkenden Kräfte."),
+        model: T("Damla {if:kk > 1|yukarı|aşağı} doğru hızlanarak harekete başlar. Elektriksel kuvvet q·E ile orantılıdır; alan {kk} katına getirilince elektriksel kuvvet ağırlığın {kk} katı olur ve ağırlıktan {if:kk > 1|büyük|küçük} kalır. Net kuvvet {if:kk > 1|yukarı|aşağı} yönlü olduğundan (Newton'un 2. yasası) damla bu yönde a = {acc} m/s² ivmeyle hızlanır.",
+          "The drop starts to accelerate {if:kk > 1|upwards|downwards}. The electric force is proportional to q·E; with the field multiplied by {kk} the electric force becomes {kk} times the weight, so it is {if:kk > 1|larger|smaller} than the weight. The net force points {if:kk > 1|upwards|downwards}, so (Newton's second law) the drop speeds up in that direction with a = {acc} m/s².",
+          "Das Tröpfchen beginnt sich beschleunigt nach {if:kk > 1|oben|unten} zu bewegen. Die elektrische Kraft ist proportional zu q·E; mit dem {kk}-fachen Feld ist sie das {kk}-Fache der Gewichtskraft und damit {if:kk > 1|größer|kleiner} als diese. Die resultierende Kraft zeigt nach {if:kk > 1|oben|unten}, daher (zweites newtonsches Gesetz) beschleunigt das Tröpfchen in diese Richtung mit a = {acc} m/s²."),
+        rubric: [
+          { points: 1, text: T("Hareket yönünü ({if:kk > 1|yukarı|aşağı}) doğru belirtir.", "States the direction of motion ({if:kk > 1|upwards|downwards}) correctly.", "Gibt die Bewegungsrichtung ({if:kk > 1|nach oben|nach unten}) richtig an.") },
+          { points: 1, text: T("Elektriksel kuvvetin alanla orantılı değiştiğini ve ağırlıkla karşılaştırmasını yapar.", "States that the electric force changes in proportion to the field and compares it with the weight.", "Gibt an, dass sich die elektrische Kraft proportional zum Feld ändert, und vergleicht sie mit der Gewichtskraft.") },
+          { points: 1, text: T("Net kuvvetin yönünü Newton'un 2. yasasıyla hareketle ilişkilendirir.", "Links the direction of the net force to the motion using Newton's second law.", "Verknüpft die Richtung der resultierenden Kraft mit der Bewegung (zweites newtonsches Gesetz).") },
+        ],
+      },
+    ],
+  });
+
+  QB.solve({
+    "fiz11-ealan-dik-ortay-bileske": {
+      tr: [
+        "Her yükün P'ye uzaklığı (Pisagor): r = √({a}² + {h}²) = {r} cm = {=r/100} m. Yüklerin büyüklükleri eşit olduğundan P'deki alanlarının büyüklükleri de eşittir.",
+        "E<sub>1</sub> = k·q / r² = 9·10<sup>9</sup> · {q}·10<sup>−6</sup> / {=r/100}² = {E1} kN/C (her biri).",
+        "Yön: Pozitif yükün alanı yükten dışarı, negatif yükünki yüke doğrudur. {if:sg > 0|Yükler aynı işaretli: AB'ye paralel bileşenler birbirini götürür, OP doğrultusundaki bileşenler toplanır. Bu bileşen E<sub>1</sub> · cos θ = E<sub>1</sub> · OP / r = E<sub>1</sub> · {h} / {r}.|Yükler zıt işaretli: OP doğrultusundaki bileşenler birbirini götürür, AB'ye paralel bileşenler toplanır. Bu bileşen E<sub>1</sub> · AO / r = E<sub>1</sub> · {a} / {r}.}",
+        "E<sub>P</sub> = 2 · {E1} · {if:sg > 0|{h}|{a}} / {r} = {ans:1} kN/C. (Sık hatalar: büyüklükleri doğrudan toplamak, 2·E<sub>1</sub> = {=2*E1} kN/C; yanlış bileşeni almak; alanları birbirine dik sanmak.)",
+      ],
+      en: [
+        "Distance from each charge to P (Pythagoras): r = √({a}² + {h}²) = {r} cm = {=r/100} m. The charges have equal magnitudes, so their fields at P are equally strong.",
+        "E<sub>1</sub> = k·q / r² = 9·10<sup>9</sup> · {q}·10<sup>−6</sup> / {=r/100}² = {E1} kN/C (each).",
+        "Direction: the field of a positive charge points away from it, that of a negative charge towards it. {if:sg > 0|The charges have the same sign: the components parallel to AB cancel and the components along OP add. Each is E<sub>1</sub> · cos θ = E<sub>1</sub> · OP / r = E<sub>1</sub> · {h} / {r}.|The charges have opposite signs: the components along OP cancel and the components parallel to AB add. Each is E<sub>1</sub> · AO / r = E<sub>1</sub> · {a} / {r}.}",
+        "E<sub>P</sub> = 2 · {E1} · {if:sg > 0|{h}|{a}} / {r} = {ans:1} kN/C. (Common mistakes: adding the magnitudes directly, 2·E<sub>1</sub> = {=2*E1} kN/C; taking the wrong component; treating the fields as perpendicular.)",
+      ],
+      de: [
+        "Abstand jeder Ladung von P (Pythagoras): r = √({a}² + {h}²) = {r} cm = {=r/100} m. Die Ladungen sind betragsgleich, also auch ihre Felder in P.",
+        "E<sub>1</sub> = k·q / r² = 9·10<sup>9</sup> · {q}·10<sup>−6</sup> / {=r/100}² = {E1} kN/C (jeweils).",
+        "Richtung: Das Feld einer positiven Ladung zeigt von ihr weg, das einer negativen zu ihr hin. {if:sg > 0|Gleichnamige Ladungen: Die Komponenten parallel zu AB heben sich auf, die Komponenten längs OP addieren sich. Jede ist E<sub>1</sub> · cos θ = E<sub>1</sub> · OP / r = E<sub>1</sub> · {h} / {r}.|Ungleichnamige Ladungen: Die Komponenten längs OP heben sich auf, die Komponenten parallel zu AB addieren sich. Jede ist E<sub>1</sub> · AO / r = E<sub>1</sub> · {a} / {r}.}",
+        "E<sub>P</sub> = 2 · {E1} · {if:sg > 0|{h}|{a}} / {r} = {ans:1} kN/C. (Häufige Fehler: die Beträge direkt addieren, 2·E<sub>1</sub> = {=2*E1} kN/C; die falsche Komponente nehmen; die Felder für senkrecht halten.)",
+      ],
+    },
+    "fiz11-ealan-levha-proton-sapma": {
+      tr: [
+        "Levhalar arasındaki düzgün alan: E = V / d = {V} / {=d/100} = {=V*100/d} V/m.",
+        "Protonun levhalara dik ivmesi: a = q·E / m = (q/m) · E = 1·10<sup>8</sup> · {=V*100/d} = {=V/d}·10<sup>10</sup> m/s².",
+        "Levhalara paralel doğrultuda kuvvet yoktur, hız sabit kalır: levhalar arasında geçen süre t = L / v<sub>0</sub> = {=L/100} / ({v0}·10<sup>5</sup>) = {=L/v0:3}·10<sup>−7</sup> s.",
+        "Dik doğrultuda ilk hız sıfırdır: y = ½ · a · t² = ½ · {=V/d}·10<sup>10</sup> · ({=L/v0:3}·10<sup>−7</sup>)² = {=y/1000:5} m = {y:2} mm.",
+        "Kontrol: {y:2} mm, levhalar arası yarı uzaklıktan ({=5*d} mm) küçük; proton levhaya çarpmadan çıkar. (Sık hatalar: ½'yi unutmak; levha boyu ile levha aralığını karıştırmak; sapma yerine levhaya kalan uzaklığı ({=5*d} − {y:2} = {=5*d-y:2} mm) vermek.)",
+      ],
+      en: [
+        "Uniform field between the plates: E = V / d = {V} / {=d/100} = {=V*100/d} V/m.",
+        "Acceleration of the proton perpendicular to the plates: a = q·E / m = (q/m) · E = 1·10<sup>8</sup> · {=V*100/d} = {=V/d}·10<sup>10</sup> m/s².",
+        "There is no force parallel to the plates, so that velocity stays constant: time between the plates t = L / v<sub>0</sub> = {=L/100} / ({v0}·10<sup>5</sup>) = {=L/v0:3}·10<sup>−7</sup> s.",
+        "The initial perpendicular velocity is zero: y = ½ · a · t² = ½ · {=V/d}·10<sup>10</sup> · ({=L/v0:3}·10<sup>−7</sup>)² = {=y/1000:5} m = {y:2} mm.",
+        "Check: {y:2} mm is less than half the plate separation ({=5*d} mm), so the proton leaves without hitting a plate. (Common mistakes: forgetting the ½; mixing up the plate length and the separation; giving the remaining distance to the plate ({=5*d} − {y:2} = {=5*d-y:2} mm) instead of the deflection.)",
+      ],
+      de: [
+        "Homogenes Feld zwischen den Platten: E = U / d = {V} / {=d/100} = {=V*100/d} V/m.",
+        "Beschleunigung des Protons senkrecht zu den Platten: a = q·E / m = (q/m) · E = 1·10<sup>8</sup> · {=V*100/d} = {=V/d}·10<sup>10</sup> m/s².",
+        "Parallel zu den Platten wirkt keine Kraft, diese Geschwindigkeit bleibt konstant: Zeit zwischen den Platten t = L / v<sub>0</sub> = {=L/100} / ({v0}·10<sup>5</sup>) = {=L/v0:3}·10<sup>−7</sup> s.",
+        "Senkrecht dazu ist die Anfangsgeschwindigkeit null: y = ½ · a · t² = ½ · {=V/d}·10<sup>10</sup> · ({=L/v0:3}·10<sup>−7</sup>)² = {=y/1000:5} m = {y:2} mm.",
+        "Kontrolle: {y:2} mm ist kleiner als der halbe Plattenabstand ({=5*d} mm); das Proton verlässt den Bereich, ohne eine Platte zu treffen. (Häufige Fehler: das ½ vergessen; Plattenlänge und Plattenabstand verwechseln; statt der Ablenkung den restlichen Abstand zur Platte ({=5*d} − {y:2} = {=5*d-y:2} mm) angeben.)",
+      ],
+    },
+    "fiz11-ealan-sifir-nokta-yargi": {
+      tr: [
+        "I. Pozitif yükün alanı yükten dışarı, negatif yükünki yüke doğrudur. {if:same|Yükler aynı işaretli: K ile L arasında iki alan zıt yönlüdür ve büyüklükleri eşitlenebilir; sıfır noktası aradadır. Doğru.|Yükler zıt işaretli: K ile L arasında iki alan aynı yönlüdür, toplanır; sıfır noktası dışarıdadır. Yanlış.}",
+        "II. Sıfır noktasında k·|q<sub>K</sub>|/x<sub>K</sub>² = k·|q<sub>L</sub>|/x<sub>L</sub>² olmalıdır; bu nedenle nokta büyüklüğü küçük olan yüke ({if:m1 < m2|K|L}) daha yakındır. Yargı {if:t2|K|L} dediği için {if:t2 == (m1 < m2)|doğrudur|yanlıştır}.",
+        "III. Orta noktada her yüke uzaklık {=d/2} cm = {=d/200} m'dir. Birim yük (1 μC) için alan k·10<sup>−6</sup> / {=d/200}² = {c} kN/C. {if:same|Aynı işaretli yüklerde orta noktadaki alanlar zıt yönlüdür: E = {c} · ({=max(m1, m2)} − {=min(m1, m2)})|Zıt işaretli yüklerde orta noktadaki alanlar aynı yönlüdür: E = {c} · ({m1} + {m2})} = {Emid} kN/C. Yargıdaki değer {=if(t3, Emid, Ewr)} kN/C olduğundan {if:t3|doğrudur|yanlıştır}.",
+      ],
+      en: [
+        "I. The field of a positive charge points away from it, that of a negative charge towards it. {if:same|The charges have the same sign: between K and L the two fields point in opposite directions and can be equal in size, so the zero point lies between them. True.|The charges have opposite signs: between K and L the two fields point the same way and add, so the zero point lies outside. False.}",
+        "II. At the zero point k·|q<sub>K</sub>|/x<sub>K</sub>² = k·|q<sub>L</sub>|/x<sub>L</sub>², so the point is closer to the charge of smaller magnitude ({if:m1 < m2|K|L}). The statement says {if:t2|K|L}, so it is {if:t2 == (m1 < m2)|true|false}.",
+        "III. At the midpoint each charge is {=d/2} cm = {=d/200} m away. For a unit charge (1 μC) the field is k·10<sup>−6</sup> / {=d/200}² = {c} kN/C. {if:same|For like charges the fields at the midpoint are opposite: E = {c} · ({=max(m1, m2)} − {=min(m1, m2)})|For unlike charges the fields at the midpoint point the same way: E = {c} · ({m1} + {m2})} = {Emid} kN/C. The statement gives {=if(t3, Emid, Ewr)} kN/C, so it is {if:t3|true|false}.",
+      ],
+      de: [
+        "I. Das Feld einer positiven Ladung zeigt von ihr weg, das einer negativen zu ihr hin. {if:same|Gleichnamige Ladungen: Zwischen K und L sind die beiden Felder entgegengesetzt gerichtet und können gleich groß sein; der Nullpunkt liegt dazwischen. Richtig.|Ungleichnamige Ladungen: Zwischen K und L zeigen beide Felder in dieselbe Richtung und addieren sich; der Nullpunkt liegt außerhalb. Falsch.}",
+        "II. Im Nullpunkt gilt k·|q<sub>K</sub>|/x<sub>K</sub>² = k·|q<sub>L</sub>|/x<sub>L</sub>²; der Punkt liegt also näher an der betragsmäßig kleineren Ladung ({if:m1 < m2|K|L}). Die Aussage nennt {if:t2|K|L} und ist daher {if:t2 == (m1 < m2)|richtig|falsch}.",
+        "III. Im Mittelpunkt ist jede Ladung {=d/2} cm = {=d/200} m entfernt. Für 1 μC beträgt das Feld k·10<sup>−6</sup> / {=d/200}² = {c} kN/C. {if:same|Bei gleichnamigen Ladungen sind die Felder im Mittelpunkt entgegengesetzt: E = {c} · ({=max(m1, m2)} − {=min(m1, m2)})|Bei ungleichnamigen Ladungen zeigen die Felder im Mittelpunkt in dieselbe Richtung: E = {c} · ({m1} + {m2})} = {Emid} kN/C. Die Aussage nennt {=if(t3, Emid, Ewr)} kN/C und ist daher {if:t3|richtig|falsch}.",
+      ],
+    },
+    "fiz11-ealan-dogru-uzeri-siralama": {
+      tr: [
+        "Alanı k·q/d² biriminde hesaplayalım. Bir yükün alanı uzaklığın karesiyle ters orantılıdır; pozitif yükün alanı yükten dışarı, negatif yükünki yüke doğrudur. Sağa doğru yönü pozitif alalım.",
+        "K noktası: q<sub>1</sub> uzaklığı {if:abs(xK) == 1|d|{=abs(xK)}d}, q<sub>2</sub> uzaklığı {if:abs(xK - 4) == 1|d|{=abs(xK - 4)}d}. İşaretli alanlar (sağa +): E<sub>1</sub> = {=Q1 * xK / pow(abs(xK), 3):3}, E<sub>2</sub> = {=Q2 * (xK - 4) / pow(abs(xK - 4), 3):3} → E<sub>K</sub> = |E<sub>1</sub> + E<sub>2</sub>| = {EK:3} k·q/d².",
+        "L noktası: q<sub>1</sub> uzaklığı {if:abs(xL) == 1|d|{=abs(xL)}d}, q<sub>2</sub> uzaklığı {if:abs(xL - 4) == 1|d|{=abs(xL - 4)}d}. İşaretli alanlar (sağa +): E<sub>1</sub> = {=Q1 * xL / pow(abs(xL), 3):3}, E<sub>2</sub> = {=Q2 * (xL - 4) / pow(abs(xL - 4), 3):3} → E<sub>L</sub> = |E<sub>1</sub> + E<sub>2</sub>| = {EL:3} k·q/d².",
+        "M noktası: q<sub>1</sub> uzaklığı {if:abs(xM) == 1|d|{=abs(xM)}d}, q<sub>2</sub> uzaklığı {if:abs(xM - 4) == 1|d|{=abs(xM - 4)}d}. İşaretli alanlar (sağa +): E<sub>1</sub> = {=Q1 * xM / pow(abs(xM), 3):3}, E<sub>2</sub> = {=Q2 * (xM - 4) / pow(abs(xM - 4), 3):3} → E<sub>M</sub> = |E<sub>1</sub> + E<sub>2</sub>| = {EM:3} k·q/d².",
+        "Bu değerler karşılaştırılarak sıralama bulunur. (Sık hata: iki yükün alanlarının yönlerine bakmadan büyüklüklerini toplamak; bu yolla K: {NK:3}; L: {NL:3}; M: {NM:3} bulunur ve sıralama değişir.)",
+      ],
+      en: [
+        "Work in units of k·q/d². The field of a charge is inversely proportional to the square of the distance; it points away from a positive charge and towards a negative one. Take the direction to the right as positive.",
+        "Point K: distance {if:abs(xK) == 1|d|{=abs(xK)}d} from q<sub>1</sub>, {if:abs(xK - 4) == 1|d|{=abs(xK - 4)}d} from q<sub>2</sub>. Signed fields (right +): E<sub>1</sub> = {=Q1 * xK / pow(abs(xK), 3):3}, E<sub>2</sub> = {=Q2 * (xK - 4) / pow(abs(xK - 4), 3):3} → E<sub>K</sub> = |E<sub>1</sub> + E<sub>2</sub>| = {EK:3} k·q/d².",
+        "Point L: distance {if:abs(xL) == 1|d|{=abs(xL)}d} from q<sub>1</sub>, {if:abs(xL - 4) == 1|d|{=abs(xL - 4)}d} from q<sub>2</sub>. Signed fields (right +): E<sub>1</sub> = {=Q1 * xL / pow(abs(xL), 3):3}, E<sub>2</sub> = {=Q2 * (xL - 4) / pow(abs(xL - 4), 3):3} → E<sub>L</sub> = |E<sub>1</sub> + E<sub>2</sub>| = {EL:3} k·q/d².",
+        "Point M: distance {if:abs(xM) == 1|d|{=abs(xM)}d} from q<sub>1</sub>, {if:abs(xM - 4) == 1|d|{=abs(xM - 4)}d} from q<sub>2</sub>. Signed fields (right +): E<sub>1</sub> = {=Q1 * xM / pow(abs(xM), 3):3}, E<sub>2</sub> = {=Q2 * (xM - 4) / pow(abs(xM - 4), 3):3} → E<sub>M</sub> = |E<sub>1</sub> + E<sub>2</sub>| = {EM:3} k·q/d².",
+        "Compare these values to get the order. (Common mistake: adding the magnitudes of the two fields without looking at their directions; that gives K: {NK:3}; L: {NL:3}; M: {NM:3} and a different order.)",
+      ],
+      de: [
+        "Rechne in Einheiten von k·q/d². Das Feld einer Ladung ist umgekehrt proportional zum Quadrat des Abstands; es zeigt von einer positiven Ladung weg und zu einer negativen hin. Die Richtung nach rechts sei positiv.",
+        "Punkt K: Abstand {if:abs(xK) == 1|d|{=abs(xK)}d} von q<sub>1</sub>, {if:abs(xK - 4) == 1|d|{=abs(xK - 4)}d} von q<sub>2</sub>. Vorzeichenbehaftete Felder (rechts +): E<sub>1</sub> = {=Q1 * xK / pow(abs(xK), 3):3}, E<sub>2</sub> = {=Q2 * (xK - 4) / pow(abs(xK - 4), 3):3} → E<sub>K</sub> = |E<sub>1</sub> + E<sub>2</sub>| = {EK:3} k·q/d².",
+        "Punkt L: Abstand {if:abs(xL) == 1|d|{=abs(xL)}d} von q<sub>1</sub>, {if:abs(xL - 4) == 1|d|{=abs(xL - 4)}d} von q<sub>2</sub>. Vorzeichenbehaftete Felder (rechts +): E<sub>1</sub> = {=Q1 * xL / pow(abs(xL), 3):3}, E<sub>2</sub> = {=Q2 * (xL - 4) / pow(abs(xL - 4), 3):3} → E<sub>L</sub> = |E<sub>1</sub> + E<sub>2</sub>| = {EL:3} k·q/d².",
+        "Punkt M: Abstand {if:abs(xM) == 1|d|{=abs(xM)}d} von q<sub>1</sub>, {if:abs(xM - 4) == 1|d|{=abs(xM - 4)}d} von q<sub>2</sub>. Vorzeichenbehaftete Felder (rechts +): E<sub>1</sub> = {=Q1 * xM / pow(abs(xM), 3):3}, E<sub>2</sub> = {=Q2 * (xM - 4) / pow(abs(xM - 4), 3):3} → E<sub>M</sub> = |E<sub>1</sub> + E<sub>2</sub>| = {EM:3} k·q/d².",
+        "Aus dem Vergleich dieser Werte folgt die Reihenfolge. (Häufiger Fehler: die Beträge der beiden Felder ohne Blick auf die Richtungen addieren; das ergibt K: {NK:3}; L: {NL:3}; M: {NM:3} und eine andere Reihenfolge.)",
+      ],
+    },
+  });
+})();
