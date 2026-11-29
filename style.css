@@ -1165,3 +1165,21 @@ button.linklike:hover { background: none; color: var(--accent-hover); }
 .fb-status.ok { color: var(--ok); font: 400 28px/1.1 var(--hand); }
 .fb-status.warn { color: var(--warn); }
 @media print { .beta-tag, .fb-open, .fb-exam, .fb-dialog { display: none !important; } }
+/* Telefonda Beta etiketiyle birlikte site adı kesilmeden sığsın */
+@media screen and (max-width: 640px) {
+  .beta-tag { font-size: 10px; padding: 2px 4px 1px; letter-spacing: 0.08em; margin-left: -4px; }
+  .brand { font-size: 25px; gap: 7px; }
+  select.lang { font-size: 15px; }
+  .header-tools { gap: 8px; }
+}
+@media screen and (max-width: 380px) {
+  .brand { font-size: 21px; gap: 5px; }
+  .brand-logo svg { width: 26px; height: 26px; }
+  select.lang { font-size: 14px; }
+  .theme-toggle { min-width: 34px; padding-inline: 6px; }
+}
+@media screen and (max-width: 420px) {
+  /* Dar telefonda etiket logonun köşesine "çıkartma" gibi oturur, satırda yer kaplamaz */
+  .brand { position: relative; }
+  .beta-tag { position: absolute; left: -6px; top: 22px; margin: 0; font-size: 9px; padding: 1px 3px 0; background: var(--bg); }
+}
