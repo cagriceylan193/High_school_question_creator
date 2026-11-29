@@ -196,6 +196,29 @@ const SOLVERS = {
     },
   },
   "fiz-kaldirma-yargi": { statements: (s) => [s.dK < s.dS, s.dL === s.dS, s.dM <= s.dS] },
+  // --- ek şablonlar 2 (fizik-ek2.js): kütle çekimi, atom, momentum ---
+  "fiz12-kutle-cekim-yukseklik": (s) => { const R = 1, d = R + s.k * R; return s.Gw * (R / d) ** 2; },
+  "fiz12-kutle-cekim-gezegen-ozkutle": (s) => { const M = s.dd * s.n ** 3; return (G * M) / s.n ** 2; },
+  "fiz12-uydu-hiz-oran": (s) => { const GM = s.vK * s.vK * 1; return Math.sqrt(GM / s.n); },
+  "fiz12-kepler-yargi": {
+    statements: (s) => {
+      const rK = 1, rL = 3, vK = 1 / rK, vL = 1 / rL; // açısal momentum korunumu: v ∝ 1/r (uç noktalarda)
+      return [s.s1 ? vK > vL : vL > vK, s.s2 === 1, s.s3 ? 1 / rK ** 2 > 1 / rL ** 2 : 1 / rK ** 2 < 1 / rL ** 2];
+    },
+  },
+  "fiz12-bohr-yaricap-oran": (s) => (0.053 * s.n2 ** 2) / (0.053 * s.n1 ** 2),
+  "fiz12-spektrum-cizgi-sayisi": (s) => { let c = 0; for (let i = 1; i <= s.n; i++) for (let j = i + 1; j <= s.n; j++) c++; return c; },
+  "fiz12-elektron-carpma-uyarma": (s) => { let n = 1; while (13.6 * (1 - 1 / (n + 1) ** 2) <= s.E) n++; return n; },
+  "fiz12-bozunma-notron": (s) => { let A = s.A, Z = s.Z; for (let i = 0; i < s.x; i++) { A -= 4; Z -= 2; } for (let i = 0; i < s.y; i++) Z += 1; return A - Z; },
+  "fiz12-momentum-geri-tepme": (s) => { const p = (s.m / 1000) * s.v; return p / s.M; },
+  "fiz12-momentum-esnek": (s) => { const vcm = (s.m1 * s.v) / (s.m1 + s.m2); return vcm + (vcm - 0); },
+  "fiz12-momentum-patlama": (s) => { const p = s.m1 * s.v1; return (p * p) / (2 * s.m1) + (p * p) / (2 * s.m2); },
+  "fiz12-itme-ft-ucgen": (s) => {
+    const n = 1000, dt = s.t / n; let I = 0;
+    for (let i = 0; i < n; i++) { const tm = (i + 0.5) * dt; I += (tm < s.t / 2 ? (s.Fm * tm) / (s.t / 2) : (s.Fm * (s.t - tm)) / (s.t / 2)) * dt; }
+    return I / s.m;
+  },
+  "fiz12-momentum-kinetik-siralama": { order: (s) => { const p = 12; return { K: (p * p) / (2 * s.mK), L: (p * p) / (2 * s.mL), M: (p * p) / (2 * s.mM) }; } },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
   "yazili-hareket-yetisme": { parts: { 0: (s) => s.d / (s.vA - s.vB), 1: (s) => (s.vA * s.d) / (s.vA - s.vB), 2: (s) => (s.vB * s.d) / (s.vA - s.vB) } },
   "yazili-yatay-atis-masa": { parts: { 0: (s) => Math.sqrt((2 * s.h) / G), 1: (s) => s.v0 * Math.sqrt((2 * s.h) / G), 2: (s) => G * Math.sqrt((2 * s.h) / G) } },

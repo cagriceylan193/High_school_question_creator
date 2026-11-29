@@ -182,4 +182,21 @@ QB.curriculum({
   "fiz10-guc-kuvvet-hiz": 10,
   "fiz10-is-fx-grafik": 10,
   "fiz10-enerji-surtunme-isi": 10,
+  // --- Ek şablonlar 2 (questions/fizik-ek2.js) ---
+  // kütle çekimi ve Kepler Maarif programında yok (0)
+  "fiz12-kutle-cekim-yukseklik": 0,
+  "fiz12-kutle-cekim-gezegen-ozkutle": 0,
+  "fiz12-uydu-hiz-oran": 0,
+  "fiz12-kepler-yargi": 0,
+  "fiz12-kavram-kutle-cekim": 0,
+  "fiz12-bohr-yaricap-oran": 12,
+  "fiz12-spektrum-cizgi-sayisi": 12,
+  "fiz12-elektron-carpma-uyarma": 12,
+  "fiz12-bozunma-notron": 12,
+  "fiz12-kavram-atom": 12,
+  "fiz12-momentum-geri-tepme": 12,
+  "fiz12-momentum-esnek": 12,
+  "fiz12-momentum-patlama": 12,
+  "fiz12-itme-ft-ucgen": 12,
+  "fiz12-momentum-kinetik-siralama": 12,
 });
