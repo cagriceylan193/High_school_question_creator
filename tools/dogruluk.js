@@ -219,6 +219,51 @@ const SOLVERS = {
     return I / s.m;
   },
   "fiz12-momentum-kinetik-siralama": { order: (s) => { const p = 12; return { K: (p * p) / (2 * s.mK), L: (p * p) / (2 * s.mL), M: (p * p) / (2 * s.mM) }; } },
+  // --- ek şablonlar 2: basit harmonik hareket, elektrostatik, fizik bilimi, vektörler ---
+  "fiz12-bhh-max-ivme": (s) => { const w = (2 * 3) / s.T, h = 1e-4, x = (t) => s.A * Math.cos(w * t); return Math.abs((x(h) - 2 * x(0) + x(-h)) / (h * h)); },
+  "fiz12-sarkac-gezegen": (s) => { const L = (s.T / (2 * 3)) ** 2 * G; return 2 * 3 * Math.sqrt(L / (G * s.k)); },
+  "fiz12-bhh-yay-baglama": (s) => {
+    const ks = Array(s.n).fill(s.k);
+    const keq = s.par ? ks.reduce((a, b) => a + b, 0) : 1 / ks.reduce((a, b) => a + 1 / b, 0);
+    return 2 * 3 * Math.sqrt(s.m / keq);
+  },
+  "fiz12-bhh-yargi": {
+    statements: (s) => {
+      const A = 1, w = 2, vEq = A * w, vEnd = 0, aEq = 0, aEnd = A * w * w;
+      const Tof = (amp) => 2 * Math.PI * Math.sqrt(1 / 4) + 0 * amp; // m/k sabit, genlik yok
+      return [s.s1 ? vEq > vEnd : vEnd > vEq, s.s2 ? aEnd > aEq : aEq > aEnd, s.s3 ? Tof(2) === Tof(1) : Tof(2) === 2 * Tof(1)];
+    },
+  },
+  "fiz12-bhh-konum-hiz": (s) => Math.sqrt((s.k * ((s.A / 100) ** 2 - (s.x / 100) ** 2)) / s.m),
+  "fiz10-elektrostatik-kure-yaricap": (s) => { const Q = s.qK + s.qL, qKn = (Q * s.rK) / (s.rK + s.rL); return Q - qKn; },
+  "fiz10-elektrostatik-ardisik-dokunma": (s) => { let q = s.q; for (let i = 0; i < s.n; i++) q = (q + 0) / 2; return q; },
+  "fiz11-coulomb-denge-noktasi": (s) => {
+    let lo = 1e-9, hi = s.d - 1e-9; const f = (x) => s.q1 / (x * x) - s.q2 / ((s.d - x) * (s.d - x));
+    for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (f(mid) > 0) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  },
+  "fiz10-elektrostatik-yargi": {
+    statements: (s) => {
+      const moving = "elektron", qComb = -5, qCloth = 5; // yük korunumu: toplam sıfır
+      return [(s.s1 ? "elektron" : "proton") === moving, s.s2 ? qComb === -qCloth : qComb === qCloth, s.s3 === 1];
+    },
+  },
+  "fiz9-bilim-birim-donusum": (s) => (s.v * 1000) / 3600,
+  "fiz9-vektor-bileske-aci": (s) => { const r = (s.th * Math.PI) / 180; return Math.hypot(s.a + s.b * Math.cos(r), s.b * Math.sin(r)); },
+  "fiz9-vektor-bilesenler": (s) => (s.ax ? s.F * COS[s.ang] : s.F * SIN[s.ang]),
+  "fiz11-vektor-iki-ip-denge": (s) => {
+    // 37° ve 53° ipler: c1·T1 − c2·T2 = 0, s1·T1 + s2·T2 = W  (Cramer)
+    const c1 = COS[37], c2 = COS[53], s1 = SIN[37], s2 = SIN[53], det = c1 * s2 + c2 * s1;
+    const T1 = (c2 * s.W) / det, T2 = (c1 * s.W) / det;
+    return s.ang === 37 ? T1 : T2;
+  },
+  "fiz9-vektor-fark": (s) => { const r = (s.th * Math.PI) / 180; return Math.hypot(s.a - s.b * Math.cos(r), -s.b * Math.sin(r)); },
+  "fiz9-vektor-bileske-siralama": {
+    order: (s) => {
+      const R = (t) => { const r = (t * Math.PI) / 180; return Math.hypot(s.a + s.a * Math.cos(r), s.a * Math.sin(r)); };
+      return { K: R(s.tK), L: R(s.tL), M: R(s.tM) };
+    },
+  },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
   "yazili-hareket-yetisme": { parts: { 0: (s) => s.d / (s.vA - s.vB), 1: (s) => (s.vA * s.d) / (s.vA - s.vB), 2: (s) => (s.vB * s.d) / (s.vA - s.vB) } },
   "yazili-yatay-atis-masa": { parts: { 0: (s) => Math.sqrt((2 * s.h) / G), 1: (s) => s.v0 * Math.sqrt((2 * s.h) / G), 2: (s) => G * Math.sqrt((2 * s.h) / G) } },
