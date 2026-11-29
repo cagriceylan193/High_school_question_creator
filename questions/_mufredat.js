@@ -246,4 +246,10 @@ QB.curriculum({
   "fiz9-isi-buz-kismi-erime": 9,
   "fiz9-isi-ocak-tencere-buhar": 9, // "verim" sözcüğü yok: suya geçen pay yüzde olarak verilir
   "fiz9-isi-kalorimetre-ozisi": 9,
+  // --- İtme ve momentum, çeşitlendirme (questions/fizik-momentum-abc.js) ---
+  "fiz11-itme-ft-grafik-son-hiz": 12,
+  "fiz11-momentum-kenetlenme-enerji-kaybi": 12,
+  "fiz11-momentum-dik-carpisma-yargi": 12,
+  "fiz11-momentum-durma-suresi-siralama": 12,
+  "yazili-momentum-balistik-sarkac": 12,
 });

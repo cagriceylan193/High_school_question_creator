@@ -372,6 +372,36 @@ const SOLVERS = {
   "maarif-bilim-sarkac": { parts: { 0: (s) => (s.s1 + s.s2 + s.s3) / 3 / 10 } },
   "maarif-elektrik-tasarruf": { parts: { 0: (s) => (s.P1 / 1000) * s.t1 * 30 } },
   "maarif-kuvvet-surtunme-deneyi": { parts: { 0: (s) => s.F2 / (s.m * G) } },
+  // --- itme ve momentum çeşitlendirme (fizik-momentum-abc.js): sayısal integral, kütle merkezi çerçevesi, vektörler ---
+  "fiz11-itme-ft-grafik-son-hiz": (s) => {
+    const t2 = s.t1 + s.c, t3 = t2 + s.dn, t4 = t3 + s.e;
+    const F = (t) => (t < s.t1 ? (s.F1 * t) / s.t1 : t < t2 ? s.F1 : t < t3 ? (s.F1 * (t3 - t)) / (t3 - t2) : t < t4 ? -s.F2 : 0);
+    const n = 20000, dt = t4 / n; let I = 0;
+    for (let i = 0; i < n; i++) I += F((i + 0.5) * dt) * dt;
+    return s.v0 + I / s.m;
+  },
+  "fiz11-momentum-kenetlenme-enerji-kaybi": (s) => {
+    // tam esnek olmayan çarpışmada kütle merkezi çerçevesindeki kinetik enerjinin tamamı kaybolur
+    const u1 = s.v1, u2 = -s.v2, vcm = (s.m1 * u1 + s.m2 * u2) / (s.m1 + s.m2);
+    return 0.5 * s.m1 * (u1 - vcm) ** 2 + 0.5 * s.m2 * (u2 - vcm) ** 2;
+  },
+  "fiz11-momentum-dik-carpisma-yargi": {
+    statements: (s) => {
+      const M = s.m1 + s.m2, vx = (s.m1 * s.v1) / M, vy = (s.m2 * s.v2) / M, V = Math.hypot(vx, vy);
+      const ang = (Math.atan2(vy, vx) * 180) / Math.PI;
+      const shown = s.s1 ? V : Math.round(((s.m1 * s.v1 + s.m2 * s.v2) / M) * 10) / 10;
+      const u = s.s3 ? s.v1 : s.v2;
+      return [Math.abs(shown - V) < 1e-9, s.s2 ? ang > 45 : ang < 45, s.s4 ? V < u : V > u];
+    },
+  },
+  "fiz11-momentum-durma-suresi-siralama": { order: (s) => { const F = 5, t = (m, E) => (m * Math.sqrt((2 * E) / m)) / F; return { K: t(s.mK, s.EK), L: t(s.mL, s.EL), M: t(s.mM, s.EM) }; } },
+  "yazili-momentum-balistik-sarkac": {
+    parts: {
+      0: (s) => Math.sqrt(2 * G * (s.h / 100)),
+      1: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)); return ((m + s.M) * V) / m; },
+      2: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)), u = ((m + s.M) * V) / m; return 0.5 * ((m * s.M) / (m + s.M)) * u * u; },
+    },
+  },
 };
 
 function run(QB, opts = {}) {
