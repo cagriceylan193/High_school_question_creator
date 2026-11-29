@@ -212,6 +212,24 @@ const SOLVERS = {
   "fiz12-bozunma-notron": (s) => { let A = s.A, Z = s.Z; for (let i = 0; i < s.x; i++) { A -= 4; Z -= 2; } for (let i = 0; i < s.y; i++) Z += 1; return A - Z; },
   "fiz12-momentum-geri-tepme": (s) => { const p = (s.m / 1000) * s.v; return p / s.M; },
   "fiz12-momentum-esnek": (s) => { const vcm = (s.m1 * s.v) / (s.m1 + s.m2); return vcm + (vcm - 0); },
+  // --- ısı ve sıcaklık, hesaplamalı (fizik-isi-abc.js) ---
+  "fiz9-isi-buz-su-denge": (s) => {
+    // enerji defteri: denge sıcaklığını ısı bilançosunun kökü olarak ikiye bölmeyle bul
+    const L = 80, cb = 0.5, cs = 1;
+    const net = (T) => s.ms * cs * (s.Ts - T) - (s.mb * cb * (0 - s.Tb) + s.mb * L + s.mb * cs * T);
+    let lo = 0, hi = s.Ts;
+    for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (net(mid) > 0) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  },
+  "fiz10-isi-isitici-verim-buhar": (s) => {
+    // SI birimlerinde: kg, J/kg
+    const Q = s.m * 4200 * (100 - s.T0) + (s.mb / 1000) * 2.26e6;
+    return Q / (s.P * (s.eta / 100));
+  },
+  "fiz9-isi-kalorimetre-ozisi": (s) => {
+    const Qal = s.mw * 1 * (s.Tf - s.Tw) + s.C * (s.Tf - s.Tw);
+    return Qal / (s.m * (100 - s.Tf));
+  },
   "fiz12-momentum-patlama": (s) => { const p = s.m1 * s.v1; return (p * p) / (2 * s.m1) + (p * p) / (2 * s.m2); },
   "fiz12-itme-ft-ucgen": (s) => {
     const n = 1000, dt = s.t / n; let I = 0;

@@ -238,4 +238,8 @@ QB.curriculum({
   "fiz12-tork-acili-kuvvet": 12,
   "fiz12-tork-siralama": 12,
   "fiz12-kavram-tork": 12,
+  // --- Isı ve sıcaklık, hesaplamalı (questions/fizik-isi-abc.js) ---
+  "fiz9-isi-buz-su-denge": 9,
+  "fiz10-isi-isitici-verim-buhar": 10, // verim 10. sınıf (enerji) ile birlikte
+  "fiz9-isi-kalorimetre-ozisi": 9,
 });
