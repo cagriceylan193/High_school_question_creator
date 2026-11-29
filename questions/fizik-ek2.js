@@ -685,3 +685,403 @@
     },
   });
 })();
+
+// ===================== MANYETİZMA · KALDIRMA KUVVETİ · MODERN FİZİK · TORK =====================
+(function () {
+  "use strict";
+  const T = (tr, en, de) => ({ tr, en, de });
+  const add = (t) => QB.add({ subject: "fizik", ...t });
+  const V = (q, right, wrong, why) => ({ q, right, wrong, why });
+  const TRIG = T("(sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)", "(sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)", "(sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)");
+  const withTrig = (t) => ({ tr: t.tr + " " + TRIG.tr, en: t.en + " " + TRIG.en, de: t.de + " " + TRIG.de });
+
+  // ---------- manyetizma ----------
+  add({
+    id: "fiz11-manyetik-alan-tel", topic: "manyetizma", grade: 11, level: 1,
+    vars: { I: { values: [2, 4, 5, 10, 20] }, d: { values: [2, 4, 5, 10] }, B: "20 * I / d" },
+    answer: "B", unit: "μT",
+    distractors: ["2 * I / d", "20 * I * d", "40 * I / d", "10 * I / d"],
+    text: T(
+      "Çok uzun, düz bir telden {I} A akım geçiyor. Telden {d} cm uzaklıktaki bir noktada akımın oluşturduğu manyetik alanın büyüklüğü kaç μT olur? (B = 2·10⁻⁷ · I / d; d metre cinsinden)",
+      "A current of {I} A flows through a very long straight wire. What is the magnitude of the magnetic field in μT at a point {d} cm from the wire? (B = 2·10⁻⁷ · I / d, with d in metres)",
+      "Durch einen sehr langen geraden Draht fließt ein Strom von {I} A. Wie groß ist die magnetische Flussdichte in μT in einem Punkt im Abstand {d} cm vom Draht? (B = 2·10⁻⁷ · I / d, d in Metern)",
+    ),
+  });
+
+  add({
+    id: "fiz11-manyetik-alfa-proton-yaricap", topic: "manyetizma", grade: 11, level: 3,
+    vars: { r: { values: [2, 4, 6, 8, 10, 12] }, c: { values: [1, 2, 3] }, ra: "r * pick(c, 2, 0.5, 1)" },
+    answer: "ra", unit: "cm",
+    distractors: ["2 * r", "r / 2", "r", "4 * r", "r / 4"],
+    text: T(
+      "Bir proton ve bir alfa parçacığı (m<sub>α</sub> = 4·m<sub>p</sub>, q<sub>α</sub> = 2·q<sub>p</sub>) {if:c == 1|aynı süratle|{if:c == 2|aynı momentumla|aynı kinetik enerjiyle}} düzgün bir manyetik alana, alan çizgilerine dik olarak giriyor. Protonun çizdiği çembersel yörüngenin yarıçapı {r} cm olduğuna göre alfa parçacığının yörünge yarıçapı kaç cm olur?",
+      "A proton and an alpha particle (m<sub>α</sub> = 4·m<sub>p</sub>, q<sub>α</sub> = 2·q<sub>p</sub>) enter a uniform magnetic field perpendicular to the field lines {if:c == 1|with the same speed|{if:c == 2|with the same momentum|with the same kinetic energy}}. The proton moves on a circle of radius {r} cm. What is the radius of the alpha particle's circle in cm?",
+      "Ein Proton und ein Alphateilchen (m<sub>α</sub> = 4·m<sub>p</sub>, q<sub>α</sub> = 2·q<sub>p</sub>) treten {if:c == 1|mit gleicher Geschwindigkeit|{if:c == 2|mit gleichem Impuls|mit gleicher kinetischer Energie}} senkrecht zu den Feldlinien in ein homogenes Magnetfeld ein. Das Proton beschreibt einen Kreis mit dem Radius {r} cm. Welchen Radius in cm hat die Kreisbahn des Alphateilchens?",
+    ),
+  });
+
+  add({
+    id: "fiz11-paralel-tel-yargi", topic: "manyetizma", grade: 11, level: 2,
+    vars: {
+      same: { values: [0, 1] }, IK: { values: [2, 4, 6] }, IL: { values: [3, 5, 8] },
+      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+    },
+    where: "if(s1 == same, 1, 0) + s2 + s3 >= 1",
+    statements: [
+      { text: T("Teller birbirini {if:s1|çeker|iter}.", "The wires {if:s1|attract|repel} each other.", "Die Drähte {if:s1|ziehen sich an|stoßen sich ab}."), truth: "s1 == same" },
+      { text: T("Akımı büyük olan telin diğer tele uyguladığı kuvvet, diğer telin ona uyguladığı kuvvete {if:s2|eşittir|göre daha büyüktür}.", "The force exerted by the wire with the larger current on the other wire is {if:s2|equal to|larger than} the force the other wire exerts on it.", "Die Kraft, die der Draht mit dem größeren Strom auf den anderen ausübt, ist {if:s2|gleich groß wie|größer als} die Kraft des anderen auf ihn."), truth: "s2" },
+      { text: T("L telindeki akım iki katına çıkarılırsa teller arasındaki kuvvet {if:s3|iki katına|dört katına} çıkar.", "If the current in wire L is doubled, the force between the wires becomes {if:s3|twice|four times} as large.", "Verdoppelt man den Strom in L, wird die Kraft zwischen den Drähten {if:s3|doppelt|viermal} so groß."), truth: "s3" },
+    ],
+    text: T(
+      "Birbirine paralel, çok uzun K ve L tellerinden {if:same|aynı|zıt} yönlü {IK} A ve {IL} A şiddetinde akımlar geçiyor. Buna göre,",
+      "Two very long parallel wires K and L carry currents of {IK} A and {IL} A in {if:same|the same direction|opposite directions}.",
+      "Durch die sehr langen parallelen Drähte K und L fließen Ströme von {IK} A und {IL} A in {if:same|gleicher|entgegengesetzter} Richtung.",
+    ),
+  });
+
+  add({
+    id: "fiz11-induksiyon-faraday", topic: "manyetizma", grade: 11, level: 2,
+    vars: {
+      N: { values: [50, 100, 200] }, A: { values: [0.02, 0.05, 0.1] }, B1: { values: [0.2, 0.4] }, B2: { values: [0.6, 0.8, 1] },
+      dt: { values: [0.1, 0.2, 0.5] }, e: "N * A * (B2 - B1) / dt",
+    },
+    answer: "e", decimals: 2, unit: "V",
+    distractors: ["A * (B2 - B1) / dt", "N * A * B2 / dt", "N * A * (B2 - B1) * dt", "N * (B2 - B1) / dt"],
+    text: T(
+      "{N} sarımlı, her sarımının alanı {A} m² olan bir bobin, yüzeyi manyetik alan çizgilerine dik olacak biçimde düzgün bir manyetik alanın içinde duruyor. Manyetik alan {dt} s içinde düzgün olarak {B1} T değerinden {B2} T değerine çıkarılıyor. Bobinde oluşan indüksiyon emk'sinin büyüklüğü kaç V olur?",
+      "A coil with {N} turns, each of area {A} m², sits in a uniform magnetic field with its plane perpendicular to the field lines. The field is increased uniformly from {B1} T to {B2} T in {dt} s. What is the magnitude of the induced emf in the coil in V?",
+      "Eine Spule mit {N} Windungen der Fläche {A} m² befindet sich so in einem homogenen Magnetfeld, dass die Feldlinien senkrecht durch ihre Fläche gehen. Das Feld wird in {dt} s gleichmäßig von {B1} T auf {B2} T erhöht. Wie groß ist die induzierte Spannung in V?",
+    ),
+  });
+
+  add({
+    id: "fiz11-transformator-akim", topic: "manyetizma", grade: 11, level: 3,
+    vars: {
+      s: { min: 1, max: 4 }, Vs: "pick(s, 12, 24, 60, 120)", Vp: 240,
+      Np: { values: [400, 800, 1200] }, Ns: "Np * Vs / Vp", R: { values: [5, 10, 20, 40] }, Ip: "Vs * Vs / (R * Vp)",
+    },
+    where: "Ip >= 0.05",
+    answer: "Ip", decimals: 3, unit: "A",
+    distractors: ["Vs / R", "Vs / R * Np / Ns", "Vp / R", "2 * Vs * Vs / (R * Vp)", "Vs * Vs / (2 * R * Vp)"],
+    text: T(
+      "İdeal bir transformatörün primer bobininde {Np}, sekonder bobininde {Ns} sarım vardır. Primer bobin {Vp} V etkin gerilimli şebekeye, sekonder bobinin uçları ise {R} Ω dirençli bir ısıtıcıya bağlanıyor. Primer bobinden geçen etkin akım kaç A olur?",
+      "An ideal transformer has {Np} turns on the primary and {Ns} turns on the secondary coil. The primary is connected to a {Vp} V (rms) mains supply and the secondary to a heater of resistance {R} Ω. What is the rms current in the primary coil in A?",
+      "Ein idealer Transformator hat {Np} Windungen auf der Primär- und {Ns} Windungen auf der Sekundärspule. Die Primärspule liegt an {Vp} V (Effektivwert), an die Sekundärspule ist ein Heizgerät mit {R} Ω angeschlossen. Wie groß ist der effektive Strom in der Primärspule in A?",
+    ),
+  });
+
+  // ---------- kaldırma kuvveti ----------
+  add({
+    id: "fiz9-kaldirma-disarida-kalan", topic: "kaldirma", grade: 9, level: 1,
+    vars: { dc: { values: [0.4, 0.5, 0.6, 0.75, 0.8, 0.9] }, d: { values: [1, 1.2, 1.5] }, p: "100 - 100 * dc / d" },
+    where: "dc < d",
+    answer: "p", unit: "%",
+    distractors: ["100 * dc / d", "100 * dc", "100 * (d - dc)", "100 - 100 * dc"],
+    text: T(
+      "Özkütlesi {dc} g/cm³ olan türdeş bir cisim, özkütlesi {d} g/cm³ olan bir sıvıda yüzüyor. Cismin hacminin yüzde kaçı sıvının dışında kalır?",
+      "A uniform object of density {dc} g/cm³ floats in a liquid of density {d} g/cm³. What percentage of its volume is above the liquid surface?",
+      "Ein homogener Körper der Dichte {dc} g/cm³ schwimmt in einer Flüssigkeit der Dichte {d} g/cm³. Wie viel Prozent seines Volumens ragen aus der Flüssigkeit heraus?",
+    ),
+  });
+
+  add({
+    id: "fiz9-kaldirma-ip-gerilme", topic: "kaldirma", grade: 9, level: 2,
+    vars: { Vc: { values: [200, 400, 500, 1000] }, dc: { values: [0.2, 0.4, 0.5, 0.6] }, d: { values: [1, 1.2] }, Tn: "Vc * (d - dc) / 100" },
+    answer: "Tn", unit: "N",
+    distractors: ["Vc * d / 100", "Vc * dc / 100", "Vc * (d + dc) / 100", "Vc * (d - dc) / 10"],
+    text: T(
+      "Hacmi {Vc} cm³, özkütlesi {dc} g/cm³ olan bir cisim, özkütlesi {d} g/cm³ olan sıvının bulunduğu kabın tabanına bir iple bağlanıyor; cisim tamamen sıvının içinde dengede duruyor. İpteki gerilme kuvveti kaç N olur? (g = 10 m/s²)",
+      "An object of volume {Vc} cm³ and density {dc} g/cm³ is tied with a string to the bottom of a container of liquid with density {d} g/cm³; it stays at rest completely under the surface. What is the tension in the string in N? (g = 10 m/s²)",
+      "Ein Körper mit dem Volumen {Vc} cm³ und der Dichte {dc} g/cm³ ist mit einem Faden am Boden eines Gefäßes mit einer Flüssigkeit der Dichte {d} g/cm³ befestigt und ruht vollständig untergetaucht. Wie groß ist die Fadenkraft in N? (g = 10 m/s²)",
+    ),
+  });
+
+  add({
+    id: "fiz9-kaldirma-balon", topic: "kaldirma", grade: 9, level: 3,
+    vars: { Vb: { values: [4, 6, 8, 10, 12] }, mb: { values: [1, 2, 3] }, ml: "Vb * (1.3 - 0.2) - mb" },
+    where: "ml > 0.5",
+    answer: "ml", decimals: 1, unit: "kg",
+    distractors: ["Vb * 1.3 - mb", "Vb * 1.1", "Vb * 1.3", "Vb * 1.1 + mb"],
+    text: T(
+      "Hacmi {Vb} m³ olan bir balon helyum gazıyla dolduruluyor; balonun zarı ile ipinin toplam kütlesi {mb} kg olarak ölçülüyor. Balonun havada asılı kalması (yükselmemesi ve alçalmaması) için balona kaç kg kütleli yük bağlanmalıdır? (d<sub>hava</sub> = 1,3 kg/m³, d<sub>helyum</sub> = 0,2 kg/m³; yükün hacmi önemsenmiyor)",
+      "A balloon of volume {Vb} m³ is filled with helium; the skin and string together have a mass of {mb} kg. What mass of load in kg must be attached so that the balloon hovers in the air (neither rises nor sinks)? (ρ<sub>air</sub> = 1.3 kg/m³, ρ<sub>helium</sub> = 0.2 kg/m³; ignore the volume of the load)",
+      "Ein Ballon mit dem Volumen {Vb} m³ wird mit Helium gefüllt; Hülle und Schnur haben zusammen die Masse {mb} kg. Welche Last in kg muss man anhängen, damit der Ballon in der Luft schwebt (weder steigt noch sinkt)? (ρ<sub>Luft</sub> = 1,3 kg/m³, ρ<sub>Helium</sub> = 0,2 kg/m³; das Volumen der Last wird vernachlässigt)",
+    ),
+  });
+
+  add({
+    id: "fiz9-kaldirma-siralama", topic: "kaldirma", grade: 9, level: 2,
+    vars: { dS: { values: [1, 1.2] }, dK: { values: [0.5, 0.8, 1, 1.2, 1.5, 2] }, dL: { values: [0.5, 0.8, 1, 1.2, 1.5, 2] }, dM: { values: [0.5, 0.8, 1, 1.2, 1.5, 2] } },
+    where: "dK != dL || dL != dM",
+    items: { K: "min(dK, dS)", L: "min(dL, dS)", M: "min(dM, dS)" },
+    symbol: "F",
+    text: T(
+      "Hacimleri eşit, türdeş K, L ve M cisimlerinin özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olarak veriliyor. Cisimler özkütlesi {dS} g/cm³ olan sıvının bulunduğu derin bir kaba bırakılıyor. Dengeye geldiklerinde cisimlere etki eden kaldırma kuvvetleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir?",
+      "Uniform objects K, L and M have equal volumes and densities of {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. They are released into a deep container of liquid with density {dS} g/cm³. Once they are at rest, how are the buoyant forces F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> related?",
+      "Die homogenen Körper K, L und M haben gleiches Volumen und die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Sie werden in ein tiefes Gefäß mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben. Wie verhalten sich die Auftriebskräfte F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub>, wenn sie zur Ruhe gekommen sind?",
+    ),
+  });
+
+  add({
+    id: "fiz9-kaldirma-sivi-ozkutle", topic: "kaldirma", grade: 9, level: 2,
+    vars: {
+      G: { values: [20, 30, 40, 60] }, Lw: { values: [4, 5, 8, 10] }, dl: { values: [0.6, 0.7, 0.8, 0.9, 1.2, 1.5] },
+      G1: "G - Lw", G2: "G - Lw * dl",
+    },
+    where: "G / Lw > max(dl, 1) + 0.5",
+    answer: "dl", unit: "g/cm³",
+    distractors: ["(G - G1) / (G - G2)", "G2 / G1", "G1 / G2", "G / G2"],
+    text: T(
+      "Bir taş parçası dinamometreye asılıyor. Dinamometre taş havadayken {G} N, taş suya tamamen daldırıldığında {G1} N, X sıvısına tamamen daldırıldığında ise {G2} N değerini gösteriyor. X sıvısının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
+      "A stone hangs from a spring balance. The balance reads {G} N in air, {G1} N with the stone completely in water and {G2} N with it completely in liquid X. What is the density of liquid X in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
+      "Ein Stein hängt an einem Federkraftmesser. Er zeigt in Luft {G} N, vollständig in Wasser {G1} N und vollständig in der Flüssigkeit X {G2} N an. Wie groß ist die Dichte von X in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+    ),
+  });
+
+  // ---------- modern fizik ----------
+  add({
+    id: "fiz12-esik-dalga-boyu", topic: "modern", grade: 12, level: 1,
+    vars: { W0: { values: [2, 2.48, 3.1, 4.96, 6.2] }, lam: "1240 / W0" },
+    answer: "lam", unit: "nm",
+    distractors: ["1240 * W0", "12400 / W0", "620 / W0", "2480 / W0"],
+    text: T(
+      "Bağlanma enerjisi {W0} eV olan bir metalden fotoelektron koparabilecek ışığın dalga boyu en fazla kaç nm olabilir? (h·c = 1240 eV·nm)",
+      "The work function of a metal is {W0} eV. What is the longest wavelength of light, in nm, that can eject photoelectrons from it? (h·c = 1240 eV·nm)",
+      "Die Austrittsarbeit eines Metalls beträgt {W0} eV. Wie groß ist die größte Wellenlänge in nm, bei der noch Photoelektronen ausgelöst werden? (h·c = 1240 eV·nm)",
+    ),
+  });
+
+  add({
+    id: "fiz12-durdurma-gerilimi", topic: "modern", grade: 12, level: 2,
+    vars: { lam: { values: [200, 248, 310, 400] }, W0: { values: [1.8, 2, 2.2, 2.5] }, Vd: "1240 / lam - W0" },
+    where: "Vd > 0.3",
+    answer: "Vd", unit: "V",
+    distractors: ["1240 / lam", "1240 / lam + W0", "W0", "(1240 / lam - W0) / 2"],
+    text: T(
+      "Bağlanma enerjisi {W0} eV olan bir metal yüzeye dalga boyu {lam} nm olan ışık düşürülüyor. Kopan fotoelektronların tümünü durdurmak için gereken en küçük gerilim (durdurma gerilimi) kaç V olur? (h·c = 1240 eV·nm)",
+      "Light of wavelength {lam} nm falls on a metal with a work function of {W0} eV. What is the smallest voltage (stopping voltage) in V needed to stop all emitted photoelectrons? (h·c = 1240 eV·nm)",
+      "Licht der Wellenlänge {lam} nm fällt auf ein Metall mit der Austrittsarbeit {W0} eV. Wie groß ist die kleinste Spannung (Gegenspannung) in V, die alle Photoelektronen abbremst? (h·c = 1240 eV·nm)",
+    ),
+  });
+
+  add({
+    id: "fiz12-fotoelektrik-grafik-yargi", topic: "modern", grade: 12, level: 3,
+    vars: {
+      fK: { values: [4, 5, 6, 7, 8, 9] }, fL: { values: [4, 5, 6, 7, 8, 9] }, f: { values: [5, 6, 7, 8] },
+      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+    },
+    where: ["fK != fL", "f != fK && f != fL", "s1 + if(s2, if(fK > fL, 1, 0), if(fL > fK, 1, 0)) + if(s3, if(f > fK, 1, 0), if(f > fL, 1, 0)) >= 1"],
+    statements: [
+      { text: T("K ve L doğrularının eğimleri {if:s1|eşittir|birbirinden farklıdır}.", "The slopes of the lines for K and L are {if:s1|equal|different}.", "Die Geraden für K und L haben {if:s1|die gleiche Steigung|verschiedene Steigungen}."), truth: "s1" },
+      { text: T("{if:s2|K|L} metalinin bağlanma enerjisi diğerininkinden büyüktür.", "The work function of metal {if:s2|K|L} is larger than that of the other metal.", "Die Austrittsarbeit von Metall {if:s2|K|L} ist größer als die des anderen."), truth: "if(s2, fK > fL, fL > fK)" },
+      { text: T("Frekansı {f}·10¹⁴ Hz olan ışık {if:s3|K|L} metalinden fotoelektron koparır.", "Light of frequency {f}·10¹⁴ Hz ejects photoelectrons from metal {if:s3|K|L}.", "Licht der Frequenz {f}·10¹⁴ Hz löst aus Metall {if:s3|K|L} Photoelektronen aus."), truth: "if(s3, f > fK, f > fL)" },
+    ],
+    text: T(
+      "K ve L metalleri için fotoelektronların en büyük kinetik enerjisinin gelen ışığın frekansına bağlı grafikleri çiziliyor. Doğruların frekans eksenini kestiği eşik frekansları K için {fK}·10¹⁴ Hz, L için {fL}·10¹⁴ Hz olarak okunuyor. Buna göre,",
+      "Graphs of the maximum kinetic energy of photoelectrons against the frequency of the incident light are drawn for metals K and L. The threshold frequencies where the lines cross the frequency axis are {fK}·10¹⁴ Hz for K and {fL}·10¹⁴ Hz for L.",
+      "Für die Metalle K und L wird die maximale kinetische Energie der Photoelektronen gegen die Frequenz des Lichts aufgetragen. Die Grenzfrequenzen, bei denen die Geraden die Frequenzachse schneiden, sind {fK}·10¹⁴ Hz für K und {fL}·10¹⁴ Hz für L.",
+    ),
+  });
+
+  add({
+    id: "fiz12-foton-sayisi", topic: "modern", grade: 12, level: 3,
+    vars: { P: { values: [1, 2, 4, 5] }, lam: { values: [620, 496, 310] }, E: "1240 / lam", n15: "P * 6.25 / E" },
+    answer: "n15", decimals: 3, unit: "× 10¹⁵",
+    distractors: ["P / E", "P * 6.25 * E", "P * 0.625 / E", "P * 62.5 / E"],
+    text: T(
+      "Gücü {P} mW olan bir lazer, dalga boyu {lam} nm olan ışık yayıyor. Lazerin bir saniyede yaydığı foton sayısı kaç × 10¹⁵ olur? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)",
+      "A laser with a power of {P} mW emits light of wavelength {lam} nm. How many photons, in units of 10¹⁵, does it emit per second? (h·c = 1240 eV·nm, 1 eV = 1.6·10⁻¹⁹ J)",
+      "Ein Laser mit der Leistung {P} mW sendet Licht der Wellenlänge {lam} nm aus. Wie viele Photonen, in Einheiten von 10¹⁵, sendet er pro Sekunde aus? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)",
+    ),
+  });
+
+  add({
+    id: "fiz12-foton-enerji-siralama", topic: "modern", grade: 12, level: 2,
+    vars: { lK: { values: [400, 500, 600, 700] }, EL: { values: [1.8, 2.2, 2.6, 3] }, fM: { values: [4.5, 5, 6, 7] } },
+    items: { K: "1240 / lK", L: "EL", M: "1240 * fM / 3000" },
+    symbol: "E",
+    text: T(
+      "Üç ışık kaynağının fotonları için şu bilgiler veriliyor: K ışığının dalga boyu {lK} nm, L ışığının bir fotonunun enerjisi {EL} eV, M ışığının frekansı {fM}·10¹⁴ Hz. K, L ve M fotonlarının enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir? (h·c = 1240 eV·nm, c = 3·10⁸ m/s)",
+      "For the photons of three light sources: the wavelength of K is {lK} nm, the energy of one photon of L is {EL} eV, and the frequency of M is {fM}·10¹⁴ Hz. How are the photon energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> related? (h·c = 1240 eV·nm, c = 3·10⁸ m/s)",
+      "Für die Photonen dreier Lichtquellen gilt: Die Wellenlänge von K beträgt {lK} nm, ein Photon von L hat die Energie {EL} eV, die Frequenz von M ist {fM}·10¹⁴ Hz. Wie verhalten sich die Photonenenergien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>? (h·c = 1240 eV·nm, c = 3·10⁸ m/s)",
+    ),
+  });
+
+  // ---------- tork ----------
+  add({
+    id: "fiz12-tork-cubuk-ip", topic: "tork", grade: 12, level: 2,
+    vars: { L: { values: [2, 4, 6] }, x: { values: [1, 1.5, 2, 3] }, P: { values: [20, 40, 60] }, W: { values: [50, 100, 150] }, Tn: "(P * L / 2 + W * x) / L" },
+    where: "x < L",
+    answer: "Tn", unit: "N",
+    distractors: ["(P + W) / 2", "W * x / L", "P / 2 + W", "P + W - (P * L / 2 + W * x) / L"],
+    text: T(
+      "Ağırlığı {P} N, boyu {L} m olan türdeş bir çubuk, bir ucundan duvara menteşeyle bağlanmış; diğer ucundan tavana bağlı düşey bir iple yatay olarak dengede tutuluyor. Çubuğun üzerine, menteşeden {x} m uzaklığa {W} N ağırlığında bir yük konuyor. İpteki gerilme kuvveti kaç N olur?",
+      "A uniform rod of weight {P} N and length {L} m is hinged to a wall at one end and held horizontal by a vertical rope from the ceiling at the other end. A load of {W} N is placed on the rod {x} m from the hinge. What is the tension in the rope in N?",
+      "Ein homogener Stab (Gewichtskraft {P} N, Länge {L} m) ist an einem Ende mit einem Scharnier an der Wand befestigt und wird am anderen Ende von einem senkrechten Seil zur Decke waagerecht gehalten. Im Abstand {x} m vom Scharnier liegt eine Last von {W} N. Wie groß ist die Seilkraft in N?",
+    ),
+  });
+
+  add({
+    id: "fiz12-tork-tahta-devrilme", topic: "tork", grade: 12, level: 3,
+    vars: { L: { values: [4, 6, 8] }, a: { values: [1, 1.5, 2] }, P: { values: [200, 300, 400] }, W: { values: [500, 600, 800] }, y: "P * (L / 2 - a) / W" },
+    where: ["L / 2 > a", "y < a", "y > 0.2", "abs(y * 100 - round(y * 100, 0)) < 0.001"],
+    answer: "y", decimals: 2, unit: "m",
+    distractors: ["P * a / W", "P * L / (2 * W)", "W * (L / 2 - a) / P", "L / 2 - a"],
+    text: T(
+      "Boyu {L} m, ağırlığı {P} N olan türdeş bir tahta yatay olarak iki desteğin üzerinde duruyor: desteklerden biri tahtanın sol ucunda, diğeri sağ ucundan {a} m içeridedir. Ağırlığı {W} N olan bir çocuk, sağdaki desteği geçip tahtanın dışarı taşan kısmında uca doğru yürüyor. Tahta devrilmeden çocuk sağdaki desteğin en fazla kaç m ötesine gidebilir?",
+      "A uniform plank of length {L} m and weight {P} N lies horizontally on two supports: one at its left end and one {a} m in from its right end. A child of weight {W} N walks past the right support onto the overhanging part towards the end. How far beyond the right support, in m, can the child go before the plank tips?",
+      "Ein homogenes Brett (Länge {L} m, Gewichtskraft {P} N) liegt waagerecht auf zwei Stützen: eine am linken Ende, die andere {a} m vom rechten Ende entfernt. Ein Kind mit der Gewichtskraft {W} N geht über die rechte Stütze hinaus auf das überstehende Stück. Wie weit in m hinter die rechte Stütze kann es gehen, bevor das Brett kippt?",
+    ),
+  });
+
+  add({
+    id: "fiz12-tork-acili-kuvvet", topic: "tork", grade: 12, level: 1,
+    vars: { F: { values: [10, 20, 30, 40, 50] }, d: { values: [0.5, 0.8, 1, 1.2, 2] }, ang: { values: [37, 53, 90] }, tau: "F * d * if(ang == 90, 1, if(ang == 37, 0.6, 0.8))" },
+    answer: "tau", unit: "N·m",
+    distractors: ["F * d", "F * d * if(ang == 90, 0.5, if(ang == 37, 0.8, 0.6))", "F / d", "F * d / 2"],
+    text: withTrig(T(
+      "Bir kapıya, menteşe ekseninden {d} m uzaklıktaki bir noktadan, kapı yüzeyiyle {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin menteşe eksenine göre torkunun büyüklüğü kaç N·m olur?",
+      "A force of {F} N is applied to a door at a point {d} m from the hinge axis, at an angle of {ang}° to the door surface. What is the magnitude of the torque about the hinge axis in N·m?",
+      "Auf eine Tür wirkt im Abstand {d} m von der Scharnierachse eine Kraft von {F} N, die mit der Türfläche den Winkel {ang}° einschließt. Wie groß ist das Drehmoment bezüglich der Scharnierachse in N·m?",
+    )),
+  });
+
+  add({
+    id: "fiz12-tork-siralama", topic: "tork", grade: 12, level: 2,
+    vars: {
+      FK: { values: [20, 40, 60] }, FL: { values: [20, 40, 60] }, FM: { values: [20, 40, 60] },
+      dK: { values: [10, 20, 30] }, dL: { values: [10, 20, 30] }, dM: { values: [10, 20, 30] },
+      sK: { values: [0.5, 1] }, sL: { values: [0.5, 1] }, sM: { values: [0.5, 1] },
+    },
+    where: "FK * dK * sK != FL * dL * sL || FL * dL * sL != FM * dM * sM",
+    items: { K: "FK * dK * sK", L: "FL * dL * sL", M: "FM * dM * sM" },
+    symbol: "τ",
+    text: T(
+      "K, L ve M anahtarlarıyla cıvatalar döndürülüyor. K anahtarına cıvatadan {dK} cm uzaklıkta, anahtarla {if:sK == 1|90|30}° açı yapan {FK} N; L anahtarına {dL} cm uzaklıkta, {if:sL == 1|90|30}° açıyla {FL} N; M anahtarına ise {dM} cm uzaklıkta, {if:sM == 1|90|30}° açıyla {FM} N büyüklüğünde kuvvet uygulanıyor. Cıvatalara uygulanan torklar τ<sub>K</sub>, τ<sub>L</sub> ve τ<sub>M</sub> arasındaki ilişki nedir? (sin 30° = 0,5)",
+      "Bolts are turned with wrenches K, L and M. On K a force of {FK} N acts {dK} cm from the bolt at {if:sK == 1|90|30}° to the wrench; on L {FL} N acts {dL} cm from the bolt at {if:sL == 1|90|30}°; on M {FM} N acts {dM} cm from the bolt at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> related? (sin 30° = 0.5)",
+      "Schrauben werden mit den Schlüsseln K, L und M gedreht. Auf K wirkt {dK} cm von der Schraube entfernt eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; auf L {FL} N im Abstand {dL} cm unter {if:sL == 1|90|30}°; auf M {FM} N im Abstand {dM} cm unter {if:sM == 1|90|30}°. Wie verhalten sich die Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
+    ),
+  });
+
+  add({
+    id: "fiz12-kavram-tork", topic: "tork", grade: 12, level: 1,
+    bank: [
+      V(T("Ağır bir kapıyı en küçük kuvvetle açmak için kuvvet nereye ve nasıl uygulanmalıdır?", "To open a heavy door with the smallest possible force, where and how should the force be applied?", "Wo und wie muss man die Kraft ansetzen, um eine schwere Tür mit möglichst kleiner Kraft zu öffnen?"),
+        T("Menteşeden en uzak noktaya, kapı yüzeyine dik olarak", "At the point farthest from the hinge, perpendicular to the door", "Am weitesten vom Scharnier entfernt, senkrecht zur Tür"),
+        [T("Menteşenin hemen yanına, kapıya dik olarak", "Right next to the hinge, perpendicular to the door", "Direkt neben dem Scharnier, senkrecht zur Tür"), T("Menteşeden en uzak noktaya, kapı yüzeyine paralel olarak", "At the point farthest from the hinge, parallel to the door", "Am weitesten vom Scharnier entfernt, parallel zur Tür"), T("Kapının ortasına, menteşeye doğru", "At the middle of the door, towards the hinge", "In der Türmitte, zum Scharnier hin"), T("Nereye uygulandığı önemli değildir, yalnızca büyüklüğü önemlidir", "It does not matter where; only the size of the force matters", "Der Angriffspunkt ist egal, nur der Betrag zählt")],
+        T("Tork τ = F·d·sin θ'dır. Gereken torku en küçük kuvvetle elde etmek için d (menteşeye uzaklık) en büyük, sin θ ise 1 olmalıdır; yani kuvvet en uzak noktaya ve kapıya dik uygulanır. Kapıya paralel kuvvet menteşeden geçtiği için tork oluşturmaz.",
+          "Torque is τ = F·d·sin θ. To get the required torque with the smallest force, d (distance from the hinge) must be largest and sin θ = 1, so push at the farthest point, perpendicular to the door. A force parallel to the door points through the hinge and produces no torque.",
+          "Das Drehmoment ist M = F·d·sin θ. Für das nötige Drehmoment mit kleinster Kraft muss d (Abstand vom Scharnier) maximal und sin θ = 1 sein: also am weitesten entfernt und senkrecht zur Tür drücken. Eine Kraft parallel zur Tür zeigt durch das Scharnier und erzeugt kein Drehmoment.")),
+      V(T("Bir cismin dengede (durgun) kalabilmesi için hangi koşullar birlikte sağlanmalıdır?", "Which conditions must hold together for an object to stay in equilibrium (at rest)?", "Welche Bedingungen müssen zusammen erfüllt sein, damit ein Körper im Gleichgewicht (in Ruhe) bleibt?"),
+        T("Cisme etki eden net kuvvet de net tork da sıfır olmalıdır", "Both the net force and the net torque on it must be zero", "Sowohl die resultierende Kraft als auch das resultierende Drehmoment müssen null sein"),
+        [T("Yalnızca net kuvvet sıfır olmalıdır", "Only the net force must be zero", "Nur die resultierende Kraft muss null sein"), T("Yalnızca net tork sıfır olmalıdır", "Only the net torque must be zero", "Nur das resultierende Drehmoment muss null sein"), T("Cisme hiç kuvvet etki etmemelidir", "No force may act on it at all", "Es darf überhaupt keine Kraft wirken"), T("Bütün kuvvetler aynı noktaya uygulanmalıdır", "All forces must act at the same point", "Alle Kräfte müssen im selben Punkt angreifen")],
+        T("Net kuvvet sıfır olsa bile kuvvetler farklı noktalara uygulanmışsa (kuvvet çifti) cisim döner; net tork sıfır olsa bile net kuvvet varsa cisim öteleme hareketi yapar. Durgun denge için ikisi birden sıfır olmalıdır. Dengedeki cisme kuvvet etki edebilir; önemli olan kuvvetlerin ve torkların birbirini dengelemesidir.",
+          "Even with zero net force, forces acting at different points (a couple) make the object rotate; even with zero net torque, a net force makes it accelerate. For static equilibrium both must be zero. Forces can act on an object in equilibrium; what matters is that forces and torques cancel.",
+          "Auch bei verschwindender resultierender Kraft dreht sich der Körper, wenn die Kräfte an verschiedenen Punkten angreifen (Kräftepaar); auch bei verschwindendem Drehmoment beschleunigt eine resultierende Kraft ihn. Für das Gleichgewicht müssen beide null sein. Kräfte dürfen wirken, sie müssen sich nur aufheben.")),
+      V(T("Bir kuvvetin bir dönme eksenine göre torku hangi durumda sıfırdır?", "When is the torque of a force about an axis of rotation zero?", "Wann ist das Drehmoment einer Kraft bezüglich einer Drehachse null?"),
+        T("Kuvvetin doğrultusu dönme ekseninden geçtiğinde", "When the line of action of the force passes through the axis", "Wenn die Wirkungslinie der Kraft durch die Achse geht"),
+        [T("Kuvvet kola dik uygulandığında", "When the force is perpendicular to the lever arm", "Wenn die Kraft senkrecht zum Hebelarm wirkt"), T("Kuvvet çok büyük olduğunda", "When the force is very large", "Wenn die Kraft sehr groß ist"), T("Kuvvet eksenden en uzak noktaya uygulandığında", "When the force acts at the point farthest from the axis", "Wenn die Kraft am weitesten von der Achse angreift"), T("Cisim hareket hâlindeyken", "When the object is moving", "Wenn sich der Körper bewegt")],
+        T("Tork, kuvvet ile kuvvetin doğrultusunun eksene olan dik uzaklığının çarpımıdır. Kuvvetin doğrultusu eksenden geçiyorsa bu dik uzaklık sıfırdır, tork da sıfır olur. Kola dik kuvvet ise en büyük torku verir.",
+          "Torque is the force times the perpendicular distance from the axis to its line of action. If the line of action passes through the axis, this distance is zero and so is the torque. A force perpendicular to the arm gives the largest torque.",
+          "Das Drehmoment ist Kraft mal senkrechter Abstand der Wirkungslinie von der Achse. Geht die Wirkungslinie durch die Achse, ist dieser Abstand und damit das Drehmoment null. Eine Kraft senkrecht zum Hebelarm liefert das größte Drehmoment.")),
+    ],
+  });
+
+  QB.solve({
+    "fiz11-manyetik-alan-tel": {
+      tr: ["Uzun düz telin manyetik alanı B = 2·10⁻⁷ · I / d (tesla); d metre cinsinden yazılmalıdır: d = {d} cm = {=d/100} m.", "B = 2·10⁻⁷ · {I} / {=d/100} = {=20*I/d:2}·10⁻⁶ T.", "B = {B:2} μT. (Uzaklık iki katına çıkarsa alan yarıya iner.)"],
+      en: ["The field of a long straight wire is B = 2·10⁻⁷ · I / d (tesla) with d in metres: d = {d} cm = {=d/100} m.", "B = 2·10⁻⁷ · {I} / {=d/100} = {=20*I/d:2}·10⁻⁶ T.", "B = {B:2} μT. (Doubling the distance halves the field.)"],
+      de: ["Für einen langen geraden Draht gilt B = 2·10⁻⁷ · I / d (Tesla), d in Metern: d = {d} cm = {=d/100} m.", "B = 2·10⁻⁷ · {I} / {=d/100} = {=20*I/d:2}·10⁻⁶ T.", "B = {B:2} μT. (Doppelter Abstand → halbe Flussdichte.)"],
+    },
+    "fiz11-manyetik-alfa-proton-yaricap": {
+      tr: ["Manyetik kuvvet merkezcil kuvveti sağlar: q·v·B = m·v² / r → r = m·v / (q·B) = p / (q·B).", "{if:c == 1|Sürat aynı: r ∝ m / q; r<sub>α</sub> / r<sub>p</sub> = 4 / 2 = 2.|{if:c == 2|Momentum aynı: r ∝ 1 / q; r<sub>α</sub> / r<sub>p</sub> = 1 / 2.|Kinetik enerji aynı: p = √(2·m·E) olduğundan r ∝ √m / q; r<sub>α</sub> / r<sub>p</sub> = √4 / 2 = 1.}}", "r<sub>α</sub> = {ra} cm."],
+      en: ["The magnetic force provides the centripetal force: q·v·B = m·v² / r → r = m·v / (q·B) = p / (q·B).", "{if:c == 1|Same speed: r ∝ m / q; r<sub>α</sub> / r<sub>p</sub> = 4 / 2 = 2.|{if:c == 2|Same momentum: r ∝ 1 / q; r<sub>α</sub> / r<sub>p</sub> = 1 / 2.|Same kinetic energy: p = √(2·m·E), so r ∝ √m / q; r<sub>α</sub> / r<sub>p</sub> = √4 / 2 = 1.}}", "r<sub>α</sub> = {ra} cm."],
+      de: ["Die Lorentzkraft liefert die Zentripetalkraft: q·v·B = m·v² / r → r = m·v / (q·B) = p / (q·B).", "{if:c == 1|Gleiche Geschwindigkeit: r ∝ m / q; r<sub>α</sub> / r<sub>p</sub> = 4 / 2 = 2.|{if:c == 2|Gleicher Impuls: r ∝ 1 / q; r<sub>α</sub> / r<sub>p</sub> = 1 / 2.|Gleiche kinetische Energie: p = √(2·m·E), also r ∝ √m / q; r<sub>α</sub> / r<sub>p</sub> = √4 / 2 = 1.}}", "r<sub>α</sub> = {ra} cm."],
+    },
+    "fiz11-paralel-tel-yargi": {
+      tr: ["Aynı yönlü akım taşıyan paralel teller birbirini çeker, zıt yönlü akım taşıyanlar iter. Akımlar {if:same|aynı|zıt} yönlü olduğundan teller birbirini {if:same|çeker|iter} → I. yargı {if:s1 == same|doğru|yanlış}.", "Teller arasındaki kuvvetler etki–tepki çiftidir (Newton'ın 3. yasası); akımlar farklı olsa da büyüklükleri eşittir → II. yargı {if:s2|doğru|yanlış}.", "Birim uzunluk başına kuvvet F / ℓ = 2·10⁻⁷ · I<sub>K</sub>·I<sub>L</sub> / d; akımlardan biri iki katına çıkarsa kuvvet de iki katına çıkar → III. yargı {if:s3|doğru|yanlış}."],
+      en: ["Parallel wires with currents in the same direction attract, with opposite currents they repel. The currents are in {if:same|the same|opposite} directions, so the wires {if:same|attract|repel} → statement I is {if:s1 == same|true|false}.", "The forces between the wires form an action–reaction pair (Newton's 3rd law); they are equal even if the currents differ → statement II is {if:s2|true|false}.", "Force per unit length F / ℓ = 2·10⁻⁷ · I<sub>K</sub>·I<sub>L</sub> / d; doubling one current doubles the force → statement III is {if:s3|true|false}."],
+      de: ["Parallele Drähte mit gleichgerichteten Strömen ziehen sich an, mit entgegengesetzten stoßen sie sich ab. Die Ströme sind {if:same|gleich|entgegengesetzt} gerichtet, die Drähte {if:same|ziehen sich an|stoßen sich ab} → Aussage I ist {if:s1 == same|richtig|falsch}.", "Die Kräfte zwischen den Drähten bilden ein Wechselwirkungspaar (3. newtonsches Gesetz); sie sind auch bei verschiedenen Strömen gleich groß → Aussage II ist {if:s2|richtig|falsch}.", "Kraft pro Länge F / ℓ = 2·10⁻⁷ · I<sub>K</sub>·I<sub>L</sub> / d; verdoppelt man einen Strom, verdoppelt sich die Kraft → Aussage III ist {if:s3|richtig|falsch}."],
+    },
+    "fiz11-induksiyon-faraday": {
+      tr: ["Bir sarımdan geçen manyetik akı Φ = B·A; akı değişimi ΔΦ = (B<sub>2</sub> − B<sub>1</sub>)·A = ({B2} − {B1}) · {A} = {=(B2-B1)*A:4} Wb.", "Faraday yasası: ε = N·ΔΦ / Δt (Lenz yasası emk'nin yönünü belirler, büyüklüğünü değiştirmez).", "ε = {N} · {=(B2-B1)*A:4} / {dt} = {e:2} V."],
+      en: ["Flux through one turn Φ = B·A; change of flux ΔΦ = (B<sub>2</sub> − B<sub>1</sub>)·A = ({B2} − {B1}) · {A} = {=(B2-B1)*A:4} Wb.", "Faraday's law: ε = N·ΔΦ / Δt (Lenz's law gives the direction, not the size).", "ε = {N} · {=(B2-B1)*A:4} / {dt} = {e:2} V."],
+      de: ["Fluss durch eine Windung Φ = B·A; Flussänderung ΔΦ = (B<sub>2</sub> − B<sub>1</sub>)·A = ({B2} − {B1}) · {A} = {=(B2-B1)*A:4} Wb.", "Induktionsgesetz: U<sub>ind</sub> = N·ΔΦ / Δt (die lenzsche Regel bestimmt die Richtung, nicht den Betrag).", "U<sub>ind</sub> = {N} · {=(B2-B1)*A:4} / {dt} = {e:2} V."],
+    },
+    "fiz11-transformator-akim": {
+      tr: ["Sekonder gerilim: V<sub>s</sub> = V<sub>p</sub> · N<sub>s</sub> / N<sub>p</sub> = {Vp} · {Ns} / {Np} = {Vs} V.", "Sekonder akım: I<sub>s</sub> = V<sub>s</sub> / R = {Vs} / {R} = {=Vs/R:3} A.", "İdeal transformatörde güç korunur: V<sub>p</sub>·I<sub>p</sub> = V<sub>s</sub>·I<sub>s</sub> → I<sub>p</sub> = {Vs} · {=Vs/R:3} / {Vp} = {Ip:3} A. (Gerilimi düşüren transformatör akımı artırır; bu yüzden I<sub>p</sub> < I<sub>s</sub>.)"],
+      en: ["Secondary voltage: V<sub>s</sub> = V<sub>p</sub> · N<sub>s</sub> / N<sub>p</sub> = {Vp} · {Ns} / {Np} = {Vs} V.", "Secondary current: I<sub>s</sub> = V<sub>s</sub> / R = {Vs} / {R} = {=Vs/R:3} A.", "An ideal transformer conserves power: V<sub>p</sub>·I<sub>p</sub> = V<sub>s</sub>·I<sub>s</sub> → I<sub>p</sub> = {Vs} · {=Vs/R:3} / {Vp} = {Ip:3} A. (A step-down transformer increases the current, so I<sub>p</sub> < I<sub>s</sub>.)"],
+      de: ["Sekundärspannung: U<sub>s</sub> = U<sub>p</sub> · N<sub>s</sub> / N<sub>p</sub> = {Vp} · {Ns} / {Np} = {Vs} V.", "Sekundärstrom: I<sub>s</sub> = U<sub>s</sub> / R = {Vs} / {R} = {=Vs/R:3} A.", "Beim idealen Transformator bleibt die Leistung erhalten: U<sub>p</sub>·I<sub>p</sub> = U<sub>s</sub>·I<sub>s</sub> → I<sub>p</sub> = {Vs} · {=Vs/R:3} / {Vp} = {Ip:3} A. (Ein Abwärtstransformator erhöht den Strom, also I<sub>p</sub> < I<sub>s</sub>.)"],
+    },
+    "fiz9-kaldirma-disarida-kalan": {
+      tr: ["Yüzen cisimde kaldırma kuvveti ağırlığa eşittir: V<sub>batan</sub>·d<sub>sıvı</sub>·g = V·d<sub>cisim</sub>·g.", "V<sub>batan</sub> / V = d<sub>cisim</sub> / d<sub>sıvı</sub> = {dc} / {d} → hacmin %{=100*dc/d:2} kadarı sıvının içindedir.", "Dışarıda kalan kısım: %100 − %{=100*dc/d:2} = %{p:2}."],
+      en: ["For a floating object the buoyant force equals the weight: V<sub>sub</sub>·ρ<sub>liquid</sub>·g = V·ρ<sub>object</sub>·g.", "V<sub>sub</sub> / V = ρ<sub>object</sub> / ρ<sub>liquid</sub> = {dc} / {d} → {=100*dc/d:2}% of the volume is under the surface.", "Part above the surface: 100% − {=100*dc/d:2}% = {p:2}%."],
+      de: ["Beim Schwimmen ist die Auftriebskraft gleich der Gewichtskraft: V<sub>ein</sub>·ρ<sub>Fl</sub>·g = V·ρ<sub>K</sub>·g.", "V<sub>ein</sub> / V = ρ<sub>K</sub> / ρ<sub>Fl</sub> = {dc} / {d} → {=100*dc/d:2} % des Volumens sind eingetaucht.", "Herausragender Teil: 100 % − {=100*dc/d:2} % = {p:2} %."],
+    },
+    "fiz9-kaldirma-ip-gerilme": {
+      tr: ["Cisme yukarı yönde kaldırma kuvveti, aşağı yönde ağırlık ve ip gerilmesi etki eder; denge: F<sub>k</sub> = G + T.", "F<sub>k</sub>: cismin yerini aldığı {=Vc*d} g sıvının ağırlığı = {=Vc*d/100:2} N; G: {=Vc*dc} g kütlenin ağırlığı = {=Vc*dc/100:2} N.", "T = F<sub>k</sub> − G = {=Vc*d/100:2} − {=Vc*dc/100:2} = {Tn:2} N."],
+      en: ["The buoyant force acts upwards, the weight and the tension downwards; equilibrium: F<sub>b</sub> = W + T.", "F<sub>b</sub>: weight of the displaced {=Vc*d} g of liquid = {=Vc*d/100:2} N; W: weight of {=Vc*dc} g = {=Vc*dc/100:2} N.", "T = F<sub>b</sub> − W = {=Vc*d/100:2} − {=Vc*dc/100:2} = {Tn:2} N."],
+      de: ["Nach oben wirkt die Auftriebskraft, nach unten Gewichtskraft und Fadenkraft; Gleichgewicht: F<sub>A</sub> = F<sub>G</sub> + T.", "F<sub>A</sub>: Gewichtskraft der verdrängten {=Vc*d} g Flüssigkeit = {=Vc*d/100:2} N; F<sub>G</sub>: Gewichtskraft von {=Vc*dc} g = {=Vc*dc/100:2} N.", "T = F<sub>A</sub> − F<sub>G</sub> = {=Vc*d/100:2} − {=Vc*dc/100:2} = {Tn:2} N."],
+    },
+    "fiz9-kaldirma-balon": {
+      tr: ["Balona etki eden kaldırma kuvveti, yerini aldığı havanın ağırlığıdır: F<sub>k</sub> = V·d<sub>hava</sub>·g = {Vb} · 1,3 · 10 = {=Vb*13:1} N.", "Asılı kalma koşulu: F<sub>k</sub> = (m<sub>helyum</sub> + m<sub>zar</sub> + m<sub>yük</sub>)·g; helyumun kütlesi {Vb} · 0,2 = {=Vb*0.2:1} kg.", "m<sub>yük</sub> = {Vb} · 1,3 − {=Vb*0.2:1} − {mb} = {ml:1} kg. (Sık hata: helyumun kütlesini unutmak.)"],
+      en: ["The buoyant force on the balloon is the weight of the displaced air: F<sub>b</sub> = V·ρ<sub>air</sub>·g = {Vb} · 1.3 · 10 = {=Vb*13:1} N.", "Hovering: F<sub>b</sub> = (m<sub>helium</sub> + m<sub>skin</sub> + m<sub>load</sub>)·g; the helium has a mass of {Vb} · 0.2 = {=Vb*0.2:1} kg.", "m<sub>load</sub> = {Vb} · 1.3 − {=Vb*0.2:1} − {mb} = {ml:1} kg. (Common mistake: forgetting the mass of the helium.)"],
+      de: ["Die Auftriebskraft ist die Gewichtskraft der verdrängten Luft: F<sub>A</sub> = V·ρ<sub>Luft</sub>·g = {Vb} · 1,3 · 10 = {=Vb*13:1} N.", "Schweben: F<sub>A</sub> = (m<sub>Helium</sub> + m<sub>Hülle</sub> + m<sub>Last</sub>)·g; das Helium hat die Masse {Vb} · 0,2 = {=Vb*0.2:1} kg.", "m<sub>Last</sub> = {Vb} · 1,3 − {=Vb*0.2:1} − {mb} = {ml:1} kg. (Häufiger Fehler: die Masse des Heliums vergessen.)"],
+    },
+    "fiz9-kaldirma-siralama": {
+      tr: ["Yüzen ya da askıda kalan cisimde F<sub>k</sub> = ağırlık = V·d<sub>cisim</sub>·g; batan cisimde F<sub>k</sub> = V·d<sub>sıvı</sub>·g (cismin tamamı sıvının içindedir).", "Hacimler eşit olduğundan F<sub>k</sub>, d<sub>cisim</sub> ile d<sub>sıvı</sub> değerlerinden küçük olanıyla orantılıdır: K → {=min(dK,dS)}, L → {=min(dL,dS)}, M → {=min(dM,dS)}.", "Kaldırma kuvvetleri bu değerlere göre sıralanır; sıvıdan yoğun olan (batan) cisimlerin hepsinde kaldırma kuvveti eşittir."],
+      en: ["For a floating or suspended object F<sub>b</sub> = weight = V·ρ<sub>object</sub>·g; for a sunk object F<sub>b</sub> = V·ρ<sub>liquid</sub>·g (it is completely submerged).", "The volumes are equal, so F<sub>b</sub> is proportional to the smaller of ρ<sub>object</sub> and ρ<sub>liquid</sub>: K → {=min(dK,dS)}, L → {=min(dL,dS)}, M → {=min(dM,dS)}.", "The buoyant forces follow these values; all objects denser than the liquid (sunk) feel the same buoyant force."],
+      de: ["Beim Schwimmen oder Schweben ist F<sub>A</sub> = Gewichtskraft = V·ρ<sub>K</sub>·g; beim Sinken ist F<sub>A</sub> = V·ρ<sub>Fl</sub>·g (vollständig eingetaucht).", "Bei gleichen Volumina ist F<sub>A</sub> proportional zum kleineren der Werte ρ<sub>K</sub> und ρ<sub>Fl</sub>: K → {=min(dK,dS)}, L → {=min(dL,dS)}, M → {=min(dM,dS)}.", "Die Auftriebskräfte folgen diesen Werten; alle Körper, die dichter als die Flüssigkeit sind (sinken), erfahren denselben Auftrieb."],
+    },
+    "fiz9-kaldirma-sivi-ozkutle": {
+      tr: ["Dinamometredeki azalma kaldırma kuvvetidir: suda F<sub>su</sub> = {G} − {G1} = {Lw} N, X sıvısında F<sub>X</sub> = {G} − {G2} = {=Lw*dl:2} N.", "Taşın hacmi iki sıvıda da aynıdır; F<sub>k</sub> = V·d·g olduğundan kaldırma kuvvetleri özkütlelerle orantılıdır: d<sub>X</sub> / d<sub>su</sub> = F<sub>X</sub> / F<sub>su</sub>.", "d<sub>X</sub> = 1 · {=Lw*dl:2} / {Lw} = {dl} g/cm³."],
+      en: ["The drop in the reading is the buoyant force: in water F<sub>w</sub> = {G} − {G1} = {Lw} N, in liquid X F<sub>X</sub> = {G} − {G2} = {=Lw*dl:2} N.", "The stone has the same volume in both liquids; since F<sub>b</sub> = V·ρ·g, the buoyant forces are proportional to the densities: ρ<sub>X</sub> / ρ<sub>water</sub> = F<sub>X</sub> / F<sub>w</sub>.", "ρ<sub>X</sub> = 1 · {=Lw*dl:2} / {Lw} = {dl} g/cm³."],
+      de: ["Die Abnahme der Anzeige ist die Auftriebskraft: in Wasser F<sub>W</sub> = {G} − {G1} = {Lw} N, in X F<sub>X</sub> = {G} − {G2} = {=Lw*dl:2} N.", "Das Volumen des Steins ist in beiden Flüssigkeiten gleich; wegen F<sub>A</sub> = V·ρ·g sind die Auftriebskräfte proportional zu den Dichten: ρ<sub>X</sub> / ρ<sub>Wasser</sub> = F<sub>X</sub> / F<sub>W</sub>.", "ρ<sub>X</sub> = 1 · {=Lw*dl:2} / {Lw} = {dl} g/cm³."],
+    },
+    "fiz12-esik-dalga-boyu": {
+      tr: ["Fotoelektrik olay için foton enerjisi en az bağlanma enerjisi kadar olmalıdır: h·c / λ ≥ W<sub>0</sub>.", "Foton enerjisi dalga boyuyla ters orantılıdır; en büyük (eşik) dalga boyu λ<sub>0</sub> = h·c / W<sub>0</sub>.", "λ<sub>0</sub> = 1240 / {W0} = {lam:1} nm. Daha uzun dalga boylu ışık, şiddeti ne olursa olsun elektron koparamaz."],
+      en: ["For the photoelectric effect the photon energy must be at least the work function: h·c / λ ≥ W<sub>0</sub>.", "Photon energy is inversely proportional to wavelength; the longest (threshold) wavelength is λ<sub>0</sub> = h·c / W<sub>0</sub>.", "λ<sub>0</sub> = 1240 / {W0} = {lam:1} nm. Longer wavelengths cannot eject electrons, however intense the light."],
+      de: ["Für den Photoeffekt muss die Photonenenergie mindestens die Austrittsarbeit sein: h·c / λ ≥ W<sub>A</sub>.", "Die Photonenenergie ist umgekehrt proportional zur Wellenlänge; die größte (Grenz-)Wellenlänge ist λ<sub>0</sub> = h·c / W<sub>A</sub>.", "λ<sub>0</sub> = 1240 / {W0} = {lam:1} nm. Längere Wellenlängen lösen unabhängig von der Intensität keine Elektronen aus."],
+    },
+    "fiz12-durdurma-gerilimi": {
+      tr: ["Foton enerjisi: E = h·c / λ = 1240 / {lam} = {=1240/lam:2} eV.", "En hızlı fotoelektronun kinetik enerjisi: E<sub>k,maks</sub> = E − W<sub>0</sub> = {=1240/lam:2} − {W0} = {Vd:2} eV.", "Durdurma gerilimi: e·V<sub>d</sub> = E<sub>k,maks</sub> → V<sub>d</sub> = {Vd:2} V (eV cinsinden enerji, volt cinsinden gerilime sayıca eşittir)."],
+      en: ["Photon energy: E = h·c / λ = 1240 / {lam} = {=1240/lam:2} eV.", "Kinetic energy of the fastest photoelectron: E<sub>k,max</sub> = E − W<sub>0</sub> = {=1240/lam:2} − {W0} = {Vd:2} eV.", "Stopping voltage: e·V<sub>s</sub> = E<sub>k,max</sub> → V<sub>s</sub> = {Vd:2} V (an energy in eV equals the voltage in volts numerically)."],
+      de: ["Photonenenergie: E = h·c / λ = 1240 / {lam} = {=1240/lam:2} eV.", "Kinetische Energie der schnellsten Photoelektronen: E<sub>kin,max</sub> = E − W<sub>A</sub> = {=1240/lam:2} − {W0} = {Vd:2} eV.", "Gegenspannung: e·U = E<sub>kin,max</sub> → U = {Vd:2} V (eine Energie in eV entspricht zahlenmäßig der Spannung in Volt)."],
+    },
+    "fiz12-fotoelektrik-grafik-yargi": {
+      tr: ["Einstein bağıntısı: E<sub>k,maks</sub> = h·f − h·f<sub>0</sub>. Grafik eğimi h (Planck sabiti) olan bir doğrudur; eğim bütün metaller için aynıdır → I. yargı {if:s1|doğru|yanlış}.", "Bağlanma enerjisi W<sub>0</sub> = h·f<sub>0</sub>; eşik frekansı büyük olan metalin bağlanma enerjisi büyüktür (K: {fK}, L: {fL}) → II. yargı {if:s2|{if:fK > fL|doğru|yanlış}|{if:fL > fK|doğru|yanlış}}.", "Işık, frekansı metalin eşik frekansından büyükse elektron koparır: {if:s3|K için {f} ile {fK}|L için {f} ile {fL}} karşılaştırılır → III. yargı {if:s3|{if:f > fK|doğru|yanlış}|{if:f > fL|doğru|yanlış}}."],
+      en: ["Einstein's relation: E<sub>k,max</sub> = h·f − h·f<sub>0</sub>. The graph is a straight line with slope h (Planck's constant), the same for every metal → statement I is {if:s1|true|false}.", "Work function W<sub>0</sub> = h·f<sub>0</sub>; the metal with the higher threshold frequency has the larger work function (K: {fK}, L: {fL}) → statement II is {if:s2|{if:fK > fL|true|false}|{if:fL > fK|true|false}}.", "Light ejects electrons if its frequency exceeds the threshold: compare {if:s3|{f} with {fK} for K|{f} with {fL} for L} → statement III is {if:s3|{if:f > fK|true|false}|{if:f > fL|true|false}}."],
+      de: ["Einstein-Gleichung: E<sub>kin,max</sub> = h·f − h·f<sub>0</sub>. Der Graph ist eine Gerade mit der Steigung h (Planck-Konstante), für alle Metalle gleich → Aussage I ist {if:s1|richtig|falsch}.", "Austrittsarbeit W<sub>A</sub> = h·f<sub>0</sub>; das Metall mit der höheren Grenzfrequenz hat die größere Austrittsarbeit (K: {fK}, L: {fL}) → Aussage II ist {if:s2|{if:fK > fL|richtig|falsch}|{if:fL > fK|richtig|falsch}}.", "Licht löst Elektronen aus, wenn seine Frequenz über der Grenzfrequenz liegt: {if:s3|für K {f} mit {fK}|für L {f} mit {fL}} vergleichen → Aussage III ist {if:s3|{if:f > fK|richtig|falsch}|{if:f > fL|richtig|falsch}}."],
+    },
+    "fiz12-foton-sayisi": {
+      tr: ["Bir fotonun enerjisi: E = h·c / λ = 1240 / {lam} = {E:2} eV = {E:2} · 1,6·10⁻¹⁹ J = {=E*1.6:2}·10⁻¹⁹ J.", "Lazer bir saniyede {P} mW · 1 s = {P}·10⁻³ J enerji yayar.", "Foton sayısı: n = {P}·10⁻³ / ({=E*1.6:2}·10⁻¹⁹) = {n15:3} × 10¹⁵."],
+      en: ["Energy of one photon: E = h·c / λ = 1240 / {lam} = {E:2} eV = {E:2} · 1.6·10⁻¹⁹ J = {=E*1.6:2}·10⁻¹⁹ J.", "In one second the laser emits {P} mW · 1 s = {P}·10⁻³ J.", "Number of photons: n = {P}·10⁻³ / ({=E*1.6:2}·10⁻¹⁹) = {n15:3} × 10¹⁵."],
+      de: ["Energie eines Photons: E = h·c / λ = 1240 / {lam} = {E:2} eV = {E:2} · 1,6·10⁻¹⁹ J = {=E*1.6:2}·10⁻¹⁹ J.", "In einer Sekunde sendet der Laser {P} mW · 1 s = {P}·10⁻³ J aus.", "Anzahl der Photonen: n = {P}·10⁻³ / ({=E*1.6:2}·10⁻¹⁹) = {n15:3} × 10¹⁵."],
+    },
+    "fiz12-foton-enerji-siralama": {
+      tr: ["Enerjileri aynı birimde (eV) karşılaştırmak için E = h·c / λ kullanılır.", "E<sub>K</sub> = 1240 / {lK} = {=1240/lK:2} eV; E<sub>L</sub> = {EL} eV.", "M için önce dalga boyu: λ<sub>M</sub> = c / f = 3·10⁸ / ({fM}·10¹⁴) m = {=3000/fM:1} nm → E<sub>M</sub> = {=1240*fM/3000:2} eV. Enerjiler bu değerlere göre sıralanır."],
+      en: ["To compare the energies in the same unit (eV), use E = h·c / λ.", "E<sub>K</sub> = 1240 / {lK} = {=1240/lK:2} eV; E<sub>L</sub> = {EL} eV.", "For M first the wavelength: λ<sub>M</sub> = c / f = 3·10⁸ / ({fM}·10¹⁴) m = {=3000/fM:1} nm → E<sub>M</sub> = {=1240*fM/3000:2} eV. Order the energies by these values."],
+      de: ["Um die Energien in derselben Einheit (eV) zu vergleichen, verwendet man E = h·c / λ.", "E<sub>K</sub> = 1240 / {lK} = {=1240/lK:2} eV; E<sub>L</sub> = {EL} eV.", "Für M zuerst die Wellenlänge: λ<sub>M</sub> = c / f = 3·10⁸ / ({fM}·10¹⁴) m = {=3000/fM:1} nm → E<sub>M</sub> = {=1240*fM/3000:2} eV. Die Energien werden nach diesen Werten geordnet."],
+    },
+    "fiz12-tork-cubuk-ip": {
+      tr: ["Torkları menteşeye göre alalım; menteşedeki tepki kuvvetinin bu noktaya göre torku sıfırdır.", "Saat yönündeki torklar: çubuğun ağırlığı (orta noktada) {P} · {=L/2} = {=P*L/2} N·m, yük {W} · {x} = {=W*x} N·m. Ters yöndeki tork: T · {L}.", "Denge: T · {L} = {=P*L/2} + {=W*x} → T = {Tn:2} N."],
+      en: ["Take torques about the hinge; the hinge force has zero torque about this point.", "Clockwise torques: rod weight (at the middle) {P} · {=L/2} = {=P*L/2} N·m, load {W} · {x} = {=W*x} N·m. Anticlockwise torque: T · {L}.", "Equilibrium: T · {L} = {=P*L/2} + {=W*x} → T = {Tn:2} N."],
+      de: ["Drehmomente bezüglich des Scharniers; die Scharnierkraft hat dort kein Drehmoment.", "Im Uhrzeigersinn: Gewichtskraft des Stabs (in der Mitte) {P} · {=L/2} = {=P*L/2} N·m, Last {W} · {x} = {=W*x} N·m. Gegen den Uhrzeigersinn: T · {L}.", "Gleichgewicht: T · {L} = {=P*L/2} + {=W*x} → T = {Tn:2} N."],
+    },
+    "fiz12-tork-tahta-devrilme": {
+      tr: ["Devrilme eşiğinde soldaki destek tahtadan ayrılır (tepki kuvveti sıfır olur) ve tahta sağdaki desteğin çevresinde dönmeye başlar. Torkları sağdaki desteğe göre alalım.", "Tahtanın ağırlık merkezi ortasındadır; sağdaki destekten uzaklığı ({L} − {a}) − {=L/2} = {=L/2-a} m. Çocuk destekten y kadar ötede olsun.", "Sınır durumu: {W} · y = {P} · {=L/2-a} → y = {y:2} m. (y < {a} m olduğundan çocuk tahtanın ucuna varmadan tahta devrilir.)"],
+      en: ["At the tipping point the left support loses contact (its force becomes zero) and the plank starts to turn about the right support. Take torques about the right support.", "The plank's centre of gravity is at its middle, ({L} − {a}) − {=L/2} = {=L/2-a} m from the right support. Let the child be y beyond the support.", "Limit: {W} · y = {P} · {=L/2-a} → y = {y:2} m. (Since y < {a} m, the plank tips before the child reaches the end.)"],
+      de: ["An der Kippgrenze hebt das Brett von der linken Stütze ab (deren Kraft wird null) und dreht sich um die rechte Stütze. Drehmomente bezüglich der rechten Stütze.", "Der Schwerpunkt des Bretts liegt in der Mitte, ({L} − {a}) − {=L/2} = {=L/2-a} m von der rechten Stütze. Das Kind stehe y hinter der Stütze.", "Grenzfall: {W} · y = {P} · {=L/2-a} → y = {y:2} m. (Da y < {a} m, kippt das Brett, bevor das Kind das Ende erreicht.)"],
+    },
+    "fiz12-tork-acili-kuvvet": {
+      tr: ["Tork, kuvvetin kapı yüzeyine dik bileşeni ile dönme eksenine uzaklığın çarpımıdır: τ = F·d·sin θ.", "Dik bileşen: F<sub>⊥</sub> = {F} · sin {ang}° = {=F*if(ang==90,1,if(ang==37,0.6,0.8))} N (kapıya paralel bileşen menteşeden geçer, kapıyı döndürmez).", "τ = {=F*if(ang==90,1,if(ang==37,0.6,0.8))} · {d} = {tau:2} N·m."],
+      en: ["Torque is the component of the force perpendicular to the door times the distance from the axis: τ = F·d·sin θ.", "Perpendicular component: F<sub>⊥</sub> = {F} · sin {ang}° = {=F*if(ang==90,1,if(ang==37,0.6,0.8))} N (the component parallel to the door points through the hinge and does not turn it).", "τ = {=F*if(ang==90,1,if(ang==37,0.6,0.8))} · {d} = {tau:2} N·m."],
+      de: ["Das Drehmoment ist die zur Türfläche senkrechte Kraftkomponente mal Abstand zur Achse: M = F·d·sin θ.", "Senkrechte Komponente: F<sub>⊥</sub> = {F} · sin {ang}° = {=F*if(ang==90,1,if(ang==37,0.6,0.8))} N (die zur Tür parallele Komponente zeigt durch das Scharnier und dreht nicht).", "M = {=F*if(ang==90,1,if(ang==37,0.6,0.8))} · {d} = {tau:2} N·m."],
+    },
+    "fiz12-tork-siralama": {
+      tr: ["Tork τ = F·d·sin θ; θ kuvvet ile anahtar arasındaki açıdır (sin 90° = 1, sin 30° = 0,5).", "τ<sub>K</sub> = {FK} · {dK} · {sK} = {=FK*dK*sK} N·cm; τ<sub>L</sub> = {FL} · {dL} · {sL} = {=FL*dL*sL} N·cm; τ<sub>M</sub> = {FM} · {dM} · {sM} = {=FM*dM*sM} N·cm.", "Torklar bu değerlere göre büyükten küçüğe sıralanır (eşit olanlar = ile gösterilir)."],
+      en: ["Torque τ = F·d·sin θ, where θ is the angle between force and wrench (sin 90° = 1, sin 30° = 0.5).", "τ<sub>K</sub> = {FK} · {dK} · {sK} = {=FK*dK*sK} N·cm; τ<sub>L</sub> = {FL} · {dL} · {sL} = {=FL*dL*sL} N·cm; τ<sub>M</sub> = {FM} · {dM} · {sM} = {=FM*dM*sM} N·cm.", "Order the torques from largest to smallest by these values (equal ones joined with =)."],
+      de: ["Drehmoment M = F·d·sin θ; θ ist der Winkel zwischen Kraft und Schlüssel (sin 90° = 1, sin 30° = 0,5).", "M<sub>K</sub> = {FK} · {dK} · {sK} = {=FK*dK*sK} N·cm; M<sub>L</sub> = {FL} · {dL} · {sL} = {=FL*dL*sL} N·cm; M<sub>M</sub> = {FM} · {dM} · {sM} = {=FM*dM*sM} N·cm.", "Die Drehmomente werden nach diesen Werten vom größten zum kleinsten geordnet (gleiche mit =)."],
+    },
+  });
+})();

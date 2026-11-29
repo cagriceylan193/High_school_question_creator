@@ -264,6 +264,43 @@ const SOLVERS = {
       return { K: R(s.tK), L: R(s.tL), M: R(s.tM) };
     },
   },
+  // --- ek şablonlar 2: manyetizma, kaldırma kuvveti, modern fizik, tork ---
+  "fiz11-manyetik-alan-tel": (s) => { const mu0 = 4 * Math.PI * 1e-7; return ((mu0 * s.I) / (2 * Math.PI * (s.d / 100))) * 1e6; },
+  "fiz11-manyetik-alfa-proton-yaricap": (s) => {
+    const mp = 1, qp = 1, ma = 4, qa = 2, vp = 1; // r = m·v / (q·B), B = 1
+    const va = s.c === 1 ? vp : s.c === 2 ? (mp * vp) / ma : Math.sqrt((mp * vp * vp) / ma);
+    return s.r * ((ma * va) / qa) / ((mp * vp) / qp);
+  },
+  "fiz11-paralel-tel-yargi": {
+    statements: (s) => {
+      const F = (a, b) => (2e-7 * a * b) / 0.1, attract = s.same === 1;
+      return [s.s1 ? attract : !attract, s.s2 === 1, s.s3 ? Math.abs(F(s.IK, 2 * s.IL) / F(s.IK, s.IL) - 2) < 1e-9 : Math.abs(F(s.IK, 2 * s.IL) / F(s.IK, s.IL) - 4) < 1e-9];
+    },
+  },
+  "fiz11-induksiyon-faraday": (s) => { const phi = (t) => s.N * s.A * (s.B1 + ((s.B2 - s.B1) * t) / s.dt), h = s.dt / 10; return Math.abs((phi(s.dt / 2 + h) - phi(s.dt / 2 - h)) / (2 * h)); },
+  "fiz11-transformator-akim": (s) => { const Us = (s.Vp * s.Ns) / s.Np, P = (Us * Us) / s.R; return P / s.Vp; },
+  "fiz9-kaldirma-disarida-kalan": (s) => { let lo = 0, hi = 1; for (let i = 0; i < 100; i++) { const f = (lo + hi) / 2; if (f * s.d < s.dc) lo = f; else hi = f; } return 100 * (1 - lo); },
+  "fiz9-kaldirma-ip-gerilme": (s) => { const Vm = s.Vc * 1e-6, Fb = Vm * s.d * 1000 * G, W = Vm * s.dc * 1000 * G; return Fb - W; },
+  "fiz9-kaldirma-balon": (s) => { const Fb = s.Vb * 1.3 * G, Wfix = (s.Vb * 0.2 + s.mb) * G; return (Fb - Wfix) / G; },
+  "fiz9-kaldirma-siralama": { order: (s) => { const F = (dc) => (dc < s.dS ? dc : s.dS) * 1 * G; return { K: F(s.dK), L: F(s.dL), M: F(s.dM) }; } },
+  "fiz9-kaldirma-sivi-ozkutle": (s) => { const Vm = (s.G - s.G1) / (1000 * G); return (s.G - s.G2) / (Vm * G) / 1000; },
+  "fiz12-esik-dalga-boyu": (s) => { let lo = 1, hi = 5000; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (1240 / m > s.W0) lo = m; else hi = m; } return lo; },
+  "fiz12-durdurma-gerilimi": (s) => { const e = 1.6e-19, Ek = (1240 / s.lam) * e - s.W0 * e; return Ek / e; },
+  "fiz12-fotoelektrik-grafik-yargi": {
+    statements: (s) => {
+      const h = 4.14e-15, W = (f0) => h * f0 * 1e14, emits = (f0) => h * s.f * 1e14 > W(f0);
+      return [s.s1 === 1, s.s2 ? W(s.fK) > W(s.fL) : W(s.fL) > W(s.fK), s.s3 ? emits(s.fK) : emits(s.fL)];
+    },
+  },
+  "fiz12-foton-sayisi": (s) => { const EJ = (1240 / s.lam) * 1.6e-19; /* foton enerjisi (J) */ return (s.P * 1e-3) / EJ / 1e15; },
+  "fiz12-foton-enerji-siralama": { order: (s) => { const hc = 1240, c = 3e17; return { K: hc / s.lK, L: s.EL, M: hc / (c / (s.fM * 1e14)) }; } },
+  "fiz12-tork-cubuk-ip": (s) => { const H = (s.P * (s.L / 2) + s.W * (s.L - s.x)) / s.L; return s.P + s.W - H; },
+  "fiz12-tork-tahta-devrilme": (s) => {
+    const B = s.L - s.a, NL = (y) => (s.P * (B - s.L / 2) - s.W * y) / B; // sol desteğin tepkisi (sağ desteğe göre tork)
+    let lo = 0, hi = s.a; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (NL(m) > 0) lo = m; else hi = m; } return lo;
+  },
+  "fiz12-tork-acili-kuvvet": (s) => s.F * s.d * SIN[s.ang],
+  "fiz12-tork-siralama": { order: (s) => { const t = (F, d, sn) => F * (d / 100) * Math.sin(((sn === 1 ? 90 : 30) * Math.PI) / 180); return { K: t(s.FK, s.dK, s.sK), L: t(s.FL, s.dL, s.sL), M: t(s.FM, s.dM, s.sM) }; } },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
   "yazili-hareket-yetisme": { parts: { 0: (s) => s.d / (s.vA - s.vB), 1: (s) => (s.vA * s.d) / (s.vA - s.vB), 2: (s) => (s.vB * s.d) / (s.vA - s.vB) } },
   "yazili-yatay-atis-masa": { parts: { 0: (s) => Math.sqrt((2 * s.h) / G), 1: (s) => s.v0 * Math.sqrt((2 * s.h) / G), 2: (s) => G * Math.sqrt((2 * s.h) / G) } },
