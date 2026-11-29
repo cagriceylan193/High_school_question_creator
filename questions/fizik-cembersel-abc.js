@@ -7,6 +7,7 @@
 // hesaplar. Adım adım çözümler dosyanın sonundaki QB.solve bloğundadır.  g = 10 m/s², π = 3.
 // Çeldiriciler bilinen yanılgılara karşılık gelir; 'where' koşulları ekranda (yuvarlanmış hâlde)
 // hepsinin birbirinden ve doğru cevaptan farklı olmasını sağlar.
+// grade: 12 → eski programdaki sınıf (AYT ayrımı için; repodaki diğer cembersel şablonlarıyla aynı); Maarif sınıfı _mufredat.js'te 11.
 (function () {
   "use strict";
   const T = (tr, en, de) => ({ tr, en, de });
@@ -25,9 +26,9 @@
   add({
     id: "fiz11-cembersel-konik-sarkac", level: 3,
     vars: {
-      m: { values: [0.2, 0.4, 0.5, 1, 2] },
-      L: { values: [0.4, 0.5, 0.8, 1, 1.25, 1.6, 2] },
-      Tp: { values: [1, 1.2, 1.5, 2] },
+      m: { values: [0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.8, 1, 1.5, 2] },
+      L: { values: [0.4, 0.5, 0.6, 0.8, 1, 1.2, 1.25, 1.5, 1.6, 2, 2.5] },
+      Tp: { values: [0.8, 1, 1.2, 1.5, 2] },
       w: "2 * 3 / Tp",
       c: "10 / (w * w * L)",            // cos θ
       F: "m * w * w * L",
@@ -115,9 +116,12 @@
       rK: { values: [10, 15, 20, 25, 30] }, rL: { values: [10, 15, 20, 25, 30] },
       mK: { values: [100, 200, 300, 400] }, mL: { values: [100, 200, 300, 400] },
       s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+      ters: { values: [0, 1] },
     },
     // kütlesi büyük olan içeride kalabilsin (III. yargıdaki "ağır olan önce kayar" yanılgısı sınansın)
-    where: ["rK != rL", "mK != mL", "mK * rK != mL * rL"],
+    // ters = 0 iken yalnız "kütlesi büyük olan eksene yakın" durumlar kabul edilir; ters = 1 iken hepsi →
+    // soruların yaklaşık üçte ikisinde ağır cisim içeridedir ve "ağır olan önce kayar" yanılgısı yanlış sonuç verir.
+    where: ["rK != rL", "mK != mL", "mK * rK != mL * rL", "ters == 1 || (mK - mL) * (rK - rL) < 0"],
     statements: [
       { text: T("K'nin çizgisel sürati L'ninkinden {if:s1|büyüktür|küçüktür}.", "The linear speed of K is {if:s1|greater|smaller} than that of L.", "Die Bahngeschwindigkeit von K ist {if:s1|größer|kleiner} als die von L."),
         truth: "if(s1, rK > rL, rK < rL)" },
@@ -139,10 +143,11 @@
   add({
     id: "fiz11-cembersel-kasnak-siralama", level: 2,
     vars: {
-      aK: { min: 1, max: 6 }, aL: { min: 2, max: 4 }, aP: { min: 1, max: 3 }, aM: { min: 1, max: 2 },
+      aK: { min: 1, max: 8 }, aL: { min: 2, max: 6 }, aP: { min: 1, max: 5 }, aM: { min: 1, max: 3 },
+      es: { values: [0, 0, 0, 1] },     // es = 1: eşit frekanslı durumlara da izin ver (yaklaşık dörtte bir)
       cK: "5 * aK", cL: "5 * aL", cP: "5 * aP", cM: "5 * aM",
     },
-    where: ["aP < aL", "!(aK == aL && aP == aM)"],
+    where: ["aP < aL", "!(aK == aL && aP == aM)", "es == 1 || (aK != aL && aP != aM && aL * aM != aK * aP)"],
     items: { K: "1 / aK", L: "1 / aL", M: "aP / (aL * aM)" },
     symbol: "f",
     text: T(
@@ -151,7 +156,7 @@
       "In der abgebildeten Anordnung berühren sich die Rollen K und L und drehen sich ohne Schlupf. Die Rollen L und P sitzen fest auf derselben Welle (konzentrisch) und drehen sich gemeinsam. P und M sind durch einen schlupffreien Riemen verbunden. Die Radien sind r<sub>K</sub> = {cK} cm, r<sub>L</sub> = {cL} cm, r<sub>P</sub> = {cP} cm und r<sub>M</sub> = {cM} cm. Ein Motor dreht die Rolle K gleichförmig. Wie verhalten sich die Frequenzen f<sub>K</sub>, f<sub>L</sub> und f<sub>M</sub> der Rollen K, L und M?",
     ),
     figure: (v, f) => {
-      const u = 11, cy = 92;
+      const u = 9, cy = 96;
       const rK = v.aK * u, rL = v.aL * u, rP = v.aP * u, rM = v.aM * u;
       const xL = 26 + 2 * rK + rL, xK = xL - rL - rK;
       const xM = xL + rL + 34 + rM;
@@ -180,12 +185,12 @@
     subject: "fizik", topic: "cembersel", grade: 12, level: 3,
     outcome: "FİZ.11.1.10",
     vars: {
-      s: { min: 1, max: 5 },
-      r: "pick(s, 4, 5, 4, 2, 2.5)",
-      mu: "pick(s, 0.4, 0.5, 0.625, 0.8, 0.64)",
+      s: { min: 1, max: 7 },
+      r: "pick(s, 4, 5, 4, 2, 2.5, 3.2, 5)",
+      mu: "pick(s, 0.4, 0.5, 0.625, 0.8, 0.64, 0.5, 0.32)",
       wmin: "sqrt(10 / (mu * r))",
       w: { values: [2.5, 3, 3.5, 4] },
-      m: { values: [40, 50, 60, 70] },
+      m: { values: [40, 45, 50, 55, 60, 65, 70, 75, 80] },
       N: "m * w * w * r",
       fs: "m * 10",
     },
@@ -252,19 +257,19 @@
       tr: [
         "Açısal hız: ω = 2π / T = 2 · 3 / {Tp} = {w} rad/s.",
         "Cisme iki kuvvet etki eder: ağırlık (m·g) ve ip gerilmesi (F). İp düşeyle θ açısı yapar; çemberin yarıçapı r = L·sinθ'dır.",
-        "Yatay: gerilmenin yatay bileşeni merkezcil kuvveti sağlar: F·sinθ = m·ω²·r = m·ω²·L·sinθ → sinθ sadeleşir: F = m·ω²·L. (Düşey: F·cosθ = m·g; buradan cosθ = g / (ω²·L) = 10 / ({w}² · {L}) = {c:2} bulunur, ama gerilme için açıya gerek yoktur.)",
+        "Yatay: gerilmenin yatay bileşeni merkezcil kuvveti sağlar: F·sinθ = m·ω²·r = m·ω²·L·sinθ → sinθ sadeleşir: F = m·ω²·L. Gerilme için açıya gerek yoktur. (İstenirse düşeyden: F·cosθ = m·g → cosθ = g / (ω²·L) = 10 / ({w}² · {L}) = {c:2}.)",
         "F = {m} · {w}² · {L} = {F:1} N. Sağlama: F·cosθ = {F:1} · {c:2} = {=F*c:1} N = m·g ✓. (Sık hatalar: gerilmeyi ağırlığa eşit almak; merkezcil kuvveti m·ω²·r'yi gerilme sanmak; ω'nın karesini almamak.)",
       ],
       en: [
         "Angular speed: ω = 2π / T = 2 · 3 / {Tp} = {w} rad/s.",
         "Two forces act on the object: weight (m·g) and string tension (F). The string makes angle θ with the vertical; the radius of the circle is r = L·sinθ.",
-        "Horizontal: the horizontal component of the tension provides the centripetal force: F·sinθ = m·ω²·r = m·ω²·L·sinθ → sinθ cancels: F = m·ω²·L. (Vertical: F·cosθ = m·g, which gives cosθ = g / (ω²·L) = 10 / ({w}² · {L}) = {c:2}; the angle is not needed for the tension.)",
+        "Horizontal: the horizontal component of the tension provides the centripetal force: F·sinθ = m·ω²·r = m·ω²·L·sinθ → sinθ cancels: F = m·ω²·L. The angle is not needed for the tension. (If wanted, vertically: F·cosθ = m·g → cosθ = g / (ω²·L) = 10 / ({w}² · {L}) = {c:2}.)",
         "F = {m} · {w}² · {L} = {F:1} N. Check: F·cosθ = {F:1} · {c:2} = {=F*c:1} N = m·g ✓. (Common mistakes: taking the tension equal to the weight; taking the centripetal force m·ω²·r as the tension; not squaring ω.)",
       ],
       de: [
         "Winkelgeschwindigkeit: ω = 2π / T = 2 · 3 / {Tp} = {w} rad/s.",
         "Auf den Körper wirken zwei Kräfte: Gewichtskraft (m·g) und Fadenkraft (F). Der Faden bildet mit der Senkrechten den Winkel θ; der Kreisradius ist r = L·sinθ.",
-        "Waagerecht: Die waagerechte Komponente der Fadenkraft liefert die Zentripetalkraft: F·sinθ = m·ω²·r = m·ω²·L·sinθ → sinθ kürzt sich: F = m·ω²·L. (Senkrecht: F·cosθ = m·g, daraus cosθ = g / (ω²·L) = 10 / ({w}² · {L}) = {c:2}; für die Fadenkraft braucht man den Winkel nicht.)",
+        "Waagerecht: Die waagerechte Komponente der Fadenkraft liefert die Zentripetalkraft: F·sinθ = m·ω²·r = m·ω²·L·sinθ → sinθ kürzt sich: F = m·ω²·L. Für die Fadenkraft braucht man den Winkel nicht. (Bei Bedarf senkrecht: F·cosθ = m·g → cosθ = g / (ω²·L) = 10 / ({w}² · {L}) = {c:2}.)",
         "F = {m} · {w}² · {L} = {F:1} N. Probe: F·cosθ = {F:1} · {c:2} = {=F*c:1} N = m·g ✓. (Häufige Fehler: Fadenkraft gleich Gewichtskraft setzen; die Zentripetalkraft m·ω²·r für die Fadenkraft halten; ω nicht quadrieren.)",
       ],
     },
