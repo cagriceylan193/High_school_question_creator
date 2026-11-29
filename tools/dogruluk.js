@@ -353,6 +353,36 @@ const SOLVERS = {
       return [s.q1 ? big(s.s1, qK, qL) : big(s.s1, CK, CL), big(s.s2, cK, cL), big(s.s3, lK, lL)];
     },
   },
+  // --- düzgün çembersel hareket, ek (fizik-cembersel-abc.js) ---
+  "fiz11-cembersel-konik-sarkac": (s) => {
+    // açıyı önce bul (cosθ = g / (ω²L)), sonra düşey denge: F = m·g / cosθ
+    const w = (2 * 3) / s.Tp, cos = G / (w * w * s.L);
+    return (s.m * G) / cos;
+  },
+  "fiz11-cembersel-dusey-enerji": (s) => {
+    // enerji: ½v_alt² = ½v_üst² + g·2r ; Newton: alt T − mg = mv²/r, üst T + mg = mv²/r
+    if (s.q) { const vb2 = s.v * s.v + 2 * G * 2 * s.r; return (s.m * vb2) / s.r + s.m * G; }
+    const vt2 = s.v * s.v - 2 * G * 2 * s.r;
+    return (s.m * vt2) / s.r - s.m * G;
+  },
+  "fiz11-cembersel-platform-yargi": {
+    statements: (s) => {
+      const w = 1; // ortak açısal hız (değeri karşılaştırmayı etkilemez)
+      const vK = w * s.rK, vL = w * s.rL, fK = s.mK * w * w * s.rK, fL = s.mL * w * w * s.rL;
+      const wK = Math.sqrt(1 / s.rK), wL = Math.sqrt(1 / s.rL); // kayma sınırı √(μg/r), μg ortak
+      const first = wK < wL ? "K" : "L";
+      return [s.s1 ? vK > vL : vK < vL, s.s2 ? fK > fL : fK < fL, first === (s.s3 ? "K" : "L")];
+    },
+  },
+  "fiz11-cembersel-kasnak-siralama": {
+    order: (s) => {
+      // K'nin kenar sürati 1 m/s alınsın; frekans f = v / (2πr)
+      const rK = s.cK / 100, rL = s.cL / 100, rP = s.cP / 100, rM = s.cM / 100;
+      const fK = 1 / (2 * Math.PI * rK), fL = 1 / (2 * Math.PI * rL);
+      const vP = 2 * Math.PI * rP * fL, fM = vP / (2 * Math.PI * rM);
+      return { K: fK, L: fL, M: fM };
+    },
+  },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
   "yazili-hareket-yetisme": { parts: { 0: (s) => s.d / (s.vA - s.vB), 1: (s) => (s.vA * s.d) / (s.vA - s.vB), 2: (s) => (s.vB * s.d) / (s.vA - s.vB) } },
   "yazili-yatay-atis-masa": { parts: { 0: (s) => Math.sqrt((2 * s.h) / G), 1: (s) => s.v0 * Math.sqrt((2 * s.h) / G), 2: (s) => G * Math.sqrt((2 * s.h) / G) } },
@@ -361,6 +391,7 @@ const SOLVERS = {
   "maarif-kuvvet-asansor": { parts: { 0: (s) => s.m * (G + s.d * s.a) } },
   "maarif-basinc-kriko": { parts: { 0: (s) => (s.G * s.A1) / s.A2 } },
   "maarif-enerji-kaykay": { parts: { 0: (s) => Math.sqrt(2 * G * s.h) } },
+  "yazili-cembersel-rotor": { parts: { 0: (s) => Math.sqrt(G / (s.mu * s.r)), 1: (s) => s.m * s.w * s.w * s.r, 2: (s) => s.m * G } },
   "yazili-cembersel-donme-dolap": { parts: { 0: (s) => (2 * 3 * s.r) / s.T, 1: (s) => ((2 * 3 * s.r) / s.T) ** 2 / s.r } },
   "yazili-guc-merdiven": { parts: { 0: (s) => s.m * G * s.h, 1: (s) => (s.m * G * s.h) / s.t2 } },
   "yazili-limit-hiz-deney": { parts: { 0: (s) => s.v1 * Math.sqrt(9) } },

@@ -1,0 +1,329 @@
+// FİZİK · Düzgün çembersel hareket — ek şablonlar (Maarif 2026, 11. sınıf, FİZ.11.1.9–11.1.10)
+//   konik sarkaçta ip gerilmesi (şekilli), düşey çemberde enerji + Newton (üst/alt nokta),
+//   dönen platformda sürtünme ve kayma sırası (yargı), kasnak–kayış–mil sisteminde frekans
+//   sıralaması (şekilli), lunapark rotorunda en küçük açısal hız (yazılı).
+// Tüm sorular, metinler ve şekiller bu proje için özgün olarak yazılmıştır (MEB/ÖSYM/yayınevi
+// sorularından alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız olarak yeniden
+// hesaplar. Adım adım çözümler dosyanın sonundaki QB.solve bloğundadır.  g = 10 m/s², π = 3.
+// Çeldiriciler bilinen yanılgılara karşılık gelir; 'where' koşulları ekranda (yuvarlanmış hâlde)
+// hepsinin birbirinden ve doğru cevaptan farklı olmasını sağlar.
+(function () {
+  "use strict";
+  const T = (tr, en, de) => ({ tr, en, de });
+  const add = (t) => QB.add({ subject: "fizik", topic: "cembersel", grade: 12, ...t });
+  // a, b, c… ifadeleri k ondalıkla yuvarlanınca hepsi farklı olsun (ikili koşullar)
+  const distinct = (exprs, k) => {
+    const f = Math.pow(10, k);
+    const out = [];
+    for (let i = 0; i < exprs.length; i++)
+      for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`);
+    return out;
+  };
+
+  // ---------- 1) Konik sarkaç: periyottan ip gerilmesi (şekilli, zor) ----------
+  // T·sinθ = m·ω²·(L·sinθ) → T = m·ω²·L (açıdan bağımsız); T·cosθ = m·g → cosθ = g / (ω²·L).
+  add({
+    id: "fiz11-cembersel-konik-sarkac", level: 3,
+    vars: {
+      m: { values: [0.2, 0.4, 0.5, 1, 2] },
+      L: { values: [0.4, 0.5, 0.8, 1, 1.25, 1.6, 2] },
+      Tp: { values: [1, 1.2, 1.5, 2] },
+      w: "2 * 3 / Tp",
+      c: "10 / (w * w * L)",            // cos θ
+      F: "m * w * w * L",
+      d1: "m * 10",                      // ip gerilmesini ağırlık sanmak
+      d2: "F * sqrt(1 - c * c)",         // merkezcil kuvveti (m·ω²·r) ip gerilmesi sanmak
+      d3: "F + m * 10",                  // düşey çemberin alt noktası gibi mg eklemek
+      d4: "F * sqrt(1 - c * c) / c",     // F·cosθ = m·ω²·r yazmak (bileşenleri karıştırma) → m·ω²·L·tanθ
+      d5: "m * 10 / sqrt(1 - c * c)",    // T·sinθ = mg yazmak (sin/cos karıştırma)
+      d6: "m * w * L",                   // ω'nın karesini almamak
+    },
+    where: ["c >= 0.3", "c <= 0.85", "F * 10 == round(F * 10)", ...distinct(["F", "d1", "d2", "d3", "d4", "d5"], 1)],
+    answer: "F", decimals: 1, unit: "N",
+    distractors: ["d1", "d2", "d3", "d4", "d5", "d6"],
+    text: T(
+      "Kütlesi {m} kg olan küçük bir cisim, {L} m uzunluğundaki hafif ve esnemeyen bir ipin ucuna bağlanmıştır. İpin öbür ucu tavandaki O noktasına sabitlenmiştir. Cisim, şekildeki gibi yatay bir çember üzerinde düzgün çembersel hareket yapıyor ve bir turunu {Tp} saniyede tamamlıyor. Buna göre ipteki gerilme kuvveti kaç N'dir? (g = 10 m/s², π = 3; hava direnci önemsizdir.)",
+      "A small object of mass {m} kg is tied to the end of a light, inextensible string {L} m long. The other end of the string is fixed at point O on the ceiling. The object moves uniformly on a horizontal circle, as shown, and completes one revolution in {Tp} seconds. What is the tension in the string, in N? (g = 10 m/s², π = 3; air resistance is negligible.)",
+      "Ein kleiner Körper der Masse {m} kg hängt am Ende eines leichten, undehnbaren Fadens der Länge {L} m. Das andere Fadenende ist im Punkt O an der Decke befestigt. Der Körper bewegt sich wie abgebildet gleichförmig auf einem waagerechten Kreis und braucht für einen Umlauf {Tp} Sekunden. Wie groß ist die Fadenkraft in N? (g = 10 m/s², π = 3; Luftwiderstand vernachlässigbar.)",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(330, 215);
+      const ox = 165, oy = 28, Lp = 130;
+      const sn = Math.sqrt(1 - v.c * v.c);
+      const cy = oy + Lp * v.c, rx = Lp * sn, ry = Math.max(10, rx * 0.22);
+      const bx = ox + rx, by = cy;
+      // tavan (taramalar yukarıda)
+      let ceil = f.line(ox - 70, oy, ox + 70, oy);
+      for (let x = ox - 66; x <= ox + 70; x += 10) ceil += f.line(x, oy - 1, x - 7, oy - 8, "thin");
+      s.add(
+        ceil,
+        f.path(`M${ox - rx},${cy} A${rx},${ry} 0 1 0 ${ox + rx},${cy} A${rx},${ry} 0 1 0 ${ox - rx},${cy}`, "dash"),
+        f.dashed(ox, oy, ox, cy + ry + 6),
+        f.dashed(ox, cy, bx, by),
+        f.line(ox, oy, bx, by),
+        f.dot(ox, oy, 3.5),
+        f.text(ox - 12, oy + 12, "O", { cls: "b" }),
+        f.circle(bx, by, 9),
+        f.text(bx + 16, by - 12, "m", { a: "start" }),
+        f.text(ox + rx / 2 + 12, oy + (cy - oy) / 2 - 4, "L = " + f.$("L") + " m", { a: "start" }),
+        f.text(ox + rx / 2, cy + 12, "r", { cls: "mut" }),
+        f.arrow(ox - rx * 0.35, cy + ry * 0.94 + 0.5, ox - rx * 0.05, cy + ry + 0.5, "acc", 8),
+      );
+      return s;
+    },
+  });
+
+  // ---------- 2) Düşey çember: enerji korunumu + Newton (zor) ----------
+  // q = 0: alt noktadaki sürat verilir, üst noktadaki gerilme sorulur.
+  // q = 1: üst noktadaki sürat verilir, alt noktadaki gerilme sorulur.
+  //   v_üst² = v_alt² − 4·g·r ;  T_üst = m·v_üst²/r − m·g ;  T_alt = m·v_alt²/r + m·g
+  add({
+    id: "fiz11-cembersel-dusey-enerji", level: 3,
+    vars: {
+      q: { values: [0, 1] },
+      m: { values: [0.2, 0.5, 1, 2] },
+      r: { values: [0.4, 0.5, 0.8, 1, 1.2, 1.6] },
+      v: { values: [2, 3, 4, 5, 6, 7, 8, 9, 10] },
+      K: "m * v * v / r",                // verilen noktadaki m·v²/r
+      g1: "m * 10",
+      F: "if(q, K + 5 * g1, K - 5 * g1)",
+      d1: "if(q, K + 6 * g1, K - 6 * g1)",  // T_alt − T_üst = 6mg ezberini m·v²/r'ye uygulamak (mg unutulur)
+      d2: "if(q, K + g1, K - g1)",          // enerji korunumunu unutmak (verilen sürati öbür noktada kullanmak)
+      d3: "if(q, K + 3 * g1, K - 3 * g1)",  // ağırlığın yönünü ters almak
+      d4: "if(q, K + 4 * g1, K - 4 * g1)",  // ağırlığı Newton denkleminde unutmak
+      d5: "if(q, K - g1, K + g1)",          // verilen noktanın gerilme formülünü kullanmak
+    },
+    where: [
+      "if(q, v * v >= 10 * r, v * v > 60 * r)",  // q=1: üstte ip gergin; q=0: d1 > 0 (üstten geçebilir)
+      "F * 10 == round(F * 10)", "K * 10 == round(K * 10)",
+      "F <= 200", "d5 > 0",
+    ],
+    answer: "F", decimals: 1, unit: "N",
+    distractors: ["d1", "d2", "d3", "d4", "d5"],
+    text: T(
+      "Kütlesi {m} kg olan küçük bir cisim, {r} m uzunluğundaki hafif ve esnemeyen bir ipin ucunda düşey düzlemde çembersel hareket yapıyor. Cisim çemberin en {if:q|üst|alt} noktasından {v} m/s süratle geçiyor. Hava direnci önemsiz olduğuna göre cisim çemberin en {if:q|alt|üst} noktasından geçerken ipteki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+      "A small object of mass {m} kg moves in a vertical circle on the end of a light, inextensible string {r} m long. It passes the {if:q|highest|lowest} point of the circle at {v} m/s. Air resistance is negligible. What is the tension in the string, in N, when the object passes the {if:q|lowest|highest} point of the circle? (g = 10 m/s²)",
+      "Ein kleiner Körper der Masse {m} kg bewegt sich an einem leichten, undehnbaren Faden der Länge {r} m auf einem senkrechten Kreis. Er durchläuft den {if:q|höchsten|tiefsten} Punkt des Kreises mit {v} m/s. Der Luftwiderstand ist vernachlässigbar. Wie groß ist die Fadenkraft in N, wenn der Körper den {if:q|tiefsten|höchsten} Punkt des Kreises durchläuft? (g = 10 m/s²)",
+    ),
+  });
+
+  // ---------- 3) Dönen platform: hız, sürtünme ve kayma sırası (yargı) ----------
+  // Aynı ω: v = ω·r ; kaymadan dönerken f = m·ω²·r ; kayma sınırı ω² = μ·g / r (kütleden bağımsız).
+  add({
+    id: "fiz11-cembersel-platform-yargi", level: 2,
+    vars: {
+      rK: { values: [10, 15, 20, 25, 30] }, rL: { values: [10, 15, 20, 25, 30] },
+      mK: { values: [100, 200, 300, 400] }, mL: { values: [100, 200, 300, 400] },
+      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+    },
+    // kütlesi büyük olan içeride kalabilsin (III. yargıdaki "ağır olan önce kayar" yanılgısı sınansın)
+    where: ["rK != rL", "mK != mL", "mK * rK != mL * rL"],
+    statements: [
+      { text: T("K'nin çizgisel sürati L'ninkinden {if:s1|büyüktür|küçüktür}.", "The linear speed of K is {if:s1|greater|smaller} than that of L.", "Die Bahngeschwindigkeit von K ist {if:s1|größer|kleiner} als die von L."),
+        truth: "if(s1, rK > rL, rK < rL)" },
+      { text: T("Platform kaymadan dönerken K'ye etki eden sürtünme kuvveti L'ye etki edenden {if:s2|büyüktür|küçüktür}.", "While the objects turn without slipping, the friction force on K is {if:s2|greater|smaller} than that on L.", "Solange nichts rutscht, ist die Reibungskraft auf K {if:s2|größer|kleiner} als die auf L."),
+        truth: "if(s2, mK * rK > mL * rL, mK * rK < mL * rL)" },
+      { text: T("Açısal hız artırıldıkça önce {if:s3|K|L} cismi kaymaya başlar.", "As the angular speed is increased, object {if:s3|K|L} starts to slip first.", "Bei wachsender Winkelgeschwindigkeit beginnt zuerst der Körper {if:s3|K|L} zu rutschen."),
+        truth: "if(s3, rK > rL, rL > rK)" },
+    ],
+    text: T(
+      "Düşey bir eksen çevresinde dönebilen yatay bir platformun üzerine K ve L cisimleri konmuştur. K'nin kütlesi {mK} g, dönme eksenine uzaklığı {rK} cm; L'nin kütlesi {mL} g, dönme eksenine uzaklığı {rL} cm'dir. Cisimlerle platform arasındaki statik sürtünme katsayısı aynıdır. Platform önce yavaşça döndürülüyor ve cisimler platforma göre kaymadan onunla birlikte dönüyor; sonra açısal hızı yavaş yavaş artırılıyor. Buna göre,",
+      "Objects K and L are placed on a horizontal platform that can rotate about a vertical axis. K has mass {mK} g and is {rK} cm from the axis; L has mass {mL} g and is {rL} cm from the axis. The coefficient of static friction between each object and the platform is the same. At first the platform turns slowly and the objects turn with it without slipping; then its angular speed is increased gradually.",
+      "Auf einer waagerechten Plattform, die sich um eine senkrechte Achse drehen kann, liegen die Körper K und L. K hat die Masse {mK} g und den Achsabstand {rK} cm; L hat die Masse {mL} g und den Achsabstand {rL} cm. Die Haftreibungszahl zwischen den Körpern und der Plattform ist gleich. Zunächst dreht sich die Plattform langsam und die Körper drehen sich ohne zu rutschen mit; dann wird ihre Winkelgeschwindigkeit langsam erhöht.",
+    ),
+  });
+
+  // ---------- 4) Kasnak–kayış–mil: frekans sıralaması (şekilli) ----------
+  // K–L temas (kaymadan): v_K = v_L ; L–P aynı mil: f_L = f_P ; P–M kayış: v_P = v_M.
+  // v_K = 1 alınırsa  f_K ∝ 1/r_K, f_L ∝ 1/r_L, f_M ∝ r_P / (r_L · r_M).
+  add({
+    id: "fiz11-cembersel-kasnak-siralama", level: 2,
+    vars: {
+      aK: { min: 1, max: 6 }, aL: { min: 2, max: 4 }, aP: { min: 1, max: 3 }, aM: { min: 1, max: 2 },
+      cK: "5 * aK", cL: "5 * aL", cP: "5 * aP", cM: "5 * aM",
+    },
+    where: ["aP < aL", "!(aK == aL && aP == aM)"],
+    items: { K: "1 / aK", L: "1 / aL", M: "aP / (aL * aM)" },
+    symbol: "f",
+    text: T(
+      "Şekildeki düzenekte K ve L kasnakları birbirine değerek kaymadan dönüyor. L ile P kasnakları aynı mile sabitlenmiştir (eş merkezlidir) ve birlikte döner. P ve M kasnakları kaymayan bir kayışla birbirine bağlıdır. Kasnakların yarıçapları r<sub>K</sub> = {cK} cm, r<sub>L</sub> = {cL} cm, r<sub>P</sub> = {cP} cm ve r<sub>M</sub> = {cM} cm'dir. K kasnağı bir motorla sabit hızla döndürüldüğüne göre K, L ve M kasnaklarının frekansları f<sub>K</sub>, f<sub>L</sub> ve f<sub>M</sub> arasındaki ilişki nedir?",
+      "In the arrangement shown, pulleys K and L touch each other and turn without slipping. Pulleys L and P are fixed to the same shaft (they are concentric) and turn together. P and M are connected by a belt that does not slip. The radii are r<sub>K</sub> = {cK} cm, r<sub>L</sub> = {cL} cm, r<sub>P</sub> = {cP} cm and r<sub>M</sub> = {cM} cm. A motor turns pulley K at a constant rate. How are the frequencies f<sub>K</sub>, f<sub>L</sub> and f<sub>M</sub> of pulleys K, L and M related?",
+      "In der abgebildeten Anordnung berühren sich die Rollen K und L und drehen sich ohne Schlupf. Die Rollen L und P sitzen fest auf derselben Welle (konzentrisch) und drehen sich gemeinsam. P und M sind durch einen schlupffreien Riemen verbunden. Die Radien sind r<sub>K</sub> = {cK} cm, r<sub>L</sub> = {cL} cm, r<sub>P</sub> = {cP} cm und r<sub>M</sub> = {cM} cm. Ein Motor dreht die Rolle K gleichförmig. Wie verhalten sich die Frequenzen f<sub>K</sub>, f<sub>L</sub> und f<sub>M</sub> der Rollen K, L und M?",
+    ),
+    figure: (v, f) => {
+      const u = 11, cy = 92;
+      const rK = v.aK * u, rL = v.aL * u, rP = v.aP * u, rM = v.aM * u;
+      const xL = 26 + 2 * rK + rL, xK = xL - rL - rK;
+      const xM = xL + rL + 34 + rM;
+      const s = f.svg(Math.round(xM + rM + 26), 200);
+      // P ile M arasındaki dış ortak teğetler (kayış)
+      const d = xM - xL, ca = (rP - rM) / d, sa = Math.sqrt(1 - ca * ca);
+      const belt = (sg) => f.line(xL + rP * ca, cy + sg * rP * sa, xM + rM * ca, cy + sg * rM * sa, "track");
+      s.add(
+        f.circle(xK, cy, rK), f.circle(xL, cy, rL), f.circle(xL, cy, rP), f.circle(xM, cy, rM),
+        belt(-1), belt(1),
+        f.dot(xK, cy, 2.5), f.dot(xL, cy, 2.5), f.dot(xM, cy, 2.5),
+        f.text(xK, cy - rK - 12, "K", { cls: "b" }),
+        f.text(xL, cy - rL - 12, "L", { cls: "b" }),
+        f.line(xL, cy + rP, xL, cy + rL + 6, "thin"),
+        f.text(xL, cy + rL + 15, "P", { cls: "b" }),
+        f.text(xM, cy - rM - 16, "M", { cls: "b" }),
+      );
+      return s;
+    },
+  });
+
+  // ---------- 5) Yazılı: lunapark rotoru (MEB yazılı biçimi, zor) ----------
+  // N = m·ω²·r (merkezcil kuvvet) ; düşmeme koşulu f_s,maks = μ·N ≥ m·g → ω_min = √(g / (μ·r)).
+  QB.add({
+    id: "yazili-cembersel-rotor",
+    subject: "fizik", topic: "cembersel", grade: 12, level: 3,
+    outcome: "FİZ.11.1.10",
+    vars: {
+      s: { min: 1, max: 5 },
+      r: "pick(s, 4, 5, 4, 2, 2.5)",
+      mu: "pick(s, 0.4, 0.5, 0.625, 0.8, 0.64)",
+      wmin: "sqrt(10 / (mu * r))",
+      w: { values: [2.5, 3, 3.5, 4] },
+      m: { values: [40, 50, 60, 70] },
+      N: "m * w * w * r",
+      fs: "m * 10",
+    },
+    where: ["w > wmin", "w * w * r <= 40", "N == round(N)"],
+    text: T(
+      "Bir lunaparktaki “rotor” oyuncağı, düşey ekseni çevresinde dönen, iç yarıçapı {r} m olan büyük bir silindirdir. Kişiler sırtlarını silindirin iç duvarına yaslayarak ayakta durur. Silindir yeterince hızlı dönmeye başlayınca zemin aşağı indirilir; kişiler duvara yapışmış gibi kayıp düşmeden silindirle birlikte döner. Kişilerle duvar arasındaki statik sürtünme katsayısı μ = {mu} olarak verilmiştir. (g = 10 m/s²) Buna göre aşağıdaki soruları cevaplayınız.",
+      "The “rotor” ride at a fair is a large cylinder with an inner radius of {r} m that turns about its vertical axis. The riders stand with their backs against the inner wall. Once the cylinder turns fast enough, the floor is lowered and the riders turn with the cylinder as if stuck to the wall, without sliding down. The coefficient of static friction between the riders and the wall is μ = {mu}. (g = 10 m/s²) Answer the following questions.",
+      "Das Fahrgeschäft „Rotor“ auf einem Jahrmarkt ist ein großer Zylinder mit dem Innenradius {r} m, der sich um seine senkrechte Achse dreht. Die Fahrgäste stehen mit dem Rücken an der Innenwand. Sobald sich der Zylinder schnell genug dreht, wird der Boden abgesenkt; die Fahrgäste drehen sich wie an die Wand geklebt mit, ohne abzurutschen. Die Haftreibungszahl zwischen Fahrgästen und Wand ist μ = {mu}. (g = 10 m/s²) Beantworte die folgenden Fragen.",
+    ),
+    parts: [
+      {
+        kind: "number", points: 4, unit: "rad/s", answer: "wmin", decimals: 1,
+        text: T("Zemin indirildiğinde kişilerin kaymaması için silindirin açısal hızı en az kaç rad/s olmalıdır?", "What is the minimum angular speed of the cylinder, in rad/s, for the riders not to slide down once the floor is lowered?", "Wie groß muss die Winkelgeschwindigkeit des Zylinders mindestens sein (in rad/s), damit die Fahrgäste nach dem Absenken des Bodens nicht abrutschen?"),
+        partial: [
+          { points: 1, text: T("Duvarın tepki kuvvetinin merkezcil kuvveti sağladığını yazar: N = m·ω²·r.", "Writes that the normal force of the wall provides the centripetal force: N = m·ω²·r.", "Schreibt, dass die Normalkraft der Wand die Zentripetalkraft liefert: N = m·ω²·r.") },
+          { points: 1, text: T("Kaymama koşulunu μ·N ≥ m·g biçiminde kurar.", "Sets up the no-slip condition as μ·N ≥ m·g.", "Stellt die Haftbedingung μ·N ≥ m·g auf.") },
+        ],
+        solution: T(
+          "N = m·ω²·r ve μ·N ≥ m·g → μ·m·ω²·r ≥ m·g → ω<sub>min</sub> = √(g / (μ·r)) = √(10 / ({mu} · {r})) = √{=10/(mu*r):2} = {wmin:1} rad/s",
+          "N = m·ω²·r and μ·N ≥ m·g → μ·m·ω²·r ≥ m·g → ω<sub>min</sub> = √(g / (μ·r)) = √(10 / ({mu} · {r})) = √{=10/(mu*r):2} = {wmin:1} rad/s",
+          "N = m·ω²·r und μ·N ≥ m·g → μ·m·ω²·r ≥ m·g → ω<sub>min</sub> = √(g / (μ·r)) = √(10 / ({mu} · {r})) = √{=10/(mu*r):2} = {wmin:1} rad/s",
+        ),
+      },
+      {
+        kind: "number", points: 2, unit: "N", answer: "N",
+        text: T("Silindir ω = {w} rad/s açısal hızla dönerken kütlesi {m} kg olan bir kişiye duvarın uyguladığı tepki kuvveti kaç N'dir?", "While the cylinder turns at ω = {w} rad/s, what normal force, in N, does the wall exert on a rider of mass {m} kg?", "Welche Normalkraft in N übt die Wand auf einen Fahrgast der Masse {m} kg aus, wenn sich der Zylinder mit ω = {w} rad/s dreht?"),
+        solution: T("N = m·ω²·r = {m} · {w}² · {r} = {N} N", "N = m·ω²·r = {m} · {w}² · {r} = {N} N", "N = m·ω²·r = {m} · {w}² · {r} = {N} N"),
+      },
+      {
+        kind: "number", points: 2, unit: "N", answer: "fs",
+        text: T("Aynı anda bu kişiye etki eden sürtünme kuvveti kaç N'dir?", "At the same time, what is the friction force on this rider, in N?", "Wie groß ist in diesem Moment die Reibungskraft auf diesen Fahrgast in N?"),
+        partial: [{ points: 1, text: T("Kişinin düşey doğrultuda dengede olduğunu (f<sub>s</sub> = m·g) belirtir.", "States that the rider is in vertical equilibrium (f<sub>s</sub> = m·g).", "Gibt an, dass der Fahrgast senkrecht im Gleichgewicht ist (F<sub>R</sub> = m·g).") }],
+        solution: T(
+          "Kişi düşeyde kaymıyor, yani dengededir: f<sub>s</sub> = m·g = {m} · 10 = {fs} N. Bu değer en büyük statik sürtünmeden (μ·N = {=mu*N:1} N) küçüktür; sürtünme μ·N'ye eşit alınmaz.",
+          "The rider does not slide vertically, so is in equilibrium: f<sub>s</sub> = m·g = {m} · 10 = {fs} N. This is less than the maximum static friction (μ·N = {=mu*N:1} N); the friction is not equal to μ·N.",
+          "Der Fahrgast rutscht nicht, ist also senkrecht im Gleichgewicht: F<sub>R</sub> = m·g = {m} · 10 = {fs} N. Das ist weniger als die maximale Haftreibung (μ·N = {=mu*N:1} N); die Reibung ist nicht gleich μ·N.",
+        ),
+      },
+      {
+        kind: "select", points: 2,
+        text: T("Rotora kütlesi daha büyük bir kişi binerse, bu kişinin kaymaması için gereken en küçük açısal hız nasıl değişir?", "If a heavier person rides the rotor, how does the minimum angular speed needed for this person not to slide change?", "Wie ändert sich die kleinste nötige Winkelgeschwindigkeit, wenn eine schwerere Person mitfährt?"),
+        change: { before: "wmin", after: "wmin" },
+        solution: T("ω<sub>min</sub> = √(g / (μ·r)) bağıntısında kütle yoktur (m her iki tarafta sadeleşir): değişmez.", "The relation ω<sub>min</sub> = √(g / (μ·r)) contains no mass (m cancels on both sides): no change.", "Die Beziehung ω<sub>min</sub> = √(g / (μ·r)) enthält keine Masse (m kürzt sich heraus): keine Änderung."),
+      },
+      {
+        kind: "text",
+        text: T("Dönen silindirde kişiye etki eden kuvvetleri adlandırınız. Hangi kuvvetin merkezcil kuvvet görevi yaptığını, hangi kuvvetin kişinin düşmesini engellediğini ve açısal hız artırılınca bu iki kuvvetin nasıl değiştiğini açıklayınız.", "Name the forces acting on a rider in the turning cylinder. Explain which force acts as the centripetal force, which force stops the rider from falling, and how these two forces change when the angular speed is increased.", "Nenne die Kräfte, die im drehenden Zylinder auf einen Fahrgast wirken. Erkläre, welche Kraft als Zentripetalkraft wirkt, welche Kraft das Herunterfallen verhindert und wie sich diese beiden Kräfte ändern, wenn die Winkelgeschwindigkeit erhöht wird."),
+        model: T(
+          "Kişiye üç kuvvet etki eder: ağırlık (m·g, düşey aşağı), duvarın tepki kuvveti (N, yatay, silindirin eksenine doğru) ve statik sürtünme kuvveti (duvar boyunca düşey yukarı). Merkezcil kuvveti duvarın tepki kuvveti sağlar: N = m·ω²·r. Kişinin düşmesini statik sürtünme engeller; kişi düşeyde dengede olduğundan f<sub>s</sub> = m·g'dir. Açısal hız artırılınca N = m·ω²·r büyür, böylece en büyük statik sürtünme μ·N da büyür; ama kişi kaymadığı sürece sürtünme kuvveti yine m·g = {fs} N kalır, değişmez.",
+          "Three forces act on the rider: weight (m·g, vertically down), the normal force of the wall (N, horizontal, towards the axis of the cylinder) and static friction (vertically up along the wall). The normal force of the wall provides the centripetal force: N = m·ω²·r. Static friction keeps the rider from falling; since the rider is in vertical equilibrium, f<sub>s</sub> = m·g. When the angular speed increases, N = m·ω²·r increases, so the maximum static friction μ·N also increases; but as long as the rider does not slide, the friction force stays m·g = {fs} N.",
+          "Auf den Fahrgast wirken drei Kräfte: die Gewichtskraft (m·g, senkrecht nach unten), die Normalkraft der Wand (N, waagerecht zur Zylinderachse hin) und die Haftreibung (senkrecht nach oben entlang der Wand). Die Normalkraft der Wand liefert die Zentripetalkraft: N = m·ω²·r. Die Haftreibung verhindert das Herunterfallen; da der Fahrgast senkrecht im Gleichgewicht ist, gilt F<sub>R</sub> = m·g. Wird die Winkelgeschwindigkeit erhöht, wächst N = m·ω²·r und damit auch die maximale Haftreibung μ·N; solange der Fahrgast nicht rutscht, bleibt die Reibungskraft aber m·g = {fs} N.",
+        ),
+        rubric: [
+          { points: 1, text: T("Üç kuvveti (ağırlık, tepki, statik sürtünme) doğru yönleriyle adlandırır.", "Names the three forces (weight, normal force, static friction) with correct directions.", "Nennt die drei Kräfte (Gewichtskraft, Normalkraft, Haftreibung) mit richtigen Richtungen.") },
+          { points: 2, text: T("Merkezcil kuvvetin duvarın tepki kuvveti olduğunu (N = m·ω²·r) belirtir.", "States that the centripetal force is the normal force of the wall (N = m·ω²·r).", "Gibt an, dass die Zentripetalkraft die Normalkraft der Wand ist (N = m·ω²·r).") },
+          { points: 2, text: T("Sürtünmenin ağırlığı dengelediğini ve ω artınca N artarken sürtünmenin m·g olarak kaldığını açıklar.", "Explains that friction balances the weight and that, as ω increases, N increases while the friction stays m·g.", "Erklärt, dass die Reibung die Gewichtskraft ausgleicht und bei wachsendem ω zwar N steigt, die Reibung aber m·g bleibt.") },
+        ],
+      },
+    ],
+  });
+
+  QB.solve({
+    "fiz11-cembersel-konik-sarkac": {
+      tr: [
+        "Açısal hız: ω = 2π / T = 2 · 3 / {Tp} = {w} rad/s.",
+        "Cisme iki kuvvet etki eder: ağırlık (m·g) ve ip gerilmesi (F). İp düşeyle θ açısı yapar; çemberin yarıçapı r = L·sinθ'dır.",
+        "Yatay: gerilmenin yatay bileşeni merkezcil kuvveti sağlar: F·sinθ = m·ω²·r = m·ω²·L·sinθ → sinθ sadeleşir: F = m·ω²·L. (Düşey: F·cosθ = m·g; buradan cosθ = g / (ω²·L) = 10 / ({w}² · {L}) = {c:2} bulunur, ama gerilme için açıya gerek yoktur.)",
+        "F = {m} · {w}² · {L} = {F:1} N. Sağlama: F·cosθ = {F:1} · {c:2} = {=F*c:1} N = m·g ✓. (Sık hatalar: gerilmeyi ağırlığa eşit almak; merkezcil kuvveti m·ω²·r'yi gerilme sanmak; ω'nın karesini almamak.)",
+      ],
+      en: [
+        "Angular speed: ω = 2π / T = 2 · 3 / {Tp} = {w} rad/s.",
+        "Two forces act on the object: weight (m·g) and string tension (F). The string makes angle θ with the vertical; the radius of the circle is r = L·sinθ.",
+        "Horizontal: the horizontal component of the tension provides the centripetal force: F·sinθ = m·ω²·r = m·ω²·L·sinθ → sinθ cancels: F = m·ω²·L. (Vertical: F·cosθ = m·g, which gives cosθ = g / (ω²·L) = 10 / ({w}² · {L}) = {c:2}; the angle is not needed for the tension.)",
+        "F = {m} · {w}² · {L} = {F:1} N. Check: F·cosθ = {F:1} · {c:2} = {=F*c:1} N = m·g ✓. (Common mistakes: taking the tension equal to the weight; taking the centripetal force m·ω²·r as the tension; not squaring ω.)",
+      ],
+      de: [
+        "Winkelgeschwindigkeit: ω = 2π / T = 2 · 3 / {Tp} = {w} rad/s.",
+        "Auf den Körper wirken zwei Kräfte: Gewichtskraft (m·g) und Fadenkraft (F). Der Faden bildet mit der Senkrechten den Winkel θ; der Kreisradius ist r = L·sinθ.",
+        "Waagerecht: Die waagerechte Komponente der Fadenkraft liefert die Zentripetalkraft: F·sinθ = m·ω²·r = m·ω²·L·sinθ → sinθ kürzt sich: F = m·ω²·L. (Senkrecht: F·cosθ = m·g, daraus cosθ = g / (ω²·L) = 10 / ({w}² · {L}) = {c:2}; für die Fadenkraft braucht man den Winkel nicht.)",
+        "F = {m} · {w}² · {L} = {F:1} N. Probe: F·cosθ = {F:1} · {c:2} = {=F*c:1} N = m·g ✓. (Häufige Fehler: Fadenkraft gleich Gewichtskraft setzen; die Zentripetalkraft m·ω²·r für die Fadenkraft halten; ω nicht quadrieren.)",
+      ],
+    },
+    "fiz11-cembersel-dusey-enerji": {
+      tr: [
+        "Hareket düzgün değildir: cisim yükselirken yavaşlar. İki nokta arasındaki yükseklik farkı çemberin çapıdır: h = 2r = {=2*r} m.",
+        "Mekanik enerjinin korunumu: ½·m·v<sub>alt</sub>² = ½·m·v<sub>üst</sub>² + m·g·2r → v<sub>üst</sub>² = v<sub>alt</sub>² − 4·g·r. {if:q|Burada v<sub>alt</sub>² = {v}² + 4 · 10 · {r} = {=v*v+40*r} m²/s².|Burada v<sub>üst</sub>² = {v}² − 4 · 10 · {r} = {=v*v-40*r} m²/s².}",
+        "{if:q|En alt noktada gerilme yukarı, ağırlık aşağıdır; ikisinin farkı merkeze (yukarı) doğru net kuvvettir: F − m·g = m·v<sub>alt</sub>² / r → F = {m} · {=v*v+40*r} / {r} + {m} · 10.|En üst noktada gerilme ve ağırlık ikisi de aşağı, yani merkeze doğrudur: F + m·g = m·v<sub>üst</sub>² / r → F = {m} · {=v*v-40*r} / {r} − {m} · 10.}",
+        "F = {F:1} N. (Kısa yol: F<sub>alt</sub> − F<sub>üst</sub> = 6·m·g = {=6*g1} N. Sık hatalar: verilen sürati öbür noktada da kullanmak; ağırlığın yönünü ters almak; 6·m·g farkını m·v²/r'ye uygulamak.)",
+      ],
+      en: [
+        "The motion is not uniform: the object slows down as it rises. The height difference between the two points is the diameter: h = 2r = {=2*r} m.",
+        "Conservation of mechanical energy: ½·m·v<sub>bottom</sub>² = ½·m·v<sub>top</sub>² + m·g·2r → v<sub>top</sub>² = v<sub>bottom</sub>² − 4·g·r. {if:q|Here v<sub>bottom</sub>² = {v}² + 4 · 10 · {r} = {=v*v+40*r} m²/s².|Here v<sub>top</sub>² = {v}² − 4 · 10 · {r} = {=v*v-40*r} m²/s².}",
+        "{if:q|At the bottom the tension points up and the weight down; their difference is the net force towards the centre (up): F − m·g = m·v<sub>bottom</sub>² / r → F = {m} · {=v*v+40*r} / {r} + {m} · 10.|At the top both the tension and the weight point down, i.e. towards the centre: F + m·g = m·v<sub>top</sub>² / r → F = {m} · {=v*v-40*r} / {r} − {m} · 10.}",
+        "F = {F:1} N. (Shortcut: F<sub>bottom</sub> − F<sub>top</sub> = 6·m·g = {=6*g1} N. Common mistakes: using the given speed at the other point too; reversing the direction of the weight; applying the 6·m·g difference to m·v²/r.)",
+      ],
+      de: [
+        "Die Bewegung ist nicht gleichförmig: Beim Aufsteigen wird der Körper langsamer. Der Höhenunterschied zwischen beiden Punkten ist der Durchmesser: h = 2r = {=2*r} m.",
+        "Energieerhaltung: ½·m·v<sub>unten</sub>² = ½·m·v<sub>oben</sub>² + m·g·2r → v<sub>oben</sub>² = v<sub>unten</sub>² − 4·g·r. {if:q|Hier v<sub>unten</sub>² = {v}² + 4 · 10 · {r} = {=v*v+40*r} m²/s².|Hier v<sub>oben</sub>² = {v}² − 4 · 10 · {r} = {=v*v-40*r} m²/s².}",
+        "{if:q|Unten zeigt die Fadenkraft nach oben, die Gewichtskraft nach unten; ihre Differenz ist die Kraft zum Mittelpunkt (nach oben): F − m·g = m·v<sub>unten</sub>² / r → F = {m} · {=v*v+40*r} / {r} + {m} · 10.|Oben zeigen Fadenkraft und Gewichtskraft beide nach unten, also zum Mittelpunkt: F + m·g = m·v<sub>oben</sub>² / r → F = {m} · {=v*v-40*r} / {r} − {m} · 10.}",
+        "F = {F:1} N. (Abkürzung: F<sub>unten</sub> − F<sub>oben</sub> = 6·m·g = {=6*g1} N. Häufige Fehler: die gegebene Geschwindigkeit auch im anderen Punkt verwenden; die Richtung der Gewichtskraft umdrehen; die Differenz 6·m·g auf m·v²/r anwenden.)",
+      ],
+    },
+    "fiz11-cembersel-platform-yargi": {
+      tr: [
+        "Platformla birlikte dönen her nokta aynı açısal hıza (ω) sahiptir. Çizgisel sürat v = ω·r olduğundan eksene uzak olanın sürati büyüktür: {if:rK > rL|v<sub>K</sub> &gt; v<sub>L</sub>|v<sub>K</sub> &lt; v<sub>L</sub>} → I. yargı {if:if(s1, rK > rL, rK < rL)|doğru|yanlış}.",
+        "Kaymadan dönerken merkezcil kuvveti statik sürtünme sağlar: f = m·ω²·r. m·r çarpımları: K için {mK} · {rK} = {=mK*rK}, L için {mL} · {rL} = {=mL*rL} → {if:mK * rK > mL * rL|f<sub>K</sub> &gt; f<sub>L</sub>|f<sub>K</sub> &lt; f<sub>L</sub>} → II. yargı {if:if(s2, mK * rK > mL * rL, mK * rK < mL * rL)|doğru|yanlış}.",
+        "Kayma sınırında μ·m·g = m·ω²·r → ω<sub>sınır</sub> = √(μ·g / r): kütle sadeleşir. Eksene uzak olan cismin sınırı daha küçüktür, o önce kayar: önce {if:rK > rL|K|L} kayar → III. yargı {if:if(s3, rK > rL, rL > rK)|doğru|yanlış}. (Sık yanılgı: kütlesi büyük olanın önce kaydığını düşünmek.)",
+      ],
+      en: [
+        "Every point turning with the platform has the same angular speed (ω). Since v = ω·r, the object farther from the axis is faster: {if:rK > rL|v<sub>K</sub> &gt; v<sub>L</sub>|v<sub>K</sub> &lt; v<sub>L</sub>} → statement I is {if:if(s1, rK > rL, rK < rL)|true|false}.",
+        "Without slipping, static friction provides the centripetal force: f = m·ω²·r. Products m·r: K: {mK} · {rK} = {=mK*rK}, L: {mL} · {rL} = {=mL*rL} → {if:mK * rK > mL * rL|f<sub>K</sub> &gt; f<sub>L</sub>|f<sub>K</sub> &lt; f<sub>L</sub>} → statement II is {if:if(s2, mK * rK > mL * rL, mK * rK < mL * rL)|true|false}.",
+        "At the slipping limit μ·m·g = m·ω²·r → ω<sub>limit</sub> = √(μ·g / r): the mass cancels. The object farther from the axis has the smaller limit and slips first: {if:rK > rL|K|L} slips first → statement III is {if:if(s3, rK > rL, rL > rK)|true|false}. (Common misconception: the heavier object slips first.)",
+      ],
+      de: [
+        "Alle mit der Plattform drehenden Punkte haben dieselbe Winkelgeschwindigkeit (ω). Wegen v = ω·r ist der Körper mit dem größeren Achsabstand schneller: {if:rK > rL|v<sub>K</sub> &gt; v<sub>L</sub>|v<sub>K</sub> &lt; v<sub>L</sub>} → Aussage I ist {if:if(s1, rK > rL, rK < rL)|richtig|falsch}.",
+        "Ohne Rutschen liefert die Haftreibung die Zentripetalkraft: F<sub>R</sub> = m·ω²·r. Produkte m·r: K: {mK} · {rK} = {=mK*rK}, L: {mL} · {rL} = {=mL*rL} → {if:mK * rK > mL * rL|F<sub>K</sub> &gt; F<sub>L</sub>|F<sub>K</sub> &lt; F<sub>L</sub>} → Aussage II ist {if:if(s2, mK * rK > mL * rL, mK * rK < mL * rL)|richtig|falsch}.",
+        "An der Rutschgrenze gilt μ·m·g = m·ω²·r → ω<sub>Grenze</sub> = √(μ·g / r): Die Masse kürzt sich. Der Körper mit dem größeren Achsabstand hat die kleinere Grenze und rutscht zuerst: zuerst rutscht {if:rK > rL|K|L} → Aussage III ist {if:if(s3, rK > rL, rL > rK)|richtig|falsch}. (Häufiger Irrtum: Der schwerere Körper rutsche zuerst.)",
+      ],
+    },
+    "fiz11-cembersel-kasnak-siralama": {
+      tr: [
+        "Birbirine değerek kaymadan dönen ya da kayışla bağlı kasnakların kenar (çizgisel) süratleri eşittir: v = 2π·r·f → f ∝ 1 / r. Aynı mile bağlı kasnakların frekansları eşittir.",
+        "K ile L değiyor: f<sub>K</sub> · {cK} = f<sub>L</sub> · {cL}. K'nin frekansını f<sub>K</sub> = {cL}·n alırsak f<sub>L</sub> = {cK}·n olur. L ile P aynı milde: f<sub>P</sub> = f<sub>L</sub> = {cK}·n.",
+        "P ile M kayışla bağlı: f<sub>P</sub> · {cP} = f<sub>M</sub> · {cM} → f<sub>M</sub> = {cK}·n · {cP} / {cM} = {=cK*cP/cM:2}·n.",
+        "Karşılaştırma: f<sub>K</sub> = {cL}·n, f<sub>L</sub> = {cK}·n, f<sub>M</sub> = {=cK*cP/cM:2}·n. (Sık hata: aynı mildeki kasnakların çizgisel süratlerini eşit sanmak; frekansı yarıçapla doğru orantılı almak.)",
+      ],
+      en: [
+        "Pulleys that touch without slipping or are joined by a belt have equal rim (linear) speeds: v = 2π·r·f → f ∝ 1 / r. Pulleys on the same shaft have equal frequencies.",
+        "K and L touch: f<sub>K</sub> · {cK} = f<sub>L</sub> · {cL}. Taking f<sub>K</sub> = {cL}·n gives f<sub>L</sub> = {cK}·n. L and P share a shaft: f<sub>P</sub> = f<sub>L</sub> = {cK}·n.",
+        "P and M are joined by the belt: f<sub>P</sub> · {cP} = f<sub>M</sub> · {cM} → f<sub>M</sub> = {cK}·n · {cP} / {cM} = {=cK*cP/cM:2}·n.",
+        "Comparison: f<sub>K</sub> = {cL}·n, f<sub>L</sub> = {cK}·n, f<sub>M</sub> = {=cK*cP/cM:2}·n. (Common mistakes: thinking pulleys on the same shaft have equal rim speeds; taking frequency proportional to the radius.)",
+      ],
+      de: [
+        "Rollen, die sich schlupffrei berühren oder durch einen Riemen verbunden sind, haben gleiche Randgeschwindigkeiten: v = 2π·r·f → f ∝ 1 / r. Rollen auf derselben Welle haben gleiche Frequenzen.",
+        "K und L berühren sich: f<sub>K</sub> · {cK} = f<sub>L</sub> · {cL}. Mit f<sub>K</sub> = {cL}·n folgt f<sub>L</sub> = {cK}·n. L und P sitzen auf einer Welle: f<sub>P</sub> = f<sub>L</sub> = {cK}·n.",
+        "P und M sind durch den Riemen verbunden: f<sub>P</sub> · {cP} = f<sub>M</sub> · {cM} → f<sub>M</sub> = {cK}·n · {cP} / {cM} = {=cK*cP/cM:2}·n.",
+        "Vergleich: f<sub>K</sub> = {cL}·n, f<sub>L</sub> = {cK}·n, f<sub>M</sub> = {=cK*cP/cM:2}·n. (Häufige Fehler: Rollen auf derselben Welle gleiche Randgeschwindigkeiten zuschreiben; die Frequenz proportional zum Radius nehmen.)",
+      ],
+    },
+  });
+})();
