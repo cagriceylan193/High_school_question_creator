@@ -240,6 +240,7 @@ QB.curriculum({
   "fiz12-kavram-tork": 12,
   // --- Isı ve sıcaklık, hesaplamalı (questions/fizik-isi-abc.js) ---
   "fiz9-isi-buz-su-denge": 9,
-  "fiz10-isi-isitici-verim-buhar": 10, // verim 10. sınıf (enerji) ile birlikte
+  "fiz9-isi-buz-kismi-erime": 9,
+  "fiz9-isi-ocak-tencere-buhar": 9, // "verim" sözcüğü yok: suya geçen pay yüzde olarak verilir
   "fiz9-isi-kalorimetre-ozisi": 9,
 });

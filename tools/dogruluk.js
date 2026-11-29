@@ -221,7 +221,15 @@ const SOLVERS = {
     for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (net(mid) > 0) lo = mid; else hi = mid; }
     return (lo + hi) / 2;
   },
-  "fiz10-isi-isitici-verim-buhar": (s) => {
+  "fiz9-isi-buz-kismi-erime": (s) => {
+    // ısıyı sırayla dağıt: önce buz 0 °C'ye ısınır, kalan ısı buzu eritir (en çok tamamını)
+    let avail = s.ms * 1 * (s.Ts - 0);
+    avail -= s.mb * 0.5 * (0 - s.Tb);
+    if (avail < 0) return NaN; // su donardı: şablon bu durumu üretmemeli
+    const melted = Math.min(s.mb, avail / 80);
+    return s.mb - melted;
+  },
+  "fiz9-isi-ocak-tencere-buhar": (s) => {
     // SI birimlerinde: kg, J/kg
     const Q = s.m * 4200 * (100 - s.T0) + (s.mb / 1000) * 2.26e6;
     return Q / (s.P * (s.eta / 100));
