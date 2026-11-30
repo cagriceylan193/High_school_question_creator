@@ -26,6 +26,7 @@
   // keser: benzer üçgenler → W / L = (a + b) / a.
   add({
     id: "fiz11-ayna-gorus-alani", grade: 10, level: 2,
+    outcome: "FİZ.11.3.2",
     vars: {
       ad: { type: "name" },
       L: { values: [40, 45, 50, 60, 70, 75, 80, 90, 100, 120] },
@@ -36,11 +37,10 @@
       d2: "L * b / a",            // görüntünün aynadan uzaklığını (a) unutup yalnız b ile oranlamak
       d3: "L * (b - a) / a",      // gözle duvar arasındaki uzaklığı kullanmak
       d4: "L * (a + b) / b",      // oranı ters kurmak
-      d5: "2 * L",                // "boyun yarısı kadar ayna" kuralını yanlış genellemek
     },
     where: ["b >= a + 1", "W == round(W)", "W <= 600", ...distinct(["W", "d1", "d2", "d3", "d4"], 0)],
     answer: "W", decimals: 0, unit: "cm",
-    distractors: ["d1", "d2", "d3", "d4", "d5"],
+    distractors: ["d1", "d2", "d3", "d4"],
     text: T(
       "Bir odanın duvarına genişliği {L} cm olan düz bir ayna asılmıştır. {ad}, aynanın karşısında ve aynadan {a} m uzakta duruyor. {ad} arkasındaki karşı duvar aynaya paraleldir ve aynadan {b} m uzaktadır. {ad} başını ve gözünü oynatmadan aynaya baktığında karşı duvarın yatay doğrultuda kaç cm genişliğindeki bölümünü görebilir? (Şekil üstten görünüştür.)",
       "A plane mirror {L} cm wide hangs on the wall of a room. {ad} stands facing the mirror, {a} m from it. The opposite wall behind {ad} is parallel to the mirror and {b} m from it. Looking into the mirror without moving head or eye, how wide (horizontally, in cm) is the part of the opposite wall that {ad} can see? (The figure is a top view.)",
@@ -72,6 +72,7 @@
   // Havadan dik bakışta görünür derinlik h' = h · n_hava / n_sıvı = h / n.
   add({
     id: "fiz11-gorunur-derinlik-siralama", grade: 10, level: 2,
+    outcome: "FİZ.11.3.6",
     vars: {
       iK: { values: [1, 2, 3, 4] }, iL: { values: [1, 2, 3, 4] }, iM: { values: [1, 2, 3, 4] },
       nK: "pick(iK, 1.25, 1.4, 1.5, 1.6)", nL: "pick(iL, 1.25, 1.4, 1.5, 1.6)", nM: "pick(iM, 1.25, 1.4, 1.5, 1.6)",
@@ -85,10 +86,18 @@
     where: [
       "iK != iL", "iL != iM", "iK != iM", "hK != hL or hL != hM",
       "(gK - gL) * (hK - hL) < 0 or (gK - gM) * (hK - hM) < 0 or (gL - gM) * (hL - hM) < 0",
-      // eşit değilse ekranda (1 ondalık) da ayırt edilsin
-      "abs(gK - gL) < 0.001 or abs(gK - gL) >= 0.5", "abs(gK - gM) < 0.001 or abs(gK - gM) >= 0.5", "abs(gL - gM) < 0.001 or abs(gL - gM) >= 0.5",
+      // görünür derinlikler ekranda (1 ondalık) da açıkça farklı olsun (eşitlik yok)
+      "abs(gK - gL) >= 0.5", "abs(gK - gM) >= 0.5", "abs(gL - gM) >= 0.5",
     ],
     items: { K: "hK / nK", L: "hL / nL", M: "hM / nM" },
+    // Yanılgı şıkları: yalnız gerçek derinliğe bakmak; yalnız kırıcılık indisine bakmak ("n büyükse
+    // yakın görünür" ya da "n büyükse derin görünür"); h ile n'yi bölmek yerine çarpmak.
+    lures: [
+      { K: "hK", L: "hL", M: "hM" },
+      { K: "1 / nK", L: "1 / nL", M: "1 / nM" },
+      { K: "nK", L: "nL", M: "nM" },
+      { K: "hK * nK", L: "hL * nL", M: "hM * nM" },
+    ],
     symbol: "h",
     text: T(
       "K, L ve M kaplarında kırıcılık indisleri sırasıyla n<sub>K</sub> = {nK}, n<sub>L</sub> = {nL} ve n<sub>M</sub> = {nM} olan saydam sıvılar vardır. Sıvıların derinlikleri sırasıyla {hK} cm, {hL} cm ve {hM} cm olup her kabın dibinde küçük bir boncuk durmaktadır. Havadaki bir gözlemci boncuklara sıvı yüzeyine dik doğrultuda bakıyor. Boncukların gözlemciye görünen derinlikleri h<sub>K</sub>, h<sub>L</sub> ve h<sub>M</sub> arasındaki ilişki nedir? (n<sub>hava</sub> = 1)",
@@ -117,22 +126,25 @@
   // X'ten Y'ye: n_X > n_Y ise normalden uzaklaşır; tam yansıma için n_X > n_Y ve sin(gelme) > n_Y / n_X.
   add({
     id: "fiz11-sinir-acisi-yargi", grade: 10, level: 3,
+    outcome: "FİZ.11.3.5",
     vars: {
       // s2 = 1: II. yargı doğru olacak biçimde (X daha kırıcı, büyük gelme açısı) seçilir; s2 = 0: rastgele
       // sıra ve açı, ama tam yansıma olmayan durumlar (açı küçük ya da ışık az kırıcı ortamdan geliyor).
       // Böylece II. yargının doğru olduğu sorular da yeterince sık çıkar.
-      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
-      iU: { values: [1, 2, 3, 4] }, iV: { values: [1, 2, 3, 4] },
-      nU: "pick(iU, 1.2, 1.5, 1.6, 2)", nV: "pick(iV, 1.2, 1.5, 1.6, 2)",
+      // s4: III. yargıda sorulan oranın yönü (1: v_Y / v_X, 0: v_X / v_Y); s3: verilen oran doğru mu.
+      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] }, s4: { values: [0, 1] },
+      iU: { values: [1, 2, 3, 4, 5, 6] }, iV: { values: [1, 2, 3, 4, 5, 6] },
+      nU: "pick(iU, 1.2, 1.3, 1.33, 1.5, 1.6, 2)", nV: "pick(iV, 1.2, 1.3, 1.33, 1.5, 1.6, 2)",
       nX: "if(s2, max(nU, nV), nU)", nY: "if(s2, min(nU, nV), nV)",
-      k: { values: [1, 2, 3, 4] },
-      a: "if(s2, pick(k, 53, 60, 53, 60), pick(k, 30, 37, 53, 60))",
-      sa: "if(s2, pick(k, 0.8, 0.87, 0.8, 0.87), pick(k, 0.5, 0.6, 0.8, 0.87))",
-      p: "if(s3, nX, nY)", q: "if(s3, nY, nX)",
+      k: { values: [1, 2, 3, 4, 5] },
+      a: "if(s2, pick(k, 45, 53, 60, 45, 60), pick(k, 30, 37, 45, 53, 60))",
+      sa: "if(s2, pick(k, 0.71, 0.8, 0.87, 0.71, 0.87), pick(k, 0.5, 0.6, 0.71, 0.8, 0.87))",
+      rt: "if(s4, nX / nY, nY / nX)",     // sorulan oranın doğru değeri (v = c / n)
+      p: "if(s3 == s4, nX, nY)", q: "if(s3 == s4, nY, nX)",
     },
     // Gelme açısı sınır açısına eşit olmasın (ışın yüzeyi yalar; belirsiz durum).
     // s2 = 1: II. yargı doğru (tam yansıma olur); s2 = 0: yanlış (açı küçük ya da ışık az kırıcıdan geliyor).
-    where: ["iU != iV", "nX < nY or abs(sa - nY / nX) > 0.02", "if(s2, nX > nY and sa > nY / nX, not (nX > nY and sa > nY / nX))"],
+    where: ["iU != iV", "nX < nY or abs(sa - nY / nX) > 0.025", "if(s2, nX > nY and sa > nY / nX, not (nX > nY and sa > nY / nX))"],
     statements: [
       {
         text: T(
@@ -152,17 +164,17 @@
       },
       {
         text: T(
-          "Işığın Y ortamındaki hızının X ortamındaki hızına oranı v<sub>Y</sub> / v<sub>X</sub> = {p} / {q} olur.",
-          "The ratio of the speed of light in Y to that in X is v<sub>Y</sub> / v<sub>X</sub> = {p} / {q}.",
-          "Für das Verhältnis der Lichtgeschwindigkeiten in Y und X gilt v<sub>Y</sub> / v<sub>X</sub> = {p} / {q}.",
+          "Işığın {if:s4|Y|X} ortamındaki hızının {if:s4|X|Y} ortamındaki hızına oranı v<sub>{if:s4|Y|X}</sub> / v<sub>{if:s4|X|Y}</sub> = {p} / {q} olur.",
+          "The ratio of the speed of light in {if:s4|Y|X} to that in {if:s4|X|Y} is v<sub>{if:s4|Y|X}</sub> / v<sub>{if:s4|X|Y}</sub> = {p} / {q}.",
+          "Für das Verhältnis der Lichtgeschwindigkeiten in {if:s4|Y|X} und {if:s4|X|Y} gilt v<sub>{if:s4|Y|X}</sub> / v<sub>{if:s4|X|Y}</sub> = {p} / {q}.",
         ),
         truth: "s3",
       },
     ],
     text: T(
-      "X ve Y saydam ortamlarının kırıcılık indisleri n<sub>X</sub> = {nX} ve n<sub>Y</sub> = {nY} değerindedir. X ortamında ilerleyen tek renkli bir ışık, X–Y ara yüzeyine geliyor. (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8; sin 60° ≈ 0,87) Buna göre,",
-      "Transparent media X and Y have refractive indices n<sub>X</sub> = {nX} and n<sub>Y</sub> = {nY}. Monochromatic light travelling in X reaches the X–Y boundary. (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8; sin 60° ≈ 0.87)",
-      "Die durchsichtigen Medien X und Y haben die Brechungsindizes n<sub>X</sub> = {nX} und n<sub>Y</sub> = {nY}. Einfarbiges Licht, das sich in X ausbreitet, trifft auf die Grenzfläche X–Y. (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8; sin 60° ≈ 0,87)",
+      "X ve Y saydam ortamlarının kırıcılık indisleri n<sub>X</sub> = {nX} ve n<sub>Y</sub> = {nY} değerindedir. X ortamında ilerleyen tek renkli bir ışık, X–Y ara yüzeyine geliyor. (sin 30° = 0,5; sin 37° = 0,6; sin 45° ≈ 0,71; sin 53° = 0,8; sin 60° ≈ 0,87) Buna göre,",
+      "Transparent media X and Y have refractive indices n<sub>X</sub> = {nX} and n<sub>Y</sub> = {nY}. Monochromatic light travelling in X reaches the X–Y boundary. (sin 30° = 0.5; sin 37° = 0.6; sin 45° ≈ 0.71; sin 53° = 0.8; sin 60° ≈ 0.87)",
+      "Die durchsichtigen Medien X und Y haben die Brechungsindizes n<sub>X</sub> = {nX} und n<sub>Y</sub> = {nY}. Einfarbiges Licht, das sich in X ausbreitet, trifft auf die Grenzfläche X–Y. (sin 30° = 0,5; sin 37° = 0,6; sin 45° ≈ 0,71; sin 53° = 0,8; sin 60° ≈ 0,87)",
     ),
   });
 
@@ -172,10 +184,11 @@
   // (iki konumda da aynı f: mercek iki eşlenik konumda net görüntü verir).
   add({
     id: "fiz11-mercek-perde-odak", grade: 10, level: 3,
+    outcome: "FİZ.11.3.10",
     vars: {
       r: { values: [0, 1] },
-      m: { values: [1.5, 2, 3, 4, 5] },
-      L: { min: 40, max: 200, step: 1 },
+      m: { values: [1.25, 1.5, 2, 2.5, 3, 4, 5, 6] },
+      L: { min: 30, max: 240, step: 1 },
       f: "m * L / ((m + 1) * (m + 1))",
       dO: "if(r, L / (m + 1), m * L / (m + 1))", // cisim uzaklığı d
       dI: "L - dO",                              // görüntü uzaklığı d'
@@ -186,7 +199,7 @@
       d5: "2 * f",                               // f yerine 2f vermek
       d6: "L / ((m + 1) * (m + 1))",             // d · d' yerine küçük uzaklığın karesini kullanmak
     },
-    where: ["f * 10 == round(f * 10)", "dO * 10 == round(dO * 10)", "f >= 8", "f <= 40", ...distinct(["f", "d1", "d2", "d3"], 1)],
+    where: ["f * 10 == round(f * 10)", "dO * 10 == round(dO * 10)", "f >= 6", "f <= 50", ...distinct(["f", "d1", "d2", "d3"], 1)],
     answer: "f", decimals: 1, unit: "cm",
     distractors: ["d1", "d2", "d4", "d3", "d5", "d6"],
     text: T(
@@ -203,14 +216,14 @@
     id: "yazili-prizma-tam-yansima", grade: 10, level: 3,
     outcome: "FİZ.11.3.8",
     vars: {
-      n: { values: [1.5, 1.6, 1.7, 1.8, 1.9] },
+      n: { values: [1.45, 1.5, 1.55, 1.6, 1.65, 1.7, 1.75, 1.8, 1.9] },
       k: { values: [1, 2, 3, 4, 5] },
       A: "pick(k, 30, 37, 45, 53, 60)", sA: "pick(k, 0.5, 0.6, 0.71, 0.8, 0.87)",
       ns: { values: [1.2, 1.25, 1.3, 1.33, 1.4, 1.45] },  // 4. maddede prizmanın daldırıldığı sıvı
       sc: "1 / n", scs: "ns / n",
       tir: "if(sA > 1 / n, 1, 0)", tirs: "if(sA > ns / n, 1, 0)",
     },
-    where: ["abs(sA - 1 / n) > 0.02", "abs(sA - ns / n) > 0.02"],
+    where: ["abs(sA - 1 / n) > 0.025", "abs(sA - ns / n) > 0.025"],
     text: T(
       "Bir öğrenci grubu, kırıcılık indisi n = {n} olan camdan yapılmış ve tepe açısı {A}° olan bir prizmayla deney yapıyor. Tek renkli bir lazer ışını prizmanın birinci yüzeyine dik olarak gönderiliyor; prizma havadadır (n<sub>hava</sub> = 1). (sin 30° = 0,5; sin 37° = 0,6; sin 45° ≈ 0,71; sin 53° = 0,8; sin 60° ≈ 0,87) Buna göre aşağıdaki soruları cevaplayınız.",
       "A group of students experiment with a glass prism of refractive index n = {n} and apex angle {A}°. A monochromatic laser beam is sent perpendicular to the first face of the prism; the prism is in air (n<sub>air</sub> = 1). (sin 30° = 0.5; sin 37° = 0.6; sin 45° ≈ 0.71; sin 53° = 0.8; sin 60° ≈ 0.87) Answer the following questions.",
@@ -233,7 +246,7 @@
     },
     parts: [
       {
-        kind: "number", points: 3, unit: "°", answer: "A",
+        kind: "number", points: 2, unit: "°", answer: "A",
         text: T("Işının prizmanın ikinci yüzeyine gelme açısı kaç derecedir?", "What is the angle of incidence, in degrees, of the beam on the second face of the prism?", "Unter welchem Einfallswinkel (in Grad) trifft der Strahl auf die zweite Fläche des Prismas?"),
         partial: [{ points: 1, text: T("Işının birinci yüzeye dik geldiği için kırılmadan geçtiğini belirtir.", "States that the beam passes the first face undeviated because it hits it perpendicularly.", "Gibt an, dass der Strahl die erste Fläche senkrecht trifft und daher ungebrochen hindurchgeht.") }],
         solution: T(
@@ -253,8 +266,8 @@
         ),
       },
       {
-        kind: "select", points: 2,
-        text: T("Işın ikinci yüzeye geldiğinde ne olur?", "What happens when the beam reaches the second face?", "Was geschieht, wenn der Strahl die zweite Fläche erreicht?"),
+        kind: "select", points: 3,
+        text: T("Işın ikinci yüzeye geldiğinde ne olur? (Gelme açısını sınır açısıyla karşılaştırınız.)", "What happens when the beam reaches the second face? (Compare the angle of incidence with the critical angle.)", "Was geschieht, wenn der Strahl die zweite Fläche erreicht? (Vergleiche den Einfallswinkel mit dem Grenzwinkel.)"),
         options: [
           T("Tam yansımaya uğrar, havaya çıkmaz", "It is totally internally reflected and does not leave into the air", "Er wird totalreflektiert und tritt nicht in die Luft aus"),
           T("Normalden uzaklaşarak kırılır ve havaya geçer", "It is refracted away from the normal and passes into the air", "Er wird vom Lot weg gebrochen und tritt in die Luft aus"),
@@ -321,34 +334,34 @@
       tr: [
         "Havadan sıvı yüzeyine dik bakıldığında görünür derinlik: h' = h · n<sub>hava</sub> / n<sub>sıvı</sub> = h / n. Kırıcılık indisi büyük olan sıvıda cisim daha yakında görünür.",
         "h<sub>K</sub> = {hK} / {nK} = {gK:1} cm; h<sub>L</sub> = {hL} / {nL} = {gL:1} cm; h<sub>M</sub> = {hM} / {nM} = {gM:1} cm.",
-        "Değerleri büyükten küçüğe sıralayın. Gerçek derinlik sırası ile görünür derinlik sırası aynı olmak zorunda değildir; kırıcılık indisini mutlaka hesaba katın.",
+        "Büyükten küçüğe sıralama: {if:gK > gL and gL > gM|h<sub>K</sub> > h<sub>L</sub> > h<sub>M</sub>|}{if:gK > gM and gM > gL|h<sub>K</sub> > h<sub>M</sub> > h<sub>L</sub>|}{if:gL > gK and gK > gM|h<sub>L</sub> > h<sub>K</sub> > h<sub>M</sub>|}{if:gL > gM and gM > gK|h<sub>L</sub> > h<sub>M</sub> > h<sub>K</sub>|}{if:gM > gK and gK > gL|h<sub>M</sub> > h<sub>K</sub> > h<sub>L</sub>|}{if:gM > gL and gL > gK|h<sub>M</sub> > h<sub>L</sub> > h<sub>K</sub>|}. Gerçek derinlik sırası ile görünür derinlik sırası aynı olmak zorunda değildir; kırıcılık indisini mutlaka hesaba katın.",
       ],
       en: [
         "Looking perpendicular to the surface from air, the apparent depth is h' = h · n<sub>air</sub> / n<sub>liquid</sub> = h / n. The larger the refractive index, the nearer the object appears.",
         "h<sub>K</sub> = {hK} / {nK} = {gK:1} cm; h<sub>L</sub> = {hL} / {nL} = {gL:1} cm; h<sub>M</sub> = {hM} / {nM} = {gM:1} cm.",
-        "Sort the values from largest to smallest. The order of the real depths need not match the order of the apparent depths; always include the refractive index.",
+        "From largest to smallest: {if:gK > gL and gL > gM|h<sub>K</sub> > h<sub>L</sub> > h<sub>M</sub>|}{if:gK > gM and gM > gL|h<sub>K</sub> > h<sub>M</sub> > h<sub>L</sub>|}{if:gL > gK and gK > gM|h<sub>L</sub> > h<sub>K</sub> > h<sub>M</sub>|}{if:gL > gM and gM > gK|h<sub>L</sub> > h<sub>M</sub> > h<sub>K</sub>|}{if:gM > gK and gK > gL|h<sub>M</sub> > h<sub>K</sub> > h<sub>L</sub>|}{if:gM > gL and gL > gK|h<sub>M</sub> > h<sub>L</sub> > h<sub>K</sub>|}. The order of the real depths need not match the order of the apparent depths; always include the refractive index.",
       ],
       de: [
         "Bei senkrechtem Blick aus Luft gilt für die scheinbare Tiefe h' = h · n<sub>Luft</sub> / n<sub>Flüssigkeit</sub> = h / n. Je größer der Brechungsindex, desto näher erscheint der Gegenstand.",
         "h<sub>K</sub> = {hK} / {nK} = {gK:1} cm; h<sub>L</sub> = {hL} / {nL} = {gL:1} cm; h<sub>M</sub> = {hM} / {nM} = {gM:1} cm.",
-        "Ordne die Werte von groß nach klein. Die Reihenfolge der wahren Tiefen muss nicht mit der der scheinbaren Tiefen übereinstimmen; der Brechungsindex muss berücksichtigt werden.",
+        "Von groß nach klein: {if:gK > gL and gL > gM|h<sub>K</sub> > h<sub>L</sub> > h<sub>M</sub>|}{if:gK > gM and gM > gL|h<sub>K</sub> > h<sub>M</sub> > h<sub>L</sub>|}{if:gL > gK and gK > gM|h<sub>L</sub> > h<sub>K</sub> > h<sub>M</sub>|}{if:gL > gM and gM > gK|h<sub>L</sub> > h<sub>M</sub> > h<sub>K</sub>|}{if:gM > gK and gK > gL|h<sub>M</sub> > h<sub>K</sub> > h<sub>L</sub>|}{if:gM > gL and gL > gK|h<sub>M</sub> > h<sub>L</sub> > h<sub>K</sub>|}. Die Reihenfolge der wahren Tiefen muss nicht mit der der scheinbaren Tiefen übereinstimmen; der Brechungsindex muss berücksichtigt werden.",
       ],
     },
     "fiz11-sinir-acisi-yargi": {
       tr: [
         "I. Işık kırıcılık indisi büyük ortamdan küçük ortama geçerken normalden uzaklaşır, küçükten büyüğe geçerken normale yaklaşır. Burada n<sub>X</sub> = {nX}, n<sub>Y</sub> = {nY}: ışık normale {if:nX > nY|uzaklaşır|yaklaşır} → I. yargı {if:(s1 and nX > nY) or (not s1 and nX < nY)|doğru|yanlış}.",
         "II. Tam yansıma yalnız kırıcılık indisi büyük ortamdan küçük ortama geçişte olur. {if:nX > nY|Sınır açısı: sin θ<sub>s</sub> = n<sub>Y</sub> / n<sub>X</sub> = {nY} / {nX} = {=nY/nX:2}. Gelme açısının sinüsü sin {a}° = {sa}; {if:sa > nY / nX|gelme açısı sınır açısından büyük → tam yansıma olur|gelme açısı sınır açısından küçük → ışık kırılarak Y ortamına geçer}.|Burada n<sub>X</sub> &lt; n<sub>Y</sub> olduğundan hangi açıyla gelirse gelsin tam yansıma olmaz.} → II. yargı {if:nX > nY and sa > nY / nX|doğru|yanlış}.",
-        "III. v = c / n olduğundan v<sub>Y</sub> / v<sub>X</sub> = n<sub>X</sub> / n<sub>Y</sub> = {nX} / {nY}. Yargıda verilen oran {p} / {q} → III. yargı {if:s3|doğru|yanlış}.",
+        "III. v = c / n olduğundan hız kırıcılık indisiyle ters orantılıdır: {if:s4|v<sub>Y</sub> / v<sub>X</sub> = n<sub>X</sub> / n<sub>Y</sub> = {nX} / {nY}|v<sub>X</sub> / v<sub>Y</sub> = n<sub>Y</sub> / n<sub>X</sub> = {nY} / {nX}}. Yargıda verilen oran {p} / {q} → III. yargı {if:s3|doğru|yanlış}.",
       ],
       en: [
         "I. Light going from a larger to a smaller refractive index bends away from the normal; from smaller to larger it bends towards the normal. Here n<sub>X</sub> = {nX}, n<sub>Y</sub> = {nY}: the light bends {if:nX > nY|away from|towards} the normal → statement I is {if:(s1 and nX > nY) or (not s1 and nX < nY)|true|false}.",
         "II. Total internal reflection only happens going from a larger to a smaller refractive index. {if:nX > nY|Critical angle: sin θ<sub>c</sub> = n<sub>Y</sub> / n<sub>X</sub> = {nY} / {nX} = {=nY/nX:2}. Sine of the angle of incidence: sin {a}° = {sa}; {if:sa > nY / nX|the angle of incidence exceeds the critical angle → total reflection|the angle of incidence is below the critical angle → the light is refracted into Y}.|Here n<sub>X</sub> &lt; n<sub>Y</sub>, so there is no total reflection at any angle.} → statement II is {if:nX > nY and sa > nY / nX|true|false}.",
-        "III. Since v = c / n, v<sub>Y</sub> / v<sub>X</sub> = n<sub>X</sub> / n<sub>Y</sub> = {nX} / {nY}. The statement gives {p} / {q} → statement III is {if:s3|true|false}.",
+        "III. Since v = c / n, the speed is inversely proportional to the refractive index: {if:s4|v<sub>Y</sub> / v<sub>X</sub> = n<sub>X</sub> / n<sub>Y</sub> = {nX} / {nY}|v<sub>X</sub> / v<sub>Y</sub> = n<sub>Y</sub> / n<sub>X</sub> = {nY} / {nX}}. The statement gives {p} / {q} → statement III is {if:s3|true|false}.",
       ],
       de: [
         "I. Geht Licht vom größeren zum kleineren Brechungsindex, wird es vom Lot weg gebrochen, umgekehrt zum Lot hin. Hier n<sub>X</sub> = {nX}, n<sub>Y</sub> = {nY}: Das Licht wird {if:nX > nY|vom Lot weg|zum Lot hin} gebrochen → Aussage I ist {if:(s1 and nX > nY) or (not s1 and nX < nY)|richtig|falsch}.",
         "II. Totalreflexion gibt es nur beim Übergang vom größeren zum kleineren Brechungsindex. {if:nX > nY|Grenzwinkel: sin θ<sub>g</sub> = n<sub>Y</sub> / n<sub>X</sub> = {nY} / {nX} = {=nY/nX:2}. Sinus des Einfallswinkels: sin {a}° = {sa}; {if:sa > nY / nX|Einfallswinkel größer als der Grenzwinkel → Totalreflexion|Einfallswinkel kleiner als der Grenzwinkel → das Licht wird nach Y gebrochen}.|Hier ist n<sub>X</sub> &lt; n<sub>Y</sub>, also gibt es bei keinem Winkel Totalreflexion.} → Aussage II ist {if:nX > nY and sa > nY / nX|richtig|falsch}.",
-        "III. Wegen v = c / n gilt v<sub>Y</sub> / v<sub>X</sub> = n<sub>X</sub> / n<sub>Y</sub> = {nX} / {nY}. In der Aussage steht {p} / {q} → Aussage III ist {if:s3|richtig|falsch}.",
+        "III. Wegen v = c / n ist die Geschwindigkeit umgekehrt proportional zum Brechungsindex: {if:s4|v<sub>Y</sub> / v<sub>X</sub> = n<sub>X</sub> / n<sub>Y</sub> = {nX} / {nY}|v<sub>X</sub> / v<sub>Y</sub> = n<sub>Y</sub> / n<sub>X</sub> = {nY} / {nX}}. In der Aussage steht {p} / {q} → Aussage III ist {if:s3|richtig|falsch}.",
       ],
     },
     "fiz11-mercek-perde-odak": {

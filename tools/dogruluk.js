@@ -410,12 +410,13 @@ const SOLVERS = {
   "fiz11-sinir-acisi-yargi": {
     statements: (s) => {
       const nX = s.nX, nY = s.nY;
-      const sinI = { 30: 0.5, 37: 0.6, 53: 0.8, 60: 0.87 }[s.a];
+      const sinI = { 30: 0.5, 37: 0.6, 45: 0.71, 53: 0.8, 60: 0.87 }[s.a];
       const away = nX > nY; // büyükten küçüğe → normalden uzaklaşır
       const critical = nX > nY ? Math.asin(nY / nX) : null;
       const tir = critical !== null && Math.asin(sinI) > critical;
-      const vRatio = nX / nY; // v = c / n
-      return [s.s1 ? away : !away, tir, Math.abs(s.p / s.q - vRatio) < 1e-9];
+      const vY = 1 / nY, vX = 1 / nX; // v = c / n
+      const asked = s.s4 ? vY / vX : vX / vY;
+      return [s.s1 ? away : !away, tir, Math.abs(s.p / s.q - asked) < 1e-9];
     },
   },
   "fiz11-mercek-perde-odak": (s) => { const small = s.L / (1 + s.m), big = s.L - small; return 1 / (1 / small + 1 / big); },
@@ -448,6 +449,8 @@ const SOLVERS = {
       0: (s) => Math.sqrt(2 * G * (s.h / 100)),
       1: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)); return ((m + s.M) * V) / m; },
       2: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)), u = ((m + s.M) * V) / m; return 0.5 * ((m * s.M) / (m + s.M)) * u * u; },
+    },
+  },
   // --- elektrik alan (fizik-elektrikalan-abc.js): vektörel toplam SI birimlerinde ---
   "fiz11-ealan-dik-ortay-bileske": (s) => {
     const k = 9e9, P = [0, s.h / 100], src = [[-s.a / 100, 0, s.sA * s.q * 1e-6], [s.a / 100, 0, s.sA * s.sg * s.q * 1e-6]];
