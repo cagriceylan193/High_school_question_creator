@@ -431,6 +431,8 @@ const SOLVERS = {
       0: (s) => Math.sqrt(2 * G * (s.h / 100)),
       1: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)); return ((m + s.M) * V) / m; },
       2: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)), u = ((m + s.M) * V) / m; return 0.5 * ((m * s.M) / (m + s.M)) * u * u; },
+    },
+  },
   // --- elektrik alan (fizik-elektrikalan-abc.js): vektörel toplam SI birimlerinde ---
   "fiz11-ealan-dik-ortay-bileske": (s) => {
     const k = 9e9, P = [0, s.h / 100], src = [[-s.a / 100, 0, s.sA * s.q * 1e-6], [s.a / 100, 0, s.sA * s.sg * s.q * 1e-6]];
