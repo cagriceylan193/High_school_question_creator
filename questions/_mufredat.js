@@ -246,4 +246,10 @@ QB.curriculum({
   "fiz9-isi-buz-kismi-erime": 9,
   "fiz9-isi-ocak-tencere-buhar": 9, // "verim" sözcüğü yok: suya geçen pay yüzde olarak verilir
   "fiz9-isi-kalorimetre-ozisi": 9,
+  // --- Elektrostatik, Coulomb ve elektriklenme (questions/fizik-elektrostatik-abc.js) ---
+  "fiz11-coulomb-dogrusal-bileske": 11,
+  "fiz11-coulomb-ip-denge": 11,
+  "fiz10-elektroskop-topraklama-yargi": 0, // elektriklenme Maarif programında yok (TYT)
+  "fiz10-kure-ardisik-yaricap-siralama": 0,
+  "yazili-coulomb-dokunma": 11,
 });
