@@ -258,4 +258,10 @@ QB.curriculum({
   "fiz11-momentum-dik-carpisma-yargi": 12,
   "fiz11-momentum-durma-suresi-siralama": 12,
   "yazili-momentum-balistik-sarkac": 12,
+  // --- iş, güç, mekanik enerji çeşitlendirme (fizik-enerji-abc.js) ---
+  "fiz10-enerji-rampa-itme-hiz": 10,
+  "fiz10-guc-zaman-grafik-hiz": 10,
+  "fiz10-enerji-kaydirak-yargi": 10,
+  "fiz10-enerji-atis-yere-hiz-siralama": 10,
+  "yazili-enerji-scooter-guc": 10,
 });

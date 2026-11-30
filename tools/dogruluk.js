@@ -433,6 +433,34 @@ const SOLVERS = {
       2: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)), u = ((m + s.M) * V) / m; return 0.5 * ((m * s.M) / (m + s.M)) * u * u; },
     },
   },
+  // --- iş, güç, mekanik enerji çeşitlendirme (fizik-enerji-abc.js): kinematik, sayısal integral, √(2gh) ---
+  "fiz10-enerji-rampa-itme-hiz": (s) => {
+    // Newton: rampa boyunca ivme a = (F − m·g·sinθ) / m, sinθ = h / d; v² = v0² + 2·a·d
+    const a = (s.F - s.m * G * (s.h / s.d)) / s.m;
+    return Math.sqrt(s.v0 ** 2 + 2 * a * s.d);
+  },
+  "fiz10-guc-zaman-grafik-hiz": (s) => {
+    // küçük adımlarla: dE = P(t)·dt, v = √(2E/m)
+    const P = (t) => 1000 * (t < s.t1 ? (s.P0 * t) / s.t1 : s.P0);
+    const n = 20000, dt = s.t2 / n; let E = 0;
+    for (let i = 0; i < n; i++) E += P((i + 0.5) * dt) * dt;
+    return Math.sqrt((2 * E) / s.m);
+  },
+  "fiz10-enerji-kaydirak-yargi": {
+    statements: (s) => {
+      const v = (h) => Math.sqrt(2 * G * h), hM = s.e ? s.hL : s.hX;
+      const E = (m, h) => 0.5 * m * v(h) ** 2;
+      return [s.s1 ? v(s.hK) > v(hM) : v(s.hK) < v(hM), s.s2 ? E(s.mL, s.hL) > E(s.mK, s.hK) : E(s.mL, s.hL) < E(s.mK, s.hK), (Math.abs(v(s.hL) - v(hM)) < 1e-9) === !!s.s3];
+    },
+  },
+  "fiz10-enerji-atis-yere-hiz-siralama": {
+    order: (s) => {
+      // düşey bileşen v_y² = v0y² + 2gh, yatay bileşen korunur; sürat = √(vx² + vy²)
+      const sp = (u, h, y) => { const vx = y === 2 ? u : 0, vy0 = y === 2 ? 0 : u; return Math.hypot(vx, Math.sqrt(vy0 ** 2 + 2 * G * h)); };
+      return { K: sp(s.uK, s.hK, s.yK), L: sp(s.uL, s.hL, s.yL), M: sp(s.uM, s.hM, s.yM) };
+    },
+  },
+  "yazili-enerji-scooter-guc": { parts: { 0: (s) => s.P / s.v, 1: (s) => (s.v * ((s.E * 3600) / s.P)) / 1000 } },
 };
 
 function run(QB, opts = {}) {

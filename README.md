@@ -202,6 +202,8 @@ Sorular `questions/` klasöründeki `.js` dosyalarındadır. Fizik soruları: `f
 
 `fizik-momentum-abc.js` (itme ve momentum: F–t grafiğinden son sürat, kafa kafaya kenetlenmede kinetik enerji kaybı, dik açılı kenetlenme yargıları, eşit kuvvetle durma sürelerinin sıralanması, balistik sarkaç yazılı sorusu — çözümleri dosyanın sonunda).
 
+`fizik-enerji-abc.js` (iş, güç ve mekanik enerji: eğimli rayda itilen lunapark vagonunda iş–enerji teoremi, güç–zaman grafiğinden go-kartın sürati, farklı biçimli kaydıraklarda yol ve kütle bağımsızlığı yargıları, farklı yönlerde atılan topların yere çarpma süratlerinin sıralanması, elektrikli scooter (P = F · v) yazılı sorusu — çözümleri dosyanın sonunda).
+
 ```js
 QB.add({
   id: "fiz-yol-01",            // benzersiz ad (her soruda farklı olmalı)
