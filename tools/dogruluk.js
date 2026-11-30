@@ -403,6 +403,24 @@ const SOLVERS = {
   "maarif-bilim-sarkac": { parts: { 0: (s) => (s.s1 + s.s2 + s.s3) / 3 / 10 } },
   "maarif-elektrik-tasarruf": { parts: { 0: (s) => (s.P1 / 1000) * s.t1 * 30 } },
   "maarif-kuvvet-surtunme-deneyi": { parts: { 0: (s) => s.F2 / (s.m * G) } },
+  // --- optik (fizik-optik-abc.js) ---
+  // görüş alanı: gözün görüntüsü aynanın a arkasında; görüntüden ayna kenarlarına doğrular duvarda
+  "fiz11-ayna-gorus-alani": (s) => { const ex = -s.a, xw = s.b, half = s.L / 2; const slope = half / (0 - ex); return 2 * slope * (xw - ex); },
+  "fiz11-gorunur-derinlik-siralama": { order: (s) => { const app = (h, n) => (h * 1) / n; return { K: app(s.hK, s.nK), L: app(s.hL, s.nL), M: app(s.hM, s.nM) }; } },
+  "fiz11-sinir-acisi-yargi": {
+    statements: (s) => {
+      const nX = s.nX, nY = s.nY;
+      const sinI = { 30: 0.5, 37: 0.6, 45: 0.71, 53: 0.8, 60: 0.87 }[s.a];
+      const away = nX > nY; // büyükten küçüğe → normalden uzaklaşır
+      const critical = nX > nY ? Math.asin(nY / nX) : null;
+      const tir = critical !== null && Math.asin(sinI) > critical;
+      const vY = 1 / nY, vX = 1 / nX; // v = c / n
+      const asked = s.s4 ? vY / vX : vX / vY;
+      return [s.s1 ? away : !away, tir, Math.abs(s.p / s.q - asked) < 1e-9];
+    },
+  },
+  "fiz11-mercek-perde-odak": (s) => { const small = s.L / (1 + s.m), big = s.L - small; return 1 / (1 / small + 1 / big); },
+  "yazili-prizma-tam-yansima": { parts: { 0: (s) => 90 - (90 - s.A), 1: (s) => Math.sin(Math.PI / 2) / s.n } },
   // --- itme ve momentum çeşitlendirme (fizik-momentum-abc.js): sayısal integral, kütle merkezi çerçevesi, vektörler ---
   "fiz11-itme-ft-grafik-son-hiz": (s) => {
     const t2 = s.t1 + s.c, t3 = t2 + s.dn, t4 = t3 + s.e;

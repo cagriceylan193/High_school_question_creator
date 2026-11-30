@@ -246,6 +246,12 @@ QB.curriculum({
   "fiz9-isi-buz-kismi-erime": 9,
   "fiz9-isi-ocak-tencere-buhar": 9, // "verim" sözcüğü yok: suya geçen pay yüzde olarak verilir
   "fiz9-isi-kalorimetre-ozisi": 9,
+  // --- Optik (questions/fizik-optik-abc.js) ---
+  "fiz11-ayna-gorus-alani": 11,
+  "fiz11-gorunur-derinlik-siralama": 11,
+  "fiz11-sinir-acisi-yargi": 11,
+  "fiz11-mercek-perde-odak": 11,
+  "yazili-prizma-tam-yansima": 11,
   // --- Düzgün çembersel hareket, ek (questions/fizik-cembersel-abc.js) ---
   "fiz11-cembersel-konik-sarkac": 11,
   "fiz11-cembersel-dusey-enerji": 11,
