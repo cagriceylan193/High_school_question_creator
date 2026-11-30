@@ -267,7 +267,7 @@ statements: [
 ],
 ```
 
-**3) Sıralama** — `items` içindeki değerler büyükten küçüğe sıralanır, eşitler “=” ile gösterilir. `symbol: "P"` yazılırsa şıklar P<sub>K</sub> > P<sub>L</sub> = P<sub>M</sub> biçiminde görünür.
+**3) Sıralama** — `items` içindeki değerler büyükten küçüğe sıralanır, eşitler “=” ile gösterilir. `symbol: "P"` yazılırsa şıklar P<sub>K</sub> > P<sub>L</sub> = P<sub>M</sub> biçiminde görünür. İsteğe bağlı `lures` listesi yanılgıya dayalı sıralamaları verir (ör. `lures: [{ K: "mK", L: "mL", M: "mM" }]` → “kütlesi büyük olan çok ısı verir”). Bu sıralamalar her zaman şıklarda yer alır; doğru cevapla aynı çıkan sayılar elenir.
 
 ```js
 items: { K: "hK * dK", L: "hL * dL", M: "hM * dM" },
