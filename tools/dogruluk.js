@@ -369,32 +369,14 @@ const SOLVERS = {
       const F = s.F, speed = (gpm) => Math.sqrt(F / (gpm / 1000));
       const from = s.yon ? s.muK : s.muL, to = s.yon ? s.muL : s.muK;
       const vin = speed(from), vout = speed(to);
-      const inverted = to > from;                       // ağır ortama geçiş: sabit uç gibi
+      const inverted = to > from;                       // ağır ortama geçiş: sabit uca benzer
       const shownV = s.s2 ? s.vT : s.vI, shownW = s.s3 ? s.wT : s.wX;
       const wout = (s.wI / vin) * vout;                 // geçiş süresi aynı: genişlik ∝ hız
       const eq = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, b);
-      return [s.s1 ? inverted : !inverted, eq(shownV, vout), eq(shownW, wout)];
-    },
-  },
-  "fiz10-dalga-hiz-dalgaboyu-periyot-degisim": {
-    changes: (s) => {
-      // ortam hızı: ip √F (F = 10·x N), su √h, ses 340/1500 m/s, ışık 3e8/2e8 m/s; kaynak frekansı
-      const rope = (Fn) => Math.sqrt(Fn), water = (h) => Math.sqrt(G * h / 100);
-      const P = s.p, Q = s.q;
-      let v0, v1, f0, f1;
-      switch (s.sc) {
-        case 1: v0 = rope(10 * P); v1 = rope(10 * Q); f0 = f1 = 7; break;
-        case 6: v0 = rope(10 * Q); v1 = rope(10 * P); f0 = f1 = 7; break;
-        case 2: v0 = v1 = 3; f0 = P; f1 = Q; break;
-        case 7: v0 = v1 = 3; f0 = Q; f1 = P; break;
-        case 9: v0 = v1 = 3; f0 = 1 / (P / 10); f1 = 1 / (Q / 10); break;
-        case 10: v0 = v1 = 3; f0 = 1 / (Q / 10); f1 = 1 / (P / 10); break;
-        case 3: v0 = 340; v1 = 1500; f0 = f1 = 100 * Q; break;
-        case 5: v0 = 3e8; v1 = 2e8; f0 = f1 = 3e8 / ((380 + 30 * P) * 1e-9); break;
-        case 4: v0 = water(Q); v1 = water(P); f0 = f1 = 2 * Q; break;
-        case 8: v0 = water(P); v1 = water(Q); f0 = f1 = 2 * P; break;
-      }
-      return [[v0, v1], [v0 / f0, v1 / f1], [1 / f0, 1 / f1]];
+      const r = (Math.sqrt(to) - Math.sqrt(from)) / (Math.sqrt(to) + Math.sqrt(from)); // yansıma katsayısı (empedans ∝ √μ)
+      const p4 = s.q4 ? (s.s4 ? Math.abs(r) < 1 : Math.abs(r) > 1) : s.s4 === 1; // genlik küçülür / frekans korunur
+      const pool = [s.s1 ? inverted : !inverted, eq(shownV, vout), eq(shownW, wout), p4];
+      return pool.filter((_, i) => i !== s.om - 1);      // gösterilmeyen yargı çıkarılır
     },
   },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---

@@ -1,6 +1,6 @@
 // FİZİK · Dalgalar — çeşitlendirilmiş şablonlar: makaralı ip düzeneğinde dalga boyu (çok adımlı),
 //   dalga leğeninde derinlik değişimi (şekilli), ince–kalın ip ekinde yansıma ve iletim (yargı),
-//   ortam/kaynak değişiminde hız–dalga boyu–periyot (artar/azalır), çift kaynakta girişim (yazılı).
+//   ortam/kaynak değişiminde hız–dalga boyu–periyot (λ = υ·T ile tutarlı üçlü seçenekler), çift kaynakta girişim (yazılı).
 // Tüm sorular, metinler ve şekiller bu proje için özgün olarak yazılmıştır (MEB/ÖSYM/yayınevi
 // sorularından alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız olarak yeniden hesaplar.
 // Adım adım çözümler dosyanın sonundaki QB.solve bloğunda (yazılı maddelerde 'solution' alanında).
@@ -17,9 +17,6 @@
       for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`);
     return out;
   };
-  // {if:sc == 1|a|}{if:sc == 2|b|}… — senaryo numarasına göre metin (iç içe değil: motor en çok 4 düzey çözer)
-  const bySc = (list) => list.map((s, i) => `{if:sc == ${i + 1}|${s}|}`).join("");
-  const scText = (rows) => T(bySc(rows.map((r) => r[0])), bySc(rows.map((r) => r[1])), bySc(rows.map((r) => r[2])));
 
   // ---------- 1) Makaralı ip düzeneği: gerilme → hız → dalga boyu (çok adımlı) ----------
   add({
@@ -80,7 +77,7 @@
       vK: "nK * c * f",
       d1: "vL / 2",                         // ardışık tepe ile çukur arası dalga boyu sanıldı
       d2: "vK",                             // K bölgesindeki dalga boyu kullanıldı / hız değişmez sanıldı
-      d3: "if(mode == 1, f, nL * f)",       // mode 1: çözüm frekansta bırakıldı · mode 0: kare kenarı (c) unutuldu
+      d3: "nL * f",                         // kare sayısı dalga boyu sanıldı, kare kenarı (c) ile çarpılmadı
       d4: "vK * nK / nL",                   // hız dalga boyuyla ters orantılı sanıldı
     },
     where: [
@@ -121,10 +118,27 @@
   // yon = 1: atma ince K ipinden kalın L ipine gidiyor · yon = 0: kalın L ipinden ince K ipine.
   // s2 = 0: yargıda iletilen hız yerine gelen hız yazılır ("hız değişmez" yanılgısı);
   // s3 = 0: genişlik hızla ters orantılı sanılarak yazılır.
+  // Havuz 4 yargı: P1 yansıma, P2 iletilen hız, P3 genişlik, P4 (q4 = 0: periyodik dalgada frekans
+  // korunur · q4 = 1: yansıyan genlik küçülür). om = gösterilmeyen yargı; kalan üçü sırayla I, II, III olur.
+  const P1 = T("Ek noktasından yansıyan atma {if:s1|çukur biçimindedir (ters dönmüştür)|tepe biçimindedir (ters dönmemiştir)}.",
+    "The pulse reflected at the joint is {if:s1|a trough (it is inverted)|a crest (it is not inverted)}.",
+    "Der an der Verbindungsstelle reflektierte Puls ist {if:s1|ein Tal (er ist umgekehrt)|ein Berg (er ist nicht umgekehrt)}.");
+  const P2 = T("Öbür ipe geçen (iletilen) atmanın hızı {=if(s2, vT, vI)} m/s olur.",
+    "The pulse transmitted into the other rope travels at {=if(s2, vT, vI)} m/s.",
+    "Der in das andere Seil übertragene Puls läuft mit {=if(s2, vT, vI)} m/s.");
+  const P3 = T("İletilen atmanın ip boyunca kapladığı uzunluk (atma genişliği) {=if(s3, wT, wX)} cm olur.",
+    "The length of rope occupied by the transmitted pulse (its width) is {=if(s3, wT, wX)} cm.",
+    "Der übertragene Puls nimmt auf dem Seil eine Länge (Breite) von {=if(s3, wT, wX)} cm ein.");
+  const P4 = T("{if:q4|Yansıyan atmanın genliği gelen atmanın genliğinden {if:s4|küçüktür|büyüktür}.|İpin ucu sürekli titreştirilip periyodik dalga üretilseydi, öbür ipe geçen dalganın frekansı gelen dalganın frekansından {if:s4|farklı olmazdı|farklı olurdu}.}",
+    "{if:q4|The amplitude of the reflected pulse is {if:s4|smaller|greater} than that of the incident pulse.|If the end of the rope were vibrated continuously to make a periodic wave, the frequency of the wave transmitted into the other rope {if:s4|would be the same as|would differ from} that of the incident wave.}",
+    "{if:q4|Die Amplitude des reflektierten Pulses ist {if:s4|kleiner|größer} als die des einlaufenden Pulses.|Würde das Seilende ständig zu einer periodischen Welle angeregt, {if:s4|wäre die Frequenz der übertragenen Welle gleich der|wäre die Frequenz der übertragenen Welle verschieden von der} Frequenz der einlaufenden Welle.}");
+  const slot = (cond, a, b) => T(`{if:${cond}|${a.tr}|${b.tr}}`, `{if:${cond}|${a.en}|${b.en}}`, `{if:${cond}|${a.de}|${b.de}}`);
   add({
     id: "fiz10-dalga-ip-ek-yansima-yargi", grade: 10, level: 3,
     vars: {
-      yon: { values: [0, 1] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+      yon: { values: [0, 1] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] }, s4: { values: [0, 1] },
+      om: { values: [1, 2, 3, 4] }, q4: { values: [0, 1] },
+      t1: "if(s1 == yon, 1, 0)",
       muK: { values: [1, 2, 4, 5] },                 // g/m
       r: { values: [4, 9, 16] },
       muL: "muK * r",
@@ -136,20 +150,14 @@
       wT: "wI * vT / vI", wX: "wI * vI / vT",
     },
     where: [
-      "(s1 == yon) or (s2 == 1) or (s3 == 1)",
+      "if(om == 1, 0, t1) + if(om == 2, 0, s2) + if(om == 3, 0, s3) + if(om == 4, 0, s4) >= 1",
       "vL == round(vL)", "wT == round(wT)", "wX == round(wX)", "wT >= 2", "wX >= 2", "wT <= 80", "wX <= 80",
       "abs(F * 100 - round(F * 100)) < 0.000001", "F >= 0.2", "F <= 20",
     ],
     statements: [
-      { text: T("Ek noktasından yansıyan atma {if:s1|çukur biçimindedir (ters dönmüştür)|tepe biçimindedir (ters dönmemiştir)}.",
-          "The pulse reflected at the joint is {if:s1|a trough (it is inverted)|a crest (it is not inverted)}.",
-          "Der an der Verbindungsstelle reflektierte Puls ist {if:s1|ein Tal (er ist umgekehrt)|ein Berg (er ist nicht umgekehrt)}."), truth: "s1 == yon" },
-      { text: T("Öbür ipe geçen (iletilen) atmanın hızı {=if(s2, vT, vI)} m/s olur.",
-          "The pulse transmitted into the other rope travels at {=if(s2, vT, vI)} m/s.",
-          "Der in das andere Seil übertragene Puls läuft mit {=if(s2, vT, vI)} m/s."), truth: "s2" },
-      { text: T("İletilen atmanın ip boyunca kapladığı uzunluk (atma genişliği) {=if(s3, wT, wX)} cm olur.",
-          "The length of rope occupied by the transmitted pulse (its width) is {=if(s3, wT, wX)} cm.",
-          "Der übertragene Puls nimmt auf dem Seil eine Länge (Breite) von {=if(s3, wT, wX)} cm ein."), truth: "s3" },
+      { text: slot("om == 1", P2, P1), truth: "if(om == 1, s2, t1) == 1" },
+      { text: slot("om <= 2", P3, P2), truth: "if(om <= 2, s3, s2) == 1" },
+      { text: slot("om <= 3", P4, P3), truth: "if(om <= 3, s4, s3) == 1" },
     ],
     text: T(
       "İnce K ipinin birim uzunluğunun kütlesi {muK} g/m, kalın L ipininki {muL} g/m olarak verilmiştir. İki ip uç uca bağlanmış ve büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. {if:yon|K|L} ipinde oluşturulan, genişliği {wI} cm olan tepe biçimli bir atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
@@ -172,45 +180,87 @@
     },
   });
 
-  // ---------- 4) Kaynak ya da ortam değişince hız, dalga boyu, periyot (artar/azalır) ----------
-  // p < q. Önce/sonra: hız vB → vA, frekans fB → fA (ip: υ ∝ √F; su: υ ∝ √h; ses 340 → 1500 m/s;
-  // ışık 3·10⁵ → 2·10⁵ km/s). Dalga boyu = υ / f, periyot = 1 / f.
+  // ---------- 4) Kaynak ya da ortam değişince hız, dalga boyu, periyot (üçlü seçenekler) ----------
+  // Seçenekler "hız / dalga boyu / periyot" üçlüleridir (u = artar, d = azalır, s = değişmez).
+  // Tüm seçenekler λ = υ·T ile tutarlıdır (13 tutarlı üçlü: sss suu sdd uus dds uuu ddd uud udd usd duu ddu dsu);
+  // yanlışlar gerçek yanılgılardan seçilir: hız frekansla değişir, dalga boyu sabit kalır, periyot ortamla değişir.
+  // p < q; k, a, g: birlikte değişen gerilme ve frekans senaryoları için.
+  const W3 = { tr: { u: "Artar", d: "Azalır", s: "Değişmez" }, en: { u: "Increases", d: "Decreases", s: "No change" }, de: { u: "Nimmt zu", d: "Nimmt ab", s: "Bleibt gleich" } };
+  const trip = (k) => T(...["tr", "en", "de"].map((l) => k.split("").map((c) => W3[l][c]).join(" / ")));
+  const RULE = T(
+    "Yayılma hızını yalnız ortam belirler (ipte gerilme ve birim uzunluğun kütlesi: υ = √(F / μ); su dalgasında derinlik; ses ve ışıkta maddenin türü). Frekansı ve periyodu (T = 1 / f) yalnız kaynak belirler; dalga başka ortama geçerken frekans değişmez. Genlik ikisini de etkilemez.",
+    "The wave speed is set only by the medium (for a rope tension and mass per unit length: υ = √(F / μ); depth for water waves; the material for sound and light). The frequency and the period (T = 1 / f) are set only by the source; the frequency does not change when a wave enters another medium. The amplitude affects neither.",
+    "Die Ausbreitungsgeschwindigkeit hängt nur vom Medium ab (beim Seil Spannkraft und Masse pro Länge: υ = √(F / μ); bei Wasserwellen die Tiefe; bei Schall und Licht der Stoff). Frequenz und Periode (T = 1 / f) legt nur die Quelle fest; beim Übergang in ein anderes Medium ändert sich die Frequenz nicht. Die Amplitude beeinflusst beides nicht.",
+  );
+  // [senaryo, doğru üçlü, yanlış üçlüler (yanılgı sırasıyla), ortam değişimi mi, gerekçe]
   const SC = [
-    ["Gergin bir ipte dalga üreteci aynı frekansla çalışırken ipin gerilme kuvveti {=10*p} N değerinden {=10*q} N değerine çıkarılıyor.", "A wave generator keeps running at the same frequency on a taut rope while the tension in the rope is raised from {=10*p} N to {=10*q} N.", "Ein Wellenerzeuger läuft mit gleicher Frequenz an einem gespannten Seil weiter, während die Seilspannung von {=10*p} N auf {=10*q} N erhöht wird."],
-    ["Aynı gerilmedeki bir ipte dalga üretecinin frekansı {p} Hz değerinden {q} Hz değerine çıkarılıyor.", "On a rope kept at the same tension, the frequency of the wave generator is raised from {p} Hz to {q} Hz.", "Bei gleicher Seilspannung wird die Frequenz des Wellenerzeugers von {p} Hz auf {q} Hz erhöht."],
-    ["Bir hoparlörden çıkan {=100*q} Hz frekanslı ses dalgası havadan suya geçiyor.", "A {=100*q} Hz sound wave from a loudspeaker passes from air into water.", "Eine Schallwelle mit {=100*q} Hz aus einem Lautsprecher geht von Luft in Wasser über."],
-    ["Dalga leğeninde {=2*q} Hz frekansla üretilen doğrusal su dalgaları, derinliği {q} cm olan bölgeden derinliği {p} cm olan bölgeye geçiyor.", "In a ripple tank, straight water waves produced at {=2*q} Hz pass from a region {q} cm deep into a region {p} cm deep.", "In einer Wellenwanne laufen mit {=2*q} Hz erzeugte gerade Wasserwellen aus einem {q} cm tiefen in einen {p} cm tiefen Bereich."],
-    ["Havadaki dalga boyu {=380+30*p} nm olan tek renkli ışık havadan cama geçiyor.", "Monochromatic light with a wavelength of {=380+30*p} nm in air passes from air into glass.", "Einfarbiges Licht mit der Wellenlänge {=380+30*p} nm in Luft geht von Luft in Glas über."],
-    ["Gergin bir ipte dalga üreteci aynı frekansla çalışırken ipin gerilme kuvveti {=10*q} N değerinden {=10*p} N değerine düşürülüyor.", "A wave generator keeps running at the same frequency on a taut rope while the tension in the rope is lowered from {=10*q} N to {=10*p} N.", "Ein Wellenerzeuger läuft mit gleicher Frequenz an einem gespannten Seil weiter, während die Seilspannung von {=10*q} N auf {=10*p} N verringert wird."],
-    ["Aynı gerilmedeki bir ipte dalga üretecinin frekansı {q} Hz değerinden {p} Hz değerine düşürülüyor.", "On a rope kept at the same tension, the frequency of the wave generator is lowered from {q} Hz to {p} Hz.", "Bei gleicher Seilspannung wird die Frequenz des Wellenerzeugers von {q} Hz auf {p} Hz verringert."],
-    ["Dalga leğeninde {=2*p} Hz frekansla üretilen doğrusal su dalgaları, derinliği {p} cm olan bölgeden derinliği {q} cm olan bölgeye geçiyor.", "In a ripple tank, straight water waves produced at {=2*p} Hz pass from a region {p} cm deep into a region {q} cm deep.", "In einer Wellenwanne laufen mit {=2*p} Hz erzeugte gerade Wasserwellen aus einem {p} cm tiefen in einen {q} cm tiefen Bereich."],
-    ["Aynı gerilmedeki bir ipte dalga üretecinin periyodu {=p/10} s değerinden {=q/10} s değerine çıkarılıyor.", "On a rope kept at the same tension, the period of the wave generator is raised from {=p/10} s to {=q/10} s.", "Bei gleicher Seilspannung wird die Periode des Wellenerzeugers von {=p/10} s auf {=q/10} s vergrößert."],
-    ["Aynı gerilmedeki bir ipte dalga üretecinin periyodu {=q/10} s değerinden {=p/10} s değerine düşürülüyor.", "On a rope kept at the same tension, the period of the wave generator is lowered from {=q/10} s to {=p/10} s.", "Bei gleicher Seilspannung wird die Periode des Wellenerzeugers von {=q/10} s auf {=p/10} s verkleinert."],
+    [T("Gergin bir ipte dalga üreteci aynı frekansla çalışırken ipin gerilme kuvveti {=10*p} N değerinden {=10*q} N değerine çıkarılıyor.", "A wave generator keeps running at the same frequency on a taut rope while the tension in the rope is raised from {=10*p} N to {=10*q} N.", "Ein Wellenerzeuger läuft mit gleicher Frequenz an einem gespannten Seil weiter, während die Seilspannung von {=10*p} N auf {=10*q} N erhöht wird."),
+      "uus", ["usd", "uuu", "uud", "sss", "udd"], 0,
+      T("Gerilme arttığından hız artar (√({=q}/{=p}) katı); frekans aynı kaldığından periyot değişmez; λ = υ · T artar.", "The tension rises, so the speed rises (by a factor √({=q}/{=p})); the frequency is unchanged, so the period stays the same; λ = υ · T increases.", "Die Spannkraft steigt, also steigt die Geschwindigkeit (Faktor √({=q}/{=p})); die Frequenz bleibt, also bleibt die Periode; λ = υ · T nimmt zu.")],
+    [T("Aynı gerilmedeki bir ipte dalga üretecinin frekansı {p} Hz değerinden {q} Hz değerine çıkarılıyor.", "On a rope kept at the same tension, the frequency of the wave generator is raised from {p} Hz to {q} Hz.", "Bei gleicher Seilspannung wird die Frequenz des Wellenerzeugers von {p} Hz auf {q} Hz erhöht."),
+      "sdd", ["usd", "udd", "uud", "suu", "sss"], 0,
+      T("Ortam aynı, hız değişmez (frekans artınca dalgalar hızlanmaz). Periyot 1/{p} s değerinden 1/{q} s değerine azalır; λ = υ · T azalır.", "Same medium, so the speed does not change (a higher frequency does not make the waves faster). The period drops from 1/{p} s to 1/{q} s; λ = υ · T decreases.", "Gleiches Medium, also bleibt die Geschwindigkeit (höhere Frequenz macht die Wellen nicht schneller). Die Periode sinkt von 1/{p} s auf 1/{q} s; λ = υ · T nimmt ab.")],
+    [T("Bir hoparlörden çıkan {=100*q} Hz frekanslı ses dalgası havadan suya geçiyor.", "A {=100*q} Hz sound wave from a loudspeaker passes from air into water.", "Eine Schallwelle mit {=100*q} Hz aus einem Lautsprecher geht von Luft in Wasser über."),
+      "uus", ["usd", "uuu", "dds", "ddu", "uud"], 1,
+      T("Ses suda havadakinden çok daha hızlı yayılır (yaklaşık 340 m/s yerine 1500 m/s). Frekans {=100*q} Hz kalır, periyot değişmez; λ = υ · T artar.", "Sound travels much faster in water than in air (about 1500 m/s instead of 340 m/s). The frequency stays {=100*q} Hz, so the period is unchanged; λ = υ · T increases.", "Schall ist in Wasser viel schneller als in Luft (etwa 1500 m/s statt 340 m/s). Die Frequenz bleibt {=100*q} Hz, die Periode bleibt gleich; λ = υ · T nimmt zu.")],
+    [T("Dalga leğeninde {=2*q} Hz frekansla üretilen doğrusal su dalgaları, derinliği {q} cm olan bölgeden derinliği {p} cm olan bölgeye geçiyor.", "In a ripple tank, straight water waves produced at {=2*q} Hz pass from a region {q} cm deep into a region {p} cm deep.", "In einer Wellenwanne laufen mit {=2*q} Hz erzeugte gerade Wasserwellen aus einem {q} cm tiefen in einen {p} cm tiefen Bereich."),
+      "dds", ["dsu", "ddd", "uus", "ddu", "sdd"], 1,
+      T("Su dalgaları sığ suda yavaşlar. Frekans üretecin frekansı ({=2*q} Hz) olarak kalır, periyot değişmez; λ = υ · T azalır.", "Water waves slow down in shallow water. The frequency stays at the generator frequency ({=2*q} Hz), so the period is unchanged; λ = υ · T decreases.", "Wasserwellen werden im flachen Wasser langsamer. Die Frequenz bleibt die Erzeugerfrequenz ({=2*q} Hz), die Periode bleibt gleich; λ = υ · T nimmt ab.")],
+    [T("Havadaki dalga boyu {=380+30*p} nm olan tek renkli ışık havadan cama geçiyor.", "Monochromatic light with a wavelength of {=380+30*p} nm in air passes from air into glass.", "Einfarbiges Licht mit der Wellenlänge {=380+30*p} nm in Luft geht von Luft in Glas über."),
+      "dds", ["dsu", "ddd", "uus", "sss", "ddu"], 1,
+      T("Işık camda havadakinden yavaştır. Frekans (dolayısıyla renk ve periyot) değişmez; λ = υ · T azalır, yani camdaki dalga boyu {=380+30*p} nm değerinden küçüktür.", "Light is slower in glass than in air. The frequency (and so the colour and the period) does not change; λ = υ · T decreases, so the wavelength in glass is less than {=380+30*p} nm.", "Licht ist in Glas langsamer als in Luft. Die Frequenz (also Farbe und Periode) bleibt gleich; λ = υ · T nimmt ab, die Wellenlänge im Glas ist kleiner als {=380+30*p} nm.")],
+    [T("Gergin bir ipte dalga üreteci aynı frekansla çalışırken ipin gerilme kuvveti {=10*q} N değerinden {=10*p} N değerine düşürülüyor.", "A wave generator keeps running at the same frequency on a taut rope while the tension in the rope is lowered from {=10*q} N to {=10*p} N.", "Ein Wellenerzeuger läuft mit gleicher Frequenz an einem gespannten Seil weiter, während die Seilspannung von {=10*q} N auf {=10*p} N verringert wird."),
+      "dds", ["dsu", "ddd", "ddu", "sss", "duu"], 0,
+      T("Gerilme azaldığından hız azalır; frekans aynı kaldığından periyot değişmez; λ = υ · T azalır.", "The tension drops, so the speed drops; the frequency is unchanged, so the period stays the same; λ = υ · T decreases.", "Die Spannkraft sinkt, also sinkt die Geschwindigkeit; die Frequenz bleibt, also bleibt die Periode; λ = υ · T nimmt ab.")],
+    [T("Aynı gerilmedeki bir ipte dalga üretecinin frekansı {q} Hz değerinden {p} Hz değerine düşürülüyor.", "On a rope kept at the same tension, the frequency of the wave generator is lowered from {q} Hz to {p} Hz.", "Bei gleicher Seilspannung wird die Frequenz des Wellenerzeugers von {q} Hz auf {p} Hz verringert."),
+      "suu", ["dsu", "duu", "ddu", "sdd", "sss"], 0,
+      T("Ortam aynı, hız değişmez. Periyot 1/{q} s değerinden 1/{p} s değerine artar; λ = υ · T artar.", "Same medium, so the speed does not change. The period rises from 1/{q} s to 1/{p} s; λ = υ · T increases.", "Gleiches Medium, also bleibt die Geschwindigkeit. Die Periode steigt von 1/{q} s auf 1/{p} s; λ = υ · T nimmt zu.")],
+    [T("Dalga leğeninde {=2*p} Hz frekansla üretilen doğrusal su dalgaları, derinliği {p} cm olan bölgeden derinliği {q} cm olan bölgeye geçiyor.", "In a ripple tank, straight water waves produced at {=2*p} Hz pass from a region {p} cm deep into a region {q} cm deep.", "In einer Wellenwanne laufen mit {=2*p} Hz erzeugte gerade Wasserwellen aus einem {p} cm tiefen in einen {q} cm tiefen Bereich."),
+      "uus", ["usd", "uuu", "dds", "uud", "suu"], 1,
+      T("Su dalgaları derin suda hızlanır. Frekans {=2*p} Hz kalır, periyot değişmez; λ = υ · T artar.", "Water waves speed up in deeper water. The frequency stays {=2*p} Hz, so the period is unchanged; λ = υ · T increases.", "Wasserwellen werden im tieferen Wasser schneller. Die Frequenz bleibt {=2*p} Hz, die Periode bleibt gleich; λ = υ · T nimmt zu.")],
+    [T("Aynı gerilmedeki bir ipte dalga üretecinin periyodu {=p/10} s değerinden {=q/10} s değerine çıkarılıyor.", "On a rope kept at the same tension, the period of the wave generator is raised from {=p/10} s to {=q/10} s.", "Bei gleicher Seilspannung wird die Periode des Wellenerzeugers von {=p/10} s auf {=q/10} s vergrößert."),
+      "suu", ["sdd", "dsu", "duu", "ddu", "uuu"], 0,
+      T("Ortam aynı, hız değişmez. Periyot artıyor (frekans {=10/p:2} Hz değerinden {=10/q:2} Hz değerine azalıyor); λ = υ · T artar.", "Same medium, so the speed does not change. The period rises (the frequency falls from {=10/p:2} Hz to {=10/q:2} Hz); λ = υ · T increases.", "Gleiches Medium, also bleibt die Geschwindigkeit. Die Periode steigt (die Frequenz sinkt von {=10/p:2} Hz auf {=10/q:2} Hz); λ = υ · T nimmt zu.")],
+    [T("Aynı gerilmedeki bir ipte dalga üretecinin periyodu {=q/10} s değerinden {=p/10} s değerine düşürülüyor.", "On a rope kept at the same tension, the period of the wave generator is lowered from {=q/10} s to {=p/10} s.", "Bei gleicher Seilspannung wird die Periode des Wellenerzeugers von {=q/10} s auf {=p/10} s verkleinert."),
+      "sdd", ["suu", "usd", "udd", "uud", "ddd"], 0,
+      T("Ortam aynı, hız değişmez. Periyot azalıyor (frekans artıyor); λ = υ · T azalır.", "Same medium, so the speed does not change. The period falls (the frequency rises); λ = υ · T decreases.", "Gleiches Medium, also bleibt die Geschwindigkeit. Die Periode sinkt (die Frequenz steigt); λ = υ · T nimmt ab.")],
+    [T("Gergin bir ipin gerilme kuvveti {=10*g} N değerinden {=10*g*k*k} N değerine çıkarılırken dalga üretecinin frekansı da {a} Hz değerinden {=a*k} Hz değerine çıkarılıyor.", "The tension in a taut rope is raised from {=10*g} N to {=10*g*k*k} N while the generator frequency is raised from {a} Hz to {=a*k} Hz.", "Die Spannkraft eines gespannten Seils wird von {=10*g} N auf {=10*g*k*k} N erhöht, gleichzeitig die Erzeugerfrequenz von {a} Hz auf {=a*k} Hz."),
+      "usd", ["uus", "sdd", "uud", "udd", "uuu"], 0,
+      T("Gerilme {=k*k} katına çıktığından hız √{=k*k} = {k} katına çıkar. Periyot 1/{k} katına iner. λ = υ · T: {k} · (1/{k}) = 1 kat, dalga boyu değişmez.", "The tension becomes {=k*k} times as large, so the speed becomes √{=k*k} = {k} times as large. The period becomes 1/{k} as large. λ = υ · T: {k} · (1/{k}) = 1, the wavelength is unchanged.", "Die Spannkraft wird {=k*k}-mal so groß, also die Geschwindigkeit √{=k*k} = {k}-mal so groß. Die Periode wird 1/{k} so groß. λ = υ · T: {k} · (1/{k}) = 1, die Wellenlänge bleibt gleich.")],
+    [T("Gergin bir ipin gerilme kuvveti {=10*g} N değerinden {=10*g*(k+1)*(k+1)} N değerine çıkarılırken dalga üretecinin frekansı da {a} Hz değerinden {=a*k} Hz değerine çıkarılıyor.", "The tension in a taut rope is raised from {=10*g} N to {=10*g*(k+1)*(k+1)} N while the generator frequency is raised from {a} Hz to {=a*k} Hz.", "Die Spannkraft eines gespannten Seils wird von {=10*g} N auf {=10*g*(k+1)*(k+1)} N erhöht, gleichzeitig die Erzeugerfrequenz von {a} Hz auf {=a*k} Hz."),
+      "uud", ["usd", "udd", "uus", "sdd", "uuu"], 0,
+      T("Gerilme {=(k+1)*(k+1)} katına çıktığından hız {=k+1} katına çıkar; periyot 1/{k} katına iner. λ = υ · T: {=k+1}/{k} kat, yani 1'den büyük; dalga boyu artar.", "The tension becomes {=(k+1)*(k+1)} times as large, so the speed becomes {=k+1} times as large; the period becomes 1/{k} as large. λ = υ · T: a factor {=k+1}/{k}, more than 1; the wavelength increases.", "Die Spannkraft wird {=(k+1)*(k+1)}-mal so groß, also die Geschwindigkeit {=k+1}-mal; die Periode wird 1/{k} so groß. λ = υ · T: Faktor {=k+1}/{k}, größer als 1; die Wellenlänge nimmt zu.")],
+    [T("Gergin bir ipin gerilme kuvveti {=10*g} N değerinden {=10*g*k*k} N değerine çıkarılırken dalga üretecinin frekansı da {a} Hz değerinden {=a*(k+1)} Hz değerine çıkarılıyor.", "The tension in a taut rope is raised from {=10*g} N to {=10*g*k*k} N while the generator frequency is raised from {a} Hz to {=a*(k+1)} Hz.", "Die Spannkraft eines gespannten Seils wird von {=10*g} N auf {=10*g*k*k} N erhöht, gleichzeitig die Erzeugerfrequenz von {a} Hz auf {=a*(k+1)} Hz."),
+      "udd", ["usd", "uud", "sdd", "uus", "ddd"], 0,
+      T("Gerilme {=k*k} katına çıktığından hız {k} katına çıkar; periyot 1/{=k+1} katına iner. λ = υ · T: {k}/{=k+1} kat, yani 1'den küçük; dalga boyu azalır.", "The tension becomes {=k*k} times as large, so the speed becomes {k} times as large; the period becomes 1/{=k+1} as large. λ = υ · T: a factor {k}/{=k+1}, less than 1; the wavelength decreases.", "Die Spannkraft wird {=k*k}-mal so groß, also die Geschwindigkeit {k}-mal; die Periode wird 1/{=k+1} so groß. λ = υ · T: Faktor {k}/{=k+1}, kleiner als 1; die Wellenlänge nimmt ab.")],
+    [T("Gergin bir ipin gerilme kuvveti {=10*p} N değerinden {=10*q} N değerine çıkarılırken dalga üretecinin frekansı {q} Hz değerinden {p} Hz değerine düşürülüyor.", "The tension in a taut rope is raised from {=10*p} N to {=10*q} N while the generator frequency is lowered from {q} Hz to {p} Hz.", "Die Spannkraft eines gespannten Seils wird von {=10*p} N auf {=10*q} N erhöht, gleichzeitig wird die Erzeugerfrequenz von {q} Hz auf {p} Hz verringert."),
+      "uuu", ["uus", "suu", "uud", "usd", "duu"], 0,
+      T("Gerilme arttığından hız artar; frekans azaldığından periyot artar. İkisi de arttığından λ = υ · T artar.", "The tension rises, so the speed rises; the frequency falls, so the period rises. Both rise, so λ = υ · T increases.", "Die Spannkraft steigt, also steigt die Geschwindigkeit; die Frequenz sinkt, also steigt die Periode. Beide steigen, also nimmt λ = υ · T zu.")],
+    [T("Gergin bir ipin gerilme kuvveti {=10*q} N değerinden {=10*p} N değerine düşürülürken dalga üretecinin frekansı {p} Hz değerinden {q} Hz değerine çıkarılıyor.", "The tension in a taut rope is lowered from {=10*q} N to {=10*p} N while the generator frequency is raised from {p} Hz to {q} Hz.", "Die Spannkraft eines gespannten Seils wird von {=10*q} N auf {=10*p} N verringert, gleichzeitig wird die Erzeugerfrequenz von {p} Hz auf {q} Hz erhöht."),
+      "ddd", ["dds", "sdd", "ddu", "dsu", "udd"], 0,
+      T("Gerilme azaldığından hız azalır; frekans arttığından periyot azalır. İkisi de azaldığından λ = υ · T azalır.", "The tension falls, so the speed falls; the frequency rises, so the period falls. Both fall, so λ = υ · T decreases.", "Die Spannkraft sinkt, also sinkt die Geschwindigkeit; die Frequenz steigt, also sinkt die Periode. Beide sinken, also nimmt λ = υ · T ab.")],
+    [T("Aynı gerilmedeki bir ipte dalga üreteci aynı frekansla çalışırken titreşimlerin genliği {p} cm değerinden {q} cm değerine çıkarılıyor.", "On a rope kept at the same tension, the wave generator keeps the same frequency while the amplitude of its vibrations is raised from {p} cm to {q} cm.", "Bei gleicher Seilspannung und gleicher Frequenz wird die Amplitude der Schwingungen des Erzeugers von {p} cm auf {q} cm vergrößert."),
+      "sss", ["uus", "uuu", "suu", "usd", "sdd"], 0,
+      T("Genlik ne ortamı ne de kaynağın frekansını değiştirir: hız, periyot ve λ = υ · T aynı kalır; yalnız dalganın taşıdığı enerji artar.", "The amplitude changes neither the medium nor the source frequency: the speed, the period and λ = υ · T stay the same; only the energy carried by the wave increases.", "Die Amplitude ändert weder das Medium noch die Frequenz der Quelle: Geschwindigkeit, Periode und λ = υ · T bleiben gleich; nur die transportierte Energie nimmt zu.")],
   ];
+  const ASK = (med) => T(
+    ` Bu değişiklikten sonra dalgaların yayılma hızı, dalga boyu ve periyodu ${med ? "ilk ortamdakilere" : "öncekilere"} göre nasıl değişir? (Seçenekler sırasıyla hız / dalga boyu / periyot)`,
+    ` After this change, how do the wave speed, the wavelength and the period compare with ${med ? "those in the first medium" : "their earlier values"}? (Options give speed / wavelength / period in this order.)`,
+    ` Wie ändern sich danach Ausbreitungsgeschwindigkeit, Wellenlänge und Periode ${med ? "gegenüber dem ersten Medium" : "gegenüber vorher"}? (Antworten in der Reihenfolge Geschwindigkeit / Wellenlänge / Periode)`,
+  );
+  const cat = (a, b) => T(a.tr + b.tr, a.en + b.en, a.de + b.de);
   add({
     id: "fiz10-dalga-hiz-dalgaboyu-periyot-degisim", grade: 10, level: 2,
     vars: {
-      sc: { min: 1, max: 10 },
       p: { values: [2, 3, 4, 5, 6, 8, 10] }, q: { values: [2, 3, 4, 5, 6, 8, 10] },
-      vB: "if(sc == 1 or sc == 8, sqrt(p), if(sc == 6 or sc == 4, sqrt(q), if(sc == 3, 340, if(sc == 5, 300000, 10))))",
-      vA: "if(sc == 1 or sc == 8, sqrt(q), if(sc == 6 or sc == 4, sqrt(p), if(sc == 3, 1500, if(sc == 5, 200000, 10))))",
-      fB: "if(sc == 2, p, if(sc == 7, q, if(sc == 9, 10 / p, if(sc == 10, 10 / q, 5))))",
-      fA: "if(sc == 2, q, if(sc == 7, p, if(sc == 9, 10 / q, if(sc == 10, 10 / p, 5))))",
+      k: { values: [2, 3] }, a: { values: [2, 3, 4, 5] }, g: { values: [1, 2, 3, 4, 5] },
     },
     where: "p < q",
-    changes: [
-      { label: T("Yayılma hızı", "Wave speed", "Ausbreitungsgeschwindigkeit"), before: "vB", after: "vA" },
-      { label: T("Dalga boyu", "Wavelength", "Wellenlänge"), before: "vB / fB", after: "vA / fA" },
-      { label: T("Periyot", "Period", "Periode"), before: "1 / fB", after: "1 / fA" },
-    ],
-    text: (() => {
-      const sc = scText(SC);
-      return T(
-        sc.tr + " Bu değişiklikten sonra dalgaların yayılma hızı, dalga boyu ve periyodu {if:sc == 3 or sc == 4 or sc == 5 or sc == 8|ilk ortamdakilere|öncekilere} göre nasıl değişir?",
-        sc.en + " After this change, how do the wave speed, the wavelength and the period compare with {if:sc == 3 or sc == 4 or sc == 5 or sc == 8|those in the first medium|their earlier values}?",
-        sc.de + " Wie ändern sich danach Ausbreitungsgeschwindigkeit, Wellenlänge und Periode {if:sc == 3 or sc == 4 or sc == 5 or sc == 8|gegenüber dem ersten Medium|gegenüber vorher}?",
-      );
-    })(),
+    bank: SC.map(([sc, right, wrong, med, why]) => ({
+      q: cat(sc, ASK(med)), right: trip(right), wrong: wrong.map(trip),
+      why: { tr: [RULE.tr, why.tr], en: [RULE.en, why.en], de: [RULE.de, why.de] },
+      code: right,
+    })),
   });
 
   // ---------- 5) Yazılı: çift kaynakta girişim (düğüm çizgisi, yol farkı) ----------
@@ -356,38 +406,24 @@
     "fiz10-dalga-ip-ek-yansima-yargi": {
       tr: [
         "İpteki dalga hızı υ = √(F / μ); μ'yü kg/m'ye çevir. K ipinde υ<sub>K</sub> = √({F} / {=muK/1000}) = {vK} m/s, L ipinde υ<sub>L</sub> = √({F} / {=muL/1000}) = {vL} m/s. Atma {if:yon|ince K ipinden kalın L ipine|kalın L ipinden ince K ipine} gidiyor.",
-        "Yansıma: {if:yon|kalın ip ince ip için sabit uç gibi davranır, yansıyan atma ters döner (çukur olur)|ince ip kalın ip için serbest uç gibi davranır, yansıyan atma ters dönmez (tepe kalır)}. I. yargı {if:s1 == yon|doğrudur|yanlıştır}.",
-        "İletilen atma her zaman tepe biçiminde kalır ve öbür ipin hızıyla ilerler: {vT} m/s (gelen atmanın hızı {vI} m/s idi). II. yargı {if:s2|doğrudur|yanlıştır}.",
-        "Atma ek noktasından aynı sürede geçer; genişlik = hız × süre olduğundan genişlik hızla doğru orantılıdır: {wI} · {vT} / {vI} = {wT} cm. III. yargı {if:s3|doğrudur|yanlıştır}.",
+        "Yansıma: {if:yon|kalın ip, ince ip için sabit uca benzer davranır ve yansıyan atma ters döner (çukur olur). Ancak bu benzerlik kısmidir: tam sabit uç değildir, atmanın yalnız bir kısmı yansır|ince ip, kalın ip için serbest uca benzer davranır ve yansıyan atma ters dönmez (tepe kalır). Bu benzerlik de kısmidir: atmanın yalnız bir kısmı yansır}. {if:om == 1|(Bu bilgi bu soruda sorulmuyor.)|→ I. yargı {if:s1 == yon|doğrudur|yanlıştır}.}",
+        "İletilen atma her zaman tepe biçiminde kalır ve öbür ipin hızıyla ilerler: {vT} m/s (gelen atmanın hızı {vI} m/s idi). {if:om == 2|(Bu bilgi bu soruda sorulmuyor.)|→ {if:om == 1|I|II}. yargı {if:s2|doğrudur|yanlıştır}.}",
+        "Atma ek noktasından aynı sürede geçer; genişlik = hız × süre olduğundan genişlik hızla doğru orantılıdır: {wI} · {vT} / {vI} = {wT} cm. {if:om == 3|(Bu bilgi bu soruda sorulmuyor.)|→ {if:om <= 2|II|III}. yargı {if:s3|doğrudur|yanlıştır}.}",
+        "{if:q4|Enerjinin bir kısmı öbür ipe geçtiğinden yansıyan atmanın genliği gelen atmanınkinden küçüktür.|Frekansı kaynak belirler; dalga öbür ipe geçerken frekansı değişmez (değişen hız ve dalga boyudur).} {if:om == 4|(Bu bilgi bu soruda sorulmuyor.)|→ III. yargı {if:s4|doğrudur|yanlıştır}.}",
       ],
       en: [
         "The wave speed on a rope is υ = √(F / μ); convert μ to kg/m. On K: υ<sub>K</sub> = √({F} / {=muK/1000}) = {vK} m/s, on L: υ<sub>L</sub> = √({F} / {=muL/1000}) = {vL} m/s. The pulse goes {if:yon|from the thin rope K to the thick rope L|from the thick rope L to the thin rope K}.",
-        "Reflection: {if:yon|for the thin rope the thick rope acts like a fixed end, so the reflected pulse is inverted (a trough)|for the thick rope the thin rope acts like a free end, so the reflected pulse is not inverted (a crest)}. Statement I is {if:s1 == yon|true|false}.",
-        "The transmitted pulse stays a crest and moves with the speed of the other rope: {vT} m/s (the incident pulse moved at {vI} m/s). Statement II is {if:s2|true|false}.",
-        "The pulse takes the same time to pass the joint; width = speed × time, so the width is proportional to the speed: {wI} · {vT} / {vI} = {wT} cm. Statement III is {if:s3|true|false}.",
+        "Reflection: {if:yon|for the thin rope the thick rope behaves like a fixed end, so the reflected pulse is inverted (a trough). The analogy is only partial: it is not a truly fixed end, and only part of the pulse is reflected|for the thick rope the thin rope behaves like a free end, so the reflected pulse is not inverted (a crest). This analogy is also partial: only part of the pulse is reflected}. {if:om == 1|(This fact is not asked in this question.)|→ Statement I {if:s1 == yon|is true|is false}.}",
+        "The transmitted pulse stays a crest and moves with the speed of the other rope: {vT} m/s (the incident pulse moved at {vI} m/s). {if:om == 2|(This fact is not asked in this question.)|→ Statement {if:om == 1|I|II} {if:s2|is true|is false}.}",
+        "The pulse takes the same time to pass the joint; width = speed × time, so the width is proportional to the speed: {wI} · {vT} / {vI} = {wT} cm. {if:om == 3|(This fact is not asked in this question.)|→ Statement {if:om <= 2|II|III} {if:s3|is true|is false}.}",
+        "{if:q4|Part of the energy passes into the other rope, so the reflected pulse has a smaller amplitude than the incident pulse.|The source sets the frequency; it does not change when the wave enters the other rope (the speed and the wavelength change).} {if:om == 4|(This fact is not asked in this question.)|→ Statement III {if:s4|is true|is false}.}",
       ],
       de: [
         "Die Wellengeschwindigkeit auf einem Seil ist υ = √(F / μ); μ in kg/m umrechnen. Auf K: υ<sub>K</sub> = √({F} / {=muK/1000}) = {vK} m/s, auf L: υ<sub>L</sub> = √({F} / {=muL/1000}) = {vL} m/s. Der Puls läuft {if:yon|vom dünnen Seil K zum dicken Seil L|vom dicken Seil L zum dünnen Seil K}.",
-        "Reflexion: {if:yon|für das dünne Seil wirkt das dicke wie ein festes Ende, der reflektierte Puls ist umgekehrt (ein Tal)|für das dicke Seil wirkt das dünne wie ein freies Ende, der reflektierte Puls ist nicht umgekehrt (ein Berg)}. Aussage I ist {if:s1 == yon|richtig|falsch}.",
-        "Der übertragene Puls bleibt ein Berg und läuft mit der Geschwindigkeit des anderen Seils: {vT} m/s (der einlaufende Puls hatte {vI} m/s). Aussage II ist {if:s2|richtig|falsch}.",
-        "Der Puls braucht für den Durchgang durch die Verbindung dieselbe Zeit; Breite = Geschwindigkeit × Zeit, also ist die Breite proportional zur Geschwindigkeit: {wI} · {vT} / {vI} = {wT} cm. Aussage III ist {if:s3|richtig|falsch}.",
-      ],
-    },
-    "fiz10-dalga-hiz-dalgaboyu-periyot-degisim": {
-      tr: [
-        "Yayılma hızını yalnız ortam belirler (ipte gerilme ve birim uzunluğun kütlesi, su dalgasında derinlik, ses ve ışıkta maddenin türü). Frekansı ve periyodu yalnız kaynak belirler; dalga bir ortamdan öbürüne geçerken frekans değişmez.",
-        "{if:sc == 2 or sc == 7 or sc == 9 or sc == 10|Ortam aynı kaldığından yayılma hızı değişmez. Kaynağın frekansı {if:fA > fB|artar, periyot (T = 1 / f) azalır|azalır, periyot (T = 1 / f) artar}.|Kaynak aynı kaldığından frekans ve periyot değişmez. Ortam değiştiği için yayılma hızı {if:vA > vB|artar|azalır}{if:sc == 1 or sc == 6| (ipte υ = √(F / μ): gerilme büyüdükçe hız artar)|}{if:sc == 3| (ses suda havadakinden çok daha hızlı yayılır)|}{if:sc == 5| (ışık camda havadakinden yavaştır)|}{if:sc == 4 or sc == 8| (su dalgaları sığ suda yavaşlar)|}.}",
-        "λ = υ / f = υ · T bağıntısına göre dalga boyu {if:vA / fA > vB / fB|artar|azalır}. Sonuç: hız {if:vA > vB|artar|{if:vA < vB|azalır|değişmez}}, dalga boyu {if:vA / fA > vB / fB|artar|azalır}, periyot {if:fA < fB|artar|{if:fA > fB|azalır|değişmez}}.",
-      ],
-      en: [
-        "The wave speed is set only by the medium (tension and mass per unit length for a rope, depth for water waves, the material for sound and light). The frequency and the period are set only by the source; the frequency does not change when a wave passes into another medium.",
-        "{if:sc == 2 or sc == 7 or sc == 9 or sc == 10|The medium is unchanged, so the wave speed stays the same. The source frequency {if:fA > fB|increases, so the period (T = 1 / f) decreases|decreases, so the period (T = 1 / f) increases}.|The source is unchanged, so the frequency and the period stay the same. The medium changes, so the wave speed {if:vA > vB|increases|decreases}{if:sc == 1 or sc == 6| (on a rope υ = √(F / μ): more tension, more speed)|}{if:sc == 3| (sound travels much faster in water than in air)|}{if:sc == 5| (light is slower in glass than in air)|}{if:sc == 4 or sc == 8| (water waves are slower in shallow water)|}.}",
-        "From λ = υ / f = υ · T the wavelength {if:vA / fA > vB / fB|increases|decreases}. Result: speed {if:vA > vB|increases|{if:vA < vB|decreases|no change}}, wavelength {if:vA / fA > vB / fB|increases|decreases}, period {if:fA < fB|increases|{if:fA > fB|decreases|no change}}.",
-      ],
-      de: [
-        "Die Ausbreitungsgeschwindigkeit hängt nur vom Medium ab (Spannkraft und Masse pro Länge beim Seil, Wassertiefe bei Wasserwellen, der Stoff bei Schall und Licht). Frequenz und Periode legt nur die Quelle fest; beim Übergang in ein anderes Medium ändert sich die Frequenz nicht.",
-        "{if:sc == 2 or sc == 7 or sc == 9 or sc == 10|Das Medium bleibt gleich, also bleibt die Ausbreitungsgeschwindigkeit gleich. Die Frequenz der Quelle {if:fA > fB|steigt, die Periode (T = 1 / f) sinkt|sinkt, die Periode (T = 1 / f) steigt}.|Die Quelle bleibt gleich, also bleiben Frequenz und Periode gleich. Das Medium ändert sich, daher {if:vA > vB|steigt|sinkt} die Ausbreitungsgeschwindigkeit{if:sc == 1 or sc == 6| (beim Seil υ = √(F / μ): mehr Spannung, mehr Geschwindigkeit)|}{if:sc == 3| (Schall ist in Wasser viel schneller als in Luft)|}{if:sc == 5| (Licht ist in Glas langsamer als in Luft)|}{if:sc == 4 or sc == 8| (Wasserwellen sind im flachen Wasser langsamer)|}.}",
-        "Nach λ = υ / f = υ · T {if:vA / fA > vB / fB|nimmt die Wellenlänge zu|nimmt die Wellenlänge ab}. Ergebnis: Geschwindigkeit {if:vA > vB|nimmt zu|{if:vA < vB|nimmt ab|bleibt gleich}}, Wellenlänge {if:vA / fA > vB / fB|nimmt zu|nimmt ab}, Periode {if:fA < fB|nimmt zu|{if:fA > fB|nimmt ab|bleibt gleich}}.",
+        "Reflexion: {if:yon|für das dünne Seil verhält sich das dicke ähnlich wie ein festes Ende, der reflektierte Puls ist umgekehrt (ein Tal). Der Vergleich gilt nur teilweise: es ist kein echtes festes Ende, nur ein Teil des Pulses wird reflektiert|für das dicke Seil verhält sich das dünne ähnlich wie ein freies Ende, der reflektierte Puls ist nicht umgekehrt (ein Berg). Auch dieser Vergleich gilt nur teilweise: nur ein Teil des Pulses wird reflektiert}. {if:om == 1|(Danach wird in dieser Aufgabe nicht gefragt.)|→ Aussage I {if:s1 == yon|ist richtig|ist falsch}.}",
+        "Der übertragene Puls bleibt ein Berg und läuft mit der Geschwindigkeit des anderen Seils: {vT} m/s (der einlaufende Puls hatte {vI} m/s). {if:om == 2|(Danach wird in dieser Aufgabe nicht gefragt.)|→ Aussage {if:om == 1|I|II} {if:s2|ist richtig|ist falsch}.}",
+        "Der Puls braucht für den Durchgang durch die Verbindung dieselbe Zeit; Breite = Geschwindigkeit × Zeit, also ist die Breite proportional zur Geschwindigkeit: {wI} · {vT} / {vI} = {wT} cm. {if:om == 3|(Danach wird in dieser Aufgabe nicht gefragt.)|→ Aussage {if:om <= 2|II|III} {if:s3|ist richtig|ist falsch}.}",
+        "{if:q4|Ein Teil der Energie geht in das andere Seil über, daher hat der reflektierte Puls eine kleinere Amplitude als der einlaufende.|Die Frequenz legt die Quelle fest; beim Übergang in das andere Seil ändert sie sich nicht (es ändern sich Geschwindigkeit und Wellenlänge).} {if:om == 4|(Danach wird in dieser Aufgabe nicht gefragt.)|→ Aussage III {if:s4|ist richtig|ist falsch}.}",
       ],
     },
   });
