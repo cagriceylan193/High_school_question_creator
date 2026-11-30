@@ -270,4 +270,10 @@ QB.curriculum({
   "fiz11-ealan-dogru-uzeri-siralama": 11,
   "yazili-ealan-yag-damlasi": 11,
   "fiz11-ealan-levha-proton-sapma": 0,
+  // --- Dalgalar, çeşitlendirilmiş (questions/fizik-dalga-abc.js) ---
+  "fiz10-dalga-ip-makara-dalgaboyu": 10,             // FİZ.10.4.4 yayılma süratini etkileyen etmenler
+  "fiz10-dalga-su-derinlik-sekil": 10,               // FİZ.10.4.5 su dalgalarında kırılma (derinlik)
+  "fiz10-dalga-ip-ek-yansima-yargi": 10,             // FİZ.10.4.4 ipte hız; ek noktasında yansıma/iletim
+  "fiz10-dalga-hiz-dalgaboyu-periyot-degisim": 10,   // FİZ.10.4.2 / 10.4.4 temel kavramlar, hız–ortam
+  "yazili-dalga-girisim-cift-kaynak": 12,            // FİZ.12.3.2 dairesel su dalgalarında girişim
 });

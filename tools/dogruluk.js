@@ -381,6 +381,30 @@ const SOLVERS = {
       const fK = 1 / (2 * Math.PI * rK), fL = 1 / (2 * Math.PI * rL);
       const vP = 2 * Math.PI * rP * fL, fM = vP / (2 * Math.PI * rM);
       return { K: fK, L: fL, M: fM };
+  // --- dalgalar, çeşitlendirilmiş (fizik-dalga-abc.js) ---
+  "fiz10-dalga-ip-makara-dalgaboyu": (s) => {
+    const F = s.M * G, mu = s.m / 1000 / s.L;            // N, kg/m
+    return (Math.sqrt(F / mu) / s.f) * 100;               // λ = υ / f, cm
+  },
+  "fiz10-dalga-su-derinlik-sekil": (s) => {
+    // frekans bölgeler arasında korunur; mode 1'de K bölgesindeki hızdan bulunur
+    const lamK = s.nK * s.c, lamL = s.nL * s.c;
+    const freq = s.mode === 1 ? s.vK / lamK : s.f;
+    return lamL * freq;
+  },
+  "fiz10-dalga-ip-ek-yansima-yargi": {
+    statements: (s) => {
+      const F = s.F, speed = (gpm) => Math.sqrt(F / (gpm / 1000));
+      const from = s.yon ? s.muK : s.muL, to = s.yon ? s.muL : s.muK;
+      const vin = speed(from), vout = speed(to);
+      const inverted = to > from;                       // ağır ortama geçiş: sabit uca benzer
+      const shownV = s.s2 ? s.vT : s.vI, shownW = s.s3 ? s.wT : s.wX;
+      const wout = (s.wI / vin) * vout;                 // geçiş süresi aynı: genişlik ∝ hız
+      const eq = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, b);
+      const r = (Math.sqrt(to) - Math.sqrt(from)) / (Math.sqrt(to) + Math.sqrt(from)); // yansıma katsayısı (empedans ∝ √μ)
+      const p4 = s.q4 ? (s.s4 ? Math.abs(r) < 1 : Math.abs(r) > 1) : s.s4 === 1; // genlik küçülür / frekans korunur
+      const pool = [s.s1 ? inverted : !inverted, eq(shownV, vout), eq(shownW, wout), p4];
+      return pool.filter((_, i) => i !== s.om - 1);      // gösterilmeyen yargı çıkarılır
     },
   },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
@@ -388,6 +412,18 @@ const SOLVERS = {
   "yazili-yatay-atis-masa": { parts: { 0: (s) => Math.sqrt((2 * s.h) / G), 1: (s) => s.v0 * Math.sqrt((2 * s.h) / G), 2: (s) => G * Math.sqrt((2 * s.h) / G) } },
   "yazili-newton-kizak": { parts: { 0: (s) => s.F / s.m, 1: (s) => (s.F / s.m) * s.t } },
   "yazili-dalga-ip": { parts: { 0: (s) => s.L / s.tt, 1: (s) => s.L / s.tt / s.f } },
+  "yazili-dalga-girisim-cift-kaynak": {
+    parts: {
+      0: (s) => Math.abs(s.r2 - s.r1),
+      1: (s) => Math.abs(s.r2 - s.r1) / (s.n - 0.5),
+      2: (s) => {
+        // kaynaklar arası doğru parçasında x noktası: yol farkı |x − (d − x)|; düğüm koşulunu sayarak tara
+        let c = 0;
+        for (let k = 1; (k - 0.5) * s.lam < s.d; k++) c += 2;
+        return c;
+      },
+    },
+  },
   "maarif-kuvvet-asansor": { parts: { 0: (s) => s.m * (G + s.d * s.a) } },
   "maarif-basinc-kriko": { parts: { 0: (s) => (s.G * s.A1) / s.A2 } },
   "maarif-enerji-kaykay": { parts: { 0: (s) => Math.sqrt(2 * G * s.h) } },
