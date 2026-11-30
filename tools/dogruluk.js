@@ -431,6 +431,51 @@ const SOLVERS = {
       0: (s) => Math.sqrt(2 * G * (s.h / 100)),
       1: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)); return ((m + s.M) * V) / m; },
       2: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)), u = ((m + s.M) * V) / m; return 0.5 * ((m * s.M) / (m + s.M)) * u * u; },
+  // --- elektrik alan (fizik-elektrikalan-abc.js): vektörel toplam SI birimlerinde ---
+  "fiz11-ealan-dik-ortay-bileske": (s) => {
+    const k = 9e9, P = [0, s.h / 100], src = [[-s.a / 100, 0, s.sA * s.q * 1e-6], [s.a / 100, 0, s.sA * s.sg * s.q * 1e-6]];
+    let Ex = 0, Ey = 0;
+    for (const [x, y, q] of src) { const dx = P[0] - x, dy = P[1] - y, R = Math.hypot(dx, dy); Ex += (k * q * dx) / R ** 3; Ey += (k * q * dy) / R ** 3; }
+    return Math.hypot(Ex, Ey) / 1000;
+  },
+  "fiz11-ealan-levha-proton-sapma": (s) => {
+    // küçük adımlarla sayısal tümleme (Euler-Cromer): x yönünde sabit hız, y yönünde qE/m ivmesi
+    const qm = 1e8, E = s.V / (s.d / 100), L = s.L / 100, vx = s.v0 * 1e5, n = 20000, dt = L / vx / n;
+    let y = 0, vy = 0;
+    for (let i = 0; i < n; i++) { y += vy * dt + 0.5 * qm * E * dt * dt; vy += qm * E * dt; }
+    return y * 1000;
+  },
+  "fiz11-ealan-sifir-nokta-yargi": {
+    statements: (s) => {
+      const k = 9e9, D = s.d / 100, qK = s.s1 * s.m1 * 1e-6, qL = s.s2 * s.m2 * 1e-6;
+      const E = (x) => (k * qK * Math.sign(x)) / (x * x) + (k * qL * Math.sign(x - D)) / ((x - D) * (x - D));
+      // sıfır noktasını tara: doğru üzerinde işaret değişimi (yük konumları hariç)
+      let zero = null;
+      for (let i = -40000; i < 40000 && zero === null; i++) {
+        const x1 = (i * D) / 4000, x2 = ((i + 1) * D) / 4000;
+        if (Math.abs(x1) < 1e-12 || Math.abs(x2) < 1e-12 || Math.abs(x1 - D) < 1e-12 || Math.abs(x2 - D) < 1e-12) continue;
+        if ((x1 < 0) !== (x2 < 0) || (x1 < D) !== (x2 < D)) continue;
+        if (E(x1) * E(x2) <= 0) zero = (x1 + x2) / 2;
+      }
+      const between = zero !== null && zero > 0 && zero < D;
+      const nearK = zero !== null && Math.abs(zero) < Math.abs(zero - D);
+      const Emid = Math.abs(E(D / 2)) / 1000, shown = s.t3 ? s.Emid : s.Ewr;
+      return [between, s.t2 ? nearK : !nearK, Math.abs(Emid - shown) < 1e-6 * Emid];
+    },
+  },
+  "fiz11-ealan-dogru-uzeri-siralama": {
+    order: (s) => {
+      const src = [[0, s.s1 * s.m1], [4, s.s2 * s.m2]];
+      const E = (x) => Math.abs(src.reduce((acc, [p, q]) => acc + (q * Math.sign(x - p)) / ((x - p) * (x - p)), 0));
+      return { K: E(s.xK), L: E(s.xL), M: E(s.xM) };
+    },
+  },
+  "yazili-ealan-yag-damlasi": {
+    parts: {
+      0: (s) => (s.mm * 1e-15 * G) / (s.E4 * 1e4) / 1e-19,
+      1: (s) => Math.round((s.mm * 1e-15 * G) / (s.E4 * 1e4) / 1.6e-19),
+      3: (s) => (s.mm * 1e-15 * G) / (s.n2 * 1.6e-19) / 1e4,
+      4: (s) => Math.abs(((s.mm * 1e-15 * G) / (s.E4 * 1e4)) * s.kk * s.E4 * 1e4 - s.mm * 1e-15 * G) / (s.mm * 1e-15),
     },
   },
   // --- iş, güç, mekanik enerji çeşitlendirme (fizik-enerji-abc.js): kinematik, sayısal integral, √(2gh) ---

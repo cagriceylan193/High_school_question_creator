@@ -264,4 +264,10 @@ QB.curriculum({
   "fiz10-enerji-kaydirak-yargi": 10,
   "fiz10-enerji-atis-yere-hiz-siralama": 10,
   "yazili-enerji-scooter-guc": 10,
+  // --- Elektrik alan (questions/fizik-elektrikalan-abc.js); paralel levha/potansiyel programda yok ---
+  "fiz11-ealan-dik-ortay-bileske": 11,
+  "fiz11-ealan-sifir-nokta-yargi": 11,
+  "fiz11-ealan-dogru-uzeri-siralama": 11,
+  "yazili-ealan-yag-damlasi": 11,
+  "fiz11-ealan-levha-proton-sapma": 0,
 });

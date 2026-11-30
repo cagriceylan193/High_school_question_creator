@@ -451,15 +451,12 @@
         const labels = Object.keys(tpl.items);
         const vals = labels.map((l) => evaluate(tpl.items[l], scope));
         if (vals.some((v) => !Number.isFinite(v))) continue;
-        const idx = labels.map((_, i) => i).sort((a, b) => vals[b] - vals[a] || a - b);
-        const groups = [];
-        for (const i of idx) {
-          const g = groups[groups.length - 1];
-          if (g && near(vals[g[0]], vals[i])) g.push(i);
-          else groups.push([i]);
-        }
-        const answer = groups.map((g) => g.sort((a, b) => a - b).map((i) => labels[i]).join(" = ")).join(" > ");
-        return { ...base, answer, choices: keyChoices(answer, weakOrders(labels), rng) };
+        const answer = orderKey(labels, vals);
+        if (!tpl.lures) return { ...base, answer, choices: keyChoices(answer, weakOrders(labels), rng) };
+        // lures: yanılgıya dayalı sıralamalar; doğru cevaptan farklı olmalı ve mutlaka şık olarak çıkar
+        const lures = tpl.lures.map((lu) => orderKey(labels, labels.map((l) => evaluate(lu[l], scope))));
+        if (lures.some((k) => k === answer)) continue;
+        return { ...base, answer, choices: keyChoices(answer, weakOrders(labels), rng, null, lures) };
       }
 
       if (type === "yazili") {
@@ -538,6 +535,18 @@
     return out;
   }
 
+  // Değerlere göre sıralama anahtarı: "K > L = M" gibi (eşitler "=" ile)
+  function orderKey(labels, vals) {
+    const idx = labels.map((_, i) => i).sort((a, b) => vals[b] - vals[a] || a - b);
+    const groups = [];
+    for (const i of idx) {
+      const g = groups[groups.length - 1];
+      if (g && near(vals[g[0]], vals[i])) g.push(i);
+      else groups.push([i]);
+    }
+    return groups.map((g) => g.sort((a, b) => a - b).map((i) => labels[i]).join(" = ")).join(" > ");
+  }
+
   // Eşitliklere izin veren tüm sıralamalar: "K > L = M" gibi
   function weakOrders(labels) {
     const res = [];
@@ -563,9 +572,10 @@
   }
 
   // Doğru anahtar + rastgele seçilmiş yanlış anahtarlar
-  function keyChoices(correct, all, rng, sortFn) {
+  function keyChoices(correct, all, rng, sortFn, must) {
     const n = CONFIG.choiceCount ?? 5;
-    const others = shuffle(all.filter((k) => k !== correct), rng).slice(0, n - 1);
+    const forced = must ? [...new Set(must)].filter((k) => k !== correct).slice(0, n - 1) : [];
+    const others = forced.concat(shuffle(all.filter((k) => k !== correct && !forced.includes(k)), rng).slice(0, n - 1 - forced.length));
     let list = [correct, ...others];
     list = sortFn ? list.sort(sortFn) : shuffle(list, rng);
     return list.map((k) => ({ k, correct: k === correct }));
