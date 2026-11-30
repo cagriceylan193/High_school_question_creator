@@ -195,9 +195,14 @@ Bilgisayarda denemek için `index.html` dosyasını tarayıcıda açmanız yeter
 
 > **Dikkat (sınav dönemi):** Bir sınıfa yeni şablon eklemek ya da bir şablonu silmek, o sınıf için **daha önce dağıtılmış sınav kodlarında hangi kalıpların seçildiğini değiştirir** (havuz yeniden karıştırılır). Öğrencilere bir kod ve cevap anahtarı verdiyseniz, sınav bitmeden yeni şablonları yayına almayın ya da yayına aldıktan sonra cevap anahtarını aynı kodla yeniden oluşturun. Hesaplarda kayıtlı eski sınavlar etkilenmez (kayıt, şablon kimliklerini saklar).
 
+Ek fizik dosyası: `fizik-cembersel-abc.js` (düzgün çembersel hareket: konik sarkaçta ip gerilmesi, düşey çemberde enerji korunumu ile üst/alt nokta gerilmesi, dönen platformda kayma sırası, kasnak–kayış–mil frekans sıralaması, lunapark rotoru yazılısı — çözümleri dosyanın sonunda).
+Elektrik alan (11. sınıf) için ek şablonlar `fizik-elektrikalan-abc.js` dosyasındadır: iki yükün dik ortay üzerindeki bileşke alanı (şekilli), sıfır alan noktası yargıları, doğru üzerindeki noktalarda alan sıralaması, paralel levhalarda saparak giden proton ve düzgün alanda asılı kalan yağ damlası (yazılı) — çözümleri dosyanın sonunda.
+
 Sorular `questions/` klasöründeki `.js` dosyalarındadır. Fizik soruları: `fizik.js` (temel), `fizik-madde.js` (madde, basınç, kaldırma kuvveti, ısı), `fizik-hareket.js` (hareket, kuvvet, enerji), `fizik-elektrik-optik.js` (elektrostatik, elektrik, optik, dalgalar), `fizik-maarif.js` (açık uçlu, bağlamlı sorular), `fizik-mekanik-ek.js` (11. sınıf limit hız, sürtünme, atışlar, çembersel hareket; 10. sınıf iş-güç-enerji — çözümleri dosyanın sonunda), `fizik-ek2.js` (kütle çekimi, atom, momentum, basit harmonik hareket, elektrostatik, fizik bilimi, vektörler, manyetizma, kaldırma kuvveti, modern fizik, tork — çözümleri her bölümün sonunda), `fizik-isi-abc.js` (ısı ve sıcaklık: buz-su karışımında tam ve kısmi erime, ocakta ısıtma ve buharlaşma, kalorimetre ile öz ısı — çözümleri dosyanın sonunda). Tüm sorular ve şekiller bu proje için özgün olarak yazılmıştır; yayınevi kitaplarından soru, metin veya şekil kopyalanmamalıdır. Yeni bir konu eklerseniz adını `i18n.js` içindeki `topics` listesine 3 dilde yazın. Her soru bir `QB.add({...})` bloğudur:
 Sorular `questions/` klasöründeki `.js` dosyalarındadır. Fizik soruları: `fizik.js` (temel), `fizik-madde.js` (madde, basınç, kaldırma kuvveti, ısı), `fizik-hareket.js` (hareket, kuvvet, enerji), `fizik-elektrik-optik.js` (elektrostatik, elektrik, optik, dalgalar), `fizik-maarif.js` (açık uçlu, bağlamlı sorular), `fizik-mekanik-ek.js` (11. sınıf limit hız, sürtünme, atışlar, çembersel hareket; 10. sınıf iş-güç-enerji — çözümleri dosyanın sonunda), `fizik-ek2.js` (kütle çekimi, atom, momentum, basit harmonik hareket, elektrostatik, fizik bilimi, vektörler, manyetizma, kaldırma kuvveti, modern fizik, tork — çözümleri her bölümün sonunda), `fizik-isi-grafik.js` (ısı ve sıcaklık: sıcaklık–zaman ve sıcaklık–ısı grafiği yorumlama — çözümleri dosyanın sonunda). Tüm sorular ve şekiller bu proje için özgün olarak yazılmıştır; yayınevi kitaplarından soru, metin veya şekil kopyalanmamalıdır. Yeni bir konu eklerseniz adını `i18n.js` içindeki `topics` listesine 3 dilde yazın. Her soru bir `QB.add({...})` bloğudur:
 Ek elektrostatik soruları: `fizik-elektrostatik-abc.js` (doğru üzerindeki üç yükte bileşke Coulomb kuvveti, ipe asılı yüklü kürenin dengesi, elektroskobun etkiyle yüklenip topraklanması, farklı yarıçaplı kürelerin ardışık dokundurulması, iki özdeş kürede dokunmadan önce/sonra kuvvet — yazılı; çözümleri dosyanın sonunda).
+
+`fizik-momentum-abc.js` (itme ve momentum: F–t grafiğinden son sürat, kafa kafaya kenetlenmede kinetik enerji kaybı, dik açılı kenetlenme yargıları, eşit kuvvetle durma sürelerinin sıralanması, balistik sarkaç yazılı sorusu — çözümleri dosyanın sonunda).
 
 ```js
 QB.add({
@@ -263,7 +268,7 @@ statements: [
 ],
 ```
 
-**3) Sıralama** — `items` içindeki değerler büyükten küçüğe sıralanır, eşitler “=” ile gösterilir. `symbol: "P"` yazılırsa şıklar P<sub>K</sub> > P<sub>L</sub> = P<sub>M</sub> biçiminde görünür.
+**3) Sıralama** — `items` içindeki değerler büyükten küçüğe sıralanır, eşitler “=” ile gösterilir. `symbol: "P"` yazılırsa şıklar P<sub>K</sub> > P<sub>L</sub> = P<sub>M</sub> biçiminde görünür. İsteğe bağlı `lures` listesi yanılgıya dayalı sıralamaları verir (ör. `lures: [{ K: "mK", L: "mL", M: "mM" }]` → “kütlesi büyük olan çok ısı verir”). Bu sıralamalar her zaman şıklarda yer alır; doğru cevapla aynı çıkan sayılar elenir.
 
 ```js
 items: { K: "hK * dK", L: "hL * dL", M: "hM * dM" },

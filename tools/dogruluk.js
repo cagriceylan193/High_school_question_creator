@@ -353,6 +353,36 @@ const SOLVERS = {
       return [s.q1 ? big(s.s1, qK, qL) : big(s.s1, CK, CL), big(s.s2, cK, cL), big(s.s3, lK, lL)];
     },
   },
+  // --- düzgün çembersel hareket, ek (fizik-cembersel-abc.js) ---
+  "fiz11-cembersel-konik-sarkac": (s) => {
+    // açıyı önce bul (cosθ = g / (ω²L)), sonra düşey denge: F = m·g / cosθ
+    const w = (2 * 3) / s.Tp, cos = G / (w * w * s.L);
+    return (s.m * G) / cos;
+  },
+  "fiz11-cembersel-dusey-enerji": (s) => {
+    // enerji: ½v_alt² = ½v_üst² + g·2r ; Newton: alt T − mg = mv²/r, üst T + mg = mv²/r
+    if (s.q) { const vb2 = s.v * s.v + 2 * G * 2 * s.r; return (s.m * vb2) / s.r + s.m * G; }
+    const vt2 = s.v * s.v - 2 * G * 2 * s.r;
+    return (s.m * vt2) / s.r - s.m * G;
+  },
+  "fiz11-cembersel-platform-yargi": {
+    statements: (s) => {
+      const w = 1; // ortak açısal hız (değeri karşılaştırmayı etkilemez)
+      const vK = w * s.rK, vL = w * s.rL, fK = s.mK * w * w * s.rK, fL = s.mL * w * w * s.rL;
+      const wK = Math.sqrt(1 / s.rK), wL = Math.sqrt(1 / s.rL); // kayma sınırı √(μg/r), μg ortak
+      const first = wK < wL ? "K" : "L";
+      return [s.s1 ? vK > vL : vK < vL, s.s2 ? fK > fL : fK < fL, first === (s.s3 ? "K" : "L")];
+    },
+  },
+  "fiz11-cembersel-kasnak-siralama": {
+    order: (s) => {
+      // K'nin kenar sürati 1 m/s alınsın; frekans f = v / (2πr)
+      const rK = s.cK / 100, rL = s.cL / 100, rP = s.cP / 100, rM = s.cM / 100;
+      const fK = 1 / (2 * Math.PI * rK), fL = 1 / (2 * Math.PI * rL);
+      const vP = 2 * Math.PI * rP * fL, fM = vP / (2 * Math.PI * rM);
+      return { K: fK, L: fL, M: fM };
+    },
+  },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
   "yazili-hareket-yetisme": { parts: { 0: (s) => s.d / (s.vA - s.vB), 1: (s) => (s.vA * s.d) / (s.vA - s.vB), 2: (s) => (s.vB * s.d) / (s.vA - s.vB) } },
   "yazili-yatay-atis-masa": { parts: { 0: (s) => Math.sqrt((2 * s.h) / G), 1: (s) => s.v0 * Math.sqrt((2 * s.h) / G), 2: (s) => G * Math.sqrt((2 * s.h) / G) } },
@@ -361,6 +391,7 @@ const SOLVERS = {
   "maarif-kuvvet-asansor": { parts: { 0: (s) => s.m * (G + s.d * s.a) } },
   "maarif-basinc-kriko": { parts: { 0: (s) => (s.G * s.A1) / s.A2 } },
   "maarif-enerji-kaykay": { parts: { 0: (s) => Math.sqrt(2 * G * s.h) } },
+  "yazili-cembersel-rotor": { parts: { 0: (s) => Math.sqrt(G / (s.mu * s.r)), 1: (s) => s.m * s.w * s.w * s.r, 2: (s) => s.m * G } },
   "yazili-cembersel-donme-dolap": { parts: { 0: (s) => (2 * 3 * s.r) / s.T, 1: (s) => ((2 * 3 * s.r) / s.T) ** 2 / s.r } },
   "yazili-guc-merdiven": { parts: { 0: (s) => s.m * G * s.h, 1: (s) => (s.m * G * s.h) / s.t2 } },
   "yazili-limit-hiz-deney": { parts: { 0: (s) => s.v1 * Math.sqrt(9) } },
@@ -407,6 +438,79 @@ const SOLVERS = {
       0: (s) => (9e9 * Math.abs(s.q1 * s.q2) * 1e-12) / (s.d / 100) ** 2,
       2: (s) => (s.q1 + s.q2) / 2,
       3: (s) => { const q = ((s.q1 + s.q2) / 2) * 1e-6; return (9e9 * q * q) / (s.d / 100) ** 2; },
+  // --- itme ve momentum çeşitlendirme (fizik-momentum-abc.js): sayısal integral, kütle merkezi çerçevesi, vektörler ---
+  "fiz11-itme-ft-grafik-son-hiz": (s) => {
+    const t2 = s.t1 + s.c, t3 = t2 + s.dn, t4 = t3 + s.e;
+    const F = (t) => (t < s.t1 ? (s.F1 * t) / s.t1 : t < t2 ? s.F1 : t < t3 ? (s.F1 * (t3 - t)) / (t3 - t2) : t < t4 ? -s.F2 : 0);
+    const n = 20000, dt = t4 / n; let I = 0;
+    for (let i = 0; i < n; i++) I += F((i + 0.5) * dt) * dt;
+    return s.v0 + I / s.m;
+  },
+  "fiz11-momentum-kenetlenme-enerji-kaybi": (s) => {
+    // tam esnek olmayan çarpışmada kütle merkezi çerçevesindeki kinetik enerjinin tamamı kaybolur
+    const u1 = s.v1, u2 = -s.v2, vcm = (s.m1 * u1 + s.m2 * u2) / (s.m1 + s.m2);
+    return 0.5 * s.m1 * (u1 - vcm) ** 2 + 0.5 * s.m2 * (u2 - vcm) ** 2;
+  },
+  "fiz11-momentum-dik-carpisma-yargi": {
+    statements: (s) => {
+      const M = s.m1 + s.m2, vx = (s.m1 * s.v1) / M, vy = (s.m2 * s.v2) / M, V = Math.hypot(vx, vy);
+      const ang = (Math.atan2(vy, vx) * 180) / Math.PI;
+      const shown = s.s1 ? V : Math.round(((s.m1 * s.v1 + s.m2 * s.v2) / M) * 10) / 10;
+      const u = s.s3 ? s.v1 : s.v2;
+      return [Math.abs(shown - V) < 1e-9, s.s2 ? ang > 45 : ang < 45, s.s4 ? V < u : V > u];
+    },
+  },
+  "fiz11-momentum-durma-suresi-siralama": { order: (s) => { const F = 5, t = (m, E) => (m * Math.sqrt((2 * E) / m)) / F; return { K: t(s.mK, s.EK), L: t(s.mL, s.EL), M: t(s.mM, s.EM) }; } },
+  "yazili-momentum-balistik-sarkac": {
+    parts: {
+      0: (s) => Math.sqrt(2 * G * (s.h / 100)),
+      1: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)); return ((m + s.M) * V) / m; },
+      2: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)), u = ((m + s.M) * V) / m; return 0.5 * ((m * s.M) / (m + s.M)) * u * u; },
+  // --- elektrik alan (fizik-elektrikalan-abc.js): vektörel toplam SI birimlerinde ---
+  "fiz11-ealan-dik-ortay-bileske": (s) => {
+    const k = 9e9, P = [0, s.h / 100], src = [[-s.a / 100, 0, s.sA * s.q * 1e-6], [s.a / 100, 0, s.sA * s.sg * s.q * 1e-6]];
+    let Ex = 0, Ey = 0;
+    for (const [x, y, q] of src) { const dx = P[0] - x, dy = P[1] - y, R = Math.hypot(dx, dy); Ex += (k * q * dx) / R ** 3; Ey += (k * q * dy) / R ** 3; }
+    return Math.hypot(Ex, Ey) / 1000;
+  },
+  "fiz11-ealan-levha-proton-sapma": (s) => {
+    // küçük adımlarla sayısal tümleme (Euler-Cromer): x yönünde sabit hız, y yönünde qE/m ivmesi
+    const qm = 1e8, E = s.V / (s.d / 100), L = s.L / 100, vx = s.v0 * 1e5, n = 20000, dt = L / vx / n;
+    let y = 0, vy = 0;
+    for (let i = 0; i < n; i++) { y += vy * dt + 0.5 * qm * E * dt * dt; vy += qm * E * dt; }
+    return y * 1000;
+  },
+  "fiz11-ealan-sifir-nokta-yargi": {
+    statements: (s) => {
+      const k = 9e9, D = s.d / 100, qK = s.s1 * s.m1 * 1e-6, qL = s.s2 * s.m2 * 1e-6;
+      const E = (x) => (k * qK * Math.sign(x)) / (x * x) + (k * qL * Math.sign(x - D)) / ((x - D) * (x - D));
+      // sıfır noktasını tara: doğru üzerinde işaret değişimi (yük konumları hariç)
+      let zero = null;
+      for (let i = -40000; i < 40000 && zero === null; i++) {
+        const x1 = (i * D) / 4000, x2 = ((i + 1) * D) / 4000;
+        if (Math.abs(x1) < 1e-12 || Math.abs(x2) < 1e-12 || Math.abs(x1 - D) < 1e-12 || Math.abs(x2 - D) < 1e-12) continue;
+        if ((x1 < 0) !== (x2 < 0) || (x1 < D) !== (x2 < D)) continue;
+        if (E(x1) * E(x2) <= 0) zero = (x1 + x2) / 2;
+      }
+      const between = zero !== null && zero > 0 && zero < D;
+      const nearK = zero !== null && Math.abs(zero) < Math.abs(zero - D);
+      const Emid = Math.abs(E(D / 2)) / 1000, shown = s.t3 ? s.Emid : s.Ewr;
+      return [between, s.t2 ? nearK : !nearK, Math.abs(Emid - shown) < 1e-6 * Emid];
+    },
+  },
+  "fiz11-ealan-dogru-uzeri-siralama": {
+    order: (s) => {
+      const src = [[0, s.s1 * s.m1], [4, s.s2 * s.m2]];
+      const E = (x) => Math.abs(src.reduce((acc, [p, q]) => acc + (q * Math.sign(x - p)) / ((x - p) * (x - p)), 0));
+      return { K: E(s.xK), L: E(s.xL), M: E(s.xM) };
+    },
+  },
+  "yazili-ealan-yag-damlasi": {
+    parts: {
+      0: (s) => (s.mm * 1e-15 * G) / (s.E4 * 1e4) / 1e-19,
+      1: (s) => Math.round((s.mm * 1e-15 * G) / (s.E4 * 1e4) / 1.6e-19),
+      3: (s) => (s.mm * 1e-15 * G) / (s.n2 * 1.6e-19) / 1e4,
+      4: (s) => Math.abs(((s.mm * 1e-15 * G) / (s.E4 * 1e4)) * s.kk * s.E4 * 1e4 - s.mm * 1e-15 * G) / (s.mm * 1e-15),
     },
   },
 };
