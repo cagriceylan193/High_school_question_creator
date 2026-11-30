@@ -252,4 +252,10 @@ QB.curriculum({
   "fiz11-cembersel-platform-yargi": 11,
   "fiz11-cembersel-kasnak-siralama": 11,
   "yazili-cembersel-rotor": 11,
+  // --- Atış hareketleri, ek (questions/fizik-atis-abc.js) ---
+  "fiz11-atis-merdiven-basamak": 11,
+  "fiz11-atis-havada-carpisma": 11,
+  "fiz11-atis-kamyonet-bagil-yargi": 11,
+  "fiz11-atis-fiskiye-menzil-siralama": 11,
+  "yazili-atis-balkon-grafik": 11,
 });
