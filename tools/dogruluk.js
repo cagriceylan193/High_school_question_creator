@@ -431,6 +431,8 @@ const SOLVERS = {
       0: (s) => Math.sqrt(2 * G * (s.h / 100)),
       1: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)); return ((m + s.M) * V) / m; },
       2: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)), u = ((m + s.M) * V) / m; return 0.5 * ((m * s.M) / (m + s.M)) * u * u; },
+    },
+  },
   // --- elektrik alan (fizik-elektrikalan-abc.js): vektörel toplam SI birimlerinde ---
   "fiz11-ealan-dik-ortay-bileske": (s) => {
     const k = 9e9, P = [0, s.h / 100], src = [[-s.a / 100, 0, s.sA * s.q * 1e-6], [s.a / 100, 0, s.sA * s.sg * s.q * 1e-6]];
@@ -476,6 +478,43 @@ const SOLVERS = {
       1: (s) => Math.round((s.mm * 1e-15 * G) / (s.E4 * 1e4) / 1.6e-19),
       3: (s) => (s.mm * 1e-15 * G) / (s.n2 * 1.6e-19) / 1e4,
       4: (s) => Math.abs(((s.mm * 1e-15 * G) / (s.E4 * 1e4)) * s.kk * s.E4 * 1e4 - s.mm * 1e-15 * G) / (s.mm * 1e-15),
+    },
+  },
+  // --- vektörler ve bağıl hareket (fizik-vektor-abc.js): bileşen dizileri, açıyla trigonometri, 2×2 doğrusal sistem ---
+  "fiz9-vektor-kareli-kuvvet-bileske": (s) => {
+    const vs = [[s.Kx, s.Ky], [s.Lx, s.Ly], [s.Mx, s.My]];
+    if (s.p === 2) vs[2] = vs[2].map((x) => -x);
+    if (s.p === 3) vs[1] = vs[1].map((x) => -x);
+    const R = vs.reduce((acc, v) => [acc[0] + v[0], acc[1] + v[1]], [0, 0]);
+    return Math.hypot(R[0], R[1]) * s.s;
+  },
+  "fiz11-bagil-nehir-yol-sure-farki": (s) => {
+    const th = Math.asin(s.va / s.vk);            // burnun akıntıya karşı sapma açısı
+    return s.L / (s.vk * Math.cos(th)) - s.L / s.vk;
+  },
+  "fiz11-bagil-yagmur-semsiye-yargi": {
+    statements: (s) => {
+      const dir = s.yon === 0 ? 1 : -1;             // doğu +x
+      const rel = [0 - dir * s.vx, -s.vy];          // v_yağmur − v_gözlemci
+      const V = Math.hypot(rel[0], rel[1]);
+      const shown = s.s1 ? V : s.wr ? s.vx + s.vy : Math.abs(s.vy - s.vx);
+      const tilt = Math.sign(-rel[0]);              // damlaların geldiği yatay yön = tepenin eğildiği yön
+      const ang = (Math.atan2(Math.abs(rel[0]), Math.abs(rel[1])) * 180) / Math.PI;
+      return [Math.abs(shown - V) < 1e-9, tilt === (s.e2 ? 1 : -1), s.s3 ? ang > 45 : ang < 45];
+    },
+  },
+  "fiz11-bagil-hiz-araclar-siralama": {
+    order: (s) => {
+      const U = { 1: [1, 0], 2: [-1, 0], 3: [0, 1], 4: [0, -1] };
+      const rel = (v, y) => Math.hypot(v * U[y][0] - s.v0, v * U[y][1]);
+      return { K: rel(s.vK, s.yK), L: rel(s.vL, s.yL), M: rel(s.vM, s.yM) };
+    },
+  },
+  "yazili-vektor-lamba-uc-kuvvet": {
+    parts: {
+      // T1·sinθ − T2 = 0, T1·cosθ = G (θ: eğik ipin düşeyle açısı) → Cramer
+      0: (s) => { const th = Math.atan2(s.a, s.b), A = [[Math.sin(th), -1], [Math.cos(th), 0]], B = [0, s.W], D = A[0][0] * A[1][1] - A[0][1] * A[1][0]; return (B[0] * A[1][1] - A[0][1] * B[1]) / D; },
+      1: (s) => { const th = Math.atan2(s.a, s.b), A = [[Math.sin(th), -1], [Math.cos(th), 0]], B = [0, s.W], D = A[0][0] * A[1][1] - A[0][1] * A[1][0]; return (A[0][0] * B[1] - B[0] * A[1][0]) / D; },
     },
   },
 };

@@ -264,4 +264,10 @@ QB.curriculum({
   "fiz11-ealan-dogru-uzeri-siralama": 11,
   "yazili-ealan-yag-damlasi": 11,
   "fiz11-ealan-levha-proton-sapma": 0,
+  // --- Vektörler ve bağıl hareket (questions/fizik-vektor-abc.js); bağıl hareket programda yok ---
+  "fiz9-vektor-kareli-kuvvet-bileske": 9,
+  "fiz11-bagil-nehir-yol-sure-farki": 0,
+  "fiz11-bagil-yagmur-semsiye-yargi": 0,
+  "fiz11-bagil-hiz-araclar-siralama": 0,
+  "yazili-vektor-lamba-uc-kuvvet": 12, // iki ipte denge: fiz11-vektor-iki-ip-denge ile aynı (FİZ.12.1.2 denge)
 });
