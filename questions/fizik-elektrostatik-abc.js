@@ -191,12 +191,12 @@
   // ---------- 4) Farklı yarıçaplı kürelerin ardışık dokundurulması (sıralama) ----------
   const rk = ["rK", "rL", "rM"], fk = ["fK", "fL", "fM"], hk = ["hK", "hL", "hM"];
   const pairs = [[0, 1], [0, 2], [1, 2]];
-  // Sonuç sıralaması, "büyük küre daha çok yük alır" yanılgısının sıralamasıyla ve
-  // "özdeş küre gibi yarı yarıya paylaşma" sıralamasıyla aynı olmasın.
+  // Sonuç sıralaması; "büyük küre daha çok yük alır", "özdeş küre gibi yarı yarıya paylaşma" ve
+  // "yalnız ilk dokunmayı hesaba katmak" yanılgılarının sıralamalarıyla aynı olmasın.
   const differs = (ref) => "(" + pairs.map(([i, j]) => `${cmp(fk[i], fk[j])} != ${cmp(ref[i], ref[j])}`).join(" or ") + ")";
   const gap = pairs.map(([i, j]) => `abs(${fk[i]} - ${fk[j]}) < 0.000001 or abs(${fk[i]} - ${fk[j]}) >= 1`);
   add({
-    id: "fiz10-kure-ardisik-yaricap-siralama", grade: 10, level: 3,
+    id: "fiz10-kure-ardisik-yaricap-siralama", grade: 11, level: 3,
     vars: {
       rK: { values: [1, 2, 3, 4] }, rL: { values: [1, 2, 3, 4] }, rM: { values: [1, 2, 3, 4] },
       qK: { values: [0, 12, 24, 36, 48, 60] }, qL: { values: [0, 12, 24, 36, 48, 60] }, qM: { values: [0, 12, 24, 36, 48, 60] },
@@ -212,8 +212,10 @@
       hL: "if(seq == 0, (S1 / 2 + qM) / 2, S1 / 2)",
       hM: "if(seq == 0, (S1 / 2 + qM) / 2, (S1 / 2 + qM) / 2)",
     },
-    where: ["S1 > 0", "not (rK == rL and rL == rM)", ...gap, differs(rk), differs(hk)],
+    where: ["S1 > 0", "not (rK == rL and rL == rM)", ...gap, differs(rk), differs(hk), differs(["k1", "l1", "qM"])],
     items: { K: "fK", L: "fL", M: "fM" },
+    // yanılgılar: büyük küre çok yük alır · yarı yarıya paylaşma · yalnız ilk dokunmayı hesaba katmak
+    lures: [{ K: "rK", L: "rL", M: "rM" }, { K: "hK", L: "hL", M: "hM" }, { K: "k1", L: "l1", M: "qM" }],
     symbol: "q",
     text: T(
       "Yalıtkan ayaklar üzerindeki iletken K, L ve M kürelerinin yarıçapları ve yükleri şekilde verilmiştir (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC). Önce K ile L birbirine dokundurulup ayrılıyor; ardından {if:seq == 0|L ile M|K ile M} dokundurulup ayrılıyor. Son durumda kürelerin yükleri q<sub>K</sub>, q<sub>L</sub> ve q<sub>M</sub> arasındaki ilişki nedir? (Dokunma dışında küreler birbirinden ve çevredeki cisimlerden uzaktadır.)",
@@ -377,20 +379,20 @@
       tr: [
         "Çubuk yaklaşınca (etki ile elektriklenme) {if:r == 0|(+) çubuk elektronları topuza çeker: topuz (−), yapraklar (+) olur|(−) çubuk elektronları iter: topuz (+), yapraklar (−) olur}; yapraklar açılır.",
         "Toprak bağlantısı kurulunca (parmak ya da tel) elektroskop topraklanır. {if:r == 0|(+) çubuğun çektiği elektronlar topraktan elektroskoba geçer|(−) çubuğun ittiği elektronlar elektroskoptan toprağa geçer}; yaprakların yükü nötrlenir ve yapraklar kapanır. Katılarda yer değiştiren yük elektrondur, proton geçmez. → I. yargının doğru biçimi: elektron {if:r == 0|topraktan elektroskoba|elektroskoptan toprağa} geçer.",
-        "{if:o == 0|Toprak bağlantısı, çubuk henüz yakındayken kesilir; toprağa bağlantı kesildiği için elektroskopta {if:r == 0|fazla elektron kalır|elektron eksiği kalır}. Çubuk sonra uzaklaştırılınca bu yük her yere dağılır: elektroskop çubuğa zıt, {if:r == 0|(−)|(+)} yüklenir ve yapraklar açılır.|Çubuk, toprak bağlantısı sürerken uzaklaştırılır; etki ortadan kalkınca geçen elektronlar toprak bağlantısı üzerinden geri döner. Bağlantı kesildiğinde elektroskop yüksüzdür ve yapraklar kapalıdır.}",
-        "Toprak bağlantısı sürerken (çubuk yakındayken) yapraklar kapalıdır; bu, sıranın ne olduğuna bağlı değildir.",
+        "{if:o == 0|Toprak bağlantısı çubuk henüz yakındayken kesilir; elektroskopta {if:r == 0|fazla elektron kalır|elektron eksiği kalır}. Çubuk sonra uzaklaştırılınca bu yük her yere dağılır: elektroskop çubuğa zıt, {if:r == 0|(−)|(+)} yüklenir ve yapraklar açılır.|Çubuk, toprak bağlantısı sürerken uzaklaştırılır; etki ortadan kalkınca geçen elektronlar toprak bağlantısı üzerinden geri döner. Bağlantı kesildiğinde elektroskop yüksüzdür ve yapraklar kapalıdır.}",
+        "Yapraklar: Toprak bağlantısı sürerken (çubuk yakındayken) yapraklar kapalıdır; bu, sıranın ne olduğuna bağlı değildir. Son durumda ise yapraklar {if:o == 0|açıktır: elektroskop yüklüdür ve aynı işaretli yüklenen yapraklar birbirini iter|kapalıdır: elektroskop yüksüzdür, yapraklarda yük yoktur}.",
       ],
       en: [
         "When the rod comes near (induction), {if:r == 0|the (+) rod attracts electrons to the knob: the knob becomes (−), the leaves (+)|the (−) rod repels electrons: the knob becomes (+), the leaves (−)}; the leaves spread apart.",
         "When the earth connection is made (finger or wire), the electroscope is earthed. {if:r == 0|Electrons attracted by the (+) rod flow from the earth to the electroscope|Electrons repelled by the (−) rod flow from the electroscope to the earth}; the leaves are neutralised and close. In solids the moving charges are electrons; protons do not move. → Correct form of statement I: electrons flow {if:r == 0|from the earth to the electroscope|from the electroscope to the earth}.",
-        "{if:o == 0|The earth connection is broken while the rod is still near; the earth connection is broken, so the electroscope keeps {if:r == 0|an excess of electrons|a shortage of electrons}. When the rod is then removed, this charge spreads out: the electroscope is charged opposite to the rod, {if:r == 0|(−)|(+)}, and the leaves spread apart.|The rod is removed while the earth connection is still there; without the induction the electrons flow back through the earth connection. When the connection is broken, the electroscope is uncharged and the leaves are closed.}",
-        "While the earth connection is there (with the rod nearby) the leaves are closed; this does not depend on the order.",
+        "{if:o == 0|The earth connection is broken while the rod is still near, so the electroscope keeps {if:r == 0|an excess of electrons|a shortage of electrons}. When the rod is then removed, this charge spreads out: the electroscope is charged opposite to the rod, {if:r == 0|(−)|(+)}, and the leaves spread apart.|The rod is removed while the earth connection is still there; without the induction the electrons flow back through the earth connection. When the connection is broken, the electroscope is uncharged and the leaves are closed.}",
+        "Leaves: while the earth connection is there (with the rod nearby) the leaves are closed; this does not depend on the order. At the end the leaves are {if:o == 0|apart: the electroscope is charged and the like-charged leaves repel each other|closed: the electroscope is uncharged, so the leaves carry no charge}.",
       ],
       de: [
         "Beim Nähern des Stabes (Influenz) {if:r == 0|zieht der (+) Stab Elektronen zum Knopf: Der Knopf wird (−), die Blättchen (+)|stößt der (−) Stab Elektronen ab: Der Knopf wird (+), die Blättchen (−)}; die Blättchen spreizen sich.",
         "Mit der Erdverbindung (Finger oder Draht) ist das Elektroskop geerdet. {if:r == 0|Vom (+) Stab angezogene Elektronen fließen von der Erde zum Elektroskop|Vom (−) Stab abgestoßene Elektronen fließen vom Elektroskop zur Erde}; die Blättchen werden neutral und fallen zusammen. In Festkörpern bewegen sich Elektronen, keine Protonen. → Richtige Form von Aussage I: Elektronen fließen {if:r == 0|von der Erde zum Elektroskop|vom Elektroskop zur Erde}.",
-        "{if:o == 0|Die Erdverbindung wird getrennt, solange der Stab noch in der Nähe ist; die Erdverbindung ist unterbrochen, das Elektroskop behält {if:r == 0|einen Elektronenüberschuss|einen Elektronenmangel}. Wird danach der Stab entfernt, verteilt sich diese Ladung: Das Elektroskop ist entgegengesetzt zum Stab geladen, {if:r == 0|(−)|(+)}, und die Blättchen spreizen sich.|Der Stab wird entfernt, solange die Erdverbindung noch besteht; ohne Influenz fließen die Elektronen über die Erdverbindung zurück. Trennt man die Verbindung, ist das Elektroskop ungeladen und die Blättchen sind geschlossen.}",
-        "Solange die Erdverbindung besteht (der Stab ist in der Nähe), sind die Blättchen geschlossen; das hängt nicht von der Reihenfolge ab.",
+        "{if:o == 0|Die Erdverbindung wird getrennt, solange der Stab noch in der Nähe ist, daher behält das Elektroskop {if:r == 0|einen Elektronenüberschuss|einen Elektronenmangel}. Wird danach der Stab entfernt, verteilt sich diese Ladung: Das Elektroskop ist entgegengesetzt zum Stab geladen, {if:r == 0|(−)|(+)}, und die Blättchen spreizen sich.|Der Stab wird entfernt, solange die Erdverbindung noch besteht; ohne Influenz fließen die Elektronen über die Erdverbindung zurück. Trennt man die Verbindung, ist das Elektroskop ungeladen und die Blättchen sind geschlossen.}",
+        "Blättchen: Solange die Erdverbindung besteht (der Stab ist in der Nähe), sind die Blättchen geschlossen; das hängt nicht von der Reihenfolge ab. Am Ende sind die Blättchen {if:o == 0|gespreizt: Das Elektroskop ist geladen, die gleichnamig geladenen Blättchen stoßen sich ab|geschlossen: Das Elektroskop ist ungeladen, die Blättchen tragen keine Ladung}.",
       ],
     },
     "fiz10-kure-ardisik-yaricap-siralama": {

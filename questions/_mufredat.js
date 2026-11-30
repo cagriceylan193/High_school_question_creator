@@ -250,7 +250,7 @@ QB.curriculum({
   "fiz11-coulomb-dogrusal-bileske": 11,
   "fiz11-coulomb-ip-denge": 11,
   "fiz10-elektroskop-topraklama-yargi": 0, // elektriklenme Maarif programında yok (TYT)
-  "fiz10-kure-ardisik-yaricap-siralama": 0,
+  "fiz10-kure-ardisik-yaricap-siralama": 11, // çözüm q ∝ r (eşit potansiyel) gerekçesi kullanır: 11. sınıf elektrik ünitesi
   "yazili-coulomb-dokunma": 11,
   // --- Düzgün çembersel hareket, ek (questions/fizik-cembersel-abc.js) ---
   "fiz11-cembersel-konik-sarkac": 11,
