@@ -457,6 +457,43 @@ const SOLVERS = {
   },
   "fiz11-mercek-perde-odak": (s) => { const small = s.L / (1 + s.m), big = s.L - small; return 1 / (1 / small + 1 / big); },
   "yazili-prizma-tam-yansima": { parts: { 0: (s) => 90 - (90 - s.A), 1: (s) => Math.sin(Math.PI / 2) / s.n } },
+  // --- elektrostatik ABC (fizik-elektrostatik-abc.js): SI birimleriyle Coulomb, simülasyonla yük paylaşımı ---
+  "fiz11-coulomb-dogrusal-bileske": (s) => {
+    const k = 9e9, X = [0, s.a / 100, (s.a + s.b) / 100], Q = [s.qK, s.qL, s.qM].map((q) => q * 1e-6), t = s.pos === 0 ? 1 : 2;
+    let Fx = 0;
+    for (let i = 0; i < 3; i++) if (i !== t) { const dx = X[t] - X[i]; Fx += (k * Q[i] * Q[t] * Math.sign(dx)) / (dx * dx); }
+    return Math.abs(Fx);
+  },
+  "fiz11-coulomb-ip-denge": (s) => {
+    const F = (9e9 * s.qK * 1e-6 * s.qL * 1e-6) / (s.d / 100) ** 2;
+    return ((F * COS[s.ang]) / SIN[s.ang] / G) * 1000; // T·sinθ = F, T·cosθ = m·g → g
+  },
+  "fiz10-elektroskop-topraklama-yargi": {
+    statements: (s) => {
+      const rod = s.r === 0 ? +1 : -1;                 // çubuğun işareti
+      const flowIn = rod > 0;                          // (+) çubuk elektron çeker: topraktan içeri akar
+      const final = s.o === 0 ? -rod : 0;              // önce parmak çekilirse çubuğa zıt yük kalır
+      const I = s.a1 === 0 ? flowIn : s.a1 === 1 ? !flowIn : false;
+      const II = s.a2 === 0 ? final > 0 : s.a2 === 1 ? final < 0 : final === 0;
+      const III = s.v3 === 0 ? (s.a3 === 1) === (final !== 0) : s.a3 === 1; // dokunurken yapraklar kapalı
+      return [I, II, III];
+    },
+  },
+  "fiz10-kure-ardisik-yaricap-siralama": {
+    order: (s) => {
+      const r = { K: s.rK, L: s.rL, M: s.rM }, q = { K: s.qK, L: s.qL, M: s.qM };
+      const touch = (x, y) => { const tot = q[x] + q[y]; q[x] = (tot * r[x]) / (r[x] + r[y]); q[y] = tot - q[x]; };
+      touch("K", "L"); touch(s.seq === 0 ? "L" : "K", "M");
+      return q;
+    },
+  },
+  "yazili-coulomb-dokunma": {
+    parts: {
+      0: (s) => (9e9 * Math.abs(s.q1 * s.q2) * 1e-12) / (s.d / 100) ** 2,
+      2: (s) => (s.q1 + s.q2) / 2,
+      3: (s) => { const q = ((s.q1 + s.q2) / 2) * 1e-6; return (9e9 * q * q) / (s.d / 100) ** 2; },
+    },
+  },
   // --- itme ve momentum çeşitlendirme (fizik-momentum-abc.js): sayısal integral, kütle merkezi çerçevesi, vektörler ---
   "fiz11-itme-ft-grafik-son-hiz": (s) => {
     const t2 = s.t1 + s.c, t3 = t2 + s.dn, t4 = t3 + s.e;

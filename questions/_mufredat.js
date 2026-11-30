@@ -252,6 +252,12 @@ QB.curriculum({
   "fiz11-sinir-acisi-yargi": 11,
   "fiz11-mercek-perde-odak": 11,
   "yazili-prizma-tam-yansima": 11,
+  // --- Elektrostatik, Coulomb ve elektriklenme (questions/fizik-elektrostatik-abc.js) ---
+  "fiz11-coulomb-dogrusal-bileske": 11,
+  "fiz11-coulomb-ip-denge": 11,
+  "fiz10-elektroskop-topraklama-yargi": 0, // elektriklenme Maarif programında yok (TYT)
+  "fiz10-kure-ardisik-yaricap-siralama": 11, // çözüm q ∝ r (eşit potansiyel) gerekçesi kullanır: 11. sınıf elektrik ünitesi
+  "yazili-coulomb-dokunma": 11,
   // --- Düzgün çembersel hareket, ek (questions/fizik-cembersel-abc.js) ---
   "fiz11-cembersel-konik-sarkac": 11,
   "fiz11-cembersel-dusey-enerji": 11,
