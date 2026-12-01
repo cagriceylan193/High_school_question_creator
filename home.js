@@ -36,7 +36,11 @@
       tpls.forEach((x) => { const g = QB.maarifGrade(x); if (g) counts[g] = (counts[g] || 0) + 1; });
       const grades = Object.keys(counts).map(Number).sort((a, b) => a - b);
       const best = grades.slice().sort((a, b) => counts[b] - counts[a] || a - b)[0];
-      const group = best ? String(best) : tpls.some((x) => Number(x.grade) >= 11) ? "ayt" : "tyt";
+      let group = best ? String(best) : tpls.some((x) => Number(x.grade) >= 11) ? "ayt" : "tyt";
+      // O sınıfta konunun kalıbı çok azsa (ör. Elektrostatik: 11. sınıfta 1, TYT'de 6) en çok kalıbı olanı aç
+      const inG = (g) => QB.poolFor(g).filter((x) => QB.topicOf(x) === key).length;
+      const most = QB.GROUPS.reduce((a, g) => (inG(g) > inG(a) ? g : a), QB.GROUPS[0]);
+      if (inG(group) * 2 < inG(most)) group = most;
       const href = "sorular.html?konu=" + encodeURIComponent(key) + "&sinif=" + group;
       box.append(el("a", { class: "topic-card", href },
         el("span", { class: "topic-name" }, UI.topicName(key)),

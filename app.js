@@ -16,7 +16,16 @@
   // Sınıf / sınav (9, 10, 11, TYT, AYT): sınav oluşturmadan önce seçilmesi zorunlu.
   // Bağlantıdaki ?sinif=… ya da bu tarayıcıda son seçilen değer hazır gelir.
   const urlGrade = QB.GROUPS.includes(p.get("sinif")) ? p.get("sinif") : "";
-  const savedGrade = QB.GROUPS.includes(UI.storageGet("qb-grade")) ? UI.storageGet("qb-grade") : "";
+  let savedGrade = QB.GROUPS.includes(UI.storageGet("qb-grade")) ? UI.storageGet("qb-grade") : "";
+  // ?konu=… sınıfsız geldiyse (Hesabım → "Bu konuyu çalış") ve kayıtlı sınıfta o konu yoksa,
+  // konu sessizce yok sayılıp tüm konular gelmesin: konunun en çok kalıbı olan sınıfı seç.
+  if (wantedTopics && !urlGrade) {
+    const has = (g) => QB.poolFor(g).filter((x) => wantedTopics.includes(QB.topicOf(x))).length;
+    if (!savedGrade || !has(savedGrade)) {
+      const most = QB.GROUPS.reduce((a, g) => (has(g) > has(a) ? g : a), QB.GROUPS[0]);
+      if (has(most)) savedGrade = most;
+    }
+  }
   function renderTopics() {
     UI.renderGradeChips($("grades"), urlGrade || savedGrade, (g) => {
       UI.storageSet("qb-grade", g);
