@@ -152,6 +152,8 @@
       { text: T("Yerdeki gözlemciye göre topun atıldığı andaki sürati {if:s3|{vg}|{u}} m/s'dir.", "For the observer on the ground, the speed of the ball just after it is thrown is {if:s3|{vg}|{u}} m/s.", "Für den Beobachter am Boden hat der Ball direkt nach dem Abwurf die Geschwindigkeit {if:s3|{vg}|{u}} m/s."),
         truth: "s3" },
     ],
+    // yanılgılı öğrenci: tepede sürat 0 sanır, top her durumda ele düşer sanır, yere göre sürati kamyonete göre sürat (u) sanır
+    lures: [["1 - s1", "1", "1 - s3"]],
     text: T(
       "Düz ve yatay bir yolda giden bir kamyonetin açık kasasında duran bir öğrenci, elindeki topu kamyonete göre düşey yukarı doğru {u} m/s süratle atıyor. Top atıldığı anda kamyonetin yere göre sürati {V} m/s'dir ve top havadayken kamyonet {if:q == 0|sabit hızla gitmeye devam ediyor|{if:q == 1|{a} m/s² büyüklüğünde ivmeyle hızlanıyor|fren yaparak {a} m/s² büyüklüğünde ivmeyle yavaşlıyor}}. Hava direnci önemsiz olduğuna göre (g = 10 m/s²),",
       "A student standing on the open back of a pick-up truck on a straight, level road throws a ball vertically upwards at {u} m/s relative to the truck. When the ball is thrown, the truck moves at {V} m/s relative to the ground, and while the ball is in the air the truck {if:q == 0|keeps moving at constant velocity|{if:q == 1|speeds up with an acceleration of {a} m/s²|brakes and slows down with a deceleration of {a} m/s²}}. Ignoring air resistance (g = 10 m/s²),",
@@ -186,6 +188,8 @@
       "not (rKL == 0 and rKM == 0)",
     ],
     items: { K: "RK", L: "RL", M: "RM" },
+    // yanılgı şıkları: "açı büyükse su uzağa gider", "yalnız sürat belirler"
+    lures: [{ K: "aK", L: "aL", M: "aM" }, { K: "vK", L: "vL", M: "vM" }],
     symbol: "X",
     text: T(
       "Bir bahçedeki K, L ve M fıskiyelerinin uçları yer seviyesindedir. Su, K fıskiyesinden yatayla {aK}° açı yapacak biçimde {vK} m/s süratle; L fıskiyesinden {aL}° açıyla {vL} m/s süratle; M fıskiyesinden {aM}° açıyla {vM} m/s süratle çıkıyor. Suyun yere düştüğü noktaların fıskiye uçlarına yatay uzaklıkları X<sub>K</sub>, X<sub>L</sub> ve X<sub>M</sub> olduğuna göre bunlar arasındaki ilişki nedir? (Hava direnci önemsiz) " + TRIG.tr,

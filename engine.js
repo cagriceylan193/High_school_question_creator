@@ -343,6 +343,7 @@
           if (st.truth === undefined) throw new Error(`${i + 1}. yargının 'truth' alanı yok`);
           for (const l of LANGS) if (!localized(st.text, l)) throw new Error(`${i + 1}. yargının '${l}' metni yok`);
         });
+        if (tpl.lures && !tpl.lures.every((lu) => Array.isArray(lu) && lu.length === tpl.statements.length)) throw new Error("'lures': her yanılgı, yargı sayısı kadar ifade içermeli");
       } else if (kind === "kavram") {
         // bank: [{ q, right, wrong: [en az 4], why }] — her biri {tr, en, de}
         if (!Array.isArray(tpl.bank) || tpl.bank.length < 2) throw new Error("'bank' en az 2 varyant içermeli");
@@ -443,8 +444,12 @@
         if (!truth.some(Boolean)) continue;
         const answer = truth.map((b, i) => (b ? String(i + 1) : "")).join("");
         const all = subsetKeys(tpl.statements.length);
-        const choices = keyChoices(answer, all, rng, (a, b) => a.length - b.length || a.localeCompare(b));
-        return { ...base, answer, choices };
+        const byLen = (a, b) => a.length - b.length || a.localeCompare(b);
+        if (!tpl.lures) return { ...base, answer, choices: keyChoices(answer, all, rng, byLen) };
+        // lures: yanılgılı öğrencinin her yargıya vereceği doğru/yanlış kararları; doğru cevaptan farklı olmalı ve mutlaka şık olarak çıkar
+        const lures = tpl.lures.map((lu) => lu.map((e, i) => (evaluate(e, scope) ? String(i + 1) : "")).join(""));
+        if (lures.some((k) => k === answer || k === "")) continue;
+        return { ...base, answer, choices: keyChoices(answer, all, rng, byLen, lures) };
       }
 
       if (type === "order") {

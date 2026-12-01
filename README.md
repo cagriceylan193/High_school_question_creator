@@ -272,6 +272,8 @@ statements: [
 ],
 ```
 
+İsteğe bağlı `lures` listesi yanılgılı öğrencinin vereceği cevapları verir: her yanılgı, yargı sayısı kadar ifadeden oluşur (ifade doğruysa öğrenci o yargıyı “doğru” sanar). Ör. `lures: [["1 - s1", "1", "dK > dS"]]`. Bu cevap her zaman şıklarda yer alır; doğru cevapla aynı ya da boş (hiçbir yargı) çıkan sayılar elenir.
+
 **3) Sıralama** — `items` içindeki değerler büyükten küçüğe sıralanır, eşitler “=” ile gösterilir. `symbol: "P"` yazılırsa şıklar P<sub>K</sub> > P<sub>L</sub> = P<sub>M</sub> biçiminde görünür. İsteğe bağlı `lures` listesi yanılgıya dayalı sıralamaları verir (ör. `lures: [{ K: "mK", L: "mL", M: "mM" }]` → “kütlesi büyük olan çok ısı verir”). Bu sıralamalar her zaman şıklarda yer alır; doğru cevapla aynı çıkan sayılar elenir.
 
 ```js
