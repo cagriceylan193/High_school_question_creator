@@ -8,6 +8,8 @@
 //   2) Öğrenci: sınıf seç → ad + kod → soruları çöz → kontrol et → PDF indir.
 //   3) Öğretmen: cevap anahtarı + öğrenci bağlantısı; siteyi daha önce kullanmış bir öğrenci
 //      bağlantıyla açınca soruları anahtarla aynı mı?
+//   3a) Soru sayısı: tek kalıplı konuda istenen sayı + açıklama, anahtar tutarlılığı, boş seçim mesajı,
+//       birimli / binlik ayırıcılı açık uçlu cevap.
 //   4) Tüm şablonlar 320 px genişlikte kart dışına taşmıyor.
 // Dış ağ (Google yazı tipleri, Firebase) gerekmez; bu istekler yok sayılır.
 "use strict";
@@ -151,6 +153,60 @@ server.listen(0, "127.0.0.1", async () => {
       else ok("öğretmen anahtarı öğrenci bağlantısıyla aynı");
       await ctx.close();
       await sctx.close();
+    }
+
+    // 3a) Soru sayısı: tek kalıplı konu (9. sınıf Hareket) → istenen 10 soru + açıklama; öğretmen
+    //     anahtarı öğrenci bağlantısıyla yine aynı; seçime uyan soru yoksa boş sınav yerine mesaj.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      await page.goto(BASE + "ogretmen.html");
+      await page.click("label[for=sinif-9]");
+      await page.$$eval("#topics input", (a) => a.forEach((x) => { x.checked = x.value === "hareket"; }));
+      await page.fill("#code", "AZ-KALIP");
+      await page.fill("#count", "10");
+      await page.fill("#students", "Ali Veli");
+      await page.click("#keyForm button[type=submit]");
+      await page.waitForSelector("#shareBox:not([hidden])");
+      const key = await page.$$eval("#keyOut tbody tr:first-child td", (tds) => tds.slice(1).map((td) => td.textContent.trim()));
+      const link = await page.inputValue("#shareLink");
+      if (key.length !== 10) fail(`az kalıp: öğretmen anahtarında 10 soru bekleniyordu, ${key.length} var`);
+      const sp = await ctx.newPage();
+      watch(sp, errs);
+      await sp.goto(link + "&ad=" + encodeURIComponent("Ali Veli"));
+      await sp.waitForSelector("#exam:not([hidden])");
+      const n = await sp.$$eval("#questions > li", (a) => a.length);
+      const note = await sp.$eval("#countNote", (e) => (e.hidden ? "" : e.textContent)).catch(() => "");
+      if (n !== 10) fail(`az kalıp: öğrenciye 10 soru bekleniyordu, ${n} geldi`);
+      if (!note) fail("az kalıp: kalıp tekrarı açıklaması görünmedi");
+      await sp.click("#checkBtn");
+      const shown = await sp.$$eval("#questions > li", (lis) => lis.map((li) => { const r = li.querySelector(".choice.is-right .letter"); return r ? r.textContent.replace(")", "").trim() : "rubrik"; }));
+      if (!key.every((k, i) => k.length > 1 || k === shown[i])) fail(`az kalıp: anahtar (${key.join(",")}) öğrenciyle (${shown.join(",")}) uyuşmuyor`);
+      // Boş seçim: sınav açılmamalı, mesaj görünmeli
+      await sp.goto(BASE + "sorular.html?ad=Ali&kod=BOS&n=10&sinif=9&konu=hareket&zorluk=3");
+      await sp.waitForTimeout(300);
+      const emptyOk = await sp.evaluate(() => document.getElementById("exam").hidden && !!document.getElementById("noMatchNote") && !document.getElementById("noMatchNote").hidden);
+      if (!emptyOk) fail("boş seçim: mesaj yerine boş sınav açıldı");
+      // Açık uçlu cevap: birimli ve binlik ayırıcılı yazım doğru sayılmalı
+      await sp.goto(BASE + "sorular.html?ad=Ali&kod=BIRIM&n=1&sinif=9&konu=hareket");
+      await sp.waitForSelector("#exam:not([hidden])");
+      const typed = await sp.evaluate(() => {
+        const inst = QB.buildExam({ student: "Ali", code: "BIRIM", count: 1, topics: ["hareket"], group: "9" })[0];
+        const c = inst.choices.findIndex((x) => x.correct);
+        const r = document.querySelector(`#q0c${c}`);
+        r.checked = true; r.dispatchEvent(new Event("change"));
+        const open = { ...inst, choices: null };
+        return ["80 km", QB.formatNum(80, 0, "tr") + " km/sa"].map((s) => QB.isCorrect({ ...open, answer: 80, d: 0 }, s)).concat(QB.isCorrect({ ...open, answer: 6300, d: 0 }, "6.300 J"));
+      });
+      if (typed.some((x) => !x)) fail(`açık uçlu cevap okuma (birim/binlik): ${JSON.stringify(typed)}`);
+      await sp.click("#checkBtn");
+      if (!/1 \/ 1/.test(await sp.textContent("#score"))) fail("az kalıp: doğru cevapla 1/1 alınamadı");
+      if (errs.length) fail("soru sayısı: " + errs.join(" | "));
+      else ok("istenen soru sayısı (tek kalıplı konu), anahtar tutarlılığı, boş seçim mesajı");
+      await ctx.close();
     }
 
     // 3b) Öğretmen sayfası telefonda: uzun cevap anahtarı sayfayı yana kaydırmamalı
