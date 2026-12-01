@@ -36,7 +36,7 @@
       iK: { min: 1, max: GV.length }, iL: { min: 1, max: GV.length }, iM: { min: 1, max: GV.length },
       Kx: gx("iK"), Ky: gy("iK"), Lx: gx("iL"), Ly: gy("iL"), Mx: gx("iM"), My: gy("iM"),
       p: { values: [1, 2, 3] },              // 1: üçü birden; 2: M ters çevrilir; 3: L ters çevrilir
-      s: { values: [2, 5, 10] },             // bir kare kenarı kaç N
+      s: { values: [2, 3, 4, 5, 6, 8, 10, 12, 15, 20] },   // bir kare kenarı kaç N
       cL: "if(p == 3, -1, 1)", cM: "if(p == 2, -1, 1)",
       rx: "Kx + cL * Lx + cM * Mx", ry: "Ky + cL * Ly + cM * My",
       R: "sqrt(rx * rx + ry * ry)",          // kare cinsinden
@@ -124,13 +124,15 @@
       t1: "s1",
       t2: "if(yon == 0, e2, 1 - e2)",              // tepe hareket yönüne (öne) eğilmeli
       t3: "if(s3, vx > vy, vx < vy)",
+      k: { min: 0, max: 9 },                       // A–E dengesi: "Yalnız I" hep A, "I, II ve III" hep E olur; sıklıklarını azalt
     },
+    where: ["k < 5 or not (t1 and t2 and t3)", "k < 6 or not (t3 and not t2 and not t1)"],
     statements: [
       {
-        text: T("Yağmur damlalarının {if:w == 1|yayaya|{if:w == 2|koşucuya|bisikletliye}} göre sürati {if:s1|{V}|{Vw}} m/s'dir.",
-          "The speed of the raindrops relative to the {if:w == 1|pedestrian|{if:w == 2|runner|cyclist}} is {if:s1|{V}|{Vw}} m/s.",
-          "Die Geschwindigkeit der Regentropfen relativ zum {if:w == 1|Fußgänger|{if:w == 2|Läufer|Radfahrer}} beträgt {if:s1|{V}|{Vw}} m/s."),
-        truth: "t1",
+        text: T("Şemsiyenin sapı düşeyle 45°'den {if:s3|büyük|küçük} bir açı yapmalıdır.",
+          "The handle of the umbrella should make an angle {if:s3|larger|smaller} than 45° with the vertical.",
+          "Der Schirmstock muss mit der Senkrechten einen Winkel {if:s3|größer|kleiner} als 45° bilden."),
+        truth: "t3",
       },
       {
         text: T("Şemsiyenin tepesi {if:e2|doğuya|batıya} doğru eğilmelidir.",
@@ -139,12 +141,14 @@
         truth: "t2",
       },
       {
-        text: T("Şemsiyenin sapı düşeyle 45°'den {if:s3|büyük|küçük} bir açı yapmalıdır.",
-          "The handle of the umbrella should make an angle {if:s3|larger|smaller} than 45° with the vertical.",
-          "Der Schirmstock muss mit der Senkrechten einen Winkel {if:s3|größer|kleiner} als 45° bilden."),
-        truth: "t3",
+        text: T("Yağmur damlalarının {if:w == 1|yayaya|{if:w == 2|koşucuya|bisikletliye}} göre sürati {if:s1|{V}|{Vw}} m/s'dir.",
+          "The speed of the raindrops relative to the {if:w == 1|pedestrian|{if:w == 2|runner|cyclist}} is {if:s1|{V}|{Vw}} m/s.",
+          "Die Geschwindigkeit der Regentropfen relativ zum {if:w == 1|Fußgänger|{if:w == 2|Läufer|Radfahrer}} beträgt {if:s1|{V}|{Vw}} m/s."),
+        truth: "t1",
       },
     ],
+    // yanılgılı öğrenci: hızları vektörel değil skaler toplar/çıkarır (III. yargıya ters karar verir)
+    lures: [["t3", "t2", "1 - t1"]],
     text: T(
       "Rüzgârsız bir havada yağmur damlaları yere göre {vy} m/s sabit süratle düşey doğrultuda düşüyor. Yatay ve düz bir yolda bir {if:w == 1|yaya|{if:w == 2|koşucu|bisikletli}} {vx} m/s sabit süratle {if:yon == 0|doğuya|batıya} doğru ilerliyor ve şemsiyesini, sapı damlaların kendisine göre geliş doğrultusuna paralel olacak biçimde tutuyor. Buna göre,",
       "On a windless day, raindrops fall vertically at a constant {vy} m/s relative to the ground. On a straight, level road a {if:w == 1|pedestrian|{if:w == 2|runner|cyclist}} moves {if:yon == 0|east|west} at a constant {vx} m/s and holds the umbrella so that its handle is parallel to the direction from which the drops arrive relative to the {if:w == 1|pedestrian|{if:w == 2|runner|cyclist}}.",
@@ -163,6 +167,7 @@
       vK: { values: SPD }, vL: { values: SPD }, vM: { values: SPD },
       yK: { values: [1, 2, 3, 4] }, yL: { values: [1, 2, 3, 4] }, yM: { values: [1, 2, 3, 4] },   // 1 doğu, 2 batı, 3 kuzey, 4 güney
       rK: REL("vK", "yK"), rL: REL("vL", "yL"), rM: REL("vM", "yM"),
+      wK: `if(yK == 1, abs(vK - v0), vK + v0)`, wL: `if(yL == 1, abs(vL - v0), vL + v0)`, wM: `if(yM == 1, abs(vM - v0), vM + v0)`,
     },
     where: [
       "vK != vL", "vL != vM", "vK != vM",
@@ -174,6 +179,8 @@
       "(rK - rL) * (vK - vL) < 0 or (rL - rM) * (vL - vM) < 0 or (rK - rM) * (vK - vM) < 0",
     ],
     items: { K: "rK", L: "rL", M: "rM" },
+    // yanılgı şıkları: yere göre süratlerle sıralamak; dik giden araçta süratleri skaler toplamak (v + v0)
+    lures: [{ K: "vK", L: "vL", M: "vM" }, { K: "wK", L: "wL", M: "wM" }],
     symbol: "v",
     text: T(
       "Düz ve geniş bir arazideki yollarda otobüs {v0} km/sa sabit süratle doğuya doğru gidiyor. Aynı anda K, L ve M araçları tablodaki yönlerde ve süratlerle (yere göre) sabit hızla hareket ediyor. Buna göre otobüsteki bir yolcunun ölçtüğü K, L ve M araçlarının süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir?",
@@ -346,21 +353,21 @@
     "fiz11-bagil-yagmur-semsiye-yargi": {
       tr: [
         "Damlaların gözlemciye göre hızı: v<sub>bağıl</sub> = v<sub>yağmur</sub> − v<sub>gözlemci</sub>. Gözlemcinin hızını ters çevirip yağmurun hızına ekleriz: düşey {vy} m/s (aşağı) ve yatay {vx} m/s ({if:yon == 0|batıya|doğuya}, yani hareketin tersine).",
-        "Bu iki bileşen dik olduğundan V = √({vx}² + {vy}²) = {V} m/s; süratleri doğrudan toplamak ya da çıkarmak yanlıştır → I. yargı {if:t1|doğru|yanlış}.",
+        "Sapın düşeyle yaptığı açı için tan α = {vx} / {vy}; {if:vx > vy|{vx} &gt; {vy} olduğundan α &gt; 45°|{vx} &lt; {vy} olduğundan α &lt; 45°} → I. yargı {if:t3|doğru|yanlış}.",
         "Damlalar gözlemciye önden ({if:yon == 0|doğudan|batıdan}) eğik gelir; sap bu doğrultuya paralel tutulunca şemsiyenin tepesi hareket yönüne, yani {if:yon == 0|doğuya|batıya} eğilir → II. yargı {if:t2|doğru|yanlış}.",
-        "Sapın düşeyle yaptığı açı için tan α = {vx} / {vy}; {if:vx > vy|{vx} &gt; {vy} olduğundan α &gt; 45°|{vx} &lt; {vy} olduğundan α &lt; 45°} → III. yargı {if:t3|doğru|yanlış}.",
+        "Bu iki bileşen dik olduğundan V = √({vx}² + {vy}²) = {V} m/s; süratleri doğrudan toplamak ya da çıkarmak yanlıştır → III. yargı {if:t1|doğru|yanlış}.",
       ],
       en: [
         "Velocity of the drops relative to the observer: v<sub>rel</sub> = v<sub>rain</sub> − v<sub>observer</sub>. Reverse the observer's velocity and add it to the rain: vertical {vy} m/s (down) and horizontal {vx} m/s ({if:yon == 0|west|east}, i.e. opposite to the motion).",
-        "The two components are perpendicular, so V = √({vx}² + {vy}²) = {V} m/s; simply adding or subtracting the speeds is wrong → statement I is {if:t1|true|false}.",
+        "For the angle of the handle with the vertical, tan α = {vx} / {vy}; {if:vx > vy|since {vx} &gt; {vy}, α &gt; 45°|since {vx} &lt; {vy}, α &lt; 45°} → statement I is {if:t3|true|false}.",
         "The drops arrive slanting from the front ({if:yon == 0|from the east|from the west}); with the handle parallel to this direction the top of the umbrella tilts in the direction of motion, i.e. {if:yon == 0|east|west} → statement II is {if:t2|true|false}.",
-        "For the angle of the handle with the vertical, tan α = {vx} / {vy}; {if:vx > vy|since {vx} &gt; {vy}, α &gt; 45°|since {vx} &lt; {vy}, α &lt; 45°} → statement III is {if:t3|true|false}.",
+        "The two components are perpendicular, so V = √({vx}² + {vy}²) = {V} m/s; simply adding or subtracting the speeds is wrong → statement III is {if:t1|true|false}.",
       ],
       de: [
         "Geschwindigkeit der Tropfen relativ zum Beobachter: v<sub>rel</sub> = v<sub>Regen</sub> − v<sub>Beobachter</sub>. Kehre die Geschwindigkeit des Beobachters um und addiere sie zum Regen: senkrecht {vy} m/s (nach unten) und waagerecht {vx} m/s (nach {if:yon == 0|Westen|Osten}, also entgegen der Bewegung).",
-        "Die beiden Komponenten stehen senkrecht aufeinander, also V = √({vx}² + {vy}²) = {V} m/s; die Beträge einfach zu addieren oder zu subtrahieren ist falsch → Aussage I ist {if:t1|richtig|falsch}.",
+        "Für den Winkel des Stocks mit der Senkrechten gilt tan α = {vx} / {vy}; {if:vx > vy|wegen {vx} &gt; {vy} ist α &gt; 45°|wegen {vx} &lt; {vy} ist α &lt; 45°} → Aussage I ist {if:t3|richtig|falsch}.",
         "Die Tropfen kommen schräg von vorn (von {if:yon == 0|Osten|Westen}); hält man den Stock parallel zu dieser Richtung, neigt sich die Schirmspitze in Bewegungsrichtung, also nach {if:yon == 0|Osten|Westen} → Aussage II ist {if:t2|richtig|falsch}.",
-        "Für den Winkel des Stocks mit der Senkrechten gilt tan α = {vx} / {vy}; {if:vx > vy|wegen {vx} &gt; {vy} ist α &gt; 45°|wegen {vx} &lt; {vy} ist α &lt; 45°} → Aussage III ist {if:t3|richtig|falsch}.",
+        "Die beiden Komponenten stehen senkrecht aufeinander, also V = √({vx}² + {vy}²) = {V} m/s; die Beträge einfach zu addieren oder zu subtrahieren ist falsch → Aussage III ist {if:t1|richtig|falsch}.",
       ],
     },
     "fiz11-bagil-hiz-araclar-siralama": {

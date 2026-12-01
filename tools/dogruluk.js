@@ -593,7 +593,7 @@ const SOLVERS = {
       const shown = s.s1 ? V : s.wr ? s.vx + s.vy : Math.abs(s.vy - s.vx);
       const tilt = Math.sign(-rel[0]);              // damlaların geldiği yatay yön = tepenin eğildiği yön
       const ang = (Math.atan2(Math.abs(rel[0]), Math.abs(rel[1])) * 180) / Math.PI;
-      return [Math.abs(shown - V) < 1e-9, tilt === (s.e2 ? 1 : -1), s.s3 ? ang > 45 : ang < 45];
+      return [s.s3 ? ang > 45 : ang < 45, tilt === (s.e2 ? 1 : -1), Math.abs(shown - V) < 1e-9];   // I: açı, II: eğim, III: sürat
     },
   },
   "fiz11-bagil-hiz-araclar-siralama": {
