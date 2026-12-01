@@ -172,6 +172,8 @@
         truth: "t3",
       },
     ],
+    // yanılgılı öğrencinin cevabı (y1, y3 yukarıda) her zaman şıklarda olsun
+    lures: [["y1", "t2", "y3"]],
     text: T(
       "Bir oyun parkındaki sürtünmesi önemsenmeyen ve biçimleri farklı üç kaydırağın tepesinden K, L ve M cisimleri ilk hızsız bırakılıyor. Cisimlerin kütleleri, bırakıldıkları noktaların yerden yükseklikleri ve kaydırakların uzunlukları (ℓ) şekilde verilmiştir; üç kaydırak da yer seviyesinde bitmektedir (g = 10 m/s²). Hava direnci önemsenmediğine göre,",
       "Objects K, L and M are released from rest at the tops of three differently shaped slides in a playground; friction on the slides is negligible. The masses of the objects, the heights of the release points above the ground and the lengths of the slides (ℓ) are shown in the figure; all three slides end at ground level (g = 10 m/s²). Ignoring air resistance,",
