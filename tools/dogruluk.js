@@ -486,16 +486,26 @@ const SOLVERS = {
   },
   "fiz10-guc-zaman-grafik-hiz": (s) => {
     // küçük adımlarla: dE = P(t)·dt, v = √(2E/m)
-    const P = (t) => 1000 * (t < s.t1 ? (s.P0 * t) / s.t1 : s.P0);
-    const n = 20000, dt = s.t2 / n; let E = 0;
+    const t3 = s.t2 + s.c;
+    const P = (t) => 1000 * (t < s.t1 ? (s.P0 * t) / s.t1 : t < s.t2 ? s.P0 : (s.P0 * (t3 - t)) / s.c);
+    const n = 20000, dt = t3 / n; let E = 0;
     for (let i = 0; i < n; i++) E += P((i + 0.5) * dt) * dt;
     return Math.sqrt((2 * E) / s.m);
   },
   "fiz10-enerji-kaydirak-yargi": {
     statements: (s) => {
-      const v = (h) => Math.sqrt(2 * G * h), hM = s.e ? s.hL : s.hX;
-      const E = (m, h) => 0.5 * m * v(h) ** 2;
-      return [s.s1 ? v(s.hK) > v(hM) : v(s.hK) < v(hM), s.s2 ? E(s.mL, s.hL) > E(s.mK, s.hK) : E(s.mL, s.hL) < E(s.mK, s.hK), (Math.abs(v(s.hL) - v(hM)) < 1e-9) === !!s.s3];
+      // her cisim için enerji korunumundan sürat ve kinetik enerji; seçilen yargı türüne göre karşılaştırma
+      const hM = s.e ? s.hL : s.hX;
+      const B = { K: { m: s.mK, h: s.hK, l: s.lK }, L: { m: s.mL, h: s.hL, l: s.lL }, M: { m: s.mM, h: hM, l: s.lM } };
+      for (const b of Object.values(B)) { b.v = Math.sqrt(2 * G * b.h); b.E = 0.5 * b.m * b.v ** 2; }
+      const arg = (k) => { const xs = Object.values(B).map((b) => b[k]), mx = Math.max(...xs); return xs.filter((x) => Math.abs(x - mx) < 1e-9).length === 1 ? Object.values(B).find((b) => Math.abs(b[k] - mx) < 1e-9) : null; };
+      const fastest = arg("v");
+      const cmp = (x, y, up) => (up ? x > y + 1e-9 : x < y - 1e-9);
+      const t1 = s.a1 === 1 ? cmp(B.K.v, B.M.v, s.s1) : s.a1 === 2 ? cmp(B.K.v, B.L.v, s.s1) : s.a1 === 3 ? arg("l") === fastest : arg("m") === fastest;
+      const t2 = s.a2 === 1 ? cmp(B.L.E, B.K.E, s.s2) : s.a2 === 2 ? cmp(B.M.E, B.K.E, s.s2) : s.a2 === 3 ? cmp(B.M.E, B.L.E, s.s2) : arg("E") !== null && arg("E") === arg("h");
+      const vShown = s.s3 ? B.M.v : B.M.v + 2;
+      const t3 = s.a3 === 1 ? (Math.abs(B.L.v - B.M.v) < 1e-9) === !!s.s3 : s.a3 === 4 ? Math.abs(vShown - B.M.v) < 1e-9 : !!s.s3;
+      return [t1, t2, t3];
     },
   },
   "fiz10-enerji-atis-yere-hiz-siralama": {

@@ -29,7 +29,7 @@
 
   // ---------- 1) Eğimli rayda itilen lunapark vagonu: iş–enerji teoremi (çok adımlı) ----------
   add({
-    id: "fiz10-enerji-rampa-itme-hiz", level: 2,
+    id: "fiz10-enerji-rampa-itme-hiz", level: 3,
     vars: {
       m: { values: [200, 250, 300, 350, 400, 450, 500, 600] },
       F: { min: 1000, max: 6000, step: 250 },
@@ -59,95 +59,141 @@
     id: "fiz10-guc-zaman-grafik-hiz", level: 3,
     vars: {
       m: { values: [120, 125, 140, 150, 160, 175, 180, 200, 210, 225, 240, 250] },
-      P0: { values: [1.5, 2, 2.5, 3, 4, 4.5, 5, 6, 7.5, 8, 9, 10] },
+      P0: { values: [1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 7.5, 8, 9, 10] },
       t1: { values: [1, 2, 3, 4] },
       t2: { min: 2, max: 12 },
-      W: "1000 * P0 * (t1 / 2 + t2 - t1)",   // grafiğin altındaki alan: üçgen + dikdörtgen (J)
+      c: { min: 1, max: 4 },
+      t3: "t2 + c",                           // t2'den sonra güç doğrusal azalarak t3'te sıfır olur
+      W: "1000 * P0 * (t1 / 2 + t2 - t1 + c / 2)",   // grafiğin altındaki alan: üçgen + dikdörtgen + üçgen (J)
       v: "sqrt(2 * W / m)",
       d1: "sqrt(W / m)",                      // ½ · m · v² yerine m · v² yazıldı
-      d2: "sqrt(2000 * P0 * t2 / m)",         // alan P0 · t2 dikdörtgeni sanıldı
+      d2: "sqrt(2000 * P0 * t3 / m)",         // alan P0 · t3 dikdörtgeni sanıldı
       d3: "sqrt(2000 * P0 * (t2 - t1) / m)",  // yalnız sabit güç bölgesi alındı
-      d4: "sqrt(1000 * P0 * t1 / m)",         // yalnız üçgen bölge alındı
+      d4: "sqrt(2000 * P0 * (t2 - t1 / 2) / m)",   // azalan güç evresi yok sayıldı
     },
     where: ["t2 > t1", "v == round(v)", "v >= 4", "v <= 20", ...distinct(["v", "d1", "d2", "d3", "d4"], 0)],
     answer: "v", decimals: 0, unit: "m/s",
     distractors: ["d1", "d2", "d3", "d4"],
     text: T(
-      "Sürücüsüyle birlikte kütlesi {m} kg olan elektrikli bir go-kart, düz ve yatay bir pistte durgun hâlden harekete başlıyor. Motorun go-karta aktardığı gücün zamana bağlı grafiği şekildeki gibidir. Sürtünme ve hava direnci önemsenmediğine göre go-kartın t = {t2} s anındaki sürati kaç m/s'dir?",
-      "An electric go-kart, whose mass together with the driver is {m} kg, starts from rest on a straight, level track. The graph shows the power delivered by the motor to the kart as a function of time. Ignoring friction and air resistance, what is the speed of the kart at t = {t2} s, in m/s?",
-      "Ein elektrisches Gokart, das zusammen mit dem Fahrer die Masse {m} kg hat, fährt auf einer geraden, waagerechten Bahn aus dem Stand los. Das Diagramm zeigt die vom Motor auf das Gokart übertragene Leistung in Abhängigkeit von der Zeit. Wie schnell ist das Gokart zum Zeitpunkt t = {t2} s in m/s, wenn Reibung und Luftwiderstand vernachlässigt werden?",
+      "Sürücüsüyle birlikte kütlesi {m} kg olan elektrikli bir go-kart, düz ve yatay bir pistte durgun hâlden harekete başlıyor. Motorun go-karta aktardığı gücün zamana bağlı grafiği şekildeki gibidir. Sürtünme ve hava direnci önemsenmediğine göre go-kartın t = {t3} s anındaki sürati kaç m/s'dir?",
+      "An electric go-kart, whose mass together with the driver is {m} kg, starts from rest on a straight, level track. The graph shows the power delivered by the motor to the kart as a function of time. Ignoring friction and air resistance, what is the speed of the kart at t = {t3} s, in m/s?",
+      "Ein elektrisches Gokart, das zusammen mit dem Fahrer die Masse {m} kg hat, fährt auf einer geraden, waagerechten Bahn aus dem Stand los. Das Diagramm zeigt die vom Motor auf das Gokart übertragene Leistung in Abhängigkeit von der Zeit. Wie schnell ist das Gokart zum Zeitpunkt t = {t3} s in m/s, wenn Reibung und Luftwiderstand vernachlässigt werden?",
     ),
     figure: (v, f) => {
       const s = f.svg(330, 210);
       s.add(f.graph({
-        x: 60, y: 30, w: 215, h: 140, xmax: v.t2 * 1.15, ymax: v.P0 * 1.3,
-        xticks: [v.t1, v.t2], yticks: [v.P0], fx: (x) => f.n(x), fy: (y) => f.n(y),
+        x: 60, y: 30, w: 215, h: 140, xmax: v.t3 * 1.12, ymax: v.P0 * 1.3,
+        xticks: [v.t1, v.t2, v.t3], yticks: [v.P0], fx: (x) => f.n(x), fy: (y) => f.n(y),
         xLabel: f.t({ tr: "t (s)", en: "t (s)", de: "t (s)" }), yLabel: "P (kW)",
-        pts: [[0, 0], [v.t1, v.P0], [v.t2, v.P0]],
+        pts: [[0, 0], [v.t1, v.P0], [v.t2, v.P0], [v.t3, 0]],
       }));
       return s;
     },
   });
 
   // ---------- 3) Farklı biçimli kaydıraklar: yol ve kütle bağımsızlığı (yargı, şekilli) ----------
-  // Hedeflenen yanılgı: "ağır cisim daha hızlı iner" (sürati enerjiyle, yani m·h ile karşılaştırmak).
-  // where: bu yanılgıyla verilecek cevap doğru cevapla aynı olmasın.
+  // Her soruda üç yargı yuvası; her yuva 4 yargıdan birini (a1, a2, a3) seçer, çoğunda doğru/yanlış
+  // sürümü (s1, s2, s3) vardır → 21 farklı yargı kalıbı.
+  // Hedeflenen yanılgılar: "ağır cisim daha hızlı iner" (sürati m·h ile karşılaştırmak) ve
+  // "yol uzun/kıvrımlıysa sürat değişir". y1–y3 bu yanılgıyla verilecek cevaplardır; where: doğru cevapla aynı olmasın.
+  const chain = (k, xs) => `{if:${k} == 1|${xs[0]}|{if:${k} == 2|${xs[1]}|{if:${k} == 3|${xs[2]}|${xs[3]}}}}`;
+  const chainT = (k, tr, en, de) => T(chain(k, tr), chain(k, en), chain(k, de));
+  const H = [0.8, 1.8, 3.2, 5, 7.2];        // √(2gh) = 4, 6, 8, 10, 12 m/s
+  const Lv = [4, 6, 8, 10, 12];
+  const Mv = [1, 2, 3, 4, 5, 6];
   add({
     id: "fiz10-enerji-kaydirak-yargi", level: 2,
     vars: {
-      hK: { values: [2, 3, 4, 5, 6, 8] }, hL: { values: [2, 3, 4, 5, 6, 8] }, hX: { values: [2, 3, 4, 5, 6, 8] },
-      mK: { values: [1, 2, 3, 4, 5, 6] }, mL: { values: [1, 2, 3, 4, 5, 6] }, mM: { values: [1, 2, 3, 4, 5, 6] },
+      hK: { values: H }, hL: { values: H }, hX: { values: H },
       e: { values: [0, 1] },
       hM: "if(e, hL, hX)",                  // yarı yarıya L ile aynı yükseklik
+      mK: { values: Mv }, mL: { values: Mv }, mM: { values: Mv },
+      lK: { values: Lv }, lL: { values: Lv }, lM: { values: Lv },
+      vK: "sqrt(20 * hK)", vL: "sqrt(20 * hL)", vM: "sqrt(20 * hM)", vW: "vM + 2",
       EK: "mK * hK", EL: "mL * hL", EM: "mM * hM",
+      hmax: "max(hK, max(hL, hM))", nh: "(hK == hmax) + (hL == hmax) + (hM == hmax)",
+      lmax: "max(lK, max(lL, lM))", nl: "(lK == lmax) + (lL == lmax) + (lM == lmax)",
+      mmax: "max(mK, max(mL, mM))", nm: "(mK == mmax) + (mL == mmax) + (mM == mmax)",
+      Emax: "max(EK, max(EL, EM))", nE: "(EK == Emax) + (EL == Emax) + (EM == Emax)",
+      hl: "if(lK == lmax, hK, if(lL == lmax, hL, hM))",     // en uzun kaydıraktaki cismin yüksekliği
+      hm: "if(mK == mmax, hK, if(mL == mmax, hL, hM))",     // en ağır cismin yüksekliği
+      Eh: "if(hK == hmax, EK, if(hL == hmax, EL, EM))",     // en yüksekten bırakılanın enerjisi
+      a1: { min: 1, max: 4 }, a2: { min: 1, max: 4 }, a3: { min: 1, max: 4 },
       s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
-      t1: "if(s1, hK > hM, hK < hM)",
-      t2: "if(s2, EL > EK, EL < EK)",
-      t3: "if(s3, hL == hM, hL != hM)",
-      y1: "if(s1, EK > EM, EK < EM)",       // yanılgı: sürat enerjiye (kütleye) bağlı sanılır
-      y3: "if(s3, EL == EM, EL != EM)",
+      t1: "if(a1 == 1, if(s1, hK > hM, hK < hM), if(a1 == 2, if(s1, hK > hL, hK < hL), if(a1 == 3, hl == hmax, hm == hmax)))",
+      t2: "if(a2 == 1, if(s2, EL > EK, EL < EK), if(a2 == 2, if(s2, EM > EK, EM < EK), if(a2 == 3, if(s2, EM > EL, EM < EL), Eh == Emax and nE == 1)))",
+      t3: "if(a3 == 1, if(s3, hL == hM, hL != hM), s3)",
+      // yanılgılı öğrenci: sürati m·h ile karşılaştırır, "en uzun/en ağır en hızlı" der, biçim ve kütle sürati değiştirir sanır
+      y1: "if(a1 == 1, if(s1, EK > EM, EK < EM), if(a1 == 2, if(s1, EK > EL, EK < EL), 1))",
+      y3: "if(a3 == 1, if(s3, EL == EM, EL != EM), if(a3 == 4, s3, 1 - s3))",
     },
-    where: ["hK != hM", "EL != EK", "EK != EM", "mL != mM", "t1 != y1 or t3 != y3"],
+    where: [
+      "lK >= 1.25 * hK", "lL >= 1.25 * hL", "lM >= 1.25 * hM",
+      "if(a1 == 1, hK != hM, 1)", "if(a1 == 2, hK != hL, 1)", "if(a1 == 3, nl == 1 and nh == 1, 1)", "if(a1 == 4, nm == 1 and nh == 1, 1)",
+      "if(a2 == 1, EL != EK, 1)", "if(a2 == 2, EM != EK, 1)", "if(a2 == 3, EM != EL, 1)", "if(a2 == 4, nh == 1, 1)",
+      "if(a3 == 1, mL != mM, 1)",
+      "t1 != y1 or t3 != y3",
+    ],
     statements: [
       {
-        text: T("K'nin yere ulaşma sürati M'ninkinden {if:s1|büyüktür|küçüktür}.",
-          "K reaches the ground with a {if:s1|greater|smaller} speed than M.",
-          "K kommt mit einer {if:s1|größeren|kleineren} Geschwindigkeit am Boden an als M."),
+        text: chainT("a1",
+          ["K'nin yere ulaşma sürati M'ninkinden {if:s1|büyüktür|küçüktür}.", "K'nin yere ulaşma sürati L'ninkinden {if:s1|büyüktür|küçüktür}.",
+            "Kaydırağı en uzun olan cisim yere en büyük süratle ulaşır.", "Kütlesi en büyük olan cisim yere en büyük süratle ulaşır."],
+          ["K reaches the ground with a {if:s1|greater|smaller} speed than M.", "K reaches the ground with a {if:s1|greater|smaller} speed than L.",
+            "The object on the longest slide reaches the ground with the greatest speed.", "The object with the greatest mass reaches the ground with the greatest speed."],
+          ["K kommt mit einer {if:s1|größeren|kleineren} Geschwindigkeit am Boden an als M.", "K kommt mit einer {if:s1|größeren|kleineren} Geschwindigkeit am Boden an als L.",
+            "Der Körper auf der längsten Rutsche kommt mit der größten Geschwindigkeit am Boden an.", "Der Körper mit der größten Masse kommt mit der größten Geschwindigkeit am Boden an."]),
         truth: "t1",
       },
       {
-        text: T("Yere ulaştıklarında L'nin kinetik enerjisi K'ninkinden {if:s2|büyüktür|küçüktür}.",
-          "On reaching the ground, the kinetic energy of L is {if:s2|greater|smaller} than that of K.",
-          "Am Boden ist die kinetische Energie von L {if:s2|größer|kleiner} als die von K."),
+        text: chainT("a2",
+          ["Yere ulaştıklarında L'nin kinetik enerjisi K'ninkinden {if:s2|büyüktür|küçüktür}.", "Yer çekimi kuvvetinin M üzerinde yaptığı iş, K üzerinde yaptığından {if:s2|büyüktür|küçüktür}.",
+            "Yere ulaştıklarında M'nin kinetik enerjisi L'ninkinden {if:s2|büyüktür|küçüktür}.", "Yere ulaştığında kinetik enerjisi en büyük olan cisim, en yüksekten bırakılan cisimdir."],
+          ["On reaching the ground, the kinetic energy of L is {if:s2|greater|smaller} than that of K.", "The work done by gravity on M is {if:s2|greater|smaller} than the work done on K.",
+            "On reaching the ground, the kinetic energy of M is {if:s2|greater|smaller} than that of L.", "The object with the greatest kinetic energy at the ground is the one released from the greatest height."],
+          ["Am Boden ist die kinetische Energie von L {if:s2|größer|kleiner} als die von K.", "Die Arbeit der Schwerkraft an M ist {if:s2|größer|kleiner} als die an K.",
+            "Am Boden ist die kinetische Energie von M {if:s2|größer|kleiner} als die von L.", "Der Körper mit der größten kinetischen Energie am Boden ist der, der aus der größten Höhe losgelassen wurde."]),
         truth: "t2",
       },
       {
-        text: T("L ile M yere {if:s3|eşit|farklı} süratlerle ulaşır.",
-          "L and M reach the ground with {if:s3|equal|different} speeds.",
-          "L und M kommen mit {if:s3|gleichen|verschiedenen} Geschwindigkeiten am Boden an."),
+        text: chainT("a3",
+          ["L ile M yere {if:s3|eşit|farklı} süratlerle ulaşır.",
+            "K'nin kaydırağı, bırakılma yüksekliği aynı kalacak biçimde daha uzun ve kıvrımlı bir kaydırakla değiştirilseydi K'nin yere ulaşma sürati {if:s3|değişmezdi|azalırdı}.",
+            "L'nin kütlesi iki katına çıkarılsaydı L'nin yere ulaşma sürati {if:s3|değişmezdi|iki katına çıkardı}.",
+            "M yere {if:s3|{vM}|{vW}} m/s süratle ulaşır."],
+          ["L and M reach the ground with {if:s3|equal|different} speeds.",
+            "If K's slide were replaced by a longer, curvier slide with the same release height, K's speed at the ground would {if:s3|not change|decrease}.",
+            "If L's mass were doubled, L's speed at the ground would {if:s3|not change|double}.",
+            "M reaches the ground at {if:s3|{vM}|{vW}} m/s."],
+          ["L und M kommen mit {if:s3|gleichen|verschiedenen} Geschwindigkeiten am Boden an.",
+            "Würde die Rutsche von K durch eine längere, kurvigere Rutsche mit gleicher Starthöhe ersetzt, wäre die Geschwindigkeit von K am Boden {if:s3|unverändert|kleiner}.",
+            "Würde die Masse von L verdoppelt, wäre die Geschwindigkeit von L am Boden {if:s3|unverändert|doppelt so groß}.",
+            "M kommt mit {if:s3|{vM}|{vW}} m/s am Boden an."]),
         truth: "t3",
       },
     ],
     text: T(
-      "Bir oyun parkındaki sürtünmesi önemsenmeyen ve biçimleri farklı üç kaydırağın tepesinden K, L ve M cisimleri ilk hızsız bırakılıyor. Cisimlerin kütleleri ve bırakıldıkları noktaların yerden yükseklikleri şekilde verilmiştir; üç kaydırak da yer seviyesinde bitmektedir. Hava direnci önemsenmediğine göre,",
-      "Objects K, L and M are released from rest at the tops of three differently shaped slides in a playground; friction on the slides is negligible. The masses of the objects and the heights of the release points above the ground are shown in the figure; all three slides end at ground level. Ignoring air resistance,",
-      "Auf einem Spielplatz werden die Körper K, L und M ohne Anfangsgeschwindigkeit oben auf drei unterschiedlich geformten Rutschen losgelassen; die Reibung auf den Rutschen ist vernachlässigbar. Die Massen der Körper und die Höhen der Startpunkte über dem Boden sind in der Abbildung angegeben; alle drei Rutschen enden auf Bodenhöhe. Der Luftwiderstand wird vernachlässigt.",
+      "Bir oyun parkındaki sürtünmesi önemsenmeyen ve biçimleri farklı üç kaydırağın tepesinden K, L ve M cisimleri ilk hızsız bırakılıyor. Cisimlerin kütleleri, bırakıldıkları noktaların yerden yükseklikleri ve kaydırakların uzunlukları (ℓ) şekilde verilmiştir; üç kaydırak da yer seviyesinde bitmektedir (g = 10 m/s²). Hava direnci önemsenmediğine göre,",
+      "Objects K, L and M are released from rest at the tops of three differently shaped slides in a playground; friction on the slides is negligible. The masses of the objects, the heights of the release points above the ground and the lengths of the slides (ℓ) are shown in the figure; all three slides end at ground level (g = 10 m/s²). Ignoring air resistance,",
+      "Auf einem Spielplatz werden die Körper K, L und M ohne Anfangsgeschwindigkeit oben auf drei unterschiedlich geformten Rutschen losgelassen; die Reibung auf den Rutschen ist vernachlässigbar. Die Massen der Körper, die Höhen der Startpunkte über dem Boden und die Längen der Rutschen (ℓ) sind in der Abbildung angegeben; alle drei Rutschen enden auf Bodenhöhe. Der Luftwiderstand wird vernachlässigt (g = 10 m/s²).",
     ),
     figure: (v, f) => {
-      const s = f.svg(340, 215);
-      const base = 185, u = 120 / 8;
+      const s = f.svg(340, 222);
+      const base = 185, u = 120 / 7.2;
       s.add(f.ground(8, 332, base));
-      const tracks = [["K", 8, v.hK, v.mK, 0], ["L", 115, v.hL, v.mL, 1], ["M", 222, v.hM, v.mM, 2]];
-      for (const [n, x0, h, m, kind] of tracks) {
-        const xs = x0 + 36, ys = base - h * u, H = base - ys, xe = x0 + 104;
+      const tracks = [["K", 18, v.hK, v.mK, v.lK, 0], ["L", 123, v.hL, v.mL, v.lL, 1], ["M", 228, v.hM, v.mM, v.lM, 2]];
+      for (const [n, x0, h, m, l, kind] of tracks) {
+        const xs = x0 + 36, ys = base - h * u, Hh = base - ys, xe = x0 + 98;
         let tr;
         if (kind === 0) tr = f.line(xs, ys, xe, base, "track");
-        else if (kind === 1) tr = f.curve([[xs, ys], [xs + 7, ys + 0.55 * H], [xs + 24, ys + 0.88 * H], [xe, base]], "track");
-        else tr = f.curve([[xs, ys], [xs + 22, ys + 0.12 * H], [xs + 36, ys + 0.6 * H], [xs + 52, ys + 0.8 * H], [xe, base]], "track");
+        else if (kind === 1) tr = f.curve([[xs, ys], [xs + 7, ys + 0.55 * Hh], [xs + 24, ys + 0.88 * Hh], [xe, base]], "track");
+        else tr = f.curve([[xs, ys], [xs + 22, ys + 0.12 * Hh], [xs + 36, ys + 0.6 * Hh], [xs + 52, ys + 0.8 * Hh], [xe, base]], "track");
         s.add(
           tr, f.line(xs, ys, xs, base, "thin"),
-          f.dimV(x0 + 28, ys, base, f.n(h) + " m", true),
+          f.dimV(x0 + 28, ys, base, ""),
+          f.text(x0 + 20, Math.min((ys + base) / 2, base - 16), f.n(h) + " m", { cls: "mut", a: "end" }),
           f.circle(xs + 6, ys - 7, 6.5), f.text(xs + 6, ys - 22, n + " (" + f.n(m) + " kg)"),
+          f.text(x0 + 67, base + 22, "ℓ = " + f.n(l) + " m", { cls: "mut" }),
         );
       }
       return s;
@@ -176,6 +222,8 @@
       differs((x) => `q${x}`, (x) => `y${x}`),
     ],
     items: { K: "qK", L: "qL", M: "qM" },
+    // yanılgı şıkları: yalnız yükseklik, yalnız atış sürati, toplam enerji (kütle), atış yönü (aşağı > yatay > yukarı)
+    lures: [{ K: "hK", L: "hL", M: "hM" }, { K: "uK", L: "uL", M: "uM" }, { K: "EK", L: "EL", M: "EM" }, { K: "yK", L: "yL", M: "yM" }],
     symbol: "v",
     text: T(
       "K, L ve M topları yerden farklı yüksekliklerden, farklı süratlerle ve tablodaki yönlerde atılıyor. Topların kütleleri, atıldıkları yükseklikler, atış süratleri ve atış yönleri (↑ düşey yukarı, → yatay, ↓ düşey aşağı) tabloda verilmiştir. Hava direnci önemsenmediğine göre topların yere çarptıkları andaki süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
@@ -302,44 +350,50 @@
     "fiz10-guc-zaman-grafik-hiz": {
       tr: [
         "Güç, birim zamanda aktarılan enerjidir; P–t grafiğinin altındaki alan motorun yaptığı işi (aktardığı enerjiyi) verir. P kW cinsinden olduğu için alan kJ çıkar.",
-        "0–{t1} s arası üçgen: ½ · {t1} · {P0} = {=P0*t1/2} kJ. {t1}–{t2} s arası dikdörtgen: {P0} · {=t2-t1} = {=P0*(t2-t1)} kJ.",
-        "Toplam iş: W = {=P0*t1/2} + {=P0*(t2-t1)} = {=W/1000} kJ = {W} J.",
+        "0–{t1} s arası üçgen: ½ · {t1} · {P0} = {=P0*t1/2} kJ. {t1}–{t2} s arası dikdörtgen: {P0} · {=t2-t1} = {=P0*(t2-t1)} kJ. {t2}–{t3} s arası üçgen (güç azalıyor ama hâlâ pozitif, go-kart hızlanmaya devam eder): ½ · {c} · {P0} = {=P0*c/2} kJ.",
+        "Toplam iş: W = {=P0*t1/2} + {=P0*(t2-t1)} + {=P0*c/2} = {=W/1000} kJ = {W} J.",
         "Sürtünme yok; işin tamamı kinetik enerjiye dönüşür: ½ · m · v² = W → v² = 2 · {W} / {m} = {=v*v}.",
-        "v = {v} m/s. (Sık hatalar: alanı P<sub>0</sub> · t dikdörtgeni gibi okumak; yalnız bir bölgeyi almak; ½'yi unutmak.)",
+        "v = {v} m/s. (Sık hatalar: alanı P<sub>0</sub> · t dikdörtgeni gibi okumak; yalnız sabit bölgeyi almak; azalan güç evresini yok saymak; ½'yi unutmak.)",
       ],
       en: [
         "Power is energy transferred per unit time; the area under the P–t graph gives the work done (energy delivered) by the motor. With P in kW the area comes out in kJ.",
-        "Triangle from 0 to {t1} s: ½ · {t1} · {P0} = {=P0*t1/2} kJ. Rectangle from {t1} to {t2} s: {P0} · {=t2-t1} = {=P0*(t2-t1)} kJ.",
-        "Total work: W = {=P0*t1/2} + {=P0*(t2-t1)} = {=W/1000} kJ = {W} J.",
+        "Triangle from 0 to {t1} s: ½ · {t1} · {P0} = {=P0*t1/2} kJ. Rectangle from {t1} to {t2} s: {P0} · {=t2-t1} = {=P0*(t2-t1)} kJ. Triangle from {t2} to {t3} s (the power decreases but is still positive, so the kart keeps speeding up): ½ · {c} · {P0} = {=P0*c/2} kJ.",
+        "Total work: W = {=P0*t1/2} + {=P0*(t2-t1)} + {=P0*c/2} = {=W/1000} kJ = {W} J.",
         "No friction, so all of the work becomes kinetic energy: ½ · m · v² = W → v² = 2 · {W} / {m} = {=v*v}.",
-        "v = {v} m/s. (Common mistakes: reading the area as the rectangle P<sub>0</sub> · t; taking only one region; forgetting the ½.)",
+        "v = {v} m/s. (Common mistakes: reading the area as the rectangle P<sub>0</sub> · t; taking only the constant region; ignoring the phase of decreasing power; forgetting the ½.)",
       ],
       de: [
         "Leistung ist die pro Zeit übertragene Energie; die Fläche unter dem P-t-Graphen ist die vom Motor verrichtete Arbeit (übertragene Energie). Mit P in kW ergibt sich die Fläche in kJ.",
-        "Dreieck von 0 bis {t1} s: ½ · {t1} · {P0} = {=P0*t1/2} kJ. Rechteck von {t1} bis {t2} s: {P0} · {=t2-t1} = {=P0*(t2-t1)} kJ.",
-        "Gesamte Arbeit: W = {=P0*t1/2} + {=P0*(t2-t1)} = {=W/1000} kJ = {W} J.",
+        "Dreieck von 0 bis {t1} s: ½ · {t1} · {P0} = {=P0*t1/2} kJ. Rechteck von {t1} bis {t2} s: {P0} · {=t2-t1} = {=P0*(t2-t1)} kJ. Dreieck von {t2} bis {t3} s (die Leistung nimmt ab, ist aber noch positiv, das Gokart wird weiter schneller): ½ · {c} · {P0} = {=P0*c/2} kJ.",
+        "Gesamte Arbeit: W = {=P0*t1/2} + {=P0*(t2-t1)} + {=P0*c/2} = {=W/1000} kJ = {W} J.",
         "Keine Reibung, die gesamte Arbeit wird zu kinetischer Energie: ½ · m · v² = W → v² = 2 · {W} / {m} = {=v*v}.",
-        "v = {v} m/s. (Häufige Fehler: die Fläche als Rechteck P<sub>0</sub> · t lesen; nur einen Bereich nehmen; das ½ vergessen.)",
+        "v = {v} m/s. (Häufige Fehler: die Fläche als Rechteck P<sub>0</sub> · t lesen; nur den konstanten Bereich nehmen; die Phase abnehmender Leistung weglassen; das ½ vergessen.)",
       ],
     },
     "fiz10-enerji-kaydirak-yargi": {
       tr: [
-        "Sürtünme yoksa mekanik enerji korunur: m · g · h = ½ · m · v² → v = √(2 · g · h). Kütle sadeleşir; sürat kaydırağın biçimine ve uzunluğuna da bağlı değildir, yalnız düşülen yüksekliğe bağlıdır.",
-        "I. h<sub>K</sub> = {hK} m, h<sub>M</sub> = {hM} m → v<sub>K</sub> {if:hK > hM|&gt;|&lt;} v<sub>M</sub> (kütleler önemsiz) → I. yargı {if:t1|doğru|yanlış}.",
-        "II. Yere ulaşırken kinetik enerji m · g · h kadardır: E<sub>K</sub> = {mK} · 10 · {hK} = {=10*EK} J, E<sub>L</sub> = {mL} · 10 · {hL} = {=10*EL} J → II. yargı {if:t2|doğru|yanlış}.",
-        "III. h<sub>L</sub> = {hL} m, h<sub>M</sub> = {hM} m; kütleleri farklı olsa da süratleri yalnız yüksekliğe bağlıdır; süratler {if:hL == hM|eşittir|farklıdır} → III. yargı {if:t3|doğru|yanlış}.",
+        "Sürtünme yoksa mekanik enerji korunur: m · g · h = ½ · m · v² → v = √(2 · g · h). Kütle sadeleşir; sürat kaydırağın biçimine ve uzunluğuna da bağlı değildir, yalnız düşülen yüksekliğe bağlıdır: v<sub>K</sub> = √(20 · {hK}) = {vK} m/s, v<sub>L</sub> = √(20 · {hL}) = {vL} m/s, v<sub>M</sub> = √(20 · {hM}) = {vM} m/s.",
+        "I. " + chain("a1", ["v<sub>K</sub> = {vK} m/s, v<sub>M</sub> = {vM} m/s (kütleler önemsiz)", "v<sub>K</sub> = {vK} m/s, v<sub>L</sub> = {vL} m/s (kütleler önemsiz)",
+          "Sürat kaydırağın uzunluğuna bağlı değildir; en uzun kaydıraktaki cisim {hl} m, en yüksekteki cisim {hmax} m yükseklikten bırakılmıştır", "Sürat kütleye bağlı değildir; en ağır cisim {hm} m, en yüksekteki cisim {hmax} m yükseklikten bırakılmıştır"]) + " → I. yargı {if:t1|doğru|yanlış}.",
+        "II. Yere ulaşırken kinetik enerji m · g · h kadardır ve yer çekiminin yaptığı işe eşittir: E<sub>K</sub> = {mK} · 10 · {hK} = {=10*EK} J, E<sub>L</sub> = {mL} · 10 · {hL} = {=10*EL} J, E<sub>M</sub> = {mM} · 10 · {hM} = {=10*EM} J (kütle burada önemlidir) → II. yargı {if:t2|doğru|yanlış}.",
+        "III. " + chain("a3", ["v<sub>L</sub> = {vL} m/s, v<sub>M</sub> = {vM} m/s; kütleler farklı olsa da sürat yalnız yüksekliğe bağlıdır", "Yükseklik aynı kaldıkça sürat √(2gh) değişmez; yolun biçimi ve uzunluğu önemsizdir",
+          "v = √(2gh) bağıntısında kütle yoktur; kütle iki katına çıksa da sürat değişmez", "v<sub>M</sub> = √(2 · 10 · {hM}) = {vM} m/s"]) + " → III. yargı {if:t3|doğru|yanlış}.",
       ],
       en: [
-        "Without friction, mechanical energy is conserved: m · g · h = ½ · m · v² → v = √(2 · g · h). The mass cancels; the speed does not depend on the shape or length of the slide either, only on the height dropped.",
-        "I. h<sub>K</sub> = {hK} m, h<sub>M</sub> = {hM} m → v<sub>K</sub> {if:hK > hM|&gt;|&lt;} v<sub>M</sub> (masses do not matter) → statement I is {if:t1|true|false}.",
-        "II. On reaching the ground the kinetic energy equals m · g · h: E<sub>K</sub> = {mK} · 10 · {hK} = {=10*EK} J, E<sub>L</sub> = {mL} · 10 · {hL} = {=10*EL} J → statement II is {if:t2|true|false}.",
-        "III. h<sub>L</sub> = {hL} m, h<sub>M</sub> = {hM} m; even with different masses the speeds depend only on the height; the speeds are {if:hL == hM|equal|different} → statement III is {if:t3|true|false}.",
+        "Without friction, mechanical energy is conserved: m · g · h = ½ · m · v² → v = √(2 · g · h). The mass cancels; the speed does not depend on the shape or length of the slide either, only on the height dropped: v<sub>K</sub> = √(20 · {hK}) = {vK} m/s, v<sub>L</sub> = √(20 · {hL}) = {vL} m/s, v<sub>M</sub> = √(20 · {hM}) = {vM} m/s.",
+        "I. " + chain("a1", ["v<sub>K</sub> = {vK} m/s, v<sub>M</sub> = {vM} m/s (masses do not matter)", "v<sub>K</sub> = {vK} m/s, v<sub>L</sub> = {vL} m/s (masses do not matter)",
+          "The speed does not depend on the length of the slide; the object on the longest slide starts at {hl} m, the highest object at {hmax} m", "The speed does not depend on the mass; the heaviest object starts at {hm} m, the highest object at {hmax} m"]) + " → statement I is {if:t1|true|false}.",
+        "II. At the ground the kinetic energy equals m · g · h, the work done by gravity: E<sub>K</sub> = {mK} · 10 · {hK} = {=10*EK} J, E<sub>L</sub> = {mL} · 10 · {hL} = {=10*EL} J, E<sub>M</sub> = {mM} · 10 · {hM} = {=10*EM} J (here the mass matters) → statement II is {if:t2|true|false}.",
+        "III. " + chain("a3", ["v<sub>L</sub> = {vL} m/s, v<sub>M</sub> = {vM} m/s; even with different masses the speed depends only on the height", "As long as the height stays the same, the speed √(2gh) does not change; the shape and length of the path do not matter",
+          "The mass does not appear in v = √(2gh); doubling the mass does not change the speed", "v<sub>M</sub> = √(2 · 10 · {hM}) = {vM} m/s"]) + " → statement III is {if:t3|true|false}.",
       ],
       de: [
-        "Ohne Reibung bleibt die mechanische Energie erhalten: m · g · h = ½ · m · v² → v = √(2 · g · h). Die Masse kürzt sich; die Geschwindigkeit hängt auch nicht von Form oder Länge der Rutsche ab, nur von der Fallhöhe.",
-        "I. h<sub>K</sub> = {hK} m, h<sub>M</sub> = {hM} m → v<sub>K</sub> {if:hK > hM|&gt;|&lt;} v<sub>M</sub> (die Massen spielen keine Rolle) → Aussage I ist {if:t1|richtig|falsch}.",
-        "II. Am Boden ist die kinetische Energie gleich m · g · h: E<sub>K</sub> = {mK} · 10 · {hK} = {=10*EK} J, E<sub>L</sub> = {mL} · 10 · {hL} = {=10*EL} J → Aussage II ist {if:t2|richtig|falsch}.",
-        "III. h<sub>L</sub> = {hL} m, h<sub>M</sub> = {hM} m; auch bei verschiedenen Massen hängt die Geschwindigkeit nur von der Höhe ab; die Geschwindigkeiten sind {if:hL == hM|gleich|verschieden} → Aussage III ist {if:t3|richtig|falsch}.",
+        "Ohne Reibung bleibt die mechanische Energie erhalten: m · g · h = ½ · m · v² → v = √(2 · g · h). Die Masse kürzt sich; die Geschwindigkeit hängt auch nicht von Form oder Länge der Rutsche ab, nur von der Fallhöhe: v<sub>K</sub> = √(20 · {hK}) = {vK} m/s, v<sub>L</sub> = √(20 · {hL}) = {vL} m/s, v<sub>M</sub> = √(20 · {hM}) = {vM} m/s.",
+        "I. " + chain("a1", ["v<sub>K</sub> = {vK} m/s, v<sub>M</sub> = {vM} m/s (die Massen spielen keine Rolle)", "v<sub>K</sub> = {vK} m/s, v<sub>L</sub> = {vL} m/s (die Massen spielen keine Rolle)",
+          "Die Geschwindigkeit hängt nicht von der Länge der Rutsche ab; der Körper auf der längsten Rutsche startet in {hl} m, der höchste Körper in {hmax} m Höhe", "Die Geschwindigkeit hängt nicht von der Masse ab; der schwerste Körper startet in {hm} m, der höchste Körper in {hmax} m Höhe"]) + " → Aussage I ist {if:t1|richtig|falsch}.",
+        "II. Am Boden ist die kinetische Energie gleich m · g · h, der Arbeit der Schwerkraft: E<sub>K</sub> = {mK} · 10 · {hK} = {=10*EK} J, E<sub>L</sub> = {mL} · 10 · {hL} = {=10*EL} J, E<sub>M</sub> = {mM} · 10 · {hM} = {=10*EM} J (hier zählt die Masse) → Aussage II ist {if:t2|richtig|falsch}.",
+        "III. " + chain("a3", ["v<sub>L</sub> = {vL} m/s, v<sub>M</sub> = {vM} m/s; auch bei verschiedenen Massen hängt die Geschwindigkeit nur von der Höhe ab", "Solange die Höhe gleich bleibt, ändert sich die Geschwindigkeit √(2gh) nicht; Form und Länge des Weges spielen keine Rolle",
+          "In v = √(2gh) kommt die Masse nicht vor; doppelte Masse ändert die Geschwindigkeit nicht", "v<sub>M</sub> = √(2 · 10 · {hM}) = {vM} m/s"]) + " → Aussage III ist {if:t3|richtig|falsch}.",
       ],
     },
     "fiz10-enerji-atis-yere-hiz-siralama": {
