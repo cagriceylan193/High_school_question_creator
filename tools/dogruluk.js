@@ -212,6 +212,32 @@ const SOLVERS = {
   "fiz12-bozunma-notron": (s) => { let A = s.A, Z = s.Z; for (let i = 0; i < s.x; i++) { A -= 4; Z -= 2; } for (let i = 0; i < s.y; i++) Z += 1; return A - Z; },
   "fiz12-momentum-geri-tepme": (s) => { const p = (s.m / 1000) * s.v; return p / s.M; },
   "fiz12-momentum-esnek": (s) => { const vcm = (s.m1 * s.v) / (s.m1 + s.m2); return vcm + (vcm - 0); },
+  // --- ısı ve sıcaklık, hesaplamalı (fizik-isi-abc.js) ---
+  "fiz9-isi-buz-su-denge": (s) => {
+    // enerji defteri: denge sıcaklığını ısı bilançosunun kökü olarak ikiye bölmeyle bul
+    const L = 80, cb = 0.5, cs = 1;
+    const net = (T) => s.ms * cs * (s.Ts - T) - (s.mb * cb * (0 - s.Tb) + s.mb * L + s.mb * cs * T);
+    let lo = 0, hi = s.Ts;
+    for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (net(mid) > 0) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  },
+  "fiz9-isi-buz-kismi-erime": (s) => {
+    // ısıyı sırayla dağıt: önce buz 0 °C'ye ısınır, kalan ısı buzu eritir (en çok tamamını)
+    let avail = s.ms * 1 * (s.Ts - 0);
+    avail -= s.mb * 0.5 * (0 - s.Tb);
+    if (avail < 0) return NaN; // su donardı: şablon bu durumu üretmemeli
+    const melted = Math.min(s.mb, avail / 80);
+    return s.mb - melted;
+  },
+  "fiz9-isi-ocak-tencere-buhar": (s) => {
+    // SI birimlerinde: kg, J/kg
+    const Q = s.m * 4200 * (100 - s.T0) + (s.mb / 1000) * 2.26e6;
+    return Q / (s.P * (s.eta / 100));
+  },
+  "fiz9-isi-kalorimetre-ozisi": (s) => {
+    const Qal = s.mw * 1 * (s.Tf - s.Tw) + s.C * (s.Tf - s.Tw);
+    return Qal / (s.m * (100 - s.Tf));
+  },
   "fiz12-momentum-patlama": (s) => { const p = s.m1 * s.v1; return (p * p) / (2 * s.m1) + (p * p) / (2 * s.m2); },
   "fiz12-itme-ft-ucgen": (s) => {
     const n = 1000, dt = s.t / n; let I = 0;
@@ -301,6 +327,102 @@ const SOLVERS = {
   },
   "fiz12-tork-acili-kuvvet": (s) => s.F * s.d * SIN[s.ang],
   "fiz12-tork-siralama": { order: (s) => { const t = (F, d, sn) => F * (d / 100) * Math.sin(((sn === 1 ? 90 : 30) * Math.PI) / 180); return { K: t(s.FK, s.dK, s.sK), L: t(s.FL, s.dL, s.sL), M: t(s.FM, s.dM, s.sM) }; } },
+  // --- ısı grafikleri (fizik-isi-grafik.js): eğim, düz bölge, iki madde karşılaştırma ---
+  "fiz9-isi-grafik-ozisi-oran": (s) => {
+    const P = 1; // özdeş ısıtıcı: Q = P·t, c = Q / (m·ΔT)
+    const cK = (P * s.tK) / (s.mK * s.dK), cL = (P * s.tL) / (s.mL * s.dL);
+    return cK / cL;
+  },
+  "fiz9-isi-grafik-tq-kutle": (s) => {
+    // grafikten (m gram için): katı bölgenin ısı sığası, erime ısısı ve sıvının ısı sığası; hedefe kadar topla, M için ölçekle
+    const Csolid = s.Q1 / (s.Te - s.T0), Lmelt = s.Q2 - s.Q1, Cliq = (s.Q3 - s.Q2) / (s.T3 - s.Te);
+    let Q;
+    if (s.ph === 0) Q = Csolid * (s.Tx - s.T0);                       // hedef katı bölgede
+    else if (s.ph === 1) Q = Csolid * (s.Te - s.T0) + s.fr * Lmelt;   // kütlenin fr kesri erir
+    else Q = Csolid * (s.Te - s.T0) + Lmelt + Cliq * (s.Tx - s.Te);   // hedef sıvı bölgede
+    return (Q / s.m) * s.M;
+  },
+  "fiz9-isi-grafik-iki-madde-yargi": {
+    statements: (s) => {
+      // özdeş ısıtıcı: Q ∝ t. Katı: C = t / ΔT, c = C / m. Sıvı: 2 dk'da r °C → c = 2 / (r · m). Erime: λ = süre / m.
+      const CK = s.tK1 / (s.TeK - s.T0), CL = s.tL1 / (s.TeL - s.T0);
+      const cK = CK / s.mK, cL = CL / s.mL;
+      const qK = 2 / (s.rK * s.mK), qL = 2 / (s.rL * s.mL);
+      const lK = (s.tK2 - s.tK1) / s.mK, lL = (s.tL2 - s.tL1) / s.mL;
+      const big = (flag, a, b) => (flag ? a > b * (1 + 1e-9) : b > a * (1 + 1e-9));
+      return [s.q1 ? big(s.s1, qK, qL) : big(s.s1, CK, CL), big(s.s2, cK, cL), big(s.s3, lK, lL)];
+    },
+  },
+  // --- düzgün çembersel hareket, ek (fizik-cembersel-abc.js) ---
+  "fiz11-cembersel-konik-sarkac": (s) => {
+    // açıyı önce bul (cosθ = g / (ω²L)), sonra düşey denge: F = m·g / cosθ
+    const w = (2 * 3) / s.Tp, cos = G / (w * w * s.L);
+    return (s.m * G) / cos;
+  },
+  "fiz11-cembersel-dusey-enerji": (s) => {
+    // enerji: ½v_alt² = ½v_üst² + g·2r ; Newton: alt T − mg = mv²/r, üst T + mg = mv²/r
+    if (s.q) { const vb2 = s.v * s.v + 2 * G * 2 * s.r; return (s.m * vb2) / s.r + s.m * G; }
+    const vt2 = s.v * s.v - 2 * G * 2 * s.r;
+    return (s.m * vt2) / s.r - s.m * G;
+  },
+  "fiz11-cembersel-platform-yargi": {
+    statements: (s) => {
+      const w = 1; // ortak açısal hız (değeri karşılaştırmayı etkilemez)
+      const vK = w * s.rK, vL = w * s.rL, fK = s.mK * w * w * s.rK, fL = s.mL * w * w * s.rL;
+      const wK = Math.sqrt(1 / s.rK), wL = Math.sqrt(1 / s.rL); // kayma sınırı √(μg/r), μg ortak
+      const first = wK < wL ? "K" : "L";
+      return [s.s1 ? vK > vL : vK < vL, s.s2 ? fK > fL : fK < fL, first === (s.s3 ? "K" : "L")];
+    },
+  },
+  "fiz11-cembersel-kasnak-siralama": {
+    order: (s) => {
+      // K'nin kenar sürati 1 m/s alınsın; frekans f = v / (2πr)
+      const rK = s.cK / 100, rL = s.cL / 100, rP = s.cP / 100, rM = s.cM / 100;
+      const fK = 1 / (2 * Math.PI * rK), fL = 1 / (2 * Math.PI * rL);
+      const vP = 2 * Math.PI * rP * fL, fM = vP / (2 * Math.PI * rM);
+      return { K: fK, L: fL, M: fM };
+    },
+  },
+  // --- atış hareketleri, ek (fizik-atis-abc.js) ---
+  "fiz11-atis-merdiven-basamak": (s) => {
+    // basamak basamak ilerle: k. basamağın kenarına (x = k·w) varış anında bilye o basamağın yüzeyinin altındaysa k'ya düşmüştür
+    const h = s.h / 100, w = s.w / 100;
+    for (let k = 1; k < 100; k++) { const t = (k * w) / s.v0; if ((G * t * t) / 2 >= k * h) return k; }
+    return NaN;
+  },
+  "fiz11-atis-havada-carpisma": (s) => {
+    // sayısal benzetim: iki topu küçük adımlarla ilerlet, en yakın oldukları anda aradaki uzaklık ~0 olmalı
+    const dt = 1e-4;
+    let best = Infinity, yBest = NaN;
+    for (let t = 0; t < 10; t += dt) {
+      const xK = s.vK * t, yK = s.H - (G * t * t) / 2, xL = s.d, yL = s.vL * t - (G * t * t) / 2;
+      const dist = Math.hypot(xK - xL, yK - yL);
+      if (dist < best) { best = dist; yBest = yK; }
+      if (yK < 0) break;
+    }
+    return best < 0.01 ? Math.round(yBest * 100) / 100 : NaN;
+  },
+  "fiz11-atis-kamyonet-bagil-yargi": {
+    statements: (s) => {
+      const T = (2 * s.u) / G, acc = s.q === 0 ? 0 : s.q === 1 ? s.a : -s.a;
+      const ballX = s.V * T, truckX = s.V * T + (acc * T * T) / 2;
+      const apex = Math.hypot(s.V, s.u - G * (s.u / G)), v0 = Math.hypot(s.V, s.u);
+      return [Math.abs((s.s1 ? s.V : 0) - apex) < 1e-9, Math.abs(ballX - truckX) < 1e-9, Math.abs((s.s3 ? s.vg : s.u) - v0) < 1e-9];
+    },
+  },
+  "fiz11-atis-fiskiye-menzil-siralama": {
+    order: (s) => {
+      const sn = (a) => SIN[a] ?? Math.sin((a * Math.PI) / 180), cs = (a) => COS[a] ?? Math.cos((a * Math.PI) / 180);
+      const R = (v, a) => (2 * v * v * sn(a) * cs(a)) / G;
+      return { K: R(s.vK, s.aK), L: R(s.vL, s.aL), M: R(s.vM, s.aM) };
+    },
+  },
+  "yazili-atis-balkon-grafik": { parts: {
+    0: (s) => G * s.t1,
+    1: (s) => s.h0 + (G * s.t1) ** 2 / (2 * G),
+    2: (s) => Math.abs(G * s.t1 - G * s.tq),
+    4: (s) => Math.sqrt(2 * G * (s.h0 + (G * s.t1) ** 2 / (2 * G))),
+  } },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
   "yazili-hareket-yetisme": { parts: { 0: (s) => s.d / (s.vA - s.vB), 1: (s) => (s.vA * s.d) / (s.vA - s.vB), 2: (s) => (s.vB * s.d) / (s.vA - s.vB) } },
   "yazili-yatay-atis-masa": { parts: { 0: (s) => Math.sqrt((2 * s.h) / G), 1: (s) => s.v0 * Math.sqrt((2 * s.h) / G), 2: (s) => G * Math.sqrt((2 * s.h) / G) } },
@@ -309,6 +431,7 @@ const SOLVERS = {
   "maarif-kuvvet-asansor": { parts: { 0: (s) => s.m * (G + s.d * s.a) } },
   "maarif-basinc-kriko": { parts: { 0: (s) => (s.G * s.A1) / s.A2 } },
   "maarif-enerji-kaykay": { parts: { 0: (s) => Math.sqrt(2 * G * s.h) } },
+  "yazili-cembersel-rotor": { parts: { 0: (s) => Math.sqrt(G / (s.mu * s.r)), 1: (s) => s.m * s.w * s.w * s.r, 2: (s) => s.m * G } },
   "yazili-cembersel-donme-dolap": { parts: { 0: (s) => (2 * 3 * s.r) / s.T, 1: (s) => ((2 * 3 * s.r) / s.T) ** 2 / s.r } },
   "yazili-guc-merdiven": { parts: { 0: (s) => s.m * G * s.h, 1: (s) => (s.m * G * s.h) / s.t2 } },
   "yazili-limit-hiz-deney": { parts: { 0: (s) => s.v1 * Math.sqrt(9) } },
@@ -320,6 +443,251 @@ const SOLVERS = {
   "maarif-bilim-sarkac": { parts: { 0: (s) => (s.s1 + s.s2 + s.s3) / 3 / 10 } },
   "maarif-elektrik-tasarruf": { parts: { 0: (s) => (s.P1 / 1000) * s.t1 * 30 } },
   "maarif-kuvvet-surtunme-deneyi": { parts: { 0: (s) => s.F2 / (s.m * G) } },
+  // --- optik (fizik-optik-abc.js) ---
+  // görüş alanı: gözün görüntüsü aynanın a arkasında; görüntüden ayna kenarlarına doğrular duvarda
+  "fiz11-ayna-gorus-alani": (s) => { const ex = -s.a, xw = s.b, half = s.L / 2; const slope = half / (0 - ex); return 2 * slope * (xw - ex); },
+  "fiz11-gorunur-derinlik-siralama": { order: (s) => { const app = (h, n) => (h * 1) / n; return { K: app(s.hK, s.nK), L: app(s.hL, s.nL), M: app(s.hM, s.nM) }; } },
+  "fiz11-sinir-acisi-yargi": {
+    statements: (s) => {
+      const nX = s.nX, nY = s.nY;
+      const sinI = { 30: 0.5, 37: 0.6, 45: 0.71, 53: 0.8, 60: 0.87 }[s.a];
+      const away = nX > nY; // büyükten küçüğe → normalden uzaklaşır
+      const critical = nX > nY ? Math.asin(nY / nX) : null;
+      const tir = critical !== null && Math.asin(sinI) > critical;
+      const vY = 1 / nY, vX = 1 / nX; // v = c / n
+      const asked = s.s4 ? vY / vX : vX / vY;
+      return [s.s1 ? away : !away, tir, Math.abs(s.p / s.q - asked) < 1e-9];
+    },
+  },
+  "fiz11-mercek-perde-odak": (s) => { const small = s.L / (1 + s.m), big = s.L - small; return 1 / (1 / small + 1 / big); },
+  "yazili-prizma-tam-yansima": { parts: { 0: (s) => 90 - (90 - s.A), 1: (s) => Math.sin(Math.PI / 2) / s.n } },
+  // --- itme ve momentum çeşitlendirme (fizik-momentum-abc.js): sayısal integral, kütle merkezi çerçevesi, vektörler ---
+  "fiz11-itme-ft-grafik-son-hiz": (s) => {
+    const t2 = s.t1 + s.c, t3 = t2 + s.dn, t4 = t3 + s.e;
+    const F = (t) => (t < s.t1 ? (s.F1 * t) / s.t1 : t < t2 ? s.F1 : t < t3 ? (s.F1 * (t3 - t)) / (t3 - t2) : t < t4 ? -s.F2 : 0);
+    const n = 20000, dt = t4 / n; let I = 0;
+    for (let i = 0; i < n; i++) I += F((i + 0.5) * dt) * dt;
+    return s.v0 + I / s.m;
+  },
+  "fiz11-momentum-kenetlenme-enerji-kaybi": (s) => {
+    // tam esnek olmayan çarpışmada kütle merkezi çerçevesindeki kinetik enerjinin tamamı kaybolur
+    const u1 = s.v1, u2 = -s.v2, vcm = (s.m1 * u1 + s.m2 * u2) / (s.m1 + s.m2);
+    return 0.5 * s.m1 * (u1 - vcm) ** 2 + 0.5 * s.m2 * (u2 - vcm) ** 2;
+  },
+  "fiz11-momentum-dik-carpisma-yargi": {
+    statements: (s) => {
+      const M = s.m1 + s.m2, vx = (s.m1 * s.v1) / M, vy = (s.m2 * s.v2) / M, V = Math.hypot(vx, vy);
+      const ang = (Math.atan2(vy, vx) * 180) / Math.PI;
+      const shown = s.s1 ? V : Math.round(((s.m1 * s.v1 + s.m2 * s.v2) / M) * 10) / 10;
+      const u = s.s3 ? s.v1 : s.v2;
+      return [Math.abs(shown - V) < 1e-9, s.s2 ? ang > 45 : ang < 45, s.s4 ? V < u : V > u];
+    },
+  },
+  "fiz11-momentum-durma-suresi-siralama": { order: (s) => { const F = 5, t = (m, E) => (m * Math.sqrt((2 * E) / m)) / F; return { K: t(s.mK, s.EK), L: t(s.mL, s.EL), M: t(s.mM, s.EM) }; } },
+  "yazili-momentum-balistik-sarkac": {
+    parts: {
+      0: (s) => Math.sqrt(2 * G * (s.h / 100)),
+      1: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)); return ((m + s.M) * V) / m; },
+      2: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)), u = ((m + s.M) * V) / m; return 0.5 * ((m * s.M) / (m + s.M)) * u * u; },
+    },
+  },
+  // --- elektrik alan (fizik-elektrikalan-abc.js): vektörel toplam SI birimlerinde ---
+  "fiz11-ealan-dik-ortay-bileske": (s) => {
+    const k = 9e9, P = [0, s.h / 100], src = [[-s.a / 100, 0, s.sA * s.q * 1e-6], [s.a / 100, 0, s.sA * s.sg * s.q * 1e-6]];
+    let Ex = 0, Ey = 0;
+    for (const [x, y, q] of src) { const dx = P[0] - x, dy = P[1] - y, R = Math.hypot(dx, dy); Ex += (k * q * dx) / R ** 3; Ey += (k * q * dy) / R ** 3; }
+    return Math.hypot(Ex, Ey) / 1000;
+  },
+  "fiz11-ealan-levha-proton-sapma": (s) => {
+    // küçük adımlarla sayısal tümleme (Euler-Cromer): x yönünde sabit hız, y yönünde qE/m ivmesi
+    const qm = 1e8, E = s.V / (s.d / 100), L = s.L / 100, vx = s.v0 * 1e5, n = 20000, dt = L / vx / n;
+    let y = 0, vy = 0;
+    for (let i = 0; i < n; i++) { y += vy * dt + 0.5 * qm * E * dt * dt; vy += qm * E * dt; }
+    return y * 1000;
+  },
+  "fiz11-ealan-sifir-nokta-yargi": {
+    statements: (s) => {
+      const k = 9e9, D = s.d / 100, qK = s.s1 * s.m1 * 1e-6, qL = s.s2 * s.m2 * 1e-6;
+      const E = (x) => (k * qK * Math.sign(x)) / (x * x) + (k * qL * Math.sign(x - D)) / ((x - D) * (x - D));
+      // sıfır noktasını tara: doğru üzerinde işaret değişimi (yük konumları hariç)
+      let zero = null;
+      for (let i = -40000; i < 40000 && zero === null; i++) {
+        const x1 = (i * D) / 4000, x2 = ((i + 1) * D) / 4000;
+        if (Math.abs(x1) < 1e-12 || Math.abs(x2) < 1e-12 || Math.abs(x1 - D) < 1e-12 || Math.abs(x2 - D) < 1e-12) continue;
+        if ((x1 < 0) !== (x2 < 0) || (x1 < D) !== (x2 < D)) continue;
+        if (E(x1) * E(x2) <= 0) zero = (x1 + x2) / 2;
+      }
+      const between = zero !== null && zero > 0 && zero < D;
+      const nearK = zero !== null && Math.abs(zero) < Math.abs(zero - D);
+      const Emid = Math.abs(E(D / 2)) / 1000, shown = s.t3 ? s.Emid : s.Ewr;
+      return [between, s.t2 ? nearK : !nearK, Math.abs(Emid - shown) < 1e-6 * Emid];
+    },
+  },
+  "fiz11-ealan-dogru-uzeri-siralama": {
+    order: (s) => {
+      const src = [[0, s.s1 * s.m1], [4, s.s2 * s.m2]];
+      const E = (x) => Math.abs(src.reduce((acc, [p, q]) => acc + (q * Math.sign(x - p)) / ((x - p) * (x - p)), 0));
+      return { K: E(s.xK), L: E(s.xL), M: E(s.xM) };
+    },
+  },
+  "yazili-ealan-yag-damlasi": {
+    parts: {
+      0: (s) => (s.mm * 1e-15 * G) / (s.E4 * 1e4) / 1e-19,
+      1: (s) => Math.round((s.mm * 1e-15 * G) / (s.E4 * 1e4) / 1.6e-19),
+      3: (s) => (s.mm * 1e-15 * G) / (s.n2 * 1.6e-19) / 1e4,
+      4: (s) => Math.abs(((s.mm * 1e-15 * G) / (s.E4 * 1e4)) * s.kk * s.E4 * 1e4 - s.mm * 1e-15 * G) / (s.mm * 1e-15),
+    },
+  },
+  // --- dalgalar, çeşitlendirilmiş (fizik-dalga-abc.js) ---
+  "fiz10-dalga-ip-makara-dalgaboyu": (s) => {
+    const F = s.M * G, mu = s.m / 1000 / s.L;            // N, kg/m
+    return (Math.sqrt(F / mu) / s.f) * 100;               // λ = υ / f, cm
+  },
+  "fiz10-dalga-su-derinlik-sekil": (s) => {
+    // frekans bölgeler arasında korunur; mode 1'de K bölgesindeki hızdan bulunur
+    const lamK = s.nK * s.c, lamL = s.nL * s.c;
+    const freq = s.mode === 1 ? s.vK / lamK : s.f;
+    return lamL * freq;
+  },
+  "fiz10-dalga-ip-ek-yansima-yargi": {
+    statements: (s) => {
+      const F = s.F, speed = (gpm) => Math.sqrt(F / (gpm / 1000));
+      const from = s.yon ? s.muK : s.muL, to = s.yon ? s.muL : s.muK;
+      const vin = speed(from), vout = speed(to);
+      const inverted = to > from;                       // ağır ortama geçiş: sabit uca benzer
+      const shownV = s.s2 ? s.vT : s.vI, shownW = s.s3 ? s.wT : s.wX;
+      const wout = (s.wI / vin) * vout;                 // geçiş süresi aynı: genişlik ∝ hız
+      const eq = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, b);
+      const r = (Math.sqrt(to) - Math.sqrt(from)) / (Math.sqrt(to) + Math.sqrt(from)); // yansıma katsayısı (empedans ∝ √μ)
+      const p4 = s.q4 ? (s.s4 ? Math.abs(r) < 1 : Math.abs(r) > 1) : s.s4 === 1; // genlik küçülür / frekans korunur
+      const pool = [s.s1 ? inverted : !inverted, eq(shownV, vout), eq(shownW, wout), p4];
+      return pool.filter((_, i) => i !== s.om - 1);      // gösterilmeyen yargı çıkarılır
+    },
+  },
+  "yazili-dalga-girisim-cift-kaynak": {
+    parts: {
+      0: (s) => Math.abs(s.r2 - s.r1),
+      1: (s) => Math.abs(s.r2 - s.r1) / (s.n - 0.5),
+      2: (s) => {
+        // kaynaklar arası doğru parçasında x noktası: yol farkı |x − (d − x)|; düğüm koşulunu sayarak tara
+        let c = 0;
+        for (let k = 1; (k - 0.5) * s.lam < s.d; k++) c += 2;
+        return c;
+      },
+    },
+  },
+  // --- elektrostatik ABC (fizik-elektrostatik-abc.js): SI birimleriyle Coulomb, simülasyonla yük paylaşımı ---
+  "fiz11-coulomb-dogrusal-bileske": (s) => {
+    const k = 9e9, X = [0, s.a / 100, (s.a + s.b) / 100], Q = [s.qK, s.qL, s.qM].map((q) => q * 1e-6), t = s.pos === 0 ? 1 : 2;
+    let Fx = 0;
+    for (let i = 0; i < 3; i++) if (i !== t) { const dx = X[t] - X[i]; Fx += (k * Q[i] * Q[t] * Math.sign(dx)) / (dx * dx); }
+    return Math.abs(Fx);
+  },
+  "fiz11-coulomb-ip-denge": (s) => {
+    const F = (9e9 * s.qK * 1e-6 * s.qL * 1e-6) / (s.d / 100) ** 2;
+    return ((F * COS[s.ang]) / SIN[s.ang] / G) * 1000; // T·sinθ = F, T·cosθ = m·g → g
+  },
+  "fiz10-elektroskop-topraklama-yargi": {
+    statements: (s) => {
+      const rod = s.r === 0 ? +1 : -1;                 // çubuğun işareti
+      const flowIn = rod > 0;                          // (+) çubuk elektron çeker: topraktan içeri akar
+      const final = s.o === 0 ? -rod : 0;              // önce parmak çekilirse çubuğa zıt yük kalır
+      const I = s.a1 === 0 ? flowIn : s.a1 === 1 ? !flowIn : false;
+      const II = s.a2 === 0 ? final > 0 : s.a2 === 1 ? final < 0 : final === 0;
+      const III = s.v3 === 0 ? (s.a3 === 1) === (final !== 0) : s.a3 === 1; // dokunurken yapraklar kapalı
+      return [I, II, III];
+    },
+  },
+  "fiz10-kure-ardisik-yaricap-siralama": {
+    order: (s) => {
+      const r = { K: s.rK, L: s.rL, M: s.rM }, q = { K: s.qK, L: s.qL, M: s.qM };
+      const touch = (x, y) => { const tot = q[x] + q[y]; q[x] = (tot * r[x]) / (r[x] + r[y]); q[y] = tot - q[x]; };
+      touch("K", "L"); touch(s.seq === 0 ? "L" : "K", "M");
+      return q;
+    },
+  },
+  "yazili-coulomb-dokunma": {
+    parts: {
+      0: (s) => (9e9 * Math.abs(s.q1 * s.q2) * 1e-12) / (s.d / 100) ** 2,
+      2: (s) => (s.q1 + s.q2) / 2,
+      3: (s) => { const q = ((s.q1 + s.q2) / 2) * 1e-6; return (9e9 * q * q) / (s.d / 100) ** 2; },
+    },
+  },
+  // --- iş, güç, mekanik enerji çeşitlendirme (fizik-enerji-abc.js): kinematik, sayısal integral, √(2gh) ---
+  "fiz10-enerji-rampa-itme-hiz": (s) => {
+    // Newton: rampa boyunca ivme a = (F − m·g·sinθ) / m, sinθ = h / d; v² = v0² + 2·a·d
+    const a = (s.F - s.m * G * (s.h / s.d)) / s.m;
+    return Math.sqrt(s.v0 ** 2 + 2 * a * s.d);
+  },
+  "fiz10-guc-zaman-grafik-hiz": (s) => {
+    // küçük adımlarla: dE = P(t)·dt, v = √(2E/m)
+    const t3 = s.t2 + s.c;
+    const P = (t) => 1000 * (t < s.t1 ? (s.P0 * t) / s.t1 : t < s.t2 ? s.P0 : (s.P0 * (t3 - t)) / s.c);
+    const n = 20000, dt = t3 / n; let E = 0;
+    for (let i = 0; i < n; i++) E += P((i + 0.5) * dt) * dt;
+    return Math.sqrt((2 * E) / s.m);
+  },
+  "fiz10-enerji-kaydirak-yargi": {
+    statements: (s) => {
+      // her cisim için enerji korunumundan sürat ve kinetik enerji; seçilen yargı türüne göre karşılaştırma
+      const hM = s.e ? s.hL : s.hX;
+      const B = { K: { m: s.mK, h: s.hK, l: s.lK }, L: { m: s.mL, h: s.hL, l: s.lL }, M: { m: s.mM, h: hM, l: s.lM } };
+      for (const b of Object.values(B)) { b.v = Math.sqrt(2 * G * b.h); b.E = 0.5 * b.m * b.v ** 2; }
+      const arg = (k) => { const xs = Object.values(B).map((b) => b[k]), mx = Math.max(...xs); return xs.filter((x) => Math.abs(x - mx) < 1e-9).length === 1 ? Object.values(B).find((b) => Math.abs(b[k] - mx) < 1e-9) : null; };
+      const fastest = arg("v");
+      const cmp = (x, y, up) => (up ? x > y + 1e-9 : x < y - 1e-9);
+      const t1 = s.a1 === 1 ? cmp(B.K.v, B.M.v, s.s1) : s.a1 === 2 ? cmp(B.K.v, B.L.v, s.s1) : s.a1 === 3 ? arg("l") === fastest : arg("m") === fastest;
+      const t2 = s.a2 === 1 ? cmp(B.L.E, B.K.E, s.s2) : s.a2 === 2 ? cmp(B.M.E, B.K.E, s.s2) : s.a2 === 3 ? cmp(B.M.E, B.L.E, s.s2) : arg("E") !== null && arg("E") === arg("h");
+      const vShown = s.s3 ? B.M.v : B.M.v + 2;
+      const t3 = s.a3 === 1 ? (Math.abs(B.L.v - B.M.v) < 1e-9) === !!s.s3 : s.a3 === 4 ? Math.abs(vShown - B.M.v) < 1e-9 : !!s.s3;
+      return [t1, t2, t3];
+    },
+  },
+  "fiz10-enerji-atis-yere-hiz-siralama": {
+    order: (s) => {
+      // düşey bileşen v_y² = v0y² + 2gh, yatay bileşen korunur; sürat = √(vx² + vy²)
+      const sp = (u, h, y) => { const vx = y === 2 ? u : 0, vy0 = y === 2 ? 0 : u; return Math.hypot(vx, Math.sqrt(vy0 ** 2 + 2 * G * h)); };
+      return { K: sp(s.uK, s.hK, s.yK), L: sp(s.uL, s.hL, s.yL), M: sp(s.uM, s.hM, s.yM) };
+    },
+  },
+  "yazili-enerji-scooter-guc": { parts: { 0: (s) => s.P / s.v, 1: (s) => (s.v * ((s.E * 3600) / s.P)) / 1000 } },
+  // --- vektörler ve bağıl hareket (fizik-vektor-abc.js): bileşen dizileri, açıyla trigonometri, 2×2 doğrusal sistem ---
+  "fiz9-vektor-kareli-kuvvet-bileske": (s) => {
+    const vs = [[s.Kx, s.Ky], [s.Lx, s.Ly], [s.Mx, s.My]];
+    if (s.p === 2) vs[2] = vs[2].map((x) => -x);
+    if (s.p === 3) vs[1] = vs[1].map((x) => -x);
+    const R = vs.reduce((acc, v) => [acc[0] + v[0], acc[1] + v[1]], [0, 0]);
+    return Math.hypot(R[0], R[1]) * s.s;
+  },
+  "fiz11-bagil-nehir-yol-sure-farki": (s) => {
+    const th = Math.asin(s.va / s.vk);            // burnun akıntıya karşı sapma açısı
+    return s.L / (s.vk * Math.cos(th)) - s.L / s.vk;
+  },
+  "fiz11-bagil-yagmur-semsiye-yargi": {
+    statements: (s) => {
+      const dir = s.yon === 0 ? 1 : -1;             // doğu +x
+      const rel = [0 - dir * s.vx, -s.vy];          // v_yağmur − v_gözlemci
+      const V = Math.hypot(rel[0], rel[1]);
+      const shown = s.s1 ? V : s.wr ? s.vx + s.vy : Math.abs(s.vy - s.vx);
+      const tilt = Math.sign(-rel[0]);              // damlaların geldiği yatay yön = tepenin eğildiği yön
+      const ang = (Math.atan2(Math.abs(rel[0]), Math.abs(rel[1])) * 180) / Math.PI;
+      return [s.s3 ? ang > 45 : ang < 45, tilt === (s.e2 ? 1 : -1), Math.abs(shown - V) < 1e-9];   // I: açı, II: eğim, III: sürat
+    },
+  },
+  "fiz11-bagil-hiz-araclar-siralama": {
+    order: (s) => {
+      const U = { 1: [1, 0], 2: [-1, 0], 3: [0, 1], 4: [0, -1] };
+      const rel = (v, y) => Math.hypot(v * U[y][0] - s.v0, v * U[y][1]);
+      return { K: rel(s.vK, s.yK), L: rel(s.vL, s.yL), M: rel(s.vM, s.yM) };
+    },
+  },
+  "yazili-vektor-lamba-uc-kuvvet": {
+    parts: {
+      // T1·sinθ − T2 = 0, T1·cosθ = G (θ: eğik ipin düşeyle açısı) → Cramer
+      0: (s) => { const th = Math.atan2(s.a, s.b), A = [[Math.sin(th), -1], [Math.cos(th), 0]], B = [0, s.W], D = A[0][0] * A[1][1] - A[0][1] * A[1][0]; return (B[0] * A[1][1] - A[0][1] * B[1]) / D; },
+      1: (s) => { const th = Math.atan2(s.a, s.b), A = [[Math.sin(th), -1], [Math.cos(th), 0]], B = [0, s.W], D = A[0][0] * A[1][1] - A[0][1] * A[1][0]; return (A[0][0] * B[1] - B[0] * A[1][0]) / D; },
+    },
+  },
 };
 
 function run(QB, opts = {}) {

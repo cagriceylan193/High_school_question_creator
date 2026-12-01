@@ -343,6 +343,7 @@
           if (st.truth === undefined) throw new Error(`${i + 1}. yargının 'truth' alanı yok`);
           for (const l of LANGS) if (!localized(st.text, l)) throw new Error(`${i + 1}. yargının '${l}' metni yok`);
         });
+        if (tpl.lures && !tpl.lures.every((lu) => Array.isArray(lu) && lu.length === tpl.statements.length)) throw new Error("'lures': her yanılgı, yargı sayısı kadar ifade içermeli");
       } else if (kind === "kavram") {
         // bank: [{ q, right, wrong: [en az 4], why }] — her biri {tr, en, de}
         if (!Array.isArray(tpl.bank) || tpl.bank.length < 2) throw new Error("'bank' en az 2 varyant içermeli");
@@ -443,23 +444,24 @@
         if (!truth.some(Boolean)) continue;
         const answer = truth.map((b, i) => (b ? String(i + 1) : "")).join("");
         const all = subsetKeys(tpl.statements.length);
-        const choices = keyChoices(answer, all, rng, (a, b) => a.length - b.length || a.localeCompare(b));
-        return { ...base, answer, choices };
+        const byLen = (a, b) => a.length - b.length || a.localeCompare(b);
+        if (!tpl.lures) return { ...base, answer, choices: keyChoices(answer, all, rng, byLen) };
+        // lures: yanılgılı öğrencinin her yargıya vereceği doğru/yanlış kararları; doğru cevaptan farklı olmalı ve mutlaka şık olarak çıkar
+        const lures = tpl.lures.map((lu) => lu.map((e, i) => (evaluate(e, scope) ? String(i + 1) : "")).join(""));
+        if (lures.some((k) => k === answer || k === "")) continue;
+        return { ...base, answer, choices: keyChoices(answer, all, rng, byLen, lures) };
       }
 
       if (type === "order") {
         const labels = Object.keys(tpl.items);
         const vals = labels.map((l) => evaluate(tpl.items[l], scope));
         if (vals.some((v) => !Number.isFinite(v))) continue;
-        const idx = labels.map((_, i) => i).sort((a, b) => vals[b] - vals[a] || a - b);
-        const groups = [];
-        for (const i of idx) {
-          const g = groups[groups.length - 1];
-          if (g && near(vals[g[0]], vals[i])) g.push(i);
-          else groups.push([i]);
-        }
-        const answer = groups.map((g) => g.sort((a, b) => a - b).map((i) => labels[i]).join(" = ")).join(" > ");
-        return { ...base, answer, choices: keyChoices(answer, weakOrders(labels), rng) };
+        const answer = orderKey(labels, vals);
+        if (!tpl.lures) return { ...base, answer, choices: keyChoices(answer, weakOrders(labels), rng) };
+        // lures: yanılgıya dayalı sıralamalar; doğru cevaptan farklı olmalı ve mutlaka şık olarak çıkar
+        const lures = tpl.lures.map((lu) => orderKey(labels, labels.map((l) => evaluate(lu[l], scope))));
+        if (lures.some((k) => k === answer)) continue;
+        return { ...base, answer, choices: keyChoices(answer, weakOrders(labels), rng, null, lures) };
       }
 
       if (type === "yazili") {
@@ -538,6 +540,18 @@
     return out;
   }
 
+  // Değerlere göre sıralama anahtarı: "K > L = M" gibi (eşitler "=" ile)
+  function orderKey(labels, vals) {
+    const idx = labels.map((_, i) => i).sort((a, b) => vals[b] - vals[a] || a - b);
+    const groups = [];
+    for (const i of idx) {
+      const g = groups[groups.length - 1];
+      if (g && near(vals[g[0]], vals[i])) g.push(i);
+      else groups.push([i]);
+    }
+    return groups.map((g) => g.sort((a, b) => a - b).map((i) => labels[i]).join(" = ")).join(" > ");
+  }
+
   // Eşitliklere izin veren tüm sıralamalar: "K > L = M" gibi
   function weakOrders(labels) {
     const res = [];
@@ -563,9 +577,10 @@
   }
 
   // Doğru anahtar + rastgele seçilmiş yanlış anahtarlar
-  function keyChoices(correct, all, rng, sortFn) {
+  function keyChoices(correct, all, rng, sortFn, must) {
     const n = CONFIG.choiceCount ?? 5;
-    const others = shuffle(all.filter((k) => k !== correct), rng).slice(0, n - 1);
+    const forced = must ? [...new Set(must)].filter((k) => k !== correct).slice(0, n - 1) : [];
+    const others = forced.concat(shuffle(all.filter((k) => k !== correct && !forced.includes(k)), rng).slice(0, n - 1 - forced.length));
     let list = [correct, ...others];
     list = sortFn ? list.sort(sortFn) : shuffle(list, rng);
     return list.map((k) => ({ k, correct: k === correct }));

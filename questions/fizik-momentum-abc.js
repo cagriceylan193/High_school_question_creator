@@ -1,0 +1,387 @@
+// FİZİK · İtme ve çizgisel momentum — çeşitlendirme şablonları (Maarif 2026, 12. sınıf Kuvvet ve
+//   Hareket: FİZ.12.1.3 itme–momentum değişimi, FİZ.12.1.4 momentumun korunumu; eski programda 11. sınıf).
+//   F–t grafiğinden hız (pozitif ve negatif alan), kafa kafaya kenetlenmede kinetik enerji kaybı,
+//   dik açılı (iki boyutlu) kenetlenme yargıları, eşit kuvvetle durma sürelerinin sıralanması (p² = 2mE),
+//   balistik sarkaç yazılı sorusu.
+// Tüm sorular, metinler ve şekiller bu proje için özgün olarak yazılmıştır (MEB/ÖSYM/yayınevi
+// sorularından alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız olarak yeniden hesaplar.
+// Adım adım çözümler dosyanın sonundaki QB.solve bloğundadır (yazılıda maddelerin 'solution' alanında). g = 10 m/s².
+// Çeldiriciler d1…d4 değişkenlerinde tutulur; 'where' koşulları ekranda (yuvarlanmış hâlde) hepsinin
+// birbirinden ve doğru cevaptan farklı ve pozitif olmasını sağlar.
+(function () {
+  "use strict";
+  const T = (tr, en, de) => ({ tr, en, de });
+  const add = (t) => QB.add({ subject: "fizik", topic: "momentum", grade: 11, ...t });
+  // ifadeler k ondalıkla yuvarlanınca hepsi farklı olsun (ikili koşullar)
+  const distinct = (exprs, k) => {
+    const f = Math.pow(10, k);
+    const out = [];
+    for (let i = 0; i < exprs.length; i++)
+      for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`);
+    return out;
+  };
+
+  // ---------- 1) F–t grafiğinden son sürat (pozitif yamuk + negatif dikdörtgen alan) ----------
+  add({
+    id: "fiz11-itme-ft-grafik-son-hiz", level: 2,
+    vars: {
+      m: { values: [2, 4, 5, 8] },
+      v0: { values: [2, 3, 4, 5, 6] },
+      F1: { values: [10, 20, 30, 40] },
+      t1: { values: [1, 2] },
+      c: { values: [1, 2, 3] },
+      dn: { values: [1, 2] },
+      F2: { values: [10, 20] },
+      e: { values: [1, 2] },
+      t2: "t1 + c", t3: "t2 + dn", t4: "t3 + e",
+      Ip: "F1 * (t3 + c) / 2",              // yamuğun alanı (hareket yönünde itme)
+      In: "F2 * e",                         // dikdörtgenin alanı (zıt yönde itme)
+      v: "v0 + (Ip - In) / m",
+      d1: "v0 + (Ip + In) / m",             // negatif alan da pozitif eklendi
+      d2: "v0 + Ip / m",                    // negatif bölge yok sayıldı
+      d3: "(Ip - In) / m",                  // ilk hız unutuldu (yalnız Δv)
+      d4: "v0 + (F1 * t3 - In) / m",        // yamuk, F1 yüksekliğinde dikdörtgen gibi okundu
+    },
+    where: ["Ip > In", "v * 10 == round(v * 10)", "v <= 20", ...distinct(["v", "d1", "d2", "d3", "d4"], 1)],
+    answer: "v", decimals: 1, unit: "m/s",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Sürtünmesiz yatay düzlemde {v0} m/s süratle doğu yönünde giden {m} kg kütleli bir cisme, t = 0 anından başlayarak doğu–batı doğrultusunda yatay bir F kuvveti uygulanıyor. Kuvvetin zamana bağlı grafiği şekildeki gibidir; pozitif değerler doğu yönünü gösterir. Buna göre cismin t = {t4} s anındaki sürati kaç m/s'dir?",
+      "An object of mass {m} kg moves east at {v0} m/s on a frictionless horizontal surface. From t = 0 on, a horizontal force F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the object at t = {t4} s, in m/s?",
+      "Ein Körper der Masse {m} kg bewegt sich auf einer reibungsfreien waagerechten Ebene mit {v0} m/s nach Osten. Ab t = 0 wirkt auf ihn eine waagerechte Kraft F in Ost-West-Richtung. Das Kraft-Zeit-Diagramm ist abgebildet; positive Werte zeigen nach Osten. Wie schnell ist der Körper zum Zeitpunkt t = {t4} s in m/s?",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(340, 230);
+      s.add(f.graph({
+        x: 60, y: 30, w: 215, h: 165, xmax: v.t4 + 1, ymin: -v.F2 - 10, ymax: v.F1 + 10,
+        xticks: [v.t1, v.t2, v.t3, v.t4], yticks: [v.F1, -v.F2],
+        fx: (x) => f.n(x), fy: (y) => f.n(y),
+        xLabel: f.t({ tr: "t (s)", en: "t (s)", de: "t (s)" }), yLabel: "F (N)",
+        pts: [[0, 0], [v.t1, v.F1], [v.t2, v.F1], [v.t3, 0], [v.t3, -v.F2], [v.t4, -v.F2], [v.t4, 0]],
+      }));
+      return s;
+    },
+  });
+
+  // ---------- 2) Kafa kafaya kenetlenme: kaybolan kinetik enerji (çok adımlı) ----------
+  add({
+    id: "fiz11-momentum-kenetlenme-enerji-kaybi", level: 3,
+    vars: {
+      m1: { values: [40, 45, 50, 55, 60, 65, 70, 75, 80, 90] },
+      m2: { values: [40, 45, 50, 55, 60, 65, 70, 75, 80, 90] },
+      v1: { values: [2, 2.5, 3, 3.5, 4, 5] },
+      v2: { values: [1, 1.5, 2, 2.5, 3, 4] },
+      p: "m1 * v1 - m2 * v2",               // doğu yönü pozitif; L batıya gidiyor
+      E0: "0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2",
+      Ef: "p * p / (2 * (m1 + m2))",
+      dE: "E0 - Ef",
+      d1: "E0 - (m1 * v1 + m2 * v2) ^ 2 / (2 * (m1 + m2))",   // yönler ihmal edildi (momentumlar toplandı)
+      d2: "Ef",                                               // kayıp yerine son kinetik enerji verildi
+      d3: "E0",                                               // kenetlenince duracakları sanıldı
+      d4: "E0 - 0.5 * (m1 + m2) * ((v1 - v2) / 2) ^ 2",       // ortak hız, hızların ortalaması alındı
+    },
+    where: ["p != 0", "v1 != v2", "m1 != m2", "dE == round(dE)", "Ef >= 1", ...distinct(["dE", "d1", "d2", "d3", "d4"], 0)],
+    answer: "dE", decimals: 0, unit: "J",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Buz pistinde aynı doğru üzerinde birbirine doğru kayan iki patenci çarpışınca birbirine tutunuyor ve birlikte hareket ediyor. Çarpışmadan önce {m1} kg kütleli K patencisi {v1} m/s süratle doğuya, {m2} kg kütleli L patencisi {v2} m/s süratle batıya gitmektedir. Buna göre çarpışmada patencilerin toplam kinetik enerjisinin kaç J'lük kısmı başka enerji türlerine (ısı, ses, şekil değiştirme) dönüşür? (Buzla sürtünme önemsizdir.)",
+      "Two skaters gliding towards each other along the same line on an ice rink collide, hold on to each other and move on together. Before the collision skater K ({m1} kg) moves east at {v1} m/s and skater L ({m2} kg) moves west at {v2} m/s. How many joules of the skaters' total kinetic energy are converted into other forms (heat, sound, deformation) in the collision? (Friction with the ice is negligible.)",
+      "Zwei Eisläufer gleiten auf derselben Geraden aufeinander zu, stoßen zusammen, halten sich aneinander fest und bewegen sich gemeinsam weiter. Vor dem Stoß fährt Läufer K ({m1} kg) mit {v1} m/s nach Osten und Läufer L ({m2} kg) mit {v2} m/s nach Westen. Wie viele Joule der gesamten kinetischen Energie werden beim Stoß in andere Energieformen (Wärme, Schall, Verformung) umgewandelt? (Reibung mit dem Eis ist vernachlässigbar.)",
+    ),
+  });
+
+  // ---------- 3) Dik açılı kenetlenme (iki boyut): yargılar ----------
+  // Maarif: _maarif.js'te FİZ.12.1.4 "Momentumun korunumunu veriye dayalı tahmin edebilme" boyut sınırı koymuyor (resmî PDF bu oturumda açılamadı) → _mufredat 12 bırakıldı.
+  // (m1, v1, m2, v2) birlikte seçilir: momentumlar dik; ortak sürat V = √(p1² + p2²) / (m1 + m2) yarım tam sayı.
+  const CRASH = [
+    [800, 9, 1200, 8], [800, 7, 1200, 16], [800, 16, 1200, 8], [800, 18, 1600, 12], [800, 20, 1200, 10],
+    [800, 9, 1600, 6], [800, 18, 2400, 8], [1000, 9, 1500, 8], [1000, 12, 1500, 6], [1000, 18, 1500, 16],
+    [1000, 8, 1600, 12], [1000, 10, 1600, 15], [1000, 15, 2000, 18], [1000, 18, 2000, 12], [1200, 8, 800, 16],
+    [1500, 16, 1000, 7], [1200, 10, 800, 20], [1200, 16, 800, 18], [1000, 8, 1000, 15], [1200, 15, 1200, 8],
+    [1500, 8, 1000, 9], [1500, 16, 1000, 18], [1600, 12, 800, 18], [2000, 12, 1000, 18], [1600, 15, 1000, 10],
+    [1000, 24, 2000, 9], [1200, 5, 1200, 12], [1600, 12, 1600, 5], [2400, 6, 800, 24], [1000, 10, 1000, 24],
+  ];
+  const col = (k) => `pick(q, ${CRASH.map((r) => r[k]).join(", ")})`;
+  add({
+    id: "fiz11-momentum-dik-carpisma-yargi", level: 3,
+    vars: {
+      q: { min: 1, max: CRASH.length },
+      m1: col(0), v1: col(1), m2: col(2), v2: col(3),
+      p1: "m1 * v1", p2: "m2 * v2",
+      V: "sqrt(p1 * p1 + p2 * p2) / (m1 + m2)",
+      Vw: "(p1 + p2) / (m1 + m2)",          // momentumlar skaler toplandı (yanılgı)
+      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] }, s4: { values: [0, 1] },
+      t1: "s1",
+      t2: "if(s2, p2 > p1, p2 < p1)",
+      vX: "if(s3, v1, v2)",
+      t3: "if(s4, V < vX, V > vX)",
+    },
+    where: ["p1 != p2", "abs(V - v1) > 0.01", "abs(V - v2) > 0.01", "t1 + t2 + t3 >= 1"],
+    statements: [
+      {
+        text: T("Çarpışmadan hemen sonra araçların ortak sürati {if:s1|{V}|{=Vw:1}} m/s olur.",
+          "Right after the collision the common speed of the cars is {if:s1|{V}|{=Vw:1}} m/s.",
+          "Direkt nach dem Stoß beträgt die gemeinsame Geschwindigkeit der Autos {if:s1|{V}|{=Vw:1}} m/s."),
+        truth: "t1",
+      },
+      {
+        text: T("Kenetlenen araçlar, doğu yönüyle 45°'den {if:s2|büyük|küçük} bir açı yapan doğrultuda hareket eder.",
+          "The locked cars move along a direction making an angle {if:s2|larger|smaller} than 45° with east.",
+          "Die verhakten Autos bewegen sich in einer Richtung, die mit Osten einen Winkel {if:s2|größer|kleiner} als 45° bildet."),
+        truth: "t2",
+      },
+      {
+        text: T("Çarpışmadan hemen sonraki ortak sürat, {if:s3|K|L} aracının çarpışmadan önceki süratinden {if:s4|küçüktür|büyüktür}.",
+          "The common speed right after the collision is {if:s4|smaller|larger} than the speed of car {if:s3|K|L} before the collision.",
+          "Die gemeinsame Geschwindigkeit direkt nach dem Stoß ist {if:s4|kleiner|größer} als die Geschwindigkeit von Auto {if:s3|K|L} vor dem Stoß."),
+        truth: "t3",
+      },
+    ],
+    text: T(
+      "Buzlu bir kavşakta {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken kavşağın ortasında çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince yolun sürtünmesi önemsizdir.) Buna göre,",
+      "At an icy crossroads, car K ({m1} kg) moving east at {v1} m/s and car L ({m2} kg) moving north at {v2} m/s collide in the middle of the junction; the cars lock together and slide on. (Road friction during the collision is negligible.)",
+      "An einer vereisten Kreuzung stoßen Auto K ({m1} kg, {v1} m/s nach Osten) und Auto L ({m2} kg, {v2} m/s nach Norden) in der Mitte zusammen; die Autos verhaken sich und rutschen gemeinsam weiter. (Die Reibung der Straße während des Stoßes ist vernachlässigbar.)",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(330, 200);
+      const ox = 200, oy = 95;
+      const east = f.t({ tr: "doğu", en: "east", de: "Osten" }), north = f.t({ tr: "kuzey", en: "north", de: "Norden" });
+      s.add(
+        f.arrow(30, 40, 70, 40, "thin", 7), f.text(76, 40, east, { cls: "mut", a: "start" }),
+        f.arrow(30, 40, 30, 8, "thin", 7), f.text(36, 10, north, { cls: "mut", a: "start" }),
+        f.dashed(60, oy, 300, oy), f.dashed(ox, 20, ox, 190),
+        f.box(70, oy - 13, 40, 26, "K"), f.arrow(114, oy, 170, oy, "acc"),
+        f.text(66, oy - 28, f.$("m1") + " kg, " + f.$("v1") + " m/s", { a: "start" }),
+        f.box(ox - 13, 150, 26, 40, "L"), f.arrow(ox, 146, ox, 112, "acc"),
+        f.text(ox + 20, 165, f.$("m2") + " kg", { a: "start" }), f.text(ox + 20, 183, f.$("v2") + " m/s", { a: "start" }),
+        f.dot(ox, oy, 3.5),
+      );
+      return s;
+    },
+  });
+
+  // ---------- 4) Eşit kuvvetle durdurma: durma sürelerinin sıralanması (p = √(2mE)) ----------
+  // Hedeflenen yanılgı: durma süresini kinetik enerjiye göre sıralamak (E'ye göre sıra durma YOLUNU verir).
+  add({
+    id: "fiz11-momentum-durma-suresi-siralama", level: 2,
+    vars: {
+      mK: { values: [1, 2, 3, 4, 6, 8] }, mL: { values: [1, 2, 3, 4, 6, 8] }, mM: { values: [1, 2, 3, 4, 6, 8] },
+      EK: { values: [6, 8, 12, 16, 18, 24, 32, 36, 48] }, EL: { values: [6, 8, 12, 16, 18, 24, 32, 36, 48] }, EM: { values: [6, 8, 12, 16, 18, 24, 32, 36, 48] },
+      aK: "mK * EK", aL: "mL * EL", aM: "mM * EM",
+    },
+    where: [
+      "aK != aL", "aL != aM", "aK != aM",
+      "EK != EL", "EL != EM", "EK != EM",
+      // kinetik enerjiye göre sıra doğru sırayla aynı olmasın (en az bir ters çift)
+      "(aK - aL) * (EK - EL) < 0 or (aL - aM) * (EL - EM) < 0 or (aK - aM) * (EK - EM) < 0",
+      // kütleye göre sıra da doğru sırayla aynı olmasın
+      "(aK - aL) * (mK - mL) <= 0 or (aL - aM) * (mL - mM) <= 0 or (aK - aM) * (mK - mM) <= 0",
+    ],
+    items: { K: "aK", L: "aL", M: "aM" },
+    symbol: "t",
+    text: T(
+      "Sürtünmesiz yatay düzlemde hareket eden K, L ve M cisimlerinin kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak cisimler durduruluyor. Buna göre cisimlerin durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
+      "Objects K, L and M move on a frictionless horizontal surface; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
+      "Die Körper K, L und M bewegen sich auf einer reibungsfreien waagerechten Ebene; ihre Massen und kinetischen Energien stehen in der Tabelle. Jeder wird durch eine konstante Kraft F gleichen Betrags entgegen seiner Bewegungsrichtung abgebremst. Wie verhalten sich die Bremszeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub>?",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(330, 112);
+      s.add(f.table(10, 8, [150, 50, 50, 50], 32, [
+        [f.t({ tr: "Cisim", en: "Object", de: "Körper" }), "K", "L", "M"],
+        [f.t({ tr: "Kütle (kg)", en: "Mass (kg)", de: "Masse (kg)" }), f.n(v.mK), f.n(v.mL), f.n(v.mM)],
+        [f.t({ tr: "Kinetik enerji (J)", en: "Kinetic energy (J)", de: "Kin. Energie (J)" }), f.n(v.EK), f.n(v.EL), f.n(v.EM)],
+      ]));
+      return s;
+    },
+  });
+
+  // ---------- 5) Yazılı: balistik sarkaç (MEB yazılı biçimi, kısmi puanlı) ----------
+  QB.add({
+    id: "yazili-momentum-balistik-sarkac",
+    subject: "fizik", topic: "momentum", grade: 11, level: 3,
+    outcome: "FİZ.12.1.4",
+    vars: {
+      mg: { values: [10, 15, 20, 25, 40, 50] },
+      M: { values: [1, 2, 2.5, 3, 4, 5] },
+      V: { values: [1, 1.5, 2, 2.5, 3] },
+      h: "5 * V * V",                        // cm: V² = 2gh → h = V² / 20 m
+      mk: "mg / 1000",
+      v: "round(1000 * V * (mg + 1000 * M) / mg) / 1000",   // kayan nokta artığı (302,99999) yuvarlanır
+      dE: "round(1000 * (0.5 * mk * v * v - 0.5 * (mk + M) * V * V)) / 1000",
+    },
+    where: ["v >= 150", "v <= 900", "v * 10 == round(v * 10)"],   // mermi sürati en çok 1 ondalık: yuvarlama belirsizliği yok
+    text: T(
+      "Bir laboratuvarda mermi hızını ölçmek için uzun iplerle tavana asılmış {M} kg kütleli bir tahta takoz kullanılıyor. Kütlesi {mg} g olan mermi yatay olarak takoza ateşleniyor ve takozun içinde kalıyor. Takoz ve mermi birlikte salınarak ilk konumlarından en çok h = {h} cm yükseğe çıkıyor. (g = 10 m/s²; hava direnci önemsizdir; çarpışma çok kısa sürer.) Buna göre aşağıdaki soruları cevaplayınız.",
+      "In a laboratory, a wooden block of mass {M} kg hanging from the ceiling on long strings is used to measure the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
+      "In einem Labor wird zur Messung der Geschossgeschwindigkeit ein an langen Fäden von der Decke hängender Holzklotz der Masse {M} kg verwendet. Ein Geschoss der Masse {mg} g wird waagerecht in den Klotz geschossen und bleibt darin stecken. Klotz und Geschoss schwingen gemeinsam aus und steigen höchstens h = {h} cm über ihre Anfangslage. (g = 10 m/s²; Luftwiderstand vernachlässigbar; der Stoß dauert sehr kurz.) Beantworte die folgenden Fragen.",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(380, 180);
+      let hatch = f.line(140, 16, 290, 16);
+      for (let x = 146; x <= 290; x += 10) hatch += f.line(x, 15, x - 7, 8, "thin");
+      s.add(
+        hatch,
+        f.line(200, 16, 200, 120),
+        f.box(175, 120, 50, 34, "M"),
+        f.rect(52, 133, 16, 8, "obj", 2), f.arrow(74, 137, 160, 137, "acc"), f.text(116, 124, "v", { cls: "acc b" }),
+        f.text(60, 157, f.$("mg") + " g", { cls: "mut" }),
+        f.line(200, 16, 271, 96, "dash"),
+        f.rect(246, 96, 50, 34, "ghost"),
+        f.dashed(225, 154, 330, 154), f.dashed(296, 130, 330, 130),
+        f.dimV(325, 130, 154, "h"),
+      );
+      return s;
+    },
+    parts: [
+      {
+        kind: "number", points: 3, unit: "m/s", answer: "V", decimals: 1,
+        text: T("Mermi takoza saplandıktan hemen sonra takoz–mermi sisteminin sürati kaç m/s'dir?",
+          "What is the speed of the block–bullet system right after the bullet is embedded, in m/s?",
+          "Wie groß ist die Geschwindigkeit des Systems Klotz–Geschoss direkt nach dem Einschlag in m/s?"),
+        partial: [{ points: 1, text: T("Salınım için mekanik enerjinin korunumunu yazar: ½ · (m + M) · V² = (m + M) · g · h.",
+          "Writes conservation of mechanical energy for the swing: ½ · (m + M) · V² = (m + M) · g · h.",
+          "Schreibt die Erhaltung der mechanischen Energie für das Ausschwingen: ½ · (m + M) · V² = (m + M) · g · h.") }],
+        solution: T("h = {h} cm = {=h/100} m. ½ · (m + M) · V² = (m + M) · g · h → V = √(2 · 10 · {=h/100}) = √{=V*V} = {V} m/s. (Kütle sadeleşir.)",
+          "h = {h} cm = {=h/100} m. ½ · (m + M) · V² = (m + M) · g · h → V = √(2 · 10 · {=h/100}) = √{=V*V} = {V} m/s. (The mass cancels.)",
+          "h = {h} cm = {=h/100} m. ½ · (m + M) · V² = (m + M) · g · h → V = √(2 · 10 · {=h/100}) = √{=V*V} = {V} m/s. (Die Masse kürzt sich.)"),
+      },
+      {
+        kind: "number", points: 3, unit: "m/s", answer: "v", decimals: 1,
+        text: T("Merminin takoza çarpmadan hemen önceki sürati kaç m/s'dir?",
+          "What was the speed of the bullet just before it hit the block, in m/s?",
+          "Wie schnell war das Geschoss direkt vor dem Auftreffen auf den Klotz in m/s?"),
+        partial: [{ points: 1, text: T("Çarpışma için momentumun korunumunu yazar: m · v = (m + M) · V (m kilogram cinsinden).",
+          "Writes conservation of momentum for the collision: m · v = (m + M) · V (m in kilograms).",
+          "Schreibt die Impulserhaltung für den Stoß: m · v = (m + M) · V (m in Kilogramm).") }],
+        solution: T("m = {mg} g = {mk} kg. {mk} · v = ({mk} + {M}) · {V} → v = {=(mk+M)*V:4} / {mk} = {v:1} m/s.",
+          "m = {mg} g = {mk} kg. {mk} · v = ({mk} + {M}) · {V} → v = {=(mk+M)*V:4} / {mk} = {v:1} m/s.",
+          "m = {mg} g = {mk} kg. {mk} · v = ({mk} + {M}) · {V} → v = {=(mk+M)*V:4} / {mk} = {v:1} m/s."),
+      },
+      {
+        kind: "number", points: 3, unit: "J", answer: "dE", decimals: 1,
+        text: T("Çarpışmada kaç J kinetik enerji ısıya ve başka enerji türlerine dönüşmüştür?",
+          "How many joules of kinetic energy were converted into heat and other forms in the collision?",
+          "Wie viele Joule kinetische Energie wurden beim Stoß in Wärme und andere Energieformen umgewandelt?"),
+        partial: [{ points: 1, text: T("Çarpışmadan önceki kinetik enerjiyi (½ · m · v²) doğru hesaplar.",
+          "Correctly computes the kinetic energy before the collision (½ · m · v²).",
+          "Berechnet die kinetische Energie vor dem Stoß (½ · m · v²) richtig.") }],
+        solution: T("Önce: ½ · {mk} · {v:1}² = {=0.5*mk*v*v:1} J. Sonra: ½ · {=mk+M:3} · {V}² = {=0.5*(mk+M)*V*V:2} J. Kayıp: {dE:1} J.",
+          "Before: ½ · {mk} · {v:1}² = {=0.5*mk*v*v:1} J. After: ½ · {=mk+M:3} · {V}² = {=0.5*(mk+M)*V*V:2} J. Lost: {dE:1} J.",
+          "Vorher: ½ · {mk} · {v:1}² = {=0.5*mk*v*v:1} J. Nachher: ½ · {=mk+M:3} · {V}² = {=0.5*(mk+M)*V*V:2} J. Verlust: {dE:1} J."),
+      },
+      {
+        kind: "text",
+        text: T("Merminin süratini bulurken çarpışma anında neden enerjinin korunumu değil momentumun korunumu, salınım sırasında ise neden momentumun korunumu değil mekanik enerjinin korunumu kullanılır? Açıklayınız.",
+          "When finding the bullet's speed, why is conservation of momentum (not energy) used for the collision, while conservation of mechanical energy (not momentum) is used for the swing? Explain.",
+          "Warum verwendet man zur Bestimmung der Geschossgeschwindigkeit beim Stoß die Impulserhaltung (nicht die Energieerhaltung), beim Ausschwingen dagegen die Erhaltung der mechanischen Energie (nicht die Impulserhaltung)? Begründe."),
+        model: T("Çarpışma çok kısa sürer; bu sürede ip ve yer çekimi yatay doğrultuda kayda değer itme uygulamaz, bu yüzden yatay momentum korunur. Ancak mermi takoza saplanırken sürtünme ve şekil değiştirme olur; kinetik enerjinin büyük kısmı ({dE:1} J) ısıya dönüşür, mekanik enerji korunmaz. Salınım sırasında ise yer çekimi ve ip gerilmesi sisteme sürekli dış kuvvet uygular, hız yön ve büyüklük değiştirir; momentum korunmaz. Ama ip gerilmesi hareket yönüne dik olduğu için iş yapmaz, yalnız yer çekimi iş yapar; bu yüzden mekanik enerji korunur.",
+          "The collision is very short; during it the strings and gravity give no significant horizontal impulse, so horizontal momentum is conserved. But as the bullet penetrates the block there is friction and deformation; most of the kinetic energy ({dE:1} J) becomes heat, so mechanical energy is not conserved. During the swing, gravity and the string tension act continuously as external forces and the velocity changes in size and direction, so momentum is not conserved. The tension is perpendicular to the motion and does no work; only gravity does work, so mechanical energy is conserved.",
+          "Der Stoß dauert sehr kurz; währenddessen üben Fäden und Schwerkraft keinen nennenswerten waagerechten Kraftstoß aus, also bleibt der waagerechte Impuls erhalten. Beim Eindringen des Geschosses gibt es aber Reibung und Verformung; der größte Teil der kinetischen Energie ({dE:1} J) wird zu Wärme, die mechanische Energie bleibt nicht erhalten. Beim Ausschwingen wirken Schwerkraft und Fadenspannung ständig als äußere Kräfte, die Geschwindigkeit ändert Betrag und Richtung; der Impuls bleibt nicht erhalten. Die Fadenkraft steht senkrecht zur Bewegung und verrichtet keine Arbeit; nur die Schwerkraft verrichtet Arbeit, daher bleibt die mechanische Energie erhalten."),
+        rubric: [
+          { points: 1, text: T("Çarpışmada dış kuvvetlerin itmesinin önemsiz olduğunu, bu yüzden momentumun korunduğunu belirtir.",
+            "States that external impulses are negligible in the collision, so momentum is conserved.",
+            "Gibt an, dass äußere Kraftstöße beim Stoß vernachlässigbar sind und der Impuls daher erhalten bleibt.") },
+          { points: 1, text: T("Çarpışmada kinetik enerjinin bir kısmının ısıya/şekil değiştirmeye gittiğini, mekanik enerjinin korunmadığını belirtir.",
+            "States that part of the kinetic energy goes into heat/deformation in the collision, so mechanical energy is not conserved.",
+            "Gibt an, dass beim Stoß ein Teil der kinetischen Energie in Wärme/Verformung übergeht und die mechanische Energie nicht erhalten bleibt.") },
+          { points: 1, text: T("Salınımda yer çekimi ve ip gerilmesinin dış kuvvet olduğunu, momentumun korunmadığını belirtir.",
+            "States that gravity and tension are external forces during the swing, so momentum is not conserved.",
+            "Gibt an, dass Schwerkraft und Fadenspannung beim Ausschwingen äußere Kräfte sind und der Impuls nicht erhalten bleibt.") },
+          { points: 1, text: T("İp gerilmesinin iş yapmadığını, yalnız yer çekiminin iş yaptığını ve mekanik enerjinin korunduğunu açıklar.",
+            "Explains that the tension does no work, only gravity does, so mechanical energy is conserved.",
+            "Erklärt, dass die Fadenspannung keine Arbeit verrichtet, nur die Schwerkraft, und die mechanische Energie daher erhalten bleibt.") },
+        ],
+      },
+    ],
+  });
+
+  // ---------- adım adım çözümler ----------
+  QB.solve({
+    "fiz11-itme-ft-grafik-son-hiz": {
+      tr: [
+        "İtme, F–t grafiği ile zaman ekseni arasındaki alana eşittir ve momentum değişimini verir: I = Δp = m · Δv. Eksenin üstündeki alan doğu (+), altındaki alan batı (−) yönündedir.",
+        "0–{t3} s arası yamuk: I<sub>1</sub> = (taban + üst kenar) / 2 · yükseklik = ({t3} + {c}) / 2 · {F1} = {Ip} N·s.",
+        "{t3}–{t4} s arası dikdörtgen (eksenin altında): I<sub>2</sub> = −{F2} · {e} = −{In} N·s.",
+        "Net itme: I = {Ip} − {In} = {=Ip-In} N·s → Δv = I / m = {=Ip-In} / {m} = {=(Ip-In)/m:2} m/s.",
+        "Son hız: v = v<sub>0</sub> + Δv = {v0} + {=(Ip-In)/m:2} = {v:1} m/s (doğuya). (Sık hatalar: negatif alanı eklemek ya da yok saymak; yamuğu dikdörtgen gibi okumak; ilk hızı unutmak.)",
+      ],
+      en: [
+        "The impulse equals the area between the F–t graph and the time axis and gives the change of momentum: I = Δp = m · Δv. Area above the axis points east (+), area below points west (−).",
+        "Trapezoid from 0 to {t3} s: I<sub>1</sub> = (base + top) / 2 · height = ({t3} + {c}) / 2 · {F1} = {Ip} N·s.",
+        "Rectangle from {t3} to {t4} s (below the axis): I<sub>2</sub> = −{F2} · {e} = −{In} N·s.",
+        "Net impulse: I = {Ip} − {In} = {=Ip-In} N·s → Δv = I / m = {=Ip-In} / {m} = {=(Ip-In)/m:2} m/s.",
+        "Final velocity: v = v<sub>0</sub> + Δv = {v0} + {=(Ip-In)/m:2} = {v:1} m/s (east). (Common mistakes: adding or ignoring the negative area; reading the trapezoid as a rectangle; forgetting the initial velocity.)",
+      ],
+      de: [
+        "Der Kraftstoß ist die Fläche zwischen dem F-t-Graphen und der Zeitachse und gibt die Impulsänderung an: I = Δp = m · Δv. Fläche oberhalb der Achse zeigt nach Osten (+), unterhalb nach Westen (−).",
+        "Trapez von 0 bis {t3} s: I<sub>1</sub> = (Grundseite + Oberseite) / 2 · Höhe = ({t3} + {c}) / 2 · {F1} = {Ip} N·s.",
+        "Rechteck von {t3} bis {t4} s (unterhalb der Achse): I<sub>2</sub> = −{F2} · {e} = −{In} N·s.",
+        "Gesamter Kraftstoß: I = {Ip} − {In} = {=Ip-In} N·s → Δv = I / m = {=Ip-In} / {m} = {=(Ip-In)/m:2} m/s.",
+        "Endgeschwindigkeit: v = v<sub>0</sub> + Δv = {v0} + {=(Ip-In)/m:2} = {v:1} m/s (nach Osten). (Häufige Fehler: die negative Fläche addieren oder weglassen; das Trapez als Rechteck lesen; die Anfangsgeschwindigkeit vergessen.)",
+      ],
+    },
+    "fiz11-momentum-kenetlenme-enerji-kaybi": {
+      tr: [
+        "Doğu yönünü pozitif alalım. Çarpışmada dış kuvvetlerin itmesi önemsizdir; toplam momentum korunur: p = {m1} · {v1} + {m2} · (−{v2}) = {=m1*v1} − {=m2*v2} = {p} kg·m/s.",
+        "Ortak hız: V = p / (m<sub>1</sub> + m<sub>2</sub>) = {p} / {=m1+m2} ≈ {=p/(m1+m2):2} m/s ({if:p > 0|doğuya|batıya}).",
+        "İlk kinetik enerji: E<sub>0</sub> = ½ · {m1} · {v1}² + ½ · {m2} · {v2}² = {=0.5*m1*v1*v1} + {=0.5*m2*v2*v2} = {E0} J.",
+        "Son kinetik enerji: E<sub>son</sub> = p² / (2 · (m<sub>1</sub> + m<sub>2</sub>)) = {=p*p} / {=2*(m1+m2)} ≈ {=Ef:1} J.",
+        "Dönüşen enerji: ΔE = E<sub>0</sub> − E<sub>son</sub> ≈ {dE:0} J. Sağlama: ΔE = ½ · m<sub>1</sub>m<sub>2</sub> / (m<sub>1</sub> + m<sub>2</sub>) · (v<sub>1</sub> + v<sub>2</sub>)² = ½ · {=m1*m2} / {=m1+m2} · {=(v1+v2)^2} ≈ {dE:0} J. (Sık hatalar: zıt yönlü momentumları toplamak; ortak hızı hızların ortalaması sanmak; kayıp yerine son enerjiyi vermek.)",
+      ],
+      en: [
+        "Take east as positive. External impulses are negligible during the collision, so the total momentum is conserved: p = {m1} · {v1} + {m2} · (−{v2}) = {=m1*v1} − {=m2*v2} = {p} kg·m/s.",
+        "Common velocity: V = p / (m<sub>1</sub> + m<sub>2</sub>) = {p} / {=m1+m2} ≈ {=p/(m1+m2):2} m/s ({if:p > 0|east|west}).",
+        "Initial kinetic energy: E<sub>0</sub> = ½ · {m1} · {v1}² + ½ · {m2} · {v2}² = {=0.5*m1*v1*v1} + {=0.5*m2*v2*v2} = {E0} J.",
+        "Final kinetic energy: E<sub>final</sub> = p² / (2 · (m<sub>1</sub> + m<sub>2</sub>)) = {=p*p} / {=2*(m1+m2)} ≈ {=Ef:1} J.",
+        "Energy converted: ΔE = E<sub>0</sub> − E<sub>final</sub> ≈ {dE:0} J. Check: ΔE = ½ · m<sub>1</sub>m<sub>2</sub> / (m<sub>1</sub> + m<sub>2</sub>) · (v<sub>1</sub> + v<sub>2</sub>)² = ½ · {=m1*m2} / {=m1+m2} · {=(v1+v2)^2} ≈ {dE:0} J. (Common mistakes: adding opposite momenta; taking the common speed as the average of the speeds; giving the final energy instead of the loss.)",
+      ],
+      de: [
+        "Osten sei positiv. Äußere Kraftstöße sind beim Stoß vernachlässigbar, der Gesamtimpuls bleibt erhalten: p = {m1} · {v1} + {m2} · (−{v2}) = {=m1*v1} − {=m2*v2} = {p} kg·m/s.",
+        "Gemeinsame Geschwindigkeit: V = p / (m<sub>1</sub> + m<sub>2</sub>) = {p} / {=m1+m2} ≈ {=p/(m1+m2):2} m/s ({if:p > 0|nach Osten|nach Westen}).",
+        "Anfängliche kinetische Energie: E<sub>0</sub> = ½ · {m1} · {v1}² + ½ · {m2} · {v2}² = {=0.5*m1*v1*v1} + {=0.5*m2*v2*v2} = {E0} J.",
+        "Kinetische Energie danach: E<sub>nach</sub> = p² / (2 · (m<sub>1</sub> + m<sub>2</sub>)) = {=p*p} / {=2*(m1+m2)} ≈ {=Ef:1} J.",
+        "Umgewandelte Energie: ΔE = E<sub>0</sub> − E<sub>nach</sub> ≈ {dE:0} J. Probe: ΔE = ½ · m<sub>1</sub>m<sub>2</sub> / (m<sub>1</sub> + m<sub>2</sub>) · (v<sub>1</sub> + v<sub>2</sub>)² = ½ · {=m1*m2} / {=m1+m2} · {=(v1+v2)^2} ≈ {dE:0} J. (Häufige Fehler: entgegengesetzte Impulse addieren; die gemeinsame Geschwindigkeit als Mittelwert der Geschwindigkeiten nehmen; die Endenergie statt des Verlusts angeben.)",
+      ],
+    },
+    "fiz11-momentum-dik-carpisma-yargi": {
+      tr: [
+        "Momentum vektörel olarak korunur. Doğu bileşeni: p<sub>K</sub> = {m1} · {v1} = {p1} kg·m/s; kuzey bileşeni: p<sub>L</sub> = {m2} · {v2} = {p2} kg·m/s.",
+        "Toplam momentumun büyüklüğü: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Ortak sürat V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {V} m/s. Momentumları skaler toplamak ({=Vw:1} m/s) yanlıştır → I. yargı {if:t1|doğru|yanlış}.",
+        "Hareket doğrultusunun doğuyla yaptığı açı için tan α = p<sub>L</sub> / p<sub>K</sub> = {p2} / {p1}. {if:p2 > p1|p<sub>L</sub> &gt; p<sub>K</sub> olduğundan α &gt; 45°|p<sub>L</sub> &lt; p<sub>K</sub> olduğundan α &lt; 45°} (süratler değil momentumlar karşılaştırılır) → II. yargı {if:t2|doğru|yanlış}.",
+        "Ortak sürat {V} m/s; K'nin ilk sürati {v1} m/s, L'nin ilk sürati {v2} m/s → III. yargı {if:t3|doğru|yanlış}.",
+      ],
+      en: [
+        "Momentum is conserved as a vector. East component: p<sub>K</sub> = {m1} · {v1} = {p1} kg·m/s; north component: p<sub>L</sub> = {m2} · {v2} = {p2} kg·m/s.",
+        "Magnitude of the total momentum: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Common speed V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {V} m/s. Adding the momenta as scalars ({=Vw:1} m/s) is wrong → statement I is {if:t1|true|false}.",
+        "For the angle with east, tan α = p<sub>L</sub> / p<sub>K</sub> = {p2} / {p1}. {if:p2 > p1|Since p<sub>L</sub> &gt; p<sub>K</sub>, α &gt; 45°|Since p<sub>L</sub> &lt; p<sub>K</sub>, α &lt; 45°} (compare momenta, not speeds) → statement II is {if:t2|true|false}.",
+        "Common speed {V} m/s; initial speed of K {v1} m/s, of L {v2} m/s → statement III is {if:t3|true|false}.",
+      ],
+      de: [
+        "Der Impuls bleibt als Vektor erhalten. Ostkomponente: p<sub>K</sub> = {m1} · {v1} = {p1} kg·m/s; Nordkomponente: p<sub>L</sub> = {m2} · {v2} = {p2} kg·m/s.",
+        "Betrag des Gesamtimpulses: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Gemeinsame Geschwindigkeit V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {V} m/s. Die Impulse als Zahlen zu addieren ({=Vw:1} m/s) ist falsch → Aussage I ist {if:t1|richtig|falsch}.",
+        "Für den Winkel mit Osten gilt tan α = p<sub>L</sub> / p<sub>K</sub> = {p2} / {p1}. {if:p2 > p1|Wegen p<sub>L</sub> &gt; p<sub>K</sub> ist α &gt; 45°|Wegen p<sub>L</sub> &lt; p<sub>K</sub> ist α &lt; 45°} (Impulse vergleichen, nicht Geschwindigkeiten) → Aussage II ist {if:t2|richtig|falsch}.",
+        "Gemeinsame Geschwindigkeit {V} m/s; Anfangsgeschwindigkeit von K {v1} m/s, von L {v2} m/s → Aussage III ist {if:t3|richtig|falsch}.",
+      ],
+    },
+    "fiz11-momentum-durma-suresi-siralama": {
+      tr: [
+        "İtme–momentum: F · t = Δp. Cisim durduğunda Δp = p olduğundan t = p / F; F hepsinde aynı → durma süresi momentumla orantılıdır.",
+        "Momentum ile kinetik enerji ilişkisi: E = p² / (2m) → p = √(2 · m · E). Süreleri karşılaştırmak için m · E çarpımlarını karşılaştırmak yeter.",
+        "m · E: K → {mK} · {EK} = {aK}, L → {mL} · {EL} = {aL}, M → {mM} · {EM} = {aM}.",
+        "Çarpımı büyük olanın momentumu, dolayısıyla durma süresi büyüktür. (Dikkat: kinetik enerjiye göre sıralama durma süresini değil durma yolunu verir, çünkü F · x = E.)",
+      ],
+      en: [
+        "Impulse–momentum: F · t = Δp. When the object stops, Δp = p, so t = p / F; F is the same for all → the stopping time is proportional to the momentum.",
+        "Momentum and kinetic energy: E = p² / (2m) → p = √(2 · m · E). To compare the times it is enough to compare the products m · E.",
+        "m · E: K → {mK} · {EK} = {aK}, L → {mL} · {EL} = {aL}, M → {mM} · {EM} = {aM}.",
+        "The larger the product, the larger the momentum and hence the stopping time. (Careful: ordering by kinetic energy gives the stopping distance, not the time, because F · x = E.)",
+      ],
+      de: [
+        "Kraftstoß und Impuls: F · t = Δp. Beim Anhalten ist Δp = p, also t = p / F; F ist für alle gleich → die Bremszeit ist proportional zum Impuls.",
+        "Impuls und kinetische Energie: E = p² / (2m) → p = √(2 · m · E). Zum Vergleich der Zeiten genügt der Vergleich der Produkte m · E.",
+        "m · E: K → {mK} · {EK} = {aK}, L → {mL} · {EL} = {aL}, M → {mM} · {EM} = {aM}.",
+        "Je größer das Produkt, desto größer der Impuls und damit die Bremszeit. (Achtung: Die Reihenfolge nach der kinetischen Energie liefert den Bremsweg, nicht die Zeit, denn F · x = E.)",
+      ],
+    },
+  });
+})();
