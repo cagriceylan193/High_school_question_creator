@@ -72,6 +72,8 @@
     return out.length ? out : [{ text: "" }];
   }
   const plain = (html) => runs(html).map((r) => r.text).join("");
+  // Öğrenci birimi kendisi yazdıysa ("12,5 m/s") birim ikinci kez eklenmesin
+  const withUnit = (v, unit) => String(v) + (unit && !/[A-Za-zÀ-žΑ-ω°%µ]/.test(String(v)) ? " " + unit : "");
 
   function svgWidth(svg) {
     const m = /width="(\d+(?:\.\d+)?)"/.exec(svg);
@@ -120,7 +122,7 @@
         const col = got >= max ? C.ok : got > 0 ? "#a8640a" : C.bad;
         let mine;
         if (pt.kind === "select") mine = given[i] === null || given[i] === undefined || given[i] === "" ? "—" : plain(QB.partOptions(inst, i, lang)[Number(given[i])] || "—");
-        else mine = given[i] === null || given[i] === undefined || String(given[i]).trim() === "" ? "—" : String(given[i]) + (pt.kind === "number" && QB.partUnit(inst, i, lang) ? " " + QB.partUnit(inst, i, lang) : "");
+        else mine = given[i] === null || given[i] === undefined || String(given[i]).trim() === "" ? "—" : withUnit(given[i], pt.kind === "number" ? QB.partUnit(inst, i, lang) : "");
         part.push({ text: [{ text: t("pdfYourAnswer") + ": ", color: C.muted }, { text: mine, color: pt.kind === "text" ? C.ink : col }], margin: [16, 2, 0, 2] });
         if (pt.kind !== "text") {
           if (got < max) part.push({ text: t("correctIs", { a: QB.partAnswer(inst, i, lang) }), fontSize: 9, margin: [16, 0, 0, 2] });
@@ -195,7 +197,7 @@
       });
     } else if (checked) {
       const unit = QB.unitFor(inst, lang);
-      const given = resp === null || resp === undefined || resp === "" ? "—" : String(resp) + (unit ? " " + unit : "");
+      const given = resp === null || resp === undefined || resp === "" ? "—" : withUnit(resp, unit);
       stack.push({ text: [{ text: t("pdfYourAnswer") + ": ", color: C.muted }, { text: given, color: QB.isCorrect(inst, resp) ? C.ok : C.bad, bold: true }], margin: [6, 4, 0, 0] });
     } else {
       const unit = QB.unitFor(inst, lang);
