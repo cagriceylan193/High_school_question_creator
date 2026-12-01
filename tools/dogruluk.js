@@ -383,6 +383,46 @@ const SOLVERS = {
       return { K: fK, L: fL, M: fM };
     },
   },
+  // --- atış hareketleri, ek (fizik-atis-abc.js) ---
+  "fiz11-atis-merdiven-basamak": (s) => {
+    // basamak basamak ilerle: k. basamağın kenarına (x = k·w) varış anında bilye o basamağın yüzeyinin altındaysa k'ya düşmüştür
+    const h = s.h / 100, w = s.w / 100;
+    for (let k = 1; k < 100; k++) { const t = (k * w) / s.v0; if ((G * t * t) / 2 >= k * h) return k; }
+    return NaN;
+  },
+  "fiz11-atis-havada-carpisma": (s) => {
+    // sayısal benzetim: iki topu küçük adımlarla ilerlet, en yakın oldukları anda aradaki uzaklık ~0 olmalı
+    const dt = 1e-4;
+    let best = Infinity, yBest = NaN;
+    for (let t = 0; t < 10; t += dt) {
+      const xK = s.vK * t, yK = s.H - (G * t * t) / 2, xL = s.d, yL = s.vL * t - (G * t * t) / 2;
+      const dist = Math.hypot(xK - xL, yK - yL);
+      if (dist < best) { best = dist; yBest = yK; }
+      if (yK < 0) break;
+    }
+    return best < 0.01 ? Math.round(yBest * 100) / 100 : NaN;
+  },
+  "fiz11-atis-kamyonet-bagil-yargi": {
+    statements: (s) => {
+      const T = (2 * s.u) / G, acc = s.q === 0 ? 0 : s.q === 1 ? s.a : -s.a;
+      const ballX = s.V * T, truckX = s.V * T + (acc * T * T) / 2;
+      const apex = Math.hypot(s.V, s.u - G * (s.u / G)), v0 = Math.hypot(s.V, s.u);
+      return [Math.abs((s.s1 ? s.V : 0) - apex) < 1e-9, Math.abs(ballX - truckX) < 1e-9, Math.abs((s.s3 ? s.vg : s.u) - v0) < 1e-9];
+    },
+  },
+  "fiz11-atis-fiskiye-menzil-siralama": {
+    order: (s) => {
+      const sn = (a) => SIN[a] ?? Math.sin((a * Math.PI) / 180), cs = (a) => COS[a] ?? Math.cos((a * Math.PI) / 180);
+      const R = (v, a) => (2 * v * v * sn(a) * cs(a)) / G;
+      return { K: R(s.vK, s.aK), L: R(s.vL, s.aL), M: R(s.vM, s.aM) };
+    },
+  },
+  "yazili-atis-balkon-grafik": { parts: {
+    0: (s) => G * s.t1,
+    1: (s) => s.h0 + (G * s.t1) ** 2 / (2 * G),
+    2: (s) => Math.abs(G * s.t1 - G * s.tq),
+    4: (s) => Math.sqrt(2 * G * (s.h0 + (G * s.t1) ** 2 / (2 * G))),
+  } },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
   "yazili-hareket-yetisme": { parts: { 0: (s) => s.d / (s.vA - s.vB), 1: (s) => (s.vA * s.d) / (s.vA - s.vB), 2: (s) => (s.vB * s.d) / (s.vA - s.vB) } },
   "yazili-yatay-atis-masa": { parts: { 0: (s) => Math.sqrt((2 * s.h) / G), 1: (s) => s.v0 * Math.sqrt((2 * s.h) / G), 2: (s) => G * Math.sqrt((2 * s.h) / G) } },
