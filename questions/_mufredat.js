@@ -264,12 +264,24 @@ QB.curriculum({
   "fiz11-cembersel-platform-yargi": 11,
   "fiz11-cembersel-kasnak-siralama": 11,
   "yazili-cembersel-rotor": 11,
+  // --- Atış hareketleri, ek (questions/fizik-atis-abc.js) ---
+  "fiz11-atis-merdiven-basamak": 11,
+  "fiz11-atis-havada-carpisma": 11,
+  "fiz11-atis-kamyonet-bagil-yargi": 11,
+  "fiz11-atis-fiskiye-menzil-siralama": 11,
+  "yazili-atis-balkon-grafik": 11,
   // --- İtme ve momentum, çeşitlendirme (questions/fizik-momentum-abc.js) ---
   "fiz11-itme-ft-grafik-son-hiz": 12,
   "fiz11-momentum-kenetlenme-enerji-kaybi": 12,
   "fiz11-momentum-dik-carpisma-yargi": 12,
   "fiz11-momentum-durma-suresi-siralama": 12,
   "yazili-momentum-balistik-sarkac": 12,
+  // --- iş, güç, mekanik enerji çeşitlendirme (fizik-enerji-abc.js) ---
+  "fiz10-enerji-rampa-itme-hiz": 10,
+  "fiz10-guc-zaman-grafik-hiz": 10,
+  "fiz10-enerji-kaydirak-yargi": 10,
+  "fiz10-enerji-atis-yere-hiz-siralama": 10,
+  "yazili-enerji-scooter-guc": 10,
   // --- Elektrik alan (questions/fizik-elektrikalan-abc.js); paralel levha/potansiyel programda yok ---
   "fiz11-ealan-dik-ortay-bileske": 11,
   "fiz11-ealan-sifir-nokta-yargi": 11,

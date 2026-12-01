@@ -383,6 +383,46 @@ const SOLVERS = {
       return { K: fK, L: fL, M: fM };
     },
   },
+  // --- atış hareketleri, ek (fizik-atis-abc.js) ---
+  "fiz11-atis-merdiven-basamak": (s) => {
+    // basamak basamak ilerle: k. basamağın kenarına (x = k·w) varış anında bilye o basamağın yüzeyinin altındaysa k'ya düşmüştür
+    const h = s.h / 100, w = s.w / 100;
+    for (let k = 1; k < 100; k++) { const t = (k * w) / s.v0; if ((G * t * t) / 2 >= k * h) return k; }
+    return NaN;
+  },
+  "fiz11-atis-havada-carpisma": (s) => {
+    // sayısal benzetim: iki topu küçük adımlarla ilerlet, en yakın oldukları anda aradaki uzaklık ~0 olmalı
+    const dt = 1e-4;
+    let best = Infinity, yBest = NaN;
+    for (let t = 0; t < 10; t += dt) {
+      const xK = s.vK * t, yK = s.H - (G * t * t) / 2, xL = s.d, yL = s.vL * t - (G * t * t) / 2;
+      const dist = Math.hypot(xK - xL, yK - yL);
+      if (dist < best) { best = dist; yBest = yK; }
+      if (yK < 0) break;
+    }
+    return best < 0.01 ? Math.round(yBest * 100) / 100 : NaN;
+  },
+  "fiz11-atis-kamyonet-bagil-yargi": {
+    statements: (s) => {
+      const T = (2 * s.u) / G, acc = s.q === 0 ? 0 : s.q === 1 ? s.a : -s.a;
+      const ballX = s.V * T, truckX = s.V * T + (acc * T * T) / 2;
+      const apex = Math.hypot(s.V, s.u - G * (s.u / G)), v0 = Math.hypot(s.V, s.u);
+      return [Math.abs((s.s1 ? s.V : 0) - apex) < 1e-9, Math.abs(ballX - truckX) < 1e-9, Math.abs((s.s3 ? s.vg : s.u) - v0) < 1e-9];
+    },
+  },
+  "fiz11-atis-fiskiye-menzil-siralama": {
+    order: (s) => {
+      const sn = (a) => SIN[a] ?? Math.sin((a * Math.PI) / 180), cs = (a) => COS[a] ?? Math.cos((a * Math.PI) / 180);
+      const R = (v, a) => (2 * v * v * sn(a) * cs(a)) / G;
+      return { K: R(s.vK, s.aK), L: R(s.vL, s.aL), M: R(s.vM, s.aM) };
+    },
+  },
+  "yazili-atis-balkon-grafik": { parts: {
+    0: (s) => G * s.t1,
+    1: (s) => s.h0 + (G * s.t1) ** 2 / (2 * G),
+    2: (s) => Math.abs(G * s.t1 - G * s.tq),
+    4: (s) => Math.sqrt(2 * G * (s.h0 + (G * s.t1) ** 2 / (2 * G))),
+  } },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
   "yazili-hareket-yetisme": { parts: { 0: (s) => s.d / (s.vA - s.vB), 1: (s) => (s.vA * s.d) / (s.vA - s.vB), 2: (s) => (s.vB * s.d) / (s.vA - s.vB) } },
   "yazili-yatay-atis-masa": { parts: { 0: (s) => Math.sqrt((2 * s.h) / G), 1: (s) => s.v0 * Math.sqrt((2 * s.h) / G), 2: (s) => G * Math.sqrt((2 * s.h) / G) } },
@@ -573,6 +613,44 @@ const SOLVERS = {
       3: (s) => { const q = ((s.q1 + s.q2) / 2) * 1e-6; return (9e9 * q * q) / (s.d / 100) ** 2; },
     },
   },
+  // --- iş, güç, mekanik enerji çeşitlendirme (fizik-enerji-abc.js): kinematik, sayısal integral, √(2gh) ---
+  "fiz10-enerji-rampa-itme-hiz": (s) => {
+    // Newton: rampa boyunca ivme a = (F − m·g·sinθ) / m, sinθ = h / d; v² = v0² + 2·a·d
+    const a = (s.F - s.m * G * (s.h / s.d)) / s.m;
+    return Math.sqrt(s.v0 ** 2 + 2 * a * s.d);
+  },
+  "fiz10-guc-zaman-grafik-hiz": (s) => {
+    // küçük adımlarla: dE = P(t)·dt, v = √(2E/m)
+    const t3 = s.t2 + s.c;
+    const P = (t) => 1000 * (t < s.t1 ? (s.P0 * t) / s.t1 : t < s.t2 ? s.P0 : (s.P0 * (t3 - t)) / s.c);
+    const n = 20000, dt = t3 / n; let E = 0;
+    for (let i = 0; i < n; i++) E += P((i + 0.5) * dt) * dt;
+    return Math.sqrt((2 * E) / s.m);
+  },
+  "fiz10-enerji-kaydirak-yargi": {
+    statements: (s) => {
+      // her cisim için enerji korunumundan sürat ve kinetik enerji; seçilen yargı türüne göre karşılaştırma
+      const hM = s.e ? s.hL : s.hX;
+      const B = { K: { m: s.mK, h: s.hK, l: s.lK }, L: { m: s.mL, h: s.hL, l: s.lL }, M: { m: s.mM, h: hM, l: s.lM } };
+      for (const b of Object.values(B)) { b.v = Math.sqrt(2 * G * b.h); b.E = 0.5 * b.m * b.v ** 2; }
+      const arg = (k) => { const xs = Object.values(B).map((b) => b[k]), mx = Math.max(...xs); return xs.filter((x) => Math.abs(x - mx) < 1e-9).length === 1 ? Object.values(B).find((b) => Math.abs(b[k] - mx) < 1e-9) : null; };
+      const fastest = arg("v");
+      const cmp = (x, y, up) => (up ? x > y + 1e-9 : x < y - 1e-9);
+      const t1 = s.a1 === 1 ? cmp(B.K.v, B.M.v, s.s1) : s.a1 === 2 ? cmp(B.K.v, B.L.v, s.s1) : s.a1 === 3 ? arg("l") === fastest : arg("m") === fastest;
+      const t2 = s.a2 === 1 ? cmp(B.L.E, B.K.E, s.s2) : s.a2 === 2 ? cmp(B.M.E, B.K.E, s.s2) : s.a2 === 3 ? cmp(B.M.E, B.L.E, s.s2) : arg("E") !== null && arg("E") === arg("h");
+      const vShown = s.s3 ? B.M.v : B.M.v + 2;
+      const t3 = s.a3 === 1 ? (Math.abs(B.L.v - B.M.v) < 1e-9) === !!s.s3 : s.a3 === 4 ? Math.abs(vShown - B.M.v) < 1e-9 : !!s.s3;
+      return [t1, t2, t3];
+    },
+  },
+  "fiz10-enerji-atis-yere-hiz-siralama": {
+    order: (s) => {
+      // düşey bileşen v_y² = v0y² + 2gh, yatay bileşen korunur; sürat = √(vx² + vy²)
+      const sp = (u, h, y) => { const vx = y === 2 ? u : 0, vy0 = y === 2 ? 0 : u; return Math.hypot(vx, Math.sqrt(vy0 ** 2 + 2 * G * h)); };
+      return { K: sp(s.uK, s.hK, s.yK), L: sp(s.uL, s.hL, s.yL), M: sp(s.uM, s.hM, s.yM) };
+    },
+  },
+  "yazili-enerji-scooter-guc": { parts: { 0: (s) => s.P / s.v, 1: (s) => (s.v * ((s.E * 3600) / s.P)) / 1000 } },
   // --- vektörler ve bağıl hareket (fizik-vektor-abc.js): bileşen dizileri, açıyla trigonometri, 2×2 doğrusal sistem ---
   "fiz9-vektor-kareli-kuvvet-bileske": (s) => {
     const vs = [[s.Kx, s.Ky], [s.Lx, s.Ly], [s.Mx, s.My]];
