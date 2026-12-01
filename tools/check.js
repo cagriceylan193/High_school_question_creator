@@ -143,10 +143,25 @@ for (const l of QB.LANGS) {
 }
 
 // 5) Cevap okuma testleri.
-const parseCases = [["1,5", 1.5], ["1.5", 1.5], ["3/4", 0.75], ["-2", -2], ["1.234,5", 1234.5], ["2^3", 8], ["abc", NaN]];
+const parseCases = [["1,5", 1.5], ["1.5", 1.5], ["3/4", 0.75], ["-2", -2], ["1.234,5", 1234.5], ["2^3", 8], ["abc", NaN],
+  ["−0,25", -0.25], ["12 m/s", 12], ["2,5 m/s²", 2.5], ["9,8 m/s^2", 9.8], ["6300 J", 6300], ["0,75 kWh", 0.75], ["1/2 s", 0.5],
+  ["3×10^8", 3e8], ["3x10^8", 3e8], ["3·10⁸", 3e8], ["3e8", 3e8], ["1.5e-3", 0.0015], ["1 234", 1234], ["m", NaN], ["", NaN]];
 for (const [s, want] of parseCases) {
   const got = QB.parseAnswer(s);
   if (!(Object.is(got, want) || Math.abs(got - want) < 1e-12)) errors.push(`parseAnswer("${s}") = ${got}, beklenen ${want}`);
+}
+
+// 5b) Binlik ayırıcıyla yazılan cevap ("6.300" = 6300) da doğru sayılmalı; ondalık okuması da korunur.
+for (const [s, want] of [["6.300", 6300], ["6.300", 6.3], ["6.300 J", 6300], ["12,500", 12500], ["1.000.000", 1e6]]) {
+  if (!QB.answerReadings(s).some((x) => Math.abs(x - want) < 1e-9)) errors.push(`answerReadings("${s}") ${want} okumasını içermiyor`);
+}
+{
+  const t = QB.templates.find((x) => QB.kindOf(x) === "open");
+  if (t) {
+    const inst = { ...QB.generate(t, "binlik"), answer: 6300, d: 0 };
+    for (const s of ["6300", "6.300", "6 300", "6300 J", "6,3*10^3"]) if (!QB.isCorrect(inst, s)) errors.push(`isCorrect: 6300 için "${s}" yanlış sayıldı`);
+    for (const s of ["6.3", "630", "63,00"]) if (QB.isCorrect(inst, s)) errors.push(`isCorrect: 6300 için "${s}" doğru sayıldı`);
+  }
 }
 
 // 6) Aynı öğrenci + kod → aynı sınav; farklı öğrenci → farklı sayılar.

@@ -849,9 +849,8 @@
     return inst.tpl.parts.map((pt, i) => {
       const p = inst.parts[i];
       if (p.kind === "number") {
-        const x = parseAnswer(given[i]);
         const tol = pt.tolerance ?? 0.5 * Math.pow(10, -p.d);
-        if (Number.isFinite(x) && Math.abs(x - p.answer) <= tol + 1e-9 * Math.max(1, Math.abs(p.answer))) return partPoints(inst.tpl, i);
+        if (numberMatches(given[i], p.answer, tol)) return partPoints(inst.tpl, i);
         // sonuç yanlışsa işaretlenen kısmi puan ölçütleri (ör. formül doğru yazılmış)
         const ticks = (r.s && r.s[String(i)]) || [];
         return (pt.partial || []).reduce((s, rb, j) => s + (ticks[j] ? (rb.points ?? 1) : 0), 0);
@@ -1056,8 +1055,23 @@
   }
 
   // Öğrencinin yazdığı cevabı sayıya çevirir: "1,5" "1.5" "3/4" "2^3" "-0,25"
+  // Ayrıca: sondaki birim ("12 m/s", "6300 J"), bilimsel yazım ("3×10^8", "3x10^8", "3e8", "3·10⁸").
+  function cleanAnswer(str) {
+    let s = String(str ?? "").trim().replace(/[−–]/g, "-");
+    s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (m) => "^(" + [...m].map((c) => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c) < 0 ? "-" : "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join("") + ")");
+    s = s.replace(/(\d)\s*[x×·⋅∙*]\s*(?=\d)/g, "$1*");
+    s = s.replace(/(\d)[eE]([-+]?\d)/g, "$1*10^$2");
+    // sondaki birim: harf (ya da °, %, Ω, µ) ile başlayan kısım
+    const m = /^(.*?[\d)])\s*([A-Za-zÀ-žΑ-ω°%µ][^\d]*\d?[^\d]*)$/.exec(s);
+    if (m && /\d/.test(m[1])) s = m[1];
+    return s.replace(/\s+/g, "");
+  }
+  function parseNumber(s) {
+    if (!/^[-+*/^().\d]+$/.test(s)) return NaN;
+    try { return evaluate(s, {}); } catch { return NaN; }
+  }
   function parseAnswer(str) {
-    let s = String(str || "").replace(/\s+/g, "").replace(/−/g, "-");
+    let s = cleanAnswer(str);
     if (!s) return NaN;
     const hasDot = s.includes("."), hasComma = s.includes(",");
     if (hasDot && hasComma) {
@@ -1065,8 +1079,18 @@
       if (s.lastIndexOf(",") > s.lastIndexOf(".")) s = s.replace(/\./g, "").replace(",", ".");
       else s = s.replace(/,/g, "");
     } else if (hasComma) s = s.replace(",", ".");
-    if (!/^[-+*/^().\d]+$/.test(s)) return NaN;
-    try { return evaluate(s, {}); } catch { return NaN; }
+    return parseNumber(s);
+  }
+  // Tek tür ayırıcı ve hep üçlü gruplar ("6.300", "12,500", "1.000.000") binlik ayırıcı da olabilir:
+  // öğrencinin yazdığına uyan tüm okumalar.
+  function answerReadings(str) {
+    const out = [parseAnswer(str)];
+    const s = cleanAnswer(str);
+    if (/^[-+]?\d{1,3}([.,])\d{3}(\1\d{3})*$/.test(s)) out.push(parseNumber(s.replace(/[.,]/g, "")));
+    return out.filter(Number.isFinite);
+  }
+  function numberMatches(str, answer, tol) {
+    return answerReadings(str).some((x) => Math.abs(x - answer) <= tol + 1e-9 * Math.max(1, Math.abs(answer)));
   }
 
   function isCorrect(inst, response) {
@@ -1074,10 +1098,8 @@
     if (inst.choices) {
       return response !== null && response !== undefined && inst.choices[response] && inst.choices[response].correct;
     }
-    const x = parseAnswer(response);
-    if (!Number.isFinite(x)) return false;
     const tol = inst.tpl.tolerance ?? 0.5 * Math.pow(10, -inst.d);
-    return Math.abs(x - inst.answer) <= tol + 1e-9 * Math.max(1, Math.abs(inst.answer));
+    return numberMatches(response, inst.answer, tol);
   }
 
   root.QB = {
@@ -1142,6 +1164,7 @@
     inGroup,
     poolFor,
     parseAnswer,
+    answerReadings,
     isCorrect,
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
