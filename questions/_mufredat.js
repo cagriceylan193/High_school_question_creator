@@ -246,6 +246,18 @@ QB.curriculum({
   "fiz9-isi-buz-kismi-erime": 9,
   "fiz9-isi-ocak-tencere-buhar": 9, // "verim" sözcüğü yok: suya geçen pay yüzde olarak verilir
   "fiz9-isi-kalorimetre-ozisi": 9,
+  // --- Optik (questions/fizik-optik-abc.js) ---
+  "fiz11-ayna-gorus-alani": 11,
+  "fiz11-gorunur-derinlik-siralama": 11,
+  "fiz11-sinir-acisi-yargi": 11,
+  "fiz11-mercek-perde-odak": 11,
+  "yazili-prizma-tam-yansima": 11,
+  // --- Elektrostatik, Coulomb ve elektriklenme (questions/fizik-elektrostatik-abc.js) ---
+  "fiz11-coulomb-dogrusal-bileske": 11,
+  "fiz11-coulomb-ip-denge": 11,
+  "fiz10-elektroskop-topraklama-yargi": 0, // elektriklenme Maarif programında yok (TYT)
+  "fiz10-kure-ardisik-yaricap-siralama": 11, // çözüm q ∝ r (eşit potansiyel) gerekçesi kullanır: 11. sınıf elektrik ünitesi
+  "yazili-coulomb-dokunma": 11,
   // --- Düzgün çembersel hareket, ek (questions/fizik-cembersel-abc.js) ---
   "fiz11-cembersel-konik-sarkac": 11,
   "fiz11-cembersel-dusey-enerji": 11,
@@ -258,4 +270,22 @@ QB.curriculum({
   "fiz11-atis-kamyonet-bagil-yargi": 11,
   "fiz11-atis-fiskiye-menzil-siralama": 11,
   "yazili-atis-balkon-grafik": 11,
+  // --- İtme ve momentum, çeşitlendirme (questions/fizik-momentum-abc.js) ---
+  "fiz11-itme-ft-grafik-son-hiz": 12,
+  "fiz11-momentum-kenetlenme-enerji-kaybi": 12,
+  "fiz11-momentum-dik-carpisma-yargi": 12,
+  "fiz11-momentum-durma-suresi-siralama": 12,
+  "yazili-momentum-balistik-sarkac": 12,
+  // --- Elektrik alan (questions/fizik-elektrikalan-abc.js); paralel levha/potansiyel programda yok ---
+  "fiz11-ealan-dik-ortay-bileske": 11,
+  "fiz11-ealan-sifir-nokta-yargi": 11,
+  "fiz11-ealan-dogru-uzeri-siralama": 11,
+  "yazili-ealan-yag-damlasi": 11,
+  "fiz11-ealan-levha-proton-sapma": 0,
+  // --- Dalgalar, çeşitlendirilmiş (questions/fizik-dalga-abc.js) ---
+  "fiz10-dalga-ip-makara-dalgaboyu": 10,             // FİZ.10.4.4 yayılma süratini etkileyen etmenler
+  "fiz10-dalga-su-derinlik-sekil": 10,               // FİZ.10.4.5 su dalgalarında kırılma (derinlik)
+  "fiz10-dalga-ip-ek-yansima-yargi": 10,             // FİZ.10.4.4 ipte hız; ek noktasında yansıma/iletim
+  "fiz10-dalga-hiz-dalgaboyu-periyot-degisim": 10,   // FİZ.10.4.2 / 10.4.4 temel kavramlar, hız–ortam
+  "yazili-dalga-girisim-cift-kaynak": 12,            // FİZ.12.3.2 dairesel su dalgalarında girişim
 });
