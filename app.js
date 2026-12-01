@@ -39,7 +39,9 @@
   const me = QBA.current();
   $("student").value = p.get("ad") || (me && me.name) || UI.storageGet("qb-student") || "";
   $("code").value = p.get("kod") || CONFIG.defaultExamCode;
-  $("count").value = p.get("n") || Math.min(CONFIG.defaultCount, Math.max(1, QB.active().length));
+  // Bağlantıdaki n geçersizse (0, 150, "abc", 7.5) form sessizce gönderilemiyordu: 1–100 arasına getir
+  const urlN = Math.round(Number(p.get("n")));
+  $("count").value = urlN >= 1 ? Math.min(100, urlN) : Math.min(CONFIG.defaultCount, Math.max(1, QB.active().length));
   renderTopics();
   if (!QB.active().length) {
     $("startForm").hidden = true;
@@ -67,7 +69,7 @@
     const ids = u ? QB.mistakeIds(u.history, wantedTopics) : [];
     if (ids.length) {
       // n verilmişse o kadar soru (yanlış sayısı azsa aynı kalıplar yeni sayılarla), yoksa en çok 10
-      const n = Math.min(100, Number(p.get("n")) || Math.min(ids.length, CONFIG.defaultCount));
+      const n = urlN >= 1 ? Math.min(100, urlN) : Math.min(ids.length, CONFIG.defaultCount);
       setTimeout(() => start((u && u.name) || $("student").value || "?", "TEKRAR", n, null, null, null, { ids: ids.slice(0, n) }), 0);
     } else {
       $("accountNote").append(el("p", { class: "notice" }, t("retryNone")));
