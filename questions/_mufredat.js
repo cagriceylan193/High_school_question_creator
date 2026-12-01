@@ -246,6 +246,18 @@ QB.curriculum({
   "fiz9-isi-buz-kismi-erime": 9,
   "fiz9-isi-ocak-tencere-buhar": 9, // "verim" sözcüğü yok: suya geçen pay yüzde olarak verilir
   "fiz9-isi-kalorimetre-ozisi": 9,
+  // --- Optik (questions/fizik-optik-abc.js) ---
+  "fiz11-ayna-gorus-alani": 11,
+  "fiz11-gorunur-derinlik-siralama": 11,
+  "fiz11-sinir-acisi-yargi": 11,
+  "fiz11-mercek-perde-odak": 11,
+  "yazili-prizma-tam-yansima": 11,
+  // --- Elektrostatik, Coulomb ve elektriklenme (questions/fizik-elektrostatik-abc.js) ---
+  "fiz11-coulomb-dogrusal-bileske": 11,
+  "fiz11-coulomb-ip-denge": 11,
+  "fiz10-elektroskop-topraklama-yargi": 0, // elektriklenme Maarif programında yok (TYT)
+  "fiz10-kure-ardisik-yaricap-siralama": 11, // çözüm q ∝ r (eşit potansiyel) gerekçesi kullanır: 11. sınıf elektrik ünitesi
+  "yazili-coulomb-dokunma": 11,
   // --- Düzgün çembersel hareket, ek (questions/fizik-cembersel-abc.js) ---
   "fiz11-cembersel-konik-sarkac": 11,
   "fiz11-cembersel-dusey-enerji": 11,
@@ -270,4 +282,10 @@ QB.curriculum({
   "fiz11-bagil-yagmur-semsiye-yargi": 0,
   "fiz11-bagil-hiz-araclar-siralama": 0,
   "yazili-vektor-lamba-uc-kuvvet": 12, // iki ipte denge: fiz11-vektor-iki-ip-denge ile aynı (FİZ.12.1.2 denge)
+  // --- Dalgalar, çeşitlendirilmiş (questions/fizik-dalga-abc.js) ---
+  "fiz10-dalga-ip-makara-dalgaboyu": 10,             // FİZ.10.4.4 yayılma süratini etkileyen etmenler
+  "fiz10-dalga-su-derinlik-sekil": 10,               // FİZ.10.4.5 su dalgalarında kırılma (derinlik)
+  "fiz10-dalga-ip-ek-yansima-yargi": 10,             // FİZ.10.4.4 ipte hız; ek noktasında yansıma/iletim
+  "fiz10-dalga-hiz-dalgaboyu-periyot-degisim": 10,   // FİZ.10.4.2 / 10.4.4 temel kavramlar, hız–ortam
+  "yazili-dalga-girisim-cift-kaynak": 12,            // FİZ.12.3.2 dairesel su dalgalarında girişim
 });
