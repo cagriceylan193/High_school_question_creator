@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <!-- Tema seçimi (Sistem / Açık / Koyu) boyamadan önce uygulansın: titreme olmasın -->
+  <script>try{var t=localStorage.getItem("qb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <title>Gizlilik · Soru Üreteci</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Yazı tipi sayfanın görünmesini bekletmesin (okul ağında Google engelliyse de sayfa hemen açılır) -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap"></noscript>
+  <!-- El yazısı yazı tipleri yerelde (fonts/, SIL OFL); Google Fonts'a bağlı değil -->
+  <link rel="preload" href="fonts/kalam-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/caveat-brush-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -29,6 +30,7 @@
   <script src="engine.js"></script>
   <script src="account.js"></script>
   <script src="ui.js"></script>
+  <script src="feedback.js"></script>
   <script>
     (function () {
       const C = QB_CONFIG;
@@ -43,6 +45,7 @@
         document.getElementById("pBody").innerHTML = P.body.replace(/\{owner\}/g, owner).replace(/\{contact\}/g, contact);
         // Asistan adresi boşken (asistan sitede yokken) asistan bölümü gösterilmez
         if (!(C.assistant && C.assistant.endpoint)) document.querySelectorAll('#pBody [data-needs="assistant"]').forEach((x) => x.remove());
+        if (!(globalThis.QBF && QBF.enabled())) document.querySelectorAll('#pBody [data-needs="feedback"]').forEach((x) => x.remove());
       }
       UI.onLang(render);
       render();

@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <!-- Tema seçimi (Sistem / Açık / Koyu) boyamadan önce uygulansın: titreme olmasın -->
+  <script>try{var t=localStorage.getItem("qb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <title>Sanal laboratuvar · Soru Üreteci</title>
   <meta name="description" content="Fizik I (Mekanik) laboratuvar deneylerinin gerçekçi simülasyonları: ölçümleri oku, tabloyu doldur, grafiği çiz, sonucu hata payıyla bul.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Yazı tipi sayfanın görünmesini bekletmesin (okul ağında Google engelliyse de sayfa hemen açılır) -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap"></noscript>
+  <!-- El yazısı yazı tipleri yerelde (fonts/, SIL OFL); Google Fonts'a bağlı değil -->
+  <link rel="preload" href="fonts/kalam-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/caveat-brush-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="lab/lab.css">
 </head>
@@ -27,6 +28,7 @@
   <script src="engine.js"></script>
   <script src="account.js"></script>
   <script src="ui.js"></script>
+  <script src="feedback.js"></script>
   <script src="pdf.js"></script>
   <script src="lab/core.js"></script>
   <script src="lab/draw.js"></script>

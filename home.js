@@ -53,8 +53,20 @@
     }
   }
 
+  // Başlığın ikinci yarısı (virgülden sonrası) tahtada vurgu rengiyle ve altı çizili yazılır.
+  function accentTitle() {
+    const h = document.querySelector(".hero .display");
+    if (!h) return;
+    const txt = h.textContent;
+    const i = txt.indexOf(",");
+    if (i < 0 || i === txt.length - 1) return;
+    h.textContent = txt.slice(0, i + 1) + " ";
+    h.append(el("em", {}, txt.slice(i + 1).trim()));
+  }
+
   $("demoReroll").addEventListener("click", () => { turn++; renderDemo(); });
-  UI.onLang(() => { renderDemo(); renderTopics(); });
+  UI.onLang(() => { accentTitle(); renderDemo(); renderTopics(); });
+  accentTitle();
   renderDemo();
   renderTopics();
 })();

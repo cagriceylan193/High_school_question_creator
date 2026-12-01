@@ -184,6 +184,34 @@ Açık uçlu sorular MEB'in yazılı örnek kitapçıklarındaki biçimdedir: ba
 
 PDF'ler [pdfmake](https://github.com/bpampuch/pdfmake) 0.2.7 ile tarayıcıda oluşturulur (MIT lisansı, Roboto fontu Apache 2.0). Kütüphane `vendor/pdfmake/` klasöründedir ve yalnızca ilk “PDF indir” tıklamasında yüklenir; internet bağlantısı veya CDN gerekmez. Şekiller PDF'te vektördür, metin seçilebilir.
 
+## Beta geri bildirimi (Google Form)
+
+Menüde logonun yanında her zaman küçük bir **Beta** etiketi görünür. `config.js` → `feedback` doldurulursa
+her sayfanın köşesinde **Geri bildirim** düğmesi (telefonda sayfanın sonunda) ve sınav kontrol edildikten
+sonra **Bu sınav nasıldı?** bağlantısı çıkar. Panel 1–5 puan, en fazla 500 karakterlik yorum ve isteğe bağlı
+takma ad ister; bağlam (sayfa, sınıf, konu, dil, tema; sınav sayfasında sınav kodu ve soru numarası) otomatik
+eklenir. Öğrencinin adı, e-postası veya IP'si gönderilmez. Aynı tarayıcıdan 20 saniyede en fazla bir gönderim yapılır.
+
+Kurulum:
+
+1. Google Formlar'da yeni bir form aç ve **4 "Kısa yanıt" sorusu** ekle: `Puan`, `Yorum`, `Takma ad`, `Bağlam`
+   (hiçbirini "zorunlu" yapma; Ayarlar → Yanıtlar → "E-posta adreslerini topla" **kapalı** kalsın).
+2. Sağ üstteki ⋮ menüsünden **Önceden doldurulmuş bağlantı al**'ı seç, her alana bir şey yaz (ör. 1, 2, 3, 4)
+   ve **Bağlantı al → Bağlantıyı kopyala** de. Bağlantı şöyle görünür:
+   `https://docs.google.com/forms/d/e/1FAIpQL…/viewform?usp=pp_url&entry.111=1&entry.222=2&entry.333=3&entry.444=4`
+3. `config.js`'e yaz: `viewform?…` yerine `formResponse`, alan adları sırasıyla `entry.NNN`:
+
+```js
+feedback: {
+  formAction: "https://docs.google.com/forms/d/e/1FAIpQL…/formResponse",
+  fields: { puan: "entry.111", yorum: "entry.222", ad: "entry.333", baglam: "entry.444" },
+},
+```
+
+Gönderim `fetch(formAction, { method: "POST", mode: "no-cors" })` ile yapılır; Google'ın yanıtı okunamadığı için
+ağ hatası yoksa "Teşekkürler!" gösterilir. Yanıtları formun **Yanıtlar** sekmesinde (ya da bağlı E-Tablo'da) görürsün.
+`formAction` boşken düğme ve bağlantı görünmez, gizlilik metnindeki geri bildirim bölümü de gizlenir.
+
 ## İnternette yayınlama (GitHub Pages, ücretsiz)
 
 1. GitHub'da depo sayfasında **Settings → Pages** bölümüne gidin.

@@ -237,9 +237,10 @@
     accent: "#2356c4", ok: "#1b7343", bad: "#b3312a", warn: "#a8640a", grid: "#e6ebf1",
     wallTop: "#f4f6f9", wallBottom: "#e4e9ef", string: "#3b4148", series: ["#2356c4", "#c2410c", "#1b7343", "#7c3aed", "#b3312a"],
   };
+  let PRINTING = false;
   function theme() {
     if (THEME) return THEME;
-    if (typeof document === "undefined") return LIGHT;
+    if (typeof document === "undefined" || PRINTING) return LIGHT;
     const cs = getComputedStyle(document.documentElement);
     const v = (n, d) => (cs.getPropertyValue(n) || "").trim() || d;
     const t = document.documentElement.dataset.theme;
@@ -248,16 +249,39 @@
       dark, ink: v("--ink", LIGHT.ink), muted: v("--muted", LIGHT.muted), line: v("--line", LIGHT.line),
       surface: v("--surface", LIGHT.surface), bg: v("--bg", LIGHT.bg), accent: v("--accent", LIGHT.accent),
       ok: v("--ok", LIGHT.ok), bad: v("--bad", LIGHT.bad), warn: v("--warn", LIGHT.warn),
-      grid: dark ? "#25303c" : "#e6ebf1",
-      wallTop: dark ? "#1c2530" : "#f4f6f9", wallBottom: dark ? "#141b23" : "#e4e9ef",
-      string: dark ? "#d9dee4" : "#3b4148",
-      series: dark ? ["#79a3ff", "#ff9a5c", "#5fcf8f", "#b794ff", "#ff8a7e"] : LIGHT.series,
+      // Kara tahta (koyu): tebeşir renkleri; beyaz tahta (açık): kalem renkleri
+      grid: dark ? "#2f4a3b" : "#e3e6e2",
+      wallTop: dark ? "#22382d" : "#f9faf8", wallBottom: dark ? "#1a2b22" : "#eceee9",
+      string: dark ? "#f2f0e6" : "#2b2f33",
+      series: dark ? ["#f6d76b", "#f7a8b8", "#b6e6a3", "#a9d8f0", "#f6c08a"] : ["#1747a6", "#c3221f", "#17703a", "#7c3aed", "#b45309"],
     };
     return THEME;
   }
-  if (typeof matchMedia === "function") {
-    try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { THEME = null; }); } catch { /* eski tarayıcı */ }
+  // Tema değişince (sistem tercihi ya da menüdeki düğme) renkleri yeniden oku; sahneler her karede
+  // çizildiği için kendiliğinden yenilenir, grafikler ise burada yeniden çizdirilir.
+  const CHARTS = new Set();
+  const STAGES = new Set();
+  function themeChanged(sync) {
+    THEME = null;
+    for (const c of CHARTS) {
+      const n = c.cv || c.el;
+      if (n && !n.isConnected) continue;
+      try { if (sync === true || !c.schedule) c.update ? c.update() : c.draw(); else c.schedule(); } catch { /* yok say */ }
+    }
+    for (const st of STAGES) {
+      if (!st.el.isConnected) continue;
+      try { st.render(); } catch { /* yok say */ }
+    }
   }
+  // Yazdırma her zaman açık renkte: yazdırmadan hemen önce tuvalleri açık paletle yeniden çiz
+  if (typeof window !== "undefined" && window.addEventListener) {
+    window.addEventListener("beforeprint", () => { PRINTING = true; themeChanged(true); });
+    window.addEventListener("afterprint", () => { PRINTING = false; themeChanged(true); });
+  }
+  if (typeof matchMedia === "function") {
+    try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeChanged); } catch { /* eski tarayıcı */ }
+  }
+  if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("qb-theme", themeChanged);
 
   // ---------------------------------------------------------------------------
   // Küçük DOM yardımcıları
@@ -449,6 +473,9 @@
       },
     };
     S.stage = stage;
+    STAGES.add(stage);
+    const destroy = stage.destroy;
+    stage.destroy = () => { STAGES.delete(stage); destroy(); };
     return stage;
   }
 
@@ -812,6 +839,7 @@
       this.fitType = ctx.store.fits[def.id] || def.fit || "line";
       this.hy = ctx.store.hline[def.id] ?? null;
       this.el = null;
+      CHARTS.add(this);
     }
     series() {
       const d = this.def;
@@ -864,7 +892,7 @@
       const d = this.def;
       const L = 64, R = 16, T = 16, B = 50;
       const pw = W - L - R, ph = H - T - B;
-      c.font = "13px Lexend, system-ui, sans-serif";
+      c.font = "13px Kalam, system-ui, sans-serif";
       if (!all.length) {
         c.fillStyle = pal.muted;
         c.textAlign = "center";
@@ -980,7 +1008,7 @@
       c.restore();
       // açıklama
       if (ser.length > 1) {
-        c.font = "12px Lexend, system-ui, sans-serif";
+        c.font = "12px Kalam, system-ui, sans-serif";
         c.textAlign = "left";
         c.textBaseline = "middle";
         let y = T + 12;
@@ -1103,6 +1131,7 @@
   class LogChart {
     constructor(o) {
       this.o = o;
+      CHARTS.add(this);
       this.data = (o.series || [{}]).map(() => ({ x: [], y: [] }));
       this.sel = null;
       this.cross = null;
@@ -1192,7 +1221,7 @@
       const X = (x) => L + ((x - x0) / (x1 - x0)) * pw;
       const Y = (y) => T + ph - ((y - yr.min) / (yr.max - yr.min)) * ph;
       this.map = { L, pw, x0, x1 };
-      c.font = "12px Lexend, system-ui, sans-serif";
+      c.font = "12px Kalam, system-ui, sans-serif";
       c.strokeStyle = pal.grid;
       c.lineWidth = 1;
       c.beginPath();

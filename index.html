@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <!-- Tema seçimi (Sistem / Açık / Koyu) boyamadan önce uygulansın: titreme olmasın -->
+  <script>try{var t=localStorage.getItem("qb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <title>Soru Üreteci · Lise Fizik</title>
   <meta name="description" content="Lise öğrencileri için kişiye özel fizik soruları: kalıp aynı, sayılar farklı. Türkçe, İngilizce, Almanca.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Yazı tipi sayfanın görünmesini bekletmesin (okul ağında Google engelliyse de sayfa hemen açılır) -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap"></noscript>
+  <!-- El yazısı yazı tipleri yerelde (fonts/, SIL OFL); Google Fonts'a bağlı değil -->
+  <link rel="preload" href="fonts/kalam-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/caveat-brush-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -39,6 +40,16 @@
         </div>
       </div>
     </section>
+
+    <!-- Tahtadaki formül karalamaları: yalnız süs, ekran okuyucudan gizli -->
+    <div class="scribbles" aria-hidden="true">
+      <span class="f1">d = m / V</span>
+      <span class="f2">n₁·sin θ₁ = n₂·sin θ₂</span>
+      <span class="f3">F = m·a &nbsp; v = λ·f</span>
+      <span class="f4">Δx = v₀t + ½at²</span>
+      <span class="f5">E = ½mv² ✓</span>
+      <svg viewBox="0 0 150 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M10 110 L140 110 L140 40 Z"/><rect x="78" y="58" width="26" height="22" transform="rotate(-28 91 69)"/><path d="M92 62 L70 34 M70 34 l2 10 M70 34 l9 4" stroke="var(--hi)"/><path d="M118 110 a22 22 0 0 1 4 -14"/></svg>
+    </div>
 
     <section class="band" id="nasil">
       <div class="band-inner">
@@ -106,6 +117,7 @@
   <script src="questions/cozumler.js"></script>
   <script src="account.js"></script>
   <script src="ui.js"></script>
+  <script src="feedback.js"></script>
   <script src="home.js"></script>
 </body>
 </html>

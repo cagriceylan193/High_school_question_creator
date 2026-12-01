@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Soru Üreteci">
+  <!-- Üst üste üç kâğıt. Koyu temalı tarayıcı sekmesinde öndeki lacivert kart zeminde kaybolmasın diye
+       hafif açık lacivert ve ince açık çerçeve alır; şekil ve renkler aynı kalır. -->
+  <style>
+    .front { fill: #1f2a44; }
+    @media (prefers-color-scheme: dark) { .front { fill: #2b3a5c; stroke: #e4eaf1; stroke-opacity: .35; stroke-width: 1.2; } }
+  </style>
+  <rect x="18" y="4" width="40" height="46" rx="7" fill="#ffb4a2"/>
+  <rect x="12" y="10" width="40" height="46" rx="7" fill="#ff7a59"/>
+  <rect class="front" x="6" y="16" width="40" height="44" rx="7" fill="#1f2a44"/>
+  <text x="26" y="46" font-family="Georgia,'Times New Roman',serif" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">?</text>
+  <circle cx="37" cy="25" r="3" fill="#ffd166"/>
+</svg>
