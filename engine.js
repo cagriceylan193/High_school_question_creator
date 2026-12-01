@@ -925,13 +925,18 @@
   function practiceStats(history) {
     const st = {};
     const list = (history || []).slice().sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")));
-    for (const a of list) (a.ids || []).forEach((id, i) => {
-      const s = (st[id] = st[id] || { seen: 0, wrong: 0, open: false });
-      s.seen++;
-      const ok = !!(a.ok && a.ok[i]);
-      if (!ok) s.wrong++;
-      s.open = !ok;
-    });
+    for (const a of list) {
+      // Aynı kalıp bir sınavda birden çok kez geçebilir: biri bile yanlışsa düzeltilmemiş sayılır
+      const allOk = {};
+      (a.ids || []).forEach((id, i) => {
+        const s = (st[id] = st[id] || { seen: 0, wrong: 0, open: false });
+        s.seen++;
+        const ok = !!(a.ok && a.ok[i]);
+        if (!ok) s.wrong++;
+        allOk[id] = (allOk[id] ?? true) && ok;
+      });
+      for (const id of Object.keys(allOk)) st[id].open = !allOk[id];
+    }
     return st;
   }
   // Düzeltilmemiş yanlış kalıplar (en çok yanlış yapılan önce)

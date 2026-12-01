@@ -78,6 +78,15 @@ function run(QB) {
     if (r.map((i) => i.tpl.id).sort().join() !== ids.slice().sort().join()) errors.push("tekrar: yanlış kalıplar sınavda yok");
   }
 
+  // Aynı kalıp bir sınavda iki kez: biri yanlışsa "yanlışlarım" listesinde kalmalı
+  {
+    const id = QB.active()[0].id;
+    const st1 = QB.practiceStats([{ at: "1", ids: [id, id], ok: [false, true] }]);
+    if (!st1[id].open || st1[id].seen !== 2 || st1[id].wrong !== 1) errors.push("practiceStats: tekrar eden kalıbın yanlışı kayboldu");
+    const st2 = QB.practiceStats([{ at: "1", ids: [id, id], ok: [false, true] }, { at: "2", ids: [id], ok: [true] }]);
+    if (st2[id].open) errors.push("practiceStats: sonradan düzeltilen kalıp hâlâ açık");
+  }
+
   // Eski kayıtlar: tek kullanımlık kalıplar generate(tpl, seed) ile aynı
   {
     const t = QB.active().slice(0, 5);
