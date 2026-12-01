@@ -82,6 +82,18 @@
     if (!current) return;
     const lang = UI.lang;
     const n = Math.max(...current.rows.map((r) => r.items.length));
+    // Seçime uyan soru yoksa ya da farklı kalıp sayısı istenenden azsa açıkça söyle
+    const info = current.rows[0].items.info;
+    if (!n) {
+      out.append(el("p", { class: "notice", role: "alert" }, t("noMatch")));
+      ["shareBox", "printKey", "printSheets", "pdfSheets", "pdfKeyWrap"].forEach((id) => { $(id).hidden = true; });
+      return;
+    }
+    if (info && (info.repeated || n < info.requested)) {
+      out.append(el("p", { class: "notice small", role: "status" }, n < info.requested
+        ? t("fewTemplates", { d: info.distinct, k: n, n: info.requested })
+        : t("repeatTemplates", { d: info.distinct, n: info.requested })));
+    }
 
     const head = el("tr", {}, el("th", {}, t("studentCol")));
     for (let i = 0; i < n; i++) head.append(el("th", {}, String(i + 1)));

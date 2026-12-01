@@ -166,6 +166,14 @@ let accSummary = "";
   accSummary = acc.summary;
 }
 
+// 6c) Soru sayısı: istenen sayıda soru ya da açık mesaj; tutarlılık (ayrıntı: tools/sayim.js)
+let countSummary = "";
+{
+  const cnt = require("./sayim.js").run(QB);
+  errors.push(...cnt.errors);
+  countSummary = cnt.summary;
+}
+
 // 7) Sanal laboratuvar: deney metinleri her dilde, sayfada yüklü, fizik doğrulama testleri geçiyor.
 let labSummary = "";
 {
@@ -230,6 +238,7 @@ let labSummary = "";
 console.log(`${QB.templates.length} şablon (${QB.active().length} tanesi sitede açık), ${qFiles.length} soru dosyası, diller: ${QB.LANGS.join(", ")}`);
 console.log(labSummary);
 console.log(accSummary);
+console.log(countSummary);
 const act = QB.active();
 const byLevel = [1, 2, 3].map((lv) => act.filter((t) => QB.levelOf(t) === lv).length);
 const byKind = {};

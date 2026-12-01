@@ -987,11 +987,71 @@
       pool = pool.map((t, i) => [t, i]).sort((a, b) => (seen[a[0].id] || 0) - (seen[b[0].id] || 0) || a[1] - b[1]).map((x) => x[0]);
     }
     if (count) pool = pool.slice(0, count);
+    // Havuz istenen sayıdan küçükse aynı kalıplar farklı sayılarla (farklı tohumla) tekrar
+    // kullanılır: [şablon, kaçıncı kullanım]. İlk kullanım (0) her zaman eski tohumu kullanır.
+    let slots = pool.map((t) => [t, 0]);
+    const cache = new Map();
+    const variant = (tpl, k) => {
+      if (!cache.has(tpl.id)) cache.set(tpl.id, variantMaker(tpl, seed));
+      return cache.get(tpl.id)(k);
+    };
+    if (count && pool.length && pool.length < count) {
+      const used = new Map(pool.map((t) => [t.id, 0]));
+      let live = pool.filter((t) => { try { variant(t, 0); return true; } catch { return false; } });
+      while (slots.length < count && live.length) {
+        live = live.filter((t) => {
+          if (slots.length >= count) return true;
+          const k = used.get(t.id) + 1;
+          try { variant(t, k); } catch { return false; } // bu kalıptan farklı soru kalmadı
+          used.set(t.id, k);
+          slots.push([t, k]);
+          return true;
+        });
+      }
+    }
     // Kolaydan zora doğru sırala (aynı seviyede seçim sırası korunur).
-    pool = pool.map((t, i) => [t, i]).sort((a, b) => levelOf(a[0]) - levelOf(b[0]) || a[1] - b[1]).map((x) => x[0]);
-    return pool.map((tpl) => {
-      try { return generate(tpl, seed); }
+    slots = slots.map((s, i) => [s, i]).sort((a, b) => levelOf(a[0][0]) - levelOf(b[0][0]) || a[1] - b[1]).map((x) => x[0]);
+    const items = slots.map(([tpl, k]) => {
+      try { return variant(tpl, k); }
       catch (e) { return { tpl, seed, error: e.message }; }
+    });
+    // Arayüz için: kaç soru istendi, kaç farklı kalıp vardı (JSON'a girmez)
+    items.info = { requested: count || pool.length, distinct: pool.length, repeated: slots.length > pool.length };
+    return items;
+  }
+
+  // Aynı kalıbın k. farklı sürümü (k = 0 → generate(tpl, seed), eski sınavlarla aynı).
+  // Sonrakiler seed~1, seed~2 … tohumlarıyla, metni öncekilerden farklı olanlar arasından seçilir;
+  // böylece aynı (şablon, tohum, k) her zaman aynı soruyu verir (öğretmen anahtarı, Hesabım).
+  const VARIANT_TRIES = 40;
+  function variantMaker(tpl, seed) {
+    const list = [], keys = new Set();
+    let j = 0, misses = 0;
+    return function (k) {
+      while (list.length <= k) {
+        if (misses >= VARIANT_TRIES) throw new Error(`'${tpl.id}' kalıbından ${list.length} farklı soru üretilebiliyor`);
+        const inst = generate(tpl, j === 0 ? seed : seed + "~" + j);
+        j++;
+        const key = render(inst, "tr") + "|" + JSON.stringify(inst.answer);
+        if (keys.has(key)) { misses++; continue; }
+        keys.add(key);
+        misses = 0;
+        list.push(inst);
+      }
+      return list[k];
+    };
+  }
+  // Kayıtlı bir sınavı (ids + tohum) yeniden üretir; aynı kalıp birden çok kez geçiyorsa sırasıyla
+  // 0., 1., 2. sürümü verir (buildExam ile aynı sonuç).
+  function rebuildExam(ids, seed, find) {
+    const makers = new Map(), seenCount = new Map();
+    return ids.map((id) => {
+      const tpl = find(id);
+      if (!tpl) return { tpl: { id }, missing: true };
+      const k = seenCount.get(id) || 0;
+      seenCount.set(id, k + 1);
+      if (!makers.has(id)) makers.set(id, variantMaker(tpl, seed));
+      try { return makers.get(id)(k); } catch (e) { return { tpl, error: e.message }; }
     });
   }
 
@@ -1074,6 +1134,7 @@
     practiceStats,
     mistakeIds,
     buildExam,
+    rebuildExam,
     GROUPS,
     CURRICULUM,
     curriculum,

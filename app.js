@@ -66,7 +66,8 @@
     const u = QBA.current();
     const ids = u ? QB.mistakeIds(u.history, wantedTopics) : [];
     if (ids.length) {
-      const n = Math.min(ids.length, Number(p.get("n")) || CONFIG.defaultCount);
+      // n verilmişse o kadar soru (yanlış sayısı azsa aynı kalıplar yeni sayılarla), yoksa en çok 10
+      const n = Math.min(100, Number(p.get("n")) || Math.min(ids.length, CONFIG.defaultCount));
       setTimeout(() => start((u && u.name) || $("student").value || "?", "TEKRAR", n, null, null, null, { ids: ids.slice(0, n) }), 0);
     } else {
       $("accountNote").append(el("p", { class: "notice" }, t("retryNone")));
@@ -127,12 +128,41 @@
       if (n) seedCode = code + "#" + n;
     }
     const items = QB.buildExam({ student, code: seedCode, count, topics, levels, formats, seen, ids: opt.ids, group: opt.group });
+    // Seçime uyan hiç soru yoksa boş sınav açma; formda açıkça söyle.
+    noMatchNote().hidden = items.length > 0;
+    if (!items.length) { noMatchNote().scrollIntoView({ block: "nearest" }); return; }
     markSeen(items);
-    exam = { student, code, seedCode, count, topics, levels, formats, group: opt.group || "", items, responses: items.map(() => null), checked: false, savedId: null, retry: !!opt.ids };
+    exam = { student, code, seedCode, count, topics, levels, formats, group: opt.group || "", items, info: items.info, responses: items.map(() => null), checked: false, savedId: null, retry: !!opt.ids };
     $("start").hidden = true;
     $("exam").hidden = false;
     renderExam();
     window.scrollTo(0, 0);
+  }
+
+  function noMatchNote() {
+    let n = $("noMatchNote");
+    if (!n) {
+      n = el("p", { class: "notice", id: "noMatchNote", role: "alert" });
+      n.hidden = true;
+      $("startForm").after(n);
+    }
+    n.textContent = t("noMatch");
+    return n;
+  }
+  // İstenen sayıda farklı kalıp yoksa: kaç kalıp olduğunu ve ne yapıldığını söyle (sessizce eksik verme)
+  function renderCountNote() {
+    let box = $("countNote");
+    if (!box) {
+      box = el("p", { class: "notice small", id: "countNote", role: "status" });
+      $("questions").before(box);
+    }
+    const info = exam && exam.info;
+    const k = exam ? exam.items.length : 0;
+    box.hidden = !(info && (info.repeated || k < info.requested));
+    if (box.hidden) return;
+    box.textContent = k < info.requested
+      ? t("fewTemplates", { d: info.distinct, k, n: info.requested })
+      : t("repeatTemplates", { d: info.distinct, n: info.requested });
   }
 
   $("newExam").addEventListener("click", () => {
@@ -149,6 +179,7 @@
     // İpucu: yanlışları tekrar · yazılacak cevap varsa ondalık/kesir · yalnız şıklıysa işaretle
     const typed = exam.items.some((i) => !i.error && !i.choices);
     $("examHint").textContent = exam.retry ? t("retryHint") : t(typed ? "answerHint" : "answerHintMc");
+    renderCountNote();
     const list = $("questions");
     list.innerHTML = "";
     // Yalnız açık uçlu sorulardan oluşan sınav: MEB yazılısı gibi toplam 100 puan
@@ -283,7 +314,7 @@
     filename: `${QBPDF.slug(exam.student)}_${QBPDF.slug(exam.code)}.pdf`,
   }), $("pdfStatus"));
 
-  UI.onLang(() => { renderTopics(); renderAccountNote(); renderExam(); });
+  UI.onLang(() => { renderTopics(); renderAccountNote(); renderExam(); if ($("noMatchNote")) noMatchNote(); });
 
   // Bulut hesabıyla giriş yapılmışsa oturumu doğrula ve bekleyen sınavları gönder
   if (QBA.isCloud() && QBC.state.available) {

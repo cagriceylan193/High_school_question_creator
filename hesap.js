@@ -251,12 +251,10 @@
   }
 
   // Kayıttan soruları yeniden üret (aynı tohum → aynı sayılar)
+  // (aynı kalıp birden çok kez geçiyorsa sonraki geçişler buildExam'deki gibi farklı sayılarla)
   function rebuild(att) {
-    return att.ids.map((id) => {
-      const tpl = QB.templates.find((x) => x.id === id);
-      if (!tpl) return { tpl: { id }, error: t("accRemoved") };
-      try { return QB.generate(tpl, att.seed); } catch (e) { return { tpl, error: e.message }; }
-    });
+    return QB.rebuildExam(att.ids, att.seed, (id) => QB.templates.find((x) => x.id === id))
+      .map((inst) => (inst.missing ? { tpl: inst.tpl, error: t("accRemoved") } : inst));
   }
 
   function confirmButton(label, onConfirm, cls) {
