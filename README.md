@@ -23,6 +23,8 @@ Lise öğrencileri için **kişiye özel soru** üreten, tarayıcıda çalışan
 
 Kendi başına çalışırken her yeni sınav kodu yeni sayılar demektir. “Daha önce çözdüğüm soru kalıplarını tekrar verme” seçiliyse aynı kodla bile farklı kalıplar gelir (öğretmen bağlantısıyla açınca bu seçenek kapalı başlar ki sorular öğretmenin cevap anahtarıyla aynı olsun).
 
+Seçilen konu/zorluk/biçimde istenenden az soru kalıbı varsa aynı kalıplar farklı sayılarla tekrar kullanılır ve sayfa bunu bir notla söyler; kalıplardan farklı soru da kalmazsa “Bu seçimde yalnız N farklı soru kalıbı var” mesajı çıkar. Hiç soru yoksa sınav açılmaz, seçimi genişletmeniz istenir.
+
 ### Öğretmen
 
 1. **Öğretmen** sayfasında sınıfı, sınav kodunu, soru sayısını (ve istersen konu, zorluk, biçim) seç; öğrenci adlarını her satıra bir ad gelecek şekilde yapıştır.
