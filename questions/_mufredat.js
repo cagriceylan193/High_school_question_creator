@@ -324,4 +324,40 @@ QB.curriculum({
   "fiz9-bilim-nicelik-birim-yargi": 9,               // FİZ.9.2.1 temel/türetilmiş, FİZ.9.2.2 skaler/vektörel
   "fiz9-bilim-birim-donusum-siralama": 9,            // FİZ.9.2.1 birim dönüşümü
   "yazili-bilim-degisken-alt-dal": 9,                // FİZ.9.1.2 alt dallar; bilimsel yöntemde değişkenler
+  // --- Kütle çekim, çeşitlendirme (questions/fizik-kutlecekim-gel.js); kütle çekim Maarif programında yok (AYT) ---
+  "fiz12-kutle-cekim-gezegen-dusey-atis": 0,
+  "fiz12-kutle-cekim-g-r-grafik": 0,
+  "fiz12-kutle-cekim-iki-uydu-yargi": 0,
+  "fiz12-kutle-cekim-robot-agirlik-siralama": 0,
+  "yazili-kutle-cekim-uydu-yorunge": 0,
+  // --- Basit harmonik hareket, çeşitlendirme (questions/fizik-bhh-gel.js); BHH Maarif programında yok (AYT) ---
+  "fiz12-bhh-ilk-hiz-genlik-vmaks": 0,
+  "fiz12-bhh-xt-grafik-vmaks-amaks": 0,
+  "fiz12-bhh-sarkac-boy-kutle-asansor-yargi": 0,
+  "fiz12-bhh-yay-sarkac-periyot-siralama": 0,
+  "yazili-bhh-dusey-yay-ay": 0,
+  // --- Atom fiziği, çeşitlendirme (questions/fizik-atom-gel.js); yarı ömür programda yok ---
+  "fiz12-atom-hidrojen-foton-fotoelektrik": 12,           // FİZ.12.4.2 fotoelektrik + FİZ.12.4.7 atom
+  "fiz12-atom-yari-omur-grafik": 0,
+  "fiz12-atom-foton-elektron-uyarma-yargi": 12,           // FİZ.12.4.7 modern atom teorisi
+  "fiz12-atom-hidrojen-gecis-dalgaboyu-siralama": 12,     // FİZ.12.4.7
+  "yazili-atom-enerji-duzeyleri": 12,                     // FİZ.12.4.7
+  // --- Modern fizik, çeşitlendirme (questions/fizik-modern-gel.js) ---
+  "fiz12-modern-dalgaboyu-durdurma-gerilimi": 12,      // FİZ.12.4.2
+  "fiz12-modern-fotosel-iv-grafik-dalgaboyu": 12,      // FİZ.12.4.2
+  "fiz12-modern-fotoelektrik-siddet-esik-yargi": 12,   // FİZ.12.4.2
+  "fiz12-modern-durdurma-gerilimi-siralama": 12,       // FİZ.12.4.2
+  "yazili-modern-fotoselli-kapi": 12,                  // FİZ.12.4.3 fotoelektrik uygulamaları
+  // --- Tork ve denge, çeşitlendirme (questions/fizik-tork-gel.js) ---
+  "fiz12-tork-menteseli-cubuk-egik-ip": 12,         // FİZ.12.1.1 / 12.1.2
+  "fiz12-tork-delikli-levha-kutle-merkezi": 12,     // FİZ.12.1.2 kütle merkezi
+  "fiz12-tork-asili-cubuk-yargi": 12,               // FİZ.12.1.2 denge
+  "fiz12-tork-tahta-tasma-siralama": 12,            // FİZ.12.1.2 denge
+  "yazili-tork-el-arabasi": 12,                     // FİZ.12.1.1 tork
+  // --- Manyetizma ve indüksiyon, çeşitlendirme (questions/fizik-manyetizma-gel.js) ---
+  "fiz11-manyetizma-makara-icinde-tel-kuvvet": 11,         // FİZ.11.2.6 + FİZ.11.2.8
+  "fiz11-manyetizma-iki-tel-bileske-alan": 11,             // FİZ.11.2.5
+  "fiz11-manyetizma-faraday-lenz-yargi": 11,               // FİZ.11.2.11
+  "fiz11-manyetizma-tel-kuvvet-siralama": 11,              // FİZ.11.2.8
+  "yazili-manyetizma-iletim-hatti-transformator": 11,      // FİZ.11.2.13
 });
