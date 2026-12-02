@@ -312,4 +312,10 @@ QB.curriculum({
   "fiz12-bhh-sarkac-boy-kutle-asansor-yargi": 0,
   "fiz12-bhh-yay-sarkac-periyot-siralama": 0,
   "yazili-bhh-dusey-yay-ay": 0,
+  // --- Atom fiziği, çeşitlendirme (questions/fizik-atom-gel.js); yarı ömür programda yok ---
+  "fiz12-atom-hidrojen-foton-fotoelektrik": 12,           // FİZ.12.4.2 fotoelektrik + FİZ.12.4.7 atom
+  "fiz12-atom-yari-omur-grafik": 0,
+  "fiz12-atom-foton-elektron-uyarma-yargi": 12,           // FİZ.12.4.7 modern atom teorisi
+  "fiz12-atom-hidrojen-gecis-dalgaboyu-siralama": 12,     // FİZ.12.4.7
+  "yazili-atom-enerji-duzeyleri": 12,                     // FİZ.12.4.7
 });

@@ -761,6 +761,40 @@ const SOLVERS = {
     1: (s) => 2 * 3 * Math.sqrt(s.m / ((s.m * G) / (s.x0 / 100))),
     2: (s) => (s.A / 100) * Math.sqrt(((s.m * G) / (s.x0 / 100)) / s.m),
   } },
+  // --- atom fiziği, çeşitlendirme (fizik-atom-gel.js): düzey enerjileri tablosu, üstel bozunma, çift sayımı ---
+  "fiz12-atom-hidrojen-foton-fotoelektrik": (s) => {
+    const En = (n) => -13.6 / (n * n);
+    return En(s.a) - En(s.b) - s.W;
+  },
+  "fiz12-atom-yari-omur-grafik": (s) => {
+    // grafikteki noktadan yarı ömür: m = N0·e^(−λt) → λ = ln(N0/Nj)/tj
+    const lam = Math.log(s.N0 / s.Nj) / s.tj;
+    return s.N0 * Math.exp(-lam * s.t2);
+  },
+  "fiz12-atom-foton-elektron-uyarma-yargi": {
+    statements: (s) => {
+      const En = (n) => -13.6 / (n * n), ex = [2, 3, 4, 5, 6, 7].map((n) => En(n) - En(1));
+      // tabloda verilen yuvarlanmış düzey enerjileriyle (−1,51; −0,85; −0,54) karşılaştır
+      const shown = [10.2, 12.09, 12.75, 13.06];
+      const photon = shown.some((x) => Math.abs(x - s.Ef) < 1e-9) || s.Ef >= 13.6;
+      const electron = s.Ee >= Math.min(...ex) - 1e-9;
+      let pairs = 0; for (let u = 2; u <= s.a; u++) for (let l = 1; l < u; l++) pairs++;
+      const shownLines = s.s3 ? (s.a * (s.a - 1)) / 2 : s.a - 1;
+      return [photon && ex.some((x) => Math.abs(x - s.Ef) < 0.02), electron, shownLines === pairs];
+    },
+  },
+  "fiz12-atom-hidrojen-gecis-dalgaboyu-siralama": {
+    order: (s) => {
+      const lam = (u, l) => 1240 / ((-13.6 / (u * u)) - (-13.6 / (l * l)));
+      return { K: lam(s.pKu, s.pKl), L: lam(s.pLu, s.pLl), M: lam(s.pMu, s.pMl) };
+    },
+  },
+  "yazili-atom-enerji-duzeyleri": { parts: {
+    0: (s) => 0 - s.E1,
+    1: (s) => s.E3 - s.E2,
+    2: (s) => 1240 / (s.E3 - s.E2),
+    4: (s) => { const lv = [s.E1, s.E2, s.E3, s.E4]; let n = 1; for (let i = 1; i < 4; i++) if (s.Ee >= lv[i] - s.E1 - 1e-9) n = i + 1; return n; },
+  } },
 };
 
 function run(QB, opts = {}) {
