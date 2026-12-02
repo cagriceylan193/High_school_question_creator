@@ -1184,3 +1184,62 @@ button.linklike:hover { background: none; color: var(--accent-hover); }
   .brand { position: relative; }
   .beta-tag { position: absolute; left: -6px; top: 22px; margin: 0; font-size: 9px; padding: 1px 3px 0; background: var(--bg); }
 }
+
+/* Çalışma kutusu (pad.js): kesikli çerçeve, sağ üstte yuvarlak kalem düğmesi.
+   Geniş ekranda cevap alanının sağında, dar ekranda altında tam genişlik.
+   Boyut: --pad-w / --pad-h (sağ alt tutamaçla değişir). Mürekkep rengi .qpad-area'nın color değeri. */
+.q-work { display: flex; gap: 18px; align-items: stretch; min-width: 0; }
+.q-work > :first-child { flex: 1 1 auto; min-width: 0; }
+.qpad {
+  --pad-pencil: var(--hi);
+  position: relative; flex: 0 0 auto; display: flex; flex-direction: column;
+  width: var(--pad-w, 300px); max-width: calc(100% - 200px); height: var(--pad-h, auto); min-height: 200px;
+  border: 2px dashed var(--line-strong); border-radius: 14px; margin-top: 6px;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.qpad.is-on { border-color: var(--accent); }
+.qpad-bar { flex: 0 0 auto; display: flex; align-items: center; min-height: 48px; padding: 2px 46px 0 6px; }
+.qpad-cap { font-family: var(--hand); font-size: 17px; color: var(--muted); padding-left: 6px; }
+.qpad.is-on .qpad-cap, .qpad:not(.is-on) .qpad-tools { display: none; }
+.qpad-tools { display: flex; gap: 2px; }
+.qpad-area { position: relative; flex: 1 1 auto; min-height: 0; color: var(--ink); border-radius: 0 0 12px 12px; overflow: hidden; }
+.qpad-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.qpad.is-on .qpad-canvas { pointer-events: auto; touch-action: none; cursor: crosshair; }
+.qpad button { box-shadow: none; }
+.qpad-tool {
+  width: 44px; height: 44px; min-height: 44px; padding: 0; display: inline-grid; place-items: center;
+  border: 1.5px solid transparent; background: transparent; color: var(--ink); border-radius: 10px;
+}
+.qpad-tool svg { width: 22px; height: 22px; }
+@media (hover: hover) { .qpad-tool:hover { background: var(--surface-2); border-color: var(--line); } }
+.qpad-tool[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.qpad-tool:disabled { opacity: 0.4; background: transparent; border-color: transparent; }
+.qpad-pen {
+  position: absolute; top: -14px; right: -14px; z-index: 1; width: 46px; height: 46px; min-height: 46px; padding: 0;
+  display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--chalk-line);
+  background: var(--surface); color: var(--ink);
+}
+.qpad-pen svg { width: 24px; height: 24px; }
+.qpad-pen:hover { background: var(--surface); border-color: var(--chalk-line); }
+@media (hover: hover) { .qpad-pen:not([aria-pressed="true"]):hover { background: var(--surface-2); } }
+.qpad-pen[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.qpad-grip {
+  position: absolute; right: 0; bottom: 0; z-index: 1; width: 40px; height: 40px; min-height: 40px; padding: 0 4px 4px 0;
+  display: grid; place-items: end; border: 0; background: transparent; color: var(--line-strong);
+  cursor: nwse-resize; touch-action: none; border-radius: 0 0 12px 0;
+}
+.qpad-grip svg { width: 16px; height: 16px; }
+.qpad-grip:hover { background: transparent; color: var(--accent); }
+.q-work-stack { flex-direction: column; gap: 14px; }
+.q-work-stack > .qpad { width: auto; max-width: none; height: var(--pad-h, 260px); min-height: 0; margin-left: calc(2ch + 12px); margin-right: 4px; }
+.q-work-stack > .qpad .qpad-grip { cursor: ns-resize; }
+@media (max-width: 700px) {
+  .q-work { flex-direction: column; gap: 14px; }
+  .q-work-stack > .qpad { margin-left: 0; }
+  .qpad { width: auto; max-width: none; height: var(--pad-h, 240px); min-height: 0; margin-right: 4px; }
+  .qpad-grip { cursor: ns-resize; }
+  /* Pasif ve boşken yalnız ince bir şerit: başlık + kalem düğmesi */
+  .qpad:not(.is-on):not(.has-ink) { height: auto; }
+  .qpad:not(.is-on):not(.has-ink) .qpad-area, .qpad:not(.is-on):not(.has-ink) .qpad-grip { display: none; }
+}
+@media print { .qpad { display: none !important; } .q-work { display: block; } }

@@ -5,7 +5,7 @@
  * pdfmake kütüphanesi (vendor/pdfmake) yalnızca ilk indirmede yüklenir.
  *
  * QBPDF.download({
- *   sheets: [{ student, code, items, responses?, checked? }],
+ *   sheets: [{ student, code, items, responses?, checked?, pads? }],   // pads[i]: QBPAD.image() ya da null
  *   includeKey: true,          // sonda cevap anahtarı sayfası
  *   filename: "sinav.pdf",
  * })
@@ -150,7 +150,16 @@
     return out;
   }
 
-  function questionBlock(inst, n, lang, resp, checked, scaled) {
+  // Öğrencinin çalışma kutusundaki çizim (yalnız çizim varsa): başlık + görüntü
+  function padBlock(pad) {
+    if (!pad || !pad.data) return [];
+    return [
+      { text: UI.t("padTitle"), fontSize: 8.5, bold: true, color: C.muted, margin: [6, 8, 0, 3] },
+      { image: pad.data, fit: [Math.min(460, pad.w * 0.75), Math.min(300, pad.h * 0.75)], margin: [6, 0, 0, 2] },
+    ];
+  }
+
+  function questionBlock(inst, n, lang, resp, checked, scaled, pad) {
     const t = UI.t;
     const stack = [];
     stack.push({ text: `${UI.topicName(QB.topicOf(inst.tpl))} · ${UI.levelName(QB.levelOf(inst.tpl))}`.toUpperCase(),
@@ -173,6 +182,7 @@
 
     if (inst.type === "yazili") {
       stack.push(...yaziliBlocks(inst, lang, resp, checked, n, scaled));
+      stack.push(...padBlock(pad));
       return {
         stack: [{ columns: [{ text: `${n}.`, width: 20, bold: true, color: C.accent }, { stack, width: "*" }] }],
         margin: [0, 0, 0, 16],
@@ -222,6 +232,7 @@
       }
     }
 
+    stack.push(...padBlock(pad));
     return {
       stack: [{ columns: [{ text: `${n}.`, width: 20, bold: true, color: C.accent }, { stack, width: "*" }] }],
       unbreakable: true,
@@ -400,7 +411,7 @@
     sheets.forEach((sh, si) => {
       content.push(...sheetHeader(sh, lang, si === 0));
       const sc = allOpen(sh) ? QB.scale100(sh.items) : null;
-      sh.items.forEach((inst, qi) => content.push(questionBlock(inst, qi + 1, lang, sh.responses ? sh.responses[qi] : null, !!sh.checked, sc ? sc[qi] : null)));
+      sh.items.forEach((inst, qi) => content.push(questionBlock(inst, qi + 1, lang, sh.responses ? sh.responses[qi] : null, !!sh.checked, sc ? sc[qi] : null, sh.pads ? sh.pads[qi] : null)));
       if (sh.items.some((i) => !i.error && i.type === "yazili")) content.push(...mebTables(sh, lang, sc));
     });
     if (includeKey) content.push(...keySection(sheets, lang));

@@ -202,6 +202,7 @@
         checked: exam.checked,
         selfEdit: exam.checked,
         assist: true,
+        pad: globalThis.QBPAD ? padKey(qi) : null,
         getResp: () => exam.responses[qi],
         onPick: (ci) => { exam.responses[qi] = ci; },
         onInput: (v) => { exam.responses[qi] = v; },
@@ -228,6 +229,19 @@
       if (exam.savedId) saved.append(el("span", {}, t("accSaved") + " "), el("a", { href: "hesap.html" }, t("navAccount")));
       else saved.append(el("span", {}, t("accSaveHint") + " "), el("a", { href: "hesap.html" }, t("accSignInLink")));
     }
+  }
+
+  // Çalışma kutusu anahtarı: öğrenci + sınav (tohum kodu) + soru sırası + kalıp
+  function padKey(qi) {
+    const inst = exam.items[qi];
+    return [exam.student, exam.seedCode || exam.code, qi + 1, (inst && inst.tpl && inst.tpl.id) || "-"].join("|");
+  }
+  function padImages() {
+    if (!globalThis.QBPAD) return null;
+    return exam.items.map((inst, qi) => {
+      if (inst.error) return null;
+      try { return QBPAD.image(padKey(qi)); } catch (e) { console.warn(e); return null; }
+    });
   }
 
   // Açık uçlu sorunun cevap nesnesi
@@ -339,7 +353,7 @@
 
   // PDF: kontrol edilmişse cevaplarla birlikte, değilse boş kâğıt (+ istenirse cevap anahtarı)
   QBPDF.bindButton($("pdfBtn"), () => ({
-    sheets: [{ student: exam.student, code: exam.code, items: exam.items, responses: exam.responses, checked: exam.checked }],
+    sheets: [{ student: exam.student, code: exam.code, items: exam.items, responses: exam.responses, checked: exam.checked, pads: padImages() }],
     includeKey: !exam.checked && $("pdfKey").checked,
     filename: `${QBPDF.slug(exam.student)}_${QBPDF.slug(exam.code)}.pdf`,
   }), $("pdfStatus"));
