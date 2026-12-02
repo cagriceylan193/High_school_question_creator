@@ -312,4 +312,10 @@ QB.curriculum({
   "fiz9-kaldirma-deney-degisken-yargi": 9,           // FİZ.9.3.5 kaldırma kuvvetini etkileyen değişkenler (deney)
   "fiz9-kaldirma-ayni-cisim-dort-sivi-siralama": 9,    // FİZ.9.3.5 sıvı özkütlesi ve yüzme/batma
   "yazili-kaldirma-duba": 9,                         // FİZ.9.3.6
+  // --- Madde ve özellikleri, çeşitlendirme (questions/fizik-madde-gel.js); Maarif fizik programında yok ---
+  "fiz9-madde-heykelcik-altin-kutlesi": 0,
+  "fiz9-madde-kap-sivi-grafik-ozkutle": 0,
+  "fiz9-madde-dayaniklilik-kilcallik-yargi": 0,
+  "fiz9-madde-karisim-ozkutle-siralama": 0,
+  "yazili-madde-tasirma-ozkutle": 0,
 });

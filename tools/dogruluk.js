@@ -750,6 +750,35 @@ const SOLVERS = {
       2: (s) => (1000 * s.a * s.b * (s.H - 0.5) - s.M * 1000) / 1000,
     },
   },
+  // --- madde ve özellikleri, çeşitlendirme (fizik-madde-gel.js): Cramer, regresyon eğimi, kurallardan doğruluk ---
+  "fiz9-madde-heykelcik-altin-kutlesi": (s) => {
+    const dX = [0, 9, 10.5, 12][s.p];
+    const m = 19 * s.VA + dX * s.VC, V = s.VA + s.VC;            // ölçülen kütle ve taşan hacim
+    const A = [[1, 1], [1 / 19, 1 / dX]], B = [m, V], D = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+    return (B[0] * A[1][1] - A[0][1] * B[1]) / D;
+  },
+  "fiz9-madde-kap-sivi-grafik-ozkutle": (s) => {
+    const P = [[0, s.m0], [s.V1, s.m1], [s.V2, s.m2]], n = P.length;   // en küçük kareler eğimi
+    const mx = P.reduce((a, p) => a + p[0], 0) / n, my = P.reduce((a, p) => a + p[1], 0) / n;
+    return P.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / P.reduce((a, p) => a + (p[0] - mx) ** 2, 0);
+  },
+  "fiz9-madde-dayaniklilik-kilcallik-yargi": {
+    statements: (s) => {
+      const strength = (a) => (a * a) / (a * a * a);                  // kesit / hacim
+      const t1 = s.a1 === 1 ? (s.s1 ? Math.abs(strength(s.k) / strength(1) - 1 / s.k) < 1e-12 : Math.abs(strength(s.k) / strength(1) - s.k) < 1e-12)
+        : (strength(1) > strength(2)) === (s.s1 === 1);
+      const t2 = s.s2 === 1;                                           // ince boruda daha çok yükselir; cıva alçalır; çap yarıya inince yükselme artar
+      const t3 = s.s3 === 1;                                           // yapışma > tutma; deterjan ve sıcaklık gerilimi azaltır
+      return [t1, t2, t3];
+    },
+  },
+  "fiz9-madde-karisim-ozkutle-siralama": {
+    order: (s) => {
+      const d = (x, y) => (s.dX * x + s.dY * y) / (x + y);
+      return { K: d(s.xK, s.yK), L: d(s.xL, s.yL), M: d(s.xM, s.yM) };
+    },
+  },
+  "yazili-madde-tasirma-ozkutle": { parts: { 0: (s) => s.m / s.V, 2: (s) => s.M / (s.m / s.V) } },
 };
 
 function run(QB, opts = {}) {
