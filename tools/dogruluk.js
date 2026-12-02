@@ -795,6 +795,36 @@ const SOLVERS = {
     2: (s) => 1240 / (s.E3 - s.E2),
     4: (s) => { const lv = [s.E1, s.E2, s.E3, s.E4]; let n = 1; for (let i = 1; i < 4; i++) if (s.Ee >= lv[i] - s.E1 - 1e-9) n = i + 1; return n; },
   } },
+  // --- modern fizik, çeşitlendirme (fizik-modern-gel.js): SI birimleriyle (h, c, e) foton enerjileri ---
+  "fiz12-modern-dalgaboyu-durdurma-gerilimi": (s) => {
+    const hc = 1240e-9, Ef = (l) => hc / (l * 1e-9);      // eV (h·c = 1240 eV·nm)
+    const W = Ef(s.lam1) - s.V1;
+    return Ef(s.lam2) - W;
+  },
+  "fiz12-modern-fotosel-iv-grafik-dalgaboyu": (s) => {
+    const W = 1240 / s.lK - s.VK;
+    return 1240 / (W + s.VL);
+  },
+  "fiz12-modern-fotoelektrik-siddet-esik-yargi": {
+    statements: (s) => {
+      const E = 1240 / s.lam, Kmax = E - s.W, shown = s.s1 ? Math.round(Kmax * 10) / 10 : Math.round(E * 10) / 10;
+      const Kafter = E - s.W;      // şiddet foton enerjisini değiştirmez
+      return [Math.abs(shown - Kmax) < 0.051 && Math.abs(Kmax - E) > 0.1, s.s2 ? Math.abs(Kafter - Kmax) < 1e-12 : Math.abs(Kafter - s.k * Kmax) < 1e-12, 1240 / s.lam2 > s.W];
+    },
+  },
+  "fiz12-modern-durdurma-gerilimi-siralama": {
+    order: (s) => {
+      // soru h·c = 1240 eV·nm verir: foton enerjisi joule üzerinden (1 eV = 1,6·10⁻¹⁹ J), gerilim = enerji / e
+      const e = 1.6e-19, hc = 1240 * e * 1e-9;
+      const V = (l, W) => (hc / (l * 1e-9) - W * e) / e;
+      return { K: V(s.lK, s.WK), L: V(s.lL, s.WL), M: V(s.lM, s.WM) };
+    },
+  },
+  "yazili-modern-fotoselli-kapi": { parts: {
+    0: (s) => 1240 / s.lam,
+    1: (s) => 1240 / s.lam - s.W,
+    2: (s) => (s.P * 1e-3) / ((1240 / s.lam) * 1.6e-19) / 1e15,
+  } },
 };
 
 function run(QB, opts = {}) {

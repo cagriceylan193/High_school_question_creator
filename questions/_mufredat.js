@@ -318,4 +318,10 @@ QB.curriculum({
   "fiz12-atom-foton-elektron-uyarma-yargi": 12,           // FİZ.12.4.7 modern atom teorisi
   "fiz12-atom-hidrojen-gecis-dalgaboyu-siralama": 12,     // FİZ.12.4.7
   "yazili-atom-enerji-duzeyleri": 12,                     // FİZ.12.4.7
+  // --- Modern fizik, çeşitlendirme (questions/fizik-modern-gel.js) ---
+  "fiz12-modern-dalgaboyu-durdurma-gerilimi": 12,      // FİZ.12.4.2
+  "fiz12-modern-fotosel-iv-grafik-dalgaboyu": 12,      // FİZ.12.4.2
+  "fiz12-modern-fotoelektrik-siddet-esik-yargi": 12,   // FİZ.12.4.2
+  "fiz12-modern-durdurma-gerilimi-siralama": 12,       // FİZ.12.4.2
+  "yazili-modern-fotoselli-kapi": 12,                  // FİZ.12.4.3 fotoelektrik uygulamaları
 });
