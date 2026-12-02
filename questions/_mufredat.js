@@ -330,4 +330,10 @@ QB.curriculum({
   "fiz12-tork-asili-cubuk-yargi": 12,               // FİZ.12.1.2 denge
   "fiz12-tork-tahta-tasma-siralama": 12,            // FİZ.12.1.2 denge
   "yazili-tork-el-arabasi": 12,                     // FİZ.12.1.1 tork
+  // --- Manyetizma ve indüksiyon, çeşitlendirme (questions/fizik-manyetizma-gel.js) ---
+  "fiz11-manyetizma-makara-icinde-tel-kuvvet": 11,         // FİZ.11.2.6 + FİZ.11.2.8
+  "fiz11-manyetizma-iki-tel-bileske-alan": 11,             // FİZ.11.2.5
+  "fiz11-manyetizma-faraday-lenz-yargi": 11,               // FİZ.11.2.11
+  "fiz11-manyetizma-tel-kuvvet-siralama": 11,              // FİZ.11.2.8
+  "yazili-manyetizma-iletim-hatti-transformator": 11,      // FİZ.11.2.13
 });

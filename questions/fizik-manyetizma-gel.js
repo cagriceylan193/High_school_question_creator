@@ -1,0 +1,302 @@
+// FİZİK · Manyetizma ve indüksiyon — çeşitlendirme şablonları
+// Maarif 2026, 11. sınıf Elektrik ve Manyetizma: FİZ.11.2.5 düz telin alanı, FİZ.11.2.6 akım makarası,
+// FİZ.11.2.8 manyetik kuvvet, FİZ.11.2.11 indüksiyon, FİZ.11.2.13 transformatör.
+//   akım makarasının içindeki tele etki eden kuvvet (çok adımlı, zor), iki paralel telin bir noktadaki
+//   bileşke alanı (şekilli), Faraday–Lenz yargıları (yanılgılı, zor), tellere etki eden kuvvetlerin
+//   sıralaması (yanılgılı), enerji iletim hattında transformatör ve kayıp güç (yazılı).
+// Tüm sorular, metinler ve şekiller bu proje için özgün olarak yazılmıştır (MEB/ÖSYM/yayınevi
+// sorularından alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız olarak yeniden
+// hesaplar. Adım adım çözümler dosyanın sonundaki QB.solve bloğundadır.
+(function () {
+  "use strict";
+  const T = (tr, en, de) => ({ tr, en, de });
+  const add = (t) => QB.add({ subject: "fizik", topic: "manyetizma", grade: 11, ...t });
+  const distinct = (exprs, k) => {
+    const f = Math.pow(10, k);
+    const out = [];
+    for (let i = 0; i < exprs.length; i++)
+      for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`);
+    return out;
+  };
+  const exact = (x, k) => `abs(round(${Math.pow(10, k)} * (${x})) - ${Math.pow(10, k)} * (${x})) < 0.000001`;
+  const SN = (a) => `if(${a} == 0, 0, if(${a} == 30, 0.5, if(${a} == 37, 0.6, if(${a} == 53, 0.8, 1))))`;
+
+  // ---------- 1) Akım makarasının içindeki tele etki eden kuvvet (çok adımlı, zor) ----------
+  // B = μ0·N·I1/ℓ (μ0 = 4π·10⁻⁷, π = 3 → 12·10⁻⁷) ; F = B·I2·L (tel alana dik).
+  add({
+    id: "fiz11-manyetizma-makara-icinde-tel-kuvvet", level: 3,
+    vars: {
+      N: { values: [200, 300, 400, 500, 600, 1000, 1200] },
+      l: { values: [20, 30, 40, 50, 60] },          // cm
+      I1: { values: [2, 3, 4, 5, 6, 10] },
+      Lw: { values: [2, 3, 4, 5, 6, 8, 10] },         // cm
+      I2: { values: [2, 3, 4, 5, 6, 8, 10] },
+      B: "12e-7 * N * I1 / (l / 100)",                 // T
+      F: "B * I2 * (Lw / 100) * 1000",                 // mN
+      d1: "F * l / 100",            // makara boyuna bölmemek (ℓ = 1 m sanmak)
+      d2: "F / 3",                  // μ0'daki π'yi unutmak
+      d3: "F * 100",                // telin boyunu metreye çevirmemek
+      d4: "F / 2",
+      d5: "F * 2",
+    },
+    where: [exact("F", 2), "F >= 0.5", "F <= 200", ...distinct(["F", "d1", "d2", "d3", "d4"], 2)],
+    answer: "F", decimals: 2, unit: "mN",
+    distractors: ["d1", "d2", "d3", "d4", "d5"],
+    text: T(
+      "Boyu {l} cm, sarım sayısı {N} olan çekirdeksiz bir akım makarasından (bobinden) {I1} A akım geçiyor. Makaranın içindeki düzgün manyetik alana, makaranın eksenine dik olacak biçimde düz bir tel yerleştiriliyor; telin alan içindeki kısmının uzunluğu {Lw} cm'dir ve telden {I2} A akım geçmektedir. Tele etki eden manyetik kuvvetin büyüklüğü kaç mN'dir? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3)",
+      "A current of {I1} A flows through an air-core solenoid {l} cm long with {N} turns. A straight wire is placed in the uniform magnetic field inside the solenoid, perpendicular to its axis; the part of the wire inside the field is {Lw} cm long and carries {I2} A. What is the magnitude of the magnetic force on the wire, in mN? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3)",
+      "Durch eine {l} cm lange Spule ohne Kern mit {N} Windungen fließt ein Strom von {I1} A. In das homogene Magnetfeld im Inneren wird senkrecht zur Spulenachse ein gerader Draht gebracht; das Drahtstück im Feld ist {Lw} cm lang und führt {I2} A. Wie groß ist die magnetische Kraft auf den Draht in mN? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3)",
+    ),
+  });
+
+  // ---------- 2) İki paralel telin bir noktadaki bileşke manyetik alanı (şekilli) ----------
+  // B = 2·10⁻⁷·I/r ; aynı yönlü akımlarda teller arasında alanlar zıt, dışarıda aynı yönlüdür (zıt akımlarda tersi).
+  add({
+    id: "fiz11-manyetizma-iki-tel-bileske-alan", level: 2,
+    vars: {
+      d: { values: [10, 12, 15, 20, 30] },             // cm
+      I1: { values: [2, 3, 4, 5, 6, 8, 10, 12, 15, 20] },
+      I2: { values: [2, 3, 4, 5, 6, 8, 10, 12, 15, 20] },
+      sm: { values: [0, 1] },                          // 1: akımlar aynı yönde
+      q: { values: [0, 1] },                           // 0: P teller arasında, 1: P, L telinin dışında
+      x: { values: [2, 4, 5, 6, 8, 10] },              // q=0: K'ye uzaklık; q=1: L'ye uzaklık (cm)
+      r1: "if(q, d + x, x)", r2: "if(q, x, d - x)",
+      B1: "20 * I1 / r1", B2: "20 * I2 / r2",          // μT (r cm)
+      add: "if(q, sm, 1 - sm)",                        // alanlar aynı yönde mi?
+      Bn: "if(add, B1 + B2, abs(B1 - B2))",
+      d1: "if(add, abs(B1 - B2), B1 + B2)",            // yönleri karıştırmak
+      d2: "B1", d3: "B2",                              // yalnız bir teli hesaba katmak
+      d4: "20 * (I1 + I2) / x",                        // iki akımı aynı uzaklıktaymış gibi toplamak
+    },
+    where: ["q == 1 or x < d", exact("Bn", 1), "Bn >= 1", ...distinct(["Bn", "d1", "d2", "d3", "d4"], 1)],
+    answer: "Bn", decimals: 1, unit: "μT",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Kâğıt düzlemine dik, çok uzun ve birbirine paralel K ve L tellerinden şekildeki yönlerde {I1} A ve {I2} A akımlar geçiyor (⊙: kâğıttan dışarı, ⊗: kâğıttan içeri). Teller arası uzaklık {d} cm'dir. P noktası tellerden geçen doğru üzerinde, {if:q|L telinin dışında ve L telinden {x} cm|teller arasında ve K telinden {x} cm} uzaklıktadır. P noktasındaki bileşke manyetik alanın büyüklüğü kaç μT'dır? (Düz telin alanı B = 2·10<sup>−7</sup>·I / d)",
+      "Very long parallel wires K and L, perpendicular to the page, carry currents of {I1} A and {I2} A in the directions shown (⊙: out of the page, ⊗: into the page). The wires are {d} cm apart. Point P lies on the line through the wires, {if:q|outside the wires, {x} cm beyond wire L|between the wires, {x} cm from wire K}. What is the magnitude of the resultant magnetic field at P, in μT? (Field of a straight wire B = 2·10<sup>−7</sup>·I / d)",
+      "Zwei sehr lange, parallele Drähte K und L stehen senkrecht zur Papierebene und führen Ströme von {I1} A und {I2} A in den gezeigten Richtungen (⊙: aus dem Papier heraus, ⊗: in das Papier hinein). Der Abstand der Drähte beträgt {d} cm. Der Punkt P liegt auf der Verbindungsgeraden, {if:q|außerhalb, {x} cm hinter dem Draht L|zwischen den Drähten, {x} cm von K entfernt}. Wie groß ist die resultierende magnetische Flussdichte in P in μT? (Feld eines geraden Drahtes B = 2·10<sup>−7</sup>·I / d)",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(340, 140);
+      const span = v.q ? v.d + v.x : v.d, sc = 240 / span, xK = 40, xL = xK + v.d * sc, xP = v.q ? xL + v.x * sc : xK + v.x * sc, y = 54;
+      const wire = (cx, out) => f.circle(cx, y, 11) + (out ? f.dot(cx, y, 3) : f.line(cx - 6, y - 6, cx + 6, y + 6) + f.line(cx - 6, y + 6, cx + 6, y - 6));
+      s.add(
+        f.dashed(xK - 20, y, Math.max(xL, xP) + 20, y),
+        wire(xK, true), wire(xL, !!v.sm),
+        f.text(xK, y - 22, "K: " + f.$("I1") + " A", { cls: "b" }), f.text(xL, y - 22, "L: " + f.$("I2") + " A", { cls: "b" }),
+        f.dot(xP, y, 4), f.text(xP, y + 16, "P", { cls: "b" }),
+        f.dimH(xK, xL, y + 58, f.$("d") + " cm", true),
+        v.q ? f.dimH(xL, xP, y + 28, f.$("x") + " cm", true) : f.dimH(xK, xP, y + 28, f.$("x") + " cm", true),
+      );
+      return s;
+    },
+  });
+
+  // ---------- 3) Faraday–Lenz yargıları (yanılgılı, zor) ----------
+  // ε = N·A·|ΔB|/Δt ; alan artıyorsa indüksiyon akımının alanı dış alana zıt, azalıyorsa aynı yönde ; sabit alan → akım yok.
+  add({
+    id: "fiz11-manyetizma-faraday-lenz-yargi", level: 3,
+    vars: {
+      N: { values: [50, 100, 200, 250, 400, 500] },
+      A: { values: [20, 40, 50, 80, 100] },            // cm²
+      B1: { values: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8] },
+      B2: { values: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8] },
+      dt: { values: [0.02, 0.05, 0.1, 0.2, 0.4] },
+      up: "B2 > B1",
+      emf: "N * A / 10000 * abs(B2 - B1) / dt",
+      ew: "A / 10000 * abs(B2 - B1) / dt",
+      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+    },
+    where: ["B1 != B2", exact("emf", 2), exact("ew", 3), "ew >= 0.001", "emf <= 100"],
+    statements: [
+      { text: T("Bobinde oluşan indüksiyon emk'sının büyüklüğü {if:s1|{emf}|{ew}} V'tur.", "The magnitude of the induced emf in the coil is {if:s1|{emf}|{ew}} V.", "Die induzierte Spannung in der Spule beträgt {if:s1|{emf}|{ew}} V."),
+        truth: "s1" },
+      { text: T("İndüksiyon akımının bobinin içinde oluşturduğu manyetik alan, dış manyetik alanla {if:s2|zıt|aynı} yöndedir.", "Inside the coil, the magnetic field of the induced current points {if:s2|opposite to|in the same direction as} the external field.", "Das Magnetfeld des Induktionsstroms ist im Inneren der Spule {if:s2|entgegengesetzt zum|gleich gerichtet wie das} äußere Feld."),
+        truth: "if(up, s2, 1 - s2)" },
+      { text: T("Manyetik alan {B2} T değerinde sabit kalsaydı bobinde {if:s3|indüksiyon akımı oluşmazdı|yine indüksiyon akımı oluşurdu}.", "If the field stayed constant at {B2} T, {if:s3|no current would be induced in the coil|a current would still be induced in the coil}.", "Bliebe das Feld konstant bei {B2} T, {if:s3|würde in der Spule kein Strom induziert|würde in der Spule weiterhin ein Strom induziert}."),
+        truth: "s3" },
+    ],
+    // L1: sarım sayısını unutan öğrenci; L2: "indüklenen alan, alanın kendisine karşı koyar" diyen öğrenci
+    //     (değişime değil alana tepki: her zaman zıt yön, sabit alanda da akım)
+    lures: [["1 - s1", "if(up, s2, 1 - s2)", "s3"], ["s1", "s2", "1 - s3"]],
+    text: T(
+      "Her sarımının alanı {A} cm² olan {N} sarımlı bir bobin, yüzeyi düzgün bir manyetik alanın çizgilerine dik olacak biçimde duruyor. Manyetik alanın büyüklüğü {dt} s içinde düzgün olarak {B1} T'dan {B2} T'ya {if:up|artırılıyor|azaltılıyor}. Buna göre,",
+      "A coil of {N} turns, each of area {A} cm², lies with its plane perpendicular to the lines of a uniform magnetic field. In {dt} s the field is {if:up|increased|decreased} uniformly from {B1} T to {B2} T. Therefore,",
+      "Eine Spule mit {N} Windungen und je {A} cm² Fläche steht senkrecht zu den Feldlinien eines homogenen Magnetfelds. Das Feld wird in {dt} s gleichmäßig von {B1} T auf {B2} T {if:up|erhöht|verringert}. Damit gilt:",
+    ),
+  });
+
+  // ---------- 4) Düzgün alandaki tellere etki eden kuvvetlerin sıralaması (yanılgılı) ----------
+  // F = B·I·L·sinθ (θ: tel ile alan çizgileri arasındaki açı).
+  add({
+    id: "fiz11-manyetizma-tel-kuvvet-siralama", level: 2,
+    vars: {
+      IK: { values: [2, 3, 4, 5, 6, 8, 10] }, IL: { values: [2, 3, 4, 5, 6, 8, 10] }, IM: { values: [2, 3, 4, 5, 6, 8, 10] },
+      LK: { values: [10, 20, 30, 40, 50] }, LL: { values: [10, 20, 30, 40, 50] }, LM: { values: [10, 20, 30, 40, 50] },
+      aK: { values: [0, 30, 37, 53, 90, 90] }, aL: { values: [0, 30, 37, 53, 90, 90] }, aM: { values: [0, 30, 37, 53, 90, 90] },
+      sK: SN("aK"), sL: SN("aL"), sM: SN("aM"),
+    },
+    where: ["aK != aL or aK != aM", "(aK == 0) + (aL == 0) + (aM == 0) <= 1", "IK != IL or IK != IM"],
+    items: { K: "IK * LK * sK", L: "IL * LL * sL", M: "IM * LM * sM" },
+    // yanılgılar: açıyı hesaba katmamak (F = B·I·L), yalnız akıma bakmak
+    lures: [{ K: "IK * LK", L: "IL * LL", M: "IM * LM" }, { K: "IK", L: "IL", M: "IM" }],
+    symbol: "F",
+    text: T(
+      "Düzgün bir manyetik alanın içine K, L ve M düz telleri yerleştiriliyor. K telinin alan içindeki uzunluğu {LK} cm, akımı {IK} A ve alan çizgileriyle yaptığı açı {aK}°; L telinin uzunluğu {LL} cm, akımı {IL} A, açısı {aL}°; M telinin uzunluğu {LM} cm, akımı {IM} A, açısı {aM}°'dir. Tellere etki eden manyetik kuvvetlerin büyüklükleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
+      "Straight wires K, L and M are placed in a uniform magnetic field. Wire K has {LK} cm inside the field, carries {IK} A and makes an angle of {aK}° with the field lines; wire L: {LL} cm, {IL} A, {aL}°; wire M: {LM} cm, {IM} A, {aM}°. How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the magnetic forces on the wires related? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)",
+      "Die geraden Drähte K, L und M liegen in einem homogenen Magnetfeld. Draht K: {LK} cm im Feld, {IK} A, Winkel zu den Feldlinien {aK}°; Draht L: {LL} cm, {IL} A, {aL}°; Draht M: {LM} cm, {IM} A, {aM}°. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der magnetischen Kräfte zueinander? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
+    ),
+  });
+
+  // ---------- 5) Yazılı: enerji iletim hattı, yükseltici transformatör ve kayıp güç (MEB yazılı biçimi) ----------
+  QB.add({
+    id: "yazili-manyetizma-iletim-hatti-transformator",
+    subject: "fizik", topic: "manyetizma", grade: 11, level: 3,
+    outcome: "FİZ.11.2.13",
+    vars: {
+      P: { values: [20, 50, 100, 200, 400, 500] },     // kW
+      V1: { values: [400, 500, 1000, 2000] },          // V
+      n: { values: [10, 20, 25, 50] },                 // Ns/Np
+      R: { values: [1, 2, 4, 5, 8, 10] },              // Ω
+      V2: "n * V1",
+      I: "P * 1000 / V2",
+      Pk: "I * I * R",
+      I0: "P * 1000 / V1",
+      Pk0: "I0 * I0 * R",
+      q: { values: [0, 1] },
+    },
+    where: ["Pk0 <= 0.5 * P * 1000", "Pk >= 1", exact("I", 2), exact("Pk", 1)],
+    text: T(
+      "Bir santral {P} kW gücü {V1} V gerilimle üretiyor. Bu güç, toplam direnci {R} Ω olan bir iletim hattıyla uzaktaki bir köye aktarılacaktır. Santralin çıkışına, primer sarım sayısının sekonder sarım sayısına oranı 1 : {n} olan ideal bir yükseltici transformatör bağlanıyor. Buna göre aşağıdaki soruları cevaplayınız.",
+      "A power station produces {P} kW at a voltage of {V1} V. The power is to be sent to a distant village through a transmission line of total resistance {R} Ω. An ideal step-up transformer with a primary-to-secondary turns ratio of 1 : {n} is connected to the output of the station. Answer the following questions.",
+      "Ein Kraftwerk erzeugt {P} kW bei einer Spannung von {V1} V. Die Leistung soll über eine Fernleitung mit dem Gesamtwiderstand {R} Ω in ein entferntes Dorf übertragen werden. Am Ausgang des Kraftwerks ist ein idealer Aufwärtstransformator mit dem Windungsverhältnis Primär : Sekundär = 1 : {n} angeschlossen. Beantworte die folgenden Fragen.",
+    ),
+    parts: [
+      {
+        kind: "number", points: 2, unit: "V", answer: "V2", decimals: 0,
+        text: T("Transformatörün çıkış (sekonder) gerilimi kaç V'tur?", "What is the output (secondary) voltage of the transformer, in V?", "Wie groß ist die Ausgangsspannung (Sekundärspannung) in V?"),
+        solution: T("V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> → V<sub>s</sub> = {n} · {V1} = {V2} V", "V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> → V<sub>s</sub> = {n} · {V1} = {V2} V", "U<sub>s</sub> / U<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> → U<sub>s</sub> = {n} · {V1} = {V2} V"),
+      },
+      {
+        kind: "number", points: 2, unit: "A", answer: "I", decimals: 2,
+        text: T("İletim hattından geçen akım kaç A'dir?", "What is the current in the transmission line, in A?", "Wie groß ist der Strom in der Fernleitung in A?"),
+        partial: [{ points: 1, text: T("İdeal transformatörde gücün korunduğunu yazar: P = V·I.", "States that the power is conserved in an ideal transformer: P = V·I.", "Gibt an, dass die Leistung im idealen Transformator erhalten bleibt: P = U·I.") }],
+        solution: T("P = V<sub>s</sub>·I → I = {=P*1000} / {V2} = {I} A", "P = V<sub>s</sub>·I → I = {=P*1000} / {V2} = {I} A", "P = U<sub>s</sub>·I → I = {=P*1000} / {V2} = {I} A"),
+      },
+      {
+        kind: "number", points: 2, unit: "W", answer: "Pk", decimals: 1,
+        text: T("Hatta ısıya dönüşen (kaybolan) güç kaç W'tır?", "How much power is lost as heat in the line, in W?", "Wie viel Leistung in W geht in der Leitung als Wärme verloren?"),
+        partial: [{ points: 1, text: T("Kayıp gücü P = I²·R ile yazar.", "Writes the loss as P = I²·R.", "Schreibt die Verlustleistung als P = I²·R.") }],
+        solution: T("P<sub>kayıp</sub> = I²·R = {I}² · {R} = {Pk} W", "P<sub>loss</sub> = I²·R = {I}² · {R} = {Pk} W", "P<sub>Verlust</sub> = I²·R = {I}² · {R} = {Pk} W"),
+      },
+      {
+        kind: "number", points: 2, unit: "W", answer: "Pk0", decimals: 0,
+        text: T("Transformatör kullanılmadan güç {V1} V ile gönderilseydi hatta kaybolan güç kaç W olurdu?", "If the power were sent at {V1} V without the transformer, how much power would be lost in the line, in W?", "Wie viel Leistung in W ginge in der Leitung verloren, wenn ohne Transformator mit {V1} V übertragen würde?"),
+        solution: T("I<sub>0</sub> = {=P*1000} / {V1} = {I0} A → P<sub>kayıp</sub> = {I0}² · {R} = {Pk0} W (gerilim {n} kat küçük → akım {n} kat büyük → kayıp {=n*n} kat büyük)", "I<sub>0</sub> = {=P*1000} / {V1} = {I0} A → P<sub>loss</sub> = {I0}² · {R} = {Pk0} W (voltage {n} times smaller → current {n} times larger → loss {=n*n} times larger)", "I<sub>0</sub> = {=P*1000} / {V1} = {I0} A → P<sub>Verlust</sub> = {I0}² · {R} = {Pk0} W (Spannung {n}-mal kleiner → Strom {n}-mal größer → Verlust {=n*n}-mal größer)"),
+      },
+      {
+        kind: "select", points: 1,
+        text: T(
+          "{if:q|Hattın direnci daha büyük olsaydı (aynı transformatör)|Sekonder sarım sayısı daha fazla olan bir transformatör kullanılsaydı}, hatta kaybolan güç nasıl değişirdi?",
+          "How would the power lost in the line change {if:q|if the line had a larger resistance (same transformer)|if a transformer with more secondary turns were used}?",
+          "Wie würde sich die Verlustleistung in der Leitung ändern, {if:q|wenn die Leitung einen größeren Widerstand hätte (gleicher Transformator)|wenn ein Transformator mit mehr Sekundärwindungen verwendet würde}?",
+        ),
+        change: { before: "Pk", after: "if(q, I * I * (R + 1), (P * 1000 / ((n + 5) * V1)) ^ 2 * R)" },
+        solution: T(
+          "P<sub>kayıp</sub> = I²·R: {if:q|R büyürse kayıp artar.|sekonder gerilim büyür, akım küçülür; kayıp azalır.}",
+          "P<sub>loss</sub> = I²·R: {if:q|a larger R gives a larger loss.|the secondary voltage rises and the current falls, so the loss decreases.}",
+          "P<sub>Verlust</sub> = I²·R: {if:q|größeres R ergibt größeren Verlust.|die Sekundärspannung steigt, der Strom sinkt; der Verlust nimmt ab.}",
+        ),
+      },
+      {
+        kind: "text",
+        text: T(
+          "Elektrik enerjisinin uzak mesafelere neden yüksek gerilimle iletildiğini, bulduğunuz sonuçları kullanarak açıklayınız. Köyde bu yüksek gerilim doğrudan kullanılabilir mi?",
+          "Using your results, explain why electrical energy is transmitted over long distances at high voltage. Can this high voltage be used directly in the village?",
+          "Erkläre mit deinen Ergebnissen, warum elektrische Energie über weite Strecken mit Hochspannung übertragen wird. Kann diese Hochspannung im Dorf direkt genutzt werden?",
+        ),
+        model: T(
+          "Aynı güç P = V·I ile aktarıldığı için gerilim {n} katına çıkınca akım {n} kat küçülür. Hattaki kayıp I²·R olduğundan kayıp {=n*n} kat azalır: {Pk0} W yerine {Pk} W. Bu yüzden hat gerilimi yükseltilir. Köyde bu gerilim tehlikelidir ve cihazlara uygun değildir; bir alçaltıcı transformatörle kullanım gerilimine düşürülür.",
+          "The same power P = V·I is transmitted, so raising the voltage {n} times makes the current {n} times smaller. The loss in the line is I²·R, so it drops {=n*n}-fold: {Pk} W instead of {Pk0} W. That is why the line voltage is stepped up. In the village this voltage is dangerous and unsuitable for appliances; a step-down transformer lowers it to the supply voltage.",
+          "Es wird dieselbe Leistung P = U·I übertragen; erhöht man die Spannung {n}-fach, wird der Strom {n}-mal kleiner. Der Verlust in der Leitung ist I²·R und sinkt daher auf ein {=n*n}-tel: {Pk} W statt {Pk0} W. Deshalb wird hochgespannt. Im Dorf ist diese Spannung gefährlich und für Geräte ungeeignet; ein Abwärtstransformator senkt sie auf die Netzspannung.",
+        ),
+        rubric: [
+          { points: 1, text: T("Aynı güçte gerilim artınca akımın azaldığını belirtir.", "States that at the same power a higher voltage means a smaller current.", "Gibt an, dass bei gleicher Leistung höhere Spannung kleineren Strom bedeutet.") },
+          { points: 2, text: T("Kaybın I²·R ile akımın karesine bağlı olduğunu ve {=n*n} kat azaldığını sonuçlarla gösterir.", "Shows with the results that the loss I²·R depends on the square of the current and falls {=n*n}-fold.", "Zeigt mit den Ergebnissen, dass der Verlust I²·R vom Quadrat des Stroms abhängt und auf ein {=n*n}-tel sinkt.") },
+          { points: 1, text: T("Köyde alçaltıcı transformatör gerektiğini belirtir.", "States that a step-down transformer is needed in the village.", "Gibt an, dass im Dorf ein Abwärtstransformator nötig ist.") },
+        ],
+      },
+    ],
+  });
+
+  QB.solve({
+    "fiz11-manyetizma-makara-icinde-tel-kuvvet": {
+      tr: [
+        "Makaranın içindeki alan: B = μ<sub>0</sub>·N·I<sub>1</sub> / ℓ = 4 · 3 · 10<sup>−7</sup> · {N} · {I1} / {=l/100} = {=B*1000:3} mT = {=B:5} T.",
+        "Tel alana dik olduğundan F = B·I<sub>2</sub>·L = {=B:5} · {I2} · {=Lw/100} = {=F/1000:5} N.",
+        "F = {F:2} mN. (Sık hatalar: makaranın boyuna bölmemek; telin boyunu metreye çevirmemek; μ<sub>0</sub>'daki π'yi unutmak.)",
+      ],
+      en: [
+        "Field inside the solenoid: B = μ<sub>0</sub>·N·I<sub>1</sub> / ℓ = 4 · 3 · 10<sup>−7</sup> · {N} · {I1} / {=l/100} = {=B*1000:3} mT = {=B:5} T.",
+        "The wire is perpendicular to the field, so F = B·I<sub>2</sub>·L = {=B:5} · {I2} · {=Lw/100} = {=F/1000:5} N.",
+        "F = {F:2} mN. (Common mistakes: not dividing by the length of the solenoid; not converting the wire length to metres; forgetting the π in μ<sub>0</sub>.)",
+      ],
+      de: [
+        "Feld in der Spule: B = μ<sub>0</sub>·N·I<sub>1</sub> / ℓ = 4 · 3 · 10<sup>−7</sup> · {N} · {I1} / {=l/100} = {=B*1000:3} mT = {=B:5} T.",
+        "Der Draht steht senkrecht zum Feld: F = B·I<sub>2</sub>·L = {=B:5} · {I2} · {=Lw/100} = {=F/1000:5} N.",
+        "F = {F:2} mN. (Häufige Fehler: nicht durch die Spulenlänge teilen; die Drahtlänge nicht in Meter umrechnen; das π in μ<sub>0</sub> vergessen.)",
+      ],
+    },
+    "fiz11-manyetizma-iki-tel-bileske-alan": {
+      tr: [
+        "P'nin tellere uzaklıkları: K'ye {r1} cm, L'ye {r2} cm. B<sub>K</sub> = 2·10<sup>−7</sup> · {I1} / {=r1/100} = {B1:2} μT, B<sub>L</sub> = 2·10<sup>−7</sup> · {I2} / {=r2/100} = {B2:2} μT.",
+        "Sağ el kuralı: akımlar {if:sm|aynı|zıt} yönde ve P {if:q|tellerin dışında|teller arasında}; bu durumda P'de iki alan {if:add|aynı yöndedir|zıt yöndedir}.",
+        "B = {if:add|{B1:2} + {B2:2}|{=max(B1,B2):2} − {=min(B1,B2):2}} = {Bn:1} μT.",
+      ],
+      en: [
+        "Distances of P: {r1} cm from K, {r2} cm from L. B<sub>K</sub> = 2·10<sup>−7</sup> · {I1} / {=r1/100} = {B1:2} μT, B<sub>L</sub> = 2·10<sup>−7</sup> · {I2} / {=r2/100} = {B2:2} μT.",
+        "Right-hand rule: the currents are {if:sm|in the same direction|in opposite directions} and P is {if:q|outside the wires|between the wires}; so the two fields at P point {if:add|the same way|in opposite directions}.",
+        "B = {if:add|{B1:2} + {B2:2}|{=max(B1,B2):2} − {=min(B1,B2):2}} = {Bn:1} μT.",
+      ],
+      de: [
+        "Abstände von P: {r1} cm von K, {r2} cm von L. B<sub>K</sub> = 2·10<sup>−7</sup> · {I1} / {=r1/100} = {B1:2} μT, B<sub>L</sub> = 2·10<sup>−7</sup> · {I2} / {=r2/100} = {B2:2} μT.",
+        "Rechte-Hand-Regel: Die Ströme sind {if:sm|gleich gerichtet|entgegengesetzt} und P liegt {if:q|außerhalb der Drähte|zwischen den Drähten}; die beiden Felder in P sind daher {if:add|gleich gerichtet|entgegengesetzt}.",
+        "B = {if:add|{B1:2} + {B2:2}|{=max(B1,B2):2} − {=min(B1,B2):2}} = {Bn:1} μT.",
+      ],
+    },
+    "fiz11-manyetizma-faraday-lenz-yargi": {
+      tr: [
+        "I. ε = N·A·|ΔB| / Δt = {N} · {=A/10000} · {=abs(B2-B1)} / {dt} = {emf} V → I {if:s1|doğru|yanlış} (sarım sayısı unutulursa {ew} V bulunur).",
+        "II. Lenz: indüksiyon akımı akı değişimine karşı koyar. Alan {if:up|arttığı için akımın alanı dış alana zıt yöndedir|azaldığı için akımın alanı dış alanla aynı yöndedir (azalmayı telafi eder)} → II {if:up == s2|doğru|yanlış}.",
+        "III. Akı değişmezse emk oluşmaz; alanın büyüklüğü değil değişimi önemlidir → III {if:s3|doğru|yanlış}.",
+      ],
+      en: [
+        "I. ε = N·A·|ΔB| / Δt = {N} · {=A/10000} · {=abs(B2-B1)} / {dt} = {emf} V → I is {if:s1|true|false} (forgetting the number of turns gives {ew} V).",
+        "II. Lenz: the induced current opposes the change of flux. The field {if:up|increases, so the induced field points opposite to the external field|decreases, so the induced field points the same way as the external field (making up for the decrease)} → II is {if:up == s2|true|false}.",
+        "III. If the flux does not change there is no emf; what matters is the change, not the size of the field → III is {if:s3|true|false}.",
+      ],
+      de: [
+        "I. U = N·A·|ΔB| / Δt = {N} · {=A/10000} · {=abs(B2-B1)} / {dt} = {emf} V → I ist {if:s1|richtig|falsch} (ohne Windungszahl erhält man {ew} V).",
+        "II. Lenz: Der Induktionsstrom wirkt der Flussänderung entgegen. Das Feld {if:up|nimmt zu, also ist das induzierte Feld dem äußeren Feld entgegengesetzt|nimmt ab, also ist das induzierte Feld gleich gerichtet (es gleicht die Abnahme aus)} → II ist {if:up == s2|richtig|falsch}.",
+        "III. Ändert sich der Fluss nicht, entsteht keine Spannung; entscheidend ist die Änderung, nicht die Stärke des Feldes → III ist {if:s3|richtig|falsch}.",
+      ],
+    },
+    "fiz11-manyetizma-tel-kuvvet-siralama": {
+      tr: [
+        "F = B·I·L·sinθ; B tüm teller için aynıdır, karşılaştırmada I·L·sinθ yeterlidir. Alan çizgilerine paralel (0°) telde kuvvet sıfırdır.",
+        "K: {IK} · {LK} · {sK} = {=IK*LK*sK}, L: {IL} · {LL} · {sL} = {=IL*LL*sL}, M: {IM} · {LM} · {sM} = {=IM*LM*sM} (A·cm).",
+        "Kuvvetler bu değerlere göre sıralanır. (Sık yanılgılar: açıyı hesaba katmamak; yalnız akıma bakmak.)",
+      ],
+      en: [
+        "F = B·I·L·sinθ; B is the same for all wires, so compare I·L·sinθ. A wire parallel to the field lines (0°) feels no force.",
+        "K: {IK} · {LK} · {sK} = {=IK*LK*sK}, L: {IL} · {LL} · {sL} = {=IL*LL*sL}, M: {IM} · {LM} · {sM} = {=IM*LM*sM} (A·cm).",
+        "The forces are ordered by these values. (Common misconceptions: ignoring the angle; looking only at the current.)",
+      ],
+      de: [
+        "F = B·I·L·sinθ; B ist für alle Drähte gleich, verglichen wird I·L·sinθ. Ein Draht parallel zu den Feldlinien (0°) erfährt keine Kraft.",
+        "K: {IK} · {LK} · {sK} = {=IK*LK*sK}, L: {IL} · {LL} · {sL} = {=IL*LL*sL}, M: {IM} · {LM} · {sM} = {=IM*LM*sM} (A·cm).",
+        "Die Kräfte sind nach diesen Werten geordnet. (Häufige Irrtümer: den Winkel nicht beachten; nur auf den Strom schauen.)",
+      ],
+    },
+  });
+})();

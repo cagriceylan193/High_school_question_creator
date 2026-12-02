@@ -861,6 +861,41 @@ const SOLVERS = {
     1: (s) => (s.G * s.d1) / s.d2,
     2: (s) => s.G - (s.G * s.d1) / s.d2,
   } },
+  // --- manyetizma, çeşitlendirme (fizik-manyetizma-gel.js): vektörel alanlar (Biot–Savart yönleri), F = I·L × B ---
+  "fiz11-manyetizma-makara-icinde-tel-kuvvet": (s) => {
+    const mu0 = 4 * 3 * 1e-7, n = s.N / (s.l / 100), B = mu0 * n * s.I1;
+    // tel x ekseninde, B z ekseninde: |I·L × B|
+    const Lv = [s.Lw / 100, 0, 0], Bv = [0, 0, B];
+    const c = [Lv[1] * Bv[2] - Lv[2] * Bv[1], Lv[2] * Bv[0] - Lv[0] * Bv[2], Lv[0] * Bv[1] - Lv[1] * Bv[0]];
+    return Math.hypot(...c) * s.I2 * 1000;
+  },
+  "fiz11-manyetizma-iki-tel-bileske-alan": (s) => {
+    // teller z ekseni boyunca, K x = 0'da (+z akım), L x = d'de (aynı yönse +z); dB = (μ0 I / 2πr)·(ẑ × r̂)
+    const field = (xw, I, xp) => { const r = (xp - xw) / 100; return [0, (2e-7 * I) / r, 0]; };   // ẑ × x̂ = ŷ, işaret r ile gelir
+    const xp = s.q ? s.d + s.x : s.x;
+    const B1 = field(0, s.I1, xp), B2 = field(s.d, s.sm ? s.I2 : -s.I2, xp);
+    return Math.abs(B1[1] + B2[1]) * 1e6;
+  },
+  "fiz11-manyetizma-faraday-lenz-yargi": {
+    statements: (s) => {
+      const phi = (B) => s.N * B * (s.A / 1e4), emf = Math.abs(phi(s.B2) - phi(s.B1)) / s.dt;
+      const shown = s.s1 ? s.emf : s.ew;
+      const inducedOpposes = s.B2 > s.B1;               // akı artarsa indüklenen alan zıt
+      return [Math.abs(shown - emf) < 1e-9, s.s2 ? inducedOpposes : !inducedOpposes, !!s.s3];
+    },
+  },
+  "fiz11-manyetizma-tel-kuvvet-siralama": {
+    order: (s) => {
+      const F = (I, L, a) => I * (L / 100) * 0.5 * Math.abs(SIN[a] ?? Math.sin((a * Math.PI) / 180));
+      return { K: F(s.IK, s.LK, s.aK), L: F(s.IL, s.LL, s.aL), M: F(s.IM, s.LM, s.aM) };
+    },
+  },
+  "yazili-manyetizma-iletim-hatti-transformator": { parts: {
+    0: (s) => s.V1 * s.n,
+    1: (s) => (s.P * 1000) / (s.V1 * s.n),
+    2: (s) => ((s.P * 1000) / (s.V1 * s.n)) ** 2 * s.R,
+    3: (s) => ((s.P * 1000) / s.V1) ** 2 * s.R,
+  } },
 };
 
 function run(QB, opts = {}) {
