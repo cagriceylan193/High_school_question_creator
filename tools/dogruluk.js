@@ -688,6 +688,44 @@ const SOLVERS = {
       1: (s) => { const th = Math.atan2(s.a, s.b), A = [[Math.sin(th), -1], [Math.cos(th), 0]], B = [0, s.W], D = A[0][0] * A[1][1] - A[0][1] * A[1][0]; return (A[0][0] * B[1] - B[0] * A[1][0]) / D; },
     },
   },
+  // --- kütle çekim, çeşitlendirme (fizik-kutlecekim-gel.js): gerçek G ve kütlelerle, sayısal benzetimle ---
+  "fiz12-kutle-cekim-gezegen-dusey-atis": (s) => {
+    // Dünya: g = 10 m/s², R = 6,4·10⁶ m → M = g·R²/G ; X: a·M, b·R. Taşı küçük adımlarla uçur.
+    const Gc = 6.674e-11, Re = 6.4e6, Me = (G * Re * Re) / Gc;
+    const g = (Gc * s.a * Me) / (s.b * Re) ** 2;
+    let y = 0, v = s.v0, t = 0; const dt = 1e-5;
+    do { v -= g * dt; y += v * dt; t += dt; } while (y > 0);
+    return Math.round(t * 100) / 100;
+  },
+  "fiz12-kutle-cekim-g-r-grafik": (s) => {
+    // türdeş küre: kabuk teoremi — r içindeki kütle M·(r/R)³
+    const Gc = 6.674e-11, R = s.R * 1000, M = (s.g0 * R * R) / Gc;
+    const r = s.q ? R - s.hD * 1000 : R + s.hH * 1000;
+    const Min = r < R ? M * (r / R) ** 3 : M;
+    return (Gc * Min) / (r * r);
+  },
+  "fiz12-kutle-cekim-iki-uydu-yargi": {
+    statements: (s) => {
+      const Gc = 6.674e-11, R = 6.4e6, M = 6e24;
+      const sat = (n, m) => { const r = n * R; return { v: Math.sqrt((Gc * M) / r), T: (2 * Math.PI * r) / Math.sqrt((Gc * M) / r), F: (Gc * M * m) / (r * r) }; };
+      const K = sat(s.rK, s.mK), L = sat(s.rL, s.mL);
+      const outer = s.u ? K : L, inner = s.u ? L : K;
+      const ratio = outer.T / inner.T, shown = s.s2 ? Math.pow(s.n, 1.5) : s.n;
+      return [s.s1 ? K.F > L.F : K.F < L.F, Math.abs(ratio - shown) < 1e-6 * shown, s.s3 ? K.v > L.v : K.v < L.v];
+    },
+  },
+  "fiz12-kutle-cekim-robot-agirlik-siralama": {
+    order: (s) => {
+      const Gc = 6.674e-11, Me = 6e24, Re = 6.4e6, m = 50;
+      const W = (a, b) => (Gc * a * Me * m) / (b * Re) ** 2;
+      return { K: W(s.MK, s.RK), L: W(s.ML, s.RL), M: W(s.MM, s.RM) };
+    },
+  },
+  "yazili-kutle-cekim-uydu-yorunge": { parts: {
+    0: (s) => { const R = s.R * 1000, GM = s.g0 * R * R, r = R + s.h * 1000; return GM / (r * r); },
+    1: (s) => { const R = s.R * 1000, GM = s.g0 * R * R, r = R + s.h * 1000; return Math.sqrt(GM / r) / 1000; },
+    2: (s) => { const R = s.R * 1000, GM = s.g0 * R * R, r = R + s.h * 1000; return (2 * 3 * r) / Math.sqrt(GM / r) / 60; },
+  } },
 };
 
 function run(QB, opts = {}) {

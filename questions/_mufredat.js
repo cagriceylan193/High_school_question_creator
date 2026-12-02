@@ -300,4 +300,10 @@ QB.curriculum({
   "fiz10-dalga-ip-ek-yansima-yargi": 10,             // FİZ.10.4.4 ipte hız; ek noktasında yansıma/iletim
   "fiz10-dalga-hiz-dalgaboyu-periyot-degisim": 10,   // FİZ.10.4.2 / 10.4.4 temel kavramlar, hız–ortam
   "yazili-dalga-girisim-cift-kaynak": 12,            // FİZ.12.3.2 dairesel su dalgalarında girişim
+  // --- Kütle çekim, çeşitlendirme (questions/fizik-kutlecekim-gel.js); kütle çekim Maarif programında yok (AYT) ---
+  "fiz12-kutle-cekim-gezegen-dusey-atis": 0,
+  "fiz12-kutle-cekim-g-r-grafik": 0,
+  "fiz12-kutle-cekim-iki-uydu-yargi": 0,
+  "fiz12-kutle-cekim-robot-agirlik-siralama": 0,
+  "yazili-kutle-cekim-uydu-yorunge": 0,
 });
