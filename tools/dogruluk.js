@@ -688,6 +688,36 @@ const SOLVERS = {
       1: (s) => { const th = Math.atan2(s.a, s.b), A = [[Math.sin(th), -1], [Math.cos(th), 0]], B = [0, s.W], D = A[0][0] * A[1][1] - A[0][1] * A[1][0]; return (A[0][0] * B[1] - B[0] * A[1][0]) / D; },
     },
   },
+  // --- basınç, çeşitlendirme (fizik-basinc-gel.js): SI birimleriyle doğrudan F/A ve ρgh ---
+  "fiz9-basinc-akvaryum-sehpa-ayak": (s) => {
+    const mWater = (s.L / 100) * (s.W / 100) * (s.hs / 100) * 1000;     // m³ · kg/m³
+    return (((mWater + s.mg + s.mt) * G) / 4 / (s.a * 1e-4)) / 1000;
+  },
+  "fiz9-basinc-su-deposu-musluk": (s) => (1000 * G * (s.Hb + s.hw - (3 * s.k + 1))) / 1000,
+  "fiz9-basinc-kap-taban-kuvvet-siralama": {
+    order: (s) => {
+      const F = (h, d, A) => d * 1000 * G * (h / 100) * (A * 1e-4);     // ρ g h · A (N), biçimden bağımsız
+      return { K: F(s.hK, s.dK, s.AK), L: F(s.hL, s.dL, s.AL), M: F(s.hM, s.dM, s.AM) };
+    },
+  },
+  "fiz9-basinc-torricelli-yargi": {
+    statements: (s) => {
+      const P0 = 13600 * G * (s.h0 / 100);                                // Pa
+      const claim1 = s.s1 ? 0 : s.a1 === 2 ? -s.h0 / 2 : s.a1 === 3 ? -s.x : -1;   // iddia edilen değişim (cm)
+      const hWater = P0 / (1000 * G);                                     // m
+      const t2 = s.a2 === 1 ? Math.abs((s.s2 ? Math.round(hWater * 10) / 10 : s.h0 / 100) - hWater) < 0.06
+        : s.s2 ? hWater > 2 * (s.h0 / 100) : Math.abs(hWater - s.h0 / 100) < 1e-9;
+      const t3 = s.a3 === 1 ? s.s3 === 1 : Math.abs((s.s3 ? P0 : 13600 * G * 0.76) - P0) < 1;
+      return [claim1 === 0, t2, t3];
+    },
+  },
+  "yazili-basinc-kar-ayakkabisi": {
+    parts: {
+      0: (s) => (((s.m + s.mb) * G) / 2 / (s.A1 * 1e-4)) / 1000,
+      1: (s) => (((s.m + s.mb) * G) / (s.A1 * 1e-4)) / 1000,
+      2: (s) => (((s.m + s.mb) * G) / (s.P0 * 1000)) * 1e4,
+    },
+  },
 };
 
 function run(QB, opts = {}) {

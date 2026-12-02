@@ -300,4 +300,10 @@ QB.curriculum({
   "fiz10-dalga-ip-ek-yansima-yargi": 10,             // FİZ.10.4.4 ipte hız; ek noktasında yansıma/iletim
   "fiz10-dalga-hiz-dalgaboyu-periyot-degisim": 10,   // FİZ.10.4.2 / 10.4.4 temel kavramlar, hız–ortam
   "yazili-dalga-girisim-cift-kaynak": 12,            // FİZ.12.3.2 dairesel su dalgalarında girişim
+  // --- Basınç, çeşitlendirme (questions/fizik-basinc-gel.js) ---
+  "fiz9-basinc-akvaryum-sehpa-ayak": 9,              // FİZ.9.3.1 katı basıncı
+  "fiz9-basinc-su-deposu-musluk": 9,                 // FİZ.9.3.3 sıvı basıncının günlük hayatta kullanımı
+  "fiz9-basinc-kap-taban-kuvvet-siralama": 9,        // FİZ.9.3.2 durgun sıvılarda basınç ve basınç kuvveti
+  "fiz9-basinc-torricelli-yargi": 9,                 // FİZ.9.3.4 açık hava basıncı
+  "yazili-basinc-kar-ayakkabisi": 9,                 // FİZ.9.3.1 katı basıncı
 });
