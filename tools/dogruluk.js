@@ -1085,7 +1085,9 @@ const SOLVERS = {
     statements: (s) => {
       const rod = s.r ? 1 : -1, near = s.yk ? "L" : "K";
       const qK = near === "K" ? -rod : rod, qL = -qK;    // eşit büyüklükte zıt yükler
-      return [(qK > 0) === !!s.p1, s.s2 ? Math.abs(qK) === Math.abs(qL) : Math.abs(qK) !== Math.abs(qL), s.s3 ? (qK + qL) / 2 === 0 : false];
+      // II: v2 = 0 büyüklükler eşit, 1 toplam sıfır, 2 elektron fazlası/eksiği eşit ; III: her biçimde yeniden dokununca yük (qK + qL)/2
+      const II = s.v2 === 1 ? qK + qL === 0 : Math.abs(qK) === Math.abs(qL);
+      return [(qK > 0) === !!s.p1, s.s2 ? II : !II, s.s3 ? (qK + qL) / 2 === 0 : (qK + qL) / 2 !== 0];
     },
   },
   "fiz11-coulomb-yuk-ciftleri-kuvvet-siralama": {
