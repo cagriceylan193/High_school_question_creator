@@ -218,6 +218,8 @@ Ek elektrostatik soruları: `fizik-elektrostatik-abc.js` (doğru üzerindeki ü�
 
 `fizik-basinc-gel.js` (basınç, Maarif 9.3: akvaryumlu sehpanın bir ayağının zemine basıncı, su deposundan beslenen apartman musluğunda sıvı basıncı — şekilli, biçimleri farklı kaplarda tabana etki eden sıvı basınç kuvvetlerinin sıralanması (yanılgı: kuvvet = sıvının ağırlığı), Torricelli deneyi yargıları, kar ayakkabısı yazılısı — çözümleri dosyanın sonunda).
 
+`fizik-kaldirma-gel.js` (kaldırma kuvveti, Maarif 9.3.5–9.3.6: kütük salına en çok kaç kişinin binebileceği, üst ve alt yüzeydeki basınç ölçümlerinden kaldırma kuvveti — şekilli, dinamometre deneylerinde kontrol değişkeni yargıları, aynı cismin dört sıvıdaki kaldırma kuvvetlerinin sıralanması (yanılgı: kuvvet sıvının özkütlesiyle hep artar), nehirde duba yazılısı — çözümleri dosyanın sonunda).
+
 ```js
 QB.add({
   id: "fiz-yol-01",            // benzersiz ad (her soruda farklı olmalı)

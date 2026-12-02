@@ -718,6 +718,38 @@ const SOLVERS = {
       2: (s) => (((s.m + s.mb) * G) / (s.P0 * 1000)) * 1e4,
     },
   },
+  // --- kaldırma kuvveti, çeşitlendirme (fizik-kaldirma-gel.js): sayarak üst sınır, gizli özkütleyle ρgV ---
+  "fiz9-kaldirma-sal-kisi-sayisi": (s) => {
+    const V = s.N * s.Vl, cap = V * 1000 * G;                        // tam batınca kaldırma kuvveti (N)
+    let n = 0;
+    while ((V * s.dw + s.mx + (n + 1) * s.mp) * G <= cap + 1e-6) n++;
+    return n;
+  },
+  "fiz9-kaldirma-basinc-farki-blok": (s) => s.dl * G * (s.c / 100) * (s.A * 1e-4),   // ρ · g · V_blok
+  "fiz9-kaldirma-deney-degisken-yargi": {
+    statements: (s) => {
+      const row = (p) => ({ m: s["m" + p], V: s["V" + p], d: s["d" + p] });
+      const keys = ["m", "V", "d"];
+      const onlyDiff = (a, b, k) => keys.every((x) => (x === keys[k - 1]) === (a[x] !== b[x]));
+      const FM = s.VM * 1e-6 * s.dM * 1000 * G, GM = (s.mM / 1000) * G;
+      const shown = s.s3 ? FM : GM - FM;
+      return [onlyDiff(row("K"), row("L"), s.a1), onlyDiff(row(s.q ? "L" : "K"), row("M"), s.a2), Math.abs(shown - FM) < 1e-9];
+    },
+  },
+  "fiz9-kaldirma-ayni-cisim-dort-sivi-siralama": {
+    order: (s) => {
+      const W = (s.m / 1000) * G, rho = s.m / s.V;
+      const Fb = (d) => (d >= rho ? W : s.V * 1e-6 * d * 1000 * G);  // yüzerse ağırlık, batarsa ρ g V
+      return { K: Fb(s.dK), L: Fb(s.dL), M: Fb(s.dM), N: Fb(s.dN) };
+    },
+  },
+  "yazili-kaldirma-duba": {
+    parts: {
+      0: (s) => (s.M * 1000) / (1000 * s.a * s.b),
+      1: (s) => ((s.M + s.mc) * 1000 * G) / 1000,
+      2: (s) => (1000 * s.a * s.b * (s.H - 0.5) - s.M * 1000) / 1000,
+    },
+  },
 };
 
 function run(QB, opts = {}) {

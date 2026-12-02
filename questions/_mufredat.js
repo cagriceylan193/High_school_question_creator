@@ -306,4 +306,10 @@ QB.curriculum({
   "fiz9-basinc-kap-taban-kuvvet-siralama": 9,        // FİZ.9.3.2 durgun sıvılarda basınç ve basınç kuvveti
   "fiz9-basinc-torricelli-yargi": 9,                 // FİZ.9.3.4 açık hava basıncı
   "yazili-basinc-kar-ayakkabisi": 9,                 // FİZ.9.3.1 katı basıncı
+  // --- Kaldırma kuvveti, çeşitlendirme (questions/fizik-kaldirma-gel.js) ---
+  "fiz9-kaldirma-sal-kisi-sayisi": 9,                // FİZ.9.3.5 / 9.3.6 yüzme koşulu, kaldırma kuvveti
+  "fiz9-kaldirma-basinc-farki-blok": 9,              // FİZ.9.3.6 kaldırma kuvveti = basınç kuvvetleri farkı
+  "fiz9-kaldirma-deney-degisken-yargi": 9,           // FİZ.9.3.5 kaldırma kuvvetini etkileyen değişkenler (deney)
+  "fiz9-kaldirma-ayni-cisim-dort-sivi-siralama": 9,    // FİZ.9.3.5 sıvı özkütlesi ve yüzme/batma
+  "yazili-kaldirma-duba": 9,                         // FİZ.9.3.6
 });
