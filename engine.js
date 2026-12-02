@@ -1269,8 +1269,11 @@
   // --- Sayısal madde puanı ------------------------------------------------------
   // Doğru cevabın anlamlı basamak sayısı (görünen hassasiyette; tam sayıda sondaki sıfırlar sayılmaz)
   function sigFigs(a, d) {
-    let s = Math.abs(round(a, d)).toFixed(d).replace(".", "").replace(/^0+/, "");
-    if (d === 0) s = s.replace(/0+$/, "");
+    // Ekranda gösterilen örnek cevapla aynı basamaklar (formatNum sondaki sıfırları atar).
+    let t = Math.abs(round(a, d)).toFixed(d);
+    if (t.includes(".")) t = t.replace(/\.?0+$/, "");
+    let s = t.replace(".", "").replace(/^0+/, "");
+    if (!t.includes(".")) s = s.replace(/0+$/, "");
     return Math.max(1, s.length);
   }
   /**
