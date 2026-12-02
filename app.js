@@ -253,13 +253,7 @@
   }
   // 100 üzerinden puan (yalnız açık uçlu sınavda)
   function score100() {
-    const sc = QB.scale100(exam.items);
-    let p = 0;
-    exam.items.forEach((inst, qi) => {
-      if (!sc[qi]) return;
-      QB.partScores(inst, exam.responses[qi]).forEach((v, i) => { p += (v / QB.partPoints(inst.tpl, i)) * sc[qi][i]; });
-    });
-    return Math.round(p);
+    return QB.score100(exam.items, exam.responses).total;
   }
   // Kontrolden sonra: yanlış/eksik yapılan konular (en çok yanlış önce)
   function renderWeak() {

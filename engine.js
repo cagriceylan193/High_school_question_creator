@@ -835,17 +835,34 @@
     const total = raw.reduce((s, r) => s + r.p, 0);
     if (!total) return out;
     let used = 0;
+    // her bölüm en az 1 puan alır; bölüm sayısı 100'ü aşarsa bu mümkün olmadığından alt sınır 0'dır
+    const least = raw.length <= 100 ? 1 : 0;
     const rest = raw.map((r) => {
       const exact = (100 * r.p) / total;
-      const base = Math.max(1, Math.floor(exact));
+      const base = Math.max(least, Math.floor(exact));
       used += base;
       out[r.qi][r.i] = base;
       return { r, frac: exact - Math.floor(exact) };
     });
     rest.sort((a, b) => b.frac - a.frac);
-    for (let k = 0; used < 100 && k < rest.length * 3; k++) { const x = rest[k % rest.length].r; out[x.qi][x.i]++; used++; }
-    for (let k = 0; used > 100 && k < rest.length * 3; k++) { const x = rest[rest.length - 1 - (k % rest.length)].r; if (out[x.qi][x.i] > 1) { out[x.qi][x.i]--; used--; } }
+    for (let k = 0; used < 100; k++) { const x = rest[k % rest.length].r; out[x.qi][x.i]++; used++; }
+    for (let k = 0; used > 100 && k < rest.length * 100; k++) { const x = rest[rest.length - 1 - (k % rest.length)].r; if (out[x.qi][x.i] > least) { out[x.qi][x.i]--; used--; } }
     return out;
+  }
+  /**
+   * 100 üzerinden sınav puanı (yalnız açık uçlu sorular): her bölümün aldığı oran × tablodaki puanı.
+   * Döndürür { total, perQ }: total 0–100 arası tam sayı, perQ her sorunun 0,5'e yuvarlanmış puanı.
+   */
+  function score100(items, responses) {
+    const sc = scale100(items);
+    let p = 0;
+    const perQ = items.map((inst, qi) => {
+      if (!sc[qi]) return null;
+      const q = partScores(inst, responses[qi]).reduce((a, v, i) => a + (v / partPoints(inst.tpl, i)) * sc[qi][i], 0);
+      p += q;
+      return Math.round(q * 2) / 2;
+    });
+    return { total: Math.max(0, Math.min(100, Math.round(p + 1e-9))), perQ, scale: sc };
   }
   // Bir bölümün doğru cevabı (düz yazı)
   function partAnswer(inst, i, lang) {
@@ -864,11 +881,14 @@
     return inst.tpl.parts.map((pt, i) => {
       const p = inst.parts[i];
       if (p.kind === "number") {
-        const tol = pt.tolerance ?? 0.5 * Math.pow(10, -p.d);
-        if (numberMatches(given[i], p.answer, tol)) return partPoints(inst.tpl, i);
-        // sonuç yanlışsa işaretlenen kısmi puan ölçütleri (ör. formül doğru yazılmış)
+        const max = partPoints(inst.tpl, i);
+        const g = gradeNumber(given[i], p.answer, p.d, { tol: pt.tolerance, unit: pt.unit });
+        if (g.f >= 1) return max;
+        // sonuç yanlışsa: otomatik kısmi puan (tek hata → yarısı) ile işaretlenen kısmi puan
+        // ölçütlerinden (ör. formül doğru yazılmış) büyüğü; ikisi toplanmaz
         const ticks = (r.s && r.s[String(i)]) || [];
-        return (pt.partial || []).reduce((s, rb, j) => s + (ticks[j] ? (rb.points ?? 1) : 0), 0);
+        const ticked = (pt.partial || []).reduce((s, rb, j) => s + (ticks[j] ? (rb.points ?? 1) : 0), 0);
+        return Math.min(max, Math.max(g.f * max, ticked));
       }
       if (p.kind === "select") return given[i] !== null && given[i] !== undefined && Number(given[i]) === p.answer ? partPoints(inst.tpl, i) : 0;
       const ticks = (r.s && r.s[String(i)]) || [];
@@ -1074,43 +1094,262 @@
     });
   }
 
-  // Öğrencinin yazdığı cevabı sayıya çevirir: "1,5" "1.5" "3/4" "2^3" "-0,25"
-  // Ayrıca: sondaki birim ("12 m/s", "6300 J"), bilimsel yazım ("3×10^8", "3x10^8", "3e8", "3·10⁸").
-  function cleanAnswer(str) {
-    let s = String(str ?? "").trim().replace(/[−–]/g, "-");
-    s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (m) => "^(" + [...m].map((c) => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c) < 0 ? "-" : "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join("") + ")");
+  // ---------------------------------------------------------------------------
+  // Öğrenci cevabını okuma ve sayısal puanlama
+  //   Okunanlar: "2,5" "2.5" "3/4" "1 1/2" "2^3" "−0,25" "1.234,5" "6 300" "3e5" "3×10^5" "3·10⁵"
+  //   "2π" "π/2" "√2" "2√3", öndeki "v =" ve sondaki birim ("12 m/s", "6,3 kJ", "80 km/sa").
+  // ---------------------------------------------------------------------------
+  const SUPS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  function supToCaret(s) {
+    return s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, (m) => "^(" + [...m].map((c) => (c === "⁻" ? "-" : c === "⁺" ? "+" : SUPS.indexOf(c))).join("") + ")");
+  }
+  const UNIT_START = /[A-Za-zÀ-žΑ-ωµ°%']/u;
+  // Cevabı sayı ve birim kısmına ayırır: "v = 12,5 m/s" → { num: "12,5", unit: "m/s" }
+  function splitAnswer(str) {
+    let s = String(str ?? "").normalize("NFC").replace(/[   ]/g, " ").trim().replace(/[−–—]/g, "-");
+    s = s.replace(/^[a-fA-F]\)\s*/, "").replace(/^[≈~]\s*/, "");
+    s = s.replace(/^[A-Za-zÀ-žΑ-ω_][\wÀ-žΑ-ω₀-₉']*(\([^)]*\))?\s*[=≈:]\s*[≈~]?\s*/u, "");
+    s = s.replace(/[.;!]+$/, "").trim();
+    s = supToCaret(s);
     s = s.replace(/(\d)\s*[x×·⋅∙*]\s*(?=\d)/g, "$1*");
     s = s.replace(/(\d)[eE]([-+]?\d)/g, "$1*10^$2");
-    // sondaki birim: harf (ya da °, %, Ω, µ) ile başlayan kısım
-    const m = /^(.*?[\d)])\s*([A-Za-zÀ-žΑ-ω°%µ][^\d]*\d?[^\d]*)$/.exec(s);
-    if (m && /\d/.test(m[1])) s = m[1];
-    return s.replace(/\s+/g, "");
+    s = s.replace(/(^|[^A-Za-z])pi(?![A-Za-z])/gi, "$1π").replace(/sqrt|kök/gi, "√");
+    let cut = -1;
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] !== "π" && UNIT_START.test(s[i]) && /[\dπ]/.test(s.slice(0, i))) { cut = i; break; }
+    }
+    const num = (cut < 0 ? s : s.slice(0, cut)).trim().replace(/[*/·]+$/, "").trim();
+    return { num, unit: cut < 0 ? "" : s.slice(cut).trim() };
   }
-  function parseNumber(s) {
-    if (!/^[-+*/^().\d]+$/.test(s)) return NaN;
-    try { return evaluate(s, {}); } catch { return NaN; }
+  // Öğrenci ifadesi için küçük ve güvenli çözümleyici: + − × ÷ ^ ( ) π √, örtük çarpma (2π, 2√3)
+  function evalStudent(src) {
+    const toks = src.match(/\d+\.?\d*|\.\d+|[-+*/^()π√]/g);
+    if (!toks || toks.join("") !== src) return NaN;
+    let p = 0;
+    const peek = () => toks[p];
+    const startsPrimary = (t) => t !== undefined && (/^[\d.]/.test(t) || t === "π" || t === "√" || t === "(");
+    function expr() {
+      let v = term();
+      while (peek() === "+" || peek() === "-") v = toks[p++] === "+" ? v + term() : v - term();
+      return v;
+    }
+    function term() {
+      let v = unary();
+      for (;;) {
+        if (peek() === "*") { p++; v *= unary(); } else if (peek() === "/") { p++; v /= unary(); } else if (startsPrimary(peek())) v *= power();
+        else return v;
+      }
+    }
+    function unary() {
+      if (peek() === "-") { p++; return -unary(); }
+      if (peek() === "+") { p++; return unary(); }
+      return power();
+    }
+    function power() {
+      const b = primary();
+      if (peek() === "^") { p++; return Math.pow(b, unary()); }
+      return b;
+    }
+    function primary() {
+      const t = toks[p++];
+      if (t === undefined) return NaN;
+      if (t === "π") return Math.PI;
+      if (t === "√") return Math.sqrt(power());
+      if (t === "(") { const v = expr(); if (toks[p++] !== ")") return NaN; return v; }
+      return /^[\d.]/.test(t) ? Number(t) : NaN;
+    }
+    const v = expr();
+    return p === toks.length && Number.isFinite(v) ? v : NaN;
   }
-  function parseAnswer(str) {
-    let s = cleanAnswer(str);
-    if (!s) return NaN;
+  // Yazılan sayının hassasiyeti: anlamlı basamak (sf) ve son basamağın değeri (ulp).
+  // Kesir, π ve √ gibi ifadeler tamdır (sf = ∞, ulp = 0). Sondaki sıfırlar belirsizdir ("6300": 2 ya da 4 basamak).
+  function precisionsOf(c) {
+    const m = /^[-+]?(\d*)(?:\.(\d*))?(?:\*10\^\(?([-+]?\d+)\)?)?$/.exec(c);
+    if (!m || !(m[1] || m[2])) return [{ sf: Infinity, ulp: 0 }];
+    const k = Number(m[3] || 0), dec = (m[2] || "").length;
+    const sig = ((m[1] || "") + (m[2] || "")).replace(/^0+/, "");
+    if (!sig) return [{ sf: 1, ulp: Math.pow(10, k - dec) }];
+    if (m[2] !== undefined) return [{ sf: sig.length, ulp: Math.pow(10, k - dec) }];
+    const tz = sig.length - sig.replace(/0+$/, "").length;
+    const out = [{ sf: sig.length - tz, ulp: Math.pow(10, k + tz) }];
+    if (tz) out.push({ sf: sig.length, ulp: Math.pow(10, k) });
+    return out;
+  }
+  // Sayı kısmının olası okumaları: [{ v, pr: [{ sf, ulp }] }] (binlik ayırıcı belirsizse iki okuma)
+  function readNumber(num) {
+    let s = num.trim();
+    if (!/[\dπ]/.test(s)) return [];
+    const mixed = /^([-+]?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/.exec(s);
+    if (mixed) {
+      const v = (mixed[1] === "-" ? -1 : 1) * (Number(mixed[2]) + Number(mixed[3]) / Number(mixed[4]));
+      return Number.isFinite(v) ? [{ v, pr: [{ sf: Infinity, ulp: 0 }] }] : [];
+    }
+    s = /^[-+]?\d{1,3}( \d{3})+([.,]\d+)?$/.test(s) ? s.replace(/ /g, "") : s.replace(/\s+/g, "");
+    const cands = [];
     const hasDot = s.includes("."), hasComma = s.includes(",");
     if (hasDot && hasComma) {
       // Son gelen ayırıcı ondalıktır, diğeri binlik ayırıcıdır.
-      if (s.lastIndexOf(",") > s.lastIndexOf(".")) s = s.replace(/\./g, "").replace(",", ".");
-      else s = s.replace(/,/g, "");
-    } else if (hasComma) s = s.replace(",", ".");
-    return parseNumber(s);
+      cands.push(s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, ""));
+    } else cands.push(s.replace(/,/g, "."));
+    // Tek tür ayırıcı ve hep üçlü gruplar ("6.300", "12,500", "1.000.000") binlik ayırıcı da olabilir
+    if (/^[-+]?\d{1,3}([.,])\d{3}(\1\d{3})*$/.test(s)) cands.push(s.replace(/[.,]/g, ""));
+    return cands.map((c) => ({ v: evalStudent(c), pr: precisionsOf(c) })).filter((r) => Number.isFinite(r.v));
   }
-  // Tek tür ayırıcı ve hep üçlü gruplar ("6.300", "12,500", "1.000.000") binlik ayırıcı da olabilir:
-  // öğrencinin yazdığına uyan tüm okumalar.
+  function parseAnswer(str) {
+    const r = readNumber(splitAnswer(str).num);
+    return r.length ? r[0].v : NaN;
+  }
   function answerReadings(str) {
-    const out = [parseAnswer(str)];
-    const s = cleanAnswer(str);
-    if (/^[-+]?\d{1,3}([.,])\d{3}(\1\d{3})*$/.test(s)) out.push(parseNumber(s.replace(/[.,]/g, "")));
-    return out.filter(Number.isFinite);
+    return readNumber(splitAnswer(str).num).map((r) => r.v);
   }
-  function numberMatches(str, answer, tol) {
-    return answerReadings(str).some((x) => Math.abs(x - answer) <= tol + 1e-9 * Math.max(1, Math.abs(answer)));
+
+  // --- Birimler: SI çarpanı ve boyut [m, kg, s, A, K, rad, °C] ------------------
+  const DIM = (m = 0, kg = 0, s = 0, A = 0, K = 0, r = 0, c = 0) => [m, kg, s, A, K, r, c];
+  const D_J = DIM(2, 1, -2), D_S = DIM(0, 0, 1), D_M = DIM(1);
+  // ön ek alabilen birimler
+  const UNIT_BASE = {
+    m: [1, D_M], g: [1e-3, DIM(0, 1)], s: [1, D_S], N: [1, DIM(1, 1, -2)], J: [1, D_J], W: [1, DIM(2, 1, -3)], Pa: [1, DIM(-1, 1, -2)],
+    Hz: [1, DIM(0, 0, -1)], C: [1, DIM(0, 0, 1, 1)], V: [1, DIM(2, 1, -3, -1)], A: [1, DIM(0, 0, 0, 1)], "Ω": [1, DIM(2, 1, -3, -2)],
+    T: [1, DIM(0, 1, -2, -1)], F: [1, DIM(-2, -1, 4, 2)], eV: [1.602176634e-19, D_J], Wh: [3600, D_J], L: [1e-3, DIM(3)], l: [1e-3, DIM(3)],
+    cal: [4.184, D_J],
+  };
+  // ön eksiz birimler ve yazıyla birim adları (tr/en/de)
+  const UNIT_WORD = {
+    h: [3600, D_S], sa: [3600, D_S], saat: [3600, D_S], std: [3600, D_S], hr: [3600, D_S], hour: [3600, D_S], stunde: [3600, D_S],
+    min: [60, D_S], dk: [60, D_S], dak: [60, D_S], dakika: [60, D_S], minute: [60, D_S],
+    sn: [1, D_S], sec: [1, D_S], saniye: [1, D_S], second: [1, D_S], sekunde: [1, D_S],
+    metre: [1, D_M], meter: [1, D_M], metres: [1, D_M], meters: [1, D_M], santimetre: [0.01, D_M], kilometre: [1000, D_M],
+    milimetre: [1e-3, D_M], gram: [1e-3, DIM(0, 1)], gr: [1e-3, DIM(0, 1)], kilogram: [1, DIM(0, 1)], ton: [1000, DIM(0, 1)], t: [1000, DIM(0, 1)],
+    newton: [1, DIM(1, 1, -2)], joule: [1, D_J], jul: [1, D_J], watt: [1, DIM(2, 1, -3)], vat: [1, DIM(2, 1, -3)],
+    ohm: [1, DIM(2, 1, -3, -2)], volt: [1, DIM(2, 1, -3, -1)], kulon: [1, DIM(0, 0, 1, 1)], coulomb: [1, DIM(0, 0, 1, 1)],
+    hertz: [1, DIM(0, 0, -1)], pascal: [1, DIM(-1, 1, -2)], rad: [1, DIM(0, 0, 0, 0, 0, 1)], "°": [Math.PI / 180, DIM(0, 0, 0, 0, 0, 1)],
+    "°c": [1, DIM(0, 0, 0, 0, 0, 0, 1)], k: [1, DIM(0, 0, 0, 0, 1)], "%": [0.01, DIM()],
+  };
+  const PREFIX = { G: 1e9, M: 1e6, k: 1e3, h: 1e2, d: 0.1, c: 0.01, m: 1e-3, "μ": 1e-6, "µ": 1e-6, u: 1e-6, n: 1e-9, p: 1e-12 };
+  function unitSymbol(sym) {
+    if (UNIT_BASE[sym]) return UNIT_BASE[sym];
+    const w = UNIT_WORD[sym] || UNIT_WORD[sym.toLowerCase()];
+    if (w && (sym.length > 1 || sym === sym.toLowerCase() || sym === "K")) return w;
+    const pf = PREFIX[sym[0]], rest = sym.slice(1);
+    if (pf && UNIT_BASE[rest]) return [pf * UNIT_BASE[rest][0], UNIT_BASE[rest][1]];
+    return null;
+  }
+  // "m/s²", "km/sa", "·10⁻¹⁹ C", "N·m" → { f: SI çarpanı, dim, scaled: 10'un kuvvetiyle başlıyor mu }
+  const unitCache = new Map();
+  function parseUnit(u) {
+    u = String(u ?? "").trim();
+    if (!u) return null;
+    if (unitCache.has(u)) return unitCache.get(u);
+    let s = supToCaret(u).replace(/\s+/g, " ").replace(/\.$/, "");
+    let f = 1, dim = DIM(), scaled = false, ok = true;
+    const sc = /^[·*×x⋅]?\s*10\^\(?([-+]?\d+)\)?\s*/.exec(s);
+    if (sc) { f = Math.pow(10, Number(sc[1])); scaled = true; s = s.slice(sc[0].length); }
+    s.split("/").forEach((grp, gi) => {
+      for (const fac of grp.split(/[·*⋅. ]+/).filter(Boolean)) {
+        const m = /^(.+?)(?:\^\(?([-+]?\d+)\)?)?$/.exec(fac);
+        const e = (m[2] ? Number(m[2]) : 1) * (gi ? -1 : 1);
+        const b = m && unitSymbol(m[1]);
+        if (!b) { ok = false; return; }
+        f *= Math.pow(b[0], e);
+        dim = dim.map((x, j) => x + e * b[1][j]);
+      }
+    });
+    const out = ok && (s.trim() || scaled) ? { f, dim: dim.join(","), scaled } : null;
+    unitCache.set(u, out);
+    return out;
+  }
+  // Beklenen birim (tüm dillerdeki yazımlardan çözümlenebilen ilki)
+  function expectedUnit(field) {
+    if (field == null) return null;
+    const list = typeof field === "string" ? [field] : LANGS.map((l) => field[l]).filter(Boolean);
+    for (const u of list) { const p = parseUnit(u); if (p) return p; }
+    return null;
+  }
+
+  // --- Sayısal madde puanı ------------------------------------------------------
+  // Doğru cevabın anlamlı basamak sayısı (görünen hassasiyette; tam sayıda sondaki sıfırlar sayılmaz)
+  function sigFigs(a, d) {
+    let s = Math.abs(round(a, d)).toFixed(d).replace(".", "").replace(/^0+/, "");
+    if (d === 0) s = s.replace(/0+$/, "");
+    return Math.max(1, s.length);
+  }
+  /**
+   * Sayısal cevabı puanlar. Döndürür { f, why }: f = 1 (tam), 0.5 (yarım), 0;
+   * why = ok | blank | unread | unit | sign | pow10 | round | wrong.
+   * Tam puan: doğru sonuç; birim yazılmışsa doğru çevrilmiş olmalı. Öğrenci en az
+   *   min(3, cevabın anlamlı basamağı) anlamlı basamak yazmalı ve kendi son basamağında doğru
+   *   yuvarlamalı (bir basamak fazlası yazılmışsa son basamağın kesilmesi ve ‰1 sapma da kabul).
+   * Yarım puan (tek hata): birim (sayı doğru, birim yanlış/çevrilmemiş) · işaret · 10'un kuvveti
+   *   (×10, ÷100 …) · yuvarlama (fazla kaba ama doğru yuvarlanmış ya da %2 içinde; iki basamaklı
+   *   tam sayı cevapta başka bir tam sayı yuvarlama sayılmaz). İki hata birden: 0.
+   */
+  function gradeNumber(str, a, d, opt = {}) {
+    const raw = String(str ?? "").trim();
+    if (!raw) return { f: 0, why: "blank" };
+    if (!Number.isFinite(a)) return { f: 0, why: "wrong" };
+    const { num, unit } = splitAnswer(raw);
+    const reads = readNumber(num);
+    if (!reads.length) return { f: 0, why: "unread" };
+    const need = Math.min(3, sigFigs(a, d ?? 2));
+    const tol = opt.tol;
+    const E = expectedUnit(opt.unit), S = unit ? parseUnit(unit) : null;
+    const eps = (x) => 1e-9 * Math.max(Math.abs(a), Math.abs(x)) + 1e-300;
+    // x, öğrencinin son basamağına (ulp) doğru yuvarlanmış mı? Tam yarıda sıfırdan uzağa yuvarlanır.
+    const roundsTo = (x, ulp) => {
+      const diff = Math.abs(x - a), e = eps(x) + 1e-9 * ulp;
+      return diff < 0.5 * ulp - e || (Math.abs(diff - 0.5 * ulp) <= e && Math.abs(x) >= Math.abs(a));
+    };
+    // x: beklenen birimde değer, ulp ve sf: öğrencinin hassasiyeti
+    function full(x, ulp, sf) {
+      const diff = Math.abs(x - a), e = eps(x);
+      if (diff <= e || (tol != null && diff <= tol + e)) return true;
+      if (sf < need) return false;
+      if (roundsTo(x, ulp)) return true;
+      if (sf >= need + 1 && Math.sign(x) === Math.sign(a) && Math.abs(x) <= Math.abs(a) && diff <= ulp + e) return true;
+      return diff <= 1e-3 * Math.abs(a);
+    }
+    const any = (k, test) => reads.some((r) => r.pr.some((p) => test(r.v * k, p.ulp * Math.abs(k), p.sf)));
+    // Öğrencinin sayısını beklenen birime çeviren çarpanlar
+    let conv = [];
+    if (!unit || !E || !S) conv = [1]; // birim yok, beklenmiyor ya da tanınmıyor: beklenen birimde say
+    else if (S.dim === E.dim) conv = [S.f / E.f];
+    if (E && E.scaled && !unit) conv.push(1 / E.f); // "·10⁻¹⁹ C" beklenirken "1,6e-19" yazılmış
+    if (conv.some((k) => any(k, full))) return { f: 1, why: "ok" };
+    if (unit && E && S && any(1, full)) return { f: 0.5, why: "unit" };
+    if (a !== 0 && conv.some((k) => any(-k, full))) return { f: 0.5, why: "sign" };
+    if (a !== 0) {
+      for (const k of conv) for (const r of reads) {
+        if (!r.v) continue;
+        const k10 = Math.round(Math.log10(Math.abs(a / (r.v * k))));
+        if (k10 && Math.abs(k10) <= 12 && any(k * Math.pow(10, k10), full)) return { f: 0.5, why: "pow10" };
+      }
+    }
+    const rounded = (x, ulp, sf) => {
+      const diff = Math.abs(x - a);
+      if (!x || Math.sign(x) !== Math.sign(a)) return false;
+      if (sf < need && roundsTo(x, ulp)) return true;
+      if (Number.isInteger(a) && Number.isInteger(round(x, 9)) && Math.abs(a) < 100) return false;
+      return a !== 0 && diff <= 0.02 * Math.abs(a) * (1 + 1e-9);
+    };
+    if (conv.some((k) => any(k, rounded))) return { f: 0.5, why: "round" };
+    return { f: 0, why: "wrong" };
+  }
+  // Açık uçlu sorunun i. maddesinin otomatik değerlendirmesi ({ f, why }; sayısal değilse null)
+  function partGrade(inst, i, resp) {
+    const pt = inst.tpl.parts[i], p = inst.parts[i];
+    if (!p || p.kind !== "number") return null;
+    const given = (resp && typeof resp === "object" && resp.p) || [];
+    return gradeNumber(given[i], p.answer, p.d, { tol: pt.tolerance, unit: pt.unit });
+  }
+
+  // Öğrenciye gösterilecek kısa açıklamanın i18n anahtarı (neden yarım puan / neden okunamadı); yoksa ""
+  const WHY_KEYS = { unit: "whyUnit", sign: "whySign", pow10: "whyPow10", round: "whyRound", unread: "whyUnread" };
+  function partWhy(inst, i, resp) {
+    const g = partGrade(inst, i, resp);
+    if (!g || !WHY_KEYS[g.why]) return "";
+    if (g.why === "unread") return WHY_KEYS.unread;
+    // işaretlenen ölçütler daha çok puan getirdiyse otomatik kısmi puan açıklaması gösterilmez
+    return Math.abs(partScores(inst, resp)[i] - g.f * partPoints(inst.tpl, i)) < 1e-9 ? WHY_KEYS[g.why] : "";
   }
 
   function isCorrect(inst, response) {
@@ -1118,10 +1357,8 @@
     if (inst.choices) {
       return response !== null && response !== undefined && inst.choices[response] && inst.choices[response].correct;
     }
-    const tol = inst.tpl.tolerance ?? 0.5 * Math.pow(10, -inst.d);
-    return numberMatches(response, inst.answer, tol);
+    return gradeNumber(response, inst.answer, inst.d, { tol: inst.tpl.tolerance, unit: inst.tpl.unit }).f === 1;
   }
-
   root.QB = {
     LANGS,
     LETTERS,
@@ -1143,6 +1380,7 @@
     partLabel,
     outcomeOf,
     scale100,
+    score100,
     maxPoints,
     partText,
     partOptions,
@@ -1185,6 +1423,12 @@
     poolFor,
     parseAnswer,
     answerReadings,
+    splitAnswer,
+    parseUnit,
+    gradeNumber,
+    partGrade,
+    partWhy,
+    WHY_KEYS,
     isCorrect,
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -14,6 +14,7 @@
 //      bağlantıyla açınca soruları anahtarla aynı mı?
 //   3a) Soru sayısı: tek kalıplı konuda istenen sayı + açıklama, anahtar tutarlılığı, boş seçim mesajı,
 //       birimli / binlik ayırıcılı açık uçlu cevap.
+//   3c) Yazılı sınavda kısmi puan: doğru + işaret hatalı madde → 0 < puan < 100, açıklama görünür.
 //   4) Tüm şablonlar 320 px genişlikte kart dışına taşmıyor.
 // Dış ağ (Google yazı tipleri, Firebase) gerekmez; bu istekler yok sayılır.
 "use strict";
@@ -322,14 +323,66 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
         const c = inst.choices.findIndex((x) => x.correct);
         const r = document.querySelector(`#q0c${c}`);
         r.checked = true; r.dispatchEvent(new Event("change"));
-        const open = { ...inst, choices: null };
-        return ["80 km", QB.formatNum(80, 0, "tr") + " km/sa"].map((s) => QB.isCorrect({ ...open, answer: 80, d: 0 }, s)).concat(QB.isCorrect({ ...open, answer: 6300, d: 0 }, "6.300 J"));
+        // kısa cevaplı soru: beklenen birim km/sa (80) ve J (6300); doğru çevrilmiş birim de doğru sayılır
+        const open = (unit, answer) => ({ ...inst, choices: null, tpl: { ...inst.tpl, unit }, answer, d: 0 });
+        return ["80 km/sa", QB.formatNum(80, 0, "tr") + " km/h", "80"].map((s) => QB.isCorrect(open("km/sa", 80), s))
+          .concat(["6.300 J", "6,3 kJ"].map((s) => QB.isCorrect(open("J", 6300), s)))
+          .concat(!QB.isCorrect(open("J", 6300), "6300 N"));
       });
       if (typed.some((x) => !x)) fail(`açık uçlu cevap okuma (birim/binlik): ${JSON.stringify(typed)}`);
       await sp.click("#checkBtn");
       if (!/1 \/ 1/.test(await sp.textContent("#score"))) fail("az kalıp: doğru cevapla 1/1 alınamadı");
       if (errs.length) fail("soru sayısı: " + errs.join(" | "));
       else ok("istenen soru sayısı (tek kalıplı konu), anahtar tutarlılığı, boş seçim mesajı");
+      await ctx.close();
+    }
+
+    // 3c) Yazılı sınavda kısmi puan: 1. sayısal madde doğru, 2. sayısal madde işaret hatalı
+    //     (ya da 10 kat), seçmeli madde doğru, açıklamalar boş → 0 < puan < 100, yarım puan
+    //     açıklaması görünür; ekrandaki puan motorun score100 sonucuyla aynı.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      await page.goto(BASE + "sorular.html?ad=Ali&kod=YAZILI-KISMI&n=3&sinif=11&bicim=acik");
+      await page.waitForSelector("#exam:not([hidden])");
+      const plan = await page.evaluate(() => {
+        const items = QB.buildExam({ student: "Ali", code: "YAZILI-KISMI", count: 3, formats: ["acik"], group: "11" });
+        let k = 0;
+        const resp = items.map((inst) => ({
+          p: inst.parts.map((p) => {
+            if (p.kind === "select") return p.answer;
+            if (p.kind !== "number") return "";
+            const wrong = k++ % 2 === 1; // sırayla: doğru, hatalı, doğru, …
+            return QB.formatNum(wrong ? (p.answer ? -p.answer : 10) : p.answer, p.d, "tr");
+          }),
+          s: {},
+        }));
+        return { ids: items.map((i) => i.tpl.id), resp, want: QB.score100(items, resp).total, halves: k >> 1 };
+      });
+      const shownIds = await page.evaluate(() => [...document.querySelectorAll("#questions > li")].length);
+      if (shownIds !== plan.ids.length) fail(`yazılı kısmi puan: ${plan.ids.length} soru bekleniyordu, ${shownIds} var`);
+      for (let qi = 0; qi < plan.resp.length; qi++) {
+        for (let i = 0; i < plan.resp[qi].p.length; i++) {
+          const v = plan.resp[qi].p[i], sel = `#q${qi}p${i}`;
+          if (!(await page.$(sel))) continue;
+          const tag = await page.$eval(sel, (e) => e.tagName);
+          if (tag === "INPUT" && v !== "") await page.fill(sel, String(v));
+          if (tag === "SELECT") await page.selectOption(sel, String(v));
+        }
+      }
+      await page.click("#checkBtn");
+      const txt = await page.textContent("#score");
+      const got = Number((/(\d+)\s*\/\s*100/.exec(txt) || [])[1]);
+      const whys = await page.$$eval(".meb-why", (a) => a.map((e) => e.textContent));
+      if (!(got > 0 && got < 100)) fail(`yazılı kısmi puan: 0 < puan < 100 bekleniyordu, "${txt.trim()}"`);
+      if (got !== plan.want) fail(`yazılı kısmi puan: ekranda ${got}, motor ${plan.want}`);
+      if (plan.halves && !whys.some((w) => /yarısı/.test(w))) fail(`yazılı kısmi puan: yarım puan açıklaması görünmedi (${whys.join(" | ")})`);
+      if (!(await page.$(".q.is-mid, li.is-mid"))) fail("yazılı kısmi puan: kısmi puanlı soru işaretlenmedi");
+      if (errs.length) fail("yazılı kısmi puan: " + errs.join(" | "));
+      else ok(`yazılı sınavda kısmi puan (${txt.trim()}, ${whys.length} açıklama)`);
       await ctx.close();
     }
 

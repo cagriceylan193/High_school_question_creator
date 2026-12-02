@@ -126,6 +126,8 @@
         part.push({ text: [{ text: t("pdfYourAnswer") + ": ", color: C.muted }, { text: mine, color: pt.kind === "text" ? C.ink : col }], margin: [16, 2, 0, 2] });
         if (pt.kind !== "text") {
           if (got < max) part.push({ text: t("correctIs", { a: QB.partAnswer(inst, i, lang) }), fontSize: 9, margin: [16, 0, 0, 2] });
+          const why = pt.kind === "number" && got < max ? QB.partWhy(inst, i, r) : "";
+          if (why) part.push({ text: t(why), fontSize: 8.5, italics: true, color: C.muted, margin: [16, 0, 0, 2] });
           const psol = QB_CONFIG.showCorrectAfterCheck !== false && QB.partSolution(inst, i, lang);
           if (psol) part.push({ text: [{ text: t("mebSolution") + ": ", bold: true }, ...runs(psol)], fontSize: 8.5, margin: [16, 1, 0, 2] });
         } else {
@@ -143,7 +145,7 @@
     });
     if (checked) {
       const got = QB.pointsOf(inst, r), max = QB.maxPoints(inst);
-      out.push({ text: scaled ? "" : t("qPoints", { p: got, m: max }), bold: true, color: got >= max ? C.ok : got > 0 ? "#a8640a" : C.bad, margin: [0, 6, 0, 0] });
+      out.push({ text: scaled ? "" : t("qPoints", { p: QB.formatNum(got, 1, lang), m: max }), bold: true, color: got >= max ? C.ok : got > 0 ? "#a8640a" : C.bad, margin: [0, 6, 0, 0] });
     }
     return out;
   }
@@ -240,10 +242,7 @@
       const rs = (inst) => sheet.responses[sheet.items.indexOf(inst)];
       score = t("score", { c: valid.filter((inst) => QB.isCorrect(inst, rs(inst))).length, n: valid.length });
       if (allOpen(sheet)) {
-        const sc = QB.scale100(sheet.items);
-        let p = 0;
-        sheet.items.forEach((inst, qi) => { if (sc[qi]) QB.partScores(inst, sheet.responses[qi]).forEach((v, i) => { p += (v / QB.partPoints(inst.tpl, i)) * sc[qi][i]; }); });
-        score = t("mebScore100", { p: Math.round(p) });
+        score = t("mebScore100", { p: QB.score100(sheet.items, sheet.responses).total });
       } else if (valid.some((i) => i.type === "yazili")) {
         const pts = valid.reduce((a, inst) => a + QB.pointsOf(inst, rs(inst)), 0);
         const max = valid.reduce((a, inst) => a + QB.maxPoints(inst), 0);

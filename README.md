@@ -393,6 +393,8 @@ node tools/check.js
 
 `check.js`, **soru doğruluğu** denetimini (`tools/dogruluk.js`, tek başına da çalışır) de çağırır: her şablon 200 tohumla ve 3 dilde üretilir; ekranda aynı görünen şıklar, doğru şıkkın cevapla uyuşmaması, yuvarlanınca 0 görünen cevap, büyüklük soran sorularda negatif çeldirici, ışıktan hızlı / negatif kütle / 1'den büyük sinüs gibi olanaksız değerler ve Türkçe metinde değişkenden sonra ek kullanımı (`{k}'dir` — ek sayıya göre değişir) hata sayılır. Ayrıca kavram soruları dışındaki **tüm fizik şablonlarının** cevabı (sıralama, artar/azalır, yargı ve yazılı maddeleri dahil), şablondaki formülden **bağımsız** yazılmış bir çözümle (`SOLVERS` tablosu) yeniden hesaplanıp karşılaştırılır. Yeni şablon eklerken oraya da bir satır eklemeniz önerilir.
 
+**Açık uçlu cevapların puanlanması** (`engine.js` → `gradeNumber`): öğrenci cevabında virgül/nokta ondalık, binlik ayırıcı, bilimsel yazım (`3e5`, `3×10^5`, `3·10⁵`), kesir ve karışık sayı (`3/4`, `1 1/2`), `π`, `√`, öndeki `v =` ve sondaki birim okunur; birim beklenen birime çevrilir (cm↔m, g↔kg, km/sa↔m/s, kJ↔J, kWh, μC, dk/saat …). **Tam puan:** doğru sonuç, en az min(3, cevabın anlamlı basamağı) anlamlı basamakla doğru yuvarlanmış. **Yarım puan** (tek hata): birim yanlış ya da çevrilmemiş, işaret hatası, 10'un kuvveti kadar kayma, fazla kaba ya da %2 içinde yuvarlama. İki hata birden ya da başka yanlış: 0. Sayısal maddede `partial` ölçütleri işaretlenirse otomatik kısmi puanla büyüğü alınır (toplanmaz). Öğrenciye nedeni 3 dilde kısa bir satırla gösterilir. 100'lük tabloda bölüm puanlarının toplamı her zaman 100'dür (`scale100`, `score100`). Birim testleri `tools/puan.js` (check.js çağırır); gerçek cevap örnekleriyle ölçüm `node tools/puan-denetim.js` (eski sürümle karşılaştırma: `node tools/puan-denetim.js <eski-kök>`).
+
 `check.js` laboratuvar denetimini de (`laboratuvar-uygulama/tools/check-lab.js`: 14 deney, `selfTest` fizik doğrulamaları, üç dilde metinler) çağırır ve sitenin hiçbir sayfasında laboratuvara bağlantı kalmadığını denetler.
 
 Her `push` işleminde GitHub Actions bu kontrolü otomatik çalıştırır.
@@ -431,5 +433,7 @@ style.css          Görünüm
 questions/         Soru şablonları (cozumler.js: adım adım çözümler)
 tools/check.js     Şablon denetleyici
 tools/dogruluk.js  Soru doğruluğu denetimi (check.js çağırır)
+tools/puan.js      Puanlama birim testleri (check.js çağırır)
+tools/puan-denetim.js  Gerçek cevap örnekleriyle puanlama ölçümü (önce/sonra)
 tools/e2e.js       Tarayıcıda uçtan uca deneme (Playwright, isteğe bağlı)
 ```

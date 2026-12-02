@@ -302,6 +302,8 @@
         const cls = got >= max ? "ok" : got > 0 ? "mid" : "bad";
         const box = el("div", { class: "rubric meb-key" });
         if (pt.kind !== "text" && got < max) box.append(el("p", { class: "meb-wrong" }, t("correctIs", { a: QB.partAnswer(inst, i, lang) })));
+        const why = pt.kind === "number" && got < max ? QB.partWhy(inst, i, resp) : "";
+        if (why) box.append(el("p", { class: "meb-why small" }, t(why)));
         const sol = QB.partSolution(inst, i, lang);
         if (sol) box.append(el("div", { class: "model" }, el("b", {}, (pt.kind === "text" ? t("modelAnswer") : t("mebSolution")) + ": "), el("span", { html: sol })));
         // TAM PUAN
