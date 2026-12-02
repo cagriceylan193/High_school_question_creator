@@ -35,6 +35,9 @@ function run(QB) {
     if (new Set(texts).size !== texts.length) errors.push(`${label}: aynı sınavda birebir aynı soru var`);
     // Havuz yetiyorsa eski davranış: her soru generate(tpl, seed) ile, tekrar yok
     if (info.distinct >= n && items.some((i) => String(i.seed).includes("~"))) errors.push(`${label}: havuz yeterken kalıp tekrar edildi`);
+    // 12 ve daha az soruluk testte aynı kalıp hiç tekrar edilmez
+    if (n <= 12 && ids.size !== items.length) errors.push(`${label}: ${n} soruluk testte aynı kalıp tekrar edildi`);
+    if (n <= 12 && info.repeated) errors.push(`${label}: ${n} soruluk testte info.repeated true`);
     // Kolaydan zora sıralı
     for (let k = 1; k < items.length; k++) if (QB.levelOf(items[k].tpl) < QB.levelOf(items[k - 1].tpl)) { errors.push(`${label}: sorular kolaydan zora sıralı değil`); break; }
     return items;

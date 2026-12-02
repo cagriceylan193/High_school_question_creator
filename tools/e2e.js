@@ -292,20 +292,21 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       await page.click("label[for=sinif-9]");
       await page.$$eval("#topics input", (a) => a.forEach((x) => { x.checked = x.value === "hareket"; }));
       await page.fill("#code", "AZ-KALIP");
-      await page.fill("#count", "10");
+      // 12 ve altı soruluk testte aynı kalıp tekrar edilmez (sayim.js denetler); tekrar yolu 13 soruyla denenir
+      await page.fill("#count", "13");
       await page.fill("#students", "Ali Veli");
       await page.click("#keyForm button[type=submit]");
       await page.waitForSelector("#shareBox:not([hidden])");
       const key = await page.$$eval("#keyOut tbody tr:first-child td", (tds) => tds.slice(1).map((td) => td.textContent.trim()));
       const link = await page.inputValue("#shareLink");
-      if (key.length !== 10) fail(`az kalıp: öğretmen anahtarında 10 soru bekleniyordu, ${key.length} var`);
+      if (key.length !== 13) fail(`az kalıp: öğretmen anahtarında 13 soru bekleniyordu, ${key.length} var`);
       const sp = await ctx.newPage();
       watch(sp, errs);
       await sp.goto(link + "&ad=" + encodeURIComponent("Ali Veli"));
       await sp.waitForSelector("#exam:not([hidden])");
       const n = await sp.$$eval("#questions > li", (a) => a.length);
       const note = await sp.$eval("#countNote", (e) => (e.hidden ? "" : e.textContent)).catch(() => "");
-      if (n !== 10) fail(`az kalıp: öğrenciye 10 soru bekleniyordu, ${n} geldi`);
+      if (n !== 13) fail(`az kalıp: öğrenciye 13 soru bekleniyordu, ${n} geldi`);
       if (!note) fail("az kalıp: kalıp tekrarı açıklaması görünmedi");
       await sp.click("#checkBtn");
       const shown = await sp.$$eval("#questions > li", (lis) => lis.map((li) => { const r = li.querySelector(".choice.is-right .letter"); return r ? r.textContent.replace(")", "").trim() : "rubrik"; }));

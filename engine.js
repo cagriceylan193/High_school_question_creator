@@ -1011,6 +1011,7 @@
     return active().filter((t) => inGroup(t, g));
   }
 
+  const NO_REPEAT_MAX = 12;
   function buildExam({ student, code, count, subjects, topics, levels, formats, ids, seen, salt, group }) {
     const seed = examSeed(student, code);
     let pool = ids
@@ -1034,7 +1035,9 @@
       if (!cache.has(tpl.id)) cache.set(tpl.id, variantMaker(tpl, seed));
       return cache.get(tpl.id)(k);
     };
-    if (count && pool.length && pool.length < count) {
+    // En çok NO_REPEAT_MAX soruluk testte aynı kalıp hiç tekrar edilmez (kullanıcı isteği); havuz küçükse
+    // daha az soru gelir ve arayüz bunu bildirir. Daha uzun testlerde eski doldurma davranışı sürer.
+    if (count && count > NO_REPEAT_MAX && pool.length && pool.length < count) {
       const used = new Map(pool.map((t) => [t.id, 0]));
       let live = pool.filter((t) => { try { variant(t, 0); return true; } catch { return false; } });
       while (slots.length < count && live.length) {
