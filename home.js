@@ -42,13 +42,9 @@
       const most = QB.GROUPS.reduce((a, g) => (inG(g) > inG(a) ? g : a), QB.GROUPS[0]);
       if (inG(group) * 2 < inG(most)) group = most;
       const href = "sorular.html?konu=" + encodeURIComponent(key) + "&sinif=" + group;
+      // Kartta yalnız konu adı görünür (kullanıcı isteği); kalıp/sınıf bilgisi gösterilmez.
       box.append(el("a", { class: "topic-card", href },
         el("span", { class: "topic-name" }, UI.topicName(key)),
-        el("span", { class: "muted small" }, [
-          t("topicTemplates", { n: tpls.length }),
-          grades.length ? t("grade", { g: grades.join(", ") }) : group.toUpperCase(),
-          tpls.some((x) => QB.levelOf(x) === 3) ? t("levelCount", { n: tpls.filter((x) => QB.levelOf(x) === 3).length }) : null,
-        ].filter(Boolean).join(" · ")),
         el("span", { class: "topic-arrow", "aria-hidden": "true" }, "→")));
     }
   }
