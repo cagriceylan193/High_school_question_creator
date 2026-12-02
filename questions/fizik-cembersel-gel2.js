@@ -1,0 +1,308 @@
+// FİZİK · Düzgün çembersel hareket — kalıp çeşitlendirme 2 (Maarif 2026, 11. sınıf, FİZ.11.1.9–11.1.10):
+//   aynı ipe sıralı bağlı iki cisimde iç ipin gerilmesi (çok adımlı, zor), masa deliğinden geçen ipe asılı
+//   cisimle dengelenen çembersel hareket (şekilli), Dünya'nın dönmesinde ekvator ve enlemdeki noktalar (yargı),
+//   pist yarıçapı ve periyot değişince açısal hız / sürat / ivme (artar–azalır), dönen uzay istasyonunda yapay
+//   ağırlık (yazılı, zor).
+// grade: 12 → eski programdaki sınıf (repodaki diğer cembersel şablonlarıyla aynı); Maarif sınıfı _mufredat.js'te 11.
+// Tüm sorular, metinler ve şekiller bu proje için özgün olarak yazılmıştır (MEB/ÖSYM/yayınevi
+// sorularından alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız olarak yeniden hesaplar.
+// Adım adım çözümler dosyanın sonundaki QB.solve bloğundadır (yazılıda maddelerin 'solution' alanında).  g = 10 m/s², π = 3.
+// Çeldiriciler d1…d5 değişkenlerinde tutulur; 'where' koşulları ekranda hepsinin birbirinden ve doğru cevaptan
+// farklı olmasını sağlar. Yargı sorusunda hedeflenen yanılgı 'lures' ile her zaman şıklardadır.
+(function () {
+  "use strict";
+  const T = (tr, en, de) => ({ tr, en, de });
+  const add = (t) => QB.add({ subject: "fizik", topic: "cembersel", grade: 12, ...t });
+  const distinct = (exprs, k) => {
+    const f = Math.pow(10, k);
+    const out = [];
+    for (let i = 0; i < exprs.length; i++)
+      for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`);
+    return out;
+  };
+  const isInt = (e, k = 0) => `abs((${e}) * ${Math.pow(10, k)} - round((${e}) * ${Math.pow(10, k)})) < 0.000001`;
+
+  // ---------- 1) Aynı ipe sıralı bağlı iki cisim: iç ipin gerilmesi (çok adımlı, zor) ----------
+  // Aynı ω. Dış cisim L: F_KL = m_L·ω²·r_L. İç cisim K: F_OK − F_KL = m_K·ω²·r_K → F_OK = ω²·(m_K·r_K + m_L·r_L).
+  add({
+    id: "fiz11-cembersel-iki-cisim-ic-ip", level: 3,
+    vars: {
+      m1: { values: [0.1, 0.2, 0.25, 0.4, 0.5, 1] },
+      m2: { values: [0.1, 0.2, 0.25, 0.4, 0.5, 1] },
+      r1: { values: [0.2, 0.3, 0.4, 0.5] },
+      dr: { values: [0.1, 0.2, 0.3, 0.4, 0.5] },
+      r2: "r1 + dr",
+      Tp: { values: [0.5, 0.6, 1, 1.2, 1.5, 2, 3] },
+      w: "6 / Tp",
+      F: "w * w * (m1 * r1 + m2 * r2)",
+      d1: "w * w * m2 * r2",             // dış ipin gerilmesi (iç cismin payı unutuldu)
+      d2: "w * w * (m1 + m2) * r2",      // iki cismi de dış yarıçapta sanmak
+      d3: "w * (m1 * r1 + m2 * r2)",     // ω'nın karesini almamak
+      d4: "w * w * m1 * r1",             // yalnız iç cismin merkezcil kuvveti
+      d5: "w * w * (m1 + m2) * r1",      // iki cismi de iç yarıçapta sanmak
+    },
+    where: [isInt("F", 1), "F <= 200", "F >= 1", ...distinct(["F", "d1", "d2", "d3", "d4"], 1)],
+    answer: "F", decimals: 1, unit: "N",
+    distractors: ["d1", "d2", "d3", "d4", "d5"],
+    text: T(
+      "Sürtünmesiz yatay bir masanın üzerindeki O çivisine hafif ve esnemeyen bir ip bağlanmıştır. İpin O'dan {r1} m uzaktaki noktasına {m1} kg kütleli K cismi, O'dan {r2} m uzaktaki ucuna {m2} kg kütleli L cismi bağlıdır. Cisimler ve ip, şekildeki gibi O çevresinde aynı doğru üzerinde kalarak yatay düzlemde düzgün çembersel hareket yapıyor ve bir turu {Tp} s'de tamamlıyor. Buna göre ipin O ile K arasındaki parçasındaki gerilme kuvveti kaç N'dir? (π = 3)",
+      "A light, inextensible string is tied to a peg O on a frictionless horizontal table. Object K of mass {m1} kg is fixed to the string {r1} m from O, and object L of mass {m2} kg to its end, {r2} m from O. The objects and the string turn uniformly about O in the horizontal plane, staying on one straight line as shown, and complete one revolution in {Tp} s. What is the tension, in N, in the part of the string between O and K? (π = 3)",
+      "An einem Stift O auf einem reibungsfreien waagerechten Tisch ist ein leichter, undehnbarer Faden befestigt. Im Abstand {r1} m von O ist der Körper K der Masse {m1} kg am Faden befestigt, am Fadenende im Abstand {r2} m von O der Körper L der Masse {m2} kg. Körper und Faden drehen sich wie abgebildet auf einer Geraden bleibend gleichförmig um O in der waagerechten Ebene und brauchen für einen Umlauf {Tp} s. Wie groß ist die Fadenkraft in N im Fadenstück zwischen O und K? (π = 3)",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(340, 230);
+      const cx = 170, cy = 115, sc = 100 / v.r2;
+      const x1 = cx + v.r1 * sc, x2 = cx + v.r2 * sc;
+      s.add(
+        f.circle(cx, cy, v.r1 * sc, "ghost"), f.circle(cx, cy, v.r2 * sc, "ghost"),
+        f.line(cx, cy, x2, cy),
+        f.dot(cx, cy, 3.5), f.text(cx - 10, cy + 14, "O", { cls: "b" }),
+        f.circle(x1, cy, 6), f.text(x1 - 4, cy + 18, "K", { cls: "b" }),
+        f.circle(x2, cy, 7), f.text(x2 + 8, cy + 16, "L", { cls: "b", a: "start" }),
+        f.arrow(x2, cy - 9, x2, cy - 38, "acc", 8),
+        f.text(cx, 222, f.t({ tr: "(üstten görünüş)", en: "(top view)", de: "(Draufsicht)" }), { cls: "mut" }),
+      );
+      return s;
+    },
+  });
+
+  // ---------- 2) Masa deliğinden geçen ip: asılı cisim dengede (şekilli) ----------
+  // Asılı M dengede → ip gerilmesi = M·g; bu kuvvet masadaki m için merkezcil kuvvettir: M·g = m·v²/r → v = √(M·g·r / m).
+  add({
+    id: "fiz11-cembersel-masa-delik-asili-cisim", level: 2,
+    vars: {
+      m: { values: [0.1, 0.2, 0.25, 0.4, 0.5, 0.8, 1] },
+      M: { values: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.2, 1.5, 1.6, 2] },
+      r: { values: [0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.2, 1.25, 1.5, 1.6, 2] },
+      v: "sqrt(M * 10 * r / m)",
+      d1: "sqrt(10 * r)",                     // kütleleri yok saymak (v² = g·r)
+      d2: "sqrt(m * 10 * r / M)",             // kütleleri ters yazmak
+      d3: "M * 10 * r / m",                   // karekök almamak
+      d4: "sqrt((M + m) * 10 * r / m)",       // masadaki cismin ağırlığını da merkezcil kuvvete katmak
+      d5: "sqrt(M * 10 * r / (M + m))",       // iki cismin birlikte ivmelendiğini sanmak
+    },
+    where: [isInt("v", 1), "v <= 12", "m != M", ...distinct(["v", "d1", "d2", "d3", "d4"], 1)],
+    answer: "v", decimals: 1, unit: "m/s",
+    distractors: ["d1", "d2", "d3", "d4", "d5"],
+    text: T(
+      "Sürtünmesiz yatay bir masanın ortasındaki küçük bir delikten hafif bir ip geçirilmiştir. İpin masanın üstündeki ucuna {m} kg kütleli küçük bir cisim, alttaki ucuna {M} kg kütleli bir cisim bağlıdır. Masadaki cisim, deliğin çevresinde {r} m yarıçaplı bir çember üzerinde düzgün çembersel hareket yaparken asılı cisim şekildeki gibi hareketsiz kalıyor. Buna göre masadaki cismin çizgisel sürati kaç m/s'dir? (g = 10 m/s²; delikteki sürtünme önemsizdir.)",
+      "A light string passes through a small hole in the middle of a frictionless horizontal table. A small object of mass {m} kg is tied to the end on the table and an object of mass {M} kg to the hanging end. The object on the table moves uniformly on a circle of radius {r} m around the hole while the hanging object stays at rest, as shown. What is the linear speed of the object on the table, in m/s? (g = 10 m/s²; friction at the hole is negligible.)",
+      "Durch ein kleines Loch in der Mitte eines reibungsfreien waagerechten Tisches ist ein leichter Faden geführt. Am Fadenende auf dem Tisch hängt ein kleiner Körper der Masse {m} kg, am unteren Ende ein Körper der Masse {M} kg. Der Körper auf dem Tisch bewegt sich gleichförmig auf einem Kreis mit dem Radius {r} m um das Loch, während der hängende Körper wie abgebildet in Ruhe bleibt. Wie groß ist die Bahngeschwindigkeit des Körpers auf dem Tisch in m/s? (g = 10 m/s²; Reibung am Loch vernachlässigbar.)",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(340, 220);
+      const hx = 170, hy = 70;
+      s.add(
+        f.poly([[40, 88], [290, 88], [320, 52], [70, 52]]),
+        f.line(48, 88, 48, 205), f.line(282, 88, 282, 205), f.line(312, 58, 312, 170, "thin"),
+        f.path(`M${hx - 85},${hy} A85,12 0 1 0 ${hx + 85},${hy} A85,12 0 1 0 ${hx - 85},${hy}`, "dash"),
+        f.line(hx, hy, hx + 85, hy),
+        f.circle(hx, hy, 2.5, "dot"),
+        f.circle(hx + 85, hy, 7),
+        f.text(hx + 96, hy - 12, "m", { a: "start" }),
+        f.text(hx + 42, hy - 9, "r", { cls: "mut" }),
+        f.arrow(hx - 10, hy + 12, hx + 18, hy + 12, "acc", 8),
+        f.line(hx, 88, hx, 160),
+        f.rect(hx - 16, 160, 32, 28),
+        f.text(hx, 174, "M"),
+      );
+      return s;
+    },
+  });
+
+  // ---------- 3) Dünya'nın dönmesi: ekvatordaki ve φ enlemindeki noktalar (yargı) ----------
+  // Aynı ω. Dönme eksenine uzaklık: ekvatorda R, φ enleminde R·cosφ → v_L / v_K = cosφ.
+  // Merkezcil ivme dönme eksenine dik ve eksene doğrudur (Dünya'nın merkezine doğru değil; ekvator hariç).
+  add({
+    id: "fiz11-cembersel-dunya-enlem-yargi", level: 2,
+    vars: {
+      phi: { values: [37, 53, 60] },
+      yar: { values: [0, 1] },                     // 0: kuzey, 1: güney yarım küre
+      cphi: "if(phi == 37, 0.8, if(phi == 53, 0.6, 0.5))",
+      sphi: "if(phi == 37, 0.6, if(phi == 53, 0.8, 0.87))",
+      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+    },
+    statements: [
+      { text: T("K ve L noktalarının açısal hızları {if:s1|eşittir|farklıdır; K'ninki daha büyüktür}.", "The angular speeds of points K and L are {if:s1|equal|different; that of K is greater}.", "Die Winkelgeschwindigkeiten der Punkte K und L sind {if:s1|gleich|verschieden; die von K ist größer}."),
+        truth: "s1" },
+      { text: T("L noktasının çizgisel sürati, K noktasınınkinin {if:s2|{cphi}|{sphi}} katıdır.", "The linear speed of point L is {if:s2|{cphi}|{sphi}} times that of point K.", "Die Bahngeschwindigkeit von Punkt L ist das {if:s2|{cphi}|{sphi}}-Fache der von Punkt K."),
+        truth: "s2" },
+      { text: T("L noktasının merkezcil ivmesi {if:s3|Dünya'nın merkezine doğrudur|dönme eksenine dik ve eksene doğrudur}.", "The centripetal acceleration of point L points {if:s3|towards the centre of the Earth|perpendicular to the rotation axis, towards the axis}.", "Die Zentripetalbeschleunigung von Punkt L zeigt {if:s3|zum Erdmittelpunkt|senkrecht zur Drehachse zur Achse hin}."),
+        truth: "1 - s3" },
+    ],
+    // yanılgı 1: ekvatordaki nokta daha hızlı "döner" (açısal hız da büyük) ve ivme Dünya'nın merkezine doğrudur;
+    // yanılgı 2: eksene uzaklıkta sin/cos karıştırılır
+    lures: [["1 - s1", "s2", "s3"], ["s1", "1 - s2", "1 - s3"]],
+    text: T(
+      "Dünya kendi ekseni çevresinde sabit açısal hızla dönüyor. K noktası ekvator üzerinde, L noktası ise {phi}° {if:yar|güney|kuzey} enlemindedir. Dünya'yı tam bir küre kabul ederek ve yalnız Dünya'nın kendi ekseni çevresindeki dönmesini düşünerek, (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8; sin 60° ≈ 0,87; cos 60° = 0,5)",
+      "The Earth rotates about its axis with constant angular speed. Point K is on the equator and point L is at latitude {phi}° {if:yar|south|north}. Treat the Earth as a perfect sphere and consider only its rotation about its own axis. (sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8; sin 60° ≈ 0.87; cos 60° = 0.5)",
+      "Die Erde dreht sich mit konstanter Winkelgeschwindigkeit um ihre Achse. Punkt K liegt auf dem Äquator, Punkt L auf {phi}° {if:yar|südlicher|nördlicher} Breite. Betrachte die Erde als exakte Kugel und berücksichtige nur ihre Drehung um die eigene Achse. (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8; sin 60° ≈ 0,87; cos 60° = 0,5)",
+    ),
+  });
+
+  // ---------- 4) Pist yarıçapı ve periyot değişince ω, v ve a (artar / azalır / değişmez) ----------
+  // ω = 2π/T, v = 2πr/T, a = 4π²r/T² (π = 3)
+  add({
+    id: "fiz11-cembersel-yaricap-periyot-degisim", level: 2,
+    vars: {
+      r1: { values: [0.5, 1, 1.5, 2, 3] },
+      kr: { values: [0.5, 1, 2, 3] },
+      T1: { values: [2, 3, 4, 6] },
+      kT: { values: [0.5, 1, 1.5, 2, 3] },
+      r2: "r1 * kr", T2: "T1 * kT",
+    },
+    where: ["kr != 1 || kT != 1"],
+    changes: [
+      { label: T("Açısal hız", "Angular speed", "Winkelgeschwindigkeit"), before: "6 / T1", after: "6 / T2" },
+      { label: T("Çizgisel sürat", "Linear speed", "Bahngeschwindigkeit"), before: "6 * r1 / T1", after: "6 * r2 / T2" },
+      { label: T("Merkezcil ivme", "Centripetal acceleration", "Zentripetalbeschleunigung"), before: "36 * r1 / (T1 * T1)", after: "36 * r2 / (T2 * T2)" },
+    ],
+    text: T(
+      "Uzaktan kumandalı bir oyuncak araba, yatay zemindeki {r1} m yarıçaplı çembersel bir pistte sabit süratle dolanıyor ve bir turunu {T1} s'de tamamlıyor. Daha sonra araba {r2} m yarıçaplı bir pistte, bir turunu {T2} s'de tamamlayacak biçimde sabit süratle dolanıyor. İkinci durumda arabanın açısal hızı, çizgisel sürati ve merkezcil ivmesinin büyüklüğü ilk duruma göre nasıl değişir?",
+      "A remote-controlled toy car goes round a circular track of radius {r1} m on level ground at constant speed and completes one lap in {T1} s. Later the car goes round a track of radius {r2} m at constant speed, completing one lap in {T2} s. Compared with the first case, how do the car's angular speed, linear speed and the magnitude of its centripetal acceleration change in the second case?",
+      "Ein ferngesteuertes Spielzeugauto fährt mit konstantem Tempo auf einer kreisförmigen Bahn mit dem Radius {r1} m auf ebenem Boden und braucht für eine Runde {T1} s. Danach fährt das Auto mit konstantem Tempo auf einer Bahn mit dem Radius {r2} m und braucht für eine Runde {T2} s. Wie ändern sich im zweiten Fall Winkelgeschwindigkeit, Bahngeschwindigkeit und Betrag der Zentripetalbeschleunigung gegenüber dem ersten Fall?",
+    ),
+  });
+
+  // ---------- 5) Yazılı: dönen uzay istasyonunda yapay ağırlık (MEB yazılı biçimi, kısmi puanlı, FİZ.11.1.10) ----------
+  // Zemin (dış duvar) merkezcil kuvveti sağlar: N = m·ω²·r. İstenen a = ω²·r → ω = √(a / r), T = 2π/ω, v = ω·r.
+  QB.add({
+    id: "yazili-cembersel-uzay-istasyonu",
+    subject: "fizik", topic: "cembersel", grade: 12, level: 3,
+    outcome: "FİZ.11.1.10",
+    vars: {
+      w: { values: [0.1, 0.2, 0.25, 0.5] },
+      a: { values: [4, 5, 8, 10] },
+      r: "a / (w * w)",
+      Tp: "6 / w",
+      v: "w * r",
+      m: { values: [50, 60, 70, 80] },
+    },
+    where: ["r >= 64", "r <= 1000", isInt("r")],
+    text: T(
+      "Uzayda, ağırlıksız ortamda bulunan halka biçimli bir uzay istasyonu, merkezinden geçen eksen çevresinde sabit açısal hızla döndürülerek içinde “yapay ağırlık” oluşturuluyor. Astronotlar halkanın dış duvarını zemin olarak kullanıyor; zeminin dönme eksenine uzaklığı {r} m'dir. Zeminde duran astronotun, ivmesi {a} m/s² olan bir yer çekimindeymiş gibi zemine bastırılması isteniyor. (π = 3) Buna göre aşağıdaki soruları cevaplayınız.",
+      "A ring-shaped space station far from any planet (weightless conditions) is spun at a constant angular speed about an axis through its centre to create “artificial gravity” inside. The astronauts use the outer wall of the ring as the floor; the floor is {r} m from the rotation axis. An astronaut standing on the floor should be pressed against it as if in a gravitational field of {a} m/s². (π = 3) Answer the following questions.",
+      "Eine ringförmige Raumstation in Schwerelosigkeit wird mit konstanter Winkelgeschwindigkeit um eine Achse durch ihren Mittelpunkt gedreht, um innen „künstliche Schwerkraft“ zu erzeugen. Die Astronauten nutzen die Außenwand des Rings als Boden; der Boden ist {r} m von der Drehachse entfernt. Ein auf dem Boden stehender Astronaut soll so gegen den Boden gedrückt werden, als befände er sich in einem Schwerefeld von {a} m/s². (π = 3) Beantworte die folgenden Fragen.",
+    ),
+    parts: [
+      {
+        kind: "number", points: 3, unit: "rad/s", answer: "w", decimals: 2,
+        text: T("İstasyon kaç rad/s açısal hızla döndürülmelidir?", "At what angular speed, in rad/s, must the station turn?", "Mit welcher Winkelgeschwindigkeit (in rad/s) muss sich die Station drehen?"),
+        partial: [{ points: 1, text: T("Merkezcil ivmenin istenen ivmeye eşit olması gerektiğini yazar: ω²·r = {a} m/s².", "Writes that the centripetal acceleration must equal the required acceleration: ω²·r = {a} m/s².", "Schreibt, dass die Zentripetalbeschleunigung gleich der geforderten sein muss: ω²·r = {a} m/s².") }],
+        solution: T("a = ω²·r → ω = √(a / r) = √({a} / {r}) = √{=a/r:4} = {w:2} rad/s", "a = ω²·r → ω = √(a / r) = √({a} / {r}) = √{=a/r:4} = {w:2} rad/s", "a = ω²·r → ω = √(a / r) = √({a} / {r}) = √{=a/r:4} = {w:2} rad/s"),
+      },
+      {
+        kind: "number", points: 2, unit: "s", answer: "Tp", decimals: 0,
+        text: T("İstasyon bir turunu kaç saniyede tamamlar?", "How many seconds does the station take for one revolution?", "Wie viele Sekunden braucht die Station für eine Umdrehung?"),
+        solution: T("T = 2π / ω = 2 · 3 / {w:2} = {Tp} s", "T = 2π / ω = 2 · 3 / {w:2} = {Tp} s", "T = 2π / ω = 2 · 3 / {w:2} = {Tp} s"),
+      },
+      {
+        kind: "number", points: 2, unit: "m/s", answer: "v", decimals: 0,
+        text: T("Zemindeki bir noktanın çizgisel sürati kaç m/s'dir?", "What is the linear speed of a point on the floor, in m/s?", "Wie groß ist die Bahngeschwindigkeit eines Bodenpunkts in m/s?"),
+        solution: T("v = ω·r = {w:2} · {r} = {v} m/s", "v = ω·r = {w:2} · {r} = {v} m/s", "v = ω·r = {w:2} · {r} = {v} m/s"),
+      },
+      {
+        kind: "number", points: 2, unit: "N", answer: "m * a", decimals: 0,
+        text: T("Kütlesi {m} kg olan astronota zeminin uyguladığı tepki kuvveti kaç N'dir?", "What normal force, in N, does the floor exert on an astronaut of mass {m} kg?", "Welche Normalkraft in N übt der Boden auf einen Astronauten der Masse {m} kg aus?"),
+        solution: T("N = m·ω²·r = m·a = {m} · {a} = {=m*a} N", "N = m·ω²·r = m·a = {m} · {a} = {=m*a} N", "N = m·ω²·r = m·a = {m} · {a} = {=m*a} N"),
+      },
+      {
+        kind: "select", points: 1,
+        text: T("Astronot, dönme eksenine uzaklığı {=r/2} m olan iç güverteye çıkarsa (istasyonun açısal hızı aynı kalır) zemine bastırılmasını sağlayan ivme nasıl değişir?", "If the astronaut climbs to an inner deck {=r/2} m from the rotation axis (the station's angular speed stays the same), how does the acceleration pressing them to the floor change?", "Wie ändert sich die Beschleunigung, die den Astronauten gegen den Boden drückt, wenn er auf ein inneres Deck {=r/2} m von der Drehachse steigt (die Winkelgeschwindigkeit der Station bleibt gleich)?"),
+        change: { before: "w * w * r", after: "w * w * r / 2" },
+        solution: T("a = ω²·r; ω aynı, r yarıya iner → a = {=a/2} m/s²: azalır.", "a = ω²·r; ω is the same and r is halved → a = {=a/2} m/s²: decreases.", "a = ω²·r; ω bleibt gleich, r halbiert sich → a = {=a/2} m/s²: nimmt ab."),
+      },
+      {
+        kind: "text",
+        text: T("Astronotun dönen istasyonda zemine bastırıldığını hissetmesini açıklayınız: Astronota hangi kuvvetler etki eder, merkezcil kuvveti hangisi sağlar ve istasyon dönmeseydi ne olurdu?", "Explain why the astronaut feels pressed against the floor in the turning station: which forces act on the astronaut, which provides the centripetal force, and what would happen if the station did not turn?", "Erkläre, warum sich der Astronaut in der drehenden Station gegen den Boden gedrückt fühlt: Welche Kräfte wirken auf ihn, welche liefert die Zentripetalkraft, und was wäre, wenn sich die Station nicht drehte?"),
+        model: T(
+          "Ağırlıksız ortamda astronota (ihmal edilebilir kütle çekimi dışında) yalnız zeminin tepki kuvveti etki eder; bu kuvvet dönme eksenine doğrudur ve merkezcil kuvveti sağlar: N = m·ω²·r. Zemin astronotu sürekli eksene doğru ittiği için astronot, Dünya'da zeminin onu yukarı itmesine benzer bir bastırılma hisseder (yapay ağırlık). Dışarı doğru gerçek bir kuvvet yoktur; astronot eylemsizliği nedeniyle düz gitmeye çalışır, zemin onu çembersel yola zorlar. İstasyon dönmeseydi zemin kuvvet uygulamaz, astronot ağırlıksız kalır ve zeminden uzaklaşabilirdi.",
+          "In weightless conditions the only force on the astronaut (apart from negligible gravity) is the normal force of the floor; it points towards the rotation axis and provides the centripetal force: N = m·ω²·r. Because the floor keeps pushing the astronaut towards the axis, the astronaut feels pressed against it, like the floor pushing up on Earth (artificial gravity). There is no real outward force; the astronaut tends to move straight on by inertia and the floor forces them onto the circular path. If the station did not turn, the floor would exert no force, the astronaut would be weightless and could drift off the floor.",
+          "In der Schwerelosigkeit wirkt auf den Astronauten (abgesehen von vernachlässigbarer Gravitation) nur die Normalkraft des Bodens; sie zeigt zur Drehachse und liefert die Zentripetalkraft: N = m·ω²·r. Da der Boden ihn ständig zur Achse hin drückt, fühlt sich der Astronaut gegen den Boden gedrückt, wie wenn auf der Erde der Boden nach oben drückt (künstliche Schwerkraft). Eine echte nach außen gerichtete Kraft gibt es nicht; der Astronaut will wegen seiner Trägheit geradeaus weiter, der Boden zwingt ihn auf die Kreisbahn. Drehte sich die Station nicht, übte der Boden keine Kraft aus; der Astronaut wäre schwerelos und könnte vom Boden wegtreiben.",
+        ),
+        rubric: [
+          { points: 2, text: T("Merkezcil kuvveti zeminin tepki kuvvetinin sağladığını ve eksene doğru olduğunu belirtir.", "States that the normal force of the floor provides the centripetal force and points towards the axis.", "Gibt an, dass die Normalkraft des Bodens die Zentripetalkraft liefert und zur Achse zeigt.") },
+          { points: 1, text: T("Dışarı doğru gerçek bir kuvvet olmadığını, hissin eylemsizlikten kaynaklandığını açıklar.", "Explains that there is no real outward force and the sensation comes from inertia.", "Erklärt, dass es keine echte Kraft nach außen gibt und das Gefühl von der Trägheit herrührt.") },
+          { points: 1, text: T("İstasyon dönmezse tepki kuvvetinin olmayacağını, astronotun ağırlıksız kalacağını belirtir.", "States that without rotation there would be no normal force and the astronaut would be weightless.", "Gibt an, dass ohne Drehung keine Normalkraft wirkte und der Astronaut schwerelos wäre.") },
+        ],
+      },
+    ],
+  });
+
+  QB.solve({
+    "fiz11-cembersel-iki-cisim-ic-ip": {
+      tr: [
+        "Açısal hız: ω = 2π / T = 2 · 3 / {Tp} = {w} rad/s. Cisimler aynı doğru üzerinde kaldığından ikisinin de açısal hızı aynıdır.",
+        "Dış cisim L: ona yalnız K–L ipi etki eder ve merkezcil kuvveti sağlar: F<sub>KL</sub> = m<sub>L</sub>·ω²·r<sub>L</sub> = {m2} · {w}² · {r2} = {=d1:2} N.",
+        "İç cisim K: O–K ipi içeri, K–L ipi dışarı çeker; farkları K'nin merkezcil kuvvetidir: F<sub>OK</sub> − F<sub>KL</sub> = m<sub>K</sub>·ω²·r<sub>K</sub> = {m1} · {w}² · {r1} = {=d4:2} N.",
+        "F<sub>OK</sub> = {=d4:2} + {=d1:2} = {F:1} N. (Sık hatalar: yalnız dış ipin gerilmesini bulmak; iki cismi aynı yarıçapta sanmak; ω'nın karesini almamak.)",
+      ],
+      en: [
+        "Angular speed: ω = 2π / T = 2 · 3 / {Tp} = {w} rad/s. The objects stay on one line, so both have the same angular speed.",
+        "Outer object L: only string K–L acts on it and provides its centripetal force: F<sub>KL</sub> = m<sub>L</sub>·ω²·r<sub>L</sub> = {m2} · {w}² · {r2} = {=d1:2} N.",
+        "Inner object K: string O–K pulls inwards, string K–L outwards; the difference is K's centripetal force: F<sub>OK</sub> − F<sub>KL</sub> = m<sub>K</sub>·ω²·r<sub>K</sub> = {m1} · {w}² · {r1} = {=d4:2} N.",
+        "F<sub>OK</sub> = {=d4:2} + {=d1:2} = {F:1} N. (Common mistakes: finding only the tension in the outer string; putting both objects at the same radius; not squaring ω.)",
+      ],
+      de: [
+        "Winkelgeschwindigkeit: ω = 2π / T = 2 · 3 / {Tp} = {w} rad/s. Die Körper bleiben auf einer Geraden, haben also dieselbe Winkelgeschwindigkeit.",
+        "Äußerer Körper L: Nur der Faden K–L wirkt auf ihn und liefert die Zentripetalkraft: F<sub>KL</sub> = m<sub>L</sub>·ω²·r<sub>L</sub> = {m2} · {w}² · {r2} = {=d1:2} N.",
+        "Innerer Körper K: Faden O–K zieht nach innen, Faden K–L nach außen; die Differenz ist die Zentripetalkraft von K: F<sub>OK</sub> − F<sub>KL</sub> = m<sub>K</sub>·ω²·r<sub>K</sub> = {m1} · {w}² · {r1} = {=d4:2} N.",
+        "F<sub>OK</sub> = {=d4:2} + {=d1:2} = {F:1} N. (Häufige Fehler: nur die Kraft im äußeren Faden bestimmen; beide Körper auf denselben Radius setzen; ω nicht quadrieren.)",
+      ],
+    },
+    "fiz11-cembersel-masa-delik-asili-cisim": {
+      tr: [
+        "Asılı cisim hareketsiz, yani dengededir: ipteki gerilme kuvveti ağırlığına eşittir: F = M·g = {M} · 10 = {=M*10} N.",
+        "Aynı ip masadaki cismi deliğe doğru çeker; masadaki cisim için merkezcil kuvveti bu gerilme sağlar (masa sürtünmesiz, cismin ağırlığı ile masanın tepkisi birbirini dengeler): F = m·v² / r.",
+        "{=M*10} = {m} · v² / {r} → v² = {=M*10} · {r} / {m} = {=M*10*r/m:2} → v = {v:1} m/s. (Sık hatalar: kütleleri ters yazmak; karekök almamak; masadaki cismin ağırlığını da merkezcil kuvvete katmak.)",
+      ],
+      en: [
+        "The hanging object is at rest, i.e. in equilibrium: the tension equals its weight: F = M·g = {M} · 10 = {=M*10} N.",
+        "The same string pulls the object on the table towards the hole; this tension provides its centripetal force (the table is frictionless; the weight of the object and the normal force of the table cancel): F = m·v² / r.",
+        "{=M*10} = {m} · v² / {r} → v² = {=M*10} · {r} / {m} = {=M*10*r/m:2} → v = {v:1} m/s. (Common mistakes: swapping the masses; not taking the square root; adding the weight of the object on the table to the centripetal force.)",
+      ],
+      de: [
+        "Der hängende Körper ruht, ist also im Gleichgewicht: Die Fadenkraft ist gleich seiner Gewichtskraft: F = M·g = {M} · 10 = {=M*10} N.",
+        "Derselbe Faden zieht den Körper auf dem Tisch zum Loch; diese Fadenkraft liefert seine Zentripetalkraft (der Tisch ist reibungsfrei; Gewichtskraft und Normalkraft des Tisches heben sich auf): F = m·v² / r.",
+        "{=M*10} = {m} · v² / {r} → v² = {=M*10} · {r} / {m} = {=M*10*r/m:2} → v = {v:1} m/s. (Häufige Fehler: die Massen vertauschen; die Wurzel nicht ziehen; die Gewichtskraft des Körpers auf dem Tisch zur Zentripetalkraft addieren.)",
+      ],
+    },
+    "fiz11-cembersel-dunya-enlem-yargi": {
+      tr: [
+        "Dünya'nın üzerindeki bütün noktalar bir turu aynı sürede (24 saatte) tamamlar; açısal hızları eşittir → I. yargı {if:s1|doğru|yanlış}.",
+        "Noktalar dönme eksenine dik çemberler çizer. K'nin çemberinin yarıçapı R, L'ninki R·cos {phi}° = {cphi}·R'dir. v = ω·r ve ω aynı → v<sub>L</sub> / v<sub>K</sub> = {cphi} → II. yargı {if:s2|doğru|yanlış}. ({sphi} değeri, uzaklığı sinüsle hesaplamaktan gelir.)",
+        "Merkezcil ivme, noktanın çizdiği çemberin merkezine, yani dönme eksenine dik olarak eksene doğrudur. L ekvatorda olmadığından bu yön Dünya'nın merkezine doğru değildir → III. yargı {if:s3|yanlış|doğru}.",
+      ],
+      en: [
+        "All points on the Earth complete one turn in the same time (24 hours); their angular speeds are equal → statement I is {if:s1|true|false}.",
+        "The points move on circles perpendicular to the rotation axis. K's circle has radius R, L's has R·cos {phi}° = {cphi}·R. With v = ω·r and the same ω → v<sub>L</sub> / v<sub>K</sub> = {cphi} → statement II is {if:s2|true|false}. (The value {sphi} comes from using the sine for the distance.)",
+        "The centripetal acceleration points to the centre of the point's circle, i.e. perpendicular to the rotation axis towards the axis. Since L is not on the equator, this is not towards the centre of the Earth → statement III is {if:s3|false|true}.",
+      ],
+      de: [
+        "Alle Punkte der Erde brauchen für eine Umdrehung dieselbe Zeit (24 Stunden); ihre Winkelgeschwindigkeiten sind gleich → Aussage I ist {if:s1|richtig|falsch}.",
+        "Die Punkte bewegen sich auf Kreisen senkrecht zur Drehachse. Der Kreis von K hat den Radius R, der von L den Radius R·cos {phi}° = {cphi}·R. Mit v = ω·r und gleichem ω → v<sub>L</sub> / v<sub>K</sub> = {cphi} → Aussage II ist {if:s2|richtig|falsch}. (Der Wert {sphi} entsteht, wenn man den Abstand mit dem Sinus berechnet.)",
+        "Die Zentripetalbeschleunigung zeigt zum Mittelpunkt des Kreises des Punktes, also senkrecht zur Drehachse zur Achse hin. Da L nicht auf dem Äquator liegt, zeigt sie nicht zum Erdmittelpunkt → Aussage III ist {if:s3|falsch|richtig}.",
+      ],
+    },
+    "fiz11-cembersel-yaricap-periyot-degisim": {
+      tr: [
+        "Bağıntılar (π = 3): ω = 2π / T, v = 2π·r / T, a = ω²·r = 4π²·r / T².",
+        "Açısal hız yalnız periyoda bağlıdır: {=6/T1:2} rad/s → {=6/T2:2} rad/s.",
+        "Çizgisel sürat r / T ile orantılıdır: {=6*r1/T1:2} m/s → {=6*r2/T2:2} m/s.",
+        "Merkezcil ivme r / T² ile orantılıdır: {=36*r1/(T1*T1):2} m/s² → {=36*r2/(T2*T2):2} m/s². (Sık hata: yarıçap artınca açısal hızın da arttığını sanmak; ivmede T'nin karesini unutmak.)",
+      ],
+      en: [
+        "Relations (π = 3): ω = 2π / T, v = 2π·r / T, a = ω²·r = 4π²·r / T².",
+        "The angular speed depends only on the period: {=6/T1:2} rad/s → {=6/T2:2} rad/s.",
+        "The linear speed is proportional to r / T: {=6*r1/T1:2} m/s → {=6*r2/T2:2} m/s.",
+        "The centripetal acceleration is proportional to r / T²: {=36*r1/(T1*T1):2} m/s² → {=36*r2/(T2*T2):2} m/s². (Common mistakes: thinking a larger radius also increases the angular speed; forgetting to square T in the acceleration.)",
+      ],
+      de: [
+        "Beziehungen (π = 3): ω = 2π / T, v = 2π·r / T, a = ω²·r = 4π²·r / T².",
+        "Die Winkelgeschwindigkeit hängt nur von der Periode ab: {=6/T1:2} rad/s → {=6/T2:2} rad/s.",
+        "Die Bahngeschwindigkeit ist proportional zu r / T: {=6*r1/T1:2} m/s → {=6*r2/T2:2} m/s.",
+        "Die Zentripetalbeschleunigung ist proportional zu r / T²: {=36*r1/(T1*T1):2} m/s² → {=36*r2/(T2*T2):2} m/s². (Häufige Fehler: annehmen, ein größerer Radius erhöhe auch die Winkelgeschwindigkeit; T bei der Beschleunigung nicht quadrieren.)",
+      ],
+    },
+  });
+})();

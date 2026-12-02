@@ -433,6 +433,111 @@ const SOLVERS = {
   "maarif-enerji-kaykay": { parts: { 0: (s) => Math.sqrt(2 * G * s.h) } },
   "yazili-cembersel-rotor": { parts: { 0: (s) => Math.sqrt(G / (s.mu * s.r)), 1: (s) => s.m * s.w * s.w * s.r, 2: (s) => s.m * G } },
   "yazili-cembersel-donme-dolap": { parts: { 0: (s) => (2 * 3 * s.r) / s.T, 1: (s) => ((2 * 3 * s.r) / s.T) ** 2 / s.r } },
+  // --- çeşitlendirme 2 (fizik-isi-gel2.js, fizik-optik-gel2.js, fizik-dalga-gel2.js, fizik-cembersel-gel2.js):
+  //     ısı dengesi ikiye bölmeyle, ışın yolu vektörel yansımayla, mercek/ayna denklemi sayısal, deprem uzaklığı ikiye bölmeyle ---
+  "fiz9-isi-buhar-yogusma-denge": (s) => {
+    const net = (T) => s.mb * 540 + s.mb * 1 * (100 - T) - s.M * 1 * (T - s.T0);   // verilen − alınan
+    let lo = s.T0, hi = 100;
+    for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (net(m) > 0) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  },
+  "fiz9-isi-denge-grafik-ozisi-orani": (s) => (s.mL * (s.Td - s.TL)) / (s.mK * (s.TK - s.Td)),
+  "fiz9-isi-temas-akis-denge-yargi": {
+    statements: (s) => {
+      const Te = (s.mK * s.TK + s.mL * s.TL) / (s.mK + s.mL), shown = s.s2 ? s.Te : (s.TK + s.TL) / 2;
+      const dK = Math.abs(Te - s.TK), dL = Math.abs(Te - s.TL), moreIsSmall = (dK > dL) === (s.mK < s.mL);
+      return [s.s1 ? s.TK > s.TL : s.TL > s.TK, Math.abs(shown - Te) < 1e-9, s.s3 ? moreIsSmall : !moreIsSmall];
+    },
+  },
+  "fiz9-isi-metal-bardak-denge-siralama": {
+    order: (s) => {
+      const Tf = (m, c) => { let lo = s.Ts, hi = 100; for (let i = 0; i < 200; i++) { const T = (lo + hi) / 2; if (m * c * (100 - T) > s.ms * (T - s.Ts)) lo = T; else hi = T; } return Math.round(((lo + hi) / 2) * 1e8) / 1e8; };
+      return { K: Tf(s.mK, s.cK), L: Tf(s.mL, s.cL), M: Tf(s.mM, s.cM) };
+    },
+  },
+  "yazili-isi-dondurucu-buz-kalibi": { parts: {
+    0: (s) => (s.m * 4200 * s.T0) / 1000,
+    1: (s) => (s.m * 3.36e5) / 1000,
+    2: (s) => (s.m * 2100 * s.Tb) / 1000,
+    3: (s) => (s.m * (4200 * s.T0 + 3.36e5 + 2100 * s.Tb)) / s.P / 60,
+  } },
+  "fiz11-optik-tank-lamba-disk": (s) => {
+    const n = s.k ? 5 / 3 : 1.25, c = Math.asin(1 / n);
+    return 2 * s.h * Math.tan(c);
+  },
+  "fiz11-optik-iki-ayna-isin-yolu": (s) => {
+    const r = Math.PI / 180, t = s.th * r, a = s.al * r;
+    let d = [-Math.cos(t), -Math.sin(t)];                    // M1 (x ekseni) üzerine gelen ışın
+    d = [d[0], -d[1]];                                       // M1'de yansıma
+    const u = [Math.cos(a), Math.sin(a)], du = d[0] * u[0] + d[1] * u[1];
+    d = [2 * du * u[0] - d[0], 2 * du * u[1] - d[1]];        // M2 doğrultusuna göre yansıma
+    return Math.acos(Math.abs(d[0] * u[0] + d[1] * u[1])) / r;
+  },
+  "fiz11-optik-mercek-goruntu-yargi": {
+    statements: (s) => {
+      const v = 1 / (1 / s.f - 1 / s.u), mag = Math.abs(v / s.u);
+      return [s.s1 ? v > 0 : v < 0, s.s2 ? mag > 1 : mag < 1, !s.s3];
+    },
+  },
+  "fiz11-optik-aydinlanma-masa-siralama": {
+    order: (s) => {
+      const C = { 0: 1, 37: 0.8, 53: 0.6, 60: 0.5 };
+      const E = (I, d, a) => Math.round(((I * C[a]) / (d * d)) * 1e8) / 1e8;
+      return { K: E(s.IK, s.dK, s.aK), L: E(s.IL, s.dL, s.aL), M: E(s.IM, s.dM, s.aM) };
+    },
+  },
+  "yazili-optik-makyaj-aynasi": { parts: {
+    0: (s) => Math.abs(1 / (1 / s.f - 1 / s.u)),
+    1: (s) => Math.abs(1 / (1 / s.f - 1 / s.u)) / s.u,
+    3: (s) => { let lo = 1e-9, hi = s.f - 1e-9; for (let i = 0; i < 200; i++) { const u = (lo + hi) / 2; if (Math.abs(1 / (1 / s.f - 1 / u)) / u < s.M2) lo = u; else hi = u; } return (lo + hi) / 2; },
+  } },
+  "fiz10-dalga-deprem-ps-uzaklik": (s) => {
+    let lo = 0, hi = 1e5;
+    for (let i = 0; i < 200; i++) { const d = (lo + hi) / 2; if (d / s.vS - d / s.vP < s.dt) lo = d; else hi = d; }
+    return (lo + hi) / 2;
+  },
+  "fiz10-dalga-yt-grafik-surat": (s) => (2 * s.h) / s.Tp,
+  "fiz10-dalga-rezonans-bina-yargi": {
+    statements: (s) => {
+      const f = (N) => 1 / (0.1 * N), fK = f(s.NK), fL = f(s.NL), fM = f(s.NM);
+      const closest = Math.abs(fL - s.fd) < Math.abs(fM - s.fd) ? 2 : 3;
+      return [s.s1 ? fK > s.fd : fK < s.fd, s.s2 ? closest === 2 : closest === 3, !!s.s3];
+    },
+  },
+  "fiz10-dalga-ip-dalgaboyu-siralama": {
+    order: (s) => {
+      const lam = (F, mu, fr) => Math.round((Math.sqrt(F / (mu / 1000)) / fr) * 1e8) / 1e8;
+      return { K: lam(s.FK, s.mK, s.fK), L: lam(s.FL, s.mL, s.fL), M: lam(s.FM, s.mM, s.fM) };
+    },
+  },
+  "yazili-dalga-sonar-derinlik": { parts: {
+    0: (s) => (1500 * s.t) / 2,
+    1: (s) => (1500 / (s.fk * 1000)) * 100,
+    2: (s) => 1e6 / (s.fk * 1000),
+  } },
+  "fiz11-cembersel-iki-cisim-ic-ip": (s) => {
+    const w = (2 * 3) / s.Tp, Tout = s.m2 * w * w * s.r2;
+    return Tout + s.m1 * w * w * s.r1;
+  },
+  "fiz11-cembersel-masa-delik-asili-cisim": (s) => Math.sqrt((s.M * G * s.r) / s.m),
+  "fiz11-cembersel-dunya-enlem-yargi": {
+    statements: (s) => {
+      const ratio = Math.cos((s.phi * Math.PI) / 180), shown = s.s2 ? s.cphi : s.sphi;
+      return [!!s.s1, Math.abs(shown - ratio) < 0.01, !s.s3];
+    },
+  },
+  "fiz11-cembersel-yaricap-periyot-degisim": {
+    changes: (s) => {
+      const P = Math.PI;
+      return [[(2 * P) / s.T1, (2 * P) / s.T2], [(2 * P * s.r1) / s.T1, (2 * P * s.r2) / s.T2], [(4 * P * P * s.r1) / (s.T1 * s.T1), (4 * P * P * s.r2) / (s.T2 * s.T2)]];
+    },
+  },
+  "yazili-cembersel-uzay-istasyonu": { parts: {
+    0: (s) => Math.sqrt(s.a / s.r),
+    1: (s) => (2 * 3) / Math.sqrt(s.a / s.r),
+    2: (s) => Math.sqrt(s.a / s.r) * s.r,
+    3: (s) => s.m * s.a,
+  } },
   "yazili-guc-merdiven": { parts: { 0: (s) => s.m * G * s.h, 1: (s) => (s.m * G * s.h) / s.t2 } },
   "yazili-limit-hiz-deney": { parts: { 0: (s) => s.v1 * Math.sqrt(9) } },
   "yazili-hareket-ivme-tablo": { parts: { 0: (s) => ((s.v0 + 3 * s.dt * s.a) - s.v0) / (3 * s.dt), 2: (s) => s.v0 + s.a * 10 } },

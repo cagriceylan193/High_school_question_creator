@@ -300,6 +300,30 @@ QB.curriculum({
   "fiz10-dalga-ip-ek-yansima-yargi": 10,             // FİZ.10.4.4 ipte hız; ek noktasında yansıma/iletim
   "fiz10-dalga-hiz-dalgaboyu-periyot-degisim": 10,   // FİZ.10.4.2 / 10.4.4 temel kavramlar, hız–ortam
   "yazili-dalga-girisim-cift-kaynak": 12,            // FİZ.12.3.2 dairesel su dalgalarında girişim
+  // --- Isı ve sıcaklık, çeşitlendirme 2 (questions/fizik-isi-gel2.js) ---
+  "fiz9-isi-buhar-yogusma-denge": 9,                 // FİZ.9.4.3 hâl değişimi + FİZ.9.4.4 ısıl denge
+  "fiz9-isi-denge-grafik-ozisi-orani": 9,            // FİZ.9.4.4 ısıl denge (grafik) + FİZ.9.4.2 öz ısı
+  "fiz9-isi-temas-akis-denge-yargi": 9,              // FİZ.9.4.4 ısıl denge, FİZ.9.4.1 ısı–sıcaklık
+  "fiz9-isi-metal-bardak-denge-siralama": 9,         // FİZ.9.4.2 ısı sığası
+  "yazili-isi-dondurucu-buz-kalibi": 9,              // FİZ.9.4.3 hâl değişimi
+  // --- Optik, çeşitlendirme 2 (questions/fizik-optik-gel2.js) ---
+  "fiz11-optik-tank-lamba-disk": 11,                 // FİZ.11.3.5 saydam ortamlarda ışık (sınır açısı, tam yansıma)
+  "fiz11-optik-iki-ayna-isin-yolu": 11,              // FİZ.11.3.2 düzlem aynalar
+  "fiz11-optik-mercek-goruntu-yargi": 11,            // FİZ.11.3.9 / 11.3.10 mercekler
+  "fiz11-optik-aydinlanma-masa-siralama": 11,        // FİZ.11.3.1 aydınlanma
+  "yazili-optik-makyaj-aynasi": 11,                  // FİZ.11.3.4 küresel aynalarda görüntü
+  // --- Dalgalar, çeşitlendirme 2 (questions/fizik-dalga-gel2.js) ---
+  "fiz10-dalga-deprem-ps-uzaklik": 10,               // FİZ.10.4.7 deprem modeli
+  "fiz10-dalga-yt-grafik-surat": 10,                 // FİZ.10.4.2 temel kavramlar (periyot, dalga boyu)
+  "fiz10-dalga-rezonans-bina-yargi": 10,             // FİZ.10.4.6 rezonans ve deprem
+  "fiz10-dalga-ip-dalgaboyu-siralama": 10,           // FİZ.10.4.4 yayılma süratini etkileyen etmenler
+  "yazili-dalga-sonar-derinlik": 10,                 // FİZ.10.4.4
+  // --- Düzgün çembersel hareket, çeşitlendirme 2 (questions/fizik-cembersel-gel2.js) ---
+  "fiz11-cembersel-iki-cisim-ic-ip": 11,             // FİZ.11.1.10
+  "fiz11-cembersel-masa-delik-asili-cisim": 11,      // FİZ.11.1.10
+  "fiz11-cembersel-dunya-enlem-yargi": 11,           // FİZ.11.1.9 / 11.1.10
+  "fiz11-cembersel-yaricap-periyot-degisim": 11,     // FİZ.11.1.10
+  "yazili-cembersel-uzay-istasyonu": 11,             // FİZ.11.1.10
   // --- Basınç, çeşitlendirme (questions/fizik-basinc-gel.js) ---
   "fiz9-basinc-akvaryum-sehpa-ayak": 9,              // FİZ.9.3.1 katı basıncı
   "fiz9-basinc-su-deposu-musluk": 9,                 // FİZ.9.3.3 sıvı basıncının günlük hayatta kullanımı
