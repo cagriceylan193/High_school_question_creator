@@ -887,6 +887,65 @@ const SOLVERS = {
     },
   },
   "yazili-madde-tasirma-ozkutle": { parts: { 0: (s) => s.m / s.V, 2: (s) => s.M / (s.m / s.V) } },
+  // --- madde ve özellikleri, 3. tur (fizik-madde-gel3.js): ikiye bölme, gözenek hacmi, grafik noktaları, kap kap hesap ---
+  "fiz9-madde-salamura-su-ekleme": (s) => {
+    const dens = (w) => (s.dT * s.V1 + w) / (s.V1 + w);            // w cm³ su eklenince özkütle (azalan)
+    let lo = 0, hi = 1e5;
+    for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (dens(mid) > s.dH) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  },
+  "fiz9-madde-alkol-su-hacim-azalmasi": (s) => {
+    const vAlc = s.ma / 0.8, mW = s.Vs * 1, shrink = (vAlc + s.Vs) * (s.c / 100);
+    return (s.ma + mW) / (vAlc + s.Vs - shrink);
+  },
+  "fiz9-madde-kum-tanecik-ozkutle": (s) => {
+    const above = s.Vt - s.Vk, inPores = s.Vs - above;             // kumun üstündeki ve boşluklardaki su
+    return s.m / (s.Vk - inPores);
+  },
+  "fiz9-madde-iki-sivi-grafik-karisim": (s) => {
+    const rX = s.mx / s.Vx, rY = s.my / s.Vy;                       // grafikteki noktalardan
+    return (s.mA + rY * s.VB) / (s.mA / rX + s.VB);
+  },
+  "fiz9-madde-dereceli-silindir-iki-sivi": (s) => {
+    const dBot = s.b === 1 ? 1 : 1.26;
+    return (s.M - s.m0 - dBot * s.V1) / (s.V2 - s.V1);
+  },
+  "fiz9-madde-kilcal-menisk-yargi": {
+    statements: (s) => {
+      const wets = (r) => r === 1;                                   // yükselen sıvı camı ıslatır, yüzeyi çukur
+      return [(s.s1 === 1) === wets(s.rK), (s.s2 === 1) === wets(s.rL), s.s3 === 1];
+    },
+  },
+  "fiz9-madde-donma-hacim-yargi": {
+    statements: (s) => {
+      const Vice = s.m / 0.9, inc = Vice - s.m;
+      const t1 = s.a1 === 1 ? Math.abs((s.s1 ? Vice : s.m * 0.9) - Vice) < 1e-9
+        : s.a1 === 2 ? (inc > 0) === (s.s1 === 1)
+        : (Vice > s.Vsh) === (s.s1 === 1);
+      const t3 = s.a3 === 1 ? s.s3 === 1 : s.a3 === 2 ? s.s3 === 1 : (inc > 0) === (s.s3 === 1);
+      return [t1, s.s2 === 1, t3];
+    },
+  },
+  "fiz9-madde-dereceli-silindir-siralama": {
+    order: (s) => ({ K: s.mK / (s.sK - s.iK), L: s.mL / (s.sL - s.iL), M: s.mM / (s.sM - s.iM) }),
+  },
+  "fiz9-madde-karisim-ekleme-degisim": {
+    changes: (s) => {
+      let x = s.VX, y = s.VY;
+      const st0 = [s.dX * x + s.dY * y, (s.dX * x + s.dY * y) / (x + y), x / (x + y)];
+      if (s.c === 1) x += s.a; else if (s.c === 2) y += s.a; else if (s.c === 3) { x += s.aX; y += s.aY; }
+      else { const keep = (s.VX + s.VY - s.a) / (s.VX + s.VY); x *= keep; y *= keep; }
+      const st1 = [s.dX * x + s.dY * y, (s.dX * x + s.dY * y) / (x + y), x / (x + y)];
+      return st0.map((v, i) => [v, st1[i]]);
+    },
+  },
+  "yazili-madde-beton-kup-dayaniklilik": {
+    parts: {
+      0: (s) => s.mK / s.a ** 3,
+      1: (s) => (s.mK / s.a ** 3) * (s.k * s.a) ** 3,
+      2: (s) => ((s.a ** 2) / (s.a ** 3)) / (((s.k * s.a) ** 2) / ((s.k * s.a) ** 3)),
+    },
+  },
   // --- fizik bilimi ve ölçme, çeşitlendirme (fizik-bilim-gel.js): SI dönüşümleri, tablolar ---
   "fiz9-bilim-yagmur-cati-litre": (s) => s.a * s.b * (s.h / 1000) * 1000,       // m³ → L
   "fiz9-bilim-dereceli-silindir-tas": (s) => {

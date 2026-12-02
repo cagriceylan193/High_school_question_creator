@@ -342,6 +342,17 @@ QB.curriculum({
   "fiz9-madde-dayaniklilik-kilcallik-yargi": 0,
   "fiz9-madde-karisim-ozkutle-siralama": 0,
   "yazili-madde-tasirma-ozkutle": 0,
+  // --- Madde ve özellikleri, 3. tur (questions/fizik-madde-gel3.js); Maarif fizik programında yok (TYT) ---
+  "fiz9-madde-salamura-su-ekleme": 0,
+  "fiz9-madde-alkol-su-hacim-azalmasi": 0,
+  "fiz9-madde-kum-tanecik-ozkutle": 0,
+  "fiz9-madde-iki-sivi-grafik-karisim": 0,
+  "fiz9-madde-dereceli-silindir-iki-sivi": 0,
+  "fiz9-madde-kilcal-menisk-yargi": 0,
+  "fiz9-madde-donma-hacim-yargi": 0,
+  "fiz9-madde-dereceli-silindir-siralama": 0,
+  "fiz9-madde-karisim-ekleme-degisim": 0,
+  "yazili-madde-beton-kup-dayaniklilik": 0,
   // --- Fizik bilimi ve ölçme, çeşitlendirme (questions/fizik-bilim-gel.js) ---
   "fiz9-bilim-yagmur-cati-litre": 9,                 // FİZ.9.2.1 SI birimleri ve dönüşüm
   "fiz9-bilim-dereceli-silindir-tas": 9,             // FİZ.9.2.1 ölçme (hacim, bölme değeri)

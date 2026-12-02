@@ -229,6 +229,8 @@ Ek elektrostatik soruları: `fizik-elektrostatik-abc.js` (doğru üzerindeki ü�
 
 `fizik-madde-gel.js` (madde ve özellikleri, Maarif'te yok — TYT: altın alaşımlı heykelcikte altının kütlesi, kap + sıvı kütle–hacim grafiğinden özkütle — şekilli, dayanıklılık–kılcallık–yüzey gerilimi yargıları, karışım özkütlelerinin sıralanması (yanılgı: X'ten çok koyulan daha yoğundur), taşırma kabıyla özkütle ölçümü yazılısı — çözümleri dosyanın sonunda).
 
+`fizik-madde-gel3.js` (madde ve özellikleri, 3. tur, Maarif'te yok — TYT: salamuraya eklenecek su miktarı, alkol–su karışımında hacim azalmasıyla özkütle, ıslak kumdan tanecik özkütlesi, iki sıvının kütle–hacim grafiğinden karışım özkütlesi — grafikli, dereceli silindirde üst üste iki sıvı — şekilli, kılcal borularda adezyon–kohezyon yargıları — şekilli, suyun donması ve hal değişimi yargıları, dereceli silindir okumalarından özkütle sıralaması, karışıma sıvı ekleme/dökmede kütle–özkütle–hacim oranı değişimi, beton küp numunelerde dayanıklılık yazılısı — çözümleri dosyanın sonunda).
+
 `fizik-bilim-gel.js` (fizik bilimi ve ölçme, Maarif 9.1–9.2: çatıdan toplanan yağmur suyu (mm → L), dereceli silindirle taşın hacmi — şekilli, temel/türetilmiş, skaler/vektörel ve SI birimi yargıları, farklı birimlerle verilen değerlerin sıralanması, bilimsel araştırmada değişkenler ve fiziğin alt dalları yazılısı — çözümleri dosyanın sonunda).
 
 `fizik-elektrikalan-gel2.js` (elektrik alan, 2. tur: düzgün alanda yavaşlayan protonun çıkış sürati, karenin köşelerindeki dört yükün merkezde bileşke alanı — şekilli, iletken küresel kabukta iç/dış alan ve Faraday kafesi yargıları, aynı alanda parçacıkların sürat/kinetik enerji sıralaması, bacada elektrostatik toz filtresi yazılısı — çözümleri dosyanın sonunda).
