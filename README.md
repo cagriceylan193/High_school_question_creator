@@ -454,6 +454,7 @@ gizlilik.html      Gizlilik ve aydınlatma metni (privacy.js)
 firebase/          Firestore güvenlik kuralları
 vendor/firebase/   Firebase JS SDK (Apache 2.0)
 pdf.js             PDF indirme
+pad.js             Çalışma kutusu: her sorunun yanında kalem/fare/parmakla yazılan alan (soru sayfası)
 vendor/pdfmake/    PDF kütüphanesi (MIT)
 config.js, i18n.js Ayarlar ve çeviriler
 style.css          Görünüm

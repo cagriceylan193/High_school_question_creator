@@ -10,6 +10,9 @@
 //   1b) Laboratuvar (laboratuvar-uygulama/) kendi sunucusunda, klasör kök olarak açılır: 3 dil × 2 tema,
 //       her deney 320 px'te taşmadan açılır, bir deney çalışır ve PDF raporu iner.
 //   2) Öğrenci: sınıf seç → ad + kod → soruları çöz → kontrol et → PDF indir.
+//   2b) Çalışma kutusu: kalemi aç, fareyle çiz, yenileyince çizim duruyor, boyutlandır, geri al/temizle,
+//       çizimli sınavın PDF'i daha büyük; avuç reddi (kalemden hemen sonra parmak çizmez, 5 sn sonra çizer);
+//       320 px'te taşma yok.
 //   3) Öğretmen: cevap anahtarı + öğrenci bağlantısı; siteyi daha önce kullanmış bir öğrenci
 //      bağlantıyla açınca soruları anahtarla aynı mı?
 //   3a) Soru sayısı: tek kalıplı konuda istenen sayı + açıklama, anahtar tutarlılığı, boş seçim mesajı,
@@ -247,6 +250,133 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       if (errs.length) fail("öğrenci akışı: " + errs.join(" | "));
       ok(`öğrenci akışı (${score.trim()}, PDF ${size} bayt)`);
       await ctx.close();
+    }
+
+    // 2b) Çalışma kutusu (pad.js)
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      const URL1 = BASE + "sorular.html?ad=Kalem%20Deneme&kod=KALEM-E2E&sinif=11&n=3";
+      const ink = (sel) => page.$eval(sel, (c) => {
+        const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+        let n = 0;
+        for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
+        return n;
+      });
+      const pdfSize = async () => {
+        const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 30000 }), page.click("#pdfBtn")]);
+        return fs.statSync(await dl.path()).size;
+      };
+      await page.goto(URL1);
+      await page.waitForSelector("#exam:not([hidden]) .qpad");
+      const nq = await page.$$eval("#questions > li", (a) => a.length);
+      const np = await page.$$eval("#questions > li .qpad", (a) => a.length);
+      if (np !== nq) fail(`kalem: ${nq} soruda ${np} çalışma kutusu var`);
+      if (await page.$(".qpad canvas")) fail("kalem: tuval etkinleştirmeden önce oluşturulmuş");
+      const size0 = await pdfSize();
+      const pad = "#questions > li:first-child .qpad";
+      const cv = pad + " canvas";
+      await page.click(pad + " .qpad-pen");
+      if ((await page.getAttribute(pad + " .qpad-pen", "aria-pressed")) !== "true") fail("kalem: düğme aria-pressed=true olmadı");
+      if ((await page.$eval(cv, (c) => getComputedStyle(c).touchAction)) !== "none") fail("kalem: etkin tuvalde touch-action none değil");
+      const toView = () => page.$eval(pad, (e) => e.scrollIntoView({ block: "center" }));
+      await toView();
+      const b = await page.locator(cv).boundingBox();
+      await page.mouse.move(b.x + 30, b.y + 40);
+      await page.mouse.down();
+      for (let i = 1; i <= 25; i++) await page.mouse.move(b.x + 30 + i * 8, b.y + 40 + Math.sin(i / 3) * 30);
+      await page.mouse.up();
+      const ink1 = await ink(cv);
+      if (!(ink1 > 50)) fail(`kalem: çizim tuvale düşmedi (${ink1} piksel)`);
+      await page.waitForTimeout(400);
+      const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("qb-pad:") && JSON.parse(localStorage.getItem(k)).s.length).length);
+      if (stored !== 1) fail(`kalem: localStorage'da 1 çizimli kutu bekleniyordu, ${stored}`);
+      // Şık seçme kutuyla birlikte çalışıyor
+      const choice = await page.$("#questions > li:first-child label.choice");
+      if (choice) {
+        await choice.click();
+        if (!(await page.$eval("#questions > li:first-child label.choice input", (i) => i.checked))) fail("kalem: şık seçilemedi");
+      }
+      // Yenile: çizim geri gelir (kutu pasif, tuval var)
+      await page.reload();
+      await page.waitForSelector("#exam:not([hidden]) .qpad");
+      if (!(await page.$(cv))) fail("kalem: yenileyince çizimin tuvali yok");
+      else {
+        const ink2 = await ink(cv);
+        if (!(ink2 > 50)) fail(`kalem: yenileyince çizim kayboldu (${ink2} piksel)`);
+        if ((await page.getAttribute(pad + " .qpad-pen", "aria-pressed")) !== "false") fail("kalem: yenileyince kutu pasif gelmedi");
+      }
+      // Boyutlandır: sağ alt tutamaç
+      await toView();
+      const r0 = await page.locator(pad).boundingBox();
+      const g = await page.locator(pad + " .qpad-grip").boundingBox();
+      await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(g.x + g.width / 2 + 60, g.y + g.height / 2 + 80, { steps: 6 });
+      await page.mouse.up();
+      await page.waitForTimeout(100);
+      const r1 = await page.locator(pad).boundingBox();
+      if (!(r1.height > r0.height + 50 && r1.width > r0.width + 30)) fail(`kalem: boyutlandırma çalışmadı (${Math.round(r0.width)}×${Math.round(r0.height)} → ${Math.round(r1.width)}×${Math.round(r1.height)})`);
+      if (!((await ink(cv)) > 50)) fail("kalem: boyutlandırınca çizim kayboldu");
+      // PDF: çizimli sınavın PDF'i daha büyük
+      const size1 = await pdfSize();
+      if (size0 < 5000) fail(`kalem: çizimsiz PDF çok küçük (${size0} bayt)`);
+      if (!(size1 > size0 + 500)) fail(`kalem: çizimli PDF büyümedi (${size0} → ${size1} bayt)`);
+      // Geri al ve temizle
+      await page.click(pad + " .qpad-pen");
+      const tools = pad + " .qpad-tool";
+      await page.locator(tools).nth(3).click();
+      if ((await ink(cv)) !== 0) fail("kalem: temizle çizimi silmedi");
+      await page.locator(tools).nth(2).click();
+      if (!((await ink(cv)) > 50)) fail("kalem: temizledikten sonra geri al çizimi getirmedi");
+      await page.locator(tools).nth(3).click();
+      await page.waitForTimeout(400);
+      const left = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("qb-pad:") && JSON.parse(localStorage.getItem(k)).s.length).length);
+      if (left !== 0) fail("kalem: temizledikten sonra localStorage'da çizim kaldı");
+      if (await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("qb-pad:") && /Kalem|KALEM-E2E/.test(k)))) fail("kalem: anahtarda öğrenci adı / kod açık yazılı");
+      // Avuç reddi: kalemden hemen sonra parmak çizmez, ~5 sn sonra çizer (yapay PointerEvent)
+      const strokeVia = (type, id) => page.$eval(cv, (c, [type, id]) => {
+        const r = c.getBoundingClientRect();
+        const ev = (name, x, y) => c.dispatchEvent(new PointerEvent(name, { bubbles: true, cancelable: true, pointerId: id, pointerType: type, isPrimary: true, button: name === "pointermove" ? -1 : 0, buttons: name === "pointerup" ? 0 : 1, pressure: name === "pointerup" ? 0 : 0.5, clientX: r.left + x, clientY: r.top + y }));
+        ev("pointerdown", 40, 60);
+        for (let i = 1; i <= 10; i++) ev("pointermove", 40 + i * 10, 60 + i * 4);
+        ev("pointerup", 140, 100);
+      }, [type, id]);
+      const strokes = async () => { await page.waitForTimeout(350); return page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("qb-pad:")).reduce((a, k) => a + JSON.parse(localStorage.getItem(k)).s.length, 0)); };
+      await strokeVia("pen", 41);
+      const sPen = await strokes();
+      await strokeVia("touch", 42);
+      const sPalm = await strokes();
+      await page.waitForTimeout(5200);
+      await strokeVia("touch", 43);
+      const sTouch = await strokes();
+      if (sPen !== 1) fail(`kalem: kalemle çizgi kaydedilmedi (${sPen})`);
+      if (sPalm !== sPen) fail("kalem: kalemden hemen sonra parmak/avuç çizdi");
+      if (sTouch !== sPen + 1) fail("kalem: kalemden 5 sn sonra parmakla çizilemedi");
+      if (errs.length) fail("kalem: " + errs.join(" | "));
+      ok(`çalışma kutusu: çizim, yenileme, boyutlandırma, geri al/temizle, avuç reddi; PDF ${size0} → ${size1} bayt`);
+      await ctx.close();
+      // 320 px: kutu etkinken taşma yok
+      const pctx = await browser.newContext(devices["iPhone SE"]);
+      await block(pctx);
+      const pp = await pctx.newPage();
+      const perrs = [];
+      watch(pp, perrs);
+      await pp.goto(URL1);
+      await pp.waitForSelector("#exam:not([hidden]) .qpad");
+      await pp.click("#questions > li:first-child .qpad-pen");
+      const over = await pp.evaluate(() => {
+        const W = document.documentElement.clientWidth;
+        const bad = [...document.querySelectorAll(".qpad, .qpad *")].filter((e) => e.getBoundingClientRect().right > W + 1).length;
+        return { sw: document.documentElement.scrollWidth - W, bad };
+      });
+      if (over.sw > 0 || over.bad) fail(`kalem (320 px): taşma (${over.sw} px, ${over.bad} öğe)`);
+      if (perrs.length) fail("kalem (320 px): " + perrs.join(" | "));
+      if (!(over.sw > 0 || over.bad)) ok("çalışma kutusu 320 px'te taşmıyor");
+      await pctx.close();
     }
 
     // 3) Öğretmen anahtarı = öğrencinin soruları

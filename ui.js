@@ -414,7 +414,7 @@
   }
 
   // Tek bir soru kartı (soru sayfası ve hesap geçmişi ortak kullanır)
-  // st = { resp, checked, locked, name, onPick, onInput }
+  // st = { resp, checked, locked, name, onPick, onInput, pad }
   function questionCard(inst, qi, lang, st = {}) {
     const li = el("li", { class: "q" });
     const body = el("div", { class: "q-body" });
@@ -429,10 +429,15 @@
 
     const CONFIG = globalThis.QB_CONFIG;
     const resp = st.resp;
+    // Çalışma kutusu (pad.js; yalnız soru sayfasında st.pad anahtarı verilir): cevap alanının yanında,
+    // dar ekranda altında
+    const pad = st.pad && globalThis.QBPAD ? QBPAD.create(st.pad) : null;
+    // (açık uçlu yazılıda bölümler uzun: kutu her ekranda bölümlerin altında)
+    const withPad = (node) => (pad ? el("div", { class: inst.type === "yazili" ? "q-work q-work-stack" : "q-work" }, node, pad) : node);
     if (inst.type === "yazili") {
       const sk = outcomeLine(inst.tpl, lang) || skillLine(inst.tpl);
       if (sk) body.append(sk);
-      li.append(yaziliParts(inst, qi, lang, st));
+      li.append(withPad(yaziliParts(inst, qi, lang, st)));
       const ai = assistantPanel(inst, lang, st);
       if (st.checked) {
         const got = QB.pointsOf(inst, resp), max = QB.maxPoints(inst);
@@ -452,10 +457,10 @@
     const ok = st.checked && QB.isCorrect(inst, resp);
     const blank = resp === null || resp === undefined || resp === "";
     if (inst.choices) {
-      li.append(choiceList(inst, lang, {
+      li.append(withPad(choiceList(inst, lang, {
         name: st.name || "q" + qi, picked: resp, locked: st.locked || st.checked, checked: st.checked,
         showRight: ok || CONFIG.showCorrectAfterCheck, onPick: st.onPick,
-      }));
+      })));
     } else {
       const id = (st.name || "q" + qi) + "in";
       const input = el("input", { type: "text", id, inputmode: "decimal", autocomplete: "off", "aria-label": t("answerLabel") });
@@ -463,7 +468,7 @@
       input.disabled = !!(st.locked || st.checked);
       if (st.onInput) input.addEventListener("input", () => st.onInput(input.value));
       const unit = QB.unitFor(inst, lang);
-      li.append(el("div", { class: "open" }, el("label", { for: id, class: "small muted" }, t("answerLabel") + ":"), input, unit ? el("span", { class: "unit" }, unit) : null));
+      li.append(withPad(el("div", { class: "open" }, el("label", { for: id, class: "small muted" }, t("answerLabel") + ":"), input, unit ? el("span", { class: "unit" }, unit) : null)));
     }
     if (st.checked) {
       li.classList.add(ok ? "is-ok" : "is-bad");

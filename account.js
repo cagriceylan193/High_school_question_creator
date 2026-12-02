@@ -23,8 +23,21 @@
     } catch { /* bozuk ya da erişilemeyen depolama */ }
     return { v: 1, users: {} };
   }
+  // Soru sayfasındaki çalışma kutusu çizimleri (pad.js, "qb-pad:*"): hesap kaydı her zaman önce gelir
+  function clearPads() {
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && (k.startsWith("qb-pad:") || k === "qb-pad-index")) localStorage.removeItem(k);
+      }
+    } catch { /* depolama yok */ }
+  }
   function write(d) {
-    try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch { return false; }
+    const json = JSON.stringify(d);
+    try { localStorage.setItem(KEY, json); return true; } catch { /* kota dolu olabilir */ }
+    // Yer yoksa çizimleri silip yeniden dene: sınav geçmişi çizim yüzünden kaybolmasın
+    clearPads();
+    try { localStorage.setItem(KEY, json); return true; } catch { return false; }
   }
   function uid() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -108,6 +121,7 @@
 
     logout() {
       clearCurrent();
+      clearPads(); // ortak cihazda bir sonraki öğrenci önceki çizimleri görmesin
     },
 
     // Sınav sonucunu giriş yapmış öğrencinin geçmişine ekler.
