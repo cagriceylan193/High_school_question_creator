@@ -825,6 +825,42 @@ const SOLVERS = {
     1: (s) => 1240 / s.lam - s.W,
     2: (s) => (s.P * 1e-3) / ((1240 / s.lam) * 1.6e-19) / 1e15,
   } },
+  // --- tork ve denge, çeşitlendirme (fizik-tork-gel.js): vektörel tork (r × F), şerit tümleme, 2×2 denge ---
+  "fiz12-tork-menteseli-cubuk-egik-ip": (s) => {
+    // menteşe orijinde, çubuk +x boyunca; ip uçtan duvara (yukarı-geri): yön (−cosθ, sinθ). z-torkların toplamı = 0
+    const sn = SIN[s.th], cs = COS[s.th];
+    const tz = (x, Fx, Fy) => x * Fy - 0 * Fx;
+    const loads = tz(s.L / 2, 0, -s.P) + tz(s.x, 0, -s.G);
+    const perUnitT = tz(s.L, -cs, sn);
+    return -loads / perUnitT;
+  },
+  "fiz12-tork-delikli-levha-kutle-merkezi": (s) => {
+    // levhayı ince düşey şeritlere böl; her şeridin kütlesi = dolu yükseklik
+    const n = 4000, w = s.a / n; let M = 0, Mx = 0;
+    for (let i = 0; i < n; i++) { const x = (i + 0.5) * w; const hole = x > s.hx && x < s.hx + s.b ? s.b : 0; const m = (s.a - hole) * w; M += m; Mx += m * x; }
+    return (Mx / M) * s.c;
+  },
+  "fiz12-tork-asili-cubuk-yargi": {
+    statements: (s) => {
+      // bilinmeyenler T ve x: ΣF = 0, Σtork(sol uç) = 0
+      const T = s.P + s.G1 + s.G2, x = (s.P * s.L / 2 + s.G2 * s.L) / T;
+      const shownT = s.s1 ? s.P + s.G1 + s.G2 : s.G1 + s.G2, shownX = s.s2 ? s.x : s.xw;
+      const heavyLeft = s.G1 > s.G2, cmLeft = x < s.L / 2 - 1e-9, cmMid = Math.abs(x - s.L / 2) < 1e-9;
+      return [Math.abs(shownT - T) < 1e-9, Math.abs(shownX - x) < 1e-9, s.s3 ? !cmMid && heavyLeft === cmLeft : cmMid];
+    },
+  },
+  "fiz12-tork-tahta-tasma-siralama": {
+    order: (s) => {
+      // taşma uzunluğunu küçük adımlarla artır; masa kenarına göre net tork devirmeye dönünce dur
+      const d = (L, P, G) => { let x = 0; const h = 1e-5; while (G * x <= P * (L / 2 - x)) x += h; return x - h / 2; };
+      return { K: Math.round(d(s.LK, s.PK, s.GK) * 1e4) / 1e4, L: Math.round(d(s.LL, s.PL, s.GL) * 1e4) / 1e4, M: Math.round(d(s.LM, s.PM, s.GM) * 1e4) / 1e4 };
+    },
+  },
+  "yazili-tork-el-arabasi": { parts: {
+    0: (s) => s.G * s.d1,
+    1: (s) => (s.G * s.d1) / s.d2,
+    2: (s) => s.G - (s.G * s.d1) / s.d2,
+  } },
 };
 
 function run(QB, opts = {}) {

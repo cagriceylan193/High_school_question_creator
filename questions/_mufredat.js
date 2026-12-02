@@ -324,4 +324,10 @@ QB.curriculum({
   "fiz12-modern-fotoelektrik-siddet-esik-yargi": 12,   // FİZ.12.4.2
   "fiz12-modern-durdurma-gerilimi-siralama": 12,       // FİZ.12.4.2
   "yazili-modern-fotoselli-kapi": 12,                  // FİZ.12.4.3 fotoelektrik uygulamaları
+  // --- Tork ve denge, çeşitlendirme (questions/fizik-tork-gel.js) ---
+  "fiz12-tork-menteseli-cubuk-egik-ip": 12,         // FİZ.12.1.1 / 12.1.2
+  "fiz12-tork-delikli-levha-kutle-merkezi": 12,     // FİZ.12.1.2 kütle merkezi
+  "fiz12-tork-asili-cubuk-yargi": 12,               // FİZ.12.1.2 denge
+  "fiz12-tork-tahta-tasma-siralama": 12,            // FİZ.12.1.2 denge
+  "yazili-tork-el-arabasi": 12,                     // FİZ.12.1.1 tork
 });
