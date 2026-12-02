@@ -216,6 +216,14 @@ Ek elektrostatik soruları: `fizik-elektrostatik-abc.js` (doğru üzerindeki ü�
 
 `fizik-enerji-abc.js` (iş, güç ve mekanik enerji: eğimli rayda itilen lunapark vagonunda iş–enerji teoremi, güç–zaman grafiğinden go-kartın sürati, farklı biçimli kaydıraklarda yol ve kütle bağımsızlığı yargıları, farklı yönlerde atılan topların yere çarpma süratlerinin sıralanması, elektrikli scooter (P = F · v) yazılı sorusu — çözümleri dosyanın sonunda).
 
+`fizik-basinc-gel.js` (basınç, Maarif 9.3: akvaryumlu sehpanın bir ayağının zemine basıncı, su deposundan beslenen apartman musluğunda sıvı basıncı — şekilli, biçimleri farklı kaplarda tabana etki eden sıvı basınç kuvvetlerinin sıralanması (yanılgı: kuvvet = sıvının ağırlığı), Torricelli deneyi yargıları, kar ayakkabısı yazılısı — çözümleri dosyanın sonunda).
+
+`fizik-kaldirma-gel.js` (kaldırma kuvveti, Maarif 9.3.5–9.3.6: kütük salına en çok kaç kişinin binebileceği, üst ve alt yüzeydeki basınç ölçümlerinden kaldırma kuvveti — şekilli, dinamometre deneylerinde kontrol değişkeni yargıları, aynı cismin dört sıvıdaki kaldırma kuvvetlerinin sıralanması (yanılgı: kuvvet sıvının özkütlesiyle hep artar), nehirde duba yazılısı — çözümleri dosyanın sonunda).
+
+`fizik-madde-gel.js` (madde ve özellikleri, Maarif'te yok — TYT: altın alaşımlı heykelcikte altının kütlesi, kap + sıvı kütle–hacim grafiğinden özkütle — şekilli, dayanıklılık–kılcallık–yüzey gerilimi yargıları, karışım özkütlelerinin sıralanması (yanılgı: X'ten çok koyulan daha yoğundur), taşırma kabıyla özkütle ölçümü yazılısı — çözümleri dosyanın sonunda).
+
+`fizik-bilim-gel.js` (fizik bilimi ve ölçme, Maarif 9.1–9.2: çatıdan toplanan yağmur suyu (mm → L), dereceli silindirle taşın hacmi — şekilli, temel/türetilmiş, skaler/vektörel ve SI birimi yargıları, farklı birimlerle verilen değerlerin sıralanması, bilimsel araştırmada değişkenler ve fiziğin alt dalları yazılısı — çözümleri dosyanın sonunda).
+
 ```js
 QB.add({
   id: "fiz-yol-01",            // benzersiz ad (her soruda farklı olmalı)

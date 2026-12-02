@@ -688,6 +688,117 @@ const SOLVERS = {
       1: (s) => { const th = Math.atan2(s.a, s.b), A = [[Math.sin(th), -1], [Math.cos(th), 0]], B = [0, s.W], D = A[0][0] * A[1][1] - A[0][1] * A[1][0]; return (A[0][0] * B[1] - B[0] * A[1][0]) / D; },
     },
   },
+  // --- basınç, çeşitlendirme (fizik-basinc-gel.js): SI birimleriyle doğrudan F/A ve ρgh ---
+  "fiz9-basinc-akvaryum-sehpa-ayak": (s) => {
+    const mWater = (s.L / 100) * (s.W / 100) * (s.hs / 100) * 1000;     // m³ · kg/m³
+    return (((mWater + s.mg + s.mt) * G) / 4 / (s.a * 1e-4)) / 1000;
+  },
+  "fiz9-basinc-su-deposu-musluk": (s) => (1000 * G * (s.Hb + s.hw - (3 * s.k + 1))) / 1000,
+  "fiz9-basinc-kap-taban-kuvvet-siralama": {
+    order: (s) => {
+      const F = (h, d, A) => d * 1000 * G * (h / 100) * (A * 1e-4);     // ρ g h · A (N), biçimden bağımsız
+      return { K: F(s.hK, s.dK, s.AK), L: F(s.hL, s.dL, s.AL), M: F(s.hM, s.dM, s.AM) };
+    },
+  },
+  "fiz9-basinc-torricelli-yargi": {
+    statements: (s) => {
+      const P0 = 13600 * G * (s.h0 / 100);                                // Pa
+      const claim1 = s.s1 ? 0 : s.a1 === 2 ? -s.h0 / 2 : s.a1 === 3 ? -s.x : -1;   // iddia edilen değişim (cm)
+      const hWater = P0 / (1000 * G);                                     // m
+      const t2 = s.a2 === 1 ? Math.abs((s.s2 ? Math.round(hWater * 10) / 10 : s.h0 / 100) - hWater) < 0.06
+        : s.s2 ? hWater > 2 * (s.h0 / 100) : Math.abs(hWater - s.h0 / 100) < 1e-9;
+      const t3 = s.a3 === 1 ? s.s3 === 1 : Math.abs((s.s3 ? P0 : 13600 * G * 0.76) - P0) < 1;
+      return [claim1 === 0, t2, t3];
+    },
+  },
+  "yazili-basinc-kar-ayakkabisi": {
+    parts: {
+      0: (s) => (((s.m + s.mb) * G) / 2 / (s.A1 * 1e-4)) / 1000,
+      1: (s) => (((s.m + s.mb) * G) / (s.A1 * 1e-4)) / 1000,
+      2: (s) => (((s.m + s.mb) * G) / (s.P0 * 1000)) * 1e4,
+    },
+  },
+  // --- kaldırma kuvveti, çeşitlendirme (fizik-kaldirma-gel.js): sayarak üst sınır, gizli özkütleyle ρgV ---
+  "fiz9-kaldirma-sal-kisi-sayisi": (s) => {
+    const V = s.N * s.Vl, cap = V * 1000 * G;                        // tam batınca kaldırma kuvveti (N)
+    let n = 0;
+    while ((V * s.dw + s.mx + (n + 1) * s.mp) * G <= cap + 1e-6) n++;
+    return n;
+  },
+  "fiz9-kaldirma-basinc-farki-blok": (s) => s.dl * G * (s.c / 100) * (s.A * 1e-4),   // ρ · g · V_blok
+  "fiz9-kaldirma-deney-degisken-yargi": {
+    statements: (s) => {
+      const row = (p) => ({ m: s["m" + p], V: s["V" + p], d: s["d" + p] });
+      const keys = ["m", "V", "d"];
+      const onlyDiff = (a, b, k) => keys.every((x) => (x === keys[k - 1]) === (a[x] !== b[x]));
+      const FM = s.VM * 1e-6 * s.dM * 1000 * G, GM = (s.mM / 1000) * G;
+      const shown = s.s3 ? FM : GM - FM;
+      return [onlyDiff(row("K"), row("L"), s.a1), onlyDiff(row(s.q ? "L" : "K"), row("M"), s.a2), Math.abs(shown - FM) < 1e-9];
+    },
+  },
+  "fiz9-kaldirma-ayni-cisim-dort-sivi-siralama": {
+    order: (s) => {
+      const W = (s.m / 1000) * G, rho = s.m / s.V;
+      const Fb = (d) => (d >= rho ? W : s.V * 1e-6 * d * 1000 * G);  // yüzerse ağırlık, batarsa ρ g V
+      return { K: Fb(s.dK), L: Fb(s.dL), M: Fb(s.dM), N: Fb(s.dN) };
+    },
+  },
+  "yazili-kaldirma-duba": {
+    parts: {
+      0: (s) => (s.M * 1000) / (1000 * s.a * s.b),
+      1: (s) => ((s.M + s.mc) * 1000 * G) / 1000,
+      2: (s) => (1000 * s.a * s.b * (s.H - 0.5) - s.M * 1000) / 1000,
+    },
+  },
+  // --- madde ve özellikleri, çeşitlendirme (fizik-madde-gel.js): Cramer, regresyon eğimi, kurallardan doğruluk ---
+  "fiz9-madde-heykelcik-altin-kutlesi": (s) => {
+    const dX = [0, 9, 10.5, 12][s.p];
+    const m = 19 * s.VA + dX * s.VC, V = s.VA + s.VC;            // ölçülen kütle ve taşan hacim
+    const A = [[1, 1], [1 / 19, 1 / dX]], B = [m, V], D = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+    return (B[0] * A[1][1] - A[0][1] * B[1]) / D;
+  },
+  "fiz9-madde-kap-sivi-grafik-ozkutle": (s) => {
+    const P = [[0, s.m0], [s.V1, s.m1], [s.V2, s.m2]], n = P.length;   // en küçük kareler eğimi
+    const mx = P.reduce((a, p) => a + p[0], 0) / n, my = P.reduce((a, p) => a + p[1], 0) / n;
+    return P.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / P.reduce((a, p) => a + (p[0] - mx) ** 2, 0);
+  },
+  "fiz9-madde-dayaniklilik-kilcallik-yargi": {
+    statements: (s) => {
+      const strength = (a) => (a * a) / (a * a * a);                  // kesit / hacim
+      const t1 = s.a1 === 1 ? (s.s1 ? Math.abs(strength(s.k) / strength(1) - 1 / s.k) < 1e-12 : Math.abs(strength(s.k) / strength(1) - s.k) < 1e-12)
+        : (strength(1) > strength(2)) === (s.s1 === 1);
+      const t2 = s.s2 === 1;                                           // ince boruda daha çok yükselir; cıva alçalır; çap yarıya inince yükselme artar
+      const t3 = s.s3 === 1;                                           // yapışma > tutma; deterjan ve sıcaklık gerilimi azaltır
+      return [t1, t2, t3];
+    },
+  },
+  "fiz9-madde-karisim-ozkutle-siralama": {
+    order: (s) => {
+      const d = (x, y) => (s.dX * x + s.dY * y) / (x + y);
+      return { K: d(s.xK, s.yK), L: d(s.xL, s.yL), M: d(s.xM, s.yM) };
+    },
+  },
+  "yazili-madde-tasirma-ozkutle": { parts: { 0: (s) => s.m / s.V, 2: (s) => s.M / (s.m / s.V) } },
+  // --- fizik bilimi ve ölçme, çeşitlendirme (fizik-bilim-gel.js): SI dönüşümleri, tablolar ---
+  "fiz9-bilim-yagmur-cati-litre": (s) => s.a * s.b * (s.h / 1000) * 1000,       // m³ → L
+  "fiz9-bilim-dereceli-silindir-tas": (s) => {
+    const M = [0, 10, 10, 20, 20, 50, 50, 100, 100][s.c], n = [0, 5, 2, 4, 5, 5, 2, 4, 5][s.c];
+    return (s.dj * M) / n;                                                     // yükselen bölme sayısı × bölme değeri
+  },
+  "fiz9-bilim-nicelik-birim-yargi": {
+    statements: (s) => {
+      const base = [true, false, true, true, false, false, true, false];         // kütle, ağırlık, sıcaklık, ışık şiddeti, yük, hız, madde miktarı, hacim
+      const vec = [true, false, false, false, true, false, true, false];         // yer değiştirme, sürat, basınç, akım, ivme, enerji, ağırlık, yol
+      return [base[s.q1 - 1] === (s.s1 === 1), vec[s.q2 - 1] === (s.s2 === 1), s.s3 === 1];
+    },
+  },
+  "fiz9-bilim-birim-donusum-siralama": {
+    order: (s) => {
+      const F = { 1: [1000, 1, 0.01], 2: [1000, 1, 0.001], 3: [3600, 60, 1] }[s.kd];
+      return { K: s.nK * F[s.uK - 1], L: s.nL * F[s.uL - 1], M: s.nM * F[s.uM - 1] };
+    },
+  },
+  "yazili-bilim-degisken-alt-dal": { parts: { 2: (s) => [s.r1, s.r2, s.r3].reduce((a, x) => a + x, 0) / 3 } },
 };
 
 function run(QB, opts = {}) {

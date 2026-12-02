@@ -1,0 +1,359 @@
+// FİZİK · Madde ve özellikleri — kalıp çeşitlendirme (eski programda 9. sınıf; özkütle, dayanıklılık,
+//   kılcallık ve yüzey gerilimi Maarif 2026 fizik programında yer almadığından _mufredat.js'te 0: yalnız TYT).
+//   altın alaşımlı heykelcikte altın kütlesi (iki bilinmeyenli, çok adımlı), kap + sıvı kütle–hacim grafiğinden
+//   sıvının özkütlesi (şekilli), dayanıklılık–kılcallık–yüzey gerilimi yargıları, karışım özkütlelerinin
+//   sıralanması (yanılgı: X'ten çok koyulan karışım daha yoğundur), taşırma kabıyla özkütle ölçümü yazılısı.
+// Tüm sorular, metinler ve şekiller bu proje için özgün olarak yazılmıştır (MEB/ÖSYM/yayınevi
+// sorularından alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız olarak yeniden hesaplar.
+// Adım adım çözümler dosyanın sonundaki QB.solve bloğundadır (yazılıda maddelerin 'solution' alanında).
+// Çeldiriciler d1…d4 değişkenlerinde tutulur; 'where' koşulları ekranda hepsinin birbirinden ve doğru cevaptan
+// farklı olmasını sağlar. Sıralama ve yargı sorularında hedeflenen yanılgı 'lures' ile her zaman şıklardadır.
+(function () {
+  "use strict";
+  const T = (tr, en, de) => ({ tr, en, de });
+  const add = (t) => QB.add({ subject: "fizik", topic: "madde", grade: 9, ...t });
+  const distinct = (exprs, k) => {
+    const f = Math.pow(10, k);
+    const out = [];
+    for (let i = 0; i < exprs.length; i++)
+      for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`);
+    return out;
+  };
+  const isInt = (x) => `abs((${x}) - round(${x})) < 0.000001`;
+  const sgn = (x) => `((${x}) > 0) - ((${x}) < 0)`;
+  const differs = (a, b) => [["K", "L"], ["L", "M"], ["K", "M"]]
+    .map(([p, q]) => `${sgn(`${a(p)} - ${a(q)}`)} != ${sgn(`${b(p)} - ${b(q)}`)}`).join(" or ");
+  const chain = (k, xs) => xs.length === 2 ? `{if:${k} == 1|${xs[0]}|${xs[1]}}` : `{if:${k} == 1|${xs[0]}|{if:${k} == 2|${xs[1]}|${xs[2]}}}`;
+  const chainT = (k, tr, en, de) => T(chain(k, tr), chain(k, en), chain(k, de));
+
+  // ---------- 1) Altın alaşımı heykelcik: altının kütlesi (iki bilinmeyen, çok adımlı) ----------
+  add({
+    id: "fiz9-madde-heykelcik-altin-kutlesi", level: 3,
+    vars: {
+      p: { values: [1, 2, 3] },               // 1 = bakır (9), 2 = gümüş (10,5), 3 = paladyum (12 g/cm³; beyaz altın)
+      dP: "pick(p, 9, 10.5, 12)",
+      VA: { min: 2, max: 12 },                // altının hacmi (cm³)
+      VC: { min: 1, max: 10 },                // diğer metalin hacmi (cm³)
+      mA: "19 * VA", mC: "dP * VC",
+      m: "mA + mC", V: "VA + VC",
+      d1: "mC",                               // bakırın kütlesi verildi
+      d2: "m * (m / V - dP) / (19 - dP)",     // hacim oranı kütle oranı sanıldı
+      d3: "m - dP * V",                       // denklemde 19 / (19 − d) çarpanı unutuldu
+      d4: "m / 2",                            // yarı yarıya karışım sanıldı
+    },
+    where: [isInt("mC"), "m >= 50", "m <= 300", ...distinct(["mA", "d1", "d2", "d3", "d4"], 0)],
+    answer: "mA", decimals: 0, unit: "g",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir kuyumcu, altın ve {if:p == 1|bakırdan|{if:p == 2|gümüşten|paladyumdan}} yapılmış küçük bir heykelciği inceliyor. Heykelciğin kütlesi {m} g'dır. Heykelcik ağzına kadar suyla dolu bir taşırma kabına bırakıldığında kaptan {V} cm³ su taşıyor. Buna göre heykelcikteki altının kütlesi kaç g'dır? (d<sub>altın</sub> = 19 g/cm³, d<sub>{if:p == 1|bakır|{if:p == 2|gümüş|paladyum}}</sub> = {dP} g/cm³; metaller birleşirken toplam hacim değişmez.)",
+      "A jeweller examines a small figurine made of gold and {if:p == 1|copper|{if:p == 2|silver|palladium}}. The figurine has a mass of {m} g. When it is dropped into an overflow can filled to the brim with water, {V} cm³ of water overflows. What is the mass of gold in the figurine, in g? (ρ<sub>gold</sub> = 19 g/cm³, ρ<sub>{if:p == 1|copper|{if:p == 2|silver|palladium}}</sub> = {dP} g/cm³; the total volume does not change when the metals are combined.)",
+      "Ein Juwelier untersucht eine kleine Figur aus Gold und {if:p == 1|Kupfer|{if:p == 2|Silber|Palladium}}. Die Figur hat die Masse {m} g. Wird sie in ein randvoll mit Wasser gefülltes Überlaufgefäß gelegt, laufen {V} cm³ Wasser über. Wie viel Gramm Gold enthält die Figur? (ρ<sub>Gold</sub> = 19 g/cm³, ρ<sub>{if:p == 1|Kupfer|{if:p == 2|Silber|Palladium}}</sub> = {dP} g/cm³; beim Verbinden der Metalle ändert sich das Gesamtvolumen nicht.)",
+    ),
+  });
+
+  // ---------- 2) Kap + sıvı: toplam kütle–hacim grafiğinden özkütle (şekilli) ----------
+  add({
+    id: "fiz9-madde-kap-sivi-grafik-ozkutle", level: 2,
+    vars: {
+      m0: { values: [40, 50, 60, 80, 100, 120] },             // boş kap (g)
+      d: { values: [0.6, 0.7, 0.8, 0.9, 1.2, 1.25, 1.4, 1.5] },
+      V1: { values: [20, 40, 50] },
+      V2: { values: [80, 100, 120, 150, 200] },
+      m1: "m0 + d * V1", m2: "m0 + d * V2",
+      d1: "m2 / V2",                          // kabın kütlesi de sıvıya katıldı
+      d2: "m1 / V1",                          // ilk noktadan, kap dahil
+      d3: "V2 / (m2 - m0)",                   // oran ters kuruldu (hacim / kütle)
+      d4: "(m2 - m0) / (V2 - V1)",            // kütle ve hacim farkları farklı aralıklardan alındı
+    },
+    where: [isInt("m1"), isInt("m2"), "V2 >= 2 * V1", "m1 - m0 >= 0.1 * m2", "d4 <= 3", ...distinct(["d", "d1", "d2", "d3", "d4"], 2)],
+    answer: "d", decimals: 2, unit: "g/cm³",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Terazinin üzerindeki boş bir ölçü kabına bir sıvı azar azar dökülüyor ve her seferinde kaptaki sıvının hacmi ile terazinin gösterdiği toplam kütle (kap + sıvı) kaydediliyor. Kaydedilen değerlerle çizilen toplam kütle–sıvı hacmi grafiği şekildeki gibidir. Buna göre sıvının özkütlesi kaç g/cm³'tür?",
+      "A liquid is poured little by little into an empty measuring jug standing on a balance; each time, the volume of liquid in the jug and the total mass shown by the balance (jug + liquid) are recorded. The graph of total mass against liquid volume drawn from these data is shown. What is the density of the liquid, in g/cm³?",
+      "In einen leeren Messbecher auf einer Waage wird nach und nach eine Flüssigkeit gegossen; jedes Mal werden das Flüssigkeitsvolumen im Becher und die von der Waage angezeigte Gesamtmasse (Becher + Flüssigkeit) notiert. Das Diagramm der Gesamtmasse über dem Flüssigkeitsvolumen ist abgebildet. Wie groß ist die Dichte der Flüssigkeit in g/cm³?",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(330, 210);
+      s.add(f.graph({
+        x: 60, y: 28, w: 184, h: 140, xmax: v.V2 * 1.12, ymax: v.m2 * 1.15,
+        xticks: [v.V1, v.V2], yticks: [v.m0, v.m1, v.m2], fx: (x) => f.n(x), fy: (y) => f.n(y),
+        xLabel: "V (cm³)", yLabel: f.t({ tr: "m (g)", en: "m (g)", de: "m (g)" }),
+        pts: [[0, v.m0], [v.V1, v.m1], [v.V2, v.m2]],
+      }));
+      return s;
+    },
+  });
+
+  // ---------- 3) Dayanıklılık, kılcallık, yüzey gerilimi (yargı) ----------
+  // Yanılgılı öğrenci: büyük cismin daha dayanıklı olduğunu, kalın boruda sıvının daha çok yükseldiğini /
+  // her sıvının kılcal boruda yükseldiğini ve deterjanın yüzey gerilimini artırdığını düşünür.
+  add({
+    id: "fiz9-madde-dayaniklilik-kilcallik-yargi", level: 2,
+    vars: {
+      k: { values: [2, 3, 4, 5] },
+      a1: { min: 1, max: 2 }, a2: { min: 1, max: 3 }, a3: { min: 1, max: 3 },
+      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+      y3: "if(a3 == 2, 1 - s3, s3)",
+    },
+    statements: [
+      {
+        text: chainT("a1",
+          ["Aynı maddeden yapılmış küp biçimli bir cismin kenar uzunluğu {k} katına çıkarılırsa dayanıklılığı {if:s1|1/{k} katına iner|{k} katına çıkar}.",
+            "Aynı maddeden yapılmış iki küpten kenar uzunluğu küçük olanın dayanıklılığı {if:s1|daha büyüktür|daha küçüktür}."],
+          ["If the edge length of a cube made of a given material is multiplied by {k}, its strength (durability) {if:s1|becomes 1/{k} of its former value|becomes {k} times as large}.",
+            "Of two cubes made of the same material, the one with the shorter edge has the {if:s1|greater|smaller} strength (durability)."],
+          ["Wird die Kantenlänge eines Würfels aus einem bestimmten Stoff ver-{k}-facht, {if:s1|sinkt seine Belastbarkeit auf 1/{k}|steigt seine Belastbarkeit auf das {k}-Fache}.",
+            "Von zwei Würfeln aus demselben Stoff hat der mit der kürzeren Kante die {if:s1|größere|kleinere} Belastbarkeit."]),
+        truth: "s1",
+      },
+      {
+        text: chainT("a2",
+          ["Suya daldırılan cam kılcal borulardan iç çapı küçük olanda su {if:s2|daha çok|daha az} yükselir.",
+            "Cam kılcal boru cıvaya daldırılırsa borudaki cıva seviyesi kaptaki cıva seviyesine göre {if:s2|alçalır|yükselir}.",
+            "Suya daldırılan cam kılcal borunun iç çapı yarıya indirilirse suyun boruda yükseldiği yükseklik {if:s2|artar|azalır}."],
+          ["Of glass capillary tubes dipped into water, water rises {if:s2|higher|less high} in the one with the smaller inner diameter.",
+            "If a glass capillary tube is dipped into mercury, the mercury level in the tube is {if:s2|lower|higher} than the level in the dish.",
+            "If the inner diameter of a glass capillary tube dipped into water is halved, the height to which water rises in the tube {if:s2|increases|decreases}."],
+          ["Von Glaskapillaren, die in Wasser getaucht werden, steigt das Wasser in der mit dem kleineren Innendurchmesser {if:s2|höher|weniger hoch}.",
+            "Wird eine Glaskapillare in Quecksilber getaucht, steht das Quecksilber im Rohr {if:s2|tiefer|höher} als in der Schale.",
+            "Wird der Innendurchmesser einer in Wasser getauchten Glaskapillare halbiert, {if:s2|steigt das Wasser im Rohr höher|steigt das Wasser im Rohr weniger hoch}."]),
+        truth: "s2",
+      },
+      {
+        text: chainT("a3",
+          ["Suyun cam kılcal boruda yükselmesinin nedeni, su ile cam arasındaki yapışma (adezyon) kuvvetinin su molekülleri arasındaki birbirini tutma (kohezyon) kuvvetinden {if:s3|büyük|küçük} olmasıdır.",
+            "Suya deterjan karıştırılırsa suyun yüzey gerilimi {if:s3|azalır|artar}.",
+            "Suyun sıcaklığı artırılırsa yüzey gerilimi {if:s3|azalır|artar}."],
+          ["Water rises in a glass capillary tube because the adhesive force between water and glass is {if:s3|greater|smaller} than the cohesive force between water molecules.",
+            "If detergent is mixed into water, the surface tension of the water {if:s3|decreases|increases}.",
+            "If the temperature of water is raised, its surface tension {if:s3|decreases|increases}."],
+          ["Wasser steigt in einer Glaskapillare, weil die Adhäsionskraft zwischen Wasser und Glas {if:s3|größer|kleiner} ist als die Kohäsionskraft zwischen den Wassermolekülen.",
+            "Wird dem Wasser Spülmittel beigemischt, {if:s3|nimmt seine Oberflächenspannung ab|nimmt seine Oberflächenspannung zu}.",
+            "Wird die Temperatur des Wassers erhöht, {if:s3|nimmt seine Oberflächenspannung ab|nimmt seine Oberflächenspannung zu}."]),
+        truth: "s3",
+      },
+    ],
+    lures: [["1 - s1", "1 - s2", "y3"]],
+    text: T("Maddenin özellikleriyle ilgili,", "Concerning the properties of matter, consider the following statements.", "Zu den Eigenschaften von Stoffen:"),
+  });
+
+  // ---------- 4) Karışımların özkütlelerinin sıralanması ----------
+  // d_karışım = (d_X · V_X + d_Y · V_Y) / (V_X + V_Y): X'in hacim ORANI belirler.
+  // Yanılgılar: X'ten daha çok koyulan karışım daha yoğundur (V_X), kütlesi büyük olan daha yoğundur, hacmi büyük olan daha yoğundur.
+  add({
+    id: "fiz9-madde-karisim-ozkutle-siralama", level: 3,
+    vars: {
+      dX: { values: [1.2, 1.4, 1.6] }, dY: { values: [0.6, 0.8] },
+      xK: { values: [10, 20, 30, 40, 50, 60] }, xL: { values: [10, 20, 30, 40, 50, 60] }, xM: { values: [10, 20, 30, 40, 50, 60] },
+      yK: { values: [10, 20, 30, 40, 50, 60] }, yL: { values: [10, 20, 30, 40, 50, 60] }, yM: { values: [10, 20, 30, 40, 50, 60] },
+      mK: "dX * xK + dY * yK", mL: "dX * xL + dY * yL", mM: "dX * xM + dY * yM",
+      vK: "xK + yK", vL: "xL + yL", vM: "xM + yM",
+      DK: "mK / vK", DL: "mL / vL", DM: "mM / vM",
+    },
+    where: [
+      differs((x) => `D${x}`, (x) => `x${x}`),
+      differs((x) => `D${x}`, (x) => `m${x}`),
+      differs((x) => `D${x}`, (x) => `v${x}`),
+      differs((x) => `x${x}`, (x) => `m${x}`),
+    ],
+    items: { K: "DK", L: "DL", M: "DM" },
+    lures: [{ K: "xK", L: "xL", M: "xM" }, { K: "mK", L: "mL", M: "mM" }, { K: "vK", L: "vL", M: "vM" }],
+    symbol: "d",
+    text: T(
+      "Özkütlesi {dX} g/cm³ olan X sıvısı ile özkütlesi {dY} g/cm³ olan Y sıvısı karışabilen sıvılardır. Bu sıvılardan tablodaki hacimlerde alınarak K, L ve M türdeş karışımları hazırlanıyor. Karışımların özkütleleri d<sub>K</sub>, d<sub>L</sub> ve d<sub>M</sub> arasındaki ilişki nedir? (Sıvılar karışınca toplam hacim değişmez.)",
+      "Liquid X, of density {dX} g/cm³, and liquid Y, of density {dY} g/cm³, mix with each other. Homogeneous mixtures K, L and M are prepared using the volumes given in the table. How are the densities d<sub>K</sub>, d<sub>L</sub> and d<sub>M</sub> of the mixtures related? (The total volume does not change on mixing.)",
+      "Die Flüssigkeit X (Dichte {dX} g/cm³) und die Flüssigkeit Y (Dichte {dY} g/cm³) sind mischbar. Aus den in der Tabelle angegebenen Volumina werden die homogenen Mischungen K, L und M hergestellt. Wie verhalten sich die Dichten d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub> der Mischungen? (Beim Mischen ändert sich das Gesamtvolumen nicht.)",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(330, 92);
+      s.add(f.table(10, 6, [130, 62, 62, 62], 26, [
+        [f.t({ tr: "Karışım", en: "Mixture", de: "Mischung" }), "K", "L", "M"],
+        [f.t({ tr: "X hacmi (cm³)", en: "Volume of X (cm³)", de: "Volumen X (cm³)" }), f.n(v.xK), f.n(v.xL), f.n(v.xM)],
+        [f.t({ tr: "Y hacmi (cm³)", en: "Volume of Y (cm³)", de: "Volumen Y (cm³)" }), f.n(v.yK), f.n(v.yL), f.n(v.yM)],
+      ]));
+      return s;
+    },
+  });
+
+  // ---------- 5) Yazılı: taşırma kabıyla özkütle ölçümü ve maddeyi tanıma (kısmi puanlı) ----------
+  const MAT = [
+    T("Alüminyum (2,7 g/cm³)", "Aluminium (2.7 g/cm³)", "Aluminium (2,7 g/cm³)"),
+    T("Demir (7,9 g/cm³)", "Iron (7.9 g/cm³)", "Eisen (7,9 g/cm³)"),
+    T("Bakır (8,9 g/cm³)", "Copper (8.9 g/cm³)", "Kupfer (8,9 g/cm³)"),
+    T("Kurşun (11,3 g/cm³)", "Lead (11.3 g/cm³)", "Blei (11,3 g/cm³)"),
+  ];
+  QB.add({
+    id: "yazili-madde-tasirma-ozkutle",
+    subject: "fizik", topic: "madde", grade: 9, level: 2,
+    skills: ["hesap", "gerekce"],
+    vars: {
+      t: { min: 1, max: 4 },
+      dm: "pick(t, 2.7, 7.9, 8.9, 11.3)",
+      V: { values: [10, 12, 15, 20, 25, 30, 40] },
+      m: "dm * V",
+      V2: { values: [20, 30, 40, 50, 60, 80] },     // ikinci parçanın hacmi (cm³)
+      M: "dm * V2",                                 // ikinci parçanın kütlesi (g)
+      ev: { values: [2, 3, 4, 5] },                 // eksik taşan su (cm³)
+    },
+    where: [isInt("m * 10"), isInt("M * 10"), "V2 != V", "ev < V / 2"],
+    text: T(
+      "Bir öğrenci, düzgün biçimi olmayan metal bir parçanın hangi maddeden yapıldığını bulmak istiyor. Parçanın kütlesini eşit kollu terazide {m} g ölçüyor. Sonra parçayı ağzına kadar suyla dolu bir taşırma kabına yavaşça bırakıyor ve taşan suyu dereceli silindirde topluyor; silindirde {V} cm³ su birikiyor. Bazı metallerin özkütleleri şöyledir: alüminyum 2,7 g/cm³, demir 7,9 g/cm³, bakır 8,9 g/cm³, kurşun 11,3 g/cm³. Buna göre aşağıdaki soruları cevaplayınız.",
+      "A student wants to find out what an irregularly shaped piece of metal is made of. She measures its mass on an equal-arm balance as {m} g. Then she gently lowers the piece into an overflow can filled to the brim with water and collects the overflowing water in a measuring cylinder; {V} cm³ of water collects in the cylinder. The densities of some metals are as follows: aluminium 2.7 g/cm³, iron 7.9 g/cm³, copper 8.9 g/cm³, lead 11.3 g/cm³. Answer the following questions.",
+      "Eine Schülerin möchte herausfinden, aus welchem Stoff ein unregelmäßig geformtes Metallstück besteht. Sie bestimmt seine Masse mit einer Balkenwaage zu {m} g. Dann lässt sie das Stück vorsichtig in ein randvoll mit Wasser gefülltes Überlaufgefäß gleiten und fängt das überlaufende Wasser in einem Messzylinder auf; im Zylinder sammeln sich {V} cm³ Wasser. Dichten einiger Metalle: Aluminium 2,7 g/cm³, Eisen 7,9 g/cm³, Kupfer 8,9 g/cm³, Blei 11,3 g/cm³. Beantworte die folgenden Fragen.",
+    ),
+    parts: [
+      {
+        kind: "number", points: 3, unit: "g/cm³", answer: "dm", decimals: 1,
+        text: T("Metal parçanın özkütlesi kaç g/cm³'tür?", "What is the density of the metal piece, in g/cm³?", "Wie groß ist die Dichte des Metallstücks in g/cm³?"),
+        partial: [{ points: 1, text: T("Taşan suyun hacminin parçanın hacmine eşit olduğunu belirtir.",
+          "States that the volume of overflowing water equals the volume of the piece.",
+          "Gibt an, dass das Volumen des übergelaufenen Wassers gleich dem Volumen des Stücks ist.") }],
+        solution: T("Parça tamamen battığı için taşan su hacmi parçanın hacmidir: V = {V} cm³. d = m / V = {m} / {V} = {dm:1} g/cm³.",
+          "Since the piece is fully submerged, the overflowing volume is the volume of the piece: V = {V} cm³. ρ = m / V = {m} / {V} = {dm:1} g/cm³.",
+          "Da das Stück vollständig eintaucht, ist das übergelaufene Volumen sein Volumen: V = {V} cm³. ρ = m / V = {m} / {V} = {dm:1} g/cm³."),
+      },
+      {
+        kind: "select", points: 2,
+        text: T("Parça hangi metalden yapılmış olabilir?", "Which metal could the piece be made of?", "Aus welchem Metall könnte das Stück bestehen?"),
+        options: MAT, answer: "t",
+        solution: T("Özkütle ayırt edici bir özelliktir; ölçülen {dm:1} g/cm³ değeri tablodaki metallerden yalnız birininkine eşittir.",
+          "Density is a characteristic property; the measured {dm:1} g/cm³ matches only one of the metals in the table.",
+          "Die Dichte ist eine Stoffeigenschaft; der gemessene Wert {dm:1} g/cm³ passt nur zu einem Metall der Tabelle."),
+      },
+      {
+        kind: "number", points: 2, unit: "cm³", answer: "V2", decimals: 0,
+        text: T("Aynı metalden yapılmış {M} g kütleli başka bir parça aynı yöntemle ölçülürse dereceli silindirde kaç cm³ su birikir?",
+          "If another piece of the same metal with a mass of {M} g is measured in the same way, how many cm³ of water will collect in the cylinder?",
+          "Wird ein anderes Stück aus demselben Metall mit der Masse {M} g auf dieselbe Weise gemessen, wie viele cm³ Wasser sammeln sich im Zylinder?"),
+        partial: [{ points: 1, text: T("Aynı maddenin özkütlesinin değişmediğini kullanır (V = m / d).",
+          "Uses the fact that the density of the same material does not change (V = m / ρ).",
+          "Nutzt, dass die Dichte desselben Stoffes gleich bleibt (V = m / ρ).") }],
+        solution: T("Aynı metalin özkütlesi aynıdır: V = m / d = {M} / {dm:1} = {V2} cm³.",
+          "The same metal has the same density: V = m / ρ = {M} / {dm:1} = {V2} cm³.",
+          "Dasselbe Metall hat dieselbe Dichte: V = m / ρ = {M} / {dm:1} = {V2} cm³."),
+      },
+      {
+        kind: "select", points: 2,
+        text: T("Başka bir öğrenci aynı deneyi yaparken taşırma kabını ağzına kadar doldurmayı unutuyor; su seviyesi taşırma oluğunun biraz altında kalıyor ve silindirde {=V-ev} cm³ su birikiyor. Bu öğrencinin bulduğu özkütle, gerçek değere göre nasıldır?",
+          "Another student doing the same experiment forgets to fill the overflow can to the brim; the water level is slightly below the spout, and {=V-ev} cm³ of water collects in the cylinder. How does the density this student finds compare with the true value?",
+          "Ein anderer Schüler vergisst beim selben Versuch, das Überlaufgefäß randvoll zu füllen; der Wasserspiegel liegt etwas unter dem Ausguss, und im Zylinder sammeln sich {=V-ev} cm³ Wasser. Wie ist die von ihm bestimmte Dichte im Vergleich zum wahren Wert?"),
+        options: [T("Daha büyüktür", "Greater", "Größer"), T("Daha küçüktür", "Smaller", "Kleiner"), T("Aynıdır", "The same", "Gleich")],
+        answer: "1",
+        solution: T("Önce kaptaki boşluk dolar, sonra su taşar; ölçülen hacim gerçek hacimden küçük çıkar ({=V-ev} < {V}). Kütle doğru ölçüldüğü için d = m / V büyük bulunur: {m} / {=V-ev} ≈ {=m/(V-ev):1} g/cm³ > {dm:1} g/cm³.",
+          "First the empty space in the can fills up, then water overflows; the measured volume is smaller than the true volume ({=V-ev} < {V}). The mass is measured correctly, so ρ = m / V comes out too large: {m} / {=V-ev} ≈ {=m/(V-ev):1} g/cm³ > {dm:1} g/cm³.",
+          "Zuerst füllt sich der freie Raum im Gefäß, dann läuft Wasser über; das gemessene Volumen ist kleiner als das wahre ({=V-ev} < {V}). Die Masse stimmt, also wird ρ = m / V zu groß: {m} / {=V-ev} ≈ {=m/(V-ev):1} g/cm³ > {dm:1} g/cm³."),
+      },
+      {
+        kind: "text", points: 3,
+        text: T("Parçanın hangi maddeden yapıldığını bulmak için neden kütle ya da hacim tek başına yeterli değildir de özkütle kullanılır? Açıklayınız.",
+          "To identify what the piece is made of, why is mass or volume alone not enough, whereas density can be used? Explain.",
+          "Warum reichen Masse oder Volumen allein nicht aus, um den Stoff des Stücks zu bestimmen, die Dichte aber schon? Erkläre."),
+        model: T("Kütle ve hacim maddenin miktarına bağlıdır: aynı metalden büyük bir parçanın kütlesi de hacmi de büyüktür, farklı metallerden parçaların kütleleri eşit olabilir. Bu yüzden ayırt edici değildir. Özkütle (kütle / hacim) ise belirli sıcaklık ve basınçta bir madde için sabittir, miktara bağlı değildir; örneğin {M} g'lık parça için de {M} / {V2} = {dm:1} g/cm³ bulunur. Farklı maddelerin özkütleleri genellikle farklı olduğu için özkütle maddeyi tanımada kullanılır.",
+          "Mass and volume depend on the amount of material: a large piece of a metal has both a larger mass and a larger volume, and pieces of different metals can have equal masses. So they are not characteristic. Density (mass / volume), however, is constant for a given substance at a given temperature and pressure and does not depend on the amount; for the {M} g piece too, {M} / {V2} = {dm:1} g/cm³. Since different substances usually have different densities, density is used to identify a substance.",
+          "Masse und Volumen hängen von der Stoffmenge ab: Ein großes Stück eines Metalls hat größere Masse und größeres Volumen, und Stücke aus verschiedenen Metallen können gleich schwer sein. Sie sind daher keine Stoffeigenschaften. Die Dichte (Masse / Volumen) ist dagegen für einen Stoff bei gegebener Temperatur und gegebenem Druck konstant und hängt nicht von der Menge ab; auch für das {M}-g-Stück gilt {M} / {V2} = {dm:1} g/cm³. Da verschiedene Stoffe meist verschiedene Dichten haben, dient die Dichte zur Stoffbestimmung."),
+        rubric: [
+          { points: 1, text: T("Kütle ve hacmin madde miktarına bağlı olduğunu belirtir.",
+            "States that mass and volume depend on the amount of material.",
+            "Gibt an, dass Masse und Volumen von der Stoffmenge abhängen.") },
+          { points: 1, text: T("Özkütlenin miktardan bağımsız, maddeye özgü olduğunu belirtir.",
+            "States that density does not depend on the amount and is characteristic of the substance.",
+            "Gibt an, dass die Dichte mengenunabhängig und stofftypisch ist.") },
+          { points: 1, text: T("Sıcaklık/basınç koşulunu ya da örnekle (aynı metalden iki parça) gerekçelendirir.",
+            "Justifies with the temperature/pressure condition or with an example (two pieces of the same metal).",
+            "Begründet mit der Bedingung Temperatur/Druck oder mit einem Beispiel (zwei Stücke desselben Metalls).") },
+        ],
+      },
+    ],
+  });
+
+  // ---------- adım adım çözümler ----------
+  QB.solve({
+    "fiz9-madde-heykelcik-altin-kutlesi": {
+      tr: [
+        "Taşan su heykelciğin hacmidir: V = {V} cm³. Altının kütlesi m<sub>A</sub>, {if:p == 1|bakırınki|{if:p == 2|gümüşünki|paladyumunki}} m<sub>B</sub> olsun.",
+        "Kütle denklemi: m<sub>A</sub> + m<sub>B</sub> = {m}. Hacim denklemi: m<sub>A</sub> / 19 + m<sub>B</sub> / {dP} = {V}.",
+        "İkinci denklemi {dP} ile çarpıp birinciden çıkar: m<sub>A</sub> − ({dP}/19) · m<sub>A</sub> = {m} − {dP} · {V} → ({=19-dP}/19) · m<sub>A</sub> = {=m-dP*V}.",
+        "m<sub>A</sub> = {=m-dP*V} · 19 / {=19-dP} = {mA} g ({if:p == 1|bakır|{if:p == 2|gümüş|paladyum}}: {mC} g).",
+        "Sağlama: altının hacmi {mA} / 19 = {VA} cm³, diğer metalinki {mC} / {dP} = {VC} cm³; toplam {V} cm³ ✓. (Sık hatalar: hacim oranını kütle oranı sanmak; 19/{=19-dP} çarpanını unutmak; diğer metalin kütlesini vermek.)",
+      ],
+      en: [
+        "The overflowing water is the volume of the figurine: V = {V} cm³. Let the mass of gold be m<sub>G</sub> and that of the {if:p == 1|copper|{if:p == 2|silver|palladium}} m<sub>X</sub>.",
+        "Mass equation: m<sub>G</sub> + m<sub>X</sub> = {m}. Volume equation: m<sub>G</sub> / 19 + m<sub>X</sub> / {dP} = {V}.",
+        "Multiply the second equation by {dP} and subtract it from the first: m<sub>G</sub> − ({dP}/19) · m<sub>G</sub> = {m} − {dP} · {V} → ({=19-dP}/19) · m<sub>G</sub> = {=m-dP*V}.",
+        "m<sub>G</sub> = {=m-dP*V} · 19 / {=19-dP} = {mA} g ({if:p == 1|copper|{if:p == 2|silver|palladium}}: {mC} g).",
+        "Check: volume of gold {mA} / 19 = {VA} cm³, of the other metal {mC} / {dP} = {VC} cm³; total {V} cm³ ✓. (Common mistakes: taking the volume fraction as the mass fraction; forgetting the factor 19/{=19-dP}; giving the mass of the other metal.)",
+      ],
+      de: [
+        "Das übergelaufene Wasser ist das Volumen der Figur: V = {V} cm³. Die Masse des Goldes sei m<sub>G</sub>, die des {if:p == 1|Kupfers|{if:p == 2|Silbers|Palladiums}} m<sub>X</sub>.",
+        "Massengleichung: m<sub>G</sub> + m<sub>X</sub> = {m}. Volumengleichung: m<sub>G</sub> / 19 + m<sub>X</sub> / {dP} = {V}.",
+        "Zweite Gleichung mit {dP} multiplizieren und von der ersten abziehen: m<sub>G</sub> − ({dP}/19) · m<sub>G</sub> = {m} − {dP} · {V} → ({=19-dP}/19) · m<sub>G</sub> = {=m-dP*V}.",
+        "m<sub>G</sub> = {=m-dP*V} · 19 / {=19-dP} = {mA} g ({if:p == 1|Kupfer|{if:p == 2|Silber|Palladium}}: {mC} g).",
+        "Probe: Volumen des Goldes {mA} / 19 = {VA} cm³, des anderen Metalls {mC} / {dP} = {VC} cm³; zusammen {V} cm³ ✓. (Häufige Fehler: den Volumenanteil für den Massenanteil halten; den Faktor 19/{=19-dP} vergessen; die Masse des anderen Metalls angeben.)",
+      ],
+    },
+    "fiz9-madde-kap-sivi-grafik-ozkutle": {
+      tr: [
+        "V = 0 iken terazi {m0} g gösteriyor: bu, boş kabın kütlesidir. Grafiğin eğimi, eklenen sıvının kütlesinin hacmine oranıdır.",
+        "0 → {V2} cm³ aralığında sıvının kütlesi: {m2} − {m0} = {=m2-m0} g.",
+        "d = Δm / ΔV = {=m2-m0} / {V2} = {d:2} g/cm³. (Sağlama: 0 → {V1} cm³ aralığında ({m1} − {m0}) / {V1} = {=(m1-m0)/V1:2} g/cm³.)",
+        "(Sık hatalar: toplam kütleyi hacme bölmek — kabın kütlesi de katılır; kütle ve hacim farklarını farklı aralıklardan almak; oranı ters kurmak.)",
+      ],
+      en: [
+        "At V = 0 the balance reads {m0} g: this is the mass of the empty jug. The slope of the graph is the mass of added liquid divided by its volume.",
+        "From 0 to {V2} cm³ the mass of the liquid is {m2} − {m0} = {=m2-m0} g.",
+        "ρ = Δm / ΔV = {=m2-m0} / {V2} = {d:2} g/cm³. (Check: from 0 to {V1} cm³, ({m1} − {m0}) / {V1} = {=(m1-m0)/V1:2} g/cm³.)",
+        "(Common mistakes: dividing the total mass by the volume — which includes the jug; taking the mass and volume differences over different intervals; inverting the ratio.)",
+      ],
+      de: [
+        "Bei V = 0 zeigt die Waage {m0} g: das ist die Masse des leeren Bechers. Die Steigung des Graphen ist die Masse der zugegebenen Flüssigkeit pro Volumen.",
+        "Von 0 bis {V2} cm³ beträgt die Masse der Flüssigkeit {m2} − {m0} = {=m2-m0} g.",
+        "ρ = Δm / ΔV = {=m2-m0} / {V2} = {d:2} g/cm³. (Probe: von 0 bis {V1} cm³: ({m1} − {m0}) / {V1} = {=(m1-m0)/V1:2} g/cm³.)",
+        "(Häufige Fehler: die Gesamtmasse durch das Volumen teilen — darin steckt der Becher; Massen- und Volumendifferenz aus verschiedenen Intervallen nehmen; den Quotienten umkehren.)",
+      ],
+    },
+    "fiz9-madde-dayaniklilik-kilcallik-yargi": {
+      tr: [
+        "Dayanıklılık, cismin kesit alanının hacmine oranıyla orantılıdır. Kenarı a olan küpte a² / a³ = 1 / a; kenar büyüdükçe dayanıklılık azalır.",
+        "I. " + chain("a1", ["Kenar {k} katına çıkınca 1 / a oranı 1/{k} katına iner", "Kenarı küçük küpün 1 / a oranı büyüktür; küçük cisim daha dayanıklıdır"]) + " → I. yargı {if:s1|doğru|yanlış}.",
+        "II. " + chain("a2", ["Su camı ıslatır (yapışma > birbirini tutma); kılcal boruda yükselme, boru inceldikçe artar", "Cıva camı ıslatmaz (birbirini tutma > yapışma); kılcal boruda cıva seviyesi kaptakinden aşağıda kalır", "Kılcal borudaki yükselme boru inceldikçe artar; çap yarıya inince su daha yükseğe çıkar"]) + " → II. yargı {if:s2|doğru|yanlış}.",
+        "III. " + chain("a3", ["Yapışma kuvveti birbirini tutma kuvvetinden büyük olduğunda sıvı yüzeyi çukur olur ve sıvı kılcal boruda yükselir", "Deterjan, su molekülleri arasındaki çekimi zayıflatır; yüzey gerilimi azalır", "Sıcaklık artınca moleküller arası çekimin etkisi azalır; yüzey gerilimi azalır"]) + " → III. yargı {if:s3|doğru|yanlış}.",
+      ],
+      en: [
+        "Strength (durability) is proportional to the ratio of cross-sectional area to volume. For a cube of edge a: a² / a³ = 1 / a; the larger the edge, the smaller the strength.",
+        "I. " + chain("a1", ["When the edge is multiplied by {k}, the ratio 1 / a becomes 1/{k} of its value", "The smaller cube has the larger ratio 1 / a; the smaller object is stronger"]) + " → statement I is {if:s1|true|false}.",
+        "II. " + chain("a2", ["Water wets glass (adhesion > cohesion); the capillary rise increases as the tube gets narrower", "Mercury does not wet glass (cohesion > adhesion); the mercury level in the capillary stays below that in the dish", "Capillary rise increases as the tube gets narrower; with half the diameter the water rises higher"]) + " → statement II is {if:s2|true|false}.",
+        "III. " + chain("a3", ["When adhesion is greater than cohesion the liquid surface is concave and the liquid rises in the capillary", "Detergent weakens the attraction between water molecules; the surface tension decreases", "As temperature rises, the effect of the intermolecular attraction weakens; the surface tension decreases"]) + " → statement III is {if:s3|true|false}.",
+      ],
+      de: [
+        "Die Belastbarkeit ist proportional zum Verhältnis von Querschnittsfläche zu Volumen. Für einen Würfel mit Kante a: a² / a³ = 1 / a; je größer die Kante, desto kleiner die Belastbarkeit.",
+        "I. " + chain("a1", ["Bei {k}-facher Kante sinkt das Verhältnis 1 / a auf 1/{k}", "Der kleinere Würfel hat das größere Verhältnis 1 / a; der kleinere Körper ist belastbarer"]) + " → Aussage I ist {if:s1|richtig|falsch}.",
+        "II. " + chain("a2", ["Wasser benetzt Glas (Adhäsion > Kohäsion); der Kapillaranstieg wird größer, je enger das Rohr ist", "Quecksilber benetzt Glas nicht (Kohäsion > Adhäsion); der Quecksilberspiegel in der Kapillare bleibt unter dem in der Schale", "Der Kapillaranstieg wird größer, je enger das Rohr ist; bei halbem Durchmesser steigt das Wasser höher"]) + " → Aussage II ist {if:s2|richtig|falsch}.",
+        "III. " + chain("a3", ["Ist die Adhäsion größer als die Kohäsion, ist die Oberfläche nach innen gewölbt und die Flüssigkeit steigt in der Kapillare", "Spülmittel schwächt die Anziehung zwischen den Wassermolekülen; die Oberflächenspannung nimmt ab", "Mit steigender Temperatur wird die Wirkung der zwischenmolekularen Anziehung schwächer; die Oberflächenspannung nimmt ab"]) + " → Aussage III ist {if:s3|richtig|falsch}.",
+      ],
+    },
+    "fiz9-madde-karisim-ozkutle-siralama": {
+      tr: [
+        "Karışımın özkütlesi = toplam kütle / toplam hacim. Özkütleyi, X'in miktarı değil karışımdaki hacim oranı belirler.",
+        "K: ({dX} · {xK} + {dY} · {yK}) / ({xK} + {yK}) = {mK} / {vK} ≈ {DK:3} g/cm³.",
+        "L: ({dX} · {xL} + {dY} · {yL}) / ({xL} + {yL}) = {mL} / {vL} ≈ {DL:3} g/cm³.",
+        "M: ({dX} · {xM} + {dY} · {yM}) / ({xM} + {yM}) = {mM} / {vM} ≈ {DM:3} g/cm³.",
+        "(Sık hatalar: X'ten çok koyulan karışımı daha yoğun sanmak; toplam kütleye ya da toplam hacme göre sıralamak.)",
+      ],
+      en: [
+        "Density of a mixture = total mass / total volume. It is set by the volume fraction of X in the mixture, not by the amount of X.",
+        "K: ({dX} · {xK} + {dY} · {yK}) / ({xK} + {yK}) = {mK} / {vK} ≈ {DK:3} g/cm³.",
+        "L: ({dX} · {xL} + {dY} · {yL}) / ({xL} + {yL}) = {mL} / {vL} ≈ {DL:3} g/cm³.",
+        "M: ({dX} · {xM} + {dY} · {yM}) / ({xM} + {yM}) = {mM} / {vM} ≈ {DM:3} g/cm³.",
+        "(Common mistakes: thinking the mixture with more X is denser; ordering by total mass or total volume.)",
+      ],
+      de: [
+        "Dichte einer Mischung = Gesamtmasse / Gesamtvolumen. Sie hängt vom Volumenanteil von X ab, nicht von der Menge an X.",
+        "K: ({dX} · {xK} + {dY} · {yK}) / ({xK} + {yK}) = {mK} / {vK} ≈ {DK:3} g/cm³.",
+        "L: ({dX} · {xL} + {dY} · {yL}) / ({xL} + {yL}) = {mL} / {vL} ≈ {DL:3} g/cm³.",
+        "M: ({dX} · {xM} + {dY} · {yM}) / ({xM} + {yM}) = {mM} / {vM} ≈ {DM:3} g/cm³.",
+        "(Häufige Fehler: die Mischung mit mehr X für dichter halten; nach Gesamtmasse oder Gesamtvolumen ordnen.)",
+      ],
+    },
+  });
+})();

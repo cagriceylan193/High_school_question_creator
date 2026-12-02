@@ -300,4 +300,28 @@ QB.curriculum({
   "fiz10-dalga-ip-ek-yansima-yargi": 10,             // FİZ.10.4.4 ipte hız; ek noktasında yansıma/iletim
   "fiz10-dalga-hiz-dalgaboyu-periyot-degisim": 10,   // FİZ.10.4.2 / 10.4.4 temel kavramlar, hız–ortam
   "yazili-dalga-girisim-cift-kaynak": 12,            // FİZ.12.3.2 dairesel su dalgalarında girişim
+  // --- Basınç, çeşitlendirme (questions/fizik-basinc-gel.js) ---
+  "fiz9-basinc-akvaryum-sehpa-ayak": 9,              // FİZ.9.3.1 katı basıncı
+  "fiz9-basinc-su-deposu-musluk": 9,                 // FİZ.9.3.3 sıvı basıncının günlük hayatta kullanımı
+  "fiz9-basinc-kap-taban-kuvvet-siralama": 9,        // FİZ.9.3.2 durgun sıvılarda basınç ve basınç kuvveti
+  "fiz9-basinc-torricelli-yargi": 9,                 // FİZ.9.3.4 açık hava basıncı
+  "yazili-basinc-kar-ayakkabisi": 9,                 // FİZ.9.3.1 katı basıncı
+  // --- Kaldırma kuvveti, çeşitlendirme (questions/fizik-kaldirma-gel.js) ---
+  "fiz9-kaldirma-sal-kisi-sayisi": 9,                // FİZ.9.3.5 / 9.3.6 yüzme koşulu, kaldırma kuvveti
+  "fiz9-kaldirma-basinc-farki-blok": 9,              // FİZ.9.3.6 kaldırma kuvveti = basınç kuvvetleri farkı
+  "fiz9-kaldirma-deney-degisken-yargi": 9,           // FİZ.9.3.5 kaldırma kuvvetini etkileyen değişkenler (deney)
+  "fiz9-kaldirma-ayni-cisim-dort-sivi-siralama": 9,    // FİZ.9.3.5 sıvı özkütlesi ve yüzme/batma
+  "yazili-kaldirma-duba": 9,                         // FİZ.9.3.6
+  // --- Madde ve özellikleri, çeşitlendirme (questions/fizik-madde-gel.js); Maarif fizik programında yok ---
+  "fiz9-madde-heykelcik-altin-kutlesi": 0,
+  "fiz9-madde-kap-sivi-grafik-ozkutle": 0,
+  "fiz9-madde-dayaniklilik-kilcallik-yargi": 0,
+  "fiz9-madde-karisim-ozkutle-siralama": 0,
+  "yazili-madde-tasirma-ozkutle": 0,
+  // --- Fizik bilimi ve ölçme, çeşitlendirme (questions/fizik-bilim-gel.js) ---
+  "fiz9-bilim-yagmur-cati-litre": 9,                 // FİZ.9.2.1 SI birimleri ve dönüşüm
+  "fiz9-bilim-dereceli-silindir-tas": 9,             // FİZ.9.2.1 ölçme (hacim, bölme değeri)
+  "fiz9-bilim-nicelik-birim-yargi": 9,               // FİZ.9.2.1 temel/türetilmiş, FİZ.9.2.2 skaler/vektörel
+  "fiz9-bilim-birim-donusum-siralama": 9,            // FİZ.9.2.1 birim dönüşümü
+  "yazili-bilim-degisken-alt-dal": 9,                // FİZ.9.1.2 alt dallar; bilimsel yöntemde değişkenler
 });
