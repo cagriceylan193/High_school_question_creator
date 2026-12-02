@@ -1,0 +1,362 @@
+// FİZİK · Fizik bilimi ve ölçme — kalıp çeşitlendirme (Maarif 2026, 9. sınıf):
+//   FİZ.9.2.1 SI'da temel ve türetilmiş nicelikler, birimler (çatıdan toplanan yağmur suyu — çok adımlı birim
+//   dönüşümü; farklı birimlerle verilen değerlerin sıralanması), FİZ.9.2.1–9.2.2 temel/türetilmiş, skaler/vektörel
+//   ve SI birimi yargıları, ölçme: dereceli silindirle taşın hacmi (şekilli), FİZ.9.1.2 fizik biliminin alt
+//   dalları ve bilimsel araştırmada değişkenler (yazılı).
+// Tüm sorular, metinler ve şekiller bu proje için özgün olarak yazılmıştır (MEB/ÖSYM/yayınevi
+// sorularından alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız olarak yeniden hesaplar.
+// Adım adım çözümler dosyanın sonundaki QB.solve bloğundadır (yazılıda maddelerin 'solution' alanında).
+// Çeldiriciler d1…d4 değişkenlerinde tutulur; 'where' koşulları ekranda hepsinin birbirinden ve doğru cevaptan
+// farklı olmasını sağlar. Sıralama ve yargı sorularında hedeflenen yanılgı 'lures' ile her zaman şıklardadır.
+(function () {
+  "use strict";
+  const T = (tr, en, de) => ({ tr, en, de });
+  const add = (t) => QB.add({ subject: "fizik", topic: "bilim", grade: 9, ...t });
+  const distinct = (exprs, k) => {
+    const f = Math.pow(10, k);
+    const out = [];
+    for (let i = 0; i < exprs.length; i++)
+      for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`);
+    return out;
+  };
+  const isInt = (x) => `abs((${x}) - round(${x})) < 0.000001`;
+  const sgn = (x) => `((${x}) > 0) - ((${x}) < 0)`;
+  const differs = (a, b) => [["K", "L"], ["L", "M"], ["K", "M"]]
+    .map(([p, q]) => `${sgn(`${a(p)} - ${a(q)}`)} != ${sgn(`${b(p)} - ${b(q)}`)}`).join(" or ");
+  // Düz (iç içe olmayan) seçim: k değişkeninin değerine göre listedeki metin (en fazla 4 düzey sınırına takılmaz)
+  const flat = (k, xs) => xs.map((x, i) => `{if:${k} == ${i + 1}|${x}|}`).join("");
+  const flatT = (k, tr, en, de) => T(flat(k, tr), flat(k, en), flat(k, de));
+  const num = (arr) => arr.join(", ");
+
+  // ---------- 1) Çatıdan toplanan yağmur suyu (çok adımlı birim dönüşümü, FİZ.9.2.1) ----------
+  add({
+    id: "fiz9-bilim-yagmur-cati-litre", level: 2,
+    vars: {
+      a: { values: [6, 8, 10, 12, 15] },
+      b: { values: [5, 6, 8, 10] },
+      h: { values: [4, 6, 8, 12, 15, 18, 25] },        // yağış (mm)
+      L: "a * b * h",                                  // 1 mm yağış, 1 m²'de 1 L su eder
+      d1: "L * 10",                                    // mm → m çevirmesi 100 ile yapıldı
+      d2: "L / 10",                                    // mm → m çevirmesi 10 000 ile yapıldı
+      d3: "L / 1000",                                  // m³ değeri litre diye yazıldı
+      d4: "2 * (a + b) * h",                           // alan yerine çevre kullanıldı
+    },
+    where: [...distinct(["L", "d1", "d2", "d3", "d4"], 1)],
+    answer: "L", decimals: 0, unit: "L",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir köy evinin düz damının yatay izdüşümü {a} m × {b} m boyutlarındadır. Damdan akan yağmur suyu bir depoda toplanıyor. Meteoroloji, bir gecede {h} mm yağış düştüğünü bildiriyor (yağış miktarı, düz bir yüzeyde biriken su tabakasının kalınlığıdır). Damdaki suyun tamamı depoya aktığına göre depoda kaç litre su toplanır? (1 m³ = 1000 L)",
+      "The flat roof of a village house has a horizontal projection of {a} m × {b} m. The rainwater running off the roof is collected in a tank. The weather service reports {h} mm of rainfall overnight (rainfall is the thickness of the layer of water that would collect on a flat surface). If all the water from the roof flows into the tank, how many litres of water are collected? (1 m³ = 1000 L)",
+      "Das flache Dach eines Dorfhauses hat eine waagerechte Grundfläche von {a} m × {b} m. Das vom Dach ablaufende Regenwasser wird in einem Tank gesammelt. Der Wetterdienst meldet {h} mm Niederschlag in einer Nacht (die Niederschlagsmenge ist die Dicke der Wasserschicht, die sich auf einer ebenen Fläche sammeln würde). Wie viele Liter Wasser sammeln sich im Tank, wenn das ganze Wasser vom Dach hineinfließt? (1 m³ = 1000 L)",
+    ),
+  });
+
+  // ---------- 2) Dereceli silindirle taşın hacmi (şekilli, ölçme) ----------
+  // Bölme değeri = iki numaralı çizgi arası / aradaki bölme sayısı. Yanılgılar: her küçük bölmeyi 1 mL saymak,
+  // çizgi sayısına bölmek, son okumayı taşın hacmi sanmak, bir bölme kaydırarak okumak.
+  add({
+    id: "fiz9-bilim-dereceli-silindir-tas", level: 2,
+    vars: {
+      c: { min: 1, max: 8 },
+      M: "pick(c, 10, 10, 20, 20, 50, 50, 100, 100)",   // numaralı çizgiler arası (mL)
+      n: "pick(c, 5, 2, 4, 5, 5, 2, 4, 5)",             // aradaki bölme sayısı
+      u: "M / n",                                       // bölme değeri (mL)
+      j1: { min: 3, max: 14 }, dj: { min: 2, max: 8 },
+      j2: "j1 + dj",
+      V1: "j1 * u", V2: "j2 * u", Vt: "V2 - V1",
+      d1: "V2",                                         // son okuma taşın hacmi sanıldı
+      d2: "dj",                                         // her bölme 1 mL sayıldı
+      d3: "Vt + u",                                     // bir bölme fazla sayıldı
+      d4: "dj * M / (n - 1)",                           // M, ara çizgi sayısına bölündü
+    },
+    where: ["j1 >= n", "j2 <= 5 * n - 1", ...distinct(["Vt", "d1", "d2", "d3", "d4"], 0)],
+    answer: "Vt", decimals: 0, unit: "cm³",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir öğrenci, düzgün biçimi olmayan küçük bir taşın hacmini ölçmek için dereceli silindire bir miktar su koyuyor (1. durum), sonra taşı ipe bağlayıp suya tamamen batırıyor (2. durum). Silindirin ölçeği ve su seviyeleri şekildeki gibidir. Buna göre taşın hacmi kaç cm³'tür? (1 mL = 1 cm³)",
+      "To measure the volume of a small irregular stone, a student puts some water into a measuring cylinder (case 1), then ties the stone to a thread and lowers it completely into the water (case 2). The scale of the cylinder and the water levels are shown in the figure. What is the volume of the stone, in cm³? (1 mL = 1 cm³)",
+      "Um das Volumen eines kleinen, unregelmäßig geformten Steins zu messen, füllt eine Schülerin etwas Wasser in einen Messzylinder (Fall 1), bindet dann den Stein an einen Faden und taucht ihn vollständig ins Wasser (Fall 2). Die Skala des Zylinders und die Wasserstände sind abgebildet. Wie groß ist das Volumen des Steins in cm³? (1 mL = 1 cm³)",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(300, 236);
+      const yb = 200, H = 160, N = 5 * v.n, dy = H / N;
+      const cyl = (x0, j, stone, cap) => {
+        const w = 56, yl = yb - j * dy;
+        s.add(f.rect(x0, yl, w, yb - yl, "liq"), f.line(x0, yl, x0 + w, yl, "liq-edge"),
+          f.polyline([[x0, yb - H - 12], [x0, yb + 6], [x0 + w, yb + 6], [x0 + w, yb - H - 12]]));
+        for (let i = 0; i <= N; i++) {
+          const y = yb - i * dy, major = i % v.n === 0;
+          s.add(f.line(x0, y, x0 + (major ? 16 : 8), y, "thin"));
+          if (major) s.add(f.text(x0 - 5, y, f.n((i / v.n) * v.M), { a: "end", size: 10, cls: "mut" }));
+        }
+        if (stone) s.add(f.line(x0 + 36, yb - H - 24, x0 + 36, yb - 12, "thin"), f.circle(x0 + 36, yb - 7, 7));
+        s.add(f.text(x0 + w / 2, yb + 20, cap, { size: 11 }), f.text(x0 + w + 4, yb - H - 12, "mL", { a: "start", size: 10, cls: "mut" }));
+      };
+      cyl(58, v.j1, false, f.t({ tr: "1. durum", en: "Case 1", de: "Fall 1" }));
+      cyl(196, v.j2, true, f.t({ tr: "2. durum", en: "Case 2", de: "Fall 2" }));
+      return s;
+    },
+  });
+
+  // ---------- 3) Temel/türetilmiş, skaler/vektörel, SI birimi (yargı, FİZ.9.2.1–9.2.2) ----------
+  // Her yuva 8 büyüklükten birini seçer; tB/tV/... gerçek değer, lB/lV/... yanılgılı öğrencinin kararıdır
+  // (ağırlığı temel, sıcaklığı/ışık şiddetini/madde miktarını türetilmiş, sürati/basıncı/akımı vektörel,
+  // ağırlığı skaler sanmak; °C, g, atm, cal ve cm'yi SI birimi sanmak).
+  const Q1 = {
+    tr: ["Kütle", "Ağırlık", "Sıcaklık", "Işık şiddeti", "Elektrik yükü", "Hız", "Madde miktarı", "Hacim"],
+    en: ["Mass", "Weight", "Temperature", "Luminous intensity", "Electric charge", "Velocity", "Amount of substance", "Volume"],
+    de: ["Die Masse", "Die Gewichtskraft", "Die Temperatur", "Die Lichtstärke", "Die elektrische Ladung", "Die Geschwindigkeit", "Die Stoffmenge", "Das Volumen"],
+  };
+  const Q2 = {
+    tr: ["Yer değiştirme", "Sürat", "Basınç", "Elektrik akımı", "İvme", "Enerji", "Ağırlık", "Alınan yol"],
+    en: ["Displacement", "Speed", "Pressure", "Electric current", "Acceleration", "Energy", "Weight", "Distance travelled"],
+    de: ["Die Verschiebung", "Der Geschwindigkeitsbetrag (Tempo)", "Der Druck", "Die elektrische Stromstärke", "Die Beschleunigung", "Die Energie", "Die Gewichtskraft", "Die zurückgelegte Strecke"],
+  };
+  const Q3 = {
+    tr: ["Sıcaklık", "Kütle", "Kuvvet", "Basınç", "Enerji", "Güç", "Zaman", "Uzunluk"],
+    en: ["temperature", "mass", "force", "pressure", "energy", "power", "time", "length"],
+    de: ["die Temperatur", "die Masse", "die Kraft", "der Druck", "die Energie", "die Leistung", "die Zeit", "die Länge"],
+  };
+  const U3 = { ok: ["K", "kg", "N", "Pa", "J", "W", "s", "m"], bad: ["°C", "g", "kg", "atm", "cal", "J", "min", "cm"] };
+  const U3tr = { ok: U3.ok, bad: ["°C", "g", "kg", "atm", "cal", "J", "dk", "cm"] };
+  add({
+    id: "fiz9-bilim-nicelik-birim-yargi", level: 3,
+    vars: {
+      q1: { min: 1, max: 8 }, q2: { min: 1, max: 8 }, q3: { min: 1, max: 8 },
+      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+      tB: "pick(q1, 1, 0, 1, 1, 0, 0, 1, 0)", lB: "pick(q1, 1, 1, 0, 0, 1, 0, 0, 1)",   // temel mi?
+      tV: "pick(q2, 1, 0, 0, 0, 1, 0, 1, 0)", lV: "pick(q2, 1, 1, 1, 1, 1, 0, 0, 0)",   // vektörel mi?
+      mU: "pick(q3, 1, 1, 0, 1, 1, 0, 0, 1)",                                          // yanlış birim yaygın bir yanılgı mı?
+      t1: "s1 == tB", t2: "s2 == tV", t3: "s3",
+      y1: "s1 == lB", y2: "s2 == lV", y3: "if(mU, 1 - s3, s3)",
+    },
+    statements: [
+      { text: T(flat("q1", Q1.tr) + " {if:s1|temel|türetilmiş} bir büyüklüktür.", flat("q1", Q1.en) + " is a {if:s1|base|derived} quantity.", flat("q1", Q1.de) + " ist eine {if:s1|Basisgröße|abgeleitete Größe}."), truth: "t1" },
+      { text: T(flat("q2", Q2.tr) + " {if:s2|vektörel|skaler} bir büyüklüktür.", flat("q2", Q2.en) + " is a {if:s2|vector|scalar} quantity.", flat("q2", Q2.de) + " ist eine {if:s2|vektorielle|skalare} Größe."), truth: "t2" },
+      { text: T(flat("q3", Q3.tr) + " büyüklüğü SI birim sisteminde " + flat("q3", U3tr.ok.map((u, i) => `{if:s3|${u}|${U3tr.bad[i]}}`)) + " birimiyle ifade edilir.",
+          "In the SI system, " + flat("q3", Q3.en) + " is expressed in the unit " + flat("q3", U3.ok.map((u, i) => `{if:s3|${u}|${U3.bad[i]}}`)) + ".",
+          "Im SI-Einheitensystem wird " + flat("q3", Q3.de) + " in der Einheit " + flat("q3", U3.ok.map((u, i) => `{if:s3|${u}|${U3.bad[i]}}`)) + " angegeben."), truth: "t3" },
+    ],
+    lures: [["y1", "y2", "y3"]],
+    text: T("SI birim sistemi ve fiziksel büyüklüklerle ilgili,", "Concerning the SI system and physical quantities, consider the following statements.", "Zum SI-Einheitensystem und zu physikalischen Größen:"),
+  });
+
+  // ---------- 4) Farklı birimlerle verilen değerlerin sıralanması (FİZ.9.2.1) ----------
+  // Yanılgılar: yalnız sayılara bakmak; yalnız birimin büyüklüğüne bakmak.
+  add({
+    id: "fiz9-bilim-birim-donusum-siralama", level: 1,
+    vars: {
+      kd: { min: 1, max: 3 },                                  // 1 uzunluk, 2 kütle, 3 süre
+      p: { min: 1, max: 6 },                                   // birimlerin K, L, M'ye dağılımı
+      uK: "pick(p, 1, 1, 2, 2, 3, 3)", uL: "pick(p, 2, 3, 1, 3, 1, 2)", uM: "pick(p, 3, 2, 3, 1, 2, 1)",
+      // birim çarpanları (SI temel birimi cinsinden): uzunluk km, m, cm; kütle kg, g, mg (gram cinsinden); süre sa, dk, s
+      fK: "pick(kd, pick(uK, 1000, 1, 0.01), pick(uK, 1000, 1, 0.001), pick(uK, 3600, 60, 1))",
+      fL: "pick(kd, pick(uL, 1000, 1, 0.01), pick(uL, 1000, 1, 0.001), pick(uL, 3600, 60, 1))",
+      fM: "pick(kd, pick(uM, 1000, 1, 0.01), pick(uM, 1000, 1, 0.001), pick(uM, 3600, 60, 1))",
+      vK: { values: [1200, 1500, 1800, 2400, 2700, 3000, 3600, 4500, 5400] },
+      vL: { values: [1200, 1500, 1800, 2400, 2700, 3000, 3600, 4500, 5400] },
+      vM: { values: [1200, 1500, 1800, 2400, 2700, 3000, 3600, 4500, 5400] },
+      nK: "vK / fK", nL: "vL / fL", nM: "vM / fM",            // ekranda yazan sayılar
+    },
+    where: [
+      "vK != vL", "vL != vM", "vK != vM",
+      isInt("nK * 100"), isInt("nL * 100"), isInt("nM * 100"),
+      differs((x) => `v${x}`, (x) => `n${x}`),
+      differs((x) => `v${x}`, (x) => `f${x}`),
+    ],
+    items: { K: "vK", L: "vL", M: "vM" },
+    lures: [{ K: "nK", L: "nL", M: "nM" }, { K: "fK", L: "fL", M: "fM" }],
+    text: (() => {
+      const unit = (key, tr) => `{if:kd == 1|{if:${key} == 1|km|{if:${key} == 2|m|cm}}|}{if:kd == 2|{if:${key} == 1|kg|{if:${key} == 2|g|mg}}|}{if:kd == 3|{if:${key} == 1|${tr ? "sa" : "h"}|{if:${key} == 2|${tr ? "dk" : "min"}|s}}|}`;
+      const vals = (tr) => `K = {nK} ${unit("uK", tr)}, L = {nL} ${unit("uL", tr)}, M = {nM} ${unit("uM", tr)}`;
+      return T(
+        "Bir öğrencinin defterine farklı birimlerle yazdığı {if:kd == 1|uzunluk|}{if:kd == 2|kütle|}{if:kd == 3|süre|} değerleri şunlardır: " + vals(true) + ". Bu değerler arasındaki büyüklük ilişkisi nedir?",
+        "A student has written down the following {if:kd == 1|lengths|}{if:kd == 2|masses|}{if:kd == 3|time intervals|} in different units: " + vals(false) + ". How are these values related in size?",
+        "Eine Schülerin hat folgende {if:kd == 1|Längen|}{if:kd == 2|Massen|}{if:kd == 3|Zeitspannen|} in verschiedenen Einheiten notiert: " + vals(false) + ". Wie verhalten sich diese Werte der Größe nach?",
+      );
+    })(),
+  });
+
+  // ---------- 5) Yazılı: bilimsel araştırmada değişkenler ve fiziğin alt dalları (FİZ.9.1.2) ----------
+  // sc: 1 termodinamik (çubuğun uzaması), 2 optik (mercekte görüntü uzaklığı), 3 elektromanyetizma (bobin), 4 mekanik (rampa)
+  const SC = {
+    ctx: {
+      tr: ["Bir öğrenci grubu, metal bir çubuğun ısıtıldığında ne kadar uzadığını araştırıyor. Aynı boydaki çubukları farklı miktarlarda ısıtıp her birinin uzama miktarını ölçüyorlar.",
+        "Bir öğrenci grubu, ince kenarlı bir mercekle bir mumun perdede net görüntüsünü elde ediyor. Mumun merceğe uzaklığını değiştirip her seferinde net görüntünün merceğe uzaklığını ölçüyorlar; hep aynı merceği kullanıyorlar.",
+        "Bir öğrenci grubu, bir demir çivi üzerine sardıkları telden akım geçirerek elektromıknatıs yapıyor. Telin sarım sayısını değiştirip mıknatısın çekebildiği ataç sayısını sayıyorlar; devreden geçen akımı sabit tutuyorlar.",
+        "Bir öğrenci grubu, bir oyuncak arabayı farklı yüksekliklerdeki bir rampadan bırakıyor ve arabanın rampadan sonra yatay zeminde aldığı yolu ölçüyor; hep aynı arabayı kullanıyorlar."],
+      en: ["A group of students investigates how much a metal rod expands when heated. They heat rods of the same length by different amounts and measure the expansion of each.",
+        "A group of students uses a thin convex lens to form a sharp image of a candle on a screen. They change the distance of the candle from the lens and each time measure the distance of the sharp image from the lens; they always use the same lens.",
+        "A group of students makes an electromagnet by passing a current through wire wound around an iron nail. They change the number of turns and count how many paper clips the magnet can pick up; they keep the current in the circuit constant.",
+        "A group of students releases a toy car from a ramp at different heights and measures the distance the car travels on the level floor after the ramp; they always use the same car."],
+      de: ["Eine Schülergruppe untersucht, wie stark sich ein Metallstab beim Erwärmen ausdehnt. Sie erwärmt gleich lange Stäbe unterschiedlich stark und misst jeweils die Verlängerung.",
+        "Eine Schülergruppe erzeugt mit einer dünnen Sammellinse ein scharfes Bild einer Kerze auf einem Schirm. Sie ändert den Abstand der Kerze von der Linse und misst jedes Mal den Abstand des scharfen Bildes von der Linse; sie verwendet stets dieselbe Linse.",
+        "Eine Schülergruppe baut einen Elektromagneten, indem sie Strom durch einen um einen Eisennagel gewickelten Draht schickt. Sie ändert die Windungszahl und zählt, wie viele Büroklammern der Magnet anhebt; die Stromstärke hält sie konstant.",
+        "Eine Schülergruppe lässt ein Spielzeugauto von einer Rampe aus verschiedenen Höhen los und misst die Strecke, die das Auto danach auf dem waagerechten Boden zurücklegt; sie verwendet stets dasselbe Auto."],
+    },
+    // [bağımsız, bağımlı, kontrol] değişkenlerinin adları
+    v: {
+      tr: [["çubuğun sıcaklık artışı", "çubuğun uzama miktarı", "çubuğun ilk boyu"], ["mumun merceğe uzaklığı", "net görüntünün merceğe uzaklığı", "kullanılan mercek"],
+        ["telin sarım sayısı", "çekilen ataç sayısı", "devreden geçen akım"], ["rampanın yüksekliği", "arabanın zeminde aldığı yol", "arabanın kütlesi"]],
+      en: [["the temperature rise of the rod", "the expansion of the rod", "the initial length of the rod"], ["the distance of the candle from the lens", "the distance of the sharp image from the lens", "the lens used"],
+        ["the number of turns", "the number of paper clips picked up", "the current in the circuit"], ["the height of the ramp", "the distance the car travels on the floor", "the mass of the car"]],
+      de: [["die Temperaturerhöhung des Stabes", "die Verlängerung des Stabes", "die Anfangslänge des Stabes"], ["der Abstand der Kerze von der Linse", "der Abstand des scharfen Bildes von der Linse", "die verwendete Linse"],
+        ["die Windungszahl", "die Anzahl der angehobenen Büroklammern", "die Stromstärke im Stromkreis"], ["die Höhe der Rampe", "die auf dem Boden zurückgelegte Strecke", "die Masse des Autos"]],
+    },
+    unit: { tr: ["mm", "cm", "ataç", "cm"], en: ["mm", "cm", "clips", "cm"], de: ["mm", "cm", "Klammern", "cm"] },
+  };
+  const vname = (lang, w) => SC.v[lang].map((row, i) => `{if:sc == ${i + 1}|{if:${w} == 1|${row[0]}|{if:${w} == 2|${row[1]}|${row[2]}}}|}`).join("");
+  const scT = (key) => T(flat("sc", SC[key].tr), flat("sc", SC[key].en), flat("sc", SC[key].de));
+  const KIND = [T("Bağımsız değişken", "Independent variable", "Unabhängige Variable"), T("Bağımlı değişken", "Dependent variable", "Abhängige Variable"), T("Kontrol değişkeni", "Control variable", "Kontrollvariable")];
+  const BRANCH = [T("Mekanik", "Mechanics", "Mechanik"), T("Termodinamik", "Thermodynamics", "Thermodynamik"), T("Optik", "Optics", "Optik"), T("Elektromanyetizma", "Electromagnetism", "Elektromagnetismus"), T("Nükleer fizik", "Nuclear physics", "Kernphysik")];
+  QB.add({
+    id: "yazili-bilim-degisken-alt-dal",
+    subject: "fizik", topic: "bilim", grade: 9, level: 3,
+    outcome: "FİZ.9.1.2",
+    skills: ["deney", "veri"],
+    vars: {
+      sc: { min: 1, max: 4 },
+      w1: { min: 1, max: 3 }, w2: { min: 1, max: 3 },
+      bi: { min: 1, max: 3 },
+      b: "pick(sc, pick(bi, 0.36, 0.42, 0.48), pick(bi, 24, 30, 36), pick(bi, 9, 12, 15), pick(bi, 60, 72, 84))",
+      st: "pick(sc, 0.01, 0.2, 1, 1)",
+      e1: { min: -2, max: 2 }, e2: { min: -2, max: 2 }, e3: { min: -2, max: 2 },
+      r1: "b + e1 * st", r2: "b + e2 * st", r3: "b + e3 * st",
+      avg: "(r1 + r2 + r3) / 3",
+      br: "pick(sc, 2, 3, 4, 1)",
+    },
+    where: ["w1 != w2", "e1 != e2 or e2 != e3"],
+    text: T(flat("sc", SC.ctx.tr) + " Her ayar için ölçümü üç kez tekrarlıyorlar. Bir ayarda ölçtükleri değerler {r1}, {r2} ve {r3} " + flat("sc", SC.unit.tr) + " oluyor. Buna göre aşağıdaki soruları cevaplayınız.",
+      flat("sc", SC.ctx.en) + " They repeat each measurement three times. At one setting their readings are {r1}, {r2} and {r3} " + flat("sc", SC.unit.en) + ". Answer the following questions.",
+      flat("sc", SC.ctx.de) + " Jede Messung wird dreimal wiederholt. Bei einer Einstellung erhalten sie {r1}, {r2} und {r3} " + flat("sc", SC.unit.de) + ". Beantworte die folgenden Fragen."),
+    parts: [
+      {
+        kind: "select", points: 2,
+        text: T("Bu araştırmada " + vname("tr", "w1") + " hangi tür değişkendir?", "In this investigation, what kind of variable is " + vname("en", "w1") + "?", "Welche Art von Variable ist in dieser Untersuchung " + vname("de", "w1") + "?"),
+        options: KIND, answer: "w1",
+        solution: T("Araştırmacının bilerek değiştirdiği büyüklük bağımsız, buna bağlı olarak ölçülen büyüklük bağımlı, sabit tutulan büyüklük kontrol değişkenidir.",
+          "The quantity the researchers deliberately change is the independent variable, the quantity measured in response is the dependent variable, and a quantity kept the same is a control variable.",
+          "Die bewusst veränderte Größe ist die unabhängige, die daraufhin gemessene die abhängige Variable; eine konstant gehaltene Größe ist eine Kontrollvariable."),
+      },
+      {
+        kind: "select", points: 2,
+        text: T("Bu araştırmada " + vname("tr", "w2") + " hangi tür değişkendir?", "In this investigation, what kind of variable is " + vname("en", "w2") + "?", "Welche Art von Variable ist in dieser Untersuchung " + vname("de", "w2") + "?"),
+        options: KIND, answer: "w2",
+        solution: T("Bağımsız değişken: " + vname("tr", "1") + "; bağımlı değişken: " + vname("tr", "2") + "; kontrol değişkeni: " + vname("tr", "3") + ".",
+          "Independent variable: " + vname("en", "1") + "; dependent variable: " + vname("en", "2") + "; control variable: " + vname("en", "3") + ".",
+          "Unabhängige Variable: " + vname("de", "1") + "; abhängige Variable: " + vname("de", "2") + "; Kontrollvariable: " + vname("de", "3") + "."),
+      },
+      {
+        kind: "number", points: 2, answer: "avg", decimals: 2, unit: "",
+        text: T("Bu ayar için kaydedilmesi gereken ortalama değeri (" + flat("sc", SC.unit.tr) + " cinsinden) bulunuz.", "What mean value (in " + flat("sc", SC.unit.en) + ") should be recorded for this setting?", "Welcher Mittelwert (in " + flat("sc", SC.unit.de) + ") sollte für diese Einstellung notiert werden?"),
+        partial: [{ points: 1, text: T("Üç ölçümü toplayıp üçe böler.", "Adds the three readings and divides by three.", "Addiert die drei Messwerte und teilt durch drei.") }],
+        solution: T("Ortalama = ({r1} + {r2} + {r3}) / 3 = {=r1+r2+r3} / 3 ≈ {avg:2}.",
+          "Mean = ({r1} + {r2} + {r3}) / 3 = {=r1+r2+r3} / 3 ≈ {avg:2}.",
+          "Mittelwert = ({r1} + {r2} + {r3}) / 3 = {=r1+r2+r3} / 3 ≈ {avg:2}."),
+      },
+      {
+        kind: "select", points: 2,
+        text: T("Bu araştırmanın konusu fiziğin en çok hangi alt dalına girer?", "Which branch of physics does this investigation mainly belong to?", "Zu welchem Teilgebiet der Physik gehört diese Untersuchung vor allem?"),
+        options: BRANCH, answer: "br",
+        solution: T("{if:sc == 1|Isınan maddenin genleşmesi ısı ve sıcaklıkla ilgilidir: termodinamik.|}{if:sc == 2|Işığın mercekte kırılarak görüntü oluşturması optiğin konusudur.|}{if:sc == 3|Akımın oluşturduğu manyetik etki elektromanyetizmanın konusudur.|}{if:sc == 4|Arabanın hareketi ve enerjisi mekaniğin konusudur.|}",
+          "{if:sc == 1|The expansion of a heated material concerns heat and temperature: thermodynamics.|}{if:sc == 2|Image formation by refraction of light in a lens is the subject of optics.|}{if:sc == 3|The magnetic effect of a current is the subject of electromagnetism.|}{if:sc == 4|The motion and energy of the car are the subject of mechanics.|}",
+          "{if:sc == 1|Die Ausdehnung eines erwärmten Stoffes betrifft Wärme und Temperatur: Thermodynamik.|}{if:sc == 2|Die Bildentstehung durch Lichtbrechung in einer Linse ist Thema der Optik.|}{if:sc == 3|Die magnetische Wirkung eines Stromes ist Thema des Elektromagnetismus.|}{if:sc == 4|Bewegung und Energie des Autos sind Thema der Mechanik.|}"),
+      },
+      {
+        kind: "text", points: 3,
+        text: T("Öğrencilerin her ölçümü üç kez tekrarlamasının ve " + vname("tr", "3") + " değişkenini sabit tutmasının nedenlerini açıklayınız.",
+          "Explain why the students repeat each measurement three times and why they keep " + vname("en", "3") + " the same.",
+          "Erkläre, warum die Schüler jede Messung dreimal wiederholen und warum sie " + vname("de", "3") + " konstant halten."),
+        model: T("Ölçümlerde rastgele hatalar vardır; aynı ayarda bile sonuçlar biraz farklı çıkar ({r1}, {r2}, {r3}). Ölçümü tekrarlayıp ortalamasını almak ({avg:2}) bu hataların etkisini azaltır ve sonucu daha güvenilir yapar. " + vname("tr", "3") + " sabit tutulur; çünkü o da değişirse " + vname("tr", "2") + " değerindeki değişimin " + vname("tr", "1") + " değişkeninden mi yoksa ondan mı kaynaklandığı ayırt edilemez.",
+          "Measurements contain random errors; even at the same setting the results differ slightly ({r1}, {r2}, {r3}). Repeating the measurement and averaging ({avg:2}) reduces the effect of these errors and makes the result more reliable. " + vname("en", "3") + " is kept the same because, if it also changed, one could not tell whether a change in " + vname("en", "2") + " was caused by " + vname("en", "1") + " or by it.",
+          "Messungen enthalten zufällige Fehler; selbst bei gleicher Einstellung weichen die Ergebnisse etwas ab ({r1}, {r2}, {r3}). Wiederholen und Mitteln ({avg:2}) verringert die Wirkung dieser Fehler und macht das Ergebnis zuverlässiger. " + vname("de", "3") + " wird konstant gehalten, weil man sonst nicht unterscheiden könnte, ob eine Änderung von " + vname("de", "2") + " durch " + vname("de", "1") + " oder durch diese Größe verursacht wurde."),
+        rubric: [
+          { points: 1, text: T("Tekrarlı ölçümün rastgele hataların etkisini azalttığını belirtir.", "States that repeated measurement reduces the effect of random errors.", "Gibt an, dass wiederholtes Messen den Einfluss zufälliger Fehler verringert.") },
+          { points: 1, text: T("Ortalamanın daha güvenilir bir değer verdiğini belirtir.", "States that the mean gives a more reliable value.", "Gibt an, dass der Mittelwert zuverlässiger ist.") },
+          { points: 1, text: T("Kontrol değişkeni sabit tutulmazsa sonucun nedeninin ayırt edilemeyeceğini açıklar.", "Explains that without a fixed control variable the cause of the result cannot be identified.", "Erklärt, dass ohne konstante Kontrollvariable die Ursache des Ergebnisses nicht zuzuordnen ist.") },
+        ],
+      },
+    ],
+  });
+
+  // ---------- adım adım çözümler ----------
+  QB.solve({
+    "fiz9-bilim-yagmur-cati-litre": {
+      tr: [
+        "Dam alanı: A = {a} · {b} = {=a*b} m². Yağış: h = {h} mm = {=h/1000} m (1 m = 1000 mm).",
+        "Su hacmi: V = A · h = {=a*b} · {=h/1000} = {=L/1000} m³.",
+        "1 m³ = 1000 L olduğundan V = {=L/1000} · 1000 = {L} L. (Kısa yol: 1 m²'ye düşen 1 mm yağış 1 L su eder → {=a*b} · {h} = {L} L.)",
+        "(Sık hatalar: mm'yi m'ye 100 ya da 10 000 ile çevirmek; m³ değerini litre diye yazmak; alan yerine çevre kullanmak.)",
+      ],
+      en: [
+        "Roof area: A = {a} · {b} = {=a*b} m². Rainfall: h = {h} mm = {=h/1000} m (1 m = 1000 mm).",
+        "Water volume: V = A · h = {=a*b} · {=h/1000} = {=L/1000} m³.",
+        "Since 1 m³ = 1000 L, V = {=L/1000} · 1000 = {L} L. (Shortcut: 1 mm of rain on 1 m² gives 1 L of water → {=a*b} · {h} = {L} L.)",
+        "(Common mistakes: converting mm to m with 100 or 10,000; writing the m³ value as litres; using the perimeter instead of the area.)",
+      ],
+      de: [
+        "Dachfläche: A = {a} · {b} = {=a*b} m². Niederschlag: h = {h} mm = {=h/1000} m (1 m = 1000 mm).",
+        "Wasservolumen: V = A · h = {=a*b} · {=h/1000} = {=L/1000} m³.",
+        "Wegen 1 m³ = 1000 L ist V = {=L/1000} · 1000 = {L} L. (Kurzweg: 1 mm Regen auf 1 m² ergibt 1 L Wasser → {=a*b} · {h} = {L} L.)",
+        "(Häufige Fehler: mm mit 100 oder 10 000 in m umrechnen; den m³-Wert als Liter angeben; den Umfang statt der Fläche nehmen.)",
+      ],
+    },
+    "fiz9-bilim-dereceli-silindir-tas": {
+      tr: [
+        "Bölme değeri: iki numaralı çizgi arası {M} mL, arada {n} bölme var → her bölme {M} / {n} = {u} mL.",
+        "1. durum: su seviyesi {j1} bölmede → V<sub>1</sub> = {j1} · {u} = {V1} mL. 2. durum: {j2} bölmede → V<sub>2</sub> = {j2} · {u} = {V2} mL.",
+        "Taşın hacmi, suyun yükselme miktarıdır: V<sub>taş</sub> = V<sub>2</sub> − V<sub>1</sub> = {V2} − {V1} = {Vt} mL = {Vt} cm³.",
+        "(Sık hatalar: her küçük bölmeyi 1 mL saymak; {M} mL'yi ara çizgi sayısına ({=n-1}) bölmek; son okumayı taşın hacmi sanmak.)",
+      ],
+      en: [
+        "Value of one division: {M} mL between numbered lines, divided into {n} parts → each division is {M} / {n} = {u} mL.",
+        "Case 1: the level is at division {j1} → V<sub>1</sub> = {j1} · {u} = {V1} mL. Case 2: division {j2} → V<sub>2</sub> = {j2} · {u} = {V2} mL.",
+        "The stone's volume is the rise of the water: V<sub>stone</sub> = V<sub>2</sub> − V<sub>1</sub> = {V2} − {V1} = {Vt} mL = {Vt} cm³.",
+        "(Common mistakes: counting each small division as 1 mL; dividing {M} mL by the number of inner lines ({=n-1}); taking the final reading as the stone's volume.)",
+      ],
+      de: [
+        "Wert eines Teilstrichs: zwischen bezifferten Strichen {M} mL in {n} Teilen → je {M} / {n} = {u} mL.",
+        "Fall 1: Wasserstand beim {j1}. Teilstrich → V<sub>1</sub> = {j1} · {u} = {V1} mL. Fall 2: beim {j2}. → V<sub>2</sub> = {j2} · {u} = {V2} mL.",
+        "Das Steinvolumen ist der Anstieg des Wassers: V<sub>Stein</sub> = V<sub>2</sub> − V<sub>1</sub> = {V2} − {V1} = {Vt} mL = {Vt} cm³.",
+        "(Häufige Fehler: jeden kleinen Teilstrich als 1 mL zählen; {M} mL durch die Zahl der Zwischenstriche ({=n-1}) teilen; den Endstand für das Steinvolumen halten.)",
+      ],
+    },
+    "fiz9-bilim-nicelik-birim-yargi": {
+      tr: [
+        "SI'da 7 temel büyüklük vardır: uzunluk, kütle, zaman, elektrik akımı, sıcaklık, madde miktarı ve ışık şiddeti. Diğerleri (hız, hacim, ağırlık, elektrik yükü …) bunlardan türetilir.",
+        "I. " + flat("q1", Q1.tr) + " {if:tB|temel|türetilmiş} bir büyüklüktür → I. yargı {if:t1|doğru|yanlış}.",
+        "II. Yönü olan ve vektörlerle toplanan büyüklükler vektöreldir (yer değiştirme, hız, ivme, kuvvet, ağırlık); sürat, yol, enerji, basınç ve akım (yönü olsa da vektör kuralına göre toplanmaz) skalerdir. " + flat("q2", Q2.tr) + " {if:tV|vektörel|skaler} bir büyüklüktür → II. yargı {if:t2|doğru|yanlış}.",
+        "III. SI birim sisteminde " + flat("q3", Q3.tr.map((x) => x.toLocaleLowerCase("tr"))) + " birimi: " + flat("q3", U3tr.ok) + "{if:s3||; yargıdaki " + flat("q3", U3tr.bad) + " SI birimi değildir}" + " → III. yargı {if:t3|doğru|yanlış}.",
+      ],
+      en: [
+        "The SI has 7 base quantities: length, mass, time, electric current, temperature, amount of substance and luminous intensity. All others (velocity, volume, weight, electric charge …) are derived from them.",
+        "I. " + flat("q1", Q1.en) + " is a {if:tB|base|derived} quantity → statement I is {if:t1|true|false}.",
+        "II. Quantities with a direction that add like vectors are vector quantities (displacement, velocity, acceleration, force, weight); speed, distance, energy, pressure and current (which has a direction but does not add like a vector) are scalars. " + flat("q2", Q2.en) + " is a {if:tV|vector|scalar} quantity → statement II is {if:t2|true|false}.",
+        "III. The SI unit of " + flat("q3", Q3.en) + " is " + flat("q3", U3.ok) + "{if:s3||; the unit " + flat("q3", U3.bad) + " in the statement is not an SI unit}" + " → statement III is {if:t3|true|false}.",
+      ],
+      de: [
+        "Das SI hat 7 Basisgrößen: Länge, Masse, Zeit, elektrische Stromstärke, Temperatur, Stoffmenge und Lichtstärke. Alle anderen (Geschwindigkeit, Volumen, Gewichtskraft, elektrische Ladung …) sind daraus abgeleitet.",
+        "I. " + flat("q1", Q1.de) + " ist eine {if:tB|Basisgröße|abgeleitete Größe} → Aussage I ist {if:t1|richtig|falsch}.",
+        "II. Größen mit Richtung, die sich wie Vektoren addieren, sind vektoriell (Verschiebung, Geschwindigkeit, Beschleunigung, Kraft, Gewichtskraft); Tempo, Weg, Energie, Druck und Stromstärke (hat eine Richtung, addiert sich aber nicht wie ein Vektor) sind skalar. " + flat("q2", Q2.de) + " ist {if:tV|vektoriell|skalar} → Aussage II ist {if:t2|richtig|falsch}.",
+        "III. Die SI-Einheit für " + flat("q3", Q3.de) + " ist " + flat("q3", U3.ok) + "{if:s3||; die Einheit " + flat("q3", U3.bad) + " in der Aussage ist keine SI-Einheit}" + " → Aussage III ist {if:t3|richtig|falsch}.",
+      ],
+    },
+    "fiz9-bilim-birim-donusum-siralama": {
+      tr: [
+        "Karşılaştırmak için hepsini aynı birime çevir ({if:kd == 1|m: 1 km = 1000 m, 1 cm = 0,01 m|}{if:kd == 2|g: 1 kg = 1000 g, 1 mg = 0,001 g|}{if:kd == 3|s: 1 sa = 3600 s, 1 dk = 60 s|}).",
+        "K = {vK} {if:kd == 1|m|}{if:kd == 2|g|}{if:kd == 3|s|}, L = {vL} {if:kd == 1|m|}{if:kd == 2|g|}{if:kd == 3|s|}, M = {vM} {if:kd == 1|m|}{if:kd == 2|g|}{if:kd == 3|s|}.",
+        "Sıralama bu değerlere göre yapılır. (Sık hatalar: yalnız yazılan sayılara ya da yalnız birimin büyüklüğüne bakmak.)",
+      ],
+      en: [
+        "To compare, convert all to the same unit ({if:kd == 1|m: 1 km = 1000 m, 1 cm = 0.01 m|}{if:kd == 2|g: 1 kg = 1000 g, 1 mg = 0.001 g|}{if:kd == 3|s: 1 h = 3600 s, 1 min = 60 s|}).",
+        "K = {vK} {if:kd == 1|m|}{if:kd == 2|g|}{if:kd == 3|s|}, L = {vL} {if:kd == 1|m|}{if:kd == 2|g|}{if:kd == 3|s|}, M = {vM} {if:kd == 1|m|}{if:kd == 2|g|}{if:kd == 3|s|}.",
+        "Order by these values. (Common mistakes: looking only at the written numbers or only at the size of the unit.)",
+      ],
+      de: [
+        "Zum Vergleich alles in dieselbe Einheit umrechnen ({if:kd == 1|m: 1 km = 1000 m, 1 cm = 0,01 m|}{if:kd == 2|g: 1 kg = 1000 g, 1 mg = 0,001 g|}{if:kd == 3|s: 1 h = 3600 s, 1 min = 60 s|}).",
+        "K = {vK} {if:kd == 1|m|}{if:kd == 2|g|}{if:kd == 3|s|}, L = {vL} {if:kd == 1|m|}{if:kd == 2|g|}{if:kd == 3|s|}, M = {vM} {if:kd == 1|m|}{if:kd == 2|g|}{if:kd == 3|s|}.",
+        "Nach diesen Werten ordnen. (Häufige Fehler: nur auf die geschriebenen Zahlen oder nur auf die Größe der Einheit achten.)",
+      ],
+    },
+  });
+})();

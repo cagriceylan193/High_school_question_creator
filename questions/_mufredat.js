@@ -318,4 +318,10 @@ QB.curriculum({
   "fiz9-madde-dayaniklilik-kilcallik-yargi": 0,
   "fiz9-madde-karisim-ozkutle-siralama": 0,
   "yazili-madde-tasirma-ozkutle": 0,
+  // --- Fizik bilimi ve ölçme, çeşitlendirme (questions/fizik-bilim-gel.js) ---
+  "fiz9-bilim-yagmur-cati-litre": 9,                 // FİZ.9.2.1 SI birimleri ve dönüşüm
+  "fiz9-bilim-dereceli-silindir-tas": 9,             // FİZ.9.2.1 ölçme (hacim, bölme değeri)
+  "fiz9-bilim-nicelik-birim-yargi": 9,               // FİZ.9.2.1 temel/türetilmiş, FİZ.9.2.2 skaler/vektörel
+  "fiz9-bilim-birim-donusum-siralama": 9,            // FİZ.9.2.1 birim dönüşümü
+  "yazili-bilim-degisken-alt-dal": 9,                // FİZ.9.1.2 alt dallar; bilimsel yöntemde değişkenler
 });

@@ -779,6 +779,26 @@ const SOLVERS = {
     },
   },
   "yazili-madde-tasirma-ozkutle": { parts: { 0: (s) => s.m / s.V, 2: (s) => s.M / (s.m / s.V) } },
+  // --- fizik bilimi ve ölçme, çeşitlendirme (fizik-bilim-gel.js): SI dönüşümleri, tablolar ---
+  "fiz9-bilim-yagmur-cati-litre": (s) => s.a * s.b * (s.h / 1000) * 1000,       // m³ → L
+  "fiz9-bilim-dereceli-silindir-tas": (s) => {
+    const M = [0, 10, 10, 20, 20, 50, 50, 100, 100][s.c], n = [0, 5, 2, 4, 5, 5, 2, 4, 5][s.c];
+    return (s.dj * M) / n;                                                     // yükselen bölme sayısı × bölme değeri
+  },
+  "fiz9-bilim-nicelik-birim-yargi": {
+    statements: (s) => {
+      const base = [true, false, true, true, false, false, true, false];         // kütle, ağırlık, sıcaklık, ışık şiddeti, yük, hız, madde miktarı, hacim
+      const vec = [true, false, false, false, true, false, true, false];         // yer değiştirme, sürat, basınç, akım, ivme, enerji, ağırlık, yol
+      return [base[s.q1 - 1] === (s.s1 === 1), vec[s.q2 - 1] === (s.s2 === 1), s.s3 === 1];
+    },
+  },
+  "fiz9-bilim-birim-donusum-siralama": {
+    order: (s) => {
+      const F = { 1: [1000, 1, 0.01], 2: [1000, 1, 0.001], 3: [3600, 60, 1] }[s.kd];
+      return { K: s.nK * F[s.uK - 1], L: s.nL * F[s.uL - 1], M: s.nM * F[s.uM - 1] };
+    },
+  },
+  "yazili-bilim-degisken-alt-dal": { parts: { 2: (s) => [s.r1, s.r2, s.r3].reduce((a, x) => a + x, 0) / 3 } },
 };
 
 function run(QB, opts = {}) {

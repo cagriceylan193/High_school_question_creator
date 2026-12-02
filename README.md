@@ -222,6 +222,8 @@ Ek elektrostatik soruları: `fizik-elektrostatik-abc.js` (doğru üzerindeki ü�
 
 `fizik-madde-gel.js` (madde ve özellikleri, Maarif'te yok — TYT: altın alaşımlı heykelcikte altının kütlesi, kap + sıvı kütle–hacim grafiğinden özkütle — şekilli, dayanıklılık–kılcallık–yüzey gerilimi yargıları, karışım özkütlelerinin sıralanması (yanılgı: X'ten çok koyulan daha yoğundur), taşırma kabıyla özkütle ölçümü yazılısı — çözümleri dosyanın sonunda).
 
+`fizik-bilim-gel.js` (fizik bilimi ve ölçme, Maarif 9.1–9.2: çatıdan toplanan yağmur suyu (mm → L), dereceli silindirle taşın hacmi — şekilli, temel/türetilmiş, skaler/vektörel ve SI birimi yargıları, farklı birimlerle verilen değerlerin sıralanması, bilimsel araştırmada değişkenler ve fiziğin alt dalları yazılısı — çözümleri dosyanın sonunda).
+
 ```js
 QB.add({
   id: "fiz-yol-01",            // benzersiz ad (her soruda farklı olmalı)
