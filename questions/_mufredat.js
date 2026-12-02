@@ -306,4 +306,10 @@ QB.curriculum({
   "fiz12-kutle-cekim-iki-uydu-yargi": 0,
   "fiz12-kutle-cekim-robot-agirlik-siralama": 0,
   "yazili-kutle-cekim-uydu-yorunge": 0,
+  // --- Basit harmonik hareket, çeşitlendirme (questions/fizik-bhh-gel.js); BHH Maarif programında yok (AYT) ---
+  "fiz12-bhh-ilk-hiz-genlik-vmaks": 0,
+  "fiz12-bhh-xt-grafik-vmaks-amaks": 0,
+  "fiz12-bhh-sarkac-boy-kutle-asansor-yargi": 0,
+  "fiz12-bhh-yay-sarkac-periyot-siralama": 0,
+  "yazili-bhh-dusey-yay-ay": 0,
 });

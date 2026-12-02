@@ -726,6 +726,41 @@ const SOLVERS = {
     1: (s) => { const R = s.R * 1000, GM = s.g0 * R * R, r = R + s.h * 1000; return Math.sqrt(GM / r) / 1000; },
     2: (s) => { const R = s.R * 1000, GM = s.g0 * R * R, r = R + s.h * 1000; return (2 * 3 * r) / Math.sqrt(GM / r) / 60; },
   } },
+  // --- basit harmonik hareket, çeşitlendirme (fizik-bhh-gel.js): sayısal tümleme ve gerçek π ile oranlar ---
+  "fiz12-bhh-ilk-hiz-genlik-vmaks": (s) => {
+    // hareket denklemini küçük adımlarla çöz (yarı kapalı Euler), en büyük sürati kaydet
+    let x = s.x / 100, v = s.v0, vmax = 0; const dt = 1e-5, a = (z) => (-s.k * z) / s.m;
+    const Tp = 2 * Math.PI * Math.sqrt(s.m / s.k);
+    for (let t = 0; t < 1.2 * Tp; t += dt) { v += a(x) * dt; x += v * dt; vmax = Math.max(vmax, Math.abs(v)); }
+    return Math.round(vmax * 100) / 100;
+  },
+  "fiz12-bhh-xt-grafik-vmaks-amaks": (s) => {
+    // grafikteki x(t) = A·cos(2πt/T): t1 ilk sıfır → T = 4·t1; türev sayısal, π = 3 ile ölçeklenir
+    const T = 4 * s.t1, Ac = s.A, h = 1e-6;
+    const x = (t) => Ac * Math.cos((2 * Math.PI * t) / T);
+    const vmax = Math.abs((x(s.t1 + h) - x(s.t1 - h)) / (2 * h)) * (3 / Math.PI);          // cm/s
+    const amax = Math.abs((x(h) - 2 * x(0) + x(-h)) / (h * h)) * (3 / Math.PI) ** 2 / 100;  // m/s²
+    return s.q ? amax : vmax;
+  },
+  "fiz12-bhh-sarkac-boy-kutle-asansor-yargi": {
+    statements: (s) => {
+      const per = (L, g) => 6 * Math.sqrt(L / g);         // 2π ≈ 6
+      const a = s.e === 3 ? 2 : s.e === 1 ? -2 : 0;      // yukarı yönlü ivme (+)
+      const shown1 = s.s1 ? Math.sqrt(s.n) * s.T0 : s.n * s.T0, shown2 = s.s2 ? s.T0 : Math.sqrt(s.k) * s.T0;
+      return [Math.abs(per(s.n * s.L, 10) - shown1) < 1e-9, Math.abs(per(s.L, 10) - shown2) < 1e-9, per(s.L, 10 + a) < s.T0 - 1e-9];
+    },
+  },
+  "fiz12-bhh-yay-sarkac-periyot-siralama": {
+    order: (s) => {
+      const spring = (m, k) => 2 * Math.PI * Math.sqrt(m / k), pend = (l) => 2 * Math.PI * Math.sqrt(l / G);
+      return { K: spring(s.mK, s.kK), L: pend(s.lL), M: s.tM ? pend(s.lM) : spring(s.mM, s.kM) };
+    },
+  },
+  "yazili-bhh-dusey-yay-ay": { parts: {
+    0: (s) => (s.m * G) / (s.x0 / 100),
+    1: (s) => 2 * 3 * Math.sqrt(s.m / ((s.m * G) / (s.x0 / 100))),
+    2: (s) => (s.A / 100) * Math.sqrt(((s.m * G) / (s.x0 / 100)) / s.m),
+  } },
 };
 
 function run(QB, opts = {}) {
