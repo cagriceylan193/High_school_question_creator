@@ -1239,6 +1239,70 @@ const SOLVERS = {
     2: (s) => Math.abs(0 - s.m * s.v) / s.t1,
     3: (s) => (s.m * s.v / s.t1) / (s.m * s.v / s.t2),
   } },
+  // --- fizik bilimi ve ölçme, 3. tur (fizik-bilim-gel3.js): aralık uçları, toPrecision, boyut vektörleri ---
+  "fiz9-bilim-damlayan-musluk-litre": (s) => {
+    const n = (s.gun * 24 * 60 * 60) / s.t, mm3 = n * s.vd;
+    return mm3 / Math.pow(100, 3);                                              // 1 L = 1 dm³ = (100 mm)³
+  },
+  "fiz9-bilim-belirsizlik-alan-araligi": (s) => {
+    const A = [];
+    for (const x of [s.a - s.da, s.a + s.da]) for (const y of [s.b - s.db, s.b + s.db]) A.push(x * y);
+    return Math.max(...A) - Math.min(...A);
+  },
+  "fiz9-bilim-anlamli-basamak-surat": (s) => {
+    const sf = (z) => String(z).replace(".", "").replace(/^0+/, "").length;     // gösterilen sayının anlamlı basamağı
+    return Number((s.x / s.t).toPrecision(Math.min(sf(s.x), sf(s.t))));
+  },
+  "fiz9-bilim-kumpas-verniyer-okuma": (s) => {
+    // verniyer sıfırı R'de; j. çizgi R + j·(N−1)/N mm'de. k. çizgi bir mm çizgisiyle çakışıyor → R = (M + k) − k·(N−1)/N
+    return s.M + s.k - (s.k * (s.N - 1)) / s.N;
+  },
+  "fiz9-bilim-tel-kutle-grafik-egim": (s) => ((s.m1 - s.m0) / (s.Lx / 100)),  // g / m
+  "fiz9-bilim-boyut-analizi-yargi": {
+    statements: (s) => {
+      // boyut vektörü [m, kg, s, A]
+      const D = (m, kg, t, A = 0) => [m, kg, t, A], eq = (u, v) => u.every((x, i) => x === v[i]);
+      const mul = (u, v) => u.map((x, i) => x + v[i]), div = (u, v) => u.map((x, i) => x - v[i]);
+      const L = D(1, 0, 0), M = D(0, 1, 0), Tm = D(0, 0, 1), V = div(L, Tm), Acc = div(V, Tm), F = mul(M, Acc), En = mul(F, L), P = div(En, Tm);
+      const qty = [En, P, div(F, mul(L, L)), V, div(M, mul(L, mul(L, L))), Acc, F, D(0, 0, 1, 1), D(0, 0, -1)];
+      const bad = [D(1, 1, -2), D(2, 1, -2), D(1, 1, -2), D(1, 0, 1), D(-2, 1, 0), D(1, 0, -1), D(2, 1, -2), D(0, 0, -1, 1), D(0, 0, 1)];
+      const shown = s.s1 ? qty[s.q1 - 1] : bad[s.q1 - 1];
+      const rel = [
+        [L, mul(V, Tm)], [L, mul(Acc, Tm)], [V, mul(Acc, Tm)], [En, mul(M, V)], [En, mul(F, L)], [mul(V, V), mul(Acc, L)],
+        [L, mul(Acc, Tm)], [F, div(mul(M, V), Tm)], [P, div(F, V)], [En, mul(M, mul(V, V))], [L, mul(Acc, mul(Tm, Tm))], [P, mul(En, Tm)],
+      ][s.q2 - 1];
+      return [eq(shown, qty[s.q1 - 1]), eq(rel[0], rel[1]), [false, true, true, true, false][s.q3 - 1]];
+    },
+  },
+  "fiz9-bilim-gozlem-cikarim-hipotez-yargi": {
+    statements: (s) => {
+      const say = { 1: ["gozlem", "cikarim"], 2: ["cikarim", "gozlem"], 3: ["hipotez", "teori"] };
+      const trueCat = { 1: "gozlem", 2: "cikarim", 3: "hipotez" };
+      return [1, 2, 3].map((j) => { const c = s["c" + j]; return say[c][s["s" + j] ? 0 : 1] === trueCat[c]; });
+    },
+  },
+  "fiz9-bilim-kesinlik-dogruluk-siralama": {
+    order: (s) => {
+      const out = {};
+      for (const X of ["K", "L", "M"]) {
+        const v = [1, 2, 3, 4].map((i) => s[X + i]);
+        const spread = Math.max(...v) - Math.min(...v), mean = v.reduce((a, b) => a + b, 0) / 4;
+        out[X] = s.q === 1 ? -Math.round(spread * 1e6) : -Math.round(Math.abs(mean - s.g0) * 1e6);
+      }
+      return out;
+    },
+  },
+  "fiz9-bilim-si-cevirme-sayi-degisim": {
+    changes: (s) => {
+      const F = [1000, 0.01, 0.001, 60, 3600, 1000 / 3600, 1000, 1e-4, 1e-3, 1e-3, 1000, null, 1, 1, 1e-3, 1000, 1e-3, 1, 1, 0.1];
+      return ["K", "L", "M"].map((X) => { const u = s["u" + X], n = s["n" + X]; return [n, F[u - 1] === null ? n + 273.15 : n * F[u - 1]]; });
+    },
+  },
+  "yazili-bilim-akvaryum-boyut-analizi": { parts: {
+    0: (s) => (s.a / 10) * (s.b / 10) * (s.h / 10),                              // dm³ = L
+    1: (s) => (s.a / 100) * (s.b / 100) * (s.h / 100),                            // m³
+    2: (s) => ((s.a / 10) * (s.b / 10) * (s.h / 10)) / s.q,                       // dk
+  } },
 };
 
 function run(QB, opts = {}) {
