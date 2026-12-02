@@ -22,28 +22,36 @@
   };
   const isInt = (e, k = 0) => `abs((${e}) * ${Math.pow(10, k)} - round((${e}) * ${Math.pow(10, k)})) < 0.000001`;
 
-  // ---------- 1) Tank dibindeki lamba: ışığın hiç çıkmaması için en küçük disk (çok adımlı, zor) ----------
-  // sin c = 1/n. Yüzeye c'den büyük açıyla gelen ışınlar tam yansır; ışığın çıktığı daire yarıçapı r = h·tan c.
-  // k = 0: n = 1,25 → sin c = 0,8 (c = 53°), tan c = 4/3 ;  k = 1: n = 5/3 → sin c = 0,6 (c = 37°), tan c = 3/4
+  // ---------- 1) Tanktaki lamba: ışığın hiç çıkmaması için en küçük disk (çok adımlı, zor) ----------
+  // sin c = 1/n. Yüzeye c'den büyük açıyla gelen ışınlar tam yansır; ışığın çıktığı daire yarıçapı r = d·tan c
+  // (d: lambanın yüzeyden derinliği = tank derinliği − ayağın yüksekliği).
+  // k = 0: n = 1,25 → c = 53°, tan c = 4/3 ;  k = 1: n = 5/3 → c = 37°, tan c = 3/4 ;  k = 2: n = √2 → c = 45°, tan c = 1
   add({
     id: "fiz11-optik-tank-lamba-disk", level: 3,
     vars: {
-      k: { values: [0, 1] },
-      h: { values: [12, 24, 36, 48, 60, 72, 84, 96, 108, 120] },
-      sn: "if(k, 0.6, 0.8)", cs: "if(k, 0.8, 0.6)", tn: "if(k, 3, 4) / if(k, 4, 3)",
-      D: "2 * h * if(k, 3, 4) / if(k, 4, 3)",
-      d1: "h * if(k, 3, 4) / if(k, 4, 3)",          // yarıçapı çap sanmak
+      k: { values: [0, 1, 2] },
+      H: { min: 20, max: 120 },
+      s: { values: [0, 0, 5, 10, 15, 20, 25] },
+      h: "H - s",
+      sn: "if(k == 2, sqrt(2) / 2, if(k, 0.6, 0.8))", cs: "if(k == 2, sqrt(2) / 2, if(k, 0.8, 0.6))",
+      tn: "if(k == 2, 1, if(k, 3, 4) / if(k, 4, 3))",
+      D: "2 * h * tn",
+      d1: "h * tn",          // yarıçapı çap sanmak
       d2: "2 * h / tn",      // açıyı yüzeyden ölçmek (tan yerine cot)
-      d3: "2 * h * sn",      // r = h·sin c (derinliği hipotenüs sanmak)
-      d4: "h / tn",          // hem yarıçap hem cot
+      d3: "2 * h * sn",      // r = d·sin c (derinliği hipotenüs sanmak)
+      d4: "2 * H * tn",      // lambanın ayağını unutup tank derinliğini kullanmak
+      d5: "h / tn",          // hem yarıçap hem cot
     },
-    where: distinct(["D", "d1", "d2", "d3", "d4"], 0),
+    where: ["h >= 12", "abs(D - round(D)) < 0.000001", ...distinct(["D", "d1", "d3", "d5"], 0),
+      ...["d2", "d4"].map((x) => `round(${x}) != round(D) || ${x === "d2" ? "k == 2" : "s == 0"}`),
+      "k == 2 || (round(d2) != round(d1) and round(d2) != round(d3) and round(d2) != round(d5))",
+      "s == 0 || (round(d4) != round(d1) and round(d4) != round(d3) and round(d4) != round(d5) and round(d4) != round(d2))"],
     answer: "D", decimals: 0, unit: "cm",
-    distractors: ["d1", "d2", "d3", "d4"],
+    distractors: ["d4", "d1", "d2", "d3", "d5"],
     text: T(
-      "Derinliği {h} cm olan saydam bir sıvının bulunduğu geniş bir tankın tabanında noktasal bir ışık kaynağı vardır. Sıvının kırıcılık indisi n = {if:k|5/3|1,25} olarak verilmiştir. Kaynağın tam üstüne gelecek biçimde sıvı yüzeyine ışık geçirmeyen ince, dairesel bir levha yerleştiriliyor. Kaynaktan çıkan ışığın hiçbirinin sıvı yüzeyinden havaya geçmemesi için levhanın çapı en az kaç cm olmalıdır? (n<sub>hava</sub> = 1; sin 37° = 0,6, sin 53° = 0,8; kabın kenarlarından yansıma önemsizdir.)",
-      "A point light source lies on the bottom of a wide tank filled to a depth of {h} cm with a transparent liquid of refractive index n = {if:k|5/3|1.25}. A thin, opaque circular disc is placed on the liquid surface directly above the source. What is the smallest diameter of the disc, in cm, for which no light from the source leaves the liquid surface into the air? (n<sub>air</sub> = 1; sin 37° = 0.6, sin 53° = 0.8; reflections from the walls of the tank are negligible.)",
-      "Auf dem Boden eines breiten Tanks, der {h} cm hoch mit einer durchsichtigen Flüssigkeit der Brechzahl n = {if:k|5/3|1,25} gefüllt ist, liegt eine punktförmige Lichtquelle. Genau über der Quelle wird eine dünne, lichtundurchlässige Kreisscheibe auf die Flüssigkeitsoberfläche gelegt. Wie groß muss der Durchmesser der Scheibe mindestens sein (in cm), damit kein Licht der Quelle durch die Oberfläche in die Luft gelangt? (n<sub>Luft</sub> = 1; sin 37° = 0,6, sin 53° = 0,8; Reflexionen an den Tankwänden sind vernachlässigbar.)",
+      "Derinliği {H} cm olan saydam bir sıvıyla dolu geniş bir tankta noktasal bir ışık kaynağı, {if:s|tabandaki {s} cm yüksekliğindeki bir ayağın üzerinde|tankın tabanında} bulunuyor. Sıvının kırıcılık indisi n = {if:k == 2|√2|{if:k|5/3|1,25}} olarak verilmiştir. Kaynağın tam üstüne gelecek biçimde sıvı yüzeyine ışık geçirmeyen ince, dairesel bir levha yerleştiriliyor. Kaynaktan çıkan ışığın hiçbirinin sıvı yüzeyinden havaya geçmemesi için levhanın çapı en az kaç cm olmalıdır? (n<sub>hava</sub> = 1; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2; kabın kenarlarından yansıma önemsizdir.)",
+      "In a wide tank filled to a depth of {H} cm with a transparent liquid, a point light source sits {if:s|on a stand {s} cm high on the bottom|on the bottom of the tank}. The refractive index of the liquid is n = {if:k == 2|√2|{if:k|5/3|1.25}}. A thin, opaque circular disc is placed on the liquid surface directly above the source. What is the smallest diameter of the disc, in cm, for which no light from the source leaves the liquid surface into the air? (n<sub>air</sub> = 1; sin 37° = 0.6, sin 53° = 0.8, sin 45° = √2/2; reflections from the walls of the tank are negligible.)",
+      "In einem breiten Tank, der {H} cm hoch mit einer durchsichtigen Flüssigkeit gefüllt ist, befindet sich eine punktförmige Lichtquelle {if:s|auf einem {s} cm hohen Ständer am Boden|auf dem Boden}. Die Brechzahl der Flüssigkeit ist n = {if:k == 2|√2|{if:k|5/3|1,25}}. Genau über der Quelle wird eine dünne, lichtundurchlässige Kreisscheibe auf die Flüssigkeitsoberfläche gelegt. Wie groß muss der Durchmesser der Scheibe mindestens sein (in cm), damit kein Licht der Quelle durch die Oberfläche in die Luft gelangt? (n<sub>Luft</sub> = 1; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2; Reflexionen an den Tankwänden sind vernachlässigbar.)",
     ),
   });
 
@@ -87,7 +95,16 @@
       const ln = (p, q, c) => f.line(X(p), Y(p), X(q), Y(q), c);
       const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
       const arr = (p, q) => f.arrow(X(p), Y(p), X(mid(p, q)), Y(mid(p, q)), "acc", 8) + ln(mid(p, q), q, "acc");
-      const s = f.svg(W, H);
+      // α: O'da küçük yay; etiket açıortayda, M1'den yansıyan ışına (O'ya uzaklığı sc·sinθ) yetecek kadar yer yoksa
+      // açının dışına (M1'in altına) alınır
+      const alphaMark = () => {
+        const ox = X([0, 0]), oy = Y([0, 0]), room = sc * Math.sin(t), ra = Math.min(16, room * 0.45);
+        const arc = f.path(`M${ox + ra},${oy} A${ra},${ra} 0 0 0 ${ox + ra * Math.cos(a)},${oy - ra * Math.sin(a)}`, "thin");
+        const rl = ra + 16;
+        if (room - rl >= 20) return arc + f.text(ox + rl * Math.cos(a / 2), oy - rl * Math.sin(a / 2) + 4, f.$("al") + "°");
+        return arc + f.text(ox + 4, oy + 30, "α = " + f.$("al") + "°", { a: "start" });
+      };
+      const s = f.svg(W, H + 16);
       s.add(
         ln([0, 0], M1e, "mirror"), ln([0, 0], M2e, "mirror"),
         arr(S, P1), arr(P1, P2), arr(P2, E),
@@ -95,7 +112,7 @@
         f.text(X([0, 0]) - 6, Y([0, 0]) + 14, "O", { cls: "b" }),
         f.text(X(M1e) - 4, Y(M1e) + 16, "M_1", { a: "end" }),
         f.text(X(M2e) + (Math.cos(a) >= 0 ? 8 : -8), Y(M2e), "M_2", { a: Math.cos(a) >= 0 ? "start" : "end" }),
-        f.text(X([0, 0]) + 26 * Math.cos(a / 2) + 4, Y([0, 0]) - 26 * Math.sin(a / 2), f.$("al") + "°", { a: "start" }),
+        alphaMark(),
         f.text(X(P1) + 30 * Math.cos(t / 2), Y(P1) - 30 * Math.sin(t / 2) + 4, f.$("th") + "°", { a: "start" }),
       );
       return s;
@@ -244,22 +261,22 @@
   QB.solve({
     "fiz11-optik-tank-lamba-disk": {
       tr: [
-        "Sınır açısı: sin c = n<sub>hava</sub> / n = 1 / {if:k|(5/3)|1,25} = {sn} → c = {if:k|37|53}°. Yüzeye normalle c'den büyük açıyla gelen ışınlar tam yansır, havaya çıkamaz.",
-        "Işığın havaya çıkabildiği bölge, kaynağın tam üstünde merkezli bir dairedir. Kenardaki ışın, düşeyle c açısı yapar: yarıçap r = h · tan c.",
-        "tan c = sin c / cos c = {sn} / {cs} = {if:k|3/4|4/3} → r = {h} · {if:k|3/4|4/3} = {d1} cm.",
-        "Levha bu dairenin tamamını örtmelidir: D = 2r = {D} cm. (Sık hatalar: yarıçapı çap sanmak; açıyı yüzeyden ölçmek (tan yerine cot); r = h·sin c yazmak.)",
+        "Sınır açısı: sin c = n<sub>hava</sub> / n = 1 / {if:k == 2|√2|{if:k|5/3|1,25}} = {if:k == 2|√2/2|{sn}} → c = {if:k == 2|45|{if:k|37|53}}°. Yüzeye normalle c'den büyük açıyla gelen ışınlar tam yansır, havaya çıkamaz.",
+        "Kaynağın yüzeyden derinliği: {if:s|d = {H} − {s} = {h} cm|d = {h} cm}. Işığın havaya çıkabildiği bölge, kaynağın tam üstünde merkezli bir dairedir; kenardaki ışın düşeyle c açısı yapar: r = d · tan c.",
+        "tan c = sin c / cos c = {if:k == 2|√2/2|{sn}} / {if:k == 2|√2/2|{cs}} = {if:k == 2|1|{if:k|3/4|4/3}} → r = {h} · {if:k == 2|1|{if:k|3/4|4/3}} = {d1} cm.",
+        "Levha bu dairenin tamamını örtmelidir: D = 2r = {D} cm. (Sık hatalar: yarıçapı çap sanmak; açıyı yüzeyden ölçmek (tan yerine cot); r = d·sin c yazmak{if:s|; ayağı unutup tank derinliğini ({H} cm) kullanmak|}.)",
       ],
       en: [
-        "Critical angle: sin c = n<sub>air</sub> / n = 1 / {if:k|(5/3)|1.25} = {sn} → c = {if:k|37|53}°. Rays that reach the surface at more than c from the normal are totally reflected and cannot leave.",
-        "Light can leave only through a circle centred directly above the source. The edge ray makes angle c with the vertical: radius r = h · tan c.",
-        "tan c = sin c / cos c = {sn} / {cs} = {if:k|3/4|4/3} → r = {h} · {if:k|3/4|4/3} = {d1} cm.",
-        "The disc must cover this whole circle: D = 2r = {D} cm. (Common mistakes: taking the radius as the diameter; measuring the angle from the surface (cot instead of tan); writing r = h·sin c.)",
+        "Critical angle: sin c = n<sub>air</sub> / n = 1 / {if:k == 2|√2|{if:k|5/3|1.25}} = {if:k == 2|√2/2|{sn}} → c = {if:k == 2|45|{if:k|37|53}}°. Rays that reach the surface at more than c from the normal are totally reflected and cannot leave.",
+        "Depth of the source below the surface: {if:s|d = {H} − {s} = {h} cm|d = {h} cm}. Light can leave only through a circle centred directly above the source; the edge ray makes angle c with the vertical: r = d · tan c.",
+        "tan c = sin c / cos c = {if:k == 2|√2/2|{sn}} / {if:k == 2|√2/2|{cs}} = {if:k == 2|1|{if:k|3/4|4/3}} → r = {h} · {if:k == 2|1|{if:k|3/4|4/3}} = {d1} cm.",
+        "The disc must cover this whole circle: D = 2r = {D} cm. (Common mistakes: taking the radius as the diameter; measuring the angle from the surface (cot instead of tan); writing r = d·sin c{if:s|; forgetting the stand and using the tank depth ({H} cm)|}.)",
       ],
       de: [
-        "Grenzwinkel: sin c = n<sub>Luft</sub> / n = 1 / {if:k|(5/3)|1,25} = {sn} → c = {if:k|37|53}°. Strahlen, die mit mehr als c zur Normalen auf die Oberfläche treffen, werden totalreflektiert und können nicht austreten.",
-        "Licht kann nur durch einen Kreis genau über der Quelle austreten. Der Randstrahl bildet mit der Senkrechten den Winkel c: Radius r = h · tan c.",
-        "tan c = sin c / cos c = {sn} / {cs} = {if:k|3/4|4/3} → r = {h} · {if:k|3/4|4/3} = {d1} cm.",
-        "Die Scheibe muss den ganzen Kreis abdecken: D = 2r = {D} cm. (Häufige Fehler: Radius statt Durchmesser; den Winkel von der Oberfläche aus messen (cot statt tan); r = h·sin c schreiben.)",
+        "Grenzwinkel: sin c = n<sub>Luft</sub> / n = 1 / {if:k == 2|√2|{if:k|5/3|1,25}} = {if:k == 2|√2/2|{sn}} → c = {if:k == 2|45|{if:k|37|53}}°. Strahlen, die mit mehr als c zur Normalen auf die Oberfläche treffen, werden totalreflektiert und können nicht austreten.",
+        "Tiefe der Quelle unter der Oberfläche: {if:s|d = {H} − {s} = {h} cm|d = {h} cm}. Licht kann nur durch einen Kreis genau über der Quelle austreten; der Randstrahl bildet mit der Senkrechten den Winkel c: r = d · tan c.",
+        "tan c = sin c / cos c = {if:k == 2|√2/2|{sn}} / {if:k == 2|√2/2|{cs}} = {if:k == 2|1|{if:k|3/4|4/3}} → r = {h} · {if:k == 2|1|{if:k|3/4|4/3}} = {d1} cm.",
+        "Die Scheibe muss den ganzen Kreis abdecken: D = 2r = {D} cm. (Häufige Fehler: Radius statt Durchmesser; den Winkel von der Oberfläche aus messen (cot statt tan); r = d·sin c schreiben{if:s|; den Ständer vergessen und die Tanktiefe ({H} cm) verwenden|}.)",
       ],
     },
     "fiz11-optik-iki-ayna-isin-yolu": {

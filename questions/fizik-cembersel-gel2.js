@@ -111,8 +111,10 @@
   });
 
   // ---------- 3) Dünya'nın dönmesi: ekvatordaki ve φ enlemindeki noktalar (yargı) ----------
-  // Aynı ω. Dönme eksenine uzaklık: ekvatorda R, φ enleminde R·cosφ → v_L / v_K = cosφ.
+  // Aynı ω (ve aynı periyot). Dönme eksenine uzaklık: ekvatorda R, φ enleminde R·cosφ →
+  //   v_L / v_K = cosφ, a_L / a_K = cosφ; v_K = 2πR / T = 2·3·6400 / 24 = 1600 km/sa.
   // Merkezcil ivme dönme eksenine dik ve eksene doğrudur (Dünya'nın merkezine doğru değil; ekvator hariç).
+  // Yargı havuzu: p1 (açısal hız / periyot), q (sürat oranı / ivme oranı / L'nin sürati), p3 (ivmenin yönü / büyüklüğü).
   add({
     id: "fiz11-cembersel-dunya-enlem-yargi", level: 2,
     vars: {
@@ -120,23 +122,34 @@
       yar: { values: [0, 1] },                     // 0: kuzey, 1: güney yarım küre
       cphi: "if(phi == 37, 0.8, if(phi == 53, 0.6, 0.5))",
       sphi: "if(phi == 37, 0.6, if(phi == 53, 0.8, 0.87))",
+      p1: { values: [0, 1] }, q: { values: [0, 1, 2] }, p3: { values: [0, 1] },
+      vc: "1600 * cphi", vs: "1600 * sphi",
       s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
     },
     statements: [
-      { text: T("K ve L noktalarının açısal hızları {if:s1|eşittir|farklıdır; K'ninki daha büyüktür}.", "The angular speeds of points K and L are {if:s1|equal|different; that of K is greater}.", "Die Winkelgeschwindigkeiten der Punkte K und L sind {if:s1|gleich|verschieden; die von K ist größer}."),
+      { text: T(
+          "K ve L noktalarının {if:p1|bir tam dönüş süreleri (periyotları) {if:s1|eşittir|farklıdır; L'ninki daha büyüktür}|açısal hızları {if:s1|eşittir|farklıdır; K'ninki daha büyüktür}}.",
+          "{if:p1|The times for one full turn (periods) of points K and L are {if:s1|equal|different; that of L is longer}|The angular speeds of points K and L are {if:s1|equal|different; that of K is greater}}.",
+          "{if:p1|Die Umlaufdauern (Perioden) der Punkte K und L sind {if:s1|gleich|verschieden; die von L ist länger}|Die Winkelgeschwindigkeiten der Punkte K und L sind {if:s1|gleich|verschieden; die von K ist größer}}."),
         truth: "s1" },
-      { text: T("L noktasının çizgisel sürati, K noktasınınkinin {if:s2|{cphi}|{sphi}} katıdır.", "The linear speed of point L is {if:s2|{cphi}|{sphi}} times that of point K.", "Die Bahngeschwindigkeit von Punkt L ist das {if:s2|{cphi}|{sphi}}-Fache der von Punkt K."),
+      { text: T(
+          "{if:q == 2|L noktasının çizgisel sürati yaklaşık {if:s2|{vc}|{vs}} km/sa olur.|L noktasının {if:q|merkezcil ivmesinin büyüklüğü|çizgisel sürati}, K noktasınınkinin {if:s2|{cphi}|{sphi}} katıdır.}",
+          "{if:q == 2|The linear speed of point L is about {if:s2|{vc}|{vs}} km/h.|The {if:q|magnitude of the centripetal acceleration|linear speed} of point L is {if:s2|{cphi}|{sphi}} times that of point K.}",
+          "{if:q == 2|Die Bahngeschwindigkeit von Punkt L beträgt etwa {if:s2|{vc}|{vs}} km/h.|{if:q|Der Betrag der Zentripetalbeschleunigung|Die Bahngeschwindigkeit} von Punkt L ist das {if:s2|{cphi}|{sphi}}-Fache des Werts von Punkt K.}"),
         truth: "s2" },
-      { text: T("L noktasının merkezcil ivmesi {if:s3|Dünya'nın merkezine doğrudur|dönme eksenine dik ve eksene doğrudur}.", "The centripetal acceleration of point L points {if:s3|towards the centre of the Earth|perpendicular to the rotation axis, towards the axis}.", "Die Zentripetalbeschleunigung von Punkt L zeigt {if:s3|zum Erdmittelpunkt|senkrecht zur Drehachse zur Achse hin}."),
+      { text: T(
+          "L noktasının merkezcil ivmesi {if:p3|K noktasınınkinden {if:s3|büyüktür|küçüktür}|{if:s3|Dünya'nın merkezine doğrudur|dönme eksenine dik ve eksene doğrudur}}.",
+          "The centripetal acceleration of point L {if:p3|is {if:s3|greater|smaller} than that of point K|points {if:s3|towards the centre of the Earth|perpendicular to the rotation axis, towards the axis}}.",
+          "Die Zentripetalbeschleunigung von Punkt L {if:p3|ist {if:s3|größer|kleiner} als die von Punkt K|zeigt {if:s3|zum Erdmittelpunkt|senkrecht zur Drehachse zur Achse hin}}."),
         truth: "1 - s3" },
     ],
-    // yanılgı 1: ekvatordaki nokta daha hızlı "döner" (açısal hız da büyük) ve ivme Dünya'nın merkezine doğrudur;
+    // yanılgı 1: ekvatordaki nokta daha hızlı "döner" (açısal hız da büyük) ve ivme merkeze doğru / L'de daha büyüktür;
     // yanılgı 2: eksene uzaklıkta sin/cos karıştırılır
     lures: [["1 - s1", "s2", "s3"], ["s1", "1 - s2", "1 - s3"]],
     text: T(
-      "Dünya kendi ekseni çevresinde sabit açısal hızla dönüyor. K noktası ekvator üzerinde, L noktası ise {phi}° {if:yar|güney|kuzey} enlemindedir. Dünya'yı tam bir küre kabul ederek ve yalnız Dünya'nın kendi ekseni çevresindeki dönmesini düşünerek, (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8; sin 60° ≈ 0,87; cos 60° = 0,5)",
-      "The Earth rotates about its axis with constant angular speed. Point K is on the equator and point L is at latitude {phi}° {if:yar|south|north}. Treat the Earth as a perfect sphere and consider only its rotation about its own axis. (sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8; sin 60° ≈ 0.87; cos 60° = 0.5)",
-      "Die Erde dreht sich mit konstanter Winkelgeschwindigkeit um ihre Achse. Punkt K liegt auf dem Äquator, Punkt L auf {phi}° {if:yar|südlicher|nördlicher} Breite. Betrachte die Erde als exakte Kugel und berücksichtige nur ihre Drehung um die eigene Achse. (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8; sin 60° ≈ 0,87; cos 60° = 0,5)",
+      "Dünya kendi ekseni çevresinde sabit açısal hızla dönüyor. K noktası ekvator üzerinde, L noktası ise {phi}° {if:yar|güney|kuzey} enlemindedir. Dünya'yı yarıçapı 6400 km olan tam bir küre kabul ederek ve yalnız Dünya'nın 24 saatte bir tur atan kendi ekseni çevresindeki dönmesini düşünerek, (π = 3; sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8; sin 60° ≈ 0,87; cos 60° = 0,5)",
+      "The Earth rotates about its axis with constant angular speed. Point K is on the equator and point L is at latitude {phi}° {if:yar|south|north}. Treat the Earth as a perfect sphere of radius 6400 km and consider only its rotation about its own axis, one turn every 24 hours. (π = 3; sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8; sin 60° ≈ 0.87; cos 60° = 0.5)",
+      "Die Erde dreht sich mit konstanter Winkelgeschwindigkeit um ihre Achse. Punkt K liegt auf dem Äquator, Punkt L auf {phi}° {if:yar|südlicher|nördlicher} Breite. Betrachte die Erde als exakte Kugel mit dem Radius 6400 km und berücksichtige nur ihre Drehung um die eigene Achse, eine Umdrehung in 24 Stunden. (π = 3; sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8; sin 60° ≈ 0,87; cos 60° = 0,5)",
     ),
   });
 
@@ -269,19 +282,19 @@
     },
     "fiz11-cembersel-dunya-enlem-yargi": {
       tr: [
-        "Dünya'nın üzerindeki bütün noktalar bir turu aynı sürede (24 saatte) tamamlar; açısal hızları eşittir → I. yargı {if:s1|doğru|yanlış}.",
-        "Noktalar dönme eksenine dik çemberler çizer. K'nin çemberinin yarıçapı R, L'ninki R·cos {phi}° = {cphi}·R'dir. v = ω·r ve ω aynı → v<sub>L</sub> / v<sub>K</sub> = {cphi} → II. yargı {if:s2|doğru|yanlış}. ({sphi} değeri, uzaklığı sinüsle hesaplamaktan gelir.)",
-        "Merkezcil ivme, noktanın çizdiği çemberin merkezine, yani dönme eksenine dik olarak eksene doğrudur. L ekvatorda olmadığından bu yön Dünya'nın merkezine doğru değildir → III. yargı {if:s3|yanlış|doğru}.",
+        "Dünya'nın üzerindeki bütün noktalar bir turu aynı sürede (24 saatte) tamamlar; periyotları ve açısal hızları (ω = 2π / T) eşittir → I. yargı {if:s1|doğru|yanlış}.",
+        "Noktalar dönme eksenine dik çemberler çizer. K'nin çemberinin yarıçapı R = 6400 km, L'ninki R·cos {phi}° = {cphi}·R'dir. ω aynı olduğundan v = ω·r ve a = ω²·r yarıçapla orantılıdır: v<sub>L</sub> / v<sub>K</sub> = a<sub>L</sub> / a<sub>K</sub> = {cphi}. v<sub>K</sub> = 2πR / T = 2 · 3 · 6400 / 24 = 1600 km/sa → v<sub>L</sub> = {vc} km/sa. → II. yargı {if:s2|doğru|yanlış}. ({if:q == 2|{vs}|{sphi}} değeri, uzaklığı sinüsle hesaplamaktan gelir.)",
+        "Merkezcil ivme, noktanın çizdiği çemberin merkezine, yani dönme eksenine dik olarak eksene doğrudur; L ekvatorda olmadığından bu yön Dünya'nın merkezine doğru değildir. Büyüklüğü a = ω²·r olduğundan L'ninki K'ninkinden küçüktür. → III. yargı {if:s3|yanlış|doğru}.",
       ],
       en: [
-        "All points on the Earth complete one turn in the same time (24 hours); their angular speeds are equal → statement I is {if:s1|true|false}.",
-        "The points move on circles perpendicular to the rotation axis. K's circle has radius R, L's has R·cos {phi}° = {cphi}·R. With v = ω·r and the same ω → v<sub>L</sub> / v<sub>K</sub> = {cphi} → statement II is {if:s2|true|false}. (The value {sphi} comes from using the sine for the distance.)",
-        "The centripetal acceleration points to the centre of the point's circle, i.e. perpendicular to the rotation axis towards the axis. Since L is not on the equator, this is not towards the centre of the Earth → statement III is {if:s3|false|true}.",
+        "All points on the Earth complete one turn in the same time (24 hours); their periods and angular speeds (ω = 2π / T) are equal → statement I is {if:s1|true|false}.",
+        "The points move on circles perpendicular to the rotation axis. K's circle has radius R = 6400 km, L's has R·cos {phi}° = {cphi}·R. Since ω is the same, v = ω·r and a = ω²·r are proportional to the radius: v<sub>L</sub> / v<sub>K</sub> = a<sub>L</sub> / a<sub>K</sub> = {cphi}. v<sub>K</sub> = 2πR / T = 2 · 3 · 6400 / 24 = 1600 km/h → v<sub>L</sub> = {vc} km/h. → statement II is {if:s2|true|false}. (The value {if:q == 2|{vs}|{sphi}} comes from using the sine for the distance.)",
+        "The centripetal acceleration points to the centre of the point's circle, i.e. perpendicular to the rotation axis towards the axis; since L is not on the equator, this is not towards the centre of the Earth. Its magnitude is a = ω²·r, so L's is smaller than K's. → statement III is {if:s3|false|true}.",
       ],
       de: [
-        "Alle Punkte der Erde brauchen für eine Umdrehung dieselbe Zeit (24 Stunden); ihre Winkelgeschwindigkeiten sind gleich → Aussage I ist {if:s1|richtig|falsch}.",
-        "Die Punkte bewegen sich auf Kreisen senkrecht zur Drehachse. Der Kreis von K hat den Radius R, der von L den Radius R·cos {phi}° = {cphi}·R. Mit v = ω·r und gleichem ω → v<sub>L</sub> / v<sub>K</sub> = {cphi} → Aussage II ist {if:s2|richtig|falsch}. (Der Wert {sphi} entsteht, wenn man den Abstand mit dem Sinus berechnet.)",
-        "Die Zentripetalbeschleunigung zeigt zum Mittelpunkt des Kreises des Punktes, also senkrecht zur Drehachse zur Achse hin. Da L nicht auf dem Äquator liegt, zeigt sie nicht zum Erdmittelpunkt → Aussage III ist {if:s3|falsch|richtig}.",
+        "Alle Punkte der Erde brauchen für eine Umdrehung dieselbe Zeit (24 Stunden); ihre Perioden und Winkelgeschwindigkeiten (ω = 2π / T) sind gleich → Aussage I ist {if:s1|richtig|falsch}.",
+        "Die Punkte bewegen sich auf Kreisen senkrecht zur Drehachse. Der Kreis von K hat den Radius R = 6400 km, der von L den Radius R·cos {phi}° = {cphi}·R. Da ω gleich ist, sind v = ω·r und a = ω²·r proportional zum Radius: v<sub>L</sub> / v<sub>K</sub> = a<sub>L</sub> / a<sub>K</sub> = {cphi}. v<sub>K</sub> = 2πR / T = 2 · 3 · 6400 / 24 = 1600 km/h → v<sub>L</sub> = {vc} km/h. → Aussage II ist {if:s2|richtig|falsch}. (Der Wert {if:q == 2|{vs}|{sphi}} entsteht, wenn man den Abstand mit dem Sinus berechnet.)",
+        "Die Zentripetalbeschleunigung zeigt zum Mittelpunkt des Kreises des Punktes, also senkrecht zur Drehachse zur Achse hin; da L nicht auf dem Äquator liegt, zeigt sie nicht zum Erdmittelpunkt. Ihr Betrag ist a = ω²·r, also ist sie bei L kleiner als bei K. → Aussage III ist {if:s3|falsch|richtig}.",
       ],
     },
     "fiz11-cembersel-yaricap-periyot-degisim": {

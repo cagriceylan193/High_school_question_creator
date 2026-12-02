@@ -462,8 +462,8 @@ const SOLVERS = {
     3: (s) => (s.m * (4200 * s.T0 + 3.36e5 + 2100 * s.Tb)) / s.P / 60,
   } },
   "fiz11-optik-tank-lamba-disk": (s) => {
-    const n = s.k ? 5 / 3 : 1.25, c = Math.asin(1 / n);
-    return 2 * s.h * Math.tan(c);
+    const n = s.k === 2 ? Math.SQRT2 : s.k ? 5 / 3 : 1.25, c = Math.asin(1 / n), depth = s.H - s.s;
+    return 2 * depth * Math.tan(c);
   },
   "fiz11-optik-iki-ayna-isin-yolu": (s) => {
     const r = Math.PI / 180, t = s.th * r, a = s.al * r;
@@ -522,8 +522,11 @@ const SOLVERS = {
   "fiz11-cembersel-masa-delik-asili-cisim": (s) => Math.sqrt((s.M * G * s.r) / s.m),
   "fiz11-cembersel-dunya-enlem-yargi": {
     statements: (s) => {
-      const ratio = Math.cos((s.phi * Math.PI) / 180), shown = s.s2 ? s.cphi : s.sphi;
-      return [!!s.s1, Math.abs(shown - ratio) < 0.01, !s.s3];
+      // aynı ω: r = R·cosφ → v ve a cosφ ile orantılı; v_K = 2πR/T (π = 3); ivme eksene doğru ve L'de küçük
+      const ratio = Math.cos((s.phi * Math.PI) / 180), vK = (2 * 3 * 6400) / 24, aL_lt_aK = ratio < 1;
+      const ok2 = s.q === 2 ? Math.abs((s.s2 ? s.vc : s.vs) - vK * ratio) < 0.01 * vK : Math.abs((s.s2 ? s.cphi : s.sphi) - ratio) < 0.01;
+      const ok3 = s.p3 ? (s.s3 ? !aL_lt_aK : aL_lt_aK) : !s.s3;
+      return [!!s.s1, ok2, ok3];
     },
   },
   "fiz11-cembersel-yaricap-periyot-degisim": {
