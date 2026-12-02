@@ -11,7 +11,8 @@
 //       her deney 320 px'te taşmadan açılır, bir deney çalışır ve PDF raporu iner.
 //   2) Öğrenci: sınıf seç → ad + kod → soruları çöz → kontrol et → PDF indir.
 //   2b) Çalışma kutusu: kalemi aç, fareyle çiz, yenileyince çizim duruyor, boyutlandır, geri al/temizle,
-//       çizimli sınavın PDF'i daha büyük; 320 px'te taşma yok.
+//       çizimli sınavın PDF'i daha büyük; avuç reddi (kalemden hemen sonra parmak çizmez, 5 sn sonra çizer);
+//       320 px'te taşma yok.
 //   3) Öğretmen: cevap anahtarı + öğrenci bağlantısı; siteyi daha önce kullanmış bir öğrenci
 //      bağlantıyla açınca soruları anahtarla aynı mı?
 //   3a) Soru sayısı: tek kalıplı konuda istenen sayı + açıklama, anahtar tutarlılığı, boş seçim mesajı,
@@ -335,8 +336,28 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       await page.waitForTimeout(400);
       const left = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("qb-pad:") && JSON.parse(localStorage.getItem(k)).s.length).length);
       if (left !== 0) fail("kalem: temizledikten sonra localStorage'da çizim kaldı");
+      if (await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("qb-pad:") && /Kalem|KALEM-E2E/.test(k)))) fail("kalem: anahtarda öğrenci adı / kod açık yazılı");
+      // Avuç reddi: kalemden hemen sonra parmak çizmez, ~5 sn sonra çizer (yapay PointerEvent)
+      const strokeVia = (type, id) => page.$eval(cv, (c, [type, id]) => {
+        const r = c.getBoundingClientRect();
+        const ev = (name, x, y) => c.dispatchEvent(new PointerEvent(name, { bubbles: true, cancelable: true, pointerId: id, pointerType: type, isPrimary: true, button: name === "pointermove" ? -1 : 0, buttons: name === "pointerup" ? 0 : 1, pressure: name === "pointerup" ? 0 : 0.5, clientX: r.left + x, clientY: r.top + y }));
+        ev("pointerdown", 40, 60);
+        for (let i = 1; i <= 10; i++) ev("pointermove", 40 + i * 10, 60 + i * 4);
+        ev("pointerup", 140, 100);
+      }, [type, id]);
+      const strokes = async () => { await page.waitForTimeout(350); return page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("qb-pad:")).reduce((a, k) => a + JSON.parse(localStorage.getItem(k)).s.length, 0)); };
+      await strokeVia("pen", 41);
+      const sPen = await strokes();
+      await strokeVia("touch", 42);
+      const sPalm = await strokes();
+      await page.waitForTimeout(5200);
+      await strokeVia("touch", 43);
+      const sTouch = await strokes();
+      if (sPen !== 1) fail(`kalem: kalemle çizgi kaydedilmedi (${sPen})`);
+      if (sPalm !== sPen) fail("kalem: kalemden hemen sonra parmak/avuç çizdi");
+      if (sTouch !== sPen + 1) fail("kalem: kalemden 5 sn sonra parmakla çizilemedi");
       if (errs.length) fail("kalem: " + errs.join(" | "));
-      ok(`çalışma kutusu: çizim, yenileme, boyutlandırma, geri al/temizle; PDF ${size0} → ${size1} bayt`);
+      ok(`çalışma kutusu: çizim, yenileme, boyutlandırma, geri al/temizle, avuç reddi; PDF ${size0} → ${size1} bayt`);
       await ctx.close();
       // 320 px: kutu etkinken taşma yok
       const pctx = await browser.newContext(devices["iPhone SE"]);

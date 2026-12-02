@@ -11,8 +11,12 @@
 (function () {
   "use strict";
   const PREFIX = "qb-pad:";
-  const INDEX = "qb-pad-index";   // en eski kutular silinsin diye anahtar sırası
-  const MAX_KEEP = 80;
+  const INDEX = "qb-pad-index";   // [{ k, n }]: eskiden yeniye anahtar ve kayıt boyu (karakter)
+  // Kutuların localStorage'daki toplam üst sınırı (~1,5 MB). Hesap geçmişi (account.js, "qb-accounts")
+  // her zaman önceliklidir: yer kalmazsa önce en eski kutular silinir; account.js de gerekirse
+  // tüm kutuları silip kendi kaydını yeniden dener.
+  const MAX_BYTES = 1500000;
+  const PEN_GRACE = 5000;          // son kalem olayından sonra bu süre (ms) parmak/avuç çizmez
   const PEN_W = 2.6, ERASER_W = 22;
   const MIN_W = 180, MIN_H = 120, MAX_H = 1600, MIN_SIDE = 200; // geniş ekranda soruya en az 200 px kalsın
   const PDF_INK = "#1c1c1c";
@@ -28,7 +32,8 @@
   // --- Durum ve kalıcılık ---------------------------------------------------------
   const state = new Map();   // key → { s: [çizgi], w, h, on, tool, cleared }
   const live = new Set();    // tuvali olan kutular (tema değişince yeniden çizilir)
-  let penSeen = false;       // kalem bir kez kullanıldıysa parmak/avuç dokunuşu çizmez
+  let lastPen = -Infinity;   // son kalem olayı (performance.now); avuç reddi için
+  const penRecent = () => performance.now() - lastPen < PEN_GRACE;
 
   function read(k) { try { return localStorage.getItem(k); } catch { return null; } }
   function load(key) {
@@ -55,15 +60,24 @@
       let idx;
       try { idx = JSON.parse(localStorage.getItem(INDEX) || "[]"); } catch { idx = []; }
       if (!Array.isArray(idx)) idx = [];
-      idx = idx.filter((k) => k !== key);
-      if (!st.s.length && !st.w && !st.h) localStorage.removeItem(PREFIX + key);
+      idx = idx.filter((e) => e && typeof e.k === "string" && e.k !== key);
+      const dropOldest = () => { const e = idx.shift(); localStorage.removeItem(PREFIX + e.k); };
+      const json = !st.s.length && !st.w && !st.h ? "" : JSON.stringify({ v: 1, w: st.w, h: st.h, s: st.s });
+      if (!json || json.length > MAX_BYTES) localStorage.removeItem(PREFIX + key); // çok büyükse yalnız bellekte
       else {
-        localStorage.setItem(PREFIX + key, JSON.stringify({ v: 1, w: st.w, h: st.h, s: st.s }));
-        idx.push(key);
-        while (idx.length > MAX_KEEP) localStorage.removeItem(PREFIX + idx.shift());
+        // Toplam sınır: yeni kayıt sığana kadar en eski kutuları sil
+        let total = idx.reduce((a, e) => a + (e.n || 0), 0);
+        while (idx.length && total + json.length > MAX_BYTES) { total -= idx[0].n || 0; dropOldest(); }
+        // Tarayıcı kotası dolduysa da en eskilerden başlayarak yer aç ve yeniden dene
+        for (;;) {
+          try { localStorage.setItem(PREFIX + key, json); idx.push({ k: key, n: json.length }); break; } catch (err) {
+            if (!idx.length) { localStorage.removeItem(PREFIX + key); break; }
+            dropOldest();
+          }
+        }
       }
       localStorage.setItem(INDEX, JSON.stringify(idx));
-    } catch { /* depolama yok ya da dolu: çizim bu oturumda bellekte kalır */ }
+    } catch { /* depolama yok: çizim bu oturumda bellekte kalır */ }
   }
   addEventListener("pagehide", () => { for (const k of [...timers.keys()]) flush(k); });
 
@@ -168,6 +182,7 @@
     // Kalem / fare / parmak
     function bindDraw() {
       let cur = null, id = null, rect = null;
+      // rect her olay grubunda yeniden okunur: çizerken sayfa kayarsa koordinat kaymaz
       function add(ev) {
         const x = Math.round((ev.clientX - rect.left) * 10) / 10, y = Math.round((ev.clientY - rect.top) * 10) / 10;
         const p = cur.p, n0 = p.length / 3;
@@ -187,8 +202,8 @@
       }
       canvas.addEventListener("pointerdown", (e) => {
         if (!st.on || cur) return;
-        if (e.pointerType === "pen") penSeen = true;
-        else if (e.pointerType === "touch" && (penSeen || !e.isPrimary)) return; // avuç / ikinci parmak
+        if (e.pointerType === "pen") lastPen = performance.now();
+        else if (e.pointerType === "touch" && (penRecent() || !e.isPrimary)) return; // avuç / ikinci parmak
         if (e.button !== 0 && e.button !== 5) return; // 5: kalemin silgi ucu
         e.preventDefault();
         try { canvas.setPointerCapture(e.pointerId); } catch { /* yok say */ }
@@ -200,11 +215,16 @@
         add(e);
       });
       canvas.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "pen") lastPen = performance.now(); // kalem havada gezinirken de
         if (!cur || e.pointerId !== id) return;
+        rect = canvas.getBoundingClientRect();
         const list = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [];
         for (const ev of list.length ? list : [e]) add(ev);
       });
-      for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(ev, (e) => { if (e.pointerId === id) end(); });
+      for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(ev, (e) => {
+        if (e.pointerType === "pen") lastPen = performance.now();
+        if (e.pointerId === id) end();
+      });
     }
 
     toggle.addEventListener("click", () => {
@@ -310,5 +330,17 @@
     return { data: out.toDataURL("image/png"), w, h };
   }
 
-  window.QBPAD = { create, image };
+  // Kutu anahtarı: öğrenci adı ve sınav kodu açık yazılmaz, kısa bir özetle (FNV-1a, 2×32 bit) temsil edilir
+  function hash(str) {
+    let a = 0x811c9dc5, b = 0x01000193 ^ 0x5bd1e995;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      a = Math.imul(a ^ c, 0x01000193);
+      b = Math.imul(b ^ c, 0x5bd1e995) ^ (b >>> 13);
+    }
+    return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+  }
+  function key(student, code, qNo, tplId) { return [hash(student + "\u0000" + code), qNo, tplId || "-"].join("|"); }
+
+  window.QBPAD = { create, image, key };
 })();

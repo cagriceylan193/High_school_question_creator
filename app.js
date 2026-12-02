@@ -231,10 +231,10 @@
     }
   }
 
-  // Çalışma kutusu anahtarı: öğrenci + sınav (tohum kodu) + soru sırası + kalıp
+  // Çalışma kutusu anahtarı: özet(öğrenci + sınav tohum kodu) + soru sırası + kalıp
   function padKey(qi) {
     const inst = exam.items[qi];
-    return [exam.student, exam.seedCode || exam.code, qi + 1, (inst && inst.tpl && inst.tpl.id) || "-"].join("|");
+    return QBPAD.key(exam.student, exam.seedCode || exam.code, qi + 1, inst && inst.tpl && inst.tpl.id);
   }
   function padImages() {
     if (!globalThis.QBPAD) return null;

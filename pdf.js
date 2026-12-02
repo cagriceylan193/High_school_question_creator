@@ -155,7 +155,7 @@
     if (!pad || !pad.data) return [];
     return [
       { text: UI.t("padTitle"), fontSize: 8.5, bold: true, color: C.muted, margin: [6, 8, 0, 3] },
-      { image: pad.data, fit: [Math.min(460, pad.w * 0.75), Math.min(300, pad.h * 0.75)], margin: [6, 0, 0, 2] },
+      { image: pad.data, fit: [Math.min(460, pad.w * 0.75), Math.min(220, pad.h * 0.75)], margin: [6, 0, 0, 2] },
     ];
   }
 
