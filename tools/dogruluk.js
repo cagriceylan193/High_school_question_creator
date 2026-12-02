@@ -1007,6 +1007,128 @@ const SOLVERS = {
     2: (s) => ((s.P * 1000) / (s.V1 * s.n)) ** 2 * s.R,
     3: (s) => ((s.P * 1000) / s.V1) ** 2 * s.R,
   } },
+  // --- elektrik alan, 2. tur (fizik-elektrikalan-gel2.js): SI birimleri, vektörel toplama, sayısal entegrasyon ---
+  "fiz11-ealan-proton-yavaslama-cikis-surati": (s) => {
+    // protonu küçük adımlarla alan içinde ilerlet (Euler–Cromer), çıkış süratini ölç
+    const q = 1.6e-19, m = 1.6e-27, a = -(q * s.E) / m, L = s.L / 100;
+    let x = 0, v = s.v0 * 1000;
+    const dt = L / v / 20000;
+    while (x < L && v > 0) { const v2 = v + a * dt; x += ((v + v2) / 2) * dt; v = v2; }
+    // son adımdaki taşmayı enerjiyle düzelt (küçük)
+    return Math.sqrt(Math.max(0, v * v - 2 * a * (L - x))) / 1000;
+  },
+  "fiz11-ealan-kare-kose-merkez-bileske": (s) => {
+    const k = 9e9, h = s.a / 100, P = [h / 2, h / 2];
+    const C = [[0, h, s.qA], [h, h, s.qB], [h, 0, s.qC], [0, 0, s.qD]];   // A sol üst, B sağ üst, C sağ alt, D sol alt
+    let Ex = 0, Ey = 0;
+    for (const [x, y, q] of C) { const dx = P[0] - x, dy = P[1] - y, r = Math.hypot(dx, dy); Ex += (k * q * 1e-9 * dx) / r ** 3; Ey += (k * q * 1e-9 * dy) / r ** 3; }
+    return Math.hypot(Ex, Ey);
+  },
+  "fiz11-ealan-iletken-kabuk-faraday-yargi": {
+    statements: (s) => {
+      const k = 9e9, Q = s.Q * 1e-9;
+      const E = (r) => (r < s.R ? 0 : (k * Q) / (r / 100) ** 2);    // Gauss yasası
+      return [s.s1 ? E(s.r1) === 0 : Math.abs(E(s.r1) - s.EK) < 1e-6, Math.abs((s.s2 ? s.EL : s.ELw) - E(s.r2)) < 1e-6, !!s.s3];
+    },
+  },
+  "fiz11-ealan-parcacik-surat-enerji-siralama": {
+    order: (s) => {
+      // aynı alanda t = 1 s sonra sürat ya da d = 1 m sonra kinetik enerji (birimler ortak çarpan)
+      const val = (q, m) => (s.s ? q * 1 * 1 : (q / m) * 1);
+      return { K: val(s.qK, s.mK), L: val(s.qL, s.mL), M: val(s.qM, s.mM) };
+    },
+  },
+  "yazili-ealan-elektrostatik-toz-filtresi": { parts: {
+    0: (s) => (s.qn * 1e-16 * s.En * 1e4) / (s.mn * 1e-12),
+    2: (s) => Math.sqrt((2 * (s.D / 200)) / ((s.qn * 1e-16 * s.En * 1e4) / (s.mn * 1e-12))),
+    3: (s) => s.vg * Math.sqrt((2 * (s.D / 200)) / ((s.qn * 1e-16 * s.En * 1e4) / (s.mn * 1e-12))),
+  } },
+  // --- elektrik, 2. tur (fizik-elektrik-gel2.js): düğüm gerilimi / eşdeğer iletkenlik ---
+  "fiz10-elektrik-ampermetre-uretec-gerilimi": (s) => {
+    // üretecin gerilimi V bilinmiyor; devre doğrusal → V = 1 V için I₃'ü bul, ölçeklendir
+    const Rp = 1 / (1 / s.R2 + 1 / s.R3), I = 1 / (s.R1 + Rp), I3 = (I * Rp) / s.R3;
+    return s.I3 / I3;
+  },
+  "fiz10-elektrik-iv-grafik-seri-paralel": (s) => {
+    const GX = s.IX / s.V0, GY = s.IY / s.V0;           // iletkenlik = grafiğin eğimi
+    return s.p ? s.Vb * (GX + GY) : s.Vb / (1 / GX + 1 / GY);
+  },
+  "fiz10-elektrik-pil-seri-paralel-yargi": {
+    statements: (s) => {
+      const IK = (s.n * 1.5) / s.R, IL = 1.5 / s.R;
+      return [Math.abs((s.s1 ? s.IK : s.IL) - IK) < 1e-9, s.s2 ? Math.abs(IL - IK / s.n) < 1e-9 : Math.abs(IL - IK) < 1e-9, s.s3 ? IL / s.n < IK : IL / s.n > IK];
+    },
+  },
+  "fiz10-elektrik-uc-devre-akim-siralama": {
+    order: (s) => ({ K: 1 / (s.a + s.b), L: 1 / s.c + 1 / s.d, M: 1 / (s.e + 1 / (2 / s.g)) }),
+  },
+  "yazili-elektrik-mutfak-sigorta-topraklama": { parts: {
+    0: (s) => s.P1 / 220,
+    1: (s) => 220 ** 2 / s.P1,
+    2: (s) => [s.P1, s.P2, s.P3].reduce((t, P) => t + P / 220, 0),
+  } },
+  // --- elektrostatik, 2. tur (fizik-elektrostatik-gel2.js): SI birimleri, kuvvet dengesi ikiye bölme ile ---
+  "fiz11-coulomb-egik-ray-denge-uzaklik": (s) => {
+    const k = 9e9, W = (s.m / 1000) * G * SIN[s.th];
+    let lo = 1e-4, hi = 10;                               // net kuvvet ray boyunca sıfır olana kadar ikiye böl
+    for (let i = 0; i < 200; i++) { const d = (lo + hi) / 2; if ((k * s.q1 * s.q2 * 1e-12) / (d * d) > W) lo = d; else hi = d; }
+    return ((lo + hi) / 2) * 100;
+  },
+  "fiz11-coulomb-dik-ucgen-bileske-kuvvet": (s) => {
+    const k = 9e9, q0 = s.q0 * 1e-6;
+    // O (0,0), K (a,0), L (0,b); itme pozitif q·q0 → kuvvet K'den O'ya doğru
+    const f = (x, y, q) => { const r = Math.hypot(x, y); const F = (k * q0 * q * 1e-6) / (r * r); return [(-F * x) / r, (-F * y) / r]; };
+    const A = f(s.a / 100, 0, s.q1), B = f(0, s.b / 100, s.q2);
+    return Math.hypot(A[0] + B[0], A[1] + B[1]);
+  },
+  "fiz10-elektrostatik-etki-iki-kure-yargi": {
+    statements: (s) => {
+      const rod = s.r ? 1 : -1, near = s.yk ? "L" : "K";
+      const qK = near === "K" ? -rod : rod, qL = -qK;    // eşit büyüklükte zıt yükler
+      return [(qK > 0) === !!s.p1, s.s2 ? Math.abs(qK) === Math.abs(qL) : Math.abs(qK) !== Math.abs(qL), s.s3 ? (qK + qL) / 2 === 0 : false];
+    },
+  },
+  "fiz11-coulomb-yuk-ciftleri-kuvvet-siralama": {
+    order: (s) => {
+      const F = (a, b, r) => Math.abs((9e9 * a * b) / (r * r));
+      return { K: F(s.aK, s.bK, s.rK), L: F(s.aL, s.bL, s.rL), M: F(s.aM, s.bM, s.rM) };
+    },
+  },
+  "yazili-coulomb-burulma-terazisi-tablo": { parts: {
+    1: (s) => (9e9 * (s.q * 1e-9) ** 2) / ((s.kk * s.r0) / 100) ** 2 * 1000,
+    2: (s) => Math.sqrt(((s.F0 / 1000) * (s.r0 / 100) ** 2) / 9e9) * 1e9,
+  } },
+  // --- itme ve momentum, 2. tur (fizik-momentum-gel2.js): vektörel momentum, sayısal türev ---
+  "fiz12-momentum-vagondan-atlama-kenetlenme": (s) => {
+    const P0 = (s.M + s.m) * s.v0, pChild = -s.m * s.u;   // hareket yönü +
+    const vWagon = (P0 - pChild) / s.M;
+    return (s.M * vWagon + s.M2 * 0) / (s.M + s.M2);
+  },
+  "fiz12-momentum-pt-grafik-net-kuvvet": (s) => {
+    const pts = [[0, s.p0], [s.t1, s.p1], [s.t2, s.p1], [s.t3, s.p3]];
+    const p = (t) => { for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const [a, pa] = pts[i - 1], [b, pb] = pts[i]; return pa + ((pb - pa) * (t - a)) / (b - a); } return s.p3; };
+    const tm = s.k === 1 ? s.t1 / 2 : (s.t2 + s.t3) / 2, h = 1e-4;
+    return Math.abs((p(tm + h) - p(tm - h)) / (2 * h));
+  },
+  "fiz12-momentum-yay-arabalar-yargi": {
+    statements: (s) => {
+      const vL = (s.mK * s.vK) / s.mL, EK = 0.5 * s.mK * s.vK ** 2, EL = 0.5 * s.mL * vL ** 2;
+      const shown = s.s1 ? s.vL : s.vLw, JK = s.mK * s.vK, JL = s.mL * vL;
+      return [Math.abs(shown - vL) < 1e-9, s.s2 ? Math.abs(JK - JL) < 1e-9 : Math.abs(JK - JL) > 1e-9, s.s3 ? EK < EL : EK > EL];
+    },
+  },
+  "fiz12-itme-sekme-yapisma-siralama": {
+    order: (s) => {
+      const J = (m, a, b) => Math.abs(m * b - m * -a);     // yukarı +: son momentum − ilk momentum
+      return { K: J(s.mK, s.aK, s.bK), L: J(s.mL, s.aL, s.bL), M: J(s.mM, s.aM, s.bM) };
+    },
+  },
+  "yazili-momentum-carpisma-testi-hava-yastigi": { parts: {
+    0: (s) => Math.abs(0 - s.m * s.v),
+    1: (s) => Math.abs(0 - s.m * s.v) / s.t2,
+    2: (s) => Math.abs(0 - s.m * s.v) / s.t1,
+    3: (s) => (s.m * s.v / s.t1) / (s.m * s.v / s.t2),
+  } },
 };
 
 function run(QB, opts = {}) {

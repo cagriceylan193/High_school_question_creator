@@ -360,4 +360,28 @@ QB.curriculum({
   "fiz11-manyetizma-faraday-lenz-yargi": 11,               // FİZ.11.2.11
   "fiz11-manyetizma-tel-kuvvet-siralama": 11,              // FİZ.11.2.8
   "yazili-manyetizma-iletim-hatti-transformator": 11,      // FİZ.11.2.13
+  // --- Elektrik alan, 2. tur (questions/fizik-elektrikalan-gel2.js) ---
+  "fiz11-ealan-proton-yavaslama-cikis-surati": 11,     // FİZ.11.2.2
+  "fiz11-ealan-kare-kose-merkez-bileske": 11,          // FİZ.11.2.2
+  "fiz11-ealan-iletken-kabuk-faraday-yargi": 11,       // FİZ.11.2.3 Faraday kafesi
+  "fiz11-ealan-parcacik-surat-enerji-siralama": 11,    // FİZ.11.2.2
+  "yazili-ealan-elektrostatik-toz-filtresi": 11,       // FİZ.11.2.2
+  // --- Elektrik akımı ve devreler, 2. tur (questions/fizik-elektrik-gel2.js) ---
+  "fiz10-elektrik-ampermetre-uretec-gerilimi": 10,     // FİZ.10.3.4
+  "fiz10-elektrik-iv-grafik-seri-paralel": 10,         // FİZ.10.3.3 / 10.3.4
+  "fiz10-elektrik-pil-seri-paralel-yargi": 10,         // FİZ.10.3.5
+  "fiz10-elektrik-uc-devre-akim-siralama": 10,         // FİZ.10.3.4
+  "yazili-elektrik-mutfak-sigorta-topraklama": 10,     // FİZ.10.3.6 / 10.3.7
+  // --- Elektrostatik, 2. tur (questions/fizik-elektrostatik-gel2.js); etki ile elektriklenme programda yok ---
+  "fiz11-coulomb-egik-ray-denge-uzaklik": 11,          // FİZ.11.2.1
+  "fiz11-coulomb-dik-ucgen-bileske-kuvvet": 11,        // FİZ.11.2.1
+  "fiz10-elektrostatik-etki-iki-kure-yargi": 0,
+  "fiz11-coulomb-yuk-ciftleri-kuvvet-siralama": 11,    // FİZ.11.2.1
+  "yazili-coulomb-burulma-terazisi-tablo": 11,         // FİZ.11.2.1
+  // --- İtme ve momentum, 2. tur (questions/fizik-momentum-gel2.js) ---
+  "fiz12-momentum-vagondan-atlama-kenetlenme": 12,     // FİZ.12.1.4
+  "fiz12-momentum-pt-grafik-net-kuvvet": 12,           // FİZ.12.1.3
+  "fiz12-momentum-yay-arabalar-yargi": 12,             // FİZ.12.1.4
+  "fiz12-itme-sekme-yapisma-siralama": 12,             // FİZ.12.1.3
+  "yazili-momentum-carpisma-testi-hava-yastigi": 12,   // FİZ.12.1.3
 });

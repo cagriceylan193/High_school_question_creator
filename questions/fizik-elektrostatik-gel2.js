@@ -22,6 +22,7 @@
   };
   const exact = (x, k) => `abs(round(${Math.pow(10, k)} * (${x})) - ${Math.pow(10, k)} * (${x})) < 0.000001`;
   const sg = (x) => `{if:${x} > 0|+|−}{=abs(${x})}`;
+  const sgq = (x) => `{if:${x} > 0|+|−}{if:abs(${x}) == 1||{=abs(${x})}}q`;   // ±1q yerine ±q
 
   // ---------- 1) Sürtünmesiz yalıtkan eğik rayda yüklü kürenin dengesi (çok adımlı, zor) ----------
   // Ray boyunca: k·q₁·q₂ / d² = m·g·sinθ → d = √(k·q₁·q₂ / (m·g·sinθ)) ; q μC, m g → d² = 0,9·q₁·q₂ / (m·sinθ) m²
@@ -142,9 +143,9 @@
             { K: "aK * bK / (rK * rK)", L: "aL * bL / (rL * rL)", M: "aM * bM / (rM * rM)" }],
     symbol: "F",
     text: T(
-      "K, L ve M yük çiftlerinin her birinde iki noktasal yük bulunmaktadır. K çiftinde " + sg("aK") + "q ve " + sg("bK") + "q yükleri arasındaki uzaklık {rK}d; L çiftinde " + sg("aL") + "q ve " + sg("bL") + "q yükleri arasındaki uzaklık {rL}d; M çiftinde " + sg("aM") + "q ve " + sg("bM") + "q yükleri arasındaki uzaklık {rM}d'dir. Her çiftteki yüklerin birbirine uyguladığı elektriksel kuvvetlerin büyüklükleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir? (Çiftler birbirinden çok uzaktadır.)",
-      "Each of the pairs K, L and M contains two point charges. In pair K the charges " + sg("aK") + "q and " + sg("bK") + "q are {rK}d apart; in pair L the charges " + sg("aL") + "q and " + sg("bL") + "q are {rL}d apart; in pair M the charges " + sg("aM") + "q and " + sg("bM") + "q are {rM}d apart. How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the electric forces between the charges of each pair related? (The pairs are very far from each other.)",
-      "Jedes der Paare K, L und M besteht aus zwei Punktladungen. Im Paar K sind die Ladungen " + sg("aK") + "q und " + sg("bK") + "q {rK}d voneinander entfernt, im Paar L die Ladungen " + sg("aL") + "q und " + sg("bL") + "q {rL}d, im Paar M die Ladungen " + sg("aM") + "q und " + sg("bM") + "q {rM}d. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der elektrischen Kräfte innerhalb der Paare? (Die Paare sind sehr weit voneinander entfernt.)",
+      "K, L ve M yük çiftlerinin her birinde iki noktasal yük bulunmaktadır. K çiftinde " + sgq("aK") + " ve " + sgq("bK") + " yükleri arasındaki uzaklık {if:rK == 1||{rK}}d; L çiftinde " + sgq("aL") + " ve " + sgq("bL") + " yükleri arasındaki uzaklık {if:rL == 1||{rL}}d; M çiftinde " + sgq("aM") + " ve " + sgq("bM") + " yükleri arasındaki uzaklık {if:rM == 1||{rM}}d'dir. Her çiftteki yüklerin birbirine uyguladığı elektriksel kuvvetlerin büyüklükleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir? (Çiftler birbirinden çok uzaktadır.)",
+      "Each of the pairs K, L and M contains two point charges. In pair K the charges " + sgq("aK") + " and " + sgq("bK") + " are {if:rK == 1||{rK}}d apart; in pair L the charges " + sgq("aL") + " and " + sgq("bL") + " are {if:rL == 1||{rL}}d apart; in pair M the charges " + sgq("aM") + " and " + sgq("bM") + " are {if:rM == 1||{rM}}d apart. How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the electric forces between the charges of each pair related? (The pairs are very far from each other.)",
+      "Jedes der Paare K, L und M besteht aus zwei Punktladungen. Im Paar K sind die Ladungen " + sgq("aK") + " und " + sgq("bK") + " {if:rK == 1||{rK}}d voneinander entfernt, im Paar L die Ladungen " + sgq("aL") + " und " + sgq("bL") + " {if:rL == 1||{rL}}d, im Paar M die Ladungen " + sgq("aM") + " und " + sgq("bM") + " {if:rM == 1||{rM}}d. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der elektrischen Kräfte innerhalb der Paare? (Die Paare sind sehr weit voneinander entfernt.)",
     ),
   });
 
@@ -190,7 +191,7 @@
       {
         kind: "number", points: 2, unit: "mN", answer: "Fk", decimals: 2,
         text: T("Küreler arasındaki uzaklık {=kk*r0} cm yapılsaydı ölçülen kuvvet kaç mN olurdu?", "What force, in mN, would be measured at a distance of {=kk*r0} cm?", "Welche Kraft in mN würde man beim Abstand {=kk*r0} cm messen?"),
-        solution: T("Uzaklık {kk} katı → kuvvet 1/{=kk*kk}'i: F = {F0:2} / {=kk*kk} = {Fk:2} mN", "Distance × {kk} → force ÷ {=kk*kk}: F = {F0:2} / {=kk*kk} = {Fk:2} mN", "Abstand × {kk} → Kraft ÷ {=kk*kk}: F = {F0:2} / {=kk*kk} = {Fk:2} mN"),
+        solution: T("Uzaklık {kk} katına çıkınca kuvvet {=kk*kk} kat azalır: F = {F0:2} / {=kk*kk} = {Fk:2} mN", "Distance × {kk} → force ÷ {=kk*kk}: F = {F0:2} / {=kk*kk} = {Fk:2} mN", "Abstand × {kk} → Kraft ÷ {=kk*kk}: F = {F0:2} / {=kk*kk} = {Fk:2} mN"),
       },
       {
         kind: "number", points: 3, unit: "nC", answer: "q", decimals: 0,

@@ -47,15 +47,14 @@
       "In der gezeigten Schaltung ist R<sub>1</sub> = {R1} Ω, R<sub>2</sub> = {R2} Ω und R<sub>3</sub> = {R3} Ω. Das ideale Amperemeter im Zweig mit R<sub>3</sub> zeigt {I3} A an. Der Innenwiderstand der Quelle ist vernachlässigbar. Wie groß ist die Spannung der Quelle in V?",
     ),
     figure: (v, f) => {
-      const s = f.svg(380, 215);
+      const s = f.svg(400, 215);
       const xl = 40, xm = 200, xr = 300, yt = 40, yb = 175;
       s.add(
         f.line(xl, yt, 60, yt), f.resistor(60, yt, 170, yt, "R_1 = " + f.$("R1") + " Ω"), f.line(170, yt, xr, yt), f.dot(xm, yt, 3),
-        f.line(xm, yt, xm, 65), f.resistor(xm, 65, xm, 150, "R_2"), f.line(xm, 150, xm, yb), f.dot(xm, yb, 3),
+        f.line(xm, yt, xm, 65), f.resistor(xm, 65, xm, 150, "R_2 = " + f.$("R2") + " Ω"), f.line(xm, 150, xm, yb), f.dot(xm, yb, 3),
         f.line(xr, yt, xr, 58), f.circle(xr, 72, 13), f.text(xr, 72, "A", { cls: "b" }), f.line(xr, 85, xr, 95),
-        f.resistor(xr, 95, xr, 160, "R_3"), f.line(xr, 160, xr, yb),
+        f.resistor(xr, 95, xr, 160, "R_3 = " + f.$("R3") + " Ω"), f.line(xr, 160, xr, yb),
         f.line(xr, yb, xm, yb), f.line(xm, yb, 150, yb), f.battery(150, yb, 70, yb, ""), f.line(70, yb, xl, yb), f.line(xl, yb, xl, yt),
-        f.text(xm + 40, 108, f.$("R2") + " Ω", { cls: "mut" }), f.text(xr + 40, 140, f.$("R3") + " Ω", { cls: "mut" }),
         f.text(110, yb + 24, "V = ?"),
       );
       return s;

@@ -230,6 +230,14 @@ Ek elektrostatik soruları: `fizik-elektrostatik-abc.js` (doğru üzerindeki ü�
 
 `fizik-bilim-gel.js` (fizik bilimi ve ölçme, Maarif 9.1–9.2: çatıdan toplanan yağmur suyu (mm → L), dereceli silindirle taşın hacmi — şekilli, temel/türetilmiş, skaler/vektörel ve SI birimi yargıları, farklı birimlerle verilen değerlerin sıralanması, bilimsel araştırmada değişkenler ve fiziğin alt dalları yazılısı — çözümleri dosyanın sonunda).
 
+`fizik-elektrikalan-gel2.js` (elektrik alan, 2. tur: düzgün alanda yavaşlayan protonun çıkış sürati, karenin köşelerindeki dört yükün merkezde bileşke alanı — şekilli, iletken küresel kabukta iç/dış alan ve Faraday kafesi yargıları, aynı alanda parçacıkların sürat/kinetik enerji sıralaması, bacada elektrostatik toz filtresi yazılısı — çözümleri dosyanın sonunda).
+
+`fizik-elektrik-gel2.js` (elektrik akımı, 2. tur: paralel koldaki ampermetreden üreteç gerilimi — şekilli, I–V grafiğinden seri/paralel bağlamada ana akım, seri ve paralel pil düzenekleri yargıları, üç devrede akım sıralaması, mutfak hattında sigorta ve topraklama yazılısı — çözümleri dosyanın sonunda).
+
+`fizik-elektrostatik-gel2.js` (elektrostatik, 2. tur: eğik rayda yüklü kürenin denge uzaklığı, dik üçgenin dik köşesindeki yüke bileşke kuvvet — şekilli, birbirine dokunan iki kürenin etkiyle yüklenmesi yargıları, yük çiftlerinde kuvvet sıralaması, burulma terazisi veri tablosu yazılısı — çözümleri dosyanın sonunda).
+
+`fizik-momentum-gel2.js` (itme ve momentum, 2. tur: vagondan atlayan çocuk ve kenetlenme, p–t grafiğinden net kuvvet, yayla itilen arabalarda itme ve enerji yargıları, seken/yapışan toplarda itme sıralaması — tablolu, çarpışma testinde hava yastığı yazılısı — çözümleri dosyanın sonunda).
+
 ```js
 QB.add({
   id: "fiz-yol-01",            // benzersiz ad (her soruda farklı olmalı)
