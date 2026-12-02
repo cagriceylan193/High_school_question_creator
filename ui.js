@@ -3,7 +3,6 @@
   "use strict";
   const CONFIG = globalThis.QB_CONFIG;
   const I18N = globalThis.QB_I18N;
-  const REPO_URL = "https://github.com/cagriceylan193/High_school_question_creator";
 
   function storageGet(k) {
     try { return localStorage.getItem(k); } catch { return null; }
@@ -165,7 +164,6 @@
     const links = el("nav", { class: "footer-links", "aria-label": t("menu") });
     for (const [, href, label] of menuItems()) links.append(el("a", { href }, t(label)));
     links.append(el("a", { href: "gizlilik.html" }, t("privacyLink")));
-    links.append(el("a", { href: REPO_URL, target: "_blank", rel: "noopener" }, t("footerSource")));
     host.append(el("div", { class: "site-footer-inner" },
       el("span", { class: "footer-brand" }, logo(22, "footer-logo"), t("appName")),
       links));
@@ -555,7 +553,6 @@
     params,
     storageGet,
     storageSet,
-    REPO_URL,
   };
   // Tebeşir pürüzü: başlıklar koyu modda (kara tahta) bu SVG süzgeciyle hafifçe "tozlu" çizilir.
   // CSS: filter: var(--chalkf) → koyu modda url(#chalk), açık modda ve yazdırmada none.
