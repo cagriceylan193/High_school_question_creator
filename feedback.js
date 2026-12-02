@@ -33,7 +33,6 @@
       dil: UI.lang,
       tema: (dark ? "koyu" : "açık") + (mode === "system" ? " (sistem)" : ""),
     };
-    if (c.sayfa === "lab" && location.hash.length > 1) c.deney = decodeURIComponent(location.hash.slice(1));
     for (const fn of providers) { try { Object.assign(c, fn() || {}); } catch { /* yok say */ } }
     Object.assign(c, extra || {});
     return c;

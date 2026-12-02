@@ -5,6 +5,10 @@
 // Siteyi kendi küçük sunucusuyla açar ve şunları dener:
 //   1) Her sayfa masaüstü (1280 px) ve telefonda (iPhone SE 320 px, iPhone 13 390 px) konsol hatası
 //      vermeden açılıyor, yatay kaydırma yok.
+//   1a) 7 sayfa × 3 dil × açık/koyu tema: konsol hatası yok, kırık bağlantı yok, hiçbir sayfada
+//       laboratuvar.html bağlantısı yok (laboratuvar ayrı klasöre taşındı).
+//   1b) Laboratuvar (laboratuvar-uygulama/) kendi sunucusunda, klasör kök olarak açılır: 3 dil × 2 tema,
+//       her deney 320 px'te taşmadan açılır, bir deney çalışır ve PDF raporu iner.
 //   2) Öğrenci: sınıf seç → ad + kod → soruları çöz → kontrol et → PDF indir.
 //   3) Öğretmen: cevap anahtarı + öğrenci bağlantısı; siteyi daha önce kullanmış bir öğrenci
 //      bağlantıyla açınca soruları anahtarla aynı mı?
@@ -26,13 +30,45 @@ const { chromium, devices } = pw;
 const ROOT = path.join(__dirname, "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".ttf": "font/ttf", ".woff2": "font/woff2" };
 
-const server = http.createServer((req, res) => {
+const LAB_ROOT = path.join(ROOT, "laboratuvar-uygulama");
+// root dışındaki dosyalar 404 verir: laboratuvar sunucusu "../" ile siteye uzanamaz
+const makeServer = (root, index) => http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
-  const file = path.join(ROOT, p === "/" ? "index.html" : p);
-  if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+  const file = path.join(root, p === "/" ? index : p);
+  if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
   fs.createReadStream(file).pipe(res);
 });
+const server = makeServer(ROOT, "index.html");
+const labServer = makeServer(LAB_ROOT, "laboratuvar.html");
+const status = (url) => new Promise((resolve) => {
+  http.get(url, (r) => { r.resume(); resolve(r.statusCode); }).on("error", () => resolve(0));
+});
+
+// Sayfadaki yerel bağlantı ve kaynaklar: kırık olanları ve (sitede) laboratuvar bağlantılarını bul.
+// Laboratuvar uygulamasında (lab: true) kendi sayfasına bağlantı serbesttir; #deney bağlantıları
+// sayfa içi öğe değil deney kimliğidir (QBL.find).
+async function linkAudit(page, base, label, cache, lab) {
+  const refs = await page.evaluate(() => {
+    const out = [];
+    for (const e of document.querySelectorAll("a[href], link[href], script[src], img[src], iframe[src], form[action]")) {
+      const raw = e.getAttribute("href") || e.getAttribute("src") || e.getAttribute("action");
+      out.push({ raw, abs: new URL(raw, location.href).href, hashOk: raw.startsWith("#") ? raw === "#" || !!document.getElementById(decodeURIComponent(raw.slice(1))) || !!(window.QBL && QBL.find(decodeURIComponent(raw.slice(1)))) : true });
+    }
+    return out;
+  });
+  const bad = [];
+  for (const r of refs) {
+    if (!lab && /laboratuvar/i.test(r.raw)) bad.push(`laboratuvar bağlantısı: ${r.raw}`);
+    if (!r.hashOk) bad.push(`kırık iç bağlantı: ${r.raw}`);
+    if (!r.abs.startsWith(base)) continue; // dış bağlantılar (GitHub vb.) çevrim dışı denenmez
+    const u = r.abs.split("#")[0].split("?")[0];
+    if (!cache.has(u)) cache.set(u, await status(u));
+    if (cache.get(u) !== 200) bad.push(`kırık bağlantı (${cache.get(u)}): ${r.raw}`);
+  }
+  if (bad.length) fail(`${label}: ${[...new Set(bad)].join(" | ")}`);
+  return refs.length;
+}
 
 const failures = [];
 const fail = (m) => { failures.push(m); console.log("HATA:  " + m); };
@@ -44,14 +80,17 @@ function watch(page, errs) {
   page.on("console", (m) => { if (m.type() === "error" && !IGNORE.test(m.text())) errs.push("console: " + m.text()); });
 }
 
-server.listen(0, "127.0.0.1", async () => {
-  const BASE = `http://127.0.0.1:${server.address().port}/`;
+const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () => resolve(`http://127.0.0.1:${srv.address().port}/`)));
+
+(async () => {
+  const BASE = await listen(server);
+  const LAB = await listen(labServer);
   const browser = await chromium.launch();
   // İnternete çıkan istekleri kes (çevrim dışı okul ağı gibi)
   const block = (ctx) => ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   try {
     // 1) Sayfalar
-    const PAGES = ["index", "sorular", "ogretmen", "sss", "hesap", "laboratuvar", "gizlilik", "ders"];
+    const PAGES = ["index", "sorular", "ogretmen", "sss", "hesap", "gizlilik", "ders"];
     for (const [name, opt] of [["1280", { viewport: { width: 1280, height: 900 } }], ["320", devices["iPhone SE"]], ["390", devices["iPhone 13"]]]) {
       const ctx = await browser.newContext(opt);
       await block(ctx);
@@ -70,17 +109,70 @@ server.listen(0, "127.0.0.1", async () => {
     }
     ok("sayfalar açıldı (3 ekran genişliği)");
 
-    // 1b) Laboratuvar deneyleri dar telefonda
+    // 1a) 7 sayfa × 3 dil × açık/koyu tema: konsol hatası, kırık bağlantı, laboratuvar bağlantısı
+    {
+      const cache = new Map();
+      let n = 0, links = 0;
+      for (const theme of ["light", "dark"]) {
+        const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+        await block(ctx);
+        await ctx.addInitScript((t) => { try { localStorage.setItem("qb-theme", t); } catch (e) {} }, theme);
+        for (const pg of PAGES) for (const lang of ["tr", "en", "de"]) {
+          const page = await ctx.newPage();
+          const errs = [];
+          watch(page, errs);
+          await page.goto(BASE + pg + ".html?dil=" + lang);
+          await page.waitForTimeout(300);
+          const label = `${pg}.html (${lang}, ${theme})`;
+          const st = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, lang: document.documentElement.lang }));
+          if (st.theme !== theme || st.lang !== lang) fail(`${label}: tema/dil uygulanmadı (${JSON.stringify(st)})`);
+          if (errs.length) fail(`${label}: ${errs.join(" | ")}`);
+          links += await linkAudit(page, BASE, label, cache);
+          n++;
+          await page.close();
+        }
+        await ctx.close();
+      }
+      ok(`${n} sayfa görünümü (${PAGES.length} sayfa × 3 dil × 2 tema): konsol hatası yok, ${links} bağlantı denetlendi, laboratuvar bağlantısı yok`);
+    }
+
+    // 1b) Laboratuvar: laboratuvar-uygulama/ kendi sunucusunda (klasör kök) açılır
+    {
+      const cache = new Map();
+      let n = 0;
+      for (const theme of ["light", "dark"]) {
+        const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+        await block(ctx);
+        await ctx.addInitScript((t) => { try { localStorage.setItem("qb-theme", t); } catch (e) {} }, theme);
+        for (const lang of ["tr", "en", "de"]) {
+          const page = await ctx.newPage();
+          const errs = [];
+          watch(page, errs);
+          await page.goto(LAB + "laboratuvar.html?dil=" + lang);
+          await page.waitForTimeout(300);
+          const label = `laboratuvar-uygulama (${lang}, ${theme})`;
+          const st = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, lang: document.documentElement.lang, cards: document.querySelectorAll(".lab-card").length }));
+          if (st.theme !== theme || st.lang !== lang) fail(`${label}: tema/dil uygulanmadı`);
+          if (st.cards !== 14) fail(`${label}: 14 deney kartı bekleniyordu, ${st.cards} var`);
+          if (errs.length) fail(`${label}: ${errs.join(" | ")}`);
+          await linkAudit(page, LAB, label, cache, true);
+          n++;
+          await page.close();
+        }
+        await ctx.close();
+      }
+      ok(`laboratuvar kendi başına açıldı (${n} görünüm: 3 dil × 2 tema, 14 deney)`);
+    }
     {
       const ctx = await browser.newContext(devices["iPhone SE"]);
       await block(ctx);
       const page = await ctx.newPage();
       const errs = [];
       watch(page, errs);
-      await page.goto(BASE + "laboratuvar.html");
+      await page.goto(LAB + "laboratuvar.html");
       const links = await page.$$eval('main a[href^="#"]', (a) => a.map((x) => x.getAttribute("href")));
       for (const h of links) {
-        await page.goto(BASE + "laboratuvar.html" + h);
+        await page.goto(LAB + "laboratuvar.html" + h);
         await page.waitForTimeout(300);
         const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         if (sw > 0) fail(`laboratuvar ${h} (320 px): yatay kaydırma (${sw} px)`);
@@ -89,7 +181,39 @@ server.listen(0, "127.0.0.1", async () => {
       ok(`laboratuvar: ${links.length} deney 320 px'te açıldı`);
       await ctx.close();
     }
-
+    // 1c) Laboratuvarda bir deney çalışır ve PDF raporu iner (Hooke yasası: k = F / Δx)
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      await page.goto(LAB + "laboratuvar.html?dil=tr#yay");
+      await page.waitForSelector(".lab-table input.lab-in");
+      await page.click("main button:has-text('+50 g')"); // düzenekte kütle ekle (sahne çalışıyor)
+      await page.waitForTimeout(300);
+      // Tablo: m (g) ve x (cm); her 50 g için 2,45 cm uzama → k = 0,05·9,81 / 0,0245 ≈ 20,02 N/m
+      const ins = await page.$$(".lab-table >> nth=0 >> input.lab-in");
+      for (let i = 0; i < 6; i++) {
+        await ins[2 * i].fill(String(50 * i));
+        await ins[2 * i + 1].fill((20 + 2.45 * i).toFixed(2).replace(".", ","));
+      }
+      await page.keyboard.press("Tab");
+      await page.waitForTimeout(500);
+      const res = await page.$eval(".lab-res-val", (e) => e.textContent).catch(() => "");
+      const k = parseFloat((res.match(/[\d.,]+/) || [""])[0].replace(",", "."));
+      const kWant = (0.05 * 9.81) / 0.0245;
+      if (!(Math.abs(k - kWant) / kWant < 0.01)) fail(`laboratuvar deneyi: k = ${k} (beklenen ≈ ${kWant.toFixed(2)}), sonuç: "${res}"`);
+      await page.fill("#labStudent", "Deneme Öğrenci");
+      const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 30000 }), page.click("main button:has-text('Raporu PDF indir')")]);
+      const file = await dl.path();
+      const size = fs.statSync(file).size;
+      const head = fs.readFileSync(file).subarray(0, 5).toString();
+      if (head !== "%PDF-" || size < 5000) fail(`laboratuvar PDF raporu oluşmadı (${size} bayt, ${head})`);
+      if (errs.length) fail("laboratuvar deneyi: " + errs.join(" | "));
+      ok(`laboratuvar deneyi çalıştı (k = ${k} N/m), PDF raporu indi (${dl.suggestedFilename()}, ${size} bayt)`);
+      await ctx.close();
+    }
     // 2) Öğrenci akışı
     {
       const ctx = await browser.newContext({ ...devices["iPhone 13"], acceptDownloads: true });
@@ -260,7 +384,8 @@ server.listen(0, "127.0.0.1", async () => {
   } finally {
     await browser.close();
     server.close();
+    labServer.close();
   }
   console.log(failures.length ? `\n${failures.length} hata.` : "\nUçtan uca denemeler geçti.");
   process.exit(failures.length ? 1 : 0);
-});
+})();

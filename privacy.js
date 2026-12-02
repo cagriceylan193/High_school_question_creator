@@ -48,7 +48,7 @@ globalThis.QB_PRIVACY = {
 <p>“Geri bildirim” panelinden gönderdiğin puan, yorum ve isteğe bağlı takma ad, bağlam bilgisiyle (sayfa, sınıf, konu, dil, tema; sınav sayfasında sınav kodu ve soru numarası) birlikte <b>Google Formlar</b>'da saklanır. Geri bildirim için ad veya e-posta istenmez, IP adresi kaydedilmez; yorumuna kişisel bilgi yazmamanı rica ederiz.</p></section>
 
 <h2>Bu cihazda saklananlar</h2>
-<p>Seçtiğin dil, son yazdığın ad, e-postasız hesaplar, sanal laboratuvardaki ölçümlerin ve oturum bilgisi tarayıcının yerel depolamasında tutulur; laboratuvar verileri hiçbir sunucuya gönderilmez. Tarayıcı verilerini silerek bunları kaldırabilirsin.</p>
+<p>Seçtiğin dil, son yazdığın ad, e-postasız hesaplar ve oturum bilgisi tarayıcının yerel depolamasında tutulur. Tarayıcı verilerini silerek bunları kaldırabilirsin.</p>
 `,
   },
   en: {
@@ -97,7 +97,7 @@ globalThis.QB_PRIVACY = {
 <p>The rating, comment and optional nickname you send from the “Feedback” panel are stored in <b>Google Forms</b> together with context (page, grade, topic, language, theme; on the test page the test code and question number). Feedback does not ask for your name or email and no IP address is recorded; please do not write personal details in your comment.</p></section>
 
 <h2>Stored on this device</h2>
-<p>Your chosen language, the last name you typed, accounts without email, your virtual-lab measurements and sign-in state are kept in your browser's local storage; lab data is never sent to a server. Clearing your browser data removes them.</p>
+<p>Your chosen language, the last name you typed, accounts without email and sign-in state are kept in your browser's local storage. Clearing your browser data removes them.</p>
 `,
   },
   de: {
@@ -146,7 +146,7 @@ globalThis.QB_PRIVACY = {
 <p>Bewertung, Kommentar und freiwilliger Spitzname aus dem „Feedback“-Fenster werden zusammen mit dem Kontext (Seite, Klasse, Thema, Sprache, Farbschema; auf der Testseite Testcode und Fragennummer) in <b>Google Formulare</b> gespeichert. Für Feedback werden weder Name noch E-Mail abgefragt und keine IP-Adresse gespeichert; bitte schreib keine persönlichen Daten in deinen Kommentar.</p></section>
 
 <h2>Auf diesem Gerät gespeichert</h2>
-<p>Deine Sprachwahl, der zuletzt eingegebene Name, Konten ohne E-Mail, deine Messwerte im virtuellen Labor und der Anmeldestatus liegen im lokalen Speicher deines Browsers; Labordaten werden an keinen Server geschickt. Wenn du die Browserdaten löschst, werden sie entfernt.</p>
+<p>Deine Sprachwahl, der zuletzt eingegebene Name, Konten ohne E-Mail und der Anmeldestatus liegen im lokalen Speicher deines Browsers. Wenn du die Browserdaten löschst, werden sie entfernt.</p>
 `,
   },
 };

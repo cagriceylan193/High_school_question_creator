@@ -8,7 +8,7 @@
  *  - Veri tablosu, grafik + doğru/parabol uydurma, kayıt grafiği, sonuçlar, PDF rapor
  *
  * Deney dosyaları (lab/exp-*.js) QBL.register({...}) ile kaydolur. Bu dosya DOM'a
- * yalnızca fonksiyonların içinde dokunur; bu sayede tools/check.js Node'da yükleyebilir.
+ * yalnızca fonksiyonların içinde dokunur; bu sayede tools/check-lab.js Node'da yükleyebilir.
  */
 (function () {
   "use strict";

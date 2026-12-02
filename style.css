@@ -1113,7 +1113,7 @@ h1, h2, h3, .brand, .display { font-family: var(--hand); font-weight: 400; lette
   }
 }
 @media screen {
-  main a.topic-card, main a.lab-card { color: var(--ink); text-decoration: none; }
+  main a.topic-card { color: var(--ink); text-decoration: none; }
 }
 
 /* Beta etiketi ve geri bildirim (feedback.js) */

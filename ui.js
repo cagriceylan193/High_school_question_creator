@@ -61,7 +61,7 @@
     const root = document.documentElement;
     if (mode === "light" || mode === "dark") root.dataset.theme = mode;
     else delete root.dataset.theme;
-    // Tuval çizimleri (laboratuvar) renkleri yeniden okusun
+    // Tema değişikliğini dinleyen tuval çizimleri renkleri yeniden okusun ("qb-theme" olayı)
     try { window.dispatchEvent(new CustomEvent("qb-theme", { detail: mode })); } catch { /* eski tarayıcı */ }
   }
   function setTheme(mode) {
@@ -106,7 +106,6 @@
   const NAV = [
     ["home", "index.html", "navHome"],
     ["questions", "sorular.html", "navQuestions"],
-    ["lab", "laboratuvar.html", "navLab"],
     ["tutor", "ders.html", "navTutor"],
     ["faq", "sss.html", "navFaq"],
     ["teacher", "ogretmen.html", "navTeacher"],
