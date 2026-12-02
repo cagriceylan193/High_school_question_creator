@@ -233,6 +233,8 @@ Ek elektrostatik soruları: `fizik-elektrostatik-abc.js` (doğru üzerindeki ü�
 
 `fizik-bilim-gel.js` (fizik bilimi ve ölçme, Maarif 9.1–9.2: çatıdan toplanan yağmur suyu (mm → L), dereceli silindirle taşın hacmi — şekilli, temel/türetilmiş, skaler/vektörel ve SI birimi yargıları, farklı birimlerle verilen değerlerin sıralanması, bilimsel araştırmada değişkenler ve fiziğin alt dalları yazılısı — çözümleri dosyanın sonunda).
 
+`fizik-bilim-gel3.js` (fizik bilimi ve ölçme, 3. tur: damlayan musluktan boşa akan su (mm³ → L), ölçme belirsizliğiyle alanın en büyük–en küçük farkı, anlamlı basamak kuralıyla ortalama sürat, kumpasla (verniyer) çap okuma — şekilli, kap + tel kütlesi–uzunluk grafiğinden telin 1 m'sinin kütlesi — grafikli, boyut analizi ve SI temel birimleri yargıları, gözlem/çıkarım/hipotez yargıları, ölçümlerin kesinlik ya da doğruluk sıralaması, SI birimine çevirince sayısal değerin artması/azalması, akvaryumun hacmi ve dolma süresi ile boyut analizi yazılısı — çözümleri dosyanın sonunda).
+
 `fizik-elektrikalan-gel2.js` (elektrik alan, 2. tur: düzgün alanda yavaşlayan protonun çıkış sürati, karenin köşelerindeki dört yükün merkezde bileşke alanı — şekilli, iletken küresel kabukta iç/dış alan ve Faraday kafesi yargıları, aynı alanda parçacıkların sürat/kinetik enerji sıralaması, bacada elektrostatik toz filtresi yazılısı — çözümleri dosyanın sonunda).
 
 `fizik-elektrik-gel2.js` (elektrik akımı, 2. tur: paralel koldaki ampermetreden üreteç gerilimi — şekilli, I–V grafiğinden seri/paralel bağlamada ana akım, seri ve paralel pil düzenekleri yargıları, üç devrede akım sıralaması, mutfak hattında sigorta ve topraklama yazılısı — çözümleri dosyanın sonunda).

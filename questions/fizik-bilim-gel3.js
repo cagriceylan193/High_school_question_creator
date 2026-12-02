@@ -1,0 +1,706 @@
+// FİZİK · Fizik bilimi ve ölçme — kalıp çeşitlendirme 3 (Maarif 2026, 9. sınıf; ölçme ayrıntıları TYT):
+//   FİZ.9.2.1 birim dönüşümü: damlayan musluktan boşa akan su (mm³ → L, gün → s; çok adımlı),
+//   ölçme belirsizliğiyle dikdörtgenin alan aralığı (çok adımlı, zor), anlamlı basamak kuralıyla ortalama sürat
+//   (çok adımlı), kumpasla (verniyer) çap okuma (şekilli, zor), kap + tel kütlesi–uzunluk grafiğinden telin
+//   1 m'sinin kütlesi (grafikli, eğim ve birim dönüşümü, zor), boyut analizi ve SI temel birimleri yargıları (zor),
+//   gözlem / çıkarım / hipotez yargıları (FİZ.9.1.1), ölçümlerin kesinlik ya da doğruluk sıralaması (yanılgı:
+//   ikisini karıştırmak), SI birimine çevirince sayısal değerin artması / azalması (artar–azalır), akvaryumun
+//   hacmi, dolma süresi ve boyut analizi (yazılı, zor).
+// Tüm sorular, metinler ve şekiller bu proje için özgün olarak yazılmıştır (MEB/ÖSYM/yayınevi
+// sorularından alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız olarak yeniden hesaplar.
+// Adım adım çözümler dosyanın sonundaki QB.solve bloğundadır (yazılıda maddelerin 'solution' alanında).
+// Çeldiriciler d1…d4 değişkenlerinde tutulur; 'where' koşulları ekranda hepsinin birbirinden ve doğru cevaptan
+// farklı olmasını sağlar. Sıralama ve yargı sorularında hedeflenen yanılgı 'lures' ile her zaman şıklardadır.
+(function () {
+  "use strict";
+  const T = (tr, en, de) => ({ tr, en, de });
+  const add = (t) => QB.add({ subject: "fizik", topic: "bilim", grade: 9, ...t });
+  const distinct = (exprs, k) => {
+    const f = Math.pow(10, k);
+    const out = [];
+    for (let i = 0; i < exprs.length; i++)
+      for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`);
+    return out;
+  };
+  // Düz (iç içe olmayan) seçim: k değişkeninin değerine göre listedeki metin
+  const flat = (k, xs) => xs.map((x, i) => `{if:${k} == ${i + 1}|${x}|}`).join("");
+  const flatT = (k, o) => T(flat(k, o.tr), flat(k, o.en), flat(k, o.de));
+
+  // ---------- 1) Damlayan musluk: boşa akan su (çok adımlı birim dönüşümü, FİZ.9.2.1) ----------
+  // Damla sayısı = gün · 86 400 s / t ; hacim = sayı · V_damla (mm³) ; 1 L = 1 dm³ = 10⁶ mm³.
+  add({
+    id: "fiz9-bilim-damlayan-musluk-litre", level: 2,
+    vars: {
+      vd: { values: [40, 45, 50, 60, 70, 80] },            // bir damlanın hacmi (mm³)
+      t: { values: [1, 1.5, 2, 2.5, 3, 4, 5, 6] },         // iki damla arası süre (s)
+      gun: { values: [7, 10, 14, 15, 20, 21, 28, 30] },
+      L: "gun * 86400 / t * vd / 1000000",
+      d1: "L * 1000",                                      // mm³ → L için 1000'e bölündü (mL bulundu)
+      d2: "L / 24",                                        // 1 gün = 3600 s alındı
+      d3: "L * t * t",                                     // süre ile bölmek yerine çarpıldı
+      d4: "L / 60",                                        // 1 gün = 1440 s alındı (dakika sayısı)
+    },
+    where: [...distinct(["L", "d1", "d2", "d3", "d4"], 2)],
+    answer: "L", decimals: 2, unit: "L",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir evdeki bozuk bir musluk, her {t} saniyede bir damla akıtıyor. Bir damlanın hacmi yaklaşık {vd} mm³ olarak ölçülüyor. Musluk {gun} gün boyunca tamir edilmezse kaç litre su boşa akar? (1 L = 1 dm³)",
+      "A faulty tap in a house drips one drop every {t} seconds. The volume of one drop is measured to be about {vd} mm³. If the tap is not repaired for {gun} days, how many litres of water are wasted? (1 L = 1 dm³)",
+      "Ein defekter Wasserhahn in einer Wohnung tropft alle {t} Sekunden einmal. Das Volumen eines Tropfens wird zu etwa {vd} mm³ gemessen. Wie viele Liter Wasser gehen verloren, wenn der Hahn {gun} Tage lang nicht repariert wird? (1 L = 1 dm³)",
+    ),
+  });
+
+  // ---------- 2) Ölçme belirsizliği: alanın en büyük ve en küçük değeri (çok adımlı, zor) ----------
+  // A_max − A_min = (a + Δa)(b + Δb) − (a − Δa)(b − Δb) = 2(a·Δb + b·Δa)
+  add({
+    id: "fiz9-bilim-belirsizlik-alan-araligi", level: 3,
+    vars: {
+      a: { min: 60, max: 200, step: 5 },
+      b: { min: 40, max: 100, step: 5 },
+      da: { values: [0.1, 0.2, 0.5] },
+      db: { values: [0.1, 0.2, 0.5] },
+      W: "(a + da) * (b + db) - (a - da) * (b - db)",
+      d1: "a * db + b * da",                               // ± değeri (yarı genişlik) alındı
+      d2: "2 * (da + db)",                                 // yalnız belirsizlikler toplandı
+      d3: "(a + da) * (b + db) - a * b",                   // yalnız üst sınır ile ölçülen değer farkı
+      d4: "4 * da * db",                                   // yalnız belirsizliklerin çarpımı
+    },
+    where: ["b < a", ...distinct(["W", "d1", "d2", "d3", "d4"], 2)],
+    answer: "W", decimals: 2, unit: "cm²",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir marangoz, dikdörtgen biçimli bir masa tablasının kenarlarını şerit metreyle ölçüyor ve sonuçları uzun kenar a = {a} ± {da} cm, kısa kenar b = {b} ± {db} cm olarak yazıyor. Ölçüm belirsizlikleri dikkate alındığında, tablanın alanının alabileceği en büyük değer ile en küçük değer arasındaki fark kaç cm² olur?",
+      "A carpenter measures the sides of a rectangular table top with a tape measure and records the long side as a = {a} ± {da} cm and the short side as b = {b} ± {db} cm. Taking the measurement uncertainties into account, what is the difference, in cm², between the largest and the smallest possible value of the area of the table top?",
+      "Ein Tischler misst die Seiten einer rechteckigen Tischplatte mit einem Maßband und notiert die lange Seite mit a = {a} ± {da} cm und die kurze Seite mit b = {b} ± {db} cm. Wie groß ist unter Berücksichtigung der Messunsicherheiten der Unterschied zwischen dem größtmöglichen und dem kleinstmöglichen Wert der Fläche der Tischplatte in cm²?",
+    ),
+  });
+
+  // ---------- 3) Anlamlı basamak: ortalama sürat (çok adımlı) ----------
+  // x: 4 anlamlı basamak; t: k (2 ya da 3) anlamlı basamak → v = x/t, k anlamlı basamakla yazılır (1 ≤ v < 10).
+  // Yanılgılar: hesap makinesindeki tüm basamakları yazmak; en hassas ölçümün basamak sayısını kullanmak;
+  // bir basamak eksik/fazla yuvarlamak.
+  add({
+    id: "fiz9-bilim-anlamli-basamak-surat", level: 2,
+    vars: {
+      x: { min: 10.01, max: 19.99, step: 0.01 },
+      k: { values: [2, 3] },
+      t2: { min: 21, max: 99 }, t3: { min: 201, max: 999 },
+      t: "if(k == 2, t2 / 10, t3 / 100)",
+      v: "x / t",
+      A: "round(v, k - 1)",
+      d1: "round(v, 6)",
+      d2: "round(v, 3)",
+      d3: "round(v, k - 2)",
+      d4: "if(k == 2, round(v, 2), round(v, 0))",
+    },
+    where: [
+      "round(x * 100) % 10 != 0", "t2 % 10 != 0", "t3 % 10 != 0",
+      "v >= 1", "v < 10", "round(A * pow(10, k - 1)) % 10 != 0",
+      ...distinct(["A", "d1", "d2", "d3", "d4"], 6),
+    ],
+    answer: "A", decimals: 6, unit: "m/s",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir öğrenci, uzaktan kumandalı oyuncak arabasının ortalama süratini bulmak istiyor. Koridordaki iki işaret arasındaki uzaklığı lazerli uzaklık ölçerle x = {x} m, arabanın bu uzaklığı gitme süresini kronometreyle t = {t} s olarak ölçüyor. Ortalama sürat, anlamlı basamak kurallarına uygun biçimde yazılırsa kaç m/s olur?",
+      "A student wants to find the average speed of a remote-controlled toy car. She measures the distance between two marks in a corridor with a laser distance meter as x = {x} m and the time the car takes to cover it with a stopwatch as t = {t} s. Written according to the rules for significant figures, what is the average speed in m/s?",
+      "Eine Schülerin möchte das mittlere Tempo ihres ferngesteuerten Spielzeugautos bestimmen. Den Abstand zwischen zwei Markierungen im Flur misst sie mit einem Laser-Entfernungsmesser zu x = {x} m, die Zeit, die das Auto dafür braucht, mit einer Stoppuhr zu t = {t} s. Welches mittlere Tempo in m/s ergibt sich, wenn man nach den Regeln für signifikante Stellen rundet?",
+    ),
+  });
+
+  // ---------- 4) Kumpas (verniyer) okuma (şekilli, zor) ----------
+  // Ana cetvel mm bölmeli; verniyerde N bölme (N − 1) mm'yi kaplar → duyarlık 1/N mm.
+  // Okuma = (verniyer sıfırının solundaki mm çizgisi) + (çakışan verniyer çizgisinin sırası) · (1/N) mm.
+  add({
+    id: "fiz9-bilim-kumpas-verniyer-okuma", level: 3,
+    vars: {
+      N: { values: [10, 20] },
+      c0: { min: 1, max: 4 },
+      m: { min: 0, max: 9 },
+      M: "10 * c0 + m",
+      k: { min: 1, max: "N - 1" },
+      R: "M + k / N",
+      d1: "M",                                             // verniyer hiç okunmadı
+      d2: "M + k * if(N == 10, 0.05, 0.1)",                // duyarlık yanlış alındı
+      d3: "M + k",                                         // çakışan çizginin ana cetveldeki değeri okundu
+      d4: "M + 1 + k / N",                                 // sıfırın sağındaki mm çizgisi alındı
+    },
+    where: [...distinct(["R", "d1", "d2", "d3", "d4"], 2)],
+    answer: "R", decimals: 2, unit: "mm",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Metal bir silindirin çapı bir kumpasla ölçülüyor. Kumpasın ana cetveli milimetre bölmelidir (rakamlar santimetreyi gösterir). Sürgü üzerindeki verniyer ölçeğinde {N} eşit bölme vardır ve bu bölmelerin toplam uzunluğu {=N-1} mm'dir. Şekilde verniyerin konumu verilmiş, ana cetvelin bir çizgisiyle tam çakışan verniyer çizgisi ok ile gösterilmiştir. Buna göre silindirin çapı kaç mm'dir?",
+      "The diameter of a metal cylinder is measured with a vernier caliper. The main scale is divided into millimetres (the numbers show centimetres). The vernier scale on the slider has {N} equal divisions with a total length of {=N-1} mm. The figure shows the position of the vernier; the vernier line that lines up exactly with a line of the main scale is marked with an arrow. What is the diameter of the cylinder in mm?",
+      "Der Durchmesser eines Metallzylinders wird mit einem Messschieber gemessen. Die Hauptskala ist in Millimeter geteilt (die Zahlen geben Zentimeter an). Die Noniusskala auf dem Schieber hat {N} gleiche Teilstriche mit einer Gesamtlänge von {=N-1} mm. Die Abbildung zeigt die Lage des Nonius; der Noniusstrich, der genau mit einem Strich der Hauptskala übereinstimmt, ist mit einem Pfeil markiert. Wie groß ist der Durchmesser des Zylinders in mm?",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(330, 176);
+      const px = 7, x0 = 22, W0 = (v.c0 - 1) * 10;              // pencerenin sol ucu (mm)
+      const X = (mm) => x0 + (mm - W0) * px;
+      const yTop = 34, yJ = 82, yBot = 128;                    // ana cetvel üstü, birleşme çizgisi, verniyer altı
+      // ana cetvel
+      s.add(f.rect(x0 - 8, yTop, 40 * px + 16, yJ - yTop, "obj"));
+      for (let i = 0; i <= 40; i++) {
+        const mm = W0 + i, len = mm % 10 === 0 ? 20 : mm % 5 === 0 ? 13 : 8;
+        s.add(f.line(X(mm), yJ, X(mm), yJ - len, "ln"));
+        if (mm % 10 === 0) s.add(f.text(X(mm), yTop + 11, String(mm / 10), { size: 11 }));
+      }
+      s.add(f.text(X(W0 + 40) + 14, yTop + 11, "cm", { a: "start", size: 10, cls: "mut" }));
+      s.add(f.text(x0 + 140, yTop - 14, f.t({ tr: "ana cetvel", en: "main scale", de: "Hauptskala" }), { size: 11, cls: "mut" }));
+      // verniyer
+      const xR = X(v.R), dv = ((v.N - 1) / v.N) * px, xE = xR + v.N * dv;
+      s.add(f.rect(xR - 14, yJ, xE - xR + 28, yBot - yJ, "obj"));
+      const lab = v.N === 10 ? 5 : 10;
+      for (let j = 0; j <= v.N; j++) {
+        const x = xR + j * dv, big = j % lab === 0, mid = v.N === 20 && j % 5 === 0;
+        s.add(f.line(x, yJ, x, yJ + (big ? 18 : mid ? 13 : 9), "ln"));
+        if (big) s.add(f.text(x, yJ + 28, String(j / (v.N / 10)), { size: 10 }));
+      }
+      const xk = xR + v.k * dv;
+      s.add(f.poly([[xk, yBot + 3], [xk - 5, yBot + 13], [xk + 5, yBot + 13]], "head"));
+      s.add(f.text((xR + xE) / 2, yBot + 26, f.t({ tr: "verniyer", en: "vernier", de: "Nonius" }), { size: 11, cls: "mut" }));
+      return s;
+    },
+  });
+
+  // ---------- 5) Kap + tel kütlesi–uzunluk grafiği: telin 1 m'sinin kütlesi (grafikli, zor) ----------
+  // Eğim = Δm / ΔL (g/cm); 1 g/cm = 100 g/m. Yanılgılar: dönüşümü unutmak, 10 ya da 1000 ile çevirmek,
+  // kabın kütlesini (grafiğin başlangıç değerini) çıkarmadan m/L oranını almak.
+  add({
+    id: "fiz9-bilim-tel-kutle-grafik-egim", level: 3,
+    vars: {
+      m0: { values: [20, 24, 25, 30, 36, 40, 45, 50] },     // kabın kütlesi (g)
+      lam: { values: [0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.12, 0.14, 0.15, 0.16, 0.18, 0.2, 0.25, 0.3] },  // g/cm
+      Lx: { values: [50, 80, 100, 120, 150, 200] },          // grafikte okunan uzunluk (cm)
+      m1: "m0 + lam * Lx",
+      A: "lam * 100",
+      d1: "lam",                                            // g/cm değeri (dönüşüm yok)
+      d2: "m1 / Lx * 100",                                  // kap çıkarılmadan m/L
+      d3: "lam * 10",                                       // cm → m için 10
+      d4: "lam * 1000",                                     // cm → m için 1000
+    },
+    where: ["abs(lam * Lx - round(lam * Lx)) < 0.000001", "lam * Lx >= 0.25 * m0", ...distinct(["A", "d1", "d2", "d3", "d4"], 2)],
+    answer: "A", decimals: 2, unit: "g/m",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir öğrenci, aynı makaradan kesilmiş farklı uzunluklardaki bakır tel parçalarını, her seferinde aynı boş kabın içine koyarak tartıyor. Kap + tel toplam kütlesinin (m) tel uzunluğuna (L) bağlı grafiği şekildeki gibidir. Buna göre bu telin 1 metresinin kütlesi kaç g'dır? (Sonucu g/m biriminde veriniz.)",
+      "A student cuts pieces of different lengths from the same reel of copper wire and weighs each piece inside the same empty container. The graph shows the total mass of container + wire (m) against the length of wire (L). What is the mass of 1 metre of this wire? (Give the result in g/m.)",
+      "Ein Schüler schneidet von derselben Rolle Kupferdraht Stücke verschiedener Länge ab und wiegt jedes Stück im selben leeren Behälter. Das Diagramm zeigt die Gesamtmasse von Behälter + Draht (m) in Abhängigkeit von der Drahtlänge (L). Wie groß ist die Masse von 1 Meter dieses Drahtes? (Ergebnis in g/m angeben.)",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(330, 210);
+      const xmax = v.Lx * 1.3, ytop = v.m0 + v.lam * xmax;
+      s.add(f.graph({
+        x: 50, y: 30, w: 200, h: 140, xmax, ymin: 0, ymax: ytop * 1.12,
+        xticks: [v.Lx], yticks: [v.m0, v.m1],
+        fx: (t) => f.n(t), fy: (y) => f.n(y),
+        xLabel: "L (cm)", yLabel: "m (g)",
+        pts: [[0, v.m0], [xmax, ytop]],
+      }));
+      return s;
+    },
+  });
+
+  // ---------- 6) Boyut analizi ve SI temel birimleri (yargı, zor, FİZ.9.2.1) ----------
+  // I: türetilmiş büyüklüğün temel birimlerle ifadesi (doğru ya da üssü/işlemi karışmış yanlış ifade)
+  // II: bağıntının boyutça tutarlılığı; III: boyut analizinin sınırları.
+  // Yanılgılar: üsleri önemsemeden her ifadeyi kabul etmek (I); ½, 2 gibi sayıların da birim taşıdığını sanmak (II);
+  // boyutça tutarlı her bağıntıyı doğru, boyutsuz büyüklükleri anlamsız sanmak (III).
+  const BQ = {
+    tr: ["Enerji", "Güç", "Basınç", "Hız", "Özkütle", "İvme", "Kuvvet", "Elektrik yükü", "Frekans"],
+    en: ["energy", "power", "pressure", "velocity", "density", "acceleration", "force", "electric charge", "frequency"],
+    de: ["die Energie", "die Leistung", "der Druck", "die Geschwindigkeit", "die Dichte", "die Beschleunigung", "die Kraft", "die elektrische Ladung", "die Frequenz"],
+  };
+  const BU = {
+    ok: ["kg·m²/s²", "kg·m²/s³", "kg/(m·s²)", "m/s", "kg/m³", "m/s²", "kg·m/s²", "A·s", "1/s"],
+    bad: ["kg·m/s²", "kg·m²/s²", "kg·m/s²", "m·s", "kg/m²", "m/s", "kg·m²/s²", "A/s", "s"],
+  };
+  const EQ = [
+    "<i>x</i> = <i>v</i> · <i>t</i>", "<i>x</i> = <i>a</i> · <i>t</i>", "<i>v</i> = <i>a</i> · <i>t</i>", "<i>E</i> = <i>m</i> · <i>v</i>",
+    "<i>E</i> = <i>F</i> · <i>x</i>", "<i>v</i><sup>2</sup> = 2 · <i>a</i> · <i>x</i>", "<i>x</i> = ½ · <i>a</i> · <i>t</i>", "<i>F</i> = <i>m</i> · <i>v</i> / <i>t</i>",
+    "<i>P</i> = <i>F</i> / <i>v</i>", "<i>E</i> = ½ · <i>m</i> · <i>v</i><sup>2</sup>", "<i>x</i> = ½ · <i>a</i> · <i>t</i><sup>2</sup>", "<i>P</i> = <i>E</i> · <i>t</i>",
+  ];
+  // her bağıntının iki tarafının birimi (çözüm için)
+  const EQU = [
+    ["m", "m/s · s = m"], ["m", "m/s² · s = m/s"], ["m/s", "m/s² · s = m/s"], ["kg·m²/s²", "kg · m/s = kg·m/s"],
+    ["kg·m²/s²", "kg·m/s² · m = kg·m²/s²"], ["m²/s²", "m/s² · m = m²/s²"], ["m", "m/s² · s = m/s"], ["kg·m/s²", "kg · (m/s) / s = kg·m/s²"],
+    ["kg·m²/s³", "kg·m/s² / (m/s) = kg/s"], ["kg·m²/s²", "kg · m²/s² = kg·m²/s²"], ["m", "m/s² · s² = m"], ["kg·m²/s³", "kg·m²/s² · s = kg·m²/s"],
+  ];
+  const B3 = {
+    tr: ["Boyut bakımından tutarlı olan her bağıntı fiziksel olarak da doğrudur.",
+      "Boyut analizi, bir bağıntıdaki ½ ya da 2π gibi sayısal katsayıları bulmaya yetmez.",
+      "Boyutları farklı iki büyüklük birbiriyle toplanamaz ama çarpılabilir.",
+      "Bir bağıntının iki tarafının birimleri aynı değilse o bağıntı kesinlikle yanlıştır.",
+      "Birimi olmayan (boyutsuz) bir büyüklüğün fiziksel bir anlamı olamaz."],
+    en: ["Every relation that is dimensionally consistent is also physically correct.",
+      "Dimensional analysis cannot determine numerical factors such as ½ or 2π in a relation.",
+      "Two quantities with different dimensions cannot be added, but they can be multiplied.",
+      "If the two sides of a relation have different units, the relation is certainly wrong.",
+      "A quantity without a unit (a dimensionless quantity) cannot have any physical meaning."],
+    de: ["Jede dimensionsmäßig stimmige Beziehung ist auch physikalisch richtig.",
+      "Mit einer Dimensionsanalyse lassen sich Zahlenfaktoren wie ½ oder 2π in einer Beziehung nicht bestimmen.",
+      "Zwei Größen mit verschiedenen Dimensionen kann man nicht addieren, wohl aber multiplizieren.",
+      "Haben die beiden Seiten einer Beziehung verschiedene Einheiten, ist die Beziehung sicher falsch.",
+      "Eine Größe ohne Einheit (eine dimensionslose Größe) kann keine physikalische Bedeutung haben."],
+  };
+  const B3why = {
+    tr: ["Yanlış: boyutça tutarlılık gerekli ama yeterli değildir; ör. <i>x</i> = 3 · <i>v</i> · <i>t</i> boyutça tutarlıdır ama yanlıştır.",
+      "Doğru: sayıların birimi (boyutu) yoktur; boyut analizi onları göremez.",
+      "Doğru: m ile m/s toplanamaz; ama m/s ile s çarpılabilir (yol = hız · zaman).",
+      "Doğru: iki tarafın birimi farklıysa eşitlik hiçbir birim seçiminde sağlanamaz.",
+      "Yanlış: verim, kırılma indisi, sürtünme katsayısı gibi boyutsuz büyüklüklerin fiziksel anlamı vardır."],
+    en: ["False: dimensional consistency is necessary but not sufficient; e.g. <i>x</i> = 3 · <i>v</i> · <i>t</i> is consistent but wrong.",
+      "True: numbers have no unit (dimension), so dimensional analysis cannot detect them.",
+      "True: m and m/s cannot be added, but m/s and s can be multiplied (distance = velocity · time).",
+      "True: if the two sides have different units, the equality cannot hold in any system of units.",
+      "False: dimensionless quantities such as efficiency, refractive index or a friction coefficient do have physical meaning."],
+    de: ["Falsch: dimensionsmäßige Stimmigkeit ist notwendig, aber nicht hinreichend; z. B. ist <i>x</i> = 3 · <i>v</i> · <i>t</i> stimmig, aber falsch.",
+      "Richtig: Zahlen haben keine Einheit (Dimension); die Dimensionsanalyse erkennt sie nicht.",
+      "Richtig: m und m/s kann man nicht addieren, m/s und s aber multiplizieren (Weg = Geschwindigkeit · Zeit).",
+      "Richtig: Haben beide Seiten verschiedene Einheiten, kann die Gleichung in keinem Einheitensystem gelten.",
+      "Falsch: Dimensionslose Größen wie Wirkungsgrad, Brechzahl oder Reibungszahl haben eine physikalische Bedeutung."],
+  };
+  const BQwhy = {
+    tr: ["E = F · x → (kg·m/s²) · m = kg·m²/s²", "P = E / t → (kg·m²/s²) / s = kg·m²/s³", "p = F / A → (kg·m/s²) / m² = kg/(m·s²)",
+      "v = x / t → m/s", "d = m / V → kg/m³", "a = Δv / Δt → (m/s) / s = m/s²", "F = m · a → kg · m/s² = kg·m/s²", "q = I · t → A·s", "f = 1 / T → 1/s"],
+    en: ["E = F · x → (kg·m/s²) · m = kg·m²/s²", "P = E / t → (kg·m²/s²) / s = kg·m²/s³", "p = F / A → (kg·m/s²) / m² = kg/(m·s²)",
+      "v = x / t → m/s", "ρ = m / V → kg/m³", "a = Δv / Δt → (m/s) / s = m/s²", "F = m · a → kg · m/s² = kg·m/s²", "q = I · t → A·s", "f = 1 / T → 1/s"],
+  };
+  BQwhy.de = BQwhy.en;
+  add({
+    id: "fiz9-bilim-boyut-analizi-yargi", level: 3,
+    vars: {
+      q1: { min: 1, max: 9 }, s1: { values: [0, 1] },
+      q2: { min: 1, max: 12 },
+      q3: { min: 1, max: 5 },
+      t1: "s1", y1: "1",
+      t2: "pick(q2, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0)",
+      cf: "pick(q2, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0)",   // bağıntıda sayısal katsayı var mı?
+      y2: "if(cf, 0, t2)",
+      t3: "pick(q3, 0, 1, 1, 1, 0)",
+      f3: "pick(q3, 1, 1, 1, 0, 1)",                       // bu yargı yaygın bir yanılgıya mı dayanıyor?
+      y3: "if(f3, 1 - t3, t3)",
+    },
+    statements: [
+      { text: T(flat("q1", BQ.tr) + " büyüklüğünün SI temel birimleri cinsinden birimi " + flat("q1", BU.ok.map((u, i) => `{if:s1|${u}|${BU.bad[i]}}`)) + " olur.",
+          "In SI base units, the unit of " + flat("q1", BQ.en) + " is " + flat("q1", BU.ok.map((u, i) => `{if:s1|${u}|${BU.bad[i]}}`)) + ".",
+          "In SI-Basiseinheiten hat " + flat("q1", BQ.de) + " die Einheit " + flat("q1", BU.ok.map((u, i) => `{if:s1|${u}|${BU.bad[i]}}`)) + "."), truth: "t1" },
+      { text: T(flat("q2", EQ) + " bağıntısı boyut (birim) bakımından tutarlıdır.", "The relation " + flat("q2", EQ) + " is dimensionally consistent.", "Die Beziehung " + flat("q2", EQ) + " ist dimensionsmäßig (in den Einheiten) stimmig."), truth: "t2" },
+      { text: flatT("q3", B3), truth: "t3" },
+    ],
+    lures: [["y1", "y2", "y3"]],
+    text: T(
+      "Kuvvet = kütle × ivme, enerji = kuvvet × yol, güç = enerji / zaman, basınç = kuvvet / yüzey alanı, özkütle = kütle / hacim ve elektrik yükü = akım × zaman olduğu bilinmektedir. <i>x</i>: yol, <i>v</i>: hız, <i>a</i>: ivme, <i>t</i>: zaman, <i>m</i>: kütle, <i>F</i>: kuvvet, <i>E</i>: enerji, <i>P</i>: güç olmak üzere, birimler ve boyut analiziyle ilgili,",
+      "It is known that force = mass × acceleration, energy = force × distance, power = energy / time, pressure = force / area, density = mass / volume and electric charge = current × time. With <i>x</i>: distance, <i>v</i>: velocity, <i>a</i>: acceleration, <i>t</i>: time, <i>m</i>: mass, <i>F</i>: force, <i>E</i>: energy, <i>P</i>: power, consider the following statements about units and dimensional analysis.",
+      "Es gilt: Kraft = Masse × Beschleunigung, Energie = Kraft × Weg, Leistung = Energie / Zeit, Druck = Kraft / Fläche, Dichte = Masse / Volumen und elektrische Ladung = Stromstärke × Zeit. Mit <i>x</i>: Weg, <i>v</i>: Geschwindigkeit, <i>a</i>: Beschleunigung, <i>t</i>: Zeit, <i>m</i>: Masse, <i>F</i>: Kraft, <i>E</i>: Energie, <i>P</i>: Leistung gilt zu Einheiten und Dimensionsanalyse:",
+    ),
+  });
+
+  // ---------- 7) Gözlem, çıkarım, hipotez (yargı, FİZ.9.1.1) ----------
+  // Her bağlamda üç cümle: 1 gözlem (ölçüm/duyu), 2 çıkarım (gözlemin yorumu), 3 hipotez (sınanabilir ilişki önerisi).
+  // Yargı cümlenin türünü ya doğru ya da yaygın karışıklıkla (gözlem↔çıkarım, hipotez→teori) söyler.
+  // Yanılgılı öğrenci gözlem ile çıkarımı karıştırır, hipotezi teoriyle aynı sanır.
+  const GC = {
+    ctx: {
+      tr: ["güneşte bırakılan, biri siyah biri beyaz iki özdeş pet şişedeki suyun sıcaklığını ölçüyor",
+        "ipe bağlı bir cismi salındırarak bir sarkaç deneyi yapıyor",
+        "içine buz konmuş bir bardağı masada bekletiyor",
+        "bir basketbol topunu farklı yüksekliklerden bırakarak sıçramasını inceliyor",
+        "bir çubuk mıknatısı demir tozlarına yaklaştırıyor",
+        "bahçeye dikilmiş düz bir çubuğun gölgesini gün boyunca inceliyor"],
+      en: ["measures the temperature of water in two identical plastic bottles, one black and one white, left in the sun",
+        "does a pendulum experiment by letting a body on a string swing",
+        "leaves a glass with ice in it standing on a table",
+        "studies how a basketball bounces when dropped from different heights",
+        "brings a bar magnet close to iron filings",
+        "observes the shadow of a straight stick set up in the garden during the day"],
+      de: ["misst die Wassertemperatur in zwei gleichen Plastikflaschen, einer schwarzen und einer weißen, die in der Sonne stehen",
+        "führt einen Pendelversuch durch, indem sie einen Körper an einem Faden schwingen lässt",
+        "lässt ein Glas mit Eiswürfeln auf dem Tisch stehen",
+        "untersucht, wie ein Basketball springt, wenn man ihn aus verschiedenen Höhen fallen lässt",
+        "nähert einen Stabmagneten Eisenfeilspänen",
+        "beobachtet im Lauf des Tages den Schatten eines im Garten aufgestellten geraden Stabes"],
+    },
+    s: {
+      tr: ["Siyah şişedeki suyun sıcaklığı 20 dakikada 9 °C arttı.", "Siyah şişe güneş ışığını beyaz şişeden daha çok soğurmuştur.", "Şişenin rengi koyulaştıkça sudaki sıcaklık artışı da artar.",
+        "Sarkaç 10 tam salınımı 14 saniyede tamamladı.", "Salınımların giderek küçülmesinin nedeni hava direncidir.", "Sarkacın ipi uzatılırsa bir tam salınımın süresi artar.",
+        "Bardağın dış yüzeyinde küçük su damlacıkları oluştu.", "Damlacıklar, havadaki su buharının soğuk yüzeyde yoğuşmasıyla oluşmuştur.", "Bardaktaki su ne kadar soğuk olursa dış yüzeyde o kadar çok damlacık oluşur.",
+        "1 m yükseklikten bırakılan top yerden 65 cm yükseğe sıçradı.", "Top yere çarparken enerjisinin bir kısmını ısı ve sese aktarmıştır.", "Topun içindeki hava basıncı artırılırsa top daha yükseğe sıçrar.",
+        "Demir tozları mıknatısın uçlarında ortasına göre daha çok toplandı.", "Mıknatısın manyetik etkisi uçlarında ortasına göre daha güçlüdür.", "Mıknatıs ısıtılırsa çekebildiği demir tozu miktarı azalır.",
+        "Öğle saatinde çubuğun gölgesi sabahkinden daha kısaydı.", "Öğle saatinde Güneş gökyüzünde sabahkinden daha yüksektedir.", "Çubuğun boyu iki katına çıkarılırsa aynı saatteki gölgenin boyu da iki katına çıkar."],
+      en: ["The temperature of the water in the black bottle rose by 9 °C in 20 minutes.", "The black bottle has absorbed more sunlight than the white one.", "The darker the colour of the bottle, the greater the rise in water temperature.",
+        "The pendulum completed 10 full swings in 14 seconds.", "The swings are getting smaller because of air resistance.", "If the string of the pendulum is made longer, one full swing takes longer.",
+        "Small water droplets formed on the outside of the glass.", "The droplets formed because water vapour in the air condensed on the cold surface.", "The colder the water in the glass, the more droplets form on the outside.",
+        "The ball dropped from a height of 1 m bounced up to 65 cm.", "On hitting the floor, the ball transferred part of its energy to heat and sound.", "If the air pressure inside the ball is increased, the ball bounces higher.",
+        "More iron filings collected at the ends of the magnet than at its middle.", "The magnetic effect of the magnet is stronger at its ends than at its middle.", "If the magnet is heated, the amount of iron filings it can attract decreases.",
+        "At noon the shadow of the stick was shorter than in the morning.", "At noon the Sun is higher in the sky than in the morning.", "If the stick is made twice as long, its shadow at the same time of day becomes twice as long."],
+      de: ["Die Wassertemperatur in der schwarzen Flasche stieg in 20 Minuten um 9 °C.", "Die schwarze Flasche hat mehr Sonnenlicht absorbiert als die weiße.", "Je dunkler die Flasche, desto stärker steigt die Wassertemperatur.",
+        "Das Pendel schwang in 14 Sekunden 10-mal vollständig hin und her.", "Die Schwingungen werden wegen des Luftwiderstands immer kleiner.", "Wird der Faden des Pendels verlängert, dauert eine volle Schwingung länger.",
+        "An der Außenseite des Glases bildeten sich kleine Wassertröpfchen.", "Die Tröpfchen entstanden, weil Wasserdampf aus der Luft an der kalten Oberfläche kondensierte.", "Je kälter das Wasser im Glas, desto mehr Tröpfchen bilden sich außen.",
+        "Der aus 1 m Höhe fallen gelassene Ball sprang 65 cm hoch zurück.", "Beim Aufprall hat der Ball einen Teil seiner Energie in Wärme und Schall umgewandelt.", "Wird der Luftdruck im Ball erhöht, springt der Ball höher.",
+        "An den Enden des Magneten sammelten sich mehr Eisenfeilspäne als in der Mitte.", "Die magnetische Wirkung des Magneten ist an den Enden stärker als in der Mitte.", "Wird der Magnet erhitzt, zieht er weniger Eisenfeilspäne an.",
+        "Mittags war der Schatten des Stabes kürzer als am Morgen.", "Mittags steht die Sonne höher am Himmel als am Morgen.", "Wird der Stab doppelt so lang, wird sein Schatten zur gleichen Tageszeit doppelt so lang."],
+    },
+  };
+  const gcClaim = {
+    tr: (j) => flat(`c${j}`, [`{if:s${j}|bir gözlemdir|bir çıkarımdır}`, `{if:s${j}|bir çıkarımdır|bir gözlemdir}`, `{if:s${j}|bir hipotezdir|bir teoridir}`]),
+    en: (j) => flat(`c${j}`, [`{if:s${j}|an observation|an inference}`, `{if:s${j}|an inference|an observation}`, `{if:s${j}|a hypothesis|a theory}`]),
+    de: (j) => flat(`c${j}`, [`{if:s${j}|eine Beobachtung|eine Schlussfolgerung}`, `{if:s${j}|eine Schlussfolgerung|eine Beobachtung}`, `{if:s${j}|eine Hypothese|eine Theorie}`]),
+  };
+  const gcStmt = (j) => ({
+    text: T("“" + flat(`k${j}`, GC.s.tr) + "” cümlesi " + gcClaim.tr(j) + ".",
+      "The sentence “" + flat(`k${j}`, GC.s.en) + "” is " + gcClaim.en(j) + ".",
+      "Der Satz „" + flat(`k${j}`, GC.s.de) + "“ ist " + gcClaim.de(j) + "."),
+    truth: `s${j}`,
+  });
+  add({
+    id: "fiz9-bilim-gozlem-cikarim-hipotez-yargi", level: 2,
+    vars: {
+      sc: { min: 1, max: 6 },
+      p: { min: 1, max: 6 },
+      c1: "pick(p, 1, 1, 2, 2, 3, 3)", c2: "pick(p, 2, 3, 1, 3, 1, 2)", c3: "pick(p, 3, 2, 3, 1, 2, 1)",
+      k1: "(sc - 1) * 3 + c1", k2: "(sc - 1) * 3 + c2", k3: "(sc - 1) * 3 + c3",
+      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+      y1: "if(c1 == 3, 1, 1 - s1)", y2: "if(c2 == 3, 1, 1 - s2)", y3: "if(c3 == 3, 1, 1 - s3)",
+    },
+    statements: [gcStmt(1), gcStmt(2), gcStmt(3)],
+    lures: [["y1", "y2", "y3"]],
+    text: T(
+      "Bir öğrenci, " + flat("sc", GC.ctx.tr) + " ve defterine aşağıdaki cümleleri yazıyor. Bu cümlelerle ilgili,",
+      "A student " + flat("sc", GC.ctx.en) + " and writes the following sentences in her notebook. Consider these statements about the sentences.",
+      "Eine Schülerin " + flat("sc", GC.ctx.de) + " und schreibt die folgenden Sätze in ihr Heft. Zu diesen Sätzen:",
+    ),
+  });
+
+  // ---------- 8) Kesinlik ya da doğruluk sıralaması (sıralama) ----------
+  // Her öğrencinin 4 ölçümü: g0 + (o + w·e)/10 g, e ∈ {−1, 0, 1} (ortalaması 0, en büyük − en küçük = 2w/10).
+  // Kesinlik: ölçümlerin birbirine yakınlığı (yayılım küçükse yüksek); doğruluk: ortalamanın gerçek değere yakınlığı.
+  // Yanılgılar: kesinlik ile doğruluğu karıştırmak; yayılımı büyük olanı daha kesin sanmak.
+  const E = [
+    ["-1", "0", "1", "-1", "0", "1"],
+    ["1", "-1", "0", "1", "1", "-1"],
+    ["0", "1", "0", "1", "-1", "-1"],
+    ["0", "0", "-1", "-1", "0", "1"],
+  ];
+  const ev = {};
+  for (const X of ["K", "L", "M"]) for (let i = 0; i < 4; i++) ev[X + (i + 1)] = `g0 + (o${X} + w${X} * pick(p${X}, ${E[i].join(", ")})) / 10`;
+  const notInt = [];
+  for (const X of ["K", "L", "M"]) for (let i = 0; i < 4; i++) notInt.push(`(o${X} + w${X} * pick(p${X}, ${E[i].join(", ")})) % 10 != 0`);
+  add({
+    id: "fiz9-bilim-kesinlik-dogruluk-siralama", level: 2,
+    vars: {
+      q: { values: [1, 2] },                               // 1: kesinlik, 2: doğruluk
+      g0: { values: [20, 50, 100, 200, 500] },
+      wK: { min: 1, max: 6 }, wL: { min: 1, max: 6 }, wM: { min: 1, max: 6 },
+      oK: { min: -9, max: 9 }, oL: { min: -9, max: 9 }, oM: { min: -9, max: 9 },
+      pK: { min: 1, max: 6 }, pL: { min: 1, max: 6 }, pM: { min: 1, max: 6 },
+      ...ev,
+    },
+    where: ["wK != wL", "wL != wM", "wK != wM", "abs(oK) != abs(oL)", "abs(oL) != abs(oM)", "abs(oK) != abs(oM)", ...notInt],
+    items: { K: "if(q == 1, -wK, -abs(oK))", L: "if(q == 1, -wL, -abs(oL))", M: "if(q == 1, -wM, -abs(oM))" },
+    lures: [
+      { K: "if(q == 1, -abs(oK), -wK)", L: "if(q == 1, -abs(oL), -wL)", M: "if(q == 1, -abs(oM), -wM)" },
+      { K: "if(q == 1, wK, abs(oK))", L: "if(q == 1, wL, abs(oL))", M: "if(q == 1, wM, abs(oM))" },
+    ],
+    text: T(
+      "Kütlesi tam olarak {g0} g olan bir ayar kütlesi, üç öğrenci tarafından farklı terazilerle dörder kez tartılıyor. Ölçüm sonuçları gram cinsinden şöyledir: K öğrencisi: {K1}; {K2}; {K3}; {K4} — L öğrencisi: {L1}; {L2}; {L3}; {L4} — M öğrencisi: {M1}; {M2}; {M3}; {M4}. Buna göre öğrencilerin ölçümlerinin {if:q == 1|kesinliklerinin|doğruluklarının} büyükten küçüğe doğru sıralanışı nasıldır?",
+      "A reference mass of exactly {g0} g is weighed four times by each of three students using different balances. The results in grams are: student K: {K1}; {K2}; {K3}; {K4} — student L: {L1}; {L2}; {L3}; {L4} — student M: {M1}; {M2}; {M3}; {M4}. How do the students' measurements rank by {if:q == 1|precision|accuracy}, from highest to lowest?",
+      "Ein Wägestück von genau {g0} g wird von drei Schülern mit verschiedenen Waagen je viermal gewogen. Die Ergebnisse in Gramm: Schüler K: {K1}; {K2}; {K3}; {K4} — Schüler L: {L1}; {L2}; {L3}; {L4} — Schüler M: {M1}; {M2}; {M3}; {M4}. Wie lautet die Reihenfolge der Messungen nach ihrer {if:q == 1|Präzision|Richtigkeit}, von der höchsten zur niedrigsten?",
+    ),
+  });
+
+  // ---------- 9) SI birimine çevirince sayısal değer (artar / azalır / değişmez, FİZ.9.2.1) ----------
+  // Birim büyüdükçe sayı küçülür (ör. g → kg), küçüldükçe sayı büyür (ör. km → m); zaten SI birimindeyse değişmez.
+  // Yanılgı: "SI birimi daha büyük/küçük olduğu için sayı da öyle değişir" ya da birimin büyüklüğüyle sayıyı aynı yönde düşünmek.
+  const SU = {
+    tr: ["km", "cm", "g", "dk", "sa", "km/sa", "g/cm³", "cm²", "L", "ms", "kPa", "°C", "N", "kg", "mA", "ton", "mm", "m/s", "J", "dm"],
+    en: ["km", "cm", "g", "min", "h", "km/h", "g/cm³", "cm²", "L", "ms", "kPa", "°C", "N", "kg", "mA", "t", "mm", "m/s", "J", "dm"],
+    si: ["m", "m", "kg", "s", "s", "m/s", "kg/m³", "m²", "m³", "s", "Pa", "K", "N", "kg", "A", "kg", "m", "m/s", "J", "m"],
+  };
+  const SF = "1000, 0.01, 0.001, 60, 3600, 1 / 3.6, 1000, 0.0001, 0.001, 0.001, 1000, 1, 1, 1, 0.001, 1000, 0.001, 1, 1, 0.1";
+  const SV = [[2.5, 4, 12, 0.8], [45, 120, 8, 250], [350, 20, 1500, 75], [3, 15, 2.5, 40], [2, 0.5, 1.5, 6], [36, 72, 90, 54],
+    [2.7, 1.2, 7.8, 0.9], [50, 400, 25, 1200], [5, 20, 1.5, 200], [250, 40, 800, 15], [101, 3, 250, 12], [25, 100, 37, 4],
+    [15, 400, 2.5, 60], [3, 0.25, 70, 12], [20, 150, 5, 500], [2, 1.5, 12, 0.8], [35, 2, 120, 8], [12, 3.5, 25, 340],
+    [500, 12, 3600, 45], [15, 4, 120, 35]];
+  const nOf = (u, a) => `pick(${u}, ${SV.map((r) => `pick(${a}, ${r.join(", ")})`).join(", ")})`;
+  const siOf = (u, n) => `if(${u} == 12, ${n} + 273, ${n} * pick(${u}, ${SF}))`;
+  const uTxt = (u, lang) => flat(u, SU[lang === "tr" ? "tr" : "en"]);
+  add({
+    id: "fiz9-bilim-si-cevirme-sayi-degisim", level: 1,
+    vars: {
+      uK: { min: 1, max: 20 }, uL: { min: 1, max: 20 }, uM: { min: 1, max: 20 },
+      aK: { min: 1, max: 4 }, aL: { min: 1, max: 4 }, aM: { min: 1, max: 4 },
+      nK: nOf("uK", "aK"), nL: nOf("uL", "aL"), nM: nOf("uM", "aM"),
+      sK: siOf("uK", "nK"), sL: siOf("uL", "nL"), sM: siOf("uM", "nM"),
+    },
+    where: ["uK != uL", "uL != uM", "uK != uM"],
+    changes: [
+      { label: T("K'nin sayısal değeri", "Number for K", "Zahlenwert von K"), before: "nK", after: "sK" },
+      { label: T("L'nin sayısal değeri", "Number for L", "Zahlenwert von L"), before: "nL", after: "sL" },
+      { label: T("M'nin sayısal değeri", "Number for M", "Zahlenwert von M"), before: "nM", after: "sM" },
+    ],
+    text: T(
+      "Bir öğrenci deney defterine üç ölçüm sonucunu K = {nK} " + uTxt("uK", "tr") + ", L = {nL} " + uTxt("uL", "tr") + " ve M = {nM} " + uTxt("uM", "tr") + " biçiminde yazmıştır. Öğretmeni, bu değerlerin her birini SI birim sistemindeki birimiyle (ör. uzunluğu metreyle, kütleyi kilogramla) yeniden yazmasını istiyor. Değerler SI birimleriyle yazıldığında K, L ve M'nin sayısal değerleri (birimin önündeki sayılar) ilk yazılan sayılara göre nasıl değişir?",
+      "A student has written three measurement results in her lab notebook as K = {nK} " + uTxt("uK", "en") + ", L = {nL} " + uTxt("uL", "en") + " and M = {nM} " + uTxt("uM", "en") + ". Her teacher asks her to rewrite each value in its SI unit (e.g. length in metres, mass in kilograms). When the values are written in SI units, how do the numbers for K, L and M (the numbers in front of the units) change compared with the numbers first written?",
+      "Eine Schülerin hat drei Messergebnisse in ihr Versuchsheft geschrieben: K = {nK} " + uTxt("uK", "de") + ", L = {nL} " + uTxt("uL", "de") + " und M = {nM} " + uTxt("uM", "de") + ". Ihre Lehrerin bittet sie, jeden Wert in seiner SI-Einheit anzugeben (z. B. Längen in Metern, Massen in Kilogramm). Wie ändern sich die Zahlenwerte von K, L und M (die Zahlen vor den Einheiten) gegenüber den zuerst notierten Zahlen, wenn die Werte in SI-Einheiten geschrieben werden?",
+    ),
+  });
+
+  // ---------- 10) Yazılı: akvaryumun hacmi, dolma süresi ve boyut analizi (MEB yazılı biçimi, FİZ.9.2.1) ----------
+  QB.add({
+    id: "yazili-bilim-akvaryum-boyut-analizi",
+    subject: "fizik", topic: "bilim", grade: 9, level: 3,
+    outcome: "FİZ.9.2.1",
+    skills: ["hesap", "gerekce"],
+    vars: {
+      a: { values: [60, 70, 80, 90, 100, 120] },
+      b: { values: [30, 35, 40, 45, 50] },
+      h: { values: [35, 40, 45, 50, 60] },
+      q: { values: [8, 10, 12, 15, 16, 20] },
+      wf: { values: [1, 2] },
+      V: "a * b * h / 1000",                               // L
+      Vm: "a * b * h / 1000000",                           // m³
+      tt: "V / q",                                          // dk
+      wr: "if(wf == 1, V * q, q / V)",
+    },
+    where: ["b < a", "h <= a"],
+    text: T(
+      "Bir öğrenci yeni aldığı dikdörtgenler prizması biçimli akvaryumu dolduracaktır. Akvaryumun iç ölçülerini şerit metreyle ölçerek uzunluğunu {a} cm, genişliğini {b} cm ve yüksekliğini {h} cm buluyor. Akvaryumu, her dakika {q} L su akıtan bir hortumla tamamen dolduruyor. Buna göre aşağıdaki soruları cevaplayınız.",
+      "A student is going to fill a new aquarium shaped like a rectangular box. Measuring its inside dimensions with a tape measure, she finds a length of {a} cm, a width of {b} cm and a height of {h} cm. She fills the aquarium completely with a hose that delivers {q} L of water per minute. Answer the following questions.",
+      "Eine Schülerin will ihr neues quaderförmiges Aquarium füllen. Mit einem Maßband misst sie die Innenmaße: Länge {a} cm, Breite {b} cm, Höhe {h} cm. Sie füllt das Aquarium vollständig mit einem Schlauch, aus dem pro Minute {q} L Wasser fließen. Beantworte die folgenden Fragen.",
+    ),
+    parts: [
+      {
+        kind: "number", points: 2, answer: "V", decimals: 2, unit: "L",
+        text: T("Akvaryumun iç hacmi kaç litredir? (1 L = 1 dm³ = 1000 cm³)", "What is the inside volume of the aquarium in litres? (1 L = 1 dm³ = 1000 cm³)", "Wie groß ist das Innenvolumen des Aquariums in Litern? (1 L = 1 dm³ = 1000 cm³)"),
+        partial: [{ points: 1, text: T("Hacmi cm³ cinsinden doğru bulur.", "Finds the volume in cm³ correctly.", "Bestimmt das Volumen in cm³ richtig.") }],
+        solution: T("V = {a} · {b} · {h} = {=a*b*h} cm³. 1 L = 1000 cm³ olduğundan V = {=a*b*h} / 1000 = {V:2} L.",
+          "V = {a} · {b} · {h} = {=a*b*h} cm³. Since 1 L = 1000 cm³, V = {=a*b*h} / 1000 = {V:2} L.",
+          "V = {a} · {b} · {h} = {=a*b*h} cm³. Wegen 1 L = 1000 cm³ ist V = {=a*b*h} / 1000 = {V:2} L."),
+      },
+      {
+        kind: "number", points: 2, answer: "Vm", decimals: 5, unit: "m³",
+        text: T("Akvaryumun iç hacmini SI birimi olan m³ cinsinden yazınız.", "Write the inside volume of the aquarium in the SI unit m³.", "Gib das Innenvolumen des Aquariums in der SI-Einheit m³ an."),
+        partial: [{ points: 1, text: T("1 m³ = 1000 L (ya da 1 m = 100 cm → 1 m³ = 10⁶ cm³) dönüşümünü doğru kurar.", "Sets up the conversion 1 m³ = 1000 L (or 1 m = 100 cm → 1 m³ = 10⁶ cm³) correctly.", "Stellt die Umrechnung 1 m³ = 1000 L (oder 1 m = 100 cm → 1 m³ = 10⁶ cm³) richtig auf.") }],
+        solution: T("1 m = 100 cm olduğundan 1 m³ = 100³ cm³ = 1.000.000 cm³ = 1000 L. V = {V:2} L / 1000 = {Vm:5} m³.",
+          "Since 1 m = 100 cm, 1 m³ = 100³ cm³ = 1,000,000 cm³ = 1000 L. V = {V:2} L / 1000 = {Vm:5} m³.",
+          "Wegen 1 m = 100 cm ist 1 m³ = 100³ cm³ = 1.000.000 cm³ = 1000 L. V = {V:2} L / 1000 = {Vm:5} m³."),
+      },
+      {
+        kind: "number", points: 2, answer: "tt", decimals: 1, unit: T("dk", "min", "min"),
+        text: T("Akvaryum kaç dakikada dolar?", "How many minutes does it take to fill the aquarium?", "Wie viele Minuten dauert es, das Aquarium zu füllen?"),
+        partial: [{ points: 1, text: T("Süreyi hacim / debi (t = V / q) olarak kurar.", "Sets up the time as volume / flow rate (t = V / q).", "Setzt die Zeit als Volumen / Volumenstrom an (t = V / q).") }],
+        solution: T("t = V / q = {V:2} L / ({q} L/dk) ≈ {tt:1} dk. (Birimler: L / (L/dk) = dk.)",
+          "t = V / q = {V:2} L / ({q} L/min) ≈ {tt:1} min. (Units: L / (L/min) = min.)",
+          "t = V / q = {V:2} L / ({q} L/min) ≈ {tt:1} min. (Einheiten: L / (L/min) = min.)"),
+      },
+      {
+        kind: "select", points: 2,
+        text: T("Öğrencinin arkadaşı dolma süresini {if:wf == 1|t = V · q|t = q / V} bağıntısıyla hesaplamayı öneriyor (V: hacim, L; q: hortumun debisi, L/dk). Bu bağıntının sağ tarafının birimi nedir?",
+          "The student's friend suggests calculating the filling time with {if:wf == 1|t = V · q|t = q / V} (V: volume in L; q: flow rate of the hose in L/min). What is the unit of the right-hand side of this relation?",
+          "Ein Freund der Schülerin schlägt vor, die Füllzeit mit {if:wf == 1|t = V · q|t = q / V} zu berechnen (V: Volumen in L; q: Volumenstrom des Schlauches in L/min). Welche Einheit hat die rechte Seite dieser Beziehung?"),
+        options: [T("L²/dk", "L²/min", "L²/min"), T("1/dk", "1/min", "1/min"), T("dk", "min", "min"), T("L", "L", "L")],
+        answer: "wf",
+        solution: T("{if:wf == 1|V · q → L · (L/dk) = L²/dk.|q / V → (L/dk) / L = 1/dk.} Bu birim zaman birimi (dk) değildir; bağıntı boyutça tutarsızdır, dolayısıyla yanlıştır.",
+          "{if:wf == 1|V · q → L · (L/min) = L²/min.|q / V → (L/min) / L = 1/min.} This is not a unit of time (min); the relation is dimensionally inconsistent and therefore wrong.",
+          "{if:wf == 1|V · q → L · (L/min) = L²/min.|q / V → (L/min) / L = 1/min.} Das ist keine Zeiteinheit (min); die Beziehung ist dimensionsmäßig nicht stimmig und daher falsch."),
+      },
+      {
+        kind: "text", points: 3,
+        text: T("Arkadaşının bağıntısının neden yanlış olduğunu boyut analiziyle açıklayınız ve doğru bağıntıyı birimleriyle gösteriniz. Boyut analizinin bir bağıntının doğru olduğunu kesin olarak gösterip gösteremeyeceğini de belirtiniz.",
+          "Use dimensional analysis to explain why the friend's relation is wrong and show the correct relation with its units. Also state whether dimensional analysis can prove that a relation is correct.",
+          "Erkläre mit einer Dimensionsanalyse, warum die Beziehung des Freundes falsch ist, und zeige die richtige Beziehung mit ihren Einheiten. Gib außerdem an, ob eine Dimensionsanalyse beweisen kann, dass eine Beziehung richtig ist."),
+        model: T("Bir bağıntının iki tarafının birimi aynı olmalıdır. Sol taraf zamandır (dk), sağ taraf ise {if:wf == 1|L · (L/dk) = L²/dk|(L/dk) / L = 1/dk} olur; birimler eşit olmadığından bağıntı yanlıştır. Doğru bağıntı t = V / q'dur: L / (L/dk) = dk, yani t = {V:2} / {q} ≈ {tt:1} dk. Boyut analizi ancak yanlış bir bağıntıyı ayıklayabilir; birimleri tutan bir bağıntı yine de yanlış olabilir (ör. t = 2V / q da dk birimini verir), sayısal katsayıları boyut analizi gösteremez.",
+          "Both sides of a relation must have the same unit. The left side is a time (min), while the right side is {if:wf == 1|L · (L/min) = L²/min|(L/min) / L = 1/min}; the units differ, so the relation is wrong. The correct relation is t = V / q: L / (L/min) = min, so t = {V:2} / {q} ≈ {tt:1} min. Dimensional analysis can only rule out wrong relations; a relation whose units match may still be wrong (e.g. t = 2V / q also gives minutes), and it cannot reveal numerical factors.",
+          "Beide Seiten einer Beziehung müssen dieselbe Einheit haben. Links steht eine Zeit (min), rechts {if:wf == 1|L · (L/min) = L²/min|(L/min) / L = 1/min}; die Einheiten sind verschieden, also ist die Beziehung falsch. Richtig ist t = V / q: L / (L/min) = min, also t = {V:2} / {q} ≈ {tt:1} min. Eine Dimensionsanalyse kann nur falsche Beziehungen ausschließen; eine Beziehung mit passenden Einheiten kann trotzdem falsch sein (z. B. liefert auch t = 2V / q Minuten), Zahlenfaktoren erkennt sie nicht."),
+        rubric: [
+          { points: 1, text: T("Sağ tarafın biriminin zaman birimi olmadığını birimleri yazarak gösterir.", "Shows, by writing the units, that the right-hand side does not have a unit of time.", "Zeigt durch Angabe der Einheiten, dass die rechte Seite keine Zeiteinheit hat.") },
+          { points: 1, text: T("Doğru bağıntıyı t = V / q olarak yazar ve birimini dk olarak gösterir.", "Writes the correct relation t = V / q and shows that its unit is minutes.", "Schreibt die richtige Beziehung t = V / q und zeigt, dass ihre Einheit Minuten ist.") },
+          { points: 1, text: T("Boyut analizinin yalnız yanlış bağıntıyı ayıklayabileceğini, sayısal katsayıları gösteremeyeceğini belirtir.", "States that dimensional analysis can only rule out wrong relations and cannot reveal numerical factors.", "Gibt an, dass eine Dimensionsanalyse nur falsche Beziehungen ausschließen und keine Zahlenfaktoren liefern kann.") },
+        ],
+      },
+    ],
+  });
+
+  // ---------- adım adım çözümler ----------
+  const gcCat = {
+    tr: (j) => flat(`c${j}`, ["gözlemdir (duyularla ya da ölçüm aletiyle doğrudan elde edilen bilgi)", "çıkarımdır (gözleme dayanan yorum ya da açıklama)", "hipotezdir (değişkenler arasındaki ilişki için sınanabilir bir öneri; henüz sınanmadığı için teori değildir)"]),
+    en: (j) => flat(`c${j}`, ["an observation (information obtained directly with the senses or a measuring instrument)", "an inference (an interpretation or explanation based on observations)", "a hypothesis (a testable proposal about a relation between variables; it has not been tested, so it is not a theory)"]),
+    de: (j) => flat(`c${j}`, ["eine Beobachtung (direkt mit den Sinnen oder einem Messgerät gewonnene Information)", "eine Schlussfolgerung (eine auf Beobachtungen beruhende Deutung oder Erklärung)", "eine Hypothese (ein überprüfbarer Vorschlag über einen Zusammenhang zwischen Variablen; noch nicht geprüft, also keine Theorie)"]),
+  };
+  const ROM = ["I", "II", "III"];
+  const uSI = (u) => flat(u, SU.si);
+  const chgWord = {
+    tr: (u, n, s) => `{if:${s} > ${n}|artar|{if:${s} < ${n}|azalır|değişmez}}`,
+    en: (u, n, s) => `{if:${s} > ${n}|increases|{if:${s} < ${n}|decreases|stays the same}}`,
+    de: (u, n, s) => `{if:${s} > ${n}|wird größer|{if:${s} < ${n}|wird kleiner|bleibt gleich}}`,
+  };
+  const chgLine = (lang, X) => `${X} = {n${X}} ${uTxt("u" + X, lang)} = {s${X}} ${uSI("u" + X)} → ` + chgWord[lang]("u" + X, "n" + X, "s" + X) + ".";
+  const meas = (X) => `{${X}1}; {${X}2}; {${X}3}; {${X}4}`;
+  QB.solve({
+    "fiz9-bilim-damlayan-musluk-litre": {
+      tr: [
+        "Süre: {gun} gün = {gun} · 24 · 3600 s = {=gun*86400} s.",
+        "Damla sayısı: {=gun*86400} s / {t} s = {=gun*86400/t} damla.",
+        "Toplam hacim: {=gun*86400/t} · {vd} mm³ = {=gun*86400/t*vd} mm³.",
+        "1 L = 1 dm³ ve 1 dm = 100 mm olduğundan 1 L = 100³ mm³ = 1.000.000 mm³. Boşa akan su: {=gun*86400/t*vd} / 1.000.000 = {L:2} L.",
+        "(Sık hatalar: mm³'ü 1000'e bölmek — bu mL verir; günü 3600 s ya da 1440 s almak; süreyle bölmek yerine çarpmak.)",
+      ],
+      en: [
+        "Time: {gun} days = {gun} · 24 · 3600 s = {=gun*86400} s.",
+        "Number of drops: {=gun*86400} s / {t} s = {=gun*86400/t} drops.",
+        "Total volume: {=gun*86400/t} · {vd} mm³ = {=gun*86400/t*vd} mm³.",
+        "1 L = 1 dm³ and 1 dm = 100 mm, so 1 L = 100³ mm³ = 1,000,000 mm³. Water wasted: {=gun*86400/t*vd} / 1,000,000 = {L:2} L.",
+        "(Common mistakes: dividing mm³ by 1000 — that gives mL; taking a day as 3600 s or 1440 s; multiplying by the interval instead of dividing.)",
+      ],
+      de: [
+        "Zeit: {gun} Tage = {gun} · 24 · 3600 s = {=gun*86400} s.",
+        "Anzahl der Tropfen: {=gun*86400} s / {t} s = {=gun*86400/t} Tropfen.",
+        "Gesamtvolumen: {=gun*86400/t} · {vd} mm³ = {=gun*86400/t*vd} mm³.",
+        "1 L = 1 dm³ und 1 dm = 100 mm, also 1 L = 100³ mm³ = 1.000.000 mm³. Verlorenes Wasser: {=gun*86400/t*vd} / 1.000.000 = {L:2} L.",
+        "(Häufige Fehler: mm³ durch 1000 teilen — das ergibt mL; einen Tag als 3600 s oder 1440 s rechnen; mit dem Zeitabstand multiplizieren statt zu teilen.)",
+      ],
+    },
+    "fiz9-bilim-belirsizlik-alan-araligi": {
+      tr: [
+        "Uzun kenar {=a-da} cm ile {=a+da} cm, kısa kenar {=b-db} cm ile {=b+db} cm arasındadır.",
+        "En büyük alan: ({=a+da}) · ({=b+db}) = {=(a+da)*(b+db):4} cm². En küçük alan: ({=a-da}) · ({=b-db}) = {=(a-da)*(b-db):4} cm².",
+        "Fark: {=(a+da)*(b+db):4} − {=(a-da)*(b-db):4} = {W:2} cm². (Kısa yol: 2 · (a · Δb + b · Δa) = 2 · ({a} · {db} + {b} · {da}) = {W:2} cm².)",
+        "(Sık hatalar: yalnız ± değerini (yarı genişliği, {=a*db+b*da:2} cm²) almak; yalnız belirsizlikleri toplamak; en büyük alandan ölçülen alanı çıkarmak.)",
+      ],
+      en: [
+        "The long side lies between {=a-da} cm and {=a+da} cm, the short side between {=b-db} cm and {=b+db} cm.",
+        "Largest area: ({=a+da}) · ({=b+db}) = {=(a+da)*(b+db):4} cm². Smallest area: ({=a-da}) · ({=b-db}) = {=(a-da)*(b-db):4} cm².",
+        "Difference: {=(a+da)*(b+db):4} − {=(a-da)*(b-db):4} = {W:2} cm². (Shortcut: 2 · (a · Δb + b · Δa) = 2 · ({a} · {db} + {b} · {da}) = {W:2} cm².)",
+        "(Common mistakes: taking only the ± value (half the range, {=a*db+b*da:2} cm²); just adding the uncertainties; subtracting the measured area from the largest area.)",
+      ],
+      de: [
+        "Die lange Seite liegt zwischen {=a-da} cm und {=a+da} cm, die kurze zwischen {=b-db} cm und {=b+db} cm.",
+        "Größte Fläche: ({=a+da}) · ({=b+db}) = {=(a+da)*(b+db):4} cm². Kleinste Fläche: ({=a-da}) · ({=b-db}) = {=(a-da)*(b-db):4} cm².",
+        "Unterschied: {=(a+da)*(b+db):4} − {=(a-da)*(b-db):4} = {W:2} cm². (Kurzweg: 2 · (a · Δb + b · Δa) = 2 · ({a} · {db} + {b} · {da}) = {W:2} cm².)",
+        "(Häufige Fehler: nur den ±-Wert (halbe Spanne, {=a*db+b*da:2} cm²) nehmen; nur die Unsicherheiten addieren; die gemessene Fläche von der größten abziehen.)",
+      ],
+    },
+    "fiz9-bilim-anlamli-basamak-surat": {
+      tr: [
+        "Anlamlı basamaklar: x = {x} m → 4 anlamlı basamak; t = {t} s → {k} anlamlı basamak.",
+        "Hesap makinesiyle: v = x / t = {x} / {t} = {v:6}… m/s.",
+        "Çarpma ve bölmede sonuç, en az anlamlı basamaklı veri kadar ({k}) anlamlı basamakla yazılır: v ≈ {A:6} m/s.",
+        "(Sık hatalar: tüm basamakları yazmak; daha hassas ölçümün basamak sayısını (4) kullanmak; bir basamak eksik ya da fazla yuvarlamak.)",
+      ],
+      en: [
+        "Significant figures: x = {x} m → 4 significant figures; t = {t} s → {k} significant figures.",
+        "With a calculator: v = x / t = {x} / {t} = {v:6}… m/s.",
+        "In multiplication and division the result gets as many significant figures as the least precise datum ({k}): v ≈ {A:6} m/s.",
+        "(Common mistakes: writing all calculator digits; using the number of figures of the more precise measurement (4); rounding to one figure too few or too many.)",
+      ],
+      de: [
+        "Signifikante Stellen: x = {x} m → 4 signifikante Stellen; t = {t} s → {k} signifikante Stellen.",
+        "Mit dem Taschenrechner: v = x / t = {x} / {t} = {v:6}… m/s.",
+        "Beim Multiplizieren und Dividieren hat das Ergebnis so viele signifikante Stellen wie der ungenaueste Wert ({k}): v ≈ {A:6} m/s.",
+        "(Häufige Fehler: alle Ziffern des Taschenrechners angeben; die Stellenzahl der genaueren Messung (4) verwenden; eine Stelle zu wenig oder zu viel runden.)",
+      ],
+    },
+    "fiz9-bilim-kumpas-verniyer-okuma": {
+      tr: [
+        "Duyarlık: {N} verniyer bölmesi {=N-1} mm'yi kapladığından bir verniyer bölmesi {=N-1}/{N} mm'dir; ana cetvelin 1 mm'lik bölmesinden 1/{N} = {=1/N} mm kısadır.",
+        "Ana cetvel okuması: verniyerin sıfır çizgisinin solundaki son mm çizgisi {M} mm'dir ({=M/10} cm).",
+        "Verniyer okuması: ok ile gösterilen {k}. çizgi çakışıyor → {k} · {=1/N} = {=k/N} mm.",
+        "Çap = {M} + {=k/N} = {R:2} mm.",
+        "(Sık hatalar: verniyeri okumamak; çakışan çizginin ana cetveldeki değerini okumak; sıfır çizgisinin sağındaki mm çizgisini almak; duyarlığı yanlış almak.)",
+      ],
+      en: [
+        "Least count: {N} vernier divisions span {=N-1} mm, so one vernier division is {=N-1}/{N} mm, i.e. 1/{N} = {=1/N} mm shorter than a 1 mm division of the main scale.",
+        "Main-scale reading: the last mm line to the left of the vernier zero is {M} mm ({=M/10} cm).",
+        "Vernier reading: line number {k} (arrow) lines up → {k} · {=1/N} = {=k/N} mm.",
+        "Diameter = {M} + {=k/N} = {R:2} mm.",
+        "(Common mistakes: ignoring the vernier; reading the main-scale value at the coinciding line; taking the mm line to the right of the zero; using the wrong least count.)",
+      ],
+      de: [
+        "Ablesegenauigkeit: {N} Noniusteile überdecken {=N-1} mm, ein Noniusteil ist also {=N-1}/{N} mm lang, d. h. 1/{N} = {=1/N} mm kürzer als ein 1-mm-Teil der Hauptskala.",
+        "Hauptskala: Der letzte mm-Strich links vom Nonius-Nullstrich liegt bei {M} mm ({=M/10} cm).",
+        "Nonius: Der {k}. Strich (Pfeil) stimmt überein → {k} · {=1/N} = {=k/N} mm.",
+        "Durchmesser = {M} + {=k/N} = {R:2} mm.",
+        "(Häufige Fehler: den Nonius nicht ablesen; den Hauptskalenwert am übereinstimmenden Strich ablesen; den mm-Strich rechts vom Nullstrich nehmen; die Ablesegenauigkeit falsch ansetzen.)",
+      ],
+    },
+    "fiz9-bilim-tel-kutle-grafik-egim": {
+      tr: [
+        "Grafiğin L = 0'daki değeri kabın kütlesidir: {m0} g. Bu değer tel kütlesine dahil edilmez.",
+        "Eğim = Δm / ΔL = ({m1} − {m0}) g / ({Lx} − 0) cm = {=m1-m0} / {Lx} = {lam} g/cm. Bu, telin 1 cm'sinin kütlesidir.",
+        "1 m = 100 cm olduğundan telin 1 m'sinin kütlesi {lam} · 100 = {A:2} g, yani {A:2} g/m.",
+        "(Sık hatalar: g/cm değerini dönüştürmemek; cm → m için 10 ya da 1000 ile çarpmak; kabın kütlesini çıkarmadan m / L oranını almak: {m1} / {Lx} · 100 = {=m1/Lx*100:2} g/m.)",
+      ],
+      en: [
+        "The value of the graph at L = 0 is the mass of the container: {m0} g. It does not belong to the wire.",
+        "Slope = Δm / ΔL = ({m1} − {m0}) g / ({Lx} − 0) cm = {=m1-m0} / {Lx} = {lam} g/cm. This is the mass of 1 cm of wire.",
+        "Since 1 m = 100 cm, 1 m of wire has a mass of {lam} · 100 = {A:2} g, i.e. {A:2} g/m.",
+        "(Common mistakes: not converting the g/cm value; multiplying by 10 or 1000 for cm → m; taking m / L without removing the container: {m1} / {Lx} · 100 = {=m1/Lx*100:2} g/m.)",
+      ],
+      de: [
+        "Der Wert bei L = 0 ist die Masse des Behälters: {m0} g. Er gehört nicht zum Draht.",
+        "Steigung = Δm / ΔL = ({m1} − {m0}) g / ({Lx} − 0) cm = {=m1-m0} / {Lx} = {lam} g/cm. Das ist die Masse von 1 cm Draht.",
+        "Wegen 1 m = 100 cm hat 1 m Draht die Masse {lam} · 100 = {A:2} g, also {A:2} g/m.",
+        "(Häufige Fehler: den g/cm-Wert nicht umrechnen; für cm → m mit 10 oder 1000 multiplizieren; m / L ohne Abzug des Behälters bilden: {m1} / {Lx} · 100 = {=m1/Lx*100:2} g/m.)",
+      ],
+    },
+    "fiz9-bilim-boyut-analizi-yargi": {
+      tr: [
+        "I. " + flat("q1", BQwhy.tr) + ". Yargıdaki ifade {if:s1|bununla aynıdır → I doğru|bundan farklıdır → I yanlış}.",
+        "II. Sol taraf: " + flat("q2", EQU.map((e) => e[0])) + "; sağ taraf: " + flat("q2", EQU.map((e) => e[1])) + " → bağıntı {if:t2|boyutça tutarlıdır → II doğru|boyutça tutarsızdır → II yanlış}. (½ ve 2 gibi sayıların birimi yoktur.)",
+        "III. " + flat("q3", B3why.tr),
+      ],
+      en: [
+        "I. " + flat("q1", BQwhy.en) + ". The expression in the statement {if:s1|is the same → I is true|is different → I is false}.",
+        "II. Left side: " + flat("q2", EQU.map((e) => e[0])) + "; right side: " + flat("q2", EQU.map((e) => e[1])) + " → the relation is {if:t2|dimensionally consistent → II is true|dimensionally inconsistent → II is false}. (Numbers such as ½ and 2 have no unit.)",
+        "III. " + flat("q3", B3why.en),
+      ],
+      de: [
+        "I. " + flat("q1", BQwhy.de) + ". Der Ausdruck in der Aussage {if:s1|stimmt damit überein → I ist richtig|weicht davon ab → I ist falsch}.",
+        "II. Linke Seite: " + flat("q2", EQU.map((e) => e[0])) + "; rechte Seite: " + flat("q2", EQU.map((e) => e[1])) + " → die Beziehung ist {if:t2|dimensionsmäßig stimmig → II ist richtig|dimensionsmäßig nicht stimmig → II ist falsch}. (Zahlen wie ½ und 2 haben keine Einheit.)",
+        "III. " + flat("q3", B3why.de),
+      ],
+    },
+    "fiz9-bilim-gozlem-cikarim-hipotez-yargi": {
+      tr: [1, 2, 3].map((j) => `${ROM[j - 1]}. “` + flat(`k${j}`, GC.s.tr) + "” " + gcCat.tr(j) + ` → ${ROM[j - 1]}. yargı {if:s${j}|doğru|yanlış}.`),
+      en: [1, 2, 3].map((j) => `${ROM[j - 1]}. “` + flat(`k${j}`, GC.s.en) + "” is " + gcCat.en(j) + ` → statement ${ROM[j - 1]} is {if:s${j}|true|false}.`),
+      de: [1, 2, 3].map((j) => `${ROM[j - 1]}. „` + flat(`k${j}`, GC.s.de) + "“ ist " + gcCat.de(j) + ` → Aussage ${ROM[j - 1]} ist {if:s${j}|richtig|falsch}.`),
+    },
+    "fiz9-bilim-kesinlik-dogruluk-siralama": {
+      tr: [
+        "Kesinlik, ölçümlerin birbirine ne kadar yakın olduğudur (en büyük − en küçük farkı küçükse kesinlik yüksektir). Doğruluk, ölçümlerin ortalamasının gerçek değere ({g0} g) ne kadar yakın olduğudur.",
+        "K: " + meas("K") + " → fark {=2*wK/10} g, ortalama {=g0+oK/10} g (gerçek değerden {=abs(oK)/10} g sapma).",
+        "L: " + meas("L") + " → fark {=2*wL/10} g, ortalama {=g0+oL/10} g (gerçek değerden {=abs(oL)/10} g sapma).",
+        "M: " + meas("M") + " → fark {=2*wM/10} g, ortalama {=g0+oM/10} g (gerçek değerden {=abs(oM)/10} g sapma).",
+        "{if:q == 1|Kesinlik: farkı en küçük olan en kesindir.|Doğruluk: ortalaması gerçek değere en yakın olan en doğrudur.} (Sık hata: kesinlik ile doğruluğu karıştırmak.)",
+      ],
+      en: [
+        "Precision is how close the measurements are to each other (a small difference largest − smallest means high precision). Accuracy is how close the mean of the measurements is to the true value ({g0} g).",
+        "K: " + meas("K") + " → spread {=2*wK/10} g, mean {=g0+oK/10} g (off by {=abs(oK)/10} g).",
+        "L: " + meas("L") + " → spread {=2*wL/10} g, mean {=g0+oL/10} g (off by {=abs(oL)/10} g).",
+        "M: " + meas("M") + " → spread {=2*wM/10} g, mean {=g0+oM/10} g (off by {=abs(oM)/10} g).",
+        "{if:q == 1|Precision: the smallest spread is the most precise.|Accuracy: the mean closest to the true value is the most accurate.} (Common mistake: confusing precision and accuracy.)",
+      ],
+      de: [
+        "Präzision bedeutet, wie nah die Messwerte beieinander liegen (kleiner Unterschied größter − kleinster Wert = hohe Präzision). Richtigkeit bedeutet, wie nah der Mittelwert am wahren Wert ({g0} g) liegt.",
+        "K: " + meas("K") + " → Spannweite {=2*wK/10} g, Mittelwert {=g0+oK/10} g (Abweichung {=abs(oK)/10} g).",
+        "L: " + meas("L") + " → Spannweite {=2*wL/10} g, Mittelwert {=g0+oL/10} g (Abweichung {=abs(oL)/10} g).",
+        "M: " + meas("M") + " → Spannweite {=2*wM/10} g, Mittelwert {=g0+oM/10} g (Abweichung {=abs(oM)/10} g).",
+        "{if:q == 1|Präzision: die kleinste Spannweite ist am präzisesten.|Richtigkeit: der Mittelwert, der dem wahren Wert am nächsten liegt, ist am richtigsten.} (Häufiger Fehler: Präzision und Richtigkeit verwechseln.)",
+      ],
+    },
+    "fiz9-bilim-si-cevirme-sayi-degisim": {
+      tr: [
+        "Bir değer daha büyük bir birimle yazılırsa sayı küçülür, daha küçük bir birimle yazılırsa sayı büyür; değer zaten SI birimindeyse sayı değişmez. (Sıcaklıkta K = °C + 273.)",
+        chgLine("tr", "K"), chgLine("tr", "L"), chgLine("tr", "M"),
+      ],
+      en: [
+        "If a value is written in a larger unit, the number gets smaller; in a smaller unit, the number gets larger; if it is already in the SI unit, the number stays the same. (For temperature, K = °C + 273.)",
+        chgLine("en", "K"), chgLine("en", "L"), chgLine("en", "M"),
+      ],
+      de: [
+        "Wird ein Wert in einer größeren Einheit geschrieben, wird die Zahl kleiner, in einer kleineren Einheit größer; steht er schon in der SI-Einheit, bleibt die Zahl gleich. (Temperatur: K = °C + 273.)",
+        chgLine("de", "K"), chgLine("de", "L"), chgLine("de", "M"),
+      ],
+    },
+  });
+})();

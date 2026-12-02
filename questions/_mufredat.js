@@ -419,4 +419,16 @@ QB.curriculum({
   "fiz12-momentum-yay-arabalar-yargi": 12,             // FİZ.12.1.4
   "fiz12-itme-sekme-yapisma-siralama": 12,             // FİZ.12.1.3
   "yazili-momentum-carpisma-testi-hava-yastigi": 12,   // FİZ.12.1.3
+  // --- Fizik bilimi ve ölçme, 3. tur (questions/fizik-bilim-gel3.js); anlamlı basamak, belirsizlik, kumpas,
+  //     kesinlik/doğruluk Maarif programında ayrı kazanım olarak yok ---
+  "fiz9-bilim-damlayan-musluk-litre": 9,             // FİZ.9.2.1 birim dönüşümü
+  "fiz9-bilim-belirsizlik-alan-araligi": 0,
+  "fiz9-bilim-anlamli-basamak-surat": 0,
+  "fiz9-bilim-kumpas-verniyer-okuma": 0,
+  "fiz9-bilim-tel-kutle-grafik-egim": 9,             // FİZ.9.2.1 türetilmiş nicelik birimi ve dönüşümü
+  "fiz9-bilim-boyut-analizi-yargi": 9,               // FİZ.9.2.1 temel ve türetilmiş nicelikler
+  "fiz9-bilim-gozlem-cikarim-hipotez-yargi": 9,      // FİZ.9.1.1 fizik biliminin doğası
+  "fiz9-bilim-kesinlik-dogruluk-siralama": 0,
+  "fiz9-bilim-si-cevirme-sayi-degisim": 9,           // FİZ.9.2.1 SI birimleri
+  "yazili-bilim-akvaryum-boyut-analizi": 9,          // FİZ.9.2.1
 });
