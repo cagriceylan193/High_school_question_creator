@@ -21,6 +21,15 @@ Lise öğrencileri için **kişiye özel soru** üreten, tarayıcıda çalışan
 5. **PDF indir** ile sınavı (kontrolden önce boş kâğıt, sonra cevaplarınla) kaydedebilirsin.
 6. İstersen **Hesabım**'dan e-postasız bir hesap aç: çözdüğün sınavlar, konulara göre başarın ve “Yanlışlarımı yeni sayılarla çöz” düğmesi orada.
 
+Sınav sırasında:
+- Cevaplar bu tarayıcıya **otomatik kaydedilir**; sayfa yenilenir ya da kapanırsa “Kaldığın yerden devam et” çıkar. “Başka sınav” cevap varken önce sorar.
+- Üstteki **ilerleme şeridi** kaç sorunun cevaplandığını gösterir; numaraya basınca o soruya gidilir. Boş soru varken “Kontrol et” önce sorar.
+- Sayısal cevap kutusunun altında **tuş şeridi** (`×10^`, `√`, `π`, `/`, `−`, ondalık ayırıcı) çıkar.
+- İstersen formda **süre** (dakika) verilir; öğretmen bağlantısına `&sure=40` eklenebilir. Varsayılan kapalıdır.
+- Her soruda **“Sonra dön”** işareti var; kontrolden sonra hesap gerekmeden **“Yanlışlarımı yeni sayılarla çöz”** çıkar.
+- **Tek soru** düğmesi ekranda yalnız bir soru ve geniş çalışma kutusu gösterir (Önceki/Sonraki, dokunmatikte yana kaydırma).
+- Başlıktaki **Aa** düğmesiyle düz yazı tipi ve büyük yazı seçilebilir (varsayılan el yazısı).
+
 Kendi başına çalışırken her yeni sınav kodu yeni sayılar demektir. “Daha önce çözdüğüm soru kalıplarını tekrar verme” seçiliyse aynı kodla bile farklı kalıplar gelir (öğretmen bağlantısıyla açınca bu seçenek kapalı başlar ki sorular öğretmenin cevap anahtarıyla aynı olsun).
 
 Seçilen konu/zorluk/biçimde istenenden az soru kalıbı varsa aynı kalıplar farklı sayılarla tekrar kullanılır ve sayfa bunu bir notla söyler; kalıplardan farklı soru da kalmazsa “Bu seçimde yalnız N farklı soru kalıbı var” mesajı çıkar. Hiç soru yoksa sınav açılmaz, seçimi genişletmeniz istenir.
