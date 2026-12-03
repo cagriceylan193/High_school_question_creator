@@ -75,7 +75,7 @@
         const cx = (xs[i] + xs[i + 1]) / 2;
         s.add(f.text(cx, yc - 60, X, { cls: "b" }), f.text(cx, yc + 52, lab(X, i), { cls: "mut", size: 11 }));
       });
-      s.add(f.arrow(30, yc, 66, yc, "acc"), f.text(48, yc - hs[0] / 2 - 10, "v_K", { cls: "acc", size: 11 }));
+      s.add(f.arrow(30, yc, 66, yc, "acc"), f.text(48, yc - hs[0] / 2 - 15, "v_K", { cls: "acc", size: 11 }));
       return s;
     },
   });

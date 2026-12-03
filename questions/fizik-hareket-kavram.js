@@ -233,6 +233,98 @@
     },
   });
 
+  // ---------- 5) Yazılı: asansörün düşey konum ekseninde hareketi (FİZ.9.2.6) ----------
+  // Konum ekseni düşey, zemin kat tabanı 0, yukarı (+); her kat 3 m. Yön değiştiren iki yolculuk.
+  QB.add({
+    id: "yazili-hareket-asansor-konum-surat-hiz", subject: "fizik", topic: "hareket", grade: 9, level: 2,
+    outcome: "FİZ.9.2.6", beceri: ["FBAB10"],
+    vars: {
+      f0: { min: -2, max: 7 }, f1: { min: -2, max: 7 }, f2: { min: -2, max: 7 },
+      u: { values: [1.5, 2, 2.5, 3] }, w: { values: [10, 12, 15, 20, 24, 30] },
+      x0: "3 * f0", x1: "3 * f1", x2: "3 * f2",
+      yd: "x2 - x0", yol: "abs(x1 - x0) + abs(x2 - x1)",
+      t1: "abs(x1 - x0) / u", t2: "abs(x2 - x1) / u", Tt: "t1 + w + t2",
+      vs: "yol / Tt", vh: "abs(yd) / Tt",
+    },
+    where: ["(f1 - f0) * (f2 - f1) < 0", "f0 != f2", isInt("10 * t1"), isInt("10 * t2"), isInt("100 * vs"), isInt("100 * vh"), "f1 != 0"],
+    text: T(
+      "Bir alışveriş merkezindeki asansörün konumu, zemin katın tabanı başlangıç noktası (0) ve yukarı yön (+) alınarak metre cinsinden ölçülüyor; her kat 3 m yüksekliğindedir. Katlar zemin kat 0 olmak üzere yukarı doğru 1, 2, 3, …, bodrum katlar ise −1, −2 diye numaralandırılmıştır. Asansör {f0} numaralı kattan harekete başlıyor, {f1} numaralı katta {w} s bekliyor, sonra {f2} numaralı kata gidip duruyor. Asansör hareket ederken sürati {u} m/s'dir (hızlanma ve yavaşlama süreleri önemsizdir). Buna göre aşağıdaki soruları cevaplayınız.",
+      "The position of a lift in a shopping centre is measured in metres, with the floor of the ground level as the origin (0) and upwards as positive; each storey is 3 m high. The levels are numbered 0 for the ground floor, 1, 2, 3, … upwards and −1, −2 for the basements. The lift starts at level {f0}, waits {w} s at level {f1}, then travels to level {f2} and stops. While moving, the lift has a speed of {u} m/s (the times for speeding up and slowing down are negligible). Answer the following questions.",
+      "Die Position eines Aufzugs in einem Einkaufszentrum wird in Metern gemessen; der Boden des Erdgeschosses ist der Nullpunkt (0), nach oben ist positiv; jedes Stockwerk ist 3 m hoch. Die Ebenen sind nummeriert: Erdgeschoss 0, nach oben 1, 2, 3, …, Untergeschosse −1, −2. Der Aufzug startet in Ebene {f0}, wartet {w} s in Ebene {f1}, fährt dann in Ebene {f2} und hält. Während der Fahrt hat er das Tempo {u} m/s (Anfahr- und Bremszeiten sind vernachlässigbar). Beantworte die folgenden Fragen.",
+    ),
+    figure: (v, f) => {
+      const lo = Math.min(v.f0, v.f1, v.f2, 0) - 1, hi = Math.max(v.f0, v.f1, v.f2, 0) + 1;
+      const step = Math.min(22, 200 / (hi - lo));
+      const H = (hi - lo) * step + 30, s = f.svg(320, Math.round(H));
+      const Y = (fl) => 15 + (hi - fl) * step, ax = 60;
+      s.add(f.arrow(ax, Y(lo) + 4, ax, Y(hi) - 6), f.text(ax + 6, Y(hi) - 8, "x (m)", { a: "start", cls: "mut", size: 11 }));
+      for (let fl = lo; fl <= hi - 1; fl++) {
+        s.add(f.line(ax - 4, Y(fl), ax + 4, Y(fl)), f.text(ax - 8, Y(fl), f.n(3 * fl), { a: "end", cls: "mut", size: 10 }));
+        s.add(f.line(ax + 40, Y(fl), ax + 180, Y(fl), fl === 0 ? "ln" : "thin"));
+        s.add(f.text(ax + 186, Y(fl) - step / 2, f.t({ tr: fl === 0 ? "zemin (0)" : "kat " + f.n(fl), en: fl === 0 ? "ground (0)" : "level " + f.n(fl), de: fl === 0 ? "EG (0)" : "Ebene " + f.n(fl) }), { a: "start", cls: "mut", size: 10 }));
+      }
+      s.add(f.arrow(ax + 80, Y(v.f0), ax + 80, Y(v.f1), "acc"), f.arrow(ax + 130, Y(v.f1), ax + 130, Y(v.f2), "acc"));
+      s.add(f.dot(ax + 80, Y(v.f0), 3), f.dashed(ax + 80, Y(v.f1), ax + 130, Y(v.f1)));
+      s.add(f.text(ax + 72, (Y(v.f0) + Y(v.f1)) / 2, "1", { a: "end", cls: "mut", size: 10 }), f.text(ax + 138, (Y(v.f1) + Y(v.f2)) / 2, "2", { a: "start", cls: "mut", size: 10 }));
+      return s;
+    },
+    parts: [
+      {
+        kind: "number", points: 2, unit: "m", answer: "yd", decimals: 0,
+        text: T("Asansörün ilk konumdan son konuma yer değiştirmesi kaç metredir? (Yukarı +, aşağı −)",
+          "What is the lift's displacement from its first to its last position, in metres? (Up +, down −)",
+          "Wie groß ist die Verschiebung des Aufzugs von der ersten zur letzten Position in Metern? (Oben +, unten −)"),
+        solution: T("x<sub>ilk</sub> = 3 · ({f0}) = {x0} m, x<sub>son</sub> = 3 · ({f2}) = {x2} m. Δx = x<sub>son</sub> − x<sub>ilk</sub> = {x2} − ({x0}) = {yd} m.",
+          "x<sub>first</sub> = 3 · ({f0}) = {x0} m, x<sub>last</sub> = 3 · ({f2}) = {x2} m. Δx = x<sub>last</sub> − x<sub>first</sub> = {x2} − ({x0}) = {yd} m.",
+          "x<sub>Anfang</sub> = 3 · ({f0}) = {x0} m, x<sub>Ende</sub> = 3 · ({f2}) = {x2} m. Δx = x<sub>Ende</sub> − x<sub>Anfang</sub> = {x2} − ({x0}) = {yd} m."),
+      },
+      {
+        kind: "number", points: 2, unit: "m", answer: "yol", decimals: 0,
+        text: T("Asansörün aldığı toplam yol kaç metredir?", "What total distance does the lift travel, in metres?", "Welchen Gesamtweg legt der Aufzug in Metern zurück?"),
+        solution: T("1. yolculuk: |{x1} − ({x0})| = {=abs(x1-x0)} m; 2. yolculuk: |{x2} − ({x1})| = {=abs(x2-x1)} m. Yol = {yol} m (yön değiştirdiği için yer değiştirmenin büyüklüğünden büyüktür).",
+          "Trip 1: |{x1} − ({x0})| = {=abs(x1-x0)} m; trip 2: |{x2} − ({x1})| = {=abs(x2-x1)} m. Distance = {yol} m (larger than the size of the displacement because the lift reverses).",
+          "Fahrt 1: |{x1} − ({x0})| = {=abs(x1-x0)} m; Fahrt 2: |{x2} − ({x1})| = {=abs(x2-x1)} m. Weg = {yol} m (größer als der Betrag der Verschiebung, weil der Aufzug umkehrt)."),
+      },
+      {
+        kind: "number", points: 2, unit: "s", answer: "Tt", decimals: 1,
+        text: T("Hareketin başından sonuna kadar geçen toplam süre kaç saniyedir? (Bekleme süresi dahil)",
+          "How many seconds pass from the start to the end of the motion? (Including the waiting time)",
+          "Wie viele Sekunden vergehen vom Anfang bis zum Ende der Bewegung? (Einschließlich Wartezeit)"),
+        solution: T("t<sub>1</sub> = {=abs(x1-x0)} / {u} = {t1} s, t<sub>2</sub> = {=abs(x2-x1)} / {u} = {t2} s. Toplam: {t1} + {w} + {t2} = {Tt} s.",
+          "t<sub>1</sub> = {=abs(x1-x0)} / {u} = {t1} s, t<sub>2</sub> = {=abs(x2-x1)} / {u} = {t2} s. Total: {t1} + {w} + {t2} = {Tt} s.",
+          "t<sub>1</sub> = {=abs(x1-x0)} / {u} = {t1} s, t<sub>2</sub> = {=abs(x2-x1)} / {u} = {t2} s. Gesamt: {t1} + {w} + {t2} = {Tt} s."),
+      },
+      {
+        kind: "number", points: 2, unit: "m/s", answer: "vs", decimals: 2,
+        text: T("Asansörün tüm hareket boyunca ortalama sürati kaç m/s'dir?", "What is the lift's average speed over the whole motion, in m/s?", "Wie groß ist das Durchschnittstempo des Aufzugs über die ganze Bewegung in m/s?"),
+        solution: T("Ortalama sürat = toplam yol / toplam süre = {yol} / {Tt} = {vs} m/s.",
+          "Average speed = total distance / total time = {yol} / {Tt} = {vs} m/s.",
+          "Durchschnittstempo = Gesamtweg / Gesamtzeit = {yol} / {Tt} = {vs} m/s."),
+      },
+      {
+        kind: "number", points: 2, unit: "m/s", answer: "vh", decimals: 2,
+        text: T("Asansörün ortalama hızının büyüklüğü kaç m/s'dir?", "What is the magnitude of the lift's average velocity, in m/s?", "Wie groß ist der Betrag der mittleren Geschwindigkeit des Aufzugs in m/s?"),
+        solution: T("Ortalama hız = yer değiştirme / toplam süre = {yd} / {Tt}; büyüklüğü {vh} m/s, yönü {if:yd > 0|yukarı|aşağı}.",
+          "Average velocity = displacement / total time = {yd} / {Tt}; magnitude {vh} m/s, direction {if:yd > 0|up|down}.",
+          "Mittlere Geschwindigkeit = Verschiebung / Gesamtzeit = {yd} / {Tt}; Betrag {vh} m/s, Richtung {if:yd > 0|nach oben|nach unten}."),
+      },
+      {
+        kind: "text", points: 3,
+        text: T("Başlangıç noktası (0) zemin kat yerine {f1} numaralı katın tabanı seçilseydi asansörün ilk konumu, son konumu ve yer değiştirmesi bu seçimden nasıl etkilenirdi? Açıklayınız.",
+          "If the floor of level {f1} were chosen as the origin (0) instead of the ground floor, how would the lift's first position, last position and displacement be affected? Explain.",
+          "Wenn statt des Erdgeschosses der Boden von Ebene {f1} als Nullpunkt (0) gewählt würde, wie wären die erste Position, die letzte Position und die Verschiebung des Aufzugs davon betroffen? Erkläre."),
+        model: T("Konum, seçilen başlangıç noktasına göre ölçüldüğü için ilk ve son konum değişir: ilk konum {=x0-x1} m, son konum {=x2-x1} m olur. Yer değiştirme ise iki konumun farkıdır; iki konum da aynı miktar ({x1} m) kaydığı için fark değişmez: {=x2-x1} − ({=x0-x1}) = {yd} m. Yani konum referans noktasına bağlıdır, yer değiştirme bağlı değildir.",
+          "Positions are measured from the chosen origin, so the first and last positions change: the first becomes {=x0-x1} m and the last {=x2-x1} m. The displacement is the difference of the two positions; both shift by the same amount ({x1} m), so the difference is unchanged: {=x2-x1} − ({=x0-x1}) = {yd} m. Position depends on the reference point; displacement does not.",
+          "Positionen werden vom gewählten Nullpunkt aus gemessen, daher ändern sich erste und letzte Position: die erste wird {=x0-x1} m, die letzte {=x2-x1} m. Die Verschiebung ist die Differenz beider Positionen; beide verschieben sich um denselben Betrag ({x1} m), die Differenz bleibt: {=x2-x1} − ({=x0-x1}) = {yd} m. Die Position hängt vom Bezugspunkt ab, die Verschiebung nicht."),
+        rubric: [
+          { points: 1, text: T("İlk ve son konumun değişeceğini belirtir (yeni değerleri verebilir).", "States that the first and last positions change (may give the new values).", "Gibt an, dass sich erste und letzte Position ändern (evtl. mit neuen Werten).") },
+          { points: 1, text: T("Yer değiştirmenin değişmeyeceğini belirtir.", "States that the displacement does not change.", "Gibt an, dass sich die Verschiebung nicht ändert.") },
+          { points: 1, text: T("Yer değiştirmenin iki konumun farkı olduğunu, her ikisinin aynı miktar kaydığını gerekçe olarak yazar.", "Justifies it: displacement is a difference of positions, and both shift by the same amount.", "Begründet: Die Verschiebung ist eine Differenz zweier Positionen, die sich beide gleich verschieben.") },
+        ],
+      },
+    ],
+  });
+
   // ---------- adım adım çözümler ----------
   QB.solve({
     "fiz9-hareket-robot-ray-yol-yerdegistirme": {

@@ -1385,6 +1385,13 @@ const SOLVERS = {
       return [1, 2, 3].map((j) => s["c" + j] === KIND[s["e" + j]]);
     },
   },
+  "yazili-hareket-asansor-konum-surat-hiz": { parts: {
+    0: (s) => 3 * s.f2 - 3 * s.f0,
+    1: (s) => 3 * (Math.abs(s.f1 - s.f0) + Math.abs(s.f2 - s.f1)),
+    2: (s) => (3 * (Math.abs(s.f1 - s.f0) + Math.abs(s.f2 - s.f1))) / s.u + s.w,
+    3: (s) => { const d = 3 * (Math.abs(s.f1 - s.f0) + Math.abs(s.f2 - s.f1)); return d / (d / s.u + s.w); },
+    4: (s) => { const d = 3 * (Math.abs(s.f1 - s.f0) + Math.abs(s.f2 - s.f1)); return Math.abs(3 * (s.f2 - s.f0)) / (d / s.u + s.w); },
+  } },
   "fiz9-hareket-kurye-ortalama-surat-siralama": {
     order: (s) => {
       const avg = (X) => (s["d1" + X] + s["d2" + X]) / (s["d1" + X] / s["v1" + X] + s["d2" + X] / s["v2" + X]);
@@ -1426,6 +1433,14 @@ const SOLVERS = {
     2: (s) => 100 * Math.hypot(s.x1 + s.x2 + s.x3, s.y1 + s.y2 + s.y3),
     3: (s) => 100 * (Math.hypot(s.x1, s.y1) + Math.hypot(s.x2, s.y2) + Math.hypot(s.x3, s.y3)),
   } },
+  // --- gaz basıncı (fizik-gaz-basinci.js): SI birimleriyle P = P0 ± ρ g h ---
+  "fiz9-basinc-acik-manometre-gaz-siralama": {
+    order: (s) => {
+      const RHO = { 1: 13600, 2: 1000, 3: 800 }, P0 = 101300;
+      const P = (X) => P0 + s["u" + X] * RHO[s["i" + X]] * G * (s["h" + X] / 100);
+      return { K: P("K"), L: P("L"), M: P("M") };
+    },
+  },
   // --- akış: kesit–sürat–basınç (fizik-akis-kesit.js): debi Q = A · v ile, basınç sırası 1 / v sırasıyla ---
   "fiz9-akis-sulama-borusu-kesit-surat": (s) => {
     const area = (X) => (s.g ? Math.PI * (s["c" + X] / 2) ** 2 : s["a" + X]);    // cm² (çapta π/4 sadeleşir)

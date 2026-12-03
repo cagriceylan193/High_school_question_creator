@@ -437,6 +437,7 @@ QB.curriculum({
   "fiz9-hareket-park-surat-hiz-yargi": 9,              // FİZ.9.2.6
   "fiz9-hareket-turleri-siniflama-yargi": 9,           // FİZ.9.2.7
   "fiz9-hareket-kurye-ortalama-surat-siralama": 9,     // FİZ.9.2.6
+  "yazili-hareket-asansor-konum-surat-hiz": 9,         // FİZ.9.2.6
   // Temel kuvvetler (questions/fizik-kuvvet-temel.js)
   "fiz9-kuvvet-temel-kuvvetler-yargi": 9,              // FİZ.9.2.5
   "fiz9-kuvvet-temel-kuvvet-siddet-menzil-siralama": 9, // FİZ.9.2.5
@@ -447,6 +448,8 @@ QB.curriculum({
   "fiz9-akis-sulama-borusu-kesit-surat": 9,            // FİZ.9.3.7
   "fiz9-akis-dusey-tup-yukseklik-siralama": 9,         // FİZ.9.3.7
   "fiz9-akis-gunluk-hayat-surat-basinc-yargi": 9,      // FİZ.9.3.7
+  // Gaz basıncı, açık manometre (questions/fizik-gaz-basinci.js)
+  "fiz9-basinc-acik-manometre-gaz-siralama": 9,        // FİZ.9.3.4
   // Isı aktarımı ve iç enerji (questions/fizik-isi-aktarim.js)
   "fiz9-isi-aktarim-yollari-yalitim-yargi": 9,         // FİZ.9.4.5
   "fiz9-isi-iletim-mum-deneyi-degisken-yargi": 9,      // FİZ.9.4.6
