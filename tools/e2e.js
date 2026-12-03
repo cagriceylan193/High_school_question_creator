@@ -15,7 +15,8 @@
 //       320 px'te taşma yok.
 //   2c) Otomatik kayıt  2d) İlerleme şeridi + boş soru uyarısı  2e) Cevap tuş şeridi  2f) Süre tutucu
 //   2g) "Sonra dön" işareti + sonuçtan tekrar  2h) Tek soru modu
-//   2i) Erişilebilirlik: rubrikte tek kart, şık grubu adı, sekmeler, 44 px hedefler, hareket azaltma.
+//   2i) Erişilebilirlik: rubrikte tek kart, şık grubu adı, sekmeler, 44 px hedefler, hareket azaltma
+//   2j) Okunabilirlik: düz yazı tipi + büyük boy.
 //   3) Öğretmen: cevap anahtarı + öğrenci bağlantısı; siteyi daha önce kullanmış bir öğrenci
 //      bağlantıyla açınca soruları anahtarla aynı mı?
 //   3a) Soru sayısı: tek kalıplı konuda istenen sayı + açıklama, anahtar tutarlılığı, boş seçim mesajı,
@@ -748,6 +749,53 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       await m.close();
       if (errs.length) fail("erişilebilirlik: " + errs.join(" | "));
       else ok("erişilebilirlik: rubrikte tek kart + odak, şık grubu adları, sekmeler (ok tuşu), 44 px hedefler, hareket azaltma");
+    }
+
+    // 2j) Okunabilirlik (G2): "Aa" kutusundan düz yazı tipi + büyük boy; Esc kapatır ve odak düğmeye döner;
+    //     seçim yenilemede boyamadan önce uygulanır; şekiller el yazısında kalır; 320 px'te başlık ve tüm
+    //     şablonlar taşmaz. Varsayılan el yazısıdır.
+    {
+      const ctx = await browser.newContext(devices["iPhone SE"]);
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      await page.goto(BASE + "sorular.html?ad=Yazi%20Deneme&kod=YAZI-E2E&sinif=10&n=4");
+      await page.waitForSelector("#exam:not([hidden])");
+      if ((await page.evaluate(() => document.documentElement.dataset.font || "")) !== "") fail("yazı seçeneği: varsayılan el yazısı olmalı");
+      await page.tap("#textToggle");
+      if ((await page.getAttribute("#textToggle", "aria-expanded")) !== "true" || !(await page.isVisible("#textPanel"))) fail("yazı seçeneği: kutu açılmadı");
+      await page.tap("label[for=txt-font-plain]");
+      await page.tap("label[for=txt-size-lg]");
+      await page.keyboard.press("Escape");
+      const st = await page.evaluate(() => ({ font: document.documentElement.dataset.font, size: document.documentElement.dataset.size, hidden: document.getElementById("textPanel").hidden, focus: document.activeElement.id }));
+      if (st.font !== "plain" || st.size !== "lg" || !st.hidden || st.focus !== "textToggle") fail(`yazı seçeneği: ${JSON.stringify(st)}`);
+      await page.reload();
+      await page.waitForSelector("#exam:not([hidden])");
+      const r = await page.evaluate(() => {
+        const q = getComputedStyle(document.querySelector(".q-text")), f = document.querySelector(".fig");
+        return { font: q.fontFamily, fs: parseFloat(q.fontSize), fig: f ? getComputedStyle(f).fontFamily : "Kalam", sw: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      });
+      if (/Kalam/.test(r.font) || r.fs < 19 || !/Kalam/.test(r.fig)) fail(`yazı seçeneği: yenilemeden sonra uygulanmadı ya da şekil etkilendi (${JSON.stringify(r)})`);
+      if (r.sw > 0) fail(`yazı seçeneği (320 px): yatay taşma ${r.sw} px`);
+      // Tüm şablonlar düz + büyük yazıyla 320 px'te
+      for (const lang of ["tr"]) {
+        await page.goto(BASE + "sorular.html?dil=" + lang);
+        const bad = await page.evaluate(() => {
+          document.getElementById("start").hidden = true;
+          document.getElementById("exam").hidden = false;
+          const list = document.getElementById("questions");
+          list.innerHTML = "";
+          QB.active().forEach((t, qi) => { for (const checked of [false, true]) list.append(UI.questionCard(QB.generate(t, "e2e" + qi), qi, UI.lang, { checked, resp: null })); });
+          const W = document.documentElement.clientWidth, out = new Set();
+          list.querySelectorAll("li.q").forEach((li, i) => { for (const el of li.querySelectorAll("*")) { const r = el.getBoundingClientRect(); if (r.width && r.right > W + 1) { out.add(QB.active()[Math.floor(i / 2)].id); break; } } });
+          return [...out];
+        });
+        if (bad.length) fail(`yazı seçeneği 320 px: taşan şablonlar (düz + büyük): ${bad.join(", ")}`);
+      }
+      if (errs.length) fail("yazı seçeneği: " + errs.join(" | "));
+      else ok("okunabilirlik: düz yazı tipi + büyük boy, Esc/odak, yenilemede kalıcı, şekiller etkilenmez, 320 px şablonlar");
+      await ctx.close();
     }
 
     // 3) Öğretmen anahtarı = öğrencinin soruları

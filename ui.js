@@ -90,6 +90,55 @@
   }
   applyTheme(getTheme());
 
+  // --- Okunabilirlik (G2): yazı tipi (el yazısı / düz) ve boyut (normal / büyük) ---------------------
+  // Tema gibi <html data-font="plain" data-size="lg"> ile; sayfa başındaki satır içi betik de uygular.
+  // Varsayılan el yazısı ve normal boy. Şekiller (SVG) ve PDF etkilenmez.
+  const TEXT_OPTS = { font: ["hand", "plain"], size: ["md", "lg"] };
+  function getTextOpt(k) {
+    const v = storageGet("qb-" + k);
+    return TEXT_OPTS[k].includes(v) ? v : TEXT_OPTS[k][0];
+  }
+  function applyTextOpts() {
+    const root = document.documentElement;
+    if (getTextOpt("font") === "plain") root.dataset.font = "plain"; else delete root.dataset.font;
+    if (getTextOpt("size") === "lg") root.dataset.size = "lg"; else delete root.dataset.size;
+  }
+  applyTextOpts();
+  let textWrap = null; // açık başlıktaki seçenek kutusu (dışarı tıklayınca kapanır)
+  function textButton() {
+    const wrap = el("div", { class: "text-opt" });
+    const btn = el("button", { type: "button", class: "theme-toggle text-toggle", id: "textToggle", "aria-expanded": "false", "aria-controls": "textPanel", "aria-label": t("textLabel"), title: t("textLabel") },
+      el("span", { class: "text-aa", "aria-hidden": "true" }, "Aa"));
+    const panel = el("div", { class: "text-panel", id: "textPanel", role: "group", "aria-label": t("textLabel") });
+    panel.hidden = true;
+    const group = (k, legend, opts) => {
+      const fs = el("fieldset", { class: "text-set" }, el("legend", {}, t(legend)));
+      for (const [v, key] of opts) {
+        const id = `txt-${k}-${v}`;
+        const r = el("input", { type: "radio", name: "txt-" + k, id, value: v });
+        r.checked = getTextOpt(k) === v;
+        r.addEventListener("change", () => { storageSet("qb-" + k, v); applyTextOpts(); });
+        fs.append(el("label", { class: `chip txt-${v}`, for: id }, r, t(key)));
+      }
+      return fs;
+    };
+    panel.append(group("font", "textFont", [["hand", "textHand"], ["plain", "textPlain"]]),
+      group("size", "textSize", [["md", "textNormal"], ["lg", "textLarge"]]));
+    const setOpen = (open, refocus) => {
+      panel.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      if (open) { const c = panel.querySelector("input:checked"); if (c) c.focus(); } else if (refocus) btn.focus();
+    };
+    btn.addEventListener("click", () => setOpen(panel.hidden));
+    wrap.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { e.preventDefault(); setOpen(false, true); } });
+    wrap.addEventListener("focusout", (e) => { if (!panel.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) setOpen(false); });
+    wrap.close = () => { if (!panel.hidden) setOpen(false); };
+    wrap.append(btn, panel);
+    textWrap = wrap;
+    return wrap;
+  }
+  if (typeof document !== "undefined") document.addEventListener("pointerdown", (e) => { if (textWrap && !textWrap.contains(e.target)) textWrap.close(); });
+
   // --- Logo -------------------------------------------------------------------
   // assets/logo.svg ile aynı çizim; satır içi olduğu için öndeki kartın rengi CSS'teki
   // --logo-front / --logo-edge değişkenlerinden gelir ve menüdeki tema düğmesine uyar.
@@ -148,7 +197,7 @@
     sel.value = lang;
     sel.addEventListener("change", () => setLang(sel.value));
 
-    host.append(el("div", { class: "site-header-inner" }, brand, nav, el("div", { class: "header-tools" }, themeButton(), sel)));
+    host.append(el("div", { class: "site-header-inner" }, brand, nav, textButton(), el("div", { class: "header-tools" }, themeButton(), sel)));
     // Dar ekranda menü yatay kayar: açık sayfa görünür olsun, sağda devamı varsa hafif solma ipucu
     const cur = nav.querySelector('[aria-current="page"]');
     const more = () => nav.classList.toggle("has-more", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
