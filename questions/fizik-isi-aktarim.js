@@ -58,7 +58,7 @@
   const wayStmt = (j) => ({
     text: T(`${sel("e" + j, EX_TR)}, ısının esas olarak ${sel("c" + j, WAY_TR)} yoluyla aktarılmasına örnektir.`,
       `${sel("e" + j, EX_EN)} is mainly an example of heat transfer by ${sel("c" + j, WAY_EN)}.`,
-      `${sel("e" + j, EX_DE)} – das ist vor allem ein Beispiel für ${sel("c" + j, WAY_DE)}.`),
+      `${sel("e" + j, EX_DE)} Das ist vor allem ein Beispiel für ${sel("c" + j, WAY_DE)}.`),
     truth: `c${j} == ceil(e${j} / 3)`,
   });
   add({
@@ -66,29 +66,30 @@
     outcome: "FİZ.9.4.5", beceri: ["FBAB2"],
     vars: {
       e1: { min: 1, max: 9 }, e2: { min: 1, max: 9 },
-      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+      s1: { values: [0, 1] }, s2: { values: [0, 1] }, c3: { values: [1, 2] },
       o1: { values: [1, 2] }, o2: { values: [1, 2] }, a3: { min: 1, max: 3 },
       c1: "if(s1, ceil(e1 / 3), ((ceil(e1 / 3) - 1 + o1) % 3) + 1)",
       c2: "if(s2, ceil(e2 / 3), ((ceil(e2 / 3) - 1 + o2) % 3) + 1)",
+      t3: "c3 == pick(a3, 1, 2, 1)",
     },
     where: ["ceil(e1 / 3) != ceil(e2 / 3)"],
     statements: [
       wayStmt(1), wayStmt(2),
       {
         text: T(sel("a3", [
-          "Termosun iki cam çeperi arasındaki havası alınmış boşluk, ısının {if:s3|iletim ve konveksiyon|yalnızca ışıma} yoluyla aktarımını azaltır.",
-          "Çift camlı pencerede iki cam arasındaki durgun hava tabakası, hava ısıyı {if:s3|iyi iletmediği|iyi ilettiği} için evden dışarıya ısı kaybını azaltır.",
-          "Kışın kalın yün kazak giymek, liflerin arasında hapsolan havanın {if:s3|ısı iletimini yavaşlatması|vücuda ısı vermesi} sayesinde üşümeyi azaltır.",
+          "Termosun iki cam çeperi arasındaki havası alınmış boşluk, ısının {if:c3 == 1|iletim ve konveksiyon|yalnızca ışıma} yoluyla aktarımını azaltır.",
+          "Çift camlı pencerede iki cam arasındaki durgun hava tabakası, hava ısıyı {if:c3 == 1|iyi ilettiği|iyi iletmediği} için evden dışarıya ısı kaybını azaltır.",
+          "Kışın kalın yün kazak giymek, liflerin arasında hapsolan havanın {if:c3 == 1|ısı iletimini yavaşlatması|vücuda ısı vermesi} sayesinde üşümeyi azaltır.",
         ]), sel("a3", [
-          "The evacuated space between the two glass walls of a vacuum flask reduces heat transfer by {if:s3|conduction and convection|radiation only}.",
-          "In a double-glazed window, the still layer of air between the panes reduces heat loss from the house because air is a {if:s3|poor|good} conductor of heat.",
-          "Wearing a thick wool jumper in winter keeps us warmer because the air trapped between the fibres {if:s3|slows down heat conduction|gives heat to the body}.",
+          "The evacuated space between the two glass walls of a vacuum flask reduces heat transfer by {if:c3 == 1|conduction and convection|radiation only}.",
+          "In a double-glazed window, the still layer of air between the panes reduces heat loss from the house because air is a {if:c3 == 1|good|poor} conductor of heat.",
+          "Wearing a thick wool jumper in winter keeps us warmer because the air trapped between the fibres {if:c3 == 1|slows down heat conduction|gives heat to the body}.",
         ]), sel("a3", [
-          "Der luftleere Raum zwischen den beiden Glaswänden einer Thermoskanne verringert die Wärmeübertragung durch {if:s3|Wärmeleitung und Konvektion|nur Wärmestrahlung}.",
-          "Bei einem Doppelglasfenster verringert die ruhende Luftschicht zwischen den Scheiben den Wärmeverlust, weil Luft Wärme {if:s3|schlecht|gut} leitet.",
-          "Ein dicker Wollpullover hält im Winter warm, weil die zwischen den Fasern eingeschlossene Luft {if:s3|die Wärmeleitung verlangsamt|dem Körper Wärme abgibt}.",
+          "Der luftleere Raum zwischen den beiden Glaswänden einer Thermoskanne verringert {if:c3 == 1|die Wärmeübertragung durch Wärmeleitung und Konvektion|nur die Wärmeübertragung durch Wärmestrahlung}.",
+          "Bei einem Doppelglasfenster verringert die ruhende Luftschicht zwischen den Scheiben den Wärmeverlust, weil Luft Wärme {if:c3 == 1|gut|schlecht} leitet.",
+          "Ein dicker Wollpullover hält im Winter warm, weil die zwischen den Fasern eingeschlossene Luft {if:c3 == 1|die Wärmeleitung verlangsamt|dem Körper Wärme abgibt}.",
         ])),
-        truth: "s3",
+        truth: "t3",
       },
     ],
     text: T(
@@ -126,23 +127,24 @@
     vars: {
       mK: { min: 1, max: 3 }, lK: { min: 1, max: 3 }, kK: { min: 1, max: 3 },
       a1: { min: 1, max: 3 }, a2: { min: 1, max: 3 }, a3: { min: 1, max: 3 },
-      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+      s1: { values: [0, 1] }, s2: { values: [0, 1] }, c3: { values: [1, 2] },
       o1: { values: [1, 2] }, o2: { values: [1, 2] },
       ...derive("K", "L", "a1", "s1", "o1"),
       ...derive("L", "M", "a2", "s2", "o2"),
+      t3: "c3 == 1",
     },
     where: ["a1 != a2"],
     statements: [
       pairStmt("K", "L", "a1", "s1"),
       pairStmt("L", "M", "a2", "s2"),
       {
-        text: T(`Diğer etmenler aynı kalmak koşuluyla ${sel("a3", ["çubuğun boyu kısaldıkça", "çubuğun kesit alanı büyüdükçe", "çubuk ısıyı daha iyi ileten bir metalden yapıldığında"])} mum {if:s3|daha kısa|daha uzun} sürede erir.`,
-          `Other factors being equal, ${sel("a3", ["the shorter the rod", "the larger the cross-sectional area of the rod", "when the rod is made of a metal that conducts heat better"])}, the {if:s3|shorter|longer} the time the wax takes to melt.`,
-          `Bei sonst gleichen Bedingungen schmilzt das Wachs ${sel("a3", ["bei einem kürzeren Stab", "bei größerer Querschnittsfläche des Stabes", "bei einem Stab aus einem besser wärmeleitenden Metall"])} in {if:s3|kürzerer|längerer} Zeit.`),
-        truth: "s3",
+        text: T(`Diğer etmenler aynı kalmak koşuluyla ${sel("a3", ["çubuğun boyu kısaldıkça", "çubuğun kesit alanı büyüdükçe", "çubuk ısıyı daha iyi ileten bir metalden yapıldığında"])} mum {if:c3 == 1|daha kısa|daha uzun} sürede erir.`,
+          `Other factors being equal, ${sel("a3", ["the shorter the rod", "the larger the cross-sectional area of the rod", "when the rod is made of a metal that conducts heat better"])}, the {if:c3 == 1|shorter|longer} the time the wax takes to melt.`,
+          `Bei sonst gleichen Bedingungen schmilzt das Wachs ${sel("a3", ["bei einem kürzeren Stab", "bei größerer Querschnittsfläche des Stabes", "bei einem Stab aus einem besser wärmeleitenden Metall"])} in {if:c3 == 1|kürzerer|längerer} Zeit.`),
+        truth: "t3",
       },
     ],
-    lures: [["1", "1", "1 - s3"]],
+    lures: [["1", "1", "1 - t3"]],
     text: T(
       "Bir öğrenci, katı maddelerde ısı iletim hızını etkileyen etmenleri incelemek için özellikleri tabloda verilen K, L ve M metal çubuklarını hazırlıyor. Her çubuğun bir ucunu aynı anda, sıcaklığı sabit tutulan kaynar suya daldırıyor ve diğer ucuna yapıştırdığı eşit büyüklükteki mum parçalarının erime sürelerini ölçüyor (çubukların yan yüzeyleri yalıtılmıştır). Buna göre,",
       "To investigate the factors that affect the rate of heat conduction in solids, a student prepares metal rods K, L and M with the properties given in the table. At the same moment she dips one end of each rod into boiling water kept at constant temperature, and measures how long it takes for equal pieces of wax stuck to the other ends to melt (the sides of the rods are insulated). Accordingly,",
@@ -230,17 +232,17 @@
       tr: [
         "İletim: ısı, birbirine değen maddelerde tanecikten taneciğe aktarılır (kum–ayak, korkuluk–el, ütü–kumaş). Konveksiyon: ısı, akışkanın kendisinin yer değiştirmesiyle taşınır (tencerede dolaşan su, odada yükselen hava, kurutma makinesinin hava akımı). Işıma: ısı, madde gerekmeden elektromanyetik dalgalarla aktarılır (ateşin karşısında yüz, kızılötesi lamba, uzaydaki uydu).",
         "I. örnek {=ceil(e1/3)}. gruptadır (1 = iletim, 2 = konveksiyon, 3 = ışıma) → I. yargı {if:s1|doğru|yanlış}. II. örnek {=ceil(e2/3)}. gruptadır → II. yargı {if:s2|doğru|yanlış}.",
-        "III. " + sel("a3", ["İletim ve konveksiyon için madde gerekir; vakum bu ikisini engeller, ışımayı ise parlak (gümüş kaplı) yüzeyler azaltır", "Durgun hava ısıyı kötü iletir; hareket edemediği için konveksiyon da sınırlı kalır", "Kazak ısı üretmez; hapsolan hava ısıyı kötü iletir ve vücudun ısısının dışarı aktarımını yavaşlatır"]) + " → III. yargı {if:s3|doğru|yanlış}.",
+        "III. " + sel("a3", ["İletim ve konveksiyon için madde gerekir; vakum bu ikisini engeller, ışımayı ise parlak (gümüş kaplı) yüzeyler azaltır", "Durgun hava ısıyı kötü iletir; hareket edemediği için konveksiyon da sınırlı kalır", "Kazak ısı üretmez; hapsolan hava ısıyı kötü iletir ve vücudun ısısının dışarı aktarımını yavaşlatır"]) + " → III. yargı {if:t3|doğru|yanlış}.",
       ],
       en: [
         "Conduction: heat passes from particle to particle in materials that are in contact (sand–foot, railing–hand, iron–fabric). Convection: heat is carried by the fluid itself moving (water circulating in a pan, air rising in a room, the hair dryer's air stream). Radiation: heat is transferred by electromagnetic waves without needing matter (face in front of a fire, infrared lamp, satellite in space).",
         "Example I is in group {=ceil(e1/3)} (1 = conduction, 2 = convection, 3 = radiation) → statement I is {if:s1|true|false}. Example II is in group {=ceil(e2/3)} → statement II is {if:s2|true|false}.",
-        "III. " + sel("a3", ["Conduction and convection need matter; the vacuum stops both, while radiation is reduced by shiny (silvered) surfaces", "Still air conducts heat poorly, and because it cannot move, convection is limited too", "A jumper does not produce heat; the trapped air conducts heat poorly and slows the loss of body heat"]) + " → statement III is {if:s3|true|false}.",
+        "III. " + sel("a3", ["Conduction and convection need matter; the vacuum stops both, while radiation is reduced by shiny (silvered) surfaces", "Still air conducts heat poorly, and because it cannot move, convection is limited too", "A jumper does not produce heat; the trapped air conducts heat poorly and slows the loss of body heat"]) + " → statement III is {if:t3|true|false}.",
       ],
       de: [
         "Wärmeleitung: Wärme wird in sich berührenden Stoffen von Teilchen zu Teilchen weitergegeben (Sand–Fuß, Geländer–Hand, Bügeleisen–Stoff). Konvektion: Wärme wird durch das strömende Fluid selbst transportiert (zirkulierendes Wasser im Topf, aufsteigende Luft im Zimmer, Luftstrom des Föhns). Wärmestrahlung: Wärme wird ohne Materie durch elektromagnetische Wellen übertragen (Gesicht vor dem Feuer, Infrarotlampe, Satellit im Weltraum).",
         "Beispiel I gehört zur Gruppe {=ceil(e1/3)} (1 = Leitung, 2 = Konvektion, 3 = Strahlung) → Aussage I ist {if:s1|richtig|falsch}. Beispiel II gehört zur Gruppe {=ceil(e2/3)} → Aussage II ist {if:s2|richtig|falsch}.",
-        "III. " + sel("a3", ["Leitung und Konvektion brauchen Materie; das Vakuum verhindert beide, die Strahlung wird durch glänzende (verspiegelte) Flächen verringert", "Ruhende Luft leitet Wärme schlecht, und weil sie sich nicht bewegen kann, ist auch die Konvektion gering", "Ein Pullover erzeugt keine Wärme; die eingeschlossene Luft leitet schlecht und verlangsamt den Wärmeverlust des Körpers"]) + " → Aussage III ist {if:s3|richtig|falsch}.",
+        "III. " + sel("a3", ["Leitung und Konvektion brauchen Materie; das Vakuum verhindert beide, die Strahlung wird durch glänzende (verspiegelte) Flächen verringert", "Ruhende Luft leitet Wärme schlecht, und weil sie sich nicht bewegen kann, ist auch die Konvektion gering", "Ein Pullover erzeugt keine Wärme; die eingeschlossene Luft leitet schlecht und verlangsamt den Wärmeverlust des Körpers"]) + " → Aussage III ist {if:t3|richtig|falsch}.",
       ],
     },
     "fiz9-isi-iletim-mum-deneyi-degisken-yargi": {
@@ -248,19 +250,19 @@
         "Bir etmenin etkisini sınamak için yalnız o etmen farklı, diğer bütün etmenler (kontrol değişkenleri) aynı olmalıdır.",
         "I. K ile L'yi karşılaştırınca farklı olan etmen(ler): {if:mK != mL|madde cinsi |}{if:lK != lL|boy |}{if:kK != kL|kesit alanı|} → I. yargı {if:s1|doğru|yanlış (birden çok etmen değiştiği için sonuç hangisine bağlı, bilinemez)}.",
         "II. L ile M'yi karşılaştırınca farklı olan etmen(ler): {if:mL != mM|madde cinsi |}{if:lL != lM|boy |}{if:kL != kM|kesit alanı|} → II. yargı {if:s2|doğru|yanlış}.",
-        "III. Çubuk kısaldıkça, kesiti büyüdükçe ya da ısıyı daha iyi ileten bir metalden yapıldıkça birim zamanda iletilen ısı artar ve mum daha kısa sürede erir → III. yargı {if:s3|doğru|yanlış}.",
+        "III. Çubuk kısaldıkça, kesiti büyüdükçe ya da ısıyı daha iyi ileten bir metalden yapıldıkça birim zamanda iletilen ısı artar ve mum daha kısa sürede erir → III. yargı {if:t3|doğru|yanlış}.",
       ],
       en: [
         "To test the effect of one factor, only that factor may differ; all other factors (control variables) must be the same.",
         "I. Comparing K with L, the factor(s) that differ: {if:mK != mL|material |}{if:lK != lL|length |}{if:kK != kL|cross-sectional area|} → statement I is {if:s1|true|false (more than one factor changes, so the cause cannot be identified)}.",
         "II. Comparing L with M, the factor(s) that differ: {if:mL != mM|material |}{if:lL != lM|length |}{if:kL != kM|cross-sectional area|} → statement II is {if:s2|true|false}.",
-        "III. A shorter rod, a larger cross-section or a metal that conducts heat better gives more heat per unit time, so the wax melts sooner → statement III is {if:s3|true|false}.",
+        "III. A shorter rod, a larger cross-section or a metal that conducts heat better gives more heat per unit time, so the wax melts sooner → statement III is {if:t3|true|false}.",
       ],
       de: [
         "Um die Wirkung eines Faktors zu prüfen, darf nur dieser Faktor verschieden sein; alle anderen Faktoren (Kontrollvariablen) müssen gleich sein.",
         "I. Vergleich K–L, verschiedene Faktoren: {if:mK != mL|Material |}{if:lK != lL|Länge |}{if:kK != kL|Querschnittsfläche|} → Aussage I ist {if:s1|richtig|falsch (mehrere Faktoren ändern sich, die Ursache ist nicht feststellbar)}.",
         "II. Vergleich L–M, verschiedene Faktoren: {if:mL != mM|Material |}{if:lL != lM|Länge |}{if:kL != kM|Querschnittsfläche|} → Aussage II ist {if:s2|richtig|falsch}.",
-        "III. Ein kürzerer Stab, ein größerer Querschnitt oder ein besser leitendes Metall leiten pro Zeit mehr Wärme, das Wachs schmilzt früher → Aussage III ist {if:s3|richtig|falsch}.",
+        "III. Ein kürzerer Stab, ein größerer Querschnitt oder ein besser leitendes Metall leiten pro Zeit mehr Wärme, das Wachs schmilzt früher → Aussage III ist {if:t3|richtig|falsch}.",
       ],
     },
     "fiz9-isi-iletim-hizi-cubuk-siralama": {

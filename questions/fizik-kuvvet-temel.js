@@ -44,8 +44,10 @@
     outcome: "FİZ.9.2.5", beceri: ["KB2.7"],
     vars: {
       a1: { min: 1, max: 4 }, a2: { min: 1, max: 3 }, a3: { min: 1, max: 2 },
-      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+      s1: { values: [0, 1] }, c2: { values: [1, 2] }, c3: { values: [1, 2] },
       f1: "if(s1, pick(a1, 1, 3, 4, 2), pick(a1, 2, 1, 2, 4))",
+      t2: "c2 == pick(a2, 1, 2, 1)",
+      t3: "c3 == pick(a3, 1, 2)",
     },
     statements: [
       {
@@ -56,35 +58,35 @@
       },
       {
         text: T(sel("a2", [
-          "Kütle çekim kuvvetinin etki menzili {if:s2|sonsuzdur; uzaklık arttıkça azalır ama hiçbir uzaklıkta tamamen sıfır olmaz|atom çekirdeğinin boyutu kadardır; bu uzaklığın ötesinde etkisi yoktur}.",
-          "Güçlü nükleer kuvvetin etki menzili {if:s2|yaklaşık bir atom çekirdeğinin boyutu kadardır|sonsuzdur; gezegenler arasında bile etkilidir}.",
-          "Elektromanyetik kuvvet, yüklerin işaretine göre {if:s2|hem çekme hem de itme biçiminde|yalnızca çekme biçiminde} etki edebilir.",
+          "Kütle çekim kuvvetinin etki menzili {if:c2 == 1|sonsuzdur; uzaklık arttıkça azalır ama hiçbir uzaklıkta tamamen sıfır olmaz|atom çekirdeğinin boyutu kadardır; bu uzaklığın ötesinde etkisi yoktur}.",
+          "Güçlü nükleer kuvvetin etki menzili {if:c2 == 1|sonsuzdur; gezegenler arasında bile etkilidir|yaklaşık bir atom çekirdeğinin boyutu kadardır}.",
+          "Elektromanyetik kuvvet, yüklerin işaretine göre {if:c2 == 1|hem çekme hem de itme biçiminde|yalnızca çekme biçiminde} etki edebilir.",
         ]), sel("a2", [
-          "The range of the gravitational force is {if:s2|infinite; it weakens with distance but never becomes exactly zero|about the size of an atomic nucleus; beyond that it has no effect}.",
-          "The range of the strong nuclear force is {if:s2|about the size of an atomic nucleus|infinite; it acts even between planets}.",
-          "Depending on the signs of the charges, the electromagnetic force can act {if:s2|both as an attraction and as a repulsion|only as an attraction}.",
+          "The range of the gravitational force is {if:c2 == 1|infinite; it weakens with distance but never becomes exactly zero|about the size of an atomic nucleus; beyond that it has no effect}.",
+          "The range of the strong nuclear force is {if:c2 == 1|infinite; it acts even between planets|about the size of an atomic nucleus}.",
+          "Depending on the signs of the charges, the electromagnetic force can act {if:c2 == 1|both as an attraction and as a repulsion|only as an attraction}.",
         ]), sel("a2", [
-          "Die Reichweite der Gravitationskraft ist {if:s2|unendlich; sie wird mit der Entfernung schwächer, aber nie ganz null|etwa so groß wie ein Atomkern; darüber hinaus wirkt sie nicht}.",
-          "Die Reichweite der starken Kernkraft ist {if:s2|etwa so groß wie ein Atomkern|unendlich; sie wirkt sogar zwischen Planeten}.",
-          "Je nach Vorzeichen der Ladungen kann die elektromagnetische Kraft {if:s2|sowohl anziehend als auch abstoßend|nur anziehend} wirken.",
+          "Die Reichweite der Gravitationskraft ist {if:c2 == 1|unendlich; sie wird mit der Entfernung schwächer, aber nie ganz null|etwa so groß wie ein Atomkern; darüber hinaus wirkt sie nicht}.",
+          "Die Reichweite der starken Kernkraft ist {if:c2 == 1|unendlich; sie wirkt sogar zwischen Planeten|etwa so groß wie ein Atomkern}.",
+          "Je nach Vorzeichen der Ladungen kann die elektromagnetische Kraft {if:c2 == 1|sowohl anziehend als auch abstoßend|nur anziehend} wirken.",
         ])),
-        truth: "s2",
+        truth: "t2",
       },
       {
         text: T(sel("a3", [
-          "Aynı uzaklıktaki iki proton arasındaki elektriksel itme kuvveti, aralarındaki kütle çekim kuvvetinden {if:s3|çok büyüktür|çok küçüktür}.",
-          "Dört temel kuvvetin en zayıfı {if:s3|kütle çekim kuvvetidir|zayıf nükleer kuvvettir}.",
+          "Aynı uzaklıktaki iki proton arasındaki elektriksel itme kuvveti, aralarındaki kütle çekim kuvvetinden {if:c3 == 1|çok büyüktür|çok küçüktür}.",
+          "Dört temel kuvvetin en zayıfı {if:c3 == 1|zayıf nükleer kuvvettir|kütle çekim kuvvetidir}.",
         ]), sel("a3", [
-          "For two protons at the same distance apart, the electric repulsion between them is {if:s3|far greater|far smaller} than the gravitational attraction between them.",
-          "The weakest of the four fundamental forces is {if:s3|the gravitational force|the weak nuclear force}.",
+          "For two protons at the same distance apart, the electric repulsion between them is {if:c3 == 1|far greater|far smaller} than the gravitational attraction between them.",
+          "The weakest of the four fundamental forces is {if:c3 == 1|the weak nuclear force|the gravitational force}.",
         ]), sel("a3", [
-          "Zwischen zwei Protonen im selben Abstand ist die elektrische Abstoßung {if:s3|viel größer|viel kleiner} als die Gravitationsanziehung.",
-          "Die schwächste der vier Grundkräfte ist {if:s3|die Gravitationskraft|die schwache Kernkraft}.",
+          "Zwischen zwei Protonen im selben Abstand ist die elektrische Abstoßung {if:c3 == 1|viel größer|viel kleiner} als die Gravitationsanziehung.",
+          "Die schwächste der vier Grundkräfte ist {if:c3 == 1|die schwache Kernkraft|die Gravitationskraft}.",
         ])),
-        truth: "s3",
+        truth: "t3",
       },
     ],
-    lures: [["s1", "s2", "1 - s3"]],
+    lures: [["s1", "t2", "1 - t3"]],
     text: T(
       "Doğadaki dört temel kuvvet; güçlü nükleer, zayıf nükleer, elektromanyetik ve kütle çekim kuvvetleridir. Buna göre,",
       "The four fundamental forces of nature are the strong nuclear, weak nuclear, electromagnetic and gravitational forces.",
@@ -124,18 +126,18 @@
     "fiz9-kuvvet-temel-kuvvetler-yargi": {
       tr: [
         "I. " + sel("a1", ["Çekirdekteki protonları bir arada tutan, kısa menzilli güçlü nükleer kuvvettir", "Beta bozunmasından zayıf nükleer kuvvet sorumludur", "Ay'ın yörüngesini kütle çekim kuvveti belirler", "Sürtünmeyle yüklenen tarağın kâğıdı çekmesi elektriksel (elektromanyetik) bir etkidir"]) + " → I. yargı {if:s1|doğru|yanlış}.",
-        "II. Kütle çekim ve elektromanyetik kuvvetin menzili sonsuzdur; nükleer kuvvetler çekirdek boyutunda etkilidir. Elektromanyetik kuvvet zıt yükler arasında çekme, aynı yükler arasında itmedir → II. yargı {if:s2|doğru|yanlış}.",
-        "III. Göreli şiddet sırası: güçlü nükleer > elektromanyetik > zayıf nükleer > kütle çekim. İki proton arasında elektriksel itme kütle çekiminden yaklaşık 10<sup>36</sup> kat büyüktür; en zayıf kuvvet kütle çekimidir (\"zayıf\" adı yanıltıcıdır) → III. yargı {if:s3|doğru|yanlış}.",
+        "II. Kütle çekim ve elektromanyetik kuvvetin menzili sonsuzdur; nükleer kuvvetler çekirdek boyutunda etkilidir. Elektromanyetik kuvvet zıt yükler arasında çekme, aynı yükler arasında itmedir → II. yargı {if:t2|doğru|yanlış}.",
+        "III. Göreli şiddet sırası: güçlü nükleer > elektromanyetik > zayıf nükleer > kütle çekim. İki proton arasında elektriksel itme kütle çekiminden yaklaşık 10<sup>36</sup> kat büyüktür; en zayıf kuvvet kütle çekimidir (\"zayıf\" adı yanıltıcıdır) → III. yargı {if:t3|doğru|yanlış}.",
       ],
       en: [
         "I. " + sel("a1", ["The short-range strong nuclear force holds the protons of the nucleus together", "The weak nuclear force is responsible for beta decay", "The gravitational force determines the Moon's orbit", "A comb charged by rubbing attracts paper through an electric (electromagnetic) effect"]) + " → statement I is {if:s1|true|false}.",
-        "II. Gravity and electromagnetism have infinite range; the nuclear forces act only over nuclear distances. The electromagnetic force attracts unlike charges and repels like charges → statement II is {if:s2|true|false}.",
-        "III. Order of relative strength: strong nuclear > electromagnetic > weak nuclear > gravitational. Between two protons the electric repulsion is about 10<sup>36</sup> times the gravitational attraction; the weakest force is gravity (the name \"weak\" is misleading) → statement III is {if:s3|true|false}.",
+        "II. Gravity and electromagnetism have infinite range; the nuclear forces act only over nuclear distances. The electromagnetic force attracts unlike charges and repels like charges → statement II is {if:t2|true|false}.",
+        "III. Order of relative strength: strong nuclear > electromagnetic > weak nuclear > gravitational. Between two protons the electric repulsion is about 10<sup>36</sup> times the gravitational attraction; the weakest force is gravity (the name \"weak\" is misleading) → statement III is {if:t3|true|false}.",
       ],
       de: [
         "I. " + sel("a1", ["Die kurzreichweitige starke Kernkraft hält die Protonen im Kern zusammen", "Für den Betazerfall ist die schwache Kernkraft verantwortlich", "Die Mondbahn wird durch die Gravitationskraft bestimmt", "Der durch Reiben geladene Kamm zieht das Papier elektrisch (elektromagnetisch) an"]) + " → Aussage I ist {if:s1|richtig|falsch}.",
-        "II. Gravitation und Elektromagnetismus haben unendliche Reichweite; die Kernkräfte wirken nur über Kernabstände. Die elektromagnetische Kraft zieht ungleiche Ladungen an und stößt gleiche ab → Aussage II ist {if:s2|richtig|falsch}.",
-        "III. Reihenfolge der relativen Stärke: stark > elektromagnetisch > schwach > Gravitation. Zwischen zwei Protonen ist die elektrische Abstoßung etwa 10<sup>36</sup>-mal so groß wie die Gravitationsanziehung; die schwächste Kraft ist die Gravitation (der Name \"schwach\" täuscht) → Aussage III ist {if:s3|richtig|falsch}.",
+        "II. Gravitation und Elektromagnetismus haben unendliche Reichweite; die Kernkräfte wirken nur über Kernabstände. Die elektromagnetische Kraft zieht ungleiche Ladungen an und stößt gleiche ab → Aussage II ist {if:t2|richtig|falsch}.",
+        "III. Reihenfolge der relativen Stärke: stark > elektromagnetisch > schwach > Gravitation. Zwischen zwei Protonen ist die elektrische Abstoßung etwa 10<sup>36</sup>-mal so groß wie die Gravitationsanziehung; die schwächste Kraft ist die Gravitation (der Name \"schwach\" täuscht) → Aussage III ist {if:t3|richtig|falsch}.",
       ],
     },
     "fiz9-kuvvet-temel-kuvvet-siddet-menzil-siralama": {

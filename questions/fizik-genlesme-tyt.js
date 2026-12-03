@@ -101,10 +101,11 @@
     id: "fiz9-genlesme-bimetal-termostat-yargi", level: 2,
     vars: {
       aX: AB, aY: AB,
-      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] }, a3: { values: [1, 2] },
+      s1: { values: [0, 1] }, s2: { values: [0, 1] }, c3: { values: [1, 2] }, a3: { values: [1, 2] },
       up1: "if(aX < aY, 1, 0)",
       c1: "if(s1, up1, 1 - up1)",
       c2: "if(s2, 1 - up1, up1)",
+      t3: "c3 == 1",
     },
     where: ["aX != aY"],
     statements: [
@@ -114,11 +115,11 @@
       { text: T("Şerit oda sıcaklığının altına soğutulursa {if:c2|yukarı (X tarafına)|aşağı (Y tarafına)} doğru bükülür.",
         "If the strip is cooled below room temperature, it bends {if:c2|upwards (towards X)|downwards (towards Y)}.",
         "Wird der Streifen unter Raumtemperatur abgekühlt, biegt er sich {if:c2|nach oben (zu X hin)|nach unten (zu Y hin)}."), truth: "s2" },
-      { text: T("{if:a3 == 1|Şeridin iki katmanının uzama katsayıları eşit olsaydı ısıtılan şerit {if:s3|bükülmeden yalnızca uzardı|yine aynı yöne bükülürdü}.|Isıtılan şerit büküldüğünde dış (dışbükey) yüzeyde, uzama katsayısı {if:s3|büyük|küçük} olan metal bulunur.}",
-        "{if:a3 == 1|If both layers of the strip had the same expansion coefficient, the heated strip would {if:s3|just get longer without bending|still bend in the same direction}.|When the heated strip bends, the metal with the {if:s3|larger|smaller} expansion coefficient is on the outer (convex) side.}",
-        "{if:a3 == 1|Hätten beide Schichten denselben Ausdehnungskoeffizienten, würde der erwärmte Streifen {if:s3|nur länger, ohne sich zu biegen|sich trotzdem in dieselbe Richtung biegen}.|Wenn sich der erwärmte Streifen biegt, liegt das Metall mit dem {if:s3|größeren|kleineren} Ausdehnungskoeffizienten auf der äußeren (gewölbten) Seite.}"), truth: "s3" },
+      { text: T("{if:a3 == 1|Şeridin iki katmanının uzama katsayıları eşit olsaydı ısıtılan şerit {if:c3 == 1|bükülmeden yalnızca uzardı|yine aynı yöne bükülürdü}.|Isıtılan şerit büküldüğünde dış (dışbükey) yüzeyde, uzama katsayısı {if:c3 == 1|büyük|küçük} olan metal bulunur.}",
+        "{if:a3 == 1|If both layers of the strip had the same expansion coefficient, the heated strip would {if:c3 == 1|just get longer without bending|still bend in the same direction}.|When the heated strip bends, the metal with the {if:c3 == 1|larger|smaller} expansion coefficient is on the outer (convex) side.}",
+        "{if:a3 == 1|Hätten beide Schichten denselben Ausdehnungskoeffizienten, würde der erwärmte Streifen {if:c3 == 1|nur länger, ohne sich zu biegen|sich trotzdem in dieselbe Richtung biegen}.|Wenn sich der erwärmte Streifen biegt, liegt das Metall mit dem {if:c3 == 1|größeren|kleineren} Ausdehnungskoeffizienten auf der äußeren (gewölbten) Seite.}"), truth: "t3" },
     ],
-    lures: [["1 - s1", "1 - s2", "if(a3 == 1, s3, 1 - s3)"]],
+    lures: [["1 - s1", "1 - s2", "if(a3 == 1, t3, 1 - t3)"]],
     text: T(
       "Bir elektrikli ısıtıcının termostatında, X ve Y metallerinden yapılmış iki şerit birbirine perçinlenerek tek bir bimetal şerit oluşturulmuştur. Şeridin sol ucu şekildeki gibi sabitlenmiştir; oda sıcaklığında şerit düzdür. X metalinin boyca uzama katsayısı {aX}·10<sup>−6</sup> 1/°C, Y metalininki {aY}·10<sup>−6</sup> 1/°C'tir. Buna göre,",
       "In the thermostat of an electric heater, two strips made of metals X and Y are riveted together to form a single bimetallic strip. The left end of the strip is fixed as shown; at room temperature the strip is straight. The linear expansion coefficient of metal X is {aX}·10<sup>−6</sup> 1/°C and that of metal Y is {aY}·10<sup>−6</sup> 1/°C. Accordingly,",
@@ -186,17 +187,17 @@
       tr: [
         "Isıtılınca uzama katsayısı büyük olan metal daha çok uzar. Perçinli şeritte uzun kalan katman dış (dışbükey) yüzde kalır; şerit, katsayısı küçük olan metale doğru bükülür. Soğutulunca katsayısı büyük olan metal daha çok kısalır ve şerit ona doğru bükülür.",
         "Burada α<sub>X</sub> = {aX}, α<sub>Y</sub> = {aY} (×10<sup>−6</sup> 1/°C): katsayısı küçük olan {if:aX < aY|X|Y}. Isıtılınca şerit {if:aX < aY|yukarı (X tarafına)|aşağı (Y tarafına)}, soğutulunca {if:aX < aY|aşağı (Y tarafına)|yukarı (X tarafına)} bükülür → I. yargı {if:s1|doğru|yanlış}, II. yargı {if:s2|doğru|yanlış}.",
-        "III. {if:a3 == 1|Katsayılar eşit olsaydı iki katman eşit uzar, şerit bükülmezdi|Dış yüzey daha uzun olan yüzeydir; orada katsayısı büyük olan metal bulunur} → III. yargı {if:s3|doğru|yanlış}.",
+        "III. {if:a3 == 1|Katsayılar eşit olsaydı iki katman eşit uzar, şerit bükülmezdi|Dış yüzey daha uzun olan yüzeydir; orada katsayısı büyük olan metal bulunur} → III. yargı {if:t3|doğru|yanlış}.",
       ],
       en: [
         "On heating, the metal with the larger expansion coefficient lengthens more. In the riveted strip the longer layer ends up on the outer (convex) side, so the strip bends towards the metal with the smaller coefficient. On cooling, the metal with the larger coefficient shortens more and the strip bends towards it.",
         "Here α<sub>X</sub> = {aX}, α<sub>Y</sub> = {aY} (×10<sup>−6</sup> 1/°C): the smaller coefficient is {if:aX < aY|X|Y}'s. Heated, the strip bends {if:aX < aY|up (towards X)|down (towards Y)}; cooled, it bends {if:aX < aY|down (towards Y)|up (towards X)} → statement I is {if:s1|true|false}, statement II is {if:s2|true|false}.",
-        "III. {if:a3 == 1|With equal coefficients both layers would lengthen equally and the strip would not bend|The outer surface is the longer one; the metal with the larger coefficient is there} → statement III is {if:s3|true|false}.",
+        "III. {if:a3 == 1|With equal coefficients both layers would lengthen equally and the strip would not bend|The outer surface is the longer one; the metal with the larger coefficient is there} → statement III is {if:t3|true|false}.",
       ],
       de: [
         "Beim Erwärmen dehnt sich das Metall mit dem größeren Ausdehnungskoeffizienten stärker aus. Im vernieteten Streifen liegt die längere Schicht außen (gewölbte Seite); der Streifen biegt sich zum Metall mit dem kleineren Koeffizienten. Beim Abkühlen zieht sich das Metall mit dem größeren Koeffizienten stärker zusammen, und der Streifen biegt sich zu ihm hin.",
         "Hier ist α<sub>X</sub> = {aX}, α<sub>Y</sub> = {aY} (×10<sup>−6</sup> 1/°C): den kleineren Koeffizienten hat {if:aX < aY|X|Y}. Erwärmt biegt sich der Streifen {if:aX < aY|nach oben (zu X)|nach unten (zu Y)}, abgekühlt {if:aX < aY|nach unten (zu Y)|nach oben (zu X)} → Aussage I ist {if:s1|richtig|falsch}, Aussage II ist {if:s2|richtig|falsch}.",
-        "III. {if:a3 == 1|Bei gleichen Koeffizienten würden sich beide Schichten gleich ausdehnen, der Streifen bliebe gerade|Die äußere Fläche ist die längere; dort liegt das Metall mit dem größeren Koeffizienten} → Aussage III ist {if:s3|richtig|falsch}.",
+        "III. {if:a3 == 1|Bei gleichen Koeffizienten würden sich beide Schichten gleich ausdehnen, der Streifen bliebe gerade|Die äußere Fläche ist die längere; dort liegt das Metall mit dem größeren Koeffizienten} → Aussage III ist {if:t3|richtig|falsch}.",
       ],
     },
   });
