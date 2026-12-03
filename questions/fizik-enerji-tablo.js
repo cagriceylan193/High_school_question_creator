@@ -145,22 +145,22 @@
         "Bir inşaat vinci, beton dolu bir kovayı {u} m/s sabit süratle düşey doğrultuda {if:up|yukarı çekerek yerden {hA} m yükseklikten {=hA+dh} m yüksekliğe çıkarıyor|aşağı indirerek yerden {hA} m yükseklikten {=hA-dh} m yüksekliğe indiriyor}.",
         "Yatay ve düz bir yolda {va} m/s süratle giden bir bisikletli, fren yaparak süratini {vb} m/s değerine düşürüyor.",
         "Yatay ve düz bir yolda {vb} m/s süratle giden elektrikli bir araç, motorunun sağladığı itme ile süratini {va} m/s değerine çıkarıyor.",
-        "Paraşütü açık bir paraşütçü, {u} m/s sabit süratle düşey olarak inerek yerden {hA} m yükseklikten {=hA-dh} m yüksekliğe iniyor.",
-      ]) + " Bu süreçte hareket eden cismin yere göre potansiyel enerjisi, kinetik enerjisi ve mekanik enerjisi nasıl değişir? (Hava direnci, aksi belirtilmedikçe önemsizdir.)",
+        "Paraşütü açık bir paraşütçü, paraşüte etki eden hava direnci sayesinde {u} m/s sabit süratle düşey olarak inerek yerden {hA} m yükseklikten {=hA-dh} m yüksekliğe iniyor.",
+      ]) + " Bu süreçte hareket eden cismin yere göre potansiyel enerjisi, kinetik enerjisi ve mekanik enerjisi nasıl değişir?{if:c == 5|| (Hava direnci önemsizdir.)}",
       flat("c", [
         "A car on an amusement-park track with negligible friction passes point K, {hK} m above the ground, at {vK} m/s and follows the track to point L, {hL} m above the ground.",
         "A construction crane moves a bucket of concrete vertically at a constant speed of {u} m/s, {if:up|lifting it from {hA} m to {=hA+dh} m above the ground|lowering it from {hA} m to {=hA-dh} m above the ground}.",
         "A cyclist riding at {va} m/s on a straight, level road brakes and slows down to {vb} m/s.",
         "An electric car driving at {vb} m/s on a straight, level road speeds up to {va} m/s with the push provided by its motor.",
-        "A parachutist with an open parachute descends vertically at a constant speed of {u} m/s from {hA} m to {=hA-dh} m above the ground.",
-      ]) + " During this process, how do the potential energy (relative to the ground), the kinetic energy and the mechanical energy of the moving body change? (Air resistance is negligible unless stated otherwise.)",
+        "Because of the air resistance on the open parachute, a parachutist descends vertically at a constant speed of {u} m/s from {hA} m to {=hA-dh} m above the ground.",
+      ]) + " During this process, how do the potential energy (relative to the ground), the kinetic energy and the mechanical energy of the moving body change?{if:c == 5|| (Air resistance is negligible.)}",
       flat("c", [
         "Ein Wagen auf einer Achterbahnschiene mit vernachlässigbarer Reibung fährt mit {vK} m/s am Punkt K in {hK} m Höhe vorbei und erreicht entlang der Schiene den Punkt L in {hL} m Höhe.",
         "Ein Baukran bewegt einen Eimer mit Beton mit der konstanten Geschwindigkeit {u} m/s senkrecht {if:up|nach oben, von {hA} m auf {=hA+dh} m Höhe|nach unten, von {hA} m auf {=hA-dh} m Höhe}.",
         "Eine Radfahrerin, die mit {va} m/s auf einer geraden, waagerechten Straße fährt, bremst auf {vb} m/s ab.",
         "Ein Elektroauto, das mit {vb} m/s auf einer geraden, waagerechten Straße fährt, beschleunigt durch den Antrieb seines Motors auf {va} m/s.",
-        "Ein Fallschirmspringer mit geöffnetem Schirm sinkt mit der konstanten Geschwindigkeit {u} m/s senkrecht von {hA} m auf {=hA-dh} m Höhe.",
-      ]) + " Wie ändern sich bei diesem Vorgang die potentielle Energie (bezogen auf den Boden), die kinetische Energie und die mechanische Energie des bewegten Körpers? (Luftwiderstand ist vernachlässigbar, sofern nicht anders angegeben.)",
+        "Ein Fallschirmspringer sinkt wegen des Luftwiderstands am geöffneten Schirm mit der konstanten Geschwindigkeit {u} m/s senkrecht von {hA} m auf {=hA-dh} m Höhe.",
+      ]) + " Wie ändern sich bei diesem Vorgang die potentielle Energie (bezogen auf den Boden), die kinetische Energie und die mechanische Energie des bewegten Körpers?{if:c == 5|| (Der Luftwiderstand ist vernachlässigbar.)}",
     ),
   });
 
