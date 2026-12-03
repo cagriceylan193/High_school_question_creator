@@ -431,4 +431,35 @@ QB.curriculum({
   "fiz9-bilim-kesinlik-dogruluk-siralama": 0,
   "fiz9-bilim-si-cevirme-sayi-degisim": 9,           // FİZ.9.2.1 SI birimleri
   "yazili-bilim-akvaryum-boyut-analizi": 9,          // FİZ.9.2.1
+  // --- 9. sınıf ve TYT, kaynak analizi boşlukları (Muzaffer-A, Aralık 2026) ---
+  // Hareket kavramları ve hareket türleri (questions/fizik-hareket-kavram.js)
+  "fiz9-hareket-robot-ray-yol-yerdegistirme": 9,       // FİZ.9.2.6
+  "fiz9-hareket-park-surat-hiz-yargi": 9,              // FİZ.9.2.6
+  "fiz9-hareket-turleri-siniflama-yargi": 9,           // FİZ.9.2.7
+  "fiz9-hareket-kurye-ortalama-surat-siralama": 9,     // FİZ.9.2.6
+  // Temel kuvvetler (questions/fizik-kuvvet-temel.js)
+  "fiz9-kuvvet-temel-kuvvetler-yargi": 9,              // FİZ.9.2.5
+  "fiz9-kuvvet-temel-kuvvet-siddet-menzil-siralama": 9, // FİZ.9.2.5
+  // Vektörler (questions/fizik-vektor-dogrultu.js)
+  "fiz9-vektor-ayni-dogrultu-kareli-yargi": 9,         // FİZ.9.2.3
+  "yazili-vektor-dron-kareli-harita": 9,               // FİZ.9.2.4
+  // Akış: kesit–sürat–basınç (questions/fizik-akis-kesit.js)
+  "fiz9-akis-sulama-borusu-kesit-surat": 9,            // FİZ.9.3.7
+  "fiz9-akis-dusey-tup-yukseklik-siralama": 9,         // FİZ.9.3.7
+  "fiz9-akis-gunluk-hayat-surat-basinc-yargi": 9,      // FİZ.9.3.7
+  // Isı aktarımı ve iç enerji (questions/fizik-isi-aktarim.js)
+  "fiz9-isi-aktarim-yollari-yalitim-yargi": 9,         // FİZ.9.4.5
+  "fiz9-isi-iletim-mum-deneyi-degisken-yargi": 9,      // FİZ.9.4.6
+  "fiz9-isi-iletim-hizi-cubuk-siralama": 9,            // FİZ.9.4.6
+  "fiz9-isi-ic-enerji-sicaklik-kutle-degisim": 9,      // FİZ.9.4.1
+  // Genleşme ve termometre ölçekleri: Maarif programında yok, yalnız TYT (questions/fizik-genlesme-tyt.js,
+  // questions/fizik-termometre-tyt.js; lider kararı: termometre ölçekleri 9. sınıfa bağlanmaz)
+  "fiz9-genlesme-telafi-cubuk-boyu": 0,
+  "fiz9-genlesme-grafik-katsayi-siralama": 0,
+  "fiz9-genlesme-bimetal-termostat-yargi": 0,
+  "fiz9-termometre-ev-yapimi-sutun": 0,
+  "fiz9-termometre-x-celsius-grafik": 0,
+  "fiz9-termometre-c-k-f-yargi": 0,
+  // Akımın manyetik etkisi, TYT (questions/fizik-manyetizma-tyt.js)
+  "fiz10-manyetizma-duz-tel-pusula-yargi": 11,         // FİZ.11.2.5
 });
