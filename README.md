@@ -245,6 +245,20 @@ Ek elektrostatik soruları: `fizik-elektrostatik-abc.js` (doğru üzerindeki ü�
 
 `fizik-ayt-ac-sigac.js` (AYT elektrik: akım–zaman grafiğinden alternatif akımda ortalama güç (Maarif 11.2.12), seri RLC devresinde frekans değişince reaktanslar ve etkin akım, seri–paralel sığaçta yük — devre şekilli, levhalı sığaçta aralık/yalıtkan/alan değişimi, kareli düzlemde iki yükün potansiyel sıralaması — şekilli, iki yük arasında yük taşıma işi — şekilli; reaktans, sığaç ve potansiyel Maarif'te yok, yalnız AYT; çözümleri dosyanın sonunda).
 
+`fizik-dalga-ayt.js` (AYT dalgalar, 4. tur: tek yarıkta merkezî aydınlık saçak genişliği — şekilli, Young düzeneğinde değişiklikler, P noktasında saçak türü yargıları — şekilli, Doppler'de gözlemcilerin duyduğu frekans sıralaması — şekilli, yazılı: Young deneyi havadan suya — şekilli; çözümleri dosyanın sonunda).
+
+`fizik-enerji-makine-ayt.js` (AYT enerji ve basit makineler, 4. tur: pürüzlü rampadan inen cismin yayı sıkıştırması, F–x grafiğinden yay enerjisi sıralaması, yazılı: vinç verimi, çıkrık, vida/kriko, makara düzenekleri sıralaması, merdivenin kaymaması için zemin sürtünmesi, iki destekli kalasta tepki kuvveti değişimi — çoğu şekilli; çözümleri dosyanın sonunda).
+
+`fizik-donme-ayt.js` (AYT açısal momentum ve dönme, 4. tur: patencinin kollarını toplarken yaptığı iş, dönen platforma düşen kil yargıları — şekilli, eğik düzlemden yuvarlanan cisimlerin sürat sıralaması — şekilli; çözümleri dosyanın sonunda).
+
+`fizik-elektrik-ayt.js` (AYT elektrik ve manyetizma, 4. tur: V–r grafiğinden yüklü kürede iş, karma sığaç devresinde enerji sıralaması, eş potansiyel yargıları, itilen kürenin sürati, tel ve halkanın merkezde bileşke manyetik alanı, makara–mıknatıs değişimi, alana giren çerçevede indüklenen yük, öz-indüksiyonda I–t grafiğinden emk, yazılı: RLC empedans ve rezonans, manyetik alanda iki parçacığın yarıçap/periyot yargıları; çözümleri dosyanın sonunda).
+
+`fizik-cekim-bhh-ayt.js` (AYT kütle çekim ve BHH, 4. tur: uyduyu yüksek yörüngeye taşıma enerjisi, gezegen–uydu arasında net kuvvetin sıfır olduğu nokta — şekilli, E<sub>p</sub>–x grafiği yargıları — grafikli, yay–kütlede kütle/genlik/yay değişimi; çözümleri dosyanın sonunda).
+
+`fizik-modern-ayt.js` (AYT modern fizik, 4. tur: Compton saçılması, siyah cisim eğrilerinden yıldız sıcaklığı sıralaması — grafikli, boy kısalması, göreli enerji ve momentum yargıları, de Broglie dalga boyu sıralaması — tablolu, kütle eksikliğinden tepkime enerjisi, X-ışını tüpünde en kısa dalga boyu; çözümleri dosyanın sonunda).
+
+`fizik-mekanik-ayt.js` (AYT mekanik, 4. tur, Maarif 11.1: üç blokta temas kuvveti — şekilli, eğik düzlemde kayan blokta ivme/sürtünme/tepki değişimi, eğik atışta topun duvara çarptığı yükseklik — şekilli; çözümleri dosyanın sonunda).
+
 `fizik-dalga-yansima-yargi.js` (dalgalar, Maarif 10.4.5: dalga leğeninde düz engelden yansıyan dairesel dalgalar, dalga boyu–sürat–frekans yargıları — şekilli; çözümü dosyanın sonunda).
 
 `fizik-elektrikalan-gel2.js` (elektrik alan, 2. tur: düzgün alanda yavaşlayan protonun çıkış sürati, karenin köşelerindeki dört yükün merkezde bileşke alanı — şekilli, iletken küresel kabukta iç/dış alan ve Faraday kafesi yargıları, aynı alanda parçacıkların sürat/kinetik enerji sıralaması, bacada elektrostatik toz filtresi yazılısı — çözümleri dosyanın sonunda).

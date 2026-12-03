@@ -487,4 +487,46 @@ QB.curriculum({
   "fiz-potansiyel-kareli-iki-yuk-siralama": 0,
   "fiz-potansiyel-iki-yuk-tasima-is": 0,
   "fiz10-dalga-legen-engel-yansima-yargi": 10,         // FİZ.10.4.5
+  // --- 4. tur AYT (fizik-dalga-ayt.js, fizik-enerji-makine-ayt.js, fizik-donme-ayt.js, fizik-elektrik-ayt.js,
+  //     fizik-cekim-bhh-ayt.js, fizik-modern-ayt.js, fizik-mekanik-ayt.js) ---
+  "fiz12-dalga-tek-yarik-merkez-genislik": 12,         // FİZ.12.3.4
+  "fiz12-dalga-young-duzenek-degisim": 12,             // FİZ.12.3.3
+  "fiz12-dalga-young-p-noktasi-yargi": 12,             // FİZ.12.3.3
+  "fiz12-dalga-doppler-gozlemci-siralama": 0,          // Doppler Maarif'te yok (AYT)
+  "yazili-dalga-young-hava-su": 12,                    // FİZ.12.3.3
+  "fiz12-enerji-rampa-puruzlu-yay-sikisma": 12,        // FİZ.12.2.4
+  "fiz12-enerji-yay-fx-grafik-enerji-siralama": 12,    // FİZ.12.2.3
+  "yazili-enerji-vinc-verim": 12,                      // FİZ.12.2.6
+  "fiz12-makine-cikrik-verim-kuvvet": 12,              // FİZ.12.2.6
+  "fiz12-makine-vida-kriko-kuvvet": 12,                // FİZ.12.2.6
+  "fiz12-makine-makara-duzenek-kuvvet-siralama": 12,   // FİZ.12.2.6
+  "fiz12-denge-merdiven-zemin-surtunme": 12,           // FİZ.12.1.2
+  "fiz12-denge-kalas-iki-destek-tepki-degisim": 12,    // FİZ.12.1.2
+  "fiz12-acisal-momentum-patenci-is": 12,              // FİZ.12.1.6
+  "fiz12-acisal-momentum-platform-kil-yargi": 12,      // FİZ.12.1.6
+  "fiz12-donme-yuvarlanma-surat-siralama": 12,         // FİZ.12.1.5
+  "fiz-potansiyel-kure-vr-grafik-is": 0,
+  "fiz-sigac-karma-enerji-siralama": 0,
+  "fiz-potansiyel-es-potansiyel-yargi": 0,
+  "fiz-potansiyel-itilen-kure-surat": 0,
+  "fiz-manyetik-tel-halka-merkez-bileske": 0,          // halka alanı Maarif'te yok (AYT)
+  "fiz11-manyetik-makara-degisiklik-degisim": 11,      // FİZ.11.2.6
+  "fiz11-induksiyon-cerceve-alana-giris-yuk": 11,      // FİZ.11.2.11
+  "fiz-ozinduksiyon-it-grafik-emk": 0,                 // öz-indüksiyon Maarif'te yok (AYT)
+  "yazili-ac-rlc-empedans-rezonans": 0,                // reaktans/empedans Maarif'te yok (AYT)
+  "fiz-manyetik-iki-parcacik-yaricap-periyot-yargi": 0, // yüklü parçacığın çembersel hareketi Maarif'te yok (AYT)
+  "fiz-kutlecekim-yorunge-yukseltme-enerji": 0,
+  "fiz-kutlecekim-gezegen-uydu-sifir-noktasi": 0,
+  "fiz-bhh-enerji-konum-grafik-yargi": 0,
+  "fiz-bhh-yay-kutle-genlik-degisim": 0,
+  "fiz12-compton-sacilan-dalgaboyu": 0,                // Compton Maarif'te yok (AYT)
+  "fiz12-siyah-cisim-wien-yildiz-siralama": 12,        // FİZ.12.4.1
+  "fiz12-gorelilik-boy-kisalmasi": 0,
+  "fiz12-gorelilik-enerji-momentum-yargi": 0,
+  "fiz12-de-broglie-parcacik-siralama": 0,
+  "fiz12-nukleer-tepkime-kutle-eksigi-enerji": 12,     // FİZ.12.4.8
+  "fiz12-x-isini-tupu-en-kisa-dalgaboyu": 0,           // X-ışını tüpü Maarif'te yok (AYT)
+  "fiz11-newton-uc-blok-temas-kuvveti": 11,            // FİZ.11.1.5
+  "fiz11-newton-egik-duzlem-kayan-blok-degisim": 11,   // FİZ.11.1.7
+  "fiz11-atis-egik-duvar-carpma-yuksekligi": 11,       // FİZ.11.1.3
 });
