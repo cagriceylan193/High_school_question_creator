@@ -1386,10 +1386,10 @@ const SOLVERS = {
     },
   },
   "yazili-enerji-fx-grafik-kizak": (() => {
-    const F = (s, x) => (x < s.x1 ? s.F0 : x < s.x2 ? (s.F0 * (s.x2 - x)) / (s.x2 - s.x1) : s.s * s.F1);
+    const F = (s, x) => (x < s.x1 ? (s.F0 * x) / s.x1 : x < s.x2 ? s.F0 : s.s * s.F1);   // doğrusal artış, sabit, sabit ±F1
     const W = (s, a, b) => { const n = 20000, h = (b - a) / n; let w = 0; for (let i = 0; i < n; i++) w += F(s, a + (i + 0.5) * h) * h; return w; };
     return { parts: {
-      0: (s) => W(s, 0, s.x2),
+      0: (s) => W(s, 0, s.x1),                                                // durgun başlar: E_K(x1) = W(0→x1)
       1: (s) => W(s, s.x2, s.x3),
       2: (s) => W(s, 0, s.x3),
       3: (s) => Math.sqrt((2 * W(s, 0, s.x3)) / s.m),

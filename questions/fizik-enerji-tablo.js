@@ -178,7 +178,8 @@
       x2: "x1 + e2", x3: "x2 + e3",
       F1: { values: [10, 20, 30, 40] },
       s: { values: [1, -1] },
-      W1: "F0 * x1 + F0 * e2 / 2",
+      Wa: "F0 * x1 / 2",
+      W1: "F0 * x1 / 2 + F0 * e2",
       W2: "s * F1 * e3",
       K3: "W1 + W2",
       v3: "sqrt(2 * K3 / m)",
@@ -197,18 +198,18 @@
         x: 58, y: 28, w: 230, h: v.s < 0 ? 160 : 140, xmax: v.x3 * 1.1, ymin: bot, ymax: top,
         xticks: [v.x1, v.x2, v.x3], yticks: [v.F0, v.s * v.F1], fx: (x) => f.n(x), fy: (y) => f.n(y),
         xLabel: "x (m)", yLabel: "F (N)",
-        pts: [[0, v.F0], [v.x1, v.F0], [v.x2, 0], [v.x2, v.s * v.F1], [v.x3, v.s * v.F1], [v.x3, 0]],
+        pts: [[0, 0], [v.x1, v.F0], [v.x2, v.F0], [v.x2, v.s * v.F1], [v.x3, v.s * v.F1], [v.x3, 0]],
       }));
       return s;
     },
     parts: [
       {
-        kind: "number", points: 2, answer: "W1", unit: "J",
-        text: T("Kuvvetin 0–{x2} m aralığında kızak üzerinde yaptığı iş kaç J'dür?", "How much work, in J, does the force do on the sled between 0 and {x2} m?", "Wie viel Arbeit in J verrichtet die Kraft am Schlitten zwischen 0 und {x2} m?"),
-        partial: [{ points: 1, text: T("İşi grafiğin altındaki alan olarak kurar (dikdörtgen + üçgen).", "Sets up the work as the area under the graph (rectangle + triangle).", "Setzt die Arbeit als Fläche unter dem Graphen an (Rechteck + Dreieck).") }],
-        solution: T("Alan = dikdörtgen + üçgen: W = {F0} · {x1} + ½ · {e2} · {F0} = {=F0*x1} + {=F0*e2/2} = {W1} J.",
-          "Area = rectangle + triangle: W = {F0} · {x1} + ½ · {e2} · {F0} = {=F0*x1} + {=F0*e2/2} = {W1} J.",
-          "Fläche = Rechteck + Dreieck: W = {F0} · {x1} + ½ · {e2} · {F0} = {=F0*x1} + {=F0*e2/2} = {W1} J."),
+        kind: "number", points: 2, answer: "Wa", unit: "J",
+        text: T("Kızağın x = {x1} m konumundaki kinetik enerjisi kaç J'dür?", "What is the kinetic energy of the sled at x = {x1} m, in J?", "Wie groß ist die kinetische Energie des Schlittens bei x = {x1} m in J?"),
+        partial: [{ points: 1, text: T("0–{x1} m aralığındaki işi grafiğin altındaki üçgenin alanı olarak bulur.", "Finds the work between 0 and {x1} m as the area of the triangle under the graph.", "Bestimmt die Arbeit zwischen 0 und {x1} m als Fläche des Dreiecks unter dem Graphen.") }],
+        solution: T("0–{x1} m aralığında kuvvet 0'dan {F0} N'a doğrusal artar; iş üçgenin alanıdır: W = ½ · {x1} · {F0} = {Wa} J. Kızak durgun başladığı için E<sub>K</sub> = W = {Wa} J.",
+          "Between 0 and {x1} m the force rises linearly from 0 to {F0} N; the work is the area of the triangle: W = ½ · {x1} · {F0} = {Wa} J. The sled starts from rest, so E<sub>K</sub> = W = {Wa} J.",
+          "Zwischen 0 und {x1} m steigt die Kraft linear von 0 auf {F0} N; die Arbeit ist die Dreiecksfläche: W = ½ · {x1} · {F0} = {Wa} J. Der Schlitten startet aus der Ruhe, also E<sub>K</sub> = W = {Wa} J."),
       },
       {
         kind: "number", points: 2, answer: "W2", unit: "J",
@@ -221,9 +222,9 @@
         kind: "number", points: 2, answer: "K3", unit: "J",
         text: T("Kızağın x = {x3} m konumundaki kinetik enerjisi kaç J'dür?", "What is the kinetic energy of the sled at x = {x3} m, in J?", "Wie groß ist die kinetische Energie des Schlittens bei x = {x3} m in J?"),
         partial: [{ points: 1, text: T("İş–enerji teoremini (net iş = kinetik enerji değişimi) yazar.", "Writes the work–energy theorem (net work = change in kinetic energy).", "Schreibt den Arbeit-Energie-Satz (Gesamtarbeit = Änderung der kinetischen Energie).") }],
-        solution: T("Net iş = kinetik enerji değişimi; başlangıçta E<sub>K</sub> = 0: E<sub>K</sub> = {W1} + ({W2}) = {K3} J.",
-          "Net work = change in kinetic energy; initially E<sub>K</sub> = 0: E<sub>K</sub> = {W1} + ({W2}) = {K3} J.",
-          "Gesamtarbeit = Änderung der kinetischen Energie; anfangs E<sub>K</sub> = 0: E<sub>K</sub> = {W1} + ({W2}) = {K3} J."),
+        solution: T("0–{x2} m aralığındaki iş = üçgen + dikdörtgen = {Wa} + {F0} · {e2} = {W1} J. Net iş = kinetik enerji değişimi; başlangıçta E<sub>K</sub> = 0: E<sub>K</sub> = {W1} + ({W2}) = {K3} J.",
+          "Work between 0 and {x2} m = triangle + rectangle = {Wa} + {F0} · {e2} = {W1} J. Net work = change in kinetic energy; initially E<sub>K</sub> = 0: E<sub>K</sub> = {W1} + ({W2}) = {K3} J.",
+          "Arbeit zwischen 0 und {x2} m = Dreieck + Rechteck = {Wa} + {F0} · {e2} = {W1} J. Gesamtarbeit = Änderung der kinetischen Energie; anfangs E<sub>K</sub> = 0: E<sub>K</sub> = {W1} + ({W2}) = {K3} J."),
       },
       {
         kind: "number", points: 2, answer: "v3", decimals: 1, unit: "m/s",
