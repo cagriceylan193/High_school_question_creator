@@ -157,6 +157,10 @@
       more();
     });
     nav.addEventListener("scroll", more, { passive: true });
+    // Yapışkan başlığın yüksekliği (--hdr-h): altında yapışan şeritler ve kaydırma payı için
+    const setH = () => document.documentElement.style.setProperty("--hdr-h", host.offsetHeight + "px");
+    setH();
+    if (!host.dataset.ro && typeof ResizeObserver === "function") { host.dataset.ro = "1"; new ResizeObserver(setH).observe(host); }
   }
 
   function renderFooter() {
@@ -521,6 +525,11 @@
     return QBAI.panel(inst, lang, { resp: st.resp, getResp: st.getResp, checked: st.checked });
   }
 
+  // Hareket azaltma tercihi açıksa yumuşak kaydırma yok
+  function scrollBehavior() {
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; } catch { return "auto"; }
+  }
+
   // Onay penceresi (<dialog>): Promise<boolean>. Esc ve "Vazgeç" = false. Klavye odağı pencerede
   // kalır (showModal); kapanınca odak önceki öğeye döner. focus: "ok" | "cancel" (varsayılan: cancel)
   function confirmDialog({ text, ok, cancel, focus }) {
@@ -592,6 +601,7 @@
     storageSet,
     storageRemove,
     confirm: confirmDialog,
+    scrollBehavior,
   };
   // Tebeşir pürüzü: başlıklar koyu modda (kara tahta) bu SVG süzgeciyle hafifçe "tozlu" çizilir.
   // CSS: filter: var(--chalkf) → koyu modda url(#chalk), açık modda ve yazdırmada none.

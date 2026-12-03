@@ -300,10 +300,10 @@
         assist: true,
         pad: globalThis.QBPAD ? padKey(qi) : null,
         getResp: () => exam.responses[qi],
-        onPick: (ci) => { exam.responses[qi] = ci; saveExam(); },
-        onInput: (v) => { exam.responses[qi] = v; saveSoon(); },
+        onPick: (ci) => { exam.responses[qi] = ci; saveExam(); updateProgress(); },
+        onInput: (v) => { exam.responses[qi] = v; saveSoon(); updateProgress(); },
         // Açık uçlu sorular: bölüm cevapları ve rubrikte işaretlenen ölçütler
-        onPart: (i, v) => { const r = yresp(qi); r.p[i] = v; saveSoon(); },
+        onPart: (i, v) => { const r = yresp(qi); r.p[i] = v; saveSoon(); updateProgress(); },
         onRubric: (i, j, on) => {
           const r = yresp(qi);
           const arr = r.s[String(i)] || [];
@@ -314,6 +314,7 @@
       }));
     });
     renderScore();
+    renderProgress();
     $("checkBtn").hidden = exam.checked;
     $("clearBtn").hidden = !exam.checked;
     $("pdfKeyWrap").hidden = exam.checked;
@@ -325,6 +326,62 @@
       if (exam.savedId) saved.append(el("span", {}, t("accSaved") + " "), el("a", { href: "hesap.html" }, t("navAccount")));
       else saved.append(el("span", {}, t("accSaveHint") + " "), el("a", { href: "hesap.html" }, t("accSignInLink")));
     }
+  }
+
+  // --- İlerleme şeridi: "7/10 cevaplandı" + numaralı kutucuklar (basınca o soruya gider) -------
+  // Şerit yapışkandır; dar ekranda kutucuklar varsayılan olarak kapalı (tercih "qb-progress-open").
+  const EP_KEY = "qb-progress-open";
+  function epOpen() {
+    const v = UI.storageGet(EP_KEY);
+    return v ? v === "1" : !window.matchMedia("(max-width: 640px)").matches;
+  }
+  function renderProgress() {
+    if (!exam) return;
+    const list = $("epList");
+    list.innerHTML = "";
+    exam.items.forEach((inst, qi) => {
+      list.append(el("li", {}, el("button", { type: "button", class: "ep-q", "data-q": qi, onclick: () => goTo(qi) }, String(qi + 1))));
+    });
+    const open = epOpen();
+    list.hidden = !open;
+    $("epToggle").setAttribute("aria-expanded", String(open));
+    $("epToggle").textContent = t(open ? "progressHide" : "progressShow");
+    updateProgress();
+  }
+  function updateProgress() {
+    if (!exam) return;
+    const n = exam.items.filter((i) => !i.error).length;
+    const r = exam.checked ? results() : null;
+    $("epCount").textContent = t("progressCount", { k: answeredCount(), n });
+    $("epList").querySelectorAll(".ep-q").forEach((b) => {
+      const qi = Number(b.dataset.q), inst = exam.items[qi];
+      const done = !inst.error && answered(inst, exam.responses[qi]);
+      let state = done ? "progressDone" : "progressBlank";
+      b.className = "ep-q" + (done ? " is-done" : "");
+      if (r && !inst.error) {
+        b.classList.add(r.ok[qi] ? "is-ok" : "is-bad");
+        state = r.ok[qi] ? "correct" : done ? "wrong" : "blank";
+      }
+      b.setAttribute("aria-label", t("progressQ", { n: qi + 1, s: t(state) }));
+    });
+    if (lastQ) markCurrent(lastQ - 1);
+  }
+  $("epToggle").addEventListener("click", () => {
+    UI.storageSet(EP_KEY, $("epList").hidden ? "1" : "0");
+    renderProgress();
+  });
+  // Soruya git: kartı göster, ilk cevap alanına odaklan
+  function goTo(qi) {
+    const li = $("questions").children[qi];
+    if (!li) return;
+    li.scrollIntoView({ block: "start", behavior: UI.scrollBehavior() });
+    const f = li.querySelector("input:not([disabled]), select:not([disabled]), textarea:not([disabled])");
+    if (f) f.focus({ preventScroll: true });
+    else { li.tabIndex = -1; li.focus({ preventScroll: true }); }
+  }
+  // Yapışkan şeridin yüksekliği: sorular şeridin altında kalmasın (scroll-margin-top)
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(() => document.documentElement.style.setProperty("--ep-h", $("progress").offsetHeight + "px")).observe($("progress"));
   }
 
   // Çalışma kutusu anahtarı: özet(öğrenci + sınav tohum kodu) + soru sırası + kalıp
@@ -384,7 +441,14 @@
   $("questions").addEventListener("click", noteQ);
   function noteQ(ev) {
     const li = ev.target.closest && ev.target.closest("#questions > li.q");
-    if (li) lastQ = [...$("questions").children].indexOf(li) + 1;
+    if (li) { lastQ = [...$("questions").children].indexOf(li) + 1; markCurrent(lastQ - 1); }
+  }
+  // İlerleme şeridinde üzerinde çalışılan soru (aria-current)
+  function markCurrent(qi) {
+    $("epList").querySelectorAll(".ep-q").forEach((b) => {
+      if (Number(b.dataset.q) === qi) b.setAttribute("aria-current", "step");
+      else b.removeAttribute("aria-current");
+    });
   }
   if (globalThis.QBF) {
     QBF.addContext(() => {
@@ -423,7 +487,17 @@
     }, 800);
   }
 
-  $("checkBtn").addEventListener("click", () => {
+  // Boş soru varsa önce sor: "Geri dön" ilk boş soruya götürür
+  $("checkBtn").addEventListener("click", async () => {
+    const blanks = exam.items.map((inst, qi) => (answered(inst, exam.responses[qi]) ? -1 : qi)).filter((x) => x >= 0);
+    if (blanks.length) {
+      const go = await UI.confirm({ text: t("blankConfirm", { k: blanks.length, n: exam.items.length }), ok: t("blankCheck"), cancel: t("blankBack") });
+      if (!go) { goTo(blanks[0]); return; }
+    }
+    checkExam();
+  });
+  function checkExam() {
+    if (!exam || exam.checked) return;
     exam.checked = true;
     // Giriş yapılmışsa sonucu geçmişe kaydet
     if (QBA.current()) {
@@ -439,7 +513,7 @@
     saveExam();
     renderExam();
     $("score").scrollIntoView({ block: "nearest" });
-  });
+  }
 
   $("clearBtn").addEventListener("click", () => {
     exam.checked = false;

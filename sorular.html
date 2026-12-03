@@ -79,6 +79,12 @@
           </div>
         </div>
         <p class="error small" id="pdfStatus" aria-live="polite"></p>
+        <nav class="exam-progress no-print" id="progress" aria-labelledby="epCount">
+          <span class="ep-count" id="epCount"></span>
+          <ol class="ep-list" id="epList"></ol>
+          <button type="button" class="ep-toggle" id="epToggle" aria-expanded="true" aria-controls="epList"></button>
+        </nav>
+        <p class="sr-only" id="examLive" aria-live="polite"></p>
         <ol class="questions" id="questions"></ol>
         <div class="actions">
           <button type="button" id="checkBtn" class="primary" data-i18n="check"></button>

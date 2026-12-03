@@ -1255,3 +1255,36 @@ button.linklike:hover { background: none; color: var(--accent-hover); }
 .qb-dialog-body p { margin: 0; font-size: var(--fs-base); }
 .resume-box { display: grid; gap: 10px; }
 .resume-box .actions { gap: var(--sp-2); }
+
+/* İlerleme şeridi (Ö2): sınavın üstünde yapışkan; "7/10 cevaplandı" + numaralı kutucuklar */
+.exam-progress {
+  position: sticky; top: var(--hdr-h, 0px); z-index: 15;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 12px;
+  margin-inline: -10px; padding: 6px 10px; background: var(--bg); border-bottom: 2px solid var(--line-strong);
+}
+.ep-count { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ep-list { list-style: none; margin: 0; padding: 3px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; min-width: 0; }
+.ep-list[hidden] { display: none; }
+.ep-q {
+  position: relative; flex: none; min-width: 40px; min-height: 40px; padding: 0 6px; border-radius: 6px;
+  border: 2px dashed var(--line-strong); background: transparent; color: var(--ink); font-weight: 700; box-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+.ep-q.is-done { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
+.ep-q.is-ok { border-style: solid; border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.ep-q.is-bad { border-style: solid; border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.ep-q[aria-current="step"] { outline: 3px solid var(--hi); outline-offset: 1px; }
+.ep-toggle { min-height: 40px; padding: 4px 10px; font-size: var(--fs-sm); white-space: nowrap; }
+.ep-list[hidden] + .ep-toggle { grid-column: 3; }
+.q { scroll-margin-top: calc(var(--hdr-h, 0px) + var(--ep-h, 0px) + 12px); }
+@media (pointer: coarse) { .ep-q, .ep-toggle { min-width: 44px; min-height: 44px; } }
+@media (max-width: 640px) {
+  .exam-progress { grid-template-columns: minmax(0, 1fr) auto; margin-inline: -6px; padding-inline: 6px; }
+  .ep-list { grid-column: 1 / -1; grid-row: 2; }
+  .ep-list[hidden] + .ep-toggle { grid-column: 2; }
+}
+/* Dokunmatikte yazarken (ekran klavyesi açık) şerit yapışmasın, alan dar kalmasın */
+@media (pointer: coarse) {
+  #exam:has(.q input:focus, .q textarea:focus, .q select:focus) .exam-progress { position: static; }
+}
+

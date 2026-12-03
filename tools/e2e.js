@@ -77,6 +77,13 @@ async function linkAudit(page, base, label, cache, lab) {
 const failures = [];
 const fail = (m) => { failures.push(m); console.log("HATA:  " + m); };
 const ok = (m) => console.log("tamam: " + m);
+// "Kontrol et": boş soru varsa çıkan onay penceresinde "Yine de kontrol et"e basar
+async function checkExam(pg) {
+  await pg.click("#checkBtn");
+  const d = await pg.waitForSelector("dialog.qb-dialog[open]", { timeout: 1500 }).catch(() => null);
+  if (d) await pg.click("dialog.qb-dialog [data-act=ok]");
+  await pg.waitForSelector("#checkBtn[hidden]", { timeout: 5000 }).catch(() => {});
+}
 const IGNORE = /fonts\.(googleapis|gstatic)|apis\.google|googleapis\.com|firebase|gstatic|ERR_TUNNEL|ERR_NAME|ERR_INTERNET|net::ERR/;
 
 function watch(page, errs) {
@@ -241,7 +248,7 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
         if (c) { await c.click(); continue; }
         for (const i of await li.$$("input[type=text]")) await i.fill("1");
       }
-      await page.click("#checkBtn");
+      await checkExam(page);
       const score = await page.textContent("#score");
       if (!/\d/.test(score)) fail("öğrenci: kontrol sonrası puan görünmedi");
       const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 30000 }), page.click("#pdfBtn")]);
@@ -441,6 +448,67 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       await ctx.close();
     }
 
+    // 2d) İlerleme şeridi: sayaç cevapla artar, kutucuk soruya götürür, şerit yapışkan;
+    //     boş soru varken "Kontrol et" önce sorar, "Boş soruya dön" ilk boş soruya odaklar.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      await page.goto(BASE + "sorular.html?ad=Serit%20Deneme&kod=SERIT-E2E&sinif=10&n=6");
+      await page.waitForSelector("#exam:not([hidden])");
+      const c0 = await page.textContent("#epCount");
+      if (!/^0\/6/.test(c0.trim())) fail(`ilerleme şeridi: başta "0/6" bekleniyordu, "${c0}"`);
+      const boxes = await page.$$eval("#epList .ep-q", (a) => a.length);
+      if (boxes !== 6) fail(`ilerleme şeridi: 6 kutucuk bekleniyordu, ${boxes}`);
+      await page.locator("#questions > li:first-child label.choice, #questions > li:first-child input[type=text]").first().click();
+      const first = await page.$("#questions > li:first-child input[type=text]");
+      if (first) await first.fill("1");
+      const c1 = await page.textContent("#epCount");
+      if (!/^1\/6/.test(c1.trim())) fail(`ilerleme şeridi: bir cevaptan sonra "1/6" bekleniyordu, "${c1}"`);
+      if (!(await page.$eval("#epList .ep-q", (b) => b.classList.contains("is-done")))) fail("ilerleme şeridi: cevaplanan kutucuk dolu görünmüyor");
+      // 5. kutucuk → 5. soru görünür ve odakta, şerit başlığın altında yapışık
+      await page.click("#epList li:nth-child(5) .ep-q");
+      await page.waitForTimeout(900);
+      const nav = await page.evaluate(() => {
+        const li = document.querySelector("#questions > li:nth-child(5)");
+        const r = li.getBoundingClientRect(), bar = document.getElementById("progress").getBoundingClientRect();
+        return { inView: r.top >= bar.bottom - 2 && r.top < innerHeight, focusIn: li.contains(document.activeElement), barTop: Math.round(bar.top), hdr: document.getElementById("siteHeader").getBoundingClientRect().bottom, scrolled: scrollY > 100 };
+      });
+      if (!nav.inView || !nav.focusIn) fail(`ilerleme şeridi: kutucuk 5. soruya götürmedi (${JSON.stringify(nav)})`);
+      if (nav.scrolled && Math.abs(nav.barTop - nav.hdr) > 3) fail(`ilerleme şeridi: şerit başlığın altına yapışmadı (${JSON.stringify(nav)})`);
+      // Boş soru uyarısı
+      await page.click("#checkBtn");
+      await page.waitForSelector("dialog.qb-dialog[open]");
+      const msg = await page.textContent("dialog.qb-dialog p");
+      if (!/5/.test(msg)) fail(`boş soru uyarısı: 5 boş soru bekleniyordu, "${msg}"`);
+      await page.click("dialog.qb-dialog [data-act=cancel]");
+      await page.waitForTimeout(700);
+      const back = await page.evaluate(() => ({ checked: document.getElementById("checkBtn").hidden, focusQ: [...document.querySelectorAll("#questions > li")].findIndex((li) => li.contains(document.activeElement)) }));
+      if (back.checked) fail("boş soru uyarısı: Geri dön'e rağmen kontrol edildi");
+      if (back.focusQ !== 1) fail(`boş soru uyarısı: ilk boş soruya (2.) odaklanmadı (${back.focusQ + 1}.)`);
+      await checkExam(page);
+      const bad = await page.$$eval("#epList .ep-q.is-ok, #epList .ep-q.is-bad", (a) => a.length);
+      if (bad !== 6) fail(`ilerleme şeridi: kontrolden sonra 6 kutucuk doğru/yanlış renginde olmalı, ${bad}`);
+      // Dar ekran: şerit taşmıyor, kutucuklar kapalı başlıyor ve açılabiliyor
+      const m = await browser.newContext(devices["iPhone SE"]);
+      await block(m);
+      const mp = await m.newPage();
+      watch(mp, errs);
+      await mp.goto(BASE + "sorular.html?ad=Serit%20Deneme&kod=SERIT-E2E&sinif=10&n=20");
+      await mp.waitForSelector("#exam:not([hidden])");
+      if (await mp.isVisible("#epList")) fail("ilerleme şeridi (320 px): kutucuklar varsayılan olarak kapalı olmalı");
+      await mp.click("#epToggle");
+      if (!(await mp.isVisible("#epList"))) fail("ilerleme şeridi (320 px): aç düğmesi çalışmadı");
+      const sw = await mp.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (sw > 0) fail(`ilerleme şeridi (320 px): yatay taşma ${sw} px`);
+      await m.close();
+      if (errs.length) fail("ilerleme şeridi: " + errs.join(" | "));
+      else ok("ilerleme şeridi: sayaç, kutucukla gezinme, yapışkan şerit, boş soru uyarısı, 320 px");
+      await ctx.close();
+    }
+
     // 3) Öğretmen anahtarı = öğrencinin soruları
     {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
@@ -463,7 +531,7 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       const sp = await sctx.newPage();
       await sp.goto(link + "&ad=" + encodeURIComponent("Ali Veli"));
       await sp.waitForSelector("#exam:not([hidden])");
-      await sp.click("#checkBtn");
+      await checkExam(sp);
       const shown = await sp.$$eval("#questions > li", (lis) => lis.map((li) => { const r = li.querySelector(".choice.is-right .letter"); return r ? r.textContent.replace(")", "").trim() : "rubrik"; }));
       const same = key.every((k, i) => k.length > 1 || k === shown[i]);
       if (!same) fail(`öğretmen anahtarı (${key.join(",")}) öğrencinin sorularıyla (${shown.join(",")}) uyuşmuyor`);
@@ -500,7 +568,7 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       const note = await sp.$eval("#countNote", (e) => (e.hidden ? "" : e.textContent)).catch(() => "");
       if (n !== 13) fail(`az kalıp: öğrenciye 13 soru bekleniyordu, ${n} geldi`);
       if (!note) fail("az kalıp: kalıp tekrarı açıklaması görünmedi");
-      await sp.click("#checkBtn");
+      await checkExam(sp);
       const shown = await sp.$$eval("#questions > li", (lis) => lis.map((li) => { const r = li.querySelector(".choice.is-right .letter"); return r ? r.textContent.replace(")", "").trim() : "rubrik"; }));
       if (!key.every((k, i) => k.length > 1 || k === shown[i])) fail(`az kalıp: anahtar (${key.join(",")}) öğrenciyle (${shown.join(",")}) uyuşmuyor`);
       // Boş seçim: sınav açılmamalı, mesaj görünmeli
@@ -523,7 +591,7 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
           .concat(!QB.isCorrect(open("J", 6300), "6300 N"));
       });
       if (typed.some((x) => !x)) fail(`açık uçlu cevap okuma (birim/binlik): ${JSON.stringify(typed)}`);
-      await sp.click("#checkBtn");
+      await checkExam(sp);
       if (!/1 \/ 1/.test(await sp.textContent("#score"))) fail("az kalıp: doğru cevapla 1/1 alınamadı");
       if (errs.length) fail("soru sayısı: " + errs.join(" | "));
       else ok("istenen soru sayısı (tek kalıplı konu), anahtar tutarlılığı, boş seçim mesajı");
@@ -566,7 +634,7 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
           if (tag === "SELECT") await page.selectOption(sel, String(v));
         }
       }
-      await page.click("#checkBtn");
+      await checkExam(page);
       const txt = await page.textContent("#score");
       const got = Number((/(\d+)\s*\/\s*100/.exec(txt) || [])[1]);
       const whys = await page.$$eval(".meb-why", (a) => a.map((e) => e.textContent));
