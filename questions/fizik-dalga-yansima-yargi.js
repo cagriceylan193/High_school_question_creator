@@ -2,8 +2,8 @@
 //   Dalga leğeninde düz engelin önündeki noktasal kaynak: yansıyan dalgaların görünür merkezi, dalga boyu,
 //   sürat ve frekansın yansımada ve kaynak/derinlik değişiminde davranışı (yargı, şekilli).
 // Tüm sorular, metinler ve şekiller bu proje için özgün olarak yazılmıştır (MEB/ÖSYM/yayınevi
-// sorularından alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız olarak (ayna görüntüsü,
-// sığ su dalga sürati v ∝ √h ve λ = v / f ile) yeniden hesaplar. Adım adım çözüm dosyanın sonundaki QB.solve bloğundadır.
+// sorularından alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız olarak (yansıma kanunuyla ışın izleme,
+// v = λ / T, sığ su dalga sürati v = √(g·h) ve λ = v / f ile) yeniden hesaplar. Adım adım çözüm dosyanın sonundaki QB.solve bloğundadır.
 (function () {
   "use strict";
   const T = (tr, en, de) => ({ tr, en, de });
@@ -19,32 +19,34 @@
       lam: { values: [1, 1.5, 2, 2.5, 3] },
       f: { values: [4, 5, 6, 8, 10] },
       v: "lam * f", w: "2 * lam * f",
-      a1: { values: [1, 2] }, s1: { values: [0, 1] },
-      a2: { min: 1, max: 3 }, s2: { values: [0, 1] },
-      a3: { min: 1, max: 3 }, s3: { values: [0, 1] },
+      // c* = metnin hangi iddiayı yazdığı (1. ya da 2. dal); t* = iddianın doğruluğu (şablonun kararı)
+      a1: { values: [1, 2] }, c1: { values: [1, 2] },
+      a2: { min: 1, max: 3 }, c2: { values: [1, 2] },
+      a3: { min: 1, max: 3 }, c3: { values: [1, 2] },
+      t1: "c1 == pick(a1, 1, 2)", t2: "c2 == pick(a2, 1, 2, 1)", t3: "c3 == pick(a3, 1, 2, 1)",
     },
     where: ["2 * lam < a"],
     statements: [
       {
         text: flatT("a1",
-          ["Engelden yansıyan dalgalar, engelin {if:s1|{a}|{=2*a}} cm arkasındaki bir noktadan çıkıyormuş gibi yayılır.", "Engelden yansıyan dalgaların tepe çizgileri {if:s1|dairesel|doğrusal} biçimdedir."],
-          ["The waves reflected from the barrier spread out as if they came from a point {if:s1|{a}|{=2*a}} cm behind the barrier.", "The crests of the waves reflected from the barrier are {if:s1|circular|straight}."],
-          ["Die am Hindernis reflektierten Wellen breiten sich so aus, als kämen sie von einem Punkt {if:s1|{a}|{=2*a}} cm hinter dem Hindernis.", "Die Wellenberge der am Hindernis reflektierten Wellen sind {if:s1|kreisförmig|gerade}."]),
-        truth: "s1",
+          ["Engelden yansıyan dalgalar, engelin {if:c1 == 1|{a}|{=2*a}} cm arkasındaki bir noktadan çıkıyormuş gibi yayılır.", "Engelden yansıyan dalgaların tepe çizgileri {if:c1 == 1|doğrusal|dairesel} biçimdedir."],
+          ["The waves reflected from the barrier spread out as if they came from a point {if:c1 == 1|{a}|{=2*a}} cm behind the barrier.", "The crests of the waves reflected from the barrier are {if:c1 == 1|straight|circular}."],
+          ["Die am Hindernis reflektierten Wellen breiten sich so aus, als kämen sie von einem Punkt {if:c1 == 1|{a}|{=2*a}} cm hinter dem Hindernis.", "Die Wellenberge der am Hindernis reflektierten Wellen sind {if:c1 == 1|gerade|kreisförmig}."]),
+        truth: "t1",
       },
       {
         text: flatT("a2",
-          ["Yansıyan dalgaların dalga boyu, gelen dalgalarınkine {if:s2|eşittir|göre daha küçüktür}.", "Dalgaların yayılma sürati {if:s2|{v}|{w}} cm/s'dir.", "Yansıma sırasında dalgaların frekansı {if:s2|değişmez|artar}."],
-          ["The wavelength of the reflected waves is {if:s2|equal to|smaller than} that of the incoming waves.", "The waves travel at {if:s2|{v}|{w}} cm/s.", "During reflection the frequency of the waves {if:s2|does not change|increases}."],
-          ["Die Wellenlänge der reflektierten Wellen ist {if:s2|gleich der|kleiner als die} der einlaufenden Wellen.", "Die Ausbreitungsgeschwindigkeit der Wellen beträgt {if:s2|{v}|{w}} cm/s.", "Bei der Reflexion {if:s2|ändert sich die Frequenz der Wellen nicht|nimmt die Frequenz der Wellen zu}."]),
-        truth: "s2",
+          ["Yansıyan dalgaların dalga boyu, gelen dalgalarınkine {if:c2 == 1|eşittir|göre daha küçüktür}.", "Dalgaların yayılma sürati {if:c2 == 1|{w}|{v}} cm/s'dir.", "Yansıma sırasında dalgaların frekansı {if:c2 == 1|değişmez|artar}."],
+          ["The wavelength of the reflected waves is {if:c2 == 1|equal to|smaller than} that of the incoming waves.", "The waves travel at {if:c2 == 1|{w}|{v}} cm/s.", "During reflection the frequency of the waves {if:c2 == 1|does not change|increases}."],
+          ["Die Wellenlänge der reflektierten Wellen ist {if:c2 == 1|gleich der|kleiner als die} der einlaufenden Wellen.", "Die Ausbreitungsgeschwindigkeit der Wellen beträgt {if:c2 == 1|{w}|{v}} cm/s.", "Bei der Reflexion {if:c2 == 1|ändert sich die Frequenz der Wellen nicht|nimmt die Frequenz der Wellen zu}."]),
+        truth: "t2",
       },
       {
         text: flatT("a3",
-          ["Su derinliği aynı kalmak üzere kaynağın frekansı artırılırsa dalga boyu {if:s3|azalır|artar}.", "Kaynağın frekansı aynı kalmak üzere leğene su eklenip derinlik artırılırsa dalga boyu {if:s3|artar|azalır}.", "Su derinliği aynı kalmak üzere kaynağın frekansı artırılırsa dalgaların yayılma sürati {if:s3|değişmez|artar}."],
-          ["If the source frequency is increased with the water depth unchanged, the wavelength {if:s3|decreases|increases}.", "If water is added to the tank to increase the depth with the source frequency unchanged, the wavelength {if:s3|increases|decreases}.", "If the source frequency is increased with the water depth unchanged, the speed of the waves {if:s3|does not change|increases}."],
-          ["Wird bei gleicher Wassertiefe die Frequenz der Quelle erhöht, {if:s3|nimmt die Wellenlänge ab|nimmt die Wellenlänge zu}.", "Wird bei gleicher Frequenz Wasser nachgefüllt und so die Tiefe vergrößert, {if:s3|nimmt die Wellenlänge zu|nimmt die Wellenlänge ab}.", "Wird bei gleicher Wassertiefe die Frequenz der Quelle erhöht, {if:s3|bleibt die Ausbreitungsgeschwindigkeit gleich|nimmt die Ausbreitungsgeschwindigkeit zu}."]),
-        truth: "s3",
+          ["Su derinliği aynı kalmak üzere kaynağın frekansı artırılırsa dalga boyu {if:c3 == 1|azalır|artar}.", "Kaynağın frekansı aynı kalmak üzere leğene su eklenip derinlik artırılırsa dalga boyu {if:c3 == 1|azalır|artar}.", "Su derinliği aynı kalmak üzere kaynağın frekansı artırılırsa dalgaların yayılma sürati {if:c3 == 1|değişmez|artar}."],
+          ["If the source frequency is increased with the water depth unchanged, the wavelength {if:c3 == 1|decreases|increases}.", "If water is added to the tank to increase the depth with the source frequency unchanged, the wavelength {if:c3 == 1|decreases|increases}.", "If the source frequency is increased with the water depth unchanged, the speed of the waves {if:c3 == 1|does not change|increases}."],
+          ["Wird bei gleicher Wassertiefe die Frequenz der Quelle erhöht, {if:c3 == 1|nimmt die Wellenlänge ab|nimmt die Wellenlänge zu}.", "Wird bei gleicher Frequenz Wasser nachgefüllt und so die Tiefe vergrößert, {if:c3 == 1|nimmt die Wellenlänge ab|nimmt die Wellenlänge zu}.", "Wird bei gleicher Wassertiefe die Frequenz der Quelle erhöht, {if:c3 == 1|bleibt die Ausbreitungsgeschwindigkeit gleich|nimmt die Ausbreitungsgeschwindigkeit zu}."]),
+        truth: "t3",
       },
     ],
     text: T(
@@ -73,19 +75,19 @@
         "Düz engel su dalgaları için düzlem ayna gibi davranır: dairesel dalgalar yansıdıktan sonra da daireseldir ve engelin arkasında, kaynağın engele uzaklığı kadar ({a} cm) uzaktaki S' noktasından çıkıyormuş gibi yayılır.",
         "Yansımada dalgalar aynı ortamda kalır: sürat, frekans ve dalga boyu değişmez. Sürat: v = λ · f = {lam} · {f} = {v} cm/s.",
         "Su dalgalarının sürati yalnız ortama (derinliğe) bağlıdır; derinlik artınca sürat ve aynı frekansta dalga boyu artar. Frekans artınca sürat değişmez, λ = v / f azalır.",
-        "I. {if:s1|doğru|yanlış}; II. {if:s2|doğru|yanlış}; III. {if:s3|doğru|yanlış}.",
+        "I. {if:t1|doğru|yanlış}; II. {if:t2|doğru|yanlış}; III. {if:t3|doğru|yanlış}.",
       ],
       en: [
         "A straight barrier acts like a plane mirror for water waves: circular waves stay circular after reflection and spread as if they came from a point S' behind the barrier, as far from it as the source ({a} cm).",
         "On reflection the waves stay in the same medium: speed, frequency and wavelength do not change. Speed: v = λ · f = {lam} · {f} = {v} cm/s.",
         "The speed of water waves depends only on the medium (depth); a greater depth gives a greater speed and, at the same frequency, a longer wavelength. Raising the frequency does not change the speed; λ = v / f decreases.",
-        "I. {if:s1|true|false}; II. {if:s2|true|false}; III. {if:s3|true|false}.",
+        "I. {if:t1|true|false}; II. {if:t2|true|false}; III. {if:t3|true|false}.",
       ],
       de: [
         "Ein gerades Hindernis wirkt für Wasserwellen wie ein ebener Spiegel: Kreiswellen bleiben nach der Reflexion kreisförmig und breiten sich aus, als kämen sie von einem Punkt S' hinter dem Hindernis, im selben Abstand wie die Quelle ({a} cm).",
         "Bei der Reflexion bleiben die Wellen im selben Medium: Geschwindigkeit, Frequenz und Wellenlänge ändern sich nicht. Geschwindigkeit: v = λ · f = {lam} · {f} = {v} cm/s.",
         "Die Geschwindigkeit von Wasserwellen hängt nur vom Medium (der Tiefe) ab; größere Tiefe ergibt größere Geschwindigkeit und bei gleicher Frequenz größere Wellenlänge. Eine höhere Frequenz ändert die Geschwindigkeit nicht; λ = v / f wird kleiner.",
-        "I. {if:s1|richtig|falsch}; II. {if:s2|richtig|falsch}; III. {if:s3|richtig|falsch}.",
+        "I. {if:t1|richtig|falsch}; II. {if:t2|richtig|falsch}; III. {if:t3|richtig|falsch}.",
       ],
     },
   });
