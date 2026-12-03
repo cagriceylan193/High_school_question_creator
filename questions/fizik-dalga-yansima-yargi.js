@@ -49,6 +49,9 @@
         truth: "t3",
       },
     ],
+    // Yanılgı: "yansıyan dalga enerji kaybeder, değişir" — yansımada dalga boyunun küçüldüğünü, süratin farklı
+    // olduğunu ya da frekansın arttığını sanan öğrenci II'de ters karar verir; I ve III'te doğru karar verir.
+    lures: [["t1", "1 - t2", "t3"]],
     text: T(
       "Derinliği her yerde aynı olan bir dalga leğeninde, düz bir engelden {a} cm uzaktaki S noktasına {f} Hz frekansla titreşen noktasal bir kaynak konuyor. Kaynağın oluşturduğu ardışık iki dalga tepesi arasındaki uzaklık {lam} cm'dir. Buna göre,",
       "In a ripple tank of uniform depth, a point source vibrating at {f} Hz is placed at point S, {a} cm from a straight barrier. The distance between two successive crests produced by the source is {lam} cm. Accordingly,",
