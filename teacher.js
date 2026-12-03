@@ -52,7 +52,7 @@
   $("keyForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const f = readForm();
-    if (!f.group) { $("gradeErr").hidden = false; $("grades").scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+    if (!f.group) { $("gradeErr").hidden = false; $("grades").scrollIntoView({ block: "center", behavior: UI.scrollBehavior() }); return; }
     if (!f.code || !f.students.length) return;
     UI.storageSet("qb-t-code", f.code);
     UI.storageSet("qb-t-count", String(f.count));

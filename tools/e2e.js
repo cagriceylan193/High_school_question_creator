@@ -14,7 +14,8 @@
 //       çizimli sınavın PDF'i daha büyük; avuç reddi (kalemden hemen sonra parmak çizmez, 5 sn sonra çizer);
 //       320 px'te taşma yok.
 //   2c) Otomatik kayıt  2d) İlerleme şeridi + boş soru uyarısı  2e) Cevap tuş şeridi  2f) Süre tutucu
-//   2g) "Sonra dön" işareti + sonuçtan tekrar  2h) Tek soru modu.
+//   2g) "Sonra dön" işareti + sonuçtan tekrar  2h) Tek soru modu
+//   2i) Erişilebilirlik: rubrikte tek kart, şık grubu adı, sekmeler, 44 px hedefler, hareket azaltma.
 //   3) Öğretmen: cevap anahtarı + öğrenci bağlantısı; siteyi daha önce kullanmış bir öğrenci
 //      bağlantıyla açınca soruları anahtarla aynı mı?
 //   3a) Soru sayısı: tek kalıplı konuda istenen sayı + açıklama, anahtar tutarlılığı, boş seçim mesajı,
@@ -676,6 +677,77 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       if (errs.length) fail("tek soru: " + errs.join(" | "));
       else ok("tek soru modu: Sonraki, kaydırma, kutucuk, geniş çalışma kutusu, yenileme, kapatma, 320 px");
       await ctx.close();
+    }
+
+    // 2i) Erişilebilirlik (G1): rubrik işaretlenince yalnız o kart yenilenir ve odak kutuda kalır;
+    //     şık gruplarının adı var; sekmeler ok tuşuyla geçer (aria-controls, tabpanel, gezici tabindex);
+    //     320 px dokunmatikte etkileşimli öğeler en az 44 px; hareket azaltmada yumuşak kaydırma yok.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      await page.goto(BASE + "sorular.html?ad=Rubrik%20Deneme&kod=RUBRIK-E2E&n=3&sinif=11&bicim=acik");
+      await page.waitForSelector("#exam:not([hidden])");
+      await checkExam(page);
+      const cb = await page.$(".rubric-list input[type=checkbox]:not([disabled])");
+      if (!cb) fail("rubrik: işaretlenebilir ölçüt bulunamadı");
+      else {
+        const id = await cb.getAttribute("id");
+        const qi = Number(/^q(\d+)/.exec(id)[1]);
+        await page.evaluate(() => document.querySelectorAll("#questions > li").forEach((li) => { li.dataset.e2e = "eski"; }));
+        await page.focus("#" + id);
+        await page.keyboard.press("Space");
+        const r = await page.evaluate(([id, qi]) => {
+          const lis = [...document.querySelectorAll("#questions > li")];
+          return { focus: document.activeElement.id, on: document.getElementById(id).checked, rebuilt: lis.map((li, i) => (li.dataset.e2e === "eski" ? -1 : i)).filter((i) => i >= 0), qi };
+        }, [id, qi]);
+        if (r.focus !== id || !r.on) fail(`rubrik: işaretten sonra odak/işaret kayboldu (${JSON.stringify(r)})`);
+        if (r.rebuilt.join() !== String(qi)) fail(`rubrik: yalnız ${qi + 1}. kart yenilenmeliydi, yenilenen: ${r.rebuilt.map((i) => i + 1)}`);
+      }
+      // Şık grupları (çoktan seçmeli sınav)
+      await page.goto(BASE + "sorular.html?ad=Sik%20Deneme&kod=SIK-E2E&n=4&sinif=9&bicim=test");
+      await page.waitForSelector("#exam:not([hidden])");
+      const groups = await page.$$eval("#questions [role=radiogroup]", (a) => a.map((g) => g.getAttribute("aria-label") || ""));
+      if (!groups.length || groups.some((g, i) => !g.includes(String(i + 1)))) fail(`şık grupları: adsız grup (${JSON.stringify(groups)})`);
+      // Sekmeler
+      for (const [url, a, b, pb] of [["ogretmen.html", "tab-key", "tab-preview", "panel-preview"], ["hesap.html", "tabLogin", "tabRegister", "registerForm"]]) {
+        await page.goto(BASE + url);
+        await page.focus("#" + a);
+        await page.keyboard.press("ArrowRight");
+        const t = await page.evaluate(([a, b, pb]) => {
+          const A = document.getElementById(a), B = document.getElementById(b), P = document.getElementById(pb);
+          return { focus: document.activeElement.id, sel: B.getAttribute("aria-selected"), tab: [A.tabIndex, B.tabIndex], panel: !P.hidden, role: P.getAttribute("role"), lab: P.getAttribute("aria-labelledby"), ctl: B.getAttribute("aria-controls") };
+        }, [a, b, pb]);
+        if (t.focus !== b || t.sel !== "true" || t.tab.join() !== "-1,0" || !t.panel || t.role !== "tabpanel" || t.lab !== b || t.ctl !== pb) fail(`sekmeler (${url}): ${JSON.stringify(t)}`);
+      }
+      await ctx.close();
+      // Dokunma hedefleri (320 px dokunmatik)
+      const m = await browser.newContext({ ...devices["iPhone SE"], reducedMotion: "reduce" });
+      await block(m);
+      const mp = await m.newPage();
+      watch(mp, errs);
+      for (const url of ["sorular.html?ad=Hedef%20Deneme&kod=HEDEF-E2E&sinif=10&n=6", "index.html", "hesap.html", "ogretmen.html"]) {
+        await mp.goto(BASE + url);
+        await mp.waitForTimeout(300);
+        const small = await mp.evaluate(() => {
+          const out = [];
+          for (const e of document.querySelectorAll("a[href], button, input, select, textarea, label.chip, label.choice, [role=tab], summary")) {
+            const r = e.getBoundingClientRect();
+            if (!r.width || !r.height || r.width < 2) continue; // görünmez / sr-only
+            if (e.matches("input[type=radio], input[type=checkbox]") && e.closest("label")) continue; // hedef etiketin kendisi
+            if (e.tagName === "A" && !e.closest(".nav, .site-header") && e.closest("p, .q-text, .footer-links, .account-note, li")) continue; // metin içi bağlantı (WCAG istisnası)
+            if (r.height < 44 || r.width < 44) out.push(`${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}.${String(e.className).split(" ")[0]} ${Math.round(r.width)}×${Math.round(r.height)}`);
+          }
+          return out;
+        });
+        if (small.length) fail(`dokunma hedefi < 44 px (${url.split("?")[0]}): ${[...new Set(small)].slice(0, 8).join(", ")}`);
+      }
+      if ((await mp.evaluate(() => UI.scrollBehavior())) !== "auto") fail("hareket azaltma: yumuşak kaydırma kapanmadı");
+      await m.close();
+      if (errs.length) fail("erişilebilirlik: " + errs.join(" | "));
+      else ok("erişilebilirlik: rubrikte tek kart + odak, şık grubu adları, sekmeler (ok tuşu), 44 px hedefler, hareket azaltma");
     }
 
     // 3) Öğretmen anahtarı = öğrencinin soruları

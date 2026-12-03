@@ -1354,3 +1354,21 @@ button.linklike:hover { background: none; color: var(--accent-hover); }
 }
 #focusBtn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 @media print { .questions.is-focus > li { display: grid !important; } }
+
+/* Erişilebilirlik paketi (G1): dokunma hedefleri en az 44 px, hareket azaltma */
+button, a.button, label.button.file { min-height: 44px; }
+@media (pointer: coarse) {
+  .brand { min-height: 44px; }
+  .nav a { display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding-block: 0; }
+  .theme-toggle { min-height: 44px; min-width: 44px; }
+  select.lang { min-height: 44px; }
+  .chip { min-height: 44px; }
+  .choice { min-height: 44px; }
+  .seg button, button.ghost, .tabs button { min-height: 44px; }
+  .qpad-grip { width: 44px; height: 44px; min-height: 44px; }
+  .ep-q, .ep-toggle { min-width: 44px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

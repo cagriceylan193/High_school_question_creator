@@ -401,7 +401,7 @@
 
   // Şıkları çizer. opts: { name, picked, locked, checked, onPick, showRight }
   function choiceList(inst, lang, opts = {}) {
-    const box = el("div", { class: "choices", role: opts.name ? "radiogroup" : null });
+    const box = el("div", { class: "choices", role: opts.name ? "radiogroup" : null, "aria-label": opts.name && opts.label ? opts.label : null });
     const head = QB.choiceHeader(inst, lang);
     if (head) box.append(el("div", { class: "choice-head", "aria-hidden": "true" }, el("span", { class: "letter" }, ""), el("span", { html: head })));
     inst.choices.forEach((c, ci) => {
@@ -465,7 +465,7 @@
     const blank = resp === null || resp === undefined || resp === "";
     if (inst.choices) {
       li.append(withPad(choiceList(inst, lang, {
-        name: st.name || "q" + qi, picked: resp, locked: st.locked || st.checked, checked: st.checked,
+        name: st.name || "q" + qi, label: t("choicesLabel", { n: st.qNo || qi + 1 }), picked: resp, locked: st.locked || st.checked, checked: st.checked,
         showRight: ok || CONFIG.showCorrectAfterCheck, onPick: st.onPick,
       })));
     } else {
@@ -615,4 +615,27 @@
     document.body.prepend(svg);
   }
   applyStatic();
+
+  // Sekme listeleri (role="tablist"): yalnız seçili sekme sekme sırasında; ←/→, Home/End ile geçiş ve
+  // otomatik etkinleştirme (WAI-ARIA sekme deseni). Sayfa kodu sekmeyi click ile değiştirir; tabindex
+  // aria-selected'a göre eşitlenir.
+  function initTabs(list) {
+    const tabs = () => [...list.querySelectorAll('[role="tab"]')];
+    const sync = () => tabs().forEach((b) => (b.tabIndex = b.getAttribute("aria-selected") === "true" ? 0 : -1));
+    // Seçim sayfa kodunca (click ya da programla) değişir; aria-selected izlenir
+    if (typeof MutationObserver === "function") new MutationObserver(sync).observe(list, { subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
+    list.addEventListener("click", sync);
+    list.addEventListener("keydown", (e) => {
+      const all = tabs(), i = all.indexOf(document.activeElement);
+      if (i < 0) return;
+      const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key];
+      if (j === undefined) return;
+      e.preventDefault();
+      const to = all[(j + all.length) % all.length];
+      to.focus();
+      to.click();
+    });
+    sync();
+  }
+  if (typeof document !== "undefined") document.querySelectorAll('[role="tablist"]').forEach(initTabs);
 })();

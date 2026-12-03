@@ -17,11 +17,11 @@
 
   <main class="wrap wide">
     <div class="tabs" role="tablist">
-      <button type="button" role="tab" id="tab-key" aria-selected="true" data-i18n="tabKey"></button>
-      <button type="button" role="tab" id="tab-preview" aria-selected="false" data-i18n="tabPreview"></button>
+      <button type="button" role="tab" id="tab-key" aria-selected="true" aria-controls="panel-key" data-i18n="tabKey"></button>
+      <button type="button" role="tab" id="tab-preview" aria-selected="false" aria-controls="panel-preview" data-i18n="tabPreview"></button>
     </div>
 
-    <section id="panel-key" class="panel">
+    <section id="panel-key" class="panel" role="tabpanel" aria-labelledby="tab-key">
       <form id="keyForm" class="grid">
         <div class="field grade-field">
           <span class="grade-q" id="gradeQ" data-i18n="gradeLabelTeacher"></span>
@@ -69,7 +69,7 @@
       <div id="keyOut"></div>
     </section>
 
-    <section id="panel-preview" hidden>
+    <section id="panel-preview" hidden role="tabpanel" aria-labelledby="tab-preview">
       <div class="actions">
         <p class="muted" data-i18n="previewLead"></p>
         <button type="button" id="reroll" data-i18n="reroll"></button>

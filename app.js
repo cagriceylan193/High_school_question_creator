@@ -93,7 +93,7 @@
     const group = UI.pickedGrade($("grades"));
     if (!group) {
       $("gradeErr").hidden = false;
-      $("grades").scrollIntoView({ block: "center", behavior: "smooth" });
+      $("grades").scrollIntoView({ block: "center", behavior: UI.scrollBehavior() });
       const first = $("grades").querySelector("input");
       if (first) first.focus({ preventScroll: true });
       return;
@@ -289,7 +289,6 @@
   // --- Sınav ------------------------------------------------------------------
   function renderExam() {
     if (!exam) return;
-    const lang = UI.lang;
     $("examTitle").textContent = t("examFor", { name: exam.student, code: exam.code }) + (exam.group ? " · " + UI.gradeName(exam.group) : "");
     // İpucu: yanlışları tekrar · yazılacak cevap varsa ondalık/kesir · yalnız şıklıysa işaretle
     const typed = exam.items.some((i) => !i.error && !i.choices);
@@ -299,29 +298,7 @@
     list.innerHTML = "";
     // Yalnız açık uçlu sorulardan oluşan sınav: MEB yazılısı gibi toplam 100 puan
     const scaled = allOpen() ? QB.scale100(exam.items) : null;
-    exam.items.forEach((inst, qi) => {
-      list.append(UI.questionCard(inst, qi, lang, {
-        scaled: scaled ? scaled[qi] : null,
-        resp: exam.responses[qi],
-        checked: exam.checked,
-        selfEdit: exam.checked,
-        assist: true,
-        pad: globalThis.QBPAD ? padKey(qi) : null,
-        getResp: () => exam.responses[qi],
-        onPick: (ci) => { exam.responses[qi] = ci; saveExam(); updateProgress(); },
-        onInput: (v) => { exam.responses[qi] = v; saveSoon(); updateProgress(); },
-        // Açık uçlu sorular: bölüm cevapları ve rubrikte işaretlenen ölçütler
-        onPart: (i, v) => { const r = yresp(qi); r.p[i] = v; saveSoon(); updateProgress(); },
-        onRubric: (i, j, on) => {
-          const r = yresp(qi);
-          const arr = r.s[String(i)] || [];
-          arr[j] = on;
-          r.s[String(i)] = Array.from(arr, (x) => !!x);
-          rubricChanged();
-        },
-      }));
-      if (!exam.checked && !inst.error) addFlag(list.lastElementChild, qi);
-    });
+    exam.items.forEach((_, qi) => list.append(card(qi, scaled)));
     renderScore();
     renderProgress();
     applyFocus();
@@ -338,6 +315,33 @@
       if (exam.savedId) saved.append(el("span", {}, t("accSaved") + " "), el("a", { href: "hesap.html" }, t("navAccount")));
       else saved.append(el("span", {}, t("accSaveHint") + " "), el("a", { href: "hesap.html" }, t("accSignInLink")));
     }
+  }
+
+  // Tek soru kartı (renderExam ve rubrik güncellemesi ortak kullanır)
+  function card(qi, scaled) {
+    const inst = exam.items[qi];
+    const li = UI.questionCard(inst, qi, UI.lang, {
+      scaled: scaled ? scaled[qi] : null,
+      resp: exam.responses[qi],
+      checked: exam.checked,
+      selfEdit: exam.checked,
+      assist: true,
+      pad: globalThis.QBPAD ? padKey(qi) : null,
+      getResp: () => exam.responses[qi],
+      onPick: (ci) => { exam.responses[qi] = ci; saveExam(); updateProgress(); },
+      onInput: (v) => { exam.responses[qi] = v; saveSoon(); updateProgress(); },
+      // Açık uçlu sorular: bölüm cevapları ve rubrikte işaretlenen ölçütler
+      onPart: (i, v) => { const r = yresp(qi); r.p[i] = v; saveSoon(); updateProgress(); },
+      onRubric: (i, j, on) => {
+        const r = yresp(qi);
+        const arr = r.s[String(i)] || [];
+        arr[j] = on;
+        r.s[String(i)] = Array.from(arr, (x) => !!x);
+        rubricChanged(qi);
+      },
+    });
+    if (!exam.checked && !inst.error) addFlag(li, qi);
+    return li;
   }
 
   // --- İlerleme şeridi: "7/10 cevaplandı" + numaralı kutucuklar (basınca o soruya gider) -------
@@ -708,8 +712,19 @@
 
   // Rubrik işaretlendikçe puanı güncelle ve kayıtlı sınavı da güncelle
   let saveTimer = null;
-  function rubricChanged() {
-    renderExam();
+  // Yalnız o kart ve puan yeniden çizilir (tüm sınav değil): klavye odağı aynı kutuda kalır
+  function rubricChanged(qi) {
+    const list = $("questions"), old = list.children[qi];
+    if (old) {
+      const fid = document.activeElement && old.contains(document.activeElement) ? document.activeElement.id : "";
+      const li = card(qi, allOpen() ? QB.scale100(exam.items) : null);
+      old.replaceWith(li);
+      applyFocus();
+      if (fid && $(fid)) $(fid).focus({ preventScroll: true });
+    }
+    renderScore();
+    updateProgress();
+    $("retryWrong").hidden = !wrongIds().length;
     saveExam();
     if (!exam.savedId) return;
     clearTimeout(saveTimer);
