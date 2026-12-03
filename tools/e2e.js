@@ -13,6 +13,7 @@
 //   2b) Çalışma kutusu: kalemi aç, fareyle çiz, yenileyince çizim duruyor, boyutlandır, geri al/temizle,
 //       çizimli sınavın PDF'i daha büyük; avuç reddi (kalemden hemen sonra parmak çizmez, 5 sn sonra çizer);
 //       320 px'te taşma yok.
+//   2c) Otomatik kayıt  2d) İlerleme şeridi + boş soru uyarısı  2e) Cevap tuş şeridi.
 //   3) Öğretmen: cevap anahtarı + öğrenci bağlantısı; siteyi daha önce kullanmış bir öğrenci
 //      bağlantıyla açınca soruları anahtarla aynı mı?
 //   3a) Soru sayısı: tek kalıplı konuda istenen sayı + açıklama, anahtar tutarlılığı, boş seçim mesajı,
@@ -506,6 +507,47 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       await m.close();
       if (errs.length) fail("ilerleme şeridi: " + errs.join(" | "));
       else ok("ilerleme şeridi: sayaç, kutucukla gezinme, yapışkan şerit, boş soru uyarısı, 320 px");
+      await ctx.close();
+    }
+
+    // 2e) Cevap tuş şeridi (Ö3): sayısal kutu odaktayken çıkar, tuş imlecin yerine yazar ve cevap
+    //     sayılır (puanlama okur), odak kutuda kalır; klavyeyle (Tab + ok) kullanılır; 320 px'te taşma yok.
+    {
+      const ctx = await browser.newContext(devices["iPhone SE"]);
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      await page.goto(BASE + "sorular.html?ad=Tus%20Deneme&kod=TUS-E2E&sinif=10&n=20");
+      await page.waitForSelector("#exam:not([hidden])");
+      const inp = page.locator("#questions input[inputmode=decimal]").first();
+      if (!(await inp.count())) fail("tuş şeridi: sınavda sayısal cevap kutusu yok");
+      else {
+        if (await page.isVisible("#keystrip")) fail("tuş şeridi: odak yokken görünmemeli");
+        await inp.tap();
+        await inp.type("1,6");
+        if (!(await page.isVisible("#keystrip"))) fail("tuş şeridi: kutu odaktayken görünmüyor");
+        await page.tap("#keystrip [data-ins='×10^']");
+        await inp.type("-19");
+        const v = await inp.inputValue();
+        if (v !== "1,6×10^-19") fail(`tuş şeridi: "1,6×10^-19" bekleniyordu, "${v}"`);
+        const st = await page.evaluate(() => ({ focus: document.activeElement && document.activeElement.inputMode, n: QB.parseAnswer(document.activeElement.value) }));
+        if (st.focus !== "decimal") fail("tuş şeridi: tuşa basınca odak kutudan çıktı");
+        if (Math.abs(st.n - 1.6e-19) > 1e-30) fail(`tuş şeridi: puanlama değeri okuyamadı (${st.n})`);
+        if (!/^1\//.test((await page.textContent("#epCount")).trim())) fail("tuş şeridi: tuşla yazılan cevap sayılmadı");
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("ArrowRight");
+        await page.keyboard.press("ArrowRight");
+        const lab = await page.evaluate(() => document.activeElement.dataset.ins);
+        await page.keyboard.press("Enter");
+        if (lab !== "π" || !(await inp.inputValue()).endsWith("π")) fail(`tuş şeridi: klavyeyle π yazılamadı (${lab}, ${await inp.inputValue()})`);
+        const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        if (sw > 0) fail(`tuş şeridi (320 px): yatay taşma ${sw} px`);
+        await page.tap("#examTitle");
+        if (await page.isVisible("#keystrip")) fail("tuş şeridi: odak çıkınca gizlenmedi");
+      }
+      if (errs.length) fail("tuş şeridi: " + errs.join(" | "));
+      else ok("cevap tuş şeridi: ×10^ ve π yazıldı (dokunma + klavye), odak kutuda, puanlama okudu, 320 px");
       await ctx.close();
     }
 

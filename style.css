@@ -1288,3 +1288,11 @@ button.linklike:hover { background: none; color: var(--accent-hover); }
   #exam:has(.q input:focus, .q textarea:focus, .q select:focus) .exam-progress { position: static; }
 }
 
+/* Cevap tuş şeridi (Ö3): sayısal cevap kutusu odaktayken altında */
+.keystrip { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.keystrip[hidden] { display: none; }
+.ks-key {
+  min-width: 44px; min-height: 44px; padding: 0 10px; font-family: var(--mono); font-size: 17px; font-weight: 500;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); box-shadow: none;
+}
+.ks-key:hover { border-color: var(--accent); color: var(--accent); }

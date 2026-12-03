@@ -384,6 +384,65 @@
     new ResizeObserver(() => document.documentElement.style.setProperty("--ep-h", $("progress").offsetHeight + "px")).observe($("progress"));
   }
 
+  // --- Cevap tuş şeridi (Ö3) ----------------------------------------------------------------
+  // Sayısal cevap kutusu odaktayken altında: ×10^ √ π / − ve ondalık ayırıcı. Telefon klavyesinde
+  // (inputmode="decimal") bu işaretler yok ya da zor bulunuyor; puanlama (QB.parseAnswer) hepsini okur.
+  // Tek bir şerit vardır, odaktaki kutunun altına taşınır. Araç çubuğu deseni: tek sekme durağı, oklarla gezilir.
+  const KS_KEYS = [["×10^", "kbPow10", "×10^"], ["√", "kbSqrt", "√"], ["π", "kbPi", "π"], ["/", "kbFrac", "/"], ["−", "kbMinus", "-"], ["dec", "kbDec", null]];
+  let ksInput = null;
+  const keystrip = el("div", { class: "keystrip no-print", role: "toolbar", id: "keystrip" });
+  keystrip.hidden = true;
+  function paintKeystrip() {
+    const dec = UI.lang === "en" ? "." : ",";
+    keystrip.setAttribute("aria-label", t("kbLabel"));
+    keystrip.innerHTML = "";
+    KS_KEYS.forEach(([label, key, ins], i) => {
+      keystrip.append(el("button", { type: "button", class: "ks-key", tabindex: i ? "-1" : "0", "data-ins": ins || dec, "aria-label": t(key), title: t(key) }, label === "dec" ? dec : label));
+    });
+  }
+  paintKeystrip();
+  // Fare ile basınca odak kutuda kalsın (dokunmatikte de ekran klavyesi kapanmasın)
+  keystrip.addEventListener("mousedown", (e) => e.preventDefault());
+  keystrip.addEventListener("click", (e) => {
+    const b = e.target.closest(".ks-key");
+    if (!b || !ksInput || ksInput.disabled) return;
+    const inp = ksInput, txt = b.dataset.ins;
+    const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a;
+    inp.setRangeText(txt, a, z, "end");
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    // Klavyeyle (Enter/boşluk) basıldıysa odak düğmede kalır; fare/dokunmada kutudadır
+    if (document.activeElement !== b) inp.focus({ preventScroll: true });
+  });
+  keystrip.addEventListener("keydown", (e) => {
+    const keys = [...keystrip.querySelectorAll(".ks-key")];
+    let i = keys.indexOf(document.activeElement);
+    if (i < 0) return;
+    if (e.key === "ArrowRight") i = (i + 1) % keys.length;
+    else if (e.key === "ArrowLeft") i = (i - 1 + keys.length) % keys.length;
+    else if (e.key === "Home") i = 0;
+    else if (e.key === "End") i = keys.length - 1;
+    else if (e.key === "Escape" && ksInput) { ksInput.focus(); return; }
+    else return;
+    e.preventDefault();
+    keys.forEach((k, j) => (k.tabIndex = j === i ? 0 : -1));
+    keys[i].focus();
+  });
+  $("questions").addEventListener("focusin", (e) => {
+    const inp = e.target;
+    if (!(inp instanceof HTMLInputElement) || inp.inputMode !== "decimal" || inp.disabled) return;
+    ksInput = inp;
+    const box = inp.closest(".open") || inp.parentElement;
+    if (keystrip.parentElement !== box) box.append(keystrip);
+    keystrip.hidden = false;
+  });
+  $("questions").addEventListener("focusout", (e) => {
+    const to = e.relatedTarget;
+    if (to && (to === ksInput || keystrip.contains(to))) return;
+    // Odak sayfa dışına çıktıysa (sekme değişti) şerit kalsın; geri gelince aynı yerde
+    if (!to && !document.hasFocus()) return;
+    keystrip.hidden = true;
+  });
+
   // Çalışma kutusu anahtarı: özet(öğrenci + sınav tohum kodu) + soru sırası + kalıp
   function padKey(qi) {
     const inst = exam.items[qi];
@@ -531,7 +590,7 @@
     filename: `${QBPDF.slug(exam.student)}_${QBPDF.slug(exam.code)}.pdf`,
   }), $("pdfStatus"));
 
-  UI.onLang(() => { renderTopics(); renderAccountNote(); renderExam(); renderResume(); if ($("noMatchNote")) noMatchNote(); });
+  UI.onLang(() => { paintKeystrip(); renderTopics(); renderAccountNote(); renderExam(); renderResume(); if ($("noMatchNote")) noMatchNote(); });
 
   // Bulut hesabıyla giriş yapılmışsa oturumu doğrula ve bekleyen sınavları gönder
   if (QBA.isCloud() && QBC.state.available) {
