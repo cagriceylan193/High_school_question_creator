@@ -10,6 +10,9 @@
   function storageSet(k, v) {
     try { localStorage.setItem(k, v); } catch { /* yok say */ }
   }
+  function storageRemove(k) {
+    try { localStorage.removeItem(k); } catch { /* yok say */ }
+  }
 
   const params = new URLSearchParams(location.search);
   let lang = params.get("dil") || storageGet("qb-lang") || CONFIG.defaultLanguage;
@@ -518,6 +521,35 @@
     return QBAI.panel(inst, lang, { resp: st.resp, getResp: st.getResp, checked: st.checked });
   }
 
+  // Onay penceresi (<dialog>): Promise<boolean>. Esc ve "Vazgeç" = false. Klavye odağı pencerede
+  // kalır (showModal); kapanınca odak önceki öğeye döner. focus: "ok" | "cancel" (varsayılan: cancel)
+  function confirmDialog({ text, ok, cancel, focus }) {
+    return new Promise((resolve) => {
+      const prev = document.activeElement;
+      const id = "qbDlg" + Date.now().toString(36);
+      const okB = el("button", { type: "button", class: "primary", "data-act": "ok" }, ok);
+      const noB = el("button", { type: "button", "data-act": "cancel" }, cancel);
+      const d = el("dialog", { class: "qb-dialog", "aria-labelledby": id },
+        el("div", { class: "qb-dialog-body" }, el("p", { id }, text), el("div", { class: "actions" }, okB, noB)));
+      if (typeof d.showModal !== "function") { resolve(window.confirm(text)); return; }
+      let done = false;
+      const finish = (v) => {
+        if (done) return;
+        done = true;
+        if (d.open) d.close();
+        d.remove();
+        if (prev && prev.isConnected && typeof prev.focus === "function") prev.focus({ preventScroll: true });
+        resolve(v);
+      };
+      okB.addEventListener("click", () => finish(true));
+      noB.addEventListener("click", () => finish(false));
+      d.addEventListener("cancel", (e) => { e.preventDefault(); finish(false); });
+      document.body.append(d);
+      d.showModal();
+      (focus === "ok" ? okB : noB).focus();
+    });
+  }
+
   function formatDate(iso, withTime) {
     const loc = { tr: "tr-TR", en: "en-GB", de: "de-DE" }[lang] || lang;
     try {
@@ -558,6 +590,8 @@
     params,
     storageGet,
     storageSet,
+    storageRemove,
+    confirm: confirmDialog,
   };
   // Tebeşir pürüzü: başlıklar koyu modda (kara tahta) bu SVG süzgeciyle hafifçe "tozlu" çizilir.
   // CSS: filter: var(--chalkf) → koyu modda url(#chalk), açık modda ve yazdırmada none.

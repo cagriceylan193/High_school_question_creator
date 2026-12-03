@@ -379,6 +379,68 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       await pctx.close();
     }
 
+    // 2c) Otomatik kayıt: cevaplar yenilemeden sonra duruyor (bağlantıyla ve formla açılan sınav),
+    //     "Başka sınav" cevap varken onay soruyor, onaylanınca kayıt siliniyor.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      const firstChoice = "#questions > li label.choice";
+      // Bağlantıyla açılan sınav: yenileyince aynı sorular ve işaret geri gelir
+      await page.goto(BASE + "sorular.html?ad=Kayit%20Deneme&kod=KAYIT-URL&sinif=11&n=4");
+      await page.waitForSelector("#exam:not([hidden])");
+      const ids0 = await page.evaluate(() => JSON.parse(localStorage.getItem("qb-exam")).ids.join(","));
+      await page.locator(firstChoice).first().click();
+      const picked0 = await page.$eval(firstChoice + " input", (i) => i.id);
+      await page.reload();
+      await page.waitForSelector("#exam:not([hidden])");
+      const after = await page.evaluate((id) => ({ on: document.getElementById(id) && document.getElementById(id).checked, ids: JSON.parse(localStorage.getItem("qb-exam")).ids.join(",") }), picked0);
+      if (!after.on) fail("otomatik kayıt: bağlantıyla açılan sınavda yenileyince işaret kayboldu");
+      if (after.ids !== ids0) fail("otomatik kayıt: yenileyince sorular değişti");
+      // Formla açılan sınav: yenileyince "Kaldığın yerden devam et" kutusu, basınca cevaplar geri
+      await page.goto(BASE + "sorular.html");
+      if (await page.isVisible("#resumeBox")) {
+        // bağlantılı sınav da yarımdı: önce onu sil (onay penceresi)
+        await page.click("#resumeDrop");
+        await page.click("dialog.qb-dialog [data-act=ok]");
+      }
+      if (await page.isVisible("#resumeBox")) fail("otomatik kayıt: Sil'den sonra devam kutusu kapanmadı");
+      await page.fill("#student", "Kayit Form");
+      await page.click("label[for=sinif-9]");
+      await page.fill("#code", "KAYIT-FORM");
+      await page.fill("#count", "5");
+      await page.click("#startForm button[type=submit]");
+      await page.waitForSelector("#exam:not([hidden])");
+      await page.locator(firstChoice).first().click();
+      const picked1 = await page.$eval(firstChoice + " input", (i) => i.id);
+      const txt = await page.$("#questions > li .open input[type=text]");
+      if (txt) await txt.fill("2,5");
+      await page.waitForTimeout(400);
+      await page.reload();
+      await page.waitForSelector("#resumeBox:not([hidden])");
+      const rtext = await page.textContent("#resumeText");
+      if (!/Kayit Form/.test(rtext) || !/KAYIT-FORM/.test(rtext)) fail(`otomatik kayıt: devam kutusu metni beklenmedik: "${rtext}"`);
+      await page.click("#resumeBtn");
+      await page.waitForSelector("#exam:not([hidden])");
+      if (!(await page.$eval("#" + picked1, (i) => i.checked))) fail("otomatik kayıt: devam edince şık işareti yok");
+      if (txt && (await page.inputValue("#questions > li .open input[type=text]")) !== "2,5") fail("otomatik kayıt: devam edince yazılı cevap yok");
+      // "Başka sınav": önce onay; Vazgeç → sınav açık kalır; onay → kayıt silinir
+      await page.click("#newExam");
+      await page.waitForSelector("dialog.qb-dialog[open]");
+      await page.keyboard.press("Escape");
+      if (await page.isHidden("#exam")) fail("otomatik kayıt: 'Başka sınav' onayında Esc sınavı kapattı");
+      await page.click("#newExam");
+      await page.click("dialog.qb-dialog [data-act=ok]");
+      await page.waitForSelector("#start:not([hidden])");
+      if (await page.evaluate(() => localStorage.getItem("qb-exam"))) fail("otomatik kayıt: 'Başka sınav' onayından sonra kayıt silinmedi");
+      if (await page.isVisible("#resumeBox")) fail("otomatik kayıt: silinen sınav için devam kutusu çıktı");
+      if (errs.length) fail("otomatik kayıt: " + errs.join(" | "));
+      else ok("otomatik kayıt: yenileme sonrası cevaplar (bağlantı + form), devam kutusu, 'Başka sınav' onayı");
+      await ctx.close();
+    }
+
     // 3) Öğretmen anahtarı = öğrencinin soruları
     {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });

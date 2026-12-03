@@ -144,11 +144,98 @@
     if (!items.length) { noMatchNote().scrollIntoView({ block: "nearest" }); return; }
     markSeen(items);
     exam = { student, code, seedCode, count, topics, levels, formats, group: opt.group || "", items, info: items.info, responses: items.map(() => null), checked: false, savedId: null, retry: !!opt.ids };
+    showExam();
+    saveExam();
+  }
+
+  function showExam() {
     $("start").hidden = true;
+    $("resumeBox").hidden = true;
     $("exam").hidden = false;
     renderExam();
     window.scrollTo(0, 0);
   }
+
+  // --- Otomatik kayıt ---------------------------------------------------------
+  // Açık sınav (kalıp kimlikleri + tohum kodu + cevaplar) her değişiklikte bu tarayıcıya yazılır;
+  // sayfa yenilenince ya da kapanıp açılınca kaldığı yerden sürer. Sorular kayıttan
+  // QB.rebuildExam ile aynı tohumla yeniden üretilir (examSeed değişmez). Tek kayıt tutulur.
+  const SAVE_KEY = "qb-exam";
+  function snapshot() {
+    const info = exam.info || {};
+    return {
+      v: 1, student: exam.student, code: exam.code, seedCode: exam.seedCode, count: exam.count,
+      topics: exam.topics, levels: exam.levels, formats: exam.formats, group: exam.group, retry: exam.retry,
+      ids: exam.items.map((i) => i.tpl.id),
+      info: { requested: info.requested, distinct: info.distinct, repeated: !!info.repeated },
+      responses: exam.responses, checked: exam.checked, savedId: exam.savedId, at: Date.now(),
+    };
+  }
+  let autoTimer = null;
+  function saveExam() {
+    clearTimeout(autoTimer);
+    autoTimer = null;
+    if (exam) UI.storageSet(SAVE_KEY, JSON.stringify(snapshot()));
+  }
+  // Yazarken her tuşta değil, kısa bir aradan sonra yaz
+  function saveSoon() {
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(saveExam, 300);
+  }
+  const flushSave = () => { if (autoTimer) saveExam(); };
+  window.addEventListener("pagehide", flushSave);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSave(); });
+
+  function loadSaved() {
+    let d = null;
+    try { d = JSON.parse(UI.storageGet(SAVE_KEY) || "null"); } catch { d = null; }
+    if (!d || d.v !== 1 || !Array.isArray(d.ids) || !d.ids.length || !d.student || !d.code) return null;
+    return d;
+  }
+  function answered(inst, r) {
+    if (inst.error) return true;
+    if (r === null || r === undefined) return false;
+    if (inst.type === "yazili") return !!(r.p && r.p.some((v) => v !== null && v !== undefined && String(v).trim() !== ""));
+    if (inst.choices) return true;
+    return String(r).trim() !== "";
+  }
+  function answeredCount() {
+    return exam ? exam.items.filter((inst, qi) => !inst.error && answered(inst, exam.responses[qi])).length : 0;
+  }
+  // Kayıttan sınavı kur; kalıplardan biri artık yoksa (silinmiş) devam edilemez
+  function restore(d) {
+    const items = QB.rebuildExam(d.ids, QB.examSeed(d.student, d.seedCode || d.code), (id) => QB.active().find((x) => x.id === id));
+    if (items.some((i) => i.missing)) return false;
+    const info = d.info || {};
+    items.info = { requested: info.requested || items.length, distinct: info.distinct || items.length, repeated: !!info.repeated };
+    const resp = Array.isArray(d.responses) && d.responses.length === items.length ? d.responses : items.map(() => null);
+    exam = {
+      student: d.student, code: d.code, seedCode: d.seedCode || d.code, count: d.count, topics: d.topics, levels: d.levels,
+      formats: d.formats, group: d.group || "", items, info: items.info, responses: resp, checked: !!d.checked,
+      savedId: d.savedId || null, retry: !!d.retry,
+    };
+    showExam();
+    return true;
+  }
+  function renderResume() {
+    const d = loadSaved();
+    const box = $("resumeBox");
+    box.hidden = !(d && !d.checked && !exam);
+    if (box.hidden) return;
+    const n = d.ids.length;
+    const k = (d.responses || []).filter((r) => r !== null && r !== undefined && r !== "" && !(typeof r === "object" && !(r.p || []).some((v) => v !== null && v !== undefined && String(v).trim() !== ""))).length;
+    $("resumeText").textContent = t("resumeText", { name: d.student, code: d.code, k, n });
+  }
+  $("resumeBtn").addEventListener("click", () => {
+    const d = loadSaved();
+    if (!d || !restore(d)) { UI.storageRemove(SAVE_KEY); renderResume(); }
+  });
+  $("resumeDrop").addEventListener("click", async () => {
+    if (!(await UI.confirm({ text: t("resumeDropConfirm"), ok: t("resumeDropOk"), cancel: t("cancel") }))) return;
+    UI.storageRemove(SAVE_KEY);
+    renderResume();
+    $("student").focus();
+  });
 
   function noMatchNote() {
     let n = $("noMatchNote");
@@ -176,10 +263,19 @@
       : t("repeatTemplates", { d: info.distinct, n: info.requested });
   }
 
-  $("newExam").addEventListener("click", () => {
+  // "Başka sınav": cevaplanmış ve kontrol edilmemiş soru varsa önce sor; onaylanınca kayıt da silinir
+  $("newExam").addEventListener("click", async () => {
+    const k = answeredCount();
+    if (exam && !exam.checked && k > 0) {
+      const ok = await UI.confirm({ text: t("newExamConfirm", { k, n: exam.items.length }), ok: t("newExamOk"), cancel: t("cancel") });
+      if (!ok) return;
+    }
     exam = null;
+    UI.storageRemove(SAVE_KEY);
     $("exam").hidden = true;
     $("start").hidden = false;
+    renderResume();
+    window.scrollTo(0, 0);
   });
 
   // --- Sınav ------------------------------------------------------------------
@@ -204,10 +300,10 @@
         assist: true,
         pad: globalThis.QBPAD ? padKey(qi) : null,
         getResp: () => exam.responses[qi],
-        onPick: (ci) => { exam.responses[qi] = ci; },
-        onInput: (v) => { exam.responses[qi] = v; },
+        onPick: (ci) => { exam.responses[qi] = ci; saveExam(); },
+        onInput: (v) => { exam.responses[qi] = v; saveSoon(); },
         // Açık uçlu sorular: bölüm cevapları ve rubrikte işaretlenen ölçütler
-        onPart: (i, v) => { const r = yresp(qi); r.p[i] = v; },
+        onPart: (i, v) => { const r = yresp(qi); r.p[i] = v; saveSoon(); },
         onRubric: (i, j, on) => {
           const r = yresp(qi);
           const arr = r.s[String(i)] || [];
@@ -318,6 +414,7 @@
   let saveTimer = null;
   function rubricChanged() {
     renderExam();
+    saveExam();
     if (!exam.savedId) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
@@ -339,6 +436,7 @@
       });
       exam.savedId = rec ? rec.id : null;
     }
+    saveExam();
     renderExam();
     $("score").scrollIntoView({ block: "nearest" });
   });
@@ -347,6 +445,7 @@
     exam.checked = false;
     exam.savedId = null;
     exam.responses = exam.items.map(() => null);
+    saveExam();
     renderExam();
     window.scrollTo(0, 0);
   });
@@ -358,7 +457,7 @@
     filename: `${QBPDF.slug(exam.student)}_${QBPDF.slug(exam.code)}.pdf`,
   }), $("pdfStatus"));
 
-  UI.onLang(() => { renderTopics(); renderAccountNote(); renderExam(); if ($("noMatchNote")) noMatchNote(); });
+  UI.onLang(() => { renderTopics(); renderAccountNote(); renderExam(); renderResume(); if ($("noMatchNote")) noMatchNote(); });
 
   // Bulut hesabıyla giriş yapılmışsa oturumu doğrula ve bekleyen sınavları gönder
   if (QBA.isCloud() && QBC.state.available) {
@@ -366,6 +465,16 @@
     QBC.init().catch((e) => console.warn(e));
   }
 
-  // Bağlantıda ad ve kod varsa sınavı doğrudan aç.
-  if (p.get("ad") && p.get("kod") && QB.active().length) $("startForm").requestSubmit();
+  // Bağlantıda ad ve kod varsa sınavı doğrudan aç. Bu tarayıcıda aynı öğrenci + kodla (çeşitlilik
+  // kapalı, yani öğretmen anahtarıyla aynı) kayıtlı bir sınav varsa cevaplarıyla birlikte geri gelir.
+  // Bağlantısız açılışta yarım kalan sınav için "Devam et" kutusu çıkar.
+  {
+    const d = loadSaved();
+    const urlStart = p.get("ad") && p.get("kod") && QB.active().length;
+    const same = d && urlStart && !d.retry && (d.seedCode || d.code) === d.code &&
+      QB.examSeed(d.student, d.code) === QB.examSeed(p.get("ad"), p.get("kod")) && (!urlGrade || !d.group || d.group === urlGrade);
+    if (same && restore(d)) { /* kaldığı yerden */ }
+    else if (urlStart) $("startForm").requestSubmit();
+    else if (!p.get("tekrar")) renderResume();
+  }
 })();
