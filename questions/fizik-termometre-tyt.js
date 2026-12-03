@@ -91,11 +91,11 @@
       a1: { values: [1, 2] }, a2: { values: [1, 2] },
       s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
       d: { values: [5, 10, 20, 25, 40, 50] },
-      c: { values: [-40, -20, -10, 10, 15, 25, 35, 40, 60, 80] },
+      c: { values: [-45, -40, -20, -10, 10, 15, 25, 35, 40, 45, 60, 80, 90] },   // ±45 ve 90: 5c/9 + 32 (a2 = 2) tam sayı
       TK: { values: [250, 263, 288, 300, 310, 353] },
       F: "9 * c / 5 + 32", Fw: "if(a2 == 1, 9 * c / 5, 5 * c / 9 + 32)",
     },
-    where: [isInt("Fw")],
+    where: ["s2 == 1 or " + isInt("Fw")],                                      // Fw yalnız s2 = 0 iken yazılır
     statements: [
       { text: T("{if:a1 == 1|Bir cismin sıcaklığı {d} °C arttığında Kelvin ölçeğindeki artış {if:s1|{d}|{=d+273}} K olur.|Bir cismin sıcaklığı {d} °C arttığında Fahrenheit ölçeğindeki artış {if:s1|{=9*d/5}|{=9*d/5+32}} °F olur.}",
         "{if:a1 == 1|When the temperature of a body rises by {d} °C, the rise on the Kelvin scale is {if:s1|{d}|{=d+273}} K.|When the temperature of a body rises by {d} °C, the rise on the Fahrenheit scale is {if:s1|{=9*d/5}|{=9*d/5+32}} °F.}",
