@@ -172,7 +172,7 @@
       topics: exam.topics, levels: exam.levels, formats: exam.formats, group: exam.group, retry: exam.retry,
       ids: exam.items.map((i) => i.tpl.id),
       info: { requested: info.requested, distinct: info.distinct, repeated: !!info.repeated },
-      responses: exam.responses, checked: exam.checked, savedId: exam.savedId, limit: exam.limit || 0, deadline: exam.deadline || 0, flags: exam.flags || [], at: Date.now(),
+      responses: exam.responses, checked: exam.checked, savedId: exam.savedId, limit: exam.limit || 0, deadline: exam.deadline || 0, flags: exam.flags || [], cur: exam.cur || 0, at: Date.now(),
     };
   }
   let autoTimer = null;
@@ -219,6 +219,7 @@
       savedId: d.savedId || null, retry: !!d.retry,
       limit: d.limit > 0 ? d.limit : 0, deadline: d.limit > 0 ? d.deadline : 0,
       flags: Array.isArray(d.flags) ? d.flags.map(Boolean) : [],
+      cur: Number.isInteger(d.cur) ? d.cur : 0,
     };
     showExam();
     return true;
@@ -323,6 +324,7 @@
     });
     renderScore();
     renderProgress();
+    applyFocus();
     runTimer();
     $("checkBtn").hidden = exam.checked;
     $("clearBtn").hidden = !exam.checked;
@@ -377,7 +379,8 @@
       b.classList.toggle("is-flagged", flagged);
       b.setAttribute("aria-label", t("progressQ", { n: qi + 1, s: t(state) }) + (flagged ? ", " + t("flagOn") : ""));
     });
-    if (lastQ) markCurrent(lastQ - 1);
+    if (focusOn && exam.items.length > 1) markCurrent(curQ());
+    else if (lastQ) markCurrent(lastQ - 1);
   }
   $("epToggle").addEventListener("click", () => {
     UI.storageSet(EP_KEY, $("epList").hidden ? "1" : "0");
@@ -387,6 +390,7 @@
   function goTo(qi) {
     const li = $("questions").children[qi];
     if (!li) return;
+    if (focusOn) { exam.cur = qi; applyFocus(); saveSoon(); }
     li.scrollIntoView({ block: "start", behavior: UI.scrollBehavior() });
     const f = li.querySelector("input:not([disabled]), select:not([disabled]), textarea:not([disabled])");
     if (f) f.focus({ preventScroll: true });
@@ -396,6 +400,67 @@
   if (typeof ResizeObserver === "function") {
     new ResizeObserver(() => document.documentElement.style.setProperty("--ep-h", $("progress").offsetHeight + "px")).observe($("progress"));
   }
+
+  // --- Tek soru (odak) modu (Ö6) ------------------------------------------------------------------
+  // Ekranda yalnız bir soru ve geniş çalışma kutusu; "Önceki/Sonraki", şerit kutucukları ve dokunmatikte
+  // soru metninde yatay kaydırma ile geçilir. Tercih bu tarayıcıda, açık soru sınav kaydında saklanır.
+  const FOCUS_KEY = "qb-focus";
+  let focusOn = UI.storageGet(FOCUS_KEY) === "1";
+  function curQ() {
+    return Math.min(Math.max(0, exam.cur | 0), exam.items.length - 1);
+  }
+  function applyFocus() {
+    if (!exam) return;
+    const list = $("questions"), n = exam.items.length, on = focusOn && n > 1, c = curQ();
+    list.classList.toggle("is-focus", on);
+    $("focusBtn").hidden = n < 2;
+    $("focusBtn").setAttribute("aria-pressed", String(on));
+    $("focusNav").hidden = !on;
+    // Gizli kartlar CSS sayacını artırmaz: görünen kartın numarası --qn ile verilir
+    [...list.children].forEach((li, i) => { li.classList.toggle("is-current", on && i === c); li.style.setProperty("--qn", i + 1); });
+    if (!on) return;
+    $("focusPos").textContent = t("focusPos", { i: c + 1, n });
+    $("focusPrev").disabled = c === 0;
+    $("focusNext").disabled = c === n - 1;
+    markCurrent(c);
+  }
+  function stepQ(d) {
+    const n = exam.items.length, c = curQ(), to = Math.min(Math.max(0, c + d), n - 1);
+    if (to === c) return;
+    exam.cur = to;
+    applyFocus();
+    saveSoon();
+    const li = $("questions").children[to];
+    li.scrollIntoView({ block: "start", behavior: UI.scrollBehavior() });
+    // Uçta düğme pasifleşince odak kaybolmasın
+    const a = document.activeElement;
+    if (a && a.disabled) (a === $("focusPrev") ? $("focusNext") : $("focusPrev")).focus();
+  }
+  $("focusPrev").addEventListener("click", () => stepQ(-1));
+  $("focusNext").addEventListener("click", () => stepQ(1));
+  $("focusBtn").addEventListener("click", () => {
+    focusOn = !focusOn;
+    UI.storageSet(FOCUS_KEY, focusOn ? "1" : "0");
+    if (focusOn && lastQ) exam.cur = lastQ - 1;
+    applyFocus();
+    updateProgress();
+    saveSoon();
+    if (focusOn) $("questions").children[curQ()].scrollIntoView({ block: "start", behavior: UI.scrollBehavior() });
+  });
+  // Dokunmatik kaydırma: soru metni üzerinde yatay hareket (çalışma kutusu ve cevap alanları hariç)
+  let swipe = null;
+  $("questions").addEventListener("pointerdown", (e) => {
+    swipe = null;
+    if (!focusOn || e.pointerType !== "touch" || !e.isPrimary || !e.target.closest(".q-top")) return;
+    swipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  });
+  $("questions").addEventListener("pointerup", (e) => {
+    if (!swipe || e.pointerId !== swipe.id) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) >= 60 && Math.abs(dx) > 2 * Math.abs(dy)) stepQ(dx < 0 ? 1 : -1);
+  });
+  $("questions").addEventListener("pointercancel", () => { swipe = null; });
 
   // --- Süre tutucu (Ö4) -----------------------------------------------------------------------
   // İsteğe bağlı (varsayılan kapalı). Bitiş anı kayıtta saklanır: yenileme ya da sayfayı kapatıp açma
@@ -608,7 +673,7 @@
   $("questions").addEventListener("click", noteQ);
   function noteQ(ev) {
     const li = ev.target.closest && ev.target.closest("#questions > li.q");
-    if (li) { lastQ = [...$("questions").children].indexOf(li) + 1; markCurrent(lastQ - 1); }
+    if (li) { lastQ = [...$("questions").children].indexOf(li) + 1; if (!focusOn) markCurrent(lastQ - 1); }
   }
   // İlerleme şeridinde üzerinde çalışılan soru (aria-current)
   function markCurrent(qi) {
@@ -687,6 +752,7 @@
     exam.savedId = null;
     exam.responses = exam.items.map(() => null);
     exam.flags = [];
+    exam.cur = 0;
     setLimit(exam.limit);
     saveExam();
     renderExam();

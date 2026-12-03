@@ -14,7 +14,7 @@
 //       çizimli sınavın PDF'i daha büyük; avuç reddi (kalemden hemen sonra parmak çizmez, 5 sn sonra çizer);
 //       320 px'te taşma yok.
 //   2c) Otomatik kayıt  2d) İlerleme şeridi + boş soru uyarısı  2e) Cevap tuş şeridi  2f) Süre tutucu
-//   2g) "Sonra dön" işareti + sonuçtan tekrar.
+//   2g) "Sonra dön" işareti + sonuçtan tekrar  2h) Tek soru modu.
 //   3) Öğretmen: cevap anahtarı + öğrenci bağlantısı; siteyi daha önce kullanmış bir öğrenci
 //      bağlantıyla açınca soruları anahtarla aynı mı?
 //   3a) Soru sayısı: tek kalıplı konuda istenen sayı + açıklama, anahtar tutarlılığı, boş seçim mesajı,
@@ -623,6 +623,58 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       }
       if (errs.length) fail("sonra dön / tekrar: " + errs.join(" | "));
       else ok(`sonra dön işareti (şerit + yenileme) ve hesapsız sonuçtan tekrar (${wrong.length} kalıp)`);
+      await ctx.close();
+    }
+
+    // 2h) Tek soru (odak) modu (Ö6): yalnız bir kart görünür ve doğru numarayı taşır; Önceki/Sonraki,
+    //     şerit kutucuğu ve dokunmatik yatay kaydırma geçer; çalışma kutusu geniş; yenilemede mod ve soru
+    //     korunur; kapatınca hepsi görünür; 320 px'te taşma yok.
+    {
+      const ctx = await browser.newContext(devices["iPhone SE"]);
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      await page.goto(BASE + "sorular.html?ad=Odak%20Deneme&kod=ODAK-E2E&sinif=11&n=5");
+      await page.waitForSelector("#exam:not([hidden])");
+      const state = () => page.evaluate(() => {
+        const lis = [...document.querySelectorAll("#questions > li")];
+        const vis = lis.map((li, i) => (getComputedStyle(li).display !== "none" ? i : -1)).filter((i) => i >= 0);
+        const cur = lis[vis[0]];
+        const num = cur ? getComputedStyle(cur).counterSet : ""; // görünen numara (gizli kartlar sayılmaz)
+        const pad = cur && cur.querySelector(".qpad");
+        return { vis, num, pos: document.getElementById("focusPos").textContent, pad: pad ? [pad.getBoundingClientRect().width / cur.getBoundingClientRect().width, pad.getBoundingClientRect().height] : null, sw: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      });
+      await page.tap("#focusBtn");
+      let s1 = await state();
+      if (s1.vis.join() !== "0") fail(`tek soru: yalnız 1. soru görünmeliydi (${s1.vis})`);
+      await page.tap("#focusNext");
+      s1 = await state();
+      if (s1.vis.join() !== "1" || !/2/.test(s1.num) || !/2/.test(s1.pos)) fail(`tek soru: Sonraki 2. soruya geçmedi (${JSON.stringify(s1)})`);
+      if (s1.pad && (s1.pad[0] < 0.8 || s1.pad[1] < 200)) fail(`tek soru: çalışma kutusu geniş değil (${s1.pad})`);
+      if (s1.sw > 0) fail(`tek soru (320 px): yatay taşma ${s1.sw} px`);
+      // Dokunmatik kaydırma (soru metninde sola) → 3. soru
+      await page.evaluate(() => {
+        const t = document.querySelector("#questions > li.is-current .q-text"), r = t.getBoundingClientRect();
+        const ev = (type, x) => t.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch", isPrimary: true, pointerId: 9, clientX: x, clientY: r.top + 8 }));
+        ev("pointerdown", r.left + r.width * 0.8); ev("pointerup", r.left + r.width * 0.8 - 120);
+      });
+      s1 = await state();
+      if (s1.vis.join() !== "2") fail(`tek soru: kaydırma 3. soruya geçmedi (${s1.vis})`);
+      // Şerit kutucuğu → 5. soru
+      await page.tap("#epToggle");
+      await page.tap("#epList li:nth-child(5) .ep-q");
+      s1 = await state();
+      if (s1.vis.join() !== "4" || !(await page.isDisabled("#focusNext"))) fail(`tek soru: kutucuk 5. soruya götürmedi (${s1.vis})`);
+      await page.reload();
+      await page.waitForSelector("#exam:not([hidden])");
+      s1 = await state();
+      if (s1.vis.join() !== "4" || (await page.getAttribute("#focusBtn", "aria-pressed")) !== "true") fail(`tek soru: yenilemede mod/soru korunmadı (${s1.vis})`);
+      await page.tap("#focusBtn");
+      s1 = await state();
+      if (s1.vis.length !== 5 || !(await page.isHidden("#focusNav"))) fail("tek soru: kapatınca tüm sorular görünmedi");
+      if (errs.length) fail("tek soru: " + errs.join(" | "));
+      else ok("tek soru modu: Sonraki, kaydırma, kutucuk, geniş çalışma kutusu, yenileme, kapatma, 320 px");
       await ctx.close();
     }
 

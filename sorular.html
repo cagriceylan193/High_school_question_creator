@@ -79,6 +79,7 @@
           <div class="exam-tools no-print">
             <button type="button" id="pdfBtn" data-i18n="pdfDownload"></button>
             <label class="check-inline" id="pdfKeyWrap"><input type="checkbox" id="pdfKey"> <span data-i18n="pdfWithKey"></span></label>
+            <button type="button" id="focusBtn" aria-pressed="false" data-i18n="focusMode"></button>
             <button type="button" id="newExam" data-i18n="newExam"></button>
           </div>
         </div>
@@ -90,6 +91,11 @@
         </nav>
         <p class="sr-only" id="examLive" aria-live="polite"></p>
         <ol class="questions" id="questions"></ol>
+        <div class="focus-nav no-print" id="focusNav" hidden>
+          <button type="button" id="focusPrev"><span class="fn-label" data-i18n="focusPrev"></span></button>
+          <span class="focus-pos" id="focusPos" aria-live="polite"></span>
+          <button type="button" id="focusNext" class="primary"><span class="fn-label" data-i18n="focusNext"></span></button>
+        </div>
         <div class="actions">
           <button type="button" id="checkBtn" class="primary" data-i18n="check"></button>
           <button type="button" id="clearBtn" data-i18n="retry"></button>

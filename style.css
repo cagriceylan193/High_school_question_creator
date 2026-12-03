@@ -1328,3 +1328,29 @@ button.linklike:hover { background: none; color: var(--accent-hover); }
   .q-flag-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .q:has(> .q-flag) .q-subject { padding-inline-end: 44px; }
 }
+
+/* Tek soru (odak) modu (Ö6): yalnız açık soru görünür, çalışma kutusu geniş */
+.questions.is-focus > li:not(.is-current) { display: none; }
+.questions.is-focus > li.is-current { counter-set: q var(--qn, 1); }
+.questions.is-focus .q-top { touch-action: pan-y pinch-zoom; }
+.questions.is-focus .q-work { flex-direction: column; gap: 14px; }
+.questions.is-focus .qpad,
+.questions.is-focus .q-work-stack > .qpad { width: auto; max-width: none; margin-left: 0; height: max(var(--pad-h, 0px), 55vh); min-height: 240px; }
+.questions.is-focus .qpad:not(.is-on):not(.has-ink) { height: max(var(--pad-h, 0px), 55vh); }
+.questions.is-focus .qpad:not(.is-on):not(.has-ink) .qpad-area { display: block; }
+.questions.is-focus .qpad:not(.is-on):not(.has-ink) .qpad-grip { display: grid; }
+.questions.is-focus .qpad .qpad-grip { cursor: ns-resize; }
+.focus-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.focus-nav[hidden] { display: none; }
+.focus-nav button { min-height: 44px; min-width: 44px; }
+#focusPrev::before { content: "←\00a0" / ""; }
+#focusNext::after { content: "\00a0→" / ""; }
+.focus-pos { font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+@media (max-width: 420px) {
+  .focus-nav button { min-width: 64px; padding-inline: 10px; }
+  .focus-nav .fn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #focusPrev::before { content: "←" / ""; }
+  #focusNext::after { content: "→" / ""; }
+}
+#focusBtn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+@media print { .questions.is-focus > li { display: grid !important; } }
