@@ -1386,8 +1386,10 @@ function run(QB, opts = {}) {
     (tpl.statements || []).forEach((st) => push(st.text));
     (tpl.parts || []).forEach((p) => { push(p.text); push(p.model); push(p.solution); (p.rubric || []).concat(p.partial || []).forEach((r) => push(r.text)); });
     (tpl.bank || []).forEach((b) => { push(b.q); push(b.right); (b.wrong || []).forEach(push); [].concat((b.why && b.why.tr) || []).forEach((w) => out.push(w)); });
-    const sol = QB.SOLUTIONS[tpl.id];
+    const sol = tpl.steps || QB.SOLUTIONS[tpl.id];
     if (sol) { (sol.tr || []).forEach((x) => out.push(x)); Object.values(sol.parts || {}).forEach(push); }
+    // kurgular (scenarios): her kurgunun metinleri de denetlenir
+    (tpl.scenarios || []).forEach((_, i) => { if (!tpl.base) out.push(...trSources(QB.scenarioTpl(tpl, i))); });
     return out;
   };
 
@@ -1483,7 +1485,7 @@ function run(QB, opts = {}) {
       if (lo < 0.05 || hi > 0.4) warn(`${tpl.id}: doğru şıkkın harfi dengesiz dağılıyor (A–E: ${pos.join("/")})`);
     }
     if ((kind === "mc" || kind === "open") && tpl.unit === undefined && tpl.subject === "fizik") warn(`${tpl.id}: birim ('unit') yazılmamış; birimsizse unit: "" yazın`);
-    for (const l of QB.LANGS) if (l !== "tr" && tpl.text && tpl.text[l] && tpl.text[l] === tpl.text.tr && tpl.text.tr.length > 30) warn(`${tpl.id} (${l}): metin Türkçeyle aynı (çevrilmemiş olabilir)`);
+    for (const T of [tpl, ...(tpl.scenarios || []).map((_, i) => QB.scenarioTpl(tpl, i))]) for (const l of QB.LANGS) if (l !== "tr" && T.text && T.text[l] && T.text[l] === T.text.tr && T.text.tr.length > 30) warn(`${tpl.id}${T.kurgu ? " kurgu " + T.kurgu : ""} (${l}): metin Türkçeyle aynı (çevrilmemiş olabilir)`);
   }
   for (const id of Object.keys(SOLVERS)) if (!QB.templates.some((t) => t.id === id)) errors.push(`tools/dogruluk.js: '${id}' adında şablon yok`);
   for (const t of QB.active()) if (t.subject === "fizik" && QB.kindOf(t) !== "kavram" && !SOLVERS[t.id]) warn(`${t.id}: bağımsız çözüm yok (tools/dogruluk.js → SOLVERS tablosuna bir satır ekleyin)`);

@@ -332,6 +332,27 @@
     try {
       if (!id) throw new Error("Şablonun 'id' alanı yok");
       if (templates.some((t) => t.id === id)) throw new Error(`Aynı id iki kez kullanılmış: ${id}`);
+      if (tpl.scenarios !== undefined) {
+        // Kurgulu kalıp: her kurgu, ana şablonla birleştirilince tek başına geçerli bir şablon olmalı
+        if (!Array.isArray(tpl.scenarios) || tpl.scenarios.length < 2) throw new Error("'scenarios' en az 2 kurgu içermeli");
+        if (tpl.bank) throw new Error("kavram (bank) kalıplarında 'scenarios' kullanılmaz");
+        const texts = new Set();
+        tpl.scenarios.forEach((sc, i) => {
+          const T = scenarioTpl(tpl, i);
+          try { validate(T); } catch (e) { throw new Error(`${i + 1}. kurgu: ${e.message}`); }
+          const key = LANGS.map((l) => localized(T.text, l)).join("|");
+          if (texts.has(key)) throw new Error(`${i + 1}. kurgu: metni başka bir kurguyla aynı (kurgu yalnız sayıyla değişmez)`);
+          texts.add(key);
+        });
+      } else validate(tpl);
+      templates.push(tpl);
+    } catch (e) {
+      problems.push({ id: id || "(adsız)", message: e.message });
+    }
+  }
+
+  function validate(tpl) {
+    {
       // Kavram soruları: soru kökü her varyantın içindedir; 'text' isteğe bağlı giriş cümlesidir
       if (tpl.bank && !tpl.text) tpl.text = { tr: "", en: "", de: "" };
       if (!tpl.text || typeof tpl.text !== "object") throw new Error("'text' alanı yok");
@@ -388,10 +409,46 @@
       } else if (tpl.answer === undefined) throw new Error("'answer' alanı yok");
       if (tpl.level !== undefined && ![1, 2, 3].includes(tpl.level)) throw new Error("'level' 1, 2 veya 3 olmalı");
       if (tpl.figure !== undefined && typeof tpl.figure !== "function") throw new Error("'figure' bir fonksiyon olmalı");
-      templates.push(tpl);
-    } catch (e) {
-      problems.push({ id: id || "(adsız)", message: e.message });
+      if (tpl.steps) for (const l of LANGS) if (tpl.steps.tr && !(Array.isArray(tpl.steps[l]) && tpl.steps[l].length === tpl.steps.tr.length)) throw new Error(`'steps': '${l}' adımları yok ya da sayısı Türkçeden farklı`);
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Kurgular (senaryolar): bir kalıbın aynı fizik modelini farklı bağlam, nesne ve şekille soran
+  // sürümleri. Şablonda  scenarios: [ { text, figure, ask, vars, where, answer, distractors, unit,
+  // parts, statements, steps, … }, … ].  Kurgudaki alanlar ana şablondakinin yerine geçer;
+  // 'vars' tümüyle değişir, 'parts' ve 'statements' (aynı uzunluktaysa) madde madde birleştirilir.
+  // 'steps' { tr: [], en: [], de: [] } kurguya özel adım adım çözümdür (yoksa cozumler.js).
+  // Formüllerde ve SOLVERS'ta 'kurgu' değişkeni kurgunun sırasıdır (1, 2, …).
+  // Kurgusuz kalıp tek kurgulu sayılır ve eskisi gibi çalışır.
+  // ---------------------------------------------------------------------------
+  const SC_CACHE = new WeakMap();
+  function scenarioTpl(tpl, i) {
+    let arr = SC_CACHE.get(tpl);
+    if (!arr) SC_CACHE.set(tpl, (arr = []));
+    if (!arr[i]) {
+      const sc = tpl.scenarios[i];
+      const T = Object.assign({}, tpl, sc);
+      delete T.scenarios;
+      for (const key of ["parts", "statements"]) {
+        if (Array.isArray(tpl[key]) && Array.isArray(sc[key]) && sc[key].length === tpl[key].length) {
+          T[key] = tpl[key].map((p, j) => Object.assign({}, p, sc[key][j] || {}));
+        }
+      }
+      T.kurgu = i + 1;
+      T.base = tpl;
+      arr[i] = T;
+    }
+    return arr[i];
+  }
+  function kurguCount(tpl) {
+    const b = (tpl && tpl.base) || tpl;
+    return b && Array.isArray(b.scenarios) ? b.scenarios.length : 1;
+  }
+  // Aynı (kalıp, tohum) için kurguların sırası: 0. sürüm ilk kurguyu, 1. sürüm ikincisini … alır;
+  // böylece bir testte tekrar eden kalıp, kurgular bitene kadar hep farklı kurguyla gelir.
+  function scenarioOrder(tpl, seed) {
+    return shuffle(tpl.scenarios.map((_, i) => i), makeRng("kurgu", seed, tpl.id));
   }
 
   // ---------------------------------------------------------------------------
@@ -420,7 +477,12 @@
     throw new Error(`Değişken tanımı anlaşılamadı: ${JSON.stringify(spec)}`);
   }
 
-  function generate(tpl, seed) {
+  function generate(tpl, seed, sc) {
+    if (Array.isArray(tpl.scenarios)) {
+      const n = tpl.scenarios.length;
+      const i = sc == null ? scenarioOrder(tpl, seed)[0] : ((sc % n) + n) % n;
+      return generate(scenarioTpl(tpl, i), seed);
+    }
     const rng = makeRng(seed, tpl.id);
     const where = tpl.where ? [].concat(tpl.where) : [];
     const maxTries = 2000;
@@ -428,6 +490,7 @@
     for (let attempt = 0; attempt < maxTries; attempt++) {
       const scope = {};
       const dec = {};
+      if (tpl.kurgu) { scope.kurgu = tpl.kurgu; dec.kurgu = 0; }
       for (const [key, spec] of Object.entries(tpl.vars || {})) {
         const { v, d } = sampleVar(spec, rng, scope);
         scope[key] = v;
@@ -774,7 +837,8 @@
   function partSolution(inst, i, lang) {
     const pt = inst.tpl.parts[i];
     if (pt.kind === "text") return partModel(inst, i, lang);
-    const src = pt.solution || (SOLUTIONS[inst.tpl.id] && SOLUTIONS[inst.tpl.id].parts && SOLUTIONS[inst.tpl.id].parts[i]);
+    const sol = inst.tpl.steps || SOLUTIONS[inst.tpl.id];
+    const src = pt.solution || (sol && sol.parts && sol.parts[i]);
     return src ? fill(localized(src, lang), inst, lang) : "";
   }
 
@@ -789,7 +853,8 @@
     for (const [id, sol] of Object.entries(map)) SOLUTIONS[id] = Object.assign(SOLUTIONS[id] || {}, sol);
   }
   function hasSteps(tpl) {
-    const s = SOLUTIONS[tpl.id];
+    const s = tpl.steps || SOLUTIONS[tpl.id];
+    if (!(s && Array.isArray(s.tr) && s.tr.length) && Array.isArray(tpl.scenarios)) return tpl.scenarios.every((_, i) => hasSteps(scenarioTpl(tpl, i)));
     return !!(s && Array.isArray(s.tr) && s.tr.length);
   }
   // Doldurulmuş çözüm adımları (HTML dizisi); çözüm yoksa boş dizi
@@ -800,7 +865,7 @@
       const v = (w && (w[lang] || w.tr)) || [];
       return [].concat(v).map((x) => fill(x, inst, lang));
     }
-    const s = SOLUTIONS[inst.tpl.id];
+    const s = inst.tpl.steps || SOLUTIONS[inst.tpl.id];
     if (!s) return [];
     const list = (Array.isArray(s[lang]) && s[lang]) || s.tr || [];
     return list.map((x) => fill(x, inst, lang));
@@ -1014,20 +1079,32 @@
   const NO_REPEAT_MAX = 12;
   function buildExam({ student, code, count, subjects, topics, levels, formats, ids, seen, salt, group }) {
     const seed = examSeed(student, code);
+    const fits = (t, lv) =>
+      (!subjects || !subjects.length || subjects.includes(t.subject)) &&
+      (!topics || !topics.length || topics.includes(topicOf(t))) &&
+      (!lv || !levels || !levels.length || levels.includes(levelOf(t))) &&
+      (!formats || !formats.length || formats.includes(formatOf(t)));
+    const bySeen = (list) => list.map((t, i) => [t, i]).sort((a, b) => (seen[a[0].id] || 0) - (seen[b[0].id] || 0) || a[1] - b[1]).map((x) => x[0]);
     let pool = ids
       ? ids.map((id) => active().find((t) => t.id === id)).filter(Boolean)
-      : poolFor(group).filter((t) =>
-        (!subjects || !subjects.length || subjects.includes(t.subject)) &&
-        (!topics || !topics.length || topics.includes(topicOf(t))) &&
-        (!levels || !levels.length || levels.includes(levelOf(t))) &&
-        (!formats || !formats.length || formats.includes(formatOf(t))));
+      : poolFor(group).filter((t) => fits(t, true));
     if (!ids) pool = shuffle(pool, makeRng("pick", normalize(code), salt || ""));
-    if (seen && !ids) {
-      // en az görülen önce; eşitlikte karışık sıra korunur
-      pool = pool.map((t, i) => [t, i]).sort((a, b) => (seen[a[0].id] || 0) - (seen[b[0].id] || 0) || a[1] - b[1]).map((x) => x[0]);
-    }
+    // en az görülen önce; eşitlikte karışık sıra korunur
+    if (seen && !ids) pool = bySeen(pool);
     if (count) pool = pool.slice(0, count);
-    // Havuz istenen sayıdan küçükse aynı kalıplar farklı sayılarla (farklı tohumla) tekrar
+    const long = count && count > NO_REPEAT_MAX && pool.length && pool.length < count;
+    // Uzun testte havuz yetmiyorsa kalıp tekrarından önce aynı konunun diğer zorluklarındaki
+    // kullanılmamış kalıplar eklenir (kolaydan zora sıralamada yerini alır).
+    let widened = 0;
+    if (long && !ids && levels && levels.length) {
+      let extra = poolFor(group).filter((t) => fits(t, false) && !levels.includes(levelOf(t)));
+      extra = shuffle(extra, makeRng("pick", normalize(code), salt || "", "diger-zorluk"));
+      if (seen) extra = bySeen(extra);
+      extra = extra.slice(0, count - pool.length);
+      widened = extra.length;
+      pool = pool.concat(extra);
+    }
+    // Havuz istenen sayıdan küçükse aynı kalıplar farklı kurgu/sayılarla (farklı tohumla) tekrar
     // kullanılır: [şablon, kaçıncı kullanım]. İlk kullanım (0) her zaman eski tohumu kullanır.
     let slots = pool.map((t) => [t, 0]);
     const cache = new Map();
@@ -1036,43 +1113,86 @@
       return cache.get(tpl.id)(k);
     };
     // En çok NO_REPEAT_MAX soruluk testte aynı kalıp hiç tekrar edilmez (kullanıcı isteği); havuz küçükse
-    // daha az soru gelir ve arayüz bunu bildirir. Daha uzun testlerde eski doldurma davranışı sürer.
+    // daha az soru gelir ve arayüz bunu bildirir. Daha uzun testlerde kalıplar tekrar edilir:
+    // önce kullanılmamış kurgusu kalan kalıplar (her tekrar yeni kurgu), sonra tümü sırayla.
     if (count && count > NO_REPEAT_MAX && pool.length && pool.length < count) {
       const used = new Map(pool.map((t) => [t.id, 0]));
       let live = pool.filter((t) => { try { variant(t, 0); return true; } catch { return false; } });
+      const more = (t) => {
+        const k = used.get(t.id) + 1;
+        try { variant(t, k); } catch { live = live.filter((x) => x !== t); return false; } // bu kalıptan farklı soru kalmadı
+        used.set(t.id, k);
+        slots.push([t, k]);
+        return true;
+      };
+      // Yeni kurgu önce seçilen zorluktaki kalıplardan, sonra diğer zorluktan eklenenlerden
+      for (const tier of [pool.slice(0, pool.length - widened), pool.slice(pool.length - widened)]) {
+        let fresh = tier.filter((t) => live.includes(t) && kurguCount(t) > 1);
+        while (slots.length < count && fresh.length) {
+          fresh = fresh.filter((t) => slots.length >= count || (used.get(t.id) + 1 < kurguCount(t) && more(t)));
+        }
+      }
       while (slots.length < count && live.length) {
-        live = live.filter((t) => {
-          if (slots.length >= count) return true;
-          const k = used.get(t.id) + 1;
-          try { variant(t, k); } catch { return false; } // bu kalıptan farklı soru kalmadı
-          used.set(t.id, k);
-          slots.push([t, k]);
-          return true;
-        });
+        live.slice().forEach((t) => { if (slots.length < count) more(t); });
       }
     }
-    // Kolaydan zora doğru sırala (aynı seviyede seçim sırası korunur).
-    slots = slots.map((s, i) => [s, i]).sort((a, b) => levelOf(a[0][0]) - levelOf(b[0][0]) || a[1] - b[1]).map((x) => x[0]);
+    slots = spread(slots);
     const items = slots.map(([tpl, k]) => {
       try { return variant(tpl, k); }
       catch (e) { return { tpl, seed, error: e.message }; }
     });
     // Arayüz için: kaç soru istendi, kaç farklı kalıp vardı (JSON'a girmez)
-    items.info = { requested: count || pool.length, distinct: pool.length, repeated: slots.length > pool.length };
+    items.info = { requested: count || pool.length, distinct: pool.length, repeated: slots.length > pool.length, widened };
     return items;
+  }
+
+  // Kolaydan zora sıralar (aynı seviyede seçim sırası korunur). Tekrar eden kalıbın kopyaları
+  // seviye içinde olabildiğince aralıklı yerleşir (adım planlaması: kopya sayısı c olan kalıp
+  // ~1/c aralıkla gelir; arka arkaya aynı kalıp yalnız kaçınılmazsa). Bir kalıbın kopyaları
+  // k = 0, 1, 2 … sırasıyla çıkar (rebuildExam aynı sırayı kurar).
+  function spread(slots) {
+    const out = [];
+    const levelsUsed = [...new Set(slots.map(([t]) => levelOf(t)))].sort((a, b) => a - b);
+    for (const lv of levelsUsed) {
+      const groups = [];
+      const byId = new Map();
+      for (const s of slots) {
+        if (levelOf(s[0]) !== lv) continue;
+        let g = byId.get(s[0].id);
+        if (!g) { g = { list: [], first: groups.length, last: -Infinity }; byId.set(s[0].id, g); groups.push(g); }
+        g.list.push(s);
+      }
+      for (const g of groups) { g.list.sort((a, b) => a[1] - b[1]); g.stride = 1 / g.list.length; g.pass = g.stride / 2; g.next = 0; }
+      const total = groups.reduce((n, g) => n + g.list.length, 0);
+      let prev = null;
+      for (let pos = 0; pos < total; pos++) {
+        const cand = groups.filter((g) => g.next < g.list.length);
+        cand.sort((a, b) => a.pass - b.pass || a.last - b.last || a.first - b.first);
+        let g = cand[0];
+        if (g === prev && cand.length > 1) g = cand[1];
+        out.push(g.list[g.next++]);
+        g.pass += g.stride;
+        g.last = pos;
+        prev = g;
+      }
+    }
+    return out;
   }
 
   // Aynı kalıbın k. farklı sürümü (k = 0 → generate(tpl, seed), eski sınavlarla aynı).
   // Sonrakiler seed~1, seed~2 … tohumlarıyla, metni öncekilerden farklı olanlar arasından seçilir;
   // böylece aynı (şablon, tohum, k) her zaman aynı soruyu verir (öğretmen anahtarı, Hesabım).
   const VARIANT_TRIES = 40;
+  // Kurgulu kalıpta k. sürüm, kurgu sırasındaki k. kurguyu kullanır (kurgular bitince başa döner).
   function variantMaker(tpl, seed) {
     const list = [], keys = new Set();
+    const order = Array.isArray(tpl.scenarios) ? scenarioOrder(tpl, seed) : null;
     let j = 0, misses = 0;
     return function (k) {
       while (list.length <= k) {
         if (misses >= VARIANT_TRIES) throw new Error(`'${tpl.id}' kalıbından ${list.length} farklı soru üretilebiliyor`);
-        const inst = generate(tpl, j === 0 ? seed : seed + "~" + j);
+        const s = j === 0 ? seed : seed + "~" + j;
+        const inst = order ? generate(tpl, s, order[list.length % order.length]) : generate(tpl, s);
         j++;
         const key = render(inst, "tr") + "|" + JSON.stringify(inst.answer);
         if (keys.has(key)) { misses++; continue; }
@@ -1404,6 +1524,8 @@
     normalize,
     formatNum,
     generate,
+    scenarioTpl,
+    kurguCount,
     render,
     renderParts,
     ROMAN,

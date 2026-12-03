@@ -40,6 +40,36 @@ function run(QB) {
     if (n <= 12 && info.repeated) errors.push(`${label}: ${n} soruluk testte info.repeated true`);
     // Kolaydan zora sıralı
     for (let k = 1; k < items.length; k++) if (QB.levelOf(items[k].tpl) < QB.levelOf(items[k - 1].tpl)) { errors.push(`${label}: sorular kolaydan zora sıralı değil`); break; }
+    const ok = items.filter((i) => !i.error);
+    if (info.repeated) {
+      // Tekrardan önce aynı konunun (seçilen biçimdeki) diğer zorluktaki kalıpları kullanılmış olmalı
+      if (opt.levels && opt.levels.length && !opt.ids) {
+        const all = QB.poolFor(opt.group).filter((t) => (!opt.topics || !opt.topics.length || opt.topics.includes(QB.topicOf(t))) && (!opt.formats || !opt.formats.length || opt.formats.includes(QB.formatOf(t))));
+        const miss = all.filter((t) => !ids.has(t.id));
+        if (miss.length) errors.push(`${label}: tekrar var ama aynı konudan kullanılmamış kalıp kaldı (${miss[0].id})`);
+      }
+      // Aynı kalıbın kopyaları arka arkaya gelmemeli (aynı zorlukta başka kalıp varken)
+      for (let k = 1; k < ok.length; k++) {
+        const a = ok[k - 1], b = ok[k];
+        if (a.tpl.id !== b.tpl.id) continue;
+        const lv = QB.levelOf(a.tpl);
+        const same = ok.filter((i) => QB.levelOf(i.tpl) === lv);
+        const cnt = {};
+        same.forEach((i) => { cnt[i.tpl.id] = (cnt[i.tpl.id] || 0) + 1; });
+        const mx = Math.max(...Object.values(cnt));
+        if (mx <= Math.ceil(same.length / 2)) { errors.push(`${label}: aynı kalıp (${a.tpl.id}) ${k}. ve ${k + 1}. soruda arka arkaya`); break; }
+      }
+    }
+    // Kurgulu kalıp tekrar ederse kurgular bitene kadar her seferinde farklı kurgu
+    {
+      const byId = {};
+      ok.forEach((i) => { (byId[i.tpl.id] = byId[i.tpl.id] || []).push(i.tpl.kurgu || 1); });
+      for (const [id, ks] of Object.entries(byId)) {
+        const n = QB.kurguCount(ok.find((i) => i.tpl.id === id).tpl);
+        const distinct = new Set(ks).size;
+        if (distinct !== Math.min(ks.length, n)) { errors.push(`${label}: ${id} ${ks.length} kez geldi, ${distinct} farklı kurgu (${n} kurgu var)`); break; }
+      }
+    }
     return items;
   }
 
@@ -52,7 +82,7 @@ function run(QB) {
     const topicSets = [[], ...topics.map((t) => [t])];
     if (topics.length > 2) topicSets.push(topics.slice(0, 2), topics.slice(0, Math.ceil(topics.length / 2)));
     for (const ts of topicSets) for (const lv of [[], ...levels.map((x) => [x])]) for (const fm of [[], ...formats.map((x) => [x])]) {
-      for (const n of [5, 10, 20]) {
+      for (const n of [5, 10, 20, 44]) {
         const label = `${g} · konu=${ts.join("+") || "tümü"} · zorluk=${lv.join() || "tümü"} · biçim=${fm.join() || "tümü"} · n=${n}`;
         const opt = { student: "Deneme Öğrenci", code: "SAYIM-1", count: n, topics: ts, levels: lv, formats: fm, group: g };
         const a = checkExam(label, opt);

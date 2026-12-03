@@ -32,7 +32,7 @@ Sınav sırasında:
 
 Kendi başına çalışırken her yeni sınav kodu yeni sayılar demektir. “Daha önce çözdüğüm soru kalıplarını tekrar verme” seçiliyse aynı kodla bile farklı kalıplar gelir (öğretmen bağlantısıyla açınca bu seçenek kapalı başlar ki sorular öğretmenin cevap anahtarıyla aynı olsun).
 
-Seçilen konu/zorluk/biçimde istenenden az soru kalıbı varsa aynı kalıplar farklı sayılarla tekrar kullanılır ve sayfa bunu bir notla söyler; kalıplardan farklı soru da kalmazsa “Bu seçimde yalnız N farklı soru kalıbı var” mesajı çıkar. Hiç soru yoksa sınav açılmaz, seçimi genişletmeniz istenir.
+Seçilen konu/zorluk/biçimde istenenden az soru kalıbı varsa (12'den uzun testte) önce aynı konunun diğer zorluklarındaki kalıplar eklenir, sonra kalıplar tekrar kullanılır: kurgusu olan kalıp her tekrarda başka bir kurguyla (bağlam, nesne, şekil) gelir, kurgular bitince farklı sayılarla; aynı kalıbın kopyaları aralıklı dizilir. Sayfa bunu bir notla söyler; kalıplardan farklı soru da kalmazsa “Bu seçimde yalnız N farklı soru kalıbı var” mesajı çıkar. Hiç soru yoksa sınav açılmaz, seçimi genişletmeniz istenir.
 
 ### Öğretmen
 
@@ -394,6 +394,25 @@ Koşullarda `< <= > >= == !=` ile `and`, `or`, `not` kullanılabilir.
 ### Çeldiriciler (yanlış şıklar)
 
 `distractors` listesine öğrencilerin sık yaptığı hataların formüllerini yazın (işaret hatası, birim çevirmeyi unutma, yanlış formül). Liste yetmezse sistem doğru cevaba yakın, inandırıcı değerlerle şıkları tamamlar. Aynı değere sahip şıklar otomatik ayıklanır.
+
+### Kurgular (`scenarios`)
+Bir kalıp aynı fizik modelini farklı bağlam, nesne, senaryo ve şekille sorabilir (kural: her kalıp en az 5 kurgu). Kurgu yalnız sayıyla değişmez; her kurgunun metni farklı olmalıdır.
+
+```js
+QB.add({
+  id: "fiz-ornek", subject: "fizik", topic: "hareket", grade: 9, level: 3,
+  vars: { … }, answer: "…", unit: "m",          // ortak alanlar
+  scenarios: [
+    { text: { tr, en, de }, figure: (v, f) => …, steps: { tr: [...], en: [...], de: [...] } },
+    { text: { … }, vars: { … }, answer: "…", distractors: [ … ], figure: …, steps: … },
+  ],
+});
+```
+- Kurgudaki her alan ana şablondakinin yerine geçer; `vars` tümüyle değişir; `parts` ve `statements` aynı uzunluktaysa madde madde birleştirilir (yalnız `text`/`model` değiştirmek yeterli).
+- `steps` kurguya özel adım adım çözümdür; yoksa `cozumler.js` kullanılır.
+- Formüllerde ve `tools/dogruluk.js` → `SOLVERS` içinde `kurgu` değişkeni kurgunun sırasıdır (1, 2, …).
+- Kurgu seçimi tohumludur: aynı ad + kod aynı kurguyu verir. Testte kalıp tekrar ederse kurgular bitene kadar her tekrar başka kurgudur.
+- `node tools/kurgu-say.js` kalıp başına kurgu sayısını yazar (sitede gösterilmez).
 
 ### Adım adım çözüm (zorunlu)
 

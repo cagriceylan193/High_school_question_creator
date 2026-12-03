@@ -68,7 +68,7 @@ for (const tpl of QB.templates) {
         const txt = QB.render(inst, l);
         if (/[{}]/.test(txt)) errors.push(`${tpl.id} (${l}): metinde çözülmemiş süslü parantez var: ${txt}`);
         if (/NaN|Infinity|∞|undefined/.test(txt)) errors.push(`${tpl.id} (${l}): metinde geçersiz değer: ${txt.slice(0, 200)}`);
-        if (tpl.figure && !txt.includes("<svg")) errors.push(`${tpl.id} (${l}): şekil çizilemedi`);
+        if (inst.tpl.figure && !txt.includes("<svg")) errors.push(`${tpl.id} (${l}): şekil çizilemedi`);
         if (inst.type === "yazili") {
           const bits = [];
           inst.tpl.parts.forEach((pt, i) => {
@@ -108,6 +108,12 @@ for (const tpl of QB.templates) {
       if (inst.choices.filter((c) => c.correct).length !== 1) errors.push(`${tpl.id}: doğru şık sayısı 1 değil`);
     }
     if (errors.length > 200) break;
+  }
+  // Kurgulu kalıp: 300 örnekte her kurgu en az bir kez üretilmeli
+  if (Array.isArray(tpl.scenarios)) {
+    const hit = new Set();
+    for (let i = 0; i < SAMPLES; i++) { try { hit.add(QB.generate(tpl, "kontrol-" + i).tpl.kurgu); } catch { break; } }
+    if (hit.size !== tpl.scenarios.length) errors.push(`${tpl.id}: ${SAMPLES} örnekte ${tpl.scenarios.length} kurgudan yalnız ${hit.size} tanesi üretildi`);
   }
   if (shortChoices) warnings.push(`${tpl.id}: ${SAMPLES} sorunun ${shortChoices} tanesinde şık sayısı eksik kaldı`);
   if (answers.size < 5 && ["mc", "open"].includes(QB.kindOf(tpl))) warnings.push(`${tpl.id}: yalnızca ${answers.size} farklı cevap üretiliyor; öğrenciler arasında çeşitlilik az`);
