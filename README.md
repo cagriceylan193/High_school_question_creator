@@ -235,6 +235,18 @@ Ek elektrostatik soruları: `fizik-elektrostatik-abc.js` (doğru üzerindeki ü�
 
 `fizik-bilim-gel3.js` (fizik bilimi ve ölçme, 3. tur: damlayan musluktan boşa akan su (mm³ → L), ölçme belirsizliğiyle alanın en büyük–en küçük farkı, anlamlı basamak kuralıyla ortalama sürat, kumpasla (verniyer) çap okuma — şekilli, kap + tel kütlesi–uzunluk grafiğinden telin 1 m'sinin kütlesi — grafikli, boyut analizi ve SI temel birimleri yargıları, gözlem/çıkarım/hipotez yargıları, ölçümlerin kesinlik ya da doğruluk sıralaması, SI birimine çevirince sayısal değerin artması/azalması, akvaryumun hacmi ve dolma süresi ile boyut analizi yazılısı — çözümleri dosyanın sonunda).
 
+`fizik-enerji-tablo.js` (iş ve enerji, 3. tur, Maarif 10.2: kargo dronunun bıraktığı pakette enerji tablosu — yazılı, şekilli, beş farklı süreçte potansiyel–kinetik–mekanik enerji değişimi (artar/azalır/değişmez), buz üstünde kızağın F–x grafiğinde pozitif/negatif iş — yazılı, grafikli, rampada iple çekilen kutuda kuvvetlerin işinin işareti yargıları — şekilli, enerji kaynaklarının özellikleri yargıları — çözümleri dosyanın sonunda).
+
+`fizik-hareket-grafik-yargi.js` (sabit ivmeli hareket, Maarif 10.1.2–10.1.3: dört aralıklı hız–zaman grafiğinde yön değiştirme, ivme, hızlanma ve yer değiştirme yargıları — grafikli, ivme–zaman grafiğinden oyuncak arabanın son hızı — grafikli; çözümleri dosyanın sonunda).
+
+`fizik-optik-isin-ayna.js` (optik, 3. tur, Maarif 11.3: paralel katmanlarda ışın yolundan kırıcılık indisi sıralaması, çukur/tümsek aynada iki cismin görüntü özellikleri yargıları, masa lambası taşınınca aydınlanma ve ışık akısı değişimi, düzlem ayna + çukur ayna sisteminde görüntünün yeri — hepsi şekilli; çözümleri dosyanın sonunda).
+
+`fizik-elektrik-reosta.js` (elektrik akımı, 3. tur, Maarif 10.3: üç farklı devrede reosta kaydırılınca ampermetre ve voltmetre değişimi — devre şekilli, powerbank ile telefon şarjında yük, dolma süresi ve elektron sayısı — yazılı; çözümleri dosyanın sonunda).
+
+`fizik-ayt-ac-sigac.js` (AYT elektrik: akım–zaman grafiğinden alternatif akımda ortalama güç (Maarif 11.2.12), seri RLC devresinde frekans değişince reaktanslar ve etkin akım, seri–paralel sığaçta yük — devre şekilli, levhalı sığaçta aralık/yalıtkan/alan değişimi, kareli düzlemde iki yükün potansiyel sıralaması — şekilli, iki yük arasında yük taşıma işi — şekilli; reaktans, sığaç ve potansiyel Maarif'te yok, yalnız AYT; çözümleri dosyanın sonunda).
+
+`fizik-dalga-yansima-yargi.js` (dalgalar, Maarif 10.4.5: dalga leğeninde düz engelden yansıyan dairesel dalgalar, dalga boyu–sürat–frekans yargıları — şekilli; çözümü dosyanın sonunda).
+
 `fizik-elektrikalan-gel2.js` (elektrik alan, 2. tur: düzgün alanda yavaşlayan protonun çıkış sürati, karenin köşelerindeki dört yükün merkezde bileşke alanı — şekilli, iletken küresel kabukta iç/dış alan ve Faraday kafesi yargıları, aynı alanda parçacıkların sürat/kinetik enerji sıralaması, bacada elektrostatik toz filtresi yazılısı — çözümleri dosyanın sonunda).
 
 `fizik-elektrik-gel2.js` (elektrik akımı, 2. tur: paralel koldaki ampermetreden üreteç gerilimi — şekilli, I–V grafiğinden seri/paralel bağlamada ana akım, seri ve paralel pil düzenekleri yargıları, üç devrede akım sıralaması, mutfak hattında sigorta ve topraklama yazılısı — çözümleri dosyanın sonunda).

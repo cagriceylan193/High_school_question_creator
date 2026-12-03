@@ -465,4 +465,26 @@ QB.curriculum({
   "fiz9-termometre-c-k-f-yargi": 0,
   // Akımın manyetik etkisi, TYT (questions/fizik-manyetizma-tyt.js)
   "fiz10-manyetizma-duz-tel-pusula-yargi": 11,         // FİZ.11.2.5
+  // --- 3. tur, 10. sınıf + AYT (fizik-enerji-tablo.js, fizik-hareket-grafik-yargi.js, fizik-optik-isin-ayna.js,
+  //     fizik-elektrik-reosta.js, fizik-ayt-ac-sigac.js, fizik-dalga-yansima-yargi.js) ---
+  "yazili-enerji-dron-paket-tablo": 10,                // FİZ.10.2.4
+  "fiz10-enerji-mekanik-surec-degisim": 10,            // FİZ.10.2.4
+  "yazili-enerji-fx-grafik-kizak": 10,                 // FİZ.10.2.1
+  "fiz10-is-isaret-rampa-yargi": 10,                   // FİZ.10.2.2
+  "fiz10-enerji-kaynak-ozellik-yargi": 10,             // FİZ.10.2.5
+  "fiz10-hareket-vt-dort-aralik-yargi": 10,            // FİZ.10.1.3
+  "fiz10-hareket-at-grafik-son-hiz": 10,               // FİZ.10.1.2
+  "fiz11-optik-katman-isin-indis-siralama": 11,        // FİZ.11.3.5
+  "fiz11-optik-kuresel-ayna-iki-cisim-yargi": 11,      // FİZ.11.3.3
+  "fiz11-optik-lamba-tasima-aydinlanma-degisim": 11,   // FİZ.11.3.1
+  "fiz11-optik-duzlem-cukur-ayna-goruntu-yeri": 11,    // FİZ.11.3.4
+  "fiz10-elektrik-reosta-uc-devre-olcer-degisim": 10,  // FİZ.10.3.4
+  "yazili-elektrik-powerbank-yuk-elektron": 10,        // FİZ.10.3.2
+  "fiz11-ac-akim-grafik-ortalama-guc": 11,             // FİZ.11.2.12 (etkin değer)
+  "fiz11-ac-rlc-frekans-reaktans-degisim": 0,          // reaktans/empedans Maarif'te yok (AYT)
+  "fiz-sigac-seri-paralel-yuk": 0,
+  "fiz-sigac-levha-baglanti-degisim": 0,
+  "fiz-potansiyel-kareli-iki-yuk-siralama": 0,
+  "fiz-potansiyel-iki-yuk-tasima-is": 0,
+  "fiz10-dalga-legen-engel-yansima-yargi": 10,         // FİZ.10.4.5
 });
