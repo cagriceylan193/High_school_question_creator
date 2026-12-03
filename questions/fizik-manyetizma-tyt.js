@@ -36,9 +36,9 @@
     })),
     lures: [P.map((X) => `c${X} == ${opp("t" + X)}`)],
     text: T(
-      "Şekilde, kâğıt düzlemine dik duran uzun, düz bir telden {if:cur == 1|kâğıt düzleminden dışarı doğru (⊙)|kâğıt düzleminin içine doğru (⊗)} sabit bir akım geçmektedir. Telden eşit uzaklıktaki K, L ve M noktalarına küçük pusulalar konmuştur. Telin bu noktalarda oluşturduğu manyetik alan, Dünya'nın manyetik alanının yanında çok büyük olduğuna göre (Dünya'nın alanı önemsenmeyecek), aşağıdaki yargılardan hangileri doğrudur?",
-      "In the figure, a steady current flows {if:cur == 1|out of the page (⊙)|into the page (⊗)} through a long straight wire perpendicular to the page. Small compasses are placed at points K, L and M, at equal distances from the wire. The wire's magnetic field at these points is much stronger than the Earth's (the Earth's field is neglected). Which of the following statements are correct?",
-      "In der Abbildung fließt durch einen langen, geraden Draht senkrecht zur Blattebene ein konstanter Strom {if:cur == 1|aus der Blattebene heraus (⊙)|in die Blattebene hinein (⊗)}. In den Punkten K, L und M, gleich weit vom Draht entfernt, stehen kleine Kompassnadeln. Das Magnetfeld des Drahtes ist dort viel stärker als das der Erde (das Erdfeld wird vernachlässigt). Welche der folgenden Aussagen sind richtig?",
+      "Şekilde, kâğıt düzlemine dik duran uzun, düz bir telden {if:cur == 1|kâğıt düzleminden dışarı doğru (⊙)|kâğıt düzleminin içine doğru (⊗)} sabit bir akım geçmektedir. Telden eşit uzaklıktaki K, L ve M noktalarına küçük pusulalar konmuştur. Telin bu noktalarda oluşturduğu manyetik alan, Dünya'nın manyetik alanının yanında çok büyük olduğuna göre (Dünya'nın alanı önemsenmeyecek),",
+      "In the figure, a steady current flows {if:cur == 1|out of the page (⊙)|into the page (⊗)} through a long straight wire perpendicular to the page. Small compasses are placed at points K, L and M, at equal distances from the wire. The wire's magnetic field at these points is much stronger than the Earth's (the Earth's field is neglected).",
+      "In der Abbildung fließt durch einen langen, geraden Draht senkrecht zur Blattebene ein konstanter Strom {if:cur == 1|aus der Blattebene heraus (⊙)|in die Blattebene hinein (⊗)}. In den Punkten K, L und M, gleich weit vom Draht entfernt, stehen kleine Kompassnadeln. Das Magnetfeld des Drahtes ist dort viel stärker als das der Erde (das Erdfeld wird vernachlässigt).",
     ),
     figure: (v, f) => {
       const s = f.svg(280, 200);

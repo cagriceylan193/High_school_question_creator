@@ -86,9 +86,9 @@
     ],
     lures: [["s1", "s2", "1 - s3"]],
     text: T(
-      "Doğadaki dört temel kuvvet; güçlü nükleer, zayıf nükleer, elektromanyetik ve kütle çekim kuvvetleridir. Bu kuvvetlerle ilgili aşağıdaki yargılardan hangileri doğrudur?",
-      "The four fundamental forces of nature are the strong nuclear, weak nuclear, electromagnetic and gravitational forces. Which of the following statements about them are correct?",
-      "Die vier Grundkräfte der Natur sind die starke Kernkraft, die schwache Kernkraft, die elektromagnetische Kraft und die Gravitationskraft. Welche der folgenden Aussagen über sie sind richtig?",
+      "Doğadaki dört temel kuvvet; güçlü nükleer, zayıf nükleer, elektromanyetik ve kütle çekim kuvvetleridir. Buna göre,",
+      "The four fundamental forces of nature are the strong nuclear, weak nuclear, electromagnetic and gravitational forces.",
+      "Die vier Grundkräfte der Natur sind die starke Kernkraft, die schwache Kernkraft, die elektromagnetische Kraft und die Gravitationskraft.",
     ),
   });
 

@@ -109,9 +109,9 @@
     ],
     lures: [["1 - s1", "s2", "s3"]],
     text: T(
-      "Deniz seviyesinde suyun donma ve kaynama sıcaklıkları Celsius ölçeğinde 0 °C ve 100 °C, Kelvin ölçeğinde 273 K ve 373 K, Fahrenheit ölçeğinde 32 °F ve 212 °F'tir. Buna göre aşağıdaki yargılardan hangileri doğrudur?",
-      "At sea level, water freezes and boils at 0 °C and 100 °C on the Celsius scale, at 273 K and 373 K on the Kelvin scale, and at 32 °F and 212 °F on the Fahrenheit scale. Which of the following statements are correct?",
-      "Auf Meereshöhe gefriert und siedet Wasser bei 0 °C und 100 °C (Celsius), bei 273 K und 373 K (Kelvin) und bei 32 °F und 212 °F (Fahrenheit). Welche der folgenden Aussagen sind richtig?",
+      "Deniz seviyesinde suyun donma ve kaynama sıcaklıkları Celsius ölçeğinde 0 °C ve 100 °C, Kelvin ölçeğinde 273 K ve 373 K, Fahrenheit ölçeğinde 32 °F ve 212 °F'tir. Buna göre,",
+      "At sea level, water freezes and boils at 0 °C and 100 °C on the Celsius scale, at 273 K and 373 K on the Kelvin scale, and at 32 °F and 212 °F on the Fahrenheit scale.",
+      "Auf Meereshöhe gefriert und siedet Wasser bei 0 °C und 100 °C (Celsius), bei 273 K und 373 K (Kelvin) und bei 32 °F und 212 °F (Fahrenheit).",
     ),
   });
 

@@ -92,9 +92,9 @@
       },
     ],
     text: T(
-      "Isı aktarım yolları ve yalıtımla ilgili aşağıdaki yargılardan hangileri doğrudur?",
-      "Which of the following statements about the ways heat is transferred and about insulation are correct?",
-      "Welche der folgenden Aussagen über die Arten der Wärmeübertragung und über Wärmedämmung sind richtig?",
+      "Isı; iletim, konveksiyon ve ışıma yollarıyla aktarılır. Yalıtım, bu yollardan bir ya da birkaçıyla olan aktarımı azaltmaya dayanır. Buna göre,",
+      "Heat is transferred by conduction, convection and radiation. Insulation works by reducing transfer along one or more of these ways.",
+      "Wärme wird durch Wärmeleitung, Konvektion und Wärmestrahlung übertragen. Wärmedämmung beruht darauf, die Übertragung auf einem oder mehreren dieser Wege zu verringern.",
     ),
   });
 

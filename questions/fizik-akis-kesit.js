@@ -171,9 +171,9 @@
     ],
     lures: [["s1", "1 - s2", "1 - s3"]],
     text: T(
-      "Akışkanların sürati ile basıncı arasındaki ilişkiyle ilgili aşağıdaki yargılardan hangileri doğrudur? (Akışlar kararlı, akışkanlar sıkıştırılamaz kabul edilecektir.)",
-      "Which of the following statements about the relation between the speed and the pressure of a fluid are correct? (Flows are steady and fluids are taken to be incompressible.)",
-      "Welche der folgenden Aussagen über den Zusammenhang zwischen Geschwindigkeit und Druck eines strömenden Fluids sind richtig? (Die Strömungen sind gleichmäßig, die Fluide gelten als inkompressibel.)",
+      "Akan bir akışkanın sürati ile basıncı arasındaki ilişki inceleniyor (akışlar kararlı, akışkanlar sıkıştırılamaz kabul edilecektir). Buna göre,",
+      "Consider the relation between the speed and the pressure of a flowing fluid (flows are steady and fluids are taken to be incompressible).",
+      "Betrachtet wird der Zusammenhang zwischen Geschwindigkeit und Druck eines strömenden Fluids (die Strömungen sind gleichmäßig, die Fluide gelten als inkompressibel).",
     ),
   });
 

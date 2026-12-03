@@ -184,9 +184,9 @@
     where: ["e1 != e2", "e1 != e3", "e2 != e3", "ceil(e1 / 3) != ceil(e2 / 3) or ceil(e2 / 3) != ceil(e3 / 3)"],
     statements: [typeStmt(1), typeStmt(2), typeStmt(3)],
     text: T(
-      "Hareketler; cismin bütün noktalarının aynı yönde eşit yer değiştirdiği öteleme, cismin bir eksen çevresinde döndüğü dönme ve bir denge konumu çevresinde gidip gelinen titreşim hareketi olarak sınıflandırılabilir. Buna göre aşağıdaki yargılardan hangileri doğrudur?",
-      "Motions can be classified as translational (every point of the body has the same displacement), rotational (the body turns about an axis) and vibrational (the body moves back and forth about an equilibrium position). Which of the following statements are correct?",
-      "Bewegungen lassen sich einteilen in Translation (alle Punkte des Körpers werden gleich verschoben), Rotation (der Körper dreht sich um eine Achse) und Schwingung (der Körper bewegt sich um eine Gleichgewichtslage hin und her). Welche der folgenden Aussagen sind richtig?",
+      "Hareketler; cismin bütün noktalarının aynı yönde eşit yer değiştirdiği öteleme, cismin bir eksen çevresinde döndüğü dönme ve bir denge konumu çevresinde gidip gelinen titreşim hareketi olarak sınıflandırılabilir. Buna göre,",
+      "Motions can be classified as translational (every point of the body has the same displacement), rotational (the body turns about an axis) and vibrational (the body moves back and forth about an equilibrium position).",
+      "Bewegungen lassen sich einteilen in Translation (alle Punkte des Körpers werden gleich verschoben), Rotation (der Körper dreht sich um eine Achse) und Schwingung (der Körper bewegt sich um eine Gleichgewichtslage hin und her).",
     ),
   });
 
