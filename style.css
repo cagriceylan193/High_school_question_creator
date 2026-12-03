@@ -1296,3 +1296,13 @@ button.linklike:hover { background: none; color: var(--accent-hover); }
   border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); box-shadow: none;
 }
 .ks-key:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Süre tutucu (Ö4): ilerleme şeridinde sayaçın yanında; son 5 dakikada uyarı rengi */
+.ep-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
+.ep-timer {
+  font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums;
+  padding: 2px 10px; border-radius: 999px; border: 2px solid var(--line-strong); color: var(--ink);
+}
+.ep-timer[hidden] { display: none; }
+.ep-timer.is-low { border-color: var(--warn); color: var(--warn); }
+.ep-timer.is-up { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }

@@ -13,7 +13,7 @@
 //   2b) Çalışma kutusu: kalemi aç, fareyle çiz, yenileyince çizim duruyor, boyutlandır, geri al/temizle,
 //       çizimli sınavın PDF'i daha büyük; avuç reddi (kalemden hemen sonra parmak çizmez, 5 sn sonra çizer);
 //       320 px'te taşma yok.
-//   2c) Otomatik kayıt  2d) İlerleme şeridi + boş soru uyarısı  2e) Cevap tuş şeridi.
+//   2c) Otomatik kayıt  2d) İlerleme şeridi + boş soru uyarısı  2e) Cevap tuş şeridi  2f) Süre tutucu.
 //   3) Öğretmen: cevap anahtarı + öğrenci bağlantısı; siteyi daha önce kullanmış bir öğrenci
 //      bağlantıyla açınca soruları anahtarla aynı mı?
 //   3a) Soru sayısı: tek kalıplı konuda istenen sayı + açıklama, anahtar tutarlılığı, boş seçim mesajı,
@@ -548,6 +548,43 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       }
       if (errs.length) fail("tuş şeridi: " + errs.join(" | "));
       else ok("cevap tuş şeridi: ×10^ ve π yazıldı (dokunma + klavye), odak kutuda, puanlama okudu, 320 px");
+      await ctx.close();
+    }
+
+    // 2f) Süre tutucu (Ö4): varsayılan kapalı; ?sure=6 ile kalan süre görünür, son 5 dakikada uyarı
+    //     ve duyuru, yenileme süreyi sıfırlamaz, süre bitince kontrol önerilir (sahte saat).
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      await page.goto(BASE + "sorular.html?ad=Sure%20Deneme&kod=SURE-E2E0&sinif=9&n=3");
+      await page.waitForSelector("#exam:not([hidden])");
+      if (await page.isVisible("#epTimer")) fail("süre tutucu: süre verilmeden görünmemeli");
+      await page.clock.install();
+      await page.goto(BASE + "sorular.html?ad=Sure%20Deneme&kod=SURE-E2E&sinif=9&n=3&sure=6");
+      await page.waitForSelector("#exam:not([hidden])");
+      const t0 = (await page.textContent("#epTimer")).trim();
+      if (!/6:00/.test(t0)) fail(`süre tutucu: başta 6:00 bekleniyordu, "${t0}"`);
+      await page.clock.fastForward("01:05");
+      await page.clock.runFor(200);
+      const t1 = await page.evaluate(() => ({ t: document.getElementById("epTimer").textContent, low: document.getElementById("epTimer").classList.contains("is-low"), live: document.getElementById("examLive").textContent }));
+      if (!/4:5\d/.test(t1.t) || !t1.low || !/5/.test(t1.live)) fail(`süre tutucu: 5 dakika uyarısı yok (${JSON.stringify(t1)})`);
+      await page.reload();
+      await page.waitForSelector("#exam:not([hidden])");
+      const t2 = (await page.textContent("#epTimer")).trim();
+      if (!/4:5\d/.test(t2)) fail(`süre tutucu: yenileme süreyi değiştirdi ("${t2}")`);
+      await page.clock.fastForward("05:00");
+      const d = await page.waitForSelector("dialog.qb-dialog[open]", { timeout: 3000 }).catch(() => null);
+      if (!d) fail("süre tutucu: süre bitince kontrol önerilmedi");
+      else {
+        await page.click("dialog.qb-dialog [data-act=ok]");
+        if (!(await page.isHidden("#checkBtn")) || !/\d/.test(await page.textContent("#score"))) fail("süre tutucu: 'Kontrol et' sınavı kontrol etmedi");
+        if (await page.isVisible("#epTimer")) fail("süre tutucu: kontrolden sonra sayaç gizlenmeli");
+      }
+      if (errs.length) fail("süre tutucu: " + errs.join(" | "));
+      else ok("süre tutucu: varsayılan kapalı, ?sure ile açık, 5 dk uyarısı, yenilemeye dayanıklı, bitişte kontrol");
       await ctx.close();
     }
 

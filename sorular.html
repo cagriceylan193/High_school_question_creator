@@ -44,6 +44,10 @@
           <label class="field"><span data-i18n="countLabel"></span>
             <input type="number" id="count" min="1" max="100" required>
           </label>
+          <label class="field"><span data-i18n="timeLabel"></span>
+            <input type="number" id="timeLimit" min="1" max="300" inputmode="numeric">
+            <span class="small muted" id="timeHint" data-i18n="timeHint"></span>
+          </label>
         </div>
         <div id="filters" class="grid" hidden>
         <div class="field" id="topicsWrap">
@@ -80,7 +84,7 @@
         </div>
         <p class="error small" id="pdfStatus" aria-live="polite"></p>
         <nav class="exam-progress no-print" id="progress" aria-labelledby="epCount">
-          <span class="ep-count" id="epCount"></span>
+          <span class="ep-meta"><span class="ep-count" id="epCount"></span><span class="ep-timer" id="epTimer" role="timer" hidden></span></span>
           <ol class="ep-list" id="epList"></ol>
           <button type="button" class="ep-toggle" id="epToggle" aria-expanded="true" aria-controls="epList"></button>
         </nav>

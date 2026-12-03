@@ -51,6 +51,9 @@
   // Bağlantıdaki n geçersizse (0, 150, "abc", 7.5) form sessizce gönderilemiyordu: 1–100 arasına getir
   const urlN = Math.round(Number(p.get("n")));
   $("count").value = urlN >= 1 ? Math.min(100, urlN) : Math.min(CONFIG.defaultCount, Math.max(1, QB.active().length));
+  // Süre (Ö4): isteğe bağlı, varsayılan kapalı; öğretmen bağlantısı ?sure=40 ile hazır verebilir
+  const urlTime = Math.round(Number(p.get("sure")));
+  if (urlTime >= 1) $("timeLimit").value = Math.min(300, urlTime);
   renderTopics();
   if (!QB.active().length) {
     $("startForm").hidden = true;
@@ -95,7 +98,7 @@
       if (first) first.focus({ preventScroll: true });
       return;
     }
-    start($("student").value, $("code").value, Number($("count").value), UI.pickedTopics($("topics")), UI.pickedLevels($("levels")), UI.pickedFormats($("formats")), { fresh: $("fresh").checked, group });
+    start($("student").value, $("code").value, Number($("count").value), UI.pickedTopics($("topics")), UI.pickedLevels($("levels")), UI.pickedFormats($("formats")), { fresh: $("fresh").checked, group, limit: Number($("timeLimit").value) });
   });
 
   // --- Kalıp çeşitliliği ------------------------------------------------------
@@ -144,6 +147,7 @@
     if (!items.length) { noMatchNote().scrollIntoView({ block: "nearest" }); return; }
     markSeen(items);
     exam = { student, code, seedCode, count, topics, levels, formats, group: opt.group || "", items, info: items.info, responses: items.map(() => null), checked: false, savedId: null, retry: !!opt.ids };
+    setLimit(opt.ids ? 0 : opt.limit);
     showExam();
     saveExam();
   }
@@ -168,7 +172,7 @@
       topics: exam.topics, levels: exam.levels, formats: exam.formats, group: exam.group, retry: exam.retry,
       ids: exam.items.map((i) => i.tpl.id),
       info: { requested: info.requested, distinct: info.distinct, repeated: !!info.repeated },
-      responses: exam.responses, checked: exam.checked, savedId: exam.savedId, at: Date.now(),
+      responses: exam.responses, checked: exam.checked, savedId: exam.savedId, limit: exam.limit || 0, deadline: exam.deadline || 0, at: Date.now(),
     };
   }
   let autoTimer = null;
@@ -213,6 +217,7 @@
       student: d.student, code: d.code, seedCode: d.seedCode || d.code, count: d.count, topics: d.topics, levels: d.levels,
       formats: d.formats, group: d.group || "", items, info: items.info, responses: resp, checked: !!d.checked,
       savedId: d.savedId || null, retry: !!d.retry,
+      limit: d.limit > 0 ? d.limit : 0, deadline: d.limit > 0 ? d.deadline : 0,
     };
     showExam();
     return true;
@@ -271,6 +276,7 @@
       if (!ok) return;
     }
     exam = null;
+    runTimer();
     UI.storageRemove(SAVE_KEY);
     $("exam").hidden = true;
     $("start").hidden = false;
@@ -315,6 +321,7 @@
     });
     renderScore();
     renderProgress();
+    runTimer();
     $("checkBtn").hidden = exam.checked;
     $("clearBtn").hidden = !exam.checked;
     $("pdfKeyWrap").hidden = exam.checked;
@@ -382,6 +389,69 @@
   // Yapışkan şeridin yüksekliği: sorular şeridin altında kalmasın (scroll-margin-top)
   if (typeof ResizeObserver === "function") {
     new ResizeObserver(() => document.documentElement.style.setProperty("--ep-h", $("progress").offsetHeight + "px")).observe($("progress"));
+  }
+
+  // --- Süre tutucu (Ö4) -----------------------------------------------------------------------
+  // İsteğe bağlı (varsayılan kapalı). Bitiş anı kayıtta saklanır: yenileme ya da sayfayı kapatıp açma
+  // süreyi durdurmaz. Ekran okuyucu her saniye konuşmaz (role="timer" canlı bölge değildir);
+  // yalnız son 5 dk, son 1 dk ve bitişte #examLive ile duyurulur. Süre bitince kontrol önerilir.
+  let timerId = null, timerFor = null, timeWarned = {}, timeUpAsked = false;
+  const WARN_AT = [5, 1];
+  function setLimit(min) {
+    min = Math.round(Number(min));
+    exam.limit = min >= 1 ? Math.min(300, min) : 0;
+    exam.deadline = exam.limit ? Date.now() + exam.limit * 60000 : 0;
+    timerFor = null;
+  }
+  function fmtTime(ms) {
+    const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    const ss = String(s % 60).padStart(2, "0");
+    return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+  }
+  function announce(msg) {
+    const live = $("examLive");
+    live.textContent = "";
+    setTimeout(() => { live.textContent = msg; }, 60);
+  }
+  function runTimer() {
+    clearInterval(timerId);
+    timerId = null;
+    const box = $("epTimer");
+    const on = !!(exam && exam.limit && exam.deadline && !exam.checked);
+    box.hidden = !on;
+    if (!on) return;
+    if (timerFor !== exam) {
+      // Bu sınav için ilk çalıştırma (yeni ya da kayıttan): geçmiş eşikler yeniden duyurulmaz
+      timerFor = exam;
+      timeUpAsked = false;
+      const left = exam.deadline - Date.now();
+      timeWarned = {};
+      WARN_AT.forEach((m) => { if (left <= m * 60000) timeWarned[m] = true; });
+    }
+    tick();
+    if (exam.deadline > Date.now()) timerId = setInterval(tick, 1000);
+  }
+  function tick() {
+    if (!exam || exam.checked || !exam.deadline) { clearInterval(timerId); timerId = null; return; }
+    const box = $("epTimer"), left = exam.deadline - Date.now();
+    box.textContent = left > 0 ? t("timeLeft", { t: fmtTime(left) }) : t("timeUp");
+    box.setAttribute("aria-label", left > 0 ? `${t("timeLeftLabel")}: ${fmtTime(left)}` : t("timeUp"));
+    box.classList.toggle("is-low", left <= 5 * 60000);
+    box.classList.toggle("is-up", left <= 0);
+    WARN_AT.forEach((m) => {
+      if (left > 0 && left <= m * 60000 && exam.limit > m && !timeWarned[m]) { timeWarned[m] = true; announce(t("timeWarn", { m })); }
+    });
+    if (left <= 0) {
+      clearInterval(timerId);
+      timerId = null;
+      if (!timeUpAsked) { timeUpAsked = true; timeUp(); }
+    }
+  }
+  async function timeUp() {
+    announce(t("timeUp"));
+    const e = exam;
+    const go = await UI.confirm({ text: t("timeUpConfirm"), ok: t("timeUpCheck"), cancel: t("timeUpContinue"), focus: "ok" });
+    if (go && exam === e) checkExam();
   }
 
   // --- Cevap tuş şeridi (Ö3) ----------------------------------------------------------------
@@ -578,6 +648,7 @@
     exam.checked = false;
     exam.savedId = null;
     exam.responses = exam.items.map(() => null);
+    setLimit(exam.limit);
     saveExam();
     renderExam();
     window.scrollTo(0, 0);
