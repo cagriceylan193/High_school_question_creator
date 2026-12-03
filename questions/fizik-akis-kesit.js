@@ -1,6 +1,6 @@
 // FİZİK · Akışkanlarda kesit alanı – sürat – basınç — Maarif 2026, 9. sınıf (FİZ.9.3.7):
 //   1) sulama borusunun üç bölümünde akış sürati (A · v sabit; alan ya da çap verilir, şekilli, mc),
-//   2) yatay borunun üç bölümüne takılı düşey tüplerdeki su yükseklikleri (şekilli, order),
+//   2) yatay borunun üç bölümüne takılı düşey tüplerdeki su seviyeleri (şekilli, order),
 //   3) günlük hayatta sürat–basınç ilişkisi yargıları (statements).
 // Tüm sorular, metinler ve şekiller bu proje için özgün olarak yazılmıştır (MEB/ÖSYM/yayınevi
 // sorularından alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız olarak yeniden hesaplar.
@@ -80,7 +80,7 @@
     },
   });
 
-  // ---------- 2) Düşey tüplerdeki su yükseklikleri (şekilli, order) ----------
+  // ---------- 2) Düşey tüplerdeki su seviyeleri (şekilli, order) ----------
   // Kararlı akışta A · v sabittir: geniş bölümde sürat küçük, çeper basıncı büyük → tüpte su daha yüksek.
   // Yanılgılar: "dar yerde su sıkışır, basınç artar" (1 / A sırası) ve "basınç akış yönünde hep azalır" (konum sırası).
   const N = { values: [1, 2, 3, 4] };
@@ -92,9 +92,9 @@
     lures: [{ K: "1 / nK", L: "1 / nL", M: "1 / nM" }, { K: "if(dir == 1, 3, 1)", L: "2", M: "if(dir == 1, 1, 3)" }],
     symbol: "h",
     text: T(
-      "Bir laboratuvarda su, bir pompa yardımıyla şekildeki yatay borunun içinden {if:dir == 1|soldan sağa (K'den M'ye)|sağdan sola (M'den K'ye)} kararlı biçimde akıtılıyor. Borunun K, L ve M bölümlerinin kesit alanları şekilde verilmiştir. Her bölümün üstüne, ağzı açık birer düşey cam tüp takılmıştır. Tüplerdeki su yükseklikleri h<sub>K</sub>, h<sub>L</sub> ve h<sub>M</sub> arasındaki ilişki nedir? (Su sıkıştırılamaz, sürtünme önemsizdir.)",
-      "In a laboratory, a pump drives water steadily through the horizontal pipe in the figure {if:dir == 1|from left to right (from K to M)|from right to left (from M to K)}. The cross-sectional areas of sections K, L and M are given in the figure. An open vertical glass tube is fitted on top of each section. How are the water heights h<sub>K</sub>, h<sub>L</sub> and h<sub>M</sub> in the tubes related? (Water is incompressible; friction is negligible.)",
-      "In einem Labor wird Wasser mit einer Pumpe gleichmäßig durch das abgebildete waagerechte Rohr {if:dir == 1|von links nach rechts (von K nach M)|von rechts nach links (von M nach K)} gepumpt. Die Querschnittsflächen der Abschnitte K, L und M stehen in der Abbildung. Auf jedem Abschnitt sitzt ein oben offenes, senkrechtes Glasrohr. Wie verhalten sich die Wasserhöhen h<sub>K</sub>, h<sub>L</sub> und h<sub>M</sub> in den Röhren? (Wasser ist inkompressibel, Reibung ist vernachlässigbar.)",
+      "Bir laboratuvarda su, bir pompa yardımıyla şekildeki yatay borunun içinden {if:dir == 1|soldan sağa (K'den M'ye)|sağdan sola (M'den K'ye)} kararlı biçimde akıtılıyor. Borunun K, L ve M bölümlerinin kesit alanları şekilde verilmiştir. Her bölümün üstüne, ağzı açık birer düşey cam tüp takılmıştır. Tüplerdeki su seviyeleri h<sub>K</sub>, h<sub>L</sub> ve h<sub>M</sub> arasındaki ilişki nedir? (Su sıkıştırılamaz, sürtünme önemsizdir.)",
+      "In a laboratory, a pump drives water steadily through the horizontal pipe in the figure {if:dir == 1|from left to right (from K to M)|from right to left (from M to K)}. The cross-sectional areas of sections K, L and M are given in the figure. An open vertical glass tube is fitted on top of each section. How are the water levels h<sub>K</sub>, h<sub>L</sub> and h<sub>M</sub> in the tubes related? (Water is incompressible; friction is negligible.)",
+      "In einem Labor wird Wasser mit einer Pumpe gleichmäßig durch das abgebildete waagerechte Rohr {if:dir == 1|von links nach rechts (von K nach M)|von rechts nach links (von M nach K)} gepumpt. Die Querschnittsflächen der Abschnitte K, L und M stehen in der Abbildung. Auf jedem Abschnitt sitzt ein oben offenes, senkrechtes Glasrohr. Wie verhalten sich die Wasserstände h<sub>K</sub>, h<sub>L</sub> und h<sub>M</sub> in den Röhren? (Wasser ist inkompressibel, Reibung ist vernachlässigbar.)",
     ),
     figure: (v, f) => {
       const s = f.svg(340, 190);
@@ -205,20 +205,20 @@
     "fiz9-akis-dusey-tup-yukseklik-siralama": {
       tr: [
         "Kararlı akışta A · v sabittir: kesiti büyük bölümde su yavaş, kesiti küçük bölümde hızlı akar.",
-        "Akış sürati büyük olan yerde akışkanın çeperlere uyguladığı basınç küçüktür. Tüpteki su yüksekliği o bölümdeki basınçla orantılıdır.",
-        "Kesitler: K → {nK}S, L → {nL}S, M → {nM}S. En geniş bölümde basınç ve su yüksekliği en büyük, en dar bölümde en küçüktür; kesitleri eşit bölümlerde yükseklikler eşittir.",
+        "Akış sürati büyük olan yerde akışkanın çeperlere uyguladığı basınç küçüktür. Bir bölümdeki basınç ne kadar büyükse o bölümün tüpündeki su seviyesi o kadar yüksek olur.",
+        "Kesitler: K → {nK}S, L → {nL}S, M → {nM}S. En geniş bölümde basınç en büyük, su seviyesi en yüksek; en dar bölümde basınç en küçük, su seviyesi en alçaktır. Kesitleri eşit bölümlerde su seviyeleri eşittir.",
         "(Sık hatalar: \"dar yerde su sıkışır, basınç artar\" düşüncesi; sürtünme önemsiz olduğu hâlde basıncın akış yönünde hep azaldığını sanmak.)",
       ],
       en: [
         "In steady flow A · v is constant: water moves slowly where the cross-section is large and fast where it is small.",
-        "Where the flow speed is high, the pressure of the fluid on the walls is low. The water height in a tube is proportional to the pressure in that section.",
-        "Cross-sections: K → {nK}S, L → {nL}S, M → {nM}S. The pressure and the water height are greatest in the widest section and smallest in the narrowest; sections with equal cross-sections have equal heights.",
+        "Where the flow speed is high, the pressure of the fluid on the walls is low. The greater the pressure in a section, the higher the water level in its tube.",
+        "Cross-sections: K → {nK}S, L → {nL}S, M → {nM}S. The pressure and the water level are highest in the widest section and lowest in the narrowest; sections with equal cross-sections have equal water levels.",
         "(Common mistakes: thinking \"water is squeezed in the narrow part, so the pressure rises\"; thinking the pressure always falls along the flow although friction is negligible.)",
       ],
       de: [
         "Bei gleichmäßiger Strömung ist A · v konstant: Wo der Querschnitt groß ist, strömt das Wasser langsam, wo er klein ist, schnell.",
-        "Wo die Strömungsgeschwindigkeit groß ist, ist der Druck des Fluids auf die Wand klein. Die Wasserhöhe im Röhrchen ist proportional zum Druck in diesem Abschnitt.",
-        "Querschnitte: K → {nK}S, L → {nL}S, M → {nM}S. Im weitesten Abschnitt sind Druck und Wasserhöhe am größten, im engsten am kleinsten; gleiche Querschnitte ergeben gleiche Höhen.",
+        "Wo die Strömungsgeschwindigkeit groß ist, ist der Druck des Fluids auf die Wand klein. Je größer der Druck in einem Abschnitt, desto höher steht das Wasser in dessen Röhrchen.",
+        "Querschnitte: K → {nK}S, L → {nL}S, M → {nM}S. Im weitesten Abschnitt sind Druck und Wasserstand am größten, im engsten am kleinsten; gleiche Querschnitte ergeben gleiche Wasserstände.",
         "(Häufige Fehler: \"im engen Teil wird das Wasser zusammengedrückt, der Druck steigt\"; annehmen, der Druck falle in Strömungsrichtung immer, obwohl die Reibung vernachlässigbar ist.)",
       ],
     },
