@@ -13,7 +13,8 @@
 //   2b) Çalışma kutusu: kalemi aç, fareyle çiz, yenileyince çizim duruyor, boyutlandır, geri al/temizle,
 //       çizimli sınavın PDF'i daha büyük; avuç reddi (kalemden hemen sonra parmak çizmez, 5 sn sonra çizer);
 //       320 px'te taşma yok.
-//   2c) Otomatik kayıt  2d) İlerleme şeridi + boş soru uyarısı  2e) Cevap tuş şeridi  2f) Süre tutucu.
+//   2c) Otomatik kayıt  2d) İlerleme şeridi + boş soru uyarısı  2e) Cevap tuş şeridi  2f) Süre tutucu
+//   2g) "Sonra dön" işareti + sonuçtan tekrar.
 //   3) Öğretmen: cevap anahtarı + öğrenci bağlantısı; siteyi daha önce kullanmış bir öğrenci
 //      bağlantıyla açınca soruları anahtarla aynı mı?
 //   3a) Soru sayısı: tek kalıplı konuda istenen sayı + açıklama, anahtar tutarlılığı, boş seçim mesajı,
@@ -585,6 +586,43 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       }
       if (errs.length) fail("süre tutucu: " + errs.join(" | "));
       else ok("süre tutucu: varsayılan kapalı, ?sure ile açık, 5 dk uyarısı, yenilemeye dayanıklı, bitişte kontrol");
+      await ctx.close();
+    }
+
+    // 2g) "Sonra dön" işareti ve sonuçtan tekrar (Ö5): işaret şeritte görünür ve yenilemede kalır;
+    //     kontrolden sonra hesapsız "Yanlışlarımı yeni sayılarla çöz" yalnız yanlış kalıplarla yeni sınav açar.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      await page.goto(BASE + "sorular.html?ad=Bayrak%20Deneme&kod=BAYRAK-E2E&sinif=9&n=5");
+      await page.waitForSelector("#exam:not([hidden])");
+      await page.click("#questions > li:nth-child(3) .q-flag");
+      const f1 = await page.evaluate(() => ({ pressed: document.querySelector("#questions > li:nth-child(3) .q-flag").getAttribute("aria-pressed"), box: document.querySelector("#epList li:nth-child(3) .ep-q").classList.contains("is-flagged"), count: document.getElementById("epCount").textContent }));
+      if (f1.pressed !== "true" || !f1.box || !/1/.test(f1.count.split("·")[1] || "")) fail(`sonra dön: işaret şeritte görünmedi (${JSON.stringify(f1)})`);
+      await page.reload();
+      await page.waitForSelector("#exam:not([hidden])");
+      if ((await page.getAttribute("#questions > li:nth-child(3) .q-flag", "aria-pressed")) !== "true") fail("sonra dön: işaret yenilemede kayboldu");
+      if (await page.isVisible("#retryWrong")) fail("sonuçtan tekrar: düğme kontrol öncesi görünmemeli");
+      // Hepsi boş: kontrolden sonra tüm kalıplar yanlış sayılır
+      await checkExam(page);
+      const ids0 = await page.evaluate(() => JSON.parse(localStorage.getItem("qb-exam")).ids);
+      const okArr = await page.$$eval("#questions > li", (lis) => lis.map((li) => li.classList.contains("is-ok")));
+      const wrong = [...new Set(ids0.filter((id, i) => !okArr[i]))];
+      if (await page.$(".q-flag")) fail("sonra dön: kontrolden sonra işaret düğmesi kalmamalı");
+      if (!(await page.isVisible("#retryWrong"))) fail("sonuçtan tekrar: hesapsız kullanıcıda düğme görünmedi");
+      else {
+        await page.click("#retryWrong");
+        await page.waitForSelector("#exam:not([hidden])");
+        const d = await page.evaluate(() => JSON.parse(localStorage.getItem("qb-exam")));
+        if (!d.retry || !/^TEKRAR#/.test(d.seedCode) || d.ids.length !== wrong.length || !d.ids.every((id) => wrong.includes(id)))
+          fail(`sonuçtan tekrar: yanlış kalıplar (${wrong.join(",")}) yerine ${d.ids.join(",")} (${d.seedCode})`);
+        if ((await page.textContent("#epCount")).trim().indexOf("0/") !== 0) fail("sonuçtan tekrar: yeni sınav boş başlamadı");
+      }
+      if (errs.length) fail("sonra dön / tekrar: " + errs.join(" | "));
+      else ok(`sonra dön işareti (şerit + yenileme) ve hesapsız sonuçtan tekrar (${wrong.length} kalıp)`);
       await ctx.close();
     }
 

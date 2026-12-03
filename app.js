@@ -146,7 +146,7 @@
     noMatchNote().hidden = items.length > 0;
     if (!items.length) { noMatchNote().scrollIntoView({ block: "nearest" }); return; }
     markSeen(items);
-    exam = { student, code, seedCode, count, topics, levels, formats, group: opt.group || "", items, info: items.info, responses: items.map(() => null), checked: false, savedId: null, retry: !!opt.ids };
+    exam = { student, code, seedCode, count, topics, levels, formats, group: opt.group || "", items, info: items.info, responses: items.map(() => null), checked: false, savedId: null, retry: !!opt.ids, flags: [] };
     setLimit(opt.ids ? 0 : opt.limit);
     showExam();
     saveExam();
@@ -172,7 +172,7 @@
       topics: exam.topics, levels: exam.levels, formats: exam.formats, group: exam.group, retry: exam.retry,
       ids: exam.items.map((i) => i.tpl.id),
       info: { requested: info.requested, distinct: info.distinct, repeated: !!info.repeated },
-      responses: exam.responses, checked: exam.checked, savedId: exam.savedId, limit: exam.limit || 0, deadline: exam.deadline || 0, at: Date.now(),
+      responses: exam.responses, checked: exam.checked, savedId: exam.savedId, limit: exam.limit || 0, deadline: exam.deadline || 0, flags: exam.flags || [], at: Date.now(),
     };
   }
   let autoTimer = null;
@@ -218,6 +218,7 @@
       formats: d.formats, group: d.group || "", items, info: items.info, responses: resp, checked: !!d.checked,
       savedId: d.savedId || null, retry: !!d.retry,
       limit: d.limit > 0 ? d.limit : 0, deadline: d.limit > 0 ? d.deadline : 0,
+      flags: Array.isArray(d.flags) ? d.flags.map(Boolean) : [],
     };
     showExam();
     return true;
@@ -291,7 +292,7 @@
     $("examTitle").textContent = t("examFor", { name: exam.student, code: exam.code }) + (exam.group ? " · " + UI.gradeName(exam.group) : "");
     // İpucu: yanlışları tekrar · yazılacak cevap varsa ondalık/kesir · yalnız şıklıysa işaretle
     const typed = exam.items.some((i) => !i.error && !i.choices);
-    $("examHint").textContent = exam.retry ? t("retryHint") : t(typed ? "answerHint" : "answerHintMc");
+    $("examHint").textContent = exam.retry ? t(QBA.current() ? "retryHint" : "retryHintLocal") : t(typed ? "answerHint" : "answerHintMc");
     renderCountNote();
     const list = $("questions");
     list.innerHTML = "";
@@ -318,12 +319,14 @@
           rubricChanged();
         },
       }));
+      if (!exam.checked && !inst.error) addFlag(list.lastElementChild, qi);
     });
     renderScore();
     renderProgress();
     runTimer();
     $("checkBtn").hidden = exam.checked;
     $("clearBtn").hidden = !exam.checked;
+    $("retryWrong").hidden = !(exam.checked && wrongIds().length);
     $("pdfKeyWrap").hidden = exam.checked;
 
     const saved = $("savedNote");
@@ -359,7 +362,8 @@
     if (!exam) return;
     const n = exam.items.filter((i) => !i.error).length;
     const r = exam.checked ? results() : null;
-    $("epCount").textContent = t("progressCount", { k: answeredCount(), n });
+    const f = exam.checked ? 0 : (exam.flags || []).filter(Boolean).length;
+    $("epCount").textContent = t("progressCount", { k: answeredCount(), n }) + (f ? " · " + t("progressFlags", { f }) : "");
     $("epList").querySelectorAll(".ep-q").forEach((b) => {
       const qi = Number(b.dataset.q), inst = exam.items[qi];
       const done = !inst.error && answered(inst, exam.responses[qi]);
@@ -369,7 +373,9 @@
         b.classList.add(r.ok[qi] ? "is-ok" : "is-bad");
         state = r.ok[qi] ? "correct" : done ? "wrong" : "blank";
       }
-      b.setAttribute("aria-label", t("progressQ", { n: qi + 1, s: t(state) }));
+      const flagged = !exam.checked && !!(exam.flags && exam.flags[qi]);
+      b.classList.toggle("is-flagged", flagged);
+      b.setAttribute("aria-label", t("progressQ", { n: qi + 1, s: t(state) }) + (flagged ? ", " + t("flagOn") : ""));
     });
     if (lastQ) markCurrent(lastQ - 1);
   }
@@ -526,6 +532,38 @@
     });
   }
 
+  // --- "Sonra dön" işareti ve sonuçtan doğrudan tekrar (Ö5) ------------------------------------
+  const FLAG_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg>';
+  function addFlag(li, qi) {
+    if (!li) return;
+    const on = !!(exam.flags && exam.flags[qi]);
+    const b = el("button", { type: "button", class: "q-flag no-print", "aria-pressed": String(on), title: t("flagBtn") });
+    b.innerHTML = FLAG_SVG;
+    b.append(el("span", { class: "q-flag-label" }, t("flagBtn")));
+    li.classList.toggle("is-flagged", on);
+    b.addEventListener("click", () => {
+      exam.flags = exam.flags || [];
+      exam.flags[qi] = !exam.flags[qi];
+      b.setAttribute("aria-pressed", String(exam.flags[qi]));
+      li.classList.toggle("is-flagged", exam.flags[qi]);
+      saveExam();
+      updateProgress();
+    });
+    li.append(b);
+  }
+  // Kontrolden sonra yanlış/boş kalan kalıplar (tekrarsız); hesap gerekmez
+  function wrongIds() {
+    if (!exam || !exam.checked) return [];
+    const r = results();
+    return [...new Set(exam.items.filter((inst, qi) => !inst.error && !r.ok[qi]).map((i) => i.tpl.id))];
+  }
+  // Tekrar sınavı ayrı tohumla kurulur (start → "TEKRAR#zaman"); öğretmen anahtarını etkilemez
+  $("retryWrong").addEventListener("click", () => {
+    const ids = wrongIds();
+    if (!ids.length) return;
+    start(exam.student, "TEKRAR", ids.length, null, null, null, { ids, group: exam.group });
+  });
+
   // Açık uçlu sorunun cevap nesnesi
   function yresp(qi) {
     let r = exam.responses[qi];
@@ -648,6 +686,7 @@
     exam.checked = false;
     exam.savedId = null;
     exam.responses = exam.items.map(() => null);
+    exam.flags = [];
     setLimit(exam.limit);
     saveExam();
     renderExam();

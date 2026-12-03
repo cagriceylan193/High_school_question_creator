@@ -1306,3 +1306,25 @@ button.linklike:hover { background: none; color: var(--accent-hover); }
 .ep-timer[hidden] { display: none; }
 .ep-timer.is-low { border-color: var(--warn); color: var(--warn); }
 .ep-timer.is-up { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+
+/* "Sonra dön" işareti (Ö5): kartın sağ üst köşesinde; işaretli soru ve kutucuğu bayraklı */
+.q { position: relative; }
+.q:has(> .q-flag) .q-subject { padding-inline-end: 150px; }
+.q-flag {
+  position: absolute; top: 10px; inset-inline-end: 10px; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 4px 12px; font-size: var(--fs-sm); background: transparent; color: var(--muted);
+  border: 1px dashed var(--line-strong); box-shadow: none;
+}
+.q-flag:hover { color: var(--accent); border-color: var(--accent); }
+.q-flag[aria-pressed="true"] { color: var(--warn); border: 2px solid var(--warn); background: var(--accent-soft); }
+.q-flag[aria-pressed="true"] svg path:last-child { fill: currentColor; }
+.q.is-flagged { border-color: var(--warn); }
+.ep-q.is-flagged::after {
+  content: ""; position: absolute; top: -5px; inset-inline-end: -5px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--warn); border: 2px solid var(--bg);
+}
+@media (max-width: 560px) {
+  .q-flag { min-width: 44px; padding: 0; justify-content: center; top: 6px; inset-inline-end: 6px; }
+  .q-flag-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .q:has(> .q-flag) .q-subject { padding-inline-end: 44px; }
+}
