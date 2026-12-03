@@ -153,15 +153,15 @@
     "The motion of a body hanging on a spring after it is pulled down and released",
   ];
   const EX_DE = [
-    "Die Bewegung einer Aufzugskabine, die senkrecht zwischen den Stockwerken nach unten fährt",
-    "Die Bewegung eines Buches, das über einen ebenen, waagerechten Tisch geschoben wird",
+    "Die Bewegung einer Aufzugskabine, die senkrecht zwischen den Stockwerken nach unten fährt,",
+    "Die Bewegung eines Buches, das über einen ebenen, waagerechten Tisch geschoben wird,",
     "Die Bewegung des Aufbaus eines Güterwagens auf einer geraden Strecke",
     "Die Bewegung der Flügel eines laufenden Deckenventilators",
-    "Die Bewegung der Rotorblätter einer Windkraftanlage, die sich im Wind drehen",
+    "Die Bewegung der Rotorblätter einer Windkraftanlage, die sich im Wind drehen,",
     "Die Bewegung der Trommel einer laufenden Waschmaschine",
     "Die Bewegung einer gezupften und losgelassenen Gitarrensaite",
     "Die Bewegung der Zinken einer mit einem Hammer angeschlagenen Stimmgabel",
-    "Die Bewegung eines an einer Feder hängenden Körpers, nachdem er nach unten gezogen und losgelassen wurde",
+    "Die Bewegung eines an einer Feder hängenden Körpers, nachdem er nach unten gezogen und losgelassen wurde,",
   ];
   const KIND_TR = ["öteleme", "dönme", "titreşim"], KIND_EN = ["translational", "rotational", "vibrational (oscillating)"], KIND_DE = ["eine Translationsbewegung", "eine Rotationsbewegung", "eine Schwingung"];
   const typeStmt = (j) => ({
