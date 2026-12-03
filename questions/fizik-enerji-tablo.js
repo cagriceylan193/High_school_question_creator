@@ -329,7 +329,7 @@
     tr: [["yenilenebilir bir enerji kaynağıdır", "yenilenemez bir enerji kaynağıdır"], ["bir fosil yakıttır", "bir fosil yakıt değildir"],
       ["ile elektrik üretimi hava koşullarına bağlı olarak kesintiye uğrayabilir", "ile elektrik üretimi hava koşullarına bağlı değildir"]],
     en: [["is a renewable energy source", "is a non-renewable energy source"], ["is a fossil fuel", "is not a fossil fuel"],
-      ["gives electricity production that can be interrupted depending on the weather", "gives electricity production that does not depend on the weather"]],
+      ["produces electricity only intermittently, depending on the weather", "produces electricity regardless of the weather"]],
     de: [["ist eine erneuerbare Energiequelle", "ist eine nicht erneuerbare Energiequelle"], ["ist ein fossiler Brennstoff", "ist kein fossiler Brennstoff"],
       ["liefert Strom, dessen Erzeugung je nach Wetter unterbrochen werden kann", "liefert Strom, dessen Erzeugung nicht vom Wetter abhängt"]],
   };
