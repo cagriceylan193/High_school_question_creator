@@ -1377,9 +1377,13 @@ button, a.button, label.button.file { min-height: 44px; }
 /* Masaüstünde menü ile tema düğmesi arasında; dar ekranda ikinci satırda menünün sağında */
 .site-header-inner { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "brand nav text tools"; }
 .text-opt { grid-area: text; position: relative; display: flex; }
-/* Orta genişlikte (tablet) menü tek satıra sığmıyordu: ikinci satıra iner */
+/* Orta genişlikte (tablet) başlık tek satırda kalır: menü yatay kaydırılır (.has-more solma maskesi), boşluklar daralır */
 @media (min-width: 641px) and (max-width: 1100px) {
-  .site-header-inner { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "brand text tools" "nav nav nav"; }
+  .site-header-inner { gap: var(--sp-2) var(--sp-3); }
+  .nav a { padding: 7px 9px; }
+  .brand-name { max-width: 7ch; }
+  .theme-toggle { width: 36px; padding: 0; justify-content: center; }
+  .theme-toggle .theme-label { display: none; }
 }
 @media (max-width: 640px) {
   .site-header-inner { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand tools" "nav text"; }
