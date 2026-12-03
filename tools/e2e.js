@@ -410,6 +410,23 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       const after = await page.evaluate((id) => ({ on: document.getElementById(id) && document.getElementById(id).checked, ids: JSON.parse(localStorage.getItem("qb-exam")).ids.join(",") }), picked0);
       if (!after.on) fail("otomatik kayıt: bağlantıyla açılan sınavda yenileyince işaret kayboldu");
       if (after.ids !== ids0) fail("otomatik kayıt: yenileyince sorular değişti");
+      // Aynı ad+kod, bağlantıda farklı n: kayıt kullanılmaz, istenen sayıda temiz sınav gelir
+      await page.goto(BASE + "sorular.html?ad=Kayit%20Deneme&kod=KAYIT-URL&sinif=11&n=3");
+      await page.waitForSelector("#exam:not([hidden])");
+      const nDiff = await page.evaluate(() => JSON.parse(localStorage.getItem("qb-exam")).ids.length);
+      if (nDiff !== 3) fail("otomatik kayıt: bağlantıdaki n=3 yok sayıldı (" + nDiff + " soru)");
+      // Kontrol edilmiş kayıt varken aynı bağlantıyla girince eski sonuç değil temiz sınav açılır
+      await page.locator(firstChoice).first().click();
+      await page.click("#checkBtn");
+      await page.click("dialog.qb-dialog [data-act=ok]");
+      await page.waitForSelector("#checkBtn[hidden]", { timeout: 5000 }).catch(() => {});
+      const wasChecked = await page.evaluate(() => JSON.parse(localStorage.getItem("qb-exam")).checked);
+      if (wasChecked) {
+        await page.goto(BASE + "sorular.html?ad=Kayit%20Deneme&kod=KAYIT-URL&sinif=11&n=3");
+        await page.waitForSelector("#exam:not([hidden])");
+        const st = await page.evaluate(() => JSON.parse(localStorage.getItem("qb-exam")).checked);
+        if (st) fail("otomatik kayıt: kontrol edilmiş kayıt bağlantıyla yeniden girince eski sonuç açıldı");
+      } else fail("otomatik kayıt testi: Kontrol et sonrası kayıt checked olmadı");
       // Formla açılan sınav: yenileyince "Kaldığın yerden devam et" kutusu, basınca cevaplar geri
       await page.goto(BASE + "sorular.html");
       if (await page.isVisible("#resumeBox")) {

@@ -235,7 +235,10 @@
   }
   $("resumeBtn").addEventListener("click", () => {
     const d = loadSaved();
-    if (!d || !restore(d)) { UI.storageRemove(SAVE_KEY); renderResume(); }
+    if (!d || !restore(d)) {
+      UI.storageRemove(SAVE_KEY); renderResume();
+      const note = $("resumeGone"); if (note) { note.textContent = t("resumeGone"); note.hidden = false; }
+    }
   });
   $("resumeDrop").addEventListener("click", async () => {
     if (!(await UI.confirm({ text: t("resumeDropConfirm"), ok: t("resumeDropOk"), cancel: t("cancel") }))) return;
@@ -797,7 +800,12 @@
     const urlStart = p.get("ad") && p.get("kod") && QB.active().length;
     const same = d && urlStart && !d.retry && (d.seedCode || d.code) === d.code &&
       QB.examSeed(d.student, d.code) === QB.examSeed(p.get("ad"), p.get("kod")) && (!urlGrade || !d.group || d.group === urlGrade);
-    if (same && restore(d)) { /* kaldığı yerden */ }
+    // Kontrol edilmiş kayıt ya da bağlantıdaki sayı/konu/süre kayıttan farklıysa eski sınav açılmaz: temiz sınav kurulur
+    const sameSet = !!d && !d.checked &&
+      (!p.get("n") || (urlN >= 1 && Math.min(100, urlN) === d.count)) &&
+      (!wantedTopics || [...wantedTopics].sort().join() === [...(d.topics || [])].sort().join()) &&
+      (!p.get("sure") || (urlTime >= 1 ? Math.min(300, urlTime) : 0) === (d.limit || 0));
+    if (same && sameSet && restore(d)) { /* kaldığı yerden */ }
     else if (urlStart) $("startForm").requestSubmit();
     else if (!p.get("tekrar")) renderResume();
   }
