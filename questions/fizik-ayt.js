@@ -826,6 +826,38 @@
       "Yatay zeminde {v0} m/s hızla kaymakta olan bir kutu ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
       "A box slides across a horizontal floor at {v0} m/s; the coefficient of kinetic friction is {k}. How far does it slide before stopping, in metres? (g = 10 m/s²)",
       "Eine Kiste gleitet mit {v0} m/s über einen waagerechten Boden; die Gleitreibungszahl beträgt {k}. Welche Strecke in Metern legt sie bis zum Stillstand zurück? (g = 10 m/s²)"),
+    // Kurgular: aynı model (−k·m·g·x = −½mv₀², x = v₀²/(2kg)); farklı nesne ve zemin.
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: buzda kızak
+        text: T(
+          "Yatay buzda {v0} m/s hızla kaymakta olan bir kutu ile buz arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
+          "The coefficient of kinetic friction between a box sliding on horizontal ice at {v0} m/s and the ice is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
+          "Die Gleitreibungszahl zwischen einer mit {v0} m/s auf waagerechtem Eis rutschenden Kiste und dem Eis beträgt {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+        ),
+      },
+      { // 3: depoda kutu
+        text: T(
+          "Bir depoda beton zeminde {v0} m/s hızla kaymakta olan bir kutu ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
+          "In a warehouse the coefficient of kinetic friction between a box sliding on a concrete floor at {v0} m/s and the floor is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
+          "In einem Lager beträgt die Gleitreibungszahl zwischen einer mit {v0} m/s auf einem Betonboden rutschenden Kiste und dem Boden {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+        ),
+      },
+      { // 4: market rafı
+        text: T(
+          "Bir markette tezgâh üzerinde {v0} m/s hızla kaymakta olan bir kutu ile tezgâh arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
+          "In a shop the coefficient of kinetic friction between a box sliding on a counter at {v0} m/s and the counter is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
+          "In einem Laden beträgt die Gleitreibungszahl zwischen einer mit {v0} m/s über eine Theke rutschenden Kiste und der Theke {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+        ),
+      },
+      { // 5: kargo bandı sonrası
+        text: T(
+          "Bir kargo bandından çıkan ve ahşap zeminde {v0} m/s hızla kaymaya başlayan bir kutu ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
+          "A box leaving a conveyor belt starts sliding on a wooden floor at {v0} m/s; the coefficient of kinetic friction between box and floor is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
+          "Eine Kiste, die ein Förderband verlässt, rutscht mit {v0} m/s über einen Holzboden; die Gleitreibungszahl zwischen Kiste und Boden beträgt {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+        ),
+      },
+    ],
   });
 
   add({
@@ -838,6 +870,38 @@
       "Yay sabiti {k} N/m olan bir yay {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir cisim konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre cisim yaydan kaç m/s hızla ayrılır?",
       "A spring with spring constant {k} N/m is compressed by {x} m, a {m} kg object is placed in front of it and released. Ignoring friction, with what speed does the object leave the spring, in m/s?",
       "Eine Feder mit der Federkonstante {k} N/m wird um {x} m zusammengedrückt; davor liegt ein Körper der Masse {m} kg, der losgelassen wird. Mit welcher Geschwindigkeit in m/s verlässt er die Feder (ohne Reibung)?"),
+    // Kurgular: aynı model (½kx² = ½mv²); farklı düzenek.
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: yaylı top
+        text: T(
+          "Yay sabiti {k} N/m olan bir top atma yayı {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir top konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre top yaydan kaç m/s hızla ayrılır?",
+          "A launcher spring of spring constant {k} N/m is compressed by {x} m and a ball of mass {m} kg is placed in front of it and released. Friction is negligible. At what speed in m/s does the ball leave the spring?",
+          "Eine Abschussfeder mit der Federkonstante {k} N/m wird um {x} m zusammengedrückt, davor wird eine Kugel der Masse {m} kg gelegt und losgelassen. Reibung ist vernachlässigbar. Mit welcher Geschwindigkeit in m/s verlässt die Kugel die Feder?",
+        ),
+      },
+      { // 3: flipper
+        text: T(
+          "Yay sabiti {k} N/m olan bir langırt yayı {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir bilye konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre bilye yaydan kaç m/s hızla ayrılır?",
+          "A pinball plunger spring of spring constant {k} N/m is compressed by {x} m and a ball of mass {m} kg is placed in front of it and released. Friction is negligible. At what speed in m/s does the ball leave the spring?",
+          "Eine Flipper-Feder mit der Federkonstante {k} N/m wird um {x} m zusammengedrückt, davor wird eine Kugel der Masse {m} kg gelegt und losgelassen. Reibung ist vernachlässigbar. Mit welcher Geschwindigkeit in m/s verlässt die Kugel die Feder?",
+        ),
+      },
+      { // 4: laboratuvar arabası
+        text: T(
+          "Yay sabiti {k} N/m olan bir laboratuvar yayı {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir araba konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre araba yaydan kaç m/s hızla ayrılır?",
+          "A laboratory spring of spring constant {k} N/m is compressed by {x} m and a cart of mass {m} kg is placed in front of it and released. Friction is negligible. At what speed in m/s does the cart leave the spring?",
+          "Eine Laborfeder mit der Federkonstante {k} N/m wird um {x} m zusammengedrückt, davor wird ein Wagen der Masse {m} kg gestellt und losgelassen. Reibung ist vernachlässigbar. Mit welcher Geschwindigkeit in m/s verlässt der Wagen die Feder?",
+        ),
+      },
+      { // 5: oyuncak tabanca
+        text: T(
+          "Yay sabiti {k} N/m olan bir oyuncak tabancanın yayı {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir mermi konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre mermi yaydan kaç m/s hızla ayrılır?",
+          "The spring of a toy gun, of spring constant {k} N/m, is compressed by {x} m and a dart of mass {m} kg is placed in front of it and released. Friction is negligible. At what speed in m/s does the dart leave the spring?",
+          "Die Feder einer Spielzeugpistole mit der Federkonstante {k} N/m wird um {x} m zusammengedrückt, davor wird ein Pfeil der Masse {m} kg gelegt und losgelassen. Reibung ist vernachlässigbar. Mit welcher Geschwindigkeit in m/s verlässt der Pfeil die Feder?",
+        ),
+      },
+    ],
   });
 
   add({

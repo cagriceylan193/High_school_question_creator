@@ -640,6 +640,22 @@
         ],
       },
     ],
+    // Kurgular: aynı model (U rampada enerji korunumu, v = √(2gh)); farklı ortam ve kişi. Sorular ortak.
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: kaykay parkı
+        text: { tr: "Kütlesi {m} kg olan {ad}, bir kaykay parkında kaykayıyla U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a U-shaped ramp in a skatepark. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet in einem Skatepark auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
+      },
+      { // 3: okul bahçesi
+        text: { tr: "Kütlesi {m} kg olan {ad}, okul bahçesinde kaykayıyla U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a U-shaped ramp in a schoolyard. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet auf einem Schulhof auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
+      },
+      { // 4: yaz kampı
+        text: { tr: "Kütlesi {m} kg olan {ad}, yaz kampında kaykayıyla ahşap U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a wooden U-shaped ramp at a summer camp. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet in einem Sommercamp auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer hölzernen U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
+      },
+      { // 5: gençlik merkezi
+        text: { tr: "Kütlesi {m} kg olan {ad}, gençlik merkezinin spor alanında kaykayıyla U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a U-shaped ramp in the sports area of a youth centre. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet auf dem Sportgelände eines Jugendzentrums auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
+      },
+    ],
   });
 
   // --- Elektrik: evde enerji tasarrufu -------------------------------------------------------

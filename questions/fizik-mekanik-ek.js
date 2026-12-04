@@ -1497,6 +1497,38 @@
       "A crane lifts a load of mass {m} kg at constant speed through {h} m in {t} seconds. What power, in W, does the crane deliver to the load? (g = 10 m/s²)",
       "Ein Kran hebt eine Last der Masse {m} kg in {t} Sekunden mit konstanter Geschwindigkeit {h} m hoch. Welche Leistung in W überträgt der Kran dabei auf die Last? (g = 10 m/s²)",
     ),
+    // Kurgular: aynı model (P = m·g·h/t); farklı yük ve makine.
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: asansör
+        text: T(
+          "Bir asansör motoru, {m} kg kütleli bir kabini {t} saniyede sabit süratle {h} m yukarı çıkarıyor. Motorun bu sırada kabine aktardığı güç kaç W'tır? (g = 10 m/s²)",
+          "A lift motor raises a {m} kg cabin by {h} m at constant speed in {t} seconds. What power does the motor deliver to the cabin, in W? (g = 10 m/s²)",
+          "Ein Aufzugmotor hebt eine Kabine von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit um {h} m an. Welche Leistung gibt der Motor dabei an die Kabine ab, in W? (g = 10 m/s²)",
+        ),
+      },
+      { // 3: su kulesi pompası
+        text: T(
+          "Bir pompa, {m} kg kütleli suyu {t} saniyede sabit süratle {h} m yüksekteki depoya çıkarıyor. Pompanın bu sırada suya aktardığı güç kaç W'tır? (g = 10 m/s²)",
+          "A pump lifts {m} kg of water to a tank {h} m higher at constant speed in {t} seconds. What power does the pump deliver to the water, in W? (g = 10 m/s²)",
+          "Eine Pumpe fördert {m} kg Wasser in {t} Sekunden mit konstanter Geschwindigkeit in einen {h} m höher gelegenen Tank. Welche Leistung gibt die Pumpe dabei an das Wasser ab, in W? (g = 10 m/s²)",
+        ),
+      },
+      { // 4: halterci
+        text: T(
+          "Bir halterci, {m} kg kütleli bir halteri {t} saniyede sabit süratle {h} m yukarı kaldırıyor. Halterci bu sırada halstere kaç W güç aktarmıştır? (g = 10 m/s²)",
+          "A weightlifter raises a {m} kg barbell by {h} m at constant speed in {t} seconds. What power does the lifter deliver to the barbell, in W? (g = 10 m/s²)",
+          "Ein Gewichtheber hebt eine Hantel von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit um {h} m an. Welche Leistung gibt der Heber dabei an die Hantel ab, in W? (g = 10 m/s²)",
+        ),
+      },
+      { // 5: yük asansörü kovası
+        text: T(
+          "Bir maden ocağındaki kepçe düzeneği, {m} kg kütleli cevheri {t} saniyede sabit süratle {h} m yukarı çıkarıyor. Düzeneğin bu sırada cevhere aktardığı güç kaç W'tır? (g = 10 m/s²)",
+          "A hoist in a mine raises {m} kg of ore by {h} m at constant speed in {t} seconds. What power does the hoist deliver to the ore, in W? (g = 10 m/s²)",
+          "Eine Fördereinrichtung in einem Bergwerk hebt {m} kg Erz in {t} Sekunden mit konstanter Geschwindigkeit um {h} m. Welche Leistung gibt die Einrichtung dabei an das Erz ab, in W? (g = 10 m/s²)",
+        ),
+      },
+    ],
   });
 
   add({
@@ -1515,6 +1547,38 @@
       "A car travels along a straight, level road at a constant speed of {v} m/s. The engine is delivering {P} kW. What is the total resistive force (friction and air resistance) acting against the motion, in N?",
       "Ein Auto fährt auf einer geraden, ebenen Straße mit der konstanten Geschwindigkeit {v} m/s. Der Motor gibt dabei {P} kW ab. Wie groß ist die gesamte bremsende Kraft (Reibung und Luftwiderstand) in N?",
     ),
+    // Kurgular: aynı model (P = F·v); farklı taşıt.
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: kamyon
+        text: T(
+          "Bir kamyon düz ve yatay bir yolda {v} m/s sabit süratle gidiyor. Motorun bu sırada verdiği güç {P} kW olduğuna göre kamyona hareket yönüne zıt etki eden toplam direnç kuvveti (sürtünme ve hava direnci) kaç N'dir?",
+          "A truck travels at a constant {v} m/s on a straight horizontal road. The engine delivers {P} kW at that moment. What is the total resisting force (friction and air resistance) on the truck opposite to its motion, in N?",
+          "Ein Lkw fährt mit konstanten {v} m/s auf einer geraden waagerechten Straße. Der Motor gibt dabei {P} kW ab. Wie groß ist die gesamte der Bewegung entgegenwirkende Widerstandskraft (Reibung und Luftwiderstand) auf den Lkw in N?",
+        ),
+      },
+      { // 3: bisiklet/elektrikli bisiklet
+        text: T(
+          "Bir elektrikli bisiklet düz ve yatay bir yolda {v} m/s sabit süratle gidiyor. Motorun bu sırada verdiği güç {P} kW olduğuna göre bisiklete hareket yönüne zıt etki eden toplam direnç kuvveti (sürtünme ve hava direnci) kaç N'dir?",
+          "An e-bike travels at a constant {v} m/s on a straight horizontal road. The motor delivers {P} kW at that moment. What is the total resisting force (friction and air resistance) on the bike opposite to its motion, in N?",
+          "Ein E-Bike fährt mit konstanten {v} m/s auf einer geraden waagerechten Straße. Der Motor gibt dabei {P} kW ab. Wie groß ist die gesamte der Bewegung entgegenwirkende Widerstandskraft (Reibung und Luftwiderstand) auf das Rad in N?",
+        ),
+      },
+      { // 4: tren
+        text: T(
+          "Bir yük treni düz ve yatay bir rayda {v} m/s sabit süratle gidiyor. Lokomotifin bu sırada verdiği güç {P} kW olduğuna göre trene hareket yönüne zıt etki eden toplam direnç kuvveti (sürtünme ve hava direnci) kaç N'dir?",
+          "A freight train travels at a constant {v} m/s on a straight horizontal track. The locomotive delivers {P} kW at that moment. What is the total resisting force (friction and air resistance) on the train opposite to its motion, in N?",
+          "Ein Güterzug fährt mit konstanten {v} m/s auf einem geraden waagerechten Gleis. Die Lokomotive gibt dabei {P} kW ab. Wie groß ist die gesamte der Bewegung entgegenwirkende Widerstandskraft (Reibung und Luftwiderstand) auf den Zug in N?",
+        ),
+      },
+      { // 5: motorbot
+        text: T(
+          "Bir motorlu tekne durgun suda {v} m/s sabit süratle gidiyor. Motorun bu sırada verdiği güç {P} kW olduğuna göre tekneye hareket yönüne zıt etki eden toplam direnç kuvveti (su ve hava direnci) kaç N'dir?",
+          "A motorboat travels at a constant {v} m/s on calm water. The engine delivers {P} kW at that moment. What is the total resisting force (water and air resistance) on the boat opposite to its motion, in N?",
+          "Ein Motorboot fährt mit konstanten {v} m/s auf ruhigem Wasser. Der Motor gibt dabei {P} kW ab. Wie groß ist die gesamte der Bewegung entgegenwirkende Widerstandskraft (Wasser- und Luftwiderstand) auf das Boot in N?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -1544,6 +1608,38 @@
       }));
       return s;
     },
+    // Kurgular: aynı model (F–x grafiği altındaki alan = iş); farklı düzenek. Grafik ortak.
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: buzda kızak
+        text: T(
+          "Sürtünmesiz yatay buzda duran bir kızağa hareket doğrultusunda etki eden kuvvetin konuma bağlı grafiği şekildeki gibidir. Kuvvetin 0–{x2} m aralığında kızak üzerinde yaptığı iş kaç J'dür?",
+          "The graph shows the force acting on a sled at rest on frictionless horizontal ice, along its direction of motion, against position. How much work does the force do on the sled between 0 and {x2} m, in J?",
+          "Das Diagramm zeigt die in Bewegungsrichtung auf einen ruhenden Schlitten auf reibungsfreiem waagerechtem Eis wirkende Kraft in Abhängigkeit vom Ort. Wie viel Arbeit verrichtet die Kraft zwischen 0 und {x2} m am Schlitten in J?",
+        ),
+      },
+      { // 3: hava rayı arabası
+        text: T(
+          "Sürtünmesiz yatay bir hava rayında duran bir arabaya hareket doğrultusunda etki eden kuvvetin konuma bağlı grafiği şekildeki gibidir. Kuvvetin 0–{x2} m aralığında araba üzerinde yaptığı iş kaç J'dür?",
+          "The graph shows the force acting on a cart at rest on a frictionless horizontal air track, along its direction of motion, against position. How much work does the force do on the cart between 0 and {x2} m, in J?",
+          "Das Diagramm zeigt die in Bewegungsrichtung auf einen ruhenden Wagen auf einer reibungsfreien waagerechten Luftkissenbahn wirkende Kraft in Abhängigkeit vom Ort. Wie viel Arbeit verrichtet die Kraft zwischen 0 und {x2} m am Wagen in J?",
+        ),
+      },
+      { // 4: vagon
+        text: T(
+          "Sürtünmesiz yatay bir rayda duran bir vagona hareket doğrultusunda etki eden kuvvetin konuma bağlı grafiği şekildeki gibidir. Kuvvetin 0–{x2} m aralığında vagon üzerinde yaptığı iş kaç J'dür?",
+          "The graph shows the force acting on a wagon at rest on a frictionless horizontal track, along its direction of motion, against position. How much work does the force do on the wagon between 0 and {x2} m, in J?",
+          "Das Diagramm zeigt die in Bewegungsrichtung auf einen ruhenden Wagen auf einem reibungsfreien waagerechten Gleis wirkende Kraft in Abhängigkeit vom Ort. Wie viel Arbeit verrichtet die Kraft zwischen 0 und {x2} m am Wagen in J?",
+        ),
+      },
+      { // 5: yay/ekipman arabası
+        text: T(
+          "Sürtünmesiz yatay bir tezgâhta duran bir ekipman arabasına hareket doğrultusunda etki eden kuvvetin konuma bağlı grafiği şekildeki gibidir. Kuvvetin 0–{x2} m aralığında araba üzerinde yaptığı iş kaç J'dür?",
+          "The graph shows the force acting on an equipment trolley at rest on a frictionless horizontal bench, along its direction of motion, against position. How much work does the force do on the trolley between 0 and {x2} m, in J?",
+          "Das Diagramm zeigt die in Bewegungsrichtung auf einen ruhenden Gerätewagen auf einer reibungsfreien waagerechten Werkbank wirkende Kraft in Abhängigkeit vom Ort. Wie viel Arbeit verrichtet die Kraft zwischen 0 und {x2} m am Wagen in J?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -1563,6 +1659,38 @@
       "A {m} kg block is released from rest at the top of a rough ramp {h} m high and reaches the bottom at {v} m/s. How much energy, in J, was turned into heat by friction? (g = 10 m/s²)",
       "Ein Klotz der Masse {m} kg wird oben auf einer rauen, {h} m hohen Rampe ohne Anfangsgeschwindigkeit losgelassen und kommt unten mit {v} m/s an. Wie viel Energie in J wurde durch Reibung in Wärme umgewandelt? (g = 10 m/s²)",
     ),
+    // Kurgular: aynı model (Q = m·g·h − ½mv²); farklı nesne ve yüzey.
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: kızak
+        text: T(
+          "Kütlesi {m} kg olan bir kızak, {h} m yükseklikteki sürtünmeli bir kar yamacının tepesinden ilk hızsız bırakılıyor ve yamacın alt ucuna {v} m/s süratle ulaşıyor. Bu sırada sürtünme nedeniyle ısıya dönüşen enerji kaç J'dür? (g = 10 m/s²)",
+          "A sled of mass {m} kg is released from rest at the top of a snowy slope {h} m high with friction and reaches the bottom at {v} m/s. How much energy is converted into heat by friction, in J? (g = 10 m/s²)",
+          "Ein Schlitten der Masse {m} kg wird am Rand eines {h} m hohen verschneiten Hangs mit Reibung aus der Ruhe losgelassen und erreicht das untere Ende mit {v} m/s. Wie viel Energie wird durch die Reibung in Wärme umgewandelt, in J? (g = 10 m/s²)",
+        ),
+      },
+      { // 3: çocuk kaydırak
+        text: T(
+          "Kütlesi {m} kg olan bir çocuk, {h} m yükseklikteki sürtünmeli bir kaydırağın tepesinden ilk hızsız kayıyor ve kaydırağın alt ucuna {v} m/s süratle ulaşıyor. Bu sırada sürtünme nedeniyle ısıya dönüşen enerji kaç J'dür? (g = 10 m/s²)",
+          "A child of mass {m} kg slides from rest down a slide {h} m high with friction and reaches the bottom at {v} m/s. How much energy is converted into heat by friction, in J? (g = 10 m/s²)",
+          "Ein Kind der Masse {m} kg rutscht aus der Ruhe eine {h} m hohe Rutsche mit Reibung hinab und erreicht das untere Ende mit {v} m/s. Wie viel Energie wird durch die Reibung in Wärme umgewandelt, in J? (g = 10 m/s²)",
+        ),
+      },
+      { // 4: koli, yükleme rampası
+        text: T(
+          "Kütlesi {m} kg olan bir koli, {h} m yükseklikteki sürtünmeli bir yükleme rampasının tepesinden ilk hızsız bırakılıyor ve rampanın alt ucuna {v} m/s süratle ulaşıyor. Bu sırada sürtünme nedeniyle ısıya dönüşen enerji kaç J'dür? (g = 10 m/s²)",
+          "A parcel of mass {m} kg is released from rest at the top of a loading ramp {h} m high with friction and reaches the bottom at {v} m/s. How much energy is converted into heat by friction, in J? (g = 10 m/s²)",
+          "Ein Paket der Masse {m} kg wird am oberen Ende einer {h} m hohen Laderampe mit Reibung aus der Ruhe losgelassen und erreicht das untere Ende mit {v} m/s. Wie viel Energie wird durch die Reibung in Wärme umgewandelt, in J? (g = 10 m/s²)",
+        ),
+      },
+      { // 5: kaykayacı
+        text: T(
+          "Kütlesi {m} kg olan bir kaykayacı, {h} m yükseklikteki pürüzlü bir yokuşun tepesinden ilk hızsız harekete başlıyor ve yokuşun alt ucuna {v} m/s süratle ulaşıyor. Bu sırada sürtünme nedeniyle ısıya dönüşen enerji kaç J'dür? (g = 10 m/s²)",
+          "A skateboarder of mass {m} kg starts from rest at the top of a rough slope {h} m high and reaches the bottom at {v} m/s. How much energy is converted into heat by friction, in J? (g = 10 m/s²)",
+          "Ein Skateboarder der Masse {m} kg startet aus der Ruhe am oberen Ende eines {h} m hohen rauen Hangs und erreicht das untere Ende mit {v} m/s. Wie viel Energie wird durch die Reibung in Wärme umgewandelt, in J? (g = 10 m/s²)",
+        ),
+      },
+    ],
   });
 
   // ===================== 11. SINIF · YAZILI: LİMİT HIZ DENEYİ =====================
@@ -1777,6 +1905,38 @@
           { points: 2, text: T("Gücün birim zamanda yapılan iş olduğunu ve koşarken daha büyük olduğunu açıklar.", "Explains that power is work per unit time and is larger when running.", "Erklärt, dass Leistung Arbeit pro Zeit ist und beim Rennen größer ist.") },
           { points: 1, text: T("Yorgunluğu birim zamanda aktarılan enerjiyle ilişkilendirir.", "Links tiredness to the energy transferred per unit time.", "Verbindet die Anstrengung mit der pro Zeit umgesetzten Energie.") },
         ],
+      },
+    ],
+    // Kurgular: aynı model (W = m·g·h, P = W/t); farklı bina. Sorular ortak ('merdiven').
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: apartman
+        text: T(
+          "Kütlesi {m} kg olan {ad}, apartmanın {h} m yükseklikteki merdivenlerini bir gün yürüyerek {t1} saniyede, ertesi gün koşarak {t2} saniyede çıkıyor. (g = 10 m/s²; sürtünme ve diğer kayıpları önemsemeyiniz.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "{ad}, with a mass of {m} kg, climbs the {h} m high stairs of an apartment building in {t1} seconds by walking one day and in {t2} seconds by running the next day. (g = 10 m/s²; ignore friction and other losses.) Answer the following questions.",
+          "{ad} mit der Masse {m} kg steigt die {h} m hohe Treppe eines Wohnhauses an einem Tag gehend in {t1} Sekunden und am nächsten Tag laufend in {t2} Sekunden hinauf. (g = 10 m/s²; Reibung und andere Verluste vernachlässigen.) Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 3: metro istasyonu
+        text: T(
+          "Kütlesi {m} kg olan {ad}, bir metro istasyonunun {h} m yükseklikteki merdivenlerini bir gün yürüyerek {t1} saniyede, ertesi gün koşarak {t2} saniyede çıkıyor. (g = 10 m/s²; sürtünme ve diğer kayıpları önemsemeyiniz.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "{ad}, with a mass of {m} kg, climbs the {h} m high stairs of a metro station in {t1} seconds by walking one day and in {t2} seconds by running the next day. (g = 10 m/s²; ignore friction and other losses.) Answer the following questions.",
+          "{ad} mit der Masse {m} kg steigt die {h} m hohe Treppe einer U-Bahn-Station an einem Tag gehend in {t1} Sekunden und am nächsten Tag laufend in {t2} Sekunden hinauf. (g = 10 m/s²; Reibung und andere Verluste vernachlässigen.) Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 4: stadyum
+        text: T(
+          "Kütlesi {m} kg olan {ad}, bir stadyumun {h} m yükseklikteki tribün merdivenlerini bir gün yürüyerek {t1} saniyede, ertesi gün koşarak {t2} saniyede çıkıyor. (g = 10 m/s²; sürtünme ve diğer kayıpları önemsemeyiniz.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "{ad}, with a mass of {m} kg, climbs the {h} m high grandstand stairs of a stadium in {t1} seconds by walking one day and in {t2} seconds by running the next day. (g = 10 m/s²; ignore friction and other losses.) Answer the following questions.",
+          "{ad} mit der Masse {m} kg steigt die {h} m hohe Tribünentreppe eines Stadions an einem Tag gehend in {t1} Sekunden und am nächsten Tag laufend in {t2} Sekunden hinauf. (g = 10 m/s²; Reibung und andere Verluste vernachlässigen.) Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 5: kule/müze
+        text: T(
+          "Kütlesi {m} kg olan {ad}, tarihî bir kulenin {h} m yükseklikteki merdivenlerini bir gün yürüyerek {t1} saniyede, ertesi gün koşarak {t2} saniyede çıkıyor. (g = 10 m/s²; sürtünme ve diğer kayıpları önemsemeyiniz.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "{ad}, with a mass of {m} kg, climbs the {h} m high stairs of a historic tower in {t1} seconds by walking one day and in {t2} seconds by running the next day. (g = 10 m/s²; ignore friction and other losses.) Answer the following questions.",
+          "{ad} mit der Masse {m} kg steigt die {h} m hohe Treppe eines historischen Turms an einem Tag gehend in {t1} Sekunden und am nächsten Tag laufend in {t2} Sekunden hinauf. (g = 10 m/s²; Reibung und andere Verluste vernachlässigen.) Beantworte die folgenden Fragen.",
+        ),
       },
     ],
   });

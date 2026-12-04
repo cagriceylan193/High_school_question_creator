@@ -258,8 +258,83 @@
     return rect(x, y, w, h, cls) + (s ? text(x + w / 2, y + h / 2, s) : "");
   }
 
+  // ---- Kurgu simgeleri: kalıbın kurgusundaki nesneyi gösteren küçük çizim + etiket şeridi ----
+  // simge(ad, cx, cy): cx,cy simge merkezi (yaklaşık 40×26 kutu). withIcon(svg, ad, lang): şeklin altına şerit ekler.
+  const ICON_LABEL = {
+    sled: ["Kızak", "Sled", "Schlitten"], cart: ["Araba", "Cart", "Wagen"], wagon: ["Vagon", "Wagon", "Waggon"],
+    car: ["Otomobil", "Car", "Auto"], ball: ["Top", "Ball", "Ball"], puck: ["Disk", "Puck", "Puck"],
+    skate: ["Kaykay", "Skateboard", "Skateboard"], crate: ["Kasa / koli", "Crate / box", "Kiste / Paket"],
+    person: ["Kişi", "Person", "Person"], bucket: ["Kova", "Bucket", "Eimer"], plank: ["Tahta / çubuk", "Plank / rod", "Brett / Stab"],
+    boat: ["Tekne", "Boat", "Boot"], train: ["Tren", "Train", "Zug"], robot: ["Robot araç", "Robot vehicle", "Roboter"],
+    scooter: ["Scooter", "Scooter", "Roller"], stone: ["Curling taşı", "Curling stone", "Curlingstein"], cup: ["Kek kalıpları", "Cake cases", "Förmchen"],
+    block: ["Takoz ve mermi", "Block and bullet", "Klotz und Geschoss"], rifle: ["Tüfek", "Rifle", "Gewehr"], clay: ["Kil topu", "Clay ball", "Tonkugel"],
+    rock: ["Taş / kaya", "Stone / rock", "Stein / Fels"], lift: ["Asansör", "Lift", "Aufzug"], bike: ["Bisiklet", "Bicycle", "Fahrrad"],
+    body: ["Cisim", "Object", "Körper"], track: ["Ray / pist", "Track", "Bahn"], plate: ["Levha", "Plate", "Platte"],
+  };
+  function simge(ad, cx, cy) {
+    const x = cx - 20, y = cy - 13, W = (cx0, cy0, rr) => circle(cx0, cy0, rr, "obj");
+    switch (ad) {
+      case "sled": return rect(x + 4, y + 4, 30, 12) + path(`M${x},${y + 24} Q${x - 2},${y + 18} ${x + 4},${y + 18} L${x + 36},${y + 18}`) + line(x + 8, y + 16, x + 8, y + 18) + line(x + 30, y + 16, x + 30, y + 18);
+      case "cart": return rect(x + 2, y + 6, 36, 11) + W(x + 10, y + 21, 3.5) + W(x + 30, y + 21, 3.5);
+      case "wagon": return rect(x + 2, y + 3, 34, 15) + W(x + 10, y + 22, 3.5) + W(x + 28, y + 22, 3.5) + line(x + 36, y + 14, x + 42, y + 14);
+      case "car": return poly([[x, y + 18], [x, y + 12], [x + 8, y + 10], [x + 13, y + 3], [x + 28, y + 3], [x + 33, y + 10], [x + 40, y + 12], [x + 40, y + 18]]) + W(x + 10, y + 20, 4) + W(x + 30, y + 20, 4);
+      case "ball": case "clay": return W(cx, cy, 11) + (ad === "ball" ? path(`M${cx - 11},${cy} Q${cx},${cy - 7} ${cx + 11},${cy}`, "thin") : "");
+      case "puck": return rect(x + 6, y + 9, 28, 9, "obj", 4) + line(x + 6, y + 13, x + 34, y + 13, "thin");
+      case "skate": return rect(x + 2, y + 14, 36, 4, "obj", 2) + W(x + 9, y + 22, 3) + W(x + 31, y + 22, 3) + W(cx, y + 2, 3) + line(cx, y + 5, cx, y + 14);
+      case "crate": return rect(x + 6, y + 3, 28, 22) + line(x + 6, y + 3, x + 34, y + 25, "thin") + line(x + 34, y + 3, x + 6, y + 25, "thin");
+      case "person": return W(cx, y + 3, 3.5) + line(cx, y + 6, cx, y + 17) + line(cx - 8, y + 11, cx + 8, y + 11) + line(cx, y + 17, cx - 6, y + 26) + line(cx, y + 17, cx + 6, y + 26);
+      case "bucket": return poly([[x + 8, y + 5], [x + 32, y + 5], [x + 28, y + 24], [x + 12, y + 24]]) + path(`M${x + 8},${y + 5} Q${cx},${y - 4} ${x + 32},${y + 5}`, "thin");
+      case "plank": return rect(x, y + 10, 40, 6) + line(x + 8, y + 16, x + 8, y + 26) + line(x + 32, y + 16, x + 32, y + 26);
+      case "boat": return poly([[x, y + 14], [x + 40, y + 14], [x + 33, y + 24], [x + 7, y + 24]]) + line(cx, y + 14, cx, y + 2) + poly([[cx, y + 2], [cx + 12, y + 12], [cx, y + 12]]);
+      case "train": return rect(x, y + 6, 26, 14) + rect(x + 26, y + 10, 14, 10) + W(x + 7, y + 23, 3) + W(x + 20, y + 23, 3) + W(x + 33, y + 23, 3) + rect(x + 29, y + 2, 5, 8);
+      case "robot": return rect(x + 4, y + 11, 32, 9) + rect(x + 12, y + 3, 14, 8) + W(x + 10, y + 23, 3.5) + W(x + 30, y + 23, 3.5) + line(x + 19, y + 3, x + 19, y);
+      case "scooter": return line(x + 4, y + 20, x + 36, y + 20, "thick") + line(x + 32, y + 20, x + 30, y + 2) + line(x + 26, y + 2, x + 34, y + 2) + W(x + 8, y + 23, 3.5) + W(x + 34, y + 23, 3.5);
+      case "stone": return rect(x + 6, y + 10, 28, 12, "obj", 6) + line(x + 14, y + 10, x + 14, y + 4) + line(x + 26, y + 10, x + 26, y + 4) + line(x + 14, y + 4, x + 26, y + 4);
+      case "cup": return poly([[x + 4, y + 4], [x + 18, y + 4], [x + 15, y + 22], [x + 7, y + 22]]) + poly([[x + 22, y + 4], [x + 36, y + 4], [x + 33, y + 22], [x + 25, y + 22]]);
+      case "block": return rect(x + 4, y + 8, 22, 16) + line(x + 15, y + 8, x + 15, y - 2) + line(x - 2, y + 15, x + 4, y + 15, "acc") + dot(x - 3, y + 15, 2);
+      case "rifle": return rect(x, y + 8, 30, 5) + poly([[x + 30, y + 8], [x + 40, y + 8], [x + 40, y + 12], [x + 30, y + 13]]) + line(x + 8, y + 13, x + 10, y + 24) + line(x + 8, y + 13, x + 16, y + 13);
+      case "rock": return poly([[x + 4, y + 24], [x + 9, y + 10], [x + 18, y + 4], [x + 30, y + 8], [x + 36, y + 24]]);
+      case "lift": return rect(x + 8, y, 24, 26) + line(cx, y, cx, y + 26, "thin") + dot(x + 4, y + 6, 2);
+      case "bike": return W(x + 8, y + 18, 7) + W(x + 32, y + 18, 7) + path(`M${x + 8},${y + 18} L${x + 18},${y + 6} L${x + 32},${y + 18} M${x + 18},${y + 6} L${x + 26},${y + 6} L${x + 32},${y + 18}`);
+      case "track": return line(x, y + 22, x + 40, y + 22, "thick") + line(x + 4, y + 22, x + 4, y + 26) + line(x + 14, y + 22, x + 14, y + 26) + line(x + 24, y + 22, x + 24, y + 26) + line(x + 34, y + 22, x + 34, y + 26);
+      case "body": return rect(x + 6, y + 4, 28, 18, "obj", 5);
+      case "plate": return rect(x + 4, y + 3, 32, 22) + rect(x + 22, y + 10, 8, 8, "ghost");
+      default: return "";
+    }
+  }
+  function withIcon(svg, ad, lang) {
+    const m = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+    if (!m || !ICON_LABEL[ad]) return svg;
+    const W = +m[1], H = +m[2], S = 36, li = lang === "en" ? 1 : lang === "de" ? 2 : 0;
+    const strip = line(10, H + 4, W - 10, H + 4, "thin") + simge(ad, 34, H + 4 + S / 2 + 2) + text(62, H + 4 + S / 2 + 2, ICON_LABEL[ad][li], { a: "start", cls: "mut" });
+    return svg.replace(/viewBox="0 0 [\d.]+ [\d.]+"/, `viewBox="0 0 ${W} ${H + S + 6}"`).replace(/height="[\d.]+"/, `height="${H + S + 6}"`).replace(/<\/svg>$/, strip + "</svg>");
+  }
+
   root.QB_FIG = {
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
-    inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, table, car, box, label, esc,
+    simge, withIcon, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, table, car, box, label, esc,
+    simgeOf: {
+      "fiz-kuvvet-iki-blok": ["crate","","","crate","robot"],
+      "fiz-kuvvet-surtunme": ["crate","crate","sled","crate","crate"],
+      "fiz-kuvvet-yargi": ["crate","","robot","","plank"],
+      "maarif-kuvvet-surtunme-deneyi": ["crate","crate","crate","crate","crate"],
+      "fiz11-surtunme-acili-cekme": ["crate","crate","","sled","crate"],
+      "fiz11-ip-gerilme-surtunmeli": ["crate","crate","sled","wagon","crate"],
+      "fiz11-masa-makara-surtunmeli": ["crate","cart","sled","crate","wagon"],
+      "yazili-limit-hiz-deney": ["cup","cup","cup","cup","cup"],
+      "fiz11-itme-ft-grafik-son-hiz": ["body","cart","sled","robot","puck"],
+      "fiz11-momentum-dik-carpisma-yargi": ["car","car","car","car","car"],
+      "fiz11-momentum-durma-suresi-siralama": ["body","sled","cart","stone","wagon"],
+      "yazili-momentum-balistik-sarkac": ["block","block","block","block","block"],
+      "fiz12-momentum-pt-grafik-net-kuvvet": ["body","car","person","train","bike"],
+      "fiz12-itme-sekme-yapisma-siralama": ["ball","ball","ball","ball","ball"],
+      "fiz12-tork-delikli-levha-kutle-merkezi": ["plate","plate","plate","plate","plate"],
+      "fiz10-guc-zaman-grafik-hiz": ["car","scooter","boat","robot","train"],
+      "fiz10-enerji-kaydirak-yargi": ["body","body","body","body","body"],
+      "fiz10-enerji-atis-yere-hiz-siralama": ["ball","body","ball","ball","rock"],
+      "fiz-enerji-ray-siralama": ["body","wagon","ball","skate","sled"],
+      "maarif-enerji-kaykay": ["skate","skate","skate","skate","skate"],
+      "fiz10-is-fx-grafik": ["crate","sled","cart","wagon","cart"],
+    },
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

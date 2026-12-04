@@ -837,6 +837,22 @@ QB.add({
     en: "An object with a mass of {m} kg moves at {v} m/s. What is its kinetic energy in joules?",
     de: "Ein Körper mit der Masse {m} kg bewegt sich mit {v} m/s. Wie groß ist seine kinetische Energie in Joule?",
   },
+  // Kurgular: aynı model (E_k = ½mv²); farklı nesneler.
+  scenarios: [
+    {}, // 1: ana şablon
+    { // 2: otomobil
+      text: { tr: "Kütlesi {m} kg olan bir araba {v} m/s hızla ilerliyor. Arabanın kinetik enerjisi kaç J'dür?", en: "A car of mass {m} kg moves at {v} m/s. What is its kinetic energy in J?", de: "Ein Auto der Masse {m} kg fährt mit {v} m/s. Wie groß ist seine kinetische Energie in J?" },
+    },
+    { // 3: top
+      text: { tr: "Kütlesi {m} kg olan bir futbol topu {v} m/s hızla hareket ediyor. Topun kinetik enerjisi kaç J'dür?", en: "A football of mass {m} kg moves at {v} m/s. What is its kinetic energy in J?", de: "Ein Fußball der Masse {m} kg bewegt sich mit {v} m/s. Wie groß ist seine kinetische Energie in J?" },
+    },
+    { // 4: koşucu
+      text: { tr: "Kütlesi {m} kg olan bir sporcu {v} m/s hızla koşuyor. Sporcunun kinetik enerjisi kaç J'dür?", en: "An athlete of mass {m} kg runs at {v} m/s. What is the athlete's kinetic energy in J?", de: "Ein Sportler der Masse {m} kg läuft mit {v} m/s. Wie groß ist seine kinetische Energie in J?" },
+    },
+    { // 5: tren
+      text: { tr: "Kütlesi {m} kg olan bir oyuncak tren {v} m/s hızla ilerliyor. Trenin kinetik enerjisi kaç J'dür?", en: "A toy train of mass {m} kg moves at {v} m/s. What is its kinetic energy in J?", de: "Eine Spielzeugeisenbahn der Masse {m} kg fährt mit {v} m/s. Wie groß ist ihre kinetische Energie in J?" },
+    },
+  ],
 });
 
 QB.add({
@@ -857,6 +873,22 @@ QB.add({
     en: "An object with a mass of {m} kg is lifted {h} m above the ground. What is its gravitational potential energy relative to the ground in joules? (g = 10 m/s²)",
     de: "Ein Körper mit der Masse {m} kg wird {h} m über den Boden gehoben. Wie groß ist seine Lageenergie bezogen auf den Boden in Joule? (g = 10 m/s²)",
   },
+  // Kurgular: aynı model (E_p = m·g·h); farklı nesneler.
+  scenarios: [
+    {}, // 1: ana şablon
+    { // 2: kitap rafı
+      text: { tr: "Kütlesi {m} kg olan bir kitap yığını yerden {h} m yüksekteki bir rafa çıkarılıyor. Yığının yere göre çekim potansiyel enerjisi kaç J olur? (g = 10 m/s²)", en: "A pile of books of mass {m} kg is lifted onto a shelf {h} m above the floor. What is its gravitational potential energy relative to the floor, in J? (g = 10 m/s²)", de: "Ein Bücherstapel der Masse {m} kg wird auf ein Regal {h} m über dem Boden gehoben. Wie groß ist seine Gravitationsenergie bezogen auf den Boden in J? (g = 10 m/s²)" },
+    },
+    { // 3: baraj
+      text: { tr: "Kütlesi {m} kg olan bir miktar su, bir barajın yerden {h} m yüksekteki seviyesinde duruyor. Suyun yere göre çekim potansiyel enerjisi kaç J olur? (g = 10 m/s²)", en: "{m} kg of water sits at a level {h} m above the ground in a dam. What is the water's gravitational potential energy relative to the ground, in J? (g = 10 m/s²)", de: "{m} kg Wasser befinden sich in einem Stausee auf einem Niveau {h} m über dem Boden. Wie groß ist die Gravitationsenergie des Wassers bezogen auf den Boden in J? (g = 10 m/s²)" },
+    },
+    { // 4: alpinist
+      text: { tr: "Kütlesi {m} kg olan bir dağcı (ekipmanıyla birlikte) başlangıç noktasından {h} m yüksekliğe tırmanıyor. Dağcının başlangıç noktasına göre çekim potansiyel enerjisi kaç J olur? (g = 10 m/s²)", en: "A climber (with equipment) of mass {m} kg climbs {h} m above the starting point. What is the climber's gravitational potential energy relative to the starting point, in J? (g = 10 m/s²)", de: "Ein Bergsteiger (samt Ausrüstung) der Masse {m} kg steigt {h} m über den Startpunkt. Wie groß ist seine Gravitationsenergie bezogen auf den Startpunkt in J? (g = 10 m/s²)" },
+    },
+    { // 5: balon/uçurtma
+      text: { tr: "Kütlesi {m} kg olan bir meteoroloji balonu yerden {h} m yüksekliğe çıkarılıyor. Balonun yere göre çekim potansiyel enerjisi kaç J olur? (g = 10 m/s²)", en: "A weather balloon of mass {m} kg is raised to {h} m above the ground. What is its gravitational potential energy relative to the ground, in J? (g = 10 m/s²)", de: "Ein Wetterballon der Masse {m} kg wird auf {h} m über dem Boden gebracht. Wie groß ist seine Gravitationsenergie bezogen auf den Boden in J? (g = 10 m/s²)" },
+    },
+  ],
 });
 
 QB.add({
@@ -877,6 +909,22 @@ QB.add({
     en: "A box is pulled {x} m by a constant force of {F} N acting in the direction of motion. How much work does the force do in joules?",
     de: "Eine Kiste wird mit einer konstanten Kraft von {F} N in Bewegungsrichtung {x} m weit gezogen. Wie viel Arbeit verrichtet die Kraft in Joule?",
   },
+  // Kurgular: aynı model (W = F·x); farklı iş.
+  scenarios: [
+    {}, // 1: ana şablon
+    { // 2: yük sürükleme
+      text: { tr: "Bir işçi, yatay zeminde bir sandığı hareket yönünde uyguladığı {F} N'luk sabit bir kuvvetle {x} m sürüklüyor. Kuvvetin yaptığı iş kaç J'dür?", en: "A worker drags a crate {x} m along a horizontal floor with a constant force of {F} N in the direction of motion. How much work does the force do, in J?", de: "Ein Arbeiter zieht eine Kiste mit einer konstanten Kraft von {F} N in Bewegungsrichtung {x} m über einen waagerechten Boden. Wie viel Arbeit verrichtet die Kraft in J?" },
+    },
+    { // 3: alışveriş arabası
+      text: { tr: "Bir müşteri, bir alışveriş arabasını hareket yönünde uyguladığı {F} N'luk sabit bir kuvvetle {x} m itiyor. Kuvvetin yaptığı iş kaç J'dür?", en: "A shopper pushes a trolley {x} m with a constant force of {F} N in the direction of motion. How much work does the force do, in J?", de: "Eine Kundin schiebt einen Einkaufswagen mit einer konstanten Kraft von {F} N in Bewegungsrichtung {x} m weit. Wie viel Arbeit verrichtet die Kraft in J?" },
+    },
+    { // 4: çekme halatı
+      text: { tr: "Bir traktör, halatla bağlı bir römorku hareket yönünde uyguladığı {F} N'luk sabit bir kuvvetle {x} m çekiyor. Kuvvetin yaptığı iş kaç J'dür?", en: "A tractor pulls a trailer by a rope {x} m with a constant force of {F} N in the direction of motion. How much work does the force do, in J?", de: "Ein Traktor zieht einen Anhänger mit einem Seil und einer konstanten Kraft von {F} N in Bewegungsrichtung {x} m weit. Wie viel Arbeit verrichtet die Kraft in J?" },
+    },
+    { // 5: araba itme
+      text: { tr: "Arızalanan bir otomobili iki kişi, hareket yönünde uyguladıkları toplam {F} N'luk sabit bir kuvvetle {x} m itiyor. Kuvvetin yaptığı iş kaç J'dür?", en: "Two people push a broken-down car {x} m with a total constant force of {F} N in the direction of motion. How much work does the force do, in J?", de: "Zwei Personen schieben ein liegengebliebenes Auto mit einer konstanten Gesamtkraft von {F} N in Bewegungsrichtung {x} m weit. Wie viel Arbeit verrichtet die Kraft in J?" },
+    },
+  ],
 });
 
 // --- Basınç ----------------------------------------------------------------------

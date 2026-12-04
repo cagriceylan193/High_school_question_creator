@@ -1213,6 +1213,22 @@
       en: "An object is dropped from rest {h} m above the ground. At what speed in m/s does it hit the ground? (Air resistance is negligible, g = 10 m/s²)",
       de: "Ein Körper wird aus {h} m Höhe aus der Ruhe fallen gelassen. Mit welcher Geschwindigkeit in m/s trifft er auf den Boden? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
     },
+    // Kurgular: aynı model (v = √(2gh), enerji korunumu); farklı nesne ve yer.
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: bina çatısı
+        text: { tr: "Bir binanın {h} m yüksekliğindeki çatısından serbest bırakılan bir taş yere kaç m/s hızla çarpar? (Hava direnci önemsiz, g = 10 m/s²)", en: "A stone is released from the roof of a building {h} m above the ground. At what speed in m/s does it hit the ground? (Ignore air resistance, g = 10 m/s²)", de: "Ein Stein wird vom {h} m hohen Dach eines Gebäudes losgelassen. Mit welcher Geschwindigkeit in m/s trifft er auf dem Boden auf? (Luftwiderstand vernachlässigbar, g = 10 m/s²)" },
+      },
+      { // 3: köprü
+        text: { tr: "Yerden {h} m yüksekteki bir köprüden serbest bırakılan bir top yere kaç m/s hızla çarpar? (Hava direnci önemsiz, g = 10 m/s²)", en: "A ball is released from a bridge {h} m above the ground. At what speed in m/s does it hit the ground? (Ignore air resistance, g = 10 m/s²)", de: "Ein Ball wird von einer {h} m hohen Brücke losgelassen. Mit welcher Geschwindigkeit in m/s trifft er auf dem Boden auf? (Luftwiderstand vernachlässigbar, g = 10 m/s²)" },
+      },
+      { // 4: ağaç/elma
+        text: { tr: "Yerden {h} m yükseklikteki bir daldan kopan bir elma yere kaç m/s hızla çarpar? (Hava direnci önemsiz, g = 10 m/s²)", en: "An apple falls from a branch {h} m above the ground. At what speed in m/s does it hit the ground? (Ignore air resistance, g = 10 m/s²)", de: "Ein Apfel fällt von einem Ast in {h} m Höhe. Mit welcher Geschwindigkeit in m/s trifft er auf dem Boden auf? (Luftwiderstand vernachlässigbar, g = 10 m/s²)" },
+      },
+      { // 5: balon
+        text: { tr: "Yerden {h} m yükseklikte duran bir sıcak hava balonundan serbest bırakılan bir kum torbası yere kaç m/s hızla çarpar? (Hava direnci önemsiz, g = 10 m/s²)", en: "A sandbag is released from a hot-air balloon hovering {h} m above the ground. At what speed in m/s does it hit the ground? (Ignore air resistance, g = 10 m/s²)", de: "Ein Sandsack wird von einem in {h} m Höhe schwebenden Heißluftballon losgelassen. Mit welcher Geschwindigkeit in m/s trifft er auf dem Boden auf? (Luftwiderstand vernachlässigbar, g = 10 m/s²)" },
+      },
+    ],
   });
 
   QB.add({
@@ -1237,6 +1253,22 @@
       en: "A motor with an efficiency of {eta}% lifts a {m} kg load at constant speed through a height of {h} m in {t} seconds. How much power in watts does the motor consume? (g = 10 m/s²)",
       de: "Ein Motor mit einem Wirkungsgrad von {eta} % hebt eine Last von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit {h} m hoch. Welche Leistung in Watt nimmt der Motor auf? (g = 10 m/s²)",
     },
+    // Kurgular: aynı model (P_giriş = m·g·h/(η·t)); farklı makine ve yük.
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: asansör motoru
+        text: { tr: "Verimi %{eta} olan bir asansör motoru, {m} kg kütleli bir kabini {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun harcadığı güç kaç W'tır? (g = 10 m/s²)", en: "A lift motor with an efficiency of {eta}% raises a {m} kg cabin by {h} m at constant speed in {t} seconds. What power does the motor consume, in W? (g = 10 m/s²)", de: "Ein Aufzugmotor mit einem Wirkungsgrad von {eta} % hebt eine Kabine von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit um {h} m an. Welche Leistung nimmt der Motor auf, in W? (g = 10 m/s²)" },
+      },
+      { // 3: su pompası
+        text: { tr: "Verimi %{eta} olan bir pompa motoru, {m} kg kütleli suyu {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun harcadığı güç kaç W'tır? (g = 10 m/s²)", en: "A pump motor with an efficiency of {eta}% raises {m} kg of water by {h} m at constant speed in {t} seconds. What power does the motor consume, in W? (g = 10 m/s²)", de: "Ein Pumpenmotor mit einem Wirkungsgrad von {eta} % hebt {m} kg Wasser in {t} Sekunden mit konstanter Geschwindigkeit um {h} m an. Welche Leistung nimmt der Motor auf, in W? (g = 10 m/s²)" },
+      },
+      { // 4: inşaat vinci
+        text: { tr: "Verimi %{eta} olan bir elektrik motoru, {m} kg kütleli bir tuğla paletini {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun harcadığı güç kaç W'tır? (g = 10 m/s²)", en: "An electric motor with an efficiency of {eta}% raises a {m} kg pallet of bricks by {h} m at constant speed in {t} seconds. What power does the motor consume, in W? (g = 10 m/s²)", de: "Ein Elektromotor mit einem Wirkungsgrad von {eta} % hebt eine Palette Ziegel von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit um {h} m an. Welche Leistung nimmt der Motor auf, in W? (g = 10 m/s²)" },
+      },
+      { // 5: kayak teleferiği
+        text: { tr: "Verimi %{eta} olan bir teleferik motoru, {m} kg kütleli bir kabini {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun harcadığı güç kaç W'tır? (g = 10 m/s²)", en: "A cable-car motor with an efficiency of {eta}% raises a {m} kg cabin by {h} m at constant speed in {t} seconds. What power does the motor consume, in W? (g = 10 m/s²)", de: "Ein Seilbahnmotor mit einem Wirkungsgrad von {eta} % hebt eine Kabine von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit um {h} m an. Welche Leistung nimmt der Motor auf, in W? (g = 10 m/s²)" },
+      },
+    ],
   });
 
   QB.add({
@@ -1269,5 +1301,21 @@
       s.add(f.line(10, base, 350, base), f.text(350, base + 14, "1 m", { cls: "mut", a: "end" }));
       return s;
     },
+    // Kurgular: aynı model (sürtünmesiz ray: E_k = m·g·Δh); farklı yapı. Şekil ortak.
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: lunapark treni
+        text: { tr: "Sürtünmesi önemsenmeyen bir lunapark treni rayının K noktasından serbest bırakılan vagon, L, M ve N noktalarından geçiyor. K, L, M, N noktalarının yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Vagonun L, M, N noktalarındaki kinetik enerjileri E<sub>L</sub>, E<sub>M</sub>, E<sub>N</sub> arasındaki ilişki nedir?", en: "A car released from point K of a theme-park coaster track, whose friction is negligible, passes points L, M and N. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m respectively. How are the car's kinetic energies E<sub>L</sub>, E<sub>M</sub> and E<sub>N</sub> at points L, M and N related?", de: "Ein Wagen, der am Punkt K einer reibungsfreien Achterbahnstrecke losgelassen wird, passiert die Punkte L, M und N. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m bzw. {hN} m. Wie verhalten sich die kinetischen Energien E<sub>L</sub>, E<sub>M</sub> und E<sub>N</sub> des Wagens an den Punkten L, M und N?" },
+      },
+      { // 3: bilye oluğu
+        text: { tr: "Sürtünmesi önemsenmeyen bir bilye oluğunun K noktasından serbest bırakılan bilye, L, M ve N noktalarından geçiyor. K, L, M, N noktalarının yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Bilyenin L, M, N noktalarındaki kinetik enerjileri E<sub>L</sub>, E<sub>M</sub>, E<sub>N</sub> arasındaki ilişki nedir?", en: "A marble released from point K of a marble run, whose friction is negligible, passes points L, M and N. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m respectively. How are the marble's kinetic energies E<sub>L</sub>, E<sub>M</sub> and E<sub>N</sub> at points L, M and N related?", de: "Eine Kugel, die am Punkt K einer reibungsfreien Kugelbahn losgelassen wird, passiert die Punkte L, M und N. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m bzw. {hN} m. Wie verhalten sich die kinetischen Energien E<sub>L</sub>, E<sub>M</sub> und E<sub>N</sub> der Kugel an den Punkten L, M und N?" },
+      },
+      { // 4: kaykay parkı
+        text: { tr: "Sürtünmesi önemsenmeyen bir kaykay parkı yolunun K noktasından ilk hızsız harekete başlayan kaykayacı, L, M ve N noktalarından geçiyor. K, L, M, N noktalarının yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Kaykayacının L, M, N noktalarındaki kinetik enerjileri E<sub>L</sub>, E<sub>M</sub>, E<sub>N</sub> arasındaki ilişki nedir?", en: "A skateboarder starting from rest at point K of a skatepark track, whose friction is negligible, passes points L, M and N. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m respectively. How are the skateboarder's kinetic energies E<sub>L</sub>, E<sub>M</sub> and E<sub>N</sub> at points L, M and N related?", de: "Ein Skateboarder, der am Punkt K einer reibungsfreien Skatepark-Bahn aus der Ruhe startet, passiert die Punkte L, M und N. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m bzw. {hN} m. Wie verhalten sich die kinetischen Energien E<sub>L</sub>, E<sub>M</sub> und E<sub>N</sub> des Skateboarders an den Punkten L, M und N?" },
+      },
+      { // 5: kızak pisti
+        text: { tr: "Sürtünmesi önemsenmeyen bir bobsley pistinin K noktasından serbest bırakılan kızak, L, M ve N noktalarından geçiyor. K, L, M, N noktalarının yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Kızağın L, M, N noktalarındaki kinetik enerjileri E<sub>L</sub>, E<sub>M</sub>, E<sub>N</sub> arasındaki ilişki nedir?", en: "A bobsleigh released from point K of a frictionless bobsleigh run passes points L, M and N. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m respectively. How are the bobsleigh's kinetic energies E<sub>L</sub>, E<sub>M</sub> and E<sub>N</sub> at points L, M and N related?", de: "Ein Bob, der am Punkt K einer reibungsfreien Bobbahn losgelassen wird, passiert die Punkte L, M und N. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m bzw. {hN} m. Wie verhalten sich die kinetischen Energien E<sub>L</sub>, E<sub>M</sub> und E<sub>N</sub> des Bobs an den Punkten L, M und N?" },
+      },
+    ],
   });
 })();
