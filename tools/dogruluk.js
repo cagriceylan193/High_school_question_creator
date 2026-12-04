@@ -341,7 +341,14 @@ const SOLVERS = {
     if (k === 5) { const r = (s.I2 * s.R2 - s.I1 * s.R1) / (s.I1 - s.I2); return s.I1 * (s.R1 + r); }
     return (s.n * s.e) / (s.R + s.n * s.r);
   },
-  "fiz-dalga-yanki": (s) => (340 * s.t) / 2,
+  "fiz-dalga-yanki": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return (2 * s.d) / s.t;                                  // v = 2d/t
+    if (k === 3) { let lo = 0, hi = 1e5; for (let i = 0; i < 200; i++) { const d = (lo + hi) / 2; ((d + (d - s.u * s.t)) < 340 * s.t) ? (lo = d) : (hi = d); } return (lo + hi) / 2; } // ses yolu = d + (d − u t) (araç yankıyla t anında buluşur)
+    if (k === 4) return 340 * (60 / s.n) / 2;                             // t = 60/n, d = v t / 2
+    if (k === 5) return (s.v * s.tau) / 2;                                // ayrı yankı: 2d/v ≥ τ
+    return (340 * s.t) / 2;
+  },
   "fiz10-ses-dalgaboyu": (s) => 340 / s.f,
   "fiz10-cukur-ayna": (s) => {
     // işaretli ayna denklemi 1/dᵢ = 1/f − 1/d₀ (çukur f > 0, tümsek f < 0); büyütme −dᵢ/d₀
@@ -526,7 +533,13 @@ const SOLVERS = {
     if (k === 5) { const inc = s.i + s.th; return 180 - (180 - 2 * inc); }
     return Math.abs(refl(s.v * s.t, s.x) - s.v * s.t);
   },
-  "fiz-dalga-yay": (s) => s.n * s.c * s.fr,
+  "fiz-dalga-yay": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 3) return ((2 * (s.L / 100)) / s.m) * s.fr;                // λ = 2L/m, υ = λ f
+    if (k === 4) return (s.lam / 100) * s.fr;                             // cm → m
+    if (k === 5) return s.lam * s.fr;                                     // km, Hz → km/s
+    return s.n * s.c * s.fr;
+  },
   "fiz-basinc-tugla": (s) => {
     const k = s.kurgu || 1, g = 10;
     if (k === 2) return ((s.m1 + s.m2) * g) / (s.A1 * 1e-4) / 1000;                                       // alt kasa: toplam ağırlık / alt taban

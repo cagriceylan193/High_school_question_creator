@@ -1178,18 +1178,92 @@
       return s;
     },
     scenarios: [
-      {}, // 1: yay
-      { // 2: ip
-        text: { tr: "Bir ucundan elle sallanan gergin bir ipte oluşan periyodik dalganın belirli bir andaki görünümü şekildeki gibidir. Kare kenarı {c} cm ve elin salınım frekansı {fr} Hz olduğuna göre dalganın ip boyunca yayılma hızı kaç cm/s'dir?", en: "A periodic wave on a taut rope shaken by hand at one end is shown at one instant. Each grid square is {c} cm wide and the hand shakes at {fr} Hz. What is the wave speed along the rope in cm/s?", de: "Eine periodische Welle auf einem straffen Seil, das an einem Ende von Hand geschüttelt wird, ist zu einem Zeitpunkt abgebildet. Eine Kästchenseite ist {c} cm lang, die Hand schwingt mit {fr} Hz. Wie groß ist die Wellengeschwindigkeit in cm/s?" },
+      {}, // 1: yay (şekilde enine dalga, kare ızgara)
+      { // 2: dalga tankı, yandan kesit: su dolu cam kap
+        text: {
+          tr: "Bir dalga tankında su yüzeyinde ilerleyen periyodik bir dalganın yandan kesit görüntüsü, bir anda şekildeki gibi fotoğraflanıyor. Kare kenarı {c} cm ve dalgayı üreten çubuğun frekansı {fr} Hz olduğuna göre dalganın hızı kaç cm/s'dir?",
+          en: "A side view of a periodic wave travelling across the water in a ripple tank is photographed at one instant as shown. Each grid square is {c} cm wide and the frequency of the vibrating bar that makes the wave is {fr} Hz. What is the wave speed in cm/s?",
+          de: "Die Seitenansicht einer periodischen Welle auf dem Wasser einer Wellenwanne wird zu einem Zeitpunkt fotografiert (Abbildung). Eine Kästchenseite ist {c} cm lang, die Frequenz des Erregerstabs beträgt {fr} Hz. Wie groß ist die Wellengeschwindigkeit in cm/s?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 170), cell = 20, x = 20, y = 20, ymid = y + 2.5 * cell;
+          s.add(f.grid(x, y, 14, 5, cell));
+          const pts = [[x, y + 5 * cell]];
+          for (let i = 0; i <= 14 * cell; i += 2) pts.push([x + i, ymid - 0.5 * cell * Math.sin((2 * Math.PI * i) / (v.n * cell))]);
+          pts.push([x + 14 * cell, y + 5 * cell]);
+          s.add(f.poly(pts, "liq"), f.wave(x, ymid, v.n * cell, 0.5 * cell, 14 * cell), f.rect(x, y, 14 * cell, 5 * cell, "ln"),
+            f.rect(x - 8, ymid - 12, 8, 24, "obj"), f.text(x - 4, y + 5 * cell + 18, f.t({ tr: "çubuk", en: "bar", de: "Stab" }), { cls: "mut" }),
+            f.text(x + 14 * cell, y + 5 * cell + 18, f.t({ tr: "1 kare = ", en: "1 square = ", de: "1 Kästchen = " }) + f.$("c") + " cm", { cls: "mut", a: "end" }));
+          return s;
+        },
       },
-      { // 3: dalga tankı
-        text: { tr: "Bir dalga tankında su yüzeyinde ilerleyen periyodik bir dalganın kesit görüntüsü bir anda şekildeki gibi fotoğraflanıyor. Kare kenarı {c} cm ve titreşen çubuğun frekansı {fr} Hz olduğuna göre dalganın hızı kaç cm/s'dir?", en: "A cross-section of a periodic wave travelling across the water in a ripple tank is photographed at one instant as shown. Each grid square is {c} cm wide and the vibrating rod has frequency {fr} Hz. What is the wave speed in cm/s?", de: "Der Querschnitt einer periodischen Welle auf dem Wasser einer Wellenwanne wird zu einem Zeitpunkt wie abgebildet fotografiert. Eine Kästchenseite ist {c} cm lang, die Frequenz des Stabs beträgt {fr} Hz. Wie groß ist die Wellengeschwindigkeit in cm/s?" },
+      { // 3: gitar teli, iki ucu sabit duran dalga: λ = 2L / m
+        vars: { m: { values: [2, 3, 4] }, L: { values: [60, 64, 66, 90, 96, 120] }, fr: { values: [100, 150, 200, 250, 300, 440] } },
+        where: ["round(2 * L / m * 10) == 2 * L / m * 10", "2 * L * fr / m / 100 == round(2 * L * fr / m / 100)", "2 * L * fr / m / 100 >= 50", "2 * L * fr / m / 100 <= 500"],
+        answer: "2 * L * fr / m / 100", unit: "m/s",
+        distractors: ["L * fr / m / 100", "L * fr / 100", "2 * L * fr / 100", "2 * L * fr / m"],
+        text: {
+          tr: "Boyu {L} cm olan bir gitar teli iki ucundan sabittir ve şekildeki gibi {m} yay (karın) oluşturacak biçimde titreşmektedir; titreşim frekansı {fr} Hz'dir. Tel üzerindeki dalganın yayılma hızı kaç m/s'dir?",
+          en: "A guitar string of length {L} cm is fixed at both ends and vibrates with {m} loops (antinodes) as shown; the vibration frequency is {fr} Hz. What is the speed of the wave on the string, in m/s?",
+          de: "Eine Gitarrensaite der Länge {L} cm ist an beiden Enden fest und schwingt wie abgebildet mit {m} Schwingungsbäuchen; die Schwingungsfrequenz beträgt {fr} Hz. Wie groß ist die Wellengeschwindigkeit auf der Saite in m/s?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 150), x0 = 40, x1 = 280, y = 62, A = 26;
+          const up = [], dn = [];
+          for (let i = 0; i <= x1 - x0; i += 2) { const sn = A * Math.sin((v.m * Math.PI * i) / (x1 - x0)); up.push([x0 + i, y - sn]); dn.push([x0 + i, y + sn]); }
+          s.add(f.rect(x0 - 18, y - 36, 18, 72, "obj"), f.rect(x1, y - 36, 18, 72, "obj"), f.polyline(up, "plot"), f.polyline(dn, "plot"), f.line(x0, y, x1, y, "thin"),
+            f.dashed(x0, y + 40, x0, y + 56), f.dashed(x1, y + 40, x1, y + 56), f.dimH(x0, x1, y + 52, "L = " + f.$("L") + " cm", true));
+          return s;
+        },
+        steps: {
+          tr: ["{m} karın, {m} yarım dalga boyu demektir: L = {m} · λ / 2 → λ = 2L / {m} = 2 · {L} / {m} = {=2*L/m:1} cm = {=2*L/m/100:3} m.", "Dalganın hızı: υ = λ · f = {=2*L/m/100:3} · {fr} = {=2*L*fr/m/100:1} m/s. (Sık hatalar: L'yi λ almak; cm'yi m'ye çevirmemek; yarım dalga boyunu tam sayıp 2 ile çarpmamak.)"],
+          en: ["{m} loops mean {m} half wavelengths: L = {m} · λ / 2 → λ = 2L / {m} = 2 · {L} / {m} = {=2*L/m:1} cm = {=2*L/m/100:3} m.", "Wave speed: υ = λ · f = {=2*L/m/100:3} · {fr} = {=2*L*fr/m/100:1} m/s. (Common mistakes: taking L as λ; not converting cm to m; forgetting that a loop is half a wavelength.)"],
+          de: ["{m} Schwingungsbäuche sind {m} halbe Wellenlängen: L = {m} · λ / 2 → λ = 2L / {m} = 2 · {L} / {m} = {=2*L/m:1} cm = {=2*L/m/100:3} m.", "Wellengeschwindigkeit: υ = λ · f = {=2*L/m/100:3} · {fr} = {=2*L*fr/m/100:1} m/s. (Häufige Fehler: L als λ nehmen; cm nicht in m umrechnen; vergessen, dass ein Bauch eine halbe Wellenlänge ist.)"],
+        },
       },
-      { // 4: sarkaç/ kablo (halat)
-        text: { tr: "Bir sirk gösterisinde iki direk arasına gerilmiş halatın ucu bir görevli tarafından {fr} Hz ile titreştiriliyor. Halattaki dalganın bir andaki görünümü şekildeki gibidir ve kare kenarı {c} cm'dir. Dalganın halat boyunca hızı kaç cm/s'dir?", en: "In a circus show a worker shakes the end of a rope stretched between two posts at {fr} Hz. The wave on the rope at one instant is shown, and each square is {c} cm wide. What is the wave speed along the rope in cm/s?", de: "Bei einer Zirkusvorstellung bringt ein Helfer das Ende eines zwischen zwei Pfosten gespannten Seils mit {fr} Hz zum Schwingen. Die Welle ist zu einem Zeitpunkt abgebildet, eine Kästchenseite ist {c} cm lang. Wie groß ist die Wellengeschwindigkeit in cm/s?" },
+      { // 4: ses dalgası, basınç–konum grafiği
+        vars: { lam: { values: [20, 25, 34, 40, 50, 68] }, fr: { values: [500, 1000, 1700, 2000, 2500] }, pa: { values: [2, 3, 4] } },
+        where: ["lam * fr / 100 == round(lam * fr / 100)", "lam * fr / 100 >= 100", "lam * fr / 100 <= 1500"],
+        answer: "lam * fr / 100", unit: "m/s",
+        distractors: ["lam * fr", "lam * fr / 1000", "lam * fr / 200", "2 * lam * fr / 100"],
+        text: {
+          tr: "Frekansı {fr} Hz olan bir diyapazonun havada oluşturduğu ses dalgasında, basınç değişiminin konuma bağlı grafiği bir anda şekildeki gibidir. Buna göre sesin havadaki sürati kaç m/s'dir?",
+          en: "For the sound wave that a tuning fork of frequency {fr} Hz makes in air, the graph of the pressure change against position at one instant is shown. What is the speed of sound in air, in m/s?",
+          de: "Für die Schallwelle, die eine Stimmgabel der Frequenz {fr} Hz in Luft erzeugt, zeigt das Diagramm die Druckänderung in Abhängigkeit vom Ort zu einem Zeitpunkt. Wie groß ist die Schallgeschwindigkeit in Luft in m/s?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 200), pts = [];
+          for (let i = 0; i <= 90; i++) { const x = (1.5 * v.lam * i) / 90; pts.push([x, v.pa * Math.sin((2 * Math.PI * x) / v.lam)]); }
+          s.add(f.graph({ x: 60, y: 26, w: 220, h: 140, xmax: 1.5 * v.lam, ymin: -v.pa - 1, ymax: v.pa + 1, xticks: [v.lam / 2, v.lam, 1.5 * v.lam], yticks: [v.pa, -v.pa], fx: (x) => f.n(x), fy: (y) => f.n(y), xLabel: "x (cm)", yLabel: "Δp (Pa)", pts }));
+          return s;
+        },
+        steps: {
+          tr: ["Grafik konuma bağlıdır: art arda iki tepe (ya da bir tam salınım) arası dalga boyudur → λ = {lam} cm = {=lam/100} m.", "υ = λ · f = {=lam/100} · {fr} = {=lam*fr/100} m/s. (Sık hatalar: cm'yi m'ye çevirmemek; yarım dalga boyunu λ almak.)"],
+          en: ["The graph is against position: the distance between two successive crests (one full oscillation) is the wavelength → λ = {lam} cm = {=lam/100} m.", "υ = λ · f = {=lam/100} · {fr} = {=lam*fr/100} m/s. (Common mistakes: not converting cm to m; taking half a wavelength as λ.)"],
+          de: ["Das Diagramm ist ortsabhängig: Der Abstand zweier aufeinanderfolgender Berge (eine volle Schwingung) ist die Wellenlänge → λ = {lam} cm = {=lam/100} m.", "υ = λ · f = {=lam/100} · {fr} = {=lam*fr/100} m/s. (Häufige Fehler: cm nicht in m umrechnen; die halbe Wellenlänge als λ nehmen.)"],
+        },
       },
-      { // 5: gitar teli / ses telefonu
-        text: { tr: "Bir deney düzeneğinde gerilmiş esnek bir telin ucu, frekansı {fr} Hz olan bir üreteçle titreştiriliyor. Tel üzerindeki dalganın bir andaki görüntüsü şekilde verilmiştir; kare kenarı {c} cm'dir. Dalganın tel boyunca yayılma hızı kaç cm/s'dir?", en: "In an experiment, the end of a stretched flexible wire is driven by a generator of frequency {fr} Hz. The wave on the wire at one instant is shown; each square is {c} cm wide. What is the wave speed along the wire in cm/s?", de: "In einem Versuch wird das Ende eines gespannten biegsamen Drahts von einem Generator mit {fr} Hz angeregt. Die Welle auf dem Draht ist zu einem Zeitpunkt abgebildet; eine Kästchenseite ist {c} cm lang. Wie groß ist die Wellengeschwindigkeit in cm/s?" },
+      { // 5: deprem yüzey dalgası, yer değiştirme–konum grafiği (km)
+        vars: { lam: { values: [20, 30, 40, 50, 60] }, fr: { values: [0.05, 0.1, 0.15, 0.2] }, pa: { values: [2, 3, 5] } },
+        where: ["lam * fr * 10 == round(lam * fr * 10)", "lam * fr >= 1", "lam * fr <= 12"],
+        answer: "lam * fr", unit: "km/s",
+        distractors: ["lam / fr", "lam * fr * 1000", "lam * fr / 2", "2 * lam * fr"],
+        text: {
+          tr: "Bir depremin yüzey dalgasının frekansı {fr} Hz'dir. Yer kabuğunda ilerleyen bu dalganın yer değiştirme–konum grafiği bir anda şekildeki gibidir (konum km cinsindendir). Dalganın yer kabuğundaki yayılma sürati kaç km/s'dir?",
+          en: "The surface wave of an earthquake has a frequency of {fr} Hz. The displacement–position graph of this wave travelling in the crust at one instant is shown (position in km). What is the speed of the wave in the crust, in km/s?",
+          de: "Die Oberflächenwelle eines Erdbebens hat die Frequenz {fr} Hz. Das Auslenkungs-Orts-Diagramm dieser in der Kruste laufenden Welle zu einem Zeitpunkt ist abgebildet (Ort in km). Wie groß ist die Geschwindigkeit der Welle in der Kruste in km/s?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 200), pts = [];
+          for (let i = 0; i <= 90; i++) { const x = (1.5 * v.lam * i) / 90; pts.push([x, v.pa * Math.sin((2 * Math.PI * x) / v.lam)]); }
+          s.add(f.graph({ x: 60, y: 26, w: 220, h: 140, xmax: 1.5 * v.lam, ymin: -v.pa - 1, ymax: v.pa + 1, xticks: [v.lam / 2, v.lam, 1.5 * v.lam], yticks: [v.pa, -v.pa], fx: (x) => f.n(x), fy: (y) => f.n(y), xLabel: "x (km)", yLabel: "y (cm)", pts }));
+          return s;
+        },
+        steps: {
+          tr: ["Grafikte art arda iki tepe arası dalga boyudur → λ = {lam} km.", "υ = λ · f = {lam} · {fr} = {=lam*fr:2} km/s. (Sık hatalar: λ'yı f'ye bölmek; yarım dalga boyunu almak.)"],
+          en: ["On the graph the distance between two successive crests is the wavelength → λ = {lam} km.", "υ = λ · f = {lam} · {fr} = {=lam*fr:2} km/s. (Common mistakes: dividing λ by f; using half a wavelength.)"],
+          de: ["Im Diagramm ist der Abstand zweier aufeinanderfolgender Berge die Wellenlänge → λ = {lam} km.", "υ = λ · f = {lam} · {fr} = {=lam*fr:2} km/s. (Häufige Fehler: λ durch f teilen; die halbe Wellenlänge nehmen.)"],
+        },
       },
     ],
   });
@@ -1212,18 +1286,70 @@
       de: "Eine Schülerin ruft gegen eine Felswand und hört das Echo nach {t} Sekunden. Wie weit in Metern ist sie von der Felswand entfernt? (Schallgeschwindigkeit in Luft: 340 m/s)",
     },
     scenarios: [
-      {}, // 1: kayalık
-      { // 2: vadi
-        text: { tr: "Bir dağcı karşı yamaca doğru seslenir ve {t} saniye sonra yankıyı duyar. Dağcı ile karşı yamaç arasındaki uzaklık kaç m'dir? (Sesin havadaki hızı 340 m/s'dir.)", en: "A climber calls out towards the opposite slope and hears the echo {t} seconds later. How far away in metres is the slope? (Speed of sound in air: 340 m/s)", de: "Ein Bergsteiger ruft zum gegenüberliegenden Hang und hört das Echo nach {t} Sekunden. Wie viele Meter ist der Hang entfernt? (Schallgeschwindigkeit in Luft: 340 m/s)" },
+      {}, // 1: kayalığa bağırma, yankı süresi → uzaklık
+      { // 2: ses hızını ölçme (uzaklık ve süre verilir, hız sorulur)
+        vars: { d: { values: [85, 102, 119, 136, 170, 204] }, t: { values: [0.5, 0.6, 0.7, 0.8, 1, 1.2] } },
+        where: ["2 * d / t == round(2 * d / t)", "2 * d / t >= 320", "2 * d / t <= 360"],
+        answer: "2 * d / t", unit: "m/s",
+        distractors: ["d / t", "4 * d / t", "d * t", "2 * d * t"],
+        text: {
+          tr: "Bir fizik öğretmeni, öğrencilerinden bir okul duvarından {d} m uzakta durup el çırpmalarını ve yankıyı kronometreyle ölçmelerini istiyor. El çırpma ile yankının duyulması arasında {t} saniye geçtiğine göre ölçülen ses sürati kaç m/s'dir?",
+          en: "A physics teacher asks students to stand {d} m from a school wall, clap, and time the echo with a stopwatch. If {t} seconds pass between the clap and hearing the echo, what speed of sound do they measure, in m/s?",
+          de: "Eine Physiklehrerin lässt Schüler {d} m von einer Schulwand entfernt klatschen und das Echo mit der Stoppuhr messen. Zwischen Klatschen und Echo vergehen {t} Sekunden. Welche Schallgeschwindigkeit messen sie in m/s?",
+        },
+        steps: {
+          tr: ["Ses duvara gidip geri döner: toplam yol 2d = 2 · {d} = {=2*d} m.", "υ = yol / süre = {=2*d} / {t} = {=2*d/t} m/s. (Sık hata: yolu ikiye katlamayı unutup {=d/t:1} m/s bulmak.)"],
+          en: ["The sound goes to the wall and back: total path 2d = 2 · {d} = {=2*d} m.", "υ = path / time = {=2*d} / {t} = {=2*d/t} m/s. (Common mistake: forgetting to double the path and getting {=d/t:1} m/s.)"],
+          de: ["Der Schall läuft zur Wand und zurück: Gesamtweg 2d = 2 · {d} = {=2*d} m.", "υ = Weg / Zeit = {=2*d} / {t} = {=2*d/t} m/s. (Häufiger Fehler: den Weg nicht verdoppeln und {=d/t:1} m/s erhalten.)"],
+        },
       },
-      { // 3: tünel / mağara
-        text: { tr: "Bir mağaranın girişinde el çırpan bir gezgin, mağaranın dibinden gelen yankıyı {t} saniye sonra duyuyor. Mağaranın giriş ile dip arasındaki uzunluğu kaç m'dir? (Sesin havadaki hızı 340 m/s'dir.)", en: "A visitor at a cave entrance claps and hears the echo from the back wall {t} seconds later. How long is the cave in metres? (Speed of sound in air: 340 m/s)", de: "Ein Besucher klatscht am Eingang einer Höhle und hört das Echo von der Rückwand nach {t} Sekunden. Wie lang ist die Höhle in Metern? (Schallgeschwindigkeit in Luft: 340 m/s)" },
+      { // 3: yaklaşan araç, duvar
+        vars: { u: { values: [10, 15, 20, 25] }, t: { values: [1, 2, 3, 4, 5, 6] } },
+        where: ["(340 + u) * t / 2 == round((340 + u) * t / 2)", "340 * t / 2 != (340 + u) * t / 2 - 0", "(340 + u) * t / 2 >= 150"],
+        answer: "(340 + u) * t / 2", unit: "m",
+        distractors: ["340 * t / 2", "(340 - u) * t / 2", "(340 + u) * t", "340 * t / 2 + u * t"],
+        text: {
+          tr: "Dik bir kaya duvara doğru {u} m/s sabit süratle ilerleyen bir otomobil, korna çalıyor ve yankıyı kornaya bastıktan {t} saniye sonra duyuyor. Ses havada 340 m/s süratle yayıldığına göre otomobil korna çaldığı anda duvardan kaç m uzaktaydı?",
+          en: "A car moving towards a steep rock wall at a constant {u} m/s sounds its horn and hears the echo {t} seconds after pressing it. If sound travels at 340 m/s in air, how far from the wall was the car at the moment it sounded the horn?",
+          de: "Ein Auto fährt mit konstant {u} m/s auf eine steile Felswand zu, hupt und hört das Echo {t} Sekunden nach dem Hupen. Der Schall breitet sich in Luft mit 340 m/s aus. Wie weit war das Auto im Moment des Hupens von der Wand entfernt?",
+        },
+        steps: {
+          tr: ["Ses duvara gidip arabaya geri dönerken araba da duvara yaklaşır. Hem sesin hem arabanın aldığı yolların toplamı, korna anındaki uzaklığın iki katıdır: 340 · t + u · t = 2d.", "2d = ({=340+u}) · {t} = {=(340+u)*t} m → d = {=(340+u)*t/2} m. (Sık hatalar: arabanın hareketini yok saymak ({=170*t} m); sürati 340 − u almak.)"],
+          en: ["While the sound travels to the wall and back, the car also moves towards the wall. The distances covered by the sound and the car add up to twice the distance at the moment of the honk: 340 · t + u · t = 2d.", "2d = ({=340+u}) · {t} = {=(340+u)*t} m → d = {=(340+u)*t/2} m. (Common mistakes: ignoring the car's motion ({=170*t} m); using 340 − u.)"],
+          de: ["Während der Schall zur Wand und zurück läuft, bewegt sich auch das Auto zur Wand. Die Strecken von Schall und Auto ergeben zusammen den doppelten Abstand im Moment des Hupens: 340 · t + u · t = 2d.", "2d = ({=340+u}) · {t} = {=(340+u)*t} m → d = {=(340+u)*t/2} m. (Häufige Fehler: die Bewegung des Autos ignorieren ({=170*t} m); 340 − u verwenden.)"],
+        },
       },
-      { // 4: bina duvarı
-        text: { tr: "Boş bir otoparkta düdük çalan bir görevli, karşıdaki yüksek bir binanın duvarından yansıyan sesi {t} saniye sonra duyuyor. Görevli ile bina arasındaki uzaklık kaç m'dir? (Sesin havadaki hızı 340 m/s'dir.)", en: "An attendant blows a whistle in an empty car park and hears the sound reflected from a tall building {t} seconds later. How far is the building in metres? (Speed of sound in air: 340 m/s)", de: "Ein Wärter pfeift auf einem leeren Parkplatz und hört den von einem hohen Gebäude reflektierten Schall nach {t} Sekunden. Wie weit in Metern ist das Gebäude entfernt? (Schallgeschwindigkeit in Luft: 340 m/s)" },
+      { // 4: yankıyla uyumlu el çırpma (tempo)
+        vars: { n: { values: [20, 30, 40, 50, 60, 100, 120, 150, 200] } },
+        where: ["10200 / n == round(10200 / n)", "10200 / n >= 50", "10200 / n <= 600"],
+        answer: "10200 / n", unit: "m",
+        distractors: ["5100 / n", "20400 / n", "340 / n", "10200 * n / 3600"],
+        text: {
+          tr: "Bir müzik öğrencisi, dik bir duvarın karşısında dakikada {n} kez el çırparak tempo tutuyor ve her el çırpışının yankısını, bir sonraki el çırpışıyla tam aynı anda duyuyor. Sesin havadaki sürati 340 m/s olduğuna göre öğrenci duvardan kaç m uzaktadır?",
+          en: "A music student keeps a beat by clapping {n} times per minute facing a steep wall, and hears the echo of each clap exactly at the moment of the next clap. If the speed of sound in air is 340 m/s, how far from the wall is the student, in m?",
+          de: "Eine Musikschülerin hält den Takt, indem sie {n}-mal pro Minute vor einer steilen Wand klatscht, und hört das Echo jedes Klatschens genau im Moment des nächsten Klatschens. Die Schallgeschwindigkeit in Luft beträgt 340 m/s. Wie weit ist sie von der Wand entfernt (in m)?",
+        },
+        steps: {
+          tr: ["Ardışık el çırpmalar arası süre: t = 60 / {n} = {=60/n:3} s; yankı tam bu sürede geri dönüyor.", "Ses duvara gidip geri döner: 2d = υ · t → d = 340 · {=60/n:3} / 2 = {=10200/n:1} m. (Sık hatalar: ikiye bölmeyi unutmak; periyot yerine dakikadaki sayıyı kullanmak.)"],
+          en: ["Time between successive claps: t = 60 / {n} = {=60/n:3} s; the echo returns in exactly this time.", "The sound goes to the wall and back: 2d = υ · t → d = 340 · {=60/n:3} / 2 = {=10200/n:1} m. (Common mistakes: forgetting to halve; using the number per minute instead of the period.)"],
+          de: ["Zeit zwischen aufeinanderfolgenden Klatschern: t = 60 / {n} = {=60/n:3} s; das Echo kommt genau in dieser Zeit zurück.", "Der Schall läuft zur Wand und zurück: 2d = υ · t → d = 340 · {=60/n:3} / 2 = {=10200/n:1} m. (Häufige Fehler: das Halbieren vergessen; die Zahl pro Minute statt der Periode verwenden.)"],
+        },
       },
-      { // 5: spor salonu / kale duvarı
-        text: { tr: "Bir turist, eski bir kalenin surlarına doğru plastik bir boru çalıp {t} saniye sonra yankısını duyuyor. Turist ile sur arasındaki uzaklık kaç m'dir? (Sesin havadaki hızı 340 m/s'dir.)", en: "A tourist blows a plastic horn towards the walls of an old castle and hears its echo {t} seconds later. How far is the tourist from the wall in metres? (Speed of sound in air: 340 m/s)", de: "Ein Tourist bläst in ein Plastikhorn gegen die Mauern einer alten Burg und hört das Echo nach {t} Sekunden. Wie weit in Metern ist er von der Mauer entfernt? (Schallgeschwindigkeit in Luft: 340 m/s)" },
+      { // 5: yankının ayrı duyulması için en küçük uzaklık
+        vars: { v: { values: [330, 340, 343] }, tau: { values: [0.1, 0.12, 0.15, 0.2] } },
+        where: ["v * tau / 2 == round(v * tau / 2 * 10) / 10", "v * tau / 2 >= 15"],
+        answer: "v * tau / 2", unit: "m",
+        distractors: ["v * tau", "v / tau / 2", "v * tau / 4", "v * tau * 2"],
+        text: {
+          tr: "İnsan kulağı, ardışık iki sesi ancak aralarında en az {tau} saniye varsa ayrı ayrı algılayabilir. Bir tiyatro sahnesinde konuşan bir oyuncu, sesinin sahne arkasındaki sert duvardan yansımasını doğrudan sesten ayrı bir yankı olarak duyabilmek için duvardan en az kaç m uzakta olmalıdır? (Sesin havadaki sürati {v} m/s; oyuncunun kulağı ağzının hemen yanındadır.)",
+          en: "The human ear can perceive two successive sounds as separate only if they are at least {tau} seconds apart. How far from a hard wall must an actor speaking on stage be at the minimum to hear the reflection of the voice as a separate echo from the direct sound? (Speed of sound in air {v} m/s; the actor's ear is right next to the mouth.)",
+          de: "Das menschliche Ohr kann zwei aufeinanderfolgende Geräusche nur dann getrennt wahrnehmen, wenn mindestens {tau} Sekunden zwischen ihnen liegen. Wie weit muss ein auf der Bühne sprechender Schauspieler mindestens von einer harten Wand entfernt sein, um die Reflexion seiner Stimme als vom direkten Schall getrenntes Echo zu hören? (Schallgeschwindigkeit in Luft {v} m/s; das Ohr des Schauspielers ist direkt neben dem Mund.)",
+        },
+        steps: {
+          tr: ["Yankının doğrudan sesten ayrılabilmesi için ses gidiş–dönüşte en az t = {tau} s harcamalıdır.", "2d = υ · t → d = {v} · {tau} / 2 = {=v*tau/2:2} m. (Sık hatalar: ikiye bölmeyi unutmak; gidiş yolunu iki katına çıkarmak.)"],
+          en: ["For the echo to be separate from the direct sound, the round trip must take at least t = {tau} s.", "2d = υ · t → d = {v} · {tau} / 2 = {=v*tau/2:2} m. (Common mistakes: forgetting to halve; doubling the one-way path.)"],
+          de: ["Damit das Echo vom direkten Schall getrennt ist, muss der Hin- und Rückweg mindestens t = {tau} s dauern.", "2d = υ · t → d = {v} · {tau} / 2 = {=v*tau/2:2} m. (Häufige Fehler: das Halbieren vergessen; den einfachen Weg verdoppeln.)"],
+        },
       },
     ],
   });
