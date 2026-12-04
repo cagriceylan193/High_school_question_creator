@@ -64,33 +64,78 @@
       }, [[0, v.T0], [v.tK, TK]], [[0, v.T0], [v.tL, TL]]));
       return s;
     },
-    scenarios: [
-      {}, // 1: sıvılar
-      { // 2: mutfak sıvıları
-        text: T(
-          "Bir mutfak laboratuvarında kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan K ve L pişirme sıvıları, eşit güçteki özdeş iki ocak gözüyle ayrı ayrı ısıtılıyor. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir. Buna göre öz ısıların oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Isı kayıpları önemsizdir; sıvılar bu aralıkta hâl değiştirmiyor.)",
-          "In a kitchen lab, cooking liquids K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated separately by two identical hobs of equal power. Their temperature–time graphs are shown. What is the ratio of their specific heats, c<sub>K</sub> / c<sub>L</sub>? (Heat losses are negligible; the liquids do not change state in this range.)",
-          "In einem Küchenlabor werden die Kochflüssigkeiten K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt mit zwei baugleichen Herdplatten gleicher Leistung erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. Wie groß ist das Verhältnis der spezifischen Wärmekapazitäten c<sub>K</sub> / c<sub>L</sub>? (Wärmeverluste sind vernachlässigbar; die Flüssigkeiten ändern in diesem Bereich ihren Aggregatzustand nicht.)"),
-      },
-      { // 3: motor soğutma
-        text: T(
-          "Bir otomotiv laboratuvarında kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan K ve L soğutma sıvıları, eşit güçteki özdeş iki rezistansla ayrı ayrı ısıtılıyor. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir. Buna göre öz ısıların oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Isı kayıpları önemsizdir; sıvılar bu aralıkta hâl değiştirmiyor.)",
-          "In an automotive lab, coolant liquids K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated separately by two identical resistors of equal power. Their temperature–time graphs are shown. What is the ratio of their specific heats, c<sub>K</sub> / c<sub>L</sub>? (Heat losses are negligible; the liquids do not change state in this range.)",
-          "In einem Kfz-Labor werden die Kühlflüssigkeiten K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt mit zwei baugleichen Heizwiderständen gleicher Leistung erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. Wie groß ist das Verhältnis der spezifischen Wärmekapazitäten c<sub>K</sub> / c<sub>L</sub>? (Wärmeverluste sind vernachlässigbar; die Flüssigkeiten ändern in diesem Bereich ihren Aggregatzustand nicht.)"),
-      },
-      { // 4: kimya deneyi
-        text: T(
-          "Bir kimya deneyinde kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan K ve L çözeltileri, eşit güçteki özdeş iki ısıtıcı plakayla ayrı ayrı ısıtılıyor. Çözeltilerin sıcaklık–zaman grafikleri şekildeki gibidir. Buna göre öz ısıların oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Isı kayıpları önemsizdir; çözeltiler bu aralıkta hâl değiştirmiyor.)",
-          "In a chemistry experiment, solutions K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated separately on two identical hot plates of equal power. Their temperature–time graphs are shown. What is the ratio of their specific heats, c<sub>K</sub> / c<sub>L</sub>? (Heat losses are negligible; the solutions do not change state in this range.)",
-          "In einem Chemieexperiment werden die Lösungen K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt auf zwei baugleichen Heizplatten gleicher Leistung erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. Wie groß ist das Verhältnis der spezifischen Wärmekapazitäten c<sub>K</sub> / c<sub>L</sub>? (Wärmeverluste sind vernachlässigbar; die Lösungen ändern in diesem Bereich ihren Aggregatzustand nicht.)"),
-      },
-      { // 5: güneş enerjili sistem
-        text: T(
-          "Bir güneş enerjisi deneyinde kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan K ve L ısı taşıyıcı sıvıları, eşit güçteki özdeş iki lambayla ayrı ayrı ısıtılıyor. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir. Buna göre öz ısıların oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Isı kayıpları önemsizdir; sıvılar bu aralıkta hâl değiştirmiyor.)",
-          "In a solar-energy experiment, heat-transfer liquids K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated separately by two identical lamps of equal power. Their temperature–time graphs are shown. What is the ratio of their specific heats, c<sub>K</sub> / c<sub>L</sub>? (Heat losses are negligible; the liquids do not change state in this range.)",
-          "In einem Solarenergie-Versuch werden die Wärmeträgerflüssigkeiten K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt mit zwei baugleichen Lampen gleicher Leistung erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. Wie groß ist das Verhältnis der spezifischen Wärmekapazitäten c<sub>K</sub> / c<sub>L</sub>? (Wärmeverluste sind vernachlässigbar; die Flüssigkeiten ändern in diesem Bereich ihren Aggregatzustand nicht.)"),
-      },
-    ],
+    scenarios: (() => {
+      const BW = ["mK != mL", "dK != dL", "tK != tL", "r * 4 == round(r * 4)", "r >= 0.25", "r <= 4", "r != 1", "dK * tL != dL * tK"];
+      // Ortak çizim: solda iki kap (K ve L) + ısı kaynağı, sağda iki eğri (kurguya göre kap, kaynak ve başlık değişir)
+      const fig = (kap, kaynak, clsK, clsL, etL) => (v, f) => {
+        const s = f.svg(380, 230), TK = v.T0 + v.dK, TL = v.T0 + v.dL;
+        const lamp = kaynak === "lamba", dal = kaynak === "daldirma";
+        const ky = lamp ? 92 : 80, kw = 56;
+        for (const [x, c, et] of [[8, clsK, "K"], [76, clsL, etL || "L"]]) {
+          s.add(f.isiKap(x, ky, kw, 58, kap, { sivi: 0.6, cls: c, etiket: et, kapak: kap === "tencere" }));
+          if (lamp) s.add(f.isitici(x + 8, 28, kw - 16, "lamba")); else if (dal) s.add(f.isitici(x + 8, ky + 8, 16, "daldirma")); else s.add(f.isitici(x, ky + 62, kw, kaynak));
+        }
+        const ymax = Math.max(TK, TL) + 10;
+        s.add(f.isiEgri({
+          x: 200, y: 40, w: 110, h: 150, xmax: Math.max(v.tK, v.tL) + 1, ymin: 0, ymax,
+          xticks: [...new Set([v.tK, v.tL])], yticks: [...new Set([v.T0, TK, TL])], fx: (x) => f.n(x), fy: (y) => f.n(y),
+          xLabel: f.t({ tr: "t (dk)", en: "t (min)", de: "t (min)" }), yLabel: f.t({ tr: "Sıcaklık (°C)", en: "Temperature (°C)", de: "Temperatur (°C)" }),
+          curves: [{ pts: [[0, v.T0], [v.tK, TK]], label: "K", dy: -2 }, { pts: [[0, v.T0], [v.tL, TL]], cls: "track", label: "L", dx: -6, dy: -9, a: "end" }],
+        }));
+        return s;
+      };
+      return [
+        {}, // 1: iki sıvı, özdeş ısıtıcılar (ana şekil)
+        { // 2: mutfak, iki tencere + iki ocak
+          figure: fig("tencere", "ocak", "liq3", "liq2"),
+          text: {
+            tr: "Bir mutfakta iki özdeş ocağın üstünde iki tencere aynı güçle ısıtılıyor: birinde m<sub>K</sub> = {mK} g K sıvısı, diğerinde m<sub>L</sub> = {mL} g L sıvısı vardır. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir. Buna göre öz ısıların oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Isı kayıpları ve tencerelerin aldığı ısı önemsizdir; sıvılar hâl değiştirmiyor.)",
+            en: "In a kitchen, two pots on two identical hobs are heated with the same power: one holds m<sub>K</sub> = {mK} g of liquid K, the other m<sub>L</sub> = {mL} g of liquid L. Their temperature–time graphs are shown. What is the ratio of the specific heats, c<sub>K</sub> / c<sub>L</sub>? (Heat losses and the heat absorbed by the pots are negligible; the liquids do not change state.)",
+            de: "In einer Küche werden zwei Töpfe auf zwei baugleichen Herdplatten gleich stark erhitzt: Der eine enthält m<sub>K</sub> = {mK} g Flüssigkeit K, der andere m<sub>L</sub> = {mL} g Flüssigkeit L. Die Temperatur-Zeit-Diagramme sind abgebildet. Wie groß ist das Verhältnis der spezifischen Wärmekapazitäten c<sub>K</sub> / c<sub>L</sub>? (Wärmeverluste und die von den Töpfen aufgenommene Wärme sind vernachlässigbar; die Flüssigkeiten ändern ihren Aggregatzustand nicht.)",
+          },
+        },
+        { // 3: L sıvısı su: K'nin öz ısısı sorulur (model değişir)
+          answer: "r", unit: "cal/g·°C", decimals: 2,
+          distractors: ["1 / r", "(mL * dL) / (mK * dK)", "(tK * dL) / (tL * dK)", "(tK * mK * dL) / (tL * mL * dK)"],
+          figure: fig("beher", "plaka", "liq3", "liq", "L (su)"),
+          text: {
+            tr: "Bir kimya deneyinde iki özdeş ısıtıcı plaka, ayrı beherlerde m<sub>K</sub> = {mK} g K sıvısını ve m<sub>L</sub> = {mL} g suyu (L) aynı güçle ısıtıyor. Sıcaklık–zaman grafikleri şekildeki gibidir. K sıvısının öz ısısı kaç cal/g·°C'dır? (c<sub>su</sub> = 1 cal/g·°C; ısı kayıpları önemsizdir, sıvılar hâl değiştirmiyor.)",
+            en: "In a chemistry experiment, two identical hot plates heat m<sub>K</sub> = {mK} g of liquid K and m<sub>L</sub> = {mL} g of water (L) in separate beakers with the same power. The temperature–time graphs are shown. What is the specific heat of liquid K in cal/g·°C? (c<sub>water</sub> = 1 cal/g·°C; heat losses are negligible, the liquids do not change state.)",
+            de: "In einem Chemieversuch erwärmen zwei baugleiche Heizplatten in getrennten Bechergläsern m<sub>K</sub> = {mK} g Flüssigkeit K und m<sub>L</sub> = {mL} g Wasser (L) mit gleicher Leistung. Die Temperatur-Zeit-Diagramme sind abgebildet. Wie groß ist die spezifische Wärmekapazität der Flüssigkeit K in cal/g·°C? (c<sub>Wasser</sub> = 1 cal/g·°C; Wärmeverluste sind vernachlässigbar, die Flüssigkeiten ändern ihren Aggregatzustand nicht.)",
+          },
+          steps: {
+            tr: ["L sıvısı sudur (c = 1 cal/g·°C). Grafikten L: {mL} g su {tL} dk sürede {dL} °C ısınıyor.", "Isıtıcı gücü: P = m · c · ΔT / t = {mL} · 1 · {dL} / {tL} = {=mL*dL/tL:2} cal/dk (iki ısıtıcı özdeş).", "K sıvısı: {tK} dk sürede {dK} °C ısınıyor. c<sub>K</sub> = P · t / (m · ΔT) = {=mL*dL/tL:2} · {tK} / ({mK} · {dK}) = {r:2} cal/g·°C."],
+            en: ["Liquid L is water (c = 1 cal/g·°C). From the graph, {mL} g of water warms by {dL} °C in {tL} min.", "Heater power: P = m · c · ΔT / t = {mL} · 1 · {dL} / {tL} = {=mL*dL/tL:2} cal/min (the two heaters are identical).", "Liquid K warms by {dK} °C in {tK} min. c<sub>K</sub> = P · t / (m · ΔT) = {=mL*dL/tL:2} · {tK} / ({mK} · {dK}) = {r:2} cal/g·°C."],
+            de: ["Flüssigkeit L ist Wasser (c = 1 cal/g·°C). Laut Diagramm erwärmen sich {mL} g Wasser in {tL} min um {dL} °C.", "Heizleistung: P = m · c · ΔT / t = {mL} · 1 · {dL} / {tL} = {=mL*dL/tL:2} cal/min (die beiden Heizungen sind baugleich).", "Flüssigkeit K erwärmt sich in {tK} min um {dK} °C. c<sub>K</sub> = P · t / (m · ΔT) = {=mL*dL/tL:2} · {tK} / ({mK} · {dK}) = {r:2} cal/g·°C."],
+          },
+        },
+        { // 4: güneş deneyi, iki lamba (aynı model)
+          figure: fig("fincan", "lamba", "liq2", "liq3"),
+          text: {
+            tr: "Bir güneş enerjisi deneyinde özdeş iki lambanın altına birer kap konuyor: birinde m<sub>K</sub> = {mK} g K, diğerinde m<sub>L</sub> = {mL} g L ısı taşıyıcı sıvısı vardır. Lambalar kaplara eşit güçte ısı aktarıyor. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir. Buna göre c<sub>K</sub> / c<sub>L</sub> oranı kaçtır? (Isı kayıpları önemsizdir; sıvılar hâl değiştirmiyor.)",
+            en: "In a solar-energy experiment, a container is placed under each of two identical lamps: one holds m<sub>K</sub> = {mK} g of heat-transfer liquid K, the other m<sub>L</sub> = {mL} g of liquid L. The lamps pass the same power to the containers. The temperature–time graphs of the liquids are shown. What is the ratio c<sub>K</sub> / c<sub>L</sub>? (Heat losses are negligible; the liquids do not change state.)",
+            de: "In einem Solarenergie-Versuch steht unter zwei baugleichen Lampen je ein Gefäß: das eine mit m<sub>K</sub> = {mK} g Wärmeträgerflüssigkeit K, das andere mit m<sub>L</sub> = {mL} g Flüssigkeit L. Die Lampen übertragen gleich viel Leistung auf die Gefäße. Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub>? (Wärmeverluste sind vernachlässigbar; die Flüssigkeiten ändern ihren Aggregatzustand nicht.)",
+          },
+        },
+        { // 5: K'nin ısıtıcısı n kat güçlü (model değişir)
+          vars: { mK: { values: [100, 200, 300] }, mL: { values: [100, 200, 300] }, tK: { values: [2, 3, 4, 6] }, tL: { values: [2, 3, 4, 6] }, dK: { values: [20, 30, 40, 60] }, dL: { values: [20, 30, 40, 60] }, T0: { values: [10, 20] }, n: { values: [2, 3] }, r: "(tK * mL * dL) / (tL * mK * dK)" },
+          where: [...BW, "n * r <= 8", "n * r != 1"],
+          answer: "n * r", decimals: 2, unit: "",
+          distractors: ["r", "r / n", "n * n * r", "n / r"],
+          figure: fig("beher", "daldirma", "liq3", "liq2"),
+          text: {
+            tr: "Bir laboratuvarda ayrı iki beherde m<sub>K</sub> = {mK} g K sıvısı ve m<sub>L</sub> = {mL} g L sıvısı, birer daldırma ısıtıcıyla ısıtılıyor. K'yi ısıtan ısıtıcının gücü, L'yi ısıtanın {n} katıdır. Sıcaklık–zaman grafikleri şekildeki gibidir. Buna göre c<sub>K</sub> / c<sub>L</sub> oranı kaçtır? (Isıtıcıların verdiği ısının tamamı sıvılara geçer; sıvılar hâl değiştirmiyor.)",
+            en: "In a laboratory, m<sub>K</sub> = {mK} g of liquid K and m<sub>L</sub> = {mL} g of liquid L in two separate beakers are heated by immersion heaters. The heater in K has {n} times the power of the heater in L. The temperature–time graphs are shown. What is the ratio c<sub>K</sub> / c<sub>L</sub>? (All the heat from the heaters goes into the liquids; the liquids do not change state.)",
+            de: "In einem Labor werden in zwei getrennten Bechergläsern m<sub>K</sub> = {mK} g Flüssigkeit K und m<sub>L</sub> = {mL} g Flüssigkeit L mit Tauchsiedern erwärmt. Der Tauchsieder in K hat die {n}-fache Leistung des Tauchsieders in L. Die Temperatur-Zeit-Diagramme sind abgebildet. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub>? (Die gesamte Wärme der Tauchsieder geht in die Flüssigkeiten; die Flüssigkeiten ändern ihren Aggregatzustand nicht.)",
+          },
+          steps: {
+            tr: ["Ayrı ısıtıcılar: P<sub>K</sub> = {n} · P<sub>L</sub>. Grafikten K: {tK} dk'da {dK} °C, L: {tL} dk'da {dL} °C.", "c = P · t / (m · ΔT) olduğundan c<sub>K</sub> = {n} · P<sub>L</sub> · {tK} / ({mK} · {dK}),  c<sub>L</sub> = P<sub>L</sub> · {tL} / ({mL} · {dL}).", "c<sub>K</sub> / c<sub>L</sub> = {n} · ({tK} · {mL} · {dL}) / ({tL} · {mK} · {dK}) = {n} · {r:2} = {=n*r:2}. (Sık hata: güç oranını katmamak.)"],
+            en: ["The heaters differ: P<sub>K</sub> = {n} · P<sub>L</sub>. From the graph, K: {dK} °C in {tK} min, L: {dL} °C in {tL} min.", "Since c = P · t / (m · ΔT): c<sub>K</sub> = {n} · P<sub>L</sub> · {tK} / ({mK} · {dK}),  c<sub>L</sub> = P<sub>L</sub> · {tL} / ({mL} · {dL}).", "c<sub>K</sub> / c<sub>L</sub> = {n} · ({tK} · {mL} · {dL}) / ({tL} · {mK} · {dK}) = {n} · {r:2} = {=n*r:2}. (Common mistake: leaving out the power ratio.)"],
+            de: ["Die Heizungen unterscheiden sich: P<sub>K</sub> = {n} · P<sub>L</sub>. Laut Diagramm K: {dK} °C in {tK} min, L: {dL} °C in {tL} min.", "Mit c = P · t / (m · ΔT): c<sub>K</sub> = {n} · P<sub>L</sub> · {tK} / ({mK} · {dK}),  c<sub>L</sub> = P<sub>L</sub> · {tL} / ({mL} · {dL}).", "c<sub>K</sub> / c<sub>L</sub> = {n} · ({tK} · {mL} · {dL}) / ({tL} · {mK} · {dK}) = {n} · {r:2} = {=n*r:2}. (Häufiger Fehler: das Leistungsverhältnis weglassen.)"],
+          },
+        },
+      ];
+    })(),
   });
 
   // ---------- 2) Sıcaklık–ısı grafiğinden başka kütle için gereken ısı ----------
@@ -125,7 +170,7 @@
     figure: (v, f) => {
       const s = f.svg(340, 220);
       s.add(f.graph({
-        x: 60, y: 28, w: 205, h: 150, xmax: v.Q3 + 1, ymin: v.T0 - 10, ymax: v.T3 + 10,
+        x: 60, y: 28, w: 205, h: 150, xmax: v.Q3 + 1, ymin: v.T0 < 0 ? v.T0 - 10 : 0, ymax: v.T3 + 10,
         xticks: [v.Q1, v.Q2, v.Q3], yticks: [v.T0, v.Te, v.T3],
         fx: (x) => f.n(x), fy: (y) => f.n(y),
         xLabel: f.t({ tr: "Q (kJ)", en: "Q (kJ)", de: "Q (kJ)" }), yLabel: TLabel(f),
@@ -133,33 +178,62 @@
       }));
       return s;
     },
-    scenarios: [
-      {}, // 1: saf katı
-      { // 2: parafin
-        text: T(
-          "Kütlesi {m} g olan saf bir parafin parçasına verilen ısıya bağlı sıcaklık grafiği şekildeki gibidir. Aynı parafinden alınan M = {M} g kütleli katı bir parça {T0} °C sıcaklıktan başlayarak {if:ph == 1|kütlesinin {if:fr == 0.5|yarısı|{if:fr == 0.25|dörtte biri|dörtte üçü}} eriyinceye kadar|{Tx} °C sıcaklığa kadar} ısıtılırsa kaç kJ ısı gerekir? (Isı kayıpları önemsizdir.)",
-          "The graph shows the temperature of a {m} g piece of pure paraffin against the heat supplied to it. A solid piece of the same paraffin with mass M = {M} g, initially at {T0} °C, is heated {if:ph == 1|until {if:fr == 0.5|half|{if:fr == 0.25|one quarter|three quarters}} of its mass has melted|to {Tx} °C}. How much heat, in kJ, is needed? (Heat losses are negligible.)",
-          "Das Diagramm zeigt die Temperatur eines {m} g schweren Stücks reinen Paraffins in Abhängigkeit von der zugeführten Wärme. Ein festes Stück desselben Paraffins mit der Masse M = {M} g und der Anfangstemperatur {T0} °C wird erwärmt, {if:ph == 1|bis {if:fr == 0.5|die Hälfte|{if:fr == 0.25|ein Viertel|drei Viertel}} seiner Masse geschmolzen ist|bis es {Tx} °C erreicht}. Wie viel Wärme in kJ ist dafür nötig? (Wärmeverluste sind vernachlässigbar.)"),
-      },
-      { // 3: metal külçe
-        text: T(
-          "Bir dökümhanede kütlesi {m} g olan saf bir metal numunesine verilen ısıya bağlı sıcaklık grafiği şekildeki gibidir. Aynı metalden alınan M = {M} g kütleli katı bir külçe {T0} °C sıcaklıktan başlayarak {if:ph == 1|kütlesinin {if:fr == 0.5|yarısı|{if:fr == 0.25|dörtte biri|dörtte üçü}} eriyinceye kadar|{Tx} °C sıcaklığa kadar} ısıtılırsa kaç kJ ısı gerekir? (Isı kayıpları önemsizdir.)",
-          "In a foundry, the graph shows the temperature of a {m} g sample of a pure metal against the heat supplied to it. A solid ingot of the same metal with mass M = {M} g, initially at {T0} °C, is heated {if:ph == 1|until {if:fr == 0.5|half|{if:fr == 0.25|one quarter|three quarters}} of its mass has melted|to {Tx} °C}. How much heat, in kJ, is needed? (Heat losses are negligible.)",
-          "In einer Gießerei zeigt das Diagramm die Temperatur einer {m} g schweren Probe eines reinen Metalls in Abhängigkeit von der zugeführten Wärme. Ein fester Barren desselben Metalls mit der Masse M = {M} g und der Anfangstemperatur {T0} °C wird erwärmt, {if:ph == 1|bis {if:fr == 0.5|die Hälfte|{if:fr == 0.25|ein Viertel|drei Viertel}} seiner Masse geschmolzen ist|bis er {Tx} °C erreicht}. Wie viel Wärme in kJ ist dafür nötig? (Wärmeverluste sind vernachlässigbar.)"),
-      },
-      { // 4: çikolata / kakao yağı
-        text: T(
-          "Bir çikolata atölyesinde kütlesi {m} g olan saf bir kakao yağı parçasına verilen ısıya bağlı sıcaklık grafiği şekildeki gibidir. Aynı yağdan alınan M = {M} g kütleli katı bir blok {T0} °C sıcaklıktan başlayarak {if:ph == 1|kütlesinin {if:fr == 0.5|yarısı|{if:fr == 0.25|dörtte biri|dörtte üçü}} eriyinceye kadar|{Tx} °C sıcaklığa kadar} ısıtılırsa kaç kJ ısı gerekir? (Isı kayıpları önemsizdir.)",
-          "In a chocolate workshop, the graph shows the temperature of a {m} g piece of pure cocoa butter against the heat supplied to it. A solid block of the same butter with mass M = {M} g, initially at {T0} °C, is heated {if:ph == 1|until {if:fr == 0.5|half|{if:fr == 0.25|one quarter|three quarters}} of its mass has melted|to {Tx} °C}. How much heat, in kJ, is needed? (Heat losses are negligible.)",
-          "In einer Schokoladenwerkstatt zeigt das Diagramm die Temperatur eines {m} g schweren Stücks reiner Kakaobutter in Abhängigkeit von der zugeführten Wärme. Ein fester Block derselben Butter mit der Masse M = {M} g und der Anfangstemperatur {T0} °C wird erwärmt, {if:ph == 1|bis {if:fr == 0.5|die Hälfte|{if:fr == 0.25|ein Viertel|drei Viertel}} seiner Masse geschmolzen ist|bis er {Tx} °C erreicht}. Wie viel Wärme in kJ ist dafür nötig? (Wärmeverluste sind vernachlässigbar.)"),
-      },
-      { // 5: laboratuvar numunesi
-        text: T(
-          "Bir malzeme laboratuvarında kütlesi {m} g olan bilinmeyen saf bir katı numuneye verilen ısıya bağlı sıcaklık grafiği şekildeki gibidir. Aynı maddeden alınan M = {M} g kütleli katı bir numune {T0} °C sıcaklıktan başlayarak {if:ph == 1|kütlesinin {if:fr == 0.5|yarısı|{if:fr == 0.25|dörtte biri|dörtte üçü}} eriyinceye kadar|{Tx} °C sıcaklığa kadar} ısıtılırsa kaç kJ ısı gerekir? (Isı kayıpları önemsizdir.)",
-          "In a materials lab, the graph shows the temperature of a {m} g sample of an unknown pure solid against the heat supplied to it. A solid specimen of the same substance with mass M = {M} g, initially at {T0} °C, is heated {if:ph == 1|until {if:fr == 0.5|half|{if:fr == 0.25|one quarter|three quarters}} of its mass has melted|to {Tx} °C}. How much heat, in kJ, is needed? (Heat losses are negligible.)",
-          "In einem Materiallabor zeigt das Diagramm die Temperatur einer {m} g schweren Probe eines unbekannten reinen Feststoffs in Abhängigkeit von der zugeführten Wärme. Eine feste Probe desselben Stoffes mit der Masse M = {M} g und der Anfangstemperatur {T0} °C wird erwärmt, {if:ph == 1|bis {if:fr == 0.5|die Hälfte|{if:fr == 0.25|ein Viertel|drei Viertel}} seiner Masse geschmolzen ist|bis sie {Tx} °C erreicht}. Wie viel Wärme in kJ ist dafür nötig? (Wärmeverluste sind vernachlässigbar.)"),
-      },
-    ],
+    scenarios: (() => {
+      const V = (o) => ({ m: { values: [200, 400] }, n: { values: [0.5, 1.5, 2, 3] }, M: "n * m", Q1: { values: [2, 3, 4] }, dQ2: { values: [4, 6, 8] }, dQ3: { values: [4, 8, 12] }, Q2: "Q1 + dQ2", Q3: "Q2 + dQ3", T0: { values: [-30, -20, -10] }, Te: { values: [20, 30, 40, 50] }, dT3: { values: [40, 60, 80] }, T3: "Te + dT3", ph: { values: [0, 1, 2] }, fr: { values: [0.25, 0.5, 0.75] }, Tx: "if(ph == 0, T0 + fr * (Te - T0), if(ph == 1, Te, Te + fr * dT3))", Qm: "if(ph == 0, fr * Q1, if(ph == 1, Q1 + fr * dQ2, Q2 + fr * dQ3))", Qx: "n * Qm", ...o });
+      // hedefin nerede olduğu: erimenin kesri ya da hedef sıcaklık
+      const H = {
+        tr: "{if:ph == 1|kütlesinin {if:fr == 0.5|yarısı|{if:fr == 0.25|dörtte biri|dörtte üçü}} eriyinceye kadar|{Tx} °C sıcaklığa kadar}",
+        en: "{if:ph == 1|until {if:fr == 0.5|half|{if:fr == 0.25|one quarter|three quarters}} of its mass has melted|to {Tx} °C}",
+        de: "{if:ph == 1|bis {if:fr == 0.5|die Hälfte|{if:fr == 0.25|ein Viertel|drei Viertel}} seiner Masse geschmolzen ist|bis es {Tx} °C erreicht}",
+      };
+      // Çizim: solda numune + ısı kaynağı, sağda T–Q eğrisi (başlıkta madde ve kütle)
+      const fig = (ad, kap, kapO, kaynak, kaynakEt) => (v, f) => f.isiSahne({
+        kap, kapO: { ...kapO, etiket: f.n(v.m) + " g" }, kaynak, kaynakEt: kaynakEt && f.t(kaynakEt),
+        baslik: f.t(ad), xmax: v.Q3 + 1, ymin: v.T0 < 0 ? v.T0 - 10 : 0, ymax: v.T3 + 10,
+        xticks: [v.Q1, v.Q2, v.Q3], yticks: [v.T0, v.Te, v.T3].filter((x) => x !== 0), fx: (x) => f.n(x), fy: (y) => f.n(y),
+        xLabel: "Q (kJ)", yLabel: f.t({ tr: "Sıcaklık (°C)", en: "Temperature (°C)", de: "Temperatur (°C)" }),
+        curves: [{ pts: [[0, v.T0], [v.Q1, v.Te], [v.Q2, v.Te], [v.Q3, v.T3]] }],
+      });
+      return [
+        {}, // 1: saf katı (ana şekil)
+        { // 2: parafin, test tüpü + ısıtma plakası
+          vars: V({ T0: { values: [15, 20, 25] }, Te: { values: [52, 55, 58] }, dT3: { values: [20, 40, 60] } }),
+          figure: fig({ tr: "Parafin", en: "Paraffin", de: "Paraffin" }, "tup", { sivi: 0.55, cls: "liq3" }, "plaka", { tr: "ısıtma plakası", en: "hot plate", de: "Heizplatte" }),
+          text: {
+            tr: `Bir test tüpündeki {m} g saf parafinin, ısıtma plakasından aldığı ısıya göre sıcaklık değişimi şekilde verilmiştir. Aynı parafinden alınan M = {M} g kütleli katı bir parça {T0} °C'den başlayarak ${H.tr} ısıtılmak isteniyor. Gereken ısı kaç kJ'dür? (Isı kayıpları önemsizdir.)`,
+            en: `The figure shows how the temperature of {m} g of pure paraffin in a test tube changes with the heat it takes from a hot plate. A solid piece of the same paraffin with mass M = {M} g, starting at {T0} °C, is to be heated ${H.en}. How much heat in kJ is required? (Heat losses are negligible.)`,
+            de: `Die Abbildung zeigt, wie sich die Temperatur von {m} g reinem Paraffin in einem Reagenzglas mit der von einer Heizplatte aufgenommenen Wärme ändert. Ein festes Stück desselben Paraffins mit der Masse M = {M} g soll, von {T0} °C ausgehend, erwärmt werden, ${H.de}. Wie viel Wärme in kJ ist dafür nötig? (Wärmeverluste sind vernachlässigbar.)`,
+          },
+        },
+        { // 3: kalay külçe, dökümhane ocağı
+          vars: V({ T0: { values: [20, 24, 28] }, Te: { values: [232] }, dT3: { values: [40, 60, 80] } }),
+          figure: fig({ tr: "Kalay", en: "Tin", de: "Zinn" }, "blok", { cls: "obj" }, "ocak", { tr: "döküm ocağı", en: "casting furnace", de: "Gießofen" }),
+          text: {
+            tr: `Bir dökümhanede kütlesi {m} g olan kalay külçesine verilen ısıya karşılık sıcaklığın nasıl değiştiği şekilde görülmektedir. Aynı kalaydan dökülmüş M = {M} g kütleli bir külçe {T0} °C'den başlayarak ${H.tr} ısıtılıyor. Külçeye verilmesi gereken ısı kaç kJ'dür? (Isı kayıpları önemsizdir.)`,
+            en: `The figure shows how the temperature of a {m} g tin ingot in a foundry changes with the heat supplied to it. An ingot of the same tin with mass M = {M} g, starting at {T0} °C, is heated ${H.en}. How much heat in kJ must be supplied to the ingot? (Heat losses are negligible.)`,
+            de: `Die Abbildung zeigt, wie sich die Temperatur eines {m} g schweren Zinnbarrens in einer Gießerei mit der zugeführten Wärme ändert. Ein Barren aus demselben Zinn mit der Masse M = {M} g wird, von {T0} °C ausgehend, erwärmt, ${H.de}. Wie viel Wärme in kJ muss dem Barren zugeführt werden? (Wärmeverluste sind vernachlässigbar.)`,
+          },
+        },
+        { // 4: kakao yağı, benmari
+          vars: V({ T0: { values: [10, 14, 18] }, Te: { values: [34] }, dT3: { values: [16, 24, 32] } }),
+          figure: fig({ tr: "Kakao yağı", en: "Cocoa butter", de: "Kakaobutter" }, "fincan", { sivi: 0.5, cls: "liq2" }, "plaka", { tr: "benmari", en: "double boiler", de: "Wasserbad" }),
+          text: {
+            tr: `Bir çikolata atölyesinde benmaride bekleyen {m} g kakao yağının aldığı ısıya göre sıcaklık değişimi şekildeki gibidir. Aynı yağdan alınan M = {M} g kütleli katı bir parça {T0} °C'den başlayarak ${H.tr} ısıtılırsa benmarinin vermesi gereken ısı kaç kJ olur? (Isı kayıpları önemsizdir.)`,
+            en: `In a chocolate workshop, {m} g of cocoa butter sits in a double boiler; its temperature against the heat it absorbs is shown. A solid piece of the same butter with mass M = {M} g, starting at {T0} °C, is heated ${H.en}. How many kJ must the double boiler supply? (Heat losses are negligible.)`,
+            de: `In einer Schokoladenmanufaktur steht {m} g Kakaobutter im Wasserbad; ihre Temperatur in Abhängigkeit von der aufgenommenen Wärme ist abgebildet. Ein festes Stück derselben Butter mit der Masse M = {M} g wird, von {T0} °C ausgehend, erwärmt, ${H.de}. Wie viel kJ muss das Wasserbad dafür liefern? (Wärmeverluste sind vernachlässigbar.)`,
+          },
+        },
+        { // 5: buz, yalıtılmış kap + daldırma ısıtıcı
+          vars: V({ T0: { values: [-30, -20, -10] }, Te: { values: [0] }, dT3: { values: [40, 60, 80] } }),
+          figure: fig({ tr: "Buz", en: "Ice", de: "Eis" }, "kalorimetre", { sivi: 0.12, buz: 4, termo: true, kapak: true }, "daldirma", { tr: "daldırma ısıtıcı", en: "immersion heater", de: "Tauchsieder" }),
+          text: {
+            tr: `Yalıtılmış bir kaba konan {m} g saf buzun, daldırma ısıtıcıdan aldığı ısıya bağlı sıcaklık grafiği şekilde verilmiştir. Aynı buzdan alınan M = {M} g kütleli bir parça {T0} °C'den başlayarak ${H.tr} ısıtılırsa kaç kJ ısı gerekir? (Isı kayıpları önemsizdir.)`,
+            en: `The figure gives the temperature of {m} g of pure ice in an insulated container against the heat it receives from an immersion heater. A piece of the same ice with mass M = {M} g, starting at {T0} °C, is heated ${H.en}. How many kJ of heat are needed? (Heat losses are negligible.)`,
+            de: `Die Abbildung zeigt die Temperatur von {m} g reinem Eis in einem isolierten Gefäß in Abhängigkeit von der Wärme, die es von einem Tauchsieder erhält. Ein Stück desselben Eises mit der Masse M = {M} g wird, von {T0} °C ausgehend, erwärmt, ${H.de}. Wie viel kJ Wärme sind dafür nötig? (Wärmeverluste sind vernachlässigbar.)`,
+          },
+        },
+      ];
+    })(),
   });
 
   // ---------- 3) İki katının grafiklerini karşılaştırma (yargı) ----------

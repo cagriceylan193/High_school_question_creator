@@ -864,7 +864,9 @@ const SOLVERS = {
   "fiz12-tork-siralama": { order: (s) => { const t = (F, d, sn) => F * (d / 100) * Math.sin(((sn === 1 ? 90 : 30) * Math.PI) / 180); return { K: t(s.FK, s.dK, s.sK), L: t(s.FL, s.dL, s.sL), M: t(s.FM, s.dM, s.sM) }; } },
   // --- ısı grafikleri (fizik-isi-grafik.js): eğim, düz bölge, iki madde karşılaştırma ---
   "fiz9-isi-grafik-ozisi-oran": (s) => {
-    const P = 1; // özdeş ısıtıcı: Q = P·t, c = Q / (m·ΔT)
+    const P = 1, k = s.kurgu || 1; // özdeş ısıtıcı: Q = P·t, c = Q / (m·ΔT)
+    if (k === 3) { const Pw = (s.mL * 1 * s.dL) / s.tL; return (Pw * s.tK) / (s.mK * s.dK); }  // L = su (c = 1): önce ısıtıcı gücü
+    if (k === 5) return (s.n * s.tK * s.mL * s.dL) / (s.tL * s.mK * s.dK);                     // K'nin ısıtıcısı n kat güçlü
     const cK = (P * s.tK) / (s.mK * s.dK), cL = (P * s.tL) / (s.mL * s.dL);
     return cK / cL;
   },
