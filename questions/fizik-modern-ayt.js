@@ -39,9 +39,9 @@
     answer: "L2", decimals: 2, unit: "pm",
     distractors: ["d1", "d2", "d3", "d4"],
     text: T(
-      "Dalga boyu {lam} pm olan bir X-ışını fotonu, durgun bir serbest elektronla etkileşip geliş doğrultusuyla {th}° açı yapacak biçimde saçılıyor. Buna göre saçılan fotonun dalga boyu kaç pm'dir? (Elektronun Compton dalga boyu h / (m<sub>e</sub>·c) = 2,4 pm; cos 37° = 0,8; cos 53° = 0,6.)",
-      "An X-ray photon with a wavelength of {lam} pm interacts with a free electron at rest and is scattered at an angle of {th}° to its original direction. What is the wavelength of the scattered photon, in pm? (Compton wavelength of the electron h / (m<sub>e</sub>·c) = 2.4 pm; cos 37° = 0.8; cos 53° = 0.6.)",
-      "Ein Röntgenphoton der Wellenlänge {lam} pm wechselwirkt mit einem ruhenden freien Elektron und wird unter einem Winkel von {th}° zu seiner ursprünglichen Richtung gestreut. Welche Wellenlänge in pm hat das gestreute Photon? (Compton-Wellenlänge des Elektrons h / (m<sub>e</sub>·c) = 2,4 pm; cos 37° = 0,8; cos 53° = 0,6.)",
+      "Dalga boyu {lam} pm olan bir X-ışını fotonu, durgun bir serbest elektronla etkileşip geliş doğrultusuyla {th}° açı yapacak biçimde saçılıyor. Buna göre saçılan fotonun dalga boyu kaç pm'dir? (Elektronun Compton dalga boyu h / (m<sub>e</sub>·c) = 2,4 pm; cos {th}° = {cs:1}.)",
+      "An X-ray photon with a wavelength of {lam} pm interacts with a free electron at rest and is scattered at an angle of {th}° to its original direction. What is the wavelength of the scattered photon, in pm? (Compton wavelength of the electron h / (m<sub>e</sub>·c) = 2.4 pm; cos {th}° = {cs:1}.)",
+      "Ein Röntgenphoton der Wellenlänge {lam} pm wechselwirkt mit einem ruhenden freien Elektron und wird unter einem Winkel von {th}° zu seiner ursprünglichen Richtung gestreut. Welche Wellenlänge in pm hat das gestreute Photon? (Compton-Wellenlänge des Elektrons h / (m<sub>e</sub>·c) = 2,4 pm; cos {th}° = {cs:1}.)",
     ),
   });
 
