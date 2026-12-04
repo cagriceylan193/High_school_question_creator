@@ -43,30 +43,85 @@
       "Ein Seismograf an einer Erdbebenstation zeichnet die S-Wellen eines Bebens {dt} Sekunden nach dessen P-Wellen auf. Wie weit (in km) ist der Entstehungsort des Bebens von der Station entfernt, wenn die P-Wellen in der Erdkruste dieser Region {vP} km/s und die S-Wellen {vS} km/s schnell sind? (Beide Wellen starteten gleichzeitig am selben Punkt und liefen auf demselben Weg mit konstanter Geschwindigkeit.)",
     ),
     scenarios: [
-      {}, // 1: deprem istasyonu
-      { // 2: maden patlatması
+      {}, // 1: deprem istasyonu (P ve S dalgası, yer kabuğu)
+      { // 2: şimşek ve gök gürültüsü, sıcaklığa bağlı ses sürati (ışık anlık)
+        vars: {
+          T: { values: [5, 10, 15, 20, 25, 30] }, dt: { min: 2, max: 15 },
+          vs: "331 + 0.6 * T", d: "vs * dt",
+          d1: "331 * dt", d2: "(331 + T) * dt", d3: "vs * dt / 2", d4: "vs * dt / 1000",
+        },
+        where: [isInt("d", 0), "d >= 700", "d <= 4500", ...distinct(["d", "d1", "d2", "d3", "d4"], 0)],
+        answer: "d", decimals: 0, unit: "m",
+        distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "Bir maden ocağında yapılan kontrollü patlatmanın P dalgalarını kaydeden bir sismograf, aynı patlatmanın S dalgalarını {dt} saniye sonra kaydediyor. Bölgede P dalgalarının kayaçtaki sürati {vP} km/s, S dalgalarınınki {vS} km/s ise patlatma noktası sismografa kaç km uzaktadır? (İki dalga aynı anda, aynı noktadan çıkmış ve aynı yolu sabit süratle izlemiştir.)",
-          "A seismograph records the P waves of a controlled blast in a mine and the S waves of the same blast {dt} seconds later. If the speed of P waves in the rock here is {vP} km/s and that of S waves is {vS} km/s, how far from the seismograph, in km, is the blast? (Both waves left the same point at the same moment and travelled along the same path at constant speed.)",
-          "Ein Seismograf zeichnet die P-Wellen einer kontrollierten Sprengung in einem Bergwerk auf und {dt} Sekunden später deren S-Wellen. Wie weit (in km) ist die Sprengstelle entfernt, wenn P-Wellen im Gestein {vP} km/s und S-Wellen {vS} km/s schnell sind? (Beide Wellen starteten gleichzeitig am selben Punkt und liefen auf demselben Weg mit konstanter Geschwindigkeit.)"),
+          "Tarlada çalışan bir çiftçi, uzakta bir şimşek çaktığını görüyor ve gök gürültüsünü {dt} saniye sonra duyuyor. Hava sıcaklığı {T} °C'dir ve sesin havadaki sürati υ = 331 + 0,6 · T (m/s) bağıntısıyla bulunur (T, °C cinsinden). Şimşeğin ışığının çiftçiye ulaşma süresi ihmal edilirse şimşek çiftçiden kaç m uzakta çakmıştır?",
+          "A farmer working in a field sees lightning flash far away and hears the thunder {dt} seconds later. The air temperature is {T} °C, and the speed of sound in air is given by υ = 331 + 0.6 · T (m/s), with T in °C. If the time light takes to reach the farmer is neglected, how far from the farmer, in m, did the lightning strike?",
+          "Ein Landwirt auf dem Feld sieht in der Ferne einen Blitz und hört den Donner {dt} Sekunden später. Die Lufttemperatur beträgt {T} °C; die Schallgeschwindigkeit in Luft ergibt sich aus υ = 331 + 0,6 · T (m/s), T in °C. Wie weit (in m) vom Landwirt entfernt hat der Blitz eingeschlagen, wenn die Laufzeit des Lichts vernachlässigt wird?",
+        ),
+        steps: {
+          tr: ["Işığın varış süresi ihmal edilir; Δt = {dt} s ses dalgasının şimşekten çiftçiye yolculuk süresidir.", "Sesin sürati: υ = 331 + 0,6 · {T} = {vs} m/s.", "d = υ · Δt = {vs} · {dt} = {d} m. (Sık hatalar: sıcaklığı hiç kullanmamak; yolu ikiye bölmek; sonucu km bırakmak.)"],
+          en: ["The light's travel time is neglected; Δt = {dt} s is the time the sound takes to travel from the flash to the farmer.", "Speed of sound: υ = 331 + 0.6 · {T} = {vs} m/s.", "d = υ · Δt = {vs} · {dt} = {d} m. (Common mistakes: ignoring the temperature; halving the distance; leaving the result in km.)"],
+          de: ["Die Laufzeit des Lichts wird vernachlässigt; Δt = {dt} s ist die Zeit, die der Schall vom Blitz zum Landwirt braucht.", "Schallgeschwindigkeit: υ = 331 + 0,6 · {T} = {vs} m/s.", "d = υ · Δt = {vs} · {dt} = {d} m. (Häufige Fehler: die Temperatur ignorieren; die Strecke halbieren; das Ergebnis in km stehen lassen.)"],
+        },
       },
-      { // 3: deniz tabanı depremi
+      { // 3: tsunami dalgası, derin su hızı √(g h)
+        vars: {
+          q: { values: [12, 14, 15, 16, 18, 20] }, D: { values: [900, 1080, 1350, 1440, 1800, 2160, 2700, 3240, 3600, 4500, 5400, 7200] },
+          h: "10 * q * q", vv: "36 * q", t: "D / vv",
+          d1: "D / (10 * q)", d2: "D / (36 * q * sqrt(2))", d3: "2 * D / vv", d4: "D / (3.6 * q)",
+        },
+        where: [isInt("t", 1), "t >= 1", "t <= 12", ...distinct(["t", "d1", "d2", "d3", "d4"], 1)],
+        answer: "t", decimals: 1, unit: T("saat", "h", "h"),
+        distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "Kıyıdaki bir izleme istasyonu, deniz tabanında olan bir depremin P dalgalarını algıladıktan {dt} saniye sonra S dalgalarını algılıyor. Yer kabuğunda P dalgalarının sürati {vP} km/s, S dalgalarının sürati {vS} km/s olduğuna göre deprem odağı istasyondan kaç km uzaktadır? (İki dalga aynı anda, aynı noktadan çıkmış ve aynı yolu sabit süratle izlemiştir.)",
-          "A coastal monitoring station detects the S waves of a seabed earthquake {dt} seconds after its P waves. If P waves travel at {vP} km/s and S waves at {vS} km/s in the crust, how far from the station, in km, is the focus of the earthquake? (Both waves left the same point at the same moment and travelled along the same path at constant speed.)",
-          "Eine Küstenstation registriert die S-Wellen eines Seebebens {dt} Sekunden nach dessen P-Wellen. Wie weit (in km) ist der Bebenherd entfernt, wenn P-Wellen in der Kruste {vP} km/s und S-Wellen {vS} km/s schnell sind? (Beide Wellen starteten gleichzeitig am selben Punkt und liefen auf demselben Weg mit konstanter Geschwindigkeit.)"),
+          "Okyanus tabanında olan bir depremin ürettiği tsunami dalgası, derinliği {h} m olan açık denizde ilerlerken derin su dalgası gibi davranır ve süratini υ = √(g · h) bağıntısıyla belirler (g = 10 m/s²). Depremin merkezi kıyıdan {D} km uzaktadır ve deniz derinliği yol boyunca sabit kabul edilecektir. Tsunami kıyıya kaç saat sonra ulaşır?",
+          "A tsunami produced by an earthquake on the ocean floor travels through open sea of depth {h} m like a shallow-water wave, with speed υ = √(g · h) (g = 10 m/s²). The epicentre is {D} km from the coast, and the sea depth is taken as constant along the way. How many hours later does the tsunami reach the coast?",
+          "Ein durch ein Beben am Meeresboden ausgelöster Tsunami läuft durch offenes Meer der Tiefe {h} m wie eine Flachwasserwelle und hat die Geschwindigkeit υ = √(g · h) (g = 10 m/s²). Das Epizentrum liegt {D} km von der Küste entfernt; die Wassertiefe gilt auf dem ganzen Weg als konstant. Wie viele Stunden später erreicht der Tsunami die Küste?",
+        ),
+        steps: {
+          tr: ["Dalganın sürati: υ = √(g h) = √(10 · {h}) = √{=10*h} = {=10*q} m/s.", "Kilometre/saat'e çevir: {=10*q} · 3,6 = {vv} km/h.", "t = D / υ = {D} / {vv} = {t} saat. (Sık hatalar: m/s değerini km/h sanmak; √(h/g) yazmak; √(2gh) kullanmak.)"],
+          en: ["Wave speed: υ = √(g h) = √(10 · {h}) = √{=10*h} = {=10*q} m/s.", "Convert to km/h: {=10*q} · 3.6 = {vv} km/h.", "t = D / υ = {D} / {vv} = {t} h. (Common mistakes: treating the m/s value as km/h; writing √(h/g); using √(2gh).)"],
+          de: ["Wellengeschwindigkeit: υ = √(g h) = √(10 · {h}) = √{=10*h} = {=10*q} m/s.", "In km/h umrechnen: {=10*q} · 3,6 = {vv} km/h.", "t = D / υ = {D} / {vv} = {t} h. (Häufige Fehler: den m/s-Wert als km/h lesen; √(h/g) schreiben; √(2gh) verwenden.)"],
+        },
       },
-      { // 4: okul sismoskopu / öğrenci projesi
+      { // 4: vadide iki yankı
+        vars: {
+          vs: { values: [340, 343] }, t1: { values: [1, 1.5, 2, 2.5] }, t2: { values: [3, 3.5, 4, 4.5, 5] },
+          d: "vs * (t1 + t2) / 2",
+          d1: "vs * (t1 + t2)", d2: "vs * t2 / 2", d3: "vs * (t2 - t1) / 2", d4: "vs * t2",
+        },
+        where: [isInt("d", 0), "d >= 700", "d <= 900", ...distinct(["d", "d1", "d2", "d3", "d4"], 0)],
+        answer: "d", decimals: 0, unit: "m",
+        distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "Bir lisenin fizik kulübü, okul bahçesindeki sismometreyle uzak bir depremi kaydediyor: S dalgalarının kaydı, P dalgalarının kaydından {dt} saniye sonra başlıyor. P dalgalarının sürati {vP} km/s, S dalgalarının sürati {vS} km/s alınırsa deprem merkezi okula kaç km uzaktadır? (İki dalga aynı anda, aynı noktadan çıkmış ve aynı yolu sabit süratle izlemiştir.)",
-          "A school physics club records a distant earthquake with a seismometer in the schoolyard: the S-wave record starts {dt} seconds after the P-wave record. Taking the P-wave speed as {vP} km/s and the S-wave speed as {vS} km/s, how far from the school, in km, is the epicentre? (Both waves left the same point at the same moment and travelled along the same path at constant speed.)",
-          "Der Physikclub einer Schule zeichnet mit einem Seismometer im Schulhof ein fernes Beben auf: Die S-Wellen-Aufzeichnung beginnt {dt} Sekunden nach der P-Wellen-Aufzeichnung. Wie weit (in km) ist das Epizentrum entfernt, wenn P-Wellen {vP} km/s und S-Wellen {vS} km/s schnell sind? (Beide Wellen starteten gleichzeitig am selben Punkt und liefen auf demselben Weg mit konstanter Geschwindigkeit.)"),
+          "Bir vadide, birbirine bakan iki dik yamacın arasında bir noktada duran yürüyüşçü el çırpıyor. Yamaçlardan birinden gelen yankıyı {t1} s, ötekinden gelen yankıyı {t2} s sonra duyuyor. Havada ses {vs} m/s süratle yayıldığına göre iki yamaç arasındaki uzaklık kaç m'dir? (Yürüyüşçü iki yamacı birleştiren doğru üzerindedir.)",
+          "In a valley, a hiker standing at some point between two steep slopes facing each other claps once. The echo from one slope arrives {t1} s later and the echo from the other {t2} s later. If sound travels at {vs} m/s in air, how far apart, in m, are the two slopes? (The hiker is on the straight line joining the slopes.)",
+          "In einem Tal klatscht ein Wanderer an einer Stelle zwischen zwei einander zugewandten steilen Hängen einmal in die Hände. Das Echo des einen Hangs kommt nach {t1} s an, das des anderen nach {t2} s. Wie weit (in m) sind die beiden Hänge voneinander entfernt, wenn der Schall in Luft {vs} m/s schnell ist? (Der Wanderer steht auf der Verbindungsgeraden der Hänge.)",
+        ),
+        steps: {
+          tr: ["Her yankıda ses, yamaca gider ve geri döner; yani yürüyüşçü–yamaç uzaklığının iki katını alır.", "Yakın yamaç: d₁ = υ t₁ / 2 = {vs} · {t1} / 2 = {=vs*t1/2} m. Uzak yamaç: d₂ = υ t₂ / 2 = {vs} · {t2} / 2 = {=vs*t2/2} m.", "Yamaçlar arası uzaklık d = d₁ + d₂ = {=vs*t1/2} + {=vs*t2/2} = {d} m. (Sık hatalar: ikiye bölmeyi unutmak; yalnız uzak yankıyı kullanmak; süreleri çıkarmak.)"],
+          en: ["For each echo the sound goes to the slope and back, covering twice the hiker–slope distance.", "Near slope: d₁ = υ t₁ / 2 = {vs} · {t1} / 2 = {=vs*t1/2} m. Far slope: d₂ = υ t₂ / 2 = {vs} · {t2} / 2 = {=vs*t2/2} m.", "Distance between the slopes: d = d₁ + d₂ = {=vs*t1/2} + {=vs*t2/2} = {d} m. (Common mistakes: forgetting to halve; using only the far echo; subtracting the times.)"],
+          de: ["Bei jedem Echo läuft der Schall zum Hang und zurück, legt also die doppelte Strecke Wanderer–Hang zurück.", "Naher Hang: d₁ = υ t₁ / 2 = {vs} · {t1} / 2 = {=vs*t1/2} m. Ferner Hang: d₂ = υ t₂ / 2 = {vs} · {t2} / 2 = {=vs*t2/2} m.", "Abstand der Hänge: d = d₁ + d₂ = {=vs*t1/2} + {=vs*t2/2} = {d} m. (Häufige Fehler: das Halbieren vergessen; nur das ferne Echo verwenden; die Zeiten subtrahieren.)"],
+        },
       },
-      { // 5: barajdaki sismograf
+      { // 5: hava trafik radarı (elektromanyetik dalga, gidiş-dönüş)
+        vars: {
+          t: { values: [80, 120, 200, 260, 400, 600, 800] },
+          d: "0.15 * t", d1: "0.3 * t", d2: "1.5 * t", d3: "0.015 * t", d4: "0.6 * t",
+        },
+        where: [isInt("d", 1), ...distinct(["d", "d1", "d2", "d3", "d4"], 1)],
+        answer: "d", decimals: 1, unit: "km",
+        distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "Bir barajın gövdesine yerleştirilen sismograf, bölgede olan bir sarsıntıda P dalgalarından {dt} saniye sonra S dalgalarını kaydediyor. Yeryüzü kayaçlarında P dalgalarının sürati {vP} km/s, S dalgalarının sürati {vS} km/s ise sarsıntının kaynağı barajdan kaç km uzaktadır? (İki dalga aynı anda, aynı noktadan çıkmış ve aynı yolu sabit süratle izlemiştir.)",
-          "A seismograph installed in a dam wall records the S waves {dt} seconds after the P waves of a tremor in the region. If P waves travel at {vP} km/s and S waves at {vS} km/s in the rocks, how far from the dam, in km, is the source of the tremor? (Both waves left the same point at the same moment and travelled along the same path at constant speed.)",
-          "Ein in einer Staumauer installierter Seismograf zeichnet bei einem Erdstoß die S-Wellen {dt} Sekunden nach den P-Wellen auf. Wie weit (in km) ist die Quelle des Erdstoßes entfernt, wenn P-Wellen im Gestein {vP} km/s und S-Wellen {vS} km/s schnell sind? (Beide Wellen starteten gleichzeitig am selben Punkt und liefen auf demselben Weg mit konstanter Geschwindigkeit.)"),
+          "Bir havalimanındaki radar, yüksek frekanslı bir elektromanyetik dalga darbesi gönderiyor ve uçaktan yansıyan darbeyi {t} mikrosaniye sonra alıyor. Elektromanyetik dalgalar boşlukta ve havada 3 · 10⁸ m/s süratle ilerlediğine göre uçak radardan kaç km uzaktadır? (1 μs = 10⁻⁶ s)",
+          "A radar at an airport sends a pulse of a high-frequency electromagnetic wave and receives the pulse reflected from an aircraft {t} microseconds later. If electromagnetic waves travel at 3 · 10⁸ m/s in vacuum and air, how far from the radar, in km, is the aircraft? (1 μs = 10⁻⁶ s)",
+          "Ein Radar auf einem Flughafen sendet einen Impuls einer hochfrequenten elektromagnetischen Welle und empfängt den vom Flugzeug reflektierten Impuls {t} Mikrosekunden später. Wie weit (in km) ist das Flugzeug vom Radar entfernt, wenn elektromagnetische Wellen sich in Vakuum und Luft mit 3 · 10⁸ m/s ausbreiten? (1 μs = 10⁻⁶ s)",
+        ),
+        steps: {
+          tr: ["Darbe uçağa gidip geri döner: toplam yol s = c · t = 3 · 10⁸ · {t} · 10⁻⁶ = {=300*t} m.", "Uçağa olan uzaklık bu yolun yarısıdır: d = s / 2 = {=150*t} m.", "Kilometreye çevir: d = {d} km. (Sık hatalar: ikiye bölmeyi unutmak; μs'yi yanlış çevirip 10'un kuvvetinde hata yapmak.)"],
+          en: ["The pulse goes to the aircraft and back: total path s = c · t = 3 · 10⁸ · {t} · 10⁻⁶ = {=300*t} m.", "The distance to the aircraft is half of this: d = s / 2 = {=150*t} m.", "Convert to kilometres: d = {d} km. (Common mistakes: forgetting to halve; converting μs wrongly and being off by a power of ten.)"],
+          de: ["Der Impuls läuft zum Flugzeug und zurück: Gesamtweg s = c · t = 3 · 10⁸ · {t} · 10⁻⁶ = {=300*t} m.", "Die Entfernung zum Flugzeug ist die Hälfte davon: d = s / 2 = {=150*t} m.", "In Kilometer umrechnen: d = {d} km. (Häufige Fehler: das Halbieren vergessen; μs falsch umrechnen und eine Zehnerpotenz daneben liegen.)"],
+        },
       },
     ],
   });

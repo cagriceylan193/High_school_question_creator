@@ -1112,6 +1112,11 @@ const SOLVERS = {
     },
   } },
   "fiz10-dalga-deprem-ps-uzaklik": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return (331 + 0.6 * s.T) * s.dt;                                    // ses sürati sıcaklıktan, yol = υ Δt (m)
+    if (k === 3) return s.D / (Math.sqrt(10 * s.h) * 3.6);                                      // υ = √(g h) m/s → km/h, t saat
+    if (k === 4) return (s.vs * s.t1) / 2 + (s.vs * s.t2) / 2;                       // iki yankı: iki yamaca uzaklıkların toplamı
+    if (k === 5) return (3e8 * s.t * 1e-6) / 2 / 1000;                               // radar: c t / 2, km
     let lo = 0, hi = 1e5;
     for (let i = 0; i < 200; i++) { const d = (lo + hi) / 2; if (d / s.vS - d / s.vP < s.dt) lo = d; else hi = d; }
     return (lo + hi) / 2;
@@ -1368,6 +1373,13 @@ const SOLVERS = {
   },
   // --- dalgalar, çeşitlendirilmiş (fizik-dalga-abc.js) ---
   "fiz10-dalga-ip-makara-dalgaboyu": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return ((s.D / (s.n - 1)) * s.f) / 100;                            // yay: λ = D/(n−1) cm, υ = λ f → m/s
+    if (k === 3) { const lam = s.D / (s.n - 1); return s.L / (lam * s.f); }         // leğen: t = L / (λ f), s
+    if (k === 4) { const v = (s.a * (s.ns - 1)) / s.tau; return s.C / v; }          // stadyum: υ = (ns−1) a / τ, t = C / υ
+    if (k === 5) {                                                                  // sismik yansıma: yol = 2√(h² + (x/2)²), υ = yol / t, λ = υ / f
+      const yol = 2 * Math.hypot(s.h, s.x / 2); return yol / s.t / s.f;
+    }
     const F = s.M * G, mu = s.m / 1000 / s.L;            // N, kg/m
     return (Math.sqrt(F / mu) / s.f) * 100;               // λ = υ / f, cm
   },

@@ -10,6 +10,7 @@
   "use strict";
   const T = (tr, en, de) => ({ tr, en, de });
   const add = (t) => QB.add({ subject: "fizik", topic: "dalga", ...t });
+  const isInt = (e, k = 0) => `abs((${e}) * ${Math.pow(10, k)} - round((${e}) * ${Math.pow(10, k)})) < 0.000001`;
   const distinct = (exprs, k) => {
     const f = Math.pow(10, k);
     const out = [];
@@ -64,30 +65,140 @@
       return s;
     },
     scenarios: [
-      {}, // 1: laboratuvar makarası
-      { // 2: öğretmen gösteri düzeneği
+      {}, // 1: laboratuvar makarası (ip, gerilme → hız)
+      { // 2: yay üzerinde boyuna dalga (sıkışma merkezleri arası uzaklık)
+        vars: {
+          lam: { values: [20, 24, 30, 36, 40, 50] }, n: { values: [3, 4, 5] }, f: { values: [2, 2.5, 3, 4, 5] },
+          D: "lam * (n - 1)", v: "lam * f / 100",
+          d1: "D * f / 100", d2: "D * f / (n * 100)", d3: "lam * f", d4: "lam * f / 10",
+        },
+        where: ["D >= 40", "D <= 200", isInt("v", 2), ...distinct(["v", "d1", "d2", "d3", "d4"], 2)],
+        answer: "v", decimals: 2, unit: "m/s",
+        distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "Bir fizik öğretmeni sınıfta, bir ucu titreşim üretecine bağlı yatay bir ipin öbür ucunu sürtünmesiz bir makaradan geçirip ucuna {M} kg kütleli bir cisim asıyor (şekil). Aynı ipten kesilen {L} m uzunluğundaki parçanın kütlesi {m} g çıkıyor. Üreteç ipi {f} Hz ile titreştirdiğine göre ipteki dalgaların dalga boyu kaç cm'dir? (g = 10 m/s²; ipin kütlesi asılı cismin kütlesi yanında önemsizdir.)",
-          "In class, a physics teacher passes the free end of a horizontal string, whose other end is attached to a vibration generator, over a frictionless pulley and hangs a {M} kg mass from it (figure). A {L} m piece cut from the same string has a mass of {m} g. The generator vibrates the string at {f} Hz. What is the wavelength of the waves on the string, in cm? (g = 10 m/s²; the string's mass is negligible compared with the hanging mass.)",
-          "Im Unterricht führt eine Physiklehrerin das freie Ende einer waagerechten Schnur, deren anderes Ende an einem Schwingungserzeuger hängt, über eine reibungsfreie Rolle und hängt eine Masse von {M} kg daran (Abbildung). Ein {L} m langes Stück derselben Schnur hat die Masse {m} g. Der Erzeuger regt die Schnur mit {f} Hz an. Wie groß ist die Wellenlänge auf der Schnur in cm? (g = 10 m/s²; die Schnurmasse ist gegenüber der angehängten Masse vernachlässigbar.)"),
+          "Bir öğrenci, yatay duran uzun bir yayın ucunu elinde ileri geri oynatarak yay boyunca ilerleyen boyuna dalgalar üretiyor; elinin frekansı {f} Hz'dir. Şekilde yay üzerinde art arda {n} sıkışma bölgesinin merkezleri işaretlenmiştir; ilk merkez ile sonuncusu arasındaki uzaklık {D} cm'dir. Dalgalar yay boyunca kaç m/s süratle ilerler?",
+          "A student moves one end of a long horizontal spring back and forth by hand and so produces longitudinal waves along it; the frequency of the hand is {f} Hz. The figure marks the centres of {n} successive compressions on the spring; the distance from the first centre to the last is {D} cm. At what speed, in m/s, do the waves travel along the spring?",
+          "Ein Schüler bewegt das Ende einer langen waagerechten Feder von Hand hin und her und erzeugt so Longitudinalwellen entlang der Feder; die Frequenz der Hand beträgt {f} Hz. In der Abbildung sind die Mitten von {n} aufeinanderfolgenden Verdichtungen markiert; der Abstand von der ersten bis zur letzten Mitte beträgt {D} cm. Mit welcher Geschwindigkeit (in m/s) laufen die Wellen entlang der Feder?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 120), y = 52, x0 = 30, xe = 322, n = v.n, lp = 240 / (n - 1), xc0 = x0 + 25;
+          let coils = "";
+          for (let x = x0 + 2; x < xe;) { coils += f.line(x, y - 14, x, y + 14, "thin"); x += 8 * (1 - 0.7 * Math.cos(2 * Math.PI * (x - xc0) / lp)); }
+          s.add(f.rect(x0 - 12, y - 18, 12, 36), f.line(x0, y, xe, y, "thin"), coils);
+          for (let j = 0; j < n; j++) s.add(f.dot(xc0 + j * lp, y - 26, 3));
+          s.add(f.text(xc0, y - 40, f.t({ tr: "sıkışma merkezleri", en: "compression centres", de: "Verdichtungsmitten" }), { cls: "mut", a: "start", halo: true }),
+            f.dashed(xc0, y - 22, xc0, y + 34), f.dashed(xc0 + 240, y - 22, xc0 + 240, y + 34),
+            f.dimH(xc0, xc0 + 240, y + 30, "D = " + f.$("D") + " cm", true),
+            f.arrow(x0 + 100, 108, x0 + 150, 108, "acc"), f.text(x0 + 156, 108, f.t({ tr: "yayılma yönü", en: "direction of travel", de: "Ausbreitungsrichtung" }), { cls: "mut", a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["{n} sıkışma merkezi arasında {=n-1} dalga boyu vardır; çünkü komşu iki sıkışma merkezi arası tam bir dalga boyudur.", "λ = D / (n − 1) = {D} / {=n-1} = {lam} cm = {=lam/100} m.", "υ = λ · f = {=lam/100} · {f} = {v} m/s. (Sık hatalar: D'yi n'ye bölmek; cm'yi m'ye çevirmemek.)"],
+          en: ["There are {=n-1} wavelengths between {n} compression centres, because neighbouring centres are one wavelength apart.", "λ = D / (n − 1) = {D} / {=n-1} = {lam} cm = {=lam/100} m.", "υ = λ · f = {=lam/100} · {f} = {v} m/s. (Common mistakes: dividing D by n; not converting cm to m.)"],
+          de: ["Zwischen {n} Verdichtungsmitten liegen {=n-1} Wellenlängen, denn benachbarte Mitten sind genau eine Wellenlänge voneinander entfernt.", "λ = D / (n − 1) = {D} / {=n-1} = {lam} cm = {=lam/100} m.", "υ = λ · f = {=lam/100} · {f} = {v} m/s. (Häufige Fehler: D durch n teilen; cm nicht in m umrechnen.)"],
+        },
       },
-      { // 3: öğrenci projesi
+      { // 3: su dalgası leğeni, üstten görünüş: dalga cephelerinin kıyıya ulaşma süresi
+        vars: {
+          lam: { values: [1.5, 2, 2.5, 3] }, n: { values: [3, 4, 5] }, f: { values: [4, 5, 6, 8, 10] }, L: { values: [30, 36, 40, 45, 48, 54, 60] },
+          D: "lam * (n - 1)", vv: "lam * f", t: "L / vv",
+          d1: "L / (D * f)", d2: "L / (D * f / n)", d3: "L * f / lam", d4: "L / lam",
+        },
+        where: ["vv >= 8", "vv <= 30", isInt("D", 1), isInt("t", 1), "t >= 1", "t <= 7", ...distinct(["t", "d1", "d2", "d3", "d4"], 1)],
+        answer: "t", decimals: 1, unit: "s",
+        distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "Bir öğrenci, proje ödevi için yatay bir ipin bir ucunu titreşim üretecine, öbür ucunu ise sürtünmesiz bir makaradan geçirerek {M} kg kütleli bir ağırlığa bağlıyor (şekil). İpten kesilen {L} m'lik bir parçanın kütlesi {m} g'dır. Üreteç {f} Hz ile çalıştığında ipte oluşan dalgaların dalga boyu kaç cm'dir? (g = 10 m/s²; ipin kütlesi ağırlığın yanında önemsizdir.)",
-          "For a project, a student attaches one end of a horizontal string to a vibration generator and passes the other end over a frictionless pulley to a {M} kg weight (figure). A {L} m piece cut from the string has a mass of {m} g. When the generator runs at {f} Hz, what is the wavelength of the waves on the string, in cm? (g = 10 m/s²; the string's mass is negligible compared with the weight.)",
-          "Für ein Projekt befestigt ein Schüler das eine Ende einer waagerechten Schnur an einem Schwingungserzeuger und führt das andere Ende über eine reibungsfreie Rolle zu einem Gewicht von {M} kg (Abbildung). Ein {L} m langes Stück der Schnur hat die Masse {m} g. Wie groß ist die Wellenlänge auf der Schnur in cm, wenn der Erzeuger mit {f} Hz läuft? (g = 10 m/s²; die Schnurmasse ist gegenüber dem Gewicht vernachlässigbar.)"),
+          "Bir dalga leğeninde nokta kaynak, suyun yüzeyine saniyede {f} kez vurarak çember biçimli dalga cepheleri üretiyor. Leğeni yukarıdan gösteren şekilde art arda {n} dalga cephesi arasındaki uzaklık {D} cm, kaynakla leğenin karşı kıyısı arasındaki uzaklık ise {L} cm'dir. Dalga cepheleri kaynaktan çıktıktan kaç saniye sonra karşı kıyıya ulaşır?",
+          "In a ripple tank a point source taps the water surface {f} times per second and produces circular wavefronts. In the top-view figure the distance across {n} successive wavefronts is {D} cm, and the distance from the source to the opposite wall of the tank is {L} cm. How many seconds after leaving the source do the wavefronts reach the opposite wall?",
+          "In einer Wellenwanne schlägt eine Punktquelle {f}-mal pro Sekunde auf die Wasseroberfläche und erzeugt kreisförmige Wellenfronten. In der Draufsicht beträgt der Abstand über {n} aufeinanderfolgende Wellenfronten {D} cm, der Abstand von der Quelle bis zur gegenüberliegenden Wand {L} cm. Wie viele Sekunden nach dem Aussenden erreichen die Wellenfronten die gegenüberliegende Wand?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 196), tx0 = 14, tx1 = 326, ty0 = 40, ty1 = 150, cy = 95, xs = 40, pxc = (tx1 - 8 - xs) / v.L, lp = v.lam * pxc, r0 = 0.5 * lp;
+          s.add(f.rect(tx0, ty0, tx1 - tx0, ty1 - ty0, "liq"), f.rect(tx0, ty0, tx1 - tx0, ty1 - ty0, "ghost"));
+          for (let j = 0; j < v.n + 1; j++) {
+            const r = r0 + j * lp; let seg = [], out = "";
+            const flush = () => { if (seg.length > 1) out += f.polyline(seg, "ln"); seg = []; };
+            for (let a = 0; a <= 360; a += 2) { const x = xs + r * Math.cos(a * Math.PI / 180), y = cy + r * Math.sin(a * Math.PI / 180); if (x >= tx0 && x <= tx1 && y >= ty0 && y <= ty1) seg.push([x, y]); else flush(); }
+            flush(); s.add(out);
+          }
+          const xa = xs + r0, xb = xs + r0 + (v.n - 1) * lp;
+          s.add(f.dot(xs, cy, 3.5), f.text(xs + 2, ty0 + 11, f.t({ tr: "kaynak", en: "source", de: "Quelle" }), { cls: "mut", halo: true }),
+            f.text(tx1 - 6, ty0 + 11, f.t({ tr: "karşı kıyı", en: "opposite wall", de: "Gegenwand" }), { a: "end", cls: "mut", halo: true }),
+            f.line(tx1, ty0, tx1, ty1, "ln thick"),
+            f.dashed(xs, 22, xs, ty0), f.dashed(tx1, 22, tx1, ty0), f.dimH(xs, tx1, 22, "L = " + f.$("L") + " cm", false),
+            f.dot(xa, cy, 2.5), f.dot(xb, cy, 2.5), f.dashed(xa, cy, xa, 172), f.dashed(xb, cy, xb, 172), f.dimH(xa, xb, 172, "D = " + f.$("D") + " cm", true));
+          return s;
+        },
+        steps: {
+          tr: ["Art arda {n} dalga cephesi arasında {=n-1} dalga boyu vardır: λ = D / (n − 1) = {D} / {=n-1} = {lam} cm.", "Kaynak saniyede {f} kez vurduğundan frekans {f} Hz'dir: υ = λ · f = {lam} · {f} = {vv} cm/s.", "Cephe, kaynak ile kıyı arasındaki {L} cm'yi sabit süratle alır: t = L / υ = {L} / {vv} = {t} s. (Sık hatalar: D'yi tek dalga boyu sanmak; süreyi L / λ bulup f'yi unutmak.)"],
+          en: ["There are {=n-1} wavelengths across {n} successive wavefronts: λ = D / (n − 1) = {D} / {=n-1} = {lam} cm.", "The source taps {f} times per second, so the frequency is {f} Hz: υ = λ · f = {lam} · {f} = {vv} cm/s.", "The front covers the {L} cm from source to wall at constant speed: t = L / υ = {L} / {vv} = {t} s. (Common mistakes: taking D as one wavelength; computing L / λ and forgetting f.)"],
+          de: ["Über {n} aufeinanderfolgende Wellenfronten liegen {=n-1} Wellenlängen: λ = D / (n − 1) = {D} / {=n-1} = {lam} cm.", "Die Quelle schlägt {f}-mal pro Sekunde, also ist die Frequenz {f} Hz: υ = λ · f = {lam} · {f} = {vv} cm/s.", "Die Front legt die {L} cm von der Quelle bis zur Wand mit konstanter Geschwindigkeit zurück: t = L / υ = {L} / {vv} = {t} s. (Häufige Fehler: D als eine Wellenlänge nehmen; L / λ rechnen und f vergessen.)"],
+        },
       },
-      { // 4: müze/bilim merkezi
+      { // 4: stadyum dalgası (tribün)
+        vars: {
+          a: { values: [0.5, 0.6] }, ns: { values: [7, 9, 11, 13] }, tau: { values: [0.8, 1, 1.2, 1.5] }, C: { values: [300, 360, 400, 450, 480, 500, 540, 600, 720] },
+          m: "ns - 1", vv: "a * m / tau", t: "C / vv",
+          d1: "C * tau / (a * ns)", d2: "C * tau / m", d3: "C * tau / (2 * a * m)", d4: "vv",
+        },
+        where: ["vv >= 4", "vv <= 13", isInt("t", 0), "t >= 20", "t <= 150", ...distinct(["t", "d1", "d2", "d3", "d4"], 0)],
+        answer: "t", decimals: 0, unit: "s",
+        distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "Bir bilim merkezindeki dalga deneyinde, yatay gerilmiş bir ipin bir ucu titreşim üretecine bağlıdır; öbür ucu sürtünmesiz bir makaradan geçip {M} kg'lık bir kütleyi taşır (şekil). Aynı ipin {L} m'lik parçasının kütlesi {m} g olarak ölçülmüştür. Üreteç ipi {f} Hz frekansla sallıyor. İpteki dalgaların dalga boyu kaç cm'dir? (g = 10 m/s²; ipin kütlesi asılı kütlenin yanında önemsizdir.)",
-          "In a wave exhibit at a science centre, a horizontal taut string has one end attached to a vibration generator; the other end passes over a frictionless pulley and carries a {M} kg mass (figure). A {L} m piece of the same string has a measured mass of {m} g. The generator shakes the string at {f} Hz. What is the wavelength of the waves on the string, in cm? (g = 10 m/s²; the string's mass is negligible compared with the hanging mass.)",
-          "Bei einem Wellenexperiment in einem Science Center ist eine waagerecht gespannte Schnur mit einem Ende an einem Schwingungserzeuger befestigt; das andere Ende läuft über eine reibungsfreie Rolle und trägt eine Masse von {M} kg (Abbildung). Ein {L} m langes Stück derselben Schnur hat die Masse {m} g. Der Erzeuger schüttelt die Schnur mit {f} Hz. Wie groß ist die Wellenlänge auf der Schnur in cm? (g = 10 m/s²; die Schnurmasse ist gegenüber der angehängten Masse vernachlässigbar.)"),
+          "Bir stadyumda taraftarlar, \"dalga\" yaparak sırayla ayağa kalkıp oturuyor. Komşu iki taraftar arası {a} m'dir ve her taraftar, soldaki komşusundan sabit bir gecikmeyle sonra ayağa kalkıp bir süre sonra oturuyor. Şekil, bir anı gösteriyor: en soldaki ayakta taraftar {tau} saniye önce kalkmış ve tam oturmak üzere, en sağdaki ise yeni kalkmıştır; şekilde ayakta {ns} taraftar vardır. Dalga bu sabit süratle, çevresi {C} m olan tribünü kaç saniyede dolaşır?",
+          "In a stadium, spectators stand up and sit down in sequence, doing \"the wave\". Neighbouring spectators are {a} m apart; each one stands up a fixed delay after the neighbour before. The figure shows one instant: the standing spectator at the far left stood up {tau} seconds ago and is about to sit, the one at the far right has just stood up; {ns} spectators are standing in the figure. At this constant speed, how many seconds does the wave need to go once around a stand of length {C} m?",
+          "In einem Stadion stehen Zuschauer der Reihe nach auf und setzen sich wieder: die „Welle“. Benachbarte Zuschauer sind {a} m voneinander entfernt; jeder steht mit einer festen Verzögerung nach seinem Nachbarn auf. Die Abbildung zeigt einen Moment: Der stehende Zuschauer ganz links ist vor {tau} Sekunden aufgestanden und setzt sich gleich, der ganz rechts ist gerade aufgestanden; in der Abbildung stehen {ns} Zuschauer. Wie viele Sekunden braucht die Welle bei dieser konstanten Geschwindigkeit für einen Umlauf um eine Tribüne von {C} m Länge?",
+        ),
+        figure: (v, f) => {
+          const ns = v.ns, N = ns + 4, sp = Math.min(24, 306 / N), x0 = 170 - (N - 1) * sp / 2, yb = 100, s = f.svg(340, 150);
+          s.add(f.ground(x0 - 14, x0 + (N - 1) * sp + 14, yb));
+          for (let j = 0; j < N; j++) {
+            const cx = x0 + j * sp, up = j >= 2 && j < 2 + ns;
+            s.add(up ? f.kisi(cx, yb, 36, 1) : f.circle(cx, yb - 20, 4) + f.line(cx, yb - 16, cx, yb - 6) + f.line(cx - 4, yb - 6, cx + 4, yb - 6, "thin"));
+          }
+          const c1 = x0 + 2 * sp, c2 = x0 + (1 + ns) * sp;
+          s.add(f.text(c1, yb - 52, f.t({ tr: "ilk kalkan", en: "first up", de: "zuerst auf" }), { size: 11, cls: "mut", halo: true }),
+            f.text(c2, yb - 52, f.t({ tr: "yeni kalkan", en: "just up", de: "gerade auf" }), { size: 11, cls: "mut", halo: true }),
+            f.dimH(x0 + 2 * sp, x0 + 3 * sp, yb + 22, "a = " + f.$("a") + " m", true),
+            f.arrow(x0 + 4 * sp, 14, x0 + 4 * sp + 50, 14, "acc"), f.text(x0 + 4 * sp + 56, 14, f.t({ tr: "dalganın yönü", en: "direction of the wave", de: "Richtung der Welle" }), { cls: "mut", a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["En soldaki ile en sağdaki ayakta taraftar arasında {=ns-1} aralık vardır: uzaklık = {=ns-1} · {a} = {=(ns-1)*a} m.", "Dalga bu uzaklığı, ilk taraftarın kalkmasından geçen {tau} s içinde almıştır: υ = {=(ns-1)*a} / {tau} = {vv} m/s.", "Tribünü dolaşma süresi: t = C / υ = {C} / {vv} = {t} s. (Sık hatalar: {ns} taraftarı {ns} aralık saymak; υ'yu süre sanmak.)"],
+          en: ["Between the standing spectators at the far left and the far right there are {=ns-1} gaps: distance = {=ns-1} · {a} = {=(ns-1)*a} m.", "The wave covered this distance in the {tau} s since the first spectator stood up: υ = {=(ns-1)*a} / {tau} = {vv} m/s.", "Time for one trip around the stand: t = C / υ = {C} / {vv} = {t} s. (Common mistakes: counting {ns} gaps for {ns} spectators; giving the speed as the time.)"],
+          de: ["Zwischen dem Zuschauer ganz links und dem ganz rechts liegen {=ns-1} Abstände: Strecke = {=ns-1} · {a} = {=(ns-1)*a} m.", "Die Welle hat diese Strecke in den {tau} s seit dem Aufstehen des ersten Zuschauers zurückgelegt: υ = {=(ns-1)*a} / {tau} = {vv} m/s.", "Zeit für einen Umlauf: t = C / υ = {C} / {vv} = {t} s. (Häufige Fehler: {ns} Abstände für {ns} Zuschauer zählen; die Geschwindigkeit als Zeit angeben.)"],
+        },
       },
-      { // 5: üniversite deney seti
+      { // 5: sismik yansıma ölçümü (yer kesiti)
+        vars: {
+          h: { values: [150, 200, 240, 300, 360, 400, 450, 600] }, xh: { values: [200, 320, 400, 450, 480, 600, 800] }, vv: { values: [1800, 2000, 2400, 2500, 3000, 3200, 4000] }, f: { values: [20, 25, 30, 40, 50] },
+          w: "sqrt(h * h + xh * xh)", x: "2 * xh", t: "2 * w / vv", lam: "vv / f",
+          d1: "2 * h / t / f", d2: "w / t / f", d3: "2 * w / t", d4: "2 * (h + xh) / t / f",
+        },
+        where: [isInt("w", 0), isInt("t", 2), "t >= 0.2", "t <= 1", "lam >= 40", "lam <= 200", isInt("lam", 1), ...distinct(["lam", "d1", "d2", "d3", "d4"], 1)],
+        answer: "lam", decimals: 1, unit: "m",
+        distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "Bir deney setinde bir tel, bir ucu titreştiriciye bağlı olacak biçimde yatay gerilmiş; öbür ucu sürtünmesiz bir makaradan geçirilerek {M} kg kütleli bir cisme bağlanmıştır (şekil). Telden kesilen {L} m uzunluğundaki parçanın kütlesi {m} g'dır. Titreştirici {f} Hz frekansla çalışırken tel üzerindeki dalgaların dalga boyu kaç cm'dir? (g = 10 m/s²; telin kütlesi asılı cismin yanında önemsizdir.)",
-          "In an experiment kit, a wire is stretched horizontally with one end attached to a vibrator; the other end passes over a frictionless pulley and is tied to a {M} kg object (figure). A {L} m piece cut from the wire has a mass of {m} g. With the vibrator running at {f} Hz, what is the wavelength of the waves on the wire, in cm? (g = 10 m/s²; the wire's mass is negligible compared with the hanging object.)",
-          "In einem Versuchsaufbau ist ein Draht waagerecht gespannt, ein Ende am Vibrator befestigt; das andere läuft über eine reibungsfreie Rolle und ist an einen Körper von {M} kg gebunden (Abbildung). Ein {L} m langes Stück des Drahts hat die Masse {m} g. Wie groß ist die Wellenlänge auf dem Draht in cm, wenn der Vibrator mit {f} Hz läuft? (g = 10 m/s²; die Drahtmasse ist gegenüber dem angehängten Körper vernachlässigbar.)"),
+          "Bir sismik araştırmada yerin üzerinde birbirinden {x} m uzakta iki nokta vardır: birinde titreşim kaynağı, diğerinde dalgayı algılayan jeofon bulunur. Yüzeyden {h} m derinlikte, yüzeye paralel bir kaya tabakasının üst sınırı vardır (şekil). Kaynaktan çıkan dalga sınırdan yansıyıp jeofona {t} s sonra ulaşıyor. Dalga yüzeyle sınır arasındaki kayaçta sabit süratle ilerlediğine ve frekansı {f} Hz olduğuna göre bu kayaçtaki dalganın dalga boyu kaç m'dir?",
+          "In a seismic survey two points on the ground are {x} m apart: one holds the vibration source, the other a geophone that detects the wave. A rock layer whose top boundary is parallel to the surface lies {h} m deep (figure). The wave from the source reflects off the boundary and reaches the geophone {t} s later. If the wave travels at constant speed in the rock between the surface and the boundary and its frequency is {f} Hz, what is the wavelength in this rock, in m?",
+          "Bei einer seismischen Untersuchung liegen zwei Punkte an der Oberfläche {x} m auseinander: an einem die Schwingungsquelle, am anderen ein Geophon, das die Welle misst. In {h} m Tiefe liegt die Oberkante einer Gesteinsschicht parallel zur Oberfläche (Abbildung). Die Welle von der Quelle wird an der Grenze reflektiert und erreicht das Geophon nach {t} s. Die Welle breitet sich im Gestein zwischen Oberfläche und Grenze mit konstanter Geschwindigkeit aus und hat die Frequenz {f} Hz. Wie groß ist die Wellenlänge in diesem Gestein in m?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 200), xm = 170, ys = 64, k = Math.min(250 / v.x, 100 / v.h), xh = v.xh * k, hh = v.h * k, xS = xm - xh, xG = xm + xh;
+          s.add(f.rect(10, ys, 320, hh + 28, "liq2"), f.line(10, ys, 330, ys), f.line(10, ys + hh, 330, ys + hh, "ln thick"),
+            f.poly([[xS - 6, ys - 12], [xS + 6, ys - 12], [xS, ys]], "obj"), f.text(xS + 9, ys - 8, f.t({ tr: "kaynak", en: "source", de: "Quelle" }), { cls: "mut", halo: true, a: "start" }),
+            f.poly([[xG - 6, ys - 12], [xG + 6, ys - 12], [xG, ys]], "obj"), f.text(xG - 9, ys - 8, f.t({ tr: "jeofon", en: "geophone", de: "Geophon" }), { cls: "mut", halo: true, a: "end" }),
+            f.line(xS, ys, xm, ys + hh, "acc"), f.line(xm, ys + hh, xG, ys, "acc"), f.dashed(xm, ys, xm, ys + hh),
+            f.dashed(xS, 14, xS, ys - 12), f.dashed(xG, 14, xG, ys - 12), f.dimH(xS, xG, 14, "x = " + f.$("x") + " m", true),
+            f.dimV(24, ys, ys + hh, "h = " + f.$("h") + " m", false),
+            f.text(xm, ys + hh + 17, f.t({ tr: "kaya tabakasının üst sınırı", en: "top of the rock layer", de: "Oberkante der Gesteinsschicht" }), { cls: "mut", halo: true }));
+          return s;
+        },
+        steps: {
+          tr: ["Dalga, sınırın tam ortasına (kaynak ile jeofonun orta dikmesine) çarpar; yarım yol {=x/2} m yatay, {h} m düşeydir: tek yön yolu √({h}² + {xh}²) = {=w} m.", "Gidiş–dönüş yolu s = 2 · {=w} = {=2*w} m; sürat υ = s / t = {=2*w} / {t} = {vv} m/s.", "λ = υ / f = {vv} / {f} = {lam} m. (Sık hatalar: yolu 2h almak; tek yön yolunu kullanmak; yol toplamını h + x/2 almak.)"],
+          en: ["The wave hits the boundary exactly below the midpoint between source and geophone; each half is {=x/2} m horizontal and {h} m vertical: one-way path √({h}² + {xh}²) = {=w} m.", "Round-trip path s = 2 · {=w} = {=2*w} m; speed υ = s / t = {=2*w} / {t} = {vv} m/s.", "λ = υ / f = {vv} / {f} = {lam} m. (Common mistakes: taking the path as 2h; using the one-way path; adding h + x/2 instead of the hypotenuse.)"],
+          de: ["Die Welle trifft die Grenze genau unter der Mitte zwischen Quelle und Geophon; jede Hälfte ist {=x/2} m waagerecht und {h} m senkrecht: einfacher Weg √({h}² + {xh}²) = {=w} m.", "Hin- und Rückweg s = 2 · {=w} = {=2*w} m; Geschwindigkeit υ = s / t = {=2*w} / {t} = {vv} m/s.", "λ = υ / f = {vv} / {f} = {lam} m. (Häufige Fehler: den Weg als 2h nehmen; nur den einfachen Weg verwenden; h + x/2 statt der Hypotenuse addieren.)"],
+        },
       },
     ],
   });
