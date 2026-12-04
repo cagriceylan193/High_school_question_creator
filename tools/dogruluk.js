@@ -453,19 +453,45 @@ const SOLVERS = {
     },
   },
   "fiz9-bilim-birim-donusum": (s) => (s.v * 1000) / 3600,
-  "fiz9-vektor-bileske-aci": (s) => { const r = (s.th * Math.PI) / 180; return Math.hypot(s.a + s.b * Math.cos(r), s.b * Math.sin(r)); },
-  "fiz9-vektor-bilesenler": (s) => (s.ax ? s.F * COS[s.ang] : s.F * SIN[s.ang]),
+  // vektörler: bileşenlerle toplama/çıkarma (kurguya göre fiziksel anlam), 2×2 denge sistemi Cramer ile
+  "fiz9-vektor-bileske-aci": (s) => {
+    const r = (s.th * Math.PI) / 180, k = s.kurgu || 1;
+    if (k === 2) { let x = 0, y = 0; x += s.a; x += s.b * Math.cos(r); y += s.b * Math.sin(r); return Math.hypot(x, y); }   // rota bacakları sırayla
+    if (k === 4) { const R = [s.a + s.b * Math.cos(r), s.b * Math.sin(r)]; return Math.hypot(-R[0], -R[1]); }               // dengeleyici = −(F1 + F2)
+    if (k === 5) { const u = [s.b, 0], w = [s.a * Math.cos(r), s.a * Math.sin(r)]; return Math.hypot(u[0] + w[0], u[1] + w[1]); } // υ_su + υ_akıntı
+    return Math.hypot(s.a + s.b * Math.cos(r), s.b * Math.sin(r));
+  },
+  "fiz9-vektor-bilesenler": (s) => {
+    const k = s.kurgu || 1, c = COS[s.ang], n = SIN[s.ang];
+    if (k === 4) { const W = [0, -s.F], along = [c, n], norm = [-n, c], dot = (u, v) => u[0] * v[0] + u[1] * v[1]; return Math.abs(dot(W, s.ax ? norm : along)); }
+    const v = [s.F * c, s.F * n];   // eksenle (yatay/doğu) ang açısı
+    return s.ax ? v[0] : v[1];
+  },
   "fiz11-vektor-iki-ip-denge": (s) => {
-    // 37° ve 53° ipler: c1·T1 − c2·T2 = 0, s1·T1 + s2·T2 = W  (Cramer)
-    const c1 = COS[37], c2 = COS[53], s1 = SIN[37], s2 = SIN[53], det = c1 * s2 + c2 * s1;
-    const T1 = (c2 * s.W) / det, T2 = (c1 * s.W) / det;
+    // x·d1 + y·d2 = (0, W) dengesi (d1, d2: destek kuvvetlerinin birim doğrultuları), Cramer
+    const k = s.kurgu || 1;
+    const solve = (d1, d2, b) => { const D = d1[0] * d2[1] - d2[0] * d1[1]; return [(b[0] * d2[1] - d2[0] * b[1]) / D, (d1[0] * b[1] - b[0] * d1[1]) / D]; };
+    if (k === 3) { const [T] = solve([COS[s.ang], SIN[s.ang]], [-SIN[s.ang], COS[s.ang]], [0, s.W]); return T; }          // ip (düzleme paralel), tepki (dik)
+    if (k === 4) { const [N1, N2] = solve([SIN[37], COS[37]], [-SIN[53], COS[53]], [0, s.W]); return s.ang === 37 ? N1 : N2; } // yüzey normalleri
+    if (k === 5) { const [T, F] = solve([-SIN[s.ang], COS[s.ang]], [1, 0], [0, s.W]); return F; }                          // ip düşeyle ang, F yatay
+    const [T1, T2] = solve([-COS[37], SIN[37]], [COS[53], SIN[53]], [0, s.W]);
     return s.ang === 37 ? T1 : T2;
   },
-  "fiz9-vektor-fark": (s) => { const r = (s.th * Math.PI) / 180; return Math.hypot(s.a - s.b * Math.cos(r), -s.b * Math.sin(r)); },
+  "fiz9-vektor-fark": (s) => {
+    const r = (s.th * Math.PI) / 180, A = [s.a, 0], B = [s.b * Math.cos(r), s.b * Math.sin(r)];
+    const k = s.kurgu || 1, d = k === 1 ? [A[0] - B[0], A[1] - B[1]] : [B[0] - A[0], B[1] - A[1]];   // 2: υ_son − υ_ilk, 3: υ_L − υ_K, 4: r_C − r_E, 5: R − F1
+    return Math.hypot(d[0], d[1]);
+  },
   "fiz9-vektor-bileske-siralama": {
     order: (s) => {
-      const R = (t) => { const r = (t * Math.PI) / 180; return Math.hypot(s.a + s.a * Math.cos(r), s.a * Math.sin(r)); };
-      return { K: R(s.tK), L: R(s.tL), M: R(s.tM) };
+      const k = s.kurgu || 1, rad = (t) => (t * Math.PI) / 180;
+      const f = (t) => {
+        const u = [s.a, 0], w = [s.a * Math.cos(rad(t)), s.a * Math.sin(rad(t))];
+        if (k === 2) { const h = rad(t) / 2; return s.a / (2 * Math.cos(h)); }                  // 2T·cos(θ/2) = G
+        if (k === 4) return Math.round(Math.hypot(w[0] - u[0], w[1] - u[1]) * 1e9) / 1e9;      // |υ_son − υ_ilk|
+        return Math.round(Math.hypot(u[0] + w[0], u[1] + w[1]) * 1e9) / 1e9;
+      };
+      return { K: f(s.tK), L: f(s.tL), M: f(s.tM) };
     },
   },
   // --- ek şablonlar 2: manyetizma, kaldırma kuvveti, modern fizik, tork ---
@@ -1005,11 +1031,13 @@ const SOLVERS = {
     if (s.p === 2) vs[2] = vs[2].map((x) => -x);
     if (s.p === 3) vs[1] = vs[1].map((x) => -x);
     const R = vs.reduce((acc, v) => [acc[0] + v[0], acc[1] + v[1]], [0, 0]);
-    return Math.hypot(R[0], R[1]) * s.s;
+    if (s.kurgu === 4) { const E = [-R[0], -R[1]]; return Math.hypot(E[0], E[1]) * s.s; }   // dengeleyici dördüncü kuvvet
+    return Math.hypot(R[0], R[1]) * s.s * (s.kurgu === 2 ? 10 : 1);                         // kurgu 2: bir kare 10·s metre
   },
   "fiz11-bagil-nehir-yol-sure-farki": (s) => {
     const th = Math.asin(s.va / s.vk);            // burnun akıntıya karşı sapma açısı
-    return s.L / (s.vk * Math.cos(th)) - s.L / s.vk;
+    const d = s.L / (s.vk * Math.cos(th)) - s.L / s.vk;
+    return s.kurgu === 5 ? d * 60 : d;            // kurgu 5: km ve km/h → saat, cevap dakika
   },
   "fiz11-bagil-yagmur-semsiye-yargi": {
     statements: (s) => {
