@@ -10,6 +10,8 @@
   const T = (tr, en, de) => ({ tr, en, de });
   const add = (t) => QB.add({ subject: "fizik", ...t });
   const V = (q, right, wrong, why) => ({ q, right, wrong, why });
+  // pairwise farklılık koşulları (ekranda yuvarlanmış değerler birbirinden en az e kadar ayrılsın)
+  const dsAyri = (exprs, e) => { const out = []; for (let i = 0; i < exprs.length; i++) for (let j = i + 1; j < exprs.length; j++) out.push(`abs((${exprs[i]}) - (${exprs[j]})) > ${e}`); return out; };
   const TRIG = T(
     "(sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8; g = 10 m/s²)",
     "(sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8; g = 10 m/s²)",
@@ -1434,7 +1436,155 @@
       "A flat, horizontal bend has a radius of {r} m. The coefficient of static friction between the tyres and the road is {mu}. What is the maximum speed, in m/s, at which a car can take the bend without skidding? (g = 10 m/s²)",
       "Eine ebene, waagerechte Kurve hat den Radius {r} m. Die Haftreibungszahl zwischen Reifen und Straße ist {mu}. Mit welcher Höchstgeschwindigkeit in m/s kann ein Auto die Kurve durchfahren, ohne zu rutschen? (g = 10 m/s²)",
     ),
+    // Kurgular: sürtünmenin merkezcil kuvveti sağladığı beş durum; her kurguda sorulan büyüklük ve düzenek farklıdır.
+    scenarios: [
+      {}, // 1: yatay virajda otomobil (en büyük sürat)
+      { // 2: döner tabla üzerindeki bozuk para (kaymadan en büyük açısal hız)
+        vars: {
+          mu: { values: [0.2, 0.4, 0.5, 0.8] },
+          r: { values: [0.05, 0.1, 0.2, 0.25, 0.4, 0.5] },
+          w: "sqrt(mu * 10 / r)",
+        },
+        where: ["abs(w - round(w)) < 0.000001", "w >= 2", "w <= 15", ...dsAyri(["w", "mu * 10 / r", "sqrt(mu * 10 * r)", "sqrt(mu * 10) / r", "w / 2"], 0.05)],
+        answer: "w", unit: "rad/s", decimals: 0,
+        distractors: ["mu * 10 / r", "sqrt(mu * 10 * r)", "sqrt(mu * 10) / r", "w / 2"],
+        text: T(
+          "Yatay bir döner tablanın merkezinden {r} m uzağa bir bozuk para konmuştur. Para ile tabla arasındaki statik sürtünme katsayısı μ = {mu}. Tablanın açısal hızı yavaş yavaş artırılırsa para kaymadan önce tabla en fazla kaç rad/s açısal hızla dönebilir? (g = 10 m/s²)",
+          "A coin is placed {r} m from the centre of a horizontal turntable. The coefficient of static friction between the coin and the turntable is {mu}. If the angular speed of the turntable is increased slowly, what is the greatest angular speed, in rad/s, at which the coin does not yet slip? (g = 10 m/s²)",
+          "Auf einem waagerechten Drehteller liegt eine Münze {r} m vom Mittelpunkt entfernt. Die Haftreibungszahl zwischen Münze und Teller beträgt {mu}. Der Drehteller wird langsam immer schneller gedreht. Bei welcher größten Winkelgeschwindigkeit in rad/s rutscht die Münze noch nicht? (g = 10 m/s²)",
+        ),
+        steps: {
+          tr: ["Para tablayla birlikte çembersel hareket yapar; merkezcil kuvveti yalnız statik sürtünme sağlar: f = m·ω²·r.", "Kayma sınırında sürtünme en büyük değerindedir: μ·m·g = m·ω²·r. Kütle sadeleşir: ω<sub>maks</sub> = √(μ·g / r).", "ω<sub>maks</sub> = √({mu} · 10 / {r}) = √{=mu*10/r} = {w} rad/s.", "Yorum: Para merkezden uzaklaştıkça sınır ω küçülür; dıştaki cisim önce kayar."],
+          en: ["The coin moves in a circle with the turntable; only static friction provides the centripetal force: f = m·ω²·r.", "At the point of slipping the friction is at its maximum: μ·m·g = m·ω²·r. The mass cancels: ω<sub>max</sub> = √(μ·g / r).", "ω<sub>max</sub> = √({mu} · 10 / {r}) = √{=mu*10/r} = {w} rad/s.", "Note: the farther the coin is from the centre, the smaller the limiting ω; objects near the edge slip first."],
+          de: ["Die Münze bewegt sich mit dem Drehteller auf einem Kreis; nur die Haftreibung liefert die Zentripetalkraft: f = m·ω²·r.", "An der Rutschgrenze ist die Reibung maximal: μ·m·g = m·ω²·r. Die Masse kürzt sich: ω<sub>max</sub> = √(μ·g / r).", "ω<sub>max</sub> = √({mu} · 10 / {r}) = √{=mu*10/r} = {w} rad/s.", "Hinweis: Je weiter die Münze vom Mittelpunkt entfernt ist, desto kleiner die Grenz-ω; außen liegende Gegenstände rutschen zuerst."],
+        },
+      },
+      { // 3: düşey eksenli sıkma tamburu (çamaşırın kaymaması için en küçük açısal hız)
+        vars: {
+          mu: { values: [0.25, 0.4, 0.5, 0.8] },
+          r: { values: [0.1, 0.2, 0.25, 0.4, 0.5] },
+          w: "sqrt(10 / (mu * r))",
+        },
+        where: ["abs(w - round(w)) < 0.000001", "w >= 4", "w <= 25", ...dsAyri(["w", "mu * 10 / r", "sqrt(10 * r / mu)", "10 / (mu * r)", "sqrt(10 / r)"], 0.05)],
+        answer: "w", unit: "rad/s", decimals: 0,
+        distractors: ["sqrt(mu * 10 / r)", "sqrt(10 * r / mu)", "10 / (mu * r)", "sqrt(10 / r)"],
+        text: T(
+          "Düşey eksen etrafında dönen bir sıkma makinesinin silindirik tamburunun yarıçapı {r} m'dir. Islak çamaşır tambur çeperine yaslanarak onunla birlikte dönmektedir; çamaşır ile çeper arasındaki statik sürtünme katsayısı μ = {mu}. Çamaşırın aşağı kaymadan çeperde kalabilmesi için tamburun açısal hızı en az kaç rad/s olmalıdır? (g = 10 m/s²)",
+          "The cylindrical drum of a spin-dryer that rotates about a vertical axis has a radius of {r} m. Wet laundry is pressed against the drum wall and rotates with it; the coefficient of static friction between the laundry and the wall is {mu}. What is the smallest angular speed, in rad/s, at which the laundry stays on the wall without sliding down? (g = 10 m/s²)",
+          "Die zylindrische Trommel einer Wäscheschleuder, die sich um eine senkrechte Achse dreht, hat den Radius {r} m. Nasse Wäsche liegt an der Trommelwand und dreht sich mit; die Haftreibungszahl zwischen Wäsche und Wand beträgt {mu}. Welche kleinste Winkelgeschwindigkeit in rad/s ist nötig, damit die Wäsche nicht nach unten rutscht? (g = 10 m/s²)",
+        ),
+        steps: {
+          tr: ["Çamaşır çeperle birlikte çembersel hareket yapar: çeperin normal tepkisi merkezcil kuvveti sağlar, N = m·ω²·r. Düşeyde ağırlığı statik sürtünme dengeler: f = m·g.", "Kaymama koşulu: f ≤ μ·N → m·g ≤ μ·m·ω²·r. Kütle sadeleşir: ω ≥ √(g / (μ·r)).", "ω<sub>min</sub> = √(10 / ({mu} · {r})) = √{=10/(mu*r)} = {w} rad/s.", "Yorum: ω arttıkça N büyür, sürtünme sınırı yükselir; bu yüzden tambur yeterince hızlı dönünce çamaşır kaymaz."],
+          en: ["The laundry moves in a circle with the wall: the wall's normal force provides the centripetal force, N = m·ω²·r. Vertically, static friction balances the weight: f = m·g.", "No-slip condition: f ≤ μ·N → m·g ≤ μ·m·ω²·r. The mass cancels: ω ≥ √(g / (μ·r)).", "ω<sub>min</sub> = √(10 / ({mu} · {r})) = √{=10/(mu*r)} = {w} rad/s.", "Note: the faster the drum turns, the larger N and the friction limit; so the laundry stays put once the drum spins fast enough."],
+          de: ["Die Wäsche bewegt sich mit der Wand auf einem Kreis: Die Normalkraft der Wand liefert die Zentripetalkraft, N = m·ω²·r. Senkrecht hält die Haftreibung die Gewichtskraft im Gleichgewicht: f = m·g.", "Bedingung gegen Rutschen: f ≤ μ·N → m·g ≤ μ·m·ω²·r. Die Masse kürzt sich: ω ≥ √(g / (μ·r)).", "ω<sub>min</sub> = √(10 / ({mu} · {r})) = √{=10/(mu*r)} = {w} rad/s.", "Hinweis: Je schneller die Trommel dreht, desto größer sind N und die Reibungsgrenze; ab einer genügend hohen Drehzahl rutscht die Wäsche nicht mehr."],
+        },
+      },
+      { // 4: yarış motosikleti: km/h verilir, en küçük viraj yarıçapı sorulur
+        vars: {
+          kmh: { values: [36, 54, 72, 90, 108] },
+          mu: { values: [0.5, 0.8, 1] },
+          v: "kmh * 5 / 18",
+          r: "v * v / (mu * 10)",
+        },
+        where: ["abs(r - round(r)) < 0.000001", ...dsAyri(["r", "kmh * kmh / (mu * 10)", "v * v * mu / 10", "v * v / 10", "v / (mu * 10)"], 0.5)],
+        answer: "r", unit: "m", decimals: 0,
+        distractors: ["kmh * kmh / (mu * 10)", "v * v * mu / 10", "v * v / 10", "v / (mu * 10)"],
+        text: T(
+          "Bir yarış pistinin yatay ve düz bir virajında lastik–asfalt statik sürtünme katsayısı μ = {mu}. Bir motosikletli bu virajı {kmh} km/h süratle kaymadan dönmek istiyor. Virajın yarıçapı en az kaç m olmalıdır? (g = 10 m/s²; merkezcil kuvveti yalnız lastiklerle yol arasındaki sürtünme sağlar, hava direnci önemsizdir.)",
+          "On a flat, horizontal bend of a racetrack the coefficient of static friction between tyre and asphalt is {mu}. A motorcyclist wants to take the bend at {kmh} km/h without skidding. What is the smallest radius, in m, the bend can have? (g = 10 m/s²; only the friction between tyres and road provides the centripetal force; air resistance is negligible.)",
+          "In einer ebenen, waagerechten Kurve einer Rennstrecke beträgt die Haftreibungszahl zwischen Reifen und Asphalt {mu}. Ein Motorradfahrer will die Kurve mit {kmh} km/h ohne zu rutschen durchfahren. Welchen Radius muss die Kurve mindestens haben, in m? (g = 10 m/s²; die Zentripetalkraft liefert allein die Reibung zwischen Reifen und Straße; Luftwiderstand vernachlässigbar.)",
+        ),
+        steps: {
+          tr: ["Sürati m/s'ye çevir: v = {kmh} km/h = {kmh} / 3,6 = {v} m/s.", "Merkezcil kuvveti yalnız statik sürtünme sağlar: m·v²/r ≤ μ·m·g → r ≥ v² / (μ·g).", "r<sub>min</sub> = {v}² / ({mu} · 10) = {=v*v} / {=mu*10} = {r} m.", "Yorum: Sürat iki katına çıkarsa gereken en küçük yarıçap dört katına çıkar."],
+          en: ["Convert the speed to m/s: v = {kmh} km/h = {kmh} / 3.6 = {v} m/s.", "Only static friction provides the centripetal force: m·v²/r ≤ μ·m·g → r ≥ v² / (μ·g).", "r<sub>min</sub> = {v}² / ({mu} · 10) = {=v*v} / {=mu*10} = {r} m.", "Note: doubling the speed quadruples the smallest allowed radius."],
+          de: ["Geschwindigkeit in m/s umrechnen: v = {kmh} km/h = {kmh} / 3,6 = {v} m/s.", "Nur die Haftreibung liefert die Zentripetalkraft: m·v²/r ≤ μ·m·g → r ≥ v² / (μ·g).", "r<sub>min</sub> = {v}² / ({mu} · 10) = {=v*v} / {=mu*10} = {r} m.", "Hinweis: Bei doppelter Geschwindigkeit vervierfacht sich der kleinste zulässige Radius."],
+        },
+      },
+      { // 5: atlıkarınca platformu: tur/dk verilir, kaymamak için en küçük sürtünme katsayısı sorulur
+        vars: {
+          n: { values: [10, 15, 20, 30] },
+          r: { values: [1, 2, 2.5, 3, 4, 5, 6] },
+          w: "n / 10",
+          mu: "w * w * r / 10",
+        },
+        where: ["abs(mu * 100 - round(mu * 100)) < 0.000001", "mu >= 0.1", "mu <= 0.9", ...dsAyri(["mu", "w * w * r", "n * n * r / 10", "w * r / 10", "w * w / (10 * r)"], 0.01)],
+        answer: "mu", unit: "", decimals: 2,
+        distractors: ["w * w * r", "n * n * r / 10", "w * r / 10", "w * w / (10 * r)"],
+        text: T(
+          "Yatay bir atlıkarınca platformu sabit açısal hızla dakikada {n} tur yapmaktadır. Platformun merkezinden {r} m uzakta duran bir çocuğun ayakkabısı ile platform arasındaki statik sürtünme katsayısı en az kaç olmalıdır ki çocuk platformda kaymasın? (π = 3, g = 10 m/s²)",
+          "A horizontal carousel platform turns at a constant {n} revolutions per minute. What is the smallest coefficient of static friction between a child's shoes and the platform that keeps the child, standing {r} m from the centre, from slipping? (π = 3, g = 10 m/s²)",
+          "Eine waagerechte Karussellplattform dreht sich gleichmäßig mit {n} Umdrehungen pro Minute. Wie groß muss die Haftreibungszahl zwischen den Schuhen eines Kindes und der Plattform mindestens sein, damit das Kind, das {r} m vom Mittelpunkt entfernt steht, nicht rutscht? (π = 3, g = 10 m/s²)",
+        ),
+        steps: {
+          tr: ["Açısal hız: ω = 2π·n / 60 = 2 · 3 · {n} / 60 = {w} rad/s.", "Merkezcil kuvveti statik sürtünme sağlar: μ·m·g ≥ m·ω²·r → μ ≥ ω²·r / g.", "μ<sub>min</sub> = {w}² · {r} / 10 = {=w*w*r} / 10 = {mu}.", "Yorum: Merkezden uzaklaştıkça (r büyüdükçe) gereken sürtünme katsayısı artar."],
+          en: ["Angular speed: ω = 2π·n / 60 = 2 · 3 · {n} / 60 = {w} rad/s.", "Static friction provides the centripetal force: μ·m·g ≥ m·ω²·r → μ ≥ ω²·r / g.", "μ<sub>min</sub> = {w}² · {r} / 10 = {=w*w*r} / 10 = {mu}.", "Note: the farther from the centre (larger r), the larger the required coefficient."],
+          de: ["Winkelgeschwindigkeit: ω = 2π·n / 60 = 2 · 3 · {n} / 60 = {w} rad/s.", "Die Haftreibung liefert die Zentripetalkraft: μ·m·g ≥ m·ω²·r → μ ≥ ω²·r / g.", "μ<sub>min</sub> = {w}² · {r} / 10 = {=w*w*r} / 10 = {mu}.", "Hinweis: Je weiter vom Mittelpunkt entfernt (größeres r), desto größer die nötige Reibungszahl."],
+        },
+      },
+    ],
   });
+
+  // ---- Düşey çember kurgularının şekilleri (dusey-ip): tip = ip | dolap | loop | tambur ----
+  // Ok boyları değerlerle tutarlıdır: ağırlık sabit 26 px; asıl kuvvet oranına göre (büyük oranlarda logaritmik) ölçeklenir.
+  const dsUz = (F, W, cap) => { const q = F / W; return Math.max(9, Math.min(cap, q <= 1 ? 26 * q : 26 * (1 + 0.6 * Math.log2(q)))); };
+  const dsFig = (o) => (v, f) => {
+    const s = f.svg(340, 256), cx = 170, cy = 116, R = 66, top = !!v.top;
+    const by = top ? cy - R : cy + R, bx = cx;
+    const W = v.m * 10, lf = dsUz(o.fz(v), W, o.tip === "tambur" ? 34 : 46), lw = 26;
+    const lab = (x, y, t, a) => f.text(x, y, t, { a: a || "middle", halo: true });
+    const ring = `M${cx - R},${cy} A${R},${R} 0 1 0 ${cx + R},${cy} A${R},${R} 0 1 0 ${cx - R},${cy}`;
+    const rk = Math.PI / 4;
+    const radius = () => f.dashed(cx, cy, cx + R, cy) + lab(cx + R / 2, cy - 9, (o.rEt || "r") + " = " + f.$("r") + " m");
+    let g = "";
+    if (o.tip === "ip") {
+      const d = top ? 1 : -1; // merkeze doğru (dikey)
+      g += f.path(ring, "dash") + f.line(cx, cy, bx, by) + f.dot(cx, cy, 3.5) + lab(cx - 11, cy + 2, "O") + lab(bx + 8, (cy + by) / 2 + (top ? 14 : 0), "r = " + f.$("r") + " m", "start");
+      g += f.circle(bx, by, 9) + f.text(bx, by, "m");
+      g += f.arrow(bx, by + d * 9, bx, by + d * (9 + lf), "acc") + lab(bx - 8, by + d * (9 + lf / 2), "T", "end");
+      if (top) g += f.arrow(bx + 15, by, bx + 15, by + lw) + lab(bx + 21, by + lw / 2, "mg", "start") + f.arrow(bx - 14, by, bx - 56, by) + lab(bx - 60, by, "v", "end");
+      else g += f.arrow(bx, by + 9, bx, by + 9 + lw) + lab(bx + 7, by + 9 + lw / 2, "mg", "start") + f.arrow(bx + 14, by, bx + 56, by) + lab(bx + 61, by, "v", "start");
+    } else if (o.tip === "dolap") {
+      let sp = "";
+      for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * rk; sp += f.line(cx, cy, cx + R * Math.cos(a), cy + R * Math.sin(a), "thin"); }
+      g += sp + f.path(ring, "ln") + f.line(cx, cy, cx - 100, 236) + f.line(cx, cy, cx + 100, 236) + f.zemin("plain", cx - 115, cx + 115, 236) + f.dot(cx, cy, 4) + radius();
+      g += f.rect(bx - 13, by - 9, 26, 18, "obj", 3) + f.text(bx, by, "m");
+      g += f.arrow(bx, by - 9, bx, by - 9 - lf, "acc") + lab(bx - 7, by - 9 - lf / 2, "N", "end") + f.arrow(bx, by + 9, bx, by + 9 + lw) + lab(bx + 7, by + 9 + lw / 2, "mg", "start");
+      if (top) g += f.arrow(bx - 17, by - 14, bx - 56, by - 14) + lab(bx - 60, by - 14, "v", "end");
+      else g += f.arrow(bx + 17, by + 14, bx + 46, by + 14) + lab(bx + 50, by + 14, "v", "start");
+    } else if (o.tip === "loop") {
+      const cart = top ? f.rect(bx - 14, by + 4, 28, 12, "obj", 3) + f.circle(bx - 8, by + 2.5, 3) + f.circle(bx + 8, by + 2.5, 3)
+        : f.rect(bx - 14, by - 16, 28, 12, "obj", 3) + f.circle(bx - 8, by - 2.5, 3) + f.circle(bx + 8, by - 2.5, 3);
+      g += f.path(ring, "ln thick") + f.line(cx - 130, cy + R, cx - R, cy + R, "ln thick") + f.line(cx + R, cy + R, cx + 130, cy + R, "ln thick") + f.dot(cx, cy, 3.5) + radius() + cart;
+      if (top) g += f.arrow(bx - 7, by + 16, bx - 7, by + 16 + lf, "acc") + lab(bx - 13, by + 16 + lf / 2, "N", "end") + f.arrow(bx + 7, by + 16, bx + 7, by + 16 + lw) + lab(bx + 13, by + 16 + lw / 2, "mg", "start") + f.arrow(bx - 20, by - 16, bx - 64, by - 16) + lab(bx - 68, by - 16, "v", "end");
+      else g += f.arrow(bx - 7, by - 16, bx - 7, by - 16 - lf, "acc") + lab(bx - 13, by - 16 - lf / 2, "N", "end") + f.arrow(bx + 7, by - 10, bx + 7, by - 10 + lw) + lab(bx + 13, by - 10 + lw - 4, "mg", "start") + f.arrow(bx + 44, by + 24, bx + 86, by + 24) + lab(bx + 91, by + 24, "v", "start");
+    } else if (o.tip === "tambur") {
+      const iy = top ? cy - R + 10 : cy + R - 10;
+      let hl = "";
+      for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12 + 0.1; hl += f.dot(cx + (R - 5) * Math.cos(a), cy + (R - 5) * Math.sin(a), 1.1); }
+      g += f.rect(cx - R - 26, cy - R - 26, 2 * R + 52, 2 * R + 52, "thin", 12) + f.path(ring, "ln") + hl + f.dot(cx, cy, 3.5) + radius();
+      g += f.circle(bx, iy, 8) + f.text(bx, iy, "m");
+      if (top) g += f.arrow(bx - 5, iy + 8, bx - 5, iy + 8 + lf, "acc") + lab(bx - 11, iy + 8 + lf / 2, "N", "end") + f.arrow(bx + 5, iy + 8, bx + 5, iy + 8 + lw) + lab(bx + 11, iy + 8 + lw / 2, "mg", "start") + f.arrow(bx - 12, iy - 1, bx - 40, iy - 1) + lab(bx - 44, iy - 1, "v", "end");
+      else g += f.arrow(bx, iy - 8, bx, iy - 8 - lf, "acc") + lab(bx - 7, iy - 8 - lf / 2, "N", "end") + f.arrow(bx, iy + 8, bx, iy + 8 + lw) + lab(bx + 7, iy + 8 + lw / 2 + 2, "mg", "start") + f.arrow(bx + 12, iy + 1, bx + 40, iy + 1) + lab(bx + 44, iy + 1, "v", "start");
+    }
+    return s.add(g);
+  };
+  // Salıncak şekli (dusey-ip kurgu 5): bırakılma konumu, açı, zincir uzunluğu, en alttaki çocuk ve kuvvetler
+  const salFig = (v, f) => {
+    const s = f.svg(340, 256), ox = 170, oy = 26, Lp = 150, c = v.c, sn = Math.sqrt(1 - c * c);
+    const ax = ox - Lp * sn, ay = oy + Lp * c, by = oy + Lp, bx = ox, G = by + 34;
+    const lab = (x, y, t, a) => f.text(x, y, t, { a: a || "middle", halo: true });
+    const W = v.m * 10, lf = dsUz(v.T, W, 60), lw = 26;
+    let g = f.line(ox - 44, oy, ox + 44, oy, "ln thick") + f.line(ox - 44, oy, ox - 70, G) + f.line(ox + 44, oy, ox + 70, G) + f.zemin("plain", ox - 100, ox + 100, G);
+    g += f.path(`M${ax},${ay} A${Lp},${Lp} 0 0 0 ${ox + Lp * sn},${ay}`, "dash") + f.dashed(ox, oy, ax, ay);
+    g += f.circle(ax, ay, 6, "ghost") + f.path(`M${ox},${oy + 44} A44,44 0 0 1 ${ox - 44 * sn},${oy + 44 * c}`, "thin");
+    g += lab(ox - 14, oy + 62, v.th + "°", "end") + lab(ax + (ox - ax) / 2 - 10, oy + Lp * c / 2 + 8, "L = " + f.$("L") + " m", "end");
+    g += f.line(ox, oy, bx - 14, by) + f.line(ox, oy, bx + 14, by) + f.line(bx - 16, by, bx + 16, by, "ln thick");
+    g += f.circle(bx, by - 27, 6) + f.line(bx, by - 21, bx, by - 6) + f.line(bx, by - 6, bx + 11, by - 6) + f.line(bx - 8, by - 17, bx + 8, by - 17);
+    g += f.arrow(bx, by - 36, bx, by - 36 - lf, "acc") + lab(bx - 7, by - 36 - lf / 2, "T", "end");
+    g += f.arrow(bx, by - 12, bx, by - 12 + lw + 6) + lab(bx + 7, by - 12 + lw, "mg", "start");
+    g += f.arrow(bx + 24, by - 12, bx + 50, by - 12) + lab(bx + 54, by - 12, "v", "start");
+    return s.add(g);
+  };
 
   add({
     id: "fiz11-cembersel-dusey-ip", topic: "cembersel", grade: 12, level: 3,
@@ -1455,6 +1605,109 @@
       "A small ball of mass {m} kg moves in a vertical circle on the end of a light string {r} m long. What is the tension in the string, in N, when the ball passes the {if:top|highest|lowest} point of the circle at {v} m/s? (g = 10 m/s²)",
       "Eine kleine Kugel der Masse {m} kg bewegt sich an einem leichten, {r} m langen Faden auf einem senkrechten Kreis. Wie groß ist die Fadenkraft in N, wenn die Kugel den {if:top|höchsten|tiefsten} Punkt des Kreises mit {v} m/s durchläuft? (g = 10 m/s²)",
     ),
+    figure: dsFig({ tip: "ip", fz: (v) => v.T }),
+    // Kurgular: düşey çemberde merkezcil kuvvet = net kuvvet; nesne, kuvvetin cinsi ve yönü her kurguda farklıdır.
+    scenarios: [
+      {}, // 1: ipe bağlı top (gerilme)
+      { // 2: lunapark çarkıfeleği: koltuğun tepkisi (üstte yukarı = merkezden dışa)
+        figure: dsFig({ tip: "dolap", fz: (v) => v.N }),
+        vars: {
+          m: { values: [50, 60, 70, 80] },
+          r: { values: [10, 15, 20, 25] },
+          v: { values: [4, 5, 6, 8] },
+          top: { values: [0, 1] },
+          Fm: "m * v * v / r",
+          N: "m * 10 + if(top, -Fm, Fm)",
+        },
+        where: ["abs(Fm - round(Fm)) < 0.000001", "N >= m * 2", ...dsAyri(["N", "m * 10", "Fm", "abs(m * 10 + if(top, Fm, -Fm))", "abs(m * v / r + if(top, -1, 1) * m * 10)"], 0.5)],
+        answer: "N", unit: "N", decimals: 0,
+        distractors: ["m * 10", "Fm", "abs(m * 10 + if(top, Fm, -Fm))", "abs(m * v / r + if(top, -1, 1) * m * 10)"],
+        text: T(
+          "Bir lunaparktaki düşey çarkıfelek, yarıçapı {r} m olan çember üzerinde sabit {v} m/s süratle dönmektedir. Çarkın kabinindeki {m} kg kütleli bir yolcu, kabin çemberin {if:top|en üst|en alt} noktasından geçerken koltuğun kendisine uyguladığı tepki kuvveti kaç N olur? (g = 10 m/s²)",
+          "A vertical funfair wheel of radius {r} m turns at a constant speed of {v} m/s. A passenger of mass {m} kg sits in one of its cabins. When the cabin passes the {if:top|highest|lowest} point of the circle, what is the force of the seat on the passenger, in N? (g = 10 m/s²)",
+          "Ein senkrechtes Riesenrad auf dem Jahrmarkt mit dem Radius {r} m dreht sich mit konstanter Bahngeschwindigkeit {v} m/s. In einer Gondel sitzt ein Fahrgast der Masse {m} kg. Wie groß ist die Kraft des Sitzes auf den Fahrgast in N, wenn die Gondel den {if:top|höchsten|tiefsten} Punkt des Kreises durchläuft? (g = 10 m/s²)",
+        ),
+        steps: {
+          tr: ["Gereken merkezcil kuvvet: F<sub>m</sub> = m·v²/r = {m} · {=v*v} / {r} = {Fm} N (merkeze doğru).", "{if:top|En üst noktada merkez aşağıdadır. Ağırlık merkeze (aşağı), koltuğun tepkisi merkezden dışa (yukarı) yönelir: m·g − N = m·v²/r.|En alt noktada merkez yukarıdadır. Koltuğun tepkisi merkeze (yukarı), ağırlık dışa (aşağı) yönelir: N − m·g = m·v²/r.}", "N = {=m*10} {if:top|−|+} {Fm} = {N} N.", "Yorum: {if:top|Tepki ağırlıktan ({=m*10} N) küçüktür; yolcu kendini hafiflemiş hisseder.|Tepki ağırlıktan ({=m*10} N) büyüktür; yolcu kendini ağırlaşmış hisseder.}"],
+          en: ["Required centripetal force: F<sub>c</sub> = m·v²/r = {m} · {=v*v} / {r} = {Fm} N (towards the centre).", "{if:top|At the top the centre is below. The weight points towards the centre (down), the seat force points away from it (up): m·g − N = m·v²/r.|At the bottom the centre is above. The seat force points towards the centre (up), the weight away from it (down): N − m·g = m·v²/r.}", "N = {=m*10} {if:top|−|+} {Fm} = {N} N.", "Note: {if:top|the seat force is smaller than the weight ({=m*10} N); the passenger feels lighter.|the seat force is larger than the weight ({=m*10} N); the passenger feels heavier.}"],
+          de: ["Nötige Zentripetalkraft: F<sub>Z</sub> = m·v²/r = {m} · {=v*v} / {r} = {Fm} N (zum Mittelpunkt).", "{if:top|Im höchsten Punkt liegt der Mittelpunkt unten. Die Gewichtskraft zeigt zum Mittelpunkt (nach unten), die Sitzkraft vom Mittelpunkt weg (nach oben): m·g − N = m·v²/r.|Im tiefsten Punkt liegt der Mittelpunkt oben. Die Sitzkraft zeigt zum Mittelpunkt (nach oben), die Gewichtskraft davon weg (nach unten): N − m·g = m·v²/r.}", "N = {=m*10} {if:top|−|+} {Fm} = {N} N.", "Hinweis: {if:top|Die Sitzkraft ist kleiner als die Gewichtskraft ({=m*10} N); der Fahrgast fühlt sich leichter.|Die Sitzkraft ist größer als die Gewichtskraft ({=m*10} N); der Fahrgast fühlt sich schwerer.}"],
+        },
+      },
+      { // 3: looping rayı: rayın vagona tepkisi (üstte de altta da merkeze doğru)
+        figure: dsFig({ tip: "loop", fz: (v) => v.N }),
+        vars: {
+          m: { values: [400, 500, 800, 1000] },
+          r: { values: [8, 10, 15, 20, 25] },
+          v: { values: [12, 15, 16, 20, 25] },
+          top: { values: [0, 1] },
+          Fm: "m * v * v / r",
+          N: "Fm + if(top, -1, 1) * m * 10",
+        },
+        where: ["abs(Fm - round(Fm)) < 0.000001", "Fm <= m * 50", "top == 0 || v * v >= 12 * r", ...dsAyri(["N", "m * 10", "Fm", "abs(Fm + if(top, 1, -1) * m * 10)", "m * v * v / (2 * r) + m * 10"], 0.5)],
+        answer: "N", unit: "N", decimals: 0,
+        distractors: ["Fm", "m * 10", "abs(Fm + if(top, 1, -1) * m * 10)", "m * v * v / (2 * r) + m * 10"],
+        text: T(
+          "Bir lunapark trenindeki düşey looping kısmının yarıçapı {r} m'dir. Yolcularıyla birlikte kütlesi {m} kg olan tren vagonu, çemberin {if:top|en üst|en alt} noktasından {v} m/s süratle geçiyor. Bu anda ray vagona kaç N'luk bir tepki kuvveti uygular? (Vagon raydan kopmadan hareket eder; g = 10 m/s².)",
+          "The vertical loop of a funfair roller coaster has a radius of {r} m. The car, together with its passengers, has a mass of {m} kg and passes the {if:top|highest|lowest} point of the loop at {v} m/s. What is the normal force of the track on the car at that moment, in N? (The car stays on the track; g = 10 m/s².)",
+          "Der senkrechte Looping einer Achterbahn hat den Radius {r} m. Der Wagen hat samt Fahrgästen die Masse {m} kg und durchfährt den {if:top|höchsten|tiefsten} Punkt des Loopings mit {v} m/s. Wie groß ist in diesem Moment die Normalkraft der Schiene auf den Wagen in N? (Der Wagen bleibt auf der Schiene; g = 10 m/s².)",
+        ),
+        steps: {
+          tr: ["Gereken merkezcil kuvvet: F<sub>m</sub> = m·v²/r = {m} · {=v*v} / {r} = {Fm} N (merkeze doğru).", "{if:top|En üst noktada merkez aşağıdadır; ağırlık ve rayın tepkisi ikisi de aşağı (merkeze) yönelir: N + m·g = m·v²/r.|En alt noktada merkez yukarıdadır; rayın tepkisi yukarı (merkeze), ağırlık aşağı yönelir: N − m·g = m·v²/r.}", "N = {Fm} {if:top|−|+} {=m*10} = {N} N.", "{if:top|Vagonun raydan kopmaması için N ≥ 0, yani v ≥ √(g·r) = {=sqrt(10*r):1} m/s olmalıdır; burada v = {v} m/s bu koşulu sağlar.|Bu noktada ray, vagonun ağırlığından ({=m*10} N) büyük bir kuvvet uygular; yolcular kendini ağırlaşmış hisseder.}"],
+          en: ["Required centripetal force: F<sub>c</sub> = m·v²/r = {m} · {=v*v} / {r} = {Fm} N (towards the centre).", "{if:top|At the top the centre is below; the weight and the track's force both point down (towards the centre): N + m·g = m·v²/r.|At the bottom the centre is above; the track's force points up (towards the centre), the weight down: N − m·g = m·v²/r.}", "N = {Fm} {if:top|−|+} {=m*10} = {N} N.", "{if:top|To stay on the track we need N ≥ 0, i.e. v ≥ √(g·r) = {=sqrt(10*r):1} m/s; here v = {v} m/s satisfies this.|Here the track pushes with more than the car's weight ({=m*10} N); the passengers feel heavier.}"],
+          de: ["Nötige Zentripetalkraft: F<sub>Z</sub> = m·v²/r = {m} · {=v*v} / {r} = {Fm} N (zum Mittelpunkt).", "{if:top|Im höchsten Punkt liegt der Mittelpunkt unten; Gewichtskraft und Schienenkraft zeigen beide nach unten (zum Mittelpunkt): N + m·g = m·v²/r.|Im tiefsten Punkt liegt der Mittelpunkt oben; die Schienenkraft zeigt nach oben (zum Mittelpunkt), die Gewichtskraft nach unten: N − m·g = m·v²/r.}", "N = {Fm} {if:top|−|+} {=m*10} = {N} N.", "{if:top|Damit der Wagen auf der Schiene bleibt, muss N ≥ 0 gelten, also v ≥ √(g·r) = {=sqrt(10*r):1} m/s; hier erfüllt v = {v} m/s das.|Hier drückt die Schiene mit mehr als der Gewichtskraft des Wagens ({=m*10} N); die Fahrgäste fühlen sich schwerer.}"],
+        },
+      },
+      { // 4: çamaşır makinesi tamburu: çeperin tepkisi (açısal hız tur/dk ile verilir)
+        figure: dsFig({ tip: "tambur", rEt: "R", fz: (v) => v.N }),
+        vars: {
+          m: { values: [0.2, 0.3, 0.4, 0.5, 0.8, 1] },
+          r: { values: [0.2, 0.25, 0.3, 0.4, 0.5] },
+          n: { values: [60, 90, 120, 150] },
+          top: { values: [0, 1] },
+          w: "n / 10",
+          Fm: "m * w * w * r",
+          N: "Fm + if(top, -1, 1) * m * 10",
+        },
+        where: ["abs(N * 10 - round(N * 10)) < 0.000001", "N >= m * 3", "N <= m * 60", ...dsAyri(["N", "m * 10", "Fm", "abs(Fm + if(top, 1, -1) * m * 10)", "m * w * w / r"], 0.05)],
+        answer: "N", unit: "N", decimals: 1,
+        distractors: ["Fm", "m * 10", "abs(Fm + if(top, 1, -1) * m * 10)", "m * w * w / r"],
+        text: T(
+          "Yatay eksen etrafında dönen bir çamaşır makinesinin tamburunun yarıçapı {r} m'dir. Tambur dakikada {n} tur yaparken kütlesi {m} kg olan ıslak bir çamaşır topağı, tamburun {if:top|en üst|en alt} noktasında çepere yapışık kalarak tamburla birlikte dönüyor. Bu anda çeperin çamaşıra uyguladığı tepki kuvveti kaç N'dir? (π = 3, g = 10 m/s²; topak noktasal kabul edilecektir.)",
+          "The drum of a washing machine that rotates about a horizontal axis has a radius of {r} m. While it turns at {n} revolutions per minute, a wet lump of laundry of mass {m} kg stays pressed against the wall and moves with the drum. When the lump is at the {if:top|highest|lowest} point of the drum, what is the force of the wall on the laundry, in N? (π = 3, g = 10 m/s²; treat the lump as a point.)",
+          "Die Trommel einer Waschmaschine, die sich um eine waagerechte Achse dreht, hat den Radius {r} m. Bei {n} Umdrehungen pro Minute bleibt ein nasser Wäscheklumpen der Masse {m} kg an der Wand haften und dreht sich mit. Wie groß ist die Kraft der Trommelwand auf die Wäsche in N, wenn der Klumpen im {if:top|höchsten|tiefsten} Punkt der Trommel ist? (π = 3, g = 10 m/s²; der Klumpen gilt als Massenpunkt.)",
+        ),
+        steps: {
+          tr: ["Açısal hız: ω = 2π·n / 60 = 2 · 3 · {n} / 60 = {w} rad/s.", "Gereken merkezcil kuvvet: F<sub>m</sub> = m·ω²·r = {m} · {w}² · {r} = {Fm} N (merkeze doğru).", "{if:top|En üst noktada merkez aşağıdadır; çeperin tepkisi ve ağırlık ikisi de aşağı (merkeze) yönelir: N + m·g = m·ω²·r.|En alt noktada merkez yukarıdadır; çeperin tepkisi yukarı (merkeze), ağırlık aşağı yönelir: N − m·g = m·ω²·r.}", "N = {Fm} {if:top|−|+} {=m*10} = {N} N."],
+          en: ["Angular speed: ω = 2π·n / 60 = 2 · 3 · {n} / 60 = {w} rad/s.", "Required centripetal force: F<sub>c</sub> = m·ω²·r = {m} · {w}² · {r} = {Fm} N (towards the centre).", "{if:top|At the top the centre is below; the wall's force and the weight both point down (towards the centre): N + m·g = m·ω²·r.|At the bottom the centre is above; the wall's force points up (towards the centre), the weight down: N − m·g = m·ω²·r.}", "N = {Fm} {if:top|−|+} {=m*10} = {N} N."],
+          de: ["Winkelgeschwindigkeit: ω = 2π·n / 60 = 2 · 3 · {n} / 60 = {w} rad/s.", "Nötige Zentripetalkraft: F<sub>Z</sub> = m·ω²·r = {m} · {w}² · {r} = {Fm} N (zum Mittelpunkt).", "{if:top|Im höchsten Punkt liegt der Mittelpunkt unten; die Wandkraft und die Gewichtskraft zeigen beide nach unten (zum Mittelpunkt): N + m·g = m·ω²·r.|Im tiefsten Punkt liegt der Mittelpunkt oben; die Wandkraft zeigt nach oben (zum Mittelpunkt), die Gewichtskraft nach unten: N − m·g = m·ω²·r.}", "N = {Fm} {if:top|−|+} {=m*10} = {N} N."],
+        },
+      },
+      { // 5: parktaki salıncak: enerji korunumu + en alt noktada Newton (zincirdeki toplam gerilme)
+        figure: salFig,
+        vars: {
+          m: { values: [20, 25, 30, 40, 50] },
+          L: { values: [2, 2.5, 3, 4] },
+          s: { values: [1, 2, 3] },
+          th: "pick(s, 37, 53, 60)",
+          c: "pick(s, 0.8, 0.6, 0.5)",
+          v2: "2 * 10 * L * (1 - c)",
+          T: "m * 10 + m * v2 / L",
+        },
+        where: ["abs(T - round(T)) < 0.000001", ...dsAyri(["T", "m * 10", "2 * m * 10 * (1 - c)", "m * 10 * (2 - c)", "m * 10 * (3 - c)", "3 * m * 10"], 0.5)],
+        answer: "T", unit: "N", decimals: 0,
+        distractors: ["m * 10", "2 * m * 10 * (1 - c)", "m * 10 * (2 - c)", "m * 10 * (3 - c)", "3 * m * 10"],
+        text: T(
+          "Bir parkta, zincir uzunluğu {L} m olan bir salıncakta oturan {m} kg kütleli çocuk, zincirler düşeyle {th}° açı yapacak biçimde geriye çekiliyor ve serbest bırakılıyor. Çocuk en alt noktadan geçerken zincirlerdeki toplam gerilme kuvveti kaç N olur? (cos {th}° = {c}; g = 10 m/s²; zincirlerin ve oturağın kütlesi ile sürtünmeler önemsizdir, çocuk noktasal kabul edilecektir.)",
+          "In a park, a child of mass {m} kg sits on a swing with chains {L} m long. The chains are pulled back to an angle of {th}° with the vertical and the swing is released. As the child passes the lowest point, what is the total tension in the chains, in N? (cos {th}° = {c}; g = 10 m/s²; the masses of the chains and the seat and friction are negligible; treat the child as a point.)",
+          "In einem Park sitzt ein Kind der Masse {m} kg auf einer Schaukel mit {L} m langen Ketten. Die Ketten werden bis zu einem Winkel von {th}° zur Senkrechten zurückgezogen und die Schaukel losgelassen. Wie groß ist die gesamte Kettenkraft in N, wenn das Kind den tiefsten Punkt durchläuft? (cos {th}° = {c}; g = 10 m/s²; Massen von Ketten und Sitz sowie Reibung sind vernachlässigbar; das Kind gilt als Massenpunkt.)",
+        ),
+        steps: {
+          tr: ["Yükseklik farkı: h = L·(1 − cosθ) = {L} · (1 − {c}) = {=L*(1-c):2} m.", "Enerji korunumu: m·g·h = ½·m·v² → v² = 2·g·h = 2 · 10 · {=L*(1-c):2} = {v2:1} m²/s².", "En alt noktada merkez yukarıdadır; zincir yukarı, ağırlık aşağı yönelir: T − m·g = m·v²/L → T = {=m*10} + {m} · {v2:1} / {L} = {T} N.", "Kontrol: v²/L = 2·g·(1 − cosθ) olduğundan L sadeleşir: T = m·g·(3 − 2·cosθ) = {=m*10} · {=3-2*c:1} = {T} N."],
+          en: ["Height drop: h = L·(1 − cosθ) = {L} · (1 − {c}) = {=L*(1-c):2} m.", "Energy conservation: m·g·h = ½·m·v² → v² = 2·g·h = 2 · 10 · {=L*(1-c):2} = {v2:1} m²/s².", "At the lowest point the centre is above; the chains pull up, the weight acts down: T − m·g = m·v²/L → T = {=m*10} + {m} · {v2:1} / {L} = {T} N.", "Check: since v²/L = 2·g·(1 − cosθ), L cancels: T = m·g·(3 − 2·cosθ) = {=m*10} · {=3-2*c:1} = {T} N."],
+          de: ["Höhenunterschied: h = L·(1 − cosθ) = {L} · (1 − {c}) = {=L*(1-c):2} m.", "Energieerhaltung: m·g·h = ½·m·v² → v² = 2·g·h = 2 · 10 · {=L*(1-c):2} = {v2:1} m²/s².", "Im tiefsten Punkt liegt der Mittelpunkt oben; die Ketten ziehen nach oben, die Gewichtskraft wirkt nach unten: T − m·g = m·v²/L → T = {=m*10} + {m} · {v2:1} / {L} = {T} N.", "Kontrolle: Wegen v²/L = 2·g·(1 − cosθ) kürzt sich L: T = m·g·(3 − 2·cosθ) = {=m*10} · {=3-2*c:1} = {T} N."],
+        },
+      },
+    ],
   });
 
   add({

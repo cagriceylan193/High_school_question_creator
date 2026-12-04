@@ -354,8 +354,28 @@ const SOLVERS = {
     return vx;
   },
   "fiz11-cembersel-cizgisel-hiz": (s) => (2 * 3 * s.r) / (s.t / s.n),
-  "fiz11-cembersel-viraj": (s) => Math.sqrt(s.mu * G * s.r),
-  "fiz11-cembersel-dusey-ip": (s) => (s.top ? (s.m * s.v * s.v) / s.r - s.m * G : (s.m * s.v * s.v) / s.r + s.m * G),
+  "fiz11-cembersel-viraj": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) { const vmax = Math.sqrt(s.mu * G * s.r); return vmax / s.r; } // v_maks = √(μgr), ω = v / r
+    if (k === 3) { // ω'yı ikiye bölerek ara: sürtünme kapasitesi μ·ω²·r ≥ g olan en küçük ω
+      let lo = 0, hi = 1000; for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (s.mu * mid * mid * s.r >= G) hi = mid; else lo = mid; } return hi;
+    }
+    if (k === 4) { const v = s.kmh / 3.6; return (v * v) / (s.mu * G); }
+    if (k === 5) { const w = (2 * 3 * s.n) / 60; return (w * w * s.r) / G; }
+    return Math.sqrt(s.mu * G * s.r);
+  },
+  "fiz11-cembersel-dusey-ip": (s) => {
+    // merkeze doğru bileşenler toplamı = m·v²/r. top: merkez aşağıda, bottom: merkez yukarıda
+    const k = s.kurgu || 1;
+    if (k === 5) { // enerji korunumu + en alt noktada Newton; cos tablodan
+      const cs = { 37: 0.8, 53: 0.6, 60: 0.5 }[s.th], h = s.L * (1 - cs), v2 = 2 * G * h;
+      return s.m * G + (s.m * v2) / s.L;
+    }
+    const v = k === 4 ? ((2 * 3 * s.n) / 60) * s.r : s.v;
+    const fc = (s.m * v * v) / s.r, wToward = s.top ? s.m * G : -s.m * G; // ağırlığın merkeze doğru bileşeni
+    if (k === 2) return (fc - wToward) / (s.top ? -1 : 1); // koltuk tepkisi: üstte dışa (yukarı), altta içe (yukarı)
+    return fc - wToward; // ip / ray / çeper tepkisi merkeze doğru
+  },
   "fiz11-cembersel-tumsek": (s) => s.m * G - (s.m * s.v * s.v) / s.r,
   "fiz10-guc-vinc": (s) => (s.m * G * s.h) / s.t,
   "fiz10-guc-kuvvet-hiz": (s) => (s.P * 1000) / s.v,
