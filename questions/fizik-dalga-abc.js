@@ -390,6 +390,42 @@
   const P4 = T("{if:q4|Yansıyan atmanın genliği gelen atmanın genliğinden {if:s4|küçüktür|büyüktür}.|İpin ucu sürekli titreştirilip periyodik dalga üretilseydi, öbür ipe geçen dalganın frekansı gelen dalganın frekansından {if:s4|farklı olmazdı|farklı olurdu}.}",
     "{if:q4|The amplitude of the reflected pulse is {if:s4|smaller|greater} than that of the incident pulse.|If the end of the rope were vibrated continuously to make a periodic wave, the frequency of the wave transmitted into the other rope {if:s4|would be the same as|would differ from} that of the incident wave.}",
     "{if:q4|Die Amplitude des reflektierten Pulses ist {if:s4|kleiner|größer} als die des einlaufenden Pulses.|Würde das Seilende ständig zu einer periodischen Welle angeregt, {if:s4|wäre die Frequenz der übertragenen Welle gleich der|wäre die Frequenz der übertragenen Welle verschieden von der} Frequenz der einlaufenden Welle.}");
+  // Ek noktalı ip düzeneği için ortak çizim: lay = "makara" | "dikey" | "gitar" | "dinamo"; atma gelen tarafta ek noktasına doğru gider
+  const ekFig = (lay) => (v, f) => {
+    const W = lay === "dikey" ? 190 : 340, s = f.svg(340, lay === "dikey" ? 200 : 140);
+    const rope = (xa, xj, xb, y) => {
+      const cx = v.yon ? xa + (xj - xa) / 2 : xj + (xb - xj) / 2, w = 22, pts = [];
+      for (let x = cx - 2.5 * w; x <= cx + 2.5 * w + 0.01; x += 2.5) pts.push([x, y - 30 * Math.exp(-((x - cx) * (x - cx)) / (2 * 12 * 12))]);
+      const th = (a, b) => f.line(a, y, b, y), tk = (a, b) => f.line(a, y, b, y, "ln thick");
+      let o = "";
+      if (v.yon) o += th(xa, cx - 2.5 * w) + th(cx + 2.5 * w, xj) + f.polyline(pts) + tk(xj, xb);
+      else o += th(xa, xj) + tk(xj, cx - 2.5 * w) + tk(cx + 2.5 * w, xb) + f.polyline(pts, "ln thick");
+      return o + f.dot(xj, y, 4.5);
+    };
+    const KL = (xa, xj, xb, y) => s.add(f.text((xa + xj) / 2, y, "K", { cls: "b", halo: true }), f.text((xj + xb) / 2, y, "L", { cls: "b", halo: true }));
+    if (lay === "makara") {
+      const y = 62, xa = 40, xj = 150, xb = 270, px = 290;
+      s.add(f.rect(xa - 14, y - 26, 14, 52, "obj"), f.ground(xa - 14, xa, y + 26), rope(xa, xj, xb, y), f.line(xb, y, px, y, "ln thick"), f.circle(px, y + 12, 12), f.dot(px, y + 12, 2.5),
+        f.line(px + 12, y + 12, px + 12, 100), f.box(px - 3, 100, 30, 24, "M"));
+      KL(xa, xj, xb, y + 38);
+      s.add(f.text(xj, y + 18, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", halo: true }), f.text(px + 12, 134, "F = " + f.$("F") + " N", { cls: "mut", halo: true }));
+    } else if (lay === "dikey") {
+      const g = `<g transform="translate(60,24) rotate(90)">`;
+      s.add(f.ground(30, 120, 20), g + rope(0, 64, 150, 0) + `</g>`);
+      s.add(f.box(52, 178, 16, 18, ""), f.text(86, 187, "F = " + f.$("F") + " N", { cls: "mut", a: "start", halo: true }), f.text(40, 88, "K", { cls: "b", halo: true }), f.text(40, 154, "L", { cls: "b", halo: true }), f.text(86, 88, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", a: "start", halo: true }), f.text(86, 14, f.t({ tr: "tavan", en: "ceiling", de: "Decke" }), { cls: "mut", a: "start" }));
+    } else if (lay === "gitar") {
+      const y = 62, xa = 50, xj = 150, xb = 270;
+      s.add(f.rect(xa - 30, y - 26, 30, 52, "obj"), f.text(xa - 15, y, f.t({ tr: "eşik", en: "nut", de: "Sattel" }), { size: 10 }), f.rect(xb, y - 26, 38, 52, "obj"), f.text(xb + 19, y, f.t({ tr: "burgu", en: "peg", de: "Wirbel" }), { size: 10 }), rope(xa, xj, xb, y));
+      KL(xa, xj, xb, y + 38);
+      s.add(f.text(xj, y + 18, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", halo: true }), f.text(170, 128, f.t({ tr: "tel: F = ", en: "string: F = ", de: "Saite: F = " }) + f.$("F") + " N", { cls: "mut", halo: true }));
+    } else {
+      const y = 62, xa = 40, xj = 150, xb = 250;
+      s.add(f.rect(xa - 14, y - 26, 14, 52, "obj"), f.ground(xa - 14, xa, y + 26), rope(xa, xj, xb, y), f.line(xb, y, xb + 14, y, "ln thick"), f.box(xb + 14, y - 14, 56, 28, "F = " + f.$("F") + " N"));
+      KL(xa, xj, xb, y + 38);
+      s.add(f.text(xj, y + 18, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", halo: true }), f.text(xb + 42, y - 24, f.t({ tr: "dinamometre", en: "spring scale", de: "Federwaage" }), { cls: "mut", halo: true }));
+    }
+    return s;
+  };
   const slot = (cond, a, b) => T(`{if:${cond}|${a.tr}|${b.tr}}`, `{if:${cond}|${a.en}|${b.en}}`, `{if:${cond}|${a.de}|${b.de}}`);
   add({
     id: "fiz10-dalga-ip-ek-yansima-yargi", grade: 10, level: 3,
@@ -439,24 +475,28 @@
     scenarios: [
       {}, // 1: uç uca bağlı iplerde atma
       { // 2: telefon hattı / kablo
+        figure: ekFig("makara"),
         text: T(
           "Bir deney düzeneğinde ince K ipi ile kalın L ipinin birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İki ip uç uca bağlanmış ve büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. {if:yon|K|L} ipinde oluşturulan, genişliği {wI} cm olan tepe biçimli bir atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
           "In an experiment, the thin wire K and the thick wire L have masses per unit length of {muK} g/m and {muL} g/m. The two wires are joined end to end and stretched with the same force of magnitude F = {F} N. A crest-shaped pulse {wI} cm wide, created on wire {if:yon|K|L}, travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other wire.",
           "In einem Versuch haben der dünne Draht K und der dicke Draht L die Massen pro Länge {muK} g/m und {muL} g/m. Beide Drähte sind verbunden und mit derselben Kraft vom Betrag F = {F} N gespannt. Ein auf dem Draht {if:yon|K|L} erzeugter bergförmiger Puls der Breite {wI} cm läuft wie abgebildet auf die Verbindungsstelle zu. Dort wird ein Teil reflektiert, ein Teil läuft in den anderen Draht weiter."),
       },
       { // 3: halat gösterisi
+        figure: ekFig("dikey"),
         text: T(
           "Bir bilim şenliğinde ince K ipi ile kalın L ipi uç uca bağlanmış; birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İpler büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. {if:yon|K|L} ipinde bir görevli tarafından oluşturulan, genişliği {wI} cm olan tepe biçimli bir atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
           "At a science fair, a thin rope K and a thick rope L are tied end to end, with masses per unit length of {muK} g/m and {muL} g/m. The ropes are stretched with the same force of magnitude F = {F} N. A crest-shaped pulse {wI} cm wide, made by an attendant on rope {if:yon|K|L}, travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other rope.",
           "Auf einem Wissenschaftsfest sind ein dünnes Seil K und ein dickes Seil L verbunden; ihre Massen pro Länge betragen {muK} g/m und {muL} g/m. Beide Seile sind mit derselben Kraft vom Betrag F = {F} N gespannt. Ein von einem Betreuer auf dem Seil {if:yon|K|L} erzeugter bergförmiger Puls der Breite {wI} cm läuft wie abgebildet auf die Verbindungsstelle zu. Dort wird ein Teil reflektiert, ein Teil läuft in das andere Seil weiter."),
       },
       { // 4: gitar teli / müzik
+        figure: ekFig("gitar"),
         text: T(
           "Bir müzik aletinin ince K ipi ile kalın L ipi uç uca eklenmiş; birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İpler büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. {if:yon|K|L} ipinde parmakla oluşturulan, genişliği {wI} cm olan tepe biçimli bir atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
           "A thin string K and a thick string L of a musical instrument are joined end to end, with masses per unit length of {muK} g/m and {muL} g/m. The strings are stretched with the same force of magnitude F = {F} N. A crest-shaped pulse {wI} cm wide, made by a finger on string {if:yon|K|L}, travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other string.",
           "Eine dünne Saite K und eine dicke Saite L eines Musikinstruments sind verbunden; ihre Massen pro Länge betragen {muK} g/m und {muL} g/m. Beide Saiten sind mit derselben Kraft vom Betrag F = {F} N gespannt. Ein mit dem Finger auf der Saite {if:yon|K|L} erzeugter bergförmiger Puls der Breite {wI} cm läuft wie abgebildet auf die Verbindungsstelle zu. Dort wird ein Teil reflektiert, ein Teil läuft in die andere Saite weiter."),
       },
       { // 5: laboratuvar ipi (gergin ipler, öğrenci)
+        figure: ekFig("dinamo"),
         text: T(
           "Bir okul laboratuvarında ince K ipi ile kalın L ipi uç uca bağlanmış; birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İpler büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. Bir öğrenci {if:yon|K|L} ipinde, genişliği {wI} cm olan tepe biçimli bir atma oluşturuyor; atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
           "In a school lab, a thin string K and a thick string L are tied end to end, with masses per unit length of {muK} g/m and {muL} g/m. The strings are stretched with the same force of magnitude F = {F} N. A student makes a crest-shaped pulse {wI} cm wide on string {if:yon|K|L}, which travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other string.",
