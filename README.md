@@ -276,6 +276,8 @@ Parti 2 (TYT, 5 kurgulu): `fizik-kuvvet-tyt-gel.js` (Maarif 11.1.4: etki-tepki �
 
 Parti 2 (TYT elektrostatik, 5 kurgulu): `fizik-elektrostatik-tyt-gel.js` (sürtünmeyle elektriklenme dizisinden yük işareti, elektron aktarımı ve itme/çekme — tablolu yargı, sürtünmede aktarılan elektron sayısı ve kütle değişimi — yazılı, iki noktasal yükün alan çizgileri şeklinden işaret ve büyüklük — sayısal olarak izlenen alan çizgili yargı).
 
+Parti 2 (TYT optik, 5 kurgulu): `fizik-optik-tyt-gel.js` (renkli ışık ve filtrede cisimlerin görünen rengi — yargı, geniş kaynakta engel/perde/kaynak değişince tam ve yarı gölge alanı — şekilli, artar/azalır, karanlık kutuda görüntü boyu, Güneş'in çapı, uzaklık ve cisim boyu — şekilli, boy aynasında ayak ve başı görme, ayna boyu ve uzaklık — şekilli yargı).
+
 ```js
 QB.add({
   id: "fiz-yol-01",            // benzersiz ad (her soruda farklı olmalı)

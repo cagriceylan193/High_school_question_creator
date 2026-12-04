@@ -522,4 +522,8 @@ QB.curriculum({
   "fiz10-elektrostatik-surtunme-dizisi-yargi": 0,      // elektriklenme Maarif programında yok (TYT)
   "yazili-elektrostatik-surtunme-elektron-sayisi": 0,  // elektriklenme Maarif programında yok (TYT)
   "fiz10-elektrostatik-alan-cizgisi-yargi": 11,        // FİZ.11.2.2
+  "fiz10-optik-renkli-isik-cisim-rengi-yargi": 0,      // renk/filtre Maarif programında yok (TYT)
+  "fiz10-optik-genis-kaynak-golge-alani-degisim": 0,   // gölge Maarif programında yok (TYT)
+  "fiz10-optik-karanlik-kutu-goruntu-boyu": 0,         // karanlık kutu Maarif programında yok (TYT)
+  "fiz10-optik-boy-aynasi-kendini-gorme-yargi": 11,    // FİZ.11.3.2
 });

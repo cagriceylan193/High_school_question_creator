@@ -2076,6 +2076,59 @@ const SOLVERS = {
       return [(s.qK > 0) === (s.n1 === 1), (Math.abs(s.qK) > Math.abs(s.qL)) === (s.b2 === 1), s.t3 === 1 ? rep === (s.i3 === 1) : (s.qL > 0) === (s.i3 === 1)];
     },
   },
+  // --- Muzaffer-C parti 2: fizik-optik-tyt-gel.js ---
+  "fiz10-optik-renkli-isik-cisim-rengi-yargi": {
+    statements: (s) => {
+      // Renk kodu − 1 = RGB bit maskesi (1 kırmızı, 2 yeşil, 4 mavi); ideal filtre ve boya: kesişim
+      const m = (c) => c - 1, inc = m(s.Lc) & m(s.Fc);
+      return [1, 2, 3].map((j) => s["c" + j] - 1 === (inc & m(s["O" + j])));
+    },
+  },
+  "fiz10-optik-genis-kaynak-golge-alani-degisim": {
+    changes: (s) => {
+      // Işın kesişimi: kaynak kenarı (0, ys) → engel kenarı (d, yo) doğrusu perdede (x = L) nereye düşer
+      const atScreen = (ys, yo, d, L) => ys + ((yo - ys) * L) / d;
+      const radii = (Ds, Do, d, L) => {
+        const rs = Ds / 2, ro = Do / 2;
+        const umb = Math.abs(atScreen(rs, ro, d, L));      // aynı taraftaki kenarlardan: tam gölge sınırı
+        const pen = Math.abs(atScreen(-rs, ro, d, L));     // çapraz kenarlardan: yarı gölgenin dış sınırı
+        return [umb, pen];
+      };
+      const Ds2 = s.sc === 4 ? s.Ds + 4 : s.Ds, Do2 = s.sc === 5 ? s.Do + 4 : s.Do;
+      const d2 = s.sc === 1 ? s.d + s.dl : s.sc === 2 ? s.d - s.dl : s.d, L2 = s.sc === 3 ? s.L + s.dl : s.L;
+      const [u1, p1] = radii(s.Ds, s.Do, s.d, s.L), [u2, p2] = radii(Ds2, Do2, d2, L2);
+      const A = (r) => Math.PI * r * r;
+      return [[A(u1), A(u2)], [A(p1) - A(u1), A(p2) - A(u2)], [A(p1), A(p2)]];
+    },
+  },
+  "fiz10-optik-karanlik-kutu-goruntu-boyu": (s) => {
+    // Delik orijinde; cisim ucu (−a, h), ekran x = +b. Ters görüntünün yüksekliği doğru denklemiyle; bilinmeyen ikiye bölmeyle
+    const img = (h, a, b) => Math.abs((h / -a) * b);
+    const solve = (f, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+    switch (s.kurgu || 1) {
+      case 1: return img(s.h * 100, s.a * 100, s.b);                                   // cm
+      case 2: { const D = s.tb === 1 ? 1.4e6 : 3480, L = s.tb === 1 ? 1.5e8 : 384000; return img(D * 1e5, L * 1e5, s.b) * 10; } // mm
+      case 3: return img(s.h, s.a, s.b);
+      case 4: return solve((x) => img(s.H * 100, x * 100, s.b) - s.hi, 1, 1e5);
+      default: return solve((H) => img(H * 100, s.x * 100, s.e * 100) - s.hi, 0.01, 1e4);
+    }
+  },
+  "fiz10-optik-boy-aynasi-kendini-gorme-yargi": {
+    statements: (s) => {
+      // Ayna x = 0 düzleminde; göz (x, e). P noktasının görüntüsü (−x, y); göz–görüntü doğrusu aynayı hangi yükseklikte keser
+      const X = s.x * 100, e = s.H - s.g;
+      const cut = (y, xx = X) => e + ((y - e) * xx) / (xx + xx);
+      const sees = (y, b, t, xx) => { const c = cut(y, xx); return c >= b - 1e-9 && c <= t + 1e-9; };
+      const feet = sees(0, s.bm, s.tp, X), head = sees(s.H, s.bm, s.tp, X);
+      // III: sayısal deneme — uzaklık değişince görülen aralık; en kısa ayna; alt kenar sınırı
+      const band = (xx) => [cut(0, xx), cut(s.H, xx)];
+      const [a1, b1] = band(X), [a2, b2] = band(X * 2);
+      const same = Math.abs(a1 - a2) < 1e-9 && Math.abs(b1 - b2) < 1e-9;
+      const minLen = b1 - a1, maxBottom = a1;
+      const t3 = [!same ? 1 : 0, same ? 1 : 0, Math.abs(minLen - s.H / 2) < 1e-9 ? 1 : 0, Math.abs(minLen - s.H) < 1e-9 ? 1 : 0, Math.abs(maxBottom - e / 2) < 1e-9 ? 1 : 0, Math.abs(maxBottom - s.H / 2) < 1e-9 ? 1 : 0][s.t3 - 1];
+      return [feet === (s.c1 === 1), head === (s.c2 === 1), t3 === 1];
+    },
+  },
 };
 
 function run(QB, opts = {}) {
