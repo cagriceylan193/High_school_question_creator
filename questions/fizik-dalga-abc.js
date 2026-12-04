@@ -10,6 +10,7 @@
   "use strict";
   const T = (tr, en, de) => ({ tr, en, de });
   const add = (t) => QB.add({ subject: "fizik", topic: "dalga", ...t });
+  const isInt = (e, k = 0) => `abs((${e}) * ${Math.pow(10, k)} - round((${e}) * ${Math.pow(10, k)})) < 0.000001`;
   const distinct = (exprs, k) => {
     const f = Math.pow(10, k);
     const out = [];
@@ -63,6 +64,143 @@
       );
       return s;
     },
+    scenarios: [
+      {}, // 1: laboratuvar makarası (ip, gerilme → hız)
+      { // 2: yay üzerinde boyuna dalga (sıkışma merkezleri arası uzaklık)
+        vars: {
+          lam: { values: [20, 24, 30, 36, 40, 50] }, n: { values: [3, 4, 5] }, f: { values: [2, 2.5, 3, 4, 5] },
+          D: "lam * (n - 1)", v: "lam * f / 100",
+          d1: "D * f / 100", d2: "D * f / (n * 100)", d3: "lam * f", d4: "lam * f / 10",
+        },
+        where: ["D >= 40", "D <= 200", isInt("v", 2), ...distinct(["v", "d1", "d2", "d3", "d4"], 2)],
+        answer: "v", decimals: 2, unit: "m/s",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir öğrenci, yatay duran uzun bir yayın ucunu elinde ileri geri oynatarak yay boyunca ilerleyen boyuna dalgalar üretiyor; elinin frekansı {f} Hz'dir. Şekilde yay üzerinde art arda {n} sıkışma bölgesinin merkezleri işaretlenmiştir; ilk merkez ile sonuncusu arasındaki uzaklık {D} cm'dir. Dalgalar yay boyunca kaç m/s süratle ilerler?",
+          "A student moves one end of a long horizontal spring back and forth by hand and so produces longitudinal waves along it; the frequency of the hand is {f} Hz. The figure marks the centres of {n} successive compressions on the spring; the distance from the first centre to the last is {D} cm. At what speed, in m/s, do the waves travel along the spring?",
+          "Ein Schüler bewegt das Ende einer langen waagerechten Feder von Hand hin und her und erzeugt so Longitudinalwellen entlang der Feder; die Frequenz der Hand beträgt {f} Hz. In der Abbildung sind die Mitten von {n} aufeinanderfolgenden Verdichtungen markiert; der Abstand von der ersten bis zur letzten Mitte beträgt {D} cm. Mit welcher Geschwindigkeit (in m/s) laufen die Wellen entlang der Feder?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 120), y = 52, x0 = 30, xe = 322, n = v.n, lp = 240 / (n - 1), xc0 = x0 + 25;
+          let coils = "";
+          for (let x = x0 + 2; x < xe;) { coils += f.line(x, y - 14, x, y + 14, "thin"); x += 8 * (1 - 0.7 * Math.cos(2 * Math.PI * (x - xc0) / lp)); }
+          s.add(f.rect(x0 - 12, y - 18, 12, 36), f.line(x0, y, xe, y, "thin"), coils);
+          for (let j = 0; j < n; j++) s.add(f.dot(xc0 + j * lp, y - 26, 3));
+          s.add(f.text(xc0, y - 40, f.t({ tr: "sıkışma merkezleri", en: "compression centres", de: "Verdichtungsmitten" }), { cls: "mut", a: "start", halo: true }),
+            f.dashed(xc0, y - 22, xc0, y + 34), f.dashed(xc0 + 240, y - 22, xc0 + 240, y + 34),
+            f.dimH(xc0, xc0 + 240, y + 30, "D = " + f.$("D") + " cm", true),
+            f.arrow(x0 + 100, 108, x0 + 150, 108, "acc"), f.text(x0 + 156, 108, f.t({ tr: "yayılma yönü", en: "direction of travel", de: "Ausbreitungsrichtung" }), { cls: "mut", a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["{n} sıkışma merkezi arasında {=n-1} dalga boyu vardır; çünkü komşu iki sıkışma merkezi arası tam bir dalga boyudur.", "λ = D / (n − 1) = {D} / {=n-1} = {lam} cm = {=lam/100} m.", "υ = λ · f = {=lam/100} · {f} = {v} m/s. (Sık hatalar: D'yi n'ye bölmek; cm'yi m'ye çevirmemek.)"],
+          en: ["There are {=n-1} wavelengths between {n} compression centres, because neighbouring centres are one wavelength apart.", "λ = D / (n − 1) = {D} / {=n-1} = {lam} cm = {=lam/100} m.", "υ = λ · f = {=lam/100} · {f} = {v} m/s. (Common mistakes: dividing D by n; not converting cm to m.)"],
+          de: ["Zwischen {n} Verdichtungsmitten liegen {=n-1} Wellenlängen, denn benachbarte Mitten sind genau eine Wellenlänge voneinander entfernt.", "λ = D / (n − 1) = {D} / {=n-1} = {lam} cm = {=lam/100} m.", "υ = λ · f = {=lam/100} · {f} = {v} m/s. (Häufige Fehler: D durch n teilen; cm nicht in m umrechnen.)"],
+        },
+      },
+      { // 3: su dalgası leğeni, üstten görünüş: dalga cephelerinin kıyıya ulaşma süresi
+        vars: {
+          lam: { values: [1.5, 2, 2.5, 3] }, n: { values: [3, 4, 5] }, f: { values: [4, 5, 6, 8, 10] }, L: { values: [30, 36, 40, 45, 48, 54, 60] },
+          D: "lam * (n - 1)", vv: "lam * f", t: "L / vv",
+          d1: "L / (D * f)", d2: "L / (D * f / n)", d3: "L * f / lam", d4: "L / lam",
+        },
+        where: ["vv >= 8", "vv <= 30", isInt("D", 1), isInt("t", 1), "t >= 1", "t <= 7", ...distinct(["t", "d1", "d2", "d3", "d4"], 1)],
+        answer: "t", decimals: 1, unit: "s",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir dalga leğeninde nokta kaynak, suyun yüzeyine saniyede {f} kez vurarak çember biçimli dalga cepheleri üretiyor. Leğeni yukarıdan gösteren şekilde, art arda gelen cephelerden 1. ile {n}. arasındaki uzaklık (işaretli) {D} cm, kaynakla leğenin karşı kıyısı arasındaki uzaklık ise {L} cm'dir. Dalga cepheleri kaynaktan çıktıktan kaç saniye sonra karşı kıyıya ulaşır?",
+          "In a ripple tank a point source taps the water surface {f} times per second and produces circular wavefronts. In the top-view figure the marked distance from wavefront 1 to wavefront {n} (successive fronts) is {D} cm, and the distance from the source to the opposite wall of the tank is {L} cm. How many seconds after leaving the source do the wavefronts reach the opposite wall?",
+          "In einer Wellenwanne schlägt eine Punktquelle {f}-mal pro Sekunde auf die Wasseroberfläche und erzeugt kreisförmige Wellenfronten. In der Draufsicht beträgt der markierte Abstand von Wellenfront 1 bis Wellenfront {n} (aufeinanderfolgende Fronten) {D} cm, der Abstand von der Quelle bis zur gegenüberliegenden Wand {L} cm. Wie viele Sekunden nach dem Aussenden erreichen die Wellenfronten die gegenüberliegende Wand?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 196), tx0 = 14, tx1 = 326, ty0 = 40, ty1 = 150, cy = 95, xs = 40, pxc = (tx1 - 8 - xs) / v.L, lp = v.lam * pxc, r0 = 0.5 * lp;
+          s.add(f.rect(tx0, ty0, tx1 - tx0, ty1 - ty0, "liq"), f.rect(tx0, ty0, tx1 - tx0, ty1 - ty0, "ghost"));
+          for (let j = 0; j < v.n + 1; j++) {
+            const r = r0 + j * lp; let seg = [], out = "";
+            const flush = () => { if (seg.length > 1) out += f.polyline(seg, "ln"); seg = []; };
+            for (let a = 0; a <= 360; a += 2) { const x = xs + r * Math.cos(a * Math.PI / 180), y = cy + r * Math.sin(a * Math.PI / 180); if (x >= tx0 && x <= tx1 && y >= ty0 && y <= ty1) seg.push([x, y]); else flush(); }
+            flush(); s.add(out);
+          }
+          const xa = xs + r0, xb = xs + r0 + (v.n - 1) * lp;
+          s.add(f.dot(xs, cy, 3.5), f.text(xs + 2, ty0 + 11, f.t({ tr: "kaynak", en: "source", de: "Quelle" }), { cls: "mut", halo: true }),
+            f.text(tx1 - 6, ty0 + 11, f.t({ tr: "karşı kıyı", en: "opposite wall", de: "Gegenwand" }), { a: "end", cls: "mut", halo: true }),
+            f.line(tx1, ty0, tx1, ty1, "ln thick"),
+            f.dashed(xs, 22, xs, ty0), f.dashed(tx1, 22, tx1, ty0), f.dimH(xs, tx1, 22, "L = " + f.$("L") + " cm", false),
+            f.dot(xa, cy, 2.5), f.dot(xb, cy, 2.5), f.text(xa + 2, cy + 12, "1", { size: 11, halo: true }), f.text(xb + 2, cy + 12, String(v.n), { size: 11, halo: true }), f.dashed(xa, cy, xa, 172), f.dashed(xb, cy, xb, 172), f.dimH(xa, xb, 172, "D = " + f.$("D") + " cm", true));
+          return s;
+        },
+        steps: {
+          tr: ["Art arda {n} dalga cephesi arasında {=n-1} dalga boyu vardır: λ = D / (n − 1) = {D} / {=n-1} = {lam} cm.", "Kaynak saniyede {f} kez vurduğundan frekans {f} Hz'dir: υ = λ · f = {lam} · {f} = {vv} cm/s.", "Cephe, kaynak ile kıyı arasındaki {L} cm'yi sabit süratle alır: t = L / υ = {L} / {vv} = {t} s. (Sık hatalar: D'yi tek dalga boyu sanmak; süreyi L / λ bulup f'yi unutmak.)"],
+          en: ["There are {=n-1} wavelengths across {n} successive wavefronts: λ = D / (n − 1) = {D} / {=n-1} = {lam} cm.", "The source taps {f} times per second, so the frequency is {f} Hz: υ = λ · f = {lam} · {f} = {vv} cm/s.", "The front covers the {L} cm from source to wall at constant speed: t = L / υ = {L} / {vv} = {t} s. (Common mistakes: taking D as one wavelength; computing L / λ and forgetting f.)"],
+          de: ["Über {n} aufeinanderfolgende Wellenfronten liegen {=n-1} Wellenlängen: λ = D / (n − 1) = {D} / {=n-1} = {lam} cm.", "Die Quelle schlägt {f}-mal pro Sekunde, also ist die Frequenz {f} Hz: υ = λ · f = {lam} · {f} = {vv} cm/s.", "Die Front legt die {L} cm von der Quelle bis zur Wand mit konstanter Geschwindigkeit zurück: t = L / υ = {L} / {vv} = {t} s. (Häufige Fehler: D als eine Wellenlänge nehmen; L / λ rechnen und f vergessen.)"],
+        },
+      },
+      { // 4: stadyum dalgası (tribün)
+        vars: {
+          a: { values: [0.5, 0.6] }, ns: { values: [7, 9, 11, 13] }, tau: { values: [0.8, 1, 1.2, 1.5] }, C: { values: [300, 360, 400, 450, 480, 500, 540, 600, 720] },
+          m: "ns - 1", vv: "a * m / tau", t: "C / vv",
+          d1: "C * tau / (a * ns)", d2: "C * tau / m", d3: "C * tau / (2 * a * m)", d4: "vv",
+        },
+        where: ["vv >= 4", "vv <= 13", isInt("t", 0), "t >= 20", "t <= 150", ...distinct(["t", "d1", "d2", "d3", "d4"], 0)],
+        answer: "t", decimals: 0, unit: "s",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir stadyumda taraftarlar, \"dalga\" yaparak sırayla ayağa kalkıp oturuyor. Komşu iki taraftar arası {a} m'dir ve her taraftar, soldaki komşusundan sabit bir gecikmeyle sonra ayağa kalkıp bir süre sonra oturuyor. Şekil, bir anı gösteriyor: en soldaki ayakta taraftar {tau} saniye önce kalkmış ve tam oturmak üzere, en sağdaki ise yeni kalkmıştır; şekilde ayakta {ns} taraftar vardır. Dalga bu sabit süratle, çevresi {C} m olan tribünü kaç saniyede dolaşır?",
+          "In a stadium, spectators stand up and sit down in sequence, doing \"the wave\". Neighbouring spectators are {a} m apart; each one stands up a fixed delay after the neighbour before. The figure shows one instant: the standing spectator at the far left stood up {tau} seconds ago and is about to sit, the one at the far right has just stood up; {ns} spectators are standing in the figure. At this constant speed, how many seconds does the wave need to go once around a stand of length {C} m?",
+          "In einem Stadion stehen Zuschauer der Reihe nach auf und setzen sich wieder: die „Welle“. Benachbarte Zuschauer sind {a} m voneinander entfernt; jeder steht mit einer festen Verzögerung nach seinem Nachbarn auf. Die Abbildung zeigt einen Moment: Der stehende Zuschauer ganz links ist vor {tau} Sekunden aufgestanden und setzt sich gleich, der ganz rechts ist gerade aufgestanden; in der Abbildung stehen {ns} Zuschauer. Wie viele Sekunden braucht die Welle bei dieser konstanten Geschwindigkeit für einen Umlauf um eine Tribüne von {C} m Länge?",
+        ),
+        figure: (v, f) => {
+          const ns = v.ns, N = ns + 4, sp = Math.min(24, 306 / N), x0 = 170 - (N - 1) * sp / 2, yb = 100, s = f.svg(340, 150);
+          s.add(f.ground(x0 - 14, x0 + (N - 1) * sp + 14, yb));
+          for (let j = 0; j < N; j++) {
+            const cx = x0 + j * sp, up = j >= 2 && j < 2 + ns;
+            s.add(up ? f.kisi(cx, yb, 36, 1) : f.circle(cx, yb - 20, 4) + f.line(cx, yb - 16, cx, yb - 6) + f.line(cx - 4, yb - 6, cx + 4, yb - 6, "thin"));
+          }
+          const c1 = x0 + 2 * sp, c2 = x0 + (1 + ns) * sp;
+          s.add(f.text(c1, yb - 52, f.t({ tr: "ilk kalkan", en: "first up", de: "zuerst auf" }), { size: 11, cls: "mut", halo: true }),
+            f.text(c2, yb - 52, f.t({ tr: "yeni kalkan", en: "just up", de: "gerade auf" }), { size: 11, cls: "mut", halo: true }),
+            f.dimH(x0 + 2 * sp, x0 + 3 * sp, yb + 22, "a = " + f.$("a") + " m", true),
+            f.arrow(x0 + 4 * sp, 14, x0 + 4 * sp + 50, 14, "acc"), f.text(x0 + 4 * sp + 56, 14, f.t({ tr: "dalganın yönü", en: "direction of the wave", de: "Richtung der Welle" }), { cls: "mut", a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["En soldaki ile en sağdaki ayakta taraftar arasında {=ns-1} aralık vardır: uzaklık = {=ns-1} · {a} = {=(ns-1)*a} m.", "Dalga bu uzaklığı, ilk taraftarın kalkmasından geçen {tau} s içinde almıştır: υ = {=(ns-1)*a} / {tau} = {vv} m/s.", "Tribünü dolaşma süresi: t = C / υ = {C} / {vv} = {t} s. (Sık hatalar: {ns} taraftarı {ns} aralık saymak; υ'yu süre sanmak.)"],
+          en: ["Between the standing spectators at the far left and the far right there are {=ns-1} gaps: distance = {=ns-1} · {a} = {=(ns-1)*a} m.", "The wave covered this distance in the {tau} s since the first spectator stood up: υ = {=(ns-1)*a} / {tau} = {vv} m/s.", "Time for one trip around the stand: t = C / υ = {C} / {vv} = {t} s. (Common mistakes: counting {ns} gaps for {ns} spectators; giving the speed as the time.)"],
+          de: ["Zwischen dem Zuschauer ganz links und dem ganz rechts liegen {=ns-1} Abstände: Strecke = {=ns-1} · {a} = {=(ns-1)*a} m.", "Die Welle hat diese Strecke in den {tau} s seit dem Aufstehen des ersten Zuschauers zurückgelegt: υ = {=(ns-1)*a} / {tau} = {vv} m/s.", "Zeit für einen Umlauf: t = C / υ = {C} / {vv} = {t} s. (Häufige Fehler: {ns} Abstände für {ns} Zuschauer zählen; die Geschwindigkeit als Zeit angeben.)"],
+        },
+      },
+      { // 5: sismik yansıma ölçümü (yer kesiti)
+        vars: {
+          h: { values: [150, 200, 240, 300, 360, 400, 450, 600] }, xh: { values: [200, 320, 400, 450, 480, 600, 800] }, vv: { values: [1800, 2000, 2400, 2500, 3000, 3200, 4000] }, f: { values: [20, 25, 30, 40, 50] },
+          w: "sqrt(h * h + xh * xh)", x: "2 * xh", t: "2 * w / vv", lam: "vv / f",
+          d1: "2 * h / t / f", d2: "w / t / f", d3: "2 * w / t", d4: "2 * (h + xh) / t / f",
+        },
+        where: [isInt("w", 0), isInt("t", 2), "t >= 0.2", "t <= 1", "lam >= 40", "lam <= 200", isInt("lam", 1), ...distinct(["lam", "d1", "d2", "d3", "d4"], 1)],
+        answer: "lam", decimals: 1, unit: "m",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir sismik araştırmada yerin üzerinde birbirinden {x} m uzakta iki nokta vardır: birinde titreşim kaynağı, diğerinde dalgayı algılayan jeofon bulunur. Yüzeyden {h} m derinlikte, yüzeye paralel bir kaya tabakasının üst sınırı vardır (şekil). Kaynaktan çıkan dalga sınırdan yansıyıp jeofona {t} s sonra ulaşıyor. Dalga yüzeyle sınır arasındaki kayaçta sabit süratle ilerlediğine ve frekansı {f} Hz olduğuna göre bu kayaçtaki dalganın dalga boyu kaç m'dir?",
+          "In a seismic survey two points on the ground are {x} m apart: one holds the vibration source, the other a geophone that detects the wave. A rock layer whose top boundary is parallel to the surface lies {h} m deep (figure). The wave from the source reflects off the boundary and reaches the geophone {t} s later. If the wave travels at constant speed in the rock between the surface and the boundary and its frequency is {f} Hz, what is the wavelength in this rock, in m?",
+          "Bei einer seismischen Untersuchung liegen zwei Punkte an der Oberfläche {x} m auseinander: an einem die Schwingungsquelle, am anderen ein Geophon, das die Welle misst. In {h} m Tiefe liegt die Oberkante einer Gesteinsschicht parallel zur Oberfläche (Abbildung). Die Welle von der Quelle wird an der Grenze reflektiert und erreicht das Geophon nach {t} s. Die Welle breitet sich im Gestein zwischen Oberfläche und Grenze mit konstanter Geschwindigkeit aus und hat die Frequenz {f} Hz. Wie groß ist die Wellenlänge in diesem Gestein in m?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 200), xm = 170, ys = 64, k = Math.min(250 / v.x, 100 / v.h), xh = v.xh * k, hh = v.h * k, xS = xm - xh, xG = xm + xh;
+          s.add(f.rect(10, ys, 320, hh + 28, "liq2"), f.line(10, ys, 330, ys), f.line(10, ys + hh, 330, ys + hh, "ln thick"),
+            f.poly([[xS - 6, ys - 12], [xS + 6, ys - 12], [xS, ys]], "obj"), f.text(xS + 9, ys - 8, f.t({ tr: "kaynak", en: "source", de: "Quelle" }), { cls: "mut", halo: true, a: "start" }),
+            f.poly([[xG - 6, ys - 12], [xG + 6, ys - 12], [xG, ys]], "obj"), f.text(xG - 9, ys - 8, f.t({ tr: "jeofon", en: "geophone", de: "Geophon" }), { cls: "mut", halo: true, a: "end" }),
+            f.line(xS, ys, xm, ys + hh, "acc"), f.line(xm, ys + hh, xG, ys, "acc"), f.dashed(xm, ys, xm, ys + hh),
+            f.dashed(xS, 14, xS, ys - 12), f.dashed(xG, 14, xG, ys - 12), f.dimH(xS, xG, 14, "x = " + f.$("x") + " m", true),
+            f.dimV(24, ys, ys + hh, "h = " + f.$("h") + " m", false),
+            f.text(xm, ys + hh + 17, f.t({ tr: "kaya tabakasının üst sınırı", en: "top of the rock layer", de: "Oberkante der Gesteinsschicht" }), { cls: "mut", halo: true }));
+          return s;
+        },
+        steps: {
+          tr: ["Dalga, sınırın tam ortasına (kaynak ile jeofonun orta dikmesine) çarpar; yarım yol {=x/2} m yatay, {h} m düşeydir: tek yön yolu √({h}² + {xh}²) = {=w} m.", "Gidiş–dönüş yolu s = 2 · {=w} = {=2*w} m; sürat υ = s / t = {=2*w} / {t} = {vv} m/s.", "λ = υ / f = {vv} / {f} = {lam} m. (Sık hatalar: yolu 2h almak; tek yön yolunu kullanmak; yol toplamını h + x/2 almak.)"],
+          en: ["The wave hits the boundary exactly below the midpoint between source and geophone; each half is {=x/2} m horizontal and {h} m vertical: one-way path √({h}² + {xh}²) = {=w} m.", "Round-trip path s = 2 · {=w} = {=2*w} m; speed υ = s / t = {=2*w} / {t} = {vv} m/s.", "λ = υ / f = {vv} / {f} = {lam} m. (Common mistakes: taking the path as 2h; using the one-way path; adding h + x/2 instead of the hypotenuse.)"],
+          de: ["Die Welle trifft die Grenze genau unter der Mitte zwischen Quelle und Geophon; jede Hälfte ist {=x/2} m waagerecht und {h} m senkrecht: einfacher Weg √({h}² + {xh}²) = {=w} m.", "Hin- und Rückweg s = 2 · {=w} = {=2*w} m; Geschwindigkeit υ = s / t = {=2*w} / {t} = {vv} m/s.", "λ = υ / f = {vv} / {f} = {lam} m. (Häufige Fehler: den Weg als 2h nehmen; nur den einfachen Weg verwenden; h + x/2 statt der Hypotenuse addieren.)"],
+        },
+      },
+    ],
   });
 
   // ---------- 2) Dalga leğeni: derinlik değişimi, şekilden dalga boyu okuma ----------
@@ -112,6 +250,126 @@
       s.add(f.text(x1, ly, f.t({ tr: "1 kare = ", en: "1 square = ", de: "1 Kästchen = " }) + f.$("c") + " cm", { cls: "mut", a: "end" }));
       return s;
     },
+    scenarios: [
+      {}, // 1: dalga leğeni (üstten, su derinliği)
+      { // 2: ince ip → kalın ip (ek noktası), f korunur
+        vars: {
+          nK: { values: [2, 3, 4, 5] }, nL: { values: [3, 4, 5, 6, 8] }, c: { values: [1, 2, 2.5, 4] }, f: { values: [2, 4, 5, 8, 10] },
+          vK: "nK * c * f", vL: "nL * c * f", d1: "vK", d2: "vL / 2", d3: "nL * f", d4: "vK * nK / nL",
+        },
+        where: ["nK != nL", "nK * c >= 3", "nL * c >= 3", "nK * c <= 16", "nL * c <= 16", "vL >= 6", "vL <= 160", ...distinct(["vL", "d1", "d2", "d3", "d4"], 1)],
+        answer: "vL", decimals: 1, unit: "cm/s",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "İnce bir ip, bir ucundan kalın bir ipe düğümlenmiştir (ek noktası şekilde işaretlidir). İnce ipin serbest ucu bir üreteçle {f} Hz frekansla titreştirilince dalgalar ince ipten kalın ipe geçiyor; şekildeki dalga görüntüsünde bir karenin kenarı {c} cm'dir. Dalgaların kalın ipteki yayılma hızı kaç cm/s'dir?",
+          "A thin rope is knotted at one end to a thick rope (the joint is marked in the figure). When the free end of the thin rope is shaken at {f} Hz, waves pass from the thin rope into the thick one; in the picture of the waves each grid square has a side of {c} cm. What is the speed of the waves in the thick rope, in cm/s?",
+          "Ein dünnes Seil ist an einem Ende mit einem dicken Seil verknotet (die Verbindung ist eingezeichnet). Wird das freie Ende des dünnen Seils mit {f} Hz geschüttelt, laufen Wellen vom dünnen ins dicke Seil; im Wellenbild hat ein Kästchen die Seitenlänge {c} cm. Wie groß ist die Geschwindigkeit der Wellen im dicken Seil in cm/s?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 150), cell = 10, x0 = 20, xb = 170, x1 = 320, ym = 60, H = 40, am = 12;
+          s.add(f.grid(x0, ym - H / 2 - 10, (x1 - x0) / cell, (H + 20) / cell, cell));
+          s.add(f.wave(x0, ym, v.nK * cell, am, xb - x0), f.wave(xb, ym, v.nL * cell, am, x1 - xb));
+          s.add(f.circle(xb, ym, 4), f.line(xb, ym - 30, xb, ym - 18, "thin"), f.text(xb, ym - 38, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", halo: true }),
+            f.text(x0 + 6, ym + 38, f.t({ tr: "ince ip", en: "thin rope", de: "dünnes Seil" }), { a: "start", cls: "mut", halo: true }), f.text(x1 - 6, ym + 38, f.t({ tr: "kalın ip", en: "thick rope", de: "dickes Seil" }), { a: "end", cls: "mut", halo: true }),
+            f.text(x1, 134, f.t({ tr: "1 kare = ", en: "1 square = ", de: "1 Kästchen = " }) + f.$("c") + " cm", { cls: "mut", a: "end" }));
+          return s;
+        },
+        steps: {
+          tr: ["Ardışık iki tepe arası bir dalga boyudur. İnce ipte {nK} kare: λ<sub>K</sub> = {nK} · {c} = {=nK*c} cm; kalın ipte {nL} kare: λ<sub>L</sub> = {nL} · {c} = {=nL*c} cm.", "Ek noktasından geçerken frekansı kaynak belirler, değişmez: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} cm/s. (Sık hatalar: ince ipin süratini almak; kare sayısını dalga boyu sanıp c ile çarpmamak.)"],
+          en: ["Two neighbouring crests are one wavelength apart. Thin rope: {nK} squares, λ<sub>K</sub> = {nK} · {c} = {=nK*c} cm; thick rope: {nL} squares, λ<sub>L</sub> = {nL} · {c} = {=nL*c} cm.", "The frequency is set by the source and does not change at the joint: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} cm/s. (Common mistakes: using the speed in the thin rope; taking the number of squares as the wavelength without multiplying by c.)"],
+          de: ["Zwei benachbarte Berge sind eine Wellenlänge entfernt. Dünnes Seil: {nK} Kästchen, λ<sub>K</sub> = {nK} · {c} = {=nK*c} cm; dickes Seil: {nL} Kästchen, λ<sub>L</sub> = {nL} · {c} = {=nL*c} cm.", "Die Frequenz gibt die Quelle vor und ändert sich an der Verbindung nicht: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} cm/s. (Häufige Fehler: die Geschwindigkeit im dünnen Seil nehmen; die Kästchenzahl als Wellenlänge nehmen, ohne mit c zu multiplizieren.)"],
+        },
+      },
+      { // 3: açık deniz → sığ kıyı (yan kesit)
+        vars: {
+          nK: { values: [4, 5, 6, 8] }, nL: { values: [2, 3, 4, 5] }, c: { values: [1, 2, 3] }, f: { values: [0.25, 0.5, 1] },
+          vK: "nK * c * f", vL: "nL * c * f", d1: "vK", d2: "vL * 2", d3: "nL * f", d4: "vK * nK / nL",
+        },
+        where: ["nK >= 1.5 * nL", isInt("vL", 2), ...distinct(["vL", "d1", "d2", "d3", "d4"], 2)],
+        answer: "vL", decimals: 2, unit: "m/s",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Açık denizden kıyıya doğru ilerleyen dalgaların yandan görünüşü şekildeki gibidir; deniz tabanı kıyıya yaklaştıkça yükselmektedir. Dalgaların frekansı {f} Hz olduğuna göre ve şekildeki bir karenin kenarı {c} m olduğuna göre kıyıya yakın sığ bölgedeki dalgaların yayılma sürati kaç m/s'dir?",
+          "The side view of waves travelling from the open sea towards the shore is shown; the sea floor rises as it approaches the shore. If the wave frequency is {f} Hz and each grid square has a side of {c} m, what is the speed of the waves in the shallow region near the shore, in m/s?",
+          "Die Seitenansicht von Wellen, die vom offenen Meer zur Küste laufen, ist abgebildet; der Meeresboden steigt zur Küste hin an. Die Wellenfrequenz beträgt {f} Hz und ein Kästchen hat die Seitenlänge {c} m. Wie groß ist die Geschwindigkeit der Wellen im flachen Bereich nahe der Küste in m/s?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 170), cell = 10, x0 = 14, xb = 170, x1 = 326, yw = 56, am = 7, yd = 100, ys = 124;
+          s.add(f.grid(x0, yw - 20, (x1 - x0) / cell, 5, cell));
+          const pts = [];
+          for (let x = x0; x <= x1; x += 2) { const l = x < xb ? v.nK * cell : v.nL * cell, ph = x < xb ? (x - xb) : (x - xb); pts.push([x, yw - am * Math.sin(2 * Math.PI * ph / l + Math.PI / 2)]); }
+          s.add(f.polyline(pts, "plot"));
+          s.add(f.poly([[x0, yd], [xb, yd], [x1, ys], [x1, ys + 14], [x0, ys + 14]], "liq2"), f.poly([[x0, yw + 12], [x1, yw + 12], [x1, ys], [xb, yd], [x0, yd]], "liq"),
+            f.arrow(x0 + 8, 18, x0 + 70, 18, "acc"), f.text(x0 + 78, 18, f.t({ tr: "yayılma yönü", en: "direction of travel", de: "Ausbreitungsrichtung" }), { cls: "mut", a: "start" }),
+            f.text(x0 + 50, yd - 14, f.t({ tr: "açık deniz", en: "open sea", de: "offenes Meer" }), { cls: "mut", halo: true }), f.text(x1 - 40, ys + 6, f.t({ tr: "sığ", en: "shallow", de: "flach" }), { cls: "mut", halo: true }),
+            f.text(x1, 160, f.t({ tr: "1 kare = ", en: "1 square = ", de: "1 Kästchen = " }) + f.$("c") + " m", { cls: "mut", a: "end" }));
+          return s;
+        },
+        steps: {
+          tr: ["Açık denizde ardışık iki tepe arası {nK} kare, sığ bölgede {nL} kare: λ<sub>K</sub> = {nK} · {c} = {=nK*c} m, λ<sub>L</sub> = {nL} · {c} = {=nL*c} m.", "Frekans dalgayı üreten kaynağa bağlıdır ve derinlik değişse de değişmez: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} m/s. (Sığ suda dalga yavaşlar ve dalga boyu kısalır. Sık hata: açık deniz süratini almak.)"],
+          en: ["In open sea two neighbouring crests are {nK} squares apart, in the shallow region {nL}: λ<sub>K</sub> = {nK} · {c} = {=nK*c} m, λ<sub>L</sub> = {nL} · {c} = {=nL*c} m.", "The frequency is set by the source and does not change with depth: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} m/s. (In shallow water the waves slow down and the wavelength shortens. Common mistake: using the open-sea speed.)"],
+          de: ["Im offenen Meer liegen zwei benachbarte Berge {nK} Kästchen auseinander, im flachen Bereich {nL}: λ<sub>K</sub> = {nK} · {c} = {=nK*c} m, λ<sub>L</sub> = {nL} · {c} = {=nL*c} m.", "Die Frequenz gibt die Quelle vor und ändert sich mit der Tiefe nicht: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} m/s. (In flachem Wasser werden die Wellen langsamer, die Wellenlänge kürzer. Häufiger Fehler: die Geschwindigkeit im offenen Meer nehmen.)"],
+        },
+      },
+      { // 4: ses, hava → helyum odası (üstten cepheler), vK verilir
+        vars: {
+          nK: { values: [2, 3, 4] }, nL: "3 * nK", c: { values: [5, 10] }, vK: { values: [340] },
+          vL: "vK * nL / nK", d1: "vK", d2: "vK * nK / nL", d3: "vL / 2", d4: "vL * c / 100",
+        },
+        where: ["nL * c <= 100", ...distinct(["vL", "d1", "d2", "d3", "d4"], 0)],
+        answer: "vL", decimals: 0, unit: "m/s",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir fizik kulübü, bir bölmesi havayla, öbür bölmesi helyumla dolu cam bir kutuda sesin yayılmasını inceliyor. Bir üreteç havalı bölmeden helyumlu bölmeye doğru düzlem ses dalgaları gönderiyor; cepheler şekildeki gibidir (çizgiler art arda sıkışma bölgelerini gösterir). Havadaki ses sürati {vK} m/s olduğuna göre helyumdaki ses sürati kaç m/s'dir? (Bir karenin kenarı {c} cm.)",
+          "A physics club studies the propagation of sound in a glass box with one compartment filled with air and the other with helium. A generator sends plane sound waves from the air compartment into the helium compartment; the wavefronts are as shown (lines mark successive compressions). If the speed of sound in air is {vK} m/s, what is the speed of sound in helium, in m/s? (Each square has a side of {c} cm.)",
+          "Ein Physikclub untersucht die Schallausbreitung in einem Glaskasten, dessen eine Kammer mit Luft und dessen andere mit Helium gefüllt ist. Ein Erzeuger sendet ebene Schallwellen aus der Luftkammer in die Heliumkammer; die Wellenfronten sind abgebildet (die Linien markieren aufeinanderfolgende Verdichtungen). Die Schallgeschwindigkeit in Luft beträgt {vK} m/s. Wie groß ist sie in Helium in m/s? (Ein Kästchen hat die Seitenlänge {c} cm.)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 130), cell = 10, x0 = 20, xb = 130, x1 = 320, y0 = 24, H = 60;
+          s.add(f.rect(x0, y0, xb - x0, H, "liq"), f.rect(xb, y0, x1 - xb, H, "liq3"), f.grid(x0, y0, (x1 - x0) / cell, H / cell, cell));
+          for (let x = xb; x >= x0 - 0.01; x -= v.nK * cell) s.add(f.line(x, y0, x, y0 + H, "plot"));
+          for (let x = xb + v.nL * cell; x <= x1 + 0.01; x += v.nL * cell) s.add(f.line(x, y0, x, y0 + H, "plot"));
+          s.add(f.rect(x0, y0, x1 - x0, H, "ln"), f.text((x0 + xb) / 2, y0 + H + 12, f.t({ tr: "hava", en: "air", de: "Luft" }), { cls: "b" }), f.text((xb + x1) / 2, y0 + H + 12, f.t({ tr: "helyum", en: "helium", de: "Helium" }), { cls: "b" }),
+            f.arrow(x0 + 4, 11, x0 + 60, 11, "acc"), f.text(x1, 112, f.t({ tr: "1 kare = ", en: "1 square = ", de: "1 Kästchen = " }) + f.$("c") + " cm", { cls: "mut", a: "end" }));
+          return s;
+        },
+        steps: {
+          tr: ["Cepheler arası uzaklık dalga boyudur: havada {nK} kare, helyumda {nL} kare → λ<sub>L</sub> / λ<sub>K</sub> = {nL} / {nK} = {=nL/nK}.", "Frekans bölme değişince değişmez; υ = λ · f olduğundan sürat dalga boyuyla doğru orantılıdır.", "υ<sub>L</sub> = υ<sub>K</sub> · λ<sub>L</sub> / λ<sub>K</sub> = {vK} · {=nL/nK} = {vL} m/s. (Sık hatalar: oranı ters kullanmak; karenin cm değerini hıza karıştırmak.)"],
+          en: ["The distance between wavefronts is the wavelength: {nK} squares in air, {nL} squares in helium → λ<sub>L</sub> / λ<sub>K</sub> = {nL} / {nK} = {=nL/nK}.", "The frequency does not change between compartments; since υ = λ · f, the speed is proportional to the wavelength.", "υ<sub>L</sub> = υ<sub>K</sub> · λ<sub>L</sub> / λ<sub>K</sub> = {vK} · {=nL/nK} = {vL} m/s. (Common mistakes: inverting the ratio; mixing the square size in cm into the speed.)"],
+          de: ["Der Abstand der Wellenfronten ist die Wellenlänge: {nK} Kästchen in Luft, {nL} in Helium → λ<sub>L</sub> / λ<sub>K</sub> = {nL} / {nK} = {=nL/nK}.", "Die Frequenz ändert sich beim Wechsel der Kammer nicht; wegen υ = λ · f ist die Geschwindigkeit proportional zur Wellenlänge.", "υ<sub>L</sub> = υ<sub>K</sub> · λ<sub>L</sub> / λ<sub>K</sub> = {vK} · {=nL/nK} = {vL} m/s. (Häufige Fehler: das Verhältnis umkehren; die Kästchengröße in cm in die Geschwindigkeit mischen.)"],
+        },
+      },
+      { // 5: sismik P dalgası, kaya → tortul havza, f verilir (km ölçeği)
+        vars: {
+          nK: { values: [4, 5, 6, 8] }, nL: { values: [2, 3, 4, 5] }, c: { values: [0.5, 1, 1.5] }, f: { values: [1, 2, 3, 4] },
+          vK: "nK * c * f", vL: "nL * c * f", d1: "vK", d2: "vL * 2", d3: "nL * f", d4: "vK * nK / nL",
+        },
+        where: ["nK >= 1.5 * nL", "vK >= 3", "vK <= 9", "vL >= 1", isInt("vL", 1), ...distinct(["vL", "d1", "d2", "d3", "d4"], 1)],
+        answer: "vL", decimals: 1, unit: "km/s",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir depremin P dalgaları, sert kaya tabakasından üstteki gevşek tortul tabakaya geçerken, yer kesitindeki dalga cepheleri şekildeki gibi görülüyor (çizgiler art arda dalga cepheleridir). Dalganın frekansı {f} Hz ve şekildeki bir karenin kenarı {c} km olduğuna göre dalgaların tortul tabakadaki sürati kaç km/s'dir?",
+          "As P waves of an earthquake pass from a hard rock layer into the soft sediment above it, the wavefronts in the cross-section look as shown (the lines are successive wavefronts). If the wave frequency is {f} Hz and each grid square has a side of {c} km, what is the speed of the waves in the sediment layer, in km/s?",
+          "Wenn P-Wellen eines Erdbebens aus einer harten Gesteinsschicht in die weiche Sedimentschicht darüber übergehen, sehen die Wellenfronten im Querschnitt wie abgebildet aus (die Linien sind aufeinanderfolgende Wellenfronten). Die Wellenfrequenz beträgt {f} Hz und ein Kästchen hat die Seitenlänge {c} km. Wie groß ist die Geschwindigkeit der Wellen in der Sedimentschicht in km/s?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 150), cell = 10, x0 = 20, x1 = 320, yb = 76, y0 = 20, y1 = 128;
+          s.add(f.rect(x0, y0, x1 - x0, yb - y0, "liq2"), f.rect(x0, yb, x1 - x0, y1 - yb, "liq3"), f.grid(x0, y0, (x1 - x0) / cell, (y1 - y0) / cell, cell));
+          for (let y = y1 - 4; y >= yb; y -= v.nK * cell) s.add(f.line(x0, y, x1, y, "plot"));
+          const yl0 = yb - v.nL * cell * 0.5;
+          for (let y = yb - 0.5 * v.nL * cell; y >= y0; y -= v.nL * cell) s.add(f.line(x0, y, x1, y, "plot"));
+          s.add(f.rect(x0, y0, x1 - x0, y1 - y0, "ln"), f.line(x0, yb, x1, yb, "ln thick"),
+            f.text(x0, 142, f.t({ tr: "üst: tortul tabaka, alt: sert kaya", en: "top: sediment, bottom: hard rock", de: "oben: Sediment, unten: hartes Gestein" }), { a: "start", cls: "mut" }),
+            f.arrow(x0 + 14, y1 - 12, x0 + 14, y1 - 52, "acc"), f.text(x1, 142, f.t({ tr: "1 kare = ", en: "1 square = ", de: "1 Kästchen = " }) + f.$("c") + " km", { cls: "mut", a: "end" }));
+          return s;
+        },
+        steps: {
+          tr: ["Ardışık iki cephe arası dalga boyudur. Kayada {nK} kare, tortulda {nL} kare: λ<sub>K</sub> = {nK} · {c} = {=nK*c} km, λ<sub>L</sub> = {nL} · {c} = {=nL*c} km.", "Katman değişince frekans değişmez: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} km/s. (Gevşek tabakada dalga yavaşlar, dalga boyu kısalır. Sık hata: kayadaki süratı almak.)"],
+          en: ["Two successive wavefronts are one wavelength apart. In rock: {nK} squares, in sediment: {nL} squares: λ<sub>K</sub> = {nK} · {c} = {=nK*c} km, λ<sub>L</sub> = {nL} · {c} = {=nL*c} km.", "The frequency does not change at the layer boundary: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} km/s. (In the soft layer the waves slow down and the wavelength shortens. Common mistake: using the speed in the rock.)"],
+          de: ["Zwei aufeinanderfolgende Wellenfronten sind eine Wellenlänge entfernt. Im Gestein: {nK} Kästchen, im Sediment: {nL}: λ<sub>K</sub> = {nK} · {c} = {=nK*c} km, λ<sub>L</sub> = {nL} · {c} = {=nL*c} km.", "Die Frequenz ändert sich an der Schichtgrenze nicht: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} km/s. (In der weichen Schicht werden die Wellen langsamer, die Wellenlänge kürzer. Häufiger Fehler: die Geschwindigkeit im Gestein nehmen.)"],
+        },
+      },
+    ],
   });
 
   // ---------- 3) İnce–kalın ip ekinde yansıma ve iletim (yargı) ----------
@@ -132,6 +390,42 @@
   const P4 = T("{if:q4|Yansıyan atmanın genliği gelen atmanın genliğinden {if:s4|küçüktür|büyüktür}.|İpin ucu sürekli titreştirilip periyodik dalga üretilseydi, öbür ipe geçen dalganın frekansı gelen dalganın frekansından {if:s4|farklı olmazdı|farklı olurdu}.}",
     "{if:q4|The amplitude of the reflected pulse is {if:s4|smaller|greater} than that of the incident pulse.|If the end of the rope were vibrated continuously to make a periodic wave, the frequency of the wave transmitted into the other rope {if:s4|would be the same as|would differ from} that of the incident wave.}",
     "{if:q4|Die Amplitude des reflektierten Pulses ist {if:s4|kleiner|größer} als die des einlaufenden Pulses.|Würde das Seilende ständig zu einer periodischen Welle angeregt, {if:s4|wäre die Frequenz der übertragenen Welle gleich der|wäre die Frequenz der übertragenen Welle verschieden von der} Frequenz der einlaufenden Welle.}");
+  // Ek noktalı ip düzeneği için ortak çizim: lay = "makara" | "dikey" | "gitar" | "dinamo"; atma gelen tarafta ek noktasına doğru gider
+  const ekFig = (lay) => (v, f) => {
+    const W = lay === "dikey" ? 190 : 340, s = f.svg(340, lay === "dikey" ? 200 : 140);
+    const rope = (xa, xj, xb, y) => {
+      const cx = v.yon ? xa + (xj - xa) / 2 : xj + (xb - xj) / 2, w = 22, pts = [];
+      for (let x = cx - 2.5 * w; x <= cx + 2.5 * w + 0.01; x += 2.5) pts.push([x, y - 30 * Math.exp(-((x - cx) * (x - cx)) / (2 * 12 * 12))]);
+      const th = (a, b) => f.line(a, y, b, y), tk = (a, b) => f.line(a, y, b, y, "ln thick");
+      let o = "";
+      if (v.yon) o += th(xa, cx - 2.5 * w) + th(cx + 2.5 * w, xj) + f.polyline(pts) + tk(xj, xb);
+      else o += th(xa, xj) + tk(xj, cx - 2.5 * w) + tk(cx + 2.5 * w, xb) + f.polyline(pts, "ln thick");
+      return o + f.dot(xj, y, 4.5);
+    };
+    const KL = (xa, xj, xb, y) => s.add(f.text((xa + xj) / 2, y, "K", { cls: "b", halo: true }), f.text((xj + xb) / 2, y, "L", { cls: "b", halo: true }));
+    if (lay === "makara") {
+      const y = 62, xa = 40, xj = 150, xb = 270, px = 290;
+      s.add(f.rect(xa - 14, y - 26, 14, 52, "obj"), f.ground(xa - 14, xa, y + 26), rope(xa, xj, xb, y), f.line(xb, y, px, y, "ln thick"), f.circle(px, y + 12, 12), f.dot(px, y + 12, 2.5),
+        f.line(px + 12, y + 12, px + 12, 100), f.box(px - 3, 100, 30, 24, "M"));
+      KL(xa, xj, xb, y + 38);
+      s.add(f.text(xj, y + 18, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", halo: true }), f.text(px + 12, 134, "F = " + f.$("F") + " N", { cls: "mut", halo: true }));
+    } else if (lay === "dikey") {
+      const g = `<g transform="translate(60,24) rotate(90)">`;
+      s.add(f.ground(30, 120, 20), g + rope(0, 64, 150, 0) + `</g>`);
+      s.add(f.box(52, 178, 16, 18, ""), f.text(86, 187, "F = " + f.$("F") + " N", { cls: "mut", a: "start", halo: true }), f.text(40, 88, "K", { cls: "b", halo: true }), f.text(40, 154, "L", { cls: "b", halo: true }), f.text(86, 88, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", a: "start", halo: true }), f.text(86, 14, f.t({ tr: "tavan", en: "ceiling", de: "Decke" }), { cls: "mut", a: "start" }));
+    } else if (lay === "gitar") {
+      const y = 62, xa = 50, xj = 150, xb = 270;
+      s.add(f.rect(xa - 30, y - 26, 30, 52, "obj"), f.text(xa - 15, y, f.t({ tr: "eşik", en: "nut", de: "Sattel" }), { size: 10 }), f.rect(xb, y - 26, 38, 52, "obj"), f.text(xb + 19, y, f.t({ tr: "burgu", en: "peg", de: "Wirbel" }), { size: 10 }), rope(xa, xj, xb, y));
+      KL(xa, xj, xb, y + 38);
+      s.add(f.text(xj, y + 18, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", halo: true }), f.text(170, 128, f.t({ tr: "tel: F = ", en: "string: F = ", de: "Saite: F = " }) + f.$("F") + " N", { cls: "mut", halo: true }));
+    } else {
+      const y = 62, xa = 40, xj = 150, xb = 250;
+      s.add(f.rect(xa - 14, y - 26, 14, 52, "obj"), f.ground(xa - 14, xa, y + 26), rope(xa, xj, xb, y), f.line(xb, y, xb + 14, y, "ln thick"), f.box(xb + 14, y - 14, 56, 28, "F = " + f.$("F") + " N"));
+      KL(xa, xj, xb, y + 38);
+      s.add(f.text(xj, y + 18, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", halo: true }), f.text(xb + 42, y - 24, f.t({ tr: "dinamometre", en: "spring scale", de: "Federwaage" }), { cls: "mut", halo: true }));
+    }
+    return s;
+  };
   const slot = (cond, a, b) => T(`{if:${cond}|${a.tr}|${b.tr}}`, `{if:${cond}|${a.en}|${b.en}}`, `{if:${cond}|${a.de}|${b.de}}`);
   add({
     id: "fiz10-dalga-ip-ek-yansima-yargi", grade: 10, level: 3,
@@ -178,6 +472,37 @@
       s.add(v.yon ? f.arrow(cx - 22, 22, cx + 22, 22, "acc") : f.arrow(cx + 22, 22, cx - 22, 22, "acc"));
       return s;
     },
+    scenarios: [
+      {}, // 1: uç uca bağlı iplerde atma
+      { // 2: telefon hattı / kablo
+        figure: ekFig("makara"),
+        text: T(
+          "Bir deney düzeneğinde ince K ipi ile kalın L ipinin birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İki ip uç uca bağlanmış ve büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. {if:yon|K|L} ipinde oluşturulan, genişliği {wI} cm olan tepe biçimli bir atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
+          "In an experiment, the thin wire K and the thick wire L have masses per unit length of {muK} g/m and {muL} g/m. The two wires are joined end to end and stretched with the same force of magnitude F = {F} N. A crest-shaped pulse {wI} cm wide, created on wire {if:yon|K|L}, travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other wire.",
+          "In einem Versuch haben der dünne Draht K und der dicke Draht L die Massen pro Länge {muK} g/m und {muL} g/m. Beide Drähte sind verbunden und mit derselben Kraft vom Betrag F = {F} N gespannt. Ein auf dem Draht {if:yon|K|L} erzeugter bergförmiger Puls der Breite {wI} cm läuft wie abgebildet auf die Verbindungsstelle zu. Dort wird ein Teil reflektiert, ein Teil läuft in den anderen Draht weiter."),
+      },
+      { // 3: halat gösterisi
+        figure: ekFig("dikey"),
+        text: T(
+          "Bir bilim şenliğinde ince K ipi ile kalın L ipi uç uca bağlanmış; birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İpler büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. {if:yon|K|L} ipinde bir görevli tarafından oluşturulan, genişliği {wI} cm olan tepe biçimli bir atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
+          "At a science fair, a thin rope K and a thick rope L are tied end to end, with masses per unit length of {muK} g/m and {muL} g/m. The ropes are stretched with the same force of magnitude F = {F} N. A crest-shaped pulse {wI} cm wide, made by an attendant on rope {if:yon|K|L}, travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other rope.",
+          "Auf einem Wissenschaftsfest sind ein dünnes Seil K und ein dickes Seil L verbunden; ihre Massen pro Länge betragen {muK} g/m und {muL} g/m. Beide Seile sind mit derselben Kraft vom Betrag F = {F} N gespannt. Ein von einem Betreuer auf dem Seil {if:yon|K|L} erzeugter bergförmiger Puls der Breite {wI} cm läuft wie abgebildet auf die Verbindungsstelle zu. Dort wird ein Teil reflektiert, ein Teil läuft in das andere Seil weiter."),
+      },
+      { // 4: gitar teli / müzik
+        figure: ekFig("gitar"),
+        text: T(
+          "Bir müzik aletinin ince K ipi ile kalın L ipi uç uca eklenmiş; birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İpler büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. {if:yon|K|L} ipinde parmakla oluşturulan, genişliği {wI} cm olan tepe biçimli bir atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
+          "A thin string K and a thick string L of a musical instrument are joined end to end, with masses per unit length of {muK} g/m and {muL} g/m. The strings are stretched with the same force of magnitude F = {F} N. A crest-shaped pulse {wI} cm wide, made by a finger on string {if:yon|K|L}, travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other string.",
+          "Eine dünne Saite K und eine dicke Saite L eines Musikinstruments sind verbunden; ihre Massen pro Länge betragen {muK} g/m und {muL} g/m. Beide Saiten sind mit derselben Kraft vom Betrag F = {F} N gespannt. Ein mit dem Finger auf der Saite {if:yon|K|L} erzeugter bergförmiger Puls der Breite {wI} cm läuft wie abgebildet auf die Verbindungsstelle zu. Dort wird ein Teil reflektiert, ein Teil läuft in die andere Saite weiter."),
+      },
+      { // 5: laboratuvar ipi (gergin ipler, öğrenci)
+        figure: ekFig("dinamo"),
+        text: T(
+          "Bir okul laboratuvarında ince K ipi ile kalın L ipi uç uca bağlanmış; birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İpler büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. Bir öğrenci {if:yon|K|L} ipinde, genişliği {wI} cm olan tepe biçimli bir atma oluşturuyor; atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
+          "In a school lab, a thin string K and a thick string L are tied end to end, with masses per unit length of {muK} g/m and {muL} g/m. The strings are stretched with the same force of magnitude F = {F} N. A student makes a crest-shaped pulse {wI} cm wide on string {if:yon|K|L}, which travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other string.",
+          "In einem Schullabor sind eine dünne Schnur K und eine dicke Schnur L verknotet; ihre Massen pro Länge betragen {muK} g/m und {muL} g/m. Beide Schnüre sind mit derselben Kraft vom Betrag F = {F} N gespannt. Ein Schüler erzeugt auf der Schnur {if:yon|K|L} einen bergförmigen Puls der Breite {wI} cm, der wie abgebildet auf die Verbindungsstelle zuläuft. Dort wird ein Teil reflektiert, ein Teil läuft in die andere Schnur weiter."),
+      },
+    ],
   });
 
   // ---------- 4) Kaynak ya da ortam değişince hız, dalga boyu, periyot (üçlü seçenekler) ----------
@@ -354,6 +679,33 @@
           { points: 1, text: T("Bir kaynaktan tepe gelirken öbüründen çukur geldiğini söyler.", "Says that a crest from one source meets a trough from the other.", "Sagt, dass ein Berg der einen Quelle auf ein Tal der anderen trifft.") },
           { points: 1, text: T("Dalgaların birbirini söndürdüğünü (yıkıcı girişim) belirtir.", "States that the waves cancel each other (destructive interference).", "Gibt an, dass sich die Wellen auslöschen (destruktive Interferenz).") },
         ],
+      },
+    ],
+    scenarios: [
+      {}, // 1: dalga leğeni
+      { // 2: havuz maketi
+        text: T(
+          "Bir havuz maketinde aralarındaki uzaklık {d} cm olan S<sub>1</sub> ve S<sub>2</sub> noktasal kaynakları, aynı fazda ve aynı frekansla dairesel su dalgaları üretiyor. Maketteki P noktasının kaynaklara uzaklıkları |PS<sub>1</sub>| = {r1} cm ve |PS<sub>2</sub>| = {r2} cm olarak ölçülüyor (şekil). Öğrenciler, P noktasının merkez çizgisinden sayılarak {n}. düğüm çizgisi üzerinde olduğunu ve su yüzeyinin orada hiç kıpırdamadığını gözlüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "In a pool model, two point sources S<sub>1</sub> and S<sub>2</sub>, {d} cm apart, produce circular water waves in phase and with the same frequency. The distances of point P from the sources are measured as |PS<sub>1</sub>| = {r1} cm and |PS<sub>2</sub>| = {r2} cm (see figure). The students observe that P lies on nodal line number {n}, counted from the central line, and that the water surface there does not move at all. Answer the following questions.",
+          "In einem Beckenmodell erzeugen zwei punktförmige Quellen S<sub>1</sub> und S<sub>2</sub> im Abstand {d} cm gleichphasig und mit gleicher Frequenz kreisförmige Wasserwellen. Die Abstände des Punktes P von den Quellen betragen |PS<sub>1</sub>| = {r1} cm und |PS<sub>2</sub>| = {r2} cm (Abbildung). Die Schüler beobachten, dass P auf der {n}. Knotenlinie (von der Mittellinie aus gezählt) liegt und sich die Wasseroberfläche dort überhaupt nicht bewegt. Beantworte die folgenden Fragen."),
+      },
+      { // 3: akvaryum
+        text: T(
+          "Bir akvaryumun su yüzeyine dokunan, aralarındaki uzaklık {d} cm olan S<sub>1</sub> ve S<sub>2</sub> iki titreşen ucu, aynı fazda ve aynı frekansla dairesel su dalgaları üretiyor. Yüzeydeki P noktasının uçlara uzaklıkları |PS<sub>1</sub>| = {r1} cm ve |PS<sub>2</sub>| = {r2} cm olarak ölçülüyor (şekil). Öğrenciler, P noktasının merkez çizgisinden sayılarak {n}. düğüm çizgisi üzerinde olduğunu ve su yüzeyinin orada hiç kıpırdamadığını gözlüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "Two vibrating tips S<sub>1</sub> and S<sub>2</sub>, {d} cm apart, touch the water surface of an aquarium and produce circular water waves in phase and with the same frequency. The distances of surface point P from the tips are measured as |PS<sub>1</sub>| = {r1} cm and |PS<sub>2</sub>| = {r2} cm (see figure). The students observe that P lies on nodal line number {n}, counted from the central line, and that the water surface there does not move at all. Answer the following questions.",
+          "Zwei schwingende Spitzen S<sub>1</sub> und S<sub>2</sub> im Abstand {d} cm berühren die Wasseroberfläche eines Aquariums und erzeugen gleichphasig und mit gleicher Frequenz kreisförmige Wasserwellen. Die Abstände des Oberflächenpunkts P von den Spitzen betragen |PS<sub>1</sub>| = {r1} cm und |PS<sub>2</sub>| = {r2} cm (Abbildung). Die Schüler beobachten, dass P auf der {n}. Knotenlinie (von der Mittellinie aus gezählt) liegt und sich die Wasseroberfläche dort überhaupt nicht bewegt. Beantworte die folgenden Fragen."),
+      },
+      { // 4: göl / kıyı
+        text: T(
+          "Bir fizik yarışmasında kullanılan su tankında, aralarındaki uzaklık {d} cm olan S<sub>1</sub> ve S<sub>2</sub> iki küçük küre, aynı fazda ve aynı frekansla dikey titreşerek dairesel su dalgaları üretiyor. Tanktaki P noktasının kürelere uzaklıkları |PS<sub>1</sub>| = {r1} cm ve |PS<sub>2</sub>| = {r2} cm olarak ölçülüyor (şekil). Yarışmacılar, P noktasının merkez çizgisinden sayılarak {n}. düğüm çizgisi üzerinde olduğunu ve su yüzeyinin orada hiç kıpırdamadığını gözlüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "In a water tank used in a physics contest, two small spheres S<sub>1</sub> and S<sub>2</sub>, {d} cm apart, vibrate vertically in phase and with the same frequency, producing circular water waves. The distances of point P in the tank from the spheres are measured as |PS<sub>1</sub>| = {r1} cm and |PS<sub>2</sub>| = {r2} cm (see figure). The contestants observe that P lies on nodal line number {n}, counted from the central line, and that the water surface there does not move at all. Answer the following questions.",
+          "In einem bei einem Physikwettbewerb verwendeten Wassertank schwingen zwei kleine Kugeln S<sub>1</sub> und S<sub>2</sub> im Abstand {d} cm gleichphasig und mit gleicher Frequenz senkrecht und erzeugen kreisförmige Wasserwellen. Die Abstände des Punktes P im Tank von den Kugeln betragen |PS<sub>1</sub>| = {r1} cm und |PS<sub>2</sub>| = {r2} cm (Abbildung). Die Teilnehmer beobachten, dass P auf der {n}. Knotenlinie (von der Mittellinie aus gezählt) liegt und sich die Wasseroberfläche dort überhaupt nicht bewegt. Beantworte die folgenden Fragen."),
+      },
+      { // 5: öğretmen gösterisi
+        text: T(
+          "Fizik öğretmeni, sınıfta bir su kabında aralarındaki uzaklık {d} cm olan S<sub>1</sub> ve S<sub>2</sub> iki titreşim çubuğuyla aynı fazda ve aynı frekansta dairesel su dalgaları üretiyor. Kaptaki P noktasının çubuklara uzaklıkları |PS<sub>1</sub>| = {r1} cm ve |PS<sub>2</sub>| = {r2} cm olarak ölçülüyor (şekil). Öğrenciler, P noktasının merkez çizgisinden sayılarak {n}. düğüm çizgisi üzerinde olduğunu ve su yüzeyinin orada hiç kıpırdamadığını gözlüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "In class, a physics teacher uses two vibrating rods S<sub>1</sub> and S<sub>2</sub>, {d} cm apart, in a dish of water to produce circular water waves in phase and with the same frequency. The distances of point P in the dish from the rods are measured as |PS<sub>1</sub>| = {r1} cm and |PS<sub>2</sub>| = {r2} cm (see figure). The students observe that P lies on nodal line number {n}, counted from the central line, and that the water surface there does not move at all. Answer the following questions.",
+          "Im Unterricht erzeugt eine Physiklehrerin in einer Wasserschale mit zwei Schwingstäben S<sub>1</sub> und S<sub>2</sub> im Abstand {d} cm gleichphasig und mit gleicher Frequenz kreisförmige Wasserwellen. Die Abstände des Punktes P in der Schale von den Stäben betragen |PS<sub>1</sub>| = {r1} cm und |PS<sub>2</sub>| = {r2} cm (Abbildung). Die Schüler beobachten, dass P auf der {n}. Knotenlinie (von der Mittellinie aus gezählt) liegt und sich die Wasseroberfläche dort überhaupt nicht bewegt. Beantworte die folgenden Fragen."),
       },
     ],
   });

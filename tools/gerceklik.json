@@ -1,0 +1,37 @@
+{
+  "_not": "kurgu-denetim.js sayı gerçekliği tablosu. Genişletmek için 'kurallar' (anahtar sözcük + ölçü + aralık) veya 'desenler' (sayıyı doğrudan yakalayan regex) ekle. Eşleşmeyen kurgu sessiz geçer. Aralıklar SI birimindedir: kütle kg, hız m/s, sıcaklık °C, güç W, uzunluk m. 'anahtar': tr metinde (küçük harf) aranan regex; başında sözcük sınırı otomatik, sonunu kendin kapat (negatif ileri bakış gibi). Sayıya en yakın (en çok 80 karakter, aynı cümle) ve ölçüsü uyan kural uygulanır; eşitlikte uzun eşleşme kazanır. Kütle kuralları 'kütleli|olan <nesne>' kalıbıyla çalışır (sayı kütleyi nesneye bağlar); 'haric' regex'i cümlede eşleşirse kural atlanır (laboratuvar arabası vb.). 'once': anahtar sayıdan önce gelmeli.",
+  "birimler": {"kutle":{"kg":[1,0],"g":[0.001,0],"mg":[0.000001,0],"ton":[1000,0]},"hiz":{"m/s":[1,0],"km/h":[0.2777778,0],"km/sa":[0.2777778,0]},"sicaklik":{"°C":[1,0],"K":[1,-273.15]},"guc":{"W":[1,0],"kW":[1000,0]},"uzunluk":{"m":[1,0],"cm":[0.01,0],"mm":[0.001,0],"km":[1000,0]}},
+  "genel": [{"olcu":"sicaklik","min":-273.15,"max":100000,"aciklama":"mutlak sıfırın altı olamaz"}],
+  "kurallar": [
+    {"anahtar":"(?:kütleli|olan)(?: \\p{L}+){0,2} (?:bilye|misket)\\p{L}*","olcu":"kutle","min":0.001,"max":0.5},
+    {"anahtar":"(?:kütleli|olan)(?: \\p{L}+){0,2} (?:futbol topu|basketbol topu|voleybol topu|tenis topu|hentbol topu|beyzbol topu)\\p{L}*","olcu":"kutle","min":0.05,"max":1},
+    {"anahtar":"(?:kütleli|olan)(?: \\p{L}+){0,2} (?:insan|öğrenci|çocuk|sporcu|yüzücü|kayakçı|bisikletçi|koşucu|atlet)\\p{L}*","olcu":"kutle","min":15,"max":120},
+    {"anahtar":"(?:kütleli|olan)(?: \\p{L}+){0,2} (?:tren|lokomotif|tren vagon|yük vagon)\\p{L}*","olcu":"kutle","min":1000,"max":10000000,"haric":"hava ray|oyuncak|dinamik|deney|laboratuvar|depo|market|el araba|kargo|rampa|sürtünmesiz|yay|ray|masa|makara|eğim|düzlem|çarp|patla|(?:^|\\s)[a-zçğıöşü] (?:araba|vagon)"},
+    {"anahtar":"(?:kütleli|olan)(?: \\p{L}+){0,2} (?:kamyon|tır|otobüs)\\p{L}*","olcu":"kutle","min":3000,"max":40000},
+    {"anahtar":"(?:kütleli|olan)(?: \\p{L}+){0,2} (?:otomobil|araba|taksi|binek aracı|minibüs)\\p{L}*","olcu":"kutle","min":800,"max":2500,"haric":"hava ray|oyuncak|dinamik|deney|laboratuvar|depo|market|el araba|kargo|rampa|sürtünmesiz|yay|ray|masa|makara|eğim|düzlem|çarp|patla|(?:^|\\s)[a-zçğıöşü] (?:araba|vagon)"},
+    {"anahtar":"(?:kütleli|olan)(?: \\p{L}+){0,2} (?:oyuncak (?:araba|otomobil))\\p{L}*","olcu":"kutle","min":0.1,"max":10},
+    {"anahtar":"(?:kütleli|olan)(?: \\p{L}+){0,2} (?:hokey diski)\\p{L}*","olcu":"kutle","min":0.05,"max":0.5},
+    {"anahtar":"(?:kütleli|olan)(?: \\p{L}+){0,2} (?:hava masası)\\p{L}*","olcu":"kutle","min":0.05,"max":1},
+    {"anahtar":"(?:otomobil|araba|taksi|binek aracı)\\p{L}*","olcu":"hiz","min":0,"max":60},
+    {"anahtar":"(?:kamyon|tır|otobüs)(?![\\p{L}])\\p{L}{0,4}","olcu":"hiz","min":0,"max":40},
+    {"anahtar":"(?:tren|lokomotif)\\p{L}*","olcu":"hiz","min":0,"max":100},
+    {"anahtar":"(?:uçak|helikopter)\\p{L}*","olcu":"hiz","min":0,"max":350},
+    {"anahtar":"(?:koşucu|atlet|sprinter)\\p{L}*","olcu":"hiz","min":0,"max":13},
+    {"anahtar":"(?:bisiklet|bisikletli|bisikletçi)\\p{L}*","olcu":"hiz","min":0,"max":30},
+    {"anahtar":"yüzücü\\p{L}*","olcu":"hiz","min":0.5,"max":2.5},
+    {"anahtar":"ses(?:in)?\\p{L}*(?: \\p{L}+)? havada\\p{L}*|havada\\p{L}* ses\\p{L}*(?: \\p{L}+)?|ses(?:in)?(?: dalga\\p{L}*)? hava\\p{L}*(?: \\p{L}+)? hız\\p{L}*|hava\\p{L}*(?: \\p{L}+)? ses\\p{L}* hız\\p{L}*","olcu":"hiz","min":300,"max":360,"aciklama":"ses havada","once":true},
+    {"anahtar":"ip(?:te|teki|in|teki)?(?: \\p{L}+){0,2} dalga(?:nın)?(?: \\p{L}+)? hız\\p{L}*","olcu":"hiz","min":1,"max":100,"aciklama":"ip dalgası","once":true},
+    {"anahtar":"(?:vücut|ateş)\\p{L}* sıcaklı\\p{L}*","olcu":"sicaklik","min":30,"max":45},
+    {"anahtar":"(?:çay|kahve|süt|limonata|çorba)\\p{L}*","olcu":"sicaklik","min":0,"max":100},
+    {"anahtar":"(?:ısıtıcı|ütü|fön makinesi|saç kurutma)\\p{L}*","olcu":"guc","min":100,"max":10000},
+    {"anahtar":"(?:ampul|lamba)(?![\\p{L}])\\p{L}{0,4}","olcu":"guc","min":1,"max":1000},
+    {"anahtar":"su(?:da|daki)(?: \\p{L}+)? (?:sürat|hız)\\p{L}*","olcu":"hiz","min":0,"max":1700,"aciklama":"suda hız (ses suda ~1500)","once":true},
+    {"anahtar":"hava masası\\p{L}*","olcu":"kutle","min":0.05,"max":1,"aciklama":"nesne önce"},
+    {"anahtar":"hokey diski\\p{L}*","olcu":"kutle","min":0.05,"max":0.5,"aciklama":"nesne önce"},
+    {"anahtar":"(?:otomobil|taksi|binek aracı|minibüs)\\p{L}*","olcu":"kutle","min":800,"max":2500,"aciklama":"nesne önce"},
+    {"anahtar":"(?:kamyon|tır|otobüs)(?![\\p{L}])\\p{L}{0,4}","olcu":"kutle","min":3000,"max":40000,"aciklama":"nesne önce"}
+  ],
+  "desenler": [
+    {"desen":"kırılma indis\\p{L}*[^\\d.]{0,45}?(\\d+(?:,\\d+)?)(?=\\s*(?:olan|olduğu|ve |ile |ise|dir|dür|tır|tur|[;),]|\\.(?:\\s|$)|$))","olcu":"indis","min":1,"max":2.5,"aciklama":"kırılma indisi"}
+  ]
+}

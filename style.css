@@ -355,6 +355,7 @@ ol.questions { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px
 .fig .liq-edge { stroke: var(--fig-liq-edge); stroke-width: 1.5; fill: none; }
 .fig .liq-stroke { stroke: var(--fig-liq); stroke-width: 26; fill: none; }
 .fig .liq2-stroke { stroke: var(--fig-liq2); stroke-width: 26; fill: none; }
+.fig .liq3-stroke { stroke: var(--fig-liq3); stroke-width: 26; fill: none; }
 .fig .wire { fill: var(--fig-wire); stroke: currentColor; stroke-width: 1; }
 .fig .screen { stroke: currentColor; stroke-width: 3; }
 .fig .shadow { stroke: var(--ink); stroke-width: 7; opacity: 0.55; }
