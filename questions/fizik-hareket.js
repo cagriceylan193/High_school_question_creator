@@ -890,6 +890,73 @@
       );
       return s;
     },
+    // Kurgular: birlikte ivmelenen iki cisim (temas / bağlantı kuvveti); oyuncak tren, iple bağlı kızaklar (ip gerilmesi), ortak ivme, uzayda iki modül (Newton'un 3. yasası).
+    scenarios: [
+      {}, // 1: itilen iki blok, temas kuvveti (ana şablon)
+      { // 2: lokomotif ve vagon; bağlantı çubuğundaki kuvvet
+        text: {
+          tr: "Sürtünmesiz düz bir rayda, {m1} kg kütleli oyuncak lokomotif K arkasına bağlı {m2} kg kütleli vagon L'yi çekiyor. Lokomotifin tekerleklerine raydan gelen yatay itme {F} N'dur. Lokomotif ile vagon arasındaki bağlantı çubuğunun vagona uyguladığı kuvvet kaç N'dir?",
+          en: "On a straight frictionless track a toy locomotive K ({m1} kg) pulls wagon L ({m2} kg) coupled behind it. The horizontal push of the track on the locomotive's wheels is {F} N. What force does the coupling rod exert on the wagon, in newtons?",
+          de: "Auf einem geraden, reibungsfreien Gleis zieht eine Spielzeuglok K ({m1} kg) den dahinter gekuppelten Wagen L ({m2} kg). Der waagerechte Schub der Schiene auf die Räder der Lok beträgt {F} N. Welche Kraft übt die Kupplungsstange auf den Wagen aus, in Newton?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 110), y = 86, wL = 40 + v.m2 * 8, wK = 40 + v.m1 * 8, xL = 40, xK = xL + wL + 14;
+          s.add(f.line(10, y + 8, 310, y + 8, "ln thick"), f.box(xL, y - 40, wL, 34, "L"), f.box(xK, y - 46, wK, 40, "K"), f.line(xL + wL, y - 20, xK, y - 20, "ln thick"),
+            f.circle(xL + 12, y, 6), f.circle(xL + wL - 12, y, 6), f.circle(xK + 12, y, 6), f.circle(xK + wK - 12, y, 6), f.arrow(xK + wK + 6, y - 26, xK + wK + 50, y - 26, "acc"),
+            f.text(xL + wL / 2, y - 52, f.$("m2") + " kg", { cls: "mut", size: 10 }), f.text(xK + wK / 2, y - 58, f.$("m1") + " kg", { cls: "mut", size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Lokomotif ve vagon birlikte aynı ivmeyle hareket eder: a = F / (m<sub>K</sub> + m<sub>L</sub>) = {F} / {=m1+m2} = {a} m/s².", "Vagonu hızlandıran tek yatay kuvvet bağlantı çubuğunun kuvvetidir: F<sub>çubuk</sub> = m<sub>L</sub> · a.", "F<sub>çubuk</sub> = {m2} · {a} = {=m2*a} N."],
+          en: ["Locomotive and wagon accelerate together: a = F / (m<sub>K</sub> + m<sub>L</sub>) = {F} / {=m1+m2} = {a} m/s².", "The only horizontal force accelerating the wagon is the coupling force: F<sub>rod</sub> = m<sub>L</sub> · a.", "F<sub>rod</sub> = {m2} · {a} = {=m2*a} N."],
+          de: ["Lok und Wagen werden gemeinsam beschleunigt: a = F / (m<sub>K</sub> + m<sub>L</sub>) = {F} / {=m1+m2} = {a} m/s².", "Die einzige waagerechte Kraft auf den Wagen ist die Kupplungskraft: F<sub>K</sub> = m<sub>L</sub> · a.", "F<sub>K</sub> = {m2} · {a} = {=m2*a} N."],
+        },
+      },
+      { // 3: iple bağlı iki kızak; öndekine uygulanan kuvvet, ip gerilmesi
+        answer: "m1 * a", distractors: ["F", "m2 * a", "F / 2", "F - m2"],
+        text: {
+          tr: "Buz üzerinde (sürtünme önemsiz) {m1} kg kütleli K kızağı, önündeki {m2} kg kütleli L kızağına yatay bir iple bağlıdır. L kızağı yatay {F} N'luk kuvvetle çekilince iki kızak birlikte hızlanıyor. Kızakları bağlayan ipteki gerilme kuvveti kaç N'dir?",
+          en: "On ice (negligible friction) sledge K ({m1} kg) is tied by a horizontal rope to sledge L ({m2} kg) in front of it. When L is pulled by a horizontal force of {F} N, the two sledges speed up together. What is the tension in the rope connecting them, in newtons?",
+          de: "Auf Eis (Reibung vernachlässigbar) ist Schlitten K ({m1} kg) mit einem waagerechten Seil an den vorderen Schlitten L ({m2} kg) gebunden. Wird L mit einer waagerechten Kraft von {F} N gezogen, werden beide gemeinsam schneller. Wie groß ist die Seilkraft im Verbindungsseil in Newton?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 90), y = 70, wK = 40 + v.m1 * 6, wL = 40 + v.m2 * 6, xK = 20, xL = xK + wK + 50;
+          s.add(f.ground(10, 310, y), f.box(xK, y - 24, wK, 22, "K"), f.box(xL, y - 24, wL, 22, "L"), f.line(xK + wK, y - 13, xL, y - 13), f.arrow(xL + wL, y - 13, xL + wL + 54, y - 13, "acc"),
+            f.text(xL + wL + 30, y - 24, "F", { size: 11 }), f.text(xK + wK / 2, y - 32, f.$("m1") + " kg", { cls: "mut", size: 10 }), f.text(xL + wL / 2, y - 32, f.$("m2") + " kg", { cls: "mut", size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Ortak ivme: a = F / (m<sub>K</sub> + m<sub>L</sub>) = {F} / {=m1+m2} = {a} m/s².", "Arkadaki K kızağını yalnız ip çeker: T = m<sub>K</sub> · a.", "T = {m1} · {a} = {=m1*a} N."],
+          en: ["Common acceleration: a = F / (m<sub>K</sub> + m<sub>L</sub>) = {F} / {=m1+m2} = {a} m/s².", "Only the rope pulls sledge K at the back: T = m<sub>K</sub> · a.", "T = {m1} · {a} = {=m1*a} N."],
+          de: ["Gemeinsame Beschleunigung: a = F / (m<sub>K</sub> + m<sub>L</sub>) = {F} / {=m1+m2} = {a} m/s².", "Den hinteren Schlitten K zieht nur das Seil: F<sub>S</sub> = m<sub>K</sub> · a.", "F<sub>S</sub> = {m1} · {a} = {=m1*a} N."],
+        },
+      },
+      { // 4: rafa itilen iki koli; ortak ivme
+        answer: "a", unit: "m/s²", distractors: ["F / m1", "F / m2", "F * (m1 + m2)", "a + 1"],
+        text: {
+          tr: "Bir depoda sürtünmesiz makaralı bir bant üzerinde yan yana duran {m1} kg ve {m2} kg kütleli iki koli, birinci koliye uygulanan {F} N'luk yatay kuvvetle birlikte itiliyor. Kolilerin ivmesi kaç m/s²'dir?",
+          en: "In a warehouse two parcels of {m1} kg and {m2} kg stand side by side on a frictionless roller conveyor and are pushed together by a horizontal force of {F} N applied to the first parcel. What is the acceleration of the parcels, in m/s²?",
+          de: "In einem Lager stehen zwei Pakete mit {m1} kg und {m2} kg nebeneinander auf einer reibungsfreien Rollenbahn und werden durch eine waagerechte Kraft von {F} N auf das erste Paket gemeinsam geschoben. Wie groß ist die Beschleunigung der Pakete in m/s²?",
+        },
+        steps: {
+          tr: ["İki koli birlikte hareket ettiği için tek bir cisim gibi düşünülebilir: toplam kütle {=m1+m2} kg.", "Aradaki temas kuvvetleri iç kuvvettir, birbirini götürür: a = F / (m<sub>1</sub> + m<sub>2</sub>).", "a = {F} / {=m1+m2} = {a} m/s²."],
+          en: ["The parcels move together, so treat them as one body of mass {=m1+m2} kg.", "The contact forces between them are internal and cancel: a = F / (m<sub>1</sub> + m<sub>2</sub>).", "a = {F} / {=m1+m2} = {a} m/s²."],
+          de: ["Die Pakete bewegen sich gemeinsam, also wie ein Körper mit {=m1+m2} kg.", "Die Kontaktkräfte zwischen ihnen sind innere Kräfte und heben sich auf: a = F / (m<sub>1</sub> + m<sub>2</sub>).", "a = {F} / {=m1+m2} = {a} m/s²."],
+        },
+      },
+      { // 5: uzayda itilen iki modül; L'nin K'ye uyguladığı kuvvet (3. yasa)
+        text: {
+          tr: "Uzayda, birbirine değen {m1} kg kütleli K modülü ile {m2} kg kütleli L modülü, K'nin arkasındaki bir iticinin uyguladığı {F} N'luk kuvvetle birlikte hızlanıyor. L modülünün K modülüne uyguladığı kuvvetin büyüklüğü kaç N'dir?",
+          en: "In space module K ({m1} kg) and module L ({m2} kg), which touch each other, speed up together under a force of {F} N from a thruster behind K. What is the magnitude of the force that module L exerts on module K, in newtons?",
+          de: "Im Weltraum werden das Modul K ({m1} kg) und das berührende Modul L ({m2} kg) durch die Kraft {F} N eines Triebwerks hinter K gemeinsam beschleunigt. Wie groß ist die Kraft, die L auf K ausübt, in Newton?",
+        },
+        steps: {
+          tr: ["Ortak ivme: a = {F} / ({m1} + {m2}) = {a} m/s². L'yi hızlandıran kuvvet K'nin itmesidir: {m2} · {a} = {=m2*a} N.", "Newton'un 3. yasası: L de K'ye eşit büyüklükte, zıt yönlü kuvvet uygular.", "L'nin K'ye kuvveti {=m2*a} N'dur (K'yi yavaşlatan yönde)."],
+          en: ["Common acceleration: a = {F} / ({m1} + {m2}) = {a} m/s². K's push accelerates L: {m2} · {a} = {=m2*a} N.", "Newton's third law: L pushes back on K with a force of equal magnitude in the opposite direction.", "The force of L on K is {=m2*a} N (opposing K's motion)."],
+          de: ["Gemeinsame Beschleunigung: a = {F} / ({m1} + {m2}) = {a} m/s². Der Schub von K beschleunigt L: {m2} · {a} = {=m2*a} N.", "Drittes newtonsches Gesetz: L drückt mit gleich großer, entgegengesetzter Kraft auf K zurück.", "Die Kraft von L auf K beträgt {=m2*a} N (gegen die Bewegung von K)."],
+        },
+      },
+    ],
   });
 
   QB.add({
@@ -925,6 +992,67 @@
       );
       return s;
     },
+    // Kurgular: kinetik sürtünmeli yatay hareket (F − k·m·g = m·a); sandıkta sürtünme kuvveti, kızak için gereken kuvvet, dolapta katsayı, bavulda sabit hız bilgisinden ivme.
+    scenarios: [
+      {}, // 1: çekilen blokta ivme (ana şablon)
+      { // 2: halıda itilen sandık; sürtünme kuvveti
+        answer: "mu * m * 10", unit: "N", distractors: ["F", "F / 2", "mu * m", "m * a"],
+        text: {
+          tr: "Kütlesi {m} kg olan bir sandık, halı kaplı yatay zeminde {F} N'luk yatay kuvvetle itilerek kaydırılıyor. Sandık ile halı arasındaki kinetik sürtünme katsayısı {mu} olduğuna göre sandığa etki eden sürtünme kuvveti kaç N'dir? (g = 10 m/s²)",
+          en: "A chest with a mass of {m} kg is pushed across a carpeted horizontal floor by a horizontal force of {F} N. The coefficient of kinetic friction between chest and carpet is {mu}. What is the friction force on the chest, in N? (g = 10 m/s²)",
+          de: "Eine Truhe mit der Masse {m} kg wird mit einer waagerechten Kraft von {F} N über einen waagerechten Teppichboden geschoben. Die Gleitreibungszahl zwischen Truhe und Teppich beträgt {mu}. Wie groß ist die Reibungskraft auf die Truhe in N? (g = 10 m/s²)",
+        },
+        figure: undefined,
+        steps: {
+          tr: ["Yatay zeminde tepki kuvveti ağırlığa eşittir: N = m · g = {=m*10} N.", "Kinetik sürtünme kuvveti itme kuvvetine değil, tepki kuvvetine bağlıdır: f<sub>s</sub> = k · N.", "f<sub>s</sub> = {mu} · {=m*10} = {=mu*m*10} N."],
+          en: ["On a level floor the normal force equals the weight: N = m · g = {=m*10} N.", "Kinetic friction depends on the normal force, not on the push: f<sub>k</sub> = μ · N.", "f<sub>k</sub> = {mu} · {=m*10} = {=mu*m*10} N."],
+          de: ["Auf waagerechtem Boden ist die Normalkraft gleich der Gewichtskraft: F<sub>N</sub> = m · g = {=m*10} N.", "Die Gleitreibung hängt von der Normalkraft ab, nicht von der Schubkraft: F<sub>R</sub> = μ · F<sub>N</sub>.", "F<sub>R</sub> = {mu} · {=m*10} = {=mu*m*10} N."],
+        },
+      },
+      { // 3: kızağı istenen ivmeyle çekmek için gereken kuvvet
+        answer: "F", unit: "N", distractors: ["m * a", "m * a + mu * m", "mu * m * 10", "F + mu * m * 10"],
+        text: {
+          tr: "Kar üzerindeki {m} kg kütleli bir kızak yatay bir iple çekilecektir. Kızak ile kar arasındaki kinetik sürtünme katsayısı {mu} olarak biliniyor. Kızağın {a} m/s² ivmeyle hızlanması için ipteki kuvvet kaç N olmalıdır? (g = 10 m/s²)",
+          en: "A sledge of mass {m} kg on snow is to be pulled with a horizontal rope. The coefficient of kinetic friction between sledge and snow is {mu}. What must the force in the rope be, in N, for the sledge to speed up at {a} m/s²? (g = 10 m/s²)",
+          de: "Ein Schlitten mit der Masse {m} kg auf Schnee soll mit einem waagerechten Seil gezogen werden. Die Gleitreibungszahl zwischen Schlitten und Schnee beträgt {mu}. Wie groß muss die Seilkraft in N sein, damit der Schlitten mit {a} m/s² beschleunigt? (g = 10 m/s²)",
+        },
+        figure: undefined,
+        steps: {
+          tr: ["Sürtünme kuvveti: f<sub>s</sub> = k · m · g = {mu} · {m} · 10 = {=mu*m*10} N.", "Newton'un 2. yasası: F − f<sub>s</sub> = m · a → F = m · a + f<sub>s</sub>.", "F = {m} · {a} + {=mu*m*10} = {F} N."],
+          en: ["Friction: f<sub>k</sub> = μ · m · g = {mu} · {m} · 10 = {=mu*m*10} N.", "Newton's second law: F − f<sub>k</sub> = m · a → F = m · a + f<sub>k</sub>.", "F = {m} · {a} + {=mu*m*10} = {F} N."],
+          de: ["Reibung: F<sub>R</sub> = μ · m · g = {mu} · {m} · 10 = {=mu*m*10} N.", "Zweites newtonsches Gesetz: F − F<sub>R</sub> = m · a → F = m · a + F<sub>R</sub>.", "F = {m} · {a} + {=mu*m*10} = {F} N."],
+        },
+      },
+      { // 4: ölçülen ivmeden sürtünme katsayısı
+        answer: "mu", unit: "", decimals: 2, distractors: ["F / (m * 10)", "a / 10", "(F + m * a) / (m * 10)", "mu + 0.1"],
+        text: {
+          tr: "Kütlesi {m} kg olan bir dolap, yatay bir zeminde {F} N'luk yatay kuvvetle itildiğinde {a} m/s² ivmeyle hızlanıyor. Dolap ile zemin arasındaki kinetik sürtünme katsayısı kaçtır? (g = 10 m/s²)",
+          en: "A cupboard with a mass of {m} kg speeds up at {a} m/s² when pushed across a horizontal floor by a horizontal force of {F} N. What is the coefficient of kinetic friction between cupboard and floor? (g = 10 m/s²)",
+          de: "Ein Schrank mit der Masse {m} kg wird mit {a} m/s² beschleunigt, wenn er mit einer waagerechten Kraft von {F} N über einen waagerechten Boden geschoben wird. Wie groß ist die Gleitreibungszahl zwischen Schrank und Boden? (g = 10 m/s²)",
+        },
+        figure: undefined,
+        steps: {
+          tr: ["F − f<sub>s</sub> = m · a → f<sub>s</sub> = {F} − {m} · {a} = {=F-m*a} N.", "f<sub>s</sub> = k · m · g → k = f<sub>s</sub> / (m · g).", "k = {=F-m*a} / {=m*10} = {mu}."],
+          en: ["F − f<sub>k</sub> = m · a → f<sub>k</sub> = {F} − {m} · {a} = {=F-m*a} N.", "f<sub>k</sub> = μ · m · g → μ = f<sub>k</sub> / (m · g).", "μ = {=F-m*a} / {=m*10} = {mu}."],
+          de: ["F − F<sub>R</sub> = m · a → F<sub>R</sub> = {F} − {m} · {a} = {=F-m*a} N.", "F<sub>R</sub> = μ · m · g → μ = F<sub>R</sub> / (m · g).", "μ = {=F-m*a} / {=m*10} = {mu}."],
+        },
+      },
+      { // 5: sabit hızla çekme kuvveti biliniyor; daha büyük kuvvetle ivme
+        vars: { m: { values: [2, 4, 5, 10] }, mu: { values: [0.1, 0.2, 0.25, 0.4, 0.5] }, a: { min: 1, max: 6 }, F: "m * a + mu * m * 10", f0: "mu * m * 10" },
+        distractors: ["F / m", "(F + f0) / m", "f0 / m", "a + 2"],
+        text: {
+          tr: "Bir yolcu, {m} kg kütleli tekerlekli olmayan bavulunu havalimanının yatay zemininde sabit hızla sürüklemek için {f0} N'luk yatay kuvvet uygulamak zorunda kalıyor. Bavulu {F} N'luk yatay kuvvetle çekerse bavulun ivmesi kaç m/s² olur?",
+          en: "A traveller has to apply a horizontal force of {f0} N to drag a {m} kg suitcase without wheels across the level airport floor at constant velocity. What is the suitcase's acceleration, in m/s², if it is pulled with a horizontal force of {F} N?",
+          de: "Ein Reisender muss eine waagerechte Kraft von {f0} N aufbringen, um einen {m} kg schweren Koffer ohne Rollen mit konstanter Geschwindigkeit über den ebenen Flughafenboden zu ziehen. Wie groß ist die Beschleunigung des Koffers in m/s², wenn er mit {F} N waagerecht gezogen wird?",
+        },
+        figure: undefined,
+        steps: {
+          tr: ["Sabit hızda net kuvvet sıfırdır: sürtünme kuvveti f<sub>s</sub> = {f0} N (kayarken değişmez).", "{F} N ile çekilince: F − f<sub>s</sub> = m · a.", "a = ({F} − {f0}) / {m} = {a} m/s²."],
+          en: ["At constant velocity the net force is zero: friction f<sub>k</sub> = {f0} N (it stays the same while sliding).", "Pulled with {F} N: F − f<sub>k</sub> = m · a.", "a = ({F} − {f0}) / {m} = {a} m/s²."],
+          de: ["Bei konstanter Geschwindigkeit ist die resultierende Kraft null: Reibung F<sub>R</sub> = {f0} N (beim Gleiten unverändert).", "Mit {F} N gezogen: F − F<sub>R</sub> = m · a.", "a = ({F} − {f0}) / {m} = {a} m/s²."],
+        },
+      },
+    ],
   });
 
   QB.add({
@@ -984,7 +1112,86 @@
       );
       return s;
     },
+    // Kurgular: zıt yönlü iki kuvvet ve ivme; buzda kızağı çeken iki çocuk, uzayda iki itici motor, rayda mıknatıs ve ip, suda salı iten iki yüzücü.
+    scenarios: [
+      {}, // 1: sürtünmesiz düzlemde cisim (ana şablon)
+      { // 2: buzda kızağı zıt yönde çeken iki çocuk
+        text: {
+          tr: "Sürtünmesi önemsiz buz üzerinde durmakta olan {m} kg kütleli bir kızağı, Ali doğuya doğru F<sub>1</sub> = {F1} N, Ece batıya doğru F<sub>2</sub> = {F2} N'luk yatay kuvvetlerle aynı anda çekmeye başlıyor. Buna göre,",
+          en: "A sledge of mass {m} kg rests on ice with negligible friction. At the same moment Ali starts pulling it east with F<sub>1</sub> = {F1} N and Ece pulls it west with F<sub>2</sub> = {F2} N, both horizontally.",
+          de: "Ein Schlitten mit der Masse {m} kg ruht auf Eis mit vernachlässigbarer Reibung. Gleichzeitig beginnen Ali mit F<sub>1</sub> = {F1} N nach Osten und Ece mit F<sub>2</sub> = {F2} N nach Westen waagerecht zu ziehen.",
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 100), y = 80;
+          s.add(f.ground(10, 310, y), f.rect(130, y - 16, 60, 12, "obj", 4), f.line(126, y - 2, 194, y - 2), f.line(190, y - 12, 262, y - 30), f.line(130, y - 12, 58, y - 30),
+            f.insan(268, y, "Ali"), f.insan(52, y, "Ece"), f.text(240, 30, f.$("F1") + " N →", { cls: "mut", size: 10 }), f.text(80, 30, "← " + f.$("F2") + " N", { cls: "mut", size: 10 }));
+          return s;
+        },
+        statements: [
+          { text: { tr: "Kızak doğuya doğru hızlanır.", en: "The sledge speeds up towards the east.", de: "Der Schlitten wird nach Osten schneller." } },
+          { text: { tr: "Kızağın ivmesinin büyüklüğü {=if(s2, a, a + 1)} m/s²'dir.", en: "The magnitude of the sledge's acceleration is {=if(s2, a, a + 1)} m/s².", de: "Der Betrag der Beschleunigung des Schlittens beträgt {=if(s2, a, a + 1)} m/s²." } },
+          { text: { tr: "Ece ipi bırakırsa kızağın ivmesinin büyüklüğü {=if(s3, F1 / m, (F1 + F2) / m)} m/s² olur.", en: "If Ece lets go of her rope, the magnitude of the acceleration becomes {=if(s3, F1 / m, (F1 + F2) / m)} m/s².", de: "Lässt Ece ihr Seil los, beträgt der Betrag der Beschleunigung {=if(s3, F1 / m, (F1 + F2) / m)} m/s²." } },
+        ],
+        steps: yargiSteps({ tr: "doğuya", en: "east", de: "nach Osten" }, { tr: "Ece ipi bırakınca yalnız F<sub>1</sub> kalır", en: "When Ece lets go only F<sub>1</sub> remains", de: "Lässt Ece los, bleibt nur F<sub>1</sub>" }),
+      },
+      { // 3: uzayda iki itici motor
+        text: {
+          tr: "Uzayda durgun hâldeki {m} kg kütleli küçük bir araştırma uydusunun iki itici motoru aynı anda çalıştırılıyor. Motorlardan biri uyduya ileri yönde F<sub>1</sub> = {F1} N, diğeri geri yönde F<sub>2</sub> = {F2} N'luk kuvvet uyguluyor. Buna göre,",
+          en: "In space, the two thrusters of a small research satellite of mass {m} kg at rest are switched on at the same moment. One thruster exerts a forward force F<sub>1</sub> = {F1} N on the satellite, the other a backward force F<sub>2</sub> = {F2} N.",
+          de: "Im Weltraum werden die zwei Triebwerke eines ruhenden kleinen Forschungssatelliten mit der Masse {m} kg gleichzeitig gezündet. Eines übt die Kraft F<sub>1</sub> = {F1} N nach vorn aus, das andere F<sub>2</sub> = {F2} N nach hinten.",
+        },
+        figure: undefined,
+        statements: [
+          { text: { tr: "Uydu ileri yönde hızlanır.", en: "The satellite speeds up in the forward direction.", de: "Der Satellit wird in Vorwärtsrichtung schneller." } },
+          { text: { tr: "Uydunun ivmesinin büyüklüğü {=if(s2, a, a + 1)} m/s²'dir.", en: "The magnitude of the satellite's acceleration is {=if(s2, a, a + 1)} m/s².", de: "Der Betrag der Beschleunigung des Satelliten beträgt {=if(s2, a, a + 1)} m/s²." } },
+          { text: { tr: "Geri yönde iten motor kapatılırsa uydunun ivmesinin büyüklüğü {=if(s3, F1 / m, (F1 + F2) / m)} m/s² olur.", en: "If the backward thruster is switched off, the magnitude of the acceleration becomes {=if(s3, F1 / m, (F1 + F2) / m)} m/s².", de: "Wird das nach hinten schiebende Triebwerk abgeschaltet, beträgt der Betrag der Beschleunigung {=if(s3, F1 / m, (F1 + F2) / m)} m/s²." } },
+        ],
+        steps: yargiSteps({ tr: "ileri", en: "forwards", de: "nach vorn" }, { tr: "Geri iten motor kapanınca yalnız F<sub>1</sub> kalır", en: "With the backward thruster off only F<sub>1</sub> remains", de: "Ohne das hintere Triebwerk bleibt nur F<sub>1</sub>" }),
+      },
+      { // 4: rayda oyuncak araba; mıknatıs ve ip
+        text: {
+          tr: "Sürtünmesiz yatay bir rayda durmakta olan {m} kg kütleli demir bir oyuncak arabayı, sağ taraftaki bir mıknatıs F<sub>1</sub> = {F1} N'luk kuvvetle sağa çekerken, arabaya bağlı yatay bir ip F<sub>2</sub> = {F2} N'luk kuvvetle sola çekiyor (kuvvetlerin kısa süre sabit kaldığı kabul ediliyor). Buna göre,",
+          en: "A {m} kg iron toy car rests on a frictionless horizontal track. A magnet on the right pulls it to the right with F<sub>1</sub> = {F1} N while a horizontal string tied to the car pulls it to the left with F<sub>2</sub> = {F2} N (assume the forces stay constant for a short time).",
+          de: "Ein eisernes Spielzeugauto mit {m} kg ruht auf einer reibungsfreien waagerechten Schiene. Ein Magnet rechts zieht es mit F<sub>1</sub> = {F1} N nach rechts, eine am Auto befestigte waagerechte Schnur zieht mit F<sub>2</sub> = {F2} N nach links (die Kräfte bleiben kurzzeitig konstant).",
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 90), y = 70;
+          s.add(f.line(10, y, 310, y, "ln thick"), f.car(140, y - 2, 50, ""), f.path("M 268 30 h 24 v 36 h -10 v -26 h -4 v 26 h -10 z", "obj"), f.line(40, y - 14, 140, y - 14), f.rect(30, y - 30, 10, 30, "obj"),
+            f.text(250, 24, "F₁ = " + f.$("F1") + " N", { cls: "mut", size: 10 }), f.text(80, 24, "F₂ = " + f.$("F2") + " N", { cls: "mut", size: 10 }));
+          return s;
+        },
+        statements: [
+          {},
+          { text: { tr: "Arabanın ivmesinin büyüklüğü {=if(s2, a, a + 1)} m/s²'dir.", en: "The magnitude of the car's acceleration is {=if(s2, a, a + 1)} m/s².", de: "Der Betrag der Beschleunigung des Autos beträgt {=if(s2, a, a + 1)} m/s²." } },
+          { text: { tr: "İp kesilirse arabanın ivmesinin büyüklüğü {=if(s3, F1 / m, (F1 + F2) / m)} m/s² olur.", en: "If the string is cut, the magnitude of the car's acceleration becomes {=if(s3, F1 / m, (F1 + F2) / m)} m/s².", de: "Wird die Schnur durchtrennt, beträgt der Betrag der Beschleunigung {=if(s3, F1 / m, (F1 + F2) / m)} m/s²." } },
+        ],
+        steps: yargiSteps({ tr: "sağa", en: "to the right", de: "nach rechts" }, { tr: "İp kesilince yalnız mıknatısın F<sub>1</sub> kuvveti kalır", en: "Once the string is cut only the magnet's F<sub>1</sub> remains", de: "Nach dem Durchtrennen bleibt nur F<sub>1</sub> des Magneten" }),
+      },
+      { // 5: suda salı zıt yönde iten iki yüzücü
+        vars: { m: { values: [20, 40, 50] }, F1: { min: 40, max: 200, step: 20 }, F2: { min: 20, max: 200, step: 20 }, s2: { values: [0, 1] }, s3: { values: [0, 1] }, a: "abs(F1 - F2) / m" },
+        text: {
+          tr: "Durgun suda (suyun direnci önemsiz) duran {m} kg kütleli bir salı, iki yüzücü aynı anda zıt yönlerde itmeye başlıyor: Deniz sala kuzeye doğru F<sub>1</sub> = {F1} N, Mert güneye doğru F<sub>2</sub> = {F2} N'luk yatay kuvvet uyguluyor. Buna göre,",
+          en: "A raft of mass {m} kg rests on still water (water resistance negligible). Two swimmers start pushing it at the same moment in opposite directions: Deniz pushes north with F<sub>1</sub> = {F1} N and Mert south with F<sub>2</sub> = {F2} N, both horizontally.",
+          de: "Ein Floß mit der Masse {m} kg liegt auf ruhigem Wasser (Wasserwiderstand vernachlässigbar). Zwei Schwimmer schieben es gleichzeitig in entgegengesetzte Richtungen: Deniz mit F<sub>1</sub> = {F1} N nach Norden, Mert mit F<sub>2</sub> = {F2} N nach Süden, beide waagerecht.",
+        },
+        figure: undefined,
+        statements: [
+          { text: { tr: "Sal kuzeye doğru hızlanır.", en: "The raft speeds up towards the north.", de: "Das Floß wird nach Norden schneller." } },
+          { text: { tr: "Salın ivmesinin büyüklüğü {=if(s2, a, a + 1)} m/s²'dir.", en: "The magnitude of the raft's acceleration is {=if(s2, a, a + 1)} m/s².", de: "Der Betrag der Beschleunigung des Floßes beträgt {=if(s2, a, a + 1)} m/s²." } },
+          { text: { tr: "Mert itmeyi bırakırsa salın ivmesinin büyüklüğü {=if(s3, F1 / m, (F1 + F2) / m)} m/s² olur.", en: "If Mert stops pushing, the magnitude of the raft's acceleration becomes {=if(s3, F1 / m, (F1 + F2) / m)} m/s².", de: "Hört Mert auf zu schieben, beträgt der Betrag der Beschleunigung {=if(s3, F1 / m, (F1 + F2) / m)} m/s²." } },
+        ],
+        steps: yargiSteps({ tr: "kuzeye", en: "north", de: "nach Norden" }, { tr: "Mert bırakınca yalnız F<sub>1</sub> kalır", en: "When Mert stops only F<sub>1</sub> remains", de: "Hört Mert auf, bleibt nur F<sub>1</sub>" }),
+      },
+    ],
   });
+  // kuvvet yargısı kurguları için adım adım çözüm (yön ve "kalan kuvvet" cümlesi kurguya göre)
+  function yargiSteps(dir, rest) {
+    return {
+      tr: [`Net kuvvet: |{F1} − {F2}| = {=abs(F1-F2)} N, büyük kuvvet yönünde. {if:F1 > F2|F<sub>1</sub> büyük olduğundan cisim ${dir.tr} hızlanır → I doğru.|F<sub>2</sub> büyük olduğundan cisim ${dir.tr} değil, ters yöne hızlanır → I yanlış.}`, "a = F<sub>net</sub> / m = {=abs(F1-F2)} / {m} = {a} m/s² → II {if:s2|doğru|yanlış}.", `${rest.tr}: a' = {F1} / {m} = {=F1/m} m/s² → III {if:s3|doğru|yanlış}.`],
+      en: [`Net force: |{F1} − {F2}| = {=abs(F1-F2)} N, towards the larger force. {if:F1 > F2|F<sub>1</sub> is larger, so the object speeds up ${dir.en} → I true.|F<sub>2</sub> is larger, so it speeds up the other way, not ${dir.en} → I false.}`, "a = F<sub>net</sub> / m = {=abs(F1-F2)} / {m} = {a} m/s² → II {if:s2|true|false}.", `${rest.en}: a' = {F1} / {m} = {=F1/m} m/s² → III {if:s3|true|false}.`],
+      de: [`Resultierende Kraft: |{F1} − {F2}| = {=abs(F1-F2)} N, in Richtung der größeren Kraft. {if:F1 > F2|F<sub>1</sub> ist größer, also wird der Körper ${dir.de} schneller → I richtig.|F<sub>2</sub> ist größer, also nicht ${dir.de}, sondern in Gegenrichtung → I falsch.}`, "a = F<sub>res</sub> / m = {=abs(F1-F2)} / {m} = {a} m/s² → II {if:s2|richtig|falsch}.", `${rest.de}: a' = {F1} / {m} = {=F1/m} m/s² → III {if:s3|richtig|falsch}.`],
+    };
+  }
 
   // --- İş ve enerji ---------------------------------------------------------------
 

@@ -19,9 +19,9 @@ const QB = ctx.QB;
 const [konu = "hareket", zorluk = "3", n = "44", sinif = "10", ad = "Deneme Öğrenci", kod = "KURGU-1"] = process.argv.slice(2);
 const items = QB.buildExam({ student: ad, code: kod, count: Number(n), topics: [konu], levels: zorluk ? [Number(zorluk)] : [], group: sinif || undefined });
 console.log(`${konu} · zorluk ${zorluk} · ${n} soru · sınıf ${sinif}: ${items.length} soru, ${JSON.stringify(items.info)}`);
-console.log(items.map((it, i) => `${i + 1}:${it.tpl.id}#${it.tpl.kurgu || 1}`).join("  "));
+console.log(items.map((it, i) => `${i + 1}:${it.tpl.id}#${it.tpl.kurgu || (it.variant != null ? it.variant + 1 : 1)}`).join("  "));
 const by = {};
-items.forEach((it, i) => { (by[it.tpl.id] = by[it.tpl.id] || []).push({ k: it.tpl.kurgu || 1, i: i + 1 }); });
+items.forEach((it, i) => { (by[it.tpl.id] = by[it.tpl.id] || []).push({ k: it.tpl.kurgu || (it.variant != null ? it.variant + 1 : 1), i: i + 1 }); });
 let sameKurgu = 0, adjacent = 0;
 console.log("\nKalıp                                  kurgu  geldi  farklı kurgu  sorular");
 for (const [id, list] of Object.entries(by)) {

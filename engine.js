@@ -443,7 +443,8 @@
   }
   function kurguCount(tpl) {
     const b = (tpl && tpl.base) || tpl;
-    return b && Array.isArray(b.scenarios) ? b.scenarios.length : 1;
+    if (b && Array.isArray(b.scenarios)) return b.scenarios.length;
+    return b && Array.isArray(b.bank) ? b.bank.length : 1;   // kavram: her banka varyantı ayrı bir kurgudur
   }
   // Aynı (kalıp, tohum) için kurguların sırası: 0. sürüm ilk kurguyu, 1. sürüm ikincisini … alır;
   // böylece bir testte tekrar eden kalıp, kurgular bitene kadar hep farklı kurguyla gelir.
@@ -483,6 +484,8 @@
       const i = sc == null ? scenarioOrder(tpl, seed)[0] : ((sc % n) + n) % n;
       return generate(scenarioTpl(tpl, i), seed);
     }
+    // kavram: sc verilirse o banka varyantı sorulur (verilmezse eskisi gibi tohumla rastgele)
+    const forcedVariant = Array.isArray(tpl.bank) && sc != null ? ((sc % tpl.bank.length) + tpl.bank.length) % tpl.bank.length : null;
     const rng = makeRng(seed, tpl.id);
     const where = tpl.where ? [].concat(tpl.where) : [];
     const maxTries = 2000;
@@ -551,7 +554,7 @@
       }
 
       if (type === "kavram") {
-        const vi = Math.floor(rng() * tpl.bank.length);
+        const vi0 = Math.floor(rng() * tpl.bank.length), vi = forcedVariant ?? vi0;
         const b = tpl.bank[vi];
         const n = CONFIG.choiceCount ?? 5;
         const wrong = shuffle(b.wrong.slice(), rng).slice(0, n - 1);
@@ -1194,13 +1197,20 @@
   // Kurgulu kalıpta k. sürüm, kurgu sırasındaki k. kurguyu kullanır (kurgular bitince başa döner).
   function variantMaker(tpl, seed) {
     const list = [], keys = new Set();
-    const order = Array.isArray(tpl.scenarios) ? scenarioOrder(tpl, seed) : null;
+    let order = Array.isArray(tpl.scenarios) ? scenarioOrder(tpl, seed) : null;
+    const bank = Array.isArray(tpl.bank) ? tpl.bank.length : 0;
     let j = 0, misses = 0;
     return function (k) {
       while (list.length <= k) {
         if (misses >= VARIANT_TRIES) throw new Error(`'${tpl.id}' kalıbından ${list.length} farklı soru üretilebiliyor`);
         const s = j === 0 ? seed : seed + "~" + j;
-        const inst = order ? generate(tpl, s, order[list.length % order.length]) : generate(tpl, s);
+        let inst;
+        if (bank && !order) {
+          // kavram: ilk sürüm eskisi gibi (tohumla), sonraki sürümler kullanılmamış varyantlarla
+          inst = generate(tpl, s);
+          const rest = shuffle([...Array(bank).keys()].filter((i) => i !== inst.variant), makeRng("kurgu", seed, tpl.id));
+          order = [inst.variant, ...rest];
+        } else inst = order ? generate(tpl, s, order[list.length % order.length]) : generate(tpl, s);
         j++;
         const key = render(inst, "tr") + "|" + JSON.stringify(inst.answer);
         if (keys.has(key)) { misses++; continue; }

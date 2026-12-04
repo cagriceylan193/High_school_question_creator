@@ -306,6 +306,66 @@
       "Eğim açısı {ang}° olan bir eğik düzlemin üzerinde serbest bırakılan blok aşağı doğru kayıyor. Blok ile düzlem arasındaki kinetik sürtünme katsayısı {k} olduğuna göre bloğun ivmesi kaç m/s²'dir? " + SINCOS.tr,
       "A block released on an incline of {ang}° slides down. The coefficient of kinetic friction between block and incline is {k}. What is the block's acceleration in m/s²? " + SINCOS.en,
       "Ein auf einer schiefen Ebene mit {ang}° Neigung losgelassener Klotz gleitet hinab. Die Gleitreibungszahl beträgt {k}. Wie groß ist seine Beschleunigung in m/s²? " + SINCOS.de),
+    // Kurgular: sürtünmeli eğik düzlemde aşağı kayma (a = g·(sin − k·cos)); kızağın hızı, rampadaki kolide sürtünme kuvveti, çatıdan kayan kar, oyun parkı kaydırağı.
+    scenarios: [
+      {}, // 1: bloğun ivmesi (ana şablon)
+      { // 2: yamaçta kızak; L m sonra sürat
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", k: { values: [0.1, 0.2, 0.25, 0.5] }, a: "10 * (sn - k * cs)", L: { values: [5, 10, 20, 40] }, v: "sqrt(2 * a * L)" },
+        answer: "v", unit: "m/s", decimals: 1, distractors: ["sqrt(2 * 10 * sn * L)", "a * L", "sqrt(a * L)", "sqrt(2 * 10 * L)"],
+        text: T(
+          "Eğim açısı {ang}° olan karla kaplı bir yamaçta durgun hâlden bırakılan bir kızak, yamaç boyunca {L} m kayıyor. Kızak ile kar arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kızağın bu noktadaki sürati kaç m/s'dir? " + SINCOS.tr,
+          "A sledge released from rest on a snowy slope inclined at {ang}° slides {L} m along the slope. The coefficient of kinetic friction between sledge and snow is {k}. What is the sledge's speed at that point, in m/s? " + SINCOS.en,
+          "Ein Schlitten wird auf einem verschneiten Hang mit {ang}° Neigung aus der Ruhe losgelassen und gleitet {L} m hangabwärts. Die Gleitreibungszahl zwischen Schlitten und Schnee beträgt {k}. Wie schnell ist der Schlitten dort in m/s? " + SINCOS.de),
+        steps: {
+          tr: ["Yamaç boyunca ivme: a = g·(sin {ang}° − k·cos {ang}°) = 10·({sn} − {k}·{cs}) = {a} m/s².", "Durgun başlayan sabit ivmeli harekette υ² = 2·a·L.", "υ = √(2 · {a} · {L}) ≈ {v:1} m/s."],
+          en: ["Acceleration along the slope: a = g·(sin {ang}° − μ·cos {ang}°) = 10·({sn} − {k}·{cs}) = {a} m/s².", "Starting from rest with constant acceleration: υ² = 2·a·L.", "υ = √(2 · {a} · {L}) ≈ {v:1} m/s."],
+          de: ["Beschleunigung längs des Hangs: a = g·(sin {ang}° − μ·cos {ang}°) = 10·({sn} − {k}·{cs}) = {a} m/s².", "Aus der Ruhe mit konstanter Beschleunigung: υ² = 2·a·L.", "υ = √(2 · {a} · {L}) ≈ {v:1} m/s."],
+        },
+      },
+      { // 3: yükleme rampasında kayan koli; sürtünme kuvveti
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", k: { values: [0.1, 0.2, 0.25, 0.5] }, a: "10 * (sn - k * cs)", m: { values: [2, 4, 5, 10, 20] } },
+        answer: "k * m * 10 * cs", unit: "N", distractors: ["k * m * 10", "k * m * 10 * sn", "m * 10 * sn", "m * a"],
+        text: T(
+          "Eğim açısı {ang}° olan bir yükleme rampasında {m} kg kütleli bir koli aşağı doğru kayıyor. Koli ile rampa arasındaki kinetik sürtünme katsayısı {k} olduğuna göre koliye etki eden sürtünme kuvveti kaç N'dir? " + SINCOS.tr,
+          "A {m} kg parcel slides down a loading ramp inclined at {ang}°. The coefficient of kinetic friction between parcel and ramp is {k}. What is the friction force on the parcel, in N? " + SINCOS.en,
+          "Ein Paket mit {m} kg rutscht eine Laderampe mit {ang}° Neigung hinab. Die Gleitreibungszahl zwischen Paket und Rampe beträgt {k}. Wie groß ist die Reibungskraft auf das Paket in N? " + SINCOS.de),
+        steps: {
+          tr: ["Rampaya dik doğrultuda denge: N = m·g·cos {ang}° = {m} · 10 · {cs} = {=m*10*cs} N.", "Kinetik sürtünme: f<sub>s</sub> = k·N (rampa boyunca yukarı, harekete zıt).", "f<sub>s</sub> = {k} · {=m*10*cs} = {=k*m*10*cs} N."],
+          en: ["Equilibrium perpendicular to the ramp: N = m·g·cos {ang}° = {m} · 10 · {cs} = {=m*10*cs} N.", "Kinetic friction: f<sub>k</sub> = μ·N (up the ramp, opposing the motion).", "f<sub>k</sub> = {k} · {=m*10*cs} = {=k*m*10*cs} N."],
+          de: ["Gleichgewicht senkrecht zur Rampe: F<sub>N</sub> = m·g·cos {ang}° = {m} · 10 · {cs} = {=m*10*cs} N.", "Gleitreibung: F<sub>R</sub> = μ·F<sub>N</sub> (rampenaufwärts, gegen die Bewegung).", "F<sub>R</sub> = {k} · {=m*10*cs} = {=k*m*10*cs} N."],
+        },
+      },
+      { // 4: eğik çatıdan kayan kar kütlesi; t s sonra sürat
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", k: { values: [0.1, 0.2, 0.25, 0.5] }, a: "10 * (sn - k * cs)", t: { values: [1, 1.5, 2] } },
+        answer: "a * t", unit: "m/s", distractors: ["10 * sn * t", "a * t / 2", "10 * t", "a * t * t / 2"],
+        text: T(
+          "Eğim açısı {ang}° olan bir çatıda biriken kar kütlesi durgun hâlden kaymaya başlıyor. Kar ile çatı arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kar kütlesinin {t} s sonraki sürati kaç m/s olur? (Kar bu sürede çatının üzerindedir.) " + SINCOS.tr,
+          "A mass of snow on a roof inclined at {ang}° starts sliding from rest. The coefficient of kinetic friction between snow and roof is {k}. What is the speed of the snow after {t} s, in m/s? (It is still on the roof.) " + SINCOS.en,
+          "Eine Schneemasse auf einem Dach mit {ang}° Neigung beginnt aus der Ruhe zu rutschen. Die Gleitreibungszahl zwischen Schnee und Dach beträgt {k}. Wie schnell ist der Schnee nach {t} s in m/s? (Er ist noch auf dem Dach.) " + SINCOS.de),
+        steps: {
+          tr: ["İvme: a = 10·(sin {ang}° − {k}·cos {ang}°) = {a} m/s².", "Durgun başladığı için υ = a·t.", "υ = {a} · {t} = {=a*t} m/s."],
+          en: ["Acceleration: a = 10·(sin {ang}° − {k}·cos {ang}°) = {a} m/s².", "Starting from rest: υ = a·t.", "υ = {a} · {t} = {=a*t} m/s."],
+          de: ["Beschleunigung: a = 10·(sin {ang}° − {k}·cos {ang}°) = {a} m/s².", "Aus der Ruhe: υ = a·t.", "υ = {a} · {t} = {=a*t} m/s."],
+        },
+      },
+      { // 5: oyun parkı kaydırağı
+        text: T(
+          "Bir oyun parkındaki kaydırağın eğim açısı {ang}°'dir. Kaydırağın tepesinde oturan bir çocuk kendini bırakınca aşağı doğru kaymaya başlıyor. Çocuğun pantolonu ile kaydırak arasındaki kinetik sürtünme katsayısı {k} olduğuna göre çocuğun ivmesi kaç m/s²'dir? " + SINCOS.tr,
+          "A playground slide is inclined at {ang}°. A child sitting at the top lets go and starts sliding down. The coefficient of kinetic friction between the child's trousers and the slide is {k}. What is the child's acceleration, in m/s²? " + SINCOS.en,
+          "Eine Spielplatzrutsche hat {ang}° Neigung. Ein Kind oben lässt los und beginnt hinabzurutschen. Die Gleitreibungszahl zwischen Hose und Rutsche beträgt {k}. Wie groß ist die Beschleunigung des Kindes in m/s²? " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(260, 150), t = (v.ang * Math.PI) / 180, H = 150, x0 = 30, y0 = 135, x2 = x0 + H * Math.cos(t), y2 = y0 - H * Math.sin(t);
+          s.add(f.ground(10, 250, y0), f.line(x0, y0, x2, y2, "ln thick"), f.line(x2, y2, x2, y0), f.line(x2 + 14, y2 - 6, x2 + 14, y0), f.circle(x0 + 0.75 * (x2 - x0), y0 - 0.75 * (y0 - y2) - 12, 8),
+            f.text(x0 + 30, y0 - 5, f.$("ang") + "°", { size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Kaydırak boyunca: ağırlığın bileşeni m·g·sin {ang}° (aşağı), sürtünme k·m·g·cos {ang}° (yukarı).", "Kütle sadeleşir: a = g·(sin {ang}° − k·cos {ang}°).", "a = 10 · ({sn} − {k} · {cs}) = {a} m/s²."],
+          en: ["Along the slide: weight component m·g·sin {ang}° (down), friction μ·m·g·cos {ang}° (up).", "The mass cancels: a = g·(sin {ang}° − μ·cos {ang}°).", "a = 10 · ({sn} − {k} · {cs}) = {a} m/s²."],
+          de: ["Längs der Rutsche: Hangabtrieb m·g·sin {ang}° (abwärts), Reibung μ·m·g·cos {ang}° (aufwärts).", "Die Masse kürzt sich: a = g·(sin {ang}° − μ·cos {ang}°).", "a = 10 · ({sn} − {k} · {cs}) = {a} m/s²."],
+        },
+      },
+    ],
   });
 
   add({
@@ -318,6 +378,60 @@
       "Ağırlığı ve sürtünmesi önemsiz bir makaradan geçen ipin uçlarına {m1} kg ve {m2} kg kütleli cisimler asılıp serbest bırakılıyor. Cisimlerin ivmesinin büyüklüğü kaç m/s²'dir? (g = 10 m/s²)",
       "Masses of {m1} kg and {m2} kg hang from the ends of a string over a light, frictionless pulley and are released. What is the magnitude of their acceleration in m/s²? (g = 10 m/s²)",
       "An den Enden eines Fadens über einer leichten, reibungsfreien Rolle hängen Massen von {m1} kg und {m2} kg und werden losgelassen. Wie groß ist der Betrag ihrer Beschleunigung in m/s²? (g = 10 m/s²)"),
+    // Kurgular: Atwood düzeneği (a = g·(m1 − m2)/(m1 + m2)); asansör modelinde ip gerilmesi, kovaların hızı, alınan yol, makarayı tavana bağlayan ip.
+    scenarios: [
+      {}, // 1: iki kütlenin ivmesi (ana şablon)
+      { // 2: yük asansörü modeli; kabin ve karşı ağırlık, ip gerilmesi
+        answer: "m2 * (10 + a)", unit: "N", distractors: ["m2 * 10", "m1 * 10", "m1 * (10 + a)", "(m1 + m2) * 10 / 2"],
+        text: T(
+          "Bir yük asansörü modelinde, ağırlığı ve sürtünmesi önemsiz bir makaradan geçen ipin bir ucunda {m1} kg kütleli yüklü kabin, diğer ucunda {m2} kg kütleli karşı ağırlık asılıdır. Düzenek serbest bırakıldığında ipteki gerilme kuvveti kaç N olur? (g = 10 m/s²)",
+          "In a model goods lift a loaded cabin of {m1} kg hangs from one end of a string over a light, frictionless pulley and a counterweight of {m2} kg from the other. What is the tension in the string once the system is released, in N? (g = 10 m/s²)",
+          "In einem Lastenaufzugsmodell hängen an einem Faden über einer leichten, reibungsfreien Rolle an einem Ende die beladene Kabine ({m1} kg), am anderen das Gegengewicht ({m2} kg). Wie groß ist die Fadenkraft, nachdem das System losgelassen wurde, in N? (g = 10 m/s²)"),
+        steps: {
+          tr: ["İvme: a = g·(m<sub>1</sub> − m<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) = 10 · {=m1-m2} / {=m1+m2} = {a} m/s²; karşı ağırlık yukarı hızlanır.", "Karşı ağırlık için: T − m<sub>2</sub>·g = m<sub>2</sub>·a → T = m<sub>2</sub>·(g + a).", "T = {m2} · (10 + {a}) = {=m2*(10+a)} N (iki ağırlığın arasında bir değer)."],
+          en: ["Acceleration: a = g·(m<sub>1</sub> − m<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) = 10 · {=m1-m2} / {=m1+m2} = {a} m/s²; the counterweight speeds up upwards.", "For the counterweight: T − m<sub>2</sub>·g = m<sub>2</sub>·a → T = m<sub>2</sub>·(g + a).", "T = {m2} · (10 + {a}) = {=m2*(10+a)} N (between the two weights)."],
+          de: ["Beschleunigung: a = g·(m<sub>1</sub> − m<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) = 10 · {=m1-m2} / {=m1+m2} = {a} m/s²; das Gegengewicht wird nach oben beschleunigt.", "Für das Gegengewicht: F<sub>S</sub> − m<sub>2</sub>·g = m<sub>2</sub>·a → F<sub>S</sub> = m<sub>2</sub>·(g + a).", "F<sub>S</sub> = {m2} · (10 + {a}) = {=m2*(10+a)} N (zwischen den beiden Gewichtskräften)."],
+        },
+      },
+      { // 3: makaradan sarkan iki kova; t s sonraki sürat
+        vars: { m1: { min: 2, max: 8 }, m2: { min: 1, max: 7 }, a: "10 * (m1 - m2) / (m1 + m2)", t: { values: [1, 2, 3] } },
+        answer: "a * t", unit: "m/s", distractors: ["10 * t", "a * t / 2", "10 * (m1 - m2) / m1 * t", "a * t * t / 2"],
+        text: T(
+          "Bir kuyunun üstündeki ağırlığı ve sürtünmesi önemsiz makaradan geçen ipin uçlarında {m1} kg ve {m2} kg kütleli iki kova asılıdır. Kovalar durgun hâlden serbest bırakılıyor. {t} s sonra kovaların sürati kaç m/s olur? (Kovalar bu sürede bir yere çarpmıyor; g = 10 m/s²)",
+          "Two buckets of {m1} kg and {m2} kg hang from the ends of a rope over a light, frictionless pulley above a well. They are released from rest. What is their speed after {t} s, in m/s? (They hit nothing in this time; g = 10 m/s²)",
+          "Über einer leichten, reibungsfreien Rolle über einem Brunnen hängen an den Seilenden zwei Eimer mit {m1} kg und {m2} kg. Sie werden aus der Ruhe losgelassen. Wie schnell sind sie nach {t} s in m/s? (Sie stoßen in dieser Zeit nirgends an; g = 10 m/s²)"),
+        steps: {
+          tr: ["İvme: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "Durgun başladıkları için υ = a·t.", "υ = {a} · {t} = {=a*t} m/s (iki kova aynı süratle, zıt yönlerde)."],
+          en: ["Acceleration: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "They start from rest: υ = a·t.", "υ = {a} · {t} = {=a*t} m/s (same speed, opposite directions)."],
+          de: ["Beschleunigung: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "Sie starten aus der Ruhe: υ = a·t.", "υ = {a} · {t} = {=a*t} m/s (gleich schnell, entgegengesetzt)."],
+        },
+      },
+      { // 4: tiyatro dekoru ve karşı ağırlık; t s'de alınan yol
+        vars: { m1: { min: 2, max: 8 }, m2: { min: 1, max: 7 }, a: "10 * (m1 - m2) / (m1 + m2)", t: { values: [1, 2] } },
+        answer: "a * t * t / 2", unit: "m", distractors: ["a * t", "10 * t * t / 2", "a * t * t", "5 * (m1 - m2) * t * t / m1"],
+        text: T(
+          "Bir tiyatro sahnesinde {m1} kg kütleli bir dekor parçası, ağırlığı ve sürtünmesi önemsiz bir makaradan geçen iple {m2} kg kütleli bir karşı ağırlığa bağlıdır. Düzenek durgun hâlden serbest bırakılınca dekor parçası {t} s'de kaç m alçalır? (g = 10 m/s²)",
+          "On a theatre stage a {m1} kg piece of scenery is tied by a rope over a light, frictionless pulley to a counterweight of {m2} kg. The system is released from rest. How far does the scenery descend in {t} s, in metres? (g = 10 m/s²)",
+          "Auf einer Theaterbühne ist ein Kulissenteil mit {m1} kg über ein Seil und eine leichte, reibungsfreie Rolle mit einem Gegengewicht von {m2} kg verbunden. Das System wird aus der Ruhe losgelassen. Wie viele Meter sinkt das Kulissenteil in {t} s? (g = 10 m/s²)"),
+        steps: {
+          tr: ["İvme: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "Durgun başlayan sabit ivmeli harekette yol: x = ½·a·t².", "x = ½ · {a} · {t}² = {=a*t*t/2} m."],
+          en: ["Acceleration: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "Distance from rest with constant acceleration: x = ½·a·t².", "x = ½ · {a} · {t}² = {=a*t*t/2} m."],
+          de: ["Beschleunigung: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "Weg aus der Ruhe bei konstanter Beschleunigung: s = ½·a·t².", "s = ½ · {a} · {t}² = {=a*t*t/2} m."],
+        },
+      },
+      { // 5: makarayı tavana bağlayan ipteki kuvvet
+        answer: "2 * m2 * (10 + a)", unit: "N", distractors: ["(m1 + m2) * 10", "m2 * (10 + a)", "2 * m1 * 10", "(m1 - m2) * 10"],
+        text: T(
+          "Bir spor salonunda tavana bir iple asılı, ağırlığı ve sürtünmesi önemsiz bir makaradan geçen ipin uçlarında {m1} kg ve {m2} kg kütleli iki ağırlık asılıdır. Ağırlıklar serbest bırakılıp hareket ederken makarayı tavana bağlayan ipteki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+          "In a gym a light, frictionless pulley hangs from the ceiling on a rope. Weights of {m1} kg and {m2} kg hang from the ends of a cord over the pulley. While the released weights are moving, what is the tension in the rope holding the pulley to the ceiling, in N? (g = 10 m/s²)",
+          "In einer Turnhalle hängt eine leichte, reibungsfreie Rolle an einem Seil an der Decke. Über die Rolle läuft eine Schnur mit Gewichten von {m1} kg und {m2} kg an den Enden. Wie groß ist die Kraft im Deckenseil der Rolle, während sich die losgelassenen Gewichte bewegen, in N? (g = 10 m/s²)"),
+        steps: {
+          tr: ["İvme a = {a} m/s²; ipteki gerilme T = m<sub>2</sub>·(g + a) = {=m2*(10+a)} N.", "Makaraya ipin iki ucu da aşağı doğru T ile çeker; makara durgun olduğundan tavan ipi 2T taşır.", "2T = {=2*m2*(10+a)} N. (Bu, iki ağırlığın toplamı {=(m1+m2)*10} N'dan küçüktür; sistemin ağırlık merkezi aşağı ivmelenir.)"],
+          en: ["Acceleration a = {a} m/s²; cord tension T = m<sub>2</sub>·(g + a) = {=m2*(10+a)} N.", "Both ends of the cord pull the pulley down with T; the pulley is at rest, so the ceiling rope carries 2T.", "2T = {=2*m2*(10+a)} N. (This is less than the total weight {=(m1+m2)*10} N, because the centre of mass accelerates downwards.)"],
+          de: ["Beschleunigung a = {a} m/s²; Schnurkraft F<sub>S</sub> = m<sub>2</sub>·(g + a) = {=m2*(10+a)} N.", "Beide Schnurenden ziehen die Rolle mit F<sub>S</sub> nach unten; die Rolle ruht, also trägt das Deckenseil 2F<sub>S</sub>.", "2F<sub>S</sub> = {=2*m2*(10+a)} N. (Weniger als die Gesamtgewichtskraft {=(m1+m2)*10} N, weil der Schwerpunkt nach unten beschleunigt.)"],
+        },
+      },
+    ],
   });
 
   add({
