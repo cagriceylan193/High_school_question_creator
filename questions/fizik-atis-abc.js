@@ -20,6 +20,85 @@
       for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`);
     return out;
   };
+  // Kurgu yardımcıları: basamaklı yüzeye yatay atış şekli (nesne ve süs kurguya göre)
+  const basamakSekli = (v, f, o) => {
+    const sw = 36, sh = (sw * v.h) / v.w, x0 = 96, y0 = 46, N = 6;
+    const s = f.svg(36 + x0 + N * sw + 10, Math.round(y0 + N * sh + 34));
+    const p = [[14, y0], [x0, y0]];
+    for (let i = 1; i <= N; i++) p.push([x0 + (i - 1) * sw, y0 + i * sh], [x0 + i * sw, y0 + i * sh]);
+    let nums = "", deco = "";
+    for (let i = 1; i <= N; i++) {
+      nums += f.text(x0 + (i - 0.5) * sw, y0 + i * sh - 9, String(i), { cls: "mut" });
+      if (o.su) deco += f.rect(x0 + (i - 1) * sw + 1, y0 + i * sh - 5, sw - 2, 5, "liq");
+      if (o.koltuk) deco += f.rect(x0 + (i - 1) * sw + 20, y0 + i * sh - 12, 12, 10, "thin", 2);
+    }
+    const nesne = o.kup ? f.rect(x0 - 16, y0 - 12, 14, 10, "obj", 2) : f.circle(x0 - 7, y0 - 7, o.r || 6);
+    s.add(
+      f.polyline(p, "track"), deco, nesne, o.ek ? o.ek(x0, y0) : "",
+      f.arrow(x0 - 1, y0 - 7, x0 + 34, y0 - 7, "acc", 8),
+      f.text(x0 + 38, y0 - 19, "v_0 = " + f.$("v0") + " m/s", { a: "start" }),
+      nums,
+      f.dimV(x0 + 2 * sw - 9, y0 + 2 * sh, y0 + 3 * sh, f.$("h") + " cm", true),
+      f.line(x0 + 2 * sw, y0 + 3 * sh + 10, x0 + 3 * sw, y0 + 3 * sh + 10, "thin"),
+      f.line(x0 + 2 * sw, y0 + 3 * sh + 5, x0 + 2 * sw, y0 + 3 * sh + 15, "thin"),
+      f.line(x0 + 3 * sw, y0 + 3 * sh + 5, x0 + 3 * sw, y0 + 3 * sh + 15, "thin"),
+      f.text(x0 + 2 * sw - 5, y0 + 3 * sh + 10, f.$("w") + " cm", { cls: "mut", a: "end" }),
+      f.text(x0 + N * sw + 4, y0 + N * sh + 14, "…", { cls: "mut" }),
+    );
+    return s;
+  };
+  const basamakAdim = (ad) => ({
+    tr: [`Basamak köşeleri, en üst kenardan başlayan ve eğimi h / w = {h} / {w} olan bir doğru üzerindedir; ${ad.tr} bu doğrunun altına geçtiği yerden sonraki ilk basamağa düşer.`, "Yatayda x = υ₀·t, düşeyde y = ½·g·t². Doğruyu kestiği an: ½·g·t² / (υ₀·t) = h / w → t = 2·υ₀·h / (g·w) = {=2*v0*h/(10*w):3} s.", "Bu ana kadarki yatay yol, basamak genişliği cinsinden: x / w = 2·υ₀²·h / (g·w²) = {r:2}.", "{r:2} tam sayı olmadığından {=n-1}. basamağın köşesi aşılır; cevap {n}. basamak."],
+    en: [`The step corners lie on a line from the top edge with slope h / w = {h} / {w}; ${ad.en} lands on the first step after it passes below this line.`, "Horizontally x = υ₀·t, vertically y = ½·g·t². Crossing the line: ½·g·t² / (υ₀·t) = h / w → t = 2·υ₀·h / (g·w) = {=2*v0*h/(10*w):3} s.", "Horizontal distance until then, in step depths: x / w = 2·υ₀²·h / (g·w²) = {r:2}.", "{r:2} is not whole, so the corner of step {=n-1} is cleared; the answer is step {n}."],
+    de: [`Die Stufenkanten liegen auf einer Geraden ab der oberen Kante mit Steigung h / w = {h} / {w}; ${ad.de} landet auf der ersten Stufe, nachdem sie/er unter diese Gerade gelangt.`, "Waagerecht x = υ₀·t, senkrecht y = ½·g·t². Schnitt mit der Geraden: ½·g·t² / (υ₀·t) = h / w → t = 2·υ₀·h / (g·w) = {=2*v0*h/(10*w):3} s.", "Waagerechter Weg bis dahin, in Stufentiefen: x / w = 2·υ₀²·h / (g·w²) = {r:2}.", "{r:2} ist nicht ganzzahlig, die Kante von Stufe {=n-1} wird überflogen; Antwort: Stufe {n}."],
+  });
+  // Havada çarpışma kurguları için ortak şekil: soldaki yükseklikten yatay atılan K, d uzaktan düşey atılan L
+  const carpismaSekli = (v, f, o) => {
+    const s = f.svg(340, 224);
+    const gy = 186, tx = 64, tw = 26, top = 38, lx = 244;
+    s.add(
+      o.zemin === "su" ? f.su(10, 330, gy) + f.line(tx - 20, gy, tx + tw + 4, gy) : f.ground(10, 330, gy),
+      o.sol(tx, tw, top, gy),
+      f.circle(tx + tw + 8, top - 8, 6),
+      f.arrow(tx + tw + 16, top - 8, tx + tw + 62, top - 8, "acc", 8),
+      f.text(tx + tw + 66, top - 20, "v_K = " + f.$("vK") + " m/s", { a: "start" }),
+      f.text(tx + tw + 8, top - 24, "K", { cls: "b" }),
+      o.sag(lx, gy),
+      f.circle(lx, gy - 30, 6),
+      f.arrow(lx, gy - 38, lx, gy - 80, "acc", 8),
+      f.text(lx + 12, gy - 70, v.q ? "v_L = " + f.$("vL") + " m/s" : "v_L", { a: "start" }),
+      f.text(lx - 16, gy - 32, "L", { cls: "b" }),
+      f.dimH(tx + tw, lx, gy + 14, f.$("d") + " m", true),
+      f.dimV(tx - 12, top, gy, v.q ? "?" : f.$("H") + " m", true),
+    );
+    return s;
+  };
+  const carpismaAdim = (K, L) => ({
+    tr: [`İki cisim aynı anda atılır; havadayken ikisinin de ivmesi g = 10 m/s² aşağıdır, düşeyde ikisi de aynı ½·g·t² kadar geri kalır.`, `Yatayda yalnız ${K.tr} hareket eder: υ_K·t = d → t = {d} / {vK} = {t} s.`, `{if:q|${L.tr} için: h = υ_L·t − 5·t² = {vL} · {t} − 5 · {t}² = {h} m.|${K.tr} için: h = H − 5·t² = {H} − {=5*t*t} = {h} m.}`, "Cevap {h} m."],
+    en: [`Both are launched at the same moment; in the air both accelerate at g = 10 m/s² downwards, so vertically both lose the same ½·g·t².`, `Only ${K.en} moves horizontally: υ_K·t = d → t = {d} / {vK} = {t} s.`, `{if:q|For ${L.en}: h = υ_L·t − 5·t² = {vL} · {t} − 5 · {t}² = {h} m.|For ${K.en}: h = H − 5·t² = {H} − {=5*t*t} = {h} m.}`, "Answer {h} m."],
+    de: [`Beide starten gleichzeitig; in der Luft haben beide g = 10 m/s² nach unten und verlieren senkrecht dieselben ½·g·t².`, `Waagerecht bewegt sich nur ${K.de}: υ_K·t = d → t = {d} / {vK} = {t} s.`, `{if:q|Für ${L.de}: h = υ_L·t − 5·t² = {vL} · {t} − 5 · {t}² = {h} m.|Für ${K.de}: h = H − 5·t² = {H} − {=5*t*t} = {h} m.}`, "Antwort {h} m."],
+  });
+  // Yukarı atış + konum–zaman grafiği kurguları: grafik + bağlam simgesi; madde metinleri nesneye göre
+  const yukariGrafik = (v, f, ikon, yl) => {
+    const s = f.svg(360, 210);
+    const pts = [];
+    for (let i = 0; i <= 40; i++) { const t = (v.tf * i) / 40; pts.push([t, v.h0 + v.v0 * t - 5 * t * t]); }
+    s.add(f.graph({ x: 48, y: 30, w: 220, h: 150, xmax: v.tf, ymax: v.hm * 1.12, xticks: [v.t1, v.tf], yticks: [v.h0], pts, fx: (t) => f.n(t), fy: (y) => f.n(y), xLabel: "t (s)", yLabel: f.t(yl) }), ikon(322, 96));
+    return s;
+  };
+  // n: { g: tr tamlayan ("Dalgıcın"), ad: tr yalın ("Dalgıç"), en: "the diver", de: "der Springer", deA: "den Springer" }, z: zemin { tr: "suya", trAbl: "su yüzeyinden", en: "the water", de: "auf das Wasser" }
+  const yukariParca = (n, z) => [
+    { text: T(`${n.g} ilk sürati kaç m/s'dir?`, `What is the initial (upward) speed of ${n.en}, in m/s?`, `Mit welcher Anfangsgeschwindigkeit in m/s bewegt sich ${n.de} nach oben?`) },
+    { text: T(`${n.g} ${z.trAbl} en büyük yüksekliği kaç m'dir?`, `What is the greatest height of ${n.en} above ${z.en}, in m?`, `Welche größte Höhe in m über ${z.deD} erreicht ${n.de}?`) },
+    { text: T(`t = {tq} s anında ${n.g.toLowerCase()} sürati kaç m/s'dir?`, `What is the speed of ${n.en} at t = {tq} s, in m/s?`, `Wie groß ist die Geschwindigkeit bei t = {tq} s in m/s?`) },
+    { text: T(`t = {tq} s anında ${n.g.toLowerCase()} hareket yönü nedir?`, `In which direction is ${n.en} moving at t = {tq} s?`, `In welche Richtung bewegt sich ${n.de} bei t = {tq} s?`) },
+    { text: T(`${n.ad} ${z.tr} kaç m/s süratle çarpar?`, `At what speed, in m/s, does ${n.en} hit ${z.en}?`, `Mit welcher Geschwindigkeit in m/s trifft ${n.de} ${z.de}?`),
+      solution: T(`Tepeden ${z.tr} serbest düşme süresi {tf} − {t1} = {=tf-t1} s → υ = g·t = 10 · {=tf-t1} = {vy} m/s (ya da υ = √(2·g·h<sub>maks</sub>) = √(20 · {hm}) = {vy} m/s)`, "Free fall from the top lasts {tf} − {t1} = {=tf-t1} s → υ = g·t = 10 · {=tf-t1} = {vy} m/s (or υ = √(2·g·h<sub>max</sub>) = √(20 · {hm}) = {vy} m/s)", "Der freie Fall vom Hochpunkt dauert {tf} − {t1} = {=tf-t1} s → υ = g·t = 10 · {=tf-t1} = {vy} m/s (oder υ = √(2·g·h<sub>max</sub>) = √(20 · {hm}) = {vy} m/s)") },
+    { model: T(
+      `Konum–zaman grafiğinin eğimi hızı verir. Tepe noktasında ({t1} s) teğet yataydır, eğim sıfırdır: ${n.ad.toLowerCase()} o an durur. Bu görüşe katılmam: hava direnci önemsiz olduğundan yalnızca ağırlık etki eder; ivme her an (tepede de) g = 10 m/s², düşey aşağıdır. Hız sıfır olsa da değişmeye devam eder: hemen önce yukarı, hemen sonra aşağıdır. İvme sıfır olsaydı tepede asılı kalırdı. Grafiğin parabol olması da ivmenin sabit olduğunu gösterir.`,
+      `The slope of a position–time graph gives the velocity. At the highest point ({t1} s) the tangent is horizontal and the slope is zero: ${n.en} is momentarily at rest. I disagree: with negligible air resistance only the weight acts, so the acceleration is always (also at the top) g = 10 m/s², vertically down. The velocity is zero but keeps changing: just before it points up, just after it points down. With zero acceleration it would stay at the top. The parabolic graph also shows constant acceleration.`,
+      `Die Steigung eines Ort-Zeit-Diagramms ist die Geschwindigkeit. Im Hochpunkt ({t1} s) ist die Tangente waagerecht, die Steigung null: ${n.de} ruht kurz. Ich stimme nicht zu: Bei vernachlässigbarem Luftwiderstand wirkt nur die Gewichtskraft, die Beschleunigung ist immer (auch oben) g = 10 m/s² nach unten. Die Geschwindigkeit ist null, ändert sich aber weiter: kurz davor nach oben, kurz danach nach unten. Wäre die Beschleunigung null, bliebe der Körper oben. Auch die Parabelform zeigt konstante Beschleunigung.`) },
+  ];
   const TRIG = T(
     "(sin 30° = cos 60° = 0,5; sin 37° = cos 53° = 0,6; sin 45° = cos 45° = √2/2; sin 53° = cos 37° = 0,8; sin 60° = cos 30° = √3/2; g = 10 m/s²)",
     "(sin 30° = cos 60° = 0.5; sin 37° = cos 53° = 0.6; sin 45° = cos 45° = √2/2; sin 53° = cos 37° = 0.8; sin 60° = cos 30° = √3/2; g = 10 m/s²)",
@@ -73,6 +152,47 @@
       );
       return s;
     },
+    // Kurgular: basamaklı yüzeylere yatay atış (köşe doğrusu ile parabolün kesişimi); bağlam, nesne ve şekil değişir.
+    scenarios: [
+      {}, // 1: merdiven sahanlığından bilye (ana şablon)
+      { // 2: stadyum tribünü, en üst sıradan yuvarlanan top
+        text: T(
+          "Bir stadyum tribününün her sırasının yüksekliği {h} cm, derinliği {w} cm'dir. En üst sıranın kenarından küçük bir top, şekildeki gibi {v0} m/s süratle yatay doğrultuda yuvarlanıp boşluğa çıkıyor. Sıralar en üstten aşağı doğru 1, 2, 3, … diye numaralandığına göre top ilk olarak kaçıncı sıraya düşer? (Hava direnci ve topun boyutu önemsiz, g = 10 m/s²)",
+          "Each row of a stadium stand is {h} cm high and {w} cm deep. A small ball rolls off the edge of the top row horizontally at {v0} m/s, as shown. The rows are numbered 1, 2, 3, … downwards from the top. Onto which row does the ball fall first? (Ignore air resistance and the size of the ball, g = 10 m/s²)",
+          "Jede Reihe einer Stadiontribüne ist {h} cm hoch und {w} cm tief. Ein kleiner Ball rollt wie abgebildet mit {v0} m/s waagerecht über die Kante der obersten Reihe. Die Reihen sind von oben nach unten mit 1, 2, 3, … nummeriert. Auf welche Reihe fällt der Ball zuerst? (Luftwiderstand und Ballgröße vernachlässigbar, g = 10 m/s²)",
+        ),
+        figure: (v, f) => basamakSekli(v, f, { koltuk: true, r: 7 }),
+        steps: basamakAdim({ tr: "top", en: "the ball", de: "der Ball" }),
+      },
+      { // 3: süs şelalesi basamakları, suyla sürüklenen pinpon topu
+        text: T(
+          "Bir parktaki süs şelalesi, her birinin yüksekliği {h} cm ve genişliği {w} cm olan basamaklardan oluşuyor. Suyla sürüklenen bir pinpon topu en üst havuzun kenarından {v0} m/s süratle yatay olarak ayrılıyor. Basamaklar yukarıdan aşağı 1, 2, 3, … diye numaralandığına göre pinpon topu ilk olarak kaçıncı basamağa düşer? (Hava direnci ve topun boyutu önemsiz, g = 10 m/s²)",
+          "An ornamental cascade in a park consists of steps each {h} cm high and {w} cm wide. A table-tennis ball carried by the water leaves the edge of the top pool horizontally at {v0} m/s. The steps are numbered 1, 2, 3, … from the top. On which step does the ball land first? (Ignore air resistance and the size of the ball, g = 10 m/s²)",
+          "Eine Zierkaskade im Park besteht aus Stufen von je {h} cm Höhe und {w} cm Breite. Ein vom Wasser mitgerissener Tischtennisball verlässt die Kante des obersten Beckens waagerecht mit {v0} m/s. Die Stufen sind von oben mit 1, 2, 3, … nummeriert. Auf welcher Stufe landet der Ball zuerst? (Luftwiderstand und Ballgröße vernachlässigbar, g = 10 m/s²)",
+        ),
+        figure: (v, f) => basamakSekli(v, f, { su: true, r: 5, ek: (x0, y0) => f.rect(14, y0 - 5, x0 - 16, 5, "liq") }),
+        steps: basamakAdim({ tr: "pinpon topu", en: "the ball", de: "der Ball" }),
+      },
+      { // 4: basamaklı vitrin standı, raftan çıkan oyuncak araba
+        text: T(
+          "Bir oyuncakçıdaki basamaklı vitrin standının her basamağının yüksekliği {h} cm, derinliği {w} cm'dir. En üst rafta itilen küçük bir oyuncak araba, rafın kenarından {v0} m/s süratle yatay olarak fırlıyor. Basamaklar yukarıdan aşağı 1, 2, 3, … diye numaralandığına göre araba ilk olarak kaçıncı basamağa düşer? (Hava direnci ve arabanın boyutu önemsiz, g = 10 m/s²)",
+          "In a toy shop, each step of a stepped display stand is {h} cm high and {w} cm deep. A small toy car pushed along the top shelf leaves its edge horizontally at {v0} m/s. The steps are numbered 1, 2, 3, … from the top. On which step does the car land first? (Ignore air resistance and the size of the car, g = 10 m/s²)",
+          "In einem Spielwarenladen ist jede Stufe eines Stufenregals {h} cm hoch und {w} cm tief. Ein auf dem obersten Brett angeschobenes Spielzeugauto verlässt die Kante waagerecht mit {v0} m/s. Die Stufen sind von oben mit 1, 2, 3, … nummeriert. Auf welcher Stufe landet das Auto zuerst? (Luftwiderstand und Autogröße vernachlässigbar, g = 10 m/s²)",
+        ),
+        figure: (v, f) => basamakSekli(v, f, { kup: true }),
+        steps: basamakAdim({ tr: "araba", en: "the car", de: "das Auto" }),
+      },
+      { // 5: antik tiyatronun taş basamakları, tenis topu
+        text: T(
+          "Antik bir tiyatronun taş oturma basamaklarının her birinin yüksekliği {h} cm, derinliği {w} cm'dir. Bir ziyaretçinin en üst basamaktan elinden kaçırdığı tenis topu, basamağın kenarından {v0} m/s süratle yatay olarak çıkıyor. Basamaklar yukarıdan aşağı 1, 2, 3, … diye numaralandığına göre top ilk olarak kaçıncı basamağa düşer? (Hava direnci ve topun boyutu önemsiz, g = 10 m/s²)",
+          "Each stone seating step of an ancient theatre is {h} cm high and {w} cm deep. A tennis ball dropped by a visitor on the top step leaves its edge horizontally at {v0} m/s. The steps are numbered 1, 2, 3, … from the top. On which step does the ball land first? (Ignore air resistance and the size of the ball, g = 10 m/s²)",
+          "Jede steinerne Sitzstufe eines antiken Theaters ist {h} cm hoch und {w} cm tief. Ein Tennisball, der einem Besucher auf der obersten Stufe entgleitet, verlässt die Kante waagerecht mit {v0} m/s. Die Stufen sind von oben mit 1, 2, 3, … nummeriert. Auf welcher Stufe landet der Ball zuerst? (Luftwiderstand und Ballgröße vernachlässigbar, g = 10 m/s²)",
+        ),
+        figure: (v, f) => basamakSekli(v, f, { r: 6, ek: (x0, y0) => f.insan(40, y0, "") }),
+        steps: basamakAdim({ tr: "top", en: "the ball", de: "der Ball" }),
+      },
+    ],
+
   });
 
   // ---------- 2) Havada çarpışma: yatay atılan K, düşey yukarı atılan L (şekilli, zor) ----------
@@ -124,6 +244,47 @@
       );
       return s;
     },
+    // Kurgular: yatay atılan ile düşey yukarı atılanın havada çarpışması; bağlam, nesneler ve şekil değişir (fizik aynı: h = H − 5t²).
+    scenarios: [
+      {}, // 1: kule ve atış makinesi (ana şablon)
+      { // 2: balkondan su balonu, bahçeden yukarı atılan top
+        text: T(
+          "{if:q|Bir evin|Yerden {H} m yükseklikteki bir evin} balkonundan bir çocuk, K su balonunu {vK} m/s süratle yatay olarak atıyor. Aynı anda, evin dibinden {d} m uzakta bahçede duran arkadaşı L topunu {if:q|{vL} m/s süratle |}düşey yukarı doğru atıyor. Balon ile top aynı düşey düzlemde hareket ediyor ve havada çarpışıyor. Buna göre çarpışma yerden kaç m yükseklikte olur? (Cisimlerin boyutu ve hava direnci önemsiz, g = 10 m/s²)",
+          "From the balcony of a house{if:q|| {H} m above the ground} a child throws water balloon K horizontally at {vK} m/s. At the same moment a friend standing in the garden {d} m from the foot of the house throws ball L vertically upwards{if:q| at {vL} m/s|}. They move in the same vertical plane and collide in mid-air. At what height above the ground, in m, do they collide? (Ignore sizes and air resistance, g = 10 m/s²)",
+          "Von einem Balkon {if:q||in {H} m Höhe }wirft ein Kind den Wasserballon K waagerecht mit {vK} m/s. Gleichzeitig wirft ein Freund, der {d} m vom Haus entfernt im Garten steht, den Ball L senkrecht nach oben{if:q| mit {vL} m/s|}. Beide bewegen sich in derselben senkrechten Ebene und stoßen in der Luft zusammen. In welcher Höhe in m über dem Boden? (Größen und Luftwiderstand vernachlässigbar, g = 10 m/s²)",
+        ),
+        figure: (v, f) => carpismaSekli(v, f, { sol: (tx, tw, top, gy) => f.rect(tx - 20, top, tw + 20, gy - top, "thin") + f.line(tx + tw, top + 6, tx + tw + 14, top + 6, "ln thick"), sag: (lx, gy) => f.insan(lx + 24, gy, "") }),
+        steps: carpismaAdim({ tr: "balon", en: "the balloon", de: "der Ballon" }, { tr: "top", en: "the ball", de: "den Ball" }),
+      },
+      { // 3: deniz kıyısındaki kayalıktan atılan taş, kayıktan yukarı atılan taş
+        text: T(
+          "{if:q|Denize bakan bir kayalığın|Deniz yüzeyinden {H} m yükseklikteki bir kayalığın} tepesinden K taşı {vK} m/s süratle yatay olarak atılıyor. Aynı anda, kayalığın dibinden {d} m uzakta duran bir kayıktaki balıkçı L taşını {if:q|{vL} m/s süratle |}düşey yukarı doğru atıyor (kayığın yüksekliği önemsiz). Taşlar aynı düşey düzlemde hareket ediyor ve havada çarpışıyor. Buna göre çarpışma deniz yüzeyinden kaç m yükseklikte olur? (Hava direnci önemsiz, g = 10 m/s²)",
+          "Stone K is thrown horizontally at {vK} m/s from the top of a sea cliff{if:q|| {H} m above the water}. At the same moment a fisherman in a boat {d} m from the foot of the cliff throws stone L vertically upwards{if:q| at {vL} m/s|} (ignore the boat's height). The stones move in the same vertical plane and collide in mid-air. At what height above the sea, in m, do they collide? (Ignore air resistance, g = 10 m/s²)",
+          "Von der Spitze einer {if:q||{H} m hohen }Klippe am Meer wird der Stein K waagerecht mit {vK} m/s geworfen. Gleichzeitig wirft ein Fischer in einem Boot {d} m vom Klippenfuß den Stein L senkrecht nach oben{if:q| mit {vL} m/s|} (Bootshöhe vernachlässigbar). Beide bewegen sich in derselben senkrechten Ebene und stoßen in der Luft zusammen. In welcher Höhe in m über dem Meer? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
+        ),
+        figure: (v, f) => carpismaSekli(v, f, { zemin: "su", sol: (tx, tw, top, gy) => f.path(`M 14 ${top} L ${tx + tw} ${top} L ${tx + tw + 6} ${gy}`, "ln"), sag: (lx, gy) => f.tekne(lx + 10, gy - 2, "") }),
+        steps: carpismaAdim({ tr: "K taşı", en: "stone K", de: "Stein K" }, { tr: "L taşı", en: "stone L", de: "Stein L" }),
+      },
+      { // 4: robot yarışması; direk üstündeki robot kolu halka atıyor, yerdeki robot top fırlatıyor
+        text: T(
+          "Bir robot yarışmasında {if:q|uzun bir direğin|yerden {H} m yükseklikteki bir direğin} tepesindeki robot kolu, K halkasını {vK} m/s süratle yatay olarak fırlatıyor. Aynı anda, direğin dibinden {d} m uzaktaki yer robotu L topunu {if:q|{vL} m/s süratle |}düşey yukarı fırlatıyor. Halka ile top aynı düşey düzlemde hareket ediyor ve havada çarpışıyor. Buna göre çarpışma yerden kaç m yükseklikte olur? (Cisimlerin boyutu ve hava direnci önemsiz, g = 10 m/s²)",
+          "In a robot contest a robot arm on top of a tall pole{if:q|| {H} m high} launches ring K horizontally at {vK} m/s. At the same moment a ground robot {d} m from the foot of the pole launches ball L vertically upwards{if:q| at {vL} m/s|}. They move in the same vertical plane and collide in mid-air. At what height above the ground, in m, do they collide? (Ignore sizes and air resistance, g = 10 m/s²)",
+          "Bei einem Roboterwettbewerb schleudert ein Roboterarm auf einem {if:q||{H} m hohen }Mast den Ring K waagerecht mit {vK} m/s. Gleichzeitig schießt ein Bodenroboter {d} m vom Mastfuß den Ball L senkrecht nach oben{if:q| mit {vL} m/s|}. Beide bewegen sich in derselben senkrechten Ebene und stoßen in der Luft zusammen. In welcher Höhe in m über dem Boden? (Größen und Luftwiderstand vernachlässigbar, g = 10 m/s²)",
+        ),
+        figure: (v, f) => carpismaSekli(v, f, { sol: (tx, tw, top, gy) => f.rect(tx + 8, top, 10, gy - top, "thin") + f.line(tx + 18, top + 2, tx + tw + 2, top - 4, "ln thick"), sag: (lx, gy) => f.rect(lx - 14, gy - 14, 28, 12, "obj", 3) + f.circle(lx - 8, gy - 2, 3) + f.circle(lx + 8, gy - 2, 3) }),
+        steps: carpismaAdim({ tr: "halka", en: "the ring", de: "der Ring" }, { tr: "top", en: "the ball", de: "den Ball" }),
+      },
+      { // 5: oyun parkı kaydırak kulesi; çocuk yatay atar, babası yukarı atar
+        text: T(
+          "Bir oyun parkında {if:q|kaydırak kulesinin|yerden {H} m yükseklikteki kaydırak kulesinin} tepesindeki bir çocuk, K plastik topunu {vK} m/s süratle yatay olarak atıyor. Aynı anda, kulenin dibinden {d} m uzakta duran babası L topunu {if:q|{vL} m/s süratle |}düşey yukarı doğru atıyor. Toplar aynı düşey düzlemde hareket ediyor ve havada çarpışıyor. Buna göre çarpışma yerden kaç m yükseklikte olur? (Topların boyutu ve hava direnci önemsiz, g = 10 m/s²)",
+          "In a playground a child at the top of a slide tower{if:q|| {H} m high} throws plastic ball K horizontally at {vK} m/s. At the same moment the child's father, standing {d} m from the foot of the tower, throws ball L vertically upwards{if:q| at {vL} m/s|}. The balls move in the same vertical plane and collide in mid-air. At what height above the ground, in m, do they collide? (Ignore sizes and air resistance, g = 10 m/s²)",
+          "Auf einem Spielplatz wirft ein Kind oben auf einem {if:q||{H} m hohen }Rutschenturm den Plastikball K waagerecht mit {vK} m/s. Gleichzeitig wirft sein Vater, der {d} m vom Turmfuß entfernt steht, den Ball L senkrecht nach oben{if:q| mit {vL} m/s|}. Beide bewegen sich in derselben senkrechten Ebene und stoßen in der Luft zusammen. In welcher Höhe in m über dem Boden? (Größen und Luftwiderstand vernachlässigbar, g = 10 m/s²)",
+        ),
+        figure: (v, f) => carpismaSekli(v, f, { sol: (tx, tw, top, gy) => f.line(tx, top, tx, gy) + f.line(tx + tw, top, tx + tw, gy) + f.line(tx, top, tx + tw, top, "ln thick") + f.path(`M ${tx} ${top + 10} Q ${tx - 30} ${gy - 60} ${tx - 50} ${gy}`, "ln"), sag: (lx, gy) => f.insan(lx + 24, gy, "") }),
+        steps: carpismaAdim({ tr: "K topu", en: "ball K", de: "Ball K" }, { tr: "L topu", en: "ball L", de: "Ball L" }),
+      },
+    ],
+
   });
 
   // ---------- 3) Hareketli kamyonetten düşey atış: bağıl hız yargıları ----------
@@ -159,6 +320,79 @@
       "A student standing on the open back of a pick-up truck on a straight, level road throws a ball vertically upwards at {u} m/s relative to the truck. When the ball is thrown, the truck moves at {V} m/s relative to the ground, and while the ball is in the air the truck {if:q == 0|keeps moving at constant velocity|{if:q == 1|speeds up with an acceleration of {a} m/s²|brakes and slows down with a deceleration of {a} m/s²}}. Ignoring air resistance (g = 10 m/s²),",
       "Ein Schüler steht auf der offenen Ladefläche eines Pick-ups auf einer geraden, ebenen Straße und wirft einen Ball relativ zum Fahrzeug mit {u} m/s senkrecht nach oben. Beim Abwurf fährt der Pick-up mit {V} m/s relativ zum Boden; während der Ball in der Luft ist, {if:q == 0|fährt der Pick-up mit konstanter Geschwindigkeit weiter|{if:q == 1|beschleunigt der Pick-up mit {a} m/s²|bremst der Pick-up mit einer Verzögerung von {a} m/s²}}. Ohne Luftwiderstand (g = 10 m/s²) gilt:",
     ),
+    // Kurgular: hareketli araçtan araca göre düşey atış (yere göre eğik atış); araç, atan kişi ve nesne değişir.
+    scenarios: [
+      {}, // 1: kamyonet kasasında öğrenci (ana şablon)
+      { // 2: yük treninin açık vagonunda işçi, anahtar takımı çantası
+        statements: [
+          { text: T("Raylar yanındaki gözlemciye göre çanta, yörüngesinin tepe noktasından {if:s1|{V}|0} m/s süratle geçer.", "For an observer beside the track, the bag passes the highest point of its path at {if:s1|{V}|0} m/s.", "Für einen Beobachter neben dem Gleis durchläuft die Tasche den höchsten Punkt ihrer Bahn mit {if:s1|{V}|0} m/s.") },
+          { text: T("Çanta yeniden işçinin eline düşer.", "The bag falls back into the worker's hand.", "Die Tasche fällt wieder in die Hand des Arbeiters.") },
+          { text: T("Raylar yanındaki gözlemciye göre çantanın atıldığı andaki sürati {if:s3|{vg}|{u}} m/s'dir.", "For the observer beside the track, the speed of the bag just after it is thrown is {if:s3|{vg}|{u}} m/s.", "Für den Beobachter neben dem Gleis hat die Tasche direkt nach dem Abwurf die Geschwindigkeit {if:s3|{vg}|{u}} m/s.") },
+        ],
+        text: T(
+          "Düz bir hatta giden bir yük treninin açık vagonunda duran bir işçi, küçük bir alet çantasını trene göre düşey yukarı doğru {u} m/s süratle atıyor. Çanta atıldığı anda trenin yere göre sürati {V} m/s'dir ve çanta havadayken tren {if:q == 0|sabit hızla gitmeye devam ediyor|{if:q == 1|{a} m/s² büyüklüğünde ivmeyle hızlanıyor|fren yaparak {a} m/s² büyüklüğünde ivmeyle yavaşlıyor}}. Hava direnci önemsiz olduğuna göre (g = 10 m/s²),",
+          "A worker standing in an open wagon of a freight train on a straight track throws a small tool bag vertically upwards at {u} m/s relative to the train. When it is thrown, the train moves at {V} m/s relative to the ground, and while the bag is in the air the train {if:q == 0|keeps moving at constant velocity|{if:q == 1|speeds up with an acceleration of {a} m/s²|brakes with a deceleration of {a} m/s²}}. Ignoring air resistance (g = 10 m/s²),",
+          "Ein Arbeiter steht in einem offenen Wagen eines Güterzugs auf gerader Strecke und wirft eine kleine Werkzeugtasche relativ zum Zug mit {u} m/s senkrecht nach oben. Beim Abwurf fährt der Zug mit {V} m/s relativ zum Boden; während die Tasche in der Luft ist, {if:q == 0|fährt der Zug mit konstanter Geschwindigkeit weiter|{if:q == 1|beschleunigt der Zug mit {a} m/s²|bremst der Zug mit {a} m/s²}}. Ohne Luftwiderstand (g = 10 m/s²) gilt:",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(320, 120);
+          s.add(f.line(10, 104, 310, 104, "ln thick"), f.rect(60, 70, 160, 30, "thin", 2), f.circle(90, 104, 6), f.circle(190, 104, 6), f.insan(140, 70, ""), f.rect(146, 18, 10, 8, "obj", 1), f.arrow(151, 16, 151, 0, "acc", 6), f.arrow(230, 86, 270, 86, "acc"), f.text(250, 76, f.$("V") + " m/s", { cls: "mut", size: 10 }));
+          return s;
+        },
+      },
+      { // 3: düzgün açık denizde ilerleyen bir teknenin güvertesinde çocuk, top
+        statements: [
+          { text: T("Kıyıdaki gözlemciye göre top, yörüngesinin tepe noktasından {if:s1|{V}|0} m/s süratle geçer.", "For an observer on the shore, the ball passes the highest point of its path at {if:s1|{V}|0} m/s.", "Für einen Beobachter am Ufer durchläuft der Ball den höchsten Punkt seiner Bahn mit {if:s1|{V}|0} m/s.") },
+          { text: T("Top yeniden çocuğun eline düşer.", "The ball falls back into the child's hand.", "Der Ball fällt wieder in die Hand des Kindes.") },
+          { text: T("Kıyıdaki gözlemciye göre topun atıldığı andaki sürati {if:s3|{vg}|{u}} m/s'dir.", "For the observer on the shore, the speed of the ball just after it is thrown is {if:s3|{vg}|{u}} m/s.", "Für den Beobachter am Ufer hat der Ball direkt nach dem Abwurf die Geschwindigkeit {if:s3|{vg}|{u}} m/s.") },
+        ],
+        text: T(
+          "Durgun bir gölde düz bir doğrultuda ilerleyen bir motorlu teknenin güvertesindeki bir çocuk, topunu tekneye göre düşey yukarı doğru {u} m/s süratle atıyor. Top atıldığı anda teknenin kıyıya göre sürati {V} m/s'dir ve top havadayken tekne {if:q == 0|sabit hızla gitmeye devam ediyor|{if:q == 1|{a} m/s² büyüklüğünde ivmeyle hızlanıyor|motoru kısılarak {a} m/s² büyüklüğünde ivmeyle yavaşlıyor}}. Hava direnci önemsiz olduğuna göre (g = 10 m/s²),",
+          "A child on the deck of a motorboat moving in a straight line on a calm lake throws a ball vertically upwards at {u} m/s relative to the boat. When it is thrown, the boat moves at {V} m/s relative to the shore, and while the ball is in the air the boat {if:q == 0|keeps moving at constant velocity|{if:q == 1|speeds up with an acceleration of {a} m/s²|throttles back and slows down at {a} m/s²}}. Ignoring air resistance (g = 10 m/s²),",
+          "Ein Kind auf dem Deck eines Motorboots, das auf einem ruhigen See geradeaus fährt, wirft seinen Ball relativ zum Boot mit {u} m/s senkrecht nach oben. Beim Abwurf fährt das Boot mit {V} m/s relativ zum Ufer; während der Ball in der Luft ist, {if:q == 0|fährt das Boot mit konstanter Geschwindigkeit weiter|{if:q == 1|beschleunigt das Boot mit {a} m/s²|wird das Boot mit {a} m/s² langsamer}}. Ohne Luftwiderstand (g = 10 m/s²) gilt:",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(320, 120);
+          s.add(f.su(10, 310, 104), f.tekne(150, 100, "", 120), f.insan(140, 88, ""), f.circle(156, 34, 5), f.arrow(156, 26, 156, 6, "acc", 6), f.arrow(230, 70, 270, 70, "acc"), f.text(250, 60, f.$("V") + " m/s", { cls: "mut", size: 10 }));
+          return s;
+        },
+      },
+      { // 4: üstü açık otomobilde yolcu, elma
+        statements: [
+          { text: T("Yol kenarındaki gözlemciye göre elma, yörüngesinin tepe noktasından {if:s1|{V}|0} m/s süratle geçer.", "For an observer at the roadside, the apple passes the highest point of its path at {if:s1|{V}|0} m/s.", "Für einen Beobachter am Straßenrand durchläuft der Apfel den höchsten Punkt seiner Bahn mit {if:s1|{V}|0} m/s.") },
+          { text: T("Elma yeniden yolcunun eline düşer.", "The apple falls back into the passenger's hand.", "Der Apfel fällt wieder in die Hand des Beifahrers.") },
+          { text: T("Yol kenarındaki gözlemciye göre elmanın atıldığı andaki sürati {if:s3|{vg}|{u}} m/s'dir.", "For the roadside observer, the speed of the apple just after it is thrown is {if:s3|{vg}|{u}} m/s.", "Für den Beobachter am Straßenrand hat der Apfel direkt nach dem Abwurf die Geschwindigkeit {if:s3|{vg}|{u}} m/s.") },
+        ],
+        text: T(
+          "Üstü açık bir otomobilin ön koltuğundaki yolcu, elindeki elmayı otomobile göre düşey yukarı doğru {u} m/s süratle atıyor. Elma atıldığı anda otomobilin yere göre sürati {V} m/s'dir ve elma havadayken otomobil {if:q == 0|düz yolda sabit hızla gitmeye devam ediyor|{if:q == 1|{a} m/s² büyüklüğünde ivmeyle hızlanıyor|fren yaparak {a} m/s² büyüklüğünde ivmeyle yavaşlıyor}}. Hava direnci önemsiz olduğuna göre (g = 10 m/s²),",
+          "The front-seat passenger of a convertible throws an apple vertically upwards at {u} m/s relative to the car. When it is thrown, the car moves at {V} m/s relative to the ground, and while the apple is in the air the car {if:q == 0|keeps going at constant velocity on the straight road|{if:q == 1|speeds up with an acceleration of {a} m/s²|brakes with a deceleration of {a} m/s²}}. Ignoring air resistance (g = 10 m/s²),",
+          "Der Beifahrer eines Cabrios wirft einen Apfel relativ zum Auto mit {u} m/s senkrecht nach oben. Beim Abwurf fährt das Auto mit {V} m/s relativ zum Boden; während der Apfel in der Luft ist, {if:q == 0|fährt das Auto auf gerader Straße gleichförmig weiter|{if:q == 1|beschleunigt das Auto mit {a} m/s²|bremst das Auto mit {a} m/s²}}. Ohne Luftwiderstand (g = 10 m/s²) gilt:",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(320, 120);
+          s.add(f.ground(10, 310, 104), f.car(100, 102, 110, ""), f.circle(150, 30, 5, "obj"), f.arrow(150, 22, 150, 4, "acc", 6), f.arrow(230, 80, 270, 80, "acc"), f.text(250, 70, f.$("V") + " m/s", { cls: "mut", size: 10 }));
+          return s;
+        },
+      },
+      { // 5: üstü açık tur otobüsünde rehber, şapka
+        statements: [
+          { text: T("Kaldırımdaki gözlemciye göre şapka, yörüngesinin tepe noktasından {if:s1|{V}|0} m/s süratle geçer.", "For an observer on the pavement, the hat passes the highest point of its path at {if:s1|{V}|0} m/s.", "Für einen Beobachter auf dem Gehweg durchläuft der Hut den höchsten Punkt seiner Bahn mit {if:s1|{V}|0} m/s.") },
+          { text: T("Şapka yeniden rehberin eline düşer.", "The hat falls back into the guide's hand.", "Der Hut fällt wieder in die Hand der Reiseleiterin.") },
+          { text: T("Kaldırımdaki gözlemciye göre şapkanın atıldığı andaki sürati {if:s3|{vg}|{u}} m/s'dir.", "For the observer on the pavement, the speed of the hat just after it is thrown is {if:s3|{vg}|{u}} m/s.", "Für den Beobachter auf dem Gehweg hat der Hut direkt nach dem Abwurf die Geschwindigkeit {if:s3|{vg}|{u}} m/s.") },
+        ],
+        text: T(
+          "Üstü açık bir tur otobüsünün üst katındaki rehber, şapkasını otobüse göre düşey yukarı doğru {u} m/s süratle atıyor. Şapka atıldığı anda otobüsün yere göre sürati {V} m/s'dir ve şapka havadayken otobüs {if:q == 0|düz caddede sabit hızla gitmeye devam ediyor|{if:q == 1|{a} m/s² büyüklüğünde ivmeyle hızlanıyor|fren yaparak {a} m/s² büyüklüğünde ivmeyle yavaşlıyor}}. Hava direnci önemsiz kabul edildiğine göre (g = 10 m/s²),",
+          "A guide on the open top deck of a sightseeing bus throws her hat vertically upwards at {u} m/s relative to the bus. When it is thrown, the bus moves at {V} m/s relative to the ground, and while the hat is in the air the bus {if:q == 0|keeps going at constant velocity along the straight street|{if:q == 1|speeds up with an acceleration of {a} m/s²|brakes with a deceleration of {a} m/s²}}. Treating air resistance as negligible (g = 10 m/s²),",
+          "Eine Reiseleiterin auf dem offenen Oberdeck eines Stadtrundfahrtbusses wirft ihren Hut relativ zum Bus mit {u} m/s senkrecht nach oben. Beim Abwurf fährt der Bus mit {V} m/s relativ zum Boden; während der Hut in der Luft ist, {if:q == 0|fährt der Bus auf gerader Straße gleichförmig weiter|{if:q == 1|beschleunigt der Bus mit {a} m/s²|bremst der Bus mit {a} m/s²}}. Bei vernachlässigtem Luftwiderstand (g = 10 m/s²) gilt:",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(320, 130);
+          s.add(f.ground(10, 310, 114), f.rect(50, 60, 180, 48, "thin", 6), f.line(50, 76, 230, 76, "thin"), f.circle(90, 112, 7), f.circle(190, 112, 7), f.insan(140, 60, ""), f.path("M 134 14 h 12 v -6 h -12 z", "obj"), f.arrow(140, 6, 140, 0, "acc", 5), f.arrow(240, 90, 280, 90, "acc"), f.text(260, 80, f.$("V") + " m/s", { cls: "mut", size: 10 }));
+          return s;
+        },
+      },
+    ],
+
   });
 
   // ---------- 4) Fıskiyeler: menzil–açı ilişkisi sıralaması ----------
@@ -196,6 +430,63 @@
       "The nozzles of sprinklers K, L and M in a garden are at ground level. Water leaves K at {vK} m/s at {aK}° above the horizontal, L at {vL} m/s at {aL}° and M at {vM} m/s at {aM}°. The horizontal distances from the nozzles to where the water lands are X<sub>K</sub>, X<sub>L</sub> and X<sub>M</sub>. How are they related? (Ignore air resistance) " + TRIG.en,
       "Die Düsen der Rasensprenger K, L und M in einem Garten liegen auf Bodenhöhe. Das Wasser verlässt K mit {vK} m/s unter {aK}° zur Waagerechten, L mit {vL} m/s unter {aL}° und M mit {vM} m/s unter {aM}°. Die waagerechten Abstände der Auftreffpunkte von den Düsen sind X<sub>K</sub>, X<sub>L</sub> und X<sub>M</sub>. Wie verhalten sie sich zueinander? (Luftwiderstand vernachlässigbar) " + TRIG.de,
     ),
+    // Kurgular: aynı seviyeden eğik atışta menzil = υ²·sin2θ / g sıralaması; atış aracı ve bağlam değişir (tamamlayıcı açı tuzağı korunur).
+    scenarios: [
+      {}, // 1: bahçe fıskiyeleri (ana şablon)
+      { // 2: okul bilim şenliğinde üç mancınık modeli
+        text: T(
+          "Bir bilim şenliğinde K, L ve M mancınık modelleri, yere konmuş birer topu aynı seviyeden fırlatıyor. K topu yatayla {aK}° açıyla {vK} m/s süratle; L topu {aL}° açıyla {vL} m/s süratle; M topu {aM}° açıyla {vM} m/s süratle fırlatılıyor. Topların yere düştüğü noktaların fırlatma noktalarına yatay uzaklıkları X<sub>K</sub>, X<sub>L</sub> ve X<sub>M</sub> olduğuna göre bunlar arasındaki ilişki nedir? (Hava direnci önemsiz) " + TRIG.tr,
+          "At a science fair, catapult models K, L and M launch balls from ground level. Ball K leaves at {vK} m/s at {aK}° above the horizontal, ball L at {vL} m/s at {aL}° and ball M at {vM} m/s at {aM}°. The horizontal distances from the launch points to where the balls land are X<sub>K</sub>, X<sub>L</sub> and X<sub>M</sub>. How are they related? (Ignore air resistance) " + TRIG.en,
+          "Auf einem Wissenschaftsfest schleudern die Katapultmodelle K, L und M Bälle aus Bodenhöhe. Ball K startet mit {vK} m/s unter {aK}°, Ball L mit {vL} m/s unter {aL}° und Ball M mit {vM} m/s unter {aM}° zur Waagerechten. Die waagerechten Abstände der Landepunkte von den Abschusspunkten sind X<sub>K</sub>, X<sub>L</sub> und X<sub>M</sub>. Wie verhalten sie sich zueinander? (Luftwiderstand vernachlässigbar) " + TRIG.de,
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 112);
+          s.add(f.ground(10, 320, 84));
+          ["K", "L", "M"].forEach((k, i) => { const x = 40 + i * 100; s.add(f.rect(x - 16, 70, 32, 12, "obj", 2), f.line(x - 10, 70, x + 14, 46, "ln thick"), f.circle(x + 16, 42, 5), f.text(x, 98, k, { cls: "b" })); });
+          return s;
+        },
+      },
+      { // 3: üç futbolcunun yerdeki topa vurduğu uzun paslar
+        text: T(
+          "Bir antrenmanda K, L ve M futbolcuları yerdeki toplara vurarak uzun pas çalışıyor. K'nin topu yatayla {aK}° açıyla {vK} m/s süratle; L'ninki {aL}° açıyla {vL} m/s süratle; M'ninki {aM}° açıyla {vM} m/s süratle havalanıyor. Topların ilk kez yere düştüğü noktaların vuruş noktalarına yatay uzaklıkları X<sub>K</sub>, X<sub>L</sub> ve X<sub>M</sub> olduğuna göre bunlar arasındaki ilişki nedir? (Hava direnci ve topların dönmesi önemsiz) " + TRIG.tr,
+          "In a training session footballers K, L and M practise long passes by kicking balls off the ground. K's ball leaves at {vK} m/s at {aK}° above the horizontal, L's at {vL} m/s at {aL}° and M's at {vM} m/s at {aM}°. The horizontal distances from the kick points to where the balls first land are X<sub>K</sub>, X<sub>L</sub> and X<sub>M</sub>. How are they related? (Ignore air resistance and spin) " + TRIG.en,
+          "Im Training üben die Fußballer K, L und M lange Pässe, indem sie Bälle vom Boden schießen. K's Ball startet mit {vK} m/s unter {aK}°, L's mit {vL} m/s unter {aL}° und M's mit {vM} m/s unter {aM}° zur Waagerechten. Die waagerechten Abstände der ersten Aufschlagpunkte von den Schusspunkten sind X<sub>K</sub>, X<sub>L</sub> und X<sub>M</sub>. Wie verhalten sie sich zueinander? (Luftwiderstand und Drall vernachlässigbar) " + TRIG.de,
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 120);
+          s.add(f.ground(10, 320, 94));
+          ["K", "L", "M"].forEach((k, i) => { const x = 40 + i * 100; s.add(f.kosucu(x, 94, ""), f.circle(x + 14, 88, 5), f.text(x, 108, k, { cls: "b" })); });
+          return s;
+        },
+      },
+      { // 4: itfaiye tatbikatında yer seviyesindeki üç hortum
+        text: T(
+          "Bir itfaiye tatbikatında K, L ve M hortumlarının ağızları yer seviyesinde tutuluyor. Su, K hortumundan yatayla {aK}° açıyla {vK} m/s süratle; L hortumundan {aL}° açıyla {vL} m/s süratle; M hortumundan {aM}° açıyla {vM} m/s süratle çıkıyor. Suyun yere düştüğü noktaların hortum ağızlarına yatay uzaklıkları X<sub>K</sub>, X<sub>L</sub> ve X<sub>M</sub> olduğuna göre bunlar arasındaki ilişki nedir? (Hava direnci önemsiz) " + TRIG.tr,
+          "In a fire drill the nozzles of hoses K, L and M are held at ground level. Water leaves K at {vK} m/s at {aK}° above the horizontal, L at {vL} m/s at {aL}° and M at {vM} m/s at {aM}°. The horizontal distances from the nozzles to where the water lands are X<sub>K</sub>, X<sub>L</sub> and X<sub>M</sub>. How are they related? (Ignore air resistance) " + TRIG.en,
+          "Bei einer Feuerwehrübung werden die Strahlrohre der Schläuche K, L und M auf Bodenhöhe gehalten. Das Wasser verlässt K mit {vK} m/s unter {aK}°, L mit {vL} m/s unter {aL}° und M mit {vM} m/s unter {aM}° zur Waagerechten. Die waagerechten Abstände der Auftreffpunkte von den Strahlrohren sind X<sub>K</sub>, X<sub>L</sub> und X<sub>M</sub>. Wie verhalten sie sich zueinander? (Luftwiderstand vernachlässigbar) " + TRIG.de,
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 112);
+          s.add(f.ground(10, 320, 84));
+          ["K", "L", "M"].forEach((k, i) => { const x = 40 + i * 100; s.add(f.path(`M ${x - 26} 82 q 10 -4 20 -2`, "ln thick"), f.line(x - 6, 80, x + 8, 70, "ln thick"), f.path(`M ${x + 8} 70 q 20 -30 40 0`, "dash"), f.text(x, 98, k, { cls: "b" })); });
+          return s;
+        },
+      },
+      { // 5: oyun parkındaki üç su topu (oyuncak top atar) istasyonu
+        text: T(
+          "Bir su parkındaki K, L ve M oyuncak su toplarının namluları yer seviyesindedir. Su, K'den yatayla {aK}° açıyla {vK} m/s süratle; L'den {aL}° açıyla {vL} m/s süratle; M'den {aM}° açıyla {vM} m/s süratle fışkırıyor. Suyun yere düştüğü noktaların namlulara yatay uzaklıkları X<sub>K</sub>, X<sub>L</sub> ve X<sub>M</sub> olduğuna göre bunlar arasındaki ilişki nedir? (Hava direnci önemsiz) " + TRIG.tr,
+          "The muzzles of toy water cannons K, L and M in a water park are at ground level. Water shoots out of K at {vK} m/s at {aK}° above the horizontal, out of L at {vL} m/s at {aL}° and out of M at {vM} m/s at {aM}°. The horizontal distances from the muzzles to where the water lands are X<sub>K</sub>, X<sub>L</sub> and X<sub>M</sub>. How are they related? (Ignore air resistance) " + TRIG.en,
+          "Die Mündungen der Spielzeug-Wasserkanonen K, L und M in einem Wasserpark liegen auf Bodenhöhe. Wasser schießt aus K mit {vK} m/s unter {aK}°, aus L mit {vL} m/s unter {aL}° und aus M mit {vM} m/s unter {aM}° zur Waagerechten. Die waagerechten Abstände der Auftreffpunkte von den Mündungen sind X<sub>K</sub>, X<sub>L</sub> und X<sub>M</sub>. Wie verhalten sie sich zueinander? (Luftwiderstand vernachlässigbar) " + TRIG.de,
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 112);
+          s.add(f.ground(10, 320, 84));
+          ["K", "L", "M"].forEach((k, i) => { const x = 40 + i * 100; s.add(f.circle(x - 6, 76, 8, "obj"), f.line(x - 4, 72, x + 14, 58, "ln thick"), f.text(x, 98, k, { cls: "b" })); });
+          return s;
+        },
+      },
+    ],
+
   });
 
   // ---------- 5) Yazılı: balkondan yukarı atış, konum–zaman grafiği (MEB yazılı biçimi, şekilli) ----------
@@ -301,6 +592,47 @@
         ],
       },
     ],
+    // Kurgular: yükseltilmiş bir noktadan düşey yukarı atış, yükseklik–zaman grafiği; bağlam, nesne ve zemin değişir.
+    scenarios: [
+      {}, // 1: balkondan top (ana şablon)
+      { // 2: tramplenden yukarı sıçrayan dalgıç, havuz
+        text: T(
+          "Bir dalgıç, su yüzeyinden {h0} m yükseklikteki bir tramplenden düşey yukarı doğru sıçrıyor; yükselip geri iniyor, tramplenin yanından geçerek suya giriyor. Dalgıcın (nokta cisim kabul ediniz) su yüzeyinden yüksekliğinin zamana göre grafiği şekildeki gibidir; dalgıç {t1} s anında en yüksek noktadadır ve {tf} s anında suya girer. Hava direnci önemsiz olduğuna göre (g = 10 m/s²) aşağıdaki soruları cevaplayınız.",
+          "A diver jumps vertically upwards from a springboard {h0} m above the water; the diver rises, comes back down, passes the board and enters the water. The graph shows the diver's height above the water (treat the diver as a point) against time; the diver is highest at t = {t1} s and enters the water at t = {tf} s. Ignoring air resistance (g = 10 m/s²), answer the following questions.",
+          "Ein Springer springt von einem {h0} m über dem Wasser liegenden Sprungbrett senkrecht nach oben, steigt, fällt am Brett vorbei und taucht ins Wasser. Das Diagramm zeigt die Höhe über dem Wasser (als Massenpunkt) über der Zeit; bei t = {t1} s ist er am höchsten, bei t = {tf} s taucht er ein. Ohne Luftwiderstand (g = 10 m/s²): Beantworte die folgenden Fragen.",
+        ),
+        figure: (v, f) => yukariGrafik(v, f, (x, y) => f.line(x - 24, y, x + 6, y, "ln thick") + f.insan(x - 4, y, "") + f.su(x - 30, x + 30, y + 30), { tr: "su üstü yükseklik (m)", en: "height above water (m)", de: "Höhe über Wasser (m)" }),
+        parts: yukariParca({ g: "Dalgıcın", ad: "Dalgıç", en: "the diver", de: "der Springer" }, { tr: "suya", trAbl: "su yüzeyinden", en: "the water", de: "auf das Wasser", deD: "dem Wasser" }),
+      },
+      { // 3: motoru sönen model roket, yere düşüş
+        text: T(
+          "Düşey yukarı fırlatılan bir model roketin motoru, roket yerden {h0} m yükseklikteyken sönüyor. Roket bu andan sonra yalnız yer çekiminin etkisinde önce yükseliyor, sonra paraşütü açılmadan yere düşüyor. Motor söndükten sonra roketin yerden yüksekliğinin zamana göre grafiği şekildeki gibidir (t = 0: motorun söndüğü an); roket {t1} s anında en yüksek noktadadır ve {tf} s anında yere çarpar. Hava direnci önemsiz olduğuna göre (g = 10 m/s²) aşağıdaki soruları cevaplayınız.",
+          "The engine of a model rocket launched vertically burns out when the rocket is {h0} m above the ground. From then on only gravity acts: the rocket first rises and then falls to the ground without its parachute opening. The graph shows its height above the ground against time after burn-out (t = 0 at burn-out); it is highest at t = {t1} s and hits the ground at t = {tf} s. Ignoring air resistance (g = 10 m/s²), answer the following questions.",
+          "Der Motor einer senkrecht gestarteten Modellrakete brennt in {h0} m Höhe aus. Danach wirkt nur die Schwerkraft: Die Rakete steigt weiter und fällt dann ohne geöffneten Fallschirm zu Boden. Das Diagramm zeigt die Höhe über dem Boden ab Brennschluss (t = 0); bei t = {t1} s ist sie am höchsten, bei t = {tf} s schlägt sie auf. Ohne Luftwiderstand (g = 10 m/s²): Beantworte die folgenden Fragen.",
+        ),
+        figure: (v, f) => yukariGrafik(v, f, (x, y) => f.poly([[x, y - 30], [x + 6, y - 18], [x + 6, y], [x - 6, y], [x - 6, y - 18]], "obj") + f.ground(x - 30, x + 30, y + 26), { tr: "yükseklik (m)", en: "height (m)", de: "Höhe (m)" }),
+        parts: yukariParca({ g: "Roketin", ad: "Roket", en: "the rocket", de: "die Rakete" }, { tr: "yere", trAbl: "yerden", en: "the ground", de: "auf den Boden", deD: "dem Boden" }),
+      },
+      { // 4: inşaat iskelesi; yukarı atılan eldiven paketi yakalanamıyor
+        text: T(
+          "Bir inşaat işçisi, yerden {h0} m yükseklikteki iskeleden üst kattaki arkadaşına bir eldiven paketini düşey yukarı doğru atıyor; arkadaşı paketi yakalayamıyor ve paket iskelenin yanından geçerek yere düşüyor. Paketin yerden yüksekliğinin zamana göre grafiği şekildeki gibidir; paket {t1} s anında en yüksek noktadadır ve {tf} s anında yere çarpar. Hava direnci önemsiz olduğuna göre (g = 10 m/s²) aşağıdaki soruları cevaplayınız.",
+          "A construction worker on scaffolding {h0} m above the ground throws a pack of gloves vertically upwards to a colleague on the floor above; the colleague misses and the pack falls past the scaffolding to the ground. The graph shows the pack's height above the ground against time; it is highest at t = {t1} s and hits the ground at t = {tf} s. Ignoring air resistance (g = 10 m/s²), answer the following questions.",
+          "Ein Bauarbeiter auf einem Gerüst in {h0} m Höhe wirft einem Kollegen ein Handschuhpaket senkrecht nach oben zu; der Kollege verfehlt es, und es fällt am Gerüst vorbei zu Boden. Das Diagramm zeigt die Höhe des Pakets über der Zeit; bei t = {t1} s ist es am höchsten, bei t = {tf} s trifft es auf. Ohne Luftwiderstand (g = 10 m/s²): Beantworte die folgenden Fragen.",
+        ),
+        figure: (v, f) => yukariGrafik(v, f, (x, y) => f.line(x - 20, y - 40, x - 20, y + 26) + f.line(x + 20, y - 40, x + 20, y + 26) + f.line(x - 20, y, x + 20, y, "ln thick") + f.line(x - 20, y - 40, x + 20, y - 40, "ln thick") + f.rect(x - 4, y - 14, 8, 6, "obj", 1), { tr: "yükseklik (m)", en: "height (m)", de: "Höhe (m)" }),
+        parts: yukariParca({ g: "Paketin", ad: "Paket", en: "the pack", de: "das Paket" }, { tr: "yere", trAbl: "yerden", en: "the ground", de: "auf den Boden", deD: "dem Boden" }),
+      },
+      { // 5: deniz kıyısındaki kayalıktan yukarı atılan çakıl, denize düşer
+        text: T(
+          "Deniz yüzeyinden {h0} m yükseklikteki bir kayalığın kenarında duran bir çocuk, bir çakıl taşını düşey yukarı doğru atıyor. Taş yükselip geri iniyor, kayalığın kenarından geçerek denize düşüyor. Taşın deniz yüzeyinden yüksekliğinin zamana göre grafiği şekildeki gibidir; taş {t1} s anında en yüksek noktadadır ve {tf} s anında suya çarpar. Hava direnci önemsiz olduğuna göre (g = 10 m/s²) aşağıdaki soruları cevaplayınız.",
+          "A child standing at the edge of a rock {h0} m above the sea throws a pebble vertically upwards. The pebble rises, comes back down, passes the edge and falls into the sea. The graph shows the pebble's height above the sea against time; it is highest at t = {t1} s and hits the water at t = {tf} s. Ignoring air resistance (g = 10 m/s²), answer the following questions.",
+          "Ein Kind am Rand eines {h0} m über dem Meer liegenden Felsens wirft einen Kieselstein senkrecht nach oben. Der Stein steigt, fällt an der Kante vorbei ins Meer. Das Diagramm zeigt seine Höhe über dem Meer über der Zeit; bei t = {t1} s ist er am höchsten, bei t = {tf} s trifft er auf das Wasser. Ohne Luftwiderstand (g = 10 m/s²): Beantworte die folgenden Fragen.",
+        ),
+        figure: (v, f) => yukariGrafik(v, f, (x, y) => f.path(`M ${x - 30} ${y} L ${x} ${y} L ${x + 4} ${y + 28}`, "ln") + f.insan(x - 10, y, "") + f.su(x + 4, x + 36, y + 28), { tr: "deniz üstü yükseklik (m)", en: "height above sea (m)", de: "Höhe über dem Meer (m)" }),
+        parts: yukariParca({ g: "Taşın", ad: "Taş", en: "the pebble", de: "der Stein" }, { tr: "suya", trAbl: "deniz yüzeyinden", en: "the sea", de: "auf das Wasser", deD: "dem Meer" }),
+      },
+    ],
+
   });
 
   QB.solve({

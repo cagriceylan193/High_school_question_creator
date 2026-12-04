@@ -76,22 +76,195 @@
     id: "fiz11-yatay-atis", topic: "atis", grade: 11, level: 2,
     vars: { t: { values: [1, 2, 3, 4] }, h: "5 * t * t", v0: { values: [5, 10, 15, 20, 25] } },
     answer: "v0 * t", unit: "m",
-    distractors: ["v0 * h / 10", "2 * v0 * t", "h", "v0 * t / 2"],
+    distractors: ["v0 * t + 5", "v0 * (t + 1)", "2 * v0 * t", "v0 * t / 2", "v0 * t + h"],
     text: T(
       "Yerden {h} m yükseklikten {v0} m/s hızla yatay olarak atılan bir cisim, atıldığı noktanın tam altındaki yer noktasından kaç m uzağa düşer? (Hava direnci önemsiz, g = 10 m/s²)",
       "An object is thrown horizontally at {v0} m/s from a height of {h} m. How far from the point directly below the launch point does it land, in metres? (Air resistance negligible, g = 10 m/s²)",
       "Ein Körper wird aus {h} m Höhe mit {v0} m/s waagerecht geworfen. Wie weit vom Fußpunkt unter der Abwurfstelle landet er, in Metern? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+    // Kurgular: yatay atış; bilinen ve istenen büyüklükler (menzil, ilk hız, düşey sapma, çarpma hızı, 45° koşulu) ve bağlam değişir.
+    scenarios: [
+      {}, // 1: yüksekten yatay atılan cisim, menzil (ana şablon)
+      { // 2: kıyı kayalığından denize taş; menzilden ilk hız
+        vars: { t: { values: [1, 2, 3, 4] }, h: "5 * t * t", v0: { values: [4, 6, 8, 12, 15] }, x: "v0 * t" },
+        where: "x != h",
+        answer: "v0", unit: "m/s",
+        distractors: ["x / (2 * t)", "x / h", "2 * x / t", "x / (t + 2)", "x + t"],
+        text: T(
+          "Deniz yüzeyinden {h} m yükseklikteki bir kayalığın ucundan yatay olarak fırlatılan bir taş, kayalığın dibinden {x} m uzakta suya düşüyor. Taş kaç m/s hızla fırlatılmıştır? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A stone thrown horizontally from the edge of a rock {h} m above the sea lands in the water {x} m from the foot of the rock. At what speed was it thrown, in m/s? (Air resistance negligible, g = 10 m/s²)",
+          "Ein Stein wird vom Rand eines {h} m über dem Meer liegenden Felsens waagerecht geworfen und trifft {x} m vom Fuß des Felsens auf das Wasser. Mit welcher Geschwindigkeit in m/s wurde er geworfen? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(320, 150);
+          s.add(f.path("M 10 30 L 90 30 L 96 130", "ln"), f.su(96, 310, 130), f.insan(70, 30, ""), f.path("M 92 26 Q 190 30 250 128", "dash"));
+          s.add(f.dimV(110, 30, 130, f.$("h") + " m", false), f.dimH(96, 250, 144, f.$("x") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Düşme süresi düşey hareketten: {h} = 5 · t² → t = {t} s.", "Yatayda hız sabittir: x = υ₀ · t.", "υ₀ = {x} / {t} = {v0} m/s."],
+          en: ["Fall time from the vertical motion: {h} = 5 · t² → t = {t} s.", "The horizontal velocity is constant: x = υ₀ · t.", "υ₀ = {x} / {t} = {v0} m/s."],
+          de: ["Fallzeit aus der senkrechten Bewegung: {h} = 5 · t² → t = {t} s.", "Waagerecht ist die Geschwindigkeit konstant: x = υ₀ · t.", "υ₀ = {x} / {t} = {v0} m/s."],
+        },
+      },
+      { // 3: pencereden karşı binanın duvarına çarpan top; düşey sapma
+        vars: { d: { values: [6, 8, 10, 12, 15, 20] }, v0: { values: [5, 10, 15, 20] }, t: "d / v0", y: "5 * t * t" },
+        where: ["t <= 3", "(d * 10) % v0 == 0", "t != 0.2", "t != 0.5", "t != 1", "t != 2"],
+        answer: "y", unit: "m", decimals: 2,
+        distractors: ["10 * t * t", "2.5 * t * t", "5 * t", "10 * t", "d / v0"],
+        text: T(
+          "Aralarında {d} m uzaklık bulunan iki binadan birinin penceresinden bir top, karşı binaya doğru {v0} m/s hızla yatay olarak atılıyor. Top, karşı binanın duvarına atıldığı yükseklikten kaç m aşağıda çarpar? (Hava direnci önemsiz, g = 10 m/s²)",
+          "Two buildings are {d} m apart. A ball is thrown horizontally at {v0} m/s from a window of one towards the other. How far below the launch height, in metres, does it hit the wall of the other building? (Air resistance negligible, g = 10 m/s²)",
+          "Zwei Gebäude stehen {d} m voneinander entfernt. Aus einem Fenster wird ein Ball waagerecht mit {v0} m/s zum anderen Gebäude geworfen. Wie viele Meter unterhalb der Abwurfhöhe trifft er dessen Wand? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(320, 170);
+          s.add(f.rect(20, 20, 70, 140, "thin"), f.rect(230, 10, 70, 150, "thin"), f.ground(10, 310, 160), f.rect(76, 50, 14, 18, "obj"));
+          s.add(f.dot(90, 58, 4), f.dashed(90, 58, 230, 58), f.path("M 92 58 Q 170 62 230 110", "dash"), f.dot(230, 110, 3), f.dimV(244, 58, 110, "?", false), f.dimH(90, 230, 150, f.$("d") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Top yatayda {d} m'yi sabit hızla alır: t = {d} / {v0} = {=t:2} s.", "Bu sürede düşeyde serbest düşer: y = ½ · g · t² = 5 · {=t:2}².", "y = {=y:2} m."],
+          en: ["Horizontally the ball covers {d} m at constant speed: t = {d} / {v0} = {=t:2} s.", "Meanwhile it falls freely: y = ½ · g · t² = 5 · {=t:2}².", "y = {=y:2} m."],
+          de: ["Waagerecht legt der Ball {d} m gleichförmig zurück: t = {d} / {v0} = {=t:2} s.", "In dieser Zeit fällt er frei: y = ½ · g · t² = 5 · {=t:2}².", "y = {=y:2} m."],
+        },
+      },
+      { // 4: dalış platformundan koşarak atlayan dalgıç; suya giriş hızı
+        vars: { t: { values: [1, 2] }, h: "5 * t * t", v0: { values: [3, 4, 5, 6] }, vy: "10 * t" },
+        answer: "sqrt(v0 * v0 + vy * vy)", unit: "m/s", decimals: 1,
+        distractors: ["v0 + vy", "vy", "sqrt(vy * vy - v0 * v0)", "vy - v0", "sqrt(v0 * v0 + 10 * h)"],
+        text: T(
+          "Bir dalgıç, su yüzeyinden {h} m yükseklikteki dalış platformunun ucundan {v0} m/s hızla yatay olarak ayrılıyor. Dalgıcın suya girdiği andaki hızının büyüklüğü kaç m/s'dir? (Dalgıcı nokta cisim kabul ediniz; hava direnci önemsiz, g = 10 m/s²)",
+          "A diver leaves the end of a diving platform {h} m above the water horizontally at {v0} m/s. What is the magnitude of the diver's velocity on entering the water, in m/s? (Treat the diver as a point; air resistance negligible, g = 10 m/s²)",
+          "Ein Turmspringer verlässt das Ende einer {h} m über dem Wasser liegenden Plattform waagerecht mit {v0} m/s. Wie groß ist der Betrag seiner Geschwindigkeit beim Eintauchen in m/s? (Als Massenpunkt betrachten; Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(300, 160);
+          s.add(f.rect(10, 30, 30, 110, "thin"), f.line(40, 30, 100, 30, "ln thick"), f.kosucu(92, 28, ""), f.su(40, 290, 140));
+          s.add(f.path("M 100 24 Q 170 28 210 138", "dash"), f.arrow(104, 14, 134, 14, "acc"), f.text(150, 18, f.$("v0") + " m/s", { cls: "mut", size: 10, a: "start" }), f.dimV(250, 30, 140, f.$("h") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Düşme süresi: {h} = 5 · t² → t = {t} s; düşey hız υy = 10 · {t} = {vy} m/s.", "Yatay hız değişmez: υx = {v0} m/s.", "υ = √({v0}² + {vy}²) = {=sqrt(v0*v0+vy*vy):1} m/s."],
+          en: ["Fall time: {h} = 5 · t² → t = {t} s; vertical velocity υy = 10 · {t} = {vy} m/s.", "The horizontal velocity is unchanged: υx = {v0} m/s.", "υ = √({v0}² + {vy}²) = {=sqrt(v0*v0+vy*vy):1} m/s."],
+          de: ["Fallzeit: {h} = 5 · t² → t = {t} s; senkrechte Geschwindigkeit υy = 10 · {t} = {vy} m/s.", "Die waagerechte bleibt: υx = {v0} m/s.", "υ = √({v0}² + {vy}²) = {=sqrt(v0*v0+vy*vy):1} m/s."],
+        },
+      },
+      { // 5: çatıdan atılan kar topu yere 45° ile çarpıyor; yükseklik
+        vars: { v0: { values: [5, 10, 15, 20] }, t: "v0 / 10", h: "v0 * v0 / 20" },
+        answer: "h", unit: "m", decimals: 2,
+        distractors: ["v0 * v0 / 10", "v0 * v0 / 40", "v0 * v0 / 5", "v0 * v0 / 30", "3 * v0 * v0 / 20"],
+        text: T(
+          "Bir evin düz çatısının kenarından {v0} m/s hızla yatay olarak atılan bir kar topu, yere çarptığı anda hızı yatayla 45° açı yapacak biçimde düşüyor. Çatı yerden kaç m yüksektedir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A snowball is thrown horizontally at {v0} m/s from the edge of a flat roof and hits the ground with its velocity at 45° to the horizontal. How high is the roof above the ground, in metres? (Air resistance negligible, g = 10 m/s²)",
+          "Ein Schneeball wird vom Rand eines Flachdachs waagerecht mit {v0} m/s geworfen und trifft unter 45° zur Waagerechten auf den Boden. Wie hoch ist das Dach in Metern? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(300, 160);
+          s.add(f.poly([[20, 50], [70, 20], [120, 50]], "thin"), f.rect(26, 50, 88, 90, "thin"), f.ground(10, 290, 140), f.circle(124, 46, 5, "obj"));
+          s.add(f.path("M 126 46 Q 200 50 236 138", "dash"), f.arrow(236, 138, 256, 158, "acc"), f.line(236, 138, 280, 138, "thin"), f.text(262, 128, "45°", { size: 10 }), f.dimV(140, 50, 140, "?", false));
+          return s;
+        },
+        steps: {
+          tr: ["45° ile çarpma: hızın düşey bileşeni yatay bileşene eşittir, υy = {v0} m/s.", "υy = g · t → t = {v0} / 10 = {=t:1} s.", "h = 5 · t² = 5 · {=t:1}² = {=h:2} m (ya da h = υy² / 2g)."],
+          en: ["Impact at 45°: the vertical component equals the horizontal one, υy = {v0} m/s.", "υy = g · t → t = {v0} / 10 = {=t:1} s.", "h = 5 · t² = 5 · {=t:1}² = {=h:2} m (or h = υy² / 2g)."],
+          de: ["Aufprall unter 45°: senkrechte gleich waagerechte Komponente, υy = {v0} m/s.", "υy = g · t → t = {v0} / 10 = {=t:1} s.", "h = 5 · t² = 5 · {=t:1}² = {=h:2} m (oder h = υy² / 2g)."],
+        },
+      },
+    ],
+
   });
 
   add({
     id: "fiz11-dusey-atis", topic: "atis", grade: 11, level: 1,
     vars: { v0: { values: [10, 15, 20, 25, 30, 40] } },
-    answer: "2 * v0 / 10", unit: "s",
+    answer: "2 * v0 / 10", unit: "s", decimals: 1,
     distractors: ["v0 / 10", "v0 / 20", "v0 * v0 / 20", "4 * v0 / 10"],
     text: T(
       "Yerden düşey yukarı doğru {v0} m/s hızla atılan bir top kaç saniye sonra yere geri düşer? (Hava direnci önemsiz, g = 10 m/s²)",
       "A ball is thrown vertically upwards from the ground at {v0} m/s. After how many seconds does it land again? (Air resistance negligible, g = 10 m/s²)",
       "Ein Ball wird vom Boden mit {v0} m/s senkrecht nach oben geworfen. Nach wie vielen Sekunden landet er wieder? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+    // Kurgular: düşey yukarı atış; uçuş süresi, en büyük yükseklik, balkondan atış, belli andaki hız ve gereken ilk hız.
+    scenarios: [
+      {}, // 1: yerden atılan top, yere dönüş süresi (ana şablon)
+      { // 2: süs havuzundaki fıskiye; suyun çıkabildiği yükseklik
+        vars: { v0: { values: [4, 5, 6, 8, 10, 12] } },
+        answer: "v0 * v0 / 20", unit: "m", decimals: 2,
+        distractors: ["v0 * v0 / 10", "v0 / 10", "v0 * v0 / 40", "v0 * v0 / 30", "2 * v0"],
+        text: T(
+          "Bir süs havuzundaki fıskiyeden su, düşey yukarı doğru {v0} m/s hızla çıkıyor. Su, fıskiyenin ağzından en fazla kaç m yükseğe çıkar? (Hava direnci önemsiz, g = 10 m/s²)",
+          "Water leaves a fountain nozzle vertically upwards at {v0} m/s. What is the greatest height above the nozzle the water reaches, in metres? (Air resistance negligible, g = 10 m/s²)",
+          "Aus einer Springbrunnendüse tritt Wasser mit {v0} m/s senkrecht nach oben aus. Wie hoch über der Düse steigt es höchstens, in Metern? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(240, 170);
+          s.add(f.vessel(50, 120, 140, 40, 26), f.rect(112, 106, 16, 14, "obj"), f.path("M 120 104 L 120 30", "dash"), f.dot(120, 30, 3), f.arrow(140, 100, 140, 70, "acc"), f.text(148, 88, f.$("v0") + " m/s", { cls: "mut", size: 10, a: "start" }), f.dimV(80, 30, 104, "?", true));
+          return s;
+        },
+        steps: {
+          tr: ["Tepe noktasında hız sıfırdır: 0 = υ₀² − 2·g·h.", "h = υ₀² / 2g = {v0}² / 20.", "h = {=v0*v0/20:2} m."],
+          en: ["At the top the velocity is zero: 0 = υ₀² − 2·g·h.", "h = υ₀² / 2g = {v0}² / 20.", "h = {=v0*v0/20:2} m."],
+          de: ["Im höchsten Punkt ist die Geschwindigkeit null: 0 = υ₀² − 2·g·h.", "h = υ₀² / 2g = {v0}² / 20.", "h = {=v0*v0/20:2} m."],
+        },
+      },
+      { // 3: balkondan yukarı atılan anahtar, yere düşme süresi
+        vars: { v0: { values: [5, 10, 15, 20] }, t: { values: [2, 3, 4, 5] }, h: "5 * t * t - v0 * t" },
+        where: ["h > 0", "h <= 60", "t != 2 * v0 / 10"],
+        answer: "t", unit: "s",
+        distractors: ["2 * v0 / 10", "v0 / 10", "t - 1", "t + 1", "sqrt(h / 5)"],
+        decimals: 1,
+        text: T(
+          "Yerden {h} m yükseklikteki bir balkondan bir anahtarlık düşey yukarı doğru {v0} m/s hızla atılıyor; anahtarlık yakalanamıyor ve balkonun yanından geçerek yere düşüyor. Anahtarlık atıldıktan kaç saniye sonra yere çarpar? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A key ring is thrown vertically upwards at {v0} m/s from a balcony {h} m above the ground; nobody catches it and it falls past the balcony to the ground. How many seconds after the throw does it hit the ground? (Air resistance negligible, g = 10 m/s²)",
+          "Von einem {h} m hohen Balkon wird ein Schlüsselbund mit {v0} m/s senkrecht nach oben geworfen; er wird nicht gefangen und fällt am Balkon vorbei zu Boden. Nach wie vielen Sekunden trifft er auf? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(260, 180);
+          s.add(f.rect(20, 20, 80, 150, "thin"), f.line(100, 60, 140, 60, "ln thick"), f.line(140, 60, 140, 46), f.ground(10, 250, 170));
+          s.add(f.dot(150, 54, 4), f.arrow(150, 48, 150, 20, "acc"), f.text(158, 30, f.$("v0") + " m/s", { cls: "mut", size: 10, a: "start" }), f.dashed(160, 60, 160, 168), f.dimV(220, 60, 170, f.$("h") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Yukarı yön +, başlangıç balkon: y(t) = {v0}·t − 5·t². Yere çarpınca y = −{h}.", "5·t² − {v0}·t − {h} = 0.", "Pozitif kök: t = {t} s (kontrol: 5 · {=t*t} − {v0} · {t} = {h})."],
+          en: ["Upwards +, origin at the balcony: y(t) = {v0}·t − 5·t². At the ground y = −{h}.", "5·t² − {v0}·t − {h} = 0.", "Positive root: t = {t} s (check: 5 · {=t*t} − {v0} · {t} = {h})."],
+          de: ["Nach oben +, Ursprung am Balkon: y(t) = {v0}·t − 5·t². Am Boden y = −{h}.", "5·t² − {v0}·t − {h} = 0.", "Positive Lösung: t = {t} s (Probe: 5 · {=t*t} − {v0} · {t} = {h})."],
+        },
+      },
+      { // 4: hokkabazın topu; belli bir andaki hızın büyüklüğü (inişte)
+        vars: { v0: { values: [4, 5, 6, 8] }, t: { values: [0.8, 1, 1.2, 1.4] }, v: "10 * t - v0" },
+        where: ["v > 0", "10 * t < 2 * v0", "v != v0 / 2", "15 * t != 2 * v0"],
+        answer: "v", unit: "m/s", decimals: 1,
+        distractors: ["v0 + 10 * t", "10 * t", "v0", "v0 - 5 * t", "v0 / 2"],
+        text: T(
+          "Bir hokkabaz, elinden bir topu düşey yukarı doğru {v0} m/s hızla atıyor. Top atıldıktan {t} s sonra (henüz hokkabazın eline geri dönmemişken) hızının büyüklüğü kaç m/s'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A juggler throws a ball vertically upwards at {v0} m/s. What is the magnitude of the ball's velocity {t} s after the throw (before it is back in the juggler's hand), in m/s? (Air resistance negligible, g = 10 m/s²)",
+          "Ein Jongleur wirft einen Ball mit {v0} m/s senkrecht nach oben. Wie groß ist der Betrag der Geschwindigkeit {t} s nach dem Wurf (bevor der Ball zurück in der Hand ist), in m/s? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(220, 170);
+          s.add(f.insan(90, 160, ""), f.line(90, 132, 108, 118), f.circle(112, 112, 5, "obj"), f.dashed(112, 104, 112, 24), f.arrow(130, 100, 130, 70, "acc"), f.text(138, 88, f.$("v0") + " m/s", { cls: "mut", size: 10, a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["Yukarı yön +: υ(t) = υ₀ − g·t = {v0} − 10 · {t}.", "υ = {=v0-10*t:1} m/s; işaret negatif, yani top tepe noktasını geçmiş ve aşağı iniyor.", "Hızın büyüklüğü {=v:1} m/s."],
+          en: ["Upwards +: υ(t) = υ₀ − g·t = {v0} − 10 · {t}.", "υ = {=v0-10*t:1} m/s; negative, so the ball has passed the top and is coming down.", "The magnitude is {=v:1} m/s."],
+          de: ["Nach oben +: υ(t) = υ₀ − g·t = {v0} − 10 · {t}.", "υ = {=v0-10*t:1} m/s; negativ, der Ball ist am höchsten Punkt vorbei und fällt.", "Der Betrag ist {=v:1} m/s."],
+        },
+      },
+      { // 5: sudan dikey sıçrayan yunus; gereken çıkış hızı
+        vars: { v0: { values: [5, 6, 7, 8, 10] }, h: "v0 * v0 / 20" },
+        answer: "v0", unit: "m/s",
+        distractors: ["10 * h", "sqrt(10 * h)", "h / 2", "h * h", "sqrt(40 * h)"],
+        decimals: 1,
+        text: T(
+          "Bir yunus sudan düşey olarak sıçrıyor ve su yüzeyinden en fazla {=h:2} m yükseğe çıkıyor. Yunus sudan kaç m/s hızla çıkmıştır? (Yunusu nokta cisim kabul ediniz; hava direnci önemsiz, g = 10 m/s²)",
+          "A dolphin jumps vertically out of the water and rises at most {=h:2} m above the surface. At what speed did it leave the water, in m/s? (Treat the dolphin as a point; air resistance negligible, g = 10 m/s²)",
+          "Ein Delfin springt senkrecht aus dem Wasser und steigt höchstens {=h:2} m über die Oberfläche. Mit welcher Geschwindigkeit in m/s hat er das Wasser verlassen? (Als Massenpunkt betrachten; Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(240, 160);
+          s.add(f.su(10, 230, 130), f.path("M 112 70 q 14 22 0 56 q -14 -22 0 -56 z", "obj"), f.poly([[112, 124], [102, 136], [122, 136]], "obj"), f.poly([[118, 94], [128, 100], [118, 102]], "obj"), f.dashed(140, 40, 140, 128), f.dimV(170, 40, 130, f.n(v.h, 2) + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Tepe noktasında hız sıfırdır: υ₀² = 2·g·h.", "υ₀² = 2 · 10 · {=h:2} = {=v0*v0}.", "υ₀ = {v0} m/s."],
+          en: ["At the top the velocity is zero: υ₀² = 2·g·h.", "υ₀² = 2 · 10 · {=h:2} = {=v0*v0}.", "υ₀ = {v0} m/s."],
+          de: ["Im höchsten Punkt ist die Geschwindigkeit null: υ₀² = 2·g·h.", "υ₀² = 2 · 10 · {=h:2} = {=v0*v0}.", "υ₀ = {v0} m/s."],
+        },
+      },
+    ],
+
   });
 
   add({
@@ -103,6 +276,88 @@
       "Yerden, yatayla {ang}° açı yapacak biçimde {v0} m/s hızla atılan bir cisim en fazla kaç m yüksekliğe çıkar? (Hava direnci önemsiz) " + SINCOS.tr,
       "An object is launched from the ground at {v0} m/s at {ang}° above the horizontal. What is its maximum height in metres? (Air resistance negligible) " + SINCOS.en,
       "Ein Körper wird vom Boden mit {v0} m/s unter {ang}° zur Waagerechten abgeworfen. Welche maximale Höhe in Metern erreicht er? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+    // Kurgular: eğik atışta bileşenler; tepe noktasındaki hız, tepeye çıkış süresi, gereken ilk hız ve iki açının yükseklik farkı.
+    scenarios: [
+      {}, // 1: yerden eğik atılan cisim, en büyük yükseklik (ana şablon)
+      { // 2: futbolcunun uzun pası; tepe noktasındaki hız
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", v0: { values: [10, 15, 20, 25, 30] }, vx: "v0 * cs" },
+        answer: "vx", unit: "m/s",
+        distractors: ["0", "v0", "v0 * sn", "v0 / 2", "v0 * cs / 2"],
+        text: T(
+          "Bir futbolcu, yerdeki topa vurarak topu yatayla {ang}° açı yapacak biçimde {v0} m/s hızla havaya gönderiyor. Top yörüngesinin en yüksek noktasındayken hızının büyüklüğü kaç m/s'dir? (Hava direnci önemsiz) " + SINCOS.tr,
+          "A footballer kicks a ball off the ground at {v0} m/s at {ang}° above the horizontal. What is the ball's speed at the highest point of its path, in m/s? (Air resistance negligible) " + SINCOS.en,
+          "Ein Fußballer schießt den Ball vom Boden mit {v0} m/s unter {ang}° zur Waagerechten. Wie groß ist die Geschwindigkeit im höchsten Punkt der Bahn in m/s? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(320, 140);
+          s.add(f.ground(10, 310, 120), f.circle(40, 114, 6, "obj"), f.path("M 40 114 Q 160 -10 280 120", "dash"), f.arrow(40, 114, 80, 84, "acc"), f.text(92, 100, f.$("ang") + "°", { size: 10 }), f.dot(160, 52, 3), f.text(160, 40, "?", { cls: "b" }));
+          return s;
+        },
+        steps: {
+          tr: ["Yatay bileşen hareket boyunca sabittir: υx = υ₀ · cos{ang}° = {v0} · {cs} = {=vx} m/s.", "Tepe noktasında düşey bileşen sıfırdır.", "Tepedeki hız yalnız yatay bileşendir: {=vx} m/s (sıfır değildir)."],
+          en: ["The horizontal component is constant: υx = υ₀ · cos{ang}° = {v0} · {cs} = {=vx} m/s.", "At the top the vertical component is zero.", "The speed at the top is the horizontal component only: {=vx} m/s (not zero)."],
+          de: ["Die waagerechte Komponente bleibt konstant: υx = υ₀ · cos{ang}° = {v0} · {cs} = {=vx} m/s.", "Im höchsten Punkt ist die senkrechte Komponente null.", "Die Geschwindigkeit oben ist nur die waagerechte Komponente: {=vx} m/s (nicht null)."],
+        },
+      },
+      { // 3: golf topu; tepeye çıkış süresi
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", v0: { values: [20, 25, 30, 40, 50] }, vy: "v0 * sn" },
+        answer: "vy / 10", unit: "s", decimals: 1,
+        distractors: ["2 * vy / 10", "v0 / 10", "v0 * cs / 10", "vy / 20", "2 * v0 / 10"],
+        text: T(
+          "Bir golfçü, çimdeki topa vurarak topu yatayla {ang}° açıyla {v0} m/s hızla fırlatıyor. Top vurulduktan kaç saniye sonra yörüngesinin en yüksek noktasına ulaşır? (Hava direnci önemsiz) " + SINCOS.tr,
+          "A golfer hits a ball off the grass at {v0} m/s at {ang}° above the horizontal. How many seconds after the hit does the ball reach the top of its path? (Air resistance negligible) " + SINCOS.en,
+          "Ein Golfer schlägt den Ball vom Rasen mit {v0} m/s unter {ang}° zur Waagerechten. Nach wie vielen Sekunden erreicht der Ball den höchsten Punkt? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(320, 140);
+          s.add(f.ground(10, 310, 120), f.bayrak(290, 120), f.circle(30, 116, 4, "obj"), f.path("M 30 116 Q 150 -6 270 120", "dash"), f.arrow(30, 116, 64, 88, "acc"), f.text(76, 104, f.$("ang") + "°", { size: 10 }), f.dashed(150, 54, 150, 120));
+          return s;
+        },
+        steps: {
+          tr: ["Düşey bileşen: υy = {v0} · {sn} = {=vy} m/s.", "Tepe noktasında υy sıfırlanır: 0 = υy − g·t.", "t = {=vy} / 10 = {=vy/10:1} s."],
+          en: ["Vertical component: υy = {v0} · {sn} = {=vy} m/s.", "At the top υy becomes zero: 0 = υy − g·t.", "t = {=vy} / 10 = {=vy/10:1} s."],
+          de: ["Senkrechte Komponente: υy = {v0} · {sn} = {=vy} m/s.", "Im höchsten Punkt wird υy null: 0 = υy − g·t.", "t = {=vy} / 10 = {=vy/10:1} s."],
+        },
+      },
+      { // 4: eğik tutulan su tabancası; istenen tepe yüksekliği için ilk hız
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", v0: { values: [5, 10, 15, 20] }, h: "(v0 * sn) ^ 2 / 20" },
+        answer: "v0", unit: "m/s",
+        distractors: ["sqrt(20 * h)", "v0 * sn", "v0 * cs", "2 * v0", "sqrt(10 * h)"],
+        decimals: 1,
+        text: T(
+          "Bir çocuk, su tabancasını yatayla {ang}° açı yapacak biçimde tutuyor; su, tabancanın ağzından en fazla {=h:2} m yükseğe çıkıyor. Suyun tabancadan çıkış hızı kaç m/s'dir? (Hava direnci önemsiz) " + SINCOS.tr,
+          "A child holds a water pistol at {ang}° above the horizontal; the water rises at most {=h:2} m above the nozzle. At what speed does the water leave the pistol, in m/s? (Air resistance negligible) " + SINCOS.en,
+          "Ein Kind hält eine Wasserpistole unter {ang}° zur Waagerechten; das Wasser steigt höchstens {=h:2} m über die Düse. Mit welcher Geschwindigkeit in m/s tritt es aus? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(320, 150);
+          s.add(f.ground(10, 310, 140), f.insan(40, 140, ""), f.line(40, 112, 62, 98, "ln thick"), f.path("M 62 98 Q 160 0 270 130", "dash"), f.dashed(62, 98, 290, 98), f.dimV(166, 49, 98, f.n(v.h, 2) + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Tepe yüksekliğini düşey bileşen belirler: h = υy² / 2g → υy = √(20 · {=h:2}) = {=v0*sn} m/s.", "υy = υ₀ · sin{ang}° → υ₀ = {=v0*sn} / {sn}.", "υ₀ = {v0} m/s."],
+          en: ["The vertical component sets the height: h = υy² / 2g → υy = √(20 · {=h:2}) = {=v0*sn} m/s.", "υy = υ₀ · sin{ang}° → υ₀ = {=v0*sn} / {sn}.", "υ₀ = {v0} m/s."],
+          de: ["Die senkrechte Komponente bestimmt die Höhe: h = υy² / 2g → υy = √(20 · {=h:2}) = {=v0*sn} m/s.", "υy = υ₀ · sin{ang}° → υ₀ = {=v0*sn} / {sn}.", "υ₀ = {v0} m/s."],
+        },
+      },
+      { // 5: fıskiyenin iki farklı açılı jeti; tepe yükseklikleri farkı
+        vars: { v0: { values: [5, 10, 15, 20] }, h1: "(v0 * 0.6) ^ 2 / 20", h2: "(v0 * 0.8) ^ 2 / 20" },
+        answer: "h2 - h1", unit: "m", decimals: 2,
+        distractors: ["h2", "h1", "h2 + h1", "v0 * v0 / 20", "(h2 - h1) / 2"],
+        text: T(
+          "Bir fıskiyenin iki ağzından su, aynı {v0} m/s hızla ama biri yatayla 37°, diğeri 53° açı yapacak biçimde çıkıyor. İki su jetinin çıkabildiği en büyük yükseklikler arasındaki fark kaç m'dir? (Hava direnci önemsiz) " + SINCOS.tr,
+          "Water leaves two nozzles of a fountain at the same speed of {v0} m/s, one at 37° and the other at 53° above the horizontal. What is the difference between the maximum heights of the two jets, in metres? (Air resistance negligible) " + SINCOS.en,
+          "Aus zwei Düsen eines Springbrunnens tritt Wasser mit gleicher Geschwindigkeit {v0} m/s aus, unter 37° bzw. 53° zur Waagerechten. Wie groß ist der Unterschied der maximalen Höhen der beiden Strahlen in Metern? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(320, 150);
+          s.add(f.ground(10, 310, 130), f.rect(140, 118, 40, 12, "obj"), f.path("M 160 118 Q 230 10 300 130", "dash"), f.path("M 160 118 Q 250 50 310 110", "ln"), f.text(240, 40, "53°", { size: 10 }), f.text(276, 82, "37°", { size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["h = (υ₀ · sin α)² / 2g.", "53° için: ({v0} · 0,8)² / 20 = {=h2:2} m; 37° için: ({v0} · 0,6)² / 20 = {=h1:2} m.", "Fark: {=h2:2} − {=h1:2} = {=h2-h1:2} m."],
+          en: ["h = (υ₀ · sin α)² / 2g.", "For 53°: ({v0} · 0.8)² / 20 = {=h2:2} m; for 37°: ({v0} · 0.6)² / 20 = {=h1:2} m.", "Difference: {=h2:2} − {=h1:2} = {=h2-h1:2} m."],
+          de: ["h = (υ₀ · sin α)² / 2g.", "Für 53°: ({v0} · 0,8)² / 20 = {=h2:2} m; für 37°: ({v0} · 0,6)² / 20 = {=h1:2} m.", "Differenz: {=h2:2} − {=h1:2} = {=h2-h1:2} m."],
+        },
+      },
+    ],
+
   });
 
   add({
@@ -114,6 +369,89 @@
       "Yatay zeminden, yatayla {ang}° açı yapacak biçimde {v0} m/s hızla atılan bir cisim, atıldığı noktadan kaç m uzağa düşer? (Hava direnci önemsiz) " + SINCOS.tr,
       "An object is launched from level ground at {v0} m/s at {ang}° above the horizontal. How far from the launch point does it land, in metres? (Air resistance negligible) " + SINCOS.en,
       "Ein Körper wird vom ebenen Boden mit {v0} m/s unter {ang}° zur Waagerechten abgeworfen. In welcher Entfernung in Metern landet er? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+    // Kurgular: düz zeminde eğik atış; uçuş süresi, menzilden ilk hız, tepe anındaki yatay uzaklık ve belli andaki yükseklik.
+    scenarios: [
+      {}, // 1: menzil (ana şablon)
+      { // 2: gülle atıcı (düz zemin modeli); uçuş süresi
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", v0: { values: [10, 15, 20, 25] }, vy: "v0 * sn" },
+        answer: "2 * vy / 10", unit: "s", decimals: 1,
+        distractors: ["vy / 10", "2 * v0 / 10", "2 * v0 * cs / 10", "v0 / 10", "4 * vy / 10"],
+        text: T(
+          "Bir sporcu, zemin hizasından bıraktığı kabul edilen bir külçeyi yatayla {ang}° açıyla {v0} m/s hızla fırlatıyor. Külçe atıldıktan kaç saniye sonra yere düşer? (Hava direnci önemsiz) " + SINCOS.tr,
+          "An athlete throws a weight, assumed to be released at ground level, at {v0} m/s at {ang}° above the horizontal. How many seconds after the throw does it land? (Air resistance negligible) " + SINCOS.en,
+          "Eine Sportlerin wirft eine Kugel, die als in Bodenhöhe abgeworfen gilt, mit {v0} m/s unter {ang}° zur Waagerechten. Nach wie vielen Sekunden landet sie? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(320, 140);
+          s.add(f.ground(10, 310, 120), f.kosucu(30, 120, ""), f.circle(42, 112, 6, "obj"), f.path("M 42 112 Q 160 -6 280 120", "dash"), f.arrow(42, 112, 76, 86, "acc"), f.text(88, 102, f.$("ang") + "°", { size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Düşey bileşen: υy = {v0} · {sn} = {=vy} m/s.", "Çıkış süresi υy / g = {=vy/10:1} s; düz zeminde iniş süresi de aynıdır.", "Uçuş süresi: 2 · {=vy/10:1} = {=2*vy/10:1} s."],
+          en: ["Vertical component: υy = {v0} · {sn} = {=vy} m/s.", "Rise time υy / g = {=vy/10:1} s; on level ground the fall takes the same time.", "Flight time: 2 · {=vy/10:1} = {=2*vy/10:1} s."],
+          de: ["Senkrechte Komponente: υy = {v0} · {sn} = {=vy} m/s.", "Steigzeit υy / g = {=vy/10:1} s; auf ebenem Boden ist die Fallzeit gleich.", "Flugzeit: 2 · {=vy/10:1} = {=2*vy/10:1} s."],
+        },
+      },
+      { // 3: kale vuruşu (yerde düşen top); menzilden ilk hız
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", v0: { values: [10, 15, 20, 25, 30] }, R: "2 * v0 * v0 * sn * cs / 10" },
+        answer: "v0", unit: "m/s",
+        distractors: ["sqrt(10 * R)", "R / 2", "sqrt(5 * R)", "R / (2 * cs)", "2 * v0"],
+        decimals: 1,
+        text: T(
+          "Bir kaleci, yerdeki topa vurarak topu yatayla {ang}° açıyla gönderiyor; top {R} m ötede yere düşüyor. Top kaç m/s hızla vurulmuştur? (Zemin düz; hava direnci önemsiz) " + SINCOS.tr,
+          "A goalkeeper kicks a ball off the ground at {ang}° above the horizontal; it lands {R} m away. At what speed was it kicked, in m/s? (Level ground; air resistance negligible) " + SINCOS.en,
+          "Ein Torwart schießt den Ball vom Boden unter {ang}° zur Waagerechten; er landet {R} m entfernt. Mit welcher Geschwindigkeit in m/s wurde er geschossen? (Ebener Boden; Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(320, 150);
+          s.add(f.ground(10, 310, 120), f.circle(30, 114, 6, "obj"), f.path("M 30 114 Q 155 -6 280 120", "dash"), f.text(70, 104, f.$("ang") + "°", { size: 10 }), f.dimH(30, 280, 138, f.$("R") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Menzil: R = 2 · υ₀² · sin α · cos α / g = υ₀² · 2 · {sn} · {cs} / 10 = υ₀² · {=2*sn*cs/10:3}.", "υ₀² = {R} / {=2*sn*cs/10:3} = {=v0*v0}.", "υ₀ = {v0} m/s."],
+          en: ["Range: R = 2 · υ₀² · sin α · cos α / g = υ₀² · 2 · {sn} · {cs} / 10 = υ₀² · {=2*sn*cs/10:3}.", "υ₀² = {R} / {=2*sn*cs/10:3} = {=v0*v0}.", "υ₀ = {v0} m/s."],
+          de: ["Wurfweite: R = 2 · υ₀² · sin α · cos α / g = υ₀² · 2 · {sn} · {cs} / 10 = υ₀² · {=2*sn*cs/10:3}.", "υ₀² = {R} / {=2*sn*cs/10:3} = {=v0*v0}.", "υ₀ = {v0} m/s."],
+        },
+      },
+      { // 4: sıçrayan kurbağa; tepe noktasındayken yatay uzaklık
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", v0: { values: [2, 2.5, 3, 4, 5] }, vx: "v0 * cs", vy: "v0 * sn" },
+        answer: "vx * vy / 10", unit: "m", decimals: 2,
+        distractors: ["2 * vx * vy / 10", "vy * vy / 20", "v0 * v0 / 20", "vx * vx / 10", "vx * vy / 20"],
+        text: T(
+          "Bir kurbağa düz zeminde yatayla {ang}° açıyla {v0} m/s hızla sıçrıyor. Kurbağa sıçramasının en yüksek noktasındayken sıçradığı noktadan yatayda kaç m uzaktadır? (Kurbağayı nokta cisim kabul ediniz; hava direnci önemsiz) " + SINCOS.tr,
+          "A frog jumps on level ground at {v0} m/s at {ang}° above the horizontal. When it is at the highest point of the jump, how far horizontally is it from the take-off point, in metres? (Treat the frog as a point; air resistance negligible) " + SINCOS.en,
+          "Ein Frosch springt auf ebenem Boden mit {v0} m/s unter {ang}° zur Waagerechten. Wie weit (waagerecht) ist er im höchsten Punkt vom Absprungpunkt entfernt, in Metern? (Als Massenpunkt betrachten; Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(300, 156);
+          s.add(f.ground(10, 290, 120), f.path("M 30 118 q 6 -14 18 -6 q 4 -6 8 0 l 4 6 z", "obj"), f.path("M 44 112 Q 150 -4 256 120", "dash"), f.dot(150, 54, 3), f.dashed(150, 54, 150, 120), f.dimH(44, 150, 142, "?", false));
+          return s;
+        },
+        steps: {
+          tr: ["Bileşenler: υx = {v0} · {cs} = {=vx:2} m/s, υy = {v0} · {sn} = {=vy:2} m/s.", "Tepeye çıkış süresi: t = υy / g = {=vy/10:3} s.", "Yatay uzaklık: x = υx · t = {=vx:2} · {=vy/10:3} = {=vx*vy/10:2} m (menzilin yarısı)."],
+          en: ["Components: υx = {v0} · {cs} = {=vx:2} m/s, υy = {v0} · {sn} = {=vy:2} m/s.", "Time to the top: t = υy / g = {=vy/10:3} s.", "Horizontal distance: x = υx · t = {=vx:2} · {=vy/10:3} = {=vx*vy/10:2} m (half the range)."],
+          de: ["Komponenten: υx = {v0} · {cs} = {=vx:2} m/s, υy = {v0} · {sn} = {=vy:2} m/s.", "Steigzeit: t = υy / g = {=vy/10:3} s.", "Waagerechter Abstand: x = υx · t = {=vx:2} · {=vy/10:3} = {=vx*vy/10:2} m (halbe Wurfweite)."],
+        },
+      },
+      { // 5: oyuncak roketatar; belli bir andaki yükseklik
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", v0: { values: [20, 25, 30, 40, 50] }, t: { values: [1, 2, 3] }, vy: "v0 * sn", y: "vy * t - 5 * t * t" },
+        where: ["y > 0", "t != vy / 10", "y != v0 * cs * t", "y != vy * vy / 20"],
+        answer: "y", unit: "m", decimals: 2,
+        distractors: ["vy * t", "vy * t + 5 * t * t", "v0 * t - 5 * t * t", "vy * vy / 20", "v0 * cs * t"],
+        text: T(
+          "Bir oyuncak fırlatıcı, köpük bir topu yerden yatayla {ang}° açıyla {v0} m/s hızla fırlatıyor. Top fırlatıldıktan {t} s sonra yerden kaç m yüksektedir? (Hava direnci önemsiz) " + SINCOS.tr,
+          "A toy launcher fires a foam ball from the ground at {v0} m/s at {ang}° above the horizontal. How high above the ground is the ball {t} s after launch, in metres? (Air resistance negligible) " + SINCOS.en,
+          "Ein Spielzeugwerfer schießt einen Schaumstoffball vom Boden mit {v0} m/s unter {ang}° zur Waagerechten. Wie hoch über dem Boden ist der Ball {t} s nach dem Abschuss, in Metern? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(320, 140);
+          s.add(f.ground(10, 310, 120), f.poly([[20, 120], [50, 120], [56, 104], [40, 100]], "obj"), f.path("M 50 104 Q 165 -10 290 120", "dash"), f.arrow(50, 104, 80, 80, "acc"), f.text(92, 96, f.$("ang") + "°", { size: 10 }), f.dot(120, 50, 3), f.text(130, 46, "t = " + f.$("t") + " s", { cls: "mut", size: 10, a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["Düşey bileşen: υy = {v0} · {sn} = {=vy} m/s.", "Düşeyde: y = υy · t − ½ · g · t² = {=vy} · {t} − 5 · {t}².", "y = {=vy*t} − {=5*t*t} = {y} m."],
+          en: ["Vertical component: υy = {v0} · {sn} = {=vy} m/s.", "Vertically: y = υy · t − ½ · g · t² = {=vy} · {t} − 5 · {t}².", "y = {=vy*t} − {=5*t*t} = {y} m."],
+          de: ["Senkrechte Komponente: υy = {v0} · {sn} = {=vy} m/s.", "Senkrecht: y = υy · t − ½ · g · t² = {=vy} · {t} − 5 · {t}².", "y = {=vy*t} − {=5*t*t} = {y} m."],
+        },
+      },
+    ],
+
   });
 
   add({

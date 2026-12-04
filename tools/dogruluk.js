@@ -16,6 +16,19 @@
 const G = 10;
 const SIN = { 30: 0.5, 37: 0.6, 53: 0.8, 60: Math.sqrt(3) / 2, 90: 1 };
 const COS = { 30: Math.sqrt(3) / 2, 37: 0.8, 53: 0.6, 60: 0.5, 90: 0 };
+// Atış yörüngesi sayısal (g = G, yukarı +): y0 yüksekliğinden (vx, vy0) ile; y = 0'a inişte durur.
+// Dönüş: t, x, vx, vy (iniş anı), ymax/ttop/xtop (tepe). Son adım tam yere kadar kısaltılır.
+function PROJ(vx, vy0, y0) {
+  const dt = 1e-4; let t = 0, x = 0, y = y0, vy = vy0, ymax = y0, ttop = 0, xtop = 0;
+  for (let i = 0; i < 1e8; i++) {
+    let st = dt;
+    if (vy > 0 && vy - G * st < 0) st = vy / G; // tepeye tam varış
+    const yn = y + vy * st - 0.5 * G * st * st;
+    if (yn <= 0 && (t > 0 || vy0 <= 0)) { st = (vy + Math.sqrt(vy * vy + 2 * G * y)) / G; t += st; x += vx * st; vy -= G * st; return { t, x, vx, vy, ymax, ttop, xtop }; }
+    y = yn; vy -= G * st; x += vx * st; t += st;
+    if (y > ymax) { ymax = y; ttop = t; xtop = x; }
+  }
+}
 
 // Bağımsız çözümler: şablon kimliği → (değişkenler) → beklenen cevap.
 // Yazılı şablonlarda { parts: { madde no: fonksiyon } }.
@@ -110,10 +123,39 @@ const SOLVERS = {
   "fiz11-egik-duzlem": (s) => G * (SIN[s.ang] - s.k * COS[s.ang]),
   "fiz11-atwood": (s) => ((s.m1 - s.m2) * G) / (s.m1 + s.m2),
   // --- atışlar ---
-  "fiz11-yatay-atis": (s) => s.v0 * Math.sqrt((2 * s.h) / G),
-  "fiz11-dusey-atis": (s) => (2 * s.v0) / G,
-  "fiz11-egik-atis-hmax": (s) => (s.v0 * SIN[s.ang]) ** 2 / (2 * G),
-  "fiz11-egik-atis-menzil": (s) => (2 * (s.v0 * SIN[s.ang]) / G) * s.v0 * COS[s.ang],
+  "fiz11-yatay-atis": (s) => {
+    // yörünge sayısal: PROJ(vx, vy0, y0) yere (y = 0) iniş anını, konumu ve hızı verir
+    const k = s.kurgu || 1;
+    if (k === 2) return s.x / PROJ(1, 0, s.h).t;
+    if (k === 3) { const t = s.d / s.v0; return 0.5 * G * t * t; }
+    if (k === 4) { const r = PROJ(s.v0, 0, s.h); return Math.hypot(r.vx, r.vy); }
+    if (k === 5) { let lo = 0, hi = 1e3; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2, r = PROJ(s.v0, 0, m); if (Math.abs(r.vy) < s.v0) lo = m; else hi = m; } return (lo + hi) / 2; }
+    return PROJ(s.v0, 0, s.h).x;
+  },
+  "fiz11-dusey-atis": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return PROJ(0, s.v0, 0, true).ymax;
+    if (k === 3) return PROJ(0, s.v0, s.h).t;
+    if (k === 4) return Math.abs(s.v0 - G * s.t);
+    if (k === 5) { let lo = 0, hi = 100; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (PROJ(0, m, 0, true).ymax < s.h) lo = m; else hi = m; } return (lo + hi) / 2; }
+    return PROJ(0, s.v0, 0).t;
+  },
+  "fiz11-egik-atis-hmax": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return s.v0 * COS[s.ang];
+    if (k === 3) return PROJ(s.v0 * COS[s.ang], s.v0 * SIN[s.ang], 0, true).ttop;
+    if (k === 4) { let lo = 0, hi = 200; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (PROJ(0, m * SIN[s.ang], 0, true).ymax < s.h) lo = m; else hi = m; } return (lo + hi) / 2; }
+    if (k === 5) return PROJ(0, s.v0 * SIN[53], 0, true).ymax - PROJ(0, s.v0 * SIN[37], 0, true).ymax;
+    return PROJ(0, s.v0 * SIN[s.ang], 0, true).ymax;
+  },
+  "fiz11-egik-atis-menzil": (s) => {
+    const k = s.kurgu || 1, vx = s.v0 * COS[s.ang], vy = s.v0 * SIN[s.ang];
+    if (k === 2) return PROJ(vx, vy, 0).t;
+    if (k === 3) { let lo = 0, hi = 200; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (PROJ(m * COS[s.ang], m * SIN[s.ang], 0).x < s.R) lo = m; else hi = m; } return (lo + hi) / 2; }
+    if (k === 4) return PROJ(vx, vy, 0, true).xtop;
+    if (k === 5) return vy * s.t - 0.5 * G * s.t * s.t;
+    return PROJ(vx, vy, 0).x;
+  },
   // --- çembersel ---
   "fiz12-cembersel-kuvvet": (s) => (s.m * s.v * s.v) / s.r,
   "fiz12-cembersel-ivme": (s) => (2 * 3 * s.r / s.T) ** 2 / s.r,
@@ -170,8 +212,11 @@ const SOLVERS = {
   "fiz11-egik-atis-tepeden": (s) => {
     // yerden yüksekliği H olan noktadan atış: H + vy·t − 5t² = 0 denkleminin pozitif kökü
     const vy = s.v0 * SIN[s.ang], vx = s.v0 * COS[s.ang];
-    const t = (vy + Math.sqrt(vy * vy + 2 * G * s.H)) / G;
-    return vx * t;
+    const r = PROJ(vx, vy, s.H), k = s.kurgu || 1;
+    if (k === 3) return r.t;
+    if (k === 4) return Math.abs(r.vy);
+    if (k === 5) return PROJ(vx, vy, s.H).ymax;
+    return r.x;
   },
   "fiz11-serbest-dusme-nsaniye": (s) => {
     // düşülen yol sayısal ilerletme ile (yarım adım düzeltmeli); kurguya göre g ve istenen büyüklük
@@ -193,9 +238,29 @@ const SOLVERS = {
     if (k === 5) { let lo = 0, hi = 1e3; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (y(m + s.d) - y(m) < s.x) lo = m; else hi = m; } return (lo + hi) / 2; }
     return y(s.t + s.d) - y(s.t);
   },
-  "fiz11-asagi-atis-hiz": (s) => Math.sqrt(s.v0 * s.v0 + 2 * G * s.h),
-  "fiz11-yatay-atis-carpma": (s) => Math.hypot(s.v0, G * Math.sqrt((2 * s.h) / G)),
-  "fiz11-egik-atis-tepe-hiz": (s) => s.v0 * COS[s.ang],
+  "fiz11-asagi-atis-hiz": (s) => {
+    // aşağı (−) atış PROJ ile: yukarı + olduğundan ilk hız −v0
+    const k = s.kurgu || 1;
+    if (k === 2) return s.v0 * s.t + 0.5 * G * s.t * s.t;
+    if (k === 3) return PROJ(0, -s.v0, s.h).t;
+    if (k === 4) return PROJ(0, s.v0, s.h).t - PROJ(0, -s.v0, s.h).t;
+    if (k === 5) return s.h / PROJ(0, -s.v0, s.h).t;
+    return Math.abs(PROJ(0, -s.v0, s.h).vy);
+  },
+  "fiz11-yatay-atis-carpma": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 3) { const r = PROJ(s.v0, 0, s.h); return -r.vy / r.vx; }
+    if (k === 4) { let lo = 0, hi = 500; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2, r = PROJ(m, 0, s.h); if (Math.hypot(r.vx, r.vy) < s.vc) lo = m; else hi = m; } return (lo + hi) / 2; }
+    if (k === 5) return Math.hypot(s.v0, G * s.t1);
+    const r = PROJ(s.v0, 0, s.h); return Math.hypot(r.vx, r.vy);
+  },
+  "fiz11-egik-atis-tepe-hiz": (s) => {
+    const k = s.kurgu || 1, vx = s.v0 * COS[s.ang], vy = s.v0 * SIN[s.ang];
+    if (k === 3) return (vx * vx) / (s.v0 * s.v0);
+    if (k === 4) return s.vt / COS[s.ang];
+    if (k === 5) return Math.hypot(vx, vy - G * s.t);
+    return vx;
+  },
   "fiz11-cembersel-cizgisel-hiz": (s) => (2 * 3 * s.r) / (s.t / s.n),
   "fiz11-cembersel-viraj": (s) => Math.sqrt(s.mu * G * s.r),
   "fiz11-cembersel-dusey-ip": (s) => (s.top ? (s.m * s.v * s.v) / s.r - s.m * G : (s.m * s.v * s.v) / s.r + s.m * G),
