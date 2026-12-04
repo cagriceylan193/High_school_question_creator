@@ -34,6 +34,22 @@
       "Four people simultaneously apply horizontal forces along the same line to a hand truck standing in a straight, level corridor, as in the figure. The magnitudes and directions of the forces are shown. Taking the right as positive (+), what is the resultant of these four forces on the truck, in N? (Give its direction by the sign.)",
       "Vier Personen üben gleichzeitig waagerechte Kräfte entlang derselben Geraden auf einen Transportwagen in einem geraden, ebenen Flur aus (siehe Abbildung). Beträge und Richtungen der Kräfte sind eingezeichnet. Rechts ist positiv (+). Wie groß ist die resultierende Kraft dieser vier Kräfte auf den Wagen in N? (Richtung durch das Vorzeichen.)",
     ),
+    // Kurgular: taşıma arabası, buzda kızak, sal, manevra vagonu, sahnede dekor platformu
+    scenarios: [
+      {},
+      { text: T("Donmuş bir gölde duran bir yük kızağına dört kişi aynı anda, şekildeki gibi yatay ve aynı doğrultuda kuvvet uyguluyor; bazıları iterek, bazıları iple çekerek. Sağ yön (+) kabul edildiğine göre bu dört kuvvetin bileşkesi kaç N'dur? (Yönünü işaretiyle belirtiniz.)",
+        "Four people simultaneously apply horizontal forces along one line to a cargo sledge standing on a frozen lake, as in the figure, some pushing and some pulling with ropes. Taking the right as positive (+), what is the resultant of these four forces, in N? (Give its direction by the sign.)",
+        "Vier Personen üben gleichzeitig waagerechte Kräfte entlang einer Geraden auf einen Lastschlitten auf einem zugefrorenen See aus, wie abgebildet, manche schiebend, manche mit Seilen ziehend. Rechts ist positiv (+). Wie groß ist die Resultierende dieser vier Kräfte in N? (Richtung durch das Vorzeichen.)") },
+      { text: T("Durgun bir derede yüzen bir sala aynı doğrultuda dört yatay kuvvet etki ediyor: iki kürekçinin kuvvetleri, rüzgârın kuvveti ve kıyıdan bir ipin çekme kuvveti. Kuvvetlerin büyüklükleri ve yönleri şekilde gösterilmiştir. Sağ yön (+) kabul edildiğine göre bu dört kuvvetin bileşkesi kaç N'dur? (Yönünü işaretiyle belirtiniz.)",
+        "Four horizontal forces along one line act on a raft floating on a calm stream: the forces of two paddlers, the wind and a rope pulled from the bank. The figure shows their magnitudes and directions. Taking the right as positive (+), what is the resultant of these four forces, in N? (Give its direction by the sign.)",
+        "Auf ein Floß in einem ruhigen Bach wirken vier waagerechte Kräfte entlang einer Geraden: zwei Paddler, der Wind und ein Seil vom Ufer. Die Abbildung zeigt Beträge und Richtungen. Rechts ist positiv (+). Wie groß ist die Resultierende dieser vier Kräfte in N? (Richtung durch das Vorzeichen.)") },
+      { text: T("Bir istasyonda raylar üzerinde duran boş bir yük vagonunu dört işçi aynı anda, raylar doğrultusunda iterek ya da çekerek hareket ettirmeye çalışıyor. Kuvvetler şekilde gösterilmiştir. Sağ yön (+) kabul edildiğine göre bu dört kuvvetin bileşkesi kaç N'dur? (Yönünü işaretiyle belirtiniz.)",
+        "At a station, four workers try to move an empty goods wagon standing on the rails by pushing or pulling it along the rails at the same time. The forces are shown in the figure. Taking the right as positive (+), what is the resultant of these four forces, in N? (Give its direction by the sign.)",
+        "In einem Bahnhof versuchen vier Arbeiter, einen leeren Güterwagen auf den Schienen gleichzeitig entlang der Schienen schiebend oder ziehend zu bewegen. Die Kräfte sind eingezeichnet. Rechts ist positiv (+). Wie groß ist die Resultierende dieser vier Kräfte in N? (Richtung durch das Vorzeichen.)") },
+      { text: T("Bir tiyatro sahnesinde tekerlekli bir dekor platformu, perde arasında dört sahne görevlisi tarafından aynı anda yatay ve aynı doğrultuda itilip çekiliyor. Kuvvetler şekilde gösterilmiştir. Sağ yön (+) kabul edildiğine göre bu dört kuvvetin bileşkesi kaç N'dur? (Yönünü işaretiyle belirtiniz.)",
+        "On a theatre stage, a wheeled set platform is pushed and pulled horizontally along one line by four stagehands at the same time during the interval. The forces are shown in the figure. Taking the right as positive (+), what is the resultant of these four forces, in N? (Give its direction by the sign.)",
+        "Auf einer Theaterbühne wird in der Pause eine fahrbare Kulissenplattform von vier Bühnenarbeitern gleichzeitig waagerecht entlang einer Geraden geschoben und gezogen. Die Kräfte sind eingezeichnet. Rechts ist positiv (+). Wie groß ist die Resultierende dieser vier Kräfte in N? (Richtung durch das Vorzeichen.)") },
+    ],
     figure: (v, f) => {
       const s = f.svg(330, 170);
       const cx = 165, y0 = 110, half = 28, k = 1.15;
@@ -65,9 +81,9 @@
       x3: "if(s3, R90, F1 + F2)",
     },
     statements: [
-      { text: T("Halatlar arasındaki açı uygun seçilerek gemiye etki eden bileşke kuvvet {x1} kN yapılabilir.",
-        "By choosing a suitable angle between the ropes, the resultant force on the ship can be made {x1} kN.",
-        "Durch einen passenden Winkel zwischen den Seilen kann die resultierende Kraft auf das Schiff {x1} kN betragen."), truth: "x1 >= F2 - F1 and x1 <= F1 + F2" },
+      { text: T("Halatlar arasındaki açı uygun seçilerek bileşke kuvvet {x1} kN yapılabilir.",
+        "By choosing a suitable angle between the ropes, the resultant force can be made {x1} kN.",
+        "Durch einen passenden Winkel zwischen den Seilen kann die resultierende Kraft {x1} kN betragen."), truth: "x1 >= F2 - F1 and x1 <= F1 + F2" },
       { text: T("Halatlar arasındaki açı 0° ile 180° arasında büyütüldükçe bileşke kuvvetin büyüklüğü {if:s2|azalır|artar}.",
         "As the angle between the ropes is increased between 0° and 180°, the magnitude of the resultant {if:s2|decreases|increases}.",
         "Wird der Winkel zwischen den Seilen zwischen 0° und 180° vergrößert, so {if:s2|nimmt der Betrag der Resultierenden ab|nimmt der Betrag der Resultierenden zu}."), truth: "s2 == 1" },
@@ -81,9 +97,25 @@
       "A ship coming into port is pulled horizontally at one point by two tugboats with two ropes. The tugs pull with forces of magnitude F<sub>1</sub> = {F1} kN and F<sub>2</sub> = {F2} kN, and the captains can change the angle θ between the ropes. Accordingly,",
       "Ein Schiff, das in den Hafen einläuft, wird an einem Punkt von zwei Schleppern mit zwei Seilen waagerecht gezogen. Die Schlepper ziehen mit F<sub>1</sub> = {F1} kN und F<sub>2</sub> = {F2} kN, und die Kapitäne können den Winkel θ zwischen den Seilen ändern. Demnach:",
     ),
+    // Kurgular: gemi ve römorkörler, çamura saplanan kamyon, kanal mavnası, devrilmiş ağaç gövdesi, yüzer iskele
+    scenarios: [
+      {},
+      { text: T("Çamura saplanan bir kamyon, aynı noktaya bağlanmış iki halatla iki traktör tarafından yatay olarak çekiliyor. Traktörlerin uyguladığı kuvvetlerin büyüklükleri F<sub>1</sub> = {F1} kN ve F<sub>2</sub> = {F2} kN'dur; sürücüler halatlar arasındaki θ açısını değiştirebiliyor. Buna göre,",
+        "A lorry stuck in mud is pulled horizontally by two tractors with two ropes tied to the same point. The tractors pull with F<sub>1</sub> = {F1} kN and F<sub>2</sub> = {F2} kN; the drivers can change the angle θ between the ropes. Accordingly,",
+        "Ein im Schlamm steckender Lastwagen wird von zwei Traktoren mit zwei Seilen, die am selben Punkt befestigt sind, waagerecht gezogen. Die Traktoren ziehen mit F<sub>1</sub> = {F1} kN und F<sub>2</sub> = {F2} kN; die Fahrer können den Winkel θ zwischen den Seilen ändern. Demnach:") },
+      { text: T("Eski bir kanalda yük taşıyan bir mavna, iki kıyıdaki yollarda ilerleyen iki çekici araçla, mavnanın burnuna bağlı iki halatla çekiliyor. Halatlardaki kuvvetlerin büyüklükleri F<sub>1</sub> = {F1} kN ve F<sub>2</sub> = {F2} kN'dur; araçların kıyıdan uzaklığı değiştikçe halatlar arasındaki θ açısı değişebiliyor. Buna göre,",
+        "A barge on an old canal is towed by two vehicles driving on the paths along both banks, with two ropes tied to the barge's bow. The rope forces are F<sub>1</sub> = {F1} kN and F<sub>2</sub> = {F2} kN; the angle θ between the ropes can change as the vehicles' positions change. Accordingly,",
+        "Ein Lastkahn auf einem alten Kanal wird von zwei Fahrzeugen auf den Wegen beider Ufer mit zwei am Bug befestigten Seilen gezogen. Die Seilkräfte sind F<sub>1</sub> = {F1} kN und F<sub>2</sub> = {F2} kN; der Winkel θ zwischen den Seilen kann sich ändern. Demnach:") },
+      { text: T("Fırtınada devrilen bir ağacın gövdesi, aynı noktasına bağlanmış iki halatla iki iş makinesi tarafından yatay olarak çekiliyor. Makinelerin uyguladığı kuvvetler F<sub>1</sub> = {F1} kN ve F<sub>2</sub> = {F2} kN büyüklüğündedir; operatörler halatlar arasındaki θ açısını ayarlayabiliyor. Buna göre,",
+        "The trunk of a tree blown down in a storm is pulled horizontally by two machines with two ropes tied to the same point. The machines pull with F<sub>1</sub> = {F1} kN and F<sub>2</sub> = {F2} kN; the operators can adjust the angle θ between the ropes. Accordingly,",
+        "Der Stamm eines im Sturm umgestürzten Baumes wird von zwei Baumaschinen mit zwei am selben Punkt befestigten Seilen waagerecht gezogen. Sie ziehen mit F<sub>1</sub> = {F1} kN und F<sub>2</sub> = {F2} kN; die Fahrer können den Winkel θ zwischen den Seilen einstellen. Demnach:") },
+      { text: T("Bir limandaki yüzer iskele, aynı noktasına bağlı iki halatla iki ayrı çapaya bağlanmıştır. Fırtınada halatlar iskeleye F<sub>1</sub> = {F1} kN ve F<sub>2</sub> = {F2} kN büyüklüğünde yatay kuvvetler uyguluyor; çapaların yeri değiştirilerek halatlar arasındaki θ açısı ayarlanabiliyor. Buna göre,",
+        "A floating pontoon in a harbour is tied at one point to two separate anchors by two ropes. In a storm the ropes exert horizontal forces F<sub>1</sub> = {F1} kN and F<sub>2</sub> = {F2} kN on it; moving the anchors changes the angle θ between the ropes. Accordingly,",
+        "Ein Schwimmsteg im Hafen ist an einem Punkt mit zwei Seilen an zwei Ankern befestigt. Im Sturm üben die Seile waagerechte Kräfte F<sub>1</sub> = {F1} kN und F<sub>2</sub> = {F2} kN aus; durch Versetzen der Anker lässt sich der Winkel θ zwischen den Seilen ändern. Demnach:") },
+    ],
     figure: (v, f) => {
       const s = f.svg(320, 170);
-      s.add(f.poly([[20, 70], [120, 70], [140, 85], [120, 100], [20, 100]], "obj"), f.dot(140, 85, 3));
+      s.add(v.kurgu === 1 ? f.poly([[20, 70], [120, 70], [140, 85], [120, 100], [20, 100]], "obj") : f.rect(60, 68, 80, 34, "obj", 4), f.dot(140, 85, 3));
       const a1 = -0.38, a2 = 0.42, L1 = 70 + v.F1 * 4, L2 = 70 + v.F2 * 4;
       const P1 = [140 + L1 * Math.cos(a1), 85 + L1 * Math.sin(a1)], P2 = [140 + L2 * Math.cos(a2), 85 + L2 * Math.sin(a2)];
       s.add(f.line(140, 85, P1[0], P1[1]), f.line(140, 85, P2[0], P2[1]));
@@ -111,6 +143,22 @@
       "A heavy crate standing on a level floor is pulled horizontally by two ropes. The figure is a top view: rope 1 pulls east with F<sub>1</sub> = {F1} N, rope 2 pulls towards the north-east with F<sub>2</sub> = {F2} N at {a}° to the east direction. East is the +x axis and north the +y axis. (sin 37° = cos 53° = 0.6; cos 37° = sin 53° = 0.8)",
       "Eine schwere Kiste auf ebenem Boden wird mit zwei Seilen waagerecht gezogen. Die Abbildung zeigt die Draufsicht: Seil 1 zieht nach Osten mit F<sub>1</sub> = {F1} N, Seil 2 nach Nordosten mit F<sub>2</sub> = {F2} N unter {a}° zur Ostrichtung. Osten ist die +x-Achse, Norden die +y-Achse. (sin 37° = cos 53° = 0,6; cos 37° = sin 53° = 0,8)",
     ),
+    // Kurgular: iki iple sandık, karda kızak, iskeleye çekilen kayık, rüzgâr ve akıntıdaki şişme bot, halı makinesi
+    scenarios: [
+      {},
+      { text: T("Karla kaplı düz bir alanda bir kızak, iki çocuk tarafından iki iple yatay olarak çekiliyor. Şekil kuşbakışı görünümdür: 1. çocuk doğuya F<sub>1</sub> = {F1} N'luk, 2. çocuk doğuyla {a}°'lik açı yaparak kuzeydoğuya F<sub>2</sub> = {F2} N'luk kuvvet uyguluyor. Doğu yönü +x, kuzey yönü +y ekseni olarak alınıyor. (sin 37° = cos 53° = 0,6; cos 37° = sin 53° = 0,8)",
+        "On a flat snowy field, a sledge is pulled horizontally by two children with two ropes. The figure is a top view: child 1 pulls east with F<sub>1</sub> = {F1} N, child 2 pulls north-east with F<sub>2</sub> = {F2} N at {a}° to east. East is the +x axis and north the +y axis. (sin 37° = cos 53° = 0.6; cos 37° = sin 53° = 0.8)",
+        "Auf einer ebenen Schneefläche ziehen zwei Kinder einen Schlitten mit zwei Seilen waagerecht. Die Abbildung zeigt die Draufsicht: Kind 1 zieht nach Osten mit F<sub>1</sub> = {F1} N, Kind 2 nach Nordosten mit F<sub>2</sub> = {F2} N unter {a}° zur Ostrichtung. Osten ist die +x-Achse, Norden die +y-Achse. (sin 37° = cos 53° = 0,6; cos 37° = sin 53° = 0,8)") },
+      { text: T("Durgun bir göldeki bir kayık, iskeleden iki kişi tarafından iki halatla yatay olarak çekiliyor. Kuşbakışı şekilde 1. halat doğuya F<sub>1</sub> = {F1} N'luk, 2. halat doğuyla {a}°'lik açıyla kuzeydoğuya F<sub>2</sub> = {F2} N'luk kuvvet uyguluyor. Doğu yönü +x, kuzey yönü +y ekseni olarak alınıyor. (sin 37° = cos 53° = 0,6; cos 37° = sin 53° = 0,8)",
+        "A rowing boat on a still lake is pulled horizontally from the jetty by two people with two ropes. In the top-view figure rope 1 pulls east with F<sub>1</sub> = {F1} N and rope 2 pulls north-east with F<sub>2</sub> = {F2} N at {a}° to east. East is the +x axis and north the +y axis. (sin 37° = cos 53° = 0.6; cos 37° = sin 53° = 0.8)",
+        "Ein Ruderboot auf einem stillen See wird vom Steg aus von zwei Personen mit zwei Seilen waagerecht gezogen. In der Draufsicht zieht Seil 1 nach Osten mit F<sub>1</sub> = {F1} N, Seil 2 nach Nordosten mit F<sub>2</sub> = {F2} N unter {a}° zur Ostrichtung. Osten ist die +x-Achse, Norden die +y-Achse. (sin 37° = cos 53° = 0,6; cos 37° = sin 53° = 0,8)") },
+      { text: T("Durgun suda duran bir şişme bota yatayda iki kuvvet etki ediyor: rüzgâr doğuya F<sub>1</sub> = {F1} N'luk, su akıntısı ise doğuyla {a}°'lik açı yaparak kuzeydoğuya F<sub>2</sub> = {F2} N'luk kuvvet uyguluyor. Şekil kuşbakışı görünümdür. Doğu yönü +x, kuzey yönü +y ekseni olarak alınıyor. (sin 37° = cos 53° = 0,6; cos 37° = sin 53° = 0,8)",
+        "Two horizontal forces act on an inflatable boat on the water: the wind pushes east with F<sub>1</sub> = {F1} N and the current pushes north-east with F<sub>2</sub> = {F2} N at {a}° to east. The figure is a top view. East is the +x axis and north the +y axis. (sin 37° = cos 53° = 0.6; cos 37° = sin 53° = 0.8)",
+        "Auf ein Schlauchboot wirken zwei waagerechte Kräfte: Der Wind drückt nach Osten mit F<sub>1</sub> = {F1} N, die Strömung nach Nordosten mit F<sub>2</sub> = {F2} N unter {a}° zur Ostrichtung. Die Abbildung zeigt die Draufsicht. Osten ist die +x-Achse, Norden die +y-Achse. (sin 37° = cos 53° = 0,6; cos 37° = sin 53° = 0,8)") },
+      { text: T("Bir halı yıkama makinesi, iki görevli tarafından iki tutamağından yatay olarak çekiliyor. Kuşbakışı şekilde 1. görevli doğuya F<sub>1</sub> = {F1} N'luk, 2. görevli doğuyla {a}°'lik açı yaparak kuzeydoğuya F<sub>2</sub> = {F2} N'luk kuvvet uyguluyor. Doğu yönü +x, kuzey yönü +y ekseni olarak alınıyor. (sin 37° = cos 53° = 0,6; cos 37° = sin 53° = 0,8)",
+        "A carpet-cleaning machine is pulled horizontally by two workers at its two handles. In the top-view figure worker 1 pulls east with F<sub>1</sub> = {F1} N and worker 2 pulls north-east with F<sub>2</sub> = {F2} N at {a}° to east. East is the +x axis and north the +y axis. (sin 37° = cos 53° = 0.6; cos 37° = sin 53° = 0.8)",
+        "Eine Teppichreinigungsmaschine wird von zwei Mitarbeitern an zwei Griffen waagerecht gezogen. In der Draufsicht zieht Person 1 nach Osten mit F<sub>1</sub> = {F1} N, Person 2 nach Nordosten mit F<sub>2</sub> = {F2} N unter {a}° zur Ostrichtung. Osten ist die +x-Achse, Norden die +y-Achse. (sin 37° = cos 53° = 0,6; cos 37° = sin 53° = 0,8)") },
+    ],
     figure: (v, f) => {
       const s = f.svg(320, 190);
       const ox = 90, oy = 146, k = 2.4, rad = (v.a * Math.PI) / 180;
@@ -142,9 +190,9 @@
       },
       {
         kind: "select", points: 1,
-        text: T("{if:m == 1|F<sub>1</sub> kuvveti 10 N artırılırsa|{if:m == 2|2. ip, F<sub>2</sub>'nin büyüklüğü değişmeden tam kuzeye çevrilirse|2. ip, F<sub>2</sub>'nin büyüklüğü değişmeden tam doğuya çevrilirse}} bileşke kuvvetin büyüklüğü nasıl değişir?",
-          "How does the magnitude of the resultant change if {if:m == 1|F<sub>1</sub> is increased by 10 N|{if:m == 2|rope 2 is turned to point due north, the size of F<sub>2</sub> unchanged|rope 2 is turned to point due east, the size of F<sub>2</sub> unchanged}}?",
-          "Wie ändert sich der Betrag der Resultierenden, wenn {if:m == 1|F<sub>1</sub> um 10 N vergrößert wird|{if:m == 2|Seil 2 bei gleichem Betrag von F<sub>2</sub> genau nach Norden gedreht wird|Seil 2 bei gleichem Betrag von F<sub>2</sub> genau nach Osten gedreht wird}}?"),
+        text: T("{if:m == 1|F<sub>1</sub> kuvveti 10 N artırılırsa|{if:m == 2|F<sub>2</sub> kuvvetinin büyüklüğü değişmeden yönü tam kuzeye çevrilirse|F<sub>2</sub> kuvvetinin büyüklüğü değişmeden yönü tam doğuya çevrilirse}} bileşke kuvvetin büyüklüğü nasıl değişir?",
+          "How does the magnitude of the resultant change if {if:m == 1|F<sub>1</sub> is increased by 10 N|{if:m == 2|F<sub>2</sub> is turned to point due north, its size unchanged|F<sub>2</sub> is turned to point due east, its size unchanged}}?",
+          "Wie ändert sich der Betrag der Resultierenden, wenn {if:m == 1|F<sub>1</sub> um 10 N vergrößert wird|{if:m == 2|F<sub>2</sub> bei gleichem Betrag genau nach Norden gedreht wird|F<sub>2</sub> bei gleichem Betrag genau nach Osten gedreht wird}}?"),
         change: { before: "R", after: "Rm" },
         solution: T("{if:m == 1|R<sub>x</sub> 10 N artar, R<sub>y</sub> aynı kalır|{if:m == 2|Kuvvetler arasındaki açı {a}°'den 90°'ye büyür|Kuvvetler aynı yönde olur, açı 0°'ye iner}}: yeni bileşke ≈ {Rm:1} N, önceki {R:1} N.",
           "{if:m == 1|R<sub>x</sub> grows by 10 N, R<sub>y</sub> stays|{if:m == 2|The angle between the forces grows from {a}° to 90°|The forces point the same way, the angle drops to 0°}}: new resultant ≈ {Rm:1} N, before {R:1} N.",

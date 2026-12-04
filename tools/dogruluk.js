@@ -1834,10 +1834,18 @@ const SOLVERS = {
   },
   "fiz9-hareket-yorunge-surat-siniflama-yargi": {
     statements: (s) => {
-      const DOGRUSAL = new Set([1, 2, 8]), SABIT_SURAT = new Set([1, 3, 4]);   // metro, otomobil, taş · metro, akrep, dönme dolap
-      return [1, 2, 3].map((j) => (s["yc" + j] === 1) === DOGRUSAL.has(s["e" + j]) && (s["sc" + j] === 1) === SABIT_SURAT.has(s["e" + j]));
+      // kurgu başına örnek no → [doğrusal mı, sürat sabit mi] (kendi sınıflamamız)
+      const K = {
+        1: { 1: [1, 1], 2: [1, 0], 3: [0, 1], 4: [0, 1], 5: [0, 0], 6: [0, 0], 7: [0, 0], 8: [1, 0] },   // metro, otomobil, akrep, dönme dolap, basket, U rampa, çekiç, düşen taş
+        2: { 1: [0, 1], 2: [1, 0], 3: [1, 0], 4: [0, 0], 5: [0, 1], 6: [1, 1] },                         // atlı karınca, kaydırak, düşme kulesi, hız treni, zincirli salıncak, trencik
+        3: { 1: [0, 0], 2: [1, 0], 3: [1, 1], 4: [0, 0], 5: [0, 1], 6: [1, 1] },                         // frikik, sprinter, bisikletli, kayakçı, patenci, bowling
+        4: { 1: [1, 1], 2: [1, 0], 3: [0, 1], 4: [1, 0], 5: [0, 0], 6: [0, 1] },                         // otobüs, uçak, kavşak, tramvay, kamyon, uydu
+        5: { 1: [1, 0], 2: [0, 1], 3: [0, 0], 4: [1, 1], 5: [0, 1], 6: [1, 1] },                         // elma, vantilatör, taş, yaprak, saniye ibresi, limit hızda damla
+      }[s.kurgu || 1];
+      return [1, 2, 3].map((j) => { const [dog, sab] = K[s["e" + j]]; return (s["yc" + j] === 1) === !!dog && (s["sc" + j] === 1) === !!sab; });
     },
   },
+
   // --- parti 2: fizik-vektor-gel9.js — bileşen toplama, açıya göre sayısal tarama ---
   "fiz9-vektor-tasima-arabasi-dort-kuvvet": (s) => [[s.f1, s.s1], [s.f2, s.s2], [s.f3, s.s3], [s.f4, s.s4]].reduce((a, [f, d]) => a + f * d, 0),
   "fiz9-vektor-romorkor-bileske-aralik-yargi": {
