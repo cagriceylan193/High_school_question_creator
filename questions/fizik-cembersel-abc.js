@@ -338,6 +338,105 @@
       );
       return s;
     },
+    // Kurgular: kasnak/dişli sistemlerinde sıralama; her kurguda düzenek, bağlantı türü ve sorulan büyüklük farklıdır.
+    scenarios: (() => {
+      const D = (ex) => ex.flatMap((a, i) => ex.slice(i + 1).map((b) => `round(1000 * (${a})) != round(1000 * (${b}))`));
+      // Kayış dış ortak teğetleri (merkezler aynı yatayda)
+      const beltL = (f, x1, r1, x2, r2, cy) => {
+        const d = x2 - x1, ca = (r1 - r2) / d, sa = Math.sqrt(1 - ca * ca);
+        return [-1, 1].map((sg) => f.line(x1 + r1 * ca, cy + sg * r1 * sa, x2 + r2 * ca, cy + sg * r2 * sa, "track")).join("");
+      };
+      // Dişli: çevreye z adet diş çizgisi
+      const gear = (f, x, cy, r, z) => { let t = ""; for (let i = 0; i < z; i++) { const a = (2 * Math.PI * i) / z; t += f.line(x + r * Math.cos(a), cy + r * Math.sin(a), x + (r + 3) * Math.cos(a), cy + (r + 3) * Math.sin(a), "thin"); } return f.circle(x, cy, r) + t; };
+      // Aynı milde iki kasnak: büyüğün adı üstte, küçüğün adı altta (ince çizgiyle)
+      const coax = (f, x, cy, rA, nA, rB, nB) => {
+        const big = rA >= rB, rb = Math.max(rA, rB), rs = Math.min(rA, rB), nb = big ? nA : nB, ns = big ? nB : nA;
+        return f.circle(x, cy, rb) + f.circle(x, cy, rs) + f.dot(x, cy, 2.5) + f.text(x, cy - rb - 12, nb, { cls: "b", halo: true }) +
+          f.line(x, cy + rs, x, cy + rb + 6, "thin") + f.text(x, cy + rb + 17, ns, { cls: "b", halo: true });
+      };
+      const u = 9;
+      return [
+        {}, // 1: K–L temas, L–P aynı mil, P–M kayış; frekans (ana şablon)
+        { // 2: dişli çarklar; diş sayısı verilir, periyot sıralanır
+          vars: { zK: { values: [12, 15, 18, 20, 24, 30] }, zL: { values: [20, 24, 30, 36, 40] }, zP: { values: [10, 12, 15, 18, 20, 24] }, zM: { values: [10, 12, 15, 18, 20, 24, 30] } },
+          where: ["zP < zL", "zL != zK", "zM != zP", "zL * zM != zK * zP", ...D(["1", "zL / zK", "zL * zM / (zK * zP)"])],
+          items: { K: "1", L: "zL / zK", M: "zL * zM / (zK * zP)" }, symbol: "T",
+          figure: (v, f) => {
+            const k = 0.8, rK = v.zK * k, rL = v.zL * k, rP = v.zP * k, rM = v.zM * k, cy = 84;
+            const xK = 16 + rK, xL = xK + rK + rL, xM = xL + rP + rM, s = f.svg(Math.round(xM + rM + 32), 170);
+            s.add(gear(f, xK, cy, rK, v.zK), gear(f, xL, cy, rL, v.zL), gear(f, xL, cy, rP, v.zP), gear(f, xM, cy, rM, v.zM),
+              f.dot(xK, cy, 2.5), f.dot(xL, cy, 2.5), f.dot(xM, cy, 2.5),
+              f.text(xK, cy - rK - 12, "K", { cls: "b", halo: true }), f.text(xL, cy - rL - 12, "L", { cls: "b", halo: true }),
+              f.line(xL, cy + rP, xL, cy + rL + 6, "thin"), f.text(xL, cy + rL + 17, "P", { cls: "b", halo: true }), f.text(xM + rM + 10, cy + 5, "M", { cls: "b", a: "start", halo: true }));
+            return s;
+          },
+          text: T("Şekildeki dişli çark düzeneğinde K ile L çarkları, P ile M çarkları birbirine kenetlenmiş olarak dönüyor (dişlerin boyutu aynıdır). L ve P çarkları aynı mile sabitlenmiştir ve birlikte döner. Çarkların diş sayıları sırasıyla K için {zK}, L için {zL}, P için {zP}, M için {zM} tanedir. K çarkı sabit hızla döndürülürken K, L ve M çarklarının dönme periyotları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir?",
+            "In the gear train shown, gears K and L mesh, and gears P and M mesh (all teeth have the same size). Gears L and P are fixed to the same shaft and turn together. The numbers of teeth are {zK} for K, {zL} for L, {zP} for P and {zM} for M. While gear K is turned at a constant rate, how are the periods T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> of gears K, L and M related?",
+            "Im abgebildeten Zahnradgetriebe greifen die Zahnräder K und L sowie P und M ineinander (alle Zähne gleich groß). Die Zahnräder L und P sitzen fest auf derselben Welle und drehen sich gemeinsam. Die Zähnezahlen sind {zK} für K, {zL} für L, {zP} für P und {zM} für M. Während das Zahnrad K gleichförmig gedreht wird: Wie verhalten sich die Umlaufdauern T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> der Zahnräder K, L und M?"),
+          steps: { tr: ["Kenetlenen çarkların kenar süratleri eşittir; diş boyutu aynı olduğundan yarıçap diş sayısıyla orantılıdır: f·z sabit, yani T ∝ z. Aynı mildeki çarkların periyodu eşittir.", "K ile L: T<sub>L</sub> = T<sub>K</sub> · {zL} / {zK}. L ile P aynı milde: T<sub>P</sub> = T<sub>L</sub>.", "P ile M: T<sub>M</sub> = T<sub>P</sub> · {zM} / {zP} = T<sub>K</sub> · ({zL} · {zM}) / ({zK} · {zP}).", "T<sub>K</sub> = 1 birim alınırsa T<sub>L</sub> = {=zL/zK:2} ve T<sub>M</sub> = {=zL*zM/(zK*zP):2} olur; sıralama bu üç sayının büyüklüğüne bağlıdır."],
+            en: ["Meshing gears have equal rim speeds; with equal tooth size the radius is proportional to the number of teeth: f·z is constant, i.e. T ∝ z. Gears on the same shaft have equal periods.", "K and L: T<sub>L</sub> = T<sub>K</sub> · {zL} / {zK}. L and P share a shaft: T<sub>P</sub> = T<sub>L</sub>.", "P and M: T<sub>M</sub> = T<sub>P</sub> · {zM} / {zP} = T<sub>K</sub> · ({zL} · {zM}) / ({zK} · {zP}).", "Taking T<sub>K</sub> = 1 unit gives T<sub>L</sub> = {=zL/zK:2} and T<sub>M</sub> = {=zL*zM/(zK*zP):2}; the order follows from the size of these three numbers."],
+            de: ["Ineinandergreifende Zahnräder haben gleiche Randgeschwindigkeiten; bei gleicher Zahngröße ist der Radius proportional zur Zähnezahl: f·z ist konstant, also T ∝ z. Zahnräder auf derselben Welle haben gleiche Umlaufdauern.", "K und L: T<sub>L</sub> = T<sub>K</sub> · {zL} / {zK}. L und P sitzen auf einer Welle: T<sub>P</sub> = T<sub>L</sub>.", "P und M: T<sub>M</sub> = T<sub>P</sub> · {zM} / {zP} = T<sub>K</sub> · ({zL} · {zM}) / ({zK} · {zP}).", "Mit T<sub>K</sub> = 1 Einheit ergibt sich T<sub>L</sub> = {=zL/zK:2} und T<sub>M</sub> = {=zL*zM/(zK*zP):2}; die Reihenfolge folgt aus der Größe dieser drei Zahlen."] },
+        },
+        { // 3: kademeli kasnaklar: kenar süratleri
+          vars: { aK: { values: [2, 3, 4, 5, 6] }, aL: { values: [2, 3, 4, 5, 6] }, aP: { values: [2, 3, 4, 5, 6] }, aM: { values: [2, 3, 4, 5, 6] }, cK: "5 * aK", cL: "5 * aL", cP: "5 * aP", cM: "5 * aM" },
+          where: ["aK != aL", "aP != aM", "aK * aP != aL * aM", ...D(["aK", "aL", "aL * aM / aP"])],
+          items: { K: "aK", L: "aL", M: "aL * aM / aP" }, symbol: "v",
+          figure: (v, f) => {
+            const rK = v.aK * u, rL = v.aL * u, rP = v.aP * u, rM = v.aM * u, cy = 100, x1 = 30 + Math.max(rK, rL), x2 = x1 + Math.max(rL, rP) + Math.max(rP, rM) + 70;
+            const s = f.svg(Math.round(x2 + Math.max(rP, rM) + 30), 210);
+            s.add(coax(f, x1, cy, rK, "K", rL, "L"), coax(f, x2, cy, rP, "P", rM, "M"), beltL(f, x1, rL, x2, rP, cy));
+            return s;
+          },
+          text: T("Şekildeki düzenekte K ve L kasnakları aynı mile, P ve M kasnakları başka bir mile sabitlenmiştir (aynı milde olanlar birlikte döner). L ile P kasnakları kaymayan bir kayışla birbirine bağlıdır. Kasnakların yarıçapları r<sub>K</sub> = {cK} cm, r<sub>L</sub> = {cL} cm, r<sub>P</sub> = {cP} cm ve r<sub>M</sub> = {cM} cm'dir. Sistem sabit hızla dönerken K, L ve M kasnaklarının kenarındaki noktaların çizgisel süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir?",
+            "In the arrangement shown, pulleys K and L are fixed to one shaft and pulleys P and M to another (pulleys on the same shaft turn together). Pulleys L and P are connected by a belt that does not slip. The radii are r<sub>K</sub> = {cK} cm, r<sub>L</sub> = {cL} cm, r<sub>P</sub> = {cP} cm and r<sub>M</sub> = {cM} cm. While the system turns at a constant rate, how are the linear speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> of points on the rims of pulleys K, L and M related?",
+            "In der abgebildeten Anordnung sitzen die Rollen K und L auf einer Welle und die Rollen P und M auf einer anderen (Rollen auf derselben Welle drehen sich gemeinsam). Die Rollen L und P sind durch einen schlupffreien Riemen verbunden. Die Radien sind r<sub>K</sub> = {cK} cm, r<sub>L</sub> = {cL} cm, r<sub>P</sub> = {cP} cm und r<sub>M</sub> = {cM} cm. Während das System gleichförmig läuft: Wie verhalten sich die Bahngeschwindigkeiten v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub> von Punkten am Rand der Rollen K, L und M?"),
+          steps: { tr: ["Aynı mildeki kasnakların açısal hızı aynıdır, v = ω·r. Birinci mil için ω<sub>1</sub> = 1 birim alınırsa v<sub>K</sub> = {cK}, v<sub>L</sub> = {cL} (birimler ortak).", "Kayış L ile P'nin kenar süratini eşitler: v<sub>P</sub> = v<sub>L</sub> = {cL}. Böylece ikinci milin açısal hızı ω<sub>2</sub> = v<sub>P</sub> / r<sub>P</sub> = {cL} / {cP} = {=cL/cP:2}.", "P ile M aynı milde: v<sub>M</sub> = ω<sub>2</sub>·r<sub>M</sub> = {=cL/cP:2} · {cM} = {=cL*cM/cP:2}.", "Karşılaştırma: v<sub>K</sub> = {cK}, v<sub>L</sub> = {cL}, v<sub>M</sub> = {=cL*cM/cP:2}. (Sık hata: kayışla bağlı olanların yerine aynı milde olanların süratlerini eşit saymak.)"],
+            en: ["Pulleys on the same shaft have the same angular speed, v = ω·r. Taking ω<sub>1</sub> = 1 unit for the first shaft gives v<sub>K</sub> = {cK}, v<sub>L</sub> = {cL} (common units).", "The belt equalises the rim speeds of L and P: v<sub>P</sub> = v<sub>L</sub> = {cL}. So the angular speed of the second shaft is ω<sub>2</sub> = v<sub>P</sub> / r<sub>P</sub> = {cL} / {cP} = {=cL/cP:2}.", "P and M share a shaft: v<sub>M</sub> = ω<sub>2</sub>·r<sub>M</sub> = {=cL/cP:2} · {cM} = {=cL*cM/cP:2}.", "Comparison: v<sub>K</sub> = {cK}, v<sub>L</sub> = {cL}, v<sub>M</sub> = {=cL*cM/cP:2}. (Common mistake: treating the speeds of pulleys on the same shaft as equal instead of those joined by the belt.)"],
+            de: ["Rollen auf derselben Welle haben dieselbe Winkelgeschwindigkeit, v = ω·r. Mit ω<sub>1</sub> = 1 Einheit für die erste Welle folgt v<sub>K</sub> = {cK}, v<sub>L</sub> = {cL} (gemeinsame Einheiten).", "Der Riemen macht die Randgeschwindigkeiten von L und P gleich: v<sub>P</sub> = v<sub>L</sub> = {cL}. Die Winkelgeschwindigkeit der zweiten Welle ist ω<sub>2</sub> = v<sub>P</sub> / r<sub>P</sub> = {cL} / {cP} = {=cL/cP:2}.", "P und M sitzen auf einer Welle: v<sub>M</sub> = ω<sub>2</sub>·r<sub>M</sub> = {=cL/cP:2} · {cM} = {=cL*cM/cP:2}.", "Vergleich: v<sub>K</sub> = {cK}, v<sub>L</sub> = {cL}, v<sub>M</sub> = {=cL*cM/cP:2}. (Häufiger Fehler: die Geschwindigkeiten von Rollen auf derselben Welle statt der durch den Riemen verbundenen gleichzusetzen.)"] },
+        },
+        { // 4: iki kasnak kayışlı, M ile L aynı mil; merkezcil ivmeler
+          vars: { aK: { values: [2, 3, 4, 5, 6, 7] }, aL: { values: [2, 3, 4, 5, 6, 7] }, aM: { values: [1, 2, 3, 4, 5, 6] }, cK: "5 * aK", cL: "5 * aL", cM: "5 * aM" },
+          where: ["aK != aL", "aM != aL", ...D(["1 / aK", "1 / aL", "aM / (aL * aL)"])],
+          items: { K: "1 / aK", L: "1 / aL", M: "aM / (aL * aL)" }, symbol: "a",
+          figure: (v, f) => {
+            const rK = v.aK * u, rL = v.aL * u, rM = v.aM * u, cy = 100, xK = 30 + rK, xL = xK + rK + Math.max(rL, rM) + 80;
+            const s = f.svg(Math.round(xL + Math.max(rL, rM) + 30), 210);
+            s.add(f.circle(xK, cy, rK), f.dot(xK, cy, 2.5), f.text(xK, cy - rK - 12, "K", { cls: "b", halo: true }), coax(f, xL, cy, rL, "L", rM, "M"), beltL(f, xK, rK, xL, rL, cy));
+            return s;
+          },
+          text: T("Şekildeki düzenekte K ve L kasnakları kaymayan bir kayışla birbirine bağlıdır; M kasnağı L ile aynı mile sabitlenmiştir ve onunla birlikte döner. Kasnakların yarıçapları r<sub>K</sub> = {cK} cm, r<sub>L</sub> = {cL} cm ve r<sub>M</sub> = {cM} cm'dir. Düzenek sabit hızla dönerken K, L ve M kasnaklarının kenarındaki noktaların merkezcil ivmelerinin büyüklükleri a<sub>K</sub>, a<sub>L</sub> ve a<sub>M</sub> arasındaki ilişki nedir?",
+            "In the arrangement shown, pulleys K and L are connected by a belt that does not slip; pulley M is fixed to the same shaft as L and turns with it. The radii are r<sub>K</sub> = {cK} cm, r<sub>L</sub> = {cL} cm and r<sub>M</sub> = {cM} cm. While the arrangement turns at a constant rate, how are the magnitudes of the centripetal accelerations a<sub>K</sub>, a<sub>L</sub> and a<sub>M</sub> of points on the rims of pulleys K, L and M related?",
+            "In der abgebildeten Anordnung sind die Rollen K und L durch einen schlupffreien Riemen verbunden; die Rolle M sitzt auf derselben Welle wie L und dreht sich mit ihr. Die Radien sind r<sub>K</sub> = {cK} cm, r<sub>L</sub> = {cL} cm und r<sub>M</sub> = {cM} cm. Während die Anordnung gleichförmig läuft: Wie verhalten sich die Beträge der Zentripetalbeschleunigungen a<sub>K</sub>, a<sub>L</sub> und a<sub>M</sub> von Punkten am Rand der Rollen K, L und M?"),
+          steps: { tr: ["Kayış K ile L'nin kenar süratini eşitler: v<sub>K</sub> = v<sub>L</sub> = v. Merkezcil ivme a = v² / r: a<sub>K</sub> = v² / {cK}, a<sub>L</sub> = v² / {cL}.", "M, L ile aynı milde: ω<sub>M</sub> = ω<sub>L</sub> = v / r<sub>L</sub> = v / {cL}. Bu durumda a<sub>M</sub> = ω²·r<sub>M</sub> = v² · {cM} / {cL}² = v² · {=cM/(cL*cL):4}.", "v² çarpanı ortaktır: a<sub>K</sub> ∝ {=1/cK:4}, a<sub>L</sub> ∝ {=1/cL:4}, a<sub>M</sub> ∝ {=cM/(cL*cL):4}. Sıralama bu sayılara bakılarak yapılır. (Sık hata: M'nin ivmesini L ile eşit saymak.)"],
+            en: ["The belt equalises the rim speeds of K and L: v<sub>K</sub> = v<sub>L</sub> = v. Centripetal acceleration a = v² / r: a<sub>K</sub> = v² / {cK}, a<sub>L</sub> = v² / {cL}.", "M is on the same shaft as L: ω<sub>M</sub> = ω<sub>L</sub> = v / r<sub>L</sub> = v / {cL}. So a<sub>M</sub> = ω²·r<sub>M</sub> = v² · {cM} / {cL}² = v² · {=cM/(cL*cL):4}.", "The factor v² is common: a<sub>K</sub> ∝ {=1/cK:4}, a<sub>L</sub> ∝ {=1/cL:4}, a<sub>M</sub> ∝ {=cM/(cL*cL):4}. The order follows from these numbers. (Common mistake: taking the acceleration of M equal to that of L.)"],
+            de: ["Der Riemen macht die Randgeschwindigkeiten von K und L gleich: v<sub>K</sub> = v<sub>L</sub> = v. Zentripetalbeschleunigung a = v² / r: a<sub>K</sub> = v² / {cK}, a<sub>L</sub> = v² / {cL}.", "M sitzt auf derselben Welle wie L: ω<sub>M</sub> = ω<sub>L</sub> = v / r<sub>L</sub> = v / {cL}. Damit ist a<sub>M</sub> = ω²·r<sub>M</sub> = v² · {cM} / {cL}² = v² · {=cM/(cL*cL):4}.", "Der Faktor v² ist gemeinsam: a<sub>K</sub> ∝ {=1/cK:4}, a<sub>L</sub> ∝ {=1/cL:4}, a<sub>M</sub> ∝ {=cM/(cL*cL):4}. Die Reihenfolge ergibt sich aus diesen Zahlen. (Häufiger Fehler: die Beschleunigung von M gleich der von L zu setzen.)"] },
+        },
+        { // 5: bisiklet: pedal ucu, ön dişli kenarı ve tekerlek kenarının sürati
+          vars: { cl: { values: [10, 12, 15, 17, 20, 25] }, cK: { values: [6, 8, 10, 12] }, cL: { values: [3, 4, 5, 6, 8, 10] }, cT: { values: [20, 25, 30, 35] } },
+          where: ["cK != cl", "cK * cT != cL * cl", "cK * cT != cL * cK", ...D(["cl", "cK", "cK * cT / cL"])],
+          items: { P: "cl", K: "cK", T: "cK * cT / cL" }, symbol: "v",
+          figure: (v, f) => {
+            const k = 2, lp = v.cl * k, rK = v.cK * k, rL = v.cL * k, rT = v.cT * k, cy = 100, xK = 30 + lp, xL = xK + rK + rT + 50;
+            const s = f.svg(Math.round(xL + rT + 22), 200);
+            // pedal ucu: sol-aşağı (150° aşağı yönde), kol K merkezinden çıkar
+            const Px = xK - lp * Math.cos(Math.PI / 6), Py = cy + lp * Math.sin(Math.PI / 6);
+            s.add(f.circle(xL, cy, rT), f.dot(xL, cy - rT, 3), f.text(xL + 12, cy - rT - 6, "T", { cls: "b", a: "start", halo: true }),
+              beltL(f, xK, rK, xL, rL, cy), f.circle(xK, cy, rK), f.circle(xL, cy, rL), f.dot(xL, cy, 2.5),
+              f.text(xL, cy + rL + 13, "L", { cls: "b", halo: true }),
+              f.dot(xK, cy - rK, 3), f.text(xK, cy - rK - 15, "K", { cls: "b", halo: true }),
+              f.line(xK, cy, Px, Py, "ln thick"), f.dot(xK, cy, 3), f.rect(Px - 7, Py - 2, 14, 5, "obj", 1), f.text(Px - 2, Py + 17, "P", { cls: "b", halo: true }),
+              f.text(xL + rT * 0.0, 190, f.t({ tr: "(şekil ölçeklidir)", en: "(drawn to scale)", de: "(maßstäblich)" }), { cls: "mut" }));
+            return s;
+          },
+          text: T("Bir bisikletin pedal kolu ile K ön dişlisi aynı mile bağlıdır; pedal kolunun uzunluğu (milden pedalın ucu P'ye) {cl} cm, K'nin yarıçapı {cK} cm'dir. K, kaymayan bir zincirle yarıçapı {cL} cm olan L arka dişlisine bağlıdır; L ile yarıçapı {cT} cm olan tekerlek aynı milde döner. Pedal sabit hızla çevrilirken pedalın ucunun (P), K dişlisinin kenarındaki noktanın ve tekerlek kenarındaki T noktasının çizgisel süratleri v<sub>P</sub>, v<sub>K</sub> ve v<sub>T</sub> arasındaki ilişki nedir?",
+            "On a bicycle the pedal crank and the front sprocket K are on the same shaft; the crank is {cl} cm long (from the shaft to the pedal end P) and K has radius {cK} cm. K is joined by a non-slipping chain to the rear sprocket L of radius {cL} cm; L and the wheel of radius {cT} cm turn on the same axle. While the pedal is turned at a constant rate, how are the linear speeds v<sub>P</sub> of the pedal end, v<sub>K</sub> of a point on the rim of K and v<sub>T</sub> of the point T on the wheel rim related?",
+            "An einem Fahrrad sitzen die Tretkurbel und das vordere Kettenblatt K auf derselben Welle; die Kurbel ist {cl} cm lang (von der Welle bis zum Pedalende P) und K hat den Radius {cK} cm. K ist über eine schlupffreie Kette mit dem hinteren Ritzel L vom Radius {cL} cm verbunden; L und das Rad vom Radius {cT} cm drehen sich auf derselben Achse. Während das Pedal gleichförmig getreten wird: Wie verhalten sich die Bahngeschwindigkeiten v<sub>P</sub> des Pedalendes, v<sub>K</sub> eines Punkts am Rand von K und v<sub>T</sub> des Punkts T am Radrand?"),
+          steps: { tr: ["Pedal kolu ve K aynı milde: ω aynıdır. ω = 1 birim alınırsa v<sub>P</sub> = ω·{cl} = {cl} ve v<sub>K</sub> = ω·{cK} = {cK} (birimler ortak).", "Zincir K ile L'nin kenar süratini eşitler: v = {cK}. L'nin açısal hızı ω<sub>L</sub> = {cK} / {cL} = {=cK/cL:2}; tekerlek L ile aynı milde olduğundan aynı ω'ya sahiptir.", "v<sub>T</sub> = ω<sub>L</sub>·r<sub>T</sub> = {=cK/cL:2} · {cT} = {=cK*cT/cL:2}.", "Karşılaştırma: v<sub>P</sub> = {cl}, v<sub>K</sub> = {cK}, v<sub>T</sub> = {=cK*cT/cL:2}. (Pedal kolunun uzunluğu K'nin yarıçapından bağımsızdır.)"],
+            en: ["Crank and K share a shaft: same ω. Taking ω = 1 unit gives v<sub>P</sub> = ω·{cl} = {cl} and v<sub>K</sub> = ω·{cK} = {cK} (common units).", "The chain equalises the rim speeds of K and L: v = {cK}. The angular speed of L is ω<sub>L</sub> = {cK} / {cL} = {=cK/cL:2}; the wheel is on the same axle as L and has the same ω.", "v<sub>T</sub> = ω<sub>L</sub>·r<sub>T</sub> = {=cK/cL:2} · {cT} = {=cK*cT/cL:2}.", "Comparison: v<sub>P</sub> = {cl}, v<sub>K</sub> = {cK}, v<sub>T</sub> = {=cK*cT/cL:2}. (The crank length is independent of the radius of K.)"],
+            de: ["Kurbel und K sitzen auf einer Welle: gleiches ω. Mit ω = 1 Einheit folgt v<sub>P</sub> = ω·{cl} = {cl} und v<sub>K</sub> = ω·{cK} = {cK} (gemeinsame Einheiten).", "Die Kette macht die Randgeschwindigkeiten von K und L gleich: v = {cK}. Die Winkelgeschwindigkeit von L ist ω<sub>L</sub> = {cK} / {cL} = {=cK/cL:2}; das Rad sitzt auf derselben Achse wie L und hat dasselbe ω.", "v<sub>T</sub> = ω<sub>L</sub>·r<sub>T</sub> = {=cK/cL:2} · {cT} = {=cK*cT/cL:2}.", "Vergleich: v<sub>P</sub> = {cl}, v<sub>K</sub> = {cK}, v<sub>T</sub> = {=cK*cT/cL:2}. (Die Kurbellänge ist vom Radius von K unabhängig.)"] },
+        },
+      ];
+    })(),
   });
 
   // ---------- 5) Yazılı: lunapark rotoru (MEB yazılı biçimi, zor) ----------

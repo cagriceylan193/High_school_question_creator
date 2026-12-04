@@ -736,6 +736,23 @@ const SOLVERS = {
   },
   "fiz11-cembersel-kasnak-siralama": {
     order: (s) => {
+      const k = s.kurgu || 1;
+      if (k === 2) { // dişli çarklar: modül 1 mm → r = z; K 1 devir/s; T = 2π/ω
+        const rim = (r, w) => r * w, wK = 2 * Math.PI, vKL = rim(s.zK, wK), wL = vKL / s.zL, vP = rim(s.zP, wL), wM = vP / s.zM;
+        return { K: (2 * Math.PI) / wK, L: (2 * Math.PI) / wL, M: (2 * Math.PI) / wM };
+      }
+      if (k === 3) { // ω1 = 1; kayış v_P = v_L; M, P ile aynı milde
+        const w1 = 1, vL = w1 * s.cL, w2 = vL / s.cP;
+        return { K: w1 * s.cK, L: w1 * s.cL, M: w2 * s.cM };
+      }
+      if (k === 4) { // v = 1; a = ω²·r (ω = v/r_L ortak L ve M için)
+        const v = 1, wK = v / s.cK, wL = v / s.cL;
+        return { K: wK * wK * s.cK, L: wL * wL * s.cL, M: wL * wL * s.cM };
+      }
+      if (k === 5) { // ω = 1 (pedal, K); zincir v = ω·r_K; L ve tekerlek aynı ω
+        const w = 1, wL = (w * s.cK) / s.cL;
+        return { P: w * s.cl, K: w * s.cK, T: wL * s.cT };
+      }
       // K'nin kenar sürati 1 m/s alınsın; frekans f = v / (2πr)
       const rK = s.cK / 100, rL = s.cL / 100, rP = s.cP / 100, rM = s.cM / 100;
       const fK = 1 / (2 * Math.PI * rK), fL = 1 / (2 * Math.PI * rL);
