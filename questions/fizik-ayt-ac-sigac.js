@@ -1,0 +1,370 @@
+// FİZİK · AYT elektrik — alternatif akım, sığaçlar ve elektriksel potansiyel (3. tur kalıplar).
+//   Alternatif akımın etkin değeri ve ortalama güç (Maarif 2026, 11. sınıf FİZ.11.2.12; akım–zaman grafikli);
+//   RLC devresinde frekans değişince reaktanslar ve etkin akım (artar/azalır/değişmez); seri–paralel sığaçta
+//   yük (devre şekilli); levha aralığı/yalıtkan/alan değişince yük, gerilim ve alan (artar/azalır/değişmez);
+//   kareli düzlemde iki yükün potansiyel sıralaması (şekilli); iki yük arasında yük taşıma işi (şekilli).
+//   Reaktans, sığaç ve potansiyel Maarif programında yok: yalnız AYT (_mufredat.js → 0).
+// Tüm sorular, metinler ve şekiller bu proje için özgün olarak yazılmıştır (MEB/ÖSYM/yayınevi
+// sorularından alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız olarak yeniden hesaplar
+// (sayısal ortalama, karmaşık empedans, yük korunumu, SI birimleriyle Coulomb potansiyeli ve yol integrali).
+// Adım adım çözümler dosyanın sonundaki QB.solve bloğundadır.
+(function () {
+  "use strict";
+  const T = (tr, en, de) => ({ tr, en, de });
+  const distinct = (exprs, k) => {
+    const f = Math.pow(10, k), out = [];
+    for (let i = 0; i < exprs.length; i++)
+      for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`);
+    return out;
+  };
+  const flat = (k, xs) => xs.map((x, i) => `{if:${k} == ${i + 1}|${x}|}`).join("");
+  // sığaç sembolü: yatay telde iki levha
+  const cap = (f, x1, x2, y, s) => {
+    const m = (x1 + x2) / 2;
+    return f.line(x1, y, m - 5, y) + f.line(m + 5, y, x2, y) + f.line(m - 5, y - 14, m - 5, y + 14, "ln thick") + f.line(m + 5, y - 14, m + 5, y + 14, "ln thick") +
+      (s ? f.text(m, y - 24, s) : "");
+  };
+
+  // ---------- 1) Alternatif akım: akım–zaman grafiğinden ortalama güç ----------
+  QB.add({
+    id: "fiz11-ac-akim-grafik-ortalama-guc",
+    subject: "fizik", topic: "manyetizma", grade: 11, level: 2,
+    outcome: "FİZ.11.2.12", beceri: ["FBAB8"],
+    vars: {
+      Im: { values: [2, 3, 4, 5, 6, 8, 10] },
+      R: { values: [10, 15, 20, 25, 30, 40, 50] },
+      Tm: { values: [10, 20, 40] },
+      P: "Im * Im * R / 2",
+      d1: "Im * Im * R",          // tepe değeri etkin değer sanıldı
+      d2: "Im * Im * R / 4",      // tepe değeri ikiye bölündü (Ie = Im / 2)
+      d3: "2 * Im * Im * R",      // Ie = Im · √2 alındı
+      d4: "Im * Im * R / sqrt(2)", // güç yerine akımda bir kez √2'ye bölündü
+    },
+    where: ["P <= 2500", ...distinct(["P", "d1", "d2", "d3", "d4"], 0)],
+    answer: "P", decimals: 0, unit: "W",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Direnci {R} Ω olan bir su ısıtıcısı, alternatif akım kaynağına bağlanıyor. Isıtıcıdan geçen akımın zamana bağlı grafiği şekildeki gibidir. Buna göre ısıtıcının ortalama gücü kaç W'tır?",
+      "A water heater with a resistance of {R} Ω is connected to an alternating-current source. The graph shows the current through the heater as a function of time. What is the average power of the heater, in W?",
+      "Ein Wasserkocher mit dem Widerstand {R} Ω ist an eine Wechselstromquelle angeschlossen. Das Diagramm zeigt den Strom durch den Kocher in Abhängigkeit von der Zeit. Wie groß ist die mittlere Leistung des Kochers in W?",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(340, 200);
+      const pts = [];
+      for (let i = 0; i <= 120; i++) { const t = (2 * v.Tm * i) / 120; pts.push([t, v.Im * Math.sin((2 * Math.PI * t) / v.Tm)]); }
+      s.add(f.graph({
+        x: 58, y: 24, w: 205, h: 150, xmax: 2.15 * v.Tm, ymin: -v.Im * 1.3, ymax: v.Im * 1.3,
+        xticks: [v.Tm / 2, v.Tm, 1.5 * v.Tm, 2 * v.Tm], yticks: [v.Im, -v.Im], fx: (x) => f.n(x), fy: (y) => f.n(y),
+        xLabel: "t (ms)", yLabel: "i (A)", pts,
+      }));
+      return s;
+    },
+  });
+
+  // ---------- 2) Seri RLC: frekans değişince reaktanslar ve etkin akım ----------
+  QB.add({
+    id: "fiz11-ac-rlc-frekans-reaktans-degisim",
+    subject: "fizik", topic: "manyetizma", grade: 11, level: 3,
+    vars: {
+      R: { values: [10, 20, 30, 40] },
+      XL: { values: [10, 20, 30, 40, 60, 80] },
+      XC: { values: [10, 20, 30, 40, 60, 80, 120] },
+      j: { min: 1, max: 3 },
+      k: "pick(j, 2, 3, 0.5)",
+      XL2: "k * XL", XC2: "XC / k",
+      Z1: "sqrt(R * R + (XL - XC) * (XL - XC))", Z2: "sqrt(R * R + (XL2 - XC2) * (XL2 - XC2))",
+    },
+    where: ["abs(XL - XC) != abs(XL2 - XC2)"],
+    changes: [
+      { label: T("Bobinin reaktansı", "Reactance of the coil", "Blindwiderstand der Spule"), before: "XL", after: "XL2" },
+      { label: T("Sığacın reaktansı", "Reactance of the capacitor", "Blindwiderstand des Kondensators"), before: "XC", after: "XC2" },
+      { label: T("Devreden geçen etkin akım", "Effective current in the circuit", "Effektivstrom im Stromkreis"), before: "1 / Z1", after: "1 / Z2" },
+    ],
+    text: T(
+      "Etkin gerilimi sabit, frekansı ayarlanabilen bir alternatif akım kaynağına {R} Ω'luk bir direnç, bir bobin ve bir sığaç seri bağlanıyor. Başlangıçtaki frekansta bobinin indüktif reaktansı {XL} Ω, sığacın kapasitif reaktansı {XC} Ω'dur. Kaynağın frekansı {if:j == 1|2 katına çıkarılırsa|}{if:j == 2|3 katına çıkarılırsa|}{if:j == 3|yarıya indirilirse|} bobinin reaktansı, sığacın reaktansı ve devreden geçen etkin akım nasıl değişir?",
+      "A {R} Ω resistor, a coil and a capacitor are connected in series to an alternating-current source with constant effective voltage and adjustable frequency. At the initial frequency the inductive reactance of the coil is {XL} Ω and the capacitive reactance of the capacitor is {XC} Ω. If the source frequency is {if:j == 1|doubled|}{if:j == 2|tripled|}{if:j == 3|halved|}, how do the reactance of the coil, the reactance of the capacitor and the effective current in the circuit change?",
+      "Ein Widerstand von {R} Ω, eine Spule und ein Kondensator sind in Reihe an eine Wechselspannungsquelle mit konstanter Effektivspannung und einstellbarer Frequenz angeschlossen. Bei der Anfangsfrequenz beträgt der induktive Blindwiderstand der Spule {XL} Ω und der kapazitive Blindwiderstand des Kondensators {XC} Ω. Wie ändern sich der Blindwiderstand der Spule, der des Kondensators und der Effektivstrom, wenn die Frequenz {if:j == 1|verdoppelt|}{if:j == 2|verdreifacht|}{if:j == 3|halbiert|} wird?",
+    ),
+  });
+
+  // ---------- 3) Seri–paralel sığaçlar: bir sığacın yükü (devre şekilli) ----------
+  QB.add({
+    id: "fiz-sigac-seri-paralel-yuk",
+    subject: "fizik", topic: "elektrikalan", grade: 11, level: 2,
+    vars: {
+      C1: { values: [2, 3, 4, 6, 8, 12] },
+      C2: { values: [1, 2, 3, 4, 6] }, C3: { values: [1, 2, 3, 4, 6] },
+      V: { values: [6, 12, 18, 24, 30, 36] },
+      C23: "C2 + C3",
+      Q: "V * C1 * C23 / (C1 + C23)",
+      Q2: "Q * C2 / C23",
+      d1: "Q",                                         // toplam yük C2'ye yazıldı
+      d2: "C2 * V",                                    // C2 doğrudan üretece bağlı sanıldı
+      d3: "Q / 2",                                     // paralel sığaçlar yükü eşit paylaşır sanıldı
+      d4: "V / (1 / C1 + 1 / C2 + 1 / C3)",            // üç sığaç seri sanıldı
+    },
+    where: ["C2 != C3", "abs(Q2 - round(Q2)) < 0.000001", ...distinct(["Q2", "d1", "d2", "d3", "d4"], 0)],
+    answer: "Q2", decimals: 0, unit: "μC",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Sığaları C<sub>1</sub> = {C1} μF, C<sub>2</sub> = {C2} μF ve C<sub>3</sub> = {C3} μF olan başlangıçta yüksüz üç sığaç, gerilimi {V} V olan bir üretece şekildeki gibi bağlanıyor. Sığaçlar tamamen dolduğunda C<sub>2</sub> sığacının yükü kaç μC olur?",
+      "Three initially uncharged capacitors with capacitances C<sub>1</sub> = {C1} μF, C<sub>2</sub> = {C2} μF and C<sub>3</sub> = {C3} μF are connected to a {V} V battery as shown. When the capacitors are fully charged, what is the charge on C<sub>2</sub>, in μC?",
+      "Drei anfangs ungeladene Kondensatoren mit den Kapazitäten C<sub>1</sub> = {C1} μF, C<sub>2</sub> = {C2} μF und C<sub>3</sub> = {C3} μF werden wie abgebildet an eine Spannungsquelle mit {V} V angeschlossen. Welche Ladung in μC trägt C<sub>2</sub>, wenn die Kondensatoren vollständig geladen sind?",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(320, 210);
+      const L = 40, Rt = 280, yt = 50, yb = 170, xn = 160;
+      s.add(
+        f.line(L, yt, L, yb), f.line(Rt, yt, Rt, yb),
+        cap(f, L, xn, yt, "C_1"),
+        cap(f, xn, Rt, yt, "C_2"),
+        f.line(xn, yt, xn, 115), cap(f, xn, Rt, 115, "C_3"), f.line(Rt, yt, Rt, 115),
+        f.line(L, yb, 120, yb), f.battery(120, yb, 200, yb, f.n(v.V) + " V"), f.line(200, yb, Rt, yb),
+      );
+      return s;
+    },
+  });
+
+  // ---------- 4) Levhalı sığaç: bağlı / ayrılmış iken aralık, yalıtkan, alan değişimi ----------
+  // b = 1 üretece bağlı (V sabit), 2 dolduktan sonra ayrılmış (Q sabit).
+  // a = 1 aralık 2 katı, 2 aralık yarı, 3 aralık tamamen yalıtkanla dolduruluyor (κ), 4 karşılıklı alan yarıya iniyor.
+  QB.add({
+    id: "fiz-sigac-levha-baglanti-degisim",
+    subject: "fizik", topic: "elektrikalan", grade: 11, level: 3,
+    vars: {
+      b: { values: [1, 2] }, a: { min: 1, max: 4 },
+      kap: { values: [2, 3, 4, 5] },
+      dmm: { values: [2, 3, 4, 5, 6] },
+      Cr: "pick(a, 0.5, 2, kap, 0.5)",            // yeni sığa / eski sığa
+      dr: "pick(a, 2, 0.5, 1, 1)",                // yeni aralık / eski aralık
+      Q2: "if(b == 1, Cr, 1)", V2: "if(b == 1, 1, 1 / Cr)", E2: "V2 / dr",
+    },
+    changes: [
+      { label: T("Levhalardaki yük", "Charge on the plates", "Ladung auf den Platten"), before: "1", after: "Q2" },
+      { label: T("Levhalar arasındaki potansiyel farkı", "Potential difference between the plates", "Spannung zwischen den Platten"), before: "1", after: "V2" },
+      { label: T("Levhalar arasındaki elektrik alan", "Electric field between the plates", "Elektrisches Feld zwischen den Platten"), before: "1", after: "E2" },
+    ],
+    text: T(
+      "Levhaları arasında hava bulunan ve levhaları arasındaki uzaklık {dmm} mm olan düzlem levhalı bir sığaç, bir üretece bağlanarak tamamen dolduruluyor. {if:b == 1|Sığaç üretece bağlı kalırken|Sığaç üreteçten ayrıldıktan sonra} " +
+        flat("a", ["levhalar arasındaki uzaklık {=2*dmm} mm'ye çıkarılıyor.", "levhalar arasındaki uzaklık {=dmm/2} mm'ye indiriliyor.", "levhaların arası, dielektrik sabiti {kap} olan bir yalıtkanla tamamen dolduruluyor.", "levhalardan biri kendi düzleminde kaydırılarak levhaların karşılıklı alanı yarıya indiriliyor."]) +
+        " Buna göre sığacın levhalarındaki yük, levhalar arasındaki potansiyel farkı ve elektrik alan nasıl değişir?",
+      "A parallel-plate capacitor with air between its plates and a plate separation of {dmm} mm is fully charged by a battery. {if:b == 1|While the capacitor stays connected to the battery,|After the capacitor is disconnected from the battery,} " +
+        flat("a", ["the plate separation is increased to {=2*dmm} mm.", "the plate separation is reduced to {=dmm/2} mm.", "the space between the plates is completely filled with an insulator of dielectric constant {kap}.", "one plate is slid in its own plane so that the overlapping area of the plates is halved."]) +
+        " How do the charge on the plates, the potential difference between the plates and the electric field between them change?",
+      "Ein Plattenkondensator mit Luft zwischen den Platten und dem Plattenabstand {dmm} mm wird an einer Spannungsquelle vollständig geladen. {if:b == 1|Während der Kondensator mit der Quelle verbunden bleibt,|Nachdem der Kondensator von der Quelle getrennt wurde,} " +
+        flat("a", ["wird der Plattenabstand auf {=2*dmm} mm vergrößert.", "wird der Plattenabstand auf {=dmm/2} mm verkleinert.", "wird der Raum zwischen den Platten vollständig mit einem Isolator der Dielektrizitätszahl {kap} gefüllt.", "wird eine Platte in ihrer Ebene verschoben, sodass die sich gegenüberliegende Fläche halbiert wird."]) +
+        " Wie ändern sich die Ladung auf den Platten, die Spannung zwischen den Platten und das elektrische Feld zwischen ihnen?",
+    ),
+  });
+
+  // ---------- 5) Kareli düzlemde iki noktasal yük: üç noktanın potansiyel sıralaması (şekilli) ----------
+  // Yükler A(1, 2) ve B(5, 2) kare köşelerinde; noktalar aday listeden. V ∝ q / r.
+  const PX = [0, 1, 2, 3, 3, 4, 6, 6, 2, 4, 0, 5];
+  const PY = [0, 0, 1, 0, 4, 3, 2, 4, 3, 1, 3, 4];
+  const pk = (p, arr) => `pick(${p}, ${arr.join(", ")})`;
+  const Vx = (X) => `qA / sqrt((x${X} - 1) ^ 2 + (y${X} - 2) ^ 2) + qB / sqrt((x${X} - 5) ^ 2 + (y${X} - 2) ^ 2)`;
+  const Wx = (X) => `abs(qA) / sqrt((x${X} - 1) ^ 2 + (y${X} - 2) ^ 2) + abs(qB) / sqrt((x${X} - 5) ^ 2 + (y${X} - 2) ^ 2)`;
+  const Nx = (X) => `if((x${X} - 1) ^ 2 + (y${X} - 2) ^ 2 < (x${X} - 5) ^ 2 + (y${X} - 2) ^ 2, qA / sqrt((x${X} - 1) ^ 2 + (y${X} - 2) ^ 2), qB / sqrt((x${X} - 5) ^ 2 + (y${X} - 2) ^ 2))`;
+  const sep = (a, b) => `(abs(${a} - ${b}) < 0.000001 or abs(${a} - ${b}) > 0.08 * max(abs(${a}), abs(${b})))`;
+  QB.add({
+    id: "fiz-potansiyel-kareli-iki-yuk-siralama",
+    subject: "fizik", topic: "elektrikalan", grade: 11, level: 3,
+    vars: {
+      a: { values: [1, 2, 3, 4] }, bb: { values: [1, 2, 3, 4] },
+      sA: { values: [1, -1] }, sB: { values: [1, -1] },
+      qA: "sA * a", qB: "sB * bb",
+      pK: { min: 1, max: 12 }, pL: { min: 1, max: 12 }, pM: { min: 1, max: 12 },
+      xK: pk("pK", PX), yK: pk("pK", PY), xL: pk("pL", PX), yL: pk("pL", PY), xM: pk("pM", PX), yM: pk("pM", PY),
+      VK: Vx("K"), VL: Vx("L"), VM: Vx("M"),
+      WK: Wx("K"), WL: Wx("L"), WM: Wx("M"),
+      NK: Nx("K"), NL: Nx("L"), NM: Nx("M"),
+    },
+    where: ["pK < pL", "pL < pM", "sA != sB or a != bb", sep("VK", "VL"), sep("VL", "VM"), sep("VK", "VM")],
+    items: { K: "VK", L: "VL", M: "VM" },
+    // yanılgılar: yüklerin işaretini yok saymak; yalnız en yakın yükü hesaba katmak
+    lures: [{ K: "WK", L: "WL", M: "WM" }, { K: "NK", L: "NL", M: "NM" }],
+    symbol: "V",
+    text: T(
+      "Kare bölmeli bir düzlemde A noktasına {if:sA == 1|+|−}{if:a == 1||{a}}q, B noktasına {if:sB == 1|+|−}{if:bb == 1||{bb}}q büyüklüğünde noktasal elektrik yükleri sabitlenmiştir. Buna göre şekildeki K, L ve M noktalarındaki elektriksel potansiyeller V<sub>K</sub>, V<sub>L</sub> ve V<sub>M</sub> arasındaki ilişki nedir? (Potansiyel sonsuzda sıfır kabul ediliyor.)",
+      "Point charges {if:sA == 1|+|−}{if:a == 1||{a}}q at A and {if:sB == 1|+|−}{if:bb == 1||{bb}}q at B are fixed on a square grid. How are the electric potentials V<sub>K</sub>, V<sub>L</sub> and V<sub>M</sub> at points K, L and M related? (The potential is taken as zero at infinity.)",
+      "Auf einem Karoraster sind im Punkt A die Punktladung {if:sA == 1|+|−}{if:a == 1||{a}}q und im Punkt B die Punktladung {if:sB == 1|+|−}{if:bb == 1||{bb}}q fest angebracht. Wie verhalten sich die elektrischen Potentiale V<sub>K</sub>, V<sub>L</sub> und V<sub>M</sub> in den Punkten K, L und M? (Das Potential im Unendlichen ist null.)",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(300, 200);
+      const c = 40, x0 = 30, y0 = 20, X = (x) => x0 + x * c, Y = (y) => y0 + (4 - y) * c;
+      s.add(f.grid(x0, y0, 6, 4, c));
+      const sg = (q) => (q > 0 ? "+" : "−") + (Math.abs(q) === 1 ? "" : Math.abs(q)) + "q";
+      for (const [n, x, y, q] of [["A", 1, 2, v.qA], ["B", 5, 2, v.qB]]) s.add(f.circle(X(x), Y(y), 9), f.text(X(x), Y(y), q > 0 ? "+" : "−", { cls: "b" }), f.text(X(x), Y(y) + 22, n + " (" + sg(q) + ")", { size: 11 }));
+      for (const n of ["K", "L", "M"]) s.add(f.dot(X(v["x" + n]), Y(v["y" + n]), 4), f.text(X(v["x" + n]) + 8, Y(v["y" + n]) - 10, n, { cls: "b", a: "start" }));
+      return s;
+    },
+  });
+
+  // ---------- 6) Doğru üzerinde iki yük: A'dan B'ye yük taşıma işi (şekilli) ----------
+  // Yükler x = 0 ve x = 30 cm'de. V (volt) = 9 · 10⁹ · Q(μC) · 10⁻⁶ / (r / 100) = 9 · 10⁵ · Q / r(cm).
+  // W_dış = q · (V_B − V_A), q μC → W (mJ) = 900 · q · Δ(Q / r).
+  const XS = [-20, -10, 10, 15, 20, 40, 50, 60];
+  const VA = (x, Q1, Q2) => `(${Q1} / abs(${x}) + ${Q2} / abs(${x} - 30))`;
+  QB.add({
+    id: "fiz-potansiyel-iki-yuk-tasima-is",
+    subject: "fizik", topic: "elektrikalan", grade: 11, level: 3,
+    vars: {
+      Q1: { values: [1, 2, 3, 4, 6] }, b2: { values: [1, 2, 3, 4, 6] }, s2: { values: [1, -1] },
+      Q2: "s2 * b2",
+      q: { values: [1, 2, 4, 5] },
+      ia: { min: 1, max: 8 }, ib: { min: 1, max: 8 },
+      xa: pk("ia", XS), xb: pk("ib", XS),
+      W: `900 * q * (${VA("xb", "Q1", "Q2")} - ${VA("xa", "Q1", "Q2")})`,
+      d1: "-W",                                                       // işaret hatası (alanın işi)
+      d2: "900 * q * (Q1 / abs(xb) - Q1 / abs(xa))",                  // ikinci yük unutuldu
+      d3: `900 * q * (${VA("xb", "Q1", "b2")} - ${VA("xa", "Q1", "b2")})`,   // ikinci yükün işareti yok sayıldı
+      d4: "900 * q * (Q2 / abs(xb - 30) - Q2 / abs(xa - 30))",     // birinci yük unutuldu
+    },
+    where: ["ia != ib", "abs(W) >= 5", ...distinct(["W", "d1", "d2", "d3", "d4"], 1)],
+    answer: "W", decimals: 1, unit: "mJ",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir doğru üzerinde x = 0 noktasına +{Q1} μC, x = 30 cm noktasına {if:s2 == 1|+|−}{b2} μC'luk noktasal yükler sabitlenmiştir. +{q} μC'luk bir yük, aynı doğru üzerindeki x = {xa} cm noktasından (A) x = {xb} cm noktasına (B) sabit süratle taşınıyor. Bu iş için dış kuvvetin yapması gereken iş kaç mJ'dür? (k = 9 × 10⁹ N·m²/C²; yük, yolu boyunca diğer yüklere değmeyecek biçimde taşınıyor.)",
+      "Point charges of +{Q1} μC at x = 0 and {if:s2 == 1|+|−}{b2} μC at x = 30 cm are fixed on a straight line. A +{q} μC charge is moved at constant speed from x = {xa} cm (A) to x = {xb} cm (B) on the same line. How much work, in mJ, must an external force do? (k = 9 × 10⁹ N·m²/C²; the charge is carried along a path that does not touch the other charges.)",
+      "Auf einer Geraden sind bei x = 0 die Punktladung +{Q1} μC und bei x = 30 cm die Punktladung {if:s2 == 1|+|−}{b2} μC fest angebracht. Eine Ladung von +{q} μC wird mit konstanter Geschwindigkeit von x = {xa} cm (A) nach x = {xb} cm (B) auf derselben Geraden gebracht. Wie viel Arbeit in mJ muss eine äußere Kraft verrichten? (k = 9 · 10⁹ N·m²/C²; die Ladung wird auf einem Weg bewegt, der die anderen Ladungen nicht berührt.)",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(340, 110);
+      const X = (x) => 50 + (x + 20) * 3.2, y = 55;
+      s.add(f.line(10, y, 330, y, "thin"));
+      for (const x of [-20, -10, 0, 10, 20, 30, 40, 50, 60]) s.add(f.line(X(x), y - 4, X(x), y + 4, "thin"), f.text(X(x), y + 30, String(x).replace("-", "−"), { cls: "mut", size: 11 }));
+      s.add(f.text(330, y + 30, "cm", { cls: "mut", size: 11, a: "end" }));
+      s.add(f.circle(X(0), y, 9), f.text(X(0), y, "+", { cls: "b" }), f.text(X(0), y - 20, "+" + f.n(v.Q1) + " μC", { size: 11 }));
+      s.add(f.circle(X(30), y, 9), f.text(X(30), y, v.s2 > 0 ? "+" : "−", { cls: "b" }), f.text(X(30), y - 20, (v.s2 > 0 ? "+" : "−") + f.n(v.b2) + " μC", { size: 11 }));
+      s.add(f.dot(X(v.xa), y, 4), f.text(X(v.xa), y - 16, "A", { cls: "b" }), f.dot(X(v.xb), y, 4), f.text(X(v.xb), y - 16, "B", { cls: "b" }));
+      return s;
+    },
+  });
+
+  // ---------- adım adım çözümler ----------
+  QB.solve({
+    "fiz11-ac-akim-grafik-ortalama-guc": {
+      tr: [
+        "Grafikten akımın tepe değeri I<sub>m</sub> = {Im} A'dir. Sinüs biçimli akımın etkin değeri I<sub>e</sub> = I<sub>m</sub> / √2'dir.",
+        "Dirençte ortalama güç: P = I<sub>e</sub>² · R = (I<sub>m</sub>² / 2) · R = ({=Im*Im} / 2) · {R} = {P} W.",
+        "Periyot ({Tm} ms) ortalama gücü değiştirmez; yalnız akımın ne kadar hızlı yön değiştirdiğini gösterir.",
+        "(Sık hatalar: tepe değerini doğrudan kullanmak — P = {d1} W; etkin değeri I<sub>m</sub> / 2 ya da I<sub>m</sub> · √2 almak.)",
+      ],
+      en: [
+        "From the graph the peak current is I<sub>m</sub> = {Im} A. The effective (rms) value of a sinusoidal current is I<sub>e</sub> = I<sub>m</sub> / √2.",
+        "Average power in the resistor: P = I<sub>e</sub>² · R = (I<sub>m</sub>² / 2) · R = ({=Im*Im} / 2) · {R} = {P} W.",
+        "The period ({Tm} ms) does not change the average power; it only shows how quickly the current reverses.",
+        "(Common mistakes: using the peak value directly — P = {d1} W; taking the effective value as I<sub>m</sub> / 2 or I<sub>m</sub> · √2.)",
+      ],
+      de: [
+        "Aus dem Diagramm: Scheitelwert des Stroms I<sub>m</sub> = {Im} A. Der Effektivwert eines sinusförmigen Stroms ist I<sub>e</sub> = I<sub>m</sub> / √2.",
+        "Mittlere Leistung im Widerstand: P = I<sub>e</sub>² · R = (I<sub>m</sub>² / 2) · R = ({=Im*Im} / 2) · {R} = {P} W.",
+        "Die Periode ({Tm} ms) ändert die mittlere Leistung nicht; sie zeigt nur, wie schnell der Strom die Richtung wechselt.",
+        "(Häufige Fehler: den Scheitelwert direkt verwenden — P = {d1} W; den Effektivwert als I<sub>m</sub> / 2 oder I<sub>m</sub> · √2 nehmen.)",
+      ],
+    },
+    "fiz11-ac-rlc-frekans-reaktans-degisim": {
+      tr: [
+        "İndüktif reaktans frekansla doğru orantılıdır (X<sub>L</sub> = 2π · f · L), kapasitif reaktans ters orantılıdır (X<sub>C</sub> = 1 / (2π · f · C)).",
+        "Frekans {k} katına değişince: X<sub>L</sub> = {XL} → {XL2} Ω, X<sub>C</sub> = {XC} → {XC2:1} Ω.",
+        "Empedans Z = √(R² + (X<sub>L</sub> − X<sub>C</sub>)²): önce √({R}² + {=XL-XC}²) ≈ {Z1:1} Ω, sonra √({R}² + {=XL2-XC2:1}²) ≈ {Z2:1} Ω.",
+        "Etkin gerilim sabit olduğundan I<sub>e</sub> = V<sub>e</sub> / Z: empedans {if:Z2 > Z1|arttığı için akım azalır|azaldığı için akım artar}. (Akım, X<sub>L</sub> = X<sub>C</sub> olan rezonans frekansına yaklaşınca artar, uzaklaşınca azalır.)",
+      ],
+      en: [
+        "Inductive reactance is proportional to frequency (X<sub>L</sub> = 2π · f · L); capacitive reactance is inversely proportional (X<sub>C</sub> = 1 / (2π · f · C)).",
+        "With the frequency multiplied by {k}: X<sub>L</sub> = {XL} → {XL2} Ω, X<sub>C</sub> = {XC} → {XC2:1} Ω.",
+        "Impedance Z = √(R² + (X<sub>L</sub> − X<sub>C</sub>)²): before √({R}² + {=XL-XC}²) ≈ {Z1:1} Ω, after √({R}² + {=XL2-XC2:1}²) ≈ {Z2:1} Ω.",
+        "The effective voltage is constant, so I<sub>e</sub> = V<sub>e</sub> / Z: the impedance {if:Z2 > Z1|increases, so the current decreases|decreases, so the current increases}. (The current grows as the frequency approaches resonance, X<sub>L</sub> = X<sub>C</sub>, and drops as it moves away.)",
+      ],
+      de: [
+        "Der induktive Blindwiderstand ist proportional zur Frequenz (X<sub>L</sub> = 2π · f · L), der kapazitive umgekehrt proportional (X<sub>C</sub> = 1 / (2π · f · C)).",
+        "Bei {k}-facher Frequenz: X<sub>L</sub> = {XL} → {XL2} Ω, X<sub>C</sub> = {XC} → {XC2:1} Ω.",
+        "Scheinwiderstand Z = √(R² + (X<sub>L</sub> − X<sub>C</sub>)²): vorher √({R}² + {=XL-XC}²) ≈ {Z1:1} Ω, nachher √({R}² + {=XL2-XC2:1}²) ≈ {Z2:1} Ω.",
+        "Die Effektivspannung ist konstant, also I<sub>e</sub> = U<sub>e</sub> / Z: Der Scheinwiderstand {if:Z2 > Z1|wird größer, der Strom kleiner|wird kleiner, der Strom größer}. (Der Strom wächst, wenn sich die Frequenz der Resonanz X<sub>L</sub> = X<sub>C</sub> nähert, und sinkt, wenn sie sich entfernt.)",
+      ],
+    },
+    "fiz-sigac-seri-paralel-yuk": {
+      tr: [
+        "C<sub>2</sub> ile C<sub>3</sub> paraleldir: C<sub>23</sub> = {C2} + {C3} = {C23} μF. Bu grup C<sub>1</sub> ile seridir: C<sub>eş</sub> = {C1} · {C23} / ({C1} + {C23}) ≈ {=C1*C23/(C1+C23):2} μF.",
+        "Seri bağlı sığaçların yükü eşittir ve toplam yüke eşittir: Q = C<sub>eş</sub> · V = {Q:2} μC.",
+        "Paralel grubun gerilimi: V<sub>23</sub> = Q / C<sub>23</sub> = {=Q/C23:2} V. C<sub>2</sub>'nin yükü: Q<sub>2</sub> = C<sub>2</sub> · V<sub>23</sub> = {C2} · {=Q/C23:2} = {Q2} μC.",
+        "(Sık hatalar: toplam yükü C<sub>2</sub>'ye yazmak; C<sub>2</sub>'yi doğrudan üretece bağlı sanmak; paralel sığaçların yükü eşit paylaştığını sanmak.)",
+      ],
+      en: [
+        "C<sub>2</sub> and C<sub>3</sub> are in parallel: C<sub>23</sub> = {C2} + {C3} = {C23} μF. This group is in series with C<sub>1</sub>: C<sub>eq</sub> = {C1} · {C23} / ({C1} + {C23}) ≈ {=C1*C23/(C1+C23):2} μF.",
+        "Capacitors in series carry equal charge, equal to the total charge: Q = C<sub>eq</sub> · V = {Q:2} μC.",
+        "Voltage across the parallel group: V<sub>23</sub> = Q / C<sub>23</sub> = {=Q/C23:2} V. Charge on C<sub>2</sub>: Q<sub>2</sub> = C<sub>2</sub> · V<sub>23</sub> = {C2} · {=Q/C23:2} = {Q2} μC.",
+        "(Common mistakes: giving C<sub>2</sub> the total charge; treating C<sub>2</sub> as connected directly to the battery; assuming parallel capacitors share the charge equally.)",
+      ],
+      de: [
+        "C<sub>2</sub> und C<sub>3</sub> sind parallel: C<sub>23</sub> = {C2} + {C3} = {C23} μF. Diese Gruppe liegt in Reihe mit C<sub>1</sub>: C<sub>ges</sub> = {C1} · {C23} / ({C1} + {C23}) ≈ {=C1*C23/(C1+C23):2} μF.",
+        "In Reihe geschaltete Kondensatoren tragen gleiche Ladung, gleich der Gesamtladung: Q = C<sub>ges</sub> · U = {Q:2} μC.",
+        "Spannung an der Parallelgruppe: U<sub>23</sub> = Q / C<sub>23</sub> = {=Q/C23:2} V. Ladung von C<sub>2</sub>: Q<sub>2</sub> = C<sub>2</sub> · U<sub>23</sub> = {C2} · {=Q/C23:2} = {Q2} μC.",
+        "(Häufige Fehler: C<sub>2</sub> die Gesamtladung zuschreiben; C<sub>2</sub> als direkt an der Quelle angeschlossen ansehen; annehmen, parallele Kondensatoren teilten die Ladung gleichmäßig.)",
+      ],
+    },
+    "fiz-sigac-levha-baglanti-degisim": {
+      tr: [
+        "Düzlem levhalı sığaç: C = κ · ε<sub>0</sub> · A / d; Q = C · V; levhalar arasındaki alan E = V / d.",
+        "{if:b == 1|Sığaç üretece bağlı olduğundan V sabittir; Q = C · V sığayla aynı yönde değişir.|Sığaç ayrılmış olduğundan yükün gidecek yeri yoktur, Q sabittir; V = Q / C sığayla ters yönde değişir.}",
+        flat("a", ["d iki katına çıkar → C yarıya iner.", "d yarıya iner → C iki katına çıkar.", "Yalıtkan konunca C, κ = {kap} katına çıkar; d değişmez.", "Karşılıklı alan yarıya inince C yarıya iner; d değişmez."]),
+        "Sonuç (eski değerin katı olarak): Q → {Q2:2}, V → {V2:2}, E = V / d → {E2:2}.",
+      ],
+      en: [
+        "Parallel-plate capacitor: C = κ · ε<sub>0</sub> · A / d; Q = C · V; the field between the plates is E = V / d.",
+        "{if:b == 1|The capacitor stays connected to the battery, so V is constant; Q = C · V changes in the same way as C.|The capacitor is disconnected, so the charge has nowhere to go and Q is constant; V = Q / C changes opposite to C.}",
+        flat("a", ["d doubles → C halves.", "d halves → C doubles.", "With the insulator C becomes κ = {kap} times larger; d does not change.", "With half the overlapping area C halves; d does not change."]),
+        "Result (as a multiple of the old value): Q → {Q2:2}, V → {V2:2}, E = V / d → {E2:2}.",
+      ],
+      de: [
+        "Plattenkondensator: C = ε<sub>r</sub> · ε<sub>0</sub> · A / d; Q = C · U; das Feld zwischen den Platten ist E = U / d.",
+        "{if:b == 1|Der Kondensator bleibt an der Quelle, also ist U konstant; Q = C · U ändert sich wie C.|Der Kondensator ist getrennt, die Ladung kann nicht abfließen, Q ist konstant; U = Q / C ändert sich entgegengesetzt zu C.}",
+        flat("a", ["d verdoppelt sich → C halbiert sich.", "d halbiert sich → C verdoppelt sich.", "Mit dem Isolator wird C {kap}-mal so groß; d ändert sich nicht.", "Bei halber gegenüberliegender Fläche halbiert sich C; d ändert sich nicht."]),
+        "Ergebnis (als Vielfaches des alten Wertes): Q → {Q2:2}, U → {V2:2}, E = U / d → {E2:2}.",
+      ],
+    },
+    "fiz-potansiyel-kareli-iki-yuk-siralama": {
+      tr: [
+        "Noktasal yükün potansiyeli V = k · q / r'dir ve skalerdir: iki yükün potansiyelleri işaretleriyle toplanır. Kare kenarını birim alalım (k · q / birim = 1).",
+        "K: r<sub>A</sub> = √{=(xK-1)^2+(yK-2)^2}, r<sub>B</sub> = √{=(xK-5)^2+(yK-2)^2} → V<sub>K</sub> ≈ {VK:2}.",
+        "L: r<sub>A</sub> = √{=(xL-1)^2+(yL-2)^2}, r<sub>B</sub> = √{=(xL-5)^2+(yL-2)^2} → V<sub>L</sub> ≈ {VL:2}.",
+        "M: r<sub>A</sub> = √{=(xM-1)^2+(yM-2)^2}, r<sub>B</sub> = √{=(xM-5)^2+(yM-2)^2} → V<sub>M</sub> ≈ {VM:2}.",
+        "(Sık hatalar: negatif yükün potansiyelini pozitif almak; yalnız en yakın yüke bakmak; potansiyeli elektrik alan gibi vektörel toplamak.)",
+      ],
+      en: [
+        "The potential of a point charge is V = k · q / r and is a scalar: the potentials of the two charges add with their signs. Take the side of a square as one unit (k · q / unit = 1).",
+        "K: r<sub>A</sub> = √{=(xK-1)^2+(yK-2)^2}, r<sub>B</sub> = √{=(xK-5)^2+(yK-2)^2} → V<sub>K</sub> ≈ {VK:2}.",
+        "L: r<sub>A</sub> = √{=(xL-1)^2+(yL-2)^2}, r<sub>B</sub> = √{=(xL-5)^2+(yL-2)^2} → V<sub>L</sub> ≈ {VL:2}.",
+        "M: r<sub>A</sub> = √{=(xM-1)^2+(yM-2)^2}, r<sub>B</sub> = √{=(xM-5)^2+(yM-2)^2} → V<sub>M</sub> ≈ {VM:2}.",
+        "(Common mistakes: taking the potential of a negative charge as positive; looking only at the nearest charge; adding potentials as vectors like the field.)",
+      ],
+      de: [
+        "Das Potential einer Punktladung ist V = k · q / r und ein Skalar: Die Potentiale beider Ladungen werden mit Vorzeichen addiert. Die Kästchenseite sei eine Einheit (k · q / Einheit = 1).",
+        "K: r<sub>A</sub> = √{=(xK-1)^2+(yK-2)^2}, r<sub>B</sub> = √{=(xK-5)^2+(yK-2)^2} → V<sub>K</sub> ≈ {VK:2}.",
+        "L: r<sub>A</sub> = √{=(xL-1)^2+(yL-2)^2}, r<sub>B</sub> = √{=(xL-5)^2+(yL-2)^2} → V<sub>L</sub> ≈ {VL:2}.",
+        "M: r<sub>A</sub> = √{=(xM-1)^2+(yM-2)^2}, r<sub>B</sub> = √{=(xM-5)^2+(yM-2)^2} → V<sub>M</sub> ≈ {VM:2}.",
+        "(Häufige Fehler: das Potential einer negativen Ladung positiv nehmen; nur die nächste Ladung betrachten; Potentiale wie Feldstärken vektoriell addieren.)",
+      ],
+    },
+    "fiz-potansiyel-iki-yuk-tasima-is": {
+      tr: [
+        "Elektriksel kuvvet korunumludur; dış kuvvetin işi yoldan bağımsızdır: W<sub>dış</sub> = q · (V<sub>B</sub> − V<sub>A</sub>). Potansiyel V = k · Q / r (işaretiyle).",
+        "k · Q / r ifadesinde Q μC, r cm alınırsa V = 9 × 10⁵ · Q / r volt olur.",
+        "V<sub>A</sub> = 9 × 10⁵ · ({Q1} / {=abs(xa)} + ({Q2}) / {=abs(xa-30)}) ≈ {=900000*(Q1/abs(xa)+Q2/abs(xa-30)):0} V; V<sub>B</sub> = 9 × 10⁵ · ({Q1} / {=abs(xb)} + ({Q2}) / {=abs(xb-30)}) ≈ {=900000*(Q1/abs(xb)+Q2/abs(xb-30)):0} V.",
+        "W<sub>dış</sub> = {q} × 10⁻⁶ · (V<sub>B</sub> − V<sub>A</sub>) = {=W/1000:4} J = {W:1} mJ. {if:W < 0|(Negatif: yük kendiliğinden bu yönde gitmeye isteklidir, dış kuvvet onu frenler.)|(Pozitif: dış kuvvet elektriksel kuvvete karşı iş yapar.)}",
+      ],
+      en: [
+        "The electric force is conservative; the work of the external force does not depend on the path: W<sub>ext</sub> = q · (V<sub>B</sub> − V<sub>A</sub>). Potential V = k · Q / r (with sign).",
+        "With Q in μC and r in cm, k · Q / r gives V = 9 × 10⁵ · Q / r volts.",
+        "V<sub>A</sub> = 9 × 10⁵ · ({Q1} / {=abs(xa)} + ({Q2}) / {=abs(xa-30)}) ≈ {=900000*(Q1/abs(xa)+Q2/abs(xa-30)):0} V; V<sub>B</sub> = 9 × 10⁵ · ({Q1} / {=abs(xb)} + ({Q2}) / {=abs(xb-30)}) ≈ {=900000*(Q1/abs(xb)+Q2/abs(xb-30)):0} V.",
+        "W<sub>ext</sub> = {q} × 10⁻⁶ · (V<sub>B</sub> − V<sub>A</sub>) = {=W/1000:4} J = {W:1} mJ. {if:W < 0|(Negative: the charge tends to move this way by itself; the external force holds it back.)|(Positive: the external force does work against the electric force.)}",
+      ],
+      de: [
+        "Die elektrische Kraft ist konservativ; die Arbeit der äußeren Kraft ist wegunabhängig: W<sub>außen</sub> = q · (V<sub>B</sub> − V<sub>A</sub>). Potential V = k · Q / r (mit Vorzeichen).",
+        "Mit Q in μC und r in cm ergibt k · Q / r das Potential V = 9 · 10⁵ · Q / r Volt.",
+        "V<sub>A</sub> = 9 · 10⁵ · ({Q1} / {=abs(xa)} + ({Q2}) / {=abs(xa-30)}) ≈ {=900000*(Q1/abs(xa)+Q2/abs(xa-30)):0} V; V<sub>B</sub> = 9 · 10⁵ · ({Q1} / {=abs(xb)} + ({Q2}) / {=abs(xb-30)}) ≈ {=900000*(Q1/abs(xb)+Q2/abs(xb-30)):0} V.",
+        "W<sub>außen</sub> = {q} · 10⁻⁶ · (V<sub>B</sub> − V<sub>A</sub>) = {=W/1000:4} J = {W:1} mJ. {if:W < 0|(Negativ: Die Ladung bewegt sich von selbst in diese Richtung; die äußere Kraft bremst sie.)|(Positiv: Die äußere Kraft verrichtet Arbeit gegen die elektrische Kraft.)}",
+      ],
+    },
+  });
+})();
