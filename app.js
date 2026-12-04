@@ -16,6 +16,10 @@
   // Sınıf / sınav (9, 10, 11, TYT, AYT): sınav oluşturmadan önce seçilmesi zorunlu.
   // Bağlantıdaki ?sinif=… ya da bu tarayıcıda son seçilen değer hazır gelir.
   const urlGrade = QB.GROUPS.includes(p.get("sinif")) ? p.get("sinif") : "";
+  // İçerik sürümü (engine.js): öğretmen bağlantısındaki ?surum=2; sürümsüz eski bağlantı = v1 (eski
+  // sorular, eski anahtarla aynı). Bağlantısız açılan yeni sınav en yeni sürümle kurulur.
+  const urlCode = (p.get("kod") || "").trim();
+  const urlVer = QB.verOf(p.get("surum"));
   let savedGrade = QB.GROUPS.includes(UI.storageGet("qb-grade")) ? UI.storageGet("qb-grade") : "";
   // ?konu=… sınıfsız geldiyse (Hesabım → "Bu konuyu çalış") ve kayıtlı sınıfta o konu yoksa,
   // konu sessizce yok sayılıp tüm konular gelmesin: konunun en çok kalıbı olan sınıfı seç.
@@ -141,12 +145,14 @@
       const n = Object.values(seen).reduce((a, b) => a + b, 0);
       if (n) seedCode = code + "#" + n;
     }
-    const items = QB.buildExam({ student, code: seedCode, count, topics, levels, formats, seen, ids: opt.ids, group: opt.group });
+    // Bağlantıdaki kodla (çeşitlilik kapalı) kurulan sınav bağlantının sürümünü alır; diğerleri en yeni sürümü
+    const ver = urlCode && !opt.ids && seedCode === code && code === urlCode ? urlVer : QB.CONTENT_VERSION;
+    const items = QB.buildExam({ student, code: seedCode, count, topics, levels, formats, seen, ids: opt.ids, group: opt.group, ver });
     // Seçime uyan hiç soru yoksa boş sınav açma; formda açıkça söyle.
     noMatchNote().hidden = items.length > 0;
     if (!items.length) { noMatchNote().scrollIntoView({ block: "nearest" }); return; }
     markSeen(items);
-    exam = { student, code, seedCode, count, topics, levels, formats, group: opt.group || "", items, info: items.info, responses: items.map(() => null), checked: false, savedId: null, retry: !!opt.ids, flags: [] };
+    exam = { student, code, seedCode, ver, count, topics, levels, formats, group: opt.group || "", items, info: items.info, responses: items.map(() => null), checked: false, savedId: null, retry: !!opt.ids, flags: [] };
     setLimit(opt.ids ? 0 : opt.limit);
     showExam();
     saveExam();
@@ -168,7 +174,7 @@
   function snapshot() {
     const info = exam.info || {};
     return {
-      v: 1, student: exam.student, code: exam.code, seedCode: exam.seedCode, count: exam.count,
+      v: 1, sv: exam.ver, student: exam.student, code: exam.code, seedCode: exam.seedCode, count: exam.count,
       topics: exam.topics, levels: exam.levels, formats: exam.formats, group: exam.group, retry: exam.retry,
       ids: exam.items.map((i) => i.tpl.id),
       info: { requested: info.requested, distinct: info.distinct, repeated: !!info.repeated, widened: info.widened || 0 },
@@ -208,13 +214,15 @@
   }
   // Kayıttan sınavı kur; kalıplardan biri artık yoksa (silinmiş) devam edilemez
   function restore(d) {
-    const items = QB.rebuildExam(d.ids, QB.examSeed(d.student, d.seedCode || d.code), (id) => QB.active().find((x) => x.id === id));
+    // Kayıttaki 'sv' içerik sürümüdür; olmayan (eski) kayıt v1
+    const ver = QB.verOf(d.sv);
+    const items = QB.rebuildExam(d.ids, QB.examSeed(d.student, d.seedCode || d.code), (id) => QB.active().find((x) => x.id === id), ver);
     if (items.some((i) => i.missing)) return false;
     const info = d.info || {};
     items.info = { requested: info.requested || items.length, distinct: info.distinct || items.length, repeated: !!info.repeated, widened: info.widened || 0 };
     const resp = Array.isArray(d.responses) && d.responses.length === items.length ? d.responses : items.map(() => null);
     exam = {
-      student: d.student, code: d.code, seedCode: d.seedCode || d.code, count: d.count, topics: d.topics, levels: d.levels,
+      student: d.student, code: d.code, seedCode: d.seedCode || d.code, ver, count: d.count, topics: d.topics, levels: d.levels,
       formats: d.formats, group: d.group || "", items, info: items.info, responses: resp, checked: !!d.checked,
       savedId: d.savedId || null, retry: !!d.retry,
       limit: d.limit > 0 ? d.limit : 0, deadline: d.limit > 0 ? d.deadline : 0,
@@ -596,7 +604,7 @@
   // Çalışma kutusu anahtarı: özet(öğrenci + sınav tohum kodu) + soru sırası + kalıp
   function padKey(qi) {
     const inst = exam.items[qi];
-    return QBPAD.key(exam.student, exam.seedCode || exam.code, qi + 1, inst && inst.tpl && inst.tpl.id);
+    return QBPAD.key(exam.student, (exam.seedCode || exam.code) + (exam.ver > 1 ? "@v" + exam.ver : ""), qi + 1, inst && inst.tpl && inst.tpl.id);
   }
   function padImages() {
     if (!globalThis.QBPAD) return null;
@@ -756,7 +764,8 @@
       const ok = exam.items.map((inst, qi) => !inst.error && QB.isCorrect(inst, exam.responses[qi]));
       const rec = QBA.addAttempt({
         code: exam.code, student: exam.student, lang: UI.lang, count: exam.count,
-        topics: exam.topics, levels: exam.levels, seed: QB.examSeed(exam.student, exam.seedCode || exam.code),
+        // Tohum içerik sürümüyle etiketlenir ("V2:…"; v1 etiketsiz) — bulut kaydının alanları değişmez
+        topics: exam.topics, levels: exam.levels, seed: QB.tagSeed(QB.examSeed(exam.student, exam.seedCode || exam.code), exam.ver),
         ids: exam.items.map((i) => i.tpl.id), resp: JSON.parse(JSON.stringify(exam.responses)), ok,
         score: ok.filter(Boolean).length, total: exam.items.filter((i) => !i.error).length,
       });
@@ -781,7 +790,7 @@
 
   // PDF: kontrol edilmişse cevaplarla birlikte, değilse boş kâğıt (+ istenirse cevap anahtarı)
   QBPDF.bindButton($("pdfBtn"), () => ({
-    sheets: [{ student: exam.student, code: exam.code, items: exam.items, responses: exam.responses, checked: exam.checked, pads: padImages() }],
+    sheets: [{ student: exam.student, code: QB.codeLabel(exam.code, exam.ver), items: exam.items, responses: exam.responses, checked: exam.checked, pads: padImages() }],
     includeKey: !exam.checked && $("pdfKey").checked,
     filename: `${QBPDF.slug(exam.student)}_${QBPDF.slug(exam.code)}.pdf`,
   }), $("pdfStatus"));
@@ -800,7 +809,7 @@
   {
     const d = loadSaved();
     const urlStart = p.get("ad") && p.get("kod") && QB.active().length;
-    const same = d && urlStart && !d.retry && (d.seedCode || d.code) === d.code &&
+    const same = d && urlStart && !d.retry && (d.seedCode || d.code) === d.code && QB.verOf(d.sv) === urlVer &&
       QB.examSeed(d.student, d.code) === QB.examSeed(p.get("ad"), p.get("kod")) && (!urlGrade || !d.group || d.group === urlGrade);
     // Kontrol edilmiş kayıt ya da bağlantıdaki sayı/konu/süre kayıttan farklıysa eski sınav açılmaz: temiz sınav kurulur
     const sameSet = !!d && !d.checked &&

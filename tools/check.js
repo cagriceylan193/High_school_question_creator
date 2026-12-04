@@ -183,6 +183,16 @@ if (FULL) {
   countSummary = cnt.summary;
 }
 
+// 6d) İçerik sürümü uyumu: v1 (etiketsiz eski bağlantı/anahtar/kayıt) canlı sitenin 4 Aralık 2026
+//     hâliyle birebir aynı soruları üretmeli (dondurulmuş parmak izleri; ayrıntı: tools/uyum.js).
+//     Seçimle çalışınca yalnız seçilen kalıpların parmak izi denetlenir.
+let uyumSummary = "";
+{
+  const u = require("./uyum.js").run({ QB: require("./uyum.js").load(ROOT), only: FULL ? null : SEL });
+  errors.push(...u.errors);
+  uyumSummary = u.summary;
+}
+
 // 7) Sanal laboratuvar ayrı klasörde (laboratuvar-uygulama/): deney metinleri her dilde, sayfada
 //    yüklü, fizik doğrulama testleri geçiyor, klasör kendi başına çalışıyor
 //    (ayrıntı: laboratuvar-uygulama/tools/check-lab.js).
@@ -212,6 +222,7 @@ console.log(`${QB.templates.length} şablon (${QB.active().length} tanesi sitede
 if (labSummary) console.log(labSummary);
 if (accSummary) console.log(accSummary);
 if (countSummary) console.log(countSummary);
+if (uyumSummary) console.log(uyumSummary);
 if (gradeSummary) console.log(gradeSummary);
 const act = QB.active();
 const byLevel = [1, 2, 3].map((lv) => act.filter((t) => QB.levelOf(t) === lv).length);

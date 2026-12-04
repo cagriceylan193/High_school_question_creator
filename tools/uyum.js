@@ -156,11 +156,15 @@ function write(root, outFile) {
 function run(opt = {}) {
   const errors = [];
   const ref = JSON.parse(fs.readFileSync(opt.ref || REF, "utf8"));
-  const QB = load(opt.root || ROOT);
+  const QB = opt.QB || load(opt.root || ROOT);
+  const only = opt.only || null; // seçimli çalışma: yalnız bu kalıplar, sınav ayarları atlanır
   const byId = new Map(QB.templates.map((t) => [t.id, t]));
   const parts = ["metin/şık/cevap", "şekil", "çözüm", "tekrar sürümleri"];
   let tdiff = 0;
+  let tn = 0;
   for (const id of ref.ids) {
+    if (only && !only(id)) continue;
+    tn++;
     const tpl = byId.get(id);
     if (!tpl) { errors.push(`uyum v1: '${id}' kalıbı yok (silinmiş ya da adı değişmiş; eski kodlar bozulur)`); tdiff++; continue; }
     const want = ref.templates[id].split(" ");
@@ -169,7 +173,7 @@ function run(opt = {}) {
     if (bad.length) { tdiff++; errors.push(`uyum v1: ${id}: ${bad.join(", ")} farklı (${SEEDS} tohum)`); }
   }
   let cdiff = 0;
-  ref.combos.forEach((c, i) => {
+  (only ? [] : ref.combos).forEach((c, i) => {
     const e = examPrints(QB, c.o);
     const got = e.ids.map((id) => ref.ids.indexOf(id));
     const want = c.h.split(" ");
@@ -181,7 +185,8 @@ function run(opt = {}) {
     if (msg.length) { cdiff++; if (cdiff <= 20) errors.push(`uyum v1: sınav #${i} (${JSON.stringify(c.o).slice(0, 140)}): ${msg.join(", ")}`); }
   });
   if (cdiff > 20) errors.push(`uyum v1: … toplam ${cdiff} sınav ayarı farklı`);
-  const summary = `Uyum v1 (${ref.source}): ${ref.ids.length} kalıp × ${SEEDS} tohum, ${tdiff} farklı; ${ref.combos.length} sınav ayarı (buildExam + rebuildExam), ${cdiff} farklı`;
+  const summary = `Uyum v1 (${ref.source}): ${tn} kalıp × ${SEEDS} tohum, ${tdiff} farklı` +
+    (only ? " (seçim; sınav ayarları atlandı)" : `; ${ref.combos.length} sınav ayarı (buildExam + rebuildExam), ${cdiff} farklı`);
   return { errors, summary, tdiff, cdiff };
 }
 

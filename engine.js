@@ -479,6 +479,11 @@
     v = verArg(v);
     return v === 1 ? String(seed) : "V" + v + ":" + seed;
   }
+  // Kâğıt/anahtar başlığında sınav kodu + sürüm ("FİZİK-1 · v2"); v1'de yalnız kod (eskisi gibi)
+  function codeLabel(code, v) {
+    v = verArg(v);
+    return String(code ?? "") + (v > 1 ? " · v" + v : "");
+  }
   function untagSeed(s) {
     const m = /^V(\d+):/.exec(String(s || ""));
     return m ? { seed: String(s).slice(m[0].length), ver: verOf(m[1]) } : { seed: String(s || ""), ver: 1 };
@@ -1664,6 +1669,7 @@
     verOf,
     tagSeed,
     untagSeed,
+    codeLabel,
     v1Tpl,
     bankLen,
     inVersion,
