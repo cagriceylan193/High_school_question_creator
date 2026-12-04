@@ -326,7 +326,7 @@
           const s = f.svg(340, 235), px = 2, y0 = 112, y = (v.x / v.r) * px, yWL = y0 + v.x * px, yWR = y0 - y, yOT = yWL - v.ho * px, xl = 90, xm = 120, xr = 190, xr2 = 260, yb = 200;
           s.add(f.rect(xl, yWL, xm - xl, yb - yWL, "liq"), f.rect(xm, 176, xr - xm, yb - 176, "liq"), f.rect(xr, yWR, xr2 - xr, yb - yWR, "liq"), f.rect(xl, yOT, xm - xl, yWL - yOT, "liq2"),
             f.polyline([[xl, 40], [xl, yb], [xr2, yb], [xr2, 40]]), f.polyline([[xm, 40], [xm, 176], [xr, 176], [xr, 40]]),
-            f.dashed(xl - 36, y0, xr2 + 30, y0), f.dimV(xl - 30, y0, yWL, "x = ?", true), f.dimV(xm + 14, yOT, yWL, f.$("ho") + " cm", false),
+            f.dashed(xl - 36, y0, xr2 + 30, y0), f.dashed(xl - 36, yWL, xr2 + 30, yWL), f.dimV(xr2 + 22, y0, yWL, "x = ?", false), f.dimV(xl - 30, yOT, yWL, f.$("ho") + " cm", true),
             f.text((xl + xm) / 2, (yOT + yWL) / 2, f.t({ tr: "yağ", en: "oil", de: "Öl" }), { size: 11, halo: true }), f.text((xr + xr2) / 2, yb - 12, f.t({ tr: "su", en: "water", de: "Wasser" }), { size: 12, halo: true }),
             f.text((xl + xm) / 2, 28, "A", { cls: "b", halo: true }), f.text((xr + xr2) / 2, 28, f.$("r") + "A", { cls: "b", halo: true }), f.text(xm + 14, 214, "ρ = " + f.$("dO") + " g/cm³", { a: "start", size: 11, cls: "mut", halo: true }));
           return s;
@@ -368,7 +368,7 @@
         f.poly([[x, y - h], [x + dz, y - h - dz * 0.6], [x + w + dz, y - h - dz * 0.6], [x + w, y - h]], "obj"),
         f.poly([[x + w, y - h], [x + w + dz, y - h - dz * 0.6], [x + w + dz, y - dz * 0.6], [x + w, y]], "obj"),
         f.rect(x, y - h, w, h, "obj"),
-        f.text(x + w / 2, y + 14, f.$("a") + " cm", { cls: "mut" }),
+        f.text(x + w / 2, y + 16, f.$("a") + " cm", { cls: "mut", halo: true }),
         f.text(x - 8, y - h / 2, f.$("c") + " cm", { cls: "mut", a: "end" }),
         f.text(x + w + dz + 6, y - dz * 0.6 - h / 2, f.$("b") + " cm", { cls: "mut", a: "start" }),
         f.ground(10, 310, y),
@@ -421,8 +421,8 @@
           const s = f.svg(340, 170), k = 3.2, xl = 40, yt = 112, tx = xl + 20, bw = v.l * k;
           const edge = 230, x0 = edge - (v.l - v.x) * k, h = 34;
           s.add(f.rect(tx, yt, edge + 10 - tx, 8, "obj"), f.line(edge - 14, yt + 8, edge - 14, 160), f.line(tx + 14, yt + 8, tx + 14, 160), f.rect(x0, yt - h, bw, h, "obj"), f.ground(tx - 20, edge + 20, 160),
-            f.dimH(x0, x0 + bw, yt - h - 14, "l = " + f.$("l") + " cm", false), f.dimH(edge, x0 + bw, yt + 34, "x = " + f.$("x") + " cm", true),
-            f.dashed(edge, yt - h - 6, edge, yt + 12), f.text(x0 + (edge - x0) / 2, yt - h / 2, f.$("m") + " kg", { halo: true }),
+            f.dimH(x0, x0 + bw, yt - h - 14, "l = " + f.$("l") + " cm", false), f.dimH(edge, x0 + bw, yt + 20, "x = " + f.$("x") + " cm", true),
+            f.dashed(edge, yt - h - 6, edge, yt + 24), f.text(x0 + (edge - x0) / 2, yt - h / 2, f.$("m") + " kg", { halo: true }),
             f.text(tx + 40, yt + 24, f.t({ tr: "masa", en: "table", de: "Tisch" }), { size: 11, cls: "mut", halo: true }));
           return s;
         },
@@ -473,7 +473,7 @@
           de: "Auf einer Baustelle steht ein senkrechter zylindrischer Pfosten aus homogenem Material der Dichte {rho} kg/m³, Höhe {h} m und Grundfläche {A} cm² aufrecht auf waagerechtem Boden. Welchen Druck übt der Pfosten auf den Boden aus, in kPa? (g = 10 m/s²)",
         },
         figure: (v, f) => {
-          const s = f.svg(340, 200), k = Math.min(40, 130 / v.h), h = v.h * k, w = 4 * Math.sqrt(v.A) / 2 + 10, cx = 190, yg = 170;
+          const s = f.svg(340, 200), k = Math.min(40, 130 / v.h), h = v.h * k, w = Math.max(8, Math.sqrt(v.A) / 100 * k), cx = 190, yg = 170;
           s.add(f.rect(cx - w / 2, yg - h, w, h, "obj"), f.line(cx - w / 2, yg - h + 8, cx + w / 2, yg - h + 8, "thin"), f.ground(60, 320, yg),
             f.dimV(cx + w / 2 + 28, yg - h, yg, "h = " + f.$("h") + " m", false), f.text(cx - w / 2 - 8, yg - h / 2, "ρ = " + f.$("rho") + " kg/m³", { a: "end", size: 11, halo: true }),
             f.text(cx, yg + 22, "A = " + f.$("A") + " cm²", { size: 11, cls: "mut", halo: true }));
