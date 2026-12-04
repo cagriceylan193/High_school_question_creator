@@ -430,7 +430,7 @@
     if (mod === "ray") {
       const ho = o.ho || 16, xo = Vx - o.u * k, m = -v / o.u, xi = Vx - v * k, yi = Ay - m * ho;
       const tip = [xo, Ay - ho], P1 = [mx(ho), Ay - ho], real = v > 0;
-      s.add(f.arrow(xo, Ay, xo, Ay - ho, "ln", 6), f.text(xo, Ay + 32, f.t({ tr: "cisim", en: "object", de: "Gegenstand" }), { size: 11, cls: "mut", halo: true }));
+      s.add(f.arrow(xo, Ay, xo, Ay - ho, "ln", 6), f.text(Math.max(xo, 70), Ay + 32, o.nesneEt || f.t({ tr: "cisim", en: "object", de: "Gegenstand" }), { size: 11, cls: "mut", halo: true }));
       if (o.bos) {
         if (o.fEt) s.add(f.text(12, 16, o.fEt, { a: "start", cls: "mut" }));
         const xf = convex ? Vx + F * k : Vx - F * k;
@@ -441,15 +441,18 @@
       const ext = (A, B, L) => { const dx = A[0] - B[0], dy = A[1] - B[1], n = Math.hypot(dx, dy); return [A[0] + dx / n * L, A[1] + dy / n * L]; };
       if (real) {
         s.add(f.line(P1[0], P1[1], xi, yi, "dash"), f.line(tip[0], tip[1], Vx, Ay, "dash"), f.line(Vx, Ay, xi, yi, "dash"));
-        s.add(f.arrow(xi, Ay, xi, yi, "acc", 6), f.text(xi, yi + (yi > Ay ? 12 : -12), f.t({ tr: "görüntü", en: "image", de: "Bild" }), { size: 11, cls: "mut", halo: true }));
+        s.add(f.arrow(xi, Ay, xi, yi, "acc", 6));
+        if (!o.perde) s.add(f.text(xi, yi + (yi > Ay ? 12 : -12), f.t({ tr: "görüntü", en: "image", de: "Bild" }), { size: 11, cls: "mut", halo: true }));
+        if (o.perde) s.add(f.line(xi, Ay - 70, xi, Ay + 70, "screen"), f.text(xi, Ay - 80, f.t({ tr: "perde", en: "screen", de: "Schirm" }), { size: 11, cls: "mut", halo: true }));
       } else {
         const I = [xi, yi], e1 = ext(P1, I, 70), e2 = ext([Vx, Ay], I, 70);
         s.add(f.line(P1[0], P1[1], e1[0], e1[1], "dash"), f.line(tip[0], tip[1], Vx, Ay, "dash"), f.line(Vx, Ay, e2[0], e2[1], "dash"), f.line(P1[0], P1[1], xi, yi, "ghost"), f.line(Vx, Ay, xi, yi, "ghost"));
         s.add(f.arrow(xi, Ay, xi, yi, "ghost", 6), f.text(xi + 8, yi + (yi < Ay ? -8 : 10), f.t({ tr: "sanal görüntü", en: "virtual image", de: "virtuelles Bild" }), { a: xi > 230 ? "end" : "start", size: 11, cls: "mut", halo: true }));
       }
       const xf = convex ? Vx + F * k : Vx - F * k;
-      s.add(f.circle(xf, Ay, 2.5, "dot"), f.text(xf, Ay + 14, "F", { cls: "b", halo: true }));
-      if (!convex) { const xc = Vx - 2 * F * k; if (xc > 10) s.add(f.circle(xc, Ay, 2.5, "dot"), f.text(xc, Ay + 14, "C", { cls: "b", halo: true })); }
+      const fy = v > 0 ? Ay - 12 : Ay + 14;
+      s.add(f.circle(xf, Ay, 2.5, "dot"), f.text(xf, fy, "F", { cls: "b", halo: true }));
+      if (!convex) { const xc = Vx - 2 * F * k; if (xc > 10) s.add(f.circle(xc, Ay, 2.5, "dot"), f.text(xc, fy, "C", { cls: "b", halo: true })); }
       s.add(f.dimH(xo, Vx, 168, o.uEt || ("u = " + o.uV + (o.unit || " cm")), true));
       if (!o.vEt) s.add(f.dimH(Math.min(xi, Vx), Math.max(xi, Vx), 200, "v = ?", true)); else s.add(f.text(xi + 8, yi + 22, o.vEt, { a: "start", cls: "b", halo: true }));
     } else if (mod === "torch") {

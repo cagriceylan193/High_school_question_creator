@@ -695,6 +695,7 @@
   QB.add({
     id: "yazili-optik-makyaj-aynasi",
     subject: "fizik", topic: "optik", grade: 10, level: 3,
+    figure: (v, f) => f.kureselAynaSekli({ f: v.f, u: v.u, uV: v.u, ho: 20, nesneEt: f.t({ tr: "yüz", en: "face", de: "Gesicht" }) }),
     outcome: "FİZ.11.3.4",
     vars: {
       ad: { type: "name" },
@@ -775,7 +776,7 @@
           "Bir otomobilin yan aynası, odak uzaklığının büyüklüğü {f} m olan bir tümsek aynadır. Arkadaki bir araç aynanın asal ekseni üzerinde, aynadan {u} m uzaktadır. Buna göre aşağıdaki soruları cevaplayınız. (Araç, asal eksene dik küçük bir cisim gibi düşünülebilir.)",
           "The side mirror of a car is a convex mirror whose focal length has magnitude {f} m. A vehicle behind is on the mirror's principal axis, {u} m from the mirror. Answer the following questions. (Treat the vehicle as a small object perpendicular to the principal axis.)",
           "Der Seitenspiegel eines Autos ist ein Wölbspiegel mit einer Brennweite vom Betrag {f} m. Ein Fahrzeug dahinter befindet sich auf der optischen Achse, {u} m vom Spiegel entfernt. Beantworte die folgenden Fragen. (Das Fahrzeug kann als kleiner Gegenstand senkrecht zur optischen Achse betrachtet werden.)"),
-        figure: undefined,
+        figure: (v, f) => f.kureselAynaSekli({ f: v.f, u: v.u, uV: v.u, convex: true, unit: " m", ho: 26, nesneEt: f.t({ tr: "araç", en: "vehicle", de: "Fahrzeug" }) }),
         parts: [
           {
             kind: "number", points: 3, unit: "m", answer: "v", decimals: 2,
@@ -824,7 +825,14 @@
           "Bir güneş ocağında, eğrilik yarıçapı {R} cm olan çukur bir ayna kullanılıyor. Aynanın asal ekseni Güneş'e doğru çevrilmiştir. Buna göre aşağıdaki soruları cevaplayınız. (Güneş'in açısal çapı yaklaşık 0,01 rad alınacak.)",
           "A solar cooker uses a concave mirror with a radius of curvature of {R} cm. The principal axis of the mirror points at the Sun. Answer the following questions. (Take the angular diameter of the Sun as about 0.01 rad.)",
           "Ein Solarkocher verwendet einen Hohlspiegel mit dem Krümmungsradius {R} cm. Die optische Achse zeigt zur Sonne. Beantworte die folgenden Fragen. (Der Winkeldurchmesser der Sonne beträgt etwa 0,01 rad.)"),
-        figure: undefined,
+        figure: (v, f) => {
+          const s = f.svg(340, 220), Ay = 110, Vx = 270, fp = 120, Rr = 2 * fp, Hh = 70, sg = (y) => Rr - Math.sqrt(Rr * Rr - y * y), xF = Vx - fp;
+          s.add(f.line(8, Ay, 332, Ay, "thin"), f.path(`M${Vx - sg(Hh)},${Ay - Hh} A${Rr},${Rr} 0 0 1 ${Vx - sg(Hh)},${Ay + Hh}`, "ln thick"));
+          for (const y of [-52, -26, 26, 52]) s.add(f.arrow(14, Ay + y, Vx - sg(y) - 1, Ay + y, "acc", 7), f.dashed(Vx - sg(y), Ay + y, xF, Ay));
+          s.add(f.dot(xF, Ay, 3), f.poly([[xF - 12, Ay - 18], [xF + 12, Ay - 18], [xF + 8, Ay - 2], [xF - 8, Ay - 2]], "obj"), f.text(xF, Ay - 28, f.t({ tr: "tencere", en: "pot", de: "Topf" }), { size: 11, cls: "mut", halo: true }),
+            f.text(24, 20, f.t({ tr: "Güneş ışınları (paralel)", en: "sunlight (parallel)", de: "Sonnenlicht (parallel)" }), { a: "start", size: 11, cls: "mut", halo: true }), f.dimH(xF, Vx, 176, "f = ?", true), f.dimH(Vx - 2 * fp, Vx, 200, "R = " + f.n(v.R) + " cm", true), f.dot(Vx - 2 * fp, Ay, 2.5));
+          return s;
+        },
         parts: [
           {
             kind: "number", points: 3, unit: "cm", answer: "f", decimals: 0,
@@ -874,7 +882,7 @@
           "{ad}, parlak bir çorba kaşığına bakıyor. Kaşığın iç yüzü odak uzaklığı {f} cm olan bir çukur ayna, dış yüzü odak uzaklığının büyüklüğü {f} cm olan bir tümsek ayna gibi davranıyor. {ad} yüzünü kaşığın asal ekseni üzerinde, kaşıktan {u} cm uzakta tutuyor. Buna göre aşağıdaki soruları cevaplayınız. (Yüz, asal eksene dik küçük bir cisim gibi düşünülebilir.)",
           "{ad} looks into a shiny soup spoon. Its inner face acts as a concave mirror of focal length {f} cm, its outer face as a convex mirror whose focal length has magnitude {f} cm. {ad} holds their face on the spoon's principal axis, {u} cm from the spoon. Answer the following questions. (The face can be treated as a small object perpendicular to the principal axis.)",
           "{ad} schaut in einen glänzenden Suppenlöffel. Die Innenseite wirkt wie ein Hohlspiegel mit der Brennweite {f} cm, die Außenseite wie ein Wölbspiegel mit einer Brennweite vom Betrag {f} cm. {ad} hält das Gesicht auf der optischen Achse {u} cm vor den Löffel. Beantworte die folgenden Fragen. (Das Gesicht gilt als kleiner Gegenstand senkrecht zur Achse.)"),
-        figure: undefined,
+        figure: (v, f) => f.kureselAynaSekli({ f: v.f, u: v.u, uV: v.u, ho: 18, nesneEt: f.t({ tr: "yüz (kaşığın iç yüzü)", en: "face (inner face of the spoon)", de: "Gesicht (Löffelinnenseite)" }) }),
         parts: [
           {
             kind: "number", points: 3, unit: "cm", answer: "vi", decimals: 2,
@@ -929,7 +937,7 @@
           "{ad}, laboratuvarda odak uzaklığı {f} cm olan bir çukur aynanın asal ekseni üzerine, aynadan {u} cm uzağa küçük bir mum koyuyor ve aynanın önündeki bir perdeyi, mumun net görüntüsünü elde edene kadar kaydırıyor. Buna göre aşağıdaki soruları cevaplayınız.",
           "In the lab {ad} places a small candle on the principal axis of a concave mirror of focal length {f} cm, {u} cm from the mirror, and moves a screen in front of the mirror until a sharp image of the candle appears. Answer the following questions.",
           "Im Labor stellt {ad} eine kleine Kerze {u} cm vor einen Hohlspiegel mit der Brennweite {f} cm auf die optische Achse und verschiebt einen Schirm vor dem Spiegel, bis ein scharfes Bild der Kerze entsteht. Beantworte die folgenden Fragen."),
-        figure: undefined,
+        figure: (v, f) => f.kureselAynaSekli({ f: v.f, u: v.u, uV: v.u, perde: true, ho: 16, nesneEt: f.t({ tr: "mum", en: "candle", de: "Kerze" }) }),
         parts: [
           {
             kind: "number", points: 3, unit: "cm", answer: "v", decimals: 1,
