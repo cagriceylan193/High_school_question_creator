@@ -17,6 +17,25 @@ const G = 10;
 const SIN = { 30: 0.5, 37: 0.6, 53: 0.8, 60: Math.sqrt(3) / 2, 90: 1 };
 const COS = { 30: Math.sqrt(3) / 2, 37: 0.8, 53: 0.6, 60: 0.5, 90: 0 };
 
+// Kurgu çözümleri için düğüm gerilimi yöntemi: n düğüm, dirençler [a, b, R], sabit düğümler { düğüm: V }.
+// Kirchhoff akım yasası (Σ (Vj − Vi) / R = 0) Gauss eliminasyonuyla çözülür; düğüm gerilimleri döner.
+function KB_NODAL(n, res, fixed) {
+  const A = [...Array(n)].map(() => Array(n + 1).fill(0));
+  for (let i = 0; i < n; i++) {
+    if (fixed[i] !== undefined) { A[i][i] = 1; A[i][n] = fixed[i]; continue; }
+    for (const [a, b, R] of res) {
+      if (a === i) { A[i][i] += 1 / R; A[i][b] -= 1 / R; }
+      if (b === i) { A[i][i] += 1 / R; A[i][a] -= 1 / R; }
+    }
+  }
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]];
+    for (let r = 0; r < n; r++) if (r !== c) { const m = A[r][c] / A[c][c]; for (let k = c; k <= n; k++) A[r][k] -= m * A[c][k]; }
+  }
+  return A.map((row, i) => row[n] / row[i]);
+}
+
 // Bağımsız çözümler: şablon kimliği → (değişkenler) → beklenen cevap.
 // Yazılı şablonlarda { parts: { madde no: fonksiyon } }.
 const SOLVERS = {
@@ -75,11 +94,50 @@ const SOLVERS = {
   "fiz-isi-karisim": (s) => (s.m1 * s.T1 + s.m2 * s.T2) / (s.m1 + s.m2),
   "fiz9-isi-buz-erime": (s) => s.m * 80 + s.m * 1 * (s.T2 - 0),
   // --- elektrik, dalga, optik ---
-  "fiz-elektrik-ohm": (s) => s.I * s.R,
-  "fiz-elektrik-seri": (s) => s.V / (s.R1 + s.R2),
-  "fiz-elektrik-paralel": (s) => s.V / ((s.R1 * s.R2) / (s.R1 + s.R2)),
-  "fiz10-elektrik-guc": (s) => (s.V / s.R) * s.V,
-  "fiz10-uretec-seri": (s) => (s.n * s.e) / (s.R + s.n * s.r),
+  "fiz-elektrik-ohm": (s) => {
+    // kurguya göre Ohm yasası: bilinen iki büyüklükten üçüncüsü
+    const k = s.kurgu || 1;
+    if (k === 2) return (s.n * 1.5) / s.R;                 // seri piller → akım
+    if (k === 3) return (s.V2 / s.I2) * s.I3;              // tablodan R, eksik gerilim
+    if (k === 4) return s.I * s.L * s.lam;                 // kablo direnci × akım
+    if (k === 5) return s.V2 / (s.V1 / s.I1);              // grafik eğimi → akım
+    return s.I * s.R;
+  },
+  "fiz-elektrik-seri": (s) => {
+    // seri devre: R_eş toplamı, ortak akım; kurguya göre bilinmeyen
+    const k = s.kurgu || 1;
+    if (k === 2) { let R = 0; for (let i = 0; i < s.n; i++) R += s.Rl; return s.V / R; }
+    if (k === 3) { const I = s.V1 / s.R1; return (s.V - s.V1) / I; }
+    if (k === 4) return s.V / s.I - s.RL;
+    if (k === 5) return ((s.V - s.VL) / s.R) * 1000;
+    return s.V / (s.R1 + s.R2);
+  },
+  "fiz-elektrik-paralel": (s) => {
+    // paralel: iletkenlikler toplanır (G = Σ 1/R), I = V · G; kurguya göre bilinmeyen
+    const k = s.kurgu || 1;
+    if (k === 2) return s.V * (1 / s.R1 + 1 / s.R2 + 1 / s.R3);
+    if (k === 3) { const U = s.I1 * s.R1; return U * (1 / s.R1 + 1 / s.R2); }
+    if (k === 4) return 1 / (s.I / s.V - 1 / s.R1);
+    if (k === 5) return 1 / (s.I / s.V / s.n);
+    return s.V / ((s.R1 * s.R2) / (s.R1 + s.R2));
+  },
+  "fiz10-elektrik-guc": (s) => {
+    // güç = gerilim · akım; akım Ohm yasasından (I = V / R)
+    const k = s.kurgu || 1;
+    if (k === 2) { const I = s.P / s.V; return s.V / I; }
+    if (k === 3) { const R = s.V1 / (s.P1 / s.V1); return s.V2 * (s.V2 / R); }
+    if (k === 4) return s.V * s.I;
+    if (k === 5) return s.I * (s.I * s.R) * s.t;
+    return (s.V / s.R) * s.V;
+  },
+  "fiz10-uretec-seri": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) { const rp = 1 / (s.n / s.r); return s.e / (s.R + rp); }
+    if (k === 3) { const I = s.V / s.R; return (s.E - s.V) / I; }
+    if (k === 4) return (s.E1 - s.E2) / (s.R + s.r1 + s.r2);
+    if (k === 5) { const r = (s.I2 * s.R2 - s.I1 * s.R1) / (s.I1 - s.I2); return s.I1 * (s.R1 + r); }
+    return (s.n * s.e) / (s.R + s.n * s.r);
+  },
   "fiz-dalga-yanki": (s) => (340 * s.t) / 2,
   "fiz10-ses-dalgaboyu": (s) => 340 / s.f,
   "fiz10-cukur-ayna": (s) => 1 / (1 / s.f - 1 / s.u),
@@ -136,8 +194,27 @@ const SOLVERS = {
   "fiz11-sigac-enerji": (s) => 0.5 * s.C * s.V * s.V,
   "fiz11-manyetik-kuvvet": (s) => s.B * s.I * s.L,
   "fiz-elektrostatik-dokunma": (s) => ((s.qK + s.qL) / 2 + s.qM) / 2,
-  "fiz-elektrik-karisik": (s) => { const Rp = 1 / (1 / s.R2 + 1 / s.R3); return (s.V * Rp) / (s.R1 + Rp); },
-  "fiz-elektrik-kwh": (s) => (s.P / 1000) * s.t * s.n,
+  "fiz-elektrik-karisik": (s) => {
+    // düğüm gerilimi yöntemi (KB_NODAL); kurguya göre istenen büyüklük
+    const k = s.kurgu || 1;
+    if (k === 2) { const u = KB_NODAL(4, [[0, 1, s.R1], [1, 3, s.R2], [0, 2, s.R3], [2, 3, s.R4]], { 0: s.V, 3: 0 }); return Math.abs(u[1] - u[2]); }
+    if (k === 3) { const u = KB_NODAL(3, [[0, 1, s.r], [1, 2, s.R1], [1, 2, s.R2]], { 0: s.E, 2: 0 }); return u[1]; }
+    if (k === 4) { const u = KB_NODAL(3, [[0, 1, s.R1], [0, 1, s.R2], [1, 2, s.R3]], { 0: s.V, 2: 0 }); return (u[0] - u[1]) / s.R1; }
+    if (k === 5) { // R3'ü bilinmeyen al: voltmetre okumasını veren R3'ü ikiye bölmeyle ara
+      const v1 = (R3) => { const u = KB_NODAL(3, [[0, 1, s.R1], [1, 2, s.R2], [1, 2, R3]], { 0: s.V, 2: 0 }); return u[0] - u[1]; };
+      let lo = 0.01, hi = 1000; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (v1(m) > s.V1) lo = m; else hi = m; } return (lo + hi) / 2;
+    }
+    const u = KB_NODAL(3, [[0, 1, s.R1], [1, 2, s.R2], [1, 2, s.R3]], { 0: s.V, 2: 0 }); return u[1];
+  },
+  "fiz-elektrik-kwh": (s) => {
+    // enerji joule cinsinden hesaplanıp kWh'e (3,6 MJ) çevrilir; kurguya göre istenen büyüklük
+    const k = s.kurgu || 1, KWH = 3.6e6;
+    if (k === 2) return ((s.E1 * KWH * s.w * 4) / KWH) * s.c;
+    if (k === 3) return ((s.r2 - s.r1) * KWH) / (s.t * 3600);
+    if (k === 4) return (s.P1 * s.t1 * 3600 + s.P2 * s.t2 * 3600 + s.P3 * s.t3 * 3600) / KWH;
+    if (k === 5) return (s.E * KWH) / s.P / 3600;
+    return (s.P * s.t * 3600 * s.n) / KWH;
+  },
   "fiz-optik-golge": (s) => (s.D * s.y) / s.x,
   "fiz-optik-ayna": (s) => 2 * (s.x - s.v * s.t),
   "fiz-dalga-yay": (s) => s.n * s.c * s.fr,
@@ -152,6 +229,23 @@ const SOLVERS = {
   "fiz10-dalga-hiz": (s) => s.lam * (s.n / s.t),
   "fiz-elektrik-seri-yargi": {
     statements: (s) => {
+      const k = s.kurgu || 1, eq = (a, b) => Math.abs(a - b) < 1e-9;
+      if (k === 2) {
+        const I = s.V / (s.n * s.R), allOut = true;                       // seri: tek akım yolu, biri koparsa devre açılır
+        return [eq(s.s1 ? s.V / s.n : s.V, I * s.R), s.s2 ? allOut : !allOut, eq(s.s3 ? (s.V * s.V) / (s.n * s.R) : (s.V * s.V) / s.R, s.V * I)];
+      }
+      if (k === 3) {
+        const I = s.V1 / s.R1, R2 = (s.V - s.V1) / I, I2 = (s.V - s.V1) / R2;
+        return [eq(s.s1 ? s.R2 : (s.R1 * s.V1) / (s.V - s.V1), R2), s.s2 ? eq(I, I2) : I > I2 + 1e-9, I2 * I2 * R2 > I * I * s.R1];
+      }
+      if (k === 4) {
+        const I = ((s.V - s.VL) / s.R) * 1000, I2 = ((s.V - s.VL) / (2 * s.R)) * 1000;
+        return [eq(s.s1 ? s.I : (1000 * s.V) / s.R, I), eq(s.s2 ? s.V - s.VL : s.V, (I / 1000) * s.R), s.s3 ? I2 < I : I2 > I];
+      }
+      if (k === 5) {
+        const V = s.I * (s.R1 + s.R2 + s.R3), Inew = V / (s.R1 + s.R3);
+        return [eq(s.s1 ? V : s.I * s.R2, V), s.I * s.R1 > s.I * s.R3, s.s3 ? Inew > s.I : Inew < s.I];
+      }
       const I = s.V / (s.R1 + s.R2);
       const shown2 = s.s2 ? s.I : s.V / s.R1, shown3 = s.s3 ? s.I * s.I * s.R2 : s.I * s.I * s.R1; // metinde gösterilen sayılar
       return [I * s.R1 > I * s.R2, Math.abs(shown2 - I) < 1e-9, Math.abs(shown3 - I * I * s.R2) < 1e-9];
@@ -165,18 +259,50 @@ const SOLVERS = {
   },
   // --- sıralama (order): her harf için büyüklük; artar/azalır (changes): [önce, sonra] çiftleri;
   //     yargı (statements): her yargı doğru mu ---
-  "fiz-elektrik-tel-siralama": { order: (s) => ({ K: s.lK / s.sK, L: s.lL / s.sL, M: s.lM / s.sM }) },
+  "fiz-elektrik-tel-siralama": {
+    order: (s) => {
+      const k = s.kurgu || 1;
+      if (k === 2) { const rho = [1.7e-8, 2.8e-8, 10e-8], A = 1e-6; const R = (m, l) => (rho[m - 1] * l) / A; return { K: R(s.mK, s.lK), L: R(s.mL, s.lL), M: R(s.mM, s.lM) }; }
+      if (k === 3) { // L0 = 1, A0 = 1 birim tel; işlem sonrası boy ve kesit
+        const geo = [[s.a, 1 / s.a], [1 / s.n, s.n], [1 / s.c, 1]];
+        const ops = [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]][s.p - 1];
+        const R = (o) => geo[o - 1][0] / geo[o - 1][1];
+        return { K: R(ops[0]), L: R(ops[1]), M: R(ops[2]) };
+      }
+      if (k === 4) { const d = 8900, rho = 1.7e-8; const R = (l, m) => (rho * l) / (m / (d * l)); return { K: R(s.lK, s.mK), L: R(s.lL, s.mL), M: R(s.lM, s.mM) }; }
+      if (k === 5) return { K: s.VK / s.IK, L: s.VL / s.IL, M: s.VM / s.IM };
+      return { K: s.lK / s.sK, L: s.lL / s.sL, M: s.lM / s.sM };
+    },
+  },
   "fiz-enerji-ray-siralama": { order: (s) => ({ L: G * (s.hK - s.hL), M: G * (s.hK - s.hM), N: G * (s.hK - s.hN) }) },
   "fiz-madde-kup-siralama": { order: (s) => ({ K: s.mK / s.aK ** 3, L: s.mL / s.aL ** 3, M: s.mM / s.aM ** 3 }) },
   "fiz-basinc-kaplar-siralama": { order: (s) => ({ K: s.hK * s.dK * G, L: s.hL * s.dL * G, M: s.hM * s.dM * G }) },
   "fiz10-lamba-parlaklik": {
     order: (s) => {
+      const k = s.kurgu || 1, P = (a, b, R, u) => (u[a] - u[b]) ** 2 / R;
+      if (k === 2) { const u = KB_NODAL(3, [[0, 1, s.RK], [1, 2, s.RL], [0, 2, s.RM]], { 0: s.V, 2: 0 }); return { K: P(0, 1, s.RK, u), L: P(1, 2, s.RL, u), M: P(0, 2, s.RM, u) }; }
+      if (k === 3) { const R = [s.VK ** 2 / s.PK, s.VL ** 2 / s.PL, s.VM ** 2 / s.PM], V = 12; const u = KB_NODAL(4, [[0, 1, R[0]], [1, 2, R[1]], [2, 3, R[2]]], { 0: V, 3: 0 }); return { K: P(0, 1, R[0], u), L: P(1, 2, R[1], u), M: P(2, 3, R[2], u) }; }
+      if (k === 4) { const R = (p) => 220 ** 2 / p; return { K: s.V ** 2 / R(s.PK), L: s.V ** 2 / R(s.PL), M: s.V ** 2 / R(s.PM) }; }
+      if (k === 5) { const u = KB_NODAL(3, [[0, 1, s.RK], [1, 2, s.RL], [1, 2, s.RM], [1, 2, s.RN]], { 0: s.V, 2: 0 }); return { K: P(0, 1, s.RK, u), L: P(1, 2, s.RL, u), M: P(1, 2, s.RM, u), N: P(1, 2, s.RN, u) }; }
       const Rp = 1 / (1 / s.RL + 1 / s.RM), I = s.V / (s.RK + Rp), Vp = s.V - I * s.RK;
       return { K: I * I * s.RK, L: (Vp * Vp) / s.RL, M: (Vp * Vp) / s.RM };
     },
   },
   "fiz-elektrik-anahtar": {
     changes: (s) => {
+      const k = s.kurgu || 1;
+      if (k === 2) { // düğüm gerilimi: üreteç (E, r) + K (+ L)
+        const st = (withL) => { const res = [[0, 1, s.r], [1, 2, s.R]]; if (withL) res.push([1, 2, s.R2]); const u = KB_NODAL(3, res, { 0: s.E, 2: 0 }); return { I: (s.E - u[1]) / s.r, PK: u[1] ** 2 / s.R, U: u[1] }; };
+        const [a, b] = s.add ? [st(false), st(true)] : [st(true), st(false)];
+        return [[a.I, b.I], [a.PK, b.PK], [a.U, b.U]];
+      }
+      if (k === 3) { // kapalı anahtar L2'yi kısa devre eder (çok küçük dirençle modellenir)
+        const st = (sh) => { const res = [[0, 1, s.R1], [1, 2, s.R2]]; if (sh) res.push([1, 2, 1e-9]); const u = KB_NODAL(3, res, { 0: s.V, 2: 0 }); const I = (s.V - u[1]) / s.R1; return { I, P1: I * I * s.R1, P2: u[1] ** 2 / s.R2 }; };
+        const [a, b] = s.closed ? [st(true), st(false)] : [st(false), st(true)];
+        return [[a.I, b.I], [a.P1, b.P1], [a.P2 < 1e-6 ? 0 : a.P2, b.P2 < 1e-6 ? 0 : b.P2]];
+      }
+      if (k === 4) { const R2 = s.up ? s.Ra + s.dR : s.Ra - s.dR; const st = (Rx) => { const I = s.V / (s.RL + Rx); return [I, I * s.RL, I * Rx]; }; const a = st(s.Ra), b = st(R2); return [[a[0], b[0]], [a[1], b[1]], [a[2], b[2]]]; }
+      if (k === 5) { const n0 = s.add ? s.n : s.n + 1, n1 = s.add ? s.n + 1 : s.n; const st = (m) => { const I = s.V / (m * s.R); return [I * I * s.R, I, s.V * I]; }; const a = st(n0), b = st(n1); return [[a[0], b[0]], [a[1], b[1]], [a[2], b[2]]]; }
       const open = { I1: s.V / (s.R1 + s.R2) }; open.I2 = open.I1;
       const I1c = s.V / (s.R1 + 1 / (1 / s.R2 + 1 / s.R3)), shut = { I1: I1c, I2: (I1c * (1 / s.R2)) / (1 / s.R2 + 1 / s.R3) };
       const [a, b] = s.closed ? [shut, open] : [open, shut];
@@ -549,7 +675,7 @@ const SOLVERS = {
   "yazili-periyodik-sarkac": { parts: { 0: (s) => (s.n * s.T0) / s.n, 1: (s) => 1 / s.T0 } },
   "maarif-hareket-bisiklet": { parts: { 0: (s) => (60 * s.v1 + 60 * s.v2 + 60 * s.v3) / 180 } },
   "maarif-bilim-sarkac": { parts: { 0: (s) => (s.s1 + s.s2 + s.s3) / 3 / 10 } },
-  "maarif-elektrik-tasarruf": { parts: { 0: (s) => (s.P1 / 1000) * s.t1 * 30 } },
+  "maarif-elektrik-tasarruf": { parts: { 0: (s) => (s.P1 / 1000) * s.t1 * (s.D || 30) } },   // D: kurgudaki gün sayısı
   "maarif-kuvvet-surtunme-deneyi": { parts: { 0: (s) => s.F2 / (s.m * G) } },
   // --- optik (fizik-optik-abc.js) ---
   // görüş alanı: gözün görüntüsü aynanın a arkasında; görüntüden ayna kenarlarına doğrular duvarda
@@ -1212,22 +1338,44 @@ const SOLVERS = {
   } },
   // --- elektrik, 2. tur (fizik-elektrik-gel2.js): düğüm gerilimi / eşdeğer iletkenlik ---
   "fiz10-elektrik-ampermetre-uretec-gerilimi": (s) => {
-    // üretecin gerilimi V bilinmiyor; devre doğrusal → V = 1 V için I₃'ü bul, ölçeklendir
+    // devre doğrusal: V = 1 V için ölçü aletinin okumasını düğüm yöntemiyle bul, gerçek okumayla ölçeklendir
+    const k = s.kurgu || 1;
+    if (k === 2) { const u = KB_NODAL(3, [[0, 1, s.R1], [1, 2, s.R2], [1, 2, s.R3]], { 0: 1, 2: 0 }); return s.Vp / u[1]; }
+    if (k === 3) { const u = KB_NODAL(3, [[0, 1, s.R1], [0, 1, s.R2], [1, 2, s.R3]], { 0: 1, 2: 0 }); return s.I / (u[1] / s.R3); }
+    if (k === 4) { const u = KB_NODAL(4, [[0, 1, s.R1], [1, 3, s.R2], [1, 2, s.R3], [2, 3, s.R4]], { 0: 1, 3: 0 }); return s.Ia / ((u[1] - u[2]) / s.R3); }
+    if (k === 5) { const u = KB_NODAL(3, [[0, 1, s.rk], [1, 2, s.RF], [1, 2, s.RF], [1, 2, s.Rr]], { 0: 1, 2: 0 }); return s.Ir / (u[1] / s.Rr); }
     const Rp = 1 / (1 / s.R2 + 1 / s.R3), I = 1 / (s.R1 + Rp), I3 = (I * Rp) / s.R3;
     return s.I3 / I3;
   },
   "fiz10-elektrik-iv-grafik-seri-paralel": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) { const RX = s.V0 / s.IX, RY = s.V0 / s.IY; const u = KB_NODAL(3, [[0, 1, RX], [1, 2, RY]], { 0: s.Vb, 2: 0 }); return s.q ? u[1] : s.Vb - u[1]; }
+    if (k === 3) { const GX = s.IX / s.VX, GY = s.IY / s.VY; return s.p ? s.Vb * s.Vb * (GX + GY) : (s.Vb * s.Vb) / (1 / GX + 1 / GY); }
+    if (k === 4) { const GX = s.IX / s.V0, GY = s.IY / s.V0; return s.p ? s.Im / (GX + GY) : s.Im * (1 / GX + 1 / GY); }
+    if (k === 5) { const GX = s.IX / s.V0; return s.Vb / s.Ib - 1 / GX; }
     const GX = s.IX / s.V0, GY = s.IY / s.V0;           // iletkenlik = grafiğin eğimi
     return s.p ? s.Vb * (GX + GY) : s.Vb / (1 / GX + 1 / GY);
   },
   "fiz10-elektrik-pil-seri-paralel-yargi": {
     statements: (s) => {
+      const k = s.kurgu || 1, eq = (a, b) => Math.abs(a - b) < 1e-9;
+      if (k === 2) { const u = KB_NODAL(3, [[0, 1, s.r], [1, 2, s.R]], { 0: s.E, 2: 0 }), I = u[1] / s.R; return [eq(s.s1 ? s.I : s.E / s.R, I), eq(s.s2 ? s.E - s.I * s.r : s.E, u[1]), s.s3 ? s.E / s.R > I : s.E / s.R < I]; }
+      if (k === 3) { const V = 1.5 * s.m, I = V / s.R, Iall = (3 * s.m) / s.R; return [eq(s.s1 ? 1.5 * s.m : 3 * s.m, V), eq(s.s2 ? I / 2 : I, I / 2), s.s3 ? eq(Iall, 2 * I) : eq(Iall, I)]; }
+      if (k === 4) { const V = 1.5 * (s.n - 1) - 1.5, I = V / s.R, Ifix = (1.5 * s.n) / s.R; return [eq(s.s1 ? s.I : (1.5 * (s.n - 1)) / s.R, I), eq(s.s2 ? s.n / (s.n - 2) : (s.n - 1) / (s.n - 2), Ifix / I), !!s.s3]; }
+      if (k === 5) { const PA = s.V ** 2 / s.R, PK = (s.V / 2) ** 2 / s.R, PL = s.V ** 2 / s.R, IK = s.V / (2 * s.R), IL = (2 * s.V) / s.R; return [eq(PK / PA, s.s1 ? 0.25 : 0.5), eq(PL / PA, s.s2 ? 1 : 0.5), s.s3 ? IK < IL : IL < IK]; }
       const IK = (s.n * 1.5) / s.R, IL = 1.5 / s.R;
       return [Math.abs((s.s1 ? s.IK : s.IL) - IK) < 1e-9, s.s2 ? Math.abs(IL - IK / s.n) < 1e-9 : Math.abs(IL - IK) < 1e-9, s.s3 ? IL / s.n < IK : IL / s.n > IK];
     },
   },
   "fiz10-elektrik-uc-devre-akim-siralama": {
-    order: (s) => ({ K: 1 / (s.a + s.b), L: 1 / s.c + 1 / s.d, M: 1 / (s.e + 1 / (2 / s.g)) }),
+    order: (s) => {
+      const k = s.kurgu || 1;
+      if (k === 2) return { K: (s.nK * 1.5) / s.RK, L: (s.nL * 1.5) / s.RL, M: (s.nM * 1.5) / s.RM };
+      if (k === 3) { const I = (E, r) => { const u = KB_NODAL(3, [[0, 1, r || 1e-12], [1, 2, s.R]], { 0: E, 2: 0 }); return u[1] / s.R; }; return { K: I(s.EK, s.rK), L: I(s.EL, s.rL), M: I(s.EM, s.rM) }; }
+      if (k === 4) { const u = KB_NODAL(3, [[0, 1, s.R1], [1, 2, s.R2], [1, 2, s.R3]], { 0: s.V, 2: 0 }); return { K: (s.V - u[1]) / s.R1, L: u[1] / s.R2, M: u[1] / s.R3 }; }
+      if (k === 5) return { K: s.PK / s.VK, L: s.PL / s.VL, M: s.PM / s.VM };
+      return { K: 1 / (s.a + s.b), L: 1 / s.c + 1 / s.d, M: 1 / (s.e + 1 / (2 / s.g)) };
+    },
   },
   "yazili-elektrik-mutfak-sigorta-topraklama": { parts: {
     0: (s) => s.P1 / 220,

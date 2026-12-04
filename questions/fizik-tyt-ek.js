@@ -307,6 +307,84 @@
       "Direnci {R} Ω olan bir ısıtıcı {V} V'luk gerilimle çalıştırılıyor. Isıtıcının harcadığı elektriksel güç kaç W'tır?",
       "A heater with a resistance of {R} Ω is run at {V} V. What electrical power does it use, in watts?",
       "Ein Heizgerät mit dem Widerstand {R} Ω wird an {V} V betrieben. Welche elektrische Leistung in Watt nimmt es auf?"),
+    // Kurgular: elektriksel güç P = V · I = V² / R = I² · R; etiket, düşük gerilim, akım, ısı.
+    scenarios: [
+      {}, // 1: ısıtıcının gücü (ana şablon)
+      { // 2: lamba etiketinden direnç
+        vars: { V: { values: [12, 110, 220] }, P: { values: [5, 10, 20, 40, 55, 60, 100] }, R: "V * V / P" },
+        where: ["R * 10 == round(R * 10)", "R <= 2000"],
+        answer: "R",
+        decimals: 1,
+        unit: "Ω",
+        distractors: ["V / P", "P / V", "V * P", "V * V / (2 * P)", "2 * V * V / P", "P * P / V"],
+        text: T(
+          "Bir lambanın üzerinde \"{V} V – {P} W\" yazmaktadır. Lamba bu değerlerle çalışırken direnci kaç Ω'dur?",
+          "A lamp is labelled \"{V} V – {P} W\". What is its resistance in ohms when it runs at these ratings?",
+          "Auf einer Lampe steht \"{V} V – {P} W\". Welchen Widerstand in Ohm hat sie im Betrieb mit diesen Nennwerten?"),
+        figure: (v, f) => {
+          const s = f.svg(200, 150);
+          s.add(f.circle(100, 58, 50, "lamp"), f.rect(82, 106, 36, 22, "obj", 3), f.line(84, 113, 116, 113, "thin"), f.line(84, 120, 116, 120, "thin"));
+          s.add(f.text(100, 58, f.$("V") + " V – " + f.$("P") + " W", { size: 11 }));
+          return s;
+        },
+        steps: {
+          tr: ["Etiket, lambanın {V} V gerilimde {P} W güç harcadığını söyler.", "P = V² / R ⇒ R = V² / P.", "R = {V}² / {P} = {=V*V} / {P} = {R:1} Ω."],
+          en: ["The label says the lamp uses {P} W at {V} V.", "P = V² / R ⇒ R = V² / P.", "R = {V}² / {P} = {=V*V} / {P} = {R:1} Ω."],
+          de: ["Der Aufdruck besagt: bei {V} V nimmt die Lampe {P} W auf.", "P = U² / R ⇒ R = U² / P.", "R = {V}² / {P} = {=V*V} / {P} = {R:1} Ω."],
+        },
+      },
+      { // 3: aynı cihaz farklı gerilimde (direnç sabit)
+        vars: { V1: { values: [220, 240] }, k: { values: [2, 4] }, P1: { values: [400, 800, 1000, 1200, 2000] }, V2: "V1 / k", P2: "P1 / (k * k)" },
+        where: [],
+        answer: "P2",
+        decimals: 1,
+        unit: "W",
+        distractors: ["P1 / k", "P1", "P1 * k", "P1 / (2 * k * k)", "P1 / (k * k * k)", "2 * P1 / (k * k)"],
+        text: T(
+          "Üzerinde \"{V1} V – {P1} W\" yazan bir su ısıtıcısı yanlışlıkla {V2} V'luk bir hatta çalıştırılıyor. Isıtıcının direnci değişmediğine göre bu durumda harcadığı güç kaç W olur?",
+          "A kettle labelled \"{V1} V – {P1} W\" is mistakenly run on a {V2} V line. Its resistance does not change. What power in watts does it use in this case?",
+          "Ein Wasserkocher mit dem Aufdruck \"{V1} V – {P1} W\" wird versehentlich an {V2} V betrieben. Sein Widerstand ändert sich nicht. Welche Leistung in Watt nimmt er dann auf?"),
+        steps: {
+          tr: ["Önce direnci bulalım: R = V₁² / P₁ = {V1}² / {P1} = {=V1*V1/P1:2} Ω.", "Yeni güç: P₂ = V₂² / R = {V2}² / {=V1*V1/P1:2} = {P2:1} W.", "Kısa yol: Direnç sabitken P ∝ V². Gerilim 1/{k} katına indiği için güç 1/{=k*k} katına iner: {P1} / {=k*k} = {P2:1} W."],
+          en: ["First the resistance: R = V₁² / P₁ = {V1}² / {P1} = {=V1*V1/P1:2} Ω.", "New power: P₂ = V₂² / R = {V2}² / {=V1*V1/P1:2} = {P2:1} W.", "Shortcut: with constant resistance P ∝ V². The voltage falls to 1/{k}, so the power falls to 1/{=k*k}: {P1} / {=k*k} = {P2:1} W."],
+          de: ["Zuerst der Widerstand: R = U₁² / P₁ = {V1}² / {P1} = {=V1*V1/P1:2} Ω.", "Neue Leistung: P₂ = U₂² / R = {V2}² / {=V1*V1/P1:2} = {P2:1} W.", "Kurzweg: Bei konstantem Widerstand gilt P ∝ U². Die Spannung sinkt auf 1/{k}, die Leistung also auf 1/{=k*k}: {P1} / {=k*k} = {P2:1} W."],
+        },
+      },
+      { // 4: elektrikli süpürge, gerilim ve akımdan güç
+        vars: { V: { values: [220, 230] }, I: { values: [2.5, 3, 4, 4.5, 5, 6.5] } },
+        where: [],
+        answer: "V * I",
+        decimals: 0,
+        unit: "W",
+        distractors: ["V / I", "V * I * I", "V * I / 2", "V + I", "V * V / I", "2 * V * I"],
+        text: T(
+          "{V} V'luk prize takılı bir elektrikli süpürge çalışırken hattan {I} A akım çekiyor. Süpürgenin elektriksel gücü kaç W'tır?",
+          "A vacuum cleaner plugged into a {V} V socket draws {I} A while running. What is its electrical power in watts?",
+          "Ein Staubsauger an einer {V}-V-Steckdose zieht im Betrieb {I} A. Wie groß ist seine elektrische Leistung in Watt?"),
+        steps: {
+          tr: ["Elektriksel güç: P = V · I (bu bağıntı motorlu cihazlar için de geçerlidir).", "P = {V} V · {I} A = {=V*I} W."],
+          en: ["Electrical power: P = V · I (this also holds for devices with a motor).", "P = {V} V · {I} A = {=V*I} W."],
+          de: ["Elektrische Leistung: P = U · I (gilt auch für Geräte mit Motor).", "P = {V} V · {I} A = {=V*I} W."],
+        },
+      },
+      { // 5: direnç telinde açığa çıkan ısı (Joule)
+        vars: { R: { values: [5, 10, 20, 40] }, I: { values: [0.5, 1, 1.5, 2] }, t: { values: [30, 60, 120, 300] } },
+        where: [],
+        answer: "I * I * R * t",
+        decimals: 0,
+        unit: "J",
+        distractors: ["I * R * t", "I * I * R", "I * R * R * t", "I * I * R * t / 2", "I * I * R * t / 60", "2 * I * I * R * t"],
+        text: T(
+          "Bir lehim havyasının ısıtıcı telinin direnci {R} Ω'dur. Telden {I} A akım geçtiğinde {t} s içinde telde açığa çıkan ısı enerjisi kaç J'dir?",
+          "The heating element of a soldering iron has a resistance of {R} Ω. When {I} A flows through it, how much heat energy in joules is released in {t} s?",
+          "Das Heizelement eines Lötkolbens hat einen Widerstand von {R} Ω. Wie viel Wärmeenergie in Joule wird in {t} s frei, wenn {I} A fließen?"),
+        steps: {
+          tr: ["Telde harcanan güç: P = I² · R = {I}² · {R} = {=I*I*R} W.", "Açığa çıkan ısı: Q = P · t = {=I*I*R} · {t} = {=I*I*R*t} J."],
+          en: ["Power in the element: P = I² · R = {I}² · {R} = {=I*I*R} W.", "Heat released: Q = P · t = {=I*I*R} · {t} = {=I*I*R*t} J."],
+          de: ["Leistung im Heizelement: P = I² · R = {I}² · {R} = {=I*I*R} W.", "Freiwerdende Wärme: Q = P · t = {=I*I*R} · {t} = {=I*I*R*t} J."],
+        },
+      },
+    ],
   });
 
   add({
@@ -320,18 +398,212 @@
       "Dirençleri R<sub>K</sub> = {RK} Ω, R<sub>L</sub> = {RL} Ω ve R<sub>M</sub> = {RM} Ω olan K, L, M lambalarından L ve M birbirine paralel bağlanmış, bu grup K lambasıyla seri olarak {V} V'luk üretece bağlanmıştır. Lambaların güçleri (parlaklıkları) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir? (Lamba dirençleri sabit, üretecin iç direnci önemsiz)",
       "Lamps K, L and M have resistances R<sub>K</sub> = {RK} Ω, R<sub>L</sub> = {RL} Ω and R<sub>M</sub> = {RM} Ω. L and M are in parallel, and this pair is in series with K across a {V} V source. What is the relationship between their powers (brightness) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Constant lamp resistances, ideal source)",
       "Die Lampen K, L, M haben die Widerstände R<sub>K</sub> = {RK} Ω, R<sub>L</sub> = {RL} Ω und R<sub>M</sub> = {RM} Ω. L und M sind parallel geschaltet, diese Gruppe liegt mit K in Reihe an {V} V. Welche Beziehung besteht zwischen den Leistungen (Helligkeiten) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Konstante Widerstände, ideale Quelle)"),
+    // Kurgular: lamba parlaklıklarının (güçlerinin) sıralanması; farklı bağlantı ve veri türü.
+    scenarios: [
+      {}, // 1: K seri (L ∥ M) (ana şablon)
+      { // 2: K–L seri kolu, M'ye paralel
+        vars: { RK: { values: [2, 3, 4, 6] }, RL: { values: [2, 3, 4, 6] }, RM: { values: [4, 6, 8, 12] }, V: { values: [12, 24] }, I: "V / (RK + RL)" },
+        where: ["RK != RL"],
+        items: { K: "I * I * RK", L: "I * I * RL", M: "V * V / RM" },
+        symbol: "P",
+        text: T(
+          "Dirençleri R<sub>K</sub> = {RK} Ω, R<sub>L</sub> = {RL} Ω ve R<sub>M</sub> = {RM} Ω olan lambalardan K ve L seri bağlanmış, M lambası bu ikiliye paralel olarak {V} V'luk üretece bağlanmıştır. Lambaların güçleri (parlaklıkları) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir? (Lamba dirençleri sabit, üretecin iç direnci önemsiz)",
+          "Lamps K and L (R<sub>K</sub> = {RK} Ω, R<sub>L</sub> = {RL} Ω) are in series, and lamp M (R<sub>M</sub> = {RM} Ω) is connected in parallel with this pair across a {V} V source. What is the relationship between their powers (brightness) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Constant lamp resistances, ideal source)",
+          "Die Lampen K und L (R<sub>K</sub> = {RK} Ω, R<sub>L</sub> = {RL} Ω) liegen in Reihe; die Lampe M (R<sub>M</sub> = {RM} Ω) ist parallel zu diesem Paar an {V} V angeschlossen. Welche Beziehung besteht zwischen den Leistungen (Helligkeiten) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Konstante Widerstände, ideale Quelle)"),
+        figure: (v, f) => {
+          const s = f.svg(320, 200);
+          const lamp = (x, y, n) => f.circle(x, y, 13, "lamp") + f.line(x - 9, y - 9, x + 9, y + 9, "thin") + f.line(x + 9, y - 9, x - 9, y + 9, "thin") + f.text(x, y - 24, n);
+          s.add(f.line(40, 50, 107, 50), lamp(120, 50, "K"), f.line(133, 50, 187, 50), lamp(200, 50, "L"), f.line(213, 50, 280, 50));
+          s.add(f.line(40, 110, 147, 110), lamp(160, 110, "M"), f.line(173, 110, 280, 110), f.dot(40, 110), f.dot(280, 110));
+          s.add(f.line(40, 50, 40, 170), f.line(280, 50, 280, 170), f.battery(40, 170, 280, 170, f.$("V") + " V"));
+          return s;
+        },
+        steps: {
+          tr: ["Paralel kolların her birinin uçlarında {V} V vardır.", "M kolu: P<sub>M</sub> = V² / R<sub>M</sub> = {V}² / {RM} = {=V*V/RM:2} W.", "K–L kolu: I = {V} / ({RK} + {RL}) = {I:2} A; P<sub>K</sub> = I² · R<sub>K</sub> = {=I*I*RK:2} W, P<sub>L</sub> = I² · R<sub>L</sub> = {=I*I*RL:2} W.", "Seri kolda aynı akımda direnci büyük olan lamba daha parlaktır; M ise tüm gerilimi tek başına aldığı için ayrıca hesaplanmalıdır."],
+          en: ["Each parallel branch has {V} V across it.", "Branch M: P<sub>M</sub> = V² / R<sub>M</sub> = {V}² / {RM} = {=V*V/RM:2} W.", "Branch K–L: I = {V} / ({RK} + {RL}) = {I:2} A; P<sub>K</sub> = I² · R<sub>K</sub> = {=I*I*RK:2} W, P<sub>L</sub> = I² · R<sub>L</sub> = {=I*I*RL:2} W.", "In the series branch, with equal current the larger resistance is brighter; M gets the full voltage alone and must be calculated separately."],
+          de: ["An jedem Parallelzweig liegen {V} V.", "Zweig M: P<sub>M</sub> = U² / R<sub>M</sub> = {V}² / {RM} = {=V*V/RM:2} W.", "Zweig K–L: I = {V} / ({RK} + {RL}) = {I:2} A; P<sub>K</sub> = I² · R<sub>K</sub> = {=I*I*RK:2} W, P<sub>L</sub> = I² · R<sub>L</sub> = {=I*I*RL:2} W.", "Im Reihenzweig leuchtet bei gleichem Strom der größere Widerstand heller; M erhält allein die volle Spannung und wird getrennt berechnet."],
+        },
+      },
+      { // 3: etiketli lambalar seri bağlanıyor (P ∝ R)
+        vars: { VK: { values: [6, 12] }, PK: { values: [3, 6, 12] }, VL: { values: [6, 12] }, PL: { values: [3, 6, 12] }, VM: { values: [6, 12] }, PM: { values: [3, 6, 12] },
+          RK: "VK * VK / PK", RL: "VL * VL / PL", RM: "VM * VM / PM" },
+        where: ["!(RK == RL and RL == RM)", "!(VK == VL and VL == VM)"],
+        items: { K: "RK", L: "RL", M: "RM" },
+        symbol: "P",
+        text: T(
+          "Üzerlerinde yazan değerler tabloda verilen K, L, M lambaları bir üretece seri bağlanıyor. Lambaların bu devredeki güçleri (parlaklıkları) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir? (Lamba dirençleri sabit; hiçbir lamba bozulmuyor.)",
+          "Lamps K, L and M, with the ratings shown in the table, are connected in series to a source. What is the relationship between their powers (brightness) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> in this circuit? (Constant lamp resistances; no lamp burns out.)",
+          "Die Lampen K, L und M mit den Nennwerten aus der Tabelle werden in Reihe an eine Quelle angeschlossen. Welche Beziehung besteht zwischen ihren Leistungen (Helligkeiten) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> in dieser Schaltung? (Konstante Widerstände; keine Lampe brennt durch.)"),
+        figure: (v, f) => {
+          const s = f.svg(300, 150);
+          s.add(f.table(10, 8, [70, 200], 32, [
+            [f.t({ tr: "Lamba", en: "Lamp", de: "Lampe" }), f.t({ tr: "Etiket", en: "Rating", de: "Nennwerte" })],
+            ["K", f.n(v.VK) + " V – " + f.n(v.PK) + " W"], ["L", f.n(v.VL) + " V – " + f.n(v.PL) + " W"], ["M", f.n(v.VM) + " V – " + f.n(v.PM) + " W"],
+          ]));
+          return s;
+        },
+        steps: {
+          tr: ["Etiketten direnç: R = V² / P. R<sub>K</sub> = {VK}² / {PK} = {RK:1} Ω, R<sub>L</sub> = {VL}² / {PL} = {RL:1} Ω, R<sub>M</sub> = {VM}² / {PM} = {RM:1} Ω.", "Seri devrede hepsinden aynı akım geçer: P = I² · R, yani güç dirençle orantılıdır.", "Etiketteki gücün büyük olması bu devrede daha parlak yanacağı anlamına gelmez; sıralamayı dirençler belirler."],
+          en: ["Resistance from the rating: R = V² / P. R<sub>K</sub> = {VK}² / {PK} = {RK:1} Ω, R<sub>L</sub> = {VL}² / {PL} = {RL:1} Ω, R<sub>M</sub> = {VM}² / {PM} = {RM:1} Ω.", "In series all carry the same current: P = I² · R, so power is proportional to resistance.", "A higher rated power does not mean brighter here; the resistances decide the order."],
+          de: ["Widerstand aus den Nennwerten: R = U² / P. R<sub>K</sub> = {VK}² / {PK} = {RK:1} Ω, R<sub>L</sub> = {VL}² / {PL} = {RL:1} Ω, R<sub>M</sub> = {VM}² / {PM} = {RM:1} Ω.", "In Reihe fließt durch alle derselbe Strom: P = I² · R, die Leistung ist also proportional zum Widerstand.", "Eine höhere Nennleistung bedeutet hier nicht hellere Lampe; die Widerstände bestimmen die Reihenfolge."],
+        },
+      },
+      { // 4: etiketli lambalar paralel bağlanıyor (P ∝ 1/R)
+        vars: { V: { values: [110, 220] }, PK: { values: [25, 40, 60, 100] }, PL: { values: [25, 40, 60, 100] }, PM: { values: [25, 40, 60, 100] } },
+        where: ["!(PK == PL and PL == PM)"],
+        items: { K: "V * V / (220 * 220 / PK)", L: "V * V / (220 * 220 / PL)", M: "V * V / (220 * 220 / PM)" },
+        symbol: "P",
+        text: T(
+          "Üzerlerinde sırasıyla \"220 V – {PK} W\", \"220 V – {PL} W\" ve \"220 V – {PM} W\" yazan K, L, M lambaları {V} V'luk bir hatta paralel bağlanıyor. Lambaların güçleri (parlaklıkları) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir? (Lamba dirençleri sabit)",
+          "Lamps K, L and M, labelled \"220 V – {PK} W\", \"220 V – {PL} W\" and \"220 V – {PM} W\", are connected in parallel to a {V} V line. What is the relationship between their powers (brightness) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Constant lamp resistances)",
+          "Die Lampen K, L und M mit den Aufdrucken \"220 V – {PK} W\", \"220 V – {PL} W\" und \"220 V – {PM} W\" werden parallel an eine {V}-V-Leitung angeschlossen. Welche Beziehung besteht zwischen ihren Leistungen (Helligkeiten) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Konstante Widerstände)"),
+        figure: (v, f) => {
+          const s = f.svg(320, 170);
+          const lamp = (x, y, n) => f.circle(x, y, 13, "lamp") + f.line(x - 9, y - 9, x + 9, y + 9, "thin") + f.line(x + 9, y - 9, x - 9, y + 9, "thin") + f.text(x + 20, y, n, { a: "start" });
+          s.add(f.line(60, 30, 280, 30), f.line(60, 130, 280, 130), f.text(30, 80, f.$("V") + " V", { cls: "mut" }), f.line(60, 30, 60, 130, "thin"));
+          [[110, "K"], [180, "L"], [250, "M"]].forEach(([x, n]) => s.add(f.dot(x, 30), f.dot(x, 130), f.line(x, 30, x, 67), lamp(x, 80, n), f.line(x, 93, x, 130)));
+          return s;
+        },
+        steps: {
+          tr: ["Etiketten direnç: R = 220² / P. Etiket gücü büyük olan lambanın direnci küçüktür.", "Paralel bağlı lambaların hepsinin uçlarında {V} V vardır; P = V² / R olduğundan güç 1/R ile, yani etiket gücüyle orantılıdır.", "P<sub>K</sub> = {V}² · {PK} / 220² = {=V*V*PK/48400:2} W, P<sub>L</sub> = {=V*V*PL/48400:2} W, P<sub>M</sub> = {=V*V*PM/48400:2} W."],
+          en: ["Resistance from the label: R = 220² / P. A higher rated power means a smaller resistance.", "All lamps in parallel have {V} V across them; P = V² / R, so the power is proportional to 1/R, i.e. to the rated power.", "P<sub>K</sub> = {V}² · {PK} / 220² = {=V*V*PK/48400:2} W, P<sub>L</sub> = {=V*V*PL/48400:2} W, P<sub>M</sub> = {=V*V*PM/48400:2} W."],
+          de: ["Widerstand aus dem Aufdruck: R = 220² / P. Größere Nennleistung bedeutet kleineren Widerstand.", "Alle parallelen Lampen liegen an {V} V; P = U² / R, die Leistung ist also proportional zu 1/R, d. h. zur Nennleistung.", "P<sub>K</sub> = {V}² · {PK} / 220² = {=V*V*PK/48400:2} W, P<sub>L</sub> = {=V*V*PL/48400:2} W, P<sub>M</sub> = {=V*V*PM/48400:2} W."],
+        },
+      },
+      { // 5: K seri, L ∥ M ∥ N (dört lamba)
+        vars: { RK: { values: [1, 2, 3] }, RL: { values: [2, 3, 6] }, RM: { values: [3, 6] }, RN: { values: [2, 6, 12] }, V: { values: [12, 24] },
+          Rp: "1 / (1 / RL + 1 / RM + 1 / RN)", I: "V / (RK + Rp)", Vp: "I * Rp" },
+        where: ["!(RL == RM and RM == RN)"],
+        items: { K: "I * I * RK", L: "Vp * Vp / RL", M: "Vp * Vp / RM", N: "Vp * Vp / RN" },
+        symbol: "P",
+        text: T(
+          "Dirençleri R<sub>L</sub> = {RL} Ω, R<sub>M</sub> = {RM} Ω ve R<sub>N</sub> = {RN} Ω olan L, M, N lambaları birbirine paralel bağlanmış; bu grup R<sub>K</sub> = {RK} Ω'luk K lambasıyla seri olarak {V} V'luk üretece bağlanmıştır. Lambaların güçleri P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, P<sub>N</sub> arasındaki ilişki nedir? (Lamba dirençleri sabit, üretecin iç direnci önemsiz)",
+          "Lamps L, M and N (R<sub>L</sub> = {RL} Ω, R<sub>M</sub> = {RM} Ω, R<sub>N</sub> = {RN} Ω) are in parallel, and this group is in series with lamp K (R<sub>K</sub> = {RK} Ω) across a {V} V source. What is the relationship between the powers P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, P<sub>N</sub>? (Constant lamp resistances, ideal source)",
+          "Die Lampen L, M und N (R<sub>L</sub> = {RL} Ω, R<sub>M</sub> = {RM} Ω, R<sub>N</sub> = {RN} Ω) sind parallel geschaltet; diese Gruppe liegt mit der Lampe K (R<sub>K</sub> = {RK} Ω) in Reihe an {V} V. Welche Beziehung besteht zwischen den Leistungen P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, P<sub>N</sub>? (Konstante Widerstände, ideale Quelle)"),
+        figure: (v, f) => {
+          const s = f.svg(330, 230);
+          const lamp = (x, y, n) => f.circle(x, y, 12, "lamp") + f.line(x - 8, y - 8, x + 8, y + 8, "thin") + f.line(x + 8, y - 8, x - 8, y + 8, "thin") + f.text(x, y - 22, n);
+          s.add(f.line(30, 100, 68, 100), lamp(80, 100, "K"), f.line(92, 100, 150, 100), f.line(150, 40, 150, 160), f.line(280, 40, 280, 160));
+          [[40, "L"], [100, "M"], [160, "N"]].forEach(([y, n]) => s.add(f.line(150, y, 203, y), lamp(215, y, n), f.line(227, y, 280, y), f.dot(150, y), f.dot(280, y)));
+          s.add(f.line(30, 100, 30, 200), f.line(280, 160, 280, 200), f.battery(30, 200, 280, 200, f.$("V") + " V"));
+          return s;
+        },
+        steps: {
+          tr: ["Paralel grup: 1/R<sub>p</sub> = 1/{RL} + 1/{RM} + 1/{RN} ⇒ R<sub>p</sub> = {Rp:3} Ω.", "Ana akım: I = {V} / ({RK} + {Rp:3}) = {I:3} A; P<sub>K</sub> = I² · R<sub>K</sub> = {=I*I*RK:2} W.", "Grubun gerilimi: V<sub>p</sub> = I · R<sub>p</sub> = {Vp:3} V. Paralel lambalarda P = V<sub>p</sub>² / R: P<sub>L</sub> = {=Vp*Vp/RL:2} W, P<sub>M</sub> = {=Vp*Vp/RM:2} W, P<sub>N</sub> = {=Vp*Vp/RN:2} W.", "Paralel lambalar arasında direnci küçük olan daha parlaktır; K ise ana akımın tamamını taşır."],
+          en: ["Parallel group: 1/R<sub>p</sub> = 1/{RL} + 1/{RM} + 1/{RN} ⇒ R<sub>p</sub> = {Rp:3} Ω.", "Main current: I = {V} / ({RK} + {Rp:3}) = {I:3} A; P<sub>K</sub> = I² · R<sub>K</sub> = {=I*I*RK:2} W.", "Group voltage: V<sub>p</sub> = I · R<sub>p</sub> = {Vp:3} V. For the parallel lamps P = V<sub>p</sub>² / R: P<sub>L</sub> = {=Vp*Vp/RL:2} W, P<sub>M</sub> = {=Vp*Vp/RM:2} W, P<sub>N</sub> = {=Vp*Vp/RN:2} W.", "Among parallel lamps the smaller resistance is brighter; K carries the whole main current."],
+          de: ["Parallelgruppe: 1/R<sub>p</sub> = 1/{RL} + 1/{RM} + 1/{RN} ⇒ R<sub>p</sub> = {Rp:3} Ω.", "Gesamtstrom: I = {V} / ({RK} + {Rp:3}) = {I:3} A; P<sub>K</sub> = I² · R<sub>K</sub> = {=I*I*RK:2} W.", "Gruppenspannung: U<sub>p</sub> = I · R<sub>p</sub> = {Vp:3} V. Für die parallelen Lampen P = U<sub>p</sub>² / R: P<sub>L</sub> = {=Vp*Vp/RL:2} W, P<sub>M</sub> = {=Vp*Vp/RM:2} W, P<sub>N</sub> = {=Vp*Vp/RN:2} W.", "Unter parallelen Lampen leuchtet die mit kleinerem Widerstand heller; K führt den gesamten Strom."],
+        },
+      },
+    ],
   });
 
   add({
     id: "fiz10-uretec-seri", topic: "elektrik", grade: 10, level: 2,
     vars: { n: { values: [2, 3, 4] }, e: { values: [1.5, 3, 6, 9] }, r: { values: [0.5, 1] }, R: { values: [2, 4, 5, 10] }, I: "n * e / (R + n * r)" },
     where: "abs(I * 100 - round(I * 100)) < 0.000001",
-    answer: "I", unit: "A",
-    distractors: ["n * e / R", "e / (R + r)", "n * e / (R + r)", "e / R"],
+    answer: "I", unit: "A", decimals: 2,
+    distractors: ["n * e / R", "e / (R + r)", "n * e / (R + r)", "e / R", "e / (R + n * r)", "n * e / (R + n * r) / 2"],
     text: T(
       "Her birinin emk'sı {e} V ve iç direnci {r} Ω olan {n} özdeş üreteç seri bağlanarak {R} Ω'luk bir dirence bağlanıyor. Devreden geçen akım kaç A'dir?",
       "{n} identical cells, each with emf {e} V and internal resistance {r} Ω, are connected in series to a {R} Ω resistor. What current flows, in amperes?",
       "{n} gleiche Zellen mit je {e} V Quellenspannung und {r} Ω Innenwiderstand sind in Reihe an einen Widerstand von {R} Ω angeschlossen. Welcher Strom in Ampere fließt?"),
+    // Kurgular: emk ve iç direnç (I = ΣE / (R + Σr)); paralel pil, ölçümden iç direnç, ters bağlı pil, iki ölçüm.
+    scenarios: [
+      {}, // 1: seri özdeş piller (ana şablon)
+      { // 2: paralel özdeş piller
+        vars: { n: { values: [2, 3, 4] }, e: { values: [1.5, 3, 6, 9] }, r: { values: [0.6, 1.2, 2.4] }, R: { values: [1, 2, 2.6, 3.2, 5.6] }, I: "e / (R + r / n)" },
+        where: ["abs(I * 100 - round(I * 100)) < 0.000001"],
+        answer: "I",
+        decimals: 2,
+        unit: "A",
+        distractors: ["n * e / (R + r / n)", "e / (R + r)", "e / (R + n * r)", "e / R", "n * e / (R + n * r)"],
+        text: T(
+          "Her birinin emk'sı {e} V ve iç direnci {r} Ω olan {n} özdeş pil paralel bağlanarak {R} Ω'luk bir dirence bağlanıyor. Dirençten geçen akım kaç A'dir?",
+          "{n} identical cells, each with emf {e} V and internal resistance {r} Ω, are connected in parallel to a {R} Ω resistor. What current flows through the resistor, in amperes?",
+          "{n} gleiche Zellen mit je {e} V Quellenspannung und {r} Ω Innenwiderstand werden parallel geschaltet und an einen Widerstand von {R} Ω angeschlossen. Welcher Strom in Ampere fließt durch den Widerstand?"),
+        figure: (v, f) => {
+          const s = f.svg(320, 200);
+          for (let i = 0; i < v.n; i++) { const y = 30 + i * 34; s.add(f.battery(60, y, 200, y, ""), f.dot(60, y), f.dot(200, y)); }
+          const yb = 30 + (v.n - 1) * 34;
+          s.add(f.line(60, 30, 60, yb), f.line(200, 30, 200, yb), f.line(60, yb, 60, 180), f.line(200, 30, 280, 30), f.line(280, 30, 280, 180), f.resistor(60, 180, 280, 180, f.$("R") + " Ω"));
+          s.add(f.text(130, yb + 22, f.$("n") + " × (" + f.$("e") + " V, " + f.$("r") + " Ω)", { cls: "mut" }));
+          return s;
+        },
+        steps: {
+          tr: ["Özdeş piller paralel bağlanınca emk değişmez: E = {e} V.", "İç dirençler paralel olur: r<sub>eş</sub> = {r} / {n} = {=r/n:2} Ω.", "I = E / (R + r<sub>eş</sub>) = {e} / ({R} + {=r/n:2}) = {I:2} A."],
+          en: ["Identical cells in parallel keep the same emf: E = {e} V.", "The internal resistances are in parallel: r<sub>eq</sub> = {r} / {n} = {=r/n:2} Ω.", "I = E / (R + r<sub>eq</sub>) = {e} / ({R} + {=r/n:2}) = {I:2} A."],
+          de: ["Gleiche Zellen parallel behalten die Quellenspannung: E = {e} V.", "Die Innenwiderstände liegen parallel: r<sub>ges</sub> = {r} / {n} = {=r/n:2} Ω.", "I = E / (R + r<sub>ges</sub>) = {e} / ({R} + {=r/n:2}) = {I:2} A."],
+        },
+      },
+      { // 3: voltmetre ölçümlerinden iç direnç
+        vars: { E: { values: [4.5, 6, 9, 12] }, R: { values: [2, 4, 5, 8, 10] }, r: { values: [0.5, 1, 1.5, 2] }, V: "E * R / (R + r)" },
+        where: ["V * 100 == round(V * 100)"],
+        answer: "r",
+        decimals: 2,
+        unit: "Ω",
+        distractors: ["(E - V) / R", "R * V / (E - V)", "E / R", "R * (E - V) / E", "E / V", "2 * r"],
+        text: T(
+          "Bir pilin uçlarına bağlanan ideal voltmetre, devrede başka eleman yokken {E} V gösteriyor. Pile {R} Ω'luk bir direnç bağlanınca voltmetre {V} V göstermeye başlıyor. Pilin iç direnci kaç Ω'dur?",
+          "An ideal voltmeter across a battery reads {E} V when nothing else is connected. When a {R} Ω resistor is connected to the battery, the voltmeter reads {V} V. What is the internal resistance of the battery in ohms?",
+          "Ein ideales Voltmeter an einer Batterie zeigt ohne weitere Last {E} V. Wird ein Widerstand von {R} Ω angeschlossen, zeigt es {V} V. Wie groß ist der Innenwiderstand der Batterie in Ohm?"),
+        figure: (v, f) => {
+          const s = f.svg(320, 215);
+          s.add(f.battery(60, 140, 260, 140, "E, r"), f.line(60, 140, 60, 50), f.line(260, 140, 260, 50), f.resistor(60, 50, 260, 50, f.$("R") + " Ω"));
+          s.add(f.dot(90, 140), f.dot(230, 140), f.line(90, 140, 90, 195), f.line(230, 140, 230, 195), f.line(90, 195, 148, 195), f.line(172, 195, 230, 195), f.circle(160, 195, 12), f.text(160, 195, "V"));
+          return s;
+        },
+        steps: {
+          tr: ["Devre açıkken akım yoktur; voltmetre emk'yı gösterir: E = {E} V.", "Direnç bağlanınca akım: I = V / R = {V} / {R} = {=V/R:3} A.", "İç dirençte kaybolan gerilim: E − V = {E} − {V} = {=E-V:2} V.", "r = (E − V) / I = {=E-V:2} / {=V/R:3} = {r:2} Ω."],
+          en: ["With an open circuit no current flows; the voltmeter shows the emf: E = {E} V.", "With the resistor connected the current is I = V / R = {V} / {R} = {=V/R:3} A.", "Voltage lost in the internal resistance: E − V = {E} − {V} = {=E-V:2} V.", "r = (E − V) / I = {=E-V:2} / {=V/R:3} = {r:2} Ω."],
+          de: ["Im offenen Kreis fließt kein Strom; das Voltmeter zeigt die Quellenspannung: E = {E} V.", "Mit Widerstand fließt I = U / R = {V} / {R} = {=V/R:3} A.", "Am Innenwiderstand fallen E − U = {E} − {V} = {=E-V:2} V ab.", "r = (E − U) / I = {=E-V:2} / {=V/R:3} = {r:2} Ω."],
+        },
+      },
+      { // 4: ters bağlı iki pil
+        vars: { E1: { values: [9, 12, 15] }, E2: { values: [3, 4.5, 6] }, r1: { values: [0.5, 1] }, r2: { values: [0.5, 1] }, R: { values: [2, 3, 4, 5] }, I: "(E1 - E2) / (R + r1 + r2)" },
+        where: ["I * 100 == round(I * 100)"],
+        answer: "I",
+        decimals: 2,
+        unit: "A",
+        distractors: ["(E1 + E2) / (R + r1 + r2)", "(E1 - E2) / R", "E1 / (R + r1)", "(E1 + E2) / R", "(E1 - E2) / (R + r1)", "E1 / (R + r1 + r2)", "E2 / (R + r1 + r2)", "I / 2"],
+        text: T(
+          "Emk'ları {E1} V ve {E2} V, iç dirençleri {r1} Ω ve {r2} Ω olan iki pil, şekildeki gibi birbirine ters yönde (aynı kutuplar karşılıklı) seri bağlanıp {R} Ω'luk dirence bağlanıyor. Devreden geçen akım kaç A'dir?",
+          "Two cells with emfs {E1} V and {E2} V and internal resistances {r1} Ω and {r2} Ω are connected in series but opposing each other (like poles facing), as shown, to a {R} Ω resistor. What current flows in the circuit, in amperes?",
+          "Zwei Zellen mit {E1} V und {E2} V Quellenspannung und {r1} Ω bzw. {r2} Ω Innenwiderstand werden wie abgebildet gegeneinander (gleiche Pole zueinander) in Reihe an einen Widerstand von {R} Ω geschaltet. Welcher Strom in Ampere fließt?"),
+        figure: (v, f) => {
+          const s = f.svg(330, 180);
+          s.add(f.resistor(40, 40, 290, 40, f.$("R") + " Ω"), f.line(40, 40, 40, 130), f.line(290, 40, 290, 130));
+          s.add(f.battery(40, 130, 160, 130, f.$("E1") + " V, " + f.$("r1") + " Ω"), f.battery(290, 130, 170, 130, f.$("E2") + " V, " + f.$("r2") + " Ω"), f.line(160, 130, 170, 130));
+          return s;
+        },
+        steps: {
+          tr: ["Ters bağlı pillerin emk'ları birbirine karşı koyar: E<sub>net</sub> = {E1} − {E2} = {=E1-E2} V (akım büyük emk'lı pilin yönünde akar).", "Tüm dirençler seridir: R<sub>top</sub> = {R} + {r1} + {r2} = {=R+r1+r2} Ω.", "I = {=E1-E2} / {=R+r1+r2} = {I:2} A."],
+          en: ["Opposing cells work against each other: E<sub>net</sub> = {E1} − {E2} = {=E1-E2} V (current flows in the direction set by the larger emf).", "All resistances are in series: R<sub>tot</sub> = {R} + {r1} + {r2} = {=R+r1+r2} Ω.", "I = {=E1-E2} / {=R+r1+r2} = {I:2} A."],
+          de: ["Gegeneinander geschaltete Zellen wirken entgegen: E<sub>netto</sub> = {E1} − {E2} = {=E1-E2} V (der Strom fließt in Richtung der größeren Quellenspannung).", "Alle Widerstände liegen in Reihe: R<sub>ges</sub> = {R} + {r1} + {r2} = {=R+r1+r2} Ω.", "I = {=E1-E2} / {=R+r1+r2} = {I:2} A."],
+        },
+      },
+      { // 5: iki farklı yükle yapılan ölçümden emk
+        vars: { E: { values: [3, 4.5, 6, 9, 12] }, r: { values: [0.5, 1, 2] }, R1: { values: [1, 2, 4] }, R2: { values: [5, 8, 10] }, I1: "E / (R1 + r)", I2: "E / (R2 + r)" },
+        where: ["I1 * 1000 == round(I1 * 1000)", "I2 * 1000 == round(I2 * 1000)"],
+        answer: "E",
+        decimals: 1,
+        unit: "V",
+        distractors: ["I1 * R1", "I2 * R2", "I1 * R1 + I2 * R2", "(I1 + I2) * (R1 + R2) / 2", "I1 * R2", "I2 * R1", "2 * E"],
+        text: T(
+          "Bir pile önce {R1} Ω'luk direnç bağlandığında devreden {I1} A, sonra yalnız {R2} Ω'luk direnç bağlandığında {I2} A akım geçiyor. Pilin emk'sı kaç V'tur?",
+          "When a {R1} Ω resistor is connected to a battery, {I1} A flows; when only a {R2} Ω resistor is connected instead, {I2} A flows. What is the emf of the battery in volts?",
+          "Wird an eine Batterie ein Widerstand von {R1} Ω angeschlossen, fließen {I1} A; wird stattdessen nur ein Widerstand von {R2} Ω angeschlossen, fließen {I2} A. Wie groß ist die Quellenspannung der Batterie in Volt?"),
+        figure: (v, f) => {
+          const s = f.svg(340, 120);
+          s.add(f.table(10, 10, [120, 100, 100], 32, [[f.t({ tr: "Dış direnç (Ω)", en: "External R (Ω)", de: "Außenwid. (Ω)" }), f.n(v.R1), f.n(v.R2)], [f.t({ tr: "Akım (A)", en: "Current (A)", de: "Strom (A)" }), f.n(v.I1), f.n(v.I2)]]));
+          return s;
+        },
+        steps: {
+          tr: ["Her iki durumda E = I · (R + r) yazılır: E = {I1} · ({R1} + r) ve E = {I2} · ({R2} + r).", "Eşitleyelim: {I1} · {R1} + {I1} · r = {I2} · {R2} + {I2} · r ⇒ r = ({I2} · {R2} − {I1} · {R1}) / ({I1} − {I2}) = {r} Ω.", "E = {I1} · ({R1} + {r}) = {=E:1} V. (Kontrol: {I2} · ({R2} + {r}) = {=E:1} V ✓)"],
+          en: ["In both cases E = I · (R + r): E = {I1} · ({R1} + r) and E = {I2} · ({R2} + r).", "Set them equal: {I1} · {R1} + {I1} · r = {I2} · {R2} + {I2} · r ⇒ r = ({I2} · {R2} − {I1} · {R1}) / ({I1} − {I2}) = {r} Ω.", "E = {I1} · ({R1} + {r}) = {=E:1} V. (Check: {I2} · ({R2} + {r}) = {=E:1} V ✓)"],
+          de: ["In beiden Fällen E = I · (R + r): E = {I1} · ({R1} + r) und E = {I2} · ({R2} + r).", "Gleichsetzen: {I1} · {R1} + {I1} · r = {I2} · {R2} + {I2} · r ⇒ r = ({I2} · {R2} − {I1} · {R1}) / ({I1} − {I2}) = {r} Ω.", "E = {I1} · ({R1} + {r}) = {=E:1} V. (Probe: {I2} · ({R2} + {r}) = {=E:1} V ✓)"],
+        },
+      },
+    ],
   });
 
   add({

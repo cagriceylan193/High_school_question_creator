@@ -452,6 +452,69 @@
         ],
       },
     ],
+    // Kurgular: farklı mekânda cihaz tablosu; enerji (kWh), en çok tüketen cihaz, tasarruf önerisi.
+    scenarios: (() => {
+      const N = (tr, en, de) => ({ tr, en, de });
+      const mk = (o) => ({
+        vars: {
+          P1: { values: o.P[0] }, t1: { values: o.t[0] }, P2: { values: o.P[1] }, t2: { values: o.t[1] },
+          P3: { values: o.P[2] }, t3: { values: o.t[2] }, P4: { values: o.P[3] }, t4: { values: o.t[3] }, D: o.D,
+          e1: "P1 * t1", e2: "P2 * t2", e3: "P3 * t3", e4: "P4 * t4", emax: "max(e1, e2, e3, e4)", kwh: "P1 * t1 * D / 1000",
+        },
+        where: ["(e1 == emax) + (e2 == emax) + (e3 == emax) + (e4 == emax) == 1"],
+        text: o.text,
+        figure: (v, f) => {
+          const s = f.svg(370, 180);
+          s.add(f.table(10, 8, [150, 90, 110], 32, [
+            [f.t(N("Cihaz", "Appliance", "Gerät")), f.t(N("Güç (W)", "Power (W)", "Leistung (W)")), f.t(N("Süre (sa/gün)", "Use (h/day)", "Dauer (h/Tag)"))],
+            ...o.dev.map((d, i) => [f.t(d), f.n(v["P" + (i + 1)]), f.n(v["t" + (i + 1)])]),
+          ]));
+          return s;
+        },
+        parts: [
+          {
+            text: N(o.dev[0].tr + " " + o.D + " günde kaç kWh enerji harcar?", "How many kWh does the " + o.dev[0].en.toLowerCase() + " use in " + o.D + " days?", "Wie viele kWh verbraucht das Gerät „" + o.dev[0].de + "“ in " + o.D + " Tagen?"),
+            solution: N("E = P · t. Günlük: {=P1/1000} kW · {t1} sa = {=e1/1000} kWh. {D} günde: {=e1/1000} · {D} = {kwh} kWh.", "E = P · t. Per day: {=P1/1000} kW · {t1} h = {=e1/1000} kWh. In {D} days: {=e1/1000} · {D} = {kwh} kWh.", "E = P · t. Pro Tag: {=P1/1000} kW · {t1} h = {=e1/1000} kWh. In {D} Tagen: {=e1/1000} · {D} = {kwh} kWh."),
+          },
+          {
+            options: o.dev,
+            solution: N("Günlük enerji E = P · t: " + o.dev.map((d, i) => d.tr + " {=e" + (i + 1) + "/1000} kWh").join(", ") + ". En büyüğü {=emax/1000} kWh'tir; belirleyici olan güç × süredir.", "Daily energy E = P · t: " + o.dev.map((d, i) => d.en + " {=e" + (i + 1) + "/1000} kWh").join(", ") + ". The largest is {=emax/1000} kWh; power × time decides.", "Tägliche Energie E = P · t: " + o.dev.map((d, i) => d.de + " {=e" + (i + 1) + "/1000} kWh").join(", ") + ". Am größten: {=emax/1000} kWh; entscheidend ist Leistung × Zeit."),
+          },
+          { text: o.q, model: o.model },
+        ],
+      });
+      return [
+        {}, // 1: aile evi (ana şablon)
+        mk({ // 2: okul sınıfı, 22 iş günü
+          D: 22, P: [[300, 400], [150, 200], [800, 1000], [20, 40]], t: [[5, 6, 7], [3, 4, 5], [0.5, 1], [6, 8]],
+          dev: [N("Akıllı tahta", "Smart board", "Smartboard"), N("Projeksiyon", "Projector", "Projektor"), N("Su sebili", "Water dispenser", "Wasserspender"), N("Aydınlatma (LED)", "Lighting (LED)", "Beleuchtung (LED)")],
+          text: N("Bir okulun bir sınıfındaki elektrikli cihazların güçleri ve okul günlerindeki ortalama kullanım süreleri tablodaki gibidir. Ay boyunca 22 gün ders yapılmaktadır.", "The table shows the power of the electrical devices in a school classroom and their average use on school days. There are 22 school days in the month.", "Die Tabelle zeigt die Leistung der Elektrogeräte in einem Klassenzimmer und ihre durchschnittliche Nutzung an Schultagen. Im Monat gibt es 22 Schultage."),
+          q: N("Sınıf başkanı olarak okul yönetimine elektrik tasarrufu için iki öneri yaz. Her önerinin tüketimi neden azalttığını E = P · t ilişkisiyle ve tablodaki verilerle açıkla.", "As class representative, write two suggestions for saving electricity to the school management. Explain why each reduces consumption using E = P · t and the data in the table.", "Schreibe als Klassensprecher der Schulleitung zwei Vorschläge zum Stromsparen. Erkläre mit E = P · t und den Daten der Tabelle, warum jeder den Verbrauch senkt."),
+          model: N("E = P · t. Örnek öneriler: 1) Akıllı tahta günde {=e1/1000} kWh harcıyor; teneffüslerde ve boş derslerde kapatılırsa süresi kısalır, enerji azalır. 2) Projeksiyon kullanılmadığında bekleme modunda bırakılmamalı; çalışma süresi azalınca enerji azalır. 3) Gün ışığı yeterliyken lambalar kapatılabilir. Gücü ya da süreyi azaltan her önlem tüketimi azaltır.", "E = P · t. Sample suggestions: 1) The smart board uses {=e1/1000} kWh a day; switching it off during breaks and free lessons shortens its running time and reduces energy. 2) Do not leave the projector on standby when not in use; less running time means less energy. 3) Switch the lights off when daylight is enough. Any measure that lowers power or time lowers consumption.", "E = P · t. Beispielvorschläge: 1) Das Smartboard verbraucht {=e1/1000} kWh pro Tag; in Pausen und Freistunden ausschalten verkürzt die Laufzeit und spart Energie. 2) Den Projektor nicht im Standby lassen; weniger Laufzeit heißt weniger Energie. 3) Bei genug Tageslicht das Licht ausschalten. Jede Maßnahme, die Leistung oder Zeit verringert, senkt den Verbrauch."),
+        }),
+        mk({ // 3: kafe, 30 gün
+          D: 30, P: [[1200, 1500], [300, 400], [80, 100], [500, 600]], t: [[4, 5, 6], [24], [10, 12], [2, 3]],
+          dev: [N("Espresso makinesi", "Espresso machine", "Espressomaschine"), N("Vitrin buzdolabı", "Display fridge", "Vitrinenkühlschrank"), N("Müzik sistemi", "Music system", "Musikanlage"), N("Tost makinesi", "Toaster", "Sandwichtoaster")],
+          text: N("Bir kafede kullanılan bazı elektrikli cihazların güçleri ve günlük ortalama çalışma süreleri tablodaki gibidir. Kafe ayda 30 gün açıktır.", "The table shows the power of some electrical devices used in a café and their average daily running time. The café is open 30 days a month.", "Die Tabelle zeigt die Leistung einiger Elektrogeräte in einem Café und ihre durchschnittliche tägliche Laufzeit. Das Café ist 30 Tage im Monat geöffnet."),
+          q: N("Kafe sahibine elektrik faturasını düşürmek için iki öneri yaz. Önerilerinin tüketimi neden azalttığını enerji, güç ve süre ilişkisiyle ve tablodaki verilerle açıkla.", "Write two suggestions to the café owner for lowering the electricity bill. Explain why they reduce consumption using the relationship between energy, power and time and the data in the table.", "Schreibe dem Cafébesitzer zwei Vorschläge, um die Stromrechnung zu senken. Erkläre mit dem Zusammenhang zwischen Energie, Leistung und Zeit und den Tabellendaten, warum sie den Verbrauch senken."),
+          model: N("E = P · t. Örnek öneriler: 1) Vitrin buzdolabı günde 24 saat çalıştığı için gücü küçük olsa da günde {=e2/1000} kWh harcıyor; kapağının açık kalmaması ve enerji verimli model seçmek gücü/süreyi azaltır. 2) Espresso makinesi müşteri olmayan saatlerde kapatılırsa süresi kısalır. 3) Müzik sistemi kapanış öncesi kapatılabilir. Gücü ya da süreyi azaltan her önlem tüketimi azaltır.", "E = P · t. Sample suggestions: 1) The display fridge runs 24 hours a day, so although its power is small it uses {=e2/1000} kWh a day; keeping the door shut and choosing an efficient model lowers power/time. 2) Switching the espresso machine off in quiet hours shortens its running time. 3) Turn the music system off before closing. Any measure that lowers power or time lowers consumption.", "E = P · t. Beispielvorschläge: 1) Der Vitrinenkühlschrank läuft 24 Stunden; trotz kleiner Leistung verbraucht er {=e2/1000} kWh pro Tag; geschlossene Tür und ein sparsames Modell senken Leistung/Zeit. 2) Die Espressomaschine in ruhigen Stunden ausschalten verkürzt die Laufzeit. 3) Die Musikanlage vor Ladenschluss ausschalten. Jede Maßnahme, die Leistung oder Zeit verringert, senkt den Verbrauch."),
+        }),
+        mk({ // 4: öğrenci yurdu odası, 30 gün
+          D: 30, P: [[1800, 2000], [60, 90], [1000, 1200], [5, 10]], t: [[0.25, 0.5], [6, 8, 10], [1, 2], [3, 4]],
+          dev: [N("Saç kurutma makinesi", "Hair dryer", "Haartrockner"), N("Dizüstü bilgisayar", "Laptop", "Laptop"), N("Elektrikli soba", "Electric heater", "Heizlüfter"), N("Telefon şarjı", "Phone charger", "Handyladegerät")],
+          text: N("Bir öğrenci yurdu odasında kullanılan cihazların güçleri ve günlük ortalama kullanım süreleri tablodaki gibidir.", "The table shows the power of the devices used in a student dormitory room and their average daily use.", "Die Tabelle zeigt die Leistung der Geräte in einem Wohnheimzimmer und ihre durchschnittliche tägliche Nutzung."),
+          q: N("Oda arkadaşına elektrik tasarrufu için iki öneri yaz. Önerilerinin neden etkili olduğunu E = P · t ilişkisiyle ve tablodaki verilerle açıkla.", "Write two electricity-saving suggestions for your roommate. Explain why they work using E = P · t and the data in the table.", "Schreibe deinem Mitbewohner zwei Vorschläge zum Stromsparen. Erkläre mit E = P · t und den Tabellendaten, warum sie wirken."),
+          model: N("E = P · t. Örnek öneriler: 1) Elektrikli sobanın gücü büyük olduğundan günde {=e3/1000} kWh harcıyor; pencere yalıtımı ve kalın giysiyle kullanım süresi azaltılabilir. 2) Saç kurutma makinesinin gücü büyük olsa da süresi kısa; düşük kademede ya da havlu ile ön kurutma yaparak süre kısaltılabilir. 3) Bilgisayarın ekran parlaklığını azaltmak gücü düşürür. Gücü ya da süreyi azaltan her önlem tüketimi azaltır.", "E = P · t. Sample suggestions: 1) The electric heater has a large power and uses {=e3/1000} kWh a day; better window insulation and warmer clothes reduce its running time. 2) The hair dryer is powerful but used briefly; towel-drying first or a lower setting shortens the time. 3) Lowering the laptop's screen brightness reduces its power. Any measure that lowers power or time lowers consumption.", "E = P · t. Beispielvorschläge: 1) Der Heizlüfter hat eine große Leistung und verbraucht {=e3/1000} kWh pro Tag; bessere Fensterdichtung und wärmere Kleidung verkürzen die Laufzeit. 2) Der Haartrockner ist stark, läuft aber kurz; Vortrocknen mit dem Handtuch oder eine niedrige Stufe verkürzen die Zeit. 3) Geringere Bildschirmhelligkeit senkt die Leistung des Laptops. Jede Maßnahme, die Leistung oder Zeit verringert, senkt den Verbrauch."),
+        }),
+        mk({ // 5: berber dükkânı, 26 gün
+          D: 26, P: [[2000, 2400], [1500, 1800], [100, 150], [40, 60]], t: [[2, 3], [1, 2], [6, 8], [8, 10]],
+          dev: [N("Elektrikli şofben", "Electric water heater", "Durchlauferhitzer"), N("Fön makinesi", "Blow dryer", "Föhn"), N("Klimanın fanı", "Air-con fan", "Klimagebläse"), N("Tabela ışığı", "Shop sign light", "Ladenschild-Licht")],
+          text: N("Bir berber dükkânındaki bazı elektrikli cihazların güçleri ve günlük ortalama kullanım süreleri tablodaki gibidir. Dükkân ayda 26 gün açıktır.", "The table shows the power of some electrical devices in a barber's shop and their average daily use. The shop is open 26 days a month.", "Die Tabelle zeigt die Leistung einiger Elektrogeräte in einem Friseurladen und ihre durchschnittliche tägliche Nutzung. Der Laden ist 26 Tage im Monat geöffnet."),
+          q: N("Dükkân sahibine elektrik tasarrufu için iki öneri yaz. Her önerinin tüketimi neden azalttığını enerji, güç ve süre ilişkisiyle ve tablodaki verilerle açıkla.", "Write two electricity-saving suggestions for the shop owner. Explain why each reduces consumption using the relationship between energy, power and time and the data in the table.", "Schreibe dem Ladenbesitzer zwei Vorschläge zum Stromsparen. Erkläre mit dem Zusammenhang zwischen Energie, Leistung und Zeit und den Tabellendaten, warum jeder den Verbrauch senkt."),
+          model: N("E = P · t. Örnek öneriler: 1) Şofben günde {=e1/1000} kWh ile en çok harcayan cihazlardan; termostatı düşürmek ve yalnız gerektiğinde açmak süreyi kısaltır. 2) Tabela ışığı kapanıştan sonra zaman ayarlı prizle kapatılırsa süre azalır. 3) Fön makinesinde düşük ısı kademesi gücü azaltır. Gücü ya da süreyi azaltan her önlem tüketimi azaltır.", "E = P · t. Sample suggestions: 1) The water heater is among the largest users at {=e1/1000} kWh a day; a lower thermostat setting and switching on only when needed shorten its running time. 2) A timer switching the sign light off after closing reduces its time. 3) A lower heat setting on the blow dryer lowers its power. Any measure that lowers power or time lowers consumption.", "E = P · t. Beispielvorschläge: 1) Der Durchlauferhitzer gehört mit {=e1/1000} kWh pro Tag zu den größten Verbrauchern; niedrigere Temperatur und nur bei Bedarf einschalten verkürzen die Laufzeit. 2) Eine Zeitschaltuhr für das Ladenschild nach Ladenschluss verkürzt die Zeit. 3) Eine niedrigere Heizstufe am Föhn senkt die Leistung. Jede Maßnahme, die Leistung oder Zeit verringert, senkt den Verbrauch."),
+        }),
+      ];
+    })(),
   });
 
   // --- Fizik bilimi ve ölçme: sarkaç periyodu --------------------------------------------------
