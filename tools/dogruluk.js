@@ -301,8 +301,19 @@ const SOLVERS = {
     if (k === 5) return s.m * 540;                           // buharlaşma ısısı
     return s.m * 1 * (s.T2 - s.T1);
   },
-  "fiz-isi-karisim": (s) => (s.m1 * s.T1 + s.m2 * s.T2) / (s.m1 + s.m2),
-  "fiz9-isi-buz-erime": (s) => s.m * 80 + s.m * 1 * (s.T2 - 0),
+  "fiz-isi-karisim": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 3) { let lo = 0, hi = 5000; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; (m * (s.T2 - s.T) < s.m1 * (s.T - s.T1)) ? (lo = m) : (hi = m); } return (lo + hi) / 2; }  // hedef T için sıcak su kütlesi
+    const Tm = (s.m1 * s.T1 + s.m2 * s.T2) / (s.m1 + s.m2);
+    if (k === 5) return s.m2 * (s.T2 - Tm);                      // sıcak suyun verdiği ısı
+    return Tm;
+  },
+  "fiz9-isi-buz-erime": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 3) return s.Q / (80 + s.T2);                       // Q = m (80 + T2) → m
+    if (k === 5) return (s.m * 80 + s.m * 1 * s.T2) / s.P;       // süre = Q / P
+    return s.m * 80 + s.m * 1 * (s.T2 - 0);
+  },
   // --- elektrik, dalga, optik ---
   "fiz-elektrik-ohm": (s) => {
     // kurguya göre Ohm yasası: bilinen iki büyüklükten üçüncüsü
@@ -562,7 +573,12 @@ const SOLVERS = {
     if (!(cs >= 0.03 && cs <= 1.1 && cl >= 0.03 && cl <= 1.1)) return NaN;
     return (s.kurgu || 1) === 5 ? (s.m * 80) / (s.t2 - s.t1) : (s.P * (s.t2 - s.t1)) / s.m;   // k5: güç = m·80 / erime süresi
   },
-  "fiz9-genlesme": (s) => s.L0 * s.k * 1e-5 * s.dT * 1000,
+  "fiz9-genlesme": (s) => {
+    const k = s.kurgu || 1, dl = s.L0 * s.k * 1e-5 * s.dT;   // m
+    if (k === 3) return (s.dL / 1000) / (s.L0 * s.dT) * 1e5;  // ΔL (mm) → α, ·10⁻⁵ 1/°C
+    if (k === 5) return s.L0 + dl;                            // son boy, m
+    return dl * 1000;                                          // mm
+  },
   "fiz10-manometre": (s) => {
     const k = s.kurgu || 1, sg = s.up ? 1 : -1;
     if (k === 2) return (s.P0 * 1000 + sg * 1000 * G * (s.h / 100)) / 1000;                       // kPa

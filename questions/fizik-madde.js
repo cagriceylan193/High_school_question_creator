@@ -932,18 +932,51 @@
       de: "{m1} g Wasser mit {T1} °C werden in einem wärmeisolierten Gefäß mit {m2} g Wasser mit {T2} °C gemischt. Welche Temperatur in °C hat die Mischung im thermischen Gleichgewicht?",
     },
     scenarios: [
-      {}, // 1: yalıtılmış kap
-      { // 2: banyo
-        text: { tr: "Bir bebek banyosu hazırlanırken sıcaklığı {T1} °C olan {m1} g musluk suyu ile sıcaklığı {T2} °C olan {m2} g sıcak su, ısıca yalıtılmış sayılabilecek bir küvette karıştırılıyor. Isıl denge sağlandığında banyo suyunun sıcaklığı kaç °C olur?", en: "To prepare a baby bath, {m1} g of tap water at {T1} °C and {m2} g of hot water at {T2} °C are mixed in a tub that can be treated as thermally insulated. What is the temperature of the bath water at thermal equilibrium, in °C?", de: "Für ein Babybad werden {m1} g Leitungswasser mit {T1} °C und {m2} g heißes Wasser mit {T2} °C in einer als wärmeisoliert anzusehenden Wanne gemischt. Welche Temperatur in °C hat das Badewasser im thermischen Gleichgewicht?" },
+      {}, // 1: iki su, yalıtılmış kap
+      { // 2: banyo küveti (musluktan sıcak ve soğuk su)
+        text: {
+          tr: "Bir banyo deneyinde sıcaklığı {T1} °C olan {m1} g soğuk musluk suyu ile sıcaklığı {T2} °C olan {m2} g sıcak su, ısıca yalıtılmış küçük bir küvet modelinde birbirine karıştırılıyor. Karışım dengeye geldiğinde sıcaklığı kaç °C olur?",
+          en: "In a bathing experiment, {m1} g of cold tap water at {T1} °C and {m2} g of hot water at {T2} °C are mixed in a small insulated bathtub model. What is the temperature of the mixture once it reaches equilibrium, in °C?",
+          de: "In einem Badeexperiment werden {m1} g kaltes Leitungswasser von {T1} °C und {m2} g heißes Wasser von {T2} °C in einem kleinen isolierten Badewannenmodell gemischt. Welche Temperatur in °C hat die Mischung im Gleichgewicht?",
+        },
       },
-      { // 3: termos / çay
-        text: { tr: "Bir termosta {T2} °C sıcaklıkta {m2} g çay (özısısı sudakiyle aynı) bulunuyor. Termosa sıcaklığı {T1} °C olan {m1} g soğuk su ekleniyor ve karıştırılıyor. Isıl denge sağlandığında termostaki sıvının sıcaklığı kaç °C olur? (Termosun ısı alışverişi önemsizdir.)", en: "A thermos holds {m2} g of tea at {T2} °C (same specific heat as water). {m1} g of cold water at {T1} °C is added and stirred. What is the temperature of the liquid in the thermos at thermal equilibrium, in °C? (Heat exchange with the thermos is negligible.)", de: "In einer Thermoskanne befinden sich {m2} g Tee mit {T2} °C (gleiche spezifische Wärme wie Wasser). Es werden {m1} g kaltes Wasser mit {T1} °C hinzugegeben und umgerührt. Welche Temperatur in °C hat die Flüssigkeit im thermischen Gleichgewicht? (Der Wärmeaustausch mit der Kanne ist vernachlässigbar.)" },
+      { // 3: hedef sıcaklık verilir, sıcak suyun kütlesi sorulur (model değişir)
+        vars: { m1: { min: 100, max: 500, step: 100 }, T1: { min: 10, max: 30, step: 10 }, T2: { min: 60, max: 90, step: 10 }, T: { min: 30, max: 70, step: 5 }, m2: "m1 * (T - T1) / (T2 - T)" },
+        where: ["T > T1 + 5", "T < T2 - 5", "m2 == round(m2)", "m2 >= 50", "m2 <= 800", "m2 != m1", "round(m2) != round(m1 * (T - T1) / (T2 - T1))", "round(m2) != round(m1 * (T2 - T) / (T - T1))", "round(m2) != round(m1 * (T - T1) / T2)"],
+        answer: "m2", unit: "g",
+        distractors: ["m1 * (T - T1) / (T2 - T1)", "m1 * (T2 - T) / (T - T1)", "m1", "m1 * (T - T1) / T2"],
+        text: {
+          tr: "Bir kafede {T1} °C sıcaklıkta {m1} g soğuk su, ısıca yalıtılmış bir sürahiye konuyor. Üzerine sıcaklığı {T2} °C olan sıcak su ekleniyor ve karışımın dengedeki sıcaklığının {T} °C olması isteniyor. Eklenmesi gereken sıcak suyun kütlesi kaç g'dır?",
+          en: "In a café, {m1} g of cold water at {T1} °C is placed in an insulated jug. Hot water at {T2} °C is added, and the mixture is to reach an equilibrium temperature of {T} °C. What mass of hot water in g must be added?",
+          de: "In einem Café werden {m1} g kaltes Wasser von {T1} °C in eine isolierte Kanne gegeben. Heißes Wasser von {T2} °C wird hinzugefügt, und die Mischung soll im Gleichgewicht {T} °C erreichen. Wie viel Gramm heißes Wasser müssen hinzugefügt werden?",
+        },
+        steps: {
+          tr: ["Sıcak suyun verdiği ısı soğuk suyun aldığı ısıya eşittir: m<sub>2</sub>·(T<sub>2</sub> − T) = m<sub>1</sub>·(T − T<sub>1</sub>).", "m<sub>2</sub> · ({T2} − {T}) = {m1} · ({T} − {T1}) → m<sub>2</sub> · {=T2-T} = {=m1*(T-T1)}.", "m<sub>2</sub> = {=m1*(T-T1)} / {=T2-T} = {m2} g. (Sık hata: sıcaklık farklarını ters yazmak.)"],
+          en: ["The heat given by the hot water equals the heat taken by the cold water: m<sub>2</sub>·(T<sub>2</sub> − T) = m<sub>1</sub>·(T − T<sub>1</sub>).", "m<sub>2</sub> · ({T2} − {T}) = {m1} · ({T} − {T1}) → m<sub>2</sub> · {=T2-T} = {=m1*(T-T1)}.", "m<sub>2</sub> = {=m1*(T-T1)} / {=T2-T} = {m2} g. (Common mistake: swapping the temperature differences.)"],
+          de: ["Die vom heißen Wasser abgegebene Wärme ist gleich der vom kalten Wasser aufgenommenen: m<sub>2</sub>·(T<sub>2</sub> − T) = m<sub>1</sub>·(T − T<sub>1</sub>).", "m<sub>2</sub> · ({T2} − {T}) = {m1} · ({T} − {T1}) → m<sub>2</sub> · {=T2-T} = {=m1*(T-T1)}.", "m<sub>2</sub> = {=m1*(T-T1)} / {=T2-T} = {m2} g. (Häufiger Fehler: die Temperaturdifferenzen vertauschen.)"],
+        },
       },
-      { // 4: akvaryum
-        text: { tr: "Bir akvaryumun su değişiminde, sıcaklığı {T1} °C olan {m1} g su ile sıcaklığı {T2} °C olan {m2} g su yalıtılmış bir kovada karıştırıldıktan sonra akvaryuma boşaltılacaktır. Karışımın sıcaklığı kaç °C olur?", en: "When changing water in an aquarium, {m1} g of water at {T1} °C and {m2} g of water at {T2} °C are mixed in an insulated bucket before being poured in. What is the temperature of the mixture in °C?", de: "Beim Wasserwechsel in einem Aquarium werden {m1} g Wasser mit {T1} °C und {m2} g Wasser mit {T2} °C in einem isolierten Eimer gemischt, bevor sie eingefüllt werden. Welche Temperatur in °C hat die Mischung?" },
+      { // 4: kahve ve süt
+        text: {
+          tr: "Termosa sıcaklığı {T2} °C olan {m2} g demli çay, sıcaklığı {T1} °C olan {m1} g soğuk su ile karıştırılıyor (çayın öz ısısı suyunkine eşit alınacak). Termos ısıca yalıtılmış olduğuna göre karışımın dengedeki sıcaklığı kaç °C olur?",
+          en: "{m2} g of brewed tea at {T2} °C is mixed with {m1} g of cold water at {T1} °C in a thermos (take the specific heat of tea equal to that of water). Since the thermos is insulated, what is the equilibrium temperature of the mixture in °C?",
+          de: "In einer Thermoskanne werden {m2} g aufgebrühter Tee von {T2} °C mit {m1} g kaltem Wasser von {T1} °C gemischt (die spezifische Wärmekapazität von Tee gleich der von Wasser setzen). Welche Gleichgewichtstemperatur in °C hat die Mischung, da die Kanne isoliert ist?",
+        },
       },
-      { // 5: kalorimetre
-        text: { tr: "Bir fizik laboratuvarında öğrenci, kalorimetre kabına sıcaklığı {T1} °C olan {m1} g su koyuyor, üzerine sıcaklığı {T2} °C olan {m2} g su ekliyor. Kalorimetrenin ısı sığası önemsiz olduğuna göre ısıl denge sıcaklığı kaç °C'dir?", en: "In a physics lab a student puts {m1} g of water at {T1} °C in a calorimeter and adds {m2} g of water at {T2} °C. If the heat capacity of the calorimeter is negligible, what is the equilibrium temperature in °C?", de: "In einem Physiklabor gibt ein Schüler {m1} g Wasser mit {T1} °C in ein Kalorimeter und fügt {m2} g Wasser mit {T2} °C hinzu. Wie groß ist die Gleichgewichtstemperatur in °C, wenn die Wärmekapazität des Kalorimeters vernachlässigbar ist?" },
+      { // 5: sıcak suyun verdiği ısı sorulur (model değişir)
+        answer: "m1 * (T - T1)", unit: "cal",
+        distractors: ["m2 * (T2 - T1)", "m1 * (T2 - T1)", "(m1 + m2) * (T - T1)", "m1 * (T - T1) / 2"],
+        where: ["T == round(T)", "m1 != m2", "round(m1 * (T - T1)) != round(m2 * (T2 - T1))", "round(m1 * (T - T1)) != round(m1 * (T2 - T1))", "round(m1 * (T - T1)) != round((m1 + m2) * (T - T1))"],
+        text: {
+          tr: "Bir kimya laboratuvarında sıcaklığı {T1} °C olan {m1} g su ile sıcaklığı {T2} °C olan {m2} g su, ısıca yalıtılmış bir kapta karıştırılıyor. Dengeye gelene kadar sıcak su, soğuk suya toplam kaç cal ısı vermiştir? (c<sub>su</sub> = 1 cal/g·°C)",
+          en: "In a chemistry lab, {m1} g of water at {T1} °C and {m2} g of water at {T2} °C are mixed in an insulated container. How many calories of heat in total did the hot water give to the cold water until equilibrium? (c<sub>water</sub> = 1 cal/g·°C)",
+          de: "In einem Chemielabor werden {m1} g Wasser von {T1} °C und {m2} g Wasser von {T2} °C in einem isolierten Gefäß gemischt. Wie viele Kalorien Wärme hat das heiße Wasser bis zum Gleichgewicht insgesamt an das kalte Wasser abgegeben? (c<sub>Wasser</sub> = 1 cal/g·°C)",
+        },
+        steps: {
+          tr: ["Önce denge sıcaklığı: T = (m<sub>1</sub>T<sub>1</sub> + m<sub>2</sub>T<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) = {=m1*T1+m2*T2} / {=m1+m2} = {T} °C.", "Soğuk suyun aldığı ısı, sıcak suyun verdiğine eşittir: Q = m<sub>1</sub>·c·(T − T<sub>1</sub>) = {m1} · 1 · {=T-T1}.", "Q = {=m1*(T-T1)} cal. Kontrol: sıcak su {m2} · {=T2-T} = {=m2*(T2-T)} cal verir. (Sık hata: ilk sıcaklık farkı T<sub>2</sub> − T<sub>1</sub> ile hesaplamak.)"],
+          en: ["First the equilibrium temperature: T = (m<sub>1</sub>T<sub>1</sub> + m<sub>2</sub>T<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) = {=m1*T1+m2*T2} / {=m1+m2} = {T} °C.", "The heat taken by the cold water equals the heat given by the hot water: Q = m<sub>1</sub>·c·(T − T<sub>1</sub>) = {m1} · 1 · {=T-T1}.", "Q = {=m1*(T-T1)} cal. Check: the hot water gives {m2} · {=T2-T} = {=m2*(T2-T)} cal. (Common mistake: using the initial difference T<sub>2</sub> − T<sub>1</sub>.)"],
+          de: ["Zuerst die Gleichgewichtstemperatur: T = (m<sub>1</sub>T<sub>1</sub> + m<sub>2</sub>T<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) = {=m1*T1+m2*T2} / {=m1+m2} = {T} °C.", "Die vom kalten Wasser aufgenommene Wärme ist gleich der vom heißen abgegebenen: Q = m<sub>1</sub>·c·(T − T<sub>1</sub>) = {m1} · 1 · {=T-T1}.", "Q = {=m1*(T-T1)} cal. Kontrolle: Das heiße Wasser gibt {m2} · {=T2-T} = {=m2*(T2-T)} cal ab. (Häufiger Fehler: mit der Anfangsdifferenz T<sub>2</sub> − T<sub>1</sub> rechnen.)"],
+        },
       },
     ],
   });

@@ -407,33 +407,44 @@
         ],
       },
     ],
-    scenarios: [
-      {}, // 1: buz kalıbı
-      { // 2: dondurma karışımı
-        text: T(
-          "Bir dondurucunun içine {T0} °C sıcaklıkta {m} kg su dolu bir kovalı kalıp konuyor (su, tatlı olarak katılan maddeler ihmal edilerek saf su sayılacak). Dondurucu sudan (ve oluşan buzdan) her saniye eşit miktarda, toplam {P} W güçle ısı çekiyor. Su önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. (c<sub>su</sub> = 4,2 kJ/kg·°C, c<sub>buz</sub> = 2,1 kJ/kg·°C, buzun erime (suyun donma) ısısı L<sub>e</sub> = 336 kJ/kg; kalıbın ısı alışverişi önemsizdir.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A mould holding {m} kg of water at {T0} °C is put into a freezer (treat the water as pure water, ignoring any added sweeteners). The freezer removes heat from the water (and the ice formed) at a constant rate, with a total power of {P} W. The water first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. (c<sub>water</sub> = 4.2 kJ/kg·°C, c<sub>ice</sub> = 2.1 kJ/kg·°C, latent heat of fusion of ice (freezing of water) L<sub>f</sub> = 336 kJ/kg; heat exchange of the mould is negligible.) Answer the following questions.",
-          "Eine Form mit {m} kg Wasser von {T0} °C wird in einen Gefrierschrank gestellt (das Wasser gilt als reines Wasser, Zusätze werden ignoriert). Der Gefrierschrank entzieht dem Wasser (und dem entstehenden Eis) mit einer Gesamtleistung von {P} W gleichmäßig Wärme. Das Wasser kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt auf −{Tb} °C ab. (c<sub>Wasser</sub> = 4,2 kJ/kg·°C, c<sub>Eis</sub> = 2,1 kJ/kg·°C, Schmelzwärme von Eis (Gefrierwärme von Wasser) L<sub>s</sub> = 336 kJ/kg; der Wärmeaustausch der Form ist vernachlässigbar.) Beantworte die folgenden Fragen."),
-      },
-      { // 3: kutup / buz heykeli
-        text: T(
-          "Bir buz heykeli atölyesinde {T0} °C sıcaklıkta {m} kg su dolu bir kalıp soğutma odasına konuyor. Oda, sudan (ve oluşan buzdan) her saniye eşit miktarda, toplam {P} W güçle ısı çekiyor. Su önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. (c<sub>su</sub> = 4,2 kJ/kg·°C, c<sub>buz</sub> = 2,1 kJ/kg·°C, buzun erime (suyun donma) ısısı L<sub>e</sub> = 336 kJ/kg; kalıbın ısı alışverişi önemsizdir.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "In an ice-sculpture workshop, a mould holding {m} kg of water at {T0} °C is put into a cooling room. The room removes heat from the water (and the ice formed) at a constant rate, with a total power of {P} W. The water first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. (c<sub>water</sub> = 4.2 kJ/kg·°C, c<sub>ice</sub> = 2.1 kJ/kg·°C, latent heat of fusion of ice (freezing of water) L<sub>f</sub> = 336 kJ/kg; heat exchange of the mould is negligible.) Answer the following questions.",
-          "In einer Eisskulpturen-Werkstatt wird eine Form mit {m} kg Wasser von {T0} °C in einen Kühlraum gestellt. Der Raum entzieht dem Wasser (und dem entstehenden Eis) mit einer Gesamtleistung von {P} W gleichmäßig Wärme. Das Wasser kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt auf −{Tb} °C ab. (c<sub>Wasser</sub> = 4,2 kJ/kg·°C, c<sub>Eis</sub> = 2,1 kJ/kg·°C, Schmelzwärme von Eis (Gefrierwärme von Wasser) L<sub>s</sub> = 336 kJ/kg; der Wärmeaustausch der Form ist vernachlässigbar.) Beantworte die folgenden Fragen."),
-      },
-      { // 4: balık hali/ soğuk hava deposu
-        text: T(
-          "Bir balıkçı hâlinde {T0} °C sıcaklıkta {m} kg su dolu bir tank, buz üretmek için soğutucu üniteye bağlanıyor. Ünite sudan (ve oluşan buzdan) her saniye eşit miktarda, toplam {P} W güçle ısı çekiyor. Su önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. (c<sub>su</sub> = 4,2 kJ/kg·°C, c<sub>buz</sub> = 2,1 kJ/kg·°C, buzun erime (suyun donma) ısısı L<sub>e</sub> = 336 kJ/kg; tankın ısı alışverişi önemsizdir.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "At a fish market, a tank holding {m} kg of water at {T0} °C is connected to a cooling unit to make ice. The unit removes heat from the water (and the ice formed) at a constant rate, with a total power of {P} W. The water first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. (c<sub>water</sub> = 4.2 kJ/kg·°C, c<sub>ice</sub> = 2.1 kJ/kg·°C, latent heat of fusion of ice (freezing of water) L<sub>f</sub> = 336 kJ/kg; heat exchange of the tank is negligible.) Answer the following questions.",
-          "In einer Fischhalle wird ein Tank mit {m} kg Wasser von {T0} °C zur Eisherstellung an eine Kühleinheit angeschlossen. Die Einheit entzieht dem Wasser (und dem entstehenden Eis) mit einer Gesamtleistung von {P} W gleichmäßig Wärme. Das Wasser kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt auf −{Tb} °C ab. (c<sub>Wasser</sub> = 4,2 kJ/kg·°C, c<sub>Eis</sub> = 2,1 kJ/kg·°C, Schmelzwärme von Eis (Gefrierwärme von Wasser) L<sub>s</sub> = 336 kJ/kg; der Wärmeaustausch des Tanks ist vernachlässigbar.) Beantworte die folgenden Fragen."),
-      },
-      { // 5: kayak pisti
-        text: T(
-          "Bir kayak merkezinde kar yapımı için {T0} °C sıcaklıkta {m} kg su, küçük bir soğutma haznesinde dondurulmaya bırakılıyor. Hazne sudan (ve oluşan buzdan) her saniye eşit miktarda, toplam {P} W güçle ısı çekiyor. Su önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. (c<sub>su</sub> = 4,2 kJ/kg·°C, c<sub>buz</sub> = 2,1 kJ/kg·°C, buzun erime (suyun donma) ısısı L<sub>e</sub> = 336 kJ/kg; haznenin ısı alışverişi önemsizdir.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "At a ski resort, {m} kg of water at {T0} °C is left to freeze in a small cooling chamber to make snow. The chamber removes heat from the water (and the ice formed) at a constant rate, with a total power of {P} W. The water first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. (c<sub>water</sub> = 4.2 kJ/kg·°C, c<sub>ice</sub> = 2.1 kJ/kg·°C, latent heat of fusion of ice (freezing of water) L<sub>f</sub> = 336 kJ/kg; heat exchange of the chamber is negligible.) Answer the following questions.",
-          "In einem Skigebiet werden {m} kg Wasser von {T0} °C zur Schneeherstellung in einer kleinen Kühlkammer gefroren. Die Kammer entzieht dem Wasser (und dem entstehenden Eis) mit einer Gesamtleistung von {P} W gleichmäßig Wärme. Das Wasser kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt auf −{Tb} °C ab. (c<sub>Wasser</sub> = 4,2 kJ/kg·°C, c<sub>Eis</sub> = 2,1 kJ/kg·°C, Schmelzwärme von Eis (Gefrierwärme von Wasser) L<sub>s</sub> = 336 kJ/kg; der Wärmeaustausch der Kammer ist vernachlässigbar.) Beantworte die folgenden Fragen."),
-      },
-    ],
+    scenarios: (() => {
+      const D = {
+        tr: "(c<sub>su</sub> = 4,2 kJ/kg·°C, c<sub>buz</sub> = 2,1 kJ/kg·°C, buzun erime (suyun donma) ısısı L<sub>e</sub> = 336 kJ/kg; kabın ısı alışverişi önemsizdir.) Buna göre aşağıdaki soruları cevaplayınız.",
+        en: "(c<sub>water</sub> = 4.2 kJ/kg·°C, c<sub>ice</sub> = 2.1 kJ/kg·°C, latent heat of fusion of ice (freezing of water) L<sub>f</sub> = 336 kJ/kg; heat exchanged by the container is negligible.) Answer the following questions.",
+        de: "(c<sub>Wasser</sub> = 4,2 kJ/kg·°C, c<sub>Eis</sub> = 2,1 kJ/kg·°C, Schmelzwärme von Eis (Erstarrungswärme von Wasser) L<sub>s</sub> = 336 kJ/kg; der Wärmeaustausch des Behälters ist vernachlässigbar.) Beantworte die folgenden Fragen.",
+      };
+      return [
+        {}, // 1: buz kalıbı, dondurucu
+        { // 2: kamp, soğutma çantası aküsü
+          text: {
+            tr: `Bir kamp malzemesi üreticisinin laboratuvarında, soğutma çantası için hazırlanan ve içinde {T0} °C sıcaklıkta {m} kg su bulunan bir buz aküsü, sabit güçle çalışan bir derin dondurucuya konuyor. Dondurucu, aküdeki sudan (ve oluşan buzdan) her saniye eşit miktarda, toplam {P} W güçle ısı çekiyor. Su önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. ${D.tr}`,
+            en: `In the lab of a camping-gear maker, an ice pack for a cool bag, holding {m} kg of water at {T0} °C, is put into a deep freezer running at constant power. The freezer removes heat from the water in the pack (and from the ice formed) at a steady rate of {P} W. The water first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. ${D.en}`,
+            de: `Im Labor eines Camping-Herstellers wird ein Kühlakku für eine Kühltasche, der {m} kg Wasser von {T0} °C enthält, in eine Tiefkühltruhe mit konstanter Leistung gelegt. Die Truhe entzieht dem Wasser im Akku (und dem entstehenden Eis) gleichmäßig Wärme mit der Leistung {P} W. Das Wasser kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt sich auf −{Tb} °C ab. ${D.de}`,
+          },
+        },
+        { // 3: eskimo/dondurma çubuğu üretimi
+          text: {
+            tr: `Bir dondurma fabrikasında, {T0} °C sıcaklıkta {m} kg meyve suyu (öz ısısı ve donma ısısı suyunkine eşit alınacak) kalıplara dolduruluyor ve soğutma tünelinde dondurulmaya bırakılıyor. Tünel, kalıplardaki sıvıdan (ve oluşan buzdan) her saniye eşit miktarda, toplam {P} W güçle ısı çekiyor. Sıvı önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. ${D.tr}`,
+            en: `In an ice-lolly factory, {m} kg of fruit juice at {T0} °C (take its specific heat and heat of freezing equal to those of water) is poured into moulds and sent through a cooling tunnel. The tunnel removes heat from the liquid in the moulds (and from the ice formed) at a steady rate of {P} W. The liquid first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. ${D.en}`,
+            de: `In einer Eis-am-Stiel-Fabrik werden {m} kg Fruchtsaft von {T0} °C (spezifische Wärmekapazität und Erstarrungswärme gleich denen von Wasser setzen) in Formen gefüllt und durch einen Kühltunnel geschickt. Der Tunnel entzieht der Flüssigkeit in den Formen (und dem entstehenden Eis) gleichmäßig Wärme mit der Leistung {P} W. Die Flüssigkeit kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt sich auf −{Tb} °C ab. ${D.de}`,
+          },
+        },
+        { // 4: buz pisti, soğutma boruları
+          text: {
+            tr: `Küçük bir buz pistinin deneme bölümünde, {T0} °C sıcaklıkta {m} kg su ince bir tabaka hâlinde pist zeminine seriliyor. Soğutma sistemi bu sırada sabit {P} W güçle çalışır; çekilen ısı önce suyu, sonra oluşan buzu soğutur. Su önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. ${D.tr}`,
+            en: `In the test section of a small ice rink, {m} kg of water at {T0} °C is spread in a thin layer on the rink floor. The cooling system works at a constant {P} W on the rink; the heat it removes cools first the water and then the ice formed. The water first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. ${D.en}`,
+            de: `Im Testabschnitt einer kleinen Eisbahn werden {m} kg Wasser von {T0} °C in dünner Schicht auf den Boden gegossen. Die Kühlanlage arbeitet an der Bahn mit konstanten {P} W; die entzogene Wärme kühlt zuerst das Wasser und dann das entstandene Eis. Das Wasser kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt sich auf −{Tb} °C ab. ${D.de}`,
+          },
+        },
+        { // 5: kutup araştırma istasyonu, su deposu
+          text: {
+            tr: `Kutup araştırma istasyonunda, içinde {T0} °C sıcaklıkta {m} kg su bulunan küçük bir yedek depo, dışarıdan gelen soğuk havayla sürekli soğutuluyor; depo her saniye eşit miktarda, toplam {P} W güçle ısı kaybediyor. Su önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. ${D.tr}`,
+            en: `At a polar research station, a small reserve tank holding {m} kg of water at {T0} °C is continuously cooled by cold air from outside; the tank loses heat at a steady rate of {P} W. The water first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. ${D.en}`,
+            de: `Auf einer Polarforschungsstation wird ein kleiner Reservetank mit {m} kg Wasser von {T0} °C ständig von kalter Außenluft gekühlt; der Tank verliert gleichmäßig Wärme mit der Leistung {P} W. Das Wasser kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt sich auf −{Tb} °C ab. ${D.de}`,
+          },
+        },
+      ];
+    })(),
   });
 
   QB.solve({
