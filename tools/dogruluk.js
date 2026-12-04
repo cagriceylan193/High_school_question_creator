@@ -1765,6 +1765,96 @@ const SOLVERS = {
       return [t1, t2, t3];
     },
   },
+  // --- parti 2 (Muzaffer-C): fizik-bilim-kariyer.js — kendi ad/alan tablolarıyla eşleştirme ---
+  "fiz9-bilim-kurum-calisma-alani-yargi": {
+    statements: (s) => {
+      const KUR = ["CERN", "MGM", "KANDILLI", "TENMAK", "UME", "TUA", "TUG"];
+      const ALAN = ["parcacik", "hava", "deprem", "nukleer", "metroloji", "uzay", "gozlem"];   // şablondaki alan sırası
+      const GERCEK = { CERN: "parcacik", MGM: "hava", KANDILLI: "deprem", TENMAK: "nukleer", UME: "metroloji", TUA: "uzay", TUG: "gozlem" };
+      return [1, 2, 3].map((j) => ALAN[s["c" + j] - 1] === GERCEK[KUR[s["k" + j] - 1]]);
+    },
+  },
+  "fiz9-bilim-insani-katki-yargi": {
+    statements: (s) => {
+      const BI = ["Galilei", "Newton", "Heysem", "Biruni", "Faraday", "Maxwell", "Curie", "Einstein", "Gursey"];
+      const KATKI = ["egik-duzlem", "hareket-yasalari", "gorme-optik", "ozkutle", "induksiyon", "em-dalga", "radyoaktivite", "gorelilik", "simetri"];
+      const GERCEK = { Galilei: "egik-duzlem", Newton: "hareket-yasalari", Heysem: "gorme-optik", Biruni: "ozkutle", Faraday: "induksiyon", Maxwell: "em-dalga", Curie: "radyoaktivite", Einstein: "gorelilik", Gursey: "simetri" };
+      return [1, 2, 3].map((j) => KATKI[s["c" + j] - 1] === GERCEK[BI[s["k" + j] - 1]]);
+    },
+  },
+  "fiz9-bilim-teknoloji-alt-dal-yargi": {
+    statements: (s) => {
+      const TEK = ["vinc", "buzdolabi", "fiber", "atom-saati", "nukleer-santral", "transistor", "jenerator"];
+      const DAL = ["mekanik", "termodinamik", "optik", "atom", "nukleer", "katihal", "elektromanyetizma"];
+      const GERCEK = { vinc: "mekanik", buzdolabi: "termodinamik", fiber: "optik", "atom-saati": "atom", "nukleer-santral": "nukleer", transistor: "katihal", jenerator: "elektromanyetizma" };
+      return [1, 2, 3].map((j) => DAL[s["c" + j] - 1] === GERCEK[TEK[s["k" + j] - 1]]);
+    },
+  },
+  "yazili-bilim-meteoroloji-staj-olcum": { parts: {
+    0: (s) => (s.vk * 1000) / 3600,
+    1: (s) => s.P * 100,
+    2: (s) => (s.h * 1000) / s.u / 60,
+  } },
+  // --- parti 2: fizik-hareket-gozlem.js — konum listesi, bacak bacak benzetim, çember geometrisi ---
+  "fiz9-hareket-coklu-pozlama-ortalama-surat": (s) => {
+    const x = [s.x0];
+    for (const d of [s.d1, s.d2, s.d3, s.d4, s.d5]) x.push(x[x.length - 1] + d);
+    return (x[s.p2 - 1] - x[s.p1 - 1]) / 100 / ((s.p2 - s.p1) * s.dt);
+  },
+  "fiz9-hareket-havuz-boy-yuzucu-degisim": {
+    changes: (s) => {
+      const v = [s.v1, s.v2, s.v3].slice(0, s.n);
+      let x = 0, path = 0, time = 0;
+      v.forEach((u, i) => { if (i > 0) time += s.tw; const nx = x === 0 ? s.L : 0; path += Math.abs(nx - x); time += s.L / u; x = nx; });
+      const t1 = s.L / s.v1;
+      return [[s.L, Math.abs(x)], [s.L / t1, path / time], [s.L / t1, Math.abs(x) / time]];
+    },
+  },
+  "fiz9-hareket-cember-yol-ortalama-hiz-surat": (s) => {
+    const tur = [1 / 6, 1 / 2, 5 / 6, 3 / 2, 7 / 6][s.k - 1], ang = 2 * Math.PI * tur;
+    const kiris = Math.hypot(s.r * Math.cos(ang) - s.r, s.r * Math.sin(ang));
+    const yay = 2 * 3 * s.r * tur, t = 60 * s.tdk;
+    return (s.q === 1 ? kiris : yay) / t;
+  },
+  "fiz9-hareket-yorunge-surat-siniflama-yargi": {
+    statements: (s) => {
+      const DOGRUSAL = new Set([1, 2, 8]), SABIT_SURAT = new Set([1, 3, 4]);   // metro, otomobil, taş · metro, akrep, dönme dolap
+      return [1, 2, 3].map((j) => (s["yc" + j] === 1) === DOGRUSAL.has(s["e" + j]) && (s["sc" + j] === 1) === SABIT_SURAT.has(s["e" + j]));
+    },
+  },
+  // --- parti 2: fizik-vektor-gel9.js — bileşen toplama, açıya göre sayısal tarama ---
+  "fiz9-vektor-tasima-arabasi-dort-kuvvet": (s) => [[s.f1, s.s1], [s.f2, s.s2], [s.f3, s.s3], [s.f4, s.s4]].reduce((a, [f, d]) => a + f * d, 0),
+  "fiz9-vektor-romorkor-bileske-aralik-yargi": {
+    statements: (s) => {
+      const R = (deg) => { const t = (deg * Math.PI) / 180; return Math.hypot(s.F1 + s.F2 * Math.cos(t), s.F2 * Math.sin(t)); };
+      let lo = Infinity, hi = -Infinity;
+      for (let d = 0; d <= 180; d += 0.5) { lo = Math.min(lo, R(d)); hi = Math.max(hi, R(d)); }
+      const azalir = R(120) < R(60);                                                    // fizik: açı büyüyünce
+      const gosterilenAzalir = s.s2 === 1;                                              // metinde yazan iddia
+      return [s.x1 >= lo - 1e-9 && s.x1 <= hi + 1e-9, gosterilenAzalir === azalir, Math.abs(s.x3 - R(90)) < 1e-9];
+    },
+  },
+  "yazili-vektor-sandik-iki-ip-bilesen": { parts: {
+    0: (s) => s.F2 * COS[s.a],
+    1: (s) => s.F2 * SIN[s.a],
+    2: (s) => Math.hypot(s.F1 + s.F2 * COS[s.a], s.F2 * SIN[s.a]),
+  } },
+  // --- parti 2: fizik-akiskan-isi-gel9.js — kendi özkütle tablosu, hâl fonksiyonu, Q = m·L ---
+  "fiz9-basinc-emme-pompasi-en-yuksek-sutun": (s) => {
+    const RHO = { 1: 1000, 2: 900, 3: 1250, 4: 1200, 5: 800 };                // su, zeytinyağı, gliserin, tuzlu su, alkol
+    return (s.P0 * 1000) / (RHO[s.k] * G);
+  },
+  "fiz9-isi-erime-kaynama-tablo-hal-yargi": {
+    statements: (s) => {
+      const E = [s.EX, s.EY, s.EZ], K = [s.KX, s.KY, s.KZ];
+      const faz = (i, t) => (t < E[i - 1] ? "kati" : t < K[i - 1] ? "sivi" : "gaz");
+      const ADLAR = ["kati", "sivi", "gaz"];
+      return [ADLAR[s.c1 - 1] === faz(s.a1, s.Te), ADLAR[s.c2 - 1] === faz(s.a2, s.Te), faz(s.a3, s.Te) !== faz(s.a3, s.Te + s.dT)];
+    },
+  },
+  "fiz9-isi-erime-isisi-uc-ornek-siralama": {
+    order: (s) => ({ K: s.mK * s.lK, L: s.mL * s.lL, M: s.mM * s.lM }),
+  },
 };
 
 function run(QB, opts = {}) {

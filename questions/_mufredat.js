@@ -487,4 +487,19 @@ QB.curriculum({
   "fiz-potansiyel-kareli-iki-yuk-siralama": 0,
   "fiz-potansiyel-iki-yuk-tasima-is": 0,
   "fiz10-dalga-legen-engel-yansima-yargi": 10,         // FİZ.10.4.5
+  // --- parti 2 (Muzaffer-C): 9. sınıf bilim-kariyer ve hareket (fizik-bilim-kariyer.js, fizik-hareket-gozlem.js) ---
+  "fiz9-bilim-kurum-calisma-alani-yargi": 9,           // FİZ.9.1.4
+  "fiz9-bilim-insani-katki-yargi": 9,                  // FİZ.9.1.3
+  "fiz9-bilim-teknoloji-alt-dal-yargi": 9,             // FİZ.9.1.2
+  "yazili-bilim-meteoroloji-staj-olcum": 9,            // FİZ.9.1.4
+  "fiz9-hareket-coklu-pozlama-ortalama-surat": 9,      // FİZ.9.2.6
+  "fiz9-hareket-havuz-boy-yuzucu-degisim": 9,          // FİZ.9.2.6
+  "fiz9-hareket-cember-yol-ortalama-hiz-surat": 9,     // FİZ.9.2.6
+  "fiz9-hareket-yorunge-surat-siniflama-yargi": 9,     // FİZ.9.2.7
+  "fiz9-vektor-tasima-arabasi-dort-kuvvet": 9,         // FİZ.9.2.3
+  "fiz9-vektor-romorkor-bileske-aralik-yargi": 9,      // FİZ.9.2.4
+  "yazili-vektor-sandik-iki-ip-bilesen": 9,            // FİZ.9.2.4
+  "fiz9-basinc-emme-pompasi-en-yuksek-sutun": 9,       // FİZ.9.3.4
+  "fiz9-isi-erime-kaynama-tablo-hal-yargi": 9,         // FİZ.9.4.3
+  "fiz9-isi-erime-isisi-uc-ornek-siralama": 9,         // FİZ.9.4.3
 });
