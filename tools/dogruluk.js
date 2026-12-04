@@ -618,7 +618,15 @@ const SOLVERS = {
   },
   "fiz-enerji-ray-siralama": { order: (s) => ({ L: G * (s.hK - s.hL), M: G * (s.hK - s.hM), N: G * (s.hK - s.hN) }) },
   "fiz-madde-kup-siralama": { order: (s) => ({ K: s.mK / s.aK ** 3, L: s.mL / s.aL ** 3, M: s.mM / s.aM ** 3 }) },
-  "fiz-basinc-kaplar-siralama": { order: (s) => ({ K: s.hK * s.dK * G, L: s.hL * s.dL * G, M: s.hM * s.dM * G }) },
+  "fiz-basinc-kaplar-siralama": {
+    order: (s) => {
+      const k = s.kurgu || 1;
+      if (k === 3) return { K: s.gK * 1000 + s.hK * s.dK * G * 10, L: s.gL * 1000 + s.hL * s.dL * G * 10, M: s.gM * 1000 + s.hM * s.dM * G * 10 };
+      if (k === 4) return { K: (s.hK - s.zK) * s.dK * G, L: (s.hL - s.zL) * s.dL * G, M: (s.hM - s.zM) * s.dM * G };
+      if (k === 5) return { K: (s.aK * 1 + s.yK * 0.8) * G, L: (s.aL * 1 + s.yL * 0.8) * G, M: (s.aM * 1 + s.yM * 0.8) * G };
+      return { K: s.hK * s.dK * G, L: s.hL * s.dL * G, M: s.hM * s.dM * G };
+    },
+  },
   "fiz10-lamba-parlaklik": {
     order: (s) => {
       const k = s.kurgu || 1, P = (a, b, R, u) => (u[a] - u[b]) ** 2 / R;

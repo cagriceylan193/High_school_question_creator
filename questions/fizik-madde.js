@@ -4,6 +4,7 @@
 (function () {
   "use strict";
 
+  const T = (tr, en, de) => ({ tr, en, de });
   // Kapta sıvı + kap etiketleri
   const L = (f, x, y, s, o) => f.text(x, y, s, o);
 
@@ -159,33 +160,98 @@
     },
     scenarios: [
       {}, // 1: kaplar
-      { // 2: laboratuvar behercikleri
+      { // 2: laboratuvar; Erlenmeyer, beher ve huni biçimli kaplar
         text: {
-          tr: "Bir kimya laboratuvarında, taban alanları farklı K, L, M kaplarında özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan çözeltiler vardır. Sıvı yükseklikleri şekildeki gibi {hK} cm, {hL} cm ve {hM} cm'dir. Kapların tabanlarındaki sıvı basınçları P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir?",
-          en: "In a chemistry lab, containers K, L, M with different base areas hold solutions of densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. The liquid heights are {hK} cm, {hL} cm and {hM} cm as shown. How do the liquid pressures at the bottoms, P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, compare?",
-          de: "In einem Chemielabor befinden sich in den Gefäßen K, L, M mit unterschiedlichen Grundflächen Lösungen der Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Die Füllhöhen betragen wie abgebildet {hK} cm, {hL} cm und {hM} cm. Wie verhalten sich die Bodendrücke P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> zueinander?",
+          tr: "Bir kimya laboratuvarında Erlenmeyer şişesi (K), beher (L) ve huni biçimli bir kap (M) şekildeki gibi dikey tutulmuştur; içlerinde özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan çözeltiler vardır. Çözelti yükseklikleri {hK} cm, {hL} cm ve {hM} cm'dir. Kapların tabanlarındaki sıvı basınçları P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir?",
+          en: "In a chemistry lab an Erlenmeyer flask (K), a beaker (L) and a funnel-shaped vessel (M) stand upright as shown; they contain solutions of densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. The solution heights are {hK} cm, {hL} cm and {hM} cm. How do the liquid pressures at the bottoms, P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, compare?",
+          de: "In einem Chemielabor stehen ein Erlenmeyerkolben (K), ein Becherglas (L) und ein trichterförmiges Gefäß (M) wie abgebildet aufrecht; sie enthalten Lösungen der Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Die Füllhöhen betragen {hK} cm, {hL} cm und {hM} cm. Wie verhalten sich die Bodendrücke P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> zueinander?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(360, 175), bottom = 125, px = 2.2, H = 100;
+          const grid = (s, f, bottom, px, H) => { for (let h = 10; h <= 40; h += 10) s.add(f.dashed(30, bottom - h * px, 350, bottom - h * px), f.text(26, bottom - h * px, f.n(h), { cls: "mut", a: "end" })); s.add(f.text(26, bottom - H - 8, "cm", { cls: "mut", a: "end" })); };
+          grid(s, f, bottom, px, H);
+          const kinds = ["flask", "beaker", "funnel"], names = [f.t({ tr: "Erlenmeyer", en: "flask", de: "Kolben" }), f.t({ tr: "beher", en: "beaker", de: "Becherglas" }), f.t({ tr: "huni", en: "funnel", de: "Trichter" })];
+          [["K", v.hK, v.dK, 50], ["L", v.hL, v.dL, 160], ["M", v.hM, v.dM, 270]].forEach(([n, h, d, x], i) => {
+            const xl = (t) => (kinds[i] === "flask" ? x + 25 * (t / H) : kinds[i] === "funnel" ? x + 25 - 25 * (t / H) : x + 10), xr = (t) => (kinds[i] === "flask" ? x + 80 - 25 * (t / H) : kinds[i] === "funnel" ? x + 55 + 25 * (t / H) : x + 70), hh = h * px;
+            s.add(f.poly([[xl(0), bottom], [xr(0), bottom], [xr(hh), bottom - hh], [xl(hh), bottom - hh]], ["liq", "liq2", "liq3"][d - 1]),
+              f.polyline([[xl(H), bottom - H], [xl(0), bottom], [xr(0), bottom], [xr(H), bottom - H]], "ln"), f.text(x + 40, bottom + 16, n + " (" + names[i] + ")"), f.text(x + 40, bottom + 34, f.n(d) + " g/cm³", { cls: "mut" }));
+          });
+          return s;
         },
       },
-      { // 3: depolama tankları
+      { // 3: üstü kapalı tanklar; sıvı üstünde gaz basıncı
+        vars: { hK: { values: [10, 20, 30, 40] }, hL: { values: [10, 20, 30, 40] }, hM: { values: [10, 20, 30, 40] }, dK: { values: [1, 2, 3] }, dL: { values: [1, 2, 3] }, dM: { values: [1, 2, 3] }, wK: { values: [40, 60, 80] }, wL: { values: [40, 60, 80] }, wM: { values: [40, 60, 80] },
+          gK: { values: [0, 2, 4, 6] }, gL: { values: [0, 2, 4, 6] }, gM: { values: [0, 2, 4, 6] } },
+        where: ["gK != gL or gL != gM", "round(100 * (gK + hK * dK / 10)) != round(100 * (gL + hL * dL / 10))", "round(100 * (gK + hK * dK / 10)) != round(100 * (gM + hM * dM / 10))", "round(100 * (gL + hL * dL / 10)) != round(100 * (gM + hM * dM / 10))"],
+        items: { K: "gK + hK * dK / 10", L: "gL + hL * dL / 10", M: "gM + hM * dM / 10" },
         text: {
-          tr: "Bir sanayi tesisinde, taban alanları farklı K, L, M depolama tanklarında özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan sıvılar vardır. Sıvı yükseklikleri şekildeki gibi {hK} cm, {hL} cm ve {hM} cm'dir (model ölçeğinde). Tankların tabanlarındaki sıvı basınçları P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir?",
-          en: "In an industrial plant, storage tanks K, L, M with different base areas hold liquids of densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. The liquid heights are {hK} cm, {hL} cm and {hM} cm as shown (model scale). How do the liquid pressures at the bottoms, P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, compare?",
-          de: "In einer Industrieanlage befinden sich in den Lagertanks K, L, M mit unterschiedlichen Grundflächen Flüssigkeiten der Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Die Füllhöhen betragen wie abgebildet {hK} cm, {hL} cm und {hM} cm (Modellmaßstab). Wie verhalten sich die Bodendrücke P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> zueinander?",
+          tr: "Bir tesiste üstü kapalı K, L, M depolama tanklarında özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan sıvılar vardır. Sıvı yükseklikleri {hK} cm, {hL} cm ve {hM} cm; sıvının üstündeki gazın basıncı (atmosfer basıncının üstündeki kısmı) ise sırasıyla {gK} kPa, {gL} kPa ve {gM} kPa'dır. (g = 10 m/s²) Tankların tabanlarındaki toplam basınçlar P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir?",
+          en: "In a plant, closed storage tanks K, L, M hold liquids of densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. The liquid heights are {hK} cm, {hL} cm and {hM} cm, and the gas above the liquid is at a pressure (above atmospheric) of {gK} kPa, {gL} kPa and {gM} kPa respectively. (g = 10 m/s²) How do the total pressures at the tank bottoms, P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, compare?",
+          de: "In einer Anlage enthalten die geschlossenen Lagertanks K, L, M Flüssigkeiten der Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Die Füllhöhen betragen {hK} cm, {hL} cm und {hM} cm; das Gas über der Flüssigkeit steht unter einem Überdruck (über dem Luftdruck) von {gK} kPa, {gL} kPa bzw. {gM} kPa. (g = 10 m/s²) Wie verhalten sich die Gesamtdrücke an den Tankböden P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> zueinander?",
         },
+        figure: (v, f) => {
+          const s = f.svg(360, 190), bottom = 140, px = 2.2, H = 100;
+          const grid = (s, f, bottom, px, H) => { for (let h = 10; h <= 40; h += 10) s.add(f.dashed(30, bottom - h * px, 350, bottom - h * px), f.text(26, bottom - h * px, f.n(h), { cls: "mut", a: "end" })); s.add(f.text(26, bottom - H - 8, "cm", { cls: "mut", a: "end" })); };
+          grid(s, f, bottom, px, H);
+          [["K", v.hK, v.dK, v.gK, 50], ["L", v.hL, v.dL, v.gL, 160], ["M", v.hM, v.dM, v.gM, 270]].forEach(([n, h, d, g, x]) => {
+            s.add(f.vessel(x, bottom - H, 80, H, h * px, ["liq", "liq2", "liq3"][d - 1]), f.line(x - 3, bottom - H, x + 83, bottom - H, "ln thick"), f.circle(x + 40, bottom - H - 14, 11, "obj"),
+              f.text(x + 40, bottom - H - 14, f.n(g), { size: 10 }), f.line(x + 40, bottom - H - 3, x + 40, bottom - H), f.text(x + 40, bottom + 16, n), f.text(x + 40, bottom + 34, f.n(d) + " g/cm³ · " + f.n(g) + " kPa", { cls: "mut", size: 11 }));
+          });
+          return s;
+        },
+        steps: T(
+          ["Tabandaki toplam basınç, sıvının üstündeki gaz basıncı ile sıvı sütununun basıncının toplamıdır: P = P<sub>gaz</sub> + h · d · g.", "Sıvı basıncı (kPa): d · h / 10 — K: {dK} · {hK} / 10 = {=dK*hK/10:1}, L: {dL} · {hL} / 10 = {=dL*hL/10:1}, M: {dM} · {hM} / 10 = {=dM*hM/10:1}.", "Toplam: P<sub>K</sub> = {gK} + {=dK*hK/10:1} = {=gK+dK*hK/10:1} kPa, P<sub>L</sub> = {gL} + {=dL*hL/10:1} = {=gL+dL*hL/10:1} kPa, P<sub>M</sub> = {gM} + {=dM*hM/10:1} = {=gM+dM*hM/10:1} kPa. Değerler karşılaştırılır."],
+          ["The total pressure at the bottom is the gas pressure above the liquid plus the pressure of the liquid column: p = p<sub>gas</sub> + h · ρ · g.", "Liquid pressure (kPa): ρ · h / 10 — K: {dK} · {hK} / 10 = {=dK*hK/10:1}, L: {dL} · {hL} / 10 = {=dL*hL/10:1}, M: {dM} · {hM} / 10 = {=dM*hM/10:1}.", "Total: p<sub>K</sub> = {gK} + {=dK*hK/10:1} = {=gK+dK*hK/10:1} kPa, p<sub>L</sub> = {gL} + {=dL*hL/10:1} = {=gL+dL*hL/10:1} kPa, p<sub>M</sub> = {gM} + {=dM*hM/10:1} = {=gM+dM*hM/10:1} kPa. Compare the values."],
+          ["Der Gesamtdruck am Boden ist der Gasdruck über der Flüssigkeit plus der Druck der Flüssigkeitssäule: p = p<sub>Gas</sub> + h · ρ · g.", "Flüssigkeitsdruck (kPa): ρ · h / 10 — K: {dK} · {hK} / 10 = {=dK*hK/10:1}, L: {dL} · {hL} / 10 = {=dL*hL/10:1}, M: {dM} · {hM} / 10 = {=dM*hM/10:1}.", "Gesamt: p<sub>K</sub> = {gK} + {=dK*hK/10:1} = {=gK+dK*hK/10:1} kPa, p<sub>L</sub> = {gL} + {=dL*hL/10:1} = {=gL+dL*hL/10:1} kPa, p<sub>M</sub> = {gM} + {=dM*hM/10:1} = {=gM+dM*hM/10:1} kPa. Die Werte werden verglichen."]),
       },
-      { // 4: mutfak / sürahiler
+      { // 4: sürahiler; tabandan z cm yukarıdaki noktadaki basınç
+        vars: { hK: { values: [20, 30, 40] }, hL: { values: [20, 30, 40] }, hM: { values: [20, 30, 40] }, dK: { values: [1, 2, 3] }, dL: { values: [1, 2, 3] }, dM: { values: [1, 2, 3] }, wK: { values: [40, 60, 80] }, wL: { values: [40, 60, 80] }, wM: { values: [40, 60, 80] },
+          zK: { values: [5, 10, 15] }, zL: { values: [5, 10, 15] }, zM: { values: [5, 10, 15] } },
+        where: ["zK < hK", "zL < hL", "zM < hM", "round((hK - zK) * dK) != round((hL - zL) * dL)", "round((hK - zK) * dK) != round((hM - zM) * dM)", "round((hL - zL) * dL) != round((hM - zM) * dM)", "!(hK == hL and hL == hM)"],
+        items: { K: "(hK - zK) * dK", L: "(hL - zL) * dL", M: "(hM - zM) * dM" },
         text: {
-          tr: "Bir mutfakta, taban alanları farklı K, L, M sürahilerinde özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan içecekler vardır. İçecek yükseklikleri şekildeki gibi {hK} cm, {hL} cm ve {hM} cm'dir. Sürahilerin tabanlarındaki sıvı basınçları P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir?",
-          en: "In a kitchen, jugs K, L, M with different base areas hold drinks of densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. The liquid heights are {hK} cm, {hL} cm and {hM} cm as shown. How do the liquid pressures at the bottoms, P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, compare?",
-          de: "In einer Küche befinden sich in den Krügen K, L, M mit unterschiedlichen Grundflächen Getränke der Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Die Füllhöhen betragen wie abgebildet {hK} cm, {hL} cm und {hM} cm. Wie verhalten sich die Bodendrücke P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> zueinander?",
+          tr: "Bir mutfakta, taban alanları farklı K, L, M sürahilerinde özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan içecekler vardır. İçecek yükseklikleri {hK} cm, {hL} cm ve {hM} cm'dir. Her sürahide, tabandan sırasıyla {zK} cm, {zL} cm ve {zM} cm yukarıda duran birer üzüm tanesi bulunuyor. Üzümlerin bulunduğu noktalardaki sıvı basınçları P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir?",
+          en: "In a kitchen, jugs K, L, M with different base areas hold drinks of densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. The liquid heights are {hK} cm, {hL} cm and {hM} cm. In each jug a grape hangs {zK} cm, {zL} cm and {zM} cm above the bottom respectively. How do the liquid pressures at the grapes, P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, compare?",
+          de: "In einer Küche befinden sich in den Krügen K, L, M mit unterschiedlichen Grundflächen Getränke der Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Die Füllhöhen betragen {hK} cm, {hL} cm und {hM} cm. In jedem Krug schwebt eine Weintraube {zK} cm, {zL} cm bzw. {zM} cm über dem Boden. Wie verhalten sich die Flüssigkeitsdrücke an den Trauben P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> zueinander?",
         },
+        figure: (v, f) => {
+          const s = f.svg(360, 175), bottom = 125, px = 2.2, H = 100;
+          const grid = (s, f, bottom, px, H) => { for (let h = 10; h <= 40; h += 10) s.add(f.dashed(30, bottom - h * px, 350, bottom - h * px), f.text(26, bottom - h * px, f.n(h), { cls: "mut", a: "end" })); s.add(f.text(26, bottom - H - 8, "cm", { cls: "mut", a: "end" })); };
+          grid(s, f, bottom, px, H);
+          [["K", v.hK, v.dK, v.wK, v.zK, 50], ["L", v.hL, v.dL, v.wL, v.zL, 160], ["M", v.hM, v.dM, v.wM, v.zM, 270]].forEach(([n, h, d, w, z, x]) => {
+            const xv = x + (80 - w) / 2, yg = bottom - z * px;
+            s.add(f.vessel(xv, bottom - H, w, H, h * px, ["liq", "liq2", "liq3"][d - 1]), f.circle(x + 40, yg, 5, "lamp"), f.dimV(xv - 8, yg, bottom, "z = " + f.n(z), true), f.text(x + 40, bottom + 16, n), f.text(x + 40, bottom + 34, f.n(d) + " g/cm³", { cls: "mut" }));
+          });
+          return s;
+        },
+        steps: T(
+          ["Bir noktadaki sıvı basıncı P = d · g · (yüzeyden derinlik)'tir; derinlik = sıvı yüksekliği − noktanın tabandan yüksekliği.", "K: ({hK} − {zK}) = {=hK-zK} cm derinlik, d = {dK}; L: ({hL} − {zL}) = {=hL-zL} cm, d = {dL}; M: ({hM} − {zM}) = {=hM-zM} cm, d = {dM}.", "Karşılaştırılacak çarpımlar (derinlik · d): K = {=(hK-zK)*dK}, L = {=(hL-zL)*dL}, M = {=(hM-zM)*dM}."],
+          ["The pressure at a point is p = ρ · g · (depth below the surface); depth = liquid height − height of the point above the bottom.", "K: ({hK} − {zK}) = {=hK-zK} cm deep, ρ = {dK}; L: ({hL} − {zL}) = {=hL-zL} cm, ρ = {dL}; M: ({hM} − {zM}) = {=hM-zM} cm, ρ = {dM}.", "Products to compare (depth · ρ): K = {=(hK-zK)*dK}, L = {=(hL-zL)*dL}, M = {=(hM-zM)*dM}."],
+          ["Der Druck an einem Punkt ist p = ρ · g · (Tiefe unter der Oberfläche); Tiefe = Füllhöhe − Höhe des Punktes über dem Boden.", "K: ({hK} − {zK}) = {=hK-zK} cm tief, ρ = {dK}; L: ({hL} − {zL}) = {=hL-zL} cm, ρ = {dL}; M: ({hM} − {zM}) = {=hM-zM} cm, ρ = {dM}.", "Zu vergleichende Produkte (Tiefe · ρ): K = {=(hK-zK)*dK}, L = {=(hL-zL)*dL}, M = {=(hM-zM)*dM}."]),
       },
-      { // 5: akvaryumlar
+      { // 5: yağ ve su katmanlı kaplar
+        vars: { aK: { values: [10, 20, 30] }, aL: { values: [10, 20, 30] }, aM: { values: [10, 20, 30] }, yK: { values: [10, 20, 30] }, yL: { values: [10, 20, 30] }, yM: { values: [10, 20, 30] }, wK: { values: [40, 60, 80] }, wL: { values: [40, 60, 80] }, wM: { values: [40, 60, 80] } },
+        where: ["round(10 * (aK + 0.8 * yK)) != round(10 * (aL + 0.8 * yL))", "round(10 * (aK + 0.8 * yK)) != round(10 * (aM + 0.8 * yM))", "round(10 * (aL + 0.8 * yL)) != round(10 * (aM + 0.8 * yM))", "!(aK == aL and aL == aM)"],
+        items: { K: "aK + 0.8 * yK", L: "aL + 0.8 * yL", M: "aM + 0.8 * yM" },
         text: {
-          tr: "Bir hayvanat bahçesinin sergi salonunda, taban alanları farklı K, L, M akvaryumlarında özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan suyla tuzlu su karışımları vardır. Sıvı yükseklikleri şekildeki gibi {hK} cm, {hL} cm ve {hM} cm'dir. Akvaryumların tabanlarındaki sıvı basınçları P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir?",
-          en: "In the exhibition hall of a zoo, aquariums K, L, M with different base areas hold salt-water mixtures of densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. The liquid heights are {hK} cm, {hL} cm and {hM} cm as shown. How do the liquid pressures at the bottoms, P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, compare?",
-          de: "In der Ausstellungshalle eines Zoos befinden sich in den Aquarien K, L, M mit unterschiedlichen Grundflächen Salzwassergemische der Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Die Füllhöhen betragen wie abgebildet {hK} cm, {hL} cm und {hM} cm. Wie verhalten sich die Bodendrücke P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> zueinander?",
+          tr: "Bir sergide, taban alanları farklı K, L, M akvaryumlarında altta su (1 g/cm³), üstte onun üzerinde yüzen yağ (0,8 g/cm³) tabakası vardır. Su tabakalarının kalınlıkları sırasıyla {aK} cm, {aL} cm ve {aM} cm; yağ tabakalarının kalınlıkları {yK} cm, {yL} cm ve {yM} cm'dir. Akvaryumların tabanlarındaki sıvı basınçları P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir?",
+          en: "At an exhibition, aquariums K, L, M with different base areas hold water (1 g/cm³) at the bottom and a layer of oil (0.8 g/cm³) floating on top. The water layers are {aK} cm, {aL} cm and {aM} cm thick; the oil layers {yK} cm, {yL} cm and {yM} cm. How do the liquid pressures at the bottoms, P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, compare?",
+          de: "Auf einer Ausstellung enthalten die Aquarien K, L, M mit unterschiedlichen Grundflächen unten Wasser (1 g/cm³) und darauf schwimmend eine Ölschicht (0,8 g/cm³). Die Wasserschichten sind {aK} cm, {aL} cm und {aM} cm dick, die Ölschichten {yK} cm, {yL} cm und {yM} cm. Wie verhalten sich die Bodendrücke P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> zueinander?",
         },
+        figure: (v, f) => {
+          const s = f.svg(360, 175), bottom = 125, px = 1.5, H = 100;
+          [["K", v.aK, v.yK, v.wK, 50], ["L", v.aL, v.yL, v.wL, 160], ["M", v.aM, v.yM, v.wM, 270]].forEach(([n, a, y, w, x]) => {
+            const xv = x + (80 - w) / 2;
+            s.add(f.vessel(xv, bottom - H, w, H, a * px, "liq"), f.rect(xv, bottom - (a + y) * px, w, y * px, "liq2"), f.polyline([[xv, bottom - H], [xv, bottom], [xv + w, bottom], [xv + w, bottom - H]], "ln"),
+              f.text(xv + w / 2, bottom - a * px / 2, f.n(a) + " cm", { size: 11, halo: true }), f.text(xv + w / 2, bottom - a * px - y * px / 2, f.n(y) + " cm", { size: 11, halo: true }), f.text(x + 40, bottom + 16, n));
+          });
+          s.add(f.text(180, 164, f.t({ tr: "altta su (1 g/cm³), üstte yağ (0,8 g/cm³)", en: "water (1 g/cm³) below, oil (0.8 g/cm³) above", de: "unten Wasser (1 g/cm³), oben Öl (0,8 g/cm³)" }), { size: 11, cls: "mut" }));
+          return s;
+        },
+        steps: T(
+          ["Tabandaki basınç, üstteki yağın ve alttaki suyun basınçlarının toplamıdır: P = g · (d<sub>su</sub> · h<sub>su</sub> + d<sub>yağ</sub> · h<sub>yağ</sub>).", "g ortak olduğundan {aK} · 1 + 0,8 · {yK} gibi toplamları karşılaştırmak yeter: K = {=aK+0.8*yK:1}, L = {=aL+0.8*yL:1}, M = {=aM+0.8*yM:1}.", "Kabın şekli ve taban alanı sonucu etkilemez."],
+          ["The pressure at the bottom is the sum of the pressures of the oil above and the water below: p = g · (ρ<sub>water</sub> · h<sub>water</sub> + ρ<sub>oil</sub> · h<sub>oil</sub>).", "g is common, so compare sums such as {aK} · 1 + 0.8 · {yK}: K = {=aK+0.8*yK:1}, L = {=aL+0.8*yL:1}, M = {=aM+0.8*yM:1}.", "The shape and base area of the container do not matter."],
+          ["Der Druck am Boden ist die Summe der Drücke des Öls oben und des Wassers unten: p = g · (ρ<sub>W</sub> · h<sub>W</sub> + ρ<sub>Öl</sub> · h<sub>Öl</sub>).", "g ist gemeinsam, also genügt der Vergleich der Summen wie {aK} · 1 + 0,8 · {yK}: K = {=aK+0.8*yK:1}, L = {=aL+0.8*yL:1}, M = {=aM+0.8*yM:1}.", "Form und Grundfläche des Gefäßes spielen keine Rolle."]),
       },
     ],
   });
