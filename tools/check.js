@@ -1,29 +1,27 @@
 #!/usr/bin/env node
 // Şablon denetleyici: tüm soru şablonlarını yükler ve her birinden çok sayıda
 // soru üretip hata arar.  Kullanım:  node tools/check.js
+//   Hızlı (tek kalıp/dosya):  node tools/check.js --id fiz-hareket-yol --sessiz
+//     --id a,b*  --dosya questions/x.js  --konu hareket  --ornek N (varsayılan 300; doğrulukta 200)  --sessiz
+//   Seçimle çalışınca kalıp başına denetimler (4, 6b) yalnız seçilen kalıplara yapılır; ucuz küresel
+//   denetimler (1, 3, 4a, 4b, 4c, 6, 7b) yine çalışır; puanlama (5), sayım (6c), laboratuvar (7)
+//   atlanır. Tam tarama (argümansız) dal sonunda bir kez çalıştırılmalıdır.
 "use strict";
 const fs = require("fs");
 const path = require("path");
-const vm = require("vm");
+const S = require("./_secim.js");
 
-const ROOT = path.join(__dirname, "..");
-const SAMPLES = 300;
+const T0 = Date.now();
+const OPT = S.parseArgs(process.argv.slice(2));
+const ROOT = S.ROOT;
+const SAMPLES = OPT.ornek || 300;
 
-const ctx = vm.createContext({ console });
-const load = (rel) => vm.runInContext(fs.readFileSync(path.join(ROOT, rel), "utf8"), ctx, { filename: rel });
-
-load("config.js");
-load("i18n.js");
-load("faq.js");
-load("engine.js");
-load("figures.js");
-
-const qFiles = fs.readdirSync(path.join(ROOT, "questions")).filter((f) => f.endsWith(".js")).sort();
-for (const f of qFiles) load("questions/" + f);
-
-const QB = ctx.QB;
+const { QB, ctx, qFiles, fileOf } = S.loadAll({ console });
+const SEL = S.selector(OPT, fileOf, QB);
 const errors = [];
 const warnings = [];
+for (const m of S.unmatched(OPT, QB, fileOf)) errors.push(m);
+const PICK = QB.templates.filter((t) => SEL(t.id));
 
 // 1) Soru dosyaları her iki HTML sayfasında da yüklenmeli.
 for (const page of ["index.html", "sorular.html", "ogretmen.html", "hesap.html"]) {
@@ -35,7 +33,8 @@ for (const page of ["index.html", "sorular.html", "ogretmen.html", "hesap.html"]
 }
 
 // 2) Yükleme sırasında reddedilen şablonlar.
-for (const p of QB.problems) errors.push(`${p.id}: ${p.message}`);
+for (const p of QB.problems) if (SEL(p.id)) errors.push(`${p.id}: ${p.message}`);
+if (OPT.filtered) { const k = QB.problems.filter((p) => !SEL(p.id)).length; if (k) warnings.push(`seçim dışında ${k} yükleme hatası var (tam taramada görünür)`); }
 
 // 3) Arayüz metinleri her dilde olmalı.
 const I18N = ctx.QB_I18N;
@@ -46,7 +45,7 @@ for (const l of QB.LANGS) {
 }
 
 // 4) Her şablondan çok sayıda soru üret.
-for (const tpl of QB.templates) {
+for (const tpl of PICK) {
   if (tpl.subject && !I18N.tr.subjects[tpl.subject]) warnings.push(`${tpl.id}: '${tpl.subject}' dersi i18n.js'de tanımlı değil`);
   for (const sk of tpl.skills || []) if (!(I18N.tr.skills || {})[sk]) errors.push(`${tpl.id}: '${sk}' becerisi i18n.js'de tanımlı değil`);
   if (tpl.topic) for (const l of QB.LANGS) {
@@ -110,7 +109,7 @@ for (const tpl of QB.templates) {
     if (errors.length > 200) break;
   }
   // Kurgulu kalıp: 300 örnekte her kurgu en az bir kez üretilmeli
-  if (Array.isArray(tpl.scenarios)) {
+  if (Array.isArray(tpl.scenarios) && SAMPLES >= 100) { // --ornek < 100: kurgu kapsamı denetlenmez
     const hit = new Set();
     for (let i = 0; i < SAMPLES; i++) { try { hit.add(QB.generate(tpl, "kontrol-" + i).tpl.kurgu); } catch { break; } }
     if (hit.size !== tpl.scenarios.length) errors.push(`${tpl.id}: ${SAMPLES} örnekte ${tpl.scenarios.length} kurgudan yalnız ${hit.size} tanesi üretildi`);
@@ -152,7 +151,8 @@ for (const l of QB.LANGS) {
 //    çevirme, kısmi puan (birim / işaret / 10'un kuvveti / yuvarlama), çok parçalı madde, 100'lük tablo
 //    (ayrıntı: tools/puan.js; gerçek örneklerle ölçüm: tools/puan-denetim.js).
 let gradeSummary = "";
-{
+const FULL = !OPT.filtered; // seçimle çalışınca puanlama/sayım/laboratuvar atlanır
+if (FULL) {
   const g = require("./puan.js").run(QB, I18N);
   errors.push(...g.errors);
   gradeSummary = g.summary;
@@ -169,7 +169,7 @@ if (QB.templates.length) {
 //     Türkçe ekler (ayrıntı: tools/dogruluk.js)
 let accSummary = "";
 {
-  const acc = require("./dogruluk.js").run(QB, { samples: 200 });
+  const acc = require("./dogruluk.js").run(QB, { samples: OPT.ornek || 200, only: FULL ? null : SEL });
   errors.push(...acc.errors);
   warnings.push(...acc.warnings);
   accSummary = acc.summary;
@@ -177,7 +177,7 @@ let accSummary = "";
 
 // 6c) Soru sayısı: istenen sayıda soru ya da açık mesaj; tutarlılık (ayrıntı: tools/sayim.js)
 let countSummary = "";
-{
+if (FULL) {
   const cnt = require("./sayim.js").run(QB);
   errors.push(...cnt.errors);
   countSummary = cnt.summary;
@@ -187,7 +187,7 @@ let countSummary = "";
 //    yüklü, fizik doğrulama testleri geçiyor, klasör kendi başına çalışıyor
 //    (ayrıntı: laboratuvar-uygulama/tools/check-lab.js).
 let labSummary = "";
-{
+if (FULL) {
   const lab = require("../laboratuvar-uygulama/tools/check-lab.js").run();
   errors.push(...lab.errors);
   warnings.push(...lab.warnings);
@@ -200,11 +200,19 @@ for (const f of fs.readdirSync(ROOT).filter((x) => /\.(html|js)$/.test(x))) {
   if (/laboratuvar\.html|laboratuvar-uygulama\/|["'/]lab\//.test(src)) errors.push(`${f}: laboratuvara bağlantı ya da dosya yolu var (laboratuvar ayrı klasöre taşındı)`);
 }
 
+if (OPT.sessiz) {
+  for (const w of warnings) console.log("UYARI: " + w);
+  for (const e of errors) console.log("HATA:  " + e);
+  const kapsam = FULL ? "tam tarama" : "seçim; küresel HTML/dil/çözüm/müfredat/SSS denetimi çalıştı, puan/sayım/lab atlandı";
+  console.log(`check: ${PICK.length} kalıp, ${errors.length} hata, ${warnings.length} uyarı, ${S.fmtSec(Date.now() - T0)} (${kapsam})`);
+  process.exit(errors.length ? 1 : 0);
+}
+if (!FULL) console.log(`Seçim: ${PICK.length}/${QB.templates.length} kalıp denetlendi (${PICK.map((t) => t.id).join(", ")}); puanlama, sayım ve laboratuvar atlandı.`);
 console.log(`${QB.templates.length} şablon (${QB.active().length} tanesi sitede açık), ${qFiles.length} soru dosyası, diller: ${QB.LANGS.join(", ")}`);
-console.log(labSummary);
-console.log(accSummary);
-console.log(countSummary);
-console.log(gradeSummary);
+if (labSummary) console.log(labSummary);
+if (accSummary) console.log(accSummary);
+if (countSummary) console.log(countSummary);
+if (gradeSummary) console.log(gradeSummary);
 const act = QB.active();
 const byLevel = [1, 2, 3].map((lv) => act.filter((t) => QB.levelOf(t) === lv).length);
 const byKind = {};

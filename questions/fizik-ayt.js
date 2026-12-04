@@ -130,9 +130,9 @@
           return s;
         },
         steps: {
-          tr: ["L'nin K'ye göre hızı: υ_LK = υ_L − υ_K (vektörel).", "{if:same|Aynı yönde: |{vL} − {vK}| = {=abs(vL-vK)}|Zıt yönde: {vL} + {vK} = {=vL+vK}} km/h.", "Yolcu L'yi {if:same|{=abs(vL-vK)}|{=vL+vK}} km/h ile hareket ediyor görür."],
-          en: ["Velocity of L relative to K: υ_LK = υ_L − υ_K (vectors).", "{if:same|Same direction: |{vL} − {vK}| = {=abs(vL-vK)}|Opposite directions: {vL} + {vK} = {=vL+vK}} km/h.", "The passenger sees L moving at {if:same|{=abs(vL-vK)}|{=vL+vK}} km/h."],
-          de: ["Geschwindigkeit von L relativ zu K: υ_LK = υ_L − υ_K (vektoriell).", "{if:same|Gleiche Richtung: |{vL} − {vK}| = {=abs(vL-vK)}|Entgegengesetzt: {vL} + {vK} = {=vL+vK}} km/h.", "Der Fahrgast sieht L mit {if:same|{=abs(vL-vK)}|{=vL+vK}} km/h."],
+          tr: ["L'nin K'ye göre hızı: υ_LK = υ_L − υ_K (vektörel).", "{if:same|Aynı yönde: {=max(vL,vK)} − {=min(vL,vK)} = {=abs(vL-vK)}|Zıt yönde: {vL} + {vK} = {=vL+vK}} km/h.", "Yolcu L'yi {if:same|{=abs(vL-vK)}|{=vL+vK}} km/h ile hareket ediyor görür."],
+          en: ["Velocity of L relative to K: υ_LK = υ_L − υ_K (vectors).", "{if:same|Same direction: {=max(vL,vK)} − {=min(vL,vK)} = {=abs(vL-vK)}|Opposite directions: {vL} + {vK} = {=vL+vK}} km/h.", "The passenger sees L moving at {if:same|{=abs(vL-vK)}|{=vL+vK}} km/h."],
+          de: ["Geschwindigkeit von L relativ zu K: υ_LK = υ_L − υ_K (vektoriell).", "{if:same|Gleiche Richtung: {=max(vL,vK)} − {=min(vL,vK)} = {=abs(vL-vK)}|Entgegengesetzt: {vL} + {vK} = {=vL+vK}} km/h.", "Der Fahrgast sieht L mit {if:same|{=abs(vL-vK)}|{=vL+vK}} km/h."],
         },
       },
       { // 3: hızlı trenin yanından geçen yük treni; pencereden geçiş süresi
@@ -150,9 +150,9 @@
           return s;
         },
         steps: {
-          tr: ["Yolcuya göre L'nin sürati: {if:same||{vL} − {vK}| = {w}|{vL} + {vK} = {w}} m/s.", "Yolcuya göre L'nin tamamı {Lb} m yol alarak geçer.", "t = {Lb} / {w} = {=Lb/w} s."],
-          en: ["Speed of L relative to the passenger: {if:same||{vL} − {vK}| = {w}|{vL} + {vK} = {w}} m/s.", "Relative to the passenger the whole of L moves {Lb} m.", "t = {Lb} / {w} = {=Lb/w} s."],
-          de: ["Geschwindigkeit von L relativ zum Fahrgast: {if:same||{vL} − {vK}| = {w}|{vL} + {vK} = {w}} m/s.", "Relativ zum Fahrgast legt der ganze Zug {Lb} m zurück.", "t = {Lb} / {w} = {=Lb/w} s."],
+          tr: ["Yolcuya göre L'nin sürati: {if:same|{=max(vL,vK)} − {=min(vL,vK)} = {w}|{vL} + {vK} = {w}} m/s.", "Yolcuya göre L'nin tamamı {Lb} m yol alarak geçer.", "t = {Lb} / {w} = {=Lb/w} s."],
+          en: ["Speed of L relative to the passenger: {if:same|{=max(vL,vK)} − {=min(vL,vK)} = {w}|{vL} + {vK} = {w}} m/s.", "Relative to the passenger the whole of L moves {Lb} m.", "t = {Lb} / {w} = {=Lb/w} s."],
+          de: ["Geschwindigkeit von L relativ zum Fahrgast: {if:same|{=max(vL,vK)} − {=min(vL,vK)} = {w}|{vL} + {vK} = {w}} m/s.", "Relativ zum Fahrgast legt der ganze Zug {Lb} m zurück.", "t = {Lb} / {w} = {=Lb/w} s."],
         },
       },
       { // 4: kanalda iki tekne; belli süre sonra aradaki uzaklık
@@ -170,9 +170,9 @@
           return s;
         },
         steps: {
-          tr: ["Aradaki uzaklığın değişim hızı bağıl sürattir: {if:same||{vL} − {vK}| = {w}|{vL} + {vK} = {w}} m/s.", "{if:same|K, L'den hızlıysa aralık kapanır|Birbirlerine doğru gittikleri için aralık kapanır}: {t} s'de {=w*t} m.", "Kalan uzaklık: {d} − {=w*t} = {=d-w*t} m."],
-          en: ["The gap changes at the relative speed: {if:same||{vL} − {vK}| = {w}|{vL} + {vK} = {w}} m/s.", "The gap closes by {=w*t} m in {t} s.", "Remaining distance: {d} − {=w*t} = {=d-w*t} m."],
-          de: ["Der Abstand ändert sich mit der Relativgeschwindigkeit: {if:same||{vL} − {vK}| = {w}|{vL} + {vK} = {w}} m/s.", "In {t} s schließt sich die Lücke um {=w*t} m.", "Restabstand: {d} − {=w*t} = {=d-w*t} m."],
+          tr: ["Aradaki uzaklığın değişim hızı bağıl sürattir: {if:same|{=max(vL,vK)} − {=min(vL,vK)} = {w}|{vL} + {vK} = {w}} m/s.", "{if:same|K, L'den hızlıysa aralık kapanır|Birbirlerine doğru gittikleri için aralık kapanır}: {t} s'de {=w*t} m.", "Kalan uzaklık: {d} − {=w*t} = {=d-w*t} m."],
+          en: ["The gap changes at the relative speed: {if:same|{=max(vL,vK)} − {=min(vL,vK)} = {w}|{vL} + {vK} = {w}} m/s.", "The gap closes by {=w*t} m in {t} s.", "Remaining distance: {d} − {=w*t} = {=d-w*t} m."],
+          de: ["Der Abstand ändert sich mit der Relativgeschwindigkeit: {if:same|{=max(vL,vK)} − {=min(vL,vK)} = {w}|{vL} + {vK} = {w}} m/s.", "In {t} s schließt sich die Lücke um {=w*t} m.", "Restabstand: {d} − {=w*t} = {=d-w*t} m."],
         },
       },
       { // 5: otoyolda polis radarı aracın içinden; ölçülen bağıl süratten öndeki aracın sürati
