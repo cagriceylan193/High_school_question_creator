@@ -1121,12 +1121,25 @@ const SOLVERS = {
     for (let i = 0; i < 200; i++) { const d = (lo + hi) / 2; if (d / s.vS - d / s.vP < s.dt) lo = d; else hi = d; }
     return (lo + hi) / 2;
   },
-  "fiz10-dalga-yt-grafik-surat": (s) => (2 * s.h) / s.Tp,
+  "fiz10-dalga-yt-grafik-surat": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return s.L / s.Tp;                          // ardışık iki tepe = λ, grafikten T → m/s
+    if (k === 3) return s.vs * (s.Tp / 1000) * 100;          // λ = υ T (ms → s), cm
+    if (k === 4) return s.vs * s.Tp;                         // λ = υ T, km
+    if (k === 5) return s.vs * (s.Tp * 1e-6) * 1000;         // λ = υ T (μs → s), mm
+    return (2 * s.h) / s.Tp;
+  },
   "fiz10-dalga-rezonans-bina-yargi": {
     statements: (s) => {
-      const f = (N) => 1 / (0.1 * N), fK = f(s.NK), fL = f(s.NL), fM = f(s.NM);
-      const closest = Math.abs(fL - s.fd) < Math.abs(fM - s.fd) ? 2 : 3;
-      return [s.s1 ? fK > s.fd : fK < s.fd, s.s2 ? closest === 2 : closest === 3, !!s.s3];
+      const k = s.kurgu || 1;
+      let fK, fL, fM, fd;
+      if (k === 2) { fK = s.fK; fL = s.fL; fM = s.fM; fd = s.fd; }                                          // doğrudan frekanslar
+      else if (k === 3) { const f = (l) => 1 / (2 * 3 * Math.sqrt(l / 10)); fK = f(s.LK); fL = f(s.LL); fM = f(s.LM); fd = 1 / s.Td; }   // T = 2π√(ℓ/g), π = 3
+      else if (k === 4) { const f = (l) => 340 / (4 * (l / 100)); fK = f(s.LK); fL = f(s.LL); fM = f(s.LM); fd = s.fd; }              // f = υ/4L
+      else if (k === 5) { const f = (m) => 1 / (2 * 3 * Math.sqrt(m / 9)); fK = f(s.mK); fL = f(s.mL); fM = f(s.mM); fd = 1 / s.Td; }   // T = 2π√(m/k)
+      else { const f = (N) => 1 / (0.1 * N); fK = f(s.NK); fL = f(s.NL); fM = f(s.NM); fd = s.fd; }
+      const closest = Math.abs(fL - fd) < Math.abs(fM - fd) ? 2 : 3;
+      return [s.s1 ? fK > fd : fK < fd, s.s2 ? closest === 2 : closest === 3, !!s.s3];
     },
   },
   "fiz10-dalga-ip-dalgaboyu-siralama": {
