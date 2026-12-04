@@ -107,7 +107,7 @@
         "A temperature of {TK} K reads {if:s3|{=TK-273}|{=TK+273}} °C on the Celsius scale.",
         "Eine Temperatur von {TK} K entspricht auf der Celsius-Skala {if:s3|{=TK-273}|{=TK+273}} °C."), truth: "s3" },
     ],
-    lures: [["1 - s1", "s2", "s3"]],
+    lures: [["1 - s1", "if((1 - s1) + s2 + s3 == 0, 1, s2)", "s3"]],   // yalnız I doğruyken yanılgı boş kalmasın
     text: T(
       "Deniz seviyesinde suyun donma ve kaynama sıcaklıkları Celsius ölçeğinde 0 °C ve 100 °C, Kelvin ölçeğinde 273 K ve 373 K, Fahrenheit ölçeğinde 32 °F ve 212 °F'tir. Buna göre,",
       "At sea level, water freezes and boils at 0 °C and 100 °C on the Celsius scale, at 273 K and 373 K on the Kelvin scale, and at 32 °F and 212 °F on the Fahrenheit scale.",

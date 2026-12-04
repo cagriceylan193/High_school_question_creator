@@ -34,7 +34,7 @@
         `Der Nordpol der Kompassnadel bei ${X} zeigt in Richtung ${sel("c" + X, ARROW)}.`),
       truth: "s" + X,
     })),
-    lures: [P.map((X) => `c${X} == ${opp("t" + X)}`)],
+    lures: [P.map((X) => (X === "K" ? `if(sK + sL + sM == 3, 1, cK == ${opp("tK")})` : `c${X} == ${opp("t" + X)}`))],   // üçü doğruyken yanılgı boş kalmasın
     text: T(
       "Şekilde, kâğıt düzlemine dik duran uzun, düz bir telden {if:cur == 1|kâğıt düzleminden dışarı doğru (⊙)|kâğıt düzleminin içine doğru (⊗)} sabit bir akım geçmektedir. Telden eşit uzaklıktaki K, L ve M noktalarına küçük pusulalar konmuştur. Telin bu noktalarda oluşturduğu manyetik alan, Dünya'nın manyetik alanının yanında çok büyük olduğuna göre (Dünya'nın alanı önemsenmeyecek),",
       "In the figure, a steady current flows {if:cur == 1|out of the page (⊙)|into the page (⊗)} through a long straight wire perpendicular to the page. Small compasses are placed at points K, L and M, at equal distances from the wire. The wire's magnetic field at these points is much stronger than the Earth's (the Earth's field is neglected).",

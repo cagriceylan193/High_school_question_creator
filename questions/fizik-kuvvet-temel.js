@@ -86,7 +86,7 @@
         truth: "t3",
       },
     ],
-    lures: [["s1", "t2", "1 - t3"]],
+    lures: [["if(s1 + t2 + (1 - t3) == 0, 1, s1)", "t2", "1 - t3"]],   // yalnız III doğruyken yanılgı boş kalmasın
     text: T(
       "Doğadaki dört temel kuvvet; güçlü nükleer, zayıf nükleer, elektromanyetik ve kütle çekim kuvvetleridir. Buna göre,",
       "The four fundamental forces of nature are the strong nuclear, weak nuclear, electromagnetic and gravitational forces.",

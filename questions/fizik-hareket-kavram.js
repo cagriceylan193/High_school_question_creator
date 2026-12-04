@@ -103,7 +103,7 @@
         "{if:c3 == 1|Although the walker's speed is constant, the velocity has changed, because the direction of motion changes at the corners.|Since the walker covers every side at the same speed, the velocity does not change during the motion.}",
         "{if:c3 == 1|Obwohl der Betrag der Geschwindigkeit konstant ist, hat sich die Geschwindigkeit geändert, weil sich an den Ecken die Bewegungsrichtung ändert.|Da die Spaziergängerin jede Seite gleich schnell geht, ändert sich ihre Geschwindigkeit während der Bewegung nicht.}"), truth: "t3" },
     ],
-    lures: [["1 - s1", "1 - s2", "1 - t3"]],
+    lures: [["if(s1 + s2 + t3 == 3, 1, 1 - s1)", "1 - s2", "1 - t3"]],   // üçü doğruyken yanılgı boş kalmasın
     text: T(
       "Dikdörtgen biçimli bir parkın kenarları AB = {a} m ve BC = {b} m'dir. Bir yürüyüşçü A köşesinden başlayıp parkın kenarları boyunca sabit süratle {if:r == 1|A → B → C yolunu|{if:r == 2|A → B → C → D yolunu|A → B → C → D → A yolunu (bir tam tur)}} {t} saniyede yürüyor. Buna göre,",
       "A rectangular park has sides AB = {a} m and BC = {b} m. A walker starts at corner A and, moving along the sides of the park at constant speed, walks the route {if:r == 1|A → B → C|{if:r == 2|A → B → C → D|A → B → C → D → A (one full lap)}} in {t} seconds. Accordingly,",

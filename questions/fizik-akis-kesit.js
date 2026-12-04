@@ -172,7 +172,7 @@
         truth: "t3",
       },
     ],
-    lures: [["t1", "1 - t2", "1 - t3"]],
+    lures: [["if(t2 + t3 == 2, 1, t1)", "1 - t2", "1 - t3"]],   // II ve III doğruyken yanılgı boş kalmasın
     text: T(
       "Akan bir akışkanın sürati ile basıncı arasındaki ilişki inceleniyor (akışlar kararlı, akışkanlar sıkıştırılamaz kabul edilecektir). Buna göre,",
       "Consider the relation between the speed and the pressure of a flowing fluid (flows are steady and fluids are taken to be incompressible).",
