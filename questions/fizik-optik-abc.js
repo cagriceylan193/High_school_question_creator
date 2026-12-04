@@ -388,6 +388,13 @@
       rt: "if(s4, nX / nY, nY / nX)",     // sorulan oranın doğru değeri (v = c / n)
       p: "if(s3 == s4, nX, nY)", q: "if(s3 == s4, nY, nX)",
     },
+    figure: (v, f) => {
+      const s = f.svg(340, 200), yb = 100, xe = 170, t = (v.a * Math.PI) / 180, L = 80;
+      s.add(f.rect(30, yb, 280, 85, "liq"), f.line(30, yb, 310, yb, "ln thick"), f.dashed(xe, 14, xe, 190), f.arrow(xe - L * Math.sin(t), yb - L * Math.cos(t), xe, yb, "acc", 8),
+        f.text(xe - 14, yb - 34, v.a + "°", { a: "end", size: 11, cls: "mut", halo: true }), f.text(36, 24, "X: n = " + f.n(v.nX), { a: "start", halo: true }), f.text(36, 176, "Y: n = " + f.n(v.nY), { a: "start", cls: "b", halo: true }),
+        f.text(xe + 40, yb - 36, "?", { cls: "b", halo: true }));
+      return s;
+    },
     // Gelme açısı sınır açısına eşit olmasın (ışın yüzeyi yalar; belirsiz durum).
     // s2 = 1: II. yargı doğru (tam yansıma olur); s2 = 0: yanlış (açı küçük ya da ışık az kırıcıdan geliyor).
     where: ["iU != iV", "nX < nY or abs(sa - nY / nX) > 0.025", "if(s2, nX > nY and sa > nY / nX, not (nX > nY and sa > nY / nX))"],
