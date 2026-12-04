@@ -122,6 +122,27 @@
       "Bir gezegenin kütlesi Dünya'nınkinin {k} katı, yarıçapı ise Dünya'nınkinin {n} katıdır. Bu gezegenin yüzeyinde yer çekimi ivmesi kaç m/s²'dir? (Dünya'da g = 10 m/s²)",
       "A planet has {k} times Earth's mass and {n} times Earth's radius. What is the gravitational acceleration at its surface, in m/s²? (On Earth g = 10 m/s²)",
       "Ein Planet hat die {k}-fache Masse und den {n}-fachen Radius der Erde. Wie groß ist die Fallbeschleunigung an seiner Oberfläche in m/s²? (Auf der Erde g = 10 m/s²)"),
+    scenarios: [
+      {},
+      { // 2: Mars benzeri küçük kaya gezegen
+        vars: { k: { values: [0.1, 0.15, 0.2] }, n: { values: [0.5] }, g: "10 * k / (n * n)" },
+        text: T("Bir uzay aracı, Mars benzeri küçük bir kaya gezegenin yüzeyine iniyor. Gezegenin kütlesi Dünya'nınkinin {k} katı, yarıçapı ise Dünya'nınkinin {n} katıdır. Bu gezegenin yüzeyinde yer çekimi ivmesi kaç m/s²'dir? (Dünya'da g = 10 m/s²)",
+          "A spacecraft lands on the surface of a small, Mars-like rocky planet. The planet's mass is {k} times Earth's and its radius is {n} times Earth's. What is the gravitational acceleration at its surface, in m/s²? (On Earth g = 10 m/s²)",
+          "Eine Raumsonde landet auf der Oberfläche eines kleinen, marsähnlichen Gesteinsplaneten. Seine Masse beträgt das {k}-Fache und sein Radius das {n}-Fache der Erde. Wie groß ist die Fallbeschleunigung an seiner Oberfläche in m/s²? (Auf der Erde g = 10 m/s²)"),
+      },
+      { // 3: Jüpiter benzeri gaz devi (bulut tepesi)
+        vars: { k: { values: [100, 200, 250, 300] }, n: { values: [10] }, g: "10 * k / (n * n)" },
+        text: T("Jüpiter benzeri bir gaz devinin kütlesi Dünya'nınkinin {k} katı, bulut tepelerine kadar ölçülen yarıçapı ise Dünya'nınkinin {n} katıdır. Bu gezegenin bulut tepelerinde çekim ivmesi kaç m/s²'dir? (Dünya'da g = 10 m/s²)",
+          "A Jupiter-like gas giant has {k} times Earth's mass, and its radius, measured to the cloud tops, is {n} times Earth's. What is the gravitational acceleration at the cloud tops, in m/s²? (On Earth g = 10 m/s²)",
+          "Ein jupiterähnlicher Gasriese hat das {k}-Fache der Erdmasse; sein bis zu den Wolkenobergrenzen gemessener Radius beträgt das {n}-Fache des Erdradius. Wie groß ist die Fallbeschleunigung an den Wolkenobergrenzen in m/s²? (Auf der Erde g = 10 m/s²)"),
+      },
+      { // 4: süper-Dünya ötegezegen
+        vars: { k: { values: [4, 6, 8, 12] }, n: { values: [2] }, g: "10 * k / (n * n)" },
+        text: T("Başka bir yıldızın çevresinde keşfedilen bir süper-Dünya'nın kütlesi Dünya'nınkinin {k} katı, yarıçapı ise Dünya'nınkinin {n} katıdır. Gelecekteki bir görev gezegenin yüzeyine astronot indirirse yüzeydeki yer çekimi ivmesi kaç m/s² olur? (Dünya'da g = 10 m/s²)",
+          "A super-Earth discovered around another star has {k} times Earth's mass and {n} times Earth's radius. If a future mission lands an astronaut on it, what would the gravitational acceleration at the surface be, in m/s²? (On Earth g = 10 m/s²)",
+          "Eine um einen anderen Stern entdeckte Supererde hat das {k}-Fache der Erdmasse und das {n}-Fache des Erdradius. Wie groß wäre die Fallbeschleunigung an der Oberfläche, wenn eine künftige Mission Astronauten dort absetzte, in m/s²? (Auf der Erde g = 10 m/s²)"),
+      },
+    ],
   });
 
   add({
@@ -133,6 +154,33 @@
       "Bir gezegenin Güneş çevresindeki yörüngesinin ortalama yarıçapı, Dünya'nınkinin {k} katıdır. Kepler'in üçüncü yasasına göre bu gezegenin dolanım periyodu kaç yıldır? (Dünya'nın periyodu 1 yıl)",
       "A planet's mean orbital radius around the Sun is {k} times Earth's. According to Kepler's third law, what is its orbital period in years? (Earth's period is 1 year)",
       "Der mittlere Bahnradius eines Planeten um die Sonne ist {k}-mal so groß wie der der Erde. Wie groß ist nach dem dritten keplerschen Gesetz seine Umlaufzeit in Jahren? (Erde: 1 Jahr)"),
+    scenarios: [
+      {},
+      { // 2: iç gezegen (Merkür/Venüs benzeri), yörünge yarıçapı Dünya'dan küçük
+        vars: { k: { values: [0.16, 0.25, 0.36, 0.49, 0.64] } },
+        decimals: 3,
+        text: T("Güneş'e Dünya'dan daha yakın dolanan Merkür benzeri bir gezegenin yörüngesinin ortalama yarıçapı, Dünya'nınkinin {k} katıdır. Kepler'in üçüncü yasasına göre bu gezegenin dolanım periyodu kaç yıldır? (Dünya'nın periyodu 1 yıl)",
+          "A Mercury-like planet orbits closer to the Sun than the Earth does, with a mean orbital radius {k} times Earth's. According to Kepler's third law, what is its orbital period in years? (Earth's period is 1 year)",
+          "Ein merkurähnlicher Planet umläuft die Sonne näher als die Erde; sein mittlerer Bahnradius beträgt das {k}-Fache des Erdbahnradius. Wie groß ist seine Umlaufzeit nach dem dritten keplerschen Gesetz in Jahren? (Erde: 1 Jahr)"),
+      },
+      { // 3: kuyruklu yıldız, yarı büyük eksen
+        vars: { k: { values: [9, 16, 25, 36, 49] } },
+        text: T("Güneş çevresinde çok uzun, eliptik bir yörüngede dolanan bir kuyruklu yıldızın yörüngesinin yarı büyük ekseni, Dünya yörüngesinin yarıçapının {k} katıdır. Kepler'in üçüncü yasasına göre kuyruklu yıldızın dolanım periyodu kaç yıldır? (Dünya'nın periyodu 1 yıl)",
+          "A comet moves around the Sun on a very long, elliptical orbit whose semi-major axis is {k} times the radius of Earth's orbit. According to Kepler's third law, what is the comet's orbital period in years? (Earth's period is 1 year)",
+          "Ein Komet umläuft die Sonne auf einer sehr langgestreckten Ellipsenbahn, deren große Halbachse das {k}-Fache des Erdbahnradius beträgt. Wie groß ist die Umlaufzeit des Kometen nach dem dritten keplerschen Gesetz in Jahren? (Erde: 1 Jahr)"),
+      },
+      { // 4: bir gezegenin iki uydusu; periyot oranı doğrudan verilen periyoda bağlanır (model değişir)
+        vars: { TK: { values: [2, 3, 4, 5] }, n: { values: [4, 9, 16] } },
+        answer: "TK * n * sqrt(n)", unit: { tr: "gün", en: "days", de: "Tage" }, decimals: 0,
+        distractors: ["TK * n", "TK * n * n", "TK * sqrt(n)", "TK * (n + 1)"],
+        text: T("Bir dev gezegenin çevresinde K ve L uyduları aynı düzlemde dairesel yörüngelerde dolanıyor. L uydusunun yörünge yarıçapı K uydusununkinin {n} katıdır. K uydusu gezegenin çevresini {TK} günde bir kez dolandığına göre L uydusunun dolanım periyodu kaç gündür?",
+          "Moons K and L orbit a giant planet in the same plane on circular orbits. The orbital radius of L is {n} times that of K. Moon K takes {TK} days to go round the planet once. What is the orbital period of L, in days?",
+          "Die Monde K und L umkreisen einen Riesenplaneten in derselben Ebene auf Kreisbahnen. Der Bahnradius von L ist {n}-mal so groß wie der von K. K umläuft den Planeten einmal in {TK} Tagen. Wie groß ist die Umlaufdauer von L in Tagen?"),
+        steps: { tr: ["Aynı gezegenin uyduları için Kepler'in 3. yasası: T² / r³ iki uyduda da aynıdır.", "(T<sub>L</sub> / T<sub>K</sub>)² = (r<sub>L</sub> / r<sub>K</sub>)³ = {n}³ = {=n*n*n} → T<sub>L</sub> / T<sub>K</sub> = {=n*sqrt(n)}.", "T<sub>L</sub> = {TK} · {=n*sqrt(n)} = {=TK*n*sqrt(n)} gün."],
+          en: ["For moons of the same planet, Kepler's third law: T² / r³ is the same for both moons.", "(T<sub>L</sub> / T<sub>K</sub>)² = (r<sub>L</sub> / r<sub>K</sub>)³ = {n}³ = {=n*n*n} → T<sub>L</sub> / T<sub>K</sub> = {=n*sqrt(n)}.", "T<sub>L</sub> = {TK} · {=n*sqrt(n)} = {=TK*n*sqrt(n)} days."],
+          de: ["Für Monde desselben Planeten gilt das dritte keplersche Gesetz: T² / r³ ist für beide gleich.", "(T<sub>L</sub> / T<sub>K</sub>)² = (r<sub>L</sub> / r<sub>K</sub>)³ = {n}³ = {=n*n*n} → T<sub>L</sub> / T<sub>K</sub> = {=n*sqrt(n)}.", "T<sub>L</sub> = {TK} · {=n*sqrt(n)} = {=TK*n*sqrt(n)} Tage."] },
+      },
+    ],
   });
 
   add({

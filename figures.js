@@ -495,7 +495,60 @@
     return s;
   }
 
+  // ---- Kütle çekim sahne parçaları (hepsi halo'lu etiket) ----
+  // gezegen(cx, cy, R, ad, {yildiz, ic}): yarıçapı R daire; ad (kütle etiketi) daire içinde (ic) ya da altında. yildiz: ışın çizgileri.
+  function gezegen(cx, cy, R, ad, o = {}) {
+    let g = "";
+    if (o.yildiz) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g += line(cx + (R + 3) * Math.cos(a), cy + (R + 3) * Math.sin(a), cx + (R + 9) * Math.cos(a), cy + (R + 9) * Math.sin(a), "thin"); }
+    g += circle(cx, cy, R, "obj");
+    if (ad) g += o.ic === false ? text(cx, cy + R + (o.yildiz ? 18 : 12), ad, { halo: true, cls: "b" }) : text(cx, cy, ad, { halo: true, cls: "b" });
+    return g;
+  }
+  // uydu(x, y, ad, {ac, yon}): gövde + iki güneş paneli; ad gövdenin üstünde (yon: -1 üst, 1 alt)
+  function uydu(x, y, ad, o = {}) {
+    const a = o.ac || 0;
+    let g = `<g transform="rotate(${a} ${r(x)} ${r(y)})">` + rect(x - 4, y - 4, 8, 8, "obj", 1) + rect(x - 14, y - 2, 8, 4, "obj") + rect(x + 6, y - 2, 8, 4, "obj") + "</g>";
+    if (ad) g += text(x, y + (o.yon === 1 ? 15 : -15), ad, { halo: true, cls: "b" });
+    return g;
+  }
+  // yorunge(cx, cy, a, b): merkezli dairesel/eliptik yörünge (kesikli); b verilmezse daire
+  function yorunge(cx, cy, a, b) {
+    b = b === undefined ? a : b;
+    return path(`M${r(cx - a)},${r(cy)} A${r(a)},${r(b)} 0 1 0 ${r(cx + a)},${r(cy)} A${r(a)},${r(b)} 0 1 0 ${r(cx - a)},${r(cy)}`, "dash");
+  }
+  // yorungeOdak(fx, fy, a, e): odağı (fx, fy) olan, Güneş'e en yakın nokta sağda olan elips. Dönüş {svg, cx, cy, b, nokta(E)}
+  function yorungeOdak(fx, fy, a, e) {
+    const b = a * Math.sqrt(1 - e * e), cx = fx - a * e;
+    return { svg: yorunge(cx, fy, a, b), cx, cy: fy, b, nokta: (E) => [cx + a * Math.cos(E), fy - b * Math.sin(E)] };
+  }
+  // uzaklik(x1, y1, x2, y2, ad, off): iki cisim arası ölçü çizgisi (doğrudan paralel, off px kaydırılmış), ad ortada
+  function uzaklik(x1, y1, x2, y2, ad, off = 0) {
+    const L = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / L, ny = (x2 - x1) / L;
+    const ax = x1 + nx * off, ay = y1 + ny * off, bx = x2 + nx * off, by = y2 + ny * off;
+    let g = line(ax, ay, bx, by, "thin") + line(ax - nx * 5, ay - ny * 5, ax + nx * 5, ay + ny * 5, "thin") + line(bx - nx * 5, by - ny * 5, bx + nx * 5, by + ny * 5, "thin");
+    if (off) g += line(x1, y1, ax, ay, "dash") + line(x2, y2, bx, by, "dash");
+    return g + (ad ? text((ax + bx) / 2 + nx * 11, (ay + by) / 2 + ny * 11, ad, { cls: "mut", halo: true }) : "");
+  }
+  // yuzeyYukseklik(cx, cy, R, h, aci, ad): merkez (cx,cy), yarıçap R; aci (derece, 0 = sağ, saat yönünün tersi) doğrultusunda
+  // yüzeyden R+h'ye ölçü çizgisi (h piksel). Yüzey işaret noktası + yükseklik etiketi. Dönüş: {svg, ux, uy} (üst uç)
+  function yuzeyYukseklik(cx, cy, R, h, aci, ad) {
+    const a = -aci * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
+    const sx = cx + R * c, sy = cy + R * sn, ux = cx + (R + h) * c, uy = cy + (R + h) * sn;
+    const nx = -sn, ny = c;
+    let g = line(sx, sy, ux, uy, "thin") + line(sx - nx * 4, sy - ny * 4, sx + nx * 4, sy + ny * 4, "thin") + line(ux - nx * 4, uy - ny * 4, ux + nx * 4, uy + ny * 4, "thin");
+    if (ad) g += text((sx + ux) / 2 + nx * 12, (sy + uy) / 2 + ny * 12, ad, { cls: "mut", halo: true });
+    return { svg: g, sx, sy, ux, uy };
+  }
+  // kuvvetCifti(x1, y1, x2, y2, uz, ad1, ad2): iki cisim merkezinden birbirine doğru F ve −F okları (uz piksel)
+  function kuvvetCifti(x1, y1, x2, y2, uz, ad1 = "F", ad2 = "−F") {
+    const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy, ny = ux;
+    return arrow(x1, y1, x1 + ux * uz, y1 + uy * uz, "acc", 8) + arrow(x2, y2, x2 - ux * uz, y2 - uy * uz, "acc", 8) +
+      text(x1 + ux * uz * 0.5 + nx * 11, y1 + uy * uz * 0.5 + ny * 11, ad1, { cls: "b", halo: true }) +
+      text(x2 - ux * uz * 0.5 + nx * 11, y2 - uy * uz * 0.5 + ny * 11, ad2, { cls: "b", halo: true });
+  }
+
   root.QB_FIG = {
+    gezegen, uydu, yorunge, yorungeOdak, uzaklik, yuzeyYukseklik, kuvvetCifti,
     uTube, mercekSekli, kureselAynaSekli, hidrolikSekli,
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
     simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,

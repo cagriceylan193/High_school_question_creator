@@ -530,7 +530,7 @@ const SOLVERS = {
   "fiz10-enerji-surtunme-isi": (s) => s.m * G * s.h - 0.5 * s.m * s.v * s.v,
   // --- 11–12 ve TYT/AYT ek konular ---
   "fiz12-gezegen-g": (s) => (G * s.k) / (s.n * s.n),
-  "fiz12-kepler": (s) => Math.sqrt(s.k ** 3),
+  "fiz12-kepler": (s) => (s.kurgu === 4 ? Math.sqrt(s.TK * s.TK * s.n ** 3) : Math.sqrt(s.k ** 3)),
   "fiz12-young": (s) => ((s.lam * 1e-9 * s.L) / (s.d * 1e-3)) * 1000,
   "fiz12-yari-omur": (s) => s.N0 * 0.5 ** (s.t / s.T),
   "fiz12-bohr": (s) => -13.6 / s.n2 ** 2 - -13.6 / s.n1 ** 2,

@@ -12,6 +12,15 @@
   const V = (q, right, wrong, why) => ({ q, right, wrong, why });
 
   // ---------- kütle çekimi ----------
+  const yukFig = (ad) => (v, f) => {
+    const s = f.svg(340, 190), cx = 62, cy = 90, R = 40, sx = 272, sy = 90;
+    const a = -35 * Math.PI / 180;
+    s.add(f.gezegen(cx, cy, R, f.t({ tr: "Dünya", en: "Earth", de: "Erde" }), { ic: false }),
+      f.line(cx, cy, cx + R * Math.cos(a), cy + R * Math.sin(a), "thin"), f.text(cx + 22 * Math.cos(a) + 3, cy + 22 * Math.sin(a) - 8, "R", { cls: "mut", halo: true }),
+      f.dashed(cx + R, cy, cx + R, 150), f.dashed(sx, sy + 12, sx, 150), f.dimH(cx + R, sx, 150, "h = " + f.$("k") + "R", true),
+      f.uydu(sx, sy, f.t(ad), { yon: -1 }), f.arrow(sx - 18, sy, sx - 78, sy, "acc", 8), f.text(sx - 48, sy + 12, "F", { cls: "b", halo: true }));
+    return s;
+  };
   add({
     id: "fiz12-kutle-cekim-yukseklik", topic: "kutlecekim", grade: 12, level: 2,
     vars: { Gw: { values: [720, 1440, 2160, 2880] }, k: { values: [0.5, 1, 2, 3] }, F: "Gw / ((1 + k) ^ 2)" },
@@ -22,6 +31,31 @@
       "A satellite weighs {Gw} N on the Earth's surface. It is placed in a circular orbit at a height of {k} times the Earth's radius above the surface. What is the gravitational force on the satellite in this orbit, in N?",
       "Ein Satellit hat an der Erdoberfläche die Gewichtskraft {Gw} N. Er wird auf eine Kreisbahn in einer Höhe von {k} Erdradien über der Oberfläche gebracht. Wie groß ist die Gravitationskraft auf den Satelliten auf dieser Bahn in N?",
     ),
+    scenarios: [
+      {},
+      { // 2: GPS uydusu
+        figure: yukFig({ tr: "GPS uydusu", en: "GPS satellite", de: "GPS-Satellit" }),
+        vars: { Gw: { values: [16000, 17600, 20000, 24000] }, k: { values: [3] }, F: "Gw / ((1 + k) ^ 2)" },
+        text: T("Yer yüzeyinde ağırlığı {Gw} N olan bir GPS uydusu, yüzeyden Dünya yarıçapının {k} katı kadar yükseklikteki dairesel bir yörüngede dolanıyor. Uyduya bu yörüngede etki eden kütle çekim kuvveti kaç N'dir?",
+          "A GPS satellite weighs {Gw} N on the Earth's surface. It orbits in a circle at a height of {k} times the Earth's radius above the surface. What is the gravitational force on the satellite in this orbit, in N?",
+          "Ein GPS-Satellit hat an der Erdoberfläche die Gewichtskraft {Gw} N. Er umkreist die Erde in einer Höhe von {k} Erdradien über der Oberfläche. Wie groß ist die Gravitationskraft auf den Satelliten auf dieser Bahn in N?"),
+      },
+      { // 3: yayın uydusu (jeostasyoner)
+        figure: yukFig({ tr: "yayın uydusu", en: "broadcast satellite", de: "Rundfunksatellit" }),
+        vars: { Gw: { values: [36000, 43200, 54000] }, k: { values: [5] }, F: "Gw / ((1 + k) ^ 2)" },
+        text: T("Yer yüzeyinde ağırlığı {Gw} N olan bir yayın uydusu, yüzeyden Dünya yarıçapının {k} katı kadar yüksekteki jeostasyoner yörüngeye yerleştiriliyor. Bu yörüngede uyduya etki eden kütle çekim kuvveti kaç N'dir?",
+          "A broadcast satellite weighs {Gw} N on the Earth's surface. It is placed in a geostationary orbit at a height of {k} times the Earth's radius above the surface. What is the gravitational force on the satellite in this orbit, in N?",
+          "Ein Rundfunksatellit hat an der Erdoberfläche die Gewichtskraft {Gw} N. Er wird auf eine geostationäre Bahn in {k} Erdradien Höhe über der Oberfläche gebracht. Wie groß ist die Gravitationskraft auf den Satelliten auf dieser Bahn in N?"),
+      },
+      { // 4: Ay uzaklığında sonda
+        figure: yukFig({ tr: "sonda", en: "probe", de: "Sonde" }),
+        vars: { Gw: { values: [900, 1800, 3600, 7200] }, k: { values: [59] }, F: "Gw / ((1 + k) ^ 2)" },
+        decimals: 2,
+        text: T("Yer yüzeyinde ağırlığı {Gw} N olan bir uzay sondası, Ay'ın yörüngesi hizasına, yani yüzeyden Dünya yarıçapının {k} katı kadar yüksekteki bir noktaya götürülüyor. Sondaya bu noktada etki eden Dünya'nın kütle çekim kuvveti kaç N'dir? (Diğer gök cisimlerinin etkisini ihmal ediniz.)",
+          "A space probe weighs {Gw} N on the Earth's surface. It is taken out to the distance of the Moon's orbit, a point at a height of {k} times the Earth's radius above the surface. What is the Earth's gravitational force on the probe at this point, in N? (Ignore the effects of other bodies.)",
+          "Eine Raumsonde hat an der Erdoberfläche die Gewichtskraft {Gw} N. Sie wird auf die Entfernung der Mondbahn gebracht, also in eine Höhe von {k} Erdradien über der Oberfläche. Wie groß ist die Gravitationskraft der Erde auf die Sonde an diesem Punkt in N? (Der Einfluss anderer Himmelskörper wird vernachlässigt.)"),
+      },
+    ],
   });
 
   add({
@@ -35,8 +69,37 @@
       "A spherical planet has a radius {n} times the Earth's radius and an average density {dd} times the Earth's average density. The gravitational acceleration on the Earth's surface is 10 m/s². What is the gravitational acceleration on the surface of this planet in m/s²?",
       "Ein kugelförmiger Planet hat den {n}-fachen Erdradius und die {dd}-fache mittlere Dichte der Erde. An der Erdoberfläche beträgt die Fallbeschleunigung 10 m/s². Wie groß ist die Fallbeschleunigung an der Oberfläche dieses Planeten in m/s²?",
     ),
+    scenarios: [
+      {},
+      { // 2: Merkür benzeri yoğun küçük gezegen
+        vars: { n: { values: [0.4, 0.5] }, dd: { values: [0.8, 1.2] }, g: "10 * n * dd" },
+        text: T("Bir uzay aracı, Dünya'nın yarıçapının {n} katı yarıçaplı, Dünya'nın ortalama özkütlesinin {dd} katı özkütleli Merkür benzeri küre biçimli bir gezegenin yüzeyine iniyor. Aracın bırakılan bir aleti, yüzeyde hangi ivmeyle düşer? (Dünya yüzeyinde g = 10 m/s²; atmosfer yok, dönme önemsiz; cevabı m/s² olarak yazınız.)",
+          "A spherical, Mercury-like planet has a radius {n} times the Earth's radius and an average density {dd} times the Earth's average density. The gravitational acceleration on the Earth's surface is 10 m/s². What is the gravitational acceleration on the surface of this planet in m/s²?",
+          "Ein kugelförmiger, merkurähnlicher Planet hat den {n}-fachen Erdradius und die {dd}-fache mittlere Dichte der Erde. An der Erdoberfläche beträgt die Fallbeschleunigung 10 m/s². Wie groß ist die Fallbeschleunigung an der Oberfläche dieses Planeten in m/s²?"),
+      },
+      { // 3: gaz devi (bulut tepesi)
+        vars: { n: { values: [8, 10] }, dd: { values: [0.2, 0.25] }, g: "10 * n * dd" },
+        text: T("Jüpiter benzeri küre biçimli bir gaz devinin (bulut tepelerine kadar) yarıçapı Dünya'nın yarıçapının {n} katı, ortalama özkütlesi ise Dünya'nın ortalama özkütlesinin {dd} katıdır. Dünya yüzeyinde çekim ivmesi 10 m/s² olduğuna göre bu gezegenin bulut tepelerindeki çekim ivmesi kaç m/s² olur?",
+          "A spherical, Jupiter-like gas giant has a radius (up to its cloud tops) {n} times the Earth's radius and an average density {dd} times the Earth's average density. The gravitational acceleration on the Earth's surface is 10 m/s². What is the gravitational acceleration at the cloud tops of this planet in m/s²?",
+          "Ein kugelförmiger, jupiterähnlicher Gasriese hat (bis zu den Wolkenobergrenzen) den {n}-fachen Erdradius und die {dd}-fache mittlere Dichte der Erde. An der Erdoberfläche beträgt die Fallbeschleunigung 10 m/s². Wie groß ist die Fallbeschleunigung an den Wolkenobergrenzen dieses Planeten in m/s²?"),
+      },
+      { // 4: Ay benzeri kayalık uydu
+        vars: { n: { values: [0.25, 0.3] }, dd: { values: [0.5, 0.6] }, g: "10 * n * dd" },
+        text: T("Ay benzeri küre biçimli bir uydunun yarıçapı Dünya'nın yarıçapının {n} katı, ortalama özkütlesi ise Dünya'nın ortalama özkütlesinin {dd} katıdır. Dünya yüzeyinde çekim ivmesi 10 m/s² olduğuna göre bu uydunun yüzeyindeki çekim ivmesi kaç m/s² olur?",
+          "A spherical, Moon-like satellite has a radius {n} times the Earth's radius and an average density {dd} times the Earth's average density. The gravitational acceleration on the Earth's surface is 10 m/s². What is the gravitational acceleration on the surface of this moon in m/s²?",
+          "Ein kugelförmiger, mondähnlicher Himmelskörper hat den {n}-fachen Erdradius und die {dd}-fache mittlere Dichte der Erde. An der Erdoberfläche beträgt die Fallbeschleunigung 10 m/s². Wie groß ist die Fallbeschleunigung an der Oberfläche dieses Mondes in m/s²?"),
+      },
+    ],
   });
 
+  const orbFig2 = (ad1, ad2, pl) => (v, f) => {
+    const s = f.svg(340, 230), cx = 170, cy = 115, rK = 50, rL = Math.max(24, Math.min(100, rK + 12 * Math.log2(v.n)));
+    s.add(f.yorunge(cx, cy, rK), f.yorunge(cx, cy, rL), f.gezegen(cx, cy, 9, "", {}),
+      f.text(cx, cy + 20, f.t(pl), { cls: "mut", halo: true }),
+      f.uydu(cx + rK * 0.7, cy - rK * 0.7, "K", { ac: -45 }), f.uydu(cx - rL * 0.7, cy + rL * 0.7, "L", { ac: -45, yon: 1 }),
+      f.text(cx, 18, f.t(ad1), { cls: "mut", halo: true }), f.text(cx, 214, "r(L) = " + f.$("n") + " · r(K)", { cls: "mut", halo: true }));
+    return s;
+  };
   add({
     id: "fiz12-uydu-hiz-oran", topic: "kutlecekim", grade: 12, level: 2,
     vars: { vK: { values: [3, 6, 8, 12, 24] }, n: { values: [0.25, 4, 9, 16] }, v: "vK / sqrt(n)" },
@@ -47,6 +110,30 @@
       "Satellites K and L move in circular orbits around the same planet. The orbital radius of L is {n} times that of K. The orbital speed of K is {vK} km/s. What is the orbital speed of L in km/s?",
       "Die Satelliten K und L umkreisen denselben Planeten auf Kreisbahnen. Der Bahnradius von L ist {n}-mal so groß wie der von K. K hat die Bahngeschwindigkeit {vK} km/s. Wie groß ist die Bahngeschwindigkeit von L in km/s?",
     ),
+    scenarios: [
+      {},
+      { // 2: Dünya çevresinde iki uydu
+        figure: orbFig2({ tr: "Dünya çevresinde iki uydu", en: "Two satellites around Earth", de: "Zwei Satelliten um die Erde" }, null, { tr: "Dünya", en: "Earth", de: "Erde" }),
+        vars: { vK: { values: [7.2, 7.6, 8] }, n: { values: [4, 9] }, v: "vK / sqrt(n)" },
+        text: T("Dünya çevresinde K ve L uyduları aynı düzlemde dairesel yörüngelerde dolanıyor. L uydusunun yörünge yarıçapı, K uydusununkinin {n} katıdır. K uydusunun yörünge sürati {vK} km/s olduğuna göre L uydusunun yörünge sürati kaç km/s'dir?",
+          "Satellites K and L orbit the Earth in the same plane on circular orbits. The orbital radius of L is {n} times that of K. The orbital speed of K is {vK} km/s. What is the orbital speed of L in km/s?",
+          "Die Satelliten K und L umkreisen die Erde in derselben Ebene auf Kreisbahnen. Der Bahnradius von L ist {n}-mal so groß wie der von K. K hat die Bahngeschwindigkeit {vK} km/s. Wie groß ist die Bahngeschwindigkeit von L in km/s?"),
+      },
+      { // 3: dev gezegenin iki uydusu
+        figure: orbFig2({ tr: "Dev gezegenin iki uydusu", en: "Two moons of a giant planet", de: "Zwei Monde eines Riesenplaneten" }, null, { tr: "gezegen", en: "planet", de: "Planet" }),
+        vars: { vK: { values: [10, 12, 15, 18] }, n: { values: [4, 9, 16] }, v: "vK / sqrt(n)" },
+        text: T("Dev bir gezegenin K ve L uyduları dairesel yörüngelerde dolanıyor. L uydusunun yörünge yarıçapı, K uydusununkinin {n} katıdır. K uydusunun yörünge sürati {vK} km/s olduğuna göre L uydusunun yörünge sürati kaç km/s'dir?",
+          "Moons K and L of a giant planet move on circular orbits. The orbital radius of L is {n} times that of K. The orbital speed of K is {vK} km/s. What is the orbital speed of L in km/s?",
+          "Die Monde K und L eines Riesenplaneten bewegen sich auf Kreisbahnen. Der Bahnradius von L ist {n}-mal so groß wie der von K. K hat die Bahngeschwindigkeit {vK} km/s. Wie groß ist die Bahngeschwindigkeit von L in km/s?"),
+      },
+      { // 4: Mars çevresinde, L daha içeride
+        figure: orbFig2({ tr: "Mars çevresinde iki küçük uydu", en: "Two small moons around Mars", de: "Zwei kleine Monde um den Mars" }, null, { tr: "Mars", en: "Mars", de: "Mars" }),
+        vars: { vK: { values: [1.2, 1.8, 2.4] }, n: { values: [0.25, 0.64, 0.81] }, v: "vK / sqrt(n)" },
+        text: T("Mars çevresinde dolanan iki küçük uydudan L'nin yörünge yarıçapı, K uydusununkinin {n} katıdır. K uydusunun yörünge sürati {vK} km/s olduğuna göre L uydusunun yörünge sürati kaç km/s'dir? (Yörüngeler dairesel kabul ediliyor.)",
+          "Of two small moons orbiting Mars, the orbital radius of L is {n} times that of K. The orbital speed of K is {vK} km/s. What is the orbital speed of L in km/s? (Take the orbits to be circular.)",
+          "Von zwei kleinen Marsmonden hat L den {n}-fachen Bahnradius von K. K hat die Bahngeschwindigkeit {vK} km/s. Wie groß ist die Bahngeschwindigkeit von L in km/s? (Die Bahnen werden als kreisförmig angenommen.)"),
+      },
+    ],
   });
 
   add({
