@@ -538,7 +538,14 @@ const SOLVERS = {
   "fiz-kaldirma-yuzen": (s) => (s.dS * s.k) / s.n,
   "fiz-isi-grafik-erime": (s) => (s.P * (s.t2 - s.t1)) / s.m,
   "fiz9-genlesme": (s) => s.L0 * s.k * 1e-5 * s.dT * 1000,
-  "fiz10-manometre": (s) => (s.up ? s.P0 + s.h : s.P0 - s.h),
+  "fiz10-manometre": (s) => {
+    const k = s.kurgu || 1, sg = s.up ? 1 : -1;
+    if (k === 2) return (s.P0 * 1000 + sg * 1000 * G * (s.h / 100)) / 1000;                       // kPa
+    if (k === 3) return s.h;                                                                       // kapalı uç vakum: yalnız sütun
+    if (k === 4) return s.P0 + sg * s.L * Math.sin(Math.PI / 6);                                   // düşey fark
+    if (k === 5) return (76 - s.z / 100) + sg * s.h;                                               // yerel basınç
+    return s.P0 + sg * s.h;
+  },
   "fiz10-ayna-sayisi": (s) => {
     // görüntüleri tek tek sayma: α'nın katları 360°'ye ulaşana dek her kat bir görüntü
     const k = s.kurgu || 1, cnt = (a) => { let n = 0; for (let j = 1; j * a < 360 - 1e-9; j++) n++; return n; };

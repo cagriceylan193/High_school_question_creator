@@ -636,6 +636,26 @@
     ],
   });
 
+  // Manometre şekli: sol kol gaz haznesine bağlı; mod: "acik" (açık uçlu), "kapali" (kapalı uç vakum), "egik" (sağ kol eğik)
+  function manoSekli(f, o) {
+    const s = f.svg(340, 252), x1 = 170, x2 = 250, yb = 180, px = o.px, h = o.h, cls = o.cls || "liq3-stroke", up = o.up;
+    s.add(f.rect(30, 44, 84, 76, "obj"), f.text(72, 70, o.gaz, { size: 11, halo: true }), f.text(72, 94, "P = ?", { cls: "b", halo: true }), f.line(114, 56, x1, 56, "ln"));
+    if (o.mod === "egik") {
+      const r = Math.PI / 6, hr = 70, hl = up ? hr - h * 0.5 * px : hr + h * 0.5 * px, xs = x2 - 40, Lr = hr / Math.sin(r), xe = xs + Lr * Math.cos(r);
+      s.add(f.path("M" + x1 + "," + (yb - hl) + " L" + x1 + "," + yb + " L" + xs + "," + yb + " L" + xe + "," + (yb - hr), cls), f.line(x1 - 13, 56, x1 + 13, 56, "ln"), f.polyline([[x1 - 13, 56], [x1 - 13, yb + 11.3], [xs + 6.5, yb + 11.3], [xe + 6.5, yb - hr + 11.3]], "ln"), f.polyline([[x1 + 13, 56], [x1 + 13, yb - 11.3], [xs - 6.5, yb - 11.3], [xe - 6.5, yb - hr - 11.3]], "ln"),
+        f.dashed(x1 + 14, yb - hl, xe + 30, yb - hl), f.dashed(x1 + 14, yb - hr, xe + 30, yb - hr), f.dimV(xe + 24, yb - Math.max(hl, hr), yb - Math.min(hl, hr), "h = ?", false),
+        f.text(xs + 40, yb + 26, f.t({ tr: "eğik kol: tüp boyunca ", en: "inclined arm: along the tube ", de: "geneigter Schenkel: entlang des Rohrs " }) + o.L + " cm, 30°", { size: 11, cls: "mut", halo: true }));
+      return s;
+    }
+    const yLA = up ? 130 + h * px / 2 : 130 - h * px / 2, yRA = up ? yLA - h * px : yLA + h * px;
+    s.add(f.uTube({ x1, x2, yb, yLA, yRA, A: cls }), f.line(x1 - 13, 40, x1 + 13, 40, "ln"), f.dashed(x1 + 14, yLA, x2 + 40, yLA), f.dashed(x2 - 14, yRA, x2 + 40, yRA), f.dimV(x2 + 36, Math.min(yLA, yRA), Math.max(yLA, yRA), o.hEt, false));
+    if (o.mod === "kapali") s.add(f.line(x2 - 13, 40, x2 + 13, 40, "ln"), f.text(x2, 26, f.t({ tr: "vakum", en: "vacuum", de: "Vakuum" }), { size: 11, cls: "mut", halo: true }));
+    else s.add(f.arrow(x2, 8, x2, 36, "acc", 7), f.text(x2 + 8, 12, "P₀ = " + o.P0Et, { a: "start", size: 11, halo: true }));
+    if (o.alt) s.add(f.text(70, 150, o.alt, { size: 11, cls: "mut", halo: true }));
+    s.add(f.text(x1 + 40, yb + 26, o.sivi, { size: 11, cls: "mut", halo: true }));
+    return s;
+  }
+
   add({
     id: "fiz10-manometre", topic: "basinc", grade: 10, level: 2,
     vars: { P0: { values: [70, 72, 74, 76] }, h: { values: [5, 10, 12, 15, 20, 24] }, up: { values: [0, 1] } },
@@ -645,31 +665,67 @@
       "Bir gaz deposuna bağlı, içinde cıva bulunan açık uçlu U borusunda, açık koldaki cıva seviyesi depoya bağlı koldakinden {h} cm {if:up|yukarıdadır|aşağıdadır}. Açık hava basıncı {P0} cmHg olduğuna göre depodaki gazın basıncı kaç cmHg'dir?",
       "A mercury U-tube is connected to a gas tank and is open at the other end. The mercury in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the tank. Atmospheric pressure is {P0} cmHg. What is the gas pressure in cmHg?",
       "Ein offenes U-Rohr mit Quecksilber ist an einen Gasbehälter angeschlossen. Im offenen Schenkel steht das Quecksilber {h} cm {if:up|höher|tiefer} als im Schenkel am Behälter. Der Luftdruck beträgt {P0} cmHg. Wie groß ist der Gasdruck in cmHg?"),
+    figure: (v, f) => manoSekli(f, { mod: "acik", px: 3.2, h: v.h, up: v.up, gaz: f.t({ tr: "gaz deposu", en: "gas tank", de: "Gastank" }), hEt: f.n(v.h) + " cm", P0Et: v.P0 + " cmHg", sivi: f.t({ tr: "cıva", en: "mercury", de: "Quecksilber" }) }),
     scenarios: [
       {}, // 1: gaz deposu
-      { // 2: LPG tüpü
+      { // 2: su manometresi; basınç kPa
+        vars: { P0: { values: [96, 98, 100, 101] }, h: { values: [20, 30, 40, 50, 60] }, up: { values: [0, 1] } },
+        answer: "P0 + if(up, h, -h) / 10", unit: "kPa", decimals: 1,
+        distractors: ["P0 + if(up, -h, h) / 10", "P0", "P0 + if(up, h, -h)", "P0 + if(up, h, -h) / 100"],
+        figure: (v, f) => manoSekli(f, { mod: "acik", px: 1.6, h: v.h, up: v.up, cls: "liq-stroke", gaz: f.t({ tr: "kamp tüpü", en: "gas cylinder", de: "Gasflasche" }), hEt: f.n(v.h) + " cm", P0Et: v.P0 + " kPa", sivi: f.t({ tr: "su", en: "water", de: "Wasser" }) }),
         text: T(
-          "Bir kamp tüpüne bağlı, içinde cıva bulunan açık uçlu U borusunda, açık koldaki cıva seviyesi tüpe bağlı koldakinden {h} cm {if:up|yukarıdadır|aşağıdadır}. Açık hava basıncı {P0} cmHg olduğuna göre tüpteki gazın basıncı kaç cmHg'dir?",
-          "A mercury U-tube is connected to a camping gas cylinder and is open at the other end. The mercury in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the cylinder. Atmospheric pressure is {P0} cmHg. What is the gas pressure in cmHg?",
-          "Ein offenes U-Rohr mit Quecksilber ist an eine Campinggasflasche angeschlossen. Im offenen Schenkel steht das Quecksilber {h} cm {if:up|höher|tiefer} als im Schenkel an der Flasche. Der Luftdruck beträgt {P0} cmHg. Wie groß ist der Gasdruck in cmHg?"),
+          "Bir kamp tüpüne bağlı, içinde su bulunan açık uçlu U borusunda, açık koldaki su seviyesi tüpe bağlı koldakinden {h} cm {if:up|yukarıdadır|aşağıdadır}. Açık hava basıncı {P0} kPa olduğuna göre tüpteki gazın basıncı kaç kPa'dır? (d<sub>su</sub> = 1 g/cm³, g = 10 m/s²)",
+          "A water U-tube open at one end is connected to a camping gas cylinder. The water in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the cylinder. Atmospheric pressure is {P0} kPa. What is the gas pressure in kPa? (ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²)",
+          "Ein offenes U-Rohr mit Wasser ist an eine Campinggasflasche angeschlossen. Im offenen Schenkel steht das Wasser {h} cm {if:up|höher|tiefer} als im Schenkel an der Flasche. Der Luftdruck beträgt {P0} kPa. Wie groß ist der Gasdruck in kPa? (ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)"),
+        steps: T(
+          ["Aynı yatay düzlemdeki sıvı basınçları eşittir. Sıvı sütununun basıncı ΔP = d g h = 1000 · 10 · {=h/100} = {=h*100} Pa = {=h/10:1} kPa.", "Açık kolda sıvı {if:up|daha yukarıda|daha aşağıda} olduğundan gaz basıncı açık hava basıncından {=h/10:1} kPa {if:up|fazladır|azdır}.", "P<sub>gaz</sub> = {P0} {if:up|+|−} {=h/10:1} = {=P0+if(up,h,-h)/10:1} kPa. (Sıvı su olduğundan 1 cm su ≈ 0,1 kPa; cmHg ile karıştırılmamalı.)"],
+          ["Liquid pressures at the same level are equal. The pressure of the liquid column is Δp = ρ g h = 1000 · 10 · {=h/100} = {=h*100} Pa = {=h/10:1} kPa.", "The liquid in the open arm is {if:up|higher|lower}, so the gas pressure is {=h/10:1} kPa {if:up|above|below} atmospheric pressure.", "p<sub>gas</sub> = {P0} {if:up|+|−} {=h/10:1} = {=P0+if(up,h,-h)/10:1} kPa. (With water, 1 cm ≈ 0.1 kPa; do not mix this up with cmHg.)"],
+          ["Flüssigkeitsdrücke auf gleicher Höhe sind gleich. Der Druck der Flüssigkeitssäule ist Δp = ρ g h = 1000 · 10 · {=h/100} = {=h*100} Pa = {=h/10:1} kPa.", "Die Flüssigkeit im offenen Schenkel steht {if:up|höher|tiefer}, also ist der Gasdruck um {=h/10:1} kPa {if:up|größer|kleiner} als der Luftdruck.", "p<sub>Gas</sub> = {P0} {if:up|+|−} {=h/10:1} = {=P0+if(up,h,-h)/10:1} kPa. (Bei Wasser entspricht 1 cm etwa 0,1 kPa; nicht mit cmHg verwechseln.)"]),
       },
-      { // 3: vakum odası
+      { // 3: kapalı uçlu (vakumlu) manometre
+        vars: { P0: { values: [70, 72, 74, 76] }, h: { values: [30, 40, 50, 60, 70] }, up: { values: [0, 1] } },
+        where: [],
+        answer: "h", unit: "cmHg", decimals: 0,
+        distractors: ["P0 + h", "P0 - h", "P0", "h / 2"],
+        figure: (v, f) => manoSekli(f, { mod: "kapali", px: 1.2, h: v.h, up: 1, gaz: f.t({ tr: "kap", en: "vessel", de: "Gefäß" }), hEt: f.n(v.h) + " cm", sivi: f.t({ tr: "cıva", en: "mercury", de: "Quecksilber" }) }),
         text: T(
-          "Bir laboratuvardaki kapalı bir cam kaba bağlı, içinde cıva bulunan açık uçlu U borusunda, açık koldaki cıva seviyesi kaba bağlı koldakinden {h} cm {if:up|yukarıdadır|aşağıdadır}. Açık hava basıncı {P0} cmHg olduğuna göre kaptaki gazın basıncı kaç cmHg'dir?",
-          "A mercury U-tube open at one end is connected to a closed glass vessel in a laboratory. The mercury in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the vessel. Atmospheric pressure is {P0} cmHg. What is the gas pressure in the vessel in cmHg?",
-          "Ein an einem Ende offenes U-Rohr mit Quecksilber ist in einem Labor an ein geschlossenes Glasgefäß angeschlossen. Im offenen Schenkel steht das Quecksilber {h} cm {if:up|höher|tiefer} als im Schenkel am Gefäß. Der Luftdruck beträgt {P0} cmHg. Wie groß ist der Gasdruck im Gefäß in cmHg?"),
+          "Bir laboratuvardaki kapalı bir cam kaba bağlı, içinde cıva bulunan U borusunun diğer kolu kapalı ve üstünde vakum vardır. Kapalı koldaki cıva seviyesi kaba bağlı koldakinden {h} cm yukarıdadır. (Açık hava basıncı {P0} cmHg'dir.) Kaptaki gazın basıncı kaç cmHg'dir?",
+          "In a lab, a mercury U-tube is connected to a closed glass vessel; its other arm is closed at the top with a vacuum above the mercury. The mercury in the closed arm is {h} cm higher than in the arm connected to the vessel. (Atmospheric pressure is {P0} cmHg.) What is the gas pressure in the vessel in cmHg?",
+          "In einem Labor ist ein U-Rohr mit Quecksilber an ein geschlossenes Glasgefäß angeschlossen; sein anderer Schenkel ist oben geschlossen, über dem Quecksilber ist Vakuum. Im geschlossenen Schenkel steht das Quecksilber {h} cm höher als im Schenkel am Gefäß. (Der Luftdruck beträgt {P0} cmHg.) Wie groß ist der Gasdruck im Gefäß in cmHg?"),
+        steps: T(
+          ["Kapalı kolun üstü vakum olduğundan o yüzeye basınç etki etmez; açık hava basıncı hesaba girmez.", "Aynı yatay düzlemde (sol kol seviyesinde) basınçlar eşittir: P<sub>gaz</sub> = vakumun üstündeki cıva sütununun basıncı.", "P<sub>gaz</sub> = {h} cmHg. ({P0} cmHg değeri bu düzenekte kullanılmaz.)"],
+          ["The top of the closed arm is a vacuum, so no pressure acts on that surface; atmospheric pressure plays no part.", "At the same level (that of the left arm) the pressures are equal: p<sub>gas</sub> = the pressure of the mercury column below the vacuum.", "p<sub>gas</sub> = {h} cmHg. (The {P0} cmHg value is not used in this set-up.)"],
+          ["Oben im geschlossenen Schenkel ist Vakuum, auf diese Oberfläche wirkt kein Druck; der Luftdruck spielt keine Rolle.", "Auf gleicher Höhe (Höhe des linken Schenkels) sind die Drücke gleich: p<sub>Gas</sub> = Druck der Quecksilbersäule unter dem Vakuum.", "p<sub>Gas</sub> = {h} cmHg. (Der Wert {P0} cmHg wird in diesem Aufbau nicht benutzt.)"]),
       },
-      { // 4: kompresör
+      { // 4: eğik kollu manometre
+        vars: { P0: { values: [70, 72, 74, 76] }, L: { values: [10, 20, 30, 40, 50] }, up: { values: [0, 1] } },
+        where: [],
+        answer: "P0 + if(up, L / 2, -L / 2)", unit: "cmHg", decimals: 1,
+        distractors: ["P0 + if(up, L, -L)", "P0 + if(up, -L / 2, L / 2)", "P0", "P0 + if(up, L * 0.866, -L * 0.866)"],
+        figure: (v, f) => manoSekli(f, { mod: "egik", px: 1.6, h: v.L / 2, L: v.L, up: v.up, gaz: f.t({ tr: "hazne", en: "tank", de: "Kessel" }) }),
         text: T(
-          "Bir atölyedeki küçük bir kompresörün haznesine bağlı, içinde cıva bulunan açık uçlu U borusunda, açık koldaki cıva seviyesi hazneye bağlı koldakinden {h} cm {if:up|yukarıdadır|aşağıdadır}. Açık hava basıncı {P0} cmHg olduğuna göre hazne içindeki havanın basıncı kaç cmHg'dir?",
-          "A mercury U-tube open at one end is connected to the tank of a small compressor in a workshop. The mercury in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the tank. Atmospheric pressure is {P0} cmHg. What is the air pressure in the tank in cmHg?",
-          "Ein an einem Ende offenes U-Rohr mit Quecksilber ist in einer Werkstatt an den Kessel eines kleinen Kompressors angeschlossen. Im offenen Schenkel steht das Quecksilber {h} cm {if:up|höher|tiefer} als im Schenkel am Kessel. Der Luftdruck beträgt {P0} cmHg. Wie groß ist der Luftdruck im Kessel in cmHg?"),
+          "Bir atölyedeki küçük bir kompresörün haznesine bağlı manometrenin açık kolu yatayla 30° açı yapacak biçimde eğiktir ve içinde cıva vardır. Eğik koldaki cıva yüzeyi, hazneye bağlı (düşey) koldaki yüzeyden tüp boyunca ölçüldüğünde {L} cm {if:up|yukarıdadır|aşağıdadır}. Açık hava basıncı {P0} cmHg olduğuna göre hazne içindeki havanın basıncı kaç cmHg'dir? (sin 30° = 0,5)",
+          "In a workshop, the open arm of a manometer connected to the tank of a small compressor is inclined at 30° to the horizontal and contains mercury. Measured along the tube, the mercury surface in the inclined arm is {L} cm {if:up|higher|lower} than the surface in the vertical arm connected to the tank. Atmospheric pressure is {P0} cmHg. What is the air pressure in the tank in cmHg? (sin 30° = 0.5)",
+          "In einer Werkstatt ist der offene Schenkel eines an den Kessel eines kleinen Kompressors angeschlossenen Manometers um 30° gegen die Waagerechte geneigt und enthält Quecksilber. Entlang des Rohrs gemessen liegt die Quecksilberoberfläche im geneigten Schenkel {L} cm {if:up|höher|tiefer} als die im senkrechten Schenkel am Kessel. Der Luftdruck beträgt {P0} cmHg. Wie groß ist der Luftdruck im Kessel in cmHg? (sin 30° = 0,5)"),
+        steps: T(
+          ["Basınç farkını yalnız <b>düşey</b> yükseklik farkı belirler. Eğik kolda tüp boyunca {L} cm, düşeyde h = {L} · sin 30° = {=L/2:1} cm eder.", "Açık koldaki cıva {if:up|yukarıda|aşağıda} olduğundan P<sub>gaz</sub> = P<sub>0</sub> {if:up|+|−} h.", "P<sub>gaz</sub> = {P0} {if:up|+|−} {=L/2:1} = {=P0+if(up,L/2,-L/2):1} cmHg."],
+          ["Only the <b>vertical</b> height difference determines the pressure difference. Along the inclined tube it is {L} cm, vertically h = {L} · sin 30° = {=L/2:1} cm.", "The mercury in the open arm is {if:up|higher|lower}, so p<sub>gas</sub> = p<sub>0</sub> {if:up|+|−} h.", "p<sub>gas</sub> = {P0} {if:up|+|−} {=L/2:1} = {=P0+if(up,L/2,-L/2):1} cmHg."],
+          ["Nur der <b>senkrechte</b> Höhenunterschied bestimmt den Druckunterschied. Entlang des geneigten Rohrs sind es {L} cm, senkrecht h = {L} · sin 30° = {=L/2:1} cm.", "Das Quecksilber im offenen Schenkel steht {if:up|höher|tiefer}, also p<sub>Gas</sub> = p<sub>0</sub> {if:up|+|−} h.", "p<sub>Gas</sub> = {P0} {if:up|+|−} {=L/2:1} = {=P0+if(up,L/2,-L/2):1} cmHg."]),
       },
-      { // 5: sera
+      { // 5: dağ evinde manometre; yerel açık hava basıncı yükseklikle azalır
+        vars: { z: { values: [500, 800, 1000, 1500] }, h: { values: [5, 10, 12, 15, 20, 24] }, up: { values: [0, 1] }, P0: "76 - z / 100" },
+        where: [],
+        answer: "P0 + if(up, h, -h)", unit: "cmHg", decimals: 0,
+        distractors: ["76 + if(up, h, -h)", "P0 + if(up, -h, h)", "P0", "76 - z / 1000 + if(up, h, -h)"],
+        figure: (v, f) => manoSekli(f, { mod: "acik", px: 3.2, h: v.h, up: v.up, gaz: f.t({ tr: "gaz kabı", en: "gas vessel", de: "Gasbehälter" }), hEt: f.n(v.h) + " cm", P0Et: "?", alt: f.t({ tr: "yükseklik ", en: "altitude ", de: "Höhe " }) + v.z + " m", sivi: f.t({ tr: "cıva", en: "mercury", de: "Quecksilber" }) }),
         text: T(
-          "Bir sera denemesinde kapalı bir gaz haznesine bağlanan, içinde cıva bulunan açık uçlu U borusunda, açık koldaki cıva seviyesi hazneye bağlı koldakinden {h} cm {if:up|yukarıdadır|aşağıdadır}. Açık hava basıncı {P0} cmHg olduğuna göre haznedeki gazın basıncı kaç cmHg'dir?",
-          "In a greenhouse trial, a mercury U-tube open at one end is connected to a closed gas chamber. The mercury in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the chamber. Atmospheric pressure is {P0} cmHg. What is the gas pressure in the chamber in cmHg?",
-          "Bei einem Gewächshausversuch ist ein an einem Ende offenes U-Rohr mit Quecksilber an eine geschlossene Gaskammer angeschlossen. Im offenen Schenkel steht das Quecksilber {h} cm {if:up|höher|tiefer} als im Schenkel an der Kammer. Der Luftdruck beträgt {P0} cmHg. Wie groß ist der Gasdruck in der Kammer in cmHg?"),
+          "Deniz seviyesinde açık hava basıncı 76 cmHg'dir ve yükseldikçe her 100 m'de 1 cmHg azalır. Deniz seviyesinden {z} m yüksekteki bir dağ evinde, bir gaz kabına bağlı açık uçlu cıvalı U borusunda, açık koldaki cıva seviyesi kaba bağlı koldakinden {h} cm {if:up|yukarıdadır|aşağıdadır}. Kaptaki gazın basıncı kaç cmHg'dir?",
+          "Atmospheric pressure at sea level is 76 cmHg and falls by 1 cmHg for every 100 m of height. In a mountain hut {z} m above sea level, in an open mercury U-tube connected to a gas vessel, the mercury in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the vessel. What is the gas pressure in the vessel in cmHg?",
+          "Auf Meereshöhe beträgt der Luftdruck 76 cmHg und sinkt pro 100 m Höhe um 1 cmHg. In einer Berghütte {z} m über dem Meer steht in einem offenen Quecksilber-U-Rohr, das an einen Gasbehälter angeschlossen ist, das Quecksilber im offenen Schenkel {h} cm {if:up|höher|tiefer} als im Schenkel am Behälter. Wie groß ist der Gasdruck im Behälter in cmHg?"),
+        steps: T(
+          ["Dağ evinde açık hava basıncı: P<sub>0</sub> = 76 − {z} / 100 = {P0} cmHg.", "Açık koldaki cıva {if:up|yukarıda|aşağıda} olduğundan P<sub>gaz</sub> = P<sub>0</sub> {if:up|+|−} h.", "P<sub>gaz</sub> = {P0} {if:up|+|−} {h} = {=P0+if(up,h,-h):0} cmHg. (76 cmHg'yi doğrudan kullanmak yanlıştır.)"],
+          ["Atmospheric pressure in the hut: p<sub>0</sub> = 76 − {z} / 100 = {P0} cmHg.", "The mercury in the open arm is {if:up|higher|lower}, so p<sub>gas</sub> = p<sub>0</sub> {if:up|+|−} h.", "p<sub>gas</sub> = {P0} {if:up|+|−} {h} = {=P0+if(up,h,-h):0} cmHg. (Using 76 cmHg directly would be wrong.)"],
+          ["Luftdruck in der Hütte: p<sub>0</sub> = 76 − {z} / 100 = {P0} cmHg.", "Das Quecksilber im offenen Schenkel steht {if:up|höher|tiefer}, also p<sub>Gas</sub> = p<sub>0</sub> {if:up|+|−} h.", "p<sub>Gas</sub> = {P0} {if:up|+|−} {h} = {=P0+if(up,h,-h):0} cmHg. (76 cmHg direkt zu verwenden wäre falsch.)"]),
       },
     ],
   });
