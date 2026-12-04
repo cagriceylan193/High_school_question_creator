@@ -556,7 +556,12 @@ const SOLVERS = {
     return (s.a * s.b) / (s.b * s.c);
   },
   "fiz-kaldirma-yuzen": (s) => (s.dS * s.k) / s.n,
-  "fiz-isi-grafik-erime": (s) => ((s.kurgu || 1) === 5 ? (s.m * 80) / (s.t2 - s.t1) : (s.P * (s.t2 - s.t1)) / s.m),  // k5: güç = m·80 / erime süresi
+  "fiz-isi-grafik-erime": (s) => {
+    // sabit güç: üç bölümün eğimleri tek P ile tutarlı olmalı (grafikten çıkan öz ısılar gerçekçi aralıkta)
+    const cs = (s.P * s.t1) / (s.m * (s.Te - s.T0)), cl = (s.P * (s.t3 - s.t2)) / (s.m * (s.T3 - s.Te));
+    if (!(cs >= 0.03 && cs <= 1.1 && cl >= 0.03 && cl <= 1.1)) return NaN;
+    return (s.kurgu || 1) === 5 ? (s.m * 80) / (s.t2 - s.t1) : (s.P * (s.t2 - s.t1)) / s.m;   // k5: güç = m·80 / erime süresi
+  },
   "fiz9-genlesme": (s) => s.L0 * s.k * 1e-5 * s.dT * 1000,
   "fiz10-manometre": (s) => {
     const k = s.kurgu || 1, sg = s.up ? 1 : -1;

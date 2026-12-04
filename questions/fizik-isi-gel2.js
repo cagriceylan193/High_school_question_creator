@@ -246,30 +246,34 @@
       "Ein wärmeisoliertes Gefäß ist durch ein dünnes, gut wärmeleitendes Blech in zwei Kammern geteilt. In die Kammern kommen die Proben K und L derselben Flüssigkeit: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Wärme wird nur zwischen K und L ausgetauscht.",
     ),
     scenarios: [
-      {}, // 1: levhayla bölünmüş kap
-      { // 2: iki hazneli termos
-        text: T(
-          "Isıca yalıtılmış iki hazneli bir termos, ısıyı iyi ileten ince bir bakır levhayla ayrılmıştır. Hazneler aynı sıvıdan K ve L örnekleriyle dolduruluyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Isı alışverişi yalnız K ile L arasında olduğuna göre,",
-          "A thermally insulated two-chamber thermos is divided by a thin copper sheet that conducts heat well. The chambers are filled with samples K and L of the same liquid: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. Heat is exchanged only between K and L.",
-          "Eine wärmeisolierte Zwei-Kammer-Thermoskanne ist durch ein dünnes, gut wärmeleitendes Kupferblech getrennt. Die Kammern werden mit den Proben K und L derselben Flüssigkeit gefüllt: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Wärme wird nur zwischen K und L ausgetauscht."),
+      {}, // 1: bölmeli yalıtılmış kap
+      { // 2: iki bölmeli termos, süt
+        text: {
+          tr: "İki bölmeli, ısıca yalıtılmış bir termosun bölmeleri ısıyı iyi ileten ince bir paslanmaz çelik duvarla ayrılmıştır. Bölmelere aynı sütten K ve L örnekleri konuyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Isı alışverişi yalnız K ile L arasında olduğuna göre,",
+          en: "The two compartments of an insulated thermos are separated by a thin stainless-steel wall that conducts heat well. Samples K and L of the same milk are put into the compartments: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. Heat is exchanged only between K and L.",
+          de: "Die beiden Kammern einer isolierten Thermoskanne sind durch eine dünne, gut wärmeleitende Edelstahlwand getrennt. In die Kammern kommen die Proben K und L derselben Milch: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Wärme wird nur zwischen K und L ausgetauscht.",
+        },
       },
-      { // 3: iç içe kaplar
-        text: T(
-          "Bir öğrenci, ısıca yalıtılmış bir kabın içine ince metal bir silindir yerleştiriyor. Silindirin içine aynı sıvıdan K örneği, dışına L örneği konuyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Isı alışverişi yalnız K ile L arasında olduğuna göre,",
-          "A student places a thin metal cylinder inside a thermally insulated container. Sample K of the same liquid goes inside the cylinder and sample L outside it: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. Heat is exchanged only between K and L.",
-          "Ein Schüler stellt einen dünnen Metallzylinder in ein wärmeisoliertes Gefäß. Die Probe K derselben Flüssigkeit kommt in den Zylinder, die Probe L außerhalb: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Wärme wird nur zwischen K und L ausgetauscht."),
+      { // 3: maket havuz, su
+        text: {
+          tr: "Bir mühendislik öğrencisi, ısıca yalıtılmış bir maket havuzu ince bir bakır perdeyle iki bölüme ayırıyor. Bölümlere aynı sudan K ve L örnekleri dolduruluyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Perde ısıyı çok iyi ilettiğinden ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre,",
+          en: "An engineering student splits an insulated model swimming pool into two sections with a thin copper screen. The sections are filled with samples K and L of the same water: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. The screen conducts heat very well, so heat is exchanged only between K and L.",
+          de: "Eine Ingenieurstudentin teilt ein isoliertes Modell-Schwimmbecken mit einer dünnen Kupferwand in zwei Abschnitte. Die Abschnitte werden mit den Proben K und L desselben Wassers gefüllt: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Die Wand leitet die Wärme sehr gut, daher wird Wärme nur zwischen K und L ausgetauscht.",
+        },
       },
-      { // 4: ısı değiştirici
-        text: T(
-          "Isıca yalıtılmış küçük bir ısı değiştiricinin iki kolu, ısıyı iyi ileten ince bir duvarla ayrılmıştır. Kollara aynı sıvıdan K ve L örnekleri konuyor ve akış durduruluyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Isı alışverişi yalnız K ile L arasında olduğuna göre,",
-          "The two sections of a small thermally insulated heat exchanger are separated by a thin wall that conducts heat well. Samples K and L of the same liquid are put into the sections and the flow is stopped: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. Heat is exchanged only between K and L.",
-          "Die beiden Abschnitte eines kleinen wärmeisolierten Wärmetauschers sind durch eine dünne, gut wärmeleitende Wand getrennt. In die Abschnitte kommen die Proben K und L derselben Flüssigkeit, und die Strömung wird gestoppt: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Wärme wird nur zwischen K und L ausgetauscht."),
+      { // 4: iki hazneli ısı deposu, yağ
+        text: {
+          tr: "Güneş enerjili bir sistemin yalıtılmış ısı deposu, ısıyı iyi ileten bir alüminyum levhayla iki hazneye ayrılmıştır. Haznelere aynı yağdan K ve L örnekleri konuyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Dışarıyla ısı alışverişi olmadığına göre,",
+          en: "The insulated heat store of a solar system is divided into two chambers by an aluminium plate that conducts heat well. Samples K and L of the same oil are put into the chambers: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. There is no heat exchange with the surroundings.",
+          de: "Der isolierte Wärmespeicher einer Solaranlage ist durch eine gut wärmeleitende Aluminiumplatte in zwei Kammern geteilt. In die Kammern kommen die Proben K und L desselben Öls: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Es findet kein Wärmeaustausch mit der Umgebung statt.",
+        },
       },
-      { // 5: akvaryum iki bölme
-        text: T(
-          "Bir akvaryum, ısıyı iyi ileten ince bir cam bölmeyle iki kısma ayrılmış ve çevreyle ısı alışverişi önemsizdir. Kısımlara aynı sudan K ve L örnekleri konuyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Isı alışverişi yalnız K ile L arasında olduğuna göre,",
-          "An aquarium is divided into two parts by a thin glass partition that conducts heat well, and heat exchange with the surroundings is negligible. Samples K and L of the same water are put into the parts: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. Heat is exchanged only between K and L.",
-          "Ein Aquarium ist durch eine dünne, gut wärmeleitende Glasscheibe in zwei Teile geteilt, und der Wärmeaustausch mit der Umgebung ist vernachlässigbar. In die Teile kommen die Proben K und L desselben Wassers: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Wärme wird nur zwischen K und L ausgetauscht."),
+      { // 5: akvaryum maketi, su
+        text: {
+          tr: "Bir biyoloji laboratuvarında yalıtılmış bir akvaryum maketi, ince bir cam bölmeyle ikiye ayrılıyor; cam ısıyı yeterince iyi iletiyor. Bölmelere aynı tatlı sudan K ve L örnekleri konuyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Isı alışverişi yalnız K ile L arasında olduğuna göre,",
+          en: "In a biology lab, an insulated model aquarium is divided in two by a thin glass partition; the glass conducts heat well enough. Samples K and L of the same fresh water are put into the sections: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. Heat is exchanged only between K and L.",
+          de: "In einem Biologielabor wird ein isoliertes Modellaquarium durch eine dünne Glaswand in zwei Hälften geteilt; das Glas leitet die Wärme ausreichend gut. In die Hälften kommen die Proben K und L desselben Süßwassers: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Wärme wird nur zwischen K und L ausgetauscht.",
+        },
       },
     ],
   });
@@ -295,33 +299,44 @@
       "Metal pieces K, L and M with masses and specific heats m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C are kept in boiling water for a long time until they reach 100 °C. Each is then put into one of three identical, thermally insulated cups, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the cups related at thermal equilibrium? (The heat taken by the cups is negligible.)",
       "Die Metallstücke K, L und M mit den Massen und spezifischen Wärmekapazitäten m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C werden lange in siedendem Wasser auf 100 °C gebracht. Danach kommt jedes in einen von drei gleichen, wärmeisolierten Bechern mit je {ms} g Wasser von {Ts} °C. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Bechern im thermischen Gleichgewicht? (Die von den Bechern aufgenommene Wärme ist vernachlässigbar.)",
     ),
-    scenarios: [
-      {}, // 1: metal parçaları ve bardaklar
-      { // 2: sıcak taşlar / masaj
-        text: T(
-          "Kütleleri ve öz ısıları m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C olan K, L ve M madeni ağırlıkları, kaynayan suda uzun süre bekletilerek 100 °C'ye getiriliyor. Sonra her biri, içinde {Ts} °C sıcaklıkta {ms} g su bulunan özdeş ve ısıca yalıtılmış üç kaptan birine konuyor. Isıl denge sağlandığında kaplardaki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Kapların aldığı ısı önemsizdir.)",
-          "Metal weights K, L and M with masses and specific heats m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C are kept in boiling water for a long time until they reach 100 °C. Each is then put into one of three identical, thermally insulated containers, each holding {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the containers related at thermal equilibrium? (The heat taken by the containers is negligible.)",
-          "Die Metallgewichte K, L und M mit den Massen und spezifischen Wärmekapazitäten m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C werden lange in siedendem Wasser auf 100 °C gebracht. Danach kommt jedes in eines von drei gleichen, wärmeisolierten Gefäßen mit je {ms} g Wasser von {Ts} °C. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Gefäßen im thermischen Gleichgewicht? (Die von den Gefäßen aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-      { // 3: ocak üstü metal çubuklar
-        text: T(
-          "Kütleleri ve öz ısıları m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C olan K, L ve M metal çubuklar, kaynayan suda uzun süre bekletilerek 100 °C'ye getiriliyor. Sonra her biri, içinde {Ts} °C sıcaklıkta {ms} g su bulunan özdeş ve ısıca yalıtılmış üç termos bardaktan birine daldırılıyor. Isıl denge sağlandığında bardaklardaki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Bardakların aldığı ısı önemsizdir.)",
-          "Metal rods K, L and M with masses and specific heats m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C are kept in boiling water for a long time until they reach 100 °C. Each is then dipped into one of three identical, thermally insulated thermos cups, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the cups related at thermal equilibrium? (The heat taken by the cups is negligible.)",
-          "Die Metallstäbe K, L und M mit den Massen und spezifischen Wärmekapazitäten m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C werden lange in siedendem Wasser auf 100 °C gebracht. Danach wird jeder in einen von drei gleichen, wärmeisolierten Thermosbechern mit je {ms} g Wasser von {Ts} °C getaucht. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Bechern im thermischen Gleichgewicht? (Die von den Bechern aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-      { // 4: bilyalar
-        text: T(
-          "Kütleleri ve öz ısıları m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C olan K, L ve M bilya yığınları, kaynayan suda uzun süre bekletilerek 100 °C'ye getiriliyor. Sonra her biri, içinde {Ts} °C sıcaklıkta {ms} g su bulunan özdeş ve ısıca yalıtılmış üç behere boşaltılıyor. Isıl denge sağlandığında beherlerdeki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Beherlerin aldığı ısı önemsizdir.)",
-          "Piles of balls K, L and M with masses and specific heats m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C are kept in boiling water for a long time until they reach 100 °C. Each is then emptied into one of three identical, thermally insulated beakers, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the beakers related at thermal equilibrium? (The heat taken by the beakers is negligible.)",
-          "Die Kugelhaufen K, L und M mit den Massen und spezifischen Wärmekapazitäten m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C werden lange in siedendem Wasser auf 100 °C gebracht. Danach wird jeder in eines von drei gleichen, wärmeisolierten Bechergläsern mit je {ms} g Wasser von {Ts} °C geschüttet. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Bechergläsern im thermischen Gleichgewicht? (Die von den Bechergläsern aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-      { // 5: sanat atölyesi / heykel parçaları
-        text: T(
-          "Bir heykel atölyesinde kütleleri ve öz ısıları m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C olan K, L ve M heykel parçaları, kaynayan suda uzun süre bekletilerek 100 °C'ye getiriliyor. Sonra her biri, içinde {Ts} °C sıcaklıkta {ms} g su bulunan özdeş ve ısıca yalıtılmış üç kovadan birine konuyor. Isıl denge sağlandığında kovalardaki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Kovaların aldığı ısı önemsizdir.)",
-          "In a sculpture studio, pieces K, L and M with masses and specific heats m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C are kept in boiling water for a long time until they reach 100 °C. Each is then put into one of three identical, thermally insulated buckets, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the buckets related at thermal equilibrium? (The heat taken by the buckets is negligible.)",
-          "In einem Bildhaueratelier werden die Stücke K, L und M mit den Massen und spezifischen Wärmekapazitäten m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C lange in siedendem Wasser auf 100 °C gebracht. Danach kommt jedes in einen von drei gleichen, wärmeisolierten Eimern mit je {ms} g Wasser von {Ts} °C. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Eimern im thermischen Gleichgewicht? (Die von den Eimern aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-    ],
+    scenarios: (() => {
+      const MC = {
+        tr: "m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C",
+        en: "m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C",
+        de: "m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C",
+      };
+      return [
+        {}, // 1: metal parçaları, yalıtılmış bardaklar
+        { // 2: demir bilyalar, çay bardakları
+          text: {
+            tr: `Bir mutfak deneyinde bilyeler, kütleleri ve öz ısıları ${MC.tr} olan K, L ve M, kaynayan suda 100 °C'ye ulaşana kadar bekletiliyor. Sonra her bilye, içinde {Ts} °C sıcaklıkta {ms} g su bulunan özdeş ve yalıtılmış üç fincandan birine bırakılıyor. Isıl denge sağlandığında fincanlardaki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Fincanların aldığı ısı önemsizdir.)`,
+            en: `In a kitchen experiment, three balls K, L and M with masses and specific heats ${MC.en} are kept in boiling water until they reach 100 °C. Each ball is then dropped into one of three identical, insulated cups, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the cups related at thermal equilibrium? (The heat taken by the cups is negligible.)`,
+            de: `In einem Küchenexperiment werden drei Kugeln K, L und M mit den Massen und spezifischen Wärmekapazitäten ${MC.de} in siedendem Wasser auf 100 °C gebracht. Danach kommt jede Kugel in eine von drei gleichen, isolierten Tassen mit je {ms} g Wasser von {Ts} °C. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Tassen im thermischen Gleichgewicht? (Die von den Tassen aufgenommene Wärme ist vernachlässigbar.)`,
+          },
+        },
+        { // 3: madeni paralar, kalorimetre kapları
+          text: {
+            tr: `Bir kuyumcu atölyesinde kütleleri ve öz ısıları ${MC.tr} olan K, L ve M madeni para yığınları, kaynayan suyla 100 °C'ye getiriliyor. Sonra her yığın, {Ts} °C sıcaklıkta {ms} g su içeren özdeş ve yalıtılmış üç kalorimetre kabından birine atılıyor. Isıl denge sağlandığında kaplardaki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Kapların aldığı ısı önemsizdir.)`,
+            en: `In a jeweller's workshop, stacks of coins K, L and M with masses and specific heats ${MC.en} are brought to 100 °C with boiling water. Each stack is then dropped into one of three identical, insulated calorimeter vessels, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the vessels related at thermal equilibrium? (The heat taken by the vessels is negligible.)`,
+            de: `In einer Goldschmiedewerkstatt werden die Münzstapel K, L und M mit den Massen und spezifischen Wärmekapazitäten ${MC.de} mit siedendem Wasser auf 100 °C gebracht. Danach kommt jeder Stapel in eines von drei gleichen, isolierten Kalorimetergefäßen mit je {ms} g Wasser von {Ts} °C. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Gefäßen im thermischen Gleichgewicht? (Die von den Gefäßen aufgenommene Wärme ist vernachlässigbar.)`,
+          },
+        },
+        { // 4: laboratuvar, beherler
+          text: {
+            tr: `Bir fizik laboratuvarında kütleleri ve öz ısıları ${MC.tr} olan K, L ve M metal silindirler, kaynayan suyun içinde 100 °C'ye ulaşıncaya kadar tutuluyor. Her silindir, içinde {Ts} °C sıcaklıkta {ms} g su bulunan özdeş ve ısıca yalıtılmış üç beherden birine konuyor. Isıl denge kurulduğunda beherlerdeki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Beherlerin aldığı ısı önemsizdir.)`,
+            en: `In a physics lab, metal cylinders K, L and M with masses and specific heats ${MC.en} are held in boiling water until they reach 100 °C. Each cylinder is put into one of three identical, thermally insulated beakers, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the beakers related at equilibrium? (The heat taken by the beakers is negligible.)`,
+            de: `In einem Physiklabor werden die Metallzylinder K, L und M mit den Massen und spezifischen Wärmekapazitäten ${MC.de} in siedendem Wasser gehalten, bis sie 100 °C erreicht haben. Jeder Zylinder kommt in eines von drei gleichen, wärmeisolierten Bechergläsern mit je {ms} g Wasser von {Ts} °C. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Bechergläsern im Gleichgewicht? (Die von den Bechergläsern aufgenommene Wärme ist vernachlässigbar.)`,
+          },
+        },
+        { // 5: kaynak atölyesi, soğutma kovaları
+          text: {
+            tr: `Bir kaynak atölyesinde kütleleri ve öz ısıları ${MC.tr} olan K, L ve M metal parçalar, fırında 100 °C'ye ısıtılıyor. Parçalar, her birinde {Ts} °C sıcaklıkta {ms} g su bulunan özdeş ve yalıtılmış üç soğutma kovasına ayrı ayrı daldırılıyor. Isıl denge sağlandığında kovalardaki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Kovaların aldığı ısı önemsizdir.)`,
+            en: `In a welding shop, metal pieces K, L and M with masses and specific heats ${MC.en} are heated to 100 °C in an oven. The pieces are dipped one by one into three identical, insulated cooling buckets, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the buckets related at thermal equilibrium? (The heat taken by the buckets is negligible.)`,
+            de: `In einer Schweißerei werden die Metallstücke K, L und M mit den Massen und spezifischen Wärmekapazitäten ${MC.de} im Ofen auf 100 °C erhitzt. Die Stücke werden einzeln in drei gleiche, isolierte Kühleimer getaucht, die je {ms} g Wasser von {Ts} °C enthalten. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Eimern im thermischen Gleichgewicht? (Die von den Eimern aufgenommene Wärme ist vernachlässigbar.)`,
+          },
+        },
+      ];
+    })(),
   });
 
   // ---------- 5) Yazılı: dondurucuda buz kalıbı (MEB yazılı biçimi, kısmi puanlı, FİZ.9.4.3) ----------

@@ -994,16 +994,19 @@
         return f.isiSahne({
           kap, kapO: { ...kapO, etiket: f.t(ad) }, kaynak, kaynakEt: kaynakEt && f.t(kaynakEt),
           baslik: f.t(ad), xmax: v.t3 + 1, ymin, ymax: v.T3 + 10,
-          xticks: [v.t1, v.t2, v.t3], yticks: [v.T0, v.Te, v.T3].filter((x) => x !== 0), fx: (x) => f.n(x), fy: (y) => f.n(y),
+          xticks: [v.t1, v.t2], yticks: [v.T0, v.Te, v.T3].filter((x) => x !== 0), fx: (x) => f.n(x), fy: (y) => f.n(y),
           xLabel: f.t({ tr: "t (dk)", en: "t (min)", de: "t (min)" }), yLabel: f.t({ tr: "Sıcaklık (°C)", en: "Temperature (°C)", de: "Temperatur (°C)" }),
           curves: [{ pts: [[0, v.T0], [v.t1, v.Te], [v.t2, v.Te], [v.t3, v.T3]] }],
         });
       };
-      const dur = ["dur == round(dur)", "dur >= 2", "dur <= 12"];
+      const dur = ["t1 * 2 == round(t1 * 2)", "dur * 2 == round(dur * 2)", "(t3 - t2) * 2 == round((t3 - t2) * 2)", "t1 >= 1.5", "dur >= 4", "t3 - t2 >= 1.5", "t3 <= 24"];
       return [
-        {}, // 1: saf katı (ana şekil)
+        { // 1: saf katı (ana şekil; üç bölüm tek P ile tutarlı)
+          vars: { P: { values: [100, 200, 250, 400, 500] }, m: { values: [20, 40, 50, 100] }, Lh: { values: [20, 40, 60, 80] }, T0: { values: [-20, -10, 0, 10, 20] }, Te: { values: [40, 60, 80] }, dT: { values: [20, 30, 40] }, T3: "Te + dT", t1: "m * 0.5 * (Te - T0) / P", dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + m * 0.8 * dT / P" },
+          where: dur,
+        },
         { // 2: parafin, test tüpü + ısıtma plakası
-          vars: { P: { values: [100, 200, 400] }, m: { values: [20, 40, 50] }, Lh: { values: [40, 50] }, t1: { min: 2, max: 5 }, dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + 3", T0: { values: [15, 20, 25] }, Te: { values: [52, 55, 58] }, T3: "Te + 25" },
+          vars: { P: { values: [50, 100, 200, 400] }, m: { values: [20, 40, 50, 100] }, Lh: { values: [40, 50] }, T0: { values: [15, 20, 25] }, Te: { values: [52, 55, 58] }, dT: { values: [20, 25, 30] }, T3: "Te + dT", t1: "m * 0.5 * (Te - T0) / P", dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + m * 0.6 * dT / P" },
           where: dur,
           figure: fig({ tr: "Parafin", en: "Paraffin", de: "Paraffin" }, "tup", { sivi: 0.55, cls: "liq3" }, "plaka", { tr: "ısıtma plakası", en: "hot plate", de: "Heizplatte" }),
           text: {
@@ -1013,7 +1016,7 @@
           },
         },
         { // 3: lehim külçesi, ocak
-          vars: { P: { values: [100, 200, 350, 700] }, m: { values: [50, 100, 200] }, Lh: { values: [8, 10, 12, 14] }, t1: { min: 2, max: 5 }, dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + 3", T0: { values: [20, 25] }, Te: { values: [183] }, T3: "Te + 30" },
+          vars: { P: { values: [20, 25, 40, 50, 80, 100] }, m: { values: [50, 100, 200, 250] }, Lh: { values: [8, 10, 12, 14] }, T0: { values: [23, 33, 43] }, Te: { values: [183] }, dT: { values: [30, 40, 50] }, T3: "Te + dT", t1: "m * 0.04 * (Te - T0) / P", dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + m * 0.04 * dT / P" },
           where: dur,
           figure: fig({ tr: "Lehim", en: "Solder", de: "Lot" }, "blok", { cls: "obj" }, "ocak", { tr: "lehim ocağı", en: "soldering stove", de: "Lötofen" }),
           text: {
@@ -1023,7 +1026,7 @@
           },
         },
         { // 4: kakao yağı, fincan + benmari
-          vars: { P: { values: [100, 200, 400, 500] }, m: { values: [20, 40, 50, 100] }, Lh: { values: [30, 35, 40] }, t1: { min: 2, max: 5 }, dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + 3", T0: { values: [10, 15, 20] }, Te: { values: [32, 34, 36] }, T3: "Te + 14" },
+          vars: { P: { values: [25, 50, 100, 200] }, m: { values: [20, 40, 50, 100] }, Lh: { values: [30, 35, 40] }, T0: { values: [10, 14, 18] }, Te: { values: [34] }, dT: { values: [10, 16, 20] }, T3: "Te + dT", t1: "m * 0.5 * (Te - T0) / P", dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + m * 0.5 * dT / P" },
           where: dur,
           figure: fig({ tr: "Kakao yağı", en: "Cocoa butter", de: "Kakaobutter" }, "fincan", { sivi: 0.5, cls: "liq2" }, "plaka", { tr: "benmari", en: "double boiler", de: "Wasserbad" }),
           text: {
@@ -1033,8 +1036,8 @@
           },
         },
         { // 5: buz, ısıtıcının gücü sorulur (model değişir)
-          vars: { m: { values: [20, 40, 50, 100] }, Lh: { values: [80] }, dur: { values: [2, 4, 5, 8, 10] }, P: "Lh * m / dur", t1: { min: 2, max: 5 }, t2: "t1 + dur", t3: "t2 + 3", T0: { values: [-20, -10, -5] }, Te: { values: [0] }, T3: "Te + 30" },
-          where: ["P == round(P)", "P >= 100", "P <= 800"],
+          vars: { P: { values: [100, 150, 200, 250, 300, 400, 500] }, m: { values: [20, 40, 50, 100] }, Lh: { values: [80] }, T0: { values: [-30, -20, -10] }, Te: { values: [0] }, dT: { values: [30, 40] }, T3: "Te + dT", t1: "m * 0.5 * (Te - T0) / P", dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + m * 1 * dT / P" },
+          where: dur,
           answer: "P", unit: "cal/dk", decimals: 0,
           distractors: ["Lh * m", "Lh * m / t2", "Lh * m / (t3 - t1)", "Lh * m / (2 * dur)"],
           figure: fig({ tr: "Buz", en: "Ice", de: "Eis" }, "kalorimetre", { sivi: 0.12, buz: 4, termo: true, kapak: true, cls: "liq" }, "daldirma", { tr: "daldırma ısıtıcı", en: "immersion heater", de: "Tauchsieder" }),
