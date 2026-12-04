@@ -134,13 +134,62 @@ const SOLVERS = {
     return Math.abs(x) / s.t2;
   },
   // --- kuvvet, Newton ---
-  "fiz-kuvvet-agirlik": (s) => s.m * G,
-  "fiz-kuvvet-newton2": (s) => s.F / s.m,
-  "fiz-kuvvet-net": (s) => Math.abs(s.F1 - s.F2),
-  "fiz-kuvvet-iki-blok": (s) => s.m2 * (s.F / (s.m1 + s.m2)),
-  "fiz-kuvvet-surtunme": (s) => (s.F - s.mu * s.m * G) / s.m,
-  "fiz11-egik-duzlem": (s) => G * (SIN[s.ang] - s.k * COS[s.ang]),
-  "fiz11-atwood": (s) => ((s.m1 - s.m2) * G) / (s.m1 + s.m2),
+  "fiz-kuvvet-agirlik": (s) => {
+    // G = m·g; kurguya göre: Ay (g = 1,6), dinamometreden kütle, sabit hızda halat (ΣF = 0), masada tepki (ΣF = 0)
+    const k = s.kurgu || 1;
+    if (k === 2) return s.m * 1.6;
+    if (k === 3) return s.W / G;
+    if (k === 4 || k === 5) { const a = 0; return s.m * (G + a); }
+    return s.m * G;
+  },
+  "fiz-kuvvet-newton2": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return s.m * s.a;
+    if (k === 3) return s.F / s.a;
+    if (k === 4) { let v = 0; const dt = 1e-3, n = Math.round(s.t / dt); for (let i = 0; i < n; i++) v += (s.F / s.m) * dt; return v; }   // hız adım adım
+    return s.F / s.m;
+  },
+  "fiz-kuvvet-net": (s) => {
+    // işaretli kuvvetler (+ sağ / aşağı); kurgu 3 aynı yön; kurgu 4 dengeleyici = −(F1 + F2)
+    const k = s.kurgu || 1, F = [s.F1, k === 3 ? s.F2 : -s.F2], R = F[0] + F[1];
+    return Math.abs(k === 4 ? -R : R);
+  },
+  "fiz-kuvvet-iki-blok": (s) => {
+    // serbest cisim denklemleri: K: F − N = m1·a, L: N = m2·a (kurgu 3'te kuvvet öndeki L'ye: F − T = m2·a, T = m1·a) → 2×2 Cramer
+    const k = s.kurgu || 1;
+    const [mA, mB] = k === 3 ? [s.m2, s.m1] : [s.m1, s.m2];   // kuvvetin uygulandığı / diğeri
+    const A = [[mA, 1], [mB, -1]], B = [s.F, 0], D = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+    const a = (B[0] * A[1][1] - A[0][1] * B[1]) / D, N = (A[0][0] * B[1] - B[0] * A[1][0]) / D;
+    return k === 4 ? a : Math.abs(N);
+  },
+  "fiz-kuvvet-surtunme": (s) => {
+    // F − μ·m·g = m·a; kurguya göre bilinmeyen
+    const k = s.kurgu || 1, fr = s.mu * s.m * G;
+    if (k === 2) return fr;
+    if (k === 3) return s.m * s.a + fr;
+    if (k === 4) return (s.F - s.m * s.a) / (s.m * G);
+    if (k === 5) return (s.F - s.f0) / s.m;
+    return (s.F - fr) / s.m;
+  },
+  "fiz11-egik-duzlem": (s) => {
+    // düzlem boyunca kuvvetler (m = 1): G·sin − k·G·cos; kurgu 2 yol boyunca sayısal ilerletme, 3 sürtünme kuvveti, 4 υ = a·t
+    const k = s.kurgu || 1, a = G * SIN[s.ang] - s.k * G * COS[s.ang];
+    if (k === 2) { let v = 0, x = 0; const dt = 1e-4; while (x + v * dt + 0.5 * a * dt * dt < s.L) { x += v * dt + 0.5 * a * dt * dt; v += a * dt; } const rem = s.L - x; return Math.sqrt(v * v + 2 * a * rem); }
+    if (k === 3) return s.k * s.m * G * COS[s.ang];
+    if (k === 4) return a * s.t;
+    return a;
+  },
+  "fiz11-atwood": (s) => {
+    // iki cismin denklemleri: m1·g − T = m1·a, T − m2·g = m2·a → Cramer (bilinmeyenler a, T)
+    const A = [[s.m1, 1], [s.m2, -1]], B = [s.m1 * G, -s.m2 * G], D = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+    const a = (B[0] * A[1][1] - A[0][1] * B[1]) / D, T = (A[0][0] * B[1] - B[0] * A[1][0]) / D;
+    const k = s.kurgu || 1;
+    if (k === 2) return Math.abs(T);
+    if (k === 3) return a * s.t;
+    if (k === 4) return (a * s.t * s.t) / 2;
+    if (k === 5) return 2 * Math.abs(T);
+    return a;
+  },
   // --- atışlar ---
   "fiz11-yatay-atis": (s) => {
     // yörünge sayısal: PROJ(vx, vy0, y0) yere (y = 0) iniş anını, konumu ve hızı verir
@@ -291,10 +340,36 @@ const SOLVERS = {
   "fiz11-transformator": (s) => (s.Vp * s.Ns) / s.Np,
   "fiz11-induksiyon": (s) => (s.B * s.L * s.v) / s.R,
   // --- mekanik ek şablonlar (fizik-mekanik-ek.js) ---
-  "fiz11-limit-hiz-kutle": (s) => s.vK * Math.sqrt(s.n),
-  "fiz11-limit-hiz-ivme": (s) => { const k = 1 * G / (s.vL * s.vL); return (1 * G - k * s.v * s.v) / 1; },
-  "fiz11-surtunme-statik": (s) => (s.F < s.ms * s.m * G ? s.F : s.mk * s.m * G),
-  "fiz11-surtunme-acili-cekme": (s) => (s.F * COS[s.ang] - s.k * (s.m * G - s.F * SIN[s.ang])) / s.m,
+  "fiz11-limit-hiz-kutle": (s) => {
+    // limit hız: k·v² = m·g denkleminin ikiye bölmeyle çözümü (K için k = m·g / vK²)
+    const term = (m, kk) => { let lo = 0, hi = 1e4; for (let i = 0; i < 200; i++) { const v = (lo + hi) / 2; if (kk * v * v < m * G) lo = v; else hi = v; } return (lo + hi) / 2; };
+    const k0 = G / (s.vK * s.vK), q = s.kurgu || 1;
+    if (q === 3) { const kL = (s.n * G) / ((s.vK * s.r) ** 2); return term(1, kL); }   // L'nin limit hızından k, sonra K
+    if (q === 4) return term(1, k0 * s.n);
+    return term(s.n, k0);
+  },
+  "fiz11-limit-hiz-ivme": (s) => {
+    const q = s.kurgu || 1, m = q === 4 ? s.m : 1, k = (m * G) / (s.vL * s.vL);
+    if (q === 3) { let lo = 0, hi = s.vL; for (let i = 0; i < 200; i++) { const v = (lo + hi) / 2; if ((m * G - k * v * v) / m > s.a) lo = v; else hi = v; } return (lo + hi) / 2; }
+    if (q === 4) return k * s.v * s.v;
+    return Math.abs(m * G - k * s.v * s.v) / m;
+  },
+  "fiz11-surtunme-statik": (s) => {
+    const q = s.kurgu || 1, fs = s.ms * s.m * G, fk = s.mk * s.m * G;
+    if (q === 3) return fs;
+    if (q === 4) return (s.F - fk) / s.m;
+    if (q === 5) { const need = s.m * s.A; return need < fs ? need : fk; }   // kutunun kamyonetle birlikte hızlanması için gereken kuvvet
+    return s.F < fs ? s.F : fk;
+  },
+  "fiz11-surtunme-acili-cekme": (s) => {
+    // F'nin bileşenleri ve düşeyde denge; kurgu 3'te kuvvet aşağı doğru (sin işareti +), kurgu 5'te sabit hız için F ikiye bölmeyle
+    const q = s.kurgu || 1, c = COS[s.ang], n = SIN[s.ang];
+    if (q === 5) { let lo = 0, hi = 1e4; for (let i = 0; i < 200; i++) { const F = (lo + hi) / 2; if (F * c - s.k * (s.m * G - F * n) < 0) lo = F; else hi = F; } return (lo + hi) / 2; }
+    const N = s.m * G + (q === 3 ? 1 : -1) * s.F * n;
+    if (q === 2) return N;
+    if (q === 4) return s.k * N;
+    return (s.F * c - s.k * N) / s.m;
+  },
   "fiz11-ip-gerilme-surtunmeli": (s) => { const a = (s.F - s.k * (s.m1 + s.m2) * G) / (s.m1 + s.m2); return s.m1 * (a + s.k * G); },
   "fiz11-egik-duzlem-yukari": (s) => (s.F - s.m * G * SIN[s.ang] - s.k * s.m * G * COS[s.ang]) / s.m,
   "fiz11-masa-makara-surtunmeli": (s) => { const a = (s.m2 * G - s.k * s.m1 * G) / (s.m1 + s.m2); return s.m1 * (a + s.k * G); },

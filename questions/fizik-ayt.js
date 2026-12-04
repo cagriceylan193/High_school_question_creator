@@ -306,6 +306,66 @@
       "Eğim açısı {ang}° olan bir eğik düzlemin üzerinde serbest bırakılan blok aşağı doğru kayıyor. Blok ile düzlem arasındaki kinetik sürtünme katsayısı {k} olduğuna göre bloğun ivmesi kaç m/s²'dir? " + SINCOS.tr,
       "A block released on an incline of {ang}° slides down. The coefficient of kinetic friction between block and incline is {k}. What is the block's acceleration in m/s²? " + SINCOS.en,
       "Ein auf einer schiefen Ebene mit {ang}° Neigung losgelassener Klotz gleitet hinab. Die Gleitreibungszahl beträgt {k}. Wie groß ist seine Beschleunigung in m/s²? " + SINCOS.de),
+    // Kurgular: sürtünmeli eğik düzlemde aşağı kayma (a = g·(sin − k·cos)); kızağın hızı, rampadaki kolide sürtünme kuvveti, çatıdan kayan kar, oyun parkı kaydırağı.
+    scenarios: [
+      {}, // 1: bloğun ivmesi (ana şablon)
+      { // 2: yamaçta kızak; L m sonra sürat
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", k: { values: [0.1, 0.2, 0.25, 0.5] }, a: "10 * (sn - k * cs)", L: { values: [5, 10, 20, 40] }, v: "sqrt(2 * a * L)" },
+        answer: "v", unit: "m/s", decimals: 1, distractors: ["sqrt(2 * 10 * sn * L)", "a * L", "sqrt(a * L)", "sqrt(2 * 10 * L)"],
+        text: T(
+          "Eğim açısı {ang}° olan karla kaplı bir yamaçta durgun hâlden bırakılan bir kızak, yamaç boyunca {L} m kayıyor. Kızak ile kar arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kızağın bu noktadaki sürati kaç m/s'dir? " + SINCOS.tr,
+          "A sledge released from rest on a snowy slope inclined at {ang}° slides {L} m along the slope. The coefficient of kinetic friction between sledge and snow is {k}. What is the sledge's speed at that point, in m/s? " + SINCOS.en,
+          "Ein Schlitten wird auf einem verschneiten Hang mit {ang}° Neigung aus der Ruhe losgelassen und gleitet {L} m hangabwärts. Die Gleitreibungszahl zwischen Schlitten und Schnee beträgt {k}. Wie schnell ist der Schlitten dort in m/s? " + SINCOS.de),
+        steps: {
+          tr: ["Yamaç boyunca ivme: a = g·(sin {ang}° − k·cos {ang}°) = 10·({sn} − {k}·{cs}) = {a} m/s².", "Durgun başlayan sabit ivmeli harekette υ² = 2·a·L.", "υ = √(2 · {a} · {L}) ≈ {v:1} m/s."],
+          en: ["Acceleration along the slope: a = g·(sin {ang}° − μ·cos {ang}°) = 10·({sn} − {k}·{cs}) = {a} m/s².", "Starting from rest with constant acceleration: υ² = 2·a·L.", "υ = √(2 · {a} · {L}) ≈ {v:1} m/s."],
+          de: ["Beschleunigung längs des Hangs: a = g·(sin {ang}° − μ·cos {ang}°) = 10·({sn} − {k}·{cs}) = {a} m/s².", "Aus der Ruhe mit konstanter Beschleunigung: υ² = 2·a·L.", "υ = √(2 · {a} · {L}) ≈ {v:1} m/s."],
+        },
+      },
+      { // 3: yükleme rampasında kayan koli; sürtünme kuvveti
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", k: { values: [0.1, 0.2, 0.25, 0.5] }, a: "10 * (sn - k * cs)", m: { values: [2, 4, 5, 10, 20] } },
+        answer: "k * m * 10 * cs", unit: "N", distractors: ["k * m * 10", "k * m * 10 * sn", "m * 10 * sn", "m * a"],
+        text: T(
+          "Eğim açısı {ang}° olan bir yükleme rampasında {m} kg kütleli bir koli aşağı doğru kayıyor. Koli ile rampa arasındaki kinetik sürtünme katsayısı {k} olduğuna göre koliye etki eden sürtünme kuvveti kaç N'dir? " + SINCOS.tr,
+          "A {m} kg parcel slides down a loading ramp inclined at {ang}°. The coefficient of kinetic friction between parcel and ramp is {k}. What is the friction force on the parcel, in N? " + SINCOS.en,
+          "Ein Paket mit {m} kg rutscht eine Laderampe mit {ang}° Neigung hinab. Die Gleitreibungszahl zwischen Paket und Rampe beträgt {k}. Wie groß ist die Reibungskraft auf das Paket in N? " + SINCOS.de),
+        steps: {
+          tr: ["Rampaya dik doğrultuda denge: N = m·g·cos {ang}° = {m} · 10 · {cs} = {=m*10*cs} N.", "Kinetik sürtünme: f<sub>s</sub> = k·N (rampa boyunca yukarı, harekete zıt).", "f<sub>s</sub> = {k} · {=m*10*cs} = {=k*m*10*cs} N."],
+          en: ["Equilibrium perpendicular to the ramp: N = m·g·cos {ang}° = {m} · 10 · {cs} = {=m*10*cs} N.", "Kinetic friction: f<sub>k</sub> = μ·N (up the ramp, opposing the motion).", "f<sub>k</sub> = {k} · {=m*10*cs} = {=k*m*10*cs} N."],
+          de: ["Gleichgewicht senkrecht zur Rampe: F<sub>N</sub> = m·g·cos {ang}° = {m} · 10 · {cs} = {=m*10*cs} N.", "Gleitreibung: F<sub>R</sub> = μ·F<sub>N</sub> (rampenaufwärts, gegen die Bewegung).", "F<sub>R</sub> = {k} · {=m*10*cs} = {=k*m*10*cs} N."],
+        },
+      },
+      { // 4: eğik çatıdan kayan kar kütlesi; t s sonra sürat
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", k: { values: [0.1, 0.2, 0.25, 0.5] }, a: "10 * (sn - k * cs)", t: { values: [1, 1.5, 2] } },
+        answer: "a * t", unit: "m/s", distractors: ["10 * sn * t", "a * t / 2", "10 * t", "a * t * t / 2"],
+        text: T(
+          "Eğim açısı {ang}° olan bir çatıda biriken kar kütlesi durgun hâlden kaymaya başlıyor. Kar ile çatı arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kar kütlesinin {t} s sonraki sürati kaç m/s olur? (Kar bu sürede çatının üzerindedir.) " + SINCOS.tr,
+          "A mass of snow on a roof inclined at {ang}° starts sliding from rest. The coefficient of kinetic friction between snow and roof is {k}. What is the speed of the snow after {t} s, in m/s? (It is still on the roof.) " + SINCOS.en,
+          "Eine Schneemasse auf einem Dach mit {ang}° Neigung beginnt aus der Ruhe zu rutschen. Die Gleitreibungszahl zwischen Schnee und Dach beträgt {k}. Wie schnell ist der Schnee nach {t} s in m/s? (Er ist noch auf dem Dach.) " + SINCOS.de),
+        steps: {
+          tr: ["İvme: a = 10·(sin {ang}° − {k}·cos {ang}°) = {a} m/s².", "Durgun başladığı için υ = a·t.", "υ = {a} · {t} = {=a*t} m/s."],
+          en: ["Acceleration: a = 10·(sin {ang}° − {k}·cos {ang}°) = {a} m/s².", "Starting from rest: υ = a·t.", "υ = {a} · {t} = {=a*t} m/s."],
+          de: ["Beschleunigung: a = 10·(sin {ang}° − {k}·cos {ang}°) = {a} m/s².", "Aus der Ruhe: υ = a·t.", "υ = {a} · {t} = {=a*t} m/s."],
+        },
+      },
+      { // 5: oyun parkı kaydırağı
+        text: T(
+          "Bir oyun parkındaki kaydırağın eğim açısı {ang}°'dir. Kaydırağın tepesinde oturan bir çocuk kendini bırakınca aşağı doğru kaymaya başlıyor. Çocuğun pantolonu ile kaydırak arasındaki kinetik sürtünme katsayısı {k} olduğuna göre çocuğun ivmesi kaç m/s²'dir? " + SINCOS.tr,
+          "A playground slide is inclined at {ang}°. A child sitting at the top lets go and starts sliding down. The coefficient of kinetic friction between the child's trousers and the slide is {k}. What is the child's acceleration, in m/s²? " + SINCOS.en,
+          "Eine Spielplatzrutsche hat {ang}° Neigung. Ein Kind oben lässt los und beginnt hinabzurutschen. Die Gleitreibungszahl zwischen Hose und Rutsche beträgt {k}. Wie groß ist die Beschleunigung des Kindes in m/s²? " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(260, 150), t = (v.ang * Math.PI) / 180, H = 150, x0 = 30, y0 = 135, x2 = x0 + H * Math.cos(t), y2 = y0 - H * Math.sin(t);
+          s.add(f.ground(10, 250, y0), f.line(x0, y0, x2, y2, "ln thick"), f.line(x2, y2, x2, y0), f.line(x2 + 14, y2 - 6, x2 + 14, y0), f.circle(x0 + 0.75 * (x2 - x0), y0 - 0.75 * (y0 - y2) - 12, 8),
+            f.text(x0 + 30, y0 - 5, f.$("ang") + "°", { size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Kaydırak boyunca: ağırlığın bileşeni m·g·sin {ang}° (aşağı), sürtünme k·m·g·cos {ang}° (yukarı).", "Kütle sadeleşir: a = g·(sin {ang}° − k·cos {ang}°).", "a = 10 · ({sn} − {k} · {cs}) = {a} m/s²."],
+          en: ["Along the slide: weight component m·g·sin {ang}° (down), friction μ·m·g·cos {ang}° (up).", "The mass cancels: a = g·(sin {ang}° − μ·cos {ang}°).", "a = 10 · ({sn} − {k} · {cs}) = {a} m/s²."],
+          de: ["Längs der Rutsche: Hangabtrieb m·g·sin {ang}° (abwärts), Reibung μ·m·g·cos {ang}° (aufwärts).", "Die Masse kürzt sich: a = g·(sin {ang}° − μ·cos {ang}°).", "a = 10 · ({sn} − {k} · {cs}) = {a} m/s²."],
+        },
+      },
+    ],
   });
 
   add({
@@ -318,6 +378,60 @@
       "Ağırlığı ve sürtünmesi önemsiz bir makaradan geçen ipin uçlarına {m1} kg ve {m2} kg kütleli cisimler asılıp serbest bırakılıyor. Cisimlerin ivmesinin büyüklüğü kaç m/s²'dir? (g = 10 m/s²)",
       "Masses of {m1} kg and {m2} kg hang from the ends of a string over a light, frictionless pulley and are released. What is the magnitude of their acceleration in m/s²? (g = 10 m/s²)",
       "An den Enden eines Fadens über einer leichten, reibungsfreien Rolle hängen Massen von {m1} kg und {m2} kg und werden losgelassen. Wie groß ist der Betrag ihrer Beschleunigung in m/s²? (g = 10 m/s²)"),
+    // Kurgular: Atwood düzeneği (a = g·(m1 − m2)/(m1 + m2)); asansör modelinde ip gerilmesi, kovaların hızı, alınan yol, makarayı tavana bağlayan ip.
+    scenarios: [
+      {}, // 1: iki kütlenin ivmesi (ana şablon)
+      { // 2: yük asansörü modeli; kabin ve karşı ağırlık, ip gerilmesi
+        answer: "m2 * (10 + a)", unit: "N", distractors: ["m2 * 10", "m1 * 10", "m1 * (10 + a)", "(m1 + m2) * 10 / 2"],
+        text: T(
+          "Bir yük asansörü modelinde, ağırlığı ve sürtünmesi önemsiz bir makaradan geçen ipin bir ucunda {m1} kg kütleli yüklü kabin, diğer ucunda {m2} kg kütleli karşı ağırlık asılıdır. Düzenek serbest bırakıldığında ipteki gerilme kuvveti kaç N olur? (g = 10 m/s²)",
+          "In a model goods lift a loaded cabin of {m1} kg hangs from one end of a string over a light, frictionless pulley and a counterweight of {m2} kg from the other. What is the tension in the string once the system is released, in N? (g = 10 m/s²)",
+          "In einem Lastenaufzugsmodell hängen an einem Faden über einer leichten, reibungsfreien Rolle an einem Ende die beladene Kabine ({m1} kg), am anderen das Gegengewicht ({m2} kg). Wie groß ist die Fadenkraft, nachdem das System losgelassen wurde, in N? (g = 10 m/s²)"),
+        steps: {
+          tr: ["İvme: a = g·(m<sub>1</sub> − m<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) = 10 · {=m1-m2} / {=m1+m2} = {a} m/s²; karşı ağırlık yukarı hızlanır.", "Karşı ağırlık için: T − m<sub>2</sub>·g = m<sub>2</sub>·a → T = m<sub>2</sub>·(g + a).", "T = {m2} · (10 + {a}) = {=m2*(10+a)} N (iki ağırlığın arasında bir değer)."],
+          en: ["Acceleration: a = g·(m<sub>1</sub> − m<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) = 10 · {=m1-m2} / {=m1+m2} = {a} m/s²; the counterweight speeds up upwards.", "For the counterweight: T − m<sub>2</sub>·g = m<sub>2</sub>·a → T = m<sub>2</sub>·(g + a).", "T = {m2} · (10 + {a}) = {=m2*(10+a)} N (between the two weights)."],
+          de: ["Beschleunigung: a = g·(m<sub>1</sub> − m<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) = 10 · {=m1-m2} / {=m1+m2} = {a} m/s²; das Gegengewicht wird nach oben beschleunigt.", "Für das Gegengewicht: F<sub>S</sub> − m<sub>2</sub>·g = m<sub>2</sub>·a → F<sub>S</sub> = m<sub>2</sub>·(g + a).", "F<sub>S</sub> = {m2} · (10 + {a}) = {=m2*(10+a)} N (zwischen den beiden Gewichtskräften)."],
+        },
+      },
+      { // 3: makaradan sarkan iki kova; t s sonraki sürat
+        vars: { m1: { min: 2, max: 8 }, m2: { min: 1, max: 7 }, a: "10 * (m1 - m2) / (m1 + m2)", t: { values: [1, 2, 3] } },
+        answer: "a * t", unit: "m/s", distractors: ["10 * t", "a * t / 2", "10 * (m1 - m2) / m1 * t", "a * t * t / 2"],
+        text: T(
+          "Bir kuyunun üstündeki ağırlığı ve sürtünmesi önemsiz makaradan geçen ipin uçlarında {m1} kg ve {m2} kg kütleli iki kova asılıdır. Kovalar durgun hâlden serbest bırakılıyor. {t} s sonra kovaların sürati kaç m/s olur? (Kovalar bu sürede bir yere çarpmıyor; g = 10 m/s²)",
+          "Two buckets of {m1} kg and {m2} kg hang from the ends of a rope over a light, frictionless pulley above a well. They are released from rest. What is their speed after {t} s, in m/s? (They hit nothing in this time; g = 10 m/s²)",
+          "Über einer leichten, reibungsfreien Rolle über einem Brunnen hängen an den Seilenden zwei Eimer mit {m1} kg und {m2} kg. Sie werden aus der Ruhe losgelassen. Wie schnell sind sie nach {t} s in m/s? (Sie stoßen in dieser Zeit nirgends an; g = 10 m/s²)"),
+        steps: {
+          tr: ["İvme: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "Durgun başladıkları için υ = a·t.", "υ = {a} · {t} = {=a*t} m/s (iki kova aynı süratle, zıt yönlerde)."],
+          en: ["Acceleration: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "They start from rest: υ = a·t.", "υ = {a} · {t} = {=a*t} m/s (same speed, opposite directions)."],
+          de: ["Beschleunigung: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "Sie starten aus der Ruhe: υ = a·t.", "υ = {a} · {t} = {=a*t} m/s (gleich schnell, entgegengesetzt)."],
+        },
+      },
+      { // 4: tiyatro dekoru ve karşı ağırlık; t s'de alınan yol
+        vars: { m1: { min: 2, max: 8 }, m2: { min: 1, max: 7 }, a: "10 * (m1 - m2) / (m1 + m2)", t: { values: [1, 2] } },
+        answer: "a * t * t / 2", unit: "m", distractors: ["a * t", "10 * t * t / 2", "a * t * t", "5 * (m1 - m2) * t * t / m1"],
+        text: T(
+          "Bir tiyatro sahnesinde {m1} kg kütleli bir dekor parçası, ağırlığı ve sürtünmesi önemsiz bir makaradan geçen iple {m2} kg kütleli bir karşı ağırlığa bağlıdır. Düzenek durgun hâlden serbest bırakılınca dekor parçası {t} s'de kaç m alçalır? (g = 10 m/s²)",
+          "On a theatre stage a {m1} kg piece of scenery is tied by a rope over a light, frictionless pulley to a counterweight of {m2} kg. The system is released from rest. How far does the scenery descend in {t} s, in metres? (g = 10 m/s²)",
+          "Auf einer Theaterbühne ist ein Kulissenteil mit {m1} kg über ein Seil und eine leichte, reibungsfreie Rolle mit einem Gegengewicht von {m2} kg verbunden. Das System wird aus der Ruhe losgelassen. Wie viele Meter sinkt das Kulissenteil in {t} s? (g = 10 m/s²)"),
+        steps: {
+          tr: ["İvme: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "Durgun başlayan sabit ivmeli harekette yol: x = ½·a·t².", "x = ½ · {a} · {t}² = {=a*t*t/2} m."],
+          en: ["Acceleration: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "Distance from rest with constant acceleration: x = ½·a·t².", "x = ½ · {a} · {t}² = {=a*t*t/2} m."],
+          de: ["Beschleunigung: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "Weg aus der Ruhe bei konstanter Beschleunigung: s = ½·a·t².", "s = ½ · {a} · {t}² = {=a*t*t/2} m."],
+        },
+      },
+      { // 5: makarayı tavana bağlayan ipteki kuvvet
+        answer: "2 * m2 * (10 + a)", unit: "N", distractors: ["(m1 + m2) * 10", "m2 * (10 + a)", "2 * m1 * 10", "(m1 - m2) * 10"],
+        text: T(
+          "Bir spor salonunda tavana bir iple asılı, ağırlığı ve sürtünmesi önemsiz bir makaradan geçen ipin uçlarında {m1} kg ve {m2} kg kütleli iki ağırlık asılıdır. Ağırlıklar serbest bırakılıp hareket ederken makarayı tavana bağlayan ipteki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+          "In a gym a light, frictionless pulley hangs from the ceiling on a rope. Weights of {m1} kg and {m2} kg hang from the ends of a cord over the pulley. While the released weights are moving, what is the tension in the rope holding the pulley to the ceiling, in N? (g = 10 m/s²)",
+          "In einer Turnhalle hängt eine leichte, reibungsfreie Rolle an einem Seil an der Decke. Über die Rolle läuft eine Schnur mit Gewichten von {m1} kg und {m2} kg an den Enden. Wie groß ist die Kraft im Deckenseil der Rolle, während sich die losgelassenen Gewichte bewegen, in N? (g = 10 m/s²)"),
+        steps: {
+          tr: ["İvme a = {a} m/s²; ipteki gerilme T = m<sub>2</sub>·(g + a) = {=m2*(10+a)} N.", "Makaraya ipin iki ucu da aşağı doğru T ile çeker; makara durgun olduğundan tavan ipi 2T taşır.", "2T = {=2*m2*(10+a)} N. (Bu, iki ağırlığın toplamı {=(m1+m2)*10} N'dan küçüktür; sistemin ağırlık merkezi aşağı ivmelenir.)"],
+          en: ["Acceleration a = {a} m/s²; cord tension T = m<sub>2</sub>·(g + a) = {=m2*(10+a)} N.", "Both ends of the cord pull the pulley down with T; the pulley is at rest, so the ceiling rope carries 2T.", "2T = {=2*m2*(10+a)} N. (This is less than the total weight {=(m1+m2)*10} N, because the centre of mass accelerates downwards.)"],
+          de: ["Beschleunigung a = {a} m/s²; Schnurkraft F<sub>S</sub> = m<sub>2</sub>·(g + a) = {=m2*(10+a)} N.", "Beide Schnurenden ziehen die Rolle mit F<sub>S</sub> nach unten; die Rolle ruht, also trägt das Deckenseil 2F<sub>S</sub>.", "2F<sub>S</sub> = {=2*m2*(10+a)} N. (Weniger als die Gesamtgewichtskraft {=(m1+m2)*10} N, weil der Schwerpunkt nach unten beschleunigt.)"],
+        },
+      },
+    ],
   });
 
   add({
@@ -712,6 +826,38 @@
       "Yatay zeminde {v0} m/s hızla kaymakta olan bir kutu ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
       "A box slides across a horizontal floor at {v0} m/s; the coefficient of kinetic friction is {k}. How far does it slide before stopping, in metres? (g = 10 m/s²)",
       "Eine Kiste gleitet mit {v0} m/s über einen waagerechten Boden; die Gleitreibungszahl beträgt {k}. Welche Strecke in Metern legt sie bis zum Stillstand zurück? (g = 10 m/s²)"),
+    // Kurgular: aynı model (−k·m·g·x = −½mv₀², x = v₀²/(2kg)); farklı nesne ve zemin.
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: buzda kızak
+        text: T(
+          "Yatay buzda {v0} m/s hızla kaymakta olan bir kutu ile buz arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
+          "The coefficient of kinetic friction between a box sliding on horizontal ice at {v0} m/s and the ice is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
+          "Die Gleitreibungszahl zwischen einer mit {v0} m/s auf waagerechtem Eis rutschenden Kiste und dem Eis beträgt {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+        ),
+      },
+      { // 3: depoda kutu
+        text: T(
+          "Bir depoda beton zeminde {v0} m/s hızla kaymakta olan bir kutu ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
+          "In a warehouse the coefficient of kinetic friction between a box sliding on a concrete floor at {v0} m/s and the floor is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
+          "In einem Lager beträgt die Gleitreibungszahl zwischen einer mit {v0} m/s auf einem Betonboden rutschenden Kiste und dem Boden {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+        ),
+      },
+      { // 4: market rafı
+        text: T(
+          "Bir markette tezgâh üzerinde {v0} m/s hızla kaymakta olan bir kutu ile tezgâh arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
+          "In a shop the coefficient of kinetic friction between a box sliding on a counter at {v0} m/s and the counter is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
+          "In einem Laden beträgt die Gleitreibungszahl zwischen einer mit {v0} m/s über eine Theke rutschenden Kiste und der Theke {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+        ),
+      },
+      { // 5: kargo bandı sonrası
+        text: T(
+          "Bir kargo bandından çıkan ve ahşap zeminde {v0} m/s hızla kaymaya başlayan bir kutu ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
+          "A box leaving a conveyor belt starts sliding on a wooden floor at {v0} m/s; the coefficient of kinetic friction between box and floor is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
+          "Eine Kiste, die ein Förderband verlässt, rutscht mit {v0} m/s über einen Holzboden; die Gleitreibungszahl zwischen Kiste und Boden beträgt {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+        ),
+      },
+    ],
   });
 
   add({
@@ -724,6 +870,38 @@
       "Yay sabiti {k} N/m olan bir yay {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir cisim konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre cisim yaydan kaç m/s hızla ayrılır?",
       "A spring with spring constant {k} N/m is compressed by {x} m, a {m} kg object is placed in front of it and released. Ignoring friction, with what speed does the object leave the spring, in m/s?",
       "Eine Feder mit der Federkonstante {k} N/m wird um {x} m zusammengedrückt; davor liegt ein Körper der Masse {m} kg, der losgelassen wird. Mit welcher Geschwindigkeit in m/s verlässt er die Feder (ohne Reibung)?"),
+    // Kurgular: aynı model (½kx² = ½mv²); farklı düzenek.
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: yaylı top
+        text: T(
+          "Yay sabiti {k} N/m olan bir top atma yayı {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir top konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre top yaydan kaç m/s hızla ayrılır?",
+          "A launcher spring of spring constant {k} N/m is compressed by {x} m and a ball of mass {m} kg is placed in front of it and released. Friction is negligible. At what speed in m/s does the ball leave the spring?",
+          "Eine Abschussfeder mit der Federkonstante {k} N/m wird um {x} m zusammengedrückt, davor wird eine Kugel der Masse {m} kg gelegt und losgelassen. Reibung ist vernachlässigbar. Mit welcher Geschwindigkeit in m/s verlässt die Kugel die Feder?",
+        ),
+      },
+      { // 3: flipper
+        text: T(
+          "Yay sabiti {k} N/m olan bir langırt yayı {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir bilye konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre bilye yaydan kaç m/s hızla ayrılır?",
+          "A pinball plunger spring of spring constant {k} N/m is compressed by {x} m and a ball of mass {m} kg is placed in front of it and released. Friction is negligible. At what speed in m/s does the ball leave the spring?",
+          "Eine Flipper-Feder mit der Federkonstante {k} N/m wird um {x} m zusammengedrückt, davor wird eine Kugel der Masse {m} kg gelegt und losgelassen. Reibung ist vernachlässigbar. Mit welcher Geschwindigkeit in m/s verlässt die Kugel die Feder?",
+        ),
+      },
+      { // 4: laboratuvar arabası
+        text: T(
+          "Yay sabiti {k} N/m olan bir laboratuvar yayı {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir araba konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre araba yaydan kaç m/s hızla ayrılır?",
+          "A laboratory spring of spring constant {k} N/m is compressed by {x} m and a cart of mass {m} kg is placed in front of it and released. Friction is negligible. At what speed in m/s does the cart leave the spring?",
+          "Eine Laborfeder mit der Federkonstante {k} N/m wird um {x} m zusammengedrückt, davor wird ein Wagen der Masse {m} kg gestellt und losgelassen. Reibung ist vernachlässigbar. Mit welcher Geschwindigkeit in m/s verlässt der Wagen die Feder?",
+        ),
+      },
+      { // 5: oyuncak tabanca
+        text: T(
+          "Yay sabiti {k} N/m olan bir oyuncak tabancanın yayı {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir mermi konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre mermi yaydan kaç m/s hızla ayrılır?",
+          "The spring of a toy gun, of spring constant {k} N/m, is compressed by {x} m and a dart of mass {m} kg is placed in front of it and released. Friction is negligible. At what speed in m/s does the dart leave the spring?",
+          "Die Feder einer Spielzeugpistole mit der Federkonstante {k} N/m wird um {x} m zusammengedrückt, davor wird ein Pfeil der Masse {m} kg gelegt und losgelassen. Reibung ist vernachlässigbar. Mit welcher Geschwindigkeit in m/s verlässt der Pfeil die Feder?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -736,6 +914,38 @@
       "Sürtünmesiz yatay düzlemde {v1} m/s hızla giden {m1} kg kütleli K cismi, durmakta olan {m2} kg kütleli L cismine çarpıp ona yapışıyor. Çarpışmadan sonra cisimlerin ortak hızı kaç m/s olur?",
       "On a frictionless horizontal surface, object K ({m1} kg) moving at {v1} m/s hits object L ({m2} kg) at rest and sticks to it. What is their common speed after the collision, in m/s?",
       "Auf einer reibungsfreien waagerechten Fläche stößt Körper K ({m1} kg) mit {v1} m/s auf den ruhenden Körper L ({m2} kg) und bleibt an ihm haften. Wie groß ist ihre gemeinsame Geschwindigkeit danach in m/s?"),
+    // Kurgular: aynı model (momentum korunumu, esnek olmayan çarpışma); farklı nesneler ve ortamlar.
+    scenarios: [
+      {}, // 1: K ve L cisimleri (ana şablon)
+      { // 2: buzda iki kızak
+        text: T(
+          "Sürtünmesiz yatay buzda {v1} m/s hızla giden {m1} kg kütleli K kızağı, durmakta olan {m2} kg kütleli L kızağına çarpıp ona kenetleniyor. Çarpışmadan sonra kızakların ortak hızı kaç m/s olur?",
+          "On frictionless horizontal ice, sled K ({m1} kg) moving at {v1} m/s hits sled L ({m2} kg), which is at rest, and they lock together. What is the common velocity of the sleds after the collision, in m/s?",
+          "Auf reibungsfreiem waagerechtem Eis stößt der Schlitten K ({m1} kg) mit {v1} m/s gegen den ruhenden Schlitten L ({m2} kg) und beide koppeln aneinander. Wie groß ist die gemeinsame Geschwindigkeit der Schlitten nach dem Stoß in m/s?",
+        ),
+      },
+      { // 3: hava yastıklı ray
+        text: T(
+          "Sürtünmesiz sayılan yatay bir hava rayında {v1} m/s hızla giden {m1} kg kütleli K arabası, durmakta olan {m2} kg kütleli L arabasına çarpıp ona yapışıyor. Çarpışmadan sonra arabaların ortak hızı kaç m/s olur?",
+          "On a horizontal air track, taken as frictionless, cart K ({m1} kg) moving at {v1} m/s hits cart L ({m2} kg), which is at rest, and sticks to it. What is the common velocity of the carts after the collision, in m/s?",
+          "Auf einer waagerechten, als reibungsfrei angenommenen Luftkissenbahn stößt der Wagen K ({m1} kg) mit {v1} m/s gegen den ruhenden Wagen L ({m2} kg) und bleibt an ihm haften. Wie groß ist die gemeinsame Geschwindigkeit der Wagen nach dem Stoß in m/s?",
+        ),
+      },
+      { // 4: oyuncak vagonlar
+        text: T(
+          "Sürtünmesiz düz bir rayda {v1} m/s hızla giden {m1} kg kütleli K vagonu, rayda durmakta olan {m2} kg kütleli L vagonuna çarpıp kenetleniyor. Çarpışmadan sonra vagonların ortak hızı kaç m/s olur?",
+          "On a straight frictionless track, wagon K ({m1} kg) moving at {v1} m/s hits wagon L ({m2} kg), which stands still on the track, and they couple. What is the common velocity of the wagons after the collision, in m/s?",
+          "Auf einem geraden reibungsfreien Gleis stößt der Wagen K ({m1} kg) mit {v1} m/s gegen den stehenden Wagen L ({m2} kg) und beide kuppeln. Wie groß ist die gemeinsame Geschwindigkeit der Wagen nach dem Stoß in m/s?",
+        ),
+      },
+      { // 5: kil toplar
+        text: T(
+          "Sürtünmesiz yatay bir masada {v1} m/s hızla yuvarlanan {m1} kg kütleli K kil topu, durmakta olan {m2} kg kütleli L kil topuna çarpıp ona yapışıyor. Çarpışmadan sonra topların ortak hızı kaç m/s olur?",
+          "On a frictionless horizontal table, a clay ball K ({m1} kg) moving at {v1} m/s hits a clay ball L ({m2} kg), which is at rest, and sticks to it. What is the common velocity of the balls after the collision, in m/s?",
+          "Auf einem reibungsfreien waagerechten Tisch trifft die Tonkugel K ({m1} kg) mit {v1} m/s auf die ruhende Tonkugel L ({m2} kg) und bleibt an ihr haften. Wie groß ist die gemeinsame Geschwindigkeit der Kugeln nach dem Stoß in m/s?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -748,6 +958,38 @@
       "Kütlesi {m} kg olan bir top duvara {v1} m/s hızla dik olarak çarpıyor ve {v2} m/s hızla geri dönüyor. Top duvara {dt} s değdiğine göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
       "A {m} kg ball hits a wall head-on at {v1} m/s and bounces back at {v2} m/s. The contact lasts {dt} s. What is the magnitude of the average force of the wall on the ball, in newtons?",
       "Ein Ball der Masse {m} kg trifft senkrecht mit {v1} m/s auf eine Wand und prallt mit {v2} m/s zurück. Die Berührung dauert {dt} s. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in Newton?"),
+    // Kurgular: aynı model (F_ort·Δt = |Δp|, hız yönü değişir); farklı top ve duvar.
+    scenarios: [
+      {}, // 1: duvara çarpan top (ana şablon)
+      { // 2: squash
+        text: T(
+          "Kütlesi {m} kg olan bir squash topu kort duvarına {v1} m/s hızla dik olarak çarpıyor ve {v2} m/s hızla geri dönüyor. Top duvara {dt} s değdiğine göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
+          "A squash ball of mass {m} kg hits the court wall perpendicularly at {v1} m/s and rebounds at {v2} m/s. The ball is in contact with the wall for {dt} s. What is the magnitude of the average force the wall exerts on the ball, in N?",
+          "Ein Squashball der Masse {m} kg trifft mit {v1} m/s senkrecht auf die Wand des Courts und springt mit {v2} m/s zurück. Der Ball berührt die Wand {dt} s lang. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in N?",
+        ),
+      },
+      { // 3: hentbol antrenman
+        text: T(
+          "Antrenmanda kütlesi {m} kg olan bir hentbol topu, salon duvarına {v1} m/s hızla dik olarak çarpıp {v2} m/s hızla geri dönüyor. Top duvara {dt} s değdiğine göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
+          "In training, a handball of mass {m} kg hits the hall wall perpendicularly at {v1} m/s and rebounds at {v2} m/s. The ball is in contact with the wall for {dt} s. What is the magnitude of the average force the wall exerts on the ball, in N?",
+          "Im Training trifft ein Handball der Masse {m} kg mit {v1} m/s senkrecht auf die Hallenwand und springt mit {v2} m/s zurück. Der Ball berührt die Wand {dt} s lang. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in N?",
+        ),
+      },
+      { // 4: tenis duvarı
+        text: T(
+          "Bir tenisçi, kütlesi {m} kg olan topu antrenman duvarına {v1} m/s hızla dik olarak vuruyor; top {v2} m/s hızla geri dönüyor. Top duvarla {dt} s temas ettiğine göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
+          "A tennis player hits a ball of mass {m} kg perpendicularly against a practice wall at {v1} m/s; the ball returns at {v2} m/s. The ball is in contact with the wall for {dt} s. What is the magnitude of the average force the wall exerts on the ball, in N?",
+          "Eine Tennisspielerin schlägt einen Ball der Masse {m} kg mit {v1} m/s senkrecht gegen eine Trainingswand; der Ball kommt mit {v2} m/s zurück. Der Ball berührt die Wand {dt} s lang. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in N?",
+        ),
+      },
+      { // 5: lastik top, laboratuvar
+        text: T(
+          "Fizik laboratuvarında kütlesi {m} kg olan bir lastik top, sert bir duvara {v1} m/s hızla dik olarak çarpıyor ve {v2} m/s hızla geri sekiyor. Temas süresi {dt} s olduğuna göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
+          "In the physics lab a rubber ball of mass {m} kg hits a rigid wall perpendicularly at {v1} m/s and bounces back at {v2} m/s. The contact time is {dt} s. What is the magnitude of the average force the wall exerts on the ball, in N?",
+          "Im Physiklabor trifft ein Gummiball der Masse {m} kg mit {v1} m/s senkrecht auf eine feste Wand und springt mit {v2} m/s zurück. Die Berührungszeit beträgt {dt} s. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in N?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -760,6 +1002,38 @@
       "Ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki ikinci çocuk, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
       "On a seesaw of negligible weight, a child weighing {G1} N sits {d1} m to the left of the pivot. How far to the right of the pivot must a second child weighing {G2} N sit for the seesaw to balance horizontally, in metres?",
       "Auf einer Wippe mit vernachlässigbarem Gewicht sitzt ein Kind mit {G1} N Gewichtskraft {d1} m links vom Drehpunkt. Wie weit rechts vom Drehpunkt in Metern muss ein zweites Kind mit {G2} N sitzen, damit die Wippe waagerecht im Gleichgewicht ist?"),
+    // Kurgular: aynı model (tahterevallide tork dengesi G₁·d₁ = G₂·d₂); farklı ortam ve kişiler.
+    scenarios: [
+      {}, // 1: park tahterevallisi (ana şablon)
+      { // 2: okul bahçesi
+        text: T(
+          "Okul bahçesindeki ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki ikinci çocuk, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
+          "On a seesaw of negligible weight in a schoolyard, a child weighing {G1} N sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must a second child weighing {G2} N sit for the seesaw to stay in horizontal equilibrium, in m?",
+          "Auf einer Wippe vernachlässigbarer Gewichtskraft auf einem Schulhof sitzt links vom Drehpunkt, {d1} m entfernt, ein Kind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss ein zweites Kind mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
+        ),
+      },
+      { // 3: plaj
+        text: T(
+          "Bir sahildeki ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki arkadaşı, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
+          "On a seesaw of negligible weight at a beach, a child weighing {G1} N sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must their friend, weighing {G2} N, sit for the seesaw to stay in horizontal equilibrium, in m?",
+          "Auf einer Wippe vernachlässigbarer Gewichtskraft an einem Strand sitzt links vom Drehpunkt, {d1} m entfernt, ein Kind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss sein Freund mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
+        ),
+      },
+      { // 4: fen merkezi deneyi
+        text: T(
+          "Bir bilim merkezindeki deney düzeneği olarak kurulmuş, ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki ikinci çocuk, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
+          "On a seesaw of negligible weight set up as an experiment in a science centre, a child weighing {G1} N sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must a second child weighing {G2} N sit for the seesaw to stay in horizontal equilibrium, in m?",
+          "Auf einer als Versuch in einem Science Center aufgebauten Wippe vernachlässigbarer Gewichtskraft sitzt links vom Drehpunkt, {d1} m entfernt, ein Kind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss ein zweites Kind mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
+        ),
+      },
+      { // 5: kardeşler, bahçe
+        text: T(
+          "Bahçedeki ahşap, ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında küçük kardeş oturuyor. {G2} N ağırlığındaki ağabeyi, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
+          "On a wooden seesaw of negligible weight in a garden, the younger sibling, weighing {G1} N, sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must the older brother, weighing {G2} N, sit for the seesaw to stay in horizontal equilibrium, in m?",
+          "Auf einer hölzernen Wippe vernachlässigbarer Gewichtskraft in einem Garten sitzt links vom Drehpunkt, {d1} m entfernt, das jüngere Geschwisterkind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss der ältere Bruder mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -771,6 +1045,38 @@
       "Bir somun anahtarına, somunun merkezinden {d} m uzaktaki bir noktada, anahtarla {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin somunun merkezine göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5)",
       "A force of {F} N is applied to a spanner at a point {d} m from the centre of the nut, at {ang}° to the spanner. What is the magnitude of the torque about the centre of the nut, in N·m? (sin 30° = 0.5)",
       "Auf einen Schraubenschlüssel wirkt {d} m von der Mutternmitte entfernt eine Kraft von {F} N unter {ang}° zum Schlüssel. Wie groß ist der Betrag des Drehmoments bezüglich der Mutternmitte in N·m? (sin 30° = 0,5)"),
+    // Kurgular: aynı model (τ = F·d·sinθ); farklı alet. s=1 → 90°, değilse 30° ({if:s|30|90} ana adımlarda).
+    scenarios: [
+      {}, // 1: somun anahtarı (ana şablon)
+      { // 2: bisiklet pedalı
+        text: T(
+          "Bir bisiklet pedal kolunda, pedal eksenine göre dönme merkezinden {d} m uzaktaki bir noktada, kolla {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin dönme merkezine göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5)",
+          "A force of {F} N making an angle of {ang}° with the crank is applied to a bicycle pedal crank at a point {d} m from the centre of rotation. What is the magnitude of the torque of the force about the centre of rotation, in N·m? (sin 30° = 0.5)",
+          "Auf eine Fahrradkurbel wirkt in einem Punkt, der {d} m vom Drehpunkt entfernt ist, eine Kraft von {F} N, die mit der Kurbel einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich des Drehpunkts in N·m? (sin 30° = 0,5)",
+        ),
+      },
+      { // 3: lokma/tork anahtarı, oto lastik
+        text: T(
+          "Bir oto lastik değişiminde, bijon somununun merkezinden {d} m uzaktaki bir noktada, bijon anahtarıyla {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin somunun merkezine göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5)",
+          "When changing a car tyre, a force of {F} N making an angle of {ang}° with the wheel wrench is applied at a point {d} m from the centre of the wheel nut. What is the magnitude of the torque of the force about the centre of the nut, in N·m? (sin 30° = 0.5)",
+          "Beim Reifenwechsel wirkt in einem Punkt, der {d} m vom Mittelpunkt der Radmutter entfernt ist, eine Kraft von {F} N, die mit dem Radschlüssel einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich des Mittelpunkts der Mutter in N·m? (sin 30° = 0,5)",
+        ),
+      },
+      { // 4: vana
+        text: T(
+          "Bir su tesisatçısı, bir vananın dönme ekseninden {d} m uzaktaki bir noktadan, boru anahtarıyla {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uyguluyor. Kuvvetin vananın dönme eksenine göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5)",
+          "A plumber applies a force of {F} N, making an angle of {ang}° with the pipe wrench, at a point {d} m from the rotation axis of a valve. What is the magnitude of the torque of the force about the valve's axis, in N·m? (sin 30° = 0.5)",
+          "Ein Installateur übt in einem Punkt, der {d} m von der Drehachse eines Ventils entfernt ist, mit dem Rohrschlüssel eine Kraft von {F} N aus, die mit dem Schlüssel einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich der Ventilachse in N·m? (sin 30° = 0,5)",
+        ),
+      },
+      { // 5: kriko/direksiyon (cıvata sökme)
+        text: T(
+          "Bir bakım teknisyeni, bir cıvatanın merkezinden {d} m uzaktaki bir noktada, lokma kolu ile {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uyguluyor. Kuvvetin cıvatanın merkezine göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5)",
+          "A maintenance technician applies a force of {F} N, making an angle of {ang}° with the socket handle, at a point {d} m from the centre of a bolt. What is the magnitude of the torque of the force about the centre of the bolt, in N·m? (sin 30° = 0.5)",
+          "Ein Wartungstechniker übt in einem Punkt, der {d} m vom Mittelpunkt einer Schraube entfernt ist, mit dem Steckschlüsselgriff eine Kraft von {F} N aus, die mit dem Griff einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich des Schraubenmittelpunkts in N·m? (sin 30° = 0,5)",
+        ),
+      },
+    ],
   });
 
   // ===================== 11. sınıf: Elektrik ve manyetizma =====================

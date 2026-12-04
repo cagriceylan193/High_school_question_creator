@@ -594,6 +594,65 @@ QB.add({
     en: "What is the weight on Earth of an object with a mass of {m} kg? (g = 10 m/s²)",
     de: "Wie groß ist die Gewichtskraft eines Körpers mit der Masse {m} kg auf der Erde? (g = 10 m/s²)",
   },
+  // Kurgular: ağırlık G = m·g; Ay'daki modül, dinamometreden kütle, sabit hızla çekilen yükte halat, masadaki tepki kuvveti.
+  scenarios: [
+    {}, // 1: Dünya'da ağırlık (ana şablon)
+    { // 2: Ay yüzeyindeki keşif modülü
+      vars: { m: { min: 100, max: 900, step: 50 } },
+      answer: "m * 1.6", distractors: ["m * 10", "m", "m / 1.6", "m * 10 / 1.6"],
+      text: {
+        tr: "Kütlesi {m} kg olan bir keşif modülü Ay yüzeyine iniyor. Modülün Ay yüzeyindeki ağırlığı kaç N'dir? (g<sub>Ay</sub> = 1,6 m/s²)",
+        en: "An exploration module with a mass of {m} kg lands on the Moon. What is its weight on the Moon's surface, in N? (g<sub>Moon</sub> = 1.6 m/s²)",
+        de: "Ein Erkundungsmodul mit der Masse {m} kg landet auf dem Mond. Wie groß ist seine Gewichtskraft auf der Mondoberfläche in N? (g<sub>Mond</sub> = 1,6 m/s²)",
+      },
+      steps: {
+        tr: ["Kütle her yerde aynıdır: {m} kg. Ağırlık, bulunulan yerdeki çekim ivmesine bağlıdır: G = m · g<sub>Ay</sub>.", "G = {m} · 1,6 = {=m*1.6} N.", "Aynı modülün Dünya'daki ağırlığı {=m*10} N olurdu; Ay'da yaklaşık 6 kat küçüktür."],
+        en: ["Mass is the same everywhere: {m} kg. Weight depends on the local gravitational acceleration: W = m · g<sub>Moon</sub>.", "W = {m} · 1.6 = {=m*1.6} N.", "On Earth the same module would weigh {=m*10} N; on the Moon it is about 6 times less."],
+        de: ["Die Masse ist überall gleich: {m} kg. Die Gewichtskraft hängt von der örtlichen Fallbeschleunigung ab: F<sub>G</sub> = m · g<sub>Mond</sub>.", "F<sub>G</sub> = {m} · 1,6 = {=m*1.6} N.", "Auf der Erde wären es {=m*10} N; auf dem Mond etwa 6-mal weniger."],
+      },
+    },
+    { // 3: dinamometreye asılan file; kütle
+      vars: { W: { min: 20, max: 150, step: 5 } },
+      answer: "W / 10", unit: "kg", decimals: 1, distractors: ["W", "W * 10", "W / 100", "W / 10 + 1"],
+      text: {
+        tr: "Bir pazarda, düşey tutulan bir dinamometreye asılan bir file meyve durgun hâldeyken dinamometre {W} N gösteriyor. Filedeki meyvelerin kütlesi kaç kg'dır? (Filenin kütlesi önemsiz; g = 10 m/s²)",
+        en: "At a market a net bag of fruit hangs at rest from a vertically held spring balance, which reads {W} N. What is the mass of the fruit, in kg? (Ignore the mass of the bag; g = 10 m/s²)",
+        de: "Auf einem Markt hängt ein Netz mit Obst ruhig an einem senkrecht gehaltenen Kraftmesser, der {W} N anzeigt. Welche Masse hat das Obst in kg? (Masse des Netzes vernachlässigbar; g = 10 m/s²)",
+      },
+      steps: {
+        tr: ["File durgun olduğundan dinamometrenin kuvveti ağırlığa eşittir: G = {W} N.", "G = m · g → m = G / g.", "m = {W} / 10 = {=W/10:1} kg."],
+        en: ["The bag is at rest, so the balance's force equals the weight: W = {W} N.", "W = m · g → m = W / g.", "m = {W} / 10 = {=W/10:1} kg."],
+        de: ["Das Netz ruht, also ist die Kraft des Kraftmessers gleich der Gewichtskraft: F<sub>G</sub> = {W} N.", "F<sub>G</sub> = m · g → m = F<sub>G</sub> / g.", "m = {W} / 10 = {=W/10:1} kg."],
+      },
+    },
+    { // 4: sabit hızla yukarı çekilen yük; halat gerilmesi
+      distractors: ["m", "m * 10 + m", "m * 10 / 2", "m * 100"],
+      text: {
+        tr: "Bir inşaatta küçük bir vinç, kütlesi {m} kg olan bir kova harcı sabit hızla düşey olarak yukarı çekiyor. Vinç halatının kovaya uyguladığı kuvvet kaç N'dir? (Hava direnci önemsiz; g = 10 m/s²)",
+        en: "On a building site a small hoist lifts a bucket of mortar with a mass of {m} kg vertically at constant velocity. What force does the rope exert on the bucket, in N? (Ignore air resistance; g = 10 m/s²)",
+        de: "Auf einer Baustelle zieht ein kleiner Kran einen Eimer Mörtel mit der Masse {m} kg mit konstanter Geschwindigkeit senkrecht nach oben. Welche Kraft übt das Seil auf den Eimer aus, in N? (Luftwiderstand vernachlässigbar; g = 10 m/s²)",
+      },
+      steps: {
+        tr: ["Hız sabit olduğundan ivme sıfırdır; net kuvvet de sıfır olmalıdır (Newton'un 1. yasası).", "Halat kuvveti yukarı, ağırlık aşağı: T − m · g = 0.", "T = {m} · 10 = {=m*10} N (yukarı doğru hareket etse de fazladan kuvvet gerekmez)."],
+        en: ["The velocity is constant, so the acceleration and the net force are zero (Newton's first law).", "Rope force up, weight down: T − m · g = 0.", "T = {m} · 10 = {=m*10} N (moving upwards needs no extra force at constant velocity)."],
+        de: ["Die Geschwindigkeit ist konstant, also sind Beschleunigung und resultierende Kraft null (erstes newtonsches Gesetz).", "Seilkraft nach oben, Gewichtskraft nach unten: F<sub>S</sub> − m · g = 0.", "F<sub>S</sub> = {m} · 10 = {=m*10} N (bei konstanter Geschwindigkeit nach oben ist keine zusätzliche Kraft nötig)."],
+      },
+    },
+    { // 5: yatay masadaki kitap yığını; tepki kuvveti
+      vars: { m: { min: 2, max: 30 } },
+      distractors: ["m", "m * 10 / 2", "m * 10 + 10", "m * 100"],
+      text: {
+        tr: "Yatay bir masanın üzerinde toplam kütlesi {m} kg olan bir kitap yığını duruyor. Masanın kitap yığınına uyguladığı tepki kuvvetinin büyüklüğü kaç N'dir? (g = 10 m/s²)",
+        en: "A pile of books with a total mass of {m} kg rests on a horizontal table. What is the magnitude of the normal force exerted by the table on the pile, in N? (g = 10 m/s²)",
+        de: "Auf einem waagerechten Tisch liegt ein Bücherstapel mit der Gesamtmasse {m} kg. Wie groß ist die Normalkraft des Tisches auf den Stapel in N? (g = 10 m/s²)",
+      },
+      steps: {
+        tr: ["Yığın durgundur: düşeydeki kuvvetlerin toplamı sıfırdır.", "Tepki kuvveti yukarı, ağırlık aşağı: N = m · g.", "N = {m} · 10 = {=m*10} N."],
+        en: ["The pile is at rest: the vertical forces add up to zero.", "Normal force up, weight down: N = m · g.", "N = {m} · 10 = {=m*10} N."],
+        de: ["Der Stapel ruht: Die senkrechten Kräfte ergeben zusammen null.", "Normalkraft nach oben, Gewichtskraft nach unten: F<sub>N</sub> = m · g.", "F<sub>N</sub> = {m} · 10 = {=m*10} N."],
+      },
+    },
+  ],
 });
 
 QB.add({
@@ -615,6 +674,64 @@ QB.add({
     en: "A horizontal force of {F} N acts on a {m} kg object resting on a frictionless horizontal surface. What is the object's acceleration in m/s²?",
     de: "Auf einen Körper mit der Masse {m} kg, der auf einer reibungsfreien waagerechten Fläche liegt, wirkt eine waagerechte Kraft von {F} N. Wie groß ist seine Beschleunigung in m/s²?",
   },
+  // Kurgular: F = m·a; market arabası (kuvvet), ray kızağı (kütle), hız kazanımı (a·t), uzay istasyonunda alet kutusu.
+  scenarios: [
+    {}, // 1: sürtünmesiz düzlemde ivme (ana şablon)
+    { // 2: market arabası; gereken net kuvvet
+      vars: { m: { min: 12, max: 40, step: 2 }, a: { values: [0.5, 1, 1.5, 2] }, F: "m * a" },
+      answer: "F", unit: "N", distractors: ["m / a", "m + a", "m * 10", "2 * F"],
+      text: {
+        tr: "Bir müşteri, toplam kütlesi {m} kg olan dolu market arabasını yatay zeminde {a} m/s² ivmeyle hızlandırmak istiyor. Arabaya etki etmesi gereken net kuvvet kaç N'dir?",
+        en: "A shopper wants to speed up a loaded shopping trolley with a total mass of {m} kg on level ground at {a} m/s². What net force must act on the trolley, in N?",
+        de: "Eine Kundin möchte einen beladenen Einkaufswagen mit der Gesamtmasse {m} kg auf ebenem Boden mit {a} m/s² beschleunigen. Welche resultierende Kraft muss auf den Wagen wirken, in N?",
+      },
+      steps: {
+        tr: ["Newton'un 2. yasası: F<sub>net</sub> = m · a.", "F<sub>net</sub> = {m} · {a}.", "F<sub>net</sub> = {F} N."],
+        en: ["Newton's second law: F<sub>net</sub> = m · a.", "F<sub>net</sub> = {m} · {a}.", "F<sub>net</sub> = {F} N."],
+        de: ["Zweites newtonsches Gesetz: F<sub>res</sub> = m · a.", "F<sub>res</sub> = {m} · {a}.", "F<sub>res</sub> = {F} N."],
+      },
+    },
+    { // 3: sürtünmesiz rayda deney kızağı; kütle
+      vars: { m: { min: 2, max: 10 }, a: { min: 2, max: 8 }, F: "m * a" },
+      answer: "m", unit: "kg", distractors: ["F * a", "F - a", "a", "F / 2"],
+      text: {
+        tr: "Bir laboratuvarda sürtünmesiz bir ray üzerindeki deney kızağına yatay {F} N'luk net kuvvet uygulandığında kızağın ivmesi {a} m/s² ölçülüyor. Kızağın kütlesi kaç kg'dır?",
+        en: "In a laboratory a horizontal net force of {F} N acts on a test sled on a frictionless track, and its acceleration is measured as {a} m/s². What is the mass of the sled, in kg?",
+        de: "In einem Labor wirkt auf einen Versuchsschlitten auf einer reibungsfreien Schiene eine waagerechte resultierende Kraft von {F} N; seine Beschleunigung wird zu {a} m/s² gemessen. Welche Masse hat der Schlitten in kg?",
+      },
+      steps: {
+        tr: ["F<sub>net</sub> = m · a → m = F<sub>net</sub> / a.", "m = {F} / {a}.", "m = {m} kg."],
+        en: ["F<sub>net</sub> = m · a → m = F<sub>net</sub> / a.", "m = {F} / {a}.", "m = {m} kg."],
+        de: ["F<sub>res</sub> = m · a → m = F<sub>res</sub> / a.", "m = {F} / {a}.", "m = {m} kg."],
+      },
+    },
+    { // 4: durgun buz kızağının belli süre sonraki hızı
+      vars: { m: { min: 2, max: 10 }, a: { min: 1, max: 4 }, F: "m * a", t: { values: [2, 3, 4, 5] } },
+      answer: "a * t", unit: "m/s", distractors: ["F * t", "a", "a * t / 2", "F / t"],
+      text: {
+        tr: "Sürtünmesi önemsiz buz üzerinde durmakta olan {m} kg kütleli bir kızak, {F} N'luk sabit yatay bir kuvvetle {t} s boyunca çekiliyor. Bu sürenin sonunda kızağın hızı kaç m/s olur?",
+        en: "A sledge of mass {m} kg at rest on ice with negligible friction is pulled by a constant horizontal force of {F} N for {t} s. What is its speed at the end of this time, in m/s?",
+        de: "Ein Schlitten mit der Masse {m} kg ruht auf Eis mit vernachlässigbarer Reibung und wird {t} s lang mit einer konstanten waagerechten Kraft von {F} N gezogen. Wie schnell ist er am Ende dieser Zeit in m/s?",
+      },
+      steps: {
+        tr: ["İvme: a = F / m = {F} / {m} = {a} m/s².", "Durgun başladığı için υ = a · t.", "υ = {a} · {t} = {=a*t} m/s."],
+        en: ["Acceleration: a = F / m = {F} / {m} = {a} m/s².", "It starts from rest, so υ = a · t.", "υ = {a} · {t} = {=a*t} m/s."],
+        de: ["Beschleunigung: a = F / m = {F} / {m} = {a} m/s².", "Er startet aus der Ruhe, also υ = a · t.", "υ = {a} · {t} = {=a*t} m/s."],
+      },
+    },
+    { // 5: uzay istasyonunda itilen alet kutusu
+      text: {
+        tr: "Uzay istasyonunda ağırlıksız ortamda süzülen {m} kg kütleli bir alet kutusuna bir astronot {F} N'luk kuvvet uyguluyor. Kutunun ivmesi kaç m/s²'dir?",
+        en: "In a space station an astronaut pushes a floating tool box of mass {m} kg, which appears weightless, with a force of {F} N. What is the acceleration of the box, in m/s²?",
+        de: "In einer Raumstation schwebt ein Werkzeugkasten mit der Masse {m} kg scheinbar schwerelos; eine Astronautin schiebt ihn mit {F} N. Wie groß ist seine Beschleunigung in m/s²?",
+      },
+      steps: {
+        tr: ["Ağırlıksız ortamda da kütle değişmez; cisim ivmelenmeye karşı yine {m} kg'lık eylemsizlik gösterir.", "Kutuya etki eden net kuvvet astronotun kuvvetidir: a = F / m.", "a = {F} / {m} = {a} m/s²."],
+        en: ["Mass does not change in weightlessness; the box still resists acceleration with its {m} kg of inertia.", "The net force on the box is the astronaut's push: a = F / m.", "a = {F} / {m} = {a} m/s²."],
+        de: ["Auch in Schwerelosigkeit bleibt die Masse gleich; der Kasten setzt der Beschleunigung weiterhin seine Trägheit von {m} kg entgegen.", "Die resultierende Kraft ist der Schub der Astronautin: a = F / m.", "a = {F} / {m} = {a} m/s²."],
+      },
+    },
+  ],
 });
 
 QB.add({
@@ -636,6 +753,68 @@ QB.add({
     en: "A box is pulled to the right with a force of {F1} N and to the left with a force of {F2} N. What is the magnitude of the net force on the box?",
     de: "Eine Kiste wird mit {F1} N nach rechts und mit {F2} N nach links gezogen. Wie groß ist der Betrag der resultierenden Kraft auf die Kiste?",
   },
+  // Kurgular: aynı doğrultudaki kuvvetlerin bileşkesi; halat çekme, aynı yönde çeken iki at, dengeleyici kuvvet, paraşütçü (düşey).
+  scenarios: [
+    {}, // 1: zıt yönde çekilen kutu (ana şablon)
+    { // 2: halat çekme
+      vars: { F1: { min: 300, max: 900, step: 50 }, F2: { min: 200, max: 800, step: 50 } },
+      text: {
+        tr: "Bir halat çekme yarışında sağdaki takım halatı {F1} N, soldaki takım {F2} N kuvvetle çekiyor. Halatın ortasındaki işarete etki eden net kuvvetin büyüklüğü kaç N'dir? (Halatın kütlesi önemsiz)",
+        en: "In a tug of war the team on the right pulls the rope with {F1} N and the team on the left with {F2} N. What is the magnitude of the net force on the marker in the middle of the rope, in N? (Ignore the rope's mass)",
+        de: "Beim Tauziehen zieht die rechte Mannschaft mit {F1} N und die linke mit {F2} N am Seil. Wie groß ist die resultierende Kraft auf die Markierung in der Seilmitte in N? (Masse des Seils vernachlässigbar)",
+      },
+      figure: (v, f) => {
+        const s = f.svg(300, 90);
+        s.add(f.ground(10, 290, 76), f.line(40, 50, 260, 50, "ln thick"), f.rect(146, 44, 8, 12, "obj"), f.insan(40, 76, ""), f.insan(260, 76, ""), f.arrow(262, 30, 296, 30, "acc"), f.arrow(38, 30, 4, 30, "acc"),
+          f.text(240, 22, f.$("F1") + " N", { cls: "mut", size: 10, a: "start" }), f.text(60, 22, f.$("F2") + " N", { cls: "mut", size: 10, a: "end" }));
+        return s;
+      },
+      steps: {
+        tr: ["Kuvvetler aynı doğrultuda ve zıt yönlüdür.", "F<sub>net</sub> = {F1} − {F2} = {=F1-F2} N.", "Net kuvvet sağdaki takım yönündedir; halat o yöne ivmelenir."],
+        en: ["The forces act along the same line in opposite directions.", "F<sub>net</sub> = {F1} − {F2} = {=F1-F2} N.", "The net force points towards the team on the right; the rope accelerates that way."],
+        de: ["Die Kräfte wirken auf derselben Linie in Gegenrichtung.", "F<sub>res</sub> = {F1} − {F2} = {=F1-F2} N.", "Die resultierende Kraft zeigt zur rechten Mannschaft; das Seil wird dorthin beschleunigt."],
+      },
+    },
+    { // 3: aynı yönde çeken iki at
+      vars: { F1: { min: 200, max: 600, step: 50 }, F2: { min: 150, max: 500, step: 50 } },
+      answer: "F1 + F2", distractors: ["F1 - F2", "F1", "F2", "(F1 + F2) / 2"],
+      text: {
+        tr: "İki at, bir yük arabasını aynı yöne doğru ve aynı doğrultudaki iki halatla çekiyor. Atlardan biri {F1} N, diğeri {F2} N'luk kuvvet uyguluyor. Atların arabaya uyguladığı bileşke kuvvetin büyüklüğü kaç N'dir?",
+        en: "Two horses pull a cart in the same direction with two ropes along the same line. One horse pulls with {F1} N, the other with {F2} N. What is the magnitude of the resultant force of the horses on the cart, in N?",
+        de: "Zwei Pferde ziehen einen Wagen mit zwei Seilen auf derselben Linie in dieselbe Richtung. Ein Pferd zieht mit {F1} N, das andere mit {F2} N. Wie groß ist die resultierende Kraft der Pferde auf den Wagen in N?",
+      },
+      steps: {
+        tr: ["Kuvvetler aynı doğrultuda ve aynı yönlüdür.", "Bileşke: F<sub>R</sub> = {F1} + {F2}.", "F<sub>R</sub> = {=F1+F2} N (yönü atların çektiği yön)."],
+        en: ["The forces act along the same line in the same direction.", "Resultant: F<sub>R</sub> = {F1} + {F2}.", "F<sub>R</sub> = {=F1+F2} N (in the direction the horses pull)."],
+        de: ["Die Kräfte wirken auf derselben Linie in dieselbe Richtung.", "Resultierende: F<sub>R</sub> = {F1} + {F2}.", "F<sub>R</sub> = {=F1+F2} N (in Zugrichtung der Pferde)."],
+      },
+    },
+    { // 4: iki kuvvetle çekilen dolabı dengede tutacak üçüncü kuvvet
+      text: {
+        tr: "Yatay zeminde duran bir dolaba, sağa doğru {F1} N ve sola doğru {F2} N'luk iki yatay kuvvet uygulanıyor. Zemin sürtünmesiz kabul edildiğine göre dolabın durgun kalması için dolaba uygulanması gereken üçüncü yatay kuvvetin büyüklüğü kaç N'dir?",
+        en: "Two horizontal forces act on a cupboard standing on level ground: {F1} N to the right and {F2} N to the left. Treating the floor as frictionless, what is the magnitude of the third horizontal force needed to keep the cupboard at rest, in N?",
+        de: "Auf einen Schrank auf ebenem Boden wirken zwei waagerechte Kräfte: {F1} N nach rechts und {F2} N nach links. Der Boden gilt als reibungsfrei. Wie groß muss eine dritte waagerechte Kraft sein, damit der Schrank in Ruhe bleibt, in N?",
+      },
+      steps: {
+        tr: ["İlk iki kuvvetin bileşkesi: {F1} − {F2} = {=F1-F2} N (sağa).", "Dolabın durgun kalması için net kuvvet sıfır olmalıdır.", "Üçüncü kuvvet {=F1-F2} N büyüklüğünde ve sola doğru olmalıdır."],
+        en: ["Resultant of the first two forces: {F1} − {F2} = {=F1-F2} N (to the right).", "For the cupboard to stay at rest the net force must be zero.", "The third force must be {=F1-F2} N, to the left."],
+        de: ["Resultierende der ersten beiden Kräfte: {F1} − {F2} = {=F1-F2} N (nach rechts).", "Damit der Schrank ruht, muss die resultierende Kraft null sein.", "Die dritte Kraft muss {=F1-F2} N betragen, nach links."],
+      },
+    },
+    { // 5: paraşütçüye etki eden ağırlık ve hava direnci (düşey)
+      vars: { F1: { min: 600, max: 1000, step: 50 }, F2: { min: 200, max: 900, step: 50 } },
+      text: {
+        tr: "Paraşütü açılmış bir paraşütçüye ve donanımına aşağı doğru {F1} N'luk ağırlık, yukarı doğru {F2} N'luk hava direnci kuvveti etki ediyor. Paraşütçüye etki eden net kuvvetin büyüklüğü kaç N'dir?",
+        en: "A skydiver with an open parachute and equipment experiences a downward weight of {F1} N and an upward air-resistance force of {F2} N. What is the magnitude of the net force on the skydiver, in N?",
+        de: "Auf eine Fallschirmspringerin mit geöffnetem Schirm und Ausrüstung wirken nach unten die Gewichtskraft {F1} N und nach oben die Luftwiderstandskraft {F2} N. Wie groß ist die resultierende Kraft in N?",
+      },
+      steps: {
+        tr: ["Ağırlık ve hava direnci aynı (düşey) doğrultuda, zıt yönlüdür.", "F<sub>net</sub> = {F1} − {F2} = {=F1-F2} N.", "Net kuvvet aşağı doğrudur; paraşütçü hızlanır (hava direnci ağırlığa eşit olunca sabit hızla iner)."],
+        en: ["Weight and air resistance act along the same (vertical) line in opposite directions.", "F<sub>net</sub> = {F1} − {F2} = {=F1-F2} N.", "The net force points down, so the skydiver speeds up (once air resistance equals the weight, the speed becomes constant)."],
+        de: ["Gewichtskraft und Luftwiderstand wirken auf derselben (senkrechten) Linie in Gegenrichtung.", "F<sub>res</sub> = {F1} − {F2} = {=F1-F2} N.", "Die resultierende Kraft zeigt nach unten; die Springerin wird schneller (sind beide gleich groß, sinkt sie mit konstanter Geschwindigkeit)."],
+      },
+    },
+  ],
 });
 
 // --- İş ve enerji --------------------------------------------------------------
@@ -658,6 +837,22 @@ QB.add({
     en: "An object with a mass of {m} kg moves at {v} m/s. What is its kinetic energy in joules?",
     de: "Ein Körper mit der Masse {m} kg bewegt sich mit {v} m/s. Wie groß ist seine kinetische Energie in Joule?",
   },
+  // Kurgular: aynı model (E_k = ½mv²); farklı nesneler.
+  scenarios: [
+    {}, // 1: ana şablon
+    { // 2: otomobil
+      text: { tr: "Kütlesi {m} kg olan bir araba {v} m/s hızla ilerliyor. Arabanın kinetik enerjisi kaç J'dür?", en: "A car of mass {m} kg moves at {v} m/s. What is its kinetic energy in J?", de: "Ein Auto der Masse {m} kg fährt mit {v} m/s. Wie groß ist seine kinetische Energie in J?" },
+    },
+    { // 3: top
+      text: { tr: "Kütlesi {m} kg olan bir futbol topu {v} m/s hızla hareket ediyor. Topun kinetik enerjisi kaç J'dür?", en: "A football of mass {m} kg moves at {v} m/s. What is its kinetic energy in J?", de: "Ein Fußball der Masse {m} kg bewegt sich mit {v} m/s. Wie groß ist seine kinetische Energie in J?" },
+    },
+    { // 4: koşucu
+      text: { tr: "Kütlesi {m} kg olan bir sporcu {v} m/s hızla koşuyor. Sporcunun kinetik enerjisi kaç J'dür?", en: "An athlete of mass {m} kg runs at {v} m/s. What is the athlete's kinetic energy in J?", de: "Ein Sportler der Masse {m} kg läuft mit {v} m/s. Wie groß ist seine kinetische Energie in J?" },
+    },
+    { // 5: tren
+      text: { tr: "Kütlesi {m} kg olan bir oyuncak tren {v} m/s hızla ilerliyor. Trenin kinetik enerjisi kaç J'dür?", en: "A toy train of mass {m} kg moves at {v} m/s. What is its kinetic energy in J?", de: "Eine Spielzeugeisenbahn der Masse {m} kg fährt mit {v} m/s. Wie groß ist ihre kinetische Energie in J?" },
+    },
+  ],
 });
 
 QB.add({
@@ -678,6 +873,22 @@ QB.add({
     en: "An object with a mass of {m} kg is lifted {h} m above the ground. What is its gravitational potential energy relative to the ground in joules? (g = 10 m/s²)",
     de: "Ein Körper mit der Masse {m} kg wird {h} m über den Boden gehoben. Wie groß ist seine Lageenergie bezogen auf den Boden in Joule? (g = 10 m/s²)",
   },
+  // Kurgular: aynı model (E_p = m·g·h); farklı nesneler.
+  scenarios: [
+    {}, // 1: ana şablon
+    { // 2: kitap rafı
+      text: { tr: "Kütlesi {m} kg olan bir kitap yığını yerden {h} m yüksekteki bir rafa çıkarılıyor. Yığının yere göre çekim potansiyel enerjisi kaç J olur? (g = 10 m/s²)", en: "A pile of books of mass {m} kg is lifted onto a shelf {h} m above the floor. What is its gravitational potential energy relative to the floor, in J? (g = 10 m/s²)", de: "Ein Bücherstapel der Masse {m} kg wird auf ein Regal {h} m über dem Boden gehoben. Wie groß ist seine Gravitationsenergie bezogen auf den Boden in J? (g = 10 m/s²)" },
+    },
+    { // 3: baraj
+      text: { tr: "Kütlesi {m} kg olan bir miktar su, bir barajın yerden {h} m yüksekteki seviyesinde duruyor. Suyun yere göre çekim potansiyel enerjisi kaç J olur? (g = 10 m/s²)", en: "{m} kg of water sits at a level {h} m above the ground in a dam. What is the water's gravitational potential energy relative to the ground, in J? (g = 10 m/s²)", de: "{m} kg Wasser befinden sich in einem Stausee auf einem Niveau {h} m über dem Boden. Wie groß ist die Gravitationsenergie des Wassers bezogen auf den Boden in J? (g = 10 m/s²)" },
+    },
+    { // 4: alpinist
+      text: { tr: "Kütlesi {m} kg olan bir dağcı (ekipmanıyla birlikte) başlangıç noktasından {h} m yüksekliğe tırmanıyor. Dağcının başlangıç noktasına göre çekim potansiyel enerjisi kaç J olur? (g = 10 m/s²)", en: "A climber (with equipment) of mass {m} kg climbs {h} m above the starting point. What is the climber's gravitational potential energy relative to the starting point, in J? (g = 10 m/s²)", de: "Ein Bergsteiger (samt Ausrüstung) der Masse {m} kg steigt {h} m über den Startpunkt. Wie groß ist seine Gravitationsenergie bezogen auf den Startpunkt in J? (g = 10 m/s²)" },
+    },
+    { // 5: balon/uçurtma
+      text: { tr: "Kütlesi {m} kg olan bir meteoroloji balonu yerden {h} m yüksekliğe çıkarılıyor. Balonun yere göre çekim potansiyel enerjisi kaç J olur? (g = 10 m/s²)", en: "A weather balloon of mass {m} kg is raised to {h} m above the ground. What is its gravitational potential energy relative to the ground, in J? (g = 10 m/s²)", de: "Ein Wetterballon der Masse {m} kg wird auf {h} m über dem Boden gebracht. Wie groß ist seine Gravitationsenergie bezogen auf den Boden in J? (g = 10 m/s²)" },
+    },
+  ],
 });
 
 QB.add({
@@ -698,6 +909,22 @@ QB.add({
     en: "A box is pulled {x} m by a constant force of {F} N acting in the direction of motion. How much work does the force do in joules?",
     de: "Eine Kiste wird mit einer konstanten Kraft von {F} N in Bewegungsrichtung {x} m weit gezogen. Wie viel Arbeit verrichtet die Kraft in Joule?",
   },
+  // Kurgular: aynı model (W = F·x); farklı iş.
+  scenarios: [
+    {}, // 1: ana şablon
+    { // 2: yük sürükleme
+      text: { tr: "Bir işçi, yatay zeminde bir sandığı hareket yönünde uyguladığı {F} N'luk sabit bir kuvvetle {x} m sürüklüyor. Kuvvetin yaptığı iş kaç J'dür?", en: "A worker drags a crate {x} m along a horizontal floor with a constant force of {F} N in the direction of motion. How much work does the force do, in J?", de: "Ein Arbeiter zieht eine Kiste mit einer konstanten Kraft von {F} N in Bewegungsrichtung {x} m über einen waagerechten Boden. Wie viel Arbeit verrichtet die Kraft in J?" },
+    },
+    { // 3: alışveriş arabası
+      text: { tr: "Bir müşteri, bir alışveriş arabasını hareket yönünde uyguladığı {F} N'luk sabit bir kuvvetle {x} m itiyor. Kuvvetin yaptığı iş kaç J'dür?", en: "A shopper pushes a trolley {x} m with a constant force of {F} N in the direction of motion. How much work does the force do, in J?", de: "Eine Kundin schiebt einen Einkaufswagen mit einer konstanten Kraft von {F} N in Bewegungsrichtung {x} m weit. Wie viel Arbeit verrichtet die Kraft in J?" },
+    },
+    { // 4: çekme halatı
+      text: { tr: "Bir traktör, halatla bağlı bir römorku hareket yönünde uyguladığı {F} N'luk sabit bir kuvvetle {x} m çekiyor. Kuvvetin yaptığı iş kaç J'dür?", en: "A tractor pulls a trailer by a rope {x} m with a constant force of {F} N in the direction of motion. How much work does the force do, in J?", de: "Ein Traktor zieht einen Anhänger mit einem Seil und einer konstanten Kraft von {F} N in Bewegungsrichtung {x} m weit. Wie viel Arbeit verrichtet die Kraft in J?" },
+    },
+    { // 5: araba itme
+      text: { tr: "Arızalanan bir otomobili iki kişi, hareket yönünde uyguladıkları toplam {F} N'luk sabit bir kuvvetle {x} m itiyor. Kuvvetin yaptığı iş kaç J'dür?", en: "Two people push a broken-down car {x} m with a total constant force of {F} N in the direction of motion. How much work does the force do, in J?", de: "Zwei Personen schieben ein liegengebliebenes Auto mit einer konstanten Gesamtkraft von {F} N in Bewegungsrichtung {x} m weit. Wie viel Arbeit verrichtet die Kraft in J?" },
+    },
+  ],
 });
 
 // --- Basınç ----------------------------------------------------------------------

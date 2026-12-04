@@ -185,6 +185,38 @@
       "A bullet of mass {m} g is fired horizontally at {v} m/s from a rifle of mass {M} kg that is initially at rest. What is the recoil speed of the rifle in m/s? (Ignore external forces.)",
       "Aus einem ruhenden Gewehr der Masse {M} kg wird ein Geschoss der Masse {m} g waagerecht mit {v} m/s abgefeuert. Mit welcher Geschwindigkeit in m/s stößt das Gewehr zurück? (Äußere Kräfte werden vernachlässigt.)",
     ),
+    // Kurgular: aynı model (0 = m·v − M·V, geri tepme); farklı tüfek/silah türü ve ortam.
+    scenarios: [
+      {}, // 1: tüfek ve mermi (ana şablon)
+      { // 2: atıcılık
+        text: T(
+          "Bir atıcılık yarışmasında durgun hâldeki {M} kg kütleli bir spor tüfeğinden {m} g kütleli bir mermi {v} m/s süratle yatay olarak ateşleniyor. Tüfeğin geri tepme sürati kaç m/s'dir? (Dış kuvvetler önemsenmiyor.)",
+          "In a shooting competition, a bullet of mass {m} g is fired horizontally at {v} m/s from a sports rifle of mass {M} kg at rest. What is the recoil speed of the rifle, in m/s? (Ignore external forces.)",
+          "Bei einem Schießwettbewerb wird aus einem ruhenden Sportgewehr der Masse {M} kg eine Kugel der Masse {m} g mit {v} m/s waagerecht abgefeuert. Wie groß ist die Rückstoßgeschwindigkeit des Gewehrs in m/s? (Äußere Kräfte vernachlässigen.)",
+        ),
+      },
+      { // 3: hava tüfeği
+        text: T(
+          "Askıda durgun hâlde tutulan {M} kg kütleli bir hava tüfeğinden {m} g kütleli bir saçma {v} m/s süratle yatay olarak çıkıyor. Tüfeğin geri tepme sürati kaç m/s'dir? (Dış kuvvetler önemsenmiyor.)",
+          "A pellet of mass {m} g leaves an air rifle of mass {M} kg, held at rest on a hanger, horizontally at {v} m/s. What is the recoil speed of the rifle, in m/s? (Ignore external forces.)",
+          "Aus einem in Ruhe aufgehängten Luftgewehr der Masse {M} kg tritt ein Diabolo der Masse {m} g mit {v} m/s waagerecht aus. Wie groß ist die Rückstoßgeschwindigkeit des Gewehrs in m/s? (Äußere Kräfte vernachlässigen.)",
+        ),
+      },
+      { // 4: av tüfeği
+        text: T(
+          "Sürtünmesiz bir düzenekte durgun hâlde bulunan {M} kg kütleli bir av tüfeğinden {m} g kütleli bir mermi {v} m/s süratle yatay olarak ateşleniyor. Tüfeğin geri tepme sürati kaç m/s'dir? (Dış kuvvetler önemsenmiyor.)",
+          "A bullet of mass {m} g is fired horizontally at {v} m/s from a hunting rifle of mass {M} kg at rest on a frictionless mount. What is the recoil speed of the rifle, in m/s? (Ignore external forces.)",
+          "Aus einem Jagdgewehr der Masse {M} kg, das ruhend auf einer reibungsfreien Halterung liegt, wird eine Kugel der Masse {m} g mit {v} m/s waagerecht abgefeuert. Wie groß ist die Rückstoßgeschwindigkeit des Gewehrs in m/s? (Äußere Kräfte vernachlässigen.)",
+        ),
+      },
+      { // 5: eğitim tüfeği, test düzeneği
+        text: T(
+          "Bir balistik test laboratuvarında hava yastıklı rayda durgun hâldeki {M} kg kütleli bir deney tüfeğinden {m} g kütleli bir mermi {v} m/s süratle yatay olarak ateşleniyor. Tüfeğin geri tepme sürati kaç m/s'dir? (Dış kuvvetler önemsenmiyor.)",
+          "In a ballistics test lab, a bullet of mass {m} g is fired horizontally at {v} m/s from a test rifle of mass {M} kg at rest on an air track. What is the recoil speed of the rifle, in m/s? (Ignore external forces.)",
+          "In einem ballistischen Testlabor wird aus einem ruhenden Versuchsgewehr der Masse {M} kg auf einer Luftkissenbahn eine Kugel der Masse {m} g mit {v} m/s waagerecht abgefeuert. Wie groß ist die Rückstoßgeschwindigkeit des Gewehrs in m/s? (Äußere Kräfte vernachlässigen.)",
+        ),
+      },
+    ],
   });
 
   add({
@@ -198,6 +230,38 @@
       "On a frictionless horizontal surface, object K of mass {m1} kg moving at {v} m/s makes a head-on elastic collision with object L of mass {m2} kg at rest. What is the speed of L after the collision in m/s?",
       "Auf einer reibungsfreien waagerechten Ebene stößt der Körper K (Masse {m1} kg, {v} m/s) zentral und elastisch auf den ruhenden Körper L (Masse {m2} kg). Wie schnell ist L nach dem Stoß in m/s?",
     ),
+    // Kurgular: aynı model (esnek merkezî çarpışma, v₂' = 2·m₁·v/(m₁+m₂)); farklı nesneler.
+    scenarios: [
+      {}, // 1: K ve L cisimleri (ana şablon)
+      { // 2: bilardo topları
+        text: T(
+          "Sürtünmesiz sayılan yatay bir bilardo masasında {v} m/s süratle giden {m1} kg kütleli K topu, durmakta olan {m2} kg kütleli L topuna merkezî ve esnek olarak çarpıyor. Çarpışmadan sonra L topunun sürati kaç m/s olur?",
+          "On a horizontal billiard table, taken as frictionless, ball K ({m1} kg) moving at {v} m/s hits ball L ({m2} kg), which is at rest, in a central elastic collision. What is the speed of ball L after the collision, in m/s?",
+          "Auf einem waagerechten, als reibungsfrei angenommenen Billardtisch stößt die Kugel K ({m1} kg) mit {v} m/s zentral und elastisch gegen die ruhende Kugel L ({m2} kg). Wie groß ist die Geschwindigkeit der Kugel L nach dem Stoß in m/s?",
+        ),
+      },
+      { // 3: hava rayı arabaları
+        text: T(
+          "Sürtünmesiz bir hava rayında {v} m/s süratle giden {m1} kg kütleli K arabası, durmakta olan {m2} kg kütleli L arabasına yaylı tamponlarıyla merkezî ve esnek olarak çarpıyor. Çarpışmadan sonra L arabasının sürati kaç m/s olur?",
+          "On a frictionless air track, cart K ({m1} kg) moving at {v} m/s hits cart L ({m2} kg), which is at rest, in a central elastic collision via spring bumpers. What is the speed of cart L after the collision, in m/s?",
+          "Auf einer reibungsfreien Luftkissenbahn stößt der Wagen K ({m1} kg) mit {v} m/s über Federpuffer zentral und elastisch gegen den ruhenden Wagen L ({m2} kg). Wie groß ist die Geschwindigkeit des Wagens L nach dem Stoß in m/s?",
+        ),
+      },
+      { // 4: buzda curling taşları
+        text: T(
+          "Sürtünmesiz sayılan düz buzda {v} m/s süratle kayan {m1} kg kütleli K curling taşı, durmakta olan {m2} kg kütleli L taşına merkezî ve esnek olarak çarpıyor. Çarpışmadan sonra L taşının sürati kaç m/s olur?",
+          "On flat ice, taken as frictionless, curling stone K ({m1} kg) sliding at {v} m/s hits stone L ({m2} kg), which is at rest, in a central elastic collision. What is the speed of stone L after the collision, in m/s?",
+          "Auf ebenem Eis, als reibungsfrei angenommen, stößt der Curlingstein K ({m1} kg) mit {v} m/s zentral und elastisch gegen den ruhenden Stein L ({m2} kg). Wie groß ist die Geschwindigkeit des Steins L nach dem Stoß in m/s?",
+        ),
+      },
+      { // 5: atom/parçacık modeli, çelik bilyeler
+        text: T(
+          "Sürtünmesiz yatay bir olukta {v} m/s süratle yuvarlanan {m1} kg kütleli K çelik bilyesi, durmakta olan {m2} kg kütleli L bilyesine merkezî ve esnek olarak çarpıyor. Çarpışmadan sonra L bilyesinin sürati kaç m/s olur?",
+          "In a frictionless horizontal groove, steel ball K ({m1} kg) rolling at {v} m/s hits ball L ({m2} kg), which is at rest, in a central elastic collision. What is the speed of ball L after the collision, in m/s?",
+          "In einer reibungsfreien waagerechten Rinne stößt die Stahlkugel K ({m1} kg) mit {v} m/s zentral und elastisch gegen die ruhende Kugel L ({m2} kg). Wie groß ist die Geschwindigkeit der Kugel L nach dem Stoß in m/s?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -214,6 +278,38 @@
       "An object at rest on a frictionless horizontal surface explodes into two pieces of mass {m1} kg and {m2} kg. The {m1} kg piece moves at {v1} m/s. How much kinetic energy in total, in J, did the explosion give to the pieces?",
       "Ein ruhender Körper auf einer reibungsfreien waagerechten Ebene zerplatzt in zwei Teile mit {m1} kg und {m2} kg. Das {m1}-kg-Teil bewegt sich mit {v1} m/s. Wie viel kinetische Energie in J erhalten die Teile insgesamt?",
     ),
+    // Kurgular: aynı model (iç patlama, toplam momentum sıfır; E = ΣE_k); farklı nesne ve ortam.
+    scenarios: [
+      {}, // 1: patlayan cisim (ana şablon)
+      { // 2: buzda patlayıcı kapsül
+        text: T(
+          "Sürtünmesiz yatay buzda durmakta olan içi patlayıcı dolu bir kapsül, patlayarak {m1} kg ve {m2} kg kütleli iki parçaya ayrılıyor. {m1} kg kütleli parça {v1} m/s süratle hareket ettiğine göre patlamada parçalara aktarılan toplam kinetik enerji kaç J olur?",
+          "A capsule filled with explosive, at rest on frictionless horizontal ice, bursts into two pieces of {m1} kg and {m2} kg. The {m1} kg piece moves at {v1} m/s. What is the total kinetic energy given to the pieces in the explosion, in J?",
+          "Eine mit Sprengstoff gefüllte Kapsel, die auf reibungsfreiem waagerechtem Eis ruht, zerplatzt in zwei Stücke von {m1} kg und {m2} kg. Das Stück mit {m1} kg bewegt sich mit {v1} m/s. Wie groß ist die gesamte kinetische Energie, die die Stücke bei der Explosion erhalten, in J?",
+        ),
+      },
+      { // 3: hava rayında arabalar, yay
+        text: T(
+          "Sürtünmesiz yatay hava rayında durmakta olan bir araba, içindeki patlayıcı kapsülün çalışmasıyla {m1} kg ve {m2} kg kütleli iki parçaya ayrılıyor. {m1} kg kütleli parça {v1} m/s süratle hareket ettiğine göre patlamada parçalara aktarılan toplam kinetik enerji kaç J olur?",
+          "On a frictionless horizontal air track, a cart at rest splits into two pieces of {m1} kg and {m2} kg when an explosive capsule inside it fires. The {m1} kg piece moves at {v1} m/s. What is the total kinetic energy given to the pieces in the explosion, in J?",
+          "Auf einer reibungsfreien waagerechten Luftkissenbahn zerfällt ein ruhender Wagen, wenn eine Sprengkapsel in ihm zündet, in zwei Stücke von {m1} kg und {m2} kg. Das Stück mit {m1} kg bewegt sich mit {v1} m/s. Wie groß ist die gesamte kinetische Energie, die die Stücke bei der Explosion erhalten, in J?",
+        ),
+      },
+      { // 4: model roket / havai fişek
+        text: T(
+          "Yatay bir kayar masada durmakta olan bir oyuncak havai fişek, sürtünmesiz zeminde patlayarak {m1} kg ve {m2} kg kütleli iki parçaya ayrılıyor. {m1} kg kütleli parça {v1} m/s süratle hareket ettiğine göre patlamada parçalara aktarılan toplam kinetik enerji kaç J olur?",
+          "A toy firework at rest on a frictionless horizontal surface explodes into two pieces of {m1} kg and {m2} kg. The {m1} kg piece moves at {v1} m/s. What is the total kinetic energy given to the pieces in the explosion, in J?",
+          "Ein ruhendes Spielzeugfeuerwerk auf einer reibungsfreien waagerechten Fläche explodiert in zwei Stücke von {m1} kg und {m2} kg. Das Stück mit {m1} kg bewegt sich mit {v1} m/s. Wie groß ist die gesamte kinetische Energie, die die Stücke bei der Explosion erhalten, in J?",
+        ),
+      },
+      { // 5: kayan bomba modeli, kaya
+        text: T(
+          "Buzlu bir gölün sürtünmesiz yüzeyinde durmakta olan bir kaya, içindeki patlayıcıyla kontrollü olarak patlatılıyor ve {m1} kg ile {m2} kg kütleli iki parçaya ayrılıyor. {m1} kg kütleli parça {v1} m/s süratle hareket ettiğine göre patlamada parçalara aktarılan toplam kinetik enerji kaç J olur?",
+          "A rock at rest on the frictionless surface of a frozen lake is blasted in a controlled way with explosives and splits into two pieces of {m1} kg and {m2} kg. The {m1} kg piece moves at {v1} m/s. What is the total kinetic energy given to the pieces in the explosion, in J?",
+          "Ein ruhender Felsen auf der reibungsfreien Oberfläche eines zugefrorenen Sees wird kontrolliert gesprengt und zerfällt in zwei Stücke von {m1} kg und {m2} kg. Das Stück mit {m1} kg bewegt sich mit {v1} m/s. Wie groß ist die gesamte kinetische Energie, die die Stücke bei der Sprengung erhalten, in J?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -226,6 +322,38 @@
       "A puck of mass {m} kg rests on frictionless horizontal ice and is hit horizontally with a stick; the hit lasts {t} s. The force rises uniformly from zero to {Fm} N exactly at the middle of the hit and then falls uniformly back to zero. What is the speed of the puck right after the hit in m/s?",
       "Eine ruhende Scheibe der Masse {m} kg auf reibungsfreiem Eis erhält einen waagerechten Schlag mit dem Schläger, der {t} s dauert. Die Kraft steigt gleichmäßig von null bis {Fm} N genau in der Mitte des Schlags und fällt dann gleichmäßig wieder auf null. Wie schnell ist die Scheibe direkt nach dem Schlag in m/s?",
     ),
+    // Kurgular: aynı model (I = F–t alanı = ½·t·Fm, v = I/m); farklı oyun/ortam.
+    scenarios: [
+      {}, // 1: hokey diski (ana şablon)
+      { // 2: curling taşı
+        text: T(
+          "Sürtünmesiz yatay buzda durmakta olan {m} kg kütleli bir curling taşına, süpürge sapıyla {t} s süren yatay bir itme uygulanıyor. İtme kuvveti sıfırdan başlayıp düzgün biçimde artarak sürenin tam ortasında {Fm} N değerine ulaşıyor, sonra yine düzgün biçimde azalarak sıfır oluyor. İtmeden hemen sonra taşın sürati kaç m/s'dir?",
+          "A horizontal push lasting {t} s is applied with a broom handle to a {m} kg curling stone at rest on frictionless horizontal ice. The force rises uniformly from zero to {Fm} N exactly halfway through, then falls uniformly back to zero. What is the stone's speed right after the push, in m/s?",
+          "Auf einen ruhenden Curlingstein der Masse {m} kg auf reibungsfreiem waagerechtem Eis wirkt {t} s lang ein waagerechter Stoß mit einem Besenstiel. Die Kraft steigt gleichmäßig von null auf {Fm} N genau in der Mitte der Zeit und fällt dann gleichmäßig wieder auf null. Wie groß ist die Geschwindigkeit des Steins unmittelbar nach dem Stoß in m/s?",
+        ),
+      },
+      { // 3: hava hokeyi
+        text: T(
+          "Sürtünmesiz sayılan bir hava hokeyi masasında durmakta olan {m} kg kütleli bir diske, raketle {t} s süren yatay bir vuruş yapılıyor. Vuruş kuvveti sıfırdan başlayıp düzgün biçimde artarak vuruşun tam ortasında {Fm} N değerine ulaşıyor, sonra yine düzgün biçimde azalarak sıfır oluyor. Vuruştan hemen sonra diskin sürati kaç m/s'dir?",
+          "A horizontal strike lasting {t} s is made with a mallet on a {m} kg puck at rest on an air-hockey table, taken as frictionless. The force rises uniformly from zero to {Fm} N exactly halfway through the strike, then falls uniformly back to zero. What is the puck's speed right after the strike, in m/s?",
+          "Auf einen ruhenden Puck der Masse {m} kg auf einem als reibungsfrei angenommenen Lufthockeytisch wirkt {t} s lang ein waagerechter Schlag mit einem Schläger. Die Kraft steigt gleichmäßig von null auf {Fm} N genau in der Mitte des Schlags und fällt dann gleichmäßig wieder auf null. Wie groß ist die Geschwindigkeit des Pucks unmittelbar nach dem Schlag in m/s?",
+        ),
+      },
+      { // 4: kızak, çocuk itişi
+        text: T(
+          "Sürtünmesiz yatay karda durmakta olan {m} kg kütleli bir kızağa, bir çocuk {t} s süren yatay bir itme uyguluyor. İtme kuvveti sıfırdan başlayıp düzgün biçimde artarak sürenin tam ortasında {Fm} N değerine ulaşıyor, sonra yine düzgün biçimde azalarak sıfır oluyor. İtmeden hemen sonra kızağın sürati kaç m/s'dir?",
+          "A child gives a horizontal push lasting {t} s to a {m} kg sled at rest on frictionless horizontal snow. The force rises uniformly from zero to {Fm} N exactly halfway through the push, then falls uniformly back to zero. What is the sled's speed right after the push, in m/s?",
+          "Ein Kind schiebt einen ruhenden Schlitten der Masse {m} kg auf reibungsfreiem waagerechtem Schnee {t} s lang waagerecht. Die Kraft steigt gleichmäßig von null auf {Fm} N genau in der Mitte des Schiebens und fällt dann gleichmäßig wieder auf null. Wie groß ist die Geschwindigkeit des Schlittens unmittelbar nach dem Schieben in m/s?",
+        ),
+      },
+      { // 5: bilye, laboratuvar kuvvet sensörü
+        text: T(
+          "Sürtünmesiz yatay bir rayda durmakta olan {m} kg kütleli bir laboratuvar arabasına, kuvvet sensörlü bir çekiçle {t} s süren yatay bir vuruş yapılıyor. Sensör kuvvetin sıfırdan başlayıp düzgün biçimde arttığını ve vuruşun tam ortasında {Fm} N değerine ulaştıktan sonra düzgün biçimde azalarak sıfır olduğunu kaydediyor. Vuruştan hemen sonra arabanın sürati kaç m/s'dir?",
+          "A horizontal strike lasting {t} s is made with a force-sensor hammer on a {m} kg lab cart at rest on a frictionless horizontal track. The sensor records the force rising uniformly from zero, reaching {Fm} N exactly halfway through the strike, then falling uniformly to zero. What is the cart's speed right after the strike, in m/s?",
+          "Auf einen ruhenden Laborwagen der Masse {m} kg auf einer reibungsfreien waagerechten Schiene wirkt {t} s lang ein waagerechter Schlag mit einem Kraftsensor-Hammer. Der Sensor zeichnet auf, dass die Kraft gleichmäßig von null ansteigt, genau in der Mitte des Schlags {Fm} N erreicht und dann gleichmäßig auf null abfällt. Wie groß ist die Geschwindigkeit des Wagens unmittelbar nach dem Schlag in m/s?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -239,6 +367,38 @@
       "Objects K, L and M have momenta of equal magnitude. Their masses are {mK} kg, {mL} kg and {mM} kg. How are their kinetic energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> related?",
       "Die Körper K, L und M haben Impulse vom gleichen Betrag. Ihre Massen sind {mK} kg, {mL} kg und {mM} kg. Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>?",
     ),
+    // Kurgular: aynı model (p eşitken E = p²/2m ∝ 1/m); farklı nesneler.
+    scenarios: [
+      {}, // 1: K, L, M cisimleri (ana şablon)
+      { // 2: buzda kızaklar
+        text: T(
+          "Buzda kayan K, L ve M kızaklarının momentumlarının büyüklükleri birbirine eşittir. Kızakların kütleleri sırasıyla {mK} kg, {mL} kg ve {mM} kg olduğuna göre kinetik enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+          "Sleds K, L and M sliding on ice have momenta of equal magnitude. Their masses are {mK} kg, {mL} kg and {mM} kg. How are their kinetic energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> related?",
+          "Die auf Eis gleitenden Schlitten K, L und M haben Impulse vom gleichen Betrag. Ihre Massen sind {mK} kg, {mL} kg und {mM} kg. Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>?",
+        ),
+      },
+      { // 3: hava rayı arabaları
+        text: T(
+          "Hava rayında hareket eden K, L ve M arabalarının momentumlarının büyüklükleri birbirine eşittir. Arabaların kütleleri sırasıyla {mK} kg, {mL} kg ve {mM} kg olduğuna göre kinetik enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+          "Carts K, L and M moving on an air track have momenta of equal magnitude. Their masses are {mK} kg, {mL} kg and {mM} kg. How are their kinetic energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> related?",
+          "Die sich auf einer Luftkissenbahn bewegenden Wagen K, L und M haben Impulse vom gleichen Betrag. Ihre Massen sind {mK} kg, {mL} kg und {mM} kg. Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>?",
+        ),
+      },
+      { // 4: bilardo topları
+        text: T(
+          "Bir masada yuvarlanan K, L ve M toplarının momentumlarının büyüklükleri birbirine eşittir. Topların kütleleri sırasıyla {mK} kg, {mL} kg ve {mM} kg olduğuna göre kinetik enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+          "Balls K, L and M rolling on a table have momenta of equal magnitude. Their masses are {mK} kg, {mL} kg and {mM} kg. How are their kinetic energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> related?",
+          "Die auf einem Tisch rollenden Kugeln K, L und M haben Impulse vom gleichen Betrag. Ihre Massen sind {mK} kg, {mL} kg und {mM} kg. Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>?",
+        ),
+      },
+      { // 5: kara taşıtları
+        text: T(
+          "Düz bir yolda giden K, L ve M araçlarının momentumlarının büyüklükleri birbirine eşittir. Araçların kütleleri sırasıyla {mK} kg, {mL} kg ve {mM} kg olduğuna göre kinetik enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+          "Vehicles K, L and M travelling on a straight road have momenta of equal magnitude. Their masses are {mK} kg, {mL} kg and {mM} kg. How are their kinetic energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> related?",
+          "Die auf einer geraden Straße fahrenden Fahrzeuge K, L und M haben Impulse vom gleichen Betrag. Ihre Massen sind {mK} kg, {mL} kg und {mM} kg. Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>?",
+        ),
+      },
+    ],
   });
 
   QB.solve({
@@ -1341,6 +1501,38 @@
       "A uniform rod of weight {P} N and length {L} m is hinged to a wall at one end and held horizontal by a vertical rope from the ceiling at the other end. A load of {W} N is placed on the rod {x} m from the hinge. What is the tension in the rope in N?",
       "Ein homogener Stab (Gewichtskraft {P} N, Länge {L} m) ist an einem Ende mit einem Scharnier an der Wand befestigt und wird am anderen Ende von einem senkrechten Seil zur Decke waagerecht gehalten. Im Abstand {x} m vom Scharnier liegt eine Last von {W} N. Wie groß ist die Seilkraft in N?",
     ),
+    // Kurgular: aynı model (menteşeye göre tork dengesi, T·L = P·L/2 + W·x); farklı düzenek.
+    scenarios: [
+      {}, // 1: menteşeli çubuk (ana şablon)
+      { // 2: raf
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir çubuk biçimli bir askı kolu, bir ucundan duvara menteşeyle bağlanmış; diğer ucundan tavana bağlı düşey bir iple yatay olarak dengede tutuluyor. Kolun üzerine, menteşeden {x} m uzaklığa {W} N ağırlığında bir saksı konuyor. İpteki gerilme kuvveti kaç N olur?",
+          "A uniform rod-shaped bracket of weight {P} N and length {L} m is hinged to a wall at one end and held horizontal by a vertical rope tied to the ceiling at its other end. A flowerpot of weight {W} N is placed on the bracket {x} m from the hinge. What is the tension in the rope, in N?",
+          "Ein gleichförmiger stabförmiger Haltearm mit {P} N Gewichtskraft und {L} m Länge ist an einem Ende gelenkig an der Wand befestigt und wird am anderen Ende durch ein senkrechtes, an der Decke befestigtes Seil waagerecht gehalten. Ein Blumentopf mit {W} N Gewichtskraft wird {x} m vom Gelenk entfernt auf den Arm gestellt. Wie groß ist die Seilkraft in N?",
+        ),
+      },
+      { // 3: tabela direği
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir tabela çubuğu, bir ucundan duvara menteşeyle bağlanmış; diğer ucundan üstteki bir çatı kirişine bağlı düşey bir iple yatay olarak dengede tutuluyor. Çubuğa menteşeden {x} m uzaklıkta {W} N ağırlığında bir tabela asılıyor. İpteki gerilme kuvveti kaç N olur?",
+          "A uniform sign bar of weight {P} N and length {L} m is hinged to a wall at one end and held horizontal by a vertical rope tied to a roof beam above at its other end. A sign of weight {W} N is hung on the bar {x} m from the hinge. What is the tension in the rope, in N?",
+          "Eine gleichförmige Schilderstange mit {P} N Gewichtskraft und {L} m Länge ist an einem Ende gelenkig an der Wand befestigt und wird am anderen Ende durch ein senkrechtes, an einem Dachbalken befestigtes Seil waagerecht gehalten. Ein Schild mit {W} N Gewichtskraft hängt {x} m vom Gelenk entfernt an der Stange. Wie groß ist die Seilkraft in N?",
+        ),
+      },
+      { // 4: vinç kolu
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir yük kolu, bir ucundan duvardaki bir direğe menteşeyle bağlanmış; diğer ucundan üstteki makaraya bağlı düşey bir halatla yatay olarak dengede tutuluyor. Kola menteşeden {x} m uzaklıkta {W} N ağırlığında bir yük asılıyor. Halattaki gerilme kuvveti kaç N olur?",
+          "A uniform load arm of weight {P} N and length {L} m is hinged to a post on a wall at one end and held horizontal by a vertical cable tied to a pulley above at its other end. A load of weight {W} N is hung on the arm {x} m from the hinge. What is the tension in the cable, in N?",
+          "Ein gleichförmiger Lastarm mit {P} N Gewichtskraft und {L} m Länge ist an einem Ende gelenkig an einem Pfosten an der Wand befestigt und wird am anderen Ende durch ein senkrechtes, an einer Rolle darüber befestigtes Stahlseil waagerecht gehalten. Eine Last mit {W} N Gewichtskraft hängt {x} m vom Gelenk entfernt am Arm. Wie groß ist die Seilkraft in N?",
+        ),
+      },
+      { // 5: lamba kolu
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir çubuk kol, bir ucundan duvara menteşeyle bağlanmış; diğer ucundan tavana bağlı düşey bir telle yatay olarak dengede tutuluyor. Kola menteşeden {x} m uzaklıkta {W} N ağırlığında bir sokak lambası asılıyor. Teldeki gerilme kuvveti kaç N olur?",
+          "A uniform rod arm of weight {P} N and length {L} m is hinged to a wall at one end and held horizontal by a vertical wire tied to the ceiling at its other end. A street lamp of weight {W} N is hung on the arm {x} m from the hinge. What is the tension in the wire, in N?",
+          "Ein gleichförmiger Stabarm mit {P} N Gewichtskraft und {L} m Länge ist an einem Ende gelenkig an der Wand befestigt und wird am anderen Ende durch einen senkrechten, an der Decke befestigten Draht waagerecht gehalten. Eine Straßenlampe mit {W} N Gewichtskraft hängt {x} m vom Gelenk entfernt am Arm. Wie groß ist die Drahtkraft in N?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -1354,6 +1546,38 @@
       "A uniform plank of length {L} m and weight {P} N lies horizontally on two supports: one at its left end and one {a} m in from its right end. A child of weight {W} N walks past the right support onto the overhanging part towards the end. How far beyond the right support, in m, can the child go before the plank tips?",
       "Ein homogenes Brett (Länge {L} m, Gewichtskraft {P} N) liegt waagerecht auf zwei Stützen: eine am linken Ende, die andere {a} m vom rechten Ende entfernt. Ein Kind mit der Gewichtskraft {W} N geht über die rechte Stütze hinaus auf das überstehende Stück. Wie weit in m hinter die rechte Stütze kann es gehen, bevor das Brett kippt?",
     ),
+    // Kurgular: aynı model (devrilme eşiği: sağ desteğe göre tork dengesi); farklı düzenek.
+    scenarios: [
+      {}, // 1: iki destek üzerinde tahta (ana şablon)
+      { // 2: dalış tahtası/iskele
+        text: T(
+          "Boyu {L} m, ağırlığı {P} N olan türdeş bir iskele tahtası yatay olarak iki desteğin üzerinde duruyor: desteklerden biri tahtanın sol ucunda, diğeri sağ ucundan {a} m içeridedir. Ağırlığı {W} N olan bir çocuk, sağdaki desteği geçip tahtanın dışarı taşan kısmında uca doğru yürüyor. Tahta devrilmeden çocuk sağdaki desteğin en fazla kaç m ötesine gidebilir?",
+          "A uniform jetty plank of length {L} m and weight {P} N rests horizontally on two supports: one at the left end of the plank, the other {a} m in from the right end. A child of weight {W} N walks past the right support towards the end along the overhanging part. At most how far beyond the right support can the child go without the plank tipping, in m?",
+          "Ein gleichförmiges Stegbrett der Länge {L} m und der Gewichtskraft {P} N liegt waagerecht auf zwei Stützen: eine am linken Ende, die andere {a} m vom rechten Ende nach innen versetzt. Ein Kind mit {W} N Gewichtskraft geht über die rechte Stütze hinaus auf dem überstehenden Teil zum Ende. Wie weit darf das Kind höchstens über die rechte Stütze hinausgehen, ohne dass das Brett kippt, in m?",
+        ),
+      },
+      { // 3: inşaat köprü tahtası
+        text: T(
+          "Boyu {L} m, ağırlığı {P} N olan türdeş bir inşaat tahtası, iki iskele desteğinin üzerinde yatay duruyor: desteklerden biri tahtanın sol ucunda, diğeri sağ ucundan {a} m içeridedir. Ağırlığı {W} N olan bir çocuk, sağdaki desteği geçip tahtanın dışarı taşan kısmında uca doğru yürüyor. Tahta devrilmeden çocuk sağdaki desteğin en fazla kaç m ötesine gidebilir?",
+          "A uniform building plank of length {L} m and weight {P} N rests horizontally on two scaffold supports: one at the left end, the other {a} m in from the right end. A child of weight {W} N walks past the right support along the overhanging part towards the end. At most how far beyond the right support can the child go without the plank tipping, in m?",
+          "Ein gleichförmiges Baubrett der Länge {L} m und der Gewichtskraft {P} N liegt waagerecht auf zwei Gerüststützen: eine am linken Ende, die andere {a} m vom rechten Ende nach innen versetzt. Ein Kind mit {W} N Gewichtskraft geht über die rechte Stütze hinaus auf dem überstehenden Teil zum Ende. Wie weit darf das Kind höchstens über die rechte Stütze hinausgehen, ohne dass das Brett kippt, in m?",
+        ),
+      },
+      { // 4: oyun parkı
+        text: T(
+          "Boyu {L} m, ağırlığı {P} N olan türdeş bir oyun parkı tahtası, iki beton ayağın üzerinde yatay duruyor: ayaklardan biri tahtanın sol ucunda, diğeri sağ ucundan {a} m içeridedir. Ağırlığı {W} N olan bir çocuk, sağdaki ayağı geçip tahtanın dışarı taşan kısmında uca doğru yürüyor. Tahta devrilmeden çocuk sağdaki ayağın en fazla kaç m ötesine gidebilir?",
+          "A uniform playground board of length {L} m and weight {P} N rests horizontally on two concrete posts: one at the left end of the board, the other {a} m in from the right end. A child of weight {W} N walks past the right post along the overhanging part towards the end. At most how far beyond the right post can the child go without the board tipping, in m?",
+          "Ein gleichförmiges Spielplatzbrett der Länge {L} m und der Gewichtskraft {P} N liegt waagerecht auf zwei Betonpfosten: einer am linken Ende, der andere {a} m vom rechten Ende nach innen versetzt. Ein Kind mit {W} N Gewichtskraft geht über den rechten Pfosten hinaus auf dem überstehenden Teil zum Ende. Wie weit darf das Kind höchstens über den rechten Pfosten hinausgehen, ohne dass das Brett kippt, in m?",
+        ),
+      },
+      { // 5: laboratuvar
+        text: T(
+          "Boyu {L} m, ağırlığı {P} N olan türdeş bir ahşap tahta, laboratuvarda iki bıçak desteğin üzerinde yatay duruyor: desteklerden biri tahtanın sol ucunda, diğeri sağ ucundan {a} m içeridedir. Ağırlığı {W} N olan bir çocuk, sağdaki desteği geçip tahtanın dışarı taşan kısmında uca doğru yürüyor. Tahta devrilmeden çocuk sağdaki desteğin en fazla kaç m ötesine gidebilir?",
+          "A uniform wooden board of length {L} m and weight {P} N rests horizontally in a laboratory on two knife-edge supports: one at the left end, the other {a} m in from the right end. A child of weight {W} N walks past the right support along the overhanging part towards the end. At most how far beyond the right support can the child go without the board tipping, in m?",
+          "Ein gleichförmiges Holzbrett der Länge {L} m und der Gewichtskraft {P} N liegt im Labor waagerecht auf zwei Schneidenlagern: eines am linken Ende, das andere {a} m vom rechten Ende nach innen versetzt. Ein Kind mit {W} N Gewichtskraft geht über das rechte Lager hinaus auf dem überstehenden Teil zum Ende. Wie weit darf das Kind höchstens über das rechte Lager hinausgehen, ohne dass das Brett kippt, in m?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -1366,6 +1590,38 @@
       "A force of {F} N is applied to a door at a point {d} m from the hinge axis, at an angle of {ang}° to the door surface. What is the magnitude of the torque about the hinge axis in N·m?",
       "Auf eine Tür wirkt im Abstand {d} m von der Scharnierachse eine Kraft von {F} N, die mit der Türfläche den Winkel {ang}° einschließt. Wie groß ist das Drehmoment bezüglich der Scharnierachse in N·m?",
     )),
+    // Kurgular: aynı model (τ = F·d·sinθ, kuvvetin yüzeye dik bileşeni); farklı kapı/kanat türü.
+    scenarios: [
+      {}, // 1: kapı (ana şablon)
+      { // 2: bahçe kapısı
+        text: T(
+          "Bir bahçe kapısına, menteşe ekseninden {d} m uzaklıktaki bir noktadan, kapı yüzeyiyle {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin menteşe eksenine göre torkunun büyüklüğü kaç N·m olur? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+          "A force of {F} N making an angle of {ang}° with the surface of a garden gate is applied at a point {d} m from the hinge axis. What is the magnitude of the torque of the force about the hinge axis, in N·m? (sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)",
+          "Auf ein Gartentor wirkt in einem Punkt, der {d} m von der Scharnierachse entfernt ist, eine Kraft von {F} N, die mit der Torfläche einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich der Scharnierachse in N·m? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+        ),
+      },
+      { // 3: garaj kapağı
+        text: T(
+          "Bir garaj kapısına, menteşe ekseninden {d} m uzaklıktaki bir noktadan, kapı yüzeyiyle {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin menteşe eksenine göre torkunun büyüklüğü kaç N·m olur? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+          "A force of {F} N making an angle of {ang}° with the surface of a garage door is applied at a point {d} m from the hinge axis. What is the magnitude of the torque of the force about the hinge axis, in N·m? (sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)",
+          "Auf ein Garagentor wirkt in einem Punkt, der {d} m von der Scharnierachse entfernt ist, eine Kraft von {F} N, die mit der Torfläche einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich der Scharnierachse in N·m? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+        ),
+      },
+      { // 4: dolap kapağı
+        text: T(
+          "Bir mutfak dolabının kapağına, menteşe ekseninden {d} m uzaklıktaki bir noktadan, kapak yüzeyiyle {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin menteşe eksenine göre torkunun büyüklüğü kaç N·m olur? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+          "A force of {F} N making an angle of {ang}° with the surface of a kitchen cupboard door is applied at a point {d} m from the hinge axis. What is the magnitude of the torque of the force about the hinge axis, in N·m? (sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)",
+          "Auf eine Küchenschranktür wirkt in einem Punkt, der {d} m von der Scharnierachse entfernt ist, eine Kraft von {F} N, die mit der Türfläche einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich der Scharnierachse in N·m? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+        ),
+      },
+      { // 5: sınıf kapısı, öğrenci
+        text: T(
+          "Okul sınıfının kapısına bir öğrenci, menteşe ekseninden {d} m uzaklıktaki bir noktadan, kapı yüzeyiyle {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uyguluyor. Kuvvetin menteşe eksenine göre torkunun büyüklüğü kaç N·m olur? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+          "A student applies a force of {F} N, making an angle of {ang}° with the surface of a classroom door, at a point {d} m from the hinge axis. What is the magnitude of the torque of the force about the hinge axis, in N·m? (sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)",
+          "Eine Schülerin übt auf die Klassentür in einem Punkt, der {d} m von der Scharnierachse entfernt ist, eine Kraft von {F} N aus, die mit der Türfläche einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich der Scharnierachse in N·m? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+        ),
+      },
+    ],
   });
 
   add({
@@ -1383,6 +1639,38 @@
       "Bolts are turned with wrenches K, L and M. On K a force of {FK} N acts {dK} cm from the bolt at {if:sK == 1|90|30}° to the wrench; on L {FL} N acts {dL} cm from the bolt at {if:sL == 1|90|30}°; on M {FM} N acts {dM} cm from the bolt at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> related? (sin 30° = 0.5)",
       "Schrauben werden mit den Schlüsseln K, L und M gedreht. Auf K wirkt {dK} cm von der Schraube entfernt eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; auf L {FL} N im Abstand {dL} cm unter {if:sL == 1|90|30}°; auf M {FM} N im Abstand {dM} cm unter {if:sM == 1|90|30}°. Wie verhalten sich die Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
     ),
+    // Kurgular: aynı model (τ = F·d·sinθ ile sıralama); farklı aletler. Sıralama anahtar/cıvata kavramında kalır.
+    scenarios: [
+      {}, // 1: K, L, M anahtarları (ana şablon)
+      { // 2: bisiklet tamiri
+        text: T(
+          "Bir bisiklet atölyesinde K, L ve M anahtarlarıyla somunlar döndürülüyor. K anahtarına somundan {dK} cm uzaklıkta, anahtarla {if:sK == 1|90|30}° açı yapan {FK} N; L anahtarına {dL} cm uzaklıkta, {if:sL == 1|90|30}° açıyla {FL} N; M anahtarına ise {dM} cm uzaklıkta, {if:sM == 1|90|30}° açıyla {FM} N büyüklüğünde kuvvet uygulanıyor. Somunlara uygulanan torklar τ<sub>K</sub>, τ<sub>L</sub> ve τ<sub>M</sub> arasındaki ilişki nedir? (sin 30° = 0,5)",
+          "In a bicycle workshop nuts are turned with wrenches K, L and M. A force of {FK} N is applied to wrench K at {dK} cm from the nut at an angle of {if:sK == 1|90|30}° to the wrench; {FL} N to wrench L at {dL} cm at {if:sL == 1|90|30}°; and {FM} N to wrench M at {dM} cm at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> applied to the nuts related? (sin 30° = 0.5)",
+          "In einer Fahrradwerkstatt werden Muttern mit den Schlüsseln K, L und M gedreht. Am Schlüssel K wirkt im Abstand {dK} cm von der Mutter eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; am Schlüssel L im Abstand {dL} cm eine Kraft von {FL} N unter {if:sL == 1|90|30}°; am Schlüssel M im Abstand {dM} cm eine Kraft von {FM} N unter {if:sM == 1|90|30}°. Wie verhalten sich die auf die Muttern wirkenden Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
+        ),
+      },
+      { // 3: oto servis
+        text: T(
+          "Bir oto serviste K, L ve M anahtarlarıyla bijonlar sıkılıyor. K anahtarına bijondan {dK} cm uzaklıkta, anahtarla {if:sK == 1|90|30}° açı yapan {FK} N; L anahtarına {dL} cm uzaklıkta, {if:sL == 1|90|30}° açıyla {FL} N; M anahtarına ise {dM} cm uzaklıkta, {if:sM == 1|90|30}° açıyla {FM} N büyüklüğünde kuvvet uygulanıyor. Bijonlara uygulanan torklar τ<sub>K</sub>, τ<sub>L</sub> ve τ<sub>M</sub> arasındaki ilişki nedir? (sin 30° = 0,5)",
+          "In a car workshop wheel nuts are tightened with wrenches K, L and M. A force of {FK} N is applied to wrench K at {dK} cm from the nut at an angle of {if:sK == 1|90|30}° to the wrench; {FL} N to wrench L at {dL} cm at {if:sL == 1|90|30}°; and {FM} N to wrench M at {dM} cm at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> applied to the nuts related? (sin 30° = 0.5)",
+          "In einer Autowerkstatt werden Radmuttern mit den Schlüsseln K, L und M angezogen. Am Schlüssel K wirkt im Abstand {dK} cm von der Mutter eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; am Schlüssel L im Abstand {dL} cm eine Kraft von {FL} N unter {if:sL == 1|90|30}°; am Schlüssel M im Abstand {dM} cm eine Kraft von {FM} N unter {if:sM == 1|90|30}°. Wie verhalten sich die auf die Muttern wirkenden Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
+        ),
+      },
+      { // 4: fen lisesi atölyesi, cıvata
+        text: T(
+          "Bir lise atölyesinde öğrenciler K, L ve M anahtarlarıyla cıvataları sıkıyor. K anahtarına cıvatadan {dK} cm uzaklıkta, anahtarla {if:sK == 1|90|30}° açı yapan {FK} N; L anahtarına {dL} cm uzaklıkta, {if:sL == 1|90|30}° açıyla {FL} N; M anahtarına ise {dM} cm uzaklıkta, {if:sM == 1|90|30}° açıyla {FM} N büyüklüğünde kuvvet uygulanıyor. Cıvatalara uygulanan torklar τ<sub>K</sub>, τ<sub>L</sub> ve τ<sub>M</sub> arasındaki ilişki nedir? (sin 30° = 0,5)",
+          "In a school workshop students tighten bolts with wrenches K, L and M. A force of {FK} N is applied to wrench K at {dK} cm from the bolt at an angle of {if:sK == 1|90|30}° to the wrench; {FL} N to wrench L at {dL} cm at {if:sL == 1|90|30}°; and {FM} N to wrench M at {dM} cm at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> applied to the bolts related? (sin 30° = 0.5)",
+          "In einer Schulwerkstatt ziehen Schüler Schrauben mit den Schlüsseln K, L und M an. Am Schlüssel K wirkt im Abstand {dK} cm von der Schraube eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; am Schlüssel L im Abstand {dL} cm eine Kraft von {FL} N unter {if:sL == 1|90|30}°; am Schlüssel M im Abstand {dM} cm eine Kraft von {FM} N unter {if:sM == 1|90|30}°. Wie verhalten sich die auf die Schrauben wirkenden Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
+        ),
+      },
+      { // 5: tesisat
+        text: T(
+          "Bir tesisatçı, K, L ve M anahtarlarıyla bağlantı somunlarını döndürüyor. K anahtarına somundan {dK} cm uzaklıkta, anahtarla {if:sK == 1|90|30}° açı yapan {FK} N; L anahtarına {dL} cm uzaklıkta, {if:sL == 1|90|30}° açıyla {FL} N; M anahtarına ise {dM} cm uzaklıkta, {if:sM == 1|90|30}° açıyla {FM} N büyüklüğünde kuvvet uygulanıyor. Somunlara uygulanan torklar τ<sub>K</sub>, τ<sub>L</sub> ve τ<sub>M</sub> arasındaki ilişki nedir? (sin 30° = 0,5)",
+          "A plumber turns connection nuts with wrenches K, L and M. A force of {FK} N is applied to wrench K at {dK} cm from the nut at an angle of {if:sK == 1|90|30}° to the wrench; {FL} N to wrench L at {dL} cm at {if:sL == 1|90|30}°; and {FM} N to wrench M at {dM} cm at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> applied to the nuts related? (sin 30° = 0.5)",
+          "Ein Installateur dreht Verbindungsmuttern mit den Schlüsseln K, L und M. Am Schlüssel K wirkt im Abstand {dK} cm von der Mutter eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; am Schlüssel L im Abstand {dL} cm eine Kraft von {FL} N unter {if:sL == 1|90|30}°; am Schlüssel M im Abstand {dM} cm eine Kraft von {FM} N unter {if:sM == 1|90|30}°. Wie verhalten sich die auf die Muttern wirkenden Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
+        ),
+      },
+    ],
   });
 
   add({

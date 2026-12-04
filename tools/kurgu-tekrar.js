@@ -32,7 +32,7 @@ for (const student of students) {
   const items = QB.buildExam({ student, code: kod, count: Number(n), topics, levels: zorluk ? [Number(zorluk)] : [], group: sinif || undefined });
   totalQ += items.length;
   const by = {};
-  items.forEach((it, i) => { (by[it.tpl.id] = by[it.tpl.id] || []).push({ k: it.tpl.kurgu || 1, i: i + 1 }); });
+  items.forEach((it, i) => { (by[it.tpl.id] = by[it.tpl.id] || []).push({ k: it.tpl.kurgu || (it.variant != null ? it.variant + 1 : 1), i: i + 1 }); });
   let sameKurgu = 0, adjacent = 0;
   for (const [id, list] of Object.entries(by)) {
     if (sel && !sel(id)) continue;
@@ -51,7 +51,7 @@ for (const student of students) {
   // --- ayrıntılı çıktı (seçimsiz ve tek öğrencide eski çıktıyla birebir aynı) ---
   const head = sel ? `${topics.join(",")} · zorluk ${zorluk || "hepsi"} · ${n} soru · sınıf ${sinif || "hepsi"}` : `${konu} · zorluk ${zorluk} · ${n} soru · sınıf ${sinif}`;
   console.log(`${students.length > 1 ? student + " · " : ""}${head}: ${items.length} soru, ${JSON.stringify(items.info)}`);
-  console.log(items.map((it, i) => `${i + 1}:${it.tpl.id}#${it.tpl.kurgu || 1}`).join("  "));
+  console.log(items.map((it, i) => `${i + 1}:${it.tpl.id}#${it.tpl.kurgu || (it.variant != null ? it.variant + 1 : 1)}`).join("  "));
   console.log("\nKalıp                                  kurgu  geldi  farklı kurgu  sorular");
   for (const [id, list] of Object.entries(by)) {
     if (sel && !sel(id)) continue;
