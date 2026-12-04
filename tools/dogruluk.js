@@ -833,7 +833,13 @@ const SOLVERS = {
   "maarif-kuvvet-asansor": { parts: { 0: (s) => s.m * (G + s.d * s.a) } },
   "maarif-basinc-kriko": { parts: { 0: (s) => (s.G * s.A1) / s.A2 } },
   "maarif-enerji-kaykay": { parts: { 0: (s) => Math.sqrt(2 * G * s.h) } },
-  "yazili-cembersel-rotor": { parts: { 0: (s) => Math.sqrt(G / (s.mu * s.r)), 1: (s) => s.m * s.w * s.w * s.r, 2: (s) => s.m * G } },
+  "yazili-cembersel-rotor": {
+    parts: {
+      0: (s) => { const k = s.kurgu || 1; if (k === 3) return G / (s.w * s.w * s.r); if (k === 4) return Math.sqrt((G * s.r) / s.mu); if (k === 5) return Math.sqrt(s.g / (s.mu * s.r)); return Math.sqrt(G / (s.mu * s.r)); },
+      1: (s) => { const k = s.kurgu || 1; if (k === 2) { const w = (2 * 3 * s.n) / 60; return s.m * w * w * s.r; } if (k === 4) return (s.m * s.v * s.v) / s.r; return s.m * s.w * s.w * s.r; },
+      2: (s) => ((s.kurgu || 1) === 5 ? s.m * s.g : s.m * G),
+    },
+  },
   "yazili-cembersel-donme-dolap": { parts: { 0: (s) => (2 * 3 * s.r) / s.T, 1: (s) => ((2 * 3 * s.r) / s.T) ** 2 / s.r } },
   // --- çeşitlendirme 2 (fizik-isi-gel2.js, fizik-optik-gel2.js, fizik-dalga-gel2.js, fizik-cembersel-gel2.js):
   //     ısı dengesi ikiye bölmeyle, ışın yolu vektörel yansımayla, mercek/ayna denklemi sayısal, deprem uzaklığı ikiye bölmeyle ---
@@ -983,10 +989,10 @@ const SOLVERS = {
     },
   },
   "yazili-cembersel-uzay-istasyonu": { parts: {
-    0: (s) => Math.sqrt(s.a / s.r),
-    1: (s) => (2 * 3) / Math.sqrt(s.a / s.r),
-    2: (s) => Math.sqrt(s.a / s.r) * s.r,
-    3: (s) => s.m * s.a,
+    0: (s) => ((s.kurgu || 1) === 2 ? (2 * 3) / s.Tp : Math.sqrt(((s.kurgu === 4 ? 10 * s.f : s.a)) / s.r)),
+    1: (s) => { const k = s.kurgu || 1; if (k === 2) { const w = (2 * 3) / s.Tp; return w * w * s.r; } const w = Math.sqrt((k === 4 ? 10 * s.f : s.a) / s.r); if (k === 5) return w * w * s.r * s.kk; return (2 * 3) / w; },
+    2: (s) => { const k = s.kurgu || 1, w = k === 2 ? (2 * 3) / s.Tp : Math.sqrt((k === 4 ? 10 * s.f : s.a) / s.r); return k === 5 ? w * s.r * s.kk : w * s.r; },
+    3: (s) => { const k = s.kurgu || 1; if (k === 2) { const w = (2 * 3) / s.Tp; return s.m * w * w * s.r; } if (k === 3) return s.mc * s.a; if (k === 4) return s.m * 10 * s.f; if (k === 5) { const w = Math.sqrt(s.a / s.r); return s.m * w * w * s.r * s.kk; } return s.m * s.a; },
   } },
   "yazili-guc-merdiven": { parts: { 0: (s) => s.m * G * s.h, 1: (s) => (s.m * G * s.h) / s.t2 } },
   "yazili-limit-hiz-deney": { parts: { 0: (s) => s.v1 * Math.sqrt(9) } },
