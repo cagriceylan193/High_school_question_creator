@@ -339,6 +339,7 @@ ol.questions { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px
 .fig { color: var(--ink); font-family: var(--font); }
 .fig text { fill: currentColor; font-size: 13px; }
 .fig text.mut { fill: var(--muted); font-size: 12px; }
+.fig text.halo { paint-order: stroke; stroke: var(--fig-obj); stroke-width: 4px; stroke-linejoin: round; }
 .fig .ln { stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .fig .ln.thick { stroke-width: 3; }
 .fig .thin { stroke: var(--muted); stroke-width: 1; fill: none; }

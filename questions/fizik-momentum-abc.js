@@ -157,7 +157,7 @@
   // ---------- 3) Dik açılı kenetlenme (iki boyut): yargılar ----------
   // Maarif: _maarif.js'te FİZ.12.1.4 "Momentumun korunumunu veriye dayalı tahmin edebilme" boyut sınırı koymuyor (resmî PDF bu oturumda açılamadı) → _mufredat 12 bırakıldı.
   // (m1, v1, m2, v2) birlikte seçilir: momentumlar dik; ortak sürat V = √(p1² + p2²) / (m1 + m2) yarım tam sayı.
-  const CRASH = [
+  const CRASH_ALL = [
     [800, 9, 1200, 8], [800, 7, 1200, 16], [800, 16, 1200, 8], [800, 18, 1600, 12], [800, 20, 1200, 10],
     [800, 9, 1600, 6], [800, 18, 2400, 8], [1000, 9, 1500, 8], [1000, 12, 1500, 6], [1000, 18, 1500, 16],
     [1000, 8, 1600, 12], [1000, 10, 1600, 15], [1000, 15, 2000, 18], [1000, 18, 2000, 12], [1200, 8, 800, 16],
@@ -165,7 +165,31 @@
     [1500, 8, 1000, 9], [1500, 16, 1000, 18], [1600, 12, 800, 18], [2000, 12, 1000, 18], [1600, 15, 1000, 10],
     [1000, 24, 2000, 9], [1200, 5, 1200, 12], [1600, 12, 1600, 5], [2400, 6, 800, 24], [1000, 10, 1000, 24],
   ];
-  const col = (k) => `pick(q, ${CRASH.map((r) => r[k]).join(", ")})`;
+  // Kurgunun nesnesine uygun sayılar: otomobil 1000–2000 kg; diğer kurgular kendi tablosunu kullanır.
+  const CRASH = CRASH_ALL.filter((r) => r[0] >= 1000 && r[2] >= 1000 && r[0] <= 2000 && r[2] <= 2000);
+  const crashTable = (ms, vs, n = 30) => {
+    const all = [];
+    for (const m1 of ms) for (const v1 of vs) for (const m2 of ms) for (const v2 of vs) if (Math.abs(m1 * v1 - m2 * v2) > 1e-9) all.push([m1, v1, m2, v2]);
+    return Array.from({ length: n }, (_, i) => all[Math.floor((i * all.length) / n)]);
+  };
+  const TRUCK = crashTable([8000, 10000, 12000, 15000, 20000], [3, 4, 5, 6, 8]);   // liman kamyonları
+  const BUMPER = crashTable([150, 180, 200, 250, 300], [1, 2, 3]);                  // sürücülü tampon arabaları
+  const LOT = crashTable([1000, 1200, 1500, 1600, 2000], [2, 3, 4, 5, 6]);          // otopark hızları
+  const AIR = crashTable([0.2, 0.3, 0.4, 0.5], [0.2, 0.3, 0.4, 0.5, 0.6]);          // hava masası kızakları
+  const col = (rows, k) => `pick(q, ${rows.map((r) => r[k]).join(", ")})`;
+  const crashVars = (rows) => ({
+    q: { min: 1, max: rows.length },
+    m1: col(rows, 0), v1: col(rows, 1), m2: col(rows, 2), v2: col(rows, 3),
+    p1: "m1 * v1", p2: "m2 * v2",
+    V: "sqrt(p1 * p1 + p2 * p2) / (m1 + m2)",
+    Vw: "(p1 + p2) / (m1 + m2)",          // momentumlar skaler toplandı (yanılgı)
+    s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] }, s4: { values: [0, 1] },
+    t1: "s1",
+    t2: "if(s2, p2 > p1, p2 < p1)",
+    vX: "if(s3, v1, v2)",
+    t3: "if(s4, V < vX, V > vX)",
+  });
+  const crashWhere = ["abs(p1 - p2) > 0.0001", "abs(V - v1) > 0.01", "abs(V - v2) > 0.01", "abs(V - round(Vw * 10) / 10) > 0.01", "t1 + t2 + t3 >= 1"];
   // Dik çarpışma şekli (kuşbakışı): kurgunun araç türü ve zemini. o: {arac: car|truck|bumper|trolley, yuzey: kavsak|liman|buz|otopark|hava, ad}
   const aracTop = (f, k, cx, cy, dir, L = 44, W = 26) => {
     const x = cx - L / 2, y = cy - W / 2; let g;
@@ -179,53 +203,44 @@
     const s = f.svg(330, 200);
     const ox = 200, oy = 95, ad = f.t(o.ad);
     const east = f.t({ tr: "doğu", en: "east", de: "Osten" }), north = f.t({ tr: "kuzey", en: "north", de: "Norden" });
-    let z = "";
-    if (o.yuzey === "kavsak") z = [[55, oy - 22, ox - 22, oy - 22], [ox + 22, oy - 22, 310, oy - 22], [55, oy + 22, ox - 22, oy + 22], [ox + 22, oy + 22, 310, oy + 22],
-      [ox - 22, 12, ox - 22, oy - 22], [ox - 22, oy + 22, ox - 22, 196], [ox + 22, 12, ox + 22, oy - 22], [ox + 22, oy + 22, ox + 22, 196]].map((l) => f.line(...l, "thin")).join("");
+    let z = "", cap = null;
+    if (o.yuzey === "kavsak") z = [[55, oy - 18, ox - 22, oy - 18], [ox + 22, oy - 18, 310, oy - 18], [55, oy + 18, ox - 22, oy + 18], [ox + 22, oy + 18, 310, oy + 18],
+      [ox - 22, 56, ox - 22, oy - 18], [ox - 22, oy + 18, ox - 22, 196], [ox + 22, 56, ox + 22, oy - 18], [ox + 22, oy + 18, ox + 22, 196]].map((l) => f.line(...l, "thin")).join("");
     else if (o.yuzey === "liman") {
-      z = f.rect(110, 4, 200, 9, "liq", 0) + f.line(110, 13, 310, 13, "liq-edge");
-      for (const [x, y, w, h] of [[120, 24, 56, 46], [226, 24, 76, 46], [226, 120, 76, 70], [104, 120, 72, 70]]) {
+      z = f.rect(112, 4, 200, 16, "liq") + f.line(112, 20, 312, 20, "liq-edge");
+      for (const [x, y, w, h] of [[124, 28, 52, 28], [226, 28, 76, 28], [104, 122, 72, 68]]) {
         z += f.rect(x, y, w, h, "liq2");
         for (let i = 1; i < Math.floor(w / 18); i++) z += f.line(x + i * 18, y, x + i * 18, y + h, "thin");
       }
-    } else if (o.yuzey === "buz") z = f.rect(52, 14, 262, 182, "liq", 40) + f.rect(52, 14, 262, 182, "liq-edge", 40);
+      cap = [306, 12, "end"];
+    } else if (o.yuzey === "buz") { z = f.rect(52, 52, 262, 144, "liq", 30) + f.rect(52, 52, 262, 144, "liq-edge", 30); cap = [306, 66, "end"]; }
     else if (o.yuzey === "otopark") {
-      for (const [x, y, w, h] of [[230, 24, 70, 44], [230, 124, 70, 64], [104, 124, 72, 64], [125, 24, 50, 44]]) {
+      for (const [x, y, w, h] of [[226, 24, 76, 28], [104, 124, 72, 64], [126, 24, 50, 28]]) {
         for (let i = 0; i <= Math.floor(w / 14); i++) z += f.line(x + i * 14, y, x + i * 14, y + h, "thin");
       }
-      for (const [x, y] of [[110, 38], [214, 60], [260, 100], [150, 170], [286, 175], [88, 60], [180, 30], [300, 85]]) z += f.dot(x, y, 1.6);
+      cap = [306, 80, "end"];
     } else if (o.yuzey === "hava") {
-      z = f.rect(52, 14, 262, 182, "obj", 4);
-      for (let x = 72; x < 310; x += 30) for (let y = 30; y < 196; y += 30) z += f.circle(x, y, 1, "thin");
+      z = f.rect(52, 52, 262, 144, "obj", 4);
+      for (let x = 72; x < 310; x += 30) for (const y of [70, 122, 176]) if (!(y === 70 && x < 190) && !(y === 176 && x > 200 && x < 290) && !(y === 70 && x > 280)) z += f.circle(x, y, 1, "thin");
+      cap = [306, 66, "end"];
     }
     s.add(
       z,
-      f.arrow(30, 40, 70, 40, "thin", 7), f.text(76, 40, east, { cls: "mut", a: "start" }),
-      f.arrow(30, 40, 30, 8, "thin", 7), f.text(36, 10, north, { cls: "mut", a: "start" }),
-      f.dashed(60, oy, 300, oy), f.dashed(ox, 20, ox, 190),
-      aracTop(f, o.arac, 90, oy, "E"), f.text(o.arac === "car" ? 84 : 90, oy, "K"), f.arrow(116, oy, 170, oy, "acc"),
-      f.text(66, oy - 28, f.$("m1") + " kg, " + f.$("v1") + " m/s", { a: "start" }),
-      aracTop(f, o.arac, ox, 170, "N"), f.text(ox, o.arac === "car" ? 176 : 170, "L"), f.arrow(ox, 144, ox, 112, "acc"),
-      f.text(ox + 20, 165, f.$("m2") + " kg", { a: "start" }), f.text(ox + 20, 183, f.$("v2") + " m/s", { a: "start" }),
-      f.dot(ox, oy, 3.5), ad ? f.text(4, 150, ad, { cls: "mut", a: "start" }) : "",
+      f.arrow(10, 40, 50, 40, "thin", 7), f.text(56, 40, east, { cls: "mut", a: "start" }),
+      f.arrow(10, 40, 10, 8, "thin", 7), f.text(16, 10, north, { cls: "mut", a: "start" }),
+      f.dashed(60, oy, 300, oy), f.dashed(ox, 56, ox, 190),
+      aracTop(f, o.arac, 90, oy, "E"), f.text(o.arac === "car" || o.arac === "truck" ? 82 : 90, oy, "K", { halo: true }), f.arrow(116, oy, 170, oy, "acc"),
+      f.text(66, oy - 28, f.$("m1") + " kg, " + f.$("v1") + " m/s", { a: "start", halo: true }),
+      aracTop(f, o.arac, ox, 170, "N"), f.text(ox, o.arac === "car" || o.arac === "truck" ? 178 : 170, "L", { halo: true }), f.arrow(ox, 144, ox, 112, "acc"),
+      f.text(ox + 20, 165, f.$("m2") + " kg", { a: "start", halo: true }), f.text(ox + 20, 183, f.$("v2") + " m/s", { a: "start", halo: true }),
+      f.dot(ox, oy, 3.5), ad && cap ? f.text(cap[0], cap[1], ad, { cls: "mut", a: cap[2], halo: true }) : "",
     );
     return s;
   };
   add({
     id: "fiz11-momentum-dik-carpisma-yargi", level: 3,
-    vars: {
-      q: { min: 1, max: CRASH.length },
-      m1: col(0), v1: col(1), m2: col(2), v2: col(3),
-      p1: "m1 * v1", p2: "m2 * v2",
-      V: "sqrt(p1 * p1 + p2 * p2) / (m1 + m2)",
-      Vw: "(p1 + p2) / (m1 + m2)",          // momentumlar skaler toplandı (yanılgı)
-      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] }, s4: { values: [0, 1] },
-      t1: "s1",
-      t2: "if(s2, p2 > p1, p2 < p1)",
-      vX: "if(s3, v1, v2)",
-      t3: "if(s4, V < vX, V > vX)",
-    },
-    where: ["p1 != p2", "abs(V - v1) > 0.01", "abs(V - v2) > 0.01", "t1 + t2 + t3 >= 1"],
+    vars: crashVars(CRASH),
+    where: crashWhere,
     statements: [
       {
         text: T("Çarpışmadan hemen sonra araçların ortak sürati {if:s1|{V}|{=Vw:1}} m/s olur.",
@@ -257,6 +272,7 @@
       {}, // 1: buzlu kavşak (ana şablon)
       { // 2: liman
         figure: carpismaSekil({ arac: "truck", yuzey: "liman", ad: { tr: "liman sahası", en: "harbour yard", de: "Hafengelände" } }),
+        vars: crashVars(TRUCK), where: crashWhere,
         text: T(
           "Buzlu bir liman sahasında {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken yolların kesiştiği noktada çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince zeminin sürtünmesi önemsizdir.) Buna göre,",
           "In an icy harbour yard, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide where their paths cross; the vehicles lock together and slide on. (Ground friction during the collision is negligible.) Therefore,",
@@ -265,6 +281,7 @@
       },
       { // 3: buz pisti oyun
         figure: carpismaSekil({ arac: "bumper", yuzey: "buz", ad: { tr: "buz pisti", en: "ice rink", de: "Eisfläche" } }),
+        vars: crashVars(BUMPER), where: crashWhere,
         text: T(
           "Buz pistinde {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken pistin ortasında çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince pistin sürtünmesi önemsizdir.) Buna göre,",
           "On an ice rink, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide in the middle of the rink; the vehicles lock together and slide on. (Friction of the rink during the collision is negligible.) Therefore,",
@@ -273,6 +290,7 @@
       },
       { // 4: kar yolu
         figure: carpismaSekil({ arac: "car", yuzey: "otopark", ad: { tr: "karlı otopark", en: "snowy car park", de: "verschneiter Parkplatz" } }),
+        vars: crashVars(LOT), where: crashWhere,
         text: T(
           "Karla kaplı bir otopark alanında {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken alanın ortasında çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince zeminin sürtünmesi önemsizdir.) Buna göre,",
           "In a snow-covered car park, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide in the middle of the lot; the vehicles lock together and slide on. (Ground friction during the collision is negligible.) Therefore,",
@@ -281,6 +299,7 @@
       },
       { // 5: hava masası
         figure: carpismaSekil({ arac: "trolley", yuzey: "hava", ad: { tr: "hava masası", en: "air table", de: "Lufttisch" } }),
+        vars: crashVars(AIR), where: crashWhere,
         text: T(
           "Sürtünmesiz bir hava masasında {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken masanın ortasında çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince sürtünme önemsizdir.) Buna göre,",
           "On a frictionless air table, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide in the middle of the table; the vehicles lock together and slide on. (Friction is negligible during the collision.) Therefore,",

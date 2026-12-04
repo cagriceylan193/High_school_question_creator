@@ -78,6 +78,7 @@
         if (!node.getAttribute("font-size")) node.setAttribute("font-size", cls.includes("mut") ? "12" : "13");
         node.setAttribute("fill", cls.includes("mut") ? MUTED : cls.includes("acc") ? ACCENT : INK);
         if (cls.includes("b")) node.setAttribute("font-weight", "bold");
+        if (cls.includes("halo")) { node.setAttribute("stroke", "#ffffff"); node.setAttribute("stroke-width", "4"); node.setAttribute("stroke-linejoin", "round"); node.setAttribute("paint-order", "stroke"); }
         continue;
       }
       for (const c of cls) for (const [k, v] of Object.entries(STYLE[c] || {})) node.setAttribute(k, v);
@@ -111,7 +112,7 @@
   function text(x, y, s, o = {}) {
     const a = o.a || "middle";
     return `<text x="${r(x)}" y="${r(y)}" text-anchor="${a}" dominant-baseline="central"` +
-      (o.cls ? ` class="${o.cls}"` : "") + (o.size ? ` font-size="${o.size}"` : "") + `>${label(s)}</text>`;
+      (o.cls || o.halo ? ` class="${[o.cls, o.halo && "halo"].filter(Boolean).join(" ")}"` : "") + (o.size ? ` font-size="${o.size}"` : "") + `>${label(s)}</text>`;
   }
 
   // Ok: çizgi + üçgen uç. cls "acc" → vurgu rengi
@@ -277,7 +278,7 @@
       default: g = rect(x, y, w, h);
     }
     const hang = { weight: 12, bucket: 8, basket: 10, counter: 9 }[k] || 0;
-    return g + (s ? text(cx, y + hang + (h - hang - (k === "wagon" || k === "cart" ? 8 : k === "sled" ? 10 : 0)) / 2, s) : "");
+    return g + (s ? text(cx, y + hang + (h - hang - (k === "wagon" || k === "cart" ? 8 : k === "sled" ? 10 : 0)) / 2, s, { halo: true }) : "");
   }
 
   // ---- Kurgu simgeleri: kalıbın kurgusundaki nesneyi gösteren küçük çizim + etiket şeridi ----
