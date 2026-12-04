@@ -446,6 +446,13 @@ Tüm şablonları her dilde 300'er kez üretip hata arar. Eksik çeviri, çözü
 node tools/check.js
 ```
 
+**Hızlı denetim (tek kalıp ya da dosya):** `check.js`, `dogruluk.js` ve `kurgu-tekrar.js` şu argümanları alır: `--id a,b` (yıldız joker: `fiz-hareket-*`), `--dosya questions/x.js`, `--konu hareket` (birlikte verilirse birleşim), `--ornek N` (tohum sayısı; `kurgu-tekrar.js`'te öğrenci sayısı) ve `--sessiz` (yalnız HATA/UYARI satırları + tek satır özet). Tüm dosyalar yine yüklenir, yalnız denetlenen kalıplar süzülür. Seçimle çalışan `check.js` ucuz küresel denetimleri (HTML'deki script satırları, dil metinleri, `cozumler.js`, `_mufredat.js`, SSS) yapar; puanlama, sayım ve laboratuvar denetimlerini atlar, bu yüzden dal sonunda argümansız tam tarama gerekir. Tek kalıbın kaynağını satır numarasıyla almak için `node tools/kalip-al.js <id>` (`--kurgu N`: yalnız o kurgu, `--ozet`: iskelet ve her kurgunun ilk cümlesi; ilgili çözüm/SOLVERS/müfredat satırlarını da yazar).
+
+```bash
+node tools/check.js --id fiz-hareket-yol --sessiz
+node tools/kalip-al.js fiz-hareket-yol --ozet
+```
+
 `check.js`, **soru doğruluğu** denetimini (`tools/dogruluk.js`, tek başına da çalışır) de çağırır: her şablon 200 tohumla ve 3 dilde üretilir; ekranda aynı görünen şıklar, doğru şıkkın cevapla uyuşmaması, yuvarlanınca 0 görünen cevap, büyüklük soran sorularda negatif çeldirici, ışıktan hızlı / negatif kütle / 1'den büyük sinüs gibi olanaksız değerler ve Türkçe metinde değişkenden sonra ek kullanımı (`{k}'dir` — ek sayıya göre değişir) hata sayılır. Ayrıca kavram soruları dışındaki **tüm fizik şablonlarının** cevabı (sıralama, artar/azalır, yargı ve yazılı maddeleri dahil), şablondaki formülden **bağımsız** yazılmış bir çözümle (`SOLVERS` tablosu) yeniden hesaplanıp karşılaştırılır. Yeni şablon eklerken oraya da bir satır eklemeniz önerilir.
 
 **Açık uçlu cevapların puanlanması** (`engine.js` → `gradeNumber`): öğrenci cevabında virgül/nokta ondalık, binlik ayırıcı, bilimsel yazım (`3e5`, `3×10^5`, `3·10⁵`), kesir ve karışık sayı (`3/4`, `1 1/2`), `π`, `√`, öndeki `v =` ve sondaki birim okunur; birim beklenen birime çevrilir (cm↔m, g↔kg, km/sa↔m/s, kJ↔J, kWh, μC, dk/saat …). **Tam puan:** doğru sonuç, en az min(3, cevabın anlamlı basamağı) anlamlı basamakla doğru yuvarlanmış. **Yarım puan** (tek hata): birim yanlış ya da çevrilmemiş, işaret hatası, 10'un kuvveti kadar kayma, fazla kaba ya da %2 içinde yuvarlama. İki hata birden ya da başka yanlış: 0. Sayısal maddede `partial` ölçütleri işaretlenirse otomatik kısmi puanla büyüğü alınır (toplanmaz). Öğrenciye nedeni 3 dilde kısa bir satırla gösterilir. 100'lük tabloda bölüm puanlarının toplamı her zaman 100'dür (`scale100`, `score100`). Birim testleri `tools/puan.js` (check.js çağırır); gerçek cevap örnekleriyle ölçüm `node tools/puan-denetim.js` (eski sürümle karşılaştırma: `node tools/puan-denetim.js <eski-kök>`).
@@ -489,6 +496,8 @@ style.css          Görünüm
 questions/         Soru şablonları (cozumler.js: adım adım çözümler)
 tools/check.js     Şablon denetleyici
 tools/dogruluk.js  Soru doğruluğu denetimi (check.js çağırır)
+tools/_secim.js    Denetim araçlarının ortak --id/--dosya/--konu/--ornek/--sessiz seçimi
+tools/kalip-al.js  Tek kalıbın kaynağı (satır numaralı), --kurgu N, --ozet
 tools/puan.js      Puanlama birim testleri (check.js çağırır)
 tools/puan-denetim.js  Gerçek cevap örnekleriyle puanlama ölçümü (önce/sonra)
 tools/e2e.js       Tarayıcıda uçtan uca deneme (Playwright, isteğe bağlı)

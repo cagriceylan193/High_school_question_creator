@@ -1,5 +1,5 @@
 // Soru doğruluğu denetimi (tools/check.js tarafından çağrılır; tek başına da çalışır:
-//   node tools/dogruluk.js)
+//   node tools/dogruluk.js [tohum] [--id a,b*] [--dosya questions/x.js] [--konu k] [--ornek N] [--sessiz])
 //
 // 1) Her şablondan çok sayıda soru üretip (her dilde) şunlara bakar:
 //    - cevap sonlu bir sayı mı, yuvarlanınca 0'a ya da çok farklı bir değere dönüşüyor mu,
@@ -1634,6 +1634,8 @@ const SOLVERS = {
 
 function run(QB, opts = {}) {
   const N = opts.samples || 200;
+  const only = opts.only || null; // seçim (--id/--dosya): yalnız bu kalıplar denetlenir
+  const pick = only ? QB.templates.filter((t) => only(t.id)) : QB.templates;
   const errors = [];
   const warnings = [];
   const err = (m) => { if (!errors.includes(m)) errors.push(m); };
@@ -1661,7 +1663,7 @@ function run(QB, opts = {}) {
     return out;
   };
 
-  for (const tpl of QB.templates) {
+  for (const tpl of pick) {
     const kind = QB.kindOf(tpl);
     for (const src of trSources(tpl)) {
       const m = src.match(/\{[^{}]+\}['’][a-zçğıöşü]+/);
@@ -1756,22 +1758,30 @@ function run(QB, opts = {}) {
     for (const T of [tpl, ...(tpl.scenarios || []).map((_, i) => QB.scenarioTpl(tpl, i))]) for (const l of QB.LANGS) if (l !== "tr" && T.text && T.text[l] && T.text[l] === T.text.tr && T.text.tr.length > 30) warn(`${tpl.id}${T.kurgu ? " kurgu " + T.kurgu : ""} (${l}): metin Türkçeyle aynı (çevrilmemiş olabilir)`);
   }
   for (const id of Object.keys(SOLVERS)) if (!QB.templates.some((t) => t.id === id)) errors.push(`tools/dogruluk.js: '${id}' adında şablon yok`);
-  for (const t of QB.active()) if (t.subject === "fizik" && QB.kindOf(t) !== "kavram" && !SOLVERS[t.id]) warn(`${t.id}: bağımsız çözüm yok (tools/dogruluk.js → SOLVERS tablosuna bir satır ekleyin)`);
-  return { errors, warnings, summary: `Doğruluk: ${QB.templates.length} şablon × ${N} tohum × ${QB.LANGS.length} dil; ${solved} şablonun cevabı bağımsız olarak yeniden hesaplandı` };
+  for (const t of QB.active()) if ((!only || only(t.id)) && t.subject === "fizik" && QB.kindOf(t) !== "kavram" && !SOLVERS[t.id]) warn(`${t.id}: bağımsız çözüm yok (tools/dogruluk.js → SOLVERS tablosuna bir satır ekleyin)`);
+  return { errors, warnings, summary: `Doğruluk: ${only ? `${pick.length}/${QB.templates.length}` : QB.templates.length} şablon × ${N} tohum × ${QB.LANGS.length} dil; ${solved} şablonun cevabı bağımsız olarak yeniden hesaplandı` };
 }
 
 module.exports = { run, SOLVERS };
 
 if (require.main === module) {
-  const fs = require("fs"), path = require("path"), vm = require("vm");
-  const ROOT = path.join(__dirname, "..");
-  const ctx = vm.createContext({ console, Intl });
-  const load = (rel) => vm.runInContext(fs.readFileSync(path.join(ROOT, rel), "utf8"), ctx, { filename: rel });
-  ["config.js", "i18n.js", "faq.js", "engine.js", "figures.js"].forEach(load);
-  for (const f of fs.readdirSync(path.join(ROOT, "questions")).filter((f) => f.endsWith(".js")).sort()) load("questions/" + f);
-  const r = run(ctx.QB, { samples: Number(process.argv[2]) || 200 });
-  console.log(r.summary);
+  const S = require("./_secim.js");
+  const t0 = Date.now();
+  const opt = S.parseArgs(process.argv.slice(2));
+  const { QB, fileOf } = S.loadAll();
+  const bad = opt.filtered ? S.unmatched(opt, QB, fileOf) : [];
+  if (bad.length) { bad.forEach((m) => console.log("HATA:  " + m)); process.exit(2); }
+  const only = opt.filtered ? S.selector(opt, fileOf, QB) : null;
+  const samples = opt.ornek || Number(opt.rest[0]) || 200;
+  const r = run(QB, { samples, only });
+  // seçili kalıbın yükleme hatası (QB.add reddetti) şablon listesinde olmadığı için ayrıca yazılır
+  if (only) for (const p of QB.problems) if (only(p.id)) r.errors.push(`${p.id}: ${p.message}`);
+  if (!opt.sessiz) console.log(r.summary);
   r.warnings.forEach((w) => console.log("UYARI: " + w));
   r.errors.forEach((e) => console.log("HATA:  " + e));
+  if (opt.sessiz) {
+    const n = only ? QB.templates.filter((t) => only(t.id)).length : QB.templates.length;
+    console.log(`dogruluk: ${n} kalıp × ${samples} tohum, ${r.errors.length} hata, ${r.warnings.length} uyarı, ${S.fmtSec(Date.now() - t0)}`);
+  }
   process.exit(r.errors.length ? 1 : 0);
 }
