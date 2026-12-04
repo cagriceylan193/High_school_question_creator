@@ -270,6 +270,8 @@ Parti 2 (9. sınıf, çözümleri dosyaların sonunda): `fizik-bilim-kariyer.js`
 
 Parti 2 (10. sınıf hareket): `fizik-hareket-ivme10.js` (Maarif 10.1.1–10.1.3: farklı birimlerle verilen üç hareketlinin ivme sıralaması — tablolu, konum–zaman grafiğinden sonraki bir anda aradaki uzaklık — grafikli, sabit ivmeyle durmada koşul değişimi, tepki süresi ve fren mesafesi — yazılı). Her kalıp 5 kurguludur.
 
+Parti 2 (10. sınıf, 5 kurgulu): `fizik-elektrik-gel10.js` (Maarif 10.3.1, 10.3.3, 10.3.5: seri/paralel pil ve lambalı üç devrede pil ömrü sıralaması — tablolu, devre benzetmeleri, ısıtıcı telinde ölçer okumaları — yazılı, tablolu), `fizik-dalga-gel10.js` (Maarif 10.4.1, 10.4.3, 10.4.6: mekanik/elektromanyetik ve enine/boyuna sınıflama, farklı biçimde verilen periyodik hareketlerin frekans sıralaması — tablolu, deprem kavramları eşleştirme), `fizik-enerji-donusum10.js` (Maarif 10.2.3: cihaz ve süreçlerde temel enerji dönüşümü).
+
 ```js
 QB.add({
   id: "fiz-yol-01",            // benzersiz ad (her soruda farklı olmalı)

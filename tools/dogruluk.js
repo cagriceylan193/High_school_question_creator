@@ -1909,6 +1909,65 @@ const SOLVERS = {
       3: (s) => { const v = s.vk * 1000 / 3600, t = v / s.a; return v * s.tr + v * t - s.a * t * t / 2; },
     },
   },
+  // --- Muzaffer-C parti 2: fizik-elektrik-gel10.js, fizik-dalga-gel10.js, fizik-enerji-donusum10.js ---
+  "fiz10-elektrik-pil-omru-uc-devre-siralama": {
+    order: (s) => {
+      // ε = 1 V, R = 1 Ω, Q = 1 birim: her lamba s·ε gerilimde; ana akım l·s·ε/R; her pil kolu bunun 1/p'sini verir.
+      const life = (X) => { const I = s["l" + X] * s["s" + X] * 1 / 1; return 1 / (I / s["p" + X]); };
+      return { K: life("K"), L: life("L"), M: life("M") };
+    },
+  },
+  "fiz10-elektrik-devre-benzetme-yargi": {
+    statements: (s) => {
+      // 1 üreteç, 2 tel, 3 akım, 4 potansiyel farkı, 5 direnç, 6 anahtar
+      const K = { 1: [1, 2, 3, 4, 5, 6, 5], 2: [1, 2, 3, 4, 5, 6], 3: [1, 2, 3, 4, 5, 6], 4: [1, 2, 3, 4, 5, 6], 5: [1, 2, 3, 4, 5] }[s.kurgu || 1];
+      return [1, 2, 3].map((j) => s["c" + j] === K[s["e" + j] - 1]);
+    },
+  },
+  "yazili-elektrik-isitici-tel-olcer-tablosu": {
+    parts: {
+      0: (s) => { const P = [[s.I1, s.V1], [s.I2, s.V2], [s.I3, s.V3]]; return P.reduce((a, [i, v]) => a + i * v, 0) / P.reduce((a, [i]) => a + i * i, 0); },
+      1: (s) => { const R = s.V2 / s.I2; return s.Vq / R; },
+      2: (s) => (s.V3 * s.V3) / (s.V1 / s.I1),
+    },
+  },
+  "fiz10-dalga-mekanik-em-enine-boyuna-yargi": {
+    statements: (s) => {
+      // [mekanik mi, enine mi]
+      const K = {
+        1: [[1, 1], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]],   // gitar teli, ses, mikrodalga, Wi-Fi, sarmal yay, ip
+        2: [[1, 0], [0, 1], [1, 0], [0, 1], [0, 1], [1, 0]],   // ultrason, X ışını, kalp sesi, kızılötesi, gama, şok dalgası
+        3: [[1, 0], [1, 1], [0, 1], [0, 1], [1, 0]],           // P, S, radyo, GPS, ses
+        4: [[1, 1], [1, 0], [0, 1], [0, 1], [1, 1], [1, 0]],   // keman teli, müzik, ışık, mikrofon radyo, davul zarı, hoparlör önü hava
+        5: [[1, 0], [0, 1], [0, 1], [1, 1], [1, 0], [0, 1]],   // sonar, radar, fener, halat, balina, telsiz
+      }[s.kurgu || 1];
+      const shown = { 1: [1, 1], 2: [1, 0], 3: [0, 1], 4: [0, 0] };
+      return [1, 2, 3].map((j) => { const a = K[s["e" + j] - 1], b = shown[s["c" + j]]; return a[0] === b[0] && a[1] === b[1]; });
+    },
+  },
+  "fiz10-dalga-uc-periyodik-hareket-frekans-siralama": {
+    order: (s) => {
+      const hz = (X) => { const u = s["u" + X]; if (u === 1) return s["a" + X] / s["b" + X]; if (u === 2) return s["r" + X] / 60; return 1 / s["T" + X]; };
+      return { K: hz("K"), L: hz("L"), M: hz("M") };
+    },
+  },
+  "fiz10-dalga-deprem-kavram-eslestirme-yargi": {
+    // Her kurguda öğeler sırasıyla: odak, merkez üssü, büyüklük, şiddet, fay, artçı
+    statements: (s) => { const K = ["odak", "merkez", "buyukluk", "siddet", "fay", "artci"]; return [1, 2, 3].map((j) => K[s["c" + j] - 1] === K[s["e" + j] - 1]); },
+  },
+  "fiz10-enerji-donusum-cihaz-surec-yargi": {
+    statements: (s) => {
+      const C = { 1: "kim>elk", 2: "elk>isik", 3: "kin>elk", 4: "isik>elk", 5: "pot>kin", 6: "elk>kin", 7: "kim>isi", 8: "isik>kim", 9: "kim>isik", 10: "kim>kin" };
+      const K = {
+        1: ["kim>elk", "elk>isik", "elk>kin", "kim>isi", "kin>elk"],
+        2: ["kin>elk", "isik>elk", "pot>kin", "kim>isi", "elk>kin"],
+        3: ["isik>kim", "kim>isik", "pot>kin", "kim>kin", "kim>isi"],
+        4: ["elk>kin", "kim>isi", "kin>elk", "pot>kin", "isik>elk"],
+        5: ["pot>kin", "elk>isik", "kin>elk", "kim>elk", "elk>kin"],
+      }[s.kurgu || 1];
+      return [1, 2, 3].map((j) => C[s["c" + j]] === K[s["e" + j] - 1]);
+    },
+  },
 };
 
 function run(QB, opts = {}) {

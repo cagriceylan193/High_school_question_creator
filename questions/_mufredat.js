@@ -506,4 +506,11 @@ QB.curriculum({
   "fiz10-hareket-xt-iki-arac-sonraki-uzaklik": 10,     // FİZ.10.1.1
   "fiz10-hareket-ucak-pist-durma-degisim": 10,         // FİZ.10.1.3
   "yazili-hareket-surucu-tepki-fren-mesafesi": 10,     // FİZ.10.1.3
+  "fiz10-elektrik-pil-omru-uc-devre-siralama": 10,     // FİZ.10.3.5
+  "fiz10-elektrik-devre-benzetme-yargi": 10,           // FİZ.10.3.1
+  "yazili-elektrik-isitici-tel-olcer-tablosu": 10,     // FİZ.10.3.3
+  "fiz10-dalga-mekanik-em-enine-boyuna-yargi": 10,     // FİZ.10.4.3
+  "fiz10-dalga-uc-periyodik-hareket-frekans-siralama": 10, // FİZ.10.4.1
+  "fiz10-dalga-deprem-kavram-eslestirme-yargi": 10,    // FİZ.10.4.6
+  "fiz10-enerji-donusum-cihaz-surec-yargi": 10,        // FİZ.10.2.3
 });
