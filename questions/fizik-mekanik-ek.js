@@ -287,12 +287,105 @@
     vars: { n: { min: 2, max: 6 } },
     answer: "5 * (2 * n - 1)",
     unit: "m",
-    distractors: ["5 * n * n", "10 * n", "5 * (n - 1) * (n - 1)", "10 * (2 * n - 1)"],
+    distractors: ["5 * n * n", "10 * n", "5 * (n - 1) * (n - 1)", "10 * (2 * n - 1)", "5 * (2 * n + 1)"],
     text: T(
       "Yeterince yüksek bir yerden serbest bırakılan bir cisim, hareketinin {n}. saniyesi içinde kaç m yol alır? (Hava direnci önemsiz, g = 10 m/s²)",
       "An object is dropped from a sufficiently high point. How far, in m, does it fall during the {if:n == 2|2nd|{if:n == 3|3rd|{n}th}} second of its motion? (Ignore air resistance, g = 10 m/s²)",
       "Ein Körper wird aus genügend großer Höhe fallen gelassen. Welche Strecke in m legt er während der {n}. Sekunde seiner Bewegung zurück? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
     ),
+    // Kurgular: serbest düşmede ardışık saniyelerde alınan yollar (1 : 3 : 5 …); gezegen, istenen büyüklük ve şekil değişir.
+    scenarios: [
+      {}, // 1: n. saniyede alınan yol (ana şablon)
+      { // 2: Ay yüzeyinde astronotun bıraktığı çekiç (g = 1,6 m/s²)
+        vars: { n: { min: 2, max: 5 } },
+        answer: "0.8 * (2 * n - 1)",
+        decimals: 1,
+        distractors: ["0.8 * n * n", "1.6 * n", "0.8 * (n - 1) * (n - 1)", "5 * (2 * n - 1)", "1.6 * (2 * n - 1)"],
+        text: T(
+          "Ay yüzeyinde bir astronot, yüksek bir kayalığın kenarından bir çekici serbest bırakıyor. Çekiç, hareketinin {n}. saniyesi içinde kaç m yol alır? (Ay'da hava yoktur; g_Ay = 1,6 m/s²)",
+          "On the Moon an astronaut drops a hammer from the edge of a high cliff. How far, in m, does the hammer fall during second number {n} of its motion? (There is no air on the Moon; g_Moon = 1.6 m/s²)",
+          "Auf dem Mond lässt eine Astronautin am Rand einer hohen Klippe einen Hammer fallen. Welche Strecke in m legt er in der {n}. Sekunde seiner Bewegung zurück? (Keine Luft; g_Mond = 1,6 m/s²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(260, 180);
+          s.add(f.path("M 20 60 L 120 60 L 120 170", "ln"), f.insan(96, 60, ""), f.rect(124, 66, 10, 6, "obj", 1), f.dashed(129, 76, 129, 160), f.arrow(146, 90, 146, 130, "acc"));
+          s.add(f.text(154, 112, "g = 1,6 m/s²", { cls: "mut", size: 10, a: "start" }), f.circle(214, 34, 14, "ln"));
+          return s;
+        },
+        steps: {
+          tr: ["İlk t saniyede alınan yol h = ½·g·t² = 0,8·t².", "İlk {n} s: 0,8 · {=n*n} = {=0.8*n*n:1} m; ilk {=n-1} s: 0,8 · {=(n-1)*(n-1)} = {=0.8*(n-1)*(n-1):1} m.", "{n}. saniyedeki yol: {=0.8*n*n:1} − {=0.8*(n-1)*(n-1):1} = {=0.8*(2*n-1):1} m. (Dünya'daki 5·(2n − 1) değeri burada geçerli değildir.)"],
+          en: ["Distance in the first t seconds: h = ½·g·t² = 0.8·t².", "First {n} s: 0.8 · {=n*n} = {=0.8*n*n:1} m; first {=n-1} s: 0.8 · {=(n-1)*(n-1)} = {=0.8*(n-1)*(n-1):1} m.", "Distance in second {n}: {=0.8*n*n:1} − {=0.8*(n-1)*(n-1):1} = {=0.8*(2*n-1):1} m. (The Earth value 5·(2n − 1) does not apply here.)"],
+          de: ["Weg in den ersten t Sekunden: h = ½·g·t² = 0,8·t².", "Erste {n} s: 0,8 · {=n*n} = {=0.8*n*n:1} m; erste {=n-1} s: 0,8 · {=(n-1)*(n-1)} = {=0.8*(n-1)*(n-1):1} m.", "Weg in der {n}. Sekunde: {=0.8*n*n:1} − {=0.8*(n-1)*(n-1):1} = {=0.8*(2*n-1):1} m. (Der Erdwert 5·(2n − 1) gilt hier nicht.)"],
+        },
+      },
+      { // 3: uçurumdan denize düşen taş; son saniyedeki yol
+        vars: { T: { min: 3, max: 7 } },
+        answer: "5 * (2 * T - 1)",
+        distractors: ["5 * T * T", "10 * T", "5 * (2 * T + 1)", "5 * T * T - 5", "10 * (T - 1)"],
+        text: T(
+          "Denize bakan bir uçurumun kenarından serbest bırakılan bir taş {T} s sonra suya çarpıyor. Taş, suya çarpmadan önceki son 1 saniyede kaç m yol almıştır? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A stone dropped from the edge of a sea cliff hits the water {T} s later. How far, in m, did it fall in the last 1 second before hitting the water? (Ignore air resistance, g = 10 m/s²)",
+          "Ein von einer Klippe über dem Meer fallen gelassener Stein trifft nach {T} s auf das Wasser. Welche Strecke in m legt er in der letzten Sekunde vor dem Aufprall zurück? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(280, 170);
+          s.add(f.path("M 10 30 L 110 30 L 120 80 L 112 150", "ln"), f.su(110, 270, 150), f.circle(136, 36, 5, "obj"), f.dashed(136, 44, 136, 146));
+          s.add(f.text(150, 40, "t = 0", { cls: "mut", size: 10, a: "start" }), f.text(150, 140, "t = " + f.$("T") + " s", { cls: "mut", size: 10, a: "start" }), f.rect(130, 108, 12, 36, "liq"), f.text(196, 122, f.t({ tr: "son 1 s: ?", en: "last 1 s: ?", de: "letzte 1 s: ?" }), { size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Toplam düşme yüksekliği: 5 · {T}² = {=5*T*T} m.", "İlk {=T-1} saniyede düşülen: 5 · {=T-1}² = {=5*(T-1)*(T-1)} m.", "Son saniyedeki yol: {=5*T*T} − {=5*(T-1)*(T-1)} = {=5*(2*T-1)} m."],
+          en: ["Total height fallen: 5 · {T}² = {=5*T*T} m.", "Fallen in the first {=T-1} s: 5 · {=T-1}² = {=5*(T-1)*(T-1)} m.", "Distance in the last second: {=5*T*T} − {=5*(T-1)*(T-1)} = {=5*(2*T-1)} m."],
+          de: ["Gesamte Fallhöhe: 5 · {T}² = {=5*T*T} m.", "In den ersten {=T-1} s: 5 · {=T-1}² = {=5*(T-1)*(T-1)} m.", "Weg in der letzten Sekunde: {=5*T*T} − {=5*(T-1)*(T-1)} = {=5*(2*T-1)} m."],
+        },
+      },
+      { // 4: düşme kulesi kapsülü; ölçülen bir saniyelik yoldan saniyenin sırası
+        vars: { n: { min: 2, max: 7 }, x: "5 * (2 * n - 1)" },
+        answer: "n",
+        unit: "",
+        distractors: ["n - 1", "n + 1", "x / 5", "2 * n", "n + 2"],
+        text: T(
+          "Bir düşme kulesinde deney kapsülü serbest bırakılıyor. Kapsülün yanındaki algılayıcılar, kapsülün bırakıldıktan sonraki tam saniyelerden birinin içinde (ör. 2. saniye: t = 1 s ile t = 2 s arası) {x} m yol aldığını ölçüyor. Bu, hareketin kaçıncı saniyesidir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "In a drop tower an experiment capsule is released. Sensors show that during one whole second after release (e.g. the 2nd second: between t = 1 s and t = 2 s) the capsule fell {x} m. Which second of the motion was this? (Ignore air resistance, g = 10 m/s²)",
+          "In einem Fallturm wird eine Versuchskapsel losgelassen. Sensoren messen, dass sie in einer ganzen Sekunde nach dem Loslassen (z. B. 2. Sekunde: zwischen t = 1 s und t = 2 s) {x} m gefallen ist. Die wievielte Sekunde der Bewegung war das? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(240, 190);
+          s.add(f.rect(90, 10, 60, 170, "thin"), f.rect(108, 20, 24, 30, "obj", 6), f.ground(60, 180, 180));
+          s.add(f.line(150, 90, 166, 90, "thin"), f.line(150, 130, 166, 130, "thin"), f.dimV(176, 90, 130, f.$("x") + " m", false), f.text(84, 110, "1 s", { cls: "mut", size: 10, a: "end" }));
+          return s;
+        },
+        steps: {
+          tr: ["n. saniyede alınan yol: x = 5·n² − 5·(n − 1)² = 5·(2n − 1).", "5·(2n − 1) = {x} → 2n − 1 = {=x/5}.", "n = {n}; yani hareketin {n}. saniyesidir."],
+          en: ["Distance in second n: x = 5·n² − 5·(n − 1)² = 5·(2n − 1).", "5·(2n − 1) = {x} → 2n − 1 = {=x/5}.", "n = {n}; it is second number {n} of the motion."],
+          de: ["Weg in der n-ten Sekunde: x = 5·n² − 5·(n − 1)² = 5·(2n − 1).", "5·(2n − 1) = {x} → 2n − 1 = {=x/5}.", "n = {n}; es ist die {n}. Sekunde der Bewegung."],
+        },
+      },
+      { // 5: helikopterden bırakılan yardım kolisi (paraşüt açılmadan önce); ilk n saniye / n. saniye oranı
+        vars: { n: { min: 2, max: 6 } },
+        answer: "n * n / (2 * n - 1)",
+        unit: "",
+        decimals: 2,
+        distractors: ["n", "(2 * n - 1) / (n * n)", "n / 2", "n * n / (2 * n + 1)", "2 * n - 1"],
+        text: T(
+          "Havada asılı duran bir helikopterden bir yardım kolisi serbest bırakılıyor; paraşütü ilk {n} saniyede açılmıyor ve bu sürede hava direnci önemsenmiyor. Kolinin ilk {n} saniyede aldığı toplam yolun, yalnızca {n}. saniyede aldığı yola oranı kaçtır?",
+          "A relief parcel is dropped from a hovering helicopter; its parachute stays closed for the first {n} s and air resistance can be ignored during this time. What is the ratio of the total distance fallen in the first {n} s to the distance fallen in second number {n} alone?",
+          "Aus einem schwebenden Hubschrauber wird ein Hilfspaket fallen gelassen; der Fallschirm öffnet sich in den ersten {n} s nicht, Luftwiderstand ist vernachlässigbar. Wie groß ist das Verhältnis des Gesamtwegs in den ersten {n} s zum Weg allein in der {n}. Sekunde?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(240, 170);
+          s.add(f.rect(70, 20, 60, 22, "obj", 10), f.line(60, 14, 140, 14), f.line(100, 14, 100, 20), f.line(130, 31, 160, 26));
+          s.add(f.rect(94, 60, 12, 10, "obj", 1), f.dashed(100, 72, 100, 160), f.arrow(120, 80, 120, 130, "acc"), f.text(128, 108, "g", { cls: "mut", a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["İlk {n} saniyede: 5 · {n}² = {=5*n*n} m.", "{n}. saniyede: 5 · (2 · {n} − 1) = {=5*(2*n-1)} m.", "Oran: {=5*n*n} / {=5*(2*n-1)} = {=n*n/(2*n-1):2}. (g sadeleştiği için oran g'ye bağlı değildir.)"],
+          en: ["First {n} s: 5 · {n}² = {=5*n*n} m.", "Second {n}: 5 · (2 · {n} − 1) = {=5*(2*n-1)} m.", "Ratio: {=5*n*n} / {=5*(2*n-1)} = {=n*n/(2*n-1):2}. (g cancels, so the ratio does not depend on g.)"],
+          de: ["Erste {n} s: 5 · {n}² = {=5*n*n} m.", "{n}. Sekunde: 5 · (2 · {n} − 1) = {=5*(2*n-1)} m.", "Verhältnis: {=5*n*n} / {=5*(2*n-1)} = {=n*n/(2*n-1):2}. (g kürzt sich heraus.)"],
+        },
+      },
+    ],
+
   });
 
   add({
@@ -303,12 +396,107 @@
     },
     answer: "5 * ((t + d) * (t + d) - t * t)",
     unit: "m",
-    distractors: ["5 * d * d", "10 * d * t", "5 * (t + d) * (t + d)", "5 * t * t"],
+    distractors: ["5 * d * d", "10 * d * t", "5 * (t + d) * (t + d)", "5 * t * t", "10 * d * (t + d)", "5 * (t + d) * (t + d) + 5 * t * t"],
     text: T(
       "Yüksek bir kulenin tepesinden K bilyesi serbest bırakılıyor; {d} saniye sonra aynı noktadan L bilyesi serbest bırakılıyor. L bırakıldıktan {t} saniye sonra (bilyeler henüz yere düşmemişken) iki bilye arasındaki uzaklık kaç m olur? (Hava direnci önemsiz, g = 10 m/s²)",
       "Ball K is dropped from the top of a tall tower; {d} s later ball L is dropped from the same point. How far apart, in m, are the balls {t} s after L is released (before either hits the ground)? (Ignore air resistance, g = 10 m/s²)",
       "Von der Spitze eines hohen Turms wird die Kugel K fallen gelassen, {d} s später vom selben Punkt die Kugel L. Wie weit in m sind die Kugeln {t} s nach dem Loslassen von L voneinander entfernt (bevor eine den Boden erreicht)? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
     ),
+    // Kurgular: aynı noktadan farklı anlarda bırakılan cisimler; aradaki uzaklık, bağıl hız, yere varış ve süre sorulur.
+    scenarios: [
+      {}, // 1: kuleden iki bilye, aradaki uzaklık (ana şablon)
+      { // 2: damlayan musluk; n. damla ayrılırken ilk iki damla arası
+        vars: { dt: { values: [0.2, 0.3, 0.5] }, n: { values: [4, 5, 6] } },
+        answer: "5 * dt * dt * (2 * n - 3)",
+        decimals: 2,
+        distractors: ["5 * dt * dt", "5 * dt * dt * (n - 1) * (n - 1)", "5 * dt * dt * (2 * n - 1)", "10 * dt * (n - 1)", "5 * dt * dt * (n - 2) * (n - 2)"],
+        text: T(
+          "Yüksek bir tavandaki sızdıran bir borudan su damlaları eşit aralıklarla, her {dt} s'de bir serbestçe düşüyor. {n}. damla borudan ayrıldığı anda 1. ve 2. damla arasındaki uzaklık kaç m'dir? (Damlalar henüz yere ulaşmamıştır; hava direnci önemsiz, g = 10 m/s²)",
+          "Water drops fall freely from a leaking pipe in a high ceiling at equal intervals, one every {dt} s. At the moment drop number {n} leaves the pipe, how far apart, in m, are drops 1 and 2? (No drop has reached the floor; ignore air resistance, g = 10 m/s²)",
+          "Aus einem undichten Rohr an einer hohen Decke fallen Wassertropfen in gleichen Abständen, alle {dt} s einer. Wie weit in m sind Tropfen 1 und 2 voneinander entfernt, wenn Tropfen {n} das Rohr verlässt? (Noch kein Tropfen am Boden; Luftwiderstand vernachlässigbar, g = 10 m/s²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(220, 190);
+          s.add(f.line(20, 14, 200, 14, "ln thick"), f.rect(96, 14, 16, 10, "obj", 2));
+          for (let k = 0; k < v.n; k++) { const y = 30 + 150 * (k * k) / ((v.n - 1) * (v.n - 1)); s.add(f.circle(104, y, 4, k ? "obj" : "liq"), f.text(122, y + 4, String(v.n - k) + ".", { cls: "mut", size: 10, a: "start" })); }
+          return s;
+        },
+        steps: {
+          tr: ["{n}. damla ayrılırken 1. damla {=(n-1)*dt:2} s, 2. damla {=(n-2)*dt:2} s'dir düşmektedir.", "Düşülen yollar: 5 · {=(n-1)*dt:2}² = {=5*(n-1)*(n-1)*dt*dt:2} m ve 5 · {=(n-2)*dt:2}² = {=5*(n-2)*(n-2)*dt*dt:2} m.", "Aradaki uzaklık: {=5*dt*dt*(2*n-3):2} m."],
+          en: ["When drop {n} leaves, drop 1 has fallen for {=(n-1)*dt:2} s and drop 2 for {=(n-2)*dt:2} s.", "Distances fallen: 5 · {=(n-1)*dt:2}² = {=5*(n-1)*(n-1)*dt*dt:2} m and 5 · {=(n-2)*dt:2}² = {=5*(n-2)*(n-2)*dt*dt:2} m.", "Separation: {=5*dt*dt*(2*n-3):2} m."],
+          de: ["Wenn Tropfen {n} abreißt, fällt Tropfen 1 seit {=(n-1)*dt:2} s und Tropfen 2 seit {=(n-2)*dt:2} s.", "Fallwege: 5 · {=(n-1)*dt:2}² = {=5*(n-1)*(n-1)*dt*dt:2} m und 5 · {=(n-2)*dt:2}² = {=5*(n-2)*(n-2)*dt*dt:2} m.", "Abstand: {=5*dt*dt*(2*n-3):2} m."],
+        },
+      },
+      { // 3: atlama kulesinden arka arkaya bırakılan iki kum torbası; bağıl hız sabit
+        vars: { d: { values: [0.5, 1, 1.5, 2.5] }, t: { min: 1, max: 3 } },
+        where: "t != d",
+        answer: "10 * d",
+        unit: "m/s",
+        distractors: ["10 * (t + d)", "10 * t", "5 * d * d", "0", "10 * (2 * t + d)"],
+        text: T(
+          "Bir atlama kulesinin tepesinden önce K kum torbası, {d} s sonra da aynı noktadan L kum torbası serbest bırakılıyor. L bırakıldıktan {t} s sonra K'nin L'ye göre hızının büyüklüğü kaç m/s'dir? (Torbalar henüz suya ulaşmamıştır; hava direnci önemsiz, g = 10 m/s²)",
+          "From the top of a diving tower sandbag K is dropped, and {d} s later sandbag L is dropped from the same point. What is the magnitude of K's velocity relative to L, in m/s, {t} s after L is released? (Neither bag has reached the water; ignore air resistance, g = 10 m/s²)",
+          "Von einem Sprungturm wird zuerst der Sandsack K, {d} s später vom selben Punkt der Sandsack L fallen gelassen. Wie groß ist der Betrag der Geschwindigkeit von K relativ zu L in m/s, {t} s nachdem L losgelassen wurde? (Noch keiner im Wasser; Luftwiderstand vernachlässigbar, g = 10 m/s²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(240, 190);
+          s.add(f.line(20, 24, 120, 24, "ln thick"), f.line(110, 24, 110, 180, "thin"), f.su(120, 230, 180));
+          s.add(f.rect(150, 100, 12, 14, "obj", 2), f.text(170, 110, "K", { a: "start" }), f.rect(150, 40, 12, 14, "liq", 2), f.text(170, 50, "L", { a: "start" }), f.arrow(200, 60, 200, 100, "acc"), f.text(210, 84, "g", { cls: "mut", a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["L bırakıldıktan {t} s sonra: v_K = 10 · {=t+d} = {=10*(t+d)} m/s, v_L = 10 · {t} = {=10*t} m/s (ikisi de aşağı).", "K'nin L'ye göre hızı: {=10*(t+d)} − {=10*t} = {=10*d} m/s.", "İkisinin ivmesi aynı olduğu için bağıl hız zamanla değişmez; her an 10 · {d} = {=10*d} m/s'dir."],
+          en: ["{t} s after L is released: v_K = 10 · {=t+d} = {=10*(t+d)} m/s, v_L = 10 · {t} = {=10*t} m/s (both downwards).", "Velocity of K relative to L: {=10*(t+d)} − {=10*t} = {=10*d} m/s.", "Both have the same acceleration, so the relative velocity does not change; it is always 10 · {d} = {=10*d} m/s."],
+          de: ["{t} s nach dem Loslassen von L: v_K = 10 · {=t+d} = {=10*(t+d)} m/s, v_L = 10 · {t} = {=10*t} m/s (beide nach unten).", "Geschwindigkeit von K relativ zu L: {=10*(t+d)} − {=10*t} = {=10*d} m/s.", "Gleiche Beschleunigung, daher bleibt die Relativgeschwindigkeit konstant: stets 10 · {d} = {=10*d} m/s."],
+        },
+      },
+      { // 4: inşaattan arka arkaya düşen iki cıvata; ilki yere çarptığında ikincinin yüksekliği
+        vars: { T: { values: [3, 4, 5, 6] }, d: { values: [1, 2] }, H: "5 * T * T" },
+        where: ["T > d", "T != 2 * d"],
+        answer: "H - 5 * (T - d) * (T - d)",
+        distractors: ["5 * d * d", "H - 5 * d * d", "5 * (T - d) * (T - d)", "10 * d * T", "H / 2"],
+        text: T(
+          "Yüksekliği {H} m olan bir inşaatın tepesinden bir cıvata düşüyor; {d} s sonra aynı noktadan ikinci bir cıvata düşüyor. Birinci cıvata yere çarptığı anda ikinci cıvata yerden kaç m yüksektedir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A bolt falls from the top of a building site {H} m high; {d} s later a second bolt falls from the same point. At the moment the first bolt hits the ground, how high above the ground, in m, is the second bolt? (Ignore air resistance, g = 10 m/s²)",
+          "Von der Spitze einer {H} m hohen Baustelle fällt eine Schraube; {d} s später fällt eine zweite vom selben Punkt. In welcher Höhe in m über dem Boden ist die zweite Schraube, wenn die erste aufschlägt? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(260, 190);
+          s.add(f.rect(40, 20, 70, 160, "thin"), f.line(40, 50, 110, 50, "thin"), f.line(40, 90, 110, 90, "thin"), f.line(40, 130, 110, 130, "thin"), f.ground(20, 240, 180));
+          s.add(f.line(110, 20, 140, 20, "ln thick"), f.dot(130, 172, 4), f.dot(130, 70, 4), f.text(140, 74, "?", { cls: "b", a: "start" }), f.dimV(200, 20, 180, f.$("H") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Birinci cıvatanın düşme süresi: {H} = 5 · t² → t = {T} s.", "Bu anda ikinci cıvata {=T-d} s'dir düşmektedir ve 5 · {=T-d}² = {=5*(T-d)*(T-d)} m düşmüştür.", "Yerden yüksekliği: {H} − {=5*(T-d)*(T-d)} = {=H-5*(T-d)*(T-d)} m."],
+          en: ["Fall time of the first bolt: {H} = 5 · t² → t = {T} s.", "The second bolt has then been falling for {=T-d} s and has fallen 5 · {=T-d}² = {=5*(T-d)*(T-d)} m.", "Height above ground: {H} − {=5*(T-d)*(T-d)} = {=H-5*(T-d)*(T-d)} m."],
+          de: ["Fallzeit der ersten Schraube: {H} = 5 · t² → t = {T} s.", "Die zweite fällt dann seit {=T-d} s und ist 5 · {=T-d}² = {=5*(T-d)*(T-d)} m gefallen.", "Höhe über dem Boden: {H} − {=5*(T-d)*(T-d)} = {=H-5*(T-d)*(T-d)} m."],
+        },
+      },
+      { // 5: uçaktan arka arkaya atlayan iki paraşütçü (paraşüt açılmadan önce); uzaklığın x olduğu an
+        vars: { d: { values: [1, 2] }, t: { min: 2, max: 6 }, x: "5 * (2 * t * d + d * d)" },
+        answer: "t",
+        unit: "s",
+        distractors: ["t + d", "x / (5 * d)", "t - 1", "2 * t", "t + 2 * d"],
+        where: "t != d",
+        text: T(
+          "Yatay uçan bir uçaktan iki paraşütçü {d} s arayla atlıyor. Paraşütler açılmadan önceki bölümde düşey harekette hava direnci önemsenmiyor. İkinci paraşütçü atladıktan kaç saniye sonra paraşütçüler arasındaki düşey uzaklık {x} m olur? (g = 10 m/s²)",
+          "Two skydivers jump from a horizontally flying plane {d} s apart. Before the parachutes open, air resistance on the vertical motion is ignored. How many seconds after the second skydiver jumps is the vertical distance between them {x} m? (g = 10 m/s²)",
+          "Zwei Fallschirmspringer springen im Abstand von {d} s aus einem waagerecht fliegenden Flugzeug. Vor dem Öffnen der Schirme wird der Luftwiderstand in der Senkrechten vernachlässigt. Wie viele Sekunden nach dem Sprung des zweiten beträgt der senkrechte Abstand {x} m? (g = 10 m/s²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(260, 180);
+          s.add(f.rect(40, 20, 120, 16, "obj", 8), f.line(80, 28, 120, 28, "thin"), f.bulut(170, 165));
+          s.add(f.insan(80, 150, ""), f.text(96, 116, "1", { cls: "mut", a: "start" }), f.insan(130, 90, ""), f.text(146, 56, "2", { cls: "mut", a: "start" }), f.dimV(210, 52, 112, f.$("x") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["İkinci atladıktan t s sonra: birinci 5·(t + {d})², ikinci 5·t² düşmüştür.", "Aradaki uzaklık: 5·(t + {d})² − 5·t² = 5·(2·{d}·t + {=d*d}) = {=10*d}·t + {=5*d*d}.", "{=10*d}·t + {=5*d*d} = {x} → t = {t} s."],
+          en: ["t s after the second jump: the first has fallen 5·(t + {d})², the second 5·t².", "Separation: 5·(t + {d})² − 5·t² = 5·(2·{d}·t + {=d*d}) = {=10*d}·t + {=5*d*d}.", "{=10*d}·t + {=5*d*d} = {x} → t = {t} s."],
+          de: ["t s nach dem zweiten Sprung: der erste ist 5·(t + {d})², der zweite 5·t² gefallen.", "Abstand: 5·(t + {d})² − 5·t² = 5·(2·{d}·t + {=d*d}) = {=10*d}·t + {=5*d*d}.", "{=10*d}·t + {=5*d*d} = {x} → t = {t} s."],
+        },
+      },
+    ],
+
   });
 
   // ===================== 11. SINIF · ATIŞLAR =====================
