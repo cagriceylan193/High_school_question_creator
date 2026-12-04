@@ -1502,8 +1502,12 @@ const SOLVERS = {
   },
   // --- basınç, çeşitlendirme (fizik-basinc-gel.js): SI birimleriyle doğrudan F/A ve ρgh ---
   "fiz9-basinc-akvaryum-sehpa-ayak": (s) => {
-    const mWater = (s.L / 100) * (s.W / 100) * (s.hs / 100) * 1000;     // m³ · kg/m³
-    return (((mWater + s.mg + s.mt) * G) / 4 / (s.a * 1e-4)) / 1000;
+    const k = s.kurgu || 1, V = (s.L / 100) * (s.W / 100) * (s.hs / 100);   // m³
+    if (k === 2) return (((V * s.r * 1000 + s.mg + s.mt) * G) / 4 / (s.a * 1e-4)) / 1000;
+    if (k === 3) return (((V * 1000 + s.mg + s.mt) * G) / 3 / (s.a * 1e-4)) / 1000;
+    if (k === 4) return (((V * 1000 + s.mg + s.mt) * G) / (s.Ap * 1e-4)) / 1000;
+    if (k === 5) { const dV = (s.L / 100) * (s.W / 100) * (s.ho / 100); return (((dV * 1000) * G) / 4 / (s.a * 1e-4)) / 1000; }
+    return (((V * 1000 + s.mg + s.mt) * G) / 4 / (s.a * 1e-4)) / 1000;
   },
   "fiz9-basinc-su-deposu-musluk": (s) => {
     const k = s.kurgu || 1, rho = 1000;
