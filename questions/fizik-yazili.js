@@ -744,6 +744,33 @@
         ],
       },
     ],
+    scenarios: [
+      {}, // 1: fizik kulübü
+      { // 2: spor salonu
+        text: T(
+          "Bir spor salonunda duvara sabitlenmiş gergin bir ipin serbest ucu, saniyede {f} titreşim yapan bir motora bağlanmıştır. Öğrenciler, ip üzerindeki bir dalga tepesinin {L} m'yi {tt} s'de aldığını ölçüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "In a gym, the free end of a taut rope fixed to a wall is attached to a motor vibrating {f} times per second. The students measure that a crest on the rope travels {L} m in {tt} s. Answer the following questions.",
+          "In einer Turnhalle ist das freie Ende eines an der Wand befestigten gespannten Seils an einen Motor angeschlossen, der {f}-mal pro Sekunde schwingt. Die Schüler messen, dass ein Wellenberg {L} m in {tt} s zurücklegt. Beantworte die folgenden Fragen."),
+      },
+      { // 3: tiyatro
+        text: T(
+          "Bir tiyatro dekorunda kullanılan gergin bir ipin ucu, saniyede {f} titreşim yapan bir mekanizmaya bağlanmıştır. Teknisyenler, ip üzerindeki bir dalga tepesinin {L} m'yi {tt} s'de aldığını ölçüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "A taut rope used in a theatre set is attached at one end to a mechanism vibrating {f} times per second. The technicians measure that a crest on the rope travels {L} m in {tt} s. Answer the following questions.",
+          "Ein in einer Theaterkulisse verwendetes gespanntes Seil ist an einem Ende an einen Mechanismus angeschlossen, der {f}-mal pro Sekunde schwingt. Die Techniker messen, dass ein Wellenberg {L} m in {tt} s zurücklegt. Beantworte die folgenden Fragen."),
+      },
+      { // 4: bilim şenliği
+        text: T(
+          "Bir bilim şenliğinde sergilenen gergin ipin bir ucu, saniyede {f} titreşim yapan bir dalga üretecine bağlıdır. Ziyaretçiler, ip üzerindeki bir dalga tepesinin {L} m'yi {tt} s'de aldığını ölçüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "One end of a taut rope on display at a science fair is attached to a wave generator vibrating {f} times per second. Visitors measure that a crest on the rope travels {L} m in {tt} s. Answer the following questions.",
+          "Ein Ende eines auf einem Wissenschaftsfest ausgestellten gespannten Seils ist an einen Wellenerzeuger angeschlossen, der {f}-mal pro Sekunde schwingt. Die Besucher messen, dass ein Wellenberg {L} m in {tt} s zurücklegt. Beantworte die folgenden Fragen."),
+      },
+      { // 5: üniversite öğrenci deneyi
+        text: T(
+          "Bir lise laboratuvarında tavandan yatay gerilmiş bir ipin ucu, saniyede {f} titreşim yapan bir titreştiriciye bağlanmıştır. Öğretmen adayı bir stajyer, ip üzerindeki bir dalga tepesinin {L} m'yi {tt} s'de aldığını ölçüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "In a school lab, one end of a horizontally stretched rope is attached to a vibrator that vibrates {f} times per second. A trainee teacher measures that a crest on the rope travels {L} m in {tt} s. Answer the following questions.",
+          "In einem Schullabor ist ein Ende eines waagerecht gespannten Seils an einen Vibrator angeschlossen, der {f}-mal pro Sekunde schwingt. Ein Referendar misst, dass ein Wellenberg {L} m in {tt} s zurücklegt. Beantworte die folgenden Fragen."),
+      },
+    ],
   });
 
   // --- 10.4.4 Periyodik hareket: sarkaç deneyi ---------------------------------------
@@ -789,6 +816,33 @@
           { points: 2, text: T("Ölçümü tekrarlayıp ortalama almayı önerir.", "Suggests repeating the measurement and averaging.", "Schlägt vor, mehrmals zu messen und zu mitteln.") },
           { points: 1, text: T("Denge konumundan geçişte saymak ya da küçük açı kullanmak gibi bir öneri daha verir.", "Gives a further suggestion such as counting at the lowest point or using a small angle.", "Nennt einen weiteren Vorschlag, z. B. beim Durchgang durch die Ruhelage zählen oder kleine Winkel.") },
         ],
+      },
+    ],
+    scenarios: [
+      {}, // 1: laboratuvar
+      { // 2: bilim müzesi
+        text: T(
+          "{ad}, bir bilim müzesinde tavandan ipiyle sarkıtılmış bir küreyi küçük bir açıyla saptırıp serbest bırakıyor ve kronometreyle {n} tam salınımın süresini {=n*T0:1} s olarak ölçüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "At a science museum, {ad} pulls aside a ball hanging by a string from the ceiling through a small angle, releases it and times {n} full swings with a stopwatch: {=n*T0:1} s. Answer the following questions.",
+          "In einem Wissenschaftsmuseum lenkt {ad} eine an einem Faden von der Decke hängende Kugel um einen kleinen Winkel aus, lässt sie los und misst mit der Stoppuhr die Dauer von {n} vollen Schwingungen: {=n*T0:1} s. Beantworte die folgenden Fragen."),
+      },
+      { // 3: bahçe
+        text: T(
+          "{ad}, bahçedeki bir ağaç dalına ipiyle asılı bir taşı küçük bir açıyla saptırıp serbest bırakıyor ve telefonunun kronometresiyle {n} tam salınımın süresini {=n*T0:1} s olarak ölçüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "{ad} pulls aside a stone hanging by a string from a tree branch in the garden through a small angle, releases it and times {n} full swings with the phone stopwatch: {=n*T0:1} s. Answer the following questions.",
+          "{ad} lenkt einen im Garten an einem Faden von einem Ast hängenden Stein um einen kleinen Winkel aus, lässt ihn los und misst mit der Handy-Stoppuhr die Dauer von {n} vollen Schwingungen: {=n*T0:1} s. Beantworte die folgenden Fragen."),
+      },
+      { // 4: anahtarlık
+        text: T(
+          "{ad}, sınıfta bir ipin ucuna anahtarlık bağlayarak basit bir sarkaç kuruyor; anahtarlığı küçük bir açıyla saptırıp bırakıyor ve {n} tam salınımın süresini {=n*T0:1} s olarak ölçüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "In class, {ad} builds a simple pendulum by tying a keyring to a string; {ad} displaces it through a small angle, lets go and measures the time for {n} full swings: {=n*T0:1} s. Answer the following questions.",
+          "Im Unterricht baut {ad} ein einfaches Pendel, indem ein Schlüsselanhänger an einen Faden gebunden wird; er wird um einen kleinen Winkel ausgelenkt, losgelassen und die Dauer von {n} vollen Schwingungen gemessen: {=n*T0:1} s. Beantworte die folgenden Fragen."),
+      },
+      { // 5: fizik kulübü deneyi (metal bilya)
+        text: T(
+          "{ad}, fizik kulübünün deney günü için ince bir iple tutturulmuş metal bir bilyayı küçük bir açıyla saptırıp serbest bırakıyor ve {n} tam salınımın süresini kronometreyle {=n*T0:1} s buluyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "For the physics club's experiment day, {ad} pulls aside a metal ball tied to a thin string through a small angle, releases it and finds with a stopwatch that {n} full swings take {=n*T0:1} s. Answer the following questions.",
+          "Für den Experimentiertag des Physikclubs lenkt {ad} eine an einem dünnen Faden befestigte Metallkugel um einen kleinen Winkel aus, lässt sie los und misst mit der Stoppuhr für {n} volle Schwingungen {=n*T0:1} s. Beantworte die folgenden Fragen."),
       },
     ],
   });

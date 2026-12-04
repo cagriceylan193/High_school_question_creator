@@ -42,6 +42,33 @@
       "A seismograph at an earthquake station records the S waves of an earthquake {dt} seconds after recording its P waves. Taking the speed of P waves in the crust in this region as {vP} km/s and that of S waves as {vS} km/s, how far from the station, in km, did the earthquake occur? (Both waves left the same point at the same moment and travelled along the same path at constant speed.)",
       "Ein Seismograf an einer Erdbebenstation zeichnet die S-Wellen eines Bebens {dt} Sekunden nach dessen P-Wellen auf. Wie weit (in km) ist der Entstehungsort des Bebens von der Station entfernt, wenn die P-Wellen in der Erdkruste dieser Region {vP} km/s und die S-Wellen {vS} km/s schnell sind? (Beide Wellen starteten gleichzeitig am selben Punkt und liefen auf demselben Weg mit konstanter Geschwindigkeit.)",
     ),
+    scenarios: [
+      {}, // 1: deprem istasyonu
+      { // 2: maden patlatması
+        text: T(
+          "Bir maden ocağında yapılan kontrollü patlatmanın P dalgalarını kaydeden bir sismograf, aynı patlatmanın S dalgalarını {dt} saniye sonra kaydediyor. Bölgede P dalgalarının kayaçtaki sürati {vP} km/s, S dalgalarınınki {vS} km/s ise patlatma noktası sismografa kaç km uzaktadır? (İki dalga aynı anda, aynı noktadan çıkmış ve aynı yolu sabit süratle izlemiştir.)",
+          "A seismograph records the P waves of a controlled blast in a mine and the S waves of the same blast {dt} seconds later. If the speed of P waves in the rock here is {vP} km/s and that of S waves is {vS} km/s, how far from the seismograph, in km, is the blast? (Both waves left the same point at the same moment and travelled along the same path at constant speed.)",
+          "Ein Seismograf zeichnet die P-Wellen einer kontrollierten Sprengung in einem Bergwerk auf und {dt} Sekunden später deren S-Wellen. Wie weit (in km) ist die Sprengstelle entfernt, wenn P-Wellen im Gestein {vP} km/s und S-Wellen {vS} km/s schnell sind? (Beide Wellen starteten gleichzeitig am selben Punkt und liefen auf demselben Weg mit konstanter Geschwindigkeit.)"),
+      },
+      { // 3: deniz tabanı depremi
+        text: T(
+          "Kıyıdaki bir izleme istasyonu, deniz tabanında olan bir depremin P dalgalarını algıladıktan {dt} saniye sonra S dalgalarını algılıyor. Yer kabuğunda P dalgalarının sürati {vP} km/s, S dalgalarının sürati {vS} km/s olduğuna göre deprem odağı istasyondan kaç km uzaktadır? (İki dalga aynı anda, aynı noktadan çıkmış ve aynı yolu sabit süratle izlemiştir.)",
+          "A coastal monitoring station detects the S waves of a seabed earthquake {dt} seconds after its P waves. If P waves travel at {vP} km/s and S waves at {vS} km/s in the crust, how far from the station, in km, is the focus of the earthquake? (Both waves left the same point at the same moment and travelled along the same path at constant speed.)",
+          "Eine Küstenstation registriert die S-Wellen eines Seebebens {dt} Sekunden nach dessen P-Wellen. Wie weit (in km) ist der Bebenherd entfernt, wenn P-Wellen in der Kruste {vP} km/s und S-Wellen {vS} km/s schnell sind? (Beide Wellen starteten gleichzeitig am selben Punkt und liefen auf demselben Weg mit konstanter Geschwindigkeit.)"),
+      },
+      { // 4: okul sismoskopu / öğrenci projesi
+        text: T(
+          "Bir lisenin fizik kulübü, okul bahçesindeki sismometreyle uzak bir depremi kaydediyor: S dalgalarının kaydı, P dalgalarının kaydından {dt} saniye sonra başlıyor. P dalgalarının sürati {vP} km/s, S dalgalarının sürati {vS} km/s alınırsa deprem merkezi okula kaç km uzaktadır? (İki dalga aynı anda, aynı noktadan çıkmış ve aynı yolu sabit süratle izlemiştir.)",
+          "A school physics club records a distant earthquake with a seismometer in the schoolyard: the S-wave record starts {dt} seconds after the P-wave record. Taking the P-wave speed as {vP} km/s and the S-wave speed as {vS} km/s, how far from the school, in km, is the epicentre? (Both waves left the same point at the same moment and travelled along the same path at constant speed.)",
+          "Der Physikclub einer Schule zeichnet mit einem Seismometer im Schulhof ein fernes Beben auf: Die S-Wellen-Aufzeichnung beginnt {dt} Sekunden nach der P-Wellen-Aufzeichnung. Wie weit (in km) ist das Epizentrum entfernt, wenn P-Wellen {vP} km/s und S-Wellen {vS} km/s schnell sind? (Beide Wellen starteten gleichzeitig am selben Punkt und liefen auf demselben Weg mit konstanter Geschwindigkeit.)"),
+      },
+      { // 5: barajdaki sismograf
+        text: T(
+          "Bir barajın gövdesine yerleştirilen sismograf, bölgede olan bir sarsıntıda P dalgalarından {dt} saniye sonra S dalgalarını kaydediyor. Yeryüzü kayaçlarında P dalgalarının sürati {vP} km/s, S dalgalarının sürati {vS} km/s ise sarsıntının kaynağı barajdan kaç km uzaktadır? (İki dalga aynı anda, aynı noktadan çıkmış ve aynı yolu sabit süratle izlemiştir.)",
+          "A seismograph installed in a dam wall records the S waves {dt} seconds after the P waves of a tremor in the region. If P waves travel at {vP} km/s and S waves at {vS} km/s in the rocks, how far from the dam, in km, is the source of the tremor? (Both waves left the same point at the same moment and travelled along the same path at constant speed.)",
+          "Ein in einer Staumauer installierter Seismograf zeichnet bei einem Erdstoß die S-Wellen {dt} Sekunden nach den P-Wellen auf. Wie weit (in km) ist die Quelle des Erdstoßes entfernt, wenn P-Wellen im Gestein {vP} km/s und S-Wellen {vS} km/s schnell sind? (Beide Wellen starteten gleichzeitig am selben Punkt und liefen auf demselben Weg mit konstanter Geschwindigkeit.)"),
+      },
+    ],
   });
 
   // ---------- 2) Konum–zaman grafiğinden dalga sürati (grafikli) ----------
@@ -77,6 +104,33 @@
       }));
       return s;
     },
+    scenarios: [
+      {}, // 1: gergin ip
+      { // 2: halat
+        text: T(
+          "Bir spor salonunda yere uzanan ağır bir halatın ucu sallanarak ilerleyen periyodik bir dalga oluşturuluyor. Halat üzerindeki bir noktanın dik doğrultudaki konumunun zamana bağlı grafiği şekildeki gibidir. Aynı anda halatın fotoğrafı çekildiğinde bir dalga tepesi ile ona en yakın dalga çukuru arasındaki yatay uzaklığın {h} cm olduğu görülüyor. Buna göre dalganın yayılma sürati kaç cm/s'dir?",
+          "In a gym, the end of a heavy rope lying on the floor is shaken to produce a periodic travelling wave. The graph shows the transverse position of a point on the rope against time. A photograph taken at one instant shows that the horizontal distance between a crest and the nearest trough is {h} cm. What is the speed of the wave in cm/s?",
+          "In einer Turnhalle wird das Ende eines schweren Seils am Boden geschüttelt, sodass eine fortlaufende periodische Welle entsteht. Das Diagramm zeigt die Auslenkung eines Seilpunkts in Abhängigkeit von der Zeit. Ein Foto zu einem Zeitpunkt zeigt, dass der waagerechte Abstand zwischen einem Wellenberg und dem nächsten Wellental {h} cm beträgt. Wie groß ist die Geschwindigkeit der Welle in cm/s?"),
+      },
+      { // 3: telefon teli / tel
+        text: T(
+          "Bir deney düzeneğinde gerilmiş ince bir çelik telin ucu titreştirilerek tel boyunca ilerleyen periyodik bir dalga oluşturuluyor. Tel üzerindeki bir noktanın dik doğrultudaki konumunun zamana bağlı grafiği şekildeki gibidir. Aynı anda telin fotoğrafı çekildiğinde bir dalga tepesi ile ona en yakın dalga çukuru arasındaki yatay uzaklığın {h} cm olduğu görülüyor. Buna göre dalganın yayılma sürati kaç cm/s'dir?",
+          "In an experiment the end of a stretched thin steel wire is vibrated to produce a periodic travelling wave along it. The graph shows the transverse position of a point on the wire against time. A photograph of the wire at one instant shows that the horizontal distance between a crest and the nearest trough is {h} cm. What is the speed of the wave in cm/s?",
+          "In einem Versuch wird das Ende eines gespannten dünnen Stahldrahts angeregt, sodass eine fortlaufende periodische Welle entsteht. Das Diagramm zeigt die Auslenkung eines Drahtpunkts in Abhängigkeit von der Zeit. Ein Foto des Drahts zu einem Zeitpunkt zeigt, dass der waagerechte Abstand zwischen einem Wellenberg und dem nächsten Wellental {h} cm beträgt. Wie groß ist die Geschwindigkeit der Welle in cm/s?"),
+      },
+      { // 4: perde / bayrak kordonu
+        text: T(
+          "Bir tiyatro sahnesinde gerilmiş uzun bir kordonun ucu hareket ettirilerek kordon boyunca ilerleyen periyodik bir dalga oluşturuluyor. Kordon üzerindeki bir noktanın dik doğrultudaki konumunun zamana bağlı grafiği şekildeki gibidir. Aynı anda kordonun fotoğrafı çekildiğinde bir dalga tepesi ile ona en yakın dalga çukuru arasındaki yatay uzaklığın {h} cm olduğu görülüyor. Buna göre dalganın yayılma sürati kaç cm/s'dir?",
+          "On a theatre stage, the end of a long stretched cord is moved to produce a periodic travelling wave along it. The graph shows the transverse position of a point on the cord against time. A photograph of the cord at one instant shows that the horizontal distance between a crest and the nearest trough is {h} cm. What is the speed of the wave in cm/s?",
+          "Auf einer Theaterbühne wird das Ende einer langen gespannten Schnur bewegt, sodass eine fortlaufende periodische Welle entsteht. Das Diagramm zeigt die Auslenkung eines Punkts der Schnur in Abhängigkeit von der Zeit. Ein Foto der Schnur zu einem Zeitpunkt zeigt, dass der waagerechte Abstand zwischen einem Wellenberg und dem nächsten Wellental {h} cm beträgt. Wie groß ist die Geschwindigkeit der Welle in cm/s?"),
+      },
+      { // 5: lastik kablo / yay oyuncağı
+        text: T(
+          "Bir fizik laboratuvarında gerilmiş uzun bir lastik şeridin ucu elle sallanarak şerit boyunca ilerleyen periyodik bir dalga oluşturuluyor. Şerit üzerindeki bir noktanın dik doğrultudaki konumunun zamana bağlı grafiği şekildeki gibidir. Aynı anda şeridin fotoğrafı çekildiğinde bir dalga tepesi ile ona en yakın dalga çukuru arasındaki yatay uzaklığın {h} cm olduğu görülüyor. Buna göre dalganın yayılma sürati kaç cm/s'dir?",
+          "In a physics lab the end of a long stretched rubber strip is shaken by hand to produce a periodic travelling wave along it. The graph shows the transverse position of a point on the strip against time. A photograph of the strip at one instant shows that the horizontal distance between a crest and the nearest trough is {h} cm. What is the speed of the wave in cm/s?",
+          "In einem Physiklabor wird das Ende eines langen gespannten Gummibands von Hand geschüttelt, sodass eine fortlaufende periodische Welle entsteht. Das Diagramm zeigt die Auslenkung eines Punkts des Bands in Abhängigkeit von der Zeit. Ein Foto des Bands zu einem Zeitpunkt zeigt, dass der waagerechte Abstand zwischen einem Wellenberg und dem nächsten Wellental {h} cm beträgt. Wie groß ist die Geschwindigkeit der Welle in cm/s?"),
+      },
+    ],
   });
 
   // ---------- 3) Binalarda rezonans ve doğal frekans (yargı) ----------
@@ -108,6 +162,33 @@
       "Engineers estimate the natural period of oscillation of buildings in a region as roughly T = 0.1·N seconds (N: number of storeys). Buildings K, L and M have {NK}, {NL} and {NM} storeys respectively. In an earthquake in the region the dominant frequency of the ground shaking is measured as {fd} Hz.",
       "Ingenieure schätzen die Eigenschwingungsdauer der Gebäude einer Region mit etwa T = 0,1·N Sekunden ab (N: Zahl der Stockwerke). Die Gebäude K, L und M haben {NK}, {NL} bzw. {NM} Stockwerke. Bei einem Erdbeben in der Region wird die dominierende Frequenz der Bodenerschütterung zu {fd} Hz gemessen.",
     ),
+    scenarios: [
+      {}, // 1: bölge binaları
+      { // 2: kampüs yurtları
+        text: T(
+          "Bir üniversite kampüsündeki yurt bloklarının doğal titreşim periyodu yaklaşık T = 0,1·N saniye bağıntısıyla tahmin ediliyor (N: kat sayısı). K, L ve M yurt bloklarının kat sayıları sırasıyla {NK}, {NL} ve {NM} olarak verilmiştir. Bölgede olan bir depremde yer sarsıntısının baskın frekansı {fd} Hz ölçülüyor. Buna göre,",
+          "The natural period of oscillation of the dormitory blocks on a university campus is estimated as roughly T = 0.1·N seconds (N: number of storeys). Blocks K, L and M have {NK}, {NL} and {NM} storeys respectively. In an earthquake in the region the dominant frequency of the ground shaking is measured as {fd} Hz.",
+          "Die Eigenschwingungsdauer der Wohnheimblöcke auf einem Universitätscampus wird mit etwa T = 0,1·N Sekunden abgeschätzt (N: Zahl der Stockwerke). Die Blöcke K, L und M haben {NK}, {NL} bzw. {NM} Stockwerke. Bei einem Erdbeben in der Region wird die dominierende Frequenz der Bodenerschütterung zu {fd} Hz gemessen."),
+      },
+      { // 3: hastane blokları
+        text: T(
+          "Bir hastane kompleksindeki K, L ve M bloklarının doğal titreşim periyodu T = 0,1·N saniye kuralıyla kabaca bulunuyor (N: kat sayısı). Blokların kat sayıları sırasıyla {NK}, {NL} ve {NM} olarak verilmiştir. Yakındaki bir fay hattında oluşan depremde zeminin baskın sarsıntı frekansı {fd} Hz olarak kaydediliyor. Buna göre,",
+          "The natural period of oscillation of blocks K, L and M of a hospital complex is found roughly from the rule T = 0.1·N seconds (N: number of storeys). The blocks have {NK}, {NL} and {NM} storeys respectively. In an earthquake on a nearby fault the dominant frequency of the ground shaking is recorded as {fd} Hz.",
+          "Die Eigenschwingungsdauer der Blöcke K, L und M eines Krankenhauskomplexes wird grob mit der Regel T = 0,1·N Sekunden bestimmt (N: Zahl der Stockwerke). Die Blöcke haben {NK}, {NL} bzw. {NM} Stockwerke. Bei einem Beben an einer nahen Verwerfung wird die dominierende Frequenz der Bodenerschütterung zu {fd} Hz aufgezeichnet."),
+      },
+      { // 4: otel kuleleri / sahil şehri
+        text: T(
+          "Bir sahil kentindeki K, L ve M otel binalarının kat sayıları sırasıyla {NK}, {NL} ve {NM} olarak verilmiştir; doğal titreşim periyotları T = 0,1·N saniye ile (N: kat sayısı) yaklaşık hesaplanıyor. Açık denizde olan bir depremde kıyıdaki zeminin baskın sarsıntı frekansı {fd} Hz ölçülüyor. Buna göre,",
+          "Hotel buildings K, L and M in a coastal town have {NK}, {NL} and {NM} storeys respectively; their natural periods are estimated as T = 0.1·N seconds (N: number of storeys). In an offshore earthquake the dominant frequency of the ground shaking on the coast is measured as {fd} Hz.",
+          "Die Hotelgebäude K, L und M in einer Küstenstadt haben {NK}, {NL} bzw. {NM} Stockwerke; ihre Eigenperioden werden mit T = 0,1·N Sekunden (N: Zahl der Stockwerke) abgeschätzt. Bei einem Seebeben wird die dominierende Frequenz der Bodenerschütterung an der Küste zu {fd} Hz gemessen."),
+      },
+      { // 5: okul binaları
+        text: T(
+          "Bir ilçedeki K, L ve M okul binalarının kat sayıları sırasıyla {NK}, {NL} ve {NM} olarak verilmiştir. Bir deprem mühendisi, binaların doğal titreşim periyodunu T = 0,1·N saniye (N: kat sayısı) alarak hesaplıyor. İlçede yaşanan bir depremde yer sarsıntısının baskın frekansı {fd} Hz bulunuyor. Buna göre,",
+          "School buildings K, L and M in a district have {NK}, {NL} and {NM} storeys respectively. An earthquake engineer takes the natural period of the buildings as T = 0.1·N seconds (N: number of storeys). In an earthquake in the district the dominant frequency of the ground shaking is found to be {fd} Hz.",
+          "Die Schulgebäude K, L und M in einem Bezirk haben {NK}, {NL} bzw. {NM} Stockwerke. Ein Erdbebeningenieur setzt die Eigenperiode der Gebäude mit T = 0,1·N Sekunden an (N: Zahl der Stockwerke). Bei einem Beben im Bezirk beträgt die dominierende Frequenz der Bodenerschütterung {fd} Hz."),
+      },
+    ],
   });
 
   // ---------- 4) Üç gergin ipte dalga boylarının sıralanması (tablo) ----------
@@ -144,6 +225,33 @@
       ]));
       return s;
     },
+    scenarios: [
+      {}, // 1: iplerde dalga
+      { // 2: tiyatro sahnesi halatları
+        text: T(
+          "Bir tiyatro sahnesinde K, L ve M gergin halatlarının her birinin bir ucu bir motorla titreştirilerek halatlarda periyodik dalgalar oluşturuluyor. Halatların gerilme kuvvetleri F, birim uzunluklarının kütleleri μ ve motorların frekansları f tablodaki gibidir. Halatlardaki dalgaların dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir? (v = √(F / μ); μ kg/m biriminde kullanılmalıdır.)",
+          "On a theatre stage, one end of each taut rope K, L and M is shaken by a motor, producing periodic waves. The tension F, the mass per unit length μ and the motor frequency f are given in the table. How are the wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> related? (v = √(F / μ); μ must be used in kg/m.)",
+          "Auf einer Theaterbühne wird jeweils ein Ende der gespannten Seile K, L und M von einem Motor angeregt, sodass periodische Wellen entstehen. Spannkraft F, Masse pro Länge μ und Motorfrequenz f stehen in der Tabelle. Wie verhalten sich λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub>? (v = √(F / μ); μ in kg/m einsetzen.)"),
+      },
+      { // 3: köprü modeli kabloları
+        text: T(
+          "Bir asma köprü maketinde K, L ve M taşıyıcı kablolarının her biri bir ucundan titreşim üretecine bağlanıyor ve kablolarda periyodik dalgalar oluşuyor. Kabloların gerilme kuvvetleri F, birim uzunluk kütleleri μ ve üreteç frekansları f tablodaki gibidir. Dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir? (v = √(F / μ); μ kg/m biriminde kullanılmalıdır.)",
+          "In a suspension-bridge model, each of the support cables K, L and M is attached at one end to a vibration generator, producing periodic waves. The tension F, the mass per unit length μ and the generator frequency f are given in the table. How are the wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> related? (v = √(F / μ); μ must be used in kg/m.)",
+          "An einem Hängebrückenmodell ist jedes der Tragseile K, L und M an einem Ende mit einem Schwingungserzeuger verbunden, sodass periodische Wellen entstehen. Spannkraft F, Masse pro Länge μ und Generatorfrequenz f stehen in der Tabelle. Wie verhalten sich λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub>? (v = √(F / μ); μ in kg/m einsetzen.)"),
+      },
+      { // 4: gökdelen asansör kabloları değil: laboratuvar sınıfı
+        text: T(
+          "Bir fizik laboratuvarında öğrenciler K, L ve M iplerini gererek her birinin ucuna frekansı ayarlanabilir birer titreştirici bağlıyor. İplerdeki gerilme kuvvetleri F, birim uzunluk kütleleri μ ve titreştirici frekansları f tablodaki gibi ise oluşan dalgaların dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir? (v = √(F / μ); μ kg/m biriminde kullanılmalıdır.)",
+          "In a physics lab, students stretch strings K, L and M and attach to each an adjustable-frequency vibrator. If the tension F, the mass per unit length μ and the vibrator frequency f are as in the table, how are the wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> of the waves related? (v = √(F / μ); μ must be used in kg/m.)",
+          "In einem Physiklabor spannen Schüler die Schnüre K, L und M und befestigen an jeder einen Vibrator mit einstellbarer Frequenz. Wie verhalten sich die Wellenlängen λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub>, wenn Spannkraft F, Masse pro Länge μ und Frequenz f wie in der Tabelle sind? (v = √(F / μ); μ in kg/m einsetzen.)"),
+      },
+      { // 5: gemi halatları
+        text: T(
+          "Bir limanda K, L ve M palamar halatları gerilmiş durumdadır ve her birinin bir ucu dalgalar tarafından periyodik biçimde sallanmaktadır. Halatların gerilme kuvvetleri F, birim uzunluk kütleleri μ ve sallanma frekansları f tablodaki gibidir. Halatlarda oluşan dalgaların dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir? (v = √(F / μ); μ kg/m biriminde kullanılmalıdır.)",
+          "In a harbour, mooring ropes K, L and M are taut and one end of each is shaken periodically by the waves. The tension F, the mass per unit length μ and the shaking frequency f are given in the table. How are the wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> of the waves on the ropes related? (v = √(F / μ); μ must be used in kg/m.)",
+          "In einem Hafen sind die Festmacherleinen K, L und M straff gespannt, und je ein Ende wird von den Wellen periodisch geschüttelt. Spannkraft F, Masse pro Länge μ und Schüttelfrequenz f stehen in der Tabelle. Wie verhalten sich die Wellenlängen λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub>? (v = √(F / μ); μ in kg/m einsetzen.)"),
+      },
+    ],
   });
 
   // ---------- 5) Yazılı: gemide sonar (MEB yazılı biçimi, kısmi puanlı, FİZ.10.4.4) ----------
@@ -206,6 +314,33 @@
           { points: 2, text: T("Frekansın kaynak tarafından belirlendiğini, ortam değişince değişmediğini belirtir.", "States that the frequency is set by the source and does not change with the medium.", "Gibt an, dass die Frequenz von der Quelle bestimmt wird und sich beim Mediumwechsel nicht ändert.") },
           { points: 2, text: T("Süratin ortama bağlı olduğunu ve λ = v / f ile dalga boyunun süratle aynı oranda değiştiğini açıklar.", "Explains that the speed depends on the medium and, by λ = v / f, the wavelength changes in the same ratio as the speed.", "Erklärt, dass die Geschwindigkeit vom Medium abhängt und sich die Wellenlänge nach λ = v / f im selben Verhältnis ändert.") },
         ],
+      },
+    ],
+    scenarios: [
+      {}, // 1: araştırma gemisi
+      { // 2: balıkçı teknesi
+        text: T(
+          "Bir balıkçı teknesi, balık sürülerinin bulunduğu deniz derinliğini bulmak için gövdesindeki sonar cihazından düşey aşağı doğru frekansı {fk} kHz olan ses dalgaları gönderiyor. Dalgalar deniz tabanından yansıyıp geri dönüyor ve cihaz yankıyı ses gönderildikten {t} s sonra algılıyor. (Sesin deniz suyundaki sürati 1500 m/s, havadaki sürati 340 m/s'dir.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "To find the depth at which fish shoals lie, a fishing boat sends sound waves of frequency {fk} kHz vertically downwards from the sonar device on its hull. The waves reflect from the sea floor and return, and the device detects the echo {t} s after the sound was sent. (The speed of sound in sea water is 1500 m/s and in air 340 m/s.) Answer the following questions.",
+          "Um die Tiefe zu bestimmen, in der Fischschwärme stehen, sendet ein Fischerboot mit dem Sonargerät am Rumpf Schallwellen der Frequenz {fk} kHz senkrecht nach unten. Die Wellen werden am Meeresboden reflektiert, und das Gerät empfängt das Echo {t} s nach dem Aussenden. (Die Schallgeschwindigkeit beträgt in Meerwasser 1500 m/s und in Luft 340 m/s.) Beantworte die folgenden Fragen."),
+      },
+      { // 3: denizaltı
+        text: T(
+          "Bir denizaltı, altındaki deniz tabanına olan uzaklığı belirlemek için düşey aşağı doğru frekansı {fk} kHz olan ses dalgaları gönderiyor. Dalgalar deniz tabanından yansıyıp geri dönüyor ve sonar yankıyı ses gönderildikten {t} s sonra algılıyor. (Sesin deniz suyundaki sürati 1500 m/s, havadaki sürati 340 m/s'dir.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "To determine its distance from the sea floor below, a submarine sends sound waves of frequency {fk} kHz vertically downwards. The waves reflect from the sea floor and return, and the sonar detects the echo {t} s after the sound was sent. (The speed of sound in sea water is 1500 m/s and in air 340 m/s.) Answer the following questions.",
+          "Um seinen Abstand zum Meeresboden unter sich zu bestimmen, sendet ein U-Boot Schallwellen der Frequenz {fk} kHz senkrecht nach unten. Die Wellen werden am Meeresboden reflektiert, und das Sonar empfängt das Echo {t} s nach dem Aussenden. (Die Schallgeschwindigkeit beträgt in Meerwasser 1500 m/s und in Luft 340 m/s.) Beantworte die folgenden Fragen."),
+      },
+      { // 4: kablo döşeme gemisi
+        text: T(
+          "Denizaltı kablosu döşeyecek bir gemi, rota üzerindeki deniz derinliğini ölçmek için sonar cihazından düşey aşağı doğru frekansı {fk} kHz olan ses dalgaları yolluyor. Dalgalar deniz tabanından yansıyıp geri dönüyor ve cihaz yankıyı ses gönderildikten {t} s sonra algılıyor. (Sesin deniz suyundaki sürati 1500 m/s, havadaki sürati 340 m/s'dir.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A ship about to lay an undersea cable sends sound waves of frequency {fk} kHz vertically downwards from its sonar device to measure the sea depth along the route. The waves reflect from the sea floor and return, and the device detects the echo {t} s after the sound was sent. (The speed of sound in sea water is 1500 m/s and in air 340 m/s.) Answer the following questions.",
+          "Ein Schiff, das ein Seekabel verlegen soll, sendet mit seinem Sonargerät Schallwellen der Frequenz {fk} kHz senkrecht nach unten, um die Wassertiefe entlang der Route zu messen. Die Wellen werden am Meeresboden reflektiert, und das Gerät empfängt das Echo {t} s nach dem Aussenden. (Die Schallgeschwindigkeit beträgt in Meerwasser 1500 m/s und in Luft 340 m/s.) Beantworte die folgenden Fragen."),
+      },
+      { // 5: okul kulübü ROV
+        text: T(
+          "Bir üniversitenin oşinografi kulübü, tekneye bağlı sonar cihazıyla koyun derinliğini ölçüyor: cihaz düşey aşağı doğru frekansı {fk} kHz olan ses dalgaları gönderiyor. Dalgalar deniz tabanından yansıyıp geri dönüyor ve yankı ses gönderildikten {t} s sonra algılanıyor. (Sesin deniz suyundaki sürati 1500 m/s, havadaki sürati 340 m/s'dir.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A university oceanography club measures the depth of a bay with a boat-mounted sonar device that sends sound waves of frequency {fk} kHz vertically downwards. The waves reflect from the sea floor and return, and the echo is detected {t} s after the sound was sent. (The speed of sound in sea water is 1500 m/s and in air 340 m/s.) Answer the following questions.",
+          "Ein Ozeanografie-Club einer Universität misst die Tiefe einer Bucht mit einem am Boot montierten Sonargerät, das Schallwellen der Frequenz {fk} kHz senkrecht nach unten sendet. Die Wellen werden am Meeresboden reflektiert, und das Echo wird {t} s nach dem Aussenden empfangen. (Die Schallgeschwindigkeit beträgt in Meerwasser 1500 m/s und in Luft 340 m/s.) Beantworte die folgenden Fragen."),
       },
     ],
   });

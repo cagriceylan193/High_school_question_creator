@@ -1002,6 +1002,33 @@
       "Bir dalga kaynağı {t} saniyede {n} tam dalga üretiyor. Oluşan dalgaların dalga boyu {lam} cm olduğuna göre dalgaların yayılma hızı kaç cm/s'dir?",
       "A wave source produces {n} complete waves in {t} s. The wavelength is {lam} cm. What is the wave speed, in cm/s?",
       "Eine Wellenquelle erzeugt in {t} s {n} vollständige Wellen. Die Wellenlänge beträgt {lam} cm. Wie groß ist die Ausbreitungsgeschwindigkeit in cm/s?"),
+    scenarios: [
+      {}, // 1: dalga kaynağı (ana şablon)
+      { // 2: dalga tankında titreşen çubuk
+        text: T(
+          "Bir dalga tankında titreşen çubuk, suda {t} saniyede {n} tam dalga oluşturuyor. Ardışık iki dalga tepesi arası {lam} cm olduğuna göre dalgaların su yüzeyindeki yayılma hızı kaç cm/s'dir?",
+          "A vibrating rod in a ripple tank makes {n} complete waves in {t} s. The distance between two successive crests is {lam} cm. What is the wave speed on the water surface, in cm/s?",
+          "Ein schwingender Stab in einer Wellenwanne erzeugt in {t} s {n} vollständige Wellen. Der Abstand zweier aufeinanderfolgender Wellenberge beträgt {lam} cm. Wie groß ist die Wellengeschwindigkeit in cm/s?"),
+      },
+      { // 3: ip dalgası
+        text: T(
+          "Bir ipin ucu elle {t} saniyede {n} kez tam olarak aşağı yukarı sallandığında ip boyunca ilerleyen dalgaların dalga boyu {lam} cm oluyor. Dalgaların ip üzerindeki hızı kaç cm/s'dir?",
+          "When the end of a rope is shaken up and down {n} full times in {t} s by hand, the waves travelling along the rope have a wavelength of {lam} cm. What is the wave speed on the rope, in cm/s?",
+          "Wird das Ende eines Seils in {t} s genau {n}-mal vollständig auf und ab bewegt, haben die Wellen auf dem Seil eine Wellenlänge von {lam} cm. Wie groß ist die Wellengeschwindigkeit in cm/s?"),
+      },
+      { // 4: yay (slinky) üzerinde boyuna dalga
+        text: T(
+          "Uzun bir yayın bir ucu {t} saniyede {n} kez ileri geri itilip çekiliyor. Yayda oluşan sıkışma bölgeleri arasındaki uzaklık {lam} cm olduğuna göre dalganın yay boyunca yayılma hızı kaç cm/s'dir?",
+          "One end of a long spring is pushed and pulled {n} times in {t} s. The distance between neighbouring compressions is {lam} cm. What is the speed of the wave along the spring, in cm/s?",
+          "Ein Ende einer langen Feder wird in {t} s {n}-mal vor und zurück bewegt. Der Abstand benachbarter Verdichtungen beträgt {lam} cm. Wie groß ist die Ausbreitungsgeschwindigkeit der Welle in cm/s?"),
+      },
+      { // 5: kıyıya ulaşan dalgalar (model)
+        text: T(
+          "Bir deniz modeli deneyinde kıyıya {t} saniyede {n} dalga tepesi ulaşıyor. Birbirini izleyen iki tepe arasındaki uzaklık {lam} cm'dir. Dalgaların yayılma hızı kaç cm/s'dir?",
+          "In a sea model experiment, {n} wave crests reach the shore in {t} s. The distance between two successive crests is {lam} cm. What is the speed of the waves, in cm/s?",
+          "In einem Meeresmodell erreichen in {t} s {n} Wellenberge das Ufer. Der Abstand zweier aufeinanderfolgender Wellenberge beträgt {lam} cm. Wie groß ist die Wellengeschwindigkeit in cm/s?"),
+      },
+    ],
   });
 
   add({
@@ -1013,6 +1040,21 @@
       "Frekansı {f} Hz olan bir ses dalgasının havadaki dalga boyu kaç m'dir? (Sesin havadaki hızı 340 m/s)",
       "What is the wavelength in air of a sound wave with a frequency of {f} Hz, in metres? (Speed of sound in air 340 m/s)",
       "Wie groß ist die Wellenlänge einer Schallwelle mit {f} Hz in Luft, in Metern? (Schallgeschwindigkeit 340 m/s)"),
+    scenarios: [
+      {}, // 1: ses dalgası
+      { // 2: diyapazon
+        text: T("Bir diyapazon havada saniyede {f} kez titreşerek ses üretiyor. Bu sesin havadaki dalga boyu kaç m'dir? (Sesin havadaki hızı 340 m/s)", "A tuning fork vibrates {f} times per second in air and produces a sound. What is the wavelength of this sound in air, in metres? (Speed of sound in air 340 m/s)", "Eine Stimmgabel schwingt in Luft {f}-mal pro Sekunde und erzeugt einen Ton. Wie groß ist die Wellenlänge dieses Tons in Luft, in Metern? (Schallgeschwindigkeit 340 m/s)"),
+      },
+      { // 3: hoparlör
+        text: T("Bir hoparlör, konser alanına frekansı {f} Hz olan sabit bir ses yayıyor. Hoparlörden çıkan sesin havadaki dalga boyu kaç m'dir? (Sesin havadaki hızı 340 m/s)", "A loudspeaker at a concert site emits a steady sound of frequency {f} Hz. What is the wavelength of this sound in air, in metres? (Speed of sound in air 340 m/s)", "Ein Lautsprecher auf einem Konzertgelände sendet einen gleichmäßigen Ton mit {f} Hz aus. Wie groß ist die Wellenlänge in Luft, in Metern? (Schallgeschwindigkeit 340 m/s)"),
+      },
+      { // 4: ambulans sireni
+        text: T("Duran bir ambulansın sirenindeki ses kaynağı {f} Hz frekansla titreşiyor. Sirenin sesinin havadaki dalga boyu kaç m'dir? (Sesin havadaki hızı 340 m/s)", "The sound source in the siren of a stationary ambulance vibrates at {f} Hz. What is the wavelength of the siren's sound in air, in metres? (Speed of sound in air 340 m/s)", "Die Schallquelle der Sirene eines stehenden Krankenwagens schwingt mit {f} Hz. Wie groß ist die Wellenlänge des Sirenentons in Luft, in Metern? (Schallgeschwindigkeit 340 m/s)"),
+      },
+      { // 5: flüt / org borusu
+        text: T("Bir müzisyen flütle frekansı {f} Hz olan bir nota çalıyor. Bu notanın havadaki dalga boyu kaç m'dir? (Sesin havadaki hızı 340 m/s)", "A musician plays a note of frequency {f} Hz on a flute. What is the wavelength of this note in air, in metres? (Speed of sound in air 340 m/s)", "Eine Musikerin spielt auf der Flöte einen Ton mit {f} Hz. Wie groß ist die Wellenlänge dieses Tons in Luft, in Metern? (Schallgeschwindigkeit 340 m/s)"),
+      },
+    ],
   });
 
   QB.solve({

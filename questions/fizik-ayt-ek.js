@@ -145,6 +145,21 @@
       "Young'ın çift yarık deneyinde dalga boyu {lam} nm olan tek renkli ışık kullanılıyor. Yarıklar arası uzaklık {d} mm, yarıklarla perde arası uzaklık {L} m'dir. Perdede ardışık iki aydınlık saçak arasındaki uzaklık kaç mm'dir?",
       "In Young's double-slit experiment, monochromatic light of wavelength {lam} nm is used. The slit separation is {d} mm and the screen is {L} m away. What is the spacing between neighbouring bright fringes, in mm?",
       "Im Doppelspaltversuch nach Young wird einfarbiges Licht der Wellenlänge {lam} nm verwendet. Spaltabstand {d} mm, Abstand zum Schirm {L} m. Wie groß ist der Abstand benachbarter heller Streifen in mm?"),
+    scenarios: [
+      {}, // 1: Young deneyi
+      { // 2: lazer işaretçi
+        text: T("Bir lazer işaretçisinden çıkan, dalga boyu {lam} nm olan ışık, aralarındaki uzaklık {d} mm olan iki dar yarıktan geçirilip {L} m uzaktaki beyaz bir perdeye düşürülüyor. Perdede ardışık iki aydınlık saçak arasındaki uzaklık kaç mm'dir?", "Light of wavelength {lam} nm from a laser pointer is passed through two narrow slits {d} mm apart and falls on a white screen {L} m away. What is the spacing between neighbouring bright fringes on the screen, in mm?", "Licht der Wellenlänge {lam} nm aus einem Laserpointer fällt durch zwei schmale Spalte im Abstand {d} mm auf einen {L} m entfernten weißen Schirm. Wie groß ist der Abstand benachbarter heller Streifen auf dem Schirm in mm?"),
+      },
+      { // 3: filtreli lamba
+        text: T("Bir öğrenci, renk filtresiyle dalga boyu {lam} nm olan tek renkli ışık elde ediyor ve bunu aralarındaki uzaklık {d} mm olan çift yarıktan geçiriyor. Yarıklardan {L} m ötedeki ekranda ardışık iki aydınlık çizgi arası kaç mm olur?", "A student obtains monochromatic light of wavelength {lam} nm with a colour filter and passes it through a double slit with a separation of {d} mm. What is the spacing between two successive bright lines on a screen {L} m beyond the slits, in mm?", "Ein Schüler erzeugt mit einem Farbfilter einfarbiges Licht der Wellenlänge {lam} nm und lässt es durch einen Doppelspalt mit {d} mm Abstand fallen. Wie groß ist der Abstand zweier aufeinanderfolgender heller Linien auf einem {L} m hinter den Spalten stehenden Schirm in mm?"),
+      },
+      { // 4: optik tezgâhı
+        text: T("Bir optik tezgâhında dalga boyu {lam} nm olan paralel ışık demeti, aralarında {d} mm bulunan iki yarığa gönderiliyor. Tezgâhın ucundaki perde yarıklardan {L} m uzaktadır. Girişim desenindeki iki komşu aydınlık saçağın merkezleri arası kaç mm'dir?", "On an optical bench, a parallel beam of wavelength {lam} nm is sent at two slits {d} mm apart. The screen at the end of the bench is {L} m from the slits. What is the distance between the centres of two neighbouring bright fringes in the interference pattern, in mm?", "Auf einer optischen Bank wird ein paralleles Lichtbündel der Wellenlänge {lam} nm auf zwei Spalte im Abstand {d} mm gerichtet. Der Schirm am Ende der Bank ist {L} m von den Spalten entfernt. Wie groß ist der Abstand der Mitten zweier benachbarter heller Streifen im Interferenzmuster in mm?"),
+      },
+      { // 5: demonstrasyon / ışığın dalga doğası
+        text: T("Işığın dalga doğasını göstermek için kurulan bir düzenekte, dalga boyu {lam} nm olan tek renkli ışık {d} mm aralıklı iki yarıktan geçiyor ve yarıklardan {L} m uzaktaki duvara yansıtılıyor. Duvardaki ardışık iki parlak çizgi arasındaki uzaklık kaç mm'dir?", "In a set-up demonstrating the wave nature of light, monochromatic light of wavelength {lam} nm passes through two slits {d} mm apart and is projected onto a wall {L} m from the slits. What is the distance between two successive bright lines on the wall, in mm?", "In einem Aufbau zur Demonstration der Wellennatur des Lichts fällt einfarbiges Licht der Wellenlänge {lam} nm durch zwei Spalte im Abstand {d} mm und wird auf eine {L} m entfernte Wand projiziert. Wie groß ist der Abstand zweier aufeinanderfolgender heller Linien an der Wand in mm?"),
+      },
+    ],
   });
 
   add({

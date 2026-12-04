@@ -1177,6 +1177,21 @@
       s.add(f.text(x, y + 6 * cell + 18, f.t({ tr: "1 kare = ", en: "1 square = ", de: "1 Kästchen = " }) + f.$("c") + " cm", { cls: "mut", a: "start" }));
       return s;
     },
+    scenarios: [
+      {}, // 1: yay
+      { // 2: ip
+        text: { tr: "Bir ucundan elle sallanan gergin bir ipte oluşan periyodik dalganın belirli bir andaki görünümü şekildeki gibidir. Kare kenarı {c} cm ve elin salınım frekansı {fr} Hz olduğuna göre dalganın ip boyunca yayılma hızı kaç cm/s'dir?", en: "A periodic wave on a taut rope shaken by hand at one end is shown at one instant. Each grid square is {c} cm wide and the hand shakes at {fr} Hz. What is the wave speed along the rope in cm/s?", de: "Eine periodische Welle auf einem straffen Seil, das an einem Ende von Hand geschüttelt wird, ist zu einem Zeitpunkt abgebildet. Eine Kästchenseite ist {c} cm lang, die Hand schwingt mit {fr} Hz. Wie groß ist die Wellengeschwindigkeit in cm/s?" },
+      },
+      { // 3: dalga tankı
+        text: { tr: "Bir dalga tankında su yüzeyinde ilerleyen periyodik bir dalganın kesit görüntüsü bir anda şekildeki gibi fotoğraflanıyor. Kare kenarı {c} cm ve titreşen çubuğun frekansı {fr} Hz olduğuna göre dalganın hızı kaç cm/s'dir?", en: "A cross-section of a periodic wave travelling across the water in a ripple tank is photographed at one instant as shown. Each grid square is {c} cm wide and the vibrating rod has frequency {fr} Hz. What is the wave speed in cm/s?", de: "Der Querschnitt einer periodischen Welle auf dem Wasser einer Wellenwanne wird zu einem Zeitpunkt wie abgebildet fotografiert. Eine Kästchenseite ist {c} cm lang, die Frequenz des Stabs beträgt {fr} Hz. Wie groß ist die Wellengeschwindigkeit in cm/s?" },
+      },
+      { // 4: sarkaç/ kablo (halat)
+        text: { tr: "Bir sirk gösterisinde iki direk arasına gerilmiş halatın ucu bir görevli tarafından {fr} Hz ile titreştiriliyor. Halattaki dalganın bir andaki görünümü şekildeki gibidir ve kare kenarı {c} cm'dir. Dalganın halat boyunca hızı kaç cm/s'dir?", en: "In a circus show a worker shakes the end of a rope stretched between two posts at {fr} Hz. The wave on the rope at one instant is shown, and each square is {c} cm wide. What is the wave speed along the rope in cm/s?", de: "Bei einer Zirkusvorstellung bringt ein Helfer das Ende eines zwischen zwei Pfosten gespannten Seils mit {fr} Hz zum Schwingen. Die Welle ist zu einem Zeitpunkt abgebildet, eine Kästchenseite ist {c} cm lang. Wie groß ist die Wellengeschwindigkeit in cm/s?" },
+      },
+      { // 5: gitar teli / ses telefonu
+        text: { tr: "Bir deney düzeneğinde gerilmiş esnek bir telin ucu, frekansı {fr} Hz olan bir üreteçle titreştiriliyor. Tel üzerindeki dalganın bir andaki görüntüsü şekilde verilmiştir; kare kenarı {c} cm'dir. Dalganın tel boyunca yayılma hızı kaç cm/s'dir?", en: "In an experiment, the end of a stretched flexible wire is driven by a generator of frequency {fr} Hz. The wave on the wire at one instant is shown; each square is {c} cm wide. What is the wave speed along the wire in cm/s?", de: "In einem Versuch wird das Ende eines gespannten biegsamen Drahts von einem Generator mit {fr} Hz angeregt. Die Welle auf dem Draht ist zu einem Zeitpunkt abgebildet; eine Kästchenseite ist {c} cm lang. Wie groß ist die Wellengeschwindigkeit in cm/s?" },
+      },
+    ],
   });
 
   QB.add({
@@ -1196,5 +1211,20 @@
       en: "A student shouts towards a cliff and hears the echo {t} seconds later. How far is the student from the cliff in metres? (Speed of sound in air: 340 m/s)",
       de: "Eine Schülerin ruft gegen eine Felswand und hört das Echo nach {t} Sekunden. Wie weit in Metern ist sie von der Felswand entfernt? (Schallgeschwindigkeit in Luft: 340 m/s)",
     },
+    scenarios: [
+      {}, // 1: kayalık
+      { // 2: vadi
+        text: { tr: "Bir dağcı karşı yamaca doğru seslenir ve {t} saniye sonra yankıyı duyar. Dağcı ile karşı yamaç arasındaki uzaklık kaç m'dir? (Sesin havadaki hızı 340 m/s'dir.)", en: "A climber calls out towards the opposite slope and hears the echo {t} seconds later. How far away in metres is the slope? (Speed of sound in air: 340 m/s)", de: "Ein Bergsteiger ruft zum gegenüberliegenden Hang und hört das Echo nach {t} Sekunden. Wie viele Meter ist der Hang entfernt? (Schallgeschwindigkeit in Luft: 340 m/s)" },
+      },
+      { // 3: tünel / mağara
+        text: { tr: "Bir mağaranın girişinde el çırpan bir gezgin, mağaranın dibinden gelen yankıyı {t} saniye sonra duyuyor. Mağaranın giriş ile dip arasındaki uzunluğu kaç m'dir? (Sesin havadaki hızı 340 m/s'dir.)", en: "A visitor at a cave entrance claps and hears the echo from the back wall {t} seconds later. How long is the cave in metres? (Speed of sound in air: 340 m/s)", de: "Ein Besucher klatscht am Eingang einer Höhle und hört das Echo von der Rückwand nach {t} Sekunden. Wie lang ist die Höhle in Metern? (Schallgeschwindigkeit in Luft: 340 m/s)" },
+      },
+      { // 4: bina duvarı
+        text: { tr: "Boş bir otoparkta düdük çalan bir görevli, karşıdaki yüksek bir binanın duvarından yansıyan sesi {t} saniye sonra duyuyor. Görevli ile bina arasındaki uzaklık kaç m'dir? (Sesin havadaki hızı 340 m/s'dir.)", en: "An attendant blows a whistle in an empty car park and hears the sound reflected from a tall building {t} seconds later. How far is the building in metres? (Speed of sound in air: 340 m/s)", de: "Ein Wärter pfeift auf einem leeren Parkplatz und hört den von einem hohen Gebäude reflektierten Schall nach {t} Sekunden. Wie weit in Metern ist das Gebäude entfernt? (Schallgeschwindigkeit in Luft: 340 m/s)" },
+      },
+      { // 5: spor salonu / kale duvarı
+        text: { tr: "Bir turist, eski bir kalenin surlarına doğru plastik bir boru çalıp {t} saniye sonra yankısını duyuyor. Turist ile sur arasındaki uzaklık kaç m'dir? (Sesin havadaki hızı 340 m/s'dir.)", en: "A tourist blows a plastic horn towards the walls of an old castle and hears its echo {t} seconds later. How far is the tourist from the wall in metres? (Speed of sound in air: 340 m/s)", de: "Ein Tourist bläst in ein Plastikhorn gegen die Mauern einer alten Burg und hört das Echo nach {t} Sekunden. Wie weit in Metern ist er von der Mauer entfernt? (Schallgeschwindigkeit in Luft: 340 m/s)" },
+      },
+    ],
   });
 })();

@@ -63,6 +63,33 @@
       );
       return s;
     },
+    scenarios: [
+      {}, // 1: laboratuvar makarası
+      { // 2: öğretmen gösteri düzeneği
+        text: T(
+          "Bir fizik öğretmeni sınıfta, bir ucu titreşim üretecine bağlı yatay bir ipin öbür ucunu sürtünmesiz bir makaradan geçirip ucuna {M} kg kütleli bir cisim asıyor (şekil). Aynı ipten kesilen {L} m uzunluğundaki parçanın kütlesi {m} g çıkıyor. Üreteç ipi {f} Hz ile titreştirdiğine göre ipteki dalgaların dalga boyu kaç cm'dir? (g = 10 m/s²; ipin kütlesi asılı cismin kütlesi yanında önemsizdir.)",
+          "In class, a physics teacher passes the free end of a horizontal string, whose other end is attached to a vibration generator, over a frictionless pulley and hangs a {M} kg mass from it (figure). A {L} m piece cut from the same string has a mass of {m} g. The generator vibrates the string at {f} Hz. What is the wavelength of the waves on the string, in cm? (g = 10 m/s²; the string's mass is negligible compared with the hanging mass.)",
+          "Im Unterricht führt eine Physiklehrerin das freie Ende einer waagerechten Schnur, deren anderes Ende an einem Schwingungserzeuger hängt, über eine reibungsfreie Rolle und hängt eine Masse von {M} kg daran (Abbildung). Ein {L} m langes Stück derselben Schnur hat die Masse {m} g. Der Erzeuger regt die Schnur mit {f} Hz an. Wie groß ist die Wellenlänge auf der Schnur in cm? (g = 10 m/s²; die Schnurmasse ist gegenüber der angehängten Masse vernachlässigbar.)"),
+      },
+      { // 3: öğrenci projesi
+        text: T(
+          "Bir öğrenci, proje ödevi için yatay bir ipin bir ucunu titreşim üretecine, öbür ucunu ise sürtünmesiz bir makaradan geçirerek {M} kg kütleli bir ağırlığa bağlıyor (şekil). İpten kesilen {L} m'lik bir parçanın kütlesi {m} g'dır. Üreteç {f} Hz ile çalıştığında ipte oluşan dalgaların dalga boyu kaç cm'dir? (g = 10 m/s²; ipin kütlesi ağırlığın yanında önemsizdir.)",
+          "For a project, a student attaches one end of a horizontal string to a vibration generator and passes the other end over a frictionless pulley to a {M} kg weight (figure). A {L} m piece cut from the string has a mass of {m} g. When the generator runs at {f} Hz, what is the wavelength of the waves on the string, in cm? (g = 10 m/s²; the string's mass is negligible compared with the weight.)",
+          "Für ein Projekt befestigt ein Schüler das eine Ende einer waagerechten Schnur an einem Schwingungserzeuger und führt das andere Ende über eine reibungsfreie Rolle zu einem Gewicht von {M} kg (Abbildung). Ein {L} m langes Stück der Schnur hat die Masse {m} g. Wie groß ist die Wellenlänge auf der Schnur in cm, wenn der Erzeuger mit {f} Hz läuft? (g = 10 m/s²; die Schnurmasse ist gegenüber dem Gewicht vernachlässigbar.)"),
+      },
+      { // 4: müze/bilim merkezi
+        text: T(
+          "Bir bilim merkezindeki dalga deneyinde, yatay gerilmiş bir ipin bir ucu titreşim üretecine bağlıdır; öbür ucu sürtünmesiz bir makaradan geçip {M} kg'lık bir kütleyi taşır (şekil). Aynı ipin {L} m'lik parçasının kütlesi {m} g olarak ölçülmüştür. Üreteç ipi {f} Hz frekansla sallıyor. İpteki dalgaların dalga boyu kaç cm'dir? (g = 10 m/s²; ipin kütlesi asılı kütlenin yanında önemsizdir.)",
+          "In a wave exhibit at a science centre, a horizontal taut string has one end attached to a vibration generator; the other end passes over a frictionless pulley and carries a {M} kg mass (figure). A {L} m piece of the same string has a measured mass of {m} g. The generator shakes the string at {f} Hz. What is the wavelength of the waves on the string, in cm? (g = 10 m/s²; the string's mass is negligible compared with the hanging mass.)",
+          "Bei einem Wellenexperiment in einem Science Center ist eine waagerecht gespannte Schnur mit einem Ende an einem Schwingungserzeuger befestigt; das andere Ende läuft über eine reibungsfreie Rolle und trägt eine Masse von {M} kg (Abbildung). Ein {L} m langes Stück derselben Schnur hat die Masse {m} g. Der Erzeuger schüttelt die Schnur mit {f} Hz. Wie groß ist die Wellenlänge auf der Schnur in cm? (g = 10 m/s²; die Schnurmasse ist gegenüber der angehängten Masse vernachlässigbar.)"),
+      },
+      { // 5: üniversite deney seti
+        text: T(
+          "Bir deney setinde bir tel, bir ucu titreştiriciye bağlı olacak biçimde yatay gerilmiş; öbür ucu sürtünmesiz bir makaradan geçirilerek {M} kg kütleli bir cisme bağlanmıştır (şekil). Telden kesilen {L} m uzunluğundaki parçanın kütlesi {m} g'dır. Titreştirici {f} Hz frekansla çalışırken tel üzerindeki dalgaların dalga boyu kaç cm'dir? (g = 10 m/s²; telin kütlesi asılı cismin yanında önemsizdir.)",
+          "In an experiment kit, a wire is stretched horizontally with one end attached to a vibrator; the other end passes over a frictionless pulley and is tied to a {M} kg object (figure). A {L} m piece cut from the wire has a mass of {m} g. With the vibrator running at {f} Hz, what is the wavelength of the waves on the wire, in cm? (g = 10 m/s²; the wire's mass is negligible compared with the hanging object.)",
+          "In einem Versuchsaufbau ist ein Draht waagerecht gespannt, ein Ende am Vibrator befestigt; das andere läuft über eine reibungsfreie Rolle und ist an einen Körper von {M} kg gebunden (Abbildung). Ein {L} m langes Stück des Drahts hat die Masse {m} g. Wie groß ist die Wellenlänge auf dem Draht in cm, wenn der Vibrator mit {f} Hz läuft? (g = 10 m/s²; die Drahtmasse ist gegenüber dem angehängten Körper vernachlässigbar.)"),
+      },
+    ],
   });
 
   // ---------- 2) Dalga leğeni: derinlik değişimi, şekilden dalga boyu okuma ----------
@@ -112,6 +139,33 @@
       s.add(f.text(x1, ly, f.t({ tr: "1 kare = ", en: "1 square = ", de: "1 Kästchen = " }) + f.$("c") + " cm", { cls: "mut", a: "end" }));
       return s;
     },
+    scenarios: [
+      {}, // 1: dalga leğeni
+      { // 2: liman modeli
+        text: T(
+          "Bir liman maketinde derinlikleri farklı K ve L bölgeleri vardır. K bölgesinde üretilen doğrusal su dalgaları L bölgesine geçiyor; dalgaların üstten görünüşü şekildeki gibidir. Mavi düz çizgiler dalga tepelerini, kesikli çizgiler dalga çukurlarını gösteriyor. {if:mode|K bölgesinde dalgaların yayılma hızı {vK} cm/s|Dalga üretecinin frekansı {f} Hz} ve şekildeki bir karenin kenar uzunluğu {c} cm olduğuna göre dalgaların L bölgesindeki yayılma hızı kaç cm/s'dir?",
+          "A harbour model has two regions, K and L, of different depths. Straight water waves produced in region K pass into region L; the top view is shown. The solid blue lines are crests and the dashed lines are troughs. {if:mode|The waves travel at {vK} cm/s in region K|The generator frequency is {f} Hz} and each grid square has a side of {c} cm. What is the speed of the waves in region L, in cm/s?",
+          "Ein Hafenmodell hat zwei Bereiche K und L mit unterschiedlicher Tiefe. Im Bereich K erzeugte gerade Wasserwellen laufen in den Bereich L; die Draufsicht ist abgebildet. Blaue durchgezogene Linien sind Wellenberge, gestrichelte Wellentäler. {if:mode|Im Bereich K breiten sich die Wellen mit {vK} cm/s aus|Die Frequenz des Erzeugers beträgt {f} Hz}, und ein Kästchen hat die Seitenlänge {c} cm. Wie groß ist die Geschwindigkeit der Wellen im Bereich L in cm/s?"),
+      },
+      { // 3: yüzme havuzu
+        text: T(
+          "Bir yüzme havuzunun sığ ve derin kısımları K ve L olarak adlandırılıyor. Bir dalga üreteciyle K kısmında oluşturulan doğrusal su dalgaları L kısmına geçiyor; dalgaların üstten görünüşü şekildeki gibidir. Mavi düz çizgiler dalga tepelerini, kesikli çizgiler dalga çukurlarını gösteriyor. {if:mode|K kısmında dalgaların yayılma hızı {vK} cm/s|Dalga üretecinin frekansı {f} Hz} ve şekildeki bir karenin kenar uzunluğu {c} cm olduğuna göre dalgaların L kısmındaki hızı kaç cm/s'dir?",
+          "The shallow and deep parts of a swimming pool are called K and L. Straight water waves made in part K by a wave generator pass into part L; the top view is shown. The solid blue lines are crests and the dashed lines are troughs. {if:mode|The waves travel at {vK} cm/s in part K|The generator frequency is {f} Hz} and each grid square has a side of {c} cm. What is the speed of the waves in part L, in cm/s?",
+          "Der flache und der tiefe Teil eines Schwimmbeckens heißen K und L. Mit einem Wellenerzeuger in Teil K erzeugte gerade Wasserwellen laufen in Teil L; die Draufsicht ist abgebildet. Blaue durchgezogene Linien sind Wellenberge, gestrichelte Wellentäler. {if:mode|In Teil K breiten sich die Wellen mit {vK} cm/s aus|Die Frequenz des Erzeugers beträgt {f} Hz}, und ein Kästchen hat die Seitenlänge {c} cm. Wie groß ist die Geschwindigkeit der Wellen in Teil L in cm/s?"),
+      },
+      { // 4: göl / sualtı set
+        text: T(
+          "Bir gölün kıyıya yakın kesiminde, derinliği değişen K ve L bölgeleri bulunuyor. Rüzgârla K bölgesinde oluşan doğrusal su dalgaları L bölgesine ilerliyor; bir insansız hava aracından çekilen dalga görüntüsü şekildeki gibidir. Mavi düz çizgiler dalga tepelerini, kesikli çizgiler dalga çukurlarını gösteriyor. {if:mode|K bölgesinde dalgaların yayılma hızı {vK} cm/s|Dalgaların frekansı {f} Hz} ve şekildeki bir karenin kenarı {c} cm olduğuna göre dalgaların L bölgesindeki hızı kaç cm/s'dir?",
+          "Near the shore of a lake there are regions K and L of different depth. Straight water waves formed by the wind in region K travel into region L; an image taken from a drone is shown. The solid blue lines are crests and the dashed lines are troughs. {if:mode|The waves travel at {vK} cm/s in region K|The wave frequency is {f} Hz} and each grid square has a side of {c} cm. What is the speed of the waves in region L, in cm/s?",
+          "In Ufernähe eines Sees gibt es die Bereiche K und L mit unterschiedlicher Tiefe. Vom Wind im Bereich K erzeugte gerade Wasserwellen laufen in den Bereich L; eine Drohnenaufnahme ist abgebildet. Blaue durchgezogene Linien sind Wellenberge, gestrichelte Wellentäler. {if:mode|Im Bereich K breiten sich die Wellen mit {vK} cm/s aus|Die Wellenfrequenz beträgt {f} Hz}, und ein Kästchen hat die Seitenlänge {c} cm. Wie groß ist die Geschwindigkeit der Wellen im Bereich L in cm/s?"),
+      },
+      { // 5: akvaryum
+        text: T(
+          "Bir büyük akvaryumun tabanına yerleştirilen bir plaka nedeniyle K ve L bölgelerinin su derinliği farklıdır. Bir titreşim çubuğuyla K bölgesinde üretilen doğrusal su dalgaları L bölgesine geçiyor; üstten görünüş şekildeki gibidir. Mavi düz çizgiler dalga tepelerini, kesikli çizgiler dalga çukurlarını gösteriyor. {if:mode|K bölgesinde dalgaların yayılma hızı {vK} cm/s|Çubuğun titreşim frekansı {f} Hz} ve şekildeki bir karenin kenarı {c} cm olduğuna göre dalgaların L bölgesindeki yayılma hızı kaç cm/s'dir?",
+          "Because of a plate placed on the floor of a large aquarium, regions K and L have different water depths. Straight water waves made in region K by a vibrating rod pass into region L; the top view is shown. The solid blue lines are crests and the dashed lines are troughs. {if:mode|The waves travel at {vK} cm/s in region K|The rod vibrates at {f} Hz} and each grid square has a side of {c} cm. What is the speed of the waves in region L, in cm/s?",
+          "Durch eine Platte am Boden eines großen Aquariums haben die Bereiche K und L unterschiedliche Wassertiefen. Mit einem Schwingstab im Bereich K erzeugte gerade Wasserwellen laufen in den Bereich L; die Draufsicht ist abgebildet. Blaue durchgezogene Linien sind Wellenberge, gestrichelte Wellentäler. {if:mode|Im Bereich K breiten sich die Wellen mit {vK} cm/s aus|Der Stab schwingt mit {f} Hz}, und ein Kästchen hat die Seitenlänge {c} cm. Wie groß ist die Geschwindigkeit der Wellen im Bereich L in cm/s?"),
+      },
+    ],
   });
 
   // ---------- 3) İnce–kalın ip ekinde yansıma ve iletim (yargı) ----------
@@ -178,6 +232,33 @@
       s.add(v.yon ? f.arrow(cx - 22, 22, cx + 22, 22, "acc") : f.arrow(cx + 22, 22, cx - 22, 22, "acc"));
       return s;
     },
+    scenarios: [
+      {}, // 1: uç uca bağlı iplerde atma
+      { // 2: telefon hattı / kablo
+        text: T(
+          "Bir deney düzeneğinde ince K ipi ile kalın L ipinin birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İki ip uç uca bağlanmış ve büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. {if:yon|K|L} ipinde oluşturulan, genişliği {wI} cm olan tepe biçimli bir atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
+          "In an experiment, the thin wire K and the thick wire L have masses per unit length of {muK} g/m and {muL} g/m. The two wires are joined end to end and stretched with the same force of magnitude F = {F} N. A crest-shaped pulse {wI} cm wide, created on wire {if:yon|K|L}, travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other wire.",
+          "In einem Versuch haben der dünne Draht K und der dicke Draht L die Massen pro Länge {muK} g/m und {muL} g/m. Beide Drähte sind verbunden und mit derselben Kraft vom Betrag F = {F} N gespannt. Ein auf dem Draht {if:yon|K|L} erzeugter bergförmiger Puls der Breite {wI} cm läuft wie abgebildet auf die Verbindungsstelle zu. Dort wird ein Teil reflektiert, ein Teil läuft in den anderen Draht weiter."),
+      },
+      { // 3: halat gösterisi
+        text: T(
+          "Bir bilim şenliğinde ince K ipi ile kalın L ipi uç uca bağlanmış; birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İpler büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. {if:yon|K|L} ipinde bir görevli tarafından oluşturulan, genişliği {wI} cm olan tepe biçimli bir atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
+          "At a science fair, a thin rope K and a thick rope L are tied end to end, with masses per unit length of {muK} g/m and {muL} g/m. The ropes are stretched with the same force of magnitude F = {F} N. A crest-shaped pulse {wI} cm wide, made by an attendant on rope {if:yon|K|L}, travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other rope.",
+          "Auf einem Wissenschaftsfest sind ein dünnes Seil K und ein dickes Seil L verbunden; ihre Massen pro Länge betragen {muK} g/m und {muL} g/m. Beide Seile sind mit derselben Kraft vom Betrag F = {F} N gespannt. Ein von einem Betreuer auf dem Seil {if:yon|K|L} erzeugter bergförmiger Puls der Breite {wI} cm läuft wie abgebildet auf die Verbindungsstelle zu. Dort wird ein Teil reflektiert, ein Teil läuft in das andere Seil weiter."),
+      },
+      { // 4: gitar teli / müzik
+        text: T(
+          "Bir müzik aletinin ince K ipi ile kalın L ipi uç uca eklenmiş; birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İpler büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. {if:yon|K|L} ipinde parmakla oluşturulan, genişliği {wI} cm olan tepe biçimli bir atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
+          "A thin string K and a thick string L of a musical instrument are joined end to end, with masses per unit length of {muK} g/m and {muL} g/m. The strings are stretched with the same force of magnitude F = {F} N. A crest-shaped pulse {wI} cm wide, made by a finger on string {if:yon|K|L}, travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other string.",
+          "Eine dünne Saite K und eine dicke Saite L eines Musikinstruments sind verbunden; ihre Massen pro Länge betragen {muK} g/m und {muL} g/m. Beide Saiten sind mit derselben Kraft vom Betrag F = {F} N gespannt. Ein mit dem Finger auf der Saite {if:yon|K|L} erzeugter bergförmiger Puls der Breite {wI} cm läuft wie abgebildet auf die Verbindungsstelle zu. Dort wird ein Teil reflektiert, ein Teil läuft in die andere Saite weiter."),
+      },
+      { // 5: laboratuvar ipi (gergin ipler, öğrenci)
+        text: T(
+          "Bir okul laboratuvarında ince K ipi ile kalın L ipi uç uca bağlanmış; birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İpler büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. Bir öğrenci {if:yon|K|L} ipinde, genişliği {wI} cm olan tepe biçimli bir atma oluşturuyor; atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
+          "In a school lab, a thin string K and a thick string L are tied end to end, with masses per unit length of {muK} g/m and {muL} g/m. The strings are stretched with the same force of magnitude F = {F} N. A student makes a crest-shaped pulse {wI} cm wide on string {if:yon|K|L}, which travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other string.",
+          "In einem Schullabor sind eine dünne Schnur K und eine dicke Schnur L verknotet; ihre Massen pro Länge betragen {muK} g/m und {muL} g/m. Beide Schnüre sind mit derselben Kraft vom Betrag F = {F} N gespannt. Ein Schüler erzeugt auf der Schnur {if:yon|K|L} einen bergförmigen Puls der Breite {wI} cm, der wie abgebildet auf die Verbindungsstelle zuläuft. Dort wird ein Teil reflektiert, ein Teil läuft in die andere Schnur weiter."),
+      },
+    ],
   });
 
   // ---------- 4) Kaynak ya da ortam değişince hız, dalga boyu, periyot (üçlü seçenekler) ----------
@@ -354,6 +435,33 @@
           { points: 1, text: T("Bir kaynaktan tepe gelirken öbüründen çukur geldiğini söyler.", "Says that a crest from one source meets a trough from the other.", "Sagt, dass ein Berg der einen Quelle auf ein Tal der anderen trifft.") },
           { points: 1, text: T("Dalgaların birbirini söndürdüğünü (yıkıcı girişim) belirtir.", "States that the waves cancel each other (destructive interference).", "Gibt an, dass sich die Wellen auslöschen (destruktive Interferenz).") },
         ],
+      },
+    ],
+    scenarios: [
+      {}, // 1: dalga leğeni
+      { // 2: havuz maketi
+        text: T(
+          "Bir havuz maketinde aralarındaki uzaklık {d} cm olan S<sub>1</sub> ve S<sub>2</sub> noktasal kaynakları, aynı fazda ve aynı frekansla dairesel su dalgaları üretiyor. Maketteki P noktasının kaynaklara uzaklıkları |PS<sub>1</sub>| = {r1} cm ve |PS<sub>2</sub>| = {r2} cm olarak ölçülüyor (şekil). Öğrenciler, P noktasının merkez çizgisinden sayılarak {n}. düğüm çizgisi üzerinde olduğunu ve su yüzeyinin orada hiç kıpırdamadığını gözlüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "In a pool model, two point sources S<sub>1</sub> and S<sub>2</sub>, {d} cm apart, produce circular water waves in phase and with the same frequency. The distances of point P from the sources are measured as |PS<sub>1</sub>| = {r1} cm and |PS<sub>2</sub>| = {r2} cm (see figure). The students observe that P lies on nodal line number {n}, counted from the central line, and that the water surface there does not move at all. Answer the following questions.",
+          "In einem Beckenmodell erzeugen zwei punktförmige Quellen S<sub>1</sub> und S<sub>2</sub> im Abstand {d} cm gleichphasig und mit gleicher Frequenz kreisförmige Wasserwellen. Die Abstände des Punktes P von den Quellen betragen |PS<sub>1</sub>| = {r1} cm und |PS<sub>2</sub>| = {r2} cm (Abbildung). Die Schüler beobachten, dass P auf der {n}. Knotenlinie (von der Mittellinie aus gezählt) liegt und sich die Wasseroberfläche dort überhaupt nicht bewegt. Beantworte die folgenden Fragen."),
+      },
+      { // 3: akvaryum
+        text: T(
+          "Bir akvaryumun su yüzeyine dokunan, aralarındaki uzaklık {d} cm olan S<sub>1</sub> ve S<sub>2</sub> iki titreşen ucu, aynı fazda ve aynı frekansla dairesel su dalgaları üretiyor. Yüzeydeki P noktasının uçlara uzaklıkları |PS<sub>1</sub>| = {r1} cm ve |PS<sub>2</sub>| = {r2} cm olarak ölçülüyor (şekil). Öğrenciler, P noktasının merkez çizgisinden sayılarak {n}. düğüm çizgisi üzerinde olduğunu ve su yüzeyinin orada hiç kıpırdamadığını gözlüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "Two vibrating tips S<sub>1</sub> and S<sub>2</sub>, {d} cm apart, touch the water surface of an aquarium and produce circular water waves in phase and with the same frequency. The distances of surface point P from the tips are measured as |PS<sub>1</sub>| = {r1} cm and |PS<sub>2</sub>| = {r2} cm (see figure). The students observe that P lies on nodal line number {n}, counted from the central line, and that the water surface there does not move at all. Answer the following questions.",
+          "Zwei schwingende Spitzen S<sub>1</sub> und S<sub>2</sub> im Abstand {d} cm berühren die Wasseroberfläche eines Aquariums und erzeugen gleichphasig und mit gleicher Frequenz kreisförmige Wasserwellen. Die Abstände des Oberflächenpunkts P von den Spitzen betragen |PS<sub>1</sub>| = {r1} cm und |PS<sub>2</sub>| = {r2} cm (Abbildung). Die Schüler beobachten, dass P auf der {n}. Knotenlinie (von der Mittellinie aus gezählt) liegt und sich die Wasseroberfläche dort überhaupt nicht bewegt. Beantworte die folgenden Fragen."),
+      },
+      { // 4: göl / kıyı
+        text: T(
+          "Bir fizik yarışmasında kullanılan su tankında, aralarındaki uzaklık {d} cm olan S<sub>1</sub> ve S<sub>2</sub> iki küçük küre, aynı fazda ve aynı frekansla dikey titreşerek dairesel su dalgaları üretiyor. Tanktaki P noktasının kürelere uzaklıkları |PS<sub>1</sub>| = {r1} cm ve |PS<sub>2</sub>| = {r2} cm olarak ölçülüyor (şekil). Yarışmacılar, P noktasının merkez çizgisinden sayılarak {n}. düğüm çizgisi üzerinde olduğunu ve su yüzeyinin orada hiç kıpırdamadığını gözlüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "In a water tank used in a physics contest, two small spheres S<sub>1</sub> and S<sub>2</sub>, {d} cm apart, vibrate vertically in phase and with the same frequency, producing circular water waves. The distances of point P in the tank from the spheres are measured as |PS<sub>1</sub>| = {r1} cm and |PS<sub>2</sub>| = {r2} cm (see figure). The contestants observe that P lies on nodal line number {n}, counted from the central line, and that the water surface there does not move at all. Answer the following questions.",
+          "In einem bei einem Physikwettbewerb verwendeten Wassertank schwingen zwei kleine Kugeln S<sub>1</sub> und S<sub>2</sub> im Abstand {d} cm gleichphasig und mit gleicher Frequenz senkrecht und erzeugen kreisförmige Wasserwellen. Die Abstände des Punktes P im Tank von den Kugeln betragen |PS<sub>1</sub>| = {r1} cm und |PS<sub>2</sub>| = {r2} cm (Abbildung). Die Teilnehmer beobachten, dass P auf der {n}. Knotenlinie (von der Mittellinie aus gezählt) liegt und sich die Wasseroberfläche dort überhaupt nicht bewegt. Beantworte die folgenden Fragen."),
+      },
+      { // 5: öğretmen gösterisi
+        text: T(
+          "Fizik öğretmeni, sınıfta bir su kabında aralarındaki uzaklık {d} cm olan S<sub>1</sub> ve S<sub>2</sub> iki titreşim çubuğuyla aynı fazda ve aynı frekansta dairesel su dalgaları üretiyor. Kaptaki P noktasının çubuklara uzaklıkları |PS<sub>1</sub>| = {r1} cm ve |PS<sub>2</sub>| = {r2} cm olarak ölçülüyor (şekil). Öğrenciler, P noktasının merkez çizgisinden sayılarak {n}. düğüm çizgisi üzerinde olduğunu ve su yüzeyinin orada hiç kıpırdamadığını gözlüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "In class, a physics teacher uses two vibrating rods S<sub>1</sub> and S<sub>2</sub>, {d} cm apart, in a dish of water to produce circular water waves in phase and with the same frequency. The distances of point P in the dish from the rods are measured as |PS<sub>1</sub>| = {r1} cm and |PS<sub>2</sub>| = {r2} cm (see figure). The students observe that P lies on nodal line number {n}, counted from the central line, and that the water surface there does not move at all. Answer the following questions.",
+          "Im Unterricht erzeugt eine Physiklehrerin in einer Wasserschale mit zwei Schwingstäben S<sub>1</sub> und S<sub>2</sub> im Abstand {d} cm gleichphasig und mit gleicher Frequenz kreisförmige Wasserwellen. Die Abstände des Punktes P in der Schale von den Stäben betragen |PS<sub>1</sub>| = {r1} cm und |PS<sub>2</sub>| = {r2} cm (Abbildung). Die Schüler beobachten, dass P auf der {n}. Knotenlinie (von der Mittellinie aus gezählt) liegt und sich die Wasseroberfläche dort überhaupt nicht bewegt. Beantworte die folgenden Fragen."),
       },
     ],
   });
