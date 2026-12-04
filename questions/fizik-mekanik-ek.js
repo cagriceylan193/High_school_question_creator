@@ -1621,6 +1621,19 @@
     ],
   });
 
+  // İş–konum grafiği şekli: üstte nesne (F ile doğuya), altta F–x grafiği. o = {kind, zem, ad}
+  const fxSekil = (o) => (v, f) => {
+    const s = f.svg(320, 268), y = 56;
+    s.add(f.zemin(o.zem || "plain", 10, 310, y), f.nesne(o.kind, 40, y - 32, 56, 32, ""), f.arrow(100, y - 16, 150, y - 16, "acc"), f.text(160, y - 16, "F", { a: "start", cls: "acc b" }),
+      o.ad ? f.text(310, 14, f.t(o.ad), { cls: "mut", a: "end" }) : "");
+    s.add(f.graph({
+      x: 50, y: 100, w: 220, h: 140, xmax: v.x2 * 1.15, ymax: v.F0 * 1.3,
+      xticks: [v.x1, v.x2], yticks: [v.F0], fx: (x) => f.n(x), fy: (y) => f.n(y),
+      xLabel: f.t({ tr: "x (m)", en: "x (m)", de: "x (m)" }), yLabel: f.t({ tr: "F (N)", en: "F (N)", de: "F (N)" }),
+      pts: [[0, v.F0], [v.x1, v.F0], [v.x2, 0]],
+    }));
+    return s;
+  };
   add({
     id: "fiz10-is-fx-grafik", topic: "enerji", grade: 9, level: 2,
     vars: {
@@ -1638,20 +1651,12 @@
       "The graph shows the force acting on a box along its direction of motion on a frictionless horizontal floor, as a function of position. How much work, in J, does the force do on the box between 0 and {x2} m?",
       "Das Diagramm zeigt die Kraft in Bewegungsrichtung auf eine Kiste auf einem reibungsfreien, waagerechten Boden in Abhängigkeit vom Ort. Wie viel Arbeit in J verrichtet die Kraft zwischen 0 und {x2} m an der Kiste?",
     ),
-    figure: (v, f) => {
-      const s = f.svg(320, 210);
-      s.add(f.graph({
-        x: 50, y: 30, w: 220, h: 140, xmax: v.x2 * 1.15, ymax: v.F0 * 1.3,
-        xticks: [v.x1, v.x2], yticks: [v.F0], fx: (x) => f.n(x), fy: (y) => f.n(y),
-        xLabel: f.t({ tr: "x (m)", en: "x (m)", de: "x (m)" }), yLabel: f.t({ tr: "F (N)", en: "F (N)", de: "F (N)" }),
-        pts: [[0, v.F0], [v.x1, v.F0], [v.x2, 0]],
-      }));
-      return s;
-    },
+    figure: fxSekil({ kind: "crate", zem: "plain" }),
     // Kurgular: aynı model (F–x grafiği altındaki alan = iş); farklı düzenek. Grafik ortak.
     scenarios: [
       {}, // 1: ana şablon
       { // 2: buzda kızak
+        figure: fxSekil({ kind: "sled", zem: "buz", ad: { tr: "buz", en: "ice", de: "Eis" } }),
         text: T(
           "Sürtünmesiz yatay buzda duran bir kızağa hareket doğrultusunda etki eden kuvvetin konuma bağlı grafiği şekildeki gibidir. Kuvvetin 0–{x2} m aralığında kızak üzerinde yaptığı iş kaç J'dür?",
           "The graph shows the force acting on a sled at rest on frictionless horizontal ice, along its direction of motion, against position. How much work does the force do on the sled between 0 and {x2} m, in J?",
@@ -1659,6 +1664,7 @@
         ),
       },
       { // 3: hava rayı arabası
+        figure: fxSekil({ kind: "cart", zem: "plain", ad: { tr: "hava rayı", en: "air track", de: "Luftkissenbahn" } }),
         text: T(
           "Sürtünmesiz yatay bir hava rayında duran bir arabaya hareket doğrultusunda etki eden kuvvetin konuma bağlı grafiği şekildeki gibidir. Kuvvetin 0–{x2} m aralığında araba üzerinde yaptığı iş kaç J'dür?",
           "The graph shows the force acting on a cart at rest on a frictionless horizontal air track, along its direction of motion, against position. How much work does the force do on the cart between 0 and {x2} m, in J?",
@@ -1666,6 +1672,7 @@
         ),
       },
       { // 4: vagon
+        figure: fxSekil({ kind: "wagon", zem: "ray", ad: { tr: "ray", en: "track", de: "Schiene" } }),
         text: T(
           "Sürtünmesiz yatay bir rayda duran bir vagona hareket doğrultusunda etki eden kuvvetin konuma bağlı grafiği şekildeki gibidir. Kuvvetin 0–{x2} m aralığında vagon üzerinde yaptığı iş kaç J'dür?",
           "The graph shows the force acting on a wagon at rest on a frictionless horizontal track, along its direction of motion, against position. How much work does the force do on the wagon between 0 and {x2} m, in J?",
@@ -1673,6 +1680,7 @@
         ),
       },
       { // 5: yay/ekipman arabası
+        figure: fxSekil({ kind: "cart", zem: "parke", ad: { tr: "tezgâh", en: "workbench", de: "Werkbank" } }),
         text: T(
           "Sürtünmesiz yatay bir tezgâhta duran bir ekipman arabasına hareket doğrultusunda etki eden kuvvetin konuma bağlı grafiği şekildeki gibidir. Kuvvetin 0–{x2} m aralığında araba üzerinde yaptığı iş kaç J'dür?",
           "The graph shows the force acting on an equipment trolley at rest on a frictionless horizontal bench, along its direction of motion, against position. How much work does the force do on the trolley between 0 and {x2} m, in J?",

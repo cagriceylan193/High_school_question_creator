@@ -726,10 +726,6 @@
     };
     f.t = (field) => localized(field, lang);
     let svg = String(inst.tpl.figure(inst.scope, f));
-    // Kurgu simgesi: root.QB_FIG.simgeOf[kalıp-id][kurgu-1] = simge adı → şeklin altına nesneyi gösteren şerit
-    const sOf = root.QB_FIG.simgeOf && root.QB_FIG.simgeOf[(inst.tpl.base || inst.tpl).id];
-    const sName = sOf && sOf[(inst.tpl.kurgu || 1) - 1];
-    if (sName && inst.tpl.figure === (inst.tpl.base || inst.tpl).figure && /^<svg\b/.test(svg) && root.QB_FIG.withIcon) svg = root.QB_FIG.withIcon(svg, sName, lang);
     // Ekran okuyucular için ad: şekildeki yazılar (ör. "F = 10 N, 37°") — role="img" içeriği okunmaz
     if (/^<svg\b/.test(svg) && !/^<svg[^>]*aria-label=/.test(svg)) {
       const words = [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").trim()).filter(Boolean);

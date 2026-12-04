@@ -87,6 +87,18 @@
   });
 
   // ---------- 2) Güç–zaman grafiğinden go-kartın sürati (şekilli) ----------
+  // Güç–zaman grafiği şekli: üstte kurgunun nesnesi (simge büyütülmüş, ad), altta P–t grafiği. o = {ad, su}
+  const gucSekil = (o) => (v, f) => {
+    const s = f.svg(330, 250);
+    s.add(o.su ? f.rect(10, 56, 310, 8, "liq") + f.line(10, 56, 320, 56, "liq-edge") : f.line(10, 56, 320, 56), f.simgeBuyuk(o.ad, 60, 35), f.arrow(96, 36, 150, 36, "acc"),
+      f.graph({
+        x: 60, y: 84, w: 215, h: 140, xmax: v.t3 * 1.12, ymax: v.P0 * 1.3,
+        xticks: [v.t1, v.t2, v.t3], yticks: [v.P0], fx: (x) => f.n(x), fy: (y) => f.n(y),
+        xLabel: f.t({ tr: "t (s)", en: "t (s)", de: "t (s)" }), yLabel: "P (kW)",
+        pts: [[0, 0], [v.t1, v.P0], [v.t2, v.P0], [v.t3, 0]],
+      }));
+    return s;
+  };
   add({
     id: "fiz10-guc-zaman-grafik-hiz", level: 3,
     vars: {
@@ -111,20 +123,12 @@
       "An electric go-kart, whose mass together with the driver is {m} kg, starts from rest on a straight, level track. The graph shows the power delivered by the motor to the kart as a function of time. Ignoring friction and air resistance, what is the speed of the kart at t = {t3} s, in m/s?",
       "Ein elektrisches Gokart, das zusammen mit dem Fahrer die Masse {m} kg hat, fährt auf einer geraden, waagerechten Bahn aus dem Stand los. Das Diagramm zeigt die vom Motor auf das Gokart übertragene Leistung in Abhängigkeit von der Zeit. Wie schnell ist das Gokart zum Zeitpunkt t = {t3} s in m/s, wenn Reibung und Luftwiderstand vernachlässigt werden?",
     ),
-    figure: (v, f) => {
-      const s = f.svg(330, 210);
-      s.add(f.graph({
-        x: 60, y: 30, w: 215, h: 140, xmax: v.t3 * 1.12, ymax: v.P0 * 1.3,
-        xticks: [v.t1, v.t2, v.t3], yticks: [v.P0], fx: (x) => f.n(x), fy: (y) => f.n(y),
-        xLabel: f.t({ tr: "t (s)", en: "t (s)", de: "t (s)" }), yLabel: "P (kW)",
-        pts: [[0, 0], [v.t1, v.P0], [v.t2, v.P0], [v.t3, 0]],
-      }));
-      return s;
-    },
+    figure: gucSekil({ ad: "car" }),
     // Kurgular: aynı model (grafik altı alan W = ∫P dt = ΔE_k); farklı araç. Grafik ortak.
     scenarios: [
       {}, // 1: ana şablon
       { // 2: elektrikli scooter
+        figure: gucSekil({ ad: "scooter" }),
         text: T(
           "Sürücüsüyle birlikte kütlesi {m} kg olan elektrikli bir scooter, düz ve yatay bir yolda durgun hâlden harekete başlıyor. Motorun scooter'a aktardığı gücün zamana bağlı grafiği şekildeki gibidir. Sürtünme ve hava direnci önemsenmediğine göre scooter'ın t = {t3} s anındaki sürati kaç m/s'dir?",
           "An electric scooter with its rider, of total mass {m} kg, starts from rest on a straight horizontal road. The graph of the power delivered by the motor against time is shown. Ignoring friction and air resistance, what is the scooter's speed at t = {t3} s, in m/s?",
@@ -132,6 +136,7 @@
         ),
       },
       { // 3: elektrikli kayık/tekne
+        figure: gucSekil({ ad: "boat", su: true }),
         text: T(
           "Yolcularıyla birlikte kütlesi {m} kg olan elektrikli bir tekne, durgun suda durgun hâlden harekete başlıyor. Motorun tekneye aktardığı gücün zamana bağlı grafiği şekildeki gibidir. Sürtünme ve su direnci önemsenmediğine göre teknenin t = {t3} s anındaki sürati kaç m/s'dir?",
           "An electric boat with its passengers, of total mass {m} kg, starts from rest on calm water. The graph of the power delivered by the motor against time is shown. Ignoring friction and water resistance, what is the boat's speed at t = {t3} s, in m/s?",
@@ -139,6 +144,7 @@
         ),
       },
       { // 4: robot araç
+        figure: gucSekil({ ad: "robot" }),
         text: T(
           "Yüküyle birlikte kütlesi {m} kg olan bir depo robotu, düz ve yatay bir zeminde durgun hâlden harekete başlıyor. Motorun robota aktardığı gücün zamana bağlı grafiği şekildeki gibidir. Sürtünme ve hava direnci önemsenmediğine göre robotun t = {t3} s anındaki sürati kaç m/s'dir?",
           "A warehouse robot with its load, of total mass {m} kg, starts from rest on a flat horizontal floor. The graph of the power delivered by the motor against time is shown. Ignoring friction and air resistance, what is the robot's speed at t = {t3} s, in m/s?",
@@ -146,6 +152,7 @@
         ),
       },
       { // 5: elektrikli tren modeli
+        figure: gucSekil({ ad: "train" }),
         text: T(
           "Kütlesi {m} kg olan bir elektrikli demiryolu modeli, düz ve yatay bir rayda durgun hâlden harekete başlıyor. Motorun trene aktardığı gücün zamana bağlı grafiği şekildeki gibidir. Sürtünme ve hava direnci önemsenmediğine göre trenin t = {t3} s anındaki sürati kaç m/s'dir?",
           "An electric model railway train of mass {m} kg starts from rest on a straight horizontal track. The graph of the power delivered by the motor against time is shown. Ignoring friction and air resistance, what is the train's speed at t = {t3} s, in m/s?",
@@ -165,6 +172,34 @@
   const H = [0.8, 1.8, 3.2, 5, 7.2];        // √(2gh) = 4, 6, 8, 10, 12 m/s
   const Lv = [4, 6, 8, 10, 12];
   const Mv = [1, 2, 3, 4, 5, 6];
+  // Kaydırak/rampa şekli: üç farklı yol, her birinde K, L, M. o = {mark: dot|ring|sled|cart|box, zem, su, kalin}
+  const kaydirakSekil = (o) => (v, f) => {
+    const s = f.svg(340, 222), base = 185, u = 120 / 7.2;
+    const mk = (cx, cy) => {
+      if (o.mark === "ring") return f.circle(cx, cy, 7) + f.circle(cx, cy, 3);
+      if (o.mark === "sled") return f.rect(cx - 8, cy - 5, 16, 7, "obj", 1) + f.path(`M${cx + 11},${cy + 1} Q${cx + 11},${cy + 5} ${cx + 6},${cy + 5} L${cx - 9},${cy + 5}`);
+      if (o.mark === "cart") return f.rect(cx - 8, cy - 6, 16, 8, "obj", 1) + f.circle(cx - 4, cy + 4, 2.5) + f.circle(cx + 4, cy + 4, 2.5);
+      if (o.mark === "box") return f.rect(cx - 7, cy - 7, 14, 14);
+      return f.circle(cx, cy, 6.5);
+    };
+    s.add(f.zemin(o.zem || "plain", 8, 332, base));
+    const tracks = [["K", 18, v.hK, v.mK, v.lK, 0], ["L", 123, v.hL, v.mL, v.lL, 1], ["M", 228, v.hM, v.mM, v.lM, 2]];
+    for (const [n, x0, h, m, l, kind] of tracks) {
+      const xs = x0 + 36, ys = base - h * u, Hh = base - ys, xe = x0 + 98;
+      const pts = kind === 0 ? [[xs, ys], [xe, base]] : kind === 1 ? [[xs, ys], [xs + 7, ys + 0.55 * Hh], [xs + 24, ys + 0.88 * Hh], [xe, base]]
+        : [[xs, ys], [xs + 22, ys + 0.12 * Hh], [xs + 36, ys + 0.6 * Hh], [xs + 52, ys + 0.8 * Hh], [xe, base]];
+      const draw = (p, cls) => (kind === 0 ? f.line(p[0][0], p[0][1], p[1][0], p[1][1], cls) : f.curve(p, cls));
+      s.add(
+        o.su ? draw(pts.map(([a, b]) => [a, b + 4]), "liq-edge") : "",
+        draw(pts, o.kalin ? "ln thick" : "track"), f.line(xs, ys, xs, base, "thin"),
+        f.dimV(x0 + 28, ys, base, ""),
+        f.text(x0 + 20, Math.min((ys + base) / 2, base - 16), f.n(h) + " m", { cls: "mut", a: "end", halo: true }),
+        mk(xs + 6, ys - 7), f.text(xs + 6, ys - 22, n + " (" + f.n(m) + " kg)", { halo: true }),
+        f.text(x0 + 67, base + 22, "ℓ = " + f.n(l) + " m", { cls: "mut" }),
+      );
+    }
+    return s;
+  };
   add({
     id: "fiz10-enerji-kaydirak-yargi", level: 2,
     vars: {
@@ -243,31 +278,12 @@
       "Objects K, L and M are released from rest at the tops of three differently shaped slides in a playground; friction on the slides is negligible. The masses of the objects, the heights of the release points above the ground and the lengths of the slides (ℓ) are shown in the figure; all three slides end at ground level (g = 10 m/s²). Ignoring air resistance,",
       "Auf einem Spielplatz werden die Körper K, L und M ohne Anfangsgeschwindigkeit oben auf drei unterschiedlich geformten Rutschen losgelassen; die Reibung auf den Rutschen ist vernachlässigbar. Die Massen der Körper, die Höhen der Startpunkte über dem Boden und die Längen der Rutschen (ℓ) sind in der Abbildung angegeben; alle drei Rutschen enden auf Bodenhöhe. Der Luftwiderstand wird vernachlässigt (g = 10 m/s²).",
     ),
-    figure: (v, f) => {
-      const s = f.svg(340, 222);
-      const base = 185, u = 120 / 7.2;
-      s.add(f.ground(8, 332, base));
-      const tracks = [["K", 18, v.hK, v.mK, v.lK, 0], ["L", 123, v.hL, v.mL, v.lL, 1], ["M", 228, v.hM, v.mM, v.lM, 2]];
-      for (const [n, x0, h, m, l, kind] of tracks) {
-        const xs = x0 + 36, ys = base - h * u, Hh = base - ys, xe = x0 + 98;
-        let tr;
-        if (kind === 0) tr = f.line(xs, ys, xe, base, "track");
-        else if (kind === 1) tr = f.curve([[xs, ys], [xs + 7, ys + 0.55 * Hh], [xs + 24, ys + 0.88 * Hh], [xe, base]], "track");
-        else tr = f.curve([[xs, ys], [xs + 22, ys + 0.12 * Hh], [xs + 36, ys + 0.6 * Hh], [xs + 52, ys + 0.8 * Hh], [xe, base]], "track");
-        s.add(
-          tr, f.line(xs, ys, xs, base, "thin"),
-          f.dimV(x0 + 28, ys, base, ""),
-          f.text(x0 + 20, Math.min((ys + base) / 2, base - 16), f.n(h) + " m", { cls: "mut", a: "end" }),
-          f.circle(xs + 6, ys - 7, 6.5), f.text(xs + 6, ys - 22, n + " (" + f.n(m) + " kg)"),
-          f.text(x0 + 67, base + 22, "ℓ = " + f.n(l) + " m", { cls: "mut" }),
-        );
-      }
-      return s;
-    },
+    figure: kaydirakSekil({ mark: "dot" }),
     // Kurgular: aynı model (sürtünmesiz kaydırakta enerji korunumu, v = √(2gh)); farklı ortam. Şekil ve yargılar ortak.
     scenarios: [
       {}, // 1: ana şablon
       { // 2: su parkı
+        figure: kaydirakSekil({ mark: "ring", su: true }),
         text: T(
           "Bir su parkındaki sürtünmesi önemsenmeyen ve biçimleri farklı üç kaydırağın tepesinden K, L ve M cisimleri ilk hızsız bırakılıyor. Cisimlerin kütleleri, bırakıldıkları noktaların yerden yükseklikleri ve kaydırakların uzunlukları (ℓ) şekilde verilmiştir; üç kaydırak da yer seviyesinde bitmektedir (g = 10 m/s²). Hava direnci önemsenmediğine göre,",
           "K, L and M are released from rest at the tops of three frictionless slides of different shapes in a water park. The masses, the heights from which they are released and the lengths (ℓ) of the slides are given in the figure; all three slides end at ground level (g = 10 m/s²). Ignoring air resistance,",
@@ -275,6 +291,7 @@
         ),
       },
       { // 3: kar kayağı
+        figure: kaydirakSekil({ mark: "sled", zem: "kar" }),
         text: T(
           "Bir kayak merkezindeki sürtünmesi önemsenmeyen ve biçimleri farklı üç kar yamacının tepesinden K, L ve M cisimleri ilk hızsız bırakılıyor. Cisimlerin kütleleri, bırakıldıkları noktaların yerden yükseklikleri ve yamaçların uzunlukları (ℓ) şekilde verilmiştir; üç yamaç da yer seviyesinde bitmektedir (g = 10 m/s²). Hava direnci önemsenmediğine göre,",
           "K, L and M are released from rest at the tops of three frictionless snow slopes of different shapes at a ski resort. The masses, the heights from which they are released and the lengths (ℓ) of the slopes are given in the figure; all three slopes end at ground level (g = 10 m/s²). Ignoring air resistance,",
@@ -282,6 +299,7 @@
         ),
       },
       { // 4: fen merkezi
+        figure: kaydirakSekil({ mark: "cart" }),
         text: T(
           "Bir bilim merkezindeki sürtünmesi önemsenmeyen ve biçimleri farklı üç deney rampasının tepesinden K, L ve M cisimleri ilk hızsız bırakılıyor. Cisimlerin kütleleri, bırakıldıkları noktaların yerden yükseklikleri ve rampaların uzunlukları (ℓ) şekilde verilmiştir; üç rampa da yer seviyesinde bitmektedir (g = 10 m/s²). Hava direnci önemsenmediğine göre,",
           "K, L and M are released from rest at the tops of three frictionless experimental ramps of different shapes in a science centre. The masses, the heights from which they are released and the lengths (ℓ) of the ramps are given in the figure; all three ramps end at ground level (g = 10 m/s²). Ignoring air resistance,",
@@ -289,6 +307,7 @@
         ),
       },
       { // 5: fabrika oluğu
+        figure: kaydirakSekil({ mark: "box", kalin: true }),
         text: T(
           "Bir fabrikadaki sürtünmesi önemsenmeyen ve biçimleri farklı üç yükleme oluğunun tepesinden K, L ve M paketleri ilk hızsız bırakılıyor. Paketlerin kütleleri, bırakıldıkları noktaların yerden yükseklikleri ve oluk uzunlukları (ℓ) şekilde verilmiştir; üç oluk da yer seviyesinde bitmektedir (g = 10 m/s²). Hava direnci önemsenmediğine göre,",
           "Packages K, L and M are released from rest at the tops of three frictionless loading chutes of different shapes in a factory. The masses, the heights from which they are released and the lengths (ℓ) of the chutes are given in the figure; all three chutes end at ground level (g = 10 m/s²). Ignoring air resistance,",
@@ -302,6 +321,23 @@
   // v² = v0² + 2gh: sürat atış yönüne ve kütleye bağlı değildir.
   // Hedeflenen yanılgılar: yalnız yüksekliğe, yalnız atış süratine, toplam enerjiye (kütleye) ya da
   // atış yönüne (aşağı > yatay > yukarı) göre sıralamak. where: bunların hiçbiri doğru sırayı vermesin.
+  // Atış tablosu şekli: üstte K, L, M nesneleri, altta tablo. o = {kind, zem, bina, dag, ad}
+  const atisSekil = (o) => (v, f) => {
+    const s = f.svg(340, 240), y = 56, D = (q) => (q === 1 ? "↑" : q === 2 ? "→" : "↓");
+    s.add(f.zemin(o.zem || "plain", 5, 335, y));
+    if (o.bina) s.add(f.rect(14, 8, 50, y - 8, "obj"), [1, 2, 3].map((i) => f.line(14, 8 + i * 12, 64, 8 + i * 12, "thin")).join(""));
+    if (o.dag) s.add(f.polyline([[5, y], [60, 20], [95, 36], [150, 10], [210, y]], "thin"));
+    ["K", "L", "M"].forEach((n, i) => s.add(f.nesne(o.kind, 120 + i * 70, y - 26, 26, 26, n)));
+    s.add(o.ad ? f.text(335, 12, f.t(o.ad), { cls: "mut", a: "end" }) : "");
+    s.add(f.table(5, 70, [156, 58, 58, 58], 32, [
+      [f.t(o.col || { tr: "Top", en: "Ball", de: "Ball" }), "K", "L", "M"],
+      [f.t({ tr: "Kütle (kg)", en: "Mass (kg)", de: "Masse (kg)" }), f.n(v.mK), f.n(v.mL), f.n(v.mM)],
+      [f.t({ tr: "Yükseklik (m)", en: "Height (m)", de: "Höhe (m)" }), f.n(v.hK), f.n(v.hL), f.n(v.hM)],
+      [f.t({ tr: "Atış sürati (m/s)", en: "Launch speed (m/s)", de: "Abwurfgeschw. (m/s)" }), f.n(v.uK), f.n(v.uL), f.n(v.uM)],
+      [f.t({ tr: "Atış yönü", en: "Direction", de: "Richtung" }), D(v.yK), D(v.yL), D(v.yM)],
+    ]));
+    return s;
+  };
   add({
     id: "fiz10-enerji-atis-yere-hiz-siralama", level: 3,
     vars: {
@@ -328,22 +364,12 @@
       "Balls K, L and M are thrown from different heights above the ground, with different speeds and in the directions given in the table. The table lists the masses of the balls, the launch heights, the launch speeds and the launch directions (↑ vertically up, → horizontal, ↓ vertically down). Ignoring air resistance, how are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> of the balls at the moment they hit the ground related? (g = 10 m/s²)",
       "Die Bälle K, L und M werden aus verschiedenen Höhen über dem Boden mit verschiedenen Geschwindigkeiten in die in der Tabelle angegebenen Richtungen geworfen. Die Tabelle enthält die Massen der Bälle, die Abwurfhöhen, die Abwurfgeschwindigkeiten und die Wurfrichtungen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten). Wie verhalten sich die Geschwindigkeiten v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub> beim Aufprall auf den Boden, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)",
     ),
-    figure: (v, f) => {
-      const s = f.svg(340, 178);
-      const D = (y) => (y === 1 ? "↑" : y === 2 ? "→" : "↓");
-      s.add(f.table(5, 8, [156, 58, 58, 58], 32, [
-        [f.t({ tr: "Top", en: "Ball", de: "Ball" }), "K", "L", "M"],
-        [f.t({ tr: "Kütle (kg)", en: "Mass (kg)", de: "Masse (kg)" }), f.n(v.mK), f.n(v.mL), f.n(v.mM)],
-        [f.t({ tr: "Yükseklik (m)", en: "Height (m)", de: "Höhe (m)" }), f.n(v.hK), f.n(v.hL), f.n(v.hM)],
-        [f.t({ tr: "Atış sürati (m/s)", en: "Launch speed (m/s)", de: "Abwurfgeschw. (m/s)" }), f.n(v.uK), f.n(v.uL), f.n(v.uM)],
-        [f.t({ tr: "Atış yönü", en: "Direction", de: "Richtung" }), D(v.yK), D(v.yL), D(v.yM)],
-      ]));
-      return s;
-    },
+    figure: atisSekil({ kind: "ball" }),
     // Kurgular: aynı model (E korunumu, v² = u² + 2gh; yön önemsiz); farklı nesne ve ortam. Tablo ortak.
     scenarios: [
       {}, // 1: ana şablon
       { // 2: balkondan atılan nesneler
+        figure: atisSekil({ kind: "block", bina: true, ad: { tr: "bina", en: "building", de: "Gebäude" }, col: { tr: "Cisim", en: "Object", de: "Körper" } }),
         text: T(
           "K, L ve M cisimleri bir binanın farklı katlarından, farklı süratlerle ve tablodaki yönlerde atılıyor. Cisimlerin kütleleri, atıldıkları yükseklikler, atış süratleri ve atış yönleri (↑ düşey yukarı, → yatay, ↓ düşey aşağı) tabloda verilmiştir. Hava direnci önemsenmediğine göre cisimlerin yere çarptıkları andaki süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
           "Objects K, L and M are thrown from different floors of a building, at different speeds and in the directions shown in the table. The masses, launch heights, launch speeds and launch directions (↑ vertically up, → horizontal, ↓ vertically down) are given in the table. Ignoring air resistance, how are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> with which the objects hit the ground related? (g = 10 m/s²)",
@@ -351,6 +377,7 @@
         ),
       },
       { // 3: spor atışları
+        figure: atisSekil({ kind: "shot", zem: "cimen", ad: { tr: "atletizm sahası", en: "athletics field", de: "Leichtathletikplatz" }, col: { tr: "Gülle", en: "Shot", de: "Kugel" } }),
         text: T(
           "K, L ve M gülleleri bir atletizm sahasında farklı yüksekliklerden, farklı süratlerle ve tablodaki yönlerde atılıyor. Güllelerin kütleleri, atıldıkları yükseklikler, atış süratleri ve atış yönleri (↑ düşey yukarı, → yatay, ↓ düşey aşağı) tabloda verilmiştir. Hava direnci önemsenmediğine göre güllelerin yere çarptıkları andaki süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
           "Shot puts K, L and M are thrown on an athletics field from different heights, at different speeds and in the directions shown in the table. The masses, launch heights, launch speeds and launch directions (↑ vertically up, → horizontal, ↓ vertically down) are given in the table. Ignoring air resistance, how are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> with which the shots hit the ground related? (g = 10 m/s²)",
@@ -358,6 +385,7 @@
         ),
       },
       { // 4: çocuklar parkı topları
+        figure: atisSekil({ kind: "ball", zem: "cimen", ad: { tr: "oyun parkı", en: "playground", de: "Spielplatz" } }),
         text: T(
           "K, L ve M topları bir oyun parkında farklı yüksekliklerden, farklı süratlerle ve tablodaki yönlerde atılıyor. Topların kütleleri, atıldıkları yükseklikler, atış süratleri ve atış yönleri (↑ düşey yukarı, → yatay, ↓ düşey aşağı) tabloda verilmiştir. Hava direnci önemsenmediğine göre topların yere çarptıkları andaki süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
           "Balls K, L and M are thrown in a playground from different heights, at different speeds and in the directions shown in the table. The masses, launch heights, launch speeds and launch directions (↑ vertically up, → horizontal, ↓ vertically down) are given in the table. Ignoring air resistance, how are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> with which the balls hit the ground related? (g = 10 m/s²)",
@@ -365,6 +393,7 @@
         ),
       },
       { // 5: dağ yamacı taşları
+        figure: atisSekil({ kind: "rock", dag: true, ad: { tr: "dağ yamacı", en: "mountain slope", de: "Berghang" }, col: { tr: "Taş", en: "Stone", de: "Stein" } }),
         text: T(
           "K, L ve M taşları bir dağ yamacının farklı noktalarından, farklı süratlerle ve tablodaki yönlerde atılıyor. Taşların kütleleri, atıldıkları yükseklikler (vadi tabanına göre), atış süratleri ve atış yönleri (↑ düşey yukarı, → yatay, ↓ düşey aşağı) tabloda verilmiştir. Hava direnci önemsenmediğine göre taşların yere çarptıkları andaki süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
           "Stones K, L and M are thrown from different points on a mountainside, at different speeds and in the directions shown in the table. The masses, launch heights (above the valley floor), launch speeds and launch directions (↑ vertically up, → horizontal, ↓ vertically down) are given in the table. Ignoring air resistance, how are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> with which the stones hit the ground related? (g = 10 m/s²)",

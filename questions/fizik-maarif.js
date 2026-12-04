@@ -574,6 +574,17 @@
   });
 
   // --- Enerji: kaykay rampası ---------------------------------------------------------------
+  // Kaykay/U rampa şekli: o = {zem: zemin türü, wood: ahşap rampa, ad: ortam adı}
+  const kaykaySekil = (o) => (v, f) => {
+    const s = f.svg(370, 165), base = 125, top = 25;
+    const pts = [[30, top], [80, base - 15], [160, base], [240, base - 15], [290, top]];
+    s.add(f.zemin(o.zem || "plain", 20, 300, base));
+    s.add(f.curve(pts, "track"), o.wood ? f.curve(pts.map(([a, b]) => [a, b + 5]), "track") + [60, 100, 140, 180, 220, 260].map((x) => f.line(x, base - 4, x, base + 1, "thin")).join("") : "");
+    s.add(f.dashed(20, top, 300, top), f.dimV(310, top, base, f.$("h") + " m", false));
+    s.add(f.nesne("skate", 24, top - 25, 26, 24, ""), f.text(58, top - 16, f.$("ad"), { a: "start", halo: true }),
+      o.ad ? f.text(20, base + 32, f.t(o.ad), { cls: "mut", a: "start" }) : "");
+    return s;
+  };
   QB.add({
     id: "maarif-enerji-kaykay",
     subject: "fizik",
@@ -592,14 +603,7 @@
       en: "{ad}, who has a mass of {m} kg, starts from rest on a skateboard at the top of a U-shaped ramp, {h} m above the bottom. (At first, ignore friction and air resistance; g = 10 m/s².)",
       de: "{ad} (Masse {m} kg) startet auf einem Skateboard aus der Ruhe am {h} m hohen Rand einer U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)",
     },
-    figure: (v, f) => {
-      const s = f.svg(370, 150);
-      const base = 125, top = 25;
-      s.add(f.curve([[30, top], [80, base - 15], [160, base], [240, base - 15], [290, top]], "track"));
-      s.add(f.line(20, base, 300, base, "thin"), f.dashed(20, top, 300, top), f.dimV(310, top, base, f.$("h") + " m", false));
-      s.add(f.circle(36, top - 6, 7, "obj"), f.text(52, top - 14, f.$("ad"), { a: "start" }));
-      return s;
-    },
+    figure: kaykaySekil({}),
     parts: [
       {
         kind: "number",
@@ -644,15 +648,19 @@
     scenarios: [
       {}, // 1: ana şablon
       { // 2: kaykay parkı
+        figure: kaykaySekil({ zem: "beton", ad: { tr: "kaykay parkı", en: "skate park", de: "Skatepark" } }),
         text: { tr: "Kütlesi {m} kg olan {ad}, bir kaykay parkında kaykayıyla U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a U-shaped ramp in a skatepark. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet in einem Skatepark auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
       },
       { // 3: okul bahçesi
+        figure: kaykaySekil({ zem: "cimen", ad: { tr: "okul bahçesi", en: "school yard", de: "Schulhof" } }),
         text: { tr: "Kütlesi {m} kg olan {ad}, okul bahçesinde kaykayıyla U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a U-shaped ramp in a schoolyard. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet auf einem Schulhof auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
       },
       { // 4: yaz kampı
+        figure: kaykaySekil({ wood: true, ad: { tr: "ahşap rampa", en: "wooden ramp", de: "Holzrampe" } }),
         text: { tr: "Kütlesi {m} kg olan {ad}, yaz kampında kaykayıyla ahşap U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a wooden U-shaped ramp at a summer camp. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet in einem Sommercamp auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer hölzernen U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
       },
       { // 5: gençlik merkezi
+        figure: kaykaySekil({ zem: "parke", ad: { tr: "spor alanı", en: "sports hall", de: "Sporthalle" } }),
         text: { tr: "Kütlesi {m} kg olan {ad}, gençlik merkezinin spor alanında kaykayıyla U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a U-shaped ramp in the sports area of a youth centre. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet auf dem Sportgelände eines Jugendzentrums auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
       },
     ],

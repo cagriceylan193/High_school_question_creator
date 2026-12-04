@@ -275,6 +275,11 @@
       case "marble": g = circle(cx, y + h / 2, Math.min(w, h) / 2) + path(`M${cx - 6},${y + h / 2 - 8} A9 9 0 0 1 ${cx + 2},${y + h / 2 - 10}`, "thin"); break;
       case "wood": g = rect(x, y, w, h) + line(x, y + h / 3, x + w, y + h / 3, "thin") + line(x, y + 2 * h / 3, x + w, y + 2 * h / 3, "thin"); break;
       case "rubber": g = rect(x, y, w, h, "obj", 8) + [1, 2, 3, 4].map((i) => line(x + i * w / 5, y + 3, x + i * w / 5 - 6, y + h - 3, "thin")).join(""); break;
+      case "shot": g = circle(cx, y + h / 2, Math.min(w, h) / 2) + circle(cx, y + h / 2, Math.min(w, h) / 2 - 4, "thin"); break;
+      case "rock": g = poly([[x, y + h], [x + w * 0.1, y + h * 0.35], [x + w * 0.4, y], [x + w * 0.75, y + h * 0.15], [x + w, y + h * 0.6], [x + w * 0.9, y + h]]); break;
+      case "shot": g = circle(cx, y + h / 2, Math.min(w, h) / 2) + circle(cx, y + h / 2, Math.min(w, h) / 2 - 4, "thin"); break;
+      case "rock": g = poly([[x, y + h], [x + w * 0.1, y + h * 0.35], [x + w * 0.4, y], [x + w * 0.75, y + h * 0.15], [x + w, y + h * 0.6], [x + w * 0.9, y + h]]); break;
+      case "skate": g = rect(x + 2, y + h - 7, w - 4, 3, "obj", 1) + circle(x + 6, y + h - 2, 2.2) + circle(x + w - 6, y + h - 2, 2.2) + circle(cx, y + 2, 2.5) + line(cx, y + 5, cx, y + h - 7) + line(cx - 4, y + 9, cx + 4, y + 9); break;
       case "crate": g = rect(x, y, w, h) + rect(x + 4, y + 4, w - 8, h - 8, "thin") + line(x + 4, y + 4, x + w - 4, y + h - 4, "thin") + line(x + w - 4, y + 4, x + 4, y + h - 4, "thin"); break;
       case "wardrobe": g = rect(x, y, w, h - 4) + line(cx, y + 3, cx, y + h - 7, "thin") + line(cx - 5, y + h * 0.45, cx - 5, y + h * 0.55) + line(cx + 5, y + h * 0.45, cx + 5, y + h * 0.55) + rect(x + 3, y + h - 4, 6, 4) + rect(x + w - 9, y + h - 4, 6, 4); break;
       case "suitcase": g = rect(x, y + 6, w, h - 10, "obj", 5) + path(`M${cx - 8},${y + 6} L${cx - 8},${y + 1} L${cx + 8},${y + 1} L${cx + 8},${y + 6}`) + rect(x + 6, y + h - 4, 7, 4) + rect(x + w - 13, y + h - 4, 7, 4) + line(x + w, y + h / 2 - 2, x + w + 6, y + h / 2 - 2); break;
@@ -312,19 +317,8 @@
       line(cx, sh, cx + dir * h * 0.35, yb - h * 0.68) + line(cx, sh + 3, cx - dir * h * 0.12, yb - h * 0.5);
   }
 
-  // ---- Kurgu simgeleri: kalıbın kurgusundaki nesneyi gösteren küçük çizim + etiket şeridi ----
-  // simge(ad, cx, cy): cx,cy simge merkezi (yaklaşık 40×26 kutu). withIcon(svg, ad, lang): şeklin altına şerit ekler.
-  const ICON_LABEL = {
-    sled: ["Kızak", "Sled", "Schlitten"], cart: ["Araba", "Cart", "Wagen"], wagon: ["Vagon", "Wagon", "Waggon"],
-    car: ["Otomobil", "Car", "Auto"], ball: ["Top", "Ball", "Ball"], puck: ["Disk", "Puck", "Puck"],
-    skate: ["Kaykay", "Skateboard", "Skateboard"], crate: ["Kasa / koli", "Crate / box", "Kiste / Paket"],
-    person: ["Kişi", "Person", "Person"], bucket: ["Kova", "Bucket", "Eimer"], plank: ["Tahta / çubuk", "Plank / rod", "Brett / Stab"],
-    boat: ["Tekne", "Boat", "Boot"], train: ["Tren", "Train", "Zug"], robot: ["Robot araç", "Robot vehicle", "Roboter"],
-    scooter: ["Scooter", "Scooter", "Roller"], stone: ["Curling taşı", "Curling stone", "Curlingstein"], cup: ["Kek kalıpları", "Cake cases", "Förmchen"],
-    block: ["Takoz ve mermi", "Block and bullet", "Klotz und Geschoss"], rifle: ["Tüfek", "Rifle", "Gewehr"], clay: ["Kil topu", "Clay ball", "Tonkugel"],
-    rock: ["Taş / kaya", "Stone / rock", "Stein / Fels"], lift: ["Asansör", "Lift", "Aufzug"], bike: ["Bisiklet", "Bicycle", "Fahrrad"],
-    body: ["Cisim", "Object", "Körper"], track: ["Ray / pist", "Track", "Bahn"], plate: ["Levha", "Plate", "Platte"],
-  };
+  // ---- Nesne simgeleri: şekil içinde küçük/büyütülmüş nesne çizimi (şerit yok) ----
+  // simge(ad, cx, cy): cx,cy simge merkezi (yaklaşık 40×26 kutu); simgeBuyuk ölçekler.
   function simgeBuyuk(ad, cx, cy, k = 1.5) { return `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${simge(ad, cx, cy)}</g>`; }
   function simge(ad, cx, cy) {
     const x = cx - 20, y = cy - 13, W = (cx0, cy0, rr) => circle(cx0, cy0, rr, "obj");
@@ -357,37 +351,9 @@
       default: return "";
     }
   }
-  function withIcon(svg, ad, lang) {
-    const m = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
-    if (!m || !ICON_LABEL[ad]) return svg;
-    const W = +m[1], H = +m[2], S = 36, li = lang === "en" ? 1 : lang === "de" ? 2 : 0;
-    const strip = line(10, H + 4, W - 10, H + 4, "thin") + simge(ad, 34, H + 4 + S / 2 + 2) + text(62, H + 4 + S / 2 + 2, ICON_LABEL[ad][li], { a: "start", cls: "mut" });
-    return svg.replace(/viewBox="0 0 [\d.]+ [\d.]+"/, `viewBox="0 0 ${W} ${H + S + 6}"`).replace(/height="[\d.]+"/, `height="${H + S + 6}"`).replace(/<\/svg>$/, strip + "</svg>");
-  }
 
   root.QB_FIG = {
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
-    simge, withIcon, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
-    simgeOf: {
-      "fiz-kuvvet-iki-blok": ["crate","","","crate","robot"],
-      "fiz-kuvvet-surtunme": ["crate","crate","sled","crate","crate"],
-      "fiz-kuvvet-yargi": ["crate","","robot","","plank"],
-      "maarif-kuvvet-surtunme-deneyi": ["crate","crate","crate","crate","crate"],
-      "fiz11-surtunme-acili-cekme": ["crate","crate","","sled","crate"],
-      "fiz11-ip-gerilme-surtunmeli": ["crate","crate","sled","wagon","crate"],
-      "yazili-limit-hiz-deney": ["cup","cup","cup","cup","cup"],
-      "fiz11-itme-ft-grafik-son-hiz": ["body","cart","sled","robot","puck"],
-      "fiz11-momentum-durma-suresi-siralama": ["body","sled","cart","stone","wagon"],
-      "yazili-momentum-balistik-sarkac": ["block","block","block","block","block"],
-      "fiz12-momentum-pt-grafik-net-kuvvet": ["body","car","person","train","bike"],
-      "fiz12-itme-sekme-yapisma-siralama": ["ball","ball","ball","ball","ball"],
-      "fiz12-tork-delikli-levha-kutle-merkezi": ["plate","plate","plate","plate","plate"],
-      "fiz10-guc-zaman-grafik-hiz": ["car","scooter","boat","robot","train"],
-      "fiz10-enerji-kaydirak-yargi": ["body","body","body","body","body"],
-      "fiz10-enerji-atis-yere-hiz-siralama": ["ball","body","ball","ball","rock"],
-      "fiz-enerji-ray-siralama": ["body","wagon","ball","skate","sled"],
-      "maarif-enerji-kaykay": ["skate","skate","skate","skate","skate"],
-      "fiz10-is-fx-grafik": ["crate","sled","cart","wagon","cart"],
-    },
+    simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
