@@ -22,6 +22,20 @@
   };
 
   // ---------- 1) F–t grafiğinden son sürat (pozitif yamuk + negatif dikdörtgen alan) ----------
+  // İtme–zaman grafiği şekli: üstte kurgunun nesnesi (v0 ile doğuya), altta F–t grafiği. o = {kind, surf}
+  const itmeSekil = (o) => (v, f) => {
+    const s = f.svg(340, 285), y = 54, h = 34, w = 52, x = 30;
+    s.add(f.zemin(o.surf, 10, 330, y), f.nesne(o.kind, x, y - h, w, h, f.$("m") + " kg"), f.arrow(x + w + 6, y - h / 2, x + w + 50, y - h / 2, "acc"),
+      f.text(x + w + 56, y - h / 2, "v_0 = " + f.$("v0") + " m/s", { a: "start", halo: true }));
+    s.add(f.graph({
+      x: 60, y: 100, w: 215, h: 150, xmax: v.t4 + 1, ymin: -v.F2 - 10, ymax: v.F1 + 10,
+      xticks: [v.t1, v.t2, v.t3, v.t4], yticks: [v.F1, -v.F2],
+      fx: (t) => f.n(t), fy: (q) => f.n(q),
+      xLabel: f.t({ tr: "t (s)", en: "t (s)", de: "t (s)" }), yLabel: "F (N)",
+      pts: [[0, 0], [v.t1, v.F1], [v.t2, v.F1], [v.t3, 0], [v.t3, -v.F2], [v.t4, -v.F2], [v.t4, 0]],
+    }));
+    return s;
+  };
   add({
     id: "fiz11-itme-ft-grafik-son-hiz", level: 2,
     vars: {
@@ -50,17 +64,57 @@
       "An object of mass {m} kg moves east at {v0} m/s on a frictionless horizontal surface. From t = 0 on, a horizontal force F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the object at t = {t4} s, in m/s?",
       "Ein Körper der Masse {m} kg bewegt sich auf einer reibungsfreien waagerechten Ebene mit {v0} m/s nach Osten. Ab t = 0 wirkt auf ihn eine waagerechte Kraft F in Ost-West-Richtung. Das Kraft-Zeit-Diagramm ist abgebildet; positive Werte zeigen nach Osten. Wie schnell ist der Körper zum Zeitpunkt t = {t4} s in m/s?",
     ),
-    figure: (v, f) => {
-      const s = f.svg(340, 230);
-      s.add(f.graph({
-        x: 60, y: 30, w: 215, h: 165, xmax: v.t4 + 1, ymin: -v.F2 - 10, ymax: v.F1 + 10,
-        xticks: [v.t1, v.t2, v.t3, v.t4], yticks: [v.F1, -v.F2],
-        fx: (x) => f.n(x), fy: (y) => f.n(y),
-        xLabel: f.t({ tr: "t (s)", en: "t (s)", de: "t (s)" }), yLabel: "F (N)",
-        pts: [[0, 0], [v.t1, v.F1], [v.t2, v.F1], [v.t3, 0], [v.t3, -v.F2], [v.t4, -v.F2], [v.t4, 0]],
-      }));
-      return s;
+    figure: itmeSekil({ kind: "block", surf: "plain" }),
+    // Kurgular: aynı model (F–t grafiğinden itme, Δp = I, v = v₀ + I/m); farklı nesneler.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(340, 230);
+        s.add(f.graph({
+          x: 60, y: 30, w: 215, h: 165, xmax: v.t4 + 1, ymin: -v.F2 - 10, ymax: v.F1 + 10,
+          xticks: [v.t1, v.t2, v.t3, v.t4], yticks: [v.F1, -v.F2],
+          fx: (x) => f.n(x), fy: (y) => f.n(y),
+          xLabel: f.t({ tr: "t (s)", en: "t (s)", de: "t (s)" }), yLabel: "F (N)",
+          pts: [[0, 0], [v.t1, v.F1], [v.t2, v.F1], [v.t3, 0], [v.t3, -v.F2], [v.t4, -v.F2], [v.t4, 0]],
+        }));
+        return s;
+      },
     },
+    scenarios: [
+      {}, // 1: yatay düzlemde cisim (ana şablon)
+      { // 2: hava rayı arabası
+        figure: itmeSekil({ kind: "cart", surf: "plain" }),
+        text: T(
+          "Sürtünmesiz yatay hava rayında {v0} m/s süratle doğu yönünde giden {m} kg kütleli bir arabaya, t = 0 anından başlayarak doğu–batı doğrultusunda yatay bir F kuvveti uygulanıyor. Kuvvetin zamana bağlı grafiği şekildeki gibidir; pozitif değerler doğu yönünü gösterir. Buna göre arabanın t = {t4} s anındaki sürati kaç m/s'dir?",
+          "A cart of mass {m} kg moves east at {v0} m/s on a frictionless horizontal air track. From t = 0 on, a horizontal force F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the cart at t = {t4} s, in m/s?",
+          "Ein Wagen der Masse {m} kg bewegt sich auf einer reibungsfreien waagerechten Luftkissenbahn mit {v0} m/s nach Osten. Ab t = 0 wirkt auf ihn eine waagerechte Kraft F in Ost-West-Richtung. Das Kraft-Zeit-Diagramm ist abgebildet; positive Werte zeigen nach Osten. Wie schnell ist der Wagen zum Zeitpunkt t = {t4} s in m/s?",
+        ),
+      },
+      { // 3: buzda kızak
+        figure: itmeSekil({ kind: "sled", surf: "buz" }),
+        text: T(
+          "Sürtünmesiz yatay buzda {v0} m/s süratle doğu yönünde kayan {m} kg kütleli bir kızağa, t = 0 anından başlayarak doğu–batı doğrultusunda yatay bir F kuvveti uygulanıyor. Kuvvetin zamana bağlı grafiği şekildeki gibidir; pozitif değerler doğu yönünü gösterir. Buna göre kızağın t = {t4} s anındaki sürati kaç m/s'dir?",
+          "A sled of mass {m} kg slides east at {v0} m/s on frictionless horizontal ice. From t = 0 on, a horizontal force F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the sled at t = {t4} s, in m/s?",
+          "Ein Schlitten der Masse {m} kg gleitet auf reibungsfreiem waagerechtem Eis mit {v0} m/s nach Osten. Ab t = 0 wirkt auf ihn eine waagerechte Kraft F in Ost-West-Richtung. Das Kraft-Zeit-Diagramm ist abgebildet; positive Werte zeigen nach Osten. Wie schnell ist der Schlitten zum Zeitpunkt t = {t4} s in m/s?",
+        ),
+      },
+      { // 4: uzay aracı (sürtünmesiz ortam), kuvvet sensörü
+        figure: itmeSekil({ kind: "robot", surf: "plain" }),
+        text: T(
+          "Sürtünmesiz sayılan yatay bir düzlemde {v0} m/s süratle doğu yönünde ilerleyen {m} kg kütleli bir robot araca, t = 0 anından başlayarak doğu–batı doğrultusunda yatay bir F itki kuvveti uygulanıyor. Kuvvetin zamana bağlı grafiği şekildeki gibidir; pozitif değerler doğu yönünü gösterir. Buna göre robotun t = {t4} s anındaki sürati kaç m/s'dir?",
+          "A robot vehicle of mass {m} kg moves east at {v0} m/s on a horizontal surface, taken as frictionless. From t = 0 on, a horizontal thrust F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the robot at t = {t4} s, in m/s?",
+          "Ein Roboterfahrzeug der Masse {m} kg fährt auf einer als reibungsfrei angenommenen waagerechten Ebene mit {v0} m/s nach Osten. Ab t = 0 wirkt auf es ein waagerechter Schub F in Ost-West-Richtung. Das Kraft-Zeit-Diagramm ist abgebildet; positive Werte zeigen nach Osten. Wie schnell ist das Robotfahrzeug zum Zeitpunkt t = {t4} s in m/s?",
+        ),
+      },
+      { // 5: hokey diski
+        figure: itmeSekil({ kind: "puck", surf: "buz" }),
+        text: T(
+          "Sürtünmesiz buz pistinde {v0} m/s süratle doğu yönünde kayan {m} kg kütleli bir diske, t = 0 anından başlayarak doğu–batı doğrultusunda yatay bir F kuvveti uygulanıyor. Kuvvetin zamana bağlı grafiği şekildeki gibidir; pozitif değerler doğu yönünü gösterir. Buna göre diskin t = {t4} s anındaki sürati kaç m/s'dir?",
+          "A puck of mass {m} kg slides east at {v0} m/s on a frictionless ice rink. From t = 0 on, a horizontal force F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the puck at t = {t4} s, in m/s?",
+          "Ein Puck der Masse {m} kg gleitet auf einer reibungsfreien Eisfläche mit {v0} m/s nach Osten. Ab t = 0 wirkt auf ihn eine waagerechte Kraft F in Ost-West-Richtung. Das Kraft-Zeit-Diagramm ist abgebildet; positive Werte zeigen nach Osten. Wie schnell ist der Puck zum Zeitpunkt t = {t4} s in m/s?",
+        ),
+      },
+    ],
   });
 
   // ---------- 2) Kafa kafaya kenetlenme: kaybolan kinetik enerji (çok adımlı) ----------
@@ -88,12 +142,44 @@
       "Two skaters gliding towards each other along the same line on an ice rink collide, hold on to each other and move on together. Before the collision skater K ({m1} kg) moves east at {v1} m/s and skater L ({m2} kg) moves west at {v2} m/s. How many joules of the skaters' total kinetic energy are converted into other forms (heat, sound, deformation) in the collision? (Friction with the ice is negligible.)",
       "Zwei Eisläufer gleiten auf derselben Geraden aufeinander zu, stoßen zusammen, halten sich aneinander fest und bewegen sich gemeinsam weiter. Vor dem Stoß fährt Läufer K ({m1} kg) mit {v1} m/s nach Osten und Läufer L ({m2} kg) mit {v2} m/s nach Westen. Wie viele Joule der gesamten kinetischen Energie werden beim Stoß in andere Energieformen (Wärme, Schall, Verformung) umgewandelt? (Reibung mit dem Eis ist vernachlässigbar.)",
     ),
+    // Kurgular: aynı model (kenetlenen cisimlerde ΔE = E₀ − E_son, zıt yönlü momentum); farklı nesneler.
+    scenarios: [
+      {}, // 1: patenciler (ana şablon)
+      { // 2: bumper arabaları
+        text: T(
+          "Eğlence parkındaki düz bir pistte aynı doğru üzerinde birbirine doğru giden iki araç çarpışınca kenetleniyor ve birlikte hareket ediyor. Çarpışmadan önce {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle batıya gitmektedir. Buna göre çarpışmada araçların toplam kinetik enerjisinin kaç J'lük kısmı başka enerji türlerine (ısı, ses, şekil değiştirme) dönüşür? (Pistle sürtünme önemsizdir.)",
+          "On a straight amusement-park track, two cars moving toward each other on the same line lock together on colliding and move as one. Before the collision, car K ({m1} kg) travels east at {v1} m/s and car L ({m2} kg) travels west at {v2} m/s. How many joules of the cars' total kinetic energy are converted into other forms (heat, sound, deformation)? (Ignore friction with the track.)",
+          "Auf einer geraden Vergnügungspark-Bahn fahren zwei Wagen auf derselben Geraden aufeinander zu, verhaken sich beim Zusammenstoß und bewegen sich gemeinsam weiter. Vor dem Stoß fährt der Wagen K ({m1} kg) mit {v1} m/s nach Osten und der Wagen L ({m2} kg) mit {v2} m/s nach Westen. Wie viel Joule der gesamten kinetischen Energie der Wagen werden in andere Energieformen (Wärme, Schall, Verformung) umgewandelt? (Reibung mit der Bahn vernachlässigen.)",
+        ),
+      },
+      { // 3: hava rayı
+        text: T(
+          "Sürtünmesiz bir hava rayında aynı doğru üzerinde birbirine doğru giden iki araba çarpışınca tutunuyor ve birlikte hareket ediyor. Çarpışmadan önce {m1} kg kütleli K arabası {v1} m/s süratle doğuya, {m2} kg kütleli L arabası {v2} m/s süratle batıya gitmektedir. Buna göre çarpışmada arabaların toplam kinetik enerjisinin kaç J'lük kısmı başka enerji türlerine (ısı, ses, şekil değiştirme) dönüşür?",
+          "On a frictionless air track, two carts moving toward each other on the same line stick together on colliding and move as one. Before the collision, cart K ({m1} kg) travels east at {v1} m/s and cart L ({m2} kg) travels west at {v2} m/s. How many joules of the carts' total kinetic energy are converted into other forms (heat, sound, deformation)?",
+          "Auf einer reibungsfreien Luftkissenbahn fahren zwei Wagen auf derselben Geraden aufeinander zu, bleiben beim Zusammenstoß aneinander haften und bewegen sich gemeinsam weiter. Vor dem Stoß fährt der Wagen K ({m1} kg) mit {v1} m/s nach Osten und der Wagen L ({m2} kg) mit {v2} m/s nach Westen. Wie viel Joule der gesamten kinetischen Energie der Wagen werden in andere Energieformen (Wärme, Schall, Verformung) umgewandelt?",
+        ),
+      },
+      { // 4: kil toplar
+        text: T(
+          "Sürtünmesiz yatay bir tezgâhta aynı doğru üzerinde birbirine doğru yuvarlanan iki kil topu çarpışınca birbirine yapışıyor ve birlikte hareket ediyor. Çarpışmadan önce {m1} kg kütleli K topu {v1} m/s süratle doğuya, {m2} kg kütleli L topu {v2} m/s süratle batıya gitmektedir. Buna göre çarpışmada topların toplam kinetik enerjisinin kaç J'lük kısmı başka enerji türlerine (ısı, ses, şekil değiştirme) dönüşür?",
+          "On a frictionless horizontal bench, two clay balls rolling toward each other on the same line stick together on colliding and move as one. Before the collision, ball K ({m1} kg) travels east at {v1} m/s and ball L ({m2} kg) travels west at {v2} m/s. How many joules of the balls' total kinetic energy are converted into other forms (heat, sound, deformation)?",
+          "Auf einer reibungsfreien waagerechten Werkbank rollen zwei Tonkugeln auf derselben Geraden aufeinander zu, bleiben beim Zusammenstoß aneinander haften und bewegen sich gemeinsam weiter. Vor dem Stoß rollt die Kugel K ({m1} kg) mit {v1} m/s nach Osten und die Kugel L ({m2} kg) mit {v2} m/s nach Westen. Wie viel Joule der gesamten kinetischen Energie der Kugeln werden in andere Energieformen (Wärme, Schall, Verformung) umgewandelt?",
+        ),
+      },
+      { // 5: kızaklar
+        text: T(
+          "Donmuş bir gölde aynı doğru üzerinde birbirine doğru kayan iki kızak çarpışınca kenetleniyor ve birlikte hareket ediyor. Çarpışmadan önce {m1} kg kütleli K kızağı {v1} m/s süratle doğuya, {m2} kg kütleli L kızağı {v2} m/s süratle batıya gitmektedir. Buna göre çarpışmada kızakların toplam kinetik enerjisinin kaç J'lük kısmı başka enerji türlerine (ısı, ses, şekil değiştirme) dönüşür? (Buzla sürtünme önemsizdir.)",
+          "On a frozen lake, two sleds sliding toward each other on the same line lock together on colliding and move as one. Before the collision, sled K ({m1} kg) travels east at {v1} m/s and sled L ({m2} kg) travels west at {v2} m/s. How many joules of the sleds' total kinetic energy are converted into other forms (heat, sound, deformation)? (Ignore friction with the ice.)",
+          "Auf einem zugefrorenen See gleiten zwei Schlitten auf derselben Geraden aufeinander zu, verhaken sich beim Zusammenstoß und bewegen sich gemeinsam weiter. Vor dem Stoß fährt der Schlitten K ({m1} kg) mit {v1} m/s nach Osten und der Schlitten L ({m2} kg) mit {v2} m/s nach Westen. Wie viel Joule der gesamten kinetischen Energie der Schlitten werden in andere Energieformen (Wärme, Schall, Verformung) umgewandelt? (Reibung mit dem Eis vernachlässigen.)",
+        ),
+      },
+    ],
   });
 
   // ---------- 3) Dik açılı kenetlenme (iki boyut): yargılar ----------
   // Maarif: _maarif.js'te FİZ.12.1.4 "Momentumun korunumunu veriye dayalı tahmin edebilme" boyut sınırı koymuyor (resmî PDF bu oturumda açılamadı) → _mufredat 12 bırakıldı.
   // (m1, v1, m2, v2) birlikte seçilir: momentumlar dik; ortak sürat V = √(p1² + p2²) / (m1 + m2) yarım tam sayı.
-  const CRASH = [
+  const CRASH_ALL = [
     [800, 9, 1200, 8], [800, 7, 1200, 16], [800, 16, 1200, 8], [800, 18, 1600, 12], [800, 20, 1200, 10],
     [800, 9, 1600, 6], [800, 18, 2400, 8], [1000, 9, 1500, 8], [1000, 12, 1500, 6], [1000, 18, 1500, 16],
     [1000, 8, 1600, 12], [1000, 10, 1600, 15], [1000, 15, 2000, 18], [1000, 18, 2000, 12], [1200, 8, 800, 16],
@@ -101,27 +187,87 @@
     [1500, 8, 1000, 9], [1500, 16, 1000, 18], [1600, 12, 800, 18], [2000, 12, 1000, 18], [1600, 15, 1000, 10],
     [1000, 24, 2000, 9], [1200, 5, 1200, 12], [1600, 12, 1600, 5], [2400, 6, 800, 24], [1000, 10, 1000, 24],
   ];
-  const col = (k) => `pick(q, ${CRASH.map((r) => r[k]).join(", ")})`;
+  // Kurgunun nesnesine uygun sayılar: otomobil 1000–2000 kg; diğer kurgular kendi tablosunu kullanır.
+  const CRASH = CRASH_ALL.filter((r) => r[0] >= 1000 && r[2] >= 1000 && r[0] <= 2000 && r[2] <= 2000);
+  const crashTable = (ms, vs, n = 30) => {
+    const all = [];
+    for (const m1 of ms) for (const v1 of vs) for (const m2 of ms) for (const v2 of vs) if (Math.abs(m1 * v1 - m2 * v2) > 1e-9) all.push([m1, v1, m2, v2]);
+    return Array.from({ length: n }, (_, i) => all[Math.floor((i * all.length) / n)]);
+  };
+  const TRUCK = crashTable([8000, 10000, 12000, 15000, 20000], [3, 4, 5, 6, 8]);   // liman kamyonları
+  const BUMPER = crashTable([150, 180, 200, 250, 300], [1, 2, 3]);                  // sürücülü tampon arabaları
+  const LOT = crashTable([1000, 1200, 1500, 1600, 2000], [2, 3, 4, 5, 6]);          // otopark hızları
+  const AIR = crashTable([0.2, 0.3, 0.4, 0.5], [0.2, 0.3, 0.4, 0.5, 0.6]);          // hava masası kızakları
+  const col = (rows, k) => `pick(q, ${rows.map((r) => r[k]).join(", ")})`;
+  const crashVars = (rows) => ({
+    q: { min: 1, max: rows.length },
+    m1: col(rows, 0), v1: col(rows, 1), m2: col(rows, 2), v2: col(rows, 3),
+    p1: "m1 * v1", p2: "m2 * v2",
+    V: "sqrt(p1 * p1 + p2 * p2) / (m1 + m2)",
+    Vw: "(p1 + p2) / (m1 + m2)",          // momentumlar skaler toplandı (yanılgı)
+    s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] }, s4: { values: [0, 1] },
+    t1: "s1",
+    t2: "if(s2, p2 > p1, p2 < p1)",
+    vX: "if(s3, v1, v2)",
+    t3: "if(s4, V < vX, V > vX)",
+  });
+  const crashWhere = ["abs(p1 - p2) > 0.0001", "abs(V - v1) > 0.01", "abs(V - v2) > 0.01", "abs(V - round(Vw * 10) / 10) > 0.01", "t1 + t2 + t3 >= 1"];
+  // Dik çarpışma şekli (kuşbakışı): kurgunun araç türü ve zemini. o: {arac: car|truck|bumper|trolley, yuzey: kavsak|liman|buz|otopark|hava, ad}
+  const aracTop = (f, k, cx, cy, dir, L = 44, W = 26) => {
+    const x = cx - L / 2, y = cy - W / 2; let g;
+    if (k === "truck") g = f.rect(x, y, L * 0.64, W, "obj", 2) + f.rect(x + L * 0.68, y + 3, L * 0.32, W - 6, "obj", 3) + f.line(x + L * 0.82, y + 3, x + L * 0.82, y + W - 3, "thin");
+    else if (k === "bumper") g = f.rect(x, y, L, W, "obj", 12) + f.poly([[x + L, cy - 5], [x + L + 5, cy], [x + L, cy + 5]]);
+    else if (k === "trolley") g = f.rect(x + 4, y + 2, L - 8, W - 4, "obj", 8) + f.circle(cx, cy, 4, "thin") + f.line(x + L - 4, cy, x + L + 4, cy);
+    else g = f.rect(x, y, L, W, "obj", 6) + f.poly([[x + L * 0.62, y + 2], [x + L * 0.82, y + 4], [x + L * 0.82, y + W - 4], [x + L * 0.62, y + W - 2]], "thin");
+    return `<g transform="rotate(${dir === "N" ? -90 : 0} ${cx} ${cy})">${g}</g>`;
+  };
+  const carpismaSekil = (o) => (v, f) => {
+    const s = f.svg(330, 200);
+    const ox = 200, oy = 95, ad = f.t(o.ad);
+    const east = f.t({ tr: "doğu", en: "east", de: "Osten" }), north = f.t({ tr: "kuzey", en: "north", de: "Norden" });
+    let z = "", cap = null;
+    if (o.yuzey === "kavsak") z = [[55, oy - 18, ox - 22, oy - 18], [ox + 22, oy - 18, 310, oy - 18], [55, oy + 18, ox - 22, oy + 18], [ox + 22, oy + 18, 310, oy + 18],
+      [ox - 22, 56, ox - 22, oy - 18], [ox - 22, oy + 18, ox - 22, 196], [ox + 22, 56, ox + 22, oy - 18], [ox + 22, oy + 18, ox + 22, 196]].map((l) => f.line(...l, "thin")).join("");
+    else if (o.yuzey === "liman") {
+      z = f.rect(112, 4, 200, 16, "liq") + f.line(112, 20, 312, 20, "liq-edge");
+      for (const [x, y, w, h] of [[124, 28, 52, 28], [226, 28, 76, 28], [104, 122, 72, 68]]) {
+        z += f.rect(x, y, w, h, "liq2");
+        for (let i = 1; i < Math.floor(w / 18); i++) z += f.line(x + i * 18, y, x + i * 18, y + h, "thin");
+      }
+      cap = [306, 12, "end"];
+    } else if (o.yuzey === "buz") { z = f.rect(52, 52, 262, 144, "liq", 30) + f.rect(52, 52, 262, 144, "liq-edge", 30); cap = [306, 66, "end"]; }
+    else if (o.yuzey === "otopark") {
+      for (const [x, y, w, h] of [[226, 24, 76, 28], [104, 124, 72, 64], [126, 24, 50, 28]]) {
+        for (let i = 0; i <= Math.floor(w / 14); i++) z += f.line(x + i * 14, y, x + i * 14, y + h, "thin");
+      }
+      cap = [306, 80, "end"];
+    } else if (o.yuzey === "hava") {
+      z = f.rect(52, 52, 262, 144, "obj", 4);
+      for (let x = 72; x < 310; x += 30) for (const y of [70, 122, 176]) if (!(y === 70 && x < 190) && !(y === 176 && x > 200 && x < 290) && !(y === 70 && x > 280)) z += f.circle(x, y, 1, "thin");
+      cap = [306, 66, "end"];
+    }
+    s.add(
+      z,
+      f.arrow(10, 40, 50, 40, "thin", 7), f.text(56, 40, east, { cls: "mut", a: "start" }),
+      f.arrow(10, 40, 10, 8, "thin", 7), f.text(16, 10, north, { cls: "mut", a: "start" }),
+      f.dashed(60, oy, 300, oy), f.dashed(ox, 56, ox, 190),
+      aracTop(f, o.arac, 90, oy, "E"), f.text(o.arac === "car" || o.arac === "truck" ? 82 : 90, oy, "K", { halo: true }), f.arrow(116, oy, 170, oy, "acc"),
+      f.text(66, oy - 28, f.$("m1") + " kg, " + f.$("v1") + " m/s", { a: "start", halo: true }),
+      aracTop(f, o.arac, ox, 170, "N"), f.text(ox, o.arac === "car" || o.arac === "truck" ? 178 : 170, "L", { halo: true }), f.arrow(ox, 144, ox, 112, "acc"),
+      f.text(ox + 30, 165, f.$("m2") + " kg", { a: "start", halo: true }), f.text(ox + 30, 183, f.$("v2") + " m/s", { a: "start", halo: true }),
+      f.dot(ox, oy, 3.5), ad && cap ? f.text(cap[0], cap[1], ad, { cls: "mut", a: cap[2], halo: true }) : "",
+    );
+    return s;
+  };
   add({
     id: "fiz11-momentum-dik-carpisma-yargi", level: 3,
-    vars: {
-      q: { min: 1, max: CRASH.length },
-      m1: col(0), v1: col(1), m2: col(2), v2: col(3),
-      p1: "m1 * v1", p2: "m2 * v2",
-      V: "sqrt(p1 * p1 + p2 * p2) / (m1 + m2)",
-      Vw: "(p1 + p2) / (m1 + m2)",          // momentumlar skaler toplandı (yanılgı)
-      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] }, s4: { values: [0, 1] },
-      t1: "s1",
-      t2: "if(s2, p2 > p1, p2 < p1)",
-      vX: "if(s3, v1, v2)",
-      t3: "if(s4, V < vX, V > vX)",
-    },
-    where: ["p1 != p2", "abs(V - v1) > 0.01", "abs(V - v2) > 0.01", "t1 + t2 + t3 >= 1"],
+    vars: crashVars(CRASH),
+    where: crashWhere,
     statements: [
       {
-        text: T("Çarpışmadan hemen sonra araçların ortak sürati {if:s1|{V}|{=Vw:1}} m/s olur.",
-          "Right after the collision the common speed of the cars is {if:s1|{V}|{=Vw:1}} m/s.",
-          "Direkt nach dem Stoß beträgt die gemeinsame Geschwindigkeit der Autos {if:s1|{V}|{=Vw:1}} m/s."),
+        text: T("Çarpışmadan hemen sonra araçların ortak sürati {if:s1|{=V:2}|{=Vw:1}} m/s olur.",
+          "Right after the collision the common speed of the cars is {if:s1|{=V:2}|{=Vw:1}} m/s.",
+          "Direkt nach dem Stoß beträgt die gemeinsame Geschwindigkeit der Autos {if:s1|{=V:2}|{=Vw:1}} m/s."),
         truth: "t1",
       },
       {
@@ -142,26 +288,135 @@
       "At an icy crossroads, car K ({m1} kg) moving east at {v1} m/s and car L ({m2} kg) moving north at {v2} m/s collide in the middle of the junction; the cars lock together and slide on. (Road friction during the collision is negligible.)",
       "An einer vereisten Kreuzung stoßen Auto K ({m1} kg, {v1} m/s nach Osten) und Auto L ({m2} kg, {v2} m/s nach Norden) in der Mitte zusammen; die Autos verhaken sich und rutschen gemeinsam weiter. (Die Reibung der Straße während des Stoßes ist vernachlässigbar.)",
     ),
-    figure: (v, f) => {
-      const s = f.svg(330, 200);
-      const ox = 200, oy = 95;
-      const east = f.t({ tr: "doğu", en: "east", de: "Osten" }), north = f.t({ tr: "kuzey", en: "north", de: "Norden" });
-      s.add(
-        f.arrow(30, 40, 70, 40, "thin", 7), f.text(76, 40, east, { cls: "mut", a: "start" }),
-        f.arrow(30, 40, 30, 8, "thin", 7), f.text(36, 10, north, { cls: "mut", a: "start" }),
-        f.dashed(60, oy, 300, oy), f.dashed(ox, 20, ox, 190),
-        f.box(70, oy - 13, 40, 26, "K"), f.arrow(114, oy, 170, oy, "acc"),
-        f.text(66, oy - 28, f.$("m1") + " kg, " + f.$("v1") + " m/s", { a: "start" }),
-        f.box(ox - 13, 150, 26, 40, "L"), f.arrow(ox, 146, ox, 112, "acc"),
-        f.text(ox + 20, 165, f.$("m2") + " kg", { a: "start" }), f.text(ox + 20, 183, f.$("v2") + " m/s", { a: "start" }),
-        f.dot(ox, oy, 3.5),
-      );
-      return s;
+    figure: carpismaSekil({ arac: "car", yuzey: "kavsak", ad: { tr: "", en: "", de: "" } }),
+    // Kurgular: aynı model (dik çarpışmada kenetlenme, vektörel momentum korunumu); farklı araç ve ortam. Yargılar ortak ("araç").
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      vars: crashVars(CRASH_ALL),
+      where: ["p1 != p2", "abs(V - v1) > 0.01", "abs(V - v2) > 0.01", "t1 + t2 + t3 >= 1"],
+      statements: [
+        {
+          text: T("Çarpışmadan hemen sonra araçların ortak sürati {if:s1|{V}|{=Vw:1}} m/s olur.",
+            "Right after the collision the common speed of the cars is {if:s1|{V}|{=Vw:1}} m/s.",
+            "Direkt nach dem Stoß beträgt die gemeinsame Geschwindigkeit der Autos {if:s1|{V}|{=Vw:1}} m/s."),
+          truth: "t1",
+        },
+        {
+          text: T("Kenetlenen araçlar, doğu yönüyle 45°'den {if:s2|büyük|küçük} bir açı yapan doğrultuda hareket eder.",
+            "The locked cars move along a direction making an angle {if:s2|larger|smaller} than 45° with east.",
+            "Die verhakten Autos bewegen sich in einer Richtung, die mit Osten einen Winkel {if:s2|größer|kleiner} als 45° bildet."),
+          truth: "t2",
+        },
+        {
+          text: T("Çarpışmadan hemen sonraki ortak sürat, {if:s3|K|L} aracının çarpışmadan önceki süratinden {if:s4|küçüktür|büyüktür}.",
+            "The common speed right after the collision is {if:s4|smaller|larger} than the speed of car {if:s3|K|L} before the collision.",
+            "Die gemeinsame Geschwindigkeit direkt nach dem Stoß ist {if:s4|kleiner|größer} als die Geschwindigkeit von Auto {if:s3|K|L} vor dem Stoß."),
+          truth: "t3",
+        },
+      ],
+      figure: (v, f) => {
+        const s = f.svg(330, 200);
+        const ox = 200, oy = 95;
+        const east = f.t({ tr: "doğu", en: "east", de: "Osten" }), north = f.t({ tr: "kuzey", en: "north", de: "Norden" });
+        s.add(
+          f.arrow(30, 40, 70, 40, "thin", 7), f.text(76, 40, east, { cls: "mut", a: "start" }),
+          f.arrow(30, 40, 30, 8, "thin", 7), f.text(36, 10, north, { cls: "mut", a: "start" }),
+          f.dashed(60, oy, 300, oy), f.dashed(ox, 20, ox, 190),
+          f.box(70, oy - 13, 40, 26, "K"), f.arrow(114, oy, 170, oy, "acc"),
+          f.text(66, oy - 28, f.$("m1") + " kg, " + f.$("v1") + " m/s", { a: "start" }),
+          f.box(ox - 13, 150, 26, 40, "L"), f.arrow(ox, 146, ox, 112, "acc"),
+          f.text(ox + 20, 165, f.$("m2") + " kg", { a: "start" }), f.text(ox + 20, 183, f.$("v2") + " m/s", { a: "start" }),
+          f.dot(ox, oy, 3.5),
+        );
+        return s;
+      },
+      steps: {
+        tr: [
+          "Momentum vektörel olarak korunur. Doğu bileşeni: p<sub>K</sub> = {m1} · {v1} = {p1} kg·m/s; kuzey bileşeni: p<sub>L</sub> = {m2} · {v2} = {p2} kg·m/s.",
+          "Toplam momentumun büyüklüğü: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Ortak sürat V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {V} m/s. Momentumları skaler toplamak ({=Vw:1} m/s) yanlıştır → I. yargı {if:t1|doğru|yanlış}.",
+          "Hareket doğrultusunun doğuyla yaptığı açı için tan α = p<sub>L</sub> / p<sub>K</sub> = {p2} / {p1}. {if:p2 > p1|p<sub>L</sub> &gt; p<sub>K</sub> olduğundan α &gt; 45°|p<sub>L</sub> &lt; p<sub>K</sub> olduğundan α &lt; 45°} (süratler değil momentumlar karşılaştırılır) → II. yargı {if:t2|doğru|yanlış}.",
+          "Ortak sürat {V} m/s; K'nin ilk sürati {v1} m/s, L'nin ilk sürati {v2} m/s → III. yargı {if:t3|doğru|yanlış}.",
+        ],
+        en: [
+          "Momentum is conserved as a vector. East component: p<sub>K</sub> = {m1} · {v1} = {p1} kg·m/s; north component: p<sub>L</sub> = {m2} · {v2} = {p2} kg·m/s.",
+          "Magnitude of the total momentum: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Common speed V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {V} m/s. Adding the momenta as scalars ({=Vw:1} m/s) is wrong → statement I is {if:t1|true|false}.",
+          "For the angle with east, tan α = p<sub>L</sub> / p<sub>K</sub> = {p2} / {p1}. {if:p2 > p1|Since p<sub>L</sub> &gt; p<sub>K</sub>, α &gt; 45°|Since p<sub>L</sub> &lt; p<sub>K</sub>, α &lt; 45°} (compare momenta, not speeds) → statement II is {if:t2|true|false}.",
+          "Common speed {V} m/s; initial speed of K {v1} m/s, of L {v2} m/s → statement III is {if:t3|true|false}.",
+        ],
+        de: [
+          "Der Impuls bleibt als Vektor erhalten. Ostkomponente: p<sub>K</sub> = {m1} · {v1} = {p1} kg·m/s; Nordkomponente: p<sub>L</sub> = {m2} · {v2} = {p2} kg·m/s.",
+          "Betrag des Gesamtimpulses: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Gemeinsame Geschwindigkeit V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {V} m/s. Die Impulse als Zahlen zu addieren ({=Vw:1} m/s) ist falsch → Aussage I ist {if:t1|richtig|falsch}.",
+          "Für den Winkel mit Osten gilt tan α = p<sub>L</sub> / p<sub>K</sub> = {p2} / {p1}. {if:p2 > p1|Wegen p<sub>L</sub> &gt; p<sub>K</sub> ist α &gt; 45°|Wegen p<sub>L</sub> &lt; p<sub>K</sub> ist α &lt; 45°} (Impulse vergleichen, nicht Geschwindigkeiten) → Aussage II ist {if:t2|richtig|falsch}.",
+          "Gemeinsame Geschwindigkeit {V} m/s; Anfangsgeschwindigkeit von K {v1} m/s, von L {v2} m/s → Aussage III ist {if:t3|richtig|falsch}.",
+        ],
+      },
     },
+    scenarios: [
+      {}, // 1: buzlu kavşak (ana şablon)
+      { // 2: liman
+        figure: carpismaSekil({ arac: "truck", yuzey: "liman", ad: { tr: "liman sahası", en: "harbour yard", de: "Hafengelände" } }),
+        vars: crashVars(TRUCK), where: crashWhere,
+        text: T(
+          "Buzlu bir liman sahasında {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken yolların kesiştiği noktada çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince zeminin sürtünmesi önemsizdir.) Buna göre,",
+          "In an icy harbour yard, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide where their paths cross; the vehicles lock together and slide on. (Ground friction during the collision is negligible.) Therefore,",
+          "Auf einem vereisten Hafengelände stoßen Fahrzeug K ({m1} kg, {v1} m/s nach Osten) und Fahrzeug L ({m2} kg, {v2} m/s nach Norden) an der Kreuzung ihrer Wege zusammen; die Fahrzeuge verhaken sich und rutschen gemeinsam weiter. (Die Bodenreibung während des Stoßes ist vernachlässigbar.) Damit gilt:",
+        ),
+      },
+      { // 3: buz pisti oyun
+        figure: carpismaSekil({ arac: "bumper", yuzey: "buz", ad: { tr: "buz pisti", en: "ice rink", de: "Eisfläche" } }),
+        vars: crashVars(BUMPER), where: crashWhere,
+        text: T(
+          "Buz pistinde {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken pistin ortasında çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince pistin sürtünmesi önemsizdir.) Buna göre,",
+          "On an ice rink, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide in the middle of the rink; the vehicles lock together and slide on. (Friction of the rink during the collision is negligible.) Therefore,",
+          "Auf einer Eisfläche stoßen Fahrzeug K ({m1} kg, {v1} m/s nach Osten) und Fahrzeug L ({m2} kg, {v2} m/s nach Norden) in der Mitte der Fläche zusammen; die Fahrzeuge verhaken sich und rutschen gemeinsam weiter. (Die Reibung der Fläche während des Stoßes ist vernachlässigbar.) Damit gilt:",
+        ),
+      },
+      { // 4: kar yolu
+        figure: carpismaSekil({ arac: "car", yuzey: "otopark", ad: { tr: "karlı otopark", en: "snowy car park", de: "verschneiter Parkplatz" } }),
+        vars: crashVars(LOT), where: crashWhere,
+        text: T(
+          "Karla kaplı bir otopark alanında {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken alanın ortasında çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince zeminin sürtünmesi önemsizdir.) Buna göre,",
+          "In a snow-covered car park, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide in the middle of the lot; the vehicles lock together and slide on. (Ground friction during the collision is negligible.) Therefore,",
+          "Auf einem verschneiten Parkplatz stoßen Fahrzeug K ({m1} kg, {v1} m/s nach Osten) und Fahrzeug L ({m2} kg, {v2} m/s nach Norden) in der Mitte des Platzes zusammen; die Fahrzeuge verhaken sich und rutschen gemeinsam weiter. (Die Bodenreibung während des Stoßes ist vernachlässigbar.) Damit gilt:",
+        ),
+      },
+      { // 5: hava masası
+        figure: carpismaSekil({ arac: "trolley", yuzey: "hava", ad: { tr: "hava masası", en: "air table", de: "Lufttisch" } }),
+        vars: crashVars(AIR), where: crashWhere,
+        text: T(
+          "Sürtünmesiz bir hava masasında {m1} kg kütleli K kızağı {v1} m/s süratle doğuya, {m2} kg kütleli L kızağı {v2} m/s süratle kuzeye giderken masanın ortasında çarpışıyor ve kızaklar kenetlenip birlikte kayıyor. (Çarpışma süresince sürtünme önemsizdir.) Buna göre,",
+          "On a frictionless air table, puck K ({m1} kg) moving east at {v1} m/s and puck L ({m2} kg) moving north at {v2} m/s collide in the middle of the table; the pucks lock together and slide on. (Friction is negligible during the collision.) Therefore,",
+          "Auf einem reibungsfreien Lufttisch stoßen Gleiter K ({m1} kg, {v1} m/s nach Osten) und Gleiter L ({m2} kg, {v2} m/s nach Norden) in der Mitte des Tisches zusammen; die Gleiter verhaken sich und rutschen gemeinsam weiter. (Die Reibung während des Stoßes ist vernachlässigbar.) Damit gilt:",
+        ),
+        statements: [
+          { text: T("Çarpışmadan hemen sonra kızakların ortak sürati {if:s1|{=V:2}|{=Vw:1}} m/s olur.",
+            "Right after the collision the common speed of the pucks is {if:s1|{=V:2}|{=Vw:1}} m/s.",
+            "Direkt nach dem Stoß beträgt die gemeinsame Geschwindigkeit der Gleiter {if:s1|{=V:2}|{=Vw:1}} m/s.") },
+          { text: T("Kenetlenen kızaklar, doğu yönüyle 45°'den {if:s2|büyük|küçük} bir açı yapan doğrultuda hareket eder.",
+            "The locked pucks move along a direction making an angle {if:s2|larger|smaller} than 45° with east.",
+            "Die verhakten Gleiter bewegen sich in einer Richtung, die mit Osten einen Winkel {if:s2|größer|kleiner} als 45° bildet.") },
+          { text: T("Çarpışmadan hemen sonraki ortak sürat, {if:s3|K|L} kızağının çarpışmadan önceki süratinden {if:s4|küçüktür|büyüktür}.",
+            "The common speed right after the collision is {if:s4|smaller|larger} than the speed of puck {if:s3|K|L} before the collision.",
+            "Die gemeinsame Geschwindigkeit direkt nach dem Stoß ist {if:s4|kleiner|größer} als die Geschwindigkeit von Gleiter {if:s3|K|L} vor dem Stoß.") },
+        ],
+      },
+    ],
   });
 
   // ---------- 4) Eşit kuvvetle durdurma: durma sürelerinin sıralanması (p = √(2mE)) ----------
   // Hedeflenen yanılgı: durma süresini kinetik enerjiye göre sıralamak (E'ye göre sıra durma YOLUNU verir).
+  // Durma süresi sıralaması şekli: üstte K, L, M nesneleri, altta kütle–enerji tablosu. o = {kind, surf}
+  const durmaSekil = (o) => (v, f) => {
+    const s = f.svg(330, 190), y = 54, h = 34, w = 46;
+    s.add(f.zemin(o.surf, 10, 320, y));
+    ["K", "L", "M"].forEach((n, i) => s.add(f.nesne(o.kind, 70 + i * 90, y - h, w, h, n)));
+    s.add(f.table(10, 78, [150, 50, 50, 50], 32, [
+      [f.t({ tr: "Cisim", en: "Object", de: "Körper" }), "K", "L", "M"],
+      [f.t({ tr: "Kütle (kg)", en: "Mass (kg)", de: "Masse (kg)" }), f.n(v.mK), f.n(v.mL), f.n(v.mM)],
+      [f.t({ tr: "Kinetik enerji (J)", en: "Kinetic energy (J)", de: "Kin. Energie (J)" }), f.n(v.EK), f.n(v.EL), f.n(v.EM)],
+    ]));
+    return s;
+  };
   add({
     id: "fiz11-momentum-durma-suresi-siralama", level: 2,
     vars: {
@@ -184,18 +439,71 @@
       "Objects K, L and M move on a frictionless horizontal surface; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
       "Die Körper K, L und M bewegen sich auf einer reibungsfreien waagerechten Ebene; ihre Massen und kinetischen Energien stehen in der Tabelle. Jeder wird durch eine konstante Kraft F gleichen Betrags entgegen seiner Bewegungsrichtung abgebremst. Wie verhalten sich die Bremszeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub>?",
     ),
-    figure: (v, f) => {
-      const s = f.svg(330, 112);
-      s.add(f.table(10, 8, [150, 50, 50, 50], 32, [
-        [f.t({ tr: "Cisim", en: "Object", de: "Körper" }), "K", "L", "M"],
-        [f.t({ tr: "Kütle (kg)", en: "Mass (kg)", de: "Masse (kg)" }), f.n(v.mK), f.n(v.mL), f.n(v.mM)],
-        [f.t({ tr: "Kinetik enerji (J)", en: "Kinetic energy (J)", de: "Kin. Energie (J)" }), f.n(v.EK), f.n(v.EL), f.n(v.EM)],
-      ]));
-      return s;
+    figure: durmaSekil({ kind: "block", surf: "plain" }),
+    // Kurgular: aynı model (aynı F ile durdurma: t = p/F = √(2mE)/F); farklı nesneler. Tablo ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(330, 112);
+        s.add(f.table(10, 8, [150, 50, 50, 50], 32, [
+          [f.t({ tr: "Cisim", en: "Object", de: "Körper" }), "K", "L", "M"],
+          [f.t({ tr: "Kütle (kg)", en: "Mass (kg)", de: "Masse (kg)" }), f.n(v.mK), f.n(v.mL), f.n(v.mM)],
+          [f.t({ tr: "Kinetik enerji (J)", en: "Kinetic energy (J)", de: "Kin. Energie (J)" }), f.n(v.EK), f.n(v.EL), f.n(v.EM)],
+        ]));
+        return s;
+      },
     },
+    scenarios: [
+      {}, // 1: K, L, M cisimleri (ana şablon)
+      { // 2: kızaklar
+        figure: durmaSekil({ kind: "sled", surf: "buz" }),
+        text: T(
+          "Sürtünmesiz buzda kayan K, L ve M kızaklarının kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak kızaklar durduruluyor. Buna göre durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
+          "Sleds K, L and M slide on frictionless ice; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
+          "Die Schlitten K, L und M gleiten auf reibungsfreiem Eis; ihre Massen und kinetischen Energien stehen in der Tabelle. Jeder wird durch eine konstante Kraft F gleichen Betrags entgegen seiner Bewegungsrichtung abgebremst. Wie verhalten sich die Bremszeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub>?",
+        ),
+      },
+      { // 3: hava rayı arabaları
+        figure: durmaSekil({ kind: "cart", surf: "plain" }),
+        text: T(
+          "Sürtünmesiz hava rayında hareket eden K, L ve M arabalarının kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak arabalar durduruluyor. Buna göre durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
+          "Carts K, L and M move on a frictionless air track; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
+          "Die Wagen K, L und M bewegen sich auf einer reibungsfreien Luftkissenbahn; ihre Massen und kinetischen Energien stehen in der Tabelle. Jeder wird durch eine konstante Kraft F gleichen Betrags entgegen seiner Bewegungsrichtung abgebremst. Wie verhalten sich die Bremszeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub>?",
+        ),
+      },
+      { // 4: curling taşları
+        figure: durmaSekil({ kind: "stone", surf: "buz" }),
+        text: T(
+          "Sürtünmesiz buz pistinde kayan K, L ve M curling taşlarının kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak taşlar durduruluyor. Buna göre durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
+          "Curling stones K, L and M slide on a frictionless ice sheet; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
+          "Die Curlingsteine K, L und M gleiten auf einer reibungsfreien Eisfläche; ihre Massen und kinetischen Energien stehen in der Tabelle. Jeder wird durch eine konstante Kraft F gleichen Betrags entgegen seiner Bewegungsrichtung abgebremst. Wie verhalten sich die Bremszeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub>?",
+        ),
+      },
+      { // 5: vagonlar
+        figure: durmaSekil({ kind: "wagon", surf: "ray" }),
+        text: T(
+          "Sürtünmesiz düz rayda hareket eden K, L ve M vagonlarının kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak vagonlar durduruluyor. Buna göre durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
+          "Wagons K, L and M move on a frictionless straight track; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
+          "Die Wagen K, L und M bewegen sich auf einem reibungsfreien geraden Gleis; ihre Massen und kinetischen Energien stehen in der Tabelle. Jeder wird durch eine konstante Kraft F gleichen Betrags entgegen seiner Bewegungsrichtung abgebremst. Wie verhalten sich die Bremszeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub>?",
+        ),
+      },
+    ],
   });
 
   // ---------- 5) Yazılı: balistik sarkaç (MEB yazılı biçimi, kısmi puanlı) ----------
+  // Balistik sarkaç şekli: o = {kind (asılı takoz), rope: ip çizgi sınıfı, ad}
+  const sarkacSekil = (o) => (v, f) => {
+    const s = f.svg(380, 180);
+    let hatch = f.line(140, 16, 290, 16);
+    for (let x = 146; x <= 290; x += 10) hatch += f.line(x, 15, x - 7, 8, "thin");
+    s.add(hatch, f.line(200, 16, 200, 120, o.rope), f.nesne(o.kind, 175, 120, 50, 34, "M"),
+      f.rect(52, 133, 16, 8, "obj", 2), f.arrow(74, 137, 160, 137, "acc"), f.text(116, 124, "v", { cls: "acc b" }),
+      f.text(60, 157, f.$("mg") + " g", { cls: "mut" }),
+      f.line(200, 16, 271, 96, "dash"), f.rect(246, 96, 50, 34, "ghost"),
+      f.dashed(225, 154, 330, 154), f.dashed(296, 130, 330, 130), f.dimV(325, 130, 154, "h"),
+      o.ad ? f.text(10, 12, f.t(o.ad), { cls: "mut", a: "start" }) : "");
+    return s;
+  };
   QB.add({
     id: "yazili-momentum-balistik-sarkac",
     subject: "fizik", topic: "momentum", grade: 11, level: 3,
@@ -215,23 +523,7 @@
       "In a laboratory, a wooden block of mass {M} kg hanging from the ceiling on long strings is used to measure the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
       "In einem Labor wird zur Messung der Geschossgeschwindigkeit ein an langen Fäden von der Decke hängender Holzklotz der Masse {M} kg verwendet. Ein Geschoss der Masse {mg} g wird waagerecht in den Klotz geschossen und bleibt darin stecken. Klotz und Geschoss schwingen gemeinsam aus und steigen höchstens h = {h} cm über ihre Anfangslage. (g = 10 m/s²; Luftwiderstand vernachlässigbar; der Stoß dauert sehr kurz.) Beantworte die folgenden Fragen.",
     ),
-    figure: (v, f) => {
-      const s = f.svg(380, 180);
-      let hatch = f.line(140, 16, 290, 16);
-      for (let x = 146; x <= 290; x += 10) hatch += f.line(x, 15, x - 7, 8, "thin");
-      s.add(
-        hatch,
-        f.line(200, 16, 200, 120),
-        f.box(175, 120, 50, 34, "M"),
-        f.rect(52, 133, 16, 8, "obj", 2), f.arrow(74, 137, 160, 137, "acc"), f.text(116, 124, "v", { cls: "acc b" }),
-        f.text(60, 157, f.$("mg") + " g", { cls: "mut" }),
-        f.line(200, 16, 271, 96, "dash"),
-        f.rect(246, 96, 50, 34, "ghost"),
-        f.dashed(225, 154, 330, 154), f.dashed(296, 130, 330, 130),
-        f.dimV(325, 130, 154, "h"),
-      );
-      return s;
-    },
+    figure: sarkacSekil({ kind: "wood", rope: "ln" }),
     parts: [
       {
         kind: "number", points: 3, unit: "m/s", answer: "V", decimals: 1,
@@ -293,6 +585,62 @@
         ],
       },
     ],
+    // Kurgular: aynı model (momentum korunumu + kenetlenme + salınımda enerji korunumu); farklı düzenek ve ortam. Sorular ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(380, 180);
+        let hatch = f.line(140, 16, 290, 16);
+        for (let x = 146; x <= 290; x += 10) hatch += f.line(x, 15, x - 7, 8, "thin");
+        s.add(
+          hatch,
+          f.line(200, 16, 200, 120),
+          f.box(175, 120, 50, 34, "M"),
+          f.rect(52, 133, 16, 8, "obj", 2), f.arrow(74, 137, 160, 137, "acc"), f.text(116, 124, "v", { cls: "acc b" }),
+          f.text(60, 157, f.$("mg") + " g", { cls: "mut" }),
+          f.line(200, 16, 271, 96, "dash"),
+          f.rect(246, 96, 50, 34, "ghost"),
+          f.dashed(225, 154, 330, 154), f.dashed(296, 130, 330, 130),
+          f.dimV(325, 130, 154, "h"),
+        );
+        return s;
+      },
+    },
+    scenarios: [
+      {}, // 1: laboratuvar balistik sarkacı (ana şablon)
+      { // 2: polis kriminal laboratuvarı
+        figure: sarkacSekil({ kind: "wood", rope: "ln" }),
+        text: T(
+          "Bir kriminal laboratuvarda mermi hızını ölçmek için uzun iplerle tavana asılmış {M} kg kütleli bir ahşap takoz kullanılıyor. Kütlesi {mg} g olan mermi yatay olarak takoza ateşleniyor ve takozun içinde kalıyor. Takoz ve mermi birlikte salınarak ilk konumlarından en çok h = {h} cm yükseğe çıkıyor. (g = 10 m/s²; hava direnci önemsizdir; çarpışma çok kısa sürer.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "In a forensic laboratory, a wooden block of mass {M} kg hanging from the ceiling on long strings is used to measure the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
+          "In einem kriminaltechnischen Labor wird zur Messung der Geschossgeschwindigkeit ein an langen Fäden von der Decke hängender Holzklotz der Masse {M} kg verwendet. Ein Geschoss der Masse {mg} g wird waagerecht in den Klotz geschossen und bleibt darin stecken. Klotz und Geschoss schwingen gemeinsam aus und steigen höchstens h = {h} cm über ihre Anfangslage. (g = 10 m/s²; Luftwiderstand vernachlässigbar; der Stoß dauert sehr kurz.) Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 3: üniversite fizik lab. deneyi
+        figure: sarkacSekil({ kind: "block", rope: "ln" }),
+        text: T(
+          "Bir üniversitenin fizik uygulama laboratuvarında öğrenciler, mermi hızını ölçmek için uzun iplerle tavana asılmış {M} kg kütleli bir takoz kullanıyor. Kütlesi {mg} g olan mermi yatay olarak takoza ateşleniyor ve takozun içinde kalıyor. Takoz ve mermi birlikte salınarak ilk konumlarından en çok h = {h} cm yükseğe çıkıyor. (g = 10 m/s²; hava direnci önemsizdir; çarpışma çok kısa sürer.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "In a university physics teaching laboratory, students use a block of mass {M} kg hanging from the ceiling on long strings to measure the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
+          "In einem physikalischen Praktikumslabor einer Universität verwenden Studierende zur Messung der Geschossgeschwindigkeit einen an langen Fäden von der Decke hängenden Klotz der Masse {M} kg. Ein Geschoss der Masse {mg} g wird waagerecht in den Klotz geschossen und bleibt darin stecken. Klotz und Geschoss schwingen gemeinsam aus und steigen höchstens h = {h} cm über ihre Anfangslage. (g = 10 m/s²; Luftwiderstand vernachlässigbar; der Stoß dauert sehr kurz.) Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 4: müze/gösteri
+        figure: sarkacSekil({ kind: "rubber", rope: "ln" }),
+        text: T(
+          "Bir bilim merkezindeki sergi düzeneğinde, mermi hızını göstermek için uzun iplerle tavana asılmış {M} kg kütleli bir kauçuk takoz kullanılıyor. Kütlesi {mg} g olan mermi yatay olarak takoza ateşleniyor ve takozun içinde kalıyor. Takoz ve mermi birlikte salınarak ilk konumlarından en çok h = {h} cm yükseğe çıkıyor. (g = 10 m/s²; hava direnci önemsizdir; çarpışma çok kısa sürer.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "In an exhibit at a science centre, a rubber block of mass {M} kg hanging from the ceiling on long strings is used to demonstrate the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
+          "An einer Ausstellungsstation in einem Science Center wird zur Demonstration der Geschossgeschwindigkeit ein an langen Fäden von der Decke hängender Gummiklotz der Masse {M} kg verwendet. Ein Geschoss der Masse {mg} g wird waagerecht in den Klotz geschossen und bleibt darin stecken. Klotz und Geschoss schwingen gemeinsam aus und steigen höchstens h = {h} cm über ihre Anfangslage. (g = 10 m/s²; Luftwiderstand vernachlässigbar; der Stoß dauert sehr kurz.) Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 5: atış poligonu
+        figure: sarkacSekil({ kind: "bag", rope: "ln thick" }),
+        text: T(
+          "Bir atış poligonunda mermi hızını ölçmek için uzun çelik halatlarla tavana asılmış {M} kg kütleli bir kum torbası takozu kullanılıyor. Kütlesi {mg} g olan mermi yatay olarak takoza ateşleniyor ve takozun içinde kalıyor. Takoz ve mermi birlikte salınarak ilk konumlarından en çok h = {h} cm yükseğe çıkıyor. (g = 10 m/s²; hava direnci önemsizdir; çarpışma çok kısa sürer.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "At a shooting range, a sandbag block of mass {M} kg hanging from the ceiling on long steel cables is used to measure the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
+          "Auf einem Schießstand wird zur Messung der Geschossgeschwindigkeit ein an langen Stahlseilen von der Decke hängender Sandsackklotz der Masse {M} kg verwendet. Ein Geschoss der Masse {mg} g wird waagerecht in den Klotz geschossen und bleibt darin stecken. Klotz und Geschoss schwingen gemeinsam aus und steigen höchstens h = {h} cm über ihre Anfangslage. (g = 10 m/s²; Luftwiderstand vernachlässigbar; der Stoß dauert sehr kurz.) Beantworte die folgenden Fragen.",
+        ),
+      },
+    ],
   });
 
   // ---------- adım adım çözümler ----------
@@ -346,21 +694,21 @@
     "fiz11-momentum-dik-carpisma-yargi": {
       tr: [
         "Momentum vektörel olarak korunur. Doğu bileşeni: p<sub>K</sub> = {m1} · {v1} = {p1} kg·m/s; kuzey bileşeni: p<sub>L</sub> = {m2} · {v2} = {p2} kg·m/s.",
-        "Toplam momentumun büyüklüğü: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Ortak sürat V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {V} m/s. Momentumları skaler toplamak ({=Vw:1} m/s) yanlıştır → I. yargı {if:t1|doğru|yanlış}.",
+        "Toplam momentumun büyüklüğü: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Ortak sürat V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {=V:2} m/s. Momentumları skaler toplamak ({=Vw:1} m/s) yanlıştır → I. yargı {if:t1|doğru|yanlış}.",
         "Hareket doğrultusunun doğuyla yaptığı açı için tan α = p<sub>L</sub> / p<sub>K</sub> = {p2} / {p1}. {if:p2 > p1|p<sub>L</sub> &gt; p<sub>K</sub> olduğundan α &gt; 45°|p<sub>L</sub> &lt; p<sub>K</sub> olduğundan α &lt; 45°} (süratler değil momentumlar karşılaştırılır) → II. yargı {if:t2|doğru|yanlış}.",
-        "Ortak sürat {V} m/s; K'nin ilk sürati {v1} m/s, L'nin ilk sürati {v2} m/s → III. yargı {if:t3|doğru|yanlış}.",
+        "Ortak sürat {=V:2} m/s; K'nin ilk sürati {v1} m/s, L'nin ilk sürati {v2} m/s → III. yargı {if:t3|doğru|yanlış}.",
       ],
       en: [
         "Momentum is conserved as a vector. East component: p<sub>K</sub> = {m1} · {v1} = {p1} kg·m/s; north component: p<sub>L</sub> = {m2} · {v2} = {p2} kg·m/s.",
-        "Magnitude of the total momentum: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Common speed V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {V} m/s. Adding the momenta as scalars ({=Vw:1} m/s) is wrong → statement I is {if:t1|true|false}.",
+        "Magnitude of the total momentum: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Common speed V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {=V:2} m/s. Adding the momenta as scalars ({=Vw:1} m/s) is wrong → statement I is {if:t1|true|false}.",
         "For the angle with east, tan α = p<sub>L</sub> / p<sub>K</sub> = {p2} / {p1}. {if:p2 > p1|Since p<sub>L</sub> &gt; p<sub>K</sub>, α &gt; 45°|Since p<sub>L</sub> &lt; p<sub>K</sub>, α &lt; 45°} (compare momenta, not speeds) → statement II is {if:t2|true|false}.",
-        "Common speed {V} m/s; initial speed of K {v1} m/s, of L {v2} m/s → statement III is {if:t3|true|false}.",
+        "Common speed {=V:2} m/s; initial speed of K {v1} m/s, of L {v2} m/s → statement III is {if:t3|true|false}.",
       ],
       de: [
         "Der Impuls bleibt als Vektor erhalten. Ostkomponente: p<sub>K</sub> = {m1} · {v1} = {p1} kg·m/s; Nordkomponente: p<sub>L</sub> = {m2} · {v2} = {p2} kg·m/s.",
-        "Betrag des Gesamtimpulses: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Gemeinsame Geschwindigkeit V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {V} m/s. Die Impulse als Zahlen zu addieren ({=Vw:1} m/s) ist falsch → Aussage I ist {if:t1|richtig|falsch}.",
+        "Betrag des Gesamtimpulses: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Gemeinsame Geschwindigkeit V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {=V:2} m/s. Die Impulse als Zahlen zu addieren ({=Vw:1} m/s) ist falsch → Aussage I ist {if:t1|richtig|falsch}.",
         "Für den Winkel mit Osten gilt tan α = p<sub>L</sub> / p<sub>K</sub> = {p2} / {p1}. {if:p2 > p1|Wegen p<sub>L</sub> &gt; p<sub>K</sub> ist α &gt; 45°|Wegen p<sub>L</sub> &lt; p<sub>K</sub> ist α &lt; 45°} (Impulse vergleichen, nicht Geschwindigkeiten) → Aussage II ist {if:t2|richtig|falsch}.",
-        "Gemeinsame Geschwindigkeit {V} m/s; Anfangsgeschwindigkeit von K {v1} m/s, von L {v2} m/s → Aussage III ist {if:t3|richtig|falsch}.",
+        "Gemeinsame Geschwindigkeit {=V:2} m/s; Anfangsgeschwindigkeit von K {v1} m/s, von L {v2} m/s → Aussage III ist {if:t3|richtig|falsch}.",
       ],
     },
     "fiz11-momentum-durma-suresi-siralama": {

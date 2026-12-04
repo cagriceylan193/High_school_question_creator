@@ -60,10 +60,10 @@ function run(QB) {
         if (mx <= Math.ceil(same.length / 2)) { errors.push(`${label}: aynı kalıp (${a.tpl.id}) ${k}. ve ${k + 1}. soruda arka arkaya`); break; }
       }
     }
-    // Kurgulu kalıp tekrar ederse kurgular bitene kadar her seferinde farklı kurgu
+    // Kurgulu kalıp tekrar ederse kurgular bitene kadar her seferinde farklı kurgu (kavram kalıbında farklı varyant)
     {
       const byId = {};
-      ok.forEach((i) => { (byId[i.tpl.id] = byId[i.tpl.id] || []).push(i.tpl.kurgu || 1); });
+      ok.forEach((i) => { (byId[i.tpl.id] = byId[i.tpl.id] || []).push(i.type === "kavram" ? "v" + i.variant : i.tpl.kurgu || 1); });
       for (const [id, ks] of Object.entries(byId)) {
         const n = QB.kurguCount(ok.find((i) => i.tpl.id === id).tpl);
         const distinct = new Set(ks).size;
@@ -120,12 +120,33 @@ function run(QB) {
     if (st2[id].open) errors.push("practiceStats: sonradan düzeltilen kalıp hâlâ açık");
   }
 
-  // Eski kayıtlar: tek kullanımlık kalıplar generate(tpl, seed) ile aynı
-  {
+  // Kayıtlar: tek kullanımlık kalıplar generate(tpl, seed) ile aynı (her içerik sürümünde)
+  for (const ver of [1, QB.CONTENT_VERSION]) {
     const t = QB.active().slice(0, 5);
     const seed = QB.examSeed("Eski", "KAYIT");
-    const rb = QB.rebuildExam(t.map((x) => x.id), seed, (id) => QB.templates.find((x) => x.id === id));
-    t.forEach((tpl, i) => { if (JSON.stringify(rb[i].answer) !== JSON.stringify(QB.generate(tpl, seed).answer)) errors.push(`rebuildExam: eski kayıt (${tpl.id}) farklı üretildi`); });
+    const rb = QB.rebuildExam(t.map((x) => x.id), seed, (id) => QB.templates.find((x) => x.id === id), ver);
+    t.forEach((tpl, i) => { if (JSON.stringify(rb[i].answer) !== JSON.stringify(QB.generate(tpl, seed, null, ver).answer)) errors.push(`rebuildExam v${ver}: kayıt (${tpl.id}) farklı üretildi`); });
+  }
+
+  // İçerik sürümü v2 kendi içinde tutarlı: öğrenci bağlantısı = öğretmen anahtarı (aynı buildExam) =
+  // Hesabım ("V2:" etiketli tohum) = otomatik kayıt (sv: 2) yeniden üretimi; v1 ile v2 ayrı tutulur.
+  {
+    const V = QB.CONTENT_VERSION;
+    const find = (id) => QB.active().find((x) => x.id === id);
+    const fpr = (list) => list.map((i) => (i.error ? "!" : QB.render(i, "tr") + "|" + QB.answerString(i, "tr"))).join("\n");
+    let bad = 0, n = 0;
+    for (const g of QB.GROUPS) for (const count of [5, 12, 20, 44]) for (const student of ["Ali Veli", "Ayşe Kaya"]) {
+      const opt = { student, code: "SURUM-" + g, count, group: g, ver: V };
+      const a = QB.buildExam(opt), b = QB.buildExam(Object.assign({}, opt));
+      const ids = a.map((i) => i.tpl.id);
+      const tag = QB.untagSeed(QB.tagSeed(QB.examSeed(student, opt.code), V));
+      const hes = QB.rebuildExam(ids, tag.seed, find, tag.ver);
+      const oto = QB.rebuildExam(ids, QB.examSeed(student, opt.code), find, QB.verOf(V));
+      n++;
+      if (tag.ver !== V || fpr(a) !== fpr(b) || fpr(a) !== fpr(hes) || fpr(a) !== fpr(oto)) { bad++; if (bad <= 3) errors.push(`sürüm v${V}: ${g} n=${count} ${student}: öğrenci/anahtar/Hesabım/otomatik kayıt farklı`); }
+    }
+    if (QB.verOf(undefined) !== 1 || QB.verOf("") !== 1 || QB.verOf("2") !== 2 || QB.untagSeed("ali|kod").ver !== 1 || QB.tagSeed("ali|kod", 1) !== "ali|kod") errors.push("sürüm: etiketsiz kayıt/bağlantı v1 sayılmıyor");
+    if (!n) errors.push("sürüm: tutarlılık denemesi yapılamadı");
   }
 
   const summary = `Soru sayısı: ${combos} seçim denendi — ${full} tam, ${repeated} kalıp tekrarıyla, ${few} az kalıp mesajıyla, ${none} boş seçim mesajıyla`;

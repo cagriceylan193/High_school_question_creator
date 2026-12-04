@@ -207,7 +207,7 @@ Bilgisayarda denemek için `index.html` dosyasını tarayıcıda açmanız yeter
 
 ## Yeni soru ekleme
 
-> **Dikkat (sınav dönemi):** Bir sınıfa yeni şablon eklemek ya da bir şablonu silmek, o sınıf için **daha önce dağıtılmış sınav kodlarında hangi kalıpların seçildiğini değiştirir** (havuz yeniden karıştırılır). Öğrencilere bir kod ve cevap anahtarı verdiyseniz, sınav bitmeden yeni şablonları yayına almayın ya da yayına aldıktan sonra cevap anahtarını aynı kodla yeniden oluşturun. Hesaplarda kayıtlı eski sınavlar etkilenmez (kayıt, şablon kimliklerini saklar).
+> **Dikkat (sınav dönemi):** Bir sınıfa yeni şablon eklemek ya da bir şablonu silmek, o sınıf için **daha önce dağıtılmış sınav kodlarında hangi kalıpların seçildiğini değiştirir** (havuz yeniden karıştırılır). (İçerik sürümü v1'in, yani sürümsüz eski bağlantıların kalıp listesi dondurulmuştur ve etkilenmez; aşağıda "İçerik sürümü".) Öğrencilere bir kod ve cevap anahtarı verdiyseniz, sınav bitmeden yeni şablonları yayına almayın ya da yayına aldıktan sonra cevap anahtarını aynı kodla yeniden oluşturun. Hesaplarda kayıtlı eski sınavlar etkilenmez (kayıt, şablon kimliklerini saklar).
 
 Sorular `questions/` klasöründeki `.js` dosyalarındadır. Fizik soruları: `fizik.js` (temel), `fizik-madde.js` (madde, basınç, kaldırma kuvveti, ısı), `fizik-hareket.js` (hareket, kuvvet, enerji), `fizik-elektrik-optik.js` (elektrostatik, elektrik, optik, dalgalar), `fizik-maarif.js` (açık uçlu, bağlamlı sorular), `fizik-mekanik-ek.js` (11. sınıf limit hız, sürtünme, atışlar, çembersel hareket; 10. sınıf iş-güç-enerji — çözümleri dosyanın sonunda), `fizik-ek2.js` (kütle çekimi, atom, momentum, basit harmonik hareket, elektrostatik, fizik bilimi, vektörler, manyetizma, kaldırma kuvveti, modern fizik, tork — çözümleri her bölümün sonunda), `fizik-isi-abc.js` (ısı ve sıcaklık: buz-su karışımında tam ve kısmi erime, ocakta ısıtma ve buharlaşma, kalorimetre ile öz ısı — çözümleri dosyanın sonunda), `fizik-optik-abc.js` (11. sınıf optik: düzlem aynada görüş alanı, görünür derinlik sıralaması, sınır açısı ve tam yansıma, mercekte odak uzaklığı, prizmada tam yansıma yazılısı — çözümleri dosyanın sonunda). Tüm sorular ve şekiller bu proje için özgün olarak yazılmıştır; yayınevi kitaplarından soru, metin veya şekil kopyalanmamalıdır. Yeni bir konu eklerseniz adını `i18n.js` içindeki `topics` listesine 3 dilde yazın. Her soru bir `QB.add({...})` bloğudur:
 Ek fizik dosyası: `fizik-cembersel-abc.js` (düzgün çembersel hareket: konik sarkaçta ip gerilmesi, düşey çemberde enerji korunumu ile üst/alt nokta gerilmesi, dönen platformda kayma sırası, kasnak–kayış–mil frekans sıralaması, lunapark rotoru yazılısı — çözümleri dosyanın sonunda).
@@ -253,6 +253,20 @@ Ek elektrostatik soruları: `fizik-elektrostatik-abc.js` (doğru üzerindeki ü�
 `fizik-elektrik-reosta.js` (elektrik akımı, 3. tur, Maarif 10.3: üç farklı devrede reosta kaydırılınca ampermetre ve voltmetre değişimi — devre şekilli, powerbank ile telefon şarjında yük, dolma süresi ve elektron sayısı — yazılı; çözümleri dosyanın sonunda).
 
 `fizik-ayt-ac-sigac.js` (AYT elektrik: akım–zaman grafiğinden alternatif akımda ortalama güç (Maarif 11.2.12), seri RLC devresinde frekans değişince reaktanslar ve etkin akım, seri–paralel sığaçta yük — devre şekilli, levhalı sığaçta aralık/yalıtkan/alan değişimi, kareli düzlemde iki yükün potansiyel sıralaması — şekilli, iki yük arasında yük taşıma işi — şekilli; reaktans, sığaç ve potansiyel Maarif'te yok, yalnız AYT; çözümleri dosyanın sonunda).
+
+`fizik-dalga-ayt.js` (AYT dalgalar, 4. tur: tek yarıkta merkezî aydınlık saçak genişliği — şekilli, Young düzeneğinde değişiklikler, P noktasında saçak türü yargıları — şekilli, Doppler'de gözlemcilerin duyduğu frekans sıralaması — şekilli, yazılı: Young deneyi havadan suya — şekilli; çözümleri dosyanın sonunda).
+
+`fizik-enerji-makine-ayt.js` (AYT enerji ve basit makineler, 4. tur: pürüzlü rampadan inen cismin yayı sıkıştırması, F–x grafiğinden yay enerjisi sıralaması, yazılı: vinç verimi, çıkrık, vida/kriko, makara düzenekleri sıralaması, merdivenin kaymaması için zemin sürtünmesi, iki destekli kalasta tepki kuvveti değişimi — çoğu şekilli; çözümleri dosyanın sonunda).
+
+`fizik-donme-ayt.js` (AYT açısal momentum ve dönme, 4. tur: patencinin kollarını toplarken yaptığı iş, dönen platforma düşen kil yargıları — şekilli, eğik düzlemden yuvarlanan cisimlerin sürat sıralaması — şekilli; çözümleri dosyanın sonunda).
+
+`fizik-elektrik-ayt.js` (AYT elektrik ve manyetizma, 4. tur: V–r grafiğinden yüklü kürede iş, karma sığaç devresinde enerji sıralaması, eş potansiyel yargıları, itilen kürenin sürati, tel ve halkanın merkezde bileşke manyetik alanı, makara–mıknatıs değişimi, alana giren çerçevede indüklenen yük, öz-indüksiyonda I–t grafiğinden emk, yazılı: RLC empedans ve rezonans, manyetik alanda iki parçacığın yarıçap/periyot yargıları; çözümleri dosyanın sonunda).
+
+`fizik-cekim-bhh-ayt.js` (AYT kütle çekim ve BHH, 4. tur: uyduyu yüksek yörüngeye taşıma enerjisi, gezegen–uydu arasında net kuvvetin sıfır olduğu nokta — şekilli, E<sub>p</sub>–x grafiği yargıları — grafikli, yay–kütlede kütle/genlik/yay değişimi; çözümleri dosyanın sonunda).
+
+`fizik-modern-ayt.js` (AYT modern fizik, 4. tur: Compton saçılması, siyah cisim eğrilerinden yıldız sıcaklığı sıralaması — grafikli, boy kısalması, göreli enerji ve momentum yargıları, de Broglie dalga boyu sıralaması — tablolu, kütle eksikliğinden tepkime enerjisi, X-ışını tüpünde en kısa dalga boyu; çözümleri dosyanın sonunda).
+
+`fizik-mekanik-ayt.js` (AYT mekanik, 4. tur, Maarif 11.1: üç blokta temas kuvveti — şekilli, eğik düzlemde kayan blokta ivme/sürtünme/tepki değişimi, eğik atışta topun duvara çarptığı yükseklik — şekilli; çözümleri dosyanın sonunda).
 
 `fizik-dalga-yansima-yargi.js` (dalgalar, Maarif 10.4.5: dalga leğeninde düz engelden yansıyan dairesel dalgalar, dalga boyu–sürat–frekans yargıları — şekilli; çözümü dosyanın sonunda).
 
@@ -440,6 +454,13 @@ QB.add({
 - Kurgu seçimi tohumludur: aynı ad + kod aynı kurguyu verir. Testte kalıp tekrar ederse kurgular bitene kadar her tekrar başka kurgudur.
 - `node tools/kurgu-say.js` kalıp başına kurgu sayısını yazar (sitede gösterilmez).
 
+### İçerik sürümü (v1/v2) — kurgu/varyant eklerken
+Site soruları saklamaz; (kalıp id + tohum) ile yeniden üretir. Kurgu ya da kavram varyantı eklemek aynı tohumu başka soruya düşürebileceği için her sınav bir içerik sürümü taşır (`engine.js` → `CONTENT_VERSION`). **v1** = 4 Aralık 2026'ya kadar dağıtılan her şey (sürümsüz bağlantı, öğretmen anahtarı, Hesabım kaydı, otomatik kayıt): kurgular yok sayılır, kavram kalıbında yalnız eski varyantlar, eski kalıp listesi ve eski sınav kurma kuralları. **v2** = tüm kurgular ve varyantlar. Etiket: bağlantıda `?surum=2`, otomatik kayıtta `sv`, Hesabım tohumunda `V2:` öneki; etiketsiz = v1. Öğretmen sayfasında "İçerik sürümü" seçimi eski (v1) anahtarı yeniden üretmek içindir.
+- Kurguyu `scenarios` dizisine ekle; **ana kalıbın alanlarını (vars, where, distractors, decimals, figure, statements, lures …) değiştirme.** Değiştirmen gerekirse eski değeri kalıbın `v1: { … }` alt nesnesine koy (v1 bunu kullanır; örnek: `fiz-hareket-ivme`).
+- Kavram kalıbında yeni varyantı `bank` listesinin **yalnız sonuna** ekle; araya ekleme, sırayı değiştirme, silme. `questions/_surum.js` (v1'in kalıp listesi ve eski varyant sayıları) **dondurulmuştur, değiştirilmez.**
+- Denetim: `node tools/check.js --id <kalıp> --sessiz` o kalıbın v1 parmak izini de dener; tam taramada `tools/uyum.js` 460 kalıp × 20 tohum ve 612 sınav ayarını (öğrenci bağlantısı, öğretmen anahtarı, Hesabım/otomatik kayıt) canlı sitenin ad6e2be hâliyle birebir karşılaştırır. Fark çıkarsa "kabul edilebilir" sayma, düzelt. `tools/uyum-v1.json` yeniden üretilmez.
+- v2 canlıya çıktıktan sonra v2 sınavlarını değiştirecek içerik (yeni kurgu/varyant/kalıp) gelecekse v2 de aynı yolla dondurulur ve `CONTENT_VERSION` 3 olur.
+
 ### Adım adım çözüm (zorunlu)
 
 Her şablonun ayrıntılı çözümü `questions/cozumler.js` dosyasındadır. Öğrenci "Kontrol et"e bastıktan sonra her sorunun altında **Adım adım çözüm** kutusu açılır (yanlış veya boş bırakılan sorularda açık gelir); çözümler kontrol edilmiş PDF'te ve cevap anahtarında da yer alır. Yeni bir şablon eklediğinizde çözümünü de üç dilde yazın:
@@ -470,6 +491,15 @@ Tüm şablonları her dilde 300'er kez üretip hata arar. Eksik çeviri, çözü
 
 ```bash
 node tools/check.js
+```
+
+Tam tarama içerik sürümü uyumunu da (`tools/uyum.js`: v1 = canlı sitenin 4 Aralık 2026 hâli, dondurulmuş parmak izleri) denetler; tek başına: `node tools/uyum.js --sessiz`.
+
+**Hızlı denetim (tek kalıp ya da dosya):** `check.js`, `dogruluk.js` ve `kurgu-tekrar.js` şu argümanları alır: `--id a,b` (yıldız joker: `fiz-hareket-*`), `--dosya questions/x.js`, `--konu hareket` (birlikte verilirse birleşim), `--ornek N` (tohum sayısı; `kurgu-tekrar.js`'te öğrenci sayısı) ve `--sessiz` (yalnız HATA/UYARI satırları + tek satır özet). Tüm dosyalar yine yüklenir, yalnız denetlenen kalıplar süzülür. Seçimle çalışan `check.js` ucuz küresel denetimleri (HTML'deki script satırları, dil metinleri, `cozumler.js`, `_mufredat.js`, SSS) yapar; puanlama, sayım ve laboratuvar denetimlerini atlar, bu yüzden dal sonunda argümansız tam tarama gerekir. Tek kalıbın kaynağını satır numarasıyla almak için `node tools/kalip-al.js <id>` (`--kurgu N`: yalnız o kurgu, `--ozet`: iskelet ve her kurgunun ilk cümlesi; ilgili çözüm/SOLVERS/müfredat satırlarını da yazar).
+
+```bash
+node tools/check.js --id fiz-hareket-yol --sessiz
+node tools/kalip-al.js fiz-hareket-yol --ozet
 ```
 
 `check.js`, **soru doğruluğu** denetimini (`tools/dogruluk.js`, tek başına da çalışır) de çağırır: her şablon 200 tohumla ve 3 dilde üretilir; ekranda aynı görünen şıklar, doğru şıkkın cevapla uyuşmaması, yuvarlanınca 0 görünen cevap, büyüklük soran sorularda negatif çeldirici, ışıktan hızlı / negatif kütle / 1'den büyük sinüs gibi olanaksız değerler ve Türkçe metinde değişkenden sonra ek kullanımı (`{k}'dir` — ek sayıya göre değişir) hata sayılır. Ayrıca kavram soruları dışındaki **tüm fizik şablonlarının** cevabı (sıralama, artar/azalır, yargı ve yazılı maddeleri dahil), şablondaki formülden **bağımsız** yazılmış bir çözümle (`SOLVERS` tablosu) yeniden hesaplanıp karşılaştırılır. Yeni şablon eklerken oraya da bir satır eklemeniz önerilir.
@@ -515,6 +545,10 @@ style.css          Görünüm
 questions/         Soru şablonları (cozumler.js: adım adım çözümler)
 tools/check.js     Şablon denetleyici
 tools/dogruluk.js  Soru doğruluğu denetimi (check.js çağırır)
+tools/_secim.js    Denetim araçlarının ortak --id/--dosya/--konu/--ornek/--sessiz seçimi
+tools/kalip-al.js  Tek kalıbın kaynağı (satır numaralı), --kurgu N, --ozet
+tools/uyum.js      İçerik sürümü v1 uyum testi (check.js çağırır); tools/uyum-v1.json dondurulmuş referans
+questions/_surum.js  İçerik sürümü v1'in dondurulmuş kalıp listesi ve eski kavram varyant sayıları (değiştirilmez)
 tools/puan.js      Puanlama birim testleri (check.js çağırır)
 tools/puan-denetim.js  Gerçek cevap örnekleriyle puanlama ölçümü (önce/sonra)
 tools/e2e.js       Tarayıcıda uçtan uca deneme (Playwright, isteğe bağlı)

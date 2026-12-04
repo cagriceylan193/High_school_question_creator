@@ -48,10 +48,62 @@
       "A uniform rod of weight {P} N and length {L} m is hinged at one end to a vertical wall. A rope tied to the other end of the rod is fixed to the wall and makes an angle of {th}° with the rod. A load of weight {G} N hangs from the rod {x} m from the hinge, and the rod is in equilibrium in a horizontal position. What is the tension in the rope, in N? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8; cos 30° ≈ 0.87; cos 37° = 0.8; cos 53° = 0.6)",
       "Ein homogener Stab mit der Gewichtskraft {P} N und der Länge {L} m ist an einem Ende mit einem Scharnier an einer senkrechten Wand befestigt. Ein Seil am anderen Ende ist an der Wand befestigt und bildet mit dem Stab einen Winkel von {th}°. {x} m vom Scharnier entfernt hängt eine Last mit {G} N am Stab; der Stab ist waagerecht im Gleichgewicht. Wie groß ist die Seilkraft in N? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8; cos 30° ≈ 0,87; cos 37° = 0,8; cos 53° = 0,6)",
     ),
+    // Kurgular: aynı model (menteşeye göre tork dengesi, eğik ip: T·sinθ·L = P·L/2 + G·x); farklı düzenek.
+    scenarios: [
+      {}, // 1: menteşeli çubuk, eğik ip (ana şablon)
+      { // 2: raf
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir raf çubuğu, bir ucundan düşey duvara menteşeyle bağlanmıştır. Çubuğun diğer ucuna bağlı bir halat duvara tutturulmuştur; halat çubukla {th}° açı yapmaktadır. Çubuğun menteşeden {x} m uzaklıktaki noktasına {G} N ağırlığında bir kitap yığını konmuştur ve çubuk yatay olarak dengededir. Halattaki gerilme kuvveti kaç N'dir? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8; cos 30° ≈ 0,87; cos 37° = 0,8; cos 53° = 0,6)",
+          "A uniform shelf rod of weight {P} N and length {L} m is hinged at one end to a vertical wall. A rope tied to the other end of the rod is fixed to the wall and makes an angle of {th}° with the rod. A pile of books of weight {G} N rests on the rod {x} m from the hinge, and the rod is in horizontal equilibrium. What is the tension in the rope, in N? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8; cos 30° ≈ 0.87; cos 37° = 0.8; cos 53° = 0.6)",
+          "Eine gleichförmige Regalstange mit {P} N Gewichtskraft und {L} m Länge ist an einem Ende gelenkig an einer senkrechten Wand befestigt. Ein am anderen Ende der Stange befestigtes Seil ist an der Wand fixiert und bildet mit der Stange einen Winkel von {th}°. Ein Bücherstapel mit {G} N Gewichtskraft liegt {x} m vom Gelenk entfernt auf der Stange, und die Stange ist waagerecht im Gleichgewicht. Wie groß ist die Seilkraft in N? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8; cos 30° ≈ 0,87; cos 37° = 0,8; cos 53° = 0,6)",
+        ),
+      },
+      { // 3: tabela
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir tabela kolu, bir ucundan düşey duvara menteşeyle bağlanmıştır. Kolun diğer ucuna bağlı bir tel duvara tutturulmuştur; tel kolla {th}° açı yapmaktadır. Kolun menteşeden {x} m uzaklıktaki noktasına {G} N ağırlığında bir tabela asılıdır ve kol yatay olarak dengededir. Teldeki gerilme kuvveti kaç N'dir? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8; cos 30° ≈ 0,87; cos 37° = 0,8; cos 53° = 0,6)",
+          "A uniform sign arm of weight {P} N and length {L} m is hinged at one end to a vertical wall. A wire tied to the other end of the arm is fixed to the wall and makes an angle of {th}° with the arm. A sign of weight {G} N hangs from the arm {x} m from the hinge, and the arm is in horizontal equilibrium. What is the tension in the wire, in N? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8; cos 30° ≈ 0.87; cos 37° = 0.8; cos 53° = 0.6)",
+          "Ein gleichförmiger Schilderarm mit {P} N Gewichtskraft und {L} m Länge ist an einem Ende gelenkig an einer senkrechten Wand befestigt. Ein am anderen Ende des Arms befestigter Draht ist an der Wand fixiert und bildet mit dem Arm einen Winkel von {th}°. Ein Schild mit {G} N Gewichtskraft hängt {x} m vom Gelenk entfernt am Arm, und der Arm ist waagerecht im Gleichgewicht. Wie groß ist die Drahtkraft in N? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8; cos 30° ≈ 0,87; cos 37° = 0,8; cos 53° = 0,6)",
+        ),
+      },
+      { // 4: vinç/çubuk, kova
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir direk kol, bir ucundan düşey duvara menteşeyle bağlanmıştır. Kolun diğer ucuna bağlı bir halat duvara tutturulmuştur; halat kolla {th}° açı yapmaktadır. Kolun menteşeden {x} m uzaklıktaki noktasına {G} N ağırlığında bir kova asılıdır ve kol yatay olarak dengededir. Halattaki gerilme kuvveti kaç N'dir? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8; cos 30° ≈ 0,87; cos 37° = 0,8; cos 53° = 0,6)",
+          "A uniform pole arm of weight {P} N and length {L} m is hinged at one end to a vertical wall. A rope tied to the other end of the arm is fixed to the wall and makes an angle of {th}° with the arm. A bucket of weight {G} N hangs from the arm {x} m from the hinge, and the arm is in horizontal equilibrium. What is the tension in the rope, in N? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8; cos 30° ≈ 0.87; cos 37° = 0.8; cos 53° = 0.6)",
+          "Ein gleichförmiger Mastarm mit {P} N Gewichtskraft und {L} m Länge ist an einem Ende gelenkig an einer senkrechten Wand befestigt. Ein am anderen Ende des Arms befestigtes Seil ist an der Wand fixiert und bildet mit dem Arm einen Winkel von {th}°. Ein Eimer mit {G} N Gewichtskraft hängt {x} m vom Gelenk entfernt am Arm, und der Arm ist waagerecht im Gleichgewicht. Wie groß ist die Seilkraft in N? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8; cos 30° ≈ 0,87; cos 37° = 0,8; cos 53° = 0,6)",
+        ),
+      },
+      { // 5: lamba
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir askı çubuğu, bir ucundan düşey duvara menteşeyle bağlanmıştır. Çubuğun diğer ucuna bağlı bir zincir duvara tutturulmuştur; zincir çubukla {th}° açı yapmaktadır. Çubuğun menteşeden {x} m uzaklıktaki noktasına {G} N ağırlığında bir fener asılıdır ve çubuk yatay olarak dengededir. Zincirdeki gerilme kuvveti kaç N'dir? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8; cos 30° ≈ 0,87; cos 37° = 0,8; cos 53° = 0,6)",
+          "A uniform hanging rod of weight {P} N and length {L} m is hinged at one end to a vertical wall. A chain tied to the other end of the rod is fixed to the wall and makes an angle of {th}° with the rod. A lantern of weight {G} N hangs from the rod {x} m from the hinge, and the rod is in horizontal equilibrium. What is the tension in the chain, in N? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8; cos 30° ≈ 0.87; cos 37° = 0.8; cos 53° = 0.6)",
+          "Eine gleichförmige Hängestange mit {P} N Gewichtskraft und {L} m Länge ist an einem Ende gelenkig an einer senkrechten Wand befestigt. Eine am anderen Ende der Stange befestigte Kette ist an der Wand fixiert und bildet mit der Stange einen Winkel von {th}°. Eine Laterne mit {G} N Gewichtskraft hängt {x} m vom Gelenk entfernt an der Stange, und die Stange ist waagerecht im Gleichgewicht. Wie groß ist die Kettenkraft in N? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8; cos 30° ≈ 0,87; cos 37° = 0,8; cos 53° = 0,6)",
+        ),
+      },
+    ],
   });
 
   // ---------- 2) Kareli zeminde delikli levhanın kütle merkezi (şekilli, zor) ----------
   // Kare levha (a×a) – kare delik (b×b): x_KM = (A·x_A − B·x_B) / (A − B).
+  // Delikli levha şekli: o = {fill: levha dolgu sınıfı, deco: steel|glass|card|"", ad: malzeme adı}
+  const levhaSekil = (o) => (v, f) => {
+    const u = Math.min(30, 180 / v.a), x0 = 40, y0 = 28, n = v.a, L = n * u;
+    const s = f.svg(x0 + L + 70, y0 + L + 36);
+    let deco = "";
+    if (o.deco === "steel") deco = [[6, 6], [L - 6, 6], [6, L - 6], [L - 6, L - 6]].map(([dx, dy]) => f.circle(x0 + dx, y0 + dy, 1.8, "dot")).join("");
+    else if (o.deco === "glass") deco = f.line(x0 + 6, y0 + 22, x0 + 22, y0 + 6, "thin") + f.line(x0 + 6, y0 + 32, x0 + 32, y0 + 6, "thin");
+    else if (o.deco === "card") deco = f.rect(x0 + 3, y0 + 3, L - 6, L - 6, "ghost");
+    s.add(
+      f.rect(x0, y0, L, L, o.fill),
+      f.rect(x0 + v.hx * u, y0 + (n - v.hy - v.b) * u, v.b * u, v.b * u, "obj"),
+      Array.from({ length: n - 1 }, (_, i) => f.line(x0 + (i + 1) * u, y0, x0 + (i + 1) * u, y0 + L, "thin") + f.line(x0, y0 + (i + 1) * u, x0 + L, y0 + (i + 1) * u, "thin")).join(""),
+      f.rect(x0 + v.hx * u, y0 + (n - v.hy - v.b) * u, v.b * u, v.b * u, "ghost"), deco,
+      f.line(x0, y0, x0 + L, y0, "ln"), f.line(x0, y0 + L, x0 + L, y0 + L, "ln"),
+      f.line(x0, y0, x0, y0 + L, "ln"), f.line(x0 + L, y0, x0 + L, y0 + L, "ln"),
+      f.dot(x0, y0 + L, 3), f.text(x0 - 8, y0 + L + 10, "O", { a: "end" }),
+      f.dimH(x0 + L - u, x0 + L, y0 + L + 14, f.$("c") + " cm", true),
+      o.ad ? f.text(x0, 10, f.t(o.ad), { cls: "mut", a: "start" }) : "");
+    return s;
+  };
   add({
     id: "fiz12-tork-delikli-levha-kutle-merkezi", level: 3,
     vars: {
@@ -76,22 +128,62 @@
       "A square piece is cut out of a uniform square plate of constant thickness, as shown. Each square of the grid has a side of {c} cm. How far, in cm, is the centre of mass of the remaining plate from the left edge of the plate (the vertical edge through point O)?",
       "Aus einer homogenen, gleich dicken quadratischen Platte wird wie abgebildet ein quadratisches Stück herausgeschnitten. Jedes Kästchen hat die Seitenlänge {c} cm. Wie weit in cm ist der Schwerpunkt der Restplatte vom linken Rand der Platte (der senkrechten Kante durch O) entfernt?",
     ),
-    figure: (v, f) => {
-      const u = Math.min(30, 180 / v.a), x0 = 40, y0 = 20, n = v.a;
-      const s = f.svg(x0 + n * u + 70, y0 + n * u + 36);
-      s.add(
-        f.rect(x0, y0, n * u, n * u, "liq"),
-        f.rect(x0 + v.hx * u, y0 + (n - v.hy - v.b) * u, v.b * u, v.b * u, "obj"),
-        // kareler sayılabilsin diye ızgara çizgileri levhanın ve deliğin üstünde
-        Array.from({ length: n - 1 }, (_, i) => f.line(x0 + (i + 1) * u, y0, x0 + (i + 1) * u, y0 + n * u, "thin") + f.line(x0, y0 + (i + 1) * u, x0 + n * u, y0 + (i + 1) * u, "thin")).join(""),
-        f.rect(x0 + v.hx * u, y0 + (n - v.hy - v.b) * u, v.b * u, v.b * u, "ghost"),
-        f.line(x0, y0, x0 + n * u, y0, "ln"), f.line(x0, y0 + n * u, x0 + n * u, y0 + n * u, "ln"),
-        f.line(x0, y0, x0, y0 + n * u, "ln"), f.line(x0 + n * u, y0, x0 + n * u, y0 + n * u, "ln"),
-        f.dot(x0, y0 + n * u, 3), f.text(x0 - 8, y0 + n * u + 10, "O", { a: "end" }),
-        f.dimH(x0 + n * u - u, x0 + n * u, y0 + n * u + 14, f.$("c") + " cm", true),
-      );
-      return s;
+    figure: levhaSekil({ fill: "liq", deco: "", ad: null }),
+    // Kurgular: aynı model (türdeş levhada delik açılınca kütle merkezi; şekil ortak); farklı malzeme/ortam.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const u = Math.min(30, 180 / v.a), x0 = 40, y0 = 20, n = v.a;
+        const s = f.svg(x0 + n * u + 70, y0 + n * u + 36);
+        s.add(
+          f.rect(x0, y0, n * u, n * u, "liq"),
+          f.rect(x0 + v.hx * u, y0 + (n - v.hy - v.b) * u, v.b * u, v.b * u, "obj"),
+          // kareler sayılabilsin diye ızgara çizgileri levhanın ve deliğin üstünde
+          Array.from({ length: n - 1 }, (_, i) => f.line(x0 + (i + 1) * u, y0, x0 + (i + 1) * u, y0 + n * u, "thin") + f.line(x0, y0 + (i + 1) * u, x0 + n * u, y0 + (i + 1) * u, "thin")).join(""),
+          f.rect(x0 + v.hx * u, y0 + (n - v.hy - v.b) * u, v.b * u, v.b * u, "ghost"),
+          f.line(x0, y0, x0 + n * u, y0, "ln"), f.line(x0, y0 + n * u, x0 + n * u, y0 + n * u, "ln"),
+          f.line(x0, y0, x0, y0 + n * u, "ln"), f.line(x0 + n * u, y0, x0 + n * u, y0 + n * u, "ln"),
+          f.dot(x0, y0 + n * u, 3), f.text(x0 - 8, y0 + n * u + 10, "O", { a: "end" }),
+          f.dimH(x0 + n * u - u, x0 + n * u, y0 + n * u + 14, f.$("c") + " cm", true),
+        );
+        return s;
+      },
     },
+    scenarios: [
+      {}, // 1: kare levha (ana şablon)
+      { // 2: metal levha
+        figure: levhaSekil({ fill: "liq", deco: "steel", ad: { tr: "çelik levha", en: "steel plate", de: "Stahlplatte" } }),
+        text: T(
+          "Türdeş ve eşit kalınlıktaki kare biçimli bir çelik levhadan şekildeki gibi kare biçimli bir parça kesilip çıkarılıyor. Kareli zemindeki her karenin kenarı {c} cm'dir. Kalan levhanın kütle merkezinin, levhanın sol kenarına (O noktasından geçen düşey kenar) uzaklığı kaç cm'dir?",
+          "A square piece is cut out of a uniform steel plate of equal thickness as shown. Each square of the grid has a side of {c} cm. How far is the centre of mass of the remaining plate from the left edge of the plate (the vertical edge through point O), in cm?",
+          "Aus einer gleichförmigen quadratischen Stahlplatte gleicher Dicke wird wie abgebildet ein quadratisches Stück herausgeschnitten. Jedes Kästchen des Gitters hat die Seitenlänge {c} cm. Wie weit liegt der Schwerpunkt der restlichen Platte vom linken Rand der Platte (die senkrechte Kante durch den Punkt O) entfernt, in cm?",
+        ),
+      },
+      { // 3: kontrplak
+        figure: levhaSekil({ fill: "liq2", deco: "", ad: { tr: "kontrplak levha", en: "plywood sheet", de: "Sperrholzplatte" } }),
+        text: T(
+          "Bir marangoz, türdeş ve eşit kalınlıktaki kare biçimli bir kontrplak levhadan şekildeki gibi kare biçimli bir parça kesip çıkarıyor. Kareli zemindeki her karenin kenarı {c} cm'dir. Kalan levhanın kütle merkezinin, levhanın sol kenarına (O noktasından geçen düşey kenar) uzaklığı kaç cm'dir?",
+          "A carpenter cuts a square piece out of a uniform square plywood sheet of equal thickness as shown. Each square of the grid has a side of {c} cm. How far is the centre of mass of the remaining sheet from the left edge of the sheet (the vertical edge through point O), in cm?",
+          "Ein Tischler schneidet aus einer gleichförmigen quadratischen Sperrholzplatte gleicher Dicke wie abgebildet ein quadratisches Stück heraus. Jedes Kästchen des Gitters hat die Seitenlänge {c} cm. Wie weit liegt der Schwerpunkt der restlichen Platte vom linken Rand der Platte (die senkrechte Kante durch den Punkt O) entfernt, in cm?",
+        ),
+      },
+      { // 4: karton
+        figure: levhaSekil({ fill: "liq2", deco: "card", ad: { tr: "mukavva", en: "cardboard", de: "Pappe" } }),
+        text: T(
+          "Bir öğrenci, türdeş ve eşit kalınlıktaki kare biçimli bir mukavvadan şekildeki gibi kare biçimli bir parça kesip çıkarıyor. Kareli zemindeki her karenin kenarı {c} cm'dir. Kalan mukavvanın kütle merkezinin, mukavvanın sol kenarına (O noktasından geçen düşey kenar) uzaklığı kaç cm'dir?",
+          "A student cuts a square piece out of a uniform square cardboard sheet of equal thickness as shown. Each square of the grid has a side of {c} cm. How far is the centre of mass of the remaining cardboard from its left edge (the vertical edge through point O), in cm?",
+          "Eine Schülerin schneidet aus einem gleichförmigen quadratischen Pappkarton gleicher Dicke wie abgebildet ein quadratisches Stück heraus. Jedes Kästchen des Gitters hat die Seitenlänge {c} cm. Wie weit liegt der Schwerpunkt des restlichen Kartons von dessen linkem Rand (die senkrechte Kante durch den Punkt O) entfernt, in cm?",
+        ),
+      },
+      { // 5: cam/fayans
+        figure: levhaSekil({ fill: "liq", deco: "glass", ad: { tr: "cam levha", en: "glass pane", de: "Glasscheibe" } }),
+        text: T(
+          "Türdeş ve eşit kalınlıktaki kare biçimli bir cam levhadan, havalandırma için şekildeki gibi kare biçimli bir parça kesilip çıkarılıyor. Kareli zemindeki her karenin kenarı {c} cm'dir. Kalan levhanın kütle merkezinin, levhanın sol kenarına (O noktasından geçen düşey kenar) uzaklığı kaç cm'dir?",
+          "A square piece is cut out of a uniform square glass pane of equal thickness for ventilation, as shown. Each square of the grid has a side of {c} cm. How far is the centre of mass of the remaining pane from the left edge of the pane (the vertical edge through point O), in cm?",
+          "Aus einer gleichförmigen quadratischen Glasscheibe gleicher Dicke wird zur Belüftung wie abgebildet ein quadratisches Stück herausgeschnitten. Jedes Kästchen des Gitters hat die Seitenlänge {c} cm. Wie weit liegt der Schwerpunkt der restlichen Scheibe vom linken Rand der Scheibe (die senkrechte Kante durch den Punkt O) entfernt, in cm?",
+        ),
+      },
+    ],
   });
 
   // ---------- 3) İpe asılı çubuk yargıları (yanılgılı) ----------
@@ -123,6 +215,38 @@
       "Loads of weight {G1} N and {G2} N hang from the left and right ends of a uniform rod of weight {P} N and length {L} m. The rod is hung from a vertical string tied to the ceiling and balanced horizontally. Therefore,",
       "An einem homogenen Stab (Gewichtskraft {P} N, Länge {L} m) hängen am linken Ende {G1} N und am rechten Ende {G2} N. Der Stab hängt an einem senkrechten Faden an der Decke und ist waagerecht im Gleichgewicht. Damit gilt:",
     ),
+    // Kurgular: aynı model (ipten asılı çubuk, asılma noktası = ağırlık merkezi); farklı düzenek. Yargılar ortak.
+    scenarios: [
+      {}, // 1: ipten asılı çubuk (ana şablon)
+      { // 2: mobil
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir mobil çubuğunun sol ucuna {G1} N, sağ ucuna {G2} N ağırlığında süs cisimleri asılmıştır. Çubuk, tavana bağlı düşey bir ipten asılarak yatay konumda dengeye getiriliyor. Buna göre,",
+          "Ornaments of weight {G1} N and {G2} N hang from the left and right ends of a uniform mobile rod of weight {P} N and length {L} m. The rod is hung from a vertical string tied to the ceiling and brought to equilibrium in a horizontal position. Therefore,",
+          "An den Enden eines gleichförmigen Mobilestabs mit {P} N Gewichtskraft und {L} m Länge hängen links ein Schmuckstück mit {G1} N und rechts eines mit {G2} N Gewichtskraft. Der Stab wird an einem senkrechten, an der Decke befestigten Faden aufgehängt und waagerecht ins Gleichgewicht gebracht. Damit gilt:",
+        ),
+      },
+      { // 3: kantar / terazi çubuğu
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir kantar çubuğunun sol ucuna {G1} N, sağ ucuna {G2} N ağırlığında kefeler ve yükler asılmıştır. Çubuk, tavana bağlı düşey bir ipten asılarak yatay konumda dengeye getiriliyor. Buna göre,",
+          "Pans with loads of weight {G1} N and {G2} N hang from the left and right ends of a uniform balance beam of weight {P} N and length {L} m. The beam is hung from a vertical string tied to the ceiling and brought to equilibrium in a horizontal position. Therefore,",
+          "An den Enden eines gleichförmigen Waagebalkens mit {P} N Gewichtskraft und {L} m Länge hängen links eine Schale samt Last mit {G1} N und rechts eine mit {G2} N Gewichtskraft. Der Balken wird an einem senkrechten, an der Decke befestigten Faden aufgehängt und waagerecht ins Gleichgewicht gebracht. Damit gilt:",
+        ),
+      },
+      { // 4: balkon çiçeklikleri
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir balkon askı çubuğunun sol ucuna {G1} N, sağ ucuna {G2} N ağırlığında çiçeklikler asılmıştır. Çubuk, tavana bağlı düşey bir ipten asılarak yatay konumda dengeye getiriliyor. Buna göre,",
+          "Flower baskets of weight {G1} N and {G2} N hang from the left and right ends of a uniform balcony hanging rod of weight {P} N and length {L} m. The rod is hung from a vertical rope tied to the ceiling and brought to equilibrium in a horizontal position. Therefore,",
+          "An den Enden einer gleichförmigen Balkon-Hängestange mit {P} N Gewichtskraft und {L} m Länge hängen links ein Blumenkorb mit {G1} N und rechts einer mit {G2} N Gewichtskraft. Die Stange wird an einem senkrechten, an der Decke befestigten Seil aufgehängt und waagerecht ins Gleichgewicht gebracht. Damit gilt:",
+        ),
+      },
+      { // 5: sergi/mağaza
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir vitrin çubuğunun sol ucuna {G1} N, sağ ucuna {G2} N ağırlığında tabelalar asılmıştır. Çubuk, tavana bağlı düşey bir ipten asılarak yatay konumda dengeye getiriliyor. Buna göre,",
+          "Signs of weight {G1} N and {G2} N hang from the left and right ends of a uniform shop-window rod of weight {P} N and length {L} m. The rod is hung from a vertical cord tied to the ceiling and brought to equilibrium in a horizontal position. Therefore,",
+          "An den Enden einer gleichförmigen Schaufensterstange mit {P} N Gewichtskraft und {L} m Länge hängen links ein Schild mit {G1} N und rechts eines mit {G2} N Gewichtskraft. Die Stange wird an einer senkrechten, an der Decke befestigten Schnur aufgehängt und waagerecht ins Gleichgewicht gebracht. Damit gilt:",
+        ),
+      },
+    ],
   });
 
   // ---------- 4) Masadan taşan tahtalar: en büyük taşma uzunluğu (sıralama, yanılgılı) ----------
@@ -145,6 +269,38 @@
       "Uniform planks K, L and M are pushed out over the edge of a horizontal table; a load sits on the overhanging end of each plank. Plank K is {LK} m long, weighs {PK} N and carries {GK} N; plank L is {LL} m long, weighs {PL} N and carries {GL} N; plank M is {LM} m long, weighs {PM} N and carries {GM} N. How are the largest overhangs d<sub>K</sub>, d<sub>L</sub> and d<sub>M</sub> without tipping related?",
       "Die homogenen Bretter K, L und M werden über die Kante eines waagerechten Tisches hinausgeschoben; auf dem überstehenden Ende jedes Bretts liegt eine Last. K ist {LK} m lang, wiegt {PK} N und trägt {GK} N; L ist {LL} m lang, wiegt {PL} N und trägt {GL} N; M ist {LM} m lang, wiegt {PM} N und trägt {GM} N. Wie verhalten sich die größten Überhänge d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub> ohne Kippen zueinander?",
     ),
+    // Kurgular: aynı model (masadan taşan tahta, devrilme eşiği ile sıralama); farklı ortam.
+    scenarios: [
+      {}, // 1: masa kenarından taşan tahtalar (ana şablon)
+      { // 2: iskele
+        text: T(
+          "Türdeş K, L ve M tahtaları bir iskele platformunun kenarından dışarı doğru kaydırılıyor; her tahtanın dışarı taşan ucunda bir işçi yükü durmaktadır. K tahtasının boyu {LK} m, ağırlığı {PK} N, ucundaki yük {GK} N; L tahtasının boyu {LL} m, ağırlığı {PL} N, yükü {GL} N; M tahtasının boyu {LM} m, ağırlığı {PM} N, yükü {GM} N'dir. Tahtaların devrilmeden platformdan taşabilecekleri en büyük uzunluklar d<sub>K</sub>, d<sub>L</sub> ve d<sub>M</sub> arasındaki ilişki nedir?",
+          "Uniform planks K, L and M are slid outward over the edge of a scaffold platform; a load stands on the overhanging end of each plank. Plank K has length {LK} m, weight {PK} N and end load {GK} N; plank L has length {LL} m, weight {PL} N and load {GL} N; plank M has length {LM} m, weight {PM} N and load {GM} N. How are the greatest lengths d<sub>K</sub>, d<sub>L</sub> and d<sub>M</sub> by which the planks can overhang the platform without tipping related?",
+          "Gleichförmige Bretter K, L und M werden über die Kante einer Gerüstplattform hinausgeschoben; auf dem überstehenden Ende jedes Brettes steht eine Last. Brett K hat die Länge {LK} m, die Gewichtskraft {PK} N und die Endlast {GK} N; Brett L die Länge {LL} m, {PL} N und die Last {GL} N; Brett M die Länge {LM} m, {PM} N und die Last {GM} N. Wie verhalten sich die größten Überstände d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub>, mit denen die Bretter über die Plattform hinausragen können, ohne zu kippen?",
+        ),
+      },
+      { // 3: tezgâh
+        text: T(
+          "Türdeş K, L ve M tahtaları bir atölye tezgâhının kenarından dışarı doğru kaydırılıyor; her tahtanın tezgâhtan taşan ucunda bir yük durmaktadır. K tahtasının boyu {LK} m, ağırlığı {PK} N, ucundaki yük {GK} N; L tahtasının boyu {LL} m, ağırlığı {PL} N, yükü {GL} N; M tahtasının boyu {LM} m, ağırlığı {PM} N, yükü {GM} N'dir. Tahtaların devrilmeden tezgâhtan taşabilecekleri en büyük uzunluklar d<sub>K</sub>, d<sub>L</sub> ve d<sub>M</sub> arasındaki ilişki nedir?",
+          "Uniform planks K, L and M are slid outward over the edge of a workshop bench; a load stands on the overhanging end of each plank. Plank K has length {LK} m, weight {PK} N and end load {GK} N; plank L has length {LL} m, weight {PL} N and load {GL} N; plank M has length {LM} m, weight {PM} N and load {GM} N. How are the greatest lengths d<sub>K</sub>, d<sub>L</sub> and d<sub>M</sub> by which the planks can overhang the bench without tipping related?",
+          "Gleichförmige Bretter K, L und M werden über die Kante einer Werkbank hinausgeschoben; auf dem überstehenden Ende jedes Brettes steht eine Last. Brett K hat die Länge {LK} m, die Gewichtskraft {PK} N und die Endlast {GK} N; Brett L die Länge {LL} m, {PL} N und die Last {GL} N; Brett M die Länge {LM} m, {PM} N und die Last {GM} N. Wie verhalten sich die größten Überstände d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub>, mit denen die Bretter über die Werkbank hinausragen können, ohne zu kippen?",
+        ),
+      },
+      { // 4: havuz kenarı
+        text: T(
+          "Türdeş K, L ve M tahtaları bir havuz kenarından suya doğru kaydırılıyor; her tahtanın havuzdan taşan ucunda bir yük durmaktadır. K tahtasının boyu {LK} m, ağırlığı {PK} N, ucundaki yük {GK} N; L tahtasının boyu {LL} m, ağırlığı {PL} N, yükü {GL} N; M tahtasının boyu {LM} m, ağırlığı {PM} N, yükü {GM} N'dir. Tahtaların devrilmeden havuz kenarından taşabilecekleri en büyük uzunluklar d<sub>K</sub>, d<sub>L</sub> ve d<sub>M</sub> arasındaki ilişki nedir?",
+          "Uniform planks K, L and M are slid outward over the edge of a pool towards the water; a load stands on the overhanging end of each plank. Plank K has length {LK} m, weight {PK} N and end load {GK} N; plank L has length {LL} m, weight {PL} N and load {GL} N; plank M has length {LM} m, weight {PM} N and load {GM} N. How are the greatest lengths d<sub>K</sub>, d<sub>L</sub> and d<sub>M</sub> by which the planks can overhang the pool edge without tipping related?",
+          "Gleichförmige Bretter K, L und M werden über den Beckenrand zum Wasser hin hinausgeschoben; auf dem überstehenden Ende jedes Brettes steht eine Last. Brett K hat die Länge {LK} m, die Gewichtskraft {PK} N und die Endlast {GK} N; Brett L die Länge {LL} m, {PL} N und die Last {GL} N; Brett M die Länge {LM} m, {PM} N und die Last {GM} N. Wie verhalten sich die größten Überstände d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub>, mit denen die Bretter über den Beckenrand hinausragen können, ohne zu kippen?",
+        ),
+      },
+      { // 5: balkon/duvar çıkıntısı
+        text: T(
+          "Türdeş K, L ve M tahtaları bir inşaat duvarının üst kenarından dışarı doğru kaydırılıyor; her tahtanın duvardan taşan ucunda bir yük durmaktadır. K tahtasının boyu {LK} m, ağırlığı {PK} N, ucundaki yük {GK} N; L tahtasının boyu {LL} m, ağırlığı {PL} N, yükü {GL} N; M tahtasının boyu {LM} m, ağırlığı {PM} N, yükü {GM} N'dir. Tahtaların devrilmeden duvardan taşabilecekleri en büyük uzunluklar d<sub>K</sub>, d<sub>L</sub> ve d<sub>M</sub> arasındaki ilişki nedir?",
+          "Uniform planks K, L and M are slid outward over the top edge of a building wall; a load stands on the overhanging end of each plank. Plank K has length {LK} m, weight {PK} N and end load {GK} N; plank L has length {LL} m, weight {PL} N and load {GL} N; plank M has length {LM} m, weight {PM} N and load {GM} N. How are the greatest lengths d<sub>K</sub>, d<sub>L</sub> and d<sub>M</sub> by which the planks can overhang the wall without tipping related?",
+          "Gleichförmige Bretter K, L und M werden über die Oberkante einer Mauer hinausgeschoben; auf dem überstehenden Ende jedes Brettes steht eine Last. Brett K hat die Länge {LK} m, die Gewichtskraft {PK} N und die Endlast {GK} N; Brett L die Länge {LL} m, {PL} N und die Last {GL} N; Brett M die Länge {LM} m, {PM} N und die Last {GM} N. Wie verhalten sich die größten Überstände d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub>, mit denen die Bretter über die Mauer hinausragen können, ohne zu kippen?",
+        ),
+      },
+    ],
   });
 
   // ---------- 5) Yazılı: el arabası (MEB yazılı biçimi) ----------
@@ -215,6 +371,38 @@
           { points: 1, text: T("İşçinin yalnız {F:1} N uyguladığını, kalanını tekerleğin taşıdığını belirtir.", "States that the worker applies only {F:1} N and the wheel carries the rest.", "Gibt an, dass der Arbeiter nur {F:1} N aufbringt und das Rad den Rest trägt.") },
           { points: 2, text: T("Kuvvet kolunun yük kolundan uzun olmasıyla (tork dengesi) açıklar.", "Explains it by the force arm being longer than the load arm (balance of torques).", "Erklärt es damit, dass der Kraftarm länger als der Lastarm ist (Drehmomentgleichgewicht).") },
         ],
+      },
+    ],
+    // Kurgular: aynı model (tekerlek miline göre tork dengesi, kaldırma kuvveti F = G·d1/(d1+d2)); farklı el arabası ve iş. Sorular ortak.
+    scenarios: [
+      {}, // 1: yüklü el arabası (ana şablon)
+      { // 2: bahçıvan
+        text: T(
+          "Bir bahçıvan, toprak yüklü bir el arabasının kollarından tutup düşey yukarı doğru kuvvet uygulayarak arabayı yerden hafifçe kaldırıyor ve hareketsiz tutuyor. Yük ve arabanın toplam ağırlığı {G} N'dir; bu ağırlığın etki çizgisi tekerlek milinden yatayda {d1} m, bahçıvanın tuttuğu kollar ise milden yatayda {d2} m uzaktadır. Buna göre aşağıdaki soruları cevaplayınız.",
+          "A gardener holds a wheelbarrow loaded with soil motionless and slightly raised off the ground by gripping its handles and pushing vertically upwards. The total weight of load and barrow is {G} N; the line of action of this weight is {d1} m horizontally from the wheel axle, and the handles the gardener grips are {d2} m horizontally from the axle. Answer the following questions.",
+          "Ein Gärtner hält eine mit Erde beladene Schubkarre an den Griffen mit senkrecht nach oben gerichteter Kraft leicht vom Boden abgehoben in Ruhe. Die Gesamtgewichtskraft von Last und Karre beträgt {G} N; die Wirkungslinie dieser Gewichtskraft ist waagerecht {d1} m von der Radachse entfernt, die Griffe, an denen der Gärtner hält, sind waagerecht {d2} m von der Achse entfernt. Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 3: inşaat işçisi
+        text: T(
+          "Bir inşaat işçisi, harç yüklü bir el arabasının kollarından tutup düşey yukarı doğru kuvvet uygulayarak arabayı yerden hafifçe kaldırıyor ve hareketsiz tutuyor. Yük ve arabanın toplam ağırlığı {G} N'dir; bu ağırlığın etki çizgisi tekerlek milinden yatayda {d1} m, işçinin tuttuğu kollar ise milden yatayda {d2} m uzaktadır. Buna göre aşağıdaki soruları cevaplayınız.",
+          "A construction worker holds a wheelbarrow loaded with mortar motionless and slightly raised off the ground by gripping its handles and pushing vertically upwards. The total weight of load and barrow is {G} N; the line of action of this weight is {d1} m horizontally from the wheel axle, and the handles the worker grips are {d2} m horizontally from the axle. Answer the following questions.",
+          "Ein Bauarbeiter hält eine mit Mörtel beladene Schubkarre an den Griffen mit senkrecht nach oben gerichteter Kraft leicht vom Boden abgehoben in Ruhe. Die Gesamtgewichtskraft von Last und Karre beträgt {G} N; die Wirkungslinie dieser Gewichtskraft ist waagerecht {d1} m von der Radachse entfernt, die Griffe, an denen der Arbeiter hält, sind waagerecht {d2} m von der Achse entfernt. Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 4: market çalışanı
+        text: T(
+          "Bir fidanlık çalışanı, saksı yüklü bir el arabasının kollarından tutup düşey yukarı doğru kuvvet uygulayarak arabayı yerden hafifçe kaldırıyor ve hareketsiz tutuyor. Yük ve arabanın toplam ağırlığı {G} N'dir; bu ağırlığın etki çizgisi tekerlek milinden yatayda {d1} m, çalışanın tuttuğu kollar ise milden yatayda {d2} m uzaktadır. Buna göre aşağıdaki soruları cevaplayınız.",
+          "A nursery worker holds a wheelbarrow loaded with flowerpots motionless and slightly raised off the ground by gripping its handles and pushing vertically upwards. The total weight of load and barrow is {G} N; the line of action of this weight is {d1} m horizontally from the wheel axle, and the handles the worker grips are {d2} m horizontally from the axle. Answer the following questions.",
+          "Ein Gärtnereimitarbeiter hält eine mit Blumentöpfen beladene Schubkarre an den Griffen mit senkrecht nach oben gerichteter Kraft leicht vom Boden abgehoben in Ruhe. Die Gesamtgewichtskraft von Last und Karre beträgt {G} N; die Wirkungslinie dieser Gewichtskraft ist waagerecht {d1} m von der Radachse entfernt, die Griffe, an denen der Mitarbeiter hält, sind waagerecht {d2} m von der Achse entfernt. Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 5: çiftçi
+        text: T(
+          "Bir çiftçi, patates yüklü bir el arabasının kollarından tutup düşey yukarı doğru kuvvet uygulayarak arabayı yerden hafifçe kaldırıyor ve hareketsiz tutuyor. Yük ve arabanın toplam ağırlığı {G} N'dir; bu ağırlığın etki çizgisi tekerlek milinden yatayda {d1} m, çiftçinin tuttuğu kollar ise milden yatayda {d2} m uzaktadır. Buna göre aşağıdaki soruları cevaplayınız.",
+          "A farmer holds a wheelbarrow loaded with potatoes motionless and slightly raised off the ground by gripping its handles and pushing vertically upwards. The total weight of load and barrow is {G} N; the line of action of this weight is {d1} m horizontally from the wheel axle, and the handles the farmer grips are {d2} m horizontally from the axle. Answer the following questions.",
+          "Ein Landwirt hält eine mit Kartoffeln beladene Schubkarre an den Griffen mit senkrecht nach oben gerichteter Kraft leicht vom Boden abgehoben in Ruhe. Die Gesamtgewichtskraft von Last und Karre beträgt {G} N; die Wirkungslinie dieser Gewichtskraft ist waagerecht {d1} m von der Radachse entfernt, die Griffe, an denen der Landwirt hält, sind waagerecht {d2} m von der Achse entfernt. Beantworte die folgenden Fragen.",
+        ),
       },
     ],
   });

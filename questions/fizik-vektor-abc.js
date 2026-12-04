@@ -54,7 +54,60 @@
       "Forces K, L and M, drawn on the square grid, act on the same point object. One side of a square represents a force of {s} N. {if:p == 1|What is the magnitude of the resultant force on the object, in N?|If the direction of force {if:p == 2|M|L} is reversed while the other forces stay the same, what is the magnitude of the resultant force on the object, in N?}",
       "Die im Kästchenraster gezeichneten Kräfte K, L und M greifen am selben punktförmigen Körper an. Eine Kästchenseite entspricht einer Kraft von {s} N. {if:p == 1|Wie groß ist der Betrag der resultierenden Kraft auf den Körper in N?|Wird die Richtung der Kraft {if:p == 2|M|L} umgekehrt und bleiben die anderen Kräfte gleich, wie groß ist dann der Betrag der resultierenden Kraft auf den Körper in N?}",
     ),
-    figure: (v, f) => {
+    figure: kareFig({ tr: "N", en: "N", de: "N" }, 1),
+    // Kurgular: kareli zeminde üç vektörün toplamı; kuryenin yer değiştirmeleri, buzda kızağı çeken çocuklar, halkayı dengeleyen dördüncü kuvvet, gemiyi çeken römorkörler.
+    scenarios: [
+      {}, // 1: noktasal cisme üç kuvvet (ana şablon)
+      { // 2: şehir haritasında kuryenin üç yer değiştirmesi
+        answer: "10 * F", unit: "m",
+        distractors: ["10 * d1", "10 * d2", "d3", "10 * d4"],
+        text: T(
+          "Kareli bir şehir haritasında bir kuryenin art arda yaptığı üç yer değiştirme K, L ve M vektörleriyle gösterilmiştir. Karelerin bir kenarı {=10*s} m'dir. {if:p == 1|Kuryenin başlangıç noktasına göre yer değiştirmesinin büyüklüğü kaç m'dir?|Kurye {if:p == 2|M|L} yer değiştirmesini aynı uzunlukta ama ters yönde yapsaydı, başlangıç noktasına göre yer değiştirmesinin büyüklüğü kaç m olurdu?}",
+          "On a city map drawn on a square grid, three successive displacements of a courier are shown as vectors K, L and M. One side of a square is {=10*s} m. {if:p == 1|What is the magnitude of the courier's displacement from the starting point, in metres?|If the courier had made displacement {if:p == 2|M|L} with the same length but in the opposite direction, what would the magnitude of the displacement from the start be, in metres?}",
+          "Auf einem Stadtplan mit Kästchenraster sind drei aufeinanderfolgende Verschiebungen eines Kuriers als Vektoren K, L und M eingezeichnet. Eine Kästchenseite entspricht {=10*s} m. {if:p == 1|Wie groß ist der Betrag der Verschiebung des Kuriers vom Startpunkt in Metern?|Hätte der Kurier die Verschiebung {if:p == 2|M|L} gleich lang, aber in Gegenrichtung gemacht, wie groß wäre dann der Betrag der Verschiebung vom Start in Metern?}"),
+        figure: kareFig({ tr: "m", en: "m", de: "m" }, 10),
+        steps: kareSteps({ tr: "{=10*s} m", en: "{=10*s} m", de: "{=10*s} m" }, "{=10*F} m",
+          T("Yer değiştirmeler uç uca eklenir; toplam yer değiştirme bileşenlerin toplamıdır.", "Displacements are added tip to tail; the total displacement is the sum of the components.", "Verschiebungen werden aneinandergehängt; die Gesamtverschiebung ist die Summe der Komponenten.")),
+      },
+      { // 3: buzda kızağı farklı yönlere çeken üç çocuk (kuşbakışı)
+        text: T(
+          "Kuşbakışı çizilen kareli şekilde, donmuş bir göldeki kızağı iplerle çeken üç çocuğun uyguladığı K, L ve M kuvvetleri gösterilmiştir. Karelerin bir kenarı {s} N büyüklüğündeki kuvveti gösteriyor. {if:p == 1|Çocukların kızağa uyguladığı bileşke kuvvetin büyüklüğü kaç N'dir?|{if:p == 2|M|L} kuvvetini uygulayan çocuk ipini aynı büyüklükte ama ters yönde çekseydi, kızağa uygulanan bileşke kuvvetin büyüklüğü kaç N olurdu?}",
+          "The square grid, seen from above, shows the forces K, L and M with which three children pull a sledge on a frozen lake using ropes. One side of a square represents a force of {s} N. {if:p == 1|What is the magnitude of the resultant force of the children on the sledge, in N?|If the child exerting force {if:p == 2|M|L} pulled with the same magnitude but in the opposite direction, what would the magnitude of the resultant force on the sledge be, in N?}",
+          "Das Kästchenraster (Draufsicht) zeigt die Kräfte K, L und M, mit denen drei Kinder einen Schlitten auf einem zugefrorenen See an Seilen ziehen. Eine Kästchenseite entspricht einer Kraft von {s} N. {if:p == 1|Wie groß ist die resultierende Kraft der Kinder auf den Schlitten in N?|Würde das Kind mit der Kraft {if:p == 2|M|L} gleich stark, aber in Gegenrichtung ziehen, wie groß wäre dann die resultierende Kraft auf den Schlitten in N?}"),
+        steps: kareSteps({ tr: "{s} N", en: "{s} N", de: "{s} N" }, "{F} N",
+          T("Kızağa aynı anda etki eden ip kuvvetleri vektörel toplanır.", "The rope forces acting on the sledge at the same time add as vectors.", "Die gleichzeitig wirkenden Seilkräfte addieren sich vektoriell.")),
+      },
+      { // 4: halkayı dengede tutacak dördüncü kuvvet
+        vars: {
+          iK: { min: 1, max: GV.length }, iL: { min: 1, max: GV.length }, iM: { min: 1, max: GV.length },
+          Kx: gx("iK"), Ky: gy("iK"), Lx: gx("iL"), Ly: gy("iL"), Mx: gx("iM"), My: gy("iM"),
+          p: { values: [1] }, s: { values: [2, 3, 4, 5, 6, 8, 10, 12, 15, 20] }, cL: "1", cM: "1",
+          rx: "Kx + Lx + Mx", ry: "Ky + Ly + My", R: "sqrt(rx * rx + ry * ry)", F: "s * R",
+          d1: "s * (sqrt(Kx * Kx + Ky * Ky) + sqrt(Lx * Lx + Ly * Ly) + sqrt(Mx * Mx + My * My))", d2: "s * (abs(rx) + abs(ry))", d3: "R", d4: "s * max(abs(rx), abs(ry))",
+        },
+        text: T(
+          "Yatay ve sürtünmesiz bir masadaki hafif bir halkaya K, L ve M kuvvetleri etki ediyor (kuşbakışı, kareli şekil). Karelerin bir kenarı {s} N büyüklüğündeki kuvveti gösteriyor. Halkanın durgun kalması için ona dördüncü bir kuvvet uygulanacaktır. Bu dördüncü kuvvetin büyüklüğü kaç N olmalıdır?",
+          "Forces K, L and M act on a light ring on a smooth horizontal table (view from above, square grid). One side of a square represents a force of {s} N. A fourth force is to be applied so that the ring stays at rest. What must the magnitude of this fourth force be, in N?",
+          "Auf einen leichten Ring auf einem glatten waagerechten Tisch wirken die Kräfte K, L und M (Draufsicht, Kästchenraster). Eine Kästchenseite entspricht einer Kraft von {s} N. Damit der Ring in Ruhe bleibt, soll eine vierte Kraft angreifen. Wie groß muss diese vierte Kraft in N sein?"),
+        steps: {
+          tr: ["Bileşenler (kare): K = ({Kx}, {Ky}), L = ({Lx}, {Ly}), M = ({Mx}, {My}); toplam R<sub>x</sub> = {rx}, R<sub>y</sub> = {ry}.", "Dengede dört kuvvetin toplamı sıfırdır: dördüncü kuvvet −R = ({=-rx}, {=-ry}) kare olmalıdır.", "Büyüklüğü √({=rx*rx} + {=ry*ry}) = {R} kare = {R} · {s} = {F} N."],
+          en: ["Components (squares): K = ({Kx}, {Ky}), L = ({Lx}, {Ly}), M = ({Mx}, {My}); sum R<sub>x</sub> = {rx}, R<sub>y</sub> = {ry}.", "In equilibrium the four forces add up to zero: the fourth force must be −R = ({=-rx}, {=-ry}) squares.", "Its magnitude is √({=rx*rx} + {=ry*ry}) = {R} squares = {R} · {s} = {F} N."],
+          de: ["Komponenten (Kästchen): K = ({Kx}, {Ky}), L = ({Lx}, {Ly}), M = ({Mx}, {My}); Summe R<sub>x</sub> = {rx}, R<sub>y</sub> = {ry}.", "Im Gleichgewicht ist die Summe der vier Kräfte null: Die vierte Kraft muss −R = ({=-rx}, {=-ry}) Kästchen sein.", "Ihr Betrag ist √({=rx*rx} + {=ry*ry}) = {R} Kästchen = {R} · {s} = {F} N."],
+        },
+      },
+      { // 5: limanda gemiyi çeken üç römorkör (kuşbakışı)
+        unit: "kN",
+        text: T(
+          "Kuşbakışı çizilen kareli şekilde, limandaki bir gemiye üç römorkörün halatlarla uyguladığı K, L ve M kuvvetleri gösterilmiştir. Karelerin bir kenarı {s} kN büyüklüğündeki kuvveti gösteriyor. {if:p == 1|Halatların gemiye uyguladığı bileşke kuvvetin büyüklüğü kaç kN'dir?|{if:p == 2|M|L} kuvvetini uygulayan römorkör aynı büyüklükte kuvvetle ters yönde çekseydi, bileşke kuvvetin büyüklüğü kaç kN olurdu?}",
+          "The square grid, seen from above, shows the forces K, L and M exerted on a ship in port by three tugboats through ropes. One side of a square represents a force of {s} kN. {if:p == 1|What is the magnitude of the resultant force of the ropes on the ship, in kN?|If the tugboat exerting force {if:p == 2|M|L} pulled with the same magnitude in the opposite direction, what would the magnitude of the resultant force be, in kN?}",
+          "Das Kästchenraster (Draufsicht) zeigt die Kräfte K, L und M, mit denen drei Schlepper ein Schiff im Hafen an Trossen ziehen. Eine Kästchenseite entspricht einer Kraft von {s} kN. {if:p == 1|Wie groß ist die resultierende Kraft der Trossen auf das Schiff in kN?|Würde der Schlepper mit der Kraft {if:p == 2|M|L} gleich stark in Gegenrichtung ziehen, wie groß wäre dann die resultierende Kraft in kN?}"),
+        figure: kareFig({ tr: "kN", en: "kN", de: "kN" }, 1),
+        steps: kareSteps({ tr: "{s} kN", en: "{s} kN", de: "{s} kN" }, "{F} kN",
+          T("Römorkörlerin halat kuvvetleri gemiye aynı anda etki eder ve vektörel toplanır.", "The tugboats' rope forces act on the ship at the same time and add as vectors.", "Die Trossenkräfte der Schlepper wirken gleichzeitig auf das Schiff und addieren sich vektoriell.")),
+      },
+    ],
+  });
+  function kareFig(u, mul) { return (v, f) => {
       const c = 20, x0 = 10, y0 = 8, cols = 16, rows = 6;
       const s = f.svg(x0 * 2 + cols * c, y0 + rows * c + 30);
       s.add(f.grid(x0, y0, cols, rows, c));
@@ -68,10 +121,18 @@
         s.add(f.dot(X1, Y1, 2.5), f.arrow(X1, Y1, X2, Y2, "acc"),
           f.text((X1 + X2) / 2 + 11 * nx, (Y1 + Y2) / 2 + 11 * ny, name, { cls: "b" }));
       });
-      s.add(f.text(x0, y0 + rows * c + 16, f.t({ tr: "1 kare kenarı = ", en: "1 square side = ", de: "1 Kästchenseite = " }) + f.$("s") + " N", { cls: "mut", a: "start" }));
+      s.add(f.text(x0, y0 + rows * c + 16, f.t({ tr: "1 kare kenarı = ", en: "1 square side = ", de: "1 Kästchenseite = " }) + f.n(v.s * mul) + " " + f.t(u), { cls: "mut", a: "start" }));
       return s;
-    },
-  });
+    }; }
+  // kareli kurgular için adım adım çözüm (birim/ölçek kurguya göre)
+  function kareSteps(scale, result, intro) {
+    const rev = { tr: "{if:p == 1|Üçü toplanır.|{if:p == 2|M ters çevrilince −M = ({=-Mx}, {=-My}) olur.|L ters çevrilince −L = ({=-Lx}, {=-Ly}) olur.}}", en: "{if:p == 1|Add all three.|{if:p == 2|Reversing M gives −M = ({=-Mx}, {=-My}).|Reversing L gives −L = ({=-Lx}, {=-Ly}).}}", de: "{if:p == 1|Alle drei addieren.|{if:p == 2|Umkehren von M ergibt −M = ({=-Mx}, {=-My}).|Umkehren von L ergibt −L = ({=-Lx}, {=-Ly}).}}" };
+    return {
+      tr: [intro.tr + " Bileşenler (kare): K = ({Kx}, {Ky}), L = ({Lx}, {Ly}), M = ({Mx}, {My}).", rev.tr + " Toplam: R<sub>x</sub> = {rx}, R<sub>y</sub> = {ry} kare.", "R = √({=rx*rx} + {=ry*ry}) = {R} kare.", `Bir kare ${scale.tr} olduğundan sonuç {R} · ${scale.tr} = ${result}.`],
+      en: [intro.en + " Components (squares): K = ({Kx}, {Ky}), L = ({Lx}, {Ly}), M = ({Mx}, {My}).", rev.en + " Sum: R<sub>x</sub> = {rx}, R<sub>y</sub> = {ry} squares.", "R = √({=rx*rx} + {=ry*ry}) = {R} squares.", `One square is ${scale.en}, so the result is {R} · ${scale.en} = ${result}.`],
+      de: [intro.de + " Komponenten (Kästchen): K = ({Kx}, {Ky}), L = ({Lx}, {Ly}), M = ({Mx}, {My}).", rev.de + " Summe: R<sub>x</sub> = {rx}, R<sub>y</sub> = {ry} Kästchen.", "R = √({=rx*rx} + {=ry*ry}) = {R} Kästchen.", `Ein Kästchen entspricht ${scale.de}, also ist das Ergebnis {R} · ${scale.de} = ${result}.`],
+    };
+  }
 
   // ---------- 2) Nehir: en kısa süre ile en kısa yol arasındaki süre farkı (çok adımlı) ----------
   // [akıntı v_a, karşıya dik bileşen v_y, kayığın suya göre sürati v_k]; v_a² + v_y² = v_k²
@@ -102,7 +163,71 @@
       "In a river with parallel banks {L} m apart, the current has a speed of {va} m/s everywhere. A motorboat whose speed relative to the water is {vk} m/s crosses from pier A to the opposite bank twice. On the first crossing it reaches the other bank in the shortest possible time; on the second it points its bow upstream at a suitable angle and lands at pier B, directly opposite A. How many seconds longer does the second crossing take than the first?",
       "In einem Fluss mit parallelen Ufern im Abstand {L} m hat die Strömung überall den Betrag {va} m/s. Ein Motorboot mit {vk} m/s relativ zum Wasser fährt zweimal vom Steg A zum anderen Ufer. Bei der ersten Überfahrt erreicht es das andere Ufer in kürzester Zeit; bei der zweiten richtet es den Bug in einem passenden Winkel stromaufwärts und legt am Steg B genau gegenüber von A an. Wie viele Sekunden länger dauert die zweite Überfahrt als die erste?",
     ),
+    // Kurgular: "en kısa süre" ile "dosdoğru karşıya" geçişin süre farkı; iki yüzücü, rüzgârlı vadide kargo dronu, taşıma bandında robot, yan rüzgârlı uçuş (dakika).
+    scenarios: [
+      {}, // 1: motorlu kayığın iki geçişi (ana şablon)
+      { // 2: aynı anda suya giren iki yüzücü
+        vars: rivVars([1, 5, 8, 10, 13, 14, 15], 1, { min: 40, max: 200, step: 10 }),
+        text: T(
+          "Kıyıları paralel ve genişliği {L} m olan bir nehirde akıntının sürati her yerde {va} m/s'dir. Suya göre süratleri {vk} m/s olan Ada ve Arda, aynı anda A noktasından suya giriyor. Ada karşı kıyıya en kısa sürede ulaşacak biçimde yüzüyor; Arda ise A'nın tam karşısındaki B noktasına çıkacak biçimde akıntıya karşı açılı yüzüyor. Arda karşı kıyıya Ada'dan kaç s sonra ulaşır?",
+          "In a river with parallel banks {L} m apart the current flows at {va} m/s everywhere. Ada and Arda, who both swim at {vk} m/s relative to the water, enter the water at point A at the same time. Ada swims so as to reach the other bank in the shortest time; Arda swims at an angle upstream so as to land at point B directly opposite A. How many seconds after Ada does Arda reach the other bank?",
+          "In einem Fluss mit parallelen Ufern im Abstand {L} m hat die Strömung überall {va} m/s. Ada und Arda schwimmen beide mit {vk} m/s relativ zum Wasser und steigen gleichzeitig am Punkt A ins Wasser. Ada schwimmt so, dass sie das andere Ufer in kürzester Zeit erreicht; Arda schwimmt schräg gegen die Strömung, um am Punkt B genau gegenüber von A anzukommen. Wie viele Sekunden nach Ada erreicht Arda das andere Ufer?"),
+        steps: rivSteps(T("Ada", "Ada", "Ada"), T("Arda", "Arda", "Arda"), "m/s", "s"),
+      },
+      { // 3: rüzgârlı vadide kargo dronu
+        vars: rivVars(null, 4, { min: 200, max: 1600, step: 40 }),
+        text: T(
+          "İki yamacı arasındaki genişlik {L} m olan bir vadide, vadi boyunca {va} m/s süratle sabit bir rüzgâr esiyor. Havaya göre sürati {vk} m/s olan bir kargo dronu, bir yamaçtaki A istasyonundan karşı yamaca iki kez uçuyor. Birinci uçuşta karşı yamaca en kısa sürede ulaşıyor; ikinci uçuşta burnunu rüzgâra karşı uygun açıyla çevirerek A'nın tam karşısındaki B istasyonuna iniyor. İkinci uçuş birinciden kaç s uzun sürer?",
+          "In a valley whose slopes are {L} m apart, a steady wind blows along the valley at {va} m/s. A cargo drone with an airspeed of {vk} m/s flies twice from station A on one slope to the opposite slope. On the first flight it reaches the other slope in the shortest time; on the second it turns its nose into the wind at a suitable angle and lands at station B directly opposite A. How many seconds longer does the second flight take?",
+          "In einem Tal mit {L} m Abstand zwischen den Hängen weht ein gleichmäßiger Wind mit {va} m/s talentlang. Eine Lastdrohne mit {vk} m/s relativ zur Luft fliegt zweimal von Station A an einem Hang zum gegenüberliegenden Hang. Beim ersten Flug erreicht sie den Hang in kürzester Zeit; beim zweiten dreht sie die Nase passend gegen den Wind und landet an Station B genau gegenüber von A. Wie viele Sekunden länger dauert der zweite Flug?"),
+        steps: rivSteps(T("Birinci uçuş", "First flight", "Erster Flug"), T("İkinci uçuş", "Second flight", "Zweiter Flug"), "m/s", "s"),
+      },
+      { // 4: fabrikada hareketli taşıma bandını geçen robot araç
+        vars: rivVars(null, 0.1, { min: 1, max: 8, step: 0.2 }),
+        text: T(
+          "Bir fabrikada genişliği {L} m olan bir taşıma bandı {va} m/s süratle hareket ediyor. Banda göre {vk} m/s süratle gidebilen küçük bir robot araç, bandın bir kenarındaki A noktasından karşı kenara iki kez geçiyor. Birinci geçişte karşı kenara en kısa sürede ulaşıyor; ikinci geçişte ise yönünü bandın hareketine karşı uygun açıyla çevirerek A'nın tam karşısındaki B noktasına ulaşıyor. İkinci geçiş birinciden kaç s uzun sürer?",
+          "In a factory a conveyor belt {L} m wide moves at {va} m/s. A small robot vehicle that can move at {vk} m/s relative to the belt crosses twice from point A on one edge to the other edge. On the first crossing it reaches the other edge in the shortest time; on the second it turns against the belt's motion at a suitable angle and reaches point B directly opposite A. How many seconds longer does the second crossing take?",
+          "In einer Fabrik läuft ein {L} m breites Förderband mit {va} m/s. Ein kleines Roboterfahrzeug, das relativ zum Band {vk} m/s fährt, überquert es zweimal vom Punkt A an einem Rand zum anderen Rand. Beim ersten Mal erreicht es den anderen Rand in kürzester Zeit; beim zweiten Mal dreht es passend gegen die Bandbewegung und erreicht den Punkt B genau gegenüber von A. Wie viele Sekunden länger dauert die zweite Überquerung?"),
+        steps: rivSteps(T("Birinci geçiş", "First crossing", "Erste Überquerung"), T("İkinci geçiş", "Second crossing", "Zweite Überquerung"), "m/s", "s"),
+      },
+      { // 5: kuzeydeki şehre rüzgârsız ve yan rüzgârlı günde uçuş (dakika)
+        vars: {
+          r: { values: [1, 2] }, va: "pick(r, 140, 160)", vy: "pick(r, 480, 300)", vk: "pick(r, 500, 340)",
+          j: { min: 1, max: 4 }, L: "pick(r, 600, 510) * j",
+          t1: "L / vk", t2: "L / vy", dt: "60 * (t2 - t1)",
+          d1: "60 * t2", d2: "60 * (L / (vk - va) - t1)", d3: "60 * (t2 - L / sqrt(vk * vk + va * va))", d4: "60 * t1",
+        },
+        where: ["r == 1 or j <= 3", ...distinct(["dt", "d1", "d2", "d3", "d4"], 0)],
+        decimals: 0, unit: "min",
+        text: T(
+          "Bir yolcu uçağı, havaya göre {vk} km/h süratle, tam kuzeyindeki {L} km uzaklıktaki şehre uçuyor. Rüzgârsız bir günde uçuş t<sub>1</sub> sürüyor. Başka bir gün doğuya doğru {va} km/h süratle sabit bir rüzgâr esiyor; pilot uçağın burnunu rüzgâra karşı uygun açıyla çevirerek uçağın yine tam kuzeye ilerlemesini sağlıyor ve uçuş t<sub>2</sub> sürüyor. t<sub>2</sub> süresi t<sub>1</sub> süresinden kaç dakika uzundur?",
+          "An airliner flies at {vk} km/h relative to the air to a city {L} km due north. On a windless day the flight takes t<sub>1</sub>. On another day a steady wind blows east at {va} km/h; the pilot turns the nose into the wind at a suitable angle so that the plane still travels due north, and the flight takes t<sub>2</sub>. How many minutes longer is t<sub>2</sub> than t<sub>1</sub>?",
+          "Ein Verkehrsflugzeug fliegt mit {vk} km/h relativ zur Luft zu einer Stadt {L} km genau nördlich. An einem windstillen Tag dauert der Flug t<sub>1</sub>. An einem anderen Tag weht ein gleichmäßiger Wind mit {va} km/h nach Osten; die Pilotin dreht die Nase passend gegen den Wind, sodass das Flugzeug weiterhin genau nach Norden fliegt, und der Flug dauert t<sub>2</sub>. Um wie viele Minuten ist t<sub>2</sub> länger als t<sub>1</sub>?"),
+        steps: {
+          tr: ["Rüzgârsız günde: t<sub>1</sub> = {L} / {vk} = {t1:2} h = {=60*t1:1} dk.", "Rüzgârlı günde uçağın rüzgâra karşı bileşeni rüzgârı sıfırlar ({va} km/h); kuzeye bileşen √({vk}² − {va}²) = {vy} km/h → t<sub>2</sub> = {L} / {vy} = {t2:2} h = {=60*t2:1} dk.", "Fark: {=60*t2:1} − {=60*t1:1} = {dt} dk."],
+          en: ["Windless day: t<sub>1</sub> = {L} / {vk} = {t1:2} h = {=60*t1:1} min.", "Windy day: the plane's component against the wind cancels it ({va} km/h); northward component √({vk}² − {va}²) = {vy} km/h → t<sub>2</sub> = {L} / {vy} = {t2:2} h = {=60*t2:1} min.", "Difference: {=60*t2:1} − {=60*t1:1} = {dt} min."],
+          de: ["Windstiller Tag: t<sub>1</sub> = {L} / {vk} = {t1:2} h = {=60*t1:1} min.", "Windiger Tag: Die Komponente gegen den Wind hebt ihn auf ({va} km/h); Nordkomponente √({vk}² − {va}²) = {vy} km/h → t<sub>2</sub> = {L} / {vy} = {t2:2} h = {=60*t2:1} min.", "Differenz: {=60*t2:1} − {=60*t1:1} = {dt} min."],
+        },
+      },
+    ],
   });
+  // nehir kurguları: hız tablosu ölçeklenir (mul), q satırları ve L aralığı kurguya göre
+  function rivVars(qs, mul, Lspec) {
+    const rows = RIV.map((r) => r.map((x) => Math.round(x * mul * 1000) / 1000));
+    return {
+      q: qs ? { values: qs } : { min: 1, max: RIV.length },
+      va: pickCol("q", rows, 0), vy: pickCol("q", rows, 1), vk: pickCol("q", rows, 2),
+      L: Lspec, t1: "L / vk", t2: "L / vy", dt: "t2 - t1",
+      d1: "t2", d2: "L / (vk - va) - t1", d3: "t2 - L / sqrt(vk * vk + va * va)", d4: "t1",
+    };
+  }
+  function rivSteps(A, B, u, tu) {
+    return {
+      tr: [`${A.tr}: yön karşıya dik; dik bileşen {vk} ${u} → t<sub>1</sub> = {L} / {vk} = {t1:1} ${tu}.`, `${B.tr}: yere göre hız karşıya dik olmalı; akış yönündeki {va} ${u} sıfırlanır, dik bileşen √({vk}² − {va}²) = {vy} ${u} → t<sub>2</sub> = {L} / {vy} = {t2:1} ${tu}.`, `Fark: {t2:1} − {t1:1} = {dt:1} ${tu}.`],
+      en: [`${A.en}: heading straight across; perpendicular component {vk} ${u} → t<sub>1</sub> = {L} / {vk} = {t1:1} ${tu}.`, `${B.en}: the velocity over the ground must point straight across; the {va} ${u} along the flow is cancelled, perpendicular component √({vk}² − {va}²) = {vy} ${u} → t<sub>2</sub> = {L} / {vy} = {t2:1} ${tu}.`, `Difference: {t2:1} − {t1:1} = {dt:1} ${tu}.`],
+      de: [`${A.de}: Ausrichtung senkrecht hinüber; senkrechte Komponente {vk} ${u} → t<sub>1</sub> = {L} / {vk} = {t1:1} ${tu}.`, `${B.de}: Die Geschwindigkeit über Grund muss senkrecht hinüber zeigen; die {va} ${u} längs der Strömung werden aufgehoben, senkrechte Komponente √({vk}² − {va}²) = {vy} ${u} → t<sub>2</sub> = {L} / {vy} = {t2:1} ${tu}.`, `Differenz: {t2:1} − {t1:1} = {dt:1} ${tu}.`],
+    };
+  }
 
   // ---------- 3) Yağmur ve hareketli gözlemci: bağıl hız ve şemsiye eğimi (yargı) ----------
   // [gözlemcinin yatay sürati v_x, yağmurun düşey sürati v_y, bağıl sürat V]; 45°'ye çok yakın çiftler yok.
@@ -148,13 +273,86 @@
       },
     ],
     // yanılgılı öğrenci: hızları vektörel değil skaler toplar/çıkarır (III. yargıya ters karar verir)
-    lures: [["t3", "t2", "1 - t1"]],
+    lures: [["if(t1 and not t2 and not t3, 1, t3)", "t2", "1 - t1"]],   // yalnız III doğruyken boş kalmasın
     text: T(
       "Rüzgârsız bir havada yağmur damlaları yere göre {vy} m/s sabit süratle düşey doğrultuda düşüyor. Yatay ve düz bir yolda bir {if:w == 1|yaya|{if:w == 2|koşucu|bisikletli}} {vx} m/s sabit süratle {if:yon == 0|doğuya|batıya} doğru ilerliyor ve şemsiyesini, sapı damlaların kendisine göre geliş doğrultusuna paralel olacak biçimde tutuyor. Buna göre,",
       "On a windless day, raindrops fall vertically at a constant {vy} m/s relative to the ground. On a straight, level road a {if:w == 1|pedestrian|{if:w == 2|runner|cyclist}} moves {if:yon == 0|east|west} at a constant {vx} m/s and holds the umbrella so that its handle is parallel to the direction from which the drops arrive relative to the {if:w == 1|pedestrian|{if:w == 2|runner|cyclist}}.",
       "An einem windstillen Tag fallen Regentropfen mit konstant {vy} m/s relativ zum Boden senkrecht nach unten. Auf einer geraden, ebenen Straße bewegt sich ein {if:w == 1|Fußgänger|{if:w == 2|Läufer|Radfahrer}} mit konstant {vx} m/s nach {if:yon == 0|Osten|Westen} und hält den Schirm so, dass der Stock parallel zu der Richtung ist, aus der die Tropfen relativ zu ihm kommen.",
     ),
+    // Kurgular: düşey yağmur + yatay hareket eden gözlemci (bağıl hız); şemsiye, tramvay camındaki izler, araç üstündeki yağmur ölçer tüpü, yürüyen yoldaki yolcu, sürat teknesine düşen dolu.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["t3", "t2", "1 - t1"]],
+    },
+    scenarios: [
+      {}, // 1: yaya / koşucu / bisikletli ve şemsiye (ana şablon)
+      { // 2: tramvayın yan camındaki damla izleri
+        text: T(
+          "Rüzgârsız bir havada yağmur damlaları yere göre {vy} m/s sabit süratle düşey doğrultuda düşüyor. Yatay ve düz bir rayda {vx} m/s sabit süratle {if:yon == 0|doğuya|batıya} giden bir tramvayın yan camında damlalar düz çizgiler biçiminde izler bırakıyor. Buna göre,",
+          "On a windless day raindrops fall vertically at a constant {vy} m/s relative to the ground. On the side window of a tram moving {if:yon == 0|east|west} at a constant {vx} m/s along a straight, level track, the drops leave straight streaks.",
+          "An einem windstillen Tag fallen Regentropfen mit konstant {vy} m/s relativ zum Boden senkrecht. Auf der Seitenscheibe einer Straßenbahn, die auf geradem, ebenem Gleis mit konstant {vx} m/s nach {if:yon == 0|Osten|Westen} fährt, hinterlassen die Tropfen gerade Spuren."),
+        statements: [
+          { text: T("Camdaki izler düşeyle 45°'den {if:s3|büyük|küçük} bir açı yapar.", "The streaks on the window make an angle {if:s3|larger|smaller} than 45° with the vertical.", "Die Spuren auf der Scheibe bilden mit der Senkrechten einen Winkel {if:s3|größer|kleiner} als 45°.") },
+          { text: T("İzlerin üst uçları, alt uçlarına göre {if:e2|doğu|batı} tarafındadır.", "The upper end of each streak lies to the {if:e2|east|west} of its lower end.", "Das obere Ende jeder Spur liegt {if:e2|östlich|westlich} des unteren Endes.") },
+          { text: T("Damlaların tramvaya göre sürati {if:s1|{V}|{Vw}} m/s'dir.", "The speed of the drops relative to the tram is {if:s1|{V}|{Vw}} m/s.", "Die Geschwindigkeit der Tropfen relativ zur Straßenbahn beträgt {if:s1|{V}|{Vw}} m/s.") },
+        ],
+        steps: rainSteps(T("tramvaya", "the tram", "zur Straßenbahn"), T("İzler damlaların tramvaya göre hareket doğrultusundadır; üst uç öndedir (hareket yönü)", "The streaks follow the drops' motion relative to the tram; the upper end is at the front (direction of motion)", "Die Spuren folgen der Bewegung relativ zur Bahn; das obere Ende liegt vorn (Fahrtrichtung)")),
+      },
+      { // 3: araştırma aracının üstündeki yağmur ölçer tüpü
+        text: T(
+          "Rüzgârsız bir havada yağmur damlaları yere göre {vy} m/s sabit süratle düşey doğrultuda düşüyor. Düz bir yolda {vx} m/s sabit süratle {if:yon == 0|doğuya|batıya} giden bir araştırma aracının üstüne uzun ve dar bir yağmur ölçer tüpü takılıyor. Damlaların tüpe çeperlere değmeden girmesi için tüpün ekseni, damlaların araca göre geliş doğrultusuna paralel ayarlanıyor. Buna göre,",
+          "On a windless day raindrops fall vertically at a constant {vy} m/s relative to the ground. A long, narrow rain-gauge tube is mounted on top of a research vehicle moving {if:yon == 0|east|west} at a constant {vx} m/s on a straight road. So that the drops enter the tube without touching its walls, the axis of the tube is set parallel to the direction from which the drops arrive relative to the vehicle.",
+          "An einem windstillen Tag fallen Regentropfen mit konstant {vy} m/s relativ zum Boden senkrecht. Auf dem Dach eines Messfahrzeugs, das auf gerader Straße mit konstant {vx} m/s nach {if:yon == 0|Osten|Westen} fährt, ist ein langes, enges Regenmessrohr montiert. Damit die Tropfen das Rohr ohne Wandberührung durchfallen, wird seine Achse parallel zu der Richtung gestellt, aus der die Tropfen relativ zum Fahrzeug kommen."),
+        statements: [
+          { text: T("Tüpün ekseni düşeyle 45°'den {if:s3|büyük|küçük} bir açı yapar.", "The axis of the tube makes an angle {if:s3|larger|smaller} than 45° with the vertical.", "Die Rohrachse bildet mit der Senkrechten einen Winkel {if:s3|größer|kleiner} als 45°.") },
+          { text: T("Tüpün üst ağzı {if:e2|doğuya|batıya} doğru eğiktir.", "The upper opening of the tube is tilted towards the {if:e2|east|west}.", "Die obere Öffnung des Rohrs ist nach {if:e2|Osten|Westen} geneigt.") },
+          { text: T("Damlaların araca göre sürati {if:s1|{V}|{Vw}} m/s'dir.", "The speed of the drops relative to the vehicle is {if:s1|{V}|{Vw}} m/s.", "Die Geschwindigkeit der Tropfen relativ zum Fahrzeug beträgt {if:s1|{V}|{Vw}} m/s.") },
+        ],
+        steps: rainSteps(T("araca", "the vehicle", "zum Fahrzeug"), T("Damlalar araca önden eğik gelir; tüpün üst ağzı bu yöne, yani hareket yönüne bakmalıdır", "The drops arrive slanting from the front; the upper opening must face that way, i.e. the direction of motion", "Die Tropfen kommen schräg von vorn; die obere Öffnung muss dorthin, also in Fahrtrichtung, zeigen")),
+      },
+      { // 4: açık havadaki yürüyen yolda duran yolcu (yavaş gözlemci)
+        vars: rainVars([1, 2, 3, 4]),
+        text: T(
+          "Rüzgârsız bir havada yağmur damlaları yere göre {vy} m/s sabit süratle düşey doğrultuda düşüyor. Açık havadaki yatay bir yürüyen yolda duran bir yolcu, bantla birlikte {vx} m/s sabit süratle {if:yon == 0|doğuya|batıya} taşınıyor ve şemsiyesini, sapı damlaların kendisine göre geliş doğrultusuna paralel olacak biçimde tutuyor. Buna göre,",
+          "On a windless day raindrops fall vertically at a constant {vy} m/s relative to the ground. A passenger standing on an open-air horizontal moving walkway is carried {if:yon == 0|east|west} with the belt at a constant {vx} m/s and holds the umbrella with its handle parallel to the direction from which the drops arrive relative to the passenger.",
+          "An einem windstillen Tag fallen Regentropfen mit konstant {vy} m/s relativ zum Boden senkrecht. Ein Fahrgast steht auf einem waagerechten Rollsteig im Freien, wird mit konstant {vx} m/s nach {if:yon == 0|Osten|Westen} befördert und hält den Schirm mit dem Stock parallel zu der Richtung, aus der die Tropfen relativ zu ihm kommen."),
+        statements: [
+          {},
+          {},
+          { text: T("Damlaların yolcuya göre sürati {if:s1|{V}|{Vw}} m/s'dir.", "The speed of the drops relative to the passenger is {if:s1|{V}|{Vw}} m/s.", "Die Geschwindigkeit der Tropfen relativ zum Fahrgast beträgt {if:s1|{V}|{Vw}} m/s.") },
+        ],
+        steps: rainSteps(T("yolcuya", "the passenger", "zum Fahrgast"), T("Yolcu yürümese de bantla hareket eder; damlalar ona önden eğik gelir ve şemsiyenin tepesi hareket yönüne eğilir", "The passenger does not walk but moves with the belt; the drops arrive slanting from the front and the top of the umbrella tilts in the direction of motion", "Der Fahrgast geht nicht, bewegt sich aber mit dem Band; die Tropfen kommen schräg von vorn, die Schirmspitze neigt sich in Fahrtrichtung")),
+      },
+      { // 5: göldeki sürat teknesine düşen küçük dolu taneleri
+        text: T(
+          "Rüzgârsız bir havada küçük dolu taneleri yere göre {vy} m/s sabit süratle düşey doğrultuda düşüyor. Durgun bir gölde bir sürat teknesi {vx} m/s sabit süratle {if:yon == 0|doğuya|batıya} gidiyor. Buna göre,",
+          "On a windless day small hailstones fall vertically at a constant {vy} m/s relative to the ground. On a calm lake a speedboat moves {if:yon == 0|east|west} at a constant {vx} m/s.",
+          "An einem windstillen Tag fallen kleine Hagelkörner mit konstant {vy} m/s relativ zum Boden senkrecht. Auf einem ruhigen See fährt ein Schnellboot mit konstant {vx} m/s nach {if:yon == 0|Osten|Westen}."),
+        statements: [
+          { text: T("Dolu tanelerinin tekneye göre hareket doğrultusu düşeyle 45°'den {if:s3|büyük|küçük} bir açı yapar.", "The direction of motion of the hailstones relative to the boat makes an angle {if:s3|larger|smaller} than 45° with the vertical.", "Die Bewegungsrichtung der Hagelkörner relativ zum Boot bildet mit der Senkrechten einen Winkel {if:s3|größer|kleiner} als 45°.") },
+          { text: T("Teknedeki bir yolcuya göre dolu taneleri {if:e2|doğu|batı} tarafından eğik olarak gelir.", "Relative to a passenger in the boat, the hailstones arrive at a slant from the {if:e2|east|west}.", "Relativ zu einem Fahrgast im Boot kommen die Hagelkörner schräg von {if:e2|Osten|Westen}.") },
+          { text: T("Dolu tanelerinin tekneye göre sürati {if:s1|{V}|{Vw}} m/s'dir.", "The speed of the hailstones relative to the boat is {if:s1|{V}|{Vw}} m/s.", "Die Geschwindigkeit der Hagelkörner relativ zum Boot beträgt {if:s1|{V}|{Vw}} m/s.") },
+        ],
+        steps: rainSteps(T("tekneye", "the boat", "zum Boot"), T("Taneler tekneye önden, yani hareket yönü tarafından eğik gelir", "The hailstones arrive slanting from the front, i.e. from the direction of motion", "Die Hagelkörner kommen schräg von vorn, also aus Fahrtrichtung")),
+      },
+    ],
   });
+  // yağmur kurguları: değişkenler (yalnız seçilen satırlar), adım adım çözüm
+  function rainVars(qs) {
+    return {
+      q: { values: qs }, vx: pickCol("q", RAIN, 0), vy: pickCol("q", RAIN, 1), V: pickCol("q", RAIN, 2),
+      w: "if(vx <= 2, 1, if(vx <= 4, 2, 3))", yon: { values: [0, 1] }, wr: { values: [0, 1] },
+      Vw: "if(wr, vx + vy, abs(vy - vx))", s1: { values: [0, 1] }, e2: { values: [0, 1] }, s3: { values: [0, 1] },
+      t1: "s1", t2: "if(yon == 0, e2, 1 - e2)", t3: "if(s3, vx > vy, vx < vy)", k: { min: 0, max: 9 },
+    };
+  }
+  function rainSteps(rel, dir) {
+    return {
+      tr: ["Bağıl hız = υ<sub>damla</sub> − υ<sub>gözlemci</sub>: düşey {vy} m/s (aşağı), yatay {vx} m/s (hareket yönünün tersine).", "Düşeyle açı: tan α = {vx} / {vy}; {if:vx > vy|α &gt; 45°|α &lt; 45°} → I. yargı {if:t3|doğru|yanlış}.", `${dir.tr} ({if:yon == 0|doğu|batı}) → II. yargı {if:t2|doğru|yanlış}.`, `Bileşenler dik: ${rel.tr} göre sürat √({vx}² + {vy}²) = {V} m/s → III. yargı {if:t1|doğru|yanlış}.`],
+      en: ["Relative velocity = υ<sub>drop</sub> − υ<sub>observer</sub>: vertical {vy} m/s (down), horizontal {vx} m/s (opposite to the motion).", "Angle with the vertical: tan α = {vx} / {vy}; {if:vx > vy|α &gt; 45°|α &lt; 45°} → statement I is {if:t3|true|false}.", `${dir.en} ({if:yon == 0|east|west}) → statement II is {if:t2|true|false}.`, `The components are perpendicular: speed relative to ${rel.en} √({vx}² + {vy}²) = {V} m/s → statement III is {if:t1|true|false}.`],
+      de: ["Relativgeschwindigkeit = υ<sub>Tropfen</sub> − υ<sub>Beobachter</sub>: senkrecht {vy} m/s (nach unten), waagerecht {vx} m/s (gegen die Bewegung).", "Winkel zur Senkrechten: tan α = {vx} / {vy}; {if:vx > vy|α &gt; 45°|α &lt; 45°} → Aussage I ist {if:t3|richtig|falsch}.", `${dir.de} ({if:yon == 0|Osten|Westen}) → Aussage II ist {if:t2|richtig|falsch}.`, `Die Komponenten stehen senkrecht: Geschwindigkeit relativ ${rel.de} √({vx}² + {vy}²) = {V} m/s → Aussage III ist {if:t1|richtig|falsch}.`],
+    };
+  }
 
   // ---------- 4) Farklı yönlerde giden araçların otobüse göre süratleri (sıralama) ----------
   // Hedeflenen yanılgı: yere göre süratlere göre sıralamak (where ile doğru sırayla aynı olamaz).
@@ -187,19 +385,63 @@
       "On roads across a wide, flat area a bus moves east at a constant {v0} km/h. At the same time vehicles K, L and M move with constant velocity in the directions and at the speeds (relative to the ground) given in the table. How are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> of K, L and M, as measured by a passenger in the bus, related?",
       "Auf Straßen in einer weiten, flachen Gegend fährt ein Bus mit konstant {v0} km/h nach Osten. Gleichzeitig bewegen sich die Fahrzeuge K, L und M mit konstanter Geschwindigkeit in den Richtungen und mit den Beträgen (relativ zum Boden) aus der Tabelle. Wie verhalten sich die Geschwindigkeitsbeträge v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub> von K, L und M, die ein Fahrgast im Bus misst?",
     ),
-    figure: (v, f) => {
+    figure: relFig({ tr: "Araç", en: "Vehicle", de: "Fahrzeug" }),
+    // Kurgular: farklı yönlerde giden cisimlerin hareketli bir gözlemciye göre süratleri; feribot–tekneler, zeplin–dronlar, kar motosikletleri, ralli kamera aracı.
+    scenarios: [
+      {}, // 1: otobüs ve araçlar (ana şablon)
+      { // 2: açık denizde feribot ve tekneler
+        text: T(
+          "Açık denizde bir feribot {v0} km/sa sabit süratle doğuya doğru gidiyor. Aynı anda K, L ve M tekneleri tablodaki yönlerde ve süratlerle (suya göre, akıntı yok) sabit hızla ilerliyor. Buna göre feribottaki bir yolcunun ölçtüğü K, L ve M teknelerinin süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir?",
+          "On the open sea a ferry moves east at a constant {v0} km/h. At the same time boats K, L and M move with constant velocity in the directions and at the speeds given in the table (relative to the water, no current). How are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> of the boats, as measured by a passenger on the ferry, related?",
+          "Auf offener See fährt eine Fähre mit konstant {v0} km/h nach Osten. Gleichzeitig bewegen sich die Boote K, L und M mit konstanter Geschwindigkeit in den Richtungen und mit den Beträgen aus der Tabelle (relativ zum Wasser, keine Strömung). Wie verhalten sich die Beträge v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub>, die ein Fahrgast auf der Fähre misst?"),
+        figure: relFig({ tr: "Tekne", en: "Boat", de: "Boot" }),
+        steps: relSteps(T("Feribottaki yolcuya", "a passenger on the ferry", "zu einem Fahrgast auf der Fähre"), T("feribot", "the ferry", "Die Fähre")),
+      },
+      { // 3: rüzgârsız havada zeplin ve dronlar
+        text: T(
+          "Rüzgârsız bir havada bir zeplin {v0} km/sa sabit süratle doğuya doğru uçuyor. Aynı yükseklikte K, L ve M dronları tablodaki yönlerde ve süratlerle (yere göre) yatay olarak sabit hızla uçuyor. Buna göre zeplindeki bir kameranın ölçtüğü K, L ve M dronlarının süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir?",
+          "In still air an airship flies east at a constant {v0} km/h. At the same altitude drones K, L and M fly horizontally with constant velocity in the directions and at the speeds (relative to the ground) given in the table. How are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> of the drones, as measured by a camera on the airship, related?",
+          "In ruhiger Luft fliegt ein Luftschiff mit konstant {v0} km/h nach Osten. In gleicher Höhe fliegen die Drohnen K, L und M waagerecht mit konstanter Geschwindigkeit in den Richtungen und mit den Beträgen (relativ zum Boden) aus der Tabelle. Wie verhalten sich die Beträge v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub>, die eine Kamera am Luftschiff misst?"),
+        figure: relFig({ tr: "Dron", en: "Drone", de: "Drohne" }),
+        steps: relSteps(T("Zeplindeki kameraya", "the camera on the airship", "zur Kamera am Luftschiff"), T("zeplin", "the airship", "Das Luftschiff")),
+      },
+      { // 4: donmuş gölde kar motosikletleri
+        text: T(
+          "Donmuş geniş bir gölün üzerinde bir kar motosikleti {v0} km/sa sabit süratle doğuya doğru gidiyor. Aynı anda K, L ve M kar motosikletleri tablodaki yönlerde ve süratlerle (yere göre) sabit hızla hareket ediyor. Buna göre ilk kar motosikletinin sürücüsünün ölçtüğü K, L ve M'nin süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir?",
+          "On a wide frozen lake a snowmobile moves east at a constant {v0} km/h. At the same time snowmobiles K, L and M move with constant velocity in the directions and at the speeds (relative to the ground) given in the table. How are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> of K, L and M, as measured by the rider of the first snowmobile, related?",
+          "Auf einem weiten zugefrorenen See fährt ein Schneemobil mit konstant {v0} km/h nach Osten. Gleichzeitig bewegen sich die Schneemobile K, L und M mit konstanter Geschwindigkeit in den Richtungen und mit den Beträgen (relativ zum Boden) aus der Tabelle. Wie verhalten sich die Beträge v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub>, die die Fahrerin des ersten Schneemobils misst?"),
+        figure: relFig({ tr: "Kar motosikleti", en: "Snowmobile", de: "Schneemobil" }),
+        steps: relSteps(T("İlk kar motosikletinin sürücüsüne", "the rider of the first snowmobile", "zur Fahrerin des ersten Schneemobils"), T("ilk kar motosikleti", "the first snowmobile", "Das erste Schneemobil")),
+      },
+      { // 5: çöl rallisinde kamera aracı
+        text: T(
+          "Düz bir çöl ovasında çekim yapan bir kamera aracı {v0} km/sa sabit süratle doğuya doğru gidiyor. Aynı anda K, L ve M ralli araçları tablodaki yönlerde ve süratlerle (yere göre) sabit hızla ilerliyor. Buna göre kamera aracından görülen K, L ve M araçlarının süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir?",
+          "On a flat desert plain a camera car moves east at a constant {v0} km/h while filming. At the same time rally cars K, L and M move with constant velocity in the directions and at the speeds (relative to the ground) given in the table. How are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> of K, L and M, as seen from the camera car, related?",
+          "Auf einer flachen Wüstenebene fährt ein Kamerawagen beim Filmen mit konstant {v0} km/h nach Osten. Gleichzeitig fahren die Rallyeautos K, L und M mit konstanter Geschwindigkeit in den Richtungen und mit den Beträgen (relativ zum Boden) aus der Tabelle. Wie verhalten sich die Beträge v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub>, vom Kamerawagen aus gesehen?"),
+        figure: relFig({ tr: "Ralli aracı", en: "Rally car", de: "Rallyeauto" }),
+        steps: relSteps(T("Kamera aracına", "the camera car", "zum Kamerawagen"), T("kamera aracı", "the camera car", "Der Kamerawagen")),
+      },
+    ],
+  });
+  function relSteps(rel, obs) {
+    return {
+      tr: [`${rel.tr} göre hız: v<sub>bağıl</sub> = v<sub>cisim</sub> − v<sub>gözlemci</sub>; ${obs.tr} {v0} km/sa ile doğuya gidiyor.`, "Doğuya giden: |v − {v0}|; batıya giden: v + {v0}; kuzeye ya da güneye giden (dik): √(v² + {v0}²).", "v<sub>K</sub> ≈ {rK:1}, v<sub>L</sub> ≈ {rL:1}, v<sub>M</sub> ≈ {rM:1} km/sa; büyükten küçüğe sıralanır (yere göre süratlere göre sıralamak yanlıştır)."],
+      en: [`Velocity relative to ${rel.en}: v<sub>rel</sub> = v<sub>object</sub> − v<sub>observer</sub>; ${obs.en} moves east at {v0} km/h.`, "Moving east: |v − {v0}|; moving west: v + {v0}; moving north or south (perpendicular): √(v² + {v0}²).", "v<sub>K</sub> ≈ {rK:1}, v<sub>L</sub> ≈ {rL:1}, v<sub>M</sub> ≈ {rM:1} km/h; order them from largest to smallest (ordering by ground speeds is wrong)."],
+      de: [`Geschwindigkeit relativ ${rel.de}: v<sub>rel</sub> = v<sub>Körper</sub> − v<sub>Beobachter</sub>; ${obs.de} bewegt sich mit {v0} km/h nach Osten.`, "Nach Osten: |v − {v0}|; nach Westen: v + {v0}; nach Norden oder Süden (senkrecht): √(v² + {v0}²).", "v<sub>K</sub> ≈ {rK:1}, v<sub>L</sub> ≈ {rL:1}, v<sub>M</sub> ≈ {rM:1} km/h; vom größten zum kleinsten ordnen (nach Geschwindigkeiten über Grund zu ordnen ist falsch)."],
+    };
+  }
+  function relFig(head) { return (v, f) => {
       const s = f.svg(330, 112);
       const dir = (y) => f.t([null,
         { tr: "doğu", en: "east", de: "Osten" }, { tr: "batı", en: "west", de: "Westen" },
         { tr: "kuzey", en: "north", de: "Norden" }, { tr: "güney", en: "south", de: "Süden" }][y]);
       s.add(f.table(10, 8, [150, 50, 50, 50], 32, [
-        [f.t({ tr: "Araç", en: "Vehicle", de: "Fahrzeug" }), "K", "L", "M"],
+        [f.t(head), "K", "L", "M"],
         [f.t({ tr: "Hareket yönü", en: "Direction", de: "Richtung" }), dir(v.yK), dir(v.yL), dir(v.yM)],
         [f.t({ tr: "Sürat (km/sa)", en: "Speed (km/h)", de: "Betrag (km/h)" }), f.n(v.vK), f.n(v.vL), f.n(v.vM)],
       ]));
       return s;
-    },
-  });
+    }; }
 
   // ---------- 5) Yazılı: iki iple asılı lamba, üç kuvvetin dengesi (MEB yazılı biçimi, kısmi puanlı) ----------
   // [yatay uzaklık a, düşey uzaklık b, eğik ip boyu c] cm; a² + b² = c²
@@ -306,7 +548,62 @@
         ],
       },
     ],
+    // Kurgular: iki iple dengede asılı cisim (eğik ip + yatay ip); süs lambası, kavşaktaki trafik lambası, balkondaki kuş yemliği, dükkân tabelası, sundurmadaki saksı.
+    scenarios: [
+      {}, // 1: kafe bahçesindeki süs lambası (ana şablon)
+      asiliKurgu(
+        { tr: { n: "trafik lambası", g: "trafik lambasının", d: "trafik lambasına" }, en: "traffic light", de: { nom: "die Ampel", akk: "die Ampel", gen: "der Ampel" } },
+        T("Bir kavşakta ağırlığı {W} N olan bir trafik lambası iki çelik halatla asılıdır. Eğik halat, yol kenarındaki direğin yatay kolunun altındaki O noktasına; diğer halat ise yatay olacak biçimde bir binanın düşey duvarına bağlıdır. Lamba, O noktasından yatayda a = {a} cm, düşeyde b = {b} cm uzaklıkta dengededir (şekil). Halatların kütlesi önemsizdir ve sorularda \"ip\" diye anılmaktadır. Buna göre aşağıdaki soruları cevaplayınız.",
+          "At a junction a traffic light of weight {W} N hangs from two steel cables. The slanted cable is tied to point O under the horizontal arm of a roadside pole; the other cable is tied horizontally to the vertical wall of a building. The light is in equilibrium at a horizontal distance a = {a} cm and a vertical distance b = {b} cm from O (see figure). The cables have negligible mass and are called \"strings\" in the questions. Answer the following questions.",
+          "An einer Kreuzung hängt eine Ampel mit der Gewichtskraft {W} N an zwei Stahlseilen. Das schräge Seil ist am Punkt O unter dem waagerechten Ausleger eines Masts befestigt, das andere waagerecht an der senkrechten Wand eines Gebäudes. Die Ampel ist im Gleichgewicht, waagerecht a = {a} cm und senkrecht b = {b} cm von O entfernt (siehe Abbildung). Die Seile sind masselos und heißen in den Fragen \"Schnüre\". Beantworte die folgenden Fragen.")),
+      asiliKurgu(
+        { tr: { n: "kuş yemliği", g: "kuş yemliğinin", d: "kuş yemliğine" }, en: "bird feeder", de: { nom: "das Vogelhäuschen", akk: "das Vogelhäuschen", gen: "des Vogelhäuschens" } },
+        T("Bir balkonda ağırlığı {W} N olan bir kuş yemliği iki iple asılıdır. Eğik ip balkon tavanındaki O kancasına, diğer ip ise yatay olacak biçimde balkonun düşey duvarına bağlıdır. Yemlik, O noktasından yatayda a = {a} cm, düşeyde b = {b} cm uzaklıkta dengededir (şekil). İplerin kütlesi önemsizdir. Buna göre aşağıdaki soruları cevaplayınız.",
+          "On a balcony a bird feeder of weight {W} N hangs from two strings. The slanted string is tied to hook O in the balcony ceiling, the other string is tied horizontally to the vertical wall of the balcony. The feeder is in equilibrium at a horizontal distance a = {a} cm and a vertical distance b = {b} cm from O (see figure). The strings have negligible mass. Answer the following questions.",
+          "Auf einem Balkon hängt ein Vogelhäuschen mit der Gewichtskraft {W} N an zwei Schnüren. Die schräge Schnur ist am Haken O in der Balkondecke befestigt, die andere waagerecht an der senkrechten Balkonwand. Das Häuschen ist im Gleichgewicht, waagerecht a = {a} cm und senkrecht b = {b} cm von O entfernt (siehe Abbildung). Die Schnüre sind masselos. Beantworte die folgenden Fragen.")),
+      asiliKurgu(
+        { tr: { n: "tabela", g: "tabelanın", d: "tabelaya" }, en: "sign", de: { nom: "das Schild", akk: "das Schild", gen: "des Schilds" } },
+        T("Bir dükkânın girişinde ağırlığı {W} N olan bir tabela iki zincirle asılıdır. Eğik zincir saçağın altındaki O noktasına, diğer zincir ise yatay olacak biçimde yan binanın düşey duvarına bağlıdır. Tabela, O noktasından yatayda a = {a} cm, düşeyde b = {b} cm uzaklıkta dengededir (şekil). Zincirlerin kütlesi önemsizdir ve sorularda \"ip\" diye anılmaktadır. Buna göre aşağıdaki soruları cevaplayınız.",
+          "At a shop entrance a sign of weight {W} N hangs from two chains. The slanted chain is fixed to point O under the eaves, the other chain is fixed horizontally to the vertical wall of the neighbouring building. The sign is in equilibrium at a horizontal distance a = {a} cm and a vertical distance b = {b} cm from O (see figure). The chains have negligible mass and are called \"strings\" in the questions. Answer the following questions.",
+          "Am Eingang eines Ladens hängt ein Schild mit der Gewichtskraft {W} N an zwei Ketten. Die schräge Kette ist am Punkt O unter dem Vordach befestigt, die andere waagerecht an der senkrechten Wand des Nachbarhauses. Das Schild ist im Gleichgewicht, waagerecht a = {a} cm und senkrecht b = {b} cm von O entfernt (siehe Abbildung). Die Ketten sind masselos und heißen in den Fragen \"Schnüre\". Beantworte die folgenden Fragen.")),
+      asiliKurgu(
+        { tr: { n: "saksı", g: "saksının", d: "saksıya" }, en: "flowerpot", de: { nom: "der Blumentopf", akk: "den Blumentopf", gen: "des Blumentopfs" } },
+        T("Bir evin sundurmasında ağırlığı {W} N olan asma bir saksı iki iple asılıdır. Eğik ip sundurma kirişindeki O noktasına, diğer ip ise yatay olacak biçimde evin düşey duvarına bağlıdır. Saksı, O noktasından yatayda a = {a} cm, düşeyde b = {b} cm uzaklıkta dengededir (şekil). İplerin kütlesi önemsizdir. Buna göre aşağıdaki soruları cevaplayınız.",
+          "On the porch of a house a hanging flowerpot of weight {W} N is held by two strings. The slanted string is tied to point O on the porch beam, the other string is tied horizontally to the vertical wall of the house. The pot is in equilibrium at a horizontal distance a = {a} cm and a vertical distance b = {b} cm from O (see figure). The strings have negligible mass. Answer the following questions.",
+          "Auf der Veranda eines Hauses hängt ein Blumentopf mit der Gewichtskraft {W} N an zwei Schnüren. Die schräge Schnur ist am Punkt O am Verandabalken befestigt, die andere waagerecht an der senkrechten Hauswand. Der Topf ist im Gleichgewicht, waagerecht a = {a} cm und senkrecht b = {b} cm von O entfernt (siehe Abbildung). Die Schnüre sind masselos. Beantworte die folgenden Fragen.")),
+    ],
   });
+
+  // Asılı cisim kurgusu: metin + nesne adına göre c ve d maddelerinin metinleri (geri kalanı ana şablondan)
+  function asiliKurgu(o, text) {
+    const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+    return {
+      text,
+      parts: [{}, {}, {
+        text: T(`${cap(o.tr.g)} O noktasına yatay uzaklığı a değişmeden, eğik ip {if:u|daha uzun|daha kısa} bir iple değiştiriliyor ve yatay ip duvarda {if:u|aşağı|yukarı} kaydırılarak yine yatay tutuluyor; ${o.tr.n} bu kez O noktasından düşeyde {=b2} cm uzakta dengede kalıyor. Buna göre {if:who|eğik|yatay} ipteki gerilme kuvveti nasıl değişir?`,
+          `Keeping the ${o.en}'s horizontal distance a from O unchanged, the slanted string is replaced by a {if:u|longer|shorter} one and the horizontal string is moved {if:u|down|up} the wall so that it stays horizontal; the ${o.en} is now in equilibrium {=b2} cm below O. How does the tension in the {if:who|slanted|horizontal} string change?`,
+          `Bei unverändertem waagerechtem Abstand a zu O wird die schräge Schnur durch eine {if:u|längere|kürzere} ersetzt und die waagerechte Schnur an der Wand nach {if:u|unten|oben} verschoben, sodass sie waagerecht bleibt; ${o.de.nom} hängt jetzt {=b2} cm unterhalb von O im Gleichgewicht. Wie ändert sich die Kraft in der {if:who|schrägen|waagerechten} Schnur?`),
+      }, {
+        text: T(`Eğik ipteki gerilme kuvvetinin ${o.tr.g} ağırlığından neden büyük olduğunu ve yatay ip kesilirse ${o.tr.n} bu konumda neden dengede kalamayacağını kuvvetleri bileşenlerine ayırarak açıklayınız.`,
+          `Explain, by resolving the forces into components, why the tension in the slanted string is larger than the weight of the ${o.en} and why the ${o.en} cannot stay in this position if the horizontal string is cut.`,
+          `Erkläre durch Zerlegen der Kräfte in Komponenten, warum die Kraft in der schrägen Schnur größer als die Gewichtskraft ${o.de.gen} ist und warum ${o.de.nom} in dieser Lage nicht im Gleichgewicht bleiben kann, wenn die waagerechte Schnur durchtrennt wird.`),
+        model: T(`${cap(o.tr.d)} üç kuvvet etki eder: ağırlık (düşey, aşağı), yatay ipin kuvveti (yatay, duvara doğru) ve eğik ipin kuvveti. Dengede her doğrultudaki bileşenlerin toplamı sıfırdır. Ağırlığı yalnız eğik ipin düşey bileşeni dengeleyebilir; bu bileşen gerilmenin b/ℓ = {b}/{c} katıdır ve 1'den küçük bir oranla çarpıldığı için gerilmenin kendisi ağırlıktan büyük olmalıdır ({T1:1} N &gt; {W} N). Eğik ipin yatay bileşenini ({T2:1} N) yalnız yatay ip dengeler; yatay ip kesilirse bu bileşen dengelenmez, net kuvvet sıfır olmaz ve ${o.tr.n} O noktasının altına doğru salınır.`,
+          `Three forces act on the ${o.en}: its weight (vertically down), the pull of the horizontal string (towards the wall) and the pull of the slanted string. In equilibrium the components in each direction add up to zero. Only the vertical component of the slanted string can balance the weight; it is b/ℓ = {b}/{c} times the tension, and since that factor is smaller than 1 the tension must be larger than the weight ({T1:1} N &gt; {W} N). Only the horizontal string balances the horizontal component of the slanted string ({T2:1} N); if it is cut, that component is unbalanced, the net force is not zero and the ${o.en} swings towards the point below O.`,
+          `Auf ${o.de.akk} wirken drei Kräfte: die Gewichtskraft (senkrecht nach unten), die Kraft der waagerechten Schnur (zur Wand) und die Kraft der schrägen Schnur. Im Gleichgewicht ist die Summe der Komponenten in jeder Richtung null. Nur die senkrechte Komponente der schrägen Schnur kann die Gewichtskraft ausgleichen; sie ist das b/ℓ = {b}/{c}-Fache der Schnurkraft, und da dieser Faktor kleiner als 1 ist, muss die Schnurkraft größer als die Gewichtskraft sein ({T1:1} N &gt; {W} N). Die waagerechte Komponente der schrägen Schnur ({T2:1} N) gleicht nur die waagerechte Schnur aus; wird sie durchtrennt, bleibt diese Komponente unausgeglichen, die resultierende Kraft ist nicht null und ${o.de.nom} schwingt zur Stelle unterhalb von O.`),
+        rubric: [
+          { points: 1, text: T(`${cap(o.tr.d)} etki eden üç kuvveti doğru belirtir ve dengede bileşenlerin toplamının sıfır olduğunu yazar.`,
+            `Names the three forces on the ${o.en} correctly and states that in equilibrium the components add up to zero.`,
+            `Nennt die drei Kräfte auf ${o.de.akk} richtig und gibt an, dass im Gleichgewicht die Komponenten zusammen null ergeben.`) },
+          { points: 1, text: T("Ağırlığı yalnız eğik ipin düşey bileşeninin dengelediğini, bu bileşen gerilmeden küçük olduğu için gerilmenin ağırlıktan büyük olduğunu açıklar.",
+            "Explains that only the vertical component of the slanted string balances the weight, and since this component is smaller than the tension, the tension is larger than the weight.",
+            "Erklärt, dass nur die senkrechte Komponente der schrägen Schnur die Gewichtskraft ausgleicht und die Schnurkraft daher größer als die Gewichtskraft ist.") },
+          { points: 1, text: T("Yatay ip kesilince eğik ipin yatay bileşeninin dengelenmediğini, net kuvvetin sıfır olmadığını belirtir.",
+            "States that after the horizontal string is cut, the horizontal component of the slanted string is unbalanced and the net force is not zero.",
+            "Gibt an, dass nach dem Durchtrennen die waagerechte Komponente der schrägen Schnur unausgeglichen und die resultierende Kraft nicht null ist.") },
+        ],
+      }],
+    };
+  }
 
   // ---------- adım adım çözümler ----------
   QB.solve({

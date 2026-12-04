@@ -22,6 +22,86 @@
       "Aynı noktaya etki eden F<sub>1</sub> = {a} N ve F<sub>2</sub> = {b} N büyüklüğündeki iki kuvvet arasındaki açı 90°'dir. Bu kuvvetlerin bileşkesinin büyüklüğü kaç N'dir?",
       "Two forces F<sub>1</sub> = {a} N and F<sub>2</sub> = {b} N act on the same point at 90° to each other. What is the magnitude of their resultant in newtons?",
       "Zwei Kräfte F<sub>1</sub> = {a} N und F<sub>2</sub> = {b} N greifen im selben Punkt unter 90° zueinander an. Wie groß ist der Betrag der resultierenden Kraft in Newton?"),
+    // Kurgular: dik iki vektörün bileşkesi (Pisagor üçlüleri); büyüklük türü (yer değiştirme, hız, kuvvet), istenen ve şekil değişir.
+    scenarios: [
+      {}, // 1: dik iki kuvvetin bileşkesi (ana şablon)
+      { // 2: yürüyüşçünün yer değiştirmesi
+        unit: "m",
+        distractors: ["a + b", "b - a", "(a + b) / 2", "c + k", "a * b / c"],
+        text: T(
+          "Bir yürüyüşçü düz bir arazide önce {a} m kuzeye, sonra {b} m doğuya yürüyor. Yürüyüşçünün başlangıç noktasına göre yer değiştirmesinin büyüklüğü kaç m'dir?",
+          "A hiker on flat ground walks {a} m north and then {b} m east. What is the magnitude of the hiker's displacement from the starting point, in metres?",
+          "Eine Wanderin geht auf ebenem Gelände erst {a} m nach Norden, dann {b} m nach Osten. Wie groß ist der Betrag ihrer Verschiebung vom Startpunkt in Metern?"),
+        figure: (v, f) => {
+          const s = f.svg(260, 170);
+          const k = 110 / Math.max(v.a, v.b);
+          s.add(f.arrow(40, 150, 40, 150 - v.a * k, "acc"), f.arrow(40, 150 - v.a * k, 40 + v.b * k, 150 - v.a * k, "acc"), f.dashed(40, 150, 40 + v.b * k, 150 - v.a * k), f.dot(40, 150, 3));
+          s.add(f.text(30, 150 - v.a * k / 2, f.$("a") + " m", { cls: "mut", size: 10, a: "end" }), f.text(40 + v.b * k / 2, 136 - v.a * k, f.$("b") + " m", { cls: "mut", size: 10 }), f.text(232, 20, "K ↑", { cls: "mut", size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Kuzey ve doğu yer değiştirmeleri birbirine diktir.", "|Δr| = √({a}² + {b}²) = √{=a*a+b*b}.", "= {c} m (yol {=a+b} m'dir, ama yer değiştirme değildir)."],
+          en: ["The north and east displacements are perpendicular.", "|Δr| = √({a}² + {b}²) = √{=a*a+b*b}.", "= {c} m (the path length is {=a+b} m, but that is not the displacement)."],
+          de: ["Die Verschiebungen nach Norden und Osten stehen senkrecht.", "|Δr| = √({a}² + {b}²) = √{=a*a+b*b}.", "= {c} m (der Weg ist {=a+b} m, aber das ist nicht die Verschiebung)."],
+        },
+      },
+      { // 3: yan rüzgârda uçan uçak; yere göre sürat
+        vars: { k: { min: 2, max: 6 }, s: { values: [1, 2] }, a: "10 * k * pick(s, 4, 12)", b: "10 * k * pick(s, 3, 5)", c: "10 * k * pick(s, 5, 13)" },
+        unit: "km/h",
+        distractors: ["a + b", "a - b", "(a + b) / 2", "a", "c + 10"],
+        text: T(
+          "Bir uçak, havaya göre {a} km/h süratle tam kuzeye doğru burnunu tutarak uçuyor. Bu sırada doğuya doğru {b} km/h süratle esen sabit bir rüzgâr vardır. Uçağın yere göre süratinin büyüklüğü kaç km/h'tir?",
+          "An aeroplane points due north and flies at {a} km/h relative to the air. A steady wind blows towards the east at {b} km/h. What is the magnitude of the plane's velocity relative to the ground, in km/h?",
+          "Ein Flugzeug fliegt mit {a} km/h relativ zur Luft, die Nase genau nach Norden. Ein gleichmäßiger Wind weht mit {b} km/h nach Osten. Wie groß ist der Betrag der Geschwindigkeit relativ zum Boden in km/h?"),
+        figure: (v, f) => {
+          const s = f.svg(260, 170);
+          s.add(f.arrow(60, 150, 60, 40, "acc"), f.arrow(60, 40, 150, 40, "acc"), f.arrow(60, 150, 150, 40, "ln"), f.text(52, 96, f.$("a") + " km/h", { cls: "mut", size: 10, a: "end" }), f.text(105, 30, f.$("b") + " km/h", { cls: "mut", size: 10 }), f.text(200, 120, f.t({ tr: "rüzgâr →", en: "wind →", de: "Wind →" }), { cls: "mut", size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Yere göre hız = uçağın havaya göre hızı + rüzgârın hızı (vektörel).", "İki hız birbirine diktir: υ = √({a}² + {b}²).", "υ = {c} km/h."],
+          en: ["Velocity relative to ground = velocity relative to air + wind velocity (vectors).", "The two are perpendicular: υ = √({a}² + {b}²).", "υ = {c} km/h."],
+          de: ["Geschwindigkeit relativ zum Boden = Geschwindigkeit relativ zur Luft + Windgeschwindigkeit (vektoriell).", "Beide stehen senkrecht: υ = √({a}² + {b}²).", "υ = {c} km/h."],
+        },
+      },
+      { // 4: oyuncak sandığını dik iplerle çeken iki çocuk; bileşkeden ikinci kuvvet
+        answer: "b",
+        distractors: ["c - a", "c + a", "(c + a) / 2", "a", "c"],
+        text: T(
+          "İki çocuk, yatay zemindeki bir oyuncak sandığını birbirine dik iki iple çekiyor. Birinci çocuğun ipteki kuvveti {a} N, iki kuvvetin bileşkesi {c} N olduğuna göre ikinci çocuğun ipteki kuvveti kaç N'dir?",
+          "Two children pull a toy chest on level ground with two ropes perpendicular to each other. The first child pulls with {a} N and the resultant of the two forces is {c} N. With what force, in newtons, does the second child pull?",
+          "Zwei Kinder ziehen eine Spielzeugkiste auf ebenem Boden mit zwei zueinander senkrechten Seilen. Das erste Kind zieht mit {a} N, die resultierende Kraft beträgt {c} N. Mit welcher Kraft in Newton zieht das zweite Kind?"),
+        figure: (v, f) => {
+          const s = f.svg(260, 170);
+          s.add(f.rect(40, 110, 40, 30, "obj", 3), f.arrow(80, 125, 200, 125, "acc"), f.arrow(60, 110, 60, 20, "acc"), f.text(140, 115, f.$("a") + " N", { cls: "mut", size: 10 }), f.text(70, 50, "?", { cls: "b", a: "start" }), f.insan(220, 140, ""), f.insan(60, 18, ""));
+          return s;
+        },
+        steps: {
+          tr: ["Dik iki kuvvette: R² = F₁² + F₂².", "F₂² = {c}² − {a}² = {=c*c} − {=a*a} = {=b*b}.", "F₂ = {b} N."],
+          en: ["For perpendicular forces: R² = F₁² + F₂².", "F₂² = {c}² − {a}² = {=c*c} − {=a*a} = {=b*b}.", "F₂ = {b} N."],
+          de: ["Für senkrechte Kräfte: R² = F₁² + F₂².", "F₂² = {c}² − {a}² = {=c*c} − {=a*a} = {=b*b}.", "F₂ = {b} N."],
+        },
+      },
+      { // 5: kızağı dik iplerle çeken iki köpek; bileşkenin açısının tanjantı
+        answer: "b / a", unit: "", decimals: 2,
+        distractors: ["a / b", "a / c", "b / c", "c / a", "(a + b) / c"],
+        text: T(
+          "Karla kaplı yatay zeminde bir kızak, birbirine dik iki iple iki köpek tarafından çekiliyor. K köpeğinin ipteki kuvveti {a} N, L köpeğininki {b} N'dir. Bileşke kuvvetin K'nin ipiyle yaptığı α açısının tanjantı (tan α) kaçtır?",
+          "On level snow a sledge is pulled by two dogs with two ropes perpendicular to each other. Dog K pulls with {a} N and dog L with {b} N. What is the tangent of the angle α between the resultant force and K's rope (tan α)?",
+          "Auf ebenem Schnee wird ein Schlitten von zwei Hunden mit zwei zueinander senkrechten Leinen gezogen. Hund K zieht mit {a} N, Hund L mit {b} N. Wie groß ist der Tangens des Winkels α zwischen resultierender Kraft und K's Leine (tan α)?"),
+        figure: (v, f) => {
+          const s = f.svg(260, 170);
+          s.add(f.rect(30, 120, 44, 16, "obj", 4), f.arrow(74, 128, 210, 128, "acc"), f.arrow(52, 120, 52, 20, "acc"), f.arrow(74, 120, 190, 40, "ln"), f.text(214, 120, "K", { cls: "b", a: "start" }), f.text(58, 22, "L", { cls: "b", a: "start" }), f.text(110, 118, "α", { size: 11 }));
+          return s;
+        },
+        steps: {
+          tr: ["Bileşke, kenarları {a} N ve {b} N olan dikdörtgenin köşegenidir.", "K'nin ipiyle yaptığı açı için karşı / komşu: tan α = F_L / F_K.", "tan α = {b} / {a} = {=b/a:2}."],
+          en: ["The resultant is the diagonal of the rectangle with sides {a} N and {b} N.", "For the angle with K's rope, opposite / adjacent: tan α = F_L / F_K.", "tan α = {b} / {a} = {=b/a:2}."],
+          de: ["Die Resultierende ist die Diagonale des Rechtecks mit den Seiten {a} N und {b} N.", "Für den Winkel zu K's Leine Gegen- durch Ankathete: tan α = F_L / F_K.", "tan α = {b} / {a} = {=b/a:2}."],
+        },
+      },
+    ],
+
   });
 
   add({
@@ -34,6 +114,89 @@
       "Doğrusal bir yolda K aracı {vK} m/s, L aracı {vL} m/s sabit hızlarla {if:same|aynı yönde|zıt yönlerde} gidiyor. K aracındaki bir gözlemci, L aracının hızının büyüklüğünü kaç m/s olarak ölçer?",
       "On a straight road car K moves at {vK} m/s and car L at {vL} m/s, {if:same|in the same direction|in opposite directions}. What speed does an observer in K measure for L, in m/s?",
       "Auf einer geraden Straße fährt Auto K mit {vK} m/s und Auto L mit {vL} m/s {if:same|in dieselbe Richtung|in entgegengesetzte Richtungen}. Welchen Geschwindigkeitsbetrag misst ein Beobachter in K für L, in m/s?"),
+    // Kurgular: doğrusal harekette bağıl hız; bağlam, istenen (bağıl sürat, geçiş süresi, aradaki uzaklık, diğerinin sürati) ve şekil değişir.
+    scenarios: [
+      {}, // 1: iki araç, bağıl sürat (ana şablon)
+      { // 2: paralel raylarda iki tren; yolcunun gördüğü sürat (km/h)
+        vars: { vK: { values: [60, 80, 90, 100] }, vL: { values: [40, 50, 70, 120] }, same: { values: [0, 1] } },
+        unit: "km/h",
+        text: T(
+          "Paralel iki rayda K treni {vK} km/h, L treni {vL} km/h sabit süratlerle {if:same|aynı yönde|zıt yönlerde} gidiyor. K trenindeki bir yolcu, L treninin süratini kaç km/h olarak görür?",
+          "On parallel tracks train K moves at {vK} km/h and train L at {vL} km/h, {if:same|in the same direction|in opposite directions}. What speed does a passenger in K see for train L, in km/h?",
+          "Auf parallelen Gleisen fährt Zug K mit {vK} km/h und Zug L mit {vL} km/h {if:same|in dieselbe Richtung|in entgegengesetzte Richtungen}. Welche Geschwindigkeit sieht ein Fahrgast in K für Zug L, in km/h?"),
+        figure: (v, f) => {
+          const s = f.svg(300, 100);
+          s.add(f.line(10, 40, 290, 40, "thin"), f.line(10, 84, 290, 84, "thin"), f.rect(40, 22, 90, 16, "obj", 3), f.text(85, 30, "K", { size: 10 }), f.arrow(140, 30, 176, 30, "acc"), f.rect(160, 66, 90, 16, "liq", 3), f.text(205, 74, "L", { size: 10 }), v.same ? f.arrow(256, 74, 290, 74, "acc") : f.arrow(154, 74, 120, 74, "acc"));
+          return s;
+        },
+        steps: {
+          tr: ["L'nin K'ye göre hızı: υ_LK = υ_L − υ_K (vektörel).", "{if:same|Aynı yönde: {=max(vL,vK)} − {=min(vL,vK)} = {=abs(vL-vK)}|Zıt yönde: {vL} + {vK} = {=vL+vK}} km/h.", "Yolcu L'yi {if:same|{=abs(vL-vK)}|{=vL+vK}} km/h ile hareket ediyor görür."],
+          en: ["Velocity of L relative to K: υ_LK = υ_L − υ_K (vectors).", "{if:same|Same direction: {=max(vL,vK)} − {=min(vL,vK)} = {=abs(vL-vK)}|Opposite directions: {vL} + {vK} = {=vL+vK}} km/h.", "The passenger sees L moving at {if:same|{=abs(vL-vK)}|{=vL+vK}} km/h."],
+          de: ["Geschwindigkeit von L relativ zu K: υ_LK = υ_L − υ_K (vektoriell).", "{if:same|Gleiche Richtung: {=max(vL,vK)} − {=min(vL,vK)} = {=abs(vL-vK)}|Entgegengesetzt: {vL} + {vK} = {=vL+vK}} km/h.", "Der Fahrgast sieht L mit {if:same|{=abs(vL-vK)}|{=vL+vK}} km/h."],
+        },
+      },
+      { // 3: hızlı trenin yanından geçen yük treni; pencereden geçiş süresi
+        vars: { vK: { values: [20, 25, 30] }, vL: { values: [10, 15, 40, 50] }, same: { values: [0, 1] }, Lb: { values: [150, 200, 300, 400] }, w: "if(same, abs(vL - vK), vL + vK)" },
+        where: ["Lb % w == 0"],
+        answer: "Lb / w", unit: "s",
+        distractors: ["Lb / if(same, vL + vK, abs(vL - vK))", "Lb / vL", "Lb / vK", "2 * Lb / (vK + vL)", "Lb / w / 2"],
+        text: T(
+          "Paralel raylarda K treni {vK} m/s, {Lb} m uzunluğundaki L yük treni {vL} m/s sabit süratlerle {if:same|aynı yönde|zıt yönlerde} gidiyor. K trenindeki bir yolcunun penceresinin önünden L treninin tamamı kaç saniyede geçer?",
+          "On parallel tracks train K moves at {vK} m/s and freight train L, {Lb} m long, at {vL} m/s, {if:same|in the same direction|in opposite directions}. How many seconds does it take the whole of train L to pass the window of a passenger in K?",
+          "Auf parallelen Gleisen fährt Zug K mit {vK} m/s und der {Lb} m lange Güterzug L mit {vL} m/s {if:same|in dieselbe Richtung|in entgegengesetzte Richtungen}. In wie vielen Sekunden zieht der ganze Zug L am Fenster eines Fahrgasts in K vorbei?"),
+        figure: (v, f) => {
+          const s = f.svg(300, 110);
+          s.add(f.line(10, 40, 290, 40, "thin"), f.line(10, 84, 290, 84, "thin"), f.rect(60, 22, 60, 16, "obj", 3), f.rect(96, 25, 8, 8, "thin"), f.arrow(130, 30, 166, 30, "acc"), f.rect(110, 66, 160, 16, "liq", 3), f.dimH(110, 270, 100, f.$("Lb") + " m", false), v.same ? f.arrow(276, 74, 296, 74, "acc") : f.arrow(104, 74, 80, 74, "acc"));
+          return s;
+        },
+        steps: {
+          tr: ["Yolcuya göre L'nin sürati: {if:same|{=max(vL,vK)} − {=min(vL,vK)} = {w}|{vL} + {vK} = {w}} m/s.", "Yolcuya göre L'nin tamamı {Lb} m yol alarak geçer.", "t = {Lb} / {w} = {=Lb/w} s."],
+          en: ["Speed of L relative to the passenger: {if:same|{=max(vL,vK)} − {=min(vL,vK)} = {w}|{vL} + {vK} = {w}} m/s.", "Relative to the passenger the whole of L moves {Lb} m.", "t = {Lb} / {w} = {=Lb/w} s."],
+          de: ["Geschwindigkeit von L relativ zum Fahrgast: {if:same|{=max(vL,vK)} − {=min(vL,vK)} = {w}|{vL} + {vK} = {w}} m/s.", "Relativ zum Fahrgast legt der ganze Zug {Lb} m zurück.", "t = {Lb} / {w} = {=Lb/w} s."],
+        },
+      },
+      { // 4: kanalda iki tekne; belli süre sonra aradaki uzaklık
+        vars: { vK: { values: [2, 3, 4] }, vL: { values: [1, 5, 6] }, same: { values: [0, 1] }, t: { values: [10, 20, 30] }, d: { values: [300, 400, 500] }, w: "if(same, abs(vL - vK), vL + vK)" },
+        where: ["d - w * t > 0", "vK != vL"],
+        answer: "d - w * t", unit: "m",
+        distractors: ["d - if(same, vL + vK, abs(vL - vK)) * t", "d - vL * t", "d + w * t", "w * t", "d - vK * t"],
+        text: T(
+          "Düz bir kanalda aralarında {d} m uzaklık bulunan K ve L tekneleri, birbirlerine doğru yaklaşacak biçimde konumlanmıştır. K teknesi {vK} m/s, L teknesi {vL} m/s sabit süratlerle {if:same|aynı yönde (K, L'nin arkasından)|zıt yönlerde (birbirine doğru)} gidiyor. {t} s sonra tekneler arasındaki uzaklık kaç m olur? (Tekneler bu sürede yan yana gelmemektedir.)",
+          "In a straight canal boats K and L are {d} m apart. K moves at {vK} m/s and L at {vL} m/s, {if:same|in the same direction (K behind L)|in opposite directions (towards each other)}. How far apart are the boats after {t} s, in metres? (They do not draw level in this time.)",
+          "In einem geraden Kanal sind die Boote K und L {d} m voneinander entfernt. K fährt mit {vK} m/s, L mit {vL} m/s {if:same|in dieselbe Richtung (K hinter L)|aufeinander zu}. Wie viele Meter sind sie nach {t} s voneinander entfernt? (Sie treffen sich in dieser Zeit nicht.)"),
+        figure: (v, f) => {
+          const s = f.svg(300, 100);
+          s.add(f.su(10, 290, 70), f.tekne(50, 66, "K"), f.tekne(250, 66, "L"), f.arrow(80, 40, 110, 40, "acc"), v.same ? f.arrow(270, 40, 296, 40, "acc") : f.arrow(220, 40, 190, 40, "acc"), f.dimH(50, 250, 92, f.$("d") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Aradaki uzaklığın değişim hızı bağıl sürattir: {if:same|{=max(vL,vK)} − {=min(vL,vK)} = {w}|{vL} + {vK} = {w}} m/s.", "{if:same|K, L'den hızlıysa aralık kapanır|Birbirlerine doğru gittikleri için aralık kapanır}: {t} s'de {=w*t} m.", "Kalan uzaklık: {d} − {=w*t} = {=d-w*t} m."],
+          en: ["The gap changes at the relative speed: {if:same|{=max(vL,vK)} − {=min(vL,vK)} = {w}|{vL} + {vK} = {w}} m/s.", "The gap closes by {=w*t} m in {t} s.", "Remaining distance: {d} − {=w*t} = {=d-w*t} m."],
+          de: ["Der Abstand ändert sich mit der Relativgeschwindigkeit: {if:same|{=max(vL,vK)} − {=min(vL,vK)} = {w}|{vL} + {vK} = {w}} m/s.", "In {t} s schließt sich die Lücke um {=w*t} m.", "Restabstand: {d} − {=w*t} = {=d-w*t} m."],
+        },
+      },
+      { // 5: otoyolda polis radarı aracın içinden; ölçülen bağıl süratten öndeki aracın sürati
+        vars: { vK: { values: [20, 25, 30] }, vL: { values: [10, 15, 35, 40] }, same: { values: [1] }, w: "abs(vL - vK)", faster: "if(vL > vK, 1, 0)" },
+        answer: "vL", unit: "m/s",
+        distractors: ["if(faster, vK - w, vK + w)", "w", "vK + 2 * w", "vK"],
+        where: "vK != vL",
+        text: T(
+          "Otoyolda {vK} m/s sabit süratle giden bir polis aracındaki radar, aynı yönde giden öndeki bir otomobilin polis aracına göre {w} m/s süratle {if:faster|uzaklaştığını|yaklaştığını} ölçüyor. Otomobilin yere göre sürati kaç m/s'dir?",
+          "On a motorway the radar in a police car moving at a constant {vK} m/s measures that a car ahead, moving in the same direction, is {if:faster|pulling away|getting closer} at {w} m/s relative to the police car. What is the car's speed relative to the ground, in m/s?",
+          "Auf der Autobahn misst das Radar eines Polizeiwagens, der mit konstant {vK} m/s fährt, dass sich ein vorausfahrendes Auto in gleicher Richtung mit {w} m/s relativ zum Polizeiwagen {if:faster|entfernt|nähert}. Wie schnell fährt das Auto relativ zum Boden, in m/s?"),
+        figure: (v, f) => {
+          const s = f.svg(300, 90);
+          s.add(f.ground(10, 290, 76), f.car(40, 74, 46, ""), f.text(63, 40, f.t({ tr: "polis", en: "police", de: "Polizei" }), { cls: "mut", size: 10 }), f.arrow(92, 54, 126, 54, "acc"), f.car(200, 74, 46, ""), f.text(223, 40, "?", { cls: "b" }));
+          return s;
+        },
+        steps: {
+          tr: ["Bağıl hız: υ_bağıl = υ_oto − υ_polis.", "{if:faster|Uzaklaşıyorsa otomobil daha hızlıdır: υ_oto = {vK} + {w}|Yaklaşıyorsa otomobil daha yavaştır: υ_oto = {vK} − {w}}.", "υ_oto = {vL} m/s."],
+          en: ["Relative velocity: υ_rel = υ_car − υ_police.", "{if:faster|Pulling away means the car is faster: υ_car = {vK} + {w}|Getting closer means the car is slower: υ_car = {vK} − {w}}.", "υ_car = {vL} m/s."],
+          de: ["Relativgeschwindigkeit: υ_rel = υ_Auto − υ_Polizei.", "{if:faster|Entfernt es sich, ist das Auto schneller: υ_Auto = {vK} + {w}|Nähert es sich, ist es langsamer: υ_Auto = {vK} − {w}}.", "υ_Auto = {vL} m/s."],
+        },
+      },
+    ],
+
   });
 
   add({
@@ -46,6 +209,91 @@
       "Genişliği {L} m olan bir nehirde akıntının hızı {va} m/s'dir. Suya göre hızı {vb} m/s olan bir yüzücü, kıyıya dik doğrultuda yüzmeye başlıyor. Yüzücü karşı kıyıya, tam karşısındaki noktadan kaç m uzağa çıkar?",
       "A river is {L} m wide and its current flows at {va} m/s. A swimmer whose speed relative to the water is {vb} m/s heads straight across, perpendicular to the bank. How far downstream from the point directly opposite does the swimmer land, in metres?",
       "Ein Fluss ist {L} m breit, die Strömung hat {va} m/s. Ein Schwimmer mit {vb} m/s relativ zum Wasser schwimmt senkrecht zum Ufer los. Wie viele Meter flussabwärts vom gegenüberliegenden Punkt kommt er an?"),
+    // Kurgular: akıntıda karşıya geçiş (hızların vektörel toplamı); geçiş süresi, sürüklenme, yere göre yol, akıntıya karşı yön ve havada yan rüzgâr.
+    scenarios: [
+      {}, // 1: yüzücü, sürüklenme (ana şablon)
+      { // 2: feribot; karşıya geçiş süresi
+        vars: { vb: { values: [2, 3, 4, 5] }, va: { values: [1, 2, 3] }, L: { values: [60, 120, 180, 240] }, x: "va * L / vb" },
+        where: "L % vb == 0",
+        answer: "L / vb", unit: "s",
+        distractors: ["L / (vb + va)", "(L + x) / vb", "L / va", "L / sqrt(vb * vb + va * va)", "x / va / 2"],
+        text: T(
+          "Genişliği {L} m olan bir nehirde akıntının hızı {va} m/s'dir. Suya göre {vb} m/s süratle giden bir feribot, burnunu kıyıya dik doğrultuda tutarak karşıya geçiyor. Feribot karşı kıyıya kaç saniyede ulaşır?",
+          "A river is {L} m wide and the current flows at {va} m/s. A ferry moving at {vb} m/s relative to the water crosses with its bow pointing perpendicular to the bank. How many seconds does it take to reach the other bank?",
+          "Ein Fluss ist {L} m breit, die Strömung hat {va} m/s. Eine Fähre mit {vb} m/s relativ zum Wasser überquert ihn mit dem Bug senkrecht zum Ufer. In wie vielen Sekunden erreicht sie das andere Ufer?"),
+        figure: (v, f) => {
+          const s = f.svg(300, 160);
+          s.add(f.line(10, 20, 290, 20, "ln thick"), f.line(10, 140, 290, 140, "ln thick"), f.tekne(80, 136, "", 40), f.arrow(80, 120, 80, 70, "acc"), f.arrow(200, 80, 250, 80, "acc"), f.text(225, 70, f.$("va") + " m/s", { cls: "mut", size: 10 }), f.text(88, 96, f.$("vb") + " m/s", { cls: "mut", size: 10, a: "start" }), f.dimV(30, 20, 140, f.$("L") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Kıyıya dik hız bileşeni yalnız feribotun suya göre hızıdır: {vb} m/s.", "Akıntı karşıya geçiş süresini değiştirmez; yalnız feribotu sürükler.", "t = {L} / {vb} = {=L/vb} s."],
+          en: ["The velocity component perpendicular to the bank is just the ferry's own: {vb} m/s.", "The current does not change the crossing time; it only carries the ferry downstream.", "t = {L} / {vb} = {=L/vb} s."],
+          de: ["Die Geschwindigkeitskomponente senkrecht zum Ufer ist nur die der Fähre: {vb} m/s.", "Die Strömung ändert die Überfahrtszeit nicht, sie versetzt nur.", "t = {L} / {vb} = {=L/vb} s."],
+        },
+      },
+      { // 3: kano; yere göre alınan yol (yer değiştirme)
+        vars: { p: { values: [1, 2, 3, 4] }, vb: "pick(p, 4, 3, 12, 8)", va: "pick(p, 3, 4, 5, 6)", L: "pick(p, 80, 60, 120, 160)", x: "va * L / vb", D: "sqrt(L * L + x * x)" },
+        answer: "D", unit: "m",
+        distractors: ["L + x", "L", "x", "L * (vb + va) / vb", "sqrt(L * L - x * x)"],
+        where: "D == round(D)",
+        text: T(
+          "Genişliği {L} m olan bir nehirde akıntının hızı {va} m/s'dir. Suya göre {vb} m/s süratle kürek çeken bir kanocu, kanonun burnunu kıyıya dik tutarak karşı kıyıya geçiyor. Kanonun başlangıç noktasına göre yer değiştirmesinin büyüklüğü kaç m'dir?",
+          "A river is {L} m wide and the current flows at {va} m/s. A canoeist paddling at {vb} m/s relative to the water crosses with the bow pointing perpendicular to the bank. What is the magnitude of the canoe's displacement from its starting point, in metres?",
+          "Ein Fluss ist {L} m breit, die Strömung hat {va} m/s. Ein Kanute paddelt mit {vb} m/s relativ zum Wasser, den Bug senkrecht zum Ufer. Wie groß ist der Betrag der Verschiebung des Kanus vom Startpunkt in Metern?"),
+        figure: (v, f) => {
+          const s = f.svg(300, 160);
+          s.add(f.line(10, 20, 290, 20, "ln thick"), f.line(10, 140, 290, 140, "ln thick"), f.dot(60, 140, 3), f.dashed(60, 140, 60, 20), f.arrow(60, 140, 180, 22, "ln"), f.arrow(220, 80, 270, 80, "acc"), f.text(245, 70, f.$("va") + " m/s", { cls: "mut", size: 10 }), f.dimV(30, 20, 140, f.$("L") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Geçiş süresi t = {L} / {vb} = {=L/vb} s; sürüklenme x = {va} · {=L/vb} = {x} m.", "Yer değiştirme, dik kenarları {L} m ve {x} m olan üçgenin hipotenüsüdür.", "√({L}² + {x}²) = {D} m."],
+          en: ["Crossing time t = {L} / {vb} = {=L/vb} s; drift x = {va} · {=L/vb} = {x} m.", "The displacement is the hypotenuse of the right triangle with legs {L} m and {x} m.", "√({L}² + {x}²) = {D} m."],
+          de: ["Überfahrtszeit t = {L} / {vb} = {=L/vb} s; Versatz x = {va} · {=L/vb} = {x} m.", "Die Verschiebung ist die Hypotenuse mit den Katheten {L} m und {x} m.", "√({L}² + {x}²) = {D} m."],
+        },
+      },
+      { // 4: yüzme yarışı; tam karşıya çıkmak için akıntıya karşı yönelme, geçiş süresi
+        vars: { p: { values: [1, 2, 3, 4] }, vb: "pick(p, 5, 5, 10, 13)", va: "pick(p, 3, 4, 6, 5)", u: "sqrt(vb * vb - va * va)", L: { values: [120, 240, 360] }, T: "L / u" },
+        where: "T == round(T)",
+        answer: "T", unit: "s",
+        distractors: ["L / vb", "L / (vb - va)", "L / (vb + va)", "L / va", "L / sqrt(vb * vb + va * va)"],
+        text: T(
+          "Genişliği {L} m olan bir nehirde akıntının hızı {va} m/s'dir. Suya göre {vb} m/s süratle yüzebilen bir yüzücü, karşı kıyıda tam karşısındaki noktaya çıkabilmek için akıntıya karşı uygun bir açıyla yüzüyor. Yüzücü karşı kıyıya kaç saniyede ulaşır?",
+          "A river is {L} m wide and the current flows at {va} m/s. A swimmer who can swim at {vb} m/s relative to the water aims upstream at a suitable angle so as to land at the point directly opposite. How many seconds does the crossing take?",
+          "Ein Fluss ist {L} m breit, die Strömung hat {va} m/s. Eine Schwimmerin mit {vb} m/s relativ zum Wasser schwimmt schräg gegen die Strömung, um genau gegenüber anzukommen. Wie viele Sekunden dauert die Überquerung?"),
+        figure: (v, f) => {
+          const s = f.svg(300, 160);
+          s.add(f.line(10, 20, 290, 20, "ln thick"), f.line(10, 140, 290, 140, "ln thick"), f.dot(150, 140, 3), f.dot(150, 20, 3), f.arrow(150, 140, 110, 60, "acc"), f.arrow(150, 140, 150, 60, "ln"), f.arrow(210, 100, 260, 100, "acc"), f.text(235, 90, f.$("va") + " m/s", { cls: "mut", size: 10 }), f.dimV(30, 20, 140, f.$("L") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Tam karşıya çıkmak için yüzücünün hızının akıntıya paralel bileşeni akıntıyı dengelemelidir: {va} m/s.", "Kıyıya dik bileşen: √({vb}² − {va}²) = {u} m/s.", "t = {L} / {u} = {T} s."],
+          en: ["To land directly opposite, the swimmer's velocity component along the river must cancel the current: {va} m/s.", "Component across: √({vb}² − {va}²) = {u} m/s.", "t = {L} / {u} = {T} s."],
+          de: ["Um genau gegenüber anzukommen, muss die Komponente längs des Flusses die Strömung ausgleichen: {va} m/s.", "Komponente quer: √({vb}² − {va}²) = {u} m/s.", "t = {L} / {u} = {T} s."],
+        },
+      },
+      { // 5: yan rüzgârda kuzeye yönelen planör; sürüklenme
+        vars: { vb: { values: [20, 25, 30, 40] }, va: { values: [5, 8, 10] }, L: { values: [2000, 3000, 4000, 6000] }, x: "va * L / vb" },
+        where: "x == round(x)",
+        answer: "x", unit: "m",
+        distractors: ["L", "vb * L / va", "(va + vb) * L / vb", "x / 2", "va * L / (vb + va)"],
+        text: T(
+          "Bir planör, havaya göre {vb} m/s süratle burnunu tam kuzeye tutarak uçuyor; bu sırada doğuya doğru {va} m/s süratle esen sabit bir rüzgâr vardır. Planör kuzey doğrultusunda {L} m ilerlediğinde, başlangıçtaki kuzey çizgisinden doğuya doğru kaç m sürüklenmiş olur?",
+          "A glider points due north and flies at {vb} m/s relative to the air; a steady wind blows towards the east at {va} m/s. When the glider has advanced {L} m northwards, how far east of its original north line has it drifted, in metres?",
+          "Ein Segelflugzeug fliegt mit {vb} m/s relativ zur Luft, die Nase genau nach Norden; ein gleichmäßiger Wind weht mit {va} m/s nach Osten. Wie viele Meter ist es nach Osten abgetrieben, wenn es {L} m nach Norden vorangekommen ist?"),
+        figure: (v, f) => {
+          const s = f.svg(260, 170);
+          s.add(f.dashed(60, 150, 60, 20), f.arrow(60, 150, 60, 70, "acc"), f.arrow(60, 150, 120, 30, "ln"), f.path("M 52 150 l 8 -14 l 8 14 z", "obj"), f.arrow(160, 100, 210, 100, "acc"), f.text(185, 90, f.t({ tr: "rüzgâr", en: "wind", de: "Wind" }) + " " + f.$("va") + " m/s", { cls: "mut", size: 10 }), f.text(220, 20, "K ↑", { cls: "mut", size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Kuzeye ilerleme yalnız planörün kendi hızıyla olur: t = {L} / {vb} = {=L/vb} s.", "Bu sürede rüzgâr planörü doğuya taşır: x = {va} · t.", "x = {va} · {=L/vb} = {x} m."],
+          en: ["Progress northwards comes only from the glider's own velocity: t = {L} / {vb} = {=L/vb} s.", "In that time the wind carries it east: x = {va} · t.", "x = {va} · {=L/vb} = {x} m."],
+          de: ["Der Fortschritt nach Norden kommt nur von der Eigengeschwindigkeit: t = {L} / {vb} = {=L/vb} s.", "In dieser Zeit treibt der Wind nach Osten: x = {va} · t.", "x = {va} · {=L/vb} = {x} m."],
+        },
+      },
+    ],
+
   });
 
   add({
@@ -58,6 +306,66 @@
       "Eğim açısı {ang}° olan bir eğik düzlemin üzerinde serbest bırakılan blok aşağı doğru kayıyor. Blok ile düzlem arasındaki kinetik sürtünme katsayısı {k} olduğuna göre bloğun ivmesi kaç m/s²'dir? " + SINCOS.tr,
       "A block released on an incline of {ang}° slides down. The coefficient of kinetic friction between block and incline is {k}. What is the block's acceleration in m/s²? " + SINCOS.en,
       "Ein auf einer schiefen Ebene mit {ang}° Neigung losgelassener Klotz gleitet hinab. Die Gleitreibungszahl beträgt {k}. Wie groß ist seine Beschleunigung in m/s²? " + SINCOS.de),
+    // Kurgular: sürtünmeli eğik düzlemde aşağı kayma (a = g·(sin − k·cos)); kızağın hızı, rampadaki kolide sürtünme kuvveti, çatıdan kayan kar, oyun parkı kaydırağı.
+    scenarios: [
+      {}, // 1: bloğun ivmesi (ana şablon)
+      { // 2: yamaçta kızak; L m sonra sürat
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", k: { values: [0.1, 0.2, 0.25, 0.5] }, a: "10 * (sn - k * cs)", L: { values: [5, 10, 20, 40] }, v: "sqrt(2 * a * L)" },
+        answer: "v", unit: "m/s", decimals: 1, distractors: ["sqrt(2 * 10 * sn * L)", "a * L", "sqrt(a * L)", "sqrt(2 * 10 * L)"],
+        text: T(
+          "Eğim açısı {ang}° olan karla kaplı bir yamaçta durgun hâlden bırakılan bir kızak, yamaç boyunca {L} m kayıyor. Kızak ile kar arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kızağın bu noktadaki sürati kaç m/s'dir? " + SINCOS.tr,
+          "A sledge released from rest on a snowy slope inclined at {ang}° slides {L} m along the slope. The coefficient of kinetic friction between sledge and snow is {k}. What is the sledge's speed at that point, in m/s? " + SINCOS.en,
+          "Ein Schlitten wird auf einem verschneiten Hang mit {ang}° Neigung aus der Ruhe losgelassen und gleitet {L} m hangabwärts. Die Gleitreibungszahl zwischen Schlitten und Schnee beträgt {k}. Wie schnell ist der Schlitten dort in m/s? " + SINCOS.de),
+        steps: {
+          tr: ["Yamaç boyunca ivme: a = g·(sin {ang}° − k·cos {ang}°) = 10·({sn} − {k}·{cs}) = {a} m/s².", "Durgun başlayan sabit ivmeli harekette υ² = 2·a·L.", "υ = √(2 · {a} · {L}) ≈ {v:1} m/s."],
+          en: ["Acceleration along the slope: a = g·(sin {ang}° − μ·cos {ang}°) = 10·({sn} − {k}·{cs}) = {a} m/s².", "Starting from rest with constant acceleration: υ² = 2·a·L.", "υ = √(2 · {a} · {L}) ≈ {v:1} m/s."],
+          de: ["Beschleunigung längs des Hangs: a = g·(sin {ang}° − μ·cos {ang}°) = 10·({sn} − {k}·{cs}) = {a} m/s².", "Aus der Ruhe mit konstanter Beschleunigung: υ² = 2·a·L.", "υ = √(2 · {a} · {L}) ≈ {v:1} m/s."],
+        },
+      },
+      { // 3: yükleme rampasında kayan koli; sürtünme kuvveti
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", k: { values: [0.1, 0.2, 0.25, 0.5] }, a: "10 * (sn - k * cs)", m: { values: [2, 4, 5, 10, 20] } },
+        answer: "k * m * 10 * cs", unit: "N", distractors: ["k * m * 10", "k * m * 10 * sn", "m * 10 * sn", "m * a"],
+        text: T(
+          "Eğim açısı {ang}° olan bir yükleme rampasında {m} kg kütleli bir koli aşağı doğru kayıyor. Koli ile rampa arasındaki kinetik sürtünme katsayısı {k} olduğuna göre koliye etki eden sürtünme kuvveti kaç N'dir? " + SINCOS.tr,
+          "A {m} kg parcel slides down a loading ramp inclined at {ang}°. The coefficient of kinetic friction between parcel and ramp is {k}. What is the friction force on the parcel, in N? " + SINCOS.en,
+          "Ein Paket mit {m} kg rutscht eine Laderampe mit {ang}° Neigung hinab. Die Gleitreibungszahl zwischen Paket und Rampe beträgt {k}. Wie groß ist die Reibungskraft auf das Paket in N? " + SINCOS.de),
+        steps: {
+          tr: ["Rampaya dik doğrultuda denge: N = m·g·cos {ang}° = {m} · 10 · {cs} = {=m*10*cs} N.", "Kinetik sürtünme: f<sub>s</sub> = k·N (rampa boyunca yukarı, harekete zıt).", "f<sub>s</sub> = {k} · {=m*10*cs} = {=k*m*10*cs} N."],
+          en: ["Equilibrium perpendicular to the ramp: N = m·g·cos {ang}° = {m} · 10 · {cs} = {=m*10*cs} N.", "Kinetic friction: f<sub>k</sub> = μ·N (up the ramp, opposing the motion).", "f<sub>k</sub> = {k} · {=m*10*cs} = {=k*m*10*cs} N."],
+          de: ["Gleichgewicht senkrecht zur Rampe: F<sub>N</sub> = m·g·cos {ang}° = {m} · 10 · {cs} = {=m*10*cs} N.", "Gleitreibung: F<sub>R</sub> = μ·F<sub>N</sub> (rampenaufwärts, gegen die Bewegung).", "F<sub>R</sub> = {k} · {=m*10*cs} = {=k*m*10*cs} N."],
+        },
+      },
+      { // 4: eğik çatıdan kayan kar kütlesi; t s sonra sürat
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", k: { values: [0.1, 0.2, 0.25, 0.5] }, a: "10 * (sn - k * cs)", t: { values: [1, 1.5, 2] } },
+        answer: "a * t", unit: "m/s", distractors: ["10 * sn * t", "a * t / 2", "10 * t", "a * t * t / 2"],
+        text: T(
+          "Eğim açısı {ang}° olan bir çatıda biriken kar kütlesi durgun hâlden kaymaya başlıyor. Kar ile çatı arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kar kütlesinin {t} s sonraki sürati kaç m/s olur? (Kar bu sürede çatının üzerindedir.) " + SINCOS.tr,
+          "A mass of snow on a roof inclined at {ang}° starts sliding from rest. The coefficient of kinetic friction between snow and roof is {k}. What is the speed of the snow after {t} s, in m/s? (It is still on the roof.) " + SINCOS.en,
+          "Eine Schneemasse auf einem Dach mit {ang}° Neigung beginnt aus der Ruhe zu rutschen. Die Gleitreibungszahl zwischen Schnee und Dach beträgt {k}. Wie schnell ist der Schnee nach {t} s in m/s? (Er ist noch auf dem Dach.) " + SINCOS.de),
+        steps: {
+          tr: ["İvme: a = 10·(sin {ang}° − {k}·cos {ang}°) = {a} m/s².", "Durgun başladığı için υ = a·t.", "υ = {a} · {t} = {=a*t} m/s."],
+          en: ["Acceleration: a = 10·(sin {ang}° − {k}·cos {ang}°) = {a} m/s².", "Starting from rest: υ = a·t.", "υ = {a} · {t} = {=a*t} m/s."],
+          de: ["Beschleunigung: a = 10·(sin {ang}° − {k}·cos {ang}°) = {a} m/s².", "Aus der Ruhe: υ = a·t.", "υ = {a} · {t} = {=a*t} m/s."],
+        },
+      },
+      { // 5: oyun parkı kaydırağı
+        text: T(
+          "Bir oyun parkındaki kaydırağın eğim açısı {ang}°'dir. Kaydırağın tepesinde oturan bir çocuk kendini bırakınca aşağı doğru kaymaya başlıyor. Çocuğun pantolonu ile kaydırak arasındaki kinetik sürtünme katsayısı {k} olduğuna göre çocuğun ivmesi kaç m/s²'dir? " + SINCOS.tr,
+          "A playground slide is inclined at {ang}°. A child sitting at the top lets go and starts sliding down. The coefficient of kinetic friction between the child's trousers and the slide is {k}. What is the child's acceleration, in m/s²? " + SINCOS.en,
+          "Eine Spielplatzrutsche hat {ang}° Neigung. Ein Kind oben lässt los und beginnt hinabzurutschen. Die Gleitreibungszahl zwischen Hose und Rutsche beträgt {k}. Wie groß ist die Beschleunigung des Kindes in m/s²? " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(260, 150), t = (v.ang * Math.PI) / 180, H = 150, x0 = 30, y0 = 135, x2 = x0 + H * Math.cos(t), y2 = y0 - H * Math.sin(t);
+          s.add(f.ground(10, 250, y0), f.line(x0, y0, x2, y2, "ln thick"), f.line(x2, y2, x2, y0), f.line(x2 + 14, y2 - 6, x2 + 14, y0), f.circle(x0 + 0.75 * (x2 - x0), y0 - 0.75 * (y0 - y2) - 12, 8),
+            f.text(x0 + 30, y0 - 5, f.$("ang") + "°", { size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Kaydırak boyunca: ağırlığın bileşeni m·g·sin {ang}° (aşağı), sürtünme k·m·g·cos {ang}° (yukarı).", "Kütle sadeleşir: a = g·(sin {ang}° − k·cos {ang}°).", "a = 10 · ({sn} − {k} · {cs}) = {a} m/s²."],
+          en: ["Along the slide: weight component m·g·sin {ang}° (down), friction μ·m·g·cos {ang}° (up).", "The mass cancels: a = g·(sin {ang}° − μ·cos {ang}°).", "a = 10 · ({sn} − {k} · {cs}) = {a} m/s²."],
+          de: ["Längs der Rutsche: Hangabtrieb m·g·sin {ang}° (abwärts), Reibung μ·m·g·cos {ang}° (aufwärts).", "Die Masse kürzt sich: a = g·(sin {ang}° − μ·cos {ang}°).", "a = 10 · ({sn} − {k} · {cs}) = {a} m/s²."],
+        },
+      },
+    ],
   });
 
   add({
@@ -70,28 +378,263 @@
       "Ağırlığı ve sürtünmesi önemsiz bir makaradan geçen ipin uçlarına {m1} kg ve {m2} kg kütleli cisimler asılıp serbest bırakılıyor. Cisimlerin ivmesinin büyüklüğü kaç m/s²'dir? (g = 10 m/s²)",
       "Masses of {m1} kg and {m2} kg hang from the ends of a string over a light, frictionless pulley and are released. What is the magnitude of their acceleration in m/s²? (g = 10 m/s²)",
       "An den Enden eines Fadens über einer leichten, reibungsfreien Rolle hängen Massen von {m1} kg und {m2} kg und werden losgelassen. Wie groß ist der Betrag ihrer Beschleunigung in m/s²? (g = 10 m/s²)"),
+    // Kurgular: Atwood düzeneği (a = g·(m1 − m2)/(m1 + m2)); asansör modelinde ip gerilmesi, kovaların hızı, alınan yol, makarayı tavana bağlayan ip.
+    scenarios: [
+      {}, // 1: iki kütlenin ivmesi (ana şablon)
+      { // 2: yük asansörü modeli; kabin ve karşı ağırlık, ip gerilmesi
+        answer: "m2 * (10 + a)", unit: "N", distractors: ["m2 * 10", "m1 * 10", "m1 * (10 + a)", "(m1 + m2) * 10 / 2"],
+        text: T(
+          "Bir yük asansörü modelinde, ağırlığı ve sürtünmesi önemsiz bir makaradan geçen ipin bir ucunda {m1} kg kütleli yüklü kabin, diğer ucunda {m2} kg kütleli karşı ağırlık asılıdır. Düzenek serbest bırakıldığında ipteki gerilme kuvveti kaç N olur? (g = 10 m/s²)",
+          "In a model goods lift a loaded cabin of {m1} kg hangs from one end of a string over a light, frictionless pulley and a counterweight of {m2} kg from the other. What is the tension in the string once the system is released, in N? (g = 10 m/s²)",
+          "In einem Lastenaufzugsmodell hängen an einem Faden über einer leichten, reibungsfreien Rolle an einem Ende die beladene Kabine ({m1} kg), am anderen das Gegengewicht ({m2} kg). Wie groß ist die Fadenkraft, nachdem das System losgelassen wurde, in N? (g = 10 m/s²)"),
+        steps: {
+          tr: ["İvme: a = g·(m<sub>1</sub> − m<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) = 10 · {=m1-m2} / {=m1+m2} = {a} m/s²; karşı ağırlık yukarı hızlanır.", "Karşı ağırlık için: T − m<sub>2</sub>·g = m<sub>2</sub>·a → T = m<sub>2</sub>·(g + a).", "T = {m2} · (10 + {a}) = {=m2*(10+a)} N (iki ağırlığın arasında bir değer)."],
+          en: ["Acceleration: a = g·(m<sub>1</sub> − m<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) = 10 · {=m1-m2} / {=m1+m2} = {a} m/s²; the counterweight speeds up upwards.", "For the counterweight: T − m<sub>2</sub>·g = m<sub>2</sub>·a → T = m<sub>2</sub>·(g + a).", "T = {m2} · (10 + {a}) = {=m2*(10+a)} N (between the two weights)."],
+          de: ["Beschleunigung: a = g·(m<sub>1</sub> − m<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) = 10 · {=m1-m2} / {=m1+m2} = {a} m/s²; das Gegengewicht wird nach oben beschleunigt.", "Für das Gegengewicht: F<sub>S</sub> − m<sub>2</sub>·g = m<sub>2</sub>·a → F<sub>S</sub> = m<sub>2</sub>·(g + a).", "F<sub>S</sub> = {m2} · (10 + {a}) = {=m2*(10+a)} N (zwischen den beiden Gewichtskräften)."],
+        },
+      },
+      { // 3: makaradan sarkan iki kova; t s sonraki sürat
+        vars: { m1: { min: 2, max: 8 }, m2: { min: 1, max: 7 }, a: "10 * (m1 - m2) / (m1 + m2)", t: { values: [1, 2, 3] } },
+        answer: "a * t", unit: "m/s", distractors: ["10 * t", "a * t / 2", "10 * (m1 - m2) / m1 * t", "a * t * t / 2"],
+        text: T(
+          "Bir kuyunun üstündeki ağırlığı ve sürtünmesi önemsiz makaradan geçen ipin uçlarında {m1} kg ve {m2} kg kütleli iki kova asılıdır. Kovalar durgun hâlden serbest bırakılıyor. {t} s sonra kovaların sürati kaç m/s olur? (Kovalar bu sürede bir yere çarpmıyor; g = 10 m/s²)",
+          "Two buckets of {m1} kg and {m2} kg hang from the ends of a rope over a light, frictionless pulley above a well. They are released from rest. What is their speed after {t} s, in m/s? (They hit nothing in this time; g = 10 m/s²)",
+          "Über einer leichten, reibungsfreien Rolle über einem Brunnen hängen an den Seilenden zwei Eimer mit {m1} kg und {m2} kg. Sie werden aus der Ruhe losgelassen. Wie schnell sind sie nach {t} s in m/s? (Sie stoßen in dieser Zeit nirgends an; g = 10 m/s²)"),
+        steps: {
+          tr: ["İvme: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "Durgun başladıkları için υ = a·t.", "υ = {a} · {t} = {=a*t} m/s (iki kova aynı süratle, zıt yönlerde)."],
+          en: ["Acceleration: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "They start from rest: υ = a·t.", "υ = {a} · {t} = {=a*t} m/s (same speed, opposite directions)."],
+          de: ["Beschleunigung: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "Sie starten aus der Ruhe: υ = a·t.", "υ = {a} · {t} = {=a*t} m/s (gleich schnell, entgegengesetzt)."],
+        },
+      },
+      { // 4: tiyatro dekoru ve karşı ağırlık; t s'de alınan yol
+        vars: { m1: { min: 2, max: 8 }, m2: { min: 1, max: 7 }, a: "10 * (m1 - m2) / (m1 + m2)", t: { values: [1, 2] } },
+        answer: "a * t * t / 2", unit: "m", distractors: ["a * t", "10 * t * t / 2", "a * t * t", "5 * (m1 - m2) * t * t / m1"],
+        text: T(
+          "Bir tiyatro sahnesinde {m1} kg kütleli bir dekor parçası, ağırlığı ve sürtünmesi önemsiz bir makaradan geçen iple {m2} kg kütleli bir karşı ağırlığa bağlıdır. Düzenek durgun hâlden serbest bırakılınca dekor parçası {t} s'de kaç m alçalır? (g = 10 m/s²)",
+          "On a theatre stage a {m1} kg piece of scenery is tied by a rope over a light, frictionless pulley to a counterweight of {m2} kg. The system is released from rest. How far does the scenery descend in {t} s, in metres? (g = 10 m/s²)",
+          "Auf einer Theaterbühne ist ein Kulissenteil mit {m1} kg über ein Seil und eine leichte, reibungsfreie Rolle mit einem Gegengewicht von {m2} kg verbunden. Das System wird aus der Ruhe losgelassen. Wie viele Meter sinkt das Kulissenteil in {t} s? (g = 10 m/s²)"),
+        steps: {
+          tr: ["İvme: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "Durgun başlayan sabit ivmeli harekette yol: x = ½·a·t².", "x = ½ · {a} · {t}² = {=a*t*t/2} m."],
+          en: ["Acceleration: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "Distance from rest with constant acceleration: x = ½·a·t².", "x = ½ · {a} · {t}² = {=a*t*t/2} m."],
+          de: ["Beschleunigung: a = 10 · ({m1} − {m2}) / ({m1} + {m2}) = {a} m/s².", "Weg aus der Ruhe bei konstanter Beschleunigung: s = ½·a·t².", "s = ½ · {a} · {t}² = {=a*t*t/2} m."],
+        },
+      },
+      { // 5: makarayı tavana bağlayan ipteki kuvvet
+        answer: "2 * m2 * (10 + a)", unit: "N", distractors: ["(m1 + m2) * 10", "m2 * (10 + a)", "2 * m1 * 10", "(m1 - m2) * 10"],
+        text: T(
+          "Bir spor salonunda tavana bir iple asılı, ağırlığı ve sürtünmesi önemsiz bir makaradan geçen ipin uçlarında {m1} kg ve {m2} kg kütleli iki ağırlık asılıdır. Ağırlıklar serbest bırakılıp hareket ederken makarayı tavana bağlayan ipteki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+          "In a gym a light, frictionless pulley hangs from the ceiling on a rope. Weights of {m1} kg and {m2} kg hang from the ends of a cord over the pulley. While the released weights are moving, what is the tension in the rope holding the pulley to the ceiling, in N? (g = 10 m/s²)",
+          "In einer Turnhalle hängt eine leichte, reibungsfreie Rolle an einem Seil an der Decke. Über die Rolle läuft eine Schnur mit Gewichten von {m1} kg und {m2} kg an den Enden. Wie groß ist die Kraft im Deckenseil der Rolle, während sich die losgelassenen Gewichte bewegen, in N? (g = 10 m/s²)"),
+        steps: {
+          tr: ["İvme a = {a} m/s²; ipteki gerilme T = m<sub>2</sub>·(g + a) = {=m2*(10+a)} N.", "Makaraya ipin iki ucu da aşağı doğru T ile çeker; makara durgun olduğundan tavan ipi 2T taşır.", "2T = {=2*m2*(10+a)} N. (Bu, iki ağırlığın toplamı {=(m1+m2)*10} N'dan küçüktür; sistemin ağırlık merkezi aşağı ivmelenir.)"],
+          en: ["Acceleration a = {a} m/s²; cord tension T = m<sub>2</sub>·(g + a) = {=m2*(10+a)} N.", "Both ends of the cord pull the pulley down with T; the pulley is at rest, so the ceiling rope carries 2T.", "2T = {=2*m2*(10+a)} N. (This is less than the total weight {=(m1+m2)*10} N, because the centre of mass accelerates downwards.)"],
+          de: ["Beschleunigung a = {a} m/s²; Schnurkraft F<sub>S</sub> = m<sub>2</sub>·(g + a) = {=m2*(10+a)} N.", "Beide Schnurenden ziehen die Rolle mit F<sub>S</sub> nach unten; die Rolle ruht, also trägt das Deckenseil 2F<sub>S</sub>.", "2F<sub>S</sub> = {=2*m2*(10+a)} N. (Weniger als die Gesamtgewichtskraft {=(m1+m2)*10} N, weil der Schwerpunkt nach unten beschleunigt.)"],
+        },
+      },
+    ],
   });
 
   add({
     id: "fiz11-yatay-atis", topic: "atis", grade: 11, level: 2,
     vars: { t: { values: [1, 2, 3, 4] }, h: "5 * t * t", v0: { values: [5, 10, 15, 20, 25] } },
     answer: "v0 * t", unit: "m",
-    distractors: ["v0 * h / 10", "2 * v0 * t", "h", "v0 * t / 2"],
+    distractors: ["v0 * t + 5", "v0 * (t + 1)", "2 * v0 * t", "v0 * t / 2", "v0 * t + h"],
     text: T(
       "Yerden {h} m yükseklikten {v0} m/s hızla yatay olarak atılan bir cisim, atıldığı noktanın tam altındaki yer noktasından kaç m uzağa düşer? (Hava direnci önemsiz, g = 10 m/s²)",
       "An object is thrown horizontally at {v0} m/s from a height of {h} m. How far from the point directly below the launch point does it land, in metres? (Air resistance negligible, g = 10 m/s²)",
       "Ein Körper wird aus {h} m Höhe mit {v0} m/s waagerecht geworfen. Wie weit vom Fußpunkt unter der Abwurfstelle landet er, in Metern? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+    // Kurgular: yatay atış; bilinen ve istenen büyüklükler (menzil, ilk hız, düşey sapma, çarpma hızı, 45° koşulu) ve bağlam değişir.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      distractors: ["v0 * h / 10", "2 * v0 * t", "h", "v0 * t / 2"],
+    },
+    scenarios: [
+      {}, // 1: yüksekten yatay atılan cisim, menzil (ana şablon)
+      { // 2: kıyı kayalığından denize taş; menzilden ilk hız
+        vars: { t: { values: [1, 2, 3, 4] }, h: "5 * t * t", v0: { values: [4, 6, 8, 12, 15] }, x: "v0 * t" },
+        where: "x != h",
+        answer: "v0", unit: "m/s",
+        distractors: ["x / (2 * t)", "x / h", "2 * x / t", "x / (t + 2)", "x + t"],
+        text: T(
+          "Deniz yüzeyinden {h} m yükseklikteki bir kayalığın ucundan yatay olarak fırlatılan bir taş, kayalığın dibinden {x} m uzakta suya düşüyor. Taş kaç m/s hızla fırlatılmıştır? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A stone thrown horizontally from the edge of a rock {h} m above the sea lands in the water {x} m from the foot of the rock. At what speed was it thrown, in m/s? (Air resistance negligible, g = 10 m/s²)",
+          "Ein Stein wird vom Rand eines {h} m über dem Meer liegenden Felsens waagerecht geworfen und trifft {x} m vom Fuß des Felsens auf das Wasser. Mit welcher Geschwindigkeit in m/s wurde er geworfen? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(320, 150);
+          s.add(f.path("M 10 30 L 90 30 L 96 130", "ln"), f.su(96, 310, 130), f.insan(70, 30, ""), f.path("M 92 26 Q 190 30 250 128", "dash"));
+          s.add(f.dimV(110, 30, 130, f.$("h") + " m", false), f.dimH(96, 250, 144, f.$("x") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Düşme süresi düşey hareketten: {h} = 5 · t² → t = {t} s.", "Yatayda hız sabittir: x = υ₀ · t.", "υ₀ = {x} / {t} = {v0} m/s."],
+          en: ["Fall time from the vertical motion: {h} = 5 · t² → t = {t} s.", "The horizontal velocity is constant: x = υ₀ · t.", "υ₀ = {x} / {t} = {v0} m/s."],
+          de: ["Fallzeit aus der senkrechten Bewegung: {h} = 5 · t² → t = {t} s.", "Waagerecht ist die Geschwindigkeit konstant: x = υ₀ · t.", "υ₀ = {x} / {t} = {v0} m/s."],
+        },
+      },
+      { // 3: pencereden karşı binanın duvarına çarpan top; düşey sapma
+        vars: { d: { values: [6, 8, 10, 12, 15, 20] }, v0: { values: [5, 10, 15, 20] }, t: "d / v0", y: "5 * t * t" },
+        where: ["t <= 3", "(d * 10) % v0 == 0", "t != 0.2", "t != 0.5", "t != 1", "t != 2"],
+        answer: "y", unit: "m", decimals: 2,
+        distractors: ["10 * t * t", "2.5 * t * t", "5 * t", "10 * t", "d / v0"],
+        text: T(
+          "Aralarında {d} m uzaklık bulunan iki binadan birinin penceresinden bir top, karşı binaya doğru {v0} m/s hızla yatay olarak atılıyor. Top, karşı binanın duvarına atıldığı yükseklikten kaç m aşağıda çarpar? (Hava direnci önemsiz, g = 10 m/s²)",
+          "Two buildings are {d} m apart. A ball is thrown horizontally at {v0} m/s from a window of one towards the other. How far below the launch height, in metres, does it hit the wall of the other building? (Air resistance negligible, g = 10 m/s²)",
+          "Zwei Gebäude stehen {d} m voneinander entfernt. Aus einem Fenster wird ein Ball waagerecht mit {v0} m/s zum anderen Gebäude geworfen. Wie viele Meter unterhalb der Abwurfhöhe trifft er dessen Wand? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(320, 170);
+          s.add(f.rect(20, 20, 70, 140, "thin"), f.rect(230, 10, 70, 150, "thin"), f.ground(10, 310, 160), f.rect(76, 50, 14, 18, "obj"));
+          s.add(f.dot(90, 58, 4), f.dashed(90, 58, 230, 58), f.path("M 92 58 Q 170 62 230 110", "dash"), f.dot(230, 110, 3), f.dimV(244, 58, 110, "?", false), f.dimH(90, 230, 150, f.$("d") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Top yatayda {d} m'yi sabit hızla alır: t = {d} / {v0} = {=t:2} s.", "Bu sürede düşeyde serbest düşer: y = ½ · g · t² = 5 · {=t:2}².", "y = {=y:2} m."],
+          en: ["Horizontally the ball covers {d} m at constant speed: t = {d} / {v0} = {=t:2} s.", "Meanwhile it falls freely: y = ½ · g · t² = 5 · {=t:2}².", "y = {=y:2} m."],
+          de: ["Waagerecht legt der Ball {d} m gleichförmig zurück: t = {d} / {v0} = {=t:2} s.", "In dieser Zeit fällt er frei: y = ½ · g · t² = 5 · {=t:2}².", "y = {=y:2} m."],
+        },
+      },
+      { // 4: dalış platformundan koşarak atlayan dalgıç; suya giriş hızı
+        vars: { t: { values: [1, 2] }, h: "5 * t * t", v0: { values: [3, 4, 5, 6] }, vy: "10 * t" },
+        answer: "sqrt(v0 * v0 + vy * vy)", unit: "m/s", decimals: 1,
+        distractors: ["v0 + vy", "vy", "sqrt(vy * vy - v0 * v0)", "vy - v0", "sqrt(v0 * v0 + 10 * h)"],
+        text: T(
+          "Bir dalgıç, su yüzeyinden {h} m yükseklikteki dalış platformunun ucundan {v0} m/s hızla yatay olarak ayrılıyor. Dalgıcın suya girdiği andaki hızının büyüklüğü kaç m/s'dir? (Dalgıcı nokta cisim kabul ediniz; hava direnci önemsiz, g = 10 m/s²)",
+          "A diver leaves the end of a diving platform {h} m above the water horizontally at {v0} m/s. What is the magnitude of the diver's velocity on entering the water, in m/s? (Treat the diver as a point; air resistance negligible, g = 10 m/s²)",
+          "Ein Turmspringer verlässt das Ende einer {h} m über dem Wasser liegenden Plattform waagerecht mit {v0} m/s. Wie groß ist der Betrag seiner Geschwindigkeit beim Eintauchen in m/s? (Als Massenpunkt betrachten; Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(300, 160);
+          s.add(f.rect(10, 30, 30, 110, "thin"), f.line(40, 30, 100, 30, "ln thick"), f.kosucu(92, 28, ""), f.su(40, 290, 140));
+          s.add(f.path("M 100 24 Q 170 28 210 138", "dash"), f.arrow(104, 14, 134, 14, "acc"), f.text(150, 18, f.$("v0") + " m/s", { cls: "mut", size: 10, a: "start" }), f.dimV(250, 30, 140, f.$("h") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Düşme süresi: {h} = 5 · t² → t = {t} s; düşey hız υy = 10 · {t} = {vy} m/s.", "Yatay hız değişmez: υx = {v0} m/s.", "υ = √({v0}² + {vy}²) = {=sqrt(v0*v0+vy*vy):1} m/s."],
+          en: ["Fall time: {h} = 5 · t² → t = {t} s; vertical velocity υy = 10 · {t} = {vy} m/s.", "The horizontal velocity is unchanged: υx = {v0} m/s.", "υ = √({v0}² + {vy}²) = {=sqrt(v0*v0+vy*vy):1} m/s."],
+          de: ["Fallzeit: {h} = 5 · t² → t = {t} s; senkrechte Geschwindigkeit υy = 10 · {t} = {vy} m/s.", "Die waagerechte bleibt: υx = {v0} m/s.", "υ = √({v0}² + {vy}²) = {=sqrt(v0*v0+vy*vy):1} m/s."],
+        },
+      },
+      { // 5: çatıdan atılan kar topu yere 45° ile çarpıyor; yükseklik
+        vars: { v0: { values: [5, 10, 15, 20] }, t: "v0 / 10", h: "v0 * v0 / 20" },
+        answer: "h", unit: "m", decimals: 2,
+        distractors: ["v0 * v0 / 10", "v0 * v0 / 40", "v0 * v0 / 5", "v0 * v0 / 30", "3 * v0 * v0 / 20"],
+        text: T(
+          "Bir evin düz çatısının kenarından {v0} m/s hızla yatay olarak atılan bir kar topu, yere çarptığı anda hızı yatayla 45° açı yapacak biçimde düşüyor. Çatı yerden kaç m yüksektedir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A snowball is thrown horizontally at {v0} m/s from the edge of a flat roof and hits the ground with its velocity at 45° to the horizontal. How high is the roof above the ground, in metres? (Air resistance negligible, g = 10 m/s²)",
+          "Ein Schneeball wird vom Rand eines Flachdachs waagerecht mit {v0} m/s geworfen und trifft unter 45° zur Waagerechten auf den Boden. Wie hoch ist das Dach in Metern? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(300, 160);
+          s.add(f.poly([[20, 50], [70, 20], [120, 50]], "thin"), f.rect(26, 50, 88, 90, "thin"), f.ground(10, 290, 140), f.circle(124, 46, 5, "obj"));
+          s.add(f.path("M 126 46 Q 200 50 236 138", "dash"), f.arrow(236, 138, 256, 158, "acc"), f.line(236, 138, 280, 138, "thin"), f.text(262, 128, "45°", { size: 10 }), f.dimV(140, 50, 140, "?", false));
+          return s;
+        },
+        steps: {
+          tr: ["45° ile çarpma: hızın düşey bileşeni yatay bileşene eşittir, υy = {v0} m/s.", "υy = g · t → t = {v0} / 10 = {=t:1} s.", "h = 5 · t² = 5 · {=t:1}² = {=h:2} m (ya da h = υy² / 2g)."],
+          en: ["Impact at 45°: the vertical component equals the horizontal one, υy = {v0} m/s.", "υy = g · t → t = {v0} / 10 = {=t:1} s.", "h = 5 · t² = 5 · {=t:1}² = {=h:2} m (or h = υy² / 2g)."],
+          de: ["Aufprall unter 45°: senkrechte gleich waagerechte Komponente, υy = {v0} m/s.", "υy = g · t → t = {v0} / 10 = {=t:1} s.", "h = 5 · t² = 5 · {=t:1}² = {=h:2} m (oder h = υy² / 2g)."],
+        },
+      },
+    ],
+
   });
 
   add({
     id: "fiz11-dusey-atis", topic: "atis", grade: 11, level: 1,
     vars: { v0: { values: [10, 15, 20, 25, 30, 40] } },
-    answer: "2 * v0 / 10", unit: "s",
+    answer: "2 * v0 / 10", unit: "s", decimals: 1,
     distractors: ["v0 / 10", "v0 / 20", "v0 * v0 / 20", "4 * v0 / 10"],
     text: T(
       "Yerden düşey yukarı doğru {v0} m/s hızla atılan bir top kaç saniye sonra yere geri düşer? (Hava direnci önemsiz, g = 10 m/s²)",
       "A ball is thrown vertically upwards from the ground at {v0} m/s. After how many seconds does it land again? (Air resistance negligible, g = 10 m/s²)",
       "Ein Ball wird vom Boden mit {v0} m/s senkrecht nach oben geworfen. Nach wie vielen Sekunden landet er wieder? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+    // Kurgular: düşey yukarı atış; uçuş süresi, en büyük yükseklik, balkondan atış, belli andaki hız ve gereken ilk hız.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      decimals: undefined,
+    },
+    scenarios: [
+      {}, // 1: yerden atılan top, yere dönüş süresi (ana şablon)
+      { // 2: süs havuzundaki fıskiye; suyun çıkabildiği yükseklik
+        vars: { v0: { values: [4, 5, 6, 8, 10, 12] } },
+        answer: "v0 * v0 / 20", unit: "m", decimals: 2,
+        distractors: ["v0 * v0 / 10", "v0 / 10", "v0 * v0 / 40", "v0 * v0 / 30", "2 * v0"],
+        text: T(
+          "Bir süs havuzundaki fıskiyeden su, düşey yukarı doğru {v0} m/s hızla çıkıyor. Su, fıskiyenin ağzından en fazla kaç m yükseğe çıkar? (Hava direnci önemsiz, g = 10 m/s²)",
+          "Water leaves a fountain nozzle vertically upwards at {v0} m/s. What is the greatest height above the nozzle the water reaches, in metres? (Air resistance negligible, g = 10 m/s²)",
+          "Aus einer Springbrunnendüse tritt Wasser mit {v0} m/s senkrecht nach oben aus. Wie hoch über der Düse steigt es höchstens, in Metern? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(240, 170);
+          s.add(f.vessel(50, 120, 140, 40, 26), f.rect(112, 106, 16, 14, "obj"), f.path("M 120 104 L 120 30", "dash"), f.dot(120, 30, 3), f.arrow(140, 100, 140, 70, "acc"), f.text(148, 88, f.$("v0") + " m/s", { cls: "mut", size: 10, a: "start" }), f.dimV(80, 30, 104, "?", true));
+          return s;
+        },
+        steps: {
+          tr: ["Tepe noktasında hız sıfırdır: 0 = υ₀² − 2·g·h.", "h = υ₀² / 2g = {v0}² / 20.", "h = {=v0*v0/20:2} m."],
+          en: ["At the top the velocity is zero: 0 = υ₀² − 2·g·h.", "h = υ₀² / 2g = {v0}² / 20.", "h = {=v0*v0/20:2} m."],
+          de: ["Im höchsten Punkt ist die Geschwindigkeit null: 0 = υ₀² − 2·g·h.", "h = υ₀² / 2g = {v0}² / 20.", "h = {=v0*v0/20:2} m."],
+        },
+      },
+      { // 3: balkondan yukarı atılan anahtar, yere düşme süresi
+        vars: { v0: { values: [5, 10, 15, 20] }, t: { values: [2, 3, 4, 5] }, h: "5 * t * t - v0 * t" },
+        where: ["h > 0", "h <= 60", "t != 2 * v0 / 10"],
+        answer: "t", unit: "s",
+        distractors: ["2 * v0 / 10", "v0 / 10", "t - 1", "t + 1", "sqrt(h / 5)"],
+        decimals: 1,
+        text: T(
+          "Yerden {h} m yükseklikteki bir balkondan bir anahtarlık düşey yukarı doğru {v0} m/s hızla atılıyor; anahtarlık yakalanamıyor ve balkonun yanından geçerek yere düşüyor. Anahtarlık atıldıktan kaç saniye sonra yere çarpar? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A key ring is thrown vertically upwards at {v0} m/s from a balcony {h} m above the ground; nobody catches it and it falls past the balcony to the ground. How many seconds after the throw does it hit the ground? (Air resistance negligible, g = 10 m/s²)",
+          "Von einem {h} m hohen Balkon wird ein Schlüsselbund mit {v0} m/s senkrecht nach oben geworfen; er wird nicht gefangen und fällt am Balkon vorbei zu Boden. Nach wie vielen Sekunden trifft er auf? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(260, 180);
+          s.add(f.rect(20, 20, 80, 150, "thin"), f.line(100, 60, 140, 60, "ln thick"), f.line(140, 60, 140, 46), f.ground(10, 250, 170));
+          s.add(f.dot(150, 54, 4), f.arrow(150, 48, 150, 20, "acc"), f.text(158, 30, f.$("v0") + " m/s", { cls: "mut", size: 10, a: "start" }), f.dashed(160, 60, 160, 168), f.dimV(220, 60, 170, f.$("h") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Yukarı yön +, başlangıç balkon: y(t) = {v0}·t − 5·t². Yere çarpınca y = −{h}.", "5·t² − {v0}·t − {h} = 0.", "Pozitif kök: t = {t} s (kontrol: 5 · {=t*t} − {v0} · {t} = {h})."],
+          en: ["Upwards +, origin at the balcony: y(t) = {v0}·t − 5·t². At the ground y = −{h}.", "5·t² − {v0}·t − {h} = 0.", "Positive root: t = {t} s (check: 5 · {=t*t} − {v0} · {t} = {h})."],
+          de: ["Nach oben +, Ursprung am Balkon: y(t) = {v0}·t − 5·t². Am Boden y = −{h}.", "5·t² − {v0}·t − {h} = 0.", "Positive Lösung: t = {t} s (Probe: 5 · {=t*t} − {v0} · {t} = {h})."],
+        },
+      },
+      { // 4: hokkabazın topu; belli bir andaki hızın büyüklüğü (inişte)
+        vars: { v0: { values: [4, 5, 6, 8] }, t: { values: [0.8, 1, 1.2, 1.4] }, v: "10 * t - v0" },
+        where: ["v > 0", "10 * t < 2 * v0", "v != v0 / 2", "15 * t != 2 * v0"],
+        answer: "v", unit: "m/s", decimals: 1,
+        distractors: ["v0 + 10 * t", "10 * t", "v0", "v0 - 5 * t", "v0 / 2"],
+        text: T(
+          "Bir hokkabaz, elinden bir topu düşey yukarı doğru {v0} m/s hızla atıyor. Top atıldıktan {t} s sonra (henüz hokkabazın eline geri dönmemişken) hızının büyüklüğü kaç m/s'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A juggler throws a ball vertically upwards at {v0} m/s. What is the magnitude of the ball's velocity {t} s after the throw (before it is back in the juggler's hand), in m/s? (Air resistance negligible, g = 10 m/s²)",
+          "Ein Jongleur wirft einen Ball mit {v0} m/s senkrecht nach oben. Wie groß ist der Betrag der Geschwindigkeit {t} s nach dem Wurf (bevor der Ball zurück in der Hand ist), in m/s? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(220, 170);
+          s.add(f.insan(90, 160, ""), f.line(90, 132, 108, 118), f.circle(112, 112, 5, "obj"), f.dashed(112, 104, 112, 24), f.arrow(130, 100, 130, 70, "acc"), f.text(138, 88, f.$("v0") + " m/s", { cls: "mut", size: 10, a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["Yukarı yön +: υ(t) = υ₀ − g·t = {v0} − 10 · {t}.", "υ = {=v0-10*t:1} m/s; işaret negatif, yani top tepe noktasını geçmiş ve aşağı iniyor.", "Hızın büyüklüğü {=v:1} m/s."],
+          en: ["Upwards +: υ(t) = υ₀ − g·t = {v0} − 10 · {t}.", "υ = {=v0-10*t:1} m/s; negative, so the ball has passed the top and is coming down.", "The magnitude is {=v:1} m/s."],
+          de: ["Nach oben +: υ(t) = υ₀ − g·t = {v0} − 10 · {t}.", "υ = {=v0-10*t:1} m/s; negativ, der Ball ist am höchsten Punkt vorbei und fällt.", "Der Betrag ist {=v:1} m/s."],
+        },
+      },
+      { // 5: sudan dikey sıçrayan yunus; gereken çıkış hızı
+        vars: { v0: { values: [5, 6, 7, 8, 10] }, h: "v0 * v0 / 20" },
+        answer: "v0", unit: "m/s",
+        distractors: ["10 * h", "sqrt(10 * h)", "h / 2", "h * h", "sqrt(40 * h)"],
+        decimals: 1,
+        text: T(
+          "Bir yunus sudan düşey olarak sıçrıyor ve su yüzeyinden en fazla {=h:2} m yükseğe çıkıyor. Yunus sudan kaç m/s hızla çıkmıştır? (Yunusu nokta cisim kabul ediniz; hava direnci önemsiz, g = 10 m/s²)",
+          "A dolphin jumps vertically out of the water and rises at most {=h:2} m above the surface. At what speed did it leave the water, in m/s? (Treat the dolphin as a point; air resistance negligible, g = 10 m/s²)",
+          "Ein Delfin springt senkrecht aus dem Wasser und steigt höchstens {=h:2} m über die Oberfläche. Mit welcher Geschwindigkeit in m/s hat er das Wasser verlassen? (Als Massenpunkt betrachten; Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
+        figure: (v, f) => {
+          const s = f.svg(240, 160);
+          s.add(f.su(10, 230, 130), f.path("M 112 70 q 14 22 0 56 q -14 -22 0 -56 z", "obj"), f.poly([[112, 124], [102, 136], [122, 136]], "obj"), f.poly([[118, 94], [128, 100], [118, 102]], "obj"), f.dashed(140, 40, 140, 128), f.dimV(170, 40, 130, f.n(v.h, 2) + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Tepe noktasında hız sıfırdır: υ₀² = 2·g·h.", "υ₀² = 2 · 10 · {=h:2} = {=v0*v0}.", "υ₀ = {v0} m/s."],
+          en: ["At the top the velocity is zero: υ₀² = 2·g·h.", "υ₀² = 2 · 10 · {=h:2} = {=v0*v0}.", "υ₀ = {v0} m/s."],
+          de: ["Im höchsten Punkt ist die Geschwindigkeit null: υ₀² = 2·g·h.", "υ₀² = 2 · 10 · {=h:2} = {=v0*v0}.", "υ₀ = {v0} m/s."],
+        },
+      },
+    ],
+
   });
 
   add({
@@ -103,6 +646,88 @@
       "Yerden, yatayla {ang}° açı yapacak biçimde {v0} m/s hızla atılan bir cisim en fazla kaç m yüksekliğe çıkar? (Hava direnci önemsiz) " + SINCOS.tr,
       "An object is launched from the ground at {v0} m/s at {ang}° above the horizontal. What is its maximum height in metres? (Air resistance negligible) " + SINCOS.en,
       "Ein Körper wird vom Boden mit {v0} m/s unter {ang}° zur Waagerechten abgeworfen. Welche maximale Höhe in Metern erreicht er? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+    // Kurgular: eğik atışta bileşenler; tepe noktasındaki hız, tepeye çıkış süresi, gereken ilk hız ve iki açının yükseklik farkı.
+    scenarios: [
+      {}, // 1: yerden eğik atılan cisim, en büyük yükseklik (ana şablon)
+      { // 2: futbolcunun uzun pası; tepe noktasındaki hız
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", v0: { values: [10, 15, 20, 25, 30] }, vx: "v0 * cs" },
+        answer: "vx", unit: "m/s",
+        distractors: ["0", "v0", "v0 * sn", "v0 / 2", "v0 * cs / 2"],
+        text: T(
+          "Bir futbolcu, yerdeki topa vurarak topu yatayla {ang}° açı yapacak biçimde {v0} m/s hızla havaya gönderiyor. Top yörüngesinin en yüksek noktasındayken hızının büyüklüğü kaç m/s'dir? (Hava direnci önemsiz) " + SINCOS.tr,
+          "A footballer kicks a ball off the ground at {v0} m/s at {ang}° above the horizontal. What is the ball's speed at the highest point of its path, in m/s? (Air resistance negligible) " + SINCOS.en,
+          "Ein Fußballer schießt den Ball vom Boden mit {v0} m/s unter {ang}° zur Waagerechten. Wie groß ist die Geschwindigkeit im höchsten Punkt der Bahn in m/s? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(320, 140);
+          s.add(f.ground(10, 310, 120), f.circle(40, 114, 6, "obj"), f.path("M 40 114 Q 160 -10 280 120", "dash"), f.arrow(40, 114, 80, 84, "acc"), f.text(92, 100, f.$("ang") + "°", { size: 10 }), f.dot(160, 52, 3), f.text(160, 40, "?", { cls: "b" }));
+          return s;
+        },
+        steps: {
+          tr: ["Yatay bileşen hareket boyunca sabittir: υx = υ₀ · cos{ang}° = {v0} · {cs} = {=vx} m/s.", "Tepe noktasında düşey bileşen sıfırdır.", "Tepedeki hız yalnız yatay bileşendir: {=vx} m/s (sıfır değildir)."],
+          en: ["The horizontal component is constant: υx = υ₀ · cos{ang}° = {v0} · {cs} = {=vx} m/s.", "At the top the vertical component is zero.", "The speed at the top is the horizontal component only: {=vx} m/s (not zero)."],
+          de: ["Die waagerechte Komponente bleibt konstant: υx = υ₀ · cos{ang}° = {v0} · {cs} = {=vx} m/s.", "Im höchsten Punkt ist die senkrechte Komponente null.", "Die Geschwindigkeit oben ist nur die waagerechte Komponente: {=vx} m/s (nicht null)."],
+        },
+      },
+      { // 3: golf topu; tepeye çıkış süresi
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", v0: { values: [20, 25, 30, 40, 50] }, vy: "v0 * sn" },
+        answer: "vy / 10", unit: "s", decimals: 1,
+        distractors: ["2 * vy / 10", "v0 / 10", "v0 * cs / 10", "vy / 20", "2 * v0 / 10"],
+        text: T(
+          "Bir golfçü, çimdeki topa vurarak topu yatayla {ang}° açıyla {v0} m/s hızla fırlatıyor. Top vurulduktan kaç saniye sonra yörüngesinin en yüksek noktasına ulaşır? (Hava direnci önemsiz) " + SINCOS.tr,
+          "A golfer hits a ball off the grass at {v0} m/s at {ang}° above the horizontal. How many seconds after the hit does the ball reach the top of its path? (Air resistance negligible) " + SINCOS.en,
+          "Ein Golfer schlägt den Ball vom Rasen mit {v0} m/s unter {ang}° zur Waagerechten. Nach wie vielen Sekunden erreicht der Ball den höchsten Punkt? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(320, 140);
+          s.add(f.ground(10, 310, 120), f.bayrak(290, 120), f.circle(30, 116, 4, "obj"), f.path("M 30 116 Q 150 -6 270 120", "dash"), f.arrow(30, 116, 64, 88, "acc"), f.text(76, 104, f.$("ang") + "°", { size: 10 }), f.dashed(150, 54, 150, 120));
+          return s;
+        },
+        steps: {
+          tr: ["Düşey bileşen: υy = {v0} · {sn} = {=vy} m/s.", "Tepe noktasında υy sıfırlanır: 0 = υy − g·t.", "t = {=vy} / 10 = {=vy/10:1} s."],
+          en: ["Vertical component: υy = {v0} · {sn} = {=vy} m/s.", "At the top υy becomes zero: 0 = υy − g·t.", "t = {=vy} / 10 = {=vy/10:1} s."],
+          de: ["Senkrechte Komponente: υy = {v0} · {sn} = {=vy} m/s.", "Im höchsten Punkt wird υy null: 0 = υy − g·t.", "t = {=vy} / 10 = {=vy/10:1} s."],
+        },
+      },
+      { // 4: eğik tutulan su tabancası; istenen tepe yüksekliği için ilk hız
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", v0: { values: [5, 10, 15, 20] }, h: "(v0 * sn) ^ 2 / 20" },
+        answer: "v0", unit: "m/s",
+        distractors: ["sqrt(20 * h)", "v0 * sn", "v0 * cs", "2 * v0", "sqrt(10 * h)"],
+        decimals: 1,
+        text: T(
+          "Bir çocuk, su tabancasını yatayla {ang}° açı yapacak biçimde tutuyor; su, tabancanın ağzından en fazla {=h:2} m yükseğe çıkıyor. Suyun tabancadan çıkış hızı kaç m/s'dir? (Hava direnci önemsiz) " + SINCOS.tr,
+          "A child holds a water pistol at {ang}° above the horizontal; the water rises at most {=h:2} m above the nozzle. At what speed does the water leave the pistol, in m/s? (Air resistance negligible) " + SINCOS.en,
+          "Ein Kind hält eine Wasserpistole unter {ang}° zur Waagerechten; das Wasser steigt höchstens {=h:2} m über die Düse. Mit welcher Geschwindigkeit in m/s tritt es aus? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(320, 150);
+          s.add(f.ground(10, 310, 140), f.insan(40, 140, ""), f.line(40, 112, 62, 98, "ln thick"), f.path("M 62 98 Q 160 0 270 130", "dash"), f.dashed(62, 98, 290, 98), f.dimV(166, 49, 98, f.n(v.h, 2) + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Tepe yüksekliğini düşey bileşen belirler: h = υy² / 2g → υy = √(20 · {=h:2}) = {=v0*sn} m/s.", "υy = υ₀ · sin{ang}° → υ₀ = {=v0*sn} / {sn}.", "υ₀ = {v0} m/s."],
+          en: ["The vertical component sets the height: h = υy² / 2g → υy = √(20 · {=h:2}) = {=v0*sn} m/s.", "υy = υ₀ · sin{ang}° → υ₀ = {=v0*sn} / {sn}.", "υ₀ = {v0} m/s."],
+          de: ["Die senkrechte Komponente bestimmt die Höhe: h = υy² / 2g → υy = √(20 · {=h:2}) = {=v0*sn} m/s.", "υy = υ₀ · sin{ang}° → υ₀ = {=v0*sn} / {sn}.", "υ₀ = {v0} m/s."],
+        },
+      },
+      { // 5: fıskiyenin iki farklı açılı jeti; tepe yükseklikleri farkı
+        vars: { v0: { values: [5, 10, 15, 20] }, h1: "(v0 * 0.6) ^ 2 / 20", h2: "(v0 * 0.8) ^ 2 / 20" },
+        answer: "h2 - h1", unit: "m", decimals: 2,
+        distractors: ["h2", "h1", "h2 + h1", "v0 * v0 / 20", "(h2 - h1) / 2"],
+        text: T(
+          "Bir fıskiyenin iki ağzından su, aynı {v0} m/s hızla ama biri yatayla 37°, diğeri 53° açı yapacak biçimde çıkıyor. İki su jetinin çıkabildiği en büyük yükseklikler arasındaki fark kaç m'dir? (Hava direnci önemsiz) " + SINCOS.tr,
+          "Water leaves two nozzles of a fountain at the same speed of {v0} m/s, one at 37° and the other at 53° above the horizontal. What is the difference between the maximum heights of the two jets, in metres? (Air resistance negligible) " + SINCOS.en,
+          "Aus zwei Düsen eines Springbrunnens tritt Wasser mit gleicher Geschwindigkeit {v0} m/s aus, unter 37° bzw. 53° zur Waagerechten. Wie groß ist der Unterschied der maximalen Höhen der beiden Strahlen in Metern? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(320, 150);
+          s.add(f.ground(10, 310, 130), f.rect(140, 118, 40, 12, "obj"), f.path("M 160 118 Q 230 10 300 130", "dash"), f.path("M 160 118 Q 250 50 310 110", "ln"), f.text(240, 40, "53°", { size: 10 }), f.text(276, 82, "37°", { size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["h = (υ₀ · sin α)² / 2g.", "53° için: ({v0} · 0,8)² / 20 = {=h2:2} m; 37° için: ({v0} · 0,6)² / 20 = {=h1:2} m.", "Fark: {=h2:2} − {=h1:2} = {=h2-h1:2} m."],
+          en: ["h = (υ₀ · sin α)² / 2g.", "For 53°: ({v0} · 0.8)² / 20 = {=h2:2} m; for 37°: ({v0} · 0.6)² / 20 = {=h1:2} m.", "Difference: {=h2:2} − {=h1:2} = {=h2-h1:2} m."],
+          de: ["h = (υ₀ · sin α)² / 2g.", "Für 53°: ({v0} · 0,8)² / 20 = {=h2:2} m; für 37°: ({v0} · 0,6)² / 20 = {=h1:2} m.", "Differenz: {=h2:2} − {=h1:2} = {=h2-h1:2} m."],
+        },
+      },
+    ],
+
   });
 
   add({
@@ -114,6 +739,89 @@
       "Yatay zeminden, yatayla {ang}° açı yapacak biçimde {v0} m/s hızla atılan bir cisim, atıldığı noktadan kaç m uzağa düşer? (Hava direnci önemsiz) " + SINCOS.tr,
       "An object is launched from level ground at {v0} m/s at {ang}° above the horizontal. How far from the launch point does it land, in metres? (Air resistance negligible) " + SINCOS.en,
       "Ein Körper wird vom ebenen Boden mit {v0} m/s unter {ang}° zur Waagerechten abgeworfen. In welcher Entfernung in Metern landet er? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+    // Kurgular: düz zeminde eğik atış; uçuş süresi, menzilden ilk hız, tepe anındaki yatay uzaklık ve belli andaki yükseklik.
+    scenarios: [
+      {}, // 1: menzil (ana şablon)
+      { // 2: gülle atıcı (düz zemin modeli); uçuş süresi
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", v0: { values: [10, 15, 20, 25] }, vy: "v0 * sn" },
+        answer: "2 * vy / 10", unit: "s", decimals: 1,
+        distractors: ["vy / 10", "2 * v0 / 10", "2 * v0 * cs / 10", "v0 / 10", "4 * vy / 10"],
+        text: T(
+          "Bir sporcu, zemin hizasından bıraktığı kabul edilen bir külçeyi yatayla {ang}° açıyla {v0} m/s hızla fırlatıyor. Külçe atıldıktan kaç saniye sonra yere düşer? (Hava direnci önemsiz) " + SINCOS.tr,
+          "An athlete throws a weight, assumed to be released at ground level, at {v0} m/s at {ang}° above the horizontal. How many seconds after the throw does it land? (Air resistance negligible) " + SINCOS.en,
+          "Eine Sportlerin wirft eine Kugel, die als in Bodenhöhe abgeworfen gilt, mit {v0} m/s unter {ang}° zur Waagerechten. Nach wie vielen Sekunden landet sie? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(320, 140);
+          s.add(f.ground(10, 310, 120), f.kosucu(30, 120, ""), f.circle(42, 112, 6, "obj"), f.path("M 42 112 Q 160 -6 280 120", "dash"), f.arrow(42, 112, 76, 86, "acc"), f.text(88, 102, f.$("ang") + "°", { size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Düşey bileşen: υy = {v0} · {sn} = {=vy} m/s.", "Çıkış süresi υy / g = {=vy/10:1} s; düz zeminde iniş süresi de aynıdır.", "Uçuş süresi: 2 · {=vy/10:1} = {=2*vy/10:1} s."],
+          en: ["Vertical component: υy = {v0} · {sn} = {=vy} m/s.", "Rise time υy / g = {=vy/10:1} s; on level ground the fall takes the same time.", "Flight time: 2 · {=vy/10:1} = {=2*vy/10:1} s."],
+          de: ["Senkrechte Komponente: υy = {v0} · {sn} = {=vy} m/s.", "Steigzeit υy / g = {=vy/10:1} s; auf ebenem Boden ist die Fallzeit gleich.", "Flugzeit: 2 · {=vy/10:1} = {=2*vy/10:1} s."],
+        },
+      },
+      { // 3: kale vuruşu (yerde düşen top); menzilden ilk hız
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", v0: { values: [10, 15, 20, 25, 30] }, R: "2 * v0 * v0 * sn * cs / 10" },
+        answer: "v0", unit: "m/s",
+        distractors: ["sqrt(10 * R)", "R / 2", "sqrt(5 * R)", "R / (2 * cs)", "2 * v0"],
+        decimals: 1,
+        text: T(
+          "Bir kaleci, yerdeki topa vurarak topu yatayla {ang}° açıyla gönderiyor; top {R} m ötede yere düşüyor. Top kaç m/s hızla vurulmuştur? (Zemin düz; hava direnci önemsiz) " + SINCOS.tr,
+          "A goalkeeper kicks a ball off the ground at {ang}° above the horizontal; it lands {R} m away. At what speed was it kicked, in m/s? (Level ground; air resistance negligible) " + SINCOS.en,
+          "Ein Torwart schießt den Ball vom Boden unter {ang}° zur Waagerechten; er landet {R} m entfernt. Mit welcher Geschwindigkeit in m/s wurde er geschossen? (Ebener Boden; Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(320, 150);
+          s.add(f.ground(10, 310, 120), f.circle(30, 114, 6, "obj"), f.path("M 30 114 Q 155 -6 280 120", "dash"), f.text(70, 104, f.$("ang") + "°", { size: 10 }), f.dimH(30, 280, 138, f.$("R") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Menzil: R = 2 · υ₀² · sin α · cos α / g = υ₀² · 2 · {sn} · {cs} / 10 = υ₀² · {=2*sn*cs/10:3}.", "υ₀² = {R} / {=2*sn*cs/10:3} = {=v0*v0}.", "υ₀ = {v0} m/s."],
+          en: ["Range: R = 2 · υ₀² · sin α · cos α / g = υ₀² · 2 · {sn} · {cs} / 10 = υ₀² · {=2*sn*cs/10:3}.", "υ₀² = {R} / {=2*sn*cs/10:3} = {=v0*v0}.", "υ₀ = {v0} m/s."],
+          de: ["Wurfweite: R = 2 · υ₀² · sin α · cos α / g = υ₀² · 2 · {sn} · {cs} / 10 = υ₀² · {=2*sn*cs/10:3}.", "υ₀² = {R} / {=2*sn*cs/10:3} = {=v0*v0}.", "υ₀ = {v0} m/s."],
+        },
+      },
+      { // 4: sıçrayan kurbağa; tepe noktasındayken yatay uzaklık
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", v0: { values: [2, 2.5, 3, 4, 5] }, vx: "v0 * cs", vy: "v0 * sn" },
+        answer: "vx * vy / 10", unit: "m", decimals: 2,
+        distractors: ["2 * vx * vy / 10", "vy * vy / 20", "v0 * v0 / 20", "vx * vx / 10", "vx * vy / 20"],
+        text: T(
+          "Bir kurbağa düz zeminde yatayla {ang}° açıyla {v0} m/s hızla sıçrıyor. Kurbağa sıçramasının en yüksek noktasındayken sıçradığı noktadan yatayda kaç m uzaktadır? (Kurbağayı nokta cisim kabul ediniz; hava direnci önemsiz) " + SINCOS.tr,
+          "A frog jumps on level ground at {v0} m/s at {ang}° above the horizontal. When it is at the highest point of the jump, how far horizontally is it from the take-off point, in metres? (Treat the frog as a point; air resistance negligible) " + SINCOS.en,
+          "Ein Frosch springt auf ebenem Boden mit {v0} m/s unter {ang}° zur Waagerechten. Wie weit (waagerecht) ist er im höchsten Punkt vom Absprungpunkt entfernt, in Metern? (Als Massenpunkt betrachten; Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(300, 156);
+          s.add(f.ground(10, 290, 120), f.path("M 30 118 q 6 -14 18 -6 q 4 -6 8 0 l 4 6 z", "obj"), f.path("M 44 112 Q 150 -4 256 120", "dash"), f.dot(150, 54, 3), f.dashed(150, 54, 150, 120), f.dimH(44, 150, 142, "?", false));
+          return s;
+        },
+        steps: {
+          tr: ["Bileşenler: υx = {v0} · {cs} = {=vx:2} m/s, υy = {v0} · {sn} = {=vy:2} m/s.", "Tepeye çıkış süresi: t = υy / g = {=vy/10:3} s.", "Yatay uzaklık: x = υx · t = {=vx:2} · {=vy/10:3} = {=vx*vy/10:2} m (menzilin yarısı)."],
+          en: ["Components: υx = {v0} · {cs} = {=vx:2} m/s, υy = {v0} · {sn} = {=vy:2} m/s.", "Time to the top: t = υy / g = {=vy/10:3} s.", "Horizontal distance: x = υx · t = {=vx:2} · {=vy/10:3} = {=vx*vy/10:2} m (half the range)."],
+          de: ["Komponenten: υx = {v0} · {cs} = {=vx:2} m/s, υy = {v0} · {sn} = {=vy:2} m/s.", "Steigzeit: t = υy / g = {=vy/10:3} s.", "Waagerechter Abstand: x = υx · t = {=vx:2} · {=vy/10:3} = {=vx*vy/10:2} m (halbe Wurfweite)."],
+        },
+      },
+      { // 5: oyuncak roketatar; belli bir andaki yükseklik
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)", v0: { values: [20, 25, 30, 40, 50] }, t: { values: [1, 2, 3] }, vy: "v0 * sn", y: "vy * t - 5 * t * t" },
+        where: ["y > 0", "t != vy / 10", "y != v0 * cs * t", "y != vy * vy / 20"],
+        answer: "y", unit: "m", decimals: 2,
+        distractors: ["vy * t", "vy * t + 5 * t * t", "v0 * t - 5 * t * t", "vy * vy / 20", "v0 * cs * t"],
+        text: T(
+          "Bir oyuncak fırlatıcı, köpük bir topu yerden yatayla {ang}° açıyla {v0} m/s hızla fırlatıyor. Top fırlatıldıktan {t} s sonra yerden kaç m yüksektedir? (Hava direnci önemsiz) " + SINCOS.tr,
+          "A toy launcher fires a foam ball from the ground at {v0} m/s at {ang}° above the horizontal. How high above the ground is the ball {t} s after launch, in metres? (Air resistance negligible) " + SINCOS.en,
+          "Ein Spielzeugwerfer schießt einen Schaumstoffball vom Boden mit {v0} m/s unter {ang}° zur Waagerechten. Wie hoch über dem Boden ist der Ball {t} s nach dem Abschuss, in Metern? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
+        figure: (v, f) => {
+          const s = f.svg(320, 140);
+          s.add(f.ground(10, 310, 120), f.poly([[20, 120], [50, 120], [56, 104], [40, 100]], "obj"), f.path("M 50 104 Q 165 -10 290 120", "dash"), f.arrow(50, 104, 80, 80, "acc"), f.text(92, 96, f.$("ang") + "°", { size: 10 }), f.dot(120, 50, 3), f.text(130, 46, "t = " + f.$("t") + " s", { cls: "mut", size: 10, a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["Düşey bileşen: υy = {v0} · {sn} = {=vy} m/s.", "Düşeyde: y = υy · t − ½ · g · t² = {=vy} · {t} − 5 · {t}².", "y = {=vy*t} − {=5*t*t} = {y} m."],
+          en: ["Vertical component: υy = {v0} · {sn} = {=vy} m/s.", "Vertically: y = υy · t − ½ · g · t² = {=vy} · {t} − 5 · {t}².", "y = {=vy*t} − {=5*t*t} = {y} m."],
+          de: ["Senkrechte Komponente: υy = {v0} · {sn} = {=vy} m/s.", "Senkrecht: y = υy · t − ½ · g · t² = {=vy} · {t} − 5 · {t}².", "y = {=vy*t} − {=5*t*t} = {y} m."],
+        },
+      },
+    ],
+
   });
 
   add({
@@ -126,6 +834,38 @@
       "Yatay zeminde {v0} m/s hızla kaymakta olan bir kutu ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
       "A box slides across a horizontal floor at {v0} m/s; the coefficient of kinetic friction is {k}. How far does it slide before stopping, in metres? (g = 10 m/s²)",
       "Eine Kiste gleitet mit {v0} m/s über einen waagerechten Boden; die Gleitreibungszahl beträgt {k}. Welche Strecke in Metern legt sie bis zum Stillstand zurück? (g = 10 m/s²)"),
+    // Kurgular: aynı model (−k·m·g·x = −½mv₀², x = v₀²/(2kg)); farklı nesne ve zemin.
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: buzda kızak
+        text: T(
+          "Yatay buzda {v0} m/s hızla kaymakta olan bir kutu ile buz arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
+          "The coefficient of kinetic friction between a box sliding on horizontal ice at {v0} m/s and the ice is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
+          "Die Gleitreibungszahl zwischen einer mit {v0} m/s auf waagerechtem Eis rutschenden Kiste und dem Eis beträgt {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+        ),
+      },
+      { // 3: depoda kutu
+        text: T(
+          "Bir depoda beton zeminde {v0} m/s hızla kaymakta olan bir kutu ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
+          "In a warehouse the coefficient of kinetic friction between a box sliding on a concrete floor at {v0} m/s and the floor is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
+          "In einem Lager beträgt die Gleitreibungszahl zwischen einer mit {v0} m/s auf einem Betonboden rutschenden Kiste und dem Boden {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+        ),
+      },
+      { // 4: market rafı
+        text: T(
+          "Bir markette tezgâh üzerinde {v0} m/s hızla kaymakta olan bir kutu ile tezgâh arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
+          "In a shop the coefficient of kinetic friction between a box sliding on a counter at {v0} m/s and the counter is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
+          "In einem Laden beträgt die Gleitreibungszahl zwischen einer mit {v0} m/s über eine Theke rutschenden Kiste und der Theke {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+        ),
+      },
+      { // 5: kargo bandı sonrası
+        text: T(
+          "Bir kargo bandından çıkan ve ahşap zeminde {v0} m/s hızla kaymaya başlayan bir kutu ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
+          "A box leaving a conveyor belt starts sliding on a wooden floor at {v0} m/s; the coefficient of kinetic friction between box and floor is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
+          "Eine Kiste, die ein Förderband verlässt, rutscht mit {v0} m/s über einen Holzboden; die Gleitreibungszahl zwischen Kiste und Boden beträgt {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+        ),
+      },
+    ],
   });
 
   add({
@@ -138,6 +878,38 @@
       "Yay sabiti {k} N/m olan bir yay {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir cisim konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre cisim yaydan kaç m/s hızla ayrılır?",
       "A spring with spring constant {k} N/m is compressed by {x} m, a {m} kg object is placed in front of it and released. Ignoring friction, with what speed does the object leave the spring, in m/s?",
       "Eine Feder mit der Federkonstante {k} N/m wird um {x} m zusammengedrückt; davor liegt ein Körper der Masse {m} kg, der losgelassen wird. Mit welcher Geschwindigkeit in m/s verlässt er die Feder (ohne Reibung)?"),
+    // Kurgular: aynı model (½kx² = ½mv²); farklı düzenek.
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: yaylı top
+        text: T(
+          "Yay sabiti {k} N/m olan bir top atma yayı {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir top konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre top yaydan kaç m/s hızla ayrılır?",
+          "A launcher spring of spring constant {k} N/m is compressed by {x} m and a ball of mass {m} kg is placed in front of it and released. Friction is negligible. At what speed in m/s does the ball leave the spring?",
+          "Eine Abschussfeder mit der Federkonstante {k} N/m wird um {x} m zusammengedrückt, davor wird eine Kugel der Masse {m} kg gelegt und losgelassen. Reibung ist vernachlässigbar. Mit welcher Geschwindigkeit in m/s verlässt die Kugel die Feder?",
+        ),
+      },
+      { // 3: flipper
+        text: T(
+          "Yay sabiti {k} N/m olan bir langırt yayı {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir bilye konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre bilye yaydan kaç m/s hızla ayrılır?",
+          "A pinball plunger spring of spring constant {k} N/m is compressed by {x} m and a ball of mass {m} kg is placed in front of it and released. Friction is negligible. At what speed in m/s does the ball leave the spring?",
+          "Eine Flipper-Feder mit der Federkonstante {k} N/m wird um {x} m zusammengedrückt, davor wird eine Kugel der Masse {m} kg gelegt und losgelassen. Reibung ist vernachlässigbar. Mit welcher Geschwindigkeit in m/s verlässt die Kugel die Feder?",
+        ),
+      },
+      { // 4: laboratuvar arabası
+        text: T(
+          "Yay sabiti {k} N/m olan bir laboratuvar yayı {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir araba konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre araba yaydan kaç m/s hızla ayrılır?",
+          "A laboratory spring of spring constant {k} N/m is compressed by {x} m and a cart of mass {m} kg is placed in front of it and released. Friction is negligible. At what speed in m/s does the cart leave the spring?",
+          "Eine Laborfeder mit der Federkonstante {k} N/m wird um {x} m zusammengedrückt, davor wird ein Wagen der Masse {m} kg gestellt und losgelassen. Reibung ist vernachlässigbar. Mit welcher Geschwindigkeit in m/s verlässt der Wagen die Feder?",
+        ),
+      },
+      { // 5: oyuncak tabanca
+        text: T(
+          "Yay sabiti {k} N/m olan bir oyuncak tabancanın yayı {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir mermi konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre mermi yaydan kaç m/s hızla ayrılır?",
+          "The spring of a toy gun, of spring constant {k} N/m, is compressed by {x} m and a dart of mass {m} kg is placed in front of it and released. Friction is negligible. At what speed in m/s does the dart leave the spring?",
+          "Die Feder einer Spielzeugpistole mit der Federkonstante {k} N/m wird um {x} m zusammengedrückt, davor wird ein Pfeil der Masse {m} kg gelegt und losgelassen. Reibung ist vernachlässigbar. Mit welcher Geschwindigkeit in m/s verlässt der Pfeil die Feder?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -150,6 +922,38 @@
       "Sürtünmesiz yatay düzlemde {v1} m/s hızla giden {m1} kg kütleli K cismi, durmakta olan {m2} kg kütleli L cismine çarpıp ona yapışıyor. Çarpışmadan sonra cisimlerin ortak hızı kaç m/s olur?",
       "On a frictionless horizontal surface, object K ({m1} kg) moving at {v1} m/s hits object L ({m2} kg) at rest and sticks to it. What is their common speed after the collision, in m/s?",
       "Auf einer reibungsfreien waagerechten Fläche stößt Körper K ({m1} kg) mit {v1} m/s auf den ruhenden Körper L ({m2} kg) und bleibt an ihm haften. Wie groß ist ihre gemeinsame Geschwindigkeit danach in m/s?"),
+    // Kurgular: aynı model (momentum korunumu, esnek olmayan çarpışma); farklı nesneler ve ortamlar.
+    scenarios: [
+      {}, // 1: K ve L cisimleri (ana şablon)
+      { // 2: buzda iki kızak
+        text: T(
+          "Sürtünmesiz yatay buzda {v1} m/s hızla giden {m1} kg kütleli K kızağı, durmakta olan {m2} kg kütleli L kızağına çarpıp ona kenetleniyor. Çarpışmadan sonra kızakların ortak hızı kaç m/s olur?",
+          "On frictionless horizontal ice, sled K ({m1} kg) moving at {v1} m/s hits sled L ({m2} kg), which is at rest, and they lock together. What is the common velocity of the sleds after the collision, in m/s?",
+          "Auf reibungsfreiem waagerechtem Eis stößt der Schlitten K ({m1} kg) mit {v1} m/s gegen den ruhenden Schlitten L ({m2} kg) und beide koppeln aneinander. Wie groß ist die gemeinsame Geschwindigkeit der Schlitten nach dem Stoß in m/s?",
+        ),
+      },
+      { // 3: hava yastıklı ray
+        text: T(
+          "Sürtünmesiz sayılan yatay bir hava rayında {v1} m/s hızla giden {m1} kg kütleli K arabası, durmakta olan {m2} kg kütleli L arabasına çarpıp ona yapışıyor. Çarpışmadan sonra arabaların ortak hızı kaç m/s olur?",
+          "On a horizontal air track, taken as frictionless, cart K ({m1} kg) moving at {v1} m/s hits cart L ({m2} kg), which is at rest, and sticks to it. What is the common velocity of the carts after the collision, in m/s?",
+          "Auf einer waagerechten, als reibungsfrei angenommenen Luftkissenbahn stößt der Wagen K ({m1} kg) mit {v1} m/s gegen den ruhenden Wagen L ({m2} kg) und bleibt an ihm haften. Wie groß ist die gemeinsame Geschwindigkeit der Wagen nach dem Stoß in m/s?",
+        ),
+      },
+      { // 4: oyuncak vagonlar
+        text: T(
+          "Sürtünmesiz düz bir rayda {v1} m/s hızla giden {m1} kg kütleli K vagonu, rayda durmakta olan {m2} kg kütleli L vagonuna çarpıp kenetleniyor. Çarpışmadan sonra vagonların ortak hızı kaç m/s olur?",
+          "On a straight frictionless track, wagon K ({m1} kg) moving at {v1} m/s hits wagon L ({m2} kg), which stands still on the track, and they couple. What is the common velocity of the wagons after the collision, in m/s?",
+          "Auf einem geraden reibungsfreien Gleis stößt der Wagen K ({m1} kg) mit {v1} m/s gegen den stehenden Wagen L ({m2} kg) und beide kuppeln. Wie groß ist die gemeinsame Geschwindigkeit der Wagen nach dem Stoß in m/s?",
+        ),
+      },
+      { // 5: kil toplar
+        text: T(
+          "Sürtünmesiz yatay bir masada {v1} m/s hızla yuvarlanan {m1} kg kütleli K kil topu, durmakta olan {m2} kg kütleli L kil topuna çarpıp ona yapışıyor. Çarpışmadan sonra topların ortak hızı kaç m/s olur?",
+          "On a frictionless horizontal table, a clay ball K ({m1} kg) moving at {v1} m/s hits a clay ball L ({m2} kg), which is at rest, and sticks to it. What is the common velocity of the balls after the collision, in m/s?",
+          "Auf einem reibungsfreien waagerechten Tisch trifft die Tonkugel K ({m1} kg) mit {v1} m/s auf die ruhende Tonkugel L ({m2} kg) und bleibt an ihr haften. Wie groß ist die gemeinsame Geschwindigkeit der Kugeln nach dem Stoß in m/s?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -162,6 +966,38 @@
       "Kütlesi {m} kg olan bir top duvara {v1} m/s hızla dik olarak çarpıyor ve {v2} m/s hızla geri dönüyor. Top duvara {dt} s değdiğine göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
       "A {m} kg ball hits a wall head-on at {v1} m/s and bounces back at {v2} m/s. The contact lasts {dt} s. What is the magnitude of the average force of the wall on the ball, in newtons?",
       "Ein Ball der Masse {m} kg trifft senkrecht mit {v1} m/s auf eine Wand und prallt mit {v2} m/s zurück. Die Berührung dauert {dt} s. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in Newton?"),
+    // Kurgular: aynı model (F_ort·Δt = |Δp|, hız yönü değişir); farklı top ve duvar.
+    scenarios: [
+      {}, // 1: duvara çarpan top (ana şablon)
+      { // 2: squash
+        text: T(
+          "Kütlesi {m} kg olan bir squash topu kort duvarına {v1} m/s hızla dik olarak çarpıyor ve {v2} m/s hızla geri dönüyor. Top duvara {dt} s değdiğine göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
+          "A squash ball of mass {m} kg hits the court wall perpendicularly at {v1} m/s and rebounds at {v2} m/s. The ball is in contact with the wall for {dt} s. What is the magnitude of the average force the wall exerts on the ball, in N?",
+          "Ein Squashball der Masse {m} kg trifft mit {v1} m/s senkrecht auf die Wand des Courts und springt mit {v2} m/s zurück. Der Ball berührt die Wand {dt} s lang. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in N?",
+        ),
+      },
+      { // 3: hentbol antrenman
+        text: T(
+          "Antrenmanda kütlesi {m} kg olan bir hentbol topu, salon duvarına {v1} m/s hızla dik olarak çarpıp {v2} m/s hızla geri dönüyor. Top duvara {dt} s değdiğine göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
+          "In training, a handball of mass {m} kg hits the hall wall perpendicularly at {v1} m/s and rebounds at {v2} m/s. The ball is in contact with the wall for {dt} s. What is the magnitude of the average force the wall exerts on the ball, in N?",
+          "Im Training trifft ein Handball der Masse {m} kg mit {v1} m/s senkrecht auf die Hallenwand und springt mit {v2} m/s zurück. Der Ball berührt die Wand {dt} s lang. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in N?",
+        ),
+      },
+      { // 4: tenis duvarı
+        text: T(
+          "Bir tenisçi, kütlesi {m} kg olan topu antrenman duvarına {v1} m/s hızla dik olarak vuruyor; top {v2} m/s hızla geri dönüyor. Top duvarla {dt} s temas ettiğine göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
+          "A tennis player hits a ball of mass {m} kg perpendicularly against a practice wall at {v1} m/s; the ball returns at {v2} m/s. The ball is in contact with the wall for {dt} s. What is the magnitude of the average force the wall exerts on the ball, in N?",
+          "Eine Tennisspielerin schlägt einen Ball der Masse {m} kg mit {v1} m/s senkrecht gegen eine Trainingswand; der Ball kommt mit {v2} m/s zurück. Der Ball berührt die Wand {dt} s lang. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in N?",
+        ),
+      },
+      { // 5: lastik top, laboratuvar
+        text: T(
+          "Fizik laboratuvarında kütlesi {m} kg olan bir lastik top, sert bir duvara {v1} m/s hızla dik olarak çarpıyor ve {v2} m/s hızla geri sekiyor. Temas süresi {dt} s olduğuna göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
+          "In the physics lab a rubber ball of mass {m} kg hits a rigid wall perpendicularly at {v1} m/s and bounces back at {v2} m/s. The contact time is {dt} s. What is the magnitude of the average force the wall exerts on the ball, in N?",
+          "Im Physiklabor trifft ein Gummiball der Masse {m} kg mit {v1} m/s senkrecht auf eine feste Wand und springt mit {v2} m/s zurück. Die Berührungszeit beträgt {dt} s. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in N?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -174,6 +1010,38 @@
       "Ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki ikinci çocuk, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
       "On a seesaw of negligible weight, a child weighing {G1} N sits {d1} m to the left of the pivot. How far to the right of the pivot must a second child weighing {G2} N sit for the seesaw to balance horizontally, in metres?",
       "Auf einer Wippe mit vernachlässigbarem Gewicht sitzt ein Kind mit {G1} N Gewichtskraft {d1} m links vom Drehpunkt. Wie weit rechts vom Drehpunkt in Metern muss ein zweites Kind mit {G2} N sitzen, damit die Wippe waagerecht im Gleichgewicht ist?"),
+    // Kurgular: aynı model (tahterevallide tork dengesi G₁·d₁ = G₂·d₂); farklı ortam ve kişiler.
+    scenarios: [
+      {}, // 1: park tahterevallisi (ana şablon)
+      { // 2: okul bahçesi
+        text: T(
+          "Okul bahçesindeki ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki ikinci çocuk, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
+          "On a seesaw of negligible weight in a schoolyard, a child weighing {G1} N sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must a second child weighing {G2} N sit for the seesaw to stay in horizontal equilibrium, in m?",
+          "Auf einer Wippe vernachlässigbarer Gewichtskraft auf einem Schulhof sitzt links vom Drehpunkt, {d1} m entfernt, ein Kind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss ein zweites Kind mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
+        ),
+      },
+      { // 3: plaj
+        text: T(
+          "Bir sahildeki ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki arkadaşı, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
+          "On a seesaw of negligible weight at a beach, a child weighing {G1} N sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must their friend, weighing {G2} N, sit for the seesaw to stay in horizontal equilibrium, in m?",
+          "Auf einer Wippe vernachlässigbarer Gewichtskraft an einem Strand sitzt links vom Drehpunkt, {d1} m entfernt, ein Kind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss sein Freund mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
+        ),
+      },
+      { // 4: fen merkezi deneyi
+        text: T(
+          "Bir bilim merkezindeki deney düzeneği olarak kurulmuş, ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki ikinci çocuk, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
+          "On a seesaw of negligible weight set up as an experiment in a science centre, a child weighing {G1} N sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must a second child weighing {G2} N sit for the seesaw to stay in horizontal equilibrium, in m?",
+          "Auf einer als Versuch in einem Science Center aufgebauten Wippe vernachlässigbarer Gewichtskraft sitzt links vom Drehpunkt, {d1} m entfernt, ein Kind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss ein zweites Kind mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
+        ),
+      },
+      { // 5: kardeşler, bahçe
+        text: T(
+          "Bahçedeki ahşap, ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında küçük kardeş oturuyor. {G2} N ağırlığındaki ağabeyi, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
+          "On a wooden seesaw of negligible weight in a garden, the younger sibling, weighing {G1} N, sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must the older brother, weighing {G2} N, sit for the seesaw to stay in horizontal equilibrium, in m?",
+          "Auf einer hölzernen Wippe vernachlässigbarer Gewichtskraft in einem Garten sitzt links vom Drehpunkt, {d1} m entfernt, das jüngere Geschwisterkind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss der ältere Bruder mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -185,6 +1053,38 @@
       "Bir somun anahtarına, somunun merkezinden {d} m uzaktaki bir noktada, anahtarla {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin somunun merkezine göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5)",
       "A force of {F} N is applied to a spanner at a point {d} m from the centre of the nut, at {ang}° to the spanner. What is the magnitude of the torque about the centre of the nut, in N·m? (sin 30° = 0.5)",
       "Auf einen Schraubenschlüssel wirkt {d} m von der Mutternmitte entfernt eine Kraft von {F} N unter {ang}° zum Schlüssel. Wie groß ist der Betrag des Drehmoments bezüglich der Mutternmitte in N·m? (sin 30° = 0,5)"),
+    // Kurgular: aynı model (τ = F·d·sinθ); farklı alet. s=1 → 90°, değilse 30° ({if:s|30|90} ana adımlarda).
+    scenarios: [
+      {}, // 1: somun anahtarı (ana şablon)
+      { // 2: bisiklet pedalı
+        text: T(
+          "Bir bisiklet pedal kolunda, pedal eksenine göre dönme merkezinden {d} m uzaktaki bir noktada, kolla {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin dönme merkezine göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5)",
+          "A force of {F} N making an angle of {ang}° with the crank is applied to a bicycle pedal crank at a point {d} m from the centre of rotation. What is the magnitude of the torque of the force about the centre of rotation, in N·m? (sin 30° = 0.5)",
+          "Auf eine Fahrradkurbel wirkt in einem Punkt, der {d} m vom Drehpunkt entfernt ist, eine Kraft von {F} N, die mit der Kurbel einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich des Drehpunkts in N·m? (sin 30° = 0,5)",
+        ),
+      },
+      { // 3: lokma/tork anahtarı, oto lastik
+        text: T(
+          "Bir oto lastik değişiminde, bijon somununun merkezinden {d} m uzaktaki bir noktada, bijon anahtarıyla {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin somunun merkezine göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5)",
+          "When changing a car tyre, a force of {F} N making an angle of {ang}° with the wheel wrench is applied at a point {d} m from the centre of the wheel nut. What is the magnitude of the torque of the force about the centre of the nut, in N·m? (sin 30° = 0.5)",
+          "Beim Reifenwechsel wirkt in einem Punkt, der {d} m vom Mittelpunkt der Radmutter entfernt ist, eine Kraft von {F} N, die mit dem Radschlüssel einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich des Mittelpunkts der Mutter in N·m? (sin 30° = 0,5)",
+        ),
+      },
+      { // 4: vana
+        text: T(
+          "Bir su tesisatçısı, bir vananın dönme ekseninden {d} m uzaktaki bir noktadan, boru anahtarıyla {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uyguluyor. Kuvvetin vananın dönme eksenine göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5)",
+          "A plumber applies a force of {F} N, making an angle of {ang}° with the pipe wrench, at a point {d} m from the rotation axis of a valve. What is the magnitude of the torque of the force about the valve's axis, in N·m? (sin 30° = 0.5)",
+          "Ein Installateur übt in einem Punkt, der {d} m von der Drehachse eines Ventils entfernt ist, mit dem Rohrschlüssel eine Kraft von {F} N aus, die mit dem Schlüssel einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich der Ventilachse in N·m? (sin 30° = 0,5)",
+        ),
+      },
+      { // 5: kriko/direksiyon (cıvata sökme)
+        text: T(
+          "Bir bakım teknisyeni, bir cıvatanın merkezinden {d} m uzaktaki bir noktada, lokma kolu ile {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uyguluyor. Kuvvetin cıvatanın merkezine göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5)",
+          "A maintenance technician applies a force of {F} N, making an angle of {ang}° with the socket handle, at a point {d} m from the centre of a bolt. What is the magnitude of the torque of the force about the centre of the bolt, in N·m? (sin 30° = 0.5)",
+          "Ein Wartungstechniker übt in einem Punkt, der {d} m vom Mittelpunkt einer Schraube entfernt ist, mit dem Steckschlüsselgriff eine Kraft von {F} N aus, die mit dem Griff einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich des Schraubenmittelpunkts in N·m? (sin 30° = 0,5)",
+        ),
+      },
+    ],
   });
 
   // ===================== 11. sınıf: Elektrik ve manyetizma =====================

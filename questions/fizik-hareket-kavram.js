@@ -88,7 +88,8 @@
       yol: "pick(r, a + b, 2 * a + b, 2 * a + 2 * b)",
       yd: "pick(r, c, b, 0)",
       vs: "yol / t", vh: "yd / t",
-      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+      s1: { values: [0, 1] }, s2: { values: [0, 1] }, c3: { values: [1, 2] },
+      t3: "c3 == 1",
     },
     where: [isInt("100 * vs"), isInt("100 * vh"), "vs <= 4", "vs >= 0.5"],
     statements: [
@@ -98,11 +99,11 @@
       { text: T("Yürüyüşçünün ortalama hızının büyüklüğü {if:s2|{vh}|{vs}} m/s'dir.",
         "The magnitude of the walker's average velocity is {if:s2|{vh}|{vs}} m/s.",
         "Der Betrag der mittleren Geschwindigkeit (Verschiebung durch Zeit) der Spaziergängerin beträgt {if:s2|{vh}|{vs}} m/s."), truth: "s2" },
-      { text: T("{if:s3|Yürüyüşçünün sürati sabit olduğu hâlde köşelerde hareket yönü değiştiği için hızı değişmiştir.|Yürüyüşçü her kenarı aynı süratle yürüdüğü için hızı hareket boyunca değişmemiştir.}",
-        "{if:s3|Although the walker's speed is constant, the velocity has changed, because the direction of motion changes at the corners.|Since the walker covers every side at the same speed, the velocity does not change during the motion.}",
-        "{if:s3|Obwohl der Betrag der Geschwindigkeit konstant ist, hat sich die Geschwindigkeit geändert, weil sich an den Ecken die Bewegungsrichtung ändert.|Da die Spaziergängerin jede Seite gleich schnell geht, ändert sich ihre Geschwindigkeit während der Bewegung nicht.}"), truth: "s3" },
+      { text: T("{if:c3 == 1|Yürüyüşçünün sürati sabit olduğu hâlde köşelerde hareket yönü değiştiği için hızı değişmiştir.|Yürüyüşçü her kenarı aynı süratle yürüdüğü için hızı hareket boyunca değişmemiştir.}",
+        "{if:c3 == 1|Although the walker's speed is constant, the velocity has changed, because the direction of motion changes at the corners.|Since the walker covers every side at the same speed, the velocity does not change during the motion.}",
+        "{if:c3 == 1|Obwohl der Betrag der Geschwindigkeit konstant ist, hat sich die Geschwindigkeit geändert, weil sich an den Ecken die Bewegungsrichtung ändert.|Da die Spaziergängerin jede Seite gleich schnell geht, ändert sich ihre Geschwindigkeit während der Bewegung nicht.}"), truth: "t3" },
     ],
-    lures: [["1 - s1", "1 - s2", "1 - s3"]],
+    lures: [["if(s1 + s2 + t3 == 3, 1, 1 - s1)", "1 - s2", "1 - t3"]],   // üçü doğruyken yanılgı boş kalmasın
     text: T(
       "Dikdörtgen biçimli bir parkın kenarları AB = {a} m ve BC = {b} m'dir. Bir yürüyüşçü A köşesinden başlayıp parkın kenarları boyunca sabit süratle {if:r == 1|A → B → C yolunu|{if:r == 2|A → B → C → D yolunu|A → B → C → D → A yolunu (bir tam tur)}} {t} saniyede yürüyor. Buna göre,",
       "A rectangular park has sides AB = {a} m and BC = {b} m. A walker starts at corner A and, moving along the sides of the park at constant speed, walks the route {if:r == 1|A → B → C|{if:r == 2|A → B → C → D|A → B → C → D → A (one full lap)}} in {t} seconds. Accordingly,",
@@ -152,15 +153,15 @@
     "The motion of a body hanging on a spring after it is pulled down and released",
   ];
   const EX_DE = [
-    "Die Bewegung einer Aufzugskabine, die senkrecht zwischen den Stockwerken nach unten fährt",
-    "Die Bewegung eines Buches, das über einen ebenen, waagerechten Tisch geschoben wird",
+    "Die Bewegung einer Aufzugskabine, die senkrecht zwischen den Stockwerken nach unten fährt,",
+    "Die Bewegung eines Buches, das über einen ebenen, waagerechten Tisch geschoben wird,",
     "Die Bewegung des Aufbaus eines Güterwagens auf einer geraden Strecke",
     "Die Bewegung der Flügel eines laufenden Deckenventilators",
-    "Die Bewegung der Rotorblätter einer Windkraftanlage, die sich im Wind drehen",
+    "Die Bewegung der Rotorblätter einer Windkraftanlage, die sich im Wind drehen,",
     "Die Bewegung der Trommel einer laufenden Waschmaschine",
     "Die Bewegung einer gezupften und losgelassenen Gitarrensaite",
     "Die Bewegung der Zinken einer mit einem Hammer angeschlagenen Stimmgabel",
-    "Die Bewegung eines an einer Feder hängenden Körpers, nachdem er nach unten gezogen und losgelassen wurde",
+    "Die Bewegung eines an einer Feder hängenden Körpers, nachdem er nach unten gezogen und losgelassen wurde,",
   ];
   const KIND_TR = ["öteleme", "dönme", "titreşim"], KIND_EN = ["translational", "rotational", "vibrational (oscillating)"], KIND_DE = ["eine Translationsbewegung", "eine Rotationsbewegung", "eine Schwingung"];
   const typeStmt = (j) => ({
@@ -184,9 +185,9 @@
     where: ["e1 != e2", "e1 != e3", "e2 != e3", "ceil(e1 / 3) != ceil(e2 / 3) or ceil(e2 / 3) != ceil(e3 / 3)"],
     statements: [typeStmt(1), typeStmt(2), typeStmt(3)],
     text: T(
-      "Hareketler; cismin bütün noktalarının aynı yönde eşit yer değiştirdiği öteleme, cismin bir eksen çevresinde döndüğü dönme ve bir denge konumu çevresinde gidip gelinen titreşim hareketi olarak sınıflandırılabilir. Buna göre aşağıdaki yargılardan hangileri doğrudur?",
-      "Motions can be classified as translational (every point of the body has the same displacement), rotational (the body turns about an axis) and vibrational (the body moves back and forth about an equilibrium position). Which of the following statements are correct?",
-      "Bewegungen lassen sich einteilen in Translation (alle Punkte des Körpers werden gleich verschoben), Rotation (der Körper dreht sich um eine Achse) und Schwingung (der Körper bewegt sich um eine Gleichgewichtslage hin und her). Welche der folgenden Aussagen sind richtig?",
+      "Hareketler; cismin bütün noktalarının aynı yönde eşit yer değiştirdiği öteleme, cismin bir eksen çevresinde döndüğü dönme ve bir denge konumu çevresinde gidip gelinen titreşim hareketi olarak sınıflandırılabilir. Buna göre,",
+      "Motions can be classified as translational (every point of the body has the same displacement), rotational (the body turns about an axis) and vibrational (the body moves back and forth about an equilibrium position).",
+      "Bewegungen lassen sich einteilen in Translation (alle Punkte des Körpers werden gleich verschoben), Rotation (der Körper dreht sich um eine Achse) und Schwingung (der Körper bewegt sich um eine Gleichgewichtslage hin und her).",
     ),
   });
 
@@ -355,19 +356,19 @@
         "Alınan yol: {if:r == 1|AB + BC = {a} + {b}|{if:r == 2|AB + BC + CD = {a} + {b} + {a}|bir tam tur = 2 · ({a} + {b})}} = {yol} m.",
         "Yer değiştirme, başlangıç (A) ile bitiş noktasını birleştiren vektördür: {if:r == 1|AC köşegeni, √({a}² + {b}²) = {c} m|{if:r == 2|AD kenarı, {b} m|başlangıç ve bitiş aynı nokta, 0 m}}.",
         "Ortalama sürat = yol / süre = {yol} / {t} = {vs} m/s. Ortalama hızın büyüklüğü = yer değiştirme / süre = {yd} / {t} = {vh} m/s. → I. yargı {if:s1|doğru|yanlış}, II. yargı {if:s2|doğru|yanlış}.",
-        "Hız vektöreldir: sürat sabit olsa bile köşelerde yön değiştiği için hız değişir. → III. yargı {if:s3|doğru|yanlış}.",
+        "Hız vektöreldir: sürat sabit olsa bile köşelerde yön değiştiği için hız değişir. → III. yargı {if:t3|doğru|yanlış}.",
       ],
       en: [
         "Distance travelled: {if:r == 1|AB + BC = {a} + {b}|{if:r == 2|AB + BC + CD = {a} + {b} + {a}|one full lap = 2 · ({a} + {b})}} = {yol} m.",
         "The displacement is the vector from the start (A) to the end point: {if:r == 1|diagonal AC, √({a}² + {b}²) = {c} m|{if:r == 2|side AD, {b} m|start and end coincide, 0 m}}.",
         "Average speed = distance / time = {yol} / {t} = {vs} m/s. Magnitude of average velocity = displacement / time = {yd} / {t} = {vh} m/s. → Statement I is {if:s1|true|false}, statement II is {if:s2|true|false}.",
-        "Velocity is a vector: even at constant speed it changes when the direction changes at the corners. → Statement III is {if:s3|true|false}.",
+        "Velocity is a vector: even at constant speed it changes when the direction changes at the corners. → Statement III is {if:t3|true|false}.",
       ],
       de: [
         "Zurückgelegter Weg: {if:r == 1|AB + BC = {a} + {b}|{if:r == 2|AB + BC + CD = {a} + {b} + {a}|eine volle Runde = 2 · ({a} + {b})}} = {yol} m.",
         "Die Verschiebung ist der Vektor vom Start (A) zum Endpunkt: {if:r == 1|Diagonale AC, √({a}² + {b}²) = {c} m|{if:r == 2|Seite AD, {b} m|Start und Ende fallen zusammen, 0 m}}.",
         "Durchschnittstempo = Weg / Zeit = {yol} / {t} = {vs} m/s. Betrag der mittleren Geschwindigkeit = Verschiebung / Zeit = {yd} / {t} = {vh} m/s. → Aussage I ist {if:s1|richtig|falsch}, Aussage II ist {if:s2|richtig|falsch}.",
-        "Die Geschwindigkeit ist ein Vektor: Auch bei gleichem Tempo ändert sie sich, wenn sich an den Ecken die Richtung ändert. → Aussage III ist {if:s3|richtig|falsch}.",
+        "Die Geschwindigkeit ist ein Vektor: Auch bei gleichem Tempo ändert sie sich, wenn sich an den Ecken die Richtung ändert. → Aussage III ist {if:t3|richtig|falsch}.",
       ],
     },
     "fiz9-hareket-turleri-siniflama-yargi": {

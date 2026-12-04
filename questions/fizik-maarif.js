@@ -82,6 +82,221 @@
         ],
       },
     ],
+    // Kurgular: ortalama sürat ve bölüm bölüm hız karşılaştırması; bağlam, veri gösterimi ve açıklama maddesi değişir.
+    scenarios: [
+      {}, // 1: bisikletle okula, konum tablosu (ana şablon)
+      { // 2: koşucu, saat uygulamasının konum–zaman grafiği
+        vars: {
+          ad: { type: "name" },
+          v1: { values: [2, 3, 4, 5] },
+          v2: { values: [2, 3, 4, 5, 6] },
+          v3: { values: [1, 2, 3, 4] },
+          x1: "100 * v1",
+          x2: "x1 + 100 * v2",
+          x3: "x2 + 100 * v3",
+          vmin: "min(v1, v2, v3)",
+        },
+        where: ["v1 != v2", "v2 != v3", "v1 != v3"],
+        text: {
+          tr: "{ad}, parkta düz bir yolda koşuyor. Akıllı saatinin kaydettiği konum–zaman grafiği şekildeki gibidir; grafik her 100 s'lik bölümde doğrusaldır. Buna göre aşağıdaki soruları cevaplayınız.",
+          en: "{ad} runs along a straight path in a park. The position–time graph recorded by the smartwatch is shown; the graph is a straight line in each 100 s section. Answer the following questions.",
+          de: "{ad} läuft im Park auf einem geraden Weg. Das von der Smartwatch aufgezeichnete Ort-Zeit-Diagramm ist abgebildet; in jedem 100-s-Abschnitt ist der Graph eine Gerade. Beantworte die folgenden Fragen.",
+        },
+        figure: (v, f) => {
+          const s = f.svg(360, 210);
+          s.add(f.graph({
+          x: 60, y: 30, w: 220, h: 140, xmax: 330, ymax: v.x3 * 1.15,
+            xticks: [100, 200, 300], yticks: [v.x1, v.x2, v.x3], fx: (x) => f.n(x), fy: (y) => f.n(y),
+            xLabel: "t (s)", yLabel: f.t({ tr: "Konum (m)", en: "Position (m)", de: "Ort (m)" }),
+            pts: [[0, 0], [100, v.x1], [200, v.x2], [300, v.x3]],
+          }));
+          return s;
+        },
+        parts: [
+          {
+            text: { tr: "{ad} adlı koşucunun 0–300 s aralığındaki ortalama sürati kaç m/s'dir?", en: "What is {ad}'s average speed between 0 and 300 s in m/s?", de: "Wie groß ist die Durchschnittsgeschwindigkeit zwischen 0 und 300 s in m/s?" },
+            answer: "x3 / 300",
+            solution: { tr: "Ortalama sürat = toplam yol / toplam süre = {x3} / 300 = {=x3/300:2} m/s.", en: "Average speed = total distance / total time = {x3} / 300 = {=x3/300:2} m/s.", de: "Durchschnittsgeschwindigkeit = Gesamtweg / Gesamtzeit = {x3} / 300 = {=x3/300:2} m/s." },
+          },
+          {
+            text: { tr: "Koşucu hangi zaman aralığında en yavaş koşmuştur?", en: "In which time interval did {ad} run slowest?", de: "In welchem Zeitabschnitt lief {ad} am langsamsten?" },
+            options: ["0–100 s", "100–200 s", "200–300 s"],
+            answer: "if(v1 == vmin, 1, if(v2 == vmin, 2, 3))",
+            solution: { tr: "Her bölümde hız = eğim = Δx / 100: {v1}, {v2} ve {v3} m/s. En küçük eğim {vmin} m/s olan bölümdedir.", en: "In each section velocity = slope = Δx / 100: {v1}, {v2} and {v3} m/s. The smallest slope is {vmin} m/s.", de: "In jedem Abschnitt ist die Geschwindigkeit = Steigung = Δx / 100: {v1}, {v2} und {v3} m/s. Die kleinste Steigung ist {vmin} m/s." },
+          },
+          {
+            text: { tr: "Grafiğin her bölümünün doğrusal olması, koşucunun o bölümdeki hareketi hakkında ne söyler? Eğimlerin farklı olmasıyla birlikte açıkla.", en: "What does the fact that each section of the graph is a straight line tell you about the motion in that section? Explain together with the different slopes.", de: "Was sagt es über die Bewegung aus, dass jeder Abschnitt des Graphen eine Gerade ist? Erkläre zusammen mit den unterschiedlichen Steigungen." },
+            model: {
+              tr: "Konum–zaman grafiğinde doğrusal bir parça sabit eğim, yani o bölümde sabit hız demektir; koşucu her bölümde düzgün doğrusal hareket yapar ({v1}, {v2} ve {v3} m/s). Eğimler farklı olduğu için hız bölümden bölüme değişir; 0–300 s boyunca hareket bir bütün olarak düzgün değildir.",
+              en: "A straight section of a position–time graph has a constant slope, i.e. constant velocity in that section; in each section the runner moves uniformly ({v1}, {v2} and {v3} m/s). Because the slopes differ, the velocity changes from section to section, so the whole 0–300 s motion is not uniform.",
+              de: "Ein gerader Abschnitt im Ort-Zeit-Diagramm hat eine konstante Steigung, also konstante Geschwindigkeit in diesem Abschnitt ({v1}, {v2} und {v3} m/s). Da die Steigungen verschieden sind, ändert sich die Geschwindigkeit von Abschnitt zu Abschnitt; über 0–300 s ist die Bewegung insgesamt nicht gleichförmig.",
+            },
+            rubric: [
+              { points: 1, text: { tr: "Doğrusal parçanın sabit hız (sabit eğim) anlamına geldiğini belirtir.", en: "States that a straight section means constant velocity (constant slope).", de: "Gibt an, dass ein gerader Abschnitt konstante Geschwindigkeit (konstante Steigung) bedeutet." } },
+              { points: 2, text: { tr: "Eğimlerden bölüm hızlarını hesaplayıp karşılaştırır.", en: "Calculates and compares the section velocities from the slopes.", de: "Berechnet die Abschnittsgeschwindigkeiten aus den Steigungen und vergleicht sie." } },
+              { points: 1, text: { tr: "Hareketin bütün olarak düzgün olmadığı sonucuna varır.", en: "Concludes that the motion as a whole is not uniform.", de: "Folgert, dass die Bewegung insgesamt nicht gleichförmig ist." } },
+            ],
+          },
+        ],
+      },
+      { // 3: bölgesel tren, istasyonlar arası tarife tablosu (eşit olmayan süreler)
+        vars: {
+          vA: { values: [60, 80, 90, 120] },
+          vB: { values: [60, 80, 90, 120] },
+          vC: { values: [60, 80, 90, 120] },
+          tA: { values: [10, 15, 20, 30] },
+          tB: { values: [10, 20, 30, 40] },
+          tC: { values: [15, 20, 30] },
+          dA: "vA * tA / 60",
+          dB: "vB * tB / 60",
+          dC: "vC * tC / 60",
+          vmax: "max(vA, vB, vC)",
+          vort: "60 * (dA + dB + dC) / (tA + tB + tC)",
+        },
+        where: ["vA != vB", "vB != vC", "vA != vC", "tA != tB", "round(vort, 1) != round((vA + vB + vC) / 3, 1)"],
+        text: {
+          tr: "Bir bölgesel tren K, L, M ve N istasyonlarından geçerek düz bir hatta ilerliyor. Her bölümün uzunluğu ve trenin o bölümü geçme süresi tabloda verilmiştir; tren her bölümde sabit süratle gidiyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          en: "A regional train runs along a straight line through stations K, L, M and N. The table gives the length of each section and the time the train needs for it; in each section the train moves at constant speed. Answer the following questions.",
+          de: "Ein Regionalzug fährt auf gerader Strecke über die Bahnhöfe K, L, M und N. Die Tabelle gibt die Länge jedes Abschnitts und die Fahrzeit an; in jedem Abschnitt fährt der Zug mit konstanter Geschwindigkeit. Beantworte die folgenden Fragen.",
+        },
+        figure: (v, f) => {
+          const s = f.svg(360, 114);
+          s.add(f.table(10, 8, [120, 70, 70, 70], 32, [
+            [f.t({ tr: "Bölüm", en: "Section", de: "Abschnitt" }), "K–L", "L–M", "M–N"],
+            [f.t({ tr: "Uzunluk (km)", en: "Length (km)", de: "Länge (km)" }), f.n(v.dA), f.n(v.dB), f.n(v.dC)],
+            [f.t({ tr: "Süre (dk)", en: "Time (min)", de: "Zeit (min)" }), f.n(v.tA), f.n(v.tB), f.n(v.tC)],
+          ]));
+          return s;
+        },
+        parts: [
+          {
+            text: { tr: "K'den N'ye bütün yolculuktaki ortalama sürat kaç km/h'dir?", en: "What is the average speed for the whole journey from K to N in km/h?", de: "Wie groß ist die Durchschnittsgeschwindigkeit auf der ganzen Fahrt von K nach N in km/h?" },
+            answer: "vort",
+            decimals: 1,
+            unit: "km/h",
+            solution: { tr: "Toplam yol: {dA} + {dB} + {dC} = {=dA+dB+dC} km. Toplam süre: {tA} + {tB} + {tC} = {=tA+tB+tC} dk = {=(tA+tB+tC)/60:3} h. Ortalama sürat = {=dA+dB+dC} / {=(tA+tB+tC)/60:3} = {=vort:1} km/h.", en: "Total distance: {dA} + {dB} + {dC} = {=dA+dB+dC} km. Total time: {tA} + {tB} + {tC} = {=tA+tB+tC} min = {=(tA+tB+tC)/60:3} h. Average speed = {=dA+dB+dC} / {=(tA+tB+tC)/60:3} = {=vort:1} km/h.", de: "Gesamtweg: {dA} + {dB} + {dC} = {=dA+dB+dC} km. Gesamtzeit: {tA} + {tB} + {tC} = {=tA+tB+tC} min = {=(tA+tB+tC)/60:3} h. Durchschnittsgeschwindigkeit = {=dA+dB+dC} / {=(tA+tB+tC)/60:3} = {=vort:1} km/h." },
+          },
+          {
+            text: { tr: "Tren hangi bölümde en hızlı gitmiştir?", en: "In which section was the train fastest?", de: "In welchem Abschnitt fuhr der Zug am schnellsten?" },
+            options: ["K–L", "L–M", "M–N"],
+            answer: "if(vA == vmax, 1, if(vB == vmax, 2, 3))",
+            solution: { tr: "Bölüm süratleri (km / h): K–L {dA} / {=tA/60:3} = {vA}, L–M {dB} / {=tB/60:3} = {vB}, M–N {dC} / {=tC/60:3} = {vC} km/h. En büyüğü {vmax} km/h.", en: "Section speeds (km / h): K–L {dA} / {=tA/60:3} = {vA}, L–M {dB} / {=tB/60:3} = {vB}, M–N {dC} / {=tC/60:3} = {vC} km/h. The largest is {vmax} km/h.", de: "Abschnittsgeschwindigkeiten (km / h): K–L {dA} / {=tA/60:3} = {vA}, L–M {dB} / {=tB/60:3} = {vB}, M–N {dC} / {=tC/60:3} = {vC} km/h. Die größte ist {vmax} km/h." },
+          },
+          {
+            text: { tr: "Bir öğrenci ortalama sürati, üç bölümün süratlerinin aritmetik ortalamasını alarak buluyor. Bu yöntemin neden yanlış olduğunu açıkla.", en: "A student finds the average speed by taking the arithmetic mean of the three section speeds. Explain why this method is wrong.", de: "Ein Schüler bestimmt die Durchschnittsgeschwindigkeit als arithmetisches Mittel der drei Abschnittsgeschwindigkeiten. Erkläre, warum das falsch ist." },
+            model: {
+              tr: "Ortalama sürat toplam yolun toplam süreye bölümüdür. Bölümlerin süreleri farklı olduğu için tren her süratle farklı süre gitmiştir; uzun süren bölümün sürati ortalamaya daha çok katkı yapar. Aritmetik ortalama ({=(vA+vB+vC)/3:1} km/h) bu süre farkını hesaba katmaz; doğru değer {=vort:1} km/h'dir. Yalnız bölüm süreleri eşit olsaydı iki yöntem aynı sonucu verirdi.",
+              en: "Average speed is total distance divided by total time. The sections take different times, so the train spends different times at each speed; a longer section weighs more. The arithmetic mean ({=(vA+vB+vC)/3:1} km/h) ignores this; the correct value is {=vort:1} km/h. Only with equal section times would both methods agree.",
+              de: "Die Durchschnittsgeschwindigkeit ist Gesamtweg durch Gesamtzeit. Die Abschnitte dauern unterschiedlich lange, ein länger dauernder Abschnitt zählt stärker. Das arithmetische Mittel ({=(vA+vB+vC)/3:1} km/h) berücksichtigt das nicht; richtig ist {=vort:1} km/h. Nur bei gleichen Abschnittszeiten stimmen beide Verfahren überein.",
+            },
+            rubric: [
+              { points: 1, text: { tr: "Ortalama süratin toplam yol / toplam süre olduğunu belirtir.", en: "States that average speed is total distance / total time.", de: "Gibt an, dass die Durchschnittsgeschwindigkeit Gesamtweg / Gesamtzeit ist." } },
+              { points: 2, text: { tr: "Bölüm sürelerinin farklı olmasının etkisini açıklar.", en: "Explains the effect of the different section times.", de: "Erklärt den Einfluss der unterschiedlichen Abschnittszeiten." } },
+              { points: 1, text: { tr: "İki değeri karşılaştırır ya da eşit süre özel durumunu belirtir.", en: "Compares the two values or mentions the equal-time special case.", de: "Vergleicht beide Werte oder nennt den Sonderfall gleicher Zeiten." } },
+            ],
+          },
+        ],
+      },
+      { // 4: kargo dronu, gidiş–bekleme–dönüş
+        vars: {
+          d: { values: [600, 800, 1200] },
+          v1: { values: [10, 12, 15, 20] },
+          v2: { values: [8, 10, 20] },
+          tw: { values: [30, 40, 60] },
+          T: "d / v1 + tw + d / v2",
+        },
+        where: ["d % v1 == 0", "d % v2 == 0", "v1 != v2"],
+        text: {
+          tr: "Bir kargo dronu, depodan {d} m uzaklıktaki teslim noktasına düz bir hat boyunca {v1} m/s sabit süratle gidiyor, paketi bırakmak için orada {tw} s havada bekliyor ve aynı hat boyunca {v2} m/s sabit süratle depoya dönüyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          en: "A delivery drone flies along a straight line at a constant {v1} m/s to a drop point {d} m from the depot, hovers there for {tw} s to release the parcel and returns along the same line at a constant {v2} m/s. Answer the following questions.",
+          de: "Eine Lieferdrohne fliegt geradlinig mit konstant {v1} m/s zu einem {d} m vom Lager entfernten Abgabepunkt, schwebt dort {tw} s zum Absetzen des Pakets und fliegt auf derselben Linie mit konstant {v2} m/s zurück. Beantworte die folgenden Fragen.",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 130);
+          s.add(f.line(10, 100, 330, 100), f.rect(16, 70, 48, 30, "obj", 2), f.text(40, 86, f.t({ tr: "depo", en: "depot", de: "Lager" }), { size: 10 }));
+          s.add(f.bayrak(300, 100), f.dron(170, 18, ""), f.arrow(130, 52, 210, 52, "acc"), f.arrow(210, 76, 130, 76, "acc"));
+          s.add(f.text(170, 40, f.$("v1") + " m/s", { cls: "mut", size: 11 }), f.text(170, 90, f.$("v2") + " m/s", { cls: "mut", size: 11 }), f.dimH(40, 300, 118, f.$("d") + " m", false));
+          return s;
+        },
+        parts: [
+          {
+            text: { tr: "Dronun gidiş, bekleme ve dönüşü kapsayan bütün süre içindeki ortalama sürati kaç m/s'dir?", en: "What is the drone's average speed over the whole trip (out, hover and back) in m/s?", de: "Wie groß ist die Durchschnittsgeschwindigkeit der Drohne über den ganzen Flug (hin, schweben, zurück) in m/s?" },
+            answer: "2 * d / T",
+            decimals: 2,
+            solution: { tr: "Gidiş {=d/v1} s, bekleme {tw} s, dönüş {=d/v2} s; toplam {T} s. Toplam yol 2 · {d} = {=2*d} m. Ortalama sürat = {=2*d} / {T} = {=2*d/T:2} m/s.", en: "Out {=d/v1} s, hover {tw} s, back {=d/v2} s; total {T} s. Total distance 2 · {d} = {=2*d} m. Average speed = {=2*d} / {T} = {=2*d/T:2} m/s.", de: "Hin {=d/v1} s, Schweben {tw} s, zurück {=d/v2} s; zusammen {T} s. Gesamtweg 2 · {d} = {=2*d} m. Durchschnittsgeschwindigkeit = {=2*d} / {T} = {=2*d/T:2} m/s." },
+          },
+          {
+            text: { tr: "Dronun bütün hareket boyunca ortalama hızının (vektörel) büyüklüğü için ne söylenebilir?", en: "What can be said about the magnitude of the drone's average velocity (vector) over the whole trip?", de: "Was lässt sich über den Betrag der mittleren Geschwindigkeit (Vektor) der Drohne über den ganzen Flug sagen?" },
+            options: [{ tr: "Ortalama süratine eşittir", en: "It equals the average speed", de: "Er ist gleich der mittleren Bahngeschwindigkeit" }, { tr: "Sıfırdır", en: "It is zero", de: "Er ist null" }, { tr: "Gidiş süratine eşittir", en: "It equals the outbound speed", de: "Er ist gleich der Hinfluggeschwindigkeit" }],
+            answer: "2",
+            solution: { tr: "Dron başladığı noktaya döndüğü için yer değiştirme sıfırdır; ortalama hız = yer değiştirme / süre = 0.", en: "The drone returns to its starting point, so the displacement is zero; average velocity = displacement / time = 0.", de: "Die Drohne kehrt zum Startpunkt zurück, die Verschiebung ist null; mittlere Geschwindigkeit = Verschiebung / Zeit = 0." },
+          },
+          {
+            text: { tr: "Bekleme süresi artırılırsa ortalama sürat nasıl değişir? Nedenini açıkla.", en: "How does the average speed change if the hover time is increased? Explain why.", de: "Wie ändert sich die Durchschnittsgeschwindigkeit, wenn die Schwebezeit verlängert wird? Begründe." },
+            model: {
+              tr: "Azalır. Bekleme sırasında dron yol almaz ama bu süre toplam süreye eklenir. Ortalama sürat = toplam yol / toplam süre olduğundan pay ({=2*d} m) aynı kalırken payda büyür ve oran küçülür.",
+              en: "It decreases. While hovering the drone covers no distance, but the time is added to the total. Since average speed = total distance / total time, the numerator ({=2*d} m) stays the same while the denominator grows, so the ratio gets smaller.",
+              de: "Sie nimmt ab. Beim Schweben legt die Drohne keinen Weg zurück, die Zeit zählt aber zur Gesamtzeit. Da Durchschnittsgeschwindigkeit = Gesamtweg / Gesamtzeit, bleibt der Zähler ({=2*d} m) gleich, der Nenner wächst, der Quotient wird kleiner.",
+            },
+            rubric: [
+              { points: 1, text: { tr: "Ortalama süratin azalacağını belirtir.", en: "States that the average speed decreases.", de: "Gibt an, dass die Durchschnittsgeschwindigkeit abnimmt." } },
+              { points: 2, text: { tr: "Beklemenin yolu değiştirmeyip toplam süreyi artırdığını açıklar.", en: "Explains that hovering adds time but no distance.", de: "Erklärt, dass Schweben Zeit, aber keinen Weg hinzufügt." } },
+              { points: 1, text: { tr: "Toplam yol / toplam süre tanımını kullanır.", en: "Uses the definition total distance / total time.", de: "Verwendet die Definition Gesamtweg / Gesamtzeit." } },
+            ],
+          },
+        ],
+      },
+      { // 5: yüzücü, 50 m havuzda üç boy (ara süreler)
+        vars: {
+          ad: { type: "name" },
+          t1: { values: [30, 32, 35, 40] },
+          t2: { values: [34, 36, 40, 45] },
+          t3: { values: [38, 40, 45, 50] },
+          tmax: "max(t1, t2, t3)",
+        },
+        where: ["t1 != t2", "t2 != t3", "t1 != t3"],
+        text: {
+          tr: "{ad}, 50 m uzunluğundaki bir havuzda üç boy (150 m) yüzüyor. Antrenörün kronometreyle ölçtüğü boy süreleri tabloda verilmiştir. Buna göre aşağıdaki soruları cevaplayınız.",
+          en: "{ad} swims three lengths (150 m) of a 50 m pool. The length times measured by the coach with a stopwatch are given in the table. Answer the following questions.",
+          de: "{ad} schwimmt in einem 50-m-Becken drei Bahnen (150 m). Die von der Trainerin gestoppten Bahnzeiten stehen in der Tabelle. Beantworte die folgenden Fragen.",
+        },
+        figure: (v, f) => {
+          const s = f.svg(360, 82);
+          s.add(f.table(10, 8, [110, 70, 70, 70], 32, [
+            [f.t({ tr: "Boy", en: "Length", de: "Bahn" }), "1", "2", "3"],
+            [f.t({ tr: "Süre (s)", en: "Time (s)", de: "Zeit (s)" }), f.n(v.t1), f.n(v.t2), f.n(v.t3)],
+          ]));
+          return s;
+        },
+        parts: [
+          {
+            text: { tr: "{ad} adlı yüzücünün 150 m boyunca ortalama sürati kaç m/s'dir?", en: "What is {ad}'s average speed over the 150 m in m/s?", de: "Wie groß ist die Durchschnittsgeschwindigkeit über die 150 m in m/s?" },
+            answer: "150 / (t1 + t2 + t3)",
+            solution: { tr: "Toplam süre: {t1} + {t2} + {t3} = {=t1+t2+t3} s. Ortalama sürat = 150 / {=t1+t2+t3} = {=150/(t1+t2+t3):2} m/s.", en: "Total time: {t1} + {t2} + {t3} = {=t1+t2+t3} s. Average speed = 150 / {=t1+t2+t3} = {=150/(t1+t2+t3):2} m/s.", de: "Gesamtzeit: {t1} + {t2} + {t3} = {=t1+t2+t3} s. Durchschnittsgeschwindigkeit = 150 / {=t1+t2+t3} = {=150/(t1+t2+t3):2} m/s." },
+          },
+          {
+            text: { tr: "Yüzücü hangi boyda en yavaş yüzmüştür?", en: "In which length was {ad} slowest?", de: "Auf welcher Bahn war {ad} am langsamsten?" },
+            options: [{ tr: "1. boy", en: "Length 1", de: "Bahn 1" }, { tr: "2. boy", en: "Length 2", de: "Bahn 2" }, { tr: "3. boy", en: "Length 3", de: "Bahn 3" }],
+            answer: "if(t1 == tmax, 1, if(t2 == tmax, 2, 3))",
+            solution: { tr: "Boyların uzunluğu eşit (50 m); en uzun süren boy en yavaş olandır: {tmax} s → 50 / {tmax} = {=50/tmax:2} m/s.", en: "All lengths are 50 m; the length that took longest was slowest: {tmax} s → 50 / {tmax} = {=50/tmax:2} m/s.", de: "Alle Bahnen sind 50 m lang; die am längsten dauernde ist die langsamste: {tmax} s → 50 / {tmax} = {=50/tmax:2} m/s." },
+          },
+          {
+            text: { tr: "Yüzücünün 150 m sonunda başladığı duvarın tam karşısındaki duvarda olması, yer değiştirmesi ile aldığı yol arasında nasıl bir fark oluşturur? Açıkla.", en: "After 150 m the swimmer is at the wall opposite the start. How does this make the displacement differ from the distance covered? Explain.", de: "Nach 150 m ist der Schwimmer an der Wand gegenüber dem Start. Wie unterscheiden sich dadurch Verschiebung und zurückgelegter Weg? Erkläre." },
+            model: {
+              tr: "Alınan yol, yüzülen bütün uzunlukların toplamıdır: 150 m. Yer değiştirme ise başlangıç ile bitiş noktası arasındaki yönlü uzaklıktır: yüzücü karşı duvarda bittiği için 50 m'dir. Gidip dönülen boylar birbirini götürdüğü için yer değiştirme yoldan küçüktür; bu yüzden ortalama hızın büyüklüğü (50 / {=t1+t2+t3}) ortalama sürattan (150 / {=t1+t2+t3}) küçüktür.",
+              en: "The distance is the sum of all lengths: 150 m. The displacement is the directed distance from start to finish: the swimmer ends at the opposite wall, so it is 50 m. Lengths swum back and forth cancel, so the displacement is smaller than the distance, and the magnitude of the average velocity (50 / {=t1+t2+t3}) is smaller than the average speed (150 / {=t1+t2+t3}).",
+              de: "Der Weg ist die Summe aller Bahnen: 150 m. Die Verschiebung ist der gerichtete Abstand von Start zu Ziel: Der Schwimmer endet an der gegenüberliegenden Wand, also 50 m. Hin- und Rückbahnen heben sich auf, daher ist die Verschiebung kleiner als der Weg und der Betrag der mittleren Geschwindigkeit (50 / {=t1+t2+t3}) kleiner als die Durchschnittsgeschwindigkeit (150 / {=t1+t2+t3}).",
+            },
+            rubric: [
+              { points: 1, text: { tr: "Alınan yolun 150 m olduğunu belirtir.", en: "States that the distance is 150 m.", de: "Gibt an, dass der Weg 150 m beträgt." } },
+              { points: 2, text: { tr: "Yer değiştirmenin 50 m olduğunu başlangıç–bitiş noktasıyla gerekçelendirir.", en: "Justifies that the displacement is 50 m using start and end points.", de: "Begründet mit Start- und Endpunkt, dass die Verschiebung 50 m beträgt." } },
+              { points: 1, text: { tr: "Ortalama hız ile ortalama sürat farkına değinir.", en: "Mentions the difference between average velocity and average speed.", de: "Geht auf den Unterschied zwischen mittlerer Geschwindigkeit und Durchschnittsgeschwindigkeit ein." } },
+            ],
+          },
+        ],
+      },
+    ],
+
   });
 
   // --- Kuvvet: asansörde tartı ----------------------------------------------------------
@@ -143,6 +358,38 @@
           { points: 1, text: { tr: "İvmeli harekette net kuvvetin sıfır olmadığını Newton'un 2. yasasıyla ilişkilendirir.", en: "Links the non-zero net force during acceleration to Newton's second law.", de: "Verknüpft die von null verschiedene resultierende Kraft mit dem zweiten newtonschen Gesetz." } },
           { points: 1, text: { tr: "Tepki kuvvetinin ağırlıktan neden büyük/küçük olduğunu ivmenin yönüyle açıklar.", en: "Explains why the normal force is greater/smaller than the weight using the direction of the acceleration.", de: "Erklärt mit der Richtung der Beschleunigung, warum die Normalkraft größer/kleiner als die Gewichtskraft ist." } },
         ],
+      },
+    ],
+    // Kurgular: aynı model (baskül tepkisi N = m(g ± a)); farklı öğrenci, bina ve ivme yönü anlatımı.
+    scenarios: [
+      {}, // 1: asansörde baskül (ana şablon)
+      { // 2: yurt asansörü
+        text: {
+          tr: "{ad}, kütlesi {m} kg olan bir öğrencidir; yurdun asansöründe, kabinin zeminindeki bir baskül (tartı) üzerinde duruyor. Asansör {a} m/s² büyüklüğündeki ivmeyle {if:d > 0|yukarı doğru hızlanarak çıkıyor|aşağı doğru hızlanarak iniyor}. (g = 10 m/s²)",
+          en: "{ad}, a student with a mass of {m} kg, stands on a bathroom scale on the floor of a dormitory lift. The lift is {if:d > 0|moving upwards and speeding up|moving downwards and speeding up} with an acceleration of {a} m/s². (g = 10 m/s²)",
+          de: "{ad}, eine Schülerin bzw. ein Schüler mit der Masse {m} kg, steht im Aufzug eines Wohnheims auf einer Waage am Kabinenboden. Der Aufzug {if:d > 0|fährt nach oben und wird schneller|fährt nach unten und wird schneller}, die Beschleunigung beträgt {a} m/s². (g = 10 m/s²)",
+        },
+      },
+      { // 3: AVM panoramik asansör
+        text: {
+          tr: "Bir alışveriş merkezini gezen {ad}, kütlesi {m} kg olan bir öğrencidir ve panoramik asansörde kendini tartmak için yanındaki taşınabilir baskülün üzerine çıkıyor. Asansör {a} m/s² büyüklüğündeki ivmeyle {if:d > 0|yukarı doğru hızlanarak çıkıyor|aşağı doğru hızlanarak iniyor}. (g = 10 m/s²)",
+          en: "While visiting a shopping centre, {ad}, a student with a mass of {m} kg, steps onto a portable scale in the panoramic lift. The lift is {if:d > 0|moving upwards and speeding up|moving downwards and speeding up} with an acceleration of {a} m/s². (g = 10 m/s²)",
+          de: "Beim Besuch eines Einkaufszentrums stellt sich {ad}, eine Person mit der Masse {m} kg, im Panoramaaufzug auf eine tragbare Waage. Der Aufzug {if:d > 0|fährt nach oben und wird schneller|fährt nach unten und wird schneller}, die Beschleunigung beträgt {a} m/s². (g = 10 m/s²)",
+        },
+      },
+      { // 4: fizik laboratuvarı deneyi, gökdelen
+        text: {
+          tr: "Fizik dersi gezisinde bir gökdelenin gözlem asansörüne binen {ad}, kütlesi {m} kg olan bir öğrencidir ve elindeki dijital baskülün üzerinde duruyor. Asansör {a} m/s² büyüklüğündeki ivmeyle {if:d > 0|yukarı doğru hızlanarak çıkıyor|aşağı doğru hızlanarak iniyor}. (g = 10 m/s²)",
+          en: "On a physics field trip, {ad}, a student with a mass of {m} kg, rides the observation lift of a skyscraper and stands on a digital scale. The lift is {if:d > 0|moving upwards and speeding up|moving downwards and speeding up} with an acceleration of {a} m/s². (g = 10 m/s²)",
+          de: "Bei einem Physikausflug fährt {ad}, eine Person mit der Masse {m} kg, im Aussichtsaufzug eines Hochhauses und steht auf einer digitalen Waage. Der Aufzug {if:d > 0|fährt nach oben und wird schneller|fährt nach unten und wird schneller}, die Beschleunigung beträgt {a} m/s². (g = 10 m/s²)",
+        },
+      },
+      { // 5: okul binası
+        text: {
+          tr: "Okulun yeni asansöründe bir ölçüm yapan {ad}, kütlesi {m} kg olan bir öğrencidir ve kabin içindeki bir baskülün üzerinde duruyor. Asansör {a} m/s² büyüklüğündeki ivmeyle {if:d > 0|yukarı doğru hızlanarak çıkıyor|aşağı doğru hızlanarak iniyor}. (g = 10 m/s²)",
+          en: "{ad}, a student with a mass of {m} kg, makes a measurement in the school's new lift, standing on a scale inside the cabin. The lift is {if:d > 0|moving upwards and speeding up|moving downwards and speeding up} with an acceleration of {a} m/s². (g = 10 m/s²)",
+          de: "{ad}, eine Person mit der Masse {m} kg, macht im neuen Schulaufzug eine Messung und steht in der Kabine auf einer Waage. Der Aufzug {if:d > 0|fährt nach oben und wird schneller|fährt nach unten und wird schneller}, die Beschleunigung beträgt {a} m/s². (g = 10 m/s²)",
+        },
       },
     ],
   });
@@ -217,6 +464,38 @@
           { points: 1, text: { tr: "En az bir uygun kontrol değişkeni belirtir (ör. bloğun kütlesi).", en: "Names at least one suitable controlled variable (e.g. the block's mass).", de: "Nennt mindestens eine geeignete Kontrollvariable (z. B. die Masse des Klotzes)." } },
           { points: 1, text: { tr: "İkinci bir uygun kontrol değişkeni belirtir (ör. sabit hız, yatay çekme, değen yüzey).", en: "Names a second suitable controlled variable (e.g. constant velocity, horizontal pull, contact face).", de: "Nennt eine zweite geeignete Kontrollvariable (z. B. konstante Geschwindigkeit, waagerechtes Ziehen, Auflagefläche)." } },
         ],
+      },
+    ],
+    // Kurgular: aynı deney modeli (sabit hızda F = f = k·m·g); farklı grup, blok ve ölçüm ortamı. Tablo ve sorular ortak.
+    scenarios: [
+      {}, // 1: öğrenci grubu, tahta blok (ana şablon)
+      { // 2: laboratuvar kulübü
+        text: {
+          tr: "Fizik kulübündeki öğrenciler, {m} kg kütleli tahta bir bloğu dinamometreyle yatay olarak <b>sabit hızla</b> çekiyor ve üç farklı yüzeyde dinamometrede okunan değerleri tabloya yazıyor.",
+          en: "Students in the physics club pull a {m} kg wooden block horizontally <b>at constant velocity</b> with a spring scale and write the readings on three different surfaces in the table.",
+          de: "Die Schüler des Physikclubs ziehen einen Holzklotz der Masse {m} kg mit einem Kraftmesser waagerecht <b>mit konstanter Geschwindigkeit</b> und tragen die Messwerte für drei Oberflächen in die Tabelle ein.",
+        },
+      },
+      { // 3: yaz okulu
+        text: {
+          tr: "Yaz okulunda iki arkadaş, kütlesi {m} kg olan tahta bir bloğu bir dinamometre yardımıyla yatay doğrultuda <b>sabit hızla</b> sürüklüyor ve üç farklı yüzey için okunan değerleri tabloya kaydediyor.",
+          en: "At summer school two friends drag a wooden block of mass {m} kg horizontally <b>at constant velocity</b> using a spring scale and record the readings for three different surfaces in the table.",
+          de: "In der Sommerschule ziehen zwei Freunde einen Holzklotz der Masse {m} kg mit einem Kraftmesser waagerecht <b>mit konstanter Geschwindigkeit</b> und tragen die Messwerte für drei verschiedene Oberflächen in die Tabelle ein.",
+        },
+      },
+      { // 4: fen lisesi proje
+        text: {
+          tr: "Bir proje ödevi için bir öğrenci, {m} kg kütleli tahta bir bloğa bağladığı dinamometreyi yatay tutup bloğu <b>sabit hızla</b> çekiyor; üç farklı yüzeydeki ölçümleri tabloda topluyor.",
+          en: "For a project assignment a student ties a spring scale to a {m} kg wooden block, holds it horizontally and pulls the block <b>at constant velocity</b>, collecting the measurements for three surfaces in the table.",
+          de: "Für eine Projektarbeit befestigt eine Schülerin einen Kraftmesser an einem Holzklotz der Masse {m} kg, hält ihn waagerecht und zieht den Klotz <b>mit konstanter Geschwindigkeit</b>; die Messungen für drei Oberflächen sammelt sie in der Tabelle.",
+        },
+      },
+      { // 5: öğretmen gösterisi
+        text: {
+          tr: "Fizik öğretmeni sınıfta, {m} kg kütleli tahta bir bloğu dinamometreyle yatay olarak <b>sabit hızla</b> çekerek gösteri yapıyor; öğrenciler üç farklı yüzeyde okunan değerleri tabloya yazıyor.",
+          en: "In class the physics teacher demonstrates by pulling a {m} kg wooden block horizontally <b>at constant velocity</b> with a spring scale; the students write the readings on three surfaces in the table.",
+          de: "Im Unterricht führt der Physiklehrer vor, indem er einen Holzklotz der Masse {m} kg mit einem Kraftmesser waagerecht <b>mit konstanter Geschwindigkeit</b> zieht; die Schüler tragen die Messwerte für drei Oberflächen in die Tabelle ein.",
+        },
       },
     ],
   });
@@ -295,6 +574,17 @@
   });
 
   // --- Enerji: kaykay rampası ---------------------------------------------------------------
+  // Kaykay/U rampa şekli: o = {zem: zemin türü, wood: ahşap rampa, ad: ortam adı}
+  const kaykaySekil = (o) => (v, f) => {
+    const s = f.svg(370, 165), base = 125, top = 25;
+    const pts = [[30, top], [80, base - 15], [160, base], [240, base - 15], [290, top]];
+    s.add(f.zemin(o.zem || "plain", 20, 300, base));
+    s.add(f.curve(pts, "track"), o.wood ? f.curve(pts.map(([a, b]) => [a, b + 5]), "track") + [60, 100, 140, 180, 220, 260].map((x) => f.line(x, base - 4, x, base + 1, "thin")).join("") : "");
+    s.add(f.dashed(20, top, 300, top), f.dimV(310, top, base, f.$("h") + " m", false));
+    s.add(f.nesne("skate", 24, top - 25, 26, 24, ""), f.text(58, top - 16, f.$("ad"), { a: "start", halo: true }),
+      o.ad ? f.text(20, base + 32, f.t(o.ad), { cls: "mut", a: "start" }) : "");
+    return s;
+  };
   QB.add({
     id: "maarif-enerji-kaykay",
     subject: "fizik",
@@ -313,14 +603,7 @@
       en: "{ad}, who has a mass of {m} kg, starts from rest on a skateboard at the top of a U-shaped ramp, {h} m above the bottom. (At first, ignore friction and air resistance; g = 10 m/s².)",
       de: "{ad} (Masse {m} kg) startet auf einem Skateboard aus der Ruhe am {h} m hohen Rand einer U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)",
     },
-    figure: (v, f) => {
-      const s = f.svg(370, 150);
-      const base = 125, top = 25;
-      s.add(f.curve([[30, top], [80, base - 15], [160, base], [240, base - 15], [290, top]], "track"));
-      s.add(f.line(20, base, 300, base, "thin"), f.dashed(20, top, 300, top), f.dimV(310, top, base, f.$("h") + " m", false));
-      s.add(f.circle(36, top - 6, 7, "obj"), f.text(52, top - 14, f.$("ad"), { a: "start" }));
-      return s;
-    },
+    figure: kaykaySekil({}),
     parts: [
       {
         kind: "number",
@@ -359,6 +642,37 @@
           { points: 1, text: { tr: "Sürtünme/hava direnciyle mekanik enerjinin bir kısmının ısıya veya sese dönüştüğünü belirtir.", en: "States that friction/air resistance turn part of the mechanical energy into heat or sound.", de: "Gibt an, dass Reibung/Luftwiderstand einen Teil der mechanischen Energie in Wärme oder Schall umwandeln." } },
           { points: 1, text: { tr: "Toplam enerjinin korunduğunu, azalanın mekanik enerji olduğunu ayırt eder.", en: "Distinguishes that total energy is conserved while mechanical energy decreases.", de: "Unterscheidet, dass die Gesamtenergie erhalten bleibt, die mechanische Energie aber abnimmt." } },
         ],
+      },
+    ],
+    // Kurgular: aynı model (U rampada enerji korunumu, v = √(2gh)); farklı ortam ve kişi. Sorular ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(370, 150);
+        const base = 125, top = 25;
+        s.add(f.curve([[30, top], [80, base - 15], [160, base], [240, base - 15], [290, top]], "track"));
+        s.add(f.line(20, base, 300, base, "thin"), f.dashed(20, top, 300, top), f.dimV(310, top, base, f.$("h") + " m", false));
+        s.add(f.circle(36, top - 6, 7, "obj"), f.text(52, top - 14, f.$("ad"), { a: "start" }));
+        return s;
+      },
+    },
+    scenarios: [
+      {}, // 1: ana şablon
+      { // 2: kaykay parkı
+        figure: kaykaySekil({ zem: "beton", ad: { tr: "kaykay parkı", en: "skate park", de: "Skatepark" } }),
+        text: { tr: "Kütlesi {m} kg olan {ad}, bir kaykay parkında kaykayıyla U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a U-shaped ramp in a skatepark. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet in einem Skatepark auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
+      },
+      { // 3: okul bahçesi
+        figure: kaykaySekil({ zem: "cimen", ad: { tr: "okul bahçesi", en: "school yard", de: "Schulhof" } }),
+        text: { tr: "Kütlesi {m} kg olan {ad}, okul bahçesinde kaykayıyla U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a U-shaped ramp in a schoolyard. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet auf einem Schulhof auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
+      },
+      { // 4: yaz kampı
+        figure: kaykaySekil({ wood: true, ad: { tr: "ahşap rampa", en: "wooden ramp", de: "Holzrampe" } }),
+        text: { tr: "Kütlesi {m} kg olan {ad}, yaz kampında kaykayıyla ahşap U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a wooden U-shaped ramp at a summer camp. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet in einem Sommercamp auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer hölzernen U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
+      },
+      { // 5: gençlik merkezi
+        figure: kaykaySekil({ zem: "parke", ad: { tr: "spor alanı", en: "sports hall", de: "Sporthalle" } }),
+        text: { tr: "Kütlesi {m} kg olan {ad}, gençlik merkezinin spor alanında kaykayıyla U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a U-shaped ramp in the sports area of a youth centre. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet auf dem Sportgelände eines Jugendzentrums auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
       },
     ],
   });
