@@ -66,6 +66,20 @@
     ),
     figure: itmeSekil({ kind: "block", surf: "plain" }),
     // Kurgular: aynı model (F–t grafiğinden itme, Δp = I, v = v₀ + I/m); farklı nesneler.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(340, 230);
+        s.add(f.graph({
+          x: 60, y: 30, w: 215, h: 165, xmax: v.t4 + 1, ymin: -v.F2 - 10, ymax: v.F1 + 10,
+          xticks: [v.t1, v.t2, v.t3, v.t4], yticks: [v.F1, -v.F2],
+          fx: (x) => f.n(x), fy: (y) => f.n(y),
+          xLabel: f.t({ tr: "t (s)", en: "t (s)", de: "t (s)" }), yLabel: "F (N)",
+          pts: [[0, 0], [v.t1, v.F1], [v.t2, v.F1], [v.t3, 0], [v.t3, -v.F2], [v.t4, -v.F2], [v.t4, 0]],
+        }));
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: yatay düzlemde cisim (ana şablon)
       { // 2: hava rayı arabası
@@ -276,6 +290,67 @@
     ),
     figure: carpismaSekil({ arac: "car", yuzey: "kavsak", ad: { tr: "", en: "", de: "" } }),
     // Kurgular: aynı model (dik çarpışmada kenetlenme, vektörel momentum korunumu); farklı araç ve ortam. Yargılar ortak ("araç").
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      vars: crashVars(CRASH_ALL),
+      where: ["p1 != p2", "abs(V - v1) > 0.01", "abs(V - v2) > 0.01", "t1 + t2 + t3 >= 1"],
+      statements: [
+        {
+          text: T("Çarpışmadan hemen sonra araçların ortak sürati {if:s1|{V}|{=Vw:1}} m/s olur.",
+            "Right after the collision the common speed of the cars is {if:s1|{V}|{=Vw:1}} m/s.",
+            "Direkt nach dem Stoß beträgt die gemeinsame Geschwindigkeit der Autos {if:s1|{V}|{=Vw:1}} m/s."),
+          truth: "t1",
+        },
+        {
+          text: T("Kenetlenen araçlar, doğu yönüyle 45°'den {if:s2|büyük|küçük} bir açı yapan doğrultuda hareket eder.",
+            "The locked cars move along a direction making an angle {if:s2|larger|smaller} than 45° with east.",
+            "Die verhakten Autos bewegen sich in einer Richtung, die mit Osten einen Winkel {if:s2|größer|kleiner} als 45° bildet."),
+          truth: "t2",
+        },
+        {
+          text: T("Çarpışmadan hemen sonraki ortak sürat, {if:s3|K|L} aracının çarpışmadan önceki süratinden {if:s4|küçüktür|büyüktür}.",
+            "The common speed right after the collision is {if:s4|smaller|larger} than the speed of car {if:s3|K|L} before the collision.",
+            "Die gemeinsame Geschwindigkeit direkt nach dem Stoß ist {if:s4|kleiner|größer} als die Geschwindigkeit von Auto {if:s3|K|L} vor dem Stoß."),
+          truth: "t3",
+        },
+      ],
+      figure: (v, f) => {
+        const s = f.svg(330, 200);
+        const ox = 200, oy = 95;
+        const east = f.t({ tr: "doğu", en: "east", de: "Osten" }), north = f.t({ tr: "kuzey", en: "north", de: "Norden" });
+        s.add(
+          f.arrow(30, 40, 70, 40, "thin", 7), f.text(76, 40, east, { cls: "mut", a: "start" }),
+          f.arrow(30, 40, 30, 8, "thin", 7), f.text(36, 10, north, { cls: "mut", a: "start" }),
+          f.dashed(60, oy, 300, oy), f.dashed(ox, 20, ox, 190),
+          f.box(70, oy - 13, 40, 26, "K"), f.arrow(114, oy, 170, oy, "acc"),
+          f.text(66, oy - 28, f.$("m1") + " kg, " + f.$("v1") + " m/s", { a: "start" }),
+          f.box(ox - 13, 150, 26, 40, "L"), f.arrow(ox, 146, ox, 112, "acc"),
+          f.text(ox + 20, 165, f.$("m2") + " kg", { a: "start" }), f.text(ox + 20, 183, f.$("v2") + " m/s", { a: "start" }),
+          f.dot(ox, oy, 3.5),
+        );
+        return s;
+      },
+      steps: {
+        tr: [
+          "Momentum vektörel olarak korunur. Doğu bileşeni: p<sub>K</sub> = {m1} · {v1} = {p1} kg·m/s; kuzey bileşeni: p<sub>L</sub> = {m2} · {v2} = {p2} kg·m/s.",
+          "Toplam momentumun büyüklüğü: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Ortak sürat V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {V} m/s. Momentumları skaler toplamak ({=Vw:1} m/s) yanlıştır → I. yargı {if:t1|doğru|yanlış}.",
+          "Hareket doğrultusunun doğuyla yaptığı açı için tan α = p<sub>L</sub> / p<sub>K</sub> = {p2} / {p1}. {if:p2 > p1|p<sub>L</sub> &gt; p<sub>K</sub> olduğundan α &gt; 45°|p<sub>L</sub> &lt; p<sub>K</sub> olduğundan α &lt; 45°} (süratler değil momentumlar karşılaştırılır) → II. yargı {if:t2|doğru|yanlış}.",
+          "Ortak sürat {V} m/s; K'nin ilk sürati {v1} m/s, L'nin ilk sürati {v2} m/s → III. yargı {if:t3|doğru|yanlış}.",
+        ],
+        en: [
+          "Momentum is conserved as a vector. East component: p<sub>K</sub> = {m1} · {v1} = {p1} kg·m/s; north component: p<sub>L</sub> = {m2} · {v2} = {p2} kg·m/s.",
+          "Magnitude of the total momentum: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Common speed V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {V} m/s. Adding the momenta as scalars ({=Vw:1} m/s) is wrong → statement I is {if:t1|true|false}.",
+          "For the angle with east, tan α = p<sub>L</sub> / p<sub>K</sub> = {p2} / {p1}. {if:p2 > p1|Since p<sub>L</sub> &gt; p<sub>K</sub>, α &gt; 45°|Since p<sub>L</sub> &lt; p<sub>K</sub>, α &lt; 45°} (compare momenta, not speeds) → statement II is {if:t2|true|false}.",
+          "Common speed {V} m/s; initial speed of K {v1} m/s, of L {v2} m/s → statement III is {if:t3|true|false}.",
+        ],
+        de: [
+          "Der Impuls bleibt als Vektor erhalten. Ostkomponente: p<sub>K</sub> = {m1} · {v1} = {p1} kg·m/s; Nordkomponente: p<sub>L</sub> = {m2} · {v2} = {p2} kg·m/s.",
+          "Betrag des Gesamtimpulses: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Gemeinsame Geschwindigkeit V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {V} m/s. Die Impulse als Zahlen zu addieren ({=Vw:1} m/s) ist falsch → Aussage I ist {if:t1|richtig|falsch}.",
+          "Für den Winkel mit Osten gilt tan α = p<sub>L</sub> / p<sub>K</sub> = {p2} / {p1}. {if:p2 > p1|Wegen p<sub>L</sub> &gt; p<sub>K</sub> ist α &gt; 45°|Wegen p<sub>L</sub> &lt; p<sub>K</sub> ist α &lt; 45°} (Impulse vergleichen, nicht Geschwindigkeiten) → Aussage II ist {if:t2|richtig|falsch}.",
+          "Gemeinsame Geschwindigkeit {V} m/s; Anfangsgeschwindigkeit von K {v1} m/s, von L {v2} m/s → Aussage III ist {if:t3|richtig|falsch}.",
+        ],
+      },
+    },
     scenarios: [
       {}, // 1: buzlu kavşak (ana şablon)
       { // 2: liman
@@ -366,6 +441,18 @@
     ),
     figure: durmaSekil({ kind: "block", surf: "plain" }),
     // Kurgular: aynı model (aynı F ile durdurma: t = p/F = √(2mE)/F); farklı nesneler. Tablo ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(330, 112);
+        s.add(f.table(10, 8, [150, 50, 50, 50], 32, [
+          [f.t({ tr: "Cisim", en: "Object", de: "Körper" }), "K", "L", "M"],
+          [f.t({ tr: "Kütle (kg)", en: "Mass (kg)", de: "Masse (kg)" }), f.n(v.mK), f.n(v.mL), f.n(v.mM)],
+          [f.t({ tr: "Kinetik enerji (J)", en: "Kinetic energy (J)", de: "Kin. Energie (J)" }), f.n(v.EK), f.n(v.EL), f.n(v.EM)],
+        ]));
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: K, L, M cisimleri (ana şablon)
       { // 2: kızaklar
@@ -499,6 +586,26 @@
       },
     ],
     // Kurgular: aynı model (momentum korunumu + kenetlenme + salınımda enerji korunumu); farklı düzenek ve ortam. Sorular ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(380, 180);
+        let hatch = f.line(140, 16, 290, 16);
+        for (let x = 146; x <= 290; x += 10) hatch += f.line(x, 15, x - 7, 8, "thin");
+        s.add(
+          hatch,
+          f.line(200, 16, 200, 120),
+          f.box(175, 120, 50, 34, "M"),
+          f.rect(52, 133, 16, 8, "obj", 2), f.arrow(74, 137, 160, 137, "acc"), f.text(116, 124, "v", { cls: "acc b" }),
+          f.text(60, 157, f.$("mg") + " g", { cls: "mut" }),
+          f.line(200, 16, 271, 96, "dash"),
+          f.rect(246, 96, 50, 34, "ghost"),
+          f.dashed(225, 154, 330, 154), f.dashed(296, 130, 330, 130),
+          f.dimV(325, 130, 154, "h"),
+        );
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: laboratuvar balistik sarkacı (ana şablon)
       { // 2: polis kriminal laboratuvarı

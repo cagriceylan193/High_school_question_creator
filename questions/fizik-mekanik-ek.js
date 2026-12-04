@@ -586,6 +586,27 @@
     ),
     figure: makaraSekil({ kK: "block", hK: 40, kL: "block", wL: 30, hL: 30, yuzey: "masa", ad: { tr: "masa", en: "table", de: "Tisch" } }),
     // Kurgular: aynı model (masadaki K sürtünmeli, asılı L; a = (m2·g − k·m1·g)/(m1+m2)); farklı nesneler.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(300, 175);
+        const top = 70, edge = 200, w = 30 + v.m1 * 6, h = 40, px = edge + 10, py = top - 10, pr = 10;
+        const kx = edge - 30 - w;
+        s.add(
+          f.ground(10, 290, 168),
+          f.rect(20, top, edge - 20, 8, "obj"), f.line(30, top + 8, 30, 168), f.line(edge - 10, top + 8, edge - 10, 168),
+          f.box(kx, top - h, w, h, "K"),
+          f.line(edge, top, px, py), f.circle(px, py, pr),
+          f.line(kx + w, py - pr, px, py - pr),
+          f.line(px + pr, py, px + pr, 112),
+          f.box(px + pr - 15, 112, 30, 30, "L"),
+          f.text(kx + w / 2, top - h - 12, f.$("m1") + " kg", { cls: "mut" }),
+          f.text(px + pr + 22, 127, f.$("m2") + " kg", { cls: "mut", a: "start" }),
+          f.text(kx - 8, top - 10, "k = " + f.$("k"), { cls: "mut", a: "end" }),
+        );
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: masa üzerinde blok + asılı cisim (ana şablon)
       { // 2: laboratuvar arabası
@@ -725,6 +746,10 @@
       "Ein Körper wird aus genügend großer Höhe fallen gelassen. Welche Strecke in m legt er während der {n}. Sekunde seiner Bewegung zurück? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
     ),
     // Kurgular: serbest düşmede ardışık saniyelerde alınan yollar (1 : 3 : 5 …); gezegen, istenen büyüklük ve şekil değişir.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      distractors: ["5 * n * n", "10 * n", "5 * (n - 1) * (n - 1)", "10 * (2 * n - 1)"],
+    },
     scenarios: [
       {}, // 1: n. saniyede alınan yol (ana şablon)
       { // 2: Ay yüzeyinde astronotun bıraktığı çekiç (g = 1,6 m/s²)
@@ -834,6 +859,10 @@
       "Von der Spitze eines hohen Turms wird die Kugel K fallen gelassen, {d} s später vom selben Punkt die Kugel L. Wie weit in m sind die Kugeln {t} s nach dem Loslassen von L voneinander entfernt (bevor eine den Boden erreicht)? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
     ),
     // Kurgular: aynı noktadan farklı anlarda bırakılan cisimler; aradaki uzaklık, bağıl hız, yere varış ve süre sorulur.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      distractors: ["5 * d * d", "10 * d * t", "5 * (t + d) * (t + d)", "5 * t * t"],
+    },
     scenarios: [
       {}, // 1: kuleden iki bilye, aradaki uzaklık (ana şablon)
       { // 2: damlayan musluk; n. damla ayrılırken ilk iki damla arası
@@ -949,6 +978,10 @@
       "Ein Ball wird aus {h} m Höhe mit {v0} m/s senkrecht nach unten geworfen. Mit welcher Geschwindigkeit in m/s trifft er auf den Boden? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
     ),
     // Kurgular: düşey aşağı (ve yukarı) atış; derinlik, süre, iki atış arasındaki süre farkı ve ortalama sürat sorulur.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      decimals: undefined,
+    },
     scenarios: [
       {}, // 1: yükseklikten aşağı atılan top, çarpma sürati (ana şablon)
       { // 2: kuyuya aşağı atılan taş; kuyu derinliği
@@ -1689,6 +1722,19 @@
     ),
     figure: fxSekil({ kind: "crate", zem: "plain" }),
     // Kurgular: aynı model (F–x grafiği altındaki alan = iş); farklı düzenek. Grafik ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(320, 210);
+        s.add(f.graph({
+          x: 50, y: 30, w: 220, h: 140, xmax: v.x2 * 1.15, ymax: v.F0 * 1.3,
+          xticks: [v.x1, v.x2], yticks: [v.F0], fx: (x) => f.n(x), fy: (y) => f.n(y),
+          xLabel: f.t({ tr: "x (m)", en: "x (m)", de: "x (m)" }), yLabel: f.t({ tr: "F (N)", en: "F (N)", de: "F (N)" }),
+          pts: [[0, v.F0], [v.x1, v.F0], [v.x2, 0]],
+        }));
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: ana şablon
       { // 2: buzda kızak

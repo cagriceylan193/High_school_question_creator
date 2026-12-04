@@ -645,6 +645,17 @@
       },
     ],
     // Kurgular: aynı model (U rampada enerji korunumu, v = √(2gh)); farklı ortam ve kişi. Sorular ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(370, 150);
+        const base = 125, top = 25;
+        s.add(f.curve([[30, top], [80, base - 15], [160, base], [240, base - 15], [290, top]], "track"));
+        s.add(f.line(20, base, 300, base, "thin"), f.dashed(20, top, 300, top), f.dimV(310, top, base, f.$("h") + " m", false));
+        s.add(f.circle(36, top - 6, 7, "obj"), f.text(52, top - 14, f.$("ad"), { a: "start" }));
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: ana şablon
       { // 2: kaykay parkı

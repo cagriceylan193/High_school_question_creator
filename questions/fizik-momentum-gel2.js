@@ -122,6 +122,20 @@
     ),
     figure: ptSekil("body"),
     // Kurgular: aynı model (grafik eğimi = net kuvvet, F = Δp/Δt); farklı hareketli cisimler.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(340, 220);
+        const yt = [v.p0, v.p1, v.p3].filter((x, i, a) => x && a.indexOf(x) === i);
+        s.add(f.graph({
+          x: 60, y: 30, w: 220, h: 150, xmax: v.t3 + 1, ymin: 0, ymax: v.p1 * 1.2,
+          xticks: [v.t1, v.t2, v.t3], yticks: yt, fx: (x) => f.n(x), fy: (y) => f.n(y),
+          xLabel: "t (s)", yLabel: "p (kg·m/s)",
+          pts: [[0, v.p0], [v.t1, v.p1], [v.t2, v.p1], [v.t3, v.p3]],
+        }));
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: düz yolda cisim (ana şablon)
       { // 2: otomobil
@@ -255,6 +269,19 @@
     ),
     figure: sekmeSekil({ kind: "ball", surf: "plain" }),
     // Kurgular: aynı model (itme = |Δp| = m(v + v')); farklı nesneler. Tablo ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(400, 130);
+        s.add(f.table(10, 8, [60, 80, 120, 125], 28, [
+          [f.t({ tr: "Top", en: "Ball", de: "Ball" }), f.t({ tr: "m (kg)", en: "m (kg)", de: "m (kg)" }), f.t({ tr: "çarpma (m/s)", en: "impact (m/s)", de: "Aufprall (m/s)" }), f.t({ tr: "sekme (m/s)", en: "rebound (m/s)", de: "Rückprall (m/s)" })],
+          ["K", f.$("mK"), f.$("aK"), f.$("bK")],
+          ["L", f.$("mL"), f.$("aL"), f.$("bL")],
+          ["M", f.$("mM"), f.$("aM"), f.$("bM")],
+        ]));
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: K, L, M topları (ana şablon)
       { // 2: bilyeler
