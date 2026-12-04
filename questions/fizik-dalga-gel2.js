@@ -19,6 +19,39 @@
     return out;
   };
   const isInt = (e, k = 0) => `abs((${e}) * ${Math.pow(10, k)} - round((${e}) * ${Math.pow(10, k)})) < 0.000001`;
+  // Sonar yazılısı için kurgu üretici: aynı 6 maddelik yapı (derinlik, λ, T, λ değişimi, f değişimi, açıklama), farklı ortam/cihaz.
+  const sonarSc = (c) => {
+    const fk = `fk * ${c.ff}`, lamA = `${c.vA} / (${fk}) * ${c.lf}`, lamB = `${c.vB} / (${fk}) * ${c.lf}`;
+    const fm = (n) => (c.lf === 1000 ? `{=${c.vA}/(fk*${c.ff})*1000:3}` : `{=${c.vA}/(fk*${c.ff})*100:3}`);
+    const unitL = c.lu;
+    const S = (tr, en, de) => ({ tr, en, de });
+    return {
+      vars: {
+        fk: { values: c.fvals }, t: c.tvals,
+        d: `${c.vA} * t * ${c.tf} / 2 * ${c.df}`, lw: lamA, Tus: `1e6 / (${fk})`, la: lamB,
+      },
+      text: c.ctx,
+      parts: [
+        { unit: c.du, decimals: 1, text: c.q0,
+          partial: [{ points: 1, text: T("Sesin gidip dönerken 2d yol aldığını (2d = v·t) yazar.", "Writes that the sound travels a distance 2d there and back (2d = v·t).", "Schreibt, dass der Schall hin und zurück die Strecke 2d zurücklegt (2d = v·t).") }],
+          solution: T(`Ses gidip geri döner: 2d = v·t → d = ${c.vA} · {t} · ${c.tf} / 2 = {d:1} ${c.du}`, `The sound goes there and back: 2d = v·t → d = ${c.vA} · {t} · ${c.tf} / 2 = {d:1} ${c.du}`, `Der Schall läuft hin und zurück: 2d = v·t → d = ${c.vA} · {t} · ${c.tf} / 2 = {d:1} ${c.du}`) },
+        { unit: unitL, decimals: 2, text: c.q1,
+          partial: [{ points: 1, text: T("λ = v / f bağıntısını yazar ve frekansı Hz'e çevirir.", "Writes λ = v / f and converts the frequency to Hz.", "Schreibt λ = v / f und rechnet die Frequenz in Hz um.") }],
+          solution: T(`λ = v / f = ${c.vA} / ({fk} · ${c.ff}) = {lw:2} ${unitL}`, `λ = v / f = ${c.vA} / ({fk} · ${c.ff}) = {lw:2} ${unitL}`, `λ = v / f = ${c.vA} / ({fk} · ${c.ff}) = {lw:2} ${unitL}`) },
+        { decimals: c.ff === 1e6 ? 3 : 0, text: c.q2, solution: T(`T = 1 / f = 1 / ({fk} · ${c.ff}) s = {Tus} μs`, `T = 1 / f = 1 / ({fk} · ${c.ff}) s = {Tus} μs`, `T = 1 / f = 1 / ({fk} · ${c.ff}) s = {Tus} μs`) },
+        { text: c.q3,
+          solution: T(`Frekans aynı kalır, sürat ${c.vA} m/s'den ${c.vB} m/s'ye ${c.vB < c.vA ? "düşer" : "çıkar"}: λ<sub>yeni</sub> = ${c.vB} / ({fk} · ${c.ff}) = {la:2} ${unitL} → ${c.vB < c.vA ? "azalır" : "artar"}.`,
+            `The frequency stays the same and the speed ${c.vB < c.vA ? "drops" : "rises"} from ${c.vA} m/s to ${c.vB} m/s: λ<sub>new</sub> = ${c.vB} / ({fk} · ${c.ff}) = {la:2} ${unitL} → ${c.vB < c.vA ? "decreases" : "increases"}.`,
+            `Die Frequenz bleibt gleich, die Geschwindigkeit ${c.vB < c.vA ? "sinkt" : "steigt"} von ${c.vA} m/s auf ${c.vB} m/s: λ<sub>neu</sub> = ${c.vB} / ({fk} · ${c.ff}) = {la:2} ${unitL} → ${c.vB < c.vA ? "nimmt ab" : "nimmt zu"}.`) },
+        { text: c.q4, solution: T("Frekansı kaynak belirler; ortam değişince frekans değişmez.", "The frequency is set by the source; it does not change when the medium changes.", "Die Frequenz wird von der Quelle bestimmt; sie ändert sich beim Mediumwechsel nicht.") },
+        { text: c.q5,
+          model: T(`Sınırdaki her nokta gelen dalgayla aynı sıklıkta titreşir ve bu titreşimi yeni ortama aktarır; bu yüzden frekans kaynağa bağlıdır, ortam değişince değişmez ({fk} ${c.fu}). Yayılma sürati ise ortamın özelliklerine (esneklik, yoğunluk) bağlıdır: ses ${c.nameAL[0]} ${c.vA} m/s, ${c.nameB.tr} ${c.vB} m/s hızla yayılır. λ = v / f bağıntısında f sabit kaldığından sürat değişince dalga boyu da aynı oranda değişir ({lw:2} ${unitL}'den {la:2} ${unitL}'ye).`,
+            `Each point on the boundary vibrates at the same rate as the incoming wave and passes this vibration on to the new medium; so the frequency depends on the source and does not change with the medium ({fk} ${c.fu}). The speed depends on the properties of the medium (elasticity, density): sound travels at ${c.vA} m/s ${c.nameAL[1]} and ${c.vB} m/s in ${c.nameB.en}. In λ = v / f, f is constant, so when the speed changes the wavelength changes in the same ratio (from {lw:2} ${unitL} to {la:2} ${unitL}).`,
+            `Jeder Punkt der Grenzfläche schwingt im Takt der ankommenden Welle und gibt diese Schwingung an das neue Medium weiter; daher hängt die Frequenz von der Quelle ab und ändert sich beim Mediumwechsel nicht ({fk} ${c.fu}). Die Ausbreitungsgeschwindigkeit hängt von den Eigenschaften des Mediums (Elastizität, Dichte) ab: Schall breitet sich ${c.nameAL[2]} mit ${c.vA} m/s, in ${c.nameB.de} mit ${c.vB} m/s aus. In λ = v / f bleibt f konstant; ändert sich die Geschwindigkeit, ändert sich die Wellenlänge im selben Verhältnis (von {lw:2} ${unitL} auf {la:2} ${unitL}).`) },
+      ],
+      steps: undefined,
+    };
+  };
   // Rezonans yargı kurguları için ortak iskelet: o.v (vars), o.text, o.s1/o.s2/o.s3 = [tr, en, de] önekleri
   const rezSc = (o) => ({
     vars: Object.assign({ s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] }, res: { values: [2, 3] } }, o.v),
@@ -586,30 +619,62 @@
     ],
     scenarios: [
       {}, // 1: araştırma gemisi
-      { // 2: balıkçı teknesi
-        text: T(
-          "Bir balıkçı teknesi, balık sürülerinin bulunduğu deniz derinliğini bulmak için gövdesindeki sonar cihazından düşey aşağı doğru frekansı {fk} kHz olan ses dalgaları gönderiyor. Dalgalar deniz tabanından yansıyıp geri dönüyor ve cihaz yankıyı ses gönderildikten {t} s sonra algılıyor. (Sesin deniz suyundaki sürati 1500 m/s, havadaki sürati 340 m/s'dir.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "To find the depth at which fish shoals lie, a fishing boat sends sound waves of frequency {fk} kHz vertically downwards from the sonar device on its hull. The waves reflect from the sea floor and return, and the device detects the echo {t} s after the sound was sent. (The speed of sound in sea water is 1500 m/s and in air 340 m/s.) Answer the following questions.",
-          "Um die Tiefe zu bestimmen, in der Fischschwärme stehen, sendet ein Fischerboot mit dem Sonargerät am Rumpf Schallwellen der Frequenz {fk} kHz senkrecht nach unten. Die Wellen werden am Meeresboden reflektiert, und das Gerät empfängt das Echo {t} s nach dem Aussenden. (Die Schallgeschwindigkeit beträgt in Meerwasser 1500 m/s und in Luft 340 m/s.) Beantworte die folgenden Fragen."),
-      },
-      { // 3: denizaltı
-        text: T(
-          "Bir denizaltı, altındaki deniz tabanına olan uzaklığı belirlemek için düşey aşağı doğru frekansı {fk} kHz olan ses dalgaları gönderiyor. Dalgalar deniz tabanından yansıyıp geri dönüyor ve sonar yankıyı ses gönderildikten {t} s sonra algılıyor. (Sesin deniz suyundaki sürati 1500 m/s, havadaki sürati 340 m/s'dir.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "To determine its distance from the sea floor below, a submarine sends sound waves of frequency {fk} kHz vertically downwards. The waves reflect from the sea floor and return, and the sonar detects the echo {t} s after the sound was sent. (The speed of sound in sea water is 1500 m/s and in air 340 m/s.) Answer the following questions.",
-          "Um seinen Abstand zum Meeresboden unter sich zu bestimmen, sendet ein U-Boot Schallwellen der Frequenz {fk} kHz senkrecht nach unten. Die Wellen werden am Meeresboden reflektiert, und das Sonar empfängt das Echo {t} s nach dem Aussenden. (Die Schallgeschwindigkeit beträgt in Meerwasser 1500 m/s und in Luft 340 m/s.) Beantworte die folgenden Fragen."),
-      },
-      { // 4: kablo döşeme gemisi
-        text: T(
-          "Denizaltı kablosu döşeyecek bir gemi, rota üzerindeki deniz derinliğini ölçmek için sonar cihazından düşey aşağı doğru frekansı {fk} kHz olan ses dalgaları yolluyor. Dalgalar deniz tabanından yansıyıp geri dönüyor ve cihaz yankıyı ses gönderildikten {t} s sonra algılıyor. (Sesin deniz suyundaki sürati 1500 m/s, havadaki sürati 340 m/s'dir.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A ship about to lay an undersea cable sends sound waves of frequency {fk} kHz vertically downwards from its sonar device to measure the sea depth along the route. The waves reflect from the sea floor and return, and the device detects the echo {t} s after the sound was sent. (The speed of sound in sea water is 1500 m/s and in air 340 m/s.) Answer the following questions.",
-          "Ein Schiff, das ein Seekabel verlegen soll, sendet mit seinem Sonargerät Schallwellen der Frequenz {fk} kHz senkrecht nach unten, um die Wassertiefe entlang der Route zu messen. Die Wellen werden am Meeresboden reflektiert, und das Gerät empfängt das Echo {t} s nach dem Aussenden. (Die Schallgeschwindigkeit beträgt in Meerwasser 1500 m/s und in Luft 340 m/s.) Beantworte die folgenden Fragen."),
-      },
-      { // 5: okul kulübü ROV
-        text: T(
-          "Bir üniversitenin oşinografi kulübü, tekneye bağlı sonar cihazıyla koyun derinliğini ölçüyor: cihaz düşey aşağı doğru frekansı {fk} kHz olan ses dalgaları gönderiyor. Dalgalar deniz tabanından yansıyıp geri dönüyor ve yankı ses gönderildikten {t} s sonra algılanıyor. (Sesin deniz suyundaki sürati 1500 m/s, havadaki sürati 340 m/s'dir.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A university oceanography club measures the depth of a bay with a boat-mounted sonar device that sends sound waves of frequency {fk} kHz vertically downwards. The waves reflect from the sea floor and return, and the echo is detected {t} s after the sound was sent. (The speed of sound in sea water is 1500 m/s and in air 340 m/s.) Answer the following questions.",
-          "Ein Ozeanografie-Club einer Universität misst die Tiefe einer Bucht mit einem am Boot montierten Sonargerät, das Schallwellen der Frequenz {fk} kHz senkrecht nach unten sendet. Die Wellen werden am Meeresboden reflektiert, und das Echo wird {t} s nach dem Aussenden empfangen. (Die Schallgeschwindigkeit beträgt in Meerwasser 1500 m/s und in Luft 340 m/s.) Beantworte die folgenden Fragen."),
-      },
+      sonarSc({ // 2: tıbbi ultrason, doku → hava
+        vA: 1540, vB: 340, ff: 1e6, fu: "MHz", fvals: [2, 3, 5], tf: 1e-6, tu: "μs", tvals: { min: 20, max: 160, step: 10 }, df: 100, du: "cm", lf: 1000, lu: "mm",
+        ctx: T(
+          "Bir radyoloji uzmanı, karaciğerdeki bir kistin derinliğini ölçmek için ultrason probundan dokuya doğru frekansı {fk} MHz olan ses dalgaları gönderiyor. Dalgalar kistin yüzeyinden yansıyıp geri dönüyor ve cihaz yankıyı ses gönderildikten {t} μs sonra algılıyor. (Sesin yumuşak dokudaki sürati 1540 m/s, havadaki sürati 340 m/s'dir.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "To measure the depth of a cyst in the liver, a radiologist sends sound waves of frequency {fk} MHz from an ultrasound probe into the tissue. The waves reflect from the surface of the cyst and return, and the device detects the echo {t} μs after the sound was sent. (The speed of sound in soft tissue is 1540 m/s and in air 340 m/s.) Answer the following questions.",
+          "Um die Tiefe einer Zyste in der Leber zu messen, sendet ein Radiologe mit einem Ultraschallkopf Schallwellen der Frequenz {fk} MHz ins Gewebe. Die Wellen werden an der Zystenoberfläche reflektiert, und das Gerät empfängt das Echo {t} μs nach dem Aussenden. (Die Schallgeschwindigkeit beträgt in Weichgewebe 1540 m/s und in Luft 340 m/s.) Beantworte die folgenden Fragen."),
+        q0: T("Kist probdan kaç cm derindedir?", "How deep, in cm, is the cyst below the probe?", "Wie tief (in cm) liegt die Zyste unter dem Schallkopf?"),
+        q1: T("Ses dalgalarının dokudaki dalga boyu kaç mm'dir?", "What is the wavelength of the sound waves in the tissue, in mm?", "Wie groß ist die Wellenlänge der Schallwellen im Gewebe in mm?"),
+        q2: T("Ses dalgalarının periyodu kaç mikrosaniyedir (μs)?", "What is the period of the sound waves, in microseconds (μs)?", "Wie groß ist die Periodendauer der Schallwellen in Mikrosekunden (μs)?"),
+        q3: T("Aynı ses dalgası dokudan havaya geçseydi dalga boyu nasıl değişirdi?", "If the same sound wave passed from tissue into air, how would its wavelength change?", "Wie würde sich die Wellenlänge ändern, wenn dieselbe Schallwelle vom Gewebe in die Luft überginge?"),
+        q4: T("Aynı ses dalgası dokudan havaya geçseydi frekansı nasıl değişirdi?", "If the same sound wave passed from tissue into air, how would its frequency change?", "Wie würde sich die Frequenz ändern, wenn dieselbe Schallwelle vom Gewebe in die Luft überginge?"),
+        q5: T("Ses dalgası dokudan havaya geçerken frekansının neden değişmediğini, süratinin ve dalga boyunun neden değiştiğini açıklayınız.", "Explain why the frequency of the sound wave does not change when it passes from tissue into air, and why its speed and wavelength change.", "Erkläre, warum sich die Frequenz der Schallwelle beim Übergang vom Gewebe in die Luft nicht ändert und warum sich Geschwindigkeit und Wellenlänge ändern."),
+        nameA: T("dokuda", "tissue", "Gewebe"), nameAL: ["dokuda", "in tissue", "im Gewebe"], nameB: T("havada", "air", "Luft"),
+      }),
+      sonarSc({ // 3: yarasa, hava → su
+        vA: 340, vB: 1500, ff: 1e3, fu: "kHz", fvals: [20, 25, 40, 50], tf: 1e-3, tu: "ms", tvals: { min: 4, max: 60, step: 2 }, df: 100, du: "cm", lf: 100, lu: "cm", exp: true,
+        ctx: T(
+          "Bir yarasa, karanlıkta önündeki duvara olan uzaklığını bulmak için frekansı {fk} kHz olan ultrases dalgaları gönderiyor. Dalgalar duvardan yansıyıp geri dönüyor ve yarasa yankıyı ses gönderildikten {t} ms sonra algılıyor. (Sesin havadaki sürati 340 m/s, sudaki sürati 1500 m/s'dir.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "To find its distance to the wall ahead in the dark, a bat sends ultrasound waves of frequency {fk} kHz. The waves reflect from the wall and return, and the bat detects the echo {t} ms after the sound was sent. (The speed of sound in air is 340 m/s and in water 1500 m/s.) Answer the following questions.",
+          "Um im Dunkeln den Abstand zur Wand vor sich zu bestimmen, sendet eine Fledermaus Ultraschallwellen der Frequenz {fk} kHz aus. Die Wellen werden an der Wand reflektiert, und die Fledermaus nimmt das Echo {t} ms nach dem Aussenden wahr. (Die Schallgeschwindigkeit beträgt in Luft 340 m/s und in Wasser 1500 m/s.) Beantworte die folgenden Fragen."),
+        q0: T("Duvar yarasadan kaç cm uzaktadır?", "How far, in cm, is the wall from the bat?", "Wie weit (in cm) ist die Wand von der Fledermaus entfernt?"),
+        q1: T("Ultrases dalgalarının havadaki dalga boyu kaç cm'dir?", "What is the wavelength of the ultrasound waves in air, in cm?", "Wie groß ist die Wellenlänge der Ultraschallwellen in Luft in cm?"),
+        q2: T("Ultrases dalgalarının periyodu kaç mikrosaniyedir (μs)?", "What is the period of the ultrasound waves, in microseconds (μs)?", "Wie groß ist die Periodendauer der Ultraschallwellen in Mikrosekunden (μs)?"),
+        q3: T("Aynı ses dalgası havadan suya geçseydi dalga boyu nasıl değişirdi?", "If the same sound wave passed from air into water, how would its wavelength change?", "Wie würde sich die Wellenlänge ändern, wenn dieselbe Schallwelle von der Luft ins Wasser überginge?"),
+        q4: T("Aynı ses dalgası havadan suya geçseydi frekansı nasıl değişirdi?", "If the same sound wave passed from air into water, how would its frequency change?", "Wie würde sich die Frequenz ändern, wenn dieselbe Schallwelle von der Luft ins Wasser überginge?"),
+        q5: T("Ses dalgası havadan suya geçerken frekansının neden değişmediğini, süratinin ve dalga boyunun neden değiştiğini açıklayınız.", "Explain why the frequency of the sound wave does not change when it passes from air into water, and why its speed and wavelength change.", "Erkläre, warum sich die Frequenz der Schallwelle beim Übergang von der Luft ins Wasser nicht ändert und warum sich Geschwindigkeit und Wellenlänge ändern."),
+        nameA: T("havada", "air", "Luft"), nameAL: ["havada", "in air", "in Luft"], nameB: T("suda", "water", "Wasser"),
+      }),
+      sonarSc({ // 4: çelikte ultrasonik kusur taraması, çelik → su
+        vA: 5000, vB: 1500, ff: 1e6, fu: "MHz", fvals: [2, 2.5, 4, 5], tf: 1e-6, tu: "μs", tvals: { min: 10, max: 120, step: 10 }, df: 100, du: "cm", lf: 1000, lu: "mm",
+        ctx: T(
+          "Bir demiryolu bakım ekibi, bir rayın içindeki çatlağın derinliğini bulmak için ultrasonik probdan çeliğe doğru frekansı {fk} MHz olan ses dalgaları gönderiyor. Dalgalar çatlaktan yansıyıp geri dönüyor ve cihaz yankıyı ses gönderildikten {t} μs sonra algılıyor. (Sesin çelikteki sürati 5000 m/s, sudaki sürati 1500 m/s'dir.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "To find the depth of a crack inside a rail, a railway maintenance crew sends sound waves of frequency {fk} MHz from an ultrasonic probe into the steel. The waves reflect from the crack and return, and the device detects the echo {t} μs after the sound was sent. (The speed of sound in steel is 5000 m/s and in water 1500 m/s.) Answer the following questions.",
+          "Um die Tiefe eines Risses im Inneren einer Schiene zu finden, sendet ein Instandhaltungstrupp mit einem Ultraschallkopf Schallwellen der Frequenz {fk} MHz in den Stahl. Die Wellen werden am Riss reflektiert, und das Gerät empfängt das Echo {t} μs nach dem Aussenden. (Die Schallgeschwindigkeit beträgt in Stahl 5000 m/s und in Wasser 1500 m/s.) Beantworte die folgenden Fragen."),
+        q0: T("Çatlak raydaki prob yüzeyinden kaç cm derindedir?", "How deep, in cm, is the crack below the probe surface?", "Wie tief (in cm) liegt der Riss unter der Sondenfläche?"),
+        q1: T("Ses dalgalarının çelikteki dalga boyu kaç mm'dir?", "What is the wavelength of the sound waves in the steel, in mm?", "Wie groß ist die Wellenlänge der Schallwellen im Stahl in mm?"),
+        q2: T("Ses dalgalarının periyodu kaç mikrosaniyedir (μs)?", "What is the period of the sound waves, in microseconds (μs)?", "Wie groß ist die Periodendauer der Schallwellen in Mikrosekunden (μs)?"),
+        q3: T("Aynı ses dalgası çelikten suya geçseydi dalga boyu nasıl değişirdi?", "If the same sound wave passed from steel into water, how would its wavelength change?", "Wie würde sich die Wellenlänge ändern, wenn dieselbe Schallwelle vom Stahl ins Wasser überginge?"),
+        q4: T("Aynı ses dalgası çelikten suya geçseydi frekansı nasıl değişirdi?", "If the same sound wave passed from steel into water, how would its frequency change?", "Wie würde sich die Frequenz ändern, wenn dieselbe Schallwelle vom Stahl ins Wasser überginge?"),
+        q5: T("Ses dalgası çelikten suya geçerken frekansının neden değişmediğini, süratinin ve dalga boyunun neden değiştiğini açıklayınız.", "Explain why the frequency of the sound wave does not change when it passes from steel into water, and why its speed and wavelength change.", "Erkläre, warum sich die Frequenz der Schallwelle beim Übergang vom Stahl ins Wasser nicht ändert und warum sich Geschwindigkeit und Wellenlänge ändern."),
+        nameA: T("çelikte", "steel", "Stahl"), nameAL: ["çelikte", "in steel", "im Stahl"], nameB: T("suda", "water", "Wasser"),
+      }),
+      sonarSc({ // 5: buzul kalınlığı, buz → hava
+        vA: 3200, vB: 340, ff: 1e3, fu: "kHz", fvals: [20, 25, 40, 50], tf: 1e-3, tu: "ms", tvals: { min: 5, max: 90, step: 5 }, df: 1, du: "m", lf: 100, lu: "cm",
+        ctx: T(
+          "Bir glasiyolog, bir buzulun kalınlığını ölçmek için buz yüzeyine yerleştirdiği vericiden buza doğru frekansı {fk} kHz olan ses dalgaları gönderiyor. Dalgalar buzulun altındaki kayadan yansıyıp geri dönüyor ve alıcı yankıyı ses gönderildikten {t} ms sonra algılıyor. (Sesin buzdaki sürati 3200 m/s, havadaki sürati 340 m/s'dir.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "To measure the thickness of a glacier, a glaciologist sends sound waves of frequency {fk} kHz into the ice from a transmitter placed on the ice surface. The waves reflect from the rock beneath the glacier and return, and the receiver detects the echo {t} ms after the sound was sent. (The speed of sound in ice is 3200 m/s and in air 340 m/s.) Answer the following questions.",
+          "Um die Dicke eines Gletschers zu messen, sendet ein Glaziologe von einem auf der Eisoberfläche stehenden Sender Schallwellen der Frequenz {fk} kHz ins Eis. Die Wellen werden am Fels unter dem Gletscher reflektiert, und der Empfänger registriert das Echo {t} ms nach dem Aussenden. (Die Schallgeschwindigkeit beträgt in Eis 3200 m/s und in Luft 340 m/s.) Beantworte die folgenden Fragen."),
+        q0: T("Buzulun kalınlığı kaç m'dir?", "How thick, in m, is the glacier?", "Wie dick (in m) ist der Gletscher?"),
+        q1: T("Ses dalgalarının buzdaki dalga boyu kaç cm'dir?", "What is the wavelength of the sound waves in the ice, in cm?", "Wie groß ist die Wellenlänge der Schallwellen im Eis in cm?"),
+        q2: T("Ses dalgalarının periyodu kaç mikrosaniyedir (μs)?", "What is the period of the sound waves, in microseconds (μs)?", "Wie groß ist die Periodendauer der Schallwellen in Mikrosekunden (μs)?"),
+        q3: T("Aynı ses dalgası buzdan havaya geçseydi dalga boyu nasıl değişirdi?", "If the same sound wave passed from ice into air, how would its wavelength change?", "Wie würde sich die Wellenlänge ändern, wenn dieselbe Schallwelle vom Eis in die Luft überginge?"),
+        q4: T("Aynı ses dalgası buzdan havaya geçseydi frekansı nasıl değişirdi?", "If the same sound wave passed from ice into air, how would its frequency change?", "Wie würde sich die Frequenz ändern, wenn dieselbe Schallwelle vom Eis in die Luft überginge?"),
+        q5: T("Ses dalgası buzdan havaya geçerken frekansının neden değişmediğini, süratinin ve dalga boyunun neden değiştiğini açıklayınız.", "Explain why the frequency of the sound wave does not change when it passes from ice into air, and why its speed and wavelength change.", "Erkläre, warum sich die Frequenz der Schallwelle beim Übergang vom Eis in die Luft nicht ändert und warum sich Geschwindigkeit und Wellenlänge ändern."),
+        nameA: T("buzda", "ice", "Eis"), nameAL: ["buzda", "in ice", "im Eis"], nameB: T("havada", "air", "Luft"),
+      }),
     ],
   });
 

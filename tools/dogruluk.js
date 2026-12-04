@@ -1153,11 +1153,16 @@ const SOLVERS = {
       return { K: lam(s.FK, s.mK, s.fK), L: lam(s.FL, s.mL, s.fL), M: lam(s.FM, s.mM, s.fM) };
     },
   },
-  "yazili-dalga-sonar-derinlik": { parts: {
-    0: (s) => (1500 * s.t) / 2,
-    1: (s) => (1500 / (s.fk * 1000)) * 100,
-    2: (s) => 1e6 / (s.fk * 1000),
-  } },
+  "yazili-dalga-sonar-derinlik": { parts: (() => {
+    // kurgu: [v ortam A m/s, f çarpanı Hz, t çarpanı s, d çarpanı (m→birim), λ çarpanı (m→birim)]
+    const K = { 1: [1500, 1e3, 1, 1, 100], 2: [1540, 1e6, 1e-6, 100, 1000], 3: [340, 1e3, 1e-3, 100, 100], 4: [5000, 1e6, 1e-6, 100, 1000], 5: [3200, 1e3, 1e-3, 1, 100] };
+    const g = (s) => K[s.kurgu || 1];
+    return {
+      0: (s) => { const [v, , tf, df] = g(s); return (v * s.t * tf / 2) * df; },
+      1: (s) => { const [v, ff, , , lf] = g(s); return (v / (s.fk * ff)) * lf; },
+      2: (s) => 1e6 / (s.fk * g(s)[1]),
+    };
+  })() },
   "fiz11-cembersel-iki-cisim-ic-ip": (s) => {
     const w = (2 * 3) / s.Tp, Tout = s.m2 * w * w * s.r2;
     return Tout + s.m1 * w * w * s.r1;
