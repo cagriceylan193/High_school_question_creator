@@ -948,6 +948,69 @@ QB.add({
     en: "A box weighing {F} N rests on the floor on a face with an area of {A} m². What pressure does it exert on the floor in pascals?",
     de: "Eine Kiste mit der Gewichtskraft {F} N steht mit einer Fläche von {A} m² auf dem Boden. Welchen Druck übt sie in Pascal auf den Boden aus?",
   },
+  scenarios: [
+    {}, // 1: kutu
+    { // 2: dört ayaklı masa; toplam temas alanı 4 ayak
+      vars: { m: { values: [16, 20, 24, 30, 40] }, a: { values: [2, 4, 5] }, P: "m * 25 / (a * a)", d1: "m * 100 / (a * a)", d2: "m * 25 / a", d3: "m * 10 / (a * a)", d4: "m * 250 / (a * a)", d5: "m * 25 / (a * a) / 4" },
+      where: ["abs(P * 4 - round(P * 4)) < 0.000001", "m * 25 / (a * a) <= 400", ...["P", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(100 * (${x})) != round(100 * (${y}))`))],
+      answer: "P", decimals: 2, unit: "kPa", distractors: ["d1", "d2", "d3", "d4", "d5"],
+      text: {
+        tr: "Kütlesi {m} kg olan dört ayaklı bir masa, her biri kenarı {a} cm olan kare kesitli dört ayağı üzerinde yatay zeminde duruyor. Masanın zemine uyguladığı basınç kaç kPa'dır? (g = 10 m/s²)",
+        en: "A table of mass {m} kg stands on level ground on four legs, each with a square cross-section of side {a} cm. What pressure does the table exert on the ground, in kPa? (g = 10 m/s²)",
+        de: "Ein Tisch der Masse {m} kg steht auf vier Beinen mit quadratischem Querschnitt der Seitenlänge {a} cm auf waagerechtem Boden. Welchen Druck übt der Tisch auf den Boden aus, in kPa? (g = 10 m/s²)",
+      },
+      steps: {
+        tr: ["Zemine temas alanı dört ayağın toplamıdır: A = 4 · {a}² = {=4*a*a} cm² = {=4*a*a/10000:4} m². Ağırlık F = m g = {m} · 10 = {=m*10} N.", "P = F / A = {=m*10} / {=4*a*a/10000:4} = {=m*10/(4*a*a/10000):0} Pa = {P:2} kPa. (Sık hatalar: tek ayağın alanını almak, cm²'yi m²'ye çevirmemek.)"],
+        en: ["The contact area is that of all four legs: A = 4 · {a}² = {=4*a*a} cm² = {=4*a*a/10000:4} m². Weight F = m g = {m} · 10 = {=m*10} N.", "p = F / A = {=m*10} / {=4*a*a/10000:4} = {=m*10/(4*a*a/10000):0} Pa = {P:2} kPa. (Common mistakes: using one leg's area, not converting cm² to m².)"],
+        de: ["Die Kontaktfläche ist die aller vier Beine: A = 4 · {a}² = {=4*a*a} cm² = {=4*a*a/10000:4} m². Gewicht F = m g = {m} · 10 = {=m*10} N.", "p = F / A = {=m*10} / {=4*a*a/10000:4} = {=m*10/(4*a*a/10000):0} Pa = {P:2} kPa. (Häufige Fehler: nur ein Bein rechnen, cm² nicht in m² umrechnen.)"],
+      },
+    },
+    { // 3: zemin dayanımı; gereken en küçük taban alanı
+      vars: { F: { values: [20, 30, 40, 50, 60] }, Pm: { values: [50, 80, 100, 120, 150] }, A: "F / Pm", d1: "Pm / F", d2: "F * Pm", d3: "F / (2 * Pm)", d4: "F / Pm * 10", d5: "F / Pm / 10" },
+      where: ["A >= 0.2", "A <= 1", "abs(A * 100 - round(A * 100)) < 0.000001", ...["A", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(100 * (${x})) != round(100 * (${y}))`))],
+      answer: "A", decimals: 2, unit: "m²", distractors: ["d1", "d2", "d3", "d4", "d5"],
+      text: {
+        tr: "Ağırlığı {F} kN olan bir makine, çökmeden en çok {Pm} kPa basınca dayanabilen bir zemine yerleştirilecektir. Makinenin zemine oturacak taban alanı en az kaç m² olmalıdır?",
+        en: "A machine weighing {F} kN is to be placed on ground that can bear at most {Pm} kPa without giving way. What is the smallest base area, in m², with which the machine may rest on the ground?",
+        de: "Eine Maschine mit einer Gewichtskraft von {F} kN soll auf einem Boden aufgestellt werden, der höchstens {Pm} kPa trägt, ohne nachzugeben. Welche Auflagefläche in m² muss die Maschine mindestens haben?",
+      },
+      steps: {
+        tr: ["Basınç P = F / A olduğundan zeminin dayanabileceği en büyük basınçta A en küçük olur: A<sub>min</sub> = F / P<sub>maks</sub>.", "A<sub>min</sub> = {=F*1000:0} N / {=Pm*1000:0} Pa = {A:2} m². (Sık hatalar: kN ile kPa'yı birlikte kullanıp 1000 çarpanını karıştırmak, oranı ters yazmak.)"],
+        en: ["Since p = F / A, at the largest pressure the ground can bear the area is smallest: A<sub>min</sub> = F / p<sub>max</sub>.", "A<sub>min</sub> = {=F*1000:0} N / {=Pm*1000:0} Pa = {A:2} m². (Common mistakes: mixing the factor 1000 between kN and kPa, inverting the ratio.)"],
+        de: ["Wegen p = F / A ist die Fläche beim größten tragbaren Druck am kleinsten: A<sub>min</sub> = F / p<sub>max</sub>.", "A<sub>min</sub> = {=F*1000:0} N / {=Pm*1000:0} Pa = {A:2} m². (Häufige Fehler: den Faktor 1000 zwischen kN und kPa verwechseln, das Verhältnis umkehren.)"],
+      },
+    },
+    { // 4: topuklu ayakkabı; tek topuk
+      vars: { m: { values: [45, 50, 55, 60, 65] }, a: { values: [2, 4, 5] }, P: "m * 100 / a", d1: "m * 10 / a", d2: "m * 100 / (2 * a)", d3: "m * 100 / (a + 2)", d4: "m / a", d5: "m * 1000 / a" },
+      where: ["abs(P * 2 - round(P * 2)) < 0.000001", ...["P", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(100 * (${x})) != round(100 * (${y}))`))],
+      answer: "P", decimals: 1, unit: "kPa", distractors: ["d1", "d2", "d3", "d4", "d5"],
+      text: {
+        tr: "Kütlesi {m} kg olan bir kişi, tek ayağının topuğu üzerinde kısa bir an dengede duruyor; topuğun zemine temas eden alanı {a} cm²'dir. Kişinin zemine bu sırada uyguladığı basınç kaç kPa'dır? (g = 10 m/s²)",
+        en: "A person of mass {m} kg balances for a moment on the heel of one foot; the area of the heel touching the floor is {a} cm². What pressure does the person exert on the floor at that moment, in kPa? (g = 10 m/s²)",
+        de: "Eine Person der Masse {m} kg balanciert kurz auf dem Absatz eines Fußes; die Auflagefläche des Absatzes beträgt {a} cm². Welchen Druck übt die Person in diesem Moment auf den Boden aus, in kPa? (g = 10 m/s²)",
+      },
+      steps: {
+        tr: ["Tüm ağırlık tek topuğa biner: F = m g = {m} · 10 = {=m*10} N; A = {a} cm² = {=a/10000:4} m².", "P = F / A = {=m*10} / {=a/10000:4} = {=m*10/(a/10000):0} Pa = {P:1} kPa. (Sık hatalar: cm²'yi m²'ye çevirmemek, ağırlığı iki ayağa bölmek.)"],
+        en: ["The whole weight acts on a single heel: F = m g = {m} · 10 = {=m*10} N; A = {a} cm² = {=a/10000:4} m².", "p = F / A = {=m*10} / {=a/10000:4} = {=m*10/(a/10000):0} Pa = {P:1} kPa. (Common mistakes: not converting cm² to m², dividing the weight between two feet.)"],
+        de: ["Das ganze Gewicht lastet auf einem Absatz: F = m g = {m} · 10 = {=m*10} N; A = {a} cm² = {=a/10000:4} m².", "p = F / A = {=m*10} / {=a/10000:4} = {=m*10/(a/10000):0} Pa = {P:1} kPa. (Häufige Fehler: cm² nicht in m² umrechnen, das Gewicht auf zwei Füße verteilen.)"],
+      },
+    },
+    { // 5: yatık/dik konum; boşaltılan sandığın basınç oranı
+      vars: { A1: { values: [1200, 1500, 2000, 2400] }, A2: { values: [300, 400, 500, 600, 800] }, q: { values: [1, 2, 3, 4] }, R: "q / 4 * A1 / A2", d1: "A1 / A2", d2: "q / 4", d3: "A2 / A1 * 4 / q", d4: "q / 4 * A2 / A1", d5: "q * A1 / A2" },
+      where: ["A1 > A2", "R <= 6", "abs(R * 100 - round(R * 100)) < 0.000001", ...["R", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(100 * (${x})) != round(100 * (${y}))`))],
+      answer: "R", decimals: 2, unit: "", distractors: ["d1", "d2", "d3", "d4", "d5"],
+      text: {
+        tr: "Bir sandık, taban alanı {A1} cm² olan geniş yüzü üzerinde yerde duruyor. İçindeki malzemenin bir kısmı boşaltılınca sandığın ağırlığı ilk ağırlığın {q}/4'üne düşüyor ve sandık, alanı {A2} cm² olan dar yan yüzü üzerine yatırılıyor. Sandığın zemine uyguladığı yeni basıncın ilk basınca oranı kaçtır?",
+        en: "A crate stands on its wide face of area {A1} cm². After part of the contents is removed its weight falls to {q}/4 of the original, and the crate is tipped onto its narrow side face of area {A2} cm². What is the ratio of the new pressure on the floor to the original pressure?",
+        de: "Eine Kiste steht auf ihrer breiten Fläche von {A1} cm². Nachdem ein Teil des Inhalts entfernt wurde, sinkt ihr Gewicht auf {q}/4 des ursprünglichen, und die Kiste wird auf ihre schmale Seitenfläche von {A2} cm² gekippt. Wie groß ist das Verhältnis des neuen Drucks auf den Boden zum ursprünglichen Druck?",
+      },
+      steps: {
+        tr: ["İlk basınç P<sub>1</sub> = G / {A1}. Yeni ağırlık G' = ({q}/4) G ve yeni alan {A2} cm²: P<sub>2</sub> = ({q}/4) G / {A2}.", "Oran P<sub>2</sub> / P<sub>1</sub> = ({q}/4) · {A1} / {A2} = {R:2}. (Sık hatalar: alan oranını ters yazmak, ağırlık değişimini unutmak.)"],
+        en: ["Initial pressure p<sub>1</sub> = W / {A1}. New weight W' = ({q}/4) W and new area {A2} cm²: p<sub>2</sub> = ({q}/4) W / {A2}.", "Ratio p<sub>2</sub> / p<sub>1</sub> = ({q}/4) · {A1} / {A2} = {R:2}. (Common mistakes: inverting the area ratio, forgetting the change in weight.)"],
+        de: ["Anfangsdruck p<sub>1</sub> = G / {A1}. Neues Gewicht G' = ({q}/4) G, neue Fläche {A2} cm²: p<sub>2</sub> = ({q}/4) G / {A2}.", "Verhältnis p<sub>2</sub> / p<sub>1</sub> = ({q}/4) · {A1} / {A2} = {R:2}. (Häufige Fehler: das Flächenverhältnis umkehren, die Gewichtsänderung vergessen.)"],
+      },
+    },
+  ],
 });
 
 QB.add({
@@ -967,6 +1030,69 @@ QB.add({
     en: "What pressure in kPa does the water exert at a depth of {h} m below the surface of a pool? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
     de: "Welchen Druck in kPa erzeugt das Wasser in einem Becken in {h} m Tiefe unter der Oberfläche? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)",
   },
+  scenarios: [
+    {}, // 1: havuz
+    { // 2: ölçülen basınçtan sıvının özkütlesi
+      vars: { h: { values: [4, 5, 8, 10] }, rho: { values: [800, 900, 1000, 1200, 1360] }, P: "rho * 10 * h / 1000", d1: "P * 1000 / h", d2: "P * 10 / h", d3: "P * 100 / h / 2", d4: "P * 200 / h", d5: "P * 100 / h + 100" },
+      where: ["abs(P * 4 - round(P * 4)) < 0.000001", ...["rho", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(10 * (${x})) != round(10 * (${y}))`))],
+      answer: "rho", decimals: 0, unit: "kg/m³", distractors: ["d1", "d2", "d3", "d5", "d4"],
+      text: {
+        tr: "Bir kimya laboratuvarında açık bir kaptaki bilinmeyen bir sıvının yüzeyinden {h} m aşağıya indirilen basınç sensörü {P} kPa değerini veriyor (açık hava basıncı hariç). Sıvının özkütlesi kaç kg/m³'tür? (g = 10 m/s²)",
+        en: "In a chemistry lab a pressure sensor lowered {h} m below the surface of an unknown liquid in an open vessel reads {P} kPa (not counting atmospheric pressure). What is the density of the liquid, in kg/m³? (g = 10 m/s²)",
+        de: "In einem Chemielabor zeigt ein Drucksensor, der {h} m unter die Oberfläche einer unbekannten Flüssigkeit in einem offenen Gefäß abgesenkt wurde, {P} kPa an (ohne Luftdruck). Wie groß ist die Dichte der Flüssigkeit, in kg/m³? (g = 10 m/s²)",
+      },
+      steps: {
+        tr: ["Sıvı basıncı P = ρ g h olduğundan ρ = P / (g h).", "ρ = {=P*1000:0} Pa / (10 · {h} m) = {rho:0} kg/m³. (Sık hatalar: kPa'yı Pa'a çevirmemek, g'yi unutmak.)"],
+        en: ["Liquid pressure is p = ρ g h, so ρ = p / (g h).", "ρ = {=P*1000:0} Pa / (10 · {h} m) = {rho:0} kg/m³. (Common mistakes: not converting kPa to Pa, forgetting g.)"],
+        de: ["Der Flüssigkeitsdruck ist p = ρ g h, also ρ = p / (g h).", "ρ = {=P*1000:0} Pa / (10 · {h} m) = {rho:0} kg/m³. (Häufige Fehler: kPa nicht in Pa umrechnen, g vergessen.)"],
+      },
+    },
+    { // 3: dalış saati; en büyük derinlik (atmosfer basıncı dahil)
+      vars: { Pt: { values: [200, 300, 400, 500, 600] }, h: "(Pt - 100) / 10", d1: "Pt / 10", d2: "(Pt + 100) / 10", d3: "Pt - 100", d4: "(Pt - 100) / 100", d5: "(Pt - 100) / 20" },
+      where: [...["h", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(100 * (${x})) != round(100 * (${y}))`))],
+      answer: "h", decimals: 0, unit: "m", distractors: ["d1", "d2", "d3", "d5", "d4"],
+      text: {
+        tr: "Bir dalış saati, üzerine etki eden toplam basınç {Pt} kPa'ı aşmayana kadar çalışacak şekilde tasarlanmıştır. Yüzeydeki açık hava basıncı 100 kPa olduğuna göre saat tatlı su gölünde en çok kaç m derinliğe kadar kullanılabilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
+        en: "A diving watch is designed to work as long as the total pressure on it does not exceed {Pt} kPa. With atmospheric pressure of 100 kPa at the surface, down to what depth in a freshwater lake can it be used, in m? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
+        de: "Eine Taucheruhr ist so ausgelegt, dass sie funktioniert, solange der Gesamtdruck auf sie {Pt} kPa nicht übersteigt. Bei einem Luftdruck von 100 kPa an der Oberfläche: Bis zu welcher Tiefe in einem Süßwassersee kann sie höchstens benutzt werden, in m? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)",
+      },
+      steps: {
+        tr: ["Toplam basınç P = P<sub>0</sub> + ρ g h; sıvının payı P − P<sub>0</sub> = {Pt} − 100 = {=Pt-100} kPa.", "h = (P − P<sub>0</sub>) / (ρ g) = {=(Pt-100)*1000:0} / (1000 · 10) = {h:0} m. (Sık hatalar: atmosfer basıncını çıkarmamak ({=Pt/10:0} m), ayrıca eklemek.)"],
+        en: ["Total pressure p = p<sub>0</sub> + ρ g h; the liquid's share is p − p<sub>0</sub> = {Pt} − 100 = {=Pt-100} kPa.", "h = (p − p<sub>0</sub>) / (ρ g) = {=(Pt-100)*1000:0} / (1000 · 10) = {h:0} m. (Common mistakes: not subtracting atmospheric pressure ({=Pt/10:0} m), or adding it.)"],
+        de: ["Gesamtdruck p = p<sub>0</sub> + ρ g h; der Flüssigkeitsanteil ist p − p<sub>0</sub> = {Pt} − 100 = {=Pt-100} kPa.", "h = (p − p<sub>0</sub>) / (ρ g) = {=(Pt-100)*1000:0} / (1000 · 10) = {h:0} m. (Häufige Fehler: den Luftdruck nicht abziehen ({=Pt/10:0} m) oder addieren.)"],
+      },
+    },
+    { // 4: yağ + su katmanlı kap; tabandaki sıvı basıncı
+      vars: { h1: { values: [0.2, 0.3, 0.4, 0.5] }, h2: { values: [0.3, 0.4, 0.5, 0.6] }, r1: { values: [800, 900] }, P: "(r1 * h1 + 1000 * h2) * 10 / 1000", d1: "r1 * h1 * 10 / 1000", d2: "1000 * (h1 + h2) * 10 / 1000", d3: "(r1 * h1 + 1000 * h2) / 1000", d4: "(r1 * h2 + 1000 * h1) * 10 / 1000", d5: "(h1 + h2) * 10 / 2" },
+      where: ["abs(P * 100 - round(P * 100)) < 0.000001", ...["P", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(100 * (${x})) != round(100 * (${y}))`))],
+      answer: "P", decimals: 2, unit: "kPa", distractors: ["d1", "d2", "d3", "d4", "d5"],
+      text: {
+        tr: "Açık bir kapta altta {h2} m yüksekliğinde su, onun üstünde suyla karışmayan {h1} m yüksekliğinde özkütlesi {r1} kg/m³ olan bir yağ tabakası bulunuyor. Kabın tabanında sıvıların oluşturduğu basınç kaç kPa'dır? (açık hava basıncı hariç; d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
+        en: "An open vessel holds a {h2} m layer of water with, on top of it, an immiscible {h1} m layer of oil of density {r1} kg/m³. What pressure do the liquids exert on the bottom of the vessel, in kPa? (not counting atmospheric pressure; ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
+        de: "Ein offenes Gefäß enthält unten eine {h2} m hohe Wasserschicht und darüber eine nicht mischbare, {h1} m hohe Ölschicht der Dichte {r1} kg/m³. Welchen Druck üben die Flüssigkeiten auf den Gefäßboden aus, in kPa? (ohne Luftdruck; ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)",
+      },
+      steps: {
+        tr: ["Her tabakanın basıncı ayrı hesaplanıp toplanır: P<sub>yağ</sub> = {r1} · 10 · {h1} = {=r1*10*h1:0} Pa, P<sub>su</sub> = 1000 · 10 · {h2} = {=1000*10*h2:0} Pa.", "P = {=r1*10*h1:0} + {=1000*10*h2:0} = {=(r1*h1+1000*h2)*10:0} Pa = {P:2} kPa. (Sık hatalar: tüm yüksekliği su sanmak ({=10*(h1+h2):2} kPa), tabakaların yüksekliklerini birbirine karıştırmak.)"],
+        en: ["Compute each layer's pressure separately and add: p<sub>oil</sub> = {r1} · 10 · {h1} = {=r1*10*h1:0} Pa, p<sub>water</sub> = 1000 · 10 · {h2} = {=1000*10*h2:0} Pa.", "p = {=r1*10*h1:0} + {=1000*10*h2:0} = {=(r1*h1+1000*h2)*10:0} Pa = {P:2} kPa. (Common mistakes: treating the whole height as water ({=10*(h1+h2):2} kPa), mixing up the layer heights.)"],
+        de: ["Der Druck jeder Schicht wird einzeln berechnet und addiert: p<sub>Öl</sub> = {r1} · 10 · {h1} = {=r1*10*h1:0} Pa, p<sub>Wasser</sub> = 1000 · 10 · {h2} = {=1000*10*h2:0} Pa.", "p = {=r1*10*h1:0} + {=1000*10*h2:0} = {=(r1*h1+1000*h2)*10:0} Pa = {P:2} kPa. (Häufige Fehler: die ganze Höhe als Wasser rechnen ({=10*(h1+h2):2} kPa), die Schichthöhen vertauschen.)"],
+      },
+    },
+    { // 5: tabanda eşit basınç için sıvı yüksekliği
+      vars: { hs: { values: [10, 20, 40] }, rY: { values: [500, 800, 1250, 2000] }, hY: "hs * 1000 / rY", d1: "hs", d2: "hs * rY / 1000", d3: "hs * 1000 / (rY * 10)", d4: "hs * 1000 / rY * 2", d5: "hs * 1000 / (rY + 1000)" },
+      where: ["abs(hY * 10 - round(hY * 10)) < 0.000001", ...["hY", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(100 * (${x})) != round(100 * (${y}))`))],
+      answer: "hY", decimals: 1, unit: "cm", distractors: ["d1", "d2", "d3", "d4", "d5"],
+      text: {
+        tr: "Biri {hs} cm yüksekliğinde su, diğeri özkütlesi {rY} kg/m³ olan Y sıvısı ile dolu, tabanları aynı yatay düzlemde duran iki açık kap vardır. Kapların tabanlarındaki sıvı basınçlarının eşit olması için Y sıvısı kaç cm yüksekliğinde olmalıdır? (d<sub>su</sub> = 1000 kg/m³)",
+        en: "Two open vessels stand with their bottoms on the same horizontal plane: one holds water {hs} cm deep, the other a liquid Y of density {rY} kg/m³. How deep must liquid Y be for the liquid pressures at the two bottoms to be equal, in cm? (ρ<sub>water</sub> = 1000 kg/m³)",
+        de: "Zwei offene Gefäße stehen mit den Böden auf derselben waagerechten Ebene: das eine enthält Wasser {hs} cm hoch, das andere eine Flüssigkeit Y der Dichte {rY} kg/m³. Wie hoch muss Y stehen, damit die Flüssigkeitsdrücke an den Böden gleich sind, in cm? (ρ<sub>Wasser</sub> = 1000 kg/m³)",
+      },
+      steps: {
+        tr: ["Tabandaki basınçlar eşit: 1000 · g · {hs} = {rY} · g · h<sub>Y</sub>; g sadeleşir.", "h<sub>Y</sub> = 1000 · {hs} / {rY} = {hY:1} cm. (Sık hatalar: oranı ters yazmak, kap şeklinin etkili olduğunu sanmak.)"],
+        en: ["The bottom pressures are equal: 1000 · g · {hs} = {rY} · g · h<sub>Y</sub>; g cancels.", "h<sub>Y</sub> = 1000 · {hs} / {rY} = {hY:1} cm. (Common mistakes: inverting the ratio, thinking the vessel shape matters.)"],
+        de: ["Die Bodendrücke sind gleich: 1000 · g · {hs} = {rY} · g · h<sub>Y</sub>; g kürzt sich.", "h<sub>Y</sub> = 1000 · {hs} / {rY} = {hY:1} cm. (Häufige Fehler: das Verhältnis umkehren, glauben, die Gefäßform spiele eine Rolle.)"],
+      },
+    },
+  ],
 });
 
 // --- Elektrik --------------------------------------------------------------------
@@ -981,15 +1107,121 @@ QB.add({
     R: { min: 2, max: 20 },
     I: { values: [0.5, 1, 1.5, 2, 2.5, 3] },
   },
+  where: "!(R == 2 and I == 1)",
   answer: "I * R",
   decimals: 1,
   unit: "V",
-  distractors: ["R / I", "I + R", "2 * I * R", "I * R / 2"],
+  distractors: ["R / I", "I + R", "2 * I * R", "I * R / 2", "I * (R - 1)", "I * (R + 2)", "I * R - 1", "I * R + R"],
   text: {
     tr: "Direnci {R} Ω olan bir iletkenden {I} A akım geçiyor. İletkenin uçları arasındaki potansiyel farkı kaç V'tur?",
     en: "A current of {I} A flows through a conductor with a resistance of {R} Ω. What is the potential difference across it in volts?",
     de: "Durch einen Leiter mit dem Widerstand {R} Ω fließt ein Strom von {I} A. Wie groß ist die Spannung zwischen seinen Enden in Volt?",
   },
+  // Kurgular: Ohm yasası (V = I · R), farklı bağlam ve bilinmeyen.
+  scenarios: [
+    {}, // 1: iletken (ana şablon)
+    { // 2: el feneri, seri piller, bilinmeyen akım
+      vars: { n: { values: [2, 3, 4] }, R: { values: [3, 4, 5, 6, 10, 12, 15] }, E: "1.5 * n" },
+      where: ["(150 * n) % R == 0", "R != 1.5 * n"],
+      answer: "E / R",
+      decimals: 2,
+      unit: "A",
+      distractors: ["1.5 / R", "E * R", "R / E", "1.5 * (n + 1) / R", "2 * E / R"],
+      text: {
+        tr: "Bir el fenerinde her biri 1,5 V olan {n} pil seri bağlanmıştır. Fenerin ampulünün direnci {R} Ω'dur. Pillerin iç direnci önemsiz olduğuna göre ampulden geçen akım kaç A'dir?",
+        en: "A torch holds {n} cells of 1.5 V each, connected in series. The resistance of its bulb is {R} Ω. The cells have negligible internal resistance. What current flows through the bulb in amperes?",
+        de: "In einer Taschenlampe sind {n} Batterien zu je 1,5 V in Reihe geschaltet. Der Widerstand der Glühlampe beträgt {R} Ω. Der Innenwiderstand der Batterien ist vernachlässigbar. Welcher Strom in Ampere fließt durch die Lampe?",
+      },
+      figure: (v, f) => {
+        const s = f.svg(340, 120);
+        s.add(f.rect(20, 36, 236, 48, "thin", 10), f.poly([[256, 36], [300, 18], [300, 102], [256, 84]], "thin"));
+        for (let i = 0; i < v.n; i++) s.add(f.rect(32 + i * 54, 46, 48, 28, "obj", 4), f.text(56 + i * 54, 60, "1,5 V", { size: 10 }));
+        s.add(f.circle(282, 60, 10, "lamp"), f.text(282, 112, "R = " + f.$("R") + " Ω", { cls: "mut" }));
+        return s;
+      },
+      steps: {
+        tr: ["Seri bağlı pillerin gerilimleri toplanır: E = {n} · 1,5 = {E} V.", "Ohm yasası: I = V / R.", "I = {E} / {R} = {=E/R:2} A."],
+        en: ["The voltages of cells in series add: E = {n} · 1.5 = {E} V.", "Ohm's law: I = V / R.", "I = {E} / {R} = {=E/R:2} A."],
+        de: ["Die Spannungen in Reihe geschalteter Batterien addieren sich: U = {n} · 1,5 = {E} V.", "Ohmsches Gesetz: I = U / R.", "I = {E} / {R} = {=E/R:2} A."],
+      },
+    },
+    { // 3: deney tablosu, eksik gerilim
+      vars: { R: { values: [2, 3, 4, 5, 6, 8, 10, 12] }, I1: { values: [0.5, 1] }, I2: { values: [1.5, 2] }, I3: { values: [2.5, 3, 4] }, V1: "R * I1", V2: "R * I2" },
+      where: [],
+      answer: "R * I3",
+      decimals: 1,
+      unit: "V",
+      distractors: ["V1 + V2", "R * I3 / 2", "V2 * I3", "R * (I3 - I1)", "R * I3 + V1", "I3 / R", "V2 + I3"],
+      text: {
+        tr: "Bir öğrenci, sıcaklığı sabit tutulan bir direncin uçlarına farklı gerilimler uygulayıp her seferinde akımı ölçüyor ve sonuçları tabloya yazıyor. Tablodaki boş kutuya yazılması gereken gerilim kaç V'tur?",
+        en: "A student applies different voltages to a resistor kept at constant temperature, measures the current each time and records the results in the table. What voltage in volts belongs in the empty cell?",
+        de: "Eine Schülerin legt an einen Widerstand mit konstanter Temperatur verschiedene Spannungen an, misst jeweils die Stromstärke und trägt die Ergebnisse in die Tabelle ein. Welche Spannung in Volt gehört in das leere Feld?",
+      },
+      figure: (v, f) => {
+        const s = f.svg(330, 82);
+        s.add(f.table(10, 8, [100, 70, 70, 70], 32, [
+          [f.t({ tr: "Gerilim (V)", en: "Voltage (V)", de: "Spannung (V)" }), f.n(v.V1), f.n(v.V2), "?"],
+          [f.t({ tr: "Akım (A)", en: "Current (A)", de: "Strom (A)" }), f.n(v.I1), f.n(v.I2), f.n(v.I3)],
+        ]));
+        return s;
+      },
+      steps: {
+        tr: ["Sıcaklık sabitken direnç değişmez; V / I oranı sabittir.", "İlk ölçümden: R = {V1} / {I1} = {R} Ω (ikinci ölçüm de aynı sonucu verir: {V2} / {I2} = {R} Ω).", "Boş kutu: V = I · R = {I3} · {R} = {=R*I3:1} V."],
+        en: ["At constant temperature the resistance stays the same; the ratio V / I is constant.", "From the first reading: R = {V1} / {I1} = {R} Ω (the second gives the same: {V2} / {I2} = {R} Ω).", "Empty cell: V = I · R = {I3} · {R} = {=R*I3:1} V."],
+        de: ["Bei konstanter Temperatur bleibt der Widerstand gleich; das Verhältnis U / I ist konstant.", "Aus der ersten Messung: R = {V1} / {I1} = {R} Ω (die zweite liefert dasselbe: {V2} / {I2} = {R} Ω).", "Leeres Feld: U = I · R = {I3} · {R} = {=R*I3:1} V."],
+      },
+    },
+    { // 4: uzatma kablosunda gerilim düşmesi
+      vars: { lam: { values: [0.01, 0.02, 0.05] }, L: { values: [20, 25, 40, 50] }, I: { values: [4, 5, 8, 10, 12] }, Rk: "lam * L" },
+      answer: "I * Rk",
+      decimals: 2,
+      unit: "V",
+      distractors: ["lam * I", "Rk / I", "I / Rk", "I * Rk / 2", "2 * I * Rk"],
+      where: ["I * Rk != 2"],
+      text: {
+        tr: "Bir uzatma kablosunun bakır tellerinin toplam uzunluğu {L} m, telin her metresinin direnci {lam} Ω'dur. Kabloya bağlı bir cihaz {I} A akım çektiğinde kablo tellerinde kaybolan gerilim (tellerin uçları arasındaki toplam potansiyel farkı) kaç V'tur?",
+        en: "The copper wires of an extension cable have a total length of {L} m, and each metre of wire has a resistance of {lam} Ω. When a device on the cable draws {I} A, what voltage in volts is lost along the wires (the total potential difference across them)?",
+        de: "Die Kupferadern eines Verlängerungskabels sind insgesamt {L} m lang; jeder Meter Draht hat einen Widerstand von {lam} Ω. Wenn ein angeschlossenes Gerät {I} A zieht, welche Spannung in Volt fällt an den Adern ab (gesamte Spannung zwischen ihren Enden)?",
+      },
+      figure: (v, f) => {
+        const s = f.svg(340, 120);
+        s.add(f.rect(14, 44, 34, 30, "obj", 4), f.line(4, 52, 14, 52), f.line(4, 66, 14, 66));
+        s.add(f.curve([[48, 59], [100, 30], [160, 90], [220, 30], [270, 59]]));
+        s.add(f.box(270, 38, 56, 42, f.t({ tr: "cihaz", en: "device", de: "Gerät" })));
+        s.add(f.text(160, 108, "L = " + f.$("L") + " m · " + f.$("lam") + " Ω/m", { cls: "mut" }), f.arrow(120, 18, 170, 18, "acc"), f.text(190, 18, "I = " + f.$("I") + " A", { a: "start", cls: "mut" }));
+        return s;
+      },
+      steps: {
+        tr: ["Kablo tellerinin toplam direnci: R = {lam} Ω/m · {L} m = {Rk:2} Ω.", "Ohm yasası: V = I · R.", "V = {I} A · {Rk:2} Ω = {=I*Rk:2} V. Bu gerilim cihaza ulaşmadan tellerde kaybolur."],
+        en: ["Total resistance of the cable wires: R = {lam} Ω/m · {L} m = {Rk:2} Ω.", "Ohm's law: V = I · R.", "V = {I} A · {Rk:2} Ω = {=I*Rk:2} V. This voltage is lost in the wires before reaching the device."],
+        de: ["Gesamtwiderstand der Adern: R = {lam} Ω/m · {L} m = {Rk:2} Ω.", "Ohmsches Gesetz: U = I · R.", "U = {I} A · {Rk:2} Ω = {=I*Rk:2} V. Diese Spannung geht in den Adern verloren, bevor sie das Gerät erreicht."],
+      },
+    },
+    { // 5: V–I grafiğinden direnç, yeni gerilimde akım
+      vars: { R: { values: [2, 4, 5, 8, 10] }, I1: { values: [2, 3, 4] }, V1: "R * I1", V2: { values: [6, 9, 12, 15, 18, 24, 30] } },
+      where: ["V2 != V1", "(V2 * 100) % R == 0", "V2 / R != V2 / V1", "V2 / R != V1 / V2"],
+      answer: "V2 / R",
+      decimals: 2,
+      unit: "A",
+      distractors: ["V2 * R", "V2 / V1", "I1 * V2", "V1 / V2", "(V2 + V1) / R", "V2 / (2 * R)"],
+      text: {
+        tr: "Bir direncin uçları arasındaki potansiyel farkın, direnç üzerinden geçen akıma bağlı grafiği şekildeki gibidir. Bu direncin uçlarına {V2} V uygulanırsa direnç üzerinden kaç A akım geçer?",
+        en: "The graph shows the potential difference across a resistor against the current through it. If {V2} V is applied across this resistor, what current in amperes flows through it?",
+        de: "Das Diagramm zeigt die Spannung an einem Widerstand in Abhängigkeit von der Stromstärke. Welcher Strom in Ampere fließt, wenn an diesen Widerstand {V2} V angelegt werden?",
+      },
+      figure: (v, f) => {
+        const s = f.svg(340, 220);
+        s.add(f.graph({ x: 50, y: 30, w: 200, h: 150, xmax: 1.8 * v.I1, ymax: 1.8 * v.V1, xticks: [v.I1], yticks: [v.V1], fx: (x) => f.n(x), fy: (y) => f.n(y),
+          xLabel: "I (A)", yLabel: "V (V)", pts: [[0, 0], [1.6 * v.I1, 1.6 * v.V1]] }));
+        return s;
+      },
+      steps: {
+        tr: ["Grafik orijinden geçen bir doğrudur; eğimi direnci verir: R = V / I.", "Grafikteki noktadan: R = {V1} / {I1} = {R} Ω.", "Yeni gerilimde: I = V / R = {V2} / {R} = {=V2/R:2} A."],
+        en: ["The graph is a straight line through the origin; its slope is the resistance: R = V / I.", "From the marked point: R = {V1} / {I1} = {R} Ω.", "At the new voltage: I = V / R = {V2} / {R} = {=V2/R:2} A."],
+        de: ["Das Diagramm ist eine Ursprungsgerade; ihre Steigung ist der Widerstand: R = U / I.", "Aus dem markierten Punkt: R = {V1} / {I1} = {R} Ω.", "Bei der neuen Spannung: I = U / R = {V2} / {R} = {=V2/R:2} A."],
+      },
+    },
+  ],
 });
 
 QB.add({
@@ -1007,10 +1239,116 @@ QB.add({
   answer: "I",
   decimals: 1,
   unit: "A",
-  distractors: ["V / R1", "V / R2", "2 * I", "I + 1"],
+  distractors: ["V / R1", "V / R2", "2 * I", "I + 1", "V / R1 + V / R2", "I / 2", "I + 0.5"],
   text: {
     tr: "{R1} Ω ve {R2} Ω'luk iki direnç seri bağlanıp {V} V'luk bir üretece bağlanıyor. Devreden geçen akım kaç A'dir?",
     en: "Two resistors of {R1} Ω and {R2} Ω are connected in series to a {V} V source. What current flows in the circuit in amperes?",
     de: "Zwei Widerstände von {R1} Ω und {R2} Ω sind in Reihe an eine Spannungsquelle mit {V} V angeschlossen. Wie groß ist die Stromstärke im Stromkreis in Ampere?",
   },
+  // Kurgular: seri devre (aynı akım, gerilimler toplanır), farklı bağlam ve bilinmeyen.
+  scenarios: [
+    {}, // 1: iki direnç, akım (ana şablon)
+    { // 2: süs ışığı zinciri, özdeş lambalar seri
+      vars: { V: { values: [110, 220] }, n: { values: [10, 20, 40, 50] }, Rl: { values: [2.2, 5.5, 11, 22] }, Rt: "n * Rl" },
+      where: ["round(V * 100 / Rt, 6) == round(V * 100 / Rt)", "V / Rt >= 0.05", "V / Rt <= 5"],
+      answer: "V / Rt",
+      decimals: 2,
+      unit: "A",
+      distractors: ["V / Rl", "n * V / Rl", "V / (Rl * 2 * n)", "2 * V / Rt", "V / (n + Rl)"],
+      text: {
+        tr: "Bir süs ışığı zincirinde her birinin direnci {Rl} Ω olan {n} özdeş lamba seri bağlanmıştır. Zincir {V} V'luk prize takıldığında lambalardan geçen akım kaç A olur?",
+        en: "A string of decorative lights has {n} identical lamps in series, each with a resistance of {Rl} Ω. When the string is plugged into a {V} V socket, what current flows through the lamps in amperes?",
+        de: "Eine Lichterkette besteht aus {n} gleichen, in Reihe geschalteten Lämpchen mit je {Rl} Ω Widerstand. Welcher Strom in Ampere fließt durch die Lämpchen, wenn die Kette an eine {V}-V-Steckdose angeschlossen wird?",
+      },
+      figure: (v, f) => {
+        const s = f.svg(360, 110);
+        s.add(f.rect(10, 40, 30, 26, "obj", 4), f.text(25, 82, f.$("V") + " V", { cls: "mut" }));
+        s.add(f.curve([[40, 53], [80, 30], [120, 53], [160, 30], [200, 53], [240, 30], [280, 53], [320, 30], [350, 53]]));
+        [80, 160, 240, 320].forEach((x) => s.add(f.line(x, 30, x, 40, "thin"), f.circle(x, 47, 7, "lamp")));
+        s.add(f.text(200, 96, f.$("n") + " × " + f.$("Rl") + " Ω", { cls: "mut" }));
+        return s;
+      },
+      steps: {
+        tr: ["Seri bağlı lambaların dirençleri toplanır: R<sub>eş</sub> = {n} · {Rl} = {Rt} Ω.", "Seri devrede her lambadan aynı akım geçer: I = V / R<sub>eş</sub>.", "I = {V} / {Rt} = {=V/Rt:2} A."],
+        en: ["Resistances in series add: R<sub>eq</sub> = {n} · {Rl} = {Rt} Ω.", "In series the same current flows through every lamp: I = V / R<sub>eq</sub>.", "I = {V} / {Rt} = {=V/Rt:2} A."],
+        de: ["In Reihe addieren sich die Widerstände: R<sub>ges</sub> = {n} · {Rl} = {Rt} Ω.", "In Reihe fließt durch jedes Lämpchen derselbe Strom: I = U / R<sub>ges</sub>.", "I = {V} / {Rt} = {=V/Rt:2} A."],
+      },
+    },
+    { // 3: voltmetre R1 üzerinde, bilinmeyen R2
+      vars: { R1: { values: [2, 3, 4, 5, 6, 8, 10] }, V1: { values: [2, 3, 4, 6, 8] }, V: { values: [12, 18, 24] }, R2: "R1 * (V - V1) / V1" },
+      where: ["V1 < V", "R2 == round(R2)", "R2 != R1", "R2 <= 60"],
+      answer: "R2",
+      decimals: 0,
+      unit: "Ω",
+      distractors: ["R1 * V1 / (V - V1)", "R1 * V / V1", "R1 * (V + V1) / V1", "V / V1", "R2 + R1 / 2"],
+      text: {
+        tr: "Şekildeki devrede R<sub>1</sub> = {R1} Ω'luk direnç ile direnci bilinmeyen R<sub>2</sub> direnci, gerilimi {V} V olan üretece seri bağlanmıştır. R<sub>1</sub>'in uçlarına bağlı ideal voltmetre {V1} V gösterdiğine göre R<sub>2</sub> kaç Ω'dur? (Üretecin iç direnci önemsizdir.)",
+        en: "In the circuit shown, a resistor R<sub>1</sub> = {R1} Ω and an unknown resistor R<sub>2</sub> are connected in series to a {V} V source. An ideal voltmeter across R<sub>1</sub> reads {V1} V. What is R<sub>2</sub> in ohms? (The internal resistance is negligible.)",
+        de: "In der abgebildeten Schaltung liegen ein Widerstand R<sub>1</sub> = {R1} Ω und ein unbekannter Widerstand R<sub>2</sub> in Reihe an einer Spannungsquelle mit {V} V. Ein ideales Voltmeter an R<sub>1</sub> zeigt {V1} V. Wie groß ist R<sub>2</sub> in Ohm? (Der Innenwiderstand ist vernachlässigbar.)",
+      },
+      figure: (v, f) => {
+        const s = f.svg(320, 200);
+        s.add(f.resistor(40, 80, 160, 80, "R_1 = " + f.$("R1") + " Ω"), f.resistor(160, 80, 280, 80, "R_2 = ?"));
+        s.add(f.line(40, 80, 40, 170), f.line(280, 80, 280, 170), f.battery(40, 170, 280, 170, f.$("V") + " V"));
+        s.add(f.line(60, 80, 60, 30), f.line(140, 80, 140, 30), f.line(60, 30, 88, 30), f.line(112, 30, 140, 30), f.circle(100, 30, 12, "obj"), f.text(100, 30, "V"));
+        s.add(f.dot(60, 80), f.dot(140, 80), f.text(100, 8, f.$("V1") + " V", { cls: "mut" }));
+        return s;
+      },
+      steps: {
+        tr: ["R<sub>1</sub>'den geçen akım: I = V₁ / R₁ = {V1} / {R1} = {=V1/R1:2} A. Seri devrede R<sub>2</sub>'den de aynı akım geçer.", "Gerilimler toplanır: V₂ = V − V₁ = {V} − {V1} = {=V-V1} V.", "R₂ = V₂ / I = {=V-V1} / {=V1/R1:2} = {R2} Ω.", "Kısa yol: Seri dirençlerde gerilim dirençle orantılıdır; R₂ / R₁ = V₂ / V₁ = {=V-V1} / {V1}."],
+        en: ["Current through R<sub>1</sub>: I = V₁ / R₁ = {V1} / {R1} = {=V1/R1:2} A. In series the same current flows through R<sub>2</sub>.", "The voltages add: V₂ = V − V₁ = {V} − {V1} = {=V-V1} V.", "R₂ = V₂ / I = {=V-V1} / {=V1/R1:2} = {R2} Ω.", "Shortcut: in series, voltage is proportional to resistance; R₂ / R₁ = V₂ / V₁ = {=V-V1} / {V1}."],
+        de: ["Strom durch R<sub>1</sub>: I = U₁ / R₁ = {V1} / {R1} = {=V1/R1:2} A. In Reihe fließt derselbe Strom durch R<sub>2</sub>.", "Die Spannungen addieren sich: U₂ = U − U₁ = {V} − {V1} = {=V-V1} V.", "R₂ = U₂ / I = {=V-V1} / {=V1/R1:2} = {R2} Ω.", "Kurzweg: In Reihe ist die Spannung proportional zum Widerstand; R₂ / R₁ = U₂ / U₁ = {=V-V1} / {V1}."],
+      },
+    },
+    { // 4: lamba + reosta, istenen akım için reosta değeri
+      vars: { V: { values: [6, 9, 12, 24] }, RL: { values: [4, 6, 8, 10, 12] }, I: { values: [0.5, 1, 1.5, 2] }, Rx: "V / I - RL" },
+      where: ["Rx > 0", "Rx * 10 == round(Rx * 10)", "Rx != RL", "Rx != I * RL", "Rx * 2 != V / I"],
+      answer: "Rx",
+      decimals: 1,
+      unit: "Ω",
+      distractors: ["V / I", "V / I + RL", "I * RL", "Rx / 2", "2 * Rx", "V / (2 * I)"],
+      text: {
+        tr: "Direnci {RL} Ω olan bir lamba, sürgülü bir reosta ile seri olarak {V} V'luk üretece bağlanmıştır. Lambadan {I} A akım geçmesi için reostanın direnci kaç Ω'a ayarlanmalıdır? (Üretecin iç direnci önemsizdir.)",
+        en: "A lamp with a resistance of {RL} Ω is connected in series with a sliding rheostat to a {V} V source. To what resistance in ohms must the rheostat be set so that {I} A flows through the lamp? (The internal resistance is negligible.)",
+        de: "Eine Lampe mit {RL} Ω Widerstand ist mit einem Schiebewiderstand in Reihe an eine Spannungsquelle mit {V} V angeschlossen. Auf welchen Widerstand in Ohm muss der Schiebewiderstand eingestellt werden, damit {I} A durch die Lampe fließen? (Der Innenwiderstand ist vernachlässigbar.)",
+      },
+      figure: (v, f) => {
+        const s = f.svg(320, 190);
+        s.add(f.line(40, 60, 110, 60), f.circle(125, 60, 15, "lamp"), f.line(114, 49, 136, 71, "thin"), f.line(136, 49, 114, 71, "thin"), f.line(140, 60, 170, 60));
+        s.add(f.text(125, 30, f.$("RL") + " Ω", { cls: "mut" }), f.resistor(170, 60, 280, 60, ""), f.arrow(200, 85, 252, 38), f.text(226, 98, f.t({ tr: "reosta", en: "rheostat", de: "Schiebewiderstand" }), { cls: "mut" }));
+        s.add(f.line(40, 60, 40, 160), f.line(280, 60, 280, 160), f.battery(40, 160, 280, 160, f.$("V") + " V"));
+        return s;
+      },
+      steps: {
+        tr: ["Lambadan {I} A geçmesi için devrenin toplam direnci: R<sub>eş</sub> = V / I = {V} / {I} = {=V/I:1} Ω olmalıdır.", "Seri bağlı dirençler toplanır: R<sub>eş</sub> = R<sub>lamba</sub> + R<sub>reosta</sub>.", "R<sub>reosta</sub> = {=V/I:1} − {RL} = {Rx:1} Ω."],
+        en: ["For {I} A, the total resistance must be R<sub>eq</sub> = V / I = {V} / {I} = {=V/I:1} Ω.", "Resistances in series add: R<sub>eq</sub> = R<sub>lamp</sub> + R<sub>rheostat</sub>.", "R<sub>rheostat</sub> = {=V/I:1} − {RL} = {Rx:1} Ω."],
+        de: ["Für {I} A muss der Gesamtwiderstand R<sub>ges</sub> = U / I = {V} / {I} = {=V/I:1} Ω betragen.", "In Reihe addieren sich die Widerstände: R<sub>ges</sub> = R<sub>Lampe</sub> + R<sub>Schieber</sub>.", "R<sub>Schieber</sub> = {=V/I:1} − {RL} = {Rx:1} Ω."],
+      },
+    },
+    { // 5: LED + koruma direnci (LED üzerinde sabit gerilim)
+      vars: { V: { values: [5, 6, 9, 12] }, VL: { values: [2, 3] }, R: { values: [100, 150, 200, 250, 300, 500] }, I: "1000 * (V - VL) / R" },
+      where: ["I * 10 == round(I * 10)"],
+      answer: "I",
+      decimals: 1,
+      unit: "mA",
+      distractors: ["1000 * V / R", "1000 * VL / R", "1000 * (V + VL) / R", "500 * (V - VL) / R", "100 * (V - VL) / R"],
+      text: {
+        tr: "Bir LED, koruma amacıyla {R} Ω'luk bir dirençle seri bağlanarak {V} V'luk üretece bağlanıyor. LED ışık verirken uçları arasındaki gerilim {VL} V'ta sabit kalıyor. Devreden geçen akım kaç mA'dir? (Üretecin iç direnci önemsizdir.)",
+        en: "An LED is connected in series with a {R} Ω protective resistor to a {V} V source. While the LED is lit, the voltage across it stays constant at {VL} V. What current flows in the circuit in mA? (The internal resistance is negligible.)",
+        de: "Eine LED wird mit einem Schutzwiderstand von {R} Ω in Reihe an eine Spannungsquelle mit {V} V angeschlossen. Solange die LED leuchtet, bleibt die Spannung an ihr konstant bei {VL} V. Welcher Strom in mA fließt im Stromkreis? (Der Innenwiderstand ist vernachlässigbar.)",
+      },
+      figure: (v, f) => {
+        const s = f.svg(320, 180);
+        s.add(f.resistor(40, 50, 160, 50, f.$("R") + " Ω"), f.line(160, 50, 200, 50), f.poly([[200, 38], [200, 62], [224, 50]], "obj"), f.line(224, 38, 224, 62), f.line(224, 50, 280, 50));
+        s.add(f.arrow(214, 30, 228, 16, "thin", 6), f.arrow(222, 34, 236, 20, "thin", 6), f.text(212, 80, "LED · " + f.$("VL") + " V", { cls: "mut" }));
+        s.add(f.line(40, 50, 40, 150), f.line(280, 50, 280, 150), f.battery(40, 150, 280, 150, f.$("V") + " V"));
+        return s;
+      },
+      steps: {
+        tr: ["Seri devrede gerilimler toplanır: V = V<sub>LED</sub> + V<sub>R</sub>.", "Dirençteki gerilim: V<sub>R</sub> = {V} − {VL} = {=V-VL} V.", "Akım dirençten bulunur: I = V<sub>R</sub> / R = {=V-VL} / {R} = {=(V-VL)/R:4} A.", "1 A = 1000 mA olduğundan I = {I} mA. Aynı akım LED'den de geçer."],
+        en: ["In series the voltages add: V = V<sub>LED</sub> + V<sub>R</sub>.", "Voltage across the resistor: V<sub>R</sub> = {V} − {VL} = {=V-VL} V.", "The current follows from the resistor: I = V<sub>R</sub> / R = {=V-VL} / {R} = {=(V-VL)/R:4} A.", "Since 1 A = 1000 mA, I = {I} mA. The same current flows through the LED."],
+        de: ["In Reihe addieren sich die Spannungen: U = U<sub>LED</sub> + U<sub>R</sub>.", "Spannung am Widerstand: U<sub>R</sub> = {V} − {VL} = {=V-VL} V.", "Der Strom folgt aus dem Widerstand: I = U<sub>R</sub> / R = {=V-VL} / {R} = {=(V-VL)/R:4} A.", "Wegen 1 A = 1000 mA ist I = {I} mA. Derselbe Strom fließt durch die LED."],
+      },
+    },
+  ],
 });

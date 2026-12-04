@@ -571,6 +571,59 @@
         ],
       },
     ],
+    scenarios: [
+      {}, // 1: oto tamircisi
+      { // 2: hidrolik pres; küçük kuvvetle büyük kuvvet
+        vars: { A1: { values: [2, 4, 5] }, k: { values: [20, 25, 40, 50] }, A2: "A1 * k", F1: { values: [50, 80, 100, 200] }, F2: "F1 * A2 / A1", G: "F2" },
+        text: { tr: "Bir ambalaj atölyesinde hidrolik pres, küçük pistonuna uygulanan {F1} N'luk kuvvetle kâğıt balyasını sıkıştırıyor. Küçük pistonun kesit alanı {A1} cm², büyük pistonunki {A2} cm²'dir. (Pistonların ağırlığı ve sürtünmeler önemsizdir.)", en: "In a packaging workshop a hydraulic press compresses a bale of paper with a force of {F1} N applied to its small piston. The small piston has a cross-sectional area of {A1} cm² and the large piston {A2} cm². (Piston weights and friction are negligible.)", de: "In einer Verpackungswerkstatt presst eine hydraulische Presse einen Papierballen mit einer Kraft von {F1} N auf den kleinen Kolben zusammen. Der kleine Kolben hat eine Querschnittsfläche von {A1} cm², der große {A2} cm². (Kolbengewichte und Reibung sind vernachlässigbar.)" },
+        figure: (v, f) => f.hidrolikSekli({ mod: "pres", a1: f.n(v.A1) + " cm²", a2: f.n(v.A2) + " cm²", f1: "F₁ = " + f.n(v.F1) + " N" }),
+        parts: [
+          { text: { tr: "Büyük pistonun balyaya uyguladığı F<sub>2</sub> kuvveti kaç N'dir?", en: "What force F<sub>2</sub> in newtons does the large piston exert on the bale?", de: "Welche Kraft F<sub>2</sub> in Newton übt der große Kolben auf den Ballen aus?" }, answer: "F2", unit: "N",
+            solution: { tr: "Pascal ilkesi: F<sub>1</sub> / A<sub>1</sub> = F<sub>2</sub> / A<sub>2</sub>. F<sub>2</sub> = F<sub>1</sub> · A<sub>2</sub> / A<sub>1</sub> = {F1} · {A2} / {A1} = {F2} N.", en: "Pascal's principle: F<sub>1</sub> / A<sub>1</sub> = F<sub>2</sub> / A<sub>2</sub>. F<sub>2</sub> = F<sub>1</sub> · A<sub>2</sub> / A<sub>1</sub> = {F1} · {A2} / {A1} = {F2} N.", de: "Pascal-Prinzip: F<sub>1</sub> / A<sub>1</sub> = F<sub>2</sub> / A<sub>2</sub>. F<sub>2</sub> = F<sub>1</sub> · A<sub>2</sub> / A<sub>1</sub> = {F1} · {A2} / {A1} = {F2} N." } },
+          { text: { tr: "Büyük pistonun kesit alanı iki katına çıkarılırsa balyaya uygulanan kuvvet nasıl değişir?", en: "If the area of the large piston is doubled, how does the force on the bale change?", de: "Wie ändert sich die Kraft auf den Ballen, wenn die Fläche des großen Kolbens verdoppelt wird?" }, change: { before: "F2", after: "2 * F2" },
+            solution: { tr: "F<sub>2</sub> = F<sub>1</sub> · A<sub>2</sub> / A<sub>1</sub> olduğundan F<sub>2</sub>, A<sub>2</sub> ile doğru orantılıdır: {F2} N'dan {=2*F2} N'a çıkar, yani artar.", en: "Since F<sub>2</sub> = F<sub>1</sub> · A<sub>2</sub> / A<sub>1</sub>, F<sub>2</sub> is proportional to A<sub>2</sub>: it rises from {F2} N to {=2*F2} N, so it increases.", de: "Wegen F<sub>2</sub> = F<sub>1</sub> · A<sub>2</sub> / A<sub>1</sub> ist F<sub>2</sub> proportional zu A<sub>2</sub>: Sie steigt von {F2} N auf {=2*F2} N, nimmt also zu." } },
+          {},
+        ],
+      },
+      { // 3: yük kaldırma mesafesi; sıvı sıkışmaz, hacim korunur
+        vars: { A1: { values: [2, 4, 5] }, k: { values: [20, 25, 40, 50] }, A2: "A1 * k", d1: { values: [40, 50, 80, 100] }, x: "d1 / k", G: { values: [8000, 10000, 12000, 15000] } },
+        where: ["abs(x * 100 - round(x * 100)) < 0.000001"],
+        text: { tr: "Bir berber koltuğunun hidrolik düzeneğinde ayak pedalına bağlı küçük pistonun kesit alanı {A1} cm², koltuğu taşıyan büyük pistonunki {A2} cm²'dir. Pedal pompalanırken küçük piston toplam {d1} cm aşağı itiliyor. (Sıvı sıkışmaz; pistonların ağırlığı ve sürtünmeler önemsizdir.)", en: "In the hydraulic mechanism of a barber's chair the small piston connected to the foot pedal has a cross-sectional area of {A1} cm² and the large piston carrying the chair {A2} cm². While the pedal is pumped, the small piston is pushed down a total of {d1} cm. (The liquid is incompressible; piston weights and friction are negligible.)", de: "Beim hydraulischen Antrieb eines Frisörstuhls hat der am Fußpedal angeschlossene kleine Kolben eine Querschnittsfläche von {A1} cm², der den Stuhl tragende große Kolben {A2} cm². Beim Pumpen wird der kleine Kolben insgesamt {d1} cm nach unten gedrückt. (Die Flüssigkeit ist inkompressibel; Kolbengewichte und Reibung sind vernachlässigbar.)" },
+        figure: (v, f) => f.hidrolikSekli({ mod: "yuk", a1: f.n(v.A1) + " cm²", a2: f.n(v.A2) + " cm²", f1: "F₁", d1: f.n(v.d1) + " cm" }),
+        parts: [
+          { text: { tr: "Büyük piston (koltuk) kaç cm yükselir?", en: "How many cm does the large piston (the chair) rise?", de: "Um wie viele cm steigt der große Kolben (der Stuhl)?" }, answer: "x", unit: "cm", decimals: 2,
+            solution: { tr: "Sıvı sıkışmadığından küçük pistonun yer değiştirdiği hacim, büyük pistonun yer değiştirdiği hacme eşittir: A<sub>1</sub> d<sub>1</sub> = A<sub>2</sub> x. x = d<sub>1</sub> A<sub>1</sub> / A<sub>2</sub> = {d1} · {A1} / {A2} = {x:2} cm.", en: "The liquid is incompressible, so the volume displaced by the small piston equals that displaced by the large one: A<sub>1</sub> d<sub>1</sub> = A<sub>2</sub> x. x = d<sub>1</sub> A<sub>1</sub> / A<sub>2</sub> = {d1} · {A1} / {A2} = {x:2} cm.", de: "Die Flüssigkeit ist inkompressibel, also ist das vom kleinen Kolben verdrängte Volumen gleich dem des großen: A<sub>1</sub> d<sub>1</sub> = A<sub>2</sub> x. x = d<sub>1</sub> A<sub>1</sub> / A<sub>2</sub> = {d1} · {A1} / {A2} = {x:2} cm." } },
+          { text: { tr: "Küçük pistonun kesit alanı iki katına çıkarılır ve aynı {d1} cm itilirse koltuğun yükselmesi nasıl değişir?", en: "If the small piston's area is doubled and it is again pushed {d1} cm, how does the rise of the chair change?", de: "Wie ändert sich der Hub des Stuhls, wenn die Fläche des kleinen Kolbens verdoppelt und er wieder {d1} cm gedrückt wird?" }, change: { before: "x", after: "2 * x" },
+            solution: { tr: "x = d<sub>1</sub> A<sub>1</sub> / A<sub>2</sub> olduğundan x, A<sub>1</sub> ile doğru orantılıdır: {x:2} cm'den {=2*x:2} cm'e çıkar, yani artar.", en: "Since x = d<sub>1</sub> A<sub>1</sub> / A<sub>2</sub>, x is proportional to A<sub>1</sub>: it rises from {x:2} cm to {=2*x:2} cm, so it increases.", de: "Wegen x = d<sub>1</sub> A<sub>1</sub> / A<sub>2</sub> ist x proportional zu A<sub>1</sub>: Er steigt von {x:2} cm auf {=2*x:2} cm, nimmt also zu." } },
+          {},
+        ],
+      },
+      { // 4: hidrolik fren; pedal kaldıracı + piston alanları
+        vars: { A1: { values: [2, 4, 5] }, k: { values: [2, 3, 4, 5] }, A2: "A1 * k", Fp: { values: [50, 100, 150, 200] }, F1: "4 * Fp", F2: "4 * Fp * k", G: "F2" },
+        text: { tr: "Bir otomobilin hidrolik frenlerinde sürücü pedala {Fp} N'luk kuvvet uyguluyor; pedal kolu kuvveti 4 katına çıkararak ana silindirin küçük pistonuna iletiyor. Ana silindirin pistonunun kesit alanı {A1} cm², tekerlek silindirinin pistonunun kesit alanı {A2} cm²'dir. (Pistonların ağırlığı ve sürtünmeler önemsizdir.)", en: "In a car's hydraulic brakes the driver presses the pedal with {Fp} N; the pedal lever multiplies the force by 4 and passes it to the small piston of the master cylinder. The master-cylinder piston has a cross-sectional area of {A1} cm² and the wheel-cylinder piston {A2} cm². (Piston weights and friction are negligible.)", de: "Bei der hydraulischen Bremse eines Autos tritt der Fahrer mit {Fp} N aufs Pedal; der Pedalhebel vervierfacht die Kraft und gibt sie an den kleinen Kolben des Hauptzylinders weiter. Der Kolben des Hauptzylinders hat eine Querschnittsfläche von {A1} cm², der Kolben des Radzylinders {A2} cm². (Kolbengewichte und Reibung sind vernachlässigbar.)" },
+        figure: (v, f) => f.hidrolikSekli({ mod: "fren", a1: f.n(v.A1) + " cm²", a2: f.n(v.A2) + " cm²", f1: f.n(v.Fp) + " N (×4)" }),
+        parts: [
+          { text: { tr: "Tekerlek silindirinin pistonunun balataya uyguladığı kuvvet kaç N'dir?", en: "What force in newtons does the wheel-cylinder piston exert on the brake pad?", de: "Welche Kraft in Newton übt der Kolben des Radzylinders auf den Bremsbelag aus?" }, answer: "F2", unit: "N",
+            solution: { tr: "Pedal kolu kuvveti 4 katına çıkarır: F<sub>1</sub> = 4 · {Fp} = {F1} N. Pascal ilkesi: F<sub>2</sub> = F<sub>1</sub> · A<sub>2</sub> / A<sub>1</sub> = {F1} · {A2} / {A1} = {F2} N.", en: "The pedal lever multiplies the force by 4: F<sub>1</sub> = 4 · {Fp} = {F1} N. Pascal's principle: F<sub>2</sub> = F<sub>1</sub> · A<sub>2</sub> / A<sub>1</sub> = {F1} · {A2} / {A1} = {F2} N.", de: "Der Pedalhebel vervierfacht die Kraft: F<sub>1</sub> = 4 · {Fp} = {F1} N. Pascal-Prinzip: F<sub>2</sub> = F<sub>1</sub> · A<sub>2</sub> / A<sub>1</sub> = {F1} · {A2} / {A1} = {F2} N." } },
+          { text: { tr: "Pedal kolunun kuvvet katlama oranı 4'ten 5'e çıkarılırsa balataya uygulanan kuvvet nasıl değişir?", en: "If the pedal lever's force multiplication is raised from 4 to 5, how does the force on the pad change?", de: "Wie ändert sich die Kraft auf den Belag, wenn die Hebelübersetzung des Pedals von 4 auf 5 erhöht wird?" }, change: { before: "F2", after: "F2 * 5 / 4" },
+            solution: { tr: "F<sub>2</sub> = (oran) · F<sub>p</sub> · A<sub>2</sub> / A<sub>1</sub>: oran ile doğru orantılıdır. {F2} N'dan {=F2*5/4} N'a çıkar, yani artar.", en: "F<sub>2</sub> = (ratio) · F<sub>p</sub> · A<sub>2</sub> / A<sub>1</sub> is proportional to the ratio: it rises from {F2} N to {=F2*5/4} N, so it increases.", de: "F<sub>2</sub> = (Übersetzung) · F<sub>p</sub> · A<sub>2</sub> / A<sub>1</sub> ist proportional zur Übersetzung: Sie steigt von {F2} N auf {=F2*5/4} N, nimmt also zu." } },
+          {},
+        ],
+      },
+      { // 5: berber koltuğu; sıvıda oluşan basınç
+        vars: { A1: { values: [2, 4, 5] }, k: { values: [40, 50, 80, 100] }, A2: "A1 * k", G: { values: [800, 1000, 1200, 1500, 2000] }, P: "G / (A2 / 10000) / 1000" },
+        where: ["abs(P * 10 - round(P * 10)) < 0.000001"],
+        text: { tr: "Bir kuaförde hidrolik koltuk, koltuk ve oturan müşteri toplam {G} N ağırlığındayken dengededir. Koltuğu taşıyan büyük pistonun kesit alanı {A2} cm²'dir; pedala bağlı küçük pistonun alanı {A1} cm²'dir. (Pistonların ağırlığı önemsizdir.)", en: "In a hair salon a hydraulic chair is in balance when the chair and the seated customer weigh {G} N together. The large piston carrying the chair has a cross-sectional area of {A2} cm²; the small piston connected to the pedal has {A1} cm². (Piston weights are negligible.)", de: "In einem Frisörsalon ist ein hydraulischer Stuhl im Gleichgewicht, wenn Stuhl und sitzende Kundin zusammen {G} N wiegen. Der den Stuhl tragende große Kolben hat eine Querschnittsfläche von {A2} cm², der am Pedal angeschlossene kleine Kolben {A1} cm². (Kolbengewichte sind vernachlässigbar.)" },
+        figure: (v, f) => f.hidrolikSekli({ mod: "koltuk", a1: f.n(v.A1) + " cm²", a2: f.n(v.A2) + " cm²" }),
+        parts: [
+          { text: { tr: "Sıvıda oluşan basınç kaç kPa'dır?", en: "What is the pressure in the liquid in kPa?", de: "Wie groß ist der Druck in der Flüssigkeit in kPa?" }, answer: "P", unit: "kPa", decimals: 1,
+            solution: { tr: "Büyük piston yükü taşıdığından P = G / A<sub>2</sub> = {G} / {=A2/10000} = {=P*1000:0} Pa = {P:1} kPa. (Alan m²'ye çevrilmeli: {A2} cm² = {=A2/10000} m².)", en: "The large piston carries the load, so p = W / A<sub>2</sub> = {G} / {=A2/10000} = {=P*1000:0} Pa = {P:1} kPa. (The area must be converted: {A2} cm² = {=A2/10000} m².)", de: "Der große Kolben trägt die Last, also p = F<sub>G</sub> / A<sub>2</sub> = {G} / {=A2/10000} = {=P*1000:0} Pa = {P:1} kPa. (Die Fläche muss umgerechnet werden: {A2} cm² = {=A2/10000} m².)" } },
+          { text: { tr: "Büyük pistonun kesit alanı iki katına çıkarılırsa aynı yükü taşırken sıvıdaki basınç nasıl değişir?", en: "If the large piston's area is doubled, how does the pressure in the liquid change while carrying the same load?", de: "Wie ändert sich der Druck in der Flüssigkeit bei gleicher Last, wenn die Fläche des großen Kolbens verdoppelt wird?" }, change: { before: "P", after: "P / 2" },
+            solution: { tr: "P = G / A<sub>2</sub>; A<sub>2</sub> iki katına çıkınca P yarıya iner: {P:1} kPa'dan {=P/2:2} kPa'a düşer, yani azalır.", en: "p = W / A<sub>2</sub>; doubling A<sub>2</sub> halves p: it falls from {P:1} kPa to {=P/2:2} kPa, so it decreases.", de: "p = F<sub>G</sub> / A<sub>2</sub>; verdoppelt man A<sub>2</sub>, halbiert sich p: Er sinkt von {P:1} kPa auf {=P/2:2} kPa, nimmt also ab." } },
+          {},
+        ],
+      },
+    ],
   });
 
   // --- Enerji: kaykay rampası ---------------------------------------------------------------
@@ -755,6 +808,69 @@
         ],
       },
     ],
+    // Kurgular: farklı mekânda cihaz tablosu; enerji (kWh), en çok tüketen cihaz, tasarruf önerisi.
+    scenarios: (() => {
+      const N = (tr, en, de) => ({ tr, en, de });
+      const mk = (o) => ({
+        vars: {
+          P1: { values: o.P[0] }, t1: { values: o.t[0] }, P2: { values: o.P[1] }, t2: { values: o.t[1] },
+          P3: { values: o.P[2] }, t3: { values: o.t[2] }, P4: { values: o.P[3] }, t4: { values: o.t[3] }, D: o.D,
+          e1: "P1 * t1", e2: "P2 * t2", e3: "P3 * t3", e4: "P4 * t4", emax: "max(e1, e2, e3, e4)", kwh: "P1 * t1 * D / 1000",
+        },
+        where: ["(e1 == emax) + (e2 == emax) + (e3 == emax) + (e4 == emax) == 1"],
+        text: o.text,
+        figure: (v, f) => {
+          const s = f.svg(370, 180);
+          s.add(f.table(10, 8, [150, 90, 110], 32, [
+            [f.t(N("Cihaz", "Appliance", "Gerät")), f.t(N("Güç (W)", "Power (W)", "Leistung (W)")), f.t(N("Süre (sa/gün)", "Use (h/day)", "Dauer (h/Tag)"))],
+            ...o.dev.map((d, i) => [f.t(d), f.n(v["P" + (i + 1)]), f.n(v["t" + (i + 1)])]),
+          ]));
+          return s;
+        },
+        parts: [
+          {
+            text: N(o.dev[0].tr + " " + o.D + " günde kaç kWh enerji harcar?", "How many kWh does the " + o.dev[0].en.toLowerCase() + " use in " + o.D + " days?", "Wie viele kWh verbraucht das Gerät „" + o.dev[0].de + "“ in " + o.D + " Tagen?"),
+            solution: N("E = P · t. Günlük: {=P1/1000} kW · {t1} sa = {=e1/1000} kWh. {D} günde: {=e1/1000} · {D} = {kwh} kWh.", "E = P · t. Per day: {=P1/1000} kW · {t1} h = {=e1/1000} kWh. In {D} days: {=e1/1000} · {D} = {kwh} kWh.", "E = P · t. Pro Tag: {=P1/1000} kW · {t1} h = {=e1/1000} kWh. In {D} Tagen: {=e1/1000} · {D} = {kwh} kWh."),
+          },
+          {
+            options: o.dev,
+            solution: N("Günlük enerji E = P · t: " + o.dev.map((d, i) => d.tr + " {=e" + (i + 1) + "/1000} kWh").join(", ") + ". En büyüğü {=emax/1000} kWh'tir; belirleyici olan güç × süredir.", "Daily energy E = P · t: " + o.dev.map((d, i) => d.en + " {=e" + (i + 1) + "/1000} kWh").join(", ") + ". The largest is {=emax/1000} kWh; power × time decides.", "Tägliche Energie E = P · t: " + o.dev.map((d, i) => d.de + " {=e" + (i + 1) + "/1000} kWh").join(", ") + ". Am größten: {=emax/1000} kWh; entscheidend ist Leistung × Zeit."),
+          },
+          { text: o.q, model: o.model },
+        ],
+      });
+      return [
+        {}, // 1: aile evi (ana şablon)
+        mk({ // 2: okul sınıfı, 22 iş günü
+          D: 22, P: [[300, 400], [150, 200], [800, 1000], [20, 40]], t: [[5, 6, 7], [3, 4, 5], [0.5, 1], [6, 8]],
+          dev: [N("Akıllı tahta", "Smart board", "Smartboard"), N("Projeksiyon", "Projector", "Projektor"), N("Su sebili", "Water dispenser", "Wasserspender"), N("Aydınlatma (LED)", "Lighting (LED)", "Beleuchtung (LED)")],
+          text: N("Bir okulun bir sınıfındaki elektrikli cihazların güçleri ve okul günlerindeki ortalama kullanım süreleri tablodaki gibidir. Ay boyunca 22 gün ders yapılmaktadır.", "The table shows the power of the electrical devices in a school classroom and their average use on school days. There are 22 school days in the month.", "Die Tabelle zeigt die Leistung der Elektrogeräte in einem Klassenzimmer und ihre durchschnittliche Nutzung an Schultagen. Im Monat gibt es 22 Schultage."),
+          q: N("Sınıf başkanı olarak okul yönetimine elektrik tasarrufu için iki öneri yaz. Her önerinin tüketimi neden azalttığını E = P · t ilişkisiyle ve tablodaki verilerle açıkla.", "As class representative, write two suggestions for saving electricity to the school management. Explain why each reduces consumption using E = P · t and the data in the table.", "Schreibe als Klassensprecher der Schulleitung zwei Vorschläge zum Stromsparen. Erkläre mit E = P · t und den Daten der Tabelle, warum jeder den Verbrauch senkt."),
+          model: N("E = P · t. Örnek öneriler: 1) Akıllı tahta günde {=e1/1000} kWh harcıyor; teneffüslerde ve boş derslerde kapatılırsa süresi kısalır, enerji azalır. 2) Projeksiyon kullanılmadığında bekleme modunda bırakılmamalı; çalışma süresi azalınca enerji azalır. 3) Gün ışığı yeterliyken lambalar kapatılabilir. Gücü ya da süreyi azaltan her önlem tüketimi azaltır.", "E = P · t. Sample suggestions: 1) The smart board uses {=e1/1000} kWh a day; switching it off during breaks and free lessons shortens its running time and reduces energy. 2) Do not leave the projector on standby when not in use; less running time means less energy. 3) Switch the lights off when daylight is enough. Any measure that lowers power or time lowers consumption.", "E = P · t. Beispielvorschläge: 1) Das Smartboard verbraucht {=e1/1000} kWh pro Tag; in Pausen und Freistunden ausschalten verkürzt die Laufzeit und spart Energie. 2) Den Projektor nicht im Standby lassen; weniger Laufzeit heißt weniger Energie. 3) Bei genug Tageslicht das Licht ausschalten. Jede Maßnahme, die Leistung oder Zeit verringert, senkt den Verbrauch."),
+        }),
+        mk({ // 3: kafe, 30 gün
+          D: 30, P: [[1200, 1500], [300, 400], [80, 100], [500, 600]], t: [[4, 5, 6], [24], [10, 12], [2, 3]],
+          dev: [N("Espresso makinesi", "Espresso machine", "Espressomaschine"), N("Vitrin buzdolabı", "Display fridge", "Vitrinenkühlschrank"), N("Müzik sistemi", "Music system", "Musikanlage"), N("Tost makinesi", "Toaster", "Sandwichtoaster")],
+          text: N("Bir kafede kullanılan bazı elektrikli cihazların güçleri ve günlük ortalama çalışma süreleri tablodaki gibidir. Kafe ayda 30 gün açıktır.", "The table shows the power of some electrical devices used in a café and their average daily running time. The café is open 30 days a month.", "Die Tabelle zeigt die Leistung einiger Elektrogeräte in einem Café und ihre durchschnittliche tägliche Laufzeit. Das Café ist 30 Tage im Monat geöffnet."),
+          q: N("Kafe sahibine elektrik faturasını düşürmek için iki öneri yaz. Önerilerinin tüketimi neden azalttığını enerji, güç ve süre ilişkisiyle ve tablodaki verilerle açıkla.", "Write two suggestions to the café owner for lowering the electricity bill. Explain why they reduce consumption using the relationship between energy, power and time and the data in the table.", "Schreibe dem Cafébesitzer zwei Vorschläge, um die Stromrechnung zu senken. Erkläre mit dem Zusammenhang zwischen Energie, Leistung und Zeit und den Tabellendaten, warum sie den Verbrauch senken."),
+          model: N("E = P · t. Örnek öneriler: 1) Vitrin buzdolabı günde 24 saat çalıştığı için gücü küçük olsa da günde {=e2/1000} kWh harcıyor; kapağının açık kalmaması ve enerji verimli model seçmek gücü/süreyi azaltır. 2) Espresso makinesi müşteri olmayan saatlerde kapatılırsa süresi kısalır. 3) Müzik sistemi kapanış öncesi kapatılabilir. Gücü ya da süreyi azaltan her önlem tüketimi azaltır.", "E = P · t. Sample suggestions: 1) The display fridge runs 24 hours a day, so although its power is small it uses {=e2/1000} kWh a day; keeping the door shut and choosing an efficient model lowers power/time. 2) Switching the espresso machine off in quiet hours shortens its running time. 3) Turn the music system off before closing. Any measure that lowers power or time lowers consumption.", "E = P · t. Beispielvorschläge: 1) Der Vitrinenkühlschrank läuft 24 Stunden; trotz kleiner Leistung verbraucht er {=e2/1000} kWh pro Tag; geschlossene Tür und ein sparsames Modell senken Leistung/Zeit. 2) Die Espressomaschine in ruhigen Stunden ausschalten verkürzt die Laufzeit. 3) Die Musikanlage vor Ladenschluss ausschalten. Jede Maßnahme, die Leistung oder Zeit verringert, senkt den Verbrauch."),
+        }),
+        mk({ // 4: öğrenci yurdu odası, 30 gün
+          D: 30, P: [[1800, 2000], [60, 90], [1000, 1200], [5, 10]], t: [[0.25, 0.5], [6, 8, 10], [1, 2], [3, 4]],
+          dev: [N("Saç kurutma makinesi", "Hair dryer", "Haartrockner"), N("Dizüstü bilgisayar", "Laptop", "Laptop"), N("Elektrikli soba", "Electric heater", "Heizlüfter"), N("Telefon şarjı", "Phone charger", "Handyladegerät")],
+          text: N("Bir öğrenci yurdu odasında kullanılan cihazların güçleri ve günlük ortalama kullanım süreleri tablodaki gibidir.", "The table shows the power of the devices used in a student dormitory room and their average daily use.", "Die Tabelle zeigt die Leistung der Geräte in einem Wohnheimzimmer und ihre durchschnittliche tägliche Nutzung."),
+          q: N("Oda arkadaşına elektrik tasarrufu için iki öneri yaz. Önerilerinin neden etkili olduğunu E = P · t ilişkisiyle ve tablodaki verilerle açıkla.", "Write two electricity-saving suggestions for your roommate. Explain why they work using E = P · t and the data in the table.", "Schreibe deinem Mitbewohner zwei Vorschläge zum Stromsparen. Erkläre mit E = P · t und den Tabellendaten, warum sie wirken."),
+          model: N("E = P · t. Örnek öneriler: 1) Elektrikli sobanın gücü büyük olduğundan günde {=e3/1000} kWh harcıyor; pencere yalıtımı ve kalın giysiyle kullanım süresi azaltılabilir. 2) Saç kurutma makinesinin gücü büyük olsa da süresi kısa; düşük kademede ya da havlu ile ön kurutma yaparak süre kısaltılabilir. 3) Bilgisayarın ekran parlaklığını azaltmak gücü düşürür. Gücü ya da süreyi azaltan her önlem tüketimi azaltır.", "E = P · t. Sample suggestions: 1) The electric heater has a large power and uses {=e3/1000} kWh a day; better window insulation and warmer clothes reduce its running time. 2) The hair dryer is powerful but used briefly; towel-drying first or a lower setting shortens the time. 3) Lowering the laptop's screen brightness reduces its power. Any measure that lowers power or time lowers consumption.", "E = P · t. Beispielvorschläge: 1) Der Heizlüfter hat eine große Leistung und verbraucht {=e3/1000} kWh pro Tag; bessere Fensterdichtung und wärmere Kleidung verkürzen die Laufzeit. 2) Der Haartrockner ist stark, läuft aber kurz; Vortrocknen mit dem Handtuch oder eine niedrige Stufe verkürzen die Zeit. 3) Geringere Bildschirmhelligkeit senkt die Leistung des Laptops. Jede Maßnahme, die Leistung oder Zeit verringert, senkt den Verbrauch."),
+        }),
+        mk({ // 5: berber dükkânı, 26 gün
+          D: 26, P: [[2000, 2400], [1500, 1800], [100, 150], [40, 60]], t: [[2, 3], [1, 2], [6, 8], [8, 10]],
+          dev: [N("Elektrikli şofben", "Electric water heater", "Durchlauferhitzer"), N("Fön makinesi", "Blow dryer", "Föhn"), N("Klimanın fanı", "Air-con fan", "Klimagebläse"), N("Tabela ışığı", "Shop sign light", "Ladenschild-Licht")],
+          text: N("Bir berber dükkânındaki bazı elektrikli cihazların güçleri ve günlük ortalama kullanım süreleri tablodaki gibidir. Dükkân ayda 26 gün açıktır.", "The table shows the power of some electrical devices in a barber's shop and their average daily use. The shop is open 26 days a month.", "Die Tabelle zeigt die Leistung einiger Elektrogeräte in einem Friseurladen und ihre durchschnittliche tägliche Nutzung. Der Laden ist 26 Tage im Monat geöffnet."),
+          q: N("Dükkân sahibine elektrik tasarrufu için iki öneri yaz. Her önerinin tüketimi neden azalttığını enerji, güç ve süre ilişkisiyle ve tablodaki verilerle açıkla.", "Write two electricity-saving suggestions for the shop owner. Explain why each reduces consumption using the relationship between energy, power and time and the data in the table.", "Schreibe dem Ladenbesitzer zwei Vorschläge zum Stromsparen. Erkläre mit dem Zusammenhang zwischen Energie, Leistung und Zeit und den Tabellendaten, warum jeder den Verbrauch senkt."),
+          model: N("E = P · t. Örnek öneriler: 1) Şofben günde {=e1/1000} kWh ile en çok harcayan cihazlardan; termostatı düşürmek ve yalnız gerektiğinde açmak süreyi kısaltır. 2) Tabela ışığı kapanıştan sonra zaman ayarlı prizle kapatılırsa süre azalır. 3) Fön makinesinde düşük ısı kademesi gücü azaltır. Gücü ya da süreyi azaltan her önlem tüketimi azaltır.", "E = P · t. Sample suggestions: 1) The water heater is among the largest users at {=e1/1000} kWh a day; a lower thermostat setting and switching on only when needed shorten its running time. 2) A timer switching the sign light off after closing reduces its time. 3) A lower heat setting on the blow dryer lowers its power. Any measure that lowers power or time lowers consumption.", "E = P · t. Beispielvorschläge: 1) Der Durchlauferhitzer gehört mit {=e1/1000} kWh pro Tag zu den größten Verbrauchern; niedrigere Temperatur und nur bei Bedarf einschalten verkürzen die Laufzeit. 2) Eine Zeitschaltuhr für das Ladenschild nach Ladenschluss verkürzt die Zeit. 3) Eine niedrigere Heizstufe am Föhn senkt die Leistung. Jede Maßnahme, die Leistung oder Zeit verringert, senkt den Verbrauch."),
+        }),
+      ];
+    })(),
   });
 
   // --- Fizik bilimi ve ölçme: sarkaç periyodu --------------------------------------------------
