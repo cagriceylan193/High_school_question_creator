@@ -66,94 +66,125 @@
       );
       return s;
     },
-    // Kurgular: düz aynada görüş alanı; kasadaki dükkân sahibi (ayna genişliği), terzide aynaya yaklaşma,
-    // posterin aynaya tam sığması (göz–ayna uzaklığı), aynada görünen kedinin süresi.
+    // Kurgular (nesne/düzenek değişir; fizik: düz aynada görüş alanı, göz görüntüsünden bakar): otomobil dikiz aynası ve
+    // arkadaki kamyon, dans stüdyosunda aynaya yaklaşan dansçı, fon perdesini aynadan çeken kamera, market güvenlik aynası
+    // ve alışveriş arabası. Her kurgunun şekli kendi nesnesini çizer.
     scenarios: (() => {
-      const fig = (v, f, lab, extra) => {
-        const s = f.svg(370, 225);
-        const xm = 70, k = 270 / v.b, ym = 92, xe = xm + v.a * k, xw = xm + v.b * k;
-        const hm = Math.max(14, (v.L / 100) * k / 2);
-        s.add(f.line(xm, ym - hm, xm, ym + hm, "mirror"));
-        for (let y = ym - hm + 4; y <= ym + hm; y += 8) s.add(f.line(xm - 1, y, xm - 7, y - 5, "thin"));
-        s.add(f.line(xw, 14, xw, 160, "screen"), f.dashed(xe, ym, xm, ym - hm), f.dashed(xe, ym, xm, ym + hm), f.circle(xe, ym, 7, "obj"), f.dot(xe - 3, ym, 2));
-        s.add(f.text(xe, ym - 18, f.t({ tr: "göz", en: "eye", de: "Auge" }), { cls: "mut" }), f.text(xm, ym + hm + 12, f.t({ tr: "ayna", en: "mirror", de: "Spiegel" }), { cls: "mut" }));
-        s.add(f.dimV(xm - 14, ym - hm, ym + hm, lab.L, true), f.dimH(xm, xe, 180, lab.a, false), f.dimH(xm, xw, 200, lab.b, true));
-        if (extra) extra(s, { xm, xe, xw, ym, k });
-        return s;
-      };
       return [
-        {}, // 1: karşı duvarın görülen genişliği (ana şablon)
-        { // 2: dükkân sahibi; rafların tamamını görmek için en küçük ayna genişliği
+        {}, // 1: odadaki kişi; karşı duvarın görülen genişliği (ana şablon)
+        { // 2: otomobil iç dikiz aynası; arkadaki kamyonun ön yüzünü görmek için gereken en küçük ayna genişliği
           vars: {
-            ad: { type: "name" }, L: { values: [40, 45, 50, 60, 70, 75, 80, 90, 100, 120] }, a: { values: [0.5, 0.8, 1, 1.2, 1.5, 2, 2.5] }, b: { values: [2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6] },
+            L: { values: [20, 24, 25, 30, 32, 40] }, a: { values: [0.4, 0.5, 0.6, 0.8] }, b: { values: [4, 5, 6, 8, 10] },
             W: "L * (a + b) / a", d1: "W", d2: "W * a / b", d3: "W * a / (b - a)", d4: "W * b / (a + b)", d5: "W / 2",
           },
-          where: ["b >= a + 1", "W == round(W)", "W <= 600", ...distinct(["L", "d1", "d2", "d3", "d4", "d5"], 0)],
+          where: ["W == round(W)", "W >= 150", "W <= 320", ...distinct(["L", "d1", "d2", "d3", "d4", "d5"], 0)],
           answer: "L", decimals: 0, unit: "cm",
           distractors: ["d2", "d3", "d1", "d4", "d5"],
           text: T(
-            "Bir dükkânın sahibi {ad}, kasada otururken karşısındaki duvara düz bir ayna asmak istiyor. {ad} oturduğunda gözü aynadan {a} m uzakta olacak; arkasındaki raflı duvar aynaya paraleldir ve aynadan {b} m uzaktadır. {ad}, başını oynatmadan aynaya baktığında {W} cm genişliğindeki raf duvarının tamamını görebilmek istiyor. Aynanın genişliği en az kaç cm olmalıdır? (Şekil üstten görünüştür.)",
-            "Shop owner {ad} wants to hang a plane mirror on the wall facing the till. {ad}'s eye will be {a} m from the mirror; the shelf wall behind is parallel to the mirror and {b} m from it. Looking into the mirror without moving, {ad} wants to see the whole shelf wall, {W} cm wide. At least how wide, in cm, must the mirror be? (The figure is a top view.)",
-            "Ladenbesitzer {ad} möchte gegenüber der Kasse einen ebenen Spiegel aufhängen. Das Auge von {ad} ist {a} m vom Spiegel entfernt; die Regalwand dahinter ist parallel zum Spiegel und {b} m von ihm entfernt. {ad} will, ohne sich zu bewegen, die ganze {W} cm breite Regalwand sehen. Wie breit in cm muss der Spiegel mindestens sein? (Draufsicht.)"),
-          figure: (v, f) => fig(v, f, { L: "?", a: f.$("a") + " m", b: f.$("b") + " m" }, (s, p) => s.add(f.text(p.xw - 6, 22, f.$("W") + " cm", { cls: "mut", a: "end" }))),
+            "Bir otomobilin sürücüsünün gözü, ön cama monte edilmiş düz iç dikiz aynasından {a} m uzaktadır. Aracın arkasında, aynaya paralel ön yüzü olan bir kamyon, aynadan {b} m geride gelmektedir. Kamyonun ön yüzünün genişliği {W} cm'dir. Sürücü başını oynatmadan aynaya baktığında kamyonun ön yüzünün tamamını görebilmektedir. Dikiz aynasının genişliği en az kaç cm'dir? (Şekil üstten görünüştür; ayna araç eksenine diktir.)",
+            "The driver's eye of a car is {a} m from the plane interior rear-view mirror fixed to the windscreen. Behind the car, a lorry whose front face is parallel to the mirror is {b} m behind the mirror. The front of the lorry is {W} cm wide. Without moving the head, the driver can just see the whole front of the lorry in the mirror. What is the least width of the mirror, in cm? (Top view; the mirror is perpendicular to the car's axis.)",
+            "Das Auge einer Autofahrerin ist {a} m vom ebenen Innenspiegel an der Windschutzscheibe entfernt. Hinter dem Auto fährt ein Lkw, dessen Front parallel zum Spiegel steht, {b} m hinter dem Spiegel. Die Front des Lkw ist {W} cm breit. Ohne den Kopf zu bewegen, sieht die Fahrerin im Spiegel gerade die ganze Lkw-Front. Wie breit ist der Spiegel mindestens, in cm? (Draufsicht; der Spiegel steht senkrecht zur Fahrzeugachse.)"),
+          figure: (v, f) => {
+            const s = f.svg(400, 225), xm = 70, k = 270 / v.b, ym = 92, xe = xm + v.a * k, xw = xm + v.b * k, hm = Math.max(14, (v.L / 100) * k / 2);
+            s.add(f.rect(xm - 14, ym - 36, xw - 26 - xm + 14, 72, "obj", 12), f.rect(xm + 24, ym - 42, 30, 7, "obj", 2), f.rect(xm + 24, ym + 35, 30, 7, "obj", 2),
+              f.rect(xw - 100, ym - 42, 30, 7, "obj", 2), f.rect(xw - 100, ym + 35, 30, 7, "obj", 2),
+              f.rect(xw, ym - 48, 44, 96, "obj", 3), f.line(xw, ym - 48, xw, ym + 48, "screen"),
+              f.dashed(xe, ym, xm, ym - hm), f.dashed(xe, ym, xm, ym + hm), f.line(xm, ym - hm, xm, ym + hm, "mirror"),
+              f.circle(xe, ym, 7, "obj"), f.dot(xe - 3, ym, 2));
+            s.add(f.text(xe + 4, ym - 18, f.t({ tr: "sürücü", en: "driver", de: "Fahrerin" }), { cls: "mut" }), f.text(xm + 4, ym + hm + 12, f.t({ tr: "dikiz aynası", en: "mirror", de: "Spiegel" }), { cls: "mut", a: "start" }),
+              f.text(xw + 22, ym, f.t({ tr: "kamyon", en: "lorry", de: "Lkw" }), { cls: "mut" }), f.text(xw + 22, ym - 62, f.$("W") + " cm", { cls: "mut" }),
+              f.dimH(xm, xe, 170, f.$("a") + " m", false), f.dimH(xm, xw, 195, f.$("b") + " m", true));
+            return s;
+          },
           steps: T(
-            ["Göz, aynanın {a} m arkasındaki görüntüsünden bakıyormuş gibi görür; görüş alanı bu noktadan aynanın kenarlarına çizilen doğrularla sınırlanır.", "Benzer üçgenler: ayna genişliği / duvarda görülen genişlik = {a} / ({a} + {b}) ⇒ L / {W} = {a} / {=a+b}.", "L = {W} · {a} / {=a+b} = {L} cm."],
-            ["The eye sees as if from its image {a} m behind the mirror; the field of view is bounded by lines from there through the mirror's edges.", "Similar triangles: mirror width / width seen on the wall = {a} / ({a} + {b}) ⇒ L / {W} = {a} / {=a+b}.", "L = {W} · {a} / {=a+b} = {L} cm."],
-            ["Das Auge sieht wie von seinem Bild {a} m hinter dem Spiegel aus; das Gesichtsfeld wird von Geraden durch die Spiegelränder begrenzt.", "Ähnliche Dreiecke: Spiegelbreite / gesehene Wandbreite = {a} / ({a} + {b}) ⇒ L / {W} = {a} / {=a+b}.", "L = {W} · {a} / {=a+b} = {L} cm."]),
+            ["Göz, aynanın {a} m arkasındaki görüntüsünden bakıyormuş gibi görür; görüş alanı bu noktadan aynanın kenarlarına çizilen doğrularla sınırlanır.", "Benzer üçgenler: ayna genişliği / kamyon önünde görülen genişlik = {a} / ({a} + {b}) ⇒ L / {W} = {a} / {=a+b}.", "L = {W} · {a} / {=a+b} = {L} cm."],
+            ["The eye sees as if from its image {a} m behind the mirror; the field of view is bounded by lines from there through the mirror's edges.", "Similar triangles: mirror width / width seen at the lorry = {a} / ({a} + {b}) ⇒ L / {W} = {a} / {=a+b}.", "L = {W} · {a} / {=a+b} = {L} cm."],
+            ["Das Auge sieht wie von seinem Bild {a} m hinter dem Spiegel aus; das Gesichtsfeld wird von Geraden durch die Spiegelränder begrenzt.", "Ähnliche Dreiecke: Spiegelbreite / gesehene Breite am Lkw = {a} / ({a} + {b}) ⇒ L / {W} = {a} / {=a+b}.", "L = {W} · {a} / {=a+b} = {L} cm."]),
         },
-        { // 3: terzide aynaya yaklaşma; görülen bölümün genişlemesi
+        { // 3: dans stüdyosu; dansçı aynaya yaklaşınca karşı duvardaki görülen bölümün genişlemesi
           vars: {
-            ad: { type: "name" }, L: { values: [40, 50, 60, 80, 90, 100, 120] }, b: { values: [3, 4, 5, 6] }, a1: { values: [1.5, 2, 2.5, 3] }, a2: { values: [0.5, 1] },
+            L: { values: [150, 180, 200, 240, 250, 300] }, b: { values: [5, 6, 7, 8] }, a1: { values: [2, 2.5, 3, 4] }, a2: { values: [1, 1.5] },
             a: "a2", W1: "L * (a1 + b) / a1", W2: "L * (a2 + b) / a2", D: "W2 - W1", d1: "W2", d2: "W1", d3: "D / 2", d4: "2 * D", d5: "D + L",
           },
-          where: ["a1 < b - 0.5", "W1 == round(W1)", "W2 == round(W2)", ...distinct(["D", "d1", "d2", "d3", "d4", "d5"], 0)],
+          where: ["a1 < b - 1", "W1 == round(W1)", "W2 == round(W2)", ...distinct(["D", "d1", "d2", "d3", "d4", "d5"], 0)],
           answer: "D", decimals: 0, unit: "cm",
           distractors: ["d1", "d2", "d3", "d4", "d5"],
           text: T(
-            "Bir terzide prova yapan {ad}, genişliği {L} cm olan düz bir aynanın karşısında, aynadan {a1} m uzakta duruyor. Arkasındaki duvar aynaya paraleldir ve aynadan {b} m uzaktadır. {ad} aynaya doğru yürüyüp aynadan {a2} m uzakta duruyor. {ad} başını oynatmadan baktığında aynada görülen arka duvar bölümünün genişliği kaç cm artar? (Şekil üstten görünüştür.)",
-            "{ad}, trying on clothes at a tailor's, stands {a1} m in front of a plane mirror {L} cm wide. The wall behind is parallel to the mirror and {b} m from it. {ad} walks towards the mirror and stops {a2} m from it. By how many cm does the width of the back wall that {ad} sees in the mirror (without moving the head) increase? (The figure is a top view.)",
-            "{ad} steht bei der Anprobe {a1} m vor einem {L} cm breiten ebenen Spiegel. Die Wand dahinter ist parallel zum Spiegel und {b} m von ihm entfernt. {ad} geht auf den Spiegel zu und bleibt {a2} m davor stehen. Um wie viele cm wird der im Spiegel gesehene Teil der Rückwand breiter (Kopf unbewegt)? (Draufsicht.)"),
-          figure: (v, f) => fig(v, f, { L: f.$("L") + " cm", a: f.$("a2") + " m", b: f.$("b") + " m" }, (s, p) => s.add(f.circle(p.xm + v.a1 * p.k, p.ym, 7, "ghost"), f.text(p.xm + v.a1 * p.k, p.ym + 20, f.$("a1") + " m", { cls: "mut" }))),
+            "Bir bale stüdyosunun bir duvarı boydan boya, genişliği {L} cm olan düz bir aynayla kaplıdır. Karşı duvar aynaya paralel ve aynadan {b} m uzaktadır. Bir dansçı, aynanın karşısında aynadan {a1} m uzakta dururken ısınma hareketlerini yapıyor; ardından aynaya doğru yürüyüp aynadan {a2} m uzakta duruyor. Dansçı başını oynatmadan aynaya baktığında karşı duvardan görülen bölümün genişliği kaç cm artar? (Şekil üstten görünüştür.)",
+            "One wall of a ballet studio is covered by a plane mirror {L} cm wide. The opposite wall is parallel to the mirror and {b} m from it. A dancer warming up stands {a1} m from the mirror, then walks towards it and stops {a2} m from it. Without moving the head, by how many cm does the width of the opposite wall that the dancer sees in the mirror increase? (The figure is a top view.)",
+            "Eine Wand eines Ballettstudios ist mit einem {L} cm breiten ebenen Spiegel bedeckt. Die gegenüberliegende Wand ist parallel zum Spiegel und {b} m von ihm entfernt. Eine Tänzerin wärmt sich {a1} m vom Spiegel entfernt auf, geht dann auf ihn zu und bleibt {a2} m davor stehen. Um wie viele cm wird der Teil der Gegenwand breiter, den sie im Spiegel sieht (Kopf unbewegt)? (Draufsicht.)"),
+          figure: (v, f) => {
+            const s = f.svg(400, 268), xm = 70, k = 270 / v.b, ym = 100, xw = xm + v.b * k, x2 = xm + v.a2 * k, x1 = xm + v.a1 * k, hm = Math.min(86, (v.L / 100) * k / 2);
+            s.add(f.rect(xm, 12, xw - xm, 176, "ghost"), f.line(xm + 22, ym - hm + 6, xm + 22, ym + hm - 6, "thin"),
+              f.dashed(x2, ym, xm, ym - hm), f.dashed(x2, ym, xm, ym + hm), f.line(xm, ym - hm, xm, ym + hm, "mirror"), f.line(xw, 12, xw, 188, "screen"),
+              f.circle(x1, ym, 7, "ghost"), f.circle(x2, ym, 7, "obj"), f.dot(x2 - 3, ym, 2), f.arrow(x1 - 10, ym + 18, x2 + 12, ym + 18, "acc"));
+            s.add(f.text(xm + 26, 24, f.t({ tr: "bale barı", en: "barre", de: "Stange" }), { cls: "mut", a: "start", size: 11 }), f.text(xm, ym + hm + 12, f.t({ tr: "stüdyo aynası", en: "studio mirror", de: "Spiegel" }), { cls: "mut" }),
+              f.text(xw - 6, 24, f.t({ tr: "karşı duvar", en: "opposite wall", de: "Gegenwand" }), { cls: "mut", a: "end" }), f.text(x2, ym - 16, f.t({ tr: "dansçı", en: "dancer", de: "Tänzerin" }), { cls: "mut", size: 11 }),
+              f.dimV(xm - 14, ym - hm, ym + hm, f.$("L") + " cm", true), f.dimH(xm, x2, 206, f.$("a2") + " m", false), f.dimH(xm, x1, 226, f.$("a1") + " m", false), f.dimH(xm, xw, 246, f.$("b") + " m", true));
+            return s;
+          },
           steps: T(
             ["Görülen genişlik W = L · (a + b) / a (göz, aynanın a kadar arkasındaki görüntüsünden bakıyormuş gibi).", "Başta: W₁ = {L} · ({a1} + {b}) / {a1} = {W1} cm.", "Sonra: W₂ = {L} · ({a2} + {b}) / {a2} = {W2} cm.", "Artış: {W2} − {W1} = {D} cm. (Aynaya yaklaştıkça görüş alanı genişler.)"],
             ["Width seen W = L · (a + b) / a (the eye looks as if from its image a behind the mirror).", "Before: W₁ = {L} · ({a1} + {b}) / {a1} = {W1} cm.", "After: W₂ = {L} · ({a2} + {b}) / {a2} = {W2} cm.", "Increase: {W2} − {W1} = {D} cm. (The field of view widens as one approaches the mirror.)"],
             ["Gesehene Breite W = L · (a + b) / a (das Auge blickt wie von seinem Bild a hinter dem Spiegel).", "Vorher: W₁ = {L} · ({a1} + {b}) / {a1} = {W1} cm.", "Nachher: W₂ = {L} · ({a2} + {b}) / {a2} = {W2} cm.", "Zunahme: {W2} − {W1} = {D} cm. (Näher am Spiegel wird das Gesichtsfeld breiter.)"]),
         },
-        { // 4: posterin aynaya tam sığması; göz–ayna uzaklığı
+        { // 4: stüdyoda kamera; fon perdesinin tamamı aynada görünsün diye kameranın aynaya uzaklığı
           vars: {
-            ad: { type: "name" }, L: { values: [40, 50, 60, 75, 80, 100] }, a: { values: [0.5, 0.6, 0.8, 1, 1.2, 1.5, 2] }, b: { values: [2.5, 3, 3.5, 4, 4.5, 5] },
+            L: { values: [40, 50, 60, 75, 80, 100] }, a: { values: [0.5, 0.6, 0.8, 1, 1.2, 1.5, 2] }, b: { values: [2.5, 3, 3.5, 4, 4.5, 5] },
             W: "L * (a + b) / a", d1: "L * b / W", d2: "b * (W - L) / L", d3: "L * b / (W + L)", d4: "b / 2", d5: "(W - L) / 100",
           },
           where: ["b >= a + 1", "W == round(W)", "W <= 600", ...distinct(["a", "d1", "d2", "d3", "d4", "d5"], 1)],
           answer: "a", decimals: 1, unit: "m",
           distractors: ["d1", "d2", "d3", "d4", "d5"],
           text: T(
-            "{ad}, odasındaki {L} cm genişliğindeki düz aynaya bakıyor. Arkasındaki duvar aynaya paraleldir ve aynadan {b} m uzaktadır; bu duvarda {W} cm genişliğinde bir poster asılıdır. {ad} başını oynatmadan baktığında posterin tamamı, aynanın iki kenarı arasına tam sığacak biçimde görünüyor. Gözün aynaya uzaklığı kaç m'dir? (Şekil üstten görünüştür.)",
-            "{ad} looks into a plane mirror {L} cm wide in their room. The wall behind is parallel to the mirror and {b} m from it, and a poster {W} cm wide hangs on it. Without moving the head, {ad} sees the whole poster fitting exactly between the two edges of the mirror. How far, in m, is {ad}'s eye from the mirror? (The figure is a top view.)",
-            "{ad} blickt in einen {L} cm breiten ebenen Spiegel im Zimmer. Die Wand dahinter ist parallel zum Spiegel und {b} m entfernt; an ihr hängt ein {W} cm breites Poster. Ohne den Kopf zu bewegen, sieht {ad} das ganze Poster genau zwischen den beiden Spiegelrändern. Wie weit ist das Auge von {ad} vom Spiegel entfernt, in m? (Draufsicht.)"),
-          figure: (v, f) => fig(v, f, { L: f.$("L") + " cm", a: "?", b: f.$("b") + " m" }, (s, p) => s.add(f.text(p.xw - 6, 22, "poster " + f.$("W") + " cm", { cls: "mut", a: "end" }))),
+            "Bir fotoğraf stüdyosunda kameraman, kamerasını genişliği {L} cm olan düz bir aynanın karşısına koyup aynadaki görüntüyü çekecektir. Aynaya paralel olan, aynadan {b} m geride duran fon perdesinin genişliği {W} cm'dir. Kamera sabit kalırken fon perdesinin tamamı, aynanın iki kenarı arasına tam sığacak biçimde görüntüye girmelidir. Kameranın merceği aynadan kaç m uzakta olmalıdır? (Kamera merceği noktasal kabul edilecek; şekil üstten görünüştür.)",
+            "In a photo studio a photographer sets up a camera facing a plane mirror {L} cm wide in order to shoot what the mirror shows. The backdrop, parallel to the mirror and {b} m behind it, is {W} cm wide. With the camera fixed, the whole backdrop must appear in the picture, fitting exactly between the two edges of the mirror. How far from the mirror, in m, must the camera lens be? (Treat the lens as a point; the figure is a top view.)",
+            "In einem Fotostudio stellt ein Fotograf seine Kamera vor einen {L} cm breiten ebenen Spiegel, um das Spiegelbild aufzunehmen. Der Hintergrundvorhang, parallel zum Spiegel und {b} m dahinter, ist {W} cm breit. Bei fester Kamera soll der ganze Vorhang genau zwischen den beiden Spiegelrändern ins Bild passen. Wie weit muss das Objektiv vom Spiegel entfernt sein, in m? (Das Objektiv gilt als punktförmig; die Abbildung ist eine Draufsicht.)"),
+          figure: (v, f) => {
+            const s = f.svg(400, 225), xm = 70, k = 270 / v.b, ym = 92, xe = xm + v.a * k, xw = xm + v.b * k, hm = Math.max(14, (v.L / 100) * k / 2);
+            s.add(f.dashed(xe, ym, xm, ym - hm), f.dashed(xe, ym, xm, ym + hm), f.line(xm, ym - hm, xm, ym + hm, "mirror"),
+              f.rect(xe, ym - 10, 24, 20, "obj", 2), f.poly([[xe, ym - 5], [xe - 9, ym - 9], [xe - 9, ym + 9], [xe, ym + 5]], "obj"), f.line(xe + 12, ym + 10, xe + 12, ym + 26),
+              f.line(xe + 12, ym + 26, xe + 3, ym + 38), f.line(xe + 12, ym + 26, xe + 21, ym + 38),
+              f.line(xw, 14, xw, 160, "screen"), f.circle(xw, 14, 4, "obj"), f.circle(xw, 160, 4, "obj"));
+            s.add(f.text(xe + 12, ym - 22, f.t({ tr: "kamera", en: "camera", de: "Kamera" }), { cls: "mut" }), f.text(xm, ym + hm + 12, f.t({ tr: "ayna", en: "mirror", de: "Spiegel" }), { cls: "mut" }),
+              f.text(xw - 8, 26, f.t({ tr: "fon perdesi ", en: "backdrop ", de: "Vorhang " }) + f.$("W") + " cm", { cls: "mut", a: "end" }),
+              f.dimV(xm - 14, ym - hm, ym + hm, f.$("L") + " cm", true), f.dimH(xm, xe, 182, "?", false), f.dimH(xm, xw, 205, f.$("b") + " m", true));
+            return s;
+          },
           steps: T(
-            ["Görülen genişlik: W = L · (a + b) / a; burada W = {W} cm, L = {L} cm, b = {b} m.", "{W} · a = {L} · a + {L} · {b} ⇒ a · ({W} − {L}) = {L} · {b}.", "a = {L} · {b} / {=W-L} = {a:1} m."],
-            ["Width seen: W = L · (a + b) / a with W = {W} cm, L = {L} cm, b = {b} m.", "{W} · a = {L} · a + {L} · {b} ⇒ a · ({W} − {L}) = {L} · {b}.", "a = {L} · {b} / {=W-L} = {a:1} m."],
-            ["Gesehene Breite: W = L · (a + b) / a mit W = {W} cm, L = {L} cm, b = {b} m.", "{W} · a = {L} · a + {L} · {b} ⇒ a · ({W} − {L}) = {L} · {b}.", "a = {L} · {b} / {=W-L} = {a:1} m."]),
+            ["Kamera merceği, aynanın a kadar arkasındaki görüntüsünden bakıyormuş gibi görür. Görülen genişlik: W = L · (a + b) / a; burada W = {W} cm, L = {L} cm, b = {b} m.", "{W} · a = {L} · a + {L} · {b} ⇒ a · ({W} − {L}) = {L} · {b}.", "a = {L} · {b} / {=W-L} = {a:1} m."],
+            ["The camera lens sees as if from its image a behind the mirror. Width seen: W = L · (a + b) / a with W = {W} cm, L = {L} cm, b = {b} m.", "{W} · a = {L} · a + {L} · {b} ⇒ a · ({W} − {L}) = {L} · {b}.", "a = {L} · {b} / {=W-L} = {a:1} m."],
+            ["Das Objektiv sieht wie von seinem Bild a hinter dem Spiegel aus. Gesehene Breite: W = L · (a + b) / a mit W = {W} cm, L = {L} cm, b = {b} m.", "{W} · a = {L} · a + {L} · {b} ⇒ a · ({W} − {L}) = {L} · {b}.", "a = {L} · {b} / {=W-L} = {a:1} m."]),
         },
-        { // 5: duvar dibinde yürüyen kedi; aynada görünme süresi
+        { // 5: market güvenlik aynası; raf boyunca yürüyen alışveriş arabasının aynada görünme süresi
           vars: {
-            ad: { type: "name" }, L: { values: [40, 45, 50, 60, 70, 75, 80, 90, 100, 120] }, a: { values: [0.5, 0.8, 1, 1.2, 1.5, 2, 2.5] }, b: { values: [2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6] }, v: { values: [20, 25, 40, 50] },
+            L: { values: [50, 60, 75, 80, 90, 100, 120] }, a: { values: [0.5, 0.8, 1, 1.2, 1.5, 2] }, b: { values: [2.5, 3, 3.5, 4, 4.5, 5] }, v: { values: [50, 60, 80, 100] },
             W: "L * (a + b) / a", t: "W / v", d1: "L / v", d2: "W / (2 * v)", d3: "(W - L) / v", d4: "L * (a + b) / b / v", d5: "2 * W / v",
           },
           where: ["b >= a + 1", "W == round(W)", "W <= 600", "abs(t * 10 - round(t * 10)) < 0.000001", ...distinct(["t", "d1", "d2", "d3", "d4", "d5"], 1)],
           answer: "t", decimals: 1, unit: "s",
           distractors: ["d1", "d2", "d3", "d4", "d5"],
           text: T(
-            "{ad}, genişliği {L} cm olan düz bir aynanın karşısında, aynadan {a} m uzakta duruyor. Arkasındaki duvar aynaya paraleldir ve aynadan {b} m uzaktadır. Bir kedi, bu duvarın dibinden duvara paralel olarak {v} cm/s sabit hızla yürüyor. {ad} başını oynatmadan aynaya baktığına göre kedi aynada kaç saniye görünür? (Kedinin boyutları önemsizdir; şekil üstten görünüştür.)",
-            "{ad} stands {a} m in front of a plane mirror {L} cm wide. The wall behind is parallel to the mirror and {b} m from it. A cat walks along the foot of this wall, parallel to it, at a constant {v} cm/s. If {ad} looks into the mirror without moving the head, for how many seconds is the cat visible in the mirror? (Ignore the cat's size; the figure is a top view.)",
-            "{ad} steht {a} m vor einem {L} cm breiten ebenen Spiegel. Die Wand dahinter ist parallel zum Spiegel und {b} m entfernt. Eine Katze läuft am Fuß dieser Wand parallel zu ihr mit konstant {v} cm/s. Wie viele Sekunden ist die Katze im Spiegel zu sehen, wenn {ad} den Kopf nicht bewegt? (Größe der Katze vernachlässigen; Draufsicht.)"),
-          figure: (v, f) => fig(v, f, { L: f.$("L") + " cm", a: f.$("a") + " m", b: f.$("b") + " m" }, (s, p) => s.add(f.circle(p.xw - 10, 150, 5, "obj"), f.arrow(p.xw - 10, 140, p.xw - 10, 112, "acc"), f.text(p.xw - 18, 128, f.$("v") + " cm/s", { cls: "mut", a: "end" }))),
+            "Bir marketin kasa köşesindeki duvara, genişliği {L} cm olan düz bir güvenlik aynası asılmıştır. Kasiyerin gözü aynadan {a} m uzaktadır. Kasanın arkasındaki koridorda, aynaya paralel olan raf sırası aynadan {b} m uzaktadır. Bir müşteri, alışveriş arabasını raf sırasının dibinde raflara paralel olarak {v} cm/s sabit hızla ilerletiyor. Kasiyer başını oynatmadan aynaya baktığına göre araba aynada kaç saniye görünür? (Arabanın boyutları önemsizdir; şekil üstten görünüştür.)",
+            "A plane security mirror {L} cm wide hangs on the wall at the checkout corner of a supermarket. The cashier's eye is {a} m from the mirror. In the aisle behind the checkout, the row of shelves, parallel to the mirror, is {b} m from it. A customer pushes a shopping trolley along the foot of the shelves, parallel to them, at a constant {v} cm/s. If the cashier looks into the mirror without moving the head, for how many seconds is the trolley visible in the mirror? (Ignore the trolley's size; the figure is a top view.)",
+            "An der Wand der Kassenecke eines Supermarkts hängt ein {L} cm breiter ebener Sicherheitsspiegel. Das Auge der Kassiererin ist {a} m vom Spiegel entfernt. Im Gang hinter der Kasse steht die Regalreihe parallel zum Spiegel {b} m davon entfernt. Ein Kunde schiebt seinen Einkaufswagen am Fuß der Regale parallel dazu mit konstant {v} cm/s. Wie viele Sekunden ist der Wagen im Spiegel zu sehen, wenn die Kassiererin den Kopf nicht bewegt? (Größe des Wagens vernachlässigen; Draufsicht.)"),
+          figure: (v, f) => {
+            const s = f.svg(400, 225), xm = 70, k = 270 / v.b, ym = 92, xe = xm + v.a * k, xw = xm + v.b * k, hm = Math.max(14, (v.L / 100) * k / 2);
+            s.add(f.rect(xw, 14, 22, 146, "obj"));
+            for (let y = 14; y < 160; y += 24.3) s.add(f.line(xw, y, xw + 22, y, "thin"));
+            s.add(f.dashed(xe, ym, xm, ym - hm), f.dashed(xe, ym, xm, ym + hm), f.line(xm, ym - hm, xm, ym + hm, "mirror"),
+              f.rect(xe + 12, ym + 14, 20, 12, "obj", 2), f.circle(xe, ym, 7, "obj"), f.dot(xe - 3, ym, 2),
+              f.rect(xw - 22, 138, 16, 10, "obj", 2), f.circle(xw - 18, 150, 2.5), f.circle(xw - 10, 150, 2.5), f.arrow(xw - 14, 134, xw - 14, 100, "acc"));
+            s.add(f.text(xe, ym - 18, f.t({ tr: "kasiyer", en: "cashier", de: "Kassiererin" }), { cls: "mut" }), f.text(xe + 22, ym + 36, f.t({ tr: "kasa", en: "till", de: "Kasse" }), { cls: "mut", size: 10 }),
+              f.text(xm, ym + hm + 12, f.t({ tr: "güvenlik aynası", en: "security mirror", de: "Spiegel" }), { cls: "mut" }), f.text(xw + 11, 168, f.t({ tr: "raflar", en: "shelves", de: "Regale" }), { cls: "mut", size: 11 }),
+              f.text(xw - 28, 118, f.$("v") + " cm/s", { cls: "mut", a: "end" }),
+              f.dimV(xm - 14, ym - hm, ym + hm, f.$("L") + " cm", true), f.dimH(xm, xe, 182, f.$("a") + " m", false), f.dimH(xm, xw, 205, f.$("b") + " m", true));
+            return s;
+          },
           steps: T(
-            ["Kedi, duvarın aynada görülen bölümü boyunca yürürken görünür. Bu bölümün genişliği W = L · (a + b) / a.", "W = {L} · ({a} + {b}) / {a} = {W} cm.", "Süre: t = W / v = {W} / {v} = {t:1} s."],
-            ["The cat is visible while it walks across the part of the wall seen in the mirror, of width W = L · (a + b) / a.", "W = {L} · ({a} + {b}) / {a} = {W} cm.", "Time: t = W / v = {W} / {v} = {t:1} s."],
-            ["Die Katze ist sichtbar, solange sie den im Spiegel gesehenen Wandteil durchquert; seine Breite ist W = L · (a + b) / a.", "W = {L} · ({a} + {b}) / {a} = {W} cm.", "Zeit: t = W / v = {W} / {v} = {t:1} s."]),
+            ["Araba, rafların aynada görülen bölümü boyunca ilerlerken görünür. Bu bölümün genişliği W = L · (a + b) / a (göz, aynanın a kadar arkasındaki görüntüsünden bakıyormuş gibi).", "W = {L} · ({a} + {b}) / {a} = {W} cm.", "Süre: t = W / v = {W} / {v} = {t:1} s."],
+            ["The trolley is visible while it moves across the part of the shelf row seen in the mirror, of width W = L · (a + b) / a (the eye looks as if from its image a behind the mirror).", "W = {L} · ({a} + {b}) / {a} = {W} cm.", "Time: t = W / v = {W} / {v} = {t:1} s."],
+            ["Der Wagen ist sichtbar, solange er den im Spiegel gesehenen Teil der Regalreihe durchquert; seine Breite ist W = L · (a + b) / a (das Auge blickt wie von seinem Bild a hinter dem Spiegel).", "W = {L} · ({a} + {b}) / {a} = {W} cm.", "Zeit: t = W / v = {W} / {v} = {t:1} s."]),
         },
       ];
     })(),

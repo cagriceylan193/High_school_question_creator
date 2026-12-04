@@ -878,13 +878,17 @@ const SOLVERS = {
     // ışın izleme: kaynaktan yüzeye giden ışının kırılan sinüsü n·sinθ; 1'e ulaştığı θ (sınır) ikiye bölmeyle bulunur
     const k = s.kurgu || 1, n = s.k === 2 ? Math.SQRT2 : s.k ? 5 / 3 : 1.25;
     const edge = (nn) => { let lo = 0, hi = Math.PI / 2; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; nn * Math.sin(m) < 1 ? (lo = m) : (hi = m); } return lo; };
-    if (k === 2) { let lo = 0, hi = 1e4; for (let i = 0; i < 200; i++) { const d = (lo + hi) / 2; d * Math.tan(edge(n)) <= s.R ? (lo = d) : (hi = d); } return lo; } // en derin gizli konum
-    if (k === 3) { const r = s.h * Math.tan(edge(n)); return 3 * r * r; }
-    if (k === 4) return s.D / 2 / Math.tan(edge(n)) + s.s;
-    if (k === 5) { const sinc = s.r / Math.hypot(s.h, s.r); let lo = 1, hi = 10; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; Math.sin(edge(m)) > sinc ? (lo = m) : (hi = m); } return lo; }
-    const c = Math.asin(1 / n), depth = s.H - s.s;
-    return 2 * depth * Math.tan(c);
+    const bis = (ok, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; ok(m) ? (lo = m) : (hi = m); } return lo; };
+    if (k === 2) { // fiber: çekirdekte eksenle α yapan ışın, yan yüzeye 90°−α ile gelir; tam yansıma n1·cos α ≥ n2; uçta sinθ = n1·sin α
+      const th = bis((t) => { const al = Math.asin(Math.sin(t) / s.n1); return s.n1 * Math.cos(al) >= s.n2; }, 0, Math.PI / 2);
+      return Math.sin(th);
+    }
+    if (k === 3) return bis((nl) => s.ng * Math.sin(Math.PI / 4) >= nl, 0.5, 5); // hipotenüste tam yansımanın sürdüğü en büyük sıvı indisi
+    if (k === 4) { const tc = s.dr / s.dh; return bis((nn) => Math.tan(edge(nn)) > tc, 1, 20) ; } // tan(c) = Δr/Δh olan n (tan(edge) n'de azalır)
+    if (k === 5) return bis((ng) => Math.asin(s.nm / ng) > (s.c === 37 ? Math.asin(0.6) : s.c === 53 ? Math.asin(0.8) : s.c * Math.PI / 180), 1.0001, 20) ; // sin c = nm/ng; ng büyüdükçe c küçülür
+    return 2 * (s.H - s.s) * Math.tan(Math.asin(1 / n));
   },
+
   "fiz11-optik-iki-ayna-isin-yolu": (s) => {
     // vektörlerle yansıma: d' = 2(d·u)u − d (u: ayna doğrultusu); M1 x ekseni, M2 α açısında
     const k = s.kurgu || 1, r = Math.PI / 180;

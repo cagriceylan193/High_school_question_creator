@@ -53,82 +53,120 @@
       "In a wide tank filled to a depth of {H} cm with a transparent liquid, a point light source sits {if:s|on a stand {s} cm high on the bottom|on the bottom of the tank}. The refractive index of the liquid is n = {if:k == 2|√2|{if:k|5/3|1.25}}. A thin, opaque circular disc is placed on the liquid surface directly above the source. What is the smallest diameter of the disc, in cm, for which no light from the source leaves the liquid surface into the air? (n<sub>air</sub> = 1; sin 37° = 0.6, sin 53° = 0.8, sin 45° = √2/2; reflections from the walls of the tank are negligible.)",
       "In einem breiten Tank, der {H} cm hoch mit einer durchsichtigen Flüssigkeit gefüllt ist, befindet sich eine punktförmige Lichtquelle {if:s|auf einem {s} cm hohen Ständer am Boden|auf dem Boden}. Die Brechzahl der Flüssigkeit ist n = {if:k == 2|√2|{if:k|5/3|1,25}}. Genau über der Quelle wird eine dünne, lichtundurchlässige Kreisscheibe auf die Flüssigkeitsoberfläche gelegt. Wie groß muss der Durchmesser der Scheibe mindestens sein (in cm), damit kein Licht der Quelle durch die Oberfläche in die Luft gelangt? (n<sub>Luft</sub> = 1; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2; Reflexionen an den Tankwänden sind vernachlässigbar.)",
     ),
-    // Kurgular: sınır açısı + geometri; salın altındaki balık, aydınlık dairenin alanı, akvaryumdaki LED'den derinlik, ölçülen daireden kırıcılık indisi.
+    // Kurgular (nesne/düzenek değişir, hepsi tam yansıma): optik fiber (kabul açısı), sıvıya batırılan dürbün prizması,
+    // dalgıcın gökyüzü penceresi (yaklaşırken daralan daireden n), yarım silindir cam bloktan n.
     scenarios: [
-      {}, // 1: lambayı örten en küçük levha (ana şablon)
-      { // 2: salın altındaki balık; görülmemesi için en büyük derinlik
+      {}, // 1: tank tabanındaki lambayı örten en küçük levha (ana şablon)
+      { // 2: optik fiber; çekirdekte tam yansıma için ucuna gelen ışının en büyük açısı
         vars: {
-          k: { values: [0, 1, 2] }, tn: "if(k == 2, 1, if(k, 3, 4) / if(k, 4, 3))", sn: "if(k == 2, sqrt(2) / 2, if(k, 0.6, 0.8))",
-          R: { min: 12, max: 90, step: 3 }, h: "R / tn",
+          p: { values: [1, 2, 3, 4, 5] },
+          n1: "pick(p, 1.3, 1.7, 1.25, 1.5, 1.25)", n2: "pick(p, 1.2, 1.5, 1, 1.2, 1.2)",
+          S: "sqrt(n1 * n1 - n2 * n2)",
+          d1: "n1 - n2", d2: "n1 * n1 - n2 * n2", d3: "n2 / n1", d4: "S / n1", d5: "sqrt(n1 * n1 + n2 * n2) - 1",
         },
-        where: ["abs(h - round(h)) < 0.000001", "h >= 9"],
-        answer: "h", decimals: 0, unit: "cm",
-        distractors: ["R * tn", "2 * R / tn", "R / (2 * tn)", "R * sn", "R / sn", "2 * R * tn"],
+        where: [...distinct(["S", "d1", "d2", "d3", "d4", "d5"], 2)],
+        answer: "S", decimals: 2, unit: "",
+        distractors: ["d3", "d4", "d2", "d1", "d5"],
         text: T(
-          "Bir havuzun yüzeyinde, yarıçapı {R} cm olan ince ve ışık geçirmeyen dairesel bir sal yüzüyor. Küçük bir balık, salın merkezinin tam altında duruyor. Havuzdaki sıvının kırıcılık indisi n = {if:k == 2|√2|{if:k|5/3|1,25}} olarak verilmiştir. Balığın, yüzeyin üstündeki hiçbir noktadan görülememesi için balık yüzeyden en fazla kaç cm derinde olabilir? (n<sub>hava</sub> = 1; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2; balık noktasal kabul edilecek.)",
-          "A thin, opaque circular raft of radius {R} cm floats on the surface of a pool. A small fish stays directly below the centre of the raft. The refractive index of the liquid is n = {if:k == 2|√2|{if:k|5/3|1.25}}. At most how deep below the surface, in cm, can the fish be so that it cannot be seen from any point above the surface? (n<sub>air</sub> = 1; sin 37° = 0.6, sin 53° = 0.8, sin 45° = √2/2; treat the fish as a point.)",
-          "Auf der Oberfläche eines Beckens schwimmt ein dünnes, lichtundurchlässiges, kreisförmiges Floß mit dem Radius {R} cm. Ein kleiner Fisch steht genau unter der Mitte des Floßes. Die Flüssigkeit hat den Brechungsindex n = {if:k == 2|√2|{if:k|5/3|1,25}}. Wie tief (in cm) darf der Fisch höchstens unter der Oberfläche sein, damit er von keinem Punkt über der Oberfläche gesehen werden kann? (n<sub>Luft</sub> = 1; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2; der Fisch gilt als punktförmig.)"),
+          "Bir endoskop kablosundaki optik fiberin çekirdeğinin kırıcılık indisi n<sub>1</sub> = {n1}, kılıfının kırıcılık indisi n<sub>2</sub> = {n2} değerindedir. Hava ortamından fiberin düz kesilmiş ucuna, fiber eksenine göre θ açısıyla gelen bir ışık çekirdeğe girer ve çekirdek–kılıf yüzeyinde tam yansıyarak ilerler. Işığın fiberin içinde bu biçimde ilerleyebilmesi için θ açısının sinüsü en çok kaç olabilir? (n<sub>hava</sub> = 1; fiberin uç yüzeyi eksene diktir.)",
+          "The core of an optical fibre in an endoscope cable has refractive index n<sub>1</sub> = {n1}; its cladding has n<sub>2</sub> = {n2}. Light from air strikes the flat-cut end of the fibre at angle θ to the fibre axis, enters the core and travels on by total reflection at the core–cladding surface. What is the largest value the sine of θ can have if the light is to travel in the fibre this way? (n<sub>air</sub> = 1; the end face is perpendicular to the axis.)",
+          "Der Kern einer Glasfaser in einem Endoskopkabel hat die Brechzahl n<sub>1</sub> = {n1}, der Mantel n<sub>2</sub> = {n2}. Licht aus der Luft trifft unter dem Winkel θ zur Faserachse auf die plan geschnittene Stirnfläche, tritt in den Kern ein und läuft durch Totalreflexion an der Grenze Kern–Mantel weiter. Wie groß darf der Sinus von θ höchstens sein, damit das Licht so in der Faser weiterläuft? (n<sub>Luft</sub> = 1; die Stirnfläche steht senkrecht zur Achse.)"),
         figure: (v, f) => {
-          const s = f.svg(300, 140), cx = 150, ys = 30, sc = 70 / Math.max(v.R, v.h), rr = v.R * sc, hh = v.h * sc;
-          s.add(f.rect(20, ys, 260, 100, "liq"), f.line(20, ys, 280, ys), f.line(cx - rr, ys - 3, cx + rr, ys - 3, "opaque"), f.dashed(cx, ys, cx, ys + hh), f.dashed(cx + rr, ys, cx, ys + hh), f.dot(cx, ys + hh, 4));
-          s.add(f.text(cx, ys - 12, "2 · " + f.$("R") + " cm", { size: 11 }), f.text(cx - 8, ys + hh + 4, f.t({ tr: "balık", en: "fish", de: "Fisch" }), { a: "end", size: 11, cls: "mut" }));
+          const s = f.svg(340, 150), y0 = 56, y1 = 96;
+          s.add(f.rect(70, y0 - 20, 250, 20, "obj"), f.rect(70, y1, 250, 20, "obj"), f.rect(70, y0, 250, y1 - y0, "liq"),
+            f.line(70, y0, 320, y0), f.line(70, y1, 320, y1), f.line(70, y0 - 20, 70, y1 + 20),
+            f.dashed(25, 76, 120, 76), f.arrow(18, 30, 70, 76, "acc"),
+            f.polyline([[70, 76], [135, y0], [200, y1], [265, y0], [320, y1 - 8]], "acc"));
+          s.add(f.text(28, 50, "θ", { cls: "mut" }), f.text(196, 76, f.t({ tr: "çekirdek  n₁ = ", en: "core  n₁ = ", de: "Kern  n₁ = " }) + f.$("n1"), { size: 11 }),
+            f.text(195, y0 - 10, f.t({ tr: "kılıf  n₂ = ", en: "cladding  n₂ = ", de: "Mantel  n₂ = " }) + f.$("n2"), { size: 11, cls: "mut" }),
+            f.text(200, y1 + 10, f.t({ tr: "kılıf", en: "cladding", de: "Mantel" }), { size: 11, cls: "mut" }), f.text(40, 112, f.t({ tr: "hava", en: "air", de: "Luft" }), { cls: "mut" }));
           return s;
         },
         steps: T(
-          ["Sınır açısı: sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}. Balıktan çıkan ışınlar yüzeyde, balığın tam üstünde merkezli ve yarıçapı r = h · tan c olan dairenin içinden havaya çıkar; dışarısında tam yansıma olur.", "Balığın görülmemesi için bu dairenin tamamı salın altında kalmalıdır: h · tan c ≤ {R} cm.", "h ≤ {R} / {if:k == 2|1|{if:k|3/4|4/3}} = {h} cm; balık en fazla {h} cm derinde olabilir (daha derinde daire salın dışına taşar)."],
-          ["Critical angle: sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}. Rays from the fish leave the surface only through a circle of radius r = h · tan c centred above the fish; outside it they are totally reflected.", "For the fish to stay hidden, the whole circle must lie under the raft: h · tan c ≤ {R} cm.", "h ≤ {R} / {if:k == 2|1|{if:k|3/4|4/3}} = {h} cm; the fish may be at most {h} cm deep (deeper, the circle extends beyond the raft)."],
-          ["Grenzwinkel: sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}. Strahlen des Fisches treten nur durch einen Kreis mit dem Radius r = h · tan c über dem Fisch aus; außerhalb werden sie totalreflektiert.", "Damit der Fisch verborgen bleibt, muss der ganze Kreis unter dem Floß liegen: h · tan c ≤ {R} cm.", "h ≤ {R} / {if:k == 2|1|{if:k|3/4|4/3}} = {h} cm; der Fisch darf höchstens {h} cm tief sein (tiefer ragt der Kreis über das Floß hinaus)."]),
+          ["Çekirdekte ışın eksenle α açısı yapsın. Çekirdek–kılıf yüzeyine gelme açısı 90° − α'dır; tam yansıma için n₁ · sin(90° − α) ≥ n₂, yani cos α ≥ n₂ / n₁ = {=n2/n1:3}.", "Uç yüzeyde kırılma: sin θ = n₁ · sin α. En büyük θ, sınır durumunda (cos α = n₂ / n₁) olur.", "sin θ = n₁ · √(1 − n₂² / n₁²) = √(n₁² − n₂²) = √({=n1*n1:4} − {=n2*n2:4}) = {S:2}. (Sık hatalar: n₁ − n₂ almak, karelerin farkının karekökünü almayı unutmak, çekirdeğin içindeki açının sinüsünü vermek.)"],
+          ["Let the ray in the core make angle α with the axis. Its angle of incidence on the core–cladding surface is 90° − α; total reflection needs n₁ · sin(90° − α) ≥ n₂, i.e. cos α ≥ n₂ / n₁ = {=n2/n1:3}.", "Refraction at the end face: sin θ = n₁ · sin α. The largest θ occurs at the limit (cos α = n₂ / n₁).", "sin θ = n₁ · √(1 − n₂² / n₁²) = √(n₁² − n₂²) = √({=n1*n1:4} − {=n2*n2:4}) = {S:2}. (Common mistakes: using n₁ − n₂, forgetting the square root of the difference of squares, giving the sine of the angle inside the core.)"],
+          ["Der Strahl im Kern bilde den Winkel α mit der Achse. Sein Einfallswinkel an der Grenze Kern–Mantel ist 90° − α; Totalreflexion verlangt n₁ · sin(90° − α) ≥ n₂, also cos α ≥ n₂ / n₁ = {=n2/n1:3}.", "Brechung an der Stirnfläche: sin θ = n₁ · sin α. Der größte Winkel θ gehört zum Grenzfall (cos α = n₂ / n₁).", "sin θ = n₁ · √(1 − n₂² / n₁²) = √(n₁² − n₂²) = √({=n1*n1:4} − {=n2*n2:4}) = {S:2}. (Häufige Fehler: n₁ − n₂ verwenden, die Wurzel aus der Differenz der Quadrate vergessen, den Sinus des Winkels im Kern angeben.)"]),
       },
-      { // 3: havuz lambası; yüzeydeki aydınlık dairenin alanı
+      { // 3: sıvıya batırılan dik prizma; tam yansımanın sürdüğü en büyük sıvı indisi
         vars: {
-          k: { values: [0, 1, 2] }, tn: "if(k == 2, 1, if(k, 3, 4) / if(k, 4, 3))", sn: "if(k == 2, sqrt(2) / 2, if(k, 0.6, 0.8))",
-          h: { values: [0.6, 0.9, 1.2, 1.5, 1.8, 2.4] }, r: "h * tn", A: "3 * r * r",
+          ng: { values: [1.5, 1.6, 1.7, 1.8, 1.9, 2] }, M: "ng * sqrt(2) / 2",
+          d1: "ng", d2: "ng * sqrt(2)", d3: "ng * sqrt(3) / 2", d4: "ng / 2", d5: "ng - M",
         },
-        where: [],
-        answer: "A", decimals: 2, unit: "m²",
-        distractors: ["3 * h * h", "3 * (h / tn) * (h / tn)", "3 * r", "r * r", "12 * r * r", "3 * h * h * sn * sn"],
+        where: [...distinct(["M", "d1", "d2", "d3", "d4", "d5"], 2)],
+        answer: "M", decimals: 2, unit: "",
+        distractors: ["d3", "d1", "d2", "d4", "d5"],
         text: T(
-          "Bir yüzme havuzunun tabanına, yüzeyden {h} m derine noktasal bir lamba yerleştirilmiştir. Havuzdaki sıvının kırıcılık indisi n = {if:k == 2|√2|{if:k|5/3|1,25}} olarak verilmiştir. Gece, lambanın ışığı havaya yalnız yüzeydeki dairesel bir bölgeden çıkıyor. Bu bölgenin alanı kaç m²'dir? (n<sub>hava</sub> = 1; π = 3; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2)",
-          "A point lamp is fixed on the floor of a swimming pool, {h} m below the surface. The refractive index of the liquid is n = {if:k == 2|√2|{if:k|5/3|1.25}}. At night the lamp's light leaves into the air only through a circular region of the surface. What is the area of this region, in m²? (n<sub>air</sub> = 1; π = 3; sin 37° = 0.6, sin 53° = 0.8, sin 45° = √2/2)",
-          "Am Boden eines Schwimmbeckens ist {h} m unter der Oberfläche eine punktförmige Lampe angebracht. Die Flüssigkeit hat den Brechungsindex n = {if:k == 2|√2|{if:k|5/3|1,25}}. Nachts tritt das Licht der Lampe nur durch einen kreisförmigen Bereich der Oberfläche in die Luft aus. Wie groß ist die Fläche dieses Bereichs in m²? (n<sub>Luft</sub> = 1; π = 3; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2)"),
-        steps: T(
-          ["sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}.", "Dairenin yarıçapı: r = h · tan c = {h} · {if:k == 2|1|{if:k|3/4|4/3}} = {r:2} m.", "Alan: A = π · r² = 3 · {r:2}² = {A:2} m²."],
-          ["sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}.", "Radius of the circle: r = h · tan c = {h} · {if:k == 2|1|{if:k|3/4|4/3}} = {r:2} m.", "Area: A = π · r² = 3 · {r:2}² = {A:2} m²."],
-          ["sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}.", "Radius des Kreises: r = h · tan c = {h} · {if:k == 2|1|{if:k|3/4|4/3}} = {r:2} m.", "Fläche: A = π · r² = 3 · {r:2}² = {A:2} m²."]),
-      },
-      { // 4: akvaryumdaki LED; yukarıdan görülen aydınlık daireden su derinliği
-        vars: {
-          k: { values: [0, 1, 2] }, tn: "if(k == 2, 1, if(k, 3, 4) / if(k, 4, 3))", sn: "if(k == 2, sqrt(2) / 2, if(k, 0.6, 0.8))",
-          D: { min: 12, max: 96, step: 6 }, s: { values: [2, 3, 4, 5, 6] }, d: "D / (2 * tn)", H: "d + s",
+          "Bir dürbünün dik ikizkenar cam prizmasının kırıcılık indisi {ng} değerindedir. Işık, dik kenarlardan birine dik gelir, hipotenüse 45° ile çarpar ve tam yansıyarak diğer dik kenardan çıkar. Bir bakım sırasında prizma, kırıcılık indisi n<sub>s</sub> olan şeffaf bir sıvıya batırılıyor. Hipotenüste tam yansımanın hâlâ sürebilmesi için n<sub>s</sub> en fazla kaç olabilir? (sin 45° = √2/2)",
+          "The right-angled isosceles glass prism of a pair of binoculars has refractive index {ng}. Light enters one short face perpendicularly, strikes the hypotenuse at 45°, is totally reflected and leaves through the other short face. During servicing the prism is dipped into a transparent liquid of refractive index n<sub>l</sub>. What is the largest n<sub>l</sub> for which total reflection at the hypotenuse still occurs? (sin 45° = √2/2)",
+          "Das gleichschenklig-rechtwinklige Glasprisma eines Fernglases hat die Brechzahl {ng}. Licht tritt senkrecht durch eine Kathetenfläche ein, trifft unter 45° auf die Hypotenuse, wird totalreflektiert und verlässt das Prisma durch die andere Kathetenfläche. Bei der Wartung wird das Prisma in eine durchsichtige Flüssigkeit mit der Brechzahl n<sub>F</sub> getaucht. Wie groß darf n<sub>F</sub> höchstens sein, damit an der Hypotenuse noch Totalreflexion auftritt? (sin 45° = √2/2)"),
+        figure: (v, f) => {
+          const s = f.svg(320, 150);
+          s.add(f.rect(0, 0, 320, 150, "liq"), f.poly([[90, 40], [250, 40], [170, 120]], "obj"),
+            f.dashed(170, 12, 170, 70), f.arrow(95, 115, 130, 80, "acc"), f.line(130, 80, 170, 40, "acc"), f.arrow(170, 40, 210, 80, "acc"), f.arrow(210, 80, 240, 110, "acc"));
+          s.add(f.text(188, 56, "45°", { size: 11, cls: "mut" }), f.text(170, 100, f.t({ tr: "cam  n = ", en: "glass  n = ", de: "Glas  n = " }) + f.$("ng"), { size: 11 }),
+            f.text(180, 22, f.t({ tr: "sıvı", en: "liquid", de: "Flüssigkeit" }), { size: 11, cls: "mut", a: "start" }));
+          return s;
         },
-        where: ["abs(d - round(d)) < 0.000001", "d >= 6"],
-        answer: "H", decimals: 0, unit: "cm",
-        distractors: ["d", "D / tn + s", "D * tn / 2 + s", "D / 2 + s", "d - s", "D * sn / 2 + s", "D / (2 * sn) + s", "D / (4 * tn) + s", "d + 2 * s"],
-        text: T(
-          "Bir akvaryumun tabanına {s} cm yüksekliğinde bir taş konmuş ve taşın tepesine noktasal bir LED yerleştirilmiştir. Akvaryumdaki sıvının kırıcılık indisi n = {if:k == 2|√2|{if:k|5/3|1,25}} değerindedir. Oda karartıldığında, yukarıdan bakan bir öğrenci sıvı yüzeyinde çapı {D} cm olan aydınlık bir daire görüyor; dairenin dışından ışık çıkmıyor. Akvaryumdaki sıvının derinliği kaç cm'dir? (n<sub>hava</sub> = 1; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2; akvaryumun çeperlerinden yansıma önemsiz.)",
-          "A stone {s} cm high stands on the floor of an aquarium, and a point LED is placed on top of it. The liquid in the aquarium has refractive index n = {if:k == 2|√2|{if:k|5/3|1.25}}. With the room dark, a student looking from above sees a bright circle of diameter {D} cm on the liquid surface; no light leaves outside it. How deep is the liquid in the aquarium, in cm? (n<sub>air</sub> = 1; sin 37° = 0.6, sin 53° = 0.8, sin 45° = √2/2; reflections from the walls are negligible.)",
-          "Auf dem Boden eines Aquariums steht ein {s} cm hoher Stein, auf dem eine punktförmige LED liegt. Die Flüssigkeit im Aquarium hat den Brechungsindex n = {if:k == 2|√2|{if:k|5/3|1,25}}. Im abgedunkelten Raum sieht ein Schüler von oben auf der Oberfläche einen hellen Kreis mit dem Durchmesser {D} cm; außerhalb tritt kein Licht aus. Wie tief ist die Flüssigkeit im Aquarium, in cm? (n<sub>Luft</sub> = 1; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2; Reflexionen an den Wänden vernachlässigbar.)"),
         steps: T(
-          ["Dairenin kenarındaki ışın yüzeye sınır açısıyla gelir: sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}.", "Yarıçap r = {D} / 2 = {=D/2} cm; LED'in yüzeyden derinliği d = r / tan c = {=D/2} / {if:k == 2|1|{if:k|3/4|4/3}} = {d} cm.", "LED taşın üzerinde olduğundan sıvının derinliği: H = d + {s} = {H} cm."],
-          ["The ray at the edge of the circle meets the surface at the critical angle: sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}.", "Radius r = {D} / 2 = {=D/2} cm; depth of the LED below the surface d = r / tan c = {=D/2} / {if:k == 2|1|{if:k|3/4|4/3}} = {d} cm.", "The LED sits on the stone, so the liquid depth is H = d + {s} = {H} cm."],
-          ["Der Randstrahl trifft unter dem Grenzwinkel auf: sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}.", "Radius r = {D} / 2 = {=D/2} cm; Tiefe der LED unter der Oberfläche d = r / tan c = {=D/2} / {if:k == 2|1|{if:k|3/4|4/3}} = {d} cm.", "Die LED liegt auf dem Stein, also ist die Flüssigkeit H = d + {s} = {H} cm tief."]),
+          ["Işık hipotenüse 45° ile gelir. Cam–sıvı yüzeyinde tam yansıma için gelme açısı sınır açısından küçük olmamalıdır: sin 45° ≥ n<sub>s</sub> / n<sub>cam</sub>.", "Sınır durumu: n<sub>s</sub> = {ng} · sin 45° = {ng} · √2/2.", "n<sub>s</sub> = {M:2}. Sıvı bundan yoğunsa sınır açısı 45°'den büyük olur ve ışık hipotenüsten sıvıya geçer. (Sık hatalar: n<sub>cam</sub>'ın kendisini almak, √2 ile çarpmak, 60° için sin değerini kullanmak.)"],
+          ["The light meets the hypotenuse at 45°. For total reflection at the glass–liquid surface the angle of incidence must not be below the critical angle: sin 45° ≥ n<sub>l</sub> / n<sub>glass</sub>.", "Limiting case: n<sub>l</sub> = {ng} · sin 45° = {ng} · √2/2.", "n<sub>l</sub> = {M:2}. In a denser liquid the critical angle exceeds 45° and light passes out through the hypotenuse. (Common mistakes: giving n<sub>glass</sub> itself, multiplying by √2, using sin 60°.)"],
+          ["Das Licht trifft die Hypotenuse unter 45°. Für Totalreflexion an der Grenze Glas–Flüssigkeit darf der Einfallswinkel nicht kleiner als der Grenzwinkel sein: sin 45° ≥ n<sub>F</sub> / n<sub>Glas</sub>.", "Grenzfall: n<sub>F</sub> = {ng} · sin 45° = {ng} · √2/2.", "n<sub>F</sub> = {M:2}. In einer dichteren Flüssigkeit ist der Grenzwinkel größer als 45° und das Licht tritt an der Hypotenuse aus. (Häufige Fehler: n<sub>Glas</sub> selbst angeben, mit √2 multiplizieren, sin 60° verwenden.)"]),
       },
-      { // 5: ölçülen aydınlık daireden sıvının kırıcılık indisi
+      { // 4: dalgıcın gökyüzü penceresi; yaklaşırken daralan daireden sıvının indisi
         vars: {
-          p: { values: [1, 2, 3, 4, 5] }, a: "pick(p, 3, 4, 5, 12, 8, 15)", b: "pick(p, 4, 3, 12, 5, 15, 8)", c: "pick(p, 5, 5, 13, 13, 17, 17)",
-          m: { values: [2, 3, 4, 5, 6] }, h: "a * m", r: "b * m", n: "c / b",
+          p: { values: [1, 2, 3, 4, 5, 6] }, a: "pick(p, 3, 4, 5, 12, 8, 15)", b: "pick(p, 4, 3, 12, 5, 15, 8)", c: "pick(p, 5, 5, 13, 13, 17, 17)",
+          m: { values: [0.5, 1, 1.5, 2] }, dh: "b * m", dr: "a * m", n: "c / a",
         },
-        where: ["h <= 90", "r <= 90"],
+        where: ["dh <= 9", "dr <= 9", ...distinct(["n", "c / b", "b / a", "a / b", "c / (2 * a)", "(a + b) / a"], 2)],
         answer: "n", decimals: 2, unit: "",
-        distractors: ["c / a", "a / b", "(a + b) / b", "c / (2 * b)", "b / a + 1", "(c + b) / (2 * b)"],
+        distractors: ["c / b", "b / a", "a / b", "(a + b) / a", "c / (2 * a)"],
         text: T(
-          "Bir öğrenci, bilinmeyen saydam bir sıvıyla dolu geniş bir kabın tabanına noktasal bir ışık kaynağı koyuyor. Kaynak sıvı yüzeyinden {h} cm derindedir. Karanlık odada sıvı yüzeyinde, kaynağın tam üstünde merkezli ve yarıçapı {r} cm olan aydınlık bir daire görülüyor; dairenin dışından ışık çıkmıyor. Sıvının kırıcılık indisi kaçtır? (n<sub>hava</sub> = 1)",
-          "A student places a point light source on the bottom of a wide container filled with an unknown transparent liquid. The source is {h} cm below the liquid surface. In a dark room a bright circle of radius {r} cm, centred directly above the source, is seen on the surface; no light leaves outside it. What is the refractive index of the liquid? (n<sub>air</sub> = 1)",
-          "Ein Schüler legt eine punktförmige Lichtquelle auf den Boden eines breiten Gefäßes mit einer unbekannten durchsichtigen Flüssigkeit. Die Quelle liegt {h} cm unter der Oberfläche. Im dunklen Raum erscheint auf der Oberfläche ein heller Kreis mit dem Radius {r} cm genau über der Quelle; außerhalb tritt kein Licht aus. Wie groß ist der Brechungsindex der Flüssigkeit? (n<sub>Luft</sub> = 1)"),
+          "Bir deney havuzundaki bilinmeyen saydam sıvının içinde yüzeye bakan bir dalgıç, yüzeyin üstündeki dünyayı yalnızca yüzeydeki dairesel bir pencereden görebiliyor; pencere gözünün tam üstünde ortalanmıştır. Dalgıç dik yukarı doğru {dh} m yaklaştığında bu pencerenin yarıçapı {dr} m küçülüyor. Sıvının kırıcılık indisi kaçtır? (n<sub>hava</sub> = 1; dalgıcın gözü noktasal kabul edilecek.)",
+          "A diver in an unknown transparent liquid in a test pool looks up at the surface and can see the world above only through a circular window in the surface, centred directly above the eye. When the diver rises {dh} m straight up, the radius of this window shrinks by {dr} m. What is the refractive index of the liquid? (n<sub>air</sub> = 1; treat the diver's eye as a point.)",
+          "Ein Taucher in einer unbekannten durchsichtigen Flüssigkeit eines Testbeckens blickt nach oben und sieht die Welt über der Oberfläche nur durch ein kreisförmiges Fenster in der Oberfläche, genau über dem Auge zentriert. Steigt der Taucher {dh} m senkrecht nach oben, verkleinert sich der Radius dieses Fensters um {dr} m. Wie groß ist der Brechungsindex der Flüssigkeit? (n<sub>Luft</sub> = 1; das Auge gilt als punktförmig.)"),
+        figure: (v, f) => {
+          const s = f.svg(320, 180), cx = 150, ys = 36, h1 = Math.min(110, 120 * v.b / v.a), h2 = h1 / 2, k = v.a / v.b;
+          const r1 = h1 * k, r2 = h2 * k;
+          s.add(f.rect(10, ys, 300, 140, "liq"), f.line(10, ys, 310, ys),
+            f.dashed(cx, ys, cx, ys + h1), f.dashed(cx, ys + h1, cx + r1, ys), f.dashed(cx, ys + h1, cx - r1, ys), f.dashed(cx, ys + h2, cx + r2, ys), f.dashed(cx, ys + h2, cx - r2, ys),
+            f.circle(cx, ys + h1, 5, "ghost"), f.circle(cx, ys + h2, 5), f.dot(cx, ys + h2, 2),
+            f.dimV(cx - 18, ys + h2, ys + h1, f.$("dh") + " m", true), f.dimH(cx + r2, cx + r1, ys - 14, f.$("dr") + " m", false));
+          s.add(f.text(cx + 10, ys + h2 + 6, f.t({ tr: "dalgıç", en: "diver", de: "Taucher" }), { a: "start", size: 11, cls: "mut" }), f.text(300, ys - 8, f.t({ tr: "hava", en: "air", de: "Luft" }), { a: "end", size: 11, cls: "mut" }));
+          return s;
+        },
         steps: T(
-          ["Dairenin kenarındaki ışın yüzeye sınır açısıyla gelir. Bu ışının kaynaktan yüzeye kadar aldığı yol: √({h}² + {r}²) = {=c*m} cm.", "Gelme açısı normalle (düşeyle) ölçülür: sin c = {r} / {=c*m} = {=b/c:4}.", "sin c = 1 / n ⇒ n = {=c*m} / {r} = {n:2}."],
-          ["The ray at the edge of the circle meets the surface at the critical angle. Its path from the source to the surface: √({h}² + {r}²) = {=c*m} cm.", "The angle of incidence is measured from the normal (vertical): sin c = {r} / {=c*m} = {=b/c:4}.", "sin c = 1 / n ⇒ n = {=c*m} / {r} = {n:2}."],
-          ["Der Randstrahl trifft unter dem Grenzwinkel auf. Sein Weg von der Quelle zur Oberfläche: √({h}² + {r}²) = {=c*m} cm.", "Der Einfallswinkel wird zum Lot (Senkrechte) gemessen: sin c = {r} / {=c*m} = {=b/c:4}.", "sin c = 1 / n ⇒ n = {=c*m} / {r} = {n:2}."]),
+          ["Dalgıcın gözünden pencerenin kenarına giden ışın yüzeye sınır açısı c ile varır; pencere yarıçapı r = h · tan c. Dalgıç Δh kadar yaklaşırsa yarıçap Δr = Δh · tan c kadar küçülür.", "tan c = Δr / Δh = {dr} / {dh} = {a} / {b} ⇒ sin c = {a} / {c} (dik kenarları {a} ve {b} olan dik üçgen).", "n = 1 / sin c = {c} / {a} = {n:2}. (Sık hatalar: cos c ile bölmek, tan c'yi n sanmak, c / (2a) yazmak.)"],
+          ["The ray from the diver's eye to the edge of the window reaches the surface at the critical angle c; window radius r = h · tan c. If the diver rises by Δh the radius shrinks by Δr = Δh · tan c.", "tan c = Δr / Δh = {dr} / {dh} = {a} / {b} ⇒ sin c = {a} / {c} (right triangle with legs {a} and {b}).", "n = 1 / sin c = {c} / {a} = {n:2}. (Common mistakes: dividing by cos c, taking tan c as n, writing c / (2a).)"],
+          ["Der Strahl vom Auge des Tauchers zum Fensterrand trifft die Oberfläche unter dem Grenzwinkel c; Fensterradius r = h · tan c. Steigt der Taucher um Δh, schrumpft der Radius um Δr = Δh · tan c.", "tan c = Δr / Δh = {dr} / {dh} = {a} / {b} ⇒ sin c = {a} / {c} (rechtwinkliges Dreieck mit den Katheten {a} und {b}).", "n = 1 / sin c = {c} / {a} = {n:2}. (Häufige Fehler: durch cos c teilen, tan c als n nehmen, c / (2a) schreiben.)"]),
+      },
+      { // 5: yarım silindir cam blok; tam yansıma açısından camın indisi
+        vars: {
+          c: { values: [30, 37, 45, 53] }, nm: { values: [1.2, 1.25, 1.3, 1.4] },
+          sc: "if(c == 30, 0.5, if(c == 37, 0.6, if(c == 45, sqrt(2) / 2, 0.8)))", cc: "if(c == 30, sqrt(3) / 2, if(c == 37, 0.8, if(c == 45, sqrt(2) / 2, 0.6)))",
+          ng: "nm / sc", d1: "nm * sc", d2: "nm / cc", d3: "1 / sc", d4: "nm * cc", d5: "nm / (2 * sc)",
+        },
+        where: ["ng <= 2.8", ...distinct(["ng", "d1", "d2", "d3", "d4", "d5"], 2)],
+        answer: "ng", decimals: 2, unit: "",
+        distractors: ["d3", "d2", "d1", "d4", "d5"],
+        text: T(
+          "Optik masada, düz yüzü yatay olan yarım silindir biçimli bir cam bloğun düz yüzü, kırıcılık indisi {nm} olan şeffaf bir yağla kaplanmıştır. Bir lazer, bloğun eğri yüzeyine dik gelecek biçimde merkeze yöneltiliyor; ışın merkezde düz yüzeye düşeyle {c}° açıyla çarpıyor. Bu açıda yağa geçen ışın yüzeyi tam sıyırıyor (kırılma açısı 90°). Camın kırıcılık indisi kaçtır? (sin 30° = 0,5; sin 37° = 0,6; sin 45° = √2/2; sin 53° = 0,8)",
+          "On an optical bench the flat face of a semicircular glass block, which lies horizontal, is covered with a transparent oil of refractive index {nm}. A laser is aimed at the centre along a radius of the curved surface, so it meets the flat face at the centre at {c}° to the vertical. At this angle the refracted ray in the oil just grazes the surface (angle of refraction 90°). What is the refractive index of the glass? (sin 30° = 0.5; sin 37° = 0.6; sin 45° = √2/2; sin 53° = 0.8)",
+          "Auf einer optischen Bank ist die waagerechte ebene Fläche eines halbkreisförmigen Glasblocks mit einem durchsichtigen Öl der Brechzahl {nm} bedeckt. Ein Laser wird entlang eines Radius der gekrümmten Fläche auf den Mittelpunkt gerichtet und trifft die ebene Fläche dort unter {c}° zur Senkrechten. Bei diesem Winkel streift der gebrochene Strahl im Öl gerade die Oberfläche (Brechungswinkel 90°). Wie groß ist die Brechzahl des Glases? (sin 30° = 0,5; sin 37° = 0,6; sin 45° = √2/2; sin 53° = 0,8)"),
+        figure: (v, f) => {
+          const s = f.svg(320, 170), cx = 160, cy = 70, R = 70, th = v.c * Math.PI / 180;
+          const lx = cx - R * Math.sin(th), ly = cy + R * Math.cos(th);
+          s.add(f.rect(60, cy - 40, 200, 40, "liq"), f.path(`M${cx - R},${cy} A${R},${R} 0 0 0 ${cx + R},${cy} Z`, "obj"), f.line(60, cy, 260, cy),
+            f.dashed(cx, cy - 40, cx, cy + R + 10), f.arrow(lx + 12 * Math.sin(th), ly - 12 * Math.cos(th), cx, cy, "acc"),
+            f.arrow(cx, cy - 1, cx + 85, cy - 1, "acc"));
+          s.add(f.rect(lx - 14, ly - 3, 18, 10, "lamp"), f.text(lx - 18, ly + 14, f.t({ tr: "lazer", en: "laser", de: "Laser" }), { size: 11, cls: "mut", a: "end" }),
+            f.text(cx + 12, cy + 24, f.$("c") + "°", { size: 11, cls: "mut", a: "start" }),
+            f.text(cx + 20, cy + 50, f.t({ tr: "cam  n = ?", en: "glass  n = ?", de: "Glas  n = ?" }), { size: 11 }), f.text(cx + 90, cy - 24, f.t({ tr: "yağ  n = ", en: "oil  n = ", de: "Öl  n = " }) + f.$("nm"), { size: 11, cls: "mut", a: "end" }));
+          return s;
+        },
+        steps: T(
+          ["Kırılan ışın yüzeyi sıyırıyorsa kırılma açısı 90°'dir; gelme açısı sınır açısıdır: c = {c}°.", "Snell yasası: n<sub>cam</sub> · sin {c}° = n<sub>yağ</sub> · sin 90° = {nm}.", "n<sub>cam</sub> = {nm} / {sc:3} = {ng:2}. (Sık hatalar: bölmek yerine çarpmak, yağın indisini unutup 1 / sin c yazmak, cos kullanmak.)"],
+          ["If the refracted ray grazes the surface the angle of refraction is 90°; the angle of incidence is the critical angle: c = {c}°.", "Snell's law: n<sub>glass</sub> · sin {c}° = n<sub>oil</sub> · sin 90° = {nm}.", "n<sub>glass</sub> = {nm} / {sc:3} = {ng:2}. (Common mistakes: multiplying instead of dividing, forgetting the oil and writing 1 / sin c, using cos.)"],
+          ["Streift der gebrochene Strahl die Oberfläche, ist der Brechungswinkel 90°; der Einfallswinkel ist der Grenzwinkel: c = {c}°.", "Snellsches Gesetz: n<sub>Glas</sub> · sin {c}° = n<sub>Öl</sub> · sin 90° = {nm}.", "n<sub>Glas</sub> = {nm} / {sc:3} = {ng:2}. (Häufige Fehler: multiplizieren statt dividieren, das Öl vergessen und 1 / sin c schreiben, cos verwenden.)"]),
       },
     ],
 
