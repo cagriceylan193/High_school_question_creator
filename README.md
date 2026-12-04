@@ -450,6 +450,7 @@ node tools/check.js
 
 ```bash
 node tools/check.js --id fiz-hareket-yol --sessiz
+node tools/kurgu-denetim.js --id fiz-optik-* --sessiz   # kurgu: yazı–çizgi çakışması, sayı gerçekliği (tools/gerceklik.json), kurgu farklılığı; --png <klasör> bulgulu şekilleri kaydeder
 node tools/kalip-al.js fiz-hareket-yol --ozet
 ```
 
