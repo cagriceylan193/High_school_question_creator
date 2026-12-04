@@ -206,8 +206,22 @@ const SOLVERS = {
     return PROJ(vx, vy, 0).x;
   },
   // --- çembersel ---
-  "fiz12-cembersel-kuvvet": (s) => (s.m * s.v * s.v) / s.r,
-  "fiz12-cembersel-ivme": (s) => (2 * 3 * s.r / s.T) ** 2 / s.r,
+  "fiz12-cembersel-kuvvet": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return s.m * (2 * Math.PI * s.r / s.Tp) ** 2 / s.r * (3 / Math.PI) ** 2; // π = 3 kuralı
+    if (k === 3) return s.m * (s.kmh / 3.6) ** 2 / s.r;
+    if (k === 4) return Math.sqrt((s.F * s.r) / s.m);
+    if (k === 5) return s.m * (s.v * 1000) ** 2 / (s.R * 1e6);
+    return (s.m * s.v * s.v) / s.r;
+  },
+  "fiz12-cembersel-ivme": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return (2 * 3 * s.n / 60) ** 2 * s.r;
+    if (k === 3) return (s.kmh / 3.6) ** 2 / s.r;
+    if (k === 4) return (2 * 3 * s.f) ** 2 * (s.rc / 100);
+    if (k === 5) return Math.sqrt(s.a * s.r);
+    return (2 * 3 * s.r / s.T) ** 2 / s.r;
+  },
   // --- enerji, momentum ---
   "fiz-enerji-kinetik": (s) => 0.5 * s.m * s.v * s.v,
   "fiz-enerji-potansiyel": (s) => s.m * G * s.h,
@@ -299,7 +313,14 @@ const SOLVERS = {
   "fiz11-ip-gerilme-surtunmeli": (s) => { const a = (s.F - s.k * (s.m1 + s.m2) * G) / (s.m1 + s.m2); return s.m1 * (a + s.k * G); },
   "fiz11-egik-duzlem-yukari": (s) => (s.F - s.m * G * SIN[s.ang] - s.k * s.m * G * COS[s.ang]) / s.m,
   "fiz11-masa-makara-surtunmeli": (s) => { const a = (s.m2 * G - s.k * s.m1 * G) / (s.m1 + s.m2); return s.m1 * (a + s.k * G); },
-  "fiz11-cembersel-egimli-viraj": (s) => Math.sqrt(s.r * G * (SIN[s.ang] / COS[s.ang])),
+  "fiz11-cembersel-egimli-viraj": (s) => {
+    const k = s.kurgu || 1, tan = k === 3 ? null : SIN[s.ang] / COS[s.ang];
+    if (k === 2) return (s.v * s.v) / (G * tan);
+    if (k === 3) return (s.v * s.v) / (G * s.r);
+    if (k === 4) return Math.sqrt(s.r * G * tan) * 3.6;
+    if (k === 5) return s.m * G * tan;
+    return Math.sqrt(s.r * G * tan);
+  },
   "fiz11-asansor-ip": (s) => { const accUp = (s.up && s.fast) || (!s.up && !s.fast); return s.m * (G + (accUp ? s.a : -s.a)); },
   "fiz11-egik-atis-tepeden": (s) => {
     // yerden yüksekliği H olan noktadan atış: H + vy·t − 5t² = 0 denkleminin pozitif kökü
@@ -353,7 +374,14 @@ const SOLVERS = {
     if (k === 5) return Math.hypot(vx, vy - G * s.t);
     return vx;
   },
-  "fiz11-cembersel-cizgisel-hiz": (s) => (2 * 3 * s.r) / (s.t / s.n),
+  "fiz11-cembersel-cizgisel-hiz": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return s.kmh / 3.6 / s.r;
+    if (k === 3) return (2 * 3 * (s.rc / 100) * (s.n / 60));
+    if (k === 4) return (2 * 3 * s.L) / s.T;
+    if (k === 5) return (2 * 3 * s.Lc * 10) / 3600;
+    return (2 * 3 * s.r * s.n) / s.t;
+  },
   "fiz11-cembersel-viraj": (s) => {
     const k = s.kurgu || 1;
     if (k === 2) { const vmax = Math.sqrt(s.mu * G * s.r); return vmax / s.r; } // v_maks = √(μgr), ω = v / r
@@ -376,7 +404,14 @@ const SOLVERS = {
     if (k === 2) return (fc - wToward) / (s.top ? -1 : 1); // koltuk tepkisi: üstte dışa (yukarı), altta içe (yukarı)
     return fc - wToward; // ip / ray / çeper tepkisi merkeze doğru
   },
-  "fiz11-cembersel-tumsek": (s) => s.m * G - (s.m * s.v * s.v) / s.r,
+  "fiz11-cembersel-tumsek": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return s.m * (G + (s.v * s.v) / s.r);
+    if (k === 3) return Math.sqrt(G * s.r);
+    if (k === 4) return Math.sqrt(s.r * (G - s.N / s.m));
+    if (k === 5) return (s.v * s.v) / (s.N / s.m - G);
+    return s.m * (G - (s.v * s.v) / s.r);
+  },
   "fiz10-guc-vinc": (s) => (s.m * G * s.h) / s.t,
   "fiz10-guc-kuvvet-hiz": (s) => (s.P * 1000) / s.v,
   "fiz10-is-fx-grafik": (s) => s.F0 * s.x1 + 0.5 * s.F0 * (s.x2 - s.x1),
