@@ -61,6 +61,38 @@
       }));
       return s;
     },
+    // Kurgular: aynı model (F–t grafiğinden itme, Δp = I, v = v₀ + I/m); farklı nesneler.
+    scenarios: [
+      {}, // 1: yatay düzlemde cisim (ana şablon)
+      { // 2: hava rayı arabası
+        text: T(
+          "Sürtünmesiz yatay hava rayında {v0} m/s süratle doğu yönünde giden {m} kg kütleli bir arabaya, t = 0 anından başlayarak doğu–batı doğrultusunda yatay bir F kuvveti uygulanıyor. Kuvvetin zamana bağlı grafiği şekildeki gibidir; pozitif değerler doğu yönünü gösterir. Buna göre arabanın t = {t4} s anındaki sürati kaç m/s'dir?",
+          "A cart of mass {m} kg moves east at {v0} m/s on a frictionless horizontal air track. From t = 0 on, a horizontal force F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the cart at t = {t4} s, in m/s?",
+          "Ein Wagen der Masse {m} kg bewegt sich auf einer reibungsfreien waagerechten Luftkissenbahn mit {v0} m/s nach Osten. Ab t = 0 wirkt auf ihn eine waagerechte Kraft F in Ost-West-Richtung. Das Kraft-Zeit-Diagramm ist abgebildet; positive Werte zeigen nach Osten. Wie schnell ist der Wagen zum Zeitpunkt t = {t4} s in m/s?",
+        ),
+      },
+      { // 3: buzda kızak
+        text: T(
+          "Sürtünmesiz yatay buzda {v0} m/s süratle doğu yönünde kayan {m} kg kütleli bir kızağa, t = 0 anından başlayarak doğu–batı doğrultusunda yatay bir F kuvveti uygulanıyor. Kuvvetin zamana bağlı grafiği şekildeki gibidir; pozitif değerler doğu yönünü gösterir. Buna göre kızağın t = {t4} s anındaki sürati kaç m/s'dir?",
+          "A sled of mass {m} kg slides east at {v0} m/s on frictionless horizontal ice. From t = 0 on, a horizontal force F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the sled at t = {t4} s, in m/s?",
+          "Ein Schlitten der Masse {m} kg gleitet auf reibungsfreiem waagerechtem Eis mit {v0} m/s nach Osten. Ab t = 0 wirkt auf ihn eine waagerechte Kraft F in Ost-West-Richtung. Das Kraft-Zeit-Diagramm ist abgebildet; positive Werte zeigen nach Osten. Wie schnell ist der Schlitten zum Zeitpunkt t = {t4} s in m/s?",
+        ),
+      },
+      { // 4: uzay aracı (sürtünmesiz ortam), kuvvet sensörü
+        text: T(
+          "Sürtünmesiz sayılan yatay bir düzlemde {v0} m/s süratle doğu yönünde ilerleyen {m} kg kütleli bir robot araca, t = 0 anından başlayarak doğu–batı doğrultusunda yatay bir F itki kuvveti uygulanıyor. Kuvvetin zamana bağlı grafiği şekildeki gibidir; pozitif değerler doğu yönünü gösterir. Buna göre robotun t = {t4} s anındaki sürati kaç m/s'dir?",
+          "A robot vehicle of mass {m} kg moves east at {v0} m/s on a horizontal surface, taken as frictionless. From t = 0 on, a horizontal thrust F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the robot at t = {t4} s, in m/s?",
+          "Ein Roboterfahrzeug der Masse {m} kg fährt auf einer als reibungsfrei angenommenen waagerechten Ebene mit {v0} m/s nach Osten. Ab t = 0 wirkt auf es ein waagerechter Schub F in Ost-West-Richtung. Das Kraft-Zeit-Diagramm ist abgebildet; positive Werte zeigen nach Osten. Wie schnell ist das Robotfahrzeug zum Zeitpunkt t = {t4} s in m/s?",
+        ),
+      },
+      { // 5: hokey diski
+        text: T(
+          "Sürtünmesiz buz pistinde {v0} m/s süratle doğu yönünde kayan {m} kg kütleli bir diske, t = 0 anından başlayarak doğu–batı doğrultusunda yatay bir F kuvveti uygulanıyor. Kuvvetin zamana bağlı grafiği şekildeki gibidir; pozitif değerler doğu yönünü gösterir. Buna göre diskin t = {t4} s anındaki sürati kaç m/s'dir?",
+          "A puck of mass {m} kg slides east at {v0} m/s on a frictionless ice rink. From t = 0 on, a horizontal force F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the puck at t = {t4} s, in m/s?",
+          "Ein Puck der Masse {m} kg gleitet auf einer reibungsfreien Eisfläche mit {v0} m/s nach Osten. Ab t = 0 wirkt auf ihn eine waagerechte Kraft F in Ost-West-Richtung. Das Kraft-Zeit-Diagramm ist abgebildet; positive Werte zeigen nach Osten. Wie schnell ist der Puck zum Zeitpunkt t = {t4} s in m/s?",
+        ),
+      },
+    ],
   });
 
   // ---------- 2) Kafa kafaya kenetlenme: kaybolan kinetik enerji (çok adımlı) ----------
@@ -88,6 +120,38 @@
       "Two skaters gliding towards each other along the same line on an ice rink collide, hold on to each other and move on together. Before the collision skater K ({m1} kg) moves east at {v1} m/s and skater L ({m2} kg) moves west at {v2} m/s. How many joules of the skaters' total kinetic energy are converted into other forms (heat, sound, deformation) in the collision? (Friction with the ice is negligible.)",
       "Zwei Eisläufer gleiten auf derselben Geraden aufeinander zu, stoßen zusammen, halten sich aneinander fest und bewegen sich gemeinsam weiter. Vor dem Stoß fährt Läufer K ({m1} kg) mit {v1} m/s nach Osten und Läufer L ({m2} kg) mit {v2} m/s nach Westen. Wie viele Joule der gesamten kinetischen Energie werden beim Stoß in andere Energieformen (Wärme, Schall, Verformung) umgewandelt? (Reibung mit dem Eis ist vernachlässigbar.)",
     ),
+    // Kurgular: aynı model (kenetlenen cisimlerde ΔE = E₀ − E_son, zıt yönlü momentum); farklı nesneler.
+    scenarios: [
+      {}, // 1: patenciler (ana şablon)
+      { // 2: bumper arabaları
+        text: T(
+          "Eğlence parkındaki düz bir pistte aynı doğru üzerinde birbirine doğru giden iki araç çarpışınca kenetleniyor ve birlikte hareket ediyor. Çarpışmadan önce {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle batıya gitmektedir. Buna göre çarpışmada araçların toplam kinetik enerjisinin kaç J'lük kısmı başka enerji türlerine (ısı, ses, şekil değiştirme) dönüşür? (Pistle sürtünme önemsizdir.)",
+          "On a straight amusement-park track, two cars moving toward each other on the same line lock together on colliding and move as one. Before the collision, car K ({m1} kg) travels east at {v1} m/s and car L ({m2} kg) travels west at {v2} m/s. How many joules of the cars' total kinetic energy are converted into other forms (heat, sound, deformation)? (Ignore friction with the track.)",
+          "Auf einer geraden Vergnügungspark-Bahn fahren zwei Wagen auf derselben Geraden aufeinander zu, verhaken sich beim Zusammenstoß und bewegen sich gemeinsam weiter. Vor dem Stoß fährt der Wagen K ({m1} kg) mit {v1} m/s nach Osten und der Wagen L ({m2} kg) mit {v2} m/s nach Westen. Wie viel Joule der gesamten kinetischen Energie der Wagen werden in andere Energieformen (Wärme, Schall, Verformung) umgewandelt? (Reibung mit der Bahn vernachlässigen.)",
+        ),
+      },
+      { // 3: hava rayı
+        text: T(
+          "Sürtünmesiz bir hava rayında aynı doğru üzerinde birbirine doğru giden iki araba çarpışınca tutunuyor ve birlikte hareket ediyor. Çarpışmadan önce {m1} kg kütleli K arabası {v1} m/s süratle doğuya, {m2} kg kütleli L arabası {v2} m/s süratle batıya gitmektedir. Buna göre çarpışmada arabaların toplam kinetik enerjisinin kaç J'lük kısmı başka enerji türlerine (ısı, ses, şekil değiştirme) dönüşür?",
+          "On a frictionless air track, two carts moving toward each other on the same line stick together on colliding and move as one. Before the collision, cart K ({m1} kg) travels east at {v1} m/s and cart L ({m2} kg) travels west at {v2} m/s. How many joules of the carts' total kinetic energy are converted into other forms (heat, sound, deformation)?",
+          "Auf einer reibungsfreien Luftkissenbahn fahren zwei Wagen auf derselben Geraden aufeinander zu, bleiben beim Zusammenstoß aneinander haften und bewegen sich gemeinsam weiter. Vor dem Stoß fährt der Wagen K ({m1} kg) mit {v1} m/s nach Osten und der Wagen L ({m2} kg) mit {v2} m/s nach Westen. Wie viel Joule der gesamten kinetischen Energie der Wagen werden in andere Energieformen (Wärme, Schall, Verformung) umgewandelt?",
+        ),
+      },
+      { // 4: kil toplar
+        text: T(
+          "Sürtünmesiz yatay bir tezgâhta aynı doğru üzerinde birbirine doğru yuvarlanan iki kil topu çarpışınca birbirine yapışıyor ve birlikte hareket ediyor. Çarpışmadan önce {m1} kg kütleli K topu {v1} m/s süratle doğuya, {m2} kg kütleli L topu {v2} m/s süratle batıya gitmektedir. Buna göre çarpışmada topların toplam kinetik enerjisinin kaç J'lük kısmı başka enerji türlerine (ısı, ses, şekil değiştirme) dönüşür?",
+          "On a frictionless horizontal bench, two clay balls rolling toward each other on the same line stick together on colliding and move as one. Before the collision, ball K ({m1} kg) travels east at {v1} m/s and ball L ({m2} kg) travels west at {v2} m/s. How many joules of the balls' total kinetic energy are converted into other forms (heat, sound, deformation)?",
+          "Auf einer reibungsfreien waagerechten Werkbank rollen zwei Tonkugeln auf derselben Geraden aufeinander zu, bleiben beim Zusammenstoß aneinander haften und bewegen sich gemeinsam weiter. Vor dem Stoß rollt die Kugel K ({m1} kg) mit {v1} m/s nach Osten und die Kugel L ({m2} kg) mit {v2} m/s nach Westen. Wie viel Joule der gesamten kinetischen Energie der Kugeln werden in andere Energieformen (Wärme, Schall, Verformung) umgewandelt?",
+        ),
+      },
+      { // 5: kızaklar
+        text: T(
+          "Donmuş bir gölde aynı doğru üzerinde birbirine doğru kayan iki kızak çarpışınca kenetleniyor ve birlikte hareket ediyor. Çarpışmadan önce {m1} kg kütleli K kızağı {v1} m/s süratle doğuya, {m2} kg kütleli L kızağı {v2} m/s süratle batıya gitmektedir. Buna göre çarpışmada kızakların toplam kinetik enerjisinin kaç J'lük kısmı başka enerji türlerine (ısı, ses, şekil değiştirme) dönüşür? (Buzla sürtünme önemsizdir.)",
+          "On a frozen lake, two sleds sliding toward each other on the same line lock together on colliding and move as one. Before the collision, sled K ({m1} kg) travels east at {v1} m/s and sled L ({m2} kg) travels west at {v2} m/s. How many joules of the sleds' total kinetic energy are converted into other forms (heat, sound, deformation)? (Ignore friction with the ice.)",
+          "Auf einem zugefrorenen See gleiten zwei Schlitten auf derselben Geraden aufeinander zu, verhaken sich beim Zusammenstoß und bewegen sich gemeinsam weiter. Vor dem Stoß fährt der Schlitten K ({m1} kg) mit {v1} m/s nach Osten und der Schlitten L ({m2} kg) mit {v2} m/s nach Westen. Wie viel Joule der gesamten kinetischen Energie der Schlitten werden in andere Energieformen (Wärme, Schall, Verformung) umgewandelt? (Reibung mit dem Eis vernachlässigen.)",
+        ),
+      },
+    ],
   });
 
   // ---------- 3) Dik açılı kenetlenme (iki boyut): yargılar ----------
@@ -158,6 +222,38 @@
       );
       return s;
     },
+    // Kurgular: aynı model (dik çarpışmada kenetlenme, vektörel momentum korunumu); farklı araç ve ortam. Yargılar ortak ("araç").
+    scenarios: [
+      {}, // 1: buzlu kavşak (ana şablon)
+      { // 2: liman
+        text: T(
+          "Buzlu bir liman sahasında {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken yolların kesiştiği noktada çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince zeminin sürtünmesi önemsizdir.) Buna göre,",
+          "In an icy harbour yard, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide where their paths cross; the vehicles lock together and slide on. (Ground friction during the collision is negligible.) Therefore,",
+          "Auf einem vereisten Hafengelände stoßen Fahrzeug K ({m1} kg, {v1} m/s nach Osten) und Fahrzeug L ({m2} kg, {v2} m/s nach Norden) an der Kreuzung ihrer Wege zusammen; die Fahrzeuge verhaken sich und rutschen gemeinsam weiter. (Die Bodenreibung während des Stoßes ist vernachlässigbar.) Damit gilt:",
+        ),
+      },
+      { // 3: buz pisti oyun
+        text: T(
+          "Buz pistinde {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken pistin ortasında çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince pistin sürtünmesi önemsizdir.) Buna göre,",
+          "On an ice rink, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide in the middle of the rink; the vehicles lock together and slide on. (Friction of the rink during the collision is negligible.) Therefore,",
+          "Auf einer Eisfläche stoßen Fahrzeug K ({m1} kg, {v1} m/s nach Osten) und Fahrzeug L ({m2} kg, {v2} m/s nach Norden) in der Mitte der Fläche zusammen; die Fahrzeuge verhaken sich und rutschen gemeinsam weiter. (Die Reibung der Fläche während des Stoßes ist vernachlässigbar.) Damit gilt:",
+        ),
+      },
+      { // 4: kar yolu
+        text: T(
+          "Karla kaplı bir otopark alanında {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken alanın ortasında çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince zeminin sürtünmesi önemsizdir.) Buna göre,",
+          "In a snow-covered car park, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide in the middle of the lot; the vehicles lock together and slide on. (Ground friction during the collision is negligible.) Therefore,",
+          "Auf einem verschneiten Parkplatz stoßen Fahrzeug K ({m1} kg, {v1} m/s nach Osten) und Fahrzeug L ({m2} kg, {v2} m/s nach Norden) in der Mitte des Platzes zusammen; die Fahrzeuge verhaken sich und rutschen gemeinsam weiter. (Die Bodenreibung während des Stoßes ist vernachlässigbar.) Damit gilt:",
+        ),
+      },
+      { // 5: hava masası
+        text: T(
+          "Sürtünmesiz bir hava masasında {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken masanın ortasında çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince sürtünme önemsizdir.) Buna göre,",
+          "On a frictionless air table, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide in the middle of the table; the vehicles lock together and slide on. (Friction is negligible during the collision.) Therefore,",
+          "Auf einem reibungsfreien Lufttisch stoßen Fahrzeug K ({m1} kg, {v1} m/s nach Osten) und Fahrzeug L ({m2} kg, {v2} m/s nach Norden) in der Mitte des Tisches zusammen; die Fahrzeuge verhaken sich und rutschen gemeinsam weiter. (Die Reibung während des Stoßes ist vernachlässigbar.) Damit gilt:",
+        ),
+      },
+    ],
   });
 
   // ---------- 4) Eşit kuvvetle durdurma: durma sürelerinin sıralanması (p = √(2mE)) ----------
@@ -193,6 +289,38 @@
       ]));
       return s;
     },
+    // Kurgular: aynı model (aynı F ile durdurma: t = p/F = √(2mE)/F); farklı nesneler. Tablo ortak.
+    scenarios: [
+      {}, // 1: K, L, M cisimleri (ana şablon)
+      { // 2: kızaklar
+        text: T(
+          "Sürtünmesiz buzda kayan K, L ve M kızaklarının kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak kızaklar durduruluyor. Buna göre durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
+          "Sleds K, L and M slide on frictionless ice; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
+          "Die Schlitten K, L und M gleiten auf reibungsfreiem Eis; ihre Massen und kinetischen Energien stehen in der Tabelle. Jeder wird durch eine konstante Kraft F gleichen Betrags entgegen seiner Bewegungsrichtung abgebremst. Wie verhalten sich die Bremszeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub>?",
+        ),
+      },
+      { // 3: hava rayı arabaları
+        text: T(
+          "Sürtünmesiz hava rayında hareket eden K, L ve M arabalarının kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak arabalar durduruluyor. Buna göre durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
+          "Carts K, L and M move on a frictionless air track; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
+          "Die Wagen K, L und M bewegen sich auf einer reibungsfreien Luftkissenbahn; ihre Massen und kinetischen Energien stehen in der Tabelle. Jeder wird durch eine konstante Kraft F gleichen Betrags entgegen seiner Bewegungsrichtung abgebremst. Wie verhalten sich die Bremszeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub>?",
+        ),
+      },
+      { // 4: curling taşları
+        text: T(
+          "Sürtünmesiz buz pistinde kayan K, L ve M curling taşlarının kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak taşlar durduruluyor. Buna göre durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
+          "Curling stones K, L and M slide on a frictionless ice sheet; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
+          "Die Curlingsteine K, L und M gleiten auf einer reibungsfreien Eisfläche; ihre Massen und kinetischen Energien stehen in der Tabelle. Jeder wird durch eine konstante Kraft F gleichen Betrags entgegen seiner Bewegungsrichtung abgebremst. Wie verhalten sich die Bremszeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub>?",
+        ),
+      },
+      { // 5: vagonlar
+        text: T(
+          "Sürtünmesiz düz rayda hareket eden K, L ve M vagonlarının kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak vagonlar durduruluyor. Buna göre durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
+          "Wagons K, L and M move on a frictionless straight track; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
+          "Die Wagen K, L und M bewegen sich auf einem reibungsfreien geraden Gleis; ihre Massen und kinetischen Energien stehen in der Tabelle. Jeder wird durch eine konstante Kraft F gleichen Betrags entgegen seiner Bewegungsrichtung abgebremst. Wie verhalten sich die Bremszeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub>?",
+        ),
+      },
+    ],
   });
 
   // ---------- 5) Yazılı: balistik sarkaç (MEB yazılı biçimi, kısmi puanlı) ----------
@@ -291,6 +419,38 @@
             "Explains that the tension does no work, only gravity does, so mechanical energy is conserved.",
             "Erklärt, dass die Fadenspannung keine Arbeit verrichtet, nur die Schwerkraft, und die mechanische Energie daher erhalten bleibt.") },
         ],
+      },
+    ],
+    // Kurgular: aynı model (momentum korunumu + kenetlenme + salınımda enerji korunumu); farklı düzenek ve ortam. Sorular ortak.
+    scenarios: [
+      {}, // 1: laboratuvar balistik sarkacı (ana şablon)
+      { // 2: polis kriminal laboratuvarı
+        text: T(
+          "Bir kriminal laboratuvarda mermi hızını ölçmek için uzun iplerle tavana asılmış {M} kg kütleli bir ahşap takoz kullanılıyor. Kütlesi {mg} g olan mermi yatay olarak takoza ateşleniyor ve takozun içinde kalıyor. Takoz ve mermi birlikte salınarak ilk konumlarından en çok h = {h} cm yükseğe çıkıyor. (g = 10 m/s²; hava direnci önemsizdir; çarpışma çok kısa sürer.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "In a forensic laboratory, a wooden block of mass {M} kg hanging from the ceiling on long strings is used to measure the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
+          "In einem kriminaltechnischen Labor wird zur Messung der Geschossgeschwindigkeit ein an langen Fäden von der Decke hängender Holzklotz der Masse {M} kg verwendet. Ein Geschoss der Masse {mg} g wird waagerecht in den Klotz geschossen und bleibt darin stecken. Klotz und Geschoss schwingen gemeinsam aus und steigen höchstens h = {h} cm über ihre Anfangslage. (g = 10 m/s²; Luftwiderstand vernachlässigbar; der Stoß dauert sehr kurz.) Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 3: üniversite fizik lab. deneyi
+        text: T(
+          "Bir üniversitenin fizik uygulama laboratuvarında öğrenciler, mermi hızını ölçmek için uzun iplerle tavana asılmış {M} kg kütleli bir takoz kullanıyor. Kütlesi {mg} g olan mermi yatay olarak takoza ateşleniyor ve takozun içinde kalıyor. Takoz ve mermi birlikte salınarak ilk konumlarından en çok h = {h} cm yükseğe çıkıyor. (g = 10 m/s²; hava direnci önemsizdir; çarpışma çok kısa sürer.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "In a university physics teaching laboratory, students use a block of mass {M} kg hanging from the ceiling on long strings to measure the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
+          "In einem physikalischen Praktikumslabor einer Universität verwenden Studierende zur Messung der Geschossgeschwindigkeit einen an langen Fäden von der Decke hängenden Klotz der Masse {M} kg. Ein Geschoss der Masse {mg} g wird waagerecht in den Klotz geschossen und bleibt darin stecken. Klotz und Geschoss schwingen gemeinsam aus und steigen höchstens h = {h} cm über ihre Anfangslage. (g = 10 m/s²; Luftwiderstand vernachlässigbar; der Stoß dauert sehr kurz.) Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 4: müze/gösteri
+        text: T(
+          "Bir bilim merkezindeki sergi düzeneğinde, mermi hızını göstermek için uzun iplerle tavana asılmış {M} kg kütleli bir kauçuk takoz kullanılıyor. Kütlesi {mg} g olan mermi yatay olarak takoza ateşleniyor ve takozun içinde kalıyor. Takoz ve mermi birlikte salınarak ilk konumlarından en çok h = {h} cm yükseğe çıkıyor. (g = 10 m/s²; hava direnci önemsizdir; çarpışma çok kısa sürer.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "In an exhibit at a science centre, a rubber block of mass {M} kg hanging from the ceiling on long strings is used to demonstrate the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
+          "An einer Ausstellungsstation in einem Science Center wird zur Demonstration der Geschossgeschwindigkeit ein an langen Fäden von der Decke hängender Gummiklotz der Masse {M} kg verwendet. Ein Geschoss der Masse {mg} g wird waagerecht in den Klotz geschossen und bleibt darin stecken. Klotz und Geschoss schwingen gemeinsam aus und steigen höchstens h = {h} cm über ihre Anfangslage. (g = 10 m/s²; Luftwiderstand vernachlässigbar; der Stoß dauert sehr kurz.) Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 5: atış poligonu
+        text: T(
+          "Bir atış poligonunda mermi hızını ölçmek için uzun çelik halatlarla tavana asılmış {M} kg kütleli bir kum torbası takozu kullanılıyor. Kütlesi {mg} g olan mermi yatay olarak takoza ateşleniyor ve takozun içinde kalıyor. Takoz ve mermi birlikte salınarak ilk konumlarından en çok h = {h} cm yükseğe çıkıyor. (g = 10 m/s²; hava direnci önemsizdir; çarpışma çok kısa sürer.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "At a shooting range, a sandbag block of mass {M} kg hanging from the ceiling on long steel cables is used to measure the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
+          "Auf einem Schießstand wird zur Messung der Geschossgeschwindigkeit ein an langen Stahlseilen von der Decke hängender Sandsackklotz der Masse {M} kg verwendet. Ein Geschoss der Masse {mg} g wird waagerecht in den Klotz geschossen und bleibt darin stecken. Klotz und Geschoss schwingen gemeinsam aus und steigen höchstens h = {h} cm über ihre Anfangslage. (g = 10 m/s²; Luftwiderstand vernachlässigbar; der Stoß dauert sehr kurz.) Beantworte die folgenden Fragen.",
+        ),
       },
     ],
   });

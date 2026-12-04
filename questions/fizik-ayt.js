@@ -850,6 +850,38 @@
       "Sürtünmesiz yatay düzlemde {v1} m/s hızla giden {m1} kg kütleli K cismi, durmakta olan {m2} kg kütleli L cismine çarpıp ona yapışıyor. Çarpışmadan sonra cisimlerin ortak hızı kaç m/s olur?",
       "On a frictionless horizontal surface, object K ({m1} kg) moving at {v1} m/s hits object L ({m2} kg) at rest and sticks to it. What is their common speed after the collision, in m/s?",
       "Auf einer reibungsfreien waagerechten Fläche stößt Körper K ({m1} kg) mit {v1} m/s auf den ruhenden Körper L ({m2} kg) und bleibt an ihm haften. Wie groß ist ihre gemeinsame Geschwindigkeit danach in m/s?"),
+    // Kurgular: aynı model (momentum korunumu, esnek olmayan çarpışma); farklı nesneler ve ortamlar.
+    scenarios: [
+      {}, // 1: K ve L cisimleri (ana şablon)
+      { // 2: buzda iki kızak
+        text: T(
+          "Sürtünmesiz yatay buzda {v1} m/s hızla giden {m1} kg kütleli K kızağı, durmakta olan {m2} kg kütleli L kızağına çarpıp ona kenetleniyor. Çarpışmadan sonra kızakların ortak hızı kaç m/s olur?",
+          "On frictionless horizontal ice, sled K ({m1} kg) moving at {v1} m/s hits sled L ({m2} kg), which is at rest, and they lock together. What is the common velocity of the sleds after the collision, in m/s?",
+          "Auf reibungsfreiem waagerechtem Eis stößt der Schlitten K ({m1} kg) mit {v1} m/s gegen den ruhenden Schlitten L ({m2} kg) und beide koppeln aneinander. Wie groß ist die gemeinsame Geschwindigkeit der Schlitten nach dem Stoß in m/s?",
+        ),
+      },
+      { // 3: hava yastıklı ray
+        text: T(
+          "Sürtünmesiz sayılan yatay bir hava rayında {v1} m/s hızla giden {m1} kg kütleli K arabası, durmakta olan {m2} kg kütleli L arabasına çarpıp ona yapışıyor. Çarpışmadan sonra arabaların ortak hızı kaç m/s olur?",
+          "On a horizontal air track, taken as frictionless, cart K ({m1} kg) moving at {v1} m/s hits cart L ({m2} kg), which is at rest, and sticks to it. What is the common velocity of the carts after the collision, in m/s?",
+          "Auf einer waagerechten, als reibungsfrei angenommenen Luftkissenbahn stößt der Wagen K ({m1} kg) mit {v1} m/s gegen den ruhenden Wagen L ({m2} kg) und bleibt an ihm haften. Wie groß ist die gemeinsame Geschwindigkeit der Wagen nach dem Stoß in m/s?",
+        ),
+      },
+      { // 4: oyuncak vagonlar
+        text: T(
+          "Sürtünmesiz düz bir rayda {v1} m/s hızla giden {m1} kg kütleli K vagonu, rayda durmakta olan {m2} kg kütleli L vagonuna çarpıp kenetleniyor. Çarpışmadan sonra vagonların ortak hızı kaç m/s olur?",
+          "On a straight frictionless track, wagon K ({m1} kg) moving at {v1} m/s hits wagon L ({m2} kg), which stands still on the track, and they couple. What is the common velocity of the wagons after the collision, in m/s?",
+          "Auf einem geraden reibungsfreien Gleis stößt der Wagen K ({m1} kg) mit {v1} m/s gegen den stehenden Wagen L ({m2} kg) und beide kuppeln. Wie groß ist die gemeinsame Geschwindigkeit der Wagen nach dem Stoß in m/s?",
+        ),
+      },
+      { // 5: kil toplar
+        text: T(
+          "Sürtünmesiz yatay bir masada {v1} m/s hızla yuvarlanan {m1} kg kütleli K kil topu, durmakta olan {m2} kg kütleli L kil topuna çarpıp ona yapışıyor. Çarpışmadan sonra topların ortak hızı kaç m/s olur?",
+          "On a frictionless horizontal table, a clay ball K ({m1} kg) moving at {v1} m/s hits a clay ball L ({m2} kg), which is at rest, and sticks to it. What is the common velocity of the balls after the collision, in m/s?",
+          "Auf einem reibungsfreien waagerechten Tisch trifft die Tonkugel K ({m1} kg) mit {v1} m/s auf die ruhende Tonkugel L ({m2} kg) und bleibt an ihr haften. Wie groß ist die gemeinsame Geschwindigkeit der Kugeln nach dem Stoß in m/s?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -862,6 +894,38 @@
       "Kütlesi {m} kg olan bir top duvara {v1} m/s hızla dik olarak çarpıyor ve {v2} m/s hızla geri dönüyor. Top duvara {dt} s değdiğine göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
       "A {m} kg ball hits a wall head-on at {v1} m/s and bounces back at {v2} m/s. The contact lasts {dt} s. What is the magnitude of the average force of the wall on the ball, in newtons?",
       "Ein Ball der Masse {m} kg trifft senkrecht mit {v1} m/s auf eine Wand und prallt mit {v2} m/s zurück. Die Berührung dauert {dt} s. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in Newton?"),
+    // Kurgular: aynı model (F_ort·Δt = |Δp|, hız yönü değişir); farklı top ve duvar.
+    scenarios: [
+      {}, // 1: duvara çarpan top (ana şablon)
+      { // 2: squash
+        text: T(
+          "Kütlesi {m} kg olan bir squash topu kort duvarına {v1} m/s hızla dik olarak çarpıyor ve {v2} m/s hızla geri dönüyor. Top duvara {dt} s değdiğine göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
+          "A squash ball of mass {m} kg hits the court wall perpendicularly at {v1} m/s and rebounds at {v2} m/s. The ball is in contact with the wall for {dt} s. What is the magnitude of the average force the wall exerts on the ball, in N?",
+          "Ein Squashball der Masse {m} kg trifft mit {v1} m/s senkrecht auf die Wand des Courts und springt mit {v2} m/s zurück. Der Ball berührt die Wand {dt} s lang. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in N?",
+        ),
+      },
+      { // 3: hentbol antrenman
+        text: T(
+          "Antrenmanda kütlesi {m} kg olan bir hentbol topu, salon duvarına {v1} m/s hızla dik olarak çarpıp {v2} m/s hızla geri dönüyor. Top duvara {dt} s değdiğine göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
+          "In training, a handball of mass {m} kg hits the hall wall perpendicularly at {v1} m/s and rebounds at {v2} m/s. The ball is in contact with the wall for {dt} s. What is the magnitude of the average force the wall exerts on the ball, in N?",
+          "Im Training trifft ein Handball der Masse {m} kg mit {v1} m/s senkrecht auf die Hallenwand und springt mit {v2} m/s zurück. Der Ball berührt die Wand {dt} s lang. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in N?",
+        ),
+      },
+      { // 4: tenis duvarı
+        text: T(
+          "Bir tenisçi, kütlesi {m} kg olan topu antrenman duvarına {v1} m/s hızla dik olarak vuruyor; top {v2} m/s hızla geri dönüyor. Top duvarla {dt} s temas ettiğine göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
+          "A tennis player hits a ball of mass {m} kg perpendicularly against a practice wall at {v1} m/s; the ball returns at {v2} m/s. The ball is in contact with the wall for {dt} s. What is the magnitude of the average force the wall exerts on the ball, in N?",
+          "Eine Tennisspielerin schlägt einen Ball der Masse {m} kg mit {v1} m/s senkrecht gegen eine Trainingswand; der Ball kommt mit {v2} m/s zurück. Der Ball berührt die Wand {dt} s lang. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in N?",
+        ),
+      },
+      { // 5: lastik top, laboratuvar
+        text: T(
+          "Fizik laboratuvarında kütlesi {m} kg olan bir lastik top, sert bir duvara {v1} m/s hızla dik olarak çarpıyor ve {v2} m/s hızla geri sekiyor. Temas süresi {dt} s olduğuna göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
+          "In the physics lab a rubber ball of mass {m} kg hits a rigid wall perpendicularly at {v1} m/s and bounces back at {v2} m/s. The contact time is {dt} s. What is the magnitude of the average force the wall exerts on the ball, in N?",
+          "Im Physiklabor trifft ein Gummiball der Masse {m} kg mit {v1} m/s senkrecht auf eine feste Wand und springt mit {v2} m/s zurück. Die Berührungszeit beträgt {dt} s. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in N?",
+        ),
+      },
+    ],
   });
 
   add({
