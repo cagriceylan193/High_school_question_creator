@@ -22,6 +22,20 @@
   };
 
   // ---------- 1) F–t grafiğinden son sürat (pozitif yamuk + negatif dikdörtgen alan) ----------
+  // İtme–zaman grafiği şekli: üstte kurgunun nesnesi (v0 ile doğuya), altta F–t grafiği. o = {kind, surf}
+  const itmeSekil = (o) => (v, f) => {
+    const s = f.svg(340, 285), y = 54, h = 34, w = 52, x = 30;
+    s.add(f.zemin(o.surf, 10, 330, y), f.nesne(o.kind, x, y - h, w, h, f.$("m") + " kg"), f.arrow(x + w + 6, y - h / 2, x + w + 50, y - h / 2, "acc"),
+      f.text(x + w + 56, y - h / 2, "v_0 = " + f.$("v0") + " m/s", { a: "start", halo: true }));
+    s.add(f.graph({
+      x: 60, y: 100, w: 215, h: 150, xmax: v.t4 + 1, ymin: -v.F2 - 10, ymax: v.F1 + 10,
+      xticks: [v.t1, v.t2, v.t3, v.t4], yticks: [v.F1, -v.F2],
+      fx: (t) => f.n(t), fy: (q) => f.n(q),
+      xLabel: f.t({ tr: "t (s)", en: "t (s)", de: "t (s)" }), yLabel: "F (N)",
+      pts: [[0, 0], [v.t1, v.F1], [v.t2, v.F1], [v.t3, 0], [v.t3, -v.F2], [v.t4, -v.F2], [v.t4, 0]],
+    }));
+    return s;
+  };
   add({
     id: "fiz11-itme-ft-grafik-son-hiz", level: 2,
     vars: {
@@ -50,21 +64,12 @@
       "An object of mass {m} kg moves east at {v0} m/s on a frictionless horizontal surface. From t = 0 on, a horizontal force F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the object at t = {t4} s, in m/s?",
       "Ein Körper der Masse {m} kg bewegt sich auf einer reibungsfreien waagerechten Ebene mit {v0} m/s nach Osten. Ab t = 0 wirkt auf ihn eine waagerechte Kraft F in Ost-West-Richtung. Das Kraft-Zeit-Diagramm ist abgebildet; positive Werte zeigen nach Osten. Wie schnell ist der Körper zum Zeitpunkt t = {t4} s in m/s?",
     ),
-    figure: (v, f) => {
-      const s = f.svg(340, 230);
-      s.add(f.graph({
-        x: 60, y: 30, w: 215, h: 165, xmax: v.t4 + 1, ymin: -v.F2 - 10, ymax: v.F1 + 10,
-        xticks: [v.t1, v.t2, v.t3, v.t4], yticks: [v.F1, -v.F2],
-        fx: (x) => f.n(x), fy: (y) => f.n(y),
-        xLabel: f.t({ tr: "t (s)", en: "t (s)", de: "t (s)" }), yLabel: "F (N)",
-        pts: [[0, 0], [v.t1, v.F1], [v.t2, v.F1], [v.t3, 0], [v.t3, -v.F2], [v.t4, -v.F2], [v.t4, 0]],
-      }));
-      return s;
-    },
+    figure: itmeSekil({ kind: "block", surf: "plain" }),
     // Kurgular: aynı model (F–t grafiğinden itme, Δp = I, v = v₀ + I/m); farklı nesneler.
     scenarios: [
       {}, // 1: yatay düzlemde cisim (ana şablon)
       { // 2: hava rayı arabası
+        figure: itmeSekil({ kind: "cart", surf: "plain" }),
         text: T(
           "Sürtünmesiz yatay hava rayında {v0} m/s süratle doğu yönünde giden {m} kg kütleli bir arabaya, t = 0 anından başlayarak doğu–batı doğrultusunda yatay bir F kuvveti uygulanıyor. Kuvvetin zamana bağlı grafiği şekildeki gibidir; pozitif değerler doğu yönünü gösterir. Buna göre arabanın t = {t4} s anındaki sürati kaç m/s'dir?",
           "A cart of mass {m} kg moves east at {v0} m/s on a frictionless horizontal air track. From t = 0 on, a horizontal force F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the cart at t = {t4} s, in m/s?",
@@ -72,6 +77,7 @@
         ),
       },
       { // 3: buzda kızak
+        figure: itmeSekil({ kind: "sled", surf: "buz" }),
         text: T(
           "Sürtünmesiz yatay buzda {v0} m/s süratle doğu yönünde kayan {m} kg kütleli bir kızağa, t = 0 anından başlayarak doğu–batı doğrultusunda yatay bir F kuvveti uygulanıyor. Kuvvetin zamana bağlı grafiği şekildeki gibidir; pozitif değerler doğu yönünü gösterir. Buna göre kızağın t = {t4} s anındaki sürati kaç m/s'dir?",
           "A sled of mass {m} kg slides east at {v0} m/s on frictionless horizontal ice. From t = 0 on, a horizontal force F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the sled at t = {t4} s, in m/s?",
@@ -79,6 +85,7 @@
         ),
       },
       { // 4: uzay aracı (sürtünmesiz ortam), kuvvet sensörü
+        figure: itmeSekil({ kind: "robot", surf: "plain" }),
         text: T(
           "Sürtünmesiz sayılan yatay bir düzlemde {v0} m/s süratle doğu yönünde ilerleyen {m} kg kütleli bir robot araca, t = 0 anından başlayarak doğu–batı doğrultusunda yatay bir F itki kuvveti uygulanıyor. Kuvvetin zamana bağlı grafiği şekildeki gibidir; pozitif değerler doğu yönünü gösterir. Buna göre robotun t = {t4} s anındaki sürati kaç m/s'dir?",
           "A robot vehicle of mass {m} kg moves east at {v0} m/s on a horizontal surface, taken as frictionless. From t = 0 on, a horizontal thrust F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the robot at t = {t4} s, in m/s?",
@@ -86,6 +93,7 @@
         ),
       },
       { // 5: hokey diski
+        figure: itmeSekil({ kind: "puck", surf: "buz" }),
         text: T(
           "Sürtünmesiz buz pistinde {v0} m/s süratle doğu yönünde kayan {m} kg kütleli bir diske, t = 0 anından başlayarak doğu–batı doğrultusunda yatay bir F kuvveti uygulanıyor. Kuvvetin zamana bağlı grafiği şekildeki gibidir; pozitif değerler doğu yönünü gösterir. Buna göre diskin t = {t4} s anındaki sürati kaç m/s'dir?",
           "A puck of mass {m} kg slides east at {v0} m/s on a frictionless ice rink. From t = 0 on, a horizontal force F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the puck at t = {t4} s, in m/s?",
@@ -322,6 +330,18 @@
 
   // ---------- 4) Eşit kuvvetle durdurma: durma sürelerinin sıralanması (p = √(2mE)) ----------
   // Hedeflenen yanılgı: durma süresini kinetik enerjiye göre sıralamak (E'ye göre sıra durma YOLUNU verir).
+  // Durma süresi sıralaması şekli: üstte K, L, M nesneleri, altta kütle–enerji tablosu. o = {kind, surf}
+  const durmaSekil = (o) => (v, f) => {
+    const s = f.svg(330, 190), y = 54, h = 34, w = 46;
+    s.add(f.zemin(o.surf, 10, 320, y));
+    ["K", "L", "M"].forEach((n, i) => s.add(f.nesne(o.kind, 70 + i * 90, y - h, w, h, n)));
+    s.add(f.table(10, 78, [150, 50, 50, 50], 32, [
+      [f.t({ tr: "Cisim", en: "Object", de: "Körper" }), "K", "L", "M"],
+      [f.t({ tr: "Kütle (kg)", en: "Mass (kg)", de: "Masse (kg)" }), f.n(v.mK), f.n(v.mL), f.n(v.mM)],
+      [f.t({ tr: "Kinetik enerji (J)", en: "Kinetic energy (J)", de: "Kin. Energie (J)" }), f.n(v.EK), f.n(v.EL), f.n(v.EM)],
+    ]));
+    return s;
+  };
   add({
     id: "fiz11-momentum-durma-suresi-siralama", level: 2,
     vars: {
@@ -344,19 +364,12 @@
       "Objects K, L and M move on a frictionless horizontal surface; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
       "Die Körper K, L und M bewegen sich auf einer reibungsfreien waagerechten Ebene; ihre Massen und kinetischen Energien stehen in der Tabelle. Jeder wird durch eine konstante Kraft F gleichen Betrags entgegen seiner Bewegungsrichtung abgebremst. Wie verhalten sich die Bremszeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub>?",
     ),
-    figure: (v, f) => {
-      const s = f.svg(330, 112);
-      s.add(f.table(10, 8, [150, 50, 50, 50], 32, [
-        [f.t({ tr: "Cisim", en: "Object", de: "Körper" }), "K", "L", "M"],
-        [f.t({ tr: "Kütle (kg)", en: "Mass (kg)", de: "Masse (kg)" }), f.n(v.mK), f.n(v.mL), f.n(v.mM)],
-        [f.t({ tr: "Kinetik enerji (J)", en: "Kinetic energy (J)", de: "Kin. Energie (J)" }), f.n(v.EK), f.n(v.EL), f.n(v.EM)],
-      ]));
-      return s;
-    },
+    figure: durmaSekil({ kind: "block", surf: "plain" }),
     // Kurgular: aynı model (aynı F ile durdurma: t = p/F = √(2mE)/F); farklı nesneler. Tablo ortak.
     scenarios: [
       {}, // 1: K, L, M cisimleri (ana şablon)
       { // 2: kızaklar
+        figure: durmaSekil({ kind: "sled", surf: "buz" }),
         text: T(
           "Sürtünmesiz buzda kayan K, L ve M kızaklarının kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak kızaklar durduruluyor. Buna göre durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
           "Sleds K, L and M slide on frictionless ice; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
@@ -364,6 +377,7 @@
         ),
       },
       { // 3: hava rayı arabaları
+        figure: durmaSekil({ kind: "cart", surf: "plain" }),
         text: T(
           "Sürtünmesiz hava rayında hareket eden K, L ve M arabalarının kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak arabalar durduruluyor. Buna göre durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
           "Carts K, L and M move on a frictionless air track; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
@@ -371,6 +385,7 @@
         ),
       },
       { // 4: curling taşları
+        figure: durmaSekil({ kind: "stone", surf: "buz" }),
         text: T(
           "Sürtünmesiz buz pistinde kayan K, L ve M curling taşlarının kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak taşlar durduruluyor. Buna göre durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
           "Curling stones K, L and M slide on a frictionless ice sheet; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
@@ -378,6 +393,7 @@
         ),
       },
       { // 5: vagonlar
+        figure: durmaSekil({ kind: "wagon", surf: "ray" }),
         text: T(
           "Sürtünmesiz düz rayda hareket eden K, L ve M vagonlarının kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak vagonlar durduruluyor. Buna göre durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
           "Wagons K, L and M move on a frictionless straight track; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
@@ -388,6 +404,19 @@
   });
 
   // ---------- 5) Yazılı: balistik sarkaç (MEB yazılı biçimi, kısmi puanlı) ----------
+  // Balistik sarkaç şekli: o = {kind (asılı takoz), rope: ip çizgi sınıfı, ad}
+  const sarkacSekil = (o) => (v, f) => {
+    const s = f.svg(380, 180);
+    let hatch = f.line(140, 16, 290, 16);
+    for (let x = 146; x <= 290; x += 10) hatch += f.line(x, 15, x - 7, 8, "thin");
+    s.add(hatch, f.line(200, 16, 200, 120, o.rope), f.nesne(o.kind, 175, 120, 50, 34, "M"),
+      f.rect(52, 133, 16, 8, "obj", 2), f.arrow(74, 137, 160, 137, "acc"), f.text(116, 124, "v", { cls: "acc b" }),
+      f.text(60, 157, f.$("mg") + " g", { cls: "mut" }),
+      f.line(200, 16, 271, 96, "dash"), f.rect(246, 96, 50, 34, "ghost"),
+      f.dashed(225, 154, 330, 154), f.dashed(296, 130, 330, 130), f.dimV(325, 130, 154, "h"),
+      o.ad ? f.text(10, 12, f.t(o.ad), { cls: "mut", a: "start" }) : "");
+    return s;
+  };
   QB.add({
     id: "yazili-momentum-balistik-sarkac",
     subject: "fizik", topic: "momentum", grade: 11, level: 3,
@@ -407,23 +436,7 @@
       "In a laboratory, a wooden block of mass {M} kg hanging from the ceiling on long strings is used to measure the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
       "In einem Labor wird zur Messung der Geschossgeschwindigkeit ein an langen Fäden von der Decke hängender Holzklotz der Masse {M} kg verwendet. Ein Geschoss der Masse {mg} g wird waagerecht in den Klotz geschossen und bleibt darin stecken. Klotz und Geschoss schwingen gemeinsam aus und steigen höchstens h = {h} cm über ihre Anfangslage. (g = 10 m/s²; Luftwiderstand vernachlässigbar; der Stoß dauert sehr kurz.) Beantworte die folgenden Fragen.",
     ),
-    figure: (v, f) => {
-      const s = f.svg(380, 180);
-      let hatch = f.line(140, 16, 290, 16);
-      for (let x = 146; x <= 290; x += 10) hatch += f.line(x, 15, x - 7, 8, "thin");
-      s.add(
-        hatch,
-        f.line(200, 16, 200, 120),
-        f.box(175, 120, 50, 34, "M"),
-        f.rect(52, 133, 16, 8, "obj", 2), f.arrow(74, 137, 160, 137, "acc"), f.text(116, 124, "v", { cls: "acc b" }),
-        f.text(60, 157, f.$("mg") + " g", { cls: "mut" }),
-        f.line(200, 16, 271, 96, "dash"),
-        f.rect(246, 96, 50, 34, "ghost"),
-        f.dashed(225, 154, 330, 154), f.dashed(296, 130, 330, 130),
-        f.dimV(325, 130, 154, "h"),
-      );
-      return s;
-    },
+    figure: sarkacSekil({ kind: "wood", rope: "ln" }),
     parts: [
       {
         kind: "number", points: 3, unit: "m/s", answer: "V", decimals: 1,
@@ -489,6 +502,7 @@
     scenarios: [
       {}, // 1: laboratuvar balistik sarkacı (ana şablon)
       { // 2: polis kriminal laboratuvarı
+        figure: sarkacSekil({ kind: "wood", rope: "ln" }),
         text: T(
           "Bir kriminal laboratuvarda mermi hızını ölçmek için uzun iplerle tavana asılmış {M} kg kütleli bir ahşap takoz kullanılıyor. Kütlesi {mg} g olan mermi yatay olarak takoza ateşleniyor ve takozun içinde kalıyor. Takoz ve mermi birlikte salınarak ilk konumlarından en çok h = {h} cm yükseğe çıkıyor. (g = 10 m/s²; hava direnci önemsizdir; çarpışma çok kısa sürer.) Buna göre aşağıdaki soruları cevaplayınız.",
           "In a forensic laboratory, a wooden block of mass {M} kg hanging from the ceiling on long strings is used to measure the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
@@ -496,6 +510,7 @@
         ),
       },
       { // 3: üniversite fizik lab. deneyi
+        figure: sarkacSekil({ kind: "block", rope: "ln" }),
         text: T(
           "Bir üniversitenin fizik uygulama laboratuvarında öğrenciler, mermi hızını ölçmek için uzun iplerle tavana asılmış {M} kg kütleli bir takoz kullanıyor. Kütlesi {mg} g olan mermi yatay olarak takoza ateşleniyor ve takozun içinde kalıyor. Takoz ve mermi birlikte salınarak ilk konumlarından en çok h = {h} cm yükseğe çıkıyor. (g = 10 m/s²; hava direnci önemsizdir; çarpışma çok kısa sürer.) Buna göre aşağıdaki soruları cevaplayınız.",
           "In a university physics teaching laboratory, students use a block of mass {M} kg hanging from the ceiling on long strings to measure the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
@@ -503,6 +518,7 @@
         ),
       },
       { // 4: müze/gösteri
+        figure: sarkacSekil({ kind: "rubber", rope: "ln" }),
         text: T(
           "Bir bilim merkezindeki sergi düzeneğinde, mermi hızını göstermek için uzun iplerle tavana asılmış {M} kg kütleli bir kauçuk takoz kullanılıyor. Kütlesi {mg} g olan mermi yatay olarak takoza ateşleniyor ve takozun içinde kalıyor. Takoz ve mermi birlikte salınarak ilk konumlarından en çok h = {h} cm yükseğe çıkıyor. (g = 10 m/s²; hava direnci önemsizdir; çarpışma çok kısa sürer.) Buna göre aşağıdaki soruları cevaplayınız.",
           "In an exhibit at a science centre, a rubber block of mass {M} kg hanging from the ceiling on long strings is used to demonstrate the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
@@ -510,6 +526,7 @@
         ),
       },
       { // 5: atış poligonu
+        figure: sarkacSekil({ kind: "bag", rope: "ln thick" }),
         text: T(
           "Bir atış poligonunda mermi hızını ölçmek için uzun çelik halatlarla tavana asılmış {M} kg kütleli bir kum torbası takozu kullanılıyor. Kütlesi {mg} g olan mermi yatay olarak takoza ateşleniyor ve takozun içinde kalıyor. Takoz ve mermi birlikte salınarak ilk konumlarından en çok h = {h} cm yükseğe çıkıyor. (g = 10 m/s²; hava direnci önemsizdir; çarpışma çok kısa sürer.) Buna göre aşağıdaki soruları cevaplayınız.",
           "At a shooting range, a sandbag block of mass {M} kg hanging from the ceiling on long steel cables is used to measure the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",

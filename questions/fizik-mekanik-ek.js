@@ -390,6 +390,17 @@
     ],
   });
 
+  // İple bağlı iki cisim şekli: o = {kind, h, surf, ad}; K solda, L sağda (L'ye F uygulanır)
+  const ipSekil = (o) => (v, f) => {
+    const s = f.svg(340, 130), y = 96, h = o.h, w1 = 30 + v.m1 * 6, w2 = 30 + v.m2 * 6, x1 = 20, x2 = x1 + w1 + 60;
+    const ry = y - h / 2;
+    let yz = o.surf === "ray" ? f.line(10, y, 330, y, "ln thick") + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map((i) => f.rect(14 + i * 16, y + 2, 8, 4, "obj")).join("") : f.zemin(o.surf, 10, 330, y);
+    s.add(yz, f.nesne(o.kind, x1, y - h, w1, h, "K"), f.nesne(o.kind, x2, y - h, w2, h, "L"), f.line(x1 + w1, ry, x2, ry, "ln"),
+      f.text(x1 + w1 / 2, y - h - 12, f.$("m1") + " kg", { cls: "mut", halo: true }), f.text(x2 + w2 / 2, y - h - 12, f.$("m2") + " kg", { cls: "mut", halo: true }),
+      f.arrow(x2 + w2 + 4, ry, Math.min(x2 + w2 + 60, 335), ry, "acc"), f.text(Math.min(x2 + w2 + 34, 300), ry - 16, "F = " + f.$("F") + " N", { halo: true }),
+      o.ad ? f.text(10, y + 26, f.t(o.ad), { cls: "mut", a: "start" }) : "", f.text(330, y + 26, f.t({ tr: "k = ", en: "μ = ", de: "μ = " }) + f.$("k"), { cls: "mut", a: "end" }));
+    return s;
+  };
   add({
     id: "fiz11-ip-gerilme-surtunmeli", topic: "kuvvet", grade: 11, level: 3,
     vars: {
@@ -427,6 +438,7 @@
     scenarios: [
       {}, // 1: zemindeki K ve L blokları (ana şablon)
       { // 2: depoda kasalar
+        figure: ipSekil({ kind: "crate", h: 40, surf: "plain", ad: { tr: "depo zemini", en: "warehouse floor", de: "Lagerboden" } }),
         text: T(
           "Bir depoda, yatay zeminde duran {m1} kg kütleli K kasası ile {m2} kg kütleli L kasası hafif bir halatla bağlanmıştır. L kasası şekildeki gibi {F} N büyüklüğündeki yatay bir kuvvetle çekiliyor. Kasaların her biri ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre halattaki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
           "In a warehouse, crate K ({m1} kg) and crate L ({m2} kg) on a horizontal floor are tied together by a light rope. Crate L is pulled by a horizontal force of {F} N as shown. The coefficient of kinetic friction between each crate and the floor is {k}. What is the tension in the rope in N? (g = 10 m/s²)",
@@ -434,6 +446,7 @@
         ),
       },
       { // 3: buz üzerinde kızaklar
+        figure: ipSekil({ kind: "sled", h: 34, surf: "kar", ad: { tr: "kar", en: "snow", de: "Schnee" } }),
         text: T(
           "Kar kaplı düz bir yolda, {m1} kg kütleli K kızağı ile {m2} kg kütleli L kızağı hafif bir urganla birbirine bağlıdır. Bir köpek, şekildeki gibi L kızağını {F} N büyüklüğünde yatay bir kuvvetle çekiyor. Her kızak ile kar arasındaki kinetik sürtünme katsayısı {k} olduğuna göre urgandaki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
           "On a flat snowy track, sled K ({m1} kg) and sled L ({m2} kg) are joined by a light cord. A dog pulls sled L with a horizontal force of {F} N as shown. The coefficient of kinetic friction between each sled and the snow is {k}. What is the tension in the cord in N? (g = 10 m/s²)",
@@ -441,6 +454,7 @@
         ),
       },
       { // 4: vagonlar
+        figure: ipSekil({ kind: "wagon", h: 40, surf: "ray", ad: { tr: "ray", en: "track", de: "Schiene" } }),
         text: T(
           "Yatay bir fabrika rayında, {m1} kg kütleli K vagonu ile {m2} kg kütleli L vagonu hafif bir çelik halatla bağlıdır. Şekildeki gibi L vagonu {F} N büyüklüğündeki yatay bir kuvvetle çekiliyor. Her vagon ile ray arasındaki kinetik sürtünme katsayısı {k} olduğuna göre halattaki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
           "On a horizontal factory track, wagon K ({m1} kg) and wagon L ({m2} kg) are connected by a light steel cable. Wagon L is pulled by a horizontal force of {F} N as shown. The coefficient of kinetic friction between each wagon and the track is {k}. What is the tension in the cable in N? (g = 10 m/s²)",
@@ -448,6 +462,7 @@
         ),
       },
       { // 5: halıda kitap kutuları
+        figure: ipSekil({ kind: "parcel", h: 36, surf: "hali", ad: { tr: "halı", en: "carpet", de: "Teppich" } }),
         text: T(
           "Bir öğrenci, yatay bir halı üzerindeki {m1} kg kütleli K kitap kolisini ve {m2} kg kütleli L kitap kolisini ince bir iple bağlamış; L kolisini şekildeki gibi {F} N büyüklüğünde yatay bir kuvvetle çekiyor. Her koli ile halı arasındaki kinetik sürtünme katsayısı {k} olduğuna göre ipteki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
           "A student has tied book box K ({m1} kg) and book box L ({m2} kg) together with a thin string on a horizontal carpet and pulls box L with a horizontal force of {F} N as shown. The coefficient of kinetic friction between each box and the carpet is {k}. What is the tension in the string in N? (g = 10 m/s²)",

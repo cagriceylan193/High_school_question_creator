@@ -267,6 +267,14 @@
     let g;
     switch (k) {
       case "bag": g = rect(x, y + 6, w, h - 6, "obj", 12) + poly([[cx - 6, y], [cx + 6, y], [cx + 5, y + 7], [cx - 5, y + 7]]) + line(cx - 5, y + 7, cx + 5, y + 7, "thin"); break;
+      case "parcel": g = rect(x, y, w, h, "obj", 1) + line(cx, y, cx, y + h, "thin") + rect(cx - 4, y, 8, h, "thin"); break;
+      case "puck": g = rect(x, y + h * 0.25, w, h * 0.75, "obj", 6) + line(x + 5, y + h * 0.4, x + w - 5, y + h * 0.4, "thin"); break;
+      case "robot": g = rect(x, y + 10, w, h - 18, "obj", 3) + wh(x + w * 0.22) + wh(x + w * 0.78) + line(cx, y + 10, cx, y + 3) + circle(cx, y + 2, 2); break;
+      case "stone": g = rect(x, y + h * 0.3, w, h * 0.7, "obj", h * 0.3) + rect(cx - w * 0.15, y + h * 0.12, w * 0.3, h * 0.2, "obj", 2); break;
+      case "ball": g = circle(cx, y + h / 2, Math.min(w, h) / 2); break;
+      case "marble": g = circle(cx, y + h / 2, Math.min(w, h) / 2) + path(`M${cx - 6},${y + h / 2 - 8} A9 9 0 0 1 ${cx + 2},${y + h / 2 - 10}`, "thin"); break;
+      case "wood": g = rect(x, y, w, h) + line(x, y + h / 3, x + w, y + h / 3, "thin") + line(x, y + 2 * h / 3, x + w, y + 2 * h / 3, "thin"); break;
+      case "rubber": g = rect(x, y, w, h, "obj", 8) + [1, 2, 3, 4].map((i) => line(x + i * w / 5, y + 3, x + i * w / 5 - 6, y + h - 3, "thin")).join(""); break;
       case "crate": g = rect(x, y, w, h) + rect(x + 4, y + 4, w - 8, h - 8, "thin") + line(x + 4, y + 4, x + w - 4, y + h - 4, "thin") + line(x + w - 4, y + 4, x + 4, y + h - 4, "thin"); break;
       case "wardrobe": g = rect(x, y, w, h - 4) + line(cx, y + 3, cx, y + h - 7, "thin") + line(cx - 5, y + h * 0.45, cx - 5, y + h * 0.55) + line(cx + 5, y + h * 0.45, cx + 5, y + h * 0.55) + rect(x + 3, y + h - 4, 6, 4) + rect(x + w - 9, y + h - 4, 6, 4); break;
       case "suitcase": g = rect(x, y + 6, w, h - 10, "obj", 5) + path(`M${cx - 8},${y + 6} L${cx - 8},${y + 1} L${cx + 8},${y + 1} L${cx + 8},${y + 6}`) + rect(x + 6, y + h - 4, 7, 4) + rect(x + w - 13, y + h - 4, 7, 4) + line(x + w, y + h / 2 - 2, x + w + 6, y + h / 2 - 2); break;
@@ -281,15 +289,18 @@
       case "counter": g = circle(cx, y + 4, 4) + poly([[x + 5, y + 9], [x + w - 5, y + 9], [x + w, y + h], [x, y + h]]); break;
       default: g = rect(x, y, w, h);
     }
-    const hang = { weight: 12, bucket: 8, basket: 10, counter: 9 }[k] || 0;
+    const off = { cart: [0, 8], wagon: [0, 8], sled: [0, 10], robot: [10, 8], weight: [12, 0], bucket: [8, 0], basket: [10, 0], counter: [9, 0], puck: [h * 0.25, 0], stone: [h * 0.3, 0] }[k] || [0, 0];
     const tx = k === "wardrobe" ? x + w / 4 : cx;
-    return g + (s ? text(tx, y + hang + (h - hang - (k === "wagon" || k === "cart" ? 8 : k === "sled" ? 10 : 0)) / 2, s, { halo: true }) : "");
+    return g + (s ? text(tx, y + off[0] + (h - off[0] - off[1]) / 2, s, { halo: true }) : "");
   }
 
   // Zemin türleri: plain (taralı), hali, kar, buz — nesnelerin alt kenarı y'dedir.
   function zemin(k, x1, x2, y) {
     if (k === "hali") { let t = ""; for (let x = x1 + 4; x < x2; x += 7) t += line(x, y, x, y - 2.5, "thin"); return rect(x1, y, x2 - x1, 7, "liq2") + line(x1, y, x2, y) + t + ground(x1, x2, y + 7); }
     if (k === "cimen") { let t = ""; for (let x = x1 + 5; x < x2; x += 9) t += line(x, y, x - 2, y - 5, "thin") + line(x, y, x + 2, y - 5, "thin"); return line(x1, y, x2, y) + t + ground(x1, x2, y); }
+    if (k === "ray") { let t = ""; for (let x = x1 + 4; x < x2 - 6; x += 16) t += rect(x, y + 2, 8, 4, "obj"); return line(x1, y, x2, y, "ln thick") + t; }
+    if (k === "beton") { let t = ""; for (let x = x1 + 6; x < x2; x += 17) t += circle(x, y + 3 + (x % 5), 0.9, "dot"); return rect(x1, y, x2 - x1, 8, "liq3") + line(x1, y, x2, y) + t + ground(x1, x2, y + 8); }
+    if (k === "parke") { let t = ""; for (let x = x1 + 20; x < x2; x += 26) t += line(x, y, x, y + 8, "thin"); return rect(x1, y, x2 - x1, 8, "liq2") + line(x1, y, x2, y) + t + ground(x1, x2, y + 8); }
     if (k === "kar") return rect(x1, y, x2 - x1, 9, "liq") + line(x1, y, x2, y, "liq-edge") + ground(x1, x2, y + 9);
     if (k === "buz") return rect(x1, y, x2 - x1, 8, "liq") + line(x1, y, x2, y, "liq-edge") + ground(x1, x2, y + 8);
     return ground(x1, x2, y);
@@ -314,6 +325,7 @@
     rock: ["Taş / kaya", "Stone / rock", "Stein / Fels"], lift: ["Asansör", "Lift", "Aufzug"], bike: ["Bisiklet", "Bicycle", "Fahrrad"],
     body: ["Cisim", "Object", "Körper"], track: ["Ray / pist", "Track", "Bahn"], plate: ["Levha", "Plate", "Platte"],
   };
+  function simgeBuyuk(ad, cx, cy, k = 1.5) { return `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${simge(ad, cx, cy)}</g>`; }
   function simge(ad, cx, cy) {
     const x = cx - 20, y = cy - 13, W = (cx0, cy0, rr) => circle(cx0, cy0, rr, "obj");
     switch (ad) {
@@ -355,7 +367,7 @@
 
   root.QB_FIG = {
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
-    simge, withIcon, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, table, car, box, nesne, zemin, kisi, label, esc,
+    simge, withIcon, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
     simgeOf: {
       "fiz-kuvvet-iki-blok": ["crate","","","crate","robot"],
       "fiz-kuvvet-surtunme": ["crate","crate","sled","crate","crate"],
