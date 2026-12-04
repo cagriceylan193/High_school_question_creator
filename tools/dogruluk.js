@@ -1647,10 +1647,10 @@ const SOLVERS = {
     },
   },
   "yazili-enerji-fx-grafik-kizak": (() => {
-    const F = (s, x) => (x < s.x1 ? s.F0 : x < s.x2 ? (s.F0 * (s.x2 - x)) / (s.x2 - s.x1) : s.s * s.F1);
+    const F = (s, x) => (x < s.x1 ? (s.F0 * x) / s.x1 : x < s.x2 ? s.F0 : s.s * s.F1);   // doğrusal artış, sabit, sabit ±F1
     const W = (s, a, b) => { const n = 20000, h = (b - a) / n; let w = 0; for (let i = 0; i < n; i++) w += F(s, a + (i + 0.5) * h) * h; return w; };
     return { parts: {
-      0: (s) => W(s, 0, s.x2),
+      0: (s) => W(s, 0, s.x1),                                                // durgun başlar: E_K(x1) = W(0→x1)
       1: (s) => W(s, s.x2, s.x3),
       2: (s) => W(s, 0, s.x3),
       3: (s) => Math.sqrt((2 * W(s, 0, s.x3)) / s.m),
@@ -1826,17 +1826,35 @@ const SOLVERS = {
   },
   "fiz10-dalga-legen-engel-yansima-yargi": {
     statements: (s) => {
-      // engel x = 0, kaynak x = −a; yansıyan dalgaların merkezi ayna görüntüsü (x = +a). Sığ su: v = c·√h, λ = v / f.
-      const img = s.a, v = (h) => 10 * Math.sqrt(h), h0 = (s.lam * s.f / 10) ** 2;   // v(h0) = λ·f
-      const lamIn = v(h0) / s.f, lamRef = v(h0) / s.f, fRef = s.f;
-      const t1 = s.a1 === 1 ? Math.abs((s.s1 ? s.a : 2 * s.a) - img) < 1e-9 : !!s.s1;   // düz engel: dairesel → dairesel
-      const shownV = s.s2 ? s.lam * s.f : 2 * s.lam * s.f;
-      const t2 = s.a2 === 1 ? (Math.abs(lamRef - lamIn) < 1e-9) === !!s.s2 : s.a2 === 2 ? Math.abs(shownV - v(h0)) < 1e-9 : (fRef === s.f) === !!s.s2;
-      let t3;
-      if (s.a3 === 1) t3 = (v(h0) / (1.5 * s.f) < lamIn) === !!s.s3;          // frekans ↑ → λ ↓
-      else if (s.a3 === 2) t3 = (v(1.5 * h0) / s.f > lamIn) === !!s.s3;       // derinlik ↑ → λ ↑
-      else t3 = (Math.abs(v(h0) - v(h0)) < 1e-12) === !!s.s3;                  // frekans sürati değiştirmez
-      return [t1, t2, t3];
+      // I: engel x = 0 doğrusu, kaynak (−a, 0). Kaynaktan çıkan ışınları yansıma kanunuyla (gelme açısı = yansıma
+      // açısı → x bileşeni ters döner) yansıt, yansıyan ışınları geriye uzat; kesiştikleri nokta görünür merkezdir.
+      const src = [-s.a, 0], ys = [-3, -1.5, 0.7, 2.2, 4].map((k) => k * s.a);
+      const rays = ys.map((y) => { const d = [0 - src[0], y - src[1]], n = Math.hypot(d[0], d[1]); return { p: [0, y], u: [-d[0] / n, d[1] / n] }; });
+      const meet = (r1, r2) => {                                              // p1 + t·u1 = p2 + q·u2 (geri uzantılar)
+        const det = r1.u[0] * -r2.u[1] - r1.u[1] * -r2.u[0];
+        const dx = r2.p[0] - r1.p[0], dy = r2.p[1] - r1.p[1], t = (dx * -r2.u[1] - dy * -r2.u[0]) / det;
+        return [r1.p[0] + t * r1.u[0], r1.p[1] + t * r1.u[1]];
+      };
+      const pts = rays.slice(1).map((r) => meet(rays[0], r));
+      const common = pts.every((q) => Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]) < 1e-6);
+      const behind = pts[0][0];                                               // engelin arkasındaki uzaklık
+      let I;
+      if (s.a1 === 1) I = common && Math.abs((s.c1 === 1 ? s.a : 2 * s.a) - behind) < 1e-6;
+      else I = (s.c1 === 2) === common;                                       // c1 = 2 "dairesel": ışınlar tek noktadan çıkıyorsa
+      // II: yansımada ortam (derinlik) aynı → sürat aynı; engele saniyede gelen tepe sayısı = yansıyan tepe sayısı.
+      const T = 1 / s.f, vIn = s.lam / T;                                     // ardışık iki tepe arası bir periyotta alınır
+      const fRef = vIn / s.lam, vRef = vIn, lamRef = vRef / fRef;
+      let II;
+      if (s.a2 === 1) II = s.c2 === 1 ? Math.abs(lamRef - s.lam) < 1e-9 : lamRef < s.lam - 1e-9;   // 1 "eşit", 2 "küçük"
+      else if (s.a2 === 2) II = Math.abs((s.c2 === 1 ? 2 * s.lam * s.f : s.lam * s.f) - vIn) < 1e-9;
+      else II = s.c2 === 1 ? Math.abs(fRef - s.f) < 1e-9 : fRef > s.f + 1e-9;                     // 1 "değişmez", 2 "artar"
+      // III: sığ su v = √(g·h) (yalnız derinliğe bağlı), λ = v / f. Derinlik ve frekans oranları keyfî seçilir.
+      const vOf = (h) => Math.sqrt(9.81 * h), h1 = 0.02, lam1 = vOf(h1) / s.f;
+      let III;
+      if (s.a3 === 1) { const lam2 = vOf(h1) / (1.5 * s.f); III = (s.c3 === 1 ? -1 : 1) === Math.sign(lam2 - lam1); }        // 1 "azalır"
+      else if (s.a3 === 2) { const lam2 = vOf(1.5 * h1) / s.f; III = (s.c3 === 1 ? -1 : 1) === Math.sign(lam2 - lam1); }   // 1 "azalır"
+      else { const dv = vOf(h1) - vOf(h1); III = s.c3 === 1 ? Math.abs(dv) < 1e-12 : dv > 0; }                              // 1 "değişmez"
+      return [I, II, III];
     },
   },
   // --- 4. tur AYT (questions/fizik-dalga-ayt.js) ---
