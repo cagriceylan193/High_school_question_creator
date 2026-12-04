@@ -1132,6 +1132,21 @@
       "An object of volume {Vc} cm³ and density {dc} g/cm³ is tied with a string to the bottom of a container of liquid with density {d} g/cm³; it stays at rest completely under the surface. What is the tension in the string in N? (g = 10 m/s²)",
       "Ein Körper mit dem Volumen {Vc} cm³ und der Dichte {dc} g/cm³ ist mit einem Faden am Boden eines Gefäßes mit einer Flüssigkeit der Dichte {d} g/cm³ befestigt und ruht vollständig untergetaucht. Wie groß ist die Fadenkraft in N? (g = 10 m/s²)",
     ),
+    scenarios: [
+      {}, // 1: kabın tabanına bağlı cisim
+      { // 2: şamandıra
+        text: T("Hacmi {Vc} cm³, özkütlesi {dc} g/cm³ olan bir deney şamandırası, özkütlesi {d} g/cm³ olan sıvının bulunduğu havuzun tabanına bir iple bağlanıyor; şamandıra tamamen sıvının içinde dengede duruyor. İpteki gerilme kuvveti kaç N olur? (g = 10 m/s²)", "An experimental buoy of volume {Vc} cm³ and density {dc} g/cm³ is tied by a string to the bottom of a pool of liquid with density {d} g/cm³; the buoy rests in equilibrium completely inside the liquid. What is the tension in the string, in N? (g = 10 m/s²)", "Eine Versuchsboje mit dem Volumen {Vc} cm³ und der Dichte {dc} g/cm³ ist mit einer Schnur am Boden eines Beckens mit einer Flüssigkeit der Dichte {d} g/cm³ befestigt; die Boje befindet sich vollständig in der Flüssigkeit im Gleichgewicht. Wie groß ist die Seilkraft in N? (g = 10 m/s²)"),
+      },
+      { // 3: akvaryum süs topu
+        text: T("Hacmi {Vc} cm³, özkütlesi {dc} g/cm³ olan hafif bir süs topu, özkütlesi {d} g/cm³ olan sıvının bulunduğu akvaryumun tabanına bir iple bağlanıyor; top tamamen sıvının içinde dengede duruyor. İpteki gerilme kuvveti kaç N olur? (g = 10 m/s²)", "A light decorative ball of volume {Vc} cm³ and density {dc} g/cm³ is tied by a string to the bottom of an aquarium containing liquid of density {d} g/cm³; the ball rests in equilibrium completely inside the liquid. What is the tension in the string, in N? (g = 10 m/s²)", "Eine leichte Dekokugel mit dem Volumen {Vc} cm³ und der Dichte {dc} g/cm³ ist mit einer Schnur am Boden eines Aquariums mit einer Flüssigkeit der Dichte {d} g/cm³ befestigt; die Kugel befindet sich vollständig in der Flüssigkeit im Gleichgewicht. Wie groß ist die Seilkraft in N? (g = 10 m/s²)"),
+      },
+      { // 4: ahşap blok
+        text: T("Hacmi {Vc} cm³, özkütlesi {dc} g/cm³ olan bir ahşap blok, özkütlesi {d} g/cm³ olan sıvının bulunduğu tankın tabanına bir iple bağlanıyor; blok tamamen sıvının içinde dengede duruyor. İpteki gerilme kuvveti kaç N olur? (g = 10 m/s²)", "A wooden block of volume {Vc} cm³ and density {dc} g/cm³ is tied by a string to the bottom of a tank of liquid with density {d} g/cm³; the block rests in equilibrium completely inside the liquid. What is the tension in the string, in N? (g = 10 m/s²)", "Ein Holzblock mit dem Volumen {Vc} cm³ und der Dichte {dc} g/cm³ ist mit einer Schnur am Boden eines Tanks mit einer Flüssigkeit der Dichte {d} g/cm³ befestigt; der Block befindet sich vollständig in der Flüssigkeit im Gleichgewicht. Wie groß ist die Seilkraft in N? (g = 10 m/s²)"),
+      },
+      { // 5: balon-su altı
+        text: T("Hacmi {Vc} cm³, özkütlesi {dc} g/cm³ olan bir şişirilebilir deney küresi, özkütlesi {d} g/cm³ olan sıvının bulunduğu kabın tabanına bir iple bağlanıyor; küre tamamen sıvının içinde dengede duruyor. İpteki gerilme kuvveti kaç N olur? (g = 10 m/s²)", "An inflatable test sphere of volume {Vc} cm³ and density {dc} g/cm³ is tied by a string to the bottom of a container of liquid with density {d} g/cm³; the sphere rests in equilibrium completely inside the liquid. What is the tension in the string, in N? (g = 10 m/s²)", "Eine aufblasbare Testkugel mit dem Volumen {Vc} cm³ und der Dichte {dc} g/cm³ ist mit einer Schnur am Boden eines Gefäßes mit einer Flüssigkeit der Dichte {d} g/cm³ befestigt; die Kugel befindet sich vollständig in der Flüssigkeit im Gleichgewicht. Wie groß ist die Seilkraft in N? (g = 10 m/s²)"),
+      },
+    ],
   });
 
   add({
@@ -1185,6 +1200,33 @@
       "Uniform objects K, L and M have equal volumes and densities of {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. They are released into a deep container of liquid with density {dS} g/cm³. Once they are at rest, how are the buoyant forces F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> related?",
       "Die homogenen Körper K, L und M haben gleiches Volumen und die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Sie werden in ein tiefes Gefäß mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben. Wie verhalten sich die Auftriebskräfte F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub>, wenn sie zur Ruhe gekommen sind?",
     ),
+    scenarios: [
+      {}, // 1: cisimler
+      { // 2: toplar
+        text: T(
+          "Hacimleri eşit, türdeş K, L ve M toplarının özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olarak veriliyor. Toplar özkütlesi {dS} g/cm³ olan sıvının bulunduğu derin bir havuza bırakılıyor. Dengeye geldiklerinde toplara etki eden kaldırma kuvvetleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir?",
+          "Uniform balls K, L and M have equal volumes and densities of {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. They are released into a deep pool of liquid with density {dS} g/cm³. Once they are at rest, how are the buoyant forces F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> related?",
+          "Die homogenen Bälle K, L und M haben gleiches Volumen und die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Sie werden in ein tiefes Becken mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben. Wie verhalten sich die Auftriebskräfte F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub>, wenn sie zur Ruhe gekommen sind?"),
+      },
+      { // 3: bloklar
+        text: T(
+          "Hacimleri eşit, türdeş K, L ve M bloklarının özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olarak veriliyor. Bloklar özkütlesi {dS} g/cm³ olan sıvının bulunduğu derin bir tanka bırakılıyor. Dengeye geldiklerinde bloklara etki eden kaldırma kuvvetleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir?",
+          "Uniform blocks K, L and M have equal volumes and densities of {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. They are released into a deep tank of liquid with density {dS} g/cm³. Once they are at rest, how are the buoyant forces F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> related?",
+          "Die homogenen Blöcke K, L und M haben gleiches Volumen und die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Sie werden in einen tiefen Tank mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben. Wie verhalten sich die Auftriebskräfte F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub>, wenn sie zur Ruhe gekommen sind?"),
+      },
+      { // 4: bilyalar / küreler
+        text: T(
+          "Hacimleri eşit, türdeş K, L ve M kürelerinin özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olarak veriliyor. Küreler özkütlesi {dS} g/cm³ olan sıvının bulunduğu derin bir cam kaba bırakılıyor. Dengeye geldiklerinde kürelere etki eden kaldırma kuvvetleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir?",
+          "Uniform spheres K, L and M have equal volumes and densities of {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. They are released into a deep glass container of liquid with density {dS} g/cm³. Once they are at rest, how are the buoyant forces F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> related?",
+          "Die homogenen Kugeln K, L und M haben gleiches Volumen und die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Sie werden in ein tiefes Glasgefäß mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben. Wie verhalten sich die Auftriebskräfte F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub>, wenn sie zur Ruhe gekommen sind?"),
+      },
+      { // 5: yiyecek parçaları
+        text: T(
+          "Hacimleri eşit, türdeş K, L ve M sebze parçalarının özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olarak veriliyor. Parçalar özkütlesi {dS} g/cm³ olan tuzlu suyun bulunduğu derin bir kaba bırakılıyor. Dengeye geldiklerinde parçalara etki eden kaldırma kuvvetleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir?",
+          "Uniform vegetable pieces K, L and M have equal volumes and densities of {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. They are released into a deep container of salt water with density {dS} g/cm³. Once they are at rest, how are the buoyant forces F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> related?",
+          "Die homogenen Gemüsestücke K, L und M haben gleiches Volumen und die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Sie werden in ein tiefes Gefäß mit Salzwasser der Dichte {dS} g/cm³ gegeben. Wie verhalten sich die Auftriebskräfte F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub>, wenn sie zur Ruhe gekommen sind?"),
+      },
+    ],
   });
 
   add({
@@ -1201,6 +1243,21 @@
       "A stone hangs from a spring balance. The balance reads {G} N in air, {G1} N with the stone completely in water and {G2} N with it completely in liquid X. What is the density of liquid X in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
       "Ein Stein hängt an einem Federkraftmesser. Er zeigt in Luft {G} N, vollständig in Wasser {G1} N und vollständig in der Flüssigkeit X {G2} N an. Wie groß ist die Dichte von X in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
     ),
+    scenarios: [
+      {}, // 1: taş parçası
+      { // 2: mineral
+        text: T("Bir mineral örneği dinamometreye asılıyor. Dinamometre örnek havadayken {G} N, örnek suya tamamen daldırıldığında {G1} N, X sıvısına tamamen daldırıldığında ise {G2} N değerini gösteriyor. X sıvısının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)", "A mineral sample is hung from a spring scale. The scale reads {G} N with the sample in air, {G1} N with it fully immersed in water and {G2} N with it fully immersed in liquid X. What is the density of liquid X in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)", "Eine Mineralprobe wird an einen Kraftmesser gehängt. Dieser zeigt {G} N in Luft, {G1} N bei vollständigem Eintauchen in Wasser und {G2} N bei vollständigem Eintauchen in die Flüssigkeit X. Wie groß ist die Dichte der Flüssigkeit X in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)"),
+      },
+      { // 3: metal parça
+        text: T("Bir metal ağırlık dinamometreye asılıyor. Dinamometre ağırlık havadayken {G} N, ağırlık suya tamamen daldırıldığında {G1} N, X sıvısına tamamen daldırıldığında ise {G2} N değerini gösteriyor. X sıvısının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)", "A metal weight is hung from a spring scale. The scale reads {G} N with the weight in air, {G1} N with it fully immersed in water and {G2} N with it fully immersed in liquid X. What is the density of liquid X in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)", "Ein Metallgewicht wird an einen Kraftmesser gehängt. Dieser zeigt {G} N in Luft, {G1} N bei vollständigem Eintauchen in Wasser und {G2} N bei vollständigem Eintauchen in die Flüssigkeit X. Wie groß ist die Dichte der Flüssigkeit X in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)"),
+      },
+      { // 4: kaya örneği
+        text: T("Bir saha çalışmasında alınan kaya örneği dinamometreye asılıyor. Dinamometre örnek havadayken {G} N, örnek suya tamamen daldırıldığında {G1} N, X sıvısına tamamen daldırıldığında ise {G2} N değerini gösteriyor. X sıvısının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)", "A rock sample taken during fieldwork is hung from a spring scale. The scale reads {G} N with the sample in air, {G1} N with it fully immersed in water and {G2} N with it fully immersed in liquid X. What is the density of liquid X in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)", "Eine bei Feldarbeit entnommene Gesteinsprobe wird an einen Kraftmesser gehängt. Dieser zeigt {G} N in Luft, {G1} N bei vollständigem Eintauchen in Wasser und {G2} N bei vollständigem Eintauchen in die Flüssigkeit X. Wie groß ist die Dichte der Flüssigkeit X in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)"),
+      },
+      { // 5: kimya/ sıvı tanıma
+        text: T("Bir kimya laboratuvarında bir cam küre dinamometreye asılıyor. Dinamometre küre havadayken {G} N, küre suya tamamen daldırıldığında {G1} N, bilinmeyen X sıvısına tamamen daldırıldığında ise {G2} N değerini gösteriyor. X sıvısının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)", "In a chemistry lab a glass sphere is hung from a spring scale. The scale reads {G} N with the sphere in air, {G1} N with it fully immersed in water and {G2} N with it fully immersed in the unknown liquid X. What is the density of liquid X in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)", "In einem Chemielabor wird eine Glaskugel an einen Kraftmesser gehängt. Dieser zeigt {G} N in Luft, {G1} N bei vollständigem Eintauchen in Wasser und {G2} N bei vollständigem Eintauchen in die unbekannte Flüssigkeit X. Wie groß ist die Dichte der Flüssigkeit X in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)"),
+      },
+    ],
   });
 
   // ---------- modern fizik ----------

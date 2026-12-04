@@ -60,6 +60,33 @@
       "At a nature camp, {N} logs, each with a volume of {Vl} m³, are tied side by side to make a raft. The wood of the logs has a density of {dw} kg/m³. {mx} kg of camping supplies are loaded onto the raft. People whose mass including their gear is {mp} kg each climb on. At most how many people can board the raft without its top surface going below the surface of the lake? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; the mass and volume of the ropes are negligible.)",
       "In einem Naturcamp werden {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Floß zusammengebunden. Das Holz hat die Dichte {dw} kg/m³. Auf das Floß werden {mx} kg Campingausrüstung geladen. Wie viele Personen, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Floß steigen, ohne dass seine Oberseite unter die Wasseroberfläche des Sees sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse und Volumen der Seile sind vernachlässigbar.)",
     ),
+    scenarios: [
+      {}, // 1: doğa kampı
+      { // 2: nehir geçişi
+        text: T(
+          "Bir nehri geçmek isteyen bir ekip, her birinin hacmi {Vl} m³ olan {N} kütüğü yan yana bağlayarak bir sal yapıyor. Kütüklerin yapıldığı tahtanın özkütlesi {dw} kg/m³'tür. Sala {mx} kg kütleli malzeme yükleniyor. Donanımıyla birlikte her birinin kütlesi {mp} kg olan kişiler, salın üst yüzeyi nehir suyunun altına inmeden sala en çok kaç kişi binebilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²; iplerin kütlesi ve hacmi önemsizdir.)",
+          "A team wanting to cross a river ties {N} logs, each of volume {Vl} m³, side by side to make a raft. The wood of the logs has a density of {dw} kg/m³. {mx} kg of equipment is loaded on the raft. How many people, each with equipment having a mass of {mp} kg, can board the raft at most without its top surface sinking below the river surface? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; the mass and volume of the ropes are negligible.)",
+          "Ein Team, das einen Fluss überqueren will, bindet {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Floß zusammen. Das Holz hat die Dichte {dw} kg/m³. Auf das Floß werden {mx} kg Material geladen. Wie viele Personen, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Floß steigen, ohne dass seine Oberseite unter die Wasseroberfläche des Flusses sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse und Volumen der Seile sind vernachlässigbar.)"),
+      },
+      { // 3: gölde bilimsel örnekleme
+        text: T(
+          "Göl biyolojisi üzerine çalışan bir grup, her birinin hacmi {Vl} m³ olan {N} kütüğü yan yana bağlayarak bir örnekleme salı yapıyor. Kütüklerin yapıldığı tahtanın özkütlesi {dw} kg/m³'tür. Sala {mx} kg kütleli ölçüm cihazları yükleniyor. Donanımıyla birlikte her birinin kütlesi {mp} kg olan araştırmacılar, salın üst yüzeyi göl suyunun altına inmeden sala en çok kaç kişi binebilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²; iplerin kütlesi ve hacmi önemsizdir.)",
+          "A group studying lake biology ties {N} logs, each of volume {Vl} m³, side by side to make a sampling raft. The wood of the logs has a density of {dw} kg/m³. {mx} kg of measuring instruments are loaded on the raft. How many researchers, each with equipment having a mass of {mp} kg, can board the raft at most without its top surface sinking below the lake surface? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; the mass and volume of the ropes are negligible.)",
+          "Eine Gruppe, die Seebiologie erforscht, bindet {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Probenahmefloß zusammen. Das Holz hat die Dichte {dw} kg/m³. Auf das Floß werden {mx} kg Messgeräte geladen. Wie viele Forscher, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Floß steigen, ohne dass seine Oberseite unter die Wasseroberfläche des Sees sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse und Volumen der Seile sind vernachlässigbar.)"),
+      },
+      { // 4: izci kampı
+        text: T(
+          "Bir izci kampında gençler, her birinin hacmi {Vl} m³ olan {N} kütüğü yan yana bağlayarak bir yarış salı yapıyor. Kütüklerin yapıldığı tahtanın özkütlesi {dw} kg/m³'tür. Sala {mx} kg kütleli kamp erzağı yükleniyor. Donanımıyla birlikte her birinin kütlesi {mp} kg olan izciler, salın üst yüzeyi su yüzeyinin altına inmeden sala en çok kaç kişi binebilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²; iplerin kütlesi ve hacmi önemsizdir.)",
+          "At a scout camp, the young people tie {N} logs, each of volume {Vl} m³, side by side to make a race raft. The wood of the logs has a density of {dw} kg/m³. {mx} kg of camp supplies are loaded on the raft. How many scouts, each with equipment having a mass of {mp} kg, can board the raft at most without its top surface sinking below the water surface? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; the mass and volume of the ropes are negligible.)",
+          "In einem Pfadfinderlager binden die Jugendlichen {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Rennfloß zusammen. Das Holz hat die Dichte {dw} kg/m³. Auf das Floß werden {mx} kg Lagerproviant geladen. Wie viele Pfadfinder, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Floß steigen, ohne dass seine Oberseite unter die Wasseroberfläche sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse und Volumen der Seile sind vernachlässigbar.)"),
+      },
+      { // 5: sel / kurtarma
+        text: T(
+          "Sel bölgesinde mahsur kalanları taşımak için bir ekip, her birinin hacmi {Vl} m³ olan {N} kütüğü yan yana bağlayarak bir sal yapıyor. Kütüklerin yapıldığı tahtanın özkütlesi {dw} kg/m³'tür. Sala {mx} kg kütleli yardım malzemesi yükleniyor. Donanımıyla birlikte her birinin kütlesi {mp} kg olan kişiler, salın üst yüzeyi su yüzeyinin altına inmeden sala en çok kaç kişi binebilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²; iplerin kütlesi ve hacmi önemsizdir.)",
+          "To carry people stranded in a flood zone, a team ties {N} logs, each of volume {Vl} m³, side by side to make a raft. The wood of the logs has a density of {dw} kg/m³. {mx} kg of relief supplies are loaded on the raft. How many people, each with equipment having a mass of {mp} kg, can board the raft at most without its top surface sinking below the water surface? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; the mass and volume of the ropes are negligible.)",
+          "Um in einem Flutgebiet eingeschlossene Menschen zu transportieren, bindet ein Team {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Floß zusammen. Das Holz hat die Dichte {dw} kg/m³. Auf das Floß werden {mx} kg Hilfsgüter geladen. Wie viele Personen, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Floß steigen, ohne dass seine Oberseite unter die Wasseroberfläche sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse und Volumen der Seile sind vernachlässigbar.)"),
+      },
+    ],
   });
 
   // ---------- 2) Üst ve alt yüzeydeki basınçtan kaldırma kuvveti (şekilli, FİZ.9.3.6) ----------
@@ -398,6 +425,33 @@
             "Links loading to greater depth, hence greater pressure and buoyant force.",
             "Verknüpft Beladung mit größerer Tiefe, also größerem Druck und größerer Auftriebskraft.") },
         ],
+      },
+    ],
+    scenarios: [
+      {}, // 1: nehir dubası
+      { // 2: liman
+        text: T(
+          "Bir limanda konteyner taşımak için kullanılan dikdörtgenler prizması biçimindeki çelik bir dubanın taban boyutları {a} m × {b} m, yüksekliği {H} m'dir. Boş dubanın kütlesi {M} tondur. Duba suda dik ve yatay olarak yüzmektedir. (d<sub>nehir</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A rectangular steel pontoon used to carry containers in a harbour has a base of {a} m × {b} m and a height of {H} m. The empty pontoon has a mass of {M} tonnes. The pontoon floats upright and level in the water. (ρ<sub>river</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore atmospheric pressure.) Answer the following questions.",
+          "Ein quaderförmiger Stahlponton zum Containertransport in einem Hafen hat eine Grundfläche von {a} m × {b} m und eine Höhe von {H} m. Der leere Ponton hat eine Masse von {M} Tonnen. Der Ponton schwimmt aufrecht und waagerecht im Wasser. (ρ<sub>Fluss</sub> = 1000 kg/m³, g = 10 m/s², 1 Tonne = 1000 kg; Luftdruck unberücksichtigt.) Beantworte die folgenden Fragen."),
+      },
+      { // 3: baraj gölü inşaat
+        text: T(
+          "Bir baraj gölünde inşaat malzemesi taşımak için kullanılan dikdörtgenler prizması biçimindeki çelik bir dubanın taban boyutları {a} m × {b} m, yüksekliği {H} m'dir. Boş dubanın kütlesi {M} tondur. Duba suda dik ve yatay olarak yüzmektedir. (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A rectangular steel pontoon used to carry building material on a reservoir has a base of {a} m × {b} m and a height of {H} m. The empty pontoon has a mass of {M} tonnes. The pontoon floats upright and level in the water. (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore atmospheric pressure.) Answer the following questions.",
+          "Ein quaderförmiger Stahlponton zum Transport von Baumaterial auf einem Stausee hat eine Grundfläche von {a} m × {b} m und eine Höhe von {H} m. Der leere Ponton hat eine Masse von {M} Tonnen. Der Ponton schwimmt aufrecht und waagerecht im Wasser. (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s², 1 Tonne = 1000 kg; Luftdruck unberücksichtigt.) Beantworte die folgenden Fragen."),
+      },
+      { // 4: kanal / sanayi
+        text: T(
+          "Bir kanalda fabrika ürünlerini taşımak için kullanılan dikdörtgenler prizması biçimindeki çelik bir dubanın taban boyutları {a} m × {b} m, yüksekliği {H} m'dir. Boş dubanın kütlesi {M} tondur. Duba suda dik ve yatay olarak yüzmektedir. (d<sub>kanal suyu</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A rectangular steel pontoon used to carry factory goods on a canal has a base of {a} m × {b} m and a height of {H} m. The empty pontoon has a mass of {M} tonnes. The pontoon floats upright and level in the water. (ρ<sub>canal water</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore atmospheric pressure.) Answer the following questions.",
+          "Ein quaderförmiger Stahlponton zum Transport von Fabrikwaren auf einem Kanal hat eine Grundfläche von {a} m × {b} m und eine Höhe von {H} m. Der leere Ponton hat eine Masse von {M} Tonnen. Der Ponton schwimmt aufrecht und waagerecht im Wasser. (ρ<sub>Kanalwasser</sub> = 1000 kg/m³, g = 10 m/s², 1 Tonne = 1000 kg; Luftdruck unberücksichtigt.) Beantworte die folgenden Fragen."),
+      },
+      { // 5: köprü yapımı
+        text: T(
+          "Bir köprü inşaatında vinç taşımak için kullanılan dikdörtgenler prizması biçimindeki çelik bir dubanın taban boyutları {a} m × {b} m, yüksekliği {H} m'dir. Boş dubanın kütlesi {M} tondur. Duba suda dik ve yatay olarak yüzmektedir. (d<sub>nehir</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A rectangular steel pontoon used to carry a crane at a bridge construction site has a base of {a} m × {b} m and a height of {H} m. The empty pontoon has a mass of {M} tonnes. The pontoon floats upright and level in the water. (ρ<sub>river</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore atmospheric pressure.) Answer the following questions.",
+          "Ein quaderförmiger Stahlponton zum Transport eines Krans auf einer Brückenbaustelle hat eine Grundfläche von {a} m × {b} m und eine Höhe von {H} m. Der leere Ponton hat eine Masse von {M} Tonnen. Der Ponton schwimmt aufrecht und waagerecht im Wasser. (ρ<sub>Fluss</sub> = 1000 kg/m³, g = 10 m/s², 1 Tonne = 1000 kg; Luftdruck unberücksichtigt.) Beantworte die folgenden Fragen."),
       },
     ],
   });
