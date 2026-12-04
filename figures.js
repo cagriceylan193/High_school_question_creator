@@ -258,6 +258,28 @@
     return rect(x, y, w, h, cls) + (s ? text(x + w / 2, y + h / 2, s) : "");
   }
 
+  // ---- Kurgu nesneleri (yandan görünüş): nesne(tür, x, y, w, h, etiket) — (x,y) sol üst köşe, alt kenar y+h.
+  // Oturan: block, cart, wagon, sled, tray (alt kenar yüzeye değer). Asılı: weight, bucket, basket, counter (ip (x+w/2, y)'ye bağlanır).
+  function nesne(k, x, y, w, h, s) {
+    const cx = x + w / 2, wh = (px) => circle(px, y + h - 4, 4);
+    const handle = path(`M${x + 4},${y + 8} Q${cx},${y - 8} ${x + w - 4},${y + 8}`, "thin");
+    let g;
+    switch (k) {
+      case "cart": g = rect(x, y, w, h - 8, "obj", 2) + wh(x + w * 0.22) + wh(x + w * 0.78); break;
+      case "wagon": g = poly([[x, y], [x + w, y], [x + w - 5, y + h - 8], [x + 5, y + h - 8]]) + line(x + 2, y + 5, x + w - 2, y + 5, "thin") + wh(x + w * 0.24) + wh(x + w * 0.76); break;
+      case "sled": g = rect(x, y, w, h - 10, "obj", 2) + line(x + 7, y + h - 10, x + 7, y + h) + line(x + w - 7, y + h - 10, x + w - 7, y + h) +
+        path(`M${x + w + 6},${y + h - 8} Q${x + w + 6},${y + h} ${x + w - 2},${y + h} L${x - 4},${y + h}`); break;
+      case "tray": g = poly([[x, y], [x + w, y], [x + w - 7, y + h], [x + 7, y + h]]) + line(x - 3, y, x + w + 3, y); break;
+      case "weight": g = circle(cx, y + 3, 3) + rect(cx - 3, y + 6, 6, 7) + rect(x, y + 12, w, h - 12); break;
+      case "bucket": g = handle + poly([[x, y + 8], [x + w, y + 8], [x + w - 6, y + h], [x + 6, y + h]]) + line(x + 1, y + 13, x + w - 1, y + 13, "thin"); break;
+      case "basket": g = handle + rect(x, y + 10, w, h - 10, "obj", 2) + line(x + w / 3, y + 10, x + w / 3, y + h, "thin") + line(x + 2 * w / 3, y + 10, x + 2 * w / 3, y + h, "thin"); break;
+      case "counter": g = circle(cx, y + 4, 4) + poly([[x + 5, y + 9], [x + w - 5, y + 9], [x + w, y + h], [x, y + h]]); break;
+      default: g = rect(x, y, w, h);
+    }
+    const hang = { weight: 12, bucket: 8, basket: 10, counter: 9 }[k] || 0;
+    return g + (s ? text(cx, y + hang + (h - hang - (k === "wagon" || k === "cart" ? 8 : k === "sled" ? 10 : 0)) / 2, s) : "");
+  }
+
   // ---- Kurgu simgeleri: kalıbın kurgusundaki nesneyi gösteren küçük çizim + etiket şeridi ----
   // simge(ad, cx, cy): cx,cy simge merkezi (yaklaşık 40×26 kutu). withIcon(svg, ad, lang): şeklin altına şerit ekler.
   const ICON_LABEL = {
@@ -312,7 +334,7 @@
 
   root.QB_FIG = {
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
-    simge, withIcon, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, table, car, box, label, esc,
+    simge, withIcon, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, table, car, box, nesne, label, esc,
     simgeOf: {
       "fiz-kuvvet-iki-blok": ["crate","","","crate","robot"],
       "fiz-kuvvet-surtunme": ["crate","crate","sled","crate","crate"],
@@ -320,10 +342,8 @@
       "maarif-kuvvet-surtunme-deneyi": ["crate","crate","crate","crate","crate"],
       "fiz11-surtunme-acili-cekme": ["crate","crate","","sled","crate"],
       "fiz11-ip-gerilme-surtunmeli": ["crate","crate","sled","wagon","crate"],
-      "fiz11-masa-makara-surtunmeli": ["crate","cart","sled","crate","wagon"],
       "yazili-limit-hiz-deney": ["cup","cup","cup","cup","cup"],
       "fiz11-itme-ft-grafik-son-hiz": ["body","cart","sled","robot","puck"],
-      "fiz11-momentum-dik-carpisma-yargi": ["car","car","car","car","car"],
       "fiz11-momentum-durma-suresi-siralama": ["body","sled","cart","stone","wagon"],
       "yazili-momentum-balistik-sarkac": ["block","block","block","block","block"],
       "fiz12-momentum-pt-grafik-net-kuvvet": ["body","car","person","train","bike"],

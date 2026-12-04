@@ -166,6 +166,51 @@
     [1000, 24, 2000, 9], [1200, 5, 1200, 12], [1600, 12, 1600, 5], [2400, 6, 800, 24], [1000, 10, 1000, 24],
   ];
   const col = (k) => `pick(q, ${CRASH.map((r) => r[k]).join(", ")})`;
+  // Dik çarpışma şekli (kuşbakışı): kurgunun araç türü ve zemini. o: {arac: car|truck|bumper|trolley, yuzey: kavsak|liman|buz|otopark|hava, ad}
+  const aracTop = (f, k, cx, cy, dir, L = 44, W = 26) => {
+    const x = cx - L / 2, y = cy - W / 2; let g;
+    if (k === "truck") g = f.rect(x, y, L * 0.64, W, "obj", 2) + f.rect(x + L * 0.68, y + 3, L * 0.32, W - 6, "obj", 3) + f.line(x + L * 0.82, y + 3, x + L * 0.82, y + W - 3, "thin");
+    else if (k === "bumper") g = f.rect(x, y, L, W, "obj", 12) + f.poly([[x + L, cy - 5], [x + L + 5, cy], [x + L, cy + 5]]);
+    else if (k === "trolley") g = f.rect(x + 3, y + 3, L - 6, W - 6, "obj", 2) + [0.22, 0.78].map((a) => f.rect(x + L * a - 4, y - 1, 8, 4, "obj") + f.rect(x + L * a - 4, y + W - 3, 8, 4, "obj")).join("") + f.line(x + L - 3, cy, x + L + 4, cy);
+    else g = f.rect(x, y, L, W, "obj", 6) + f.poly([[x + L * 0.62, y + 2], [x + L * 0.82, y + 4], [x + L * 0.82, y + W - 4], [x + L * 0.62, y + W - 2]], "thin");
+    return `<g transform="rotate(${dir === "N" ? -90 : 0} ${cx} ${cy})">${g}</g>`;
+  };
+  const carpismaSekil = (o) => (v, f) => {
+    const s = f.svg(330, 200);
+    const ox = 200, oy = 95, ad = f.t(o.ad);
+    const east = f.t({ tr: "doğu", en: "east", de: "Osten" }), north = f.t({ tr: "kuzey", en: "north", de: "Norden" });
+    let z = "";
+    if (o.yuzey === "kavsak") z = [[55, oy - 22, ox - 22, oy - 22], [ox + 22, oy - 22, 310, oy - 22], [55, oy + 22, ox - 22, oy + 22], [ox + 22, oy + 22, 310, oy + 22],
+      [ox - 22, 12, ox - 22, oy - 22], [ox - 22, oy + 22, ox - 22, 196], [ox + 22, 12, ox + 22, oy - 22], [ox + 22, oy + 22, ox + 22, 196]].map((l) => f.line(...l, "thin")).join("");
+    else if (o.yuzey === "liman") {
+      z = f.rect(110, 4, 200, 9, "liq", 0) + f.line(110, 13, 310, 13, "liq-edge");
+      for (const [x, y, w, h] of [[120, 24, 56, 46], [226, 24, 76, 46], [226, 120, 76, 70], [104, 120, 72, 70]]) {
+        z += f.rect(x, y, w, h, "liq2");
+        for (let i = 1; i < Math.floor(w / 18); i++) z += f.line(x + i * 18, y, x + i * 18, y + h, "thin");
+      }
+    } else if (o.yuzey === "buz") z = f.rect(52, 14, 262, 182, "liq", 40) + f.rect(52, 14, 262, 182, "liq-edge", 40);
+    else if (o.yuzey === "otopark") {
+      for (const [x, y, w, h] of [[230, 24, 70, 44], [230, 124, 70, 64], [104, 124, 72, 64], [125, 24, 50, 44]]) {
+        for (let i = 0; i <= Math.floor(w / 14); i++) z += f.line(x + i * 14, y, x + i * 14, y + h, "thin");
+      }
+      for (const [x, y] of [[110, 38], [214, 60], [260, 100], [150, 170], [286, 175], [88, 60], [180, 30], [300, 85]]) z += f.dot(x, y, 1.6);
+    } else if (o.yuzey === "hava") {
+      z = f.rect(52, 14, 262, 182, "obj", 4);
+      for (let x = 72; x < 310; x += 30) for (let y = 30; y < 196; y += 30) z += f.circle(x, y, 1, "thin");
+    }
+    s.add(
+      z,
+      f.arrow(30, 40, 70, 40, "thin", 7), f.text(76, 40, east, { cls: "mut", a: "start" }),
+      f.arrow(30, 40, 30, 8, "thin", 7), f.text(36, 10, north, { cls: "mut", a: "start" }),
+      f.dashed(60, oy, 300, oy), f.dashed(ox, 20, ox, 190),
+      aracTop(f, o.arac, 90, oy, "E"), f.text(o.arac === "car" ? 84 : 90, oy, "K"), f.arrow(116, oy, 170, oy, "acc"),
+      f.text(66, oy - 28, f.$("m1") + " kg, " + f.$("v1") + " m/s", { a: "start" }),
+      aracTop(f, o.arac, ox, 170, "N"), f.text(ox, o.arac === "car" ? 176 : 170, "L"), f.arrow(ox, 144, ox, 112, "acc"),
+      f.text(ox + 20, 165, f.$("m2") + " kg", { a: "start" }), f.text(ox + 20, 183, f.$("v2") + " m/s", { a: "start" }),
+      f.dot(ox, oy, 3.5), ad ? f.text(4, 150, ad, { cls: "mut", a: "start" }) : "",
+    );
+    return s;
+  };
   add({
     id: "fiz11-momentum-dik-carpisma-yargi", level: 3,
     vars: {
@@ -206,26 +251,12 @@
       "At an icy crossroads, car K ({m1} kg) moving east at {v1} m/s and car L ({m2} kg) moving north at {v2} m/s collide in the middle of the junction; the cars lock together and slide on. (Road friction during the collision is negligible.)",
       "An einer vereisten Kreuzung stoßen Auto K ({m1} kg, {v1} m/s nach Osten) und Auto L ({m2} kg, {v2} m/s nach Norden) in der Mitte zusammen; die Autos verhaken sich und rutschen gemeinsam weiter. (Die Reibung der Straße während des Stoßes ist vernachlässigbar.)",
     ),
-    figure: (v, f) => {
-      const s = f.svg(330, 200);
-      const ox = 200, oy = 95;
-      const east = f.t({ tr: "doğu", en: "east", de: "Osten" }), north = f.t({ tr: "kuzey", en: "north", de: "Norden" });
-      s.add(
-        f.arrow(30, 40, 70, 40, "thin", 7), f.text(76, 40, east, { cls: "mut", a: "start" }),
-        f.arrow(30, 40, 30, 8, "thin", 7), f.text(36, 10, north, { cls: "mut", a: "start" }),
-        f.dashed(60, oy, 300, oy), f.dashed(ox, 20, ox, 190),
-        f.box(70, oy - 13, 40, 26, "K"), f.arrow(114, oy, 170, oy, "acc"),
-        f.text(66, oy - 28, f.$("m1") + " kg, " + f.$("v1") + " m/s", { a: "start" }),
-        f.box(ox - 13, 150, 26, 40, "L"), f.arrow(ox, 146, ox, 112, "acc"),
-        f.text(ox + 20, 165, f.$("m2") + " kg", { a: "start" }), f.text(ox + 20, 183, f.$("v2") + " m/s", { a: "start" }),
-        f.dot(ox, oy, 3.5),
-      );
-      return s;
-    },
+    figure: carpismaSekil({ arac: "car", yuzey: "kavsak", ad: { tr: "", en: "", de: "" } }),
     // Kurgular: aynı model (dik çarpışmada kenetlenme, vektörel momentum korunumu); farklı araç ve ortam. Yargılar ortak ("araç").
     scenarios: [
       {}, // 1: buzlu kavşak (ana şablon)
       { // 2: liman
+        figure: carpismaSekil({ arac: "truck", yuzey: "liman", ad: { tr: "liman sahası", en: "harbour yard", de: "Hafengelände" } }),
         text: T(
           "Buzlu bir liman sahasında {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken yolların kesiştiği noktada çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince zeminin sürtünmesi önemsizdir.) Buna göre,",
           "In an icy harbour yard, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide where their paths cross; the vehicles lock together and slide on. (Ground friction during the collision is negligible.) Therefore,",
@@ -233,6 +264,7 @@
         ),
       },
       { // 3: buz pisti oyun
+        figure: carpismaSekil({ arac: "bumper", yuzey: "buz", ad: { tr: "buz pisti", en: "ice rink", de: "Eisfläche" } }),
         text: T(
           "Buz pistinde {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken pistin ortasında çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince pistin sürtünmesi önemsizdir.) Buna göre,",
           "On an ice rink, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide in the middle of the rink; the vehicles lock together and slide on. (Friction of the rink during the collision is negligible.) Therefore,",
@@ -240,6 +272,7 @@
         ),
       },
       { // 4: kar yolu
+        figure: carpismaSekil({ arac: "car", yuzey: "otopark", ad: { tr: "karlı otopark", en: "snowy car park", de: "verschneiter Parkplatz" } }),
         text: T(
           "Karla kaplı bir otopark alanında {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken alanın ortasında çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince zeminin sürtünmesi önemsizdir.) Buna göre,",
           "In a snow-covered car park, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide in the middle of the lot; the vehicles lock together and slide on. (Ground friction during the collision is negligible.) Therefore,",
@@ -247,6 +280,7 @@
         ),
       },
       { // 5: hava masası
+        figure: carpismaSekil({ arac: "trolley", yuzey: "hava", ad: { tr: "hava masası", en: "air table", de: "Lufttisch" } }),
         text: T(
           "Sürtünmesiz bir hava masasında {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken masanın ortasında çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince sürtünme önemsizdir.) Buna göre,",
           "On a frictionless air table, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide in the middle of the table; the vehicles lock together and slide on. (Friction is negligible during the collision.) Therefore,",

@@ -501,6 +501,35 @@
     ],
   });
 
+  // Masa-makara şekli: kurgunun K (oturan) / L (asılı) nesnesi ve yüzeyi. o: {kK, hK, kL, wL, hL, yuzey, ad:{tr,en,de}}
+  const makaraSekil = (o) => (v, f) => {
+    const s = f.svg(300, 175);
+    const top = 70, edge = 200, w = 30 + v.m1 * 6, h = o.hK, px = edge + 10, py = top - 10, pr = 10;
+    const kx = edge - 30 - w, lx = px + pr - o.wL / 2, ad = f.t(o.ad);
+    let yz;
+    if (o.yuzey === "buz") yz = f.rect(20, top, edge - 20, 168 - top, "liq") + f.polyline([[20, 168], [20, top], [edge, top], [edge, 168]]);
+    else if (o.yuzey === "tezgah") yz = f.rect(14, top, edge - 8, 10) + f.rect(24, top + 10, edge - 34, 168 - top - 10) + f.line(24 + (edge - 34) / 2, top + 10, 24 + (edge - 34) / 2, 168, "thin") +
+      f.line(24 + (edge - 34) / 2 - 8, top + 40, 24 + (edge - 34) / 2 - 8, top + 52) + f.line(24 + (edge - 34) / 2 + 8, top + 40, 24 + (edge - 34) / 2 + 8, top + 52);
+    else if (o.yuzey === "ray") {
+      yz = f.line(20, top, edge, top, "thick");
+      for (let x = 24; x < edge - 6; x += 18) yz += f.rect(x, top + 2, 10, 5, "obj");
+      yz += f.line(40, top + 7, 40, 168) + f.line(edge - 20, top + 7, edge - 20, 168) + f.line(40, top + 30, edge - 20, 130, "thin") + f.line(edge - 20, top + 30, 40, 130, "thin");
+    } else yz = f.rect(20, top, edge - 20, 8, "obj") + f.line(30, top + 8, 30, 168) + f.line(edge - 10, top + 8, edge - 10, 168) + (o.yuzey === "lab" ? f.rect(edge - 10, top + 8, 12, 14, "obj") : "");
+    s.add(
+      f.ground(10, 290, 168), yz,
+      f.nesne(o.kK, kx, top - h, w, h, "K"),
+      f.line(edge, top, px, py), f.circle(px, py, pr),
+      f.line(kx + w, py - pr, px, py - pr),
+      f.line(px + pr, py, px + pr, 112),
+      f.nesne(o.kL, lx, 112, o.wL, o.hL, "L"),
+      f.text(kx + w / 2, top - h - 12, f.$("m1") + " kg", { cls: "mut" }),
+      f.text(px + pr + o.wL / 2 + 6, 112 + o.hL / 2, f.$("m2") + " kg", { cls: "mut", a: "start" }),
+      f.text(kx - 8, top - 10, "k = " + f.$("k"), { cls: "mut", a: "end" }),
+      f.text(edge / 2 + 7, top + 36, ad, { cls: "mut" }),
+    );
+    return s;
+  };
+
   add({
     id: "fiz11-masa-makara-surtunmeli", topic: "kuvvet", grade: 11, level: 3,
     vars: {
@@ -519,28 +548,12 @@
       "Block K ({m1} kg) on a horizontal table is tied by a light string, passing over a light frictionless pulley at the table's edge, to a hanging object L ({m2} kg). The coefficient of kinetic friction between K and the table is {k}. What is the tension in the string, in N, once the system is released? (g = 10 m/s²)",
       "Der Klotz K ({m1} kg) auf einem waagerechten Tisch ist über eine leichte, reibungsfreie Rolle an der Tischkante mit einem leichten Faden an den hängenden Körper L ({m2} kg) gebunden. Die Gleitreibungszahl zwischen K und Tisch ist {k}. Wie groß ist die Fadenkraft in N, nachdem das System losgelassen wurde? (g = 10 m/s²)",
     ),
-    figure: (v, f) => {
-      const s = f.svg(300, 175);
-      const top = 70, edge = 200, w = 30 + v.m1 * 6, h = 40, px = edge + 10, py = top - 10, pr = 10;
-      const kx = edge - 30 - w;
-      s.add(
-        f.ground(10, 290, 168),
-        f.rect(20, top, edge - 20, 8, "obj"), f.line(30, top + 8, 30, 168), f.line(edge - 10, top + 8, edge - 10, 168),
-        f.box(kx, top - h, w, h, "K"),
-        f.line(edge, top, px, py), f.circle(px, py, pr),
-        f.line(kx + w, py - pr, px, py - pr),
-        f.line(px + pr, py, px + pr, 112),
-        f.box(px + pr - 15, 112, 30, 30, "L"),
-        f.text(kx + w / 2, top - h - 12, f.$("m1") + " kg", { cls: "mut" }),
-        f.text(px + pr + 22, 127, f.$("m2") + " kg", { cls: "mut", a: "start" }),
-        f.text(kx - 8, top - 10, "k = " + f.$("k"), { cls: "mut", a: "end" }),
-      );
-      return s;
-    },
+    figure: makaraSekil({ kK: "block", hK: 40, kL: "block", wL: 30, hL: 30, yuzey: "masa", ad: { tr: "masa", en: "table", de: "Tisch" } }),
     // Kurgular: aynı model (masadaki K sürtünmeli, asılı L; a = (m2·g − k·m1·g)/(m1+m2)); farklı nesneler.
     scenarios: [
       {}, // 1: masa üzerinde blok + asılı cisim (ana şablon)
       { // 2: laboratuvar arabası
+        figure: makaraSekil({ kK: "cart", hK: 36, kL: "weight", wL: 26, hL: 34, yuzey: "lab", ad: { tr: "laboratuvar tezgâhı", en: "lab bench", de: "Labortisch" } }),
         text: T(
           "Yatay bir laboratuvar tezgâhı üzerindeki {m1} kg kütleli K arabası, tezgâhın kenarındaki ağırlıksız ve sürtünmesiz bir makaradan geçen hafif bir iple, {m2} kg kütleli asılı L ağırlığına bağlıdır. K arabası ile tezgâh arasındaki kinetik sürtünme katsayısı {k} olduğuna göre sistem serbest bırakıldığında ipteki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
           "Cart K ({m1} kg) on a horizontal laboratory bench is tied by a light string, passing over a light frictionless pulley at the bench's edge, to a hanging weight L ({m2} kg). The coefficient of kinetic friction between K and the bench is {k}. What is the tension in the string, in N, once the system is released? (g = 10 m/s²)",
@@ -548,6 +561,7 @@
         ),
       },
       { // 3: kızak ve kova (kuyu)
+        figure: makaraSekil({ kK: "sled", hK: 38, kL: "bucket", wL: 32, hL: 34, yuzey: "buz", ad: { tr: "buz", en: "ice", de: "Eis" } }),
         text: T(
           "Yatay bir buzlu zeminde duran {m1} kg kütleli K tahta kızağı, kenardaki ağırlıksız ve sürtünmesiz bir makaradan geçen hafif bir halatla, {m2} kg kütleli asılı L su kovasına bağlıdır. K kızağı ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre sistem serbest bırakıldığında halattaki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
           "Wooden sled K ({m1} kg) on a horizontal icy surface is tied by a light rope, passing over a light frictionless pulley at the edge, to a hanging water bucket L ({m2} kg). The coefficient of kinetic friction between K and the surface is {k}. What is the tension in the rope, in N, once the system is released? (g = 10 m/s²)",
@@ -555,6 +569,7 @@
         ),
       },
       { // 4: mutfak tezgâhı
+        figure: makaraSekil({ kK: "tray", hK: 24, kL: "basket", wL: 34, hL: 32, yuzey: "tezgah", ad: { tr: "", en: "", de: "" } }),
         text: T(
           "Yatay bir mutfak tezgâhında duran {m1} kg kütleli K tepsisi, tezgâh kenarındaki ağırlıksız ve sürtünmesiz bir makaradan geçen hafif bir iple, {m2} kg kütleli asılı L sepetine bağlıdır. K tepsisi ile tezgâh arasındaki kinetik sürtünme katsayısı {k} olduğuna göre sistem serbest bırakıldığında ipteki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
           "Tray K ({m1} kg) on a horizontal kitchen counter is tied by a light string, passing over a light frictionless pulley at the counter's edge, to a hanging basket L ({m2} kg). The coefficient of kinetic friction between K and the counter is {k}. What is the tension in the string, in N, once the system is released? (g = 10 m/s²)",
@@ -562,6 +577,7 @@
         ),
       },
       { // 5: maden/inşaat: vagonet ve karşı ağırlık
+        figure: makaraSekil({ kK: "wagon", hK: 38, kL: "counter", wL: 32, hL: 34, yuzey: "ray", ad: { tr: "ray", en: "track", de: "Schiene" } }),
         text: T(
           "Yatay bir rayda duran {m1} kg kütleli K vagonu, rayın ucundaki ağırlıksız ve sürtünmesiz bir makaradan geçen hafif bir halatla, {m2} kg kütleli asılı L karşı ağırlığına bağlıdır. K vagonu ile ray arasındaki kinetik sürtünme katsayısı {k} olduğuna göre sistem serbest bırakıldığında halattaki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
           "Wagon K ({m1} kg) on a horizontal track is tied by a light cable, passing over a light frictionless pulley at the end of the track, to a hanging counterweight L ({m2} kg). The coefficient of kinetic friction between K and the track is {k}. What is the tension in the cable, in N, once the system is released? (g = 10 m/s²)",
