@@ -274,6 +274,8 @@ Parti 2 (10. sınıf, 5 kurgulu): `fizik-elektrik-gel10.js` (Maarif 10.3.1, 10.3
 
 Parti 2 (TYT, 5 kurgulu): `fizik-kuvvet-tyt-gel.js` (Maarif 11.1.4: etki-tepki çiftini tanıma, araç içinde eylemsizlik — yargı, a–F / F–a grafiğinden kütle sıralaması — grafikli), `fizik-manyetizma-tyt-gel.js` (Maarif 11.2.4, 11.2.6: üç mıknatısta itme/çekmeden kutup bulma, akım makarasında uç kutupları ve pusulalar — şekilli yargı, manyetik sapma ile pusula ↔ coğrafi yön — şekilli).
 
+Parti 2 (TYT elektrostatik, 5 kurgulu): `fizik-elektrostatik-tyt-gel.js` (sürtünmeyle elektriklenme dizisinden yük işareti, elektron aktarımı ve itme/çekme — tablolu yargı, sürtünmede aktarılan elektron sayısı ve kütle değişimi — yazılı, iki noktasal yükün alan çizgileri şeklinden işaret ve büyüklük — sayısal olarak izlenen alan çizgili yargı).
+
 ```js
 QB.add({
   id: "fiz-yol-01",            // benzersiz ad (her soruda farklı olmalı)

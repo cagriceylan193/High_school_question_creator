@@ -519,4 +519,7 @@ QB.curriculum({
   "fiz10-manyetizma-uc-miknatis-kutup-yargi": 11,      // FİZ.11.2.4
   "fiz10-manyetizma-bobin-kutup-pusula-yargi": 11,     // FİZ.11.2.6
   "fiz10-manyetizma-pusula-sapma-cografi-yon": 0,      // manyetik sapma Maarif programında yok (TYT)
+  "fiz10-elektrostatik-surtunme-dizisi-yargi": 0,      // elektriklenme Maarif programında yok (TYT)
+  "yazili-elektrostatik-surtunme-elektron-sayisi": 0,  // elektriklenme Maarif programında yok (TYT)
+  "fiz10-elektrostatik-alan-cizgisi-yargi": 11,        // FİZ.11.2.2
 });

@@ -2051,6 +2051,31 @@ const SOLVERS = {
     const ang = Math.atan2(mN[1] * t[0] - mN[0] * t[1], mN[0] * t[0] + mN[1] * t[1]) / rad;
     return Math.round((((ang % 360) + 360) % 360) * 1e6) / 1e6;
   },
+  // --- Muzaffer-C parti 2: fizik-elektrostatik-tyt-gel.js ---
+  "fiz10-elektrostatik-surtunme-dizisi-yargi": {
+    statements: (s) => {
+      // Elektron ilgisi dizideki sırayla artar; sürtünmede elektronlar ilgisi küçükten büyüğe geçer, yükler ±1 birim
+      const rub = (a, b) => { const q = {}; q[a] = b > a ? 1 : -1; q[b] = -q[a]; return q; };
+      const q1 = rub(s.a1, s.b1), q2 = rub(s.a2, s.b2), qa = rub(s.a3, s.b3)[s.a3], qx = rub(s.x3, s.y3)[s.x3];
+      const loser = q2[s.a2] > 0 ? s.a2 : s.b2;
+      const F = qa * qx; // Coulomb: F > 0 itme
+      return [(q1[s.a1] > 0) === (s.n1 === 1), s.L2 === loser, (F > 0) === (s.i3 === 1)];
+    },
+  },
+  "yazili-elektrostatik-surtunme-elektron-sayisi": {
+    parts: {
+      0: (s) => Math.round((Math.abs(s.q) * 1e-9) / 1.6e-19 / 1e9 * 1e6) / 1e6,
+      1: (s) => 0 - s.q, // toplam yük korunur: q + q' = 0
+    },
+  },
+  "fiz10-elektrostatik-alan-cizgisi-yargi": {
+    statements: (s) => {
+      // L'ye K'nin uyguladığı Coulomb kuvveti: K → L yönünde (+x) ise itme
+      const k = 9e9, r = 1, Fx = (k * s.qK * s.qL) / (r * r);
+      const rep = Fx > 0;
+      return [(s.qK > 0) === (s.n1 === 1), (Math.abs(s.qK) > Math.abs(s.qL)) === (s.b2 === 1), s.t3 === 1 ? rep === (s.i3 === 1) : (s.qL > 0) === (s.i3 === 1)];
+    },
+  },
 };
 
 function run(QB, opts = {}) {
