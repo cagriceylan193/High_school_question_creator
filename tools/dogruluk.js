@@ -1534,6 +1534,11 @@ const SOLVERS = {
   "fiz9-basinc-torricelli-yargi": {
     statements: (s) => {
       const P0 = 13600 * G * (s.h0 / 100);                                // Pa
+      const kg = s.kurgu || 1, rHg = 13600, near = (a, b, e) => Math.abs(a - b) < e;
+      if (kg === 2) { const Pb = P0 * s.q / 100, hTrue = Pb / (rHg * G) * 100; return [near(s.s1 ? s.h0 * s.q / 100 : s.h0, hTrue, 0.06), s.s2 === 1, near(s.s3 ? Pb / 1000 : P0 / 1000, Pb / 1000, 0.06)]; }
+      if (kg === 3) { const ho = P0 / (s.ro * 1000 * G); return [near(s.s1 ? 13.6 * s.h0 / s.ro / 100 : s.h0 / s.ro / 100, ho, 0.06), s.s2 ? ho > 2 * s.h0 / 100 : ho < s.h0 / 100, s.s3 ? ho > 1 : ho <= 1]; }
+      if (kg === 4) { const hNew = s.h0 - s.z / 100, dP = rHg * G * (s.z / 100 / 100), hw = rHg * (hNew / 100) / 1000 * 1000 / 1000; return [near(s.s1 ? hNew : s.h0 + s.z / 100, hNew, 0.6), near(s.s2 ? dP / 1000 : dP / 10000, dP / 1000, 0.06), near(s.s3 ? 13.6 * hNew / 100 : 13.6 * s.h0 / 100, rHg * (hNew / 100) / 1000, 0.006)]; }
+      if (kg === 5) { const dP = rHg * G * (s.d / 100); return [near(s.s1 ? rHg * G * (s.d / 100) / 1000 : 1000 * G * (s.d / 100) / 1000, dP / 1000, 0.006), s.s2 === 1, s.s3 === 1]; }
       const claim1 = s.s1 ? 0 : s.a1 === 2 ? -s.h0 / 2 : s.a1 === 3 ? -s.x : -1;   // iddia edilen değişim (cm)
       const hWater = P0 / (1000 * G);                                     // m
       const t2 = s.a2 === 1 ? Math.abs((s.s2 ? Math.round(hWater * 10) / 10 : s.h0 / 100) - hWater) < 0.06

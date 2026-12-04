@@ -474,6 +474,13 @@
     ],
   });
 
+  // Torricelli şekli parçası: (x, yb) çanağın yüzeyi; boru x'te; sütun yüksekliği col px
+  function torBoru(f, x, yb, col, cls) {
+    const w = 14, H = 110;
+    return f.rect(x - 32, yb, 64, 24, cls) + f.polyline([[x - 32, yb], [x - 32, yb + 24], [x + 32, yb + 24], [x + 32, yb]], "ln") +
+      f.polyline([[x - w / 2, yb - H], [x - w / 2, yb + 12], [x + w / 2, yb + 12], [x + w / 2, yb - H]], "ln") + f.rect(x - w / 2 + 1, yb - col, w - 2, col + 12, cls);
+  }
+
   // ---------- 4) Torricelli deneyi (yargı, FİZ.9.3.4) ----------
   // Yanılgılı öğrenci: sütun yüksekliğini borunun geometrisine bağlar (eğilince/kalınlaşınca/daldırılınca
   // değişir sanır) ve sıvının cinsini önemsiz sayar; III. yargının sayısal sürümünde açık hava basıncının her
@@ -533,31 +540,116 @@
       "A student completely fills a glass tube, about 1 m long and closed at one end, with mercury; closes the open end with a finger, turns the tube upside down into a dish of mercury and removes the finger (Torricelli's experiment). With the tube held vertical, the mercury column stands {h0} cm above the mercury surface in the dish. (ρ<sub>mercury</sub> = 13.6 g/cm³, ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²) Accordingly,",
       "Eine Schülerin füllt ein etwa 1 m langes, an einem Ende geschlossenes Glasrohr vollständig mit Quecksilber, verschließt das offene Ende mit dem Finger, stellt das Rohr umgekehrt in eine Schale mit Quecksilber und zieht den Finger weg (Torricelli-Versuch). Bei senkrecht gehaltenem Rohr steht die Quecksilbersäule {h0} cm über der Quecksilberoberfläche in der Schale. (ρ<sub>Quecksilber</sub> = 13,6 g/cm³, ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)",
     ),
+    figure: (v, f) => {
+      const s = f.svg(340, 220), px = 1.1, yb = 170;
+      s.add(f.ground(20, 320, yb + 30), torBoru(f, 170, yb, v.h0 * px, "liq3"), f.dimV(200, yb - v.h0 * px, yb, f.n(v.h0) + " cm", false), f.text(170, yb - 130, f.t({ tr: "boşluk (vakum)", en: "vacuum", de: "Vakuum" }), { size: 11, cls: "mut", halo: true }), f.text(170, yb + 44, f.t({ tr: "cıva", en: "mercury", de: "Quecksilber" }), { size: 11, halo: true }));
+      return s;
+    },
     scenarios: [
+
       {}, // 1: öğrenci
-      { // 2: öğretmen gösterisi
+      { // 2: vakum çanı altında Torricelli düzeneği
+        vars: { h0: { values: [66, 68, 70, 72, 74] }, q: { values: [25, 50, 75] }, th: { values: [30, 45, 60] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+          hq: "h0 * q / 100", P: "13600 * 10 * h0 / 100 / 1000", Pq: "13600 * 10 * h0 / 100 / 1000 * q / 100" },
+        where: [],
+        statements: [
+          { text: T("Çandaki hava, basıncı açık hava basıncının yüzde {q} değerine inecek kadar boşaltılırsa cıva sütununun yüksekliği yaklaşık {if:s1|{hq:1}|{h0}} cm olur.", "If air is pumped out of the jar until its pressure is {q}% of atmospheric pressure, the mercury column becomes about {if:s1|{hq:1}|{h0}} cm high.", "Wird die Luft aus der Glocke gepumpt, bis ihr Druck {q} % des Luftdrucks beträgt, ist die Quecksilbersäule etwa {if:s1|{hq:1}|{h0}} cm hoch."), truth: "s1" },
+          { text: T("Çandaki hava tamamen boşaltılırsa cıva sütunu {if:s2|boru dibine kadar (çanaktaki seviyeye) iner|çanaktaki yüzeyin üstünde bir miktar yüksekte kalır}.", "If all the air is pumped out of the jar, the mercury column {if:s2|falls all the way to the dish level|stays some height above the dish surface}.", "Wird die Luft ganz abgepumpt, {if:s2|sinkt die Quecksilbersäule bis auf den Schalenspiegel|bleibt die Quecksilbersäule ein Stück über dem Schalenspiegel stehen}."), truth: "s2" },
+          { text: T("Çandaki basınç %{q} iken çanaktaki cıva yüzeyine etki eden basınç yaklaşık {if:s3|{Pq:1}|{P:1}} kPa'dır.", "While the pressure in the jar is {q}% of atmospheric, the pressure on the mercury surface in the dish is about {if:s3|{Pq:1}|{P:1}} kPa.", "Bei {q} % des Luftdrucks in der Glocke beträgt der Druck auf die Quecksilberoberfläche in der Schale etwa {if:s3|{Pq:1}|{P:1}} kPa."), truth: "s3" },
+        ],
+        lures: null,
+        figure: (v, f) => {
+          const s = f.svg(340, 220), px = 1.1, yb = 160, x = 170;
+          s.add(f.path("M 90 " + (yb + 40) + " L 90 40 Q 90 14 170 14 Q 250 14 250 40 L 250 " + (yb + 40), "ln"), f.line(80, yb + 40, 260, yb + 40, "ln thick"), torBoru(f, x, yb, v.hq * px, "liq3"), f.dimV(x + 40, yb - v.hq * px, yb, f.n(v.hq) + " cm", false),
+            f.dashed(x - 52, yb - v.h0 * px, x + 52, yb - v.h0 * px), f.text(x - 56, yb - v.h0 * px, f.t({ tr: "çan yokken: ", en: "no jar: ", de: "ohne Glocke: " }) + v.h0 + " cm", { a: "end", size: 10, cls: "mut", halo: true }),
+            f.line(250, 120, 300, 120, "ln"), f.text(304, 120, f.t({ tr: "pompa", en: "pump", de: "Pumpe" }), { a: "start", size: 11, cls: "mut", halo: true }), f.text(x, 30, f.t({ tr: "çan içi basınç: %", en: "jar pressure: ", de: "Druck in der Glocke: " }) + v.q + (f.t({ tr: "", en: "%", de: " %" })), { size: 11, halo: true }));
+          return s;
+        },
+        steps: T(
+          ["Cıva sütununun yüksekliği, çanaktaki cıva yüzeyine etki eden basınçla orantılıdır: h ∝ P. Çandaki basınç açık hava basıncının yüzde {q} değerinde olduğundan h = {h0} · {q} / 100 = {hq:1} cm.", "Hava tamamen boşaltılırsa yüzeye basınç etki etmez, sütunu tutan bir basınç kalmaz: sütun boru dibine (çanaktaki seviyeye) iner.", "P = {q}/100 · 13600 · 10 · {=h0/100} = {Pq:1} kPa; yüzeye etki eden basınç budur, tam açık hava basıncı ({P:1} kPa) değil."],
+          ["The height of the mercury column is proportional to the pressure on the mercury surface in the dish: h ∝ p. Since the pressure in the jar is {q}% of atmospheric, h = {h0} · {q} / 100 = {hq:1} cm.", "With all the air removed no pressure acts on the surface, so nothing holds the column up: it falls to the dish level.", "p = {q}/100 · 13600 · 10 · {=h0/100} = {Pq:1} kPa is the pressure on the surface, not the full atmospheric value ({P:1} kPa)."],
+          ["Die Höhe der Quecksilbersäule ist dem Druck auf die Quecksilberoberfläche in der Schale proportional: h ∝ p. Da der Druck in der Glocke {q} % des Luftdrucks beträgt, ist h = {h0} · {q} / 100 = {hq:1} cm.", "Ist alle Luft entfernt, wirkt kein Druck auf die Oberfläche, nichts trägt die Säule: Sie sinkt bis auf den Schalenspiegel.", "p = {q}/100 · 13600 · 10 · {=h0/100} = {Pq:1} kPa ist der Druck auf die Oberfläche, nicht der volle Luftdruck ({P:1} kPa)."]),
         text: T(
-          "Bir fizik öğretmeni, sınıfta bir ucu kapalı ve yaklaşık 1 m uzunluğundaki cam boruyu tamamen cıvayla dolduruyor; açık ucunu kapatıp boruyu cıva dolu bir çanağa ters çeviriyor ve açıyor (Torricelli deneyi). Boru düşey tutulduğunda cıva sütununun, çanaktaki cıva yüzeyinden yüksekliği {h0} cm ölçülüyor. (d<sub>cıva</sub> = 13,6 g/cm³, d<sub>su</sub> = 1 g/cm³, g = 10 m/s²) Buna göre,",
-          "In class, a physics teacher completely fills a glass tube, closed at one end and about 1 m long, with mercury; closes the open end, inverts the tube into a dish of mercury and opens it (Torricelli's experiment). With the tube held vertical, the height of the mercury column above the mercury surface in the dish is measured as {h0} cm. (ρ<sub>mercury</sub> = 13.6 g/cm³, ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²) Accordingly,",
-          "Im Unterricht füllt eine Physiklehrerin ein an einem Ende geschlossenes, etwa 1 m langes Glasrohr vollständig mit Quecksilber, verschließt das offene Ende, stellt das Rohr umgekehrt in eine Schale mit Quecksilber und öffnet es (Torricelli-Versuch). Bei senkrecht gehaltenem Rohr misst die Quecksilbersäule über der Quecksilberoberfläche in der Schale {h0} cm. (ρ<sub>Quecksilber</sub> = 13,6 g/cm³, ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)"),
+          "Bir fizik öğretmeni, Torricelli düzeneğini (cıva dolu çanağa ters çevrilmiş, bir ucu kapalı, yaklaşık 1 m uzunluğunda cam boru) bir vakum çanının altına yerleştiriyor. Çan açıkken boru düşey tutulduğunda cıva sütununun, çanaktaki cıva yüzeyinden yüksekliği {h0} cm ölçülüyor. Ardından pompayla çandaki hava boşaltılıyor. (d<sub>cıva</sub> = 13,6 g/cm³, g = 10 m/s²) Buna göre,",
+          "A physics teacher places a Torricelli set-up (a glass tube about 1 m long, closed at one end, inverted into a dish of mercury) under a vacuum jar. With the jar open and the tube vertical, the mercury column stands {h0} cm above the mercury surface in the dish. Then the air in the jar is pumped out. (ρ<sub>mercury</sub> = 13.6 g/cm³, g = 10 m/s²) Accordingly,",
+          "Eine Physiklehrerin stellt einen Torricelli-Aufbau (ein etwa 1 m langes, einseitig geschlossenes Glasrohr, umgekehrt in eine Quecksilberschale gestellt) unter eine Vakuumglocke. Bei offener Glocke und senkrechtem Rohr steht die Quecksilbersäule {h0} cm über der Schalenoberfläche. Dann wird die Luft aus der Glocke gepumpt. (ρ<sub>Quecksilber</sub> = 13,6 g/cm³, g = 10 m/s²) Demnach,"),
       },
-      { // 3: üniversite
+      { // 3: yağ ile barometre
+        vars: { h0: { values: [66, 68, 70, 72, 74] }, ro: { values: [0.8, 0.9] }, th: { values: [30, 45, 60] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+          ho: "13.6 * h0 / ro / 100", hx: "h0 / ro / 100" },
+        where: [],
+        statements: [
+          { text: T("Cıva yerine özkütlesi {ro} g/cm³ olan yağ kullanılsaydı yağ sütununun yüksekliği yaklaşık {if:s1|{ho:1}|{hx:2}} m olurdu.", "If oil of density {ro} g/cm³ were used instead of mercury, the oil column would be about {if:s1|{ho:1}|{hx:2}} m high.", "Würde statt Quecksilber Öl der Dichte {ro} g/cm³ benutzt, wäre die Ölsäule etwa {if:s1|{ho:1}|{hx:2}} m hoch."), truth: "s1" },
+          { text: T("Yağ sütunu, cıva sütunundan {if:s2|çok daha uzun|daha kısa} olurdu.", "The oil column would be {if:s2|much taller|shorter} than the mercury column.", "Die Ölsäule wäre {if:s2|viel höher|niedriger} als die Quecksilbersäule."), truth: "s2" },
+          { text: T("1 m uzunluğunda bir boruyla yağlı barometre yapmak {if:s3|mümkün değildir, çünkü sütun boruya sığmaz|mümkündür, çünkü sütun 1 m'den kısadır}.", "Making an oil barometer with a 1 m tube {if:s3|is impossible, because the column would not fit in the tube|is possible, because the column is shorter than 1 m}.", "Ein Ölbarometer mit einem 1 m langen Rohr zu bauen {if:s3|ist unmöglich, weil die Säule nicht ins Rohr passt|ist möglich, weil die Säule kürzer als 1 m ist}."), truth: "s3" },
+        ],
+        lures: null,
+        figure: (v, f) => {
+          const s = f.svg(340, 220), yb = 168;
+          s.add(f.ground(20, 320, yb + 30), torBoru(f, 90, yb, 76 * 1.1, "liq3"), f.dimV(120, yb - v.h0 * 1.1, yb, f.n(v.h0) + " cm", false), f.text(90, yb + 44, f.t({ tr: "cıva", en: "mercury", de: "Quecksilber" }), { size: 11, halo: true }),
+            f.rect(236, 18, 14, yb - 6, "liq2"), f.polyline([[236, 8], [236, yb + 12], [250, yb + 12], [250, 8]], "ln"), f.rect(204, yb, 78, 24, "liq2"), f.polyline([[204, yb], [204, yb + 24], [282, yb + 24], [282, yb]], "ln"),
+            f.text(243, yb + 44, f.t({ tr: "yağ ", en: "oil ", de: "Öl " }) + f.n(v.ro) + " g/cm³", { size: 11, halo: true }), f.text(300, 90, "≈ ? m", { a: "middle", cls: "b", halo: true }), f.text(300, 106, f.t({ tr: "(ölçekli değil)", en: "(not to scale)", de: "(nicht maßstäblich)" }), { size: 10, cls: "mut", halo: true }));
+          return s;
+        },
+        steps: T(
+          ["Aynı açık hava basıncını dengelemek için h · d sabit kalmalıdır: h<sub>yağ</sub> = h<sub>cıva</sub> · 13,6 / {ro} = {h0} · 13,6 / {ro} cm ≈ {ho:1} m.", "Yağın özkütlesi cıvadan çok küçük olduğundan yağ sütunu çok daha uzundur.", "Sütun yaklaşık {ho:1} m olduğundan 1 m'lik boruya sığmaz; böyle bir barometre için çok daha uzun bir boru gerekir."],
+          ["To balance the same atmospheric pressure h · ρ must stay constant: h<sub>oil</sub> = h<sub>mercury</sub> · 13.6 / {ro} = {h0} · 13.6 / {ro} cm ≈ {ho:1} m.", "Oil is far less dense than mercury, so the oil column is much taller.", "A column of about {ho:1} m does not fit in a 1 m tube; such a barometer needs a much longer tube."],
+          ["Um denselben Luftdruck auszugleichen, muss h · ρ konstant bleiben: h<sub>Öl</sub> = h<sub>Hg</sub> · 13,6 / {ro} = {h0} · 13,6 / {ro} cm ≈ {ho:1} m.", "Öl hat eine viel kleinere Dichte als Quecksilber, daher ist die Ölsäule viel höher.", "Eine Säule von etwa {ho:1} m passt nicht in ein 1 m langes Rohr; dafür wäre ein viel längeres Rohr nötig."]),
         text: T(
-          "Bir fizik kulübü üyeleri, bir ucu kapalı ve yaklaşık 1 m uzunluğundaki cam boruyu tamamen cıvayla doldurup açık ucunu kapatarak cıva dolu bir çanağa ters çeviriyor ve ucu açıyor (Torricelli deneyi). Boru düşey tutulduğunda cıva sütununun, çanaktaki cıva yüzeyinden yüksekliği {h0} cm ölçülüyor. (d<sub>cıva</sub> = 13,6 g/cm³, d<sub>su</sub> = 1 g/cm³, g = 10 m/s²) Buna göre,",
-          "Members of a physics club completely fill a glass tube, closed at one end and about 1 m long, with mercury, close the open end, invert the tube into a dish of mercury and open it (Torricelli's experiment). With the tube held vertical, the height of the mercury column above the mercury surface in the dish is measured as {h0} cm. (ρ<sub>mercury</sub> = 13.6 g/cm³, ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²) Accordingly,",
-          "Mitglieder eines Physikclubs füllen ein an einem Ende geschlossenes, etwa 1 m langes Glasrohr vollständig mit Quecksilber, verschließen das offene Ende, stellen das Rohr umgekehrt in eine Schale mit Quecksilber und öffnen es (Torricelli-Versuch). Bei senkrecht gehaltenem Rohr misst die Quecksilbersäule über der Quecksilberoberfläche in der Schale {h0} cm. (ρ<sub>Quecksilber</sub> = 13,6 g/cm³, ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)"),
+          "Bir fizik laboratuvarında, cıvalı Torricelli düzeneğinin yanına bir ucu kapalı, çok uzun bir cam boru ve özkütlesi {ro} g/cm³ olan bir yağ bulunuyor. Cıvalı düzenekte boru düşey tutulduğunda cıva sütununun, çanaktaki cıva yüzeyinden yüksekliği {h0} cm ölçülüyor. Aynı yerde aynı deney yağla da yapılacaktır. (d<sub>cıva</sub> = 13,6 g/cm³, g = 10 m/s²) Buna göre,",
+          "In a physics lab, next to the mercury Torricelli set-up there is a very long glass tube closed at one end and an oil of density {ro} g/cm³. In the mercury set-up with the tube vertical, the mercury column stands {h0} cm above the mercury surface in the dish. The same experiment will be done with the oil at the same place. (ρ<sub>mercury</sub> = 13.6 g/cm³, g = 10 m/s²) Accordingly,",
+          "In einem Physiklabor liegen neben dem Torricelli-Aufbau mit Quecksilber ein sehr langes, einseitig geschlossenes Glasrohr und ein Öl der Dichte {ro} g/cm³. Im Quecksilberaufbau steht die Säule bei senkrechtem Rohr {h0} cm über der Schalenoberfläche. Derselbe Versuch soll am selben Ort mit dem Öl gemacht werden. (ρ<sub>Quecksilber</sub> = 13,6 g/cm³, g = 10 m/s²) Demnach,"),
       },
-      { // 4: müze
+      { // 4: dağ evinde barometre; yükseklikle basınç azalması
+        vars: { h0: { values: [66, 68, 70, 72, 74] }, z: { values: [200, 300, 500, 800] }, th: { values: [30, 45, 60] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+          hn: "h0 - z / 100", hp: "h0 + z / 100", dP: "13600 * 10 * (z / 100 / 100) / 1000", dPw: "13600 * 10 * (z / 100 / 100) / 1000 / 10", w1: "13.6 * (h0 - z / 100) / 100", w0: "13.6 * h0 / 100" },
+        where: ["abs(w1 - w0) > 0.02"],
+        statements: [
+          { text: T("Dağ evinde cıva sütununun yüksekliği yaklaşık {if:s1|{hn:0}|{hp:0}} cm olur.", "In the mountain hut the mercury column is about {if:s1|{hn:0}|{hp:0}} cm high.", "In der Berghütte ist die Quecksilbersäule etwa {if:s1|{hn:0}|{hp:0}} cm hoch."), truth: "s1" },
+          { text: T("Dağ evinde açık hava basıncı, vadidekine göre yaklaşık {if:s2|{dP:1}|{dPw:2}} kPa azdır.", "In the mountain hut the atmospheric pressure is about {if:s2|{dP:1}|{dPw:2}} kPa lower than in the valley.", "In der Berghütte ist der Luftdruck etwa {if:s2|{dP:1}|{dPw:2}} kPa niedriger als im Tal."), truth: "s2" },
+          { text: T("Dağ evinde cıva yerine su kullanılsaydı su sütunu yaklaşık {if:s3|{w1:2}|{w0:2}} m olurdu.", "In the mountain hut, with water instead of mercury, the water column would be about {if:s3|{w1:2}|{w0:2}} m high.", "In der Berghütte wäre die Wassersäule mit Wasser statt Quecksilber etwa {if:s3|{w1:2}|{w0:2}} m hoch."), truth: "s3" },
+        ],
+        lures: null,
+        figure: (v, f) => {
+          const s = f.svg(340, 230), px = 1.1;
+          s.add(f.poly([[10, 200], [120, 70], [170, 120], [210, 40], [330, 200]], "obj"), f.ground(10, 330, 200), torBoru(f, 70, 160, v.h0 * px - 40, "liq3"), torBoru(f, 258, 100, v.hn * px - 40, "liq3"),
+            f.text(70, 215, f.t({ tr: "vadi: ", en: "valley: ", de: "Tal: " }) + v.h0 + " cm", { size: 11, halo: true }), f.text(258, 140, f.t({ tr: "dağ evi: ", en: "hut: ", de: "Hütte: " }) + "?", { size: 11, cls: "b", halo: true }),
+            f.dimV(300, 100, 200, f.n(v.z) + " m", false));
+          return s;
+        },
+        steps: T(
+          ["Yükseklere çıkıldıkça açık hava basıncı azalır: yaklaşık her 100 m'de 1 cm cıva sütunu kadar. {z} m'de azalma {=z/100:0} cm olduğundan sütun {h0} − {=z/100:0} = {hn:0} cm olur.", "Basınç azalması: ΔP = 13600 · 10 · {=z/100/100} = {dP:1} kPa.", "Su sütunu: h<sub>su</sub> = 13,6 · {hn:0} cm ≈ {w1:2} m (vadideki {w0:2} m değil)."],
+          ["The atmospheric pressure falls as you go up: by about 1 cm of mercury per 100 m. At {z} m the drop is {=z/100:0} cm, so the column is {h0} − {=z/100:0} = {hn:0} cm.", "Pressure drop: Δp = 13600 · 10 · {=z/100/100} = {dP:1} kPa.", "Water column: h<sub>water</sub> = 13.6 · {hn:0} cm ≈ {w1:2} m (not the {w0:2} m of the valley)."],
+          ["Mit der Höhe sinkt der Luftdruck: um etwa 1 cm Hg pro 100 m. Bei {z} m sind es {=z/100:0} cm, die Säule ist also {h0} − {=z/100:0} = {hn:0} cm hoch.", "Druckabnahme: Δp = 13600 · 10 · {=z/100/100} = {dP:1} kPa.", "Wassersäule: h<sub>W</sub> = 13,6 · {hn:0} cm ≈ {w1:2} m (nicht die {w0:2} m im Tal)."]),
         text: T(
-          "Bir bilim müzesinde sergilenen Torricelli düzeneğinde, bir ucu kapalı ve yaklaşık 1 m uzunluğundaki cam boru cıva dolu bir çanağa ters çevrilmiştir. Boru düşey tutulduğunda cıva sütununun, çanaktaki cıva yüzeyinden yüksekliği {h0} cm ölçülüyor. (d<sub>cıva</sub> = 13,6 g/cm³, d<sub>su</sub> = 1 g/cm³, g = 10 m/s²) Buna göre,",
-          "In a Torricelli set-up displayed in a science museum, a glass tube, closed at one end and about 1 m long, is inverted into a dish of mercury. With the tube held vertical, the height of the mercury column above the mercury surface in the dish is measured as {h0} cm. (ρ<sub>mercury</sub> = 13.6 g/cm³, ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²) Accordingly,",
-          "In einem in einem Wissenschaftsmuseum ausgestellten Torricelli-Aufbau steht ein an einem Ende geschlossenes, etwa 1 m langes Glasrohr umgekehrt in einer Schale mit Quecksilber. Bei senkrecht gehaltenem Rohr misst die Quecksilbersäule über der Quecksilberoberfläche in der Schale {h0} cm. (ρ<sub>Quecksilber</sub> = 13,6 g/cm³, ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)"),
+          "Bir meteoroloji öğrencisi, vadide kurduğu cıvalı Torricelli düzeneğinde, boru düşey tutulduğunda cıva sütununun çanaktaki cıva yüzeyinden yüksekliğini {h0} cm ölçüyor. Ardından düzeneği vadiden {z} m yüksekteki bir dağ evine taşıyıp deneyi tekrarlıyor. (Yükseklikle basınç, her 100 m için yaklaşık 1 cm cıva sütunu kadar azalır. d<sub>cıva</sub> = 13,6 g/cm³, d<sub>su</sub> = 1 g/cm³, g = 10 m/s²) Buna göre,",
+          "A meteorology student measures a mercury column of {h0} cm above the mercury surface in the dish, with the tube vertical, in a Torricelli set-up in the valley. The student then carries the set-up to a mountain hut {z} m higher and repeats the experiment. (Pressure falls by about 1 cm of mercury per 100 m of height. ρ<sub>mercury</sub> = 13.6 g/cm³, ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²) Accordingly,",
+          "Eine Meteorologiestudentin misst im Tal bei einem Torricelli-Aufbau mit senkrechtem Rohr eine Quecksilbersäule von {h0} cm über der Schalenoberfläche. Dann trägt sie den Aufbau zu einer {z} m höher gelegenen Berghütte und wiederholt den Versuch. (Der Druck sinkt um etwa 1 cm Hg pro 100 m Höhe. ρ<sub>Quecksilber</sub> = 13,6 g/cm³, ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²) Demnach,"),
       },
-      { // 5: meteoroloji istasyonu
+      { // 5: fırtına öncesi ve sonrası; iki ölçümden basınç değişimi
+        vars: { h0: { values: [70, 72, 74, 76] }, d: { values: [2, 3, 4, 5] }, th: { values: [30, 45, 60] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+          h1: "h0 - d", dP: "13600 * 10 * (d / 100) / 1000", dPw: "1000 * 10 * (d / 100) / 1000", dw: "13.6 * d / 100" },
+        where: [],
+        statements: [
+          { text: T("Basınç düşüşü yaklaşık {if:s1|{dP:2}|{dPw:2}} kPa'dır.", "The pressure drop is about {if:s1|{dP:2}|{dPw:2}} kPa.", "Der Druckabfall beträgt etwa {if:s1|{dP:2}|{dPw:2}} kPa."), truth: "s1" },
+          { text: T("Akşamki açık hava basıncı sabahkinden {if:s2|daha küçüktür|daha büyüktür}.", "The evening atmospheric pressure is {if:s2|lower|higher} than the morning pressure.", "Der Luftdruck am Abend ist {if:s2|niedriger|höher} als am Morgen."), truth: "s2" },
+          { text: T("Aynı gün cıva yerine su kullanılsaydı sütunun yüksekliğindeki değişim yaklaşık {if:s3|{dw:2} m|{d:0} cm} olurdu.", "If water had been used instead of mercury on the same day, the change in the column height would be about {if:s3|{dw:2} m|{d:0} cm}.", "Hätte man am selben Tag Wasser statt Quecksilber benutzt, hätte sich die Säulenhöhe um etwa {if:s3|{dw:2} m|{d:0} cm} geändert."), truth: "s3" },
+        ],
+        lures: null,
+        figure: (v, f) => {
+          const s = f.svg(340, 220), px = 1.1, yb = 170;
+          s.add(f.ground(20, 320, yb + 30), torBoru(f, 90, yb, v.h0 * px - 40, "liq3"), torBoru(f, 240, yb, v.h1 * px - 40, "liq3"), f.dimV(120, yb - v.h0 * px + 40, yb, f.n(v.h0) + " cm", false), f.dimV(270, yb - v.h1 * px + 40, yb, f.n(v.h1) + " cm", false),
+            f.text(90, yb + 44, f.t({ tr: "sabah", en: "morning", de: "Morgen" }), { size: 11, halo: true }), f.text(240, yb + 44, f.t({ tr: "akşam (fırtına)", en: "evening (storm)", de: "Abend (Sturm)" }), { size: 11, halo: true }));
+          return s;
+        },
+        steps: T(
+          ["Sütun {h0} cm'den {h1} cm'e indi: Δh = {d} cm. Basınç değişimi ΔP = d<sub>cıva</sub> g Δh = 13600 · 10 · {=d/100} = {dP:2} kPa (su yoğunluğuyla {dPw:2} kPa bulunması yanlıştır).", "Sütun kısaldığı için açık hava basıncı azalmıştır: akşam sabahkinden küçüktür (alçak basınç).", "Su ile: Δh<sub>su</sub> = 13,6 · {d} cm = {dw:2} m; cm değil metre mertebesinde bir değişim olurdu."],
+          ["The column fell from {h0} cm to {h1} cm: Δh = {d} cm. Pressure change Δp = ρ<sub>Hg</sub> g Δh = 13600 · 10 · {=d/100} = {dP:2} kPa (using the density of water to get {dPw:2} kPa is wrong).", "The shorter column means a lower atmospheric pressure: the evening value is below the morning one (low-pressure system).", "With water: Δh<sub>water</sub> = 13.6 · {d} cm = {dw:2} m, a change of metres, not centimetres."],
+          ["Die Säule sank von {h0} cm auf {h1} cm: Δh = {d} cm. Druckänderung Δp = ρ<sub>Hg</sub> g Δh = 13600 · 10 · {=d/100} = {dP:2} kPa (mit der Dichte von Wasser {dPw:2} kPa zu erhalten wäre falsch).", "Die kürzere Säule bedeutet niedrigeren Luftdruck: Der Wert am Abend liegt unter dem am Morgen (Tiefdruck).", "Mit Wasser: Δh<sub>W</sub> = 13,6 · {d} cm = {dw:2} m, eine Änderung von Metern, nicht Zentimetern."]),
         text: T(
-          "Bir meteoroloji istasyonunda, bir ucu kapalı ve yaklaşık 1 m uzunluğundaki cam boru cıvayla doldurulup cıva dolu bir çanağa ters çevriliyor ve hava basıncı ölçülüyor (Torricelli düzeneği). Boru düşey tutulduğunda cıva sütununun, çanaktaki cıva yüzeyinden yüksekliği {h0} cm bulunuyor. (d<sub>cıva</sub> = 13,6 g/cm³, d<sub>su</sub> = 1 g/cm³, g = 10 m/s²) Buna göre,",
-          "At a weather station, a glass tube, closed at one end and about 1 m long, is filled with mercury and inverted into a dish of mercury to measure air pressure (Torricelli set-up). With the tube held vertical, the height of the mercury column above the mercury surface in the dish is found to be {h0} cm. (ρ<sub>mercury</sub> = 13.6 g/cm³, ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²) Accordingly,",
-          "In einer Wetterstation wird ein an einem Ende geschlossenes, etwa 1 m langes Glasrohr mit Quecksilber gefüllt und umgekehrt in eine Schale mit Quecksilber gestellt, um den Luftdruck zu messen (Torricelli-Aufbau). Bei senkrecht gehaltenem Rohr beträgt die Höhe der Quecksilbersäule über der Quecksilberoberfläche in der Schale {h0} cm. (ρ<sub>Quecksilber</sub> = 13,6 g/cm³, ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)"),
+          "Bir meteoroloji istasyonundaki cıvalı Torricelli barometresinde boru düşey tutulduğunda cıva sütununun, çanaktaki cıva yüzeyinden yüksekliği sabah {h0} cm, bir fırtınanın yaklaştığı akşam {h1} cm ölçülüyor. (d<sub>cıva</sub> = 13,6 g/cm³, d<sub>su</sub> = 1 g/cm³, g = 10 m/s²) Buna göre,",
+          "In the mercury Torricelli barometer of a weather station, with the tube vertical, the mercury column stands {h0} cm above the mercury surface in the dish in the morning and {h1} cm in the evening as a storm approaches. (ρ<sub>mercury</sub> = 13.6 g/cm³, ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²) Accordingly,",
+          "Beim Quecksilber-Torricelli-Barometer einer Wetterstation steht die Säule bei senkrechtem Rohr morgens {h0} cm und abends, als ein Sturm naht, {h1} cm über der Schalenoberfläche. (ρ<sub>Quecksilber</sub> = 13,6 g/cm³, ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²) Demnach,"),
       },
     ],
   });
