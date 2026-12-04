@@ -45,10 +45,62 @@
       "Planet X has {a} times the mass of the Earth and {b} times its radius. An astronaut standing on its surface throws a small stone vertically upwards at {v0} m/s. After how many seconds does the stone return to the astronaut's hand? (g = 10 m/s² on the Earth's surface; planet X has no atmosphere, ignore its rotation)",
       "Der Planet X hat das {a}-Fache der Erdmasse und das {b}-Fache des Erdradius. Eine Astronautin auf seiner Oberfläche wirft einen kleinen Stein mit {v0} m/s senkrecht nach oben. Nach wie vielen Sekunden ist der Stein wieder in ihrer Hand? (g = 10 m/s² an der Erdoberfläche; X hat keine Atmosphäre, Rotation vernachlässigbar)",
     ),
+    scenarios: [
+      {},
+      { // 2: gezici robot kolu, kaya parçası
+        text: T("Ötegezegen X'in kütlesi Dünya'nın kütlesinin {a} katı, yarıçapı ise Dünya'nın yarıçapının {b} katıdır. Bu gezegenin yüzeyindeki bir gezici robot, kolundaki küçük bir kaya parçasını {v0} m/s süratle düşey yukarı fırlatıyor. Parça kaç saniye sonra robotun kolunun hizasına geri döner? (Dünya yüzeyinde g = 10 m/s²; X'in atmosferi yok, dönme önemsiz)",
+          "The mass of exoplanet X is {a} times the Earth's mass and its radius is {b} times the Earth's radius. A rover on its surface throws a small piece of rock vertically upwards from its arm at {v0} m/s. After how many seconds does the rock come back down to the level of the arm? (g = 10 m/s² on the Earth's surface; X has no atmosphere, ignore its rotation)",
+          "Die Masse des Exoplaneten X beträgt das {a}-Fache der Erdmasse, sein Radius das {b}-Fache des Erdradius. Ein Rover auf seiner Oberfläche wirft mit seinem Arm ein kleines Gesteinsstück mit {v0} m/s senkrecht nach oben. Nach wie vielen Sekunden ist das Stück wieder auf der Höhe des Arms? (g = 10 m/s² an der Erdoberfläche; X hat keine Atmosphäre, Rotation vernachlässigbar)"),
+      },
+      { // 3: golf topu
+        text: T("Bir astronot, kütlesi Dünya'nın kütlesinin {a} katı, yarıçapı Dünya'nın yarıçapının {b} katı olan X gezegeninin yüzeyinde golf topuna vuruyor ve top {v0} m/s süratle düşey yukarı fırlıyor. Top kaç saniye sonra yere döner? (Dünya yüzeyinde g = 10 m/s²; X gezegeninin atmosferi yok, dönme önemsiz)",
+          "On the surface of planet X, whose mass is {a} times the Earth's mass and whose radius is {b} times the Earth's radius, an astronaut hits a golf ball and it leaves vertically upwards at {v0} m/s. After how many seconds does the ball land? (g = 10 m/s² on the Earth's surface; X has no atmosphere, ignore its rotation)",
+          "Auf der Oberfläche des Planeten X, dessen Masse das {a}-Fache und dessen Radius das {b}-Fache der Erde beträgt, schlägt ein Astronaut einen Golfball, der mit {v0} m/s senkrecht nach oben startet. Nach wie vielen Sekunden landet der Ball? (g = 10 m/s² an der Erdoberfläche; X hat keine Atmosphäre, Rotation vernachlässigbar)"),
+      },
+      { // 4: ulaşılan en büyük yükseklik (model değişir)
+        vars: {
+          p: { min: 1, max: 17 },
+          b: "pick(p, 0.5, 0.5, 0.5, 0.5, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 1.5, 1.5, 1.5)",
+          a: "pick(p, 0.1, 0.05, 0.2, 0.4, 2, 1, 1.6, 8, 6, 3.6, 4.5, 1.8, 18, 7.2, 0.9, 4.5, 1.8)",
+          gX: "10 * a / (b * b)",
+          v0: { min: 3, max: 30 },
+          H: "v0 * v0 / (2 * gX)",
+          e1: "v0 * v0 / 20",
+          e2: "v0 * v0 / gX",
+          e3: "v0 * v0 / (2 * (10 * a / b))",
+          e4: "v0 * v0 / (2 * (10 * b * b / a))",
+        },
+        where: [exact("H", 2), "H >= 0.5", "H <= 150", ...distinct(["H", "e1", "e2", "e3", "e4"], 2)],
+        answer: "H", decimals: 2, unit: "m",
+        distractors: ["e1", "e2", "e3", "e4"],
+        text: T("X gezegeninin kütlesi Dünya'nın kütlesinin {a} katı, yarıçapı ise Dünya'nın yarıçapının {b} katıdır. Bu gezegenin yüzeyindeki bir astronot, elindeki küçük bir taşı {v0} m/s süratle düşey yukarı fırlatıyor. Taş, fırlatıldığı noktadan en çok kaç metre yükselir? (Dünya yüzeyinde g = 10 m/s²; X gezegeninin atmosferi yok, dönme önemsiz)",
+          "Planet X has {a} times the mass of the Earth and {b} times its radius. An astronaut standing on its surface throws a small stone vertically upwards at {v0} m/s. What is the maximum height, in metres, that the stone reaches above the launch point? (g = 10 m/s² on the Earth's surface; X has no atmosphere, ignore its rotation)",
+          "Der Planet X hat das {a}-Fache der Erdmasse und das {b}-Fache des Erdradius. Ein Astronaut auf seiner Oberfläche wirft einen kleinen Stein mit {v0} m/s senkrecht nach oben. Wie hoch steigt der Stein über den Abwurfpunkt, in Metern? (g = 10 m/s² an der Erdoberfläche; X hat keine Atmosphäre, Rotation vernachlässigbar)"),
+        steps: { tr: ["Yüzeydeki çekim ivmesi: g<sub>X</sub> = 10 · {a} / {b}² = {gX:3} m/s².", "Yükselirken sürat sıfırlanır: v₀² = 2·g<sub>X</sub>·H → H = v₀² / (2·g<sub>X</sub>).", "H = {v0}² / (2 · {gX:3}) = {H:2} m. (Dünya'daki g ile hesap {=v0*v0/20:2} m verirdi; yarıçapın karesini unutmak da yanlış sonuç verir.)"],
+          en: ["Surface gravity: g<sub>X</sub> = 10 · {a} / {b}² = {gX:3} m/s².", "At the top the speed is zero: v₀² = 2·g<sub>X</sub>·H → H = v₀² / (2·g<sub>X</sub>).", "H = {v0}² / (2 · {gX:3}) = {H:2} m. (Using Earth's g would give {=v0*v0/20:2} m; forgetting to square the radius ratio also gives a wrong result.)"],
+          de: ["Fallbeschleunigung an der Oberfläche: g<sub>X</sub> = 10 · {a} / {b}² = {gX:3} m/s².", "Im höchsten Punkt ist die Geschwindigkeit null: v₀² = 2·g<sub>X</sub>·H → H = v₀² / (2·g<sub>X</sub>).", "H = {v0}² / (2 · {gX:3}) = {H:2} m. (Mit dem g der Erde ergäbe sich {=v0*v0/20:2} m; auch das Vergessen des Quadrats beim Radiusverhältnis führt zu einem falschen Ergebnis.)"] },
+      },
+    ],
   });
 
   // ---------- 2) g–r grafiği: gezegenin dışında ve içinde çekim ivmesi (şekilli) ----------
   // Türdeş küre: r ≤ R için g = g0·r/R (doğrusal), r ≥ R için g = g0·R²/r².
+  const grVars = (Rv, g0v) => ({
+    R: { values: Rv }, g0: { values: g0v }, q: { values: [0, 1] },
+    m: { values: [0.5, 1, 1.5, 2, 3] }, u: { values: [0.2, 0.25, 0.4, 0.5, 0.6, 0.75, 0.8] },
+    hH: "m * R", hD: "u * R",
+    g: "if(q, g0 * (1 - u), g0 / ((1 + m) ^ 2))",
+    d1: "if(q, g0 / ((1 - u) ^ 2), g0 / (m * m))", d2: "if(q, g0 * u, g0 / (1 + m))",
+    d3: "g0", d4: "if(q, g0 * (1 - u) ^ 2, g0 / (1 + m * m))",
+  });
+  const grFig = (ad) => (v, f) => {
+    const s = f.svg(330, 200), pts = [];
+    for (let i = 0; i <= 10; i++) pts.push([i / 10, (v.g0 * i) / 10]);
+    for (let i = 1; i <= 40; i++) { const r = 1 + (3.3 * i) / 40; pts.push([r, v.g0 / (r * r)]); }
+    s.add(f.graph({ x: 50, y: 30, w: 230, h: 140, xmax: 4.3, ymax: v.g0 * 1.18, xticks: [1, 2, 3, 4], yticks: [v.g0], pts, fx: (t) => (t === 1 ? "R" : t + "R"), fy: (y) => f.n(y), xLabel: "r", yLabel: "g (m/s²)" }),
+      f.text(215, 12, f.t(ad), { cls: "mut", halo: true }));
+    return s;
+  };
   add({
     id: "fiz12-kutle-cekim-g-r-grafik", level: 2,
     vars: {
@@ -87,6 +139,30 @@
       );
       return s;
     },
+    scenarios: [
+      {},
+      { // 2: Mars benzeri küçük gezegen
+        figure: grFig({ tr: "Mars benzeri gezegen", en: "Mars-like planet", de: "Marsähnlicher Planet" }),
+        vars: grVars([3200, 3400, 3600], [4]),
+        text: T("Özkütlesi her yerde aynı kabul edilen Mars benzeri küre biçimli bir gezegenin yarıçapı R = {R} km'dir. Gezegenin çekim ivmesinin (g) merkezden uzaklığa (r) göre grafiği şekildeki gibidir. Buna göre {if:q|gezegenin yüzeyinden {hD} km derinlikte (yüzeyden merkeze doğru açılmış bir kuyunun içinde)|gezegenin yüzeyinden {hH} km yükseklikte} çekim ivmesi kaç m/s²'dir?",
+          "A spherical, Mars-like planet whose density is taken to be the same everywhere has radius R = {R} km. The graph shows its gravitational acceleration g against the distance r from its centre. What is the gravitational acceleration, in m/s², {if:q|{hD} km below the surface (inside a shaft dug from the surface towards the centre)|{hH} km above the surface}?",
+          "Ein kugelförmiger, marsähnlicher Planet, dessen Dichte überall gleich angenommen wird, hat den Radius R = {R} km. Das Diagramm zeigt seine Fallbeschleunigung g in Abhängigkeit vom Abstand r vom Mittelpunkt. Wie groß ist die Fallbeschleunigung in m/s² {if:q|{hD} km unter der Oberfläche (in einem Schacht, der von der Oberfläche zum Mittelpunkt gegraben wurde)|{hH} km über der Oberfläche}?"),
+      },
+      { // 3: Ay benzeri uydu
+        figure: grFig({ tr: "Ay benzeri uydu", en: "Moon-like satellite", de: "Mondartiger Körper" }),
+        vars: grVars([1600, 1800, 2000], [1.6, 2]),
+        text: T("Özkütlesi her yerde aynı kabul edilen Ay benzeri küre biçimli bir uydunun yarıçapı R = {R} km'dir. Uydunun çekim ivmesinin (g) merkezden uzaklığa (r) göre grafiği şekildeki gibidir. Buna göre {if:q|uydunun yüzeyinden {hD} km derinlikte (yüzeyden merkeze doğru açılmış bir kuyunun içinde)|uydunun yüzeyinden {hH} km yükseklikte} çekim ivmesi kaç m/s²'dir?",
+          "A spherical, Moon-like satellite whose density is taken to be the same everywhere has radius R = {R} km. The graph shows its gravitational acceleration g against the distance r from its centre. What is the gravitational acceleration, in m/s², {if:q|{hD} km below the surface (inside a shaft dug from the surface towards the centre)|{hH} km above the surface}?",
+          "Ein kugelförmiger, mondähnlicher Himmelskörper, dessen Dichte überall gleich angenommen wird, hat den Radius R = {R} km. Das Diagramm zeigt seine Fallbeschleunigung g in Abhängigkeit vom Abstand r vom Mittelpunkt. Wie groß ist die Fallbeschleunigung in m/s² {if:q|{hD} km unter der Oberfläche (in einem Schacht, der von der Oberfläche zum Mittelpunkt gegraben wurde)|{hH} km über der Oberfläche}?"),
+      },
+      { // 4: süper-Dünya
+        figure: grFig({ tr: "Süper-Dünya", en: "Super-Earth", de: "Supererde" }),
+        vars: grVars([8000, 9600, 10000], [16, 20]),
+        text: T("Özkütlesi her yerde aynı kabul edilen bir süper-Dünya'nın (küre biçimli bir ötegezegen) yarıçapı R = {R} km'dir. Gezegenin çekim ivmesinin (g) merkezden uzaklığa (r) göre grafiği şekildeki gibidir. Buna göre {if:q|gezegenin yüzeyinden {hD} km derinlikte (yüzeyden merkeze doğru açılmış bir kuyunun içinde)|gezegenin yüzeyinden {hH} km yükseklikte} çekim ivmesi kaç m/s²'dir?",
+          "A super-Earth (a spherical exoplanet) whose density is taken to be the same everywhere has radius R = {R} km. The graph shows its gravitational acceleration g against the distance r from its centre. What is the gravitational acceleration, in m/s², {if:q|{hD} km below the surface (inside a shaft dug from the surface towards the centre)|{hH} km above the surface}?",
+          "Eine Supererde (ein kugelförmiger Exoplanet), deren Dichte überall gleich angenommen wird, hat den Radius R = {R} km. Das Diagramm zeigt ihre Fallbeschleunigung g in Abhängigkeit vom Abstand r vom Mittelpunkt. Wie groß ist die Fallbeschleunigung in m/s² {if:q|{hD} km unter der Oberfläche (in einem Schacht, der von der Oberfläche zum Mittelpunkt gegraben wurde)|{hH} km über der Oberfläche}?"),
+      },
+    ],
   });
 
   // ---------- 3) İki uydu: sürat, Kepler'in 3. yasası ve çekim kuvveti (yargı, yanılgılı) ----------

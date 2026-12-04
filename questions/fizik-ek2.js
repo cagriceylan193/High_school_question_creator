@@ -136,6 +136,16 @@
     ],
   });
 
+  const kepFig = (cen, mov, yildiz) => (v, f) => {
+    const s = f.svg(340, 210), fx = 230, fy = 105, a = 110, e = 0.6;
+    const o = f.yorungeOdak(fx, fy, a, e), kx = fx + a * (1 - e), lx = fx - a * (1 + e), P = o.nokta(2.1);
+    s.add(o.svg, f.dashed(fx, fy, kx, fy), f.dashed(fx, fy, lx, fy),
+      f.gezegen(fx, fy, 10, "", { yildiz }), f.text(fx, fy + (yildiz ? 28 : 22), f.t(cen), { cls: "mut", halo: true }),
+      f.circle(kx, fy, 4, "dot"), f.text(kx + 12, fy - 2, "K", { cls: "b", halo: true }),
+      f.circle(lx, fy, 4, "dot"), f.text(lx - 12, fy - 2, "L", { cls: "b", halo: true }),
+      f.circle(P[0], P[1], 5, "obj"), f.text(P[0], P[1] - 14, f.t(mov), { cls: "mut", halo: true }));
+    return s;
+  };
   add({
     id: "fiz12-kepler-yargi", topic: "kutlecekim", grade: 12, level: 2,
     vars: { s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
@@ -150,6 +160,42 @@
       "A planet moves around the Sun in an elliptical orbit. Point K is the point of the orbit closest to the Sun and point L the farthest.",
       "Ein Planet umläuft die Sonne auf einer Ellipsenbahn. K ist der sonnennächste, L der sonnenfernste Punkt der Bahn.",
     ),
+    scenarios: [
+      {},
+      { // 2: Halley benzeri kuyruklu yıldız
+        figure: kepFig({ tr: "Güneş", en: "Sun", de: "Sonne" }, { tr: "kuyruklu yıldız", en: "comet", de: "Komet" }, true),
+        text: T("Halley benzeri bir kuyruklu yıldız Güneş çevresinde çok uzun, eliptik bir yörüngede dolanıyor. K noktası yörüngenin Güneş'e en yakın, L noktası ise en uzak noktasıdır. Buna göre,",
+          "A Halley-like comet moves around the Sun on a very long, elliptical orbit. Point K is the point of the orbit closest to the Sun and point L the farthest.",
+          "Ein halleyähnlicher Komet umläuft die Sonne auf einer sehr langgestreckten Ellipsenbahn. K ist der sonnennächste, L der sonnenfernste Punkt der Bahn."),
+        statements: [
+          { text: T("Kuyruklu yıldızın sürati {if:s1|K|L} noktasında daha büyüktür.", "The comet's speed is greater at point {if:s1|K|L}.", "Die Geschwindigkeit des Kometen ist im Punkt {if:s1|K|L} größer.") },
+          { text: T("Kuyruklu yıldızı Güneş'e birleştiren doğru, eşit sürelerde {if:s2|eşit alanlar|eşit uzunlukta yaylar} tarar.", "The line joining the comet to the Sun sweeps out {if:s2|equal areas|arcs of equal length} in equal times.", "Die Verbindungslinie Komet–Sonne überstreicht in gleichen Zeiten {if:s2|gleiche Flächen|gleich lange Bögen}.") },
+          { text: T("Kuyruklu yıldıza etki eden çekim kuvveti K noktasında L noktasındakinden {if:s3|büyüktür|küçüktür}.", "The gravitational force on the comet is {if:s3|greater|smaller} at K than at L.", "Die Gravitationskraft auf den Kometen ist in K {if:s3|größer|kleiner} als in L.") },
+        ],
+      },
+      { // 3: Dünya'nın yörüngesi (basıklık abartılı)
+        figure: kepFig({ tr: "Güneş", en: "Sun", de: "Sonne" }, { tr: "Dünya", en: "Earth", de: "Erde" }, true),
+        text: T("Dünya, Güneş çevresinde hafif basık bir elips biçimli yörüngede dolanır (şekilde basıklık abartılı çizilmiştir). K noktası Dünya'nın Güneş'e en yakın, L noktası ise en uzak olduğu noktadır. Buna göre,",
+          "The Earth moves around the Sun on a slightly flattened elliptical orbit (the flattening is exaggerated in the figure). Point K is where the Earth is closest to the Sun and point L where it is farthest. Therefore,",
+          "Die Erde umläuft die Sonne auf einer leicht abgeflachten Ellipsenbahn (in der Zeichnung ist die Abflachung übertrieben). K ist der Punkt der größten, L der Punkt der kleinsten Nähe zur Sonne. Damit gilt:"),
+        statements: [
+          { text: T("Dünya'nın yörünge sürati {if:s1|K|L} noktasında daha büyüktür.", "The Earth's orbital speed is greater at point {if:s1|K|L}.", "Die Bahngeschwindigkeit der Erde ist im Punkt {if:s1|K|L} größer.") },
+          { text: T("Dünya'yı Güneş'e birleştiren doğru, eşit sürelerde {if:s2|eşit alanlar|eşit uzunlukta yaylar} tarar.", "The line joining the Earth to the Sun sweeps out {if:s2|equal areas|arcs of equal length} in equal times.", "Die Verbindungslinie Erde–Sonne überstreicht in gleichen Zeiten {if:s2|gleiche Flächen|gleich lange Bögen}.") },
+          { text: T("Dünya'ya etki eden çekim kuvveti K noktasında L noktasındakinden {if:s3|büyüktür|küçüktür}.", "The gravitational force on the Earth is {if:s3|greater|smaller} at K than at L.", "Die Gravitationskraft auf die Erde ist in K {if:s3|größer|kleiner} als in L.") },
+        ],
+      },
+      { // 4: eliptik yörüngedeki yapay uydu (yerberi/yerotu)
+        figure: kepFig({ tr: "Dünya", en: "Earth", de: "Erde" }, { tr: "uydu", en: "satellite", de: "Satellit" }, false),
+        text: T("Bir haberleşme uydusu, Dünya çevresinde eliptik bir yörüngede dolanıyor. K noktası uydunun Dünya'ya en yakın, L noktası ise en uzak olduğu noktadır. Uyduya yalnız Dünya'nın çekim kuvveti etki ettiğine göre,",
+          "A communications satellite moves around the Earth on an elliptical orbit. Point K is where the satellite is closest to the Earth and point L where it is farthest. Only the Earth's gravity acts on the satellite. Therefore,",
+          "Ein Kommunikationssatellit umläuft die Erde auf einer Ellipsenbahn. K ist der Punkt der größten, L der Punkt der geringsten Annäherung an die Erde. Auf den Satelliten wirkt nur die Gravitation der Erde. Damit gilt:"),
+        statements: [
+          { text: T("Uydunun sürati {if:s1|K|L} noktasında daha büyüktür.", "The satellite's speed is greater at point {if:s1|K|L}.", "Die Geschwindigkeit des Satelliten ist im Punkt {if:s1|K|L} größer.") },
+          { text: T("Uyduyu Dünya'ya birleştiren doğru, eşit sürelerde {if:s2|eşit alanlar|eşit uzunlukta yaylar} tarar.", "The line joining the satellite to the Earth sweeps out {if:s2|equal areas|arcs of equal length} in equal times.", "Die Verbindungslinie Satellit–Erde überstreicht in gleichen Zeiten {if:s2|gleiche Flächen|gleich lange Bögen}.") },
+          { text: T("Uyduya etki eden çekim kuvveti K noktasında L noktasındakinden {if:s3|büyüktür|küçüktür}.", "The gravitational force on the satellite is {if:s3|greater|smaller} at K than at L.", "Die Gravitationskraft auf den Satelliten ist in K {if:s3|größer|kleiner} als in L.") },
+        ],
+      },
+    ],
   });
 
   add({

@@ -1933,9 +1933,9 @@ const SOLVERS = {
     // Dünya: g = 10 m/s², R = 6,4·10⁶ m → M = g·R²/G ; X: a·M, b·R. Taşı küçük adımlarla uçur.
     const Gc = 6.674e-11, Re = 6.4e6, Me = (G * Re * Re) / Gc;
     const g = (Gc * s.a * Me) / (s.b * Re) ** 2;
-    let y = 0, v = s.v0, t = 0; const dt = 1e-5;
-    do { v -= g * dt; y += v * dt; t += dt; } while (y > 0);
-    return Math.round(t * 100) / 100;
+    let y = 0, v = s.v0, t = 0, ym = 0; const dt = 1e-5;
+    do { v -= g * dt; y += v * dt; t += dt; if (y > ym) ym = y; } while (y > 0);
+    return s.kurgu === 4 ? Math.round(ym * 100) / 100 : Math.round(t * 100) / 100;
   },
   "fiz12-kutle-cekim-g-r-grafik": (s) => {
     // türdeş küre: kabuk teoremi — r içindeki kütle M·(r/R)³
