@@ -21,6 +21,27 @@
     return out;
   };
 
+  // Konik sarkaç şekilleri: asılı nesne (kind) ve askı düzeneği (fix: tavan | direk) kurguya göre değişir.
+  const konikFig = (o) => (v, f) => {
+    const s = f.svg(330, 215), ox = 165, oy = 28, Lp = 130;
+    const sn = Math.sqrt(1 - v.c * v.c), cy = oy + Lp * v.c, rx = Lp * sn, ry = Math.max(10, rx * 0.22), bx = ox + rx, by = cy;
+    let top = "";
+    if (o.fix === "direk") top = f.line(ox - 40, oy, ox + 40, oy, "ln thick") + f.line(ox, oy, ox, 200) + f.zemin("plain", ox - 50, ox + 50, 200);
+    else { top = f.line(ox - 70, oy, ox + 70, oy); for (let x = ox - 66; x <= ox + 70; x += 10) top += f.line(x, oy - 1, x - 7, oy - 8, "thin"); }
+    const dims = { ball: [18, 18], weight: [22, 24], bucket: [26, 24], basket: [28, 24] }[o.kind] || [18, 18];
+    const glyph = o.kind === "ball" ? f.circle(bx, by + 0, 9) + f.text(bx, by, "m")
+      : f.nesne(o.kind, bx - dims[0] / 2, by, dims[0], dims[1], "m");
+    const att = o.kind === "ball" ? [bx, by] : [bx, by];
+    s.add(top,
+      f.path(`M${ox - rx},${cy} A${rx},${ry} 0 1 0 ${ox + rx},${cy} A${rx},${ry} 0 1 0 ${ox - rx},${cy}`, "dash"),
+      o.fix === "direk" ? "" : f.dashed(ox, oy, ox, cy + ry + 6), f.dashed(ox, cy, bx, by),
+      f.line(ox, oy, att[0], att[1]), f.dot(ox, oy, 3.5), f.text(ox - 12, oy + 12, "O", { cls: "b", halo: true }), glyph,
+      f.text(ox + rx / 2 + 12, oy + (cy - oy) / 2 - 4, "L = " + f.$("L") + " m", { a: "start", halo: true }),
+      f.text(ox + rx / 2, cy + 12, "r", { cls: "mut", halo: true }),
+      f.arrow(ox - rx * 0.35, cy + ry * 0.94 + 0.5, ox - rx * 0.05, cy + ry + 0.5, "acc", 8));
+    return s;
+  };
+
   // ---------- 1) Konik sarkaç: periyottan ip gerilmesi (şekilli, zor) ----------
   // T·sinθ = m·ω²·(L·sinθ) → T = m·ω²·L (açıdan bağımsız); T·cosθ = m·g → cosθ = g / (ω²·L).
   add({
@@ -47,31 +68,59 @@
       "A small object of mass {m} kg is tied to the end of a light, inextensible string {L} m long. The other end of the string is fixed at point O on the ceiling. The object moves uniformly on a horizontal circle, as shown, and completes one revolution in {Tp} seconds. What is the tension in the string, in N? (g = 10 m/s², π = 3; air resistance is negligible.)",
       "Ein kleiner Körper der Masse {m} kg hängt am Ende eines leichten, undehnbaren Fadens der Länge {L} m. Das andere Fadenende ist im Punkt O an der Decke befestigt. Der Körper bewegt sich wie abgebildet gleichförmig auf einem waagerechten Kreis und braucht für einen Umlauf {Tp} Sekunden. Wie groß ist die Fadenkraft in N? (g = 10 m/s², π = 3; Luftwiderstand vernachlässigbar.)",
     ),
-    figure: (v, f) => {
-      const s = f.svg(330, 215);
-      const ox = 165, oy = 28, Lp = 130;
-      const sn = Math.sqrt(1 - v.c * v.c);
-      const cy = oy + Lp * v.c, rx = Lp * sn, ry = Math.max(10, rx * 0.22);
-      const bx = ox + rx, by = cy;
-      // tavan (taramalar yukarıda)
-      let ceil = f.line(ox - 70, oy, ox + 70, oy);
-      for (let x = ox - 66; x <= ox + 70; x += 10) ceil += f.line(x, oy - 1, x - 7, oy - 8, "thin");
-      s.add(
-        ceil,
-        f.path(`M${ox - rx},${cy} A${rx},${ry} 0 1 0 ${ox + rx},${cy} A${rx},${ry} 0 1 0 ${ox - rx},${cy}`, "dash"),
-        f.dashed(ox, oy, ox, cy + ry + 6),
-        f.dashed(ox, cy, bx, by),
-        f.line(ox, oy, bx, by),
-        f.dot(ox, oy, 3.5),
-        f.text(ox - 12, oy + 12, "O", { cls: "b" }),
-        f.circle(bx, by, 9),
-        f.text(bx + 16, by - 12, "m", { a: "start" }),
-        f.text(ox + rx / 2 + 12, oy + (cy - oy) / 2 - 4, "L = " + f.$("L") + " m", { a: "start" }),
-        f.text(ox + rx / 2, cy + 12, "r", { cls: "mut" }),
-        f.arrow(ox - rx * 0.35, cy + ry * 0.94 + 0.5, ox - rx * 0.05, cy + ry + 0.5, "acc", 8),
-      );
-      return s;
-    },
+    figure: konikFig({ kind: "ball", fix: "tavan" }),
+    // Kurgular: konik sarkaç modeli (T·cosθ = m·g, T·sinθ = m·ω²·L·sinθ); nesne, askı ve sorulan büyüklük değişir.
+    scenarios: [
+      {}, // 1: taş, periyot → ip gerilmesi
+      { // 2: kova, dakikadaki devir → ipin düşeyle yaptığı açının kosinüsü
+        figure: konikFig({ kind: "bucket", fix: "direk" }),
+        vars: { m: { values: [1, 2, 3] }, L: { values: [0.5, 0.8, 1, 1.25, 1.6, 2, 2.5] }, n: { values: [30, 40, 50, 60] }, w: "n / 10", c: "10 / (w * w * L)" },
+        where: ["c >= 0.3", "c <= 0.85", "abs(c * 10 - round(c * 10)) < 0.000001"],
+        answer: "c", unit: "", decimals: 1,
+        distractors: ["sqrt(1 - c * c)", "1 - c", "w * w * L / 10", "c / 2", "(1 + c) / 2"],
+        text: T("Bir bahçıvan, {L} m uzunluğundaki bir ipin ucuna bağladığı {m} kg kütleli dolu kovayı direğin tepesindeki sabit bir noktadan döndürüyor. Kova, dakikada {n} turla yatay bir çember üzerinde düzgün dönerken ip düşeyle θ açısı yapıyor. cosθ kaçtır? (π = 3, g = 10 m/s²; ipin kütlesi ve hava direnci önemsizdir.)",
+          "A gardener whirls a full bucket of mass {m} kg on a {L} m rope from a fixed point at the top of a pole. While the bucket moves uniformly on a horizontal circle at {n} revolutions per minute, the rope makes an angle θ with the vertical. What is cosθ? (π = 3, g = 10 m/s²; ignore the rope's mass and air resistance.)",
+          "Ein Gärtner schwingt einen vollen Eimer der Masse {m} kg an einem {L} m langen Seil von einem festen Punkt an der Spitze eines Pfahls. Der Eimer bewegt sich mit {n} Umdrehungen pro Minute gleichförmig auf einem waagerechten Kreis, das Seil bildet den Winkel θ mit der Senkrechten. Wie groß ist cosθ? (π = 3, g = 10 m/s²; Seilmasse und Luftwiderstand vernachlässigen.)"),
+        steps: { tr: ["Açısal hız: ω = 2π·n / 60 = 2 · 3 · {n} / 60 = {w} rad/s.", "Yatay: T·sinθ = m·ω²·r = m·ω²·L·sinθ → T = m·ω²·L. Düşey: T·cosθ = m·g.", "cosθ = g / (ω²·L) = 10 / ({w}² · {L}) = {c:1}."],
+          en: ["Angular speed: ω = 2π·n / 60 = 2 · 3 · {n} / 60 = {w} rad/s.", "Horizontal: T·sinθ = m·ω²·r = m·ω²·L·sinθ → T = m·ω²·L. Vertical: T·cosθ = m·g.", "cosθ = g / (ω²·L) = 10 / ({w}² · {L}) = {c:1}."],
+          de: ["Winkelgeschwindigkeit: ω = 2π·n / 60 = 2 · 3 · {n} / 60 = {w} rad/s.", "Waagerecht: T·sinθ = m·ω²·r = m·ω²·L·sinθ → T = m·ω²·L. Senkrecht: T·cosθ = m·g.", "cosθ = g / (ω²·L) = 10 / ({w}² · {L}) = {c:1}."] } },
+      { // 3: kurşun ağırlık, L ve cosθ → açısal hız
+        figure: konikFig({ kind: "weight", fix: "tavan" }),
+        vars: { m: { values: [0.5, 1, 2] }, L: { values: [0.5, 0.8, 1.25, 2, 3.2, 5] }, c: { values: [0.5, 0.6, 0.8] }, w: "sqrt(10 / (L * c))" },
+        where: ["abs(w * 10 - round(w * 10)) < 0.000001"],
+        answer: "w", unit: "rad/s", decimals: 1,
+        distractors: ["10 / (L * c)", "sqrt(10 / L)", "sqrt(10 * c / L)", "sqrt(10 / (L * (1 - c)))"],
+        text: T("Tavandaki O noktasına {L} m uzunluğunda hafif bir iple bağlı {m} kg kütleli kurşun bir ağırlık, yatay çember üzerinde düzgün dönüyor ve ip düşeyle cosθ = {c} olacak biçimde açı yapıyor. Ağırlığın açısal hızı kaç rad/s'dir? (g = 10 m/s²)",
+          "A lead weight of mass {m} kg hangs from point O on the ceiling on a light string {L} m long and moves uniformly on a horizontal circle, with the string making an angle whose cosine is {c} with the vertical. What is the weight's angular speed, in rad/s? (g = 10 m/s²)",
+          "Ein Bleigewicht der Masse {m} kg hängt an einem leichten, {L} m langen Faden am Deckenpunkt O und bewegt sich gleichförmig auf einem waagerechten Kreis; der Cosinus des Winkels zwischen Faden und Senkrechter beträgt {c}. Wie groß ist die Winkelgeschwindigkeit in rad/s? (g = 10 m/s²)"),
+        steps: { tr: ["Düşey denge: T·cosθ = m·g → T = m·g / cosθ.", "Yatay: T·sinθ = m·ω²·L·sinθ → T = m·ω²·L. İkisini eşitle: ω² = g / (L·cosθ).", "ω² = 10 / ({L} · {c}) = {=10/(L*c)} → ω = {w:1} rad/s."],
+          en: ["Vertical balance: T·cosθ = m·g → T = m·g / cosθ.", "Horizontal: T·sinθ = m·ω²·L·sinθ → T = m·ω²·L. Equate: ω² = g / (L·cosθ).", "ω² = 10 / ({L} · {c}) = {=10/(L*c)} → ω = {w:1} rad/s."],
+          de: ["Senkrechtes Gleichgewicht: T·cosθ = m·g → T = m·g / cosθ.", "Waagerecht: T·sinθ = m·ω²·L·sinθ → T = m·ω²·L. Gleichsetzen: ω² = g / (L·cosθ).", "ω² = 10 / ({L} · {c}) = {=10/(L*c)} → ω = {w:1} rad/s."] } },
+      { // 4: sepet, açıdan ip gerilmesi (s: 37/53)
+        figure: konikFig({ kind: "basket", fix: "tavan" }),
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", c: "pick(s, 0.8, 0.6)", m: { values: [2, 3, 5, 10, 15] }, L: { values: [1, 1.5, 2, 3] }, T: "m * 10 / c" },
+        where: ["abs(T - round(T * 10) / 10) < 0.000001"],
+        answer: "T", unit: "N", decimals: 1,
+        distractors: ["m * 10", "m * 10 * c", "m * 10 * if(s == 1, 0.6, 0.8)", "m * 10 / if(s == 1, 0.6, 0.8)"],
+        text: T("Tavandan {L} m'lik hafif bir iple asılmış, içindeki eşyalarla birlikte kütlesi {m} kg olan bir sepet, yatay bir çember üzerinde düzgün dönüyor; ip düşeyle {ang}° açı yapıyor. İpteki gerilme kuvveti kaç N'dir? (sin 37° = cos 53° = 0,6; cos 37° = sin 53° = 0,8; g = 10 m/s²)",
+          "A basket with its contents has a mass of {m} kg and hangs from the ceiling on a light {L} m string. It moves uniformly on a horizontal circle with the string at {ang}° to the vertical. What is the tension in the string, in N? (sin 37° = cos 53° = 0.6; cos 37° = sin 53° = 0.8; g = 10 m/s²)",
+          "Ein Korb samt Inhalt der Masse {m} kg hängt an einem leichten, {L} m langen Seil von der Decke und bewegt sich gleichförmig auf einem waagerechten Kreis; das Seil bildet {ang}° mit der Senkrechten. Wie groß ist die Seilkraft in N? (sin 37° = cos 53° = 0,6; cos 37° = sin 53° = 0,8; g = 10 m/s²)"),
+        steps: { tr: ["Düşeyde ivme yoktur: T·cosθ = m·g.", "T = m·g / cosθ = {=m*10} / {c}.", "T = {T:1} N. (Yatay bileşen merkezcil kuvveti verir: T·sinθ.)"],
+          en: ["There is no vertical acceleration: T·cosθ = m·g.", "T = m·g / cosθ = {=m*10} / {c}.", "T = {T:1} N. (The horizontal component gives the centripetal force: T·sinθ.)"],
+          de: ["Senkrecht gibt es keine Beschleunigung: T·cosθ = m·g.", "T = m·g / cosθ = {=m*10} / {c}.", "T = {T:1} N. (Die waagerechte Komponente liefert die Zentripetalkraft: T·sinθ.)"] } },
+      { // 5: top: periyot sorulur
+        figure: konikFig({ kind: "ball", fix: "direk" }),
+        vars: { m: { values: [0.2, 0.5, 1] }, L: { values: [0.5, 2, 3.2, 5] }, c: { values: [0.5, 0.6, 0.8] }, w: "sqrt(10 / (L * c))", Tp: "6 / w" },
+        where: ["abs(w * 10 - round(w * 10)) < 0.000001", "abs(Tp * 100 - round(Tp * 100)) < 0.000001"],
+        answer: "Tp", unit: "s", decimals: 2,
+        distractors: ["6 * w", "w", "3 / w", "6 / (w * w)"],
+        text: T("Direğin tepesindeki O noktasına {L} m'lik hafif bir iple bağlı {m} kg kütleli bir top, yatay çember üzerinde düzgün dönüyor; ip düşeyle cosθ = {c} olacak biçimde açı yapıyor. Topun periyodu kaç s'dir? (π = 3, g = 10 m/s²)",
+          "A ball of mass {m} kg tied to the top O of a pole by a light {L} m string moves uniformly on a horizontal circle, the string making an angle with cosine {c} with the vertical. What is the period of the ball, in s? (π = 3, g = 10 m/s²)",
+          "Ein Ball der Masse {m} kg hängt an einem leichten, {L} m langen Faden an der Spitze O eines Pfahls und bewegt sich gleichförmig auf einem waagerechten Kreis; der Cosinus des Winkels zur Senkrechten beträgt {c}. Wie groß ist die Umlaufdauer in s? (π = 3, g = 10 m/s²)"),
+        steps: { tr: ["Düşey: T·cosθ = m·g; yatay: T·sinθ = m·ω²·L·sinθ → ω² = g / (L·cosθ).", "ω² = 10 / ({L} · {c}) = {=10/(L*c)} → ω = {w:1} rad/s.", "T = 2π / ω = 6 / {w:1} = {Tp:2} s."],
+          en: ["Vertical: T·cosθ = m·g; horizontal: T·sinθ = m·ω²·L·sinθ → ω² = g / (L·cosθ).", "ω² = 10 / ({L} · {c}) = {=10/(L*c)} → ω = {w:1} rad/s.", "T = 2π / ω = 6 / {w:1} = {Tp:2} s."],
+          de: ["Senkrecht: T·cosθ = m·g; waagerecht: T·sinθ = m·ω²·L·sinθ → ω² = g / (L·cosθ).", "ω² = 10 / ({L} · {c}) = {=10/(L*c)} → ω = {w:1} rad/s.", "T = 2π / ω = 6 / {w:1} = {Tp:2} s."] } },
+    ],
   });
 
   // ---------- 2) Düşey çember: enerji korunumu + Newton (zor) ----------

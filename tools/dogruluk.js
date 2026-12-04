@@ -689,6 +689,11 @@ const SOLVERS = {
   },
   // --- düzgün çembersel hareket, ek (fizik-cembersel-abc.js) ---
   "fiz11-cembersel-konik-sarkac": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return G / (((2 * 3 * s.n) / 60) ** 2 * s.L); // cosθ = g / (ω²L)
+    if (k === 3) return Math.sqrt(G / (s.L * s.c));
+    if (k === 4) return (s.m * G) / s.c;
+    if (k === 5) return (2 * 3) / Math.sqrt(G / (s.L * s.c));
     // açıyı önce bul (cosθ = g / (ω²L)), sonra düşey denge: F = m·g / cosθ
     const w = (2 * 3) / s.Tp, cos = G / (w * w * s.L);
     return (s.m * G) / cos;
