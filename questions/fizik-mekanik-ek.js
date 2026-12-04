@@ -1586,7 +1586,7 @@
     if (o.tip === "ip") {
       const d = top ? 1 : -1; // merkeze doğru (dikey)
       g += f.path(ring, "dash") + f.line(cx, cy, bx, by) + f.dot(cx, cy, 3.5) + lab(cx - 11, cy + 2, "O") + lab(bx + 8, (cy + by) / 2 + (top ? 14 : 0), "r = " + f.$("r") + " m", "start");
-      g += f.circle(bx, by, 9) + f.text(bx, by, "m");
+      g += f.circle(bx, by, 9) + f.text(bx, by, "m", { halo: true });
       g += f.arrow(bx, by + d * 9, bx, by + d * (9 + lf), "acc") + lab(bx - 8, by + d * (9 + lf / 2), "T", "end");
       if (top) g += f.arrow(bx + 15, by, bx + 15, by + lw) + lab(bx + 21, by + lw / 2, "mg", "start") + f.arrow(bx - 14, by, bx - 56, by) + lab(bx - 60, by, "v", "end");
       else g += f.arrow(bx, by + 9, bx, by + 9 + lw) + lab(bx + 7, by + 9 + lw / 2, "mg", "start") + f.arrow(bx + 14, by, bx + 56, by) + lab(bx + 61, by, "v", "start");
@@ -1594,7 +1594,7 @@
       let sp = "";
       for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * rk; sp += f.line(cx, cy, cx + R * Math.cos(a), cy + R * Math.sin(a), "thin"); }
       g += sp + f.path(ring, "ln") + f.line(cx, cy, cx - 100, 236) + f.line(cx, cy, cx + 100, 236) + f.zemin("plain", cx - 115, cx + 115, 236) + f.dot(cx, cy, 4) + radius();
-      g += f.rect(bx - 13, by - 9, 26, 18, "obj", 3) + f.text(bx, by, "m");
+      g += f.rect(bx - 13, by - 9, 26, 18, "obj", 3) + f.text(bx, by, "m", { halo: true });
       g += f.arrow(bx, by - 9, bx, by - 9 - lf, "acc") + lab(bx - 7, by - 9 - lf / 2, "N", "end") + f.arrow(bx, by + 9, bx, by + 9 + lw) + lab(bx + 7, by + 9 + lw / 2, "mg", "start");
       if (top) g += f.arrow(bx - 17, by - 14, bx - 56, by - 14) + lab(bx - 60, by - 14, "v", "end");
       else g += f.arrow(bx + 17, by + 14, bx + 46, by + 14) + lab(bx + 50, by + 14, "v", "start");
@@ -1609,7 +1609,7 @@
       let hl = "";
       for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12 + 0.1; hl += f.dot(cx + (R - 5) * Math.cos(a), cy + (R - 5) * Math.sin(a), 1.1); }
       g += f.rect(cx - R - 26, cy - R - 26, 2 * R + 52, 2 * R + 52, "thin", 12) + f.path(ring, "ln") + hl + f.dot(cx, cy, 3.5) + radius();
-      g += f.circle(bx, iy, 8) + f.text(bx, iy, "m");
+      g += f.circle(bx, iy, 8) + f.text(bx, iy, "m", { halo: true });
       if (top) g += f.arrow(bx - 5, iy + 8, bx - 5, iy + 8 + lf, "acc") + lab(bx - 11, iy + 8 + lf / 2, "N", "end") + f.arrow(bx + 5, iy + 8, bx + 5, iy + 8 + lw) + lab(bx + 11, iy + 8 + lw / 2, "mg", "start") + f.arrow(bx - 12, iy - 1, bx - 40, iy - 1) + lab(bx - 44, iy - 1, "v", "end");
       else g += f.arrow(bx, iy - 8, bx, iy - 8 - lf, "acc") + lab(bx - 7, iy - 8 - lf / 2, "N", "end") + f.arrow(bx, iy + 8, bx, iy + 8 + lw) + lab(bx + 7, iy + 8 + lw / 2 + 2, "mg", "start") + f.arrow(bx + 12, iy + 1, bx + 40, iy + 1) + lab(bx + 44, iy + 1, "v", "start");
     }
@@ -1683,7 +1683,7 @@
       { // 3: looping rayı: rayın vagona tepkisi (üstte de altta da merkeze doğru)
         figure: dsFig({ tip: "loop", fz: (v) => v.N }),
         vars: {
-          m: { values: [400, 500, 800, 1000] },
+          m: { values: [1000, 1200, 1500, 2000] },
           r: { values: [8, 10, 15, 20, 25] },
           v: { values: [12, 15, 16, 20, 25] },
           top: { values: [0, 1] },

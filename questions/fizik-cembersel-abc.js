@@ -29,7 +29,7 @@
     if (o.fix === "direk") top = f.line(ox - 40, oy, ox + 40, oy, "ln thick") + f.line(ox, oy, ox, 200) + f.zemin("plain", ox - 50, ox + 50, 200);
     else { top = f.line(ox - 70, oy, ox + 70, oy); for (let x = ox - 66; x <= ox + 70; x += 10) top += f.line(x, oy - 1, x - 7, oy - 8, "thin"); }
     const dims = { ball: [18, 18], weight: [22, 24], bucket: [26, 24], basket: [28, 24] }[o.kind] || [18, 18];
-    const glyph = o.kind === "ball" ? f.circle(bx, by + 0, 9) + f.text(bx, by, "m")
+    const glyph = o.kind === "ball" ? f.circle(bx, by + 0, 9) + f.text(bx, by, "m", { halo: true })
       : f.nesne(o.kind, bx - dims[0] / 2, by, dims[0], dims[1], "m");
     const att = o.kind === "ball" ? [bx, by] : [bx, by];
     s.add(top,

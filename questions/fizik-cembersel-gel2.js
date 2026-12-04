@@ -75,8 +75,8 @@
         f.circle(cx, cy, v.r1 * sc, "ghost"), f.circle(cx, cy, v.r2 * sc, "ghost"),
         f.line(cx, cy, x2, cy),
         f.dot(cx, cy, 3.5), f.text(cx - 10, cy + 14, "O", { cls: "b" }),
-        f.circle(x1, cy, 6), f.text(x1 - 4, cy + 18, "K", { cls: "b" }),
-        f.circle(x2, cy, 7), f.text(x2 + 8, cy + 16, "L", { cls: "b", a: "start" }),
+        f.circle(x1, cy, 6), f.text(x1 - 4, cy + 18, "K", { cls: "b", halo: true }),
+        f.circle(x2, cy, 7), f.text(x2 + 8, cy + 16, "L", { cls: "b", a: "start", halo: true }),
         f.arrow(x2, cy - 9, x2, cy - 38, "acc", 8),
         f.text(cx, 222, f.t({ tr: "(üstten görünüş)", en: "(top view)", de: "(Draufsicht)" }), { cls: "mut" }),
       );
