@@ -53,9 +53,129 @@
       "In a wide tank filled to a depth of {H} cm with a transparent liquid, a point light source sits {if:s|on a stand {s} cm high on the bottom|on the bottom of the tank}. The refractive index of the liquid is n = {if:k == 2|√2|{if:k|5/3|1.25}}. A thin, opaque circular disc is placed on the liquid surface directly above the source. What is the smallest diameter of the disc, in cm, for which no light from the source leaves the liquid surface into the air? (n<sub>air</sub> = 1; sin 37° = 0.6, sin 53° = 0.8, sin 45° = √2/2; reflections from the walls of the tank are negligible.)",
       "In einem breiten Tank, der {H} cm hoch mit einer durchsichtigen Flüssigkeit gefüllt ist, befindet sich eine punktförmige Lichtquelle {if:s|auf einem {s} cm hohen Ständer am Boden|auf dem Boden}. Die Brechzahl der Flüssigkeit ist n = {if:k == 2|√2|{if:k|5/3|1,25}}. Genau über der Quelle wird eine dünne, lichtundurchlässige Kreisscheibe auf die Flüssigkeitsoberfläche gelegt. Wie groß muss der Durchmesser der Scheibe mindestens sein (in cm), damit kein Licht der Quelle durch die Oberfläche in die Luft gelangt? (n<sub>Luft</sub> = 1; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2; Reflexionen an den Tankwänden sind vernachlässigbar.)",
     ),
+    // Kurgular: sınır açısı + geometri; salın altındaki balık, aydınlık dairenin alanı, akvaryumdaki LED'den derinlik, ölçülen daireden kırıcılık indisi.
+    scenarios: [
+      {}, // 1: lambayı örten en küçük levha (ana şablon)
+      { // 2: salın altındaki balık; görülmemesi için en büyük derinlik
+        vars: {
+          k: { values: [0, 1, 2] }, tn: "if(k == 2, 1, if(k, 3, 4) / if(k, 4, 3))", sn: "if(k == 2, sqrt(2) / 2, if(k, 0.6, 0.8))",
+          R: { min: 12, max: 90, step: 3 }, h: "R / tn",
+        },
+        where: ["abs(h - round(h)) < 0.000001", "h >= 9"],
+        answer: "h", decimals: 0, unit: "cm",
+        distractors: ["R * tn", "2 * R / tn", "R / (2 * tn)", "R * sn", "R / sn", "2 * R * tn"],
+        text: T(
+          "Bir havuzun yüzeyinde, yarıçapı {R} cm olan ince ve ışık geçirmeyen dairesel bir sal yüzüyor. Küçük bir balık, salın merkezinin tam altında duruyor. Havuzdaki sıvının kırıcılık indisi n = {if:k == 2|√2|{if:k|5/3|1,25}} olarak verilmiştir. Balığın, yüzeyin üstündeki hiçbir noktadan görülememesi için balık yüzeyden en fazla kaç cm derinde olabilir? (n<sub>hava</sub> = 1; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2; balık noktasal kabul edilecek.)",
+          "A thin, opaque circular raft of radius {R} cm floats on the surface of a pool. A small fish stays directly below the centre of the raft. The refractive index of the liquid is n = {if:k == 2|√2|{if:k|5/3|1.25}}. At most how deep below the surface, in cm, can the fish be so that it cannot be seen from any point above the surface? (n<sub>air</sub> = 1; sin 37° = 0.6, sin 53° = 0.8, sin 45° = √2/2; treat the fish as a point.)",
+          "Auf der Oberfläche eines Beckens schwimmt ein dünnes, lichtundurchlässiges, kreisförmiges Floß mit dem Radius {R} cm. Ein kleiner Fisch steht genau unter der Mitte des Floßes. Die Flüssigkeit hat den Brechungsindex n = {if:k == 2|√2|{if:k|5/3|1,25}}. Wie tief (in cm) darf der Fisch höchstens unter der Oberfläche sein, damit er von keinem Punkt über der Oberfläche gesehen werden kann? (n<sub>Luft</sub> = 1; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2; der Fisch gilt als punktförmig.)"),
+        figure: (v, f) => {
+          const s = f.svg(300, 140), cx = 150, ys = 30, sc = 70 / Math.max(v.R, v.h), rr = v.R * sc, hh = v.h * sc;
+          s.add(f.rect(20, ys, 260, 100, "liq"), f.line(20, ys, 280, ys), f.line(cx - rr, ys - 3, cx + rr, ys - 3, "opaque"), f.dashed(cx, ys, cx, ys + hh), f.dashed(cx + rr, ys, cx, ys + hh), f.dot(cx, ys + hh, 4));
+          s.add(f.text(cx, ys - 12, "2 · " + f.$("R") + " cm", { size: 11 }), f.text(cx - 8, ys + hh + 4, f.t({ tr: "balık", en: "fish", de: "Fisch" }), { a: "end", size: 11, cls: "mut" }));
+          return s;
+        },
+        steps: T(
+          ["Sınır açısı: sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}. Balıktan çıkan ışınlar yüzeyde, balığın tam üstünde merkezli ve yarıçapı r = h · tan c olan dairenin içinden havaya çıkar; dışarısında tam yansıma olur.", "Balığın görülmemesi için bu dairenin tamamı salın altında kalmalıdır: h · tan c ≤ {R} cm.", "h ≤ {R} / {if:k == 2|1|{if:k|3/4|4/3}} = {h} cm; balık en fazla {h} cm derinde olabilir (daha derinde daire salın dışına taşar)."],
+          ["Critical angle: sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}. Rays from the fish leave the surface only through a circle of radius r = h · tan c centred above the fish; outside it they are totally reflected.", "For the fish to stay hidden, the whole circle must lie under the raft: h · tan c ≤ {R} cm.", "h ≤ {R} / {if:k == 2|1|{if:k|3/4|4/3}} = {h} cm; the fish may be at most {h} cm deep (deeper, the circle extends beyond the raft)."],
+          ["Grenzwinkel: sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}. Strahlen des Fisches treten nur durch einen Kreis mit dem Radius r = h · tan c über dem Fisch aus; außerhalb werden sie totalreflektiert.", "Damit der Fisch verborgen bleibt, muss der ganze Kreis unter dem Floß liegen: h · tan c ≤ {R} cm.", "h ≤ {R} / {if:k == 2|1|{if:k|3/4|4/3}} = {h} cm; der Fisch darf höchstens {h} cm tief sein (tiefer ragt der Kreis über das Floß hinaus)."]),
+      },
+      { // 3: havuz lambası; yüzeydeki aydınlık dairenin alanı
+        vars: {
+          k: { values: [0, 1, 2] }, tn: "if(k == 2, 1, if(k, 3, 4) / if(k, 4, 3))", sn: "if(k == 2, sqrt(2) / 2, if(k, 0.6, 0.8))",
+          h: { values: [0.6, 0.9, 1.2, 1.5, 1.8, 2.4] }, r: "h * tn", A: "3 * r * r",
+        },
+        where: [],
+        answer: "A", decimals: 2, unit: "m²",
+        distractors: ["3 * h * h", "3 * (h / tn) * (h / tn)", "3 * r", "r * r", "12 * r * r", "3 * h * h * sn * sn"],
+        text: T(
+          "Bir yüzme havuzunun tabanına, yüzeyden {h} m derine noktasal bir lamba yerleştirilmiştir. Havuzdaki sıvının kırıcılık indisi n = {if:k == 2|√2|{if:k|5/3|1,25}} olarak verilmiştir. Gece, lambanın ışığı havaya yalnız yüzeydeki dairesel bir bölgeden çıkıyor. Bu bölgenin alanı kaç m²'dir? (n<sub>hava</sub> = 1; π = 3; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2)",
+          "A point lamp is fixed on the floor of a swimming pool, {h} m below the surface. The refractive index of the liquid is n = {if:k == 2|√2|{if:k|5/3|1.25}}. At night the lamp's light leaves into the air only through a circular region of the surface. What is the area of this region, in m²? (n<sub>air</sub> = 1; π = 3; sin 37° = 0.6, sin 53° = 0.8, sin 45° = √2/2)",
+          "Am Boden eines Schwimmbeckens ist {h} m unter der Oberfläche eine punktförmige Lampe angebracht. Die Flüssigkeit hat den Brechungsindex n = {if:k == 2|√2|{if:k|5/3|1,25}}. Nachts tritt das Licht der Lampe nur durch einen kreisförmigen Bereich der Oberfläche in die Luft aus. Wie groß ist die Fläche dieses Bereichs in m²? (n<sub>Luft</sub> = 1; π = 3; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2)"),
+        steps: T(
+          ["sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}.", "Dairenin yarıçapı: r = h · tan c = {h} · {if:k == 2|1|{if:k|3/4|4/3}} = {r:2} m.", "Alan: A = π · r² = 3 · {r:2}² = {A:2} m²."],
+          ["sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}.", "Radius of the circle: r = h · tan c = {h} · {if:k == 2|1|{if:k|3/4|4/3}} = {r:2} m.", "Area: A = π · r² = 3 · {r:2}² = {A:2} m²."],
+          ["sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}.", "Radius des Kreises: r = h · tan c = {h} · {if:k == 2|1|{if:k|3/4|4/3}} = {r:2} m.", "Fläche: A = π · r² = 3 · {r:2}² = {A:2} m²."]),
+      },
+      { // 4: akvaryumdaki LED; yukarıdan görülen aydınlık daireden su derinliği
+        vars: {
+          k: { values: [0, 1, 2] }, tn: "if(k == 2, 1, if(k, 3, 4) / if(k, 4, 3))", sn: "if(k == 2, sqrt(2) / 2, if(k, 0.6, 0.8))",
+          D: { min: 12, max: 96, step: 6 }, s: { values: [2, 3, 4, 5, 6] }, d: "D / (2 * tn)", H: "d + s",
+        },
+        where: ["abs(d - round(d)) < 0.000001", "d >= 6"],
+        answer: "H", decimals: 0, unit: "cm",
+        distractors: ["d", "D / tn + s", "D * tn / 2 + s", "D / 2 + s", "d - s", "D * sn / 2 + s", "D / (2 * sn) + s", "D / (4 * tn) + s", "d + 2 * s"],
+        text: T(
+          "Bir akvaryumun tabanına {s} cm yüksekliğinde bir taş konmuş ve taşın tepesine noktasal bir LED yerleştirilmiştir. Akvaryumdaki sıvının kırıcılık indisi n = {if:k == 2|√2|{if:k|5/3|1,25}} değerindedir. Oda karartıldığında, yukarıdan bakan bir öğrenci sıvı yüzeyinde çapı {D} cm olan aydınlık bir daire görüyor; dairenin dışından ışık çıkmıyor. Akvaryumdaki sıvının derinliği kaç cm'dir? (n<sub>hava</sub> = 1; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2; akvaryumun çeperlerinden yansıma önemsiz.)",
+          "A stone {s} cm high stands on the floor of an aquarium, and a point LED is placed on top of it. The liquid in the aquarium has refractive index n = {if:k == 2|√2|{if:k|5/3|1.25}}. With the room dark, a student looking from above sees a bright circle of diameter {D} cm on the liquid surface; no light leaves outside it. How deep is the liquid in the aquarium, in cm? (n<sub>air</sub> = 1; sin 37° = 0.6, sin 53° = 0.8, sin 45° = √2/2; reflections from the walls are negligible.)",
+          "Auf dem Boden eines Aquariums steht ein {s} cm hoher Stein, auf dem eine punktförmige LED liegt. Die Flüssigkeit im Aquarium hat den Brechungsindex n = {if:k == 2|√2|{if:k|5/3|1,25}}. Im abgedunkelten Raum sieht ein Schüler von oben auf der Oberfläche einen hellen Kreis mit dem Durchmesser {D} cm; außerhalb tritt kein Licht aus. Wie tief ist die Flüssigkeit im Aquarium, in cm? (n<sub>Luft</sub> = 1; sin 37° = 0,6, sin 53° = 0,8, sin 45° = √2/2; Reflexionen an den Wänden vernachlässigbar.)"),
+        steps: T(
+          ["Dairenin kenarındaki ışın yüzeye sınır açısıyla gelir: sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}.", "Yarıçap r = {D} / 2 = {=D/2} cm; LED'in yüzeyden derinliği d = r / tan c = {=D/2} / {if:k == 2|1|{if:k|3/4|4/3}} = {d} cm.", "LED taşın üzerinde olduğundan sıvının derinliği: H = d + {s} = {H} cm."],
+          ["The ray at the edge of the circle meets the surface at the critical angle: sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}.", "Radius r = {D} / 2 = {=D/2} cm; depth of the LED below the surface d = r / tan c = {=D/2} / {if:k == 2|1|{if:k|3/4|4/3}} = {d} cm.", "The LED sits on the stone, so the liquid depth is H = d + {s} = {H} cm."],
+          ["Der Randstrahl trifft unter dem Grenzwinkel auf: sin c = 1 / n = {if:k == 2|√2/2|{sn}} → tan c = {if:k == 2|1|{if:k|3/4|4/3}}.", "Radius r = {D} / 2 = {=D/2} cm; Tiefe der LED unter der Oberfläche d = r / tan c = {=D/2} / {if:k == 2|1|{if:k|3/4|4/3}} = {d} cm.", "Die LED liegt auf dem Stein, also ist die Flüssigkeit H = d + {s} = {H} cm tief."]),
+      },
+      { // 5: ölçülen aydınlık daireden sıvının kırıcılık indisi
+        vars: {
+          p: { values: [1, 2, 3, 4, 5] }, a: "pick(p, 3, 4, 5, 12, 8, 15)", b: "pick(p, 4, 3, 12, 5, 15, 8)", c: "pick(p, 5, 5, 13, 13, 17, 17)",
+          m: { values: [2, 3, 4, 5, 6] }, h: "a * m", r: "b * m", n: "c / b",
+        },
+        where: ["h <= 90", "r <= 90"],
+        answer: "n", decimals: 2, unit: "",
+        distractors: ["c / a", "a / b", "(a + b) / b", "c / (2 * b)", "b / a + 1", "(c + b) / (2 * b)"],
+        text: T(
+          "Bir öğrenci, bilinmeyen saydam bir sıvıyla dolu geniş bir kabın tabanına noktasal bir ışık kaynağı koyuyor. Kaynak sıvı yüzeyinden {h} cm derindedir. Karanlık odada sıvı yüzeyinde, kaynağın tam üstünde merkezli ve yarıçapı {r} cm olan aydınlık bir daire görülüyor; dairenin dışından ışık çıkmıyor. Sıvının kırıcılık indisi kaçtır? (n<sub>hava</sub> = 1)",
+          "A student places a point light source on the bottom of a wide container filled with an unknown transparent liquid. The source is {h} cm below the liquid surface. In a dark room a bright circle of radius {r} cm, centred directly above the source, is seen on the surface; no light leaves outside it. What is the refractive index of the liquid? (n<sub>air</sub> = 1)",
+          "Ein Schüler legt eine punktförmige Lichtquelle auf den Boden eines breiten Gefäßes mit einer unbekannten durchsichtigen Flüssigkeit. Die Quelle liegt {h} cm unter der Oberfläche. Im dunklen Raum erscheint auf der Oberfläche ein heller Kreis mit dem Radius {r} cm genau über der Quelle; außerhalb tritt kein Licht aus. Wie groß ist der Brechungsindex der Flüssigkeit? (n<sub>Luft</sub> = 1)"),
+        steps: T(
+          ["Dairenin kenarındaki ışın yüzeye sınır açısıyla gelir. Bu ışının kaynaktan yüzeye kadar aldığı yol: √({h}² + {r}²) = {=c*m} cm.", "Gelme açısı normalle (düşeyle) ölçülür: sin c = {r} / {=c*m} = {=b/c:4}.", "sin c = 1 / n ⇒ n = {=c*m} / {r} = {n:2}."],
+          ["The ray at the edge of the circle meets the surface at the critical angle. Its path from the source to the surface: √({h}² + {r}²) = {=c*m} cm.", "The angle of incidence is measured from the normal (vertical): sin c = {r} / {=c*m} = {=b/c:4}.", "sin c = 1 / n ⇒ n = {=c*m} / {r} = {n:2}."],
+          ["Der Randstrahl trifft unter dem Grenzwinkel auf. Sein Weg von der Quelle zur Oberfläche: √({h}² + {r}²) = {=c*m} cm.", "Der Einfallswinkel wird zum Lot (Senkrechte) gemessen: sin c = {r} / {=c*m} = {=b/c:4}.", "sin c = 1 / n ⇒ n = {=c*m} / {r} = {n:2}."]),
+      },
+    ],
+
   });
 
   // ---------- 2) İki düzlem ayna arasında ışın yolu (şekilli) ----------
+  // İki ayna şekli; alLabel verilirse α yerine o yazılır (α sorulan kurgular için)
+  const mirrorsFig = (alLabel) => (v, f) => {
+    const rad = Math.PI / 180, a = v.al * rad, t = v.th * rad, b = (180 - v.al - v.th) * rad;
+    // matematik koordinatları (y yukarı), OP1 = 1
+    const OP2 = Math.sin(t) / Math.sin(b);
+    const P1 = [1, 0], P2 = [OP2 * Math.cos(a), OP2 * Math.sin(a)];
+    const S = [1 + 0.85 * Math.cos(t), 0.85 * Math.sin(t)];
+    const oa = 2 * a - Math.PI + t;                 // M2'den yansıyan ışının yönü
+    const E = [P2[0] + 0.55 * Math.cos(oa), P2[1] + 0.55 * Math.sin(oa)];
+    const L2 = OP2 + 0.35, M2e = [L2 * Math.cos(a), L2 * Math.sin(a)];
+    const M1e = [Math.max(1.4, S[0] + 0.15), 0];
+    const pts = [[0, 0], P1, P2, S, E, M2e, M1e];
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const W = 330, H = 220, sc = Math.min((W - 70) / (x1 - x0), (H - 60) / (y1 - y0));
+    const X = (p) => 35 + (p[0] - x0) * sc, Y = (p) => H - 30 - (p[1] - y0) * sc;
+    const ln = (p, q, c) => f.line(X(p), Y(p), X(q), Y(q), c);
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    const arr = (p, q) => f.arrow(X(p), Y(p), X(mid(p, q)), Y(mid(p, q)), "acc", 8) + ln(mid(p, q), q, "acc");
+    // α: O'da küçük yay; etiket açıortayda, M1'den yansıyan ışına (O'ya uzaklığı sc·sinθ) yetecek kadar yer yoksa
+    // açının dışına (M1'in altına) alınır
+    const alphaMark = () => {
+      const ox = X([0, 0]), oy = Y([0, 0]), room = sc * Math.sin(t), ra = Math.min(16, room * 0.45);
+      const arc = f.path(`M${ox + ra},${oy} A${ra},${ra} 0 0 0 ${ox + ra * Math.cos(a)},${oy - ra * Math.sin(a)}`, "thin");
+      const rl = ra + 16;
+      if (room - rl >= 20) return arc + f.text(ox + rl * Math.cos(a / 2), oy - rl * Math.sin(a / 2) + 4, alLabel || f.$("al") + "°");
+      return arc + f.text(ox + 4, oy + 30, alLabel || "α = " + f.$("al") + "°", { a: "start" });
+    };
+    const s = f.svg(W, H + 16);
+    s.add(
+      ln([0, 0], M1e, "mirror"), ln([0, 0], M2e, "mirror"),
+      arr(S, P1), arr(P1, P2), arr(P2, E),
+      f.dot(X([0, 0]), Y([0, 0]), 3),
+      f.text(X([0, 0]) - 6, Y([0, 0]) + 14, "O", { cls: "b" }),
+      f.text(X(M1e) - 4, Y(M1e) + 16, "M_1", { a: "end" }),
+      f.text(X(M2e) + (Math.cos(a) >= 0 ? 8 : -8), Y(M2e), "M_2", { a: Math.cos(a) >= 0 ? "start" : "end" }),
+      alphaMark(),
+      f.text(X(P1) + 30 * Math.cos(t / 2), Y(P1) - 30 * Math.sin(t / 2) + 4, f.$("th") + "°", { a: "start" }),
+    );
+    return s;
+  };
   // Aynalar O'da α açısıyla birleşir. Işın M1'e θ açısıyla (ayna yüzeyiyle) gelir ve aynı açıyla yansır.
   // O–P1–P2 üçgeninde iç açılar α, θ ve β = 180 − α − θ; ışın M2'ye β açısıyla gelir, β açısıyla yansır.
   add({
@@ -77,46 +197,72 @@
       "Plane mirrors M<sub>1</sub> and M<sub>2</sub> meet at point O, and the angle between them is {al}°. A light ray strikes M<sub>1</sub> as shown, making an angle of {th}° with the mirror surface; after reflection it hits M<sub>2</sub>. After reflecting from M<sub>2</sub>, what angle, in degrees, does the ray make with the surface of M<sub>2</sub>?",
       "Die ebenen Spiegel M<sub>1</sub> und M<sub>2</sub> treffen sich im Punkt O und schließen einen Winkel von {al}° ein. Ein Lichtstrahl trifft wie abgebildet unter einem Winkel von {th}° zur Spiegelfläche auf M<sub>1</sub>; nach der Reflexion trifft er auf M<sub>2</sub>. Welchen Winkel in Grad bildet der Strahl nach der Reflexion an M<sub>2</sub> mit der Fläche von M<sub>2</sub>?",
     ),
-    figure: (v, f) => {
-      const rad = Math.PI / 180, a = v.al * rad, t = v.th * rad, b = (180 - v.al - v.th) * rad;
-      // matematik koordinatları (y yukarı), OP1 = 1
-      const OP2 = Math.sin(t) / Math.sin(b);
-      const P1 = [1, 0], P2 = [OP2 * Math.cos(a), OP2 * Math.sin(a)];
-      const S = [1 + 0.85 * Math.cos(t), 0.85 * Math.sin(t)];
-      const oa = 2 * a - Math.PI + t;                 // M2'den yansıyan ışının yönü
-      const E = [P2[0] + 0.55 * Math.cos(oa), P2[1] + 0.55 * Math.sin(oa)];
-      const L2 = OP2 + 0.35, M2e = [L2 * Math.cos(a), L2 * Math.sin(a)];
-      const M1e = [Math.max(1.4, S[0] + 0.15), 0];
-      const pts = [[0, 0], P1, P2, S, E, M2e, M1e];
-      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      const W = 330, H = 220, sc = Math.min((W - 70) / (x1 - x0), (H - 60) / (y1 - y0));
-      const X = (p) => 35 + (p[0] - x0) * sc, Y = (p) => H - 30 - (p[1] - y0) * sc;
-      const ln = (p, q, c) => f.line(X(p), Y(p), X(q), Y(q), c);
-      const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-      const arr = (p, q) => f.arrow(X(p), Y(p), X(mid(p, q)), Y(mid(p, q)), "acc", 8) + ln(mid(p, q), q, "acc");
-      // α: O'da küçük yay; etiket açıortayda, M1'den yansıyan ışına (O'ya uzaklığı sc·sinθ) yetecek kadar yer yoksa
-      // açının dışına (M1'in altına) alınır
-      const alphaMark = () => {
-        const ox = X([0, 0]), oy = Y([0, 0]), room = sc * Math.sin(t), ra = Math.min(16, room * 0.45);
-        const arc = f.path(`M${ox + ra},${oy} A${ra},${ra} 0 0 0 ${ox + ra * Math.cos(a)},${oy - ra * Math.sin(a)}`, "thin");
-        const rl = ra + 16;
-        if (room - rl >= 20) return arc + f.text(ox + rl * Math.cos(a / 2), oy - rl * Math.sin(a / 2) + 4, f.$("al") + "°");
-        return arc + f.text(ox + 4, oy + 30, "α = " + f.$("al") + "°", { a: "start" });
-      };
-      const s = f.svg(W, H + 16);
-      s.add(
-        ln([0, 0], M1e, "mirror"), ln([0, 0], M2e, "mirror"),
-        arr(S, P1), arr(P1, P2), arr(P2, E),
-        f.dot(X([0, 0]), Y([0, 0]), 3),
-        f.text(X([0, 0]) - 6, Y([0, 0]) + 14, "O", { cls: "b" }),
-        f.text(X(M1e) - 4, Y(M1e) + 16, "M_1", { a: "end" }),
-        f.text(X(M2e) + (Math.cos(a) >= 0 ? 8 : -8), Y(M2e), "M_2", { a: Math.cos(a) >= 0 ? "start" : "end" }),
-        alphaMark(),
-        f.text(X(P1) + 30 * Math.cos(t / 2), Y(P1) - 30 * Math.sin(t / 2) + 4, f.$("th") + "°", { a: "start" }),
-      );
-      return s;
-    },
+    figure: mirrorsFig(),
+    // Kurgular: iki düzlem aynada yansıma geometrisi; lazer gösterisinde aynalar arası açı, geri dönen ışın, M1'e paralel gelen ışın, M1'e paralel çıkan ışın.
+    scenarios: [
+      {}, // 1: M2'den yansıyan ışının M2 ile yaptığı açı (ana şablon)
+      { // 2: lazer gösterisi; iki yansımadan sonra ışının yönündeki toplam dönme
+        vars: { al: { min: 25, max: 85, step: 5 }, th: { min: 15, max: 80, step: 5 }, x: "180 - al - th", D: "2 * al" },
+        where: ["x >= 15", "al != 45", "al != 60"],
+        answer: "D", decimals: 0, unit: "°",
+        distractors: ["180 - 2 * al", "al", "180 - al", "2 * th", "180 - 2 * th", "90 + al", "2 * x", "360 - 2 * al", "90 - al"],
+        text: T(
+          "Bir lazer gösterisinde O noktasında birleşen M<sub>1</sub> ve M<sub>2</sub> düzlem aynaları arasındaki açı {al}°'dir. Lazer ışını M<sub>1</sub> aynasına, ayna yüzeyiyle {th}° açı yapacak biçimde geliyor; yansıdıktan sonra M<sub>2</sub> aynasına çarpıp yeniden yansıyor. Işının M<sub>1</sub>'e gelirkenki ilerleme yönü ile M<sub>2</sub>'den yansıdıktan sonraki ilerleme yönü arasındaki açı kaç derecedir?",
+          "In a laser show, plane mirrors M<sub>1</sub> and M<sub>2</sub> meet at point O with an angle of {al}° between them. The laser beam strikes M<sub>1</sub> at {th}° to the mirror surface; after reflection it hits M<sub>2</sub> and is reflected again. What is the angle, in degrees, between the beam's direction of travel towards M<sub>1</sub> and its direction of travel after reflecting from M<sub>2</sub>?",
+          "Bei einer Lasershow schließen die ebenen Spiegel M<sub>1</sub> und M<sub>2</sub>, die sich im Punkt O treffen, einen Winkel von {al}° ein. Der Laserstrahl trifft unter {th}° zur Spiegelfläche auf M<sub>1</sub>; nach der Reflexion trifft er M<sub>2</sub> und wird erneut reflektiert. Welchen Winkel in Grad bilden die Laufrichtung des Strahls vor M<sub>1</sub> und seine Laufrichtung nach der Reflexion an M<sub>2</sub>?"),
+        figure: mirrorsFig(),
+        steps: T(
+          ["M<sub>1</sub>'de ışın yüzeyle {th}° yapar; yansımada yönü 2 · {th}° = {=2*th}° döner. O, P<sub>1</sub>, P<sub>2</sub> üçgeninden M<sub>2</sub>'ye geliş açısı (yüzeyle) 180° − {al}° − {th}° = {x}°; burada yön 2 · {x}° = {=2*x}° döner.", "İki dönme zıt yönlüdür: toplam dönme 360° − (2 · {th}° + 2 · {x}°) = 360° − 2 · (180° − {al}°) = 2 · {al}°.", "Gelen ve çıkan ilerleme yönleri arasındaki açı 2α = {D}°'dir; ilk geliş açısına ({th}°) bağlı değildir."],
+          ["At M<sub>1</sub> the ray makes {th}° with the surface; reflection turns its direction by 2 · {th}° = {=2*th}°. From triangle O, P<sub>1</sub>, P<sub>2</sub> the ray meets M<sub>2</sub> at 180° − {al}° − {th}° = {x}° to the surface; there the direction turns by 2 · {x}° = {=2*x}°.", "The two turns are in opposite senses: total turn 360° − (2 · {th}° + 2 · {x}°) = 360° − 2 · (180° − {al}°) = 2 · {al}°.", "The angle between the incoming and outgoing directions is 2α = {D}°; it does not depend on the first angle ({th}°)."],
+          ["An M<sub>1</sub> bildet der Strahl {th}° mit der Fläche; die Reflexion dreht seine Richtung um 2 · {th}° = {=2*th}°. Aus dem Dreieck O, P<sub>1</sub>, P<sub>2</sub> trifft er M<sub>2</sub> unter 180° − {al}° − {th}° = {x}°; dort dreht sich die Richtung um 2 · {x}° = {=2*x}°.", "Die beiden Drehungen sind gegensinnig: Gesamtdrehung 360° − (2 · {th}° + 2 · {x}°) = 360° − 2 · (180° − {al}°) = 2 · {al}°.", "Der Winkel zwischen ein- und auslaufender Richtung beträgt 2α = {D}°; er hängt nicht vom ersten Winkel ({th}°) ab."]),
+      },
+      { // 3: ışın M2'ye dik çarpıp geldiği yoldan geri dönüyor
+        vars: { th: { min: 15, max: 75, step: 5 }, al: "90 - th", x: "90" },
+        where: [],
+        answer: "al", decimals: 0, unit: "°",
+        distractors: ["th", "90 + th", "180 - 2 * th", "2 * th", "90 - th / 2", "180 - th", "th / 2", "45 + th / 2", "120 - th"],
+        text: T(
+          "Bir optik düzenekte M<sub>1</sub> ve M<sub>2</sub> düzlem aynaları O noktasında birleşiyor. M<sub>1</sub> aynasına yüzeyiyle {th}° açı yapacak biçimde gönderilen ışın, M<sub>1</sub>'den yansıdıktan sonra M<sub>2</sub> aynasına dik çarpıyor ve sonunda geldiği yoldan geri dönüyor. Aynalar arasındaki α açısı kaç derecedir?",
+          "In an optical set-up, plane mirrors M<sub>1</sub> and M<sub>2</sub> meet at point O. A ray sent to M<sub>1</sub> at {th}° to its surface reflects from M<sub>1</sub>, strikes M<sub>2</sub> perpendicularly and finally returns along its own path. What is the angle α between the mirrors, in degrees?",
+          "In einem optischen Aufbau treffen sich die ebenen Spiegel M<sub>1</sub> und M<sub>2</sub> im Punkt O. Ein unter {th}° zur Fläche auf M<sub>1</sub> geschickter Strahl wird an M<sub>1</sub> reflektiert, trifft senkrecht auf M<sub>2</sub> und läuft schließlich auf seinem eigenen Weg zurück. Wie groß ist der Winkel α zwischen den Spiegeln, in Grad?"),
+        figure: mirrorsFig("α"),
+        steps: T(
+          ["Işın M<sub>2</sub>'ye dik çarptığı için yine kendi üzerine yansır; geri dönüşün koşulu budur. Bu ışın M<sub>2</sub> yüzeyiyle 90° açı yapar.", "M<sub>1</sub>'den yansıyan ışın M<sub>1</sub> ile {th}° açı yapar. O, P<sub>1</sub>, P<sub>2</sub> üçgeninin iç açıları: α, {th}° ve 90°.", "α = 180° − 90° − {th}° = {al}°."],
+          ["Because the ray strikes M<sub>2</sub> perpendicularly, it is reflected back onto itself; this is the condition for returning. This ray makes 90° with the surface of M<sub>2</sub>.", "The ray reflected from M<sub>1</sub> makes {th}° with M<sub>1</sub>. Triangle O, P<sub>1</sub>, P<sub>2</sub> has interior angles α, {th}° and 90°.", "α = 180° − 90° − {th}° = {al}°."],
+          ["Da der Strahl senkrecht auf M<sub>2</sub> trifft, wird er in sich selbst reflektiert; das ist die Bedingung für die Rückkehr. Dieser Strahl bildet mit M<sub>2</sub> 90°.", "Der an M<sub>1</sub> reflektierte Strahl bildet mit M<sub>1</sub> {th}°. Das Dreieck O, P<sub>1</sub>, P<sub>2</sub> hat die Innenwinkel α, {th}° und 90°.", "α = 180° − 90° − {th}° = {al}°."]),
+      },
+      { // 4: M1'e paralel gelen ışın önce M2'ye çarpıyor
+        vars: { al: { values: [20, 25, 35, 40, 50, 55, 65, 70, 75, 80] }, th: "al", x: "min(2 * al, 180 - 2 * al)" },
+        where: [],
+        answer: "x", decimals: 0, unit: "°",
+        distractors: ["al", "90 - al", "2 * al", "180 - 2 * al", "180 - al", "abs(90 - 2 * al)", "al / 2", "90 + al", "90 - al / 2"],
+        text: T(
+          "Aralarında {al}° açı bulunan M<sub>1</sub> ve M<sub>2</sub> düzlem aynaları O noktasında birleşiyor. M<sub>1</sub> aynasına paralel ilerleyen bir ışık ışını önce M<sub>2</sub> aynasına çarpıyor, yansıdıktan sonra M<sub>1</sub> aynasına geliyor. Işın M<sub>1</sub>'den yansıdıktan sonra M<sub>1</sub> aynasının yüzeyiyle kaç derecelik açı yapar?",
+          "Plane mirrors M<sub>1</sub> and M<sub>2</sub> meet at point O with an angle of {al}° between them. A light ray travelling parallel to M<sub>1</sub> first strikes M<sub>2</sub> and after reflection reaches M<sub>1</sub>. After reflecting from M<sub>1</sub>, what angle, in degrees, does the ray make with the surface of M<sub>1</sub>?",
+          "Die ebenen Spiegel M<sub>1</sub> und M<sub>2</sub> treffen sich im Punkt O unter einem Winkel von {al}°. Ein parallel zu M<sub>1</sub> laufender Lichtstrahl trifft zuerst auf M<sub>2</sub> und gelangt nach der Reflexion zu M<sub>1</sub>. Welchen Winkel in Grad bildet der Strahl nach der Reflexion an M<sub>1</sub> mit der Fläche von M<sub>1</sub>?"),
+        figure: undefined,
+        steps: T(
+          ["Işın M<sub>1</sub>'e paralel olduğundan M<sub>2</sub> ile yaptığı açı, M<sub>1</sub> ile M<sub>2</sub> arasındaki açıya eşittir: {al}° (yöndeş açılar). Yansıyan ışın da M<sub>2</sub> ile {al}° açı yapar.", "Yansımadan sonra ışın doğrultusu 2 · {al}° = {=2*al}° döner; M<sub>1</sub> doğrultusuyla yaptığı dar açı {if:al < 45|2 · {al}° = {x}°|180° − 2 · {al}° = {x}°} olur.", "M<sub>1</sub>'de gelen ve yansıyan ışınlar ayna yüzeyiyle aynı açıyı yapar: cevap {x}°."],
+          ["Since the ray is parallel to M<sub>1</sub>, its angle with M<sub>2</sub> equals the angle between the mirrors: {al}° (corresponding angles). The reflected ray also makes {al}° with M<sub>2</sub>.", "After reflection the direction has turned by 2 · {al}° = {=2*al}°; its acute angle with the line of M<sub>1</sub> is {if:al < 45|2 · {al}° = {x}°|180° − 2 · {al}° = {x}°}.", "At M<sub>1</sub> the incident and reflected rays make the same angle with the surface: answer {x}°."],
+          ["Da der Strahl parallel zu M<sub>1</sub> läuft, ist sein Winkel zu M<sub>2</sub> gleich dem Winkel zwischen den Spiegeln: {al}° (Stufenwinkel). Auch der reflektierte Strahl bildet mit M<sub>2</sub> {al}°.", "Nach der Reflexion hat sich die Richtung um 2 · {al}° = {=2*al}° gedreht; der spitze Winkel zur Geraden M<sub>1</sub> ist {if:al < 45|2 · {al}° = {x}°|180° − 2 · {al}° = {x}°}.", "An M<sub>1</sub> bilden einfallender und reflektierter Strahl denselben Winkel mit der Fläche: Antwort {x}°."]),
+      },
+      { // 5: çıkan ışının M1'e paralel olması için aynalar arası açı
+        vars: { th: { values: [20, 30, 40, 50, 70, 80] }, al: "(180 - th) / 2", x: "al" },
+        where: [],
+        answer: "al", decimals: 0, unit: "°",
+        distractors: ["180 - th", "90 - th", "th", "2 * th", "(180 - th) / 3", "90 + th / 2", "th / 2", "180 - 2 * th"],
+        text: T(
+          "Bir periskop modelinde O noktasında birleşen M<sub>1</sub> ve M<sub>2</sub> düzlem aynaları kullanılıyor. M<sub>1</sub> aynasına yüzeyiyle {th}° açı yapacak biçimde gelen ışın, M<sub>1</sub>'den ve ardından M<sub>2</sub>'den yansıyor. M<sub>2</sub>'den yansıyan ışının M<sub>1</sub> aynasına paralel ilerlemesi için aynalar arasındaki α açısı kaç derece olmalıdır?",
+          "A periscope model uses plane mirrors M<sub>1</sub> and M<sub>2</sub> meeting at point O. A ray arriving at {th}° to the surface of M<sub>1</sub> reflects from M<sub>1</sub> and then from M<sub>2</sub>. What must the angle α between the mirrors be, in degrees, for the ray leaving M<sub>2</sub> to travel parallel to M<sub>1</sub>?",
+          "Ein Periskopmodell verwendet die ebenen Spiegel M<sub>1</sub> und M<sub>2</sub>, die sich im Punkt O treffen. Ein Strahl, der unter {th}° zur Fläche auf M<sub>1</sub> trifft, wird an M<sub>1</sub> und dann an M<sub>2</sub> reflektiert. Wie groß muss der Winkel α zwischen den Spiegeln (in Grad) sein, damit der von M<sub>2</sub> kommende Strahl parallel zu M<sub>1</sub> läuft?"),
+        figure: mirrorsFig("α"),
+        steps: T(
+          ["O, P<sub>1</sub>, P<sub>2</sub> üçgeninde iç açılar α, {th}° ve x = 180° − α − {th}°; ışın M<sub>2</sub>'den yüzeyle x açısı yaparak yansır.", "Çıkan ışının M<sub>1</sub>'e paralel olması için M<sub>2</sub> ile yaptığı açı, M<sub>1</sub> ile M<sub>2</sub> arasındaki açıya eşit olmalıdır (iç ters açılar): x = α.", "180° − α − {th}° = α ⇒ α = (180° − {th}°) / 2 = {al}°."],
+          ["In triangle O, P<sub>1</sub>, P<sub>2</sub> the interior angles are α, {th}° and x = 180° − α − {th}°; the ray leaves M<sub>2</sub> at angle x to its surface.", "For the outgoing ray to be parallel to M<sub>1</sub>, its angle with M<sub>2</sub> must equal the angle between M<sub>1</sub> and M<sub>2</sub> (alternate angles): x = α.", "180° − α − {th}° = α ⇒ α = (180° − {th}°) / 2 = {al}°."],
+          ["Im Dreieck O, P<sub>1</sub>, P<sub>2</sub> sind die Innenwinkel α, {th}° und x = 180° − α − {th}°; der Strahl verlässt M<sub>2</sub> unter dem Winkel x zur Fläche.", "Damit der austretende Strahl parallel zu M<sub>1</sub> ist, muss sein Winkel zu M<sub>2</sub> gleich dem Winkel zwischen M<sub>1</sub> und M<sub>2</sub> sein (Wechselwinkel): x = α.", "180° − α − {th}° = α ⇒ α = (180° − {th}°) / 2 = {al}°."]),
+      },
+    ],
+
   });
 
   // ---------- 3) İnce kenarlı mercekte görüntü özellikleri + yarısı kapatılan mercek (yargı) ----------
@@ -140,12 +286,106 @@
         truth: "1 - s3" },
     ],
     // yanılgı: merceğin yarısı kapatılırsa görüntünün de yarısı kaybolur
-    lures: [["if(s1, u > f, u < f)", "if(s2, u < 2 * f, u > 2 * f)", "s3"]],
+    // yedek: yalnız III. yargı doğruyken yanılgı boş kalacağından o durumda I. yargı "doğru" işaretlenir
+    lures: [["if(s3 or if(s1, u > f, u < f) or if(s2, u < 2 * f, u > 2 * f), if(s1, u > f, u < f), 1)", "if(s2, u < 2 * f, u > 2 * f)", "s3"]],
     text: T(
       "Odak uzaklığı {f} cm olan ince kenarlı (yakınsak) bir merceğin asal ekseni üzerine, mercekten {u} cm uzağa, asal eksene dik duran küçük bir cisim konuyor. Buna göre,",
       "A small object standing perpendicular to the principal axis is placed on the principal axis of a thin converging lens of focal length {f} cm, {u} cm from the lens.",
       "Ein kleiner Gegenstand wird senkrecht zur optischen Achse auf die optische Achse einer dünnen Sammellinse mit der Brennweite {f} cm gestellt, {u} cm von der Linse entfernt.",
     ),
+    // Kurgular: görüntü özellikleri; çukur ayna, kalın kenarlı mercek, projeksiyon cihazı, uzağı göremeyen göz ve gözlük.
+    scenarios: [
+      {}, // 1: ince kenarlı mercek ve yarısı kapatılan mercek (ana şablon)
+      { // 2: çukur ayna; cisim aynaya yaklaştırılıyor
+        vars: {
+          f: { values: [10, 12, 15, 20, 24, 30] },
+          mu: { values: [0.4, 0.5, 0.6, 0.75, 1.25, 1.5, 1.75, 2.5, 3, 4] },
+          u: "f * mu",
+          s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+        },
+        where: [isInt("u")],
+        statements: [
+          { text: T("Cismin görüntüsü {if:s1|gerçektir|sanaldır}.", "The image of the object is {if:s1|real|virtual}.", "Das Bild des Gegenstands ist {if:s1|reell|virtuell}."), truth: "if(s1, u > f, u < f)" },
+          { text: T("Görüntünün boyu cismin boyundan {if:s2|büyüktür|küçüktür}.", "The image is {if:s2|taller|shorter} than the object.", "Das Bild ist {if:s2|größer|kleiner} als der Gegenstand."), truth: "if(s2, u < 2 * f, u > 2 * f)" },
+          { text: T("Cisim aynaya doğru biraz yaklaştırılırsa görüntünün boyu {if:s3|artar|azalır}.", "If the object is moved slightly towards the mirror, the image {if:s3|grows|shrinks}.", "Wird der Gegenstand etwas näher an den Spiegel gerückt, wird das Bild {if:s3|größer|kleiner}."), truth: "if(s3, u > f, u < f)" },
+        ],
+        lures: null,
+        text: T(
+          "Odak uzaklığı {f} cm olan bir çukur aynanın asal ekseni üzerine, aynadan {u} cm uzağa, asal eksene dik duran küçük bir mum konuyor. Buna göre,",
+          "A small candle standing perpendicular to the principal axis is placed on the principal axis of a concave mirror of focal length {f} cm, {u} cm from the mirror.",
+          "Eine kleine Kerze wird senkrecht zur optischen Achse auf die optische Achse eines Hohlspiegels mit der Brennweite {f} cm gestellt, {u} cm vom Spiegel entfernt."),
+        steps: T(
+          ["Ayna denklemi: 1/f = 1/d + 1/d' → d' = {u} · {f} / ({u} − {f}) = {=u*f/(u-f):1} cm. {if:u > f|d' &gt; 0: görüntü aynanın önünde, gerçek ve terstir.|d' &lt; 0: görüntü aynanın arkasında, sanal ve düzdür.} I. yargı {if:if(s1, u > f, u < f)|doğru|yanlış}.", "Büyütme |d' / d| = {=abs(f/(u-f)):2}. {if:u < 2 * f|Cisim 2f = {=2*f} cm'den yakın: görüntü büyük.|Cisim 2f = {=2*f} cm'den uzak: görüntü küçük.} II. yargı {if:if(s2, u < 2 * f, u > 2 * f)|doğru|yanlış}.", "Büyütme f / Δ ile verilir (Δ: cisim ile odak noktası arasındaki uzaklık). {if:u > f|Cisim odak dışında; aynaya yaklaştıkça odağa yaklaşır, Δ küçülür, görüntü büyür.|Cisim odak içinde; aynaya yaklaştıkça Δ büyür, görüntü küçülür.} III. yargı {if:if(s3, u > f, u < f)|doğru|yanlış}."],
+          ["Mirror equation: 1/f = 1/d + 1/d' → d' = {u} · {f} / ({u} − {f}) = {=u*f/(u-f):1} cm. {if:u > f|d' &gt; 0: the image is in front of the mirror, real and inverted.|d' &lt; 0: the image is behind the mirror, virtual and upright.} Statement I is {if:if(s1, u > f, u < f)|true|false}.", "Magnification |d' / d| = {=abs(f/(u-f)):2}. {if:u < 2 * f|The object is closer than 2f = {=2*f} cm: the image is larger.|The object is farther than 2f = {=2*f} cm: the image is smaller.} Statement II is {if:if(s2, u < 2 * f, u > 2 * f)|true|false}.", "The magnification is f / Δ (Δ: distance between object and focal point). {if:u > f|The object is outside the focal point; moving towards the mirror brings it closer to F, Δ shrinks and the image grows.|The object is inside the focal point; moving towards the mirror makes Δ larger and the image shrinks.} Statement III is {if:if(s3, u > f, u < f)|true|false}."],
+          ["Spiegelgleichung: 1/f = 1/g + 1/b → b = {u} · {f} / ({u} − {f}) = {=u*f/(u-f):1} cm. {if:u > f|b &gt; 0: Das Bild liegt vor dem Spiegel, reell und umgekehrt.|b &lt; 0: Das Bild liegt hinter dem Spiegel, virtuell und aufrecht.} Aussage I ist {if:if(s1, u > f, u < f)|richtig|falsch}.", "Vergrößerung |b / g| = {=abs(f/(u-f)):2}. {if:u < 2 * f|Der Gegenstand ist näher als 2f = {=2*f} cm: Das Bild ist größer.|Der Gegenstand ist weiter als 2f = {=2*f} cm: Das Bild ist kleiner.} Aussage II ist {if:if(s2, u < 2 * f, u > 2 * f)|richtig|falsch}.", "Die Vergrößerung ist f / Δ (Δ: Abstand zwischen Gegenstand und Brennpunkt). {if:u > f|Der Gegenstand liegt außerhalb des Brennpunkts; rückt er näher an den Spiegel, kommt er F näher, Δ wird kleiner, das Bild größer.|Der Gegenstand liegt innerhalb des Brennpunkts; rückt er näher, wird Δ größer und das Bild kleiner.} Aussage III ist {if:if(s3, u > f, u < f)|richtig|falsch}."]),
+      },
+      { // 3: kalın kenarlı (ıraksak) mercek
+        vars: {
+          f: { values: [10, 12, 15, 20, 24, 30] }, u: { values: [5, 6, 10, 12, 15, 20, 24, 30, 36, 40, 60] },
+          v: "u * f / (u + f)", w: "u * f / abs(u - f)",
+          s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+        },
+        where: ["u != f", isInt("v", 1), "abs(v - w) > 0.5"],
+        statements: [
+          { text: T("Görüntü {if:s1|sanal ve düzdür|gerçek ve terstir}.", "The image is {if:s1|virtual and upright|real and inverted}.", "Das Bild ist {if:s1|virtuell und aufrecht|reell und umgekehrt}."), truth: "s1" },
+          { text: T("Görüntünün boyu cismin boyundan {if:s2|küçüktür|büyüktür}.", "The image is {if:s2|shorter|taller} than the object.", "Das Bild ist {if:s2|kleiner|größer} als der Gegenstand."), truth: "s2" },
+          { text: T("Görüntü mercekten {=if(s3, v, w):1} cm uzakta oluşur.", "The image forms {=if(s3, v, w):1} cm from the lens.", "Das Bild entsteht {=if(s3, v, w):1} cm von der Linse entfernt."), truth: "s3" },
+        ],
+        lures: null,
+        text: T(
+          "Odak uzaklığı {f} cm olan kalın kenarlı (ıraksak) bir merceğin asal ekseni üzerine, mercekten {u} cm uzağa, asal eksene dik duran küçük bir cisim konuyor. Buna göre,",
+          "A small object standing perpendicular to the principal axis is placed on the principal axis of a diverging lens of focal length {f} cm, {u} cm from the lens.",
+          "Ein kleiner Gegenstand wird senkrecht zur optischen Achse auf die optische Achse einer Zerstreuungslinse mit der Brennweite {f} cm gestellt, {u} cm von der Linse entfernt."),
+        steps: T(
+          ["Iraksak mercekte kırılan ışınlar dağılır; uzantıları cisimle aynı tarafta kesişir. Cisim nerede olursa olsun görüntü sanal ve düzdür → I. yargı {if:s1|doğru|yanlış}.", "Görüntü her zaman cisimden küçüktür; büyütme f / (d + f) = {f} / {=u+f} = {=f/(u+f):2} &lt; 1 → II. yargı {if:s2|doğru|yanlış}.", "1/f = 1/d + 1/d' ve f = −{f} cm: 1/d' = −1/{f} − 1/{u} → |d'| = {u} · {f} / ({u} + {f}) = {v:1} cm. Yargıdaki değer {=if(s3, v, w):1} cm → III. yargı {if:s3|doğru|yanlış}."],
+          ["In a diverging lens the refracted rays spread out; their extensions meet on the object's side. Wherever the object is, the image is virtual and upright → statement I is {if:s1|true|false}.", "The image is always smaller than the object; magnification f / (d + f) = {f} / {=u+f} = {=f/(u+f):2} &lt; 1 → statement II is {if:s2|true|false}.", "1/f = 1/d + 1/d' with f = −{f} cm: 1/d' = −1/{f} − 1/{u} → |d'| = {u} · {f} / ({u} + {f}) = {v:1} cm. The statement gives {=if(s3, v, w):1} cm → statement III is {if:s3|true|false}."],
+          ["Bei einer Zerstreuungslinse laufen die gebrochenen Strahlen auseinander; ihre Verlängerungen schneiden sich auf der Gegenstandsseite. Wo auch immer der Gegenstand steht, das Bild ist virtuell und aufrecht → Aussage I ist {if:s1|richtig|falsch}.", "Das Bild ist immer kleiner; Vergrößerung f / (g + f) = {f} / {=u+f} = {=f/(u+f):2} &lt; 1 → Aussage II ist {if:s2|richtig|falsch}.", "1/f = 1/g + 1/b mit f = −{f} cm: 1/b = −1/{f} − 1/{u} → |b| = {u} · {f} / ({u} + {f}) = {v:1} cm. In der Aussage steht {=if(s3, v, w):1} cm → Aussage III ist {if:s3|richtig|falsch}."]),
+      },
+      { // 4: projeksiyon cihazı; slayt ve perde
+        vars: {
+          f: { values: [10, 12, 15, 20] }, mu: { values: [1.1, 1.2, 1.25, 1.4, 1.5, 1.6, 1.75, 1.8] },
+          u: "f * mu", v: "u * f / (u - f)", m: "f / (u - f)",
+          s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+        },
+        where: [isInt("u", 1), isInt("m", 2)],
+        statements: [
+          { text: T("Perdedeki görüntü slayta göre {if:s1|terstir|düzdür}.", "The image on the screen is {if:s1|inverted|upright} relative to the slide.", "Das Bild auf dem Schirm ist gegenüber dem Dia {if:s1|umgekehrt|aufrecht}."), truth: "s1" },
+          { text: T("Görüntünün boyu slaydın boyunun {=if(s2, m, 1 / m):2} katıdır.", "The image is {=if(s2, m, 1 / m):2} times as tall as the slide.", "Das Bild ist {=if(s2, m, 1 / m):2}-mal so hoch wie das Dia."), truth: "s2" },
+          { text: T("Perde mercekten biraz uzaklaştırılırsa, net görüntü için slayt merceğe {if:s3|yaklaştırılmalıdır|uzaklaştırılmalıdır}.", "If the screen is moved a little further from the lens, the slide must be moved {if:s3|closer to|further from} the lens to get a sharp image again.", "Wird der Schirm etwas weiter von der Linse weggerückt, muss das Dia für ein scharfes Bild {if:s3|näher an die Linse|weiter von der Linse weg} gerückt werden."), truth: "s3" },
+        ],
+        lures: null,
+        text: T(
+          "Bir projeksiyon cihazında odak uzaklığı {f} cm olan ince kenarlı bir mercek kullanılıyor. Slayt mercekten {u} cm uzaktayken perdede net bir görüntü oluşuyor. Buna göre,",
+          "A projector uses a thin converging lens of focal length {f} cm. With the slide {u} cm from the lens, a sharp image forms on the screen.",
+          "Ein Projektor verwendet eine dünne Sammellinse mit der Brennweite {f} cm. Steht das Dia {u} cm vor der Linse, entsteht auf dem Schirm ein scharfes Bild."),
+        steps: T(
+          ["Perdede oluşan görüntü gerçektir; ince kenarlı mercekte gerçek görüntü terstir → I. yargı {if:s1|doğru|yanlış}. (Bu yüzden slaytlar cihaza ters takılır.)", "d' = {u} · {f} / ({u} − {f}) = {v:1} cm; büyütme d' / d = {f} / ({u} − {f}) = {m:2}. Yargıdaki değer {=if(s2, m, 1 / m):2} → II. yargı {if:s2|doğru|yanlış}.", "1/d = 1/f − 1/d': d' büyüyünce 1/d' küçülür, 1/d büyür, yani d küçülür. Slayt merceğe yaklaştırılmalıdır → III. yargı {if:s3|doğru|yanlış}."],
+          ["The image on the screen is real; a real image from a converging lens is inverted → statement I is {if:s1|true|false}. (That is why slides are put in upside down.)", "d' = {u} · {f} / ({u} − {f}) = {v:1} cm; magnification d' / d = {f} / ({u} − {f}) = {m:2}. The statement gives {=if(s2, m, 1 / m):2} → statement II is {if:s2|true|false}.", "1/d = 1/f − 1/d': as d' grows, 1/d' falls and 1/d rises, so d gets smaller. The slide must move closer to the lens → statement III is {if:s3|true|false}."],
+          ["Das Bild auf dem Schirm ist reell; ein reelles Bild einer Sammellinse ist umgekehrt → Aussage I ist {if:s1|richtig|falsch}. (Deshalb werden Dias kopfüber eingelegt.)", "b = {u} · {f} / ({u} − {f}) = {v:1} cm; Vergrößerung b / g = {f} / ({u} − {f}) = {m:2}. In der Aussage steht {=if(s2, m, 1 / m):2} → Aussage II ist {if:s2|richtig|falsch}.", "1/g = 1/f − 1/b: Wird b größer, sinkt 1/b, 1/g steigt, also wird g kleiner. Das Dia muss näher an die Linse → Aussage III ist {if:s3|richtig|falsch}."]),
+      },
+      { // 5: uzağı net göremeyen göz ve gözlük
+        vars: {
+          d: { values: [0.5, 0.8, 1, 1.25, 2, 2.5] },
+          s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+        },
+        where: [],
+        statements: [
+          { text: T("Bu kişinin gözünde, çok uzaktaki cisimlerin görüntüsü retinanın {if:s1|önünde|arkasında} oluşur.", "In this person's eye, the image of very distant objects forms {if:s1|in front of|behind} the retina.", "In diesem Auge entsteht das Bild sehr weit entfernter Gegenstände {if:s1|vor|hinter} der Netzhaut."), truth: "s1" },
+          { text: T("Kusur {if:s2|kalın kenarlı (ıraksak)|ince kenarlı (yakınsak)} mercekli bir gözlükle düzeltilir.", "The defect is corrected with glasses that have {if:s2|diverging|converging} lenses.", "Der Fehler wird mit einer Brille mit {if:s2|Zerstreuungslinsen|Sammellinsen} korrigiert."), truth: "s2" },
+          { text: T("Gözlük camının odak uzaklığının büyüklüğü {=if(s3, d * 100, d * 50)} cm olmalıdır.", "The magnitude of the focal length of the spectacle lens must be {=if(s3, d * 100, d * 50)} cm.", "Der Betrag der Brennweite des Brillenglases muss {=if(s3, d * 100, d * 50)} cm betragen."), truth: "s3" },
+        ],
+        lures: null,
+        text: T(
+          "Bir kişi, gözüne uzaklığı {d} metreden fazla olan cisimleri net göremiyor; daha yakındaki cisimleri ise net görüyor. Gözlük camı göze çok yakın kabul edilecek. Buna göre,",
+          "A person cannot see objects farther than {d} m from the eye sharply, but sees closer objects clearly. Treat the spectacle lens as being very close to the eye.",
+          "Eine Person sieht Gegenstände, die weiter als {d} m vom Auge entfernt sind, nicht scharf; nähere Gegenstände sieht sie scharf. Das Brillenglas gilt als sehr nah am Auge."),
+        steps: T(
+          ["Kişi yakını net, uzağı bulanık görüyor: göz merceği ışınları fazla kırıyor ve uzaktaki cisimlerin görüntüsü retinanın önünde oluşuyor → I. yargı {if:s1|doğru|yanlış}.", "Işınları biraz dağıtıp göze daha az kırılmış ulaştırmak için kalın kenarlı (ıraksak) mercek gerekir → II. yargı {if:s2|doğru|yanlış}.", "Gözlük, çok uzaktaki cismin sanal görüntüsünü kişinin net görebildiği en uzak noktaya ({d} m) taşımalıdır: 1/f = 1/∞ + 1/(−{d} m) → f = −{d} m, büyüklüğü {=d*100} cm → III. yargı {if:s3|doğru|yanlış}."],
+          ["The person sees near objects clearly but distant ones blurred: the eye bends light too much and the image of distant objects forms in front of the retina → statement I is {if:s1|true|false}.", "To spread the rays a little so that they reach the eye less converged, a diverging lens is needed → statement II is {if:s2|true|false}.", "The glasses must put the virtual image of a very distant object at the farthest point the person can see sharply ({d} m): 1/f = 1/∞ + 1/(−{d} m) → f = −{d} m, magnitude {=d*100} cm → statement III is {if:s3|true|false}."],
+          ["Die Person sieht Nahes scharf, Fernes unscharf: Das Auge bricht das Licht zu stark, das Bild ferner Gegenstände entsteht vor der Netzhaut → Aussage I ist {if:s1|richtig|falsch}.", "Um die Strahlen etwas aufzufächern, damit sie weniger konvergent ins Auge gelangen, braucht man eine Zerstreuungslinse → Aussage II ist {if:s2|richtig|falsch}.", "Die Brille muss das virtuelle Bild eines sehr fernen Gegenstands in den Fernpunkt ({d} m) legen: 1/f = 1/∞ + 1/(−{d} m) → f = −{d} m, Betrag {=d*100} cm → Aussage III ist {if:s3|richtig|falsch}."]),
+      },
+    ],
+
   });
 
   // ---------- 4) Üç masanın aydınlanma şiddetlerinin sıralanması (tablo) ----------
@@ -183,6 +423,133 @@
       ]));
       return s;
     },
+    // Kurgular: aydınlanma sıralaması; yandan aydınlatan sarkıt lambalar, sahne projektörleri, eğik güneş panelleri, fotometreyle ışık şiddeti karşılaştırması.
+    scenarios: [
+      {}, // 1: kütüphane masaları (ana şablon)
+      { // 2: tavandan sarkan lambalar; okuma noktası lambanın tam altında değil
+        vars: {
+          IK: { values: [60, 80, 100, 120, 150, 200, 250] }, IL: { values: [60, 80, 100, 120, 150, 200, 250] }, IM: { values: [60, 80, 100, 120, 150, 200, 250] },
+          pK: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, pL: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, pM: { values: [1, 2, 3, 4, 5, 6, 7, 8] },
+          hK: "pick(pK, 0.6, 0.8, 1.2, 0.9, 1, 2, 1.5, 2)", xK: "pick(pK, 0.8, 0.6, 0.9, 1.2, 0, 0, 2, 1.5)", rK: "pick(pK, 1, 1, 1.5, 1.5, 1, 2, 2.5, 2.5)",
+          hL: "pick(pL, 0.6, 0.8, 1.2, 0.9, 1, 2, 1.5, 2)", xL: "pick(pL, 0.8, 0.6, 0.9, 1.2, 0, 0, 2, 1.5)", rL: "pick(pL, 1, 1, 1.5, 1.5, 1, 2, 2.5, 2.5)",
+          hM: "pick(pM, 0.6, 0.8, 1.2, 0.9, 1, 2, 1.5, 2)", xM: "pick(pM, 0.8, 0.6, 0.9, 1.2, 0, 0, 2, 1.5)", rM: "pick(pM, 1, 1, 1.5, 1.5, 1, 2, 2.5, 2.5)",
+          eK: "IK * hK / (rK * rK * rK)", eL: "IL * hL / (rL * rL * rL)", eM: "IM * hM / (rM * rM * rM)",
+        },
+        where: ["pK != pL or pL != pM", "abs(eK - eL) > 0.5", "abs(eK - eM) > 0.5", "abs(eL - eM) > 0.5"],
+        items: { K: "IK * hK / (rK * rK * rK)", L: "IL * hL / (rL * rL * rL)", M: "IM * hM / (rM * rM * rM)" },
+        // yanılgılar: eğikliği (cos θ) yok saymak; uzaklık yerine yalnız lambanın yüksekliğini kullanmak
+        lures: [{ K: "IK / (rK * rK)", L: "IL / (rL * rL)", M: "IM / (rM * rM)" }, { K: "IK / (hK * hK)", L: "IL / (hL * hL)", M: "IM / (hM * hM)" }],
+        symbol: "E",
+        text: T(
+          "Bir atölyede K, L ve M tezgâhlarının her birinin üstünde tavandan sarkan noktasal bir lamba vardır. Tabloda lambaların ışık şiddeti I, lambanın tezgâh yüzeyinden yüksekliği h ve tezgâhtaki çalışma noktasının lambanın tam altındaki noktaya yatay uzaklığı x verilmiştir. Çalışma noktalarındaki aydınlanma şiddetleri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir? (Her tezgâhı yalnız kendi lambası aydınlatıyor.)",
+          "In a workshop, a point lamp hangs from the ceiling above each of the benches K, L and M. The table gives each lamp's luminous intensity I, its height h above the bench surface and the horizontal distance x of the work point on the bench from the point directly below the lamp. How are the illuminances E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> at the work points related? (Each bench is lit only by its own lamp.)",
+          "In einer Werkstatt hängt über jeder der Werkbänke K, L und M eine punktförmige Lampe von der Decke. Die Tabelle gibt die Lichtstärke I jeder Lampe, ihre Höhe h über der Werkbank und den waagerechten Abstand x des Arbeitspunkts vom Punkt direkt unter der Lampe an. Wie verhalten sich die Beleuchtungsstärken E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> an den Arbeitspunkten? (Jede Werkbank wird nur von ihrer eigenen Lampe beleuchtet.)"),
+        figure: (v, f) => {
+          const s = f.svg(310, 120);
+          s.add(f.table(10, 8, [100, 62, 62, 62], 26, [
+            [f.t({ tr: "Tezgâh", en: "Bench", de: "Werkbank" }), "K", "L", "M"],
+            ["I (cd)", f.$("IK"), f.$("IL"), f.$("IM")],
+            ["h (m)", f.$("hK"), f.$("hL"), f.$("hM")],
+            ["x (m)", f.$("xK"), f.$("xL"), f.$("xM")],
+          ]));
+          return s;
+        },
+        steps: T(
+          ["Lambanın çalışma noktasına uzaklığı d = √(h² + x²); ışınların yüzeyin normaliyle yaptığı açı için cos θ = h / d. E = I · cos θ / d² = I · h / d³.", "d<sub>K</sub> = {rK} m, d<sub>L</sub> = {rL} m, d<sub>M</sub> = {rM} m. E<sub>K</sub> = {IK} · {hK} / {rK}³ = {eK:2} lx; E<sub>L</sub> = {IL} · {hL} / {rL}³ = {eL:2} lx; E<sub>M</sub> = {IM} · {hM} / {rM}³ = {eM:2} lx.", "Değerler büyükten küçüğe sıralanır. (Sık hatalar: eğikliği yok sayıp I / d² almak; d yerine yalnız h kullanmak.)"],
+          ["Distance from lamp to work point d = √(h² + x²); for the angle with the surface normal cos θ = h / d. E = I · cos θ / d² = I · h / d³.", "d<sub>K</sub> = {rK} m, d<sub>L</sub> = {rL} m, d<sub>M</sub> = {rM} m. E<sub>K</sub> = {IK} · {hK} / {rK}³ = {eK:2} lx; E<sub>L</sub> = {IL} · {hL} / {rL}³ = {eL:2} lx; E<sub>M</sub> = {IM} · {hM} / {rM}³ = {eM:2} lx.", "Order the values from largest to smallest. (Common mistakes: ignoring the slant and taking I / d²; using only h instead of d.)"],
+          ["Abstand Lampe–Arbeitspunkt d = √(h² + x²); für den Winkel zur Flächennormalen gilt cos θ = h / d. E = I · cos θ / d² = I · h / d³.", "d<sub>K</sub> = {rK} m, d<sub>L</sub> = {rL} m, d<sub>M</sub> = {rM} m. E<sub>K</sub> = {IK} · {hK} / {rK}³ = {eK:2} lx; E<sub>L</sub> = {IL} · {hL} / {rL}³ = {eL:2} lx; E<sub>M</sub> = {IM} · {hM} / {rM}³ = {eM:2} lx.", "Die Werte werden der Größe nach geordnet. (Häufige Fehler: die Schräglage vernachlässigen und I / d² nehmen; nur h statt d verwenden.)"]),
+      },
+      { // 3: sahne projektörleri; oyuncuların tam üstünde, farklı yükseklikte
+        vars: {
+          IK: { values: [200, 300, 400, 500, 600, 800, 900] }, IL: { values: [200, 300, 400, 500, 600, 800, 900] }, IM: { values: [200, 300, 400, 500, 600, 800, 900] },
+          hK: { values: [2, 2.5, 3, 4, 5, 6] }, hL: { values: [2, 2.5, 3, 4, 5, 6] }, hM: { values: [2, 2.5, 3, 4, 5, 6] },
+          eK: "IK / (hK * hK)", eL: "IL / (hL * hL)", eM: "IM / (hM * hM)",
+        },
+        where: ["hK != hL or hL != hM", "abs(eK - eL) > 0.5", "abs(eK - eM) > 0.5", "abs(eL - eM) > 0.5"],
+        items: { K: "IK / (hK * hK)", L: "IL / (hL * hL)", M: "IM / (hM * hM)" },
+        // yanılgılar: uzaklığın karesi yerine kendisi; yalnız ışık şiddetine bakmak
+        lures: [{ K: "IK / hK", L: "IL / hL", M: "IM / hM" }, { K: "IK", L: "IL", M: "IM" }],
+        symbol: "E",
+        text: T(
+          "Bir tiyatro sahnesinde K, L ve M oyuncularının her birinin tam üstünde noktasal bir projektör bulunuyor. Projektörlerin ışık şiddetleri sırasıyla {IK} cd, {IL} cd ve {IM} cd; oyuncuların başına olan yükseklikleri sırasıyla {hK} m, {hL} m ve {hM} m'dir. Oyuncuların başlarındaki aydınlanma şiddetleri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir? (Her oyuncuyu yalnız kendi projektörü aydınlatıyor; ışınlar baş yüzeyine dik geliyor.)",
+          "On a theatre stage a point spotlight hangs directly above each of the actors K, L and M. The luminous intensities are {IK} cd, {IL} cd and {IM} cd, and their heights above the actors' heads are {hK} m, {hL} m and {hM} m respectively. How are the illuminances E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> on the actors' heads related? (Each actor is lit only by their own spotlight; the rays fall perpendicularly.)",
+          "Auf einer Theaterbühne hängt genau über jedem der Schauspieler K, L und M ein punktförmiger Scheinwerfer. Die Lichtstärken sind {IK} cd, {IL} cd und {IM} cd, die Höhen über den Köpfen {hK} m, {hL} m und {hM} m. Wie verhalten sich die Beleuchtungsstärken E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> auf den Köpfen? (Jeder Schauspieler wird nur von seinem Scheinwerfer beleuchtet; das Licht fällt senkrecht ein.)"),
+        figure: (v, f) => {
+          const s = f.svg(310, 150), H = Math.max(v.hK, v.hL, v.hM), sc = 100 / H;
+          [["K", 60, v.hK], ["L", 155, v.hL], ["M", 250, v.hM]].forEach(([lb, x, h]) => {
+            const y = 130 - h * sc;
+            s.add(f.circle(x, y, 7, "lamp"), f.dashed(x, y + 7, x, 122), f.circle(x, 126, 5, "obj"), f.text(x, 146, lb, { cls: "b" }), f.text(x + 12, (y + 122) / 2, f.$("h" + lb) + " m", { a: "start", size: 11, cls: "mut" }));
+          });
+          s.add(f.line(20, 131, 290, 131));
+          return s;
+        },
+        steps: T(
+          ["Işınlar dik geldiği için E = I / d²; burada d projektörün yüksekliğidir.", "E<sub>K</sub> = {IK} / {hK}² = {eK:2} lx; E<sub>L</sub> = {IL} / {hL}² = {eL:2} lx; E<sub>M</sub> = {IM} / {hM}² = {eM:2} lx.", "Değerler büyükten küçüğe sıralanır. (Sık hatalar: d² yerine d kullanmak; yalnız ışık şiddetine bakmak.)"],
+          ["The rays fall perpendicularly, so E = I / d², with d the height of the spotlight.", "E<sub>K</sub> = {IK} / {hK}² = {eK:2} lx; E<sub>L</sub> = {IL} / {hL}² = {eL:2} lx; E<sub>M</sub> = {IM} / {hM}² = {eM:2} lx.", "Order the values from largest to smallest. (Common mistakes: using d instead of d²; looking only at the luminous intensity.)"],
+          ["Das Licht fällt senkrecht ein, also E = I / d², wobei d die Höhe des Scheinwerfers ist.", "E<sub>K</sub> = {IK} / {hK}² = {eK:2} lx; E<sub>L</sub> = {IL} / {hL}² = {eL:2} lx; E<sub>M</sub> = {IM} / {hM}² = {eM:2} lx.", "Die Werte werden der Größe nach geordnet. (Häufige Fehler: d statt d² verwenden; nur die Lichtstärke betrachten.)"]),
+      },
+      { // 4: güneş panelleri; yüzey alanı ve ışınların geliş açısı
+        vars: {
+          AK: { values: [1, 1.2, 1.5, 2, 2.4, 3] }, AL: { values: [1, 1.2, 1.5, 2, 2.4, 3] }, AM: { values: [1, 1.2, 1.5, 2, 2.4, 3] },
+          aK: { values: [0, 37, 53, 60] }, aL: { values: [0, 37, 53, 60] }, aM: { values: [0, 37, 53, 60] },
+          cK: "if(aK == 0, 1, if(aK == 37, 0.8, if(aK == 53, 0.6, 0.5)))", cL: "if(aL == 0, 1, if(aL == 37, 0.8, if(aL == 53, 0.6, 0.5)))", cM: "if(aM == 0, 1, if(aM == 37, 0.8, if(aM == 53, 0.6, 0.5)))",
+          sK: "if(aK == 0, 0, if(aK == 37, 0.6, if(aK == 53, 0.8, 0.87)))", sL: "if(aL == 0, 0, if(aL == 37, 0.6, if(aL == 53, 0.8, 0.87)))", sM: "if(aM == 0, 0, if(aM == 37, 0.6, if(aM == 53, 0.8, 0.87)))",
+          pK: "AK * cK", pL: "AL * cL", pM: "AM * cM",
+        },
+        where: ["aK != aL or aL != aM", "abs(pK - pL) > 0.05", "abs(pK - pM) > 0.05", "abs(pL - pM) > 0.05"],
+        items: { K: "AK * cK", L: "AL * cL", M: "AM * cM" },
+        // yanılgılar: açıyı yok sayıp yalnız alana bakmak; açıyı panel yüzeyinden ölçmek (cos yerine sin)
+        lures: [{ K: "AK", L: "AL", M: "AM" }, { K: "AK * sK", L: "AL * sL", M: "AM * sM" }],
+        symbol: "P",
+        text: T(
+          "Bir çatıda K, L ve M güneş panelleri farklı eğimlerle duruyor. Tabloda panellerin yüzey alanları A ve Güneş ışınlarının panel yüzeyinin normaliyle yaptığı açı θ verilmiştir. Güneş ışınlarının bu çatıdaki şiddeti her panel için aynıdır. Panellerin birim zamanda aldığı ışık enerjileri P<sub>K</sub>, P<sub>L</sub> ve P<sub>M</sub> arasındaki ilişki nedir? (cos 37° = 0,8; cos 53° = 0,6; cos 60° = 0,5)",
+          "Solar panels K, L and M stand on a roof at different tilts. The table gives each panel's surface area A and the angle θ between the sun's rays and the normal to the panel surface. The intensity of sunlight is the same for every panel. How are the light powers P<sub>K</sub>, P<sub>L</sub> and P<sub>M</sub> received by the panels related? (cos 37° = 0.8; cos 53° = 0.6; cos 60° = 0.5)",
+          "Auf einem Dach stehen die Solarmodule K, L und M mit unterschiedlicher Neigung. Die Tabelle gibt die Fläche A jedes Moduls und den Winkel θ zwischen den Sonnenstrahlen und der Flächennormalen an. Die Intensität des Sonnenlichts ist für alle Module gleich. Wie verhalten sich die empfangenen Lichtleistungen P<sub>K</sub>, P<sub>L</sub> und P<sub>M</sub>? (cos 37° = 0,8; cos 53° = 0,6; cos 60° = 0,5)"),
+        figure: (v, f) => {
+          const s = f.svg(310, 95);
+          s.add(f.table(10, 8, [100, 62, 62, 62], 26, [
+            ["Panel", "K", "L", "M"],
+            ["A (m²)", f.$("AK"), f.$("AL"), f.$("AM")],
+            ["θ", f.$("aK") + "°", f.$("aL") + "°", f.$("aM") + "°"],
+          ]));
+          return s;
+        },
+        steps: T(
+          ["Eğik gelen ışınlarda yüzeyin dik kesiti küçülür: aydınlanma E = E<sub>0</sub> · cos θ, panele gelen güç P = E<sub>0</sub> · A · cos θ. E<sub>0</sub> ortak olduğundan A · cos θ karşılaştırılır.", "K: {AK} · {cK} = {pK:2}; L: {AL} · {cL} = {pL:2}; M: {AM} · {cM} = {pM:2}.", "Değerler büyükten küçüğe sıralanır. (Sık hatalar: yalnız alana bakmak; açıyı yüzeyden ölçüp cos yerine sin kullanmak.)"],
+          ["Slanting rays meet a smaller effective cross-section: illuminance E = E<sub>0</sub> · cos θ and the power on a panel P = E<sub>0</sub> · A · cos θ. E<sub>0</sub> is common, so compare A · cos θ.", "K: {AK} · {cK} = {pK:2}; L: {AL} · {cL} = {pL:2}; M: {AM} · {cM} = {pM:2}.", "Order the values from largest to smallest. (Common mistakes: looking only at the area; measuring the angle from the surface and using sin instead of cos.)"],
+          ["Schräg einfallende Strahlen treffen auf einen kleineren wirksamen Querschnitt: E = E<sub>0</sub> · cos θ, Leistung auf ein Modul P = E<sub>0</sub> · A · cos θ. E<sub>0</sub> ist gemeinsam, also wird A · cos θ verglichen.", "K: {AK} · {cK} = {pK:2}; L: {AL} · {cL} = {pL:2}; M: {AM} · {cM} = {pM:2}.", "Die Werte werden der Größe nach geordnet. (Häufige Fehler: nur die Fläche betrachten; den Winkel von der Fläche aus messen und sin statt cos verwenden.)"]),
+      },
+      { // 5: fotometre; her lamba aynı referans lambayla karşılaştırılıyor
+        vars: {
+          dK: { values: [20, 30, 40, 50, 60, 80] }, dL: { values: [20, 30, 40, 50, 60, 80] }, dM: { values: [20, 30, 40, 50, 60, 80] },
+          rK: { values: [20, 25, 40, 50] }, rL: { values: [20, 25, 40, 50] }, rM: { values: [20, 25, 40, 50] },
+          qK: "dK * dK / (rK * rK)", qL: "dL * dL / (rL * rL)", qM: "dM * dM / (rM * rM)",
+        },
+        where: ["abs(qK - qL) > 0.01", "abs(qK - qM) > 0.01", "abs(qL - qM) > 0.01"],
+        items: { K: "dK * dK / (rK * rK)", L: "dL * dL / (rL * rL)", M: "dM * dM / (rM * rM)" },
+        // yanılgılar: yalnız lambanın uzaklığına bakmak; oran yerine farkı kullanmak
+        lures: [{ K: "dK", L: "dL", M: "dM" }, { K: "dK - rK", L: "dL - rL", M: "dM - rM" }],
+        symbol: "I",
+        text: T(
+          "Bir fotometre deneyinde K, L ve M lambaları sırayla, ışık şiddeti sabit olan bir referans lambayla karşılaştırılıyor. Her ölçümde iki lamba arasındaki ekran, iki yüzü eşit aydınlanana kadar kaydırılıyor. Tabloda, eşitlik sağlandığında ekranın incelenen lambaya uzaklığı d ve referans lambaya uzaklığı r verilmiştir. Lambaların ışık şiddetleri I<sub>K</sub>, I<sub>L</sub> ve I<sub>M</sub> arasındaki ilişki nedir?",
+          "In a photometer experiment the lamps K, L and M are compared one after another with a reference lamp of constant intensity. Each time, a screen between the two lamps is moved until both faces are equally lit. The table gives, at balance, the distance d of the screen from the lamp under test and its distance r from the reference lamp. How are the luminous intensities I<sub>K</sub>, I<sub>L</sub> and I<sub>M</sub> related?",
+          "Bei einem Photometerversuch werden die Lampen K, L und M nacheinander mit einer Referenzlampe konstanter Lichtstärke verglichen. Jedes Mal wird ein Schirm zwischen beiden Lampen verschoben, bis beide Seiten gleich hell sind. Die Tabelle gibt beim Abgleich den Abstand d des Schirms von der untersuchten Lampe und den Abstand r von der Referenzlampe an. Wie verhalten sich die Lichtstärken I<sub>K</sub>, I<sub>L</sub> und I<sub>M</sub>?"),
+        figure: (v, f) => {
+          const s = f.svg(310, 95);
+          s.add(f.table(10, 8, [100, 62, 62, 62], 26, [
+            [f.t({ tr: "Lamba", en: "Lamp", de: "Lampe" }), "K", "L", "M"],
+            ["d (cm)", f.$("dK"), f.$("dL"), f.$("dM")],
+            ["r (cm)", f.$("rK"), f.$("rL"), f.$("rM")],
+          ]));
+          return s;
+        },
+        steps: T(
+          ["Eşit aydınlanmada I / d² = I<sub>0</sub> / r² ⇒ I = I<sub>0</sub> · (d / r)². Referans lamba ortak olduğundan (d / r)² karşılaştırılır.", "K: ({dK} / {rK})² = {qK:2}; L: ({dL} / {rL})² = {qL:2}; M: ({dM} / {rM})² = {qM:2} (I<sub>0</sub> katı olarak).", "Değerler büyükten küçüğe sıralanır. (Sık hatalar: yalnız d'ye bakmak; oran yerine d − r farkını kullanmak.)"],
+          ["At balance I / d² = I<sub>0</sub> / r² ⇒ I = I<sub>0</sub> · (d / r)². The reference lamp is common, so compare (d / r)².", "K: ({dK} / {rK})² = {qK:2}; L: ({dL} / {rL})² = {qL:2}; M: ({dM} / {rM})² = {qM:2} (in units of I<sub>0</sub>).", "Order the values from largest to smallest. (Common mistakes: looking only at d; using the difference d − r instead of the ratio.)"],
+          ["Beim Abgleich gilt I / d² = I<sub>0</sub> / r² ⇒ I = I<sub>0</sub> · (d / r)². Die Referenzlampe ist gemeinsam, also wird (d / r)² verglichen.", "K: ({dK} / {rK})² = {qK:2}; L: ({dL} / {rL})² = {qL:2}; M: ({dM} / {rM})² = {qM:2} (in Einheiten von I<sub>0</sub>).", "Die Werte werden der Größe nach geordnet. (Häufige Fehler: nur d betrachten; die Differenz d − r statt des Verhältnisses verwenden.)"]),
+      },
+    ],
+
   });
 
   // ---------- 5) Yazılı: çukur makyaj aynası (MEB yazılı biçimi, kısmi puanlı, FİZ.11.3.4) ----------
@@ -256,6 +623,220 @@
         ],
       },
     ],
+    // Kurgular (yazılı): küresel aynalar; araç yan aynası (tümsek), güneş ocağı (çukur), parlak kaşığın iki yüzü, mum–perde deneyi.
+    // Her kurguda 1., 2. ve 4. maddeler sayısaldır (tools/dogruluk.js SOLVERS bu maddeleri yeniden hesaplar).
+    scenarios: [
+      {}, // 1: makyaj aynası (ana şablon)
+      { // 2: aracın yan aynası (tümsek ayna)
+        vars: {
+          f: { values: [0.5, 0.8, 1, 1.2, 1.5, 2] }, u: { values: [2, 3, 4, 5, 6, 8, 10, 12, 15, 20] },
+          v: "u * f / (u + f)", M: "f / (u + f)", N: { values: [5, 8, 10, 16, 20, 25] }, u2: "f * (N - 1)",
+        },
+        where: ["u > 2 * f", "abs(v * 100 - round(v * 100)) < 0.000001", "M >= 0.02", "abs(M * 1000 - round(M * 1000)) < 0.000001", "u2 != u"],
+        text: T(
+          "Bir otomobilin yan aynası, odak uzaklığının büyüklüğü {f} m olan bir tümsek aynadır. Arkadaki bir araç aynanın asal ekseni üzerinde, aynadan {u} m uzaktadır. Buna göre aşağıdaki soruları cevaplayınız. (Araç, asal eksene dik küçük bir cisim gibi düşünülebilir.)",
+          "The side mirror of a car is a convex mirror whose focal length has magnitude {f} m. A vehicle behind is on the mirror's principal axis, {u} m from the mirror. Answer the following questions. (Treat the vehicle as a small object perpendicular to the principal axis.)",
+          "Der Seitenspiegel eines Autos ist ein Wölbspiegel mit einer Brennweite vom Betrag {f} m. Ein Fahrzeug dahinter befindet sich auf der optischen Achse, {u} m vom Spiegel entfernt. Beantworte die folgenden Fragen. (Das Fahrzeug kann als kleiner Gegenstand senkrecht zur optischen Achse betrachtet werden.)"),
+        figure: undefined,
+        parts: [
+          {
+            kind: "number", points: 3, unit: "m", answer: "v", decimals: 2,
+            text: T("Aracın görüntüsü aynadan kaç m uzakta oluşur?", "How far from the mirror, in m, is the image of the vehicle formed?", "Wie weit vom Spiegel (in m) entsteht das Bild des Fahrzeugs?"),
+            partial: [{ points: 1, text: T("Tümsek aynada odak uzaklığını negatif alarak ayna denklemini kurar (1/f = 1/u + 1/v, f = −{f} m).", "Sets up the mirror equation with a negative focal length for the convex mirror (1/f = 1/u + 1/v, f = −{f} m).", "Stellt die Spiegelgleichung mit negativer Brennweite für den Wölbspiegel auf (1/f = 1/g + 1/b, f = −{f} m).") }],
+            solution: T("1/v = 1/f − 1/u = −1/{f} − 1/{u} → v = −{u} · {f} / ({u} + {f}) = −{v:2} m. Görüntü aynanın arkasında (sanal), {v:2} m uzaktadır.", "1/v = 1/f − 1/u = −1/{f} − 1/{u} → v = −{u} · {f} / ({u} + {f}) = −{v:2} m. The image is behind the mirror (virtual), {v:2} m away.", "1/b = 1/f − 1/g = −1/{f} − 1/{u} → b = −{u} · {f} / ({u} + {f}) = −{v:2} m. Das Bild liegt hinter dem Spiegel (virtuell), {v:2} m entfernt."),
+          },
+          {
+            kind: "number", points: 2, unit: "", answer: "M", decimals: 3, partial: undefined,
+            text: T("Görüntünün boyu, aracın boyunun kaç katıdır?", "How many times the height of the vehicle is the height of the image?", "Das Wievielfache der Fahrzeughöhe ist die Bildhöhe?"),
+            solution: T("Büyütme = |v| / u = {v:2} / {u} = {M:3} (görüntü düz ve küçüktür).", "Magnification = |v| / u = {v:2} / {u} = {M:3} (the image is upright and smaller).", "Vergrößerung = |b| / g = {v:2} / {u} = {M:3} (das Bild ist aufrecht und kleiner)."),
+          },
+          {
+            kind: "select", points: 2, options: undefined,
+            text: T("Arkadaki araç aynaya yaklaştıkça aynadaki görüntüsünün boyu nasıl değişir?", "As the vehicle behind comes closer to the mirror, how does the height of its image change?", "Wie ändert sich die Bildhöhe, wenn sich das Fahrzeug dem Spiegel nähert?"),
+            change: { before: "f / (u + f)", after: "f / (u / 2 + f)" },
+            solution: T("Büyütme f / (u + f): u küçülünce payda küçülür, büyütme artar → artar. Görüntü yine düz ve cisimden küçük kalır.", "Magnification f / (u + f): as u decreases the denominator shrinks and the magnification grows → increases. The image stays upright and smaller than the object.", "Vergrößerung f / (g + f): Wird g kleiner, wird der Nenner kleiner und die Vergrößerung größer → nimmt zu. Das Bild bleibt aufrecht und kleiner als der Gegenstand."),
+          },
+          {
+            kind: "number", points: 3, unit: "m", answer: "u2", decimals: 1,
+            text: T("Başka bir anda sürücü, arkadaki aracın görüntüsünün boyunun, aracın gerçek boyunun 1/{N} katı olduğunu görüyor. Araç bu anda aynadan kaç m uzaktadır?", "At another moment the driver sees that the image of the vehicle behind is 1/{N} of its real height. How far from the mirror, in m, is the vehicle at that moment?", "Zu einem anderen Zeitpunkt ist das Bild des Fahrzeugs 1/{N} so hoch wie das Fahrzeug selbst. Wie weit (in m) ist das Fahrzeug dann vom Spiegel entfernt?"),
+            partial: [{ points: 1, text: T("Büyütme için f / (u + f) = 1/{N} eşitliğini kurar.", "Writes f / (u + f) = 1/{N} for the magnification.", "Setzt für die Vergrößerung f / (g + f) = 1/{N} an.") }],
+            solution: T("{f} / (u + {f}) = 1/{N} → u + {f} = {N} · {f} → u = {f} · ({N} − 1) = {u2:1} m.", "{f} / (u + {f}) = 1/{N} → u + {f} = {N} · {f} → u = {f} · ({N} − 1) = {u2:1} m.", "{f} / (g + {f}) = 1/{N} → g + {f} = {N} · {f} → g = {f} · ({N} − 1) = {u2:1} m."),
+          },
+          {
+            kind: "text",
+            text: T("Araçlarda yan ayna olarak neden tümsek ayna kullanıldığını ve aynadaki “Cisimler göründüğünden daha yakındır.” uyarısının nedenini açıklayınız.", "Explain why convex mirrors are used as side mirrors and why such mirrors carry the warning “Objects are closer than they appear.”", "Erkläre, warum als Seitenspiegel Wölbspiegel verwendet werden und warum sie den Hinweis „Gegenstände sind näher, als sie erscheinen.“ tragen."),
+            model: T(
+              "Tümsek aynada görüntü her zaman sanal, düz ve küçüktür; ayna geniş bir alanı küçülterek gösterdiği için sürücü arkadaki geniş bölgeyi tek bakışta görür (görüş alanı geniştir). Görüntü küçük olduğundan araçlar olduklarından uzakta sanılır; bu yüzden aynada cisimlerin göründüğünden daha yakın olduğu uyarısı yazılır.",
+              "A convex mirror always gives a virtual, upright, smaller image; because it shows a wide area in reduced size, the driver sees a large region behind at a glance (wide field of view). Since the images are small, vehicles seem farther away than they are, hence the warning that objects are closer than they appear.",
+              "Ein Wölbspiegel liefert stets ein virtuelles, aufrechtes, verkleinertes Bild; da er einen großen Bereich verkleinert zeigt, überblickt der Fahrer ein weites Feld (großes Sichtfeld). Weil die Bilder klein sind, wirken Fahrzeuge weiter entfernt, als sie sind; daher der Hinweis, dass Gegenstände näher sind, als sie erscheinen."),
+            rubric: [
+              { points: 2, text: T("Görüntünün sanal, düz ve küçük olduğunu ve görüş alanının geniş olduğunu belirtir.", "States that the image is virtual, upright and smaller and that the field of view is wide.", "Gibt an, dass das Bild virtuell, aufrecht und verkleinert ist und das Sichtfeld groß ist.") },
+              { points: 2, text: T("Küçük görüntü yüzünden uzaklığın olduğundan fazla algılandığını açıklar.", "Explains that the small image makes distances seem larger than they are.", "Erklärt, dass das kleine Bild Entfernungen größer erscheinen lässt.") },
+            ],
+          },
+        ],
+      },
+      { // 3: güneş ocağı (çukur ayna)
+        vars: {
+          R: { values: [80, 100, 120, 150, 160, 200] }, f: "R / 2", D: "0.01 * f",
+          k: { values: [2, 3, 4, 5] }, u: "f * k / (k - 1)", v: "f * k",
+        },
+        where: ["abs(u * 10 - round(u * 10)) < 0.000001"],
+        text: T(
+          "Bir güneş ocağında, eğrilik yarıçapı {R} cm olan çukur bir ayna kullanılıyor. Aynanın asal ekseni Güneş'e doğru çevrilmiştir. Buna göre aşağıdaki soruları cevaplayınız. (Güneş'in açısal çapı yaklaşık 0,01 rad alınacak.)",
+          "A solar cooker uses a concave mirror with a radius of curvature of {R} cm. The principal axis of the mirror points at the Sun. Answer the following questions. (Take the angular diameter of the Sun as about 0.01 rad.)",
+          "Ein Solarkocher verwendet einen Hohlspiegel mit dem Krümmungsradius {R} cm. Die optische Achse zeigt zur Sonne. Beantworte die folgenden Fragen. (Der Winkeldurchmesser der Sonne beträgt etwa 0,01 rad.)"),
+        figure: undefined,
+        parts: [
+          {
+            kind: "number", points: 3, unit: "cm", answer: "f", decimals: 0,
+            text: T("Tencerenin tabanı aynadan kaç cm uzağa konmalıdır?", "How far from the mirror, in cm, should the bottom of the pot be placed?", "Wie weit vom Spiegel (in cm) sollte der Topfboden stehen?"),
+            partial: [{ points: 1, text: T("Güneş ışınlarının asal eksene paralel geldiğini ve odakta toplandığını yazar.", "Writes that sunlight arrives parallel to the principal axis and is focused at the focal point.", "Schreibt, dass das Sonnenlicht parallel zur Achse einfällt und im Brennpunkt gesammelt wird.") }],
+            solution: T("Güneş çok uzakta olduğundan ışınları paraleldir ve odakta toplanır: f = R / 2 = {R} / 2 = {f} cm.", "The Sun is very far away, so its rays are parallel and meet at the focus: f = R / 2 = {R} / 2 = {f} cm.", "Die Sonne ist sehr weit entfernt; ihre Strahlen sind parallel und treffen sich im Brennpunkt: f = R / 2 = {R} / 2 = {f} cm."),
+          },
+          {
+            kind: "number", points: 2, unit: "cm", answer: "D", decimals: 2, partial: undefined,
+            text: T("Güneş'in aynadaki görüntüsünün çapı kaç cm olur?", "What is the diameter, in cm, of the Sun's image formed by the mirror?", "Wie groß ist der Durchmesser des Sonnenbildes in cm?"),
+            solution: T("Görüntü odak düzleminde oluşur; çapı ≈ açısal çap × odak uzaklığı = 0,01 · {f} = {D:2} cm.", "The image forms in the focal plane; its diameter ≈ angular diameter × focal length = 0.01 · {f} = {D:2} cm.", "Das Bild entsteht in der Brennebene; Durchmesser ≈ Winkeldurchmesser × Brennweite = 0,01 · {f} = {D:2} cm."),
+          },
+          {
+            kind: "select", points: 2, options: undefined,
+            text: T("Aynı ağız genişliğinde ama eğrilik yarıçapı daha büyük bir ayna kullanılırsa Güneş'in görüntüsünün çapı nasıl değişir?", "If a mirror of the same aperture but a larger radius of curvature is used, how does the diameter of the Sun's image change?", "Wie ändert sich der Durchmesser des Sonnenbildes, wenn ein Spiegel gleicher Öffnung, aber mit größerem Krümmungsradius verwendet wird?"),
+            change: { before: "0.01 * R / 2", after: "0.01 * R" },
+            solution: T("Görüntünün çapı f ile orantılıdır; R büyüyünce f = R / 2 de büyür → artar. (Aynı enerji daha geniş bir lekeye yayılır.)", "The image diameter is proportional to f; a larger R gives a larger f = R / 2 → increases. (The same energy spreads over a larger spot.)", "Der Bilddurchmesser ist proportional zu f; ein größeres R ergibt ein größeres f = R / 2 → nimmt zu. (Dieselbe Energie verteilt sich auf einen größeren Fleck.)"),
+          },
+          {
+            kind: "number", points: 3, unit: "cm", answer: "v", decimals: 1,
+            text: T("Ocak kullanılmıyorken aynanın asal ekseni üzerine, aynadan {u} cm uzağa küçük bir mum konuyor. Mumun görüntüsü aynadan kaç cm uzakta oluşur?", "When the cooker is not in use, a small candle is placed on the principal axis {u} cm from the mirror. How far from the mirror, in cm, is the image of the candle formed?", "Wenn der Kocher nicht benutzt wird, stellt man eine kleine Kerze {u} cm vor den Spiegel auf die optische Achse. Wie weit vom Spiegel (in cm) entsteht das Bild der Kerze?"),
+            partial: [{ points: 1, text: T("Ayna denklemini 1/f = 1/u + 1/v biçiminde kurar.", "Sets up the mirror equation 1/f = 1/u + 1/v.", "Stellt die Spiegelgleichung 1/f = 1/g + 1/b auf.") }],
+            solution: T("1/v = 1/{f} − 1/{u} → v = {u} · {f} / ({u} − {f}) = {v:1} cm (gerçek görüntü, aynanın önünde).", "1/v = 1/{f} − 1/{u} → v = {u} · {f} / ({u} − {f}) = {v:1} cm (real image, in front of the mirror).", "1/b = 1/{f} − 1/{u} → b = {u} · {f} / ({u} − {f}) = {v:1} cm (reelles Bild vor dem Spiegel)."),
+          },
+          {
+            kind: "text",
+            text: T("Güneş ocağında tencerenin odak noktasına konmasının nedenini ve tencere odaktan uzaklaştırılırsa ne olacağını açıklayınız.", "Explain why the pot of a solar cooker is placed at the focal point and what happens if it is moved away from the focus.", "Erkläre, warum der Topf eines Solarkochers im Brennpunkt steht und was geschieht, wenn er vom Brennpunkt entfernt wird."),
+            model: T(
+              "Güneş ışınları asal eksene paralel gelir ve çukur aynadan yansıdıktan sonra odak noktasında toplanır. Aynanın topladığı enerji odakta küçük bir alana düştüğü için orada sıcaklık çok yükselir. Tencere odaktan uzaklaşırsa ışınlar daha geniş bir alana dağılır, birim alana düşen enerji azalır ve tencere daha yavaş ısınır.",
+              "Sunlight arrives parallel to the principal axis and, after reflection from the concave mirror, meets at the focal point. The energy collected by the mirror falls on a small area there, so the temperature rises strongly. If the pot is moved away from the focus, the rays spread over a larger area, the energy per unit area drops and the pot heats more slowly.",
+              "Sonnenlicht fällt parallel zur Achse ein und trifft sich nach der Reflexion am Hohlspiegel im Brennpunkt. Die gesammelte Energie fällt dort auf eine kleine Fläche, sodass die Temperatur stark steigt. Steht der Topf außerhalb des Brennpunkts, verteilen sich die Strahlen auf eine größere Fläche, die Energie pro Fläche sinkt und der Topf erwärmt sich langsamer."),
+            rubric: [
+              { points: 2, text: T("Paralel ışınların odakta toplandığını belirtir.", "States that parallel rays are focused at the focal point.", "Gibt an, dass parallele Strahlen im Brennpunkt gesammelt werden.") },
+              { points: 2, text: T("Odaktan uzakta enerjinin daha geniş alana yayılıp birim alana düşen enerjinin azaldığını açıklar.", "Explains that away from the focus the energy spreads over a larger area and the energy per unit area falls.", "Erklärt, dass sich die Energie außerhalb des Brennpunkts auf eine größere Fläche verteilt und pro Fläche abnimmt.") },
+            ],
+          },
+        ],
+      },
+      { // 4: parlak kaşığın iç (çukur) ve dış (tümsek) yüzü
+        vars: {
+          ad: { type: "name" },
+          f: { values: [1.5, 2, 2.5, 3] }, u: { values: [10, 12, 15, 18, 20, 24, 25, 30] },
+          vi: "u * f / (u - f)", vo: "u * f / (u + f)", Mi: "f / (u - f)",
+        },
+        where: [],
+        text: T(
+          "{ad}, parlak bir çorba kaşığına bakıyor. Kaşığın iç yüzü odak uzaklığı {f} cm olan bir çukur ayna, dış yüzü odak uzaklığının büyüklüğü {f} cm olan bir tümsek ayna gibi davranıyor. {ad} yüzünü kaşığın asal ekseni üzerinde, kaşıktan {u} cm uzakta tutuyor. Buna göre aşağıdaki soruları cevaplayınız. (Yüz, asal eksene dik küçük bir cisim gibi düşünülebilir.)",
+          "{ad} looks into a shiny soup spoon. Its inner face acts as a concave mirror of focal length {f} cm, its outer face as a convex mirror whose focal length has magnitude {f} cm. {ad} holds their face on the spoon's principal axis, {u} cm from the spoon. Answer the following questions. (The face can be treated as a small object perpendicular to the principal axis.)",
+          "{ad} schaut in einen glänzenden Suppenlöffel. Die Innenseite wirkt wie ein Hohlspiegel mit der Brennweite {f} cm, die Außenseite wie ein Wölbspiegel mit einer Brennweite vom Betrag {f} cm. {ad} hält das Gesicht auf der optischen Achse {u} cm vor den Löffel. Beantworte die folgenden Fragen. (Das Gesicht gilt als kleiner Gegenstand senkrecht zur Achse.)"),
+        figure: undefined,
+        parts: [
+          {
+            kind: "number", points: 3, unit: "cm", answer: "vi", decimals: 2,
+            text: T("Kaşığın iç yüzüne bakıldığında yüzün görüntüsü kaşıktan kaç cm uzakta oluşur?", "Looking at the inner face, how far from the spoon, in cm, is the image of the face formed?", "Wie weit vom Löffel (in cm) entsteht das Bild des Gesichts, wenn man in die Innenseite schaut?"),
+            partial: [{ points: 1, text: T("Çukur ayna için ayna denklemini doğru kurar.", "Sets up the mirror equation correctly for the concave face.", "Stellt die Spiegelgleichung für die Innenseite richtig auf.") }],
+            solution: T("1/v = 1/{f} − 1/{u} → v = {u} · {f} / ({u} − {f}) = {vi:2} cm. v &gt; 0: görüntü kaşığın önünde, gerçek ve terstir.", "1/v = 1/{f} − 1/{u} → v = {u} · {f} / ({u} − {f}) = {vi:2} cm. v &gt; 0: the image is in front of the spoon, real and inverted.", "1/b = 1/{f} − 1/{u} → b = {u} · {f} / ({u} − {f}) = {vi:2} cm. b &gt; 0: Das Bild liegt vor dem Löffel, reell und umgekehrt."),
+          },
+          {
+            kind: "number", points: 2, unit: "cm", answer: "vo", decimals: 2, partial: undefined,
+            text: T("Kaşığın dış yüzüne bakıldığında yüzün görüntüsü kaşıktan kaç cm uzakta oluşur?", "Looking at the outer face, how far from the spoon, in cm, is the image of the face formed?", "Wie weit vom Löffel (in cm) entsteht das Bild des Gesichts, wenn man auf die Außenseite schaut?"),
+            solution: T("Tümsek ayna: f = −{f} cm. 1/v = −1/{f} − 1/{u} → |v| = {u} · {f} / ({u} + {f}) = {vo:2} cm; görüntü kaşığın arkasında, sanal ve düzdür.", "Convex mirror: f = −{f} cm. 1/v = −1/{f} − 1/{u} → |v| = {u} · {f} / ({u} + {f}) = {vo:2} cm; the image is behind the spoon, virtual and upright.", "Wölbspiegel: f = −{f} cm. 1/b = −1/{f} − 1/{u} → |b| = {u} · {f} / ({u} + {f}) = {vo:2} cm; das Bild liegt hinter dem Löffel, virtuell und aufrecht."),
+          },
+          {
+            kind: "select", points: 2, change: undefined,
+            text: T("Yüzün görüntüsü kaşığın hangi yüzünde düz (baş yukarıda) görünür?", "On which face of the spoon does the image of the face appear upright?", "Auf welcher Seite des Löffels erscheint das Bild des Gesichts aufrecht?"),
+            options: [
+              T("Yalnız dış (tümsek) yüzde", "Only on the outer (convex) face", "Nur auf der Außenseite (gewölbt)"),
+              T("Yalnız iç (çukur) yüzde", "Only on the inner (concave) face", "Nur auf der Innenseite (hohl)"),
+              T("Her iki yüzde de", "On both faces", "Auf beiden Seiten"),
+            ],
+            answer: "1",
+            solution: T("İç yüzde yüz odak dışında ({u} cm &gt; {f} cm) olduğu için görüntü gerçek ve terstir; dış yüzde (tümsek) görüntü her zaman sanal ve düzdür. Cevap: yalnız dış yüzde.", "On the inner face the face is beyond the focus ({u} cm &gt; {f} cm), so the image is real and inverted; on the outer (convex) face the image is always virtual and upright. Answer: only on the outer face.", "Auf der Innenseite liegt das Gesicht außerhalb der Brennweite ({u} cm &gt; {f} cm): Das Bild ist reell und umgekehrt; auf der Außenseite ist es stets virtuell und aufrecht. Antwort: nur auf der Außenseite."),
+          },
+          {
+            kind: "number", points: 3, unit: "", answer: "Mi", decimals: 3,
+            text: T("İç yüzdeki görüntünün boyu, yüzün boyunun kaç katıdır?", "How many times the height of the face is the height of the image on the inner face?", "Das Wievielfache der Gesichtshöhe ist das Bild auf der Innenseite?"),
+            partial: [{ points: 1, text: T("Büyütmeyi |v| / u olarak yazar.", "Writes the magnification as |v| / u.", "Schreibt die Vergrößerung als |b| / g.") }],
+            solution: T("Büyütme = v / u = {vi:2} / {u} = {Mi:3}; görüntü yüzden küçüktür.", "Magnification = v / u = {vi:2} / {u} = {Mi:3}; the image is smaller than the face.", "Vergrößerung = b / g = {vi:2} / {u} = {Mi:3}; das Bild ist kleiner als das Gesicht."),
+          },
+          {
+            kind: "text",
+            text: T("Kaşığın iç yüzündeki görüntünün ters, dış yüzündekinin düz olmasını ışınların yansımasıyla açıklayınız.", "Using the reflection of rays, explain why the image in the inner face is inverted while the one in the outer face is upright.", "Erkläre mithilfe der Strahlenreflexion, warum das Bild auf der Innenseite umgekehrt und auf der Außenseite aufrecht ist."),
+            model: T(
+              "Çukur yüzden yansıyan ışınlar toplanır; odak dışındaki yüzün her noktasından gelen ışınlar yansıdıktan sonra kesişip çaprazlanır ve kaşığın önünde gerçek, ters bir görüntü oluşturur. Tümsek yüzden yansıyan ışınlar dağılır, kesişmez; uzantıları kaşığın arkasında kesişir ve sanal, düz, küçük bir görüntü oluşur.",
+              "Rays reflected from the concave face converge; rays from each point of the face (beyond the focus) cross after reflection and form a real, inverted image in front of the spoon. Rays reflected from the convex face diverge and never meet; their extensions meet behind the spoon, giving a virtual, upright, smaller image.",
+              "An der Hohlseite reflektierte Strahlen laufen zusammen; Strahlen von jedem Punkt des Gesichts (außerhalb der Brennweite) kreuzen sich nach der Reflexion und bilden vor dem Löffel ein reelles, umgekehrtes Bild. An der gewölbten Seite reflektierte Strahlen laufen auseinander; ihre Verlängerungen schneiden sich hinter dem Löffel: ein virtuelles, aufrechtes, verkleinertes Bild."),
+            rubric: [
+              { points: 2, text: T("Çukur yüzde ışınların toplanıp kesiştiğini ve gerçek, ters görüntü oluştuğunu açıklar.", "Explains that at the concave face the rays converge and cross, giving a real, inverted image.", "Erklärt, dass die Strahlen an der Hohlseite zusammenlaufen und ein reelles, umgekehrtes Bild entsteht.") },
+              { points: 2, text: T("Tümsek yüzde ışınların dağıldığını, uzantılarının kesiştiğini ve sanal, düz görüntü oluştuğunu açıklar.", "Explains that at the convex face the rays diverge, their extensions meet and a virtual, upright image forms.", "Erklärt, dass die Strahlen an der gewölbten Seite auseinanderlaufen und ein virtuelles, aufrechtes Bild entsteht.") },
+            ],
+          },
+        ],
+      },
+      { // 5: çukur ayna, mum ve perde deneyi
+        vars: {
+          ad: { type: "name" },
+          f: { values: [8, 10, 12, 15, 20] }, k: { values: [1.25, 1.5, 2.5, 3, 4, 5] },
+          u: "f * k", v: "u * f / (u - f)", M: "f / (u - f)",
+        },
+        where: ["abs(u - round(u)) < 0.000001", "abs(v * 10 - round(v * 10)) < 0.000001", "v <= 120"],
+        text: T(
+          "{ad}, laboratuvarda odak uzaklığı {f} cm olan bir çukur aynanın asal ekseni üzerine, aynadan {u} cm uzağa küçük bir mum koyuyor ve aynanın önündeki bir perdeyi, mumun net görüntüsünü elde edene kadar kaydırıyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "In the lab {ad} places a small candle on the principal axis of a concave mirror of focal length {f} cm, {u} cm from the mirror, and moves a screen in front of the mirror until a sharp image of the candle appears. Answer the following questions.",
+          "Im Labor stellt {ad} eine kleine Kerze {u} cm vor einen Hohlspiegel mit der Brennweite {f} cm auf die optische Achse und verschiebt einen Schirm vor dem Spiegel, bis ein scharfes Bild der Kerze entsteht. Beantworte die folgenden Fragen."),
+        figure: undefined,
+        parts: [
+          {
+            kind: "number", points: 3, unit: "cm", answer: "v", decimals: 1,
+            text: T("Perde aynadan kaç cm uzakta olmalıdır?", "How far from the mirror, in cm, must the screen be?", "Wie weit vom Spiegel (in cm) muss der Schirm stehen?"),
+            partial: [{ points: 1, text: T("Ayna denklemini 1/f = 1/u + 1/v biçiminde doğru kurar.", "Sets up the mirror equation 1/f = 1/u + 1/v correctly.", "Stellt die Spiegelgleichung 1/f = 1/g + 1/b richtig auf.") }],
+            solution: T("1/v = 1/{f} − 1/{u} → v = {u} · {f} / ({u} − {f}) = {v:1} cm.", "1/v = 1/{f} − 1/{u} → v = {u} · {f} / ({u} − {f}) = {v:1} cm.", "1/b = 1/{f} − 1/{u} → b = {u} · {f} / ({u} − {f}) = {v:1} cm."),
+          },
+          {
+            kind: "number", points: 2, unit: "", answer: "M", decimals: 2, partial: undefined,
+            text: T("Perdedeki görüntünün boyu, mumun boyunun kaç katıdır?", "How many times the height of the candle is the height of the image on the screen?", "Das Wievielfache der Kerzenhöhe ist das Bild auf dem Schirm?"),
+            solution: T("Büyütme = v / u = {v:1} / {u} = {M:2} (gerçek görüntü terstir).", "Magnification = v / u = {v:1} / {u} = {M:2} (the real image is inverted).", "Vergrößerung = b / g = {v:1} / {u} = {M:2} (das reelle Bild ist umgekehrt)."),
+          },
+          {
+            kind: "select", points: 2, change: undefined,
+            text: T("Mum aynaya biraz yaklaştırılırsa (odak noktasının dışında kalarak) net görüntü için perde ne yapılmalıdır?", "If the candle is moved a little closer to the mirror (staying outside the focal point), what must be done with the screen for a sharp image?", "Wird die Kerze etwas näher an den Spiegel gerückt (außerhalb des Brennpunkts), was muss mit dem Schirm für ein scharfes Bild geschehen?"),
+            options: [
+              T("Aynadan uzaklaştırılmalıdır", "It must be moved away from the mirror", "Er muss vom Spiegel weggerückt werden"),
+              T("Aynaya yaklaştırılmalıdır", "It must be moved closer to the mirror", "Er muss näher an den Spiegel gerückt werden"),
+              T("Yerinde kalmalıdır", "It must stay where it is", "Er muss an seinem Platz bleiben"),
+            ],
+            answer: "1",
+            solution: T("1/v = 1/f − 1/u: u küçülünce 1/u büyür, 1/v küçülür, v büyür. Perde aynadan uzaklaştırılmalıdır (görüntü de büyür).", "1/v = 1/f − 1/u: as u decreases 1/u grows, 1/v shrinks and v grows. The screen must be moved away from the mirror (the image also grows).", "1/b = 1/f − 1/g: Wird g kleiner, wächst 1/g, 1/b sinkt, b wächst. Der Schirm muss vom Spiegel weggerückt werden (das Bild wird größer)."),
+          },
+          {
+            kind: "number", points: 3, unit: "cm", answer: "2 * f", decimals: 0,
+            text: T("Perdedeki görüntünün mumla aynı boyda olması için mum aynadan kaç cm uzağa konmalıdır?", "How far from the mirror, in cm, must the candle be placed for the image on the screen to be the same height as the candle?", "In welchem Abstand vom Spiegel (in cm) muss die Kerze stehen, damit das Bild auf dem Schirm genauso hoch ist wie die Kerze?"),
+            partial: [{ points: 1, text: T("Eşit boy için u = v olması gerektiğini yazar.", "Writes that equal height requires u = v.", "Schreibt, dass gleiche Größe g = b erfordert.") }],
+            solution: T("Eşit boy: v = u. 1/{f} = 1/u + 1/u = 2/u → u = 2 · {f} = {=2*f} cm (eğrilik merkezi).", "Equal height: v = u. 1/{f} = 1/u + 1/u = 2/u → u = 2 · {f} = {=2*f} cm (centre of curvature).", "Gleiche Größe: b = g. 1/{f} = 1/g + 1/g = 2/g → g = 2 · {f} = {=2*f} cm (Krümmungsmittelpunkt)."),
+          },
+          {
+            kind: "text",
+            text: T("Mum aynaya {=f/2} cm uzaklığa getirilirse perde nereye konursa konsun görüntü elde edilemez. Nedenini açıklayınız.", "If the candle is brought to {=f/2} cm from the mirror, no image can be obtained on the screen wherever it is placed. Explain why.", "Wird die Kerze auf {=f/2} cm an den Spiegel herangerückt, erhält man auf dem Schirm an keiner Stelle ein Bild. Erkläre warum."),
+            model: T(
+              "Mum odak noktası ile ayna arasına girer. Bu durumda yansıyan ışınlar ıraksar, aynanın önünde kesişmez; yalnız uzantıları aynanın arkasında kesişir. Oluşan görüntü sanal ve düzdür; ışınlar gerçekten bir noktada toplanmadığı için perdeye düşürülemez, ancak aynaya bakarak görülebilir.",
+              "The candle is now between the focal point and the mirror. The reflected rays diverge and do not meet in front of the mirror; only their extensions meet behind it. The image is virtual and upright; since the rays do not actually meet, it cannot be caught on a screen, only seen by looking into the mirror.",
+              "Die Kerze steht nun zwischen Brennpunkt und Spiegel. Die reflektierten Strahlen laufen auseinander und treffen sich nicht vor dem Spiegel; nur ihre Verlängerungen schneiden sich dahinter. Das Bild ist virtuell und aufrecht; da sich die Strahlen nicht wirklich treffen, lässt es sich nicht auf einem Schirm auffangen, nur im Spiegel sehen."),
+            rubric: [
+              { points: 2, text: T("Mumun odak içinde olduğunu ve yansıyan ışınların ıraksadığını belirtir.", "States that the candle is inside the focal point and the reflected rays diverge.", "Gibt an, dass die Kerze innerhalb der Brennweite steht und die reflektierten Strahlen auseinanderlaufen.") },
+              { points: 2, text: T("Görüntünün sanal olduğu için perdeye düşürülemeyeceğini açıklar.", "Explains that the image is virtual and therefore cannot be projected on a screen.", "Erklärt, dass das Bild virtuell ist und daher nicht auf einem Schirm aufgefangen werden kann.") },
+            ],
+          },
+        ],
+      },
+    ],
+
   });
 
   QB.solve({

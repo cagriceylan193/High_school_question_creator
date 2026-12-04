@@ -945,6 +945,88 @@
       );
       return s;
     },
+    // Kurgular: ışığın doğrusal yayılması ve benzer üçgenler; sokak lambası, el feneri, iğne deliği, kare levha.
+    scenarios: [
+      {}, // 1: disk ve perde (ana şablon)
+      { // 2: sokak lambası ve insanın gölgesi
+        vars: { H: { values: [4, 4.5, 5, 6] }, h: { values: [1.5, 1.6, 1.8, 2] }, d: { values: [2, 3, 4, 5, 6] }, S: "h * d / (H - h)" },
+        where: ["S * 10 == round(S * 10)", "H != 2 * h", "H != 3 * h"],
+        answer: "S", decimals: 1, unit: "m",
+        distractors: ["h * d / H", "H * d / h", "h * d / (H + h)", "(H - h) * d / h", "d * h / (H - h) + d", "h * d / (H - h) / 2"],
+        text: { tr: "Yerden yüksekliği {H} m olan bir sokak lambasının direğinden {d} m uzakta, boyu {h} m olan bir çocuk dimdik duruyor. Lamba noktasal kaynak sayıldığına göre çocuğun yerdeki gölgesinin boyu kaç m'dir?", en: "A child {h} m tall stands upright {d} m from the pole of a street lamp that is {H} m above the ground. Treating the lamp as a point source, how long is the child's shadow on the ground, in m?", de: "Ein {h} m großes Kind steht aufrecht {d} m vom Mast einer Straßenlaterne entfernt, die {H} m über dem Boden hängt. Wie lang ist der Schatten des Kindes am Boden in m, wenn die Lampe als punktförmig gilt?" },
+        figure: (v, f) => {
+          const s = f.svg(360, 200);
+          const k = 160 / v.H, x0 = 40, yg = 180, xc = x0 + v.d * k * 0.9, xs = xc + v.S * k * 0.9;
+          s.add(f.ground(20, 340, yg), f.line(x0, yg, x0, yg - v.H * k, "thick"), f.circle(x0 + 6, yg - v.H * k, 6, "lamp"));
+          s.add(f.line(xc, yg, xc, yg - v.h * k, "thick"), f.circle(xc, yg - v.h * k - 5, 5), f.dashed(x0 + 6, yg - v.H * k, xs, yg), f.line(xc, yg - 2, xs, yg - 2, "shadow"));
+          s.add(f.dimV(x0 - 10, yg - v.H * k, yg, f.$("H") + " m", true), f.dimV(xc + 10, yg - v.h * k, yg, f.$("h") + " m"), f.text((x0 + xc) / 2, yg + 12, f.$("d") + " m", { cls: "mut" }));
+          return s;
+        },
+        steps: {
+          tr: ["Lambadan çocuğun başının üstünden geçen ışın gölgenin ucunu belirler; lamba–direk dibi ve çocuk–gölge ucu iki benzer üçgen oluşturur.", "Büyük üçgen: yükseklik {H} m, taban d + S. Küçük üçgen: yükseklik {h} m, taban S.", "{H} / {h} = ({d} + S) / S ⇒ S · ({H} − {h}) = {h} · {d}.", "S = {h} · {d} / {=H-h} = {S:1} m."],
+          en: ["The ray from the lamp over the child's head marks the end of the shadow; lamp–pole base and child–shadow end form similar triangles.", "Large triangle: height {H} m, base d + S. Small triangle: height {h} m, base S.", "{H} / {h} = ({d} + S) / S ⇒ S · ({H} − {h}) = {h} · {d}.", "S = {h} · {d} / {=H-h} = {S:1} m."],
+          de: ["Der Strahl von der Lampe über den Kopf des Kindes bestimmt das Schattenende; Lampe–Mastfuß und Kind–Schattenende bilden ähnliche Dreiecke.", "Großes Dreieck: Höhe {H} m, Grundseite d + S. Kleines Dreieck: Höhe {h} m, Grundseite S.", "{H} / {h} = ({d} + S) / S ⇒ S · ({H} − {h}) = {h} · {d}.", "S = {h} · {d} / {=H-h} = {S:1} m."],
+        },
+      },
+      { // 3: el feneri, top ve duvar; topun fenere uzaklığı
+        vars: { D: { values: [6, 8, 10, 12, 20] }, L: { values: [120, 150, 180, 200, 240] }, k: { values: [2, 3, 4, 5] }, G: "D * k", x: "L / k" },
+        where: ["x == round(x)"],
+        answer: "x", decimals: 0, unit: "cm",
+        distractors: ["L / (k + 1)", "L / (k * k)", "L * k / (k + 1)", "x + D", "x - D", "L - D"],
+        text: { tr: "Karanlık bir odada noktasal kabul edilen bir el feneri, kendisinden {L} cm uzaktaki duvara tutuluyor. Fenerle duvar arasına konan {D} cm çaplı bir topun duvardaki tam gölgesinin çapı {G} cm ölçülüyor. Top fenerden kaç cm uzaktadır?", en: "In a dark room a torch, treated as a point source, shines on a wall {L} cm away. A ball of diameter {D} cm is placed between them, and its full shadow on the wall measures {G} cm across. How far from the torch is the ball, in cm?", de: "In einem dunklen Raum leuchtet eine als punktförmig angenommene Taschenlampe auf eine {L} cm entfernte Wand. Ein Ball mit {D} cm Durchmesser liegt dazwischen; sein Kernschatten an der Wand ist {G} cm breit. Wie weit ist der Ball von der Lampe entfernt, in cm?" },
+        figure: (v, f) => {
+          const s = f.svg(360, 220);
+          const x0 = 30, xw = 320, ym = 105, xb = x0 + (xw - x0) / v.k, hs = Math.min(90, v.G * 2), hb = hs / v.k;
+          s.add(f.rect(x0 - 22, ym - 8, 22, 16, "obj", 3), f.dashed(x0, ym, xw, ym - hs), f.dashed(x0, ym, xw, ym + hs), f.line(xw, 10, xw, 200, "screen"), f.line(xw, ym - hs, xw, ym + hs, "shadow"));
+          s.add(f.circle(xb, ym, hb, "opaque"), f.text(xb, ym - hb - 12, f.$("D") + " cm", { cls: "mut" }), f.text(xw - 6, ym, f.$("G") + " cm", { a: "end", cls: "mut" }), f.dimH(x0, xw, 210, f.$("L") + " cm"));
+          return s;
+        },
+        steps: {
+          tr: ["Fener, topun kenarları ve gölgenin kenarları aynı doğrular üzerindedir (benzer üçgenler).", "Gölge çapı / top çapı = fenerin duvara uzaklığı / fenerin topa uzaklığı: {G} / {D} = {L} / x.", "x = {L} · {D} / {G} = {x} cm."],
+          en: ["The torch, the edges of the ball and the edges of the shadow lie on the same lines (similar triangles).", "Shadow diameter / ball diameter = torch-to-wall / torch-to-ball: {G} / {D} = {L} / x.", "x = {L} · {D} / {G} = {x} cm."],
+          de: ["Lampe, Ballränder und Schattenränder liegen auf denselben Geraden (ähnliche Dreiecke).", "Schattendurchmesser / Balldurchmesser = Abstand Lampe–Wand / Abstand Lampe–Ball: {G} / {D} = {L} / x.", "x = {L} · {D} / {G} = {x} cm."],
+        },
+      },
+      { // 4: iğne deliği kamerası
+        vars: { H: { values: [3, 4, 5, 6, 8, 12] }, u: { values: [10, 15, 20, 24, 30] }, b: { values: [10, 15, 20, 25, 30] }, h: "H * b / u" },
+        where: ["h * 10 == round(h * 10)", "b != u"],
+        answer: "h", decimals: 1, unit: "cm",
+        distractors: ["H * u / b", "H * b / (u + b)", "H / u", "H * b / u / 2", "H * (u - b) / u"],
+        text: { tr: "Ön yüzünde küçük bir delik bulunan, derinliği {b} cm olan karanlık bir kutunun arka yüzü yarı saydam kâğıttır. Kutudan {u} m uzaktaki {H} m yüksekliğindeki bir ağacın kâğıtta oluşan ters görüntüsünün boyu kaç cm'dir?", en: "A dark box {b} cm deep has a small hole in its front and translucent paper at the back. A tree {H} m tall stands {u} m from the box. How tall is the inverted image of the tree on the paper, in cm?", de: "Ein dunkler Kasten mit {b} cm Tiefe hat vorne ein kleines Loch und hinten durchscheinendes Papier. Ein {H} m hoher Baum steht {u} m vor dem Kasten. Wie groß ist das umgekehrte Bild des Baumes auf dem Papier, in cm?" },
+        figure: (v, f) => {
+          const s = f.svg(380, 190);
+          s.add(f.ground(10, 230, 170), f.line(40, 170, 40, 50, "thick"), f.circle(40, 45, 20, "obj"), f.rect(270, 70, 80, 80, "obj"), f.line(350, 70, 350, 150, "screen"));
+          s.add(f.dot(270, 110, 2), f.dashed(40, 30, 350, 140), f.dashed(40, 170, 350, 86), f.line(345, 86, 345, 140, "acc"));
+          s.add(f.text(140, 182, f.$("u") + " m", { cls: "mut" }), f.text(310, 162, f.$("b") + " cm", { cls: "mut" }), f.text(60, 110, f.$("H") + " m", { a: "start", cls: "mut" }));
+          return s;
+        },
+        steps: {
+          tr: ["Işık doğrusal yayıldığı için ağacın tepesinden ve dibinden gelen ışınlar delikte kesişir; görüntü ters olur ve iki benzer üçgen oluşur.", "Görüntü boyu / ağaç boyu = kutu derinliği / ağacın deliğe uzaklığı: h / H = b / u.", "Birimleri eşitleyelim: H = {H} m = {=H*100} cm, u = {u} m = {=u*100} cm.", "h = {=H*100} · {b} / {=u*100} = {h:1} cm."],
+          en: ["Light travels in straight lines, so the rays from the top and bottom of the tree cross at the hole; the image is inverted and two similar triangles form.", "Image height / tree height = box depth / tree-to-hole distance: h / H = b / u.", "Use the same units: H = {H} m = {=H*100} cm, u = {u} m = {=u*100} cm.", "h = {=H*100} · {b} / {=u*100} = {h:1} cm."],
+          de: ["Licht breitet sich geradlinig aus; Strahlen von Spitze und Fuß des Baumes kreuzen sich im Loch, das Bild steht kopf und es entstehen ähnliche Dreiecke.", "Bildgröße / Baumhöhe = Kastentiefe / Abstand Baum–Loch: h / H = b / u.", "Gleiche Einheiten: H = {H} m = {=H*100} cm, u = {u} m = {=u*100} cm.", "h = {=H*100} · {b} / {=u*100} = {h:1} cm."],
+        },
+      },
+      { // 5: kare levhanın gölgesinin alanı
+        vars: { a: { values: [4, 5, 6, 8, 10] }, x: { values: [20, 25, 30, 40] }, k: { values: [2, 3] }, y: "k * x", A: "a * a * k * k" },
+        where: [],
+        answer: "A", decimals: 0, unit: "cm²",
+        distractors: ["a * a * k", "a * a", "a * a * k * k * k", "a * a * (k + 1) * (k + 1)", "a * a * (k - 1) * (k - 1)", "4 * a * k"],
+        text: { tr: "Kenarı {a} cm olan kare biçimli opak bir levha, noktasal bir ışık kaynağından {x} cm uzakta, kaynaktan {y} cm uzaktaki perdeye paralel tutuluyor. Perdedeki tam gölgenin alanı kaç cm²'dir?", en: "A square opaque plate with {a} cm sides is held {x} cm from a point light source, parallel to a screen {y} cm from the source. What is the area of the full shadow on the screen, in cm²?", de: "Eine quadratische undurchsichtige Platte mit {a} cm Seitenlänge wird {x} cm vor einer punktförmigen Lichtquelle parallel zu einem Schirm gehalten, der {y} cm von der Quelle entfernt ist. Wie groß ist die Fläche des Kernschattens in cm²?" },
+        figure: (v, f) => {
+          const s = f.svg(360, 220);
+          const x0 = 30, xs = 320, xp = x0 + (xs - x0) / v.k, hs = 80, hp = hs / v.k, ym = 105;
+          s.add(f.circle(x0, ym, 6, "lamp"), f.dashed(x0, ym, xs, ym - hs), f.dashed(x0, ym, xs, ym + hs), f.poly([[xs - 20, ym - hs + 10], [xs + 20, ym - hs - 10], [xs + 20, ym + hs - 10], [xs - 20, ym + hs + 10]], "shadow"));
+          s.add(f.poly([[xp - 8, ym - hp + 4], [xp + 8, ym - hp - 4], [xp + 8, ym + hp - 4], [xp - 8, ym + hp + 4]], "opaque"), f.dimH(x0, xp, 200, f.$("x") + " cm"), f.text(xp, ym - hp - 16, f.$("a") + " cm", { cls: "mut" }));
+          s.add(f.text(xs, 14, f.$("y") + " cm", { cls: "mut" }));
+          return s;
+        },
+        steps: {
+          tr: ["Gölgenin kenarı / levhanın kenarı = {y} / {x} = {k} (benzer üçgenler).", "Gölgenin kenarı: {a} · {k} = {=a*k} cm.", "Alan kenarın karesidir: A = {=a*k}² = {A} cm². (Kenar {k} katına çıkınca alan {=k*k} katına çıkar.)"],
+          en: ["Shadow side / plate side = {y} / {x} = {k} (similar triangles).", "Shadow side: {a} · {k} = {=a*k} cm.", "The area is the side squared: A = {=a*k}² = {A} cm². (Side × {k} means area × {=k*k}.)"],
+          de: ["Schattenseite / Plattenseite = {y} / {x} = {k} (ähnliche Dreiecke).", "Schattenseite: {a} · {k} = {=a*k} cm.", "Die Fläche ist das Quadrat der Seite: A = {=a*k}² = {A} cm². (Seite × {k} heißt Fläche × {=k*k}.)"],
+        },
+      },
+    ],
   });
 
   QB.add({
@@ -979,6 +1061,91 @@
       s.add(f.dimH(px, xm, 130, f.$("x") + " m", true));
       return s;
     },
+    // Kurgular: düz aynada görüntü; hareketli ayna, boy aynası, paralel aynalar, döndürülen ayna.
+    scenarios: [
+      {}, // 1: öğrenci aynaya yürüyor (ana şablon)
+      { // 2: kişi duruyor, tekerlekli aynalı dolap uzaklaştırılıyor
+        vars: { x: { values: [1, 1.5, 2, 2.5, 3] }, v: { values: [0.2, 0.25, 0.4, 0.5] }, t: { values: [2, 3, 4, 5, 6] }, D: "2 * v * t" },
+        where: ["D * 10 == round(D * 10)", "x != v * t", "x != 2 * v * t", "x != 3 * v * t"],
+        answer: "D", decimals: 1, unit: "m",
+        distractors: ["v * t", "2 * (x + v * t)", "4 * v * t", "x + v * t", "3 * v * t", "2 * v * t + x"],
+        text: { tr: "Yerinde duran Selin'in {x} m önünde, aynası Selin'e dönük tekerlekli bir dolap var. Dolap, aynası Selin'e paralel kalacak şekilde Selin'den {v} m/s sabit hızla uzaklaştırılıyor. {t} s içinde Selin'in aynadaki görüntüsü kaç m yer değiştirir?", en: "Selin stands still {x} m in front of a wardrobe on wheels whose mirror faces her. The wardrobe is pushed away from her at a constant {v} m/s, the mirror staying parallel to itself. By how many metres does Selin's image move in {t} s?", de: "Selin steht still, {x} m vor einem Rollschrank, dessen Spiegel ihr zugewandt ist. Der Schrank wird mit konstant {v} m/s von ihr weggeschoben, der Spiegel bleibt parallel. Um wie viele Meter verschiebt sich Selins Spiegelbild in {t} s?" },
+        figure: (v, f) => {
+          const s = f.svg(340, 160);
+          const person = (x) => f.circle(x, 44, 7, "obj") + f.line(x, 51, x, 82) + f.line(x - 12, 62, x + 12, 62) + f.line(x, 82, x - 9, 108) + f.line(x, 82, x + 9, 108);
+          s.add(f.ground(20, 320, 118), person(50), f.rect(150, 26, 40, 88, "obj", 3), f.line(150, 30, 150, 110, "mirror"), f.circle(158, 120, 4), f.circle(182, 120, 4));
+          s.add(f.arrow(196, 70, 246, 70, "acc"), f.text(221, 58, f.$("v") + " m/s", { cls: "mut" }), f.dimH(50, 150, 145, f.$("x") + " m"));
+          return s;
+        },
+        steps: {
+          tr: ["Düz aynada görüntü, aynanın arkasında cisimle aynı uzaklıktadır: Selin'in görüntüye uzaklığı, aynaya uzaklığının 2 katıdır.", "Başta ayna {x} m uzakta, görüntü 2 · {x} = {=2*x} m uzakta.", "{t} s sonra ayna {x} + {v} · {t} = {=x+v*t} m uzakta; görüntü 2 · {=x+v*t} = {=2*(x+v*t)} m uzakta.", "Görüntünün yer değiştirmesi: {=2*(x+v*t)} − {=2*x} = {D:1} m. (Ayna v hızıyla kayınca görüntü 2v hızıyla kayar.)"],
+          en: ["In a plane mirror the image is as far behind the mirror as the object is in front: Selin–image distance is twice Selin–mirror distance.", "At first the mirror is {x} m away, the image 2 · {x} = {=2*x} m away.", "After {t} s the mirror is {x} + {v} · {t} = {=x+v*t} m away; the image 2 · {=x+v*t} = {=2*(x+v*t)} m away.", "Displacement of the image: {=2*(x+v*t)} − {=2*x} = {D:1} m. (If the mirror moves at v, the image moves at 2v.)"],
+          de: ["Beim ebenen Spiegel liegt das Bild so weit hinter dem Spiegel wie der Gegenstand davor: Abstand Selin–Bild ist doppelt so groß wie Selin–Spiegel.", "Anfangs ist der Spiegel {x} m entfernt, das Bild 2 · {x} = {=2*x} m.", "Nach {t} s ist der Spiegel {x} + {v} · {t} = {=x+v*t} m entfernt, das Bild 2 · {=x+v*t} = {=2*(x+v*t)} m.", "Verschiebung des Bildes: {=2*(x+v*t)} − {=2*x} = {D:1} m. (Bewegt sich der Spiegel mit v, bewegt sich das Bild mit 2v.)"],
+        },
+      },
+      { // 3: boy aynası; alt kenarın en büyük yüksekliği
+        vars: { H: { values: [160, 165, 170, 175, 180, 185] }, c: { values: [8, 10, 12, 14] }, y: "(H - c) / 2" },
+        where: [],
+        answer: "y", decimals: 1, unit: "cm",
+        distractors: ["H / 2", "H - c", "c / 2", "(H + c) / 2", "H / 2 - c", "H / 4"],
+        text: { tr: "Boyu {H} cm olan Emre'nin gözleri, başının tepesinden {c} cm aşağıdadır. Emre, düşey duvara asılı düz bir aynanın karşısında dik duruyor. Ayağının ucunu aynada görebilmesi için aynanın alt kenarı yerden en fazla kaç cm yükseklikte olmalıdır?", en: "Emre is {H} cm tall and his eyes are {c} cm below the top of his head. He stands upright facing a plane mirror on a vertical wall. At most how high above the floor, in cm, may the lower edge of the mirror be so that he can still see his feet?", de: "Emre ist {H} cm groß; seine Augen liegen {c} cm unter dem Scheitel. Er steht aufrecht vor einem ebenen Spiegel an einer senkrechten Wand. Wie hoch in cm darf die Unterkante des Spiegels höchstens über dem Boden sein, damit er seine Füße noch sieht?" },
+        figure: (v, f) => {
+          const s = f.svg(300, 220);
+          const yg = 200, k = 170 / v.H, top = yg - v.H * k, eye = yg - (v.H - v.c) * k, xp = 100, xm = 240;
+          s.add(f.ground(20, 280, yg), f.line(xm, 20, xm, yg - 30, "mirror"), f.circle(xp, top + 10, 10, "obj"), f.line(xp, top + 20, xp, yg - 60), f.line(xp, yg - 60, xp - 10, yg), f.line(xp, yg - 60, xp + 10, yg));
+          s.add(f.dot(xp + 4, eye, 2), f.dashed(xp + 10, yg - 2, xm, (yg + eye) / 2), f.dashed(xm, (yg + eye) / 2, xp + 4, eye), f.text(xm + 10, yg - 20, "?", { a: "start", cls: "b" }));
+          s.add(f.dimV(60, top, yg, f.$("H") + " cm", true), f.text(xp + 16, top + 6, f.$("c") + " cm", { a: "start", cls: "mut" }));
+          return s;
+        },
+        steps: {
+          tr: ["Ayaktan çıkan ışın aynadan yansıyıp göze gelir; yansıma noktası, yansıma yasası gereği ayak ile gözün tam ortasındaki yükseklikte olur.", "Gözün yerden yüksekliği: {H} − {c} = {=H-c} cm.", "Yansıma noktasının yüksekliği: {=H-c} / 2 = {y:1} cm. Aynanın alt kenarı en fazla bu yükseklikte olmalıdır."],
+          en: ["A ray from the feet reflects off the mirror into the eye; by the law of reflection the reflection point is halfway between the heights of feet and eye.", "Eye height: {H} − {c} = {=H-c} cm.", "Height of the reflection point: {=H-c} / 2 = {y:1} cm. The lower edge of the mirror may be at most this high."],
+          de: ["Ein Strahl von den Füßen wird am Spiegel ins Auge reflektiert; nach dem Reflexionsgesetz liegt der Reflexionspunkt auf halber Augenhöhe.", "Augenhöhe: {H} − {c} = {=H-c} cm.", "Höhe des Reflexionspunktes: {=H-c} / 2 = {y:1} cm. Höher darf die Unterkante nicht sein."],
+        },
+      },
+      { // 4: iki paralel ayna arasında mum; görüntünün görüntüsü
+        vars: { d: { values: [30, 40, 50, 60, 80] }, a: { values: [10, 15, 20, 25] }, y: "2 * d - a" },
+        where: ["a < d / 2 + 1"],
+        answer: "y", decimals: 0, unit: "cm",
+        distractors: ["2 * d", "2 * a", "2 * d + a", "d - a", "2 * (d - a)", "d + a"],
+        text: { tr: "Aralarında {d} cm bulunan, yüzleri birbirine dönük iki paralel düz ayna M₁ ve M₂'nin arasına, M₁'den {a} cm uzağa bir mum konuyor. Mumun M₂'deki ilk görüntüsünün M₁'de oluşturduğu görüntü, M₁'den kaç cm uzaktadır?", en: "Two parallel plane mirrors M₁ and M₂ face each other {d} cm apart. A candle is placed between them, {a} cm from M₁. The first image of the candle in M₂ is itself imaged in M₁. How far from M₁ is this image, in cm?", de: "Zwei parallele ebene Spiegel M₁ und M₂ stehen sich im Abstand {d} cm gegenüber. Eine Kerze steht {a} cm vor M₁. Das erste Bild der Kerze in M₂ wird in M₁ erneut abgebildet. Wie weit ist dieses Bild von M₁ entfernt, in cm?" },
+        figure: (v, f) => {
+          const s = f.svg(340, 150);
+          const x1 = 110, x2 = 230, xc = x1 + (x2 - x1) * v.a / v.d;
+          s.add(f.line(x1, 20, x1, 110, "mirror"), f.line(x2, 20, x2, 110, "mirror"), f.text(x1, 12, "M₁"), f.text(x2, 12, "M₂"));
+          for (let y = 24; y <= 104; y += 10) s.add(f.line(x1 - 1, y, x1 - 8, y + 6, "thin"), f.line(x2 + 1, y, x2 + 8, y + 6, "thin"));
+          s.add(f.rect(xc - 4, 70, 8, 30, "obj"), f.circle(xc, 64, 4, "lamp"), f.dimH(x1, xc, 125, f.$("a") + " cm"), f.dimH(x1, x2, 143, f.$("d") + " cm"));
+          return s;
+        },
+        steps: {
+          tr: ["Mum M₂'den {d} − {a} = {=d-a} cm uzaktadır; M₂'deki ilk görüntü M₂'nin {=d-a} cm arkasında oluşur.", "Bu görüntünün M₁'e uzaklığı: {d} + {=d-a} = {=2*d-a} cm.", "M₁ bu görüntüyü cisim gibi kullanır; görüntüsü M₁'in {=2*d-a} cm arkasında oluşur. Cevap: {y} cm."],
+          en: ["The candle is {d} − {a} = {=d-a} cm from M₂; its first image in M₂ lies {=d-a} cm behind M₂.", "Distance of this image from M₁: {d} + {=d-a} = {=2*d-a} cm.", "M₁ treats this image as an object; its image lies {=2*d-a} cm behind M₁. Answer: {y} cm."],
+          de: ["Die Kerze ist {d} − {a} = {=d-a} cm von M₂ entfernt; ihr erstes Bild in M₂ liegt {=d-a} cm hinter M₂.", "Abstand dieses Bildes von M₁: {d} + {=d-a} = {=2*d-a} cm.", "M₁ bildet dieses Bild als Gegenstand ab; das neue Bild liegt {=2*d-a} cm hinter M₁. Antwort: {y} cm."],
+        },
+      },
+      { // 5: lazer ışını ve döndürülen ayna
+        vars: { i: { values: [20, 25, 30, 35, 40] }, th: { values: [5, 10, 15, 20] }, A: "2 * (i + th)" },
+        where: [],
+        answer: "A", decimals: 0, unit: "°",
+        distractors: ["2 * i", "2 * i + th", "i + th", "180 - 2 * (i + th)", "2 * th", "2 * (i - th)", "i + 2 * th", "90 - i - th"],
+        text: { tr: "Bir lazer ışını düz bir aynaya {i}° gelme açısıyla düşüyor. Işın sabit tutulup ayna, gelme açısı büyüyecek yönde {th}° döndürülüyor. Bu durumda gelen ışınla yansıyan ışın arasındaki açı kaç derece olur?", en: "A laser beam strikes a plane mirror at an angle of incidence of {i}°. The beam is kept fixed and the mirror is turned by {th}° so that the angle of incidence increases. What is now the angle between the incident and the reflected ray, in degrees?", de: "Ein Laserstrahl trifft unter einem Einfallswinkel von {i}° auf einen ebenen Spiegel. Der Strahl bleibt fest, der Spiegel wird um {th}° so gedreht, dass der Einfallswinkel größer wird. Wie groß ist nun der Winkel zwischen einfallendem und reflektiertem Strahl, in Grad?" },
+        figure: (v, f) => {
+          const s = f.svg(320, 170);
+          const cx = 160, cy = 140, r = 110, ri = (v.i * Math.PI) / 180;
+          s.add(f.line(cx - 120, cy, cx + 120, cy, "mirror"), f.dashed(cx, cy, cx, cy - 120));
+          const rt = (v.th * Math.PI) / 180;
+          s.add(f.line(cx - 110 * Math.cos(rt), cy + 110 * Math.sin(rt), cx + 110 * Math.cos(rt), cy - 110 * Math.sin(rt), "ghost"));
+          s.add(f.arrow(cx - r * Math.sin(ri), cy - r * Math.cos(ri), cx, cy, "acc"), f.arrow(cx, cy, cx + r * Math.sin(ri), cy - r * Math.cos(ri), "ln"));
+          s.add(f.text(cx - 18, cy - 60, f.$("i") + "°", { cls: "mut" }), f.text(cx + 112, cy - 16, f.$("th") + "°", { a: "start", cls: "mut" }));
+          return s;
+        },
+        steps: {
+          tr: ["Ayna {th}° dönünce normali de {th}° döner; gelen ışın sabit olduğundan yeni gelme açısı {i} + {th} = {=i+th}° olur.", "Yansıma açısı gelme açısına eşittir: {=i+th}°.", "Gelen ve yansıyan ışın arasındaki açı: 2 · {=i+th} = {A}°. (Ayna {th}° dönünce yansıyan ışın 2 · {th} = {=2*th}° döner.)"],
+          en: ["When the mirror turns by {th}°, its normal turns by {th}° too; the beam is fixed, so the new angle of incidence is {i} + {th} = {=i+th}°.", "The angle of reflection equals the angle of incidence: {=i+th}°.", "Angle between incident and reflected ray: 2 · {=i+th} = {A}°. (Turning the mirror by {th}° turns the reflected ray by {=2*th}°.)"],
+          de: ["Dreht sich der Spiegel um {th}°, dreht sich auch das Lot um {th}°; der Strahl ist fest, also ist der neue Einfallswinkel {i} + {th} = {=i+th}°.", "Reflexionswinkel = Einfallswinkel = {=i+th}°.", "Winkel zwischen einfallendem und reflektiertem Strahl: 2 · {=i+th} = {A}°. (Spiegel um {th}° gedreht ⇒ reflektierter Strahl um {=2*th}° gedreht.)"],
+        },
+      },
+    ],
   });
 
   // --- Dalgalar ------------------------------------------------------------------------
