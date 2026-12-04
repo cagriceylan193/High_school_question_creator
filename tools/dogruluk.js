@@ -700,6 +700,11 @@ const SOLVERS = {
   },
   "fiz11-cembersel-dusey-enerji": (s) => {
     // enerji: ½v_alt² = ½v_üst² + g·2r ; Newton: alt T − mg = mv²/r, üst T + mg = mv²/r
+    const k = s.kurgu || 1;
+    if (k === 2) { const vt2 = G * s.r; return Math.sqrt(vt2 + 4 * G * s.r); }
+    if (k === 3) { const mvt2r = s.Tu + s.m * G; return mvt2r + 4 * s.m * G + s.m * G; } // m·v_a²/r = m·v_ü²/r + 4mg
+    if (k === 4) return Math.sqrt(s.va * s.va - 4 * G * s.r);
+    if (k === 5) { const vt2 = G * s.r; return (2 * G * s.r + vt2 / 2) / G; }
     if (s.q) { const vb2 = s.v * s.v + 2 * G * 2 * s.r; return (s.m * vb2) / s.r + s.m * G; }
     const vt2 = s.v * s.v - 2 * G * 2 * s.r;
     return (s.m * vt2) / s.r - s.m * G;
@@ -883,7 +888,14 @@ const SOLVERS = {
     const w = (2 * 3) / s.Tp, Tout = s.m2 * w * w * s.r2;
     return Tout + s.m1 * w * w * s.r1;
   },
-  "fiz11-cembersel-masa-delik-asili-cisim": (s) => Math.sqrt((s.M * G * s.r) / s.m),
+  "fiz11-cembersel-masa-delik-asili-cisim": (s) => {
+    const k = s.kurgu || 1, T = (M) => M * G; // asılı cismin dengesinden ip gerilmesi
+    if (k === 2) return (s.m * s.v * s.v) / s.r / G;
+    if (k === 3) { const w = Math.sqrt(T(s.M) / (s.m * s.r)); return (2 * 3) / w; }
+    if (k === 4) return (s.m * s.v * s.v) / T(s.M);
+    if (k === 5) return (T(s.M) * s.r) / (s.v * s.v);
+    return Math.sqrt((s.M * G * s.r) / s.m);
+  },
   "fiz11-cembersel-dunya-enlem-yargi": {
     statements: (s) => {
       // aynı ω: r = R·cosφ → v ve a cosφ ile orantılı; v_K = 2πR/T (π = 3); ivme eksene doğru ve L'de küçük

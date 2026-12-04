@@ -22,6 +22,24 @@
   };
   const isInt = (e, k = 0) => `abs((${e}) * ${Math.pow(10, k)} - round((${e}) * ${Math.pow(10, k)})) < 0.000001`;
 
+  // Masa–delik düzeneği şekli: masadaki cisim (on) ve asılı cisim (hang) kurguya göre değişir.
+  const masaFig = (o) => (v, f) => {
+    const s = f.svg(340, 220), hx = 170, hy = 70, ex = hx + 85;
+    const on = o.on === "puck" ? f.nesne("puck", ex - 12, hy - 11, 24, 14, "") + f.text(ex + 14, hy - 14, o.onEt || "m", { a: "start", halo: true })
+      : o.on === "stone" ? f.nesne("stone", ex - 13, hy - 11, 26, 16, "") + f.text(ex + 16, hy - 14, o.onEt || "m", { a: "start", halo: true })
+      : f.circle(ex, hy, 7) + f.text(ex + 11, hy - 12, o.onEt || "m", { a: "start", halo: true });
+    const hang = o.hang === "weight" ? f.line(hx, 88, hx, 150) + f.nesne("weight", hx - 14, 150, 28, 40, "M")
+      : o.hang === "bucket" ? f.line(hx, 88, hx, 150) + f.nesne("bucket", hx - 16, 150, 32, 38, "M")
+      : o.hang === "basket" ? f.line(hx, 88, hx, 148) + f.nesne("basket", hx - 17, 148, 34, 38, "M")
+      : f.line(hx, 88, hx, 160) + f.rect(hx - 16, 160, 32, 28) + f.text(hx, 174, "M");
+    s.add(f.poly([[40, 88], [290, 88], [320, 52], [70, 52]]),
+      f.line(48, 88, 48, 205), f.line(282, 88, 282, 205), f.line(312, 58, 312, 170, "thin"),
+      f.path(`M${hx - 85},${hy} A85,12 0 1 0 ${hx + 85},${hy} A85,12 0 1 0 ${hx - 85},${hy}`, "dash"),
+      f.line(hx, hy, ex, hy), f.circle(hx, hy, 2.5, "dot"), on, f.text(hx + 48, hy + 14, "r = " + f.$("r") + " m", { cls: "mut", halo: true }),
+      f.arrow(hx - 10, hy + 12, hx + 18, hy + 12, "acc", 8), hang);
+    return s;
+  };
+
   // ---------- 1) Aynı ipe sıralı bağlı iki cisim: iç ipin gerilmesi (çok adımlı, zor) ----------
   // Aynı ω. Dış cisim L: F_KL = m_L·ω²·r_L. İç cisim K: F_OK − F_KL = m_K·ω²·r_K → F_OK = ω²·(m_K·r_K + m_L·r_L).
   add({
@@ -89,25 +107,59 @@
       "A light string passes through a small hole in the middle of a frictionless horizontal table. A small object of mass {m} kg is tied to the end on the table and an object of mass {M} kg to the hanging end. The object on the table moves uniformly on a circle of radius {r} m around the hole while the hanging object stays at rest, as shown. What is the linear speed of the object on the table, in m/s? (g = 10 m/s²; friction at the hole is negligible.)",
       "Durch ein kleines Loch in der Mitte eines reibungsfreien waagerechten Tisches ist ein leichter Faden geführt. Am Fadenende auf dem Tisch hängt ein kleiner Körper der Masse {m} kg, am unteren Ende ein Körper der Masse {M} kg. Der Körper auf dem Tisch bewegt sich gleichförmig auf einem Kreis mit dem Radius {r} m um das Loch, während der hängende Körper wie abgebildet in Ruhe bleibt. Wie groß ist die Bahngeschwindigkeit des Körpers auf dem Tisch in m/s? (g = 10 m/s²; Reibung am Loch vernachlässigbar.)",
     ),
-    figure: (v, f) => {
-      const s = f.svg(340, 220);
-      const hx = 170, hy = 70;
-      s.add(
-        f.poly([[40, 88], [290, 88], [320, 52], [70, 52]]),
-        f.line(48, 88, 48, 205), f.line(282, 88, 282, 205), f.line(312, 58, 312, 170, "thin"),
-        f.path(`M${hx - 85},${hy} A85,12 0 1 0 ${hx + 85},${hy} A85,12 0 1 0 ${hx - 85},${hy}`, "dash"),
-        f.line(hx, hy, hx + 85, hy),
-        f.circle(hx, hy, 2.5, "dot"),
-        f.circle(hx + 85, hy, 7),
-        f.text(hx + 96, hy - 12, "m", { a: "start" }),
-        f.text(hx + 42, hy - 9, "r", { cls: "mut" }),
-        f.arrow(hx - 10, hy + 12, hx + 18, hy + 12, "acc", 8),
-        f.line(hx, 88, hx, 160),
-        f.rect(hx - 16, 160, 32, 28),
-        f.text(hx, 174, "M"),
-      );
-      return s;
-    },
+    figure: masaFig({ on: "ball", hang: "box" }),
+    // Kurgular: masadaki cismin merkezcil kuvveti, asılı cismin ağırlığına (ip gerilmesine) eşittir; cisimler ve sorulan büyüklük değişir.
+    scenarios: [
+      {}, // 1: top, sürat sorulur
+      { // 2: hokey diski, asılı cismin kütlesi sorulur
+        figure: masaFig({ on: "puck", hang: "weight", onEt: "m" }),
+        vars: { m: { values: [0.2, 0.4, 0.5, 0.8, 1] }, r: { values: [0.5, 1, 1.5, 2] }, v: { values: [2, 3, 4, 5] }, M: "m * v * v / (10 * r)" },
+        where: ["abs(M * 100 - round(M * 100)) < 0.000001", "M >= 0.05"],
+        answer: "M", unit: "kg", decimals: 2,
+        distractors: ["m * v * v / r", "m * v / (10 * r)", "m * v * v * r / 10", "m * v * v / (20 * r)"],
+        text: T("Sürtünmesiz bir hava hokeyi masasının ortasındaki delikten geçirilmiş hafif bir ipin masadaki ucuna {m} kg kütleli bir disk, alttaki ucuna bir ağırlık bağlanmıştır. Disk, deliğin çevresinde {r} m yarıçaplı çember üzerinde {v} m/s süratle düzgün dönerken ağırlık şekildeki gibi hareketsiz kalıyor. Ağırlığın kütlesi kaç kg'dır? (g = 10 m/s²)",
+          "A light string passes through a hole in the middle of a frictionless air-hockey table; a puck of mass {m} kg is tied to its end on the table and a weight to the hanging end. The puck moves uniformly at {v} m/s on a circle of radius {r} m around the hole while the weight hangs at rest, as shown. What is the mass of the weight, in kg? (g = 10 m/s²)",
+          "Ein leichter Faden führt durch ein Loch in der Mitte eines reibungsfreien Lufthockeytisches; auf dem Tisch hängt am Fadenende ein Puck der Masse {m} kg, am unteren Ende ein Gewicht. Der Puck bewegt sich mit {v} m/s gleichförmig auf einem Kreis mit dem Radius {r} m um das Loch, während das Gewicht wie abgebildet ruht. Wie groß ist die Masse des Gewichts in kg? (g = 10 m/s²)"),
+        steps: { tr: ["Asılı ağırlık dengededir: ip gerilmesi T = M·g.", "Disk için T merkezcil kuvvettir: T = m·v²/r.", "M·g = m·v²/r → M = {m} · {v}² / (10 · {r}) = {M:2} kg."],
+          en: ["The hanging weight is in equilibrium: tension T = M·g.", "For the puck T is the centripetal force: T = m·v²/r.", "M·g = m·v²/r → M = {m} · {v}² / (10 · {r}) = {M:2} kg."],
+          de: ["Das hängende Gewicht ist im Gleichgewicht: Fadenkraft T = M·g.", "Für den Puck ist T die Zentripetalkraft: T = m·v²/r.", "M·g = m·v²/r → M = {m} · {v}² / (10 · {r}) = {M:2} kg."] } },
+      { // 3: kova (asılı), periyot sorulur
+        figure: masaFig({ on: "ball", hang: "bucket" }),
+        vars: { m: { values: [0.1, 0.2, 0.5] }, M: { values: [0.2, 0.5, 1, 2] }, r: { values: [0.2, 0.4, 0.5, 0.8, 1] }, w: "sqrt(M * 10 / (m * r))", Tp: "6 / w" },
+        where: ["abs(w * 10 - round(w * 10)) < 0.000001", "abs(Tp * 100 - round(Tp * 100)) < 0.000001"],
+        answer: "Tp", unit: "s", decimals: 2,
+        distractors: ["6 * w", "w", "3 / w", "6 / (w * w)"],
+        text: T("Sürtünmesiz yatay bir masadaki delikten geçen hafif bir ipin masadaki ucunda {m} kg'lık küçük bir bilye, alttaki ucunda içinde toplam {M} kg kütle bulunan bir kova asılıdır. Bilye deliğin çevresinde {r} m yarıçaplı çemberde düzgün dönerken kova şekildeki gibi hareketsiz kalıyor. Bilyenin periyodu kaç s'dir? (π = 3, g = 10 m/s²)",
+          "A light string passes through a hole in a frictionless horizontal table, with a small marble of mass {m} kg on its table end and a bucket (total mass {M} kg) hanging from its lower end. The marble moves uniformly on a circle of radius {r} m around the hole while the bucket hangs at rest, as shown. What is the marble's period, in s? (π = 3, g = 10 m/s²)",
+          "Ein leichter Faden führt durch ein Loch in einem reibungsfreien waagerechten Tisch; am Tischende hängt eine kleine Kugel der Masse {m} kg, am unteren Ende ein Eimer (Gesamtmasse {M} kg). Die Kugel bewegt sich gleichförmig auf einem Kreis mit dem Radius {r} m um das Loch, während der Eimer wie abgebildet ruht. Wie groß ist die Umlaufdauer der Kugel in s? (π = 3, g = 10 m/s²)"),
+        steps: { tr: ["Kova dengede: T = M·g = {=M*10} N. Bilye için merkezcil kuvvet T = m·ω²·r.", "ω² = T / (m·r) = {=M*10} / ({m} · {r}) = {=M*10/(m*r)} → ω = {w:1} rad/s.", "Periyot: T<sub>p</sub> = 2π / ω = 6 / {w:1} = {Tp:2} s."],
+          en: ["The bucket is in equilibrium: T = M·g = {=M*10} N. For the marble the centripetal force is T = m·ω²·r.", "ω² = T / (m·r) = {=M*10} / ({m} · {r}) = {=M*10/(m*r)} → ω = {w:1} rad/s.", "Period: T<sub>p</sub> = 2π / ω = 6 / {w:1} = {Tp:2} s."],
+          de: ["Der Eimer ist im Gleichgewicht: T = M·g = {=M*10} N. Für die Kugel ist die Zentripetalkraft T = m·ω²·r.", "ω² = T / (m·r) = {=M*10} / ({m} · {r}) = {=M*10/(m*r)} → ω = {w:1} rad/s.", "Umlaufdauer: T<sub>p</sub> = 2π / ω = 6 / {w:1} = {Tp:2} s."] } },
+      { // 4: curling taşı, yarıçap sorulur
+        figure: masaFig({ on: "stone", hang: "basket" }),
+        vars: { m: { values: [0.5, 1, 2, 4] }, M: { values: [0.5, 1, 2, 4, 5] }, v: { values: [2, 3, 4, 5, 6] }, r: "m * v * v / (M * 10)" },
+        where: ["abs(r * 100 - round(r * 100)) < 0.000001", "r >= 0.2", "r <= 4"],
+        answer: "r", unit: "m", decimals: 2,
+        distractors: ["m * v * v / M", "M * 10 / (m * v * v)", "m * v / (M * 10)", "m * v * v / (M * 5)"],
+        text: T("Sürtünmesiz buz yüzeyindeki {m} kg kütleli bir taş, buzdaki delikten geçen hafif bir ipin ucuna bağlıdır; ipin alttaki ucunda {M} kg kütleli bir sepet hareketsiz asılıdır. Taş delik çevresinde {v} m/s süratle düzgün çembersel hareket yaptığına göre yörüngenin yarıçapı kaç m'dir? (g = 10 m/s²)",
+          "A stone of mass {m} kg on frictionless ice is tied to a light string passing through a hole in the ice; a basket of mass {M} kg hangs at rest from the lower end. If the stone moves uniformly at {v} m/s on a circle around the hole, what is the radius of its path, in m? (g = 10 m/s²)",
+          "Ein Stein der Masse {m} kg auf reibungsfreiem Eis ist an einem leichten Faden befestigt, der durch ein Loch im Eis führt; am unteren Ende hängt ein Korb der Masse {M} kg in Ruhe. Der Stein bewegt sich mit {v} m/s gleichförmig auf einem Kreis um das Loch. Wie groß ist der Bahnradius in m? (g = 10 m/s²)"),
+        steps: { tr: ["Sepet dengede: T = M·g = {=M*10} N. Taş için T = m·v²/r.", "r = m·v² / T = {m} · {v}² / {=M*10}.", "r = {r:2} m."],
+          en: ["The basket is in equilibrium: T = M·g = {=M*10} N. For the stone T = m·v²/r.", "r = m·v² / T = {m} · {v}² / {=M*10}.", "r = {r:2} m."],
+          de: ["Der Korb ist im Gleichgewicht: T = M·g = {=M*10} N. Für den Stein gilt T = m·v²/r.", "r = m·v² / T = {m} · {v}² / {=M*10}.", "r = {r:2} m."] } },
+      { // 5: ip gerilmesi ve çizgisel sürat → masadaki cismin kütlesi
+        figure: masaFig({ on: "ball", hang: "weight" }),
+        vars: { M: { values: [0.5, 1, 2, 3] }, r: { values: [0.5, 1, 1.5, 2] }, v: { values: [2, 3, 4, 5] }, m: "M * 10 * r / (v * v)" },
+        where: ["abs(m * 100 - round(m * 100)) < 0.000001", "m >= 0.1", "m <= 3"],
+        answer: "m", unit: "kg", decimals: 2,
+        distractors: ["M * r / (v * v)", "M * 10 * r / v", "M * 10 * v * v / r", "M * 5 * r / (v * v)"],
+        text: T("Sürtünmesiz yatay bir masanın deliğinden geçirilmiş hafif bir ipin alt ucunda {M} kg kütleli bir ağırlık hareketsiz asılıdır. İpin masadaki ucuna bağlı küçük bir cisim, deliğin çevresinde {r} m yarıçaplı çember üzerinde {v} m/s süratle düzgün dönmektedir. Bu cismin kütlesi kaç kg'dır? (g = 10 m/s²)",
+          "A weight of mass {M} kg hangs at rest from the lower end of a light string passing through a hole in a frictionless horizontal table. A small object tied to the table end moves uniformly at {v} m/s on a circle of radius {r} m around the hole. What is the mass of this object, in kg? (g = 10 m/s²)",
+          "An einem leichten Faden, der durch ein Loch in einem reibungsfreien waagerechten Tisch führt, hängt unten ein Gewicht der Masse {M} kg in Ruhe. Ein kleiner Körper am Tischende bewegt sich mit {v} m/s gleichförmig auf einem Kreis mit dem Radius {r} m um das Loch. Wie groß ist die Masse dieses Körpers in kg? (g = 10 m/s²)"),
+        steps: { tr: ["Ağırlık dengede: T = M·g = {=M*10} N; bu gerilme masadaki cismin merkezcil kuvvetidir: T = m·v²/r.", "m = T·r / v² = {=M*10} · {r} / {v}².", "m = {m:2} kg."],
+          en: ["The weight is in equilibrium: T = M·g = {=M*10} N; this tension is the centripetal force of the object on the table: T = m·v²/r.", "m = T·r / v² = {=M*10} · {r} / {v}².", "m = {m:2} kg."],
+          de: ["Das Gewicht ist im Gleichgewicht: T = M·g = {=M*10} N; diese Fadenkraft ist die Zentripetalkraft des Körpers auf dem Tisch: T = m·v²/r.", "m = T·r / v² = {=M*10} · {r} / {v}².", "m = {m:2} kg."] } },
+    ],
   });
 
   // ---------- 3) Dünya'nın dönmesi: ekvatordaki ve φ enlemindeki noktalar (yargı) ----------

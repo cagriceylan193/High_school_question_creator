@@ -155,6 +155,53 @@
       "A small object of mass {m} kg moves in a vertical circle on the end of a light, inextensible string {r} m long. It passes the {if:q|highest|lowest} point of the circle at {v} m/s. Air resistance is negligible. What is the tension in the string, in N, when the object passes the {if:q|lowest|highest} point of the circle? (g = 10 m/s²)",
       "Ein kleiner Körper der Masse {m} kg bewegt sich an einem leichten, undehnbaren Faden der Länge {r} m auf einem senkrechten Kreis. Er durchläuft den {if:q|höchsten|tiefsten} Punkt des Kreises mit {v} m/s. Der Luftwiderstand ist vernachlässigbar. Wie groß ist die Fadenkraft in N, wenn der Körper den {if:q|tiefsten|höchsten} Punkt des Kreises durchläuft? (g = 10 m/s²)",
     ),
+    scenarios: [
+      {}, // 1: ipli cisim, enerji korunumu + Newton (öbür noktadaki gerilme)
+      { // 2: ölüm çemberi: alt noktada en küçük sürat
+        vars: { r: { values: [0.5, 2, 4.5, 8, 12.5] }, m: { values: [150, 200, 250] }, v: "sqrt(5 * 10 * r)" },
+        where: ["abs(v - round(v)) < 0.000001"],
+        answer: "v", unit: "m/s", decimals: 0,
+        distractors: ["sqrt(10 * r)", "sqrt(2 * 10 * r)", "sqrt(4 * 10 * r)", "sqrt(6 * 10 * r)"],
+        text: T("Bir gösteride, toplam kütlesi {m} kg olan motosikletli, yarıçapı {r} m olan düşey dairesel bir çelik çemberin iç yüzeyinde dönüyor. Motosikletlinin çemberin en üst noktasında yüzeyden kopmadan geçebilmesi için en alt noktadan en az kaç m/s süratle geçmesi gerekir? (g = 10 m/s²; sürtünme ve hava direnci önemsizdir.)",
+          "In a stunt show, a motorcyclist (total mass {m} kg) rides on the inside of a vertical circular steel loop of radius {r} m. What is the smallest speed, in m/s, at the lowest point that lets the rider pass the top without leaving the surface? (g = 10 m/s²; ignore friction and air resistance.)",
+          "Bei einer Stuntshow fährt ein Motorradfahrer (Gesamtmasse {m} kg) an der Innenseite eines senkrechten Kreisrings aus Stahl mit dem Radius {r} m. Welche kleinste Geschwindigkeit in m/s braucht er im tiefsten Punkt, um den höchsten Punkt zu passieren, ohne die Fläche zu verlassen? (g = 10 m/s²; Reibung und Luftwiderstand vernachlässigen.)"),
+        steps: { tr: ["Üst noktada sınır durumda N = 0: m·g = m·v<sub>üst</sub>²/r → v<sub>üst</sub>² = g·r = {=10*r}.", "Enerji korunumu: v<sub>alt</sub>² = v<sub>üst</sub>² + 4·g·r = {=10*r} + {=40*r} = {=50*r}.", "v<sub>alt</sub> = √{=50*r} = {v} m/s. (Genel sonuç: v<sub>alt,min</sub> = √(5·g·r); kütle sonucu etkilemez.)"],
+          en: ["At the top, in the limiting case N = 0: m·g = m·v<sub>top</sub>²/r → v<sub>top</sub>² = g·r = {=10*r}.", "Energy conservation: v<sub>bottom</sub>² = v<sub>top</sub>² + 4·g·r = {=10*r} + {=40*r} = {=50*r}.", "v<sub>bottom</sub> = √{=50*r} = {v} m/s. (General result: v<sub>bottom,min</sub> = √(5·g·r); the mass does not matter.)"],
+          de: ["Im höchsten Punkt gilt im Grenzfall N = 0: m·g = m·v<sub>oben</sub>²/r → v<sub>oben</sub>² = g·r = {=10*r}.", "Energieerhaltung: v<sub>unten</sub>² = v<sub>oben</sub>² + 4·g·r = {=10*r} + {=40*r} = {=50*r}.", "v<sub>unten</sub> = √{=50*r} = {v} m/s. (Allgemein: v<sub>unten,min</sub> = √(5·g·r); die Masse spielt keine Rolle.)"] } },
+      { // 3: kova: üstteki gerilmeden alttaki gerilme
+        vars: { m: { values: [1, 2, 3, 4, 5] }, Tu: { values: [4, 8, 10, 12, 15, 20] }, Ta: "Tu + 6 * m * 10" },
+        where: [],
+        answer: "Ta", unit: "N", decimals: 0,
+        distractors: ["Tu + 2 * m * 10", "Tu + 4 * m * 10", "Tu + 5 * m * 10", "Tu + 7 * m * 10"],
+        text: T("Düşey düzlemde ipin ucunda döndürülen {m} kg kütleli su dolu bir kovada, ipteki gerilme en üst noktada {Tu} N ölçülüyor. Hava direnci önemsiz olduğuna göre ipteki gerilme en alt noktada kaç N'dir? (g = 10 m/s²)",
+          "A bucket of water of mass {m} kg is swung on a rope in a vertical circle, and the tension at the highest point is measured as {Tu} N. Ignoring air resistance, what is the tension at the lowest point, in N? (g = 10 m/s²)",
+          "Ein mit Wasser gefüllter Eimer der Masse {m} kg wird an einem Seil auf einem senkrechten Kreis geschwungen; im höchsten Punkt misst man die Seilkraft {Tu} N. Wie groß ist die Seilkraft im tiefsten Punkt in N, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)"),
+        steps: { tr: ["Üstte: T<sub>ü</sub> + m·g = m·v<sub>ü</sub>²/r; altta: T<sub>a</sub> − m·g = m·v<sub>a</sub>²/r.", "Enerji korunumu: v<sub>a</sub>² = v<sub>ü</sub>² + 4·g·r → m·v<sub>a</sub>²/r = m·v<sub>ü</sub>²/r + 4·m·g.", "T<sub>a</sub> = T<sub>ü</sub> + 6·m·g = {Tu} + 6 · {m} · 10 = {Ta} N. (Fark her zaman 6·m·g'dir; r ve v gerekmez.)"],
+          en: ["Top: T<sub>t</sub> + m·g = m·v<sub>t</sub>²/r; bottom: T<sub>b</sub> − m·g = m·v<sub>b</sub>²/r.", "Energy conservation: v<sub>b</sub>² = v<sub>t</sub>² + 4·g·r → m·v<sub>b</sub>²/r = m·v<sub>t</sub>²/r + 4·m·g.", "T<sub>b</sub> = T<sub>t</sub> + 6·m·g = {Tu} + 6 · {m} · 10 = {Ta} N. (The difference is always 6·m·g; r and v are not needed.)"],
+          de: ["Oben: T<sub>o</sub> + m·g = m·v<sub>o</sub>²/r; unten: T<sub>u</sub> − m·g = m·v<sub>u</sub>²/r.", "Energieerhaltung: v<sub>u</sub>² = v<sub>o</sub>² + 4·g·r → m·v<sub>u</sub>²/r = m·v<sub>o</sub>²/r + 4·m·g.", "T<sub>u</sub> = T<sub>o</sub> + 6·m·g = {Tu} + 6 · {m} · 10 = {Ta} N. (Die Differenz ist immer 6·m·g; r und v werden nicht gebraucht.)"] } },
+      { // 4: looping treni: alttaki süratten üstteki sürat
+        vars: { r: { values: [4, 5, 6, 8, 10, 15] }, vu: { values: [10, 12, 14, 15, 16, 20] }, va: "sqrt(vu * vu + 40 * r)" },
+        where: ["abs(va - round(va)) < 0.000001", "vu * vu >= 10 * r"],
+        answer: "vu", unit: "m/s", decimals: 0,
+        distractors: ["va", "sqrt(va * va - 20 * r)", "sqrt(va * va - 10 * r)", "va - 2 * sqrt(10 * r)"],
+        text: T("Bir lunapark treni, yarıçapı {r} m olan düşey bir looping'in en alt noktasından {va} m/s süratle giriyor. Sürtünme ve hava direnci önemsiz olduğuna göre tren looping'in en üst noktasından kaç m/s süratle geçer? (g = 10 m/s²)",
+          "A roller coaster train enters a vertical loop of radius {r} m at its lowest point at {va} m/s. Ignoring friction and air resistance, at what speed, in m/s, does the train pass the top of the loop? (g = 10 m/s²)",
+          "Ein Achterbahnzug fährt im tiefsten Punkt eines senkrechten Loopings mit dem Radius {r} m mit {va} m/s ein. Mit welcher Geschwindigkeit in m/s durchfährt er den höchsten Punkt, wenn Reibung und Luftwiderstand vernachlässigt werden? (g = 10 m/s²)"),
+        steps: { tr: ["Mekanik enerji korunur; üst nokta alt noktadan 2r = {=2*r} m yüksektedir.", "v<sub>ü</sub>² = v<sub>a</sub>² − 4·g·r = {va}² − 4 · 10 · {r} = {=va*va} − {=40*r} = {=vu*vu}.", "v<sub>ü</sub> = {vu} m/s."],
+          en: ["Mechanical energy is conserved; the top is 2r = {=2*r} m above the bottom.", "v<sub>t</sub>² = v<sub>b</sub>² − 4·g·r = {va}² − 4 · 10 · {r} = {=va*va} − {=40*r} = {=vu*vu}.", "v<sub>t</sub> = {vu} m/s."],
+          de: ["Die mechanische Energie bleibt erhalten; der höchste Punkt liegt 2r = {=2*r} m über dem tiefsten.", "v<sub>o</sub>² = v<sub>u</sub>² − 4·g·r = {va}² − 4 · 10 · {r} = {=va*va} − {=40*r} = {=vu*vu}.", "v<sub>o</sub> = {vu} m/s."] } },
+      { // 5: bilye loop rayında: en küçük bırakma yüksekliği
+        vars: { r: { values: [0.4, 0.8, 1.2, 1.6, 2, 3.2] }, m: { values: [0.01, 0.02, 0.05] }, h: "2.5 * r" },
+        where: ["abs(h * 10 - round(h * 10)) < 0.000001"],
+        answer: "h", unit: "m", decimals: 1,
+        distractors: ["2 * r", "r", "3 * r", "2.25 * r", "1.5 * r"],
+        text: T("Sürtünmesiz bir oyuncak rayın sonundaki düşey looping'in yarıçapı {r} m'dir. {m} kg kütleli bir bilye rayın başından, looping'in en alt noktasından ölçülen h yüksekliğinden bırakılıyor. Bilyenin looping'in tepesinden kopmadan geçebilmesi için h en az kaç m olmalıdır? (g = 10 m/s²; bilye öteleme hareketi yapan bir cisim sayılacaktır.)",
+          "A frictionless toy track ends in a vertical loop of radius {r} m. A marble of mass {m} kg is released at the start of the track from a height h measured from the lowest point of the loop. What is the smallest h, in m, for which the marble passes the top of the loop without leaving the track? (g = 10 m/s²; treat the marble as a body in pure translation.)",
+          "Eine reibungsfreie Spielzeugbahn endet in einem senkrechten Looping mit dem Radius {r} m. Eine Kugel der Masse {m} kg wird am Anfang der Bahn aus der Höhe h, gemessen vom tiefsten Punkt des Loopings, losgelassen. Wie groß muss h mindestens sein, damit die Kugel den höchsten Punkt passiert, ohne die Bahn zu verlassen? (g = 10 m/s²; die Kugel gilt als rein translatierender Körper.)"),
+        steps: { tr: ["Tepede sınır durum: N = 0 → v<sub>ü</sub>² = g·r.", "Enerji korunumu (başlangıç → tepe, tepe yüksekliği 2r): m·g·h = m·g·2r + ½·m·v<sub>ü</sub>² = m·g·2r + ½·m·g·r.", "h = 2r + r/2 = 2,5·r = 2,5 · {r} = {h:1} m."],
+          en: ["At the top in the limiting case: N = 0 → v<sub>t</sub>² = g·r.", "Energy conservation (start → top, top height 2r): m·g·h = m·g·2r + ½·m·v<sub>t</sub>² = m·g·2r + ½·m·g·r.", "h = 2r + r/2 = 2.5·r = 2.5 · {r} = {h:1} m."],
+          de: ["Im höchsten Punkt im Grenzfall: N = 0 → v<sub>o</sub>² = g·r.", "Energieerhaltung (Start → oberster Punkt, Höhe 2r): m·g·h = m·g·2r + ½·m·v<sub>o</sub>² = m·g·2r + ½·m·g·r.", "h = 2r + r/2 = 2,5·r = 2,5 · {r} = {h:1} m."] } },
+    ],
   });
 
   // ---------- 3) Dönen platform: hız, sürtünme ve kayma sırası (yargı) ----------
