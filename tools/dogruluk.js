@@ -937,8 +937,25 @@ const SOLVERS = {
   },
   "fiz11-cembersel-dunya-enlem-yargi": {
     statements: (s) => {
-      // aynı ω: r = R·cosφ → v ve a cosφ ile orantılı; v_K = 2πR/T (π = 3); ivme eksene doğru ve L'de küçük
-      const ratio = Math.cos((s.phi * Math.PI) / 180), vK = (2 * 3 * 6400) / 24, aL_lt_aK = ratio < 1;
+      const k = s.kurgu || 1, rad = (d) => (d * Math.PI) / 180, near = (a, b, tol) => Math.abs(a - b) <= tol;
+      if (k === 2) { // Mars: R = 3600 km, T = 24 sa → v_K = 2πR/T (π = 3)
+        const vK = (2 * 3 * 3600) / 24, vL = vK * Math.cos(rad(s.phi));
+        return [!!s.s1, near(s.s2 ? s.vc : s.vs, vL, 0.01 * vK), (s.s3 ? Math.cos(rad(s.phi)) < 1 : Math.cos(rad(s.phi)) > 1)];
+      }
+      if (k === 3) { // iki enlem: r = R cosφ
+        const rK = 6400 * Math.cos(rad(s.pK)), rL = 6400 * Math.cos(rad(s.pL)), rKw = 6400 * Math.sin(rad(s.pK));
+        const ratioTrue = rL / rK, claimed = s.s3 ? Math.cos(rad(s.pL)) / Math.cos(rad(s.pK)) : Math.sin(rad(s.pL)) / Math.sin(rad(s.pK));
+        return [s.s1 ? rL < rK : rL > rK, near(s.s2 ? s.dK : s.dKw, rK, 0.01 * rK), near(claimed, ratioTrue, 0.01)];
+      }
+      if (k === 4) { // kişiler: F = m ω² r; periyot 24 sa; v = ω r
+        const w = 1, FK = s.mK * w * w * 1, FL = s.mL * w * w * Math.cos(rad(s.phi));
+        return [s.s1 ? FK > FL : FK < FL, !!s.s2, !!s.s3];
+      }
+      if (k === 5) { // Kuzey Kutbu: r = 0
+        return [!!s.s1, !!s.s2, !!s.s3];
+      }
+      // aynı ω (ve aynı periyot): r = R·cosφ → v_L / v_K = cosφ, a_L / a_K = cosφ; v_K = 2πR/T = 1600 km/sa
+      const ratio = Math.cos(rad(s.phi)), vK = (2 * 3 * 6400) / 24, aL_lt_aK = ratio < 1;
       const ok2 = s.q === 2 ? Math.abs((s.s2 ? s.vc : s.vs) - vK * ratio) < 0.01 * vK : Math.abs((s.s2 ? s.cphi : s.sphi) - ratio) < 0.01;
       const ok3 = s.p3 ? (s.s3 ? !aL_lt_aK : aL_lt_aK) : !s.s3;
       return [!!s.s1, ok2, ok3];
@@ -946,7 +963,22 @@ const SOLVERS = {
   },
   "fiz11-cembersel-yaricap-periyot-degisim": {
     changes: (s) => {
-      const P = Math.PI;
+      const P = Math.PI, k = s.kurgu || 1;
+      if (k === 2) { // aynı periyot; r değişir
+        const w = (2 * P) / s.Tp;
+        return [[w, w], [w * s.r1, w * s.r2], [w * w * s.r1, w * w * s.r2]];
+      }
+      if (k === 3) { // sabit yarıçap; sürat ve kütle değişir
+        return [[s.v1 / s.r, s.v2 / s.r], [(s.v1 * s.v1) / s.r, (s.v2 * s.v2) / s.r], [(s.m1 * s.v1 * s.v1) / s.r, (s.m2 * s.v2 * s.v2) / s.r]];
+      }
+      if (k === 4) { // dev/dk → f = n/60 Hz
+        const f = (n) => n / 60;
+        return [[1 / f(s.n1), 1 / f(s.n2)], [2 * P * f(s.n1) * s.r1, 2 * P * f(s.n2) * s.r2], [4 * P * P * f(s.n1) ** 2 * s.r1, 4 * P * P * f(s.n2) ** 2 * s.r2]];
+      }
+      if (k === 5) { // taş: f = 1/T, v = 2πr/T, T_ip = m·4π²r/T²
+        const F = (m, r, T) => (m * 4 * P * P * r) / (T * T);
+        return [[1 / s.T1, 1 / s.T2], [(2 * P * s.r1) / s.T1, (2 * P * s.r2) / s.T2], [F(s.m1, s.r1, s.T1), F(s.m2, s.r2, s.T2)]];
+      }
       return [[(2 * P) / s.T1, (2 * P) / s.T2], [(2 * P * s.r1) / s.T1, (2 * P * s.r2) / s.T2], [(4 * P * P * s.r1) / (s.T1 * s.T1), (4 * P * P * s.r2) / (s.T2 * s.T2)]];
     },
   },
