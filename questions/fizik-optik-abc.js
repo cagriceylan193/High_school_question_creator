@@ -266,7 +266,7 @@
           [["K", 14, v.hK, v.nK, "liq"], ["L", 132, v.hL, v.nL, "liq2"], ["M", 250, v.hM, v.nM, "liq3"]].forEach(([lb, x, h, n, cls]) => {
             const ys = 120, yl = ys - h * 2.4;
             s.add(f.vessel(x, ys - 10, 62, 70, 70, cls), f.circle(x + 31, yl, 7, "lamp"), f.dashed(x + 31, yl + 8, x + 31, ys - 10), f.text(x + 50, ys + 40, "n = " + f.n(n), { size: 10, a: "end" }));
-            s.add(f.text(x + 8, (yl + ys) / 2, f.n(h) + " cm", { size: 10, a: "start", cls: "mut" }), f.text(x + 31, ys + 74, lb, { cls: "b" }), f.poly([[x + 24, ys + 8], [x + 38, ys + 4], [x + 38, ys + 12]], "obj"));
+            s.add(f.text(x + 38, (yl + ys) / 2, f.n(h) + " cm", { size: 10, a: "start", cls: "mut", halo: true }), f.text(x + 31, ys + 74, lb, { cls: "b" }), f.poly([[x + 24, ys + 8], [x + 38, ys + 4], [x + 38, ys + 12]], "obj"));
           });
           return s;
         },
@@ -325,7 +325,7 @@
           [["K", 14, v.oK, v.wK], ["L", 132, v.oL, v.wL], ["M", 250, v.oM, v.wM]].forEach(([lb, x, o, w]) => {
             const yb = 186, sc = 3.1;
             s.add(f.vessel(x, 20, 62, 166, (o + w) * sc, "liq3"), f.rect(x, yb - w * sc, 62, w * sc, "liq"), f.rect(x + 18, yb - 4, 26, 4, "obj"));
-            s.add(f.text(x + 31, yb - w * sc / 2, f.t({ tr: "su", en: "water", de: "Wasser" }), { size: 10, cls: "mut" }), f.text(x + 31, yb - w * sc - o * sc / 2, f.t({ tr: "yağ", en: "oil", de: "Öl" }), { size: 10, cls: "mut" }), f.text(x + 31, 204, lb, { cls: "b" }));
+            s.add(f.text(x + 31, yb - w * sc / 2, f.t({ tr: "su ", en: "water ", de: "Wasser " }) + w + " cm", { size: 10, cls: "mut" }), f.text(x + 31, yb - w * sc - o * sc / 2, f.t({ tr: "yağ ", en: "oil ", de: "Öl " }) + o + " cm", { size: 10, cls: "mut" }), f.text(x + 31, 204, lb, { cls: "b" }));
           });
           return s;
         },
@@ -353,7 +353,17 @@
           ["Havadan dik bakışta görünür derinlik h' = h / n, buradan gerçek derinlik h = h' · n.", "h<sub>K</sub> = {aK} · {nK} = {gK:2} m; h<sub>L</sub> = {aL} · {nL} = {gL:2} m; h<sub>M</sub> = {aM} · {nM} = {gM:2} m.", "Değerler büyükten küçüğe sıralanır; en derin görünen tank en derin tank olmak zorunda değildir."],
           ["Viewed perpendicularly from air the apparent depth is h' = h / n, so the real depth is h = h' · n.", "h<sub>K</sub> = {aK} · {nK} = {gK:2} m; h<sub>L</sub> = {aL} · {nL} = {gL:2} m; h<sub>M</sub> = {aM} · {nM} = {gM:2} m.", "Order the values from largest to smallest; the tank that looks deepest need not be the deepest."],
           ["Senkrecht aus Luft gesehen gilt h' = h / n, also wahre Tiefe h = h' · n.", "h<sub>K</sub> = {aK} · {nK} = {gK:2} m; h<sub>L</sub> = {aL} · {nL} = {gL:2} m; h<sub>M</sub> = {aM} · {nM} = {gM:2} m.", "Die Werte werden der Größe nach geordnet; der am tiefsten wirkende Tank ist nicht unbedingt der tiefste."]),
-        figure: undefined,
+        figure: (v, f) => {
+          const s = f.svg(380, 215), top = 40, H = 140;
+          [["K", 14, v.aK, v.nK, "liq"], ["L", 132, v.aL, v.nL, "liq2"], ["M", 250, v.aM, v.nM, "liq3"]].forEach(([lb, x, a, n, cls]) => {
+            const yb = top + H, lh = 120, ya = yb - lh + lh / n;
+            s.add(f.vessel(x, top, 62, H, lh, cls), f.circle(x + 31, Math.min(ya, yb - 8), 4, "ghost"), f.circle(x + 31, yb - 5, 4, "obj"), f.dimV(x + 68, yb - lh, Math.min(ya, yb - 8), f.n(a) + " m", false),
+              f.text(x + 31, yb - lh + 12, "n = " + f.n(n), { size: 11, halo: true }), f.text(x + 31, yb + 14, lb, { cls: "b" }), f.arrow(x + 31, 8, x + 31, top - 4, "thin", 6),
+              f.text(x + 36, yb - 12, "?", { a: "start", cls: "b", size: 11, halo: true }));
+          });
+          s.add(f.text(190, 206, f.t({ tr: "kesikli: görünür yer; dolu: gerçek yer (derinlik = ?)", en: "dashed: apparent position; solid: real position (depth = ?)", de: "gestrichelt: scheinbare Lage; voll: wahre Lage (Tiefe = ?)" }), { size: 11, cls: "mut", halo: true }));
+          return s;
+        },
       },
     ],
   });
@@ -580,6 +590,7 @@
       "On an optical bench the distance between a candle and a screen is {L} cm. A thin converging lens is moved between them. At a certain position a sharp, inverted image of the flame appears on the screen; {if:r|the image is {m} times as tall as the flame.|the flame is {m} times as tall as the image.} What is the focal length of the lens, in cm?",
       "Auf einer optischen Bank sind Kerze und Schirm {L} cm voneinander entfernt. Eine dünne Sammellinse wird zwischen ihnen verschoben. An einer bestimmten Stelle entsteht auf dem Schirm ein scharfes, umgekehrtes Bild der Flamme; {if:r|das Bild ist {m}-mal so hoch wie die Flamme.|die Flamme ist {m}-mal so hoch wie das Bild.} Wie groß ist die Brennweite der Linse in cm?",
     ),
+    figure: (v, f) => f.mercekSekli({ f: v.f, u: v.dO, noF: true, nesne: f.t({ tr: "mum", en: "candle", de: "Kerze" }), perde: true, du: "d", dv: "d′", dL: "L = " + v.L + " cm" }),
     // Kurgular: ince kenarlı mercek; iki eşlenik konum (Bessel), slayt projektörü, fotoğraf makinesinde netleme, büyüteç.
     scenarios: [
       {}, // 1: mum–perde uzaklığı ve büyütme (ana şablon)
@@ -605,6 +616,7 @@
           ["Bei festem Abstand Quelle–Schirm können Gegenstands- und Bildweite vertauschen: g an der einen Stelle, {L} − g an der anderen; die Stellungen liegen symmetrisch zur Mitte.", "Stellungen: g₁ = ({L} − {e}) / 2 = {p1} cm und g₂ = ({L} + {e}) / 2 = {p2} cm (von der Quelle aus).", "In der ersten Stellung g = {p1} cm, b = {p2} cm: 1/f = 1/{p1} + 1/{p2} ⇒ f = {p1} · {p2} / {L} = {f} cm."]),
       },
       { // 3: slayt projektörü; duvardaki görüntünün boyundan odak uzaklığı
+        figure: (v, f) => f.mercekSekli({ f: v.f, u: v.u, ho: 10, noF: true, nesne: f.t({ tr: "slayt " + f.n(v.w) + " cm", en: "slide " + f.n(v.w) + " cm", de: "Dia " + f.n(v.w) + " cm" }), perde: true, perdeEt: f.t({ tr: "duvar " + f.n(v.W) + " cm", en: "wall " + f.n(v.W) + " cm", de: "Wand " + f.n(v.W) + " cm" }), du: "d", dv: "d′ = " + v.v + " cm" }),
         vars: { f: { values: [8, 10, 12, 15, 16, 20] }, m: { values: [15, 19, 24, 29, 39, 49] }, w: { values: [2, 2.4, 3.6] }, v: "f * (m + 1)", W: "m * w", vm: "v / 100", u: "v / m" },
         where: ["v >= 150", "v <= 600", "(v / 10) == round(v / 10)"],
         answer: "f", decimals: 1, unit: "cm",
@@ -619,6 +631,15 @@
           ["Vergrößerung: m = {W} / {w} = {m}; Bildweite b = {v} cm.", "Gegenstandsweite (Dia): g = b / m = {v} / {m} = {u:2} cm.", "1/f = 1/g + 1/b = (m + 1) / b ⇒ f = {v} / {=m+1} = {f} cm."]),
       },
       { // 4: fotoğraf makinesinde yakın cisme netleme; objektifin kayması
+        figure: (v, f) => ((s) => {
+          const xs = 270, fp = 120, dp = Math.max(14, Math.min(40, v.D / v.f * 120)), x1 = xs - fp, x2 = x1 - dp;
+          s.add(f.line(8, 110, 332, 110, "thin"), f.line(xs, 62, xs, 158, "screen"), f.text(xs, 52, f.t({ tr: "sensör", en: "sensor", de: "Sensor" }), { size: 11, cls: "mut", halo: true }),
+            f.line(x1, 50, x1, 170, "ln thick"), f.line(x2, 50, x2, 170, "ghost"), f.dot(xs, 110, 3));
+          for (const y of [-26, 26]) s.add(f.dashed(10, 110 + y, x1, 110 + y), f.dashed(x1, 110 + y, xs, 110));
+          s.add(f.text(18, 80, f.t({ tr: "uzak cisim", en: "distant object", de: "ferner Gegenstand" }), { a: "start", size: 11, cls: "mut", halo: true }), f.dimH(x1, xs, 186, "f = " + v.f + " mm", true), f.dimH(x2, x1, 150, "D = ?", true),
+            f.text(x2, 40, f.t({ tr: "yakın cisim için konum", en: "position for near object", de: "Stellung für nahen Gegenstand" }), { size: 11, cls: "mut", halo: true }), f.text(170, 226, f.t({ tr: "yakındaki çiçek: " + f.n(v.u) + " m", en: "flower nearby: " + f.n(v.u) + " m", de: "Blume in der Nähe: " + f.n(v.u) + " m" }), { size: 11, cls: "b", halo: true }));
+          return s;
+        })(f.svg(340, 240)),
         vars: { f: { values: [25, 50] }, g: { values: [250, 500, 1000, 1250, 2500] }, u: "(g + f) / 1000", D: "f * f / g", vv: "f + D" },
         where: [],
         answer: "D", decimals: 3, unit: "mm",
@@ -633,6 +654,7 @@
           ["Weit entfernte Gegenstände werden im Brennpunkt abgebildet (Sensor {f} mm entfernt). Kommt der Gegenstand näher, rückt das Bild von der Linse weg.", "g = {u} m = {=u*1000} mm. 1/b = 1/{f} − 1/{=u*1000} ⇒ b = {f} · {=u*1000} / {g} = {vv:2} mm.", "Nötige Verschiebung: b − f = {vv:2} − {f} = {D:2} mm."]),
       },
       { // 5: büyüteçle pul inceleme; istenen büyütme için uzaklık
+        figure: (v, f) => f.mercekSekli({ f: v.f, u: v.u, nesne: f.t({ tr: "pul", en: "stamp", de: "Marke" }), goruntu: f.t({ tr: "sanal görüntü (" + f.n(v.m) + " kat)", en: "virtual image (" + f.n(v.m) + "×)", de: "virtuelles Bild (" + f.n(v.m) + "-fach)" }), du: "d = ?" }),
         vars: { f: { values: [5, 6, 8, 10, 12, 15, 20] }, m: { values: [1.5, 2, 2.5, 3, 4, 5] }, u: "f * (m - 1) / m", vi: "m * u" },
         where: ["u * 10 == round(u * 10)"],
         answer: "u", decimals: 1, unit: "cm",

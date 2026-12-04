@@ -366,8 +366,45 @@
     return g;
   }
 
+
+  // İnce mercek şekli: o = {f (işaretli), u, ho, nesne, goruntu, perde, dim: {u,v}, u2 (ikinci konum, yalnız cisim+görüntü), unit}
+  function mercekSekli(o) {
+    const f = this;
+    const s = f.svg(340, 250), Ay = 118, F = o.f, u = o.u, v = 1 / (1 / F - 1 / u), real = v > 0, conv = F > 0;
+    const u2 = o.u2 || 0, v2 = u2 ? 1 / (1 / F - 1 / u2) : 0;
+    const left = Math.max(u, u2, real ? 0 : -v, Math.abs(F)), right = Math.max(real ? v : 0, u2 ? v2 : 0, Math.abs(F));
+    const k = Math.min(14, 292 / (left + right + 0.001)), Vx = 24 + left * k, H = 62;
+    const ho = Math.min(o.ho || 18, 56 / Math.max(1, Math.abs(v / u), u2 ? Math.abs(v2 / u2) : 0));
+    const xo = Vx - u * k, xi = Vx + v * k, m = -v / u, yi = Ay - m * ho, tip = [xo, Ay - ho], P1 = [Vx, Ay - ho];
+    s.add(f.line(8, Ay, 332, Ay, "thin"), f.line(Vx, Ay - H, Vx, Ay + H, "ln thick"));
+    const d = conv ? 1 : -1;
+    for (const sy of [-1, 1]) s.add(f.polyline([[Vx - 6, Ay + sy * (H - d * 8)], [Vx, Ay + sy * H], [Vx + 6, Ay + sy * (H - d * 8)]]));
+    const ext = (A, B, L) => { const dx = A[0] - B[0], dy = A[1] - B[1], n = Math.hypot(dx, dy); return [A[0] + dx / n * L, A[1] + dy / n * L]; };
+    s.add(f.arrow(xo, Ay, xo, Ay - ho, "ln", 6), f.text(Math.min(Math.max(xo, 56), 290), Ay + 30, o.nesne, { size: 11, cls: "mut", halo: true }));
+    s.add(f.line(tip[0], tip[1], P1[0], P1[1], "dash"), f.line(tip[0], tip[1], Vx, Ay, "dash"));
+    if (real) {
+      s.add(f.line(P1[0], P1[1], xi, yi, "dash"), f.line(Vx, Ay, xi, yi, "dash"), f.arrow(xi, Ay, xi, yi, "acc", 6));
+      if (o.perde) s.add(f.line(xi, Ay - 70, xi, Ay + 70, "screen"), f.text(xi, Ay - 80, o.perdeEt || f.t({ tr: "perde", en: "screen", de: "Schirm" }), { size: 11, cls: "mut", halo: true }));
+      else s.add(f.text(Math.min(Math.max(xi, 56), 290), yi + (yi > Ay ? 12 : -12), o.goruntu, { size: 11, cls: "mut", halo: true }));
+    } else {
+      const I = [xi, yi], e1 = ext(P1, I, 60), e2 = ext([Vx, Ay], tip, 60);
+      s.add(f.line(P1[0], P1[1], e1[0], e1[1], "dash"), f.line(Vx, Ay, e2[0], e2[1], "dash"), f.line(P1[0], P1[1], xi, yi, "ghost"), f.line(Vx, Ay, xi, yi, "ghost"), f.arrow(xi, Ay, xi, yi, "ghost", 6),
+        f.text(Math.min(Math.max(xi, 56), 290), yi + (yi < Ay ? -12 : 12), o.goruntu, { size: 11, cls: "mut", halo: true }));
+    }
+    if (u2) {
+      const xo2 = Vx - u2 * k, xi2 = Vx + v2 * k, yi2 = Ay + (v2 / u2) * ho;
+      s.add(f.arrow(xo2, Ay, xo2, Ay - ho, "ghost", 6), f.arrow(xi2, Ay, xi2, yi2, "ghost", 6), f.text(Math.min(Math.max(xo2, 40), 290), Ay + 46, o.nesne2, { size: 11, cls: "mut", halo: true }));
+    }
+    const fa = Math.abs(F) * k;
+    if (!o.noF) for (const sx of [-1, 1]) { s.add(f.circle(Vx + sx * fa, Ay, 2.5, "dot"), f.text(Vx + sx * fa, Ay + 14, sx < 0 ? "F" : "F′", { cls: "b", halo: true })); }
+    s.add(f.dimH(xo, Vx, 186, o.du || ("d₀ = " + u + " cm"), true));
+    if (o.dv) s.add(f.dimH(Math.min(Vx, xi), Math.max(Vx, xi), 208, o.dv, true));
+    if (o.dL) s.add(f.dimH(Math.min(xo, xi), Math.max(xo, xi), 230, o.dL, true));
+    return s;
+  }
+
   root.QB_FIG = {
-    uTube,
+    uTube, mercekSekli,
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
     simge, withIcon, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, table, car, box, nesne, zemin, kisi, label, esc,
     simgeOf: {

@@ -914,39 +914,6 @@
     ],
   });
 
-  // İnce mercek şekli: o = {f (işaretli), u, ho, nesne, goruntu, perde, dim: {u,v}, u2 (ikinci konum, yalnız cisim+görüntü), unit}
-  function mercekSekli(f, o) {
-    const s = f.svg(340, 250), Ay = 118, F = o.f, u = o.u, v = 1 / (1 / F - 1 / u), real = v > 0, conv = F > 0;
-    const u2 = o.u2 || 0, v2 = u2 ? 1 / (1 / F - 1 / u2) : 0;
-    const left = Math.max(u, u2, real ? 0 : -v, Math.abs(F)), right = Math.max(real ? v : 0, u2 ? v2 : 0, Math.abs(F));
-    const k = Math.min(14, 292 / (left + right + 0.001)), Vx = 24 + left * k, ho = o.ho || 18, H = 62;
-    const xo = Vx - u * k, xi = Vx + v * k, m = -v / u, yi = Ay - m * ho, tip = [xo, Ay - ho], P1 = [Vx, Ay - ho];
-    s.add(f.line(8, Ay, 332, Ay, "thin"), f.line(Vx, Ay - H, Vx, Ay + H, "ln thick"));
-    const d = conv ? 1 : -1;
-    for (const sy of [-1, 1]) s.add(f.polyline([[Vx - 6, Ay + sy * (H - d * 8)], [Vx, Ay + sy * H], [Vx + 6, Ay + sy * (H - d * 8)]]));
-    const ext = (A, B, L) => { const dx = A[0] - B[0], dy = A[1] - B[1], n = Math.hypot(dx, dy); return [A[0] + dx / n * L, A[1] + dy / n * L]; };
-    s.add(f.arrow(xo, Ay, xo, Ay - ho, "ln", 6), f.text(Math.min(Math.max(xo, 56), 290), Ay + 30, o.nesne, { size: 11, cls: "mut", halo: true }));
-    s.add(f.line(tip[0], tip[1], P1[0], P1[1], "dash"), f.line(tip[0], tip[1], Vx, Ay, "dash"));
-    if (real) {
-      s.add(f.line(P1[0], P1[1], xi, yi, "dash"), f.line(Vx, Ay, xi, yi, "dash"), f.arrow(xi, Ay, xi, yi, "acc", 6));
-      if (o.perde) s.add(f.line(xi, Ay - 70, xi, Ay + 70, "screen"), f.text(xi, Ay - 80, f.t({ tr: "perde", en: "screen", de: "Schirm" }), { size: 11, cls: "mut", halo: true }));
-      else s.add(f.text(Math.min(Math.max(xi, 56), 290), yi + (yi > Ay ? 12 : -12), o.goruntu, { size: 11, cls: "mut", halo: true }));
-    } else {
-      const I = [xi, yi], e1 = ext(P1, I, 60), e2 = ext([Vx, Ay], tip, 60);
-      s.add(f.line(P1[0], P1[1], e1[0], e1[1], "dash"), f.line(Vx, Ay, e2[0], e2[1], "dash"), f.line(P1[0], P1[1], xi, yi, "ghost"), f.line(Vx, Ay, xi, yi, "ghost"), f.arrow(xi, Ay, xi, yi, "ghost", 6),
-        f.text(Math.min(Math.max(xi, 56), 290), yi + (yi < Ay ? -12 : 12), o.goruntu, { size: 11, cls: "mut", halo: true }));
-    }
-    if (u2) {
-      const xo2 = Vx - u2 * k, xi2 = Vx + v2 * k, yi2 = Ay + (v2 / u2) * ho;
-      s.add(f.arrow(xo2, Ay, xo2, Ay - ho, "ghost", 6), f.arrow(xi2, Ay, xi2, yi2, "ghost", 6), f.text(Math.min(Math.max(xo2, 40), 290), Ay + 46, o.nesne2, { size: 11, cls: "mut", halo: true }));
-    }
-    const fa = Math.abs(F) * k;
-    for (const sx of [-1, 1]) { s.add(f.circle(Vx + sx * fa, Ay, 2.5, "dot"), f.text(Vx + sx * fa, Ay + 14, sx < 0 ? "F" : "F′", { cls: "b", halo: true })); }
-    s.add(f.dimH(xo, Vx, 196, o.du || ("d₀ = " + u + " cm"), true));
-    if (o.dv) s.add(f.dimH(Math.min(Vx, xi), Math.max(Vx, xi), 226, o.dv, true));
-    return s;
-  }
-
   add({
     id: "fiz10-mercek-boy", topic: "optik", grade: 10, level: 3,
     vars: { s: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, f: "pick(s, 20, 20, 20, 10, 10, 10, 12, 12)", u: "pick(s, 30, 60, 40, 15, 30, 12, 36, 24)", v: "pick(s, 60, 30, 40, 30, 15, 60, 18, 24)", h: { values: [2, 4, 6, 10] } },
@@ -956,12 +923,12 @@
       "Odak uzaklığı {f} cm olan ince kenarlı bir merceğin önüne, asal eksene dik olarak duran {h} cm boyundaki bir cisim mercekten {u} cm uzağa konuyor. Perdede oluşan görüntünün boyu kaç cm'dir?",
       "An object {h} cm tall stands upright on the axis {u} cm in front of a converging lens with a focal length of {f} cm. How tall is the image on the screen, in cm?",
       "Ein {h} cm hoher Gegenstand steht senkrecht zur Achse {u} cm vor einer Sammellinse mit der Brennweite {f} cm. Wie groß ist das Bild auf dem Schirm, in cm?"),
-    figure: (v, f) => mercekSekli(f, { f: v.f, u: v.u, nesne: f.$("h") + " cm", perde: true, dv: "v = " + v.v + " cm", goruntu: "" }),
+    figure: (v, f) => f.mercekSekli({ f: v.f, u: v.u, nesne: f.$("h") + " cm", perde: true, dv: "v = " + v.v + " cm", goruntu: "" }),
     // Kurgular: ince mercekler; büyüteçle pul, slayt makinesi, miyop gözlüğü (ıraksak), mumun kaydırılması.
     scenarios: [
       {}, // 1: yakınsak mercek, perdedeki görüntü boyu (ana şablon)
       { // 2: büyüteç; odak içindeki pul
-        figure: (v, f) => mercekSekli(f, { f: v.f, u: v.u, nesne: f.t({ tr: "pul (" + v.h + " mm)", en: "stamp (" + v.h + " mm)", de: "Marke (" + v.h + " mm)" }), goruntu: f.t({ tr: "sanal görüntü", en: "virtual image", de: "virtuelles Bild" }), du: "d₀ = " + v.u + " cm" }),
+        figure: (v, f) => f.mercekSekli({ f: v.f, u: v.u, nesne: f.t({ tr: "pul (" + v.h + " mm)", en: "stamp (" + v.h + " mm)", de: "Marke (" + v.h + " mm)" }), goruntu: f.t({ tr: "sanal görüntü", en: "virtual image", de: "virtuelles Bild" }), du: "d₀ = " + v.u + " cm" }),
         vars: { i: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, f: "pick(i, 10, 10, 10, 12, 12, 15, 20, 20)", u: "pick(i, 5, 6, 8, 8, 9, 10, 15, 10)", h: { values: [4, 6, 8, 10] }, H: "h * f / (f - u)" },
         where: [],
         answer: "H", decimals: 1, unit: "mm",
@@ -976,7 +943,7 @@
           ["Die Marke liegt innerhalb der Brennweite ({u} cm < {f} cm); das Bild ist virtuell, aufrecht und vergrößert.", "1/b = 1/{f} − 1/{u} ⇒ b = {u} · {f} / ({u} − {f}) = {=u*f/(u-f):2} cm (minus: virtuell, auf der Gegenstandsseite).", "Vergrößerung: |b| / g = {=f/(f-u):2}.", "Bildhöhe: {h} · {=f/(f-u):2} = {H:1} mm."]),
       },
       { // 3: slayt makinesi; görüntü boyu ve perde uzaklığından odak uzaklığı
-        figure: (v, f) => mercekSekli(f, { f: v.f, u: v.v / v.m, ho: 12, nesne: f.t({ tr: "slayt " + v.h + " cm", en: "slide " + v.h + " cm", de: "Dia " + v.h + " cm" }), perde: true, du: "d₀ = ?", dv: "v = " + v.v + " cm" }),
+        figure: (v, f) => f.mercekSekli({ f: v.f, u: v.v / v.m, ho: 12, nesne: f.t({ tr: "slayt " + v.h + " cm", en: "slide " + v.h + " cm", de: "Dia " + v.h + " cm" }), perde: true, du: "d₀ = ?", dv: "v = " + v.v + " cm" }),
         vars: { f: { values: [10, 12, 15, 20, 25] }, m: { values: [10, 20, 24, 30] }, h: { values: [2, 3, 4] }, v: "(m + 1) * f", H: "m * h" },
         where: [],
         answer: "f", decimals: 1, unit: "cm",
@@ -991,7 +958,7 @@
           ["Vergrößerung: m = {H} / {h} = {m}; sie ist auch b / g.", "Abstand Dia–Linse: g = {v} / {m} = {=v/m:2} cm.", "1/f = 1/g + 1/b = {m}/{v} + 1/{v} = {=m+1}/{v}.", "f = {v} / {=m+1} = {f:1} cm."]),
       },
       { // 4: miyop gözlüğü; ıraksak mercekte küçük düz görüntü
-        figure: (v, f) => mercekSekli(f, { f: -v.f, u: v.u, nesne: f.t({ tr: "kalemlik " + v.h + " cm", en: "pencil holder " + v.h + " cm", de: "Stifthalter " + v.h + " cm" }), goruntu: f.t({ tr: "sanal görüntü", en: "virtual image", de: "virtuelles Bild" }), du: "d₀ = " + v.u + " cm" }),
+        figure: (v, f) => f.mercekSekli({ f: -v.f, u: v.u, nesne: f.t({ tr: "kalemlik " + v.h + " cm", en: "pencil holder " + v.h + " cm", de: "Stifthalter " + v.h + " cm" }), goruntu: f.t({ tr: "sanal görüntü", en: "virtual image", de: "virtuelles Bild" }), du: "d₀ = " + v.u + " cm" }),
         vars: { i: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, f: "pick(i, 10, 10, 20, 15, 12, 20, 10, 15)", u: "pick(i, 30, 15, 30, 35, 18, 80, 40, 60)", h: { values: [5, 10, 15, 20] }, H: "h * f / (u + f)" },
         where: ["abs(H * 10 - round(H * 10)) < 0.000001"],
         answer: "H", decimals: 1, unit: "cm",
@@ -1006,7 +973,7 @@
           ["Bei der Zerstreuungslinse ist der Brennpunkt virtuell: f = −{f} cm.", "1/b = 1/f − 1/g = −1/{f} − 1/{u} ⇒ |b| = {f} · {u} / {=u+f} = {=f*u/(u+f):2} cm.", "Vergrößerung: |b| / g = {f} / {=u+f} = {=f/(u+f):2}.", "Bildhöhe: {h} · {=f/(u+f):2} = {H:1} cm."]),
       },
       { // 5: mum uzaklaştırılıyor, perde yeniden ayarlanıyor; görüntü boyundaki azalma
-        figure: (v, f) => mercekSekli(f, { f: v.f, u: v.u1, u2: v.u2, nesne: f.t({ tr: "mum (önce)", en: "candle (before)", de: "Kerze (vorher)" }), nesne2: f.t({ tr: "sonra", en: "after", de: "nachher" }), perde: true, du: "d₁ = " + v.u1 + " cm  →  d₂ = " + v.u2 + " cm", dv: "" }),
+        figure: (v, f) => f.mercekSekli({ f: v.f, u: v.u1, u2: v.u2, nesne: f.t({ tr: "mum (önce)", en: "candle (before)", de: "Kerze (vorher)" }), nesne2: f.t({ tr: "sonra", en: "after", de: "nachher" }), perde: true, du: "d₁ = " + v.u1 + " cm  →  d₂ = " + v.u2 + " cm", dv: "" }),
         vars: { i: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, f: "pick(i, 10, 10, 20, 20, 12, 12, 10, 20)", u1: "pick(i, 12, 15, 25, 30, 16, 15, 12, 40)", u2: "pick(i, 20, 30, 40, 60, 24, 36, 15, 100)", h: { values: [2, 3, 4, 5] },
           m1: "f / (u1 - f)", m2: "f / (u2 - f)", D: "h * (m1 - m2)" },
         where: [],
