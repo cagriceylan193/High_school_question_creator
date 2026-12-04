@@ -502,4 +502,8 @@ QB.curriculum({
   "fiz9-basinc-emme-pompasi-en-yuksek-sutun": 9,       // FİZ.9.3.4
   "fiz9-isi-erime-kaynama-tablo-hal-yargi": 9,         // FİZ.9.4.3
   "fiz9-isi-erime-isisi-uc-ornek-siralama": 9,         // FİZ.9.4.3
+  "fiz10-hareket-uc-arac-ivme-birim-siralama": 10,     // FİZ.10.1.2
+  "fiz10-hareket-xt-iki-arac-sonraki-uzaklik": 10,     // FİZ.10.1.1
+  "fiz10-hareket-ucak-pist-durma-degisim": 10,         // FİZ.10.1.3
+  "yazili-hareket-surucu-tepki-fren-mesafesi": 10,     // FİZ.10.1.3
 });

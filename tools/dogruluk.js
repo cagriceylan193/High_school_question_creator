@@ -1879,6 +1879,36 @@ const SOLVERS = {
   "fiz9-isi-erime-isisi-uc-ornek-siralama": {
     order: (s) => ({ K: s.mK * s.lK, L: s.mL * s.lL, M: s.mM * s.lM }),
   },
+  // --- Muzaffer-C parti 2: fizik-hareket-ivme10.js ---
+  "fiz10-hareket-uc-arac-ivme-birim-siralama": {
+    order: (s) => {
+      const V = { 1: [0, 2, 4, 6, 8, 10, 15], 2: [0, 18, 36, 54, 72, 90, 108] };
+      const acc = (X) => { const u = s["u" + X], k = u === 1 ? 1 : 1000 / 3600; return Math.abs(V[u][s["j" + X] - 1] - V[u][s["i" + X] - 1]) * k / s["t" + X]; };
+      return { K: acc("K"), L: acc("L"), M: acc("M") };
+    },
+  },
+  "fiz10-hareket-xt-iki-arac-sonraki-uzaklik": (s) => {
+    // Grafiğin iki noktasından doğru denklemi; ardından t = tq'ya uzatma (adım adım konum toplama)
+    const at = (a, b) => { let x = 20 * a; const v = (20 * b - 20 * a) / 10; for (let t = 0; t < s.tq; t++) x += v; return x; };
+    return Math.abs(at(s.k0, s.k1) - at(s.l0, s.l1));
+  },
+  "fiz10-hareket-ucak-pist-durma-degisim": {
+    changes: (s) => {
+      const durum = (v, a) => { const t = v / a; return [t, v * t - a * t * t / 2, (v * t - a * t * t / 2) / t]; };
+      const v2 = s.m === 2 ? s.v0 + 10 : s.m === 3 ? s.v0 - 10 : s.v0;
+      const a2 = s.m === 1 ? s.a * 0.6 : s.m === 5 ? s.a * 1.5 : s.a;   // ıslak/buzlu/tozlu yüzey: azalır; ek fren: artar; kütle: değişmez
+      const b = durum(s.v0, s.a), c = durum(v2, a2);
+      return [[b[0], c[0]], [b[1], c[1]], [b[2], c[2]]];
+    },
+  },
+  "yazili-hareket-surucu-tepki-fren-mesafesi": {
+    parts: {
+      0: (s) => s.vk * 1000 / 3600,
+      1: (s) => (s.vk * 1000 / 3600) * s.tr,
+      2: (s) => { const v = s.vk * 1000 / 3600, t = v / s.a; return v * t - s.a * t * t / 2; },
+      3: (s) => { const v = s.vk * 1000 / 3600, t = v / s.a; return v * s.tr + v * t - s.a * t * t / 2; },
+    },
+  },
 };
 
 function run(QB, opts = {}) {
