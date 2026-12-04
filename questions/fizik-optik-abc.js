@@ -92,7 +92,7 @@
               f.dashed(xe, ym, xm, ym - hm), f.dashed(xe, ym, xm, ym + hm), f.line(xm, ym - hm, xm, ym + hm, "mirror"),
               f.circle(xe, ym, 7, "obj"), f.dot(xe - 3, ym, 2));
             s.add(f.text(xe + 4, ym - 18, f.t({ tr: "sürücü", en: "driver", de: "Fahrerin" }), { cls: "mut" }), f.text(xm + 4, ym + hm + 12, f.t({ tr: "dikiz aynası", en: "mirror", de: "Spiegel" }), { cls: "mut", a: "start" }),
-              f.text(xw + 22, ym, f.t({ tr: "kamyon", en: "lorry", de: "Lkw" }), { cls: "mut" }), f.text(xw + 22, ym - 62, f.$("W") + " cm", { cls: "mut" }),
+              f.text(xw + 22, ym + 62, f.t({ tr: "kamyon", en: "lorry", de: "Lkw" }), { cls: "mut" }), f.text(xw + 22, ym - 62, f.$("W") + " cm", { cls: "mut" }),
               f.dimH(xm, xe, 170, f.$("a") + " m", false), f.dimH(xm, xw, 195, f.$("b") + " m", true));
             return s;
           },
@@ -118,8 +118,8 @@
             s.add(f.rect(xm, 12, xw - xm, 176, "ghost"), f.line(xm + 22, ym - hm + 6, xm + 22, ym + hm - 6, "thin"),
               f.dashed(x2, ym, xm, ym - hm), f.dashed(x2, ym, xm, ym + hm), f.line(xm, ym - hm, xm, ym + hm, "mirror"), f.line(xw, 12, xw, 188, "screen"),
               f.circle(x1, ym, 7, "ghost"), f.circle(x2, ym, 7, "obj"), f.dot(x2 - 3, ym, 2), f.arrow(x1 - 10, ym + 18, x2 + 12, ym + 18, "acc"));
-            s.add(f.text(xm + 26, 24, f.t({ tr: "bale barı", en: "barre", de: "Stange" }), { cls: "mut", a: "start", size: 11 }), f.text(xm, ym + hm + 12, f.t({ tr: "stüdyo aynası", en: "studio mirror", de: "Spiegel" }), { cls: "mut" }),
-              f.text(xw - 6, 24, f.t({ tr: "karşı duvar", en: "opposite wall", de: "Gegenwand" }), { cls: "mut", a: "end" }), f.text(x2, ym - 16, f.t({ tr: "dansçı", en: "dancer", de: "Tänzerin" }), { cls: "mut", size: 11 }),
+            s.add(f.text(xm + 26, 24, f.t({ tr: "bale barı", en: "barre", de: "Stange" }), { cls: "mut", a: "start", size: 11 }), f.text(xm - 4, ym + hm + 12, f.t({ tr: "ayna", en: "mirror", de: "Spiegel" }), { cls: "mut", a: "end" }),
+              f.text(xw - 6, 24, f.t({ tr: "karşı duvar", en: "opposite wall", de: "Gegenwand" }), { cls: "mut", a: "end" }), f.text(x2 + 12, ym - 16, f.t({ tr: "dansçı", en: "dancer", de: "Tänzerin" }), { cls: "mut", size: 11, a: "start" }),
               f.dimV(xm - 14, ym - hm, ym + hm, f.$("L") + " cm", true), f.dimH(xm, x2, 206, f.$("a2") + " m", false), f.dimH(xm, x1, 226, f.$("a1") + " m", false), f.dimH(xm, xw, 246, f.$("b") + " m", true));
             return s;
           },
@@ -176,7 +176,7 @@
               f.rect(xe + 12, ym + 14, 20, 12, "obj", 2), f.circle(xe, ym, 7, "obj"), f.dot(xe - 3, ym, 2),
               f.rect(xw - 22, 138, 16, 10, "obj", 2), f.circle(xw - 18, 150, 2.5), f.circle(xw - 10, 150, 2.5), f.arrow(xw - 14, 134, xw - 14, 100, "acc"));
             s.add(f.text(xe, ym - 18, f.t({ tr: "kasiyer", en: "cashier", de: "Kassiererin" }), { cls: "mut" }), f.text(xe + 22, ym + 36, f.t({ tr: "kasa", en: "till", de: "Kasse" }), { cls: "mut", size: 10 }),
-              f.text(xm, ym + hm + 12, f.t({ tr: "güvenlik aynası", en: "security mirror", de: "Spiegel" }), { cls: "mut" }), f.text(xw + 11, 168, f.t({ tr: "raflar", en: "shelves", de: "Regale" }), { cls: "mut", size: 11 }),
+              f.text(xm, ym + hm + 12, f.t({ tr: "ayna", en: "mirror", de: "Spiegel" }), { cls: "mut" }), f.text(xw + 11, 168, f.t({ tr: "raflar", en: "shelves", de: "Regale" }), { cls: "mut", size: 11 }),
               f.text(xw - 28, 118, f.$("v") + " cm/s", { cls: "mut", a: "end" }),
               f.dimV(xm - 14, ym - hm, ym + hm, f.$("L") + " cm", true), f.dimH(xm, xe, 182, f.$("a") + " m", false), f.dimH(xm, xw, 205, f.$("b") + " m", true));
             return s;

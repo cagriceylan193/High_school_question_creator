@@ -72,14 +72,16 @@
           "The core of an optical fibre in an endoscope cable has refractive index n<sub>1</sub> = {n1}; its cladding has n<sub>2</sub> = {n2}. Light from air strikes the flat-cut end of the fibre at angle θ to the fibre axis, enters the core and travels on by total reflection at the core–cladding surface. What is the largest value the sine of θ can have if the light is to travel in the fibre this way? (n<sub>air</sub> = 1; the end face is perpendicular to the axis.)",
           "Der Kern einer Glasfaser in einem Endoskopkabel hat die Brechzahl n<sub>1</sub> = {n1}, der Mantel n<sub>2</sub> = {n2}. Licht aus der Luft trifft unter dem Winkel θ zur Faserachse auf die plan geschnittene Stirnfläche, tritt in den Kern ein und läuft durch Totalreflexion an der Grenze Kern–Mantel weiter. Wie groß darf der Sinus von θ höchstens sein, damit das Licht so in der Faser weiterläuft? (n<sub>Luft</sub> = 1; die Stirnfläche steht senkrecht zur Achse.)"),
         figure: (v, f) => {
-          const s = f.svg(340, 150), y0 = 56, y1 = 96;
-          s.add(f.rect(70, y0 - 20, 250, 20, "obj"), f.rect(70, y1, 250, 20, "obj"), f.rect(70, y0, 250, y1 - y0, "liq"),
-            f.line(70, y0, 320, y0), f.line(70, y1, 320, y1), f.line(70, y0 - 20, 70, y1 + 20),
-            f.dashed(25, 76, 120, 76), f.arrow(18, 30, 70, 76, "acc"),
-            f.polyline([[70, 76], [135, y0], [200, y1], [265, y0], [320, y1 - 8]], "acc"));
-          s.add(f.text(28, 50, "θ", { cls: "mut" }), f.text(196, 76, f.t({ tr: "çekirdek  n₁ = ", en: "core  n₁ = ", de: "Kern  n₁ = " }) + f.$("n1"), { size: 11 }),
-            f.text(195, y0 - 10, f.t({ tr: "kılıf  n₂ = ", en: "cladding  n₂ = ", de: "Mantel  n₂ = " }) + f.$("n2"), { size: 11, cls: "mut" }),
-            f.text(200, y1 + 10, f.t({ tr: "kılıf", en: "cladding", de: "Mantel" }), { size: 11, cls: "mut" }), f.text(40, 112, f.t({ tr: "hava", en: "air", de: "Luft" }), { cls: "mut" }));
+          const s = f.svg(440, 150), y0 = 56, y1 = 96, xa = 70, xb = 300, th = Math.asin(v.S), al = Math.asin(v.S / v.n1);
+          const pts = [[xa, 76]]; let x = xa, y = 76, dir = 1; const tn = Math.tan(al);
+          for (let g = 0; g < 12 && x < xb; g++) { const yt = dir > 0 ? y1 : y0, dx = Math.abs(yt - y) / tn; if (x + dx >= xb) { pts.push([xb, y + dir * (xb - x) * tn]); x = xb; break; } x += dx; y = yt; pts.push([x, y]); dir = -dir; }
+          s.add(f.rect(xa, y0 - 20, xb - xa, 20, "obj"), f.rect(xa, y1, xb - xa, 20, "obj"), f.rect(xa, y0, xb - xa, y1 - y0, "liq"),
+            f.line(xa, y0, xb, y0), f.line(xa, y1, xb, y1), f.line(xa, y0 - 20, xa, y1 + 20),
+            f.dashed(20, 76, xa + 40, 76), f.arrow(xa - 50 * Math.cos(th), 76 - 50 * Math.sin(th), xa, 76, "acc"), f.polyline(pts, "acc"));
+          s.add(f.text(xa - 24, 90, "θ", { cls: "mut" }), f.text(xa - 14, 124, f.t({ tr: "hava", en: "air", de: "Luft" }), { cls: "mut", a: "end" }),
+            f.text(185, y0 - 10, f.t({ tr: "kılıf  n₂ = ", en: "cladding  n₂ = ", de: "Mantel  n₂ = " }) + f.$("n2"), { size: 11, cls: "mut" }),
+            f.text(185, y1 + 10, f.t({ tr: "kılıf", en: "cladding", de: "Mantel" }), { size: 11, cls: "mut" }),
+            f.text(xb + 8, 76, f.t({ tr: "çekirdek  n₁ = ", en: "core  n₁ = ", de: "Kern  n₁ = " }) + f.$("n1"), { size: 11, a: "start" }));
           return s;
         },
         steps: T(
@@ -101,10 +103,10 @@
           "Das gleichschenklig-rechtwinklige Glasprisma eines Fernglases hat die Brechzahl {ng}. Licht tritt senkrecht durch eine Kathetenfläche ein, trifft unter 45° auf die Hypotenuse, wird totalreflektiert und verlässt das Prisma durch die andere Kathetenfläche. Bei der Wartung wird das Prisma in eine durchsichtige Flüssigkeit mit der Brechzahl n<sub>F</sub> getaucht. Wie groß darf n<sub>F</sub> höchstens sein, damit an der Hypotenuse noch Totalreflexion auftritt? (sin 45° = √2/2)"),
         figure: (v, f) => {
           const s = f.svg(320, 150);
-          s.add(f.rect(0, 0, 320, 150, "liq"), f.poly([[90, 40], [250, 40], [170, 120]], "obj"),
-            f.dashed(170, 12, 170, 70), f.arrow(95, 115, 130, 80, "acc"), f.line(130, 80, 170, 40, "acc"), f.arrow(170, 40, 210, 80, "acc"), f.arrow(210, 80, 240, 110, "acc"));
-          s.add(f.text(188, 56, "45°", { size: 11, cls: "mut" }), f.text(170, 100, f.t({ tr: "cam  n = ", en: "glass  n = ", de: "Glas  n = " }) + f.$("ng"), { size: 11 }),
-            f.text(180, 22, f.t({ tr: "sıvı", en: "liquid", de: "Flüssigkeit" }), { size: 11, cls: "mut", a: "start" }));
+          s.add(f.rect(0, 0, 320, 150, "liq"), f.poly([[90, 110], [170, 30], [250, 110]], "obj"),
+            f.dashed(170, 70, 170, 138), f.arrow(100, 40, 130, 70, "acc"), f.line(130, 70, 170, 110, "acc"), f.line(170, 110, 210, 70, "acc"), f.arrow(210, 70, 240, 40, "acc"));
+          s.add(f.text(178, 128, "45°", { size: 11, cls: "mut", a: "start" }), f.text(170, 65, "n = " + f.$("ng"), { size: 11 }),
+            f.text(14, 16, f.t({ tr: "sıvı", en: "liquid", de: "Flüssigkeit" }), { size: 11, cls: "mut", a: "start" }), f.text(106, 128, f.t({ tr: "cam", en: "glass", de: "Glas" }), { size: 11, cls: "mut", a: "end" }));
           return s;
         },
         steps: T(
@@ -125,13 +127,15 @@
           "A diver in an unknown transparent liquid in a test pool looks up at the surface and can see the world above only through a circular window in the surface, centred directly above the eye. When the diver rises {dh} m straight up, the radius of this window shrinks by {dr} m. What is the refractive index of the liquid? (n<sub>air</sub> = 1; treat the diver's eye as a point.)",
           "Ein Taucher in einer unbekannten durchsichtigen Flüssigkeit eines Testbeckens blickt nach oben und sieht die Welt über der Oberfläche nur durch ein kreisförmiges Fenster in der Oberfläche, genau über dem Auge zentriert. Steigt der Taucher {dh} m senkrecht nach oben, verkleinert sich der Radius dieses Fensters um {dr} m. Wie groß ist der Brechungsindex der Flüssigkeit? (n<sub>Luft</sub> = 1; das Auge gilt als punktförmig.)"),
         figure: (v, f) => {
-          const s = f.svg(320, 180), cx = 150, ys = 36, h1 = Math.min(110, 120 * v.b / v.a), h2 = h1 / 2, k = v.a / v.b;
-          const r1 = h1 * k, r2 = h2 * k;
-          s.add(f.rect(10, ys, 300, 140, "liq"), f.line(10, ys, 310, ys),
-            f.dashed(cx, ys, cx, ys + h1), f.dashed(cx, ys + h1, cx + r1, ys), f.dashed(cx, ys + h1, cx - r1, ys), f.dashed(cx, ys + h2, cx + r2, ys), f.dashed(cx, ys + h2, cx - r2, ys),
-            f.circle(cx, ys + h1, 5, "ghost"), f.circle(cx, ys + h2, 5), f.dot(cx, ys + h2, 2),
-            f.dimV(cx - 18, ys + h2, ys + h1, f.$("dh") + " m", true), f.dimH(cx + r2, cx + r1, ys - 14, f.$("dr") + " m", false));
-          s.add(f.text(cx + 10, ys + h2 + 6, f.t({ tr: "dalgıç", en: "diver", de: "Taucher" }), { a: "start", size: 11, cls: "mut" }), f.text(300, ys - 8, f.t({ tr: "hava", en: "air", de: "Luft" }), { a: "end", size: 11, cls: "mut" }));
+          const s = f.svg(320, 215), cx = 160, ys = 82, h1 = Math.min(110, 120 * v.b / v.a), h2 = h1 / 2, k = v.a / v.b;
+          const r1 = h1 * k, r2 = h2 * k, y1 = ys + h1, y2 = ys + h2, xd = Math.max(12, cx - r1 - 16);
+          s.add(f.rect(10, ys, 300, 120, "liq"), f.line(10, ys, 310, ys),
+            f.dashed(cx, y1, cx + r1, ys), f.dashed(cx, y1, cx - r1, ys), f.dashed(cx, y2, cx + r2, ys), f.dashed(cx, y2, cx - r2, ys),
+            f.circle(cx, y1, 5, "ghost"), f.circle(cx, y2, 5), f.dot(cx, y2, 2),
+            f.dimH(cx, cx + r2, ys - 12, "r₂", false), f.dimH(cx, cx + r1, ys - 34, "r₁", false), f.dimH(cx + r2, cx + r1, ys - 56, "Δr = " + f.$("dr") + " m", false),
+            f.dimV(xd, y2, y1, "Δh = " + f.$("dh") + " m", false), f.dashed(xd, y2, cx - 8, y2), f.dashed(xd, y1, cx - 8, y1));
+          s.add(f.text(cx, y2 + 14, f.t({ tr: "sonra", en: "after", de: "danach" }), { size: 10, cls: "mut" }), f.text(cx, y1 + 14, f.t({ tr: "önce", en: "before", de: "vorher" }), { size: 10, cls: "mut" }),
+            f.text(300, ys + 12, f.t({ tr: "sıvı", en: "liquid", de: "Flüssigkeit" }), { a: "end", size: 11, cls: "mut" }), f.text(300, ys - 8, f.t({ tr: "hava", en: "air", de: "Luft" }), { a: "end", size: 11, cls: "mut" }));
           return s;
         },
         steps: T(
@@ -153,14 +157,14 @@
           "On an optical bench the flat face of a semicircular glass block, which lies horizontal, is covered with a transparent oil of refractive index {nm}. A laser is aimed at the centre along a radius of the curved surface, so it meets the flat face at the centre at {c}° to the vertical. At this angle the refracted ray in the oil just grazes the surface (angle of refraction 90°). What is the refractive index of the glass? (sin 30° = 0.5; sin 37° = 0.6; sin 45° = √2/2; sin 53° = 0.8)",
           "Auf einer optischen Bank ist die waagerechte ebene Fläche eines halbkreisförmigen Glasblocks mit einem durchsichtigen Öl der Brechzahl {nm} bedeckt. Ein Laser wird entlang eines Radius der gekrümmten Fläche auf den Mittelpunkt gerichtet und trifft die ebene Fläche dort unter {c}° zur Senkrechten. Bei diesem Winkel streift der gebrochene Strahl im Öl gerade die Oberfläche (Brechungswinkel 90°). Wie groß ist die Brechzahl des Glases? (sin 30° = 0,5; sin 37° = 0,6; sin 45° = √2/2; sin 53° = 0,8)"),
         figure: (v, f) => {
-          const s = f.svg(320, 170), cx = 160, cy = 70, R = 70, th = v.c * Math.PI / 180;
-          const lx = cx - R * Math.sin(th), ly = cy + R * Math.cos(th);
+          const s = f.svg(320, 190), cx = 160, cy = 80, R = 70, th = v.c * Math.PI / 180, sn = Math.sin(th), cs = Math.cos(th);
+          const P = (r, a) => [cx - r * Math.sin(a), cy + r * Math.cos(a)], L = P(R + 12, th), lab = P(40, th + 0.25);
           s.add(f.rect(60, cy - 40, 200, 40, "liq"), f.path(`M${cx - R},${cy} A${R},${R} 0 0 0 ${cx + R},${cy} Z`, "obj"), f.line(60, cy, 260, cy),
-            f.dashed(cx, cy - 40, cx, cy + R + 10), f.arrow(lx + 12 * Math.sin(th), ly - 12 * Math.cos(th), cx, cy, "acc"),
-            f.arrow(cx, cy - 1, cx + 85, cy - 1, "acc"));
-          s.add(f.rect(lx - 14, ly - 3, 18, 10, "lamp"), f.text(lx - 18, ly + 14, f.t({ tr: "lazer", en: "laser", de: "Laser" }), { size: 11, cls: "mut", a: "end" }),
-            f.text(cx + 12, cy + 24, f.$("c") + "°", { size: 11, cls: "mut", a: "start" }),
-            f.text(cx + 20, cy + 50, f.t({ tr: "cam  n = ?", en: "glass  n = ?", de: "Glas  n = ?" }), { size: 11 }), f.text(cx + 90, cy - 24, f.t({ tr: "yağ  n = ", en: "oil  n = ", de: "Öl  n = " }) + f.$("nm"), { size: 11, cls: "mut", a: "end" }));
+            f.dashed(cx, cy - 45, cx, cy + R + 8), f.arrow(P(R, th)[0], P(R, th)[1], cx, cy, "acc"), f.arrow(cx, cy - 1, cx + 90, cy - 1, "acc"),
+            f.path(`M${cx},${cy + 24} A24,24 0 0 1 ${P(24, th)[0]},${P(24, th)[1]}`, "thin"),
+            f.rect(L[0] - 9, L[1] - 5, 18, 10, "lamp"));
+          s.add(f.text(lab[0] - 2, lab[1], f.$("c") + "°", { size: 11, cls: "mut", a: "end" }), f.text(L[0] - 14, L[1] + 14, f.t({ tr: "lazer", en: "laser", de: "Laser" }), { size: 11, cls: "mut", a: "end" }),
+            f.text(cx, cy + R + 24, f.t({ tr: "cam  n = ?", en: "glass  n = ?", de: "Glas  n = ?" }), { size: 11 }), f.text(250, cy - 20, f.t({ tr: "yağ  n = ", en: "oil  n = ", de: "Öl  n = " }) + f.$("nm"), { size: 11, cls: "mut", a: "end" }));
           return s;
         },
         steps: T(
