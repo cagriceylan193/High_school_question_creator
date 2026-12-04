@@ -1566,17 +1566,26 @@ const SOLVERS = {
   },
   "fiz9-genlesme-bimetal-termostat-yargi": {
     statements: (s) => {
-      // L = L0 (1 + α ΔT): şerit kısa kalan katmana doğru bükülür; X üstte. Eğrilik ∝ (L_alt − L_üst).
-      const L0 = 100, len = (a, dT) => L0 * (1 + a * 1e-6 * dT);
-      const bendsUp = (dT) => len(s.aX, dT) < len(s.aY, dT);
-      const I = (s.c1 === 1) === bendsUp(+60), II = (s.c2 === 1) === bendsUp(-30);
+      // Timoshenko bimetal eğriliği (eşit kalınlık ve esneklik): κ = 1,5 · (α_alt − α_üst) · ΔT / h.
+      // κ > 0: şerit yukarı (üst katman X tarafına) bükülür; eğrilik merkezi bükülme tarafındadır.
+      const h = 0.001, kappa = (aTop, aBot, dT) => (1.5 * (aBot - aTop) * 1e-6 * dT) / h;
+      const up = (dT) => kappa(s.aX, s.aY, dT) > 0;
+      const I = (s.c1 === 1) === up(+60), II = (s.c2 === 1) === up(-30);
       let III;
       if (s.a3 === 1) {
-        const a = s.aX, bends = Math.abs(len(a, 60) - len(a, 60)) > 0;          // eşit katsayı: uzamalar eşit
-        III = (s.c3 === 1) === !bends;                                           // c3 = 1 "bükülmeden uzar"
+        // Varsayımsal şerit: iki katman da X metalinden; ısıtınca eğrilik sıfır mı?
+        const straight = Math.abs(kappa(s.aX, s.aX, 60)) < 1e-12;
+        III = (s.c3 === 1) === straight;                                        // c3 = 1 "bükülmeden yalnızca uzar"
       } else {
-        const outerAlpha = len(s.aX, 60) > len(s.aY, 60) ? s.aX : s.aY, innerAlpha = outerAlpha === s.aX ? s.aY : s.aX;
-        III = (s.c3 === 1) === (outerAlpha > innerAlpha);                       // c3 = 1 "dışta büyük katsayılı"
+        // Isıtılan şeritte dış (eğrilik merkezinden uzak) katman: yukarı bükülürse alt (Y), aşağı bükülürse üst (X).
+        // Dış katmanın yay uzunluğu (R + h/2)·θ, iç katmanınki (R − h/2)·θ: dıştaki katman daha çok uzamış olmalı.
+        const k = kappa(s.aX, s.aY, 60), R = 1 / Math.abs(k), theta = 0.1 * Math.abs(k);   // L0 = 0,1 m
+        const outer = k > 0 ? "Y" : "X", inner = outer === "X" ? "Y" : "X";
+        const arcOuter = (R + h / 2) * theta, arcInner = (R - h / 2) * theta;
+        const strain = (m) => s["a" + m] * 1e-6 * 60;                            // serbest uzama oranı
+        const consistent = (arcOuter > arcInner) === (strain(outer) > strain(inner));   // geometri ile genleşme uyumlu mu
+        const outerLarger = s["a" + outer] > s["a" + inner];
+        III = consistent && (s.c3 === 1) === outerLarger;                       // c3 = 1 "dışta büyük katsayılı metal"
       }
       return [I, II, III];
     },
