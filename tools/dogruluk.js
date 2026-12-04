@@ -971,10 +971,31 @@ const SOLVERS = {
     const acute = (d, ang) => { const c = Math.abs(d[0] * Math.cos(ang) + d[1] * Math.sin(ang)) / Math.hypot(d[0], d[1]); return Math.acos(Math.min(1, c)) / r; };
     const twice = (al, th) => refl(refl([-Math.cos(th * r), -Math.sin(th * r)], 0), al * r);           // M1'de, sonra M2'de yansıma
     const bis = (fn, lo, hi) => { for (let n = 0; n < 200; n++) { const m = (lo + hi) / 2; (fn(lo) * fn(m) <= 0) ? (hi = m) : (lo = m); } return (lo + hi) / 2; };
-    if (k === 2) { const d0 = [-Math.cos(s.th * r), -Math.sin(s.th * r)], d2 = twice(s.al, s.th); return Math.acos(d0[0] * d2[0] + d0[1] * d2[1]) / r; } // yönler arası açı
-    if (k === 3) { const d1 = refl([-Math.cos(s.th * r), -Math.sin(s.th * r)], 0); return bis((al) => d1[0] * Math.cos(al * r) + d1[1] * Math.sin(al * r), 0.5, 179.5); } // M2'ye dik geliş: d·u = 0
-    if (k === 4) { const d = refl(refl([-1, 0], s.al * r), 0); return acute(d, 0); }
-    if (k === 5) return bis((al) => twice(al, s.th)[1], 1, 179 - s.th);                                  // çıkan ışın M1'e paralel: y bileşeni 0
+    if (k === 2) { let n = 0; for (let x = s.s; x < s.L - 1e-9; x += s.s) n++; return n; }                // zikzak: her s cm'de bir yansıma, x < L
+    if (k === 3) {                                                                                      // dik köşe yansıtıcı: gerçek vektör yansıması
+      const P1 = [s.a, 0], P2 = [0, s.b], len = Math.hypot(P2[0] - P1[0], P2[1] - P1[1]);
+      const d1 = [(P2[0] - P1[0]) / len, (P2[1] - P1[1]) / len];                                           // P1'den P2'ye (M1'den yansımış ışın)
+      const din = [d1[0], -d1[1]];                                                                         // M1 yansıması y→−y: gelen ışının yönü
+      const d2 = [-d1[0], d1[1]];                                                                          // M2 yansıması x→−x: çıkan ışının yönü
+      if (Math.abs(d2[0] + din[0]) > 1e-9 || Math.abs(d2[1] + din[1]) > 1e-9) throw new Error("geri dönüş yok");
+      return Math.abs((P2[0] - P1[0]) * din[1] - (P2[1] - P1[1]) * din[0]);                                // gelen doğru P1'den, çıkan doğru P2'den; paralel doğrular arası uzaklık
+    }
+    if (k === 4) {                                                                                      // V ayna: M1'e paralel girişin ışın izleme benzetimi
+      let pp = [1000, 10], d = [-1, 0], n = 0; const mir = [0, s.al * r];
+      for (let it = 0; it < 200; it++) {
+        let best = null;
+        for (const ma of mir) { const u = [Math.cos(ma), Math.sin(ma)], nn = [-u[1], u[0]], dn = d[0] * nn[0] + d[1] * nn[1]; if (Math.abs(dn) < 1e-12) continue; const tt = -(pp[0] * nn[0] + pp[1] * nn[1]) / dn; if (tt < 1e-9) continue; const q = [pp[0] + tt * d[0], pp[1] + tt * d[1]]; if (q[0] * u[0] + q[1] * u[1] < 0) continue; if (!best || tt < best.t) best = { t: tt, q, u }; }
+        if (!best) return n;
+        const du = d[0] * best.u[0] + d[1] * best.u[1]; d = [2 * du * best.u[0] - d[0], 2 * du * best.u[1] - d[1]]; pp = best.q; n++;
+      }
+      return -1;
+    }
+    if (k === 5) {                                                                                      // periskop: görüntü yöntemi (nesnenin iki ayna görüntüsü)
+      const refl = (pt, c, nrm) => { const dd = (pt[0] - c[0]) * nrm[0] + (pt[1] - c[1]) * nrm[1]; return [pt[0] - 2 * dd * nrm[0], pt[1] - 2 * dd * nrm[1]]; };
+      const Obj = [0, 0], M1c = [s.a, 0], M2c = [s.a, -s.H], n1 = [Math.SQRT1_2, Math.SQRT1_2], n2 = [Math.SQRT1_2, Math.SQRT1_2];  // 45° aynalar (ayna doğrultusu (1,−1))
+      const I1 = refl(Obj, M1c, n1), I2 = refl(I1, M2c, n2), eye = [s.a + s.e, -s.H];
+      return Math.hypot(eye[0] - I2[0], eye[1] - I2[1]);
+    }
     return acute(twice(s.al, s.th), s.al * r);
   },
   "fiz11-optik-mercek-goruntu-yargi": {

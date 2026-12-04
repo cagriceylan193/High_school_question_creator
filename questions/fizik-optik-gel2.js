@@ -105,7 +105,7 @@
           const s = f.svg(320, 150);
           s.add(f.rect(0, 0, 320, 150, "liq"), f.poly([[90, 110], [170, 30], [250, 110]], "obj"),
             f.dashed(170, 70, 170, 138), f.arrow(100, 40, 130, 70, "acc"), f.line(130, 70, 170, 110, "acc"), f.line(170, 110, 210, 70, "acc"), f.arrow(210, 70, 240, 40, "acc"));
-          s.add(f.text(178, 128, "45°", { size: 11, cls: "mut", a: "start" }), f.text(170, 65, "n = " + f.$("ng"), { size: 11 }),
+          s.add(f.text(178, 128, "45°", { size: 11, cls: "mut", a: "start" }), f.text(170, 62, "n = " + f.$("ng"), { size: 11, halo: true }),
             f.text(14, 16, f.t({ tr: "sıvı", en: "liquid", de: "Flüssigkeit" }), { size: 11, cls: "mut", a: "start" }), f.text(106, 128, f.t({ tr: "cam", en: "glass", de: "Glas" }), { size: 11, cls: "mut", a: "end" }));
           return s;
         },
@@ -243,65 +243,146 @@
     // Kurgular: iki düzlem aynada yansıma geometrisi; lazer gösterisinde aynalar arası açı, geri dönen ışın, M1'e paralel gelen ışın, M1'e paralel çıkan ışın.
     scenarios: [
       {}, // 1: M2'den yansıyan ışının M2 ile yaptığı açı (ana şablon)
-      { // 2: lazer gösterisi; iki yansımadan sonra ışının yönündeki toplam dönme
-        vars: { al: { min: 25, max: 85, step: 5 }, th: { min: 15, max: 80, step: 5 }, x: "180 - al - th", D: "2 * al" },
-        where: ["x >= 15", "al != 45", "al != 60"],
-        answer: "D", decimals: 0, unit: "°",
-        distractors: ["180 - 2 * al", "al", "180 - al", "2 * th", "180 - 2 * th", "90 + al", "2 * x", "360 - 2 * al", "90 - al"],
+      { // 2: iki paralel ayna arasında zikzak; çıkıncaya kadar yansıma sayısı
+        vars: {
+          d: { values: [4, 5, 6, 8] }, s: { values: [8, 10, 12, 15, 16] }, L: { min: 40, max: 110, step: 5 },
+          n: "floor(L / s)", d1: "n + 1", d2: "n - 1", d3: "floor(L / (2 * s))", d4: "floor(L / d)", d5: "n + 2",
+        },
+        where: ["s > d", "L / s != round(L / s)", "n >= 3", "n <= 9", "d * 300 / L >= 34", "d * 300 / L <= 80", ...distinct(["n", "d1", "d2", "d3", "d4", "d5"], 0)],
+        answer: "n", decimals: 0, unit: "",
+        distractors: ["d1", "d2", "d4", "d3", "d5"],
         text: T(
-          "Bir lazer gösterisinde O noktasında birleşen M<sub>1</sub> ve M<sub>2</sub> düzlem aynaları arasındaki açı {al}°'dir. Lazer ışını M<sub>1</sub> aynasına, ayna yüzeyiyle {th}° açı yapacak biçimde geliyor; yansıdıktan sonra M<sub>2</sub> aynasına çarpıp yeniden yansıyor. Işının M<sub>1</sub>'e gelirkenki ilerleme yönü ile M<sub>2</sub>'den yansıdıktan sonraki ilerleme yönü arasındaki açı kaç derecedir?",
-          "In a laser show, plane mirrors M<sub>1</sub> and M<sub>2</sub> meet at point O with an angle of {al}° between them. The laser beam strikes M<sub>1</sub> at {th}° to the mirror surface; after reflection it hits M<sub>2</sub> and is reflected again. What is the angle, in degrees, between the beam's direction of travel towards M<sub>1</sub> and its direction of travel after reflecting from M<sub>2</sub>?",
-          "Bei einer Lasershow schließen die ebenen Spiegel M<sub>1</sub> und M<sub>2</sub>, die sich im Punkt O treffen, einen Winkel von {al}° ein. Der Laserstrahl trifft unter {th}° zur Spiegelfläche auf M<sub>1</sub>; nach der Reflexion trifft er M<sub>2</sub> und wird erneut reflektiert. Welchen Winkel in Grad bilden die Laufrichtung des Strahls vor M<sub>1</sub> und seine Laufrichtung nach der Reflexion an M<sub>2</sub>?"),
-        figure: mirrorsFig(),
+          "Bir ışık deneyinde boyları {L} cm olan iki paralel düz ayna, yansıtıcı yüzleri birbirine dönük ve aralarında {d} cm olacak biçimde yerleştirilmiştir. Bir lazer ışını alt aynanın sol ucundan çıkıp üst aynaya gidiyor ve üst aynaya, çıkış noktasının yatayda {s} cm ilerisindeki noktada çarpıyor. Işın aynaların arasından sağ uçtan çıkıncaya kadar iki aynadan toplam kaç kez yansır?",
+          "In a light experiment two parallel plane mirrors, each {L} cm long, face each other {d} cm apart. A laser beam leaves the left end of the lower mirror and travels to the upper mirror, striking it at a point {s} cm further along horizontally. How many times in total is the beam reflected from the two mirrors before it leaves through the right-hand end?",
+          "In einem Lichtexperiment stehen zwei parallele ebene Spiegel von je {L} cm Länge mit den spiegelnden Flächen zueinander im Abstand von {d} cm. Ein Laserstrahl verlässt das linke Ende des unteren Spiegels und trifft den oberen Spiegel an einer Stelle, die waagerecht {s} cm weiter liegt. Wie oft wird der Strahl insgesamt an den beiden Spiegeln reflektiert, bevor er am rechten Ende austritt?"),
+        figure: (v, f) => {
+          const x0 = 26, kx = 300 / v.L, yl = 132, yu = yl - v.d * kx, sp = v.s * kx;
+          const s = f.svg(410, 190);
+          for (let x = x0 + 4; x <= x0 + 300; x += 9) s.add(f.line(x, yl + 1, x - 6, yl + 7, "thin"), f.line(x, yu - 1, x - 6, yu - 7, "thin"));
+          s.add(f.line(x0, yl, x0 + 300, yl, "mirror"), f.line(x0, yu, x0 + 300, yu, "mirror"));
+          const pts = [[x0, yl]];
+          for (let i = 1; i * v.s < v.L; i++) pts.push([x0 + i * sp, i % 2 ? yu : yl]);
+          const last = pts[pts.length - 1], fr = (x0 + 300 - last[0]) / sp, lastUp = (pts.length - 1) % 2 === 1;
+          pts.push([x0 + 300, lastUp ? yu + (yl - yu) * fr : yl - (yl - yu) * fr]);
+          for (let i = 0; i + 1 < pts.length; i++) s.add(i === 0 || i === pts.length - 2 ? f.arrow(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], "acc", 7) : f.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], "acc"));
+          s.add(f.dot(x0, yl, 3), f.dimV(x0 + 322, yu, yl, "d = " + f.$("d") + " cm", false), f.dimH(x0, x0 + sp, yu - 16, "s = " + f.$("s") + " cm", false), f.dimH(x0, x0 + 300, yl + 24, "L = " + f.$("L") + " cm", true));
+          return s;
+        },
         steps: T(
-          ["M<sub>1</sub>'de ışın yüzeyle {th}° yapar; yansımada yönü 2 · {th}° = {=2*th}° döner. O, P<sub>1</sub>, P<sub>2</sub> üçgeninden M<sub>2</sub>'ye geliş açısı (yüzeyle) 180° − {al}° − {th}° = {x}°; burada yön 2 · {x}° = {=2*x}° döner.", "İki dönme zıt yönlüdür: toplam dönme 360° − (2 · {th}° + 2 · {x}°) = 360° − 2 · (180° − {al}°) = 2 · {al}°.", "Gelen ve çıkan ilerleme yönleri arasındaki açı 2α = {D}°'dir; ilk geliş açısına ({th}°) bağlı değildir."],
-          ["At M<sub>1</sub> the ray makes {th}° with the surface; reflection turns its direction by 2 · {th}° = {=2*th}°. From triangle O, P<sub>1</sub>, P<sub>2</sub> the ray meets M<sub>2</sub> at 180° − {al}° − {th}° = {x}° to the surface; there the direction turns by 2 · {x}° = {=2*x}°.", "The two turns are in opposite senses: total turn 360° − (2 · {th}° + 2 · {x}°) = 360° − 2 · (180° − {al}°) = 2 · {al}°.", "The angle between the incoming and outgoing directions is 2α = {D}°; it does not depend on the first angle ({th}°)."],
-          ["An M<sub>1</sub> bildet der Strahl {th}° mit der Fläche; die Reflexion dreht seine Richtung um 2 · {th}° = {=2*th}°. Aus dem Dreieck O, P<sub>1</sub>, P<sub>2</sub> trifft er M<sub>2</sub> unter 180° − {al}° − {th}° = {x}°; dort dreht sich die Richtung um 2 · {x}° = {=2*x}°.", "Die beiden Drehungen sind gegensinnig: Gesamtdrehung 360° − (2 · {th}° + 2 · {x}°) = 360° − 2 · (180° − {al}°) = 2 · {al}°.", "Der Winkel zwischen ein- und auslaufender Richtung beträgt 2α = {D}°; er hängt nicht vom ersten Winkel ({th}°) ab."]),
+          ["Işık üst ve alt aynaya sırayla, yatayda her seferinde {s} cm ilerleyerek çarpar: yansıma noktaları x = {s}, {=2*s}, {=3*s}, … cm'dedir (iki ayna paralel olduğundan her yansımada ışın aynaya aynı açıyla gelir).", "Yansıma sayısı, x = k · {s} < {L} koşulunu sağlayan k tam sayılarının sayısıdır: k < {L} / {s} = {=L/s:2}.", "En büyük k değeri {n} olduğundan toplam {n} yansıma olur. (Sık hatalar: yukarı yuvarlamak, {L}/{d} oranını almak, yansıma sayısını yarıya bölmek.)"],
+          ["The beam hits the upper and lower mirrors alternately, advancing {s} cm horizontally each time: the reflection points are at x = {s}, {=2*s}, {=3*s}, … cm (the mirrors are parallel, so the angle to the mirror stays the same).", "The number of reflections is the number of integers k with x = k · {s} < {L}: k < {L} / {s} = {=L/s:2}.", "The largest k is {n}, so there are {n} reflections in total. (Common mistakes: rounding up, using {L}/{d}, halving the count.)"],
+          ["Der Strahl trifft abwechselnd den oberen und den unteren Spiegel und kommt jedes Mal {s} cm waagerecht voran: Die Reflexionspunkte liegen bei x = {s}, {=2*s}, {=3*s}, … cm (die Spiegel sind parallel, der Winkel zur Fläche bleibt gleich).", "Die Zahl der Reflexionen ist die Zahl der ganzen k mit x = k · {s} < {L}: k < {L} / {s} = {=L/s:2}.", "Das größte k ist {n}, also gibt es {n} Reflexionen. (Häufige Fehler: aufrunden, {L}/{d} rechnen, die Anzahl halbieren.)"]),
       },
-      { // 3: ışın M2'ye dik çarpıp geldiği yoldan geri dönüyor
-        vars: { th: { min: 15, max: 75, step: 5 }, al: "90 - th", x: "90" },
-        where: [],
-        answer: "al", decimals: 0, unit: "°",
-        distractors: ["th", "90 + th", "180 - 2 * th", "2 * th", "90 - th / 2", "180 - th", "th / 2", "45 + th / 2", "120 - th"],
+      { // 3: bisiklet reflektörü: dik köşe yansıtıcıda gelen ve çıkan ışın arasındaki uzaklık
+        vars: {
+          p: { values: [1, 2] }, m: { values: [1, 2, 3, 4, 5] }, a: "pick(p, 3, 4) * m", b: "pick(p, 4, 3) * m", h: "5 * m",
+          D: "2 * a * b / h", d1: "a * b / h", d2: "h", d3: "a + b", d4: "2 * a * b / (a + b)", d5: "2 * pick(p, 4, 3) * m",
+        },
+        where: [...distinct(["D", "d1", "d2", "d3", "d4", "d5"], 1)],
+        answer: "D", decimals: 1, unit: "cm",
+        distractors: ["d1", "d2", "d4", "d3", "d5"],
         text: T(
-          "Bir optik düzenekte M<sub>1</sub> ve M<sub>2</sub> düzlem aynaları O noktasında birleşiyor. M<sub>1</sub> aynasına yüzeyiyle {th}° açı yapacak biçimde gönderilen ışın, M<sub>1</sub>'den yansıdıktan sonra M<sub>2</sub> aynasına dik çarpıyor ve sonunda geldiği yoldan geri dönüyor. Aynalar arasındaki α açısı kaç derecedir?",
-          "In an optical set-up, plane mirrors M<sub>1</sub> and M<sub>2</sub> meet at point O. A ray sent to M<sub>1</sub> at {th}° to its surface reflects from M<sub>1</sub>, strikes M<sub>2</sub> perpendicularly and finally returns along its own path. What is the angle α between the mirrors, in degrees?",
-          "In einem optischen Aufbau treffen sich die ebenen Spiegel M<sub>1</sub> und M<sub>2</sub> im Punkt O. Ein unter {th}° zur Fläche auf M<sub>1</sub> geschickter Strahl wird an M<sub>1</sub> reflektiert, trifft senkrecht auf M<sub>2</sub> und läuft schließlich auf seinem eigenen Weg zurück. Wie groß ist der Winkel α zwischen den Spiegeln, in Grad?"),
-        figure: mirrorsFig("α"),
+          "Bir bisikletin arka reflektörü, birbirine dik iki düz aynadan (köşe yansıtıcı) oluşur. Kesit düzleminde bir ışık ışını önce yatay M<sub>1</sub> aynasına, köşeden {a} cm uzaktaki bir noktada çarpıyor; yansıyıp dikey M<sub>2</sub> aynasına köşeden {b} cm yükseklikteki bir noktada çarpıyor ve yansıyarak reflektörden çıkıyor. Gelen ışın ile çıkan ışın birbirine paralel olduğuna göre bu iki ışın arasındaki dik uzaklık kaç cm'dir?",
+          "A bicycle's rear reflector is a corner reflector made of two plane mirrors at right angles. In the cross-section a light ray first strikes the horizontal mirror M<sub>1</sub> at a point {a} cm from the corner, reflects and strikes the vertical mirror M<sub>2</sub> at a point {b} cm above the corner, and leaves the reflector. The incoming and outgoing rays are parallel; what is the perpendicular distance between them, in cm?",
+          "Der Rückstrahler eines Fahrrads ist ein Winkelspiegel aus zwei zueinander senkrechten ebenen Spiegeln. Im Querschnitt trifft ein Lichtstrahl zuerst den waagerechten Spiegel M<sub>1</sub> in {a} cm Abstand von der Ecke, wird reflektiert, trifft den senkrechten Spiegel M<sub>2</sub> in {b} cm Höhe über der Ecke und verlässt den Rückstrahler. Einfallender und austretender Strahl sind parallel; wie groß ist ihr senkrechter Abstand in cm?"),
+        figure: (v, f) => {
+          const h = v.h, c = v.a / h, sn = v.b / h, w = Math.max(0, (v.a * v.a - v.b * v.b) / h) + 0.4 * h, t = w + 0.8 * h;
+          const my = v.b + t * sn;
+          const sc = Math.min(250 / (v.a + t * c), 175 / my), ox = 54, oy = 196;
+          const X = (x) => ox + x * sc, Y = (y) => oy - y * sc;
+          const s = f.svg(380, 252);
+          for (let y = 26; y <= oy; y += 9) s.add(f.line(ox - 1, y, ox - 7, y - 5, "thin"));
+          for (let x = ox + 6; x <= ox + 300; x += 9) s.add(f.line(x, oy + 1, x - 6, oy + 7, "thin"));
+          s.add(f.line(ox, oy, ox + 305, oy, "mirror"), f.line(ox, oy, ox, 14, "mirror"),
+            f.arrow(X(v.a + t * c), Y(t * sn), X(v.a), Y(0), "acc", 8), f.arrow(X(v.a), Y(0), X(0), Y(v.b), "acc", 8), f.arrow(X(0), Y(v.b), X(t * c), Y(v.b + t * sn), "acc", 8));
+          const xx = [w * c, v.b + w * sn], ft = [xx[0] + v.D * sn, xx[1] - v.D * c];
+          s.add(f.dashed(X(xx[0]), Y(xx[1]), X(ft[0]), Y(ft[1])), f.dot(X(0), Y(0), 3),
+            f.text(X(xx[0]) + 10, (Y(xx[1]) + Y(ft[1])) / 2 - 14, "D = ?", { a: "start", halo: true }),
+            f.dimH(X(0), X(v.a), oy + 22, f.$("a") + " cm", true), f.dimV(ox - 16, Y(v.b), oy, f.$("b") + " cm", true),
+            f.text(X(0) + 8, oy - 12, "O", { a: "start", cls: "b", halo: true }), f.text(ox + 300, oy - 12, "M_1", { a: "end", halo: true }), f.text(ox + 12, 22, "M_2", { a: "start", halo: true }));
+          return s;
+        },
         steps: T(
-          ["Işın M<sub>2</sub>'ye dik çarptığı için yine kendi üzerine yansır; geri dönüşün koşulu budur. Bu ışın M<sub>2</sub> yüzeyiyle 90° açı yapar.", "M<sub>1</sub>'den yansıyan ışın M<sub>1</sub> ile {th}° açı yapar. O, P<sub>1</sub>, P<sub>2</sub> üçgeninin iç açıları: α, {th}° ve 90°.", "α = 180° − 90° − {th}° = {al}°."],
-          ["Because the ray strikes M<sub>2</sub> perpendicularly, it is reflected back onto itself; this is the condition for returning. This ray makes 90° with the surface of M<sub>2</sub>.", "The ray reflected from M<sub>1</sub> makes {th}° with M<sub>1</sub>. Triangle O, P<sub>1</sub>, P<sub>2</sub> has interior angles α, {th}° and 90°.", "α = 180° − 90° − {th}° = {al}°."],
-          ["Da der Strahl senkrecht auf M<sub>2</sub> trifft, wird er in sich selbst reflektiert; das ist die Bedingung für die Rückkehr. Dieser Strahl bildet mit M<sub>2</sub> 90°.", "Der an M<sub>1</sub> reflektierte Strahl bildet mit M<sub>1</sub> {th}°. Das Dreieck O, P<sub>1</sub>, P<sub>2</sub> hat die Innenwinkel α, {th}° und 90°.", "α = 180° − 90° − {th}° = {al}°."]),
+          ["Köşeyi orijin, M<sub>1</sub>'i x, M<sub>2</sub>'yi y ekseni alalım. Işın P<sub>1</sub>({a}; 0) ile P<sub>2</sub>(0; {b}) noktalarından geçer; P<sub>1</sub>P<sub>2</sub> uzaklığı √({a}² + {b}²) = {h} cm, ışının M<sub>1</sub> ile yaptığı açı için sin θ = {b}/{h}, cos θ = {a}/{h}.", "Dik köşe yansıtıcıda iki yansımadan sonra ışın, geldiği yönün tam tersine paralel çıkar. Gelen ışının doğrusu P<sub>1</sub>'den geçer ve köşeye dik uzaklığı {a} · sin θ = {a} · {b}/{h} kadardır. Çıkan ışın, köşeye göre bu doğrunun simetriği olan doğru üzerindedir.", "İki doğru arasındaki uzaklık D = 2 · {a} · {b} / {h} = {D:1} cm. (Sık hatalar: yarısını almak, {h} cm'yi yazmak, {a} + {b} kullanmak.)"],
+          ["Take the corner as origin, M<sub>1</sub> as the x-axis and M<sub>2</sub> as the y-axis. The ray passes through P<sub>1</sub>({a}, 0) and P<sub>2</sub>(0, {b}); P<sub>1</sub>P<sub>2</sub> = √({a}² + {b}²) = {h} cm, so for the angle θ with M<sub>1</sub>: sin θ = {b}/{h}, cos θ = {a}/{h}.", "In a right-angle corner reflector the ray leaves exactly antiparallel to the incoming direction. The incoming line passes through P<sub>1</sub>, at perpendicular distance {a} · sin θ = {a} · {b}/{h} from the corner. The outgoing ray lies on the mirror image of this line about the corner.", "Distance between the lines: D = 2 · {a} · {b} / {h} = {D:1} cm. (Common mistakes: half of it, giving {h} cm, using {a} + {b}.)"],
+          ["Ecke als Ursprung, M<sub>1</sub> als x-Achse und M<sub>2</sub> als y-Achse. Der Strahl geht durch P<sub>1</sub>({a}; 0) und P<sub>2</sub>(0; {b}); P<sub>1</sub>P<sub>2</sub> = √({a}² + {b}²) = {h} cm, für den Winkel θ zu M<sub>1</sub> gilt also sin θ = {b}/{h}, cos θ = {a}/{h}.", "Im rechtwinkligen Winkelspiegel verlässt der Strahl das System genau antiparallel zur Einfallsrichtung. Die einfallende Gerade geht durch P<sub>1</sub> und hat von der Ecke den senkrechten Abstand {a} · sin θ = {a} · {b}/{h}. Der austretende Strahl liegt auf dem an der Ecke gespiegelten Bild dieser Geraden.", "Abstand der Geraden: D = 2 · {a} · {b} / {h} = {D:1} cm. (Häufige Fehler: nur die Hälfte, {h} cm angeben, {a} + {b} verwenden.)"]),
       },
-      { // 4: M1'e paralel gelen ışın önce M2'ye çarpıyor
-        vars: { al: { values: [20, 25, 35, 40, 50, 55, 65, 70, 75, 80] }, th: "al", x: "min(2 * al, 180 - 2 * al)" },
-        where: [],
-        answer: "x", decimals: 0, unit: "°",
-        distractors: ["al", "90 - al", "2 * al", "180 - 2 * al", "180 - al", "abs(90 - 2 * al)", "al / 2", "90 + al", "90 - al / 2"],
+      { // 4: V biçimli ışık tuzağı: M1'e paralel giren ışının yansıma sayısı
+        vars: {
+          al: { values: [14, 16, 22, 25, 35, 40, 50, 70] }, n: "ceil(180 / al) - 1",
+          d1: "n + 1", d2: "n - 1", d3: "ceil(90 / al)", d4: "ceil(360 / al) - 1", d5: "n + 2",
+        },
+        where: [...distinct(["n", "d1", "d2", "d3", "d4", "d5"], 0), "n >= 2", "d2 >= 1"],
+        answer: "n", decimals: 0, unit: "",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
         text: T(
-          "Aralarında {al}° açı bulunan M<sub>1</sub> ve M<sub>2</sub> düzlem aynaları O noktasında birleşiyor. M<sub>1</sub> aynasına paralel ilerleyen bir ışık ışını önce M<sub>2</sub> aynasına çarpıyor, yansıdıktan sonra M<sub>1</sub> aynasına geliyor. Işın M<sub>1</sub>'den yansıdıktan sonra M<sub>1</sub> aynasının yüzeyiyle kaç derecelik açı yapar?",
-          "Plane mirrors M<sub>1</sub> and M<sub>2</sub> meet at point O with an angle of {al}° between them. A light ray travelling parallel to M<sub>1</sub> first strikes M<sub>2</sub> and after reflection reaches M<sub>1</sub>. After reflecting from M<sub>1</sub>, what angle, in degrees, does the ray make with the surface of M<sub>1</sub>?",
-          "Die ebenen Spiegel M<sub>1</sub> und M<sub>2</sub> treffen sich im Punkt O unter einem Winkel von {al}°. Ein parallel zu M<sub>1</sub> laufender Lichtstrahl trifft zuerst auf M<sub>2</sub> und gelangt nach der Reflexion zu M<sub>1</sub>. Welchen Winkel in Grad bildet der Strahl nach der Reflexion an M<sub>1</sub> mit der Fläche von M<sub>1</sub>?"),
-        figure: undefined,
+          "Bir bilim müzesindeki ışık tuzağı, O noktasında birleşen ve aralarındaki açı {al}° olan iki düz aynadan (V biçimi) oluşur. Dar bir lazer demeti, M<sub>1</sub> aynasına paralel olarak V'nin ağzından içeri giriyor; aynalar arasında yansıya yansıya ilerleyip bir süre sonra V'nin ağzından geri çıkıyor. Demet çıkıncaya kadar toplam kaç yansıma yapar?",
+          "A light trap in a science museum consists of two plane mirrors joined at point O with an angle of {al}° between them (a V shape). A narrow laser beam enters the mouth of the V parallel to mirror M<sub>1</sub>, is reflected back and forth between the mirrors and eventually leaves through the mouth again. How many reflections does the beam make before it leaves?",
+          "Eine Lichtfalle in einem Wissenschaftsmuseum besteht aus zwei ebenen Spiegeln, die sich im Punkt O unter einem Winkel von {al}° treffen (V-Form). Ein schmaler Laserstrahl tritt parallel zum Spiegel M<sub>1</sub> in die Öffnung des V ein, wird zwischen den Spiegeln hin und her reflektiert und verlässt die Öffnung schließlich wieder. Wie viele Reflexionen macht der Strahl, bevor er austritt?"),
+        figure: (v, f) => {
+          const r = Math.PI / 180, A = v.al * r, Lm = 150, mir = [0, A];
+          const trace = (hh) => {                                   // ışın izleme: M1'e paralel (−x yönü), M1 y = 0, M2 O'dan A açısıyla
+            let p = [Lm, hh], d = [-1, 0], pts = [[p[0] + 12, p[1]]], mx = 0;
+            for (let it = 0; it < 60; it++) {
+              let best = null;
+              for (let i = 0; i < 2; i++) {
+                const u = [Math.cos(mir[i]), Math.sin(mir[i])], nn = [-u[1], u[0]], dn = d[0] * nn[0] + d[1] * nn[1];
+                if (Math.abs(dn) < 1e-12) continue;
+                const t = -(p[0] * nn[0] + p[1] * nn[1]) / dn;
+                if (t < 1e-9) continue;
+                const q = [p[0] + t * d[0], p[1] + t * d[1]];
+                if (q[0] * u[0] + q[1] * u[1] < 0) continue;
+                if (!best || t < best.t) best = { t, q, u };
+              }
+              if (!best) { pts.push([p[0] + 30 * d[0], p[1] + 30 * d[1]]); break; }
+              mx = Math.max(mx, Math.hypot(best.q[0], best.q[1]));
+              pts.push(best.q); const du = d[0] * best.u[0] + d[1] * best.u[1]; d = [2 * du * best.u[0] - d[0], 2 * du * best.u[1] - d[1]]; p = best.q;
+            }
+            return { pts, mx };
+          };
+          const hh = Lm / (1.15 * trace(1).mx), pts = trace(hh).pts, sc = Math.min(2.2, 330 / Lm, 125 / (Lm * Math.sin(A)));
+          const ox = 30, oy = 150, X = (x) => ox + x * sc, Y = (y) => oy - y * sc;
+          const s = f.svg(380, 200);
+          s.add(f.line(X(0), Y(0), X(Lm), Y(0), "mirror"), f.line(X(0), Y(0), X(Lm * Math.cos(A)), Y(Lm * Math.sin(A)), "mirror"));
+          for (let i = 0; i + 1 < pts.length; i++) s.add(i === 0 || i === pts.length - 2 ? f.arrow(X(pts[i][0]), Y(pts[i][1]), X(pts[i + 1][0]), Y(pts[i + 1][1]), "acc", 7) : f.line(X(pts[i][0]), Y(pts[i][1]), X(pts[i + 1][0]), Y(pts[i + 1][1]), "acc"));
+          const ra = 26;
+          s.add(f.dot(X(0), Y(0), 3), f.path(`M${X(0) + ra},${Y(0)} A${ra},${ra} 0 0 0 ${X(0) + ra * Math.cos(A)},${Y(0) - ra * Math.sin(A)}`, "thin"),
+            f.text(X(0) + 10, Y(0) + 30, "α = " + f.$("al") + "°", { a: "start", halo: true }), f.text(X(0) - 4, Y(0) + 14, "O", { cls: "b", halo: true }),
+            f.text(X(Lm) - 4, Y(0) + 14, "M_1", { a: "end", halo: true }), f.text(X(Lm * Math.cos(A)) + 8, Y(Lm * Math.sin(A)) - 2, "M_2", { a: "start", halo: true }));
+          return s;
+        },
         steps: T(
-          ["Işın M<sub>1</sub>'e paralel olduğundan M<sub>2</sub> ile yaptığı açı, M<sub>1</sub> ile M<sub>2</sub> arasındaki açıya eşittir: {al}° (yöndeş açılar). Yansıyan ışın da M<sub>2</sub> ile {al}° açı yapar.", "Yansımadan sonra ışın doğrultusu 2 · {al}° = {=2*al}° döner; M<sub>1</sub> doğrultusuyla yaptığı dar açı {if:al < 45|2 · {al}° = {x}°|180° − 2 · {al}° = {x}°} olur.", "M<sub>1</sub>'de gelen ve yansıyan ışınlar ayna yüzeyiyle aynı açıyı yapar: cevap {x}°."],
-          ["Since the ray is parallel to M<sub>1</sub>, its angle with M<sub>2</sub> equals the angle between the mirrors: {al}° (corresponding angles). The reflected ray also makes {al}° with M<sub>2</sub>.", "After reflection the direction has turned by 2 · {al}° = {=2*al}°; its acute angle with the line of M<sub>1</sub> is {if:al < 45|2 · {al}° = {x}°|180° − 2 · {al}° = {x}°}.", "At M<sub>1</sub> the incident and reflected rays make the same angle with the surface: answer {x}°."],
-          ["Da der Strahl parallel zu M<sub>1</sub> läuft, ist sein Winkel zu M<sub>2</sub> gleich dem Winkel zwischen den Spiegeln: {al}° (Stufenwinkel). Auch der reflektierte Strahl bildet mit M<sub>2</sub> {al}°.", "Nach der Reflexion hat sich die Richtung um 2 · {al}° = {=2*al}° gedreht; der spitze Winkel zur Geraden M<sub>1</sub> ist {if:al < 45|2 · {al}° = {x}°|180° − 2 · {al}° = {x}°}.", "An M<sub>1</sub> bilden einfallender und reflektierter Strahl denselben Winkel mit der Fläche: Antwort {x}°."]),
+          ["Aynaları açarak (görüntü yöntemi) düşünelim: ışın düz bir doğru boyunca ilerler; M<sub>1</sub>'e paralel bu doğru, her yansımada bir sonraki ayna görüntüsünü keser. Ayna görüntüleri O'dan çıkıp M<sub>1</sub> ile {al}°, {=2*al}°, {=3*al}°, … açı yapan ışınlardır.", "Doğru M<sub>1</sub>'e paralel olduğundan yalnız k · {al}° < 180° olan görüntü ışınlarını keser: k < 180 / {al} = {=180/al:2}.", "k en çok {n} olur; her kesişim bir yansımadır: {n} yansıma. (Sık hatalar: yukarı yuvarlamak ({=ceil(180/al)}), 360/α kullanmak.)"],
+          ["Unfold the mirrors (image method): the ray runs along one straight line, parallel to M<sub>1</sub>, and each reflection corresponds to crossing the next mirror image. The images are rays from O making {al}°, {=2*al}°, {=3*al}°, … with M<sub>1</sub>.", "Because the line is parallel to M<sub>1</sub>, it crosses only the image rays with k · {al}° < 180°: k < 180 / {al} = {=180/al:2}.", "The largest k is {n}; every crossing is one reflection: {n} reflections. (Common mistakes: rounding up ({=ceil(180/al)}), using 360/α.)"],
+          ["Spiegele die Anordnung (Bildmethode): Der Strahl läuft auf einer Geraden parallel zu M<sub>1</sub>, jede Reflexion entspricht dem Schneiden des nächsten Spiegelbilds. Die Bilder sind Strahlen von O mit {al}°, {=2*al}°, {=3*al}°, … zu M<sub>1</sub>.", "Da die Gerade parallel zu M<sub>1</sub> ist, schneidet sie nur Bildstrahlen mit k · {al}° < 180°: k < 180 / {al} = {=180/al:2}.", "Das größte k ist {n}; jeder Schnitt ist eine Reflexion: {n} Reflexionen. (Häufige Fehler: aufrunden ({=ceil(180/al)}), 360/α verwenden.)"]),
       },
-      { // 5: çıkan ışının M1'e paralel olması için aynalar arası açı
-        vars: { th: { values: [20, 30, 40, 50, 70, 80] }, al: "(180 - th) / 2", x: "al" },
-        where: [],
-        answer: "al", decimals: 0, unit: "°",
-        distractors: ["180 - th", "90 - th", "th", "2 * th", "(180 - th) / 3", "90 + th / 2", "th / 2", "180 - 2 * th"],
+      { // 5: denizaltı periskobu: görüntünün gözden uzaklığı
+        vars: {
+          a: { values: [2, 3, 4, 5, 6, 8] }, H: { values: [1, 1.2, 1.5, 1.8, 2] }, e: { values: [0.2, 0.3, 0.4, 0.5] },
+          D: "a + H + e", d1: "a + H", d2: "a + e", d3: "H + e", d4: "a", d5: "(a + H + e) / 2",
+        },
+        where: [...distinct(["D", "d1", "d2", "d3", "d4", "d5"], 1)],
+        answer: "D", decimals: 1, unit: "m",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
         text: T(
-          "Bir periskop modelinde O noktasında birleşen M<sub>1</sub> ve M<sub>2</sub> düzlem aynaları kullanılıyor. M<sub>1</sub> aynasına yüzeyiyle {th}° açı yapacak biçimde gelen ışın, M<sub>1</sub>'den ve ardından M<sub>2</sub>'den yansıyor. M<sub>2</sub>'den yansıyan ışının M<sub>1</sub> aynasına paralel ilerlemesi için aynalar arasındaki α açısı kaç derece olmalıdır?",
-          "A periscope model uses plane mirrors M<sub>1</sub> and M<sub>2</sub> meeting at point O. A ray arriving at {th}° to the surface of M<sub>1</sub> reflects from M<sub>1</sub> and then from M<sub>2</sub>. What must the angle α between the mirrors be, in degrees, for the ray leaving M<sub>2</sub> to travel parallel to M<sub>1</sub>?",
-          "Ein Periskopmodell verwendet die ebenen Spiegel M<sub>1</sub> und M<sub>2</sub>, die sich im Punkt O treffen. Ein Strahl, der unter {th}° zur Fläche auf M<sub>1</sub> trifft, wird an M<sub>1</sub> und dann an M<sub>2</sub> reflektiert. Wie groß muss der Winkel α zwischen den Spiegeln (in Grad) sein, damit der von M<sub>2</sub> kommende Strahl parallel zu M<sub>1</sub> läuft?"),
-        figure: mirrorsFig("α"),
+          "Bir denizaltı periskobunda, aralarında {H} m düşey uzaklık bulunan iki düz ayna, üstten yatay giren ışık altta yine yatay çıksın diye 45° eğimle yerleştirilmiştir. Bir gemi üst aynayla aynı yükseklikte ve ondan {a} m solda bulunuyor; gözlemcinin gözü alt aynanın {e} m sağındadır. Periskopta görülen geminin görüntüsü, gözlemcinin gözünden kaç m uzaktadır?",
+          "In a submarine periscope two plane mirrors are mounted at 45°, {H} m apart vertically, so that a horizontal ray entering at the top leaves horizontally at the bottom. A ship lies {a} m to the left of the upper mirror and at the same height as it; the observer's eye is {e} m to the right of the lower mirror. How far from the observer's eye does the image of the ship appear, in m?",
+          "In einem U-Boot-Periskop sind zwei ebene Spiegel unter 45° im senkrechten Abstand von {H} m angebracht, sodass ein waagerecht oben eintretender Strahl unten wieder waagerecht austritt. Ein Schiff liegt {a} m links des oberen Spiegels in gleicher Höhe; das Auge des Beobachters befindet sich {e} m rechts des unteren Spiegels. Wie weit vom Auge entfernt erscheint das Bild des Schiffs, in m?"),
+        figure: (v, f) => {
+          const k = 255 / (v.a + v.e + 0.1), kh = Math.min(k, 120 / v.H), x0 = 24, yt = 38, xm = x0 + v.a * k, yb = yt + v.H * kh, xe = xm + Math.max(v.e * k, 38);
+          const s = f.svg(380, 210);
+          s.add(f.rect(xm - 14, yt - 20, 28, yb - yt + 40, "obj"),
+            f.line(xm - 12, yt + 12, xm + 12, yt - 12, "mirror"), f.line(xm - 12, yb + 12, xm + 12, yb - 12, "mirror"),
+            f.arrow(x0 + 18, yt, xm - 2, yt, "acc", 8), f.arrow(xm, yt + 2, xm, yb - 2, "acc", 8), f.arrow(xm + 2, yb, xe - 12, yb, "acc", 8),
+            f.circle(xe, yb, 7, "obj"), f.dot(xe - 2, yb, 2), f.circle(x0 + 8, yt, 8, "ghost"),
+            f.dimH(x0 + 8, xm, yt - 34, f.$("a") + " m", false), f.dimV(xm - 34, yt, yb, f.$("H") + " m", true), f.dimH(xm, xe, yb + 34, f.$("e") + " m", true),
+            f.text(x0 + 8, yt + 20, f.t({ tr: "gemi", en: "ship", de: "Schiff" }), { cls: "mut", halo: true }), f.text(xe, yb - 20, f.t({ tr: "göz", en: "eye", de: "Auge" }), { cls: "mut", halo: true }));
+          return s;
+        },
         steps: T(
-          ["O, P<sub>1</sub>, P<sub>2</sub> üçgeninde iç açılar α, {th}° ve x = 180° − α − {th}°; ışın M<sub>2</sub>'den yüzeyle x açısı yaparak yansır.", "Çıkan ışının M<sub>1</sub>'e paralel olması için M<sub>2</sub> ile yaptığı açı, M<sub>1</sub> ile M<sub>2</sub> arasındaki açıya eşit olmalıdır (iç ters açılar): x = α.", "180° − α − {th}° = α ⇒ α = (180° − {th}°) / 2 = {al}°."],
-          ["In triangle O, P<sub>1</sub>, P<sub>2</sub> the interior angles are α, {th}° and x = 180° − α − {th}°; the ray leaves M<sub>2</sub> at angle x to its surface.", "For the outgoing ray to be parallel to M<sub>1</sub>, its angle with M<sub>2</sub> must equal the angle between M<sub>1</sub> and M<sub>2</sub> (alternate angles): x = α.", "180° − α − {th}° = α ⇒ α = (180° − {th}°) / 2 = {al}°."],
-          ["Im Dreieck O, P<sub>1</sub>, P<sub>2</sub> sind die Innenwinkel α, {th}° und x = 180° − α − {th}°; der Strahl verlässt M<sub>2</sub> unter dem Winkel x zur Fläche.", "Damit der austretende Strahl parallel zu M<sub>1</sub> ist, muss sein Winkel zu M<sub>2</sub> gleich dem Winkel zwischen M<sub>1</sub> und M<sub>2</sub> sein (Wechselwinkel): x = α.", "180° − α − {th}° = α ⇒ α = (180° − {th}°) / 2 = {al}°."]),
+          ["Periskopta gözün gördüğü görüntü, ışının ayna yüzeylerinde katettiği toplam yol kadar uzaktadır: görüntü uzaklığı = ışının geminin bulunduğu yerden gözün bulunduğu yere kadar aldığı yol.", "Yol üç parçadır: gemi → üst ayna {a} m, üst ayna → alt ayna {H} m, alt ayna → göz {e} m (45°'lik ayna ışını 90° döndürür, yol uzunluğunu değiştirmez).", "D = {a} + {H} + {e} = {D:1} m. (Sık hatalar: alt ayna–göz parçasını unutmak, yalnız {a} m yazmak, toplamı ikiye bölmek.)"],
+          ["The image the eye sees is as far away as the total path length of the ray via the mirrors: image distance = path from the ship to the eye.", "The path has three parts: ship → upper mirror {a} m, upper mirror → lower mirror {H} m, lower mirror → eye {e} m (a 45° mirror turns the ray by 90° without changing the path length).", "D = {a} + {H} + {e} = {D:1} m. (Common mistakes: forgetting the lower mirror–eye part, giving only {a} m, halving the sum.)"],
+          ["Das Bild, das das Auge sieht, ist so weit entfernt wie der gesamte Lichtweg über die Spiegel: Bildweite = Weg vom Schiff bis zum Auge.", "Der Weg hat drei Teile: Schiff → oberer Spiegel {a} m, oberer → unterer Spiegel {H} m, unterer Spiegel → Auge {e} m (ein 45°-Spiegel lenkt den Strahl um 90° ab, ohne den Weg zu ändern).", "D = {a} + {H} + {e} = {D:1} m. (Häufige Fehler: den Teil Spiegel–Auge vergessen, nur {a} m angeben, die Summe halbieren.)"]),
       },
     ],
 

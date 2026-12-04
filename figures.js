@@ -128,11 +128,11 @@
   // Ölçü çizgileri: iki uçta kısa çizgi, ortada etiket
   function dimH(x1, x2, y, s, below) {
     return line(x1, y, x2, y, "thin") + line(x1, y - 5, x1, y + 5, "thin") + line(x2, y - 5, x2, y + 5, "thin") +
-      text((x1 + x2) / 2, below ? y + 12 : y - 10, s, { cls: "mut" });
+      text((x1 + x2) / 2, below ? y + 12 : y - 10, s, { cls: "mut", halo: true });
   }
   function dimV(x, y1, y2, s, left) {
     return line(x, y1, x, y2, "thin") + line(x - 5, y1, x + 5, y1, "thin") + line(x - 5, y2, x + 5, y2, "thin") +
-      text(left ? x - 8 : x + 8, (y1 + y2) / 2, s, { cls: "mut", a: left ? "end" : "start" });
+      text(left ? x - 8 : x + 8, (y1 + y2) / 2, s, { cls: "mut", halo: true, a: left ? "end" : "start" });
   }
 
   // Zemin: çizgi + altında taramalar
