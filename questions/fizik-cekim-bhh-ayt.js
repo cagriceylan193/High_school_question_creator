@@ -88,7 +88,7 @@
       k: "2 * E / (A / 100) ^ 2",
       kw: "E / (A / 100) ^ 2",
       Ek: "0.75 * E", Ekw: "0.5 * E",
-      s1: { values: [0, 1] }, s2: { values: [0, 1] }, q3: { values: [1, 2, 3] },
+      s1: { values: [0, 1] }, s2: { values: [0, 1] }, q3: { values: [1, 1, 2, 3] },   // III yarı yarıya doğru
       ks: "if(s1 == 1, k, kw)", Eks: "if(s2 == 1, Ek, Ekw)",
     },
     where: [exact("k", 1)],
@@ -111,7 +111,7 @@
       },
     ],
     // yanılgı: kinetik enerji konumla doğrusal azalır (x = A/2'de E/2) ve büyük genlikte periyot uzar
-    lures: [["abs(ks - k) < 0.000001", "abs(Eks - Ekw) < 0.000001", "q3 != 1"]],
+    lures: [["if(s1 + (1 - s2) + (q3 != 1) == 0, 1, abs(ks - k) < 0.000001)", "abs(Eks - Ekw) < 0.000001", "q3 != 1"]],   // yanılgı boş kalmasın (II ve III doğruyken)
     text: T(
       "Sürtünmesiz yatay düzlemde yaya bağlı bir cisim, O denge noktası çevresinde basit harmonik hareket yapıyor. Sistemin esneklik potansiyel enerjisinin konuma bağlı grafiği ve toplam mekanik enerjisi şekildeki gibidir. Buna göre,",
       "An object attached to a spring oscillates in simple harmonic motion about the equilibrium point O on a frictionless horizontal plane. The graph shows the elastic potential energy of the system against position, together with the total mechanical energy. Accordingly,",
