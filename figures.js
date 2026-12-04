@@ -55,6 +55,7 @@
     "liq-edge": { stroke: "#6d9ccc", "stroke-width": 1.5, fill: "none" },
     "liq-stroke": { stroke: "#cfe3f7", "stroke-width": 26, fill: "none" },
     "liq2-stroke": { stroke: "#f6dfb3", "stroke-width": 26, fill: "none" },
+    "liq3-stroke": { stroke: "#dcd3f2", "stroke-width": 26, fill: "none" },
     wire: { fill: "#c9a26a", stroke: INK, "stroke-width": 1 },
     screen: { stroke: INK, "stroke-width": 3 },
     shadow: { stroke: INK, "stroke-width": 7, "stroke-opacity": 0.55 },
@@ -353,7 +354,20 @@
     return svg.replace(/viewBox="0 0 [\d.]+ [\d.]+"/, `viewBox="0 0 ${W} ${H + S + 6}"`).replace(/height="[\d.]+"/, `height="${H + S + 6}"`).replace(/<\/svg>$/, strip + "</svg>");
   }
 
+  // ---- U borusu (kurgu şekilleri): tabanda A sıvısı sol seviyesi yLA, sağ seviyesi yRA; solda üstte B (yLB'ye kadar), sağda üstte C (yRC'ye kadar).
+  // Sıvı sınıfları: "liq-stroke" (su), "liq2-stroke" (yağ/Y), "liq3-stroke" (cıva). Kol eksenleri x1=83, x2=183, boru genişliği 26.
+  function uTube(o) {
+    const x1 = o.x1 || 83, x2 = o.x2 || 183, yb = o.yb || 170, r = (x2 - x1) / 2, top = o.top || 40;
+    let g = path(`M${x1},${o.yLA} L${x1},${yb} A${r},${r} 0 0 0 ${x2},${yb} L${x2},${o.yRA}`, o.A || "liq-stroke");
+    if (o.yLB !== undefined) g += path(`M${x1},${o.yLB} L${x1},${o.yLA}`, o.B || "liq2-stroke");
+    if (o.yRC !== undefined) g += path(`M${x2},${o.yRA} L${x2},${o.yRC}`, o.C || "liq2-stroke");
+    const w = 13;
+    g += path(`M${x1 - w},${top} L${x1 - w},${yb} A${r + w},${r + w} 0 0 0 ${x2 + w},${yb} L${x2 + w},${top}`) + path(`M${x1 + w},${top} L${x1 + w},${yb} A${r - w},${r - w} 0 0 0 ${x2 - w},${yb} L${x2 - w},${top}`);
+    return g;
+  }
+
   root.QB_FIG = {
+    uTube,
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
     simge, withIcon, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, table, car, box, nesne, zemin, kisi, label, esc,
     simgeOf: {

@@ -230,32 +230,111 @@
     },
     scenarios: [
       {}, // 1: U borusu su + Y
-      { // 2: yağ
+      { // 2: cıvalı U borusu; sol koldaki cıvanın üstüne dökülen su sütunu
+        vars: {
+          D: { values: [1, 1.5, 2, 2.5, 3] }, hw: "13.6 * D",
+          d1: "D / 13.6", d2: "12.6 * D", d3: "13.6 * D / 2", d4: "14.6 * D", d5: "D",
+        },
+        where: ["round(10 * hw) != round(10 * d2)", "round(10 * hw) != round(10 * d4)", "round(10 * hw) != round(10 * d3)", "round(10 * D) != round(10 * d1)"],
+        answer: "hw", decimals: 1, unit: "cm",
+        distractors: ["d2", "d4", "d3", "d1", "d5"],
         text: {
-          tr: "Düşey kesiti şekildeki gibi olan U borusunda su ile suyla karışmayan Y yağı dengededir. Y yağı sütununun yüksekliği {hY} cm'dir; sol koldaki su yüzeyi iki sıvının ayrılma yüzeyinden {hS} cm yukarıdadır. Y yağının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
-          en: "Water and the oil Y, which does not mix with water, are in equilibrium in the U-tube shown. The column of oil Y is {hY} cm high, and the water surface in the left arm is {hS} cm above the boundary between the two liquids. What is the density of Y in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
-          de: "Im abgebildeten U-Rohr befinden sich Wasser und das mit Wasser nicht mischbare Öl Y im Gleichgewicht. Die Ölsäule Y ist {hY} cm hoch, die Wasseroberfläche im linken Schenkel liegt {hS} cm über der Grenzfläche der beiden Flüssigkeiten. Wie groß ist die Dichte von Y in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+          tr: "İki kolu da açık, düşey bir U borusunda cıva (d = 13,6 g/cm³) vardır. Sol kolda cıvanın üstüne su dökülünce cıva, sol kolda alçalıp sağ kolda yükseliyor; dengede sol koldaki cıva yüzeyi, sağ koldaki cıva yüzeyinden {D} cm aşağıdadır. Sol koldaki su sütununun yüksekliği kaç cm'dir? (d<sub>su</sub> = 1 g/cm³; sağ kolda cıvanın üstünde başka sıvı yoktur)",
+          en: "A vertical U-tube open at both ends contains mercury (ρ = 13.6 g/cm³). When water is poured onto the mercury in the left arm, the mercury sinks in the left arm and rises in the right; in equilibrium the mercury surface in the left arm is {D} cm below the mercury surface in the right arm. How high is the water column in the left arm, in cm? (ρ<sub>water</sub> = 1 g/cm³; there is no other liquid above the mercury in the right arm)",
+          de: "Ein senkrechtes, beidseitig offenes U-Rohr enthält Quecksilber (ρ = 13,6 g/cm³). Wird im linken Schenkel Wasser auf das Quecksilber gegossen, sinkt das Quecksilber links und steigt rechts; im Gleichgewicht liegt die Quecksilberoberfläche links {D} cm unter der rechts. Wie hoch ist die Wassersäule im linken Schenkel, in cm? (ρ<sub>Wasser</sub> = 1 g/cm³; über dem Quecksilber rechts steht keine andere Flüssigkeit)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 235), px = 2.6, yRA = 150, yLA = yRA + v.D * px, yLB = yLA - v.hw * px, x1 = 120, x2 = 220;
+          s.add(f.uTube({ x1, x2, yLA, yRA, A: "liq3-stroke", yLB, B: "liq-stroke" }), f.dashed(x1 + 20, yRA, x2 + 40, yRA), f.dashed(x1 - 40, yLA, x1 + 16, yLA),
+            f.dimV(x2 + 36, yRA, yLA, "Δ = " + f.$("D") + " cm", false), f.dimV(x1 - 36, yLB, yLA, "h = ?", true),
+            f.text(x1, (yLB + yLA) / 2, f.t({ tr: "su", en: "water", de: "Wasser" }), { size: 11, halo: true }), f.text((x1 + x2) / 2, 212, f.t({ tr: "cıva", en: "mercury", de: "Quecksilber" }), { size: 12, halo: true }));
+          return s;
+        },
+        steps: {
+          tr: ["Cıvanın aynı sıvı içinde, aynı yatay düzlemdeki noktalarında basınç eşittir. Seçilecek düzlem, sol koldaki cıva yüzeyinden (alt seviye) geçen yataydır.", "Sol kolda bu düzlemin üstünde h cm su var; sağ kolda aynı düzlemin üstünde {D} cm cıva sütunu var (cıva sağda {D} cm yüksekte). P<sub>0</sub> iki tarafta da var, sadeleşir: h · 1 = {D} · 13,6.", "h = 13,6 · {D} = {hw:1} cm. (Sık hatalar: 13,6 yerine 12,6 almak, {D} cm'yi doğrudan yazmak, 13,6'ya bölmek.)"],
+          en: ["Pressure is equal at points at the same level in the same liquid. Choose the horizontal plane through the lower mercury surface (left arm).", "Above that plane the left arm holds h cm of water; the right arm holds a mercury column {D} cm high (the right mercury surface is {D} cm higher). P<sub>0</sub> acts on both sides and cancels: h · 1 = {D} · 13.6.", "h = 13.6 · {D} = {hw:1} cm. (Common mistakes: using 12.6 instead of 13.6, writing {D} cm directly, dividing by 13.6.)"],
+          de: ["In derselben Flüssigkeit herrscht auf gleicher Höhe gleicher Druck. Wähle die Ebene durch die untere Quecksilberoberfläche (linker Schenkel).", "Über dieser Ebene steht links eine Wassersäule von h cm; rechts steht eine Quecksilbersäule von {D} cm (die rechte Oberfläche liegt {D} cm höher). P<sub>0</sub> wirkt auf beiden Seiten und kürzt sich: h · 1 = {D} · 13,6.", "h = 13,6 · {D} = {hw:1} cm. (Häufige Fehler: 12,6 statt 13,6, {D} cm direkt angeben, durch 13,6 teilen.)"],
         },
       },
-      { // 3: laboratuvar deneyi
+      { // 3: sağ kolda pistonlu U borusu; sol kolda su yüzeyinin yükselmesi
+        vars: {
+          m: { values: [0.2, 0.3, 0.4, 0.5, 0.6] }, A: { values: [10, 20, 25, 40, 50] }, dh: "m * 1000 / A",
+          d1: "m * 100 / A", d2: "dh / 2", d3: "dh * 2", d4: "m * 1000 / (A + 10)", d5: "m * 10 / A",
+        },
+        where: ["dh >= 4", "dh <= 25", "round(10 * dh) != round(10 * d2)", "round(10 * dh) != round(10 * d3)", "round(10 * dh) != round(10 * d4)", "round(10 * dh) != round(10 * d1)", "round(10 * dh) != round(10 * d5)", "round(10 * d4) != round(10 * d1)", "round(10 * d4) != round(10 * d2)", "round(10 * d4) != round(10 * d3)", "round(10 * d4) != round(10 * d5)"],
+        answer: "dh", decimals: 1, unit: "cm",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
         text: {
-          tr: "Bir öğrenci laboratuvarda, düşey kesiti şekildeki gibi olan cam bir U borusuna su ve suyla karışmayan bilinmeyen bir Y sıvısı dolduruyor; sıvılar dengeye geliyor. Y sıvısı sütununun yüksekliği {hY} cm, sol koldaki su yüzeyinin iki sıvının ayrılma yüzeyine göre yüksekliği {hS} cm'dir. Y sıvısının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
-          en: "In the lab, a student pours water and an unknown liquid Y, which does not mix with water, into a glass U-tube shown in the figure; the liquids come to equilibrium. The column of Y is {hY} cm high and the water surface in the left arm is {hS} cm above the boundary between the liquids. What is the density of Y in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
-          de: "Im Labor füllt eine Schülerin ein gläsernes U-Rohr (Abbildung) mit Wasser und einer unbekannten, mit Wasser nicht mischbaren Flüssigkeit Y; die Flüssigkeiten kommen ins Gleichgewicht. Die Säule von Y ist {hY} cm hoch, die Wasseroberfläche im linken Schenkel liegt {hS} cm über der Grenzfläche der Flüssigkeiten. Wie groß ist die Dichte von Y in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+          tr: "Her iki kolunun kesit alanı {A} cm² olan düşey bir U borusunda su vardır; sağ kolun üstü, borunun içinde sürtünmesiz ve sızdırmaz hareket eden hafif bir pistonla kapatılmıştır, sol kol açıktır. Pistonun üzerine {m} kg'lık bir kütle konunca piston dengeye gelirken su sağ kolda alçalıp sol kolda yükseliyor. Dengede sol koldaki su yüzeyi sağdakinden kaç cm yüksektedir? (g = 10 m/s²; pistonun kütlesi ihmal edilecek; d<sub>su</sub> = 1 g/cm³)",
+          en: "A vertical U-tube, each arm of cross-section {A} cm², contains water; the top of the right arm is closed by a light piston that moves in the tube without friction and without leaking, the left arm is open. When a {m} kg mass is placed on the piston, the water sinks in the right arm and rises in the left. In equilibrium, how many cm higher is the water surface in the left arm than in the right? (g = 10 m/s²; neglect the piston's mass; ρ<sub>water</sub> = 1 g/cm³)",
+          de: "Ein senkrechtes U-Rohr mit je {A} cm² Querschnitt pro Schenkel enthält Wasser; der rechte Schenkel ist oben durch einen leichten, reibungsfrei und dicht beweglichen Kolben verschlossen, der linke ist offen. Legt man eine Masse von {m} kg auf den Kolben, sinkt das Wasser rechts und steigt links. Wie viel cm höher liegt im Gleichgewicht die Wasseroberfläche links als rechts? (g = 10 m/s²; Kolbenmasse vernachlässigen; ρ<sub>Wasser</sub> = 1 g/cm³)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 235), px = 3, yRA = 135, yLA = yRA - v.dh * px, x1 = 120, x2 = 220;
+          s.add(f.uTube({ x1, x2, yLA, yRA, A: "liq-stroke" }), f.rect(x2 - 12, yRA - 8, 24, 8, "obj"), f.rect(x2 - 9, yRA - 28, 18, 20, "obj"),
+            f.dashed(x1 - 40, yLA, x1 + 16, yLA), f.dashed(x1 - 40, yRA, x2 + 16, yRA), f.dimV(x1 - 36, yLA, yRA, "Δh = ?", true),
+            f.text(x2 + 22, yRA - 24, "m = " + f.$("m") + " kg", { a: "start", halo: true }), f.text(x2 + 22, yRA - 8, "A = " + f.$("A") + " cm²", { a: "start", size: 11, cls: "mut", halo: true }),
+            f.text((x1 + x2) / 2, 212, f.t({ tr: "su", en: "water", de: "Wasser" }), { size: 12, halo: true }));
+          return s;
+        },
+        steps: {
+          tr: ["Kütle ile piston, suya ek basınç uygular: ΔP = m g / A = {m} · 10 / ({A} · 10<sup>−4</sup>) = {=m*10/(A*0.0001):0} Pa.", "Sol kol açık olduğundan, aynı yatay düzlemde iki kolda basınç eşit olmalıdır: sol kolda fazladan Δh yüksekliğinde su sütunu, bu ek basıncı dengeler: ρ g Δh = ΔP.", "Δh = ΔP / (ρ g) = {=m*10/(A*0.0001):0} / (1000 · 10) = {=m*10/(A*0.0001)/10000*100:1} cm = {dh:1} cm. (Sık hatalar: alan birimini m²'ye çevirmemek, kütleyi yükseklik sanmak.)"],
+          en: ["The mass and piston add pressure to the water: ΔP = m g / A = {m} · 10 / ({A} · 10<sup>−4</sup>) = {=m*10/(A*0.0001):0} Pa.", "The left arm is open, so at the same level pressure must be equal: the extra water column Δh in the left arm balances this extra pressure: ρ g Δh = ΔP.", "Δh = ΔP / (ρ g) = {=m*10/(A*0.0001):0} / (1000 · 10) = {=m*10/(A*0.0001)/10000*100:1} cm = {dh:1} cm. (Common mistakes: not converting the area to m², treating the mass as a height.)"],
+          de: ["Masse und Kolben üben zusätzlichen Druck auf das Wasser aus: ΔP = m g / A = {m} · 10 / ({A} · 10<sup>−4</sup>) = {=m*10/(A*0.0001):0} Pa.", "Der linke Schenkel ist offen; auf gleicher Höhe muss der Druck gleich sein: Die zusätzliche Wassersäule Δh links gleicht diesen Zusatzdruck aus: ρ g Δh = ΔP.", "Δh = ΔP / (ρ g) = {=m*10/(A*0.0001):0} / (1000 · 10) = {=m*10/(A*0.0001)/10000*100:1} cm = {dh:1} cm. (Häufige Fehler: Fläche nicht in m² umrechnen, die Masse als Höhe behandeln.)"],
         },
       },
-      { // 4: benzin / yakıt
+      { // 4: yağ ve su; iki sıvı yüzeyi arasındaki yükseklik farkı verilmiş
+        vars: {
+          hY: { values: [10, 15, 20, 25, 30] }, dY: { values: [0.6, 0.7, 0.75, 0.8, 0.9] }, ds: "hY * (1 - dY)", hS: "hY - ds",
+          d1: "ds / hY * 2", d2: "hY / hS", d3: "(hY + ds) / hY", d4: "hS / (hY + hS)", d5: "1 - dY / 2",
+        },
+        where: ["abs(ds * 2 - round(ds * 2)) < 0.000001", "ds >= 2", ...["dY", "d1", "d2", "d3", "d4", "d5"].flatMap((a, i, arr) => arr.slice(i + 1).map((b) => `round(100 * (${a})) != round(100 * (${b}))`))],
+        answer: "dY", decimals: 2, unit: "g/cm³",
+        distractors: ["d2", "d3", "d4", "d1", "d5"],
         text: {
-          tr: "Bir yakıt analiz cihazının düşey kesiti şekildeki gibi olan U borusunda su ile suyla karışmayan Y yakıtı dengededir. Y yakıtı sütununun yüksekliği {hY} cm'dir; sol koldaki su yüzeyi iki sıvının ayrılma yüzeyinden {hS} cm yukarıdadır. Y yakıtının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
-          en: "In the U-tube of a fuel analyser shown in the figure, water and the fuel Y, which does not mix with water, are in equilibrium. The column of fuel Y is {hY} cm high, and the water surface in the left arm is {hS} cm above the boundary between the two liquids. What is the density of Y in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
-          de: "Im abgebildeten U-Rohr eines Kraftstoffanalysegeräts befinden sich Wasser und der mit Wasser nicht mischbare Kraftstoff Y im Gleichgewicht. Die Säule des Kraftstoffs Y ist {hY} cm hoch, die Wasseroberfläche im linken Schenkel liegt {hS} cm über der Grenzfläche der beiden Flüssigkeiten. Wie groß ist die Dichte von Y in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+          tr: "Düşey, iki ucu açık bir U borusunda su ile suyla karışmayan Y sıvısı dengededir. Y sıvısının sütun yüksekliği {hY} cm'dir ve sağ koldaki Y yüzeyi, sol koldaki su yüzeyinden {ds} cm yukarıdadır. Y sıvısının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
+          en: "Water and a liquid Y that does not mix with it are in equilibrium in a vertical U-tube open at both ends. The column of Y is {hY} cm high, and the surface of Y in the right arm is {ds} cm above the water surface in the left arm. What is the density of Y in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
+          de: "In einem senkrechten, beidseitig offenen U-Rohr stehen Wasser und eine nicht mischbare Flüssigkeit Y im Gleichgewicht. Die Säule von Y ist {hY} cm hoch, und die Oberfläche von Y im rechten Schenkel liegt {ds} cm über der Wasseroberfläche im linken Schenkel. Wie groß ist die Dichte von Y in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 235), px = Math.min(3.6, 110 / v.hY), yI = 165, yL = yI - v.hS * px, yT = yI - v.hY * px, x1 = 120, x2 = 220;
+          s.add(f.uTube({ x1, x2, yLA: yL, yRA: yI, A: "liq-stroke", yRC: yT, C: "liq2-stroke" }), f.dashed(x1 - 40, yL, x2 + 40, yL), f.dashed(x1 + 20, yI, x2 + 40, yI),
+            f.dimV(x2 + 36, yT, yL, "Δ = " + f.$("ds") + " cm", false), f.dimV(x1 - 36, yT, yI, "h = " + f.$("hY") + " cm", true),
+            f.text(x2, (yT + yI) / 2, "Y", { size: 12, halo: true }), f.text((x1 + x2) / 2, 212, f.t({ tr: "su", en: "water", de: "Wasser" }), { size: 12, halo: true }));
+          return s;
+        },
+        steps: {
+          tr: ["Su yüzeyi sol kolda {hS} cm = {hY} − {ds} cm yüksekliktedir: iki sıvının ayrılma yüzeyinden ölçülen su sütunu {hS} cm, Y sütunu {hY} cm.", "Ayrılma yüzeyinden geçen yatay düzlemde basınçlar eşittir: {hS} · 1 = {hY} · d<sub>Y</sub>.", "d<sub>Y</sub> = {hS} / {hY} = {dY:2} g/cm³. (Sık hatalar: yükseklik farkını {hS} yerine kullanmak, oranı ters yazmak.)"],
+          en: ["The left water surface is {hS} cm = {hY} − {ds} cm above the boundary, so the water column measured from the boundary is {hS} cm and the Y column is {hY} cm.", "At the horizontal plane through the boundary the pressures are equal: {hS} · 1 = {hY} · ρ<sub>Y</sub>.", "ρ<sub>Y</sub> = {hS} / {hY} = {dY:2} g/cm³. (Common mistakes: using the height difference instead of {hS}, inverting the ratio.)"],
+          de: ["Die linke Wasseroberfläche liegt {hS} cm = {hY} − {ds} cm über der Grenzfläche: Die Wassersäule ab Grenzfläche ist {hS} cm, die Y-Säule {hY} cm.", "In der waagerechten Ebene durch die Grenzfläche sind die Drücke gleich: {hS} · 1 = {hY} · ρ<sub>Y</sub>.", "ρ<sub>Y</sub> = {hS} / {hY} = {dY:2} g/cm³. (Häufige Fehler: die Höhendifferenz statt {hS} verwenden, das Verhältnis umkehren.)"],
         },
       },
-      { // 5: zeytinyağı
+      { // 5: kesit alanları farklı kollu U borusu; dar koldaki yağın suyu itmesi
+        vars: {
+          r: { values: [2, 3, 4] }, dO: { values: [0.75, 0.8, 0.9] }, ho: { values: [10, 15, 20, 25, 30, 40] }, x: "dO * ho * r / (r + 1)",
+          d1: "dO * ho", d2: "dO * ho / 2", d3: "dO * ho / (r + 1)", d4: "dO * ho / r", d5: "dO * ho * r / (r - 1)",
+        },
+        where: ["abs(x * 10 - round(x * 10)) < 0.000001", "x <= 28", "x >= 3", ...["x", "d1", "d2", "d3", "d4", "d5"].flatMap((a, i, arr) => arr.slice(i + 1).map((b) => `round(10 * (${a})) != round(10 * (${b}))`))],
+        answer: "x", decimals: 1, unit: "cm",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
         text: {
-          tr: "Mutfakta, düşey kesiti şekildeki gibi olan bir U borusu modeline su ve suyla karışmayan Y yağı konuyor; sıvılar dengeye geliyor. Y yağı sütununun yüksekliği {hY} cm, sol koldaki su yüzeyinin iki sıvının ayrılma yüzeyine göre yüksekliği {hS} cm'dir. Y yağının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
-          en: "In the kitchen, water and an oil Y that does not mix with water are poured into a U-tube model shown in the figure; the liquids come to equilibrium. The column of oil Y is {hY} cm high and the water surface in the left arm is {hS} cm above the boundary between the liquids. What is the density of Y in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
-          de: "In der Küche werden Wasser und ein mit Wasser nicht mischbares Öl Y in ein U-Rohr-Modell (Abbildung) gefüllt; die Flüssigkeiten kommen ins Gleichgewicht. Die Ölsäule Y ist {hY} cm hoch, die Wasseroberfläche im linken Schenkel liegt {hS} cm über der Grenzfläche der Flüssigkeiten. Wie groß ist die Dichte von Y in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+          tr: "Kesit alanları farklı iki kollu, açık uçlu bir U borusunda su vardır; sağ kolun kesit alanı sol kolunkinin {r} katıdır ve başlangıçta iki kolda su aynı seviyededir. Dar olan sol kolda suyun üstüne, suyla karışmayan, özkütlesi {dO} g/cm³ olan yağdan {ho} cm yüksekliğinde bir sütun dökülüyor. Dengeye gelince sol koldaki su yüzeyi ilk seviyesinden kaç cm aşağıdadır? (d<sub>su</sub> = 1 g/cm³; sıvılar borudan taşmıyor)",
+          en: "A U-tube open at both ends has arms of different cross-sections and contains water; the right arm's cross-section is {r} times the left arm's, and initially the water is at the same level in both. A {ho} cm column of oil (density {dO} g/cm³, immiscible with water) is poured onto the water in the narrow left arm. In equilibrium, how many cm below its initial level is the water surface in the left arm? (ρ<sub>water</sub> = 1 g/cm³; nothing overflows)",
+          de: "Ein beidseitig offenes U-Rohr mit unterschiedlich weiten Schenkeln enthält Wasser; der Querschnitt des rechten Schenkels ist das {r}-Fache des linken, und anfangs steht das Wasser in beiden gleich hoch. Auf das Wasser im engen linken Schenkel wird eine {ho} cm hohe Ölsäule (Dichte {dO} g/cm³, nicht mischbar) gegossen. Wie viele cm unter dem Anfangsniveau liegt im Gleichgewicht die Wasseroberfläche im linken Schenkel? (ρ<sub>Wasser</sub> = 1 g/cm³; nichts läuft über)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 235), px = 2, y0 = 112, y = (v.x / v.r) * px, yWL = y0 + v.x * px, yWR = y0 - y, yOT = yWL - v.ho * px, xl = 90, xm = 120, xr = 190, xr2 = 260, yb = 200;
+          s.add(f.rect(xl, yWL, xm - xl, yb - yWL, "liq"), f.rect(xm, 176, xr - xm, yb - 176, "liq"), f.rect(xr, yWR, xr2 - xr, yb - yWR, "liq"), f.rect(xl, yOT, xm - xl, yWL - yOT, "liq2"),
+            f.polyline([[xl, 40], [xl, yb], [xr2, yb], [xr2, 40]]), f.polyline([[xm, 40], [xm, 176], [xr, 176], [xr, 40]]),
+            f.dashed(xl - 36, y0, xr2 + 30, y0), f.dimV(xl - 30, y0, yWL, "x = ?", true), f.dimV(xm + 14, yOT, yWL, f.$("ho") + " cm", false),
+            f.text((xl + xm) / 2, (yOT + yWL) / 2, f.t({ tr: "yağ", en: "oil", de: "Öl" }), { size: 11, halo: true }), f.text((xr + xr2) / 2, yb - 12, f.t({ tr: "su", en: "water", de: "Wasser" }), { size: 12, halo: true }),
+            f.text((xl + xm) / 2, 28, "A", { cls: "b", halo: true }), f.text((xr + xr2) / 2, 28, f.$("r") + "A", { cls: "b", halo: true }), f.text(xm + 14, 214, "ρ = " + f.$("dO") + " g/cm³", { a: "start", size: 11, cls: "mut", halo: true }));
+          return s;
+        },
+        steps: {
+          tr: ["Sol koldaki su x kadar alçalır, sağ koldaki y kadar yükselir. Hacim korunur: A · x = {r}A · y ⇒ y = x / {r}.", "Sol koldaki su yüzeyinin bulunduğu yatay düzlemde basınçlar eşittir. Solda yağ sütunu: {dO} · {ho}; sağda bu düzlemin üstünde x + y yüksekliğinde su: (x + y) · 1.", "{dO} · {ho} = x + x / {r} ⇒ x = {dO} · {ho} / (1 + 1/{r}) = {x:1} cm. (Sık hatalar: kolları eşit saymak (x = {=dO*ho/2:1}), yağ basıncını doğrudan yazmak, hacim korunumunu atlamak.)"],
+          en: ["The water in the left arm drops by x and rises by y in the right arm. Volume is conserved: A · x = {r}A · y ⇒ y = x / {r}.", "At the horizontal level of the left water surface the pressures are equal. Left: oil column {dO} · {ho}; right: above that level a water column of height x + y: (x + y) · 1.", "{dO} · {ho} = x + x / {r} ⇒ x = {dO} · {ho} / (1 + 1/{r}) = {x:1} cm. (Common mistakes: treating the arms as equal (x = {=dO*ho/2:1}), quoting the oil pressure directly, skipping volume conservation.)"],
+          de: ["Das Wasser sinkt links um x und steigt rechts um y. Das Volumen bleibt erhalten: A · x = {r}A · y ⇒ y = x / {r}.", "In der waagerechten Ebene der linken Wasseroberfläche sind die Drücke gleich. Links: Ölsäule {dO} · {ho}; rechts: darüber eine Wassersäule der Höhe x + y: (x + y) · 1.", "{dO} · {ho} = x + x / {r} ⇒ x = {dO} · {ho} / (1 + 1/{r}) = {x:1} cm. (Häufige Fehler: die Schenkel gleich behandeln (x = {=dO*ho/2:1}), den Öldruck direkt angeben, Volumenerhaltung auslassen.)"],
         },
       },
     ],

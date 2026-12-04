@@ -267,7 +267,17 @@ const SOLVERS = {
   "fiz-madde-karisim-kutle": (s) => 2 / (1 / s.d1 + 1 / s.d2),
   "fiz-basinc-kati": (s) => s.F / s.A,
   "fiz-basinc-sivi": (s) => (s.h * 1000 * G) / 1000,
-  "fiz-basinc-u-borusu": (s) => s.hS / s.hY,
+  "fiz-basinc-u-borusu": (s) => {
+    const k = s.kurgu || 1, g = 10, rw = 1000, p0 = 101325;
+    if (k === 2) { const dP = 13600 * g * (s.D / 100); return dP / (rw * g) * 100; }                         // cıva yüksekliği farkı basıncı = su sütunu basıncı (SI, cm'ye çevir)
+    if (k === 3) { const dP = (s.m * g) / (s.A * 1e-4); return dP / (rw * g) * 100; }                      // ek basınç / (ρ g), cm
+    if (k === 4) { const hS = (s.hY - s.ds) / 100, pLeft = p0 + rw * g * hS, rho = (pLeft - p0) / (g * s.hY / 100); return rho / 1000; } // ayrılma düzleminde basınç eşitliği
+    if (k === 5) {                                                                                         // hacim korunumu + basınç eşitliği; ikiye bölme ile sayısal çöz
+      const f = (x) => { const y = x / s.r; return p0 + s.dO * 1000 * g * (s.ho / 100) - (p0 + rw * g * ((x + y) / 100)); };
+      let lo = 0, hi = 200; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; (f(lo) * f(m) <= 0) ? (hi = m) : (lo = m); } return (lo + hi) / 2;
+    }
+    return s.hS / s.hY;
+  },
   "fiz-kaldirma-dinamometre": (s) => s.G1 / (s.G1 - s.G2),
   "fiz-isi-q": (s) => s.m * 1 * (s.T2 - s.T1),
   "fiz-isi-karisim": (s) => (s.m1 * s.T1 + s.m2 * s.T2) / (s.m1 + s.m2),
