@@ -1144,6 +1144,11 @@ const SOLVERS = {
   },
   "fiz10-dalga-ip-dalgaboyu-siralama": {
     order: (s) => {
+      const k = s.kurgu || 1, r8 = (x) => Math.round(x * 1e8) / 1e8;
+      if (k === 2) return { K: r8(s.vK / s.fK), L: r8(s.vL / s.fL), M: r8(s.vM / s.fM) };                       // λ = v/f (ses)
+      if (k === 3) return { K: r8(3e8 / (s.fK * 1e6)), L: r8(3e8 / (s.fL * 1e6)), M: r8(3e8 / (s.fM * 1e6)) };   // λ = c/f, MHz → Hz
+      if (k === 4) { const w = (h, fr) => r8(Math.sqrt(10 * h) / fr); return { K: w(s.hK, s.fK), L: w(s.hL, s.fL), M: w(s.hM, s.fM) }; } // v = √(g h)
+      if (k === 5) return { K: s.LK * 2, L: s.LL * 2, M: s.LM * 2 };                                              // temel mod λ = 2L
       const lam = (F, mu, fr) => Math.round((Math.sqrt(F / (mu / 1000)) / fr) * 1e8) / 1e8;
       return { K: lam(s.FK, s.mK, s.fK), L: lam(s.FL, s.mL, s.fL), M: lam(s.FM, s.mM, s.fM) };
     },

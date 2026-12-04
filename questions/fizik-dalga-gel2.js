@@ -422,30 +422,102 @@
       return s;
     },
     scenarios: [
-      {}, // 1: iplerde dalga
-      { // 2: tiyatro sahnesi halatları
+      {}, // 1: iplerde dalga (F, μ, f)
+      { // 2: farklı ortamlarda ses
+        vars: {
+          vK: { values: [340] }, vL: { values: [1500] }, vM: { values: [5000] },
+          fK: { values: [250, 500, 1000, 2000, 4000] }, fL: { values: [250, 500, 1000, 2000, 4000] }, fM: { values: [250, 500, 1000, 2000, 4000] },
+        },
+        where: ["abs(vK / fK - vL / fL) > 0.03 * vK / fK", "abs(vK / fK - vM / fM) > 0.03 * vK / fK", "abs(vL / fL - vM / fM) > 0.03 * vL / fL"],
+        items: { K: "vK / fK", L: "vL / fL", M: "vM / fM" },
+        lures: [{ K: "vK", L: "vL", M: "vM" }, { K: "fK", L: "fL", M: "fM" }],
+        symbol: "λ",
         text: T(
-          "Bir tiyatro sahnesinde K, L ve M gergin halatlarının her birinin bir ucu bir motorla titreştirilerek halatlarda periyodik dalgalar oluşturuluyor. Halatların gerilme kuvvetleri F, birim uzunluklarının kütleleri μ ve motorların frekansları f tablodaki gibidir. Halatlardaki dalgaların dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir? (v = √(F / μ); μ kg/m biriminde kullanılmalıdır.)",
-          "On a theatre stage, one end of each taut rope K, L and M is shaken by a motor, producing periodic waves. The tension F, the mass per unit length μ and the motor frequency f are given in the table. How are the wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> related? (v = √(F / μ); μ must be used in kg/m.)",
-          "Auf einer Theaterbühne wird jeweils ein Ende der gespannten Seile K, L und M von einem Motor angeregt, sodass periodische Wellen entstehen. Spannkraft F, Masse pro Länge μ und Motorfrequenz f stehen in der Tabelle. Wie verhalten sich λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub>? (v = √(F / μ); μ in kg/m einsetzen.)"),
+          "K, L ve M hoparlörleri, sırasıyla havada, suda ve çelik bir çubukta ses dalgası yayıyor; ortamlardaki ses süratleri v ve hoparlörlerin frekansları f tablodaki gibidir. Üç ortamdaki ses dalgalarının dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir?",
+          "Sources K, L and M emit sound waves in air, in water and in a steel rod respectively; the speeds of sound v in the media and the source frequencies f are given in the table. How are the wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> of the sound waves in the three media related?",
+          "Die Quellen K, L und M senden Schallwellen in Luft, in Wasser bzw. in einem Stahlstab aus; die Schallgeschwindigkeiten v in den Medien und die Quellenfrequenzen f stehen in der Tabelle. Wie verhalten sich die Wellenlängen λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub> der Schallwellen in den drei Medien?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(310, 120), med = (x) => f.t(x === 340 ? { tr: "hava", en: "air", de: "Luft" } : x === 1500 ? { tr: "su", en: "water", de: "Wasser" } : { tr: "çelik", en: "steel", de: "Stahl" });
+          s.add(f.table(10, 8, [100, 62, 62, 62], 26, [[f.t({ tr: "Kaynak", en: "Source", de: "Quelle" }), "K", "L", "M"],
+            [f.t({ tr: "Ortam", en: "Medium", de: "Medium" }), med(v.vK), med(v.vL), med(v.vM)], ["v (m/s)", f.$("vK"), f.$("vL"), f.$("vM")], ["f (Hz)", f.$("fK"), f.$("fL"), f.$("fM")]]));
+          return s;
+        },
+        steps: {
+          tr: ["Ses dalgasında da λ = v / f: λ<sub>K</sub> = {vK} / {fK} = {=vK/fK:3} m, λ<sub>L</sub> = {vL} / {fL} = {=vL/fL:3} m, λ<sub>M</sub> = {vM} / {fM} = {=vM/fM:3} m.", "Değerler karşılaştırılarak sıralama yapılır. (Sık hatalar: yalnız süratlere bakmak; yalnız frekansa bakıp yüksek frekanslı sesin dalga boyunu büyük sanmak.)"],
+          en: ["For sound too, λ = v / f: λ<sub>K</sub> = {vK} / {fK} = {=vK/fK:3} m, λ<sub>L</sub> = {vL} / {fL} = {=vL/fL:3} m, λ<sub>M</sub> = {vM} / {fM} = {=vM/fM:3} m.", "Compare the values to get the order. (Common mistakes: looking only at the speeds; looking only at the frequency and thinking higher frequency means longer wavelength.)"],
+          de: ["Auch für Schall gilt λ = v / f: λ<sub>K</sub> = {vK} / {fK} = {=vK/fK:3} m, λ<sub>L</sub> = {vL} / {fL} = {=vL/fL:3} m, λ<sub>M</sub> = {vM} / {fM} = {=vM/fM:3} m.", "Durch Vergleich der Werte ergibt sich die Reihenfolge. (Häufige Fehler: nur die Geschwindigkeiten vergleichen; nur auf die Frequenz schauen und höhere Frequenz mit größerer Wellenlänge verwechseln.)"],
+        },
       },
-      { // 3: köprü modeli kabloları
+      { // 3: elektromanyetik dalgalar, λ = c / f
+        vars: { fK: { values: [1, 100, 900, 2400, 5000] }, fL: { values: [1, 100, 900, 2400, 5000] }, fM: { values: [1, 100, 900, 2400, 5000] } },
+        where: ["fK != fL", "fK != fM", "fL != fM"],
+        items: { K: "300 / fK", L: "300 / fL", M: "300 / fM" },
+        lures: [{ K: "fK", L: "fL", M: "fM" }],
+        symbol: "λ",
         text: T(
-          "Bir asma köprü maketinde K, L ve M taşıyıcı kablolarının her biri bir ucundan titreşim üretecine bağlanıyor ve kablolarda periyodik dalgalar oluşuyor. Kabloların gerilme kuvvetleri F, birim uzunluk kütleleri μ ve üreteç frekansları f tablodaki gibidir. Dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir? (v = √(F / μ); μ kg/m biriminde kullanılmalıdır.)",
-          "In a suspension-bridge model, each of the support cables K, L and M is attached at one end to a vibration generator, producing periodic waves. The tension F, the mass per unit length μ and the generator frequency f are given in the table. How are the wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> related? (v = √(F / μ); μ must be used in kg/m.)",
-          "An einem Hängebrückenmodell ist jedes der Tragseile K, L und M an einem Ende mit einem Schwingungserzeuger verbunden, sodass periodische Wellen entstehen. Spannkraft F, Masse pro Länge μ und Generatorfrequenz f stehen in der Tabelle. Wie verhalten sich λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub>? (v = √(F / μ); μ in kg/m einsetzen.)"),
+          "Bir şehirde K, L ve M vericileri, boşlukta ve havada aynı süratle (3 · 10⁸ m/s) ilerleyen elektromanyetik dalgalar yayıyor. Vericilerin frekansları tablodaki gibidir. Dalgaların dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir?",
+          "Transmitters K, L and M in a city emit electromagnetic waves that all travel at the same speed (3 · 10⁸ m/s) in vacuum and air. The frequencies of the transmitters are given in the table. How are the wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> of the waves related?",
+          "Die Sender K, L und M einer Stadt senden elektromagnetische Wellen aus, die sich in Vakuum und Luft alle mit derselben Geschwindigkeit (3 · 10⁸ m/s) ausbreiten. Die Frequenzen der Sender stehen in der Tabelle. Wie verhalten sich die Wellenlängen λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub> der Wellen?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(310, 100), nm = (x) => f.t(x === 1 ? { tr: "AM radyo", en: "AM radio", de: "AM-Radio" } : x === 100 ? { tr: "FM radyo", en: "FM radio", de: "UKW-Radio" } : x === 900 ? { tr: "cep tel.", en: "mobile", de: "Handy" } : x === 2400 ? { tr: "Wi-Fi", en: "Wi-Fi", de: "WLAN" } : { tr: "Wi-Fi 5", en: "Wi-Fi 5", de: "WLAN 5" });
+          s.add(f.table(10, 8, [100, 62, 62, 62], 26, [[f.t({ tr: "Verici", en: "Transmitter", de: "Sender" }), "K", "L", "M"],
+            [f.t({ tr: "Tür", en: "Type", de: "Art" }), nm(v.fK), nm(v.fL), nm(v.fM)], ["f (MHz)", f.$("fK"), f.$("fL"), f.$("fM")]]));
+          return s;
+        },
+        steps: {
+          tr: ["Dalga sürati hepsinde c = 3 · 10⁸ m/s'dir; λ = c / f. f MHz olduğundan λ(m) = 300 / f(MHz): λ<sub>K</sub> = {=300/fK:3} m, λ<sub>L</sub> = {=300/fL:3} m, λ<sub>M</sub> = {=300/fM:3} m.", "Sürat aynı olduğundan frekansı büyük olanın dalga boyu küçüktür; sıralama ters olur. (Sık hata: frekansı büyük olanın dalga boyunu da büyük sanmak.)"],
+          en: ["All waves travel at c = 3 · 10⁸ m/s; λ = c / f. With f in MHz, λ(m) = 300 / f(MHz): λ<sub>K</sub> = {=300/fK:3} m, λ<sub>L</sub> = {=300/fL:3} m, λ<sub>M</sub> = {=300/fM:3} m.", "With equal speeds the wave of higher frequency has the shorter wavelength; the order is reversed. (Common mistake: thinking the higher frequency also has the longer wavelength.)"],
+          de: ["Alle Wellen laufen mit c = 3 · 10⁸ m/s; λ = c / f. Mit f in MHz gilt λ(m) = 300 / f(MHz): λ<sub>K</sub> = {=300/fK:3} m, λ<sub>L</sub> = {=300/fL:3} m, λ<sub>M</sub> = {=300/fM:3} m.", "Bei gleicher Geschwindigkeit hat die Welle höherer Frequenz die kleinere Wellenlänge; die Reihenfolge kehrt sich um. (Häufiger Fehler: höhere Frequenz mit größerer Wellenlänge verwechseln.)"],
+        },
       },
-      { // 4: gökdelen asansör kabloları değil: laboratuvar sınıfı
+      { // 4: sığ su dalgası, v = √(g h)
+        vars: { hK: { values: [0.1, 0.4, 0.9, 1.6, 2.5] }, hL: { values: [0.1, 0.4, 0.9, 1.6, 2.5] }, hM: { values: [0.1, 0.4, 0.9, 1.6, 2.5] },
+          fK: { values: [1, 2, 2.5, 4, 5] }, fL: { values: [1, 2, 2.5, 4, 5] }, fM: { values: [1, 2, 2.5, 4, 5] } },
+        where: ["abs(sqrt(hK) / fK - sqrt(hL) / fL) > 0.03 * sqrt(hK) / fK", "abs(sqrt(hK) / fK - sqrt(hM) / fM) > 0.03 * sqrt(hK) / fK", "abs(sqrt(hL) / fL - sqrt(hM) / fM) > 0.03 * sqrt(hL) / fL"],
+        items: { K: "sqrt(10 * hK) / fK", L: "sqrt(10 * hL) / fL", M: "sqrt(10 * hM) / fM" },
+        lures: [{ K: "hK", L: "hL", M: "hM" }, { K: "fK", L: "fL", M: "fM" }],
+        symbol: "λ",
         text: T(
-          "Bir fizik laboratuvarında öğrenciler K, L ve M iplerini gererek her birinin ucuna frekansı ayarlanabilir birer titreştirici bağlıyor. İplerdeki gerilme kuvvetleri F, birim uzunluk kütleleri μ ve titreştirici frekansları f tablodaki gibi ise oluşan dalgaların dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir? (v = √(F / μ); μ kg/m biriminde kullanılmalıdır.)",
-          "In a physics lab, students stretch strings K, L and M and attach to each an adjustable-frequency vibrator. If the tension F, the mass per unit length μ and the vibrator frequency f are as in the table, how are the wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> of the waves related? (v = √(F / μ); μ must be used in kg/m.)",
-          "In einem Physiklabor spannen Schüler die Schnüre K, L und M und befestigen an jeder einen Vibrator mit einstellbarer Frequenz. Wie verhalten sich die Wellenlängen λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub>, wenn Spannkraft F, Masse pro Länge μ und Frequenz f wie in der Tabelle sind? (v = √(F / μ); μ in kg/m einsetzen.)"),
+          "Bir plajın yakınındaki K, L ve M koylarında su derinlikleri h ve dalgaları üreten rüzgârın dalga frekansları f tablodaki gibidir. Derinliği dalga boyuna göre küçük olan sığ suda dalga sürati v = √(g h) bağıntısıyla bulunur (g = 10 m/s²). Koylardaki dalgaların dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir?",
+          "In bays K, L and M near a beach the water depths h and the wave frequencies f are given in the table. In shallow water, where the depth is small compared with the wavelength, the wave speed is v = √(g h) (g = 10 m/s²). How are the wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> of the waves in the bays related?",
+          "In den Buchten K, L und M nahe einem Strand stehen die Wassertiefen h und die Wellenfrequenzen f in der Tabelle. In flachem Wasser, wo die Tiefe gegenüber der Wellenlänge klein ist, gilt für die Wellengeschwindigkeit v = √(g h) (g = 10 m/s²). Wie verhalten sich die Wellenlängen λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub> der Wellen in den Buchten?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(310, 100);
+          s.add(f.table(10, 8, [100, 62, 62, 62], 26, [[f.t({ tr: "Koy", en: "Bay", de: "Bucht" }), "K", "L", "M"], ["h (m)", f.$("hK"), f.$("hL"), f.$("hM")], ["f (Hz)", f.$("fK"), f.$("fL"), f.$("fM")]]));
+          return s;
+        },
+        steps: {
+          tr: ["Sığ su süratleri v = √(g h): v<sub>K</sub> = √(10 · {hK}) = {=sqrt(10*hK):2} m/s, v<sub>L</sub> = √(10 · {hL}) = {=sqrt(10*hL):2} m/s, v<sub>M</sub> = √(10 · {hM}) = {=sqrt(10*hM):2} m/s.", "λ = v / f: λ<sub>K</sub> = {=sqrt(10*hK)/fK:3} m, λ<sub>L</sub> = {=sqrt(10*hL)/fL:3} m, λ<sub>M</sub> = {=sqrt(10*hM)/fM:3} m.", "Değerler karşılaştırılarak sıralama yapılır. (Sık hatalar: yalnız derinliğe bakmak; yalnız frekansa bakmak; v'yi h ile orantılı sanmak — v, √h ile orantılıdır.)"],
+          en: ["Shallow-water speeds v = √(g h): v<sub>K</sub> = √(10 · {hK}) = {=sqrt(10*hK):2} m/s, v<sub>L</sub> = √(10 · {hL}) = {=sqrt(10*hL):2} m/s, v<sub>M</sub> = √(10 · {hM}) = {=sqrt(10*hM):2} m/s.", "λ = v / f: λ<sub>K</sub> = {=sqrt(10*hK)/fK:3} m, λ<sub>L</sub> = {=sqrt(10*hL)/fL:3} m, λ<sub>M</sub> = {=sqrt(10*hM)/fM:3} m.", "Compare the values to get the order. (Common mistakes: looking only at the depth; looking only at the frequency; taking v proportional to h — v is proportional to √h.)"],
+          de: ["Flachwassergeschwindigkeiten v = √(g h): v<sub>K</sub> = √(10 · {hK}) = {=sqrt(10*hK):2} m/s, v<sub>L</sub> = √(10 · {hL}) = {=sqrt(10*hL):2} m/s, v<sub>M</sub> = √(10 · {hM}) = {=sqrt(10*hM):2} m/s.", "λ = v / f: λ<sub>K</sub> = {=sqrt(10*hK)/fK:3} m, λ<sub>L</sub> = {=sqrt(10*hL)/fL:3} m, λ<sub>M</sub> = {=sqrt(10*hM)/fM:3} m.", "Durch Vergleich der Werte ergibt sich die Reihenfolge. (Häufige Fehler: nur die Tiefe betrachten; nur die Frequenz betrachten; v proportional zu h annehmen — v ist proportional zu √h.)"],
+        },
       },
-      { // 5: gemi halatları
+      { // 5: gitar telleri, temel mod λ = 2L (gerilmeden bağımsız)
+        vars: { LK: { values: [32, 40, 50, 64, 65] }, LL: { values: [32, 40, 50, 64, 65] }, LM: { values: [32, 40, 50, 64, 65] },
+          FK: { values: [40, 60, 80, 100] }, FL: { values: [40, 60, 80, 100] }, FM: { values: [40, 60, 80, 100] },
+          mK: { values: [0.5, 1, 2, 4] }, mL: { values: [0.5, 1, 2, 4] }, mM: { values: [0.5, 1, 2, 4] } },
+        where: ["LK != LL", "LK != LM", "LL != LM"],
+        items: { K: "2 * LK", L: "2 * LL", M: "2 * LM" },
+        lures: [{ K: "sqrt(FK / (mK / 1000))", L: "sqrt(FL / (mL / 1000))", M: "sqrt(FM / (mM / 1000))" }, { K: "sqrt(FK / (mK / 1000)) / (2 * LK / 100)", L: "sqrt(FL / (mL / 1000)) / (2 * LL / 100)", M: "sqrt(FM / (mM / 1000)) / (2 * LM / 100)" }],
+        symbol: "λ",
         text: T(
-          "Bir limanda K, L ve M palamar halatları gerilmiş durumdadır ve her birinin bir ucu dalgalar tarafından periyodik biçimde sallanmaktadır. Halatların gerilme kuvvetleri F, birim uzunluk kütleleri μ ve sallanma frekansları f tablodaki gibidir. Halatlarda oluşan dalgaların dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir? (v = √(F / μ); μ kg/m biriminde kullanılmalıdır.)",
-          "In a harbour, mooring ropes K, L and M are taut and one end of each is shaken periodically by the waves. The tension F, the mass per unit length μ and the shaking frequency f are given in the table. How are the wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> of the waves on the ropes related? (v = √(F / μ); μ must be used in kg/m.)",
-          "In einem Hafen sind die Festmacherleinen K, L und M straff gespannt, und je ein Ende wird von den Wellen periodisch geschüttelt. Spannkraft F, Masse pro Länge μ und Schüttelfrequenz f stehen in der Tabelle. Wie verhalten sich die Wellenlängen λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub>? (v = √(F / μ); μ in kg/m einsetzen.)"),
+          "Bir gitarın K, L ve M telleri iki ucundan sabitlenmiştir; tellerin boyları L, gerilme kuvvetleri F ve birim uzunluklarının kütleleri μ tablodaki gibidir. Her tel, temel modunda (tek bir yay biçiminde, uçlarda düğüm olacak biçimde) titreşiyor. Tellerde oluşan duran dalgaların dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir?",
+          "The strings K, L and M of a guitar are fixed at both ends; their lengths L, tensions F and masses per unit length μ are given in the table. Each string vibrates in its fundamental mode (a single loop with a node at each end). How are the wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> of the standing waves on the strings related?",
+          "Die Saiten K, L und M einer Gitarre sind an beiden Enden befestigt; Längen L, Spannkräfte F und Massen pro Längeneinheit μ stehen in der Tabelle. Jede Saite schwingt in ihrer Grundschwingung (eine einzige Schleife mit einem Knoten an jedem Ende). Wie verhalten sich die Wellenlängen λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub> der stehenden Wellen auf den Saiten?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(310, 120);
+          s.add(f.table(10, 8, [100, 62, 62, 62], 26, [[f.t({ tr: "Tel", en: "String", de: "Saite" }), "K", "L", "M"], ["L (cm)", f.$("LK"), f.$("LL"), f.$("LM")], ["F (N)", f.$("FK"), f.$("FL"), f.$("FM")], ["μ (g/m)", f.$("mK"), f.$("mL"), f.$("mM")]]));
+          return s;
+        },
+        steps: {
+          tr: ["Temel modda tel boyunca yarım dalga boyu sığar (uçlarda düğüm, ortada tek karın): L = λ / 2 → λ = 2L.", "λ<sub>K</sub> = 2 · {LK} = {=2*LK} cm, λ<sub>L</sub> = {=2*LL} cm, λ<sub>M</sub> = {=2*LM} cm. Dalga boyu yalnız telin boyuna bağlıdır; F ve μ dalga süratini ve frekansı belirler, λ'yı değil.", "Sıralama boylara göre yapılır. (Sık hatalar: dalga süratine bakıp √(F/μ)'yu sıralamak; frekansa göre sıralamak.)"],
+          en: ["In the fundamental mode half a wavelength fits along the string (a node at each end, one antinode): L = λ / 2 → λ = 2L.", "λ<sub>K</sub> = 2 · {LK} = {=2*LK} cm, λ<sub>L</sub> = {=2*LL} cm, λ<sub>M</sub> = {=2*LM} cm. The wavelength depends only on the length of the string; F and μ set the wave speed and the frequency, not λ.", "The order follows the lengths. (Common mistakes: ordering by the wave speed √(F/μ); ordering by frequency.)"],
+          de: ["In der Grundschwingung passt eine halbe Wellenlänge auf die Saite (Knoten an beiden Enden, ein Bauch): L = λ / 2 → λ = 2L.", "λ<sub>K</sub> = 2 · {LK} = {=2*LK} cm, λ<sub>L</sub> = {=2*LL} cm, λ<sub>M</sub> = {=2*LM} cm. Die Wellenlänge hängt nur von der Saitenlänge ab; F und μ bestimmen Geschwindigkeit und Frequenz, nicht λ.", "Die Reihenfolge ergibt sich aus den Längen. (Häufige Fehler: nach der Wellengeschwindigkeit √(F/μ) ordnen; nach der Frequenz ordnen.)"],
+        },
       },
     ],
   });
