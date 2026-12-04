@@ -131,7 +131,7 @@
       { text: T("Parçacığın momentumunun büyüklüğü {ps} MeV/c'dir.", "The magnitude of the momentum of the particle is {ps} MeV/c.", "Der Impulsbetrag des Teilchens beträgt {ps} MeV/c."), truth: "abs(ps - p) < 0.000001" },
     ],
     // yanılgı: klasik (Newton) bağıntıları ışık hızına yakın da geçerli sanmak
-    lures: [["abs(Ets - Etw) < 0.000001", "abs(Eks - Ekw) < 0.000001", "abs(ps - pw) < 0.000001"]],
+    lures: [["if(s1 + s2 + s3 == 3, 1, abs(Ets - Etw) < 0.000001)", "abs(Eks - Ekw) < 0.000001", "abs(ps - pw) < 0.000001"]],   // üçü doğruyken yanılgı boş kalmasın
     text: T(
       "Durgun kütle enerjisi m₀·c² = {E0} MeV olan bir parçacık, bir hızlandırıcıda {b}c süratle hareket ediyor. Buna göre, (c: ışık hızı)",
       "A particle with a rest energy of m₀·c² = {E0} MeV moves at {b}c in an accelerator. Accordingly, (c: speed of light)",
