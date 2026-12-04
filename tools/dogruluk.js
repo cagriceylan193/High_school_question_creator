@@ -711,9 +711,25 @@ const SOLVERS = {
   },
   "fiz11-cembersel-platform-yargi": {
     statements: (s) => {
-      const w = 1; // ortak açısal hız (değeri karşılaştırmayı etkilemez)
-      const vK = w * s.rK, vL = w * s.rL, fK = s.mK * w * w * s.rK, fL = s.mL * w * w * s.rL;
-      const wK = Math.sqrt(1 / s.rK), wL = Math.sqrt(1 / s.rL); // kayma sınırı √(μg/r), μg ortak
+      const k = s.kurgu || 1, G10 = 10;
+      if (k === 3) { // rotor: N = m·ω²·R; ω_min = √(g/(μR)); ω azalırken eşiği büyük olan önce kayar
+        const wK = Math.sqrt(G10 / (s.muK * s.R)), wL = Math.sqrt(G10 / (s.muL * s.R));
+        return [s.s1 ? s.mK > s.mL : s.mK < s.mL, !!s.s2, (wK > wL ? "K" : "L") === (s.s3 ? "K" : "L")];
+      }
+      if (k === 4) { // sayısal: ω = 2π n / 60 (π = 3), SI birimleri
+        const w = (2 * 3 * s.n) / 60, vK = w * (s.rK / 100), aL = w * w * (s.rL / 100), fK = (s.mK / 1000) * w * w * (s.rK / 100), fL = (s.mL / 1000) * w * w * (s.rL / 100);
+        const near = (a, b) => Math.abs(a - b) < 1e-9;
+        return [near(s.s1 ? s.vK : s.vKw, vK), near(s.s2 ? s.aL : s.aLw, aL), Math.abs((s.s3 ? s.q : s.qw) - fK / fL) < 1e-9];
+      }
+      if (k === 5) { // ω → n·ω : v n kat, f n² kat, oran sabit (sayısal olarak hesaplanır)
+        const f = (w, m, r) => m * w * w * r, v = (w, r) => w * r;
+        const gv = v(s.n, s.rK) / v(1, s.rK), gf = f(s.n, s.mK, s.rK) / f(1, s.mK, s.rK), gq = (f(s.n, s.mK, s.rK) / f(s.n, s.mL, s.rL)) / (f(1, s.mK, s.rK) / f(1, s.mL, s.rL));
+        const e = (a, b) => Math.abs(a - b) < 1e-9;
+        return [e(s.s1 ? s.n : s.n * s.n, gv), e(s.s2 ? s.n * s.n : s.n, gf), e(s.s3 ? 1 : s.n, gq)];
+      }
+      const mu = (k === 2 ? [s.muK, s.muL] : [1, 1]); // kayma sınırı ω² = μg/r (platform: μ ortak)
+      const w = 1, vK = w * s.rK, vL = w * s.rL, fK = s.mK * w * w * s.rK, fL = s.mL * w * w * s.rL; // ortak açısal hız
+      const wK = Math.sqrt((mu[0] * G10) / s.rK), wL = Math.sqrt((mu[1] * G10) / s.rL);
       const first = wK < wL ? "K" : "L";
       return [s.s1 ? vK > vL : vK < vL, s.s2 ? fK > fL : fK < fL, first === (s.s3 ? "K" : "L")];
     },
@@ -885,8 +901,14 @@ const SOLVERS = {
     2: (s) => 1e6 / (s.fk * 1000),
   } },
   "fiz11-cembersel-iki-cisim-ic-ip": (s) => {
-    const w = (2 * 3) / s.Tp, Tout = s.m2 * w * w * s.r2;
-    return Tout + s.m1 * w * w * s.r1;
+    const k = s.kurgu || 1, w = k === 4 ? 1 : k === 3 ? Math.sqrt(s.F / (s.m1 * s.r1 + s.m2 * s.r2)) : k === 5 ? s.w : (2 * 3) / s.Tp;
+    // ardışık Newton: dış ip → iç ip (her cisim için merkezcil kuvvet = net iç yönlü kuvvet)
+    const Fkl = (m2, r2) => m2 * w * w * r2, Fok = (m1, r1, m2, r2) => Fkl(m2, r2) + m1 * w * w * r1;
+    if (k === 2) return Fkl(s.m2, s.r2);
+    if (k === 3) return (2 * 3) / w;
+    if (k === 4) return Fok(s.m1, s.r1, s.m2, s.r2) / Fkl(s.m2, s.r2);
+    if (k === 5) return (s.F - Fkl(s.m2, s.r2)) / (w * w * s.r1);
+    return Fok(s.m1, s.r1, s.m2, s.r2);
   },
   "fiz11-cembersel-masa-delik-asili-cisim": (s) => {
     const k = s.kurgu || 1, T = (M) => M * G; // asılı cismin dengesinden ip gerilmesi
