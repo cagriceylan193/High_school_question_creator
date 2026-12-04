@@ -900,10 +900,14 @@
           de: "Auf einem geraden, reibungsfreien Gleis zieht eine Spielzeuglok K ({m1} kg) den dahinter gekuppelten Wagen L ({m2} kg). Der waagerechte Schub der Schiene auf die Räder der Lok beträgt {F} N. Welche Kraft übt die Kupplungsstange auf den Wagen aus, in Newton?",
         },
         figure: (v, f) => {
-          const s = f.svg(320, 110), y = 86, wL = 40 + v.m2 * 8, wK = 40 + v.m1 * 8, xL = 40, xK = xL + wL + 14;
-          s.add(f.line(10, y + 8, 310, y + 8, "ln thick"), f.box(xL, y - 40, wL, 34, "L"), f.box(xK, y - 46, wK, 40, "K"), f.line(xL + wL, y - 20, xK, y - 20, "ln thick"),
-            f.circle(xL + 12, y, 6), f.circle(xL + wL - 12, y, 6), f.circle(xK + 12, y, 6), f.circle(xK + wK - 12, y, 6), f.arrow(xK + wK + 6, y - 26, xK + wK + 50, y - 26, "acc"),
-            f.text(xL + wL / 2, y - 52, f.$("m2") + " kg", { cls: "mut", size: 10 }), f.text(xK + wK / 2, y - 58, f.$("m1") + " kg", { cls: "mut", size: 10 }));
+          const s = f.svg(330, 120), y = 90, wL = 30 + v.m2 * 6, wK = 30 + v.m1 * 6, xL = 40, xK = xL + wL + 16;
+          let ray = "";
+          for (let x = 14; x < 320; x += 16) ray += f.rect(x, y + 3, 8, 4, "obj");
+          s.add(f.line(8, y, 322, y, "ln thick"), ray,
+            f.nesne("wagon", xL, y - 38, wL, 38, "L"), f.nesne("cart", xK, y - 44, wK, 44, "K"), f.rect(xK + wK - 8, y - 56, 10, 12, "obj"),
+            f.line(xL + wL, y - 18, xK, y - 18, "ln thick"),
+            f.text(xL + wL / 2, y - 52, f.$("m2") + " kg", { cls: "mut", halo: true }), f.text(xK + wK / 2 - 4, y - 62, f.$("m1") + " kg", { cls: "mut", halo: true }),
+            f.arrow(xK + wK + 8, y - 24, xK + wK + 54, y - 24, "acc"), f.text(xK + wK + 31, y - 40, "F = " + f.$("F") + " N", { halo: true }));
           return s;
         },
         steps: {
@@ -920,9 +924,11 @@
           de: "Auf Eis (Reibung vernachlässigbar) ist Schlitten K ({m1} kg) mit einem waagerechten Seil an den vorderen Schlitten L ({m2} kg) gebunden. Wird L mit einer waagerechten Kraft von {F} N gezogen, werden beide gemeinsam schneller. Wie groß ist die Seilkraft im Verbindungsseil in Newton?",
         },
         figure: (v, f) => {
-          const s = f.svg(320, 90), y = 70, wK = 40 + v.m1 * 6, wL = 40 + v.m2 * 6, xK = 20, xL = xK + wK + 50;
-          s.add(f.ground(10, 310, y), f.box(xK, y - 24, wK, 22, "K"), f.box(xL, y - 24, wL, 22, "L"), f.line(xK + wK, y - 13, xL, y - 13), f.arrow(xL + wL, y - 13, xL + wL + 54, y - 13, "acc"),
-            f.text(xL + wL + 30, y - 24, "F", { size: 11 }), f.text(xK + wK / 2, y - 32, f.$("m1") + " kg", { cls: "mut", size: 10 }), f.text(xL + wL / 2, y - 32, f.$("m2") + " kg", { cls: "mut", size: 10 }));
+          const s = f.svg(330, 110), y = 84, wK = 30 + v.m1 * 6, wL = 30 + v.m2 * 6, xK = 16, xL = xK + wK + 56;
+          s.add(f.rect(8, y, 314, 8, "liq"), f.line(8, y, 322, y, "liq-edge"),
+            f.nesne("sled", xK, y - 30, wK, 30, "K"), f.nesne("sled", xL, y - 30, wL, 30, "L"), f.line(xK + wK + 8, y - 18, xL, y - 18, "ln thick"),
+            f.arrow(xL + wL + 10, y - 18, xL + wL + 56, y - 18, "acc"), f.text(xL + wL + 36, y - 34, "F = " + f.$("F") + " N", { halo: true }),
+            f.text(xK + wK / 2, y - 42, f.$("m1") + " kg", { cls: "mut", halo: true }), f.text(xL + wL / 2, y - 42, f.$("m2") + " kg", { cls: "mut", halo: true }));
           return s;
         },
         steps: {
@@ -932,6 +938,17 @@
         },
       },
       { // 4: rafa itilen iki koli; ortak ivme
+        figure: (v, f) => {
+          const s = f.svg(330, 120), y = 80, h = 36, w1 = 30 + v.m1 * 6, w2 = 30 + v.m2 * 6, x1 = 100;
+          let roll = "";
+          for (let x = 16; x < 322; x += 18) roll += f.circle(x, y + 7, 6);
+          s.add(f.line(8, y, 322, y, "ln thick"), roll, f.line(8, y + 14, 322, y + 14),
+            f.rect(x1, y - h, w1, h, "obj", 2), f.line(x1 + w1 / 2, y - h, x1 + w1 / 2, y, "thin"), f.text(x1 + w1 / 4, y - h / 2, "K", { halo: true }),
+            f.rect(x1 + w1, y - h, w2, h, "obj", 2), f.line(x1 + w1 + w2 / 2, y - h, x1 + w1 + w2 / 2, y, "thin"), f.text(x1 + w1 + w2 / 4, y - h / 2, "L", { halo: true }),
+            f.text(x1 + w1 / 2, y - h - 12, f.$("m1") + " kg", { cls: "mut", halo: true }), f.text(x1 + w1 + w2 / 2, y - h - 12, f.$("m2") + " kg", { cls: "mut", halo: true }),
+            f.arrow(30, y - h / 2, x1 - 2, y - h / 2, "acc"), f.text(56, y - h / 2 - 14, "F = " + f.$("F") + " N", { halo: true }));
+          return s;
+        },
         answer: "a", unit: "m/s²", distractors: ["F / m1", "F / m2", "F * (m1 + m2)", "a + 1"],
         text: {
           tr: "Bir depoda sürtünmesiz makaralı bir bant üzerinde yan yana duran {m1} kg ve {m2} kg kütleli iki koli, birinci koliye uygulanan {F} N'luk yatay kuvvetle birlikte itiliyor. Kolilerin ivmesi kaç m/s²'dir?",
@@ -945,6 +962,18 @@
         },
       },
       { // 5: uzayda itilen iki modül; L'nin K'ye uyguladığı kuvvet (3. yasa)
+        figure: (v, f) => {
+          const s = f.svg(330, 130), y = 88, h = 40, w1 = 30 + v.m1 * 7, w2 = 30 + v.m2 * 7, x1 = 110;
+          let st = "";
+          for (const [x, yy] of [[30, 112], [90, 120], [160, 114], [230, 122], [300, 112], [270, 22], [310, 40]]) st += f.dot(x, yy, 1.4);
+          s.add(st,
+            f.poly([[x1 - 16, y - 24], [x1, y - 28], [x1, y - 12], [x1 - 16, y - 16]]), f.poly([[x1 - 16, y - 22], [x1 - 36, y - 20], [x1 - 16, y - 18]], "liq2"),
+            f.rect(x1, y - h, w1, h, "obj", 8), f.text(x1 + w1 / 2, y - h / 2, "K", { halo: true }),
+            f.rect(x1 + w1, y - h, w2, h, "obj", 8), f.text(x1 + w1 + w2 / 2, y - h / 2, "L", { halo: true }),
+            f.text(x1 + w1 / 2, y - h - 12, f.$("m1") + " kg", { cls: "mut", halo: true }), f.text(x1 + w1 + w2 / 2, y - h - 12, f.$("m2") + " kg", { cls: "mut", halo: true }),
+            f.arrow(26, y - 20, x1 - 40, y - 20, "acc"), f.text(40, y - 38, "F = " + f.$("F") + " N", { halo: true }));
+          return s;
+        },
         text: {
           tr: "Uzayda, birbirine değen {m1} kg kütleli K modülü ile {m2} kg kütleli L modülü, K'nin arkasındaki bir iticinin uyguladığı {F} N'luk kuvvetle birlikte hızlanıyor. L modülünün K modülüne uyguladığı kuvvetin büyüklüğü kaç N'dir?",
           en: "In space module K ({m1} kg) and module L ({m2} kg), which touch each other, speed up together under a force of {F} N from a thruster behind K. What is the magnitude of the force that module L exerts on module K, in newtons?",
@@ -1002,7 +1031,14 @@
           en: "A chest with a mass of {m} kg is pushed across a carpeted horizontal floor by a horizontal force of {F} N. The coefficient of kinetic friction between chest and carpet is {mu}. What is the friction force on the chest, in N? (g = 10 m/s²)",
           de: "Eine Truhe mit der Masse {m} kg wird mit einer waagerechten Kraft von {F} N über einen waagerechten Teppichboden geschoben. Die Gleitreibungszahl zwischen Truhe und Teppich beträgt {mu}. Wie groß ist die Reibungskraft auf die Truhe in N? (g = 10 m/s²)",
         },
-        figure: undefined,
+        figure: (v, f) => {
+          const s = f.svg(330, 140), y = 108;
+          const x = 160, w = 64, h = 46, mk = f.$("m") + " kg";
+          s.add(f.zemin("hali", 10, 320, y), f.nesne("crate", x, y - h, w, h, mk), f.kisi(x - 34, y, 50, 1),
+            f.arrow(x, y - h - 14, x + 62, y - h - 14, "acc"), f.text(x + 30, y - h - 28, "F = " + f.$("F") + " N", { halo: true }),
+            f.text(10, y + 24, f.t({ tr: "halı", en: "carpet", de: "Teppich" }), { cls: "mut", a: "start" }), f.text(320, y + 24, f.t({ tr: "k = ", en: "μ = ", de: "μ = " }) + f.$("mu"), { cls: "mut", a: "end" }));
+          return s;
+        },
         steps: {
           tr: ["Yatay zeminde tepki kuvveti ağırlığa eşittir: N = m · g = {=m*10} N.", "Kinetik sürtünme kuvveti itme kuvvetine değil, tepki kuvvetine bağlıdır: f<sub>s</sub> = k · N.", "f<sub>s</sub> = {mu} · {=m*10} = {=mu*m*10} N."],
           en: ["On a level floor the normal force equals the weight: N = m · g = {=m*10} N.", "Kinetic friction depends on the normal force, not on the push: f<sub>k</sub> = μ · N.", "f<sub>k</sub> = {mu} · {=m*10} = {=mu*m*10} N."],
@@ -1016,7 +1052,15 @@
           en: "A sledge of mass {m} kg on snow is to be pulled with a horizontal rope. The coefficient of kinetic friction between sledge and snow is {mu}. What must the force in the rope be, in N, for the sledge to speed up at {a} m/s²? (g = 10 m/s²)",
           de: "Ein Schlitten mit der Masse {m} kg auf Schnee soll mit einem waagerechten Seil gezogen werden. Die Gleitreibungszahl zwischen Schlitten und Schnee beträgt {mu}. Wie groß muss die Seilkraft in N sein, damit der Schlitten mit {a} m/s² beschleunigt? (g = 10 m/s²)",
         },
-        figure: undefined,
+        figure: (v, f) => {
+          const s = f.svg(330, 140), y = 108;
+          const x = 70, w = 60 + 0, h = 36, mk = f.$("m") + " kg", px = 270;
+          s.add(f.zemin("kar", 10, 320, y), f.nesne("sled", x, y - h, w, h, mk), f.kisi(px, y, 50, -1),
+            f.line(x + w, y - 34, px - 17, y - 34, "ln"), f.arrow(x + w + 30, y - 46, x + w + 78, y - 46, "acc"), f.text(x + w + 54, y - 60, "F = ?", { halo: true }),
+            f.arrow(x - 4, y - h - 14, x + 30, y - h - 14, "thin", 6), f.text(x + 14, y - h - 28, "a = " + f.$("a") + " m/s²", { cls: "mut", halo: true }),
+            f.text(10, y + 28, f.t({ tr: "kar", en: "snow", de: "Schnee" }), { cls: "mut", a: "start" }), f.text(320, y + 28, f.t({ tr: "k = ", en: "μ = ", de: "μ = " }) + f.$("mu"), { cls: "mut", a: "end" }));
+          return s;
+        },
         steps: {
           tr: ["Sürtünme kuvveti: f<sub>s</sub> = k · m · g = {mu} · {m} · 10 = {=mu*m*10} N.", "Newton'un 2. yasası: F − f<sub>s</sub> = m · a → F = m · a + f<sub>s</sub>.", "F = {m} · {a} + {=mu*m*10} = {F} N."],
           en: ["Friction: f<sub>k</sub> = μ · m · g = {mu} · {m} · 10 = {=mu*m*10} N.", "Newton's second law: F − f<sub>k</sub> = m · a → F = m · a + f<sub>k</sub>.", "F = {m} · {a} + {=mu*m*10} = {F} N."],
@@ -1030,7 +1074,16 @@
           en: "A cupboard with a mass of {m} kg speeds up at {a} m/s² when pushed across a horizontal floor by a horizontal force of {F} N. What is the coefficient of kinetic friction between cupboard and floor? (g = 10 m/s²)",
           de: "Ein Schrank mit der Masse {m} kg wird mit {a} m/s² beschleunigt, wenn er mit einer waagerechten Kraft von {F} N über einen waagerechten Boden geschoben wird. Wie groß ist die Gleitreibungszahl zwischen Schrank und Boden? (g = 10 m/s²)",
         },
-        figure: undefined,
+        figure: (v, f) => {
+          const s = f.svg(330, 140), y = 108;
+          const x = 160, w = 46, h = 70;
+          s.add(f.zemin("plain", 10, 320, y), f.nesne("wardrobe", x, y - h, w, h, ""), f.kisi(x - 34, y, 50, 1),
+            f.text(x + w / 2, y - h - 12, f.$("m") + " kg", { cls: "mut", halo: true }),
+            f.arrow(x - 62, y - 72, x - 24, y - 72, "acc", 8), f.text(x - 62, y - 86, "F = " + f.$("F") + " N", { halo: true, a: "start" }),
+            f.arrow(x + w + 10, y - 30, x + w + 50, y - 30, "thin", 7), f.text(x + w + 30, y - 44, "a = " + f.$("a") + " m/s²", { cls: "mut", halo: true }),
+            f.text(320, y + 22, "k = ?", { cls: "mut", a: "end" }));
+          return s;
+        },
         steps: {
           tr: ["F − f<sub>s</sub> = m · a → f<sub>s</sub> = {F} − {m} · {a} = {=F-m*a} N.", "f<sub>s</sub> = k · m · g → k = f<sub>s</sub> / (m · g).", "k = {=F-m*a} / {=m*10} = {mu}."],
           en: ["F − f<sub>k</sub> = m · a → f<sub>k</sub> = {F} − {m} · {a} = {=F-m*a} N.", "f<sub>k</sub> = μ · m · g → μ = f<sub>k</sub> / (m · g).", "μ = {=F-m*a} / {=m*10} = {mu}."],
@@ -1045,7 +1098,14 @@
           en: "A traveller has to apply a horizontal force of {f0} N to drag a {m} kg suitcase without wheels across the level airport floor at constant velocity. What is the suitcase's acceleration, in m/s², if it is pulled with a horizontal force of {F} N?",
           de: "Ein Reisender muss eine waagerechte Kraft von {f0} N aufbringen, um einen {m} kg schweren Koffer ohne Rollen mit konstanter Geschwindigkeit über den ebenen Flughafenboden zu ziehen. Wie groß ist die Beschleunigung des Koffers in m/s², wenn er mit {F} N waagerecht gezogen wird?",
         },
-        figure: undefined,
+        figure: (v, f) => {
+          const s = f.svg(330, 140), y = 108;
+          const x = 80, w = 66, h = 40, px = 250;
+          s.add(f.zemin("plain", 10, 320, y), f.nesne("suitcase", x, y - h, w, h, f.$("m") + " kg"), f.kisi(px, y, 56, -1),
+            f.line(x + w + 6, y - h / 2 - 2, px - 20, y - 38, "ln"), f.arrow(px - 4, y - 70, px + 40, y - 70, "acc", 8), f.text(px + 22, y - 82, "F = " + f.$("F") + " N", { halo: true }),
+            f.text(320, y + 22, f.t({ tr: "sabit hız: ", en: "constant speed: ", de: "konst. Geschw.: " }) + f.$("f0") + " N", { cls: "mut", a: "end" }));
+          return s;
+        },
         steps: {
           tr: ["Sabit hızda net kuvvet sıfırdır: sürtünme kuvveti f<sub>s</sub> = {f0} N (kayarken değişmez).", "{F} N ile çekilince: F − f<sub>s</sub> = m · a.", "a = ({F} − {f0}) / {m} = {a} m/s²."],
           en: ["At constant velocity the net force is zero: friction f<sub>k</sub> = {f0} N (it stays the same while sliding).", "Pulled with {F} N: F − f<sub>k</sub> = m · a.", "a = ({F} − {f0}) / {m} = {a} m/s²."],
@@ -1122,9 +1182,12 @@
           de: "Ein Schlitten mit der Masse {m} kg ruht auf Eis mit vernachlässigbarer Reibung. Gleichzeitig beginnen Ali mit F<sub>1</sub> = {F1} N nach Osten und Ece mit F<sub>2</sub> = {F2} N nach Westen waagerecht zu ziehen.",
         },
         figure: (v, f) => {
-          const s = f.svg(320, 100), y = 80;
-          s.add(f.ground(10, 310, y), f.rect(130, y - 16, 60, 12, "obj", 4), f.line(126, y - 2, 194, y - 2), f.line(190, y - 12, 262, y - 30), f.line(130, y - 12, 58, y - 30),
-            f.insan(268, y, "Ali"), f.insan(52, y, "Ece"), f.text(240, 30, f.$("F1") + " N →", { cls: "mut", size: 10 }), f.text(80, 30, "← " + f.$("F2") + " N", { cls: "mut", size: 10 }));
+          const s = f.svg(330, 130), y = 92, w = 64, h = 40, x = 133;
+          s.add(f.zemin("buz", 10, 320, y), f.nesne("sled", x, y - h, w, h, f.$("m") + " kg"),
+            f.kisi(48, y, 50, 1), f.kisi(282, y, 50, -1), f.line(48 + 17.5, y - 34, x, y - 34), f.line(x + w, y - 34, 282 - 17.5, y - 34),
+            f.arrow(x + w + 12, y - 48, x + w + 56, y - 48, "acc", 8), f.text(x + w + 34, y - 62, "F_1 = " + f.$("F1") + " N", { halo: true }),
+            f.arrow(x - 12, y - 48, x - 56, y - 48, "acc", 8), f.text(x - 34, y - 62, "F_2 = " + f.$("F2") + " N", { halo: true }),
+            f.text(48, y + 22, "Ece", { cls: "mut", halo: true }), f.text(282, y + 22, "Ali", { cls: "mut", halo: true }));
           return s;
         },
         statements: [
@@ -1140,8 +1203,17 @@
           en: "In space, the two thrusters of a small research satellite of mass {m} kg at rest are switched on at the same moment. One thruster exerts a forward force F<sub>1</sub> = {F1} N on the satellite, the other a backward force F<sub>2</sub> = {F2} N.",
           de: "Im Weltraum werden die zwei Triebwerke eines ruhenden kleinen Forschungssatelliten mit der Masse {m} kg gleichzeitig gezündet. Eines übt die Kraft F<sub>1</sub> = {F1} N nach vorn aus, das andere F<sub>2</sub> = {F2} N nach hinten.",
         },
-        figure: undefined,
-        statements: [
+        figure: (v, f) => {
+          const s = f.svg(330, 140), cy = 70, x = 120, w = 90, h = 40;
+          let st = "";
+          for (const [sx, sy] of [[20, 20], [60, 118], [150, 124], [250, 118], [300, 24], [30, 70], [310, 80]]) st += f.dot(sx, sy, 1.4);
+          s.add(st, f.rect(x + 20, cy - h / 2 - 22, 36, 20, "obj"), f.rect(x + 20, cy + h / 2 + 2, 36, 20, "obj"), f.line(x + 38, cy - h / 2 - 2, x + 38, cy - h / 2),
+            f.rect(x, cy - h / 2, w, h, "obj", 8), f.text(x + w / 2, cy, f.$("m") + " kg", { halo: true }),
+            f.poly([[x - 10, cy - 20], [x, cy - 16], [x, cy - 8], [x - 10, cy - 4]]), f.poly([[x + w, cy + 8], [x + w + 10, cy + 4], [x + w + 10, cy + 20], [x + w, cy + 16]]),
+            f.arrow(x - 14, cy - 12, x - 50, cy - 12, "thin", 0.01), f.arrow(x - 54, cy - 12, x - 18, cy - 12, "acc", 8), f.text(x - 56, cy - 28, "F_1 = " + f.$("F1") + " N", { halo: true, a: "start" }),
+            f.arrow(x + w + 70, cy + 12, x + w + 14, cy + 12, "acc", 8), f.text(x + w + 70, cy + 32, "F_2 = " + f.$("F2") + " N", { halo: true, a: "end" }));
+          return s;
+        },        statements: [
           { text: { tr: "Uydu ileri yönde hızlanır.", en: "The satellite speeds up in the forward direction.", de: "Der Satellit wird in Vorwärtsrichtung schneller." } },
           { text: { tr: "Uydunun ivmesinin büyüklüğü {=if(s2, a, a + 1)} m/s²'dir.", en: "The magnitude of the satellite's acceleration is {=if(s2, a, a + 1)} m/s².", de: "Der Betrag der Beschleunigung des Satelliten beträgt {=if(s2, a, a + 1)} m/s²." } },
           { text: { tr: "Geri yönde iten motor kapatılırsa uydunun ivmesinin büyüklüğü {=if(s3, F1 / m, (F1 + F2) / m)} m/s² olur.", en: "If the backward thruster is switched off, the magnitude of the acceleration becomes {=if(s3, F1 / m, (F1 + F2) / m)} m/s².", de: "Wird das nach hinten schiebende Triebwerk abgeschaltet, beträgt der Betrag der Beschleunigung {=if(s3, F1 / m, (F1 + F2) / m)} m/s²." } },
@@ -1155,9 +1227,12 @@
           de: "Ein eisernes Spielzeugauto mit {m} kg ruht auf einer reibungsfreien waagerechten Schiene. Ein Magnet rechts zieht es mit F<sub>1</sub> = {F1} N nach rechts, eine am Auto befestigte waagerechte Schnur zieht mit F<sub>2</sub> = {F2} N nach links (die Kräfte bleiben kurzzeitig konstant).",
         },
         figure: (v, f) => {
-          const s = f.svg(320, 90), y = 70;
-          s.add(f.line(10, y, 310, y, "ln thick"), f.car(140, y - 2, 50, ""), f.path("M 268 30 h 24 v 36 h -10 v -26 h -4 v 26 h -10 z", "obj"), f.line(40, y - 14, 140, y - 14), f.rect(30, y - 30, 10, 30, "obj"),
-            f.text(250, 24, "F₁ = " + f.$("F1") + " N", { cls: "mut", size: 10 }), f.text(80, 24, "F₂ = " + f.$("F2") + " N", { cls: "mut", size: 10 }));
+          const s = f.svg(330, 120), y = 90, x = 140;
+          s.add(f.ground(10, 320, y), f.rect(20, y - 44, 10, 44, "obj"), f.line(30, y - 14, x, y - 14, "ln"), f.car(x, y, 56, ""),
+            f.path("M 276 " + (y - 40) + " h 14 v 30 a 7 7 0 0 1 -14 0 z", "obj"), f.line(290, y - 14, x + 56, y - 14, "thin"),
+            f.arrow(x + 62, y - 44, x + 108, y - 44, "acc", 8), f.text(x + 86, y - 58, "F_1 = " + f.$("F1") + " N", { halo: true }),
+            f.arrow(x - 6, y - 44, x - 52, y - 44, "acc", 8), f.text(x - 30, y - 58, "F_2 = " + f.$("F2") + " N", { halo: true }),
+            f.text(x + 28, y + 16, f.$("m") + " kg", { cls: "mut" }));
           return s;
         },
         statements: [
@@ -1174,8 +1249,20 @@
           en: "A raft of mass {m} kg rests on still water (water resistance negligible). Two swimmers start pushing it at the same moment in opposite directions: Deniz pushes north with F<sub>1</sub> = {F1} N and Mert south with F<sub>2</sub> = {F2} N, both horizontally.",
           de: "Ein Floß mit der Masse {m} kg liegt auf ruhigem Wasser (Wasserwiderstand vernachlässigbar). Zwei Schwimmer schieben es gleichzeitig in entgegengesetzte Richtungen: Deniz mit F<sub>1</sub> = {F1} N nach Norden, Mert mit F<sub>2</sub> = {F2} N nach Süden, beide waagerecht.",
         },
-        figure: undefined,
-        statements: [
+        figure: (v, f) => {
+          const s = f.svg(330, 210), cx = 190, cy = 105, w = 90, h = 46;
+          let wv = "";
+          for (const [wx, wy] of [[40, 40], [100, 170], [280, 50], [270, 175], [60, 100]]) wv += f.path(`M${wx},${wy} q6,-5 12,0 t12,0`, "thin");
+          const swim = (x, y, nm) => f.circle(x, y, 8) + f.path(`M${x - 16},${y + (y < cy ? 12 : -12)} Q${x},${y + (y < cy ? 22 : -22)} ${x + 16},${y + (y < cy ? 12 : -12)}`) + f.text(x + 30, y, nm, { cls: "mut", a: "start", halo: true });
+          s.add(f.rect(40, 12, 280, 188, "liq", 10), wv,
+            f.arrow(14, 70, 14, 28, "thin", 7), f.text(22, 24, f.t({ tr: "kuzey", en: "north", de: "Norden" }), { cls: "mut", a: "start" }),
+            f.rect(cx - w / 2, cy - h / 2, w, h, "obj", 3), [1, 2, 3].map((i) => f.line(cx - w / 2 + i * w / 4, cy - h / 2, cx - w / 2 + i * w / 4, cy + h / 2, "thin")).join(""),
+            f.text(cx, cy, f.$("m") + " kg", { halo: true }),
+            swim(cx, 28, f.t({ tr: "Mert", en: "Mert", de: "Mert" })), swim(cx, 182, f.t({ tr: "Deniz", en: "Deniz", de: "Deniz" })),
+            f.arrow(cx - 20, cy + h / 2 + 34, cx - 20, cy + h / 2 + 2, "acc", 8), f.text(cx - 28, cy + h / 2 + 22, "F_1 = " + f.$("F1") + " N", { halo: true, a: "end" }),
+            f.arrow(cx + 20, cy - h / 2 - 34, cx + 20, cy - h / 2 - 2, "acc", 8), f.text(cx + 28, cy - h / 2 - 22, "F_2 = " + f.$("F2") + " N", { halo: true, a: "start" }));
+          return s;
+        },        statements: [
           { text: { tr: "Sal kuzeye doğru hızlanır.", en: "The raft speeds up towards the north.", de: "Das Floß wird nach Norden schneller." } },
           { text: { tr: "Salın ivmesinin büyüklüğü {=if(s2, a, a + 1)} m/s²'dir.", en: "The magnitude of the raft's acceleration is {=if(s2, a, a + 1)} m/s².", de: "Der Betrag der Beschleunigung des Floßes beträgt {=if(s2, a, a + 1)} m/s²." } },
           { text: { tr: "Mert itmeyi bırakırsa salın ivmesinin büyüklüğü {=if(s3, F1 / m, (F1 + F2) / m)} m/s² olur.", en: "If Mert stops pushing, the magnitude of the raft's acceleration becomes {=if(s3, F1 / m, (F1 + F2) / m)} m/s².", de: "Hört Mert auf zu schieben, beträgt der Betrag der Beschleunigung {=if(s3, F1 / m, (F1 + F2) / m)} m/s²." } },

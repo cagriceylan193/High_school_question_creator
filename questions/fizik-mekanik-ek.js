@@ -271,6 +271,20 @@
     };
   }
 
+  // Açılı kuvvet şekli: o = {kind, w, h, dir: "pull"|"push", surf, ad}
+  const aciliSekil = (o) => (v, f) => {
+    const s = f.svg(320, 150), y = 122, w = o.w, h = o.h, x = o.dir === "push" ? 150 : 60, rad = (v.ang * Math.PI) / 180, L = 92;
+    const x0 = o.dir === "push" ? x + 4 : x + w + (o.kind === "suitcase" ? 6 : 0), y0 = y - h * 0.55, sg = o.dir === "push" ? -1 : 1;
+    const tx = x0 + sg * L * Math.cos(rad), ty = y0 - L * Math.sin(rad);
+    s.add(f.zemin(o.surf, 10, 310, y), f.nesne(o.kind, x, y - h, w, h, f.$("m") + " kg"),
+      o.dir === "push" ? f.arrow(tx, ty, x0, y0, "acc") : f.arrow(x0, y0, tx, ty, "acc"),
+      f.dashed(x0, y0, x0 + sg * 85, y0),
+      f.path(`M ${x0 + sg * 30} ${y0} A 30 30 0 0 ${o.dir === "push" ? 1 : 0} ${x0 + sg * 30 * Math.cos(rad)} ${y0 - 30 * Math.sin(rad)}`, "thin"),
+      f.text(x0 + sg * 46, y0 - 10, f.$("ang") + "°", { cls: "mut", halo: true }),
+      f.text(tx + (o.dir === "push" ? 0 : 6), ty - 12, "F = " + (o.unk ? "?" : f.$("F") + " N"), { halo: true, a: o.dir === "push" ? "middle" : "start" }),
+      f.text(10, y + 24, f.t(o.ad), { cls: "mut", a: "start" }), f.text(310, y + 24, "k = " + f.$("k"), { cls: "mut", a: "end" }));
+    return s;
+  };
   add({
     id: "fiz11-surtunme-acili-cekme", topic: "kuvvet", grade: 11, level: 3,
     vars: {
@@ -312,6 +326,7 @@
     scenarios: [
       {}, // 1: eğik çekilen kutunun ivmesi (ana şablon)
       { // 2: eğik çekilen bavulda zeminin tepki kuvveti
+        figure: aciliSekil({ kind: "suitcase", w: 80, h: 50, dir: "pull", surf: "plain", ad: { tr: "yer", en: "floor", de: "Boden" } }),
         answer: "N", unit: "N", distractors: ["m * 10", "m * 10 + F * sn", "m * 10 - F * cs", "F * sn"],
         text: withTrig(T(
           "Tekerlekleri kırılmış {m} kg kütleli bir bavul, sapından yatayla {ang}° açı yapan {F} N'luk bir kuvvetle yatay zeminde sürükleniyor. Bavul ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre zeminin bavula uyguladığı tepki kuvveti kaç N'dir?",
@@ -335,13 +350,7 @@
           "Kütlesi {m} kg olan bir çim biçme makinesi, sapından yatayla {ang}° açı yapacak biçimde aşağı doğru eğik uygulanan {F} N'luk kuvvetle düz bir çimenlikte itiliyor. Makine ile çimen arasındaki sürtünme katsayısı {k} kabul edildiğine göre makinenin ivmesi kaç m/s²'dir?",
           "A lawnmower of mass {m} kg is pushed across a level lawn by its handle with a force of {F} N directed downwards at {ang}° below the horizontal. Taking the friction coefficient between mower and grass as {k}, what is the mower's acceleration, in m/s²?",
           "Ein Rasenmäher mit {m} kg wird am Griff mit {F} N schräg nach unten, {ang}° unter der Waagerechten, über einen ebenen Rasen geschoben. Mit der Reibungszahl {k} zwischen Mäher und Rasen: Wie groß ist seine Beschleunigung in m/s²?")),
-        figure: (v, f) => {
-          const s = f.svg(300, 140), y = 115, x = 120, w = 80, h = 36, r = (v.ang * Math.PI) / 180, L = 90;
-          s.add(f.ground(10, 290, y), f.box(x, y - h, w, h, f.$("m") + " kg"), f.circle(x + 14, y - 4, 6), f.circle(x + w - 14, y - 4, 6),
-            f.arrow(x - L * Math.cos(r), y - h / 2 - L * Math.sin(r), x, y - h / 2, "acc"), f.dashed(x - 80, y - h / 2, x, y - h / 2),
-            f.text(x - 52, y - h / 2 - 6, f.$("ang") + "°", { cls: "mut" }), f.text(x - L * Math.cos(r) + 4, y - h / 2 - L * Math.sin(r) - 8, "F = " + f.$("F") + " N", { a: "start" }));
-          return s;
-        },
+        figure: aciliSekil({ kind: "cart", w: 80, h: 40, dir: "push", surf: "cimen", ad: { tr: "çimen", en: "lawn", de: "Rasen" } }),
         steps: {
           tr: ["Kuvvetin düşey bileşeni makineyi zemine bastırır: N = m·g + F·sin {ang}° = {=m*10} + {=F*sn} = {N} N.", "Sürtünme: f = k·N = {k} · {N} = {=k*N} N; yatay bileşen F·cos {ang}° = {=F*cs} N.", "a = ({=F*cs} − {=k*N}) / {m} = {a} m/s²."],
           en: ["The vertical component presses the mower down: N = m·g + F·sin {ang}° = {=m*10} + {=F*sn} = {N} N.", "Friction: f = μ·N = {k} · {N} = {=k*N} N; horizontal component F·cos {ang}° = {=F*cs} N.", "a = ({=F*cs} − {=k*N}) / {m} = {a} m/s²."],
@@ -349,6 +358,7 @@
         },
       },
       { // 4: açılı iple çekilen kızakta sürtünme kuvveti
+        figure: aciliSekil({ kind: "sled", w: 80, h: 38, dir: "pull", surf: "kar", ad: { tr: "kar", en: "snow", de: "Schnee" } }),
         answer: "k * N", unit: "N", decimals: 1, distractors: ["k * m * 10", "k * (m * 10 + F * sn)", "F * cs", "k * F"],
         text: withTrig(T(
           "Karla kaplı yatay bir zeminde {m} kg kütleli bir kızak, yatayla {ang}° açı yapan bir iple {F} N'luk kuvvetle çekiliyor. Kızak ile kar arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kızağa etki eden sürtünme kuvveti kaç N'dir?",
@@ -371,8 +381,7 @@
           "Bir bahçıvan, {m} kg kütleli bir yaprak torbasını yatay zeminde, yatayla {ang}° açı yapan bir iple sabit hızla sürüklüyor. Torba ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre ipteki kuvvet kaç N'dir?",
           "A gardener drags a {m} kg bag of leaves at constant velocity across level ground with a rope at {ang}° above the horizontal. The coefficient of kinetic friction between bag and ground is {k}. What is the force in the rope, in N?",
           "Ein Gärtner zieht einen {m} kg schweren Laubsack mit konstanter Geschwindigkeit über ebenen Boden, mit einem Seil unter {ang}° zur Waagerechten. Die Gleitreibungszahl zwischen Sack und Boden beträgt {k}. Wie groß ist die Seilkraft in N?")),
-        figure: undefined,
-        steps: {
+        figure: aciliSekil({ kind: "bag", w: 70, h: 44, dir: "pull", unk: true, surf: "cimen", ad: { tr: "bahçe", en: "garden", de: "Garten" } }),        steps: {
           tr: ["Sabit hız → net kuvvet sıfır. Yatay: F·cos {ang}° = k·N; düşey: N = m·g − F·sin {ang}°.", "F·cos {ang}° = k·(m·g − F·sin {ang}°) → F = k·m·g / (cos {ang}° + k·sin {ang}°).", "F = {k} · {=m*10} / ({cs} + {k} · {sn}) ≈ {F:1} N."],
           en: ["Constant velocity → zero net force. Horizontal: F·cos {ang}° = μ·N; vertical: N = m·g − F·sin {ang}°.", "F·cos {ang}° = μ·(m·g − F·sin {ang}°) → F = μ·m·g / (cos {ang}° + μ·sin {ang}°).", "F = {k} · {=m*10} / ({cs} + {k} · {sn}) ≈ {F:1} N."],
           de: ["Konstante Geschwindigkeit → resultierende Kraft null. Waagerecht: F·cos {ang}° = μ·F<sub>N</sub>; senkrecht: F<sub>N</sub> = m·g − F·sin {ang}°.", "F·cos {ang}° = μ·(m·g − F·sin {ang}°) → F = μ·m·g / (cos {ang}° + μ·sin {ang}°).", "F = {k} · {=m*10} / ({cs} + {k} · {sn}) ≈ {F:1} N."],

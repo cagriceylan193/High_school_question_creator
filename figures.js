@@ -266,6 +266,10 @@
     const handle = path(`M${x + 4},${y + 8} Q${cx},${y - 8} ${x + w - 4},${y + 8}`, "thin");
     let g;
     switch (k) {
+      case "bag": g = rect(x, y + 6, w, h - 6, "obj", 12) + poly([[cx - 6, y], [cx + 6, y], [cx + 5, y + 7], [cx - 5, y + 7]]) + line(cx - 5, y + 7, cx + 5, y + 7, "thin"); break;
+      case "crate": g = rect(x, y, w, h) + rect(x + 4, y + 4, w - 8, h - 8, "thin") + line(x + 4, y + 4, x + w - 4, y + h - 4, "thin") + line(x + w - 4, y + 4, x + 4, y + h - 4, "thin"); break;
+      case "wardrobe": g = rect(x, y, w, h - 4) + line(cx, y + 3, cx, y + h - 7, "thin") + line(cx - 5, y + h * 0.45, cx - 5, y + h * 0.55) + line(cx + 5, y + h * 0.45, cx + 5, y + h * 0.55) + rect(x + 3, y + h - 4, 6, 4) + rect(x + w - 9, y + h - 4, 6, 4); break;
+      case "suitcase": g = rect(x, y + 6, w, h - 10, "obj", 5) + path(`M${cx - 8},${y + 6} L${cx - 8},${y + 1} L${cx + 8},${y + 1} L${cx + 8},${y + 6}`) + rect(x + 6, y + h - 4, 7, 4) + rect(x + w - 13, y + h - 4, 7, 4) + line(x + w, y + h / 2 - 2, x + w + 6, y + h / 2 - 2); break;
       case "cart": g = rect(x, y, w, h - 8, "obj", 2) + wh(x + w * 0.22) + wh(x + w * 0.78); break;
       case "wagon": g = poly([[x, y], [x + w, y], [x + w - 5, y + h - 8], [x + 5, y + h - 8]]) + line(x + 2, y + 5, x + w - 2, y + 5, "thin") + wh(x + w * 0.24) + wh(x + w * 0.76); break;
       case "sled": g = rect(x, y, w, h - 10, "obj", 2) + line(x + 7, y + h - 10, x + 7, y + h) + line(x + w - 7, y + h - 10, x + w - 7, y + h) +
@@ -278,7 +282,23 @@
       default: g = rect(x, y, w, h);
     }
     const hang = { weight: 12, bucket: 8, basket: 10, counter: 9 }[k] || 0;
-    return g + (s ? text(cx, y + hang + (h - hang - (k === "wagon" || k === "cart" ? 8 : k === "sled" ? 10 : 0)) / 2, s, { halo: true }) : "");
+    const tx = k === "wardrobe" ? x + w / 4 : cx;
+    return g + (s ? text(tx, y + hang + (h - hang - (k === "wagon" || k === "cart" ? 8 : k === "sled" ? 10 : 0)) / 2, s, { halo: true }) : "");
+  }
+
+  // Zemin türleri: plain (taralı), hali, kar, buz — nesnelerin alt kenarı y'dedir.
+  function zemin(k, x1, x2, y) {
+    if (k === "hali") { let t = ""; for (let x = x1 + 4; x < x2; x += 7) t += line(x, y, x, y - 2.5, "thin"); return rect(x1, y, x2 - x1, 7, "liq2") + line(x1, y, x2, y) + t + ground(x1, x2, y + 7); }
+    if (k === "cimen") { let t = ""; for (let x = x1 + 5; x < x2; x += 9) t += line(x, y, x - 2, y - 5, "thin") + line(x, y, x + 2, y - 5, "thin"); return line(x1, y, x2, y) + t + ground(x1, x2, y); }
+    if (k === "kar") return rect(x1, y, x2 - x1, 9, "liq") + line(x1, y, x2, y, "liq-edge") + ground(x1, x2, y + 9);
+    if (k === "buz") return rect(x1, y, x2 - x1, 8, "liq") + line(x1, y, x2, y, "liq-edge") + ground(x1, x2, y + 8);
+    return ground(x1, x2, y);
+  }
+  // Ayakta duran kişi (cx, ayak y, boy); dir: kolun uzandığı yön (+1 sağ, -1 sol). Elin konumu: [cx + dir*0.35h, yb - 0.68h].
+  function kisi(cx, yb, h = 46, dir = 1) {
+    const r = h * 0.11, sh = yb - h * 0.75, hip = yb - h * 0.45;
+    return circle(cx, yb - h + r, r) + line(cx, yb - h + 2 * r, cx, hip) + line(cx, hip, cx - h * 0.14, yb) + line(cx, hip, cx + h * 0.14, yb) +
+      line(cx, sh, cx + dir * h * 0.35, yb - h * 0.68) + line(cx, sh + 3, cx - dir * h * 0.12, yb - h * 0.5);
   }
 
   // ---- Kurgu simgeleri: kalıbın kurgusundaki nesneyi gösteren küçük çizim + etiket şeridi ----
@@ -335,7 +355,7 @@
 
   root.QB_FIG = {
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
-    simge, withIcon, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, table, car, box, nesne, label, esc,
+    simge, withIcon, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, table, car, box, nesne, zemin, kisi, label, esc,
     simgeOf: {
       "fiz-kuvvet-iki-blok": ["crate","","","crate","robot"],
       "fiz-kuvvet-surtunme": ["crate","crate","sled","crate","crate"],
