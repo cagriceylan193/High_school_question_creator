@@ -556,7 +556,7 @@ const SOLVERS = {
     return (s.a * s.b) / (s.b * s.c);
   },
   "fiz-kaldirma-yuzen": (s) => (s.dS * s.k) / s.n,
-  "fiz-isi-grafik-erime": (s) => (s.P * (s.t2 - s.t1)) / s.m,
+  "fiz-isi-grafik-erime": (s) => ((s.kurgu || 1) === 5 ? (s.m * 80) / (s.t2 - s.t1) : (s.P * (s.t2 - s.t1)) / s.m),  // k5: güç = m·80 / erime süresi
   "fiz9-genlesme": (s) => s.L0 * s.k * 1e-5 * s.dT * 1000,
   "fiz10-manometre": (s) => {
     const k = s.kurgu || 1, sg = s.up ? 1 : -1;

@@ -987,20 +987,69 @@
       }));
       return s;
     },
-    scenarios: [
-      {}, // 1: saf katı
-      { // 2: mum / parafin
-        text: { tr: "Kütlesi {m} g olan bir parafin parçası, dakikada {P} cal ısı veren bir ısıtıcıyla ısıtılıyor. Parafinin sıcaklık–zaman grafiği şekildeki gibidir. Parafinin erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)", en: "A {m} g piece of paraffin is heated by a heater that supplies {P} cal per minute. The temperature–time graph of the paraffin is shown. What is its latent heat of fusion in cal/g? (Heat losses are negligible.)", de: "Ein {m} g schweres Stück Paraffin wird mit einer Heizung erwärmt, die pro Minute {P} cal abgibt. Das Temperatur-Zeit-Diagramm des Paraffins ist abgebildet. Wie groß ist seine spezifische Schmelzwärme in cal/g? (Wärmeverluste sind vernachlässigbar.)" },
-      },
-      { // 3: kalay lehim
-        text: { tr: "Bir elektronik atölyesinde kütlesi {m} g olan bir lehim teli, dakikada {P} cal ısı veren bir havya istasyonuyla ısıtılıyor. Lehimin sıcaklık–zaman grafiği şekildeki gibidir. Lehimin erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)", en: "In an electronics workshop, a {m} g piece of solder wire is heated by a soldering station that supplies {P} cal per minute. The temperature–time graph of the solder is shown. What is its latent heat of fusion in cal/g? (Heat losses are negligible.)", de: "In einer Elektronikwerkstatt wird ein {m} g schwerer Lötdraht mit einer Lötstation erwärmt, die pro Minute {P} cal abgibt. Das Temperatur-Zeit-Diagramm des Lots ist abgebildet. Wie groß ist seine spezifische Schmelzwärme in cal/g? (Wärmeverluste sind vernachlässigbar.)" },
-      },
-      { // 4: çikolata / yenilebilir
-        text: { tr: "Bir pastanede kütlesi {m} g olan saf bir kakao yağı bloğu, dakikada {P} cal ısı veren bir benmari ocağıyla ısıtılıyor. Yağın sıcaklık–zaman grafiği şekildeki gibidir. Kakao yağının erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)", en: "In a patisserie, a {m} g block of pure cocoa butter is heated by a double boiler that supplies {P} cal per minute. The temperature–time graph of the butter is shown. What is its latent heat of fusion in cal/g? (Heat losses are negligible.)", de: "In einer Konditorei wird ein {m} g schwerer Block reiner Kakaobutter mit einem Wasserbad erwärmt, das pro Minute {P} cal abgibt. Das Temperatur-Zeit-Diagramm der Butter ist abgebildet. Wie groß ist ihre spezifische Schmelzwärme in cal/g? (Wärmeverluste sind vernachlässigbar.)" },
-      },
-      { // 5: metal numune laboratuvar
-        text: { tr: "Bir malzeme laboratuvarında kütlesi {m} g olan saf bir metal numunesi, dakikada {P} cal ısı veren bir fırında ısıtılıyor. Numunenin sıcaklık–zaman grafiği şekildeki gibidir. Metalin erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)", en: "In a materials lab, a {m} g sample of a pure metal is heated in a furnace that supplies {P} cal per minute. The temperature–time graph of the sample is shown. What is the latent heat of fusion of the metal in cal/g? (Heat losses are negligible.)", de: "In einem Materiallabor wird eine {m} g schwere Probe eines reinen Metalls in einem Ofen erwärmt, der pro Minute {P} cal abgibt. Das Temperatur-Zeit-Diagramm der Probe ist abgebildet. Wie groß ist die spezifische Schmelzwärme des Metalls in cal/g? (Wärmeverluste sind vernachlässigbar.)" },
-      },
-    ],
+    scenarios: (() => {
+      // Ortak çizim: solda düzenek (kap + ısı kaynağı), sağda sıcaklık–zaman eğrisi (kurguya göre başlık, düzenek, değer aralığı değişir)
+      const fig = (ad, kap, kapO, kaynak, kaynakEt) => (v, f) => {
+        const ymin = Math.min(v.T0, 0) - 10;
+        return f.isiSahne({
+          kap, kapO: { ...kapO, etiket: f.t(ad) }, kaynak, kaynakEt: kaynakEt && f.t(kaynakEt),
+          baslik: f.t(ad), xmax: v.t3 + 1, ymin, ymax: v.T3 + 10,
+          xticks: [v.t1, v.t2, v.t3], yticks: [v.T0, v.Te, v.T3].filter((x) => x !== 0), fx: (x) => f.n(x), fy: (y) => f.n(y),
+          xLabel: f.t({ tr: "t (dk)", en: "t (min)", de: "t (min)" }), yLabel: f.t({ tr: "Sıcaklık (°C)", en: "Temperature (°C)", de: "Temperatur (°C)" }),
+          curves: [{ pts: [[0, v.T0], [v.t1, v.Te], [v.t2, v.Te], [v.t3, v.T3]] }],
+        });
+      };
+      const dur = ["dur == round(dur)", "dur >= 2", "dur <= 12"];
+      return [
+        {}, // 1: saf katı (ana şekil)
+        { // 2: parafin, test tüpü + ısıtma plakası
+          vars: { P: { values: [100, 200, 400] }, m: { values: [20, 40, 50] }, Lh: { values: [40, 50] }, t1: { min: 2, max: 5 }, dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + 3", T0: { values: [15, 20, 25] }, Te: { values: [52, 55, 58] }, T3: "Te + 25" },
+          where: dur,
+          figure: fig({ tr: "Parafin", en: "Paraffin", de: "Paraffin" }, "tup", { sivi: 0.55, cls: "liq3" }, "plaka", { tr: "ısıtma plakası", en: "hot plate", de: "Heizplatte" }),
+          text: {
+            tr: "Bir kimya laboratuvarında kütlesi {m} g olan katı parafin, ısıtma plakasının üstündeki bir test tüpünde dakikada {P} cal ısı alacak biçimde ısıtılıyor. Parafinin sıcaklık–zaman grafiği şekildeki gibidir. Parafinin erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)",
+            en: "In a chemistry lab, {m} g of solid paraffin in a test tube on a hot plate absorbs {P} cal of heat per minute. The temperature–time graph of the paraffin is shown. What is the latent heat of fusion of paraffin in cal/g? (Heat losses are negligible.)",
+            de: "In einem Chemielabor wird {m} g festes Paraffin in einem Reagenzglas auf einer Heizplatte so erwärmt, dass es pro Minute {P} cal aufnimmt. Das Temperatur-Zeit-Diagramm des Paraffins ist abgebildet. Wie groß ist die spezifische Schmelzwärme von Paraffin in cal/g? (Wärmeverluste sind vernachlässigbar.)",
+          },
+        },
+        { // 3: lehim külçesi, ocak
+          vars: { P: { values: [100, 200, 350, 700] }, m: { values: [50, 100, 200] }, Lh: { values: [8, 10, 12, 14] }, t1: { min: 2, max: 5 }, dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + 3", T0: { values: [20, 25] }, Te: { values: [183] }, T3: "Te + 30" },
+          where: dur,
+          figure: fig({ tr: "Lehim", en: "Solder", de: "Lot" }, "blok", { cls: "obj" }, "ocak", { tr: "lehim ocağı", en: "soldering stove", de: "Lötofen" }),
+          text: {
+            tr: "Bir elektronik atölyesinde kütlesi {m} g olan lehim alaşımı, bir külçe hâlinde lehim ocağında dakikada {P} cal ısı alacak şekilde ısıtılıyor. Lehimin sıcaklık–zaman grafiği şekildeki gibidir. Lehimin erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)",
+            en: "In an electronics workshop, a {m} g ingot of solder alloy is heated on a soldering stove so that it absorbs {P} cal of heat per minute. The temperature–time graph of the solder is shown. What is the latent heat of fusion of the solder in cal/g? (Heat losses are negligible.)",
+            de: "In einer Elektronikwerkstatt wird ein Barren aus Lotlegierung der Masse {m} g auf einem Lötofen so erwärmt, dass er pro Minute {P} cal aufnimmt. Das Temperatur-Zeit-Diagramm des Lots ist abgebildet. Wie groß ist die spezifische Schmelzwärme des Lots in cal/g? (Wärmeverluste sind vernachlässigbar.)",
+          },
+        },
+        { // 4: kakao yağı, fincan + benmari
+          vars: { P: { values: [100, 200, 400, 500] }, m: { values: [20, 40, 50, 100] }, Lh: { values: [30, 35, 40] }, t1: { min: 2, max: 5 }, dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + 3", T0: { values: [10, 15, 20] }, Te: { values: [32, 34, 36] }, T3: "Te + 14" },
+          where: dur,
+          figure: fig({ tr: "Kakao yağı", en: "Cocoa butter", de: "Kakaobutter" }, "fincan", { sivi: 0.5, cls: "liq2" }, "plaka", { tr: "benmari", en: "double boiler", de: "Wasserbad" }),
+          text: {
+            tr: "Bir çikolata atölyesinde {m} g kakao yağı, benmaride dakikada {P} cal ısı alarak yavaşça ısıtılıyor. Kakao yağının sıcaklık–zaman grafiği şekildeki gibidir. Kakao yağının erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)",
+            en: "In a chocolate workshop, {m} g of cocoa butter is slowly warmed in a double boiler, absorbing {P} cal of heat per minute. The temperature–time graph of the cocoa butter is shown. What is its latent heat of fusion in cal/g? (Heat losses are negligible.)",
+            de: "In einer Schokoladenmanufaktur werden {m} g Kakaobutter in einem Wasserbad langsam erwärmt und nehmen dabei pro Minute {P} cal auf. Das Temperatur-Zeit-Diagramm der Kakaobutter ist abgebildet. Wie groß ist ihre spezifische Schmelzwärme in cal/g? (Wärmeverluste sind vernachlässigbar.)",
+          },
+        },
+        { // 5: buz, ısıtıcının gücü sorulur (model değişir)
+          vars: { m: { values: [20, 40, 50, 100] }, Lh: { values: [80] }, dur: { values: [2, 4, 5, 8, 10] }, P: "Lh * m / dur", t1: { min: 2, max: 5 }, t2: "t1 + dur", t3: "t2 + 3", T0: { values: [-20, -10, -5] }, Te: { values: [0] }, T3: "Te + 30" },
+          where: ["P == round(P)", "P >= 100", "P <= 800"],
+          answer: "P", unit: "cal/dk", decimals: 0,
+          distractors: ["Lh * m", "Lh * m / t2", "Lh * m / (t3 - t1)", "Lh * m / (2 * dur)"],
+          figure: fig({ tr: "Buz", en: "Ice", de: "Eis" }, "kalorimetre", { sivi: 0.12, buz: 4, termo: true, kapak: true, cls: "liq" }, "daldirma", { tr: "daldırma ısıtıcı", en: "immersion heater", de: "Tauchsieder" }),
+          text: {
+            tr: "Yalıtılmış bir kaba konan {m} g buz, daldırma bir ısıtıcıyla sabit güçte ısıtılıyor. Buzun erime ısısı 80 cal/g'dır. Sıcaklık–zaman grafiği şekildeki gibi olduğuna göre ısıtıcının suya verdiği güç kaç cal/dk'dır? (Isı kayıpları önemsizdir.)",
+            en: "{m} g of ice in an insulated container is heated at constant power by an immersion heater. The latent heat of fusion of ice is 80 cal/g. If the temperature–time graph is as shown, how many cal/min does the heater deliver? (Heat losses are negligible.)",
+            de: "{m} g Eis in einem isolierten Gefäß werden mit einem Tauchsieder bei konstanter Leistung erwärmt. Die Schmelzwärme von Eis beträgt 80 cal/g. Wie viele cal/min gibt der Tauchsieder ab, wenn das Temperatur-Zeit-Diagramm wie abgebildet verläuft? (Wärmeverluste sind vernachlässigbar.)",
+          },
+          steps: {
+            tr: ["Sıcaklığın 0 °C'de sabit kaldığı bölüm ({t1}–{t2} dk) buzun erimesidir; süre {t2} − {t1} = {dur} dk.", "Erime için gereken ısı: Q = m · L = {m} · 80 = {=m*80} cal.", "Bu ısı {dur} dakikada verildiğine göre güç: P = Q / t = {=m*80} / {dur} = {P} cal/dk. (Sık hata: tüm süreyi ya da ısıtma bölümlerini de katmak.)"],
+            en: ["The flat part at 0 °C ({t1}–{t2} min) is the ice melting; its duration is {t2} − {t1} = {dur} min.", "Heat needed for melting: Q = m · L = {m} · 80 = {=m*80} cal.", "This heat is delivered in {dur} minutes, so the power is P = Q / t = {=m*80} / {dur} = {P} cal/min. (Common mistake: including the whole time or the heating segments.)"],
+            de: ["Der waagerechte Abschnitt bei 0 °C ({t1}–{t2} min) ist das Schmelzen des Eises; Dauer: {t2} − {t1} = {dur} min.", "Zum Schmelzen nötige Wärme: Q = m · L = {m} · 80 = {=m*80} cal.", "Diese Wärme wird in {dur} Minuten geliefert, also P = Q / t = {=m*80} / {dur} = {P} cal/min. (Häufiger Fehler: die gesamte Zeit oder die Aufheizabschnitte mitzurechnen.)"],
+          },
+        },
+      ];
+    })(),
   });
 })();
