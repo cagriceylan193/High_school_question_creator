@@ -845,9 +845,10 @@
           "A point lamp lies at the bottom of an ornamental pool, {h} m below the surface. The refractive index of the transparent liquid is n = {if:k == 2|√2|{if:k|5/3|1.25}}. (n<sub>air</sub> = 1; sin 37° = 0.6; sin 45° = √2/2; sin 53° = 0.8) Answer the following questions.",
           "Am Boden eines Zierbeckens liegt {h} m unter der Oberfläche eine punktförmige Lampe. Die durchsichtige Flüssigkeit hat den Brechungsindex n = {if:k == 2|√2|{if:k|5/3|1,25}}. (n<sub>Luft</sub> = 1; sin 37° = 0,6; sin 45° = √2/2; sin 53° = 0,8) Beantworte die folgenden Fragen."),
         figure: (v, f) => {
-          const s = f.svg(300, 150), cx = 150, ys = 40, yb = 130, rr = Math.min(120, (yb - ys) * v.tn);
-          s.add(f.rect(20, ys, 260, yb - ys, "liq"), f.line(20, ys, 280, ys), f.line(20, yb, 280, yb), f.circle(cx, yb - 6, 6, "lamp"), f.dashed(cx, yb, cx, ys));
-          s.add(f.dimV(30, ys, yb, f.$("h") + " m", false));
+          const s = f.svg(300, 170), cx = 150, ys = 50, yb = 130, rr = Math.min(120, (yb - ys) * v.tn);
+          s.add(f.rect(20, ys, 260, yb - ys, "liq"), f.line(20, ys, 280, ys), f.line(20, yb, 280, yb), f.dashed(cx, yb, cx, ys), f.line(cx - rr, ys, cx + rr, ys, "acc"),
+            f.arrow(cx, yb - 6, cx + rr, ys, "ln", 7), f.arrow(cx, yb - 6, cx - rr, ys, "ln", 7), f.circle(cx, yb - 6, 6, "lamp"), f.dimV(30, ys, yb, f.$("h") + " m", false),
+            f.dimH(cx, cx + rr, 24, "r = ?", false), f.text(cx + 8, yb - 24, "c", { a: "start", size: 11, cls: "mut", halo: true }), f.text(cx, 158, f.t({ tr: "ışığın havaya çıktığı daire (kalın çizgi)", en: "circle where light leaves into the air (bold line)", de: "Kreis, durch den Licht austritt (dicke Linie)" }), { size: 11, cls: "mut", halo: true }));
           return s;
         },
         parts: [
@@ -893,7 +894,13 @@
           "Bir kuyumcu, kırıcılık indisi n = {n} olan saydam bir taşı inceliyor; taş havadadır. (n<sub>hava</sub> = 1; sin 30° = 0,5; sin 37° = 0,6; sin 45° ≈ 0,71; sin 53° = 0,8) Buna göre aşağıdaki soruları cevaplayınız.",
           "A jeweller examines a transparent stone of refractive index n = {n}; the stone is in air. (n<sub>air</sub> = 1; sin 30° = 0.5; sin 37° = 0.6; sin 45° ≈ 0.71; sin 53° = 0.8) Answer the following questions.",
           "Ein Juwelier untersucht einen durchsichtigen Stein mit dem Brechungsindex n = {n}; der Stein ist in Luft. (n<sub>Luft</sub> = 1; sin 30° = 0,5; sin 37° = 0,6; sin 45° ≈ 0,71; sin 53° = 0,8) Beantworte die folgenden Fragen."),
-        figure: undefined,
+        figure: (v, f) => {
+          const s = f.svg(300, 220), r = (v.a * Math.PI) / 180, P = [170, 100];
+          s.add(f.poly([[40, 100], [260, 100], [210, 170], [150, 205], [90, 170]], "liq3"), f.line(40, 100, 260, 100, "ln thick"), f.dashed(P[0], 40, P[0], 190), f.arrow(P[0] - 78 * Math.sin(r), P[1] + 78 * Math.cos(r), P[0], P[1], "acc", 8),
+            f.text(P[0] + 8, 126, v.a + "°", { a: "start", size: 11, cls: "mut", halo: true }), f.text(40, 80, f.t({ tr: "hava (n = 1)", en: "air (n = 1)", de: "Luft (n = 1)" }), { a: "start", size: 11, cls: "mut", halo: true }),
+            f.text(150, 152, f.t({ tr: "taş: n = ", en: "stone: n = ", de: "Stein: n = " }) + f.n(v.n), { size: 12, halo: true }), f.text(P[0] + 40, P[1] - 28, "?", { cls: "b", halo: true }));
+          return s;
+        },
         parts: [
           {
             kind: "number", points: 2, unit: "", answer: "sc", decimals: 2,
