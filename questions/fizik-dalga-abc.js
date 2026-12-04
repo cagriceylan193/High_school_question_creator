@@ -251,30 +251,123 @@
       return s;
     },
     scenarios: [
-      {}, // 1: dalga leğeni
-      { // 2: liman modeli
+      {}, // 1: dalga leğeni (üstten, su derinliği)
+      { // 2: ince ip → kalın ip (ek noktası), f korunur
+        vars: {
+          nK: { values: [2, 3, 4, 5] }, nL: { values: [3, 4, 5, 6, 8] }, c: { values: [1, 2, 2.5, 4] }, f: { values: [2, 4, 5, 8, 10] },
+          vK: "nK * c * f", vL: "nL * c * f", d1: "vK", d2: "vL / 2", d3: "nL * f", d4: "vK * nK / nL",
+        },
+        where: ["nK != nL", "nK * c >= 3", "nL * c >= 3", "nK * c <= 16", "nL * c <= 16", "vL >= 6", "vL <= 160", ...distinct(["vL", "d1", "d2", "d3", "d4"], 1)],
+        answer: "vL", decimals: 1, unit: "cm/s",
+        distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "Bir liman maketinde derinlikleri farklı K ve L bölgeleri vardır. K bölgesinde üretilen doğrusal su dalgaları L bölgesine geçiyor; dalgaların üstten görünüşü şekildeki gibidir. Mavi düz çizgiler dalga tepelerini, kesikli çizgiler dalga çukurlarını gösteriyor. {if:mode|K bölgesinde dalgaların yayılma hızı {vK} cm/s|Dalga üretecinin frekansı {f} Hz} ve şekildeki bir karenin kenar uzunluğu {c} cm olduğuna göre dalgaların L bölgesindeki yayılma hızı kaç cm/s'dir?",
-          "A harbour model has two regions, K and L, of different depths. Straight water waves produced in region K pass into region L; the top view is shown. The solid blue lines are crests and the dashed lines are troughs. {if:mode|The waves travel at {vK} cm/s in region K|The generator frequency is {f} Hz} and each grid square has a side of {c} cm. What is the speed of the waves in region L, in cm/s?",
-          "Ein Hafenmodell hat zwei Bereiche K und L mit unterschiedlicher Tiefe. Im Bereich K erzeugte gerade Wasserwellen laufen in den Bereich L; die Draufsicht ist abgebildet. Blaue durchgezogene Linien sind Wellenberge, gestrichelte Wellentäler. {if:mode|Im Bereich K breiten sich die Wellen mit {vK} cm/s aus|Die Frequenz des Erzeugers beträgt {f} Hz}, und ein Kästchen hat die Seitenlänge {c} cm. Wie groß ist die Geschwindigkeit der Wellen im Bereich L in cm/s?"),
+          "İnce bir ip, bir ucundan kalın bir ipe düğümlenmiştir (ek noktası şekilde işaretlidir). İnce ipin serbest ucu bir üreteçle {f} Hz frekansla titreştirilince dalgalar ince ipten kalın ipe geçiyor; şekildeki dalga görüntüsünde bir karenin kenarı {c} cm'dir. Dalgaların kalın ipteki yayılma hızı kaç cm/s'dir?",
+          "A thin rope is knotted at one end to a thick rope (the joint is marked in the figure). When the free end of the thin rope is shaken at {f} Hz, waves pass from the thin rope into the thick one; in the picture of the waves each grid square has a side of {c} cm. What is the speed of the waves in the thick rope, in cm/s?",
+          "Ein dünnes Seil ist an einem Ende mit einem dicken Seil verknotet (die Verbindung ist eingezeichnet). Wird das freie Ende des dünnen Seils mit {f} Hz geschüttelt, laufen Wellen vom dünnen ins dicke Seil; im Wellenbild hat ein Kästchen die Seitenlänge {c} cm. Wie groß ist die Geschwindigkeit der Wellen im dicken Seil in cm/s?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 150), cell = 10, x0 = 20, xb = 170, x1 = 320, ym = 60, H = 40, am = 12;
+          s.add(f.grid(x0, ym - H / 2 - 10, (x1 - x0) / cell, (H + 20) / cell, cell));
+          s.add(f.wave(x0, ym, v.nK * cell, am, xb - x0), f.wave(xb, ym, v.nL * cell, am, x1 - xb));
+          s.add(f.circle(xb, ym, 4), f.line(xb, ym - 30, xb, ym - 18, "thin"), f.text(xb, ym - 38, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", halo: true }),
+            f.text(x0 + 6, ym + 38, f.t({ tr: "ince ip", en: "thin rope", de: "dünnes Seil" }), { a: "start", cls: "mut", halo: true }), f.text(x1 - 6, ym + 38, f.t({ tr: "kalın ip", en: "thick rope", de: "dickes Seil" }), { a: "end", cls: "mut", halo: true }),
+            f.text(x1, 134, f.t({ tr: "1 kare = ", en: "1 square = ", de: "1 Kästchen = " }) + f.$("c") + " cm", { cls: "mut", a: "end" }));
+          return s;
+        },
+        steps: {
+          tr: ["Ardışık iki tepe arası bir dalga boyudur. İnce ipte {nK} kare: λ<sub>K</sub> = {nK} · {c} = {=nK*c} cm; kalın ipte {nL} kare: λ<sub>L</sub> = {nL} · {c} = {=nL*c} cm.", "Ek noktasından geçerken frekansı kaynak belirler, değişmez: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} cm/s. (Sık hatalar: ince ipin süratini almak; kare sayısını dalga boyu sanıp c ile çarpmamak.)"],
+          en: ["Two neighbouring crests are one wavelength apart. Thin rope: {nK} squares, λ<sub>K</sub> = {nK} · {c} = {=nK*c} cm; thick rope: {nL} squares, λ<sub>L</sub> = {nL} · {c} = {=nL*c} cm.", "The frequency is set by the source and does not change at the joint: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} cm/s. (Common mistakes: using the speed in the thin rope; taking the number of squares as the wavelength without multiplying by c.)"],
+          de: ["Zwei benachbarte Berge sind eine Wellenlänge entfernt. Dünnes Seil: {nK} Kästchen, λ<sub>K</sub> = {nK} · {c} = {=nK*c} cm; dickes Seil: {nL} Kästchen, λ<sub>L</sub> = {nL} · {c} = {=nL*c} cm.", "Die Frequenz gibt die Quelle vor und ändert sich an der Verbindung nicht: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} cm/s. (Häufige Fehler: die Geschwindigkeit im dünnen Seil nehmen; die Kästchenzahl als Wellenlänge nehmen, ohne mit c zu multiplizieren.)"],
+        },
       },
-      { // 3: yüzme havuzu
+      { // 3: açık deniz → sığ kıyı (yan kesit)
+        vars: {
+          nK: { values: [4, 5, 6, 8] }, nL: { values: [2, 3, 4, 5] }, c: { values: [1, 2, 3] }, f: { values: [0.25, 0.5, 1] },
+          vK: "nK * c * f", vL: "nL * c * f", d1: "vK", d2: "vL * 2", d3: "nL * f", d4: "vK * nK / nL",
+        },
+        where: ["nK >= 1.5 * nL", isInt("vL", 2), ...distinct(["vL", "d1", "d2", "d3", "d4"], 2)],
+        answer: "vL", decimals: 2, unit: "m/s",
+        distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "Bir yüzme havuzunun sığ ve derin kısımları K ve L olarak adlandırılıyor. Bir dalga üreteciyle K kısmında oluşturulan doğrusal su dalgaları L kısmına geçiyor; dalgaların üstten görünüşü şekildeki gibidir. Mavi düz çizgiler dalga tepelerini, kesikli çizgiler dalga çukurlarını gösteriyor. {if:mode|K kısmında dalgaların yayılma hızı {vK} cm/s|Dalga üretecinin frekansı {f} Hz} ve şekildeki bir karenin kenar uzunluğu {c} cm olduğuna göre dalgaların L kısmındaki hızı kaç cm/s'dir?",
-          "The shallow and deep parts of a swimming pool are called K and L. Straight water waves made in part K by a wave generator pass into part L; the top view is shown. The solid blue lines are crests and the dashed lines are troughs. {if:mode|The waves travel at {vK} cm/s in part K|The generator frequency is {f} Hz} and each grid square has a side of {c} cm. What is the speed of the waves in part L, in cm/s?",
-          "Der flache und der tiefe Teil eines Schwimmbeckens heißen K und L. Mit einem Wellenerzeuger in Teil K erzeugte gerade Wasserwellen laufen in Teil L; die Draufsicht ist abgebildet. Blaue durchgezogene Linien sind Wellenberge, gestrichelte Wellentäler. {if:mode|In Teil K breiten sich die Wellen mit {vK} cm/s aus|Die Frequenz des Erzeugers beträgt {f} Hz}, und ein Kästchen hat die Seitenlänge {c} cm. Wie groß ist die Geschwindigkeit der Wellen in Teil L in cm/s?"),
+          "Açık denizden kıyıya doğru ilerleyen dalgaların yandan görünüşü şekildeki gibidir; deniz tabanı kıyıya yaklaştıkça yükselmektedir. Dalgaların frekansı {f} Hz olduğuna göre ve şekildeki bir karenin kenarı {c} m olduğuna göre kıyıya yakın sığ bölgedeki dalgaların yayılma sürati kaç m/s'dir?",
+          "The side view of waves travelling from the open sea towards the shore is shown; the sea floor rises as it approaches the shore. If the wave frequency is {f} Hz and each grid square has a side of {c} m, what is the speed of the waves in the shallow region near the shore, in m/s?",
+          "Die Seitenansicht von Wellen, die vom offenen Meer zur Küste laufen, ist abgebildet; der Meeresboden steigt zur Küste hin an. Die Wellenfrequenz beträgt {f} Hz und ein Kästchen hat die Seitenlänge {c} m. Wie groß ist die Geschwindigkeit der Wellen im flachen Bereich nahe der Küste in m/s?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 170), cell = 10, x0 = 14, xb = 170, x1 = 326, yw = 56, am = 7, yd = 100, ys = 124;
+          s.add(f.grid(x0, yw - 20, (x1 - x0) / cell, 5, cell));
+          const pts = [];
+          for (let x = x0; x <= x1; x += 2) { const l = x < xb ? v.nK * cell : v.nL * cell, ph = x < xb ? (x - xb) : (x - xb); pts.push([x, yw - am * Math.sin(2 * Math.PI * ph / l + Math.PI / 2)]); }
+          s.add(f.polyline(pts, "plot"));
+          s.add(f.poly([[x0, yd], [xb, yd], [x1, ys], [x1, ys + 14], [x0, ys + 14]], "liq2"), f.poly([[x0, yw + 12], [x1, yw + 12], [x1, ys], [xb, yd], [x0, yd]], "liq"),
+            f.arrow(x0 + 8, 18, x0 + 70, 18, "acc"), f.text(x0 + 78, 18, f.t({ tr: "yayılma yönü", en: "direction of travel", de: "Ausbreitungsrichtung" }), { cls: "mut", a: "start" }),
+            f.text(x0 + 50, yd - 14, f.t({ tr: "açık deniz", en: "open sea", de: "offenes Meer" }), { cls: "mut", halo: true }), f.text(x1 - 40, ys + 6, f.t({ tr: "sığ", en: "shallow", de: "flach" }), { cls: "mut", halo: true }),
+            f.text(x1, 160, f.t({ tr: "1 kare = ", en: "1 square = ", de: "1 Kästchen = " }) + f.$("c") + " m", { cls: "mut", a: "end" }));
+          return s;
+        },
+        steps: {
+          tr: ["Açık denizde ardışık iki tepe arası {nK} kare, sığ bölgede {nL} kare: λ<sub>K</sub> = {nK} · {c} = {=nK*c} m, λ<sub>L</sub> = {nL} · {c} = {=nL*c} m.", "Frekans dalgayı üreten kaynağa bağlıdır ve derinlik değişse de değişmez: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} m/s. (Sığ suda dalga yavaşlar ve dalga boyu kısalır. Sık hata: açık deniz süratini almak.)"],
+          en: ["In open sea two neighbouring crests are {nK} squares apart, in the shallow region {nL}: λ<sub>K</sub> = {nK} · {c} = {=nK*c} m, λ<sub>L</sub> = {nL} · {c} = {=nL*c} m.", "The frequency is set by the source and does not change with depth: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} m/s. (In shallow water the waves slow down and the wavelength shortens. Common mistake: using the open-sea speed.)"],
+          de: ["Im offenen Meer liegen zwei benachbarte Berge {nK} Kästchen auseinander, im flachen Bereich {nL}: λ<sub>K</sub> = {nK} · {c} = {=nK*c} m, λ<sub>L</sub> = {nL} · {c} = {=nL*c} m.", "Die Frequenz gibt die Quelle vor und ändert sich mit der Tiefe nicht: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} m/s. (In flachem Wasser werden die Wellen langsamer, die Wellenlänge kürzer. Häufiger Fehler: die Geschwindigkeit im offenen Meer nehmen.)"],
+        },
       },
-      { // 4: göl / sualtı set
+      { // 4: ses, hava → helyum odası (üstten cepheler), vK verilir
+        vars: {
+          nK: { values: [2, 3, 4] }, nL: "3 * nK", c: { values: [5, 10] }, vK: { values: [340] },
+          vL: "vK * nL / nK", d1: "vK", d2: "vK * nK / nL", d3: "vL / 2", d4: "vL * c / 100",
+        },
+        where: ["nL * c <= 100", ...distinct(["vL", "d1", "d2", "d3", "d4"], 0)],
+        answer: "vL", decimals: 0, unit: "m/s",
+        distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "Bir gölün kıyıya yakın kesiminde, derinliği değişen K ve L bölgeleri bulunuyor. Rüzgârla K bölgesinde oluşan doğrusal su dalgaları L bölgesine ilerliyor; bir insansız hava aracından çekilen dalga görüntüsü şekildeki gibidir. Mavi düz çizgiler dalga tepelerini, kesikli çizgiler dalga çukurlarını gösteriyor. {if:mode|K bölgesinde dalgaların yayılma hızı {vK} cm/s|Dalgaların frekansı {f} Hz} ve şekildeki bir karenin kenarı {c} cm olduğuna göre dalgaların L bölgesindeki hızı kaç cm/s'dir?",
-          "Near the shore of a lake there are regions K and L of different depth. Straight water waves formed by the wind in region K travel into region L; an image taken from a drone is shown. The solid blue lines are crests and the dashed lines are troughs. {if:mode|The waves travel at {vK} cm/s in region K|The wave frequency is {f} Hz} and each grid square has a side of {c} cm. What is the speed of the waves in region L, in cm/s?",
-          "In Ufernähe eines Sees gibt es die Bereiche K und L mit unterschiedlicher Tiefe. Vom Wind im Bereich K erzeugte gerade Wasserwellen laufen in den Bereich L; eine Drohnenaufnahme ist abgebildet. Blaue durchgezogene Linien sind Wellenberge, gestrichelte Wellentäler. {if:mode|Im Bereich K breiten sich die Wellen mit {vK} cm/s aus|Die Wellenfrequenz beträgt {f} Hz}, und ein Kästchen hat die Seitenlänge {c} cm. Wie groß ist die Geschwindigkeit der Wellen im Bereich L in cm/s?"),
+          "Bir fizik kulübü, bir bölmesi havayla, öbür bölmesi helyumla dolu cam bir kutuda sesin yayılmasını inceliyor. Bir üreteç havalı bölmeden helyumlu bölmeye doğru düzlem ses dalgaları gönderiyor; cepheler şekildeki gibidir (çizgiler art arda sıkışma bölgelerini gösterir). Havadaki ses sürati {vK} m/s olduğuna göre helyumdaki ses sürati kaç m/s'dir? (Bir karenin kenarı {c} cm.)",
+          "A physics club studies the propagation of sound in a glass box with one compartment filled with air and the other with helium. A generator sends plane sound waves from the air compartment into the helium compartment; the wavefronts are as shown (lines mark successive compressions). If the speed of sound in air is {vK} m/s, what is the speed of sound in helium, in m/s? (Each square has a side of {c} cm.)",
+          "Ein Physikclub untersucht die Schallausbreitung in einem Glaskasten, dessen eine Kammer mit Luft und dessen andere mit Helium gefüllt ist. Ein Erzeuger sendet ebene Schallwellen aus der Luftkammer in die Heliumkammer; die Wellenfronten sind abgebildet (die Linien markieren aufeinanderfolgende Verdichtungen). Die Schallgeschwindigkeit in Luft beträgt {vK} m/s. Wie groß ist sie in Helium in m/s? (Ein Kästchen hat die Seitenlänge {c} cm.)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 130), cell = 10, x0 = 20, xb = 130, x1 = 320, y0 = 24, H = 60;
+          s.add(f.rect(x0, y0, xb - x0, H, "liq"), f.rect(xb, y0, x1 - xb, H, "liq3"), f.grid(x0, y0, (x1 - x0) / cell, H / cell, cell));
+          for (let x = xb; x >= x0 - 0.01; x -= v.nK * cell) s.add(f.line(x, y0, x, y0 + H, "plot"));
+          for (let x = xb + v.nL * cell; x <= x1 + 0.01; x += v.nL * cell) s.add(f.line(x, y0, x, y0 + H, "plot"));
+          s.add(f.rect(x0, y0, x1 - x0, H, "ln"), f.text((x0 + xb) / 2, y0 + H + 12, f.t({ tr: "hava", en: "air", de: "Luft" }), { cls: "b" }), f.text((xb + x1) / 2, y0 + H + 12, f.t({ tr: "helyum", en: "helium", de: "Helium" }), { cls: "b" }),
+            f.arrow(x0 + 4, 11, x0 + 60, 11, "acc"), f.text(x1, 112, f.t({ tr: "1 kare = ", en: "1 square = ", de: "1 Kästchen = " }) + f.$("c") + " cm", { cls: "mut", a: "end" }));
+          return s;
+        },
+        steps: {
+          tr: ["Cepheler arası uzaklık dalga boyudur: havada {nK} kare, helyumda {nL} kare → λ<sub>L</sub> / λ<sub>K</sub> = {nL} / {nK} = {=nL/nK}.", "Frekans bölme değişince değişmez; υ = λ · f olduğundan sürat dalga boyuyla doğru orantılıdır.", "υ<sub>L</sub> = υ<sub>K</sub> · λ<sub>L</sub> / λ<sub>K</sub> = {vK} · {=nL/nK} = {vL} m/s. (Sık hatalar: oranı ters kullanmak; karenin cm değerini hıza karıştırmak.)"],
+          en: ["The distance between wavefronts is the wavelength: {nK} squares in air, {nL} squares in helium → λ<sub>L</sub> / λ<sub>K</sub> = {nL} / {nK} = {=nL/nK}.", "The frequency does not change between compartments; since υ = λ · f, the speed is proportional to the wavelength.", "υ<sub>L</sub> = υ<sub>K</sub> · λ<sub>L</sub> / λ<sub>K</sub> = {vK} · {=nL/nK} = {vL} m/s. (Common mistakes: inverting the ratio; mixing the square size in cm into the speed.)"],
+          de: ["Der Abstand der Wellenfronten ist die Wellenlänge: {nK} Kästchen in Luft, {nL} in Helium → λ<sub>L</sub> / λ<sub>K</sub> = {nL} / {nK} = {=nL/nK}.", "Die Frequenz ändert sich beim Wechsel der Kammer nicht; wegen υ = λ · f ist die Geschwindigkeit proportional zur Wellenlänge.", "υ<sub>L</sub> = υ<sub>K</sub> · λ<sub>L</sub> / λ<sub>K</sub> = {vK} · {=nL/nK} = {vL} m/s. (Häufige Fehler: das Verhältnis umkehren; die Kästchengröße in cm in die Geschwindigkeit mischen.)"],
+        },
       },
-      { // 5: akvaryum
+      { // 5: sismik P dalgası, kaya → tortul havza, f verilir (km ölçeği)
+        vars: {
+          nK: { values: [4, 5, 6, 8] }, nL: { values: [2, 3, 4, 5] }, c: { values: [0.5, 1, 1.5] }, f: { values: [1, 2, 3, 4] },
+          vK: "nK * c * f", vL: "nL * c * f", d1: "vK", d2: "vL * 2", d3: "nL * f", d4: "vK * nK / nL",
+        },
+        where: ["nK >= 1.5 * nL", "vK >= 3", "vK <= 9", "vL >= 1", isInt("vL", 1), ...distinct(["vL", "d1", "d2", "d3", "d4"], 1)],
+        answer: "vL", decimals: 1, unit: "km/s",
+        distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "Bir büyük akvaryumun tabanına yerleştirilen bir plaka nedeniyle K ve L bölgelerinin su derinliği farklıdır. Bir titreşim çubuğuyla K bölgesinde üretilen doğrusal su dalgaları L bölgesine geçiyor; üstten görünüş şekildeki gibidir. Mavi düz çizgiler dalga tepelerini, kesikli çizgiler dalga çukurlarını gösteriyor. {if:mode|K bölgesinde dalgaların yayılma hızı {vK} cm/s|Çubuğun titreşim frekansı {f} Hz} ve şekildeki bir karenin kenarı {c} cm olduğuna göre dalgaların L bölgesindeki yayılma hızı kaç cm/s'dir?",
-          "Because of a plate placed on the floor of a large aquarium, regions K and L have different water depths. Straight water waves made in region K by a vibrating rod pass into region L; the top view is shown. The solid blue lines are crests and the dashed lines are troughs. {if:mode|The waves travel at {vK} cm/s in region K|The rod vibrates at {f} Hz} and each grid square has a side of {c} cm. What is the speed of the waves in region L, in cm/s?",
-          "Durch eine Platte am Boden eines großen Aquariums haben die Bereiche K und L unterschiedliche Wassertiefen. Mit einem Schwingstab im Bereich K erzeugte gerade Wasserwellen laufen in den Bereich L; die Draufsicht ist abgebildet. Blaue durchgezogene Linien sind Wellenberge, gestrichelte Wellentäler. {if:mode|Im Bereich K breiten sich die Wellen mit {vK} cm/s aus|Der Stab schwingt mit {f} Hz}, und ein Kästchen hat die Seitenlänge {c} cm. Wie groß ist die Geschwindigkeit der Wellen im Bereich L in cm/s?"),
+          "Bir depremin P dalgaları, sert kaya tabakasından üstteki gevşek tortul tabakaya geçerken, yer kesitindeki dalga cepheleri şekildeki gibi görülüyor (çizgiler art arda dalga cepheleridir). Dalganın frekansı {f} Hz ve şekildeki bir karenin kenarı {c} km olduğuna göre dalgaların tortul tabakadaki sürati kaç km/s'dir?",
+          "As P waves of an earthquake pass from a hard rock layer into the soft sediment above it, the wavefronts in the cross-section look as shown (the lines are successive wavefronts). If the wave frequency is {f} Hz and each grid square has a side of {c} km, what is the speed of the waves in the sediment layer, in km/s?",
+          "Wenn P-Wellen eines Erdbebens aus einer harten Gesteinsschicht in die weiche Sedimentschicht darüber übergehen, sehen die Wellenfronten im Querschnitt wie abgebildet aus (die Linien sind aufeinanderfolgende Wellenfronten). Die Wellenfrequenz beträgt {f} Hz und ein Kästchen hat die Seitenlänge {c} km. Wie groß ist die Geschwindigkeit der Wellen in der Sedimentschicht in km/s?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 150), cell = 10, x0 = 20, x1 = 320, yb = 76, y0 = 20, y1 = 128;
+          s.add(f.rect(x0, y0, x1 - x0, yb - y0, "liq2"), f.rect(x0, yb, x1 - x0, y1 - yb, "liq3"), f.grid(x0, y0, (x1 - x0) / cell, (y1 - y0) / cell, cell));
+          for (let y = y1 - 4; y >= yb; y -= v.nK * cell) s.add(f.line(x0, y, x1, y, "plot"));
+          const yl0 = yb - v.nL * cell * 0.5;
+          for (let y = yb - 0.5 * v.nL * cell; y >= y0; y -= v.nL * cell) s.add(f.line(x0, y, x1, y, "plot"));
+          s.add(f.rect(x0, y0, x1 - x0, y1 - y0, "ln"), f.line(x0, yb, x1, yb, "ln thick"),
+            f.text(x0, 142, f.t({ tr: "üst: tortul tabaka, alt: sert kaya", en: "top: sediment, bottom: hard rock", de: "oben: Sediment, unten: hartes Gestein" }), { a: "start", cls: "mut" }),
+            f.arrow(x0 + 14, y1 - 12, x0 + 14, y1 - 52, "acc"), f.text(x1, 142, f.t({ tr: "1 kare = ", en: "1 square = ", de: "1 Kästchen = " }) + f.$("c") + " km", { cls: "mut", a: "end" }));
+          return s;
+        },
+        steps: {
+          tr: ["Ardışık iki cephe arası dalga boyudur. Kayada {nK} kare, tortulda {nL} kare: λ<sub>K</sub> = {nK} · {c} = {=nK*c} km, λ<sub>L</sub> = {nL} · {c} = {=nL*c} km.", "Katman değişince frekans değişmez: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} km/s. (Gevşek tabakada dalga yavaşlar, dalga boyu kısalır. Sık hata: kayadaki süratı almak.)"],
+          en: ["Two successive wavefronts are one wavelength apart. In rock: {nK} squares, in sediment: {nL} squares: λ<sub>K</sub> = {nK} · {c} = {=nK*c} km, λ<sub>L</sub> = {nL} · {c} = {=nL*c} km.", "The frequency does not change at the layer boundary: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} km/s. (In the soft layer the waves slow down and the wavelength shortens. Common mistake: using the speed in the rock.)"],
+          de: ["Zwei aufeinanderfolgende Wellenfronten sind eine Wellenlänge entfernt. Im Gestein: {nK} Kästchen, im Sediment: {nL}: λ<sub>K</sub> = {nK} · {c} = {=nK*c} km, λ<sub>L</sub> = {nL} · {c} = {=nL*c} km.", "Die Frequenz ändert sich an der Schichtgrenze nicht: f = {f} Hz.", "υ<sub>L</sub> = λ<sub>L</sub> · f = {=nL*c} · {f} = {vL} km/s. (In der weichen Schicht werden die Wellen langsamer, die Wellenlänge kürzer. Häufiger Fehler: die Geschwindigkeit im Gestein nehmen.)"],
+        },
       },
     ],
   });

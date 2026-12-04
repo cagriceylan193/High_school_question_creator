@@ -1403,6 +1403,9 @@ const SOLVERS = {
   },
   "fiz10-dalga-su-derinlik-sekil": (s) => {
     // frekans bölgeler arasında korunur; mode 1'de K bölgesindeki hızdan bulunur
+    const k = s.kurgu || 1;
+    if (k === 2 || k === 3 || k === 5) return (s.nL * s.c) * s.f;                    // λ_L = kare sayısı × c; f korunur
+    if (k === 4) return s.vK * (s.nL * s.c) / (s.nK * s.c);                           // f aynı → v ∝ λ
     const lamK = s.nK * s.c, lamL = s.nL * s.c;
     const freq = s.mode === 1 ? s.vK / lamK : s.f;
     return lamL * freq;
