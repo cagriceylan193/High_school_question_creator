@@ -784,60 +784,6 @@
     ],
   });
 
-  // Küresel ayna şekli (asal eksen yatay, ışık soldan gelir). mod "ray": cisim+görüntü; "torch": ampul + yansıyan demet; "scope": uzak cisim, odak düzlemi.
-  function kureselAynaSekli(f, o) {
-    const s = f.svg(340, 250), Ay = 120, mod = o.mod || "ray", convex = !!o.convex, F = o.f;
-    let k, Vx, v = null;
-    if (mod === "ray") {
-      v = 1 / (1 / (convex ? -F : F) - 1 / o.u);
-      const left = Math.max(o.u, convex ? 0 : F * 1.1, v > 0 ? v : 0), right = convex ? Math.max(F, -v) : (v < 0 ? -v : 0);
-      k = Math.min(14, 235 / (left + right * 1.05 + 1)); Vx = 20 + (left + 1) * k + (right ? 0 : 20);
-      if (Vx > 285) Vx = 285;
-    } else if (mod === "torch") { v = o.v; k = 240 / Math.max(o.v, F + o.x, 2 * F) ; Vx = 290; } else { k = 0; Vx = 290; }
-    const Rr = mod === "scope" ? 300 : Math.max(60, 2 * F * (mod === "ray" ? k : (k || 1))), Hh = Math.min(72, Rr * 0.7), sag = Rr - Math.sqrt(Rr * Rr - Hh * Hh);
-    const sg = (y) => Rr - Math.sqrt(Rr * Rr - y * y);
-    const mx = (y) => (convex ? Vx + sg(y) : Vx - sg(y));
-    const arc = convex ? `M${Vx + sag},${Ay - Hh} A${Rr},${Rr} 0 0 0 ${Vx + sag},${Ay + Hh}` : `M${Vx - sag},${Ay - Hh} A${Rr},${Rr} 0 0 1 ${Vx - sag},${Ay + Hh}`;
-    s.add(f.line(8, Ay, 332, Ay, "thin"), f.path(arc, "ln thick"));
-    for (let y = -Hh + 6; y <= Hh - 4; y += 12) { const x = mx(y), d = convex ? -1 : 1; s.add(f.line(x + d * 0.6, Ay + y, x + d * 7, Ay + y + 6, "thin")); }
-    if (mod === "ray") {
-      const ho = o.ho || 16, xo = Vx - o.u * k, m = -v / o.u, xi = Vx - v * k, yi = Ay - m * ho;
-      const tip = [xo, Ay - ho], P1 = [mx(ho), Ay - ho], real = v > 0;
-      s.add(f.arrow(xo, Ay, xo, Ay - ho, "ln", 6), f.text(xo, Ay + 32, f.t({ tr: "cisim", en: "object", de: "Gegenstand" }), { size: 11, cls: "mut", halo: true }));
-      s.add(f.line(tip[0], tip[1], P1[0], P1[1], "dash"));
-      const ext = (A, B, L) => { const dx = A[0] - B[0], dy = A[1] - B[1], n = Math.hypot(dx, dy); return [A[0] + dx / n * L, A[1] + dy / n * L]; };
-      if (real) {
-        s.add(f.line(P1[0], P1[1], xi, yi, "dash"), f.line(tip[0], tip[1], Vx, Ay, "dash"), f.line(Vx, Ay, xi, yi, "dash"));
-        s.add(f.arrow(xi, Ay, xi, yi, "acc", 6), f.text(xi, yi + (yi > Ay ? 12 : -12), f.t({ tr: "görüntü", en: "image", de: "Bild" }), { size: 11, cls: "mut", halo: true }));
-      } else {
-        const I = [xi, yi], e1 = ext(P1, I, 70), e2 = ext([Vx, Ay], I, 70);
-        s.add(f.line(P1[0], P1[1], e1[0], e1[1], "dash"), f.line(tip[0], tip[1], Vx, Ay, "dash"), f.line(Vx, Ay, e2[0], e2[1], "dash"), f.line(P1[0], P1[1], xi, yi, "ghost"), f.line(Vx, Ay, xi, yi, "ghost"));
-        s.add(f.arrow(xi, Ay, xi, yi, "ghost", 6), f.text(xi + 8, yi + (yi < Ay ? -8 : 10), f.t({ tr: "sanal görüntü", en: "virtual image", de: "virtuelles Bild" }), { a: xi > 230 ? "end" : "start", size: 11, cls: "mut", halo: true }));
-      }
-      const xf = convex ? Vx + F * k : Vx - F * k;
-      s.add(f.circle(xf, Ay, 2.5, "dot"), f.text(xf, Ay + 14, "F", { cls: "b", halo: true }));
-      if (!convex) { const xc = Vx - 2 * F * k; if (xc > 10) s.add(f.circle(xc, Ay, 2.5, "dot"), f.text(xc, Ay + 14, "C", { cls: "b", halo: true })); }
-      s.add(f.dimH(xo, Vx, 168, o.uEt || ("u = " + o.uV + (o.unit || " cm")), true));
-      if (!o.vEt) s.add(f.dimH(Math.min(xi, Vx), Math.max(xi, Vx), 200, "v = ?", true)); else s.add(f.text(xi + 8, yi + 22, o.vEt, { a: "start", cls: "b", halo: true }));
-    } else if (mod === "torch") {
-      const xb = Vx - (F + o.x) * k, xv = Vx - v * k, xf = Vx - F * k;
-      s.add(f.circle(xb, Ay, 6, "lamp"), f.text(xb, Ay - 16, f.t({ tr: "ampul", en: "bulb", de: "Lampe" }), { size: 11, cls: "mut", halo: true }), f.circle(xf, Ay, 2.5, "dot"), f.text(xf, Ay + 14, "F", { cls: "b", halo: true }));
-      for (const y of [-40, -22, 22, 40]) { const P = [mx(y), Ay + y]; s.add(f.line(xb + 6, Ay, P[0], P[1], "dash"), f.line(P[0], P[1], xv, Ay, "dash")); }
-      s.add(f.dot(xv, Ay, 3), f.text(Math.max(xv - 6, 6), Ay + 14, f.t({ tr: "toplanma noktası", en: "meeting point", de: "Treffpunkt" }), { a: "start", size: 11, cls: "b", halo: true }));
-      s.add(f.dimH(xf, xb, 168, "x = " + o.xV + " cm", true), f.dimH(xv, Vx, 200, "v = ?", true), f.dimH(xf, Vx, 232, "f = " + F + " cm", true));
-    } else {
-      const xF = Vx - 180, th = 0.16;
-      for (const sg2 of [1, -1]) for (const y of [-50, 50]) {
-        const P = [mx(y), Ay + y], dy = sg2 * th, y0 = P[1] - (P[0] - 14) * dy;
-        s.add(f.line(14, y0, P[0], P[1], "dash"), f.line(P[0], P[1], xF, Ay + sg2 * 180 * th, "dash"));
-      }
-      s.add(f.circle(18, 28, 11, "obj"), f.text(40, 22, f.t({ tr: "Ay", en: "Moon", de: "Mond" }), { a: "start", size: 11, cls: "mut", halo: true }), f.line(xF, Ay - 36, xF, Ay + 36, "dash"), f.rect(xF - 2, Ay - 29, 4, 58, "acc"),
-        f.text(xF - 4, Ay - 50, f.t({ tr: "odak düzlemi", en: "focal plane", de: "Brennebene" }), { size: 11, cls: "mut", halo: true }), f.dimH(xF, Vx, 200, "f = " + o.fV + " cm", true));
-      s.add(f.text(xF - 4, Ay + 50, f.t({ tr: "görüntü: d = ?", en: "image: d = ?", de: "Bild: d = ?" }), { size: 11, cls: "b", halo: true }));
-    }
-    return s;
-  }
-
   add({
     id: "fiz10-cukur-ayna", topic: "optik", grade: 10, level: 2,
     vars: { s: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, f: "pick(s, 20, 20, 20, 10, 10, 10, 12, 12)", u: "pick(s, 30, 60, 40, 15, 30, 12, 36, 24)", v: "pick(s, 60, 30, 40, 30, 15, 60, 18, 24)" },
@@ -847,12 +793,12 @@
       "Odak uzaklığı {f} cm olan bir çukur aynanın önüne, asal eksen üzerinde aynadan {u} cm uzağa bir cisim konuyor. Cismin görüntüsü aynadan kaç cm uzakta oluşur?",
       "An object is placed on the principal axis {u} cm in front of a concave mirror with a focal length of {f} cm. How far from the mirror is the image formed, in cm?",
       "Ein Gegenstand steht auf der optischen Achse {u} cm vor einem Hohlspiegel mit der Brennweite {f} cm. In welchem Abstand vom Spiegel entsteht das Bild, in cm?"),
-    figure: (v, f) => kureselAynaSekli(f, { f: v.f, u: v.u, uV: v.u, ho: 16 }),
+    figure: (v, f) => f.kureselAynaSekli({ f: v.f, u: v.u, uV: v.u, ho: 16 }),
     // Kurgular: küresel aynalar; dişçi aynası (sanal görüntü), tümsek dikiz aynası, fener yansıtıcısı, teleskop.
     scenarios: [
       {}, // 1: çukur aynada gerçek görüntü (ana şablon)
       { // 2: dişçi aynası; odak içindeki diş, büyütme
-        figure: (v, f) => kureselAynaSekli(f, { f: v.f, u: v.u, uV: v.u, ho: 14, vEt: "m = h'/h = ?" }),
+        figure: (v, f) => f.kureselAynaSekli({ f: v.f, u: v.u, uV: v.u, ho: 14, vEt: "m = h'/h = ?" }),
         vars: { i: { values: [1, 2, 3, 4, 5, 6, 7, 8, 9] }, f: "pick(i, 4, 4, 6, 6, 8, 8, 10, 10, 5)", u: "pick(i, 2, 3, 3, 4, 4, 6, 5, 8, 4)", m: "f / (f - u)" },
         where: [],
         answer: "m", decimals: 1, unit: "",
@@ -867,7 +813,7 @@
           ["Der Zahn liegt innerhalb der Brennweite ({u} cm < {f} cm); das Bild ist virtuell, aufrecht und vergrößert, die Bildweite negativ.", "1/f = 1/g + 1/b ⇒ 1/b = 1/{f} − 1/{u} ⇒ b = {u} · {f} / ({u} − {f}) = {=u*f/(u-f):2} cm (minus: hinter dem Spiegel).", "Vergrößerung: |b| / g = {=u*f/(f-u):2} / {u} = {m:1}. (Kurz: m = f / (f − g).)"]),
       },
       { // 3: tümsek dikiz aynası
-        figure: (v, f) => kureselAynaSekli(f, { f: v.f, u: v.u, uV: v.u, convex: true, ho: 24, unit: " m" }),
+        figure: (v, f) => f.kureselAynaSekli({ f: v.f, u: v.u, uV: v.u, convex: true, ho: 24, unit: " m" }),
         vars: { i: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, f: "pick(i, 2, 2, 3, 3, 4, 4, 6, 6)", u: "pick(i, 6, 8, 6, 12, 12, 16, 12, 18)", v: "u * f / (u + f)" },
         where: [],
         answer: "v", decimals: 1, unit: "m",
@@ -882,7 +828,7 @@
           ["Beim Wölbspiegel ist der Brennpunkt virtuell: f = −{f} m.", "1/b = 1/f − 1/g = −1/{f} − 1/{u} = −({u} + {f}) / ({f} · {u}).", "b = −{f} · {u} / {=u+f} = −{v:1} m; das Minuszeichen heißt: Bild hinter dem Spiegel (virtuell). Antwort: {v:1} m."]),
       },
       { // 4: fener yansıtıcısı; ampul odaktan geri çekiliyor
-        figure: (v, f) => kureselAynaSekli(f, { mod: "torch", f: v.f, x: v.x, xV: v.x, v: v.v }),
+        figure: (v, f) => f.kureselAynaSekli({ mod: "torch", f: v.f, x: v.x, xV: v.x, v: v.v }),
         vars: { i: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, f: "pick(i, 10, 12, 15, 20, 10, 12, 8, 20)", x: "pick(i, 2, 3, 5, 5, 5, 4, 2, 4)", R: "2 * f", v: "(f + x) * f / x" },
         where: [],
         answer: "v", decimals: 0, unit: "cm",
@@ -897,7 +843,7 @@
           ["Die Brennweite ist der halbe Krümmungsradius: f = {R} / 2 = {f} cm.", "Neuer Lampenabstand: g = {f} + {x} = {=f+x} cm (außerhalb des Brennpunkts, reelles Bild).", "1/b = 1/{f} − 1/{=f+x} ⇒ b = {=f+x} · {f} / {x} = {v} cm."]),
       },
       { // 5: aynalı teleskopta Ay'ın görüntüsü
-        figure: (v, f) => kureselAynaSekli(f, { mod: "scope", f: v.f, fV: v.f }),
+        figure: (v, f) => f.kureselAynaSekli({ mod: "scope", f: v.f, fV: v.f }),
         vars: { f: { values: [55, 110, 165, 220, 275, 330, 440] }, d: "f / 110" },
         where: [],
         answer: "d", decimals: 1, unit: "cm",

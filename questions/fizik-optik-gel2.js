@@ -416,10 +416,12 @@
       "A small object standing perpendicular to the principal axis is placed on the principal axis of a thin converging lens of focal length {f} cm, {u} cm from the lens.",
       "Ein kleiner Gegenstand wird senkrecht zur optischen Achse auf die optische Achse einer dünnen Sammellinse mit der Brennweite {f} cm gestellt, {u} cm von der Linse entfernt.",
     ),
+    figure: (v, f) => f.mercekSekli({ f: v.f, u: v.u, bos: true, nesne: f.t({ tr: "cisim", en: "object", de: "Gegenstand" }), fEt: "f = " + v.f + " cm", du: "d₀ = " + f.n(v.u) + " cm" }),
     // Kurgular: görüntü özellikleri; çukur ayna, kalın kenarlı mercek, projeksiyon cihazı, uzağı göremeyen göz ve gözlük.
     scenarios: [
       {}, // 1: ince kenarlı mercek ve yarısı kapatılan mercek (ana şablon)
       { // 2: çukur ayna; cisim aynaya yaklaştırılıyor
+        figure: (v, f) => f.kureselAynaSekli({ f: v.f, u: v.u, uV: f.n(v.u), bos: true, fEt: "f = " + v.f + " cm", ho: 16 }),
         vars: {
           f: { values: [10, 12, 15, 20, 24, 30] },
           mu: { values: [0.4, 0.5, 0.6, 0.75, 1.25, 1.5, 1.75, 2.5, 3, 4] },
@@ -443,6 +445,7 @@
           ["Spiegelgleichung: 1/f = 1/g + 1/b → b = {u} · {f} / ({u} − {f}) = {=u*f/(u-f):1} cm. {if:u > f|b &gt; 0: Das Bild liegt vor dem Spiegel, reell und umgekehrt.|b &lt; 0: Das Bild liegt hinter dem Spiegel, virtuell und aufrecht.} Aussage I ist {if:if(s1, u > f, u < f)|richtig|falsch}.", "Vergrößerung |b / g| = {=abs(f/(u-f)):2}. {if:u < 2 * f|Der Gegenstand ist näher als 2f = {=2*f} cm: Das Bild ist größer.|Der Gegenstand ist weiter als 2f = {=2*f} cm: Das Bild ist kleiner.} Aussage II ist {if:if(s2, u < 2 * f, u > 2 * f)|richtig|falsch}.", "Die Vergrößerung ist f / Δ (Δ: Abstand zwischen Gegenstand und Brennpunkt). {if:u > f|Der Gegenstand liegt außerhalb des Brennpunkts; rückt er näher an den Spiegel, kommt er F näher, Δ wird kleiner, das Bild größer.|Der Gegenstand liegt innerhalb des Brennpunkts; rückt er näher, wird Δ größer und das Bild kleiner.} Aussage III ist {if:if(s3, u > f, u < f)|richtig|falsch}."]),
       },
       { // 3: kalın kenarlı (ıraksak) mercek
+        figure: (v, f) => f.mercekSekli({ f: -v.f, u: v.u, bos: true, nesne: f.t({ tr: "cisim", en: "object", de: "Gegenstand" }), fEt: "|f| = " + v.f + " cm", du: "d₀ = " + v.u + " cm" }),
         vars: {
           f: { values: [10, 12, 15, 20, 24, 30] }, u: { values: [5, 6, 10, 12, 15, 20, 24, 30, 36, 40, 60] },
           v: "u * f / (u + f)", w: "u * f / abs(u - f)",
@@ -465,6 +468,7 @@
           ["Bei einer Zerstreuungslinse laufen die gebrochenen Strahlen auseinander; ihre Verlängerungen schneiden sich auf der Gegenstandsseite. Wo auch immer der Gegenstand steht, das Bild ist virtuell und aufrecht → Aussage I ist {if:s1|richtig|falsch}.", "Das Bild ist immer kleiner; Vergrößerung f / (g + f) = {f} / {=u+f} = {=f/(u+f):2} &lt; 1 → Aussage II ist {if:s2|richtig|falsch}.", "1/f = 1/g + 1/b mit f = −{f} cm: 1/b = −1/{f} − 1/{u} → |b| = {u} · {f} / ({u} + {f}) = {v:1} cm. In der Aussage steht {=if(s3, v, w):1} cm → Aussage III ist {if:s3|richtig|falsch}."]),
       },
       { // 4: projeksiyon cihazı; slayt ve perde
+        figure: (v, f) => f.mercekSekli({ f: v.f, u: v.u, bos: true, nesne: f.t({ tr: "slayt", en: "slide", de: "Dia" }), fEt: "f = " + v.f + " cm", du: "d₀ = " + f.n(v.u) + " cm" }),
         vars: {
           f: { values: [10, 12, 15, 20] }, mu: { values: [1.1, 1.2, 1.25, 1.4, 1.5, 1.6, 1.75, 1.8] },
           u: "f * mu", v: "u * f / (u - f)", m: "f / (u - f)",
@@ -487,6 +491,14 @@
           ["Das Bild auf dem Schirm ist reell; ein reelles Bild einer Sammellinse ist umgekehrt → Aussage I ist {if:s1|richtig|falsch}. (Deshalb werden Dias kopfüber eingelegt.)", "b = {u} · {f} / ({u} − {f}) = {v:1} cm; Vergrößerung b / g = {f} / ({u} − {f}) = {m:2}. In der Aussage steht {=if(s2, m, 1 / m):2} → Aussage II ist {if:s2|richtig|falsch}.", "1/g = 1/f − 1/b: Wird b größer, sinkt 1/b, 1/g steigt, also wird g kleiner. Das Dia muss näher an die Linse → Aussage III ist {if:s3|richtig|falsch}."]),
       },
       { // 5: uzağı net göremeyen göz ve gözlük
+        figure: (v, f) => {
+          const s = f.svg(340, 190), cx = 235, cy = 95;
+          s.add(f.line(8, cy, 332, cy, "thin"), f.path(`M${cx - 62} ${cy} A 62 48 0 0 1 ${cx + 62} ${cy} A 62 48 0 0 1 ${cx - 62} ${cy}`, "ln"), f.path(`M${cx - 46} ${cy - 14} Q ${cx - 38} ${cy} ${cx - 46} ${cy + 14}`, "ln thick"),
+            f.path(`M${cx + 50} ${cy - 30} Q ${cx + 60} ${cy} ${cx + 50} ${cy + 30}`, "acc"), f.line(130, cy - 40, 130, cy + 40, "ln thick"), f.text(130, cy + 56, f.t({ tr: "gözlük camı", en: "spectacle lens", de: "Brillenglas" }), { size: 11, cls: "mut", halo: true }),
+            f.text(cx + 40, cy + 62, f.t({ tr: "retina", en: "retina", de: "Netzhaut" }), { size: 11, cls: "mut", halo: true }), f.text(cx - 46, cy - 62, f.t({ tr: "göz", en: "eye", de: "Auge" }), { size: 11, cls: "mut", halo: true }), f.arrow(20, cy, 20, cy - 26, "ln", 6),
+            f.dimH(20, cx - 46, 168, f.t({ tr: "net görülen en uzak nokta: d = ", en: "farthest sharp point: d = ", de: "fernster scharfer Punkt: d = " }) + f.n(v.d) + " m", true));
+          return s;
+        },
         vars: {
           d: { values: [0.5, 0.8, 1, 1.25, 2, 2.5] },
           s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
@@ -536,14 +548,13 @@
       "Die Tische K, L und M in einer Bibliothek werden jeweils von einer punktförmigen Lampe darüber beleuchtet. Die Tabelle gibt für jede Lampe die Lichtstärke I, den Abstand d zwischen Lampe und Lesepunkt auf dem Tisch und den Winkel θ zwischen den Lichtstrahlen und der Normalen der Tischfläche an. Wie verhalten sich die Beleuchtungsstärken E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> an den Lesepunkten? (cos 37° = 0,8; cos 53° = 0,6; cos 60° = 0,5; jeder Tisch wird nur von seiner eigenen Lampe beleuchtet.)",
     ),
     figure: (v, f) => {
-      const s = f.svg(310, 120);
-      const head = f.t({ tr: "Masa", en: "Table", de: "Tisch" });
-      s.add(f.table(10, 8, [100, 62, 62, 62], 26, [
-        [head, "K", "L", "M"],
-        ["I (cd)", f.$("IK"), f.$("IL"), f.$("IM")],
-        ["d (m)", f.$("dK"), f.$("dL"), f.$("dM")],
-        ["θ", f.$("aK") + "°", f.$("aL") + "°", f.$("aM") + "°"],
-      ]));
+      const s = f.svg(330, 170), sc = 22, yt = 118;
+      [["K", 70, v.IK, v.dK, v.aK], ["L", 175, v.IL, v.dL, v.aL], ["M", 280, v.IM, v.dM, v.aM]].forEach(([lb, cx, I, d, a]) => {
+        const L = d * sc, r = (a * Math.PI) / 180, lx = cx - L * Math.sin(r), ly = yt - L * Math.cos(r);
+        s.add(f.rect(cx - 44, yt, 88, 6, "obj"), f.line(cx - 38, yt + 6, cx - 38, 142), f.line(cx + 38, yt + 6, cx + 38, 142), f.dashed(cx, yt, cx, yt - 74), f.dashed(lx, ly + 6, cx, yt), f.circle(lx, ly, 6, "lamp"), f.dot(cx, yt, 2.5),
+          f.text(Math.max(lx, 26), ly - 14, I + " cd", { size: 11, halo: true }), f.text(cx, yt + 22, "d = " + f.n(d) + " m", { size: 10, cls: "mut", halo: true }),
+          f.text(cx, yt + 34, "θ = " + a + "°", { size: 10, cls: "mut", halo: true }), f.text(cx, 164, lb, { cls: "b" }));
+      });
       return s;
     },
     // Kurgular: aydınlanma sıralaması; yandan aydınlatan sarkıt lambalar, sahne projektörleri, eğik güneş panelleri, fotometreyle ışık şiddeti karşılaştırması.
@@ -568,13 +579,14 @@
           "In a workshop, a point lamp hangs from the ceiling above each of the benches K, L and M. The table gives each lamp's luminous intensity I, its height h above the bench surface and the horizontal distance x of the work point on the bench from the point directly below the lamp. How are the illuminances E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> at the work points related? (Each bench is lit only by its own lamp.)",
           "In einer Werkstatt hängt über jeder der Werkbänke K, L und M eine punktförmige Lampe von der Decke. Die Tabelle gibt die Lichtstärke I jeder Lampe, ihre Höhe h über der Werkbank und den waagerechten Abstand x des Arbeitspunkts vom Punkt direkt unter der Lampe an. Wie verhalten sich die Beleuchtungsstärken E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> an den Arbeitspunkten? (Jede Werkbank wird nur von ihrer eigenen Lampe beleuchtet.)"),
         figure: (v, f) => {
-          const s = f.svg(310, 120);
-          s.add(f.table(10, 8, [100, 62, 62, 62], 26, [
-            [f.t({ tr: "Tezgâh", en: "Bench", de: "Werkbank" }), "K", "L", "M"],
-            ["I (cd)", f.$("IK"), f.$("IL"), f.$("IM")],
-            ["h (m)", f.$("hK"), f.$("hL"), f.$("hM")],
-            ["x (m)", f.$("xK"), f.$("xL"), f.$("xM")],
-          ]));
+          const s = f.svg(360, 190), sc = 30, yt = 132;
+          [["K", 80, v.IK, v.hK, v.xK], ["L", 195, v.IL, v.hL, v.xL], ["M", 305, v.IM, v.hM, v.xM]].forEach(([lb, cx, I, h, x]) => {
+            const lx = cx - x * sc, ly = yt - h * sc;
+            s.add(f.rect(cx - 36, yt, 72, 8, "obj"), f.line(lx, 6, lx, ly - 6, "thin"), f.dashed(lx, ly + 6, cx, yt), f.circle(lx, ly, 6, "lamp"), f.dot(cx, yt, 2.5),
+              f.text(Math.max(lx, 24), ly - 14, I + " cd", { size: 11, halo: true }), f.dimV(cx + 22, ly, yt, f.n(h) + " m", false));
+            if (x > 0) s.add(f.dimH(lx, cx, yt + 22, "x = " + f.n(x) + " m", true));
+            s.add(f.text(cx, yt + 52, lb, { cls: "b" }));
+          });
           return s;
         },
         steps: T(
@@ -629,12 +641,14 @@
           "Solar panels K, L and M stand on a roof at different tilts. The table gives each panel's surface area A and the angle θ between the sun's rays and the normal to the panel surface. The intensity of sunlight is the same for every panel. How are the light powers P<sub>K</sub>, P<sub>L</sub> and P<sub>M</sub> received by the panels related? (cos 37° = 0.8; cos 53° = 0.6; cos 60° = 0.5)",
           "Auf einem Dach stehen die Solarmodule K, L und M mit unterschiedlicher Neigung. Die Tabelle gibt die Fläche A jedes Moduls und den Winkel θ zwischen den Sonnenstrahlen und der Flächennormalen an. Die Intensität des Sonnenlichts ist für alle Module gleich. Wie verhalten sich die empfangenen Lichtleistungen P<sub>K</sub>, P<sub>L</sub> und P<sub>M</sub>? (cos 37° = 0,8; cos 53° = 0,6; cos 60° = 0,5)"),
         figure: (v, f) => {
-          const s = f.svg(310, 95);
-          s.add(f.table(10, 8, [100, 62, 62, 62], 26, [
-            ["Panel", "K", "L", "M"],
-            ["A (m²)", f.$("AK"), f.$("AL"), f.$("AM")],
-            ["θ", f.$("aK") + "°", f.$("aL") + "°", f.$("aM") + "°"],
-          ]));
+          const s = f.svg(330, 175);
+          [["K", 60, v.AK, v.aK], ["L", 165, v.AL, v.aL], ["M", 270, v.AM, v.aM]].forEach(([lb, cx, A, a]) => {
+            const r = (a * Math.PI) / 180, len = 30 * A, yc = 104, nx = -Math.sin(r), ny = -Math.cos(r);
+            for (const dx of [-22, 0, 22]) s.add(f.arrow(cx + dx, 22, cx + dx, 62, "acc", 7));
+            s.add(f.line(cx - len / 2 * Math.cos(r), yc + len / 2 * Math.sin(r), cx + len / 2 * Math.cos(r), yc - len / 2 * Math.sin(r), "ln thick"), f.dashed(cx, yc, cx + 46 * nx, yc + 46 * ny),
+              f.text(cx, yc + 26, "A = " + f.n(A) + " m²", { size: 11, halo: true }), f.text(cx, yc + 40, "θ = " + a + "°", { size: 11, cls: "mut", halo: true }), f.text(cx, 164, lb, { cls: "b" }));
+          });
+          s.add(f.text(8, 10, f.t({ tr: "Güneş ışınları", en: "sunlight", de: "Sonnenlicht" }), { a: "start", size: 11, cls: "mut", halo: true }));
           return s;
         },
         steps: T(
@@ -658,12 +672,13 @@
           "In a photometer experiment the lamps K, L and M are compared one after another with a reference lamp of constant intensity. Each time, a screen between the two lamps is moved until both faces are equally lit. The table gives, at balance, the distance d of the screen from the lamp under test and its distance r from the reference lamp. How are the luminous intensities I<sub>K</sub>, I<sub>L</sub> and I<sub>M</sub> related?",
           "Bei einem Photometerversuch werden die Lampen K, L und M nacheinander mit einer Referenzlampe konstanter Lichtstärke verglichen. Jedes Mal wird ein Schirm zwischen beiden Lampen verschoben, bis beide Seiten gleich hell sind. Die Tabelle gibt beim Abgleich den Abstand d des Schirms von der untersuchten Lampe und den Abstand r von der Referenzlampe an. Wie verhalten sich die Lichtstärken I<sub>K</sub>, I<sub>L</sub> und I<sub>M</sub>?"),
         figure: (v, f) => {
-          const s = f.svg(310, 95);
-          s.add(f.table(10, 8, [100, 62, 62, 62], 26, [
-            [f.t({ tr: "Lamba", en: "Lamp", de: "Lampe" }), "K", "L", "M"],
-            ["d (cm)", f.$("dK"), f.$("dL"), f.$("dM")],
-            ["r (cm)", f.$("rK"), f.$("rL"), f.$("rM")],
-          ]));
+          const s = f.svg(340, 190), sc = 250 / Math.max(v.dK + v.rK, v.dL + v.rL, v.dM + v.rM);
+          [["K", 40, v.dK, v.rK], ["L", 98, v.dL, v.rL], ["M", 156, v.dM, v.rM]].forEach(([lb, y, d, r]) => {
+            const x0 = 40, xs = x0 + r * sc, x1 = xs + d * sc;
+            s.add(f.text(10, y, lb, { cls: "b" }), f.line(x0 - 6, y + 12, x1 + 6, y + 12, "thin"), f.circle(x0, y, 6, "obj"), f.circle(x1, y, 6, "lamp"), f.line(xs, y - 14, xs, y + 14, "screen"),
+              f.text((x0 + xs) / 2, y - 12, "r = " + r, { size: 10, cls: "mut", halo: true }), f.text((xs + x1) / 2, y - 12, "d = " + d, { size: 10, cls: "mut", halo: true }));
+          });
+          s.add(f.text(8, 184, f.t({ tr: "sol: referans lamba; sağ: incelenen lamba (cm)", en: "left: reference lamp; right: lamp under test (cm)", de: "links: Referenzlampe; rechts: geprüfte Lampe (cm)" }), { a: "start", size: 10, cls: "mut", halo: true }));
           return s;
         },
         steps: T(
