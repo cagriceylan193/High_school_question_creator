@@ -513,4 +513,10 @@ QB.curriculum({
   "fiz10-dalga-uc-periyodik-hareket-frekans-siralama": 10, // FİZ.10.4.1
   "fiz10-dalga-deprem-kavram-eslestirme-yargi": 10,    // FİZ.10.4.6
   "fiz10-enerji-donusum-cihaz-surec-yargi": 10,        // FİZ.10.2.3
+  "fiz10-kuvvet-etki-tepki-cifti-yargi": 11,           // FİZ.11.1.4
+  "fiz9-kuvvet-eylemsizlik-arac-ici-yargi": 11,        // FİZ.11.1.4
+  "fiz9-kuvvet-ivme-kuvvet-grafik-kutle-siralama": 11, // FİZ.11.1.4
+  "fiz10-manyetizma-uc-miknatis-kutup-yargi": 11,      // FİZ.11.2.4
+  "fiz10-manyetizma-bobin-kutup-pusula-yargi": 11,     // FİZ.11.2.6
+  "fiz10-manyetizma-pusula-sapma-cografi-yon": 0,      // manyetik sapma Maarif programında yok (TYT)
 });

@@ -272,6 +272,8 @@ Parti 2 (10. sınıf hareket): `fizik-hareket-ivme10.js` (Maarif 10.1.1–10.1.3
 
 Parti 2 (10. sınıf, 5 kurgulu): `fizik-elektrik-gel10.js` (Maarif 10.3.1, 10.3.3, 10.3.5: seri/paralel pil ve lambalı üç devrede pil ömrü sıralaması — tablolu, devre benzetmeleri, ısıtıcı telinde ölçer okumaları — yazılı, tablolu), `fizik-dalga-gel10.js` (Maarif 10.4.1, 10.4.3, 10.4.6: mekanik/elektromanyetik ve enine/boyuna sınıflama, farklı biçimde verilen periyodik hareketlerin frekans sıralaması — tablolu, deprem kavramları eşleştirme), `fizik-enerji-donusum10.js` (Maarif 10.2.3: cihaz ve süreçlerde temel enerji dönüşümü).
 
+Parti 2 (TYT, 5 kurgulu): `fizik-kuvvet-tyt-gel.js` (Maarif 11.1.4: etki-tepki çiftini tanıma, araç içinde eylemsizlik — yargı, a–F / F–a grafiğinden kütle sıralaması — grafikli), `fizik-manyetizma-tyt-gel.js` (Maarif 11.2.4, 11.2.6: üç mıknatısta itme/çekmeden kutup bulma, akım makarasında uç kutupları ve pusulalar — şekilli yargı, manyetik sapma ile pusula ↔ coğrafi yön — şekilli).
+
 ```js
 QB.add({
   id: "fiz-yol-01",            // benzersiz ad (her soruda farklı olmalı)

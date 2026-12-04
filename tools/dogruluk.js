@@ -1968,6 +1968,89 @@ const SOLVERS = {
       return [1, 2, 3].map((j) => C[s["c" + j]] === K[s["e" + j] - 1]);
     },
   },
+  // --- Muzaffer-C parti 2: fizik-kuvvet-tyt-gel.js, fizik-manyetizma-tyt-gel.js ---
+  "fiz10-kuvvet-etki-tepki-cifti-yargi": {
+    statements: (s) => {
+      // Her ikili: [kuvvet 1'in etki ettiği cisim, uygulayan, tür, kuvvet 2'nin etki ettiği cisim, uygulayan, tür]
+      const D = {
+        1: [["kitap", "dunya", "G", "dunya", "kitap", "G"], ["kitap", "dunya", "G", "kitap", "masa", "N"], ["masa", "kitap", "N", "kitap", "masa", "N"], ["zemin", "masa", "N", "masa", "zemin", "N"], ["kitap", "masa", "N", "masa", "zemin", "N"], ["kitap", "dunya", "G", "masa", "dunya", "G"]],
+        2: [["avize", "ip", "T", "ip", "avize", "T"], ["avize", "dunya", "G", "avize", "ip", "T"], ["ip", "tavan", "T", "tavan", "ip", "T"], ["avize", "dunya", "G", "dunya", "avize", "G"], ["avize", "ip", "T", "ip", "tavan", "T"], ["avize", "dunya", "G", "ip", "tavan", "T"]],
+        3: [["su", "kurek", "F", "kurek", "su", "F"], ["kayik", "dunya", "G", "kayik", "su", "B"], ["su", "kayik", "B", "kayik", "su", "B"], ["oturak", "kurekci", "N", "kurekci", "oturak", "N"], ["kurekci", "dunya", "G", "kurekci", "oturak", "N"], ["kurek", "su", "F", "kayik", "su", "B"]],
+        4: [["gaz", "roket", "F", "roket", "gaz", "F"], ["roket", "dunya", "G", "dunya", "roket", "G"], ["roket", "dunya", "G", "roket", "gaz", "F"], ["roket", "rampa", "N", "roket", "dunya", "G"], ["rampa", "roket", "N", "roket", "rampa", "N"], ["roket", "gaz", "F", "roket", "rampa", "N"]],
+        5: [["B", "A", "F", "A", "B", "F"], ["A", "dunya", "G", "A", "buz", "N"], ["buz", "B", "N", "B", "buz", "N"], ["B", "A", "F", "B", "buz", "f"], ["A", "dunya", "G", "dunya", "A", "G"], ["B", "A", "F", "buz", "B", "N"]],
+      }[s.kurgu || 1];
+      const pair = ([o1, b1, t1, o2, b2, t2]) => o1 === b2 && b1 === o2 && t1 === t2 && o1 !== o2;
+      return [1, 2, 3].map((j) => (s["c" + j] === 1) === pair(D[s["e" + j] - 1]));
+    },
+  },
+  "fiz9-kuvvet-eylemsizlik-arac-ici-yargi": {
+    statements: (s) => {
+      // Hareketler: [hız yönü (+1 ileri, −1 geri), değişim]; ivme vektörü (x: aracın önü, y: sol)
+      const MOT = [[1, "hiz"], [1, "yav"], [1, "sol"], [1, "sag"], [1, "sabit"], [-1, "yav"]];
+      const lean = ([v, k]) => {
+        const a = { hiz: [v, 0], yav: [-v, 0], sol: [0, 1], sag: [0, -1], sabit: [0, 0] }[k];
+        const L = [-a[0], -a[1]]; // araca göre serbest cismin hareketi ivmenin tersi
+        if (L[0] > 0) return 1; if (L[0] < 0) return 2; if (L[1] > 0) return 3; if (L[1] < 0) return 4; return 5;
+      };
+      return [1, 2, 3].map((j) => s["c" + j] === lean(MOT[s["e" + j] - 1]));
+    },
+  },
+  "fiz9-kuvvet-ivme-kuvvet-grafik-kutle-siralama": {
+    // Orijinden geçen doğrunun iki noktasından (0,0) ve (F, a) eğim: a = F / m → m = ΔF / Δa
+    order: (s) => { const m = (F, a) => (F - 0) / (a - 0); return { K: m(s.FK, s.aK), L: m(s.FL, s.aL), M: m(s.FM, s.aM) }; },
+  },
+  "fiz10-manyetizma-uc-miknatis-kutup-yargi": {
+    statements: (s) => {
+      // 8 yönelimi tara; verilen kutup ve iki itme/çekme gözlemiyle tutarlı olanı bul (1 = N, 0 = S)
+      const sols = [];
+      for (let k = 0; k < 8; k++) {
+        const o = [k & 1, (k >> 1) & 1, (k >> 2) & 1];
+        const P = [o[0], 1 - o[0], o[1], 1 - o[1], o[2], 1 - o[2]];
+        const given = s.kn === 1 ? s.oK : 1 - s.oK;
+        const rep = (a, b) => (P[a - 1] === P[b - 1] ? 1 : 0);
+        if (P[s.kn - 1] === given && rep(2, 3) === s.r1 && rep(4, 5) === s.r2) sols.push(P);
+      }
+      if (sols.length !== 1) throw new Error("kutup ataması tek değil");
+      const P = sols[0];
+      return [P[s.a1 - 1] === s.n1, P[s.a2 - 1] === s.n2, (P[s.x3 - 1] === P[s.y3 - 1]) === (s.i3 === 1)];
+    },
+  },
+  "fiz10-manyetizma-bobin-kutup-pusula-yargi": {
+    statements: (s) => {
+      // Halka akımı: ön (z > 0) telde akım +y (u = 1) ya da −y. m = ½ Σ r × dl; dışarıda dipol alanı B ∝ 3(m·r̂)r̂ − m.
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const dir = s.u === 1 ? 1 : -1, N = 72;
+      let m = [0, 0, 0];
+      for (let i = 0; i < N; i++) {
+        const t = (2 * Math.PI * i) / N, dt = (2 * Math.PI) / N;
+        const r = [0, Math.sin(t), Math.cos(t)];             // t = 0: ön nokta (z = 1)
+        const dl = [0, dir * Math.cos(t) * dt, -dir * Math.sin(t) * dt]; // t = 0'da dl = +y·dir
+        const c = cross(r, dl); m = m.map((x, k) => x + c[k] / 2);
+      }
+      const B = (p) => { const rr = Math.hypot(...p), u = p.map((x) => x / rr), d = m[0] * u[0] + m[1] * u[1] + m[2] * u[2]; return u.map((x, k) => (3 * d * x - m[k]) / rr ** 3); };
+      const right = (p) => (B(p)[0] > 0 ? 1 : 0);
+      const Xnorth = m[0] < 0 ? 1 : 0;                       // alan sol uçtan çıkıyorsa X = N
+      const s1 = (s.x1 === 1 ? Xnorth : 1 - Xnorth) === s.n1;
+      const s2 = right(s.q2 === 1 ? [-4, 0, 0] : [4, 0, 0]) === s.d2;
+      const s3 = s.t3 === 1 ? right([0, 3, 0]) === s.d3 : (1 - Xnorth) === s.d3;
+      return [s1, s2, s3];
+    },
+  },
+  "fiz10-manyetizma-pusula-sapma-cografi-yon": (s) => {
+    // Coğrafi çerçevede birim vektörler (x: doğu, y: kuzey); açı kuzeyden saat yönünde
+    const sgn = s.w === 1 ? 1 : -1, rad = Math.PI / 180;
+    const vec = (a) => [Math.sin(a * rad), Math.cos(a * rad)];
+    const bearing = (v) => ((Math.atan2(v[0], v[1]) / rad) % 360 + 360) % 360;
+    const mN = vec(sgn * s.dd);
+    if (s.q === 1) {
+      // manyetik kuzeyi al° saat yönünde döndür
+      const c = Math.cos(-s.al * rad), si = Math.sin(-s.al * rad);
+      return Math.round(bearing([c * mN[0] - si * mN[1], si * mN[0] + c * mN[1]]) * 1e6) / 1e6;
+    }
+    const t = vec(s.al); // hedef; manyetik kuzeyden saat yönündeki açı
+    const ang = Math.atan2(mN[1] * t[0] - mN[0] * t[1], mN[0] * t[0] + mN[1] * t[1]) / rad;
+    return Math.round((((ang % 360) + 360) % 360) * 1e6) / 1e6;
+  },
 };
 
 function run(QB, opts = {}) {
