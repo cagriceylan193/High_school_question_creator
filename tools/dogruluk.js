@@ -265,8 +265,22 @@ const SOLVERS = {
   "fiz-madde-yogunluk": (s) => s.m / s.V,
   "fiz-madde-karisim-hacim": (s) => (s.d1 * s.V1 + s.d2 * s.V2) / (s.V1 + s.V2),
   "fiz-madde-karisim-kutle": (s) => 2 / (1 / s.d1 + 1 / s.d2),
-  "fiz-basinc-kati": (s) => s.F / s.A,
-  "fiz-basinc-sivi": (s) => (s.h * 1000 * G) / 1000,
+  "fiz-basinc-kati": (s) => {
+    const k = s.kurgu || 1, g = 10;
+    if (k === 2) return (s.m * g) / (4 * (s.a / 100) ** 2) / 1000;                       // 4 ayak, kenar a cm → m
+    if (k === 3) return (s.F * 1000) / (s.Pm * 1000);                                    // A = F / P (SI)
+    if (k === 4) return (s.m * g) / (s.a * 1e-4) / 1000;
+    if (k === 5) { const G = 1000, P1 = G / (s.A1 * 1e-4), P2 = (G * s.q / 4) / (s.A2 * 1e-4); return P2 / P1; }
+    return s.F / s.A;
+  },
+  "fiz-basinc-sivi": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return (s.P * 1000) / (G * s.h);                                          // ρ = P / (g h)
+    if (k === 3) return ((s.Pt - 100) * 1000) / (1000 * G);                                // toplam − atmosfer
+    if (k === 4) return (s.r1 * G * s.h1 + 1000 * G * s.h2) / 1000;                        // iki tabaka
+    if (k === 5) { const Pw = 1000 * G * (s.hs / 100); return Pw / (s.rY * G) * 100; }     // basınç eşitliği, cm
+    return (s.h * 1000 * G) / 1000;
+  },
   "fiz-basinc-u-borusu": (s) => {
     const k = s.kurgu || 1, g = 10, rw = 1000, p0 = 101325;
     if (k === 2) { const dP = 13600 * g * (s.D / 100); return dP / (rw * g) * 100; }                         // cıva yüksekliği farkı basıncı = su sütunu basıncı (SI, cm'ye çevir)

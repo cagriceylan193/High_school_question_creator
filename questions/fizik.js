@@ -950,17 +950,65 @@ QB.add({
   },
   scenarios: [
     {}, // 1: kutu
-    { // 2: heykel kaidesi
-      text: { tr: "Ağırlığı {F} N olan bir heykel, müzede {A} m²'lik taban yüzeyiyle sergi kaidesine oturuyor. Heykelin kaideye uyguladığı basınç kaç Pa'dır?", en: "A statue weighing {F} N stands in a museum on a pedestal with a base area of {A} m². What pressure does it exert on the pedestal in pascals?", de: "Eine Statue mit der Gewichtskraft {F} N steht in einem Museum mit einer Grundfläche von {A} m² auf einem Sockel. Welchen Druck übt sie in Pascal auf den Sockel aus?" },
+    { // 2: dört ayaklı masa; toplam temas alanı 4 ayak
+      vars: { m: { values: [16, 20, 24, 30, 40] }, a: { values: [2, 4, 5] }, P: "m * 25 / (a * a)", d1: "m * 100 / (a * a)", d2: "m * 25 / a", d3: "m * 10 / (a * a)", d4: "m * 250 / (a * a)", d5: "m * 25 / (a * a) / 4" },
+      where: ["abs(P * 4 - round(P * 4)) < 0.000001", "m * 25 / (a * a) <= 400", ...["P", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(100 * (${x})) != round(100 * (${y}))`))],
+      answer: "P", decimals: 2, unit: "kPa", distractors: ["d1", "d2", "d3", "d4", "d5"],
+      text: {
+        tr: "Kütlesi {m} kg olan dört ayaklı bir masa, her biri kenarı {a} cm olan kare kesitli dört ayağı üzerinde yatay zeminde duruyor. Masanın zemine uyguladığı basınç kaç kPa'dır? (g = 10 m/s²)",
+        en: "A table of mass {m} kg stands on level ground on four legs, each with a square cross-section of side {a} cm. What pressure does the table exert on the ground, in kPa? (g = 10 m/s²)",
+        de: "Ein Tisch der Masse {m} kg steht auf vier Beinen mit quadratischem Querschnitt der Seitenlänge {a} cm auf waagerechtem Boden. Welchen Druck übt der Tisch auf den Boden aus, in kPa? (g = 10 m/s²)",
+      },
+      steps: {
+        tr: ["Zemine temas alanı dört ayağın toplamıdır: A = 4 · {a}² = {=4*a*a} cm² = {=4*a*a/10000:4} m². Ağırlık F = m g = {m} · 10 = {=m*10} N.", "P = F / A = {=m*10} / {=4*a*a/10000:4} = {=m*10/(4*a*a/10000):0} Pa = {P:2} kPa. (Sık hatalar: tek ayağın alanını almak, cm²'yi m²'ye çevirmemek.)"],
+        en: ["The contact area is that of all four legs: A = 4 · {a}² = {=4*a*a} cm² = {=4*a*a/10000:4} m². Weight F = m g = {m} · 10 = {=m*10} N.", "p = F / A = {=m*10} / {=4*a*a/10000:4} = {=m*10/(4*a*a/10000):0} Pa = {P:2} kPa. (Common mistakes: using one leg's area, not converting cm² to m².)"],
+        de: ["Die Kontaktfläche ist die aller vier Beine: A = 4 · {a}² = {=4*a*a} cm² = {=4*a*a/10000:4} m². Gewicht F = m g = {m} · 10 = {=m*10} N.", "p = F / A = {=m*10} / {=4*a*a/10000:4} = {=m*10/(4*a*a/10000):0} Pa = {P:2} kPa. (Häufige Fehler: nur ein Bein rechnen, cm² nicht in m² umrechnen.)"],
+      },
     },
-    { // 3: buzdolabı
-      text: { tr: "Ağırlığı {F} N olan bir buzdolabı, mutfak zeminine toplam {A} m²'lik tabanıyla oturuyor. Buzdolabının zemine uyguladığı basınç kaç Pa'dır?", en: "A fridge weighing {F} N rests on the kitchen floor with a total base area of {A} m². What pressure does it exert on the floor in pascals?", de: "Ein Kühlschrank mit der Gewichtskraft {F} N steht mit einer gesamten Standfläche von {A} m² auf dem Küchenboden. Welchen Druck übt er in Pascal auf den Boden aus?" },
+    { // 3: zemin dayanımı; gereken en küçük taban alanı
+      vars: { F: { values: [20, 30, 40, 50, 60] }, Pm: { values: [50, 80, 100, 120, 150] }, A: "F / Pm", d1: "Pm / F", d2: "F * Pm", d3: "F / (2 * Pm)", d4: "F / Pm * 10", d5: "F / Pm / 10" },
+      where: ["A >= 0.2", "A <= 1", "abs(A * 100 - round(A * 100)) < 0.000001", ...["A", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(100 * (${x})) != round(100 * (${y}))`))],
+      answer: "A", decimals: 2, unit: "m²", distractors: ["d1", "d2", "d3", "d4", "d5"],
+      text: {
+        tr: "Ağırlığı {F} kN olan bir makine, çökmeden en çok {Pm} kPa basınca dayanabilen bir zemine yerleştirilecektir. Makinenin zemine oturacak taban alanı en az kaç m² olmalıdır?",
+        en: "A machine weighing {F} kN is to be placed on ground that can bear at most {Pm} kPa without giving way. What is the smallest base area, in m², with which the machine may rest on the ground?",
+        de: "Eine Maschine mit einer Gewichtskraft von {F} kN soll auf einem Boden aufgestellt werden, der höchstens {Pm} kPa trägt, ohne nachzugeben. Welche Auflagefläche in m² muss die Maschine mindestens haben?",
+      },
+      steps: {
+        tr: ["Basınç P = F / A olduğundan zeminin dayanabileceği en büyük basınçta A en küçük olur: A<sub>min</sub> = F / P<sub>maks</sub>.", "A<sub>min</sub> = {=F*1000:0} N / {=Pm*1000:0} Pa = {A:2} m². (Sık hatalar: kN ile kPa'yı birlikte kullanıp 1000 çarpanını karıştırmak, oranı ters yazmak.)"],
+        en: ["Since p = F / A, at the largest pressure the ground can bear the area is smallest: A<sub>min</sub> = F / p<sub>max</sub>.", "A<sub>min</sub> = {=F*1000:0} N / {=Pm*1000:0} Pa = {A:2} m². (Common mistakes: mixing the factor 1000 between kN and kPa, inverting the ratio.)"],
+        de: ["Wegen p = F / A ist die Fläche beim größten tragbaren Druck am kleinsten: A<sub>min</sub> = F / p<sub>max</sub>.", "A<sub>min</sub> = {=F*1000:0} N / {=Pm*1000:0} Pa = {A:2} m². (Häufige Fehler: den Faktor 1000 zwischen kN und kPa verwechseln, das Verhältnis umkehren.)"],
+      },
     },
-    { // 4: beton blok
-      text: { tr: "Ağırlığı {F} N olan bir beton blok, inşaat sahasında toprağa {A} m²'lik yüzeyi üzerinde bırakılıyor. Bloğun toprağa uyguladığı basınç kaç Pa'dır?", en: "A concrete block weighing {F} N is placed on the soil at a building site on a face with an area of {A} m². What pressure does it exert on the soil in pascals?", de: "Ein Betonblock mit der Gewichtskraft {F} N wird auf einer Baustelle mit einer Fläche von {A} m² auf den Boden gelegt. Welchen Druck übt er in Pascal auf den Boden aus?" },
+    { // 4: topuklu ayakkabı; tek topuk
+      vars: { m: { values: [45, 50, 55, 60, 65] }, a: { values: [2, 4, 5] }, P: "m * 100 / a", d1: "m * 10 / a", d2: "m * 100 / (2 * a)", d3: "m * 100 / (a + 2)", d4: "m / a", d5: "m * 1000 / a" },
+      where: ["abs(P * 2 - round(P * 2)) < 0.000001", ...["P", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(100 * (${x})) != round(100 * (${y}))`))],
+      answer: "P", decimals: 1, unit: "kPa", distractors: ["d1", "d2", "d3", "d4", "d5"],
+      text: {
+        tr: "Kütlesi {m} kg olan bir kişi, tek ayağının topuğu üzerinde kısa bir an dengede duruyor; topuğun zemine temas eden alanı {a} cm²'dir. Kişinin zemine bu sırada uyguladığı basınç kaç kPa'dır? (g = 10 m/s²)",
+        en: "A person of mass {m} kg balances for a moment on the heel of one foot; the area of the heel touching the floor is {a} cm². What pressure does the person exert on the floor at that moment, in kPa? (g = 10 m/s²)",
+        de: "Eine Person der Masse {m} kg balanciert kurz auf dem Absatz eines Fußes; die Auflagefläche des Absatzes beträgt {a} cm². Welchen Druck übt die Person in diesem Moment auf den Boden aus, in kPa? (g = 10 m/s²)",
+      },
+      steps: {
+        tr: ["Tüm ağırlık tek topuğa biner: F = m g = {m} · 10 = {=m*10} N; A = {a} cm² = {=a/10000:4} m².", "P = F / A = {=m*10} / {=a/10000:4} = {=m*10/(a/10000):0} Pa = {P:1} kPa. (Sık hatalar: cm²'yi m²'ye çevirmemek, ağırlığı iki ayağa bölmek.)"],
+        en: ["The whole weight acts on a single heel: F = m g = {m} · 10 = {=m*10} N; A = {a} cm² = {=a/10000:4} m².", "p = F / A = {=m*10} / {=a/10000:4} = {=m*10/(a/10000):0} Pa = {P:1} kPa. (Common mistakes: not converting cm² to m², dividing the weight between two feet.)"],
+        de: ["Das ganze Gewicht lastet auf einem Absatz: F = m g = {m} · 10 = {=m*10} N; A = {a} cm² = {=a/10000:4} m².", "p = F / A = {=m*10} / {=a/10000:4} = {=m*10/(a/10000):0} Pa = {P:1} kPa. (Häufige Fehler: cm² nicht in m² umrechnen, das Gewicht auf zwei Füße verteilen.)"],
+      },
     },
-    { // 5: sandık / palet
-      text: { tr: "Ağırlığı {F} N olan bir yük paleti, depo zeminine {A} m²'lik alt yüzeyiyle oturuyor. Paletin zemine uyguladığı basınç kaç Pa'dır?", en: "A cargo pallet weighing {F} N rests on a warehouse floor on a bottom area of {A} m². What pressure does it exert on the floor in pascals?", de: "Eine Frachtpalette mit der Gewichtskraft {F} N steht mit einer Bodenfläche von {A} m² auf dem Hallenboden. Welchen Druck übt sie in Pascal auf den Boden aus?" },
+    { // 5: yatık/dik konum; boşaltılan sandığın basınç oranı
+      vars: { A1: { values: [1200, 1500, 2000, 2400] }, A2: { values: [300, 400, 500, 600, 800] }, q: { values: [1, 2, 3, 4] }, R: "q / 4 * A1 / A2", d1: "A1 / A2", d2: "q / 4", d3: "A2 / A1 * 4 / q", d4: "q / 4 * A2 / A1", d5: "q * A1 / A2" },
+      where: ["A1 > A2", "R <= 6", "abs(R * 100 - round(R * 100)) < 0.000001", ...["R", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(100 * (${x})) != round(100 * (${y}))`))],
+      answer: "R", decimals: 2, unit: "", distractors: ["d1", "d2", "d3", "d4", "d5"],
+      text: {
+        tr: "Bir sandık, taban alanı {A1} cm² olan geniş yüzü üzerinde yerde duruyor. İçindeki malzemenin bir kısmı boşaltılınca sandığın ağırlığı ilk ağırlığın {q}/4'üne düşüyor ve sandık, alanı {A2} cm² olan dar yan yüzü üzerine yatırılıyor. Sandığın zemine uyguladığı yeni basıncın ilk basınca oranı kaçtır?",
+        en: "A crate stands on its wide face of area {A1} cm². After part of the contents is removed its weight falls to {q}/4 of the original, and the crate is tipped onto its narrow side face of area {A2} cm². What is the ratio of the new pressure on the floor to the original pressure?",
+        de: "Eine Kiste steht auf ihrer breiten Fläche von {A1} cm². Nachdem ein Teil des Inhalts entfernt wurde, sinkt ihr Gewicht auf {q}/4 des ursprünglichen, und die Kiste wird auf ihre schmale Seitenfläche von {A2} cm² gekippt. Wie groß ist das Verhältnis des neuen Drucks auf den Boden zum ursprünglichen Druck?",
+      },
+      steps: {
+        tr: ["İlk basınç P<sub>1</sub> = G / {A1}. Yeni ağırlık G' = ({q}/4) G ve yeni alan {A2} cm²: P<sub>2</sub> = ({q}/4) G / {A2}.", "Oran P<sub>2</sub> / P<sub>1</sub> = ({q}/4) · {A1} / {A2} = {R:2}. (Sık hatalar: alan oranını ters yazmak, ağırlık değişimini unutmak.)"],
+        en: ["Initial pressure p<sub>1</sub> = W / {A1}. New weight W' = ({q}/4) W and new area {A2} cm²: p<sub>2</sub> = ({q}/4) W / {A2}.", "Ratio p<sub>2</sub> / p<sub>1</sub> = ({q}/4) · {A1} / {A2} = {R:2}. (Common mistakes: inverting the area ratio, forgetting the change in weight.)"],
+        de: ["Anfangsdruck p<sub>1</sub> = G / {A1}. Neues Gewicht G' = ({q}/4) G, neue Fläche {A2} cm²: p<sub>2</sub> = ({q}/4) G / {A2}.", "Verhältnis p<sub>2</sub> / p<sub>1</sub> = ({q}/4) · {A1} / {A2} = {R:2}. (Häufige Fehler: das Flächenverhältnis umkehren, die Gewichtsänderung vergessen.)"],
+      },
     },
   ],
 });
@@ -984,17 +1032,65 @@ QB.add({
   },
   scenarios: [
     {}, // 1: havuz
-    { // 2: dalgıç
-      text: { tr: "Bir dalgıç, bir gölde su yüzeyinden {h} m derinliğe iniyor. Bu derinlikte suyun oluşturduğu basınç kaç kPa'dır? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)", en: "A diver descends to a depth of {h} m below the surface of a lake. What pressure in kPa does the water exert at this depth? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)", de: "Ein Taucher taucht in einem See bis in {h} m Tiefe unter der Oberfläche. Welchen Druck in kPa erzeugt das Wasser in dieser Tiefe? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)" },
+    { // 2: ölçülen basınçtan sıvının özkütlesi
+      vars: { h: { values: [4, 5, 8, 10] }, rho: { values: [800, 900, 1000, 1200, 1360] }, P: "rho * 10 * h / 1000", d1: "P * 1000 / h", d2: "P * 10 / h", d3: "P * 100 / h / 2", d4: "P * 200 / h", d5: "P * 100 / h + 100" },
+      where: ["abs(P * 4 - round(P * 4)) < 0.000001", ...["rho", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(10 * (${x})) != round(10 * (${y}))`))],
+      answer: "rho", decimals: 0, unit: "kg/m³", distractors: ["d1", "d2", "d3", "d5", "d4"],
+      text: {
+        tr: "Bir kimya laboratuvarında açık bir kaptaki bilinmeyen bir sıvının yüzeyinden {h} m aşağıya indirilen basınç sensörü {P} kPa değerini veriyor (açık hava basıncı hariç). Sıvının özkütlesi kaç kg/m³'tür? (g = 10 m/s²)",
+        en: "In a chemistry lab a pressure sensor lowered {h} m below the surface of an unknown liquid in an open vessel reads {P} kPa (not counting atmospheric pressure). What is the density of the liquid, in kg/m³? (g = 10 m/s²)",
+        de: "In einem Chemielabor zeigt ein Drucksensor, der {h} m unter die Oberfläche einer unbekannten Flüssigkeit in einem offenen Gefäß abgesenkt wurde, {P} kPa an (ohne Luftdruck). Wie groß ist die Dichte der Flüssigkeit, in kg/m³? (g = 10 m/s²)",
+      },
+      steps: {
+        tr: ["Sıvı basıncı P = ρ g h olduğundan ρ = P / (g h).", "ρ = {=P*1000:0} Pa / (10 · {h} m) = {rho:0} kg/m³. (Sık hatalar: kPa'yı Pa'a çevirmemek, g'yi unutmak.)"],
+        en: ["Liquid pressure is p = ρ g h, so ρ = p / (g h).", "ρ = {=P*1000:0} Pa / (10 · {h} m) = {rho:0} kg/m³. (Common mistakes: not converting kPa to Pa, forgetting g.)"],
+        de: ["Der Flüssigkeitsdruck ist p = ρ g h, also ρ = p / (g h).", "ρ = {=P*1000:0} Pa / (10 · {h} m) = {rho:0} kg/m³. (Häufige Fehler: kPa nicht in Pa umrechnen, g vergessen.)"],
+      },
     },
-    { // 3: baraj
-      text: { tr: "Bir baraj gölünde su yüzeyinden {h} m aşağıda bulunan bir kapağın bulunduğu noktada suyun oluşturduğu basınç kaç kPa'dır? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)", en: "What pressure in kPa does the water exert at the point of a gate located {h} m below the surface of a reservoir? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)", de: "Welchen Druck in kPa erzeugt das Wasser an der Stelle einer Schütze, die {h} m unter der Oberfläche eines Stausees liegt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)" },
+    { // 3: dalış saati; en büyük derinlik (atmosfer basıncı dahil)
+      vars: { Pt: { values: [200, 300, 400, 500, 600] }, h: "(Pt - 100) / 10", d1: "Pt / 10", d2: "(Pt + 100) / 10", d3: "Pt - 100", d4: "(Pt - 100) / 100", d5: "(Pt - 100) / 20" },
+      where: [...["h", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(100 * (${x})) != round(100 * (${y}))`))],
+      answer: "h", decimals: 0, unit: "m", distractors: ["d1", "d2", "d3", "d5", "d4"],
+      text: {
+        tr: "Bir dalış saati, üzerine etki eden toplam basınç {Pt} kPa'ı aşmayana kadar çalışacak şekilde tasarlanmıştır. Yüzeydeki açık hava basıncı 100 kPa olduğuna göre saat tatlı su gölünde en çok kaç m derinliğe kadar kullanılabilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
+        en: "A diving watch is designed to work as long as the total pressure on it does not exceed {Pt} kPa. With atmospheric pressure of 100 kPa at the surface, down to what depth in a freshwater lake can it be used, in m? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
+        de: "Eine Taucheruhr ist so ausgelegt, dass sie funktioniert, solange der Gesamtdruck auf sie {Pt} kPa nicht übersteigt. Bei einem Luftdruck von 100 kPa an der Oberfläche: Bis zu welcher Tiefe in einem Süßwassersee kann sie höchstens benutzt werden, in m? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)",
+      },
+      steps: {
+        tr: ["Toplam basınç P = P<sub>0</sub> + ρ g h; sıvının payı P − P<sub>0</sub> = {Pt} − 100 = {=Pt-100} kPa.", "h = (P − P<sub>0</sub>) / (ρ g) = {=(Pt-100)*1000:0} / (1000 · 10) = {h:0} m. (Sık hatalar: atmosfer basıncını çıkarmamak ({=Pt/10:0} m), ayrıca eklemek.)"],
+        en: ["Total pressure p = p<sub>0</sub> + ρ g h; the liquid's share is p − p<sub>0</sub> = {Pt} − 100 = {=Pt-100} kPa.", "h = (p − p<sub>0</sub>) / (ρ g) = {=(Pt-100)*1000:0} / (1000 · 10) = {h:0} m. (Common mistakes: not subtracting atmospheric pressure ({=Pt/10:0} m), or adding it.)"],
+        de: ["Gesamtdruck p = p<sub>0</sub> + ρ g h; der Flüssigkeitsanteil ist p − p<sub>0</sub> = {Pt} − 100 = {=Pt-100} kPa.", "h = (p − p<sub>0</sub>) / (ρ g) = {=(Pt-100)*1000:0} / (1000 · 10) = {h:0} m. (Häufige Fehler: den Luftdruck nicht abziehen ({=Pt/10:0} m) oder addieren.)"],
+      },
     },
-    { // 4: denizaltı
-      text: { tr: "Tatlı su dolu bir gölde çalışan bir araştırma robotu, su yüzeyinin {h} m altındadır. Robotun bulunduğu noktada suyun oluşturduğu basınç kaç kPa'dır? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)", en: "A research robot working in a freshwater lake is {h} m below the water surface. What pressure in kPa does the water exert at the robot's position? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)", de: "Ein Forschungsroboter in einem Süßwassersee befindet sich {h} m unter der Wasseroberfläche. Welchen Druck in kPa erzeugt das Wasser an seiner Position? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)" },
+    { // 4: yağ + su katmanlı kap; tabandaki sıvı basıncı
+      vars: { h1: { values: [0.2, 0.3, 0.4, 0.5] }, h2: { values: [0.3, 0.4, 0.5, 0.6] }, r1: { values: [800, 900] }, P: "(r1 * h1 + 1000 * h2) * 10 / 1000", d1: "r1 * h1 * 10 / 1000", d2: "1000 * (h1 + h2) * 10 / 1000", d3: "(r1 * h1 + 1000 * h2) / 1000", d4: "(r1 * h2 + 1000 * h1) * 10 / 1000", d5: "(h1 + h2) * 10 / 2" },
+      where: ["abs(P * 100 - round(P * 100)) < 0.000001", ...["P", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(100 * (${x})) != round(100 * (${y}))`))],
+      answer: "P", decimals: 2, unit: "kPa", distractors: ["d1", "d2", "d3", "d4", "d5"],
+      text: {
+        tr: "Açık bir kapta altta {h2} m yüksekliğinde su, onun üstünde suyla karışmayan {h1} m yüksekliğinde özkütlesi {r1} kg/m³ olan bir yağ tabakası bulunuyor. Kabın tabanında sıvıların oluşturduğu basınç kaç kPa'dır? (açık hava basıncı hariç; d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
+        en: "An open vessel holds a {h2} m layer of water with, on top of it, an immiscible {h1} m layer of oil of density {r1} kg/m³. What pressure do the liquids exert on the bottom of the vessel, in kPa? (not counting atmospheric pressure; ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
+        de: "Ein offenes Gefäß enthält unten eine {h2} m hohe Wasserschicht und darüber eine nicht mischbare, {h1} m hohe Ölschicht der Dichte {r1} kg/m³. Welchen Druck üben die Flüssigkeiten auf den Gefäßboden aus, in kPa? (ohne Luftdruck; ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)",
+      },
+      steps: {
+        tr: ["Her tabakanın basıncı ayrı hesaplanıp toplanır: P<sub>yağ</sub> = {r1} · 10 · {h1} = {=r1*10*h1:0} Pa, P<sub>su</sub> = 1000 · 10 · {h2} = {=1000*10*h2:0} Pa.", "P = {=r1*10*h1:0} + {=1000*10*h2:0} = {=(r1*h1+1000*h2)*10:0} Pa = {P:2} kPa. (Sık hatalar: tüm yüksekliği su sanmak ({=10*(h1+h2):2} kPa), tabakaların yüksekliklerini birbirine karıştırmak.)"],
+        en: ["Compute each layer's pressure separately and add: p<sub>oil</sub> = {r1} · 10 · {h1} = {=r1*10*h1:0} Pa, p<sub>water</sub> = 1000 · 10 · {h2} = {=1000*10*h2:0} Pa.", "p = {=r1*10*h1:0} + {=1000*10*h2:0} = {=(r1*h1+1000*h2)*10:0} Pa = {P:2} kPa. (Common mistakes: treating the whole height as water ({=10*(h1+h2):2} kPa), mixing up the layer heights.)"],
+        de: ["Der Druck jeder Schicht wird einzeln berechnet und addiert: p<sub>Öl</sub> = {r1} · 10 · {h1} = {=r1*10*h1:0} Pa, p<sub>Wasser</sub> = 1000 · 10 · {h2} = {=1000*10*h2:0} Pa.", "p = {=r1*10*h1:0} + {=1000*10*h2:0} = {=(r1*h1+1000*h2)*10:0} Pa = {P:2} kPa. (Häufige Fehler: die ganze Höhe als Wasser rechnen ({=10*(h1+h2):2} kPa), die Schichthöhen vertauschen.)"],
+      },
     },
-    { // 5: su deposu musluk
-      text: { tr: "Bir su kulesinde su seviyesi, kulenin altındaki bir musluğun {h} m üzerindedir. Musluk hizasında suyun oluşturduğu basınç kaç kPa'dır? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)", en: "In a water tower, the water level is {h} m above a tap at the bottom of the tower. What pressure in kPa does the water exert at the level of the tap? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)", de: "In einem Wasserturm liegt der Wasserspiegel {h} m über einem Hahn am Fuß des Turms. Welchen Druck in kPa erzeugt das Wasser in Höhe des Hahns? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)" },
+    { // 5: tabanda eşit basınç için sıvı yüksekliği
+      vars: { hs: { values: [10, 20, 40] }, rY: { values: [500, 800, 1250, 2000] }, hY: "hs * 1000 / rY", d1: "hs", d2: "hs * rY / 1000", d3: "hs * 1000 / (rY * 10)", d4: "hs * 1000 / rY * 2", d5: "hs * 1000 / (rY + 1000)" },
+      where: ["abs(hY * 10 - round(hY * 10)) < 0.000001", ...["hY", "d1", "d2", "d3", "d4", "d5"].flatMap((x, i, arr) => arr.slice(i + 1).map((y) => `round(100 * (${x})) != round(100 * (${y}))`))],
+      answer: "hY", decimals: 1, unit: "cm", distractors: ["d1", "d2", "d3", "d4", "d5"],
+      text: {
+        tr: "Biri {hs} cm yüksekliğinde su, diğeri özkütlesi {rY} kg/m³ olan Y sıvısı ile dolu, tabanları aynı yatay düzlemde duran iki açık kap vardır. Kapların tabanlarındaki sıvı basınçlarının eşit olması için Y sıvısı kaç cm yüksekliğinde olmalıdır? (d<sub>su</sub> = 1000 kg/m³)",
+        en: "Two open vessels stand with their bottoms on the same horizontal plane: one holds water {hs} cm deep, the other a liquid Y of density {rY} kg/m³. How deep must liquid Y be for the liquid pressures at the two bottoms to be equal, in cm? (ρ<sub>water</sub> = 1000 kg/m³)",
+        de: "Zwei offene Gefäße stehen mit den Böden auf derselben waagerechten Ebene: das eine enthält Wasser {hs} cm hoch, das andere eine Flüssigkeit Y der Dichte {rY} kg/m³. Wie hoch muss Y stehen, damit die Flüssigkeitsdrücke an den Böden gleich sind, in cm? (ρ<sub>Wasser</sub> = 1000 kg/m³)",
+      },
+      steps: {
+        tr: ["Tabandaki basınçlar eşit: 1000 · g · {hs} = {rY} · g · h<sub>Y</sub>; g sadeleşir.", "h<sub>Y</sub> = 1000 · {hs} / {rY} = {hY:1} cm. (Sık hatalar: oranı ters yazmak, kap şeklinin etkili olduğunu sanmak.)"],
+        en: ["The bottom pressures are equal: 1000 · g · {hs} = {rY} · g · h<sub>Y</sub>; g cancels.", "h<sub>Y</sub> = 1000 · {hs} / {rY} = {hY:1} cm. (Common mistakes: inverting the ratio, thinking the vessel shape matters.)"],
+        de: ["Die Bodendrücke sind gleich: 1000 · g · {hs} = {rY} · g · h<sub>Y</sub>; g kürzt sich.", "h<sub>Y</sub> = 1000 · {hs} / {rY} = {hY:1} cm. (Häufige Fehler: das Verhältnis umkehren, glauben, die Gefäßform spiele eine Rolle.)"],
+      },
     },
   ],
 });
