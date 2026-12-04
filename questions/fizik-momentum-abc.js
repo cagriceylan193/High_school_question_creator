@@ -195,7 +195,7 @@
     const x = cx - L / 2, y = cy - W / 2; let g;
     if (k === "truck") g = f.rect(x, y, L * 0.64, W, "obj", 2) + f.rect(x + L * 0.68, y + 3, L * 0.32, W - 6, "obj", 3) + f.line(x + L * 0.82, y + 3, x + L * 0.82, y + W - 3, "thin");
     else if (k === "bumper") g = f.rect(x, y, L, W, "obj", 12) + f.poly([[x + L, cy - 5], [x + L + 5, cy], [x + L, cy + 5]]);
-    else if (k === "trolley") g = f.rect(x + 3, y + 3, L - 6, W - 6, "obj", 2) + [0.22, 0.78].map((a) => f.rect(x + L * a - 4, y - 1, 8, 4, "obj") + f.rect(x + L * a - 4, y + W - 3, 8, 4, "obj")).join("") + f.line(x + L - 3, cy, x + L + 4, cy);
+    else if (k === "trolley") g = f.rect(x + 4, y + 2, L - 8, W - 4, "obj", 8) + f.circle(cx, cy, 4, "thin") + f.line(x + L - 4, cy, x + L + 4, cy);
     else g = f.rect(x, y, L, W, "obj", 6) + f.poly([[x + L * 0.62, y + 2], [x + L * 0.82, y + 4], [x + L * 0.82, y + W - 4], [x + L * 0.62, y + W - 2]], "thin");
     return `<g transform="rotate(${dir === "N" ? -90 : 0} ${cx} ${cy})">${g}</g>`;
   };
@@ -232,7 +232,7 @@
       aracTop(f, o.arac, 90, oy, "E"), f.text(o.arac === "car" || o.arac === "truck" ? 82 : 90, oy, "K", { halo: true }), f.arrow(116, oy, 170, oy, "acc"),
       f.text(66, oy - 28, f.$("m1") + " kg, " + f.$("v1") + " m/s", { a: "start", halo: true }),
       aracTop(f, o.arac, ox, 170, "N"), f.text(ox, o.arac === "car" || o.arac === "truck" ? 178 : 170, "L", { halo: true }), f.arrow(ox, 144, ox, 112, "acc"),
-      f.text(ox + 20, 165, f.$("m2") + " kg", { a: "start", halo: true }), f.text(ox + 20, 183, f.$("v2") + " m/s", { a: "start", halo: true }),
+      f.text(ox + 30, 165, f.$("m2") + " kg", { a: "start", halo: true }), f.text(ox + 30, 183, f.$("v2") + " m/s", { a: "start", halo: true }),
       f.dot(ox, oy, 3.5), ad && cap ? f.text(cap[0], cap[1], ad, { cls: "mut", a: cap[2], halo: true }) : "",
     );
     return s;
@@ -243,9 +243,9 @@
     where: crashWhere,
     statements: [
       {
-        text: T("Çarpışmadan hemen sonra araçların ortak sürati {if:s1|{V}|{=Vw:1}} m/s olur.",
-          "Right after the collision the common speed of the cars is {if:s1|{V}|{=Vw:1}} m/s.",
-          "Direkt nach dem Stoß beträgt die gemeinsame Geschwindigkeit der Autos {if:s1|{V}|{=Vw:1}} m/s."),
+        text: T("Çarpışmadan hemen sonra araçların ortak sürati {if:s1|{=V:2}|{=Vw:1}} m/s olur.",
+          "Right after the collision the common speed of the cars is {if:s1|{=V:2}|{=Vw:1}} m/s.",
+          "Direkt nach dem Stoß beträgt die gemeinsame Geschwindigkeit der Autos {if:s1|{=V:2}|{=Vw:1}} m/s."),
         truth: "t1",
       },
       {
@@ -301,10 +301,21 @@
         figure: carpismaSekil({ arac: "trolley", yuzey: "hava", ad: { tr: "hava masası", en: "air table", de: "Lufttisch" } }),
         vars: crashVars(AIR), where: crashWhere,
         text: T(
-          "Sürtünmesiz bir hava masasında {m1} kg kütleli K aracı {v1} m/s süratle doğuya, {m2} kg kütleli L aracı {v2} m/s süratle kuzeye giderken masanın ortasında çarpışıyor ve araçlar kenetlenip birlikte kayıyor. (Çarpışma süresince sürtünme önemsizdir.) Buna göre,",
-          "On a frictionless air table, vehicle K ({m1} kg) moving east at {v1} m/s and vehicle L ({m2} kg) moving north at {v2} m/s collide in the middle of the table; the vehicles lock together and slide on. (Friction is negligible during the collision.) Therefore,",
-          "Auf einem reibungsfreien Lufttisch stoßen Fahrzeug K ({m1} kg, {v1} m/s nach Osten) und Fahrzeug L ({m2} kg, {v2} m/s nach Norden) in der Mitte des Tisches zusammen; die Fahrzeuge verhaken sich und rutschen gemeinsam weiter. (Die Reibung während des Stoßes ist vernachlässigbar.) Damit gilt:",
+          "Sürtünmesiz bir hava masasında {m1} kg kütleli K kızağı {v1} m/s süratle doğuya, {m2} kg kütleli L kızağı {v2} m/s süratle kuzeye giderken masanın ortasında çarpışıyor ve kızaklar kenetlenip birlikte kayıyor. (Çarpışma süresince sürtünme önemsizdir.) Buna göre,",
+          "On a frictionless air table, puck K ({m1} kg) moving east at {v1} m/s and puck L ({m2} kg) moving north at {v2} m/s collide in the middle of the table; the pucks lock together and slide on. (Friction is negligible during the collision.) Therefore,",
+          "Auf einem reibungsfreien Lufttisch stoßen Gleiter K ({m1} kg, {v1} m/s nach Osten) und Gleiter L ({m2} kg, {v2} m/s nach Norden) in der Mitte des Tisches zusammen; die Gleiter verhaken sich und rutschen gemeinsam weiter. (Die Reibung während des Stoßes ist vernachlässigbar.) Damit gilt:",
         ),
+        statements: [
+          { text: T("Çarpışmadan hemen sonra kızakların ortak sürati {if:s1|{=V:2}|{=Vw:1}} m/s olur.",
+            "Right after the collision the common speed of the pucks is {if:s1|{=V:2}|{=Vw:1}} m/s.",
+            "Direkt nach dem Stoß beträgt die gemeinsame Geschwindigkeit der Gleiter {if:s1|{=V:2}|{=Vw:1}} m/s.") },
+          { text: T("Kenetlenen kızaklar, doğu yönüyle 45°'den {if:s2|büyük|küçük} bir açı yapan doğrultuda hareket eder.",
+            "The locked pucks move along a direction making an angle {if:s2|larger|smaller} than 45° with east.",
+            "Die verhakten Gleiter bewegen sich in einer Richtung, die mit Osten einen Winkel {if:s2|größer|kleiner} als 45° bildet.") },
+          { text: T("Çarpışmadan hemen sonraki ortak sürat, {if:s3|K|L} kızağının çarpışmadan önceki süratinden {if:s4|küçüktür|büyüktür}.",
+            "The common speed right after the collision is {if:s4|smaller|larger} than the speed of puck {if:s3|K|L} before the collision.",
+            "Die gemeinsame Geschwindigkeit direkt nach dem Stoß ist {if:s4|kleiner|größer} als die Geschwindigkeit von Gleiter {if:s3|K|L} vor dem Stoß.") },
+        ],
       },
     ],
   });
@@ -559,21 +570,21 @@
     "fiz11-momentum-dik-carpisma-yargi": {
       tr: [
         "Momentum vektörel olarak korunur. Doğu bileşeni: p<sub>K</sub> = {m1} · {v1} = {p1} kg·m/s; kuzey bileşeni: p<sub>L</sub> = {m2} · {v2} = {p2} kg·m/s.",
-        "Toplam momentumun büyüklüğü: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Ortak sürat V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {V} m/s. Momentumları skaler toplamak ({=Vw:1} m/s) yanlıştır → I. yargı {if:t1|doğru|yanlış}.",
+        "Toplam momentumun büyüklüğü: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Ortak sürat V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {=V:2} m/s. Momentumları skaler toplamak ({=Vw:1} m/s) yanlıştır → I. yargı {if:t1|doğru|yanlış}.",
         "Hareket doğrultusunun doğuyla yaptığı açı için tan α = p<sub>L</sub> / p<sub>K</sub> = {p2} / {p1}. {if:p2 > p1|p<sub>L</sub> &gt; p<sub>K</sub> olduğundan α &gt; 45°|p<sub>L</sub> &lt; p<sub>K</sub> olduğundan α &lt; 45°} (süratler değil momentumlar karşılaştırılır) → II. yargı {if:t2|doğru|yanlış}.",
-        "Ortak sürat {V} m/s; K'nin ilk sürati {v1} m/s, L'nin ilk sürati {v2} m/s → III. yargı {if:t3|doğru|yanlış}.",
+        "Ortak sürat {=V:2} m/s; K'nin ilk sürati {v1} m/s, L'nin ilk sürati {v2} m/s → III. yargı {if:t3|doğru|yanlış}.",
       ],
       en: [
         "Momentum is conserved as a vector. East component: p<sub>K</sub> = {m1} · {v1} = {p1} kg·m/s; north component: p<sub>L</sub> = {m2} · {v2} = {p2} kg·m/s.",
-        "Magnitude of the total momentum: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Common speed V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {V} m/s. Adding the momenta as scalars ({=Vw:1} m/s) is wrong → statement I is {if:t1|true|false}.",
+        "Magnitude of the total momentum: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Common speed V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {=V:2} m/s. Adding the momenta as scalars ({=Vw:1} m/s) is wrong → statement I is {if:t1|true|false}.",
         "For the angle with east, tan α = p<sub>L</sub> / p<sub>K</sub> = {p2} / {p1}. {if:p2 > p1|Since p<sub>L</sub> &gt; p<sub>K</sub>, α &gt; 45°|Since p<sub>L</sub> &lt; p<sub>K</sub>, α &lt; 45°} (compare momenta, not speeds) → statement II is {if:t2|true|false}.",
-        "Common speed {V} m/s; initial speed of K {v1} m/s, of L {v2} m/s → statement III is {if:t3|true|false}.",
+        "Common speed {=V:2} m/s; initial speed of K {v1} m/s, of L {v2} m/s → statement III is {if:t3|true|false}.",
       ],
       de: [
         "Der Impuls bleibt als Vektor erhalten. Ostkomponente: p<sub>K</sub> = {m1} · {v1} = {p1} kg·m/s; Nordkomponente: p<sub>L</sub> = {m2} · {v2} = {p2} kg·m/s.",
-        "Betrag des Gesamtimpulses: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Gemeinsame Geschwindigkeit V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {V} m/s. Die Impulse als Zahlen zu addieren ({=Vw:1} m/s) ist falsch → Aussage I ist {if:t1|richtig|falsch}.",
+        "Betrag des Gesamtimpulses: p = √({p1}² + {p2}²) = {=sqrt(p1*p1+p2*p2)} kg·m/s. Gemeinsame Geschwindigkeit V = p / (m<sub>K</sub> + m<sub>L</sub>) = {=sqrt(p1*p1+p2*p2)} / {=m1+m2} = {=V:2} m/s. Die Impulse als Zahlen zu addieren ({=Vw:1} m/s) ist falsch → Aussage I ist {if:t1|richtig|falsch}.",
         "Für den Winkel mit Osten gilt tan α = p<sub>L</sub> / p<sub>K</sub> = {p2} / {p1}. {if:p2 > p1|Wegen p<sub>L</sub> &gt; p<sub>K</sub> ist α &gt; 45°|Wegen p<sub>L</sub> &lt; p<sub>K</sub> ist α &lt; 45°} (Impulse vergleichen, nicht Geschwindigkeiten) → Aussage II ist {if:t2|richtig|falsch}.",
-        "Gemeinsame Geschwindigkeit {V} m/s; Anfangsgeschwindigkeit von K {v1} m/s, von L {v2} m/s → Aussage III ist {if:t3|richtig|falsch}.",
+        "Gemeinsame Geschwindigkeit {=V:2} m/s; Anfangsgeschwindigkeit von K {v1} m/s, von L {v2} m/s → Aussage III ist {if:t3|richtig|falsch}.",
       ],
     },
     "fiz11-momentum-durma-suresi-siralama": {
