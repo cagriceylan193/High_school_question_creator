@@ -7,7 +7,7 @@
 //      aralığıyla karşılaştırılır (en az 12 tohum, yalnız metin; eşleşmeyen kurgu sessiz geçer).
 //   3. Kurgu farklılığı: aynı kalıbın kurgu metinleri (sayısız) kelime 3-gram Jaccard > 0,6 → UYARI; şekilli kalıpta iki kurgunun
 //      sayısız SVG'si aynıysa → "kurguya özel şekil yok" BULGU.
-// Kullanım: node tools/kurgu-denetim.js --id a,b* | --konu x | --dosya questions/y.js [--ornek N=3] [--sessiz] [--png <klasör>]
+// Kullanım: node tools/kurgu-denetim.js --id a,b* | --konu x | --dosya questions/y.js [--ornek N=3] [--sessiz] [--katı] [--png <klasör>]
 // Çıkış kodu: bulgu varsa 1 (uyarı çıkış kodunu etkilemez).  Seçim yoksa tüm kalıplar (yavaş; seçim ver).
 "use strict";
 const fs = require("fs");
@@ -22,6 +22,8 @@ const GERCEKLIK_TOHUM = 12;    // sayı gerçekliği için en az tohum sayısı 
 const LANGS = ["tr", "en", "de"];
 
 const opt = S.parseArgs(process.argv.slice(2));
+const STRICT = opt.rest.some((a) => a === "--katı" || a === "--kati");
+let gizliHalo = 0;
 const pngIdx = opt.rest.indexOf("--png");
 const pngDir = pngIdx >= 0 ? opt.rest[pngIdx + 1] : null;
 if (pngIdx >= 0 && (!pngDir || pngDir.startsWith("--"))) { console.log("HATA: --png bir klasör ister"); process.exit(2); }
@@ -162,7 +164,7 @@ function pageHtml() {
   return `<!doctype html><meta charset="utf-8"><style>${fontFaces}\n${root}\nbody{margin:0;background:#fff;color:#18222d}\n${fig}</style><body><div id="c"></div>`;
 }
 
-const ANALYZE = async (svgs) => {
+const ANALYZE = async (svgs, strict) => {
   const c = document.getElementById("c");
   const out = [];
   const polyArea = (p) => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return Math.abs(a) / 2; };
@@ -216,17 +218,27 @@ const ANALYZE = async (svgs) => {
       // çizgilerle testte 1 px içeri çekilmiş kutu
       const ix0 = x0 + 1, ix1 = x1 - 1, iy0 = y0 + 1, iy1 = y1 - 1;
       const iq = ix1 > ix0 && iy1 > iy0 ? [apply(M, ix0, iy0), apply(M, ix1, iy0), apply(M, ix1, iy1), apply(M, ix0, iy1)] : quad;
-      texts.push({ str, quad, iq, box: aabb(quad), el: t });
+      const halo = cs.stroke !== "none" && parseFloat(cs.strokeWidth) > 0 && /^stroke/.test(cs.paintOrder || "");
+      texts.push({ str, quad, iq, box: aabb(quad), el: t, halo, qa: polyArea(quad) });
       const b = aabb(quad);
       if (b[0] < vb.x - 1 || b[1] < vb.y - 1 || b[2] > vb.x + vb.width + 1 || b[3] > vb.y + vb.height + 1) res.push({ tur: "taşma", metin: str, oge: "viewBox" });
     }
     // çizgi benzeri elemanlar
-    const strokes = [];
+    const strokes = [], fills = [];
     for (const el of svg.querySelectorAll("line,polyline,polygon,rect,circle,ellipse,path")) {
       if (skip(el)) continue;
       const cs = getComputedStyle(el);
       if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
-      if (cs.stroke === "none" || parseFloat(cs.strokeWidth) <= 0 || Number(cs.strokeOpacity) === 0) continue;
+      const hasStroke = !(cs.stroke === "none" || parseFloat(cs.strokeWidth) <= 0 || Number(cs.strokeOpacity) === 0);
+      let fillLum = null;   // opak dolgu varsa ışıklılık 0..1
+      {
+        const m = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/.exec(cs.fill || "");
+        if (m && /^(rect|circle|ellipse|polygon|path)$/i.test(el.tagName)) {
+          const al = (m[4] === undefined ? 1 : Number(m[4])) * Number(cs.fillOpacity) * Number(cs.opacity);
+          if (al >= 0.5) fillLum = (0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3]) / 255;
+        }
+      }
+      if (!hasStroke && fillLum === null) continue;
       const cls = el.getAttribute("class") || "";
       if (/\bliq\d?(-stroke)?\b|\bgrid\b/.test(cls)) continue;   // sıvı dolgusu ve ızgara bilerek yazının altında
       const M = inv.multiply(el.getScreenCTM());
@@ -248,6 +260,10 @@ const ANALYZE = async (svgs) => {
       }
       if (pts.length < 2) continue;
       pts = pts.map((p) => apply(M, p[0], p[1]));
+      const spts = pts.slice();
+      const oid = tag + (cls ? "." + cls.trim().split(/\s+/).join(".") : "");
+      if (fillLum !== null) fills.push({ el, pts: spts, lum: fillLum, id: oid });
+      if (!hasStroke) continue;
       if (closed) pts.push(pts[0]);
       strokes.push({ tag, cls, pts, w, id: (tag + (cls ? "." + cls.trim().split(/\s+/).join(".") : "")) });
     }
@@ -269,7 +285,36 @@ const ANALYZE = async (svgs) => {
         }
         if (tot >= 2) hit.set(s.id, Math.max(hit.get(s.id) || 0, tot));
       }
-      for (const [oge, a] of hit) res.push({ tur: "çizgi", metin: t.str, oge, alan: Math.round(a) });
+      for (const [oge, a] of hit) {
+        if (!t.halo) { res.push({ tur: "çizgi", metin: t.str, oge, alan: Math.round(a) }); continue; }
+        // halo'lu metin: ince çizginin kesmesi kabul (yalnız katı modda); çizgi metnin >%40'ını kaplıyorsa bulgu
+        const s = strokes.find((x) => x.id === oge);
+        let cov = 0;
+        for (const st of strokes) if (st.id === oge) {
+          for (let i = 0; i + 1 < st.pts.length; i++) {
+            const [ax, ay] = st.pts[i], [bx, by] = st.pts[i + 1];
+            const hw = st.w / 2;
+            if (Math.max(ax, bx) + hw < t.box[0] || Math.min(ax, bx) - hw > t.box[2] || Math.max(ay, by) + hw < t.box[1] || Math.min(ay, by) - hw > t.box[3]) continue;
+            const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
+            if (len < 1e-6) continue;
+            const nx = -dy / len * hw, ny = dx / len * hw;
+            const poly = clip([[ax + nx, ay + ny], [bx + nx, by + ny], [bx - nx, by - ny], [ax - nx, ay - ny]], t.quad);
+            if (poly.length >= 3) cov += polyArea(poly);
+          }
+        }
+        if (s && cov / t.qa > 0.4) res.push({ tur: "çizgi-orta", metin: t.str, oge, alan: Math.round(a) });
+        else if (strict) res.push({ tur: "çizgi-halo", metin: t.str, oge, alan: Math.round(a) });
+        else res.push({ tur: "gizli-halo", metin: t.str, oge, alan: Math.round(a) });
+      }
+      // metin × dolu şekil
+      for (const fl of fills) {
+        const poly = clip(fl.pts, t.quad);
+        if (poly.length < 3) continue;
+        const a = polyArea(poly), frac = a / t.qa;
+        const over = !!(t.el.compareDocumentPosition(fl.el) & Node.DOCUMENT_POSITION_FOLLOWING);   // şekil metnin üstüne çizilmiş
+        if (over && frac >= 0.25) res.push({ tur: "dolu", metin: t.str, oge: fl.id + " (metni örtüyor)", alan: Math.round(a) });
+        else if (!over && !t.halo && fl.lum < 0.4 && frac >= 0.1 && a >= 6) res.push({ tur: "dolu", metin: t.str, oge: fl.id + " (koyu zemin)", alan: Math.round(a) });
+      }
     }
     // metin × metin
     for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
@@ -301,9 +346,10 @@ async function cizimDenetimi() {
     const png = [];
     for (let i = 0; i < svgs.length; i += BATCH) {
       const part = svgs.slice(i, i + BATCH);
-      const res = await page.evaluate(`(${ANALYZE.toString()})(${JSON.stringify(part)})`);
+      const res = await page.evaluate(`(${ANALYZE.toString()})(${JSON.stringify(part)}, ${STRICT})`);
       res.forEach((list, j) => {
         for (const r of list) for (const u of figs.get(part[j])) {
+          if (r.tur === "gizli-halo") { gizliHalo++; continue; }
           addFinding({ tur: r.tur, id: u.id, kurgu: u.kurgu, anahtar: `${r.tur}|${r.metin}|${r.oge}`, satir: `"${r.metin}" ↔ ${r.oge}${r.alan ? ` (${r.alan} px²)` : ""}`, seed: u.seed, lang: u.lang, svg: part[j] });
         }
       });
@@ -312,7 +358,7 @@ async function cizimDenetimi() {
       fs.mkdirSync(pngDir, { recursive: true });
       const done = new Set();
       for (const f of findings) {
-        if (!["çizgi", "metin", "taşma"].includes(f.tur)) continue;
+        if (!["çizgi", "çizgi-orta", "çizgi-halo", "dolu", "metin", "taşma"].includes(f.tur)) continue;
         const o = f.ornekler[0];
         const name = `${f.id}-k${f.kurgu}-t${o.seed}-${o.lang}.png`;
         if (done.has(name) || !o.svg) continue;
@@ -329,7 +375,7 @@ async function cizimDenetimi() {
 
 (async () => {
   await cizimDenetimi();
-  const order = { üretim: 0, şekil: 1, çizgi: 2, metin: 3, taşma: 4, gerçeklik: 5 };
+  const order = { üretim: 0, şekil: 1, çizgi: 2, "çizgi-orta": 3, "çizgi-halo": 4, dolu: 5, metin: 6, taşma: 7, gerçeklik: 8 };
   findings.sort((a, b) => (order[a.tur] - order[b.tur]) || a.id.localeCompare(b.id) || String(a.kurgu).localeCompare(String(b.kurgu), "tr", { numeric: true }));
   for (const f of findings) {
     const where = f.ornekler.slice(0, 3).map((o) => `t${o.seed}/${o.lang}`).join(",") + (f.ornekler.length > 3 ? `…+${f.ornekler.length - 3}` : "");
@@ -337,6 +383,6 @@ async function cizimDenetimi() {
   }
   warnings.forEach((w) => console.log("UYARI: " + w));
   if (cizimDenetimi.png && cizimDenetimi.png.length) console.log(`png: ${cizimDenetimi.png.length} dosya → ${pngDir}`);
-  console.log(`denetim: ${tpls.length} kalıp, ${nKurgu} kurgu, ${findings.length} bulgu, ${warnings.length} uyarı, ${S.fmtSec(Date.now() - T0)}`);
+  console.log(`denetim: ${tpls.length} kalıp, ${nKurgu} kurgu, ${findings.length} bulgu, ${warnings.length} uyarı, ${S.fmtSec(Date.now() - T0)}${gizliHalo && !opt.sessiz ? `, halo gizli ${gizliHalo} (--katı ile göster)` : ""}`);
   process.exit(findings.length ? 1 : 0);
 })().catch((e) => { console.log("HATA: " + (e.stack || e)); process.exit(2); });
