@@ -55,7 +55,7 @@
         "Auf einem Wissenschaftsfest werden die Schlitten K, L und M, in denen je ein Stabmagnet steckt, nebeneinander auf eine gerade, glatte Schiene gesetzt; die Schlittenenden sind von links nach rechts mit 1 bis 6 nummeriert."),
     ],
     figure: (v, f) => {
-      const s = f.svg(310, 96);
+      const s = f.svg(310, 112);
       const w = 84, h = 28, y = 30, xs = [8, 113, 218];
       ["K", "L", "M"].forEach((X, i) => {
         const x = xs[i];
@@ -69,6 +69,7 @@
       const kx = v.kn === 1 ? xs[0] + 13 : xs[0] + w - 13;
       const kp = v.kn === 1 ? v.oK : 1 - v.oK;
       s.add(f.text(kx, y + h / 2, kp === 1 ? "N" : "S", { cls: "b" }));
+      s.add(f.text(155, 107, f.t([{ tr: "Laboratuvar mıknatısları", en: "Lab magnets", de: "Labormagnete" }, { tr: "Oyuncak tren vagonları", en: "Toy train wagons", de: "Spielzeugzug-Wagen" }, { tr: "Depo mıknatısları", en: "Storage magnets", de: "Lagermagnete" }, { tr: "Kapı tutucuları", en: "Door catches", de: "Türhalter" }, { tr: "Manyetik kızaklar", en: "Magnetic sleds", de: "Magnetschlitten" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });
@@ -115,7 +116,7 @@
         "Eine der Spulen in der Schiene einer Spielzeug-Magnetbahn in einem Wissenschaftszentrum wird untersucht; die Enden der Spule sind mit X und Y bezeichnet."),
     ],
     figure: (v, f) => {
-      const s = f.svg(320, 170);
+      const s = f.svg(320, 186);
       const x0 = 104, n = 5, pitch = 24, top = 62, bot = 122, cy = (top + bot) / 2;
       if (v.kurgu === 1) s.add(f.rect(x0 - 6, top + 4, n * pitch + 18, bot - top - 8, "ghost"));
       else s.add(f.rect(x0 - 10, top + 12, n * pitch + 26, bot - top - 24, "obj"));
@@ -133,6 +134,7 @@
       s.add(f.text(x0 - 24, cy, "X", { cls: "b" }), f.text(xe + 30, cy, "Y", { cls: "b" }));
       const comp = (x, y, L) => f.circle(x, y, 11) + f.text(x, y - 21, L, { cls: "b" });
       s.add(comp(30, cy, "A"), comp(292, cy, "B"), comp(x0 + (n * pitch) / 2 + 6, 32, "C"));
+      s.add(f.text(160, 181, f.t([{ tr: "Karton borulu makara", en: "Cardboard-tube coil", de: "Spule auf Pappröhre" }, { tr: "Elektromıknatıslı vinç", en: "Electromagnet crane", de: "Elektromagnet-Kran" }, { tr: "Kapı kilidi", en: "Door lock", de: "Türschloss" }, { tr: "Okul zili", en: "School bell", de: "Schulklingel" }, { tr: "Manyetik tren", en: "Maglev toy", de: "Magnetbahn" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });
@@ -173,7 +175,7 @@
         "In einem Pfadfinderlager legt die Gruppenleiterin mit dem Kompass eine Route zum Aussichtsturm im Wald fest."),
     ],
     figure: (v, f) => {
-      const s = f.svg(300, 214);
+      const s = f.svg(300, 230);
       const cx = 150, cy = 120, r = 76, rad = (a) => ((a - 90) * Math.PI) / 180;
       const P = (a, rr) => [cx + rr * Math.cos(rad(a)), cy + rr * Math.sin(rad(a))];
       const sh = (v.w === 1 ? 1 : -1) * Math.max(14, v.dd * 1.6);
@@ -185,7 +187,8 @@
       const [tx, ty] = P(base + v.al, r - 4);
       s.add(f.arrow(cx, cy, tx, ty, "acc", 10), f.dot(cx, cy, 3));
       const [lx, ly] = P(base + v.al, r + 14);
-      s.add(f.text(lx, ly, f.t({ tr: "hedef", en: "target", de: "Ziel" }), { cls: "acc" }));
+      s.add(f.text(lx, ly, f.t({ tr: "hedef", en: "target", de: "Ziel" }), { cls: "acc", halo: true }));
+      s.add(f.text(150, 225, f.t([{ tr: "Oryantiring", en: "Orienteering", de: "Orientierungslauf" }, { tr: "Yelkenli tekne", en: "Sailboat", de: "Segelboot" }, { tr: "Arama kurtarma", en: "Search and rescue", de: "Suche und Rettung" }, { tr: "Jeoloji sahası", en: "Geology field work", de: "Geologie-Feldarbeit" }, { tr: "İzci kampı", en: "Scout camp", de: "Pfadfinderlager" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });

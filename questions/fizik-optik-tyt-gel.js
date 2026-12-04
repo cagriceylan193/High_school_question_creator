@@ -124,7 +124,7 @@
         "In einem Schaufenster hängt {d} cm unter einer runden Deckenleuchte mit {Ds} cm Durchmesser ein rundes Schild mit {Do} cm Durchmesser; der Schaufensterboden liegt {L} cm unter der Leuchte."),
     ],
     figure: (v, f) => {
-      const s = f.svg(320, 180);
+      const s = f.svg(320, 196);
       const k = 250 / v.L, x0 = 30, cy = 90, c = Math.min(3.5, 78 / (v.Do / 2 + ((v.Do + v.Ds) / 2) * (v.L - v.d) / v.d)), sy = (D) => D * c;
       const xs = x0, xo = x0 + v.d * k, xp = x0 + v.L * k;
       const hs = sy(v.Ds) / 2, ho = sy(v.Do) / 2;
@@ -134,10 +134,11 @@
       s.add(f.line(xp, cy - yp, xp, cy + yp, "shadow"), f.line(xp, cy - yu, xp, cy + yu, "screen"));
       s.add(f.line(xp, 8, xp, 172, "thin"));
       s.add(f.rect(xs - 5, cy - hs, 5, 2 * hs, "lamp"), f.line(xo, cy - ho, xo, cy + ho, "opaque"));
-      s.add(f.text(xs, cy - hs - 10, f.t({ tr: "kaynak", en: "source", de: "Quelle" }), { cls: "mut" }));
-      s.add(f.text(xo, cy - ho - 10, f.t({ tr: "engel", en: "obstacle", de: "Hindernis" }), { cls: "mut" }));
-      s.add(f.text(xp - 4, 12, f.t({ tr: "perde", en: "screen", de: "Schirm" }), { cls: "mut", a: "end" }));
+      s.add(f.text(xs, cy - hs - 10, f.t({ tr: "kaynak", en: "source", de: "Quelle" }), { cls: "mut", halo: true }));
+      s.add(f.text(xo, cy - ho - 10, f.t({ tr: "engel", en: "obstacle", de: "Hindernis" }), { cls: "mut", halo: true }));
+      s.add(f.text(xp - 4, 12, f.t({ tr: "perde", en: "screen", de: "Schirm" }), { cls: "mut", a: "end", halo: true }));
       s.add(f.dimH(xs, xo, 160, f.n(v.d) + " cm", true));
+      s.add(f.text(160, 191, f.t([{ tr: "Laboratuvar diski", en: "Lab disc", de: "Laborscheibe" }, { tr: "Tutulma modeli", en: "Eclipse model", de: "Finsternis-Modell" }, { tr: "Gölge tiyatrosu", en: "Shadow theatre", de: "Schattentheater" }, { tr: "Masa lambası", en: "Desk lamp", de: "Schreibtischlampe" }, { tr: "Vitrin aydınlatması", en: "Shop-window light", de: "Schaufensterlicht" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });
@@ -148,8 +149,8 @@
   QB.add({
     id: "fiz10-optik-karanlik-kutu-goruntu-boyu", subject: "fizik", topic: "optik", grade: 10, level: 2,
     vars: { h: { values: [3, 4, 5, 6, 8, 9, 10, 12] }, a: { values: [10, 12, 15, 16, 20, 24, 25, 30, 40] }, b: { values: [15, 20, 24, 25, 30, 36, 40] }, hi: "h * b / a" },
-    where: ["hi >= 1.5", "hi <= 30", "a != b"],
-    answer: "hi", decimals: 1, unit: "cm",
+    where: ["hi >= 1.5", "hi <= 30", "a != b", "abs(100 * hi - round(100 * hi)) < 0.000001"],
+    answer: "hi", decimals: 2, unit: "cm",
     distractors: ["h * a / b", "h * b / (a + b / 100) * 2", "hi / 2", "h * (b + 10) / a", "h * b / a * 10"],
     text: KK("Bir öğrenci ayakkabı kutusundan karanlık kutu yapıyor: kutunun bir yüzüne iğne deliği açıp karşı yüze yağlı kâğıt ekran yerleştiriyor. Delik ile ekran arası {b} cm'dir. Kutuyu, delikten {a} m uzakta duran {h} m boyundaki bir ağaca doğru tutuyor. Ekranda oluşan ters görüntünün boyu kaç cm'dir?",
       "A student makes a pinhole camera from a shoebox: a pinhole on one side and a greaseproof-paper screen on the opposite side, {b} cm from the hole. She points the box at a tree {h} m tall standing {a} m from the hole. How tall is the inverted image on the screen, in cm?",
@@ -158,13 +159,13 @@
     scenarios: [
       {},
       { vars: { b: { values: [100, 120, 150, 160, 180, 200, 240, 250] }, tb: [1, 2], D: "pick(tb, 1400000, 3480)", Lk: "pick(tb, 150000000, 384000)", dm: "D * b * 10 / Lk" },
-        where: ["dm > 0"], answer: "dm", decimals: 1, unit: "mm",
+        where: ["dm > 0", "abs(100 * dm - round(100 * dm)) < 0.000001"], answer: "dm", decimals: 2, unit: "mm",
         distractors: ["dm * 10", "dm / 10", "dm * 2", "dm / 2", "D * b / Lk"],
         text: KK("{if:tb == 1|Güneş'i|Dolunayı} güvenle gözlemek için uzun bir karton borunun bir ucuna iğne deliği açılıyor, öbür ucuna beyaz bir ekran konuyor; delik ile ekran arası {b} cm'dir. {if:tb == 1|Güneş'in çapı yaklaşık 1,4 milyon km, Dünya'ya uzaklığı 150 milyon km|Ay'ın çapı yaklaşık 3480 km, Dünya'ya uzaklığı 384 000 km} kabul edildiğine göre ekranda oluşan dairesel görüntünün çapı kaç mm'dir?",
           "To observe the {if:tb == 1|Sun|full Moon} safely, a pinhole is made at one end of a long cardboard tube and a white screen is placed at the other end, {b} cm from the hole. Taking {if:tb == 1|the Sun's diameter as about 1.4 million km and its distance from the Earth as 150 million km|the Moon's diameter as about 3480 km and its distance from the Earth as 384 000 km}, what is the diameter of the round image on the screen, in mm?",
           "Um {if:tb == 1|die Sonne|den Vollmond} gefahrlos zu beobachten, wird in ein Ende einer langen Pappröhre ein Nadelloch gestochen und am anderen Ende, {b} cm entfernt, ein weißer Schirm angebracht. Mit {if:tb == 1|einem Sonnendurchmesser von etwa 1,4 Millionen km und 150 Millionen km Abstand zur Erde|einem Monddurchmesser von etwa 3480 km und 384 000 km Abstand zur Erde}: Welchen Durchmesser hat das runde Bild auf dem Schirm in mm?") },
       { vars: { h: { values: [3, 4, 5, 6] }, a: { values: [15, 20, 25, 30, 40] }, b: { values: [10, 12, 15, 18, 20] }, hi: "h * b / a" },
-        where: ["hi >= 1", "a != b"], answer: "hi", decimals: 1, unit: "cm",
+        where: ["hi >= 1", "a != b", "abs(100 * hi - round(100 * hi)) < 0.000001"], answer: "hi", decimals: 2, unit: "cm",
         distractors: ["h * a / b", "hi * 2", "hi / 2", "h * (b + 5) / a", "h * b / (a + b)"],
         text: KK("Karanlık bir sınıfta, iğne deliği açılmış bir karton levhanın {a} cm önüne alevi {h} cm uzunluğunda bir mum konuyor; levhanın {b} cm arkasında beyaz bir ekran vardır. Ekranda oluşan ters alev görüntüsünün boyu kaç cm'dir?",
           "In a dark classroom, a candle with a flame {h} cm tall is placed {a} cm in front of a card with a pinhole; a white screen is {b} cm behind the card. How tall is the inverted image of the flame on the screen, in cm?",
@@ -176,14 +177,14 @@
           "A photography-club member photographs a building {H} m tall with a pinhole camera whose hole-to-screen distance is {b} cm. The building appears {hi} cm tall on the screen. How far is the camera from the building, in metres?",
           "Ein Mitglied des Fotoclubs fotografiert ein {H} m hohes Gebäude mit einer Lochkamera, deren Abstand Loch–Schirm {b} cm beträgt. Auf dem Schirm ist das Gebäude {hi} cm hoch. Wie weit ist die Kamera vom Gebäude entfernt (in m)?") },
       { vars: { e: { values: [3, 4, 5, 6] }, x: { values: [60, 80, 100, 120, 150] }, hi: { values: [60, 75, 80, 90, 100, 120] }, H: "hi * x / (e * 100)" },
-        where: ["H >= 20", "H <= 80"], answer: "H", decimals: 1, unit: "m",
+        where: ["H >= 20", "H <= 80", "abs(100 * H - round(100 * H)) < 0.000001"], answer: "H", decimals: 2, unit: "m",
         distractors: ["hi * e / x", "H * 2", "H / 2", "hi * x / e / 10", "hi / 100 * (x + e) / e * 1.5"],
         text: KK("Bir müzede, karanlık bir odanın penceresindeki küçük bir delik oda boyutunda bir kamera obscura oluşturuyor. Delikten {x} m uzaktaki bir minarenin ters görüntüsü, delikten {e} m uzaktaki karşı duvarda {hi} cm boyunda görünüyor. Minarenin boyu kaç metredir?",
           "In a museum, a small hole in the window of a dark room turns the room into a camera obscura. The inverted image of a minaret {x} m from the hole appears {hi} cm tall on the opposite wall, {e} m from the hole. How tall is the minaret, in metres?",
           "In einem Museum macht ein kleines Loch im Fenster eines dunklen Raums den Raum zur Camera obscura. Das umgekehrte Bild eines {x} m vom Loch entfernten Minaretts erscheint auf der {e} m entfernten Gegenwand {hi} cm hoch. Wie hoch ist das Minarett in Metern?") },
     ],
     figure: (v, f) => {
-      const s = f.svg(320, 166);
+      const s = f.svg(320, 182);
       const cy = 78, hx = 210, sx = 300;
       s.add(f.rect(hx, 30, sx - hx, 96, "ghost"), f.line(hx, 30, hx, cy - 3), f.line(hx, cy + 3, hx, 126), f.line(sx, 30, sx, 126, "screen"));
       s.add(f.arrow(40, cy + 34, 40, cy - 40, "ln", 9), f.dashed(40, cy - 40, sx, cy + 24), f.dashed(40, cy + 34, sx, cy - 20));
@@ -191,6 +192,7 @@
       s.add(f.text(40, cy - 52, f.t({ tr: "cisim", en: "object", de: "Gegenstand" }), { cls: "mut" }));
       s.add(f.text(hx, 20, f.t({ tr: "delik", en: "pinhole", de: "Loch" }), { cls: "mut" }), f.text(sx, 20, f.t({ tr: "ekran", en: "screen", de: "Schirm" }), { cls: "mut", a: "end" }));
       s.add(f.dimH(40, hx, 150, f.t({ tr: "cisim–delik", en: "object–hole", de: "Gegenstand–Loch" }), false), f.dimH(hx, sx, 150, f.t({ tr: "delik–ekran", en: "hole–screen", de: "Loch–Schirm" }), false));
+      s.add(f.text(160, 177, f.t([{ tr: "Ayakkabı kutusu", en: "Shoebox", de: "Schuhkarton" }, { tr: "Güneş / Ay gözlemi", en: "Sun / Moon viewing", de: "Sonne / Mond" }, { tr: "Mum alevi", en: "Candle flame", de: "Kerzenflamme" }, { tr: "Bina fotoğrafı", en: "Building photo", de: "Gebäudefoto" }, { tr: "Camera obscura odası", en: "Camera obscura room", de: "Camera-obscura-Raum" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });
@@ -231,7 +233,7 @@
       BA("Bir otel odasında dolap kapağına yapıştırılmış bir boy aynası vardır; bir misafir aynanın karşısına geçiyor.", "In a hotel room, a full-length mirror is fixed to the wardrobe door; a guest stands in front of it.", "In einem Hotelzimmer ist ein Ganzkörperspiegel an der Schranktür befestigt; ein Gast stellt sich davor."),
     ],
     figure: (v, f) => {
-      const s = f.svg(320, 200);
+      const s = f.svg(320, 216);
       const k = 160 / 200, fl = 186, xm = 250, xp = 250 - Math.min(v.x, 3) * 50, Y = (h) => fl - h * k;
       s.add(f.ground(10, 300, fl), f.line(xm + 3, 8, xm + 3, fl, "thin"), f.line(xm, Y(v.bm), xm, Y(v.tp), "mirror"));
       const top = Y(v.H), eye = Y(v.e), neck = top + 22 * k * 1.25, hip = Y(v.H * 0.52);
@@ -239,6 +241,7 @@
       s.add(f.line(xp, top + 20, xp, hip), f.line(xp, hip, xp - 9, fl), f.line(xp, hip, xp + 9, fl), f.line(xp, neck + 8, xp - 12, hip - 6), f.line(xp, neck + 8, xp + 12, hip - 6));
       s.add(f.line(xm, Y(v.bm), xm + 8, Y(v.bm), "thin"), f.text(xm + 11, Y(v.bm), f.n(v.bm) + " cm", { cls: "mut", a: "start" }));
       s.add(f.line(xm, Y(v.tp), xm + 8, Y(v.tp), "thin"), f.text(xm + 11, Y(v.tp), f.n(v.tp) + " cm", { cls: "mut", a: "start" }));
+      s.add(f.text(160, 211, f.t([{ tr: "Deneme kabini", en: "Fitting room", de: "Umkleidekabine" }, { tr: "Spor salonu", en: "Gym", de: "Sporthalle" }, { tr: "Dans stüdyosu", en: "Dance studio", de: "Tanzstudio" }, { tr: "Okul koridoru", en: "School corridor", de: "Schulflur" }, { tr: "Otel odası", en: "Hotel room", de: "Hotelzimmer" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });

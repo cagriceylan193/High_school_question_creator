@@ -109,7 +109,7 @@
         "Der Bildschirm einer Spedition zeigt die aus GPS-Daten relativ zu einer Mautstelle erstellten Ort-Zeit-Diagramme der Lastwagen K und L auf einer geraden Autobahn für die ersten 10 Sekunden. Die Lastwagen behalten ihre Geschwindigkeiten bei. Wie weit sind sie zur Zeit t = {tq} s in Metern voneinander entfernt?") },
     ],
     figure: (v, f) => {
-      const s = f.svg(320, 210);
+      const s = f.svg(320, 226);
       const o = { x: 56, y: 26, w: 200, h: 150, xmax: 10, ymin: 0, ymax: 200, xticks: [5, 10], yticks: [], xLabel: "t (s)", yLabel: "x (m)", pts: [[0, v.xK0], [10, v.xK1]] };
       s.add(f.graph(o));
       const X = (t) => o.x + (t / o.xmax) * o.w, Y = (x) => o.y + o.h - (x / o.ymax) * o.h;
@@ -117,6 +117,7 @@
       const ys = [...new Set([v.xK0, v.xK1, v.xL0, v.xL1])].filter((x) => x !== 0);
       ys.forEach((x) => s.add(f.dashed(X(0), Y(x), X(10), Y(x)), f.text(X(0) - 6, Y(x), f.n(x), { cls: "mut", a: "end", size: 11 })));
       s.add(f.text(X(10) + 8, Y(v.xK1), "K", { cls: "b", a: "start" }), f.text(X(10) + 8, Y(v.xL1) + (Math.abs(v.xL1 - v.xK1) < 25 ? 12 : 0), "L", { cls: "b", a: "start" }));
+      s.add(f.text(160, 221, f.t([{ tr: "Karayolu araçları", en: "Road vehicles", de: "Straßenfahrzeuge" }, { tr: "Trenler", en: "Trains", de: "Züge" }, { tr: "Tekneler", en: "Boats", de: "Boote" }, { tr: "Kargo dronları", en: "Cargo drones", de: "Frachtdrohnen" }, { tr: "Kamyonlar", en: "Trucks", de: "Lkw" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });

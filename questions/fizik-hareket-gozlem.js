@@ -62,7 +62,7 @@
         "Ein aufziehbarer Spielzeugroboter, der über einen Tisch läuft, wird neben einem Lineal von einer Zeitrafferkamera alle {dt} s fotografiert. Die Positionen seiner Nase auf den nummerierten Fotos stehen in Abbildung und Tabelle. Der Roboter läuft immer in dieselbe Richtung. Wie groß ist sein Durchschnittstempo in m/s zwischen Foto {p1} und Foto {p2}?") },
     ],
     figure: (v, f) => {
-      const s = f.svg(320, 150);
+      const s = f.svg(320, 166);
       const X = (c) => 18 + c * 3.5, y0 = 46;
       s.add(f.rect(X(0), y0, 280, 10, "obj"));
       for (let c = 0; c <= 80; c += 5) s.add(f.line(X(c), y0, X(c), y0 + (c % 10 === 0 ? 7 : 4), "thin"));
@@ -74,6 +74,7 @@
         [f.t(v.kurgu === 1 || v.kurgu === 3 ? { tr: "Çakma", en: "Flash", de: "Blitz" } : v.kurgu === 4 ? { tr: "İşaret", en: "Mark", de: "Marke" } : v.kurgu === 5 ? { tr: "Fotoğraf", en: "Photo", de: "Foto" } : { tr: "Kare", en: "Frame", de: "Bild" }), "1", "2", "3", "4", "5", "6"],
         ["x (cm)", ...P.map((p) => f.n(p))],
       ]));
+      s.add(f.text(160, 161, f.t([{ tr: "Oyuncak araba", en: "Toy car", de: "Spielzeugauto" }, { tr: "Hava masası", en: "Air table", de: "Lufttisch" }, { tr: "Hava rayı", en: "Air track", de: "Luftkissenbahn" }, { tr: "Bilyeli oluk", en: "Marble chute", de: "Murmelrinne" }, { tr: "Kurmalı robot", en: "Wind-up robot", de: "Aufzugroboter" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });
@@ -166,7 +167,7 @@
         "Der Gehweg um einen runden Platz hat den Radius {r} m. Ein Wachmann auf Streife startet in A, geht in der gezeigten Richtung {if:k > 3|nach 1 voller Runde |}{if:k == 1 or k == 5|ein Sechstel|{if:k == 3|fünf Sechstel|die Hälfte}} des Kreises{if:k > 3| zusätzlich|} und hält am Häuschen in B. Der Gang dauert {tdk} min. Wie groß ist {if:q == 1|der Betrag seiner mittleren Geschwindigkeit|sein Durchschnittstempo} von A nach B in m/s? (Nimm π = 3.)") },
     ],
     figure: (v, f) => {
-      const s = f.svg(300, 200);
+      const s = f.svg(300, 216);
       const cx = 150, cy = 100, R = 72;
       const angB = 2 * Math.PI * v.fr;
       const P = (a, rr = R) => [cx + rr * Math.cos(a), cy - rr * Math.sin(a)];
@@ -178,6 +179,7 @@
       s.add(f.polyline(pts, "acc"), f.arrow(pts[pts.length - 2][0], pts[pts.length - 2][1], pts[pts.length - 1][0], pts[pts.length - 1][1], "acc", 8));
       s.add(f.dot(A[0], A[1], 4), f.text(A[0] + 10, A[1] + 14, "A", { cls: "b", a: "start" }));
       s.add(f.dot(B[0], B[1], 4), f.text(B[0] + 14 * Math.cos(angB), B[1] - 14 * Math.sin(angB), "B", { cls: "b" }));
+      s.add(f.text(150, 211, f.t([{ tr: "Koşu yolu", en: "Running track", de: "Laufbahn" }, { tr: "Velodrom", en: "Velodrome", de: "Radrennbahn" }, { tr: "Gölet kıyısı", en: "Pond shore", de: "Teichufer" }, { tr: "Kale surları", en: "Castle walls", de: "Burgmauer" }, { tr: "Meydan kaldırımı", en: "Square pavement", de: "Platzweg" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });

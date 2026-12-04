@@ -215,7 +215,7 @@
         "Bei einem Roboterwettbewerb werden die Motoren der Roboter K, L und M auf einer ebenen, glatten Bahn auf verschiedene Antriebskräfte eingestellt; die Reibung ist vernachlässigbar. Das Beschleunigung-Kraft-Diagramm (a–F) aus den gemessenen Beschleunigungen ist abgebildet."),
     ],
     figure: (v, f) => {
-      const s = f.svg(300, 248);
+      const s = f.svg(300, 264);
       const sw = v.kurgu === 2 || v.kurgu === 4;
       const ox = 46, oy = 214, u = 30, N = 6;
       const X = (t) => ox + t * u, Y = (t) => oy - t * u;
@@ -225,14 +225,15 @@
       }
       s.add(f.text(X(0) - 8, Y(0) + 10, "0", { cls: "mut", a: "end" }));
       s.add(f.arrow(X(0), Y(0) + 4, X(0), Y(N) - 18), f.arrow(X(0) - 4, Y(0), X(N) + 20, Y(0)));
-      s.add(f.text(X(0) + 8, Y(N) - 14, sw ? "F (N)" : "a (m/s²)", { a: "start" }), f.text(X(N) + 6, Y(0) - 14, sw ? "a (m/s²)" : "F (N)", { a: "start" }));
+      s.add(f.text(X(0) + 8, Y(N) - 28, sw ? "F (N)" : "a (m/s²)", { a: "start" }), f.text(X(N) + 6, Y(0) - 14, sw ? "a (m/s²)" : "F (N)", { a: "start" }));
       for (const L of ["K", "L", "M"]) {
         const px = sw ? v["a" + L] : v["F" + L], py = sw ? v["F" + L] : v["a" + L];
         const k = Math.min(N / px, N / py);
         const ex = px * k, ey = py * k;
         s.add(f.line(X(0), Y(0), X(ex), Y(ey), "plot"), f.dot(X(px), Y(py), 3.5));
-        s.add(f.text(X(ex) + (ey >= N - 0.01 ? 0 : 10), Y(ey) - (ey >= N - 0.01 ? 10 : 0), L, { cls: "b" }));
+        s.add(f.text(X(ex) + (ey >= N - 0.01 ? 0 : 10), Y(ey) - (ey >= N - 0.01 ? 10 : 0), L, { cls: "b", halo: true }));
       }
+      s.add(f.text(150, 259, f.t([{ tr: "Hava rayı arabaları", en: "Air-track carts", de: "Luftkissenbahn-Wagen" }, { tr: "Buz pisti diskleri", en: "Ice-rink pucks", de: "Eisbahn-Pucks" }, { tr: "Alışveriş arabaları", en: "Shopping carts", de: "Einkaufswagen" }, { tr: "Uzay istasyonu kutuları", en: "Space-station boxes", de: "Raumstation-Kisten" }, { tr: "Yarış robotları", en: "Racing robots", de: "Rennroboter" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });

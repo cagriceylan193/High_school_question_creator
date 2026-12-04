@@ -51,7 +51,7 @@
         "Auf einer Theaterbühne wird in der Pause eine fahrbare Kulissenplattform von vier Bühnenarbeitern gleichzeitig waagerecht entlang einer Geraden geschoben und gezogen. Die Kräfte sind eingezeichnet. Rechts ist positiv (+). Wie groß ist die Resultierende dieser vier Kräfte in N? (Richtung durch das Vorzeichen.)") },
     ],
     figure: (v, f) => {
-      const s = f.svg(330, 170);
+      const s = f.svg(330, 186);
       const cx = 165, y0 = 110, half = 28, k = 1.15;
       s.add(f.line(10, y0 + 22, 320, y0 + 22, "thin"), f.rect(cx - half, y0 - 12, 2 * half, 26, "obj", 3), f.circle(cx - 16, y0 + 17, 5), f.circle(cx + 16, y0 + 17, 5));
       const Fs = [[v.f1, v.s1], [v.f2, v.s2], [v.f3, v.s3], [v.f4, v.s4]];
@@ -63,6 +63,7 @@
         s.add(f.text(x2 + d * 6, yy, "F_" + (i + 1) + " = " + f.n(m) + " N", { a: d > 0 ? "start" : "end", size: 11 }));
       });
       s.add(f.arrow(250, 160, 290, 160), f.text(296, 160, "+", { a: "start", cls: "mut" }));
+      s.add(f.text(165, 181, f.t([{ tr: "Taşıma arabası", en: "Cart", de: "Transportwagen" }, { tr: "Yük kızağı", en: "Cargo sled", de: "Lastenschlitten" }, { tr: "Sal", en: "Raft", de: "Floß" }, { tr: "Yük vagonu", en: "Freight wagon", de: "Güterwagen" }, { tr: "Dekor platformu", en: "Set platform", de: "Bühnenplattform" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });
@@ -114,7 +115,7 @@
         "Ein Schwimmsteg im Hafen ist an einem Punkt mit zwei Seilen an zwei Ankern befestigt. Im Sturm üben die Seile waagerechte Kräfte F<sub>1</sub> = {F1} kN und F<sub>2</sub> = {F2} kN aus; durch Versetzen der Anker lässt sich der Winkel θ zwischen den Seilen ändern. Demnach:") },
     ],
     figure: (v, f) => {
-      const s = f.svg(320, 170);
+      const s = f.svg(320, 186);
       s.add(v.kurgu === 1 ? f.poly([[20, 70], [120, 70], [140, 85], [120, 100], [20, 100]], "obj") : f.rect(60, 68, 80, 34, "obj", 4), f.dot(140, 85, 3));
       const a1 = -0.38, a2 = 0.42, L1 = 70 + v.F1 * 4, L2 = 70 + v.F2 * 4;
       const P1 = [140 + L1 * Math.cos(a1), 85 + L1 * Math.sin(a1)], P2 = [140 + L2 * Math.cos(a2), 85 + L2 * Math.sin(a2)];
@@ -123,6 +124,7 @@
       s.add(f.arrow(140, 85, 140 + 44 * Math.cos(a1), 85 + 44 * Math.sin(a1), "acc"), f.arrow(140, 85, 140 + 44 * Math.cos(a2), 85 + 44 * Math.sin(a2), "acc"));
       s.add(f.text(P1[0] - 6, P1[1] - 18, "F_1", { cls: "b" }), f.text(P2[0] - 6, P2[1] + 18, "F_2", { cls: "b" }));
       s.add(f.path(`M${140 + 26 * Math.cos(a1)},${85 + 26 * Math.sin(a1)} A26,26 0 0,1 ${140 + 26 * Math.cos(a2)},${85 + 26 * Math.sin(a2)}`, "thin"), f.text(176, 86, "θ", { cls: "mut" }));
+      s.add(f.text(160, 181, f.t([{ tr: "Römorkörler", en: "Tugboats", de: "Schlepper" }, { tr: "Traktörler", en: "Tractors", de: "Traktoren" }, { tr: "Kanal mavnası", en: "Canal barge", de: "Kanalkahn" }, { tr: "İş makineleri", en: "Work machines", de: "Baumaschinen" }, { tr: "Yüzer iskele", en: "Floating pier", de: "Schwimmsteg" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });
@@ -160,7 +162,7 @@
         "Eine Teppichreinigungsmaschine wird von zwei Mitarbeitern an zwei Griffen waagerecht gezogen. In der Draufsicht zieht Person 1 nach Osten mit F<sub>1</sub> = {F1} N, Person 2 nach Nordosten mit F<sub>2</sub> = {F2} N unter {a}° zur Ostrichtung. Osten ist die +x-Achse, Norden die +y-Achse. (sin 37° = cos 53° = 0,6; cos 37° = sin 53° = 0,8)") },
     ],
     figure: (v, f) => {
-      const s = f.svg(320, 190);
+      const s = f.svg(320, 206);
       const ox = 90, oy = 146, k = 2.4, rad = (v.a * Math.PI) / 180;
       s.add(f.grid(20, 20, 14, 7, 20), f.box(ox - 22, oy - 14, 44, 28, ""));
       s.add(f.arrow(ox + 22, oy, ox + 22 + v.F1 * k, oy, "acc"), f.text(ox + 22 + v.F1 * k + 6, oy + 12, "F_1", { cls: "b", a: "start" }));
@@ -168,6 +170,7 @@
       s.add(f.arrow(ox + 16, oy - 14, ex, ey, "acc"), f.text(ex + 8, ey, "F_2", { cls: "b", a: "start" }));
       s.add(f.path(`M${ox + 46},${oy - 14} A30,30 0 0,0 ${ox + 16 + 30 * Math.cos(rad)},${oy - 14 - 30 * Math.sin(rad)}`, "thin"), f.text(ox + 56, oy - 24, f.n(v.a) + "°", { cls: "mut", size: 11, a: "start" }));
       s.add(f.arrow(34, 56, 66, 56), f.text(70, 56, "+x", { cls: "mut", size: 10, a: "start" }), f.arrow(34, 56, 34, 24), f.text(40, 26, "+y", { cls: "mut", size: 10, a: "start" }));
+      s.add(f.text(160, 201, f.t([{ tr: "Sandık", en: "Crate", de: "Kiste" }, { tr: "Kızak", en: "Sled", de: "Schlitten" }, { tr: "Kayık", en: "Rowing boat", de: "Ruderboot" }, { tr: "Şişme bot", en: "Inflatable boat", de: "Schlauchboot" }, { tr: "Halı yıkama makinesi", en: "Carpet washer", de: "Teppichwäscher" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
     parts: [

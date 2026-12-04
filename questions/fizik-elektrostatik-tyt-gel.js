@@ -52,7 +52,7 @@
           `III. ${nm("a3", "de")} wird {if:a3 < b3|positiv|negativ}, ${nm("x3", "de")} {if:x3 < y3|positiv|negativ}; {if:(a3 < b3) == (x3 < y3)|gleichnamig, also Abstoßung|ungleichnamig, also Anziehung}. Die Aussage ist {if:((a3 < b3) == (x3 < y3)) == (i3 == 1)|richtig|falsch}.`],
       },
       figure: (v, f) => {
-        const s = f.svg(300, 214);
+        const s = f.svg(300, 228);
         s.add(f.text(150, 12, f.t({ tr: "(+) uç", en: "(+) end", de: "(+)-Ende" }), { cls: "mut" }));
         s.add(f.table(40, 24, [44, 176], 26, [[f.t({ tr: "Sıra", en: "No.", de: "Nr." }), f.t({ tr: "Madde", en: "Material", de: "Stoff" })], ...P.mat[f.lang || "tr"].map((m, i) => [String(i + 1), m])]));
         s.add(f.text(150, 24 + 7 * 26 + 12, f.t({ tr: "(−) uç", en: "(−) end", de: "(−)-Ende" }), { cls: "mut" }));
@@ -187,7 +187,7 @@
         "In einer elektrostatischen Lackiererei werden zwei geladene, schwebende Farbtröpfchen (K und L) als Punktladungen modelliert; das Feld zwischen ihnen ist abgebildet."),
     ],
     figure: (v, f) => {
-      const W = 320, H = 200, s = f.svg(W, H);
+      const W = 320, H = 200, s = f.svg(320, 216);
       const C = [{ x: 112, y: 100, q: v.qK, L: "K" }, { x: 208, y: 100, q: v.qL, L: "L" }];
       const E = (x, y) => { let ex = 0, ey = 0; for (const c of C) { const dx = x - c.x, dy = y - c.y, r3 = Math.pow(dx * dx + dy * dy, 1.5); ex += (c.q * dx) / r3; ey += (c.q * dy) / r3; } return [ex, ey]; };
       C.forEach((c, i) => {
@@ -214,6 +214,7 @@
         }
       });
       for (const c of C) s.add(f.circle(c.x, c.y, 11), f.text(c.x, c.y, c.L, { cls: "b" }));
+      s.add(f.text(160, 211, f.t([{ tr: "Simülasyon", en: "Simulation", de: "Simulation" }, { tr: "Yağda irmik taneleri", en: "Semolina in oil", de: "Grieß in Öl" }, { tr: "Van de Graaff kubbeleri", en: "Van de Graaff domes", de: "Van-de-Graaff-Kugeln" }, { tr: "Fırtına bulutu modeli", en: "Storm-cloud model", de: "Gewitterwolken-Modell" }, { tr: "Boya damlacıkları", en: "Paint droplets", de: "Lacktröpfchen" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });

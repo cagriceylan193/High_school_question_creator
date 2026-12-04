@@ -104,11 +104,12 @@
         "In einer Fabrik stehen die reinen Stoffe X, Y und Z in einem Regal neben dem Ofenraum; ihre Schmelz- und Siedepunkte bei Normaldruck stehen in der Tabelle. Die Raumtemperatur beträgt {Te} °C. Demnach:") },
     ],
     figure: (v, f) => {
-      const s = f.svg(320, 112);
+      const s = f.svg(320, 128);
       s.add(f.table(5, 4, [70, 120, 120], 26, [
         [f.t({ tr: "Madde", en: "Substance", de: "Stoff" }), f.t({ tr: "Erime n. (°C)", en: "Melting pt (°C)", de: "Schmelzpkt. (°C)" }), f.t({ tr: "Kaynama n. (°C)", en: "Boiling pt (°C)", de: "Siedepkt. (°C)" })],
         ["X", f.n(v.EX), f.n(v.KX)], ["Y", f.n(v.EY), f.n(v.KY)], ["Z", f.n(v.EZ), f.n(v.KZ)],
       ]));
+      s.add(f.text(160, 123, f.t([{ tr: "Laboratuvar", en: "Laboratory", de: "Labor" }, { tr: "Gezegen yüzeyi", en: "Planet surface", de: "Planetenoberfläche" }, { tr: "Soğuk hava deposu", en: "Cold store", de: "Kühlhaus" }, { tr: "Kutup istasyonu", en: "Polar station", de: "Polarstation" }, { tr: "Fabrika fırın odası", en: "Factory furnace room", de: "Fabrik-Ofenraum" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });
@@ -150,13 +151,14 @@
         "In einer Recyclinganlage wurden die sortierten Schrottstücke K, L und M je bis zu ihrer Schmelztemperatur erhitzt und sind vollständig fest. Die Tabelle nennt Massen, Schmelztemperaturen und spezifische Schmelzwärmen. Wie verhalten sich die Wärmemengen Q<sub>K</sub>, Q<sub>L</sub> und Q<sub>M</sub>, die zum vollständigen Schmelzen jeder Probe nötig sind? (Keine Wärmeverluste.)") },
     ],
     figure: (v, f) => {
-      const s = f.svg(330, 112);
+      const s = f.svg(330, 128);
       s.add(f.table(4, 4, [56, 76, 98, 92], 26, [
         [f.t({ tr: "Örnek", en: "Sample", de: "Probe" }), f.t({ tr: "Kütle (g)", en: "Mass (g)", de: "Masse (g)" }), f.t({ tr: "Erime sıc. (°C)", en: "Melting (°C)", de: "Schmelzt. (°C)" }), f.t({ tr: "Erime ısısı", en: "L_f (J/g)", de: "L_f (J/g)" })],
         ["K", f.n(v.mK), f.n(v.tK), f.n(v.lK) + (f.lang === "tr" ? " J/g" : "")],
         ["L", f.n(v.mL), f.n(v.tL), f.n(v.lL) + (f.lang === "tr" ? " J/g" : "")],
         ["M", f.n(v.mM), f.n(v.tM), f.n(v.lM) + (f.lang === "tr" ? " J/g" : "")],
       ]));
+      s.add(f.text(165, 123, f.t([{ tr: "Laboratuvar örnekleri", en: "Lab samples", de: "Laborproben" }, { tr: "Kuyumcu külçeleri", en: "Jeweller's ingots", de: "Goldschmied-Barren" }, { tr: "Dökümhane parçaları", en: "Foundry parts", de: "Gießerei-Teile" }, { tr: "Mum blokları", en: "Wax blocks", de: "Wachsblöcke" }, { tr: "Hurda parçaları", en: "Scrap pieces", de: "Schrottteile" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });

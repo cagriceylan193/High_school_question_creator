@@ -129,7 +129,7 @@
         "Im Musikunterricht werden die Wiederholungen eines Metronoms, des Taktstocks einer Dirigentin und der Schläge eines Schlagzeugers (K, L, M) gemessen."),
     ],
     figure: (v, f) => {
-      const s = f.svg(320, 112);
+      const s = f.svg(320, 128);
       const g = (X) => {
         const u = v["u" + X];
         if (u === 1) return f.n(v["a" + X]) + f.t({ tr: " kez / ", en: " times / ", de: "-mal / " }) + f.n(v["b" + X]) + " s";
@@ -140,6 +140,7 @@
         ["", f.t({ tr: "Gözlem", en: "Observation", de: "Beobachtung" })],
         ...["K", "L", "M"].map((X) => [X, g(X)]),
       ]));
+      s.add(f.text(160, 123, f.t([{ tr: "Fizik laboratuvarı", en: "Physics lab", de: "Physiklabor" }, { tr: "Spor salonu", en: "Gym", de: "Sporthalle" }, { tr: "Kıyıda doğa gözlemi", en: "Nature on the shore", de: "Natur am Ufer" }, { tr: "Evde", en: "At home", de: "Zu Hause" }, { tr: "Müzik dersi", en: "Music class", de: "Musikunterricht" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });

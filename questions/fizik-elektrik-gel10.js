@@ -74,11 +74,12 @@
         "Bei einem Wettbewerb für Notleuchten bauen drei Teams mit denselben gleichen Zellen und gleichen kleinen Glühlampen die Prototypen K, L und M. In jedem Prototyp bilden die Zellen parallele Zweige mit gleich vielen Zellen in Reihe pro Zweig; die Lampen sind zueinander parallel geschaltet. Die Tabelle nennt die Schaltungen der Prototypen."),
     ],
     figure: (v, f) => {
-      const s = f.svg(326, 112);
+      const s = f.svg(326, 128);
       s.add(f.table(3, 4, [50, 96, 92, 82], 26, [
         ["", f.t({ tr: "Seri pil", en: "Cells/branch", de: "Zellen/Zweig" }), f.t({ tr: "Paralel kol", en: "Branches", de: "Zweige" }), f.t({ tr: "Lamba", en: "Lamps", de: "Lampen" })],
         ...["K", "L", "M"].map((X) => [X, f.n(v["s" + X]), f.n(v["p" + X]), f.n(v["l" + X])]),
       ]));
+      s.add(f.text(163, 123, f.t([{ tr: "Laboratuvar devreleri", en: "Lab circuits", de: "Laborschaltungen" }, { tr: "Kamp fenerleri", en: "Camping lanterns", de: "Campinglaternen" }, { tr: "Tiyatro dekoru", en: "Theatre set", de: "Theaterkulisse" }, { tr: "Bahçe aydınlatması", en: "Garden lighting", de: "Gartenbeleuchtung" }, { tr: "Acil durum lambası", en: "Emergency lamp", de: "Notlampe" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });
@@ -217,11 +218,12 @@
         "Ein Gärtner testet ein Stück des Bodenheizkabels, das unter die Anzuchtbeete gelegt werden soll."),
     ],
     figure: (v, f) => {
-      const s = f.svg(300, 112);
+      const s = f.svg(300, 128);
       s.add(f.table(20, 4, [90, 90, 90], 26, [
         [f.t({ tr: "Ölçüm", en: "Reading", de: "Messung" }), "V (V)", "I (A)"],
         ["1", f.n(v.V1), f.n(v.I1)], ["2", f.n(v.V2), f.n(v.I2)], ["3", f.n(v.V3), f.n(v.I3)],
       ]));
+      s.add(f.text(150, 123, f.t([{ tr: "Laboratuvar teli", en: "Lab wire", de: "Labordraht" }, { tr: "Akvaryum ısıtıcısı", en: "Aquarium heater", de: "Aquarienheizer" }, { tr: "Ekmek kızartma makinesi", en: "Toaster", de: "Toaster" }, { tr: "3B yazıcı tablası", en: "3D printer bed", de: "3D-Druckerbett" }, { tr: "Toprak ısıtma kablosu", en: "Soil heating cable", de: "Bodenheizkabel" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
   });
