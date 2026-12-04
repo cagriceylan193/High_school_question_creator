@@ -433,6 +433,23 @@
           "Bir fiber optik kablonun çekirdeğinin kırıcılık indisi n<sub>1</sub> = {n1}, çekirdeği saran kılıfınki ise n<sub>2</sub> = {n2} değerindedir. (sin 37° = 0,6; sin 45° ≈ 0,71; sin 53° = 0,8; sin 60° ≈ 0,87) Buna göre,",
           "The core of an optical fibre has refractive index n<sub>1</sub> = {n1}; the cladding around it has n<sub>2</sub> = {n2}. (sin 37° = 0.6; sin 45° ≈ 0.71; sin 53° = 0.8; sin 60° ≈ 0.87)",
           "Der Kern eines Lichtleiters hat den Brechungsindex n<sub>1</sub> = {n1}, der umgebende Mantel n<sub>2</sub> = {n2}. (sin 37° = 0,6; sin 45° ≈ 0,71; sin 53° = 0,8; sin 60° ≈ 0,87)"),
+        figure: (v, f) => {
+          const s = f.svg(340, 160), x0 = 20, x1 = 320, yt = 56, yb = 104, r = Math.PI / 180, dx = (yb - yt) * Math.tan(v.a * r);
+          s.add(f.rect(x0, 26, x1 - x0, yt - 26, "obj"), f.rect(x0, yb, x1 - x0, 134 - yb, "obj"), f.rect(x0, yt, x1 - x0, yb - yt, "liq"), f.line(x0, yt, x1, yt), f.line(x0, yb, x1, yb));
+          let x = x0 + 30, y = yt, up = false;
+          const pts = [[x, y]];
+          while (x + dx < x1 - 10) { x += dx; y = up ? yt : yb; up = !up; pts.push([x, y]); }
+          pts.unshift([x0, yt + (yb - yt) * 0]);
+          pts[0] = [x0, (pts[1][1] === yb ? yt : yb)];
+          for (let i = 0; i + 1 < pts.length; i++) s.add(i === 0 ? f.arrow(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], "acc", 7) : f.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], "acc"));
+          const q = pts[2] || pts[1];
+          s.add(f.dashed(q[0], q[1] === yb ? yb + 18 : yt - 18, q[0], q[1] === yb ? yt + 6 : yb - 6),
+            f.text(q[0] + 8, q[1] === yb ? yb - 12 : yt + 12, f.$("a") + "°", { a: "start", size: 11, halo: true }),
+            f.text(x1 - 6, 41, f.t({ tr: "kılıf", en: "cladding", de: "Mantel" }) + ": n₂ = " + f.$("n2"), { a: "end", size: 11, halo: true }),
+            f.text(x1 - 6, 120, f.t({ tr: "kılıf", en: "cladding", de: "Mantel" }) + ": n₂ = " + f.$("n2"), { a: "end", size: 11, halo: true }),
+            f.text(x0 + 4, 150, f.t({ tr: "çekirdek", en: "core", de: "Kern" }) + ": n₁ = " + f.$("n1"), { a: "start", size: 11, halo: true }));
+          return s;
+        },
         steps: T(
           ["I. Işık çekirdekten (büyük n) kılıfa (küçük n) geçerken sınır açısı: sin θ<sub>s</sub> = n<sub>2</sub> / n<sub>1</sub> = {n2} / {n1} = {=n2/n1:2}. Yargıdaki değer {=if(s1, n2 / n1, 1 / n1):2} → I. yargı {if:s1|doğru|yanlış}{if:s1||; 1 / n<sub>1</sub> çekirdek–hava yüzeyi içindir}.", "II. sin {a}° = {sa}; {if:sa > n2 / n1|bu değer sınır değerinden ({=n2/n1:2}) büyük, gelme açısı sınır açısını aşar → tam yansıma olur|bu değer sınır değerinden ({=n2/n1:2}) küçük, ışın kılıfa kırılarak geçer}. II. yargı {if:sa > n2 / n1|doğru|yanlış}.", "III. sin θ<sub>s</sub> = n<sub>kılıf</sub> / n<sub>1</sub>: kılıfın indisi {n2} yerine {n3} olunca sınır açısı {if:n3 > n2|büyür|küçülür}. III. yargı {if:if(s3, n3 > n2, n3 < n2)|doğru|yanlış}."],
           ["I. From the core (larger n) to the cladding (smaller n) the critical angle is given by sin θ<sub>c</sub> = n<sub>2</sub> / n<sub>1</sub> = {n2} / {n1} = {=n2/n1:2}. The statement gives {=if(s1, n2 / n1, 1 / n1):2} → statement I is {if:s1|true|false}{if:s1||; 1 / n<sub>1</sub> belongs to a core–air boundary}.", "II. sin {a}° = {sa}; {if:sa > n2 / n1|this exceeds {=n2/n1:2}, the angle of incidence is above the critical angle → total reflection|this is below {=n2/n1:2}, the light is refracted into the cladding}. Statement II is {if:sa > n2 / n1|true|false}.", "III. sin θ<sub>c</sub> = n<sub>cladding</sub> / n<sub>1</sub>: the cladding index goes from {n2} to {n3}, so the critical angle {if:n3 > n2|increases|decreases}. Statement III is {if:if(s3, n3 > n2, n3 < n2)|true|false}."],
@@ -460,7 +477,7 @@
           const s = f.svg(300, 150), cx = 150, ys = 40, yb = 130, rr = Math.min(120, (yb - ys) * v.tn);
           s.add(f.rect(20, ys, 260, yb - ys, "liq"), f.line(20, ys, 280, ys), f.line(20, yb, 280, yb));
           s.add(f.dashed(cx - rr, ys, cx, yb), f.dashed(cx + rr, ys, cx, yb), f.line(cx - rr, ys - 4, cx + rr, ys - 4, "acc"), f.circle(cx, yb - 6, 6, "lamp"));
-          s.add(f.dimV(30, ys, yb, f.$("h") + " m", true));
+          s.add(f.dimV(30, ys, yb, f.$("h") + " m", false));
           return s;
         },
         steps: T(
@@ -485,6 +502,19 @@
           "Bir kuyumcu, saydam X ve Y taşlarının kırıcılık indislerini n<sub>X</sub> = {nX} ve n<sub>Y</sub> = {nY} olarak ölçüyor. (n<sub>hava</sub> = 1; sin 30° = 0,5; sin 37° = 0,6; sin 45° ≈ 0,71; sin 53° = 0,8; sin 60° ≈ 0,87) Buna göre,",
           "A jeweller measures the refractive indices of the transparent stones X and Y as n<sub>X</sub> = {nX} and n<sub>Y</sub> = {nY}. (n<sub>air</sub> = 1; sin 30° = 0.5; sin 37° = 0.6; sin 45° ≈ 0.71; sin 53° = 0.8; sin 60° ≈ 0.87)",
           "Ein Juwelier misst die Brechungsindizes der durchsichtigen Steine X und Y zu n<sub>X</sub> = {nX} und n<sub>Y</sub> = {nY}. (n<sub>Luft</sub> = 1; sin 30° = 0,5; sin 37° = 0,6; sin 45° ≈ 0,71; sin 53° = 0,8; sin 60° ≈ 0,87)"),
+        figure: (v, f) => {
+          const s = f.svg(340, 190), r = Math.PI / 180;
+          const gem = (cx, nm, nv) => {
+            s.add(f.poly([[cx - 52, 70], [cx - 26, 40], [cx + 26, 40], [cx + 52, 70], [cx, 138]], "obj"), f.line(cx - 52, 70, cx + 52, 70, "thin"), f.line(cx - 26, 40, cx, 138, "thin"), f.line(cx + 26, 40, cx, 138, "thin"));
+            s.add(f.text(cx, 152, nm + ": n = " + f.$(nv), { size: 11, halo: true }));
+          };
+          gem(88, "X", "nX"); gem(252, "Y", "nY");
+          const px = 88, py = 40, L = 52, a = v.a * r;
+          s.add(f.dashed(px, py - 22, px, py + 22), f.arrow(px - L * Math.sin(a) * 0.9, py + L * Math.cos(a) * 0.9 + 20 > 120 ? 120 : py + 28, px, py, "acc", 8),
+            f.arrow(px, py, px + 34 * Math.sin(a), py - 34 * Math.cos(a), "ghost", 7));
+          s.add(f.text(px + 8, py + 22, f.$("a") + "°", { a: "start", size: 11, halo: true }), f.text(170, 176, f.t({ tr: "ışın X'ten havaya çıkmaya çalışıyor", en: "the ray tries to leave X into air", de: "der Strahl will aus X in die Luft" }), { size: 10, cls: "mut", halo: true }));
+          return s;
+        },
         steps: T(
           ["I. Havaya göre sınır açısı: sin θ<sub>s</sub> = 1 / n. n büyüdükçe sınır açısı küçülür: sin θ<sub>X</sub> = {=1/nX:2}, sin θ<sub>Y</sub> = {=1/nY:2} → X'in sınır açısı {if:nX > nY|küçüktür|büyüktür}. I. yargı {if:if(s1, nX > nY, nX < nY)|doğru|yanlış}.", "II. sin {a}° = {sa}, sin θ<sub>X</sub> = {=1/nX:2}: {if:sa > 1 / nX|gelme açısı sınır açısından büyük → tam yansıma|gelme açısı sınır açısından küçük → ışın havaya kırılır}. II. yargı {if:if(s2, sa > 1 / nX, sa < 1 / nX)|doğru|yanlış}.", "III. Tam yansıma yalnız kırıcılık indisi büyük ortamdan küçük ortama geçişte olabilir. {if:s3|Y'den X'e|X'ten Y'ye} geçişte {if:s3|n<sub>Y</sub> = {nY}, n<sub>X</sub> = {nX}|n<sub>X</sub> = {nX}, n<sub>Y</sub> = {nY}}; III. yargı {if:if(s3, nY < nX, nX < nY)|doğru (ışın küçükten büyüğe geçiyor)|yanlış (ışın büyükten küçüğe geçiyor, yeterince büyük açıda tam yansır)}."],
           ["I. Critical angle with respect to air: sin θ<sub>c</sub> = 1 / n. The larger n, the smaller the critical angle: sin θ<sub>X</sub> = {=1/nX:2}, sin θ<sub>Y</sub> = {=1/nY:2} → the critical angle of X is {if:nX > nY|smaller|larger}. Statement I is {if:if(s1, nX > nY, nX < nY)|true|false}.", "II. sin {a}° = {sa}, sin θ<sub>X</sub> = {=1/nX:2}: {if:sa > 1 / nX|the angle of incidence exceeds the critical angle → total reflection|the angle of incidence is below the critical angle → the ray is refracted into the air}. Statement II is {if:if(s2, sa > 1 / nX, sa < 1 / nX)|true|false}.", "III. Total reflection can only happen going from a larger to a smaller refractive index. From {if:s3|Y to X|X to Y}: {if:s3|n<sub>Y</sub> = {nY}, n<sub>X</sub> = {nX}|n<sub>X</sub> = {nX}, n<sub>Y</sub> = {nY}}; statement III is {if:if(s3, nY < nX, nX < nY)|true (the light goes from smaller to larger n)|false (the light goes from larger to smaller n and is totally reflected at large enough angles)}."],
@@ -795,7 +825,7 @@
         figure: (v, f) => {
           const s = f.svg(300, 150), cx = 150, ys = 40, yb = 130, rr = Math.min(120, (yb - ys) * v.tn);
           s.add(f.rect(20, ys, 260, yb - ys, "liq"), f.line(20, ys, 280, ys), f.line(20, yb, 280, yb), f.circle(cx, yb - 6, 6, "lamp"), f.dashed(cx, yb, cx, ys));
-          s.add(f.dimV(30, ys, yb, f.$("h") + " m", true));
+          s.add(f.dimV(30, ys, yb, f.$("h") + " m", false));
           return s;
         },
         parts: [
