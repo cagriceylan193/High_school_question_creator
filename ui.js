@@ -10,6 +10,9 @@
   function storageSet(k, v) {
     try { localStorage.setItem(k, v); } catch { /* yok say */ }
   }
+  function storageRemove(k) {
+    try { localStorage.removeItem(k); } catch { /* yok say */ }
+  }
 
   const params = new URLSearchParams(location.search);
   let lang = params.get("dil") || storageGet("qb-lang") || CONFIG.defaultLanguage;
@@ -87,6 +90,55 @@
   }
   applyTheme(getTheme());
 
+  // --- Okunabilirlik (G2): yazı tipi (el yazısı / düz) ve boyut (normal / büyük) ---------------------
+  // Tema gibi <html data-font="plain" data-size="lg"> ile; sayfa başındaki satır içi betik de uygular.
+  // Varsayılan el yazısı ve normal boy. Şekiller (SVG) ve PDF etkilenmez.
+  const TEXT_OPTS = { font: ["hand", "plain"], size: ["md", "lg"] };
+  function getTextOpt(k) {
+    const v = storageGet("qb-" + k);
+    return TEXT_OPTS[k].includes(v) ? v : TEXT_OPTS[k][0];
+  }
+  function applyTextOpts() {
+    const root = document.documentElement;
+    if (getTextOpt("font") === "plain") root.dataset.font = "plain"; else delete root.dataset.font;
+    if (getTextOpt("size") === "lg") root.dataset.size = "lg"; else delete root.dataset.size;
+  }
+  applyTextOpts();
+  let textWrap = null; // açık başlıktaki seçenek kutusu (dışarı tıklayınca kapanır)
+  function textButton() {
+    const wrap = el("div", { class: "text-opt" });
+    const btn = el("button", { type: "button", class: "theme-toggle text-toggle", id: "textToggle", "aria-expanded": "false", "aria-controls": "textPanel", "aria-label": t("textLabel"), title: t("textLabel") },
+      el("span", { class: "text-aa", "aria-hidden": "true" }, "Aa"));
+    const panel = el("div", { class: "text-panel", id: "textPanel", role: "group", "aria-label": t("textLabel") });
+    panel.hidden = true;
+    const group = (k, legend, opts) => {
+      const fs = el("fieldset", { class: "text-set" }, el("legend", {}, t(legend)));
+      for (const [v, key] of opts) {
+        const id = `txt-${k}-${v}`;
+        const r = el("input", { type: "radio", name: "txt-" + k, id, value: v });
+        r.checked = getTextOpt(k) === v;
+        r.addEventListener("change", () => { storageSet("qb-" + k, v); applyTextOpts(); });
+        fs.append(el("label", { class: `chip txt-${v}`, for: id }, r, t(key)));
+      }
+      return fs;
+    };
+    panel.append(group("font", "textFont", [["hand", "textHand"], ["plain", "textPlain"]]),
+      group("size", "textSize", [["md", "textNormal"], ["lg", "textLarge"]]));
+    const setOpen = (open, refocus) => {
+      panel.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      if (open) { const c = panel.querySelector("input:checked"); if (c) c.focus(); } else if (refocus) btn.focus();
+    };
+    btn.addEventListener("click", () => setOpen(panel.hidden));
+    wrap.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { e.preventDefault(); setOpen(false, true); } });
+    wrap.addEventListener("focusout", (e) => { if (!panel.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) setOpen(false); });
+    wrap.close = () => { if (!panel.hidden) setOpen(false); };
+    wrap.append(btn, panel);
+    textWrap = wrap;
+    return wrap;
+  }
+  if (typeof document !== "undefined") document.addEventListener("pointerdown", (e) => { if (textWrap && !textWrap.contains(e.target)) textWrap.close(); });
+
   // --- Logo -------------------------------------------------------------------
   // assets/logo.svg ile aynı çizim; satır içi olduğu için öndeki kartın rengi CSS'teki
   // --logo-front / --logo-edge değişkenlerinden gelir ve menüdeki tema düğmesine uyar.
@@ -145,7 +197,7 @@
     sel.value = lang;
     sel.addEventListener("change", () => setLang(sel.value));
 
-    host.append(el("div", { class: "site-header-inner" }, brand, nav, el("div", { class: "header-tools" }, themeButton(), sel)));
+    host.append(el("div", { class: "site-header-inner" }, brand, nav, textButton(), el("div", { class: "header-tools" }, themeButton(), sel)));
     // Dar ekranda menü yatay kayar: açık sayfa görünür olsun, sağda devamı varsa hafif solma ipucu
     const cur = nav.querySelector('[aria-current="page"]');
     const more = () => nav.classList.toggle("has-more", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
@@ -154,6 +206,10 @@
       more();
     });
     nav.addEventListener("scroll", more, { passive: true });
+    // Yapışkan başlığın yüksekliği (--hdr-h): altında yapışan şeritler ve kaydırma payı için
+    const setH = () => document.documentElement.style.setProperty("--hdr-h", host.offsetHeight + "px");
+    setH();
+    if (!host.dataset.ro && typeof ResizeObserver === "function") { host.dataset.ro = "1"; new ResizeObserver(setH).observe(host); }
   }
 
   function renderFooter() {
@@ -394,7 +450,7 @@
 
   // Şıkları çizer. opts: { name, picked, locked, checked, onPick, showRight }
   function choiceList(inst, lang, opts = {}) {
-    const box = el("div", { class: "choices", role: opts.name ? "radiogroup" : null });
+    const box = el("div", { class: "choices", role: opts.name ? "radiogroup" : null, "aria-label": opts.name && opts.label ? opts.label : null });
     const head = QB.choiceHeader(inst, lang);
     if (head) box.append(el("div", { class: "choice-head", "aria-hidden": "true" }, el("span", { class: "letter" }, ""), el("span", { html: head })));
     inst.choices.forEach((c, ci) => {
@@ -458,7 +514,7 @@
     const blank = resp === null || resp === undefined || resp === "";
     if (inst.choices) {
       li.append(withPad(choiceList(inst, lang, {
-        name: st.name || "q" + qi, picked: resp, locked: st.locked || st.checked, checked: st.checked,
+        name: st.name || "q" + qi, label: t("choicesLabel", { n: st.qNo || qi + 1 }), picked: resp, locked: st.locked || st.checked, checked: st.checked,
         showRight: ok || CONFIG.showCorrectAfterCheck, onPick: st.onPick,
       })));
     } else {
@@ -518,6 +574,40 @@
     return QBAI.panel(inst, lang, { resp: st.resp, getResp: st.getResp, checked: st.checked });
   }
 
+  // Hareket azaltma tercihi açıksa yumuşak kaydırma yok
+  function scrollBehavior() {
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; } catch { return "auto"; }
+  }
+
+  // Onay penceresi (<dialog>): Promise<boolean>. Esc ve "Vazgeç" = false. Klavye odağı pencerede
+  // kalır (showModal); kapanınca odak önceki öğeye döner. focus: "ok" | "cancel" (varsayılan: cancel)
+  function confirmDialog({ text, ok, cancel, focus }) {
+    return new Promise((resolve) => {
+      const prev = document.activeElement;
+      const id = "qbDlg" + Date.now().toString(36);
+      const okB = el("button", { type: "button", class: "primary", "data-act": "ok" }, ok);
+      const noB = el("button", { type: "button", "data-act": "cancel" }, cancel);
+      const d = el("dialog", { class: "qb-dialog", "aria-labelledby": id },
+        el("div", { class: "qb-dialog-body" }, el("p", { id }, text), el("div", { class: "actions" }, okB, noB)));
+      if (typeof d.showModal !== "function") { resolve(window.confirm(text)); return; }
+      let done = false;
+      const finish = (v) => {
+        if (done) return;
+        done = true;
+        if (d.open) d.close();
+        d.remove();
+        if (prev && prev.isConnected && typeof prev.focus === "function") prev.focus({ preventScroll: true });
+        resolve(v);
+      };
+      okB.addEventListener("click", () => finish(true));
+      noB.addEventListener("click", () => finish(false));
+      d.addEventListener("cancel", (e) => { e.preventDefault(); finish(false); });
+      document.body.append(d);
+      d.showModal();
+      (focus === "ok" ? okB : noB).focus();
+    });
+  }
+
   function formatDate(iso, withTime) {
     const loc = { tr: "tr-TR", en: "en-GB", de: "de-DE" }[lang] || lang;
     try {
@@ -558,6 +648,9 @@
     params,
     storageGet,
     storageSet,
+    storageRemove,
+    confirm: confirmDialog,
+    scrollBehavior,
   };
   // Tebeşir pürüzü: başlıklar koyu modda (kara tahta) bu SVG süzgeciyle hafifçe "tozlu" çizilir.
   // CSS: filter: var(--chalkf) → koyu modda url(#chalk), açık modda ve yazdırmada none.
@@ -571,4 +664,27 @@
     document.body.prepend(svg);
   }
   applyStatic();
+
+  // Sekme listeleri (role="tablist"): yalnız seçili sekme sekme sırasında; ←/→, Home/End ile geçiş ve
+  // otomatik etkinleştirme (WAI-ARIA sekme deseni). Sayfa kodu sekmeyi click ile değiştirir; tabindex
+  // aria-selected'a göre eşitlenir.
+  function initTabs(list) {
+    const tabs = () => [...list.querySelectorAll('[role="tab"]')];
+    const sync = () => tabs().forEach((b) => (b.tabIndex = b.getAttribute("aria-selected") === "true" ? 0 : -1));
+    // Seçim sayfa kodunca (click ya da programla) değişir; aria-selected izlenir
+    if (typeof MutationObserver === "function") new MutationObserver(sync).observe(list, { subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
+    list.addEventListener("click", sync);
+    list.addEventListener("keydown", (e) => {
+      const all = tabs(), i = all.indexOf(document.activeElement);
+      if (i < 0) return;
+      const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key];
+      if (j === undefined) return;
+      e.preventDefault();
+      const to = all[(j + all.length) % all.length];
+      to.focus();
+      to.click();
+    });
+    sync();
+  }
+  if (typeof document !== "undefined") document.querySelectorAll('[role="tablist"]').forEach(initTabs);
 })();

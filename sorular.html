@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <!-- Tema seçimi (Sistem / Açık / Koyu) boyamadan önce uygulansın: titreme olmasın -->
-  <script>try{var t=localStorage.getItem("qb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <!-- Tema (Sistem / Açık / Koyu) ve yazı seçenekleri (düz yazı tipi, büyük boy) boyamadan önce uygulansın: titreme olmasın -->
+  <script>try{var t=localStorage.getItem("qb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var f=localStorage.getItem("qb-font"),z=localStorage.getItem("qb-size");if(f==="plain")document.documentElement.setAttribute("data-font",f);if(z==="lg")document.documentElement.setAttribute("data-size",z)}catch(e){}</script>
   <title>Sorular · Soru Üreteci</title>
   <!-- El yazısı yazı tipleri yerelde (fonts/, SIL OFL); Google Fonts'a bağlı değil -->
   <link rel="preload" href="fonts/kalam-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,6 +20,14 @@
       <h1 data-i18n="startTitle">Sınava başla</h1>
       <p class="lead" data-i18n="startLead"></p>
       <p class="account-note" id="accountNote"></p>
+      <p class="notice" id="resumeGone" role="status" hidden></p>
+      <div class="notice resume-box" id="resumeBox" role="region" aria-labelledby="resumeText" hidden>
+        <p id="resumeText"></p>
+        <div class="actions">
+          <button type="button" class="primary" id="resumeBtn" data-i18n="resumeBtn"></button>
+          <button type="button" id="resumeDrop" data-i18n="resumeDrop"></button>
+        </div>
+      </div>
       <form id="startForm" class="grid">
         <div class="field grade-field">
           <span class="grade-q" id="gradeQ" data-i18n="gradeLabel"></span>
@@ -36,6 +44,10 @@
           </label>
           <label class="field"><span data-i18n="countLabel"></span>
             <input type="number" id="count" min="1" max="100" required>
+          </label>
+          <label class="field"><span data-i18n="timeLabel"></span>
+            <input type="number" id="timeLimit" min="1" max="300" inputmode="numeric">
+            <span class="small muted" id="timeHint" data-i18n="timeHint"></span>
           </label>
         </div>
         <div id="filters" class="grid" hidden>
@@ -68,14 +80,27 @@
           <div class="exam-tools no-print">
             <button type="button" id="pdfBtn" data-i18n="pdfDownload"></button>
             <label class="check-inline" id="pdfKeyWrap"><input type="checkbox" id="pdfKey"> <span data-i18n="pdfWithKey"></span></label>
+            <button type="button" id="focusBtn" aria-pressed="false" data-i18n="focusMode"></button>
             <button type="button" id="newExam" data-i18n="newExam"></button>
           </div>
         </div>
         <p class="error small" id="pdfStatus" aria-live="polite"></p>
+        <nav class="exam-progress no-print" id="progress" aria-labelledby="epCount">
+          <span class="ep-meta"><span class="ep-count" id="epCount"></span><span class="ep-timer" id="epTimer" role="timer" hidden></span></span>
+          <ol class="ep-list" id="epList"></ol>
+          <button type="button" class="ep-toggle" id="epToggle" aria-expanded="true" aria-controls="epList"></button>
+        </nav>
+        <p class="sr-only" id="examLive" aria-live="polite"></p>
         <ol class="questions" id="questions"></ol>
+        <div class="focus-nav no-print" id="focusNav" hidden>
+          <button type="button" id="focusPrev"><span class="fn-label" data-i18n="focusPrev"></span></button>
+          <span class="focus-pos" id="focusPos" aria-live="polite"></span>
+          <button type="button" id="focusNext" class="primary"><span class="fn-label" data-i18n="focusNext"></span></button>
+        </div>
         <div class="actions">
           <button type="button" id="checkBtn" class="primary" data-i18n="check"></button>
           <button type="button" id="clearBtn" data-i18n="retry"></button>
+          <button type="button" id="retryWrong" data-i18n="retryBtn" hidden></button>
           <span class="score" id="score" aria-live="polite"></span>
         </div>
         <p class="small weak-topics" id="weakTopics" aria-live="polite" hidden></p>

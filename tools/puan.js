@@ -19,6 +19,8 @@ function run(QB, I18N) {
     ["1 1/2", 1.5], ["-2 1/4", -2.25], ["2π", 2 * Math.PI], ["π/2", Math.PI / 2], ["2pi", 2 * Math.PI], ["√2", Math.SQRT2],
     ["2√3", 2 * Math.sqrt(3)], ["v = 2,5 m/s", 2.5], ["F_net=12 N", 12], ["a) 7", 7], ["≈1,5", 1.5], ["1,5.", 1.5],
     ["1,6·10⁻¹⁹ C", 1.6e-19], ["1,5/2,5", 0.6], ["(1+2)/3", 1],
+    // Cevap tuş şeridinin (sorular.html) yazdığı biçimler: ×10^, √, π, /, -, ondalık virgül
+    ["1,6×10^-19", 1.6e-19], ["-3×10^-5", -3e-5], ["2√3/3", 2 * Math.sqrt(3) / 3], ["-π/2", -Math.PI / 2], ["√2/2", Math.SQRT2 / 2], ["-0,5", -0.5],
   ];
   for (const [s, want] of parse) t(`parseAnswer("${s}")`, () => {
     const got = QB.parseAnswer(s);

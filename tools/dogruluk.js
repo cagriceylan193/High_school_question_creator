@@ -27,9 +27,25 @@ const SOLVERS = {
   "fiz-hareket-ivme": (s) => 0 + s.a * s.t,
   "fiz-hareket-ivmeli-yol": (s) => 0.5 * s.a * s.t * s.t,
   "fiz-hareket-karsilasma": (s) => s.d / (s.vK + s.vL),
-  "fiz-hareket-yetisme": (s) => s.vK * (s.d / (s.vK - s.vL)),
+  "fiz-hareket-yetisme": (s) => {
+    // konum fonksiyonları yazılır, yetişme anı ikiye bölmeyle (sayısal) bulunur; sonra istenen büyüklük
+    const meet = (g, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (g(m) < 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const k = s.kurgu || 1;
+    if (k === 2) { const t = meet((t) => s.vK * (t - s.t0) - s.vL * t, s.t0, 1e5); return s.vL * t; }          // koşucular: çizgiden uzaklık
+    if (k === 3) { const t = meet((t) => -(s.d + s.Lt) + s.vK * t - s.vL * t, 0, 1e5); return s.vK * t; }   // trenin arka ucu
+    if (k === 4) { const t = meet((t) => s.vK * t - s.vL * t - s.C, 0, 1e5); return s.vK * t; }              // bir tur fark
+    if (k === 5) { const t = meet((t) => -s.d + s.vK * t - s.vL * t, 0, 1e5); return s.vL * t; }            // kuleden uzaklık
+    const t = meet((t) => s.vK * t - (s.d + s.vL * t), 0, 1e5); return s.vK * t;                             // araçlar: K'nin yolu
+  },
   "fiz-hareket-vt-alan": (s) => 0.5 * (s.v0 + s.v1) * s.t1 + s.v1 * (s.t2 - s.t1) + 0.5 * s.v1 * (s.t3 - s.t2),
-  "fiz-hareket-vt-ortalama": (s) => (s.v1 * s.t1 - s.v2 * (s.t2 - s.t1)) / s.t2,
+  "fiz-hareket-vt-ortalama": (s) => {
+    // hız parça parça yazılır (ileri, varsa bekleme, geri); yer değiştirme sayısal integralle (orta nokta)
+    const p = s.p || 0, h = 1 / 1000, N = Math.round(s.t2 / h);                  // süreler tam saniye: kırılma noktaları ızgarada
+    const v = (t) => (t < s.t1 ? s.v1 : t < s.t1 + p ? 0 : -s.v2);
+    let x = 0;
+    for (let i = 0; i < N; i++) x += v((i + 0.5) * h) * h;
+    return Math.abs(x) / s.t2;
+  },
   // --- kuvvet, Newton ---
   "fiz-kuvvet-agirlik": (s) => s.m * G,
   "fiz-kuvvet-newton2": (s) => s.F / s.m,
@@ -1879,8 +1895,10 @@ function run(QB, opts = {}) {
     (tpl.statements || []).forEach((st) => push(st.text));
     (tpl.parts || []).forEach((p) => { push(p.text); push(p.model); push(p.solution); (p.rubric || []).concat(p.partial || []).forEach((r) => push(r.text)); });
     (tpl.bank || []).forEach((b) => { push(b.q); push(b.right); (b.wrong || []).forEach(push); [].concat((b.why && b.why.tr) || []).forEach((w) => out.push(w)); });
-    const sol = QB.SOLUTIONS[tpl.id];
+    const sol = tpl.steps || QB.SOLUTIONS[tpl.id];
     if (sol) { (sol.tr || []).forEach((x) => out.push(x)); Object.values(sol.parts || {}).forEach(push); }
+    // kurgular (scenarios): her kurgunun metinleri de denetlenir
+    (tpl.scenarios || []).forEach((_, i) => { if (!tpl.base) out.push(...trSources(QB.scenarioTpl(tpl, i))); });
     return out;
   };
 
@@ -1976,7 +1994,7 @@ function run(QB, opts = {}) {
       if (lo < 0.05 || hi > 0.4) warn(`${tpl.id}: doğru şıkkın harfi dengesiz dağılıyor (A–E: ${pos.join("/")})`);
     }
     if ((kind === "mc" || kind === "open") && tpl.unit === undefined && tpl.subject === "fizik") warn(`${tpl.id}: birim ('unit') yazılmamış; birimsizse unit: "" yazın`);
-    for (const l of QB.LANGS) if (l !== "tr" && tpl.text && tpl.text[l] && tpl.text[l] === tpl.text.tr && tpl.text.tr.length > 30) warn(`${tpl.id} (${l}): metin Türkçeyle aynı (çevrilmemiş olabilir)`);
+    for (const T of [tpl, ...(tpl.scenarios || []).map((_, i) => QB.scenarioTpl(tpl, i))]) for (const l of QB.LANGS) if (l !== "tr" && T.text && T.text[l] && T.text[l] === T.text.tr && T.text.tr.length > 30) warn(`${tpl.id}${T.kurgu ? " kurgu " + T.kurgu : ""} (${l}): metin Türkçeyle aynı (çevrilmemiş olabilir)`);
   }
   for (const id of Object.keys(SOLVERS)) if (!QB.templates.some((t) => t.id === id)) errors.push(`tools/dogruluk.js: '${id}' adında şablon yok`);
   for (const t of QB.active()) if (t.subject === "fizik" && QB.kindOf(t) !== "kavram" && !SOLVERS[t.id]) warn(`${t.id}: bağımsız çözüm yok (tools/dogruluk.js → SOLVERS tablosuna bir satır ekleyin)`);
