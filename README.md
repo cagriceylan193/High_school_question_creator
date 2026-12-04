@@ -292,6 +292,8 @@ Parti 2 (TYT elektrostatik, 5 kurgulu): `fizik-elektrostatik-tyt-gel.js` (sürt�
 
 Parti 2 (TYT optik, 5 kurgulu): `fizik-optik-tyt-gel.js` (renkli ışık ve filtrede cisimlerin görünen rengi — yargı, geniş kaynakta engel/perde/kaynak değişince tam ve yarı gölge alanı — şekilli, artar/azalır, karanlık kutuda görüntü boyu, Güneş'in çapı, uzaklık ve cisim boyu — şekilli, boy aynasında ayak ve başı görme, ayna boyu ve uzaklık — şekilli yargı).
 
+Parti 2 (hareket, sayı doğrusu, 5 kurgulu): `fizik-hareket-sayidogrusu-tyt.js` (K→L→M gidiş-dönüşte alınan yol ya da yer değiştirmenin büyüklüğü — şekilli; K→L→M→N üç etapta ortalama sürat ya da ortalama hızın büyüklüğü — şekilli).
+
 ```js
 QB.add({
   id: "fiz-yol-01",            // benzersiz ad (her soruda farklı olmalı)

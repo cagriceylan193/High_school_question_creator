@@ -526,6 +526,8 @@ QB.curriculum({
   "fiz10-optik-genis-kaynak-golge-alani-degisim": 0,   // gölge Maarif programında yok (TYT)
   "fiz10-optik-karanlik-kutu-goruntu-boyu": 0,         // karanlık kutu Maarif programında yok (TYT)
   "fiz10-optik-boy-aynasi-kendini-gorme-yargi": 11,    // FİZ.11.3.2
+  "fiz9-hareket-sayi-dogrusu-yol-yer-degistirme": 9,    // FİZ.9.2.6
+  "fiz9-hareket-sayi-dogrusu-ortalama-surat-hiz": 9,    // FİZ.9.2.6
   // --- 4. tur AYT (fizik-dalga-ayt.js, fizik-enerji-makine-ayt.js, fizik-donme-ayt.js, fizik-elektrik-ayt.js,
   //     fizik-cekim-bhh-ayt.js, fizik-modern-ayt.js, fizik-mekanik-ayt.js) ---
   "fiz12-dalga-tek-yarik-merkez-genislik": 12,         // FİZ.12.3.4

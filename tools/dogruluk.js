@@ -3357,6 +3357,18 @@ const SOLVERS = {
     while (x + vx * dt < s.d) { x += vx * dt; y += vy * dt - 5 * dt * dt; vy -= 10 * dt; }
     const r = (s.d - x) / vx; return y + vy * r - 5 * r * r;
   },
+  // --- Muzaffer-C parti 2: fizik-hareket-sayidogrusu-tyt.js ---
+  "fiz9-hareket-sayi-dogrusu-yol-yer-degistirme": (s) => {
+    // Konum dizisi üzerinde adım adım: yol = Σ|Δx|, yer değiştirme = son − ilk
+    const pos = [s.x0, s.x0 + s.sg * s.d1, s.x0 + s.sg * s.d1 - s.sg * s.d2];
+    let yol = 0; for (let i = 1; i < pos.length; i++) yol += Math.abs(pos[i] - pos[i - 1]);
+    return s.q === 1 ? yol : Math.abs(pos[2] - pos[0]);
+  },
+  "fiz9-hareket-sayi-dogrusu-ortalama-surat-hiz": (s) => {
+    const pos = [s.x0]; [s.d1, -s.d2, s.d3].forEach((d) => pos.push(pos[pos.length - 1] + s.sg * d));
+    let yol = 0; for (let i = 1; i < pos.length; i++) yol += Math.abs(pos[i] - pos[i - 1]);
+    return (s.q === 1 ? yol : Math.abs(pos[3] - pos[0])) / s.t;
+  },
 };
 
 function run(QB, opts = {}) {
