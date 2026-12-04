@@ -374,29 +374,102 @@
     },
     scenarios: [
       {}, // 1: kaplar
-      { // 2: laboratuvar kapları
+      { // 2: basınç göstergeli kaplar; F = P · A
+        vars: { PK: { values: [2, 3, 4, 5, 6] }, PL: { values: [2, 3, 4, 5, 6] }, PM: { values: [2, 3, 4, 5, 6] }, AK: { values: [20, 30, 40, 50, 60] }, AL: { values: [20, 30, 40, 50, 60] }, AM: { values: [20, 30, 40, 50, 60] },
+          FK: "PK * AK / 10", FL: "PL * AL / 10", FM: "PM * AM / 10" },
+        where: [differs((x) => `F${x}`, (x) => `P${x}`), differs((x) => `F${x}`, (x) => `A${x}`), differs((x) => `P${x}`, (x) => `A${x}`), "round(FK * 10) != round(FL * 10)", "round(FK * 10) != round(FM * 10)", "round(FL * 10) != round(FM * 10)"],
+        items: { K: "FK", L: "FL", M: "FM" },
+        lures: [{ K: "PK", L: "PL", M: "PM" }, { K: "AK", L: "AL", M: "AM" }],
+        symbol: "F",
         text: T(
-          "Bir kimya laboratuvarında biçimleri şekildeki gibi olan K, L ve M kaplarında farklı çözeltiler vardır. Kapların taban alanları (A), sıvı yükseklikleri (h), çözeltilerin özkütleleri (d) ve kaplardaki çözeltilerin kütleleri (m) tabloda verilmiştir. Çözeltilerin kap tabanlarına uyguladığı basınç kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²; açık hava basıncı hesaba katılmayacak.)",
-          "In a chemistry lab, containers K, L and M, shaped as in the figure, hold different solutions. The base areas of the containers (A), the liquid heights (h), the densities of the solutions (d) and the masses of the solutions (m) are given in the table. How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the forces exerted by the solutions on the container bases related? (g = 10 m/s²; atmospheric pressure is not taken into account.)",
-          "In einem Chemielabor befinden sich in den abgebildeten Gefäßen K, L und M verschiedene Lösungen. Die Bodenflächen der Gefäße (A), die Füllhöhen (h), die Dichten der Lösungen (d) und die Massen der Lösungen (m) stehen in der Tabelle. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der Druckkräfte der Lösungen auf die Gefäßböden? (g = 10 m/s²; der Luftdruck wird nicht berücksichtigt.)"),
+          "Bir kimya laboratuvarında K, L ve M kaplarındaki çözeltilerin taban basıncı, kaplara takılan birer basınç göstergesiyle ölçülüyor. Göstergeler sırasıyla {PK} kPa, {PL} kPa ve {PM} kPa'ı gösteriyor; kapların taban alanları {AK} cm², {AL} cm² ve {AM} cm²'dir. Çözeltilerin kap tabanlarına uyguladıkları kuvvetlerin büyüklükleri F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> arasındaki ilişki nedir?",
+          "In a chemistry lab the bottom pressure of the solutions in containers K, L and M is measured with a pressure gauge fitted to each. The gauges read {PK} kPa, {PL} kPa and {PM} kPa; the base areas are {AK} cm², {AL} cm² and {AM} cm². How are the magnitudes F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> of the forces the solutions exert on the container bottoms related?",
+          "In einem Chemielabor wird der Bodendruck der Lösungen in den Gefäßen K, L und M mit je einem Druckmesser gemessen. Die Anzeigen betragen {PK} kPa, {PL} kPa und {PM} kPa; die Bodenflächen {AK} cm², {AL} cm² und {AM} cm². Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> der Kräfte, die die Lösungen auf die Gefäßböden ausüben?"),
+        figure: (v, f) => {
+          const s = f.svg(340, 190), base = 124, H = 90;
+          [["K", 70, v.PK, v.AK], ["L", 170, v.PL, v.AL], ["M", 270, v.PM, v.AM]].forEach(([n, cx, P, A]) => {
+            s.add(f.vessel(cx - 30, base - H, 60, H, 62, "liq"), f.circle(cx, base + 12, 13, "obj"), f.text(cx, base + 12, f.n(P), { size: 11 }), f.text(cx, base + 36, "P = " + f.n(P) + " kPa", { size: 11, cls: "mut", halo: true }), f.text(cx, base + 50, "A = " + f.n(A) + " cm²", { size: 11, cls: "mut", halo: true }), f.text(cx, base - H - 12, n, { cls: "b" }), f.line(cx, base, cx, base + 0.1));
+          });
+          return s;
+        },
+        steps: T(
+          ["Kuvvet, basınç ile alanın çarpımıdır: F = P · A. Alanları m²'ye çevirelim (1 cm² = 10<sup>−4</sup> m²) ve P'yi Pa'a (1 kPa = 1000 Pa).", "F<sub>K</sub> = {=PK*1000} · {=AK/10000} = {FK:1} N, F<sub>L</sub> = {=PL*1000} · {=AL/10000} = {FL:1} N, F<sub>M</sub> = {=PM*1000} · {=AM/10000} = {FM:1} N.", "Büyüklükler karşılaştırılır. (Yalnız basınca ya da yalnız alana bakmak yanlıştır.)"],
+          ["Force is pressure times area: F = P · A. Convert areas to m² (1 cm² = 10<sup>−4</sup> m²) and P to Pa (1 kPa = 1000 Pa).", "F<sub>K</sub> = {=PK*1000} · {=AK/10000} = {FK:1} N, F<sub>L</sub> = {=PL*1000} · {=AL/10000} = {FL:1} N, F<sub>M</sub> = {=PM*1000} · {=AM/10000} = {FM:1} N.", "Compare the magnitudes. (Looking only at the pressure or only at the area is wrong.)"],
+          ["Kraft ist Druck mal Fläche: F = p · A. Flächen in m² umrechnen (1 cm² = 10<sup>−4</sup> m²), p in Pa (1 kPa = 1000 Pa).", "F<sub>K</sub> = {=PK*1000} · {=AK/10000} = {FK:1} N, F<sub>L</sub> = {=PL*1000} · {=AL/10000} = {FL:1} N, F<sub>M</sub> = {=PM*1000} · {=AM/10000} = {FM:1} N.", "Die Beträge werden verglichen. (Nur auf Druck oder nur auf Fläche zu achten ist falsch.)"]),
       },
-      { // 3: mutfak içecekleri
+      { // 3: yağ + su katmanlı kaplar
+        vars: { AK: { values: [20, 30, 40, 50, 60] }, AL: { values: [20, 30, 40, 50, 60] }, AM: { values: [20, 30, 40, 50, 60] }, uK: { values: [5, 10, 15] }, uL: { values: [5, 10, 15] }, uM: { values: [5, 10, 15] }, yK: { values: [5, 10, 15] }, yL: { values: [5, 10, 15] }, yM: { values: [5, 10, 15] },
+          FK: "AK * (uK + 0.8 * yK) / 100", FL: "AL * (uL + 0.8 * yL) / 100", FM: "AM * (uM + 0.8 * yM) / 100", TK: "AK * (uK + yK) / 100", TL: "AL * (uL + yL) / 100", TM: "AM * (uM + yM) / 100", QK: "uK + 0.8 * yK", QL: "uL + 0.8 * yL", QM: "uM + 0.8 * yM" },
+        where: [differs((x) => `F${x}`, (x) => `T${x}`), differs((x) => `F${x}`, (x) => `Q${x}`), differs((x) => `F${x}`, (x) => `A${x}`), differs((x) => `T${x}`, (x) => `Q${x}`), "round(FK * 100) != round(FL * 100)", "round(FK * 100) != round(FM * 100)", "round(FL * 100) != round(FM * 100)"],
+        items: { K: "FK", L: "FL", M: "FM" },
+        lures: [{ K: "TK", L: "TL", M: "TM" }, { K: "QK", L: "QL", M: "QM" }, { K: "AK", L: "AL", M: "AM" }],
+        symbol: "F",
         text: T(
-          "Bir kafede biçimleri şekildeki gibi olan K, L ve M sürahilerinde farklı içecekler vardır. Sürahilerin taban alanları (A), içecek yükseklikleri (h), içeceklerin özkütleleri (d) ve sürahilerdeki içeceklerin kütleleri (m) tabloda verilmiştir. İçeceklerin sürahi tabanlarına uyguladığı basınç kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²; açık hava basıncı hesaba katılmayacak.)",
-          "In a café, jugs K, L and M, shaped as in the figure, hold different drinks. The base areas of the jugs (A), the drink heights (h), the densities of the drinks (d) and the masses of the drinks (m) are given in the table. How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the forces exerted by the drinks on the jug bases related? (g = 10 m/s²; atmospheric pressure is not taken into account.)",
-          "In einem Café befinden sich in den abgebildeten Krügen K, L und M verschiedene Getränke. Die Bodenflächen der Krüge (A), die Füllhöhen (h), die Dichten der Getränke (d) und die Massen der Getränke (m) stehen in der Tabelle. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der Druckkräfte der Getränke auf die Krugböden? (g = 10 m/s²; der Luftdruck wird nicht berücksichtigt.)"),
+          "Bir bilim merkezinde K, L ve M cam kaplarının her birinde altta su (1 g/cm³), üstte onun üzerinde yüzen yağ (0,8 g/cm³) tabakası vardır. Kapların taban alanları {AK} cm², {AL} cm² ve {AM} cm²; su tabakalarının kalınlıkları {uK} cm, {uL} cm ve {uM} cm; yağ tabakalarının kalınlıkları {yK} cm, {yL} cm ve {yM} cm'dir. Sıvıların kap tabanlarına uyguladıkları kuvvetlerin büyüklükleri F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> arasındaki ilişki nedir?",
+          "At a science centre, each of the glass containers K, L and M holds water (1 g/cm³) at the bottom with a layer of oil (0.8 g/cm³) floating on it. The base areas are {AK} cm², {AL} cm² and {AM} cm²; the water layers are {uK} cm, {uL} cm and {uM} cm thick; the oil layers {yK} cm, {yL} cm and {yM} cm. How are the magnitudes F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> of the forces the liquids exert on the container bottoms related?",
+          "In einem Science Center enthält jedes der Glasgefäße K, L und M unten Wasser (1 g/cm³) mit einer darauf schwimmenden Ölschicht (0,8 g/cm³). Die Bodenflächen betragen {AK} cm², {AL} cm² und {AM} cm²; die Wasserschichten sind {uK} cm, {uL} cm und {uM} cm dick, die Ölschichten {yK} cm, {yL} cm und {yM} cm. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> der Kräfte, die die Flüssigkeiten auf die Gefäßböden ausüben?"),
+        figure: (v, f) => {
+          const s = f.svg(340, 190), base = 124, H = 90, px = 2.4;
+          [["K", 70, v.uK, v.yK, v.AK], ["L", 170, v.uL, v.yL, v.AL], ["M", 270, v.uM, v.yM, v.AM]].forEach(([n, cx, u, y, A]) => {
+            s.add(f.vessel(cx - 30, base - H, 60, H, u * px, "liq"), f.rect(cx - 30, base - (u + y) * px, 60, y * px, "liq2"), f.polyline([[cx - 30, base - H], [cx - 30, base], [cx + 30, base], [cx + 30, base - H]], "ln"),
+              f.text(cx, base - u * px / 2, f.n(u) + " cm", { size: 10, halo: true }), f.text(cx, base - u * px - y * px / 2, f.n(y) + " cm", { size: 10, halo: true }), f.text(cx, base + 14, n, { cls: "b" }), f.text(cx, base + 30, "A = " + f.n(A) + " cm²", { size: 11, cls: "mut", halo: true }));
+          });
+          s.add(f.text(170, 178, f.t({ tr: "altta su (1 g/cm³), üstte yağ (0,8 g/cm³)", en: "water (1 g/cm³) below, oil (0.8 g/cm³) above", de: "unten Wasser (1 g/cm³), oben Öl (0,8 g/cm³)" }), { size: 11, cls: "mut" }));
+          return s;
+        },
+        steps: T(
+          ["Tabandaki basınç iki katmanın basıncının toplamıdır: P = g (d<sub>su</sub> h<sub>su</sub> + d<sub>yağ</sub> h<sub>yağ</sub>). Tabana etki eden kuvvet F = P · A olduğundan F ∝ A · (h<sub>su</sub> + 0,8 h<sub>yağ</sub>).", "K: {AK} · ({uK} + 0,8 · {yK}) = {=AK*(uK+0.8*yK):1}; L: {AL} · ({uL} + 0,8 · {yL}) = {=AL*(uL+0.8*yL):1}; M: {AM} · ({uM} + 0,8 · {yM}) = {=AM*(uM+0.8*yM):1}.", "Bu çarpımlar (aynı sabitle) kuvvetle orantılıdır; sıralama bunlara göre yapılır."],
+          ["The bottom pressure is the sum for both layers: p = g (ρ<sub>water</sub> h<sub>water</sub> + ρ<sub>oil</sub> h<sub>oil</sub>). The force on the bottom is F = p · A, so F ∝ A · (h<sub>water</sub> + 0.8 h<sub>oil</sub>).", "K: {AK} · ({uK} + 0.8 · {yK}) = {=AK*(uK+0.8*yK):1}; L: {AL} · ({uL} + 0.8 · {yL}) = {=AL*(uL+0.8*yL):1}; M: {AM} · ({uM} + 0.8 · {yM}) = {=AM*(uM+0.8*yM):1}.", "These products are proportional to the force (same constant); order them."],
+          ["Der Bodendruck ist die Summe beider Schichten: p = g (ρ<sub>W</sub> h<sub>W</sub> + ρ<sub>Öl</sub> h<sub>Öl</sub>). Die Kraft auf den Boden ist F = p · A, also F ∝ A · (h<sub>W</sub> + 0,8 h<sub>Öl</sub>).", "K: {AK} · ({uK} + 0,8 · {yK}) = {=AK*(uK+0.8*yK):1}; L: {AL} · ({uL} + 0,8 · {yL}) = {=AL*(uL+0.8*yL):1}; M: {AM} · ({uM} + 0,8 · {yM}) = {=AM*(uM+0.8*yM):1}.", "Diese Produkte sind (mit gleicher Konstante) der Kraft proportional; danach wird geordnet."]),
       },
-      { // 4: fabrika tankları
+      { // 4: dairesel kesitli kaplar; A = π r² (π = 3)
+        vars: { rK: { values: [2, 3, 4, 5] }, rL: { values: [2, 3, 4, 5] }, rM: { values: [2, 3, 4, 5] }, hK: { values: [10, 15, 20, 25] }, hL: { values: [10, 15, 20, 25] }, hM: { values: [10, 15, 20, 25] }, dK: { values: [0.8, 1, 1.2] }, dL: { values: [0.8, 1, 1.2] }, dM: { values: [0.8, 1, 1.2] },
+          FK: "dK * hK * 3 * rK * rK / 100", FL: "dL * hL * 3 * rL * rL / 100", FM: "dM * hM * 3 * rM * rM / 100", PK: "dK * hK", PL: "dL * hL", PM: "dM * hM", RK: "dK * hK * rK", RL: "dL * hL * rL", RM: "dM * hM * rM" },
+        where: [differs((x) => `F${x}`, (x) => `P${x}`), differs((x) => `F${x}`, (x) => `r${x}`), differs((x) => `F${x}`, (x) => `R${x}`), "round(FK * 100) != round(FL * 100)", "round(FK * 100) != round(FM * 100)", "round(FL * 100) != round(FM * 100)"],
+        items: { K: "FK", L: "FL", M: "FM" },
+        lures: [{ K: "PK", L: "PL", M: "PM" }, { K: "rK", L: "rL", M: "rM" }, { K: "RK", L: "RL", M: "RM" }],
+        symbol: "F",
         text: T(
-          "Bir fabrikada biçimleri şekildeki gibi olan K, L ve M tanklarında farklı sıvılar depolanıyor. Tankların taban alanları (A), sıvı yükseklikleri (h), sıvıların özkütleleri (d) ve tanklardaki sıvıların kütleleri (m) tabloda (model ölçeğinde) verilmiştir. Sıvıların tank tabanlarına uyguladığı basınç kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²; açık hava basıncı hesaba katılmayacak.)",
-          "In a factory, different liquids are stored in tanks K, L and M, shaped as in the figure. The base areas of the tanks (A), the liquid heights (h), the densities of the liquids (d) and the masses of the liquids (m) are given in the table (at model scale). How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the forces exerted by the liquids on the tank bases related? (g = 10 m/s²; atmospheric pressure is not taken into account.)",
-          "In einer Fabrik werden in den abgebildeten Tanks K, L und M verschiedene Flüssigkeiten gelagert. Die Bodenflächen der Tanks (A), die Füllhöhen (h), die Dichten der Flüssigkeiten (d) und die Massen der Flüssigkeiten (m) stehen in der Tabelle (im Modellmaßstab). Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der Druckkräfte der Flüssigkeiten auf die Tankböden? (g = 10 m/s²; der Luftdruck wird nicht berücksichtigt.)"),
+          "Bir fabrikada dik silindir biçimli K, L ve M tanklarında farklı sıvılar depolanıyor (model ölçeğinde). Tankların taban yarıçapları {rK} cm, {rL} cm ve {rM} cm; sıvı yükseklikleri {hK} cm, {hL} cm ve {hM} cm; sıvıların özkütleleri {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³'tür (π = 3 alınız). Sıvıların tank tabanlarına uyguladıkları kuvvetlerin büyüklükleri F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> arasındaki ilişki nedir?",
+          "In a factory different liquids are stored in upright cylindrical tanks K, L and M (at model scale). The base radii are {rK} cm, {rL} cm and {rM} cm; the liquid heights {hK} cm, {hL} cm and {hM} cm; the densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³ (take π = 3). How are the magnitudes F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> of the forces the liquids exert on the tank bottoms related?",
+          "In einer Fabrik werden in stehenden zylindrischen Tanks K, L und M verschiedene Flüssigkeiten gelagert (Modellmaßstab). Die Bodenradien betragen {rK} cm, {rL} cm und {rM} cm, die Füllhöhen {hK} cm, {hL} cm und {hM} cm, die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³ (π = 3). Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> der Kräfte, die die Flüssigkeiten auf die Tankböden ausüben?"),
+        figure: (v, f) => {
+          const s = f.svg(340, 200), base = 140, px = 3.3;
+          [["K", 70, v.rK, v.hK, v.dK], ["L", 170, v.rL, v.hL, v.dL], ["M", 270, v.rM, v.hM, v.dM]].forEach(([n, cx, r, h, d]) => {
+            const w = r * 11, lh = h * px;
+            s.add(f.vessel(cx - w / 2, base - 90, w, 90, lh, ["liq", "liq2", "liq3"][Math.round(d * 5) % 3]), f.dimH(cx - w / 2, cx + w / 2, base - 98, "r = " + f.n(r) + " cm", false), f.dimV(cx + w / 2 + 8, base - lh, base, f.n(h) + " cm", false), f.text(cx, base + 14, n, { cls: "b" }), f.text(cx, base + 30, f.n(d) + " g/cm³", { size: 11, cls: "mut", halo: true }));
+          });
+          return s;
+        },
+        steps: T(
+          ["Tabana etki eden kuvvet F = P · A = d g h · π r². Ortak sabitleri atarsak F ∝ d · h · r² (π = 3).", "K: {dK} · {hK} · {rK}² = {=dK*hK*rK*rK:1}; L: {dL} · {hL} · {rL}² = {=dL*hL*rL*rL:1}; M: {dM} · {hM} · {rM}² = {=dM*hM*rM*rM:1}.", "Yarıçap karesiyle girer; yalnız basınca (d · h) ya da yalnız yarıçapa bakmak yanlış sıralama verir."],
+          ["The force on the bottom is F = p · A = ρ g h · π r². Dropping the common constants, F ∝ ρ · h · r² (π = 3).", "K: {dK} · {hK} · {rK}² = {=dK*hK*rK*rK:1}; L: {dL} · {hL} · {rL}² = {=dL*hL*rL*rL:1}; M: {dM} · {hM} · {rM}² = {=dM*hM*rM*rM:1}.", "The radius enters squared; looking only at the pressure (ρ · h) or only at the radius gives a wrong order."],
+          ["Die Kraft auf den Boden ist F = p · A = ρ g h · π r². Ohne die gemeinsamen Konstanten gilt F ∝ ρ · h · r² (π = 3).", "K: {dK} · {hK} · {rK}² = {=dK*hK*rK*rK:1}; L: {dL} · {hL} · {rL}² = {=dL*hL*rL*rL:1}; M: {dM} · {hM} · {rM}² = {=dM*hM*rM*rM:1}.", "Der Radius geht quadratisch ein; nur auf den Druck (ρ · h) oder nur auf den Radius zu achten ergibt eine falsche Reihenfolge."]),
       },
-      { // 5: akvaryumlar
+      { // 5: yan duvardaki kapak; kuvvet = P(derinlik) · a
+        vars: { HK: { values: [20, 30, 40] }, HL: { values: [20, 30, 40] }, HM: { values: [20, 30, 40] }, zK: { values: [5, 10, 15] }, zL: { values: [5, 10, 15] }, zM: { values: [5, 10, 15] }, dK: { values: [0.8, 1, 1.2] }, dL: { values: [0.8, 1, 1.2] }, dM: { values: [0.8, 1, 1.2] }, aK: { values: [10, 20, 30] }, aL: { values: [10, 20, 30] }, aM: { values: [10, 20, 30] },
+          FK: "(HK - zK) * dK * aK / 100", FL: "(HL - zL) * dL * aL / 100", FM: "(HM - zM) * dM * aM / 100", WK: "HK * dK * aK / 100", WL: "HL * dL * aL / 100", WM: "HM * dM * aM / 100", PK: "(HK - zK) * dK", PL: "(HL - zL) * dL", PM: "(HM - zM) * dM" },
+        where: ["zK < HK", "zL < HL", "zM < HM", differs((x) => `F${x}`, (x) => `W${x}`), differs((x) => `F${x}`, (x) => `P${x}`), differs((x) => `F${x}`, (x) => `a${x}`), "round(FK * 100) != round(FL * 100)", "round(FK * 100) != round(FM * 100)", "round(FL * 100) != round(FM * 100)"],
+        items: { K: "FK", L: "FL", M: "FM" },
+        lures: [{ K: "WK", L: "WL", M: "WM" }, { K: "PK", L: "PL", M: "PM" }, { K: "aK", L: "aL", M: "aM" }],
+        symbol: "F",
         text: T(
-          "Bir bilim merkezinde biçimleri şekildeki gibi olan K, L ve M cam kaplarında farklı sıvılar sergileniyor. Kapların taban alanları (A), sıvı yükseklikleri (h), sıvıların özkütleleri (d) ve kaplardaki sıvıların kütleleri (m) tabloda verilmiştir. Sıvıların kap tabanlarına uyguladığı basınç kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²; açık hava basıncı hesaba katılmayacak.)",
-          "In a science centre, different liquids are displayed in glass containers K, L and M, shaped as in the figure. The base areas of the containers (A), the liquid heights (h), the densities of the liquids (d) and the masses of the liquids (m) are given in the table. How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the forces exerted by the liquids on the container bases related? (g = 10 m/s²; atmospheric pressure is not taken into account.)",
-          "In einem Science Center werden in den abgebildeten Glasgefäßen K, L und M verschiedene Flüssigkeiten ausgestellt. Die Bodenflächen der Gefäße (A), die Füllhöhen (h), die Dichten der Flüssigkeiten (d) und die Massen der Flüssigkeiten (m) stehen in der Tabelle. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der Druckkräfte der Flüssigkeiten auf die Gefäßböden? (g = 10 m/s²; der Luftdruck wird nicht berücksichtigt.)"),
+          "Bir akvaryum atölyesinde K, L ve M tanklarının yan duvarlarında, tabandan sırasıyla {zK} cm, {zL} cm ve {zM} cm yukarıda birer boşaltma kapağı vardır. Tanklardaki sıvıların yükseklikleri {HK} cm, {HL} cm ve {HM} cm; özkütleleri {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³; kapakların alanları {aK} cm², {aL} cm² ve {aM} cm²'dir. Sıvıların kapaklara uyguladıkları kuvvetlerin büyüklükleri F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> arasındaki ilişki nedir? (Kapakların alanı küçük olduğundan basınç kapak boyunca sabit alınacak.)",
+          "In an aquarium workshop the side walls of tanks K, L and M each have a drain flap {zK} cm, {zL} cm and {zM} cm above the bottom respectively. The liquid heights are {HK} cm, {HL} cm and {HM} cm; the densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³; the flap areas {aK} cm², {aL} cm² and {aM} cm². How are the magnitudes F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> of the forces the liquids exert on the flaps related? (The flaps are small, so take the pressure as constant over each.)",
+          "In einer Aquarienwerkstatt haben die Seitenwände der Tanks K, L und M je eine Ablassklappe, die {zK} cm, {zL} cm bzw. {zM} cm über dem Boden sitzt. Die Füllhöhen betragen {HK} cm, {HL} cm und {HM} cm, die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³, die Klappenflächen {aK} cm², {aL} cm² und {aM} cm². Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> der Kräfte, die die Flüssigkeiten auf die Klappen ausüben? (Die Klappen sind klein; der Druck gilt als über jede Klappe konstant.)"),
+        figure: (v, f) => {
+          const s = f.svg(380, 215), base = 150, px = 2.2, H = 92;
+          [["K", 70, v.HK, v.zK, v.dK, v.aK], ["L", 190, v.HL, v.zL, v.dL, v.aL], ["M", 310, v.HM, v.zM, v.dM, v.aM]].forEach(([n, cx, h, z, d, a]) => {
+            s.add(f.vessel(cx - 28, base - H, 56, H, h * px, ["liq", "liq2", "liq3"][Math.round(d * 5) % 3]), f.rect(cx - 31, base - z * px - 7, 6, 14, "opaque"), f.dimV(cx + 36, base - z * px, base, f.n(z), false), f.dimV(cx - 38, base - h * px, base, f.n(h), true),
+              f.text(cx, base + 14, n, { cls: "b" }), f.text(cx, base + 28, f.n(d) + " g/cm³", { size: 10, cls: "mut", halo: true }), f.text(cx, base + 40, "a = " + f.n(a) + " cm²", { size: 10, cls: "mut", halo: true }));
+          });
+          s.add(f.text(190, 205, f.t({ tr: "sol: sıvı yüksekliği H (cm); sağ: kapağın tabandan yüksekliği z (cm)", en: "left: liquid height H (cm); right: height of the flap above the bottom z (cm)", de: "links: Füllhöhe H (cm); rechts: Höhe der Klappe über dem Boden z (cm)" }), { size: 10, cls: "mut", halo: true }));
+          return s;
+        },
+        steps: T(
+          ["Kapaktaki basınç, kapağın <b>sıvı yüzeyinden derinliğine</b> bağlıdır: derinlik = H − z. F = P · a = d g (H − z) · a ⇒ F ∝ d · (H − z) · a.", "K: {dK} · ({HK} − {zK}) · {aK} = {=dK*(HK-zK)*aK:1}; L: {dL} · ({HL} − {zL}) · {aL} = {=dL*(HL-zL)*aL:1}; M: {dM} · ({HM} − {zM}) · {aM} = {=dM*(HM-zM)*aM:1}.", "Sıvının toplam yüksekliği H değil, kapağın derinliği H − z kullanılmalıdır."],
+          ["The pressure at the flap depends on the flap's <b>depth below the liquid surface</b>: depth = H − z. F = p · a = ρ g (H − z) · a ⇒ F ∝ ρ · (H − z) · a.", "K: {dK} · ({HK} − {zK}) · {aK} = {=dK*(HK-zK)*aK:1}; L: {dL} · ({HL} − {zL}) · {aL} = {=dL*(HL-zL)*aL:1}; M: {dM} · ({HM} − {zM}) · {aM} = {=dM*(HM-zM)*aM:1}.", "Use the depth of the flap, H − z, not the whole liquid height H."],
+          ["Der Druck an der Klappe hängt von ihrer <b>Tiefe unter der Flüssigkeitsoberfläche</b> ab: Tiefe = H − z. F = p · a = ρ g (H − z) · a ⇒ F ∝ ρ · (H − z) · a.", "K: {dK} · ({HK} − {zK}) · {aK} = {=dK*(HK-zK)*aK:1}; L: {dL} · ({HL} − {zL}) · {aL} = {=dL*(HL-zL)*aL:1}; M: {dM} · ({HM} − {zM}) · {aM} = {=dM*(HM-zM)*aM:1}.", "Es ist die Tiefe der Klappe H − z zu verwenden, nicht die ganze Füllhöhe H."]),
       },
     ],
   });

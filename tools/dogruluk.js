@@ -1520,7 +1520,15 @@ const SOLVERS = {
   "fiz9-basinc-kap-taban-kuvvet-siralama": {
     order: (s) => {
       const F = (h, d, A) => d * 1000 * G * (h / 100) * (A * 1e-4);     // ρ g h · A (N), biçimden bağımsız
-      return { K: F(s.hK, s.dK, s.AK), L: F(s.hL, s.dL, s.AL), M: F(s.hM, s.dM, s.AM) };
+      const k = s.kurgu || 1, N = ["K", "L", "M"], out = {};
+      for (const x of N) {
+        if (k === 2) out[x] = s["P" + x] * 1000 * (s["A" + x] * 1e-4);
+        else if (k === 3) out[x] = G * (1000 * (s["u" + x] / 100) + 800 * (s["y" + x] / 100)) * (s["A" + x] * 1e-4);
+        else if (k === 4) out[x] = F(s["h" + x], s["d" + x], 3 * s["r" + x] ** 2);
+        else if (k === 5) out[x] = F(s["H" + x] - s["z" + x], s["d" + x], s["a" + x]);
+        else out[x] = F(s["h" + x], s["d" + x], s["A" + x]);
+      }
+      return out;
     },
   },
   "fiz9-basinc-torricelli-yargi": {
