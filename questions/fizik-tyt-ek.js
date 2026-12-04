@@ -986,6 +986,26 @@
     ],
   });
 
+  // Kırılma şekli: mod "iki" (iki ortam arasında sınır, gelme/kırılma açıları) veya "fiber" (çekirdek-kılıf, sınır açısı)
+  function kirilmaSekli(f, o) {
+    const s = f.svg(340, 210), d2r = Math.PI / 180;
+    if (o.mod === "fiber") {
+      const y1 = 80, y2 = 130, c = o.c * d2r, xa = 60, xb = xa + (y2 - y1) / Math.tan(Math.PI / 2 - c) * 0 + 60 * Math.tan(c) * 0 + (50) * Math.tan(c), xr = xb + 50 * Math.tan(c);
+      s.add(f.rect(20, y1 - 34, 300, 34, "liq2"), f.rect(20, y2, 300, 34, "liq2"), f.rect(20, y1, 300, y2 - y1, "obj"), f.line(20, y1, 320, y1, "thin"), f.line(20, y2, 320, y2, "thin"),
+        f.dashed(xb, y1 - 28, xb, y1 + 46), f.arrow(xa, y2, xb, y1, "acc", 8), f.dashed(xb, y1, xb + 70, y1), f.line(xb, y1, xr, y2, "acc"),
+        f.text(xb - 18, y1 + 13, o.cV + "°", { a: "end", cls: "mut", halo: true }), f.text(200, (y1 + y2) / 2, f.t({ tr: "çekirdek: n = ", en: "core: n = ", de: "Kern: n = " }) + o.n1, { a: "start", halo: true }),
+        f.text(30, y1 - 17, f.t({ tr: "kılıf: n = ?", en: "cladding: n = ?", de: "Mantel: n = ?" }), { a: "start", cls: "b", halo: true }), f.text(xb + 74, y1 - 8, "90°", { a: "start", cls: "mut", halo: true }),
+        f.text(170, 192, f.t({ tr: "ışık sınır açısıyla gelir; kılıfa teğet kırılır", en: "the light arrives at the critical angle and is refracted along the boundary", de: "Das Licht trifft im Grenzwinkel auf und wird entlang der Grenzfläche gebrochen" }), { size: 11, cls: "mut", halo: true }));
+      return s;
+    }
+    const yb = 100, xe = 170, t1 = o.a1 * d2r, t2 = o.a2 * d2r, L = 80;
+    s.add(f.rect(30, yb, 280, 90, "liq"), f.line(30, yb, 310, yb, "thick"), f.dashed(xe, 14, xe, 196));
+    s.add(f.arrow(xe - L * Math.sin(t1), yb - L * Math.cos(t1), xe, yb, "acc", 8), f.arrow(xe, yb, xe + L * Math.sin(t2), yb + L * Math.cos(t2), "acc", 8));
+    s.add(f.text(xe - 14, yb - 34, o.a1 + "°", { a: "end", cls: "mut", halo: true }), f.text(xe + 8, yb + 44, o.a2 + "°", { a: "start", cls: "mut", halo: true }),
+      f.text(36, 24, o.up, { a: "start", halo: true }), f.text(36, 178, o.down, { a: "start", cls: "b", halo: true }));
+    return s;
+  }
+
   add({
     id: "fiz10-kirilma-snell", topic: "optik", grade: 10, level: 2,
     vars: { s: { values: [1, 2, 3] }, a1: "pick(s, 53, 37, 53)", a2: "pick(s, 37, 30, 30)", s1: "pick(s, 0.8, 0.6, 0.8)", s2: "pick(s, 0.6, 0.5, 0.5)", n1: { values: [1, 1.2, 1.25, 1.5] }, n: "n1 * s1 / s2" },
@@ -995,10 +1015,12 @@
       "Kırıcılık indisi {n1} olan bir ortamdan ikinci bir saydam ortama geçen ışığın gelme açısı {a1}°, kırılma açısı {a2}°'dir. İkinci ortamın kırıcılık indisi kaçtır? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
       "Light passes from a medium with refractive index {n1} into a second transparent medium. The angle of incidence is {a1}° and the angle of refraction {a2}°. What is the refractive index of the second medium? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)",
       "Licht geht aus einem Medium mit dem Brechungsindex {n1} in ein zweites durchsichtiges Medium; Einfallswinkel {a1}°, Brechungswinkel {a2}°. Wie groß ist der Brechungsindex des zweiten Mediums? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)"),
+    figure: (v, f) => kirilmaSekli(f, { a1: v.a1, a2: v.a2, up: "n₁ = " + f.n(v.n1), down: "n₂ = ?" }),
     // Kurgular: kırılma; ortamdaki ışık hızı, üç katmanlı ortam, fiber optik kablo, akvaryumdaki lazer.
     scenarios: [
       {}, // 1: ikinci ortamın kırıcılık indisi (ana şablon)
       { // 2: ikinci ortamda ışığın hızı
+        figure: (v, f) => kirilmaSekli(f, { a1: v.a1, a2: v.a2, up: "v₁ = " + f.n(v.v1) + " × 10⁸ m/s", down: "v₂ = ?" }),
         vars: { s: { values: [1, 2, 3] }, a1: "pick(s, 53, 37, 53)", a2: "pick(s, 37, 30, 30)", s1: "pick(s, 0.8, 0.6, 0.8)", s2: "pick(s, 0.6, 0.5, 0.5)", v1: { values: [3, 2.4, 2, 1.6] }, v2: "v1 * s2 / s1" },
         where: ["abs(v2 * 100 - round(v2 * 100)) < 0.000001"],
         answer: "v2", decimals: 2, unit: "× 10⁸ m/s",
@@ -1037,6 +1059,7 @@
           ["An parallelen Grenzflächen gilt nacheinander: n₁ · sin θ₁ = n_X · sin θ_X = n_Y · sin θ_Y.", "Das Produkt bleibt an jeder Fläche erhalten; der Index der Schicht X spielt keine Rolle.", "n_Y = n₁ · sin {a1}° / sin {a2}° = {n1} · {s1} / {s2} = {n:2}."]),
       },
       { // 4: fiber optik kablo; çekirdek ve kılıf
+        figure: (v, f) => kirilmaSekli(f, { mod: "fiber", c: v.c, cV: v.c, n1: f.n(v.n1) }),
         vars: { i: { values: [1, 2, 3, 4, 5, 6] }, n1: "pick(i, 1.5, 1.6, 2, 1.75, 2, 1.75)", c: "pick(i, 53, 53, 53, 53, 37, 37)", sc: "pick(i, 0.8, 0.8, 0.8, 0.8, 0.6, 0.6)", cc: "pick(i, 0.6, 0.6, 0.6, 0.6, 0.8, 0.8)", n2: "n1 * sc" },
         where: [],
         answer: "n2", decimals: 2, unit: "",
