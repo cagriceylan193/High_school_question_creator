@@ -1032,9 +1032,12 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
           document.getElementById("exam").hidden = false;
           const list = document.getElementById("questions");
           list.innerHTML = "";
-          QB.active().forEach((t, qi) => { for (const checked of [false, true]) list.append(UI.questionCard(QB.generate(t, "e2e" + qi), qi, UI.lang, { checked, resp: null })); });
+          // her kurgu ayrı çizilir (kurgulu kalıplarda şekil kurguya göre değişir)
+          const all = [];
+          QB.active().forEach((t, qi) => { for (let k = 0; k < QB.kurguCount(t); k++) all.push([t, qi, k]); });
+          all.forEach(([t, qi, k]) => { for (const checked of [false, true]) list.append(UI.questionCard(QB.generate(t, "e2e" + qi, t.scenarios ? k : undefined), qi, UI.lang, { checked, resp: null })); });
           const W = document.documentElement.clientWidth, out = new Set();
-          list.querySelectorAll("li.q").forEach((li, i) => { for (const el of li.querySelectorAll("*")) { const r = el.getBoundingClientRect(); if (r.width && r.right > W + 1) { out.add(QB.active()[Math.floor(i / 2)].id); break; } } });
+          list.querySelectorAll("li.q").forEach((li, i) => { for (const el of li.querySelectorAll("*")) { const r = el.getBoundingClientRect(); if (r.width && r.right > W + 1) { const [t, , k] = all[Math.floor(i / 2)]; out.add(t.id + (t.scenarios ? " kurgu " + (k + 1) : "")); break; } } });
           return [...out];
         });
         if (bad.length) fail(`320 px (${lang}): taşan şablonlar: ${bad.join(", ")}`);

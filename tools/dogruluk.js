@@ -1,5 +1,5 @@
 // Soru doğruluğu denetimi (tools/check.js tarafından çağrılır; tek başına da çalışır:
-//   node tools/dogruluk.js)
+//   node tools/dogruluk.js [tohum] [--id a,b*] [--dosya questions/x.js] [--konu k] [--ornek N] [--sessiz])
 //
 // 1) Her şablondan çok sayıda soru üretip (her dilde) şunlara bakar:
 //    - cevap sonlu bir sayı mı, yuvarlanınca 0'a ya da çok farklı bir değere dönüşüyor mu,
@@ -16,20 +16,104 @@
 const G = 10;
 const SIN = { 30: 0.5, 37: 0.6, 53: 0.8, 60: Math.sqrt(3) / 2, 90: 1 };
 const COS = { 30: Math.sqrt(3) / 2, 37: 0.8, 53: 0.6, 60: 0.5, 90: 0 };
+// Atış yörüngesi sayısal (g = G, yukarı +): y0 yüksekliğinden (vx, vy0) ile; y = 0'a inişte durur.
+// Dönüş: t, x, vx, vy (iniş anı), ymax/ttop/xtop (tepe). Son adım tam yere kadar kısaltılır.
+function PROJ(vx, vy0, y0) {
+  const dt = 1e-4; let t = 0, x = 0, y = y0, vy = vy0, ymax = y0, ttop = 0, xtop = 0;
+  for (let i = 0; i < 1e8; i++) {
+    let st = dt;
+    if (vy > 0 && vy - G * st < 0) st = vy / G; // tepeye tam varış
+    const yn = y + vy * st - 0.5 * G * st * st;
+    if (yn <= 0 && (t > 0 || vy0 <= 0)) { st = (vy + Math.sqrt(vy * vy + 2 * G * y)) / G; t += st; x += vx * st; vy -= G * st; return { t, x, vx, vy, ymax, ttop, xtop }; }
+    y = yn; vy -= G * st; x += vx * st; t += st;
+    if (y > ymax) { ymax = y; ttop = t; xtop = x; }
+  }
+}
 
 // Bağımsız çözümler: şablon kimliği → (değişkenler) → beklenen cevap.
 // Yazılı şablonlarda { parts: { madde no: fonksiyon } }.
 const SOLVERS = {
   // --- hareket (9–10) ---
-  "fiz-hareket-yol": (s) => s.v * s.t,
-  "fiz-hareket-xt-hiz": (s) => (s.x1 - s.x0) / s.t,
-  "fiz-hareket-ortalama-hiz": (s) => (s.x1 + s.x2) / (s.t1 + s.t2),
-  "fiz-hareket-ivme": (s) => 0 + s.a * s.t,
-  "fiz-hareket-ivmeli-yol": (s) => 0.5 * s.a * s.t * s.t,
-  "fiz-hareket-karsilasma": (s) => s.d / (s.vK + s.vL),
-  "fiz-hareket-yetisme": (s) => s.vK * (s.d / (s.vK - s.vL)),
-  "fiz-hareket-vt-alan": (s) => 0.5 * (s.v0 + s.v1) * s.t1 + s.v1 * (s.t2 - s.t1) + 0.5 * s.v1 * (s.t3 - s.t2),
-  "fiz-hareket-vt-ortalama": (s) => (s.v1 * s.t1 - s.v2 * (s.t2 - s.t1)) / s.t2,
+  "fiz-hareket-yol": (s) => {
+    // SI'ye çevir (m/s, s), x = v·t, sonra sorunun birimine dön
+    const k = s.kurgu || 1;
+    const vSI = k === 3 || k === 5 ? s.v : s.v / 3.6;
+    const tSI = k === 3 || k === 4 ? s.t * 60 : k === 5 ? s.t : s.t * 3600;
+    const x = vSI * tSI;
+    return k === 3 || k === 5 ? x : x / 1000;
+  },
+  "fiz-hareket-xt-hiz": (s) => {
+    // ilk ve son konumdan hız: (x_son − x_ilk) / Δt; kurgu 2 yükseklik (büyüklük), kurgu 5 işaretli
+    const k = s.kurgu || 1;
+    if (k === 2) return Math.abs(s.h1 - s.h0) / s.t;
+    return (s.x1 - s.x0) / s.t;
+  },
+  "fiz-hareket-ortalama-hiz": (s) => {
+    // bölümler [yol, süre] listesi; ortalama sürat = Σyol / Σsüre (birim: kurgunun birimi)
+    const k = s.kurgu || 1;
+    const seg = k === 2 ? [[s.x1, s.t1], [0, s.tm], [s.x2, s.t2]]
+      : k === 3 ? [[s.x, s.x / s.v1], [s.x, s.x / s.v2]]
+      : k === 4 ? [[s.x1, s.t1 / 60], [s.x2, s.t2 / 60], [s.x3, s.t3 / 60]]
+      : [[s.x1, s.t1], [s.x2, s.t2]];
+    return seg.reduce((a, q) => a + q[0], 0) / seg.reduce((a, q) => a + q[1], 0);
+  },
+  "fiz-hareket-ivme": (s) => {
+    // hız adım adım güncellenir (dv = ±a·dt); kurgu 2'de istenen hıza ulaşma anı aranır
+    const k = s.kurgu || 1, dt = 1e-3;
+    if (k === 2) { let v = 0, t = 0; while (v < s.v - 1e-9) { v += s.a * dt; t += dt; } return t; }
+    const v0 = k === 3 || k === 4 ? s.v0 : 0, sign = k === 4 ? -1 : 1;
+    let v = v0;
+    for (let i = 0; i < Math.round(s.t / dt); i++) v += sign * s.a * dt;
+    return v;
+  },
+  "fiz-hareket-ivmeli-yol": (s) => {
+    // konum sayısal olarak ilerletilir (v += a·dt, x += v·dt, yarım adım düzeltmeli); kurguya göre istenen büyüklük
+    const k = s.kurgu || 1;
+    const pos = (a, T, v0 = 0) => { const dt = 1e-4; let v = v0, x = 0; for (let i = 0; i < Math.round(T / dt); i++) { x += (v + a * dt / 2) * dt; v += a * dt; } return x; };
+    if (k === 2) return (2 * pos(1, s.t)) ? (s.x / pos(1, s.t)) : NaN;       // x = a · x(a=1) → a = x / x₁
+    if (k === 3) return pos(-s.a, s.v0 / s.a, s.v0);                         // durana kadar
+    if (k === 4) return s.d1 * pos(1, s.n) / pos(1, 1);                       // n aralık / 1 aralık
+    if (k === 5) return pos(s.a, s.n) - pos(s.a, s.n - 1);
+    return pos(s.a, s.t);
+  },
+  "fiz-hareket-karsilasma": (s) => {
+    // konumlar: x_K = vK·t, x_L = d − vL·t (dairesel pistte yollar toplamı d); eşitlik ikiye bölmeyle
+    const k = s.kurgu || 1;
+    const meet = (g) => { let lo = 0, hi = 1e6; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (g(m) < 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+    if (k === 3) return s.vK * s.t + s.vL * s.t;                                  // son t saniyede kapanan aralık
+    const D = k === 5 ? s.d : s.d;
+    const t = meet((t) => s.vK * t - (D - s.vL * t));
+    if (k === 2 || k === 4) return s.vK * t;
+    return t;
+  },
+  "fiz-hareket-yetisme": (s) => {
+    // konum fonksiyonları yazılır, yetişme anı ikiye bölmeyle (sayısal) bulunur; sonra istenen büyüklük
+    const meet = (g, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (g(m) < 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const k = s.kurgu || 1;
+    if (k === 2) { const t = meet((t) => s.vK * (t - s.t0) - s.vL * t, s.t0, 1e5); return s.vL * t; }          // koşucular: çizgiden uzaklık
+    if (k === 3) { const t = meet((t) => -(s.d + s.Lt) + s.vK * t - s.vL * t, 0, 1e5); return s.vK * t; }   // trenin arka ucu
+    if (k === 4) { const t = meet((t) => s.vK * t - s.vL * t - s.C, 0, 1e5); return s.vK * t; }              // bir tur fark
+    if (k === 5) { const t = meet((t) => -s.d + s.vK * t - s.vL * t, 0, 1e5); return s.vL * t; }            // kuleden uzaklık
+    const t = meet((t) => s.vK * t - (s.d + s.vL * t), 0, 1e5); return s.vK * t;                             // araçlar: K'nin yolu
+  },
+  "fiz-hareket-vt-alan": (s) => {
+    // v(t) köşe noktalarından parça parça doğrusal; alan sayısal (yamuk kuralı, ince adım)
+    const P = [[0, s.v0], [s.t1, s.v1], [s.t2, s.v1], [s.t3, 0]];
+    const v = (t) => { for (let i = 1; i < P.length; i++) if (t <= P[i][0]) return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * (t - P[i - 1][0]) / (P[i][0] - P[i - 1][0]); return 0; };
+    const area = (a, b) => { const n = 20000, h = (b - a) / n; let x = 0; for (let i = 0; i < n; i++) x += (v(a + i * h) + v(a + (i + 1) * h)) * h / 2; return x; };
+    const k = s.kurgu || 1;
+    if (k === 4) return area(0, s.t3) / s.t3;
+    if (k === 5) return area(s.t2, s.t3);
+    return area(0, s.t3);
+  },
+  "fiz-hareket-vt-ortalama": (s) => {
+    // hız parça parça yazılır (ileri, varsa bekleme, geri); yer değiştirme sayısal integralle (orta nokta)
+    const p = s.p || 0, h = 1 / 1000, N = Math.round(s.t2 / h);                  // süreler tam saniye: kırılma noktaları ızgarada
+    const v = (t) => (t < s.t1 ? s.v1 : t < s.t1 + p ? 0 : -s.v2);
+    let x = 0;
+    for (let i = 0; i < N; i++) x += v((i + 0.5) * h) * h;
+    return Math.abs(x) / s.t2;
+  },
   // --- kuvvet, Newton ---
   "fiz-kuvvet-agirlik": (s) => s.m * G,
   "fiz-kuvvet-newton2": (s) => s.F / s.m,
@@ -39,10 +123,39 @@ const SOLVERS = {
   "fiz11-egik-duzlem": (s) => G * (SIN[s.ang] - s.k * COS[s.ang]),
   "fiz11-atwood": (s) => ((s.m1 - s.m2) * G) / (s.m1 + s.m2),
   // --- atışlar ---
-  "fiz11-yatay-atis": (s) => s.v0 * Math.sqrt((2 * s.h) / G),
-  "fiz11-dusey-atis": (s) => (2 * s.v0) / G,
-  "fiz11-egik-atis-hmax": (s) => (s.v0 * SIN[s.ang]) ** 2 / (2 * G),
-  "fiz11-egik-atis-menzil": (s) => (2 * (s.v0 * SIN[s.ang]) / G) * s.v0 * COS[s.ang],
+  "fiz11-yatay-atis": (s) => {
+    // yörünge sayısal: PROJ(vx, vy0, y0) yere (y = 0) iniş anını, konumu ve hızı verir
+    const k = s.kurgu || 1;
+    if (k === 2) return s.x / PROJ(1, 0, s.h).t;
+    if (k === 3) { const t = s.d / s.v0; return 0.5 * G * t * t; }
+    if (k === 4) { const r = PROJ(s.v0, 0, s.h); return Math.hypot(r.vx, r.vy); }
+    if (k === 5) { let lo = 0, hi = 1e3; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2, r = PROJ(s.v0, 0, m); if (Math.abs(r.vy) < s.v0) lo = m; else hi = m; } return (lo + hi) / 2; }
+    return PROJ(s.v0, 0, s.h).x;
+  },
+  "fiz11-dusey-atis": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return PROJ(0, s.v0, 0, true).ymax;
+    if (k === 3) return PROJ(0, s.v0, s.h).t;
+    if (k === 4) return Math.abs(s.v0 - G * s.t);
+    if (k === 5) { let lo = 0, hi = 100; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (PROJ(0, m, 0, true).ymax < s.h) lo = m; else hi = m; } return (lo + hi) / 2; }
+    return PROJ(0, s.v0, 0).t;
+  },
+  "fiz11-egik-atis-hmax": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return s.v0 * COS[s.ang];
+    if (k === 3) return PROJ(s.v0 * COS[s.ang], s.v0 * SIN[s.ang], 0, true).ttop;
+    if (k === 4) { let lo = 0, hi = 200; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (PROJ(0, m * SIN[s.ang], 0, true).ymax < s.h) lo = m; else hi = m; } return (lo + hi) / 2; }
+    if (k === 5) return PROJ(0, s.v0 * SIN[53], 0, true).ymax - PROJ(0, s.v0 * SIN[37], 0, true).ymax;
+    return PROJ(0, s.v0 * SIN[s.ang], 0, true).ymax;
+  },
+  "fiz11-egik-atis-menzil": (s) => {
+    const k = s.kurgu || 1, vx = s.v0 * COS[s.ang], vy = s.v0 * SIN[s.ang];
+    if (k === 2) return PROJ(vx, vy, 0).t;
+    if (k === 3) { let lo = 0, hi = 200; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (PROJ(m * COS[s.ang], m * SIN[s.ang], 0).x < s.R) lo = m; else hi = m; } return (lo + hi) / 2; }
+    if (k === 4) return PROJ(vx, vy, 0, true).xtop;
+    if (k === 5) return vy * s.t - 0.5 * G * s.t * s.t;
+    return PROJ(vx, vy, 0).x;
+  },
   // --- çembersel ---
   "fiz12-cembersel-kuvvet": (s) => (s.m * s.v * s.v) / s.r,
   "fiz12-cembersel-ivme": (s) => (2 * 3 * s.r / s.T) ** 2 / s.r,
@@ -61,8 +174,25 @@ const SOLVERS = {
   "fiz11-tork-tahterevalli": (s) => (s.G1 * s.d1) / s.G2,
   "fiz11-tork-anahtar": (s) => s.F * s.d * SIN[s.ang],
   "fiz11-kutle-merkezi": (s) => (s.m1 * 0 + s.m2 * s.L) / (s.m1 + s.m2),
-  "fiz11-vektor-bileske": (s) => Math.hypot(s.a, s.b),
-  "fiz11-bagil-nehir": (s) => s.va * (s.L / s.vb),
+  "fiz11-vektor-bileske": (s) => {
+    // bileşenler (a, 0) ve (0, b) vektörleri; kurguya göre büyüklük, eksik bileşen ya da açı
+    const k = s.kurgu || 1;
+    if (k === 4) return Math.sqrt(s.c * s.c - s.a * s.a);
+    if (k === 5) return Math.tan(Math.atan2(s.b, s.a)); // bileşkenin K ipiyle açısı
+    return Math.hypot(s.a, s.b);
+  },
+  "fiz11-bagil-nehir": (s) => {
+    // yere göre hız = (akıntı yönü, karşıya) bileşenleri; konum adım adım ilerletilir
+    const k = s.kurgu || 1;
+    let ux = s.va, uy = s.vb;
+    if (k === 4) { ux = 0; uy = Math.sqrt(s.vb * s.vb - s.va * s.va); }
+    const dt = 1e-3; let x = 0, y = 0, t = 0;
+    while (y + uy * dt < s.L) { x += ux * dt; y += uy * dt; t += dt; }
+    const st = (s.L - y) / uy; x += ux * st; t += st;
+    if (k === 2 || k === 4) return t;
+    if (k === 3) return Math.hypot(x, s.L);
+    return x;
+  },
   // --- madde, basınç, ısı ---
   "fiz-madde-yogunluk": (s) => s.m / s.V,
   "fiz-madde-karisim-hacim": (s) => (s.d1 * s.V1 + s.d2 * s.V2) / (s.V1 + s.V2),
@@ -99,14 +229,55 @@ const SOLVERS = {
   "fiz11-egik-atis-tepeden": (s) => {
     // yerden yüksekliği H olan noktadan atış: H + vy·t − 5t² = 0 denkleminin pozitif kökü
     const vy = s.v0 * SIN[s.ang], vx = s.v0 * COS[s.ang];
-    const t = (vy + Math.sqrt(vy * vy + 2 * G * s.H)) / G;
-    return vx * t;
+    const r = PROJ(vx, vy, s.H), k = s.kurgu || 1;
+    if (k === 3) return r.t;
+    if (k === 4) return Math.abs(r.vy);
+    if (k === 5) return PROJ(vx, vy, s.H).ymax;
+    return r.x;
   },
-  "fiz11-serbest-dusme-nsaniye": (s) => 0.5 * G * s.n ** 2 - 0.5 * G * (s.n - 1) ** 2,
-  "fiz11-serbest-dusme-iki-cisim": (s) => 0.5 * G * (s.t + s.d) ** 2 - 0.5 * G * s.t ** 2,
-  "fiz11-asagi-atis-hiz": (s) => Math.sqrt(s.v0 * s.v0 + 2 * G * s.h),
-  "fiz11-yatay-atis-carpma": (s) => Math.hypot(s.v0, G * Math.sqrt((2 * s.h) / G)),
-  "fiz11-egik-atis-tepe-hiz": (s) => s.v0 * COS[s.ang],
+  "fiz11-serbest-dusme-nsaniye": (s) => {
+    // düşülen yol sayısal ilerletme ile (yarım adım düzeltmeli); kurguya göre g ve istenen büyüklük
+    const fall = (g, T) => { const dt = 1e-4; let v = 0, y = 0; for (let i = 0; i < Math.round(T / dt); i++) { y += (v + g * dt / 2) * dt; v += g * dt; } return y; };
+    const k = s.kurgu || 1;
+    if (k === 2) return fall(1.6, s.n) - fall(1.6, s.n - 1);
+    if (k === 3) return fall(G, s.T) - fall(G, s.T - 1);
+    if (k === 4) { for (let n = 1; n < 50; n++) if (Math.abs(fall(G, n) - fall(G, n - 1) - s.x) < 1e-3) return n; return NaN; }
+    if (k === 5) return fall(G, s.n) / (fall(G, s.n) - fall(G, s.n - 1));
+    return fall(G, s.n) - fall(G, s.n - 1);
+  },
+  "fiz11-serbest-dusme-iki-cisim": (s) => {
+    // iki cismin konumları ayrı ayrı; bağıl hız sonlu farkla, aranan an ikiye bölmeyle
+    const y = (t) => (t > 0 ? 0.5 * G * t * t : 0);
+    const k = s.kurgu || 1;
+    if (k === 2) return y((s.n - 1) * s.dt) - y((s.n - 2) * s.dt);
+    if (k === 3) { const h = 1e-5, sep = (t) => y(t + s.d) - y(t); return (sep(s.t + h) - sep(s.t - h)) / (2 * h); }
+    if (k === 4) { const T1 = Math.sqrt(2 * s.H / G); return s.H - y(T1 - s.d); }
+    if (k === 5) { let lo = 0, hi = 1e3; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (y(m + s.d) - y(m) < s.x) lo = m; else hi = m; } return (lo + hi) / 2; }
+    return y(s.t + s.d) - y(s.t);
+  },
+  "fiz11-asagi-atis-hiz": (s) => {
+    // aşağı (−) atış PROJ ile: yukarı + olduğundan ilk hız −v0
+    const k = s.kurgu || 1;
+    if (k === 2) return s.v0 * s.t + 0.5 * G * s.t * s.t;
+    if (k === 3) return PROJ(0, -s.v0, s.h).t;
+    if (k === 4) return PROJ(0, s.v0, s.h).t - PROJ(0, -s.v0, s.h).t;
+    if (k === 5) return s.h / PROJ(0, -s.v0, s.h).t;
+    return Math.abs(PROJ(0, -s.v0, s.h).vy);
+  },
+  "fiz11-yatay-atis-carpma": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 3) { const r = PROJ(s.v0, 0, s.h); return -r.vy / r.vx; }
+    if (k === 4) { let lo = 0, hi = 500; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2, r = PROJ(m, 0, s.h); if (Math.hypot(r.vx, r.vy) < s.vc) lo = m; else hi = m; } return (lo + hi) / 2; }
+    if (k === 5) return Math.hypot(s.v0, G * s.t1);
+    const r = PROJ(s.v0, 0, s.h); return Math.hypot(r.vx, r.vy);
+  },
+  "fiz11-egik-atis-tepe-hiz": (s) => {
+    const k = s.kurgu || 1, vx = s.v0 * COS[s.ang], vy = s.v0 * SIN[s.ang];
+    if (k === 3) return (vx * vx) / (s.v0 * s.v0);
+    if (k === 4) return s.vt / COS[s.ang];
+    if (k === 5) return Math.hypot(vx, vy - G * s.t);
+    return vx;
+  },
   "fiz11-cembersel-cizgisel-hiz": (s) => (2 * 3 * s.r) / (s.t / s.n),
   "fiz11-cembersel-viraj": (s) => Math.sqrt(s.mu * G * s.r),
   "fiz11-cembersel-dusey-ip": (s) => (s.top ? (s.m * s.v * s.v) / s.r - s.m * G : (s.m * s.v * s.v) / s.r + s.m * G),
@@ -129,7 +300,14 @@ const SOLVERS = {
   "fiz12-foton-enerji": (s) => 1240 / s.lam,
   "fiz11-makara-verim": (s) => s.G / 2 / (s.eta / 100),
   "fiz11-paralel-levha": (s) => s.V / s.d,
-  "fiz11-bagil-hiz": (s) => Math.abs((s.same ? s.vL : -s.vL) - s.vK),
+  "fiz11-bagil-hiz": (s) => {
+    // işaretli hızlar (K + yönünde); bağıl hız υ_L − υ_K
+    const k = s.kurgu || 1, rel = Math.abs((s.same ? s.vL : -s.vL) - s.vK);
+    if (k === 3) return s.Lb / rel;
+    if (k === 4) return s.d - rel * s.t;
+    if (k === 5) return s.vK + (s.faster ? 1 : -1) * s.w;
+    return rel;
+  },
   "fiz11-coulomb-oran": (s) => (s.F * s.a * s.b) / (s.n * s.n),
   "fiz11-elektrik-alan": (s) => (9e9 * s.q * 1e-6) / (s.r * s.r),
   "fiz11-potansiyel-is": (s) => s.q * (s.VA - s.VB),
@@ -275,19 +453,45 @@ const SOLVERS = {
     },
   },
   "fiz9-bilim-birim-donusum": (s) => (s.v * 1000) / 3600,
-  "fiz9-vektor-bileske-aci": (s) => { const r = (s.th * Math.PI) / 180; return Math.hypot(s.a + s.b * Math.cos(r), s.b * Math.sin(r)); },
-  "fiz9-vektor-bilesenler": (s) => (s.ax ? s.F * COS[s.ang] : s.F * SIN[s.ang]),
+  // vektörler: bileşenlerle toplama/çıkarma (kurguya göre fiziksel anlam), 2×2 denge sistemi Cramer ile
+  "fiz9-vektor-bileske-aci": (s) => {
+    const r = (s.th * Math.PI) / 180, k = s.kurgu || 1;
+    if (k === 2) { let x = 0, y = 0; x += s.a; x += s.b * Math.cos(r); y += s.b * Math.sin(r); return Math.hypot(x, y); }   // rota bacakları sırayla
+    if (k === 4) { const R = [s.a + s.b * Math.cos(r), s.b * Math.sin(r)]; return Math.hypot(-R[0], -R[1]); }               // dengeleyici = −(F1 + F2)
+    if (k === 5) { const u = [s.b, 0], w = [s.a * Math.cos(r), s.a * Math.sin(r)]; return Math.hypot(u[0] + w[0], u[1] + w[1]); } // υ_su + υ_akıntı
+    return Math.hypot(s.a + s.b * Math.cos(r), s.b * Math.sin(r));
+  },
+  "fiz9-vektor-bilesenler": (s) => {
+    const k = s.kurgu || 1, c = COS[s.ang], n = SIN[s.ang];
+    if (k === 4) { const W = [0, -s.F], along = [c, n], norm = [-n, c], dot = (u, v) => u[0] * v[0] + u[1] * v[1]; return Math.abs(dot(W, s.ax ? norm : along)); }
+    const v = [s.F * c, s.F * n];   // eksenle (yatay/doğu) ang açısı
+    return s.ax ? v[0] : v[1];
+  },
   "fiz11-vektor-iki-ip-denge": (s) => {
-    // 37° ve 53° ipler: c1·T1 − c2·T2 = 0, s1·T1 + s2·T2 = W  (Cramer)
-    const c1 = COS[37], c2 = COS[53], s1 = SIN[37], s2 = SIN[53], det = c1 * s2 + c2 * s1;
-    const T1 = (c2 * s.W) / det, T2 = (c1 * s.W) / det;
+    // x·d1 + y·d2 = (0, W) dengesi (d1, d2: destek kuvvetlerinin birim doğrultuları), Cramer
+    const k = s.kurgu || 1;
+    const solve = (d1, d2, b) => { const D = d1[0] * d2[1] - d2[0] * d1[1]; return [(b[0] * d2[1] - d2[0] * b[1]) / D, (d1[0] * b[1] - b[0] * d1[1]) / D]; };
+    if (k === 3) { const [T] = solve([COS[s.ang], SIN[s.ang]], [-SIN[s.ang], COS[s.ang]], [0, s.W]); return T; }          // ip (düzleme paralel), tepki (dik)
+    if (k === 4) { const [N1, N2] = solve([SIN[37], COS[37]], [-SIN[53], COS[53]], [0, s.W]); return s.ang === 37 ? N1 : N2; } // yüzey normalleri
+    if (k === 5) { const [T, F] = solve([-SIN[s.ang], COS[s.ang]], [1, 0], [0, s.W]); return F; }                          // ip düşeyle ang, F yatay
+    const [T1, T2] = solve([-COS[37], SIN[37]], [COS[53], SIN[53]], [0, s.W]);
     return s.ang === 37 ? T1 : T2;
   },
-  "fiz9-vektor-fark": (s) => { const r = (s.th * Math.PI) / 180; return Math.hypot(s.a - s.b * Math.cos(r), -s.b * Math.sin(r)); },
+  "fiz9-vektor-fark": (s) => {
+    const r = (s.th * Math.PI) / 180, A = [s.a, 0], B = [s.b * Math.cos(r), s.b * Math.sin(r)];
+    const k = s.kurgu || 1, d = k === 1 ? [A[0] - B[0], A[1] - B[1]] : [B[0] - A[0], B[1] - A[1]];   // 2: υ_son − υ_ilk, 3: υ_L − υ_K, 4: r_C − r_E, 5: R − F1
+    return Math.hypot(d[0], d[1]);
+  },
   "fiz9-vektor-bileske-siralama": {
     order: (s) => {
-      const R = (t) => { const r = (t * Math.PI) / 180; return Math.hypot(s.a + s.a * Math.cos(r), s.a * Math.sin(r)); };
-      return { K: R(s.tK), L: R(s.tL), M: R(s.tM) };
+      const k = s.kurgu || 1, rad = (t) => (t * Math.PI) / 180;
+      const f = (t) => {
+        const u = [s.a, 0], w = [s.a * Math.cos(rad(t)), s.a * Math.sin(rad(t))];
+        if (k === 2) { const h = rad(t) / 2; return s.a / (2 * Math.cos(h)); }                  // 2T·cos(θ/2) = G
+        if (k === 4) return Math.round(Math.hypot(w[0] - u[0], w[1] - u[1]) * 1e9) / 1e9;      // |υ_son − υ_ilk|
+        return Math.round(Math.hypot(u[0] + w[0], u[1] + w[1]) * 1e9) / 1e9;
+      };
+      return { K: f(s.tK), L: f(s.tL), M: f(s.tM) };
     },
   },
   // --- ek şablonlar 2: manyetizma, kaldırma kuvveti, modern fizik, tork ---
@@ -424,8 +628,33 @@ const SOLVERS = {
     4: (s) => Math.sqrt(2 * G * (s.h0 + (G * s.t1) ** 2 / (2 * G))),
   } },
   // --- yazılı (açık uçlu) sorular: madde numarası (0'dan) → cevap ---
-  "yazili-hareket-yetisme": { parts: { 0: (s) => s.d / (s.vA - s.vB), 1: (s) => (s.vA * s.d) / (s.vA - s.vB), 2: (s) => (s.vB * s.d) / (s.vA - s.vB) } },
-  "yazili-yatay-atis-masa": { parts: { 0: (s) => Math.sqrt((2 * s.h) / G), 1: (s) => s.v0 * Math.sqrt((2 * s.h) / G), 2: (s) => G * Math.sqrt((2 * s.h) / G) } },
+  "yazili-hareket-yetisme": (() => {
+    // arkadaki (vA) öndekine (vB) yetişir: kapatılacak aralık g0 kurguya göre; τ ikiye bölmeyle (g0 + vB·τ − vA·τ = 0)
+    const g0 = (s) => ({ 2: s.vB * s.t0, 3: s.LA + s.LB, 4: 400 }[s.kurgu] ?? s.d);
+    const tau = (s) => { let lo = 0, hi = 1e5; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (g0(s) + s.vB * m - s.vA * m > 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+    return { parts: {
+      0: (s) => (s.kurgu === 2 ? g0(s) : tau(s)),
+      1: (s) => (s.kurgu === 2 ? tau(s) : s.vA * tau(s)),
+      2: (s) => (s.kurgu === 2 ? s.vA * tau(s) : s.kurgu === 4 ? s.vB * tau(s) / 400 : s.vB * tau(s)),
+    } };
+  })(),
+  "yazili-yatay-atis-masa": (() => {
+    // yörünge sayısal ilerletilir (x += vx·dt, y düşer), yere değince durulur; kurgu 3'te çıkış hızı menzilden, kurgu 4'te iniş hızının büyüklüğü
+    const fly = (h, vx) => {
+      const dt = 1e-4; let t = 0, x = 0, y = 0, vy = 0;
+      for (;;) {
+        let st = dt;
+        if (y + (vy + G * dt / 2) * dt >= h) st = (-vy + Math.sqrt(vy * vy + 2 * G * (h - y))) / G; // son adım tam yere kadar
+        y += (vy + G * st / 2) * st; vy += G * st; x += vx * st; t += st;
+        if (st < dt) return { t, x, vy };
+      }
+    };
+    return { parts: {
+      0: (s) => fly(s.h, s.v0).t,
+      1: (s) => (s.kurgu === 3 ? s.x / fly(s.h, 1).t : fly(s.h, s.v0).x),
+      2: (s) => { const r = fly(s.h, s.v0); return s.kurgu === 4 ? Math.hypot(s.v0, r.vy) : r.vy; },
+    } };
+  })(),
   "yazili-newton-kizak": { parts: { 0: (s) => s.F / s.m, 1: (s) => (s.F / s.m) * s.t } },
   "yazili-dalga-ip": { parts: { 0: (s) => s.L / s.tt, 1: (s) => s.L / s.tt / s.f } },
   "maarif-kuvvet-asansor": { parts: { 0: (s) => s.m * (G + s.d * s.a) } },
@@ -543,11 +772,48 @@ const SOLVERS = {
   } },
   "yazili-guc-merdiven": { parts: { 0: (s) => s.m * G * s.h, 1: (s) => (s.m * G * s.h) / s.t2 } },
   "yazili-limit-hiz-deney": { parts: { 0: (s) => s.v1 * Math.sqrt(9) } },
-  "yazili-hareket-ivme-tablo": { parts: { 0: (s) => ((s.v0 + 3 * s.dt * s.a) - s.v0) / (3 * s.dt), 2: (s) => s.v0 + s.a * 10 } },
+  "yazili-hareket-ivme-tablo": (() => {
+    // tablo/grafik değerleri kurguya göre yeniden üretilir; ivme = sonlu fark, yol = yamuk alanı, durma/tepe = doğrusal sıfır
+    const tab = (s) => ({ 2: [[0, s.v0], [1, s.v0 - s.a], [2, s.v0 - 2 * s.a], [3, s.v0 - 3 * s.a]], 3: [[0, s.v0], [6, s.v0 + 6 * s.a]],
+      4: [[0, 0], [1, 3 * s.u], [2, 5 * s.u], [3, 6 * s.u]], 5: [[0, s.v0], [1, s.v0 - s.g], [2, s.v0 - 2 * s.g], [3, s.v0 - 3 * s.g]] }[s.kurgu]
+      || [0, 2, 4, 6].map((t) => [t, s.v0 + t * s.a]));
+    const slope = (P, i = 0, j = P.length - 1) => (P[j][1] - P[i][1]) / (P[j][0] - P[i][0]);
+    const zero = (P) => P[0][0] - P[0][1] / slope(P);
+    return { parts: {
+      0: (s) => ([2, 5].includes(s.kurgu) ? Math.abs(slope(tab(s))) : slope(tab(s))),
+      2: (s) => { const P = tab(s), k = s.kurgu;
+        if (k === 2 || k === 5) return zero(P);
+        if (k === 3) return (P[0][1] + P[1][1]) / 2 * (P[1][0] - P[0][0]);
+        if (k === 4) return slope(P, 2, 3);
+        return P[0][1] + slope(P) * 10; },
+    } };
+  })(),
   "yazili-hareket-grafik-model": { parts: { 0: (s) => s.v1 / s.t1, 1: (s) => 0.5 * s.v1 * s.t1, 2: (s) => 0.5 * s.v1 * s.t1 + s.v1 * (s.t2 - s.t1) } },
-  "yazili-serbest-dusme-kanit": { parts: { 0: (s) => (2 * (5 * s.t1 * s.t1)) / (s.t1 * s.t1), 1: (s) => G * s.t4 } },
+  "yazili-serbest-dusme-kanit": (() => {
+    // ölçüm verisi kurguya göre yeniden üretilir; g veriden (2h/t², ikinci fark, Δυ/Δt), son değer kinematikten
+    const g0 = (s) => (s.kurgu === 3 ? s.g : G);
+    return { parts: {
+      0: (s) => { const k = s.kurgu || 1;
+        if (k === 2) { const x = [0, 1, 2, 3, 4].map((i) => 0.5 * G * (i * s.dt) ** 2); return (x[2] - 2 * x[1] + x[0]) / s.dt ** 2; }
+        if (k === 3) return 2 * (0.5 * s.g * 16) / 16;
+        if (k === 4) return (G * s.t4 - G * s.t1) / (s.t4 - s.t1);
+        if (k === 5) return 2 * s.h / s.t ** 2;
+        return (2 * (5 * s.t1 * s.t1)) / (s.t1 * s.t1); },
+      1: (s) => { const k = s.kurgu || 1;
+        if (k === 2) return G * 4 * s.dt;
+        if (k === 3) return g0(s) * 4;
+        if (k === 4) return 0.5 * G * s.t4 ** 2;
+        if (k === 5) return Math.sqrt(2 * G * s.h);
+        return G * s.t4; },
+    } };
+  })(),
   "yazili-periyodik-sarkac": { parts: { 0: (s) => (s.n * s.T0) / s.n, 1: (s) => 1 / s.T0 } },
-  "maarif-hareket-bisiklet": { parts: { 0: (s) => (60 * s.v1 + 60 * s.v2 + 60 * s.v3) / 180 } },
+  "maarif-hareket-bisiklet": { parts: { 0: (s) => {
+    // ortalama sürat = Σ(bölüm yolu) / Σ(bölüm süresi); bölümler kurguya göre
+    const seg = { 2: [[s.v1, 100], [s.v2, 100], [s.v3, 100]], 3: [[s.vA, s.tA / 60], [s.vB, s.tB / 60], [s.vC, s.tC / 60]],
+      4: [[s.v1, s.d / s.v1], [0, s.tw], [s.v2, s.d / s.v2]], 5: [[50 / s.t1, s.t1], [50 / s.t2, s.t2], [50 / s.t3, s.t3]] }[s.kurgu] || [[s.v1, 60], [s.v2, 60], [s.v3, 60]];
+    return seg.reduce((a, [v, t]) => a + v * t, 0) / seg.reduce((a, [, t]) => a + t, 0);
+  } } },
   "maarif-bilim-sarkac": { parts: { 0: (s) => (s.s1 + s.s2 + s.s3) / 3 / 10 } },
   "maarif-elektrik-tasarruf": { parts: { 0: (s) => (s.P1 / 1000) * s.t1 * 30 } },
   "maarif-kuvvet-surtunme-deneyi": { parts: { 0: (s) => s.F2 / (s.m * G) } },
@@ -765,11 +1031,13 @@ const SOLVERS = {
     if (s.p === 2) vs[2] = vs[2].map((x) => -x);
     if (s.p === 3) vs[1] = vs[1].map((x) => -x);
     const R = vs.reduce((acc, v) => [acc[0] + v[0], acc[1] + v[1]], [0, 0]);
-    return Math.hypot(R[0], R[1]) * s.s;
+    if (s.kurgu === 4) { const E = [-R[0], -R[1]]; return Math.hypot(E[0], E[1]) * s.s; }   // dengeleyici dördüncü kuvvet
+    return Math.hypot(R[0], R[1]) * s.s * (s.kurgu === 2 ? 10 : 1);                         // kurgu 2: bir kare 10·s metre
   },
   "fiz11-bagil-nehir-yol-sure-farki": (s) => {
     const th = Math.asin(s.va / s.vk);            // burnun akıntıya karşı sapma açısı
-    return s.L / (s.vk * Math.cos(th)) - s.L / s.vk;
+    const d = s.L / (s.vk * Math.cos(th)) - s.L / s.vk;
+    return s.kurgu === 5 ? d * 60 : d;            // kurgu 5: km ve km/h → saat, cevap dakika
   },
   "fiz11-bagil-yagmur-semsiye-yargi": {
     statements: (s) => {
@@ -2181,6 +2449,8 @@ const SOLVERS = {
 
 function run(QB, opts = {}) {
   const N = opts.samples || 200;
+  const only = opts.only || null; // seçim (--id/--dosya): yalnız bu kalıplar denetlenir
+  const pick = only ? QB.templates.filter((t) => only(t.id)) : QB.templates;
   const errors = [];
   const warnings = [];
   const err = (m) => { if (!errors.includes(m)) errors.push(m); };
@@ -2201,12 +2471,14 @@ function run(QB, opts = {}) {
     (tpl.statements || []).forEach((st) => push(st.text));
     (tpl.parts || []).forEach((p) => { push(p.text); push(p.model); push(p.solution); (p.rubric || []).concat(p.partial || []).forEach((r) => push(r.text)); });
     (tpl.bank || []).forEach((b) => { push(b.q); push(b.right); (b.wrong || []).forEach(push); [].concat((b.why && b.why.tr) || []).forEach((w) => out.push(w)); });
-    const sol = QB.SOLUTIONS[tpl.id];
+    const sol = tpl.steps || QB.SOLUTIONS[tpl.id];
     if (sol) { (sol.tr || []).forEach((x) => out.push(x)); Object.values(sol.parts || {}).forEach(push); }
+    // kurgular (scenarios): her kurgunun metinleri de denetlenir
+    (tpl.scenarios || []).forEach((_, i) => { if (!tpl.base) out.push(...trSources(QB.scenarioTpl(tpl, i))); });
     return out;
   };
 
-  for (const tpl of QB.templates) {
+  for (const tpl of pick) {
     const kind = QB.kindOf(tpl);
     for (const src of trSources(tpl)) {
       const m = src.match(/\{[^{}]+\}['’][a-zçğıöşü]+/);
@@ -2298,25 +2570,33 @@ function run(QB, opts = {}) {
       if (lo < 0.05 || hi > 0.4) warn(`${tpl.id}: doğru şıkkın harfi dengesiz dağılıyor (A–E: ${pos.join("/")})`);
     }
     if ((kind === "mc" || kind === "open") && tpl.unit === undefined && tpl.subject === "fizik") warn(`${tpl.id}: birim ('unit') yazılmamış; birimsizse unit: "" yazın`);
-    for (const l of QB.LANGS) if (l !== "tr" && tpl.text && tpl.text[l] && tpl.text[l] === tpl.text.tr && tpl.text.tr.length > 30) warn(`${tpl.id} (${l}): metin Türkçeyle aynı (çevrilmemiş olabilir)`);
+    for (const T of [tpl, ...(tpl.scenarios || []).map((_, i) => QB.scenarioTpl(tpl, i))]) for (const l of QB.LANGS) if (l !== "tr" && T.text && T.text[l] && T.text[l] === T.text.tr && T.text.tr.length > 30) warn(`${tpl.id}${T.kurgu ? " kurgu " + T.kurgu : ""} (${l}): metin Türkçeyle aynı (çevrilmemiş olabilir)`);
   }
   for (const id of Object.keys(SOLVERS)) if (!QB.templates.some((t) => t.id === id)) errors.push(`tools/dogruluk.js: '${id}' adında şablon yok`);
-  for (const t of QB.active()) if (t.subject === "fizik" && QB.kindOf(t) !== "kavram" && !SOLVERS[t.id]) warn(`${t.id}: bağımsız çözüm yok (tools/dogruluk.js → SOLVERS tablosuna bir satır ekleyin)`);
-  return { errors, warnings, summary: `Doğruluk: ${QB.templates.length} şablon × ${N} tohum × ${QB.LANGS.length} dil; ${solved} şablonun cevabı bağımsız olarak yeniden hesaplandı` };
+  for (const t of QB.active()) if ((!only || only(t.id)) && t.subject === "fizik" && QB.kindOf(t) !== "kavram" && !SOLVERS[t.id]) warn(`${t.id}: bağımsız çözüm yok (tools/dogruluk.js → SOLVERS tablosuna bir satır ekleyin)`);
+  return { errors, warnings, summary: `Doğruluk: ${only ? `${pick.length}/${QB.templates.length}` : QB.templates.length} şablon × ${N} tohum × ${QB.LANGS.length} dil; ${solved} şablonun cevabı bağımsız olarak yeniden hesaplandı` };
 }
 
 module.exports = { run, SOLVERS };
 
 if (require.main === module) {
-  const fs = require("fs"), path = require("path"), vm = require("vm");
-  const ROOT = path.join(__dirname, "..");
-  const ctx = vm.createContext({ console, Intl });
-  const load = (rel) => vm.runInContext(fs.readFileSync(path.join(ROOT, rel), "utf8"), ctx, { filename: rel });
-  ["config.js", "i18n.js", "faq.js", "engine.js", "figures.js"].forEach(load);
-  for (const f of fs.readdirSync(path.join(ROOT, "questions")).filter((f) => f.endsWith(".js")).sort()) load("questions/" + f);
-  const r = run(ctx.QB, { samples: Number(process.argv[2]) || 200 });
-  console.log(r.summary);
+  const S = require("./_secim.js");
+  const t0 = Date.now();
+  const opt = S.parseArgs(process.argv.slice(2));
+  const { QB, fileOf } = S.loadAll();
+  const bad = opt.filtered ? S.unmatched(opt, QB, fileOf) : [];
+  if (bad.length) { bad.forEach((m) => console.log("HATA:  " + m)); process.exit(2); }
+  const only = opt.filtered ? S.selector(opt, fileOf, QB) : null;
+  const samples = opt.ornek || Number(opt.rest[0]) || 200;
+  const r = run(QB, { samples, only });
+  // seçili kalıbın yükleme hatası (QB.add reddetti) şablon listesinde olmadığı için ayrıca yazılır
+  if (only) for (const p of QB.problems) if (only(p.id)) r.errors.push(`${p.id}: ${p.message}`);
+  if (!opt.sessiz) console.log(r.summary);
   r.warnings.forEach((w) => console.log("UYARI: " + w));
   r.errors.forEach((e) => console.log("HATA:  " + e));
+  if (opt.sessiz) {
+    const n = only ? QB.templates.filter((t) => only(t.id)).length : QB.templates.length;
+    console.log(`dogruluk: ${n} kalıp × ${samples} tohum, ${r.errors.length} hata, ${r.warnings.length} uyarı, ${S.fmtSec(Date.now() - t0)}`);
+  }
   process.exit(r.errors.length ? 1 : 0);
 }

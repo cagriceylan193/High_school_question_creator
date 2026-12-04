@@ -32,7 +32,7 @@ Sınav sırasında:
 
 Kendi başına çalışırken her yeni sınav kodu yeni sayılar demektir. “Daha önce çözdüğüm soru kalıplarını tekrar verme” seçiliyse aynı kodla bile farklı kalıplar gelir (öğretmen bağlantısıyla açınca bu seçenek kapalı başlar ki sorular öğretmenin cevap anahtarıyla aynı olsun).
 
-Seçilen konu/zorluk/biçimde istenenden az soru kalıbı varsa aynı kalıplar farklı sayılarla tekrar kullanılır ve sayfa bunu bir notla söyler; kalıplardan farklı soru da kalmazsa “Bu seçimde yalnız N farklı soru kalıbı var” mesajı çıkar. Hiç soru yoksa sınav açılmaz, seçimi genişletmeniz istenir.
+Seçilen konu/zorluk/biçimde istenenden az soru kalıbı varsa (12'den uzun testte) önce aynı konunun diğer zorluklarındaki kalıplar eklenir, sonra kalıplar tekrar kullanılır: kurgusu olan kalıp her tekrarda başka bir kurguyla (bağlam, nesne, şekil) gelir, kurgular bitince farklı sayılarla; aynı kalıbın kopyaları aralıklı dizilir. Sayfa bunu bir notla söyler; kalıplardan farklı soru da kalmazsa “Bu seçimde yalnız N farklı soru kalıbı var” mesajı çıkar. Hiç soru yoksa sınav açılmaz, seçimi genişletmeniz istenir.
 
 ### Öğretmen
 
@@ -423,6 +423,25 @@ Koşullarda `< <= > >= == !=` ile `and`, `or`, `not` kullanılabilir.
 
 `distractors` listesine öğrencilerin sık yaptığı hataların formüllerini yazın (işaret hatası, birim çevirmeyi unutma, yanlış formül). Liste yetmezse sistem doğru cevaba yakın, inandırıcı değerlerle şıkları tamamlar. Aynı değere sahip şıklar otomatik ayıklanır.
 
+### Kurgular (`scenarios`)
+Bir kalıp aynı fizik modelini farklı bağlam, nesne, senaryo ve şekille sorabilir (kural: her kalıp en az 5 kurgu). Kurgu yalnız sayıyla değişmez; her kurgunun metni farklı olmalıdır.
+
+```js
+QB.add({
+  id: "fiz-ornek", subject: "fizik", topic: "hareket", grade: 9, level: 3,
+  vars: { … }, answer: "…", unit: "m",          // ortak alanlar
+  scenarios: [
+    { text: { tr, en, de }, figure: (v, f) => …, steps: { tr: [...], en: [...], de: [...] } },
+    { text: { … }, vars: { … }, answer: "…", distractors: [ … ], figure: …, steps: … },
+  ],
+});
+```
+- Kurgudaki her alan ana şablondakinin yerine geçer; `vars` tümüyle değişir; `parts` ve `statements` aynı uzunluktaysa madde madde birleştirilir (yalnız `text`/`model` değiştirmek yeterli).
+- `steps` kurguya özel adım adım çözümdür; yoksa `cozumler.js` kullanılır.
+- Formüllerde ve `tools/dogruluk.js` → `SOLVERS` içinde `kurgu` değişkeni kurgunun sırasıdır (1, 2, …).
+- Kurgu seçimi tohumludur: aynı ad + kod aynı kurguyu verir. Testte kalıp tekrar ederse kurgular bitene kadar her tekrar başka kurgudur.
+- `node tools/kurgu-say.js` kalıp başına kurgu sayısını yazar (sitede gösterilmez).
+
 ### Adım adım çözüm (zorunlu)
 
 Her şablonun ayrıntılı çözümü `questions/cozumler.js` dosyasındadır. Öğrenci "Kontrol et"e bastıktan sonra her sorunun altında **Adım adım çözüm** kutusu açılır (yanlış veya boş bırakılan sorularda açık gelir); çözümler kontrol edilmiş PDF'te ve cevap anahtarında da yer alır. Yeni bir şablon eklediğinizde çözümünü de üç dilde yazın:
@@ -453,6 +472,13 @@ Tüm şablonları her dilde 300'er kez üretip hata arar. Eksik çeviri, çözü
 
 ```bash
 node tools/check.js
+```
+
+**Hızlı denetim (tek kalıp ya da dosya):** `check.js`, `dogruluk.js` ve `kurgu-tekrar.js` şu argümanları alır: `--id a,b` (yıldız joker: `fiz-hareket-*`), `--dosya questions/x.js`, `--konu hareket` (birlikte verilirse birleşim), `--ornek N` (tohum sayısı; `kurgu-tekrar.js`'te öğrenci sayısı) ve `--sessiz` (yalnız HATA/UYARI satırları + tek satır özet). Tüm dosyalar yine yüklenir, yalnız denetlenen kalıplar süzülür. Seçimle çalışan `check.js` ucuz küresel denetimleri (HTML'deki script satırları, dil metinleri, `cozumler.js`, `_mufredat.js`, SSS) yapar; puanlama, sayım ve laboratuvar denetimlerini atlar, bu yüzden dal sonunda argümansız tam tarama gerekir. Tek kalıbın kaynağını satır numarasıyla almak için `node tools/kalip-al.js <id>` (`--kurgu N`: yalnız o kurgu, `--ozet`: iskelet ve her kurgunun ilk cümlesi; ilgili çözüm/SOLVERS/müfredat satırlarını da yazar).
+
+```bash
+node tools/check.js --id fiz-hareket-yol --sessiz
+node tools/kalip-al.js fiz-hareket-yol --ozet
 ```
 
 `check.js`, **soru doğruluğu** denetimini (`tools/dogruluk.js`, tek başına da çalışır) de çağırır: her şablon 200 tohumla ve 3 dilde üretilir; ekranda aynı görünen şıklar, doğru şıkkın cevapla uyuşmaması, yuvarlanınca 0 görünen cevap, büyüklük soran sorularda negatif çeldirici, ışıktan hızlı / negatif kütle / 1'den büyük sinüs gibi olanaksız değerler ve Türkçe metinde değişkenden sonra ek kullanımı (`{k}'dir` — ek sayıya göre değişir) hata sayılır. Ayrıca kavram soruları dışındaki **tüm fizik şablonlarının** cevabı (sıralama, artar/azalır, yargı ve yazılı maddeleri dahil), şablondaki formülden **bağımsız** yazılmış bir çözümle (`SOLVERS` tablosu) yeniden hesaplanıp karşılaştırılır. Yeni şablon eklerken oraya da bir satır eklemeniz önerilir.
@@ -498,6 +524,8 @@ style.css          Görünüm
 questions/         Soru şablonları (cozumler.js: adım adım çözümler)
 tools/check.js     Şablon denetleyici
 tools/dogruluk.js  Soru doğruluğu denetimi (check.js çağırır)
+tools/_secim.js    Denetim araçlarının ortak --id/--dosya/--konu/--ornek/--sessiz seçimi
+tools/kalip-al.js  Tek kalıbın kaynağı (satır numaralı), --kurgu N, --ozet
 tools/puan.js      Puanlama birim testleri (check.js çağırır)
 tools/puan-denetim.js  Gerçek cevap örnekleriyle puanlama ölçümü (önce/sonra)
 tools/e2e.js       Tarayıcıda uçtan uca deneme (Playwright, isteğe bağlı)

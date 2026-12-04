@@ -171,7 +171,7 @@
       v: 1, student: exam.student, code: exam.code, seedCode: exam.seedCode, count: exam.count,
       topics: exam.topics, levels: exam.levels, formats: exam.formats, group: exam.group, retry: exam.retry,
       ids: exam.items.map((i) => i.tpl.id),
-      info: { requested: info.requested, distinct: info.distinct, repeated: !!info.repeated },
+      info: { requested: info.requested, distinct: info.distinct, repeated: !!info.repeated, widened: info.widened || 0 },
       responses: exam.responses, checked: exam.checked, savedId: exam.savedId, limit: exam.limit || 0, deadline: exam.deadline || 0, flags: exam.flags || [], cur: exam.cur || 0, at: Date.now(),
     };
   }
@@ -211,7 +211,7 @@
     const items = QB.rebuildExam(d.ids, QB.examSeed(d.student, d.seedCode || d.code), (id) => QB.active().find((x) => x.id === id));
     if (items.some((i) => i.missing)) return false;
     const info = d.info || {};
-    items.info = { requested: info.requested || items.length, distinct: info.distinct || items.length, repeated: !!info.repeated };
+    items.info = { requested: info.requested || items.length, distinct: info.distinct || items.length, repeated: !!info.repeated, widened: info.widened || 0 };
     const resp = Array.isArray(d.responses) && d.responses.length === items.length ? d.responses : items.map(() => null);
     exam = {
       student: d.student, code: d.code, seedCode: d.seedCode || d.code, count: d.count, topics: d.topics, levels: d.levels,
@@ -266,11 +266,13 @@
     }
     const info = exam && exam.info;
     const k = exam ? exam.items.length : 0;
-    box.hidden = !(info && (info.repeated || k < info.requested));
+    box.hidden = !(info && (info.repeated || info.widened || k < info.requested));
     if (box.hidden) return;
-    box.textContent = k < info.requested
-      ? t("fewTemplates", { d: info.distinct, k, n: info.requested })
-      : t("repeatTemplates", { d: info.distinct, n: info.requested });
+    const parts = [];
+    if (info.widened) parts.push(t("widenedTemplates", { w: info.widened }));
+    if (k < info.requested) parts.push(t("fewTemplates", { d: info.distinct, k, n: info.requested }));
+    else if (info.repeated) parts.push(t("repeatTemplates", { d: info.distinct, n: info.requested }));
+    box.textContent = parts.join(" ");
   }
 
   // "Başka sınav": cevaplanmış ve kontrol edilmemiş soru varsa önce sor; onaylanınca kayıt da silinir

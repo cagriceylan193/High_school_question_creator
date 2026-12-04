@@ -21,6 +21,22 @@
     return s;
   }
 
+  const START = { tr: "Başlangıç", en: "Start", de: "Start" };
+  const TRAIN = { tr: "Tren", en: "Train", de: "Zug" };
+  const BUS = { tr: "Otobüs", en: "Bus", de: "Bus" };
+  const T3 = (tr, en, de) => ({ tr, en, de });
+  // Koşucu (çöp adam): ayak hizası (x, y)
+  function runner(f, x, y, s) {
+    return f.circle(x + 3, y - 34, 5) + f.line(x + 2, y - 29, x - 1, y - 14) +
+      f.line(x - 1, y - 14, x - 9, y) + f.line(x - 1, y - 14, x + 7, y - 5) + f.line(x + 7, y - 5, x + 5, y) +
+      f.line(x + 1, y - 25, x + 9, y - 19) + f.line(x + 1, y - 25, x - 7, y - 21) + (s ? f.text(x - 14, y - 34, s) : "");
+  }
+  // Dron: gövde merkezi (x, y)
+  function drone(f, x, y, s) {
+    return f.rect(x - 10, y - 3, 20, 7, "obj", 2) + f.line(x - 10, y - 2, x - 10, y - 8) + f.line(x + 10, y - 2, x + 10, y - 8) +
+      f.line(x - 17, y - 8, x - 3, y - 8) + f.line(x + 3, y - 8, x + 17, y - 8) + (s ? f.text(x, y - 20, s) : "");
+  }
+
   // --- Hareket -----------------------------------------------------------------
 
   QB.add({
@@ -35,8 +51,9 @@
       t: { values: [2, 4, 5, 8, 10] },
       x1: "x0 + v * t",
     },
-    where: "v * t >= x0",
+    where: ["v * t >= x0", "v * t != x0"],
     answer: "v",
+    decimals: 1,
     unit: "m/s",
     distractors: ["x1 / t", "x0 / t", "(x1 - x0) / (2 * t)", "x1 - x0"],
     text: {
@@ -53,6 +70,133 @@
       }));
       return s;
     },
+    // Kurgular: sabit hız = yer değiştirme / süre; gösterim (grafik, tablo, cetvel, sayı doğrusu) ve yön değişir.
+    scenarios: [
+      {}, // 1: aracın konum–zaman grafiği (ana şablon)
+      { // 2: inen asansör, yükseklik–zaman grafiği
+        vars: {
+          h0: { values: [24, 30, 36, 40, 48] },
+          v: { values: [1, 2, 3, 4] },
+          t: { values: [3, 4, 5, 6, 8] },
+          h1: "h0 - v * t",
+        },
+        where: ["h1 > 0", "h1 != v * t"],
+        answer: "v",
+        distractors: ["h0 / t", "h1 / t", "(h0 + h1) / t", "h0 - h1", "(h0 - h1) / (2 * t)"],
+        decimals: 1,
+        text: {
+          tr: "Sabit hızla aşağı inen bir asansörün yerden yüksekliğinin zamana göre grafiği şekildeki gibidir. Asansörün hızının büyüklüğü kaç m/s'dir?",
+          en: "The graph shows the height above the ground of a lift moving down at constant velocity versus time. What is the magnitude of the lift's velocity in m/s?",
+          de: "Das Diagramm zeigt die Höhe eines mit konstanter Geschwindigkeit abwärtsfahrenden Aufzugs über dem Boden in Abhängigkeit von der Zeit. Wie groß ist der Betrag seiner Geschwindigkeit in m/s?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(330, 210);
+          s.add(f.graph({
+            x: 50, y: 30, w: 220, h: 140, xmax: v.t * 1.2, ymax: v.h0 * 1.15,
+            xticks: [v.t], yticks: [v.h0, v.h1], fx: (x) => f.n(x), fy: (y) => f.n(y),
+            xLabel: "t (s)", yLabel: f.t({ tr: "Yükseklik (m)", en: "Height (m)", de: "Höhe (m)" }), pts: [[0, v.h0], [v.t, v.h1]],
+          }));
+          return s;
+        },
+        steps: {
+          tr: ["Grafikten: t = 0'da {h0} m, t = {t} s'de {h1} m.", "Yer değiştirme: {h1} − {h0} = −{=h0-h1} m (aşağı).", "Hızın büyüklüğü: {=h0-h1} / {t} = {v} m/s."],
+          en: ["From the graph: {h0} m at t = 0 and {h1} m at t = {t} s.", "Displacement: {h1} − {h0} = −{=h0-h1} m (downwards).", "Magnitude of the velocity: {=h0-h1} / {t} = {v} m/s."],
+          de: ["Aus dem Diagramm: {h0} m bei t = 0 und {h1} m bei t = {t} s.", "Verschiebung: {h1} − {h0} = −{=h0-h1} m (nach unten).", "Betrag der Geschwindigkeit: {=h0-h1} / {t} = {v} m/s."],
+        },
+      },
+      { // 3: havalimanı yürüyen bandı, konum tablosu
+        vars: {
+          x0: { values: [2, 4, 5, 6] },
+          v: { values: [0.5, 1, 1.5, 2] },
+          t: { values: [10, 12, 20, 30] },
+          x1: "x0 + v * t",
+          },
+          where: "x0 != v * t",
+          decimals: 2,
+          distractors: ["x1 / t", "(x1 - x0) / (2 * t)", "x0 / t", "(x1 + x0) / t", "x1 - x0"],
+        text: {
+          tr: "Bir havalimanında yürüyen bant üzerinde kımıldamadan duran bir yolcunun, bandın başlangıcına göre konumu iki anda ölçülmüş ve tabloya yazılmıştır. Bant sabit hızla hareket ettiğine göre bandın hızı kaç m/s'dir?",
+          en: "At an airport a passenger stands still on a moving walkway. The passenger's position measured from the start of the walkway at two instants is given in the table. The walkway moves at constant velocity. What is its velocity in m/s?",
+          de: "Am Flughafen steht ein Fahrgast reglos auf einem Laufband. Seine Position, gemessen vom Anfang des Bandes, ist für zwei Zeitpunkte in der Tabelle angegeben. Das Band bewegt sich mit konstanter Geschwindigkeit. Wie groß ist sie in m/s?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(330, 82);
+          s.add(f.table(10, 8, [120, 90, 90], 32, [
+            [f.t({ tr: "Zaman (s)", en: "Time (s)", de: "Zeit (s)" }), "0", f.n(v.t)],
+            [f.t({ tr: "Konum (m)", en: "Position (m)", de: "Ort (m)" }), f.n(v.x0), f.n(v.x1)],
+          ]));
+          return s;
+        },
+        steps: {
+          tr: ["Yer değiştirme: {x1} − {x0} = {=x1-x0} m.", "Geçen süre: {t} s.", "v = {=x1-x0} / {t} = {v} m/s. ({x1} / {t} yanlıştır; yolcu bandın başında değil, {x0} m ilerisindeydi.)"],
+          en: ["Displacement: {x1} − {x0} = {=x1-x0} m.", "Time: {t} s.", "v = {=x1-x0} / {t} = {v} m/s. ({x1} / {t} is wrong; the passenger started {x0} m along the walkway.)"],
+          de: ["Verschiebung: {x1} − {x0} = {=x1-x0} m.", "Zeit: {t} s.", "v = {=x1-x0} / {t} = {v} m/s. ({x1} / {t} ist falsch; der Fahrgast stand anfangs {x0} m hinter dem Bandanfang.)"],
+        },
+      },
+      { // 4: cetvel üzerinde salyangoz, cm/s
+        vars: {
+          x0: { values: [1, 2, 3, 4] },
+          v: { values: [0.2, 0.25, 0.4, 0.5] },
+          t: { values: [8, 10, 20, 24, 30] },
+          x1: "x0 + v * t",
+        },
+        where: ["x1 <= 20", "x1 == round(x1)", "x0 != v * t", "2 * x0 != v * t"],
+        unit: "cm/s",
+        decimals: 2,
+        distractors: ["x1 / t", "x0 / t", "(x1 - x0) / (2 * t)", "(x1 + x0) / t", "x1 - x0"],
+        text: {
+          tr: "Bir salyangoz, cetvel boyunca sabit hızla ilerliyor. Salyangozun başının t = 0 anında ve t = {t} s anındaki konumları cetvel üzerinde gösterilmiştir. Salyangozun hızı kaç cm/s'dir?",
+          en: "A snail moves along a ruler at constant velocity. The positions of its head at t = 0 and t = {t} s are marked on the ruler. What is the snail's velocity in cm/s?",
+          de: "Eine Schnecke kriecht mit konstanter Geschwindigkeit an einem Lineal entlang. Die Positionen ihres Kopfes bei t = 0 und t = {t} s sind am Lineal markiert. Wie groß ist ihre Geschwindigkeit in cm/s?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 110);
+          const X = (c) => 20 + c * 15;
+          s.add(f.rect(14, 60, 312, 30, "obj", 2));
+          for (let c = 0; c <= 20; c++) s.add(f.line(X(c), 60, X(c), c % 5 ? 68 : 74, "thin"), c % 5 ? "" : f.text(X(c), 82, f.n(c), { cls: "mut", size: 10 }));
+          s.add(f.text(330, 98, "cm", { cls: "mut", size: 10, a: "end" }));
+          for (const [c, lab] of [[v.x0, "t = 0"], [v.x1, "t = " + f.$("t") + " s"]]) s.add(f.line(X(c) - 26, 57, X(c), 57, "ln thick"), f.circle(X(c) - 14, 47, 8), f.line(X(c), 57, X(c) + 2, 46), f.dot(X(c) + 2, 46, 2), f.dashed(X(c), 34, X(c), 60), f.text(X(c), 22, lab, { cls: "mut", size: 11 }));
+          return s;
+        },
+        steps: {
+          tr: ["Cetvelden: t = 0'da {x0} cm, t = {t} s'de {x1} cm.", "Yer değiştirme: {x1} − {x0} = {=x1-x0} cm.", "v = {=x1-x0} / {t} = {=v:2} cm/s."],
+          en: ["From the ruler: {x0} cm at t = 0 and {x1} cm at t = {t} s.", "Displacement: {x1} − {x0} = {=x1-x0} cm.", "v = {=x1-x0} / {t} = {=v:2} cm/s."],
+          de: ["Vom Lineal: {x0} cm bei t = 0 und {x1} cm bei t = {t} s.", "Verschiebung: {x1} − {x0} = {=x1-x0} cm.", "v = {=x1-x0} / {t} = {=v:2} cm/s."],
+        },
+      },
+      { // 5: sayı doğrusu üzerinde (−) yönde giden otobüs; hız işaretli
+        vars: {
+          x0: { values: [40, 60, 80, 100] },
+          v: { values: [5, 10, 15, 20] },
+          t: { values: [4, 6, 8, 10] },
+          x1: "x0 - v * t",
+        },
+        where: ["x1 < 0", "x1 >= -100", "x1 != -x0", "x1 != -2 * x0"],
+        answer: "-v",
+        decimals: 1,
+        distractors: ["v", "x1 / t", "-x0 / t", "(x0 + x1) / t", "x0 / t"],
+        text: {
+          tr: "Doğu yönü (+) alınan doğrusal bir yolda sabit hızla giden bir otobüsün t = 0 ve t = {t} s anlarındaki konumları sayı doğrusu üzerinde gösterilmiştir. Otobüsün hızı (işaretiyle) kaç m/s'dir?",
+          en: "A bus moves at constant velocity on a straight road (east is +). Its positions at t = 0 and t = {t} s are shown on the number line. What is the bus's velocity (with sign) in m/s?",
+          de: "Ein Bus fährt mit konstanter Geschwindigkeit auf einer geraden Straße (Osten +). Seine Orte bei t = 0 und t = {t} s sind auf dem Zahlenstrahl gezeigt. Wie groß ist seine Geschwindigkeit (mit Vorzeichen) in m/s?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 110);
+          const X = (m) => 170 + m * 1.4;
+          s.add(f.arrow(16, 80, 330, 80), f.text(330, 66, "x (m)", { cls: "mut", size: 10, a: "end" }));
+          for (const m of [-100, -50, 0, 50, 100]) s.add(f.line(X(m), 76, X(m), 84), f.text(X(m), 96, f.n(m), { cls: "mut", size: 10 }));
+          for (const [m, lab, cls] of [[v.x0, "t = 0", "obj"], [v.x1, "t = " + f.$("t") + " s", "ghost"]]) s.add(f.rect(X(m) - 16, 54, 32, 18, cls, 3), f.dot(X(m), 80, 3), f.text(X(m), 40, lab + " (" + f.n(m) + " m)", { cls: "mut", size: 10 }));
+          s.add(f.text(36, 18, f.t({ tr: "Doğu (+) →", en: "East (+) →", de: "Osten (+) →" }), { cls: "mut", size: 10, a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["Yer değiştirme: Δx = x_son − x_ilk = {x1} − {x0} = {=x1-x0} m.", "Δx negatif: otobüs batıya (−) gidiyor.", "v = Δx / Δt = {=x1-x0} / {t} = {=-v} m/s."],
+          en: ["Displacement: Δx = x_final − x_initial = {x1} − {x0} = {=x1-x0} m.", "Δx is negative: the bus moves west (−).", "v = Δx / Δt = {=x1-x0} / {t} = {=-v} m/s."],
+          de: ["Verschiebung: Δx = x_Ende − x_Anfang = {x1} − {x0} = {=x1-x0} m.", "Δx ist negativ: Der Bus fährt nach Westen (−).", "v = Δx / Δt = {=x1-x0} / {t} = {=-v} m/s."],
+        },
+      },
+    ],
+
   });
 
   QB.add({
@@ -71,10 +215,10 @@
       t3: "t2 + d3",
       x: "(v0 + v1) / 2 * t1 + v1 * d2 + v1 * d3 / 2",
     },
-    where: ["v1 > v0", "x == round(x)"],
+    where: ["v1 > v0", "x == round(x)", "(v0 + v1) * t3 / 2 != x", "v1 * (d2 + d3) != x"],
     answer: "x",
     unit: "m",
-    distractors: ["v1 * t3", "v1 * d2", "(v0 + v1) * t3 / 2", "v1 * t3 / 2"],
+    distractors: ["v1 * t3", "v1 * d2", "(v0 + v1) * t3 / 2", "v1 * t3 / 2", "(v0 + v1) / 2 * t1 + v1 * d2", "v1 * (d2 + d3)"],
     text: {
       tr: "Doğrusal bir yolda hareket eden bir aracın hız–zaman grafiği şekildeki gibidir. Araç 0–{t3} s aralığında kaç metre yer değiştirir?",
       en: "The velocity–time graph of a car moving along a straight road is shown. What is the car's displacement in metres between 0 and {t3} s?",
@@ -89,6 +233,152 @@
       }));
       return s;
     },
+    // Kurgular: hız–zaman grafiğinin altındaki alan = yer değiştirme; bağlam, gösterim ve istenen parça değişir.
+    scenarios: [
+      {}, // 1: aracın hız–zaman grafiği (ana şablon)
+      { // 2: asansör, zeminden üst kata (durgundan durgun)
+        vars: {
+          v0: 0,
+          v1: { values: [2, 3, 4] },
+          t1: { values: [2, 3, 4] },
+          d2: { values: [4, 5, 6, 8, 10] },
+          d3: { values: [2, 3, 4] },
+          t2: "t1 + d2",
+          t3: "t2 + d3",
+          x: "v1 * t1 / 2 + v1 * d2 + v1 * d3 / 2",
+        },
+        where: "x == round(x)",
+        distractors: ["v1 * t3", "v1 * d2", "v1 * t3 / 2", "v1 * (t1 + d3) / 2", "v1 * (d2 + t3) / 2 + v1"],
+        text: {
+          tr: "Zemin kattan durgun hâlden harekete başlayan bir asansör, üst katta yeniden duruyor. Asansörün düşey hız–zaman grafiği şekildeki gibidir. Asansör kaç metre yükselmiştir?",
+          en: "A lift starts from rest at the ground floor and stops again at an upper floor. Its vertical velocity–time graph is shown. How many metres has the lift risen?",
+          de: "Ein Aufzug fährt aus der Ruhe im Erdgeschoss los und hält in einem oberen Stockwerk wieder an. Sein vertikales Geschwindigkeit-Zeit-Diagramm ist abgebildet. Um wie viele Meter ist der Aufzug gestiegen?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(380, 210);
+          s.add(f.rect(14, 24, 50, 160, "thin"), f.rect(22, 150, 34, 30, "obj", 2), f.dashed(14, 60, 64, 60), f.arrow(76, 150, 76, 70, "acc"));
+          s.add(f.graph({
+            x: 120, y: 30, w: 200, h: 140, xmax: v.t3 + 1, ymax: v.v1 * 1.3,
+            xticks: [v.t1, v.t2, v.t3], yticks: [v.v1], fx: (x) => f.n(x), fy: (y) => f.n(y),
+            xLabel: "t (s)", yLabel: f.t({ tr: "Hız (m/s)", en: "Velocity (m/s)", de: "Geschw. (m/s)" }),
+            pts: [[0, 0], [v.t1, v.v1], [v.t2, v.v1], [v.t3, 0]],
+          }));
+          return s;
+        },
+        steps: {
+          tr: ["Yükselme = grafiğin altındaki alan.", "0–{t1} s (üçgen): ½ · {v1} · {t1} = {=v1*t1/2} m; {t1}–{t2} s (dikdörtgen): {v1} · {d2} = {=v1*d2} m; {t2}–{t3} s (üçgen): ½ · {v1} · {d3} = {=v1*d3/2} m.", "Toplam: {x} m."],
+          en: ["Rise = area under the graph.", "0–{t1} s (triangle): ½ · {v1} · {t1} = {=v1*t1/2} m; {t1}–{t2} s (rectangle): {v1} · {d2} = {=v1*d2} m; {t2}–{t3} s (triangle): ½ · {v1} · {d3} = {=v1*d3/2} m.", "Total: {x} m."],
+          de: ["Steighöhe = Fläche unter dem Graphen.", "0–{t1} s (Dreieck): ½ · {v1} · {t1} = {=v1*t1/2} m; {t1}–{t2} s (Rechteck): {v1} · {d2} = {=v1*d2} m; {t2}–{t3} s (Dreieck): ½ · {v1} · {d3} = {=v1*d3/2} m.", "Summe: {x} m."],
+        },
+      },
+      { // 3: kürek yarışı teknesi, hız tablosu (hız aralarda düzgün değişiyor)
+        vars: {
+          v0: { values: [1, 2] },
+          v1: { values: [4, 5, 6] },
+          t1: { values: [4, 6, 10] },
+          d2: { values: [10, 20, 30] },
+          d3: { values: [4, 6, 10] },
+          t2: "t1 + d2",
+          t3: "t2 + d3",
+          x: "(v0 + v1) / 2 * t1 + v1 * d2 + v1 * d3 / 2",
+        },
+        where: ["x == round(x)", "(v0 + v1) * t3 / 2 != x"],
+        distractors: ["v1 * t3", "v1 * d2", "(v0 + v1) * t3 / 2", "v1 * t3 / 2", "v1 * d2 + v1 * (t1 + d3)"],
+        text: {
+          tr: "Bir kürek teknesinin hızı çeşitli anlarda ölçülerek tabloya yazılmıştır. Ölçüm anları arasında hız düzgün değişmektedir. Tekne 0–{t3} s aralığında kaç metre yer değiştirir?",
+          en: "The velocity of a rowing boat was measured at several instants and written in the table. Between the instants the velocity changes uniformly. What is the boat's displacement in metres between 0 and {t3} s?",
+          de: "Die Geschwindigkeit eines Ruderboots wurde zu mehreren Zeitpunkten gemessen (Tabelle). Zwischen den Messzeitpunkten ändert sie sich gleichmäßig. Wie groß ist die Verschiebung des Boots zwischen 0 und {t3} s in Metern?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 82);
+          s.add(f.table(10, 8, [100, 55, 55, 55, 55], 32, [
+            [f.t({ tr: "Zaman (s)", en: "Time (s)", de: "Zeit (s)" }), "0", f.n(v.t1), f.n(v.t2), f.n(v.t3)],
+            [f.t({ tr: "Hız (m/s)", en: "Velocity (m/s)", de: "Geschw. (m/s)" }), f.n(v.v0), f.n(v.v1), f.n(v.v1), "0"],
+          ]));
+          return s;
+        },
+        steps: {
+          tr: ["Hız düzgün değiştiği için her aralıkta yol = ortalama hız · süre.", "0–{t1} s: ({v0} + {v1}) / 2 · {t1} = {=(v0+v1)/2*t1} m; {t1}–{t2} s: {v1} · {d2} = {=v1*d2} m; {t2}–{t3} s: ({v1} + 0) / 2 · {d3} = {=v1*d3/2} m.", "Toplam: {x} m."],
+          en: ["The velocity changes uniformly, so in each interval distance = mean velocity · time.", "0–{t1} s: ({v0} + {v1}) / 2 · {t1} = {=(v0+v1)/2*t1} m; {t1}–{t2} s: {v1} · {d2} = {=v1*d2} m; {t2}–{t3} s: ({v1} + 0) / 2 · {d3} = {=v1*d3/2} m.", "Total: {x} m."],
+          de: ["Die Geschwindigkeit ändert sich gleichmäßig, also in jedem Intervall Weg = mittlere Geschwindigkeit · Zeit.", "0–{t1} s: ({v0} + {v1}) / 2 · {t1} = {=(v0+v1)/2*t1} m; {t1}–{t2} s: {v1} · {d2} = {=v1*d2} m; {t2}–{t3} s: ({v1} + 0) / 2 · {d3} = {=v1*d3/2} m.", "Summe: {x} m."],
+        },
+      },
+      { // 4: test dronu, ortalama hız sorulur
+        vars: {
+          v0: 0,
+          v1: { values: [4, 5, 6, 8, 10] },
+          t1: { values: [2, 3, 4] },
+          d2: { values: [4, 5, 6, 8, 10] },
+          d3: { values: [2, 3, 4] },
+          t2: "t1 + d2",
+          t3: "t2 + d3",
+          x: "v1 * t1 / 2 + v1 * d2 + v1 * d3 / 2",
+        },
+        where: ["(x * 10) % t3 == 0", "round(v1 / 2, 1) != round(x / t3, 1)", "t1 != d3", "d2 != t1 + d3"],
+        answer: "x / t3",
+        unit: "m/s",
+        decimals: 1,
+        distractors: ["v1 / 2", "v1", "x / d2", "v1 * d2 / t3", "x / (t3 - t1)", "x / t2"],
+        text: {
+          tr: "Yatay doğrultuda düz bir çizgide test uçuşu yapan bir dronun hız–zaman grafiği şekildeki gibidir. Dronun 0–{t3} s aralığındaki ortalama hızı kaç m/s'dir?",
+          en: "The velocity–time graph of a drone on a horizontal straight-line test flight is shown. What is its average velocity between 0 and {t3} s in m/s?",
+          de: "Das Geschwindigkeit-Zeit-Diagramm einer Drohne bei einem waagerechten, geradlinigen Testflug ist abgebildet. Wie groß ist ihre Durchschnittsgeschwindigkeit zwischen 0 und {t3} s in m/s?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(380, 210);
+          s.add(f.dron(40, 40, ""), f.arrow(58, 40, 84, 40, "acc"));
+          s.add(f.graph({
+            x: 120, y: 30, w: 200, h: 140, xmax: v.t3 + 1, ymax: v.v1 * 1.3,
+            xticks: [v.t1, v.t2, v.t3], yticks: [v.v1], fx: (x) => f.n(x), fy: (y) => f.n(y),
+            xLabel: "t (s)", yLabel: f.t({ tr: "Hız (m/s)", en: "Velocity (m/s)", de: "Geschw. (m/s)" }),
+            pts: [[0, 0], [v.t1, v.v1], [v.t2, v.v1], [v.t3, 0]],
+          }));
+          return s;
+        },
+        steps: {
+          tr: ["Yer değiştirme = alan: ½ · {v1} · {t1} + {v1} · {d2} + ½ · {v1} · {d3} = {x} m.", "Ortalama hız = yer değiştirme / toplam süre = {x} / {t3}.", "= {=x/t3:1} m/s. (En büyük hızın yarısı ya da en büyük hız değildir.)"],
+          en: ["Displacement = area: ½ · {v1} · {t1} + {v1} · {d2} + ½ · {v1} · {d3} = {x} m.", "Average velocity = displacement / total time = {x} / {t3}.", "= {=x/t3:1} m/s. (It is neither half of the top speed nor the top speed.)"],
+          de: ["Verschiebung = Fläche: ½ · {v1} · {t1} + {v1} · {d2} + ½ · {v1} · {d3} = {x} m.", "Durchschnittsgeschwindigkeit = Verschiebung / Gesamtzeit = {x} / {t3}.", "= {=x/t3:1} m/s. (Weder die halbe noch die volle Höchstgeschwindigkeit.)"],
+        },
+      },
+      { // 5: motosiklet kırmızı ışıkta fren; yalnız frenleme bölümündeki yol
+        vars: {
+          v0: { values: [0, 5] },
+          v1: { values: [10, 12, 15, 20] },
+          t1: { values: [2, 4] },
+          d2: { values: [3, 4, 5] },
+          d3: { values: [2, 3, 4, 5] },
+          t2: "t1 + d2",
+          t3: "t2 + d3",
+          x: "v1 * d3 / 2",
+        },
+        where: "x == round(x)",
+        distractors: ["v1 * d3", "v1 * d2", "(v0 + v1) / 2 * t1 + v1 * d2 + v1 * d3 / 2", "v1 * d3 / 4", "v1 * t3 / 2"],
+        text: {
+          tr: "Bir motosikletin hız–zaman grafiği şekildeki gibidir; sürücü t = {t2} s anında kırmızı ışığı görüp frene basıyor ve motosiklet t = {t3} s anında duruyor. Motosiklet fren yaptığı sürede kaç metre yol alır?",
+          en: "The velocity–time graph of a motorbike is shown; at t = {t2} s the rider sees a red light and brakes, and the bike stops at t = {t3} s. How many metres does the bike travel while braking?",
+          de: "Das Geschwindigkeit-Zeit-Diagramm eines Motorrads ist abgebildet; bei t = {t2} s sieht der Fahrer eine rote Ampel und bremst, bei t = {t3} s steht das Motorrad. Wie viele Meter legt es während des Bremsens zurück?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(350, 220);
+          s.add(f.graph({
+            x: 50, y: 40, w: 240, h: 140, xmax: v.t3 + 1, ymax: v.v1 * 1.25,
+            xticks: [v.t1, v.t2, v.t3], yticks: [v.v0, v.v1].filter((y) => y), fx: (x) => f.n(x), fy: (y) => f.n(y),
+            xLabel: "t (s)", yLabel: f.t({ tr: "Hız (m/s)", en: "Velocity (m/s)", de: "Geschw. (m/s)" }),
+            pts: [[0, v.v0], [v.t1, v.v1], [v.t2, v.v1], [v.t3, 0]],
+          }));
+          const X = (t) => 50 + (t / (v.t3 + 1)) * 240;
+          s.add(f.text((X(v.t2) + X(v.t3)) / 2, 22, f.t({ tr: "fren", en: "braking", de: "Bremsen" }), { cls: "mut" }));
+          return s;
+        },
+        steps: {
+          tr: ["Fren bölümü {t2}–{t3} s: hız {v1} m/s'den 0'a düzgün azalıyor.", "Bu bölümdeki yol, grafikteki üçgenin alanıdır: ½ · {v1} · {d3}.", "= {x} m."],
+          en: ["Braking interval {t2}–{t3} s: the velocity drops uniformly from {v1} m/s to 0.", "The distance is the area of that triangle: ½ · {v1} · {d3}.", "= {x} m."],
+          de: ["Bremsphase {t2}–{t3} s: Die Geschwindigkeit sinkt gleichmäßig von {v1} m/s auf 0.", "Der Weg ist die Fläche dieses Dreiecks: ½ · {v1} · {d3}.", "= {x} m."],
+        },
+      },
+    ],
+
   });
 
   QB.add({
@@ -98,17 +388,18 @@
     grade: 9,
     level: 3,
     vars: {
-      v1: { values: [10, 20, 30] },
-      v2: { values: [10, 20] },
-      t1: { values: [2, 4, 6] },
-      dt: { values: [2, 4] },
+      v1: { values: [10, 15, 20, 25, 30] },
+      v2: { values: [5, 10, 15, 20] },
+      t1: { values: [2, 3, 4, 5, 6] },
+      dt: { values: [1, 2, 3, 4] },
       t2: "t1 + dt",
       disp: "v1 * t1 - v2 * dt",
     },
-    where: ["disp > 0", "disp % t2 == 0"],
+    where: ["disp > 0", "disp % t2 == 0", "abs(v1 - v2) / 2 != disp / t2", "(v1 + v2) / 2 != disp / t2"],
     answer: "disp / t2",
+    decimals: 1,
     unit: "m/s",
-    distractors: ["(v1 * t1 + v2 * dt) / t2", "(v1 - v2) / 2", "(v1 + v2) / 2", "disp / t1"],
+    distractors: ["(v1 * t1 + v2 * dt) / t2", "disp / t1", "(v1 + v2) / 2", "abs(v1 - v2) / 2", "disp / dt", "v1 * t1 / t2"],
     text: {
       tr: "Doğrusal bir yolda hareket eden bir aracın hız–zaman grafiği şekildeki gibidir. Aracın 0–{t2} s aralığındaki <b>ortalama hızının</b> büyüklüğü kaç m/s'dir?",
       en: "The velocity–time graph of a car moving along a straight road is shown. What is the magnitude of the car's <b>average velocity</b> between 0 and {t2} s in m/s?",
@@ -122,7 +413,145 @@
         xLabel: f.t(T.t), yLabel: f.t(T.v), pts: [[0, v.v1], [v.t1, v.v1], [v.t1, -v.v2], [v.t2, -v.v2]],
       }));
       return s;
-    },
+    },    // Kurgular: net yer değiştirme / toplam süre; geri dönülen bir bölüm hep var.
+    scenarios: [
+      {}, // 1: araç, hız–zaman grafiği (ana şablon)
+      { // 2: asansör, arada bekleme; düşey grafik + bina kesiti
+        vars: {
+          v1: { values: [1, 2, 3, 4] },
+          v2: { values: [1, 2, 3] },
+          t1: { values: [4, 5, 6, 8, 10] },
+          p: { values: [2, 3, 4] },
+          dt: { values: [2, 3, 4, 6] },
+          t2: "t1 + p + dt",
+          disp: "v1 * t1 - v2 * dt",
+        },
+        where: ["disp > 0", "(disp * 10) % t2 == 0", "round(disp / (t1 + dt), 1) != round(disp / t2, 1)", "round((v1 + v2) / 2, 1) != round(disp / t2, 1)"],
+        distractors: ["(v1 * t1 + v2 * dt) / t2", "disp / (t1 + dt)", "(v1 + v2) / 2", "v1 * t1 / t2", "disp / t1"],
+        decimals: 1,
+        text: T3(
+          "Bir binadaki asansörün düşey hız–zaman grafiği şekildeki gibidir (yukarı yön +). Asansörün 0–{t2} s aralığındaki <b>ortalama hızının</b> büyüklüğü kaç m/s'dir?",
+          "The vertical velocity–time graph of a lift in a building is shown (upwards is +). What is the magnitude of the lift's <b>average velocity</b> between 0 and {t2} s in m/s?",
+          "Das Diagramm zeigt die vertikale Geschwindigkeit eines Aufzugs in einem Gebäude über der Zeit (nach oben +). Wie groß ist der Betrag seiner <b>Durchschnittsgeschwindigkeit</b> zwischen 0 und {t2} s in m/s?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(380, 230);
+          s.add(f.rect(14, 30, 50, 170, "thin"), f.line(39, 30, 39, 200, "dash"), f.rect(22, 110, 34, 34, "obj", 2), f.line(39, 110, 39, 30));
+          s.add(f.arrow(76, 120, 76, 80), f.text(76, 70, "+"), f.text(39, 214, f.t({ tr: "asansör", en: "lift", de: "Aufzug" }), { cls: "mut", size: 11 }));
+          s.add(f.graph({
+            x: 120, y: 30, w: 200, h: 160, xmax: v.t2 + 1, ymin: -v.v2 * 1.5, ymax: v.v1 * 1.3,
+            xticks: [v.t1, v.t1 + v.p, v.t2], yticks: [v.v1, -v.v2], fx: (x) => f.n(x), fy: (y) => f.n(y),
+            xLabel: f.t(T.t), yLabel: f.t(T.v),
+            pts: [[0, v.v1], [v.t1, v.v1], [v.t1, 0], [v.t1 + v.p, 0], [v.t1 + v.p, -v.v2], [v.t2, -v.v2]],
+          }));
+          return s;
+        },
+        steps: {
+          tr: ["0–{t1} s: +{v1} m/s → Δy₁ = {v1} · {t1} = +{=v1*t1} m (yukarı).", "{t1}–{=t1+p} s: hız 0, asansör bekliyor → Δy = 0.", "{=t1+p}–{t2} s: −{v2} m/s → Δy₂ = −{v2} · {dt} = −{=v2*dt} m (aşağı).", "Toplam yer değiştirme: {=v1*t1} − {=v2*dt} = {disp} m.", "Ortalama hız = {disp} / {t2} = {=disp/t2:2} m/s. Bekleme süresi de toplam süreye girer; yalnız hareketli süreye ({=t1+dt} s) bölmek yanlıştır."],
+          en: ["0–{t1} s: +{v1} m/s → Δy₁ = {v1} · {t1} = +{=v1*t1} m (up).", "{t1}–{=t1+p} s: velocity 0, the lift waits → Δy = 0.", "{=t1+p}–{t2} s: −{v2} m/s → Δy₂ = −{v2} · {dt} = −{=v2*dt} m (down).", "Total displacement: {=v1*t1} − {=v2*dt} = {disp} m.", "Average velocity = {disp} / {t2} = {=disp/t2:2} m/s. The waiting time counts too; dividing only by the moving time ({=t1+dt} s) is wrong."],
+          de: ["0–{t1} s: +{v1} m/s → Δy₁ = {v1} · {t1} = +{=v1*t1} m (nach oben).", "{t1}–{=t1+p} s: Geschwindigkeit 0, der Aufzug wartet → Δy = 0.", "{=t1+p}–{t2} s: −{v2} m/s → Δy₂ = −{v2} · {dt} = −{=v2*dt} m (nach unten).", "Gesamtverschiebung: {=v1*t1} − {=v2*dt} = {disp} m.", "Durchschnittsgeschwindigkeit = {disp} / {t2} = {=disp/t2:2} m/s. Die Wartezeit zählt mit; nur durch die Fahrzeit ({=t1+dt} s) zu teilen ist falsch."],
+        },
+      },
+      { // 3: yüzücü, havuz kuşbakışı; uzunluk ve süreler verilir
+        vars: {
+          L: { values: [25, 50] },
+          t1: { values: [20, 25, 30, 40, 50] },
+          x2: { values: [5, 10, 15, 20] },
+          dt: { values: [5, 10, 15, 20] },
+          v1: "L / t1",
+          v2: "x2 / dt",
+          t2: "t1 + dt",
+          disp: "L - x2",
+        },
+        where: ["x2 < L", "v1 >= 0.5", "v1 <= 2.5", "v2 <= 2", "(disp * 10) % t2 == 0", "round((v1 + v2) / 2, 2) != round(disp / t2, 2)"],
+        distractors: ["(L + x2) / t2", "L / t2", "disp / t1", "L / t1", "(v1 + v2) / 2"],
+        decimals: 2,
+        text: T3(
+          "{L} m uzunluğundaki bir havuzda yüzen bir yüzücü, A kenarından karşı kenara {t1} s'de varıyor. Duvara dokunup hemen geri dönüyor ve {dt} s içinde {x2} m geri yüzüyor (şekil). Yüzücünün bu {t2} s'lik hareketteki <b>ortalama hızının</b> büyüklüğü kaç m/s'dir?",
+          "A swimmer in a {L} m pool swims from edge A to the opposite edge in {t1} s, touches the wall, turns at once and swims back {x2} m in {dt} s (see figure). What is the magnitude of the swimmer's <b>average velocity</b> over these {t2} s in m/s?",
+          "Ein Schwimmer in einem {L} m langen Becken schwimmt in {t1} s vom Rand A zum gegenüberliegenden Rand, schlägt an, wendet sofort und schwimmt in {dt} s {x2} m zurück (siehe Abbildung). Wie groß ist der Betrag seiner <b>Durchschnittsgeschwindigkeit</b> für diese {t2} s in m/s?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(360, 150);
+          const X = (m) => 40 + (m / v.L) * 280;
+          s.add(f.rect(40, 24, 280, 92, "liq"), f.rect(40, 24, 280, 92, "thin"), f.dashed(40, 70, 320, 70));
+          s.add(f.line(40, 24, 40, 116, "ln thick"), f.line(320, 24, 320, 116, "ln thick"), f.text(28, 70, "A"));
+          s.add(f.arrow(46, 48, 314, 48, "acc"), f.text(180, 38, f.$("t1") + " s", { cls: "mut" }));
+          s.add(f.arrow(314, 92, X(v.L - v.x2), 92, "acc"), f.text(X(v.L - v.x2) - 8, 92, f.$("x2") + " m · " + f.$("dt") + " s", { a: "end", cls: "mut" }));
+          s.add(f.dimH(40, 320, 132, f.$("L") + " m", true));
+          return s;
+        },
+        steps: {
+          tr: ["Ortalama hız, yer değiştirmenin toplam süreye oranıdır; yer değiştirme yalnız başlangıç ve bitiş noktalarına bağlıdır.", "Yüzücü A'dan {L} m uzaklaşıp {x2} m geri dönüyor: net yer değiştirme {L} − {x2} = {disp} m.", "Toplam süre: {t1} + {dt} = {t2} s.", "Ortalama hız = {disp} / {t2} = {=disp/t2:2} m/s.", "Not: Alınan yol {=L+x2} m'dir; {=L+x2} / {t2} ortalama sürati verir, ortalama hızı değil."],
+          en: ["Average velocity is displacement divided by total time; displacement depends only on the start and end points.", "The swimmer goes {L} m away from A and comes back {x2} m: net displacement {L} − {x2} = {disp} m.", "Total time: {t1} + {dt} = {t2} s.", "Average velocity = {disp} / {t2} = {=disp/t2:2} m/s.", "Note: the distance swum is {=L+x2} m; {=L+x2} / {t2} is the average speed, not the average velocity."],
+          de: ["Die Durchschnittsgeschwindigkeit ist Verschiebung durch Gesamtzeit; die Verschiebung hängt nur von Anfangs- und Endpunkt ab.", "Der Schwimmer entfernt sich {L} m von A und schwimmt {x2} m zurück: Verschiebung {L} − {x2} = {disp} m.", "Gesamtzeit: {t1} + {dt} = {t2} s.", "Durchschnittsgeschwindigkeit = {disp} / {t2} = {=disp/t2:2} m/s.", "Hinweis: Der Weg ist {=L+x2} m; {=L+x2} / {t2} ist die mittlere Bahngeschwindigkeit, nicht die Durchschnittsgeschwindigkeit."],
+        },
+      },
+      { // 4: depo robotu, hız tablosu (zaman aralıkları)
+        vars: {
+          v1: { values: [0.5, 1, 1.5, 2, 2.5] },
+          v2: { values: [0.5, 1, 1.5, 2] },
+          t1: { values: [4, 5, 6, 8, 10, 12] },
+          dt: { values: [2, 3, 4, 5, 6] },
+          t2: "t1 + dt",
+          disp: "v1 * t1 - v2 * dt",
+        },
+        where: ["disp > 0", "round(disp * 100) % t2 == 0", "round((v1 + v2) / 2, 2) != round(disp / t2, 2)"],
+        distractors: ["(v1 * t1 + v2 * dt) / t2", "(v1 + v2) / 2", "disp / t1", "v1 * t1 / t2", "disp / dt", "(v1 * t1 + v2 * dt) / t1"],
+        decimals: 2,
+        text: T3(
+          "Bir depoda ray üzerinde hareket eden bir taşıma robotunun hızı, zaman aralıklarına göre tabloda verilmiştir (doğu yönü +). Robotun 0–{t2} s aralığındaki <b>ortalama hızının</b> büyüklüğü kaç m/s'dir?",
+          "The velocity of a transport robot moving on a rail in a warehouse is given in the table for each time interval (east is +). What is the magnitude of the robot's <b>average velocity</b> between 0 and {t2} s in m/s?",
+          "Die Tabelle gibt die Geschwindigkeit eines Transportroboters auf einer Schiene in einem Lager für jedes Zeitintervall an (Osten +). Wie groß ist der Betrag seiner <b>Durchschnittsgeschwindigkeit</b> zwischen 0 und {t2} s in m/s?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 82);
+          s.add(f.table(10, 8, [130, 90, 90], 32, [
+            [f.t({ tr: "Zaman aralığı (s)", en: "Time interval (s)", de: "Zeitintervall (s)" }), "0 – " + f.n(v.t1), f.n(v.t1) + " – " + f.n(v.t2)],
+            [f.t({ tr: "Hız (m/s)", en: "Velocity (m/s)", de: "Geschw. (m/s)" }), "+" + f.n(v.v1), f.n(-v.v2)],
+          ]));
+          return s;
+        },
+        steps: {
+          tr: ["0–{t1} s: Δx₁ = {v1} · {t1} = +{=v1*t1} m (doğuya).", "{t1}–{t2} s: Δx₂ = −{v2} · {dt} = −{=v2*dt} m (batıya).", "Toplam yer değiştirme: {=v1*t1} − {=v2*dt} = {disp} m.", "Ortalama hız = {disp} / {t2} = {=disp/t2:2} m/s.", "Not: Süreler farklı olduğundan hızların ortalamasını almak ortalama hızı vermez."],
+          en: ["0–{t1} s: Δx₁ = {v1} · {t1} = +{=v1*t1} m (east).", "{t1}–{t2} s: Δx₂ = −{v2} · {dt} = −{=v2*dt} m (west).", "Total displacement: {=v1*t1} − {=v2*dt} = {disp} m.", "Average velocity = {disp} / {t2} = {=disp/t2:2} m/s.", "Note: the intervals have different lengths, so averaging the two velocities does not give the average velocity."],
+          de: ["0–{t1} s: Δx₁ = {v1} · {t1} = +{=v1*t1} m (nach Osten).", "{t1}–{t2} s: Δx₂ = −{v2} · {dt} = −{=v2*dt} m (nach Westen).", "Gesamtverschiebung: {=v1*t1} − {=v2*dt} = {disp} m.", "Durchschnittsgeschwindigkeit = {disp} / {t2} = {=disp/t2:2} m/s.", "Hinweis: Die Intervalle sind verschieden lang; der Mittelwert der beiden Geschwindigkeiten ist nicht die Durchschnittsgeschwindigkeit."],
+        },
+      },
+      { // 5: duvara çarpıp geri dönen top
+        vars: {
+          v1: { values: [2, 3, 4, 5, 6] },
+          v2: { values: [1, 2, 3, 4] },
+          t1: { values: [2, 3, 4, 5] },
+          dt: { values: [1, 2, 3, 4] },
+          t2: "t1 + dt",
+          disp: "v1 * t1 - v2 * dt",
+        },
+        where: ["v2 < v1", "disp > 0", "(disp * 10) % t2 == 0", "round((v1 - v2) / 2, 1) != round(disp / t2, 1)", "round((v1 + v2) / 2, 1) != round(disp / t2, 1)", "round(v1 * t1 / t2, 1) != round(disp / t2, 1)"],
+        distractors: ["(v1 * t1 + v2 * dt) / t2", "(v1 + v2) / 2", "(v1 - v2) / 2", "disp / t1", "v1 * t1 / t2", "disp / dt"],
+        decimals: 1,
+        text: T3(
+          "Düz bir koridorda yuvarlanan bir top, {v1} m/s sabit süratle {t1} s yuvarlanarak duvara çarpıyor ve {v2} m/s süratle geri dönerek {dt} s daha yuvarlanıyor. Çarpışma süresi önemsiz olduğuna göre topun 0–{t2} s aralığındaki <b>ortalama hızının</b> büyüklüğü kaç m/s'dir?",
+          "A ball rolling along a straight corridor rolls for {t1} s at a constant {v1} m/s, hits a wall and rolls back at {v2} m/s for another {dt} s. The collision time is negligible. What is the magnitude of the ball's <b>average velocity</b> between 0 and {t2} s in m/s?",
+          "Ein Ball rollt in einem geraden Flur {t1} s lang mit konstant {v1} m/s, prallt gegen eine Wand und rollt dann {dt} s lang mit {v2} m/s zurück. Die Stoßdauer ist vernachlässigbar. Wie groß ist der Betrag seiner <b>Durchschnittsgeschwindigkeit</b> zwischen 0 und {t2} s in m/s?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(360, 140);
+          const back = Math.max(22, 250 * (v.v2 * v.dt) / (v.v1 * v.t1));
+          s.add(f.ground(10, 320, 122), f.rect(320, 20, 14, 102, "obj"));
+          for (let y = 26; y < 120; y += 12) s.add(f.line(334, y, 342, y - 6, "thin"));
+          s.add(f.circle(50, 110, 11), f.circle(310 - back, 110, 11, "ghost"));
+          s.add(f.arrow(56, 46, 312, 46, "acc"), f.text(184, 34, f.$("v1") + " m/s · " + f.$("t1") + " s", { cls: "mut" }));
+          s.add(f.arrow(312, 78, 312 - back, 78, "acc"), f.text(304 - back, 78, f.$("v2") + " m/s · " + f.$("dt") + " s", { a: "end", cls: "mut" }));
+          return s;
+        },
+        steps: {
+          tr: ["Duvara doğru yönü + alalım. Gidiş: Δx₁ = {v1} · {t1} = +{=v1*t1} m.", "Dönüş: Δx₂ = −{v2} · {dt} = −{=v2*dt} m.", "Net yer değiştirme: {=v1*t1} − {=v2*dt} = {disp} m.", "Ortalama hız = {disp} / {t2} = {=disp/t2:2} m/s.", "Not: {=v1*t1+v2*dt} m alınan yoldur; ortalama hız için geri dönüş çıkarılır."],
+          en: ["Take the direction towards the wall as +. Out: Δx₁ = {v1} · {t1} = +{=v1*t1} m.", "Back: Δx₂ = −{v2} · {dt} = −{=v2*dt} m.", "Net displacement: {=v1*t1} − {=v2*dt} = {disp} m.", "Average velocity = {disp} / {t2} = {=disp/t2:2} m/s.", "Note: {=v1*t1+v2*dt} m is the distance travelled; for the average velocity the way back is subtracted."],
+          de: ["Richtung zur Wand +. Hinweg: Δx₁ = {v1} · {t1} = +{=v1*t1} m.", "Rückweg: Δx₂ = −{v2} · {dt} = −{=v2*dt} m.", "Verschiebung: {=v1*t1} − {=v2*dt} = {disp} m.", "Durchschnittsgeschwindigkeit = {disp} / {t2} = {=disp/t2:2} m/s.", "Hinweis: {=v1*t1+v2*dt} m ist der Weg; für die Durchschnittsgeschwindigkeit wird der Rückweg abgezogen."],
+        },
+      },
+    ],
   });
 
   QB.add({
@@ -137,15 +566,139 @@
       t: { min: 2, max: 12 },
       d: "(vK + vL) * t",
     },
+    where: "vK != vL",
     answer: "t",
     unit: "s",
-    distractors: ["d / vK", "d / vL", "2 * t", "d / (vK + vL) / 2"],
+    decimals: 1,
+    distractors: ["d / vK", "d / vL", "2 * t", "d / (vK + vL) / 2", "d / abs(vK - vL)"],
     text: {
       tr: "Aralarında {d} m uzaklık bulunan K ve L araçları, aynı anda birbirlerine doğru sırasıyla {vK} m/s ve {vL} m/s sabit hızlarla harekete başlıyor. Araçlar kaç saniye sonra karşılaşır?",
       en: "Cars K and L, {d} m apart, start moving towards each other at the same moment with constant speeds of {vK} m/s and {vL} m/s. After how many seconds do they meet?",
       de: "Die Autos K und L sind {d} m voneinander entfernt und fahren gleichzeitig mit den konstanten Geschwindigkeiten {vK} m/s und {vL} m/s aufeinander zu. Nach wie vielen Sekunden treffen sie sich?",
     },
     figure: (v, f) => twoCars(v, f, false),
+    // Kurgular: zıt yönde birbirine yaklaşma (yaklaşma hızı = hızların toplamı); bağlam, istenen ve şekil değişir.
+    scenarios: [
+      {}, // 1: yolda iki araç, karşılaşma süresi (ana şablon)
+      { // 2: tünelin iki ucundan giren trenler, karşılaşma noktası
+        vars: {
+          vK: { values: [15, 20, 25, 30] },
+          vL: { values: [10, 15, 20] },
+          t: { min: 10, max: 40, step: 5 },
+          d: "(vK + vL) * t",
+        },
+        where: ["vK != vL", "d <= 2000", "vK != 2 * vL"],
+        answer: "vK * t",
+        unit: "m",
+        distractors: ["vL * t", "d / 2", "d - vK * t / 2", "vK * d / vL", "(vK - vL) * t"],
+        text: {
+          tr: "Uzunluğu {d} m olan düz bir tünelin K ucundan {vK} m/s, L ucundan {vL} m/s sabit süratle iki tren aynı anda giriyor. Trenlerin boyları önemsiz olduğuna göre trenler tünelin K ucundan kaç metre uzakta karşılaşır?",
+          en: "Two trains enter a straight tunnel of length {d} m at the same moment, one at end K at a constant {vK} m/s and one at end L at a constant {vL} m/s. Ignoring the trains' lengths, how many metres from end K do they meet?",
+          de: "Zwei Züge fahren gleichzeitig in einen geraden, {d} m langen Tunnel ein, einer am Ende K mit konstant {vK} m/s, der andere am Ende L mit konstant {vL} m/s. Die Zuglängen sind vernachlässigbar. In welcher Entfernung (in Metern) vom Ende K begegnen sie sich?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 110);
+          s.add(f.path("M 40 80 L 40 40 Q 170 4 300 40 L 300 80", "ln"), f.line(10, 80, 330, 80));
+          s.add(f.rect(44, 62, 40, 14, "obj", 3), f.arrow(90, 56, 120, 56, "acc"), f.text(105, 44, f.$("vK") + " m/s", { cls: "mut" }));
+          s.add(f.rect(256, 62, 40, 14, "obj", 3), f.arrow(250, 56, 220, 56, "acc"), f.text(235, 44, f.$("vL") + " m/s", { cls: "mut" }));
+          s.add(f.text(40, 94, "K"), f.text(300, 94, "L"), f.dimH(40, 300, 102, f.$("d") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Yaklaşma hızı: {vK} + {vL} = {=vK+vL} m/s.", "Karşılaşma süresi: t = {d} / {=vK+vL} = {t} s.", "K ucundan uzaklık = K'den giren trenin yolu: {vK} · {t} = {=vK*t} m."],
+          en: ["Closing speed: {vK} + {vL} = {=vK+vL} m/s.", "Meeting time: t = {d} / {=vK+vL} = {t} s.", "Distance from K = distance of the train from K: {vK} · {t} = {=vK*t} m."],
+          de: ["Annäherungsgeschwindigkeit: {vK} + {vL} = {=vK+vL} m/s.", "Begegnungszeit: t = {d} / {=vK+vL} = {t} s.", "Abstand von K = Weg des Zuges von K: {vK} · {t} = {=vK*t} m."],
+        },
+      },
+      { // 3: göl üzerinde iki tekne, karşılaşmadan önceki uzaklık
+        vars: {
+          vK: { values: [3, 4, 5, 6] },
+          vL: { values: [2, 3, 4, 5] },
+          t: { values: [5, 8, 10, 12, 15, 20] },
+        },
+        where: "vK != vL",
+        answer: "(vK + vL) * t",
+        unit: "m",
+        distractors: ["abs(vK - vL) * t", "vK * t", "(vK + vL) * t / 2", "vK * vL * t", "2 * (vK + vL) * t"],
+        text: {
+          tr: "Durgun bir gölde K ve L tekneleri aynı doğru üzerinde birbirlerine doğru {vK} m/s ve {vL} m/s sabit süratlerle ilerliyor ve bir süre sonra yan yana geliyor. Tekneler yan yana gelmeden {t} s önce aralarındaki uzaklık kaç metredir?",
+          en: "On a calm lake boats K and L move towards each other along the same line at constant speeds of {vK} m/s and {vL} m/s, and after a while they pass side by side. How many metres apart were they {t} s before they came side by side?",
+          de: "Auf einem ruhigen See fahren die Boote K und L auf derselben Linie mit konstant {vK} m/s und {vL} m/s aufeinander zu und treffen sich nach einiger Zeit. Wie viele Meter waren sie {t} s vor dem Treffen voneinander entfernt?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 96);
+          s.add(f.su(10, 330, 70), f.tekne(70, 66, "K"), f.tekne(270, 66, "L"));
+          s.add(f.arrow(100, 40, 136, 40, "acc"), f.text(118, 26, f.$("vK") + " m/s", { cls: "mut" }), f.arrow(240, 40, 204, 40, "acc"), f.text(222, 26, f.$("vL") + " m/s", { cls: "mut" }));
+          s.add(f.text(170, 88, f.t({ tr: "karşılaşmadan ", en: "", de: "" }) + f.$("t") + " s " + f.t({ tr: "önce", en: "before meeting", de: "vor dem Treffen" }), { cls: "mut" }));
+          return s;
+        },
+        steps: {
+          tr: ["Tekneler her saniye birbirine {vK} + {vL} = {=vK+vL} m yaklaşır.", "Son {t} s'de kapanan uzaklık, o anda aralarındaki uzaklıktır.", "{=vK+vL} · {t} = {=(vK+vL)*t} m."],
+          en: ["Every second the boats get {vK} + {vL} = {=vK+vL} m closer.", "The gap closed in the last {t} s is exactly the gap at that moment.", "{=vK+vL} · {t} = {=(vK+vL)*t} m."],
+          de: ["Jede Sekunde kommen sich die Boote um {vK} + {vL} = {=vK+vL} m näher.", "Der in den letzten {t} s geschlossene Abstand ist der Abstand zu diesem Zeitpunkt.", "{=vK+vL} · {t} = {=(vK+vL)*t} m."],
+        },
+      },
+      { // 4: bina asansörleri, biri çıkıyor biri iniyor; karşılaşma yüksekliği
+        vars: {
+          vK: { values: [1, 2, 3] },
+          vL: { values: [2, 3, 4] },
+          t: { values: [4, 5, 6, 8, 10] },
+          d: "(vK + vL) * t",
+        },
+        where: ["vK != vL", "d >= 20", "d <= 60", "vL != 2 * vK"],
+        answer: "vK * t",
+        unit: "m",
+        distractors: ["vL * t", "d / 2", "d * vL / vK", "d - vK", "(vL - vK) * t"],
+        text: {
+          tr: "Yüksekliği {d} m olan bir binada yan yana iki asansör vardır. K asansörü zeminden {vK} m/s sabit hızla yukarı çıkmaya, L asansörü aynı anda çatı katından {vL} m/s sabit hızla aşağı inmeye başlıyor. İki asansör yerden kaç metre yükseklikte aynı hizaya gelir?",
+          en: "A building {d} m high has two lifts side by side. Lift K starts upwards from the ground at a constant {vK} m/s and at the same moment lift L starts downwards from the top at a constant {vL} m/s. At what height above the ground (in metres) are the two lifts level?",
+          de: "Ein {d} m hohes Gebäude hat zwei nebeneinanderliegende Aufzüge. Aufzug K fährt vom Boden mit konstant {vK} m/s nach oben, gleichzeitig fährt Aufzug L vom Dach mit konstant {vL} m/s nach unten. In welcher Höhe über dem Boden (in Metern) sind beide auf gleicher Höhe?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(260, 200);
+          s.add(f.rect(60, 14, 120, 170, "thin"), f.line(120, 14, 120, 184, "dash"), f.ground(30, 220, 184));
+          s.add(f.rect(72, 160, 36, 22, "obj", 2), f.text(90, 171, "K"), f.arrow(90, 154, 90, 120, "acc"), f.text(56, 136, f.$("vK") + " m/s", { cls: "mut", a: "end" }));
+          s.add(f.rect(132, 16, 36, 22, "obj", 2), f.text(150, 27, "L"), f.arrow(150, 44, 150, 78, "acc"), f.text(144, 62, f.$("vL") + " m/s", { cls: "mut", a: "end" }));
+          s.add(f.dimV(206, 14, 184, f.$("d") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Asansörler arasındaki düşey uzaklık her saniye {vK} + {vL} = {=vK+vL} m azalır.", "Aynı hizaya gelme süresi: t = {d} / {=vK+vL} = {t} s.", "K'nin yüksekliği: {vK} · {t} = {=vK*t} m (kontrol: L {d} − {=vL*t} = {=d-vL*t} m)."],
+          en: ["The vertical gap shrinks by {vK} + {vL} = {=vK+vL} m every second.", "Time until level: t = {d} / {=vK+vL} = {t} s.", "Height of K: {vK} · {t} = {=vK*t} m (check: L at {d} − {=vL*t} = {=d-vL*t} m)."],
+          de: ["Der senkrechte Abstand nimmt pro Sekunde um {vK} + {vL} = {=vK+vL} m ab.", "Zeit bis gleiche Höhe: t = {d} / {=vK+vL} = {t} s.", "Höhe von K: {vK} · {t} = {=vK*t} m (Probe: L bei {d} − {=vL*t} = {=d-vL*t} m)."],
+        },
+      },
+      { // 5: dairesel parkurda zıt yönde koşucular
+        vars: {
+          vK: { values: [3, 4, 5, 6] },
+          vL: { values: [2, 3, 4] },
+          d: { values: [200, 300, 400, 500, 600] },
+        },
+        where: ["vK != vL", "d % (vK + vL) == 0"],
+        answer: "d / (vK + vL)",
+        distractors: ["d / abs(vK - vL)", "d / vK", "d / (2 * (vK + vL))", "2 * d / (vK + vL)", "d / vL"],
+        text: {
+          tr: "Çevresi {d} m olan dairesel bir parkurda K ve L koşucuları aynı noktadan, aynı anda ve zıt yönlerde {vK} m/s ve {vL} m/s sabit süratlerle koşmaya başlıyor. Koşucular kaç saniye sonra ilk kez karşılaşır?",
+          en: "On a circular track of circumference {d} m runners K and L start from the same point at the same moment in opposite directions with constant speeds of {vK} m/s and {vL} m/s. After how many seconds do they meet for the first time?",
+          de: "Auf einer kreisförmigen Laufstrecke mit {d} m Umfang starten die Läufer K und L gleichzeitig am selben Punkt in entgegengesetzte Richtungen mit konstant {vK} m/s und {vL} m/s. Nach wie vielen Sekunden begegnen sie sich zum ersten Mal?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 180);
+          s.add(f.circle(110, 92, 66, "ln"), f.circle(110, 92, 48, "ln"), f.line(110, 18, 110, 50, "ln thick"));
+          s.add(f.dot(104, 34, 4), f.text(92, 34, "K", { a: "end" }), f.dot(116, 34, 4), f.text(128, 34, "L", { a: "start" }));
+          s.add(f.path("M 140 24 A 70 70 0 0 1 172 44", "acc"), f.arrow(168, 40, 175, 47, "acc", 8), f.path("M 80 24 A 70 70 0 0 0 48 44", "acc"), f.arrow(52, 40, 45, 47, "acc", 8));
+          s.add(f.text(110, 92, f.t({ tr: "Çevre", en: "Circumference", de: "Umfang" }) + " = " + f.$("d") + " m", { size: 11 }));
+          s.add(f.text(200, 70, "K: " + f.$("vK") + " m/s", { a: "start" }), f.text(200, 96, "L: " + f.$("vL") + " m/s", { a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["Zıt yönde koşan iki koşucunun aldığı yolların toplamı bir tura ulaşınca karşılaşırlar: x_K + x_L = {d} m.", "Her saniye toplam {vK} + {vL} = {=vK+vL} m.", "t = {d} / {=vK+vL} = {=d/(vK+vL)} s."],
+          en: ["Running in opposite directions they meet when their distances add up to one lap: x_K + x_L = {d} m.", "Together they cover {vK} + {vL} = {=vK+vL} m per second.", "t = {d} / {=vK+vL} = {=d/(vK+vL)} s."],
+          de: ["In entgegengesetzter Richtung begegnen sie sich, wenn ihre Wege zusammen eine Runde ergeben: s_K + s_L = {d} m.", "Zusammen legen sie pro Sekunde {vK} + {vL} = {=vK+vL} m zurück.", "t = {d} / {=vK+vL} = {=d/(vK+vL)} s."],
+        },
+      },
+    ],
+
   });
 
   QB.add({
@@ -160,16 +713,147 @@
       t: { min: 2, max: 10 },
       d: "(vK - vL) * t",
     },
-    where: "vK > vL",
+    where: ["vK > vL", "vK != 2 * vL"],
     answer: "vK * t",
     unit: "m",
-    distractors: ["d", "vL * t", "(vK + vL) * t", "d + vL * t * 2"],
+    distractors: ["d", "vL * t", "(vK + vL) * t", "vK * d / (vK + vL)", "2 * d"],
     text: {
       tr: "Doğrusal bir yolda aynı yönde sabit hızlarla giden K ve L araçlarının hızları sırasıyla {vK} m/s ve {vL} m/s'dir. Şekildeki anda K aracı, L aracının {d} m gerisindedir. K aracı L'ye yetişene kadar kaç metre yol alır?",
       en: "Cars K and L travel in the same direction along a straight road at constant speeds of {vK} m/s and {vL} m/s. At the moment shown, K is {d} m behind L. How many metres does K travel until it catches up with L?",
       de: "Die Autos K und L fahren auf einer geraden Straße in dieselbe Richtung mit den konstanten Geschwindigkeiten {vK} m/s und {vL} m/s. Im abgebildeten Moment ist K {d} m hinter L. Wie viele Meter legt K zurück, bis es L einholt?",
     },
     figure: (v, f) => twoCars(v, f, true),
+    // Kurgular: aynı model (sabit hızla arkadan yetişme), farklı bağlam, bilinmeyen ve şekil.
+    scenarios: [
+      {}, // 1: karayolunda iki araç (ana şablon)
+      { // 2: koşucular, farklı kalkış anı
+        vars: {
+          vL: { values: [4, 5, 6] },
+          vK: { values: [6, 7, 8, 9, 10] },
+          t0: { values: [2, 3, 4, 5, 6, 8, 10] },
+        },
+        where: ["vK > vL", "vK != 2 * vL", "(vL * t0) % (vK - vL) == 0", "vK * vL * t0 / (vK - vL) <= 400"],
+        answer: "vK * vL * t0 / (vK - vL)",
+        distractors: ["vL * t0", "vK * t0", "vK * vL * t0 / (vK + vL)", "vL * vL * t0 / (vK - vL)", "(vK + vL) * t0"],
+        text: T3(
+          "Düz bir koşu pistinde L koşucusu başlangıç çizgisinden {vL} m/s sabit süratle koşmaya başlıyor. L'den {t0} s sonra K koşucusu aynı çizgiden, aynı yönde {vK} m/s sabit süratle koşmaya başlıyor. K, L'ye başlangıç çizgisinden kaç metre uzaklıkta yetişir?",
+          "On a straight running track, runner L starts from the start line at a constant speed of {vL} m/s. {t0} s later, runner K starts from the same line in the same direction at a constant speed of {vK} m/s. How many metres from the start line does K catch up with L?",
+          "Auf einer geraden Laufbahn startet Läufer L an der Startlinie mit der konstanten Geschwindigkeit {vL} m/s. {t0} s später startet Läufer K an derselben Linie in dieselbe Richtung mit konstant {vK} m/s. In welcher Entfernung (in Metern) von der Startlinie holt K den Läufer L ein?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(360, 162);
+          s.add(f.line(20, 50, 350, 50, "thin"), f.line(20, 102, 350, 102, "thin"), f.line(20, 154, 350, 154, "thin"));
+          s.add(f.line(50, 46, 50, 158, "ln thick"), f.text(50, 36, f.t(START)));
+          s.add(runner(f, 200, 96, "L"), f.arrow(214, 74, 254, 74, "acc"), f.text(286, 74, f.$("vL") + " m/s", { cls: "mut" }));
+          s.add(runner(f, 76, 148, "K"), f.arrow(92, 126, 132, 126, "acc"), f.text(164, 126, f.$("vK") + " m/s", { cls: "mut" }));
+          s.add(f.text(350, 20, f.t({ tr: "K'nin çıktığı an", en: "the moment K starts", de: "Moment, in dem K startet" }), { a: "end", cls: "mut" }));
+          return s;
+        },
+        steps: {
+          tr: ["K çıktığında L {t0} s'dir koşmaktadır; aradaki uzaklık {vL} · {t0} = {=vL*t0} m'dir.", "K, L'ye {vK} − {vL} = {=vK-vL} m/s bağıl süratle yaklaşır; K çıktıktan sonra yetişme süresi {=vL*t0} / {=vK-vL} = {=vL*t0/(vK-vL)} s.", "Bu sürede K'nin aldığı yol {vK} · {=vL*t0/(vK-vL)} = {=vK*vL*t0/(vK-vL)} m; K çizgiden çıktığı için yetişme noktası çizgiden {=vK*vL*t0/(vK-vL)} m uzaktadır.", "Kontrol: L toplam {=t0+vL*t0/(vK-vL)} s koşar: {vL} · {=t0+vL*t0/(vK-vL)} = {=vK*vL*t0/(vK-vL)} m ✓"],
+          en: ["When K starts, L has been running for {t0} s; the gap is {vL} · {t0} = {=vL*t0} m.", "K closes in at {vK} − {vL} = {=vK-vL} m/s; time to catch up after K starts: {=vL*t0} / {=vK-vL} = {=vL*t0/(vK-vL)} s.", "In this time K runs {vK} · {=vL*t0/(vK-vL)} = {=vK*vL*t0/(vK-vL)} m; K started at the line, so they meet {=vK*vL*t0/(vK-vL)} m from it.", "Check: L runs for {=t0+vL*t0/(vK-vL)} s in total: {vL} · {=t0+vL*t0/(vK-vL)} = {=vK*vL*t0/(vK-vL)} m ✓"],
+          de: ["Beim Start von K läuft L schon {t0} s; der Abstand ist {vL} · {t0} = {=vL*t0} m.", "K holt mit {vK} − {vL} = {=vK-vL} m/s auf; Zeit bis zum Einholen nach dem Start von K: {=vL*t0} / {=vK-vL} = {=vL*t0/(vK-vL)} s.", "In dieser Zeit läuft K {vK} · {=vL*t0/(vK-vL)} = {=vK*vL*t0/(vK-vL)} m; K startete an der Linie, also treffen sie sich {=vK*vL*t0/(vK-vL)} m davon entfernt.", "Probe: L läuft insgesamt {=t0+vL*t0/(vK-vL)} s: {vL} · {=t0+vL*t0/(vK-vL)} = {=vK*vL*t0/(vK-vL)} m ✓"],
+        },
+      },
+      { // 3: paralel ray ve yolda tren–otobüs, tren boyu hesaba katılır
+        vars: {
+          vK: { values: [20, 25, 30] },
+          vL: { values: [10, 15] },
+          d: { values: [20, 30, 40, 50, 60] },
+          Lt: { values: [60, 80, 100, 120, 150] },
+        },
+        where: ["vK > vL", "vK != 2 * vL", "(d + Lt) % (vK - vL) == 0"],
+        answer: "vK * (d + Lt) / (vK - vL)",
+        distractors: ["vK * d / (vK - vL)", "vL * (d + Lt) / (vK - vL)", "d + Lt", "vK * (d + Lt) / (vK + vL)", "vK * Lt / (vK - vL)", "(d + Lt) * vK / vL"],
+        text: T3(
+          "Birbirine paralel demiryolu ve karayolunda bir tren {vK} m/s, bir otobüs {vL} m/s sabit hızla aynı yönde gidiyor. Trenin boyu {Lt} m, otobüsün boyu önemsizdir. Şekildeki anda trenin ön ucu otobüsün {d} m gerisindedir. Trenin arka ucu otobüsün hizasına gelene kadar tren kaç metre yol alır?",
+          "On a railway running parallel to a road, a train moves at a constant {vK} m/s and a bus at a constant {vL} m/s in the same direction. The train is {Lt} m long; the bus's length is negligible. At the moment shown, the front of the train is {d} m behind the bus. How many metres does the train travel until its rear end is level with the bus?",
+          "Auf einer Bahnstrecke parallel zu einer Straße fahren ein Zug mit konstant {vK} m/s und ein Bus mit konstant {vL} m/s in dieselbe Richtung. Der Zug ist {Lt} m lang, die Länge des Busses ist vernachlässigbar. Im abgebildeten Moment ist die Zugspitze {d} m hinter dem Bus. Wie viele Meter legt der Zug zurück, bis sein Ende auf gleicher Höhe mit dem Bus ist?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(360, 168);
+          s.add(f.line(10, 52, 350, 52), f.line(10, 58, 350, 58));
+          for (let x = 16; x < 350; x += 14) s.add(f.line(x, 50, x, 60, "thin"));
+          s.add(f.rect(30, 26, 110, 22, "obj", 4));
+          for (let x = 38; x < 130; x += 18) s.add(f.rect(x, 31, 11, 8, "thin"));
+          s.add(f.circle(45, 49, 3), f.circle(75, 49, 3), f.circle(105, 49, 3), f.circle(128, 49, 3));
+          s.add(f.arrow(90, 16, 130, 16, "acc"), f.text(136, 16, f.$("vK") + " m/s", { cls: "mut", a: "start" }), f.text(30, 14, f.t(TRAIN), { a: "start", size: 11 }));
+          s.add(f.dimH(30, 140, 70, f.$("Lt") + " m", true));
+          s.add(f.line(10, 130, 350, 130));
+          s.add(f.rect(230, 108, 44, 18, "obj", 3), f.rect(236, 112, 8, 6, "thin"), f.rect(248, 112, 8, 6, "thin"), f.rect(260, 112, 8, 6, "thin"), f.circle(240, 127, 3), f.circle(264, 127, 3));
+          s.add(f.arrow(282, 104, 318, 104, "acc"), f.text(300, 92, f.$("vL") + " m/s", { cls: "mut" }), f.text(252, 100, f.t(BUS), { size: 11 }));
+          s.add(f.dashed(140, 48, 140, 150), f.dimH(140, 230, 150, f.$("d") + " m", true));
+          return s;
+        },
+        steps: {
+          tr: ["Trenin arka ucu otobüse yetişmelidir. Arka uç başlangıçta otobüsün {d} + {Lt} = {=d+Lt} m gerisindedir.", "Bağıl hız: {vK} − {vL} = {=vK-vL} m/s → süre t = {=d+Lt} / {=vK-vL} = {=(d+Lt)/(vK-vL)} s.", "Trenin aldığı yol: {vK} · {=(d+Lt)/(vK-vL)} = {=vK*(d+Lt)/(vK-vL)} m.", "Dikkat: Yalnız {d} m kullanılırsa trenin ön ucunun otobüse yetiştiği an bulunur; tren boyu da kapanmalıdır."],
+          en: ["The rear of the train must reach the bus. Initially the rear is {d} + {Lt} = {=d+Lt} m behind the bus.", "Relative speed: {vK} − {vL} = {=vK-vL} m/s → time t = {=d+Lt} / {=vK-vL} = {=(d+Lt)/(vK-vL)} s.", "Distance travelled by the train: {vK} · {=(d+Lt)/(vK-vL)} = {=vK*(d+Lt)/(vK-vL)} m.", "Careful: using only {d} m gives the moment the front reaches the bus; the train's length must be covered as well."],
+          de: ["Das Zugende muss den Bus erreichen. Anfangs ist das Ende {d} + {Lt} = {=d+Lt} m hinter dem Bus.", "Relativgeschwindigkeit: {vK} − {vL} = {=vK-vL} m/s → Zeit t = {=d+Lt} / {=vK-vL} = {=(d+Lt)/(vK-vL)} s.", "Strecke des Zuges: {vK} · {=(d+Lt)/(vK-vL)} = {=vK*(d+Lt)/(vK-vL)} m.", "Achtung: Nur mit {d} m erhält man den Moment, in dem die Zugspitze den Bus erreicht; auch die Zuglänge muss aufgeholt werden."],
+        },
+      },
+      { // 4: dairesel pistte tur bindirme (yetişme = bir tur fark)
+        vars: {
+          C: { values: [200, 250, 300, 400, 500] },
+          vK: { values: [10, 12, 14, 15, 16] },
+          vL: { values: [6, 8, 10] },
+        },
+        where: ["vK > vL", "vK != 2 * vL", "C % (vK - vL) == 0"],
+        answer: "vK * C / (vK - vL)",
+        distractors: ["C", "vL * C / (vK - vL)", "vK * C / (vK + vL)", "2 * C", "C * (vK + vL) / (vK - vL)", "C * vK / vL"],
+        text: T3(
+          "Çevresi {C} m olan dairesel bir bisiklet pistinde K ve L bisikletlileri aynı noktadan, aynı anda ve aynı yönde sırasıyla {vK} m/s ve {vL} m/s sabit süratlerle harekete başlıyor. K, L'ye ilk kez arkadan yetiştiğinde (bir tur fark attığında) K kaç metre yol almış olur?",
+          "On a circular cycling track of circumference {C} m, cyclists K and L start from the same point at the same moment in the same direction with constant speeds of {vK} m/s and {vL} m/s respectively. When K first catches up with L from behind (one lap ahead), how many metres has K travelled?",
+          "Auf einer kreisförmigen Radrennbahn mit {C} m Umfang starten die Radfahrer K und L gleichzeitig am selben Punkt in dieselbe Richtung mit den konstanten Geschwindigkeiten {vK} m/s bzw. {vL} m/s. Wie viele Meter hat K zurückgelegt, wenn er L zum ersten Mal von hinten einholt (eine Runde Vorsprung)?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 192);
+          s.add(f.circle(120, 102, 72, "ln"), f.circle(120, 102, 52, "ln"));
+          s.add(f.line(120, 24, 120, 56, "ln thick"), f.text(120, 12, f.t(START), { size: 11 }));
+          s.add(f.dot(112, 37, 4), f.dot(112, 48, 4), f.text(100, 37, "K", { a: "end" }), f.text(100, 49, "L", { a: "end" }));
+          s.add(f.path("M 150 32 A 74 74 0 0 1 188 58", "acc"), f.arrow(184, 53, 190, 61, "acc", 8));
+          s.add(f.text(120, 102, f.t({ tr: "Çevre", en: "Circumference", de: "Umfang" }) + " = " + f.$("C") + " m", { size: 11 }));
+          s.add(f.text(220, 82, "K: " + f.$("vK") + " m/s", { a: "start" }), f.text(220, 108, "L: " + f.$("vL") + " m/s", { a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["K, L'ye ilk kez arkadan yetiştiğinde L'den tam bir tur, yani {C} m fazla yol almıştır: x<sub>K</sub> − x<sub>L</sub> = {C} m.", "Aradaki fark her saniye {vK} − {vL} = {=vK-vL} m artar → t = {C} / {=vK-vL} = {=C/(vK-vL)} s.", "K'nin aldığı yol: {vK} · {=C/(vK-vL)} = {=vK*C/(vK-vL)} m (L: {=vL*C/(vK-vL)} m; fark {C} m ✓)."],
+          en: ["When K first catches L from behind, K has covered exactly one lap more: x<sub>K</sub> − x<sub>L</sub> = {C} m.", "The difference grows by {vK} − {vL} = {=vK-vL} m every second → t = {C} / {=vK-vL} = {=C/(vK-vL)} s.", "Distance of K: {vK} · {=C/(vK-vL)} = {=vK*C/(vK-vL)} m (L: {=vL*C/(vK-vL)} m; difference {C} m ✓)."],
+          de: ["Wenn K den L zum ersten Mal von hinten einholt, hat K genau eine Runde mehr zurückgelegt: s<sub>K</sub> − s<sub>L</sub> = {C} m.", "Der Unterschied wächst pro Sekunde um {vK} − {vL} = {=vK-vL} m → t = {C} / {=vK-vL} = {=C/(vK-vL)} s.", "Strecke von K: {vK} · {=C/(vK-vL)} = {=vK*C/(vK-vL)} m (L: {=vL*C/(vK-vL)} m; Unterschied {C} m ✓)."],
+        },
+      },
+      { // 5: dronlar, kule referans noktası; istenen: kuleden uzaklık
+        vars: {
+          vK: { values: [8, 10, 12, 15] },
+          vL: { values: [3, 4, 5, 6] },
+          t: { min: 2, max: 12 },
+          d: "(vK - vL) * t",
+        },
+        where: ["vK > vL", "vK != 2 * vL", "d <= 120"],
+        answer: "vL * t",
+        distractors: ["vK * t", "d", "vK * t + d", "(vK + vL) * t", "d * vL / (vK + vL)"],
+        text: T3(
+          "L dronu bir gözlem kulesinin tam üstünden doğuya doğru {vL} m/s sabit hızla geçtiği anda, kulenin {d} m batısındaki K dronu da doğuya doğru {vK} m/s sabit hızla uçmaktadır. İki dron aynı yükseklikte ve aynı doğrultuda uçtuğuna göre, K dronu L'ye yetiştiği anda dronlar kuleden kaç metre uzaktadır?",
+          "At the moment drone L passes directly above an observation tower flying east at a constant {vL} m/s, drone K is {d} m west of the tower, also flying east at a constant {vK} m/s. Both fly at the same height along the same line. How far from the tower (in metres) are the drones when K catches up with L?",
+          "In dem Moment, in dem Drohne L mit konstant {vL} m/s ostwärts genau über einen Beobachtungsturm fliegt, ist Drohne K {d} m westlich des Turms und fliegt mit konstant {vK} m/s ebenfalls nach Osten. Beide fliegen in gleicher Höhe auf derselben Linie. Wie weit (in Metern) vom Turm entfernt sind die Drohnen, wenn K die Drohne L einholt?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(360, 172);
+          s.add(f.ground(10, 350, 150));
+          s.add(f.rect(194, 86, 12, 64), f.rect(184, 76, 32, 10), f.text(228, 120, f.t({ tr: "kule", en: "tower", de: "Turm" }), { a: "start", cls: "mut" }));
+          s.add(drone(f, 200, 44, "L"), drone(f, 70, 44, "K"));
+          s.add(f.arrow(220, 44, 256, 44, "acc"), f.text(282, 44, f.$("vL") + " m/s", { cls: "mut" }));
+          s.add(f.arrow(90, 44, 126, 44, "acc"), f.text(150, 30, f.$("vK") + " m/s", { cls: "mut" }));
+          s.add(f.dimH(70, 200, 64, f.$("d") + " m", true));
+          s.add(f.arrow(300, 164, 340, 164), f.text(290, 164, f.t({ tr: "Doğu", en: "East", de: "Osten" }), { a: "end", cls: "mut" }));
+          return s;
+        },
+        steps: {
+          tr: ["Kuleyi başlangıç noktası, doğuyu + alalım: x<sub>L</sub> = {vL} · t, x<sub>K</sub> = −{d} + {vK} · t.", "Yetişme anında konumlar eşittir: −{d} + {vK} · t = {vL} · t → t = {d} / {=vK-vL} = {t} s.", "Kuleden uzaklık: x<sub>L</sub> = {vL} · {t} = {=vL*t} m (K için de −{d} + {=vK*t} = {=vL*t} m ✓).", "Dikkat: {=vK*t} m, K'nin aldığı yoldur; kuleden uzaklık değildir."],
+          en: ["Take the tower as the origin and east as +: x<sub>L</sub> = {vL} · t, x<sub>K</sub> = −{d} + {vK} · t.", "At the catch-up the positions are equal: −{d} + {vK} · t = {vL} · t → t = {d} / {=vK-vL} = {t} s.", "Distance from the tower: x<sub>L</sub> = {vL} · {t} = {=vL*t} m (for K: −{d} + {=vK*t} = {=vL*t} m ✓).", "Careful: {=vK*t} m is the distance K flies, not its distance from the tower."],
+          de: ["Turm als Ursprung, Osten +: x<sub>L</sub> = {vL} · t, x<sub>K</sub> = −{d} + {vK} · t.", "Beim Einholen sind die Orte gleich: −{d} + {vK} · t = {vL} · t → t = {d} / {=vK-vL} = {t} s.", "Abstand vom Turm: x<sub>L</sub> = {vL} · {t} = {=vL*t} m (für K: −{d} + {=vK*t} = {=vL*t} m ✓).", "Achtung: {=vK*t} m ist die Flugstrecke von K, nicht sein Abstand vom Turm."],
+        },
+      },
+    ],
   });
 
   // --- Kuvvet ve Newton yasaları --------------------------------------------------
