@@ -840,7 +840,10 @@ const SOLVERS = {
       2: (s) => ((s.kurgu || 1) === 5 ? s.m * s.g : s.m * G),
     },
   },
-  "yazili-cembersel-donme-dolap": { parts: { 0: (s) => (2 * 3 * s.r) / s.T, 1: (s) => ((2 * 3 * s.r) / s.T) ** 2 / s.r } },
+  "yazili-cembersel-donme-dolap": { parts: {
+    0: (s) => { const k = s.kurgu || 1; if (k === 2 || k === 3) return (2 * 3 * s.r) / (60 / s.n); if (k === 4) return ((2 * 3 * s.n) / 60) * (s.r / 100); if (k === 5) return s.kmh / 3.6; return (2 * 3 * s.r) / s.T; },
+    1: (s) => { const k = s.kurgu || 1; if (k === 2 || k === 3) { const w = (2 * 3 * s.n) / 60; return w * w * s.r; } if (k === 4) { const w = (2 * 3 * s.n) / 60; return (w * w * (s.r / 100)) / G; } if (k === 5) { const v = s.kmh / 3.6; return v * v / s.r / G; } return ((2 * 3 * s.r) / s.T) ** 2 / s.r; },
+  } },
   // --- çeşitlendirme 2 (fizik-isi-gel2.js, fizik-optik-gel2.js, fizik-dalga-gel2.js, fizik-cembersel-gel2.js):
   //     ısı dengesi ikiye bölmeyle, ışın yolu vektörel yansımayla, mercek/ayna denklemi sayısal, deprem uzaklığı ikiye bölmeyle ---
   "fiz9-isi-buhar-yogusma-denge": (s) => {
