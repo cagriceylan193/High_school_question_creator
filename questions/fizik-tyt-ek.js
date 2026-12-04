@@ -674,6 +674,40 @@
     ],
   });
 
+  // İki düz aynanın üstten görünüşü: ayna açısı a (derece, ya da null = bilinmiyor), nesneler (yarıçap listesi), glif: tri|bead|kisi, çerçeve: tup|vitrin
+  function aynaAciSekli(f, v, o) {
+    const s = f.svg(340, 255), Ox = 170, Oy = 136, R = 100, d2r = Math.PI / 180, a = o.a || 40;
+    const th1 = 90 - a / 2, pt = (r, th) => [Ox + r * Math.cos(th * d2r), Oy - r * Math.sin(th * d2r)];
+    const m = Math.round(360 / a), odd = m % 2 === 1;
+    const glif = (r, th, ghost) => {
+      const [x, y] = pt(r, th), c = Math.cos(th * d2r), sn = -Math.sin(th * d2r);
+      const P = [[x + 10 * c, y + 10 * sn], [x - 7 * c - 7 * sn, y - 7 * sn + 7 * c], [x - 7 * c + 7 * sn, y - 7 * sn - 7 * c]];
+      if (o.glif === "tri") return f.poly(P, ghost ? "ghost" : "obj");
+      if (o.glif === "bead") return f.circle(x, y, 7, ghost ? "ghost" : "liq") + (ghost ? "" : f.circle(x, y, 7, "obj"));
+      return f.circle(x, y, 5.5, ghost ? "ghost" : "obj") + f.line(x - 11 * sn, y + 11 * c, x + 11 * sn, y - 11 * c, ghost ? "dash" : "ln");
+    };
+    const objs = o.r.map((r, j) => ({ r, ph: odd ? a / 2 : a * [0.3, 0.64, 0.38, 0.72, 0.33][j] }));
+    const orbit = (ph) => {
+      const seen = [th1 + ph], q = [th1 + ph];
+      const norm = (t) => ((t % 360) + 360) % 360;
+      while (q.length) {
+        const t = q.pop();
+        for (const n of [norm(2 * th1 - t), norm(2 * (th1 + a) - t)]) if (!seen.some((u) => Math.abs(norm(u - n)) < 0.01 || Math.abs(norm(u - n) - 360) < 0.01)) { seen.push(n); q.push(n); }
+      }
+      return seen;
+    };
+    if (o.cerceve === "tup") s.add(f.circle(Ox, Oy, R + 4, "thin"));
+    if (o.cerceve === "vitrin") s.add(f.rect(Ox - R - 16, Oy - R + 10, 2 * R + 32, R, "thin"), f.text(Ox + R + 12, Oy + 2, f.t({ tr: "vitrin camı", en: "shop window", de: "Schaufenster" }), { a: "end", size: 11, cls: "mut", halo: true }));
+    for (const t of [th1, th1 + a]) s.add(f.line(Ox, Oy, ...pt(R, t), "mirror"));
+    if (o.a2) s.add(f.dashed(Ox, Oy, ...pt(R, th1 + o.a2)));
+    for (const ob of objs) { const list = orbit(ob.ph); list.forEach((t, i) => { if (i > 0) s.add(glif(ob.r, t, true)); }); }
+    for (const ob of objs) s.add(glif(ob.r, th1 + ob.ph, false));
+    const [ax, ay] = pt(112, th1 + a / 2);
+    s.add(f.text(ax, Math.max(ay, 12), o.etiket, { cls: "b", halo: true }));
+    s.add(f.text(170, 249, f.t({ tr: "dolu: gerçek, kesikli: görüntü", en: "solid: real, dashed: image", de: "voll: echt, gestrichelt: Bild" }), { size: 11, cls: "mut", halo: true }));
+    return s;
+  }
+
   add({
     id: "fiz10-ayna-sayisi", topic: "optik", grade: 10, level: 1,
     vars: { a: { values: [30, 36, 40, 45, 60, 72, 90, 120] } },
@@ -683,10 +717,12 @@
       "Aralarındaki açı {a}° olan iki düz aynanın arasına bir cisim konuyor. Aynalarda cismin kaç görüntüsü oluşur?",
       "An object is placed between two plane mirrors at {a}° to each other. How many images of the object are formed?",
       "Zwischen zwei ebene Spiegel, die einen Winkel von {a}° bilden, wird ein Gegenstand gestellt. Wie viele Bilder entstehen?"),
+    figure: (v, f) => aynaAciSekli(f, v, { a: v.a, r: [62], glif: "tri", etiket: v.a + "°" }),
     // Kurgular: açılı aynalar; kaleydoskop tasarımı, kuaför aynası, vitrin mankenleri, dans stüdyosu.
     scenarios: [
       {}, // 1: iki ayna arasında cisim (ana şablon)
       { // 2: kaleydoskop; istenen görüntü sayısından aynalar arası açı
+        figure: (v, f) => aynaAciSekli(f, v, { a: v.a, r: [60], glif: "bead", cerceve: "tup", etiket: "α = ?" }),
         vars: { n: { values: [2, 3, 4, 5, 7, 8, 9, 11] }, a: "360 / (n + 1)" },
         where: [],
         answer: "a", decimals: 0, unit: "°",
@@ -701,6 +737,7 @@
           ["Für zwei ebene Spiegel mit dem Winkel α gilt für die Bildanzahl n = 360° / α − 1.", "{n} = 360 / α − 1 ⇒ 360 / α = {=n+1}.", "α = 360 / {=n+1} = {a}°."]),
       },
       { // 3: kuaför; açı küçültülünce görüntü artışı
+        figure: (v, f) => aynaAciSekli(f, v, { a: v.a1, a2: v.a2, r: [60], glif: "kisi", etiket: v.a1 + "° → " + v.a2 + "°" }),
         vars: { i: { values: [1, 2, 3, 4, 5, 6] }, a1: "pick(i, 120, 90, 90, 72, 60, 120)", a2: "pick(i, 60, 45, 30, 40, 36, 40)", N: "(360 / a2 - 1) - (360 / a1 - 1)" },
         where: [],
         answer: "N", decimals: 0, unit: "",
@@ -715,6 +752,7 @@
           ["Bildanzahl n = 360 / α − 1.", "Vorher: 360 / {a1} − 1 = {=360/a1-1}. Nachher: 360 / {a2} − 1 = {=360/a2-1}.", "Zunahme: {=360/a2-1} − {=360/a1-1} = {N}."]),
       },
       { // 4: vitrin; birden çok manken, görünen toplam manken sayısı
+        figure: (v, f) => aynaAciSekli(f, v, { a: v.a, r: [38, 56, 74, 90].slice(0, v.k), glif: "kisi", cerceve: "vitrin", etiket: v.a + "°" }),
         vars: { k: { values: [2, 3, 4] }, a: { values: [45, 60, 72, 90, 120] }, N: "k * 360 / a" },
         where: [],
         answer: "N", decimals: 0, unit: "",
@@ -729,6 +767,7 @@
           ["Bilder einer Puppe: 360 / {a} − 1 = {=360/a-1}.", "Mit sich selbst erscheint jede Puppe 360 / {a} = {=360/a}-mal.", "Für {k} Puppen: {k} · {=360/a} = {N}."]),
       },
       { // 5: dans stüdyosu; görünen kişi sayısından açı
+        figure: (v, f) => aynaAciSekli(f, v, { a: v.a, r: [36, 52, 68, 82, 92].slice(0, v.k), glif: "kisi", etiket: "α = ?" }),
         vars: { k: { values: [2, 3, 4, 5] }, m: { values: [3, 4, 5, 6, 8] }, N: "k * m", a: "360 / m" },
         where: [],
         answer: "a", decimals: 0, unit: "°",
@@ -987,10 +1026,25 @@
       "Işık şiddeti {I} cd olan noktasal bir kaynak, kendisinden {d} m uzaktaki ve ışınlara dik duran bir yüzeyi aydınlatıyor. Yüzeyin aydınlanma şiddeti kaç lx'tür?",
       "A point source with a luminous intensity of {I} cd lights a surface {d} m away, perpendicular to the rays. What is the illuminance of the surface, in lux?",
       "Eine punktförmige Lichtquelle mit der Lichtstärke {I} cd beleuchtet eine {d} m entfernte Fläche senkrecht. Wie groß ist die Beleuchtungsstärke in Lux?"),
-    // Kurgular: aydınlanma; fotometre (eşit aydınlanma), eğik gelen ışık, lambanın yükseltilmesi, çizim masası.
+    figure: (v, f) => {
+      const s = f.svg(340, 160), xl = 50, xp = 280;
+      s.add(f.line(xp, 20, xp, 120, "screen"), f.circle(xl, 70, 7, "lamp"), f.text(xl, 46, f.$("I") + " cd", { halo: true }));
+      for (const y of [30, 50, 70, 90, 110]) s.add(f.dashed(xl + 7, 70, xp, y));
+      s.add(f.dimH(xl, xp, 138, f.$("d") + " m", true), f.text(xp - 6, 12, "E = ?", { a: "end", cls: "b", halo: true }));
+      return s;
+    },
+    // Kurgular: aydınlanma; fotometre (eşit aydınlanma), eğik gelen ışık, bitki lambasının yükseltilmesi, çizim masası.
     scenarios: [
       {}, // 1: dik yüzeyin aydınlanması (ana şablon)
       { // 2: fotometre; iki lamba arasında eşit aydınlanma noktası
+        figure: (v, f) => {
+          const s = f.svg(340, 175), x1 = 36, x2 = 304, xs = x1 + (x2 - x1) * v.x / v.L, yb = 108;
+          s.add(f.line(20, yb, 320, yb, "thick"), f.line(x1, 70, x1, yb), f.line(x2, 70, x2, yb), f.circle(x1, 62, 8, "lamp"), f.circle(x2, 62, 6, "lamp"),
+            f.rect(xs - 2, 56, 4, 52, "opaque"), f.dashed(x1 + 8, 62, xs - 2, 62), f.dashed(x2 - 6, 62, xs + 2, 62),
+            f.text(x1, 38, f.$("I1") + " cd", { halo: true }), f.text(x2, 38, f.$("I2") + " cd", { halo: true }), f.text(xs, 42, f.t({ tr: "ekran", en: "screen", de: "Schirm" }), { size: 11, cls: "mut", halo: true }),
+            f.dimH(x1, xs, 128, "x = ?", true), f.dimH(x1, x2, 156, f.$("L") + " cm", true));
+          return s;
+        },
         vars: { i: { values: [1, 2, 3, 4, 5, 6] }, I1: "pick(i, 40, 90, 90, 250, 160, 360)", I2: "pick(i, 10, 10, 40, 10, 90, 40)", p: "sqrt(I1)", q: "sqrt(I2)", L: { values: [60, 84, 120, 140, 168, 210] }, x: "L * p / (p + q)" },
         where: ["abs(x * 10 - round(x * 10)) < 0.000001"],
         answer: "x", decimals: 1, unit: "cm",
@@ -1005,6 +1059,14 @@
           ["Ist der Schirm x von der ersten Lampe entfernt, so ist er {L} − x von der zweiten entfernt.", "Gleiche Beleuchtungsstärke: {I1} / x² = {I2} / ({L} − x)² ⇒ x / ({L} − x) = √({I1} / {I2}) = {=p/q:2}.", "x = {L} · {=p/q:2} / ({=p/q:2} + 1) = {x:1} cm."]),
       },
       { // 3: tavandaki lamba; masadaki kitaba eğik gelen ışık
+        figure: (v, f) => {
+          const s = f.svg(340, 200), k = 100 / Math.max(v.h, v.x), xl = 70, yt = 150, yl = yt - v.h * k, xb = xl + v.x * k;
+          s.add(f.rect(20, yt, 300, 6, "obj"), f.line(xl, 8, xl, yl - 8, "thin"), f.circle(xl, yl, 7, "lamp"), f.dashed(xl, yl + 7, xl, yt), f.dashed(xl + 5, yl + 5, xb, yt - 6),
+            f.rect(xb - 14, yt - 6, 28, 6, "opaque"), f.text(xb, yt - 18, f.t({ tr: "kitap", en: "book", de: "Buch" }), { size: 11, cls: "mut", halo: true }),
+            f.text(xl + 12, yl - 12, f.$("I") + " cd", { a: "start", halo: true }), f.dimV(xl - 22, yl, yt, f.$("h") + " m", true), f.dimH(xl, xb, 176, f.$("x") + " m", true),
+            f.text((xl + xb) / 2 + 10, (yl + yt) / 2 - 10, f.$("d") + " m", { a: "start", cls: "mut", halo: true }));
+          return s;
+        },
         vars: { g: { values: [1, 2, 3, 4, 5, 6] }, h: "pick(g, 3, 4, 0.6, 0.8, 1.2, 1.6)", x: "pick(g, 4, 3, 0.8, 0.6, 1.6, 1.2)", d: "pick(g, 5, 5, 1, 1, 2, 2)", I: { values: [125, 250, 500, 1000] }, E: "I * h / (d * d * d)" },
         where: [],
         answer: "E", decimals: 2, unit: "lx",
@@ -1018,21 +1080,38 @@
           ["Lamp-to-book distance: d = √({h}² + {x}²) = {d} m.", "The rays reach the table obliquely; for the angle θ with the table's normal, cos θ = {h} / {d}.", "E = I · cos θ / d² = {I} · ({h} / {d}) / {d}² = {E:2} lx."],
           ["Abstand Lampe–Buch: d = √({h}² + {x}²) = {d} m.", "Die Strahlen treffen schräg auf; für den Winkel θ zum Lot gilt cos θ = {h} / {d}.", "E = I · cos θ / d² = {I} · ({h} / {d}) / {d}² = {E:2} lx."]),
       },
-      { // 4: okuma lambası yükseltiliyor
+      { // 4: bitki yetiştirme lambası yükseltiliyor
+        figure: (v, f) => {
+          const s = f.svg(340, 200), k = 130 / v.d2, yz = 176, y1 = yz - 20 - v.d1 * k, y2 = yz - 20 - v.d2 * k, cx = 150;
+          const lamba = (y, c) => f.poly([[cx - 24, y], [cx + 24, y], [cx + 12, y - 12], [cx - 12, y - 12]], c) + f.circle(cx, y + 4, 4, "lamp");
+          s.add(f.ground(30, 310, yz), f.poly([[cx - 16, yz - 20], [cx + 16, yz - 20], [cx + 11, yz], [cx - 11, yz]]), f.line(cx, yz - 20, cx, yz - 38), f.circle(cx - 8, yz - 38, 5, "obj"), f.circle(cx + 8, yz - 40, 5, "obj"),
+            lamba(y2, "ghost"), lamba(y1, "obj"), f.dashed(cx, y1 + 4, cx, yz - 20),
+            f.dimV(cx - 56, y1 + 4, yz - 20, f.$("d1") + " m", true), f.dimV(cx + 56, y2 + 4, yz - 20, f.$("d2") + " m", false),
+            f.text(cx + 100, (y1 + yz) / 2, f.$("E1") + " lx", { a: "start", halo: true }));
+          return s;
+        },
         vars: { i: { values: [1, 2, 3, 4, 5] }, d1: "pick(i, 0.5, 0.4, 0.3, 0.6, 0.5)", d2: "pick(i, 1.5, 0.6, 0.9, 0.8, 0.75)", E1: { values: [360, 720, 900, 1440] }, E2: "E1 * d1 * d1 / (d2 * d2)" },
         where: [],
         answer: "E2", decimals: 2, unit: "lx",
         distractors: ["E1 * d1 / d2", "E1 * d2 * d2 / (d1 * d1)", "E1 / 2", "E1 * d1 * d1 * d1 / (d2 * d2 * d2)", "E1 - E1 * d1 / d2", "E1 * (d2 - d1) / d2"],
         text: T(
-          "Bir okuma lambası, ampulü kitap sayfasının {d1} m yukarısındayken sayfayı {E1} lx ile aydınlatıyor. Lamba, ampul sayfanın tam üstünde kalacak biçimde {d2} m yüksekliğe çıkarılırsa sayfanın aydınlanma şiddeti kaç lx olur? (Ampul noktasal kaynak kabul edilecek.)",
-          "With its bulb {d1} m above a book page, a reading lamp gives the page an illuminance of {E1} lx. The lamp is raised so that the bulb, still directly above the page, is {d2} m above it. What is the new illuminance, in lux? (Treat the bulb as a point source.)",
-          "Eine Leselampe beleuchtet eine Buchseite mit {E1} lx, wenn die Glühbirne {d1} m darüber ist. Die Lampe wird so angehoben, dass die Birne weiterhin senkrecht über der Seite {d2} m hoch ist. Wie groß ist die neue Beleuchtungsstärke in Lux? (Birne als punktförmig annehmen.)"),
+          "Bir bitki yetiştirme lambasının ampulü, saksıdaki fidenin {d1} m yukarısındayken fidenin yaprakları {E1} lx ile aydınlanıyor. Lamba, ampul fidenin tam üstünde kalacak biçimde {d2} m yüksekliğe çıkarılırsa yaprakların aydınlanma şiddeti kaç lx olur? (Ampul noktasal kaynak kabul edilecek.)",
+          "With its bulb {d1} m above a potted seedling, a grow lamp gives the leaves an illuminance of {E1} lx. The lamp is raised so that the bulb, still directly above the seedling, is {d2} m above it. What is the new illuminance of the leaves, in lux? (Treat the bulb as a point source.)",
+          "Eine Pflanzenlampe beleuchtet die Blätter eines Setzlings im Topf mit {E1} lx, wenn die Glühbirne {d1} m darüber ist. Die Lampe wird so angehoben, dass die Birne weiterhin senkrecht über dem Setzling {d2} m hoch ist. Wie groß ist die neue Beleuchtungsstärke der Blätter in Lux? (Birne als punktförmig annehmen.)"),
         steps: T(
           ["Dik gelen ışıkta E = I / d²; I sabit olduğundan E · d² sabittir.", "Lambanın ışık şiddeti: I = {E1} · {d1}² = {=E1*d1*d1:2} cd.", "Yeni aydınlanma: E₂ = {=E1*d1*d1:2} / {d2}² = {E2:1} lx."],
           ["For perpendicular light E = I / d²; I is constant, so E · d² is constant.", "Luminous intensity of the lamp: I = {E1} · {d1}² = {=E1*d1*d1:2} cd.", "New illuminance: E₂ = {=E1*d1*d1:2} / {d2}² = {E2:1} lx."],
           ["Bei senkrechtem Lichteinfall gilt E = I / d²; I ist konstant, also auch E · d².", "Lichtstärke der Lampe: I = {E1} · {d1}² = {=E1*d1*d1:2} cd.", "Neue Beleuchtungsstärke: E₂ = {=E1*d1*d1:2} / {d2}² = {E2:1} lx."]),
       },
       { // 5: çizim masası; gereken aydınlanma için en büyük yükseklik
+        figure: (v, f) => {
+          const s = f.svg(340, 200), k = 110 / 2, yt = 170, yl = yt - 18 - v.d * k, cx = 150;
+          s.add(f.poly([[60, yt - 18], [250, yt - 18], [270, yt - 6], [40, yt - 6]], "obj"), f.line(60, yt - 6, 60, yt + 14), f.line(250, yt - 6, 250, yt + 14),
+            f.rect(cx - 30, yt - 22, 60, 4, "opaque"), f.circle(cx, yl, 7, "lamp"), f.line(cx, 6, cx, yl - 7, "thin"), f.dashed(cx, yl + 7, cx, yt - 22),
+            f.text(cx + 12, yl - 2, f.$("I") + " cd", { a: "start", halo: true }), f.dimV(cx - 50, yl, yt - 22, "d = ?", true), f.text(cx + 110, yt - 40, "E ≥ " + f.$("E") + " lx", { a: "middle", cls: "b", halo: true }),
+            f.text(cx, yt + 12, f.t({ tr: "çizim masası", en: "drawing table", de: "Zeichentisch" }), { size: 11, cls: "mut", halo: true }));
+          return s;
+        },
         vars: { d: { values: [0.5, 0.8, 1, 1.2, 1.5, 2] }, E: { values: [100, 200, 250, 400] }, I: "E * d * d" },
         where: [],
         answer: "d", decimals: 2, unit: "m",

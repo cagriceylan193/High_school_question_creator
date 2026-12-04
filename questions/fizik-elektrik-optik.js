@@ -955,11 +955,11 @@
         distractors: ["h * d / H", "H * d / h", "h * d / (H + h)", "(H - h) * d / h", "d * h / (H - h) + d", "h * d / (H - h) / 2"],
         text: { tr: "Yerden yüksekliği {H} m olan bir sokak lambasının direğinden {d} m uzakta, boyu {h} m olan bir çocuk dimdik duruyor. Lamba noktasal kaynak sayıldığına göre çocuğun yerdeki gölgesinin boyu kaç m'dir?", en: "A child {h} m tall stands upright {d} m from the pole of a street lamp that is {H} m above the ground. Treating the lamp as a point source, how long is the child's shadow on the ground, in m?", de: "Ein {h} m großes Kind steht aufrecht {d} m vom Mast einer Straßenlaterne entfernt, die {H} m über dem Boden hängt. Wie lang ist der Schatten des Kindes am Boden in m, wenn die Lampe als punktförmig gilt?" },
         figure: (v, f) => {
-          const s = f.svg(360, 200);
+          const s = f.svg(360, 210);
           const k = 160 / v.H, x0 = 40, yg = 180, xc = x0 + v.d * k * 0.9, xs = xc + v.S * k * 0.9;
           s.add(f.ground(20, 340, yg), f.line(x0, yg, x0, yg - v.H * k, "thick"), f.circle(x0 + 6, yg - v.H * k, 6, "lamp"));
           s.add(f.line(xc, yg, xc, yg - v.h * k, "thick"), f.circle(xc, yg - v.h * k - 5, 5), f.dashed(x0 + 6, yg - v.H * k, xs, yg), f.line(xc, yg - 2, xs, yg - 2, "shadow"));
-          s.add(f.dimV(x0 - 10, yg - v.H * k, yg, f.$("H") + " m", true), f.dimV(xc + 10, yg - v.h * k, yg, f.$("h") + " m"), f.text((x0 + xc) / 2, yg + 12, f.$("d") + " m", { cls: "mut" }));
+          s.add(f.dimV(x0 - 10, yg - v.H * k, yg, f.$("H") + " m", true), f.dimV(xc + 10, yg - v.h * k, yg, f.$("h") + " m"), f.dimH(x0, xc, yg + 14, f.$("d") + " m", true));
           return s;
         },
         steps: {
@@ -994,10 +994,10 @@
         distractors: ["H * u / b", "H * b / (u + b)", "H / u", "H * b / u / 2", "H * (u - b) / u"],
         text: { tr: "Ön yüzünde küçük bir delik bulunan, derinliği {b} cm olan karanlık bir kutunun arka yüzü yarı saydam kâğıttır. Kutudan {u} m uzaktaki {H} m yüksekliğindeki bir ağacın kâğıtta oluşan ters görüntüsünün boyu kaç cm'dir?", en: "A dark box {b} cm deep has a small hole in its front and translucent paper at the back. A tree {H} m tall stands {u} m from the box. How tall is the inverted image of the tree on the paper, in cm?", de: "Ein dunkler Kasten mit {b} cm Tiefe hat vorne ein kleines Loch und hinten durchscheinendes Papier. Ein {H} m hoher Baum steht {u} m vor dem Kasten. Wie groß ist das umgekehrte Bild des Baumes auf dem Papier, in cm?" },
         figure: (v, f) => {
-          const s = f.svg(380, 190);
-          s.add(f.ground(10, 230, 170), f.line(40, 170, 40, 50, "thick"), f.circle(40, 45, 20, "obj"), f.rect(270, 70, 80, 80, "obj"), f.line(350, 70, 350, 150, "screen"));
-          s.add(f.dot(270, 110, 2), f.dashed(40, 30, 350, 140), f.dashed(40, 170, 350, 86), f.line(345, 86, 345, 140, "acc"));
-          s.add(f.text(140, 182, f.$("u") + " m", { cls: "mut" }), f.text(310, 162, f.$("b") + " cm", { cls: "mut" }), f.text(60, 110, f.$("H") + " m", { a: "start", cls: "mut" }));
+          const s = f.svg(380, 215), X = 66;
+          s.add(f.ground(10, 230, 170), f.rect(X - 4, 90, 8, 80, "obj"), f.circle(X, 62, 24, "obj"), f.rect(270, 70, 80, 80, "obj"), f.line(350, 70, 350, 150, "screen"));
+          s.add(f.dot(270, 110, 2), f.dashed(X, 38, 270, 110), f.dashed(270, 110, 350, 135), f.dashed(X, 170, 270, 110), f.dashed(270, 110, 350, 89), f.line(345, 89, 345, 135, "acc"));
+          s.add(f.dimH(X, 270, 186, f.$("u") + " m", true), f.dimH(270, 350, 166, f.$("b") + " cm", true), f.dimV(42, 38, 170, f.$("H") + " m", true));
           return s;
         },
         steps: {
@@ -1017,7 +1017,7 @@
           const x0 = 30, xs = 320, xp = x0 + (xs - x0) / v.k, hs = 80, hp = hs / v.k, ym = 105;
           s.add(f.circle(x0, ym, 6, "lamp"), f.dashed(x0, ym, xs, ym - hs), f.dashed(x0, ym, xs, ym + hs), f.poly([[xs - 20, ym - hs + 10], [xs + 20, ym - hs - 10], [xs + 20, ym + hs - 10], [xs - 20, ym + hs + 10]], "shadow"));
           s.add(f.poly([[xp - 8, ym - hp + 4], [xp + 8, ym - hp - 4], [xp + 8, ym + hp - 4], [xp - 8, ym + hp + 4]], "opaque"), f.dimH(x0, xp, 200, f.$("x") + " cm"), f.text(xp, ym - hp - 16, f.$("a") + " cm", { cls: "mut" }));
-          s.add(f.text(xs, 14, f.$("y") + " cm", { cls: "mut" }));
+          s.add(f.text(xs - 30, 10, f.$("y") + " cm", { cls: "mut", halo: true }));
           return s;
         },
         steps: {
@@ -1071,10 +1071,10 @@
         distractors: ["v * t", "2 * (x + v * t)", "4 * v * t", "x + v * t", "3 * v * t", "2 * v * t + x"],
         text: { tr: "Yerinde duran Selin'in {x} m önünde, aynası Selin'e dönük tekerlekli bir dolap var. Dolap, aynası Selin'e paralel kalacak şekilde Selin'den {v} m/s sabit hızla uzaklaştırılıyor. {t} s içinde Selin'in aynadaki görüntüsü kaç m yer değiştirir?", en: "Selin stands still {x} m in front of a wardrobe on wheels whose mirror faces her. The wardrobe is pushed away from her at a constant {v} m/s, the mirror staying parallel to itself. By how many metres does Selin's image move in {t} s?", de: "Selin steht still, {x} m vor einem Rollschrank, dessen Spiegel ihr zugewandt ist. Der Schrank wird mit konstant {v} m/s von ihr weggeschoben, der Spiegel bleibt parallel. Um wie viele Meter verschiebt sich Selins Spiegelbild in {t} s?" },
         figure: (v, f) => {
-          const s = f.svg(340, 160);
+          const s = f.svg(340, 175);
           const person = (x) => f.circle(x, 44, 7, "obj") + f.line(x, 51, x, 82) + f.line(x - 12, 62, x + 12, 62) + f.line(x, 82, x - 9, 108) + f.line(x, 82, x + 9, 108);
           s.add(f.ground(20, 320, 118), person(50), f.rect(150, 26, 40, 88, "obj", 3), f.line(150, 30, 150, 110, "mirror"), f.circle(158, 120, 4), f.circle(182, 120, 4));
-          s.add(f.arrow(196, 70, 246, 70, "acc"), f.text(221, 58, f.$("v") + " m/s", { cls: "mut" }), f.dimH(50, 150, 145, f.$("x") + " m"));
+          s.add(f.arrow(196, 70, 246, 70, "acc"), f.text(221, 58, f.$("v") + " m/s", { cls: "mut" }), f.dimH(50, 150, 144, f.$("x") + " m", true));
           return s;
         },
         steps: {
@@ -1110,11 +1110,11 @@
         distractors: ["2 * d", "2 * a", "2 * d + a", "d - a", "2 * (d - a)", "d + a"],
         text: { tr: "Aralarında {d} cm bulunan, yüzleri birbirine dönük iki paralel düz ayna M₁ ve M₂'nin arasına, M₁'den {a} cm uzağa bir mum konuyor. Mumun M₂'deki ilk görüntüsünün M₁'de oluşturduğu görüntü, M₁'den kaç cm uzaktadır?", en: "Two parallel plane mirrors M₁ and M₂ face each other {d} cm apart. A candle is placed between them, {a} cm from M₁. The first image of the candle in M₂ is itself imaged in M₁. How far from M₁ is this image, in cm?", de: "Zwei parallele ebene Spiegel M₁ und M₂ stehen sich im Abstand {d} cm gegenüber. Eine Kerze steht {a} cm vor M₁. Das erste Bild der Kerze in M₂ wird in M₁ erneut abgebildet. Wie weit ist dieses Bild von M₁ entfernt, in cm?" },
         figure: (v, f) => {
-          const s = f.svg(340, 150);
+          const s = f.svg(340, 175);
           const x1 = 110, x2 = 230, xc = x1 + (x2 - x1) * v.a / v.d;
           s.add(f.line(x1, 20, x1, 110, "mirror"), f.line(x2, 20, x2, 110, "mirror"), f.text(x1, 12, "M₁"), f.text(x2, 12, "M₂"));
           for (let y = 24; y <= 104; y += 10) s.add(f.line(x1 - 1, y, x1 - 8, y + 6, "thin"), f.line(x2 + 1, y, x2 + 8, y + 6, "thin"));
-          s.add(f.rect(xc - 4, 70, 8, 30, "obj"), f.circle(xc, 64, 4, "lamp"), f.dimH(x1, xc, 125, f.$("a") + " cm"), f.dimH(x1, x2, 143, f.$("d") + " cm"));
+          s.add(f.rect(xc - 4, 70, 8, 30, "obj"), f.circle(xc, 64, 4, "lamp"), f.dimH(x1, xc, 118, f.$("a") + " cm", true), f.dimH(x1, x2, 150, f.$("d") + " cm", true));
           return s;
         },
         steps: {
