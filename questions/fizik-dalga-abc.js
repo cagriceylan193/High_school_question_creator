@@ -108,9 +108,9 @@
         answer: "t", decimals: 1, unit: "s",
         distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "Bir dalga leğeninde nokta kaynak, suyun yüzeyine saniyede {f} kez vurarak çember biçimli dalga cepheleri üretiyor. Leğeni yukarıdan gösteren şekilde art arda {n} dalga cephesi arasındaki uzaklık {D} cm, kaynakla leğenin karşı kıyısı arasındaki uzaklık ise {L} cm'dir. Dalga cepheleri kaynaktan çıktıktan kaç saniye sonra karşı kıyıya ulaşır?",
-          "In a ripple tank a point source taps the water surface {f} times per second and produces circular wavefronts. In the top-view figure the distance across {n} successive wavefronts is {D} cm, and the distance from the source to the opposite wall of the tank is {L} cm. How many seconds after leaving the source do the wavefronts reach the opposite wall?",
-          "In einer Wellenwanne schlägt eine Punktquelle {f}-mal pro Sekunde auf die Wasseroberfläche und erzeugt kreisförmige Wellenfronten. In der Draufsicht beträgt der Abstand über {n} aufeinanderfolgende Wellenfronten {D} cm, der Abstand von der Quelle bis zur gegenüberliegenden Wand {L} cm. Wie viele Sekunden nach dem Aussenden erreichen die Wellenfronten die gegenüberliegende Wand?",
+          "Bir dalga leğeninde nokta kaynak, suyun yüzeyine saniyede {f} kez vurarak çember biçimli dalga cepheleri üretiyor. Leğeni yukarıdan gösteren şekilde, art arda gelen cephelerden 1. ile {n}. arasındaki uzaklık (işaretli) {D} cm, kaynakla leğenin karşı kıyısı arasındaki uzaklık ise {L} cm'dir. Dalga cepheleri kaynaktan çıktıktan kaç saniye sonra karşı kıyıya ulaşır?",
+          "In a ripple tank a point source taps the water surface {f} times per second and produces circular wavefronts. In the top-view figure the marked distance from wavefront 1 to wavefront {n} (successive fronts) is {D} cm, and the distance from the source to the opposite wall of the tank is {L} cm. How many seconds after leaving the source do the wavefronts reach the opposite wall?",
+          "In einer Wellenwanne schlägt eine Punktquelle {f}-mal pro Sekunde auf die Wasseroberfläche und erzeugt kreisförmige Wellenfronten. In der Draufsicht beträgt der markierte Abstand von Wellenfront 1 bis Wellenfront {n} (aufeinanderfolgende Fronten) {D} cm, der Abstand von der Quelle bis zur gegenüberliegenden Wand {L} cm. Wie viele Sekunden nach dem Aussenden erreichen die Wellenfronten die gegenüberliegende Wand?",
         ),
         figure: (v, f) => {
           const s = f.svg(340, 196), tx0 = 14, tx1 = 326, ty0 = 40, ty1 = 150, cy = 95, xs = 40, pxc = (tx1 - 8 - xs) / v.L, lp = v.lam * pxc, r0 = 0.5 * lp;
@@ -126,7 +126,7 @@
             f.text(tx1 - 6, ty0 + 11, f.t({ tr: "karşı kıyı", en: "opposite wall", de: "Gegenwand" }), { a: "end", cls: "mut", halo: true }),
             f.line(tx1, ty0, tx1, ty1, "ln thick"),
             f.dashed(xs, 22, xs, ty0), f.dashed(tx1, 22, tx1, ty0), f.dimH(xs, tx1, 22, "L = " + f.$("L") + " cm", false),
-            f.dot(xa, cy, 2.5), f.dot(xb, cy, 2.5), f.dashed(xa, cy, xa, 172), f.dashed(xb, cy, xb, 172), f.dimH(xa, xb, 172, "D = " + f.$("D") + " cm", true));
+            f.dot(xa, cy, 2.5), f.dot(xb, cy, 2.5), f.text(xa + 2, cy + 12, "1", { size: 11, halo: true }), f.text(xb + 2, cy + 12, String(v.n), { size: 11, halo: true }), f.dashed(xa, cy, xa, 172), f.dashed(xb, cy, xb, 172), f.dimH(xa, xb, 172, "D = " + f.$("D") + " cm", true));
           return s;
         },
         steps: {
