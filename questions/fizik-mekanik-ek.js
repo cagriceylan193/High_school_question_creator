@@ -1574,7 +1574,7 @@
     const ax = ox - Lp * sn, ay = oy + Lp * c, by = oy + Lp, bx = ox, G = by + 34;
     const lab = (x, y, t, a) => f.text(x, y, t, { a: a || "middle", halo: true });
     const W = v.m * 10, lf = dsUz(v.T, W, 60), lw = 26;
-    let g = f.line(ox - 44, oy, ox + 44, oy, "ln thick") + f.line(ox - 44, oy, ox - 70, G) + f.line(ox + 44, oy, ox + 70, G) + f.zemin("plain", ox - 100, ox + 100, G);
+    let g = f.line(ox - 158, oy, ox + 158, oy, "ln thick") + f.line(ox - 158, oy, ox - 158, G) + f.line(ox + 158, oy, ox + 158, G) + f.zemin("plain", ox - 166, ox + 166, G);
     g += f.path(`M${ax},${ay} A${Lp},${Lp} 0 0 0 ${ox + Lp * sn},${ay}`, "dash") + f.dashed(ox, oy, ax, ay);
     g += f.circle(ax, ay, 6, "ghost") + f.path(`M${ox},${oy + 44} A44,44 0 0 1 ${ox - 44 * sn},${oy + 44 * c}`, "thin");
     g += lab(ox - 14, oy + 62, v.th + "°", "end") + lab(ax + (ox - ax) / 2 - 10, oy + Lp * c / 2 + 8, "L = " + f.$("L") + " m", "end");
