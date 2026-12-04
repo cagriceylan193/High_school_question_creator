@@ -74,6 +74,22 @@
       "A student who is thinking about studying physics researches science and technology institutions where she could work after graduating, and notes the field of each institution in one sentence. Accordingly,",
       "Eine Schülerin, die ein Physikstudium erwägt, recherchiert Wissenschafts- und Technologieeinrichtungen, in denen sie nach dem Abschluss arbeiten könnte, und notiert das Arbeitsgebiet jeder Einrichtung in einem Satz. Demnach:",
     ),
+    // Kurgular: aynı yargı yapısı, farklı bağlam (not, panel, yarışma, kart, broşür)
+    scenarios: [
+      {},
+      { text: T("Okulun kariyer gününde fizik mezunu konuklar, çalıştıkları ya da birlikte proje yürüttükleri kurumları tanıtıyor. Bir öğrenci konuşmalardan kısa notlar alıyor. Buna göre,",
+        "At the school's career day, physics graduates introduce the institutions they work at or run projects with. A student takes short notes from the talks. Accordingly,",
+        "Beim Berufstag der Schule stellen Physikabsolventinnen und -absolventen die Einrichtungen vor, in denen sie arbeiten oder mit denen sie Projekte haben. Ein Schüler macht sich kurze Notizen. Demnach:") },
+      { text: T("Bir bilgi yarışmasının 'Bilim kurumları' kategorisinde yarışmacıya, kurumların çalışma alanlarıyla ilgili cümleler okunuyor ve her cümlenin doğru olup olmadığı soruluyor. Buna göre,",
+        "In the 'science institutions' category of a quiz show, a contestant hears sentences about what institutions work on and must judge each one. Accordingly,",
+        "In der Kategorie „Wissenschaftseinrichtungen“ einer Quizshow hört ein Kandidat Sätze über die Arbeitsgebiete von Einrichtungen und muss jeden beurteilen. Demnach:") },
+      { text: T("Rehberlik servisi, fizikle ilgilenen öğrenciler için 'Hangi kurumda ne iş yapılır?' başlıklı bir broşür hazırlamış. Broşürde kurumlar birer cümleyle tanıtılıyor. Buna göre,",
+        "The school counselling service has prepared a brochure titled 'Who does what?' for students interested in physics, introducing institutions in one sentence each. Accordingly,",
+        "Die Schulberatung hat für physikinteressierte Schüler eine Broschüre „Wer macht was?“ erstellt, die Einrichtungen in je einem Satz vorstellt. Demnach:") },
+      { text: T("Bir öğretmen, sınıfa her birinin üzerinde bir kurumun adı ve kısa bir tanıtım cümlesi bulunan kartlar dağıtıyor; öğrencilerden hatalı kartları bulmalarını istiyor. Buna göre,",
+        "A teacher hands out cards, each with the name of an institution and a short description, and asks the class to find the wrong cards. Accordingly,",
+        "Eine Lehrerin verteilt Karten mit dem Namen einer Einrichtung und einer kurzen Beschreibung und bittet die Klasse, die falschen Karten zu finden. Demnach:") },
+    ],
   });
 
   // ---------- 2) Bilim insanları ve katkıları (FİZ.9.1.3) ----------
@@ -129,6 +145,22 @@
       "In the school physics club, each student researches the work and experiences of a scientist who contributed to physics and presents them to the group. According to the notes the club president takes from the presentations,",
       "In der Physik-AG der Schule recherchiert jede Schülerin und jeder Schüler die Arbeit und die Erfahrungen einer Person, die zur Physik beigetragen hat, und stellt sie vor. Laut den Notizen, die die Leiterin der AG aus den Vorträgen macht:",
     ),
+    // Kurgular: kulüp sunumu, müze kartları, poster sergisi, podcast, zaman çizelgesi ödevi
+    scenarios: [
+      {},
+      { text: T("Bir bilim müzesinin 'Fiziğe yön verenler' köşesinde her bilim insanı için bir bilgi kartı var. Müzeyi gezen bir öğrenci kartlardan şu notları alıyor; ancak notlarından bazılarında isimleri karıştırmış olabilir. Buna göre,",
+        "In the 'People who shaped physics' corner of a science museum there is an information card for each scientist. A visiting student copies notes from the cards, but may have mixed up some names. Accordingly,",
+        "In der Ecke „Wegbereiter der Physik“ eines Wissenschaftsmuseums gibt es zu jeder Person eine Infokarte. Eine Schülerin schreibt sich Notizen ab, könnte aber Namen verwechselt haben. Demnach:") },
+      { text: T("Okul koridorunda açılan bir poster sergisinde her posterde bir bilim insanının hayatı, karşılaştığı zorluklar ve fiziğe katkısı anlatılıyor. Bir öğrenci posterlerin özetini çıkarıyor. Buna göre,",
+        "In a poster exhibition in the school corridor, each poster describes a scientist's life, the difficulties they faced and their contribution to physics. A student summarises the posters. Accordingly,",
+        "In einer Posterausstellung im Schulflur beschreibt jedes Poster das Leben einer Person, ihre Schwierigkeiten und ihren Beitrag zur Physik. Ein Schüler fasst die Poster zusammen. Demnach:") },
+      { text: T("Bir bilim podcast'inin her bölümü bir bilim insanına ayrılmış. Bölümleri dinleyen bir öğrenci, her bölümden aklında kalanı tek cümleyle yazıyor. Buna göre,",
+        "Each episode of a science podcast is about one scientist. A student who listened writes down in one sentence what she remembers from each episode. Accordingly,",
+        "Jede Folge eines Wissenschaftspodcasts handelt von einer Person. Eine Schülerin schreibt aus jeder Folge in einem Satz auf, was sie behalten hat. Demnach:") },
+      { text: T("Tarih ve fizik öğretmenlerinin ortak ödevinde öğrenciler, bilim insanlarını bir zaman çizelgesine yerleştirip her birinin yanına en bilinen katkısını yazıyor. Bir öğrencinin çizelgesindeki bilgilere göre,",
+        "In a joint history and physics assignment, students place scientists on a timeline and write each one's best-known contribution next to the name. According to one student's timeline,",
+        "In einer gemeinsamen Geschichts- und Physikaufgabe ordnen Schüler Forschende auf einem Zeitstrahl an und notieren ihren bekanntesten Beitrag. Laut dem Zeitstrahl eines Schülers:") },
+    ],
   });
 
   // ---------- 3) Teknolojiler ve fiziğin alt dalları (FİZ.9.1.2) ----------
@@ -178,6 +210,22 @@
       "At a science fair, everyday technologies and the branches of physics they are based on are presented. According to the fair brochure,",
       "Auf einer Wissenschaftsmesse werden Alltagstechnologien und die Teilgebiete der Physik vorgestellt, auf denen sie beruhen. Laut der Messebroschüre:",
     ),
+    // Kurgular: bilim fuarı, ev ve şehir turu ödevi, bilim kampı istasyonları, mühendis blogu, sanayi gezisi
+    scenarios: [
+      {},
+      { text: T("'Çevremdeki fizik' ödevinde bir öğrenci, evde ve şehirde gördüğü teknolojileri listeleyip her birinin fiziğin hangi alt dalıyla ilgili olduğunu yazıyor. Öğrencinin listesine göre,",
+        "For a 'Physics around me' assignment, a student lists technologies seen at home and in the city and notes which branch of physics each belongs to. According to the student's list,",
+        "Für die Aufgabe „Physik um mich herum“ listet ein Schüler Technologien aus Wohnung und Stadt auf und notiert, zu welchem Teilgebiet der Physik sie gehören. Laut seiner Liste:") },
+      { text: T("Bir yaz bilim kampında her istasyonda bir teknoloji tanıtılıyor ve istasyon tabelasında ilgili fizik alt dalı yazıyor. Kampa katılan bir öğrenci tabelaları fotoğraflıyor. Tabelalara göre,",
+        "At a summer science camp each station presents a technology, and the station sign names the related branch of physics. A participant photographs the signs. According to the signs,",
+        "In einem Sommer-Wissenschaftscamp stellt jede Station eine Technologie vor; das Schild nennt das zugehörige Teilgebiet der Physik. Eine Teilnehmerin fotografiert die Schilder. Laut den Schildern:") },
+      { text: T("Bir mühendis, kişisel blogunda 'Her gün kullandığımız fizik' başlıklı bir yazı yayımlıyor ve teknolojileri fiziğin alt dallarıyla eşleştiriyor. Yazıdaki eşleştirmelere göre,",
+        "An engineer publishes a blog post titled 'The physics we use every day', matching technologies with branches of physics. According to the matches in the post,",
+        "Ein Ingenieur veröffentlicht in seinem Blog den Beitrag „Physik, die wir täglich nutzen“ und ordnet Technologien Teilgebieten der Physik zu. Laut diesen Zuordnungen:") },
+      { text: T("Bir sınıf, organize sanayi bölgesindeki fabrikaları geziyor. Rehber, gördükleri her teknolojinin fiziğin hangi alt dalına dayandığını anlatıyor; bir öğrenci bunları not ediyor. Notlara göre,",
+        "A class visits factories in an industrial zone. The guide explains which branch of physics each technology they see is based on, and a student notes it down. According to the notes,",
+        "Eine Klasse besucht Fabriken in einem Industriegebiet. Die Führerin erklärt, auf welchem Teilgebiet der Physik jede gezeigte Technologie beruht; ein Schüler notiert es. Laut den Notizen:") },
+    ],
   });
 
   // ---------- 4) Yazılı: meteoroloji istasyonunda staj (FİZ.9.1.4, FİZ.9.2.1) ----------
@@ -197,6 +245,22 @@
       "A physics undergraduate does her summer internship at a weather station. One morning she records these measurements: wind speed {vk} km/h, air pressure at ground level {P} hPa (1 hPa = 100 Pa). The same morning a radiosonde balloon is released to measure the upper layers of the atmosphere; it rises vertically at a constant {u} m/s. Answer the following questions.",
       "Eine Physikstudentin macht ihr Sommerpraktikum an einer Wetterstation. Eines Morgens notiert sie folgende Messwerte: Windgeschwindigkeit {vk} km/h, Luftdruck am Boden {P} hPa (1 hPa = 100 Pa). Am selben Morgen wird ein Radiosonden-Ballon gestartet, um die oberen Luftschichten zu messen; er steigt senkrecht mit konstant {u} m/s. Beantworte die folgenden Fragen.",
     ),
+    // Kurgular: istasyon stajı, okul balon projesi, havalimanı meteoroloji birimi, kutup üssü, dağ gözlemevi
+    scenarios: [
+      {},
+      { text: T("Bir lisenin bilim kulübü, yüksek irtifa balonu projesi için meteoroloji uzmanlarıyla çalışıyor. Fırlatma sabahı kulüp şunları kaydediyor: yerde rüzgârın sürati {vk} km/sa, hava basıncı {P} hPa (1 hPa = 100 Pa). Ölçüm cihazlarını taşıyan balon {u} m/s sabit süratle düşey olarak yükseliyor. Buna göre aşağıdaki soruları cevaplayınız.",
+        "A high-school science club works with meteorologists on a high-altitude balloon project. On launch morning the club records: wind speed at the ground {vk} km/h, air pressure {P} hPa (1 hPa = 100 Pa). The balloon carrying the instruments rises vertically at a constant {u} m/s. Answer the following questions.",
+        "Die Wissenschafts-AG eines Gymnasiums arbeitet für ein Höhenballon-Projekt mit Meteorologen zusammen. Am Startmorgen notiert die AG: Wind am Boden {vk} km/h, Luftdruck {P} hPa (1 hPa = 100 Pa). Der Ballon mit den Messgeräten steigt senkrecht mit konstant {u} m/s. Beantworte die folgenden Fragen.") },
+      { text: T("Bir havalimanının meteoroloji biriminde çalışan bir fizik mühendisi, uçuşlar başlamadan önce pist başındaki ölçümleri kontrol ediyor: rüzgârın sürati {vk} km/sa, hava basıncı {P} hPa (1 hPa = 100 Pa). Üst atmosferdeki rüzgârları ölçmek için bırakılan bir balon {u} m/s sabit süratle düşey olarak yükseliyor. Buna göre aşağıdaki soruları cevaplayınız.",
+        "A physics engineer in the meteorological unit of an airport checks the readings at the runway before flights start: wind speed {vk} km/h, air pressure {P} hPa (1 hPa = 100 Pa). A balloon released to measure winds in the upper atmosphere rises vertically at a constant {u} m/s. Answer the following questions.",
+        "Ein Physikingenieur im Wetterdienst eines Flughafens prüft vor Flugbeginn die Messwerte an der Startbahn: Wind {vk} km/h, Luftdruck {P} hPa (1 hPa = 100 Pa). Ein Ballon, der die Höhenwinde messen soll, steigt senkrecht mit konstant {u} m/s. Beantworte die folgenden Fragen.") },
+      { text: T("Antarktika'daki bir bilim üssünde görev yapan bir araştırmacı, günlük ölçümleri merkeze gönderiyor: rüzgârın sürati {vk} km/sa, hava basıncı {P} hPa (1 hPa = 100 Pa). Aynı gün ozon ölçümü için bırakılan bir balon {u} m/s sabit süratle düşey olarak yükseliyor. Buna göre aşağıdaki soruları cevaplayınız.",
+        "A researcher at a science base in Antarctica sends the daily readings to headquarters: wind speed {vk} km/h, air pressure {P} hPa (1 hPa = 100 Pa). The same day a balloon released to measure ozone rises vertically at a constant {u} m/s. Answer the following questions.",
+        "Eine Forscherin auf einer Forschungsstation in der Antarktis schickt die Tageswerte an die Zentrale: Wind {vk} km/h, Luftdruck {P} hPa (1 hPa = 100 Pa). Am selben Tag steigt ein Ballon zur Ozonmessung senkrecht mit konstant {u} m/s. Beantworte die folgenden Fragen.") },
+      { text: T("Bir dağın tepesindeki gözlemevinde teknisyen olarak çalışan biri, gece gözlemine başlamadan önce hava koşullarını kaydediyor: rüzgârın sürati {vk} km/sa, hava basıncı {P} hPa (1 hPa = 100 Pa). Yakındaki istasyondan bırakılan bir ölçüm balonu {u} m/s sabit süratle düşey olarak yükseliyor. Buna göre aşağıdaki soruları cevaplayınız.",
+        "A technician at a mountain-top observatory records the weather before the night's observations: wind speed {vk} km/h, air pressure {P} hPa (1 hPa = 100 Pa). A measuring balloon released from a nearby station rises vertically at a constant {u} m/s. Answer the following questions.",
+        "Ein Techniker an einer Sternwarte auf einem Berggipfel notiert vor der nächtlichen Beobachtung das Wetter: Wind {vk} km/h, Luftdruck {P} hPa (1 hPa = 100 Pa). Ein Messballon einer nahen Station steigt senkrecht mit konstant {u} m/s. Beantworte die folgenden Fragen.") },
+    ],
     parts: [
       {
         kind: "number", points: 2, unit: "m/s", answer: "vm", decimals: 0,
@@ -212,15 +276,15 @@
       },
       {
         kind: "number", points: 2, unit: { tr: "dk", en: "min", de: "min" }, answer: "tdk", decimals: 0,
-        text: T("Radyosonda balonu {h} km yüksekliğe kaç dakikada ulaşır?", "How many minutes does the balloon take to reach a height of {h} km?", "Nach wie vielen Minuten erreicht der Ballon eine Höhe von {h} km?"),
+        text: T("Balon {h} km yüksekliğe kaç dakikada ulaşır?", "How many minutes does the balloon take to reach a height of {h} km?", "Nach wie vielen Minuten erreicht der Ballon eine Höhe von {h} km?"),
         solution: T("h = {h} km = {=h*1000} m. t = h / v = {=h*1000} / {u} = {=h*1000/u} s = {=h*1000/u} / 60 = {tdk} dk.",
           "h = {h} km = {=h*1000} m. t = h / v = {=h*1000} / {u} = {=h*1000/u} s = {=h*1000/u} / 60 = {tdk} min.",
           "h = {h} km = {=h*1000} m. t = h / v = {=h*1000} / {u} = {=h*1000/u} s = {=h*1000/u} / 60 = {tdk} min."),
       },
       {
         kind: "select", points: 1,
-        text: T("Öğrencinin ölçtüğü büyüklüklerden hangisi {if:q == 1|vektörel bir büyüklüktür|SI birim sisteminde temel büyüklüktür}?",
-          "Which of the quantities the student measured {if:q == 1|is a vector quantity|is a base quantity in the SI system}?",
+        text: T("Kaydedilen büyüklüklerden hangisi {if:q == 1|vektörel bir büyüklüktür|SI birim sisteminde temel büyüklüktür}?",
+          "Which of the recorded quantities {if:q == 1|is a vector quantity|is a base quantity in the SI system}?",
           "Welche der gemessenen Größen {if:q == 1|ist eine vektorielle Größe|ist eine Basisgröße im SI-System}?"),
         options: [T("Hava sıcaklığı", "Air temperature", "Lufttemperatur"), T("Rüzgârın hızı (sürati ve esme yönü)", "Wind velocity (speed and direction)", "Windgeschwindigkeit (Betrag und Richtung)"),
           T("Hava basıncı", "Air pressure", "Luftdruck"), T("Yağış miktarı (L/m²)", "Rainfall (L/m²)", "Niederschlagsmenge (L/m²)")],
@@ -231,9 +295,9 @@
       },
       {
         kind: "text", points: 3,
-        text: T("Meteoroloji gibi bir kurumda fizik bilgisinin kullanıldığı iki görev ya da meslek yazınız. Her biri için fiziğin hangi alt dalından ya da konusundan yararlanıldığını belirtiniz.",
-          "Name two jobs or tasks in an institution such as a weather service in which physics knowledge is used. For each, state which branch or topic of physics it draws on.",
-          "Nenne zwei Aufgaben oder Berufe in einer Einrichtung wie einem Wetterdienst, in denen physikalisches Wissen gebraucht wird. Gib jeweils an, auf welches Teilgebiet oder Thema der Physik sie sich stützen."),
+        text: T("Hava ölçümü yapılan bir kurumda fizik bilgisinin kullanıldığı iki görev ya da meslek yazınız. Her biri için fiziğin hangi alt dalından ya da konusundan yararlanıldığını belirtiniz.",
+          "Name two jobs or tasks in an institution that measures the weather in which physics knowledge is used. For each, state which branch or topic of physics it draws on.",
+          "Nenne zwei Aufgaben oder Berufe in einer Einrichtung, die das Wetter misst, in denen physikalisches Wissen gebraucht wird. Gib jeweils an, auf welches Teilgebiet oder Thema der Physik sie sich stützen."),
         model: T("Örnek: (1) Hava tahmini yapan meteoroloji mühendisi: sıcaklık, basınç ve nem değişimlerini yorumlar (termodinamik, akışkanlar mekaniği). (2) Radar ve uydu verilerini işleyen uzman: radar dalgalarının yansımasından yağışın yerini bulur (elektromanyetizma, dalgalar). Ölçüm cihazlarının kalibrasyonunu yapan teknisyen de ölçme ve birimler konusunu kullanır.",
           "Example: (1) A meteorological engineer who makes forecasts interprets changes in temperature, pressure and humidity (thermodynamics, fluid mechanics). (2) A specialist who processes radar and satellite data locates rain from reflected radar waves (electromagnetism, waves). A technician who calibrates the instruments also uses measurement and units.",
           "Beispiel: (1) Eine Meteorologin, die Vorhersagen macht, deutet Änderungen von Temperatur, Druck und Feuchte (Thermodynamik, Strömungslehre). (2) Ein Fachmann, der Radar- und Satellitendaten auswertet, findet Niederschlag über reflektierte Radarwellen (Elektromagnetismus, Wellen). Wer die Messgeräte kalibriert, nutzt Messen und Einheiten."),
