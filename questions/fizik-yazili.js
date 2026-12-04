@@ -1269,5 +1269,37 @@
         ],
       },
     ],
+    // Kurgular: aynı model (F = m·a, v = a·t, bırakınca ΣF = 0); farklı sporcu ve ortam. Sorular ortak ("kızak").
+    scenarios: [
+      {}, // 1: buz pistinde kızak (ana şablon)
+      { // 2: kızak yarışı antrenmanı
+        text: T(
+          "Sürtünmenin önemsiz olduğu bir kış sporları tesisinde, durmakta olan {m} kg kütleli kızak, antrenörün yatay ve sabit {F} N'luk kuvvetiyle {t} s boyunca itiliyor; ardından antrenör kızağı bırakıyor (g = 10 m/s²). Buna göre aşağıdaki soruları cevaplayınız.",
+          "At a winter-sports centre where friction is negligible, a sled of mass {m} kg at rest is pushed by the coach with a constant horizontal force of {F} N for {t} s; then the coach lets go (g = 10 m/s²). Answer the following questions.",
+          "In einem Wintersportzentrum mit vernachlässigbarer Reibung wird ein ruhender Schlitten der Masse {m} kg vom Trainer {t} s lang mit einer konstanten waagerechten Kraft von {F} N geschoben; dann lässt er los (g = 10 m/s²). Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 3: donmuş göl
+        text: T(
+          "Donmuş bir gölün düz buz yüzeyinde sürtünme önemsizdir. Durmakta olan {m} kg kütleli kızak, bir çocuk tarafından yatay ve sabit {F} N'luk kuvvetle {t} s boyunca itiliyor; sonra çocuk kızağı bırakıyor (g = 10 m/s²). Buna göre aşağıdaki soruları cevaplayınız.",
+          "On the flat ice of a frozen lake friction is negligible. A sled of mass {m} kg at rest is pushed by a child with a constant horizontal force of {F} N for {t} s; then the child lets go (g = 10 m/s²). Answer the following questions.",
+          "Auf dem ebenen Eis eines zugefrorenen Sees ist die Reibung vernachlässigbar. Ein ruhender Schlitten der Masse {m} kg wird von einem Kind {t} s lang mit einer konstanten waagerechten Kraft von {F} N geschoben; dann lässt das Kind los (g = 10 m/s²). Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 4: kayakçı
+        text: T(
+          "Sürtünmesiz kabul edilen yatay bir kar pistinde durmakta olan {m} kg kütleli kızağı, kayakçı bir arkadaşı yatay ve sabit {F} N'luk kuvvetle {t} s boyunca itiyor; ardından kızağı bırakıyor (g = 10 m/s²). Buna göre aşağıdaki soruları cevaplayınız.",
+          "On a horizontal snow track where friction is neglected, a skier pushes a friend's sled of mass {m} kg, initially at rest, with a constant horizontal force of {F} N for {t} s and then lets go (g = 10 m/s²). Answer the following questions.",
+          "Auf einer waagerechten Schneepiste ohne Reibung schiebt ein Skifahrer den ruhenden Schlitten eines Freundes der Masse {m} kg {t} s lang mit einer konstanten waagerechten Kraft von {F} N und lässt dann los (g = 10 m/s²). Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 5: kutup araştırma
+        text: T(
+          "Bir kutup araştırma istasyonunda, sürtünmenin önemsiz olduğu düz buzda durmakta olan {m} kg kütleli ekipman kızağı, bir araştırmacı tarafından yatay ve sabit {F} N'luk kuvvetle {t} s boyunca itiliyor; ardından araştırmacı kızağı bırakıyor (g = 10 m/s²). Buna göre aşağıdaki soruları cevaplayınız.",
+          "At a polar research station, an equipment sled of mass {m} kg at rest on flat ice with negligible friction is pushed by a researcher with a constant horizontal force of {F} N for {t} s; then the researcher lets go (g = 10 m/s²). Answer the following questions.",
+          "Auf einer Polarforschungsstation wird ein ruhender Ausrüstungsschlitten der Masse {m} kg auf ebenem Eis mit vernachlässigbarer Reibung von einem Forscher {t} s lang mit einer konstanten waagerechten Kraft von {F} N geschoben; dann lässt er los (g = 10 m/s²). Beantworte die folgenden Fragen.",
+        ),
+      },
+    ],
   });
 })();

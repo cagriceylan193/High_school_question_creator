@@ -360,6 +360,38 @@
         ],
       },
     ],
+    // Kurgular: aynı model (baskül tepkisi N = m(g ± a)); farklı öğrenci, bina ve ivme yönü anlatımı.
+    scenarios: [
+      {}, // 1: asansörde baskül (ana şablon)
+      { // 2: yurt asansörü
+        text: {
+          tr: "{ad}, kütlesi {m} kg olan bir öğrencidir; yurdun asansöründe, kabinin zeminindeki bir baskül (tartı) üzerinde duruyor. Asansör {a} m/s² büyüklüğündeki ivmeyle {if:d > 0|yukarı doğru hızlanarak çıkıyor|aşağı doğru hızlanarak iniyor}. (g = 10 m/s²)",
+          en: "{ad}, a student with a mass of {m} kg, stands on a bathroom scale on the floor of a dormitory lift. The lift is {if:d > 0|moving upwards and speeding up|moving downwards and speeding up} with an acceleration of {a} m/s². (g = 10 m/s²)",
+          de: "{ad}, eine Schülerin bzw. ein Schüler mit der Masse {m} kg, steht im Aufzug eines Wohnheims auf einer Waage am Kabinenboden. Der Aufzug {if:d > 0|fährt nach oben und wird schneller|fährt nach unten und wird schneller}, die Beschleunigung beträgt {a} m/s². (g = 10 m/s²)",
+        },
+      },
+      { // 3: AVM panoramik asansör
+        text: {
+          tr: "Bir alışveriş merkezini gezen {ad}, kütlesi {m} kg olan bir öğrencidir ve panoramik asansörde kendini tartmak için yanındaki taşınabilir baskülün üzerine çıkıyor. Asansör {a} m/s² büyüklüğündeki ivmeyle {if:d > 0|yukarı doğru hızlanarak çıkıyor|aşağı doğru hızlanarak iniyor}. (g = 10 m/s²)",
+          en: "While visiting a shopping centre, {ad}, a student with a mass of {m} kg, steps onto a portable scale in the panoramic lift. The lift is {if:d > 0|moving upwards and speeding up|moving downwards and speeding up} with an acceleration of {a} m/s². (g = 10 m/s²)",
+          de: "Beim Besuch eines Einkaufszentrums stellt sich {ad}, eine Person mit der Masse {m} kg, im Panoramaaufzug auf eine tragbare Waage. Der Aufzug {if:d > 0|fährt nach oben und wird schneller|fährt nach unten und wird schneller}, die Beschleunigung beträgt {a} m/s². (g = 10 m/s²)",
+        },
+      },
+      { // 4: fizik laboratuvarı deneyi, gökdelen
+        text: {
+          tr: "Fizik dersi gezisinde bir gökdelenin gözlem asansörüne binen {ad}, kütlesi {m} kg olan bir öğrencidir ve elindeki dijital baskülün üzerinde duruyor. Asansör {a} m/s² büyüklüğündeki ivmeyle {if:d > 0|yukarı doğru hızlanarak çıkıyor|aşağı doğru hızlanarak iniyor}. (g = 10 m/s²)",
+          en: "On a physics field trip, {ad}, a student with a mass of {m} kg, rides the observation lift of a skyscraper and stands on a digital scale. The lift is {if:d > 0|moving upwards and speeding up|moving downwards and speeding up} with an acceleration of {a} m/s². (g = 10 m/s²)",
+          de: "Bei einem Physikausflug fährt {ad}, eine Person mit der Masse {m} kg, im Aussichtsaufzug eines Hochhauses und steht auf einer digitalen Waage. Der Aufzug {if:d > 0|fährt nach oben und wird schneller|fährt nach unten und wird schneller}, die Beschleunigung beträgt {a} m/s². (g = 10 m/s²)",
+        },
+      },
+      { // 5: okul binası
+        text: {
+          tr: "Okulun yeni asansöründe bir ölçüm yapan {ad}, kütlesi {m} kg olan bir öğrencidir ve kabin içindeki bir baskülün üzerinde duruyor. Asansör {a} m/s² büyüklüğündeki ivmeyle {if:d > 0|yukarı doğru hızlanarak çıkıyor|aşağı doğru hızlanarak iniyor}. (g = 10 m/s²)",
+          en: "{ad}, a student with a mass of {m} kg, makes a measurement in the school's new lift, standing on a scale inside the cabin. The lift is {if:d > 0|moving upwards and speeding up|moving downwards and speeding up} with an acceleration of {a} m/s². (g = 10 m/s²)",
+          de: "{ad}, eine Person mit der Masse {m} kg, macht im neuen Schulaufzug eine Messung und steht in der Kabine auf einer Waage. Der Aufzug {if:d > 0|fährt nach oben und wird schneller|fährt nach unten und wird schneller}, die Beschleunigung beträgt {a} m/s². (g = 10 m/s²)",
+        },
+      },
+    ],
   });
 
   // --- Kuvvet: sürtünme deneyi (deney tasarlama) -----------------------------------------
@@ -432,6 +464,38 @@
           { points: 1, text: { tr: "En az bir uygun kontrol değişkeni belirtir (ör. bloğun kütlesi).", en: "Names at least one suitable controlled variable (e.g. the block's mass).", de: "Nennt mindestens eine geeignete Kontrollvariable (z. B. die Masse des Klotzes)." } },
           { points: 1, text: { tr: "İkinci bir uygun kontrol değişkeni belirtir (ör. sabit hız, yatay çekme, değen yüzey).", en: "Names a second suitable controlled variable (e.g. constant velocity, horizontal pull, contact face).", de: "Nennt eine zweite geeignete Kontrollvariable (z. B. konstante Geschwindigkeit, waagerechtes Ziehen, Auflagefläche)." } },
         ],
+      },
+    ],
+    // Kurgular: aynı deney modeli (sabit hızda F = f = k·m·g); farklı grup, blok ve ölçüm ortamı. Tablo ve sorular ortak.
+    scenarios: [
+      {}, // 1: öğrenci grubu, tahta blok (ana şablon)
+      { // 2: laboratuvar kulübü
+        text: {
+          tr: "Fizik kulübündeki öğrenciler, {m} kg kütleli tahta bir bloğu dinamometreyle yatay olarak <b>sabit hızla</b> çekiyor ve üç farklı yüzeyde dinamometrede okunan değerleri tabloya yazıyor.",
+          en: "Students in the physics club pull a {m} kg wooden block horizontally <b>at constant velocity</b> with a spring scale and write the readings on three different surfaces in the table.",
+          de: "Die Schüler des Physikclubs ziehen einen Holzklotz der Masse {m} kg mit einem Kraftmesser waagerecht <b>mit konstanter Geschwindigkeit</b> und tragen die Messwerte für drei Oberflächen in die Tabelle ein.",
+        },
+      },
+      { // 3: yaz okulu
+        text: {
+          tr: "Yaz okulunda iki arkadaş, kütlesi {m} kg olan tahta bir bloğu bir dinamometre yardımıyla yatay doğrultuda <b>sabit hızla</b> sürüklüyor ve üç farklı yüzey için okunan değerleri tabloya kaydediyor.",
+          en: "At summer school two friends drag a wooden block of mass {m} kg horizontally <b>at constant velocity</b> using a spring scale and record the readings for three different surfaces in the table.",
+          de: "In der Sommerschule ziehen zwei Freunde einen Holzklotz der Masse {m} kg mit einem Kraftmesser waagerecht <b>mit konstanter Geschwindigkeit</b> und tragen die Messwerte für drei verschiedene Oberflächen in die Tabelle ein.",
+        },
+      },
+      { // 4: fen lisesi proje
+        text: {
+          tr: "Bir proje ödevi için bir öğrenci, {m} kg kütleli tahta bir bloğa bağladığı dinamometreyi yatay tutup bloğu <b>sabit hızla</b> çekiyor; üç farklı yüzeydeki ölçümleri tabloda topluyor.",
+          en: "For a project assignment a student ties a spring scale to a {m} kg wooden block, holds it horizontally and pulls the block <b>at constant velocity</b>, collecting the measurements for three surfaces in the table.",
+          de: "Für eine Projektarbeit befestigt eine Schülerin einen Kraftmesser an einem Holzklotz der Masse {m} kg, hält ihn waagerecht und zieht den Klotz <b>mit konstanter Geschwindigkeit</b>; die Messungen für drei Oberflächen sammelt sie in der Tabelle.",
+        },
+      },
+      { // 5: öğretmen gösterisi
+        text: {
+          tr: "Fizik öğretmeni sınıfta, {m} kg kütleli tahta bir bloğu dinamometreyle yatay olarak <b>sabit hızla</b> çekerek gösteri yapıyor; öğrenciler üç farklı yüzeyde okunan değerleri tabloya yazıyor.",
+          en: "In class the physics teacher demonstrates by pulling a {m} kg wooden block horizontally <b>at constant velocity</b> with a spring scale; the students write the readings on three surfaces in the table.",
+          de: "Im Unterricht führt der Physiklehrer vor, indem er einen Holzklotz der Masse {m} kg mit einem Kraftmesser waagerecht <b>mit konstanter Geschwindigkeit</b> zieht; die Schüler tragen die Messwerte für drei Oberflächen in die Tabelle ein.",
+        },
       },
     ],
   });

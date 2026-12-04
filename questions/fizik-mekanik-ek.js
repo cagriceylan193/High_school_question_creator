@@ -414,6 +414,38 @@
       );
       return s;
     },
+    // Kurgular: aynı model (ortak ivme, ip gerilmesi, sürtünme); farklı nesneler ve ortamlar.
+    scenarios: [
+      {}, // 1: zemindeki K ve L blokları (ana şablon)
+      { // 2: depoda kasalar
+        text: T(
+          "Bir depoda, yatay zeminde duran {m1} kg kütleli K kasası ile {m2} kg kütleli L kasası hafif bir halatla bağlanmıştır. L kasası şekildeki gibi {F} N büyüklüğündeki yatay bir kuvvetle çekiliyor. Kasaların her biri ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre halattaki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+          "In a warehouse, crate K ({m1} kg) and crate L ({m2} kg) on a horizontal floor are tied together by a light rope. Crate L is pulled by a horizontal force of {F} N as shown. The coefficient of kinetic friction between each crate and the floor is {k}. What is the tension in the rope in N? (g = 10 m/s²)",
+          "In einem Lager sind die Kiste K ({m1} kg) und die Kiste L ({m2} kg) auf dem waagerechten Boden durch ein leichtes Seil verbunden. Die Kiste L wird wie abgebildet mit einer waagerechten Kraft von {F} N gezogen. Die Gleitreibungszahl zwischen jeder Kiste und dem Boden ist {k}. Wie groß ist die Seilkraft in N? (g = 10 m/s²)",
+        ),
+      },
+      { // 3: buz üzerinde kızaklar
+        text: T(
+          "Kar kaplı düz bir yolda, {m1} kg kütleli K kızağı ile {m2} kg kütleli L kızağı hafif bir urganla birbirine bağlıdır. Bir köpek, şekildeki gibi L kızağını {F} N büyüklüğünde yatay bir kuvvetle çekiyor. Her kızak ile kar arasındaki kinetik sürtünme katsayısı {k} olduğuna göre urgandaki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+          "On a flat snowy track, sled K ({m1} kg) and sled L ({m2} kg) are joined by a light cord. A dog pulls sled L with a horizontal force of {F} N as shown. The coefficient of kinetic friction between each sled and the snow is {k}. What is the tension in the cord in N? (g = 10 m/s²)",
+          "Auf einer ebenen verschneiten Strecke sind der Schlitten K ({m1} kg) und der Schlitten L ({m2} kg) durch eine leichte Leine verbunden. Ein Hund zieht den Schlitten L wie abgebildet mit einer waagerechten Kraft von {F} N. Die Gleitreibungszahl zwischen jedem Schlitten und dem Schnee ist {k}. Wie groß ist die Leinenkraft in N? (g = 10 m/s²)",
+        ),
+      },
+      { // 4: vagonlar
+        text: T(
+          "Yatay bir fabrika rayında, {m1} kg kütleli K vagonu ile {m2} kg kütleli L vagonu hafif bir çelik halatla bağlıdır. Şekildeki gibi L vagonu {F} N büyüklüğündeki yatay bir kuvvetle çekiliyor. Her vagon ile ray arasındaki kinetik sürtünme katsayısı {k} olduğuna göre halattaki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+          "On a horizontal factory track, wagon K ({m1} kg) and wagon L ({m2} kg) are connected by a light steel cable. Wagon L is pulled by a horizontal force of {F} N as shown. The coefficient of kinetic friction between each wagon and the track is {k}. What is the tension in the cable in N? (g = 10 m/s²)",
+          "Auf einer waagerechten Werksgleisstrecke sind der Wagen K ({m1} kg) und der Wagen L ({m2} kg) durch ein leichtes Stahlseil verbunden. Der Wagen L wird wie abgebildet mit einer waagerechten Kraft von {F} N gezogen. Die Gleitreibungszahl zwischen jedem Wagen und der Strecke ist {k}. Wie groß ist die Seilkraft in N? (g = 10 m/s²)",
+        ),
+      },
+      { // 5: halıda kitap kutuları
+        text: T(
+          "Bir öğrenci, yatay bir halı üzerindeki {m1} kg kütleli K kitap kolisini ve {m2} kg kütleli L kitap kolisini ince bir iple bağlamış; L kolisini şekildeki gibi {F} N büyüklüğünde yatay bir kuvvetle çekiyor. Her koli ile halı arasındaki kinetik sürtünme katsayısı {k} olduğuna göre ipteki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+          "A student has tied book box K ({m1} kg) and book box L ({m2} kg) together with a thin string on a horizontal carpet and pulls box L with a horizontal force of {F} N as shown. The coefficient of kinetic friction between each box and the carpet is {k}. What is the tension in the string in N? (g = 10 m/s²)",
+          "Eine Schülerin hat die Bücherkiste K ({m1} kg) und die Bücherkiste L ({m2} kg) auf einem waagerechten Teppich mit einer dünnen Schnur verbunden und zieht L wie abgebildet mit einer waagerechten Kraft von {F} N. Die Gleitreibungszahl zwischen jeder Kiste und dem Teppich ist {k}. Wie groß ist die Schnurkraft in N? (g = 10 m/s²)",
+        ),
+      },
+    ],
   });
 
   add({
@@ -435,6 +467,38 @@
       "A {m} kg block on a rough incline of angle {ang}° is pulled up the incline by a {F} N force parallel to the surface. The coefficient of kinetic friction between the block and the incline is {k}. What is the acceleration of the block in m/s²?",
       "Ein Klotz der Masse {m} kg auf einer rauen schiefen Ebene mit dem Neigungswinkel {ang}° wird mit einer Kraft von {F} N parallel zur Ebene nach oben gezogen. Die Gleitreibungszahl ist {k}. Wie groß ist die Beschleunigung des Klotzes in m/s²?",
     )),
+    // Kurgular: aynı model (eğik düzlemde yukarı çekilen cisim: F − mg·sinα − k·mg·cosα = m·a); farklı nesne ve ortamlar.
+    scenarios: [
+      {}, // 1: eğik düzlemde blok (ana şablon)
+      { // 2: kayak yokuşunda kızak
+        text: withTrig(T(
+          "Eğim açısı {ang}° olan karlı bir yamaçta, {m} kg kütleli bir kızak, yamaca paralel {F} N büyüklüğündeki bir halat kuvvetiyle yukarı doğru çekiliyor. Kızak ile kar arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kızağın ivmesi kaç m/s²'dir?",
+          "A {m} kg sled on a snowy slope of angle {ang}° is pulled up the slope by a rope force of {F} N parallel to the slope. The coefficient of kinetic friction between the sled and the snow is {k}. What is the acceleration of the sled in m/s²?",
+          "Ein Schlitten der Masse {m} kg wird an einem verschneiten Hang mit dem Neigungswinkel {ang}° mit einer Seilkraft von {F} N parallel zum Hang nach oben gezogen. Die Gleitreibungszahl zwischen Schlitten und Schnee ist {k}. Wie groß ist die Beschleunigung des Schlittens in m/s²?",
+        )),
+      },
+      { // 3: rampada koli
+        text: withTrig(T(
+          "Bir kargo deposunda, eğim açısı {ang}° olan pürüzlü bir rampa üzerindeki {m} kg kütleli bir koli, bir işçi tarafından rampaya paralel {F} N büyüklüğünde bir kuvvetle yukarı itiliyor. Koli ile rampa arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kolinin ivmesi kaç m/s²'dir?",
+          "In a cargo depot a {m} kg parcel on a rough ramp of angle {ang}° is pushed up the ramp by a worker with a force of {F} N parallel to the ramp. The coefficient of kinetic friction between the parcel and the ramp is {k}. What is the acceleration of the parcel in m/s²?",
+          "In einem Frachtlager wird ein Paket der Masse {m} kg auf einer rauen Rampe mit dem Neigungswinkel {ang}° von einem Arbeiter mit einer Kraft von {F} N parallel zur Rampe nach oben geschoben. Die Gleitreibungszahl zwischen Paket und Rampe ist {k}. Wie groß ist die Beschleunigung des Pakets in m/s²?",
+        )),
+      },
+      { // 4: vinçle çekilen vagonet
+        text: withTrig(T(
+          "Bir maden ocağında, eğim açısı {ang}° olan raylar üzerindeki {m} kg kütleli bir vagonet, raya paralel çelik halatla {F} N büyüklüğünde bir kuvvetle yukarı çekiliyor. Vagonet ile ray arasındaki kinetik sürtünme katsayısı {k} olduğuna göre vagonetin ivmesi kaç m/s²'dir?",
+          "In a mine a {m} kg tub on rails inclined at {ang}° is pulled up the rails by a steel cable with a force of {F} N parallel to the rails. The coefficient of kinetic friction between the tub and the rails is {k}. What is the acceleration of the tub in m/s²?",
+          "In einem Bergwerk wird eine Lore der Masse {m} kg auf Schienen mit dem Neigungswinkel {ang}° von einem Stahlseil mit einer Kraft von {F} N parallel zu den Schienen nach oben gezogen. Die Gleitreibungszahl zwischen Lore und Schienen ist {k}. Wie groß ist die Beschleunigung der Lore in m/s²?",
+        )),
+      },
+      { // 5: tekerlekli sandalye rampası / bahçe
+        text: withTrig(T(
+          "Bir bahçede, eğim açısı {ang}° olan çimenli bir yokuşta {m} kg kütleli bir el arabası, yokuşa paralel {F} N büyüklüğünde bir kuvvetle yukarı çekiliyor. El arabasının altındaki yüzey ile çim arasındaki kinetik sürtünme katsayısı {k} olduğuna göre el arabasının ivmesi kaç m/s²'dir?",
+          "In a garden a {m} kg handcart on a grassy hill of angle {ang}° is pulled up the hill with a force of {F} N parallel to the slope. The coefficient of kinetic friction between the cart and the grass is {k}. What is the acceleration of the cart in m/s²?",
+          "In einem Garten wird ein Handwagen der Masse {m} kg an einem grasbewachsenen Hang mit dem Neigungswinkel {ang}° mit einer Kraft von {F} N parallel zum Hang nach oben gezogen. Die Gleitreibungszahl zwischen Wagen und Gras ist {k}. Wie groß ist die Beschleunigung des Wagens in m/s²?",
+        )),
+      },
+    ],
   });
 
   add({
@@ -473,6 +537,38 @@
       );
       return s;
     },
+    // Kurgular: aynı model (masadaki K sürtünmeli, asılı L; a = (m2·g − k·m1·g)/(m1+m2)); farklı nesneler.
+    scenarios: [
+      {}, // 1: masa üzerinde blok + asılı cisim (ana şablon)
+      { // 2: laboratuvar arabası
+        text: T(
+          "Yatay bir laboratuvar tezgâhı üzerindeki {m1} kg kütleli K arabası, tezgâhın kenarındaki ağırlıksız ve sürtünmesiz bir makaradan geçen hafif bir iple, {m2} kg kütleli asılı L ağırlığına bağlıdır. K arabası ile tezgâh arasındaki kinetik sürtünme katsayısı {k} olduğuna göre sistem serbest bırakıldığında ipteki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+          "Cart K ({m1} kg) on a horizontal laboratory bench is tied by a light string, passing over a light frictionless pulley at the bench's edge, to a hanging weight L ({m2} kg). The coefficient of kinetic friction between K and the bench is {k}. What is the tension in the string, in N, once the system is released? (g = 10 m/s²)",
+          "Der Wagen K ({m1} kg) auf einer waagerechten Labortischplatte ist über eine leichte, reibungsfreie Rolle an der Tischkante mit einem leichten Faden an das hängende Wägestück L ({m2} kg) gebunden. Die Gleitreibungszahl zwischen K und Tisch ist {k}. Wie groß ist die Fadenkraft in N, nachdem das System losgelassen wurde? (g = 10 m/s²)",
+        ),
+      },
+      { // 3: kızak ve kova (kuyu)
+        text: T(
+          "Yatay bir buzlu zeminde duran {m1} kg kütleli K tahta kızağı, kenardaki ağırlıksız ve sürtünmesiz bir makaradan geçen hafif bir halatla, {m2} kg kütleli asılı L su kovasına bağlıdır. K kızağı ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre sistem serbest bırakıldığında halattaki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+          "Wooden sled K ({m1} kg) on a horizontal icy surface is tied by a light rope, passing over a light frictionless pulley at the edge, to a hanging water bucket L ({m2} kg). The coefficient of kinetic friction between K and the surface is {k}. What is the tension in the rope, in N, once the system is released? (g = 10 m/s²)",
+          "Der Holzschlitten K ({m1} kg) auf einer waagerechten vereisten Fläche ist über eine leichte, reibungsfreie Rolle am Rand mit einem leichten Seil an den hängenden Wassereimer L ({m2} kg) gebunden. Die Gleitreibungszahl zwischen K und der Fläche ist {k}. Wie groß ist die Seilkraft in N, nachdem das System losgelassen wurde? (g = 10 m/s²)",
+        ),
+      },
+      { // 4: mutfak tezgâhı
+        text: T(
+          "Yatay bir mutfak tezgâhında duran {m1} kg kütleli K tepsisi, tezgâh kenarındaki ağırlıksız ve sürtünmesiz bir makaradan geçen hafif bir iple, {m2} kg kütleli asılı L sepetine bağlıdır. K tepsisi ile tezgâh arasındaki kinetik sürtünme katsayısı {k} olduğuna göre sistem serbest bırakıldığında ipteki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+          "Tray K ({m1} kg) on a horizontal kitchen counter is tied by a light string, passing over a light frictionless pulley at the counter's edge, to a hanging basket L ({m2} kg). The coefficient of kinetic friction between K and the counter is {k}. What is the tension in the string, in N, once the system is released? (g = 10 m/s²)",
+          "Das Tablett K ({m1} kg) auf einer waagerechten Küchenarbeitsplatte ist über eine leichte, reibungsfreie Rolle an der Kante mit einem leichten Faden an den hängenden Korb L ({m2} kg) gebunden. Die Gleitreibungszahl zwischen K und Platte ist {k}. Wie groß ist die Fadenkraft in N, nachdem das System losgelassen wurde? (g = 10 m/s²)",
+        ),
+      },
+      { // 5: maden/inşaat: vagonet ve karşı ağırlık
+        text: T(
+          "Yatay bir rayda duran {m1} kg kütleli K vagonu, rayın ucundaki ağırlıksız ve sürtünmesiz bir makaradan geçen hafif bir halatla, {m2} kg kütleli asılı L karşı ağırlığına bağlıdır. K vagonu ile ray arasındaki kinetik sürtünme katsayısı {k} olduğuna göre sistem serbest bırakıldığında halattaki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+          "Wagon K ({m1} kg) on a horizontal track is tied by a light cable, passing over a light frictionless pulley at the end of the track, to a hanging counterweight L ({m2} kg). The coefficient of kinetic friction between K and the track is {k}. What is the tension in the cable, in N, once the system is released? (g = 10 m/s²)",
+          "Der Wagen K ({m1} kg) auf einer waagerechten Schiene ist über eine leichte, reibungsfreie Rolle am Schienenende mit einem leichten Seil an das hängende Gegengewicht L ({m2} kg) gebunden. Die Gleitreibungszahl zwischen K und Schiene ist {k}. Wie groß ist die Seilkraft in N, nachdem das System losgelassen wurde? (g = 10 m/s²)",
+        ),
+      },
+    ],
   });
 
   add({
@@ -517,6 +613,38 @@
       "An object of mass {m} kg hangs from a light string tied to the ceiling of a lift. The lift is moving {if:up|up|down} and {if:fast|speeding up|slowing down} with an acceleration of magnitude {a} m/s². What is the tension in the string in N? (g = 10 m/s²)",
       "Ein Körper der Masse {m} kg hängt an einem leichten Faden an der Decke eines Aufzugs. Der Aufzug fährt nach {if:up|oben|unten} und wird mit einer Beschleunigung vom Betrag {a} m/s² {if:fast|schneller|langsamer}. Wie groß ist die Fadenkraft in N? (g = 10 m/s²)",
     ),
+    // Kurgular: aynı model (ΣF = m·a, T = m(g ± a)); farklı asansör ve cisimler.
+    scenarios: [
+      {}, // 1: asansör tavanına asılı cisim (ana şablon)
+      { // 2: hastane asansöründe serum torbası
+        text: T(
+          "Bir hastane asansörünün tavanındaki kancaya hafif bir iple, kütlesi {m} kg olan bir serum ve ekipman çantası asılmıştır. Asansör {if:up|yukarı|aşağı} doğru giderken {a} m/s² büyüklüğündeki ivmeyle {if:fast|hızlanıyor|yavaşlıyor}. İpteki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+          "A {m} kg bag of medical equipment hangs from a hook in the ceiling of a hospital lift on a light string. The lift is moving {if:up|up|down} and {if:fast|speeding up|slowing down} with an acceleration of magnitude {a} m/s². What is the tension in the string in N? (g = 10 m/s²)",
+          "Ein Beutel mit medizinischer Ausrüstung der Masse {m} kg hängt an einem leichten Faden an einem Haken an der Decke eines Krankenhausaufzugs. Der Aufzug fährt nach {if:up|oben|unten} und wird mit einer Beschleunigung vom Betrag {a} m/s² {if:fast|schneller|langsamer}. Wie groß ist die Fadenkraft in N? (g = 10 m/s²)",
+        ),
+      },
+      { // 3: panoramik asansörde saksı
+        text: T(
+          "Bir alışveriş merkezindeki panoramik asansörün kabininde, tavandan ince bir zincirle {m} kg kütleli bir süs saksısı sarkıtılmıştır. Kabin {if:up|yukarı|aşağı} yönde hareket ederken {a} m/s² büyüklüğündeki ivmeyle {if:fast|hızlanıyor|yavaşlıyor}. Zincirdeki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+          "A {m} kg decorative plant pot hangs from the ceiling of a shopping-centre panoramic lift on a thin chain. The cabin is moving {if:up|up|down} and {if:fast|speeding up|slowing down} with an acceleration of magnitude {a} m/s². What is the tension in the chain in N? (g = 10 m/s²)",
+          "In der Kabine eines Panoramaaufzugs in einem Einkaufszentrum hängt ein Zierpflanzentopf der Masse {m} kg an einer dünnen Kette von der Decke. Die Kabine fährt nach {if:up|oben|unten} und wird mit einer Beschleunigung vom Betrag {a} m/s² {if:fast|schneller|langsamer}. Wie groß ist die Kettenkraft in N? (g = 10 m/s²)",
+        ),
+      },
+      { // 4: yük asansöründe lamba
+        text: T(
+          "Bir depodaki yük asansörünün tavanına, kütlesi {m} kg olan bir aydınlatma armatürü hafif bir halatla asılmıştır. Asansör {if:up|yukarı|aşağı} doğru giderken {a} m/s² büyüklüğündeki ivmeyle {if:fast|hızlanıyor|yavaşlıyor}. Halattaki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+          "A lighting fixture of mass {m} kg hangs from the ceiling of a warehouse goods lift on a light cable. The lift is moving {if:up|up|down} and {if:fast|speeding up|slowing down} with an acceleration of magnitude {a} m/s². What is the tension in the cable in N? (g = 10 m/s²)",
+          "Eine Leuchte der Masse {m} kg hängt an einem leichten Seil an der Decke eines Lastenaufzugs in einem Lager. Der Aufzug fährt nach {if:up|oben|unten} und wird mit einer Beschleunigung vom Betrag {a} m/s² {if:fast|schneller|langsamer}. Wie groß ist die Seilkraft in N? (g = 10 m/s²)",
+        ),
+      },
+      { // 5: otel asansöründe bavul
+        text: T(
+          "Bir otelin cam asansöründe, kütlesi {m} kg olan bir bavul, kabin tavanındaki bir mandala hafif bir kayışla asılıdır. Asansör {if:up|yukarı|aşağı} doğru giderken {a} m/s² büyüklüğündeki ivmeyle {if:fast|hızlanıyor|yavaşlıyor}. Kayıştaki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
+          "In a hotel's glass lift a suitcase of mass {m} kg is hung from a clip on the cabin ceiling by a light strap. The lift is moving {if:up|up|down} and {if:fast|speeding up|slowing down} with an acceleration of magnitude {a} m/s². What is the tension in the strap in N? (g = 10 m/s²)",
+          "Im Glasaufzug eines Hotels hängt ein Koffer der Masse {m} kg an einem leichten Riemen an einer Klammer an der Kabinendecke. Der Aufzug fährt nach {if:up|oben|unten} und wird mit einer Beschleunigung vom Betrag {a} m/s² {if:fast|schneller|langsamer}. Wie groß ist die Riemenkraft in N? (g = 10 m/s²)",
+        ),
+      },
+    ],
   });
 
   // ===================== 11. SINIF · SERBEST DÜŞME =====================
@@ -1488,6 +1616,38 @@
           { points: 2, text: T("Sürat arttıkça hava direncinin arttığını ve ivmenin azaldığını açıklar.", "Explains that air resistance grows with speed and the acceleration decreases.", "Erklärt, dass der Luftwiderstand mit der Geschwindigkeit wächst und die Beschleunigung abnimmt.") },
           { points: 2, text: T("Kuvvetler eşitlenince net kuvvetin sıfır olduğunu ve Newton'ın 1. yasasıyla sabit süratle düştüğünü belirtir.", "States that when the forces are equal the net force is zero, so by Newton's 1st law it falls at constant speed.", "Gibt an, dass bei gleichen Kräften die resultierende Kraft null ist und der Körper nach dem 1. Gesetz gleichförmig fällt.") },
         ],
+      },
+    ],
+    // Kurgular: aynı model (limit hız: k·v² = m·g → v ∝ √m); farklı nesne ve ortam. Sorular ortak ("kalıp").
+    scenarios: [
+      {}, // 1: kek kalıpları (ana şablon)
+      { // 2: kağıt kalıplar, merdiven boşluğu
+        text: T(
+          "Bir öğrenci grubu, özdeş kâğıt kek kalıplarını iç içe geçirip okul merdiven boşluğundan bırakıyor. Kalıpların biçimi ve büyüklüğü aynı kaldığı için hava direnci kuvveti F = k·v² ile verilir (k sabit); iç içe kalıp sayısı arttıkça yalnız kütle artar. Kalıplar kısa sürede limit hıza ulaşıyor ve limit hız, son metrelik düşüş süresinden ölçülüyor. Tablo, ölçülen limit hızları gösteriyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "A group of students stack identical paper cake cases inside each other and drop them down the school stairwell. The shape and size stay the same, so the air resistance is F = k·v² (k constant); stacking more cases only increases the mass. The cases soon reach terminal velocity, measured from the fall time over the last metre. The table shows the measured terminal velocities. Answer the following questions.",
+          "Eine Schülergruppe steckt gleiche Papier-Muffinförmchen ineinander und lässt sie im Treppenhaus der Schule fallen. Form und Größe bleiben gleich, daher gilt für den Luftwiderstand F = k·v² (k konstant); mehr Förmchen erhöhen nur die Masse. Die Förmchen erreichen bald die Grenzgeschwindigkeit, die aus der Fallzeit auf dem letzten Meter gemessen wird. Die Tabelle zeigt die gemessenen Grenzgeschwindigkeiten. Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 3: kâğıt kalıplar, spor salonu
+        text: T(
+          "Fizik öğretmeni, özdeş kâğıt kek kalıplarını iç içe geçirip spor salonunun galerisinden bırakıyor. Kalıpların biçimi aynı kaldığı için hava direnci F = k·v² ile verilir (k sabit); iç içe kalıp sayısı arttıkça yalnız kütle artar. Kalıplar kısa sürede limit hıza ulaşıyor; limit hız video kaydından ölçülüyor ve tabloya yazılıyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "The physics teacher stacks identical paper cake cases inside each other and drops them from the gym gallery. The shape stays the same, so the air resistance is F = k·v² (k constant); stacking more cases only increases the mass. The cases soon reach terminal velocity, which is measured from video and entered in the table. Answer the following questions.",
+          "Der Physiklehrer steckt gleiche Papier-Muffinförmchen ineinander und lässt sie von der Galerie der Sporthalle fallen. Die Form bleibt gleich, daher gilt für den Luftwiderstand F = k·v² (k konstant); mehr Förmchen erhöhen nur die Masse. Die Förmchen erreichen bald die Grenzgeschwindigkeit, die per Video gemessen und in die Tabelle eingetragen wird. Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 4: dışarıda, balkon
+        text: T(
+          "Rüzgârsız bir günde bir öğrenci, özdeş kâğıt kek kalıplarını iç içe geçirip apartmanın balkonundan bırakıyor. Kalıpların biçimi ve büyüklüğü aynı kaldığı için hava direnci F = k·v² ile verilir (k sabit); kalıp sayısı arttıkça yalnız kütle artar. Kalıplar kısa sürede limit hıza ulaşıyor ve limit hız ölçülüp tabloya yazılıyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "On a windless day a student stacks identical paper cake cases inside each other and drops them from an apartment balcony. The shape and size stay the same, so the air resistance is F = k·v² (k constant); more cases only increase the mass. The cases soon reach terminal velocity, which is measured and entered in the table. Answer the following questions.",
+          "An einem windstillen Tag steckt eine Schülerin gleiche Papier-Muffinförmchen ineinander und lässt sie vom Balkon eines Wohnhauses fallen. Form und Größe bleiben gleich, daher gilt für den Luftwiderstand F = k·v² (k konstant); mehr Förmchen erhöhen nur die Masse. Die Förmchen erreichen bald die Grenzgeschwindigkeit, die gemessen und in die Tabelle eingetragen wird. Beantworte die folgenden Fragen.",
+        ),
+      },
+      { // 5: bilim şenliği
+        text: T(
+          "Bilim şenliğinde bir ekip, özdeş kâğıt kek kalıplarını iç içe geçirip bir platformdan bırakıyor. Kalıpların biçimi aynı olduğundan hava direnci F = k·v² ile verilir (k sabit); iç içe kalıp sayısı arttıkça yalnız kütle artar. Kalıplar kısa sürede limit hıza ulaşıyor; ekip limit hızı ölçüp tabloya geçiriyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "At a science fair a team stacks identical paper cake cases inside each other and drops them from a platform. The shape is the same, so the air resistance is F = k·v² (k constant); stacking more cases only increases the mass. The cases soon reach terminal velocity, which the team measures and enters in the table. Answer the following questions.",
+          "Auf einem Wissenschaftsfest steckt ein Team gleiche Papier-Muffinförmchen ineinander und lässt sie von einer Plattform fallen. Die Form ist gleich, daher gilt für den Luftwiderstand F = k·v² (k konstant); mehr Förmchen erhöhen nur die Masse. Die Förmchen erreichen bald die Grenzgeschwindigkeit, die das Team misst und in die Tabelle einträgt. Beantworte die folgenden Fragen.",
+        ),
       },
     ],
   });
