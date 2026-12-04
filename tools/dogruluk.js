@@ -736,14 +736,22 @@ const SOLVERS = {
     avail -= s.mb * 0.5 * (0 - s.Tb);
     if (avail < 0) return NaN; // su donardı: şablon bu durumu üretmemeli
     const melted = Math.min(s.mb, avail / 80);
+    const k = s.kurgu || 1;
+    if (k === 3) return melted;            // eriyen buz
+    if (k === 5) return s.ms + melted;     // sıvı su (buz hariç)
     return s.mb - melted;
   },
   "fiz9-isi-ocak-tencere-buhar": (s) => {
     // SI birimlerinde: kg, J/kg
-    const Q = s.m * 4200 * (100 - s.T0) + (s.mb / 1000) * 2.26e6;
-    return Q / (s.P * (s.eta / 100));
+    const Qw = s.m * 4200 * (100 - s.T0), Qv = (s.mb / 1000) * 2.26e6, k = s.kurgu || 1;
+    if (k === 3) return Qv / (s.P * (s.eta / 100));          // yalnız kaynama sonrası süre
+    if (k === 5) return (Qw + Qv) / (s.eta / 100) / 1000;    // şebekeden çekilen enerji, kJ
+    return (Qw + Qv) / (s.P * (s.eta / 100));
   },
   "fiz9-isi-kalorimetre-ozisi": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 3) return (s.m * s.c * 100 + (s.mw + s.C) * s.Tw) / (s.m * s.c + s.mw + s.C);   // denge sıcaklığı (enerji korunumu)
+    if (k === 5) return (s.m * s.c * (100 - s.Tf)) / (s.Tf - s.Tw) - s.mw;                    // kabın ısı sığası
     const Qal = s.mw * 1 * (s.Tf - s.Tw) + s.C * (s.Tf - s.Tw);
     return Qal / (s.m * (100 - s.Tf));
   },
@@ -1009,7 +1017,13 @@ const SOLVERS = {
   // --- çeşitlendirme 2 (fizik-isi-gel2.js, fizik-optik-gel2.js, fizik-dalga-gel2.js, fizik-cembersel-gel2.js):
   //     ısı dengesi ikiye bölmeyle, ışın yolu vektörel yansımayla, mercek/ayna denklemi sayısal, deprem uzaklığı ikiye bölmeyle ---
   "fiz9-isi-buhar-yogusma-denge": (s) => {
+    const k = s.kurgu || 1;
     const net = (T) => s.mb * 540 + s.mb * 1 * (100 - T) - s.M * 1 * (T - s.T0);   // verilen − alınan
+    if (k === 3 || k === 5) {   // Td verilmiş; ters problem: bilinmeyen kütleyi ikiye bölmeyle bul (net = 0)
+      const Td = (s.mb * 640 + s.M * s.T0) / (s.M + s.mb);
+      const unk = (x) => (k === 3 ? x * 540 + x * (100 - Td) - s.M * (Td - s.T0) : s.mb * 540 + s.mb * (100 - Td) - x * (Td - s.T0));
+      let lo = 0, hi = 5000; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; ((k === 3 ? unk(m) < 0 : unk(m) > 0) ? (lo = m) : (hi = m)); } return (lo + hi) / 2;
+    }
     let lo = s.T0, hi = 100;
     for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (net(m) > 0) lo = m; else hi = m; }
     return (lo + hi) / 2;

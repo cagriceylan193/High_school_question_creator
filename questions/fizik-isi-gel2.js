@@ -44,33 +44,61 @@
       "In a café, {M} g of water at {T0} °C in a thermally insulated jug is heated with the steam wand of the coffee machine. {mb} g of steam at 100 °C is sent into the water and all of it condenses in the water. What is the temperature of the water in the jug at thermal equilibrium, in °C? (c<sub>water</sub> = 1 cal/g·°C, latent heat of vaporisation (condensation) of water L<sub>v</sub> = 540 cal/g; the heat taken by the jug and heat loss to the surroundings are negligible.)",
       "In einem Café werden {M} g Wasser mit {T0} °C in einer wärmeisolierten Kanne mit der Dampfdüse der Kaffeemaschine erhitzt. Es werden {mb} g Wasserdampf mit 100 °C in das Wasser geleitet, und der gesamte Dampf kondensiert im Wasser. Welche Temperatur in °C hat das Wasser in der Kanne im thermischen Gleichgewicht? (c<sub>Wasser</sub> = 1 cal/g·°C, Verdampfungs- (Kondensations-)wärme von Wasser L<sub>v</sub> = 540 cal/g; die von der Kanne aufgenommene Wärme und Wärmeverluste sind vernachlässigbar.)",
     ),
-    scenarios: [
-      {}, // 1: kafe
-      { // 2: sütlü içecek / hazır bebek maması
-        text: T(
-          "Bir otelin mutfağında, ısıca yalıtılmış bir kazandaki {T0} °C sıcaklıkta {M} g su, buharlı pişirici hortumuyla ısıtılıyor. Suya 100 °C sıcaklıkta {mb} g su buharı veriliyor ve buharın tamamı suyun içinde yoğuşuyor. Isıl denge sağlandığında kazandaki suyun sıcaklığı kaç °C olur? (c<sub>su</sub> = 1 cal/g·°C, suyun buharlaşma (yoğuşma) ısısı L<sub>b</sub> = 540 cal/g; kazanın aldığı ısı ve dışarıya ısı kaybı önemsizdir.)",
-          "In a hotel kitchen, {M} g of water at {T0} °C in a thermally insulated cauldron is heated with the hose of a steam cooker. {mb} g of steam at 100 °C is fed into the water and all of it condenses in the water. What is the temperature of the water in the cauldron at thermal equilibrium, in °C? (c<sub>water</sub> = 1 cal/g·°C, latent heat of vaporisation (condensation) of water L<sub>v</sub> = 540 cal/g; the heat taken by the cauldron and heat loss to the surroundings are negligible.)",
-          "In einer Hotelküche werden {M} g Wasser mit {T0} °C in einem wärmeisolierten Kessel mit dem Schlauch eines Dampfgarers erhitzt. Es werden {mb} g Wasserdampf mit 100 °C eingeleitet, und der gesamte Dampf kondensiert im Wasser. Welche Temperatur in °C hat das Wasser im Kessel im thermischen Gleichgewicht? (c<sub>Wasser</sub> = 1 cal/g·°C, Verdampfungs- (Kondensations-)wärme von Wasser L<sub>v</sub> = 540 cal/g; vom Kessel aufgenommene Wärme und Wärmeverlust sind vernachlässigbar.)"),
-      },
-      { // 3: lokomotif / tren
-        text: T(
-          "Bir müzedeki tarihî buharlı lokomotifin ısıca yalıtılmış su tankında {T0} °C sıcaklıkta {M} g su vardır. Tanka kazandan 100 °C sıcaklıkta {mb} g su buharı veriliyor ve buharın tamamı tankta yoğuşuyor. Isıl denge sağlandığında tanktaki suyun sıcaklığı kaç °C olur? (c<sub>su</sub> = 1 cal/g·°C, suyun buharlaşma (yoğuşma) ısısı L<sub>b</sub> = 540 cal/g; tankın aldığı ısı ve dışarıya ısı kaybı önemsizdir.)",
-          "The thermally insulated water tank of a historic steam locomotive in a museum holds {M} g of water at {T0} °C. {mb} g of steam at 100 °C from the boiler is fed into the tank and all of it condenses there. What is the temperature of the water in the tank at thermal equilibrium, in °C? (c<sub>water</sub> = 1 cal/g·°C, latent heat of vaporisation (condensation) of water L<sub>v</sub> = 540 cal/g; the heat taken by the tank and heat loss to the surroundings are negligible.)",
-          "Im wärmeisolierten Wassertank einer historischen Dampflokomotive in einem Museum befinden sich {M} g Wasser mit {T0} °C. Aus dem Kessel werden {mb} g Wasserdampf mit 100 °C in den Tank geleitet, und der gesamte Dampf kondensiert dort. Welche Temperatur in °C hat das Wasser im Tank im thermischen Gleichgewicht? (c<sub>Wasser</sub> = 1 cal/g·°C, Verdampfungs- (Kondensations-)wärme von Wasser L<sub>v</sub> = 540 cal/g; vom Tank aufgenommene Wärme und Wärmeverlust sind vernachlässigbar.)"),
-      },
-      { // 4: laboratuvar kalorimetre
-        text: T(
-          "Bir fizik laboratuvarında ısıca yalıtılmış bir kalorimetre kabındaki {T0} °C sıcaklıkta {M} g suya, bir kaynatma balonundan 100 °C sıcaklıkta {mb} g su buharı gönderiliyor ve buharın tamamı kalorimetrede yoğuşuyor. Isıl denge sağlandığında kalorimetredeki suyun sıcaklığı kaç °C olur? (c<sub>su</sub> = 1 cal/g·°C, suyun buharlaşma (yoğuşma) ısısı L<sub>b</sub> = 540 cal/g; kalorimetrenin aldığı ısı ve dışarıya ısı kaybı önemsizdir.)",
-          "In a physics lab, {mb} g of steam at 100 °C from a boiling flask is sent into {M} g of water at {T0} °C in a thermally insulated calorimeter, and all of the steam condenses there. What is the temperature of the water in the calorimeter at thermal equilibrium, in °C? (c<sub>water</sub> = 1 cal/g·°C, latent heat of vaporisation (condensation) of water L<sub>v</sub> = 540 cal/g; the heat taken by the calorimeter and heat loss to the surroundings are negligible.)",
-          "In einem Physiklabor werden aus einem Siedekolben {mb} g Wasserdampf mit 100 °C in {M} g Wasser mit {T0} °C in einem wärmeisolierten Kalorimeter geleitet, und der gesamte Dampf kondensiert dort. Welche Temperatur in °C hat das Wasser im Kalorimeter im thermischen Gleichgewicht? (c<sub>Wasser</sub> = 1 cal/g·°C, Verdampfungs- (Kondensations-)wärme von Wasser L<sub>v</sub> = 540 cal/g; vom Kalorimeter aufgenommene Wärme und Wärmeverlust sind vernachlässigbar.)"),
-      },
-      { // 5: çamaşırhane / buharlı ütü
-        text: T(
-          "Bir çamaşırhanede ısıca yalıtılmış bir leğende {T0} °C sıcaklıkta {M} g su vardır. Buharlı ütü makinesinden leğene 100 °C sıcaklıkta {mb} g su buharı veriliyor ve buharın tamamı suda yoğuşuyor. Isıl denge sağlandığında leğendeki suyun sıcaklığı kaç °C olur? (c<sub>su</sub> = 1 cal/g·°C, suyun buharlaşma (yoğuşma) ısısı L<sub>b</sub> = 540 cal/g; leğenin aldığı ısı ve dışarıya ısı kaybı önemsizdir.)",
-          "In a laundry, an insulated basin holds {M} g of water at {T0} °C. {mb} g of steam at 100 °C from a steam iron machine is fed into the basin and all of it condenses in the water. What is the temperature of the water in the basin at thermal equilibrium, in °C? (c<sub>water</sub> = 1 cal/g·°C, latent heat of vaporisation (condensation) of water L<sub>v</sub> = 540 cal/g; the heat taken by the basin and heat loss to the surroundings are negligible.)",
-          "In einer Wäscherei befinden sich in einem isolierten Becken {M} g Wasser mit {T0} °C. Aus einer Dampfbügelmaschine werden {mb} g Wasserdampf mit 100 °C in das Becken geleitet, und der gesamte Dampf kondensiert im Wasser. Welche Temperatur in °C hat das Wasser im Becken im thermischen Gleichgewicht? (c<sub>Wasser</sub> = 1 cal/g·°C, Verdampfungs- (Kondensations-)wärme von Wasser L<sub>v</sub> = 540 cal/g; vom Becken aufgenommene Wärme und Wärmeverlust sind vernachlässigbar.)"),
-      },
-    ],
+    scenarios: (() => {
+      const D = {
+        tr: "(c<sub>su</sub> = 1 cal/g·°C, suyun buharlaşma (yoğuşma) ısısı L<sub>b</sub> = 540 cal/g; kabın aldığı ısı ve dışarıya ısı kaybı önemsizdir.)",
+        en: "(c<sub>water</sub> = 1 cal/g·°C, latent heat of vaporisation (condensation) of water L<sub>v</sub> = 540 cal/g; the heat taken by the container and heat losses are negligible.)",
+        de: "(c<sub>Wasser</sub> = 1 cal/g·°C, Verdampfungs- (Kondensations-)wärme von Wasser L<sub>v</sub> = 540 cal/g; die vom Gefäß aufgenommene Wärme und Wärmeverluste sind vernachlässigbar.)",
+      };
+      const W = ["M * (100 - T0) > mb * 540", "Td == round(Td)", "Td <= 90", "d4 < 100"];
+      return [
+        {}, // 1: kafe, buhar çubuğu
+        { // 2: laboratuvar, kaynama balonu + kalorimetre
+          text: {
+            tr: `Bir fizik laboratuvarında, kaynayan su dolu bir balondan çıkan 100 °C'deki {mb} g buhar, bir hortumla yalıtılmış kalorimetre kabındaki {T0} °C sıcaklıkta {M} g suya yönlendiriliyor ve buharın tamamı suda yoğuşuyor. Isıl denge sağlandığında kaptaki suyun sıcaklığı kaç °C olur? ${D.tr}`,
+            en: `In a physics lab, {mb} g of steam at 100 °C from a flask of boiling water is led through a hose into {M} g of water at {T0} °C in an insulated calorimeter, and all of the steam condenses in the water. What is the temperature of the water in the vessel at thermal equilibrium, in °C? ${D.en}`,
+            de: `In einem Physiklabor werden {mb} g Dampf von 100 °C aus einem Kolben mit siedendem Wasser über einen Schlauch in {M} g Wasser von {T0} °C in einem isolierten Kalorimeter geleitet, und der gesamte Dampf kondensiert im Wasser. Welche Temperatur in °C hat das Wasser im Gefäß im thermischen Gleichgewicht? ${D.de}`,
+          },
+        },
+        { // 3: süt ısıtma, buhar kütlesi sorulur (model değişir)
+          answer: "mb", decimals: 0, unit: "g",
+          where: [...W, ...distinct(["mb", "M * (Td - T0) / 540", "M * (Td - T0) / 640", "M * (Td - T0) / (100 - Td)", "M * (Td - T0) / (540 + Td)"], 0)],
+          distractors: ["M * (Td - T0) / 540", "M * (Td - T0) / 640", "M * (Td - T0) / (100 - Td)", "M * (Td - T0) / (540 + Td)"],
+          text: {
+            tr: `Bir kafede, ısıca yalıtılmış bir sürahide {T0} °C sıcaklıkta {M} g süt bulunuyor (sütün öz ısısı suyunkine eşit alınacak). Makinenin 100 °C'deki buharı sütün içinde yoğuşturularak süt {Td} °C'ye getiriliyor. Sütün içine kaç g buhar gönderilmiştir? ${D.tr}`,
+            en: `In a café, an insulated jug holds {M} g of milk at {T0} °C (take the specific heat of milk equal to that of water). Steam at 100 °C from the machine is condensed in the milk until the milk reaches {Td} °C. How many g of steam were sent into the milk? ${D.en}`,
+            de: `In einem Café enthält eine isolierte Kanne {M} g Milch mit {T0} °C (die spezifische Wärmekapazität von Milch gleich der von Wasser setzen). Dampf von 100 °C aus der Maschine wird in der Milch kondensiert, bis die Milch {Td} °C erreicht. Wie viel Gramm Dampf wurden in die Milch geleitet? ${D.de}`,
+          },
+          steps: {
+            tr: ["Buhar yoğuşurken m<sub>b</sub>·540 cal verir; oluşan su 100 °C'den {Td} °C'ye soğurken m<sub>b</sub>·1·(100 − {Td}) cal daha verir: toplam m<sub>b</sub>·(540 + {=100-Td}) = m<sub>b</sub>·{=640-Td}.", "Süt {T0} °C'den {Td} °C'ye ısınırken {M}·1·{=Td-T0} = {=M*(Td-T0)} cal alır.", "m<sub>b</sub> = {=M*(Td-T0)} / {=640-Td} = {mb} g. (Sık hata: yalnız 540'ı ya da 640'ı kullanmak, yoğuşan suyun soğumasını unutmak.)"],
+            en: ["While condensing, the steam gives m<sub>s</sub>·540 cal; the resulting water cooling from 100 °C to {Td} °C gives m<sub>s</sub>·1·(100 − {Td}) more: in total m<sub>s</sub>·(540 + {=100-Td}) = m<sub>s</sub>·{=640-Td}.", "The milk warming from {T0} °C to {Td} °C takes {M}·1·{=Td-T0} = {=M*(Td-T0)} cal.", "m<sub>s</sub> = {=M*(Td-T0)} / {=640-Td} = {mb} g. (Common mistake: using only 540 or 640, forgetting the cooling of the condensed water.)"],
+            de: ["Beim Kondensieren gibt der Dampf m<sub>D</sub>·540 cal ab; das entstehende Wasser gibt beim Abkühlen von 100 °C auf {Td} °C noch m<sub>D</sub>·1·(100 − {Td}) ab: insgesamt m<sub>D</sub>·(540 + {=100-Td}) = m<sub>D</sub>·{=640-Td}.", "Die Milch nimmt beim Erwärmen von {T0} °C auf {Td} °C {M}·1·{=Td-T0} = {=M*(Td-T0)} cal auf.", "m<sub>D</sub> = {=M*(Td-T0)} / {=640-Td} = {mb} g. (Häufiger Fehler: nur 540 oder 640 verwenden, das Abkühlen des kondensierten Wassers vergessen.)"],
+          },
+        },
+        { // 4: ders modeli, küçük tank
+          text: {
+            tr: `Bir mühendislik öğrencisi, ısıca yalıtılmış küçük bir model tankta {T0} °C sıcaklıkta {M} g su bulunduruyor. Tanka bir buhar kazanından 100 °C'de {mb} g buhar enjekte ediliyor ve buharın tamamı yoğuşuyor. Tanktaki suyun son sıcaklığı kaç °C olur? ${D.tr}`,
+            en: `An engineering student keeps {M} g of water at {T0} °C in a small insulated model tank. {mb} g of steam at 100 °C from a boiler is injected into the tank, and all of the steam condenses. What is the final temperature of the water in the tank, in °C? ${D.en}`,
+            de: `Eine Ingenieurstudentin hat in einem kleinen isolierten Modelltank {M} g Wasser mit {T0} °C. Aus einem Dampfkessel werden {mb} g Dampf von 100 °C in den Tank eingespritzt, und der gesamte Dampf kondensiert. Welche Endtemperatur in °C hat das Wasser im Tank? ${D.de}`,
+          },
+        },
+        { // 5: suyun kütlesi sorulur (model değişir)
+          answer: "M", decimals: 0, unit: "g",
+          where: [...W, ...distinct(["M", "mb * 540 / (Td - T0)", "mb * 640 / (Td - T0)", "mb * (640 - Td) / (Td - T0) + mb", "mb * (100 - Td) / (Td - T0)"], 0)],
+          distractors: ["mb * 540 / (Td - T0)", "mb * 640 / (Td - T0)", "mb * (640 - Td) / (Td - T0) + mb", "mb * (100 - Td) / (Td - T0)"],
+          text: {
+            tr: `Isıca yalıtılmış bir kapta {T0} °C sıcaklıkta bir miktar su vardır. Suya 100 °C'de {mb} g su buharı gönderiliyor; buharın tamamı yoğuşuyor ve ısıl denge {Td} °C'de kuruluyor. Kaptaki ilk su kaç g'dır? ${D.tr}`,
+            en: `An insulated container holds some water at {T0} °C. {mb} g of steam at 100 °C is sent into it; all of the steam condenses and thermal equilibrium is reached at {Td} °C. How many g of water were in the container at first? ${D.en}`,
+            de: `Ein isoliertes Gefäß enthält etwas Wasser von {T0} °C. Es werden {mb} g Dampf von 100 °C hineingeleitet; der gesamte Dampf kondensiert, und das thermische Gleichgewicht stellt sich bei {Td} °C ein. Wie viel Gramm Wasser waren zu Beginn im Gefäß? ${D.de}`,
+          },
+          steps: {
+            tr: ["Buharın verdiği ısı: yoğuşma {mb}·540 = {=mb*540} cal, oluşan suyun {Td} °C'ye soğuması {mb}·1·{=100-Td} = {=mb*(100-Td)} cal; toplam {=mb*(640-Td)} cal.", "Soğuk su {T0} °C'den {Td} °C'ye ısınırken M·1·{=Td-T0} cal alır.", "M = {=mb*(640-Td)} / {=Td-T0} = {M} g. (Sık hata: yoğuşan suyun soğumasını unutmak.)"],
+            en: ["Heat given by the steam: condensation {mb}·540 = {=mb*540} cal, the resulting water cooling to {Td} °C {mb}·1·{=100-Td} = {=mb*(100-Td)} cal; in total {=mb*(640-Td)} cal.", "The cold water warming from {T0} °C to {Td} °C takes M·1·{=Td-T0} cal.", "M = {=mb*(640-Td)} / {=Td-T0} = {M} g. (Common mistake: forgetting the cooling of the condensed water.)"],
+            de: ["Vom Dampf abgegebene Wärme: Kondensation {mb}·540 = {=mb*540} cal, Abkühlen des entstandenen Wassers auf {Td} °C {mb}·1·{=100-Td} = {=mb*(100-Td)} cal; insgesamt {=mb*(640-Td)} cal.", "Das kalte Wasser nimmt beim Erwärmen von {T0} °C auf {Td} °C M·1·{=Td-T0} cal auf.", "M = {=mb*(640-Td)} / {=Td-T0} = {M} g. (Häufiger Fehler: das Abkühlen des kondensierten Wassers vergessen.)"],
+          },
+        },
+      ];
+    })(),
   });
 
   // ---------- 2) Isıl denge grafiğinden öz ısı oranı (grafikli) ----------
