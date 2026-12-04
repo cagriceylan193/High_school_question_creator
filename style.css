@@ -1363,6 +1363,13 @@ button, a.button, label.button.file { min-height: 44px; }
 .site-header-inner { position: relative; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand nav view"; }
 .brand { position: relative; flex: none; }
 .beta-tag { position: absolute; left: -8px; bottom: -6px; margin: 0; align-self: auto; font-size: 9px; padding: 1px 4px 0; background: var(--bg); }
+/* Telefonda rozet logonun üstüne binmesin: site adının altında, okunur boyutta */
+@media (max-width: 640px) {
+  .brand { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; row-gap: 0; }
+  .brand-logo { grid-row: 1 / span 2; }
+  .brand-name { grid-column: 2; }
+  .beta-tag { position: static; grid-column: 2; justify-self: start; font-size: 11px; line-height: 1; padding: 1px 5px 0; margin-top: 1px; transform: rotate(-3deg); }
+}
 .menu-opt { display: contents; }
 .menu-toggle { display: none; grid-area: menu; }
 .view-opt { grid-area: view; position: relative; display: flex; justify-self: end; }
