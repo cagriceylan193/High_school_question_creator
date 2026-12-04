@@ -293,7 +293,14 @@ const SOLVERS = {
     return s.hS / s.hY;
   },
   "fiz-kaldirma-dinamometre": (s) => s.G1 / (s.G1 - s.G2),
-  "fiz-isi-q": (s) => s.m * 1 * (s.T2 - s.T1),
+  "fiz-isi-q": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return s.m * 0.2 * (s.T2 - s.T1);          // alüminyum c = 0,2
+    if (k === 3) return (s.P * s.t) / (s.m * 4200);          // Q = P t = m c ΔT
+    if (k === 4) return s.m * 80;                            // erime ısısı
+    if (k === 5) return s.m * 540;                           // buharlaşma ısısı
+    return s.m * 1 * (s.T2 - s.T1);
+  },
   "fiz-isi-karisim": (s) => (s.m1 * s.T1 + s.m2 * s.T2) / (s.m1 + s.m2),
   "fiz9-isi-buz-erime": (s) => s.m * 80 + s.m * 1 * (s.T2 - 0),
   // --- elektrik, dalga, optik ---
@@ -711,7 +718,13 @@ const SOLVERS = {
   // --- ısı ve sıcaklık, hesaplamalı (fizik-isi-abc.js) ---
   "fiz9-isi-buz-su-denge": (s) => {
     // enerji defteri: denge sıcaklığını ısı bilançosunun kökü olarak ikiye bölmeyle bul
-    const L = 80, cb = 0.5, cs = 1;
+    const L = 80, cb = 0.5, cs = 1, k = s.kurgu || 1;
+    const solve = (net, hi) => { let lo = 0; for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; (net(mid) > 0) ? (lo = mid) : (hi = mid); } return (lo + hi) / 2; };
+    const ice = (T) => s.mb * cb * (0 - s.Tb) + s.mb * L + s.mb * cs * T;           // buz → su, T'ye
+    if (k === 2) return solve((T) => (s.ms + 0.2 * s.mk) * (s.Ts - T) - ice(T), s.Ts);
+    if (k === 3) return solve((T) => 0.1 * s.mc * (s.Tc - T) - ice(T), s.Tc);
+    if (k === 4) return solve((T) => s.mv * 540 + s.mv * (100 - T) - ice(T), 100);
+    if (k === 5) return solve((T) => s.m1 * (s.T1 - T) + s.m2 * (s.T2 - T) - ice(T), s.T1);
     const net = (T) => s.ms * cs * (s.Ts - T) - (s.mb * cb * (0 - s.Tb) + s.mb * L + s.mb * cs * T);
     let lo = 0, hi = s.Ts;
     for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (net(mid) > 0) lo = mid; else hi = mid; }

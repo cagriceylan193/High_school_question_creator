@@ -846,17 +846,65 @@
     },
     scenarios: [
       {}, // 1: su ısıtma
-      { // 2: çaydanlık
-        text: { tr: "Bir çaydanlıktaki {m} g musluk suyu {T1} °C'den {T2} °C'ye ısıtılıyor. Suyun aldığı ısı kaç kalori olur? (c<sub>su</sub> = 1 cal/g·°C)", en: "{m} g of tap water in a kettle is heated from {T1} °C to {T2} °C. How many calories of heat does the water absorb? (c<sub>water</sub> = 1 cal/g·°C)", de: "{m} g Leitungswasser in einem Wasserkocher werden von {T1} °C auf {T2} °C erwärmt. Wie viele Kalorien Wärme nimmt das Wasser auf? (c<sub>Wasser</sub> = 1 cal/g·°C)" },
+      { // 2: alüminyum tencere (özısı farklı)
+        answer: "m * 0.2 * (T2 - T1)", unit: "cal",
+        distractors: ["m * (T2 - T1)", "m * 0.2 * T2", "m * 0.2 * (T2 + T1)", "m * 0.2 * (T2 - T1) / 2"],
+        text: {
+          tr: "Kütlesi {m} g olan boş bir alüminyum tencere, soğuk bir mutfakta {T1} °C'dedir. Ocakta sıcaklığı {T2} °C'ye çıkarılıyor. Tencerenin aldığı ısı kaç kalori olur? (c<sub>Al</sub> = 0,2 cal/g·°C)",
+          en: "An empty aluminium pot of mass {m} g stands in a cold kitchen at {T1} °C. On the stove its temperature is raised to {T2} °C. How many calories of heat does the pot absorb? (c<sub>Al</sub> = 0.2 cal/g·°C)",
+          de: "Ein leerer Aluminiumtopf der Masse {m} g steht in einer kalten Küche bei {T1} °C. Auf dem Herd wird seine Temperatur auf {T2} °C erhöht. Wie viele Kalorien Wärme nimmt der Topf auf? (c<sub>Al</sub> = 0,2 cal/g·°C)",
+        },
+        steps: {
+          tr: ["Isı miktarı: Q = m · c · ΔT; burada c yalnızca alüminyum için 0,2 cal/g·°C'dir (suyunki değil).", "ΔT = {T2} − {T1} = {=T2-T1} °C.", "Q = {m} · 0,2 · {=T2-T1} = {=m*0.2*(T2-T1)} cal. (Sık hata: c yerine 1 yazmak.)"],
+          en: ["Heat: Q = m · c · ΔT; here c is that of aluminium only, 0.2 cal/g·°C (not that of water).", "ΔT = {T2} − {T1} = {=T2-T1} °C.", "Q = {m} · 0.2 · {=T2-T1} = {=m*0.2*(T2-T1)} cal. (Common mistake: writing 1 for c.)"],
+          de: ["Wärmemenge: Q = m · c · ΔT; hier ist c nur das von Aluminium, 0,2 cal/g·°C (nicht das von Wasser).", "ΔT = {T2} − {T1} = {=T2-T1} °C.", "Q = {m} · 0,2 · {=T2-T1} = {=m*0.2*(T2-T1)} cal. (Häufiger Fehler: 1 für c einsetzen.)"],
+        },
       },
-      { // 3: radyatör
-        text: { tr: "Bir kalorifer radyatöründe dolaşan {m} g su, radyatörde {T2} °C'den {T1} °C'ye soğuyor. Su ortama kaç kalori ısı vermiştir? (c<sub>su</sub> = 1 cal/g·°C)", en: "{m} g of water circulating in a radiator cools from {T2} °C to {T1} °C. How many calories of heat has the water given to the room? (c<sub>water</sub> = 1 cal/g·°C)", de: "{m} g Wasser, die in einem Heizkörper zirkulieren, kühlen von {T2} °C auf {T1} °C ab. Wie viele Kalorien Wärme hat das Wasser an den Raum abgegeben? (c<sub>Wasser</sub> = 1 cal/g·°C)" },
+      { // 3: elektrikli ısıtıcı, güç × süre → sıcaklık artışı
+        vars: { P: { values: [500, 1000, 1500, 2000] }, t: { values: [60, 120, 180, 210, 300, 420] }, m: { values: [0.5, 1, 2] } },
+        where: ["round(P * t / (m * 4200) * 10) == P * t / (m * 4200) * 10", "P * t / (m * 4200) >= 5", "P * t / (m * 4200) <= 80", "round(P * t / (m * 4200) * 10) != round(P * t / m * 10)"],
+        answer: "P * t / (m * 4200)", unit: "°C", decimals: 1,
+        distractors: ["P * t / 4200", "P * t * m / 4200", "P * t / (m * 4200) * 2", "P * t / (2 * m * 4200)"],
+        text: {
+          tr: "Gücü {P} W olan bir daldırma ısıtıcı, {m} kg su dolu bir kovada {t} saniye çalıştırılıyor. Isıtıcının harcadığı enerjinin tamamı suya aktarıldığına göre suyun sıcaklığı kaç °C artar? (c<sub>su</sub> = 4200 J/kg·°C)",
+          en: "An immersion heater of power {P} W runs for {t} seconds in a bucket containing {m} kg of water. If all of the energy the heater uses goes into the water, by how many °C does the water temperature rise? (c<sub>water</sub> = 4200 J/kg·°C)",
+          de: "Ein Tauchsieder der Leistung {P} W läuft {t} Sekunden in einem Eimer mit {m} kg Wasser. Wird die gesamte vom Tauchsieder aufgenommene Energie an das Wasser übertragen, um wie viel °C steigt dann die Wassertemperatur? (c<sub>Wasser</sub> = 4200 J/kg·°C)",
+        },
+        steps: {
+          tr: ["Isıtıcının suya verdiği enerji: Q = P · t = {P} · {t} = {=P*t} J.", "Isı miktarı Q = m · c · ΔT → ΔT = Q / (m · c).", "ΔT = {=P*t} / ({m} · 4200) = {=P*t/(m*4200):1} °C. (Sık hatalar: kütleyi bölmeyi unutmak; c değerini atlamak.)"],
+          en: ["The energy delivered by the heater: Q = P · t = {P} · {t} = {=P*t} J.", "Heat Q = m · c · ΔT → ΔT = Q / (m · c).", "ΔT = {=P*t} / ({m} · 4200) = {=P*t/(m*4200):1} °C. (Common mistakes: forgetting to divide by the mass; leaving out c.)"],
+          de: ["Die vom Tauchsieder gelieferte Energie: Q = P · t = {P} · {t} = {=P*t} J.", "Wärme Q = m · c · ΔT → ΔT = Q / (m · c).", "ΔT = {=P*t} / ({m} · 4200) = {=P*t/(m*4200):1} °C. (Häufige Fehler: das Teilen durch die Masse vergessen; c auslassen.)"],
+        },
       },
-      { // 4: güneş kolektörü
-        text: { tr: "Bir güneş enerjili su ısıtıcısının kolektöründeki {m} g su, gün boyunca {T1} °C'den {T2} °C'ye ısınıyor. Suyun güneşten aldığı ısı kaç kalori olur? (c<sub>su</sub> = 1 cal/g·°C)", en: "{m} g of water in the collector of a solar water heater warms from {T1} °C to {T2} °C during the day. How many calories of heat does the water absorb from the sun? (c<sub>water</sub> = 1 cal/g·°C)", de: "{m} g Wasser im Kollektor einer Solaranlage erwärmen sich im Lauf des Tages von {T1} °C auf {T2} °C. Wie viele Kalorien Wärme nimmt das Wasser von der Sonne auf? (c<sub>Wasser</sub> = 1 cal/g·°C)" },
+      { // 4: buzun erimesi, hâl değişimi (sıcaklık değişmez)
+        vars: { m: { min: 50, max: 500, step: 50 } },
+        answer: "m * 80", unit: "cal",
+        distractors: ["m * 0.5 * 80", "m * 40", "m * 160", "m * 540"],
+        text: {
+          tr: "Bir soğutma çantasında 0 °C'de bulunan {m} g buz, tamamen aynı sıcaklıkta suya dönüşene kadar eriyor. Buzun erirken aldığı ısı kaç kalori olur? (Buzun erime ısısı L<sub>e</sub> = 80 cal/g)",
+          en: "In a cool bag, {m} g of ice at 0 °C melts completely into water at the same temperature. How many calories of heat does the ice absorb while melting? (Latent heat of fusion of ice L<sub>f</sub> = 80 cal/g)",
+          de: "In einer Kühltasche schmilzt {m} g Eis von 0 °C vollständig zu Wasser derselben Temperatur. Wie viele Kalorien Wärme nimmt das Eis beim Schmelzen auf? (Schmelzwärme von Eis L<sub>s</sub> = 80 cal/g)",
+        },
+        steps: {
+          tr: ["Erime sırasında sıcaklık 0 °C'de sabit kalır; bu yüzden Q = m · c · ΔT değil, hâl değişimi ısısı kullanılır: Q = m · L<sub>e</sub>.", "Q = {m} · 80 = {=m*80} cal. (Sık hata: sıcaklık değişimi varmış gibi c ile çarpmak.)"],
+          en: ["During melting the temperature stays at 0 °C, so we use the latent heat, not Q = m · c · ΔT: Q = m · L<sub>f</sub>.", "Q = {m} · 80 = {=m*80} cal. (Common mistake: multiplying by c as if the temperature changed.)"],
+          de: ["Beim Schmelzen bleibt die Temperatur bei 0 °C; deshalb gilt nicht Q = m · c · ΔT, sondern die Umwandlungswärme: Q = m · L<sub>s</sub>.", "Q = {m} · 80 = {=m*80} cal. (Häufiger Fehler: mit c multiplizieren, als ändere sich die Temperatur.)"],
+        },
       },
-      { // 5: bardak çay / laboratuvar beheri
-        text: { tr: "Bir öğrenci, laboratuvarda beherdeki {m} g suyu bir ısıtıcı ile {T1} °C'den {T2} °C'ye getiriyor. Suya verilen ısı kaç kalori olur? (c<sub>su</sub> = 1 cal/g·°C; behere ısı geçişi önemsizdir.)", en: "A student heats {m} g of water in a beaker in the lab from {T1} °C to {T2} °C with a heater. How many calories of heat are given to the water? (c<sub>water</sub> = 1 cal/g·°C; heat taken by the beaker is negligible.)", de: "Ein Schüler erwärmt im Labor {m} g Wasser in einem Becherglas mit einem Heizgerät von {T1} °C auf {T2} °C. Wie viele Kalorien Wärme werden dem Wasser zugeführt? (c<sub>Wasser</sub> = 1 cal/g·°C; die vom Becherglas aufgenommene Wärme ist vernachlässigbar.)" },
+      { // 5: kaynayan suyun buharlaşması
+        vars: { m: { min: 50, max: 500, step: 50 } },
+        answer: "m * 540", unit: "cal",
+        distractors: ["m * 80", "m * 100", "m * 640", "m * 270"],
+        text: {
+          tr: "Bir ütü, 100 °C'de kaynayan {m} g suyu aynı sıcaklıkta tamamen buhara dönüştürüyor. Suyun buharlaşırken aldığı ısı kaç kalori olur? (Suyun buharlaşma ısısı L<sub>b</sub> = 540 cal/g)",
+          en: "A steam iron turns {m} g of boiling water at 100 °C completely into steam at the same temperature. How many calories of heat does the water absorb while evaporating? (Latent heat of vaporization of water L<sub>v</sub> = 540 cal/g)",
+          de: "Ein Dampfbügeleisen verwandelt {m} g kochendes Wasser von 100 °C vollständig in Dampf derselben Temperatur. Wie viele Kalorien Wärme nimmt das Wasser beim Verdampfen auf? (Verdampfungswärme von Wasser L<sub>v</sub> = 540 cal/g)",
+        },
+        steps: {
+          tr: ["Kaynama ve buharlaşma sırasında sıcaklık 100 °C'de sabittir; hâl değişimi ısısı kullanılır: Q = m · L<sub>b</sub>.", "Q = {m} · 540 = {=m*540} cal. (Sık hata: suyu 100 °C'ye ısıtma ısısını da eklemek ya da erime ısısı 80'i kullanmak.)"],
+          en: ["During boiling and evaporation the temperature stays at 100 °C; the latent heat is used: Q = m · L<sub>v</sub>.", "Q = {m} · 540 = {=m*540} cal. (Common mistake: adding the heat for warming to 100 °C or using the latent heat of fusion, 80.)"],
+          de: ["Beim Sieden und Verdampfen bleibt die Temperatur bei 100 °C; es gilt die Umwandlungswärme: Q = m · L<sub>v</sub>.", "Q = {m} · 540 = {=m*540} cal. (Häufiger Fehler: die Wärme zum Erwärmen auf 100 °C addieren oder die Schmelzwärme 80 verwenden.)"],
+        },
       },
     ],
   });
