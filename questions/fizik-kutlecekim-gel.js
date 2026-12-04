@@ -167,6 +167,24 @@
 
   // ---------- 3) İki uydu: sürat, Kepler'in 3. yasası ve çekim kuvveti (yargı, yanılgılı) ----------
   // v = √(GM/r) → içteki hızlı ; T² ∝ r³ → T_dış / T_iç = n^1,5 ; F = GMm/r² → kütle de önemli.
+  const ikiVars = (mBv, mSv) => ({
+    u: { values: [0, 1] }, a: { values: [1.5, 2, 3, 4] }, n: { values: [4, 4, 4, 9] },
+    rK: "if(u, a * n, a)", rL: "if(u, a, a * n)",
+    bK: { values: [0, 1] }, mB: { values: mBv }, mS: { values: mSv },
+    mK: "if(bK, mB, mS)", mL: "if(bK, mS, mB)",
+    FK: "mK / (rK * rK)", FL: "mL / (rL * rL)",
+    s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+  });
+  const ikiFig = (ad, pl) => (v, f) => {
+    const s = f.svg(340, 230), cx = 170, cy = 118, px = (r) => 18 + 74 * Math.log(r) / Math.log(24);
+    const rK = px(v.rK), rL = px(v.rL), c = Math.SQRT1_2;
+    s.add(f.yorunge(cx, cy, rK), f.yorunge(cx, cy, rL), f.gezegen(cx, cy, 12, "", {}),
+      f.text(cx, cy + 22, f.t(pl), { cls: "mut", halo: true }),
+      f.uydu(cx + rK * c, cy - rK * c, "K", { ac: -45 }), f.uydu(cx - rL * c, cy + rL * c, "L", { ac: -45, yon: 1 }),
+      f.text(cx, 14, f.t(ad), { cls: "mut", halo: true }),
+      f.text(cx, 216, "r(K) = " + f.$("rK") + "R,   r(L) = " + f.$("rL") + "R", { cls: "mut", halo: true }));
+    return s;
+  };
   add({
     id: "fiz12-kutle-cekim-iki-uydu-yargi", level: 3,
     vars: {
@@ -202,10 +220,44 @@
       "Satellites K and L move in circular orbits around a planet. Satellite K has a mass of {mK} kg and an orbital radius of {rK}·R; satellite L has a mass of {mL} kg and an orbital radius of {rL}·R (R: radius of the planet). Only the planet's gravity acts on the satellites. Therefore,",
       "Die Satelliten K und L umkreisen einen Planeten auf Kreisbahnen. K hat die Masse {mK} kg und den Bahnradius {rK}·R, L hat die Masse {mL} kg und den Bahnradius {rL}·R (R: Radius des Planeten). Auf die Satelliten wirkt nur die Gravitation des Planeten. Damit gilt:",
     ),
+    scenarios: [
+      {},
+      { // 2: Mars çevresinde yörünge aracı + küp uydu
+        figure: ikiFig({ tr: "Mars çevresinde iki uydu", en: "Two satellites around Mars", de: "Zwei Satelliten um den Mars" }, { tr: "Mars", en: "Mars", de: "Mars" }),
+        vars: ikiVars([1500, 2000, 2400, 3000], [20, 30, 40, 60]),
+        text: T("Mars'ın çevresinde, kütlesi {mK} kg olan K yörünge aracı yarıçapı {rK}·R'lik, kütlesi {mL} kg olan L uydusu ise yarıçapı {rL}·R'lik dairesel yörüngelerde dolanıyor (R: Mars'ın yarıçapı). Uydulara yalnız Mars'ın çekim kuvveti etki ettiğine göre,",
+          "Around Mars, orbiter K of mass {mK} kg moves on a circular orbit of radius {rK}·R and satellite L of mass {mL} kg on a circular orbit of radius {rL}·R (R: radius of Mars). Only Mars's gravity acts on them. Therefore,",
+          "Um den Mars bewegt sich der Orbiter K (Masse {mK} kg) auf einer Kreisbahn mit dem Radius {rK}·R und der Satellit L (Masse {mL} kg) auf einer Kreisbahn mit dem Radius {rL}·R (R: Radius des Mars). Auf beide wirkt nur die Gravitation des Mars. Damit gilt:"),
+      },
+      { // 3: Dünya çevresinde uzay istasyonu + kargo kapsülü
+        figure: ikiFig({ tr: "Dünya çevresinde istasyon ve kapsül", en: "Station and capsule around Earth", de: "Station und Kapsel um die Erde" }, { tr: "Dünya", en: "Earth", de: "Erde" }),
+        vars: ikiVars([120000, 200000, 420000], [6000, 8000, 12000]),
+        text: T("Dünya çevresinde K ve L adlı iki cisim dairesel yörüngelerde dolanıyor: K'nin kütlesi {mK} kg, yörünge yarıçapı {rK}·R; L'nin kütlesi {mL} kg, yörünge yarıçapı {rL}·R'dir (R: Dünya'nın yarıçapı). Cisimlerden biri uzay istasyonu, öbürü ona yaklaşmakta olan kargo kapsülüdür. Yalnız Dünya'nın çekim kuvveti etki ettiğine göre,",
+          "Two objects, K and L, orbit the Earth on circular orbits: K has a mass of {mK} kg and an orbital radius of {rK}·R; L has a mass of {mL} kg and an orbital radius of {rL}·R (R: radius of the Earth). One is a space station, the other a cargo capsule approaching it. Only the Earth's gravity acts on them. Therefore,",
+          "Zwei Körper, K und L, umkreisen die Erde auf Kreisbahnen: K hat die Masse {mK} kg und den Bahnradius {rK}·R, L hat die Masse {mL} kg und den Bahnradius {rL}·R (R: Erdradius). Einer ist eine Raumstation, der andere eine sich nähernde Frachtkapsel. Es wirkt nur die Gravitation der Erde. Damit gilt:"),
+      },
+      { // 4: Satürn çevresinde sonda + iniş modülü
+        figure: ikiFig({ tr: "Satürn çevresinde iki cisim", en: "Two bodies around Saturn", de: "Zwei Körper um den Saturn" }, { tr: "Satürn", en: "Saturn", de: "Saturn" }),
+        vars: ikiVars([2500, 3000, 4000, 5000], [300, 320, 350, 400]),
+        text: T("Satürn'ün çevresinde kütlesi {mK} kg olan K ve kütlesi {mL} kg olan L cisimleri dairesel yörüngelerde dolanıyor; yörünge yarıçapları sırasıyla {rK}·R ve {rL}·R'dir (R: Satürn'ün yarıçapı). Biri ana sonda, öbürü ondan ayrılmış küçük bir iniş modülüdür. Yalnız Satürn'ün çekim kuvveti etki ettiğine göre,",
+          "Around Saturn, bodies K (mass {mK} kg) and L (mass {mL} kg) move on circular orbits of radii {rK}·R and {rL}·R respectively (R: radius of Saturn). One is the main probe, the other a small landing module released from it. Only Saturn's gravity acts on them. Therefore,",
+          "Um den Saturn bewegen sich die Körper K (Masse {mK} kg) und L (Masse {mL} kg) auf Kreisbahnen mit den Radien {rK}·R bzw. {rL}·R (R: Saturnradius). Einer ist die Hauptsonde, der andere ein kleines, von ihr abgetrenntes Landemodul. Es wirkt nur die Gravitation des Saturn. Damit gilt:"),
+      },
+    ],
   });
 
   // ---------- 4) Aynı robotun farklı gezegenlerdeki ağırlığı (sıralama, yanılgılı) ----------
   // G = m·g, g ∝ M / R².  Yanılgılar: yalnız kütleye bakmak; R'nin karesini almamak.
+  const ucFig = (ad) => (v, f) => {
+    const s = f.svg(340, 200), px = (r) => 10 + 14 * Math.sqrt(r), xs = [60, 170, 280];
+    [["K", "MK", "RK"], ["L", "ML", "RL"], ["M", "MM", "RM"]].forEach(([nm, m, r], i) => {
+      s.add(f.gezegen(xs[i], 80, px(v[r]), nm, {}),
+        f.text(xs[i], 148, f.t({ tr: "kütle ×", en: "mass ×", de: "Masse ×" }) + f.$(m), { cls: "mut", halo: true }),
+        f.text(xs[i], 164, f.t({ tr: "yarıçap ×", en: "radius ×", de: "Radius ×" }) + f.$(r), { cls: "mut", halo: true }));
+    });
+    s.add(f.text(170, 14, f.t(ad), { cls: "mut", halo: true }), f.text(170, 187, f.t({ tr: "(Dünya'ya göre; boyutlar yaklaşık)", en: "(relative to Earth; sizes approximate)", de: "(relativ zur Erde; Größen ungefähr)" }), { cls: "mut", halo: true }));
+    return s;
+  };
   add({
     id: "fiz12-kutle-cekim-robot-agirlik-siralama", level: 2,
     vars: {
@@ -229,10 +281,39 @@
       "An exploration robot is landed in turn on the surfaces of planets K, L and M. Planet K has {MK} times the mass of the Earth and {RK} times its radius. For planet L these ratios are {ML} and {RL}, for planet M they are {MM} and {RM}. How are the robot's weights G<sub>K</sub>, G<sub>L</sub> and G<sub>M</sub> on the surfaces of these planets related? (The planets are uniform spheres; ignore their rotation)",
       "Ein Erkundungsroboter wird nacheinander auf den Planeten K, L und M abgesetzt. K hat das {MK}-Fache der Erdmasse und das {RK}-Fache des Erdradius. Für L lauten diese Verhältnisse {ML} und {RL}, für M {MM} und {RM}. Wie verhalten sich die Gewichtskräfte G<sub>K</sub>, G<sub>L</sub> und G<sub>M</sub> des Roboters auf diesen Planeten zueinander? (Die Planeten sind homogene Kugeln; Rotation vernachlässigbar)",
     ),
+    scenarios: [
+      {},
+      { // 2: gezici (rover), ötegezegenler
+        figure: ucFig({ tr: "Üç ötegezegen", en: "Three exoplanets", de: "Drei Exoplaneten" }),
+        text: T("Bir gezici (rover) sırasıyla K, L ve M ötegezegenlerinin yüzeyine indiriliyor. K gezegeninin kütlesi Dünya'nın kütlesinin {MK} katı, yarıçapı Dünya'nın yarıçapının {RK} katıdır. L gezegeninde bu oranlar {ML} ve {RL}, M gezegeninde ise {MM} ve {RM} olarak veriliyor. Gezicinin bu gezegenlerin yüzeyindeki ağırlıkları G<sub>K</sub>, G<sub>L</sub> ve G<sub>M</sub> arasındaki ilişki nedir? (Gezegenler küre biçimli ve türdeş, dönmeleri önemsiz)",
+          "A rover is landed in turn on the surfaces of exoplanets K, L and M. Planet K has {MK} times the mass of the Earth and {RK} times its radius. For planet L these ratios are {ML} and {RL}, for planet M they are {MM} and {RM}. How are the rover's weights G<sub>K</sub>, G<sub>L</sub> and G<sub>M</sub> on the surfaces of these planets related? (The planets are uniform spheres; ignore their rotation)",
+          "Ein Rover wird nacheinander auf den Exoplaneten K, L und M abgesetzt. K hat das {MK}-Fache der Erdmasse und das {RK}-Fache des Erdradius. Für L lauten diese Verhältnisse {ML} und {RL}, für M {MM} und {RM}. Wie verhalten sich die Gewichtskräfte G<sub>K</sub>, G<sub>L</sub> und G<sub>M</sub> des Rovers auf diesen Planeten zueinander? (Die Planeten sind homogene Kugeln; Rotation vernachlässigbar)"),
+      },
+      { // 3: astronot
+        figure: ucFig({ tr: "Üç gezegen", en: "Three planets", de: "Drei Planeten" }),
+        text: T("Bir astronot, uzay giysisiyle birlikte sırasıyla K, L ve M gezegenlerinin yüzeyinde duruyor. K gezegeninin kütlesi Dünya'nın kütlesinin {MK} katı, yarıçapı Dünya'nın yarıçapının {RK} katıdır. L gezegeninde bu oranlar {ML} ve {RL}, M gezegeninde ise {MM} ve {RM} olarak veriliyor. Astronotun bu gezegenlerin yüzeyindeki ağırlıkları G<sub>K</sub>, G<sub>L</sub> ve G<sub>M</sub> arasındaki ilişki nedir? (Gezegenler küre biçimli ve türdeş, dönmeleri önemsiz)",
+          "An astronaut in a spacesuit stands in turn on the surfaces of planets K, L and M. Planet K has {MK} times the mass of the Earth and {RK} times its radius. For planet L these ratios are {ML} and {RL}, for planet M they are {MM} and {RM}. How are the astronaut's weights G<sub>K</sub>, G<sub>L</sub> and G<sub>M</sub> on the surfaces of these planets related? (The planets are uniform spheres; ignore their rotation)",
+          "Eine Astronautin im Raumanzug steht nacheinander auf der Oberfläche der Planeten K, L und M. K hat das {MK}-Fache der Erdmasse und das {RK}-Fache des Erdradius. Für L lauten diese Verhältnisse {ML} und {RL}, für M {MM} und {RM}. Wie verhalten sich die Gewichtskräfte G<sub>K</sub>, G<sub>L</sub> und G<sub>M</sub> der Astronautin auf diesen Planeten zueinander? (Die Planeten sind homogene Kugeln; Rotation vernachlässigbar)"),
+      },
+      { // 4: iniş modülü
+        figure: ucFig({ tr: "Üç hedef gök cismi", en: "Three target bodies", de: "Drei Zielkörper" }),
+        text: T("Bir uzay sondasının iniş modülü, üç ayrı görevde sırasıyla K, L ve M gök cisimlerinin yüzeyine indirilecek. K cisminin kütlesi Dünya'nın kütlesinin {MK} katı, yarıçapı Dünya'nın yarıçapının {RK} katıdır. L cisminde bu oranlar {ML} ve {RL}, M cisminde ise {MM} ve {RM} olarak veriliyor. Modülün bu cisimlerin yüzeyindeki ağırlıkları G<sub>K</sub>, G<sub>L</sub> ve G<sub>M</sub> arasındaki ilişki nedir? (Cisimler küre biçimli ve türdeş, dönmeleri önemsiz)",
+          "A probe's landing module is to be set down on bodies K, L and M in three separate missions. Body K has {MK} times the mass of the Earth and {RK} times its radius. For body L these ratios are {ML} and {RL}, for body M they are {MM} and {RM}. How are the module's weights G<sub>K</sub>, G<sub>L</sub> and G<sub>M</sub> on the surfaces of these bodies related? (The bodies are uniform spheres; ignore their rotation)",
+          "Das Landemodul einer Raumsonde soll in drei getrennten Missionen auf den Himmelskörpern K, L und M aufsetzen. K hat das {MK}-Fache der Erdmasse und das {RK}-Fache des Erdradius. Für L lauten diese Verhältnisse {ML} und {RL}, für M {MM} und {RM}. Wie verhalten sich die Gewichtskräfte G<sub>K</sub>, G<sub>L</sub> und G<sub>M</sub> des Moduls auf diesen Körpern zueinander? (Die Körper sind homogene Kugeln; Rotation vernachlässigbar)"),
+      },
+    ],
   });
 
   // ---------- 5) Yazılı: uydu yörüngesi (MEB yazılı biçimi, zor) ----------
   // u0 = √(g0·R) ; r = n·R ; g_r = g0/n² ; v = u0/√n ; T = 2π·r/v (π = 3), dakika cinsinden.
+  const yzVars = (g0s, Rs) => ({
+    p: { min: 1, max: 4 },
+    g0: "pick(p, " + g0s.join(", ") + ")", R: "pick(p, " + Rs.join(", ") + ")",
+    u0: "sqrt(g0 * R * 1000) / 1000",
+    n: { values: [1.5625, 2.25, 4, 6.25, 9, 16] },
+    h: "(n - 1) * R", gr: "g0 / (n * n)", v: "u0 / sqrt(n)", Tdk: "2 * 3 * n * R / v / 60",
+    q: { values: [0, 1, 2] },
+  });
   QB.add({
     id: "yazili-kutle-cekim-uydu-yorunge",
     subject: "fizik", topic: "kutlecekim", grade: 12, level: 3,
@@ -317,6 +398,30 @@
           { points: 2, text: T("Süzülmeyi uydu ile cisimlerin birlikte serbest düşmesiyle (aynı ivme) açıklar.", "Explains the floating by the satellite and objects falling freely together (same acceleration).", "Erklärt das Schweben damit, dass Satellit und Gegenstände gemeinsam frei fallen (gleiche Beschleunigung).") },
           { points: 1, text: T("Çekim kuvvetinin merkezcil kuvvet olduğunu ya da çekim olmasa uydunun yörüngede kalamayacağını yazar.", "States that gravity is the centripetal force, or that without gravity the satellite could not stay in orbit.", "Gibt an, dass die Gravitation die Zentripetalkraft ist oder der Satellit ohne sie nicht auf der Bahn bliebe.") },
         ],
+      },
+    ],
+    scenarios: [
+      {},
+      { // 2: Mars benzeri gezegen
+        vars: yzVars([3.6, 4, 3.6, 4], [3400, 3400, 3600, 3600]),
+        where: [exact("gr", 3)],
+        text: T("Yarıçapı {R} km olan Mars benzeri bir gezegenin yüzeyinde çekim ivmesi g<sub>0</sub> = {g0} m/s²'dir. Bir yörünge aracı, gezegenin yüzeyinden {h} km yükseklikte dairesel bir yörüngede dolanıyor. Araca yalnız gezegenin çekim kuvveti etki ediyor; gezegenin atmosferi ve dönmesi önemsizdir. Buna göre aşağıdaki soruları cevaplayınız. (π = 3 alınız.)",
+          "On the surface of a Mars-like planet of radius {R} km the gravitational acceleration is g<sub>0</sub> = {g0} m/s². An orbiter moves in a circular orbit {h} km above the surface. Only the planet's gravity acts on the orbiter; ignore the planet's atmosphere and rotation. Answer the following questions. (Take π = 3.)",
+          "Auf der Oberfläche eines marsähnlichen Planeten mit dem Radius {R} km beträgt die Fallbeschleunigung g<sub>0</sub> = {g0} m/s². Ein Orbiter umkreist den Planeten auf einer Kreisbahn {h} km über der Oberfläche. Auf ihn wirkt nur die Gravitation des Planeten; Atmosphäre und Rotation sind vernachlässigbar. Beantworte die folgenden Fragen. (Rechne mit π = 3.)"),
+      },
+      { // 3: Ay benzeri uydu
+        vars: yzVars([1.6, 1.6, 1.8, 1.4], [1700, 1800, 1800, 1600]),
+        where: [exact("gr", 3)],
+        text: T("Yarıçapı {R} km olan Ay benzeri bir gök cisminin yüzeyinde çekim ivmesi g<sub>0</sub> = {g0} m/s²'dir. Bir keşif aracı, cismin yüzeyinden {h} km yükseklikte dairesel bir yörüngede dolanıyor. Araca yalnız cismin çekim kuvveti etki ediyor; atmosfer yoktur ve dönme önemsizdir. Buna göre aşağıdaki soruları cevaplayınız. (π = 3 alınız.)",
+          "On the surface of a Moon-like body of radius {R} km the gravitational acceleration is g<sub>0</sub> = {g0} m/s². A survey craft moves in a circular orbit {h} km above the surface. Only the body's gravity acts on the craft; there is no atmosphere and rotation is negligible. Answer the following questions. (Take π = 3.)",
+          "Auf der Oberfläche eines mondähnlichen Himmelskörpers mit dem Radius {R} km beträgt die Fallbeschleunigung g<sub>0</sub> = {g0} m/s². Ein Erkundungsfahrzeug umkreist ihn auf einer Kreisbahn {h} km über der Oberfläche. Auf es wirkt nur die Gravitation des Körpers; es gibt keine Atmosphäre, die Rotation ist vernachlässigbar. Beantworte die folgenden Fragen. (Rechne mit π = 3.)"),
+      },
+      { // 4: Jüpiter benzeri gaz devi
+        vars: yzVars([24, 25, 20, 22], [70000, 70000, 60000, 72000]),
+        where: [exact("gr", 3)],
+        text: T("Jüpiter benzeri bir gaz devinin bulut tepelerindeki çekim ivmesi g<sub>0</sub> = {g0} m/s², bulut tepelerine kadar yarıçapı ise {R} km'dir. Bir sonda, bulut tepelerinden {h} km yükseklikte dairesel bir yörüngede dolanıyor. Sondaya yalnız gezegenin çekim kuvveti etki ediyor; ince üst atmosfer ve dönme önemsizdir. Buna göre aşağıdaki soruları cevaplayınız. (π = 3 alınız.)",
+          "At the cloud tops of a Jupiter-like gas giant the gravitational acceleration is g<sub>0</sub> = {g0} m/s², and the radius up to the cloud tops is {R} km. A probe moves in a circular orbit {h} km above the cloud tops. Only the planet's gravity acts on the probe; ignore the thin upper atmosphere and the rotation. Answer the following questions. (Take π = 3.)",
+          "An den Wolkenobergrenzen eines jupiterähnlichen Gasriesen beträgt die Fallbeschleunigung g<sub>0</sub> = {g0} m/s², der Radius bis zu den Wolkenobergrenzen {R} km. Eine Sonde umkreist den Planeten auf einer Kreisbahn {h} km über den Wolkenobergrenzen. Auf sie wirkt nur die Gravitation des Planeten; die dünne obere Atmosphäre und die Rotation sind vernachlässigbar. Beantworte die folgenden Fragen. (Rechne mit π = 3.)"),
       },
     ],
   });

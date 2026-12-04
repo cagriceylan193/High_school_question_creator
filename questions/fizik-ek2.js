@@ -93,7 +93,7 @@
   });
 
   const orbFig2 = (ad1, ad2, pl) => (v, f) => {
-    const s = f.svg(340, 230), cx = 170, cy = 115, rK = 50, rL = Math.max(24, Math.min(100, rK + 12 * Math.log2(v.n)));
+    const s = f.svg(340, 230), cx = 170, cy = 115, rK = 50, rL = Math.max(24, Math.min(88, rK + 12 * Math.log2(v.n)));
     s.add(f.yorunge(cx, cy, rK), f.yorunge(cx, cy, rL), f.gezegen(cx, cy, 9, "", {}),
       f.text(cx, cy + 20, f.t(pl), { cls: "mut", halo: true }),
       f.uydu(cx + rK * 0.7, cy - rK * 0.7, "K", { ac: -45 }), f.uydu(cx - rL * 0.7, cy + rL * 0.7, "L", { ac: -45, yon: 1 }),
