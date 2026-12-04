@@ -402,6 +402,21 @@
       en: "How many calories of heat are needed to raise the temperature of {m} g of water from {T1} °C to {T2} °C? (c<sub>water</sub> = 1 cal/g·°C)",
       de: "Wie viele Kalorien Wärme sind nötig, um die Temperatur von {m} g Wasser von {T1} °C auf {T2} °C zu erhöhen? (c<sub>Wasser</sub> = 1 cal/g·°C)",
     },
+    scenarios: [
+      {}, // 1: su ısıtma
+      { // 2: çaydanlık
+        text: { tr: "Bir çaydanlıktaki {m} g musluk suyu {T1} °C'den {T2} °C'ye ısıtılıyor. Suyun aldığı ısı kaç kalori olur? (c<sub>su</sub> = 1 cal/g·°C)", en: "{m} g of tap water in a kettle is heated from {T1} °C to {T2} °C. How many calories of heat does the water absorb? (c<sub>water</sub> = 1 cal/g·°C)", de: "{m} g Leitungswasser in einem Wasserkocher werden von {T1} °C auf {T2} °C erwärmt. Wie viele Kalorien Wärme nimmt das Wasser auf? (c<sub>Wasser</sub> = 1 cal/g·°C)" },
+      },
+      { // 3: radyatör
+        text: { tr: "Bir kalorifer radyatöründe dolaşan {m} g su, radyatörde {T2} °C'den {T1} °C'ye soğuyor. Su ortama kaç kalori ısı vermiştir? (c<sub>su</sub> = 1 cal/g·°C)", en: "{m} g of water circulating in a radiator cools from {T2} °C to {T1} °C. How many calories of heat has the water given to the room? (c<sub>water</sub> = 1 cal/g·°C)", de: "{m} g Wasser, die in einem Heizkörper zirkulieren, kühlen von {T2} °C auf {T1} °C ab. Wie viele Kalorien Wärme hat das Wasser an den Raum abgegeben? (c<sub>Wasser</sub> = 1 cal/g·°C)" },
+      },
+      { // 4: güneş kolektörü
+        text: { tr: "Bir güneş enerjili su ısıtıcısının kolektöründeki {m} g su, gün boyunca {T1} °C'den {T2} °C'ye ısınıyor. Suyun güneşten aldığı ısı kaç kalori olur? (c<sub>su</sub> = 1 cal/g·°C)", en: "{m} g of water in the collector of a solar water heater warms from {T1} °C to {T2} °C during the day. How many calories of heat does the water absorb from the sun? (c<sub>water</sub> = 1 cal/g·°C)", de: "{m} g Wasser im Kollektor einer Solaranlage erwärmen sich im Lauf des Tages von {T1} °C auf {T2} °C. Wie viele Kalorien Wärme nimmt das Wasser von der Sonne auf? (c<sub>Wasser</sub> = 1 cal/g·°C)" },
+      },
+      { // 5: bardak çay / laboratuvar beheri
+        text: { tr: "Bir öğrenci, laboratuvarda beherdeki {m} g suyu bir ısıtıcı ile {T1} °C'den {T2} °C'ye getiriyor. Suya verilen ısı kaç kalori olur? (c<sub>su</sub> = 1 cal/g·°C; behere ısı geçişi önemsizdir.)", en: "A student heats {m} g of water in a beaker in the lab from {T1} °C to {T2} °C with a heater. How many calories of heat are given to the water? (c<sub>water</sub> = 1 cal/g·°C; heat taken by the beaker is negligible.)", de: "Ein Schüler erwärmt im Labor {m} g Wasser in einem Becherglas mit einem Heizgerät von {T1} °C auf {T2} °C. Wie viele Kalorien Wärme werden dem Wasser zugeführt? (c<sub>Wasser</sub> = 1 cal/g·°C; die vom Becherglas aufgenommene Wärme ist vernachlässigbar.)" },
+      },
+    ],
   });
 
   QB.add({
@@ -426,6 +441,21 @@
       en: "{m1} g of water at {T1} °C is mixed with {m2} g of water at {T2} °C in a thermally insulated container. What is the temperature of the mixture at thermal equilibrium in °C?",
       de: "{m1} g Wasser mit {T1} °C werden in einem wärmeisolierten Gefäß mit {m2} g Wasser mit {T2} °C gemischt. Welche Temperatur in °C hat die Mischung im thermischen Gleichgewicht?",
     },
+    scenarios: [
+      {}, // 1: yalıtılmış kap
+      { // 2: banyo
+        text: { tr: "Bir bebek banyosu hazırlanırken sıcaklığı {T1} °C olan {m1} g musluk suyu ile sıcaklığı {T2} °C olan {m2} g sıcak su, ısıca yalıtılmış sayılabilecek bir küvette karıştırılıyor. Isıl denge sağlandığında banyo suyunun sıcaklığı kaç °C olur?", en: "To prepare a baby bath, {m1} g of tap water at {T1} °C and {m2} g of hot water at {T2} °C are mixed in a tub that can be treated as thermally insulated. What is the temperature of the bath water at thermal equilibrium, in °C?", de: "Für ein Babybad werden {m1} g Leitungswasser mit {T1} °C und {m2} g heißes Wasser mit {T2} °C in einer als wärmeisoliert anzusehenden Wanne gemischt. Welche Temperatur in °C hat das Badewasser im thermischen Gleichgewicht?" },
+      },
+      { // 3: termos / çay
+        text: { tr: "Bir termosta {T2} °C sıcaklıkta {m2} g çay (özısısı sudakiyle aynı) bulunuyor. Termosa sıcaklığı {T1} °C olan {m1} g soğuk su ekleniyor ve karıştırılıyor. Isıl denge sağlandığında termostaki sıvının sıcaklığı kaç °C olur? (Termosun ısı alışverişi önemsizdir.)", en: "A thermos holds {m2} g of tea at {T2} °C (same specific heat as water). {m1} g of cold water at {T1} °C is added and stirred. What is the temperature of the liquid in the thermos at thermal equilibrium, in °C? (Heat exchange with the thermos is negligible.)", de: "In einer Thermoskanne befinden sich {m2} g Tee mit {T2} °C (gleiche spezifische Wärme wie Wasser). Es werden {m1} g kaltes Wasser mit {T1} °C hinzugegeben und umgerührt. Welche Temperatur in °C hat die Flüssigkeit im thermischen Gleichgewicht? (Der Wärmeaustausch mit der Kanne ist vernachlässigbar.)" },
+      },
+      { // 4: akvaryum
+        text: { tr: "Bir akvaryumun su değişiminde, sıcaklığı {T1} °C olan {m1} g su ile sıcaklığı {T2} °C olan {m2} g su yalıtılmış bir kovada karıştırıldıktan sonra akvaryuma boşaltılacaktır. Karışımın sıcaklığı kaç °C olur?", en: "When changing water in an aquarium, {m1} g of water at {T1} °C and {m2} g of water at {T2} °C are mixed in an insulated bucket before being poured in. What is the temperature of the mixture in °C?", de: "Beim Wasserwechsel in einem Aquarium werden {m1} g Wasser mit {T1} °C und {m2} g Wasser mit {T2} °C in einem isolierten Eimer gemischt, bevor sie eingefüllt werden. Welche Temperatur in °C hat die Mischung?" },
+      },
+      { // 5: kalorimetre
+        text: { tr: "Bir fizik laboratuvarında öğrenci, kalorimetre kabına sıcaklığı {T1} °C olan {m1} g su koyuyor, üzerine sıcaklığı {T2} °C olan {m2} g su ekliyor. Kalorimetrenin ısı sığası önemsiz olduğuna göre ısıl denge sıcaklığı kaç °C'dir?", en: "In a physics lab a student puts {m1} g of water at {T1} °C in a calorimeter and adds {m2} g of water at {T2} °C. If the heat capacity of the calorimeter is negligible, what is the equilibrium temperature in °C?", de: "In einem Physiklabor gibt ein Schüler {m1} g Wasser mit {T1} °C in ein Kalorimeter und fügt {m2} g Wasser mit {T2} °C hinzu. Wie groß ist die Gleichgewichtstemperatur in °C, wenn die Wärmekapazität des Kalorimeters vernachlässigbar ist?" },
+      },
+    ],
   });
 
   QB.add({
@@ -467,5 +497,20 @@
       }));
       return s;
     },
+    scenarios: [
+      {}, // 1: saf katı
+      { // 2: mum / parafin
+        text: { tr: "Kütlesi {m} g olan bir parafin parçası, dakikada {P} cal ısı veren bir ısıtıcıyla ısıtılıyor. Parafinin sıcaklık–zaman grafiği şekildeki gibidir. Parafinin erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)", en: "A {m} g piece of paraffin is heated by a heater that supplies {P} cal per minute. The temperature–time graph of the paraffin is shown. What is its latent heat of fusion in cal/g? (Heat losses are negligible.)", de: "Ein {m} g schweres Stück Paraffin wird mit einer Heizung erwärmt, die pro Minute {P} cal abgibt. Das Temperatur-Zeit-Diagramm des Paraffins ist abgebildet. Wie groß ist seine spezifische Schmelzwärme in cal/g? (Wärmeverluste sind vernachlässigbar.)" },
+      },
+      { // 3: kalay lehim
+        text: { tr: "Bir elektronik atölyesinde kütlesi {m} g olan bir lehim teli, dakikada {P} cal ısı veren bir havya istasyonuyla ısıtılıyor. Lehimin sıcaklık–zaman grafiği şekildeki gibidir. Lehimin erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)", en: "In an electronics workshop, a {m} g piece of solder wire is heated by a soldering station that supplies {P} cal per minute. The temperature–time graph of the solder is shown. What is its latent heat of fusion in cal/g? (Heat losses are negligible.)", de: "In einer Elektronikwerkstatt wird ein {m} g schwerer Lötdraht mit einer Lötstation erwärmt, die pro Minute {P} cal abgibt. Das Temperatur-Zeit-Diagramm des Lots ist abgebildet. Wie groß ist seine spezifische Schmelzwärme in cal/g? (Wärmeverluste sind vernachlässigbar.)" },
+      },
+      { // 4: çikolata / yenilebilir
+        text: { tr: "Bir pastanede kütlesi {m} g olan saf bir kakao yağı bloğu, dakikada {P} cal ısı veren bir benmari ocağıyla ısıtılıyor. Yağın sıcaklık–zaman grafiği şekildeki gibidir. Kakao yağının erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)", en: "In a patisserie, a {m} g block of pure cocoa butter is heated by a double boiler that supplies {P} cal per minute. The temperature–time graph of the butter is shown. What is its latent heat of fusion in cal/g? (Heat losses are negligible.)", de: "In einer Konditorei wird ein {m} g schwerer Block reiner Kakaobutter mit einem Wasserbad erwärmt, das pro Minute {P} cal abgibt. Das Temperatur-Zeit-Diagramm der Butter ist abgebildet. Wie groß ist ihre spezifische Schmelzwärme in cal/g? (Wärmeverluste sind vernachlässigbar.)" },
+      },
+      { // 5: metal numune laboratuvar
+        text: { tr: "Bir malzeme laboratuvarında kütlesi {m} g olan saf bir metal numunesi, dakikada {P} cal ısı veren bir fırında ısıtılıyor. Numunenin sıcaklık–zaman grafiği şekildeki gibidir. Metalin erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)", en: "In a materials lab, a {m} g sample of a pure metal is heated in a furnace that supplies {P} cal per minute. The temperature–time graph of the sample is shown. What is the latent heat of fusion of the metal in cal/g? (Heat losses are negligible.)", de: "In einem Materiallabor wird eine {m} g schwere Probe eines reinen Metalls in einem Ofen erwärmt, der pro Minute {P} cal abgibt. Das Temperatur-Zeit-Diagramm der Probe ist abgebildet. Wie groß ist die spezifische Schmelzwärme des Metalls in cal/g? (Wärmeverluste sind vernachlässigbar.)" },
+      },
+    ],
   });
 })();

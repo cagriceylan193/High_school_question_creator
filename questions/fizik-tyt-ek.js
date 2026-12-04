@@ -284,6 +284,21 @@
       "0 °C'deki {m} g buzu tamamen eritip {T2} °C'de su elde etmek için kaç kalori ısı gerekir? (Buzun erime ısısı 80 cal/g, c<sub>su</sub> = 1 cal/g·°C)",
       "How many calories are needed to melt {m} g of ice at 0 °C completely and warm the water to {T2} °C? (Latent heat of fusion of ice 80 cal/g, c<sub>water</sub> = 1 cal/g·°C)",
       "Wie viele Kalorien braucht man, um {m} g Eis von 0 °C vollständig zu schmelzen und das Wasser auf {T2} °C zu erwärmen? (Schmelzwärme 80 cal/g, c<sub>Wasser</sub> = 1 cal/g·°C)"),
+    scenarios: [
+      {}, // 1: buz erime
+      { // 2: içecek
+        text: T("Bir bardaktaki 0 °C'deki {m} g buz tamamen eritilip {T2} °C'de su haline getiriliyor. Bunun için buza kaç kalori ısı verilmelidir? (Buzun erime ısısı 80 cal/g, c<sub>su</sub> = 1 cal/g·°C)", "{m} g of ice at 0 °C in a glass is melted completely and the water brought to {T2} °C. How many calories of heat must be given to the ice? (Latent heat of fusion of ice 80 cal/g, c<sub>water</sub> = 1 cal/g·°C)", "{m} g Eis von 0 °C in einem Glas werden vollständig geschmolzen und das Wasser auf {T2} °C erwärmt. Wie viele Kalorien Wärme müssen dem Eis zugeführt werden? (Schmelzwärme von Eis 80 cal/g, c<sub>Wasser</sub> = 1 cal/g·°C)"),
+      },
+      { // 3: kar
+        text: T("Kış bahçesinde 0 °C'de toplanan {m} g kar (saf buz sayılacak) bir ocakta tamamen eritilip {T2} °C'de içme suyu elde ediliyor. Bunun için kaç kalori ısı gerekir? (Buzun erime ısısı 80 cal/g, c<sub>su</sub> = 1 cal/g·°C)", "{m} g of snow (treat as pure ice) collected at 0 °C in the winter garden is melted completely on a stove to get drinking water at {T2} °C. How many calories of heat are needed? (Latent heat of fusion of ice 80 cal/g, c<sub>water</sub> = 1 cal/g·°C)", "{m} g Schnee (als reines Eis zu betrachten), die im Winter bei 0 °C im Garten gesammelt wurden, werden auf einem Herd vollständig geschmolzen, um Trinkwasser von {T2} °C zu erhalten. Wie viele Kalorien Wärme sind nötig? (Schmelzwärme von Eis 80 cal/g, c<sub>Wasser</sub> = 1 cal/g·°C)"),
+      },
+      { // 4: buzdolabı kalıbı
+        text: T("Bir buz kalıbından çıkarılan 0 °C'deki {m} g buz küpü, sıcak bir yaz günü masada tamamen eriyip suyun sıcaklığı {T2} °C'ye ulaşıyor. Buz ve su ortamdan toplam kaç kalori ısı almıştır? (Buzun erime ısısı 80 cal/g, c<sub>su</sub> = 1 cal/g·°C)", "On a hot summer day, {m} g of ice cubes at 0 °C taken from an ice tray melt completely on the table and the water reaches {T2} °C. How many calories in total have the ice and water absorbed from the surroundings? (Latent heat of fusion of ice 80 cal/g, c<sub>water</sub> = 1 cal/g·°C)", "An einem heißen Sommertag schmelzen {m} g Eiswürfel von 0 °C aus einer Eiswürfelform auf dem Tisch vollständig, und das Wasser erreicht {T2} °C. Wie viele Kalorien haben Eis und Wasser insgesamt aus der Umgebung aufgenommen? (Schmelzwärme von Eis 80 cal/g, c<sub>Wasser</sub> = 1 cal/g·°C)"),
+      },
+      { // 5: kutup araştırma
+        text: T("Bir kutup araştırma istasyonunda içme suyu için 0 °C'deki {m} g buz, ısıtıcıyla tamamen eritilip {T2} °C'ye getiriliyor. Isıtıcının buza vermesi gereken ısı kaç kaloridir? (Buzun erime ısısı 80 cal/g, c<sub>su</sub> = 1 cal/g·°C)", "At a polar research station, {m} g of ice at 0 °C is melted completely by a heater and brought to {T2} °C for drinking water. How many calories must the heater give to the ice? (Latent heat of fusion of ice 80 cal/g, c<sub>water</sub> = 1 cal/g·°C)", "In einer Polarforschungsstation werden {m} g Eis von 0 °C für Trinkwasser mit einem Heizgerät vollständig geschmolzen und auf {T2} °C gebracht. Wie viele Kalorien muss das Heizgerät dem Eis zuführen? (Schmelzwärme von Eis 80 cal/g, c<sub>Wasser</sub> = 1 cal/g·°C)"),
+      },
+    ],
   });
 
   add({
@@ -295,6 +310,21 @@
       "Boyu {L0} m olan bir metal çubuğun sıcaklığı {dT} °C artırılıyor. Metalin boyca uzama katsayısı {k}·10<sup>−5</sup> 1/°C olduğuna göre çubuk kaç mm uzar?",
       "The temperature of a {L0} m metal rod is raised by {dT} °C. The linear expansion coefficient is {k}·10<sup>−5</sup> 1/°C. By how many millimetres does the rod lengthen?",
       "Die Temperatur eines {L0} m langen Metallstabs steigt um {dT} °C. Der Längenausdehnungskoeffizient beträgt {k}·10<sup>−5</sup> 1/°C. Um wie viele Millimeter wird der Stab länger?"),
+    scenarios: [
+      {}, // 1: metal çubuk
+      { // 2: demiryolu rayı
+        text: T("Boyu {L0} m olan bir demiryolu rayının sıcaklığı yaz sıcağında {dT} °C artıyor. Çeliğin boyca uzama katsayısı {k}·10<sup>−5</sup> 1/°C olduğuna göre ray kaç mm uzar?", "In summer heat the temperature of a {L0} m railway rail rises by {dT} °C. The linear expansion coefficient of the steel is {k}·10<sup>−5</sup> 1/°C. By how many millimetres does the rail lengthen?", "Die Temperatur einer {L0} m langen Eisenbahnschiene steigt in der Sommerhitze um {dT} °C. Der Längenausdehnungskoeffizient des Stahls beträgt {k}·10<sup>−5</sup> 1/°C. Um wie viele Millimeter wird die Schiene länger?"),
+      },
+      { // 3: köprü
+        text: T("Boyu {L0} m olan bir köprü tabliyesinin sıcaklığı mevsim geçişinde {dT} °C yükseliyor. Tabliyenin malzemesinin boyca uzama katsayısı {k}·10<sup>−5</sup> 1/°C olduğuna göre tabliye kaç mm uzar?", "The temperature of a {L0} m bridge deck rises by {dT} °C as the seasons change. The linear expansion coefficient of the deck material is {k}·10<sup>−5</sup> 1/°C. By how many millimetres does the deck lengthen?", "Die Temperatur einer {L0} m langen Brückenfahrbahn steigt beim Jahreszeitenwechsel um {dT} °C. Der Längenausdehnungskoeffizient des Materials beträgt {k}·10<sup>−5</sup> 1/°C. Um wie viele Millimeter wird die Fahrbahn länger?"),
+      },
+      { // 4: boru hattı
+        text: T("Bir kalorifer tesisatındaki {L0} m uzunluğundaki bakır boru, içinden sıcak su geçince {dT} °C ısınıyor. Bakırın boyca uzama katsayısı {k}·10<sup>−5</sup> 1/°C olduğuna göre boru kaç mm uzar?", "A {L0} m copper pipe in a heating system warms by {dT} °C when hot water flows through it. The linear expansion coefficient of copper is {k}·10<sup>−5</sup> 1/°C. By how many millimetres does the pipe lengthen?", "Ein {L0} m langes Kupferrohr einer Heizungsanlage erwärmt sich um {dT} °C, wenn heißes Wasser hindurchströmt. Der Längenausdehnungskoeffizient von Kupfer beträgt {k}·10<sup>−5</sup> 1/°C. Um wie viele Millimeter wird das Rohr länger?"),
+      },
+      { // 5: elektrik teli
+        text: T("İki direk arasındaki {L0} m uzunluğundaki bir enerji nakil teli, gün boyunca {dT} °C ısınıyor. Telin boyca uzama katsayısı {k}·10<sup>−5</sup> 1/°C olduğuna göre tel kaç mm uzar?", "A {L0} m power line between two pylons warms by {dT} °C during the day. The linear expansion coefficient of the wire is {k}·10<sup>−5</sup> 1/°C. By how many millimetres does the wire lengthen?", "Eine {L0} m lange Stromleitung zwischen zwei Masten erwärmt sich im Lauf des Tages um {dT} °C. Der Längenausdehnungskoeffizient des Drahts beträgt {k}·10<sup>−5</sup> 1/°C. Um wie viele Millimeter wird der Draht länger?"),
+      },
+    ],
   });
 
   add({

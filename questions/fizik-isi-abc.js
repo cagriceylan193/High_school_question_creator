@@ -54,6 +54,37 @@
       en: "A thermally insulated container holds {ms} g of water at {Ts} °C. {mb} g of ice at {Tb} °C is dropped into it. What is the temperature of the water in the container at thermal equilibrium, in °C? " + ICE_DATA.en,
       de: "In einem wärmeisolierten Gefäß befinden sich {ms} g Wasser mit {Ts} °C. Es werden {mb} g Eis mit {Tb} °C hineingegeben. Welche Temperatur in °C hat das Wasser im thermischen Gleichgewicht? " + ICE_DATA.de,
     },
+    scenarios: [
+      {}, // 1: yalıtılmış kap
+      { // 2: termos limonata
+        text: {
+          tr: "Isıca yalıtılmış bir termosta {Ts} °C sıcaklıkta {ms} g limonata (özısısı sudakiyle aynı) vardır. Termosa sıcaklığı {Tb} °C olan {mb} g buz atılıyor. Isıl denge sağlandığında termostaki sıvının sıcaklığı kaç °C olur? " + ICE_DATA.tr,
+          en: "An insulated thermos holds {ms} g of lemonade at {Ts} °C (same specific heat as water). {mb} g of ice at {Tb} °C is dropped into it. What is the temperature of the liquid in the thermos at thermal equilibrium, in °C? " + ICE_DATA.en,
+          de: "In einer isolierten Thermoskanne befinden sich {ms} g Limonade mit {Ts} °C (gleiche spezifische Wärme wie Wasser). Es werden {mb} g Eis mit {Tb} °C hineingegeben. Welche Temperatur in °C hat die Flüssigkeit im thermischen Gleichgewicht? " + ICE_DATA.de,
+        },
+      },
+      { // 3: kalorimetre
+        text: {
+          tr: "Bir fizik laboratuvarında ısıca yalıtılmış kalorimetre kabında {Ts} °C sıcaklıkta {ms} g su vardır. Kaba sıcaklığı {Tb} °C olan {mb} g buz parçası atılıyor. Isıl denge sağlandığında kalorimetredeki suyun sıcaklığı kaç °C olur? " + ICE_DATA.tr,
+          en: "In a physics lab, an insulated calorimeter holds {ms} g of water at {Ts} °C. A {mb} g piece of ice at {Tb} °C is dropped in. What is the temperature of the water in the calorimeter at thermal equilibrium, in °C? " + ICE_DATA.en,
+          de: "In einem Physiklabor befinden sich in einem isolierten Kalorimeter {ms} g Wasser mit {Ts} °C. Ein {mb} g schweres Eisstück mit {Tb} °C wird hineingegeben. Welche Temperatur in °C hat das Wasser im Kalorimeter im thermischen Gleichgewicht? " + ICE_DATA.de,
+        },
+      },
+      { // 4: buzlu çay
+        text: {
+          tr: "Bir kafede yalıtılmış bir sürahide {Ts} °C sıcaklıkta {ms} g demlenmiş çay (özısısı sudakiyle aynı) vardır. Sürahiye sıcaklığı {Tb} °C olan {mb} g buz ekleniyor. Isıl denge sağlandığında sürahideki çayın sıcaklığı kaç °C olur? " + ICE_DATA.tr,
+          en: "In a café, an insulated jug holds {ms} g of brewed tea at {Ts} °C (same specific heat as water). {mb} g of ice at {Tb} °C is added. What is the temperature of the tea in the jug at thermal equilibrium, in °C? " + ICE_DATA.en,
+          de: "In einem Café befinden sich in einer isolierten Kanne {ms} g aufgebrühter Tee mit {Ts} °C (gleiche spezifische Wärme wie Wasser). Es werden {mb} g Eis mit {Tb} °C hinzugefügt. Welche Temperatur in °C hat der Tee im thermischen Gleichgewicht? " + ICE_DATA.de,
+        },
+      },
+      { // 5: bebek banyosu / sıcak su soğutma
+        text: {
+          tr: "Bir ev mutfağında yalıtılmış bir kazanda {Ts} °C sıcaklıkta {ms} g sıcak su vardır. Suyu soğutmak için kazana sıcaklığı {Tb} °C olan {mb} g buz atılıyor. Isıl denge sağlandığında kazandaki suyun sıcaklığı kaç °C olur? " + ICE_DATA.tr,
+          en: "In a home kitchen, an insulated pot holds {ms} g of hot water at {Ts} °C. To cool the water, {mb} g of ice at {Tb} °C is dropped into the pot. What is the temperature of the water in the pot at thermal equilibrium, in °C? " + ICE_DATA.en,
+          de: "In einer Haushaltsküche befinden sich in einem isolierten Topf {ms} g heißes Wasser mit {Ts} °C. Zum Abkühlen werden {mb} g Eis mit {Tb} °C in den Topf gegeben. Welche Temperatur in °C hat das Wasser im thermischen Gleichgewicht? " + ICE_DATA.de,
+        },
+      },
+    ],
   });
 
   // ---------- buz + ılık su (yol B): buzun bir kısmı kalır, denge 0 °C ----------
@@ -82,6 +113,37 @@
       en: "A thermally insulated container holds {ms} g of water at {Ts} °C. {mb} g of ice at {Tb} °C is dropped into it. At thermal equilibrium, what mass of ice in g remains unmelted in the container? " + ICE_DATA.en,
       de: "In einem wärmeisolierten Gefäß befinden sich {ms} g Wasser mit {Ts} °C. Es werden {mb} g Eis mit {Tb} °C hineingegeben. Wie viel Gramm Eis bleiben im thermischen Gleichgewicht ungeschmolzen im Gefäß? " + ICE_DATA.de,
     },
+    scenarios: [
+      {}, // 1: yalıtılmış kap
+      { // 2: termos limonata
+        text: {
+          tr: "Isıca yalıtılmış bir termosta {Ts} °C sıcaklıkta {ms} g limonata (özısısı sudakiyle aynı) vardır. Termosa sıcaklığı {Tb} °C olan {mb} g buz atılıyor. Isıl denge sağlandığında termosta erimeden kalan buzun kütlesi kaç g olur? " + ICE_DATA.tr,
+          en: "An insulated thermos holds {ms} g of lemonade at {Ts} °C (same specific heat as water). {mb} g of ice at {Tb} °C is dropped into it. At thermal equilibrium, what mass of ice in g remains unmelted in the thermos? " + ICE_DATA.en,
+          de: "In einer isolierten Thermoskanne befinden sich {ms} g Limonade mit {Ts} °C (gleiche spezifische Wärme wie Wasser). Es werden {mb} g Eis mit {Tb} °C hineingegeben. Wie viel Gramm Eis bleiben im thermischen Gleichgewicht ungeschmolzen in der Kanne? " + ICE_DATA.de,
+        },
+      },
+      { // 3: akvaryum / kalorimetre
+        text: {
+          tr: "Bir laboratuvarda ısıca yalıtılmış kalorimetre kabında {Ts} °C sıcaklıkta {ms} g su vardır. Kaba sıcaklığı {Tb} °C olan {mb} g buz parçası atılıyor. Isıl denge sağlandığında kalorimetrede erimeden kalan buz kaç g'dır? " + ICE_DATA.tr,
+          en: "In a lab, an insulated calorimeter holds {ms} g of water at {Ts} °C. A {mb} g piece of ice at {Tb} °C is dropped in. At thermal equilibrium, how many grams of ice remain unmelted in the calorimeter? " + ICE_DATA.en,
+          de: "In einem Labor befinden sich in einem isolierten Kalorimeter {ms} g Wasser mit {Ts} °C. Ein {mb} g schweres Eisstück mit {Tb} °C wird hineingegeben. Wie viel Gramm Eis bleiben im thermischen Gleichgewicht im Kalorimeter ungeschmolzen? " + ICE_DATA.de,
+        },
+      },
+      { // 4: piknik soğutucu
+        text: {
+          tr: "Bir piknik buzluğunda {Ts} °C sıcaklıkta {ms} g su vardır ve buzluk ısıca yalıtılmış sayılabilir. Buzluğa derin dondurucudan çıkan, sıcaklığı {Tb} °C olan {mb} g buz konuyor. Isıl denge sağlandığında buzlukta erimeden kalan buzun kütlesi kaç g olur? " + ICE_DATA.tr,
+          en: "A picnic cooler, which can be treated as insulated, contains {ms} g of water at {Ts} °C. {mb} g of ice at {Tb} °C from a deep freezer is put in. At thermal equilibrium, what mass of ice in g remains unmelted in the cooler? " + ICE_DATA.en,
+          de: "Eine Picknick-Kühlbox, die als isoliert gelten kann, enthält {ms} g Wasser mit {Ts} °C. Es werden {mb} g Eis mit {Tb} °C aus dem Tiefkühler hineingelegt. Wie viel Gramm Eis bleiben im thermischen Gleichgewicht in der Box ungeschmolzen? " + ICE_DATA.de,
+        },
+      },
+      { // 5: kafe buzlu çay
+        text: {
+          tr: "Bir kafede yalıtılmış bir sürahide {Ts} °C sıcaklıkta {ms} g demlenmiş çay (özısısı sudakiyle aynı) vardır. Sürahiye sıcaklığı {Tb} °C olan {mb} g buz ekleniyor. Isıl denge sağlandığında sürahide erimeden kalan buz kaç g'dır? " + ICE_DATA.tr,
+          en: "In a café, an insulated jug holds {ms} g of brewed tea at {Ts} °C (same specific heat as water). {mb} g of ice at {Tb} °C is added. At thermal equilibrium, how many grams of ice remain unmelted in the jug? " + ICE_DATA.en,
+          de: "In einem Café befinden sich in einer isolierten Kanne {ms} g aufgebrühter Tee mit {Ts} °C (gleiche spezifische Wärme wie Wasser). Es werden {mb} g Eis mit {Tb} °C hinzugefügt. Wie viel Gramm Eis bleiben im thermischen Gleichgewicht in der Kanne ungeschmolzen? " + ICE_DATA.de,
+        },
+      },
+    ],
   });
 
   // ---------- ocaktaki tencere: ısınma + kısmi buharlaşma ----------
@@ -110,6 +172,33 @@
       "A pot on an electric hob contains {m} kg of water at {T0} °C. The hob has a power of {P} W, and only {eta} percent of the energy it supplies goes into the water (the rest heats the pot and the surroundings). The hob is switched on; the water starts boiling at 100 °C, is kept boiling with the lid off, and the hob is switched off when {mb} g of water has evaporated. For how many seconds in total was the hob on? (c<sub>water</sub> = 4200 J/kg·°C, latent heat of vaporisation of water L<sub>v</sub> = 2.26·10<sup>6</sup> J/kg)",
       "In einem Topf auf einer elektrischen Kochplatte befinden sich {m} kg Wasser mit {T0} °C. Die Kochplatte hat die Leistung {P} W, und nur {eta} Prozent der abgegebenen Energie gehen in das Wasser (der Rest erwärmt Topf und Umgebung). Die Platte wird eingeschaltet; das Wasser beginnt bei 100 °C zu sieden, wird ohne Deckel weiter gekocht, und die Platte wird abgeschaltet, sobald {mb} g Wasser verdampft sind. Wie viele Sekunden war die Platte insgesamt eingeschaltet? (c<sub>Wasser</sub> = 4200 J/kg·°C, Verdampfungswärme von Wasser L<sub>v</sub> = 2,26·10<sup>6</sup> J/kg)",
     ),
+    scenarios: [
+      {}, // 1: elektrikli ocak
+      { // 2: kamp ocağı / indüksiyon
+        text: T(
+          "Bir indüksiyonlu ocağın üzerindeki çaydanlıkta {T0} °C sıcaklıkta {m} kg su vardır. Ocağın gücü {P} W'tır ve verdiği enerjinin yalnız yüzde {eta} kadarı suya geçer (gerisi çaydanlığı ve çevreyi ısıtır). Ocak açılıyor; su 100 °C'de kaynamaya başladıktan sonra kapak açık olarak kaynatılmaya devam ediliyor ve {mb} g su buharlaşınca ocak kapatılıyor. Ocak toplam kaç saniye açık kalmıştır? (c<sub>su</sub> = 4200 J/kg·°C, suyun buharlaşma ısısı L<sub>b</sub> = 2,26·10<sup>6</sup> J/kg)",
+          "A kettle on an induction hob contains {m} kg of water at {T0} °C. The hob has a power of {P} W, and only {eta} percent of the energy it supplies goes into the water (the rest heats the kettle and the surroundings). The hob is switched on; the water starts boiling at 100 °C, is kept boiling with the lid off, and the hob is switched off when {mb} g of water has evaporated. For how many seconds in total was the hob on? (c<sub>water</sub> = 4200 J/kg·°C, latent heat of vaporisation of water L<sub>v</sub> = 2.26·10<sup>6</sup> J/kg)",
+          "In einem Wasserkessel auf einem Induktionsherd befinden sich {m} kg Wasser mit {T0} °C. Der Herd hat die Leistung {P} W, und nur {eta} Prozent der abgegebenen Energie gehen in das Wasser (der Rest erwärmt Kessel und Umgebung). Der Herd wird eingeschaltet; das Wasser beginnt bei 100 °C zu sieden, wird ohne Deckel weiter gekocht, und der Herd wird abgeschaltet, sobald {mb} g Wasser verdampft sind. Wie viele Sekunden war der Herd insgesamt eingeschaltet? (c<sub>Wasser</sub> = 4200 J/kg·°C, Verdampfungswärme von Wasser L<sub>v</sub> = 2,26·10<sup>6</sup> J/kg)"),
+      },
+      { // 3: tuz çıkarma / saha laboratuvarı
+        text: T(
+          "Bir kimya laboratuvarında elektrikli bir ısıtıcı plakanın üzerindeki beherde {T0} °C sıcaklıkta {m} kg tuzlu su (özısısı ve buharlaşma ısısı saf suyunkiyle aynı alınacak) vardır. Plakanın gücü {P} W'tır ve verdiği enerjinin yalnız yüzde {eta} kadarı suya geçer. Plaka açılıyor; su 100 °C'de kaynamaya başladıktan sonra kaynatmaya devam ediliyor ve {mb} g su buharlaşınca plaka kapatılıyor. Plaka toplam kaç saniye açık kalmıştır? (c<sub>su</sub> = 4200 J/kg·°C, suyun buharlaşma ısısı L<sub>b</sub> = 2,26·10<sup>6</sup> J/kg)",
+          "In a chemistry lab, a beaker on an electric hot plate holds {m} kg of salt water at {T0} °C (take its specific heat and latent heat of vaporisation as those of pure water). The plate has a power of {P} W, and only {eta} percent of the energy it supplies goes into the water. The plate is switched on; the water starts boiling at 100 °C, boiling continues, and the plate is switched off when {mb} g of water has evaporated. For how many seconds in total was the plate on? (c<sub>water</sub> = 4200 J/kg·°C, latent heat of vaporisation of water L<sub>v</sub> = 2.26·10<sup>6</sup> J/kg)",
+          "In einem Chemielabor befinden sich in einem Becherglas auf einer elektrischen Heizplatte {m} kg Salzwasser mit {T0} °C (spezifische Wärme und Verdampfungswärme wie bei reinem Wasser anzunehmen). Die Platte hat die Leistung {P} W, und nur {eta} Prozent der abgegebenen Energie gehen in das Wasser. Die Platte wird eingeschaltet; das Wasser beginnt bei 100 °C zu sieden, das Sieden geht weiter, und die Platte wird abgeschaltet, sobald {mb} g Wasser verdampft sind. Wie viele Sekunden war die Platte insgesamt eingeschaltet? (c<sub>Wasser</sub> = 4200 J/kg·°C, Verdampfungswärme von Wasser L<sub>v</sub> = 2,26·10<sup>6</sup> J/kg)"),
+      },
+      { // 4: kamp ateşi / kamp tüpü
+        text: T(
+          "Bir kampta elektrikli bir seyyar ocağın üzerindeki kazanda {T0} °C sıcaklıkta {m} kg su vardır. Ocağın gücü {P} W'tır ve verdiği enerjinin yalnız yüzde {eta} kadarı suya geçer (gerisi kazanı ve çevreyi ısıtır). Ocak açılıyor; su 100 °C'de kaynamaya başladıktan sonra kapak açık olarak kaynatılmaya devam ediliyor ve {mb} g su buharlaşınca ocak kapatılıyor. Ocak toplam kaç saniye açık kalmıştır? (c<sub>su</sub> = 4200 J/kg·°C, suyun buharlaşma ısısı L<sub>b</sub> = 2,26·10<sup>6</sup> J/kg)",
+          "At a camp, a pot on a portable electric stove contains {m} kg of water at {T0} °C. The stove has a power of {P} W, and only {eta} percent of the energy it supplies goes into the water (the rest heats the pot and the surroundings). The stove is switched on; the water starts boiling at 100 °C, is kept boiling with the lid off, and the stove is switched off when {mb} g of water has evaporated. For how many seconds in total was the stove on? (c<sub>water</sub> = 4200 J/kg·°C, latent heat of vaporisation of water L<sub>v</sub> = 2.26·10<sup>6</sup> J/kg)",
+          "Auf einem Zeltplatz befinden sich in einem Kessel auf einem tragbaren Elektrokocher {m} kg Wasser mit {T0} °C. Der Kocher hat die Leistung {P} W, und nur {eta} Prozent der abgegebenen Energie gehen in das Wasser (der Rest erwärmt Kessel und Umgebung). Der Kocher wird eingeschaltet; das Wasser beginnt bei 100 °C zu sieden, wird ohne Deckel weiter gekocht, und der Kocher wird abgeschaltet, sobald {mb} g Wasser verdampft sind. Wie viele Sekunden war der Kocher insgesamt eingeschaltet? (c<sub>Wasser</sub> = 4200 J/kg·°C, Verdampfungswärme von Wasser L<sub>v</sub> = 2,26·10<sup>6</sup> J/kg)"),
+      },
+      { // 5: yoğurt/reçel
+        text: T(
+          "Bir reçel atölyesinde elektrikli bir ocağın üzerindeki kazanda {T0} °C sıcaklıkta {m} kg meyve suyu (özısısı ve buharlaşma ısısı suyunkiyle aynı alınacak) vardır. Ocağın gücü {P} W'tır ve verdiği enerjinin yalnız yüzde {eta} kadarı sıvıya geçer. Ocak açılıyor; sıvı 100 °C'de kaynamaya başladıktan sonra kapak açık olarak kaynatılıyor ve {mb} g su buharlaşınca ocak kapatılıyor. Ocak toplam kaç saniye açık kalmıştır? (c<sub>su</sub> = 4200 J/kg·°C, suyun buharlaşma ısısı L<sub>b</sub> = 2,26·10<sup>6</sup> J/kg)",
+          "In a jam workshop, a pot on an electric hob holds {m} kg of fruit juice at {T0} °C (take its specific heat and latent heat of vaporisation as those of water). The hob has a power of {P} W, and only {eta} percent of the energy it supplies goes into the liquid. The hob is switched on; the liquid starts boiling at 100 °C, is kept boiling with the lid off, and the hob is switched off when {mb} g of water has evaporated. For how many seconds in total was the hob on? (c<sub>water</sub> = 4200 J/kg·°C, latent heat of vaporisation of water L<sub>v</sub> = 2.26·10<sup>6</sup> J/kg)",
+          "In einer Marmeladenwerkstatt befinden sich in einem Kessel auf einem Elektroherd {m} kg Fruchtsaft mit {T0} °C (spezifische Wärme und Verdampfungswärme wie bei Wasser anzunehmen). Der Herd hat die Leistung {P} W, und nur {eta} Prozent der abgegebenen Energie gehen in die Flüssigkeit. Der Herd wird eingeschaltet; die Flüssigkeit beginnt bei 100 °C zu sieden, wird ohne Deckel weiter gekocht, und der Herd wird abgeschaltet, sobald {mb} g Wasser verdampft sind. Wie viele Sekunden war der Herd insgesamt eingeschaltet? (c<sub>Wasser</sub> = 4200 J/kg·°C, Verdampfungswärme von Wasser L<sub>v</sub> = 2,26·10<sup>6</sup> J/kg)"),
+      },
+    ],
   });
 
   // ---------- kalorimetre: ısı sığası verilen kapta öz ısı bulma ----------
@@ -139,6 +228,33 @@
       "A metal cylinder of mass {m} g is kept in boiling water until its temperature reaches 100 °C and is then quickly transferred into a calorimeter. The calorimeter contains {mw} g of water at {Tw} °C; the heat capacity of the calorimeter vessel (including the stirrer) is {C} cal/°C, i.e. {C} cal raise the vessel's temperature by 1 °C. The equilibrium temperature is measured as {Tf} °C. What is the specific heat of the metal in cal/g·°C? (c<sub>water</sub> = 1 cal/g·°C; heat loss to the surroundings is negligible.)",
       "Ein Metallzylinder der Masse {m} g wird in siedendem Wasser gehalten, bis er 100 °C erreicht hat, und dann schnell in ein Kalorimeter gebracht. Im Kalorimeter befinden sich {mw} g Wasser mit {Tw} °C; die Wärmekapazität des Kalorimetergefäßes (einschließlich Rührer) beträgt {C} cal/°C, d. h. {C} cal erwärmen das Gefäß um 1 °C. Die Gleichgewichtstemperatur wird zu {Tf} °C gemessen. Wie groß ist die spezifische Wärmekapazität des Metalls in cal/g·°C? (c<sub>Wasser</sub> = 1 cal/g·°C; Wärmeverluste an die Umgebung sind vernachlässigbar.)",
     ),
+    scenarios: [
+      {}, // 1: metal silindir
+      { // 2: madeni para
+        text: T(
+          "Kütlesi {m} g olan bir metal para yığını, kaynayan suyun içinde sıcaklığı 100 °C olana kadar bekletiliyor; sonra hızla bir kalorimetreye aktarılıyor. Kalorimetrede {Tw} °C sıcaklıkta {mw} g su bulunuyor; kalorimetre kabının (karıştırıcı dahil) ısı sığası {C} cal/°C'dir, yani kabın sıcaklığını 1 °C artırmak için {C} cal gerekir. Isıl denge sıcaklığı {Tf} °C olarak ölçüldüğüne göre metalin öz ısısı kaç cal/g·°C'dir? (c<sub>su</sub> = 1 cal/g·°C; dışarıya ısı kaybı önemsizdir.)",
+          "A stack of metal coins of mass {m} g is kept in boiling water until its temperature reaches 100 °C and is then quickly transferred into a calorimeter. The calorimeter contains {mw} g of water at {Tw} °C; the heat capacity of the calorimeter vessel (including the stirrer) is {C} cal/°C, i.e. {C} cal raise the vessel's temperature by 1 °C. The equilibrium temperature is measured as {Tf} °C. What is the specific heat of the metal in cal/g·°C? (c<sub>water</sub> = 1 cal/g·°C; heat loss to the surroundings is negligible.)",
+          "Ein Stapel Metallmünzen der Masse {m} g wird in siedendem Wasser gehalten, bis er 100 °C erreicht hat, und dann schnell in ein Kalorimeter gebracht. Im Kalorimeter befinden sich {mw} g Wasser mit {Tw} °C; die Wärmekapazität des Kalorimetergefäßes (einschließlich Rührer) beträgt {C} cal/°C, d. h. {C} cal erwärmen das Gefäß um 1 °C. Die Gleichgewichtstemperatur wird zu {Tf} °C gemessen. Wie groß ist die spezifische Wärmekapazität des Metalls in cal/g·°C? (c<sub>Wasser</sub> = 1 cal/g·°C; Wärmeverluste an die Umgebung sind vernachlässigbar.)"),
+      },
+      { // 3: tava
+        text: T(
+          "Kütlesi {m} g olan bir demir tava parçası, kaynayan suyun içinde sıcaklığı 100 °C olana kadar bekletiliyor; sonra hızla bir kalorimetreye aktarılıyor. Kalorimetrede {Tw} °C sıcaklıkta {mw} g su bulunuyor; kalorimetre kabının (karıştırıcı dahil) ısı sığası {C} cal/°C'dir, yani kabın sıcaklığını 1 °C artırmak için {C} cal gerekir. Isıl denge sıcaklığı {Tf} °C olarak ölçüldüğüne göre parçanın öz ısısı kaç cal/g·°C'dir? (c<sub>su</sub> = 1 cal/g·°C; dışarıya ısı kaybı önemsizdir.)",
+          "A {m} g piece of an iron pan is kept in boiling water until its temperature reaches 100 °C and is then quickly transferred into a calorimeter. The calorimeter contains {mw} g of water at {Tw} °C; the heat capacity of the calorimeter vessel (including the stirrer) is {C} cal/°C, i.e. {C} cal raise the vessel's temperature by 1 °C. The equilibrium temperature is measured as {Tf} °C. What is the specific heat of the piece in cal/g·°C? (c<sub>water</sub> = 1 cal/g·°C; heat loss to the surroundings is negligible.)",
+          "Ein {m} g schweres Stück einer Eisenpfanne wird in siedendem Wasser gehalten, bis es 100 °C erreicht hat, und dann schnell in ein Kalorimeter gebracht. Im Kalorimeter befinden sich {mw} g Wasser mit {Tw} °C; die Wärmekapazität des Kalorimetergefäßes (einschließlich Rührer) beträgt {C} cal/°C, d. h. {C} cal erwärmen das Gefäß um 1 °C. Die Gleichgewichtstemperatur wird zu {Tf} °C gemessen. Wie groß ist die spezifische Wärmekapazität des Stücks in cal/g·°C? (c<sub>Wasser</sub> = 1 cal/g·°C; Wärmeverluste an die Umgebung sind vernachlässigbar.)"),
+      },
+      { // 4: gizemli taş / mineral
+        text: T(
+          "Bir jeoloji öğrencisi, kütlesi {m} g olan bir maden örneğini kaynayan suda sıcaklığı 100 °C olana kadar bekletip hızla bir kalorimetreye aktarıyor. Kalorimetrede {Tw} °C sıcaklıkta {mw} g su bulunuyor; kalorimetre kabının (karıştırıcı dahil) ısı sığası {C} cal/°C'dir, yani kabın sıcaklığını 1 °C artırmak için {C} cal gerekir. Isıl denge sıcaklığı {Tf} °C ölçüldüğüne göre örneğin öz ısısı kaç cal/g·°C'dir? (c<sub>su</sub> = 1 cal/g·°C; dışarıya ısı kaybı önemsizdir.)",
+          "A geology student keeps a {m} g ore sample in boiling water until its temperature reaches 100 °C and then quickly transfers it into a calorimeter. The calorimeter contains {mw} g of water at {Tw} °C; the heat capacity of the calorimeter vessel (including the stirrer) is {C} cal/°C, i.e. {C} cal raise the vessel's temperature by 1 °C. The equilibrium temperature is measured as {Tf} °C. What is the specific heat of the sample in cal/g·°C? (c<sub>water</sub> = 1 cal/g·°C; heat loss to the surroundings is negligible.)",
+          "Eine Geologiestudentin hält eine {m} g schwere Erzprobe in siedendem Wasser, bis sie 100 °C erreicht hat, und bringt sie dann schnell in ein Kalorimeter. Im Kalorimeter befinden sich {mw} g Wasser mit {Tw} °C; die Wärmekapazität des Kalorimetergefäßes (einschließlich Rührer) beträgt {C} cal/°C, d. h. {C} cal erwärmen das Gefäß um 1 °C. Die Gleichgewichtstemperatur wird zu {Tf} °C gemessen. Wie groß ist die spezifische Wärmekapazität der Probe in cal/g·°C? (c<sub>Wasser</sub> = 1 cal/g·°C; Wärmeverluste an die Umgebung sind vernachlässigbar.)"),
+      },
+      { // 5: mücevher / altın külçe
+        text: T(
+          "Bir kuyumcu, kütlesi {m} g olan bir külçeyi kaynayan suda sıcaklığı 100 °C olana kadar bekletip hızla bir kalorimetreye aktarıyor. Kalorimetrede {Tw} °C sıcaklıkta {mw} g su bulunuyor; kalorimetre kabının (karıştırıcı dahil) ısı sığası {C} cal/°C'dir, yani kabın sıcaklığını 1 °C artırmak için {C} cal gerekir. Isıl denge sıcaklığı {Tf} °C ölçüldüğüne göre külçenin öz ısısı kaç cal/g·°C'dir? (c<sub>su</sub> = 1 cal/g·°C; dışarıya ısı kaybı önemsizdir.)",
+          "A jeweller keeps a {m} g ingot in boiling water until its temperature reaches 100 °C and then quickly transfers it into a calorimeter. The calorimeter contains {mw} g of water at {Tw} °C; the heat capacity of the calorimeter vessel (including the stirrer) is {C} cal/°C, i.e. {C} cal raise the vessel's temperature by 1 °C. The equilibrium temperature is measured as {Tf} °C. What is the specific heat of the ingot in cal/g·°C? (c<sub>water</sub> = 1 cal/g·°C; heat loss to the surroundings is negligible.)",
+          "Ein Juwelier hält einen {m} g schweren Barren in siedendem Wasser, bis er 100 °C erreicht hat, und bringt ihn dann schnell in ein Kalorimeter. Im Kalorimeter befinden sich {mw} g Wasser mit {Tw} °C; die Wärmekapazität des Kalorimetergefäßes (einschließlich Rührer) beträgt {C} cal/°C, d. h. {C} cal erwärmen das Gefäß um 1 °C. Die Gleichgewichtstemperatur wird zu {Tf} °C gemessen. Wie groß ist die spezifische Wärmekapazität des Barrens in cal/g·°C? (c<sub>Wasser</sub> = 1 cal/g·°C; Wärmeverluste an die Umgebung sind vernachlässigbar.)"),
+      },
+    ],
   });
 
   // Buz şablonlarının ortak ilk üç adımı (Q1, Q2 ve karar)

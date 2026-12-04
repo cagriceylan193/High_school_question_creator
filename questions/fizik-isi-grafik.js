@@ -64,6 +64,33 @@
       }, [[0, v.T0], [v.tK, TK]], [[0, v.T0], [v.tL, TL]]));
       return s;
     },
+    scenarios: [
+      {}, // 1: sıvılar
+      { // 2: mutfak sıvıları
+        text: T(
+          "Bir mutfak laboratuvarında kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan K ve L pişirme sıvıları, eşit güçteki özdeş iki ocak gözüyle ayrı ayrı ısıtılıyor. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir. Buna göre öz ısıların oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Isı kayıpları önemsizdir; sıvılar bu aralıkta hâl değiştirmiyor.)",
+          "In a kitchen lab, cooking liquids K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated separately by two identical hobs of equal power. Their temperature–time graphs are shown. What is the ratio of their specific heats, c<sub>K</sub> / c<sub>L</sub>? (Heat losses are negligible; the liquids do not change state in this range.)",
+          "In einem Küchenlabor werden die Kochflüssigkeiten K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt mit zwei baugleichen Herdplatten gleicher Leistung erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. Wie groß ist das Verhältnis der spezifischen Wärmekapazitäten c<sub>K</sub> / c<sub>L</sub>? (Wärmeverluste sind vernachlässigbar; die Flüssigkeiten ändern in diesem Bereich ihren Aggregatzustand nicht.)"),
+      },
+      { // 3: motor soğutma
+        text: T(
+          "Bir otomotiv laboratuvarında kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan K ve L soğutma sıvıları, eşit güçteki özdeş iki rezistansla ayrı ayrı ısıtılıyor. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir. Buna göre öz ısıların oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Isı kayıpları önemsizdir; sıvılar bu aralıkta hâl değiştirmiyor.)",
+          "In an automotive lab, coolant liquids K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated separately by two identical resistors of equal power. Their temperature–time graphs are shown. What is the ratio of their specific heats, c<sub>K</sub> / c<sub>L</sub>? (Heat losses are negligible; the liquids do not change state in this range.)",
+          "In einem Kfz-Labor werden die Kühlflüssigkeiten K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt mit zwei baugleichen Heizwiderständen gleicher Leistung erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. Wie groß ist das Verhältnis der spezifischen Wärmekapazitäten c<sub>K</sub> / c<sub>L</sub>? (Wärmeverluste sind vernachlässigbar; die Flüssigkeiten ändern in diesem Bereich ihren Aggregatzustand nicht.)"),
+      },
+      { // 4: kimya deneyi
+        text: T(
+          "Bir kimya deneyinde kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan K ve L çözeltileri, eşit güçteki özdeş iki ısıtıcı plakayla ayrı ayrı ısıtılıyor. Çözeltilerin sıcaklık–zaman grafikleri şekildeki gibidir. Buna göre öz ısıların oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Isı kayıpları önemsizdir; çözeltiler bu aralıkta hâl değiştirmiyor.)",
+          "In a chemistry experiment, solutions K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated separately on two identical hot plates of equal power. Their temperature–time graphs are shown. What is the ratio of their specific heats, c<sub>K</sub> / c<sub>L</sub>? (Heat losses are negligible; the solutions do not change state in this range.)",
+          "In einem Chemieexperiment werden die Lösungen K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt auf zwei baugleichen Heizplatten gleicher Leistung erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. Wie groß ist das Verhältnis der spezifischen Wärmekapazitäten c<sub>K</sub> / c<sub>L</sub>? (Wärmeverluste sind vernachlässigbar; die Lösungen ändern in diesem Bereich ihren Aggregatzustand nicht.)"),
+      },
+      { // 5: güneş enerjili sistem
+        text: T(
+          "Bir güneş enerjisi deneyinde kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan K ve L ısı taşıyıcı sıvıları, eşit güçteki özdeş iki lambayla ayrı ayrı ısıtılıyor. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir. Buna göre öz ısıların oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Isı kayıpları önemsizdir; sıvılar bu aralıkta hâl değiştirmiyor.)",
+          "In a solar-energy experiment, heat-transfer liquids K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated separately by two identical lamps of equal power. Their temperature–time graphs are shown. What is the ratio of their specific heats, c<sub>K</sub> / c<sub>L</sub>? (Heat losses are negligible; the liquids do not change state in this range.)",
+          "In einem Solarenergie-Versuch werden die Wärmeträgerflüssigkeiten K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt mit zwei baugleichen Lampen gleicher Leistung erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. Wie groß ist das Verhältnis der spezifischen Wärmekapazitäten c<sub>K</sub> / c<sub>L</sub>? (Wärmeverluste sind vernachlässigbar; die Flüssigkeiten ändern in diesem Bereich ihren Aggregatzustand nicht.)"),
+      },
+    ],
   });
 
   // ---------- 2) Sıcaklık–ısı grafiğinden başka kütle için gereken ısı ----------
@@ -106,6 +133,33 @@
       }));
       return s;
     },
+    scenarios: [
+      {}, // 1: saf katı
+      { // 2: parafin
+        text: T(
+          "Kütlesi {m} g olan saf bir parafin parçasına verilen ısıya bağlı sıcaklık grafiği şekildeki gibidir. Aynı parafinden alınan M = {M} g kütleli katı bir parça {T0} °C sıcaklıktan başlayarak {if:ph == 1|kütlesinin {if:fr == 0.5|yarısı|{if:fr == 0.25|dörtte biri|dörtte üçü}} eriyinceye kadar|{Tx} °C sıcaklığa kadar} ısıtılırsa kaç kJ ısı gerekir? (Isı kayıpları önemsizdir.)",
+          "The graph shows the temperature of a {m} g piece of pure paraffin against the heat supplied to it. A solid piece of the same paraffin with mass M = {M} g, initially at {T0} °C, is heated {if:ph == 1|until {if:fr == 0.5|half|{if:fr == 0.25|one quarter|three quarters}} of its mass has melted|to {Tx} °C}. How much heat, in kJ, is needed? (Heat losses are negligible.)",
+          "Das Diagramm zeigt die Temperatur eines {m} g schweren Stücks reinen Paraffins in Abhängigkeit von der zugeführten Wärme. Ein festes Stück desselben Paraffins mit der Masse M = {M} g und der Anfangstemperatur {T0} °C wird erwärmt, {if:ph == 1|bis {if:fr == 0.5|die Hälfte|{if:fr == 0.25|ein Viertel|drei Viertel}} seiner Masse geschmolzen ist|bis es {Tx} °C erreicht}. Wie viel Wärme in kJ ist dafür nötig? (Wärmeverluste sind vernachlässigbar.)"),
+      },
+      { // 3: metal külçe
+        text: T(
+          "Bir dökümhanede kütlesi {m} g olan saf bir metal numunesine verilen ısıya bağlı sıcaklık grafiği şekildeki gibidir. Aynı metalden alınan M = {M} g kütleli katı bir külçe {T0} °C sıcaklıktan başlayarak {if:ph == 1|kütlesinin {if:fr == 0.5|yarısı|{if:fr == 0.25|dörtte biri|dörtte üçü}} eriyinceye kadar|{Tx} °C sıcaklığa kadar} ısıtılırsa kaç kJ ısı gerekir? (Isı kayıpları önemsizdir.)",
+          "In a foundry, the graph shows the temperature of a {m} g sample of a pure metal against the heat supplied to it. A solid ingot of the same metal with mass M = {M} g, initially at {T0} °C, is heated {if:ph == 1|until {if:fr == 0.5|half|{if:fr == 0.25|one quarter|three quarters}} of its mass has melted|to {Tx} °C}. How much heat, in kJ, is needed? (Heat losses are negligible.)",
+          "In einer Gießerei zeigt das Diagramm die Temperatur einer {m} g schweren Probe eines reinen Metalls in Abhängigkeit von der zugeführten Wärme. Ein fester Barren desselben Metalls mit der Masse M = {M} g und der Anfangstemperatur {T0} °C wird erwärmt, {if:ph == 1|bis {if:fr == 0.5|die Hälfte|{if:fr == 0.25|ein Viertel|drei Viertel}} seiner Masse geschmolzen ist|bis er {Tx} °C erreicht}. Wie viel Wärme in kJ ist dafür nötig? (Wärmeverluste sind vernachlässigbar.)"),
+      },
+      { // 4: çikolata / kakao yağı
+        text: T(
+          "Bir çikolata atölyesinde kütlesi {m} g olan saf bir kakao yağı parçasına verilen ısıya bağlı sıcaklık grafiği şekildeki gibidir. Aynı yağdan alınan M = {M} g kütleli katı bir blok {T0} °C sıcaklıktan başlayarak {if:ph == 1|kütlesinin {if:fr == 0.5|yarısı|{if:fr == 0.25|dörtte biri|dörtte üçü}} eriyinceye kadar|{Tx} °C sıcaklığa kadar} ısıtılırsa kaç kJ ısı gerekir? (Isı kayıpları önemsizdir.)",
+          "In a chocolate workshop, the graph shows the temperature of a {m} g piece of pure cocoa butter against the heat supplied to it. A solid block of the same butter with mass M = {M} g, initially at {T0} °C, is heated {if:ph == 1|until {if:fr == 0.5|half|{if:fr == 0.25|one quarter|three quarters}} of its mass has melted|to {Tx} °C}. How much heat, in kJ, is needed? (Heat losses are negligible.)",
+          "In einer Schokoladenwerkstatt zeigt das Diagramm die Temperatur eines {m} g schweren Stücks reiner Kakaobutter in Abhängigkeit von der zugeführten Wärme. Ein fester Block derselben Butter mit der Masse M = {M} g und der Anfangstemperatur {T0} °C wird erwärmt, {if:ph == 1|bis {if:fr == 0.5|die Hälfte|{if:fr == 0.25|ein Viertel|drei Viertel}} seiner Masse geschmolzen ist|bis er {Tx} °C erreicht}. Wie viel Wärme in kJ ist dafür nötig? (Wärmeverluste sind vernachlässigbar.)"),
+      },
+      { // 5: laboratuvar numunesi
+        text: T(
+          "Bir malzeme laboratuvarında kütlesi {m} g olan bilinmeyen saf bir katı numuneye verilen ısıya bağlı sıcaklık grafiği şekildeki gibidir. Aynı maddeden alınan M = {M} g kütleli katı bir numune {T0} °C sıcaklıktan başlayarak {if:ph == 1|kütlesinin {if:fr == 0.5|yarısı|{if:fr == 0.25|dörtte biri|dörtte üçü}} eriyinceye kadar|{Tx} °C sıcaklığa kadar} ısıtılırsa kaç kJ ısı gerekir? (Isı kayıpları önemsizdir.)",
+          "In a materials lab, the graph shows the temperature of a {m} g sample of an unknown pure solid against the heat supplied to it. A solid specimen of the same substance with mass M = {M} g, initially at {T0} °C, is heated {if:ph == 1|until {if:fr == 0.5|half|{if:fr == 0.25|one quarter|three quarters}} of its mass has melted|to {Tx} °C}. How much heat, in kJ, is needed? (Heat losses are negligible.)",
+          "In einem Materiallabor zeigt das Diagramm die Temperatur einer {m} g schweren Probe eines unbekannten reinen Feststoffs in Abhängigkeit von der zugeführten Wärme. Eine feste Probe desselben Stoffes mit der Masse M = {M} g und der Anfangstemperatur {T0} °C wird erwärmt, {if:ph == 1|bis {if:fr == 0.5|die Hälfte|{if:fr == 0.25|ein Viertel|drei Viertel}} seiner Masse geschmolzen ist|bis sie {Tx} °C erreicht}. Wie viel Wärme in kJ ist dafür nötig? (Wärmeverluste sind vernachlässigbar.)"),
+      },
+    ],
   });
 
   // ---------- 3) İki katının grafiklerini karşılaştırma (yargı) ----------
@@ -164,6 +218,33 @@
       }, ptsK, ptsL));
       return s;
     },
+    scenarios: [
+      {}, // 1: saf katılar
+      { // 2: metal atölyesi
+        text: T(
+          "Bir metal atölyesinde kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan saf katı K ve L alaşım parçaları, özdeş iki ocakla ayrı ayrı ısıtılıyor. Parçaların sıcaklık–zaman grafikleri şekildeki gibidir. (Isı kayıpları önemsizdir.) Buna göre,",
+          "In a metal workshop, pure solid alloy pieces K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated separately by two identical furnaces. Their temperature–time graphs are shown. (Heat losses are negligible.)",
+          "In einer Metallwerkstatt werden die reinen festen Legierungsstücke K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt mit zwei baugleichen Öfen erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. (Wärmeverluste sind vernachlässigbar.)"),
+      },
+      { // 3: mum atölyesi
+        text: T(
+          "Bir mum atölyesinde kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan saf katı K ve L mum türleri, özdeş iki ısıtıcıyla ayrı ayrı ısıtılıyor. Mumların sıcaklık–zaman grafikleri şekildeki gibidir. (Isı kayıpları önemsizdir.) Buna göre,",
+          "In a candle workshop, pure solid wax types K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated separately by two identical heaters. Their temperature–time graphs are shown. (Heat losses are negligible.)",
+          "In einer Kerzenwerkstatt werden die reinen festen Wachssorten K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt mit zwei baugleichen Heizungen erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. (Wärmeverluste sind vernachlässigbar.)"),
+      },
+      { // 4: öğrenci deneyi
+        text: T(
+          "Bir öğrenci, laboratuvarda kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan bilinmeyen saf katı K ve L numunelerini özdeş iki ısıtıcıyla ayrı ayrı ısıtıp sıcaklıklarını kaydediyor. Numunelerin sıcaklık–zaman grafikleri şekildeki gibidir. (Isı kayıpları önemsizdir.) Buna göre,",
+          "In the lab, a student heats unknown pure solid samples K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, separately with two identical heaters and records their temperatures. Their temperature–time graphs are shown. (Heat losses are negligible.)",
+          "Im Labor erwärmt ein Schüler unbekannte reine feste Proben K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt mit zwei baugleichen Heizungen und notiert ihre Temperaturen. Ihre Temperatur-Zeit-Diagramme sind abgebildet. (Wärmeverluste sind vernachlässigbar.)"),
+      },
+      { // 5: kuyumcu / lehim
+        text: T(
+          "Bir elektronik atölyesinde kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan saf katı K ve L lehim türleri, özdeş iki havya istasyonuyla ayrı ayrı ısıtılıyor. Lehimlerin sıcaklık–zaman grafikleri şekildeki gibidir. (Isı kayıpları önemsizdir.) Buna göre,",
+          "In an electronics workshop, pure solid solder types K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated separately by two identical soldering stations. Their temperature–time graphs are shown. (Heat losses are negligible.)",
+          "In einer Elektronikwerkstatt werden die reinen festen Lotsorten K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt mit zwei baugleichen Lötstationen erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. (Wärmeverluste sind vernachlässigbar.)"),
+      },
+    ],
   });
 
   // ---------- adım adım çözümler ----------
