@@ -552,6 +552,79 @@
       "Two forces of {a} N and {b} N act on the same point, with an angle of {th}° between them. What is the magnitude of the resultant force in N? (cos 60° = 0.5; cos 90° = 0; cos 120° = −0.5)",
       "Zwei Kräfte von {a} N und {b} N greifen im selben Punkt an und schließen den Winkel {th}° ein. Wie groß ist die resultierende Kraft in N? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)",
     ),
+    // Kurgular: iki vektörün açılı toplamı (kosinüs teoremi); yer değiştirme, halat kuvvetleri, dengeleyici kuvvet, hız.
+    scenarios: [
+      {}, // 1: aynı noktaya etki eden iki kuvvet (ana şablon)
+      { // 2: yelkenlinin iki bacaklı rotası; limandan uzaklık
+        unit: "km",
+        text: T(
+          "Bir yelkenli limandan çıkıp önce {a} km doğuya gidiyor. Sonra rotasını kuzeye doğru {th}° çevirerek {b} km daha yol alıyor. Yelkenli bu noktada limandan kaç km uzaktadır? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)",
+          "A sailing boat leaves the harbour and first sails {a} km east. It then turns its course {th}° towards the north and sails another {b} km. How far from the harbour is the boat now, in km? (cos 60° = 0.5; cos 90° = 0; cos 120° = −0.5)",
+          "Ein Segelboot verlässt den Hafen und segelt zuerst {a} km nach Osten. Dann dreht es seinen Kurs um {th}° nach Norden und segelt weitere {b} km. Wie viele km ist es jetzt vom Hafen entfernt? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)"),
+        figure: (v, f) => {
+          const r = (v.th * Math.PI) / 180, P = [[0, 0], [v.a, 0], [v.a + v.b * Math.cos(r), v.b * Math.sin(r)]];
+          const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]), k = Math.min(200 / (Math.max(...xs) - Math.min(...xs)), 110 / (Math.max(...ys) - Math.min(...ys) || 1));
+          const X = (p) => 30 + (p[0] - Math.min(...xs)) * k, Y = (p) => 140 - p[1] * k, s = f.svg(260, 160);
+          s.add(f.arrow(X(P[0]), Y(P[0]), X(P[1]), Y(P[1]), "acc"), f.arrow(X(P[1]), Y(P[1]), X(P[2]), Y(P[2]), "acc"), f.dashed(X(P[0]), Y(P[0]), X(P[2]), Y(P[2])), f.dot(X(P[0]), Y(P[0]), 3),
+            f.text(X(P[0]), Y(P[0]) + 14, f.t({ tr: "liman", en: "harbour", de: "Hafen" }), { cls: "mut", size: 10 }), f.text(240, 16, "K ↑", { cls: "mut", size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Yer değiştirmeler vektörel toplanır; iki yer değiştirme vektörü arasındaki açı, rotanın döndüğü açıdır: {th}°.", "d² = {a}² + {b}² + 2 · {a} · {b} · cos {th}° = {=a*a} + {=b*b} + ({=round(2*a*b*cos(th))}) = {=round(R*R)}.", "d = {R} km. (Alınan yol {=a+b} km'dir; uzaklık bundan küçüktür.)"],
+          en: ["Displacements add as vectors; the angle between the two displacement vectors is the angle the course turned through: {th}°.", "d² = {a}² + {b}² + 2 · {a} · {b} · cos {th}° = {=a*a} + {=b*b} + ({=round(2*a*b*cos(th))}) = {=round(R*R)}.", "d = {R} km. (The distance sailed is {=a+b} km; the distance from the harbour is smaller.)"],
+          de: ["Verschiebungen addieren sich vektoriell; der Winkel zwischen den beiden Verschiebungen ist der Drehwinkel des Kurses: {th}°.", "d² = {a}² + {b}² + 2 · {a} · {b} · cos {th}° = {=a*a} + {=b*b} + ({=round(2*a*b*cos(th))}) = {=round(R*R)}.", "d = {R} km. (Der gesegelte Weg ist {=a+b} km; der Abstand zum Hafen ist kleiner.)"],
+        },
+      },
+      { // 3: gemiyi çeken iki römorkör
+        unit: "kN",
+        distractors: ["a + b", "abs(a - b)", "sqrt(a * a + b * b)", "sqrt(a * a + b * b - 2 * a * b * cos(th))", "(a + b) / 2"],
+        text: T(
+          "Limana yanaşan bir gemi, iki römorkör tarafından halatlarla çekiliyor. Halatlardaki çekme kuvvetleri {a} kN ve {b} kN, iki halat arasındaki açı ise {th}°'dir. Halatların gemiye uyguladığı bileşke kuvvetin büyüklüğü kaç kN'dir? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)",
+          "A ship coming into port is pulled by two tugboats with ropes. The ropes pull with {a} kN and {b} kN, and the angle between the two ropes is {th}°. What is the magnitude of the resultant force of the ropes on the ship, in kN? (cos 60° = 0.5; cos 90° = 0; cos 120° = −0.5)",
+          "Ein einlaufendes Schiff wird von zwei Schleppern an Trossen gezogen. Die Trossen ziehen mit {a} kN und {b} kN, der Winkel zwischen ihnen beträgt {th}°. Wie groß ist die resultierende Kraft der Trossen auf das Schiff in kN? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)"),
+        figure: (v, f) => {
+          const s = f.svg(260, 150), h = (v.th * Math.PI) / 360, L = 100;
+          s.add(f.path("M 20 75 q 30 -22 70 -12 l 0 24 q -40 10 -70 -12 z", "obj"),
+            f.arrow(90, 75, 90 + L * Math.cos(h), 75 - L * Math.sin(h), "acc"), f.arrow(90, 75, 90 + L * Math.cos(h), 75 + L * Math.sin(h), "acc"),
+            f.text(100 + L * Math.cos(h), 75 - L * Math.sin(h), f.$("a") + " kN", { cls: "mut", size: 10, a: "start" }), f.text(100 + L * Math.cos(h), 80 + L * Math.sin(h), f.$("b") + " kN", { cls: "mut", size: 10, a: "start" }),
+            f.text(120, 79, f.$("th") + "°", { size: 10, a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["Halat kuvvetleri aynı noktaya (gemiye) etki eden iki vektördür; aralarındaki açı {th}°.", "R² = {a}² + {b}² + 2 · {a} · {b} · cos {th}° = {=a*a} + {=b*b} + ({=round(2*a*b*cos(th))}) = {=round(R*R)}.", "R = {R} kN."],
+          en: ["The rope forces are two vectors acting on the same object (the ship) with {th}° between them.", "R² = {a}² + {b}² + 2 · {a} · {b} · cos {th}° = {=a*a} + {=b*b} + ({=round(2*a*b*cos(th))}) = {=round(R*R)}.", "R = {R} kN."],
+          de: ["Die Trossenkräfte sind zwei Vektoren am selben Körper (dem Schiff) mit {th}° dazwischen.", "R² = {a}² + {b}² + 2 · {a} · {b} · cos {th}° = {=a*a} + {=b*b} + ({=round(2*a*b*cos(th))}) = {=round(R*R)}.", "R = {R} kN."],
+        },
+      },
+      { // 4: üç ipe bağlı halka; üçüncü ipteki gerilme (dengeleyici)
+        text: T(
+          "Yatay ve sürtünmesiz bir masada duran hafif bir halkaya üç ip bağlıdır ve halka durgundur. İki ipteki gerilme kuvvetleri {a} N ve {b} N, bu iki ip arasındaki açı {th}°'dir. Üçüncü ipteki gerilme kuvveti kaç N'dir? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)",
+          "Three strings are tied to a light ring resting on a smooth horizontal table, and the ring is at rest. The tensions in two of the strings are {a} N and {b} N, and the angle between these two strings is {th}°. What is the tension in the third string, in N? (cos 60° = 0.5; cos 90° = 0; cos 120° = −0.5)",
+          "An einem leichten Ring auf einem glatten waagerechten Tisch sind drei Schnüre befestigt; der Ring ruht. Zwei Schnüre ziehen mit {a} N und {b} N, der Winkel zwischen ihnen beträgt {th}°. Wie groß ist die Kraft in der dritten Schnur in N? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)"),
+        steps: {
+          tr: ["Halka durgun olduğundan üç kuvvetin bileşkesi sıfırdır: üçüncü ip, ilk iki kuvvetin bileşkesine eşit büyüklükte ve zıt yönde çeker.", "R² = {a}² + {b}² + 2 · {a} · {b} · cos {th}° = {=a*a} + {=b*b} + ({=round(2*a*b*cos(th))}) = {=round(R*R)}.", "Üçüncü ipteki gerilme: {R} N."],
+          en: ["The ring is at rest, so the three forces add up to zero: the third string pulls with the same magnitude as the resultant of the first two, in the opposite direction.", "R² = {a}² + {b}² + 2 · {a} · {b} · cos {th}° = {=a*a} + {=b*b} + ({=round(2*a*b*cos(th))}) = {=round(R*R)}.", "Tension in the third string: {R} N."],
+          de: ["Der Ring ruht, also ist die Summe der drei Kräfte null: Die dritte Schnur zieht so stark wie die Resultierende der ersten beiden, aber entgegengesetzt.", "R² = {a}² + {b}² + 2 · {a} · {b} · cos {th}° = {=a*a} + {=b*b} + ({=round(2*a*b*cos(th))}) = {=round(R*R)}.", "Kraft in der dritten Schnur: {R} N."],
+        },
+      },
+      { // 5: akıntıda motorbot; yere göre sürat
+        vars: {
+          s: { min: 1, max: 6 }, kk: { values: [1] },
+          a: "pick(s, 6, 5, 3, 7, 3, 8)", b: "pick(s, 8, 8, 5, 8, 8, 15)",
+          th: "pick(s, 90, 120, 60, 60, 120, 90)", R: "pick(s, 10, 7, 7, 13, 7, 17)",
+        },
+        unit: "km/h",
+        text: T(
+          "Bir motorbot suya göre {b} km/h süratle ilerliyor. Nehirde akıntının sürati {a} km/h'tir ve akıntının yönü ile motorbotun burnunun yönü arasındaki açı {th}°'dir. Motorbotun kıyıya göre süratinin büyüklüğü kaç km/h'tir? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)",
+          "A motorboat moves at {b} km/h relative to the water. The river current flows at {a} km/h, and the angle between the current and the direction the bow points is {th}°. What is the magnitude of the boat's velocity relative to the bank, in km/h? (cos 60° = 0.5; cos 90° = 0; cos 120° = −0.5)",
+          "Ein Motorboot fährt mit {b} km/h relativ zum Wasser. Die Strömung hat {a} km/h, und der Winkel zwischen Strömung und Bugrichtung beträgt {th}°. Wie groß ist die Geschwindigkeit des Boots relativ zum Ufer in km/h? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)"),
+        steps: {
+          tr: ["Kıyıya göre hız = suya göre hız + akıntının hızı (vektörel); aralarındaki açı {th}°.", "υ² = {b}² + {a}² + 2 · {b} · {a} · cos {th}° = {=a*a+b*b} + ({=round(2*a*b*cos(th))}) = {=round(R*R)}.", "υ = {R} km/h."],
+          en: ["Velocity relative to the bank = velocity relative to the water + current velocity (vectors), with {th}° between them.", "υ² = {b}² + {a}² + 2 · {b} · {a} · cos {th}° = {=a*a+b*b} + ({=round(2*a*b*cos(th))}) = {=round(R*R)}.", "υ = {R} km/h."],
+          de: ["Geschwindigkeit relativ zum Ufer = Geschwindigkeit relativ zum Wasser + Strömungsgeschwindigkeit (vektoriell), mit {th}° dazwischen.", "υ² = {b}² + {a}² + 2 · {b} · {a} · cos {th}° = {=a*a+b*b} + ({=round(2*a*b*cos(th))}) = {=round(R*R)}.", "υ = {R} km/h."],
+        },
+      },
+    ],
   });
 
   add({
@@ -564,6 +637,71 @@
       "A force of {F} N points into the first quadrant at an angle of {ang}° to the +x axis. What is the magnitude of its {if:ax|x|y} component in N?",
       "Eine Kraft von {F} N zeigt in den ersten Quadranten und schließt mit der +x-Achse den Winkel {ang}° ein. Wie groß ist ihre {if:ax|x|y}-Komponente in N?",
     )),
+    // Kurgular: bir vektörü dik bileşenlerine ayırma; kızak ipi, kalkan uçağın hızı, rampadaki ağırlık, patikada yer değiştirme.
+    scenarios: [
+      {}, // 1: x–y ekseninde kuvvet (ana şablon)
+      { // 2: kızağı açılı iple çeken çocuk
+        text: withTrig(T(
+          "Bir çocuk, karla kaplı yatay zemindeki kızağını yatayla {ang}° açı yapan bir iple {F} N büyüklüğünde kuvvetle çekiyor. İpteki kuvvetin {if:ax|kızağı yatayda ileri çeken bileşeninin|kızağı yukarı doğru kaldırmaya çalışan düşey bileşeninin} büyüklüğü kaç N'dir?",
+          "On level snow a child pulls a sledge with a rope at {ang}° to the horizontal, with a force of {F} N. What is the magnitude of the {if:ax|horizontal component that pulls the sledge forward|vertical component that tends to lift the sledge}, in N?",
+          "Ein Kind zieht seinen Schlitten auf ebenem Schnee mit einem Seil, das {ang}° mit der Waagerechten bildet, mit einer Kraft von {F} N. Wie groß ist die {if:ax|waagerechte Komponente, die den Schlitten nach vorn zieht|senkrechte Komponente, die den Schlitten anzuheben versucht}, in N?")),
+        figure: (v, f) => {
+          const s = f.svg(260, 120), r = (v.ang * Math.PI) / 180;
+          s.add(f.ground(10, 250, 100), f.rect(40, 84, 60, 12, "obj", 4), f.line(36, 98, 104, 98), f.arrow(100, 88, 100 + 110 * Math.cos(r), 88 - 110 * Math.sin(r), "acc"), f.dashed(100, 88, 220, 88),
+            f.text(130, 82, f.$("ang") + "°", { size: 10, a: "start" }), f.text(106 + 110 * Math.cos(r), 84 - 110 * Math.sin(r), f.$("F") + " N", { cls: "mut", size: 10, a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["İp kuvveti yatayla θ = {ang}° yapar: yatay bileşen F·cos θ, düşey bileşen F·sin θ.", "Yatay: {F} · cos {ang}° = {=F*if(ang==37,0.8,0.6)} N; düşey: {F} · sin {ang}° = {=F*if(ang==37,0.6,0.8)} N.", "İstenen bileşen: {=F*if(ax, if(ang==37,0.8,0.6), if(ang==37,0.6,0.8))} N."],
+          en: ["The rope force makes θ = {ang}° with the horizontal: horizontal component F·cos θ, vertical component F·sin θ.", "Horizontal: {F} · cos {ang}° = {=F*if(ang==37,0.8,0.6)} N; vertical: {F} · sin {ang}° = {=F*if(ang==37,0.6,0.8)} N.", "Requested component: {=F*if(ax, if(ang==37,0.8,0.6), if(ang==37,0.6,0.8))} N."],
+          de: ["Die Seilkraft bildet θ = {ang}° mit der Waagerechten: waagerechte Komponente F·cos θ, senkrechte F·sin θ.", "Waagerecht: {F} · cos {ang}° = {=F*if(ang==37,0.8,0.6)} N; senkrecht: {F} · sin {ang}° = {=F*if(ang==37,0.6,0.8)} N.", "Gesuchte Komponente: {=F*if(ax, if(ang==37,0.8,0.6), if(ang==37,0.6,0.8))} N."],
+        },
+      },
+      { // 3: kalkıştan sonra yükselen uçak; yatay hız / yükselme hızı
+        vars: { F: { values: [50, 75, 100, 150] }, ang: { values: [37, 53] }, ax: { values: [0, 1] } },
+        unit: "m/s",
+        text: withTrig(T(
+          "Kalkıştan sonra bir uçak, yatayla {ang}° açı yapan doğrultuda {F} m/s sabit süratle doğrusal olarak yükseliyor. Uçağın {if:ax|yatay hız bileşeninin|yükselme (düşey) hız bileşeninin} büyüklüğü kaç m/s'dir?",
+          "After take-off an aeroplane climbs in a straight line at a constant {F} m/s along a direction at {ang}° to the horizontal. What is the magnitude of its {if:ax|horizontal velocity component|rate of climb (vertical velocity component)}, in m/s?",
+          "Nach dem Start steigt ein Flugzeug geradlinig mit konstant {F} m/s unter {ang}° zur Waagerechten. Wie groß ist seine {if:ax|waagerechte Geschwindigkeitskomponente|Steiggeschwindigkeit (senkrechte Komponente)} in m/s?")),
+        steps: {
+          tr: ["Hız vektörü yatayla {ang}° yapar: υ<sub>x</sub> = υ·cos {ang}°, υ<sub>y</sub> = υ·sin {ang}°.", "υ<sub>x</sub> = {F} · {=if(ang==37,0.8,0.6)} = {=F*if(ang==37,0.8,0.6)} m/s; υ<sub>y</sub> = {F} · {=if(ang==37,0.6,0.8)} = {=F*if(ang==37,0.6,0.8)} m/s.", "İstenen: {=F*if(ax, if(ang==37,0.8,0.6), if(ang==37,0.6,0.8))} m/s."],
+          en: ["The velocity makes {ang}° with the horizontal: υ<sub>x</sub> = υ·cos {ang}°, υ<sub>y</sub> = υ·sin {ang}°.", "υ<sub>x</sub> = {F} · {=if(ang==37,0.8,0.6)} = {=F*if(ang==37,0.8,0.6)} m/s; υ<sub>y</sub> = {F} · {=if(ang==37,0.6,0.8)} = {=F*if(ang==37,0.6,0.8)} m/s.", "Requested: {=F*if(ax, if(ang==37,0.8,0.6), if(ang==37,0.6,0.8))} m/s."],
+          de: ["Die Geschwindigkeit bildet {ang}° mit der Waagerechten: υ<sub>x</sub> = υ·cos {ang}°, υ<sub>y</sub> = υ·sin {ang}°.", "υ<sub>x</sub> = {F} · {=if(ang==37,0.8,0.6)} = {=F*if(ang==37,0.8,0.6)} m/s; υ<sub>y</sub> = {F} · {=if(ang==37,0.6,0.8)} = {=F*if(ang==37,0.6,0.8)} m/s.", "Gesucht: {=F*if(ax, if(ang==37,0.8,0.6), if(ang==37,0.6,0.8))} m/s."],
+        },
+      },
+      { // 4: rampadaki kutunun ağırlığı; rampaya dik / paralel bileşen
+        text: withTrig(T(
+          "Eğim açısı {ang}° olan bir yükleme rampasının üzerinde ağırlığı {F} N olan bir koli duruyor. Kolinin ağırlığının {if:ax|rampa yüzeyine dik|rampa yüzeyine paralel} bileşeninin büyüklüğü kaç N'dir?",
+          "A parcel of weight {F} N rests on a loading ramp inclined at {ang}°. What is the magnitude of the component of its weight {if:ax|perpendicular to|parallel to} the ramp surface, in N?",
+          "Ein Paket mit der Gewichtskraft {F} N liegt auf einer Laderampe mit dem Neigungswinkel {ang}°. Wie groß ist die Komponente der Gewichtskraft {if:ax|senkrecht zur|parallel zur} Rampenfläche in N?")),
+        figure: (v, f) => {
+          const s = f.svg(260, 150), t = (v.ang * Math.PI) / 180, c = Math.cos(t), n = Math.sin(t), H = 150;
+          const x0 = 40, y0 = 135, x2 = x0 + H * c, y2 = y0 - H * n, mx = x0 + 0.5 * H * c, my = y0 - 0.5 * H * n;
+          s.add(f.poly([[x0, y0], [x2, y0], [x2, y2]], "thin"), f.poly([[mx, my], [mx + 26 * c, my - 26 * n], [mx + 26 * c - 22 * n, my - 26 * n - 22 * c], [mx - 22 * n, my - 22 * c]], "obj"),
+            f.text(x0 + 34, y0 - 5, f.$("ang") + "°", { size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Ağırlık düşeydir; rampaya dik doğrultu ile düşey arasındaki açı da {ang}°'dir.", "Rampaya dik bileşen G·cos {ang}° = {=F*if(ang==37,0.8,0.6)} N; rampaya paralel bileşen G·sin {ang}° = {=F*if(ang==37,0.6,0.8)} N.", "İstenen: {=F*if(ax, if(ang==37,0.8,0.6), if(ang==37,0.6,0.8))} N. Kontrol: iki bileşenin karelerinin toplamı {=F*F} = G²."],
+          en: ["The weight is vertical; the angle between the normal to the ramp and the vertical is also {ang}°.", "Perpendicular component W·cos {ang}° = {=F*if(ang==37,0.8,0.6)} N; parallel component W·sin {ang}° = {=F*if(ang==37,0.6,0.8)} N.", "Requested: {=F*if(ax, if(ang==37,0.8,0.6), if(ang==37,0.6,0.8))} N. Check: the squares of the components add up to {=F*F} = W²."],
+          de: ["Die Gewichtskraft ist senkrecht; auch der Winkel zwischen der Normalen der Rampe und der Senkrechten ist {ang}°.", "Senkrechte Komponente G·cos {ang}° = {=F*if(ang==37,0.8,0.6)} N; parallele Komponente G·sin {ang}° = {=F*if(ang==37,0.6,0.8)} N.", "Gesucht: {=F*if(ax, if(ang==37,0.8,0.6), if(ang==37,0.6,0.8))} N. Kontrolle: Die Quadrate der Komponenten ergeben {=F*F} = G²."],
+        },
+      },
+      { // 5: kuzeydoğuya giden patika; doğuya / kuzeye ilerleme
+        vars: { F: { values: [100, 200, 250, 500, 1000] }, ang: { values: [37, 53] }, ax: { values: [0, 1] } },
+        unit: "m",
+        text: withTrig(T(
+          "Bir yürüyüşçü, doğu doğrultusuyla {ang}° açı yapan ve kuzeydoğuya uzanan düz bir patikada {F} m yürüyor. Yürüyüşçü başladığı noktaya göre {if:ax|doğuya|kuzeye} doğru kaç m ilerlemiştir?",
+          "A hiker walks {F} m along a straight path that runs north-east at {ang}° to the east direction. How far {if:ax|east|north} of the starting point has the hiker moved, in metres?",
+          "Eine Wanderin geht {F} m auf einem geraden Pfad, der nach Nordosten unter {ang}° zur Ostrichtung verläuft. Wie viele Meter ist sie vom Startpunkt aus nach {if:ax|Osten|Norden} vorangekommen?")),
+        steps: {
+          tr: ["Yer değiştirme vektörü doğuyla {ang}° yapar: doğu bileşeni d·cos {ang}°, kuzey bileşeni d·sin {ang}°.", "Doğu: {F} · {=if(ang==37,0.8,0.6)} = {=F*if(ang==37,0.8,0.6)} m; kuzey: {F} · {=if(ang==37,0.6,0.8)} = {=F*if(ang==37,0.6,0.8)} m.", "İstenen: {=F*if(ax, if(ang==37,0.8,0.6), if(ang==37,0.6,0.8))} m."],
+          en: ["The displacement makes {ang}° with east: east component d·cos {ang}°, north component d·sin {ang}°.", "East: {F} · {=if(ang==37,0.8,0.6)} = {=F*if(ang==37,0.8,0.6)} m; north: {F} · {=if(ang==37,0.6,0.8)} = {=F*if(ang==37,0.6,0.8)} m.", "Requested: {=F*if(ax, if(ang==37,0.8,0.6), if(ang==37,0.6,0.8))} m."],
+          de: ["Die Verschiebung bildet {ang}° mit Osten: Ostkomponente d·cos {ang}°, Nordkomponente d·sin {ang}°.", "Osten: {F} · {=if(ang==37,0.8,0.6)} = {=F*if(ang==37,0.8,0.6)} m; Norden: {F} · {=if(ang==37,0.6,0.8)} = {=F*if(ang==37,0.6,0.8)} m.", "Gesucht: {=F*if(ax, if(ang==37,0.8,0.6), if(ang==37,0.6,0.8))} m."],
+        },
+      },
+    ],
   });
 
   add({
@@ -576,6 +714,72 @@
       "A lamp of weight {W} N hangs in equilibrium from two ropes attached to the ceiling. One rope makes 37° with the horizontal, the other 53°; the ropes are perpendicular to each other. What is the tension in N in the rope at {ang}° to the horizontal?",
       "Eine Lampe mit der Gewichtskraft {W} N hängt im Gleichgewicht an zwei an der Decke befestigten Seilen. Ein Seil bildet mit der Waagerechten 37°, das andere 53°; die Seile stehen senkrecht aufeinander. Wie groß ist die Seilkraft in N im Seil, das {ang}° mit der Waagerechten bildet?",
     )),
+    // Kurgular: üç kuvvetle denge (iki destek kuvveti birbirine dik ya da biri yatay); hamak, eğik düzlemde iple tutulan araba, V oluktaki top, yatay çekilen saksı.
+    scenarios: [
+      {}, // 1: iki iple asılı lamba (ana şablon)
+      { // 2: iki ağaca bağlı hamakta oturan çocuk
+        text: withTrig(T(
+          "İki ağaç arasına bağlanmış bir hamakta bir çocuk oturuyor; çocuk ve hamağın toplam ağırlığı {W} N'dir. Çocuk ortada oturmadığı için hamağın iki ucundaki halatlardan biri yatayla 37°, diğeri 53° açı yapıyor ve halatlar birbirine dik duruyor. Yatayla {ang}° açı yapan halattaki gerilme kuvveti kaç N'dir?",
+          "A child sits in a hammock tied between two trees; the child and the hammock weigh {W} N together. Because the child is not in the middle, one end rope makes 37° with the horizontal and the other 53°, and the ropes are perpendicular to each other. What is the tension in the rope at {ang}° to the horizontal, in N?",
+          "Ein Kind sitzt in einer zwischen zwei Bäumen gespannten Hängematte; Kind und Hängematte wiegen zusammen {W} N. Da das Kind nicht in der Mitte sitzt, bildet ein Endseil 37° und das andere 53° mit der Waagerechten, und die Seile stehen senkrecht aufeinander. Wie groß ist die Kraft im Seil, das {ang}° mit der Waagerechten bildet, in N?")),
+        figure: (v, f) => {
+          const s = f.svg(260, 130), px = 130, py = 96, L1 = 110, L2 = 82;
+          const A = [px - L1 * 0.8, py - L1 * 0.6], B = [px + L2 * 0.6, py - L2 * 0.8];
+          s.add(f.rect(A[0] - 8, A[1] - 10, 8, 138 - A[1], "obj"), f.rect(B[0], B[1] - 10, 8, 138 - B[1], "obj"), f.line(A[0], A[1], px, py), f.line(px, py, B[0], B[1]), f.rect(px - 12, py, 24, 16, "obj", 5),
+            f.text(A[0] + 36, A[1] + 34, "37°", { size: 10 }), f.text(B[0] - 22, B[1] + 34, "53°", { size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Halatların birleştiği yerde denge: yatay bileşenler eşit, düşey bileşenlerin toplamı {W} N.", "T<sub>37</sub>·0,8 = T<sub>53</sub>·0,6 ve T<sub>37</sub>·0,6 + T<sub>53</sub>·0,8 = {W} → T<sub>37</sub> = 0,6 · {W} = {=0.6*W} N, T<sub>53</sub> = 0,8 · {W} = {=0.8*W} N.", "İstenen gerilme: {T} N (dik duran halat yükün büyük kısmını taşır)."],
+          en: ["Equilibrium where the ropes meet: horizontal components equal, vertical components add up to {W} N.", "T<sub>37</sub>·0.8 = T<sub>53</sub>·0.6 and T<sub>37</sub>·0.6 + T<sub>53</sub>·0.8 = {W} → T<sub>37</sub> = 0.6 · {W} = {=0.6*W} N, T<sub>53</sub> = 0.8 · {W} = {=0.8*W} N.", "Requested tension: {T} N (the steeper rope carries more of the load)."],
+          de: ["Gleichgewicht am Treffpunkt der Seile: waagerechte Komponenten gleich, senkrechte zusammen {W} N.", "T<sub>37</sub>·0,8 = T<sub>53</sub>·0,6 und T<sub>37</sub>·0,6 + T<sub>53</sub>·0,8 = {W} → T<sub>37</sub> = 0,6 · {W} = {=0.6*W} N, T<sub>53</sub> = 0,8 · {W} = {=0.8*W} N.", "Gesuchte Kraft: {T} N (das steilere Seil trägt mehr von der Last)."],
+        },
+      },
+      { // 3: sürtünmesiz eğik düzlemde iple tutulan oyuncak araba
+        text: withTrig(T(
+          "Eğim açısı {ang}° olan sürtünmesiz bir eğik düzlemde ağırlığı {W} N olan bir oyuncak araba, düzleme paralel bir iple tepedeki bir kancaya bağlanarak durgun tutuluyor. İpteki gerilme kuvveti kaç N'dir?",
+          "On a frictionless incline of {ang}° a toy car of weight {W} N is held at rest by a string parallel to the incline, tied to a hook at the top. What is the tension in the string, in N?",
+          "Auf einer reibungsfreien schiefen Ebene mit dem Neigungswinkel {ang}° wird ein Spielzeugauto mit der Gewichtskraft {W} N von einer zur Ebene parallelen Schnur an einem Haken oben in Ruhe gehalten. Wie groß ist die Kraft in der Schnur in N?")),
+        steps: {
+          tr: ["Arabaya üç kuvvet etki eder: ağırlık, düzlemin tepkisi (düzleme dik) ve ip gerilmesi (düzleme paralel); tepki ile gerilme birbirine diktir.", "Düzleme paralel doğrultuda denge: T = G · sin {ang}°.", "T = {W} · {=if(ang==37,0.6,0.8)} = {T} N."],
+          en: ["Three forces act on the car: weight, the normal force (perpendicular to the incline) and the tension (parallel to the incline); normal force and tension are perpendicular.", "Equilibrium along the incline: T = W · sin {ang}°.", "T = {W} · {=if(ang==37,0.6,0.8)} = {T} N."],
+          de: ["Auf das Auto wirken drei Kräfte: Gewichtskraft, Normalkraft (senkrecht zur Ebene) und Schnurkraft (parallel zur Ebene); Normal- und Schnurkraft stehen senkrecht aufeinander.", "Gleichgewicht längs der Ebene: T = G · sin {ang}°.", "T = {W} · {=if(ang==37,0.6,0.8)} = {T} N."],
+        },
+      },
+      { // 4: birbirine dik iki eğik duvar arasındaki (V oluk) top; tepki kuvveti
+        answer: "W * if(ang == 37, 0.8, 0.6)",
+        distractors: ["W * if(ang == 37, 0.6, 0.8)", "W / 2", "W", "W * if(ang == 37, 0.75, 4 / 3)"],
+        text: withTrig(T(
+          "Ağırlığı {W} N olan bir bilye, birbirine dik iki sürtünmesiz eğik yüzeyin oluşturduğu V biçimli bir oluğun içinde duruyor. Yüzeylerden biri yatayla 37°, diğeri 53° açı yapıyor. Yatayla {ang}° açı yapan yüzeyin bilyeye uyguladığı tepki kuvveti kaç N'dir?",
+          "A ball of weight {W} N rests in a V-shaped groove formed by two smooth inclined surfaces perpendicular to each other. One surface makes 37° with the horizontal, the other 53°. What is the normal force, in N, that the surface at {ang}° to the horizontal exerts on the ball?",
+          "Eine Kugel mit der Gewichtskraft {W} N liegt in einer V-förmigen Rinne aus zwei glatten, zueinander senkrechten schrägen Flächen. Eine Fläche bildet 37° mit der Waagerechten, die andere 53°. Wie groß ist die Normalkraft in N, die die Fläche unter {ang}° auf die Kugel ausübt?")),
+        figure: (v, f) => {
+          const s = f.svg(240, 130), O = [110, 115];
+          s.add(f.line(O[0], O[1], O[0] - 100 * 0.8, O[1] - 100 * 0.6, "ln thick"), f.line(O[0], O[1], O[0] + 100 * 0.6, O[1] - 100 * 0.8, "ln thick"), f.circle(O[0] - 3, O[1] - 18, 13),
+            f.text(O[0] - 66, O[1] - 32, "37°", { size: 10 }), f.text(O[0] + 52, O[1] - 46, "53°", { size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Tepki kuvvetleri yüzeylere diktir; yatayla α açısı yapan yüzeyin tepkisi düşeyle α açısı yapar. İki tepki birbirine diktir.", "Yatay: N<sub>37</sub>·sin 37° = N<sub>53</sub>·sin 53°; düşey: N<sub>37</sub>·cos 37° + N<sub>53</sub>·cos 53° = {W}. Çözüm: N<sub>37</sub> = 0,8 · {W} = {=0.8*W} N, N<sub>53</sub> = 0,6 · {W} = {=0.6*W} N.", "İstenen tepki: {=W*if(ang==37,0.8,0.6)} N (daha yatık yüzey daha büyük tepki uygular)."],
+          en: ["The normal forces are perpendicular to the surfaces; the normal of a surface at α to the horizontal makes α with the vertical. The two normal forces are perpendicular.", "Horizontal: N<sub>37</sub>·sin 37° = N<sub>53</sub>·sin 53°; vertical: N<sub>37</sub>·cos 37° + N<sub>53</sub>·cos 53° = {W}. Solution: N<sub>37</sub> = 0.8 · {W} = {=0.8*W} N, N<sub>53</sub> = 0.6 · {W} = {=0.6*W} N.", "Requested normal force: {=W*if(ang==37,0.8,0.6)} N (the flatter surface pushes harder)."],
+          de: ["Die Normalkräfte stehen senkrecht auf den Flächen; die Normale einer Fläche unter α zur Waagerechten bildet α mit der Senkrechten. Beide Normalkräfte stehen senkrecht aufeinander.", "Waagerecht: N<sub>37</sub>·sin 37° = N<sub>53</sub>·sin 53°; senkrecht: N<sub>37</sub>·cos 37° + N<sub>53</sub>·cos 53° = {W}. Lösung: N<sub>37</sub> = 0,8 · {W} = {=0.8*W} N, N<sub>53</sub> = 0,6 · {W} = {=0.6*W} N.", "Gesuchte Normalkraft: {=W*if(ang==37,0.8,0.6)} N (die flachere Fläche drückt stärker)."],
+        },
+      },
+      { // 5: yatay kuvvetle yana çekilen asılı saksı
+        vars: { W: { values: [60, 120, 150, 240, 300] }, ang: { values: [37, 53] }, T: "W * if(ang == 37, 0.75, 4 / 3)" },
+        decimals: 1,
+        distractors: ["W * if(ang == 37, 0.6, 0.8)", "W * if(ang == 37, 0.8, 0.6)", "W", "W * if(ang == 37, 1.25, 5 / 3)"],
+        text: withTrig(T(
+          "Ağırlığı {W} N olan bir saksı, tavana bağlı bir ipin ucunda asılıdır. Saksı yatay bir F kuvvetiyle yana doğru çekildiğinde ip düşeyle {ang}° açı yaparak dengede kalıyor. F kuvvetinin büyüklüğü kaç N'dir?",
+          "A flowerpot of weight {W} N hangs from a rope tied to the ceiling. When the pot is pulled sideways by a horizontal force F, it stays in equilibrium with the rope at {ang}° to the vertical. What is the magnitude of F, in N?",
+          "Ein Blumentopf mit der Gewichtskraft {W} N hängt an einem an der Decke befestigten Seil. Wird er mit einer waagerechten Kraft F zur Seite gezogen, bleibt er im Gleichgewicht, wenn das Seil {ang}° mit der Senkrechten bildet. Wie groß ist F in N?")),
+        steps: {
+          tr: ["İp gerilmesi T düşeyle {ang}° yapar: düşey bileşeni ağırlığı, yatay bileşeni F'yi dengeler.", "T·cos {ang}° = {W} ve T·sin {ang}° = F → F = {W} · tan {ang}° = {W} · {=if(ang==37,0.75,4/3):2}.", "F = {T:1} N."],
+          en: ["The tension T makes {ang}° with the vertical: its vertical component balances the weight, its horizontal component balances F.", "T·cos {ang}° = {W} and T·sin {ang}° = F → F = {W} · tan {ang}° = {W} · {=if(ang==37,0.75,4/3):2}.", "F = {T:1} N."],
+          de: ["Die Seilkraft T bildet {ang}° mit der Senkrechten: Ihre senkrechte Komponente gleicht die Gewichtskraft aus, ihre waagerechte F.", "T·cos {ang}° = {W} und T·sin {ang}° = F → F = {W} · tan {ang}° = {W} · {=if(ang==37,0.75,4/3):2}.", "F = {T:1} N."],
+        },
+      },
+    ],
   });
 
   add({
@@ -592,6 +796,69 @@
       "Vectors A and B have magnitudes |A| = {a} units and |B| = {b} units, and the angle between them is {th}°. What is the magnitude of A − B in units? (cos 60° = 0.5; cos 90° = 0; cos 120° = −0.5)",
       "Die Vektoren A und B haben die Beträge |A| = {a} Einheiten und |B| = {b} Einheiten und schließen den Winkel {th}° ein. Wie groß ist der Betrag von A − B in Einheiten? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)",
     ),
+    // Kurgular: iki vektörün farkı (|A − B|²= a² + b² − 2ab·cos θ); viraj sonrası hız değişimi, iki geminin bağıl hızı, iki yürüyüşçü arası uzaklık, eklenmesi gereken kuvvet.
+    scenarios: [
+      {}, // 1: soyut A − B (ana şablon)
+      { // 2: virajı dönen aracın hız değişimi
+        unit: "m/s",
+        text: T(
+          "Bir araç {a} m/s süratle giderken bir virajı dönüyor ve virajdan {b} m/s süratle, ilk hareket yönüyle {th}° açı yapan doğrultuda çıkıyor. Aracın hız değişiminin (Δυ = υ<sub>son</sub> − υ<sub>ilk</sub>) büyüklüğü kaç m/s'dir? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)",
+          "A car travelling at {a} m/s goes round a bend and leaves it at {b} m/s in a direction at {th}° to its original direction of motion. What is the magnitude of the car's change in velocity (Δυ = υ<sub>final</sub> − υ<sub>initial</sub>), in m/s? (cos 60° = 0.5; cos 90° = 0; cos 120° = −0.5)",
+          "Ein Auto fährt mit {a} m/s in eine Kurve und verlässt sie mit {b} m/s in einer Richtung, die {th}° mit der ursprünglichen Fahrtrichtung bildet. Wie groß ist der Betrag der Geschwindigkeitsänderung (Δυ = υ<sub>End</sub> − υ<sub>Anfang</sub>) in m/s? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)"),
+        steps: {
+          tr: ["Δυ = υ<sub>son</sub> − υ<sub>ilk</sub>: ilk hız ters çevrilip son hızla toplanır.", "|Δυ|² = {b}² + {a}² − 2 · {a} · {b} · cos {th}° = {=a*a+b*b} − ({=round(2*a*b*cos(th))}) = {=round(D*D)}.", "|Δυ| = {D} m/s. (Süratler farkı {=abs(b-a)} m/s değildir; yön de değişmiştir.)"],
+          en: ["Δυ = υ<sub>final</sub> − υ<sub>initial</sub>: reverse the initial velocity and add it to the final one.", "|Δυ|² = {b}² + {a}² − 2 · {a} · {b} · cos {th}° = {=a*a+b*b} − ({=round(2*a*b*cos(th))}) = {=round(D*D)}.", "|Δυ| = {D} m/s. (It is not the difference of the speeds, {=abs(b-a)} m/s; the direction changed too.)"],
+          de: ["Δυ = υ<sub>End</sub> − υ<sub>Anfang</sub>: Anfangsgeschwindigkeit umkehren und zur Endgeschwindigkeit addieren.", "|Δυ|² = {b}² + {a}² − 2 · {a} · {b} · cos {th}° = {=a*a+b*b} − ({=round(2*a*b*cos(th))}) = {=round(D*D)}.", "|Δυ| = {D} m/s. (Nicht die Differenz der Beträge, {=abs(b-a)} m/s; auch die Richtung ändert sich.)"],
+        },
+      },
+      { // 3: limandan ayrılan iki gemi; bağıl hız
+        unit: "km/h",
+        text: T(
+          "K ve L gemileri aynı limandan aynı anda ayrılıyor. K gemisi {a} km/h, L gemisi {b} km/h sabit süratle gidiyor ve hareket doğrultuları arasındaki açı {th}°'dir. L gemisinin K gemisine göre hızının büyüklüğü kaç km/h'tir? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)",
+          "Ships K and L leave the same port at the same time. K sails at a constant {a} km/h and L at {b} km/h, and the angle between their directions of motion is {th}°. What is the magnitude of L's velocity relative to K, in km/h? (cos 60° = 0.5; cos 90° = 0; cos 120° = −0.5)",
+          "Die Schiffe K und L verlassen gleichzeitig denselben Hafen. K fährt mit konstant {a} km/h, L mit {b} km/h; der Winkel zwischen ihren Fahrtrichtungen beträgt {th}°. Wie groß ist die Geschwindigkeit von L relativ zu K in km/h? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)"),
+        figure: (v, f) => {
+          const s = f.svg(240, 150), r = (v.th * Math.PI) / 180, k = 100 / Math.max(v.a, v.b), O = [v.th > 90 ? 120 : 40, 130];
+          s.add(f.dot(O[0], O[1], 3), f.arrow(O[0], O[1], O[0] + v.a * k, O[1], "acc"), f.arrow(O[0], O[1], O[0] + v.b * k * Math.cos(r), O[1] - v.b * k * Math.sin(r), "acc"),
+            f.text(O[0] + v.a * k + 4, O[1] - 4, "K", { cls: "b", a: "start" }), f.text(O[0] + v.b * k * Math.cos(r) + 6, O[1] - v.b * k * Math.sin(r), "L", { cls: "b", a: "start" }), f.text(O[0] + 22, O[1] - 8, f.$("th") + "°", { size: 10, a: "start" }));
+          return s;
+        },
+        steps: {
+          tr: ["L'nin K'ye göre hızı: υ<sub>LK</sub> = υ<sub>L</sub> − υ<sub>K</sub> (vektörel fark).", "|υ<sub>LK</sub>|² = {b}² + {a}² − 2 · {a} · {b} · cos {th}° = {=a*a+b*b} − ({=round(2*a*b*cos(th))}) = {=round(D*D)}.", "|υ<sub>LK</sub>| = {D} km/h."],
+          en: ["Velocity of L relative to K: υ<sub>LK</sub> = υ<sub>L</sub> − υ<sub>K</sub> (vector difference).", "|υ<sub>LK</sub>|² = {b}² + {a}² − 2 · {a} · {b} · cos {th}° = {=a*a+b*b} − ({=round(2*a*b*cos(th))}) = {=round(D*D)}.", "|υ<sub>LK</sub>| = {D} km/h."],
+          de: ["Geschwindigkeit von L relativ zu K: υ<sub>LK</sub> = υ<sub>L</sub> − υ<sub>K</sub> (Vektordifferenz).", "|υ<sub>LK</sub>|² = {b}² + {a}² − 2 · {a} · {b} · cos {th}° = {=a*a+b*b} − ({=round(2*a*b*cos(th))}) = {=round(D*D)}.", "|υ<sub>LK</sub>| = {D} km/h."],
+        },
+      },
+      { // 4: aynı noktadan farklı yönlere yürüyen iki arkadaş; aradaki uzaklık
+        vars: {
+          s: { min: 1, max: 6 }, kk: { values: [10, 20] },
+          a: "kk * pick(s, 5, 3, 7, 3, 6, 8)", b: "kk * pick(s, 8, 5, 8, 8, 8, 15)",
+          th: "pick(s, 60, 120, 120, 60, 90, 90)", D: "kk * pick(s, 7, 7, 13, 7, 10, 17)",
+        },
+        unit: "m",
+        text: T(
+          "Bir parkta aynı noktadan yürümeye başlayan Ece ve Can, iki düz yol boyunca yürüyor. Ece {a} m, Can {b} m yürüdüğünde duruyorlar; yürüdükleri doğrultular arasındaki açı {th}°'dir. Bu anda Ece ile Can arasındaki uzaklık kaç m'dir? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)",
+          "In a park, Ece and Can start walking from the same point along two straight paths. They stop when Ece has walked {a} m and Can {b} m; the angle between their directions is {th}°. How far apart are Ece and Can now, in metres? (cos 60° = 0.5; cos 90° = 0; cos 120° = −0.5)",
+          "In einem Park gehen Ece und Can vom selben Punkt aus auf zwei geraden Wegen los. Sie bleiben stehen, als Ece {a} m und Can {b} m gegangen ist; der Winkel zwischen ihren Richtungen beträgt {th}°. Wie viele Meter sind Ece und Can jetzt voneinander entfernt? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)"),
+        steps: {
+          tr: ["Konum vektörleri r<sub>E</sub> ({a} m) ve r<sub>C</sub> ({b} m); aradaki uzaklık |r<sub>C</sub> − r<sub>E</sub>|'dir.", "d² = {a}² + {b}² − 2 · {a} · {b} · cos {th}° = {=a*a+b*b} − ({=round(2*a*b*cos(th))}) = {=round(D*D)}.", "d = {D} m."],
+          en: ["Position vectors r<sub>E</sub> ({a} m) and r<sub>C</sub> ({b} m); the distance between them is |r<sub>C</sub> − r<sub>E</sub>|.", "d² = {a}² + {b}² − 2 · {a} · {b} · cos {th}° = {=a*a+b*b} − ({=round(2*a*b*cos(th))}) = {=round(D*D)}.", "d = {D} m."],
+          de: ["Ortsvektoren r<sub>E</sub> ({a} m) und r<sub>C</sub> ({b} m); der Abstand ist |r<sub>C</sub> − r<sub>E</sub>|.", "d² = {a}² + {b}² − 2 · {a} · {b} · cos {th}° = {=a*a+b*b} − ({=round(2*a*b*cos(th))}) = {=round(D*D)}.", "d = {D} m."],
+        },
+      },
+      { // 5: bileşkeyi istenen değere getirmek için eklenecek kuvvet
+        unit: "N",
+        text: T(
+          "Bir halkaya {a} N büyüklüğünde F<sub>1</sub> kuvveti uygulanıyor. Halkaya ikinci bir F<sub>2</sub> kuvveti eklenerek bileşke kuvvetin, F<sub>1</sub> ile {th}° açı yapan ve büyüklüğü {b} N olan bir kuvvet olması isteniyor. F<sub>2</sub> kuvvetinin büyüklüğü kaç N olmalıdır? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)",
+          "A force F<sub>1</sub> of {a} N acts on a ring. A second force F<sub>2</sub> is to be added so that the resultant has a magnitude of {b} N and makes {th}° with F<sub>1</sub>. What must the magnitude of F<sub>2</sub> be, in N? (cos 60° = 0.5; cos 90° = 0; cos 120° = −0.5)",
+          "Auf einen Ring wirkt die Kraft F<sub>1</sub> = {a} N. Eine zweite Kraft F<sub>2</sub> soll so hinzukommen, dass die Resultierende den Betrag {b} N hat und {th}° mit F<sub>1</sub> bildet. Wie groß muss F<sub>2</sub> in N sein? (cos 60° = 0,5; cos 90° = 0; cos 120° = −0,5)"),
+        steps: {
+          tr: ["F<sub>1</sub> + F<sub>2</sub> = R olduğundan F<sub>2</sub> = R − F<sub>1</sub> (vektörel fark).", "|F<sub>2</sub>|² = {b}² + {a}² − 2 · {a} · {b} · cos {th}° = {=a*a+b*b} − ({=round(2*a*b*cos(th))}) = {=round(D*D)}.", "|F<sub>2</sub>| = {D} N."],
+          en: ["Since F<sub>1</sub> + F<sub>2</sub> = R, F<sub>2</sub> = R − F<sub>1</sub> (vector difference).", "|F<sub>2</sub>|² = {b}² + {a}² − 2 · {a} · {b} · cos {th}° = {=a*a+b*b} − ({=round(2*a*b*cos(th))}) = {=round(D*D)}.", "|F<sub>2</sub>| = {D} N."],
+          de: ["Aus F<sub>1</sub> + F<sub>2</sub> = R folgt F<sub>2</sub> = R − F<sub>1</sub> (Vektordifferenz).", "|F<sub>2</sub>|² = {b}² + {a}² − 2 · {a} · {b} · cos {th}° = {=a*a+b*b} − ({=round(2*a*b*cos(th))}) = {=round(D*D)}.", "|F<sub>2</sub>| = {D} N."],
+        },
+      },
+    ],
   });
 
   add({
@@ -605,6 +872,62 @@
       "In each of the cases K, L and M, two forces of {a} N act on the same point. The angle between the forces is {tK}° in K, {tL}° in L and {tM}° in M. How are the magnitudes of the resultants R<sub>K</sub>, R<sub>L</sub> and R<sub>M</sub> related?",
       "In den Fällen K, L und M greifen jeweils zwei Kräfte von {a} N im selben Punkt an. Der Winkel zwischen ihnen beträgt in K {tK}°, in L {tL}° und in M {tM}°. Wie verhalten sich die Beträge der Resultierenden R<sub>K</sub>, R<sub>L</sub> und R<sub>M</sub>?",
     ),
+    // Kurgular: eşit büyüklükte iki vektörün açıya bağlılığı; asılı tabloda ip gerilmesi (ters sıra), robotun dönüşlü yolu, yön değiştiren patencinin hız değişimi, römorkörlerle çekilen gemilerin ivmesi.
+    scenarios: [
+      {}, // 1: iki eşit kuvvetin bileşkesi (ana şablon)
+      { // 2: iki iple tek noktadan asılı tablolar; ip gerilmesi
+        vars: { a: { values: [20, 40, 60, 80] }, tK: { values: [0, 60, 90, 120] }, tL: { values: [0, 60, 90, 120] }, tM: { values: [0, 60, 90, 120] } },
+        items: { K: "1 / sqrt(2 + 2 * cos(tK))", L: "1 / sqrt(2 + 2 * cos(tL))", M: "1 / sqrt(2 + 2 * cos(tM))" },
+        symbol: "T",
+        text: T(
+          "Ağırlığı {a} N olan özdeş K, L ve M tabloları, her biri eşit uzunlukta iki iple simetrik olarak asılıdır. İki ip arasındaki açı K'de {tK}°, L'de {tL}° ve M'de {tM}°'dir. Bir ipteki gerilme kuvvetleri T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir?",
+          "Identical pictures K, L and M, each of weight {a} N, are each hung symmetrically from two ropes of equal length. The angle between the two ropes is {tK}° for K, {tL}° for L and {tM}° for M. How are the tensions in one rope, T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub>, related?",
+          "Die gleichen Bilder K, L und M mit je {a} N Gewichtskraft hängen jeweils symmetrisch an zwei gleich langen Seilen. Der Winkel zwischen den Seilen beträgt bei K {tK}°, bei L {tL}° und bei M {tM}°. Wie verhalten sich die Seilkräfte T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in einem Seil?"),
+        steps: {
+          tr: ["İki ip gerilmesinin bileşkesi ağırlığa eşittir: T·√(2 + 2·cos θ) = G → T = G / √(2 + 2·cos θ).", "Açı büyüdükçe √(2 + 2·cos θ) küçülür, gerilme büyür: θ = 0° → G/2, 60° → G/√3, 90° → G/√2, 120° → G.", "Açısı en büyük olan durumda gerilme en büyüktür; sıralama açıların sıralamasıyla aynıdır."],
+          en: ["The resultant of the two tensions equals the weight: T·√(2 + 2·cos θ) = W → T = W / √(2 + 2·cos θ).", "As the angle grows, √(2 + 2·cos θ) shrinks and the tension grows: θ = 0° → W/2, 60° → W/√3, 90° → W/√2, 120° → W.", "The largest angle gives the largest tension; the order follows the order of the angles."],
+          de: ["Die Resultierende der beiden Seilkräfte ist gleich der Gewichtskraft: T·√(2 + 2·cos θ) = G → T = G / √(2 + 2·cos θ).", "Mit wachsendem Winkel wird √(2 + 2·cos θ) kleiner und T größer: θ = 0° → G/2, 60° → G/√3, 90° → G/√2, 120° → G.", "Der größte Winkel liefert die größte Seilkraft; die Reihenfolge folgt den Winkeln."],
+        },
+      },
+      { // 3: iki kez eşit yol alan robot; dönüş açısına göre başlangıca uzaklık
+        symbol: "d",
+        text: T(
+          "Bir oyuncak robot K, L ve M denemelerinin her birinde düz bir zeminde önce {a} m ilerliyor, sonra yerinde sola dönüp yine {a} m ilerliyor. Robotun dönüş açısı K'de {tK}°, L'de {tL}° ve M'de {tM}°'dir. Robotun son konumunun başlangıç noktasına uzaklıkları d<sub>K</sub>, d<sub>L</sub> ve d<sub>M</sub> arasındaki ilişki nedir?",
+          "In each of the trials K, L and M a toy robot on a flat floor first moves {a} m, then turns left on the spot and moves {a} m again. The turning angle is {tK}° in K, {tL}° in L and {tM}° in M. How are the distances of its final position from the start, d<sub>K</sub>, d<sub>L</sub> and d<sub>M</sub>, related?",
+          "In jedem der Versuche K, L und M fährt ein Spielzeugroboter auf ebenem Boden zuerst {a} m, dreht sich dann auf der Stelle nach links und fährt wieder {a} m. Der Drehwinkel beträgt in K {tK}°, in L {tL}° und in M {tM}°. Wie verhalten sich die Abstände der Endlage vom Start, d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub>?"),
+        steps: {
+          tr: ["Dönüş açısı, iki yer değiştirme vektörü arasındaki açıdır: d = √({a}² + {a}² + 2·{a}²·cos θ) = {a}·√(2 + 2·cos θ).", "θ = 0° → 2·{a}, 60° → {a}√3, 90° → {a}√2, 120° → {a}.", "Dönüş açısı küçüldükçe uzaklık büyür; sıralama açıların sıralamasının tersidir."],
+          en: ["The turning angle is the angle between the two displacement vectors: d = √({a}² + {a}² + 2·{a}²·cos θ) = {a}·√(2 + 2·cos θ).", "θ = 0° → 2·{a}, 60° → {a}√3, 90° → {a}√2, 120° → {a}.", "The smaller the turn, the larger the distance; the order is the reverse of the order of the angles."],
+          de: ["Der Drehwinkel ist der Winkel zwischen den beiden Verschiebungen: d = √({a}² + {a}² + 2·{a}²·cos θ) = {a}·√(2 + 2·cos θ).", "θ = 0° → 2·{a}, 60° → {a}√3, 90° → {a}√2, 120° → {a}.", "Je kleiner die Drehung, desto größer der Abstand; die Reihenfolge ist die Umkehrung der Winkelreihenfolge."],
+        },
+      },
+      { // 4: süratini koruyup yön değiştiren patenci; hız değişimi
+        vars: { a: { values: [4, 5, 6, 8] }, tK: { values: [60, 90, 120, 180] }, tL: { values: [60, 90, 120, 180] }, tM: { values: [60, 90, 120, 180] } },
+        items: { K: "sqrt(2 - 2 * cos(tK))", L: "sqrt(2 - 2 * cos(tL))", M: "sqrt(2 - 2 * cos(tM))" },
+        symbol: "Δυ",
+        text: T(
+          "Buz pistindeki K, L ve M patencileri {a} m/s süratle kayarken süratlerini değiştirmeden hareket yönlerini değiştiriyor. Yön değişimi K'de {tK}°, L'de {tL}° ve M'de {tM}°'dir. Patencilerin hız değişimlerinin büyüklükleri Δυ<sub>K</sub>, Δυ<sub>L</sub> ve Δυ<sub>M</sub> arasındaki ilişki nedir?",
+          "Skaters K, L and M glide on the ice at {a} m/s and change their direction of motion without changing their speed. The change of direction is {tK}° for K, {tL}° for L and {tM}° for M. How are the magnitudes of their changes in velocity, Δυ<sub>K</sub>, Δυ<sub>L</sub> and Δυ<sub>M</sub>, related?",
+          "Die Eisläufer K, L und M gleiten mit {a} m/s und ändern ihre Bewegungsrichtung, ohne die Geschwindigkeit zu ändern. Die Richtungsänderung beträgt bei K {tK}°, bei L {tL}° und bei M {tM}°. Wie verhalten sich die Beträge der Geschwindigkeitsänderungen Δυ<sub>K</sub>, Δυ<sub>L</sub> und Δυ<sub>M</sub>?"),
+        steps: {
+          tr: ["Δυ = υ<sub>son</sub> − υ<sub>ilk</sub>; iki hız eşit büyüklükte ve aralarında θ açısı var: |Δυ| = υ·√(2 − 2·cos θ).", "θ = 60° → υ, 90° → υ√2, 120° → υ√3, 180° → 2υ.", "Yön değişimi büyüdükçe hız değişimi büyür (sürat aynı kalsa da); sıralama açıların sıralamasıyla aynıdır."],
+          en: ["Δυ = υ<sub>final</sub> − υ<sub>initial</sub>; both velocities have the same magnitude with angle θ between them: |Δυ| = υ·√(2 − 2·cos θ).", "θ = 60° → υ, 90° → υ√2, 120° → υ√3, 180° → 2υ.", "The larger the change of direction, the larger the change in velocity (even at constant speed); the order follows the angles."],
+          de: ["Δυ = υ<sub>End</sub> − υ<sub>Anfang</sub>; beide Geschwindigkeiten sind gleich groß und schließen θ ein: |Δυ| = υ·√(2 − 2·cos θ).", "θ = 60° → υ, 90° → υ√2, 120° → υ√3, 180° → 2υ.", "Je größer die Richtungsänderung, desto größer die Geschwindigkeitsänderung (auch bei gleichem Betrag); die Reihenfolge folgt den Winkeln."],
+        },
+      },
+      { // 5: iki özdeş römorkörle çekilen özdeş mavnalar; ivme
+        symbol: "a",
+        text: T(
+          "Durgun sudaki özdeş K, L ve M mavnalarının her biri, ikişer özdeş römorkör tarafından halatlarla çekiliyor; her halattaki kuvvet {a} kN'dir. Halatlar arasındaki açı K'de {tK}°, L'de {tL}° ve M'de {tM}°'dir. Suyun direnci önemsiz olduğuna göre mavnaların ivmelerinin büyüklükleri a<sub>K</sub>, a<sub>L</sub> ve a<sub>M</sub> arasındaki ilişki nedir?",
+          "Identical barges K, L and M in still water are each pulled by two identical tugboats with ropes; the force in each rope is {a} kN. The angle between the ropes is {tK}° for K, {tL}° for L and {tM}° for M. Ignoring water resistance, how are the magnitudes of the barges' accelerations a<sub>K</sub>, a<sub>L</sub> and a<sub>M</sub> related?",
+          "Die gleichen Lastkähne K, L und M in ruhigem Wasser werden jeweils von zwei gleichen Schleppern an Trossen gezogen; jede Trosse zieht mit {a} kN. Der Winkel zwischen den Trossen beträgt bei K {tK}°, bei L {tL}° und bei M {tM}°. Wie verhalten sich bei vernachlässigbarem Wasserwiderstand die Beschleunigungsbeträge a<sub>K</sub>, a<sub>L</sub> und a<sub>M</sub>?"),
+        steps: {
+          tr: ["Kütleler eşit olduğundan ivme bileşke kuvvetle orantılıdır: a = R / m.", "R = F·√(2 + 2·cos θ): θ = 0° → 2F, 60° → F√3, 90° → F√2, 120° → F.", "Halatlar arasındaki açısı en küçük olan mavna en büyük ivmeyi alır; sıralama açıların sıralamasının tersidir."],
+          en: ["The masses are equal, so the acceleration is proportional to the resultant force: a = R / m.", "R = F·√(2 + 2·cos θ): θ = 0° → 2F, 60° → F√3, 90° → F√2, 120° → F.", "The barge with the smallest angle between the ropes accelerates most; the order is the reverse of the order of the angles."],
+          de: ["Die Massen sind gleich, also ist die Beschleunigung proportional zur Resultierenden: a = R / m.", "R = F·√(2 + 2·cos θ): θ = 0° → 2F, 60° → F√3, 90° → F√2, 120° → F.", "Der Kahn mit dem kleinsten Winkel zwischen den Trossen beschleunigt am stärksten; die Reihenfolge ist die Umkehrung der Winkelreihenfolge."],
+        },
+      },
+    ],
   });
 
   QB.solve({

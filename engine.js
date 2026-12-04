@@ -1132,8 +1132,12 @@
           fresh = fresh.filter((t) => slots.length >= count || (used.get(t.id) + 1 < kurguCount(t) && more(t)));
         }
       }
+      // Kurgular bitince en az kullanılan kalıp önce (eşitlikte seçim sırası): kurgusu bol kalıp,
+      // diğerleri aynı sayıya gelmeden kurgu tekrarına düşmez. Kurgusuz havuzda eski sıra aynen korunur.
       while (slots.length < count && live.length) {
-        live.slice().forEach((t) => { if (slots.length < count) more(t); });
+        let best = live[0];
+        for (const t of live) if (used.get(t.id) < used.get(best.id)) best = t;
+        more(best);
       }
     }
     slots = spread(slots);
@@ -1170,6 +1174,10 @@
         cand.sort((a, b) => a.pass - b.pass || a.last - b.last || a.first - b.first);
         let g = cand[0];
         if (g === prev && cand.length > 1) g = cand[1];
+        // Kalan kopyası, kalan yerin yarısına dayanan kalıp şimdi gelmezse sonda arka arkaya düşer
+        const left = total - pos;
+        const urgent = cand.filter((c) => c !== prev && 2 * (c.list.length - c.next) > left - 1);
+        if (urgent.length) g = urgent.reduce((a, c) => (c.list.length - c.next > a.list.length - a.next ? c : a));
         out.push(g.list[g.next++]);
         g.pass += g.stride;
         g.last = pos;
