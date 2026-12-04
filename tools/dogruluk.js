@@ -963,7 +963,18 @@ const SOLVERS = {
   "yazili-newton-kizak": { parts: { 0: (s) => s.F / s.m, 1: (s) => (s.F / s.m) * s.t } },
   "yazili-dalga-ip": { parts: { 0: (s) => s.L / s.tt, 1: (s) => s.L / s.tt / s.f } },
   "maarif-kuvvet-asansor": { parts: { 0: (s) => s.m * (G + s.d * s.a) } },
-  "maarif-basinc-kriko": { parts: { 0: (s) => (s.G * s.A1) / s.A2 } },
+  "maarif-basinc-kriko": {
+    parts: {
+      0: (s) => {
+        const k = s.kurgu || 1;
+        if (k === 2) return (s.F1 / (s.A1 * 1e-4)) * (s.A2 * 1e-4);                         // P · A2
+        if (k === 3) return (s.d1 * s.A1) / s.A2;                                          // hacim korunumu
+        if (k === 4) return ((4 * s.Fp) / (s.A1 * 1e-4)) * (s.A2 * 1e-4);                  // kaldıraç + Pascal
+        if (k === 5) return s.G / (s.A2 * 1e-4) / 1000;                                    // kPa
+        return (s.G * s.A1) / s.A2;
+      },
+    },
+  },
   "maarif-enerji-kaykay": { parts: { 0: (s) => Math.sqrt(2 * G * s.h) } },
   "yazili-cembersel-rotor": { parts: { 0: (s) => Math.sqrt(G / (s.mu * s.r)), 1: (s) => s.m * s.w * s.w * s.r, 2: (s) => s.m * G } },
   "yazili-cembersel-donme-dolap": { parts: { 0: (s) => (2 * 3 * s.r) / s.T, 1: (s) => ((2 * 3 * s.r) / s.T) ** 2 / s.r } },

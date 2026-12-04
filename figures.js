@@ -474,8 +474,30 @@
     return s;
   }
 
+
+  // Hidrolik düzenek şekli (sol dar silindir + sağ geniş silindir): mod "kriko" | "pres" | "fren" | "yuk" | "koltuk"
+  function hidrolikSekli(o) {
+    const f = this;
+    const s = f.svg(340, 210), base = 170;
+    s.add(f.rect(40, 80, 30, base - 80, "liq"), f.rect(160, 90, 120, base - 90, "liq"), f.rect(40, base - 25, 240, 25, "liq"));
+    s.add(f.polyline([[40, 40], [40, base], [280, base], [280, 60]]), f.polyline([[70, 40], [70, base - 25], [160, base - 25], [160, 60]]));
+    s.add(f.rect(38, 72, 34, 8, "obj"), f.rect(158, 82, 124, 8, "obj"), f.text(55, base + 14, o.a1, { size: 11, cls: "mut" }), f.text(220, base + 14, o.a2, { size: 11, cls: "mut" }));
+    if (o.mod === "pres") {
+      s.add(f.rect(176, 40, 92, 42, "obj", 3), f.text(222, 61, f.t({ tr: "balya", en: "bale", de: "Ballen" }), { halo: true }), f.rect(150, 22, 140, 10, "obj"), f.line(160, 32, 160, 60, "ln thick"), f.line(280, 32, 280, 60, "ln thick"), f.arrow(55, 22, 55, 66, "acc"), f.text(68, 26, o.f1, { a: "start", halo: true }), f.text(222, 14, "F₂ = ?", { cls: "b", halo: true }));
+    } else if (o.mod === "yuk") {
+      s.add(f.rect(176, 40, 92, 40, "obj", 4), f.text(222, 60, "G", { halo: true }), f.arrow(55, 22, 55, 66, "acc"), f.text(68, 26, o.f1, { a: "start", halo: true }), f.dimV(24, 80, 100, "", true), f.text(2, 116, o.d1, { a: "start", size: 10, halo: true }), f.dimV(296, 58, 90, "x = ?", false), f.text(222, 124, f.t({ tr: "sıvı", en: "liquid", de: "Flüssigkeit" }), { size: 11, cls: "mut", halo: true }));
+    } else if (o.mod === "fren") {
+      s.add(f.line(14, 14, 55, 66, "ln thick"), f.dot(14, 14, 3), f.arrow(2, 56, 20, 36, "acc", 6), f.text(80, 24, o.f1, { a: "start", size: 11, halo: true }), f.circle(222, 52, 26, "obj"), f.circle(222, 52, 10, "ghost"), f.text(222, 124, f.t({ tr: "fren balatası → diski sıkar", en: "brake pad presses the disc", de: "Bremsbelag presst die Scheibe" }), { size: 10, cls: "mut", halo: true }), f.text(222, 14, "F₂ = ?", { cls: "b", halo: true }));
+    } else if (o.mod === "koltuk") {
+      s.add(f.rect(176, 52, 92, 26, "obj", 6), f.rect(200, 30, 44, 22, "obj", 4), f.line(222, 78, 222, 82, "ln"), f.text(222, 66, "G", { halo: true }), f.text(222, 120, "P = ?", { cls: "b", halo: true }), f.text(222, 20, f.t({ tr: "koltuk + kişi", en: "chair + person", de: "Stuhl + Person" }), { size: 10, cls: "mut", halo: true }));
+    } else {
+      s.add(f.rect(176, 40, 92, 36, "obj", 4), f.text(222, 58, "G", { halo: true }), f.arrow(55, 20, 55, 66, "acc"), f.text(68, 22, "F₁ = ?", { a: "start", cls: "b", halo: true }));
+    }
+    return s;
+  }
+
   root.QB_FIG = {
-    uTube, mercekSekli, kureselAynaSekli,
+    uTube, mercekSekli, kureselAynaSekli, hidrolikSekli,
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
     simge, withIcon, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, table, car, box, nesne, zemin, kisi, label, esc,
     simgeOf: {
