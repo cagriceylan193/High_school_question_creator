@@ -1402,6 +1402,38 @@
       "A uniform rod of weight {P} N and length {L} m is hinged to a wall at one end and held horizontal by a vertical rope from the ceiling at the other end. A load of {W} N is placed on the rod {x} m from the hinge. What is the tension in the rope in N?",
       "Ein homogener Stab (Gewichtskraft {P} N, Länge {L} m) ist an einem Ende mit einem Scharnier an der Wand befestigt und wird am anderen Ende von einem senkrechten Seil zur Decke waagerecht gehalten. Im Abstand {x} m vom Scharnier liegt eine Last von {W} N. Wie groß ist die Seilkraft in N?",
     ),
+    // Kurgular: aynı model (menteşeye göre tork dengesi, T·L = P·L/2 + W·x); farklı düzenek.
+    scenarios: [
+      {}, // 1: menteşeli çubuk (ana şablon)
+      { // 2: raf
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir çubuk biçimli bir askı kolu, bir ucundan duvara menteşeyle bağlanmış; diğer ucundan tavana bağlı düşey bir iple yatay olarak dengede tutuluyor. Kolun üzerine, menteşeden {x} m uzaklığa {W} N ağırlığında bir saksı konuyor. İpteki gerilme kuvveti kaç N olur?",
+          "A uniform rod-shaped bracket of weight {P} N and length {L} m is hinged to a wall at one end and held horizontal by a vertical rope tied to the ceiling at its other end. A flowerpot of weight {W} N is placed on the bracket {x} m from the hinge. What is the tension in the rope, in N?",
+          "Ein gleichförmiger stabförmiger Haltearm mit {P} N Gewichtskraft und {L} m Länge ist an einem Ende gelenkig an der Wand befestigt und wird am anderen Ende durch ein senkrechtes, an der Decke befestigtes Seil waagerecht gehalten. Ein Blumentopf mit {W} N Gewichtskraft wird {x} m vom Gelenk entfernt auf den Arm gestellt. Wie groß ist die Seilkraft in N?",
+        ),
+      },
+      { // 3: tabela direği
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir tabela çubuğu, bir ucundan duvara menteşeyle bağlanmış; diğer ucundan üstteki bir çatı kirişine bağlı düşey bir iple yatay olarak dengede tutuluyor. Çubuğa menteşeden {x} m uzaklıkta {W} N ağırlığında bir tabela asılıyor. İpteki gerilme kuvveti kaç N olur?",
+          "A uniform sign bar of weight {P} N and length {L} m is hinged to a wall at one end and held horizontal by a vertical rope tied to a roof beam above at its other end. A sign of weight {W} N is hung on the bar {x} m from the hinge. What is the tension in the rope, in N?",
+          "Eine gleichförmige Schilderstange mit {P} N Gewichtskraft und {L} m Länge ist an einem Ende gelenkig an der Wand befestigt und wird am anderen Ende durch ein senkrechtes, an einem Dachbalken befestigtes Seil waagerecht gehalten. Ein Schild mit {W} N Gewichtskraft hängt {x} m vom Gelenk entfernt an der Stange. Wie groß ist die Seilkraft in N?",
+        ),
+      },
+      { // 4: vinç kolu
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir yük kolu, bir ucundan duvardaki bir direğe menteşeyle bağlanmış; diğer ucundan üstteki makaraya bağlı düşey bir halatla yatay olarak dengede tutuluyor. Kola menteşeden {x} m uzaklıkta {W} N ağırlığında bir yük asılıyor. Halattaki gerilme kuvveti kaç N olur?",
+          "A uniform load arm of weight {P} N and length {L} m is hinged to a post on a wall at one end and held horizontal by a vertical cable tied to a pulley above at its other end. A load of weight {W} N is hung on the arm {x} m from the hinge. What is the tension in the cable, in N?",
+          "Ein gleichförmiger Lastarm mit {P} N Gewichtskraft und {L} m Länge ist an einem Ende gelenkig an einem Pfosten an der Wand befestigt und wird am anderen Ende durch ein senkrechtes, an einer Rolle darüber befestigtes Stahlseil waagerecht gehalten. Eine Last mit {W} N Gewichtskraft hängt {x} m vom Gelenk entfernt am Arm. Wie groß ist die Seilkraft in N?",
+        ),
+      },
+      { // 5: lamba kolu
+        text: T(
+          "Ağırlığı {P} N, boyu {L} m olan türdeş bir çubuk kol, bir ucundan duvara menteşeyle bağlanmış; diğer ucundan tavana bağlı düşey bir telle yatay olarak dengede tutuluyor. Kola menteşeden {x} m uzaklıkta {W} N ağırlığında bir sokak lambası asılıyor. Teldeki gerilme kuvveti kaç N olur?",
+          "A uniform rod arm of weight {P} N and length {L} m is hinged to a wall at one end and held horizontal by a vertical wire tied to the ceiling at its other end. A street lamp of weight {W} N is hung on the arm {x} m from the hinge. What is the tension in the wire, in N?",
+          "Ein gleichförmiger Stabarm mit {P} N Gewichtskraft und {L} m Länge ist an einem Ende gelenkig an der Wand befestigt und wird am anderen Ende durch einen senkrechten, an der Decke befestigten Draht waagerecht gehalten. Eine Straßenlampe mit {W} N Gewichtskraft hängt {x} m vom Gelenk entfernt am Arm. Wie groß ist die Drahtkraft in N?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -1415,6 +1447,38 @@
       "A uniform plank of length {L} m and weight {P} N lies horizontally on two supports: one at its left end and one {a} m in from its right end. A child of weight {W} N walks past the right support onto the overhanging part towards the end. How far beyond the right support, in m, can the child go before the plank tips?",
       "Ein homogenes Brett (Länge {L} m, Gewichtskraft {P} N) liegt waagerecht auf zwei Stützen: eine am linken Ende, die andere {a} m vom rechten Ende entfernt. Ein Kind mit der Gewichtskraft {W} N geht über die rechte Stütze hinaus auf das überstehende Stück. Wie weit in m hinter die rechte Stütze kann es gehen, bevor das Brett kippt?",
     ),
+    // Kurgular: aynı model (devrilme eşiği: sağ desteğe göre tork dengesi); farklı düzenek.
+    scenarios: [
+      {}, // 1: iki destek üzerinde tahta (ana şablon)
+      { // 2: dalış tahtası/iskele
+        text: T(
+          "Boyu {L} m, ağırlığı {P} N olan türdeş bir iskele tahtası yatay olarak iki desteğin üzerinde duruyor: desteklerden biri tahtanın sol ucunda, diğeri sağ ucundan {a} m içeridedir. Ağırlığı {W} N olan bir çocuk, sağdaki desteği geçip tahtanın dışarı taşan kısmında uca doğru yürüyor. Tahta devrilmeden çocuk sağdaki desteğin en fazla kaç m ötesine gidebilir?",
+          "A uniform jetty plank of length {L} m and weight {P} N rests horizontally on two supports: one at the left end of the plank, the other {a} m in from the right end. A child of weight {W} N walks past the right support towards the end along the overhanging part. At most how far beyond the right support can the child go without the plank tipping, in m?",
+          "Ein gleichförmiges Stegbrett der Länge {L} m und der Gewichtskraft {P} N liegt waagerecht auf zwei Stützen: eine am linken Ende, die andere {a} m vom rechten Ende nach innen versetzt. Ein Kind mit {W} N Gewichtskraft geht über die rechte Stütze hinaus auf dem überstehenden Teil zum Ende. Wie weit darf das Kind höchstens über die rechte Stütze hinausgehen, ohne dass das Brett kippt, in m?",
+        ),
+      },
+      { // 3: inşaat köprü tahtası
+        text: T(
+          "Boyu {L} m, ağırlığı {P} N olan türdeş bir inşaat tahtası, iki iskele desteğinin üzerinde yatay duruyor: desteklerden biri tahtanın sol ucunda, diğeri sağ ucundan {a} m içeridedir. Ağırlığı {W} N olan bir çocuk, sağdaki desteği geçip tahtanın dışarı taşan kısmında uca doğru yürüyor. Tahta devrilmeden çocuk sağdaki desteğin en fazla kaç m ötesine gidebilir?",
+          "A uniform building plank of length {L} m and weight {P} N rests horizontally on two scaffold supports: one at the left end, the other {a} m in from the right end. A child of weight {W} N walks past the right support along the overhanging part towards the end. At most how far beyond the right support can the child go without the plank tipping, in m?",
+          "Ein gleichförmiges Baubrett der Länge {L} m und der Gewichtskraft {P} N liegt waagerecht auf zwei Gerüststützen: eine am linken Ende, die andere {a} m vom rechten Ende nach innen versetzt. Ein Kind mit {W} N Gewichtskraft geht über die rechte Stütze hinaus auf dem überstehenden Teil zum Ende. Wie weit darf das Kind höchstens über die rechte Stütze hinausgehen, ohne dass das Brett kippt, in m?",
+        ),
+      },
+      { // 4: oyun parkı
+        text: T(
+          "Boyu {L} m, ağırlığı {P} N olan türdeş bir oyun parkı tahtası, iki beton ayağın üzerinde yatay duruyor: ayaklardan biri tahtanın sol ucunda, diğeri sağ ucundan {a} m içeridedir. Ağırlığı {W} N olan bir çocuk, sağdaki ayağı geçip tahtanın dışarı taşan kısmında uca doğru yürüyor. Tahta devrilmeden çocuk sağdaki ayağın en fazla kaç m ötesine gidebilir?",
+          "A uniform playground board of length {L} m and weight {P} N rests horizontally on two concrete posts: one at the left end of the board, the other {a} m in from the right end. A child of weight {W} N walks past the right post along the overhanging part towards the end. At most how far beyond the right post can the child go without the board tipping, in m?",
+          "Ein gleichförmiges Spielplatzbrett der Länge {L} m und der Gewichtskraft {P} N liegt waagerecht auf zwei Betonpfosten: einer am linken Ende, der andere {a} m vom rechten Ende nach innen versetzt. Ein Kind mit {W} N Gewichtskraft geht über den rechten Pfosten hinaus auf dem überstehenden Teil zum Ende. Wie weit darf das Kind höchstens über den rechten Pfosten hinausgehen, ohne dass das Brett kippt, in m?",
+        ),
+      },
+      { // 5: laboratuvar
+        text: T(
+          "Boyu {L} m, ağırlığı {P} N olan türdeş bir ahşap tahta, laboratuvarda iki bıçak desteğin üzerinde yatay duruyor: desteklerden biri tahtanın sol ucunda, diğeri sağ ucundan {a} m içeridedir. Ağırlığı {W} N olan bir çocuk, sağdaki desteği geçip tahtanın dışarı taşan kısmında uca doğru yürüyor. Tahta devrilmeden çocuk sağdaki desteğin en fazla kaç m ötesine gidebilir?",
+          "A uniform wooden board of length {L} m and weight {P} N rests horizontally in a laboratory on two knife-edge supports: one at the left end, the other {a} m in from the right end. A child of weight {W} N walks past the right support along the overhanging part towards the end. At most how far beyond the right support can the child go without the board tipping, in m?",
+          "Ein gleichförmiges Holzbrett der Länge {L} m und der Gewichtskraft {P} N liegt im Labor waagerecht auf zwei Schneidenlagern: eines am linken Ende, das andere {a} m vom rechten Ende nach innen versetzt. Ein Kind mit {W} N Gewichtskraft geht über das rechte Lager hinaus auf dem überstehenden Teil zum Ende. Wie weit darf das Kind höchstens über das rechte Lager hinausgehen, ohne dass das Brett kippt, in m?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -1427,6 +1491,38 @@
       "A force of {F} N is applied to a door at a point {d} m from the hinge axis, at an angle of {ang}° to the door surface. What is the magnitude of the torque about the hinge axis in N·m?",
       "Auf eine Tür wirkt im Abstand {d} m von der Scharnierachse eine Kraft von {F} N, die mit der Türfläche den Winkel {ang}° einschließt. Wie groß ist das Drehmoment bezüglich der Scharnierachse in N·m?",
     )),
+    // Kurgular: aynı model (τ = F·d·sinθ, kuvvetin yüzeye dik bileşeni); farklı kapı/kanat türü.
+    scenarios: [
+      {}, // 1: kapı (ana şablon)
+      { // 2: bahçe kapısı
+        text: T(
+          "Bir bahçe kapısına, menteşe ekseninden {d} m uzaklıktaki bir noktadan, kapı yüzeyiyle {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin menteşe eksenine göre torkunun büyüklüğü kaç N·m olur? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+          "A force of {F} N making an angle of {ang}° with the surface of a garden gate is applied at a point {d} m from the hinge axis. What is the magnitude of the torque of the force about the hinge axis, in N·m? (sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)",
+          "Auf ein Gartentor wirkt in einem Punkt, der {d} m von der Scharnierachse entfernt ist, eine Kraft von {F} N, die mit der Torfläche einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich der Scharnierachse in N·m? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+        ),
+      },
+      { // 3: garaj kapağı
+        text: T(
+          "Bir garaj kapısına, menteşe ekseninden {d} m uzaklıktaki bir noktadan, kapı yüzeyiyle {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin menteşe eksenine göre torkunun büyüklüğü kaç N·m olur? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+          "A force of {F} N making an angle of {ang}° with the surface of a garage door is applied at a point {d} m from the hinge axis. What is the magnitude of the torque of the force about the hinge axis, in N·m? (sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)",
+          "Auf ein Garagentor wirkt in einem Punkt, der {d} m von der Scharnierachse entfernt ist, eine Kraft von {F} N, die mit der Torfläche einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich der Scharnierachse in N·m? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+        ),
+      },
+      { // 4: dolap kapağı
+        text: T(
+          "Bir mutfak dolabının kapağına, menteşe ekseninden {d} m uzaklıktaki bir noktadan, kapak yüzeyiyle {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin menteşe eksenine göre torkunun büyüklüğü kaç N·m olur? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+          "A force of {F} N making an angle of {ang}° with the surface of a kitchen cupboard door is applied at a point {d} m from the hinge axis. What is the magnitude of the torque of the force about the hinge axis, in N·m? (sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)",
+          "Auf eine Küchenschranktür wirkt in einem Punkt, der {d} m von der Scharnierachse entfernt ist, eine Kraft von {F} N, die mit der Türfläche einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich der Scharnierachse in N·m? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+        ),
+      },
+      { // 5: sınıf kapısı, öğrenci
+        text: T(
+          "Okul sınıfının kapısına bir öğrenci, menteşe ekseninden {d} m uzaklıktaki bir noktadan, kapı yüzeyiyle {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uyguluyor. Kuvvetin menteşe eksenine göre torkunun büyüklüğü kaç N·m olur? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+          "A student applies a force of {F} N, making an angle of {ang}° with the surface of a classroom door, at a point {d} m from the hinge axis. What is the magnitude of the torque of the force about the hinge axis, in N·m? (sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)",
+          "Eine Schülerin übt auf die Klassentür in einem Punkt, der {d} m von der Scharnierachse entfernt ist, eine Kraft von {F} N aus, die mit der Türfläche einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich der Scharnierachse in N·m? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+        ),
+      },
+    ],
   });
 
   add({
@@ -1444,6 +1540,38 @@
       "Bolts are turned with wrenches K, L and M. On K a force of {FK} N acts {dK} cm from the bolt at {if:sK == 1|90|30}° to the wrench; on L {FL} N acts {dL} cm from the bolt at {if:sL == 1|90|30}°; on M {FM} N acts {dM} cm from the bolt at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> related? (sin 30° = 0.5)",
       "Schrauben werden mit den Schlüsseln K, L und M gedreht. Auf K wirkt {dK} cm von der Schraube entfernt eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; auf L {FL} N im Abstand {dL} cm unter {if:sL == 1|90|30}°; auf M {FM} N im Abstand {dM} cm unter {if:sM == 1|90|30}°. Wie verhalten sich die Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
     ),
+    // Kurgular: aynı model (τ = F·d·sinθ ile sıralama); farklı aletler. Sıralama anahtar/cıvata kavramında kalır.
+    scenarios: [
+      {}, // 1: K, L, M anahtarları (ana şablon)
+      { // 2: bisiklet tamiri
+        text: T(
+          "Bir bisiklet atölyesinde K, L ve M anahtarlarıyla somunlar döndürülüyor. K anahtarına somundan {dK} cm uzaklıkta, anahtarla {if:sK == 1|90|30}° açı yapan {FK} N; L anahtarına {dL} cm uzaklıkta, {if:sL == 1|90|30}° açıyla {FL} N; M anahtarına ise {dM} cm uzaklıkta, {if:sM == 1|90|30}° açıyla {FM} N büyüklüğünde kuvvet uygulanıyor. Somunlara uygulanan torklar τ<sub>K</sub>, τ<sub>L</sub> ve τ<sub>M</sub> arasındaki ilişki nedir? (sin 30° = 0,5)",
+          "In a bicycle workshop nuts are turned with wrenches K, L and M. A force of {FK} N is applied to wrench K at {dK} cm from the nut at an angle of {if:sK == 1|90|30}° to the wrench; {FL} N to wrench L at {dL} cm at {if:sL == 1|90|30}°; and {FM} N to wrench M at {dM} cm at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> applied to the nuts related? (sin 30° = 0.5)",
+          "In einer Fahrradwerkstatt werden Muttern mit den Schlüsseln K, L und M gedreht. Am Schlüssel K wirkt im Abstand {dK} cm von der Mutter eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; am Schlüssel L im Abstand {dL} cm eine Kraft von {FL} N unter {if:sL == 1|90|30}°; am Schlüssel M im Abstand {dM} cm eine Kraft von {FM} N unter {if:sM == 1|90|30}°. Wie verhalten sich die auf die Muttern wirkenden Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
+        ),
+      },
+      { // 3: oto servis
+        text: T(
+          "Bir oto serviste K, L ve M anahtarlarıyla bijonlar sıkılıyor. K anahtarına bijondan {dK} cm uzaklıkta, anahtarla {if:sK == 1|90|30}° açı yapan {FK} N; L anahtarına {dL} cm uzaklıkta, {if:sL == 1|90|30}° açıyla {FL} N; M anahtarına ise {dM} cm uzaklıkta, {if:sM == 1|90|30}° açıyla {FM} N büyüklüğünde kuvvet uygulanıyor. Bijonlara uygulanan torklar τ<sub>K</sub>, τ<sub>L</sub> ve τ<sub>M</sub> arasındaki ilişki nedir? (sin 30° = 0,5)",
+          "In a car workshop wheel nuts are tightened with wrenches K, L and M. A force of {FK} N is applied to wrench K at {dK} cm from the nut at an angle of {if:sK == 1|90|30}° to the wrench; {FL} N to wrench L at {dL} cm at {if:sL == 1|90|30}°; and {FM} N to wrench M at {dM} cm at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> applied to the nuts related? (sin 30° = 0.5)",
+          "In einer Autowerkstatt werden Radmuttern mit den Schlüsseln K, L und M angezogen. Am Schlüssel K wirkt im Abstand {dK} cm von der Mutter eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; am Schlüssel L im Abstand {dL} cm eine Kraft von {FL} N unter {if:sL == 1|90|30}°; am Schlüssel M im Abstand {dM} cm eine Kraft von {FM} N unter {if:sM == 1|90|30}°. Wie verhalten sich die auf die Muttern wirkenden Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
+        ),
+      },
+      { // 4: fen lisesi atölyesi, cıvata
+        text: T(
+          "Bir lise atölyesinde öğrenciler K, L ve M anahtarlarıyla cıvataları sıkıyor. K anahtarına cıvatadan {dK} cm uzaklıkta, anahtarla {if:sK == 1|90|30}° açı yapan {FK} N; L anahtarına {dL} cm uzaklıkta, {if:sL == 1|90|30}° açıyla {FL} N; M anahtarına ise {dM} cm uzaklıkta, {if:sM == 1|90|30}° açıyla {FM} N büyüklüğünde kuvvet uygulanıyor. Cıvatalara uygulanan torklar τ<sub>K</sub>, τ<sub>L</sub> ve τ<sub>M</sub> arasındaki ilişki nedir? (sin 30° = 0,5)",
+          "In a school workshop students tighten bolts with wrenches K, L and M. A force of {FK} N is applied to wrench K at {dK} cm from the bolt at an angle of {if:sK == 1|90|30}° to the wrench; {FL} N to wrench L at {dL} cm at {if:sL == 1|90|30}°; and {FM} N to wrench M at {dM} cm at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> applied to the bolts related? (sin 30° = 0.5)",
+          "In einer Schulwerkstatt ziehen Schüler Schrauben mit den Schlüsseln K, L und M an. Am Schlüssel K wirkt im Abstand {dK} cm von der Schraube eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; am Schlüssel L im Abstand {dL} cm eine Kraft von {FL} N unter {if:sL == 1|90|30}°; am Schlüssel M im Abstand {dM} cm eine Kraft von {FM} N unter {if:sM == 1|90|30}°. Wie verhalten sich die auf die Schrauben wirkenden Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
+        ),
+      },
+      { // 5: tesisat
+        text: T(
+          "Bir tesisatçı, K, L ve M anahtarlarıyla bağlantı somunlarını döndürüyor. K anahtarına somundan {dK} cm uzaklıkta, anahtarla {if:sK == 1|90|30}° açı yapan {FK} N; L anahtarına {dL} cm uzaklıkta, {if:sL == 1|90|30}° açıyla {FL} N; M anahtarına ise {dM} cm uzaklıkta, {if:sM == 1|90|30}° açıyla {FM} N büyüklüğünde kuvvet uygulanıyor. Somunlara uygulanan torklar τ<sub>K</sub>, τ<sub>L</sub> ve τ<sub>M</sub> arasındaki ilişki nedir? (sin 30° = 0,5)",
+          "A plumber turns connection nuts with wrenches K, L and M. A force of {FK} N is applied to wrench K at {dK} cm from the nut at an angle of {if:sK == 1|90|30}° to the wrench; {FL} N to wrench L at {dL} cm at {if:sL == 1|90|30}°; and {FM} N to wrench M at {dM} cm at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> applied to the nuts related? (sin 30° = 0.5)",
+          "Ein Installateur dreht Verbindungsmuttern mit den Schlüsseln K, L und M. Am Schlüssel K wirkt im Abstand {dK} cm von der Mutter eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; am Schlüssel L im Abstand {dL} cm eine Kraft von {FL} N unter {if:sL == 1|90|30}°; am Schlüssel M im Abstand {dM} cm eine Kraft von {FM} N unter {if:sM == 1|90|30}°. Wie verhalten sich die auf die Muttern wirkenden Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
+        ),
+      },
+    ],
   });
 
   add({

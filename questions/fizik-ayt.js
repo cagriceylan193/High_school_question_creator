@@ -938,6 +938,38 @@
       "Ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki ikinci çocuk, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
       "On a seesaw of negligible weight, a child weighing {G1} N sits {d1} m to the left of the pivot. How far to the right of the pivot must a second child weighing {G2} N sit for the seesaw to balance horizontally, in metres?",
       "Auf einer Wippe mit vernachlässigbarem Gewicht sitzt ein Kind mit {G1} N Gewichtskraft {d1} m links vom Drehpunkt. Wie weit rechts vom Drehpunkt in Metern muss ein zweites Kind mit {G2} N sitzen, damit die Wippe waagerecht im Gleichgewicht ist?"),
+    // Kurgular: aynı model (tahterevallide tork dengesi G₁·d₁ = G₂·d₂); farklı ortam ve kişiler.
+    scenarios: [
+      {}, // 1: park tahterevallisi (ana şablon)
+      { // 2: okul bahçesi
+        text: T(
+          "Okul bahçesindeki ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki ikinci çocuk, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
+          "On a seesaw of negligible weight in a schoolyard, a child weighing {G1} N sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must a second child weighing {G2} N sit for the seesaw to stay in horizontal equilibrium, in m?",
+          "Auf einer Wippe vernachlässigbarer Gewichtskraft auf einem Schulhof sitzt links vom Drehpunkt, {d1} m entfernt, ein Kind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss ein zweites Kind mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
+        ),
+      },
+      { // 3: plaj
+        text: T(
+          "Bir sahildeki ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki arkadaşı, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
+          "On a seesaw of negligible weight at a beach, a child weighing {G1} N sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must their friend, weighing {G2} N, sit for the seesaw to stay in horizontal equilibrium, in m?",
+          "Auf einer Wippe vernachlässigbarer Gewichtskraft an einem Strand sitzt links vom Drehpunkt, {d1} m entfernt, ein Kind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss sein Freund mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
+        ),
+      },
+      { // 4: fen merkezi deneyi
+        text: T(
+          "Bir bilim merkezindeki deney düzeneği olarak kurulmuş, ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki ikinci çocuk, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
+          "On a seesaw of negligible weight set up as an experiment in a science centre, a child weighing {G1} N sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must a second child weighing {G2} N sit for the seesaw to stay in horizontal equilibrium, in m?",
+          "Auf einer als Versuch in einem Science Center aufgebauten Wippe vernachlässigbarer Gewichtskraft sitzt links vom Drehpunkt, {d1} m entfernt, ein Kind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss ein zweites Kind mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
+        ),
+      },
+      { // 5: kardeşler, bahçe
+        text: T(
+          "Bahçedeki ahşap, ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında küçük kardeş oturuyor. {G2} N ağırlığındaki ağabeyi, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
+          "On a wooden seesaw of negligible weight in a garden, the younger sibling, weighing {G1} N, sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must the older brother, weighing {G2} N, sit for the seesaw to stay in horizontal equilibrium, in m?",
+          "Auf einer hölzernen Wippe vernachlässigbarer Gewichtskraft in einem Garten sitzt links vom Drehpunkt, {d1} m entfernt, das jüngere Geschwisterkind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss der ältere Bruder mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -949,6 +981,38 @@
       "Bir somun anahtarına, somunun merkezinden {d} m uzaktaki bir noktada, anahtarla {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin somunun merkezine göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5)",
       "A force of {F} N is applied to a spanner at a point {d} m from the centre of the nut, at {ang}° to the spanner. What is the magnitude of the torque about the centre of the nut, in N·m? (sin 30° = 0.5)",
       "Auf einen Schraubenschlüssel wirkt {d} m von der Mutternmitte entfernt eine Kraft von {F} N unter {ang}° zum Schlüssel. Wie groß ist der Betrag des Drehmoments bezüglich der Mutternmitte in N·m? (sin 30° = 0,5)"),
+    // Kurgular: aynı model (τ = F·d·sinθ); farklı alet. s=1 → 90°, değilse 30° ({if:s|30|90} ana adımlarda).
+    scenarios: [
+      {}, // 1: somun anahtarı (ana şablon)
+      { // 2: bisiklet pedalı
+        text: T(
+          "Bir bisiklet pedal kolunda, pedal eksenine göre dönme merkezinden {d} m uzaktaki bir noktada, kolla {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin dönme merkezine göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5)",
+          "A force of {F} N making an angle of {ang}° with the crank is applied to a bicycle pedal crank at a point {d} m from the centre of rotation. What is the magnitude of the torque of the force about the centre of rotation, in N·m? (sin 30° = 0.5)",
+          "Auf eine Fahrradkurbel wirkt in einem Punkt, der {d} m vom Drehpunkt entfernt ist, eine Kraft von {F} N, die mit der Kurbel einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich des Drehpunkts in N·m? (sin 30° = 0,5)",
+        ),
+      },
+      { // 3: lokma/tork anahtarı, oto lastik
+        text: T(
+          "Bir oto lastik değişiminde, bijon somununun merkezinden {d} m uzaktaki bir noktada, bijon anahtarıyla {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin somunun merkezine göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5)",
+          "When changing a car tyre, a force of {F} N making an angle of {ang}° with the wheel wrench is applied at a point {d} m from the centre of the wheel nut. What is the magnitude of the torque of the force about the centre of the nut, in N·m? (sin 30° = 0.5)",
+          "Beim Reifenwechsel wirkt in einem Punkt, der {d} m vom Mittelpunkt der Radmutter entfernt ist, eine Kraft von {F} N, die mit dem Radschlüssel einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich des Mittelpunkts der Mutter in N·m? (sin 30° = 0,5)",
+        ),
+      },
+      { // 4: vana
+        text: T(
+          "Bir su tesisatçısı, bir vananın dönme ekseninden {d} m uzaktaki bir noktadan, boru anahtarıyla {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uyguluyor. Kuvvetin vananın dönme eksenine göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5)",
+          "A plumber applies a force of {F} N, making an angle of {ang}° with the pipe wrench, at a point {d} m from the rotation axis of a valve. What is the magnitude of the torque of the force about the valve's axis, in N·m? (sin 30° = 0.5)",
+          "Ein Installateur übt in einem Punkt, der {d} m von der Drehachse eines Ventils entfernt ist, mit dem Rohrschlüssel eine Kraft von {F} N aus, die mit dem Schlüssel einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich der Ventilachse in N·m? (sin 30° = 0,5)",
+        ),
+      },
+      { // 5: kriko/direksiyon (cıvata sökme)
+        text: T(
+          "Bir bakım teknisyeni, bir cıvatanın merkezinden {d} m uzaktaki bir noktada, lokma kolu ile {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uyguluyor. Kuvvetin cıvatanın merkezine göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5)",
+          "A maintenance technician applies a force of {F} N, making an angle of {ang}° with the socket handle, at a point {d} m from the centre of a bolt. What is the magnitude of the torque of the force about the centre of the bolt, in N·m? (sin 30° = 0.5)",
+          "Ein Wartungstechniker übt in einem Punkt, der {d} m vom Mittelpunkt einer Schraube entfernt ist, mit dem Steckschlüsselgriff eine Kraft von {F} N aus, die mit dem Griff einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich des Schraubenmittelpunkts in N·m? (sin 30° = 0,5)",
+        ),
+      },
+    ],
   });
 
   // ===================== 11. sınıf: Elektrik ve manyetizma =====================

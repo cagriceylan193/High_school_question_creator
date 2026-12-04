@@ -203,6 +203,38 @@
       "Ağırlığı önemsiz bir kaldıraçla {G} N ağırlığındaki bir taş kaldırılmak isteniyor. Taş destek noktasından {d2} m, kuvvet ise destekten {d1} m uzakta, kaldıraca dik olarak uygulanıyor. Taşı dengede tutmak için gereken kuvvet kaç N'dir?",
       "A lever of negligible weight is used to lift a {G} N stone. The stone is {d2} m from the pivot and the force is applied perpendicular to the lever {d1} m from the pivot. What force is needed to hold the stone in balance, in newtons?",
       "Mit einem Hebel vernachlässigbaren Gewichts soll ein Stein von {G} N gehoben werden. Der Stein ist {d2} m vom Drehpunkt entfernt, die Kraft greift senkrecht {d1} m vom Drehpunkt an. Welche Kraft in Newton hält den Stein im Gleichgewicht?"),
+    // Kurgular: aynı model (kaldıraçta tork dengesi F·d_F = G·d_G); farklı iş ve yük.
+    scenarios: [
+      {}, // 1: taş kaldıran kaldıraç (ana şablon)
+      { // 2: kapak açma
+        text: T(
+          "Ağırlığı önemsiz bir kaldıraçla {G} N ağırlığındaki bir menhol kapağı kaldırılmak isteniyor. Kapak destek noktasından {d2} m, kuvvet ise destekten {d1} m uzakta, kaldıraca dik olarak uygulanıyor. Kapağı dengede tutmak için gereken kuvvet kaç N'dir?",
+          "A {G} N manhole cover is to be lifted with a lever of negligible weight. The cover is {d2} m from the fulcrum and the force is applied {d1} m from the fulcrum, perpendicular to the lever. What force is needed to hold the cover in equilibrium, in N?",
+          "Mit einem Hebel vernachlässigbarer Gewichtskraft soll ein Kanaldeckel mit {G} N Gewichtskraft angehoben werden. Der Deckel liegt {d2} m vom Drehpunkt entfernt, die Kraft greift {d1} m vom Drehpunkt entfernt senkrecht zum Hebel an. Welche Kraft ist nötig, um den Deckel im Gleichgewicht zu halten, in N?",
+        ),
+      },
+      { // 3: kaya
+        text: T(
+          "Bir inşaat işçisi, ağırlığı önemsiz bir demir kaldıraçla {G} N ağırlığındaki bir kayayı kaldırmak istiyor. Kaya destek noktasından {d2} m, işçinin kuvveti ise destekten {d1} m uzakta, kaldıraca dik olarak uygulanıyor. Kayayı dengede tutmak için gereken kuvvet kaç N'dir?",
+          "A construction worker wants to lift a {G} N boulder with an iron lever of negligible weight. The boulder is {d2} m from the fulcrum and the worker's force is applied {d1} m from the fulcrum, perpendicular to the lever. What force is needed to hold the boulder in equilibrium, in N?",
+          "Ein Bauarbeiter will mit einer Eisenstange (Hebel) vernachlässigbarer Gewichtskraft einen Felsbrocken mit {G} N Gewichtskraft anheben. Der Brocken liegt {d2} m vom Drehpunkt entfernt, die Kraft des Arbeiters greift {d1} m vom Drehpunkt entfernt senkrecht zum Hebel an. Welche Kraft ist nötig, um den Brocken im Gleichgewicht zu halten, in N?",
+        ),
+      },
+      { // 4: araç lastiği krikosu
+        text: T(
+          "Bir oto servisinde, ağırlığı önemsiz bir kaldıraç kolu ile {G} N ağırlığındaki bir motor bloğu kaldırılmak isteniyor. Blok destek noktasından {d2} m, kuvvet ise destekten {d1} m uzakta, kola dik olarak uygulanıyor. Bloğu dengede tutmak için gereken kuvvet kaç N'dir?",
+          "In a car workshop an engine block weighing {G} N is to be lifted with a lever arm of negligible weight. The block is {d2} m from the fulcrum and the force is applied {d1} m from the fulcrum, perpendicular to the arm. What force is needed to hold the block in equilibrium, in N?",
+          "In einer Autowerkstatt soll ein Motorblock mit {G} N Gewichtskraft mit einem Hebelarm vernachlässigbarer Gewichtskraft angehoben werden. Der Block liegt {d2} m vom Drehpunkt entfernt, die Kraft greift {d1} m vom Drehpunkt entfernt senkrecht zum Arm an. Welche Kraft ist nötig, um den Block im Gleichgewicht zu halten, in N?",
+        ),
+      },
+      { // 5: çiftçi, su deposu / çuval
+        text: T(
+          "Bir çiftçi, ağırlığı önemsiz bir sopayı kaldıraç olarak kullanıp {G} N ağırlığındaki bir un çuvalını kaldırmak istiyor. Çuval destek noktasından {d2} m, çiftçinin kuvveti ise destekten {d1} m uzakta, kaldıraca dik olarak uygulanıyor. Çuvalı dengede tutmak için gereken kuvvet kaç N'dir?",
+          "A farmer wants to lift a {G} N sack of flour using a stick of negligible weight as a lever. The sack is {d2} m from the fulcrum and the farmer's force is applied {d1} m from the fulcrum, perpendicular to the lever. What force is needed to hold the sack in equilibrium, in N?",
+          "Ein Landwirt will mit einem Stock vernachlässigbarer Gewichtskraft als Hebel einen Mehlsack mit {G} N Gewichtskraft anheben. Der Sack liegt {d2} m vom Drehpunkt entfernt, die Kraft des Landwirts greift {d1} m vom Drehpunkt entfernt senkrecht zum Hebel an. Welche Kraft ist nötig, um den Sack im Gleichgewicht zu halten, in N?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -215,6 +247,38 @@
       "Tek bir hareketli makarayla {G} N'luk yük sabit hızla yukarı çekiliyor. Makara sisteminin verimi %{eta} olduğuna göre ipe uygulanan kuvvet kaç N'dir?",
       "A {G} N load is raised at constant speed with a single movable pulley. The efficiency of the system is {eta}%. What force is applied to the rope, in newtons?",
       "Eine Last von {G} N wird mit einer einzelnen losen Rolle gleichförmig gehoben. Der Wirkungsgrad beträgt {eta} %. Welche Kraft in Newton wirkt am Seil?"),
+    // Kurgular: aynı model (tek hareketli makara, F = G/(2·verim)); farklı iş ve yük.
+    scenarios: [
+      {}, // 1: yük çeken makara (ana şablon)
+      { // 2: inşaat
+        text: T(
+          "Bir inşaatta tek bir hareketli makarayla {G} N'luk bir kova harç sabit hızla yukarı çekiliyor. Makara sisteminin verimi %{eta} olduğuna göre ipe uygulanan kuvvet kaç N'dir?",
+          "On a building site a bucket of mortar weighing {G} N is pulled up at constant speed with a single movable pulley. The efficiency of the pulley system is {eta}%. What force is applied to the rope, in N?",
+          "Auf einer Baustelle wird ein Eimer Mörtel mit {G} N Gewichtskraft mit einer einzigen losen Rolle mit konstanter Geschwindigkeit nach oben gezogen. Der Wirkungsgrad des Rollensystems beträgt {eta} %. Welche Kraft wirkt auf das Seil, in N?",
+        ),
+      },
+      { // 3: kuyu
+        text: T(
+          "Bir köy kuyusunda tek bir hareketli makarayla {G} N ağırlığındaki dolu bir su kabı sabit hızla yukarı çekiliyor. Makara sisteminin verimi %{eta} olduğuna göre ipe uygulanan kuvvet kaç N'dir?",
+          "In a village well a full water container weighing {G} N is pulled up at constant speed with a single movable pulley. The efficiency of the pulley system is {eta}%. What force is applied to the rope, in N?",
+          "In einem Dorfbrunnen wird ein volles Wassergefäß mit {G} N Gewichtskraft mit einer einzigen losen Rolle mit konstanter Geschwindigkeit nach oben gezogen. Der Wirkungsgrad des Rollensystems beträgt {eta} %. Welche Kraft wirkt auf das Seil, in N?",
+        ),
+      },
+      { // 4: depo, koli
+        text: T(
+          "Bir depoda tek bir hareketli makarayla {G} N ağırlığındaki bir koli sabit hızla raftan yukarı çekiliyor. Makara sisteminin verimi %{eta} olduğuna göre ipe uygulanan kuvvet kaç N'dir?",
+          "In a warehouse a parcel weighing {G} N is pulled up to a shelf at constant speed with a single movable pulley. The efficiency of the pulley system is {eta}%. What force is applied to the rope, in N?",
+          "In einem Lager wird ein Paket mit {G} N Gewichtskraft mit einer einzigen losen Rolle mit konstanter Geschwindigkeit zu einem Regal hochgezogen. Der Wirkungsgrad des Rollensystems beträgt {eta} %. Welche Kraft wirkt auf das Seil, in N?",
+        ),
+      },
+      { // 5: gemi/tiyatro sahnesi dekor
+        text: T(
+          "Bir tiyatro sahnesinde tek bir hareketli makarayla {G} N ağırlığındaki bir dekor panosu sabit hızla yukarı çekiliyor. Makara sisteminin verimi %{eta} olduğuna göre ipe uygulanan kuvvet kaç N'dir?",
+          "On a theatre stage a set panel weighing {G} N is pulled up at constant speed with a single movable pulley. The efficiency of the pulley system is {eta}%. What force is applied to the rope, in N?",
+          "Auf einer Theaterbühne wird eine Kulissenwand mit {G} N Gewichtskraft mit einer einzigen losen Rolle mit konstanter Geschwindigkeit nach oben gezogen. Der Wirkungsgrad des Rollensystems beträgt {eta} %. Welche Kraft wirkt auf das Seil, in N?",
+        ),
+      },
+    ],
   });
 
   add({
@@ -227,6 +291,38 @@
       "Kütlesi önemsiz, {L} cm uzunluğundaki bir çubuğun sol ucunda {m1} kg, sağ ucunda {m2} kg kütleli küçük cisimler bulunuyor. Sistemin kütle merkezi çubuğun sol ucundan kaç cm uzaktadır?",
       "A massless rod {L} cm long has a small {m1} kg mass at its left end and a {m2} kg mass at its right end. How far from the left end is the centre of mass, in cm?",
       "Ein masseloser Stab der Länge {L} cm trägt am linken Ende eine kleine Masse von {m1} kg und am rechten Ende {m2} kg. Wie weit vom linken Ende liegt der Schwerpunkt, in cm?"),
+    // Kurgular: aynı model (x_km = (m₁·0 + m₂·L)/(m₁+m₂)); farklı düzenek.
+    scenarios: [
+      {}, // 1: çubuğun uçlarında iki cisim (ana şablon)
+      { // 2: omuz sopası, kovalar
+        text: T(
+          "Kütlesi önemsiz, {L} cm uzunluğundaki bir omuz sopasının sol ucuna {m1} kg, sağ ucuna {m2} kg kütleli birer su kovası asılmıştır. Sistemin kütle merkezi sopanın sol ucundan kaç cm uzaktadır?",
+          "A water bucket of {m1} kg hangs from the left end and one of {m2} kg from the right end of a carrying pole of negligible mass and length {L} cm. How far is the centre of mass of the system from the left end of the pole, in cm?",
+          "An einem Tragholz vernachlässigbarer Masse und der Länge {L} cm hängt am linken Ende ein Wassereimer von {m1} kg und am rechten Ende einer von {m2} kg. Wie weit ist der Schwerpunkt des Systems vom linken Ende des Holzes entfernt, in cm?",
+        ),
+      },
+      { // 3: halter
+        text: T(
+          "Kütlesi önemsiz, {L} cm uzunluğundaki bir halter çubuğunun sol ucunda {m1} kg, sağ ucunda {m2} kg kütleli disk takımları bulunuyor. Sistemin kütle merkezi çubuğun sol ucundan kaç cm uzaktadır?",
+          "A barbell bar of negligible mass and length {L} cm carries weight plates of {m1} kg at its left end and {m2} kg at its right end. How far is the centre of mass of the system from the left end of the bar, in cm?",
+          "Eine Hantelstange vernachlässigbarer Masse und der Länge {L} cm trägt am linken Ende Scheiben von {m1} kg und am rechten Ende Scheiben von {m2} kg. Wie weit ist der Schwerpunkt des Systems vom linken Ende der Stange entfernt, in cm?",
+        ),
+      },
+      { // 4: mobil / dekor
+        text: T(
+          "Kütlesi önemsiz, {L} cm uzunluğundaki ince bir çubuğun sol ucuna {m1} kg, sağ ucuna {m2} kg kütleli süs topları takılmış. Sistemin kütle merkezi çubuğun sol ucundan kaç cm uzaktadır?",
+          "Decorative balls of {m1} kg and {m2} kg are attached to the left and right ends of a thin rod of negligible mass and length {L} cm. How far is the centre of mass of the system from the left end of the rod, in cm?",
+          "An den Enden eines dünnen Stabes vernachlässigbarer Masse und der Länge {L} cm sind links eine Zierkugel von {m1} kg und rechts eine von {m2} kg befestigt. Wie weit ist der Schwerpunkt des Systems vom linken Ende des Stabes entfernt, in cm?",
+        ),
+      },
+      { // 5: çift atomlu molekül modeli
+        text: T(
+          "Bir çift atomlu molekül, kütlesi önemsiz {L} cm uzunluğundaki bir çubuğun uçlarına yerleştirilen iki kürenin modeliyle gösteriliyor: sol uçtaki kürenin kütlesi {m1} kg, sağ uçtakinin kütlesi {m2} kg'dır. Sistemin kütle merkezi çubuğun sol ucundan kaç cm uzaktadır?",
+          "A diatomic molecule is modelled by two spheres at the ends of a rod of negligible mass and length {L} cm: the left sphere has a mass of {m1} kg and the right sphere {m2} kg. How far is the centre of mass of the system from the left end of the rod, in cm?",
+          "Ein zweiatomiges Molekül wird durch zwei Kugeln an den Enden eines Stabes vernachlässigbarer Masse und der Länge {L} cm modelliert: Die linke Kugel hat die Masse {m1} kg, die rechte {m2} kg. Wie weit ist der Schwerpunkt des Systems vom linken Ende des Stabes entfernt, in cm?",
+        ),
+      },
+    ],
   });
 
   add({
