@@ -141,29 +141,115 @@
     },
     scenarios: [
       {}, // 1: site apartmanı
-      { // 2: otel
-        text: T(
-          "Bir otelin suyu, şekildeki gibi bir kulenin tepesindeki su deposundan borularla dağıtılıyor. Deponun tabanı yerden {Hb} m yüksektedir ve depoda {hw} m derinliğinde su vardır. Otelin her katı 3 m yüksekliğindedir; {k}. kattaki banyo musluğu (zemin kat 0. kat sayılır), o katın tabanından 1 m yukarıdadır. Musluk kapalıyken musluğun hemen gerisindeki suyun basıncı (açık hava basıncı hariç) kaç kPa'dır? (Borulardaki su durgundur; d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
-          "The water of a hotel is distributed through pipes from a water tank at the top of a tower, as shown. The bottom of the tank is {Hb} m above the ground and the tank holds water {hw} m deep. Each storey of the hotel is 3 m high; the bathroom tap on storey {k} (the ground floor counts as storey 0) is 1 m above the floor of that storey. With the tap closed, what is the pressure of the water just behind the tap (excluding atmospheric pressure), in kPa? (The water in the pipes is at rest; ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
-          "Das Wasser eines Hotels wird wie abgebildet aus einem Wasserbehälter oben auf einem Turm durch Rohre verteilt. Der Behälterboden liegt {Hb} m über dem Boden, und das Wasser im Behälter steht {hw} m tief. Jedes Stockwerk des Hotels ist 3 m hoch; der Badezimmerhahn im {k}. Stock (das Erdgeschoss zählt als Stock 0) liegt 1 m über dem Boden dieses Stockwerks. Wie groß ist der Druck des Wassers direkt hinter dem geschlossenen Hahn (ohne Luftdruck) in kPa? (Das Wasser in den Rohren ruht; ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)"),
+      { // 2: manometre okumasından depo suyu derinliği
+        vars: {
+          Hb: { values: [16, 18, 20, 22, 24, 25, 28] }, hw: { values: [2, 3, 4, 5] }, k: { min: 1, max: 4 }, y: "3 * k + 1", P: "10 * (Hb + hw - y)",
+          d1: "P / 10", d2: "P / 10 - y + Hb", d3: "P / 10 + y", d4: "P / 10 + y + Hb", d5: "P / 10 - Hb",
+        },
+        where: ["P >= 100", "P <= 340", ...["hw", "d1", "d2", "d3", "d4", "d5"].flatMap((a, i, arr) => arr.slice(i + 1).map((b) => `round(10 * (${a})) != round(10 * (${b}))`))],
+        answer: "hw", decimals: 0, unit: "m",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: {
+          tr: "Bir köyün suyu, şekildeki gibi taban yüksekliği yerden {Hb} m olan bir su kulesinden borularla dağıtılıyor. Bir evde, yerden {y} m yüksekteki kapalı musluğun hemen gerisine takılan manometre (açık hava basıncını saymadan) {P} kPa gösteriyor. Kuledeki suyun derinliği kaç m'dir? (Borulardaki su durgundur; d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
+          en: "A village's water is supplied through pipes from a water tower whose tank bottom is {Hb} m above the ground, as shown. In one house a gauge fitted just behind a closed tap {y} m above the ground reads {P} kPa (not counting atmospheric pressure). How deep is the water in the tower, in m? (The water in the pipes is at rest; ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
+          de: "Das Wasser eines Dorfes wird aus einem Wasserturm, dessen Behälterboden {Hb} m über dem Boden liegt, über Rohre verteilt (siehe Abbildung). In einem Haus zeigt ein Manometer unmittelbar hinter einem geschlossenen Hahn in {y} m Höhe {P} kPa an (ohne Luftdruck). Wie tief ist das Wasser im Turm, in m? (Das Wasser in den Rohren ruht; ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 236), base = 214, u = 5, yb = base - v.Hb * u, ys = yb - v.hw * u, hx = 230, hy = base - v.y * u;
+          s.add(f.line(40, yb, 34, base), f.line(80, yb, 86, base), f.line(37, (yb + base) / 2, 83, (yb + base) / 2, "thin"),
+            f.rect(26, ys, 68, yb - ys, "liq"), f.polyline([[26, yb - (v.hw + 1.5) * u], [26, yb], [94, yb], [94, yb - (v.hw + 1.5) * u]]), f.line(26, ys, 94, ys, "liq-edge"),
+            f.dimV(106, yb, base, f.$("Hb") + " m"), f.dimV(106, ys, yb, "h = ?"),
+            f.polyline([[60, yb], [60, base - 4], [hx - 20, base - 4], [hx - 20, hy], [hx, hy]], "acc"), f.circle(hx + 14, hy, 14, "obj"), f.text(hx + 14, hy, "P", { cls: "b", halo: true }),
+            f.dimV(hx + 44, hy, base, f.$("y") + " m", false), f.text(hx + 14, hy - 26, f.$("P") + " kPa", { size: 11, halo: true }), f.ground(8, 332, base));
+          return s;
+        },
+        steps: {
+          tr: ["Durgun suda basınç yalnız derinliğe bağlıdır. Musluğun gerisindeki su, depo yüzeyinden {=hw+Hb-y} m aşağıdadır: derinlik d = (depo yüzeyinin yerden yüksekliği) − (musluğun yerden yüksekliği).", "Manometre P = ρ g d = 1000 · 10 · d = {P} kPa verdiğinden d = {P} / 10 = {=P/10} m.", "Depo yüzeyi yerden {=P/10} + {y} = {=P/10+y} m yüksekte; taban yerden {Hb} m yüksekte → su derinliği h = {=P/10+y} − {Hb} = {hw} m. (Sık hatalar: {=P/10} m'yi doğrudan derinlik saymak, {y} m'yi çıkarmak, tabanın yüksekliğini eklemek.)"],
+          en: ["In still water pressure depends only on depth. The water behind the tap lies a depth d below the tank surface: d = (height of the tank surface above ground) − (height of the tap above ground).", "The gauge reads P = ρ g d = 1000 · 10 · d = {P} kPa, so d = {P} / 10 = {=P/10} m.", "The tank surface is {=P/10} + {y} = {=P/10+y} m above the ground; the tank bottom is {Hb} m above the ground → water depth h = {=P/10+y} − {Hb} = {hw} m. (Common mistakes: taking {=P/10} m as the depth directly, subtracting {y} m, adding the bottom height.)"],
+          de: ["In ruhendem Wasser hängt der Druck nur von der Tiefe ab. Das Wasser hinter dem Hahn liegt in der Tiefe d unter der Behälteroberfläche: d = (Höhe der Behälteroberfläche über dem Boden) − (Höhe des Hahns über dem Boden).", "Das Manometer zeigt P = ρ g d = 1000 · 10 · d = {P} kPa, also d = {P} / 10 = {=P/10} m.", "Die Behälteroberfläche liegt {=P/10} + {y} = {=P/10+y} m über dem Boden; der Behälterboden {Hb} m → Wassertiefe h = {=P/10+y} − {Hb} = {hw} m. (Häufige Fehler: {=P/10} m direkt als Tiefe nehmen, {y} m abziehen, die Bodenhöhe addieren.)"],
+        },
       },
-      { // 3: hastane
-        text: T(
-          "Bir hastanenin suyu, şekildeki gibi bir kulenin tepesindeki su deposundan borularla dağıtılıyor. Deponun tabanı yerden {Hb} m yüksektedir ve depoda {hw} m derinliğinde su vardır. Hastane bloğunun her katı 3 m yüksekliğindedir; {k}. kattaki lavabo musluğu (zemin kat 0. kat sayılır), o katın tabanından 1 m yukarıdadır. Musluk kapalıyken musluğun hemen gerisindeki suyun basıncı (açık hava basıncı hariç) kaç kPa'dır? (Borulardaki su durgundur; d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
-          "The water of a hospital is distributed through pipes from a water tank at the top of a tower, as shown. The bottom of the tank is {Hb} m above the ground and the tank holds water {hw} m deep. Each storey of the hospital block is 3 m high; the washbasin tap on storey {k} (the ground floor counts as storey 0) is 1 m above the floor of that storey. With the tap closed, what is the pressure of the water just behind the tap (excluding atmospheric pressure), in kPa? (The water in the pipes is at rest; ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
-          "Das Wasser eines Krankenhauses wird wie abgebildet aus einem Wasserbehälter oben auf einem Turm durch Rohre verteilt. Der Behälterboden liegt {Hb} m über dem Boden, und das Wasser im Behälter steht {hw} m tief. Jedes Stockwerk des Krankenhausblocks ist 3 m hoch; der Waschbeckenhahn im {k}. Stock (das Erdgeschoss zählt als Stock 0) liegt 1 m über dem Boden dieses Stockwerks. Wie groß ist der Druck des Wassers direkt hinter dem geschlossenen Hahn (ohne Luftdruck) in kPa? (Das Wasser in den Rohren ruht; ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)"),
+      { // 3: baraj kapağına etki eden toplam kuvvet
+        vars: {
+          h1: { values: [2, 3, 4, 5, 6] }, g: { values: [1, 2, 3] }, w: { values: [1, 2, 3, 4] }, F: "10 * (h1 + g / 2) * g * w",
+          d1: "10 * h1 * g * w", d2: "10 * (h1 + g) * g * w", d3: "10 * (h1 + g / 2) * w", d4: "10 * (h1 + g / 2) * g", d5: "10 * (h1 + g / 2) * g * w / 2",
+        },
+        where: [...["F", "d1", "d2", "d3", "d4", "d5"].flatMap((a, i, arr) => arr.slice(i + 1).map((b) => `round(10 * (${a})) != round(10 * (${b}))`))],
+        answer: "F", decimals: 0, unit: "kN",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: {
+          tr: "Bir barajın düşey duvarına, su yüzeyinin {h1} m altından başlayarak {g} m yüksekliğinde ve {w} m genişliğinde dikdörtgen bir tahliye kapağı yerleştirilmiştir. Baraj gölü doludur ve açık hava basıncı kapağın her iki yüzüne de etki ettiğinden hesaba katılmayacaktır. Suyun kapağa uyguladığı toplam kuvvet kaç kN'dir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
+          en: "A rectangular discharge gate {g} m high and {w} m wide is fitted in the vertical wall of a dam, its top edge {h1} m below the water surface. The reservoir is full; atmospheric pressure acts on both sides of the gate and is ignored. What is the total force the water exerts on the gate, in kN? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
+          de: "In der senkrechten Wand einer Staumauer sitzt ein rechteckiger Ablassschieber, {g} m hoch und {w} m breit, dessen Oberkante {h1} m unter der Wasseroberfläche liegt. Der Stausee ist voll; der Luftdruck wirkt auf beide Seiten des Schiebers und bleibt unberücksichtigt. Welche Gesamtkraft übt das Wasser auf den Schieber aus, in kN? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 230), u = 150 / (v.h1 + v.g + 1), ys = 34, yg1 = ys + v.h1 * u, yg2 = yg1 + v.g * u, yb = ys + (v.h1 + v.g + 1) * u, xw = 200;
+          s.add(f.rect(30, ys, xw - 30, yb - ys, "liq"), f.line(30, ys, xw, ys, "liq-edge"), f.poly([[xw, ys - 14], [xw + 40, ys - 14], [xw + 60, yb + 6], [xw, yb + 6]], "obj"), f.ground(10, 320, yb + 6),
+            f.rect(xw - 3, yg1, 8, yg2 - yg1, "ghost"), f.line(xw - 3, yg1, xw + 5, yg1, "thick"), f.line(xw - 3, yg2, xw + 5, yg2, "thick"),
+            f.dimV(xw - 40, ys, yg1, f.$("h1") + " m", true), f.dimV(xw - 40, yg1, yg2, f.$("g") + " m", true), f.text(xw + 18, (yg1 + yg2) / 2, f.t({ tr: "kapak", en: "gate", de: "Schieber" }), { a: "start", size: 11, halo: true }),
+            f.text(110, yb - 14, f.t({ tr: "kapak genişliği: ", en: "gate width: ", de: "Schieberbreite: " }) + f.$("w") + " m", { size: 11, cls: "mut", halo: true }), f.text(50, ys - 12, f.t({ tr: "su", en: "water", de: "Wasser" }), { size: 11, cls: "mut", halo: true }));
+          return s;
+        },
+        steps: {
+          tr: ["Su basıncı derinlikle doğrusal artar; kapak üzerinde P = ρ g h, üstte {=10*h1} kPa'dan altta {=10*(h1+g)} kPa'a değişir. Bu durumda ortalama basınç, kapağın orta noktasındaki basınçtır: P<sub>ort</sub> = 10 · ({h1} + {g}/2) = {=10*(h1+g/2)} kPa.", "Kapağın alanı A = {g} · {w} = {=g*w} m².", "F = P<sub>ort</sub> · A = {=10*(h1+g/2)} · {=g*w} = {F} kN (kPa · m² = kN). (Sık hatalar: üst kenardaki basıncı ({=10*h1} kPa) veya alt kenardaki basıncı almak, alanı yanlış hesaplamak.)"],
+          en: ["Water pressure grows linearly with depth: on the gate p = ρ g h runs from {=10*h1} kPa at the top to {=10*(h1+g)} kPa at the bottom. The average pressure is the pressure at the gate's midpoint: p<sub>avg</sub> = 10 · ({h1} + {g}/2) = {=10*(h1+g/2)} kPa.", "The gate's area is A = {g} · {w} = {=g*w} m².", "F = p<sub>avg</sub> · A = {=10*(h1+g/2)} · {=g*w} = {F} kN (kPa · m² = kN). (Common mistakes: using the pressure at the top edge ({=10*h1} kPa) or bottom edge, miscomputing the area.)"],
+          de: ["Der Wasserdruck wächst linear mit der Tiefe: Am Schieber geht p = ρ g h von {=10*h1} kPa oben bis {=10*(h1+g)} kPa unten. Der mittlere Druck ist der Druck in der Schiebermitte: p<sub>m</sub> = 10 · ({h1} + {g}/2) = {=10*(h1+g/2)} kPa.", "Die Fläche des Schiebers ist A = {g} · {w} = {=g*w} m².", "F = p<sub>m</sub> · A = {=10*(h1+g/2)} · {=g*w} = {F} kN (kPa · m² = kN). (Häufige Fehler: den Druck an der Oberkante ({=10*h1} kPa) oder Unterkante nehmen, die Fläche falsch berechnen.)"],
+        },
       },
-      { // 4: yurt
-        text: T(
-          "Bir öğrenci yurdunun suyu, şekildeki gibi bir kulenin tepesindeki su deposundan borularla dağıtılıyor. Deponun tabanı yerden {Hb} m yüksektedir ve depoda {hw} m derinliğinde su vardır. Yurdun her katı 3 m yüksekliğindedir; {k}. kattaki ortak mutfak musluğu (zemin kat 0. kat sayılır), o katın tabanından 1 m yukarıdadır. Musluk kapalıyken musluğun hemen gerisindeki suyun basıncı (açık hava basıncı hariç) kaç kPa'dır? (Borulardaki su durgundur; d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
-          "The water of a student dormitory is distributed through pipes from a water tank at the top of a tower, as shown. The bottom of the tank is {Hb} m above the ground and the tank holds water {hw} m deep. Each storey of the dormitory is 3 m high; the shared-kitchen tap on storey {k} (the ground floor counts as storey 0) is 1 m above the floor of that storey. With the tap closed, what is the pressure of the water just behind the tap (excluding atmospheric pressure), in kPa? (The water in the pipes is at rest; ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
-          "Das Wasser eines Studentenwohnheims wird wie abgebildet aus einem Wasserbehälter oben auf einem Turm durch Rohre verteilt. Der Behälterboden liegt {Hb} m über dem Boden, und das Wasser im Behälter steht {hw} m tief. Jedes Stockwerk des Wohnheims ist 3 m hoch; der Hahn der Gemeinschaftsküche im {k}. Stock (das Erdgeschoss zählt als Stock 0) liegt 1 m über dem Boden dieses Stockwerks. Wie groß ist der Druck des Wassers direkt hinter dem geschlossenen Hahn (ohne Luftdruck) in kPa? (Das Wasser in den Rohren ruht; ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)"),
+      { // 4: denizaltı; toplam basınç (atmosfer dahil), deniz suyu
+        vars: {
+          h: { values: [10, 20, 30, 40, 50, 60] }, P: "100 + 1030 * 10 * h / 1000",
+          d1: "1030 * 10 * h / 1000", d2: "100 + 1000 * 10 * h / 1000", d3: "100 + 1030 * h / 1000", d4: "100 + 1030 * 10 * h / 100", d5: "100 * h",
+        },
+        where: [...["P", "d1", "d2", "d3", "d4", "d5"].flatMap((a, i, arr) => arr.slice(i + 1).map((b) => `round(10 * (${a})) != round(10 * (${b}))`))],
+        answer: "P", decimals: 0, unit: "kPa",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: {
+          tr: "Bir araştırma denizaltısı, deniz yüzeyinin {h} m altında hareketsiz bekliyor. Deniz suyunun özkütlesi 1030 kg/m³, yüzeydeki açık hava basıncı 100 kPa'dır. Denizaltının dış gövdesine bu derinlikte etki eden toplam basınç kaç kPa'dır? (g = 10 m/s²)",
+          en: "A research submarine hangs motionless {h} m below the sea surface. The density of sea water is 1030 kg/m³ and the atmospheric pressure at the surface is 100 kPa. What is the total pressure acting on the submarine's hull at this depth, in kPa? (g = 10 m/s²)",
+          de: "Ein Forschungs-U-Boot hält regungslos {h} m unter der Meeresoberfläche. Die Dichte des Meerwassers beträgt 1030 kg/m³, der Luftdruck an der Oberfläche 100 kPa. Welcher Gesamtdruck wirkt in dieser Tiefe auf die Außenhülle des U-Boots, in kPa? (g = 10 m/s²)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 220), ys = 34, u = 130 / v.h, yc = ys + v.h * u, cx = 150;
+          s.add(f.rect(20, ys, 280, 170, "liq"), f.line(20, ys, 300, ys, "liq-edge"), f.rect(cx - 45, yc - 13, 90, 26, "obj", 13), f.rect(cx - 6, yc - 24, 20, 12, "obj"), f.line(cx + 4, yc - 24, cx + 4, yc - 32), f.line(cx + 4, yc - 32, cx + 12, yc - 32),
+            f.circle(cx + 28, yc, 4, "obj"), f.dimV(cx + 70, ys, yc, "h = " + f.$("h") + " m", false), f.text(36, ys - 12, f.t({ tr: "açık hava: 100 kPa", en: "atmosphere: 100 kPa", de: "Luft: 100 kPa" }), { a: "start", size: 11, cls: "mut", halo: true }),
+            f.text(cx, yc + 28, f.t({ tr: "deniz suyu 1030 kg/m³", en: "sea water 1030 kg/m³", de: "Meerwasser 1030 kg/m³" }), { size: 11, cls: "mut", halo: true }));
+          return s;
+        },
+        steps: {
+          tr: ["Sıvı basıncı: P<sub>sıvı</sub> = ρ g h = 1030 · 10 · {h} = {=1030*10*h:0} Pa = {=1030*10*h/1000:1} kPa.", "Denizaltıya etki eden toplam basınç, yüzeydeki basıncı da içerir: P = P<sub>0</sub> + ρ g h.", "P = 100 + {=1030*10*h/1000:1} = {P:1} kPa. (Sık hatalar: atmosfer basıncını eklememek ({=1030*10*h/1000:1} kPa), ρ = 1000 almak ({=100+10*h:0} kPa), g'yi unutmak.)"],
+          en: ["Liquid pressure: p<sub>liq</sub> = ρ g h = 1030 · 10 · {h} = {=1030*10*h:0} Pa = {=1030*10*h/1000:1} kPa.", "The total pressure on the submarine includes the pressure at the surface: p = p<sub>0</sub> + ρ g h.", "p = 100 + {=1030*10*h/1000:1} = {P:1} kPa. (Common mistakes: leaving out atmospheric pressure ({=1030*10*h/1000:1} kPa), using ρ = 1000 ({=100+10*h:0} kPa), forgetting g.)"],
+          de: ["Flüssigkeitsdruck: p<sub>Fl</sub> = ρ g h = 1030 · 10 · {h} = {=1030*10*h:0} Pa = {=1030*10*h/1000:1} kPa.", "Der Gesamtdruck auf das U-Boot enthält den Druck an der Oberfläche: p = p<sub>0</sub> + ρ g h.", "p = 100 + {=1030*10*h/1000:1} = {P:1} kPa. (Häufige Fehler: den Luftdruck weglassen ({=1030*10*h/1000:1} kPa), ρ = 1000 nehmen ({=100+10*h:0} kPa), g vergessen.)"],
+        },
       },
-      { // 5: okul
-        text: T(
-          "Bir okulun suyu, şekildeki gibi bir kulenin tepesindeki su deposundan borularla dağıtılıyor. Deponun tabanı yerden {Hb} m yüksektedir ve depoda {hw} m derinliğinde su vardır. Okul binasının her katı 3 m yüksekliğindedir; {k}. kattaki lavabo musluğu (zemin kat 0. kat sayılır), o katın tabanından 1 m yukarıdadır. Musluk kapalıyken musluğun hemen gerisindeki suyun basıncı (açık hava basıncı hariç) kaç kPa'dır? (Borulardaki su durgundur; d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
-          "The water of a school is distributed through pipes from a water tank at the top of a tower, as shown. The bottom of the tank is {Hb} m above the ground and the tank holds water {hw} m deep. Each storey of the school building is 3 m high; the washbasin tap on storey {k} (the ground floor counts as storey 0) is 1 m above the floor of that storey. With the tap closed, what is the pressure of the water just behind the tap (excluding atmospheric pressure), in kPa? (The water in the pipes is at rest; ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
-          "Das Wasser einer Schule wird wie abgebildet aus einem Wasserbehälter oben auf einem Turm durch Rohre verteilt. Der Behälterboden liegt {Hb} m über dem Boden, und das Wasser im Behälter steht {hw} m tief. Jedes Stockwerk des Schulgebäudes ist 3 m hoch; der Waschbeckenhahn im {k}. Stock (das Erdgeschoss zählt als Stock 0) liegt 1 m über dem Boden dieses Stockwerks. Wie groß ist der Druck des Wassers direkt hinter dem geschlossenen Hahn (ohne Luftdruck) in kPa? (Das Wasser in den Rohren ruht; ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)"),
+      { // 5: yüksek binada borudaki su basıncı yukarı çıktıkça azalır
+        vars: {
+          P0: { values: [400, 450, 500, 550, 600] }, k: { values: [3, 5, 7, 9] }, P: "P0 - 30 * k",
+          d1: "P0 + 30 * k", d2: "P0 - 3 * k", d3: "P0 - 10 * k", d4: "P0 - 30 * (k + 1)", d5: "30 * k",
+        },
+        where: ["P >= 100", ...["P", "d1", "d2", "d3", "d4", "d5"].flatMap((a, i, arr) => arr.slice(i + 1).map((b) => `round(10 * (${a})) != round(10 * (${b}))`))],
+        answer: "P", decimals: 0, unit: "kPa",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: {
+          tr: "Her katı 3 m yüksekliğinde olan bir apartmanın ana su borusu zemin kat seviyesinde {P0} kPa (açık hava basıncı hariç) göstermektedir. Boru düşey olarak binanın içinde yükselir ve su durgundur. {k}. kat tabanı seviyesindeki boruda basınç kaç kPa'dır? (Zemin kat 0. kat sayılır; d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
+          en: "The main water pipe of an apartment block with 3 m high storeys reads {P0} kPa (not counting atmospheric pressure) at ground-floor level. The pipe rises vertically inside the building and the water is at rest. What is the pressure in the pipe at the level of the floor of storey {k}? (The ground floor counts as storey 0; ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
+          de: "Die Hauptwasserleitung eines Wohnhauses mit 3 m hohen Stockwerken zeigt auf Erdgeschossniveau {P0} kPa (ohne Luftdruck). Die Leitung steigt senkrecht im Haus auf, das Wasser ruht. Welchen Druck hat das Wasser in der Leitung auf Höhe des Fußbodens des {k}. Stockwerks? (Das Erdgeschoss zählt als Stockwerk 0; ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 240), nf = v.k + 1, u = Math.min(15, 190 / (3 * nf)), bx = 90, bw = 100, base = 222, top = base - nf * 3 * u * 1;
+          s.add(f.polyline([[bx, base], [bx, top], [bx + bw, top], [bx + bw, base]]), f.ground(40, 300, base));
+          for (let i = 1; i < nf; i++) s.add(f.line(bx, base - i * 3 * u, bx + bw, base - i * 3 * u, "thin"));
+          const py = base - v.k * 3 * u, px = bx + bw - 22;
+          s.add(f.line(px, base - 2, px, py, "acc"), f.circle(px, base - 2, 12, "obj"), f.text(px, base - 2, "P", { cls: "b", size: 11, halo: true }), f.circle(px, py, 12, "obj"), f.text(px, py, "P", { cls: "b", size: 11, halo: true }),
+            f.text(bx + bw + 20, base - 10, f.$("P0") + " kPa", { a: "start", halo: true }), f.text(bx + bw + 20, py, "? kPa", { a: "start", halo: true }),
+            f.dimV(bx - 14, py, base, f.$("k") + " × 3 m", true), f.dashed(bx - 6, py, px - 12, py));
+          return s;
+        },
+        steps: {
+          tr: ["Durgun suda basınç yükseklik arttıkça azalır: yukarı çıkılan her metrede ρ g Δh = 1000 · 10 · 1 = 10 kPa düşer.", "{k}. kat tabanı zemin kattan {k} · 3 = {=3*k} m yüksektedir: ΔP = 10 · {=3*k} = {=30*k} kPa.", "P = {P0} − {=30*k} = {P} kPa. (Sık hatalar: basıncı artırmak ({=P0+30*k} kPa), her kat için 10 kPa düşürmek, bir kat fazla saymak.)"],
+          en: ["In still water the pressure falls with height: every metre upwards lowers it by ρ g Δh = 1000 · 10 · 1 = 10 kPa.", "The floor of storey {k} is {k} · 3 = {=3*k} m above the ground floor: ΔP = 10 · {=3*k} = {=30*k} kPa.", "P = {P0} − {=30*k} = {P} kPa. (Common mistakes: adding the pressure ({=P0+30*k} kPa), lowering by only 10 kPa per storey, counting one storey too many.)"],
+          de: ["In ruhendem Wasser sinkt der Druck mit der Höhe: Jeder Meter nach oben senkt ihn um ρ g Δh = 1000 · 10 · 1 = 10 kPa.", "Der Fußboden des {k}. Stockwerks liegt {k} · 3 = {=3*k} m über dem Erdgeschoss: ΔP = 10 · {=3*k} = {=30*k} kPa.", "P = {P0} − {=30*k} = {P} kPa. (Häufige Fehler: den Druck addieren ({=P0+30*k} kPa), nur 10 kPa pro Stockwerk abziehen, ein Stockwerk zu viel zählen.)"],
+        },
       },
     ],
   });

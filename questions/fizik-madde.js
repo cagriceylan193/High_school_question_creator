@@ -377,32 +377,112 @@
     },
     scenarios: [
       {}, // 1: tuğla
-      { // 2: ahşap kalas
+      { // 2: üst üste iki kasa; alttaki kasanın zemine basıncı
+        vars: {
+          m1: { values: [20, 30, 40, 50] }, m2: { values: [10, 15, 20, 30] }, A1: { values: [400, 500, 800, 1000] }, A2: { values: [100, 200, 250, 400] },
+          P: "(m1 + m2) * 100 / A1", d1: "m1 * 100 / A1", d2: "(m1 + m2) * 100 / (A1 + A2)", d3: "m2 * 100 / A2", d4: "(m1 + m2) * 100 / A2", d5: "m1 * 100 / A1 + m2 * 100 / A2",
+        },
+        where: ["A2 < A1", "abs(P * 4 - round(P * 4)) < 0.000001", ...["P", "d1", "d2", "d3", "d4", "d5"].flatMap((a, i, arr) => arr.slice(i + 1).map((b) => `round(100 * (${a})) != round(100 * (${b}))`))],
+        answer: "P", decimals: 2, unit: "kPa",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
         text: {
-          tr: "Boyutları {a} cm, {b} cm ve {c} cm olan dikdörtgenler prizması biçimindeki türdeş bir ahşap blok, yatay masaya farklı yüzeyleri üzerine konulabiliyor. Bloğun masaya uyguladığı <b>en büyük</b> basıncın <b>en küçük</b> basınca oranı kaçtır?",
-          en: "A uniform wooden block in the shape of a rectangular box measures {a} cm × {b} cm × {c} cm and can be placed on a horizontal table on any of its faces. What is the ratio of the <b>largest</b> to the <b>smallest</b> pressure the block can exert on the table?",
-          de: "Ein homogener quaderförmiger Holzblock hat die Maße {a} cm × {b} cm × {c} cm und kann auf jede seiner Flächen auf einen waagerechten Tisch gelegt werden. Wie groß ist das Verhältnis des <b>größten</b> zum <b>kleinsten</b> Druck, den der Block auf den Tisch ausüben kann?",
+          tr: "Bir depoda kütlesi {m1} kg, taban alanı {A1} cm² olan bir kasanın üstüne, kütlesi {m2} kg, taban alanı {A2} cm² olan ikinci bir kasa şekildeki gibi yerleştirilmiştir. Alttaki kasanın yatay zemine uyguladığı basınç kaç kPa'dır? (g = 10 m/s²)",
+          en: "In a warehouse a crate of mass {m2} kg and base area {A2} cm² is placed on top of a crate of mass {m1} kg and base area {A1} cm², as shown. What pressure does the lower crate exert on the horizontal floor, in kPa? (g = 10 m/s²)",
+          de: "In einem Lager steht auf einer Kiste von {m1} kg Masse und {A1} cm² Grundfläche eine zweite Kiste von {m2} kg Masse und {A2} cm² Grundfläche, wie abgebildet. Welchen Druck übt die untere Kiste auf den waagerechten Boden aus, in kPa? (g = 10 m/s²)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 190), w1 = 4 * Math.sqrt(v.A1) + 20, w2 = 4 * Math.sqrt(v.A2) + 20, cx = 150, yg = 150, h1 = 46, h2 = 40;
+          s.add(f.rect(cx - w1 / 2, yg - h1, w1, h1, "obj"), f.rect(cx - w2 / 2, yg - h1 - h2, w2, h2, "obj"), f.ground(30, 270, yg),
+            f.text(cx, yg - h1 / 2, f.$("m1") + " kg", { halo: true }), f.text(cx, yg - h1 - h2 / 2, f.$("m2") + " kg", { halo: true }),
+            f.text(cx + w1 / 2 + 8, yg - h1 / 2, "A₁ = " + f.$("A1") + " cm²", { a: "start", size: 11, cls: "mut", halo: true }), f.text(cx + w2 / 2 + 8, yg - h1 - h2 / 2, "A₂ = " + f.$("A2") + " cm²", { a: "start", size: 11, cls: "mut", halo: true }),
+            f.text(cx, 176, f.t({ tr: "P = ?", en: "p = ?", de: "p = ?" }), { halo: true }));
+          return s;
+        },
+        steps: {
+          tr: ["Alttaki kasa zemine hem kendi ağırlığını hem de üstteki kasanın ağırlığını iletir: F = (m<sub>1</sub> + m<sub>2</sub>) g = ({m1} + {m2}) · 10 = {=(m1+m2)*10} N.", "Zemine temas eden yüzey, alttaki kasanın tabanıdır: A<sub>1</sub> = {A1} cm² = {=A1/10000:4} m².", "P = F / A<sub>1</sub> = {=(m1+m2)*10} / {=A1/10000:4} = {=(m1+m2)*10/(A1/10000):0} Pa = {P:2} kPa. (Sık hatalar: yalnız alt kasanın ağırlığını almak, alanları toplamak, üst kasanın alanını kullanmak.)"],
+          en: ["The lower crate transmits both its own weight and the weight of the upper crate to the floor: F = (m<sub>1</sub> + m<sub>2</sub>) g = ({m1} + {m2}) · 10 = {=(m1+m2)*10} N.", "The contact surface with the floor is the base of the lower crate: A<sub>1</sub> = {A1} cm² = {=A1/10000:4} m².", "p = F / A<sub>1</sub> = {=(m1+m2)*10} / {=A1/10000:4} = {=(m1+m2)*10/(A1/10000):0} Pa = {P:2} kPa. (Common mistakes: using only the lower crate's weight, adding the areas, using the upper crate's area.)"],
+          de: ["Die untere Kiste überträgt sowohl ihr eigenes Gewicht als auch das der oberen Kiste auf den Boden: F = (m<sub>1</sub> + m<sub>2</sub>) g = ({m1} + {m2}) · 10 = {=(m1+m2)*10} N.", "Die Kontaktfläche zum Boden ist die Grundfläche der unteren Kiste: A<sub>1</sub> = {A1} cm² = {=A1/10000:4} m².", "p = F / A<sub>1</sub> = {=(m1+m2)*10} / {=A1/10000:4} = {=(m1+m2)*10/(A1/10000):0} Pa = {P:2} kPa. (Häufige Fehler: nur das Gewicht der unteren Kiste nehmen, die Flächen addieren, die Fläche der oberen Kiste verwenden.)"],
         },
       },
-      { // 3: kitap / ders kitabı
+      { // 3: masanın kenarından sarkan blok; temas alanı küçülünce basınç
+        vars: {
+          m: { values: [12, 18, 24, 30, 36] }, l: { values: [30, 40, 50, 60] }, x: { values: [10, 15, 20] }, w: { values: [20, 30] }, P: "m * 100 / ((l - x) * w)",
+          d1: "m * 100 / (l * w)", d2: "m * 100 / (x * w)", d3: "m * 100 / ((l + x) * w)", d4: "m * 10 / ((l - x) * w)", d5: "m * 100 / ((l - x) * (w - 10))",
+        },
+        where: ["x < l / 2", "abs(P * 10 - round(P * 10)) < 0.000001", ...["P", "d1", "d2", "d3", "d4", "d5"].flatMap((a, i, arr) => arr.slice(i + 1).map((b) => `round(100 * (${a})) != round(100 * (${b}))`))],
+        answer: "P", decimals: 1, unit: "kPa",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
         text: {
-          tr: "Boyutları {a} cm, {b} cm ve {c} cm olan dikdörtgenler prizması biçimindeki türdeş bir kitap istifi, yatay rafa farklı yüzeyleri üzerine yerleştirilebiliyor. İstifin rafa uyguladığı <b>en büyük</b> basıncın <b>en küçük</b> basınca oranı kaçtır?",
-          en: "A uniform stack of books in the shape of a rectangular box measures {a} cm × {b} cm × {c} cm and can be placed on a horizontal shelf on any of its faces. What is the ratio of the <b>largest</b> to the <b>smallest</b> pressure the stack can exert on the shelf?",
-          de: "Ein homogener quaderförmiger Bücherstapel hat die Maße {a} cm × {b} cm × {c} cm und kann auf jede seiner Flächen auf ein waagerechtes Regal gestellt werden. Wie groß ist das Verhältnis des <b>größten</b> zum <b>kleinsten</b> Druck, den der Stapel auf das Regal ausüben kann?",
+          tr: "Kütlesi {m} kg olan türdeş, dikdörtgen tabanlı bir tahta blok (boyu {l} cm, eni {w} cm) bir masanın üzerine, boyunun {x} cm'lik kısmı masanın kenarından dışarı sarkacak biçimde konmuştur ve dengededir. Bloğun masaya uyguladığı basınç kaç kPa'dır? (g = 10 m/s²)",
+          en: "A uniform wooden block of mass {m} kg with a rectangular base ({l} cm long, {w} cm wide) lies on a table so that {x} cm of its length overhangs the table edge, and it is in equilibrium. What pressure does the block exert on the table, in kPa? (g = 10 m/s²)",
+          de: "Ein homogener Holzblock der Masse {m} kg mit rechteckiger Grundfläche ({l} cm lang, {w} cm breit) liegt so auf einem Tisch, dass {x} cm seiner Länge über die Tischkante ragen; er ist im Gleichgewicht. Welchen Druck übt der Block auf den Tisch aus, in kPa? (g = 10 m/s²)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 170), k = 3.2, xl = 40, yt = 112, tx = xl + 20, bw = v.l * k;
+          const edge = 230, x0 = edge - (v.l - v.x) * k, h = 34;
+          s.add(f.rect(tx, yt, edge + 10 - tx, 8, "obj"), f.line(edge - 14, yt + 8, edge - 14, 160), f.line(tx + 14, yt + 8, tx + 14, 160), f.rect(x0, yt - h, bw, h, "obj"), f.ground(tx - 20, edge + 20, 160),
+            f.dimH(x0, x0 + bw, yt - h - 14, "l = " + f.$("l") + " cm", false), f.dimH(edge, x0 + bw, yt + 34, "x = " + f.$("x") + " cm", true),
+            f.dashed(edge, yt - h - 6, edge, yt + 12), f.text(x0 + (edge - x0) / 2, yt - h / 2, f.$("m") + " kg", { halo: true }),
+            f.text(tx + 40, yt + 24, f.t({ tr: "masa", en: "table", de: "Tisch" }), { size: 11, cls: "mut", halo: true }));
+          return s;
+        },
+        steps: {
+          tr: ["Blok, masaya yalnız masanın üstünde kalan kısmıyla temas eder: temas boyu {l} − {x} = {=l-x} cm, eni {w} cm; temas alanı A = {=l-x} · {w} = {=(l-x)*w} cm² = {=(l-x)*w/10000:4} m².", "Bloğun ağırlığı tamamen bu alana yüklenir: F = m g = {m} · 10 = {=m*10} N.", "P = F / A = {=m*10} / {=(l-x)*w/10000:4} = {=m*10/((l-x)*w/10000):0} Pa = {P:1} kPa. (Sık hatalar: sarkan kısmı da alana katmak ({=m*100/(l*w):1} kPa), yalnız sarkan kısmı almak, cm²'yi m²'ye çevirmemek.)"],
+          en: ["The block touches the table only with the part that is still above it: contact length {l} − {x} = {=l-x} cm, width {w} cm; contact area A = {=l-x} · {w} = {=(l-x)*w} cm² = {=(l-x)*w/10000:4} m².", "The block's whole weight acts on this area: F = m g = {m} · 10 = {=m*10} N.", "p = F / A = {=m*10} / {=(l-x)*w/10000:4} = {=m*10/((l-x)*w/10000):0} Pa = {P:1} kPa. (Common mistakes: including the overhanging part ({=m*100/(l*w):1} kPa), using only the overhang, not converting cm² to m².)"],
+          de: ["Der Block berührt den Tisch nur mit dem Teil, der noch auf ihm liegt: Kontaktlänge {l} − {x} = {=l-x} cm, Breite {w} cm; Kontaktfläche A = {=l-x} · {w} = {=(l-x)*w} cm² = {=(l-x)*w/10000:4} m².", "Das gesamte Gewicht des Blocks wirkt auf diese Fläche: F = m g = {m} · 10 = {=m*10} N.", "p = F / A = {=m*10} / {=(l-x)*w/10000:4} = {=m*10/((l-x)*w/10000):0} Pa = {P:1} kPa. (Häufige Fehler: den überstehenden Teil mitrechnen ({=m*100/(l*w):1} kPa), nur den Überstand nehmen, cm² nicht in m² umrechnen.)"],
         },
       },
-      { // 4: çelik külçe
+      { // 4: çivinin ucu; kuvvet / uç alanı
+        vars: {
+          F: { values: [60, 80, 100, 120, 150] }, At: { values: [0.5, 1, 2] }, Ah: { values: [50, 80, 100, 200] }, P: "F / At",
+          d1: "F / Ah", d2: "F / (At + Ah)", d3: "F * At", d4: "F / At / 1000", d5: "F / At * 1000",
+        },
+        where: ["abs(P * 2 - round(P * 2)) < 0.000001", ...["P", "d1", "d2", "d3", "d4", "d5"].flatMap((a, i, arr) => arr.slice(i + 1).map((b) => `round(1000 * (${a})) != round(1000 * (${b}))`))],
+        answer: "P", decimals: 1, unit: "MPa",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
         text: {
-          tr: "Boyutları {a} cm, {b} cm ve {c} cm olan dikdörtgenler prizması biçimindeki türdeş bir çelik külçe, yatay atölye zeminine farklı yüzeyleri üzerine konulabiliyor. Külçenin zemine uyguladığı <b>en büyük</b> basıncın <b>en küçük</b> basınca oranı kaçtır?",
-          en: "A uniform steel ingot in the shape of a rectangular box measures {a} cm × {b} cm × {c} cm and can be placed on a horizontal workshop floor on any of its faces. What is the ratio of the <b>largest</b> to the <b>smallest</b> pressure the ingot can exert on the floor?",
-          de: "Ein homogener quaderförmiger Stahlbarren hat die Maße {a} cm × {b} cm × {c} cm und kann auf jede seiner Flächen auf den waagerechten Werkstattboden gelegt werden. Wie groß ist das Verhältnis des <b>größten</b> zum <b>kleinsten</b> Druck, den der Barren auf den Boden ausüben kann?",
+          tr: "Bir marangoz, çekiçle çivinin başına {F} N'luk bir kuvvet uygulayarak çiviyi tahtaya çakıyor. Çivinin başının alanı {Ah} mm², ucunun alanı {At} mm²'dir. Kuvvet çivi boyunca olduğu gibi iletildiğine göre çivinin ucu tahtaya kaç MPa basınç uygular? (1 MPa = 10<sup>6</sup> Pa)",
+          en: "A carpenter drives a nail into a plank by hitting its head with a hammer that exerts a force of {F} N. The nail's head has an area of {Ah} mm² and its tip an area of {At} mm². Assuming the force is transmitted unchanged along the nail, what pressure does the tip exert on the plank, in MPa? (1 MPa = 10<sup>6</sup> Pa)",
+          de: "Ein Tischler schlägt einen Nagel mit einem Hammer, der eine Kraft von {F} N ausübt, in ein Brett. Der Nagelkopf hat eine Fläche von {Ah} mm², die Spitze eine Fläche von {At} mm². Die Kraft werde unverändert durch den Nagel übertragen; welchen Druck übt die Spitze auf das Brett aus, in MPa? (1 MPa = 10<sup>6</sup> Pa)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 190), cx = 130;
+          s.add(f.rect(40, 130, 200, 40, "obj"), f.rect(cx - 30, 22, 60, 14, "obj"), f.rect(cx - 3, 36, 6, 88, "obj"), f.poly([[cx - 3, 124], [cx + 3, 124], [cx, 138]], "obj"),
+            f.arrow(cx, 6, cx, 22, "acc", 8), f.text(cx + 12, 8, "F = " + f.$("F") + " N", { a: "start", halo: true }),
+            f.text(cx + 40, 29, f.t({ tr: "baş: ", en: "head: ", de: "Kopf: " }) + f.$("Ah") + " mm²", { a: "start", size: 11, cls: "mut", halo: true }),
+            f.text(cx + 14, 112, f.t({ tr: "uç: ", en: "tip: ", de: "Spitze: " }) + f.$("At") + " mm²", { a: "start", size: 11, cls: "mut", halo: true }), f.text(240, 150, f.t({ tr: "tahta", en: "plank", de: "Brett" }), { a: "end", size: 11, cls: "mut", halo: true }));
+          return s;
+        },
+        steps: {
+          tr: ["Kuvvet çivi boyunca değişmeden iletilir: uçtaki kuvvet F = {F} N. Basınçta yalnız uç alanı kullanılır: A = {At} mm² = {At} · 10<sup>−6</sup> m².", "P = F / A = {F} / ({At} · 10<sup>−6</sup>) = {=F/At*1e6:0} Pa.", "P = {P:1} MPa. (Sık hatalar: baş alanıyla bölmek ({=F/Ah:1} MPa), mm²'yi m²'ye 10<sup>−3</sup> ile çevirmek, iki alanı toplamak.)"],
+          en: ["The force is transmitted unchanged along the nail: the force at the tip is F = {F} N. Only the tip area counts: A = {At} mm² = {At} · 10<sup>−6</sup> m².", "p = F / A = {F} / ({At} · 10<sup>−6</sup>) = {=F/At*1e6:0} Pa.", "p = {P:1} MPa. (Common mistakes: dividing by the head area ({=F/Ah:1} MPa), converting mm² to m² with 10<sup>−3</sup>, adding the two areas.)"],
+          de: ["Die Kraft wird unverändert durch den Nagel übertragen: An der Spitze wirkt F = {F} N. Nur die Spitzenfläche zählt: A = {At} mm² = {At} · 10<sup>−6</sup> m².", "p = F / A = {F} / ({At} · 10<sup>−6</sup>) = {=F/At*1e6:0} Pa.", "p = {P:1} MPa. (Häufige Fehler: durch die Kopffläche teilen ({=F/Ah:1} MPa), mm² mit 10<sup>−3</sup> in m² umrechnen, die Flächen addieren.)"],
         },
       },
-      { // 5: sabun / peynir
+      { // 5: türdeş silindirik beton direk; basınç = ρ g h
+        vars: {
+          rho: { values: [1800, 2000, 2400, 2500, 2700] }, h: { values: [1, 1.5, 2, 3, 4] }, A: { values: [400, 900, 2500] }, P: "rho * 10 * h / 1000",
+          d1: "rho * h / 1000", d2: "rho * h / 10", d3: "rho * h / 200", d4: "(rho - 1000) * 10 * h / 1000", d5: "rho * 10 * h / 1000 + 101.3",
+        },
+        where: ["abs(P * 10 - round(P * 10)) < 0.000001", ...["P", "d1", "d2", "d3", "d4", "d5"].flatMap((a, i, arr) => arr.slice(i + 1).map((b) => `round(10 * (${a})) != round(10 * (${b}))`))],
+        answer: "P", decimals: 1, unit: "kPa",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
         text: {
-          tr: "Boyutları {a} cm, {b} cm ve {c} cm olan dikdörtgenler prizması biçimindeki türdeş bir peynir bloğu, yatay tezgâha farklı yüzeyleri üzerine konulabiliyor. Bloğun tezgâha uyguladığı <b>en büyük</b> basıncın <b>en küçük</b> basınca oranı kaçtır?",
-          en: "A uniform block of cheese in the shape of a rectangular box measures {a} cm × {b} cm × {c} cm and can be placed on a horizontal counter on any of its faces. What is the ratio of the <b>largest</b> to the <b>smallest</b> pressure the block can exert on the counter?",
-          de: "Ein homogener quaderförmiger Käseblock hat die Maße {a} cm × {b} cm × {c} cm und kann auf jede seiner Flächen auf eine waagerechte Theke gelegt werden. Wie groß ist das Verhältnis des <b>größten</b> zum <b>kleinsten</b> Druck, den der Block auf die Theke ausüben kann?",
+          tr: "Bir şantiyede özkütlesi {rho} kg/m³ olan türdeş malzemeden, yüksekliği {h} m ve taban alanı {A} cm² olan dik silindir biçimli bir direk yatay zemine dikey olarak dikilmiştir. Direğin zemine uyguladığı basınç kaç kPa'dır? (g = 10 m/s²)",
+          en: "On a building site a vertical cylindrical post of uniform material of density {rho} kg/m³, height {h} m and base area {A} cm² stands upright on level ground. What pressure does the post exert on the ground, in kPa? (g = 10 m/s²)",
+          de: "Auf einer Baustelle steht ein senkrechter zylindrischer Pfosten aus homogenem Material der Dichte {rho} kg/m³, Höhe {h} m und Grundfläche {A} cm² aufrecht auf waagerechtem Boden. Welchen Druck übt der Pfosten auf den Boden aus, in kPa? (g = 10 m/s²)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 200), k = Math.min(40, 130 / v.h), h = v.h * k, w = 4 * Math.sqrt(v.A) / 2 + 10, cx = 190, yg = 170;
+          s.add(f.rect(cx - w / 2, yg - h, w, h, "obj"), f.line(cx - w / 2, yg - h + 8, cx + w / 2, yg - h + 8, "thin"), f.ground(60, 320, yg),
+            f.dimV(cx + w / 2 + 28, yg - h, yg, "h = " + f.$("h") + " m", false), f.text(cx - w / 2 - 8, yg - h / 2, "ρ = " + f.$("rho") + " kg/m³", { a: "end", size: 11, halo: true }),
+            f.text(cx, yg + 22, "A = " + f.$("A") + " cm²", { size: 11, cls: "mut", halo: true }));
+          return s;
+        },
+        steps: {
+          tr: ["Dik silindirde ağırlık G = ρ V g = ρ A h g'dir ve zemine A alanıyla yüklenir: P = G / A = ρ A h g / A = ρ g h. Taban alanı sadeleşir.", "P = {rho} · 10 · {h} = {=rho*10*h:0} Pa.", "P = {P:1} kPa. (Sık hatalar: g'yi unutmak, ρ − 1000 ile çarpmak, atmosfer basıncını eklemek.)"],
+          en: ["For a vertical cylinder the weight is W = ρ V g = ρ A h g, acting on the area A: p = W / A = ρ A h g / A = ρ g h. The base area cancels.", "p = {rho} · 10 · {h} = {=rho*10*h:0} Pa.", "p = {P:1} kPa. (Common mistakes: forgetting g, multiplying by ρ − 1000, adding atmospheric pressure.)"],
+          de: ["Beim senkrechten Zylinder ist das Gewicht G = ρ V g = ρ A h g und wirkt auf die Fläche A: p = G / A = ρ A h g / A = ρ g h. Die Grundfläche kürzt sich.", "p = {rho} · 10 · {h} = {=rho*10*h:0} Pa.", "p = {P:1} kPa. (Häufige Fehler: g vergessen, mit ρ − 1000 rechnen, den Luftdruck addieren.)"],
         },
       },
     ],

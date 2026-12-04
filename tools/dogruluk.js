@@ -513,7 +513,14 @@ const SOLVERS = {
     return Math.abs(refl(s.v * s.t, s.x) - s.v * s.t);
   },
   "fiz-dalga-yay": (s) => s.n * s.c * s.fr,
-  "fiz-basinc-tugla": (s) => (s.a * s.b) / (s.b * s.c),
+  "fiz-basinc-tugla": (s) => {
+    const k = s.kurgu || 1, g = 10;
+    if (k === 2) return ((s.m1 + s.m2) * g) / (s.A1 * 1e-4) / 1000;                                       // alt kasa: toplam ağırlık / alt taban
+    if (k === 3) return (s.m * g) / (((s.l - s.x) / 100) * (s.w / 100)) / 1000;                            // temas alanı = masanın üstündeki kısım
+    if (k === 4) return (s.F / (s.At * 1e-6)) / 1e6;                                                       // uç alanı, SI
+    if (k === 5) { const V = (s.A * 1e-4) * s.h, G = s.rho * V * g; return G / (s.A * 1e-4) / 1000; }      // ağırlık / taban (hacimden)
+    return (s.a * s.b) / (s.b * s.c);
+  },
   "fiz-kaldirma-yuzen": (s) => (s.dS * s.k) / s.n,
   "fiz-isi-grafik-erime": (s) => (s.P * (s.t2 - s.t1)) / s.m,
   "fiz9-genlesme": (s) => s.L0 * s.k * 1e-5 * s.dT * 1000,
@@ -1476,7 +1483,14 @@ const SOLVERS = {
     const mWater = (s.L / 100) * (s.W / 100) * (s.hs / 100) * 1000;     // m³ · kg/m³
     return (((mWater + s.mg + s.mt) * G) / 4 / (s.a * 1e-4)) / 1000;
   },
-  "fiz9-basinc-su-deposu-musluk": (s) => (1000 * G * (s.Hb + s.hw - (3 * s.k + 1))) / 1000,
+  "fiz9-basinc-su-deposu-musluk": (s) => {
+    const k = s.kurgu || 1, rho = 1000;
+    if (k === 2) { const d = (s.P * 1000) / (rho * G); return d + (3 * s.k + 1) - s.Hb; }                           // P = ρ g d → yüzey yüksekliği − taban
+    if (k === 3) { let F = 0; const n = 4000, dy = s.g / n; for (let i = 0; i < n; i++) F += rho * G * (s.h1 + (i + 0.5) * dy) * dy * s.w; return F / 1000; } // basıncı derinlik boyunca sayısal integral
+    if (k === 4) return (100000 + 1030 * G * s.h) / 1000;
+    if (k === 5) return (s.P0 * 1000 - rho * G * 3 * s.k) / 1000;
+    return (1000 * G * (s.Hb + s.hw - (3 * s.k + 1))) / 1000;
+  },
   "fiz9-basinc-kap-taban-kuvvet-siralama": {
     order: (s) => {
       const F = (h, d, A) => d * 1000 * G * (h / 100) * (A * 1e-4);     // ρ g h · A (N), biçimden bağımsız
