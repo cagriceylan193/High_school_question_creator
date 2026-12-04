@@ -601,10 +601,21 @@
     return s;
   }
 
+  // isiIkili(o): solda iki kap/numune (K ve L) + her birinin ısı kaynağı, sağda eğriler. o = { kap, kaynak, clsK, clsL, etK, etL, kapOK, kapOL, ...isiEgri }
+  function isiIkili(o) {
+    const s = svg(o.W || 380, o.H || 230), lamp = o.kaynak === "lamba", dal = o.kaynak === "daldirma", ky = lamp ? 92 : 80, kw = 56;
+    for (const [x, c, et, ko] of [[8, o.clsK || "liq", o.etK || "K", o.kapOK], [76, o.clsL || "liq2", o.etL || "L", o.kapOL]]) {
+      s.add(isiKap(x, ky, kw, 58, o.kap || "beher", { sivi: 0.6, cls: c, etiket: et, kapak: o.kap === "tencere", ...ko }));
+      if (lamp) s.add(isitici(x + 8, 28, kw - 16, "lamba")); else if (dal) s.add(isitici(x + 8, ky + 8, 16, "daldirma")); else if (o.kaynak) s.add(isitici(x, ky + 62, kw, o.kaynak));
+    }
+    s.add(isiEgri({ x: 200, y: 40, w: 110, h: 150, ...o }));
+    return s;
+  }
+
   root.QB_FIG = {
     uTube, mercekSekli, kureselAynaSekli, hidrolikSekli,
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
-    simge, withIcon, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, table, car, box, nesne, zemin, kisi, label, esc,
+    simge, withIcon, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, isiIkili, table, car, box, nesne, zemin, kisi, label, esc,
     simgeOf: {
       "fiz-kuvvet-iki-blok": ["crate","","","crate","robot"],
       "fiz-kuvvet-surtunme": ["crate","crate","sled","crate","crate"],

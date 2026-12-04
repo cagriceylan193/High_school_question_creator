@@ -292,33 +292,51 @@
       }, ptsK, ptsL));
       return s;
     },
-    scenarios: [
-      {}, // 1: saf katılar
-      { // 2: metal atölyesi
-        text: T(
-          "Bir metal atölyesinde kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan saf katı K ve L alaşım parçaları, özdeş iki ocakla ayrı ayrı ısıtılıyor. Parçaların sıcaklık–zaman grafikleri şekildeki gibidir. (Isı kayıpları önemsizdir.) Buna göre,",
-          "In a metal workshop, pure solid alloy pieces K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated separately by two identical furnaces. Their temperature–time graphs are shown. (Heat losses are negligible.)",
-          "In einer Metallwerkstatt werden die reinen festen Legierungsstücke K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt mit zwei baugleichen Öfen erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. (Wärmeverluste sind vernachlässigbar.)"),
-      },
-      { // 3: mum atölyesi
-        text: T(
-          "Bir mum atölyesinde kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan saf katı K ve L mum türleri, özdeş iki ısıtıcıyla ayrı ayrı ısıtılıyor. Mumların sıcaklık–zaman grafikleri şekildeki gibidir. (Isı kayıpları önemsizdir.) Buna göre,",
-          "In a candle workshop, pure solid wax types K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated separately by two identical heaters. Their temperature–time graphs are shown. (Heat losses are negligible.)",
-          "In einer Kerzenwerkstatt werden die reinen festen Wachssorten K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt mit zwei baugleichen Heizungen erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. (Wärmeverluste sind vernachlässigbar.)"),
-      },
-      { // 4: öğrenci deneyi
-        text: T(
-          "Bir öğrenci, laboratuvarda kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan bilinmeyen saf katı K ve L numunelerini özdeş iki ısıtıcıyla ayrı ayrı ısıtıp sıcaklıklarını kaydediyor. Numunelerin sıcaklık–zaman grafikleri şekildeki gibidir. (Isı kayıpları önemsizdir.) Buna göre,",
-          "In the lab, a student heats unknown pure solid samples K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, separately with two identical heaters and records their temperatures. Their temperature–time graphs are shown. (Heat losses are negligible.)",
-          "Im Labor erwärmt ein Schüler unbekannte reine feste Proben K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt mit zwei baugleichen Heizungen und notiert ihre Temperaturen. Ihre Temperatur-Zeit-Diagramme sind abgebildet. (Wärmeverluste sind vernachlässigbar.)"),
-      },
-      { // 5: kuyumcu / lehim
-        text: T(
-          "Bir elektronik atölyesinde kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan saf katı K ve L lehim türleri, özdeş iki havya istasyonuyla ayrı ayrı ısıtılıyor. Lehimlerin sıcaklık–zaman grafikleri şekildeki gibidir. (Isı kayıpları önemsizdir.) Buna göre,",
-          "In an electronics workshop, pure solid solder types K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated separately by two identical soldering stations. Their temperature–time graphs are shown. (Heat losses are negligible.)",
-          "In einer Elektronikwerkstatt werden die reinen festen Lotsorten K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt mit zwei baugleichen Lötstationen erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. (Wärmeverluste sind vernachlässigbar.)"),
-      },
-    ],
+    scenarios: (() => {
+      // Ortak çizim: solda K ve L numuneleri + ısı kaynakları, sağda iki eğri (kurguya göre kap/kaynak değişir)
+      const fig = (kap, kaynak, clsK, clsL, ko) => (v, f) => f.isiIkili({
+        kap, kaynak, clsK, clsL, kapOK: ko, kapOL: ko,
+        xmax: Math.max(v.tK2, v.tL2) + 3, ymin: 0, ymax: Math.max(v.TfK, v.TfL) + 10,
+        xticks: [...new Set([v.tK1, v.tK2, v.tK2 + 2, v.tL1, v.tL2, v.tL2 + 2])], yticks: [...new Set([v.T0, v.TeK, v.TeL, v.TfK, v.TfL])], fx: (x) => f.n(x), fy: (y) => f.n(y),
+        xLabel: f.t({ tr: "t (dk)", en: "t (min)", de: "t (min)" }), yLabel: f.t({ tr: "Sıcaklık (°C)", en: "Temperature (°C)", de: "Temperatur (°C)" }),
+        curves: [{ pts: [[0, v.T0], [v.tK1, v.TeK], [v.tK2, v.TeK], [v.tK2 + 2, v.TfK]], label: "K", dy: -3 }, { pts: [[0, v.T0], [v.tL1, v.TeL], [v.tL2, v.TeL], [v.tL2 + 2, v.TfL]], cls: "track", label: "L", dy: 3 }],
+      });
+      return [
+        {}, // 1: saf katılar (ana şekil)
+        { // 2: metal atölyesi, iki külçe + iki ocak
+          figure: fig("blok", "ocak", "obj", "obj"),
+          text: {
+            tr: "Bir metal atölyesinde kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan saf katı K ve L alaşım külçeleri, özdeş iki ocakla ayrı ayrı ısıtılıyor. Külçelerin sıcaklık–zaman grafikleri şekildeki gibidir. (Isı kayıpları önemsizdir.) Buna göre,",
+            en: "In a metal workshop, pure solid alloy ingots K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated separately on two identical stoves. Their temperature–time graphs are shown. (Heat losses are negligible.)",
+            de: "In einer Metallwerkstatt werden die reinen festen Legierungsbarren K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g getrennt auf zwei baugleichen Öfen erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. (Wärmeverluste sind vernachlässigbar.)",
+          },
+        },
+        { // 3: mum atölyesi, test tüpleri + ısıtma plakaları
+          figure: fig("tup", "plaka", "liq3", "liq2"),
+          text: {
+            tr: "Bir mum atölyesinde kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan saf katı K ve L mum türleri, ısıtma plakaları üstündeki tüplerde aynı güçle ısıtılıyor. Mumların sıcaklık–zaman grafikleri şekildeki gibidir. (Isı kayıpları önemsizdir.) Buna göre,",
+            en: "In a candle workshop, pure solid wax types K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated with the same power in tubes on two hot plates. Their temperature–time graphs are shown. (Heat losses are negligible.)",
+            de: "In einer Kerzenwerkstatt werden die reinen festen Wachssorten K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g in Reagenzgläsern auf zwei Heizplatten mit gleicher Leistung erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. (Wärmeverluste sind vernachlässigbar.)",
+          },
+        },
+        { // 4: laboratuvar, tüplerde daldırma ısıtıcılar
+          figure: fig("tup", "daldirma", "liq", "liq3"),
+          text: {
+            tr: "Bir malzeme laboratuvarında kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan bilinmeyen saf katı K ve L numuneleri, birer tüpte özdeş daldırma ısıtıcılarla ısıtılıyor. Numunelerin sıcaklık–zaman grafikleri şekildeki gibidir. (Isı kayıpları önemsizdir.) Buna göre,",
+            en: "In a materials lab, unknown pure solid samples K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are each heated in a tube by identical immersion heaters. Their temperature–time graphs are shown. (Heat losses are negligible.)",
+            de: "In einem Materiallabor werden unbekannte reine Feststoffproben K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g jeweils in einem Röhrchen mit baugleichen Tauchsiedern erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. (Wärmeverluste sind vernachlässigbar.)",
+          },
+        },
+        { // 5: pastane, iki lamba altında yağ blokları
+          figure: fig("fincan", "lamba", "liq2", "liq3"),
+          text: {
+            tr: "Bir pastanede kütleleri m<sub>K</sub> = {mK} g ve m<sub>L</sub> = {mL} g olan saf katı K ve L yağ blokları, özdeş iki kızılötesi lambanın altında ayrı kaplarda ısıtılıyor. Blokların sıcaklık–zaman grafikleri şekildeki gibidir. (Isı kayıpları önemsizdir.) Buna göre,",
+            en: "In a pastry shop, pure solid fat blocks K and L, with masses m<sub>K</sub> = {mK} g and m<sub>L</sub> = {mL} g, are heated in separate containers under two identical infrared lamps. Their temperature–time graphs are shown. (Heat losses are negligible.)",
+            de: "In einer Konditorei werden die reinen festen Fettblöcke K und L mit den Massen m<sub>K</sub> = {mK} g und m<sub>L</sub> = {mL} g in getrennten Schalen unter zwei baugleichen Infrarotlampen erwärmt. Ihre Temperatur-Zeit-Diagramme sind abgebildet. (Wärmeverluste sind vernachlässigbar.)",
+          },
+        },
+      ];
+    })(),
   });
 
   // ---------- adım adım çözümler ----------

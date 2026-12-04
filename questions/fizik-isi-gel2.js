@@ -116,33 +116,74 @@
       );
       return s;
     },
-    scenarios: [
-      {}, // 1: metal levha ile bölünmüş kap
-      { // 2: iki kollu ısı değiştirici
-        text: T(
-          "Isıca yalıtılmış bir ısı değiştiricinin iki boru kolundan birinde {mK} g K sıvısı, ötekinde {mL} g L sıvısı bulunuyor. Kollar ısıyı iyi ileten ince bir bakır duvarla ayrılmıştır. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre K ve L sıvılarının öz ısıları oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Duvarın ve düzeneğin aldığı ısı önemsizdir.)",
-          "In a thermally insulated heat exchanger, one of the two pipe sections holds {mK} g of liquid K and the other {mL} g of liquid L. The sections are separated by a thin copper wall that conducts heat well. The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the ratio c<sub>K</sub> / c<sub>L</sub> of the specific heats of K and L? (The heat taken by the wall and the set-up is negligible.)",
-          "In einem wärmeisolierten Wärmetauscher enthält einer der beiden Rohrabschnitte {mK} g der Flüssigkeit K, der andere {mL} g der Flüssigkeit L. Die Abschnitte sind durch eine dünne, gut wärmeleitende Kupferwand getrennt. Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub> der spezifischen Wärmekapazitäten von K und L? (Die von Wand und Aufbau aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-      { // 3: içine tüp daldırılmış
-        text: T(
-          "Bir öğrenci, ısıca yalıtılmış bir kabın içine ince cam bir tüp yerleştiriyor. Tüpün içinde {mK} g K sıvısı, tüpün dışında {mL} g L sıvısı vardır; cam ısıyı yeterince iyi iletir. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre K ve L sıvılarının öz ısıları oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Tüpün ve kabın aldığı ısı önemsizdir.)",
-          "A student places a thin glass tube inside a thermally insulated container. The tube holds {mK} g of liquid K and the space outside the tube holds {mL} g of liquid L; the glass conducts heat well enough. The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the ratio c<sub>K</sub> / c<sub>L</sub> of the specific heats of K and L? (The heat taken by the tube and the container is negligible.)",
-          "Ein Schüler stellt ein dünnes Glasrohr in ein wärmeisoliertes Gefäß. Im Rohr befinden sich {mK} g der Flüssigkeit K, außerhalb des Rohrs {mL} g der Flüssigkeit L; das Glas leitet die Wärme ausreichend gut. Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub> der spezifischen Wärmekapazitäten von K und L? (Die von Rohr und Gefäß aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-      { // 4: iki hazneli termos
-        text: T(
-          "Isıca yalıtılmış iki hazneli bir deney termosunun bir haznesinde {mK} g K sıvısı, ötekinde {mL} g L sıvısı vardır. Hazneler ısıyı iyi ileten ince bir alüminyum levhayla ayrılmıştır. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre K ve L sıvılarının öz ısıları oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Levhanın ve termosun aldığı ısı önemsizdir.)",
-          "One chamber of a thermally insulated two-chamber experiment thermos holds {mK} g of liquid K and the other {mL} g of liquid L. The chambers are separated by a thin aluminium sheet that conducts heat well. The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the ratio c<sub>K</sub> / c<sub>L</sub> of the specific heats of K and L? (The heat taken by the sheet and the thermos is negligible.)",
-          "In einer Kammer einer wärmeisolierten Zwei-Kammer-Versuchsthermoskanne befinden sich {mK} g der Flüssigkeit K, in der anderen {mL} g der Flüssigkeit L. Die Kammern sind durch ein dünnes, gut wärmeleitendes Aluminiumblech getrennt. Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub> der spezifischen Wärmekapazitäten von K und L? (Die von Blech und Thermoskanne aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-      { // 5: motor soğutucu modeli
-        text: T(
-          "Bir motor modelinde ısıca yalıtılmış bir bloğun iki bölmesinden birinde {mK} g K sıvısı (sıcak), ötekinde {mL} g L sıvısı bulunuyor; bölmeleri ısıyı iyi ileten ince bir çelik duvar ayırıyor. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre K ve L sıvılarının öz ısıları oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Duvarın ve bloğun aldığı ısı önemsizdir.)",
-          "In an engine model, one of the two compartments of a thermally insulated block holds {mK} g of liquid K (hot) and the other {mL} g of liquid L; a thin steel wall that conducts heat well separates them. The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the ratio c<sub>K</sub> / c<sub>L</sub> of the specific heats of K and L? (The heat taken by the wall and the block is negligible.)",
-          "In einem Motormodell enthält eine der beiden Kammern eines wärmeisolierten Blocks {mK} g der Flüssigkeit K (heiß), die andere {mL} g der Flüssigkeit L; eine dünne, gut wärmeleitende Stahlwand trennt sie. Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub> der spezifischen Wärmekapazitäten von K und L? (Die von Wand und Block aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-    ],
+    scenarios: (() => {
+      const lab = (f, x, y, s, a) => f.text(x, y, s, { size: 11, cls: "mut", halo: true, a });
+      const kutu = (f, x, y, w, h) => f.polyline([[x, y], [x, y + h], [x + w, y + h], [x + w, y]], "ln thick") + f.polyline([[x + 5, y + 4], [x + 5, y + h - 5], [x + w - 5, y + h - 5], [x + w - 5, y + 4]], "thin");
+      // sağda ortak T–t eğrileri (K soğur, L ısınır, ikisi T_d'de buluşur); solda kurguya özel düzenek
+      const fig = (sahne) => (v, f) => {
+        const s = f.svg(380, 230), xmax = v.te + 4;
+        s.add(sahne(v, f));
+        s.add(f.isiEgri({
+          x: 208, y: 40, w: 96, h: 150, xmax, ymin: 0, ymax: v.TK + 10, xticks: [v.te], yticks: [v.TL, v.Td, v.TK], fx: (x) => f.n(x), fy: (y) => f.n(y),
+          xLabel: f.t({ tr: "t (dk)", en: "t (min)", de: "t (min)" }), yLabel: "T (°C)",
+          curves: [{ pts: [[0, v.TK], [v.te, v.Td], [xmax, v.Td]], label: "K", at: [v.te * 0.35, v.TK - 0.35 * (v.TK - v.Td)], dx: 6, dy: -9 }, { pts: [[0, v.TL], [v.te, v.Td]], cls: "track", label: "L", at: [v.te * 0.35, v.TL + 0.35 * (v.Td - v.TL)], dx: 6, dy: 9 }],
+        }));
+        return s;
+      };
+      const m = (f, v, k) => k + ": " + f.n(k === "K" ? v.mK : v.mL) + " g";
+      return [
+        { // 1: metal levhayla bölünmüş kap
+          figure: fig((v, f) => kutu(f, 10, 74, 160, 100) + f.rect(15, 100, 72, 70, "liq3") + f.rect(93, 100, 72, 70, "liq2") + f.rect(86, 80, 8, 90, "obj") + lab(f, 50, 60, m(f, v, "K")) + lab(f, 130, 60, m(f, v, "L"))),
+        },
+        { // 2: iki kollu ısı değiştirici (yatay borular)
+          figure: fig((v, f) => kutu(f, 10, 80, 160, 90) + f.rect(15, 88, 150, 34, "liq3") + f.rect(15, 128, 150, 34, "liq2") + f.line(15, 125, 165, 125, "ln thick") +
+            f.arrow(40, 105, 120, 105, "acc", 7) + f.arrow(140, 145, 60, 145, "acc", 7) + lab(f, 90, 66, m(f, v, "K")) + lab(f, 90, 184, m(f, v, "L"))),
+          text: {
+            tr: "Bir ısı değiştiricisinin yalıtılmış gövdesinde, ince bir bakır duvarla ayrılmış iki kanaldan birinde {mK} g K sıvısı, ötekinde {mL} g L sıvısı bulunuyor. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre c<sub>K</sub> / c<sub>L</sub> oranı kaçtır? (Duvarın ve gövdenin aldığı ısı önemsizdir.)",
+            en: "Inside the insulated body of a heat exchanger, two channels are separated by a thin copper wall; one holds {mK} g of liquid K, the other {mL} g of liquid L. The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the ratio c<sub>K</sub> / c<sub>L</sub>? (The heat taken by the wall and the body is negligible.)",
+            de: "Im isolierten Gehäuse eines Wärmetauschers sind zwei Kanäle durch eine dünne Kupferwand getrennt; im einen befinden sich {mK} g Flüssigkeit K, im anderen {mL} g Flüssigkeit L. Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub>? (Die von Wand und Gehäuse aufgenommene Wärme ist vernachlässigbar.)",
+          },
+        },
+        { // 3: kabın içinde ince cam tüp
+          figure: fig((v, f) => kutu(f, 10, 80, 160, 100) + f.rect(15, 100, 150, 75, "liq2") + f.rect(72, 92, 36, 83, "liq3") + f.polyline([[72, 86], [72, 175], [108, 175], [108, 86]], "ln") +
+            lab(f, 90, 66, m(f, v, "K")) + f.line(110, 74, 90, 96, "thin") + lab(f, 140, 194, m(f, v, "L"))),
+          text: {
+            tr: "Bir öğrenci, ısıca yalıtılmış bir kabın içine ince bir cam tüp yerleştiriyor. Tüpün içinde {mK} g K sıvısı, tüpün dışında {mL} g L sıvısı vardır; cam ısıyı yeterince iyi iletir. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre c<sub>K</sub> / c<sub>L</sub> oranı kaçtır? (Tüpün ve kabın aldığı ısı önemsizdir.)",
+            en: "A student places a thin glass tube inside a thermally insulated container. The tube holds {mK} g of liquid K and the space outside the tube holds {mL} g of liquid L; the glass conducts heat well enough. The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the ratio c<sub>K</sub> / c<sub>L</sub>? (The heat taken by the tube and the container is negligible.)",
+            de: "Ein Schüler stellt ein dünnes Glasrohr in ein wärmeisoliertes Gefäß. Im Rohr befinden sich {mK} g Flüssigkeit K, außerhalb des Rohrs {mL} g Flüssigkeit L; das Glas leitet die Wärme ausreichend gut. Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub>? (Die vom Rohr und vom Gefäß aufgenommene Wärme ist vernachlässigbar.)",
+          },
+        },
+        { // 4: alt alta iki bölme, yatay metal plaka
+          figure: fig((v, f) => kutu(f, 30, 66, 120, 120) + f.rect(35, 72, 110, 50, "liq3") + f.rect(35, 130, 110, 50, "liq2") + f.rect(35, 122, 110, 8, "obj") +
+            lab(f, 90, 56, m(f, v, "K")) + lab(f, 90, 198, m(f, v, "L")) + lab(f, 156, 126, "Al", "start") + f.arrow(176, 82, 176, 112, "acc", 6)),
+          text: {
+            tr: "Yalıtılmış silindirik bir depo, ısıyı iyi ileten yatay bir alüminyum plakayla alt alta iki bölmeye ayrılmıştır. Üst bölmede {mK} g K sıvısı, alt bölmede {mL} g L sıvısı vardır. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre c<sub>K</sub> / c<sub>L</sub> oranı kaçtır? (Plakanın ve deponun aldığı ısı önemsizdir.)",
+            en: "An insulated cylindrical tank is divided into an upper and a lower compartment by a horizontal aluminium plate that conducts heat well. The upper compartment holds {mK} g of liquid K, the lower one {mL} g of liquid L. The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the ratio c<sub>K</sub> / c<sub>L</sub>? (The heat taken by the plate and the tank is negligible.)",
+            de: "Ein isolierter zylindrischer Tank ist durch eine gut wärmeleitende waagerechte Aluminiumplatte in eine obere und eine untere Kammer geteilt. Oben befinden sich {mK} g Flüssigkeit K, unten {mL} g Flüssigkeit L. Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub>? (Die von Platte und Tank aufgenommene Wärme ist vernachlässigbar.)",
+          },
+        },
+        { // 5: K su; L'nin öz ısısı sorulur (model değişir): iki beher bakır plakayla temas
+          vars: { mK: { values: [100, 200, 300, 400, 500] }, mL: { values: [100, 200, 300, 400, 500] }, TL: { values: [10, 20, 30] }, b: { values: [10, 20, 30, 40] }, a: { values: [10, 20, 30, 40, 50] }, Td: "TL + b", TK: "Td + a", te: { values: [4, 5, 6, 8] }, R: "mL * b / (mK * a)", Ri: "mK * a / (mL * b)", d1: "b / a", d2: "mL * b / (mK * a)", d3: "mL * a / (mK * b)", d4: "mK / mL" },
+          where: ["TK <= 95", "mK != mL", "a != b", "abs(Ri * 100 - round(Ri * 100)) < 0.000001", "Ri >= 0.2", "Ri <= 5", "round(100 * Ri) != round(100 * d1)", "round(100 * Ri) != round(100 * d2)", "round(100 * Ri) != round(100 * d3)", "round(100 * Ri) != round(100 * d4)", "round(100 * d1) != round(100 * d2)", "round(100 * d1) != round(100 * d3)", "round(100 * d1) != round(100 * d4)", "round(100 * d2) != round(100 * d3)", "round(100 * d2) != round(100 * d4)", "round(100 * d3) != round(100 * d4)"],
+          answer: "Ri", decimals: 2, unit: "cal/g·°C", distractors: ["d1", "d2", "d3", "d4"],
+          figure: fig((v, f) => {
+            const bw = 52;
+            return f.rect(18, 90, bw, 70, "liq3") + f.rect(18 + bw + 4, 90, bw, 70, "liq2") + f.polyline([[18, 84], [18, 160], [18 + bw, 160], [18 + bw, 84]], "ln") + f.polyline([[22 + bw, 84], [22 + bw, 160], [22 + 2 * bw, 160], [22 + 2 * bw, 84]], "ln") +
+              f.rect(18 + bw - 1, 96, 6, 56, "acc") + lab(f, 18 + bw / 2, 72, m(f, v, "K") + " (su)") + lab(f, 22 + bw * 1.5, 56, m(f, v, "L")) + f.line(22 + bw * 1.5, 62, 22 + bw * 1.5, 84, "thin") + f.line(8, 78, 8, 170, "dash") + f.line(8, 170, 140, 170, "dash") + f.line(140, 170, 140, 78, "dash") + f.line(8, 78, 140, 78, "dash");
+          }),
+          text: {
+            tr: "Isıca yalıtılmış bir kutunun içinde, ince bir bakır plakayla birbirine değen iki beherden birinde {mK} g su (K), ötekinde {mL} g bilinmeyen bir sıvı (L) vardır. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. L sıvısının öz ısısı kaç cal/g·°C'dır? (c<sub>su</sub> = 1 cal/g·°C; plakanın ve beherlerin aldığı ısı önemsizdir.)",
+            en: "Inside a thermally insulated box, two beakers touch through a thin copper plate; one holds {mK} g of water (K), the other {mL} g of an unknown liquid (L). The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the specific heat of liquid L in cal/g·°C? (c<sub>water</sub> = 1 cal/g·°C; the heat taken by the plate and the beakers is negligible.)",
+            de: "In einer wärmeisolierten Box berühren sich zwei Bechergläser über eine dünne Kupferplatte; im einen befinden sich {mK} g Wasser (K), im anderen {mL} g einer unbekannten Flüssigkeit (L). Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist die spezifische Wärmekapazität der Flüssigkeit L in cal/g·°C? (c<sub>Wasser</sub> = 1 cal/g·°C; die von Platte und Bechergläsern aufgenommene Wärme ist vernachlässigbar.)",
+          },
+          steps: {
+            tr: ["Grafikten: K (su) {TK} °C'den, L {TL} °C'den başlıyor; ikisi {Td} °C'de dengeye geliyor. ΔT<sub>K</sub> = {a} °C, ΔT<sub>L</sub> = {b} °C.", "K'nin verdiği ısı L'nin aldığına eşittir: m<sub>K</sub>·c<sub>su</sub>·ΔT<sub>K</sub> = m<sub>L</sub>·c<sub>L</sub>·ΔT<sub>L</sub>.", "c<sub>L</sub> = (m<sub>K</sub> · 1 · ΔT<sub>K</sub>) / (m<sub>L</sub> · ΔT<sub>L</sub>) = ({mK} · {a}) / ({mL} · {b}) = {=mK*a} / {=mL*b} = {Ri:2} cal/g·°C."],
+            en: ["From the graph: K (water) starts at {TK} °C and L at {TL} °C; both reach equilibrium at {Td} °C. ΔT<sub>K</sub> = {a} °C, ΔT<sub>L</sub> = {b} °C.", "Heat given by K equals heat taken by L: m<sub>K</sub>·c<sub>water</sub>·ΔT<sub>K</sub> = m<sub>L</sub>·c<sub>L</sub>·ΔT<sub>L</sub>.", "c<sub>L</sub> = (m<sub>K</sub> · 1 · ΔT<sub>K</sub>) / (m<sub>L</sub> · ΔT<sub>L</sub>) = ({mK} · {a}) / ({mL} · {b}) = {=mK*a} / {=mL*b} = {Ri:2} cal/g·°C."],
+            de: ["Laut Diagramm: K (Wasser) startet bei {TK} °C, L bei {TL} °C; beide erreichen bei {Td} °C das Gleichgewicht. ΔT<sub>K</sub> = {a} °C, ΔT<sub>L</sub> = {b} °C.", "Die von K abgegebene Wärme ist gleich der von L aufgenommenen: m<sub>K</sub>·c<sub>Wasser</sub>·ΔT<sub>K</sub> = m<sub>L</sub>·c<sub>L</sub>·ΔT<sub>L</sub>.", "c<sub>L</sub> = (m<sub>K</sub> · 1 · ΔT<sub>K</sub>) / (m<sub>L</sub> · ΔT<sub>L</sub>) = ({mK} · {a}) / ({mL} · {b}) = {=mK*a} / {=mL*b} = {Ri:2} cal/g·°C."],
+          },
+        },
+      ];
+    })(),
   });
 
   // ---------- 3) Aynı sıvının iki örneği temasta: ısı akışı, denge sıcaklığı, sıcaklık değişimi (yargı) ----------

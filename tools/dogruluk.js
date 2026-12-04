@@ -1014,7 +1014,7 @@ const SOLVERS = {
     for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (net(m) > 0) lo = m; else hi = m; }
     return (lo + hi) / 2;
   },
-  "fiz9-isi-denge-grafik-ozisi-orani": (s) => (s.mL * (s.Td - s.TL)) / (s.mK * (s.TK - s.Td)),
+  "fiz9-isi-denge-grafik-ozisi-orani": (s) => ((s.kurgu || 1) === 5 ? (s.mK * 1 * (s.TK - s.Td)) / (s.mL * (s.Td - s.TL)) : (s.mL * (s.Td - s.TL)) / (s.mK * (s.TK - s.Td))),  // k5: K su, c_L sorulur
   "fiz9-isi-temas-akis-denge-yargi": {
     statements: (s) => {
       const Te = (s.mK * s.TK + s.mL * s.TL) / (s.mK + s.mL), shown = s.s2 ? s.Te : (s.TK + s.TL) / 2;
