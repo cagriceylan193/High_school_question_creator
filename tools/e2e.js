@@ -768,6 +768,50 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       else ok("erişilebilirlik: rubrikte tek kart + odak, şık grubu adları, sekmeler (ok tuşu), 44 px hedefler, hareket azaltma");
     }
 
+    // 2k) Başlık: tek "Görünüm" düğmesi (tema + yazı + boyut + dil) ve dar ekranda ☰ menü. Kayıtlı tercihler aynen,
+    //     dil değişince kutu açık kalır, dışarı tıklayınca / Esc ile kapanır, site adı hiçbir genişlikte kırpılmaz.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 414, height: 800 } });
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      await page.goto(BASE + "index.html?dil=tr");
+      await page.click("#viewToggle");
+      await page.click("label[for=view-theme-dark]");
+      await page.click("label[for=view-lang-de]");
+      const a = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, lang: document.documentElement.lang, saved: [localStorage.getItem("qb-theme"), localStorage.getItem("qb-lang")], open: document.getElementById("viewToggle").getAttribute("aria-expanded"), vis: !document.getElementById("viewPanel").hidden, checked: document.querySelector("input[name=view-lang]:checked").value }));
+      if (a.theme !== "dark" || a.lang !== "de" || a.saved.join() !== "dark,de" || a.open !== "true" || !a.vis || a.checked !== "de") fail(`görünüm: tema/dil ${JSON.stringify(a)}`);
+      await page.mouse.click(8, 780);
+      if ((await page.getAttribute("#viewToggle", "aria-expanded")) !== "false") fail("görünüm: dışarı tıklayınca kapanmadı");
+      await page.click("#menuToggle");
+      if ((await page.getAttribute("#menuToggle", "aria-expanded")) !== "true" || !(await page.isVisible("#siteNav a >> nth=4"))) fail("menü: ☰ ile açılmadı");
+      await page.click("#viewToggle");
+      if ((await page.getAttribute("#menuToggle", "aria-expanded")) !== "false") fail("menü: Görünüm açılınca kapanmadı");
+      await page.keyboard.press("Escape");
+      if ((await page.evaluate(() => document.activeElement.id)) !== "viewToggle" || !(await page.evaluate(() => document.getElementById("viewPanel").hidden))) fail("görünüm: Esc kapatmadı / odak düğmeye dönmedi");
+      if (errs.length) fail(`görünüm: ${errs.join(" | ")}`);
+      await ctx.close();
+      // Tüm sayfalarda, 3 dilde, farklı genişliklerde: site adı tam, taşma yok, başlık tek satır
+      for (const w of [320, 414, 641, 768, 1024, 1280]) {
+        const c2 = await browser.newContext({ viewport: { width: w, height: 800 } });
+        await block(c2);
+        for (const pg of PAGES) for (const lang of ["tr", "en", "de"]) {
+          const p = await c2.newPage();
+          await p.goto(BASE + pg + ".html?dil=" + lang);
+          const m = await p.evaluate(() => {
+            const h = document.getElementById("siteHeader"), n = h.querySelector(".brand-name").getBoundingClientRect(), v = h.querySelector(".view-toggle").getBoundingClientRect(), bn = h.querySelector(".brand-name");
+            const mt = h.querySelector(".menu-toggle"), menuBox = mt.offsetParent ? mt.getBoundingClientRect() : null;
+            return { trunc: bn.scrollWidth > bn.clientWidth + 1, hit: n.right > (menuBox ? menuBox.left : v.left) + 0.5, sw: document.documentElement.scrollWidth - innerWidth, hh: h.getBoundingClientRect().height, nav: h.querySelector(".nav").offsetParent !== null };
+          });
+          if (m.trunc || m.hit || m.sw > 0 || m.hh > 90) fail(`başlık ${pg}.html (${lang}, ${w} px): ${JSON.stringify(m)}`);
+          await p.close();
+        }
+        await c2.close();
+      }
+      ok("başlık: Görünüm düğmesi + ☰ menü; site adı tam, taşma yok (7 sayfa × 3 dil × 6 genişlik)");
+    }
+
     // 2j) Okunabilirlik (G2): "Aa" kutusundan düz yazı tipi + büyük boy; Esc kapatır ve odak düğmeye döner;
     //     seçim yenilemede boyamadan önce uygulanır; şekiller el yazısında kalır; 320 px'te başlık ve tüm
     //     şablonlar taşmaz. Varsayılan el yazısıdır.
@@ -780,13 +824,13 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       await page.goto(BASE + "sorular.html?ad=Yazi%20Deneme&kod=YAZI-E2E&sinif=10&n=4");
       await page.waitForSelector("#exam:not([hidden])");
       if ((await page.evaluate(() => document.documentElement.dataset.font || "")) !== "") fail("yazı seçeneği: varsayılan el yazısı olmalı");
-      await page.tap("#textToggle");
-      if ((await page.getAttribute("#textToggle", "aria-expanded")) !== "true" || !(await page.isVisible("#textPanel"))) fail("yazı seçeneği: kutu açılmadı");
-      await page.tap("label[for=txt-font-plain]");
-      await page.tap("label[for=txt-size-lg]");
+      await page.tap("#viewToggle");
+      if ((await page.getAttribute("#viewToggle", "aria-expanded")) !== "true" || !(await page.isVisible("#viewPanel"))) fail("yazı seçeneği: kutu açılmadı");
+      await page.tap("label[for=view-font-plain]");
+      await page.tap("label[for=view-size-lg]");
       await page.keyboard.press("Escape");
-      const st = await page.evaluate(() => ({ font: document.documentElement.dataset.font, size: document.documentElement.dataset.size, hidden: document.getElementById("textPanel").hidden, focus: document.activeElement.id }));
-      if (st.font !== "plain" || st.size !== "lg" || !st.hidden || st.focus !== "textToggle") fail(`yazı seçeneği: ${JSON.stringify(st)}`);
+      const st = await page.evaluate(() => ({ font: document.documentElement.dataset.font, size: document.documentElement.dataset.size, hidden: document.getElementById("viewPanel").hidden, focus: document.activeElement.id }));
+      if (st.font !== "plain" || st.size !== "lg" || !st.hidden || st.focus !== "viewToggle") fail(`yazı seçeneği: ${JSON.stringify(st)}`);
       await page.reload();
       await page.waitForSelector("#exam:not([hidden])");
       const r = await page.evaluate(() => {

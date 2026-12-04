@@ -244,6 +244,32 @@ Ek elektrostatik soruları: `fizik-elektrostatik-abc.js` (doğru üzerindeki ü�
 
 `fizik-bilim-gel3.js` (fizik bilimi ve ölçme, 3. tur: damlayan musluktan boşa akan su (mm³ → L), ölçme belirsizliğiyle alanın en büyük–en küçük farkı, anlamlı basamak kuralıyla ortalama sürat, kumpasla (verniyer) çap okuma — şekilli, kap + tel kütlesi–uzunluk grafiğinden telin 1 m'sinin kütlesi — grafikli, boyut analizi ve SI temel birimleri yargıları, gözlem/çıkarım/hipotez yargıları, ölçümlerin kesinlik ya da doğruluk sıralaması, SI birimine çevirince sayısal değerin artması/azalması, akvaryumun hacmi ve dolma süresi ile boyut analizi yazılısı — çözümleri dosyanın sonunda).
 
+`fizik-enerji-tablo.js` (iş ve enerji, 3. tur, Maarif 10.2: kargo dronunun bıraktığı pakette enerji tablosu — yazılı, şekilli, beş farklı süreçte potansiyel–kinetik–mekanik enerji değişimi (artar/azalır/değişmez), buz üstünde kızağın F–x grafiğinde pozitif/negatif iş — yazılı, grafikli, rampada iple çekilen kutuda kuvvetlerin işinin işareti yargıları — şekilli, enerji kaynaklarının özellikleri yargıları — çözümleri dosyanın sonunda).
+
+`fizik-hareket-grafik-yargi.js` (sabit ivmeli hareket, Maarif 10.1.2–10.1.3: dört aralıklı hız–zaman grafiğinde yön değiştirme, ivme, hızlanma ve yer değiştirme yargıları — grafikli, ivme–zaman grafiğinden oyuncak arabanın son hızı — grafikli; çözümleri dosyanın sonunda).
+
+`fizik-optik-isin-ayna.js` (optik, 3. tur, Maarif 11.3: paralel katmanlarda ışın yolundan kırıcılık indisi sıralaması, çukur/tümsek aynada iki cismin görüntü özellikleri yargıları, masa lambası taşınınca aydınlanma ve ışık akısı değişimi, düzlem ayna + çukur ayna sisteminde görüntünün yeri — hepsi şekilli; çözümleri dosyanın sonunda).
+
+`fizik-elektrik-reosta.js` (elektrik akımı, 3. tur, Maarif 10.3: üç farklı devrede reosta kaydırılınca ampermetre ve voltmetre değişimi — devre şekilli, powerbank ile telefon şarjında yük, dolma süresi ve elektron sayısı — yazılı; çözümleri dosyanın sonunda).
+
+`fizik-ayt-ac-sigac.js` (AYT elektrik: akım–zaman grafiğinden alternatif akımda ortalama güç (Maarif 11.2.12), seri RLC devresinde frekans değişince reaktanslar ve etkin akım, seri–paralel sığaçta yük — devre şekilli, levhalı sığaçta aralık/yalıtkan/alan değişimi, kareli düzlemde iki yükün potansiyel sıralaması — şekilli, iki yük arasında yük taşıma işi — şekilli; reaktans, sığaç ve potansiyel Maarif'te yok, yalnız AYT; çözümleri dosyanın sonunda).
+
+`fizik-dalga-ayt.js` (AYT dalgalar, 4. tur: tek yarıkta merkezî aydınlık saçak genişliği — şekilli, Young düzeneğinde değişiklikler, P noktasında saçak türü yargıları — şekilli, Doppler'de gözlemcilerin duyduğu frekans sıralaması — şekilli, yazılı: Young deneyi havadan suya — şekilli; çözümleri dosyanın sonunda).
+
+`fizik-enerji-makine-ayt.js` (AYT enerji ve basit makineler, 4. tur: pürüzlü rampadan inen cismin yayı sıkıştırması, F–x grafiğinden yay enerjisi sıralaması, yazılı: vinç verimi, çıkrık, vida/kriko, makara düzenekleri sıralaması, merdivenin kaymaması için zemin sürtünmesi, iki destekli kalasta tepki kuvveti değişimi — çoğu şekilli; çözümleri dosyanın sonunda).
+
+`fizik-donme-ayt.js` (AYT açısal momentum ve dönme, 4. tur: patencinin kollarını toplarken yaptığı iş, dönen platforma düşen kil yargıları — şekilli, eğik düzlemden yuvarlanan cisimlerin sürat sıralaması — şekilli; çözümleri dosyanın sonunda).
+
+`fizik-elektrik-ayt.js` (AYT elektrik ve manyetizma, 4. tur: V–r grafiğinden yüklü kürede iş, karma sığaç devresinde enerji sıralaması, eş potansiyel yargıları, itilen kürenin sürati, tel ve halkanın merkezde bileşke manyetik alanı, makara–mıknatıs değişimi, alana giren çerçevede indüklenen yük, öz-indüksiyonda I–t grafiğinden emk, yazılı: RLC empedans ve rezonans, manyetik alanda iki parçacığın yarıçap/periyot yargıları; çözümleri dosyanın sonunda).
+
+`fizik-cekim-bhh-ayt.js` (AYT kütle çekim ve BHH, 4. tur: uyduyu yüksek yörüngeye taşıma enerjisi, gezegen–uydu arasında net kuvvetin sıfır olduğu nokta — şekilli, E<sub>p</sub>–x grafiği yargıları — grafikli, yay–kütlede kütle/genlik/yay değişimi; çözümleri dosyanın sonunda).
+
+`fizik-modern-ayt.js` (AYT modern fizik, 4. tur: Compton saçılması, siyah cisim eğrilerinden yıldız sıcaklığı sıralaması — grafikli, boy kısalması, göreli enerji ve momentum yargıları, de Broglie dalga boyu sıralaması — tablolu, kütle eksikliğinden tepkime enerjisi, X-ışını tüpünde en kısa dalga boyu; çözümleri dosyanın sonunda).
+
+`fizik-mekanik-ayt.js` (AYT mekanik, 4. tur, Maarif 11.1: üç blokta temas kuvveti — şekilli, eğik düzlemde kayan blokta ivme/sürtünme/tepki değişimi, eğik atışta topun duvara çarptığı yükseklik — şekilli; çözümleri dosyanın sonunda).
+
+`fizik-dalga-yansima-yargi.js` (dalgalar, Maarif 10.4.5: dalga leğeninde düz engelden yansıyan dairesel dalgalar, dalga boyu–sürat–frekans yargıları — şekilli; çözümü dosyanın sonunda).
+
 `fizik-elektrikalan-gel2.js` (elektrik alan, 2. tur: düzgün alanda yavaşlayan protonun çıkış sürati, karenin köşelerindeki dört yükün merkezde bileşke alanı — şekilli, iletken küresel kabukta iç/dış alan ve Faraday kafesi yargıları, aynı alanda parçacıkların sürat/kinetik enerji sıralaması, bacada elektrostatik toz filtresi yazılısı — çözümleri dosyanın sonunda).
 
 `fizik-elektrik-gel2.js` (elektrik akımı, 2. tur: paralel koldaki ampermetreden üreteç gerilimi — şekilli, I–V grafiğinden seri/paralel bağlamada ana akım, seri ve paralel pil düzenekleri yargıları, üç devrede akım sıralaması, mutfak hattında sigorta ve topraklama yazılısı — çözümleri dosyanın sonunda).
@@ -251,6 +277,8 @@ Ek elektrostatik soruları: `fizik-elektrostatik-abc.js` (doğru üzerindeki ü�
 `fizik-elektrostatik-gel2.js` (elektrostatik, 2. tur: eğik rayda yüklü kürenin denge uzaklığı, dik üçgenin dik köşesindeki yüke bileşke kuvvet — şekilli, birbirine dokunan iki kürenin etkiyle yüklenmesi yargıları, yük çiftlerinde kuvvet sıralaması, burulma terazisi veri tablosu yazılısı — çözümleri dosyanın sonunda).
 
 `fizik-momentum-gel2.js` (itme ve momentum, 2. tur: vagondan atlayan çocuk ve kenetlenme, p–t grafiğinden net kuvvet, yayla itilen arabalarda itme ve enerji yargıları, seken/yapışan toplarda itme sıralaması — tablolu, çarpışma testinde hava yastığı yazılısı — çözümleri dosyanın sonunda).
+
+9. sınıf ve TYT boşluk kalıpları (çözümleri dosyaların sonunda): `fizik-hareket-kavram.js` (Maarif 9.2.6–9.2.7: raydaki depo robotunda sayı doğrusunda yol ve yer değiştirme — şekilli, dikdörtgen parkta ortalama sürat–ortalama hız yargıları — şekilli, öteleme/dönme/titreşim sınıflaması, iki etaplı kurye turlarında ortalama sürat sıralaması — tablolu, asansörün düşey konum ekseninde yol, yer değiştirme, ortalama sürat ve hız — yazılı), `fizik-kuvvet-temel.js` (Maarif 9.2.5: temel kuvvetlerde olay, menzil ve göreli şiddet yargıları, üç temel kuvvetin şiddet ya da menzil sıralaması), `fizik-vektor-dogrultu.js` (Maarif 9.2.3–9.2.4: aynı doğrultudaki vektörler — kareli, yargı; kargo dronunun kareli haritada üç yer değiştirmesi — yazılı), `fizik-akis-kesit.js` (Maarif 9.3.7: sulama borusunda kesit–sürat — şekilli, düşey tüplerdeki su yüksekliklerinin sıralaması — şekilli, günlük hayatta sürat–basınç yargıları), `fizik-gaz-basinci.js` (Maarif 9.3.4: farklı sıvılı açık manometrelerden gaz basıncı sıralaması — şekilli), `fizik-isi-aktarim.js` (Maarif 9.4.1, 9.4.5–9.4.6: ısı aktarım yolları ve yalıtım yargıları, mum eritme deneyinde kontrol değişkenleri — tablolu, çubuklarda iletim hızı sıralaması — tablolu, sıcaklık–iç enerji–kütle değişimi), `fizik-genlesme-tyt.js` (Maarif'te yok — TYT: telafi düzeneğinde çubuk boyu — şekilli, ΔL–ΔT grafiğinden uzama katsayısı sıralaması — grafikli, termostattaki bimetal şerit yargıları — şekilli), `fizik-termometre-tyt.js` (yalnız TYT: ev yapımı alkol termometresi, X–Celsius grafiği — grafikli, °C–K–°F dönüşüm yargıları), `fizik-manyetizma-tyt.js` (TYT, Maarif 11: akım taşıyan düz telin çevresindeki pusulalar — şekilli, yargı).
 
 ```js
 QB.add({

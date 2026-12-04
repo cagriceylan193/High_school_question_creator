@@ -70,24 +70,6 @@
     storageSet("qb-theme", mode);
     applyTheme(mode);
   }
-  function themeButton() {
-    const btn = el("button", { type: "button", class: "theme-toggle", id: "themeToggle" });
-    const paint = () => {
-      const cur = getTheme();
-      const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
-      btn.innerHTML = THEME_ICON[cur];
-      btn.append(el("span", { class: "theme-label" }, t(THEME_KEY[cur])));
-      btn.dataset.mode = cur;
-      btn.setAttribute("aria-label", `${t("themeLabel")}: ${t(THEME_KEY[cur])}`);
-      btn.title = `${t("themeLabel")}: ${t(THEME_KEY[cur])} → ${t(THEME_KEY[next])}`;
-    };
-    btn.addEventListener("click", () => {
-      setTheme(THEMES[(THEMES.indexOf(getTheme()) + 1) % THEMES.length]);
-      paint();
-    });
-    paint();
-    return btn;
-  }
   applyTheme(getTheme());
 
   // --- Okunabilirlik (G2): yazı tipi (el yazısı / düz) ve boyut (normal / büyük) ---------------------
@@ -104,40 +86,70 @@
     if (getTextOpt("size") === "lg") root.dataset.size = "lg"; else delete root.dataset.size;
   }
   applyTextOpts();
-  let textWrap = null; // açık başlıktaki seçenek kutusu (dışarı tıklayınca kapanır)
-  function textButton() {
-    const wrap = el("div", { class: "text-opt" });
-    const btn = el("button", { type: "button", class: "theme-toggle text-toggle", id: "textToggle", "aria-expanded": "false", "aria-controls": "textPanel", "aria-label": t("textLabel"), title: t("textLabel") },
-      el("span", { class: "text-aa", "aria-hidden": "true" }, "Aa"));
-    const panel = el("div", { class: "text-panel", id: "textPanel", role: "group", "aria-label": t("textLabel") });
-    panel.hidden = true;
-    const group = (k, legend, opts) => {
-      const fs = el("fieldset", { class: "text-set" }, el("legend", {}, t(legend)));
-      for (const [v, key] of opts) {
-        const id = `txt-${k}-${v}`;
-        const r = el("input", { type: "radio", name: "txt-" + k, id, value: v });
-        r.checked = getTextOpt(k) === v;
-        r.addEventListener("change", () => { storageSet("qb-" + k, v); applyTextOpts(); });
-        fs.append(el("label", { class: `chip txt-${v}`, for: id }, r, t(key)));
+  // --- Görünüm düğmesi: tema + yazı tipi + boyut + dil tek açılır kutuda ----------------------------
+  let viewWrap = null, menuWrap = null; // açık başlıktaki kutular (dışarı tıklayınca / Esc ile kapanır)
+  let reopenView = false;                // dil değişince başlık yeniden çizilir; kutu açık kalsın
+  const VIEW_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
+  const MENU_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  // Açılır kutu kurar: düğme (aria-expanded/aria-controls), Esc, odak dışarı çıkınca kapanma
+  function popover(btn, panel, onOpen, byClass) {
+    const wrap = el("div", { class: "pop-wrap" });
+    const isOpen = () => (byClass ? panel.classList.contains("is-open") : !panel.hidden);
+    if (!byClass) panel.hidden = true;
+    const setOpen = (open, refocus) => {
+      if (open) for (const o of [viewWrap, menuWrap]) if (o && o !== wrap) o.close();
+      if (byClass) panel.classList.toggle("is-open", open); else panel.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      if (open) onOpen && onOpen(); else if (refocus) btn.focus();
+    };
+    btn.addEventListener("click", () => setOpen(!isOpen()));
+    wrap.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { e.preventDefault(); e.stopPropagation(); setOpen(false, true); } });
+    wrap.addEventListener("focusout", (e) => { if (isOpen() && e.relatedTarget && !wrap.contains(e.relatedTarget)) setOpen(false); });
+    wrap.close = () => { if (isOpen()) setOpen(false); };
+    wrap.open = () => setOpen(true);
+    wrap.append(btn, panel);
+    return wrap;
+  }
+  function viewButton() {
+    const label = t("viewLabel");
+    const btn = el("button", { type: "button", class: "theme-toggle view-toggle", id: "viewToggle", "aria-expanded": "false", "aria-controls": "viewPanel", "aria-label": label, title: label });
+    btn.innerHTML = VIEW_ICON;
+    btn.append(el("span", { class: "view-label" }, label));
+    const panel = el("div", { class: "view-panel", id: "viewPanel", role: "group", "aria-label": label });
+    const group = (name, legend, opts, current, apply, langAttr) => {
+      const fs = el("fieldset", { class: "view-set" }, el("legend", {}, t(legend)));
+      for (const [v, text, extra] of opts) {
+        const id = `view-${name}-${v}`;
+        const r = el("input", { type: "radio", name: "view-" + name, id, value: v });
+        r.checked = current === v;
+        r.addEventListener("change", () => apply(v));
+        const lab = el("label", { class: `chip view-${name}-${v}`, for: id }, r, text);
+        if (langAttr) lab.lang = v;
+        fs.append(lab);
       }
       return fs;
     };
-    panel.append(group("font", "textFont", [["hand", "textHand"], ["plain", "textPlain"]]),
-      group("size", "textSize", [["md", "textNormal"], ["lg", "textLarge"]]));
-    const setOpen = (open, refocus) => {
-      panel.hidden = !open;
-      btn.setAttribute("aria-expanded", String(open));
-      if (open) { const c = panel.querySelector("input:checked"); if (c) c.focus(); } else if (refocus) btn.focus();
-    };
-    btn.addEventListener("click", () => setOpen(panel.hidden));
-    wrap.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { e.preventDefault(); setOpen(false, true); } });
-    wrap.addEventListener("focusout", (e) => { if (!panel.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) setOpen(false); });
-    wrap.close = () => { if (!panel.hidden) setOpen(false); };
-    wrap.append(btn, panel);
-    textWrap = wrap;
+    panel.append(
+      group("theme", "themeLabel", THEMES.map((m) => [m, t(THEME_KEY[m])]), getTheme(), setTheme),
+      group("font", "textFont", [["hand", t("textHand")], ["plain", t("textPlain")]], getTextOpt("font"), (v) => { storageSet("qb-font", v); applyTextOpts(); }),
+      group("size", "textSize", [["md", t("textNormal")], ["lg", t("textLarge")]], getTextOpt("size"), (v) => { storageSet("qb-size", v); applyTextOpts(); }),
+      group("lang", "langLabel", QB.LANGS.map((l) => [l, I18N[l] ? I18N[l].langName : l]), lang, (v) => { reopenView = true; setLang(v); }, true));
+    const wrap = popover(btn, panel, () => { const c = panel.querySelector("input:checked"); if (c) c.focus(); });
+    wrap.classList.add("view-opt");
+    viewWrap = wrap;
     return wrap;
   }
-  if (typeof document !== "undefined") document.addEventListener("pointerdown", (e) => { if (textWrap && !textWrap.contains(e.target)) textWrap.close(); });
+  function menuButton(nav) {
+    const label = t("menu");
+    const btn = el("button", { type: "button", class: "theme-toggle menu-toggle", id: "menuToggle", "aria-expanded": "false", "aria-controls": "siteNav", "aria-label": label, title: label });
+    btn.innerHTML = MENU_ICON;
+    const wrap = popover(btn, nav, null, true);
+    // Geniş ekranda menü hep açıktır (CSS); dar ekranda düğmeyle açılır
+    wrap.classList.add("menu-opt");
+    menuWrap = wrap;
+    return wrap;
+  }
+  if (typeof document !== "undefined") document.addEventListener("pointerdown", (e) => { for (const w of [viewWrap, menuWrap]) if (w && !w.contains(e.target)) w.close(); });
 
   // --- Logo -------------------------------------------------------------------
   // assets/logo.svg ile aynı çizim; satır içi olduğu için öndeki kartın rengi CSS'teki
@@ -192,20 +204,11 @@
       nav.append(a);
     }
 
-    const sel = el("select", { id: "lang", class: "lang", "aria-label": "Dil / Language / Sprache" });
-    for (const l of QB.LANGS) sel.append(el("option", { value: l }, I18N[l] ? I18N[l].langName : l));
-    sel.value = lang;
-    sel.addEventListener("change", () => setLang(sel.value));
-
-    host.append(el("div", { class: "site-header-inner" }, brand, nav, textButton(), el("div", { class: "header-tools" }, themeButton(), sel)));
-    // Dar ekranda menü yatay kayar: açık sayfa görünür olsun, sağda devamı varsa hafif solma ipucu
-    const cur = nav.querySelector('[aria-current="page"]');
-    const more = () => nav.classList.toggle("has-more", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
-    requestAnimationFrame(() => {
-      if (cur && cur.offsetLeft + cur.offsetWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - 8;
-      more();
-    });
-    nav.addEventListener("scroll", more, { passive: true });
+    nav.id = "siteNav";
+    const menu = menuButton(nav);
+    const view = viewButton();
+    host.append(el("div", { class: "site-header-inner" }, brand, menu, view));
+    if (reopenView) { reopenView = false; view.open(); const c = view.querySelector(".view-set:last-child input:checked"); if (c) c.focus(); }
     // Yapışkan başlığın yüksekliği (--hdr-h): altında yapışan şeritler ve kaydırma payı için
     const setH = () => document.documentElement.style.setProperty("--hdr-h", host.offsetHeight + "px");
     setH();
