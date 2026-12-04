@@ -73,12 +73,32 @@
         where: [exact("H", 2), "H >= 0.5", "H <= 150", ...distinct(["H", "e1", "e2", "e3", "e4"], 2)],
         answer: "H", decimals: 2, unit: "m",
         distractors: ["e1", "e2", "e3", "e4"],
-        text: T("X gezegeninin kütlesi Dünya'nın kütlesinin {a} katı, yarıçapı ise Dünya'nın yarıçapının {b} katıdır. Bu gezegenin yüzeyindeki bir astronot, elindeki küçük bir taşı {v0} m/s süratle düşey yukarı fırlatıyor. Taş, fırlatıldığı noktadan en çok kaç metre yükselir? (Dünya yüzeyinde g = 10 m/s²; X gezegeninin atmosferi yok, dönme önemsiz)",
+        text: T("Kütlesi Dünya'nınkinin {a} katı, yarıçapı {b} katı olan X gezegeninde bir astronot taşı {v0} m/s süratle düşey yukarı atıyor. Taş, atıldığı noktadan en çok kaç metre yükselir? (Dünya yüzeyinde g = 10 m/s²; X gezegeninin atmosferi yok, dönme önemsiz)",
           "Planet X has {a} times the mass of the Earth and {b} times its radius. An astronaut standing on its surface throws a small stone vertically upwards at {v0} m/s. What is the maximum height, in metres, that the stone reaches above the launch point? (g = 10 m/s² on the Earth's surface; X has no atmosphere, ignore its rotation)",
           "Der Planet X hat das {a}-Fache der Erdmasse und das {b}-Fache des Erdradius. Ein Astronaut auf seiner Oberfläche wirft einen kleinen Stein mit {v0} m/s senkrecht nach oben. Wie hoch steigt der Stein über den Abwurfpunkt, in Metern? (g = 10 m/s² an der Erdoberfläche; X hat keine Atmosphäre, Rotation vernachlässigbar)"),
         steps: { tr: ["Yüzeydeki çekim ivmesi: g<sub>X</sub> = 10 · {a} / {b}² = {gX:3} m/s².", "Yükselirken sürat sıfırlanır: v₀² = 2·g<sub>X</sub>·H → H = v₀² / (2·g<sub>X</sub>).", "H = {v0}² / (2 · {gX:3}) = {H:2} m. (Dünya'daki g ile hesap {=v0*v0/20:2} m verirdi; yarıçapın karesini unutmak da yanlış sonuç verir.)"],
           en: ["Surface gravity: g<sub>X</sub> = 10 · {a} / {b}² = {gX:3} m/s².", "At the top the speed is zero: v₀² = 2·g<sub>X</sub>·H → H = v₀² / (2·g<sub>X</sub>).", "H = {v0}² / (2 · {gX:3}) = {H:2} m. (Using Earth's g would give {=v0*v0/20:2} m; forgetting to square the radius ratio also gives a wrong result.)"],
           de: ["Fallbeschleunigung an der Oberfläche: g<sub>X</sub> = 10 · {a} / {b}² = {gX:3} m/s².", "Im höchsten Punkt ist die Geschwindigkeit null: v₀² = 2·g<sub>X</sub>·H → H = v₀² / (2·g<sub>X</sub>).", "H = {v0}² / (2 · {gX:3}) = {H:2} m. (Mit dem g der Erde ergäbe sich {=v0*v0/20:2} m; auch das Vergessen des Quadrats beim Radiusverhältnis führt zu einem falschen Ergebnis.)"] },
+      },
+      { // 5: yükseklikten bırakılan alet: düşme süresi (model değişir)
+        vars: {
+          p: { min: 1, max: 17 },
+          b: "pick(p, 0.5, 0.5, 0.5, 0.5, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 1.5, 1.5, 1.5)",
+          a: "pick(p, 0.1, 0.05, 0.2, 0.4, 2, 1, 1.6, 8, 6, 3.6, 4.5, 1.8, 18, 7.2, 0.9, 4.5, 1.8)",
+          gX: "10 * a / (b * b)",
+          hh: { values: [2, 4, 5, 8, 10, 16, 18, 20, 25, 32, 36, 40, 45, 50, 64, 72, 80] },
+          t: "sqrt(2 * hh / gX)",
+          f1: "sqrt(2 * hh / 10)", f2: "sqrt(2 * hh / (10 * a / b))", f3: "sqrt(hh / gX)", f4: "sqrt(2 * hh / (10 * b * b / a))",
+        },
+        where: [exact("t", 2), "t >= 0.4", "t <= 20", ...distinct(["t", "f1", "f2", "f3", "f4"], 2)],
+        answer: "t", decimals: 2, unit: "s",
+        distractors: ["f1", "f2", "f3", "f4"],
+        text: T("X gezegeninin kütlesi Dünya'nın kütlesinin {a} katı, yarıçapı ise Dünya'nın yarıçapının {b} katıdır. İniş aracının {hh} m yüksekliğindeki bir platformundan, bir astronot çekici hareketsiz bırakıyor. Çekiç kaç saniye sonra yüzeye çarpar? (Dünya yüzeyinde g = 10 m/s²; atmosfer yok, dönme önemsiz)",
+          "Planet X has {a} times the mass of the Earth and {b} times its radius. An astronaut lets a hammer go from rest on a platform of the lander {hh} m above the surface. After how many seconds does the hammer hit the surface? (g = 10 m/s² on the Earth's surface; no atmosphere, ignore rotation)",
+          "Der Planet X hat das {a}-Fache der Erdmasse und das {b}-Fache des Erdradius. Ein Astronaut lässt auf einer {hh} m hohen Plattform der Landefähre einen Hammer aus der Ruhe los. Nach wie vielen Sekunden schlägt der Hammer auf der Oberfläche auf? (g = 10 m/s² an der Erdoberfläche; keine Atmosphäre, Rotation vernachlässigbar)"),
+        steps: { tr: ["g<sub>X</sub> = 10 · {a} / {b}² = {gX:3} m/s².", "Serbest düşme: h = ½·g<sub>X</sub>·t² → t = √(2h / g<sub>X</sub>).", "t = √(2 · {hh} / {gX:3}) = {t:2} s. (Dünya'daki g ile {=sqrt(2*hh/10):2} s çıkardı.)"],
+          en: ["g<sub>X</sub> = 10 · {a} / {b}² = {gX:3} m/s².", "Free fall: h = ½·g<sub>X</sub>·t² → t = √(2h / g<sub>X</sub>).", "t = √(2 · {hh} / {gX:3}) = {t:2} s. (With Earth's g it would be {=sqrt(2*hh/10):2} s.)"],
+          de: ["g<sub>X</sub> = 10 · {a} / {b}² = {gX:3} m/s².", "Freier Fall: h = ½·g<sub>X</sub>·t² → t = √(2h / g<sub>X</sub>).", "t = √(2 · {hh} / {gX:3}) = {t:2} s. (Mit dem g der Erde wären es {=sqrt(2*hh/10):2} s.)"] },
       },
     ],
   });
@@ -141,26 +161,33 @@
     },
     scenarios: [
       {},
-      { // 2: Mars benzeri küçük gezegen
+      { // 2: Mars benzeri gezegen: sondaj kuyusu / balon
         figure: grFig({ tr: "Mars benzeri gezegen", en: "Mars-like planet", de: "Marsähnlicher Planet" }),
         vars: grVars([3200, 3400, 3600], [4]),
-        text: T("Özkütlesi her yerde aynı kabul edilen Mars benzeri küre biçimli bir gezegenin yarıçapı R = {R} km'dir. Gezegenin çekim ivmesinin (g) merkezden uzaklığa (r) göre grafiği şekildeki gibidir. Buna göre {if:q|gezegenin yüzeyinden {hD} km derinlikte (yüzeyden merkeze doğru açılmış bir kuyunun içinde)|gezegenin yüzeyinden {hH} km yükseklikte} çekim ivmesi kaç m/s²'dir?",
-          "A spherical, Mars-like planet whose density is taken to be the same everywhere has radius R = {R} km. The graph shows its gravitational acceleration g against the distance r from its centre. What is the gravitational acceleration, in m/s², {if:q|{hD} km below the surface (inside a shaft dug from the surface towards the centre)|{hH} km above the surface}?",
-          "Ein kugelförmiger, marsähnlicher Planet, dessen Dichte überall gleich angenommen wird, hat den Radius R = {R} km. Das Diagramm zeigt seine Fallbeschleunigung g in Abhängigkeit vom Abstand r vom Mittelpunkt. Wie groß ist die Fallbeschleunigung in m/s² {if:q|{hD} km unter der Oberfläche (in einem Schacht, der von der Oberfläche zum Mittelpunkt gegraben wurde)|{hH} km über der Oberfläche}?"),
+        text: T("{if:q|Bir mühendis, Mars benzeri türdeş bir gezegenin yüzeyinden {hD} km derine kadar bir sondaj kuyusu açıyor.|Bir keşif balonu, Mars benzeri türdeş bir gezegenin yüzeyinden {hH} km yüksekliğe çıkıyor.} Gezegenin yarıçapı R = {R} km; çekim ivmesinin (g) merkezden uzaklığa (r) göre değişimi şekildeki grafikteki gibidir. {if:q|Kuyunun dibinde|Balonun bulunduğu yerde} çekim ivmesi kaç m/s²'dir?",
+          "{if:q|An engineer drills a borehole down to {hD} km below the surface of a uniform, Mars-like planet.|A survey balloon rises to {hH} km above the surface of a uniform, Mars-like planet.} The planet's radius is R = {R} km; the variation of its gravitational acceleration (g) with distance r from the centre is given by the graph. What is the gravitational acceleration {if:q|at the bottom of the borehole|at the balloon's position}, in m/s²?",
+          "{if:q|Ein Ingenieur treibt eine Bohrung {hD} km unter die Oberfläche eines homogenen, marsähnlichen Planeten.|Ein Erkundungsballon steigt {hH} km über die Oberfläche eines homogenen, marsähnlichen Planeten.} Der Radius des Planeten ist R = {R} km; die Abhängigkeit seiner Fallbeschleunigung (g) vom Abstand r zum Mittelpunkt zeigt das Diagramm. Wie groß ist die Fallbeschleunigung {if:q|am Grund der Bohrung|am Ort des Ballons}, in m/s²?"),
       },
-      { // 3: Ay benzeri uydu
-        figure: grFig({ tr: "Ay benzeri uydu", en: "Moon-like satellite", de: "Mondartiger Körper" }),
+      { // 3: Ay benzeri cisim: boşluk / araç
+        figure: grFig({ tr: "Ay benzeri cisim", en: "Moon-like body", de: "Mondartiger Körper" }),
         vars: grVars([1600, 1800, 2000], [1.6, 2]),
-        text: T("Özkütlesi her yerde aynı kabul edilen Ay benzeri küre biçimli bir uydunun yarıçapı R = {R} km'dir. Uydunun çekim ivmesinin (g) merkezden uzaklığa (r) göre grafiği şekildeki gibidir. Buna göre {if:q|uydunun yüzeyinden {hD} km derinlikte (yüzeyden merkeze doğru açılmış bir kuyunun içinde)|uydunun yüzeyinden {hH} km yükseklikte} çekim ivmesi kaç m/s²'dir?",
-          "A spherical, Moon-like satellite whose density is taken to be the same everywhere has radius R = {R} km. The graph shows its gravitational acceleration g against the distance r from its centre. What is the gravitational acceleration, in m/s², {if:q|{hD} km below the surface (inside a shaft dug from the surface towards the centre)|{hH} km above the surface}?",
-          "Ein kugelförmiger, mondähnlicher Himmelskörper, dessen Dichte überall gleich angenommen wird, hat den Radius R = {R} km. Das Diagramm zeigt seine Fallbeschleunigung g in Abhängigkeit vom Abstand r vom Mittelpunkt. Wie groß ist die Fallbeschleunigung in m/s² {if:q|{hD} km unter der Oberfläche (in einem Schacht, der von der Oberfläche zum Mittelpunkt gegraben wurde)|{hH} km über der Oberfläche}?"),
+        text: T("Ay benzeri, türdeş bir cismin yarıçapı R = {R} km'dir ve g–r grafiği şekilde verilmiştir. {if:q|Bir jeolog, cismin yüzeyinden {hD} km aşağıdaki bir mağaraya iniyor; mağarada|Bir gözlem aracı, cismin yüzeyinden {hH} km yukarıda süzülüyor; araçta} çekim ivmesi kaç m/s² ölçülür?",
+          "A uniform, Moon-like body has radius R = {R} km, and its g–r graph is shown in the figure. {if:q|A geologist descends into a cave {hD} km below the surface of the body; in the cave|An observation craft hovers {hH} km above the surface of the body; at the craft} what gravitational acceleration is measured, in m/s²?",
+          "Ein homogener, mondartiger Körper hat den Radius R = {R} km; sein g–r-Diagramm zeigt die Abbildung. {if:q|Ein Geologe steigt in eine Höhle {hD} km unter der Oberfläche des Körpers hinab; in der Höhle|Ein Beobachtungsfahrzeug schwebt {hH} km über der Oberfläche des Körpers; am Fahrzeug} wird welche Fallbeschleunigung gemessen, in m/s²?"),
       },
       { // 4: süper-Dünya
         figure: grFig({ tr: "Süper-Dünya", en: "Super-Earth", de: "Supererde" }),
         vars: grVars([8000, 9600, 10000], [16, 20]),
-        text: T("Özkütlesi her yerde aynı kabul edilen bir süper-Dünya'nın (küre biçimli bir ötegezegen) yarıçapı R = {R} km'dir. Gezegenin çekim ivmesinin (g) merkezden uzaklığa (r) göre grafiği şekildeki gibidir. Buna göre {if:q|gezegenin yüzeyinden {hD} km derinlikte (yüzeyden merkeze doğru açılmış bir kuyunun içinde)|gezegenin yüzeyinden {hH} km yükseklikte} çekim ivmesi kaç m/s²'dir?",
-          "A super-Earth (a spherical exoplanet) whose density is taken to be the same everywhere has radius R = {R} km. The graph shows its gravitational acceleration g against the distance r from its centre. What is the gravitational acceleration, in m/s², {if:q|{hD} km below the surface (inside a shaft dug from the surface towards the centre)|{hH} km above the surface}?",
-          "Eine Supererde (ein kugelförmiger Exoplanet), deren Dichte überall gleich angenommen wird, hat den Radius R = {R} km. Das Diagramm zeigt ihre Fallbeschleunigung g in Abhängigkeit vom Abstand r vom Mittelpunkt. Wie groß ist die Fallbeschleunigung in m/s² {if:q|{hD} km unter der Oberfläche (in einem Schacht, der von der Oberfläche zum Mittelpunkt gegraben wurde)|{hH} km über der Oberfläche}?"),
+        text: T("Türdeş kabul edilen bir süper-Dünya'nın (R = {R} km) çekim ivmesi, merkezden uzaklığa bağlı olarak şekildeki grafikteki gibi değişir. Gezegenin merkezinden {if:q|R − {hD} km|R + {hH} km} uzaklıktaki bir noktada çekim ivmesi kaç m/s²'dir?",
+          "The gravitational acceleration of a super-Earth taken to be uniform (R = {R} km) varies with distance from its centre as shown in the graph. What is the gravitational acceleration at a point at a distance of {if:q|R − {hD} km|R + {hH} km} from the planet's centre, in m/s²?",
+          "Die Fallbeschleunigung einer als homogen angenommenen Supererde (R = {R} km) ändert sich mit dem Abstand vom Mittelpunkt wie im Diagramm. Wie groß ist die Fallbeschleunigung in einem Punkt im Abstand {if:q|R − {hD} km|R + {hH} km} vom Mittelpunkt des Planeten, in m/s²?"),
+      },
+      { // 5: Dünya'nın türdeş modeli
+        figure: grFig({ tr: "Dünya (türdeş model)", en: "Earth (uniform model)", de: "Erde (homogenes Modell)" }),
+        vars: grVars([6400], [10]),
+        text: T("Dünya'yı özkütlesi her yerde aynı olan bir küre ({R} km yarıçaplı) gibi ele alan basit bir modelde yüzeydeki çekim ivmesi {g0} m/s²'dir; g–r grafiği şekildeki gibidir. Bu modele göre {if:q|yüzeyin {hD} km altındaki bir maden galerisinde|yüzeyin {hH} km üstündeki bir uzay aracında} çekim ivmesi kaç m/s² olur?",
+          "In a simple model that treats the Earth as a sphere of uniform density (radius {R} km), the gravitational acceleration at the surface is {g0} m/s²; the g–r graph is shown. According to this model, what is the gravitational acceleration {if:q|in a mine gallery {hD} km below the surface|in a spacecraft {hH} km above the surface}, in m/s²?",
+          "In einem einfachen Modell, das die Erde als Kugel gleichmäßiger Dichte (Radius {R} km) behandelt, beträgt die Fallbeschleunigung an der Oberfläche {g0} m/s²; das g–r-Diagramm ist abgebildet. Wie groß ist nach diesem Modell die Fallbeschleunigung {if:q|in einem Bergwerksstollen {hD} km unter der Oberfläche|in einem Raumfahrzeug {hH} km über der Oberfläche}, in m/s²?"),
       },
     ],
   });
@@ -183,6 +210,22 @@
       f.uydu(cx + rK * c, cy - rK * c, "K", { ac: -45 }), f.uydu(cx - rL * c, cy + rL * c, "L", { ac: -45, yon: 1 }),
       f.text(cx, 14, f.t(ad), { cls: "mut", halo: true }),
       f.text(cx, 216, "r(K) = " + f.$("rK") + "R,   r(L) = " + f.$("rL") + "R", { cls: "mut", halo: true }));
+    return s;
+  };
+  const ikiFig2 = (ad, mode) => (v, f) => {
+    const s = f.svg(340, 230), mx = Math.max(v.rK, v.rL);
+    s.add(f.text(170, 14, f.t(ad), { cls: "mut", halo: true }));
+    if (mode === "yan") { // yan görünüş: gezegenin merkezinden aynı doğru üzerinde iki uydu (ölçekli)
+      const cx = 36, cy = 80, sc = 270 / mx, Rp = Math.min(30, sc), xK = cx + v.rK * sc, xL = cx + v.rL * sc;
+      s.add(f.gezegen(cx, cy, Rp, "", {}), f.dashed(cx, cy, 316, cy), f.uydu(xK, cy, "K", { yon: -1 }), f.uydu(xL, cy, "L", { yon: -1 }),
+        f.uzaklik(cx, cy, xK, cy, f.$("rK") + "R", 48), f.uzaklik(cx, cy, xL, cy, f.$("rL") + "R", 92));
+      return s;
+    }
+    const cx = 170, cy = 120, sc = 84 / mx, Rp = Math.max(4, sc), c = Math.SQRT1_2;
+    s.add(f.yorunge(cx, cy, v.rK * sc), f.yorunge(cx, cy, v.rL * sc), f.gezegen(cx, cy, Rp, "", {}),
+      f.uydu(cx + v.rK * sc * c, cy - v.rK * sc * c, "K", { ac: -45 }), f.uydu(cx - v.rL * sc * c, cy + v.rL * sc * c, "L", { ac: -45, yon: 1 }),
+      f.text(cx, 216, "r(K) = " + f.$("rK") + "R,   r(L) = " + f.$("rL") + "R", { cls: "mut", halo: true }));
+    if (mode === "ok") s.add(f.arrow(cx + v.rK * sc * c - 10, cy - v.rK * sc * c + 10, cx + v.rK * sc * c - 26, cy - v.rK * sc * c + 26, "acc", 7), f.arrow(cx - v.rL * sc * c + 10, cy + v.rL * sc * c - 10, cx - v.rL * sc * c + 26, cy + v.rL * sc * c - 26, "acc", 7));
     return s;
   };
   add({
@@ -222,26 +265,33 @@
     ),
     scenarios: [
       {},
-      { // 2: Mars çevresinde yörünge aracı + küp uydu
-        figure: ikiFig({ tr: "Mars çevresinde iki uydu", en: "Two satellites around Mars", de: "Zwei Satelliten um den Mars" }, { tr: "Mars", en: "Mars", de: "Mars" }),
+      { // 2: Mars çevresinde yörünge aracı + küp uydu (üstten görünüş)
+        figure: ikiFig2({ tr: "Mars çevresinde (üstten, ölçekli)", en: "Around Mars (top view, to scale)", de: "Um den Mars (Draufsicht, maßstäblich)" }, "ust"),
         vars: ikiVars([1500, 2000, 2400, 3000], [20, 30, 40, 60]),
         text: T("Mars'ın çevresinde, kütlesi {mK} kg olan K yörünge aracı yarıçapı {rK}·R'lik, kütlesi {mL} kg olan L uydusu ise yarıçapı {rL}·R'lik dairesel yörüngelerde dolanıyor (R: Mars'ın yarıçapı). Uydulara yalnız Mars'ın çekim kuvveti etki ettiğine göre,",
           "Around Mars, orbiter K of mass {mK} kg moves on a circular orbit of radius {rK}·R and satellite L of mass {mL} kg on a circular orbit of radius {rL}·R (R: radius of Mars). Only Mars's gravity acts on them. Therefore,",
           "Um den Mars bewegt sich der Orbiter K (Masse {mK} kg) auf einer Kreisbahn mit dem Radius {rK}·R und der Satellit L (Masse {mL} kg) auf einer Kreisbahn mit dem Radius {rL}·R (R: Radius des Mars). Auf beide wirkt nur die Gravitation des Mars. Damit gilt:"),
       },
-      { // 3: Dünya çevresinde uzay istasyonu + kargo kapsülü
-        figure: ikiFig({ tr: "Dünya çevresinde istasyon ve kapsül", en: "Station and capsule around Earth", de: "Station und Kapsel um die Erde" }, { tr: "Dünya", en: "Earth", de: "Erde" }),
+      { // 3: uzay istasyonu + kapsül: yan görünüş, aynı doğru üzerinde
+        figure: ikiFig2({ tr: "Yan görünüş (ölçekli)", en: "Side view (to scale)", de: "Seitenansicht (maßstäblich)" }, "yan"),
         vars: ikiVars([120000, 200000, 420000], [6000, 8000, 12000]),
-        text: T("Dünya çevresinde K ve L adlı iki cisim dairesel yörüngelerde dolanıyor: K'nin kütlesi {mK} kg, yörünge yarıçapı {rK}·R; L'nin kütlesi {mL} kg, yörünge yarıçapı {rL}·R'dir (R: Dünya'nın yarıçapı). Cisimlerden biri uzay istasyonu, öbürü ona yaklaşmakta olan kargo kapsülüdür. Yalnız Dünya'nın çekim kuvveti etki ettiğine göre,",
-          "Two objects, K and L, orbit the Earth on circular orbits: K has a mass of {mK} kg and an orbital radius of {rK}·R; L has a mass of {mL} kg and an orbital radius of {rL}·R (R: radius of the Earth). One is a space station, the other a cargo capsule approaching it. Only the Earth's gravity acts on them. Therefore,",
-          "Zwei Körper, K und L, umkreisen die Erde auf Kreisbahnen: K hat die Masse {mK} kg und den Bahnradius {rK}·R, L hat die Masse {mL} kg und den Bahnradius {rL}·R (R: Erdradius). Einer ist eine Raumstation, der andere eine sich nähernde Frachtkapsel. Es wirkt nur die Gravitation der Erde. Damit gilt:"),
+        text: T("Dünya'nın merkezinden geçen aynı doğru üzerinde, merkeze {rK}·R ve {rL}·R uzaklıkta iki cisim, K ve L, dairesel yörüngelerde dolanıyor (R: Dünya'nın yarıçapı). K'nin kütlesi {mK} kg, L'nin kütlesi {mL} kg'dır; biri uzay istasyonu, öbürü ona yaklaşan bir kargo kapsülüdür. Yalnız Dünya'nın çekim kuvveti etki ettiğine göre,",
+          "Two objects, K and L, lie on the same straight line through the Earth's centre, at distances {rK}·R and {rL}·R from it, and move on circular orbits (R: radius of the Earth). K has a mass of {mK} kg and L a mass of {mL} kg; one is a space station, the other a cargo capsule approaching it. Only the Earth's gravity acts on them. Therefore,",
+          "Zwei Körper, K und L, liegen auf derselben Geraden durch den Erdmittelpunkt in den Abständen {rK}·R und {rL}·R und bewegen sich auf Kreisbahnen (R: Erdradius). K hat die Masse {mK} kg, L die Masse {mL} kg; einer ist eine Raumstation, der andere eine sich nähernde Frachtkapsel. Es wirkt nur die Gravitation der Erde. Damit gilt:"),
       },
-      { // 4: Satürn çevresinde sonda + iniş modülü
-        figure: ikiFig({ tr: "Satürn çevresinde iki cisim", en: "Two bodies around Saturn", de: "Zwei Körper um den Saturn" }, { tr: "Satürn", en: "Saturn", de: "Saturn" }),
+      { // 4: Satürn: sonda + iniş modülü, çekim kuvveti yönleri gösterilir
+        figure: ikiFig2({ tr: "Satürn çevresinde (üstten, ölçekli)", en: "Around Saturn (top view, to scale)", de: "Um den Saturn (Draufsicht, maßstäblich)" }, "ok"),
         vars: ikiVars([2500, 3000, 4000, 5000], [300, 320, 350, 400]),
-        text: T("Satürn'ün çevresinde kütlesi {mK} kg olan K ve kütlesi {mL} kg olan L cisimleri dairesel yörüngelerde dolanıyor; yörünge yarıçapları sırasıyla {rK}·R ve {rL}·R'dir (R: Satürn'ün yarıçapı). Biri ana sonda, öbürü ondan ayrılmış küçük bir iniş modülüdür. Yalnız Satürn'ün çekim kuvveti etki ettiğine göre,",
-          "Around Saturn, bodies K (mass {mK} kg) and L (mass {mL} kg) move on circular orbits of radii {rK}·R and {rL}·R respectively (R: radius of Saturn). One is the main probe, the other a small landing module released from it. Only Saturn's gravity acts on them. Therefore,",
-          "Um den Saturn bewegen sich die Körper K (Masse {mK} kg) und L (Masse {mL} kg) auf Kreisbahnen mit den Radien {rK}·R bzw. {rL}·R (R: Saturnradius). Einer ist die Hauptsonde, der andere ein kleines, von ihr abgetrenntes Landemodul. Es wirkt nur die Gravitation des Saturn. Damit gilt:"),
+        text: T("Satürn'ün çevresinde kütlesi {mK} kg olan K ve kütlesi {mL} kg olan L cisimleri dairesel yörüngelerde dolanıyor; yörünge yarıçapları sırasıyla {rK}·R ve {rL}·R'dir (R: Satürn'ün yarıçapı). Biri ana sonda, öbürü ondan ayrılmış küçük bir iniş modülüdür. Şekilde cisimlere etki eden çekim kuvvetlerinin yönü gösterilmiştir (uzunlukları kuvvetin büyüklüğünü göstermez). Buna göre,",
+          "Around Saturn, bodies K (mass {mK} kg) and L (mass {mL} kg) move on circular orbits of radii {rK}·R and {rL}·R respectively (R: radius of Saturn). One is the main probe, the other a small landing module released from it. The figure shows the direction of the gravitational forces on the bodies (the arrow lengths do not indicate the magnitude). Therefore,",
+          "Um den Saturn bewegen sich die Körper K (Masse {mK} kg) und L (Masse {mL} kg) auf Kreisbahnen mit den Radien {rK}·R bzw. {rL}·R (R: Saturnradius). Einer ist die Hauptsonde, der andere ein kleines, von ihr abgetrenntes Landemodul. Die Zeichnung zeigt die Richtung der Gravitationskräfte auf die Körper (die Pfeillängen geben nicht den Betrag an). Damit gilt:"),
+      },
+      { // 5: Venüs çevresinde radar uydusu + küçük sonda, yan görünüş
+        figure: ikiFig2({ tr: "Venüs çevresinde (yan, ölçekli)", en: "Around Venus (side view, to scale)", de: "Um die Venus (Seitenansicht, maßstäblich)" }, "yan"),
+        vars: ikiVars([1000, 1200, 1500], [50, 60, 80]),
+        text: T("Venüs'ün merkezinden geçen aynı doğrultuda, merkeze {rK}·R ve {rL}·R uzaklıkta K ve L adlı iki araç dairesel yörüngelerde dolanıyor (R: Venüs'ün yarıçapı). K'nin kütlesi {mK} kg, L'nin kütlesi {mL} kg'dır; biri radar uydusu, öbürü küçük bir atmosfer sondasıdır. Araçlara yalnız Venüs'ün çekim kuvveti etki ettiğine göre,",
+          "Two craft, K and L, move on circular orbits along the same line through Venus's centre, at distances {rK}·R and {rL}·R from it (R: radius of Venus). K has a mass of {mK} kg and L a mass of {mL} kg; one is a radar satellite, the other a small atmospheric probe. Only Venus's gravity acts on them. Therefore,",
+          "Zwei Raumfahrzeuge, K und L, bewegen sich auf Kreisbahnen entlang derselben Geraden durch den Venusmittelpunkt in den Abständen {rK}·R und {rL}·R (R: Venusradius). K hat die Masse {mK} kg, L die Masse {mL} kg; eines ist ein Radarsatellit, das andere eine kleine Atmosphärensonde. Auf sie wirkt nur die Gravitation der Venus. Damit gilt:"),
       },
     ],
   });
@@ -285,21 +335,27 @@
       {},
       { // 2: gezici (rover), ötegezegenler
         figure: ucFig({ tr: "Üç ötegezegen", en: "Three exoplanets", de: "Drei Exoplaneten" }),
-        text: T("Bir gezici (rover) sırasıyla K, L ve M ötegezegenlerinin yüzeyine indiriliyor. K gezegeninin kütlesi Dünya'nın kütlesinin {MK} katı, yarıçapı Dünya'nın yarıçapının {RK} katıdır. L gezegeninde bu oranlar {ML} ve {RL}, M gezegeninde ise {MM} ve {RM} olarak veriliyor. Gezicinin bu gezegenlerin yüzeyindeki ağırlıkları G<sub>K</sub>, G<sub>L</sub> ve G<sub>M</sub> arasındaki ilişki nedir? (Gezegenler küre biçimli ve türdeş, dönmeleri önemsiz)",
-          "A rover is landed in turn on the surfaces of exoplanets K, L and M. Planet K has {MK} times the mass of the Earth and {RK} times its radius. For planet L these ratios are {ML} and {RL}, for planet M they are {MM} and {RM}. How are the rover's weights G<sub>K</sub>, G<sub>L</sub> and G<sub>M</sub> on the surfaces of these planets related? (The planets are uniform spheres; ignore their rotation)",
-          "Ein Rover wird nacheinander auf den Exoplaneten K, L und M abgesetzt. K hat das {MK}-Fache der Erdmasse und das {RK}-Fache des Erdradius. Für L lauten diese Verhältnisse {ML} und {RL}, für M {MM} und {RM}. Wie verhalten sich die Gewichtskräfte G<sub>K</sub>, G<sub>L</sub> und G<sub>M</sub> des Rovers auf diesen Planeten zueinander? (Die Planeten sind homogene Kugeln; Rotation vernachlässigbar)"),
+        text: T("K, L ve M ötegezegenlerinin Dünya'ya göre kütle ve yarıçap oranları şöyledir: K için {MK} ve {RK}, L için {ML} ve {RL}, M için {MM} ve {RM}. Bir gezici (rover) üçünün de yüzeyine indirilecek. Gezicinin bu yüzeylerdeki ağırlıkları G<sub>K</sub>, G<sub>L</sub> ve G<sub>M</sub> arasındaki ilişki nedir? (Gezegenler küre biçimli ve türdeş, dönmeleri önemsiz)",
+          "The mass and radius ratios of exoplanets K, L and M relative to the Earth are: {MK} and {RK} for K, {ML} and {RL} for L, {MM} and {RM} for M. A rover is to be landed on all three. How are the rover's weights G<sub>K</sub>, G<sub>L</sub> and G<sub>M</sub> on these surfaces related? (The planets are uniform spheres; ignore their rotation)",
+          "Die Massen- und Radienverhältnisse der Exoplaneten K, L und M relativ zur Erde sind: {MK} und {RK} für K, {ML} und {RL} für L, {MM} und {RM} für M. Ein Rover soll auf allen dreien aufsetzen. Wie verhalten sich die Gewichtskräfte G<sub>K</sub>, G<sub>L</sub> und G<sub>M</sub> des Rovers auf diesen Oberflächen zueinander? (Die Planeten sind homogene Kugeln; Rotation vernachlässigbar)"),
       },
       { // 3: astronot
         figure: ucFig({ tr: "Üç gezegen", en: "Three planets", de: "Drei Planeten" }),
-        text: T("Bir astronot, uzay giysisiyle birlikte sırasıyla K, L ve M gezegenlerinin yüzeyinde duruyor. K gezegeninin kütlesi Dünya'nın kütlesinin {MK} katı, yarıçapı Dünya'nın yarıçapının {RK} katıdır. L gezegeninde bu oranlar {ML} ve {RL}, M gezegeninde ise {MM} ve {RM} olarak veriliyor. Astronotun bu gezegenlerin yüzeyindeki ağırlıkları G<sub>K</sub>, G<sub>L</sub> ve G<sub>M</sub> arasındaki ilişki nedir? (Gezegenler küre biçimli ve türdeş, dönmeleri önemsiz)",
-          "An astronaut in a spacesuit stands in turn on the surfaces of planets K, L and M. Planet K has {MK} times the mass of the Earth and {RK} times its radius. For planet L these ratios are {ML} and {RL}, for planet M they are {MM} and {RM}. How are the astronaut's weights G<sub>K</sub>, G<sub>L</sub> and G<sub>M</sub> on the surfaces of these planets related? (The planets are uniform spheres; ignore their rotation)",
-          "Eine Astronautin im Raumanzug steht nacheinander auf der Oberfläche der Planeten K, L und M. K hat das {MK}-Fache der Erdmasse und das {RK}-Fache des Erdradius. Für L lauten diese Verhältnisse {ML} und {RL}, für M {MM} und {RM}. Wie verhalten sich die Gewichtskräfte G<sub>K</sub>, G<sub>L</sub> und G<sub>M</sub> der Astronautin auf diesen Planeten zueinander? (Die Planeten sind homogene Kugeln; Rotation vernachlässigbar)"),
+        text: T("Uzay giysili bir astronot uzun bir görevde önce K gezegenine (kütle {MK} kat, yarıçap {RK} kat), sonra L gezegenine ({ML} kat ve {RL} kat), en son M gezegenine ({MM} kat ve {RM} kat) iniyor; tüm oranlar Dünya'ya göredir. Astronotun her gezegenin yüzeyindeki ağırlıkları G<sub>K</sub>, G<sub>L</sub> ve G<sub>M</sub> için hangi ilişki doğrudur? (Gezegenler küre biçimli ve türdeş, dönmeleri önemsiz)",
+          "On a long mission an astronaut in a spacesuit lands first on planet K (mass {MK} times, radius {RK} times), then on planet L ({ML} times and {RL} times), and finally on planet M ({MM} times and {RM} times); all ratios are relative to the Earth. Which relation holds for the astronaut's weights G<sub>K</sub>, G<sub>L</sub> and G<sub>M</sub> on the surfaces of the planets? (The planets are uniform spheres; ignore their rotation)",
+          "Bei einer langen Mission landet eine Astronautin im Raumanzug zuerst auf dem Planeten K (Masse {MK}-fach, Radius {RK}-fach), dann auf L ({ML}-fach und {RL}-fach) und zuletzt auf M ({MM}-fach und {RM}-fach); alle Verhältnisse beziehen sich auf die Erde. Welche Beziehung gilt für die Gewichtskräfte G<sub>K</sub>, G<sub>L</sub> und G<sub>M</sub> der Astronautin auf den Oberflächen der Planeten? (Die Planeten sind homogene Kugeln; Rotation vernachlässigbar)"),
       },
       { // 4: iniş modülü
         figure: ucFig({ tr: "Üç hedef gök cismi", en: "Three target bodies", de: "Drei Zielkörper" }),
-        text: T("Bir uzay sondasının iniş modülü, üç ayrı görevde sırasıyla K, L ve M gök cisimlerinin yüzeyine indirilecek. K cisminin kütlesi Dünya'nın kütlesinin {MK} katı, yarıçapı Dünya'nın yarıçapının {RK} katıdır. L cisminde bu oranlar {ML} ve {RL}, M cisminde ise {MM} ve {RM} olarak veriliyor. Modülün bu cisimlerin yüzeyindeki ağırlıkları G<sub>K</sub>, G<sub>L</sub> ve G<sub>M</sub> arasındaki ilişki nedir? (Cisimler küre biçimli ve türdeş, dönmeleri önemsiz)",
-          "A probe's landing module is to be set down on bodies K, L and M in three separate missions. Body K has {MK} times the mass of the Earth and {RK} times its radius. For body L these ratios are {ML} and {RL}, for body M they are {MM} and {RM}. How are the module's weights G<sub>K</sub>, G<sub>L</sub> and G<sub>M</sub> on the surfaces of these bodies related? (The bodies are uniform spheres; ignore their rotation)",
-          "Das Landemodul einer Raumsonde soll in drei getrennten Missionen auf den Himmelskörpern K, L und M aufsetzen. K hat das {MK}-Fache der Erdmasse und das {RK}-Fache des Erdradius. Für L lauten diese Verhältnisse {ML} und {RL}, für M {MM} und {RM}. Wie verhalten sich die Gewichtskräfte G<sub>K</sub>, G<sub>L</sub> und G<sub>M</sub> des Moduls auf diesen Körpern zueinander? (Die Körper sind homogene Kugeln; Rotation vernachlässigbar)"),
+        text: T("Bir uzay sondasının iniş modülü için üç aday gök cismi değerlendiriliyor. Dünya'ya göre K cisminin kütlesi {MK}, yarıçapı {RK} katıdır; L cisminde bu değerler {ML} ve {RL}, M cisminde {MM} ve {RM} olarak verilmiştir. Modülün bu üç cismin yüzeyindeki ağırlıkları G<sub>K</sub>, G<sub>L</sub> ve G<sub>M</sub> arasındaki ilişki nedir? (Cisimler küre biçimli ve türdeş, dönmeleri önemsiz)",
+          "Three candidate bodies are being considered for a probe's landing module. Relative to the Earth, body K has a mass of {MK} and a radius of {RK}; for body L these values are {ML} and {RL}, for body M {MM} and {RM}. Comparing the module's surface weights G<sub>K</sub>, G<sub>L</sub> and G<sub>M</sub> on the three bodies, how are they related? (The bodies are uniform spheres; ignore their rotation)",
+          "Für das Landemodul einer Raumsonde werden drei Zielkörper geprüft. Relativ zur Erde hat K die Masse {MK} und den Radius {RK}; für L sind es {ML} und {RL}, für M {MM} und {RM}. Wie verhalten sich die Gewichtskräfte G<sub>K</sub>, G<sub>L</sub> und G<sub>M</sub> des Moduls auf den drei Körpern zueinander? (Die Körper sind homogene Kugeln; Rotation vernachlässigbar)"),
+      },
+      { // 5: kaya örneği toplayıcı
+        figure: ucFig({ tr: "Üç küçük dünya", en: "Three small worlds", de: "Drei kleine Welten" }),
+        text: T("Kütle ve yarıçapları Dünya'nınkinin katları olarak verilen üç gök cismi var: K ({MK} ve {RK}), L ({ML} ve {RL}), M ({MM} ve {RM}). Her birinin yüzeyinde aynı kaya örneği toplayıcı tartılacak. Toplayıcının ağırlıkları G<sub>K</sub>, G<sub>L</sub> ve G<sub>M</sub> arasında nasıl bir ilişki vardır? (Cisimler küre biçimli ve türdeş, dönmeleri önemsiz)",
+          "Three celestial bodies have masses and radii given as multiples of the Earth's: K ({MK} and {RK}), L ({ML} and {RL}), M ({MM} and {RM}). The same rock-sampling device will be weighed on the surface of each. How are the device's weights G<sub>K</sub>, G<sub>L</sub> and G<sub>M</sub> related? (The bodies are uniform spheres; ignore their rotation)",
+          "Drei Himmelskörper haben Massen und Radien als Vielfache derer der Erde: K ({MK} und {RK}), L ({ML} und {RL}), M ({MM} und {RM}). Dasselbe Probenentnahmegerät wird auf der Oberfläche jedes Körpers gewogen. Wie verhalten sich seine Gewichtskräfte G<sub>K</sub>, G<sub>L</sub> und G<sub>M</sub> zueinander? (Die Körper sind homogene Kugeln; Rotation vernachlässigbar)"),
       },
     ],
   });
@@ -405,7 +461,7 @@
       { // 2: Mars benzeri gezegen
         vars: yzVars([3.6, 4, 3.6, 4], [3400, 3400, 3600, 3600]),
         where: [exact("gr", 3)],
-        text: T("Yarıçapı {R} km olan Mars benzeri bir gezegenin yüzeyinde çekim ivmesi g<sub>0</sub> = {g0} m/s²'dir. Bir yörünge aracı, gezegenin yüzeyinden {h} km yükseklikte dairesel bir yörüngede dolanıyor. Araca yalnız gezegenin çekim kuvveti etki ediyor; gezegenin atmosferi ve dönmesi önemsizdir. Buna göre aşağıdaki soruları cevaplayınız. (π = 3 alınız.)",
+        text: T("Mars benzeri bir gezegenin yarıçapı {R} km, yüzeyindeki çekim ivmesi g<sub>0</sub> = {g0} m/s²'dir. Gezegenin çevresindeki bir yörünge aracı, yüzeyden {h} km yükseklikteki dairesel yörüngesinde dolanıyor. Araca yalnız gezegenin çekim kuvveti etki ediyor; gezegenin atmosferi ve dönmesi önemsizdir. Buna göre aşağıdaki soruları cevaplayınız. (π = 3 alınız.)",
           "On the surface of a Mars-like planet of radius {R} km the gravitational acceleration is g<sub>0</sub> = {g0} m/s². An orbiter moves in a circular orbit {h} km above the surface. Only the planet's gravity acts on the orbiter; ignore the planet's atmosphere and rotation. Answer the following questions. (Take π = 3.)",
           "Auf der Oberfläche eines marsähnlichen Planeten mit dem Radius {R} km beträgt die Fallbeschleunigung g<sub>0</sub> = {g0} m/s². Ein Orbiter umkreist den Planeten auf einer Kreisbahn {h} km über der Oberfläche. Auf ihn wirkt nur die Gravitation des Planeten; Atmosphäre und Rotation sind vernachlässigbar. Beantworte die folgenden Fragen. (Rechne mit π = 3.)"),
       },
@@ -422,6 +478,13 @@
         text: T("Jüpiter benzeri bir gaz devinin bulut tepelerindeki çekim ivmesi g<sub>0</sub> = {g0} m/s², bulut tepelerine kadar yarıçapı ise {R} km'dir. Bir sonda, bulut tepelerinden {h} km yükseklikte dairesel bir yörüngede dolanıyor. Sondaya yalnız gezegenin çekim kuvveti etki ediyor; ince üst atmosfer ve dönme önemsizdir. Buna göre aşağıdaki soruları cevaplayınız. (π = 3 alınız.)",
           "At the cloud tops of a Jupiter-like gas giant the gravitational acceleration is g<sub>0</sub> = {g0} m/s², and the radius up to the cloud tops is {R} km. A probe moves in a circular orbit {h} km above the cloud tops. Only the planet's gravity acts on the probe; ignore the thin upper atmosphere and the rotation. Answer the following questions. (Take π = 3.)",
           "An den Wolkenobergrenzen eines jupiterähnlichen Gasriesen beträgt die Fallbeschleunigung g<sub>0</sub> = {g0} m/s², der Radius bis zu den Wolkenobergrenzen {R} km. Eine Sonde umkreist den Planeten auf einer Kreisbahn {h} km über den Wolkenobergrenzen. Auf sie wirkt nur die Gravitation des Planeten; die dünne obere Atmosphäre und die Rotation sind vernachlässigbar. Beantworte die folgenden Fragen. (Rechne mit π = 3.)"),
+      },
+      { // 5: Venüs benzeri gezegen
+        vars: yzVars([9, 8, 9, 8], [6000, 6000, 6400, 6400]),
+        where: [exact("gr", 3)],
+        text: T("Venüs benzeri sıcak bir gezegenin yüzeyindeki çekim ivmesi g<sub>0</sub> = {g0} m/s², yarıçapı {R} km'dir. Gezegeni inceleyen bir radar uydusu yüzeyden {h} km yükseklikteki dairesel yörüngesinde dolanıyor. Uyduya yalnız çekim kuvveti etki ediyor; yoğun atmosfer uydunun yüksekliğinde ihmal edilir, dönme önemsizdir. Buna göre aşağıdaki soruları cevaplayınız. (π = 3 alınız.)",
+          "The gravitational acceleration at the surface of a hot, Venus-like planet is g<sub>0</sub> = {g0} m/s² and its radius is {R} km. A radar satellite studying the planet moves in a circular orbit {h} km above the surface. Only gravity acts on the satellite; the dense atmosphere is negligible at the satellite's height and rotation is negligible. Answer the following questions. (Take π = 3.)",
+          "Die Fallbeschleunigung an der Oberfläche eines heißen, venusähnlichen Planeten beträgt g<sub>0</sub> = {g0} m/s², sein Radius {R} km. Ein Radarsatellit zur Erforschung des Planeten umkreist ihn auf einer Kreisbahn {h} km über der Oberfläche. Auf den Satelliten wirkt nur die Gravitation; die dichte Atmosphäre ist in seiner Höhe vernachlässigbar, ebenso die Rotation. Beantworte die folgenden Fragen. (Rechne mit π = 3.)"),
       },
     ],
   });

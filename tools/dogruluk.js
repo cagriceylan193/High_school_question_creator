@@ -529,8 +529,8 @@ const SOLVERS = {
   "fiz10-is-fx-grafik": (s) => s.F0 * s.x1 + 0.5 * s.F0 * (s.x2 - s.x1),
   "fiz10-enerji-surtunme-isi": (s) => s.m * G * s.h - 0.5 * s.m * s.v * s.v,
   // --- 11–12 ve TYT/AYT ek konular ---
-  "fiz12-gezegen-g": (s) => (G * s.k) / (s.n * s.n),
-  "fiz12-kepler": (s) => (s.kurgu === 4 ? Math.sqrt(s.TK * s.TK * s.n ** 3) : Math.sqrt(s.k ** 3)),
+  "fiz12-gezegen-g": (s) => (s.kurgu === 5 ? (s.m * G * s.k) / (s.n * s.n) : (G * s.k) / (s.n * s.n)),
+  "fiz12-kepler": (s) => (s.kurgu === 4 ? Math.sqrt(s.TK * s.TK * s.n ** 3) : s.kurgu === 5 ? Math.cbrt(s.T * s.T) : Math.sqrt(s.k ** 3)),
   "fiz12-young": (s) => ((s.lam * 1e-9 * s.L) / (s.d * 1e-3)) * 1000,
   "fiz12-yari-omur": (s) => s.N0 * 0.5 ** (s.t / s.T),
   "fiz12-bohr": (s) => -13.6 / s.n2 ** 2 - -13.6 / s.n1 ** 2,
@@ -755,9 +755,14 @@ const SOLVERS = {
   },
   "fiz-kaldirma-yargi": { statements: (s) => [s.dK < s.dS, s.dL === s.dS, s.dM <= s.dS] },
   // --- ek şablonlar 2 (fizik-ek2.js): kütle çekimi, atom, momentum ---
-  "fiz12-kutle-cekim-yukseklik": (s) => { const R = 1, d = R + s.k * R; return s.Gw * (R / d) ** 2; },
-  "fiz12-kutle-cekim-gezegen-ozkutle": (s) => { const M = s.dd * s.n ** 3; return (G * M) / s.n ** 2; },
-  "fiz12-uydu-hiz-oran": (s) => { const GM = s.vK * s.vK * 1; return Math.sqrt(GM / s.n); },
+  "fiz12-kutle-cekim-yukseklik": (s) => {
+    if (s.kurgu === 3) { let lo = 0, hi = 100; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (s.Gw / (1 + m) ** 2 > s.F) lo = m; else hi = m; } return Math.round((lo + hi) / 2 * 1e6) / 1e6; }
+    if (s.kurgu === 4) return s.F1 * ((1 + s.k1) / (1 + s.k2)) ** 2;
+    if (s.kurgu === 5) return s.g0 / (1 + s.k) ** 2;
+    const R = 1, d = R + s.k * R; return s.Gw * (R / d) ** 2;
+  },
+  "fiz12-kutle-cekim-gezegen-ozkutle": (s) => { const M = s.dd * s.n ** 3; const g = (G * M) / s.n ** 2; return s.kurgu === 5 ? (s.W0 * g) / G : g; },
+  "fiz12-uydu-hiz-oran": (s) => { if (s.kurgu === 5) { const GMp = s.g0 * (s.R * 1000) ** 2; return Math.sqrt(GMp / (s.n * s.R * 1000)) / 1000; } const GM = s.vK * s.vK * 1; return Math.sqrt(GM / s.n); },
   "fiz12-kepler-yargi": {
     statements: (s) => {
       const rK = 1, rL = 3, vK = 1 / rK, vL = 1 / rL; // açısal momentum korunumu: v ∝ 1/r (uç noktalarda)
@@ -1933,6 +1938,7 @@ const SOLVERS = {
     // Dünya: g = 10 m/s², R = 6,4·10⁶ m → M = g·R²/G ; X: a·M, b·R. Taşı küçük adımlarla uçur.
     const Gc = 6.674e-11, Re = 6.4e6, Me = (G * Re * Re) / Gc;
     const g = (Gc * s.a * Me) / (s.b * Re) ** 2;
+    if (s.kurgu === 5) { let y = s.hh, v = 0, t = 0; const dt = 1e-5; while (y > 0) { v += g * dt; y -= v * dt; t += dt; } return Math.round(t * 100) / 100; }
     let y = 0, v = s.v0, t = 0, ym = 0; const dt = 1e-5;
     do { v -= g * dt; y += v * dt; t += dt; if (y > ym) ym = y; } while (y > 0);
     return s.kurgu === 4 ? Math.round(ym * 100) / 100 : Math.round(t * 100) / 100;

@@ -21,6 +21,15 @@
       f.uydu(sx, sy, f.t(ad), { yon: -1 }), f.arrow(sx - 18, sy, sx - 78, sy, "acc", 8), f.text(sx - 48, sy + 12, "F", { cls: "b", halo: true }));
     return s;
   };
+  const yukFig2 = (v, f) => {
+    const s = f.svg(340, 230), cx = 170, cy = 118, mk = Math.max(v.k1, v.k2), sc = 85 / (1 + mk), c = Math.SQRT1_2;
+    s.add(f.yorunge(cx, cy, (1 + v.k1) * sc), f.yorunge(cx, cy, (1 + v.k2) * sc), f.gezegen(cx, cy, sc, "", {}),
+      f.uydu(cx + (1 + v.k1) * sc * c, cy - (1 + v.k1) * sc * c, "", { ac: -45 }), f.text(cx + (1 + v.k1) * sc * c + 4, cy - (1 + v.k1) * sc * c - 15, "1", { cls: "b", halo: true }),
+      f.uydu(cx - (1 + v.k2) * sc * c, cy + (1 + v.k2) * sc * c, "", { ac: -45 }), f.text(cx - (1 + v.k2) * sc * c - 4, cy + (1 + v.k2) * sc * c + 15, "2", { cls: "b", halo: true }),
+      f.text(cx, 14, f.t({ tr: "Aynı uydunun iki yörüngesi (ölçekli)", en: "Two orbits of the same satellite (to scale)", de: "Zwei Bahnen desselben Satelliten (maßstäblich)" }), { cls: "mut", halo: true }),
+      f.text(cx, 216, "h₁ = " + f.$("k1") + "R,   h₂ = " + f.$("k2") + "R", { cls: "mut", halo: true }));
+    return s;
+  };
   add({
     id: "fiz12-kutle-cekim-yukseklik", topic: "kutlecekim", grade: 12, level: 2,
     vars: { Gw: { values: [720, 1440, 2160, 2880] }, k: { values: [0.5, 1, 2, 3] }, F: "Gw / ((1 + k) ^ 2)" },
@@ -33,27 +42,50 @@
     ),
     scenarios: [
       {},
-      { // 2: GPS uydusu
+      { // 2: GPS uydusu (≈3,2R)
         figure: yukFig({ tr: "GPS uydusu", en: "GPS satellite", de: "GPS-Satellit" }),
-        vars: { Gw: { values: [16000, 17600, 20000, 24000] }, k: { values: [3] }, F: "Gw / ((1 + k) ^ 2)" },
+        vars: { Gw: { values: [17640, 21168, 24696] }, k: { values: [3.2] }, F: "Gw / ((1 + k) ^ 2)" },
         text: T("Yer yüzeyinde ağırlığı {Gw} N olan bir GPS uydusu, yüzeyden Dünya yarıçapının {k} katı kadar yükseklikteki dairesel bir yörüngede dolanıyor. Uyduya bu yörüngede etki eden kütle çekim kuvveti kaç N'dir?",
           "A GPS satellite weighs {Gw} N on the Earth's surface. It orbits in a circle at a height of {k} times the Earth's radius above the surface. What is the gravitational force on the satellite in this orbit, in N?",
           "Ein GPS-Satellit hat an der Erdoberfläche die Gewichtskraft {Gw} N. Er umkreist die Erde in einer Höhe von {k} Erdradien über der Oberfläche. Wie groß ist die Gravitationskraft auf den Satelliten auf dieser Bahn in N?"),
       },
-      { // 3: yayın uydusu (jeostasyoner)
-        figure: yukFig({ tr: "yayın uydusu", en: "broadcast satellite", de: "Rundfunksatellit" }),
-        vars: { Gw: { values: [36000, 43200, 54000] }, k: { values: [5] }, F: "Gw / ((1 + k) ^ 2)" },
-        text: T("Yer yüzeyinde ağırlığı {Gw} N olan bir yayın uydusu, yüzeyden Dünya yarıçapının {k} katı kadar yüksekteki jeostasyoner yörüngeye yerleştiriliyor. Bu yörüngede uyduya etki eden kütle çekim kuvveti kaç N'dir?",
-          "A broadcast satellite weighs {Gw} N on the Earth's surface. It is placed in a geostationary orbit at a height of {k} times the Earth's radius above the surface. What is the gravitational force on the satellite in this orbit, in N?",
-          "Ein Rundfunksatellit hat an der Erdoberfläche die Gewichtskraft {Gw} N. Er wird auf eine geostationäre Bahn in {k} Erdradien Höhe über der Oberfläche gebracht. Wie groß ist die Gravitationskraft auf den Satelliten auf dieser Bahn in N?"),
+      { // 3: ters soru: çekim kuvveti 1/n'e inince yükseklik
+        figure: yukFig({ tr: "uzay aracı", en: "spacecraft", de: "Raumfahrzeug" }),
+        vars: { Gw: { values: [3600, 7200, 10800] }, n: { values: [4, 9, 16, 25] }, F: "Gw / n", k: "sqrt(n) - 1" },
+        answer: "k", unit: { tr: "R", en: "R", de: "R" }, decimals: 0,
+        distractors: ["n", "n - 1", "sqrt(n)", "(n - 1) / 2"],
+        text: T("Yer yüzeyinde ağırlığı {Gw} N olan bir uzay aracı Dünya'dan uzaklaştırılıyor. Dünya'nın araca uyguladığı çekim kuvveti {F} N'a düştüğünde araç, yüzeyden Dünya yarıçapının (R) kaç katı yüksekliktedir? (Cevabı R cinsinden, kaç R olarak veriniz.)",
+          "A spacecraft that weighs {Gw} N on the Earth's surface is moving away from the Earth. When the Earth's gravitational force on it has dropped to {F} N, at what height above the surface is it, in units of the Earth's radius R? (Give the answer as a multiple of R.)",
+          "Ein Raumfahrzeug mit der Gewichtskraft {Gw} N an der Erdoberfläche entfernt sich von der Erde. Wenn die Gravitationskraft der Erde auf es auf {F} N gesunken ist, in welcher Höhe über der Oberfläche befindet es sich, in Vielfachen des Erdradius R? (Gib das Ergebnis als Vielfaches von R an.)"),
+        steps: { tr: ["Çekim kuvveti merkeze olan uzaklığın karesiyle ters orantılı: F = G<sub>w</sub>·(R / r)².", "{F} = {Gw}·(R / r)² → (r / R)² = {Gw} / {F} = {n} → r = {=sqrt(n)}·R.", "Yükseklik h = r − R = {k}·R. (r'yi yükseklik sanmak yanlış: {=sqrt(n)}R merkezden uzaklıktır.)"],
+          en: ["Gravity is inversely proportional to the square of the distance from the centre: F = G<sub>w</sub>·(R / r)².", "{F} = {Gw}·(R / r)² → (r / R)² = {Gw} / {F} = {n} → r = {=sqrt(n)}·R.", "Height h = r − R = {k}·R. (Taking r as the height is wrong: {=sqrt(n)}R is the distance from the centre.)"],
+          de: ["Die Gravitation ist umgekehrt proportional zum Quadrat des Abstands vom Mittelpunkt: F = G<sub>w</sub>·(R / r)².", "{F} = {Gw}·(R / r)² → (r / R)² = {Gw} / {F} = {n} → r = {=sqrt(n)}·R.", "Höhe h = r − R = {k}·R. (r als Höhe zu nehmen ist falsch: {=sqrt(n)}R ist der Abstand vom Mittelpunkt.)"] },
       },
-      { // 4: Ay uzaklığında sonda
-        figure: yukFig({ tr: "sonda", en: "probe", de: "Sonde" }),
-        vars: { Gw: { values: [900, 1800, 3600, 7200] }, k: { values: [59] }, F: "Gw / ((1 + k) ^ 2)" },
-        decimals: 2,
-        text: T("Yer yüzeyinde ağırlığı {Gw} N olan bir uzay sondası, Ay'ın yörüngesi hizasına, yani yüzeyden Dünya yarıçapının {k} katı kadar yüksekteki bir noktaya götürülüyor. Sondaya bu noktada etki eden Dünya'nın kütle çekim kuvveti kaç N'dir? (Diğer gök cisimlerinin etkisini ihmal ediniz.)",
-          "A space probe weighs {Gw} N on the Earth's surface. It is taken out to the distance of the Moon's orbit, a point at a height of {k} times the Earth's radius above the surface. What is the Earth's gravitational force on the probe at this point, in N? (Ignore the effects of other bodies.)",
-          "Eine Raumsonde hat an der Erdoberfläche die Gewichtskraft {Gw} N. Sie wird auf die Entfernung der Mondbahn gebracht, also in eine Höhe von {k} Erdradien über der Oberfläche. Wie groß ist die Gravitationskraft der Erde auf die Sonde an diesem Punkt in N? (Der Einfluss anderer Himmelskörper wird vernachlässigt.)"),
+      { // 4: aynı uydunun iki yörüngesi
+        figure: yukFig2,
+        vars: { k1: { values: [1, 2, 3] }, k2: { values: [3, 5, 7] }, F1: { values: [1800, 3600, 7200] }, F2: "F1 * ((1 + k1) / (1 + k2)) ^ 2" },
+        where: ["k2 > k1", "abs(F2 * 100 - round(F2 * 100)) < 0.000001"],
+        answer: "F2", unit: "N", decimals: 2,
+        distractors: ["F1 * (1 + k1) / (1 + k2)", "F1 * (k1 / k2) ^ 2", "F1 * k1 / k2", "F1"],
+        text: T("Bir gözlem uydusu, yüzeyden Dünya yarıçapının {k1} katı yükseklikteki dairesel yörüngede dolanırken Dünya'nın ona uyguladığı çekim kuvveti {F1} N'dur. Uydu, itki sistemiyle yüzeyden Dünya yarıçapının {k2} katı yükseklikteki yeni bir dairesel yörüngeye çıkarılıyor. Yeni yörüngede çekim kuvveti kaç N olur?",
+          "While an observation satellite orbits {k1} Earth radii above the surface, the Earth's gravitational force on it is {F1} N. Using its thrusters the satellite is raised to a new circular orbit {k2} Earth radii above the surface. What is the gravitational force on it in the new orbit, in N?",
+          "Solange ein Beobachtungssatellit {k1} Erdradien über der Oberfläche kreist, beträgt die Gravitationskraft der Erde auf ihn {F1} N. Mit seinem Antrieb wird er auf eine neue Kreisbahn in {k2} Erdradien Höhe über der Oberfläche gehoben. Wie groß ist die Gravitationskraft auf ihn auf der neuen Bahn, in N?"),
+        steps: { tr: ["Merkeze uzaklıklar: r₁ = R + {k1}R = {=1+k1}R ve r₂ = R + {k2}R = {=1+k2}R (yükseklik değil, merkezden uzaklık kullanılır).", "F ∝ 1 / r² → F₂ = F₁·(r₁ / r₂)² = {F1} · ({=1+k1} / {=1+k2})².", "F₂ = {F2:2} N."],
+          en: ["Distances from the centre: r₁ = R + {k1}R = {=1+k1}R and r₂ = R + {k2}R = {=1+k2}R (use the distance from the centre, not the height).", "F ∝ 1 / r² → F₂ = F₁·(r₁ / r₂)² = {F1} · ({=1+k1} / {=1+k2})².", "F₂ = {F2:2} N."],
+          de: ["Abstände vom Mittelpunkt: r₁ = R + {k1}R = {=1+k1}R und r₂ = R + {k2}R = {=1+k2}R (Abstand vom Mittelpunkt verwenden, nicht die Höhe).", "F ∝ 1 / r² → F₂ = F₁·(r₁ / r₂)² = {F1} · ({=1+k1} / {=1+k2})².", "F₂ = {F2:2} N."] },
+      },
+      { // 5: yüzey g'sinden yükseklikteki g (başka gezegen)
+        figure: yukFig({ tr: "gözlem aracı", en: "survey craft", de: "Erkundungsfahrzeug" }),
+        vars: { g0: { values: [3.6, 4] }, k: { values: [0.5, 2, 3] }, g: "g0 / ((1 + k) ^ 2)" },
+        where: ["abs(g * 1000 - round(g * 1000)) < 0.000001"],
+        answer: "g", unit: "m/s²", decimals: 3,
+        distractors: ["g0 / (k * k)", "g0 / (1 + k)", "g0", "g0 / (1 + k * k)"],
+        text: T("Mars benzeri bir gezegenin yüzeyindeki çekim ivmesi {g0} m/s²'dir. Gezegenin çevresinde, yüzeyden gezegen yarıçapının {k} katı yükseklikte dolanan bir gözlem aracının bulunduğu yerde çekim ivmesi kaç m/s²'dir?",
+          "The gravitational acceleration at the surface of a Mars-like planet is {g0} m/s². What is the gravitational acceleration at the position of a survey craft orbiting {k} planetary radii above the surface?",
+          "Die Fallbeschleunigung an der Oberfläche eines marsähnlichen Planeten beträgt {g0} m/s². Wie groß ist die Fallbeschleunigung am Ort eines Erkundungsfahrzeugs, das {k} Planetenradien über der Oberfläche kreist?"),
+        steps: { tr: ["Çekim ivmesi merkeze olan uzaklığın karesiyle ters orantılıdır: g = g<sub>0</sub>·(R / r)².", "r = R + {k}R = {=1+k}R olduğundan g = {g0} / {=1+k}² = {g0} / {=(1+k)*(1+k)}.", "g = {g:3} m/s²."],
+          en: ["Gravitational acceleration is inversely proportional to the square of the distance from the centre: g = g<sub>0</sub>·(R / r)².", "With r = R + {k}R = {=1+k}R: g = {g0} / {=1+k}² = {g0} / {=(1+k)*(1+k)}.", "g = {g:3} m/s²."],
+          de: ["Die Fallbeschleunigung ist umgekehrt proportional zum Quadrat des Abstands vom Mittelpunkt: g = g<sub>0</sub>·(R / r)².", "Mit r = R + {k}R = {=1+k}R: g = {g0} / {=1+k}² = {g0} / {=(1+k)*(1+k)}.", "g = {g:3} m/s²."] },
       },
     ],
   });
@@ -79,15 +111,27 @@
       },
       { // 3: gaz devi (bulut tepesi)
         vars: { n: { values: [8, 10] }, dd: { values: [0.2, 0.25] }, g: "10 * n * dd" },
-        text: T("Jüpiter benzeri küre biçimli bir gaz devinin (bulut tepelerine kadar) yarıçapı Dünya'nın yarıçapının {n} katı, ortalama özkütlesi ise Dünya'nın ortalama özkütlesinin {dd} katıdır. Dünya yüzeyinde çekim ivmesi 10 m/s² olduğuna göre bu gezegenin bulut tepelerindeki çekim ivmesi kaç m/s² olur?",
+        text: T("Bir sonda, gaz devi bir gezegenin bulut tepelerine yaklaşıyor. Gezegen küre biçimli; bulut tepelerine kadar yarıçapı Dünya'nınkinin {n} katı, ortalama özkütlesi Dünya'nınkinin {dd} katı. Dünya'da yüzey çekim ivmesi 10 m/s² ise sondanın bulut tepelerindeki çekim ivmesi kaç m/s² olur?",
           "A spherical, Jupiter-like gas giant has a radius (up to its cloud tops) {n} times the Earth's radius and an average density {dd} times the Earth's average density. The gravitational acceleration on the Earth's surface is 10 m/s². What is the gravitational acceleration at the cloud tops of this planet in m/s²?",
           "Ein kugelförmiger, jupiterähnlicher Gasriese hat (bis zu den Wolkenobergrenzen) den {n}-fachen Erdradius und die {dd}-fache mittlere Dichte der Erde. An der Erdoberfläche beträgt die Fallbeschleunigung 10 m/s². Wie groß ist die Fallbeschleunigung an den Wolkenobergrenzen dieses Planeten in m/s²?"),
       },
       { // 4: Ay benzeri kayalık uydu
         vars: { n: { values: [0.25, 0.3] }, dd: { values: [0.5, 0.6] }, g: "10 * n * dd" },
-        text: T("Ay benzeri küre biçimli bir uydunun yarıçapı Dünya'nın yarıçapının {n} katı, ortalama özkütlesi ise Dünya'nın ortalama özkütlesinin {dd} katıdır. Dünya yüzeyinde çekim ivmesi 10 m/s² olduğuna göre bu uydunun yüzeyindeki çekim ivmesi kaç m/s² olur?",
+        text: T("Bir kâşif, Ay benzeri küçük kayalık bir cisme ineceğini düşünüyor. Cisim küre biçimli olup Dünya'nınkinin {n} katı yarıçapa ve {dd} katı özkütleye sahip. Dünya'da g = 10 m/s² alındığına göre kâşifin cismin yüzeyinde ölçeceği çekim ivmesi kaç m/s² olur?",
           "A spherical, Moon-like satellite has a radius {n} times the Earth's radius and an average density {dd} times the Earth's average density. The gravitational acceleration on the Earth's surface is 10 m/s². What is the gravitational acceleration on the surface of this moon in m/s²?",
           "Ein kugelförmiger, mondähnlicher Himmelskörper hat den {n}-fachen Erdradius und die {dd}-fache mittlere Dichte der Erde. An der Erdoberfläche beträgt die Fallbeschleunigung 10 m/s². Wie groß ist die Fallbeschleunigung an der Oberfläche dieses Mondes in m/s²?"),
+      },
+      { // 5: dinamometre okuması (model genişler: W = W0 · n · dd)
+        vars: { n: { values: [0.5, 2, 3, 4] }, dd: { values: [0.5, 2, 3] }, W0: { values: [400, 600, 800] }, W: "W0 * n * dd" },
+        where: ["n != dd"],
+        answer: "W", unit: "N", decimals: 0,
+        distractors: ["W0 * dd / n", "W0 * n * n * dd", "W0 * n", "W0 * dd"],
+        text: T("Dünya'da dinamometreyle ağırlığı {W0} N ölçülen bir astronot, yarıçapı Dünya'nınkinin {n} katı ve ortalama özkütlesi Dünya'nınkinin {dd} katı olan küre biçimli bir gezegenin yüzeyinde aynı dinamometreyle tartılıyor. Dinamometre kaç N gösterir?",
+          "An astronaut whose weight is measured as {W0} N on Earth with a spring balance is weighed with the same balance on the surface of a spherical planet whose radius is {n} times Earth's and whose average density is {dd} times Earth's. What does the balance read, in N?",
+          "Ein Astronaut, dessen Gewichtskraft auf der Erde mit einer Federwaage zu {W0} N gemessen wird, wird mit derselben Waage auf der Oberfläche eines kugelförmigen Planeten gewogen, dessen Radius das {n}-Fache und dessen mittlere Dichte das {dd}-Fache der Erde beträgt. Was zeigt die Waage an, in N?"),
+        steps: { tr: ["g = G·M/R² ve M = ρ·(4/3)πR³ olduğundan g = (4/3)πGρ·R: g, özkütle ve yarıçapla doğru orantılıdır.", "g<sub>gezegen</sub> / g<sub>Dünya</sub> = {n} · {dd} = {=n*dd}. Kütle sabit olduğundan ağırlık da aynı oranda değişir.", "W = {W0} · {=n*dd} = {W} N."],
+          en: ["g = G·M/R² and M = ρ·(4/3)πR³, so g = (4/3)πGρ·R: g is proportional to density and radius.", "g<sub>planet</sub> / g<sub>Earth</sub> = {n} · {dd} = {=n*dd}. The mass stays the same, so the weight changes by the same factor.", "W = {W0} · {=n*dd} = {W} N."],
+          de: ["g = G·M/R² und M = ρ·(4/3)πR³, also g = (4/3)πGρ·R: g ist proportional zur Dichte und zum Radius.", "g<sub>Planet</sub> / g<sub>Erde</sub> = {n} · {dd} = {=n*dd}. Die Masse bleibt gleich, die Gewichtskraft ändert sich um denselben Faktor.", "W = {W0} · {=n*dd} = {W} N."] },
       },
     ],
   });
@@ -115,14 +159,14 @@
       { // 2: Dünya çevresinde iki uydu
         figure: orbFig2({ tr: "Dünya çevresinde iki uydu", en: "Two satellites around Earth", de: "Zwei Satelliten um die Erde" }, null, { tr: "Dünya", en: "Earth", de: "Erde" }),
         vars: { vK: { values: [7.2, 7.6, 8] }, n: { values: [4, 9] }, v: "vK / sqrt(n)" },
-        text: T("Dünya çevresinde K ve L uyduları aynı düzlemde dairesel yörüngelerde dolanıyor. L uydusunun yörünge yarıçapı, K uydusununkinin {n} katıdır. K uydusunun yörünge sürati {vK} km/s olduğuna göre L uydusunun yörünge sürati kaç km/s'dir?",
+        text: T("Bir haberleşme şirketi, Dünya çevresindeki iki uydusunu karşılaştırıyor: alçaktaki K uydusu {vK} km/s süratle dolanıyor, L uydusunun yörüngesinin yarıçapı ise K'nınkinin {n} katı. Yörüngeler dairesel ve aynı düzlemde olduğuna göre L'nin yörünge sürati kaç km/s'dir?",
           "Satellites K and L orbit the Earth in the same plane on circular orbits. The orbital radius of L is {n} times that of K. The orbital speed of K is {vK} km/s. What is the orbital speed of L in km/s?",
           "Die Satelliten K und L umkreisen die Erde in derselben Ebene auf Kreisbahnen. Der Bahnradius von L ist {n}-mal so groß wie der von K. K hat die Bahngeschwindigkeit {vK} km/s. Wie groß ist die Bahngeschwindigkeit von L in km/s?"),
       },
       { // 3: dev gezegenin iki uydusu
         figure: orbFig2({ tr: "Dev gezegenin iki uydusu", en: "Two moons of a giant planet", de: "Zwei Monde eines Riesenplaneten" }, null, { tr: "gezegen", en: "planet", de: "Planet" }),
         vars: { vK: { values: [10, 12, 15, 18] }, n: { values: [4, 9, 16] }, v: "vK / sqrt(n)" },
-        text: T("Dev bir gezegenin K ve L uyduları dairesel yörüngelerde dolanıyor. L uydusunun yörünge yarıçapı, K uydusununkinin {n} katıdır. K uydusunun yörünge sürati {vK} km/s olduğuna göre L uydusunun yörünge sürati kaç km/s'dir?",
+        text: T("K ve L, dev bir gezegenin iki küçük uydusu. L'nin yörünge yarıçapı K'ninkinin {n} katı; K'nin yörünge sürati {vK} km/s. Dairesel yörüngeler varsayılırsa L kaç km/s süratle ilerler?",
           "Moons K and L of a giant planet move on circular orbits. The orbital radius of L is {n} times that of K. The orbital speed of K is {vK} km/s. What is the orbital speed of L in km/s?",
           "Die Monde K und L eines Riesenplaneten bewegen sich auf Kreisbahnen. Der Bahnradius von L ist {n}-mal so groß wie der von K. K hat die Bahngeschwindigkeit {vK} km/s. Wie groß ist die Bahngeschwindigkeit von L in km/s?"),
       },
@@ -133,12 +177,23 @@
           "Of two small moons orbiting Mars, the orbital radius of L is {n} times that of K. The orbital speed of K is {vK} km/s. What is the orbital speed of L in km/s? (Take the orbits to be circular.)",
           "Von zwei kleinen Marsmonden hat L den {n}-fachen Bahnradius von K. K hat die Bahngeschwindigkeit {vK} km/s. Wie groß ist die Bahngeschwindigkeit von L in km/s? (Die Bahnen werden als kreisförmig angenommen.)"),
       },
+      { // 5: yüzey çekim ivmesi ve yarıçaptan yörünge sürati (model değişir)
+        vars: { p: { min: 1, max: 3 }, g0: "pick(p, 10, 4, 1.6)", R: "pick(p, 6400, 3400, 1700)", n: { values: [4, 9, 16] }, v: "sqrt(g0 * R * 1000 / n) / 1000" },
+        answer: "v", decimals: 2, unit: "km/s",
+        distractors: ["sqrt(g0 * R * 1000) / 1000", "v * n", "v / n", "v * v"],
+        text: T("Yarıçapı {R} km olan {if:p == 1|Dünya benzeri|{if:p == 2|Mars benzeri|Ay benzeri}} bir gök cisminin yüzeyinde çekim ivmesi {g0} m/s²'dir. Bu cismin çevresinde, merkezden {n}·R uzaklıkta dairesel yörüngede dolanan bir uydunun sürati kaç km/s'dir? (R: cismin yarıçapı)",
+          "On the surface of a {if:p == 1|Earth-like|{if:p == 2|Mars-like|Moon-like}} body of radius {R} km the gravitational acceleration is {g0} m/s². What is the speed, in km/s, of a satellite in a circular orbit {n}·R from the centre of this body? (R: radius of the body)",
+          "Auf der Oberfläche eines {if:p == 1|erdähnlichen|{if:p == 2|marsähnlichen|mondähnlichen}} Körpers mit dem Radius {R} km beträgt die Fallbeschleunigung {g0} m/s². Wie groß ist die Geschwindigkeit eines Satelliten auf einer Kreisbahn im Abstand {n}·R vom Mittelpunkt dieses Körpers, in km/s? (R: Radius des Körpers)"),
+        steps: { tr: ["Çekim kuvveti merkezcil kuvvettir: m·g(r) = m·v²/r ve g(r) = g<sub>0</sub>·(R/r)², dolayısıyla v = √(g<sub>0</sub>·R²/r).", "r = {n}·R için v = √(g<sub>0</sub>·R / {n}) = √({g0} · {=R*1000} / {n}) m/s.", "v = {v:2} km/s."],
+          en: ["Gravity provides the centripetal force: m·g(r) = m·v²/r with g(r) = g<sub>0</sub>·(R/r)², so v = √(g<sub>0</sub>·R²/r).", "For r = {n}·R: v = √(g<sub>0</sub>·R / {n}) = √({g0} · {=R*1000} / {n}) m/s.", "v = {v:2} km/s."],
+          de: ["Die Gravitation liefert die Zentripetalkraft: m·g(r) = m·v²/r mit g(r) = g<sub>0</sub>·(R/r)², also v = √(g<sub>0</sub>·R²/r).", "Für r = {n}·R: v = √(g<sub>0</sub>·R / {n}) = √({g0} · {=R*1000} / {n}) m/s.", "v = {v:2} km/s."] },
+      },
     ],
   });
 
-  const kepFig = (cen, mov, yildiz) => (v, f) => {
-    const s = f.svg(340, 210), fx = 230, fy = 105, a = 110, e = 0.6;
-    const o = f.yorungeOdak(fx, fy, a, e), kx = fx + a * (1 - e), lx = fx - a * (1 + e), P = o.nokta(2.1);
+  const kepFig = (cen, mov, yildiz, ee = 0.6) => (v, f) => {
+    const s = f.svg(340, 210), fx = 230, fy = 105, a = 110, e = ee;
+    const o = f.yorungeOdak(fx, fy, a, e), kx = fx + a * (1 - e), lx = fx - a * (1 + e), P = o.nokta(2.5);
     s.add(o.svg, f.dashed(fx, fy, kx, fy), f.dashed(fx, fy, lx, fy),
       f.gezegen(fx, fy, 10, "", { yildiz }), f.text(fx, fy + (yildiz ? 28 : 22), f.t(cen), { cls: "mut", halo: true }),
       f.circle(kx, fy, 4, "dot"), f.text(kx + 12, fy - 2, "K", { cls: "b", halo: true }),
@@ -164,7 +219,7 @@
       {},
       { // 2: Halley benzeri kuyruklu yıldız
         figure: kepFig({ tr: "Güneş", en: "Sun", de: "Sonne" }, { tr: "kuyruklu yıldız", en: "comet", de: "Komet" }, true),
-        text: T("Halley benzeri bir kuyruklu yıldız Güneş çevresinde çok uzun, eliptik bir yörüngede dolanıyor. K noktası yörüngenin Güneş'e en yakın, L noktası ise en uzak noktasıdır. Buna göre,",
+        text: T("Halley benzeri bir kuyruklu yıldız, Güneş'e en yakın K noktasından geçtikten sonra çok uzun eliptik yörüngesinin Güneş'ten en uzak L noktasına doğru uzaklaşıyor. Kuyruklu yıldızın bu yörüngedeki hareketi için,",
           "A Halley-like comet moves around the Sun on a very long, elliptical orbit. Point K is the point of the orbit closest to the Sun and point L the farthest.",
           "Ein halleyähnlicher Komet umläuft die Sonne auf einer sehr langgestreckten Ellipsenbahn. K ist der sonnennächste, L der sonnenfernste Punkt der Bahn."),
         statements: [
@@ -174,7 +229,7 @@
         ],
       },
       { // 3: Dünya'nın yörüngesi (basıklık abartılı)
-        figure: kepFig({ tr: "Güneş", en: "Sun", de: "Sonne" }, { tr: "Dünya", en: "Earth", de: "Erde" }, true),
+        figure: kepFig({ tr: "Güneş", en: "Sun", de: "Sonne" }, { tr: "Dünya", en: "Earth", de: "Erde" }, true, 0.3),
         text: T("Dünya, Güneş çevresinde hafif basık bir elips biçimli yörüngede dolanır (şekilde basıklık abartılı çizilmiştir). K noktası Dünya'nın Güneş'e en yakın, L noktası ise en uzak olduğu noktadır. Buna göre,",
           "The Earth moves around the Sun on a slightly flattened elliptical orbit (the flattening is exaggerated in the figure). Point K is where the Earth is closest to the Sun and point L where it is farthest. Therefore,",
           "Die Erde umläuft die Sonne auf einer leicht abgeflachten Ellipsenbahn (in der Zeichnung ist die Abflachung übertrieben). K ist der Punkt der größten, L der Punkt der kleinsten Nähe zur Sonne. Damit gilt:"),
@@ -193,6 +248,17 @@
           { text: T("Uydunun sürati {if:s1|K|L} noktasında daha büyüktür.", "The satellite's speed is greater at point {if:s1|K|L}.", "Die Geschwindigkeit des Satelliten ist im Punkt {if:s1|K|L} größer.") },
           { text: T("Uyduyu Dünya'ya birleştiren doğru, eşit sürelerde {if:s2|eşit alanlar|eşit uzunlukta yaylar} tarar.", "The line joining the satellite to the Earth sweeps out {if:s2|equal areas|arcs of equal length} in equal times.", "Die Verbindungslinie Satellit–Erde überstreicht in gleichen Zeiten {if:s2|gleiche Flächen|gleich lange Bögen}.") },
           { text: T("Uyduya etki eden çekim kuvveti K noktasında L noktasındakinden {if:s3|büyüktür|küçüktür}.", "The gravitational force on the satellite is {if:s3|greater|smaller} at K than at L.", "Die Gravitationskraft auf den Satelliten ist in K {if:s3|größer|kleiner} als in L.") },
+        ],
+      },
+      { // 5: Merkür (belirgin eliptik yörünge)
+        figure: kepFig({ tr: "Güneş", en: "Sun", de: "Sonne" }, { tr: "Merkür", en: "Mercury", de: "Merkur" }, true, 0.45),
+        text: T("Merkür'ün Güneş çevresindeki yörüngesi diğer gezegenlerinkine göre belirgin biçimde basıktır. K noktasında Merkür Güneş'e en yakın, L noktasında ise en uzaktır (şekil ölçekli değildir). Merkür'ün bu yörüngedeki hareketi için,",
+          "Mercury's orbit around the Sun is noticeably more flattened than those of the other planets. At point K Mercury is closest to the Sun and at point L farthest (the figure is not to scale). For Mercury's motion on this orbit,",
+          "Merkurs Bahn um die Sonne ist deutlich stärker abgeflacht als die der anderen Planeten. Im Punkt K ist Merkur der Sonne am nächsten, im Punkt L am fernsten (die Zeichnung ist nicht maßstäblich). Für Merkurs Bewegung auf dieser Bahn gilt:"),
+        statements: [
+          { text: T("Merkür'ün sürati {if:s1|K|L} noktasında daha büyüktür.", "Mercury's speed is greater at point {if:s1|K|L}.", "Merkurs Geschwindigkeit ist im Punkt {if:s1|K|L} größer.") },
+          { text: T("Merkür'ü Güneş'e birleştiren doğru, eşit sürelerde {if:s2|eşit alanlar|eşit uzunlukta yaylar} tarar.", "The line joining Mercury to the Sun sweeps out {if:s2|equal areas|arcs of equal length} in equal times.", "Die Verbindungslinie Merkur–Sonne überstreicht in gleichen Zeiten {if:s2|gleiche Flächen|gleich lange Bögen}.") },
+          { text: T("Merkür'e etki eden çekim kuvveti K noktasında L noktasındakinden {if:s3|büyüktür|küçüktür}.", "The gravitational force on Mercury is {if:s3|greater|smaller} at K than at L.", "Die Gravitationskraft auf Merkur ist in K {if:s3|größer|kleiner} als in L.") },
         ],
       },
     ],
