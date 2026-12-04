@@ -22,6 +22,86 @@
       "Aynı noktaya etki eden F<sub>1</sub> = {a} N ve F<sub>2</sub> = {b} N büyüklüğündeki iki kuvvet arasındaki açı 90°'dir. Bu kuvvetlerin bileşkesinin büyüklüğü kaç N'dir?",
       "Two forces F<sub>1</sub> = {a} N and F<sub>2</sub> = {b} N act on the same point at 90° to each other. What is the magnitude of their resultant in newtons?",
       "Zwei Kräfte F<sub>1</sub> = {a} N und F<sub>2</sub> = {b} N greifen im selben Punkt unter 90° zueinander an. Wie groß ist der Betrag der resultierenden Kraft in Newton?"),
+    // Kurgular: dik iki vektörün bileşkesi (Pisagor üçlüleri); büyüklük türü (yer değiştirme, hız, kuvvet), istenen ve şekil değişir.
+    scenarios: [
+      {}, // 1: dik iki kuvvetin bileşkesi (ana şablon)
+      { // 2: yürüyüşçünün yer değiştirmesi
+        unit: "m",
+        distractors: ["a + b", "b - a", "(a + b) / 2", "c + k", "a * b / c"],
+        text: T(
+          "Bir yürüyüşçü düz bir arazide önce {a} m kuzeye, sonra {b} m doğuya yürüyor. Yürüyüşçünün başlangıç noktasına göre yer değiştirmesinin büyüklüğü kaç m'dir?",
+          "A hiker on flat ground walks {a} m north and then {b} m east. What is the magnitude of the hiker's displacement from the starting point, in metres?",
+          "Eine Wanderin geht auf ebenem Gelände erst {a} m nach Norden, dann {b} m nach Osten. Wie groß ist der Betrag ihrer Verschiebung vom Startpunkt in Metern?"),
+        figure: (v, f) => {
+          const s = f.svg(260, 170);
+          const k = 110 / Math.max(v.a, v.b);
+          s.add(f.arrow(40, 150, 40, 150 - v.a * k, "acc"), f.arrow(40, 150 - v.a * k, 40 + v.b * k, 150 - v.a * k, "acc"), f.dashed(40, 150, 40 + v.b * k, 150 - v.a * k), f.dot(40, 150, 3));
+          s.add(f.text(30, 150 - v.a * k / 2, f.$("a") + " m", { cls: "mut", size: 10, a: "end" }), f.text(40 + v.b * k / 2, 136 - v.a * k, f.$("b") + " m", { cls: "mut", size: 10 }), f.text(232, 20, "K ↑", { cls: "mut", size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Kuzey ve doğu yer değiştirmeleri birbirine diktir.", "|Δr| = √({a}² + {b}²) = √{=a*a+b*b}.", "= {c} m (yol {=a+b} m'dir, ama yer değiştirme değildir)."],
+          en: ["The north and east displacements are perpendicular.", "|Δr| = √({a}² + {b}²) = √{=a*a+b*b}.", "= {c} m (the path length is {=a+b} m, but that is not the displacement)."],
+          de: ["Die Verschiebungen nach Norden und Osten stehen senkrecht.", "|Δr| = √({a}² + {b}²) = √{=a*a+b*b}.", "= {c} m (der Weg ist {=a+b} m, aber das ist nicht die Verschiebung)."],
+        },
+      },
+      { // 3: yan rüzgârda uçan uçak; yere göre sürat
+        vars: { k: { min: 2, max: 6 }, s: { values: [1, 2] }, a: "10 * k * pick(s, 4, 12)", b: "10 * k * pick(s, 3, 5)", c: "10 * k * pick(s, 5, 13)" },
+        unit: "km/h",
+        distractors: ["a + b", "a - b", "(a + b) / 2", "a", "c + 10"],
+        text: T(
+          "Bir uçak, havaya göre {a} km/h süratle tam kuzeye doğru burnunu tutarak uçuyor. Bu sırada doğuya doğru {b} km/h süratle esen sabit bir rüzgâr vardır. Uçağın yere göre süratinin büyüklüğü kaç km/h'tir?",
+          "An aeroplane points due north and flies at {a} km/h relative to the air. A steady wind blows towards the east at {b} km/h. What is the magnitude of the plane's velocity relative to the ground, in km/h?",
+          "Ein Flugzeug fliegt mit {a} km/h relativ zur Luft, die Nase genau nach Norden. Ein gleichmäßiger Wind weht mit {b} km/h nach Osten. Wie groß ist der Betrag der Geschwindigkeit relativ zum Boden in km/h?"),
+        figure: (v, f) => {
+          const s = f.svg(260, 170);
+          s.add(f.arrow(60, 150, 60, 40, "acc"), f.arrow(60, 40, 150, 40, "acc"), f.arrow(60, 150, 150, 40, "ln"), f.text(52, 96, f.$("a") + " km/h", { cls: "mut", size: 10, a: "end" }), f.text(105, 30, f.$("b") + " km/h", { cls: "mut", size: 10 }), f.text(200, 120, f.t({ tr: "rüzgâr →", en: "wind →", de: "Wind →" }), { cls: "mut", size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Yere göre hız = uçağın havaya göre hızı + rüzgârın hızı (vektörel).", "İki hız birbirine diktir: υ = √({a}² + {b}²).", "υ = {c} km/h."],
+          en: ["Velocity relative to ground = velocity relative to air + wind velocity (vectors).", "The two are perpendicular: υ = √({a}² + {b}²).", "υ = {c} km/h."],
+          de: ["Geschwindigkeit relativ zum Boden = Geschwindigkeit relativ zur Luft + Windgeschwindigkeit (vektoriell).", "Beide stehen senkrecht: υ = √({a}² + {b}²).", "υ = {c} km/h."],
+        },
+      },
+      { // 4: oyuncak sandığını dik iplerle çeken iki çocuk; bileşkeden ikinci kuvvet
+        answer: "b",
+        distractors: ["c - a", "c + a", "(c + a) / 2", "a", "c"],
+        text: T(
+          "İki çocuk, yatay zemindeki bir oyuncak sandığını birbirine dik iki iple çekiyor. Birinci çocuğun ipteki kuvveti {a} N, iki kuvvetin bileşkesi {c} N olduğuna göre ikinci çocuğun ipteki kuvveti kaç N'dir?",
+          "Two children pull a toy chest on level ground with two ropes perpendicular to each other. The first child pulls with {a} N and the resultant of the two forces is {c} N. With what force, in newtons, does the second child pull?",
+          "Zwei Kinder ziehen eine Spielzeugkiste auf ebenem Boden mit zwei zueinander senkrechten Seilen. Das erste Kind zieht mit {a} N, die resultierende Kraft beträgt {c} N. Mit welcher Kraft in Newton zieht das zweite Kind?"),
+        figure: (v, f) => {
+          const s = f.svg(260, 170);
+          s.add(f.rect(40, 110, 40, 30, "obj", 3), f.arrow(80, 125, 200, 125, "acc"), f.arrow(60, 110, 60, 20, "acc"), f.text(140, 115, f.$("a") + " N", { cls: "mut", size: 10 }), f.text(70, 50, "?", { cls: "b", a: "start" }), f.insan(220, 140, ""), f.insan(60, 18, ""));
+          return s;
+        },
+        steps: {
+          tr: ["Dik iki kuvvette: R² = F₁² + F₂².", "F₂² = {c}² − {a}² = {=c*c} − {=a*a} = {=b*b}.", "F₂ = {b} N."],
+          en: ["For perpendicular forces: R² = F₁² + F₂².", "F₂² = {c}² − {a}² = {=c*c} − {=a*a} = {=b*b}.", "F₂ = {b} N."],
+          de: ["Für senkrechte Kräfte: R² = F₁² + F₂².", "F₂² = {c}² − {a}² = {=c*c} − {=a*a} = {=b*b}.", "F₂ = {b} N."],
+        },
+      },
+      { // 5: kızağı dik iplerle çeken iki köpek; bileşkenin açısının tanjantı
+        answer: "b / a", unit: "", decimals: 2,
+        distractors: ["a / b", "a / c", "b / c", "c / a", "(a + b) / c"],
+        text: T(
+          "Karla kaplı yatay zeminde bir kızak, birbirine dik iki iple iki köpek tarafından çekiliyor. K köpeğinin ipteki kuvveti {a} N, L köpeğininki {b} N'dir. Bileşke kuvvetin K'nin ipiyle yaptığı α açısının tanjantı (tan α) kaçtır?",
+          "On level snow a sledge is pulled by two dogs with two ropes perpendicular to each other. Dog K pulls with {a} N and dog L with {b} N. What is the tangent of the angle α between the resultant force and K's rope (tan α)?",
+          "Auf ebenem Schnee wird ein Schlitten von zwei Hunden mit zwei zueinander senkrechten Leinen gezogen. Hund K zieht mit {a} N, Hund L mit {b} N. Wie groß ist der Tangens des Winkels α zwischen resultierender Kraft und K's Leine (tan α)?"),
+        figure: (v, f) => {
+          const s = f.svg(260, 170);
+          s.add(f.rect(30, 120, 44, 16, "obj", 4), f.arrow(74, 128, 210, 128, "acc"), f.arrow(52, 120, 52, 20, "acc"), f.arrow(74, 120, 190, 40, "ln"), f.text(214, 120, "K", { cls: "b", a: "start" }), f.text(58, 22, "L", { cls: "b", a: "start" }), f.text(110, 118, "α", { size: 11 }));
+          return s;
+        },
+        steps: {
+          tr: ["Bileşke, kenarları {a} N ve {b} N olan dikdörtgenin köşegenidir.", "K'nin ipiyle yaptığı açı için karşı / komşu: tan α = F_L / F_K.", "tan α = {b} / {a} = {=b/a:2}."],
+          en: ["The resultant is the diagonal of the rectangle with sides {a} N and {b} N.", "For the angle with K's rope, opposite / adjacent: tan α = F_L / F_K.", "tan α = {b} / {a} = {=b/a:2}."],
+          de: ["Die Resultierende ist die Diagonale des Rechtecks mit den Seiten {a} N und {b} N.", "Für den Winkel zu K's Leine Gegen- durch Ankathete: tan α = F_L / F_K.", "tan α = {b} / {a} = {=b/a:2}."],
+        },
+      },
+    ],
+
   });
 
   add({
@@ -34,6 +114,89 @@
       "Doğrusal bir yolda K aracı {vK} m/s, L aracı {vL} m/s sabit hızlarla {if:same|aynı yönde|zıt yönlerde} gidiyor. K aracındaki bir gözlemci, L aracının hızının büyüklüğünü kaç m/s olarak ölçer?",
       "On a straight road car K moves at {vK} m/s and car L at {vL} m/s, {if:same|in the same direction|in opposite directions}. What speed does an observer in K measure for L, in m/s?",
       "Auf einer geraden Straße fährt Auto K mit {vK} m/s und Auto L mit {vL} m/s {if:same|in dieselbe Richtung|in entgegengesetzte Richtungen}. Welchen Geschwindigkeitsbetrag misst ein Beobachter in K für L, in m/s?"),
+    // Kurgular: doğrusal harekette bağıl hız; bağlam, istenen (bağıl sürat, geçiş süresi, aradaki uzaklık, diğerinin sürati) ve şekil değişir.
+    scenarios: [
+      {}, // 1: iki araç, bağıl sürat (ana şablon)
+      { // 2: paralel raylarda iki tren; yolcunun gördüğü sürat (km/h)
+        vars: { vK: { values: [60, 80, 90, 100] }, vL: { values: [40, 50, 70, 120] }, same: { values: [0, 1] } },
+        unit: "km/h",
+        text: T(
+          "Paralel iki rayda K treni {vK} km/h, L treni {vL} km/h sabit süratlerle {if:same|aynı yönde|zıt yönlerde} gidiyor. K trenindeki bir yolcu, L treninin süratini kaç km/h olarak görür?",
+          "On parallel tracks train K moves at {vK} km/h and train L at {vL} km/h, {if:same|in the same direction|in opposite directions}. What speed does a passenger in K see for train L, in km/h?",
+          "Auf parallelen Gleisen fährt Zug K mit {vK} km/h und Zug L mit {vL} km/h {if:same|in dieselbe Richtung|in entgegengesetzte Richtungen}. Welche Geschwindigkeit sieht ein Fahrgast in K für Zug L, in km/h?"),
+        figure: (v, f) => {
+          const s = f.svg(300, 100);
+          s.add(f.line(10, 40, 290, 40, "thin"), f.line(10, 84, 290, 84, "thin"), f.rect(40, 22, 90, 16, "obj", 3), f.text(85, 30, "K", { size: 10 }), f.arrow(140, 30, 176, 30, "acc"), f.rect(160, 66, 90, 16, "liq", 3), f.text(205, 74, "L", { size: 10 }), v.same ? f.arrow(256, 74, 290, 74, "acc") : f.arrow(154, 74, 120, 74, "acc"));
+          return s;
+        },
+        steps: {
+          tr: ["L'nin K'ye göre hızı: υ_LK = υ_L − υ_K (vektörel).", "{if:same|Aynı yönde: |{vL} − {vK}| = {=abs(vL-vK)}|Zıt yönde: {vL} + {vK} = {=vL+vK}} km/h.", "Yolcu L'yi {if:same|{=abs(vL-vK)}|{=vL+vK}} km/h ile hareket ediyor görür."],
+          en: ["Velocity of L relative to K: υ_LK = υ_L − υ_K (vectors).", "{if:same|Same direction: |{vL} − {vK}| = {=abs(vL-vK)}|Opposite directions: {vL} + {vK} = {=vL+vK}} km/h.", "The passenger sees L moving at {if:same|{=abs(vL-vK)}|{=vL+vK}} km/h."],
+          de: ["Geschwindigkeit von L relativ zu K: υ_LK = υ_L − υ_K (vektoriell).", "{if:same|Gleiche Richtung: |{vL} − {vK}| = {=abs(vL-vK)}|Entgegengesetzt: {vL} + {vK} = {=vL+vK}} km/h.", "Der Fahrgast sieht L mit {if:same|{=abs(vL-vK)}|{=vL+vK}} km/h."],
+        },
+      },
+      { // 3: hızlı trenin yanından geçen yük treni; pencereden geçiş süresi
+        vars: { vK: { values: [20, 25, 30] }, vL: { values: [10, 15, 40, 50] }, same: { values: [0, 1] }, Lb: { values: [150, 200, 300, 400] }, w: "if(same, abs(vL - vK), vL + vK)" },
+        where: ["Lb % w == 0"],
+        answer: "Lb / w", unit: "s",
+        distractors: ["Lb / if(same, vL + vK, abs(vL - vK))", "Lb / vL", "Lb / vK", "2 * Lb / (vK + vL)", "Lb / w / 2"],
+        text: T(
+          "Paralel raylarda K treni {vK} m/s, {Lb} m uzunluğundaki L yük treni {vL} m/s sabit süratlerle {if:same|aynı yönde|zıt yönlerde} gidiyor. K trenindeki bir yolcunun penceresinin önünden L treninin tamamı kaç saniyede geçer?",
+          "On parallel tracks train K moves at {vK} m/s and freight train L, {Lb} m long, at {vL} m/s, {if:same|in the same direction|in opposite directions}. How many seconds does it take the whole of train L to pass the window of a passenger in K?",
+          "Auf parallelen Gleisen fährt Zug K mit {vK} m/s und der {Lb} m lange Güterzug L mit {vL} m/s {if:same|in dieselbe Richtung|in entgegengesetzte Richtungen}. In wie vielen Sekunden zieht der ganze Zug L am Fenster eines Fahrgasts in K vorbei?"),
+        figure: (v, f) => {
+          const s = f.svg(300, 110);
+          s.add(f.line(10, 40, 290, 40, "thin"), f.line(10, 84, 290, 84, "thin"), f.rect(60, 22, 60, 16, "obj", 3), f.rect(96, 25, 8, 8, "thin"), f.arrow(130, 30, 166, 30, "acc"), f.rect(110, 66, 160, 16, "liq", 3), f.dimH(110, 270, 100, f.$("Lb") + " m", false), v.same ? f.arrow(276, 74, 296, 74, "acc") : f.arrow(104, 74, 80, 74, "acc"));
+          return s;
+        },
+        steps: {
+          tr: ["Yolcuya göre L'nin sürati: {if:same||{vL} − {vK}| = {w}|{vL} + {vK} = {w}} m/s.", "Yolcuya göre L'nin tamamı {Lb} m yol alarak geçer.", "t = {Lb} / {w} = {=Lb/w} s."],
+          en: ["Speed of L relative to the passenger: {if:same||{vL} − {vK}| = {w}|{vL} + {vK} = {w}} m/s.", "Relative to the passenger the whole of L moves {Lb} m.", "t = {Lb} / {w} = {=Lb/w} s."],
+          de: ["Geschwindigkeit von L relativ zum Fahrgast: {if:same||{vL} − {vK}| = {w}|{vL} + {vK} = {w}} m/s.", "Relativ zum Fahrgast legt der ganze Zug {Lb} m zurück.", "t = {Lb} / {w} = {=Lb/w} s."],
+        },
+      },
+      { // 4: kanalda iki tekne; belli süre sonra aradaki uzaklık
+        vars: { vK: { values: [2, 3, 4] }, vL: { values: [1, 5, 6] }, same: { values: [0, 1] }, t: { values: [10, 20, 30] }, d: { values: [300, 400, 500] }, w: "if(same, abs(vL - vK), vL + vK)" },
+        where: ["d - w * t > 0", "vK != vL"],
+        answer: "d - w * t", unit: "m",
+        distractors: ["d - if(same, vL + vK, abs(vL - vK)) * t", "d - vL * t", "d + w * t", "w * t", "d - vK * t"],
+        text: T(
+          "Düz bir kanalda aralarında {d} m uzaklık bulunan K ve L tekneleri, birbirlerine doğru yaklaşacak biçimde konumlanmıştır. K teknesi {vK} m/s, L teknesi {vL} m/s sabit süratlerle {if:same|aynı yönde (K, L'nin arkasından)|zıt yönlerde (birbirine doğru)} gidiyor. {t} s sonra tekneler arasındaki uzaklık kaç m olur? (Tekneler bu sürede yan yana gelmemektedir.)",
+          "In a straight canal boats K and L are {d} m apart. K moves at {vK} m/s and L at {vL} m/s, {if:same|in the same direction (K behind L)|in opposite directions (towards each other)}. How far apart are the boats after {t} s, in metres? (They do not draw level in this time.)",
+          "In einem geraden Kanal sind die Boote K und L {d} m voneinander entfernt. K fährt mit {vK} m/s, L mit {vL} m/s {if:same|in dieselbe Richtung (K hinter L)|aufeinander zu}. Wie viele Meter sind sie nach {t} s voneinander entfernt? (Sie treffen sich in dieser Zeit nicht.)"),
+        figure: (v, f) => {
+          const s = f.svg(300, 100);
+          s.add(f.su(10, 290, 70), f.tekne(50, 66, "K"), f.tekne(250, 66, "L"), f.arrow(80, 40, 110, 40, "acc"), v.same ? f.arrow(270, 40, 296, 40, "acc") : f.arrow(220, 40, 190, 40, "acc"), f.dimH(50, 250, 92, f.$("d") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Aradaki uzaklığın değişim hızı bağıl sürattir: {if:same||{vL} − {vK}| = {w}|{vL} + {vK} = {w}} m/s.", "{if:same|K, L'den hızlıysa aralık kapanır|Birbirlerine doğru gittikleri için aralık kapanır}: {t} s'de {=w*t} m.", "Kalan uzaklık: {d} − {=w*t} = {=d-w*t} m."],
+          en: ["The gap changes at the relative speed: {if:same||{vL} − {vK}| = {w}|{vL} + {vK} = {w}} m/s.", "The gap closes by {=w*t} m in {t} s.", "Remaining distance: {d} − {=w*t} = {=d-w*t} m."],
+          de: ["Der Abstand ändert sich mit der Relativgeschwindigkeit: {if:same||{vL} − {vK}| = {w}|{vL} + {vK} = {w}} m/s.", "In {t} s schließt sich die Lücke um {=w*t} m.", "Restabstand: {d} − {=w*t} = {=d-w*t} m."],
+        },
+      },
+      { // 5: otoyolda polis radarı aracın içinden; ölçülen bağıl süratten öndeki aracın sürati
+        vars: { vK: { values: [20, 25, 30] }, vL: { values: [10, 15, 35, 40] }, same: { values: [1] }, w: "abs(vL - vK)", faster: "if(vL > vK, 1, 0)" },
+        answer: "vL", unit: "m/s",
+        distractors: ["if(faster, vK - w, vK + w)", "w", "vK + 2 * w", "vK"],
+        where: "vK != vL",
+        text: T(
+          "Otoyolda {vK} m/s sabit süratle giden bir polis aracındaki radar, aynı yönde giden öndeki bir otomobilin polis aracına göre {w} m/s süratle {if:faster|uzaklaştığını|yaklaştığını} ölçüyor. Otomobilin yere göre sürati kaç m/s'dir?",
+          "On a motorway the radar in a police car moving at a constant {vK} m/s measures that a car ahead, moving in the same direction, is {if:faster|pulling away|getting closer} at {w} m/s relative to the police car. What is the car's speed relative to the ground, in m/s?",
+          "Auf der Autobahn misst das Radar eines Polizeiwagens, der mit konstant {vK} m/s fährt, dass sich ein vorausfahrendes Auto in gleicher Richtung mit {w} m/s relativ zum Polizeiwagen {if:faster|entfernt|nähert}. Wie schnell fährt das Auto relativ zum Boden, in m/s?"),
+        figure: (v, f) => {
+          const s = f.svg(300, 90);
+          s.add(f.ground(10, 290, 76), f.car(40, 74, 46, ""), f.text(63, 40, f.t({ tr: "polis", en: "police", de: "Polizei" }), { cls: "mut", size: 10 }), f.arrow(92, 54, 126, 54, "acc"), f.car(200, 74, 46, ""), f.text(223, 40, "?", { cls: "b" }));
+          return s;
+        },
+        steps: {
+          tr: ["Bağıl hız: υ_bağıl = υ_oto − υ_polis.", "{if:faster|Uzaklaşıyorsa otomobil daha hızlıdır: υ_oto = {vK} + {w}|Yaklaşıyorsa otomobil daha yavaştır: υ_oto = {vK} − {w}}.", "υ_oto = {vL} m/s."],
+          en: ["Relative velocity: υ_rel = υ_car − υ_police.", "{if:faster|Pulling away means the car is faster: υ_car = {vK} + {w}|Getting closer means the car is slower: υ_car = {vK} − {w}}.", "υ_car = {vL} m/s."],
+          de: ["Relativgeschwindigkeit: υ_rel = υ_Auto − υ_Polizei.", "{if:faster|Entfernt es sich, ist das Auto schneller: υ_Auto = {vK} + {w}|Nähert es sich, ist es langsamer: υ_Auto = {vK} − {w}}.", "υ_Auto = {vL} m/s."],
+        },
+      },
+    ],
+
   });
 
   add({
@@ -46,6 +209,91 @@
       "Genişliği {L} m olan bir nehirde akıntının hızı {va} m/s'dir. Suya göre hızı {vb} m/s olan bir yüzücü, kıyıya dik doğrultuda yüzmeye başlıyor. Yüzücü karşı kıyıya, tam karşısındaki noktadan kaç m uzağa çıkar?",
       "A river is {L} m wide and its current flows at {va} m/s. A swimmer whose speed relative to the water is {vb} m/s heads straight across, perpendicular to the bank. How far downstream from the point directly opposite does the swimmer land, in metres?",
       "Ein Fluss ist {L} m breit, die Strömung hat {va} m/s. Ein Schwimmer mit {vb} m/s relativ zum Wasser schwimmt senkrecht zum Ufer los. Wie viele Meter flussabwärts vom gegenüberliegenden Punkt kommt er an?"),
+    // Kurgular: akıntıda karşıya geçiş (hızların vektörel toplamı); geçiş süresi, sürüklenme, yere göre yol, akıntıya karşı yön ve havada yan rüzgâr.
+    scenarios: [
+      {}, // 1: yüzücü, sürüklenme (ana şablon)
+      { // 2: feribot; karşıya geçiş süresi
+        vars: { vb: { values: [2, 3, 4, 5] }, va: { values: [1, 2, 3] }, L: { values: [60, 120, 180, 240] }, x: "va * L / vb" },
+        where: "L % vb == 0",
+        answer: "L / vb", unit: "s",
+        distractors: ["L / (vb + va)", "(L + x) / vb", "L / va", "L / sqrt(vb * vb + va * va)", "x / va / 2"],
+        text: T(
+          "Genişliği {L} m olan bir nehirde akıntının hızı {va} m/s'dir. Suya göre {vb} m/s süratle giden bir feribot, burnunu kıyıya dik doğrultuda tutarak karşıya geçiyor. Feribot karşı kıyıya kaç saniyede ulaşır?",
+          "A river is {L} m wide and the current flows at {va} m/s. A ferry moving at {vb} m/s relative to the water crosses with its bow pointing perpendicular to the bank. How many seconds does it take to reach the other bank?",
+          "Ein Fluss ist {L} m breit, die Strömung hat {va} m/s. Eine Fähre mit {vb} m/s relativ zum Wasser überquert ihn mit dem Bug senkrecht zum Ufer. In wie vielen Sekunden erreicht sie das andere Ufer?"),
+        figure: (v, f) => {
+          const s = f.svg(300, 160);
+          s.add(f.line(10, 20, 290, 20, "ln thick"), f.line(10, 140, 290, 140, "ln thick"), f.tekne(80, 136, "", 40), f.arrow(80, 120, 80, 70, "acc"), f.arrow(200, 80, 250, 80, "acc"), f.text(225, 70, f.$("va") + " m/s", { cls: "mut", size: 10 }), f.text(88, 96, f.$("vb") + " m/s", { cls: "mut", size: 10, a: "start" }), f.dimV(30, 20, 140, f.$("L") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Kıyıya dik hız bileşeni yalnız feribotun suya göre hızıdır: {vb} m/s.", "Akıntı karşıya geçiş süresini değiştirmez; yalnız feribotu sürükler.", "t = {L} / {vb} = {=L/vb} s."],
+          en: ["The velocity component perpendicular to the bank is just the ferry's own: {vb} m/s.", "The current does not change the crossing time; it only carries the ferry downstream.", "t = {L} / {vb} = {=L/vb} s."],
+          de: ["Die Geschwindigkeitskomponente senkrecht zum Ufer ist nur die der Fähre: {vb} m/s.", "Die Strömung ändert die Überfahrtszeit nicht, sie versetzt nur.", "t = {L} / {vb} = {=L/vb} s."],
+        },
+      },
+      { // 3: kano; yere göre alınan yol (yer değiştirme)
+        vars: { p: { values: [1, 2, 3, 4] }, vb: "pick(p, 4, 3, 12, 8)", va: "pick(p, 3, 4, 5, 6)", L: "pick(p, 80, 60, 120, 160)", x: "va * L / vb", D: "sqrt(L * L + x * x)" },
+        answer: "D", unit: "m",
+        distractors: ["L + x", "L", "x", "L * (vb + va) / vb", "sqrt(L * L - x * x)"],
+        where: "D == round(D)",
+        text: T(
+          "Genişliği {L} m olan bir nehirde akıntının hızı {va} m/s'dir. Suya göre {vb} m/s süratle kürek çeken bir kanocu, kanonun burnunu kıyıya dik tutarak karşı kıyıya geçiyor. Kanonun başlangıç noktasına göre yer değiştirmesinin büyüklüğü kaç m'dir?",
+          "A river is {L} m wide and the current flows at {va} m/s. A canoeist paddling at {vb} m/s relative to the water crosses with the bow pointing perpendicular to the bank. What is the magnitude of the canoe's displacement from its starting point, in metres?",
+          "Ein Fluss ist {L} m breit, die Strömung hat {va} m/s. Ein Kanute paddelt mit {vb} m/s relativ zum Wasser, den Bug senkrecht zum Ufer. Wie groß ist der Betrag der Verschiebung des Kanus vom Startpunkt in Metern?"),
+        figure: (v, f) => {
+          const s = f.svg(300, 160);
+          s.add(f.line(10, 20, 290, 20, "ln thick"), f.line(10, 140, 290, 140, "ln thick"), f.dot(60, 140, 3), f.dashed(60, 140, 60, 20), f.arrow(60, 140, 180, 22, "ln"), f.arrow(220, 80, 270, 80, "acc"), f.text(245, 70, f.$("va") + " m/s", { cls: "mut", size: 10 }), f.dimV(30, 20, 140, f.$("L") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Geçiş süresi t = {L} / {vb} = {=L/vb} s; sürüklenme x = {va} · {=L/vb} = {x} m.", "Yer değiştirme, dik kenarları {L} m ve {x} m olan üçgenin hipotenüsüdür.", "√({L}² + {x}²) = {D} m."],
+          en: ["Crossing time t = {L} / {vb} = {=L/vb} s; drift x = {va} · {=L/vb} = {x} m.", "The displacement is the hypotenuse of the right triangle with legs {L} m and {x} m.", "√({L}² + {x}²) = {D} m."],
+          de: ["Überfahrtszeit t = {L} / {vb} = {=L/vb} s; Versatz x = {va} · {=L/vb} = {x} m.", "Die Verschiebung ist die Hypotenuse mit den Katheten {L} m und {x} m.", "√({L}² + {x}²) = {D} m."],
+        },
+      },
+      { // 4: yüzme yarışı; tam karşıya çıkmak için akıntıya karşı yönelme, geçiş süresi
+        vars: { p: { values: [1, 2, 3, 4] }, vb: "pick(p, 5, 5, 10, 13)", va: "pick(p, 3, 4, 6, 5)", u: "sqrt(vb * vb - va * va)", L: { values: [120, 240, 360] }, T: "L / u" },
+        where: "T == round(T)",
+        answer: "T", unit: "s",
+        distractors: ["L / vb", "L / (vb - va)", "L / (vb + va)", "L / va", "L / sqrt(vb * vb + va * va)"],
+        text: T(
+          "Genişliği {L} m olan bir nehirde akıntının hızı {va} m/s'dir. Suya göre {vb} m/s süratle yüzebilen bir yüzücü, karşı kıyıda tam karşısındaki noktaya çıkabilmek için akıntıya karşı uygun bir açıyla yüzüyor. Yüzücü karşı kıyıya kaç saniyede ulaşır?",
+          "A river is {L} m wide and the current flows at {va} m/s. A swimmer who can swim at {vb} m/s relative to the water aims upstream at a suitable angle so as to land at the point directly opposite. How many seconds does the crossing take?",
+          "Ein Fluss ist {L} m breit, die Strömung hat {va} m/s. Eine Schwimmerin mit {vb} m/s relativ zum Wasser schwimmt schräg gegen die Strömung, um genau gegenüber anzukommen. Wie viele Sekunden dauert die Überquerung?"),
+        figure: (v, f) => {
+          const s = f.svg(300, 160);
+          s.add(f.line(10, 20, 290, 20, "ln thick"), f.line(10, 140, 290, 140, "ln thick"), f.dot(150, 140, 3), f.dot(150, 20, 3), f.arrow(150, 140, 110, 60, "acc"), f.arrow(150, 140, 150, 60, "ln"), f.arrow(210, 100, 260, 100, "acc"), f.text(235, 90, f.$("va") + " m/s", { cls: "mut", size: 10 }), f.dimV(30, 20, 140, f.$("L") + " m", false));
+          return s;
+        },
+        steps: {
+          tr: ["Tam karşıya çıkmak için yüzücünün hızının akıntıya paralel bileşeni akıntıyı dengelemelidir: {va} m/s.", "Kıyıya dik bileşen: √({vb}² − {va}²) = {u} m/s.", "t = {L} / {u} = {T} s."],
+          en: ["To land directly opposite, the swimmer's velocity component along the river must cancel the current: {va} m/s.", "Component across: √({vb}² − {va}²) = {u} m/s.", "t = {L} / {u} = {T} s."],
+          de: ["Um genau gegenüber anzukommen, muss die Komponente längs des Flusses die Strömung ausgleichen: {va} m/s.", "Komponente quer: √({vb}² − {va}²) = {u} m/s.", "t = {L} / {u} = {T} s."],
+        },
+      },
+      { // 5: yan rüzgârda kuzeye yönelen planör; sürüklenme
+        vars: { vb: { values: [20, 25, 30, 40] }, va: { values: [5, 8, 10] }, L: { values: [2000, 3000, 4000, 6000] }, x: "va * L / vb" },
+        where: "x == round(x)",
+        answer: "x", unit: "m",
+        distractors: ["L", "vb * L / va", "(va + vb) * L / vb", "x / 2", "va * L / (vb + va)"],
+        text: T(
+          "Bir planör, havaya göre {vb} m/s süratle burnunu tam kuzeye tutarak uçuyor; bu sırada doğuya doğru {va} m/s süratle esen sabit bir rüzgâr vardır. Planör kuzey doğrultusunda {L} m ilerlediğinde, başlangıçtaki kuzey çizgisinden doğuya doğru kaç m sürüklenmiş olur?",
+          "A glider points due north and flies at {vb} m/s relative to the air; a steady wind blows towards the east at {va} m/s. When the glider has advanced {L} m northwards, how far east of its original north line has it drifted, in metres?",
+          "Ein Segelflugzeug fliegt mit {vb} m/s relativ zur Luft, die Nase genau nach Norden; ein gleichmäßiger Wind weht mit {va} m/s nach Osten. Wie viele Meter ist es nach Osten abgetrieben, wenn es {L} m nach Norden vorangekommen ist?"),
+        figure: (v, f) => {
+          const s = f.svg(260, 170);
+          s.add(f.dashed(60, 150, 60, 20), f.arrow(60, 150, 60, 70, "acc"), f.arrow(60, 150, 120, 30, "ln"), f.path("M 52 150 l 8 -14 l 8 14 z", "obj"), f.arrow(160, 100, 210, 100, "acc"), f.text(185, 90, f.t({ tr: "rüzgâr", en: "wind", de: "Wind" }) + " " + f.$("va") + " m/s", { cls: "mut", size: 10 }), f.text(220, 20, "K ↑", { cls: "mut", size: 10 }));
+          return s;
+        },
+        steps: {
+          tr: ["Kuzeye ilerleme yalnız planörün kendi hızıyla olur: t = {L} / {vb} = {=L/vb} s.", "Bu sürede rüzgâr planörü doğuya taşır: x = {va} · t.", "x = {va} · {=L/vb} = {x} m."],
+          en: ["Progress northwards comes only from the glider's own velocity: t = {L} / {vb} = {=L/vb} s.", "In that time the wind carries it east: x = {va} · t.", "x = {va} · {=L/vb} = {x} m."],
+          de: ["Der Fortschritt nach Norden kommt nur von der Eigengeschwindigkeit: t = {L} / {vb} = {=L/vb} s.", "In dieser Zeit treibt der Wind nach Osten: x = {va} · t.", "x = {va} · {=L/vb} = {x} m."],
+        },
+      },
+    ],
+
   });
 
   add({

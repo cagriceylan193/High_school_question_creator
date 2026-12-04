@@ -174,8 +174,25 @@ const SOLVERS = {
   "fiz11-tork-tahterevalli": (s) => (s.G1 * s.d1) / s.G2,
   "fiz11-tork-anahtar": (s) => s.F * s.d * SIN[s.ang],
   "fiz11-kutle-merkezi": (s) => (s.m1 * 0 + s.m2 * s.L) / (s.m1 + s.m2),
-  "fiz11-vektor-bileske": (s) => Math.hypot(s.a, s.b),
-  "fiz11-bagil-nehir": (s) => s.va * (s.L / s.vb),
+  "fiz11-vektor-bileske": (s) => {
+    // bileşenler (a, 0) ve (0, b) vektörleri; kurguya göre büyüklük, eksik bileşen ya da açı
+    const k = s.kurgu || 1;
+    if (k === 4) return Math.sqrt(s.c * s.c - s.a * s.a);
+    if (k === 5) return Math.tan(Math.atan2(s.b, s.a)); // bileşkenin K ipiyle açısı
+    return Math.hypot(s.a, s.b);
+  },
+  "fiz11-bagil-nehir": (s) => {
+    // yere göre hız = (akıntı yönü, karşıya) bileşenleri; konum adım adım ilerletilir
+    const k = s.kurgu || 1;
+    let ux = s.va, uy = s.vb;
+    if (k === 4) { ux = 0; uy = Math.sqrt(s.vb * s.vb - s.va * s.va); }
+    const dt = 1e-3; let x = 0, y = 0, t = 0;
+    while (y + uy * dt < s.L) { x += ux * dt; y += uy * dt; t += dt; }
+    const st = (s.L - y) / uy; x += ux * st; t += st;
+    if (k === 2 || k === 4) return t;
+    if (k === 3) return Math.hypot(x, s.L);
+    return x;
+  },
   // --- madde, basınç, ısı ---
   "fiz-madde-yogunluk": (s) => s.m / s.V,
   "fiz-madde-karisim-hacim": (s) => (s.d1 * s.V1 + s.d2 * s.V2) / (s.V1 + s.V2),
@@ -283,7 +300,14 @@ const SOLVERS = {
   "fiz12-foton-enerji": (s) => 1240 / s.lam,
   "fiz11-makara-verim": (s) => s.G / 2 / (s.eta / 100),
   "fiz11-paralel-levha": (s) => s.V / s.d,
-  "fiz11-bagil-hiz": (s) => Math.abs((s.same ? s.vL : -s.vL) - s.vK),
+  "fiz11-bagil-hiz": (s) => {
+    // işaretli hızlar (K + yönünde); bağıl hız υ_L − υ_K
+    const k = s.kurgu || 1, rel = Math.abs((s.same ? s.vL : -s.vL) - s.vK);
+    if (k === 3) return s.Lb / rel;
+    if (k === 4) return s.d - rel * s.t;
+    if (k === 5) return s.vK + (s.faster ? 1 : -1) * s.w;
+    return rel;
+  },
   "fiz11-coulomb-oran": (s) => (s.F * s.a * s.b) / (s.n * s.n),
   "fiz11-elektrik-alan": (s) => (9e9 * s.q * 1e-6) / (s.r * s.r),
   "fiz11-potansiyel-is": (s) => s.q * (s.VA - s.VB),
