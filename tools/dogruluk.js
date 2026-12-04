@@ -1376,7 +1376,12 @@ const SOLVERS = {
       for (let i = 1; i < C.length; i++) path += Math.hypot(C[i][0] - C[i - 1][0], C[i][1] - C[i - 1][1]);
       const end = C[C.length - 1], disp = Math.hypot(end[0], end[1]);
       const shown1 = s.s1 ? s.vs : s.vh, shown2 = s.s2 ? s.vh : s.vs;
-      return [Math.abs(shown1 - path / s.t) < 1e-9, Math.abs(shown2 - disp / s.t) < 1e-9, s.s3 === 1];
+      // III: kenar boyunca hız vektörleri (sabit sürat); herhangi ikisi farklıysa hız değişmiştir
+      const vel = [];
+      for (let i = 1; i < C.length; i++) { const dx = C[i][0] - C[i - 1][0], dy = C[i][1] - C[i - 1][1], L = Math.hypot(dx, dy); vel.push([dx / L, dy / L]); }
+      const changed = vel.some((u) => Math.hypot(u[0] - vel[0][0], u[1] - vel[0][1]) > 1e-9);
+      const claimChanged = s.c3 === 1;                                         // c3 = 1: metin "hız değişmiştir" der
+      return [Math.abs(shown1 - path / s.t) < 1e-9, Math.abs(shown2 - disp / s.t) < 1e-9, claimChanged === changed];
     },
   },
   "fiz9-hareket-turleri-siniflama-yargi": {
@@ -1402,11 +1407,26 @@ const SOLVERS = {
   "fiz9-kuvvet-temel-kuvvetler-yargi": {
     statements: (s) => {
       const FORCE_OF_EVENT = { 1: 1, 2: 3, 3: 4, 4: 2 };                       // 1 güçlü, 2 EM, 3 zayıf, 4 kütle çekim
-      const claimed = s.f1;
-      const II = s.s2 === 1;                                                    // her varyantta s2 = 1 doğru bilgiyi yazar
-      const weakest = 4, strongerEM = true;                                    // en zayıf kütle çekim; iki protonda F_e ≫ F_g
-      const III = s.a3 === 1 ? (s.s3 === 1) === strongerEM : (s.s3 === 1 ? 4 : 3) === weakest;
-      return [claimed === FORCE_OF_EVENT[s.a1], II, III];
+      // II: metnin iddiası (varyant a2, seçenek c2) → [özellik, kuvvet, değer]; gerçek değerler kendi tablolarımızdan
+      const RANGE_M = { 1: 1e-15, 2: Infinity, 3: 1e-18, 4: Infinity };
+      const rangeClass = (f) => (RANGE_M[f] === Infinity ? "inf" : RANGE_M[f] < 1e-13 ? "nuc" : "?");
+      const emSigns = new Set([[1, 1], [1, -1], [-1, -1]].map(([q1, q2]) => Math.sign(q1 * q2)));   // + itme, − çekme
+      const signClass = (f) => (f === 2 ? (emSigns.size === 2 ? "both" : "one") : "attract");
+      const CLAIM2 = { 1: { 1: ["range", 4, "inf"], 2: ["range", 4, "nuc"] }, 2: { 1: ["range", 1, "inf"], 2: ["range", 1, "nuc"] }, 3: { 1: ["sign", 2, "both"], 2: ["sign", 2, "attract"] } };
+      const [prop, force, val] = CLAIM2[s.a2][s.c2];
+      const II = (prop === "range" ? rangeClass(force) : signClass(force)) === val;
+      // III: iki proton için F_e / F_g (uzaklık sadeleşir) ya da göreli şiddet üsleriyle en zayıf kuvvet
+      let III;
+      if (s.a3 === 1) {
+        const k = 8.99e9, e = 1.602e-19, Gn = 6.674e-11, mp = 1.673e-27;
+        const ratio = (k * e * e) / (Gn * mp * mp);                            // ≈ 1,2 · 10^36
+        III = s.c3 === 1 ? ratio > 1e3 : ratio < 1e-3;                         // c3 = 1 "çok büyük", 2 "çok küçük"
+      } else {
+        const strength = { 1: 0, 2: -2, 3: -6, 4: -38 };
+        const weakest = Object.keys(strength).map(Number).reduce((a, b) => (strength[b] < strength[a] ? b : a));
+        III = (s.c3 === 1 ? 3 : 4) === weakest;                                // c3 = 1 "zayıf nükleer", 2 "kütle çekim"
+      }
+      return [s.f1 === FORCE_OF_EVENT[s.a1], II, III];
     },
   },
   "fiz9-kuvvet-temel-kuvvet-siddet-menzil-siralama": {
@@ -1455,23 +1475,59 @@ const SOLVERS = {
   },
   "fiz9-akis-gunluk-hayat-surat-basinc-yargi": {
     statements: (s) => {
-      // Her varyantta s = 1 fiziksel olarak doğru durumu yazar: dar yerde hızlı akış, hızlı akışta düşük basınç
-      const fasterWhereNarrow = true, lowPressureWhereFast = true;
-      return [(s.s1 === 1) === fasterWhereNarrow, (s.s2 === 1) === lowPressureWhereFast, (s.s3 === 1) === lowPressureWhereFast];
+      // Model: Q = A · v (süreklilik), aynı yükseklikte P + ½ ρ v² = sabit (Bernoulli)
+      const Q = 1, Aw = 2, An = 0.5, rho = 1000;
+      const vW = Q / Aw, vN = Q / An;
+      const PN_minus_PW = 0.5 * rho * (vW * vW - vN * vN);
+      // I: metnin iddia ettiği "dar yerde sürat değişimi" işareti (varyant a1, seçenek c1)
+      const CLAIM1 = { 1: { 1: 1, 2: -1 }, 2: { 1: -1, 2: 1 }, 3: { 1: 1, 2: -1 } };
+      const I = CLAIM1[s.a1][s.c1] === Math.sign(vN - vW);
+      // II: iddia edilen P(hızlı) − P(durgun/yavaş) işareti
+      const vFast = 20, vSlow = 0, rhoAir = 1.2;
+      const fastMinusSlow = 0.5 * rhoAir * (vSlow * vSlow - vFast * vFast);
+      const CLAIM2 = { 1: { 1: -1, 2: 1 }, 2: { 1: 1, 2: -1 }, 3: { 1: -1, 2: 1 } };
+      const II = CLAIM2[s.a2][s.c2] === Math.sign(fastMinusSlow);
+      // III: a3 = 1 dar − geniş basınç farkı işareti; a3 = 2 pipetteki su seviyesi değişimi (+ yükselir)
+      let III;
+      if (s.a3 === 1) III = (s.c3 === 1 ? -1 : 1) === Math.sign(PN_minus_PW);
+      else {
+        const P0 = 101300, Ptop = P0 - 0.5 * rhoAir * vFast * vFast;            // pipet ağzında hızlı hava
+        const dh = (P0 - Ptop) / (1000 * G);                                     // kaptaki yüzeye P0 etki eder
+        III = (s.c3 === 1 ? -1 : 1) === Math.sign(dh);                           // c3 = 1 "alçalır", 2 "yükselir"
+      }
+      return [I, II, III];
     },
   },
   // --- ısı aktarımı ve iç enerji (fizik-isi-aktarim.js): kendi sınıflama tablosu, satır karşılaştırması, P = kAΔT/ℓ ---
   "fiz9-isi-aktarim-yollari-yalitim-yargi": {
     statements: (s) => {
       const WAY = [0, 1, 1, 1, 2, 2, 2, 3, 3, 3];                              // 1 iletim, 2 konveksiyon, 3 ışıma
-      return [s.c1 === WAY[s.e1], s.c2 === WAY[s.e2], s.s3 === 1];            // yalıtım varyantlarında s3 = 1 doğru bilgidir
+      let III;
+      if (s.a3 === 1) {
+        // vakum: madde gerektiren aktarım yolları engellenir; iddia: c3 = 1 {iletim, konveksiyon}, 2 {ışıma}
+        const NEEDS_MATTER = { 1: true, 2: true, 3: false };
+        const blocked = [1, 2, 3].filter((w) => NEEDS_MATTER[w]).join(","), claimed = s.c3 === 1 ? "1,2" : "3";
+        III = blocked === claimed;
+      } else if (s.a3 === 2) {
+        const kAir = 0.026, kGlass = 0.9;                                       // W/(m·K)
+        const airPoor = kAir < 0.1 * kGlass, claimPoor = s.c3 === 2;            // c3 = 1 "iyi iletir", 2 "iyi iletmez"
+        III = claimPoor === airPoor && airPoor;                                  // ısı kaybını ancak kötü iletken azaltır
+      } else {
+        const kAir = 0.026, Tbody = 37, Tair = 25;                              // hapsolan hava vücuttan soğuk
+        III = s.c3 === 1 ? kAir < 0.1 : Tair > Tbody;                           // c3 = 2 "hava vücuda ısı verir"
+      }
+      return [s.c1 === WAY[s.e1], s.c2 === WAY[s.e2], III];
     },
   },
   "fiz9-isi-iletim-mum-deneyi-degisken-yargi": {
     statements: (s) => {
       const row = (X) => [s["m" + X], s["l" + X], s["k" + X]];
       const onlyDiff = (A, B, k) => A.every((x, i) => (i === k - 1) === (x !== B[i]));
-      return [onlyDiff(row("K"), row("L"), s.a1), onlyDiff(row("L"), row("M"), s.a2), s.s3 === 1];
+      // III: P = k · A · ΔT / ℓ; mumun erime süresi t = Q / P. Varyanta göre ℓ yarıya iner, A ya da k iki katına çıkar.
+      const P = (k, A, l) => (k * A * 80) / l, before = P(1, 1, 1);
+      const after = [P(1, 1, 0.5), P(1, 2, 1), P(2, 1, 1)][s.a3 - 1];
+      const shorter = 1 / after < 1 / before, claimShorter = s.c3 === 1;
+      return [onlyDiff(row("K"), row("L"), s.a1), onlyDiff(row("L"), row("M"), s.a2), claimShorter === shorter];
     },
   },
   "fiz9-isi-iletim-hizi-cubuk-siralama": {
@@ -1510,10 +1566,28 @@ const SOLVERS = {
   },
   "fiz9-genlesme-bimetal-termostat-yargi": {
     statements: (s) => {
-      // ısıtınca: daha çok uzayan (büyük α) dışta → bükülme küçük α tarafına; X üstte
-      const heatUp = s.aX < s.aY, coolUp = !heatUp;
-      const t3 = s.a3 === 1 ? s.s3 === 1 : (s.s3 === 1) === true;              // dış yüzde büyük α
-      return [(s.c1 === 1) === heatUp, (s.c2 === 1) === coolUp, t3];
+      // Timoshenko bimetal eğriliği (eşit kalınlık ve esneklik): κ = 1,5 · (α_alt − α_üst) · ΔT / h.
+      // κ > 0: şerit yukarı (üst katman X tarafına) bükülür; eğrilik merkezi bükülme tarafındadır.
+      const h = 0.001, kappa = (aTop, aBot, dT) => (1.5 * (aBot - aTop) * 1e-6 * dT) / h;
+      const up = (dT) => kappa(s.aX, s.aY, dT) > 0;
+      const I = (s.c1 === 1) === up(+60), II = (s.c2 === 1) === up(-30);
+      let III;
+      if (s.a3 === 1) {
+        // Varsayımsal şerit: iki katman da X metalinden; ısıtınca eğrilik sıfır mı?
+        const straight = Math.abs(kappa(s.aX, s.aX, 60)) < 1e-12;
+        III = (s.c3 === 1) === straight;                                        // c3 = 1 "bükülmeden yalnızca uzar"
+      } else {
+        // Isıtılan şeritte dış (eğrilik merkezinden uzak) katman: yukarı bükülürse alt (Y), aşağı bükülürse üst (X).
+        // Dış katmanın yay uzunluğu (R + h/2)·θ, iç katmanınki (R − h/2)·θ: dıştaki katman daha çok uzamış olmalı.
+        const k = kappa(s.aX, s.aY, 60), R = 1 / Math.abs(k), theta = 0.1 * Math.abs(k);   // L0 = 0,1 m
+        const outer = k > 0 ? "Y" : "X", inner = outer === "X" ? "Y" : "X";
+        const arcOuter = (R + h / 2) * theta, arcInner = (R - h / 2) * theta;
+        const strain = (m) => s["a" + m] * 1e-6 * 60;                            // serbest uzama oranı
+        const consistent = (arcOuter > arcInner) === (strain(outer) > strain(inner));   // geometri ile genleşme uyumlu mu
+        const outerLarger = s["a" + outer] > s["a" + inner];
+        III = consistent && (s.c3 === 1) === outerLarger;                       // c3 = 1 "dışta büyük katsayılı metal"
+      }
+      return [I, II, III];
     },
   },
   // --- termometre ölçekleri (fizik-termometre-tyt.js): iki sabit noktadan doğrusal eşleme ---

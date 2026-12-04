@@ -1,6 +1,6 @@
 // FİZİK · Akışkanlarda kesit alanı – sürat – basınç — Maarif 2026, 9. sınıf (FİZ.9.3.7):
 //   1) sulama borusunun üç bölümünde akış sürati (A · v sabit; alan ya da çap verilir, şekilli, mc),
-//   2) yatay borunun üç bölümüne takılı düşey tüplerdeki su yükseklikleri (şekilli, order),
+//   2) yatay borunun üç bölümüne takılı düşey tüplerdeki su seviyeleri (şekilli, order),
 //   3) günlük hayatta sürat–basınç ilişkisi yargıları (statements).
 // Tüm sorular, metinler ve şekiller bu proje için özgün olarak yazılmıştır (MEB/ÖSYM/yayınevi
 // sorularından alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız olarak yeniden hesaplar.
@@ -80,7 +80,7 @@
     },
   });
 
-  // ---------- 2) Düşey tüplerdeki su yükseklikleri (şekilli, order) ----------
+  // ---------- 2) Düşey tüplerdeki su seviyeleri (şekilli, order) ----------
   // Kararlı akışta A · v sabittir: geniş bölümde sürat küçük, çeper basıncı büyük → tüpte su daha yüksek.
   // Yanılgılar: "dar yerde su sıkışır, basınç artar" (1 / A sırası) ve "basınç akış yönünde hep azalır" (konum sırası).
   const N = { values: [1, 2, 3, 4] };
@@ -92,9 +92,9 @@
     lures: [{ K: "1 / nK", L: "1 / nL", M: "1 / nM" }, { K: "if(dir == 1, 3, 1)", L: "2", M: "if(dir == 1, 1, 3)" }],
     symbol: "h",
     text: T(
-      "Bir laboratuvarda su, bir pompa yardımıyla şekildeki yatay borunun içinden {if:dir == 1|soldan sağa (K'den M'ye)|sağdan sola (M'den K'ye)} kararlı biçimde akıtılıyor. Borunun K, L ve M bölümlerinin kesit alanları şekilde verilmiştir. Her bölümün üstüne, ağzı açık birer düşey cam tüp takılmıştır. Tüplerdeki su yükseklikleri h<sub>K</sub>, h<sub>L</sub> ve h<sub>M</sub> arasındaki ilişki nedir? (Su sıkıştırılamaz, sürtünme önemsizdir.)",
-      "In a laboratory, a pump drives water steadily through the horizontal pipe in the figure {if:dir == 1|from left to right (from K to M)|from right to left (from M to K)}. The cross-sectional areas of sections K, L and M are given in the figure. An open vertical glass tube is fitted on top of each section. How are the water heights h<sub>K</sub>, h<sub>L</sub> and h<sub>M</sub> in the tubes related? (Water is incompressible; friction is negligible.)",
-      "In einem Labor wird Wasser mit einer Pumpe gleichmäßig durch das abgebildete waagerechte Rohr {if:dir == 1|von links nach rechts (von K nach M)|von rechts nach links (von M nach K)} gepumpt. Die Querschnittsflächen der Abschnitte K, L und M stehen in der Abbildung. Auf jedem Abschnitt sitzt ein oben offenes, senkrechtes Glasrohr. Wie verhalten sich die Wasserhöhen h<sub>K</sub>, h<sub>L</sub> und h<sub>M</sub> in den Röhren? (Wasser ist inkompressibel, Reibung ist vernachlässigbar.)",
+      "Bir laboratuvarda su, bir pompa yardımıyla şekildeki yatay borunun içinden {if:dir == 1|soldan sağa (K'den M'ye)|sağdan sola (M'den K'ye)} kararlı biçimde akıtılıyor. Borunun K, L ve M bölümlerinin kesit alanları şekilde verilmiştir. Her bölümün üstüne, ağzı açık birer düşey cam tüp takılmıştır. Tüplerdeki su seviyeleri h<sub>K</sub>, h<sub>L</sub> ve h<sub>M</sub> arasındaki ilişki nedir? (Su sıkıştırılamaz, sürtünme önemsizdir.)",
+      "In a laboratory, a pump drives water steadily through the horizontal pipe in the figure {if:dir == 1|from left to right (from K to M)|from right to left (from M to K)}. The cross-sectional areas of sections K, L and M are given in the figure. An open vertical glass tube is fitted on top of each section. How are the water levels h<sub>K</sub>, h<sub>L</sub> and h<sub>M</sub> in the tubes related? (Water is incompressible; friction is negligible.)",
+      "In einem Labor wird Wasser mit einer Pumpe gleichmäßig durch das abgebildete waagerechte Rohr {if:dir == 1|von links nach rechts (von K nach M)|von rechts nach links (von M nach K)} gepumpt. Die Querschnittsflächen der Abschnitte K, L und M stehen in der Abbildung. Auf jedem Abschnitt sitzt ein oben offenes, senkrechtes Glasrohr. Wie verhalten sich die Wasserstände h<sub>K</sub>, h<sub>L</sub> und h<sub>M</sub> in den Röhren? (Wasser ist inkompressibel, Reibung ist vernachlässigbar.)",
     ),
     figure: (v, f) => {
       const s = f.svg(340, 190);
@@ -120,60 +120,63 @@
     id: "fiz9-akis-gunluk-hayat-surat-basinc-yargi", level: 2,
     vars: {
       a1: { min: 1, max: 3 }, a2: { min: 1, max: 3 }, a3: { min: 1, max: 2 },
-      s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+      c1: { values: [1, 2] }, c2: { values: [1, 2] }, c3: { values: [1, 2] },
+      t1: "c1 == pick(a1, 1, 2, 1)",
+      t2: "c2 == pick(a2, 1, 2, 1)",
+      t3: "c3 == pick(a3, 1, 2)",
     },
     statements: [
       {
         text: T(sel("a1", [
-          "Bahçe hortumunun ucu parmakla kısmen kapatılınca (musluk aynı açıklıkta) suyun hortumdan çıkış sürati {if:s1|artar|azalır}.",
-          "Bir dere, yatağının daraldığı bölümde (derinlik aynı kalırsa) geniş bölüme göre daha {if:s1|hızlı|yavaş} akar.",
-          "Kesiti küçülen bir damardan geçen kanın sürati, damarın daralan bölümünde {if:s1|artar|azalır}.",
+          "Bahçe hortumunun ucu parmakla kısmen kapatılınca (musluk aynı açıklıkta) suyun hortumdan çıkış sürati {if:c1 == 1|artar|azalır}.",
+          "Bir dere, yatağının daraldığı bölümde (derinlik aynı kalırsa) geniş bölüme göre daha {if:c1 == 1|yavaş|hızlı} akar.",
+          "Kesiti küçülen bir damardan geçen kanın sürati, damarın daralan bölümünde {if:c1 == 1|artar|azalır}.",
         ]), sel("a1", [
-          "When the end of a garden hose is partly covered with a finger (the tap stays open the same amount), the water leaves the hose {if:s1|faster|more slowly}.",
-          "Where its bed narrows (at the same depth), a stream flows {if:s1|faster|more slowly} than in the wide part.",
-          "Blood passing through a narrowed section of a blood vessel moves {if:s1|faster|more slowly} in the narrowed part.",
+          "When the end of a garden hose is partly covered with a finger (the tap stays open the same amount), the water leaves the hose {if:c1 == 1|faster|more slowly}.",
+          "Where its bed narrows (at the same depth), a stream flows {if:c1 == 1|more slowly|faster} than in the wide part.",
+          "Blood passing through a narrowed section of a blood vessel moves {if:c1 == 1|faster|more slowly} in the narrowed part.",
         ]), sel("a1", [
-          "Hält man das Ende eines Gartenschlauchs teilweise mit dem Finger zu (der Hahn bleibt gleich weit offen), tritt das Wasser {if:s1|schneller|langsamer} aus.",
-          "Ein Bach fließt dort, wo sein Bett enger wird (bei gleicher Tiefe), {if:s1|schneller|langsamer} als im breiten Teil.",
-          "Blut strömt im verengten Teil eines Blutgefäßes {if:s1|schneller|langsamer} als davor.",
+          "Hält man das Ende eines Gartenschlauchs teilweise mit dem Finger zu (der Hahn bleibt gleich weit offen), tritt das Wasser {if:c1 == 1|schneller|langsamer} aus.",
+          "Ein Bach fließt dort, wo sein Bett enger wird (bei gleicher Tiefe), {if:c1 == 1|langsamer|schneller} als im breiten Teil.",
+          "Blut strömt im verengten Teil eines Blutgefäßes {if:c1 == 1|schneller|langsamer} als davor.",
         ])),
-        truth: "s1",
+        truth: "t1",
       },
       {
         text: T(sel("a2", [
-          "Şiddetli rüzgârda bir çatının üstünden hızla akan havanın basıncı, çatı altındaki durgun havanın basıncından {if:s2|küçük|büyük} olduğu için çatı yukarı doğru kalkabilir.",
-          "Yan yana ve aynı yönde hızla ilerleyen iki teknenin birbirine yaklaşma eğiliminin nedeni, aralarında hızlı akan suyun basıncının dış taraftakinden {if:s2|küçük|büyük} olmasıdır.",
-          "Hızla geçen bir trenin yakınındaki hafif bir kâğıdın trene doğru sürüklenmesinin nedeni, trenin yanındaki hızlı akan havanın basıncının {if:s2|azalmasıdır|artmasıdır}.",
+          "Şiddetli rüzgârda bir çatının üstünden hızla akan havanın basıncı, çatı altındaki durgun havanın basıncından {if:c2 == 1|küçük|büyük} olduğu için çatı yukarı doğru kalkabilir.",
+          "Yan yana ve aynı yönde hızla ilerleyen iki teknenin birbirine yaklaşma eğiliminin nedeni, aralarında hızlı akan suyun basıncının dış taraftakinden {if:c2 == 1|büyük|küçük} olmasıdır.",
+          "Hızla geçen bir trenin yakınındaki hafif bir kâğıdın trene doğru sürüklenmesinin nedeni, trenin yanındaki hızlı akan havanın basıncının {if:c2 == 1|azalmasıdır|artmasıdır}.",
         ]), sel("a2", [
-          "In a strong wind a roof can lift off, because the pressure of the fast-moving air above the roof is {if:s2|lower|higher} than that of the still air beneath it.",
-          "Two boats moving fast side by side in the same direction tend to come together because the pressure of the fast-flowing water between them is {if:s2|lower|higher} than on their outer sides.",
-          "A light sheet of paper near a passing fast train is pulled towards the train because the pressure of the fast-moving air next to the train {if:s2|decreases|increases}.",
+          "In a strong wind a roof can lift off, because the pressure of the fast-moving air above the roof is {if:c2 == 1|lower|higher} than that of the still air beneath it.",
+          "Two boats moving fast side by side in the same direction tend to come together because the pressure of the fast-flowing water between them is {if:c2 == 1|higher|lower} than on their outer sides.",
+          "A light sheet of paper near a passing fast train is pulled towards the train because the pressure of the fast-moving air next to the train {if:c2 == 1|decreases|increases}.",
         ]), sel("a2", [
-          "Bei starkem Wind kann ein Dach abheben, weil der Druck der schnell über das Dach strömenden Luft {if:s2|kleiner|größer} ist als der Druck der ruhenden Luft darunter.",
-          "Zwei schnell nebeneinander in dieselbe Richtung fahrende Boote nähern sich, weil der Druck des schnell zwischen ihnen strömenden Wassers {if:s2|kleiner|größer} ist als auf ihren Außenseiten.",
-          "Ein leichtes Blatt Papier neben einem schnell vorbeifahrenden Zug wird zum Zug hin gezogen, weil der Druck der schnell strömenden Luft neben dem Zug {if:s2|abnimmt|zunimmt}.",
+          "Bei starkem Wind kann ein Dach abheben, weil der Druck der schnell über das Dach strömenden Luft {if:c2 == 1|kleiner|größer} ist als der Druck der ruhenden Luft darunter.",
+          "Zwei schnell nebeneinander in dieselbe Richtung fahrende Boote nähern sich, weil der Druck des schnell zwischen ihnen strömenden Wassers {if:c2 == 1|größer|kleiner} ist als auf ihren Außenseiten.",
+          "Ein leichtes Blatt Papier neben einem schnell vorbeifahrenden Zug wird zum Zug hin gezogen, weil der Druck der schnell strömenden Luft neben dem Zug {if:c2 == 1|abnimmt|zunimmt}.",
         ])),
-        truth: "s2",
+        truth: "t2",
       },
       {
         text: T(sel("a3", [
-          "Daralan yatay bir borudan akan suyun, borunun dar bölümünde çeperlere uyguladığı basınç, geniş bölümdekinden {if:s3|küçüktür|büyüktür}.",
-          "Bir pipetin açık ucunun hemen üzerinden yatay olarak hızla hava üflenirse, ucu suya daldırılmış düşey pipetteki su {if:s3|yükselir|alçalır}.",
+          "Daralan yatay bir borudan akan suyun, borunun dar bölümünde çeperlere uyguladığı basınç, geniş bölümdekinden {if:c3 == 1|küçüktür|büyüktür}.",
+          "Bir pipetin açık ucunun hemen üzerinden yatay olarak hızla hava üflenirse, ucu suya daldırılmış düşey pipetteki su {if:c3 == 1|alçalır|yükselir}.",
         ]), sel("a3", [
-          "Water flowing through a narrowing horizontal pipe exerts {if:s3|less|more} pressure on the walls in the narrow part than in the wide part.",
-          "If air is blown fast and horizontally just over the open top of a vertical straw whose lower end is in water, the water in the straw {if:s3|rises|falls}.",
+          "Water flowing through a narrowing horizontal pipe exerts {if:c3 == 1|less|more} pressure on the walls in the narrow part than in the wide part.",
+          "If air is blown fast and horizontally just over the open top of a vertical straw whose lower end is in water, the water in the straw {if:c3 == 1|falls|rises}.",
         ]), sel("a3", [
-          "Wasser, das durch ein sich verengendes waagerechtes Rohr strömt, übt im engen Teil einen {if:s3|kleineren|größeren} Druck auf die Rohrwand aus als im weiten Teil.",
-          "Bläst man schnell und waagerecht knapp über die obere Öffnung eines senkrechten Strohhalms, dessen unteres Ende im Wasser steht, so {if:s3|steigt|sinkt} das Wasser im Halm.",
+          "Wasser, das durch ein sich verengendes waagerechtes Rohr strömt, übt im engen Teil einen {if:c3 == 1|kleineren|größeren} Druck auf die Rohrwand aus als im weiten Teil.",
+          "Bläst man schnell und waagerecht knapp über die obere Öffnung eines senkrechten Strohhalms, dessen unteres Ende im Wasser steht, so {if:c3 == 1|sinkt|steigt} das Wasser im Halm.",
         ])),
-        truth: "s3",
+        truth: "t3",
       },
     ],
-    lures: [["s1", "1 - s2", "1 - s3"]],
+    lures: [["if(t2 + t3 == 2, 1, t1)", "1 - t2", "1 - t3"]],   // II ve III doğruyken yanılgı boş kalmasın
     text: T(
-      "Akışkanların sürati ile basıncı arasındaki ilişkiyle ilgili aşağıdaki yargılardan hangileri doğrudur? (Akışlar kararlı, akışkanlar sıkıştırılamaz kabul edilecektir.)",
-      "Which of the following statements about the relation between the speed and the pressure of a fluid are correct? (Flows are steady and fluids are taken to be incompressible.)",
-      "Welche der folgenden Aussagen über den Zusammenhang zwischen Geschwindigkeit und Druck eines strömenden Fluids sind richtig? (Die Strömungen sind gleichmäßig, die Fluide gelten als inkompressibel.)",
+      "Akan bir akışkanın sürati ile basıncı arasındaki ilişki inceleniyor (akışlar kararlı, akışkanlar sıkıştırılamaz kabul edilecektir). Buna göre,",
+      "Consider the relation between the speed and the pressure of a flowing fluid (flows are steady and fluids are taken to be incompressible).",
+      "Betrachtet wird der Zusammenhang zwischen Geschwindigkeit und Druck eines strömenden Fluids (die Strömungen sind gleichmäßig, die Fluide gelten als inkompressibel).",
     ),
   });
 
@@ -202,41 +205,41 @@
     "fiz9-akis-dusey-tup-yukseklik-siralama": {
       tr: [
         "Kararlı akışta A · v sabittir: kesiti büyük bölümde su yavaş, kesiti küçük bölümde hızlı akar.",
-        "Akış sürati büyük olan yerde akışkanın çeperlere uyguladığı basınç küçüktür. Tüpteki su yüksekliği o bölümdeki basınçla orantılıdır.",
-        "Kesitler: K → {nK}S, L → {nL}S, M → {nM}S. En geniş bölümde basınç ve su yüksekliği en büyük, en dar bölümde en küçüktür; kesitleri eşit bölümlerde yükseklikler eşittir.",
+        "Akış sürati büyük olan yerde akışkanın çeperlere uyguladığı basınç küçüktür. Bir bölümdeki basınç ne kadar büyükse o bölümün tüpündeki su seviyesi o kadar yüksek olur.",
+        "Kesitler: K → {nK}S, L → {nL}S, M → {nM}S. En geniş bölümde basınç en büyük, su seviyesi en yüksek; en dar bölümde basınç en küçük, su seviyesi en alçaktır. Kesitleri eşit bölümlerde su seviyeleri eşittir.",
         "(Sık hatalar: \"dar yerde su sıkışır, basınç artar\" düşüncesi; sürtünme önemsiz olduğu hâlde basıncın akış yönünde hep azaldığını sanmak.)",
       ],
       en: [
         "In steady flow A · v is constant: water moves slowly where the cross-section is large and fast where it is small.",
-        "Where the flow speed is high, the pressure of the fluid on the walls is low. The water height in a tube is proportional to the pressure in that section.",
-        "Cross-sections: K → {nK}S, L → {nL}S, M → {nM}S. The pressure and the water height are greatest in the widest section and smallest in the narrowest; sections with equal cross-sections have equal heights.",
+        "Where the flow speed is high, the pressure of the fluid on the walls is low. The greater the pressure in a section, the higher the water level in its tube.",
+        "Cross-sections: K → {nK}S, L → {nL}S, M → {nM}S. The pressure and the water level are highest in the widest section and lowest in the narrowest; sections with equal cross-sections have equal water levels.",
         "(Common mistakes: thinking \"water is squeezed in the narrow part, so the pressure rises\"; thinking the pressure always falls along the flow although friction is negligible.)",
       ],
       de: [
         "Bei gleichmäßiger Strömung ist A · v konstant: Wo der Querschnitt groß ist, strömt das Wasser langsam, wo er klein ist, schnell.",
-        "Wo die Strömungsgeschwindigkeit groß ist, ist der Druck des Fluids auf die Wand klein. Die Wasserhöhe im Röhrchen ist proportional zum Druck in diesem Abschnitt.",
-        "Querschnitte: K → {nK}S, L → {nL}S, M → {nM}S. Im weitesten Abschnitt sind Druck und Wasserhöhe am größten, im engsten am kleinsten; gleiche Querschnitte ergeben gleiche Höhen.",
+        "Wo die Strömungsgeschwindigkeit groß ist, ist der Druck des Fluids auf die Wand klein. Je größer der Druck in einem Abschnitt, desto höher steht das Wasser in dessen Röhrchen.",
+        "Querschnitte: K → {nK}S, L → {nL}S, M → {nM}S. Im weitesten Abschnitt sind Druck und Wasserstand am größten, im engsten am kleinsten; gleiche Querschnitte ergeben gleiche Wasserstände.",
         "(Häufige Fehler: \"im engen Teil wird das Wasser zusammengedrückt, der Druck steigt\"; annehmen, der Druck falle in Strömungsrichtung immer, obwohl die Reibung vernachlässigbar ist.)",
       ],
     },
     "fiz9-akis-gunluk-hayat-surat-basinc-yargi": {
       tr: [
         "Kararlı akışta A · v sabittir; kesit daraldıkça akış sürati artar. Akışkanın sürati arttıkça çeperlere ve çevresine uyguladığı basınç azalır.",
-        "I. Kesit küçülen yerde sürat artar → I. yargı {if:s1|doğru|yanlış}.",
-        "II. Hızlı akan akışkanın bulunduğu taraftaki basınç küçüktür; cisim basıncın büyük olduğu taraftan küçük olduğu tarafa doğru itilir → II. yargı {if:s2|doğru|yanlış}.",
-        "III. " + sel("a3", ["Dar bölümde sürat büyük, basınç küçüktür", "Pipetin ucundaki hızlı akan havanın basıncı azalır; kaptaki su yüzeyine etki eden açık hava basıncı suyu pipette yukarı iter"]) + " → III. yargı {if:s3|doğru|yanlış}.",
+        "I. Kesit küçülen yerde sürat artar → I. yargı {if:t1|doğru|yanlış}.",
+        "II. Hızlı akan akışkanın bulunduğu taraftaki basınç küçüktür; cisim basıncın büyük olduğu taraftan küçük olduğu tarafa doğru itilir → II. yargı {if:t2|doğru|yanlış}.",
+        "III. " + sel("a3", ["Dar bölümde sürat büyük, basınç küçüktür", "Pipetin ucundaki hızlı akan havanın basıncı azalır; kaptaki su yüzeyine etki eden açık hava basıncı suyu pipette yukarı iter"]) + " → III. yargı {if:t3|doğru|yanlış}.",
       ],
       en: [
         "In steady flow A · v is constant; where the cross-section narrows, the speed rises. The faster a fluid moves, the lower the pressure it exerts on walls and its surroundings.",
-        "I. Where the cross-section is smaller, the speed is greater → statement I is {if:s1|true|false}.",
-        "II. The pressure is lower on the side where the fluid moves fast; an object is pushed from the high-pressure side towards the low-pressure side → statement II is {if:s2|true|false}.",
-        "III. " + sel("a3", ["In the narrow part the speed is high and the pressure low", "The pressure of the fast air over the straw drops; atmospheric pressure on the water surface pushes the water up the straw"]) + " → statement III is {if:s3|true|false}.",
+        "I. Where the cross-section is smaller, the speed is greater → statement I is {if:t1|true|false}.",
+        "II. The pressure is lower on the side where the fluid moves fast; an object is pushed from the high-pressure side towards the low-pressure side → statement II is {if:t2|true|false}.",
+        "III. " + sel("a3", ["In the narrow part the speed is high and the pressure low", "The pressure of the fast air over the straw drops; atmospheric pressure on the water surface pushes the water up the straw"]) + " → statement III is {if:t3|true|false}.",
       ],
       de: [
         "Bei gleichmäßiger Strömung ist A · v konstant; wo der Querschnitt enger wird, steigt die Geschwindigkeit. Je schneller ein Fluid strömt, desto kleiner ist der Druck auf Wände und Umgebung.",
-        "I. Wo der Querschnitt kleiner ist, ist die Geschwindigkeit größer → Aussage I ist {if:s1|richtig|falsch}.",
-        "II. Auf der Seite mit schnell strömendem Fluid ist der Druck kleiner; ein Körper wird von der Seite höheren Drucks zur Seite niedrigeren Drucks gedrückt → Aussage II ist {if:s2|richtig|falsch}.",
-        "III. " + sel("a3", ["Im engen Teil ist die Geschwindigkeit groß und der Druck klein", "Der Druck der schnell strömenden Luft über dem Halm sinkt; der Luftdruck auf die Wasseroberfläche drückt das Wasser im Halm nach oben"]) + " → Aussage III ist {if:s3|richtig|falsch}.",
+        "I. Wo der Querschnitt kleiner ist, ist die Geschwindigkeit größer → Aussage I ist {if:t1|richtig|falsch}.",
+        "II. Auf der Seite mit schnell strömendem Fluid ist der Druck kleiner; ein Körper wird von der Seite höheren Drucks zur Seite niedrigeren Drucks gedrückt → Aussage II ist {if:t2|richtig|falsch}.",
+        "III. " + sel("a3", ["Im engen Teil ist die Geschwindigkeit groß und der Druck klein", "Der Druck der schnell strömenden Luft über dem Halm sinkt; der Luftdruck auf die Wasseroberfläche drückt das Wasser im Halm nach oben"]) + " → Aussage III ist {if:t3|richtig|falsch}.",
       ],
     },
   });

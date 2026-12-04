@@ -42,7 +42,7 @@
     lures: [["1 - s1", "c2 == dAbs", "s3"]],
     text: T(
       "Şekildeki kareli düzlemde, aynı doğrultuda (yatay) olan K, L ve M vektörleri verilmiştir. Karelerin kenar uzunluğu 1 birimdir. Buna göre,",
-      "The vectors K, L and M in the grid all lie along the same (horizontal) line direction. Each grid square has a side of 1 unit. Accordingly,",
+      "The vectors K, L and M drawn on the grid are all horizontal, that is, parallel to the same line. Each grid square has a side of 1 unit. Accordingly,",
       "Im Karoraster sind die Vektoren K, L und M gezeichnet; sie liegen alle in derselben (waagerechten) Richtung. Jedes Kästchen hat die Seitenlänge 1 Einheit.",
     ),
     figure: (v, f) => {
