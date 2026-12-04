@@ -139,6 +139,110 @@
       ]));
       return s;
     },
+    // Kurgular: durgun hâlden düzgün hızlanma + sabit hız; bağlam ve veri gösterimi (tablo, grafik, gösterge) değişir.
+    scenarios: [
+      {}, // 1: bisiklet yarışı, yatay hız tablosu (ana şablon)
+      { // 2: metro treni, hız–zaman grafiği
+        vars: {
+          v1: { values: [12, 15, 18, 20] },
+          t1: { values: [10, 12, 15, 20] },
+          t2: { values: [40, 45, 60] },
+        },
+        text: T(
+          "Bir metro treni istasyondan durgun hâlden kalkıyor; ilk {t1} s boyunca düzgün hızlanarak {v1} m/s hıza ulaşıyor ve t = {t2} s anına kadar bu hızla düz bir hatta ilerliyor. Trenin hız–zaman grafiği şekilde verilmiştir. Buna göre aşağıdaki soruları cevaplayınız.",
+          "A metro train leaves a station from rest; it speeds up uniformly for the first {t1} s to {v1} m/s and then runs along a straight line at this speed until t = {t2} s. The train's velocity–time graph is shown. Answer the following questions.",
+          "Eine U-Bahn fährt aus dem Stand aus einer Station ab, beschleunigt in den ersten {t1} s gleichmäßig auf {v1} m/s und fährt dann bis t = {t2} s mit dieser Geschwindigkeit auf gerader Strecke. Das Geschwindigkeit-Zeit-Diagramm ist abgebildet. Beantworte die folgenden Fragen.",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 200);
+          s.add(f.graph({
+            x: 50, y: 30, w: 240, h: 130, xmax: v.t2 * 1.1, ymax: v.v1 * 1.3,
+            xticks: [v.t1, v.t2], yticks: [v.v1], fx: (x) => f.n(x), fy: (y) => f.n(y),
+            xLabel: "t (s)", yLabel: f.t({ tr: "Hız (m/s)", en: "Velocity (m/s)", de: "Geschwindigkeit (m/s)" }),
+            pts: [[0, 0], [v.t1, v.v1], [v.t2, v.v1]],
+          }));
+          return s;
+        },
+        parts: [{}, { text: T("İlk {t1} saniyede tren kaç metre yol alır?", "How far does the train travel in the first {t1} s?", "Welche Strecke legt der Zug in den ersten {t1} s zurück?") }, {}, {}],
+      },
+      { // 3: sprint antrenmanı, dikey ölçüm tablosu (ara ölçümlü)
+        vars: {
+          v1: { values: [8, 9, 10] },
+          t1: { values: [2, 4] },
+          t2: { values: [8, 9, 10] },
+          ad: { type: "name" },
+        },
+        where: "v1 * t1 / 2 + v1 * (t2 - t1) <= 100",
+        text: T(
+          "{ad}, sprint antrenmanında start alarak durgun hâlden başlıyor; ilk {t1} s boyunca düzgün hızlanıp {v1} m/s sürate ulaşıyor ve t = {t2} s anına kadar bu süratle düz bir pistte koşuyor. Antrenörün ölçtüğü değerler tabloda verilmiştir. Buna göre aşağıdaki soruları cevaplayınız.",
+          "In a sprint training session {ad} starts from rest, speeds up uniformly for the first {t1} s to {v1} m/s and runs on a straight track at this speed until t = {t2} s. The coach's measurements are given in the table. Answer the following questions.",
+          "Beim Sprinttraining startet {ad} aus der Ruhe, beschleunigt in den ersten {t1} s gleichmäßig auf {v1} m/s und läuft bis t = {t2} s mit dieser Geschwindigkeit auf gerader Bahn. Die Messwerte der Trainerin stehen in der Tabelle. Beantworte die folgenden Fragen.",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(240, 150);
+          s.add(f.table(10, 6, [110, 110], 27, [
+            [f.t({ tr: "Zaman (s)", en: "Time (s)", de: "Zeit (s)" }), f.t({ tr: "Sürat (m/s)", en: "Speed (m/s)", de: "Geschw. (m/s)" })],
+            ["0", "0"], [f.n(v.t1 / 2), f.n(v.v1 / 2)], [f.n(v.t1), f.n(v.v1)], [f.n(v.t2), f.n(v.v1)],
+          ]));
+          return s;
+        },
+        parts: [{}, { text: T("İlk {t1} saniyede koşucu kaç metre yol alır?", "How far does the runner travel in the first {t1} s?", "Welche Strecke wird in den ersten {t1} s gelaufen?") }, {}, {}],
+      },
+      { // 4: inşaat yük asansörü (düşey), iskele + grafik
+        vars: {
+          v1: { values: [1, 2, 3] },
+          t1: { values: [2, 4, 5] },
+          t2: { values: [10, 12, 15, 20] },
+        },
+        text: T(
+          "Bir inşaatta yük asansörü zeminden durgun hâlden yukarı doğru harekete başlıyor; ilk {t1} s boyunca düzgün hızlanarak {v1} m/s hıza ulaşıyor ve t = {t2} s anına kadar bu hızla yükseliyor. Asansörün hız–zaman grafiği şekilde verilmiştir (yukarı yön +). Buna göre aşağıdaki soruları cevaplayınız.",
+          "On a building site a goods lift starts moving upwards from rest at ground level; it speeds up uniformly for the first {t1} s to {v1} m/s and then rises at this speed until t = {t2} s. Its velocity–time graph is shown (upwards +). Answer the following questions.",
+          "Auf einer Baustelle startet ein Lastenaufzug aus der Ruhe am Boden nach oben, beschleunigt in den ersten {t1} s gleichmäßig auf {v1} m/s und steigt dann bis t = {t2} s mit dieser Geschwindigkeit. Das Geschwindigkeit-Zeit-Diagramm ist abgebildet (nach oben +). Beantworte die folgenden Fragen.",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(370, 200);
+          s.add(f.line(20, 20, 20, 180), f.line(60, 20, 60, 180), f.ground(6, 80, 180));
+          for (let y = 20; y < 180; y += 32) s.add(f.line(20, y, 60, y + 32, "thin"), f.line(60, y, 20, y + 32, "thin"));
+          s.add(f.rect(24, 158, 32, 10, "obj"), f.arrow(76, 160, 76, 120, "acc"), f.text(84, 112, "+", { a: "start" }));
+          s.add(f.graph({
+            x: 140, y: 30, w: 160, h: 130, xmax: v.t2 * 1.1, ymax: v.v1 * 1.3,
+            xticks: [v.t1, v.t2], yticks: [v.v1], fx: (x) => f.n(x), fy: (y) => f.n(y),
+            xLabel: "t (s)", yLabel: f.t({ tr: "Hız (m/s)", en: "Velocity (m/s)", de: "Geschw. (m/s)" }),
+            pts: [[0, 0], [v.t1, v.v1], [v.t2, v.v1]],
+          }));
+          return s;
+        },
+        parts: [{}, { text: T("İlk {t1} saniyede asansör kaç metre yükselir?", "How high does the lift rise in the first {t1} s?", "Wie hoch steigt der Aufzug in den ersten {t1} s?") },
+          { text: T("0–{t2} s aralığında asansörün toplam yer değiştirmesi (yükselmesi) kaç metredir?", "What is the lift's total displacement (rise) between 0 and {t2} s?", "Wie groß ist die gesamte Verschiebung (Steighöhe) des Aufzugs zwischen 0 und {t2} s?") }, {}],
+      },
+      { // 5: elektrikli scooter, üç anda hız göstergesi
+        vars: {
+          v1: { values: [4, 5, 6, 8] },
+          t1: { values: [2, 4, 5] },
+          t2: { values: [10, 12, 15] },
+          ad: { type: "name" },
+        },
+        text: T(
+          "{ad}, elektrikli scooterıyla kırmızı ışıkta duruyor. Işık yeşile dönünce (t = 0) düz bir yolda düzgün hızlanıyor; t = {t1} s anında {v1} m/s hıza ulaşıyor ve t = {t2} s anına kadar bu hızla gidiyor. Şekilde scooterın hız göstergesinin üç andaki görüntüsü verilmiştir. Buna göre aşağıdaki soruları cevaplayınız.",
+          "{ad} is waiting on an electric scooter at a red light. When the light turns green (t = 0), {ad} speeds up uniformly on a straight road, reaches {v1} m/s at t = {t1} s and rides at this speed until t = {t2} s. The figure shows the scooter's speedometer at three instants. Answer the following questions.",
+          "{ad} wartet mit einem E-Scooter an einer roten Ampel. Bei Grün (t = 0) beschleunigt {ad} auf gerader Straße gleichmäßig, erreicht bei t = {t1} s die Geschwindigkeit {v1} m/s und fährt bis t = {t2} s mit dieser Geschwindigkeit. Die Abbildung zeigt den Tacho zu drei Zeitpunkten. Beantworte die folgenden Fragen.",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(350, 120);
+          const vmax = 10;
+          const gauge = (cx, val, lab) => {
+            const R = 40, cy = 64, a = Math.PI * (1 - val / vmax);
+            let g = f.path(`M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`, "ln") + f.line(cx - R, cy, cx + R, cy, "thin");
+            for (const k of [0, 5, 10]) { const b = Math.PI * (1 - k / vmax); g += f.line(cx + (R - 6) * Math.cos(b), cy - (R - 6) * Math.sin(b), cx + R * Math.cos(b), cy - R * Math.sin(b)) + f.text(cx + (R + 9) * Math.cos(b), cy - (R + 9) * Math.sin(b), f.n(k), { cls: "mut", size: 10 }); }
+            g += f.arrow(cx, cy, cx + (R - 10) * Math.cos(a), cy - (R - 10) * Math.sin(a), "acc", 7) + f.dot(cx, cy, 3);
+            return g + f.text(cx, cy + 14, "m/s", { cls: "mut", size: 10 }) + f.text(cx, cy + 34, lab);
+          };
+          s.add(gauge(60, 0, "t = 0"), gauge(175, v.v1, "t = " + f.$("t1") + " s"), gauge(290, v.v1, "t = " + f.$("t2") + " s"));
+          return s;
+        },
+        parts: [{}, { text: T("İlk {t1} saniyede scooter kaç metre yol alır?", "How far does the scooter travel in the first {t1} s?", "Welche Strecke legt der Scooter in den ersten {t1} s zurück?") }, {}, {}],
+      },
+    ],
     parts: [
       {
         kind: "number", points: 3, unit: "m/s²", answer: "v1 / t1", decimals: 2,

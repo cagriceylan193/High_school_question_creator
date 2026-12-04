@@ -27,9 +27,25 @@ const SOLVERS = {
   "fiz-hareket-ivme": (s) => 0 + s.a * s.t,
   "fiz-hareket-ivmeli-yol": (s) => 0.5 * s.a * s.t * s.t,
   "fiz-hareket-karsilasma": (s) => s.d / (s.vK + s.vL),
-  "fiz-hareket-yetisme": (s) => s.vK * (s.d / (s.vK - s.vL)),
+  "fiz-hareket-yetisme": (s) => {
+    // konum fonksiyonları yazılır, yetişme anı ikiye bölmeyle (sayısal) bulunur; sonra istenen büyüklük
+    const meet = (g, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (g(m) < 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const k = s.kurgu || 1;
+    if (k === 2) { const t = meet((t) => s.vK * (t - s.t0) - s.vL * t, s.t0, 1e5); return s.vL * t; }          // koşucular: çizgiden uzaklık
+    if (k === 3) { const t = meet((t) => -(s.d + s.Lt) + s.vK * t - s.vL * t, 0, 1e5); return s.vK * t; }   // trenin arka ucu
+    if (k === 4) { const t = meet((t) => s.vK * t - s.vL * t - s.C, 0, 1e5); return s.vK * t; }              // bir tur fark
+    if (k === 5) { const t = meet((t) => -s.d + s.vK * t - s.vL * t, 0, 1e5); return s.vL * t; }            // kuleden uzaklık
+    const t = meet((t) => s.vK * t - (s.d + s.vL * t), 0, 1e5); return s.vK * t;                             // araçlar: K'nin yolu
+  },
   "fiz-hareket-vt-alan": (s) => 0.5 * (s.v0 + s.v1) * s.t1 + s.v1 * (s.t2 - s.t1) + 0.5 * s.v1 * (s.t3 - s.t2),
-  "fiz-hareket-vt-ortalama": (s) => (s.v1 * s.t1 - s.v2 * (s.t2 - s.t1)) / s.t2,
+  "fiz-hareket-vt-ortalama": (s) => {
+    // hız parça parça yazılır (ileri, varsa bekleme, geri); yer değiştirme sayısal integralle (orta nokta)
+    const p = s.p || 0, h = 1 / 1000, N = Math.round(s.t2 / h);                  // süreler tam saniye: kırılma noktaları ızgarada
+    const v = (t) => (t < s.t1 ? s.v1 : t < s.t1 + p ? 0 : -s.v2);
+    let x = 0;
+    for (let i = 0; i < N; i++) x += v((i + 0.5) * h) * h;
+    return Math.abs(x) / s.t2;
+  },
   // --- kuvvet, Newton ---
   "fiz-kuvvet-agirlik": (s) => s.m * G,
   "fiz-kuvvet-newton2": (s) => s.F / s.m,
