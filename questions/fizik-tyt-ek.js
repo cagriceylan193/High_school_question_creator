@@ -645,6 +645,33 @@
       "Bir gaz deposuna bağlı, içinde cıva bulunan açık uçlu U borusunda, açık koldaki cıva seviyesi depoya bağlı koldakinden {h} cm {if:up|yukarıdadır|aşağıdadır}. Açık hava basıncı {P0} cmHg olduğuna göre depodaki gazın basıncı kaç cmHg'dir?",
       "A mercury U-tube is connected to a gas tank and is open at the other end. The mercury in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the tank. Atmospheric pressure is {P0} cmHg. What is the gas pressure in cmHg?",
       "Ein offenes U-Rohr mit Quecksilber ist an einen Gasbehälter angeschlossen. Im offenen Schenkel steht das Quecksilber {h} cm {if:up|höher|tiefer} als im Schenkel am Behälter. Der Luftdruck beträgt {P0} cmHg. Wie groß ist der Gasdruck in cmHg?"),
+    scenarios: [
+      {}, // 1: gaz deposu
+      { // 2: LPG tüpü
+        text: T(
+          "Bir kamp tüpüne bağlı, içinde cıva bulunan açık uçlu U borusunda, açık koldaki cıva seviyesi tüpe bağlı koldakinden {h} cm {if:up|yukarıdadır|aşağıdadır}. Açık hava basıncı {P0} cmHg olduğuna göre tüpteki gazın basıncı kaç cmHg'dir?",
+          "A mercury U-tube is connected to a camping gas cylinder and is open at the other end. The mercury in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the cylinder. Atmospheric pressure is {P0} cmHg. What is the gas pressure in cmHg?",
+          "Ein offenes U-Rohr mit Quecksilber ist an eine Campinggasflasche angeschlossen. Im offenen Schenkel steht das Quecksilber {h} cm {if:up|höher|tiefer} als im Schenkel an der Flasche. Der Luftdruck beträgt {P0} cmHg. Wie groß ist der Gasdruck in cmHg?"),
+      },
+      { // 3: vakum odası
+        text: T(
+          "Bir laboratuvardaki kapalı bir cam kaba bağlı, içinde cıva bulunan açık uçlu U borusunda, açık koldaki cıva seviyesi kaba bağlı koldakinden {h} cm {if:up|yukarıdadır|aşağıdadır}. Açık hava basıncı {P0} cmHg olduğuna göre kaptaki gazın basıncı kaç cmHg'dir?",
+          "A mercury U-tube open at one end is connected to a closed glass vessel in a laboratory. The mercury in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the vessel. Atmospheric pressure is {P0} cmHg. What is the gas pressure in the vessel in cmHg?",
+          "Ein an einem Ende offenes U-Rohr mit Quecksilber ist in einem Labor an ein geschlossenes Glasgefäß angeschlossen. Im offenen Schenkel steht das Quecksilber {h} cm {if:up|höher|tiefer} als im Schenkel am Gefäß. Der Luftdruck beträgt {P0} cmHg. Wie groß ist der Gasdruck im Gefäß in cmHg?"),
+      },
+      { // 4: kompresör
+        text: T(
+          "Bir atölyedeki küçük bir kompresörün haznesine bağlı, içinde cıva bulunan açık uçlu U borusunda, açık koldaki cıva seviyesi hazneye bağlı koldakinden {h} cm {if:up|yukarıdadır|aşağıdadır}. Açık hava basıncı {P0} cmHg olduğuna göre hazne içindeki havanın basıncı kaç cmHg'dir?",
+          "A mercury U-tube open at one end is connected to the tank of a small compressor in a workshop. The mercury in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the tank. Atmospheric pressure is {P0} cmHg. What is the air pressure in the tank in cmHg?",
+          "Ein an einem Ende offenes U-Rohr mit Quecksilber ist in einer Werkstatt an den Kessel eines kleinen Kompressors angeschlossen. Im offenen Schenkel steht das Quecksilber {h} cm {if:up|höher|tiefer} als im Schenkel am Kessel. Der Luftdruck beträgt {P0} cmHg. Wie groß ist der Luftdruck im Kessel in cmHg?"),
+      },
+      { // 5: sera
+        text: T(
+          "Bir sera denemesinde kapalı bir gaz haznesine bağlanan, içinde cıva bulunan açık uçlu U borusunda, açık koldaki cıva seviyesi hazneye bağlı koldakinden {h} cm {if:up|yukarıdadır|aşağıdadır}. Açık hava basıncı {P0} cmHg olduğuna göre haznedeki gazın basıncı kaç cmHg'dir?",
+          "In a greenhouse trial, a mercury U-tube open at one end is connected to a closed gas chamber. The mercury in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the chamber. Atmospheric pressure is {P0} cmHg. What is the gas pressure in the chamber in cmHg?",
+          "Bei einem Gewächshausversuch ist ein an einem Ende offenes U-Rohr mit Quecksilber an eine geschlossene Gaskammer angeschlossen. Im offenen Schenkel steht das Quecksilber {h} cm {if:up|höher|tiefer} als im Schenkel an der Kammer. Der Luftdruck beträgt {P0} cmHg. Wie groß ist der Gasdruck in der Kammer in cmHg?"),
+      },
+    ],
   });
 
   add({

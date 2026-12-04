@@ -103,6 +103,33 @@
       );
       return s;
     },
+    scenarios: [
+      {}, // 1: blok
+      { // 2: metal blok
+        text: T(
+          "Dikdörtgenler prizması biçimindeki bir metal blok, bir iple asılarak şekildeki gibi bir sıvının içinde tutuluyor; bloğun üst ve alt yüzeyleri yataydır ve her birinin alanı {A} cm²'dir. Bloğun üst yüzeyine yerleştirilen basınç algılayıcısı sıvı basıncını {P1} Pa, alt yüzeyine yerleştirilen algılayıcı ise {P2} Pa olarak ölçüyor. Buna göre sıvının bloğa uyguladığı kaldırma kuvveti kaç N'dur? (Açık hava basıncı ölçümlere katılmamıştır.)",
+          "A rectangular metal block is held in a liquid, hanging from a string as shown; its top and bottom faces are horizontal and each has an area of {A} cm². A pressure sensor on the top face reads a liquid pressure of {P1} Pa and a sensor on the bottom face reads {P2} Pa. What is the buoyant force the liquid exerts on the block, in N? (Atmospheric pressure is not included in the readings.)",
+          "Ein quaderförmiger Metallblock wird wie abgebildet an einer Schnur in einer Flüssigkeit gehalten; seine Ober- und Unterseite sind waagerecht und haben je eine Fläche von {A} cm². Ein Drucksensor auf der Oberseite misst einen Flüssigkeitsdruck von {P1} Pa, einer auf der Unterseite {P2} Pa. Wie groß ist die Auftriebskraft der Flüssigkeit auf den Block in N? (Der Luftdruck ist in den Messwerten nicht enthalten.)"),
+      },
+      { // 3: beton blok / deney
+        text: T(
+          "Bir deniz laboratuvarında dikdörtgenler prizması biçimindeki bir beton model blok, bir halatla asılarak şekildeki gibi bir sıvının içinde tutuluyor; bloğun üst ve alt yüzeyleri yataydır ve her birinin alanı {A} cm²'dir. Üst yüzeye yerleştirilen basınç algılayıcısı sıvı basıncını {P1} Pa, alt yüzeye yerleştirilen algılayıcı ise {P2} Pa olarak ölçüyor. Buna göre sıvının bloğa uyguladığı kaldırma kuvveti kaç N'dur? (Açık hava basıncı ölçümlere katılmamıştır.)",
+          "In a marine lab, a rectangular concrete model block is held in a liquid, hanging from a rope as shown; its top and bottom faces are horizontal and each has an area of {A} cm². A pressure sensor on the top face reads a liquid pressure of {P1} Pa and a sensor on the bottom face reads {P2} Pa. What is the buoyant force the liquid exerts on the block, in N? (Atmospheric pressure is not included in the readings.)",
+          "In einem Meereslabor wird ein quaderförmiger Beton-Modellblock wie abgebildet an einem Seil in einer Flüssigkeit gehalten; seine Ober- und Unterseite sind waagerecht und haben je eine Fläche von {A} cm². Ein Drucksensor auf der Oberseite misst einen Flüssigkeitsdruck von {P1} Pa, einer auf der Unterseite {P2} Pa. Wie groß ist die Auftriebskraft der Flüssigkeit auf den Block in N? (Der Luftdruck ist in den Messwerten nicht enthalten.)"),
+      },
+      { // 4: yağ tankı
+        text: T(
+          "Bir yakıt deposunun test düzeneğinde dikdörtgenler prizması biçimindeki bir çelik blok, zincirle asılarak şekildeki gibi bir sıvının içinde tutuluyor; bloğun üst ve alt yüzeyleri yataydır ve her birinin alanı {A} cm²'dir. Üst yüzeye yerleştirilen basınç algılayıcısı sıvı basıncını {P1} Pa, alt yüzeye yerleştirilen algılayıcı ise {P2} Pa olarak ölçüyor. Buna göre sıvının bloğa uyguladığı kaldırma kuvveti kaç N'dur? (Açık hava basıncı ölçümlere katılmamıştır.)",
+          "In the test set-up of a fuel tank, a rectangular steel block is held in a liquid, hanging from a chain as shown; its top and bottom faces are horizontal and each has an area of {A} cm². A pressure sensor on the top face reads a liquid pressure of {P1} Pa and a sensor on the bottom face reads {P2} Pa. What is the buoyant force the liquid exerts on the block, in N? (Atmospheric pressure is not included in the readings.)",
+          "Im Prüfaufbau eines Kraftstofftanks wird ein quaderförmiger Stahlblock wie abgebildet an einer Kette in einer Flüssigkeit gehalten; seine Ober- und Unterseite sind waagerecht und haben je eine Fläche von {A} cm². Ein Drucksensor auf der Oberseite misst einen Flüssigkeitsdruck von {P1} Pa, einer auf der Unterseite {P2} Pa. Wie groß ist die Auftriebskraft der Flüssigkeit auf den Block in N? (Der Luftdruck ist in den Messwerten nicht enthalten.)"),
+      },
+      { // 5: ahşap/cam akvaryum
+        text: T(
+          "Bir okul laboratuvarında dikdörtgenler prizması biçimindeki bir plastik blok, ince bir iple asılarak şekildeki gibi bir sıvının içinde tutuluyor; bloğun üst ve alt yüzeyleri yataydır ve her birinin alanı {A} cm²'dir. Üst yüzeye yerleştirilen basınç algılayıcısı sıvı basıncını {P1} Pa, alt yüzeye yerleştirilen algılayıcı ise {P2} Pa olarak ölçüyor. Buna göre sıvının bloğa uyguladığı kaldırma kuvveti kaç N'dur? (Açık hava basıncı ölçümlere katılmamıştır.)",
+          "In a school lab, a rectangular plastic block is held in a liquid, hanging from a thin string as shown; its top and bottom faces are horizontal and each has an area of {A} cm². A pressure sensor on the top face reads a liquid pressure of {P1} Pa and a sensor on the bottom face reads {P2} Pa. What is the buoyant force the liquid exerts on the block, in N? (Atmospheric pressure is not included in the readings.)",
+          "In einem Schullabor wird ein quaderförmiger Kunststoffblock wie abgebildet an einem dünnen Faden in einer Flüssigkeit gehalten; seine Ober- und Unterseite sind waagerecht und haben je eine Fläche von {A} cm². Ein Drucksensor auf der Oberseite misst einen Flüssigkeitsdruck von {P1} Pa, einer auf der Unterseite {P2} Pa. Wie groß ist die Auftriebskraft der Flüssigkeit auf den Block in N? (Der Luftdruck ist in den Messwerten nicht enthalten.)"),
+      },
+    ],
   });
 
   // ---------- 3) Dinamometre deneyleri: hangi karşılaştırma hangi değişkeni test eder? (yargı, FİZ.9.3.5) ----------
@@ -195,6 +222,33 @@
       ]));
       return s;
     },
+    scenarios: [
+      {}, // 1: öğrenci
+      { // 2: fizik kulübü
+        text: T(
+          "Bir fizik kulübü üyeleri, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu araştırmak için türdeş cisimleri dinamometreye asıp önce havada, sonra bir sıvının içine tamamen daldırarak ölçüm yapıyor. Üç deneyin verileri tabloda verilmiştir. Buna göre,",
+          "To investigate which variables the buoyant force depends on, members of a physics club hang uniform objects from a spring balance and take readings first in air and then with the object fully immersed in a liquid. The data from three experiments are given in the table. Accordingly,",
+          "Um zu untersuchen, wovon die Auftriebskraft abhängt, hängen Mitglieder eines Physikclubs homogene Körper an einen Kraftmesser und messen zuerst in Luft und dann bei vollständigem Eintauchen in eine Flüssigkeit. Die Daten dreier Versuche stehen in der Tabelle."),
+      },
+      { // 3: öğretmen
+        text: T(
+          "Bir fizik öğretmeni, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu göstermek için türdeş cisimleri dinamometreye asıp sınıfta önce havada, sonra bir sıvının içine tamamen daldırarak ölçüm yapıyor. Üç deneyin verileri tabloda verilmiştir. Buna göre,",
+          "To show which variables the buoyant force depends on, a physics teacher hangs uniform objects from a spring balance in class and takes readings first in air and then with the object fully immersed in a liquid. The data from three experiments are given in the table. Accordingly,",
+          "Um zu zeigen, wovon die Auftriebskraft abhängt, hängt eine Physiklehrerin im Unterricht homogene Körper an einen Kraftmesser und misst zuerst in Luft und dann bei vollständigem Eintauchen in eine Flüssigkeit. Die Daten dreier Versuche stehen in der Tabelle."),
+      },
+      { // 4: mühendis
+        text: T(
+          "Bir deniz mühendisi, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu denemek için model gövdeleri dinamometreye asıp önce havada, sonra bir sıvının içine tamamen daldırarak ölçüm yapıyor. Üç deneyin verileri tabloda verilmiştir. Buna göre,",
+          "To test which variables the buoyant force depends on, a marine engineer hangs model hulls from a spring balance and takes readings first in air and then with the hull fully immersed in a liquid. The data from three experiments are given in the table. Accordingly,",
+          "Um zu testen, wovon die Auftriebskraft abhängt, hängt ein Schiffbauingenieur Modellrümpfe an einen Kraftmesser und misst zuerst in Luft und dann bei vollständigem Eintauchen in eine Flüssigkeit. Die Daten dreier Versuche stehen in der Tabelle."),
+      },
+      { // 5: dalgıç eğitmeni
+        text: T(
+          "Bir dalış eğitmeni, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu anlatmak için türdeş ağırlıkları dinamometreye asıp önce havada, sonra bir sıvının içine tamamen daldırarak ölçüm yapıyor. Üç deneyin verileri tabloda verilmiştir. Buna göre,",
+          "To explain which variables the buoyant force depends on, a diving instructor hangs uniform weights from a spring balance and takes readings first in air and then with the weight fully immersed in a liquid. The data from three experiments are given in the table. Accordingly,",
+          "Um zu erklären, wovon die Auftriebskraft abhängt, hängt ein Tauchlehrer homogene Gewichte an einen Kraftmesser und misst zuerst in Luft und dann bei vollständigem Eintauchen in eine Flüssigkeit. Die Daten dreier Versuche stehen in der Tabelle."),
+      },
+    ],
   });
 
   // ---------- 4) Aynı cisim dört sıvıda: kaldırma kuvvetlerinin sıralanması (FİZ.9.3.5) ----------
@@ -228,6 +282,33 @@
       "A uniform object of mass {m} g and volume {V} cm³ is placed, one at a time, into deep containers K, L, M and N holding liquids of densities {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ and {dN} g/cm³ respectively. How are the magnitudes F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> and F<sub>N</sub> of the buoyant forces on the object related once it is in equilibrium in each container? (The containers are deep enough for the object to be fully submerged.)",
       "Ein homogener Körper der Masse {m} g und mit dem Volumen {V} cm³ wird nacheinander in die tiefen Gefäße K, L, M und N gegeben, die Flüssigkeiten der Dichten {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ und {dN} g/cm³ enthalten. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> und F<sub>N</sub> der Auftriebskräfte auf den Körper, wenn er in jedem Gefäß im Gleichgewicht ist? (Die Gefäße sind tief genug, dass der Körper ganz untertauchen kann.)",
     ),
+    scenarios: [
+      {}, // 1: türdeş cisim
+      { // 2: plastik top
+        text: T(
+          "Kütlesi {m} g, hacmi {V} cm³ olan türdeş bir plastik top, sırasıyla özkütleleri {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ ve {dN} g/cm³ olan sıvıların bulunduğu derin K, L, M ve N kaplarına ayrı ayrı bırakılıyor. Top her kapta dengeye geldiğinde ona etki eden kaldırma kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> ve F<sub>N</sub> arasındaki ilişki nedir? (Kaplar, topun tamamen batabileceği kadar derindir.)",
+          "A uniform plastic ball of mass {m} g and volume {V} cm³ is released separately into deep containers K, L, M and N holding liquids of densities {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ and {dN} g/cm³. When the ball has settled in each container, how are the magnitudes F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> and F<sub>N</sub> of the buoyant forces on it related? (The containers are deep enough for the ball to submerge completely.)",
+          "Ein homogener Plastikball der Masse {m} g und des Volumens {V} cm³ wird nacheinander in tiefe Gefäße K, L, M und N mit Flüssigkeiten der Dichten {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ und {dN} g/cm³ gegeben. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> und F<sub>N</sub> der Auftriebskräfte, wenn der Ball in jedem Gefäß zur Ruhe gekommen ist? (Die Gefäße sind tief genug, damit der Ball ganz untertauchen kann.)"),
+      },
+      { // 3: ahşap blok
+        text: T(
+          "Kütlesi {m} g, hacmi {V} cm³ olan türdeş bir ahşap blok, sırasıyla özkütleleri {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ ve {dN} g/cm³ olan sıvıların bulunduğu derin K, L, M ve N tanklarına ayrı ayrı bırakılıyor. Blok her tankta dengeye geldiğinde ona etki eden kaldırma kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> ve F<sub>N</sub> arasındaki ilişki nedir? (Tanklar, bloğun tamamen batabileceği kadar derindir.)",
+          "A uniform wooden block of mass {m} g and volume {V} cm³ is released separately into deep tanks K, L, M and N holding liquids of densities {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ and {dN} g/cm³. When the block has settled in each tank, how are the magnitudes F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> and F<sub>N</sub> of the buoyant forces on it related? (The tanks are deep enough for the block to submerge completely.)",
+          "Ein homogener Holzblock der Masse {m} g und des Volumens {V} cm³ wird nacheinander in tiefe Tanks K, L, M und N mit Flüssigkeiten der Dichten {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ und {dN} g/cm³ gegeben. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> und F<sub>N</sub> der Auftriebskräfte, wenn der Block in jedem Tank zur Ruhe gekommen ist? (Die Tanks sind tief genug, damit der Block ganz untertauchen kann.)"),
+      },
+      { // 4: şamandıra
+        text: T(
+          "Kütlesi {m} g, hacmi {V} cm³ olan türdeş bir model şamandıra, sırasıyla özkütleleri {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ ve {dN} g/cm³ olan sıvıların bulunduğu derin K, L, M ve N havuzlarına ayrı ayrı bırakılıyor. Şamandıra her havuzda dengeye geldiğinde ona etki eden kaldırma kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> ve F<sub>N</sub> arasındaki ilişki nedir? (Havuzlar, şamandıranın tamamen batabileceği kadar derindir.)",
+          "A uniform model buoy of mass {m} g and volume {V} cm³ is released separately into deep pools K, L, M and N holding liquids of densities {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ and {dN} g/cm³. When the buoy has settled in each pool, how are the magnitudes F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> and F<sub>N</sub> of the buoyant forces on it related? (The pools are deep enough for the buoy to submerge completely.)",
+          "Eine homogene Modellboje der Masse {m} g und des Volumens {V} cm³ wird nacheinander in tiefe Becken K, L, M und N mit Flüssigkeiten der Dichten {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ und {dN} g/cm³ gegeben. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> und F<sub>N</sub> der Auftriebskräfte, wenn die Boje in jedem Becken zur Ruhe gekommen ist? (Die Becken sind tief genug, damit die Boje ganz untertauchen kann.)"),
+      },
+      { // 5: mantar / yumurta
+        text: T(
+          "Kütlesi {m} g, hacmi {V} cm³ olan türdeş bir deney cismi, bir mutfak laboratuvarında sırasıyla özkütleleri {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ ve {dN} g/cm³ olan sıvıların bulunduğu derin K, L, M ve N sürahilerine ayrı ayrı bırakılıyor. Cisim her sürahide dengeye geldiğinde ona etki eden kaldırma kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> ve F<sub>N</sub> arasındaki ilişki nedir? (Sürahiler, cismin tamamen batabileceği kadar derindir.)",
+          "In a kitchen lab, a uniform test object of mass {m} g and volume {V} cm³ is released separately into deep jugs K, L, M and N holding liquids of densities {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ and {dN} g/cm³. When the object has settled in each jug, how are the magnitudes F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> and F<sub>N</sub> of the buoyant forces on it related? (The jugs are deep enough for the object to submerge completely.)",
+          "In einem Küchenlabor wird ein homogener Probekörper der Masse {m} g und des Volumens {V} cm³ nacheinander in tiefe Krüge K, L, M und N mit Flüssigkeiten der Dichten {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ und {dN} g/cm³ gegeben. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> und F<sub>N</sub> der Auftriebskräfte, wenn der Körper in jedem Krug zur Ruhe gekommen ist? (Die Krüge sind tief genug, damit der Körper ganz untertauchen kann.)"),
+      },
+    ],
   });
 
   // ---------- 5) Yazılı: nehirde duba (MEB yazılı biçimi, kısmi puanlı, FİZ.9.3.6) ----------

@@ -721,6 +721,21 @@ QB.add({
     en: "A box weighing {F} N rests on the floor on a face with an area of {A} m². What pressure does it exert on the floor in pascals?",
     de: "Eine Kiste mit der Gewichtskraft {F} N steht mit einer Fläche von {A} m² auf dem Boden. Welchen Druck übt sie in Pascal auf den Boden aus?",
   },
+  scenarios: [
+    {}, // 1: kutu
+    { // 2: heykel kaidesi
+      text: { tr: "Ağırlığı {F} N olan bir heykel, müzede {A} m²'lik taban yüzeyiyle sergi kaidesine oturuyor. Heykelin kaideye uyguladığı basınç kaç Pa'dır?", en: "A statue weighing {F} N stands in a museum on a pedestal with a base area of {A} m². What pressure does it exert on the pedestal in pascals?", de: "Eine Statue mit der Gewichtskraft {F} N steht in einem Museum mit einer Grundfläche von {A} m² auf einem Sockel. Welchen Druck übt sie in Pascal auf den Sockel aus?" },
+    },
+    { // 3: buzdolabı
+      text: { tr: "Ağırlığı {F} N olan bir buzdolabı, mutfak zeminine toplam {A} m²'lik tabanıyla oturuyor. Buzdolabının zemine uyguladığı basınç kaç Pa'dır?", en: "A fridge weighing {F} N rests on the kitchen floor with a total base area of {A} m². What pressure does it exert on the floor in pascals?", de: "Ein Kühlschrank mit der Gewichtskraft {F} N steht mit einer gesamten Standfläche von {A} m² auf dem Küchenboden. Welchen Druck übt er in Pascal auf den Boden aus?" },
+    },
+    { // 4: beton blok
+      text: { tr: "Ağırlığı {F} N olan bir beton blok, inşaat sahasında toprağa {A} m²'lik yüzeyi üzerinde bırakılıyor. Bloğun toprağa uyguladığı basınç kaç Pa'dır?", en: "A concrete block weighing {F} N is placed on the soil at a building site on a face with an area of {A} m². What pressure does it exert on the soil in pascals?", de: "Ein Betonblock mit der Gewichtskraft {F} N wird auf einer Baustelle mit einer Fläche von {A} m² auf den Boden gelegt. Welchen Druck übt er in Pascal auf den Boden aus?" },
+    },
+    { // 5: sandık / palet
+      text: { tr: "Ağırlığı {F} N olan bir yük paleti, depo zeminine {A} m²'lik alt yüzeyiyle oturuyor. Paletin zemine uyguladığı basınç kaç Pa'dır?", en: "A cargo pallet weighing {F} N rests on a warehouse floor on a bottom area of {A} m². What pressure does it exert on the floor in pascals?", de: "Eine Frachtpalette mit der Gewichtskraft {F} N steht mit einer Bodenfläche von {A} m² auf dem Hallenboden. Welchen Druck übt sie in Pascal auf den Boden aus?" },
+    },
+  ],
 });
 
 QB.add({
@@ -740,6 +755,21 @@ QB.add({
     en: "What pressure in kPa does the water exert at a depth of {h} m below the surface of a pool? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
     de: "Welchen Druck in kPa erzeugt das Wasser in einem Becken in {h} m Tiefe unter der Oberfläche? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)",
   },
+  scenarios: [
+    {}, // 1: havuz
+    { // 2: dalgıç
+      text: { tr: "Bir dalgıç, bir gölde su yüzeyinden {h} m derinliğe iniyor. Bu derinlikte suyun oluşturduğu basınç kaç kPa'dır? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)", en: "A diver descends to a depth of {h} m below the surface of a lake. What pressure in kPa does the water exert at this depth? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)", de: "Ein Taucher taucht in einem See bis in {h} m Tiefe unter der Oberfläche. Welchen Druck in kPa erzeugt das Wasser in dieser Tiefe? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)" },
+    },
+    { // 3: baraj
+      text: { tr: "Bir baraj gölünde su yüzeyinden {h} m aşağıda bulunan bir kapağın bulunduğu noktada suyun oluşturduğu basınç kaç kPa'dır? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)", en: "What pressure in kPa does the water exert at the point of a gate located {h} m below the surface of a reservoir? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)", de: "Welchen Druck in kPa erzeugt das Wasser an der Stelle einer Schütze, die {h} m unter der Oberfläche eines Stausees liegt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)" },
+    },
+    { // 4: denizaltı
+      text: { tr: "Tatlı su dolu bir gölde çalışan bir araştırma robotu, su yüzeyinin {h} m altındadır. Robotun bulunduğu noktada suyun oluşturduğu basınç kaç kPa'dır? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)", en: "A research robot working in a freshwater lake is {h} m below the water surface. What pressure in kPa does the water exert at the robot's position? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)", de: "Ein Forschungsroboter in einem Süßwassersee befindet sich {h} m unter der Wasseroberfläche. Welchen Druck in kPa erzeugt das Wasser an seiner Position? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)" },
+    },
+    { // 5: su deposu musluk
+      text: { tr: "Bir su kulesinde su seviyesi, kulenin altındaki bir musluğun {h} m üzerindedir. Musluk hizasında suyun oluşturduğu basınç kaç kPa'dır? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)", en: "In a water tower, the water level is {h} m above a tap at the bottom of the tower. What pressure in kPa does the water exert at the level of the tap? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)", de: "In einem Wasserturm liegt der Wasserspiegel {h} m über einem Hahn am Fuß des Turms. Welchen Druck in kPa erzeugt das Wasser in Höhe des Hahns? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)" },
+    },
+  ],
 });
 
 // --- Elektrik --------------------------------------------------------------------

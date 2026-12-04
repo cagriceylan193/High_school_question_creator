@@ -59,6 +59,33 @@
       "An aquarium is placed on a four-legged stand. The inside base of the aquarium measures {L} cm × {W} cm, and it holds water to a depth of {hs} cm. The empty aquarium (glass, filter and lid included) has a mass of {mg} kg, and the stand has a mass of {mt} kg. Each leg of the stand touches the floor over an area of {a} cm², and the load is shared equally by the four legs. What pressure, in kPa, does one leg of the stand exert on the floor? (ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²)",
       "Ein Aquarium wird auf ein Gestell mit vier Beinen gestellt. Die Innenmaße der Bodenfläche des Aquariums betragen {L} cm × {W} cm, und das Wasser steht {hs} cm hoch. Das leere Aquarium (Glas, Filter und Deckel) hat die Masse {mg} kg, das Gestell die Masse {mt} kg. Jedes Bein berührt den Boden auf einer Fläche von {a} cm², und die Last verteilt sich gleichmäßig auf die vier Beine. Welchen Druck in kPa übt ein Bein des Gestells auf den Boden aus? (ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)",
     ),
+    scenarios: [
+      {}, // 1: akvaryum
+      { // 2: balık havuzu / tank
+        text: T(
+          "Bir okulun biyoloji sınıfında, su dolu cam bir tank dört ayaklı bir sehpanın üzerine konuyor. Tankın iç taban boyutları {L} cm × {W} cm'dir ve içinde {hs} cm yüksekliğinde su vardır. Boş tankın (cam ve kapak dahil) kütlesi {mg} kg, sehpanın kütlesi {mt} kg'dır. Sehpanın her ayağının zemine değen yüzeyinin alanı {a} cm²'dir ve yük dört ayağa eşit dağılmaktadır. Buna göre sehpanın bir ayağının zemine uyguladığı basınç kaç kPa'dır? (d<sub>su</sub> = 1 g/cm³, g = 10 m/s²)",
+          "In a school biology room, a glass tank full of water is placed on a four-legged stand. The inside base of the tank measures {L} cm × {W} cm, and it holds water to a depth of {hs} cm. The empty tank (glass and lid included) has a mass of {mg} kg, and the stand has a mass of {mt} kg. Each leg of the stand touches the floor over an area of {a} cm², and the load is shared equally by the four legs. What pressure, in kPa, does one leg of the stand exert on the floor? (ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²)",
+          "In einem Biologieraum einer Schule wird ein mit Wasser gefülltes Glasbecken auf ein Gestell mit vier Beinen gestellt. Die Innenmaße der Bodenfläche des Beckens betragen {L} cm × {W} cm, und das Wasser steht {hs} cm hoch. Das leere Becken (Glas und Deckel) hat die Masse {mg} kg, das Gestell die Masse {mt} kg. Jedes Bein berührt den Boden auf einer Fläche von {a} cm², und die Last verteilt sich gleichmäßig auf die vier Beine. Welchen Druck in kPa übt ein Bein des Gestells auf den Boden aus? (ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)"),
+      },
+      { // 3: kamp su deposu
+        text: T(
+          "Bir kampta, su dolu plastik bir depo dört ayaklı bir demir sehpanın üzerine konuyor. Deponun iç taban boyutları {L} cm × {W} cm'dir ve içinde {hs} cm yüksekliğinde su vardır. Boş deponun (kapak dahil) kütlesi {mg} kg, sehpanın kütlesi {mt} kg'dır. Sehpanın her ayağının zemine değen yüzeyinin alanı {a} cm²'dir ve yük dört ayağa eşit dağılmaktadır. Buna göre sehpanın bir ayağının zemine uyguladığı basınç kaç kPa'dır? (d<sub>su</sub> = 1 g/cm³, g = 10 m/s²)",
+          "At a camp, a plastic tank full of water is placed on a four-legged iron stand. The inside base of the tank measures {L} cm × {W} cm, and it holds water to a depth of {hs} cm. The empty tank (lid included) has a mass of {mg} kg, and the stand has a mass of {mt} kg. Each leg of the stand touches the ground over an area of {a} cm², and the load is shared equally by the four legs. What pressure, in kPa, does one leg of the stand exert on the ground? (ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²)",
+          "Auf einem Zeltplatz wird ein mit Wasser gefüllter Kunststofftank auf ein vierbeiniges Eisengestell gestellt. Die Innenmaße der Bodenfläche des Tanks betragen {L} cm × {W} cm, und das Wasser steht {hs} cm hoch. Der leere Tank (mit Deckel) hat die Masse {mg} kg, das Gestell die Masse {mt} kg. Jedes Bein berührt den Boden auf einer Fläche von {a} cm², und die Last verteilt sich gleichmäßig auf die vier Beine. Welchen Druck in kPa übt ein Bein des Gestells auf den Boden aus? (ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)"),
+      },
+      { // 4: mağaza vitrin akvaryumu / ofis sebili
+        text: T(
+          "Bir evcil hayvan mağazasında, su dolu büyük bir cam teşhir kutusu dört ayaklı bir tezgâhın üzerine konuyor. Kutunun iç taban boyutları {L} cm × {W} cm'dir ve içinde {hs} cm yüksekliğinde su vardır. Boş kutunun (cam ve kapak dahil) kütlesi {mg} kg, tezgâhın kütlesi {mt} kg'dır. Tezgâhın her ayağının zemine değen yüzeyinin alanı {a} cm²'dir ve yük dört ayağa eşit dağılmaktadır. Buna göre tezgâhın bir ayağının zemine uyguladığı basınç kaç kPa'dır? (d<sub>su</sub> = 1 g/cm³, g = 10 m/s²)",
+          "In a pet shop, a large glass display box full of water is placed on a four-legged counter. The inside base of the box measures {L} cm × {W} cm, and it holds water to a depth of {hs} cm. The empty box (glass and lid included) has a mass of {mg} kg, and the counter has a mass of {mt} kg. Each leg of the counter touches the floor over an area of {a} cm², and the load is shared equally by the four legs. What pressure, in kPa, does one leg of the counter exert on the floor? (ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²)",
+          "In einer Tierhandlung wird ein großer, mit Wasser gefüllter Glasbehälter auf eine vierbeinige Theke gestellt. Die Innenmaße der Bodenfläche des Behälters betragen {L} cm × {W} cm, und das Wasser steht {hs} cm hoch. Der leere Behälter (Glas und Deckel) hat die Masse {mg} kg, die Theke die Masse {mt} kg. Jedes Bein berührt den Boden auf einer Fläche von {a} cm², und die Last verteilt sich gleichmäßig auf die vier Beine. Welchen Druck in kPa übt ein Bein der Theke auf den Boden aus? (ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)"),
+      },
+      { // 5: bahçe havuzu / küçük gölet modeli
+        text: T(
+          "Bir sera işletmesinde, su dolu bir sulama teknesi dört ayaklı bir çelik sehpanın üzerine konuyor. Teknenin iç taban boyutları {L} cm × {W} cm'dir ve içinde {hs} cm yüksekliğinde su vardır. Boş teknenin (pompa ve kapak dahil) kütlesi {mg} kg, sehpanın kütlesi {mt} kg'dır. Sehpanın her ayağının zemine değen yüzeyinin alanı {a} cm²'dir ve yük dört ayağa eşit dağılmaktadır. Buna göre sehpanın bir ayağının zemine uyguladığı basınç kaç kPa'dır? (d<sub>su</sub> = 1 g/cm³, g = 10 m/s²)",
+          "In a greenhouse business, a water-filled irrigation trough is placed on a four-legged steel stand. The inside base of the trough measures {L} cm × {W} cm, and it holds water to a depth of {hs} cm. The empty trough (pump and lid included) has a mass of {mg} kg, and the stand has a mass of {mt} kg. Each leg of the stand touches the floor over an area of {a} cm², and the load is shared equally by the four legs. What pressure, in kPa, does one leg of the stand exert on the floor? (ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²)",
+          "In einem Gewächshausbetrieb wird ein mit Wasser gefüllter Bewässerungstrog auf ein vierbeiniges Stahlgestell gestellt. Die Innenmaße der Bodenfläche des Trogs betragen {L} cm × {W} cm, und das Wasser steht {hs} cm hoch. Der leere Trog (mit Pumpe und Deckel) hat die Masse {mg} kg, das Gestell die Masse {mt} kg. Jedes Bein berührt den Boden auf einer Fläche von {a} cm², und die Last verteilt sich gleichmäßig auf die vier Beine. Welchen Druck in kPa übt ein Bein des Gestells auf den Boden aus? (ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)"),
+      },
+    ],
   });
 
   // ---------- 2) Su deposu ve apartman musluğu (şekilli, FİZ.9.3.3) ----------
@@ -112,6 +139,33 @@
       );
       return s;
     },
+    scenarios: [
+      {}, // 1: site apartmanı
+      { // 2: otel
+        text: T(
+          "Bir otelin suyu, şekildeki gibi bir kulenin tepesindeki su deposundan borularla dağıtılıyor. Deponun tabanı yerden {Hb} m yüksektedir ve depoda {hw} m derinliğinde su vardır. Otelin her katı 3 m yüksekliğindedir; {k}. kattaki banyo musluğu (zemin kat 0. kat sayılır), o katın tabanından 1 m yukarıdadır. Musluk kapalıyken musluğun hemen gerisindeki suyun basıncı (açık hava basıncı hariç) kaç kPa'dır? (Borulardaki su durgundur; d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
+          "The water of a hotel is distributed through pipes from a water tank at the top of a tower, as shown. The bottom of the tank is {Hb} m above the ground and the tank holds water {hw} m deep. Each storey of the hotel is 3 m high; the bathroom tap on storey {k} (the ground floor counts as storey 0) is 1 m above the floor of that storey. With the tap closed, what is the pressure of the water just behind the tap (excluding atmospheric pressure), in kPa? (The water in the pipes is at rest; ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
+          "Das Wasser eines Hotels wird wie abgebildet aus einem Wasserbehälter oben auf einem Turm durch Rohre verteilt. Der Behälterboden liegt {Hb} m über dem Boden, und das Wasser im Behälter steht {hw} m tief. Jedes Stockwerk des Hotels ist 3 m hoch; der Badezimmerhahn im {k}. Stock (das Erdgeschoss zählt als Stock 0) liegt 1 m über dem Boden dieses Stockwerks. Wie groß ist der Druck des Wassers direkt hinter dem geschlossenen Hahn (ohne Luftdruck) in kPa? (Das Wasser in den Rohren ruht; ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)"),
+      },
+      { // 3: hastane
+        text: T(
+          "Bir hastanenin suyu, şekildeki gibi bir kulenin tepesindeki su deposundan borularla dağıtılıyor. Deponun tabanı yerden {Hb} m yüksektedir ve depoda {hw} m derinliğinde su vardır. Hastane bloğunun her katı 3 m yüksekliğindedir; {k}. kattaki lavabo musluğu (zemin kat 0. kat sayılır), o katın tabanından 1 m yukarıdadır. Musluk kapalıyken musluğun hemen gerisindeki suyun basıncı (açık hava basıncı hariç) kaç kPa'dır? (Borulardaki su durgundur; d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
+          "The water of a hospital is distributed through pipes from a water tank at the top of a tower, as shown. The bottom of the tank is {Hb} m above the ground and the tank holds water {hw} m deep. Each storey of the hospital block is 3 m high; the washbasin tap on storey {k} (the ground floor counts as storey 0) is 1 m above the floor of that storey. With the tap closed, what is the pressure of the water just behind the tap (excluding atmospheric pressure), in kPa? (The water in the pipes is at rest; ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
+          "Das Wasser eines Krankenhauses wird wie abgebildet aus einem Wasserbehälter oben auf einem Turm durch Rohre verteilt. Der Behälterboden liegt {Hb} m über dem Boden, und das Wasser im Behälter steht {hw} m tief. Jedes Stockwerk des Krankenhausblocks ist 3 m hoch; der Waschbeckenhahn im {k}. Stock (das Erdgeschoss zählt als Stock 0) liegt 1 m über dem Boden dieses Stockwerks. Wie groß ist der Druck des Wassers direkt hinter dem geschlossenen Hahn (ohne Luftdruck) in kPa? (Das Wasser in den Rohren ruht; ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)"),
+      },
+      { // 4: yurt
+        text: T(
+          "Bir öğrenci yurdunun suyu, şekildeki gibi bir kulenin tepesindeki su deposundan borularla dağıtılıyor. Deponun tabanı yerden {Hb} m yüksektedir ve depoda {hw} m derinliğinde su vardır. Yurdun her katı 3 m yüksekliğindedir; {k}. kattaki ortak mutfak musluğu (zemin kat 0. kat sayılır), o katın tabanından 1 m yukarıdadır. Musluk kapalıyken musluğun hemen gerisindeki suyun basıncı (açık hava basıncı hariç) kaç kPa'dır? (Borulardaki su durgundur; d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
+          "The water of a student dormitory is distributed through pipes from a water tank at the top of a tower, as shown. The bottom of the tank is {Hb} m above the ground and the tank holds water {hw} m deep. Each storey of the dormitory is 3 m high; the shared-kitchen tap on storey {k} (the ground floor counts as storey 0) is 1 m above the floor of that storey. With the tap closed, what is the pressure of the water just behind the tap (excluding atmospheric pressure), in kPa? (The water in the pipes is at rest; ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
+          "Das Wasser eines Studentenwohnheims wird wie abgebildet aus einem Wasserbehälter oben auf einem Turm durch Rohre verteilt. Der Behälterboden liegt {Hb} m über dem Boden, und das Wasser im Behälter steht {hw} m tief. Jedes Stockwerk des Wohnheims ist 3 m hoch; der Hahn der Gemeinschaftsküche im {k}. Stock (das Erdgeschoss zählt als Stock 0) liegt 1 m über dem Boden dieses Stockwerks. Wie groß ist der Druck des Wassers direkt hinter dem geschlossenen Hahn (ohne Luftdruck) in kPa? (Das Wasser in den Rohren ruht; ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)"),
+      },
+      { // 5: okul
+        text: T(
+          "Bir okulun suyu, şekildeki gibi bir kulenin tepesindeki su deposundan borularla dağıtılıyor. Deponun tabanı yerden {Hb} m yüksektedir ve depoda {hw} m derinliğinde su vardır. Okul binasının her katı 3 m yüksekliğindedir; {k}. kattaki lavabo musluğu (zemin kat 0. kat sayılır), o katın tabanından 1 m yukarıdadır. Musluk kapalıyken musluğun hemen gerisindeki suyun basıncı (açık hava basıncı hariç) kaç kPa'dır? (Borulardaki su durgundur; d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
+          "The water of a school is distributed through pipes from a water tank at the top of a tower, as shown. The bottom of the tank is {Hb} m above the ground and the tank holds water {hw} m deep. Each storey of the school building is 3 m high; the washbasin tap on storey {k} (the ground floor counts as storey 0) is 1 m above the floor of that storey. With the tap closed, what is the pressure of the water just behind the tap (excluding atmospheric pressure), in kPa? (The water in the pipes is at rest; ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
+          "Das Wasser einer Schule wird wie abgebildet aus einem Wasserbehälter oben auf einem Turm durch Rohre verteilt. Der Behälterboden liegt {Hb} m über dem Boden, und das Wasser im Behälter steht {hw} m tief. Jedes Stockwerk des Schulgebäudes ist 3 m hoch; der Waschbeckenhahn im {k}. Stock (das Erdgeschoss zählt als Stock 0) liegt 1 m über dem Boden dieses Stockwerks. Wie groß ist der Druck des Wassers direkt hinter dem geschlossenen Hahn (ohne Luftdruck) in kPa? (Das Wasser in den Rohren ruht; ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)"),
+      },
+    ],
   });
 
   // ---------- 3) Kap biçimi: tabana etki eden sıvı basınç kuvvetlerinin sıralanması (FİZ.9.3.2) ----------
@@ -171,6 +225,33 @@
       ]));
       return s;
     },
+    scenarios: [
+      {}, // 1: kaplar
+      { // 2: laboratuvar kapları
+        text: T(
+          "Bir kimya laboratuvarında biçimleri şekildeki gibi olan K, L ve M kaplarında farklı çözeltiler vardır. Kapların taban alanları (A), sıvı yükseklikleri (h), çözeltilerin özkütleleri (d) ve kaplardaki çözeltilerin kütleleri (m) tabloda verilmiştir. Çözeltilerin kap tabanlarına uyguladığı basınç kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²; açık hava basıncı hesaba katılmayacak.)",
+          "In a chemistry lab, containers K, L and M, shaped as in the figure, hold different solutions. The base areas of the containers (A), the liquid heights (h), the densities of the solutions (d) and the masses of the solutions (m) are given in the table. How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the forces exerted by the solutions on the container bases related? (g = 10 m/s²; atmospheric pressure is not taken into account.)",
+          "In einem Chemielabor befinden sich in den abgebildeten Gefäßen K, L und M verschiedene Lösungen. Die Bodenflächen der Gefäße (A), die Füllhöhen (h), die Dichten der Lösungen (d) und die Massen der Lösungen (m) stehen in der Tabelle. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der Druckkräfte der Lösungen auf die Gefäßböden? (g = 10 m/s²; der Luftdruck wird nicht berücksichtigt.)"),
+      },
+      { // 3: mutfak içecekleri
+        text: T(
+          "Bir kafede biçimleri şekildeki gibi olan K, L ve M sürahilerinde farklı içecekler vardır. Sürahilerin taban alanları (A), içecek yükseklikleri (h), içeceklerin özkütleleri (d) ve sürahilerdeki içeceklerin kütleleri (m) tabloda verilmiştir. İçeceklerin sürahi tabanlarına uyguladığı basınç kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²; açık hava basıncı hesaba katılmayacak.)",
+          "In a café, jugs K, L and M, shaped as in the figure, hold different drinks. The base areas of the jugs (A), the drink heights (h), the densities of the drinks (d) and the masses of the drinks (m) are given in the table. How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the forces exerted by the drinks on the jug bases related? (g = 10 m/s²; atmospheric pressure is not taken into account.)",
+          "In einem Café befinden sich in den abgebildeten Krügen K, L und M verschiedene Getränke. Die Bodenflächen der Krüge (A), die Füllhöhen (h), die Dichten der Getränke (d) und die Massen der Getränke (m) stehen in der Tabelle. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der Druckkräfte der Getränke auf die Krugböden? (g = 10 m/s²; der Luftdruck wird nicht berücksichtigt.)"),
+      },
+      { // 4: fabrika tankları
+        text: T(
+          "Bir fabrikada biçimleri şekildeki gibi olan K, L ve M tanklarında farklı sıvılar depolanıyor. Tankların taban alanları (A), sıvı yükseklikleri (h), sıvıların özkütleleri (d) ve tanklardaki sıvıların kütleleri (m) tabloda (model ölçeğinde) verilmiştir. Sıvıların tank tabanlarına uyguladığı basınç kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²; açık hava basıncı hesaba katılmayacak.)",
+          "In a factory, different liquids are stored in tanks K, L and M, shaped as in the figure. The base areas of the tanks (A), the liquid heights (h), the densities of the liquids (d) and the masses of the liquids (m) are given in the table (at model scale). How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the forces exerted by the liquids on the tank bases related? (g = 10 m/s²; atmospheric pressure is not taken into account.)",
+          "In einer Fabrik werden in den abgebildeten Tanks K, L und M verschiedene Flüssigkeiten gelagert. Die Bodenflächen der Tanks (A), die Füllhöhen (h), die Dichten der Flüssigkeiten (d) und die Massen der Flüssigkeiten (m) stehen in der Tabelle (im Modellmaßstab). Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der Druckkräfte der Flüssigkeiten auf die Tankböden? (g = 10 m/s²; der Luftdruck wird nicht berücksichtigt.)"),
+      },
+      { // 5: akvaryumlar
+        text: T(
+          "Bir bilim merkezinde biçimleri şekildeki gibi olan K, L ve M cam kaplarında farklı sıvılar sergileniyor. Kapların taban alanları (A), sıvı yükseklikleri (h), sıvıların özkütleleri (d) ve kaplardaki sıvıların kütleleri (m) tabloda verilmiştir. Sıvıların kap tabanlarına uyguladığı basınç kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²; açık hava basıncı hesaba katılmayacak.)",
+          "In a science centre, different liquids are displayed in glass containers K, L and M, shaped as in the figure. The base areas of the containers (A), the liquid heights (h), the densities of the liquids (d) and the masses of the liquids (m) are given in the table. How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the forces exerted by the liquids on the container bases related? (g = 10 m/s²; atmospheric pressure is not taken into account.)",
+          "In einem Science Center werden in den abgebildeten Glasgefäßen K, L und M verschiedene Flüssigkeiten ausgestellt. Die Bodenflächen der Gefäße (A), die Füllhöhen (h), die Dichten der Flüssigkeiten (d) und die Massen der Flüssigkeiten (m) stehen in der Tabelle. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der Druckkräfte der Flüssigkeiten auf die Gefäßböden? (g = 10 m/s²; der Luftdruck wird nicht berücksichtigt.)"),
+      },
+    ],
   });
 
   // ---------- 4) Torricelli deneyi (yargı, FİZ.9.3.4) ----------
@@ -232,6 +313,33 @@
       "A student completely fills a glass tube, about 1 m long and closed at one end, with mercury; closes the open end with a finger, turns the tube upside down into a dish of mercury and removes the finger (Torricelli's experiment). With the tube held vertical, the mercury column stands {h0} cm above the mercury surface in the dish. (ρ<sub>mercury</sub> = 13.6 g/cm³, ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²) Accordingly,",
       "Eine Schülerin füllt ein etwa 1 m langes, an einem Ende geschlossenes Glasrohr vollständig mit Quecksilber, verschließt das offene Ende mit dem Finger, stellt das Rohr umgekehrt in eine Schale mit Quecksilber und zieht den Finger weg (Torricelli-Versuch). Bei senkrecht gehaltenem Rohr steht die Quecksilbersäule {h0} cm über der Quecksilberoberfläche in der Schale. (ρ<sub>Quecksilber</sub> = 13,6 g/cm³, ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)",
     ),
+    scenarios: [
+      {}, // 1: öğrenci
+      { // 2: öğretmen gösterisi
+        text: T(
+          "Bir fizik öğretmeni, sınıfta bir ucu kapalı ve yaklaşık 1 m uzunluğundaki cam boruyu tamamen cıvayla dolduruyor; açık ucunu kapatıp boruyu cıva dolu bir çanağa ters çeviriyor ve açıyor (Torricelli deneyi). Boru düşey tutulduğunda cıva sütununun, çanaktaki cıva yüzeyinden yüksekliği {h0} cm ölçülüyor. (d<sub>cıva</sub> = 13,6 g/cm³, d<sub>su</sub> = 1 g/cm³, g = 10 m/s²) Buna göre,",
+          "In class, a physics teacher completely fills a glass tube, closed at one end and about 1 m long, with mercury; closes the open end, inverts the tube into a dish of mercury and opens it (Torricelli's experiment). With the tube held vertical, the height of the mercury column above the mercury surface in the dish is measured as {h0} cm. (ρ<sub>mercury</sub> = 13.6 g/cm³, ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²) Accordingly,",
+          "Im Unterricht füllt eine Physiklehrerin ein an einem Ende geschlossenes, etwa 1 m langes Glasrohr vollständig mit Quecksilber, verschließt das offene Ende, stellt das Rohr umgekehrt in eine Schale mit Quecksilber und öffnet es (Torricelli-Versuch). Bei senkrecht gehaltenem Rohr misst die Quecksilbersäule über der Quecksilberoberfläche in der Schale {h0} cm. (ρ<sub>Quecksilber</sub> = 13,6 g/cm³, ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)"),
+      },
+      { // 3: üniversite
+        text: T(
+          "Bir fizik kulübü üyeleri, bir ucu kapalı ve yaklaşık 1 m uzunluğundaki cam boruyu tamamen cıvayla doldurup açık ucunu kapatarak cıva dolu bir çanağa ters çeviriyor ve ucu açıyor (Torricelli deneyi). Boru düşey tutulduğunda cıva sütununun, çanaktaki cıva yüzeyinden yüksekliği {h0} cm ölçülüyor. (d<sub>cıva</sub> = 13,6 g/cm³, d<sub>su</sub> = 1 g/cm³, g = 10 m/s²) Buna göre,",
+          "Members of a physics club completely fill a glass tube, closed at one end and about 1 m long, with mercury, close the open end, invert the tube into a dish of mercury and open it (Torricelli's experiment). With the tube held vertical, the height of the mercury column above the mercury surface in the dish is measured as {h0} cm. (ρ<sub>mercury</sub> = 13.6 g/cm³, ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²) Accordingly,",
+          "Mitglieder eines Physikclubs füllen ein an einem Ende geschlossenes, etwa 1 m langes Glasrohr vollständig mit Quecksilber, verschließen das offene Ende, stellen das Rohr umgekehrt in eine Schale mit Quecksilber und öffnen es (Torricelli-Versuch). Bei senkrecht gehaltenem Rohr misst die Quecksilbersäule über der Quecksilberoberfläche in der Schale {h0} cm. (ρ<sub>Quecksilber</sub> = 13,6 g/cm³, ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)"),
+      },
+      { // 4: müze
+        text: T(
+          "Bir bilim müzesinde sergilenen Torricelli düzeneğinde, bir ucu kapalı ve yaklaşık 1 m uzunluğundaki cam boru cıva dolu bir çanağa ters çevrilmiştir. Boru düşey tutulduğunda cıva sütununun, çanaktaki cıva yüzeyinden yüksekliği {h0} cm ölçülüyor. (d<sub>cıva</sub> = 13,6 g/cm³, d<sub>su</sub> = 1 g/cm³, g = 10 m/s²) Buna göre,",
+          "In a Torricelli set-up displayed in a science museum, a glass tube, closed at one end and about 1 m long, is inverted into a dish of mercury. With the tube held vertical, the height of the mercury column above the mercury surface in the dish is measured as {h0} cm. (ρ<sub>mercury</sub> = 13.6 g/cm³, ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²) Accordingly,",
+          "In einem in einem Wissenschaftsmuseum ausgestellten Torricelli-Aufbau steht ein an einem Ende geschlossenes, etwa 1 m langes Glasrohr umgekehrt in einer Schale mit Quecksilber. Bei senkrecht gehaltenem Rohr misst die Quecksilbersäule über der Quecksilberoberfläche in der Schale {h0} cm. (ρ<sub>Quecksilber</sub> = 13,6 g/cm³, ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)"),
+      },
+      { // 5: meteoroloji istasyonu
+        text: T(
+          "Bir meteoroloji istasyonunda, bir ucu kapalı ve yaklaşık 1 m uzunluğundaki cam boru cıvayla doldurulup cıva dolu bir çanağa ters çevriliyor ve hava basıncı ölçülüyor (Torricelli düzeneği). Boru düşey tutulduğunda cıva sütununun, çanaktaki cıva yüzeyinden yüksekliği {h0} cm bulunuyor. (d<sub>cıva</sub> = 13,6 g/cm³, d<sub>su</sub> = 1 g/cm³, g = 10 m/s²) Buna göre,",
+          "At a weather station, a glass tube, closed at one end and about 1 m long, is filled with mercury and inverted into a dish of mercury to measure air pressure (Torricelli set-up). With the tube held vertical, the height of the mercury column above the mercury surface in the dish is found to be {h0} cm. (ρ<sub>mercury</sub> = 13.6 g/cm³, ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²) Accordingly,",
+          "In einer Wetterstation wird ein an einem Ende geschlossenes, etwa 1 m langes Glasrohr mit Quecksilber gefüllt und umgekehrt in eine Schale mit Quecksilber gestellt, um den Luftdruck zu messen (Torricelli-Aufbau). Bei senkrecht gehaltenem Rohr beträgt die Höhe der Quecksilbersäule über der Quecksilberoberfläche in der Schale {h0} cm. (ρ<sub>Quecksilber</sub> = 13,6 g/cm³, ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)"),
+      },
+    ],
   });
 
   // ---------- 5) Yazılı: kar ayakkabısı (MEB yazılı biçimi, kısmi puanlı, FİZ.9.3.1) ----------
@@ -326,6 +434,33 @@
             "Compares the pressure with the value the snow can carry, or states that one foot must be used for walking.",
             "Vergleicht den Druck mit dem Wert, den der Schnee trägt, oder gibt an, dass beim Gehen mit einem Fuß gerechnet werden muss.") },
         ],
+      },
+    ],
+    scenarios: [
+      {}, // 1: dağcı
+      { // 2: arama kurtarma
+        text: T(
+          "Kütlesi {m} kg olan bir arama kurtarma görevlisi, {mb} kg kütleli ekipman çantasıyla karlı bir arazide yürüyecektir. Botlarından her birinin kara değen taban alanı {A1} cm²'dir. Bu arazideki kar en çok {P0} kPa'lık basınca dayanabiliyor; basınç bundan büyük olursa ayak kara gömülüyor. (g = 10 m/s²; yük ayaklara eşit dağılır.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A search-and-rescue worker of mass {m} kg is going to walk across snowy ground with an equipment bag of mass {mb} kg. Each of the boots touches the snow over a sole area of {A1} cm². The snow here can withstand a pressure of at most {P0} kPa; if the pressure is greater, the foot sinks in. (g = 10 m/s²; the load is shared equally by the feet.) Answer the following questions.",
+          "Ein Bergretter der Masse {m} kg will mit einer {mb} kg schweren Ausrüstungstasche durch verschneites Gelände gehen. Jeder seiner Stiefel berührt den Schnee mit einer Sohlenfläche von {A1} cm². Der Schnee hier hält höchstens einem Druck von {P0} kPa stand; bei größerem Druck sinkt der Fuß ein. (g = 10 m/s²; die Last verteilt sich gleichmäßig auf die Füße.) Beantworte die folgenden Fragen."),
+      },
+      { // 3: kutup bilim insanı
+        text: T(
+          "Kütlesi {m} kg olan bir kutup araştırmacısı, {mb} kg kütleli ölçüm cihazlarını taşıyarak karla kaplı bir buzul yüzeyinde yürüyecektir. Botlarından her birinin kara değen taban alanı {A1} cm²'dir. Buradaki kar en çok {P0} kPa'lık basınca dayanabiliyor; basınç bundan büyük olursa ayak kara gömülüyor. (g = 10 m/s²; yük ayaklara eşit dağılır.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A polar researcher of mass {m} kg is going to walk across a snow-covered glacier surface carrying measuring instruments of mass {mb} kg. Each of the boots touches the snow over a sole area of {A1} cm². The snow here can withstand a pressure of at most {P0} kPa; if the pressure is greater, the foot sinks in. (g = 10 m/s²; the load is shared equally by the feet.) Answer the following questions.",
+          "Ein Polarforscher der Masse {m} kg will mit {mb} kg schweren Messgeräten über eine schneebedeckte Gletscherfläche gehen. Jeder seiner Stiefel berührt den Schnee mit einer Sohlenfläche von {A1} cm². Der Schnee hier hält höchstens einem Druck von {P0} kPa stand; bei größerem Druck sinkt der Fuß ein. (g = 10 m/s²; die Last verteilt sich gleichmäßig auf die Füße.) Beantworte die folgenden Fragen."),
+      },
+      { // 4: orman görevlisi
+        text: T(
+          "Kütlesi {m} kg olan bir orman görevlisi, {mb} kg kütleli yem çuvalıyla karlı bir ormanda yürüyecektir. Botlarından her birinin kara değen taban alanı {A1} cm²'dir. Ormandaki kar en çok {P0} kPa'lık basınca dayanabiliyor; basınç bundan büyük olursa ayak kara gömülüyor. (g = 10 m/s²; yük ayaklara eşit dağılır.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A forest ranger of mass {m} kg is going to walk through a snowy forest with a feed sack of mass {mb} kg. Each of the boots touches the snow over a sole area of {A1} cm². The snow in the forest can withstand a pressure of at most {P0} kPa; if the pressure is greater, the foot sinks in. (g = 10 m/s²; the load is shared equally by the feet.) Answer the following questions.",
+          "Ein Förster der Masse {m} kg will mit einem {mb} kg schweren Futtersack durch einen verschneiten Wald gehen. Jeder seiner Stiefel berührt den Schnee mit einer Sohlenfläche von {A1} cm². Der Schnee im Wald hält höchstens einem Druck von {P0} kPa stand; bei größerem Druck sinkt der Fuß ein. (g = 10 m/s²; die Last verteilt sich gleichmäßig auf die Füße.) Beantworte die folgenden Fragen."),
+      },
+      { // 5: fotoğrafçı
+        text: T(
+          "Kütlesi {m} kg olan bir doğa fotoğrafçısı, {mb} kg kütleli kamera ekipmanıyla karlı bir vadide yürüyecektir. Botlarından her birinin kara değen taban alanı {A1} cm²'dir. Vadideki kar en çok {P0} kPa'lık basınca dayanabiliyor; basınç bundan büyük olursa ayak kara gömülüyor. (g = 10 m/s²; yük ayaklara eşit dağılır.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A nature photographer of mass {m} kg is going to walk through a snowy valley with camera equipment of mass {mb} kg. Each of the boots touches the snow over a sole area of {A1} cm². The snow in the valley can withstand a pressure of at most {P0} kPa; if the pressure is greater, the foot sinks in. (g = 10 m/s²; the load is shared equally by the feet.) Answer the following questions.",
+          "Ein Naturfotograf der Masse {m} kg will mit einer {mb} kg schweren Kameraausrüstung durch ein verschneites Tal gehen. Jeder seiner Stiefel berührt den Schnee mit einer Sohlenfläche von {A1} cm². Der Schnee im Tal hält höchstens einem Druck von {P0} kPa stand; bei größerem Druck sinkt der Fuß ein. (g = 10 m/s²; die Last verteilt sich gleichmäßig auf die Füße.) Beantworte die folgenden Fragen."),
       },
     ],
   });

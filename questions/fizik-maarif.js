@@ -507,6 +507,37 @@
         ],
       },
     ],
+    scenarios: [
+      {}, // 1: oto tamircisi
+      { // 2: lastik atölyesi
+        text: {
+          tr: "Bir lastik değişim atölyesinde çalışan usta, ağırlığı {G} N olan bir otomobili hidrolik krikoyla kaldırıyor. Krikonun küçük pistonunun kesit alanı {A1} cm², büyük pistonununki {A2} cm²'dir. (Pistonların ağırlığı ve sürtünmeler önemsizdir.)",
+          en: "A mechanic at a tyre-changing workshop lifts a car weighing {G} N with a hydraulic jack. The small piston of the jack has a cross-sectional area of {A1} cm² and the large piston {A2} cm². (The weight of the pistons and friction are negligible.)",
+          de: "Ein Mechaniker in einer Reifenwerkstatt hebt ein Auto mit der Gewichtskraft {G} N mit einem hydraulischen Wagenheber an. Der kleine Kolben des Wagenhebers hat eine Querschnittsfläche von {A1} cm², der große {A2} cm². (Das Gewicht der Kolben und die Reibung sind vernachlässigbar.)",
+        },
+      },
+      { // 3: yol kenarı
+        text: {
+          tr: "Yolda lastiği patlayan bir sürücü, ağırlığı {G} N olan otomobilini araç içindeki hidrolik krikoyla kaldırıyor. Krikonun küçük pistonunun kesit alanı {A1} cm², büyük pistonununki {A2} cm²'dir. (Pistonların ağırlığı ve sürtünmeler önemsizdir.)",
+          en: "A driver whose tyre has burst on the road lifts the car, weighing {G} N, with the hydraulic jack from the boot. The small piston of the jack has a cross-sectional area of {A1} cm² and the large piston {A2} cm². (The weight of the pistons and friction are negligible.)",
+          de: "Ein Fahrer, dessen Reifen unterwegs geplatzt ist, hebt sein Auto mit der Gewichtskraft {G} N mit dem hydraulischen Wagenheber aus dem Kofferraum an. Der kleine Kolben des Wagenhebers hat eine Querschnittsfläche von {A1} cm², der große {A2} cm². (Das Gewicht der Kolben und die Reibung sind vernachlässigbar.)",
+        },
+      },
+      { // 4: yarış pit ekibi
+        text: {
+          tr: "Bir yarış pistindeki pit ekibi, ağırlığı {G} N olan bir yarış otomobilini hidrolik krikoyla kaldırıyor. Krikonun küçük pistonunun kesit alanı {A1} cm², büyük pistonununki {A2} cm²'dir. (Pistonların ağırlığı ve sürtünmeler önemsizdir.)",
+          en: "A pit crew at a race track lifts a racing car weighing {G} N with a hydraulic jack. The small piston of the jack has a cross-sectional area of {A1} cm² and the large piston {A2} cm². (The weight of the pistons and friction are negligible.)",
+          de: "Ein Boxenteam auf einer Rennstrecke hebt einen Rennwagen mit der Gewichtskraft {G} N mit einem hydraulischen Wagenheber an. Der kleine Kolben des Wagenhebers hat eine Querschnittsfläche von {A1} cm², der große {A2} cm². (Das Gewicht der Kolben und die Reibung sind vernachlässigbar.)",
+        },
+      },
+      { // 5: meslek lisesi
+        text: {
+          tr: "Bir meslek lisesinin otomotiv atölyesinde öğrenciler, ağırlığı {G} N olan bir otomobili hidrolik krikoyla kaldırıyor. Krikonun küçük pistonunun kesit alanı {A1} cm², büyük pistonununki {A2} cm²'dir. (Pistonların ağırlığı ve sürtünmeler önemsizdir.)",
+          en: "In the automotive workshop of a vocational school, students lift a car weighing {G} N with a hydraulic jack. The small piston of the jack has a cross-sectional area of {A1} cm² and the large piston {A2} cm². (The weight of the pistons and friction are negligible.)",
+          de: "In der Kfz-Werkstatt einer Berufsschule heben Schüler ein Auto mit der Gewichtskraft {G} N mit einem hydraulischen Wagenheber an. Der kleine Kolben des Wagenhebers hat eine Querschnittsfläche von {A1} cm², der große {A2} cm². (Das Gewicht der Kolben und die Reibung sind vernachlässigbar.)",
+        },
+      },
+    ],
   });
 
   // --- Enerji: kaykay rampası ---------------------------------------------------------------

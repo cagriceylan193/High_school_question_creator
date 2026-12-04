@@ -157,6 +157,37 @@
       });
       return s;
     },
+    scenarios: [
+      {}, // 1: kaplar
+      { // 2: laboratuvar behercikleri
+        text: {
+          tr: "Bir kimya laboratuvarında, taban alanları farklı K, L, M kaplarında özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan çözeltiler vardır. Sıvı yükseklikleri şekildeki gibi {hK} cm, {hL} cm ve {hM} cm'dir. Kapların tabanlarındaki sıvı basınçları P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir?",
+          en: "In a chemistry lab, containers K, L, M with different base areas hold solutions of densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. The liquid heights are {hK} cm, {hL} cm and {hM} cm as shown. How do the liquid pressures at the bottoms, P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, compare?",
+          de: "In einem Chemielabor befinden sich in den Gefäßen K, L, M mit unterschiedlichen Grundflächen Lösungen der Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Die Füllhöhen betragen wie abgebildet {hK} cm, {hL} cm und {hM} cm. Wie verhalten sich die Bodendrücke P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> zueinander?",
+        },
+      },
+      { // 3: depolama tankları
+        text: {
+          tr: "Bir sanayi tesisinde, taban alanları farklı K, L, M depolama tanklarında özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan sıvılar vardır. Sıvı yükseklikleri şekildeki gibi {hK} cm, {hL} cm ve {hM} cm'dir (model ölçeğinde). Tankların tabanlarındaki sıvı basınçları P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir?",
+          en: "In an industrial plant, storage tanks K, L, M with different base areas hold liquids of densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. The liquid heights are {hK} cm, {hL} cm and {hM} cm as shown (model scale). How do the liquid pressures at the bottoms, P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, compare?",
+          de: "In einer Industrieanlage befinden sich in den Lagertanks K, L, M mit unterschiedlichen Grundflächen Flüssigkeiten der Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Die Füllhöhen betragen wie abgebildet {hK} cm, {hL} cm und {hM} cm (Modellmaßstab). Wie verhalten sich die Bodendrücke P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> zueinander?",
+        },
+      },
+      { // 4: mutfak / sürahiler
+        text: {
+          tr: "Bir mutfakta, taban alanları farklı K, L, M sürahilerinde özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan içecekler vardır. İçecek yükseklikleri şekildeki gibi {hK} cm, {hL} cm ve {hM} cm'dir. Sürahilerin tabanlarındaki sıvı basınçları P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir?",
+          en: "In a kitchen, jugs K, L, M with different base areas hold drinks of densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. The liquid heights are {hK} cm, {hL} cm and {hM} cm as shown. How do the liquid pressures at the bottoms, P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, compare?",
+          de: "In einer Küche befinden sich in den Krügen K, L, M mit unterschiedlichen Grundflächen Getränke der Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Die Füllhöhen betragen wie abgebildet {hK} cm, {hL} cm und {hM} cm. Wie verhalten sich die Bodendrücke P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> zueinander?",
+        },
+      },
+      { // 5: akvaryumlar
+        text: {
+          tr: "Bir hayvanat bahçesinin sergi salonunda, taban alanları farklı K, L, M akvaryumlarında özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan suyla tuzlu su karışımları vardır. Sıvı yükseklikleri şekildeki gibi {hK} cm, {hL} cm ve {hM} cm'dir. Akvaryumların tabanlarındaki sıvı basınçları P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir?",
+          en: "In the exhibition hall of a zoo, aquariums K, L, M with different base areas hold salt-water mixtures of densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. The liquid heights are {hK} cm, {hL} cm and {hM} cm as shown. How do the liquid pressures at the bottoms, P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, compare?",
+          de: "In der Ausstellungshalle eines Zoos befinden sich in den Aquarien K, L, M mit unterschiedlichen Grundflächen Salzwassergemische der Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Die Füllhöhen betragen wie abgebildet {hK} cm, {hL} cm und {hM} cm. Wie verhalten sich die Bodendrücke P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> zueinander?",
+        },
+      },
+    ],
   });
 
   QB.add({
@@ -197,6 +228,37 @@
       );
       return s;
     },
+    scenarios: [
+      {}, // 1: U borusu su + Y
+      { // 2: yağ
+        text: {
+          tr: "Düşey kesiti şekildeki gibi olan U borusunda su ile suyla karışmayan Y yağı dengededir. Y yağı sütununun yüksekliği {hY} cm'dir; sol koldaki su yüzeyi iki sıvının ayrılma yüzeyinden {hS} cm yukarıdadır. Y yağının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
+          en: "Water and the oil Y, which does not mix with water, are in equilibrium in the U-tube shown. The column of oil Y is {hY} cm high, and the water surface in the left arm is {hS} cm above the boundary between the two liquids. What is the density of Y in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
+          de: "Im abgebildeten U-Rohr befinden sich Wasser und das mit Wasser nicht mischbare Öl Y im Gleichgewicht. Die Ölsäule Y ist {hY} cm hoch, die Wasseroberfläche im linken Schenkel liegt {hS} cm über der Grenzfläche der beiden Flüssigkeiten. Wie groß ist die Dichte von Y in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        },
+      },
+      { // 3: laboratuvar deneyi
+        text: {
+          tr: "Bir öğrenci laboratuvarda, düşey kesiti şekildeki gibi olan cam bir U borusuna su ve suyla karışmayan bilinmeyen bir Y sıvısı dolduruyor; sıvılar dengeye geliyor. Y sıvısı sütununun yüksekliği {hY} cm, sol koldaki su yüzeyinin iki sıvının ayrılma yüzeyine göre yüksekliği {hS} cm'dir. Y sıvısının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
+          en: "In the lab, a student pours water and an unknown liquid Y, which does not mix with water, into a glass U-tube shown in the figure; the liquids come to equilibrium. The column of Y is {hY} cm high and the water surface in the left arm is {hS} cm above the boundary between the liquids. What is the density of Y in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
+          de: "Im Labor füllt eine Schülerin ein gläsernes U-Rohr (Abbildung) mit Wasser und einer unbekannten, mit Wasser nicht mischbaren Flüssigkeit Y; die Flüssigkeiten kommen ins Gleichgewicht. Die Säule von Y ist {hY} cm hoch, die Wasseroberfläche im linken Schenkel liegt {hS} cm über der Grenzfläche der Flüssigkeiten. Wie groß ist die Dichte von Y in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        },
+      },
+      { // 4: benzin / yakıt
+        text: {
+          tr: "Bir yakıt analiz cihazının düşey kesiti şekildeki gibi olan U borusunda su ile suyla karışmayan Y yakıtı dengededir. Y yakıtı sütununun yüksekliği {hY} cm'dir; sol koldaki su yüzeyi iki sıvının ayrılma yüzeyinden {hS} cm yukarıdadır. Y yakıtının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
+          en: "In the U-tube of a fuel analyser shown in the figure, water and the fuel Y, which does not mix with water, are in equilibrium. The column of fuel Y is {hY} cm high, and the water surface in the left arm is {hS} cm above the boundary between the two liquids. What is the density of Y in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
+          de: "Im abgebildeten U-Rohr eines Kraftstoffanalysegeräts befinden sich Wasser und der mit Wasser nicht mischbare Kraftstoff Y im Gleichgewicht. Die Säule des Kraftstoffs Y ist {hY} cm hoch, die Wasseroberfläche im linken Schenkel liegt {hS} cm über der Grenzfläche der beiden Flüssigkeiten. Wie groß ist die Dichte von Y in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        },
+      },
+      { // 5: zeytinyağı
+        text: {
+          tr: "Mutfakta, düşey kesiti şekildeki gibi olan bir U borusu modeline su ve suyla karışmayan Y yağı konuyor; sıvılar dengeye geliyor. Y yağı sütununun yüksekliği {hY} cm, sol koldaki su yüzeyinin iki sıvının ayrılma yüzeyine göre yüksekliği {hS} cm'dir. Y yağının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
+          en: "In the kitchen, water and an oil Y that does not mix with water are poured into a U-tube model shown in the figure; the liquids come to equilibrium. The column of oil Y is {hY} cm high and the water surface in the left arm is {hS} cm above the boundary between the liquids. What is the density of Y in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
+          de: "In der Küche werden Wasser und ein mit Wasser nicht mischbares Öl Y in ein U-Rohr-Modell (Abbildung) gefüllt; die Flüssigkeiten kommen ins Gleichgewicht. Die Ölsäule Y ist {hY} cm hoch, die Wasseroberfläche im linken Schenkel liegt {hS} cm über der Grenzfläche der Flüssigkeiten. Wie groß ist die Dichte von Y in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        },
+      },
+    ],
   });
 
   QB.add({
@@ -234,6 +296,37 @@
       );
       return s;
     },
+    scenarios: [
+      {}, // 1: tuğla
+      { // 2: ahşap kalas
+        text: {
+          tr: "Boyutları {a} cm, {b} cm ve {c} cm olan dikdörtgenler prizması biçimindeki türdeş bir ahşap blok, yatay masaya farklı yüzeyleri üzerine konulabiliyor. Bloğun masaya uyguladığı <b>en büyük</b> basıncın <b>en küçük</b> basınca oranı kaçtır?",
+          en: "A uniform wooden block in the shape of a rectangular box measures {a} cm × {b} cm × {c} cm and can be placed on a horizontal table on any of its faces. What is the ratio of the <b>largest</b> to the <b>smallest</b> pressure the block can exert on the table?",
+          de: "Ein homogener quaderförmiger Holzblock hat die Maße {a} cm × {b} cm × {c} cm und kann auf jede seiner Flächen auf einen waagerechten Tisch gelegt werden. Wie groß ist das Verhältnis des <b>größten</b> zum <b>kleinsten</b> Druck, den der Block auf den Tisch ausüben kann?",
+        },
+      },
+      { // 3: kitap / ders kitabı
+        text: {
+          tr: "Boyutları {a} cm, {b} cm ve {c} cm olan dikdörtgenler prizması biçimindeki türdeş bir kitap istifi, yatay rafa farklı yüzeyleri üzerine yerleştirilebiliyor. İstifin rafa uyguladığı <b>en büyük</b> basıncın <b>en küçük</b> basınca oranı kaçtır?",
+          en: "A uniform stack of books in the shape of a rectangular box measures {a} cm × {b} cm × {c} cm and can be placed on a horizontal shelf on any of its faces. What is the ratio of the <b>largest</b> to the <b>smallest</b> pressure the stack can exert on the shelf?",
+          de: "Ein homogener quaderförmiger Bücherstapel hat die Maße {a} cm × {b} cm × {c} cm und kann auf jede seiner Flächen auf ein waagerechtes Regal gestellt werden. Wie groß ist das Verhältnis des <b>größten</b> zum <b>kleinsten</b> Druck, den der Stapel auf das Regal ausüben kann?",
+        },
+      },
+      { // 4: çelik külçe
+        text: {
+          tr: "Boyutları {a} cm, {b} cm ve {c} cm olan dikdörtgenler prizması biçimindeki türdeş bir çelik külçe, yatay atölye zeminine farklı yüzeyleri üzerine konulabiliyor. Külçenin zemine uyguladığı <b>en büyük</b> basıncın <b>en küçük</b> basınca oranı kaçtır?",
+          en: "A uniform steel ingot in the shape of a rectangular box measures {a} cm × {b} cm × {c} cm and can be placed on a horizontal workshop floor on any of its faces. What is the ratio of the <b>largest</b> to the <b>smallest</b> pressure the ingot can exert on the floor?",
+          de: "Ein homogener quaderförmiger Stahlbarren hat die Maße {a} cm × {b} cm × {c} cm und kann auf jede seiner Flächen auf den waagerechten Werkstattboden gelegt werden. Wie groß ist das Verhältnis des <b>größten</b> zum <b>kleinsten</b> Druck, den der Barren auf den Boden ausüben kann?",
+        },
+      },
+      { // 5: sabun / peynir
+        text: {
+          tr: "Boyutları {a} cm, {b} cm ve {c} cm olan dikdörtgenler prizması biçimindeki türdeş bir peynir bloğu, yatay tezgâha farklı yüzeyleri üzerine konulabiliyor. Bloğun tezgâha uyguladığı <b>en büyük</b> basıncın <b>en küçük</b> basınca oranı kaçtır?",
+          en: "A uniform block of cheese in the shape of a rectangular box measures {a} cm × {b} cm × {c} cm and can be placed on a horizontal counter on any of its faces. What is the ratio of the <b>largest</b> to the <b>smallest</b> pressure the block can exert on the counter?",
+          de: "Ein homogener quaderförmiger Käseblock hat die Maße {a} cm × {b} cm × {c} cm und kann auf jede seiner Flächen auf eine waagerechte Theke gelegt werden. Wie groß ist das Verhältnis des <b>größten</b> zum <b>kleinsten</b> Druck, den der Block auf die Theke ausüben kann?",
+        },
+      },
+    ],
   });
 
   // --- Kaldırma kuvveti -------------------------------------------------------
@@ -269,6 +362,37 @@
       s.add(f.line(30, yS, 230, yS, "liq-edge"), f.text(36, 158, f.$("dS") + " g/cm³", { cls: "mut", a: "start", size: 11 }));
       return s;
     },
+    scenarios: [
+      {}, // 1: eşit bölmeli cisim
+      { // 2: tahta çubuk
+        text: {
+          tr: "Eşit bölmeli türdeş bir tahta çubuk, özkütlesi {dS} g/cm³ olan sıvıda şekildeki gibi dengededir. Çubuğun {n} eşit bölmesinden {k} tanesi sıvının içindedir. Çubuğun özkütlesi kaç g/cm³'tür?",
+          en: "A uniform wooden rod divided into equal sections floats in equilibrium in a liquid of density {dS} g/cm³ as shown. {k} of its {n} equal sections are below the surface. What is the density of the rod in g/cm³?",
+          de: "Ein homogener, in gleiche Abschnitte geteilter Holzstab schwimmt wie abgebildet im Gleichgewicht in einer Flüssigkeit der Dichte {dS} g/cm³. {k} seiner {n} gleichen Abschnitte befinden sich unter der Oberfläche. Wie groß ist die Dichte des Stabs in g/cm³?",
+        },
+      },
+      { // 3: buz kütlesi
+        text: {
+          tr: "Eşit bölmeli türdeş bir buz kütlesi, özkütlesi {dS} g/cm³ olan sıvıda şekildeki gibi dengededir. Kütlenin {n} eşit bölmesinden {k} tanesi sıvının içindedir. Buzun özkütlesi kaç g/cm³'tür?",
+          en: "A uniform block of ice divided into equal sections floats in equilibrium in a liquid of density {dS} g/cm³ as shown. {k} of its {n} equal sections are below the surface. What is the density of the ice in g/cm³?",
+          de: "Ein homogener, in gleiche Abschnitte geteilter Eisblock schwimmt wie abgebildet im Gleichgewicht in einer Flüssigkeit der Dichte {dS} g/cm³. {k} seiner {n} gleichen Abschnitte befinden sich unter der Oberfläche. Wie groß ist die Dichte des Eises in g/cm³?",
+        },
+      },
+      { // 4: şamandıra
+        text: {
+          tr: "Eşit bölmeli türdeş bir deney şamandırası, özkütlesi {dS} g/cm³ olan sıvıda şekildeki gibi dengededir. Şamandıranın {n} eşit bölmesinden {k} tanesi sıvının içindedir. Şamandıranın özkütlesi kaç g/cm³'tür?",
+          en: "A uniform experimental buoy divided into equal sections floats in equilibrium in a liquid of density {dS} g/cm³ as shown. {k} of its {n} equal sections are below the surface. What is the density of the buoy in g/cm³?",
+          de: "Eine homogene, in gleiche Abschnitte geteilte Versuchsboje schwimmt wie abgebildet im Gleichgewicht in einer Flüssigkeit der Dichte {dS} g/cm³. {k} ihrer {n} gleichen Abschnitte befinden sich unter der Oberfläche. Wie groß ist die Dichte der Boje in g/cm³?",
+        },
+      },
+      { // 5: plastik blok / yüzen oyuncak
+        text: {
+          tr: "Eşit bölmeli türdeş bir plastik oyuncak blok, özkütlesi {dS} g/cm³ olan sıvıda şekildeki gibi dengededir. Bloğun {n} eşit bölmesinden {k} tanesi sıvının içindedir. Bloğun özkütlesi kaç g/cm³'tür?",
+          en: "A uniform plastic toy block divided into equal sections floats in equilibrium in a liquid of density {dS} g/cm³ as shown. {k} of its {n} equal sections are below the surface. What is the density of the block in g/cm³?",
+          de: "Ein homogener, in gleiche Abschnitte geteilter Spielzeugblock aus Kunststoff schwimmt wie abgebildet im Gleichgewicht in einer Flüssigkeit der Dichte {dS} g/cm³. {k} seiner {n} gleichen Abschnitte befinden sich unter der Oberfläche. Wie groß ist die Dichte des Blocks in g/cm³?",
+        },
+      },
+    ],
   });
 
   QB.add({
@@ -304,6 +428,37 @@
         f.text(225, 192, f.t({ tr: "suda", en: "in water", de: "in Wasser" }), { cls: "mut" }));
       return s;
     },
+    scenarios: [
+      {}, // 1: cisim
+      { // 2: maden örneği
+        text: {
+          tr: "Bir jeoloji öğrencisi, bir maden örneğini havada dinamometreye asıyor ve {G1} N okuyor; örneği tamamen suya batırınca dinamometre {G2} N gösteriyor. Maden örneğinin özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
+          en: "A geology student hangs an ore sample from a spring scale in air and reads {G1} N; with the sample fully submerged in water the scale shows {G2} N. What is the density of the ore sample in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
+          de: "Eine Geologiestudentin hängt eine Erzprobe in Luft an einen Kraftmesser und liest {G1} N ab; ist die Probe vollständig in Wasser getaucht, zeigt er {G2} N an. Wie groß ist die Dichte der Erzprobe in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        },
+      },
+      { // 3: kuyumcu / heykelcik
+        text: {
+          tr: "Bir antikacı, küçük bir metal heykelciği havada dinamometreye asıp {G1} N okuyor; heykelciği tamamen suya daldırınca dinamometre {G2} N gösteriyor. Heykelciğin yapıldığı malzemenin özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
+          en: "An antique dealer hangs a small metal figurine from a spring scale in air and reads {G1} N; with the figurine fully submerged in water the scale shows {G2} N. What is the density of the material of the figurine in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
+          de: "Ein Antiquitätenhändler hängt eine kleine Metallfigur in Luft an einen Kraftmesser und liest {G1} N ab; ist die Figur vollständig in Wasser getaucht, zeigt er {G2} N an. Wie groß ist die Dichte des Materials der Figur in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        },
+      },
+      { // 4: balıkçı ağırlığı
+        text: {
+          tr: "Bir balıkçı, olta ağırlığını havada yaylı kantara asıp {G1} N okuyor; ağırlığı tamamen suya daldırınca kantar {G2} N gösteriyor. Ağırlığın özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
+          en: "A fisherman hangs a fishing sinker from a spring balance in air and reads {G1} N; with the sinker fully submerged in water the balance shows {G2} N. What is the density of the sinker in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
+          de: "Ein Angler hängt ein Angelblei in Luft an eine Federwaage und liest {G1} N ab; ist das Blei vollständig in Wasser getaucht, zeigt die Waage {G2} N an. Wie groß ist die Dichte des Bleis in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        },
+      },
+      { // 5: arkeolog
+        text: {
+          tr: "Bir arkeolog, kazıda bulunan bir taş aleti havada dinamometreye asıp {G1} N okuyor; aleti tamamen suya batırınca dinamometre {G2} N gösteriyor. Taşın özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
+          en: "An archaeologist hangs a stone tool found at a dig from a spring scale in air and reads {G1} N; with the tool fully submerged in water the scale shows {G2} N. What is the density of the stone in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
+          de: "Ein Archäologe hängt ein bei einer Ausgrabung gefundenes Steinwerkzeug in Luft an einen Kraftmesser und liest {G1} N ab; ist das Werkzeug vollständig in Wasser getaucht, zeigt er {G2} N an. Wie groß ist die Dichte des Steins in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        },
+      },
+    ],
   });
 
   QB.add({
@@ -349,6 +504,37 @@
       en: "Uniform objects K, L and M with densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³ are released into a deep container of liquid with density {dS} g/cm³.",
       de: "Die homogenen Körper K, L und M mit den Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³ werden in ein tiefes Gefäß mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben.",
     },
+    scenarios: [
+      {}, // 1: sıvı kabı
+      { // 2: laboratuvar
+        text: {
+          tr: "Bir fizik laboratuvarında özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan türdeş K, L, M cisimleri, özkütlesi {dS} g/cm³ olan sıvının bulunduğu derin bir deney tankına bırakılıyor. Buna göre,",
+          en: "In a physics lab, uniform objects K, L and M with densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³ are released into a deep experiment tank of liquid with density {dS} g/cm³.",
+          de: "In einem Physiklabor werden die homogenen Körper K, L und M mit den Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³ in einen tiefen Versuchstank mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben.",
+        },
+      },
+      { // 3: havuz
+        text: {
+          tr: "Bir yüzme havuzu modeline özkütlesi {dS} g/cm³ olan sıvı dolduruluyor ve özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan türdeş K, L, M oyuncakları bırakılıyor (model derindir). Buna göre,",
+          en: "A swimming-pool model is filled with a liquid of density {dS} g/cm³ and uniform toys K, L and M with densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³ are released into it (the model is deep).",
+          de: "Ein Schwimmbadmodell wird mit einer Flüssigkeit der Dichte {dS} g/cm³ gefüllt, und die homogenen Spielzeuge K, L und M mit den Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³ werden hineingegeben (das Modell ist tief).",
+        },
+      },
+      { // 4: mutfak
+        text: {
+          tr: "Mutfakta özkütlesi {dS} g/cm³ olan bir sıvıyla dolu derin bir kaba, özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan türdeş K, L, M gıda parçaları bırakılıyor. Buna göre,",
+          en: "In a kitchen, uniform food pieces K, L and M with densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³ are dropped into a deep container filled with a liquid of density {dS} g/cm³.",
+          de: "In einer Küche werden die homogenen Lebensmittelstücke K, L und M mit den Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³ in ein tiefes Gefäß mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben.",
+        },
+      },
+      { // 5: liman
+        text: {
+          tr: "Bir limanın deney havuzunda, özkütlesi {dS} g/cm³ olan sıvıya özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan türdeş K, L, M model şamandıraları bırakılıyor (havuz derindir). Buna göre,",
+          en: "In the test pool of a harbour, uniform model buoys K, L and M with densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³ are released into a liquid of density {dS} g/cm³ (the pool is deep).",
+          de: "Im Versuchsbecken eines Hafens werden die homogenen Modellbojen K, L und M mit den Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³ in eine Flüssigkeit der Dichte {dS} g/cm³ gegeben (das Becken ist tief).",
+        },
+      },
+    ],
   });
 
   QB.add({
@@ -379,6 +565,37 @@
       en: "A uniform object of density {dC} g/cm³ is placed in a deep container of liquid with density {d1} g/cm³. If salt is added so that the liquid's density rises to {d2} g/cm³, how do the buoyant force on the object and its submerged volume change?",
       de: "Ein homogener Körper der Dichte {dC} g/cm³ wird in ein tiefes Gefäß mit einer Flüssigkeit der Dichte {d1} g/cm³ gegeben. Wie ändern sich die Auftriebskraft auf den Körper und sein eingetauchtes Volumen, wenn durch Zugabe von Salz die Dichte der Flüssigkeit auf {d2} g/cm³ steigt?",
     },
+    scenarios: [
+      {}, // 1: cisim + sıvı
+      { // 2: yumurta
+        text: {
+          tr: "Özkütlesi {dC} g/cm³ olan bir yumurta, özkütlesi {d1} g/cm³ olan suyun bulunduğu derin bir bardağa bırakılıyor. Suya tuz eklenerek özkütlesi {d2} g/cm³'e çıkarılırsa yumurtaya etki eden kaldırma kuvveti ve yumurtanın sıvı içindeki hacmi nasıl değişir?",
+          en: "An egg of density {dC} g/cm³ is placed in a deep glass of water with density {d1} g/cm³. If salt is added so that the density of the water rises to {d2} g/cm³, how do the buoyant force on the egg and its submerged volume change?",
+          de: "Ein Ei der Dichte {dC} g/cm³ wird in ein tiefes Glas mit Wasser der Dichte {d1} g/cm³ gegeben. Wie ändern sich die Auftriebskraft auf das Ei und sein eingetauchtes Volumen, wenn durch Zugabe von Salz die Dichte des Wassers auf {d2} g/cm³ steigt?",
+        },
+      },
+      { // 3: plastik top / deniz
+        text: {
+          tr: "Özkütlesi {dC} g/cm³ olan türdeş bir plastik top, özkütlesi {d1} g/cm³ olan göl suyunda dengededir. Top, özkütlesi {d2} g/cm³ olan daha tuzlu bir deniz suyuna aktarılırsa topa etki eden kaldırma kuvveti ve topun sıvı içindeki hacmi nasıl değişir? (Sıvı kaplar derindir.)",
+          en: "A uniform plastic ball of density {dC} g/cm³ is in equilibrium in lake water of density {d1} g/cm³. If the ball is moved to saltier sea water of density {d2} g/cm³, how do the buoyant force on the ball and its submerged volume change? (The containers of liquid are deep.)",
+          de: "Ein homogener Plastikball der Dichte {dC} g/cm³ befindet sich in Seewasser der Dichte {d1} g/cm³ im Gleichgewicht. Wie ändern sich die Auftriebskraft auf den Ball und sein eingetauchtes Volumen, wenn er in salzigeres Meerwasser der Dichte {d2} g/cm³ gebracht wird? (Die Flüssigkeitsbehälter sind tief.)",
+        },
+      },
+      { // 4: ahşap blok
+        text: {
+          tr: "Özkütlesi {dC} g/cm³ olan türdeş bir ahşap blok, özkütlesi {d1} g/cm³ olan sıvının bulunduğu derin bir kaba bırakılıyor. Sıvıya çözünen bir madde eklenerek özkütlesi {d2} g/cm³'e çıkarılırsa bloğa etki eden kaldırma kuvveti ve bloğun sıvı içindeki hacmi nasıl değişir?",
+          en: "A uniform wooden block of density {dC} g/cm³ is placed in a deep container of liquid with density {d1} g/cm³. If a dissolving substance is added so that the liquid's density rises to {d2} g/cm³, how do the buoyant force on the block and its submerged volume change?",
+          de: "Ein homogener Holzblock der Dichte {dC} g/cm³ wird in ein tiefes Gefäß mit einer Flüssigkeit der Dichte {d1} g/cm³ gegeben. Wie ändern sich die Auftriebskraft auf den Block und sein eingetauchtes Volumen, wenn durch Zugabe eines löslichen Stoffs die Dichte der Flüssigkeit auf {d2} g/cm³ steigt?",
+        },
+      },
+      { // 5: denizaltı / dalış ağırlığı
+        text: {
+          tr: "Özkütlesi {dC} g/cm³ olan türdeş bir deney şamandırası, özkütlesi {d1} g/cm³ olan tatlı sulu bir havuza bırakılıyor. Havuz suyuna tuz katılarak özkütlesi {d2} g/cm³'e çıkarılırsa şamandıraya etki eden kaldırma kuvveti ve şamandıranın sıvı içindeki hacmi nasıl değişir? (Havuz derindir.)",
+          en: "A uniform experimental buoy of density {dC} g/cm³ is placed in a freshwater pool of density {d1} g/cm³. If salt is added to the pool water so that its density rises to {d2} g/cm³, how do the buoyant force on the buoy and its submerged volume change? (The pool is deep.)",
+          de: "Eine homogene Versuchsboje der Dichte {dC} g/cm³ wird in ein Süßwasserbecken der Dichte {d1} g/cm³ gesetzt. Wie ändern sich die Auftriebskraft auf die Boje und ihr eingetauchtes Volumen, wenn durch Zugabe von Salz die Dichte des Beckenwassers auf {d2} g/cm³ steigt? (Das Becken ist tief.)",
+        },
+      },
+    ],
   });
 
   // --- Isı ve sıcaklık ---------------------------------------------------------

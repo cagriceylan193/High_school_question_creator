@@ -1105,6 +1105,21 @@
       "A uniform object of density {dc} g/cm³ floats in a liquid of density {d} g/cm³. What percentage of its volume is above the liquid surface?",
       "Ein homogener Körper der Dichte {dc} g/cm³ schwimmt in einer Flüssigkeit der Dichte {d} g/cm³. Wie viel Prozent seines Volumens ragen aus der Flüssigkeit heraus?",
     ),
+    scenarios: [
+      {}, // 1: yüzen cisim
+      { // 2: tahta kütük
+        text: T("Özkütlesi {dc} g/cm³ olan türdeş bir tahta kütük, özkütlesi {d} g/cm³ olan bir sıvıda yüzüyor. Kütüğün hacminin yüzde kaçı sıvının dışında kalır?", "A uniform wooden log of density {dc} g/cm³ floats in a liquid of density {d} g/cm³. What percentage of the log's volume stays above the liquid?", "Ein homogener Holzstamm der Dichte {dc} g/cm³ schwimmt in einer Flüssigkeit der Dichte {d} g/cm³. Wie viel Prozent seines Volumens ragen aus der Flüssigkeit heraus?"),
+      },
+      { // 3: buz dağı
+        text: T("Özkütlesi {dc} g/cm³ olan türdeş bir buzul parçası, özkütlesi {d} g/cm³ olan deniz suyunda yüzüyor. Parçanın hacminin yüzde kaçı su yüzeyinin üstünde kalır?", "A uniform piece of glacier ice of density {dc} g/cm³ floats in sea water of density {d} g/cm³. What percentage of its volume stays above the water surface?", "Ein homogenes Gletschereisstück der Dichte {dc} g/cm³ schwimmt in Meerwasser der Dichte {d} g/cm³. Wie viel Prozent seines Volumens ragen über die Wasseroberfläche?"),
+      },
+      { // 4: mantar
+        text: T("Özkütlesi {dc} g/cm³ olan türdeş bir mantar tıpa, özkütlesi {d} g/cm³ olan bir şurupta yüzüyor. Tıpanın hacminin yüzde kaçı şurubun dışında kalır?", "A uniform cork stopper of density {dc} g/cm³ floats in a syrup of density {d} g/cm³. What percentage of the stopper's volume stays above the syrup?", "Ein homogener Korken der Dichte {dc} g/cm³ schwimmt in einem Sirup der Dichte {d} g/cm³. Wie viel Prozent seines Volumens ragen aus dem Sirup heraus?"),
+      },
+      { // 5: yüzen platform
+        text: T("Özkütlesi {dc} g/cm³ olan türdeş bir köpük yüzer platform, özkütlesi {d} g/cm³ olan bir gölde yüzüyor. Platformun hacminin yüzde kaçı suyun dışında kalır?", "A uniform foam floating platform of density {dc} g/cm³ floats on a lake with water of density {d} g/cm³. What percentage of the platform's volume stays above the water?", "Eine homogene schwimmende Schaumstoffplattform der Dichte {dc} g/cm³ schwimmt auf einem See mit Wasser der Dichte {d} g/cm³. Wie viel Prozent ihres Volumens ragen aus dem Wasser heraus?"),
+      },
+    ],
   });
 
   add({
@@ -1130,6 +1145,33 @@
       "A balloon of volume {Vb} m³ is filled with helium; the skin and string together have a mass of {mb} kg. What mass of load in kg must be attached so that the balloon hovers in the air (neither rises nor sinks)? (ρ<sub>air</sub> = 1.3 kg/m³, ρ<sub>helium</sub> = 0.2 kg/m³; ignore the volume of the load)",
       "Ein Ballon mit dem Volumen {Vb} m³ wird mit Helium gefüllt; Hülle und Schnur haben zusammen die Masse {mb} kg. Welche Last in kg muss man anhängen, damit der Ballon in der Luft schwebt (weder steigt noch sinkt)? (ρ<sub>Luft</sub> = 1,3 kg/m³, ρ<sub>Helium</sub> = 0,2 kg/m³; das Volumen der Last wird vernachlässigt)",
     ),
+    scenarios: [
+      {}, // 1: helyum balonu
+      { // 2: reklam balonu
+        text: T(
+          "Hacmi {Vb} m³ olan bir reklam balonu helyum gazıyla dolduruluyor; balonun zarı ile ipinin toplam kütlesi {mb} kg olarak ölçülüyor. Balonun havada asılı kalması (yükselmemesi ve alçalmaması) için balona kaç kg kütleli yük bağlanmalıdır? (d<sub>hava</sub> = 1,3 kg/m³, d<sub>helyum</sub> = 0,2 kg/m³; yükün hacmi önemsenmiyor)",
+          "An advertising balloon of volume {Vb} m³ is filled with helium; the total mass of its envelope and rope is measured as {mb} kg. What mass of load must be tied to the balloon so that it hangs in the air (neither rising nor sinking)? (ρ<sub>air</sub> = 1.3 kg/m³, ρ<sub>helium</sub> = 0.2 kg/m³; the volume of the load is neglected)",
+          "Ein Werbeballon mit dem Volumen {Vb} m³ wird mit Helium gefüllt; die Gesamtmasse von Hülle und Seil beträgt {mb} kg. Welche Masse muss die am Ballon befestigte Last haben, damit der Ballon in der Luft schwebt (weder steigt noch sinkt)? (ρ<sub>Luft</sub> = 1,3 kg/m³, ρ<sub>Helium</sub> = 0,2 kg/m³; das Volumen der Last wird vernachlässigt)"),
+      },
+      { // 3: hava durumu balonu
+        text: T(
+          "Hacmi {Vb} m³ olan bir meteoroloji balonu helyum gazıyla dolduruluyor; balonun zarı ile ipinin toplam kütlesi {mb} kg olarak ölçülüyor. Balonun havada asılı kalması (yükselmemesi ve alçalmaması) için balona kaç kg kütleli ölçüm cihazı bağlanmalıdır? (d<sub>hava</sub> = 1,3 kg/m³, d<sub>helyum</sub> = 0,2 kg/m³; cihazın hacmi önemsenmiyor)",
+          "A weather balloon of volume {Vb} m³ is filled with helium; the total mass of its envelope and rope is measured as {mb} kg. What mass of instrument must be tied to the balloon so that it hangs in the air (neither rising nor sinking)? (ρ<sub>air</sub> = 1.3 kg/m³, ρ<sub>helium</sub> = 0.2 kg/m³; the volume of the instrument is neglected)",
+          "Ein Wetterballon mit dem Volumen {Vb} m³ wird mit Helium gefüllt; die Gesamtmasse von Hülle und Seil beträgt {mb} kg. Welche Masse muss das am Ballon befestigte Messgerät haben, damit der Ballon in der Luft schwebt (weder steigt noch sinkt)? (ρ<sub>Luft</sub> = 1,3 kg/m³, ρ<sub>Helium</sub> = 0,2 kg/m³; das Volumen des Geräts wird vernachlässigt)"),
+      },
+      { // 4: bilim şenliği
+        text: T(
+          "Bir bilim şenliğinde hacmi {Vb} m³ olan büyük bir balon helyum gazıyla dolduruluyor; balonun zarı ile ipinin toplam kütlesi {mb} kg olarak ölçülüyor. Balonun havada asılı kalması (yükselmemesi ve alçalmaması) için balona kaç kg kütleli kum torbası bağlanmalıdır? (d<sub>hava</sub> = 1,3 kg/m³, d<sub>helyum</sub> = 0,2 kg/m³; torbanın hacmi önemsenmiyor)",
+          "At a science fair a large balloon of volume {Vb} m³ is filled with helium; the total mass of its envelope and rope is measured as {mb} kg. What mass of sandbag must be tied to the balloon so that it hangs in the air (neither rising nor sinking)? (ρ<sub>air</sub> = 1.3 kg/m³, ρ<sub>helium</sub> = 0.2 kg/m³; the volume of the bag is neglected)",
+          "Auf einem Wissenschaftsfest wird ein großer Ballon mit dem Volumen {Vb} m³ mit Helium gefüllt; die Gesamtmasse von Hülle und Seil beträgt {mb} kg. Welche Masse muss der am Ballon befestigte Sandsack haben, damit der Ballon in der Luft schwebt (weder steigt noch sinkt)? (ρ<sub>Luft</sub> = 1,3 kg/m³, ρ<sub>Helium</sub> = 0,2 kg/m³; das Volumen des Sacks wird vernachlässigt)"),
+      },
+      { // 5: fotoğraf balonu
+        text: T(
+          "Havadan fotoğraf çekmek için hacmi {Vb} m³ olan bir balon helyum gazıyla dolduruluyor; balonun zarı ile ipinin toplam kütlesi {mb} kg olarak ölçülüyor. Balonun havada asılı kalması (yükselmemesi ve alçalmaması) için balona kaç kg kütleli kamera düzeneği bağlanmalıdır? (d<sub>hava</sub> = 1,3 kg/m³, d<sub>helyum</sub> = 0,2 kg/m³; düzeneğin hacmi önemsenmiyor)",
+          "To take aerial photographs, a balloon of volume {Vb} m³ is filled with helium; the total mass of its envelope and rope is measured as {mb} kg. What mass of camera rig must be tied to the balloon so that it hangs in the air (neither rising nor sinking)? (ρ<sub>air</sub> = 1.3 kg/m³, ρ<sub>helium</sub> = 0.2 kg/m³; the volume of the rig is neglected)",
+          "Für Luftaufnahmen wird ein Ballon mit dem Volumen {Vb} m³ mit Helium gefüllt; die Gesamtmasse von Hülle und Seil beträgt {mb} kg. Welche Masse muss die am Ballon befestigte Kameravorrichtung haben, damit der Ballon in der Luft schwebt (weder steigt noch sinkt)? (ρ<sub>Luft</sub> = 1,3 kg/m³, ρ<sub>Helium</sub> = 0,2 kg/m³; das Volumen der Vorrichtung wird vernachlässigt)"),
+      },
+    ],
   });
 
   add({
