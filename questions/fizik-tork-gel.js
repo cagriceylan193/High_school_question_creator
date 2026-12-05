@@ -256,34 +256,71 @@
     v1: {
       lures: [["1 - s1", "1 - s2", "s3"], ["s1", "s2", "1 - s3"]],
     },
+    // Kurgular: aynı model (ipten asılı çubuk, Στ = 0); her kurguda farklı yargılar (fark, uzaklık, tork, yer değiştirme).
     scenarios: [
       {}, // 1: ipten asılı çubuk (ana şablon)
-      { // 2: mobil
+      { // 2: mobil — yüklerin toplamına göre fark, ipin sağ uca uzaklığı, ip ortaya alınırsa
+        where: ["G1 != G2", exact("x", 2), exact("xw", 2), "round(100 * x) != round(100 * xw)"],
+        statements: [
+          { text: T("İpteki gerilme, asılı iki süs cisminin ağırlıkları toplamından {if:s1|{P} N|{=P/2} N} fazladır.", "The tension in the string exceeds the total weight of the two ornaments by {if:s1|{P} N|{=P/2} N}.", "Die Fadenkraft ist um {if:s1|{P} N|{=P/2} N} größer als die Summe der Gewichtskräfte der beiden Schmuckstücke."),
+            truth: "s1" },
+          { text: T("İp, çubuğun sağ ucundan {if:s2|{=L-x}|{=L-xw}} m uzaklıktaki noktaya bağlıdır.", "The string is attached {if:s2|{=L-x}|{=L-xw}} m from the right end of the rod.", "Der Faden ist {if:s2|{=L-x}|{=L-xw}} m vom rechten Stabende entfernt befestigt."),
+            truth: "s2" },
+          { text: T("İp çubuğun tam orta noktasına bağlansaydı {if:s3|ağır cismin asılı olduğu uç aşağı doğru dönerdi|çubuk yatay dengede kalırdı}.", "If the string were tied exactly at the midpoint of the rod, {if:s3|the end carrying the heavier ornament would turn downward|the rod would stay in horizontal equilibrium}.", "Wäre der Faden genau in der Stabmitte befestigt, {if:s3|würde sich das Ende mit dem schwereren Schmuckstück nach unten drehen|bliebe der Stab waagerecht im Gleichgewicht}."),
+            truth: "s3" },
+        ],
         text: T(
-          "Ağırlığı {P} N, boyu {L} m olan türdeş bir mobil çubuğunun sol ucuna {G1} N, sağ ucuna {G2} N ağırlığında süs cisimleri asılmıştır. Çubuk, tavana bağlı düşey bir ipten asılarak yatay konumda dengeye getiriliyor. Buna göre,",
-          "Ornaments of weight {G1} N and {G2} N hang from the left and right ends of a uniform mobile rod of weight {P} N and length {L} m. The rod is hung from a vertical string tied to the ceiling and brought to equilibrium in a horizontal position. Therefore,",
-          "An den Enden eines gleichförmigen Mobilestabs mit {P} N Gewichtskraft und {L} m Länge hängen links ein Schmuckstück mit {G1} N und rechts eines mit {G2} N Gewichtskraft. Der Stab wird an einem senkrechten, an der Decke befestigten Faden aufgehängt und waagerecht ins Gleichgewicht gebracht. Damit gilt:",
+          "Bir mobilin türdeş çubuğu {P} N ağırlığında ve {L} m uzunluğundadır. Çubuğun sol ucundan {G1} N'luk, sağ ucundan {G2} N'luk birer süs cismi sarkıyor; mobil tavandaki tek bir düşey ipten yatay biçimde asılı dengededir. Buna göre,",
+          "A mobile has a uniform rod of weight {P} N and length {L} m. A {G1} N ornament dangles from its left end and a {G2} N ornament from its right end; the mobile hangs in horizontal equilibrium from a single vertical string on the ceiling. Therefore,",
+          "Ein Mobile hat einen homogenen Stab mit {P} N Gewichtskraft und {L} m Länge. Am linken Ende baumelt ein Schmuckstück mit {G1} N, am rechten eines mit {G2} N; das Mobile hängt waagerecht im Gleichgewicht an einem einzigen senkrechten Faden an der Decke. Damit gilt:",
         ),
       },
-      { // 3: kantar / terazi çubuğu
+      { // 3: kantar — ipin ortaya uzaklığı, sağ yük artırılırsa, çubuk ağırlığı artırılırsa
+        where: ["G1 != G2", exact("x", 2), exact("xw", 2), "round(100 * x) != round(100 * xw)", "round(100 * abs(x - L / 2)) != round(100 * abs(xw - L / 2))"],
+        statements: [
+          { text: T("İpin bağlandığı nokta, çubuğun orta noktasından {if:s1|{=abs(x-L/2)}|{=abs(xw-L/2)}} m uzaktadır.", "The point where the string is attached is {if:s1|{=abs(x-L/2)}|{=abs(xw-L/2)}} m from the midpoint of the rod.", "Der Befestigungspunkt des Fadens liegt {if:s1|{=abs(x-L/2)}|{=abs(xw-L/2)}} m von der Stabmitte entfernt."),
+            truth: "s1" },
+          { text: T("Sağ kefeye yük eklenirse dengenin korunması için ip, {if:s2|sağ uca doğru|sol uca doğru} kaydırılmalıdır.", "If more load is added to the right pan, the string must be shifted {if:s2|towards the right end|towards the left end} to keep the balance.", "Wird die rechte Schale stärker belastet, muss der Faden zur Erhaltung des Gleichgewichts {if:s2|zum rechten Ende|zum linken Ende} verschoben werden."),
+            truth: "s2" },
+          { text: T("Kantar çubuğunun ağırlığı artırılırsa ipin bağlandığı nokta çubuğun orta noktasına {if:s3|yaklaşır|uzaklaşır}.", "If the weight of the balance beam is increased, the attachment point of the string {if:s3|moves closer to|moves farther from} the midpoint of the beam.", "Wird die Gewichtskraft des Waagebalkens erhöht, {if:s3|nähert sich|entfernt sich} der Befestigungspunkt des Fadens {if:s3|der|von der} Balkenmitte."),
+            truth: "s3" },
+        ],
         text: T(
-          "Ağırlığı {P} N, boyu {L} m olan türdeş bir kantar çubuğunun sol ucuna {G1} N, sağ ucuna {G2} N ağırlığında kefeler ve yükler asılmıştır. Çubuk, tavana bağlı düşey bir ipten asılarak yatay konumda dengeye getiriliyor. Buna göre,",
-          "Pans with loads of weight {G1} N and {G2} N hang from the left and right ends of a uniform balance beam of weight {P} N and length {L} m. The beam is hung from a vertical string tied to the ceiling and brought to equilibrium in a horizontal position. Therefore,",
-          "An den Enden eines gleichförmigen Waagebalkens mit {P} N Gewichtskraft und {L} m Länge hängen links eine Schale samt Last mit {G1} N und rechts eine mit {G2} N Gewichtskraft. Der Balken wird an einem senkrechten, an der Decke befestigten Faden aufgehängt und waagerecht ins Gleichgewicht gebracht. Damit gilt:",
+          "Bir kantarın çubuğu türdeş olup {P} N ağırlığında, {L} m uzunluğundadır. Çubuğun sol ucundaki kefede toplam {G1} N, sağ ucundaki kefede toplam {G2} N ağırlık vardır. Kantar, tavana bağlı düşey tek ipin uygun bir noktasından yatay dengede tutuluyor. Bu durum için aşağıdakilerden hangisi ya da hangileri doğrudur?",
+          "The beam of a scale is uniform, of weight {P} N and length {L} m. The pan at its left end holds a total of {G1} N, the pan at its right end a total of {G2} N. The scale is held in horizontal equilibrium by a single vertical string tied to the ceiling at a suitable point. Which of the following statements is (are) correct for this situation?",
+          "Der Balken einer Waage ist homogen, {P} N schwer und {L} m lang. Die linke Schale trägt insgesamt {G1} N, die rechte {G2} N. Die Waage wird von einem einzigen senkrechten Faden an der Decke an einer geeigneten Stelle waagerecht im Gleichgewicht gehalten. Welche der folgenden Aussagen trifft (treffen) für diese Situation zu?",
         ),
       },
-      { // 4: balkon çiçeklikleri
+      { // 4: balkon — yüksüz gerilme, sol çiçeklik uzaklığı, yük yer değiştirirse
+        where: ["G1 != G2", exact("x", 2), exact("xw", 2), "round(100 * x) != round(100 * xw)"],
+        statements: [
+          { text: T("Çiçeklikler çıkarılıp yalnız çubuk asılsaydı ipteki gerilme {if:s1|{P}|{=P/2}} N olurdu.", "If the baskets were removed and only the rod hung from the rope, the tension would be {if:s1|{P}|{=P/2}} N.", "Würde man die Körbe abnehmen und nur die Stange aufhängen, betrüge die Seilkraft {if:s1|{P}|{=P/2}} N."),
+            truth: "s1" },
+          { text: T("{G1} N'luk çiçeklik, ipin bağlandığı noktadan {if:s2|{=x}|{=L-x}} m uzaktadır.", "The {G1} N basket is {if:s2|{=x}|{=L-x}} m from the attachment point of the rope.", "Der Korb mit {G1} N hängt {if:s2|{=x}|{=L-x}} m vom Befestigungspunkt des Seils entfernt."),
+            truth: "s2" },
+          { text: T("İki çiçeklik birbiriyle yer değiştirirse ip bağlantı noktası çubuğun orta noktasına göre {if:s3|ilk konumun simetriğine gelir|aynı yerde kalır}.", "If the two baskets swap places, the rope attachment point {if:s3|moves to the mirror image of its first position about the midpoint of the rod|stays where it was}.", "Vertauschen die beiden Körbe ihre Plätze, {if:s3|rückt der Befestigungspunkt des Seils an die zur Stabmitte spiegelbildliche Stelle|bleibt der Befestigungspunkt des Seils an derselben Stelle}."),
+            truth: "s3" },
+        ],
         text: T(
-          "Ağırlığı {P} N, boyu {L} m olan türdeş bir balkon askı çubuğunun sol ucuna {G1} N, sağ ucuna {G2} N ağırlığında çiçeklikler asılmıştır. Çubuk, tavana bağlı düşey bir ipten asılarak yatay konumda dengeye getiriliyor. Buna göre,",
-          "Flower baskets of weight {G1} N and {G2} N hang from the left and right ends of a uniform balcony hanging rod of weight {P} N and length {L} m. The rod is hung from a vertical rope tied to the ceiling and brought to equilibrium in a horizontal position. Therefore,",
-          "An den Enden einer gleichförmigen Balkon-Hängestange mit {P} N Gewichtskraft und {L} m Länge hängen links ein Blumenkorb mit {G1} N und rechts einer mit {G2} N Gewichtskraft. Die Stange wird an einem senkrechten, an der Decke befestigten Seil aufgehängt und waagerecht ins Gleichgewicht gebracht. Damit gilt:",
+          "Bir balkonda türdeş bir askı çubuğu ({P} N, {L} m) tavandan tek bir düşey halatla asılmıştır. Çubuğun uçlarına {G1} N (solda) ve {G2} N (sağda) ağırlığında iki çiçeklik takılmıştır ve çubuk yatay durmaktadır. Buna göre,",
+          "On a balcony, a uniform hanging rod ({P} N, {L} m) is suspended from the ceiling by a single vertical rope. Flower baskets of {G1} N (left) and {G2} N (right) hang from its ends and the rod stays horizontal. Therefore,",
+          "Auf einem Balkon hängt eine homogene Stange ({P} N, {L} m) an einem einzigen senkrechten Seil von der Decke. An den Enden hängen Blumenkörbe mit {G1} N (links) und {G2} N (rechts), und die Stange bleibt waagerecht. Damit gilt:",
         ),
       },
-      { // 5: sergi/mağaza
+      { // 5: vitrin — torklar
+        where: ["G1 != G2", exact("x", 2), exact("xw", 2), "round(100 * x) != round(100 * xw)"],
+        statements: [
+          { text: T("Soldaki tabelanın ipe göre torku {if:s1|{=G1*x}|{=G1*L/2}} N·m'dir.", "The torque of the left sign about the string is {if:s1|{=G1*x}|{=G1*L/2}} N·m.", "Das Drehmoment des linken Schildes bezüglich des Fadens beträgt {if:s1|{=G1*x}|{=G1*L/2}} N·m."),
+            truth: "s1" },
+          { text: T("Çubuğun kendi ağırlığının ipe göre torku {if:s2|{=P*abs(L/2-x)}|{=P*L/2}} N·m'dir.", "The torque of the rod's own weight about the string is {if:s2|{=P*abs(L/2-x)}|{=P*L/2}} N·m.", "Das Drehmoment der Eigengewichtskraft der Stange bezüglich des Fadens beträgt {if:s2|{=P*abs(L/2-x)}|{=P*L/2}} N·m."),
+            truth: "s2" },
+          { text: T("Üç ağırlığın ipe göre torklarının (yönleri dikkate alınarak) toplamı {if:s3|sıfırdır|{=G2*(L-x)-G1*x} N·m'dir}.", "The sum of the torques of the three weights about the string (taking directions into account) {if:s3|is zero|is {=G2*(L-x)-G1*x} N·m}.", "Die Summe der Drehmomente der drei Gewichtskräfte bezüglich des Fadens (unter Beachtung der Richtungen) {if:s3|ist null|beträgt {=G2*(L-x)-G1*x} N·m}."),
+            truth: "s3" },
+        ],
         text: T(
-          "Ağırlığı {P} N, boyu {L} m olan türdeş bir vitrin çubuğunun sol ucuna {G1} N, sağ ucuna {G2} N ağırlığında tabelalar asılmıştır. Çubuk, tavana bağlı düşey bir ipten asılarak yatay konumda dengeye getiriliyor. Buna göre,",
-          "Signs of weight {G1} N and {G2} N hang from the left and right ends of a uniform shop-window rod of weight {P} N and length {L} m. The rod is hung from a vertical cord tied to the ceiling and brought to equilibrium in a horizontal position. Therefore,",
-          "An den Enden einer gleichförmigen Schaufensterstange mit {P} N Gewichtskraft und {L} m Länge hängen links ein Schild mit {G1} N und rechts eines mit {G2} N Gewichtskraft. Die Stange wird an einer senkrechten, an der Decke befestigten Schnur aufgehängt und waagerecht ins Gleichgewicht gebracht. Damit gilt:",
+          "Bir mağaza vitrininde {L} m boyundaki, {P} N ağırlığındaki türdeş bir çubuğun sol ucunda {G1} N, sağ ucunda {G2} N ağırlığında birer tabela vardır. Çubuk, tavandaki düşey bir iple yatay konumda dengededir. İpin çubuğa bağlandığı noktanın sol uca uzaklığı x'tir. Buna göre,",
+          "In a shop window a uniform rod {L} m long and weighing {P} N carries a {G1} N sign at its left end and a {G2} N sign at its right end. The rod is in horizontal equilibrium on a vertical cord from the ceiling. The distance of the attachment point from the left end is x. Therefore,",
+          "In einem Schaufenster trägt eine homogene Stange ({L} m lang, {P} N schwer) am linken Ende ein Schild mit {G1} N und am rechten Ende eines mit {G2} N. Die Stange ist an einer senkrechten Schnur von der Decke waagerecht im Gleichgewicht. Der Abstand des Befestigungspunkts vom linken Ende ist x. Damit gilt:",
         ),
       },
     ],

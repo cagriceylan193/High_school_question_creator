@@ -2378,6 +2378,23 @@ const SOLVERS = {
       const T = s.P + s.G1 + s.G2, x = (s.P * s.L / 2 + s.G2 * s.L) / T;
       const shownT = s.s1 ? s.P + s.G1 + s.G2 : s.G1 + s.G2, shownX = s.s2 ? s.x : s.xw;
       const heavyLeft = s.G1 > s.G2, cmLeft = x < s.L / 2 - 1e-9, cmMid = Math.abs(x - s.L / 2) < 1e-9;
+      const k = s.kurgu || 1, eq = (a, b) => Math.abs(a - b) < 1e-9, xOf = (P, G1, G2) => (P * s.L / 2 + G2 * s.L) / (P + G1 + G2);
+      if (k === 2) {
+        const tm = (s.G2 * s.L) / 2 - (s.G1 * s.L) / 2; // ip ortadaysa net tork
+        return [eq(s.s1 ? s.P : s.P / 2, T - s.G1 - s.G2), eq(s.s2 ? s.L - s.x : s.L - s.xw, s.L - x), s.s3 ? Math.abs(tm) > 1e-9 : Math.abs(tm) < 1e-9];
+      }
+      if (k === 3) {
+        const x2 = xOf(s.P, s.G1, s.G2 + 10), x3 = xOf(s.P + 10, s.G1, s.G2), d0 = Math.abs(x - s.L / 2), d3 = Math.abs(x3 - s.L / 2);
+        return [eq(s.s1 ? Math.abs(s.x - s.L / 2) : Math.abs(s.xw - s.L / 2), d0), s.s2 ? x2 > x : x2 < x, s.s3 ? d3 < d0 : d3 > d0];
+      }
+      if (k === 4) {
+        const xs = xOf(s.P, s.G2, s.G1); // yükler yer değiştirdi
+        return [eq(s.s1 ? s.P : s.P / 2, s.P), eq(s.s2 ? s.x : s.L - s.x, x), s.s3 ? eq(xs, s.L - x) : eq(xs, x)];
+      }
+      if (k === 5) {
+        const net = s.G1 * -x + s.P * (s.L / 2 - x) + s.G2 * (s.L - x); // üç ağırlığın ipe göre toplam torku
+        return [eq(s.s1 ? s.G1 * s.x : (s.G1 * s.L) / 2, s.G1 * x), eq(s.s2 ? s.P * Math.abs(s.L / 2 - s.x) : (s.P * s.L) / 2, s.P * Math.abs(s.L / 2 - x)), s.s3 ? Math.abs(net) < 1e-9 : eq(net, s.G2 * (s.L - x) - s.G1 * x)];
+      }
       return [Math.abs(shownT - T) < 1e-9, Math.abs(shownX - x) < 1e-9, s.s3 ? !cmMid && heavyLeft === cmLeft : cmMid];
     },
   },
