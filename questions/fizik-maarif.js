@@ -365,9 +365,9 @@
       {}, // 1: asansörde baskül (ana şablon)
       { // 2: yurt asansörü
         text: {
-          tr: "{ad}, kütlesi {m} kg olan bir öğrencidir; yurdun asansöründe, kabinin zeminindeki bir baskül (tartı) üzerinde duruyor. Asansör {a} m/s² büyüklüğündeki ivmeyle {if:d > 0|yukarı doğru hızlanarak çıkıyor|aşağı doğru hızlanarak iniyor}. (g = 10 m/s²)",
-          en: "{ad}, a student with a mass of {m} kg, stands on a bathroom scale on the floor of a dormitory lift. The lift is {if:d > 0|moving upwards and speeding up|moving downwards and speeding up} with an acceleration of {a} m/s². (g = 10 m/s²)",
-          de: "{ad}, eine Schülerin bzw. ein Schüler mit der Masse {m} kg, steht im Aufzug eines Wohnheims auf einer Waage am Kabinenboden. Der Aufzug {if:d > 0|fährt nach oben und wird schneller|fährt nach unten und wird schneller}, die Beschleunigung beträgt {a} m/s². (g = 10 m/s²)",
+          tr:  "{ad}, yurdun asansörüne biniyor; kütlesi {m} kg. Kabin zeminindeki tartıya çıkıp ibreyi izliyor. Asansör {a} m/s²'lik ivmeyle {if:d > 0|yukarı doğru hızlanarak çıkmaktadır|aşağı doğru hızlanarak inmektedir}. (g = 10 m/s²)",
+          en:  "{ad} gets into the dormitory lift; the mass is {m} kg. Standing on the scale on the cabin floor, the pointer is watched. The lift is {if:d > 0|speeding up while going up|speeding up while going down} at {a} m/s². (g = 10 m/s²)",
+          de:  "{ad} steigt in den Aufzug des Wohnheims, Masse {m} kg. Auf der Waage am Kabinenboden wird die Anzeige beobachtet. Der Aufzug {if:d > 0|fährt nach oben und wird schneller|fährt nach unten und wird schneller}, mit {a} m/s². (g = 10 m/s²)",
         },
       },
       { // 3: AVM panoramik asansör

@@ -311,9 +311,9 @@
       { // 5: bir çocuk bahçesi / kum
         figure: sekmeSekil({ kind: "ball", surf: "cimen" }),
         text: T(
-          "Bir oyun parkında K, L ve M topları yere dik olarak çarpıyor. Topların kütleleri, yere çarpma süratleri ve yerden geri sekme süratleri tablodaki gibidir (sekme sürati 0 olan top yere yapışıyor). Yerin toplara uyguladığı itmelerin büyüklükleri I<sub>K</sub>, I<sub>L</sub> ve I<sub>M</sub> arasındaki ilişki nedir? (Çarpışma süresince ağırlığın etkisi ihmal ediliyor.)",
-          "In a playground, balls K, L and M hit the ground vertically. Their masses, impact speeds and rebound speeds are given in the table (a ball with rebound speed 0 sticks to the ground). How are the magnitudes I<sub>K</sub>, I<sub>L</sub> and I<sub>M</sub> of the impulses the ground exerts on the balls related? (The effect of weight during the collision is neglected.)",
-          "Auf einem Spielplatz treffen die Bälle K, L und M senkrecht auf den Boden. Massen, Aufprall- und Rückprallgeschwindigkeiten stehen in der Tabelle (ein Ball mit Rückprallgeschwindigkeit 0 bleibt am Boden haften). Wie verhalten sich die Beträge I<sub>K</sub>, I<sub>L</sub> und I<sub>M</sub> der Kraftstöße des Bodens auf die Bälle? (Das Gewicht während des Stoßes wird vernachlässigt.)",
+          "Oyun parkındaki sert zemine üç top, K, L ve M, düşey olarak çarpıyor; kütle, çarpma sürati ve geri sekme sürati tabloda verilmiştir (sekme sürati 0 ise top zemine yapışmıştır). Zemin her topa bir itme uyguluyor. Bu itmelerin büyüklükleri I<sub>K</sub>, I<sub>L</sub> ve I<sub>M</sub> nasıl sıralanır? (Çarpışma anında ağırlık ihmal edilir.)",
+          "Three balls K, L and M strike the hard playground surface vertically; mass, impact speed and rebound speed are in the table (rebound speed 0 means the ball sticks). The ground gives each ball an impulse. How do the magnitudes I<sub>K</sub>, I<sub>L</sub> and I<sub>M</sub> of these impulses compare? (Weight during the collision is neglected.)",
+          "Drei Bälle K, L und M prallen senkrecht auf den harten Spielplatzboden; Masse, Aufprall- und Rückprallgeschwindigkeit stehen in der Tabelle (Rückprall 0 heißt: der Ball bleibt haften). Der Boden übt auf jeden Ball einen Kraftstoß aus. Wie verhalten sich die Beträge I<sub>K</sub>, I<sub>L</sub> und I<sub>M</sub> dieser Kraftstöße? (Das Gewicht beim Stoß wird vernachlässigt.)",
         ),
       },
     ],

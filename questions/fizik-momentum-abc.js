@@ -85,9 +85,9 @@
       { // 2: hava rayı arabası
         figure: itmeSekil({ kind: "cart", surf: "plain" }),
         text: T(
-          "Sürtünmesiz yatay hava rayında {v0} m/s süratle doğu yönünde giden {m} kg kütleli bir arabaya, t = 0 anından başlayarak doğu–batı doğrultusunda yatay bir F kuvveti uygulanıyor. Kuvvetin zamana bağlı grafiği şekildeki gibidir; pozitif değerler doğu yönünü gösterir. Buna göre arabanın t = {t4} s anındaki sürati kaç m/s'dir?",
-          "A cart of mass {m} kg moves east at {v0} m/s on a frictionless horizontal air track. From t = 0 on, a horizontal force F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the cart at t = {t4} s, in m/s?",
-          "Ein Wagen der Masse {m} kg bewegt sich auf einer reibungsfreien waagerechten Luftkissenbahn mit {v0} m/s nach Osten. Ab t = 0 wirkt auf ihn eine waagerechte Kraft F in Ost-West-Richtung. Das Kraft-Zeit-Diagramm ist abgebildet; positive Werte zeigen nach Osten. Wie schnell ist der Wagen zum Zeitpunkt t = {t4} s in m/s?",
+          "Hava rayındaki {m} kg kütleli bir araba doğuya doğru {v0} m/s ile hareket ederken sürtünme yoktur. Araba üzerine t = 0 anından sonra doğu–batı doğrultusunda yatay F kuvveti etki eder ve bu kuvvetin zamanla değişimi çizilmiştir (pozitif yön: doğu). Arabanın t = {t4} s anında sürati kaç m/s olur?",
+          "A {m} kg cart on an air track, with no friction, travels east at {v0} m/s. After t = 0 a horizontal force F along east–west acts on it, and its variation with time is plotted (positive means east). What is the cart's speed at t = {t4} s, in m/s?",
+          "Ein Wagen von {m} kg fährt reibungsfrei auf einer Luftkissenbahn mit {v0} m/s nach Osten. Nach t = 0 wirkt eine waagerechte Kraft F in Ost-West-Richtung, deren zeitlicher Verlauf aufgetragen ist (positiv bedeutet Osten). Wie groß ist die Geschwindigkeit des Wagens bei t = {t4} s in m/s?",
         ),
       },
       { // 3: buzda kızak
@@ -109,9 +109,9 @@
       { // 5: hokey diski
         figure: itmeSekil({ kind: "puck", surf: "buz" }),
         text: T(
-          "Sürtünmesiz buz pistinde {v0} m/s süratle doğu yönünde kayan {m} kg kütleli bir diske, t = 0 anından başlayarak doğu–batı doğrultusunda yatay bir F kuvveti uygulanıyor. Kuvvetin zamana bağlı grafiği şekildeki gibidir; pozitif değerler doğu yönünü gösterir. Buna göre diskin t = {t4} s anındaki sürati kaç m/s'dir?",
-          "A puck of mass {m} kg slides east at {v0} m/s on a frictionless ice rink. From t = 0 on, a horizontal force F along the east–west line acts on it. The force–time graph is shown; positive values point east. What is the speed of the puck at t = {t4} s, in m/s?",
-          "Ein Puck der Masse {m} kg gleitet auf einer reibungsfreien Eisfläche mit {v0} m/s nach Osten. Ab t = 0 wirkt auf ihn eine waagerechte Kraft F in Ost-West-Richtung. Das Kraft-Zeit-Diagramm ist abgebildet; positive Werte zeigen nach Osten. Wie schnell ist der Puck zum Zeitpunkt t = {t4} s in m/s?",
+          "Buz pistinde kayan bir diskin kütlesi {m} kg, doğuya doğru ilk sürati {v0} m/s'dir; sürtünme ihmal edilir. Disk, t = 0 anından itibaren yatay ve doğu–batı doğrultulu bir F kuvvetinin etkisindedir; F–t grafiği verilmiştir, doğu yönü pozitiftir. t = {t4} s anında diskin sürati kaç m/s'dir?",
+          "A disc of mass {m} kg slides on an ice rink, initially moving east at {v0} m/s; friction is neglected. From t = 0 it is acted on by a horizontal east–west force F whose F–t graph is given, east being positive. What is the disc's speed at t = {t4} s, in m/s?",
+          "Eine Scheibe der Masse {m} kg gleitet auf einer Eisbahn, anfangs mit {v0} m/s nach Osten; Reibung wird vernachlässigt. Ab t = 0 wirkt eine waagerechte Ost-West-Kraft F, deren F-t-Diagramm gegeben ist, Osten gilt als positiv. Wie groß ist die Geschwindigkeit der Scheibe bei t = {t4} s in m/s?",
         ),
       },
     ],
@@ -458,17 +458,17 @@
       { // 2: kızaklar
         figure: durmaSekil({ kind: "sled", surf: "buz" }),
         text: T(
-          "Sürtünmesiz buzda kayan K, L ve M kızaklarının kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak kızaklar durduruluyor. Buna göre durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
-          "Sleds K, L and M slide on frictionless ice; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
-          "Die Schlitten K, L und M gleiten auf reibungsfreiem Eis; ihre Massen und kinetischen Energien stehen in der Tabelle. Jeder wird durch eine konstante Kraft F gleichen Betrags entgegen seiner Bewegungsrichtung abgebremst. Wie verhalten sich die Bremszeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub>?",
+          "Buz üzerinde kayan üç kızağın (K, L, M) kütleleri ve kinetik enerjileri tabloda yazılıdır; sürtünme yoktur. Kızakların her birini durdurmak için, hareketlerine ters yönde eşit büyüklükte sabit bir F kuvveti uygulanıyor. t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> durma süreleri nasıl sıralanır?",
+          "Three sleds (K, L, M) slide on ice, with no friction; their masses and kinetic energies are in the table. To stop each one, a constant force F of equal magnitude is applied against its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> ordered?",
+          "Drei Schlitten (K, L, M) gleiten reibungsfrei über Eis; Massen und kinetische Energien stehen in der Tabelle. Um jeden zu stoppen, wirkt eine gleich große konstante Kraft F gegen seine Bewegung. Wie sind die Stoppzeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub> geordnet?",
         ),
       },
       { // 3: hava rayı arabaları
         figure: durmaSekil({ kind: "cart", surf: "plain" }),
         text: T(
-          "Sürtünmesiz hava rayında hareket eden K, L ve M arabalarının kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak arabalar durduruluyor. Buna göre durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
-          "Carts K, L and M move on a frictionless air track; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
-          "Die Wagen K, L und M bewegen sich auf einer reibungsfreien Luftkissenbahn; ihre Massen und kinetischen Energien stehen in der Tabelle. Jeder wird durch eine konstante Kraft F gleichen Betrags entgegen seiner Bewegungsrichtung abgebremst. Wie verhalten sich die Bremszeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub>?",
+          "Bir hava rayında sürtünmesiz ilerleyen K, L ve M arabalarına ait kütle ve kinetik enerji değerleri tabloda verilmiştir. Arabaları durdurmak için her birine hareket yönünün tersine, büyüklüğü aynı olan sabit bir F kuvveti etki ettiriliyor. Durma süreleri t<sub>K</sub>, t<sub>L</sub>, t<sub>M</sub> arasında nasıl bir ilişki vardır?",
+          "The masses and kinetic energies of carts K, L and M moving without friction on an air track are in the table. To stop them, a constant force F of the same magnitude acts on each against its direction of motion. What relation holds between the stopping times t<sub>K</sub>, t<sub>L</sub>, t<sub>M</sub>?",
+          "Massen und kinetische Energien der Wagen K, L und M, die reibungsfrei auf einer Luftkissenbahn fahren, stehen in der Tabelle. Zum Anhalten wirkt auf jeden eine konstante Kraft F gleichen Betrags entgegen der Bewegungsrichtung. Welche Beziehung gilt zwischen den Bremszeiten t<sub>K</sub>, t<sub>L</sub>, t<sub>M</sub>?",
         ),
       },
       { // 4: curling taşları
@@ -482,9 +482,9 @@
       { // 5: vagonlar
         figure: durmaSekil({ kind: "wagon", surf: "ray" }),
         text: T(
-          "Sürtünmesiz düz rayda hareket eden K, L ve M vagonlarının kütleleri ve kinetik enerjileri tablodaki gibidir. Her birine, hareket yönüne zıt yönde aynı büyüklükte sabit bir F kuvveti uygulanarak vagonlar durduruluyor. Buna göre durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
-          "Wagons K, L and M move on a frictionless straight track; their masses and kinetic energies are given in the table. Each is brought to rest by a constant force F of the same magnitude acting opposite to its motion. How are the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> related?",
-          "Die Wagen K, L und M bewegen sich auf einem reibungsfreien geraden Gleis; ihre Massen und kinetischen Energien stehen in der Tabelle. Jeder wird durch eine konstante Kraft F gleichen Betrags entgegen seiner Bewegungsrichtung abgebremst. Wie verhalten sich die Bremszeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub>?",
+          "Tabloda, düz bir rayda sürtünmesiz hareket eden vagonlar için kütle ve kinetik enerji değerleri (K, L, M) yer alıyor. Her vagonu durdurmak için ona hareketinin tersi yönünde sabit ve eşit büyüklükte F kuvveti uygulanıyor. Vagonların durma süreleri t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> kıyaslandığında hangisi doğrudur?",
+          "The table lists mass and kinetic energy for wagons K, L and M moving without friction on a straight track. To stop each wagon, a constant force F of equal magnitude is applied opposite to its motion. Which statement is correct when the stopping times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> are compared?",
+          "Die Tabelle nennt Masse und kinetische Energie der Wagen K, L und M, die reibungsfrei auf einem geraden Gleis rollen. Zum Anhalten wirkt auf jeden Wagen eine konstante, gleich große Kraft F entgegen der Bewegung. Was gilt beim Vergleich der Bremszeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub>?",
         ),
       },
     ],

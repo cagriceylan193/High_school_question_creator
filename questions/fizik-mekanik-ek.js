@@ -2206,9 +2206,9 @@
       },
       { // 4: koli, yükleme rampası
         text: T(
-          "Kütlesi {m} kg olan bir koli, {h} m yükseklikteki sürtünmeli bir yükleme rampasının tepesinden ilk hızsız bırakılıyor ve rampanın alt ucuna {v} m/s süratle ulaşıyor. Bu sırada sürtünme nedeniyle ısıya dönüşen enerji kaç J'dür? (g = 10 m/s²)",
-          "A parcel of mass {m} kg is released from rest at the top of a loading ramp {h} m high with friction and reaches the bottom at {v} m/s. How much energy is converted into heat by friction, in J? (g = 10 m/s²)",
-          "Ein Paket der Masse {m} kg wird am oberen Ende einer {h} m hohen Laderampe mit Reibung aus der Ruhe losgelassen und erreicht das untere Ende mit {v} m/s. Wie viel Energie wird durch die Reibung in Wärme umgewandelt, in J? (g = 10 m/s²)",
+          "{h} m yüksekliğindeki sürtünmeli yükleme rampasının tepesinde duran {m} kg kütleli bir koli ilk hızsız bırakılıyor ve rampanın dibine {v} m/s süratle varıyor. Sürtünme yüzünden ısıya dönüşen enerji kaç J'dür? (g = 10 m/s²)",
+          "A parcel of {m} kg at the top of a rough loading ramp {h} m high is released from rest and arrives at the foot of the ramp at {v} m/s. How much energy, in J, is turned into heat by friction? (g = 10 m/s²)",
+          "Ein Paket von {m} kg oben auf einer rauen, {h} m hohen Laderampe wird aus der Ruhe losgelassen und kommt am Rampenfuß mit {v} m/s an. Wie viel Energie in J wird durch Reibung in Wärme umgewandelt? (g = 10 m/s²)",
         ),
       },
       { // 5: kaykayacı

@@ -976,9 +976,9 @@
       {}, // 1: duvara çarpan top (ana şablon)
       { // 2: squash
         text: T(
-          "Kütlesi {m} kg olan bir squash topu kort duvarına {v1} m/s hızla dik olarak çarpıyor ve {v2} m/s hızla geri dönüyor. Top duvara {dt} s değdiğine göre duvarın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dir?",
-          "A squash ball of mass {m} kg hits the court wall perpendicularly at {v1} m/s and rebounds at {v2} m/s. The ball is in contact with the wall for {dt} s. What is the magnitude of the average force the wall exerts on the ball, in N?",
-          "Ein Squashball der Masse {m} kg trifft mit {v1} m/s senkrecht auf die Wand des Courts und springt mit {v2} m/s zurück. Der Ball berührt die Wand {dt} s lang. Wie groß ist der Betrag der mittleren Kraft der Wand auf den Ball in N?",
+          "Squash oyuncusu {m} kg kütleli topu kort duvarına doğru vuruyor. Top duvara dik gelip {v1} m/s hızla çarpıyor, {v2} m/s hızla geri sekiyor; temas {dt} s sürüyor. Duvarın topa uyguladığı ortalama kuvvet kaç N'dir?",
+          "A squash player hits a ball of mass {m} kg towards the court wall. It arrives perpendicular to the wall at {v1} m/s and bounces back at {v2} m/s, with contact lasting {dt} s. What is the average force the wall exerts on the ball, in N?",
+          "Ein Squashspieler schlägt einen Ball der Masse {m} kg gegen die Courtwand. Er trifft senkrecht mit {v1} m/s auf, springt mit {v2} m/s zurück, die Berührung dauert {dt} s. Wie groß ist die mittlere Kraft der Wand auf den Ball in N?",
         ),
       },
       { // 3: hentbol antrenman

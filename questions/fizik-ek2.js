@@ -558,9 +558,9 @@
       },
       { // 3: hava hokeyi
         text: T(
-          "Sürtünmesiz sayılan bir hava hokeyi masasında durmakta olan {m} kg kütleli bir diske, raketle {t} s süren yatay bir vuruş yapılıyor. Vuruş kuvveti sıfırdan başlayıp düzgün biçimde artarak vuruşun tam ortasında {Fm} N değerine ulaşıyor, sonra yine düzgün biçimde azalarak sıfır oluyor. Vuruştan hemen sonra diskin sürati kaç m/s'dir?",
-          "A horizontal strike lasting {t} s is made with a mallet on a {m} kg puck at rest on an air-hockey table, taken as frictionless. The force rises uniformly from zero to {Fm} N exactly halfway through the strike, then falls uniformly back to zero. What is the puck's speed right after the strike, in m/s?",
-          "Auf einen ruhenden Puck der Masse {m} kg auf einem als reibungsfrei angenommenen Lufthockeytisch wirkt {t} s lang ein waagerechter Schlag mit einem Schläger. Die Kraft steigt gleichmäßig von null auf {Fm} N genau in der Mitte des Schlags und fällt dann gleichmäßig wieder auf null. Wie groß ist die Geschwindigkeit des Pucks unmittelbar nach dem Schlag in m/s?",
+          "Hava hokeyi masasında (sürtünme ihmal) duran {m} kg kütleli diske raketle {t} s boyunca yatay bir vuruş uygulanıyor. Kuvvet sıfırdan düzgün artar, vuruşun tam yarısında {Fm} N'a varır ve düzgün azalarak sıfırlanır. Vuruş biter bitmez disk kaç m/s sürate sahiptir?",
+          "An air-hockey puck of {m} kg rests on a table (friction neglected) and a racket applies a horizontal strike for {t} s. The force grows uniformly from zero, reaches {Fm} N exactly halfway and falls uniformly to zero. How fast is the puck moving just after the strike, in m/s?",
+          "Ein Puck von {m} kg ruht auf einem Lufthockeytisch (Reibung vernachlässigt); ein Schläger wirkt {t} s lang waagerecht. Die Kraft steigt gleichmäßig von null, erreicht genau zur Hälfte {Fm} N und sinkt gleichmäßig auf null. Wie schnell ist der Puck direkt nach dem Schlag in m/s?",
         ),
       },
       { // 4: kızak, çocuk itişi
@@ -2438,9 +2438,9 @@
       {}, // 1: menteşeli çubuk (ana şablon)
       { // 2: raf
         text: T(
-          "Ağırlığı {P} N, boyu {L} m olan türdeş bir çubuk biçimli bir askı kolu, bir ucundan duvara menteşeyle bağlanmış; diğer ucundan tavana bağlı düşey bir iple yatay olarak dengede tutuluyor. Kolun üzerine, menteşeden {x} m uzaklığa {W} N ağırlığında bir saksı konuyor. İpteki gerilme kuvveti kaç N olur?",
-          "A uniform rod-shaped bracket of weight {P} N and length {L} m is hinged to a wall at one end and held horizontal by a vertical rope tied to the ceiling at its other end. A flowerpot of weight {W} N is placed on the bracket {x} m from the hinge. What is the tension in the rope, in N?",
-          "Ein gleichförmiger stabförmiger Haltearm mit {P} N Gewichtskraft und {L} m Länge ist an einem Ende gelenkig an der Wand befestigt und wird am anderen Ende durch ein senkrechtes, an der Decke befestigtes Seil waagerecht gehalten. Ein Blumentopf mit {W} N Gewichtskraft wird {x} m vom Gelenk entfernt auf den Arm gestellt. Wie groß ist die Seilkraft in N?",
+          "Bir balkon askı kolu, {L} m uzunluğunda ve {P} N ağırlığında türdeş bir çubuktur. Kolun duvardaki ucu menteşelidir; serbest ucu tavandan inen düşey bir iple tutulduğu için kol yatay kalır. Menteşeden {x} m ötesine {W} N'luk bir saksı asıldığında ipteki gerilme kaç N olur?",
+          "A balcony bracket is a uniform rod {L} m long weighing {P} N. Its wall end is hinged, and its free end is held by a vertical rope from the ceiling so the bracket stays horizontal. When a {W} N flowerpot is hung {x} m beyond the hinge, what is the tension in the rope, in N?",
+          "Ein Balkonhalter ist ein gleichförmiger Stab von {L} m Länge und {P} N Gewichtskraft. Sein Wandende ist gelenkig, das freie Ende hält ein senkrechtes Seil von der Decke, sodass der Halter waagerecht bleibt. Wird {x} m vom Gelenk entfernt ein Blumentopf mit {W} N aufgehängt, wie groß ist dann die Seilkraft in N?",
         ),
       },
       { // 3: tabela direği
