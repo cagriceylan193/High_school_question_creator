@@ -838,36 +838,68 @@
       "Yatay zeminde {v0} m/s hızla kaymakta olan bir kutu ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
       "A box slides across a horizontal floor at {v0} m/s; the coefficient of kinetic friction is {k}. How far does it slide before stopping, in metres? (g = 10 m/s²)",
       "Eine Kiste gleitet mit {v0} m/s über einen waagerechten Boden; die Gleitreibungszahl beträgt {k}. Welche Strecke in Metern legt sie bis zum Stillstand zurück? (g = 10 m/s²)"),
-    // Kurgular: aynı model (−k·m·g·x = −½mv₀², x = v₀²/(2kg)); farklı nesne ve zemin.
+    // Kurgular: aynı model (−k·m·g·x = −½mv₀²); farklı bilinen/istenen (k, süre, ilk hız, ısıya dönüşen enerji).
     scenarios: [
-      {}, // 1: ana şablon
-      { // 2: buzda kızak
+      {}, // 1: kutu, durma yolu (ana şablon)
+      { // 2: buz — sürtünme katsayısı bilinmiyor
+        answer: "k", decimals: 2, unit: "",
+        distractors: ["v0 * v0 / (10 * x)", "v0 / (20 * x)", "v0 * v0 * x / 20", "20 * x / (v0 * v0)"],
         text: T(
-          "Yatay buzda {v0} m/s hızla kaymakta olan bir kutu ile buz arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
-          "The coefficient of kinetic friction between a box sliding on horizontal ice at {v0} m/s and the ice is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
-          "Die Gleitreibungszahl zwischen einer mit {v0} m/s auf waagerechtem Eis rutschenden Kiste und dem Eis beträgt {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+          "Düz bir buz pistinde {v0} m/s hızla kaymaya başlayan bir kutu, tam {x:1} m yol alıp duruyor. Kutu ile buz arasındaki kinetik sürtünme katsayısı kaçtır? (g = 10 m/s²)",
+          "A box starts sliding at {v0} m/s on a level ice rink and stops after exactly {x:1} m. What is the coefficient of kinetic friction between box and ice? (g = 10 m/s²)",
+          "Eine Kiste beginnt mit {v0} m/s auf einer ebenen Eisfläche zu gleiten und bleibt nach genau {x:1} m stehen. Wie groß ist die Gleitreibungszahl zwischen Kiste und Eis? (g = 10 m/s²)",
         ),
+        steps: {
+          tr: ["İş–enerji teoremi: −k·m·g·x = −½·m·v₀² → k = v₀² / (2·g·x).", "k = {=v0*v0} / (2 · 10 · {x:1}) = {k:2}."],
+          en: ["Work–energy theorem: −k·m·g·x = −½·m·v₀² → k = v₀² / (2·g·x).", "k = {=v0*v0} / (2 · 10 · {x:1}) = {k:2}."],
+          de: ["Arbeits-Energie-Satz: −k·m·g·x = −½·m·v₀² → k = v₀² / (2·g·x).", "k = {=v0*v0} / (2 · 10 · {x:1}) = {k:2}."],
+        },
       },
-      { // 3: depoda kutu
+      { // 3: depo — durma süresi
+        vars: { v0: { values: [4, 6, 8, 10, 12] }, k: { values: [0.2, 0.25, 0.4, 0.5] }, t: "v0 / (10 * k)" },
+        where: "abs(t * 10 - round(t * 10)) < 0.000001",
+        answer: "t", decimals: 1, unit: "s",
+        distractors: ["v0 / (20 * k)", "v0 * k / 10", "10 * k / v0", "v0 * v0 / (20 * k)"],
         text: T(
-          "Bir depoda beton zeminde {v0} m/s hızla kaymakta olan bir kutu ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
-          "In a warehouse the coefficient of kinetic friction between a box sliding on a concrete floor at {v0} m/s and the floor is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
-          "In einem Lager beträgt die Gleitreibungszahl zwischen einer mit {v0} m/s auf einem Betonboden rutschenden Kiste und dem Boden {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+          "Bir depoda beton zeminde {v0} m/s hızla kaymaya başlayan bir koli ile zemin arasındaki kinetik sürtünme katsayısı {k} olarak veriliyor. Koli kaç saniye sonra durur? (g = 10 m/s²)",
+          "A parcel starts sliding at {v0} m/s on a concrete warehouse floor; the coefficient of kinetic friction is {k}. After how many seconds does it stop? (g = 10 m/s²)",
+          "Ein Paket beginnt mit {v0} m/s auf einem Betonboden im Lager zu gleiten; die Gleitreibungszahl beträgt {k}. Nach wie vielen Sekunden bleibt es stehen? (g = 10 m/s²)",
         ),
+        steps: {
+          tr: ["Sürtünme kuvveti k·m·g sabittir; yavaşlama a = k·g = {=k*10} m/s².", "t = v₀ / a = {v0} / {=k*10} = {t:1} s."],
+          en: ["The friction force k·m·g is constant; the deceleration is a = k·g = {=k*10} m/s².", "t = v₀ / a = {v0} / {=k*10} = {t:1} s."],
+          de: ["Die Reibungskraft k·m·g ist konstant; die Verzögerung beträgt a = k·g = {=k*10} m/s².", "t = v₀ / a = {v0} / {=k*10} = {t:1} s."],
+        },
       },
-      { // 4: market rafı
+      { // 4: market tezgâhı — ilk hız bilinmiyor
+        answer: "v0", decimals: 0, unit: "m/s",
+        distractors: ["x * k * 20", "x * k * 10", "(x * k * 20) / 2", "20 * k * x / v0"],
         text: T(
-          "Bir markette tezgâh üzerinde {v0} m/s hızla kaymakta olan bir kutu ile tezgâh arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
-          "In a shop the coefficient of kinetic friction between a box sliding on a counter at {v0} m/s and the counter is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
-          "In einem Laden beträgt die Gleitreibungszahl zwischen einer mit {v0} m/s über eine Theke rutschenden Kiste und der Theke {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+          "Bir market tezgâhında kayan bir kutu, tezgâh ile arasındaki kinetik sürtünme katsayısı {k} iken {x:1} m yol alıp duruyor. Kutunun ilk sürati kaç m/s'ydi? (g = 10 m/s²)",
+          "A box slides along a supermarket counter with a coefficient of kinetic friction {k} and stops after {x:1} m. What was its initial speed, in m/s? (g = 10 m/s²)",
+          "Eine Kiste rutscht über eine Supermarktkasse (Gleitreibungszahl {k}) und bleibt nach {x:1} m stehen. Wie groß war ihre Anfangsgeschwindigkeit in m/s? (g = 10 m/s²)",
         ),
+        steps: {
+          tr: ["−k·m·g·x = −½·m·v₀² → v₀² = 2·k·g·x.", "v₀² = 2 · {k} · 10 · {x:1} = {=v0*v0} → v₀ = {v0} m/s."],
+          en: ["−k·m·g·x = −½·m·v₀² → v₀² = 2·k·g·x.", "v₀² = 2 · {k} · 10 · {x:1} = {=v0*v0} → v₀ = {v0} m/s."],
+          de: ["−k·m·g·x = −½·m·v₀² → v₀² = 2·k·g·x.", "v₀² = 2 · {k} · 10 · {x:1} = {=v0*v0} → v₀ = {v0} m/s."],
+        },
       },
-      { // 5: kargo bandı sonrası
+      { // 5: kargo bandı — ısıya dönüşen enerji
+        vars: { v0: { values: [4, 6, 8, 10, 12] }, k: { values: [0.2, 0.25, 0.4, 0.5] }, m: { values: [2, 5, 10, 20] }, x: "v0 * v0 / (20 * k)", Q: "0.5 * m * v0 * v0" },
+        where: "abs(x * 10 - round(x * 10)) < 0.000001",
+        answer: "Q", decimals: 0, unit: "J",
+        distractors: ["m * v0 * v0", "0.5 * m * v0", "k * m * 10", "0.25 * m * v0 * v0"],
         text: T(
-          "Bir kargo bandından çıkan ve ahşap zeminde {v0} m/s hızla kaymaya başlayan bir kutu ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre kutu durana kadar kaç m yol alır? (g = 10 m/s²)",
-          "A box leaving a conveyor belt starts sliding on a wooden floor at {v0} m/s; the coefficient of kinetic friction between box and floor is {k}. How far does the box travel before it stops, in m? (g = 10 m/s²)",
-          "Eine Kiste, die ein Förderband verlässt, rutscht mit {v0} m/s über einen Holzboden; die Gleitreibungszahl zwischen Kiste und Boden beträgt {k}. Wie weit rutscht die Kiste, bis sie anhält, in m? (g = 10 m/s²)",
+          "Bir kargo bandından çıkan {m} kg kütleli koli ahşap zeminde {v0} m/s hızla kaymaya başlıyor ve sürtünme yüzünden duruyor. Kolinin durana kadar sürtünmeyle ısıya dönüşen kinetik enerjisi kaç J'dür? (g = 10 m/s²)",
+          "A {m} kg parcel leaving a cargo conveyor starts sliding at {v0} m/s on a wooden floor and comes to rest because of friction. How much kinetic energy does friction turn into heat before it stops, in J? (g = 10 m/s²)",
+          "Ein Paket von {m} kg verlässt ein Förderband, beginnt mit {v0} m/s auf einem Holzboden zu gleiten und kommt durch Reibung zum Stehen. Wie viel kinetische Energie wandelt die Reibung bis dahin in Wärme um, in J? (g = 10 m/s²)",
         ),
+        steps: {
+          tr: ["Koli durana kadar bütün kinetik enerjisini sürtünmeyle kaybeder: Q = ½·m·v₀².", "Q = ½ · {m} · {v0}² = {Q} J. (Sürtünme katsayısı yalnız yolu belirler; yol {x:1} m.)"],
+          en: ["The parcel loses all its kinetic energy to friction: Q = ½·m·v₀².", "Q = ½ · {m} · {v0}² = {Q} J. (The coefficient only fixes the distance, here {x:1} m.)"],
+          de: ["Das Paket verliert seine gesamte kinetische Energie durch Reibung: Q = ½·m·v₀².", "Q = ½ · {m} · {v0}² = {Q} J. (Die Reibungszahl bestimmt nur die Strecke, hier {x:1} m.)"],
+        },
       },
     ],
   });

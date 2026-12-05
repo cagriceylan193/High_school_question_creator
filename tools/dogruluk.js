@@ -247,7 +247,15 @@ const SOLVERS = {
   "fiz-enerji-is": (s) => s.F * s.x,
   "fiz-enerji-serbest-dusme": (s) => Math.sqrt(2 * G * s.h),
   "fiz-enerji-verim": (s) => (s.m * G * s.h) / s.t / (s.eta / 100),
-  "fiz11-surtunme-durma": (s) => (s.v0 * s.v0) / (2 * s.k * G),
+  "fiz11-surtunme-durma": (s) => {
+    // k1 yol, k2 μ (yoldan), k3 süre, k4 ilk hız (yoldan), k5 ısıya dönüşen enerji
+    const k = s.kurgu || 1, x = (s.v0 * s.v0) / (2 * s.k * G);
+    if (k === 2) return (s.v0 * s.v0) / (2 * G * x);
+    if (k === 3) return s.v0 / (s.k * G);
+    if (k === 4) return Math.sqrt(2 * s.k * G * x);
+    if (k === 5) return 0.5 * s.m * s.v0 * s.v0;
+    return x;
+  },
   "fiz11-yay-hiz": (s) => s.x * Math.sqrt(s.k / s.m),
   "fiz11-momentum-yapisma": (s) => (s.m1 * s.v1) / (s.m1 + s.m2),
   "fiz11-itme-kuvvet": (s) => Math.abs(s.m * (-s.v2 - s.v1)) / s.dt,
