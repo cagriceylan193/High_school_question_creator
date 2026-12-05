@@ -116,7 +116,7 @@
       s.add(f.polyline([[X(0), Y(v.xL0)], [X(10), Y(v.xL1)]], "acc"));
       const ys = [...new Set([v.xK0, v.xK1, v.xL0, v.xL1])].filter((x) => x !== 0);
       ys.forEach((x) => s.add(f.dashed(X(0), Y(x), X(10), Y(x)), f.text(X(0) - 6, Y(x), f.n(x), { cls: "mut", a: "end", size: 11 })));
-      s.add(f.text(X(10) + 8, Y(v.xK1), "K", { cls: "b", a: "start" }), f.text(X(10) + 8, Y(v.xL1) + (Math.abs(v.xL1 - v.xK1) < 25 ? 12 : 0), "L", { cls: "b", a: "start" }));
+      { const yy = Math.abs(v.xL1 - v.xK1) < 40 ? (v.xL1 > v.xK1 ? 7 : -7) : 0; s.add(f.text(X(10) + 16, Y(v.xK1) + yy, "K", { cls: "b", a: "start" }), f.text(X(10) + 16, Y(v.xL1) - yy, "L", { cls: "b", a: "start" })); }
       s.add(f.text(160, 221, f.t([{ tr: "Karayolu araçları", en: "Road vehicles", de: "Straßenfahrzeuge" }, { tr: "Trenler", en: "Trains", de: "Züge" }, { tr: "Tekneler", en: "Boats", de: "Boote" }, { tr: "Kargo dronları", en: "Cargo drones", de: "Frachtdrohnen" }, { tr: "Kamyonlar", en: "Trucks", de: "Lkw" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },

@@ -613,7 +613,8 @@
 
   // ---------- 5) Yazılı: çift kaynakta girişim (düğüm çizgisi, yol farkı) ----------
   // Çift kaynak girişim şekli: mod yoksa ana şekil (v1 ile aynı); mod ile kurguya özel kap ve kaynak çizimi
-  const ciftFig = (mod) => (v, f) => {
+  // v1 (ad6e2be) şekli: ana kalıp için korunur
+  const ciftFigV1 = (mod) => (v, f) => {
     const px = (v.r1 * v.r1 - v.r2 * v.r2 + v.d * v.d) / (2 * v.d), py = Math.sqrt(Math.max(0, v.r1 * v.r1 - px * px));
     const xmin = Math.min(0, px), xmax = Math.max(v.d, px);
     const k = Math.min(250 / (xmax - xmin), 120 / py);
@@ -635,6 +636,32 @@
       f.text(X(px), Y(py) - 12, "P", { cls: "b" }),
       f.text((X(0) + X(px)) / 2 - 8, (Y(0) + Y(py)) / 2 - 8, f.$("r1") + " cm", { cls: "mut", a: "end" }),
       f.text((X(v.d) + X(px)) / 2 + 8, (Y(0) + Y(py)) / 2 - 8, f.$("r2") + " cm", { cls: "mut", a: "start" }),
+      f.dimH(X(0), X(v.d), Y(0) + (mod ? 46 : 28), f.$("d") + " cm", false),
+    );
+    return s;
+  };
+  const ciftFig = (mod) => (v, f) => {
+    const px = (v.r1 * v.r1 - v.r2 * v.r2 + v.d * v.d) / (2 * v.d), py = Math.sqrt(Math.max(0, v.r1 * v.r1 - px * px));
+    const xmin = Math.min(0, px), xmax = Math.max(v.d, px);
+    const k = Math.min(250 / (xmax - xmin), 120 / py);
+    const ox = 45 - xmin * k, oy = 25 + py * k;
+    const X = (x) => ox + x * k, Y = (y) => oy - y * k;
+    const s = f.svg(340, oy + (mod ? 60 : 45));
+    const yb = Y(0) + 26;
+    if (mod === "havuz") s.add(f.rect(6, 4, 328, yb - 2, "obj"), f.rect(14, 12, 312, yb - 18, "liq"));
+    else if (mod === "akvaryum") s.add(f.rect(6, 4, 328, yb - 2, "liq"), f.line(6, 4, 334, 4, "ln thick"), f.line(6, 4, 6, yb + 2, "ln thick"), f.line(334, 4, 334, yb + 2, "ln thick"), f.line(6, yb + 2, 334, yb + 2, "ln thick"));
+    else if (mod === "tank") s.add(f.rect(6, 4, 328, yb - 2, "liq", 6), f.rect(6, 4, 328, yb - 2, "ln", 6));
+    else if (mod === "kap") s.add(f.rect(6, 4, 328, yb - 2, "liq", 60));
+    s.add(
+      f.dashed(X(0), Y(0), X(px), Y(py)), f.dashed(X(v.d), Y(0), X(px), Y(py)),
+      mod === "tank" ? f.circle(X(0), Y(0), 8, "obj") + f.circle(X(v.d), Y(0), 8, "obj") : "",
+      mod === "kap" ? f.rect(X(0) - 7, Y(0) - 7, 14, 14, "obj") + f.rect(X(v.d) - 7, Y(0) - 7, 14, 14, "obj") : "",
+      mod === "akvaryum" ? f.circle(X(0), Y(0), 6, "lamp") + f.circle(X(v.d), Y(0), 6, "lamp") : "",
+      f.dot(X(0), Y(0), 4), f.dot(X(v.d), Y(0), 4), f.dot(X(px), Y(py), 3.5),
+      f.text(X(0) - 4, Y(0) + 14, "S_1", { a: "end" }), f.text(X(v.d) + 4, Y(0) + 14, "S_2", { a: "start" }),
+      f.text(X(px), Y(py) - 12, "P", { cls: "b" }),
+      f.text((X(0) + X(px)) / 2 - 14, (Y(0) + Y(py)) / 2 - 4, f.$("r1") + " cm", { cls: "mut", a: "end" }),
+      f.text((X(v.d) + X(px)) / 2 + 14, (Y(0) + Y(py)) / 2 - 4, f.$("r2") + " cm", { cls: "mut", a: "start" }),
       f.dimH(X(0), X(v.d), Y(0) + (mod ? 46 : 28), f.$("d") + " cm", false),
     );
     return s;
@@ -663,6 +690,7 @@
       "In einer Wellenwanne erzeugen zwei punktförmige Quellen S<sub>1</sub> und S<sub>2</sub> im Abstand {d} cm gleichphasig und mit gleicher Frequenz kreisförmige Wasserwellen. Die Abstände des Punktes P von den Quellen betragen |PS<sub>1</sub>| = {r1} cm und |PS<sub>2</sub>| = {r2} cm (Abbildung). Die Schüler beobachten, dass P auf der {n}. Knotenlinie (von der Mittellinie aus gezählt) liegt und sich die Wasseroberfläche dort überhaupt nicht bewegt. Beantworte die folgenden Fragen.",
     ),
     figure: ciftFig(),
+    v1: { figure: ciftFigV1() },
     parts: [
       {
         kind: "number", points: 2, unit: "cm", answer: "r2 - r1", decimals: 1,

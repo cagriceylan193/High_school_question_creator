@@ -167,8 +167,9 @@
       s.add(f.grid(20, 20, 14, 7, 20), f.box(ox - 22, oy - 14, 44, 28, ""));
       s.add(f.arrow(ox + 22, oy, ox + 22 + v.F1 * k, oy, "acc"), f.text(ox + 22 + v.F1 * k + 6, oy + 12, "F_1", { cls: "b", a: "start" }));
       const ex = ox + 16 + v.F2 * k * Math.cos(rad), ey = oy - 14 - v.F2 * k * Math.sin(rad);
-      s.add(f.arrow(ox + 16, oy - 14, ex, ey, "acc"), f.text(ex + 8, ey, "F_2", { cls: "b", a: "start" }));
-      s.add(f.path(`M${ox + 46},${oy - 14} A30,30 0 0,0 ${ox + 16 + 30 * Math.cos(rad)},${oy - 14 - 30 * Math.sin(rad)}`, "thin"), f.text(ox + 56, oy - 24, f.n(v.a) + "°", { cls: "mut", size: 11, a: "start" }));
+      s.add(f.arrow(ox + 16, oy - 14, ex, ey, "acc"), f.text(ex + 10, ey - 6, "F_2", { cls: "b", a: "start" }));
+      const ar = Math.min(30, v.F2 * k * 0.6);
+      s.add(f.path(`M${ox + 16 + ar},${oy - 14} A${ar},${ar} 0 0,0 ${ox + 16 + ar * Math.cos(rad)},${oy - 14 - ar * Math.sin(rad)}`, "thin"), f.text(ox + 56, oy - 24, f.n(v.a) + "°", { cls: "mut", size: 11, a: "start" }));
       s.add(f.arrow(34, 56, 66, 56), f.text(70, 56, "+x", { cls: "mut", size: 10, a: "start" }), f.arrow(34, 56, 34, 24), f.text(40, 26, "+y", { cls: "mut", size: 10, a: "start" }));
       s.add(f.text(160, 201, f.t([{ tr: "Sandık", en: "Crate", de: "Kiste" }, { tr: "Kızak", en: "Sled", de: "Schlitten" }, { tr: "Kayık", en: "Rowing boat", de: "Ruderboot" }, { tr: "Şişme bot", en: "Inflatable boat", de: "Schlauchboot" }, { tr: "Halı yıkama makinesi", en: "Carpet washer", de: "Teppichwäscher" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;

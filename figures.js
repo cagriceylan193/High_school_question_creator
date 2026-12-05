@@ -462,7 +462,7 @@
     if (mod === "ray") {
       const ho = o.ho || 16, xo = Vx - o.u * k, m = -v / o.u, xi = Vx - v * k, yi = Ay - m * ho;
       const tip = [xo, Ay - ho], P1 = [mx(ho), Ay - ho], real = v > 0;
-      s.add(f.arrow(xo, Ay, xo, Ay - ho, "ln", 6), f.text(Math.max(xo, 70), Ay + 32, o.nesneEt || f.t({ tr: "cisim", en: "object", de: "Gegenstand" }), { size: 11, cls: "mut", halo: true }));
+      s.add(f.arrow(xo, Ay, xo, Ay - ho, "ln", 6), f.text(Math.max(xo, 70), (real && !o.perde && yi > Ay && Math.abs(xi - Math.max(xo, 70)) < 70) ? Ay - ho - 10 : Ay + 32, o.nesneEt || f.t({ tr: "cisim", en: "object", de: "Gegenstand" }), { size: 11, cls: "mut", halo: true }));
       if (o.bos) {
         if (o.fEt) s.add(f.text(12, 16, o.fEt, { a: "start", cls: "mut" }));
         const xf = convex ? Vx + F * k : Vx - F * k;
