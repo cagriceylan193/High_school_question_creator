@@ -822,9 +822,9 @@
       {}, // 1: laboratuvar
       { // 2: bilim müzesi
         text: T(
-          "{ad}, bir bilim müzesinde tavandan ipiyle sarkıtılmış bir küreyi küçük bir açıyla saptırıp serbest bırakıyor ve kronometreyle {n} tam salınımın süresini {=n*T0:1} s olarak ölçüyor. Buna göre aşağıdaki soruları cevaplayınız.",
-          "At a science museum, {ad} pulls aside a ball hanging by a string from the ceiling through a small angle, releases it and times {n} full swings with a stopwatch: {=n*T0:1} s. Answer the following questions.",
-          "In einem Wissenschaftsmuseum lenkt {ad} eine an einem Faden von der Decke hängende Kugel um einen kleinen Winkel aus, lässt sie los und misst mit der Stoppuhr die Dauer von {n} vollen Schwingungen: {=n*T0:1} s. Beantworte die folgenden Fragen."),
+          "Bir bilim müzesinde tavandan ince bir iple sarkan küre, {ad} tarafından hafifçe bir yana çekilip bırakılıyor. Kronometre, kürenin {n} tam gidiş-dönüşü için {=n*T0:1} s gösteriyor. Aşağıdaki soruları yanıtlayınız.",
+          "In a science museum a ball hanging from the ceiling on a thin string is pulled slightly to one side by {ad} and let go. The stopwatch shows {=n*T0:1} s for {n} complete to-and-fro swings of the ball. Answer the questions below.",
+          "In einem Wissenschaftsmuseum wird eine an einem dünnen Faden von der Decke hängende Kugel von {ad} leicht zur Seite gezogen und losgelassen. Die Stoppuhr zeigt {=n*T0:1} s für {n} vollständige Hin-und-her-Schwingungen der Kugel. Beantworte die folgenden Fragen."),
       },
       { // 3: bahçe
         text: T(

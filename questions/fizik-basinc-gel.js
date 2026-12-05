@@ -200,7 +200,7 @@
       for (let i = 1; i < nf; i++) s.add(f.line(bx, base - i * 3 * u, bx + bw, base - i * 3 * u, "thin"));
       s.add(
         f.dimV(bx + bw + 10, base - 3 * u, base, "3 m"),
-        f.text(bx + bw + 6, base - (3 * v.k + 1.5) * u, f.t({ tr: v.k + ". kat", en: "floor " + v.k, de: v.k + ". OG" }), { a: "start", size: 11 }),
+        f.text(f.dimHalo ? bx - 6 : bx + bw + 6, base - (3 * v.k + 1.5) * u, f.t({ tr: v.k + ". kat", en: "floor " + v.k, de: v.k + ". OG" }), { a: f.dimHalo ? "end" : "start", size: 11, halo: !!f.dimHalo }),
       );
       return s;
     },
@@ -229,7 +229,7 @@
         for (let i = 1; i < nf; i++) s.add(f.line(bx, base - i * 3 * u, bx + bw, base - i * 3 * u, "thin"));
         s.add(
           f.dimV(bx + bw + 10, base - 3 * u, base, "3 m"),
-          f.text(bx + bw + 6, base - (3 * v.k + 1.5) * u, f.t({ tr: v.k + ". kat", en: "floor " + v.k, de: v.k + ". OG" }), { a: "start", size: 11 }),
+          f.text(f.dimHalo ? bx - 6 : bx + bw + 6, base - (3 * v.k + 1.5) * u, f.t({ tr: v.k + ". kat", en: "floor " + v.k, de: v.k + ". OG" }), { a: f.dimHalo ? "end" : "start", size: 11, halo: !!f.dimHalo }),
         );
         return s;
       },
@@ -492,12 +492,13 @@
           "In an aquarium workshop the side walls of tanks K, L and M each have a drain flap {zK} cm, {zL} cm and {zM} cm above the bottom respectively. The liquid heights are {HK} cm, {HL} cm and {HM} cm; the densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³; the flap areas {aK} cm², {aL} cm² and {aM} cm². How are the magnitudes F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> of the forces the liquids exert on the flaps related? (The flaps are small, so take the pressure as constant over each.)",
           "In einer Aquarienwerkstatt haben die Seitenwände der Tanks K, L und M je eine Ablassklappe, die {zK} cm, {zL} cm bzw. {zM} cm über dem Boden sitzt. Die Füllhöhen betragen {HK} cm, {HL} cm und {HM} cm, die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³, die Klappenflächen {aK} cm², {aL} cm² und {aM} cm². Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> der Kräfte, die die Flüssigkeiten auf die Klappen ausüben? (Die Klappen sind klein; der Druck gilt als über jede Klappe konstant.)"),
         figure: (v, f) => {
-          const s = f.svg(380, 215), base = 150, px = 2.2, H = 92;
+          const s = f.svg(380, 232), base = 150, px = 2.2, H = 92;
           [["K", 70, v.HK, v.zK, v.dK, v.aK], ["L", 190, v.HL, v.zL, v.dL, v.aL], ["M", 310, v.HM, v.zM, v.dM, v.aM]].forEach(([n, cx, h, z, d, a]) => {
             s.add(f.vessel(cx - 28, base - H, 56, H, h * px, ["liq", "liq2", "liq3"][Math.round(d * 5) % 3]), f.rect(cx - 31, base - z * px - 7, 6, 14, "opaque"), f.dimV(cx + 36, base - z * px, base, f.n(z), false), f.dimV(cx - 38, base - h * px, base, f.n(h), true),
               f.text(cx, base + 14, n, { cls: "b" }), f.text(cx, base + 28, f.n(d) + " g/cm³", { size: 10, cls: "mut", halo: true }), f.text(cx, base + 40, "a = " + f.n(a) + " cm²", { size: 10, cls: "mut", halo: true }));
           });
-          s.add(f.text(190, 205, f.t({ tr: "sol: sıvı yüksekliği H (cm); sağ: kapağın tabandan yüksekliği z (cm)", en: "left: liquid height H (cm); right: height of the flap above the bottom z (cm)", de: "links: Füllhöhe H (cm); rechts: Höhe der Klappe über dem Boden z (cm)" }), { size: 10, cls: "mut", halo: true }));
+          s.add(f.text(190, 206, f.t({ tr: "sol: sıvı yüksekliği H (cm);", en: "left: liquid height H (cm);", de: "links: Füllhöhe H (cm);" }), { size: 10, cls: "mut", halo: true }),
+            f.text(190, 221, f.t({ tr: "sağ: kapağın tabandan yüksekliği z (cm)", en: "right: height of the flap above the bottom z (cm)", de: "rechts: Höhe der Klappe über dem Boden z (cm)" }), { size: 10, cls: "mut", halo: true }));
           return s;
         },
         steps: T(
