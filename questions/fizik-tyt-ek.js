@@ -667,7 +667,7 @@
 
   // Manometre şekli: sol kol gaz haznesine bağlı; mod: "acik" (açık uçlu), "kapali" (kapalı uç vakum), "egik" (sağ kol eğik)
   function manoSekli(f, o) {
-    const s = f.svg(340, 252), x1 = 170, x2 = 250, yb = 180, px = o.px, h = o.h, cls = o.cls || "liq3-stroke", up = o.up;
+    const s = f.svg(o.mod === "egik" ? 400 : 340, 252), x1 = 170, x2 = 250, yb = 180, px = o.px, h = o.h, cls = o.cls || "liq3-stroke", up = o.up;
     s.add(f.rect(30, 44, 84, 76, "obj"), f.text(72, 70, o.gaz, { size: 11, halo: true }), f.text(72, 94, "P = ?", { cls: "b", halo: true }), f.line(114, 56, x1, 56, "ln"));
     if (o.mod === "egik") {
       const r = Math.PI / 6, hr = 70, hl = up ? hr - h * 0.5 * px : hr + h * 0.5 * px, xs = x2 - 40, Lr = hr / Math.sin(r), xe = xs + Lr * Math.cos(r);

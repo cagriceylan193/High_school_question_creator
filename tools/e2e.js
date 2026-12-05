@@ -1010,10 +1010,13 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       const emptyOk = await sp.evaluate(() => document.getElementById("exam").hidden && !!document.getElementById("noMatchNote") && !document.getElementById("noMatchNote").hidden);
       if (!emptyOk) fail("boş seçim: mesaj yerine boş sınav açıldı");
       // Açık uçlu cevap: birimli ve binlik ayırıcılı yazım doğru sayılmalı
+      // Kalıp havuzu değişince kodun seçtiği ilk soru açık uçlu olabilir; düz çoktan seçmeli (mc) çıkan ilk kodu kullan
       await sp.goto(BASE + "sorular.html?ad=Ali&kod=BIRIM&n=1&sinif=9&konu=hareket");
+      const birimKod = await sp.evaluate(() => { for (let i = 0; i < 50; i++) { const c = i ? "BIRIM" + i : "BIRIM"; const q = QB.buildExam({ student: "Ali", code: c, count: 1, topics: ["hareket"], group: "9" })[0]; if (q && q.choices && QB.kindOf(q.tpl) === "mc") return c; } return "BIRIM"; });
+      await sp.goto(BASE + "sorular.html?ad=Ali&kod=" + birimKod + "&n=1&sinif=9&konu=hareket&surum=2");
       await sp.waitForSelector("#exam:not([hidden])");
-      const typed = await sp.evaluate(() => {
-        const inst = QB.buildExam({ student: "Ali", code: "BIRIM", count: 1, topics: ["hareket"], group: "9" })[0];
+      const typed = await sp.evaluate((birimKod) => {
+        const inst = QB.buildExam({ student: "Ali", code: birimKod, count: 1, topics: ["hareket"], group: "9" })[0];
         const c = inst.choices.findIndex((x) => x.correct);
         const r = document.querySelector(`#q0c${c}`);
         r.checked = true; r.dispatchEvent(new Event("change"));
@@ -1022,7 +1025,7 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
         return ["80 km/sa", QB.formatNum(80, 0, "tr") + " km/h", "80"].map((s) => QB.isCorrect(open("km/sa", 80), s))
           .concat(["6.300 J", "6,3 kJ"].map((s) => QB.isCorrect(open("J", 6300), s)))
           .concat(!QB.isCorrect(open("J", 6300), "6300 N"));
-      });
+      }, birimKod);
       if (typed.some((x) => !x)) fail(`açık uçlu cevap okuma (birim/binlik): ${JSON.stringify(typed)}`);
       await checkExam(sp);
       if (!/1 \/ 1/.test(await sp.textContent("#score"))) fail("az kalıp: doğru cevapla 1/1 alınamadı");
