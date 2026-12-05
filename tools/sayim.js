@@ -45,7 +45,9 @@ function run(QB) {
       // Tekrardan önce aynı konunun (seçilen biçimdeki) diğer zorluktaki kalıpları kullanılmış olmalı
       if (opt.levels && opt.levels.length && !opt.ids) {
         const all = QB.poolFor(opt.group).filter((t) => (!opt.topics || !opt.topics.length || opt.topics.includes(QB.topicOf(t))) && (!opt.formats || !opt.formats.length || opt.formats.includes(QB.formatOf(t))));
-        const miss = all.filter((t) => !ids.has(t.id));
+        // v2: aynı aileden bir kalıp zaten kullanıldıysa o ailenin diğer kalıpları girmez (engine.js → aile kuralı)
+        const usedAile = new Set(items.map((i) => i.tpl.aile).filter(Boolean));
+        const miss = all.filter((t) => !ids.has(t.id) && !(info.ver !== 1 && t.aile && usedAile.has(t.aile)));
         if (miss.length) errors.push(`${label}: tekrar var ama aynı konudan kullanılmamış kalıp kaldı (${miss[0].id})`);
       }
       // Aynı kalıbın kopyaları arka arkaya gelmemeli (aynı zorlukta başka kalıp varken)

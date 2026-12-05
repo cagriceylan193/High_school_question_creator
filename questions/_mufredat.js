@@ -570,4 +570,11 @@ QB.curriculum({
   "fiz11-newton-uc-blok-temas-kuvveti": 11,            // FİZ.11.1.5
   "fiz11-newton-egik-duzlem-kayan-blok-degisim": 11,   // FİZ.11.1.7
   "fiz11-atis-egik-duvar-carpma-yuksekligi": 11,       // FİZ.11.1.3
+  // --- Soru aileleri 1 (questions/fizik-elektrostatik-aile1.js): elektriklenme Maarif programında yok (TYT) ---
+  "fiz10-kure-dokunma-yuk-paylasimi": 0,
+  "fiz10-kure-dokunma-ters-baslangic-yuk": 0,
+  "fiz10-kure-dokunma-uc-kure-ardisik": 0,
+  "fiz10-elektroskop-cubuk-yaklastirma-yargi": 0,
+  "fiz10-elektroskop-etki-baslangic-yuk-yargi": 0,
+  "fiz10-elektroskop-iki-adim-yargi": 0,
 });
