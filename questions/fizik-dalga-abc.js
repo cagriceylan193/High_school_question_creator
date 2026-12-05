@@ -415,7 +415,7 @@
       s.add(f.box(52, 178, 16, 18, ""), f.text(86, 187, "F = " + f.$("F") + " N", { cls: "mut", a: "start", halo: true }), f.text(40, 88, "K", { cls: "b", halo: true }), f.text(40, 154, "L", { cls: "b", halo: true }), f.text(86, 88, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", a: "start", halo: true }), f.text(86, 14, f.t({ tr: "tavan", en: "ceiling", de: "Decke" }), { cls: "mut", a: "start" }));
     } else if (lay === "gitar") {
       const y = 62, xa = 56, xj = 150, xb = 262;
-      s.add(f.rect(xa - 46, y - 26, 46, 52, "obj"), f.text(xa - 23, y, f.t({ tr: "eşik", en: "nut", de: "Sattel" }), { size: 10 }), f.rect(xb, y - 26, 52, 52, "obj"), f.text(xb + 26, y, f.t({ tr: "burgu", en: "peg", de: "Wirbel" }), { size: 10 }), rope(xa, xj, xb, y));
+      s.add(f.rect(xa - 46, y - 26, 46, 52, "obj"), f.text(xa - 28, y, f.t({ tr: "eşik", en: "nut", de: "Sattel" }), { size: 9 }), f.rect(xb, y - 26, 52, 52, "obj"), f.text(xb + 26, y, f.t({ tr: "burgu", en: "peg", de: "Wirbel" }), { size: 10 }), rope(xa, xj, xb, y));
       KL(xa, xj, xb, y + 38);
       s.add(f.text(xj, y + 18, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", halo: true }), f.text(170, 128, f.t({ tr: "tel: F = ", en: "string: F = ", de: "Saite: F = " }) + f.$("F") + " N", { cls: "mut", halo: true }));
     } else {

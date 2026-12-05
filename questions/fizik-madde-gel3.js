@@ -143,11 +143,22 @@
         ...o, xmax, ymax, xticks: xt, yticks: [v.mx, v.my], fx: (x) => f.n(x), fy: (y) => f.n(y),
         xLabel: "V (cm³)", yLabel: "m (g)", pts: [[0, 0], [tX, v.dX * tX]],
       }));
+      const gx = [X(v.Vx), X(v.Vy)], gy = [Y(v.mx), Y(v.my)];   // kılavuz çizgilerine çarpmayan ilk konum seçilir
+      const segs = [[[X(0), Y(0)], [X(tX), Y(v.dX * tX)]], [[X(0), Y(0)], [X(tY), Y(v.dY * tY)]]];
+      const dseg = (p, [a, b]) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+      const place = (px, py, ch) => {
+        const C = [];
+        for (const r of [11, 15, 19]) for (let k = 0; k < 16; k++) { const th = (-30 + k * 22.5) * Math.PI / 180; C.push([r * Math.cos(th), -r * Math.sin(th), Math.cos(th) >= -0.2 ? "start" : "end"]); }
+        const ok = ([dx, dy, a]) => { const cx = px + dx + (a === "start" ? 4 : -4), cy = py + dy - 4; return cx > 12 && cx < 322 && cy > 8 && gx.every((g) => Math.abs(cx - g) > 9) && gy.every((g) => Math.abs(cy - g) > 9) && segs.every((sg) => dseg([cx, cy], sg) > 10); };
+        const [dx, dy, a] = C.find(ok) || C[0];
+        return f.text(px + dx, py + dy, ch, { a });
+      };
+
       s.add(
         f.polyline([[X(0), Y(0)], [X(tY), Y(v.dY * tY)]], "plot"),
         f.dot(X(v.Vx), Y(v.mx)), f.dot(X(v.Vy), Y(v.my)),
-        f.text(X(tX) + 10, Y(v.dX * tX) - 2, "X", { a: "start" }),
-        f.text(X(tY) + 8, Y(v.dY * tY) - 8, "Y", { a: "start" }),
+        f.dimHalo ? place(X(tX), Y(v.dX * tX), "X") : f.text(X(tX) + 10, Y(v.dX * tX) - 2, "X", { a: "start" }),
+        f.dimHalo ? place(X(tY), Y(v.dY * tY), "Y") : f.text(X(tY) + 8, Y(v.dY * tY) - 8, "Y", { a: "start" }),
       );
       return s;
     },
@@ -180,14 +191,14 @@
     figure: (v, f) => {
       const s = f.svg(320, 250);
       const C = Math.ceil((v.V2 + 10) / 50) * 50;
-      const x = 80, y = 22, w = 56, h = 180, k = h / C, base = y + h;
+      const x = 80, y = 22, w = f.dimHalo ? 68 : 56, h = 180, k = h / C, base = y + h;
       const lo = f.t({ tr: v.b === 1 ? "su" : "gliserin", en: v.b === 1 ? "water" : "glycerine", de: v.b === 1 ? "Wasser" : "Glycerin" });
       s.add(f.rect(x, base - v.V1 * k, w, v.V1 * k, "liq"), f.rect(x, base - v.V2 * k, w, v.Vo * k, "liq2"));
       for (let q = 10; q <= C; q += 10) s.add(f.line(x, base - q * k, x + (q % 50 ? 8 : 14), base - q * k, "thin"));
       for (let q = 50; q <= C; q += 50) s.add(f.text(x - 6, base - q * k, f.n(q), { cls: "mut", a: "end", size: 11 }));
       s.add(
         f.polyline([[x, y - 6], [x, base], [x + w, base], [x + w, y - 6]], "ln"),
-        f.text(x + w / 2, base - (v.V1 * k) / 2, lo, { size: 12 }),
+        f.text(x + w / 2 + (f.dimHalo && lo.length > 7 ? 4 : 0), base - (v.V1 * k) / 2, lo, { size: f.dimHalo && lo.length > 7 ? 10 : 12 }),
         f.text(x + w / 2, base - v.V1 * k - (v.Vo * k) / 2, "Y", { size: 12 }),
         f.line(x + w, base - v.V1 * k, x + w + 22, base - v.V1 * k, "thin"),
         f.text(x + w + 26, base - v.V1 * k, f.$("V1") + " cm³", { a: "start", cls: "mut" }),

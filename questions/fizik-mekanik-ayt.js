@@ -132,7 +132,7 @@
       const pts = [];
       for (let i = 0; i <= 60; i++) { const t = (v.t * i) / 60, x = v.v0 * v.cs * t, y = v.v0 * v.sn * t - 5 * t * t; pts.push([x0 + x * k, yg - y * ky]); }
       s.add(f.ground(10, xw, yg), f.line(xw, yg, xw, 14, "ln thick"), f.polyline(pts, "dash"));
-      s.add(f.arrow(x0, yg, x0 + 42 * v.cs, yg - 42 * v.sn, "acc", 8), f.text(f.dimHalo ? x0 + 50 : x0 + 40, f.dimHalo ? yg - 8 : yg - 12, v.th + "°", { cls: "mut", a: "start" }));
+      s.add(f.arrow(x0, yg, x0 + 42 * v.cs, yg - 42 * v.sn, "acc", 8), f.text(f.dimHalo ? x0 - 5 : x0 + 40, f.dimHalo ? yg - 8 : yg - 12, v.th + "°", { cls: "mut", a: f.dimHalo ? "end" : "start" }));
       s.add(f.dimHalo ? f.text(x0 - 6, yg - 64, f.n(v.v0) + " m/s", { cls: "mut", a: "start" }) : f.text(x0 + 46 * v.cs, yg - 52 * v.sn - 6, f.n(v.v0) + " m/s", { cls: "mut", a: "start" }));
       s.add(f.dimH(x0, xw, yg + 12, f.n(v.d) + " m", true), f.text(xw + 8, yg - v.h * ky, "?", { cls: "b", a: "start" }));
       return s;

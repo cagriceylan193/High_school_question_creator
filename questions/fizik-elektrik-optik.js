@@ -1151,7 +1151,7 @@
           const rt = (v.th * Math.PI) / 180;
           s.add(f.line(cx - 110 * Math.cos(rt), cy + 110 * Math.sin(rt), cx + 110 * Math.cos(rt), cy - 110 * Math.sin(rt), "ghost"));
           s.add(f.arrow(cx - r * Math.sin(ri), cy - r * Math.cos(ri), cx, cy, "acc"), f.arrow(cx, cy, cx + r * Math.sin(ri), cy - r * Math.cos(ri), "ln"));
-          s.add(f.text(cx - 18, cy - 60, f.$("i") + "°", { cls: "mut" }), f.text(cx + 112, cy - 16, f.$("th") + "°", { a: "start", cls: "mut" }));
+          s.add(f.dimHalo ? f.text(cx - 62 * Math.sin(ri) - 14 * Math.cos(ri) + 4, cy - 62 * Math.cos(ri) + 14 * Math.sin(ri) + 4, f.$("i") + "°", { cls: "mut", a: "end" }) : f.text(cx - 18, cy - 60, f.$("i") + "°", { cls: "mut" }), f.text(cx + 112, cy - 16, f.$("th") + "°", { a: "start", cls: "mut" }));
           return s;
         },
         steps: {
