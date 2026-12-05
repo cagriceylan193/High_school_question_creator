@@ -90,6 +90,117 @@
       );
       return s;
     },
+    // Kurgular: bileşke alan (ana), sıfır nokta dışarıda (zıt akımlar), dik üçgen köşesi, ters soru (akım), sıfır nokta arada (aynı yönlü akımlar).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: zıt akımlı iki telin dışında alanın sıfır olduğu nokta
+        vars: { d: { values: [12, 15, 20, 24, 30] }, I2: { values: [2, 3, 4, 5] }, w: { values: [1, 2, 3, 4] }, I1: "I2 * (1 + w)", x: "d / w" },
+        where: [exact("x", 0), "x >= 3", ...distinct(["x", "d / (w + 2)", "d / (w + 1)", "d + x", "d * w"], 0)],
+        answer: "x", decimals: 0, unit: "cm",
+        distractors: ["d / (w + 2)", "d / (w + 1)", "d + x", "d * w"],
+        text: T(
+          "Kâğıt düzlemine dik, çok uzun ve birbirine paralel K ve L tellerinden zıt yönlerde sırasıyla {I1} A ve {I2} A akımlar geçiyor (⊙: kâğıttan dışarı, ⊗: kâğıttan içeri). Teller arası uzaklık {d} cm'dir. Tellerden geçen doğru üzerinde, L telinin K'ye zıt tarafındaki bir P noktasında bileşke manyetik alan sıfırdır. P noktası L telinden kaç cm uzaktadır?",
+          "Very long parallel wires K and L, perpendicular to the page, carry currents of {I1} A and {I2} A in opposite directions (⊙: out of the page, ⊗: into the page). The wires are {d} cm apart. On the line through the wires, at a point P on the far side of L from K, the resultant magnetic field is zero. How far is P from wire L, in cm?",
+          "Zwei sehr lange, parallele Drähte K und L stehen senkrecht zur Papierebene und führen entgegengesetzte Ströme von {I1} A und {I2} A (⊙: aus dem Papier heraus, ⊗: in das Papier hinein). Der Abstand der Drähte beträgt {d} cm. Auf der Verbindungsgeraden, auf der von K abgewandten Seite von L, ist die resultierende magnetische Flussdichte im Punkt P null. Wie weit ist P vom Draht L entfernt, in cm?"),
+        figure: (v, f) => {
+          const s = f.svg(340, 140);
+          const span = v.d + v.x, sc = 240 / span, xK = 40, xL = xK + v.d * sc, xP = xL + v.x * sc, y = 54;
+          s.add(
+            f.dashed(xK - 20, y, xP + 20, y), f.dikTel(xK, y, true), f.dikTel(xL, y, false),
+            f.text(xK, y - 22, "K: " + f.$("I1") + " A", { cls: "b" }), f.text(xL, y - 22, "L: " + f.$("I2") + " A", { cls: "b" }),
+            f.dot(xP, y, 4), f.text(xP, y + 16, "P", { cls: "b" }),
+            f.dimH(xK, xL, y + 58, f.$("d") + " cm", true), f.dimH(xL, xP, y + 28, "x = ?", true),
+          );
+          return s;
+        },
+        steps: {
+          tr: ["Zıt akımlarda alanlar yalnız tellerin dışında zıt yönlüdür; alan sıfırsa nokta küçük akımlı L telinin dış yanındadır (L'den x, K'den d + x uzaklıkta).", "B<sub>K</sub> = B<sub>L</sub> → I<sub>1</sub> / (d + x) = I<sub>2</sub> / x → {I1} · x = {I2} · ({d} + x).", "x = {I2} · {d} / ({I1} − {I2}) = {x} cm. (Sık hata: telleri arasında aramak; orada alanlar toplanır.)"],
+          en: ["With opposite currents the fields oppose only outside the wires; the zero lies just beyond the wire with the smaller current, L (x from L, d + x from K).", "B<sub>K</sub> = B<sub>L</sub> → I<sub>1</sub> / (d + x) = I<sub>2</sub> / x → {I1} · x = {I2} · ({d} + x).", "x = {I2} · {d} / ({I1} − {I2}) = {x} cm. (Common mistake: looking between the wires, where the fields add.)"],
+          de: ["Bei entgegengesetzten Strömen sind die Felder nur außerhalb der Drähte entgegengesetzt; die Nullstelle liegt hinter dem Draht mit dem kleineren Strom, L (x von L, d + x von K).", "B<sub>K</sub> = B<sub>L</sub> → I<sub>1</sub> / (d + x) = I<sub>2</sub> / x → {I1} · x = {I2} · ({d} + x).", "x = {I2} · {d} / ({I1} − {I2}) = {x} cm. (Häufiger Fehler: zwischen den Drähten suchen, dort addieren sich die Felder.)"],
+        },
+      },
+      { // 3: P'de dik açılı üçgen: bileşke alan Pisagor'la
+        vars: { k: { values: [1, 2, 3] }, t: { values: [1, 2, 3, 4, 5, 6] }, m1: "pick(t, 3, 4, 6, 8, 5, 12)", m2: "pick(t, 4, 3, 8, 6, 12, 5)", r1: "3 * k", r2: "4 * k", d: "5 * k", I1: "r1 * m1", I2: "r2 * m2", B1: "20 * m1", B2: "20 * m2", Bn: "20 * sqrt(m1 * m1 + m2 * m2)" },
+        where: ["I1 <= 40", "I2 <= 40", ...distinct(["Bn", "B1 + B2", "abs(B1 - B2)", "B1", "B2"], 0)],
+        answer: "Bn", decimals: 0, unit: "μT",
+        distractors: ["B1 + B2", "abs(B1 - B2)", "B1", "B2"],
+        text: T(
+          "Kâğıt düzlemine dik, çok uzun ve birbirine paralel K ve L tellerinden {I1} A ve {I2} A akımlar geçiyor. P noktası K'den {r1} cm, L'den {r2} cm uzaktadır ve teller arası uzaklık {d} cm'dir (şekil). P noktasındaki bileşke manyetik alanın büyüklüğü kaç μT'dır? (Düz telin alanı B = 2·10<sup>−7</sup>·I / d)",
+          "Very long parallel wires K and L, perpendicular to the page, carry currents of {I1} A and {I2} A. Point P is {r1} cm from K and {r2} cm from L, and the wires are {d} cm apart (figure). What is the magnitude of the resultant magnetic field at P, in μT? (Field of a straight wire B = 2·10<sup>−7</sup>·I / d)",
+          "Zwei sehr lange, parallele Drähte K und L stehen senkrecht zur Papierebene und führen Ströme von {I1} A und {I2} A. Der Punkt P ist {r1} cm von K und {r2} cm von L entfernt, der Drahtabstand beträgt {d} cm (Abbildung). Wie groß ist die resultierende magnetische Flussdichte in P in μT? (Feld eines geraden Drahtes B = 2·10<sup>−7</sup>·I / d)"),
+        figure: (v, f) => {
+          const s = f.svg(340, 150);
+          const sc = 100 / v.r2, xP = 90, yP = 125, xK = xP + v.r1 * sc, yL = yP - v.r2 * sc;
+          s.add(
+            f.line(xP, yP, xK, yP, "thin"), f.line(xP, yP, xP, yL, "thin"), f.dashed(xK, yP, xP, yL),
+            f.rect(xP, yP - 10, 10, 10, "ghost"),
+            f.dikTel(xK, yP, true), f.dikTel(xP, yL, false),
+            f.dot(xP, yP, 4), f.text(xP - 14, yP + 4, "P", { cls: "b" }),
+            f.text(xK + 22, yP - 4, "K: " + f.$("I1") + " A", { cls: "b", a: "start" }), f.text(xP + 22, yL, "L: " + f.$("I2") + " A", { cls: "b", a: "start" }),
+            f.text((xP + xK) / 2, yP + 16, f.$("r1") + " cm", { cls: "mut" }), f.text(xP - 8, (yP + yL) / 2, f.$("r2") + " cm", { cls: "mut", a: "end" }),
+            f.text((xP + xK) / 2 + 28, (yP + yL) / 2 - 4, f.$("d") + " cm", { cls: "mut", halo: true }),
+          );
+          return s;
+        },
+        steps: {
+          tr: ["P'nin K'ye uzaklığı {r1} cm, L'ye {r2} cm; teller arası {d} cm. {r1}² + {r2}² = {=r1*r1+r2*r2} = {d}² olduğundan KP ⟂ LP.", "Düz telin alanı yarıçapa diktir; bu yüzden B<sub>K</sub> ⟂ B<sub>L</sub>. B<sub>K</sub> = 2·10<sup>−7</sup> · {I1} / {=r1/100} = {B1} μT, B<sub>L</sub> = 2·10<sup>−7</sup> · {I2} / {=r2/100} = {B2} μT.", "B = √({B1}² + {B2}²) = {Bn} μT. (Sık hata: dik alanları cebirsel toplamak: {=B1+B2} μT.)"],
+          en: ["P is {r1} cm from K and {r2} cm from L; the wires are {d} cm apart. {r1}² + {r2}² = {=r1*r1+r2*r2} = {d}², so KP ⟂ LP.", "A straight wire's field is perpendicular to the radius, so B<sub>K</sub> ⟂ B<sub>L</sub>. B<sub>K</sub> = 2·10<sup>−7</sup> · {I1} / {=r1/100} = {B1} μT, B<sub>L</sub> = 2·10<sup>−7</sup> · {I2} / {=r2/100} = {B2} μT.", "B = √({B1}² + {B2}²) = {Bn} μT. (Common mistake: adding perpendicular fields algebraically: {=B1+B2} μT.)"],
+          de: ["P ist {r1} cm von K und {r2} cm von L entfernt; der Drahtabstand ist {d} cm. {r1}² + {r2}² = {=r1*r1+r2*r2} = {d}², also KP ⟂ LP.", "Das Feld eines geraden Drahtes steht senkrecht zum Radius, also B<sub>K</sub> ⟂ B<sub>L</sub>. B<sub>K</sub> = 2·10<sup>−7</sup> · {I1} / {=r1/100} = {B1} μT, B<sub>L</sub> = 2·10<sup>−7</sup> · {I2} / {=r2/100} = {B2} μT.", "B = √({B1}² + {B2}²) = {Bn} μT. (Häufiger Fehler: senkrechte Felder algebraisch addieren: {=B1+B2} μT.)"],
+        },
+      },
+      { // 4: ters soru: L telinin akımı (zıt akımlar, P arada → alanlar toplanır)
+        vars: { d: { values: [10, 12, 15, 20, 30] }, I1: { values: [2, 3, 4, 5, 6, 8, 10] }, I2: { values: [2, 3, 4, 5, 6, 8, 10] }, x: { values: [2, 4, 5, 6, 8, 10] }, B1: "20 * I1 / x", B2: "20 * I2 / (d - x)", Bn: "B1 + B2" },
+        where: ["x < d", exact("Bn", 1), "Bn >= 1", ...distinct(["I2", "Bn * (d - x) / 20", "(Bn + B1) * (d - x) / 20", "(Bn - B1) * x / 20", "(Bn - B1) * d / 20"], 0)],
+        answer: "I2", decimals: 0, unit: "A",
+        distractors: ["Bn * (d - x) / 20", "(Bn + B1) * (d - x) / 20", "(Bn - B1) * x / 20", "(Bn - B1) * d / 20"],
+        text: T(
+          "Kâğıt düzlemine dik, çok uzun ve birbirine paralel K ve L tellerinden zıt yönlerde akımlar geçiyor; K telinden {I1} A akım geçmektedir (⊙: kâğıttan dışarı, ⊗: kâğıttan içeri). Teller arası uzaklık {d} cm'dir. Teller arasında, K telinden {x} cm uzaktaki P noktasında bileşke manyetik alan {Bn} μT olduğuna göre L telinden geçen akım kaç A'dir? (Düz telin alanı B = 2·10<sup>−7</sup>·I / d)",
+          "Very long parallel wires K and L, perpendicular to the page, carry currents in opposite directions; wire K carries {I1} A (⊙: out of the page, ⊗: into the page). The wires are {d} cm apart. At point P between the wires, {x} cm from K, the resultant magnetic field is {Bn} μT. What current flows in wire L, in A? (Field of a straight wire B = 2·10<sup>−7</sup>·I / d)",
+          "Zwei sehr lange, parallele Drähte K und L stehen senkrecht zur Papierebene und führen entgegengesetzte Ströme; durch K fließen {I1} A (⊙: aus dem Papier heraus, ⊗: in das Papier hinein). Der Drahtabstand beträgt {d} cm. Im Punkt P zwischen den Drähten, {x} cm von K entfernt, beträgt die resultierende Flussdichte {Bn} μT. Welcher Strom fließt durch L, in A? (Feld eines geraden Drahtes B = 2·10<sup>−7</sup>·I / d)"),
+        figure: (v, f) => {
+          const s = f.svg(340, 140);
+          const sc = 240 / v.d, xK = 40, xL = xK + v.d * sc, xP = xK + v.x * sc, y = 54;
+          s.add(
+            f.dashed(xK - 20, y, xL + 20, y), f.dikTel(xK, y, true), f.dikTel(xL, y, false),
+            f.text(xK, y - 22, "K: " + f.$("I1") + " A", { cls: "b" }), f.text(xL, y - 22, "L: ?", { cls: "b" }),
+            f.dot(xP, y, 4), f.text(xP, y + 16, "P", { cls: "b" }), f.text(xP, y - 42, "B = " + f.$("Bn") + " μT", { cls: "mut" }),
+            f.dimH(xK, xL, y + 58, f.$("d") + " cm", true), f.dimH(xK, xP, y + 28, f.$("x") + " cm", true),
+          );
+          return s;
+        },
+        steps: {
+          tr: ["Akımlar zıt yönlü ve P teller arasında: sağ el kuralına göre iki alan P'de aynı yönlüdür, B = B<sub>K</sub> + B<sub>L</sub>.", "B<sub>K</sub> = 2·10<sup>−7</sup> · {I1} / {=x/100} = {B1:2} μT → B<sub>L</sub> = {Bn} − {B1:2} = {B2:2} μT; L'ye uzaklık {=d-x} cm.", "I<sub>2</sub> = B<sub>L</sub> · r / (2·10<sup>−7</sup>) = {B2:2} · {=(d-x)/100} / 0,2 = {I2} A. (Sık hata: bileşkeyi tek tele ait saymak ya da K'nin uzaklığını kullanmak.)"],
+          en: ["The currents are opposite and P lies between the wires: by the right-hand rule the two fields at P point the same way, B = B<sub>K</sub> + B<sub>L</sub>.", "B<sub>K</sub> = 2·10<sup>−7</sup> · {I1} / {=x/100} = {B1:2} μT → B<sub>L</sub> = {Bn} − {B1:2} = {B2:2} μT; distance from L: {=d-x} cm.", "I<sub>2</sub> = B<sub>L</sub> · r / (2·10<sup>−7</sup>) = {B2:2} · {=(d-x)/100} / 0.2 = {I2} A. (Common mistake: attributing the whole field to one wire or using K's distance.)"],
+          de: ["Die Ströme sind entgegengesetzt und P liegt zwischen den Drähten: Nach der Rechte-Hand-Regel zeigen beide Felder in P in dieselbe Richtung, B = B<sub>K</sub> + B<sub>L</sub>.", "B<sub>K</sub> = 2·10<sup>−7</sup> · {I1} / {=x/100} = {B1:2} μT → B<sub>L</sub> = {Bn} − {B1:2} = {B2:2} μT; Abstand von L: {=d-x} cm.", "I<sub>2</sub> = B<sub>L</sub> · r / (2·10<sup>−7</sup>) = {B2:2} · {=(d-x)/100} / 0,2 = {I2} A. (Häufiger Fehler: das ganze Feld einem Draht zuschreiben oder den Abstand von K nehmen.)"],
+        },
+      },
+      { // 5: aynı yönlü akımlar, teller arasında alanın sıfır olduğu nokta
+        vars: { d: { values: [10, 12, 15, 20, 24, 30] }, I2: { values: [2, 3, 4, 5] }, w: { values: [2, 3, 4, 5] }, I1: "I2 * w", x: "d * I1 / (I1 + I2)" },
+        where: [exact("x", 0), "x >= 2", ...distinct(["x", "d / 2", "d - x", "d * I1 / (I1 - I2)", "d * I2 / I1"], 0)],
+        answer: "x", decimals: 0, unit: "cm",
+        distractors: ["d / 2", "d - x", "d * I1 / (I1 - I2)", "d * I2 / I1"],
+        text: T(
+          "Kâğıt düzlemine dik, çok uzun ve birbirine paralel K ve L tellerinden aynı yönde sırasıyla {I1} A ve {I2} A akımlar geçiyor (⊙: kâğıttan dışarı). Teller arası uzaklık {d} cm'dir. Teller arasında, tellerden geçen doğru üzerindeki bir P noktasında bileşke manyetik alan sıfırdır. P noktası K telinden kaç cm uzaktadır?",
+          "Very long parallel wires K and L, perpendicular to the page, carry currents of {I1} A and {I2} A in the same direction (⊙: out of the page). The wires are {d} cm apart. At a point P between the wires on the line through them, the resultant magnetic field is zero. How far is P from wire K, in cm?",
+          "Zwei sehr lange, parallele Drähte K und L stehen senkrecht zur Papierebene und führen gleichgerichtete Ströme von {I1} A und {I2} A (⊙: aus dem Papier heraus). Der Drahtabstand beträgt {d} cm. Im Punkt P zwischen den Drähten auf der Verbindungsgeraden ist die resultierende Flussdichte null. Wie weit ist P vom Draht K entfernt, in cm?"),
+        figure: (v, f) => {
+          const s = f.svg(340, 140);
+          const sc = 240 / v.d, xK = 40, xL = xK + v.d * sc, xP = xK + v.x * sc, y = 54;
+          s.add(
+            f.dashed(xK - 20, y, xL + 20, y), f.dikTel(xK, y, true), f.dikTel(xL, y, true),
+            f.text(xK, y - 22, "K: " + f.$("I1") + " A", { cls: "b" }), f.text(xL, y - 22, "L: " + f.$("I2") + " A", { cls: "b" }),
+            f.dot(xP, y, 4), f.text(xP, y + 16, "P", { cls: "b" }), f.text(xP, y - 14, "B = 0", { cls: "mut", halo: true }),
+            f.dimH(xK, xL, y + 58, f.$("d") + " cm", true), f.dimH(xK, xP, y + 28, "x = ?", true),
+          );
+          return s;
+        },
+        steps: {
+          tr: ["Aynı yönlü akımlarda alanlar yalnız teller arasında zıt yönlüdür; alan sıfırsa nokta aradadır ve küçük akımlı L telinin daha yakınındadır (K'den x, L'den d − x).", "B<sub>K</sub> = B<sub>L</sub> → I<sub>1</sub> / x = I<sub>2</sub> / (d − x) → {I1} · ({d} − x) = {I2} · x.", "x = {I1} · {d} / ({I1} + {I2}) = {x} cm. (Sık hata: noktayı büyük akımlı tele yakın seçmek.)"],
+          en: ["With currents in the same direction the fields oppose only between the wires; the zero lies between them, closer to the wire with the smaller current L (x from K, d − x from L).", "B<sub>K</sub> = B<sub>L</sub> → I<sub>1</sub> / x = I<sub>2</sub> / (d − x) → {I1} · ({d} − x) = {I2} · x.", "x = {I1} · {d} / ({I1} + {I2}) = {x} cm. (Common mistake: placing the point closer to the larger current.)"],
+          de: ["Bei gleichgerichteten Strömen sind die Felder nur zwischen den Drähten entgegengesetzt; die Nullstelle liegt dazwischen, näher am Draht mit dem kleineren Strom L (x von K, d − x von L).", "B<sub>K</sub> = B<sub>L</sub> → I<sub>1</sub> / x = I<sub>2</sub> / (d − x) → {I1} · ({d} − x) = {I2} · x.", "x = {I1} · {d} / ({I1} + {I2}) = {x} cm. (Häufiger Fehler: den Punkt näher am größeren Strom wählen.)"],
+        },
+      },
+    ],
   });
 
   // ---------- 3) Faraday–Lenz yargıları (yanılgılı, zor) ----------

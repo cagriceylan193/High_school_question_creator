@@ -2417,6 +2417,28 @@ const SOLVERS = {
     // teller z ekseni boyunca, K x = 0'da (+z akım), L x = d'de (aynı yönse +z); dB = (μ0 I / 2πr)·(ẑ × r̂)
     const field = (xw, I, xp) => { const r = (xp - xw) / 100; return [0, (2e-7 * I) / r, 0]; };   // ẑ × x̂ = ŷ, işaret r ile gelir
     const xp = s.q ? s.d + s.x : s.x;
+    const k = s.kurgu || 1;
+    // z ekseni boyunca akım işaretli: +z = ⊙ ; konumdaki bileşke y bileşeni (μT)
+    const net = (x, I1, I2, d) => { const a = field(0, I1, x)[1], b = field(d, I2, x)[1]; return (a + b) * 1e6; };
+    if (k === 2 || k === 5) {
+      // alanın sıfır olduğu noktayı işaret değişimiyle (ikiye bölme) bul: k=2 zıt akımlar, L'nin ötesi; k=5 aynı yönlü, teller arası
+      const I2 = k === 2 ? -s.I2 : s.I2;
+      let lo = k === 2 ? s.d + 1e-9 : 1e-9, hi = k === 2 ? s.d + 1000 : s.d - 1e-9;
+      const flo = Math.sign(net(lo, s.I1, I2, s.d));
+      for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (Math.sign(net(mid, s.I1, I2, s.d)) === flo) lo = mid; else hi = mid; }
+      return k === 2 ? lo - s.d : lo;
+    }
+    if (k === 3) {
+      // P başlangıçta; K (r1, 0), L (0, r2); B = (μ0 I / 2π r)·(ẑ × r̂), r̂ telden P'ye
+      const vec = (wx, wy, I) => { const rx = -wx / 100, ry = -wy / 100, r = Math.hypot(rx, ry), m = (2e-7 * I) / r; return [-m * ry / r, m * rx / r]; };
+      const a = vec(s.r1, 0, s.I1), b = vec(0, s.r2, -s.I2);
+      return Math.hypot(a[0] + b[0], a[1] + b[1]) * 1e6;
+    }
+    if (k === 4) {
+      // K ⊙ (+z), L ⊗ (−z); P teller arasında, K'den x. Bileşke Bn verilir; I2 doğrusal denklemden
+      const bK = field(0, s.I1, s.x)[1] * 1e6, bLperA = field(s.d, -1, s.x)[1] * 1e6;
+      return (s.Bn - bK) / bLperA;
+    }
     const B1 = field(0, s.I1, xp), B2 = field(s.d, s.sm ? s.I2 : -s.I2, xp);
     return Math.abs(B1[1] + B2[1]) * 1e6;
   },
