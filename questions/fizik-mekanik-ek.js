@@ -880,7 +880,7 @@
         figure: (v, f) => {
           const s = f.svg(220, 196);
           s.add(f.line(20, 14, 200, 14, "ln thick"), f.rect(96, 14, 16, 10, "obj", 2));
-          for (let k = 0; k < v.n; k++) { const y = 30 + 150 * (k * k) / ((v.n - 1) * (v.n - 1)); s.add(f.circle(104, y, 4, k ? "obj" : "liq"), f.text(122, y + 4, String(v.n - k) + ".", { cls: "mut", size: 10, a: "start" })); }
+          for (let k = 0; k < v.n; k++) { const y = 30 + 150 * (k * k) / ((v.n - 1) * (v.n - 1)); s.add(f.circle(104, y, 4, k ? "obj" : "liq"), f.text(k % 2 ? 86 : 122, y + 4, String(v.n - k) + ".", { cls: "mut", size: 10, a: k % 2 ? "end" : "start" })); }
           return s;
         },
         steps: {

@@ -51,11 +51,11 @@
       de: "Das Ort-Zeit-Diagramm eines Autos, das sich mit konstanter Geschwindigkeit auf einer geraden Straße bewegt, ist abgebildet. Wie groß ist die Geschwindigkeit des Autos in m/s?",
     },
     figure: (v, f) => {
-      const s = f.svg(320, 210);
+      const s = f.svg(f.dimHalo ? 345 : 320, 210);
       s.add(f.graph({
         x: 50, y: 30, w: 220, h: 140, xmax: v.t * 1.2, ymax: v.x1 * 1.15,
         xticks: [v.t], yticks: [v.x0, v.x1], fx: (x) => f.n(x), fy: (y) => f.n(y),
-        xLabel: f.t(T.t), yLabel: f.t(T.x), pts: [[0, v.x0], [v.t, v.x1]],
+        xLabel: f.t(T.t), ...(f.dimHalo ? { xLabelDx: 28 } : {}), yLabel: f.t(T.x), pts: [[0, v.x0], [v.t, v.x1]],
       }));
       return s;
     },
@@ -177,7 +177,7 @@
         figure: (v, f) => {
           const s = f.svg(340, 110);
           const X = (m) => 170 + m * 1.4;
-          s.add(f.arrow(16, 80, 330, 80), f.text(330, 66, "x (m)", { cls: "mut", size: 10, a: "end" }));
+          s.add(f.arrow(16, 80, 330, 80), f.text(16, 66, "x (m)", { cls: "mut", size: 10, a: "start" }));
           for (const m of [-100, -50, 0, 50, 100]) s.add(f.line(X(m), 76, X(m), 84), f.text(X(m), 96, f.n(m), { cls: "mut", size: 10 }));
           for (const [m, lab, cls] of [[v.x0, "t = 0", "obj"], [v.x1, "t = " + f.$("t") + " s", "ghost"]]) s.add(f.rect(X(m) - 16, 54, 32, 18, cls, 3), f.dot(X(m), 80, 3), f.text(X(m), 40, lab + " (" + f.n(m) + " m)", { cls: "mut", size: 10 }));
           s.add(f.text(36, 18, f.t({ tr: "Doğu (+) →", en: "East (+) →", de: "Osten (+) →" }), { cls: "mut", size: 10, a: "start" }));
@@ -219,11 +219,11 @@
       de: "Das Geschwindigkeit-Zeit-Diagramm eines Autos auf einer geraden Straße ist abgebildet. Wie groß ist seine Verschiebung in Metern zwischen 0 und {t3} s?",
     },
     figure: (v, f) => {
-      const s = f.svg(340, 210);
+      const s = f.svg(f.dimHalo ? 360 : 340, 210);
       s.add(f.graph({
         x: 50, y: 30, w: 240, h: 140, xmax: v.t3 + 1, ymax: v.v1 * 1.2,
         xticks: [v.t1, v.t2, v.t3], yticks: [v.v0, v.v1].filter((y) => y), fx: (x) => f.n(x), fy: (y) => f.n(y),
-        xLabel: f.t(T.t), yLabel: f.t(T.v), pts: [[0, v.v0], [v.t1, v.v1], [v.t2, v.v1], [v.t3, 0]],
+        xLabel: f.t(T.t), ...(f.dimHalo ? { xLabelDx: 28 } : {}), yLabel: f.t(T.v), pts: [[0, v.v0], [v.t1, v.v1], [v.t2, v.v1], [v.t3, 0]],
       }));
       return s;
     },
@@ -405,11 +405,11 @@
       de: "Das Geschwindigkeit-Zeit-Diagramm eines Autos auf einer geraden Straße ist abgebildet. Wie groß ist der Betrag seiner <b>Durchschnittsgeschwindigkeit</b> zwischen 0 und {t2} s in m/s?",
     },
     figure: (v, f) => {
-      const s = f.svg(340, 230);
+      const s = f.svg(f.dimHalo ? 360 : 340, 230);
       s.add(f.graph({
         x: 50, y: 30, w: 240, h: 160, xmax: v.t2 + 1, ymin: -v.v2 * 1.4, ymax: v.v1 * 1.3,
         xticks: [v.t1, v.t2], yticks: [v.v1, -v.v2], fx: (x) => f.n(x), fy: (y) => f.n(y),
-        xLabel: f.t(T.t), yLabel: f.t(T.v), pts: [[0, v.v1], [v.t1, v.v1], [v.t1, -v.v2], [v.t2, -v.v2]],
+        xLabel: f.t(T.t), ...(f.dimHalo ? { xLabelDx: 28 } : {}), yLabel: f.t(T.v), pts: [[0, v.v1], [v.t1, v.v1], [v.t1, -v.v2], [v.t2, -v.v2]],
       }));
       return s;
     },    // Kurgular: net yer değiştirme / toplam süre; geri dönülen bir bölüm hep var.
@@ -677,7 +677,7 @@
           const s = f.svg(260, 200);
           s.add(f.rect(60, 14, 120, 170, "thin"), f.line(120, 14, 120, 184, "dash"), f.ground(30, 220, 184));
           s.add(f.rect(72, 160, 36, 22, "obj", 2), f.text(90, 171, "K"), f.arrow(90, 154, 90, 120, "acc"), f.text(56, 136, f.$("vK") + " m/s", { cls: "mut", a: "end" }));
-          s.add(f.rect(132, 16, 36, 22, "obj", 2), f.text(150, 27, "L"), f.arrow(150, 44, 150, 78, "acc"), f.text(144, 62, f.$("vL") + " m/s", { cls: "mut", a: "end" }));
+          s.add(f.rect(132, 16, 36, 22, "obj", 2), f.text(150, 27, "L"), f.arrow(150, 44, 150, 78, "acc"), f.text(150, 90, f.$("vL") + " m/s", { cls: "mut" }));
           s.add(f.dimV(206, 14, 184, f.$("d") + " m", false));
           return s;
         },
@@ -704,9 +704,9 @@
         figure: (v, f) => {
           const s = f.svg(320, 180);
           s.add(f.circle(110, 92, 66, "ln"), f.circle(110, 92, 48, "ln"), f.line(110, 18, 110, 50, "ln thick"));
-          s.add(f.dot(104, 34, 4), f.text(92, 34, "K", { a: "end" }), f.dot(116, 34, 4), f.text(128, 34, "L", { a: "start" }));
+          s.add(f.dot(104, 34, 4), f.text(98, 12, "K", { a: "end" }), f.dot(116, 34, 4), f.text(122, 12, "L", { a: "start" }));
           s.add(f.path("M 140 24 A 70 70 0 0 1 172 44", "acc"), f.arrow(168, 40, 175, 47, "acc", 8), f.path("M 80 24 A 70 70 0 0 0 48 44", "acc"), f.arrow(52, 40, 45, 47, "acc", 8));
-          s.add(f.text(110, 92, f.t({ tr: "Çevre", en: "Circumference", de: "Umfang" }) + " = " + f.$("d") + " m", { size: 11 }));
+          s.add(f.text(110, 171, f.t({ tr: "Çevre", en: "Circumference", de: "Umfang" }) + " = " + f.$("d") + " m", { size: 11 }));
           s.add(f.text(200, 70, "K: " + f.$("vK") + " m/s", { a: "start" }), f.text(200, 96, "L: " + f.$("vL") + " m/s", { a: "start" }));
           return s;
         },
@@ -830,12 +830,12 @@
           "Auf einer kreisförmigen Radrennbahn mit {C} m Umfang starten die Radfahrer K und L gleichzeitig am selben Punkt in dieselbe Richtung mit den konstanten Geschwindigkeiten {vK} m/s bzw. {vL} m/s. Wie viele Meter hat K zurückgelegt, wenn er L zum ersten Mal von hinten einholt (eine Runde Vorsprung)?",
         ),
         figure: (v, f) => {
-          const s = f.svg(340, 192);
+          const s = f.svg(340, 196);
           s.add(f.circle(120, 102, 72, "ln"), f.circle(120, 102, 52, "ln"));
-          s.add(f.line(120, 24, 120, 56, "ln thick"), f.text(120, 12, f.t(START), { size: 11 }));
-          s.add(f.dot(112, 37, 4), f.dot(112, 48, 4), f.text(100, 37, "K", { a: "end" }), f.text(100, 49, "L", { a: "end" }));
+          s.add(f.line(120, 24, 120, 56, "ln thick"), f.text(132, 12, f.t(START), { size: 11, a: "start" }));
+          s.add(f.dot(112, 37, 4), f.dot(112, 48, 4), f.text(104, 12, "K, L", { a: "end" }));
           s.add(f.path("M 150 32 A 74 74 0 0 1 188 58", "acc"), f.arrow(184, 53, 190, 61, "acc", 8));
-          s.add(f.text(120, 102, f.t({ tr: "Çevre", en: "Circumference", de: "Umfang" }) + " = " + f.$("C") + " m", { size: 11 }));
+          s.add(f.text(120, 182, f.t({ tr: "Çevre", en: "Circumference", de: "Umfang" }) + " = " + f.$("C") + " m", { size: 11 }));
           s.add(f.text(220, 82, "K: " + f.$("vK") + " m/s", { a: "start" }), f.text(220, 108, "L: " + f.$("vL") + " m/s", { a: "start" }));
           return s;
         },

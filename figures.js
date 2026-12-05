@@ -241,7 +241,7 @@
     s += text(X(0) - 6, Y(0) + (ymin < 0 ? 0 : 10), "0", { cls: "mut", a: "end" });
     s += arrow(X(0), Y(ymin) + 4, X(0), o.y - 14) + arrow(X(0) - 4, Y(0), X(o.xmax) + 18, Y(0));
     if (o.yLabel) s += text(X(0) + 6, o.y - 14, o.yLabel, { a: "start" });
-    if (o.xLabel) s += text(X(o.xmax) + 22, Y(0), o.xLabel, { a: "start" });
+    if (o.xLabel) s += text(X(o.xmax) + (o.xLabelDx ?? 22), Y(0), o.xLabel, { a: "start" });
     s += polyline(o.pts.map(([t, v]) => [X(t), Y(v)]), "plot");
     return s;
   }

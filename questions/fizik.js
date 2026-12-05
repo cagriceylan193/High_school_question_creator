@@ -579,10 +579,10 @@ QB.add({
         de: "Ein Schlitten wird auf Eis aus der Ruhe gezogen und mit konstant {a} m/s² beschleunigt. Wie viele Meter legt er in der {n}. Sekunde (zwischen t = {=n-1} s und t = {n} s) zurück?",
       },
       figure: (v, f) => {
-        const s = f.svg(340, 80);
+        const s = f.svg(340, 94);
         s.add(f.arrow(20, 50, 326, 50));
         for (let k = 0; k <= 7; k++) s.add(f.line(30 + k * 40, 45, 30 + k * 40, 55), f.text(30 + k * 40, 68, f.n(k), { cls: "mut", size: 10 }));
-        s.add(f.rect(30 + (v.n - 1) * 40, 40, 40, 20, "liq"), f.text(50 + (v.n - 1) * 40, 26, "?", { cls: "b" }), f.text(330, 68, "t (s)", { cls: "mut", size: 10, a: "end" }));
+        s.add(f.rect(30 + (v.n - 1) * 40, 40, 40, 20, "liq"), f.text(50 + (v.n - 1) * 40, 26, "?", { cls: "b" }), f.text(330, 84, "t (s)", { cls: "mut", size: 10, a: "end" }));
         return s;
       },
       steps: {
