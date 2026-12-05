@@ -18,12 +18,6 @@
     return out;
   };
   const flat = (k, xs) => xs.map((x, i) => `{if:${k} == ${i + 1}|${x}|}`).join("");
-  // sığaç sembolü: yatay telde iki levha
-  const cap = (f, x1, x2, y, s) => {
-    const m = (x1 + x2) / 2;
-    return f.line(x1, y, m - 5, y) + f.line(m + 5, y, x2, y) + f.line(m - 5, y - 14, m - 5, y + 14, "ln thick") + f.line(m + 5, y - 14, m + 5, y + 14, "ln thick") +
-      (s ? f.text(m, y - 24, s) : "");
-  };
 
   // ---------- 1) Alternatif akım: akım–zaman grafiğinden ortalama güç ----------
   QB.add({
@@ -116,9 +110,9 @@
       const L = 40, Rt = 280, yt = 50, yb = 170, xn = 160;
       s.add(
         f.line(L, yt, L, yb), f.line(Rt, yt, Rt, yb),
-        cap(f, L, xn, yt, "C_1"),
-        cap(f, xn, Rt, yt, "C_2"),
-        f.line(xn, yt, xn, 115), cap(f, xn, Rt, 115, "C_3"), f.line(Rt, yt, Rt, 115),
+        f.kondansator(L, xn, yt, "C_1"),
+        f.kondansator(xn, Rt, yt, "C_2"),
+        f.line(xn, yt, xn, 115), f.kondansator(xn, Rt, 115, "C_3"), f.line(Rt, yt, Rt, 115),
         f.line(L, yb, 120, yb), f.battery(120, yb, 200, yb, f.n(v.V) + " V"), f.line(200, yb, Rt, yb),
       );
       return s;

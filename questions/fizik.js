@@ -1319,7 +1319,7 @@ QB.add({
         const s = f.svg(320, 200);
         s.add(f.resistor(40, 80, 160, 80, "R_1 = " + f.$("R1") + " Ω"), f.resistor(160, 80, 280, 80, "R_2 = ?"));
         s.add(f.line(40, 80, 40, 170), f.line(280, 80, 280, 170), f.battery(40, 170, 280, 170, f.$("V") + " V"));
-        s.add(f.line(60, 80, 60, 30), f.line(140, 80, 140, 30), f.line(60, 30, 88, 30), f.line(112, 30, 140, 30), f.circle(100, 30, 12, "obj"), f.text(100, 30, "V"));
+        s.add(f.line(60, 80, 60, 30), f.line(140, 80, 140, 30), f.line(60, 30, 88, 30), f.line(112, 30, 140, 30), f.voltmetre(100, 30));
         s.add(f.dot(60, 80), f.dot(140, 80), f.text(100, 8, f.$("V1") + " V", { cls: "mut" }));
         return s;
       },
@@ -1343,7 +1343,7 @@ QB.add({
       },
       figure: (v, f) => {
         const s = f.svg(320, 190);
-        s.add(f.line(40, 60, 110, 60), f.circle(125, 60, 15, "lamp"), f.line(114, 49, 136, 71, "thin"), f.line(136, 49, 114, 71, "thin"), f.line(140, 60, 170, 60));
+        s.add(f.line(40, 60, 110, 60), f.ampul(125, 60, 15), f.line(140, 60, 170, 60));
         s.add(f.text(125, 30, f.$("RL") + " Ω", { cls: "mut" }), f.resistor(170, 60, 280, 60, ""), f.arrow(200, 85, 252, 38), f.text(226, 98, f.t({ tr: "reosta", en: "rheostat", de: "Schiebewiderstand" }), { cls: "mut" }));
         s.add(f.line(40, 60, 40, 160), f.line(280, 60, 280, 160), f.battery(40, 160, 280, 160, f.$("V") + " V"));
         return s;

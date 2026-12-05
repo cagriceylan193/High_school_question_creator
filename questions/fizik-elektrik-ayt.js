@@ -21,11 +21,6 @@
     return out;
   };
   const exact = (x, k) => `abs(round(${Math.pow(10, k)} * (${x})) - ${Math.pow(10, k)} * (${x})) < 0.000001`;
-  const cap = (f, x1, x2, y, s) => {
-    const m = (x1 + x2) / 2;
-    return f.line(x1, y, m - 5, y) + f.line(m + 5, y, x2, y) + f.line(m - 5, y - 14, m - 5, y + 14, "ln thick") + f.line(m + 5, y - 14, m + 5, y + 14, "ln thick") +
-      (s ? f.text(m, y - 24, s) : "");
-  };
 
   // ---------- 1) Yüklü iletken kürenin V–r grafiği: yük taşıma işi (grafikli) ----------
   // Dışarıda V = V₀·R/r ; n·R'den yüzeye getirme işi W = q·(V₀ − V₀/n)
@@ -88,8 +83,8 @@
       const s = f.svg(320, 210);
       const L = 40, R = 280, y1 = 45, y2 = 115, yb = 180;
       s.add(f.line(L, y1, L, yb), f.line(R, y1, R, yb));
-      s.add(cap(f, L, R, y1, "K"));
-      s.add(cap(f, L, 160, y2, "L"), cap(f, 160, R, y2, "M"));
+      s.add(f.kondansator(L, R, y1, "K"));
+      s.add(f.kondansator(L, 160, y2, "L"), f.kondansator(160, R, y2, "M"));
       s.add(f.line(L, yb, 120, yb), f.battery(120, yb, 200, yb, f.n(v.V) + " V"), f.line(200, yb, R, yb));
       return s;
     },

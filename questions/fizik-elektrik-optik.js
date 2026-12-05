@@ -153,7 +153,7 @@
         },
         figure: (v, f) => {
           const s = f.svg(320, 200);
-          s.add(f.line(40, 40, 70, 40), f.circle(82, 40, 12), f.text(82, 40, "A"), f.text(82, 16, f.$("I1") + " A", { cls: "mut" }), f.line(94, 40, 130, 40));
+          s.add(f.line(40, 40, 70, 40), f.ampermetre(82, 40), f.text(82, 16, f.$("I1") + " A", { cls: "mut" }), f.line(94, 40, 130, 40));
           s.add(f.resistor(130, 40, 280, 40, "R_1 = " + f.$("R1") + " Ω"), f.resistor(40, 100, 280, 100, "R_2 = " + f.$("R2") + " Ω"));
           s.add(f.line(40, 40, 40, 160), f.line(280, 40, 280, 160), f.dot(40, 100), f.dot(280, 100), f.battery(40, 160, 280, 160, ""));
           return s;
@@ -205,7 +205,7 @@
           const s = f.svg(320, 170);
           const xs = [...Array(v.n)].map((_, i) => 100 + (i * 180) / Math.max(1, v.n - 1));
           s.add(f.line(60, 30, 280, 30), f.line(60, 130, 280, 130), f.line(60, 30, 60, 60), f.line(60, 100, 60, 130), f.box(40, 60, 40, 40, f.$("V") + " V"));
-          xs.forEach((x) => s.add(f.line(x, 30, x, 66), f.circle(x, 80, 13, "lamp"), f.line(x - 9, 71, x + 9, 89, "thin"), f.line(x + 9, 71, x - 9, 89, "thin"), f.line(x, 94, x, 130), f.dot(x, 30), f.dot(x, 130)));
+          xs.forEach((x) => s.add(f.line(x, 30, x, 66), f.ampul(x, 80, 13), f.line(x, 94, x, 130), f.dot(x, 30), f.dot(x, 130)));
           s.add(f.text(190, 152, f.$("n") + " × ?", { cls: "mut" }));
           return s;
         },
@@ -271,7 +271,7 @@
           s.add(f.resistor(40, 50, 160, 50, "R_1 = " + f.$("R1") + " Ω"), f.resistor(160, 50, 280, 50, "R_2 = " + f.$("R2") + " Ω"));
           s.add(f.resistor(40, 150, 160, 150, "R_3 = " + f.$("R3") + " Ω"), f.resistor(160, 150, 280, 150, "R_4 = " + f.$("R4") + " Ω"));
           s.add(f.line(40, 50, 40, 200), f.line(280, 50, 280, 200), f.dot(40, 150), f.dot(280, 150), f.battery(40, 200, 280, 200, f.$("V") + " V"));
-          s.add(f.dot(160, 50), f.dot(160, 150), f.line(160, 50, 160, 88), f.circle(160, 100, 12), f.text(160, 100, "V"), f.line(160, 112, 160, 150));
+          s.add(f.dot(160, 50), f.dot(160, 150), f.line(160, 50, 160, 88), f.voltmetre(160, 100), f.line(160, 112, 160, 150));
           s.add(f.text(172, 62, "K", { a: "start" }), f.text(172, 138, "L", { a: "start" }));
           return s;
         },
@@ -297,7 +297,7 @@
           const s = f.svg(320, 240);
           s.add(f.resistor(40, 40, 280, 40, f.$("R1") + " Ω"), f.resistor(40, 100, 280, 100, f.$("R2") + " Ω"), f.dot(40, 100), f.dot(280, 100));
           s.add(f.line(40, 40, 40, 160), f.line(280, 40, 280, 160), f.battery(40, 160, 280, 160, "E = " + f.$("E") + " V, r = " + f.$("r") + " Ω"));
-          s.add(f.dot(60, 160), f.dot(260, 160), f.line(60, 160, 60, 220), f.line(260, 160, 260, 220), f.line(60, 220, 148, 220), f.line(172, 220, 260, 220), f.circle(160, 220, 12), f.text(160, 220, "V"));
+          s.add(f.dot(60, 160), f.dot(260, 160), f.line(60, 160, 60, 220), f.line(260, 160, 260, 220), f.line(60, 220, 148, 220), f.line(172, 220, 260, 220), f.voltmetre(160, 220));
           return s;
         },
         steps: {
@@ -349,7 +349,7 @@
           const s = f.svg(340, 240);
           s.add(f.resistor(30, 70, 170, 70, "R_1 = " + f.$("R1") + " Ω"), f.resistor(170, 70, 290, 70, "R_2 = " + f.$("R2") + " Ω"), f.resistor(170, 140, 290, 140, "R_3 = ?"));
           s.add(f.line(170, 70, 170, 140), f.line(290, 70, 290, 200), f.line(30, 70, 30, 200), f.dot(170, 70), f.dot(290, 140), f.battery(30, 200, 290, 200, f.$("V") + " V"));
-          s.add(f.dot(45, 70), f.dot(155, 70), f.line(45, 70, 45, 22), f.line(155, 70, 155, 22), f.line(45, 22, 88, 22), f.line(112, 22, 155, 22), f.circle(100, 22, 12), f.text(100, 22, "V"), f.text(130, 6, f.$("V1") + " V", { cls: "mut", a: "start" }));
+          s.add(f.dot(45, 70), f.dot(155, 70), f.line(45, 70, 45, 22), f.line(155, 70, 155, 22), f.line(45, 22, 88, 22), f.line(112, 22, 155, 22), f.voltmetre(100, 22), f.text(130, 6, f.$("V1") + " V", { cls: "mut", a: "start" }));
           return s;
         },
         steps: {
@@ -414,7 +414,7 @@
         },
         figure: (v, f) => {
           const s = f.svg(320, 205);
-          const lamp = (x, y, n) => f.circle(x, y, 13, "lamp") + f.line(x - 9, y - 9, x + 9, y + 9, "thin") + f.line(x + 9, y - 9, x - 9, y + 9, "thin") + f.text(x + 20, y, n, { a: "start" });
+          const lamp = (x, y, n) => f.ampul(x, y, 13) + f.text(x + 20, y, n, { a: "start" });
           s.add(f.line(60, 40, 260, 40), f.line(60, 40, 60, 150), f.line(260, 40, 260, 150), f.battery(60, 150, 260, 150, "E, r"));
           s.add(f.line(120, 40, 120, 77), lamp(120, 90, "K"), f.line(120, 103, 120, 120), f.line(120, 120, 60, 120), f.dot(60, 120), f.dot(120, 40));
           s.add(f.line(200, 40, 200, 77), lamp(200, 90, "L"), f.line(200, 103, 200, 120), f.line(200, 120, 260, 120), f.dot(200, 40), f.dot(260, 120));
@@ -443,7 +443,7 @@
         },
         figure: (v, f) => {
           const s = f.svg(320, 200);
-          const lamp = (x, y, n) => f.circle(x, y, 13, "lamp") + f.line(x - 9, y - 9, x + 9, y + 9, "thin") + f.line(x + 9, y - 9, x - 9, y + 9, "thin") + f.text(x, y + 26, n);
+          const lamp = (x, y, n) => f.ampul(x, y, 13) + f.text(x, y + 26, n);
           s.add(f.line(40, 90, 87, 90), lamp(100, 90, "L_1"), f.line(113, 90, 187, 90), lamp(200, 90, "L_2"), f.line(213, 90, 280, 90));
           s.add(f.dot(160, 90), f.dot(240, 90), f.line(160, 90, 160, 40), f.line(240, 90, 240, 40));
           s.add(v.closed ? f.switchClosed(160, 40, 240, "") : f.switchOpen(160, 40, 240, ""), f.text(200, 22, "S"));
@@ -472,7 +472,7 @@
         },
         figure: (v, f) => {
           const s = f.svg(320, 180);
-          s.add(f.line(40, 60, 95, 60), f.circle(110, 60, 15, "lamp"), f.line(99, 49, 121, 71, "thin"), f.line(121, 49, 99, 71, "thin"), f.line(125, 60, 170, 60));
+          s.add(f.line(40, 60, 95, 60), f.ampul(110, 60, 15), f.line(125, 60, 170, 60));
           s.add(f.resistor(170, 60, 280, 60, ""), f.arrow(195, 90, 255, 32), f.arrow(v.up ? 200 : 250, 104, v.up ? 250 : 200, 104, "acc"), f.text(225, 122, f.t({ tr: "sürgü", en: "slider", de: "Schieber" }), { cls: "mut" }));
           s.add(f.line(40, 60, 40, 150), f.line(280, 60, 280, 150), f.battery(40, 150, 280, 150, f.$("V") + " V"));
           return s;
@@ -501,7 +501,7 @@
           const s = f.svg(340, 170);
           const N = v.na, w = 240 / N;
           s.add(f.line(40, 60, 40, 140), f.line(300, 60, 300, 140), f.battery(40, 140, 300, 140, f.$("V") + " V"));
-          for (let i = 0; i < N; i++) { const x = 50 + w * (i + 0.5); s.add(f.line(i ? 50 + w * i : 40, 60, x - 12, 60), f.circle(x, 60, 12, "lamp"), f.line(x - 8, 52, x + 8, 68, "thin"), f.line(x + 8, 52, x - 8, 68, "thin"), f.line(x + 12, 60, i === N - 1 ? 300 : 50 + w * (i + 1), 60)); }
+          for (let i = 0; i < N; i++) { const x = 50 + w * (i + 0.5); s.add(f.line(i ? 50 + w * i : 40, 60, x - 12, 60), f.ampul(x, 60, 12), f.line(x + 12, 60, i === N - 1 ? 300 : 50 + w * (i + 1), 60)); }
           return s;
         },
         steps: {
@@ -580,7 +580,7 @@
           const s = f.svg(340, 160);
           const w = 240 / v.n;
           s.add(f.line(40, 50, 40, 130), f.line(300, 50, 300, 130), f.battery(40, 130, 300, 130, f.$("V") + " V"));
-          for (let i = 0; i < v.n; i++) { const x = 50 + w * (i + 0.5); s.add(f.line(i ? 50 + w * i : 40, 50, x - 11, 50), f.circle(x, 50, 11, "lamp"), f.line(x - 7, 43, x + 7, 57, "thin"), f.line(x + 7, 43, x - 7, 57, "thin"), f.line(x + 11, 50, i === v.n - 1 ? 300 : 50 + w * (i + 1), 50)); }
+          for (let i = 0; i < v.n; i++) { const x = 50 + w * (i + 0.5); s.add(f.line(i ? 50 + w * i : 40, 50, x - 11, 50), f.ampul(x, 50, 11, 7), f.line(x + 11, 50, i === v.n - 1 ? 300 : 50 + w * (i + 1), 50)); }
           s.add(f.text(170, 82, f.$("n") + " × " + f.$("R") + " Ω", { cls: "mut" }));
           return s;
         },
@@ -607,7 +607,7 @@
           const s = f.svg(320, 200);
           s.add(f.resistor(40, 80, 160, 80, "R_1 = " + f.$("R1") + " Ω"), f.resistor(160, 80, 280, 80, "R_2"));
           s.add(f.line(40, 80, 40, 170), f.line(280, 80, 280, 170), f.battery(40, 170, 280, 170, f.$("V") + " V"));
-          s.add(f.line(60, 80, 60, 30), f.line(140, 80, 140, 30), f.line(60, 30, 88, 30), f.line(112, 30, 140, 30), f.circle(100, 30, 12), f.text(100, 30, "V"), f.dot(60, 80), f.dot(140, 80), f.text(100, 8, f.$("V1") + " V", { cls: "mut" }));
+          s.add(f.line(60, 80, 60, 30), f.line(140, 80, 140, 30), f.line(60, 30, 88, 30), f.line(112, 30, 140, 30), f.voltmetre(100, 30), f.dot(60, 80), f.dot(140, 80), f.text(100, 8, f.$("V1") + " V", { cls: "mut" }));
           return s;
         },
         steps: {
@@ -658,7 +658,7 @@
         figure: (v, f) => {
           const s = f.svg(340, 180);
           s.add(f.resistor(30, 50, 130, 50, "R_1"), f.resistor(130, 50, 230, 50, "R_2"), f.resistor(230, 50, 310, 50, "R_3"));
-          s.add(f.line(30, 50, 30, 150), f.line(310, 50, 310, 150), f.line(30, 150, 120, 150), f.circle(132, 150, 12), f.text(132, 150, "A"), f.text(132, 172, f.$("I") + " A", { cls: "mut" }), f.battery(144, 150, 310, 150, ""));
+          s.add(f.line(30, 50, 30, 150), f.line(310, 50, 310, 150), f.line(30, 150, 120, 150), f.ampermetre(132, 150), f.text(132, 172, f.$("I") + " A", { cls: "mut" }), f.battery(144, 150, 310, 150, ""));
           return s;
         },
         steps: {

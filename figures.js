@@ -207,6 +207,26 @@
     return line(x1, y, x2, y) + dot(x1 + 8, y, 2.5) + dot(x2 - 8, y, 2.5) + (s ? text((x1 + x2) / 2, y + 18, s) : "");
   }
 
+  // ampul(x, y, yarıçap = 12, d): devre ampulü — "lamp" daire + iki ince çapraz; d çapraz yarı boyu (varsayılan round(0,7·yarıçap)).
+  // Etiket çağıran yerde (konumu kalıba göre değişir).
+  function ampul(x, y, rad = 12, d) {
+    if (d == null) d = Math.round(rad * 0.7);
+    return circle(x, y, rad, "lamp") + line(x - d, y - d, x + d, y + d, "thin") + line(x + d, y - d, x - d, y + d, "thin");
+  }
+  // olcuAleti(x, y, etiket, o): devre ölçü aleti — daire + ortada harf. o: {r (yarıçap, 12), cls (harf sınıfı: "b"), size}
+  // ampermetre(x, y, o) / voltmetre(x, y, o): etiket "A" / "V" (o.et ile "A_1" gibi değiştirilebilir)
+  function olcuAleti(x, y, s, o = {}) {
+    return circle(x, y, o.r || 12) + text(x, y, s, { cls: o.cls, size: o.size, halo: o.halo });
+  }
+  function ampermetre(x, y, o = {}) { return olcuAleti(x, y, o.et || "A", o); }
+  function voltmetre(x, y, o = {}) { return olcuAleti(x, y, o.et || "V", o); }
+  // kondansator(x1, x2, y, etiket): yatay telde sığaç; levhalar ortada 10 px aralıklı, 28 px boy; etiket üstte
+  function kondansator(x1, x2, y, s) {
+    const m = (x1 + x2) / 2;
+    return line(x1, y, m - 5, y) + line(m + 5, y, x2, y) + line(m - 5, y - 14, m - 5, y + 14, "ln thick") + line(m + 5, y - 14, m + 5, y + 14, "ln thick") +
+      (s ? text(m, y - 24, s) : "");
+  }
+
   // --- Grafik -------------------------------------------------------------
   // o = { x, y, w, h, xmax, ymin, ymax, xticks, yticks, xLabel, yLabel, pts, fx, fy }
   // fx/fy: işaret etiketlerini biçimlendiren fonksiyonlar
@@ -853,6 +873,6 @@
     gezegen, uydu, yorunge, yorungeOdak, uzaklik, yuzeyYukseklik, kuvvetCifti,
     uTube, mercekSekli, kureselAynaSekli, hidrolikSekli,
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
-    simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, isiIkili, kapSivi, cisimSekli, dinamometre, kuvvetOku, tasmaKabi, balonSekli, gemiSekli, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
+    simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, ampul, kondansator, olcuAleti, ampermetre, voltmetre, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, isiIkili, kapSivi, cisimSekli, dinamometre, kuvvetOku, tasmaKabi, balonSekli, gemiSekli, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

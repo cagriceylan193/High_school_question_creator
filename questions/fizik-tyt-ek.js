@@ -559,7 +559,7 @@
           "Die Lampen K und L (R<sub>K</sub> = {RK} Ω, R<sub>L</sub> = {RL} Ω) liegen in Reihe; die Lampe M (R<sub>M</sub> = {RM} Ω) ist parallel zu diesem Paar an {V} V angeschlossen. Welche Beziehung besteht zwischen den Leistungen (Helligkeiten) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Konstante Widerstände, ideale Quelle)"),
         figure: (v, f) => {
           const s = f.svg(320, 200);
-          const lamp = (x, y, n) => f.circle(x, y, 13, "lamp") + f.line(x - 9, y - 9, x + 9, y + 9, "thin") + f.line(x + 9, y - 9, x - 9, y + 9, "thin") + f.text(x, y - 24, n);
+          const lamp = (x, y, n) => f.ampul(x, y, 13) + f.text(x, y - 24, n);
           s.add(f.line(40, 50, 107, 50), lamp(120, 50, "K"), f.line(133, 50, 187, 50), lamp(200, 50, "L"), f.line(213, 50, 280, 50));
           s.add(f.line(40, 110, 147, 110), lamp(160, 110, "M"), f.line(173, 110, 280, 110), f.dot(40, 110), f.dot(280, 110));
           s.add(f.line(40, 50, 40, 170), f.line(280, 50, 280, 170), f.battery(40, 170, 280, 170, f.$("V") + " V"));
@@ -606,7 +606,7 @@
           "Die Lampen K, L und M mit den Aufdrucken \"220 V – {PK} W\", \"220 V – {PL} W\" und \"220 V – {PM} W\" werden parallel an eine {V}-V-Leitung angeschlossen. Welche Beziehung besteht zwischen ihren Leistungen (Helligkeiten) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Konstante Widerstände)"),
         figure: (v, f) => {
           const s = f.svg(320, 170);
-          const lamp = (x, y, n) => f.circle(x, y, 13, "lamp") + f.line(x - 9, y - 9, x + 9, y + 9, "thin") + f.line(x + 9, y - 9, x - 9, y + 9, "thin") + f.text(x + 20, y, n, { a: "start" });
+          const lamp = (x, y, n) => f.ampul(x, y, 13) + f.text(x + 20, y, n, { a: "start" });
           s.add(f.line(60, 30, 280, 30), f.line(60, 130, 280, 130), f.text(30, 80, f.$("V") + " V", { cls: "mut" }), f.line(60, 30, 60, 130, "thin"));
           [[110, "K"], [180, "L"], [250, "M"]].forEach(([x, n]) => s.add(f.dot(x, 30), f.dot(x, 130), f.line(x, 30, x, 67), lamp(x, 80, n), f.line(x, 93, x, 130)));
           return s;
@@ -629,7 +629,7 @@
           "Die Lampen L, M und N (R<sub>L</sub> = {RL} Ω, R<sub>M</sub> = {RM} Ω, R<sub>N</sub> = {RN} Ω) sind parallel geschaltet; diese Gruppe liegt mit der Lampe K (R<sub>K</sub> = {RK} Ω) in Reihe an {V} V. Welche Beziehung besteht zwischen den Leistungen P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, P<sub>N</sub>? (Konstante Widerstände, ideale Quelle)"),
         figure: (v, f) => {
           const s = f.svg(330, 230);
-          const lamp = (x, y, n) => f.circle(x, y, 12, "lamp") + f.line(x - 8, y - 8, x + 8, y + 8, "thin") + f.line(x + 8, y - 8, x - 8, y + 8, "thin") + f.text(x, y - 22, n);
+          const lamp = (x, y, n) => f.ampul(x, y, 12) + f.text(x, y - 22, n);
           s.add(f.line(30, 100, 68, 100), lamp(80, 100, "K"), f.line(92, 100, 150, 100), f.line(150, 40, 150, 160), f.line(280, 40, 280, 160));
           [[40, "L"], [100, "M"], [160, "N"]].forEach(([y, n]) => s.add(f.line(150, y, 203, y), lamp(215, y, n), f.line(227, y, 280, y), f.dot(150, y), f.dot(280, y)));
           s.add(f.line(30, 100, 30, 200), f.line(280, 160, 280, 200), f.battery(30, 200, 280, 200, f.$("V") + " V"));
@@ -701,7 +701,7 @@
         figure: (v, f) => {
           const s = f.svg(320, 215);
           s.add(f.battery(60, 140, 260, 140, "E, r"), f.line(60, 140, 60, 50), f.line(260, 140, 260, 50), f.resistor(60, 50, 260, 50, f.$("R") + " Ω"));
-          s.add(f.dot(90, 140), f.dot(230, 140), f.line(90, 140, 90, 195), f.line(230, 140, 230, 195), f.line(90, 195, 148, 195), f.line(172, 195, 230, 195), f.circle(160, 195, 12), f.text(160, 195, "V"));
+          s.add(f.dot(90, 140), f.dot(230, 140), f.line(90, 140, 90, 195), f.line(230, 140, 230, 195), f.line(90, 195, 148, 195), f.line(172, 195, 230, 195), f.voltmetre(160, 195));
           return s;
         },
         steps: {

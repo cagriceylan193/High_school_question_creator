@@ -52,7 +52,7 @@
       s.add(
         f.line(xl, yt, 60, yt), f.resistor(60, yt, 170, yt, "R_1 = " + f.$("R1") + " Ω"), f.line(170, yt, xr, yt), f.dot(xm, yt, 3),
         f.line(xm, yt, xm, 65), f.resistor(xm, 65, xm, 150, "R_2 = " + f.$("R2") + " Ω"), f.line(xm, 150, xm, yb), f.dot(xm, yb, 3),
-        f.line(xr, yt, xr, 58), f.circle(xr, 72, 13), f.text(xr, 72, "A", { cls: "b" }), f.line(xr, 85, xr, 95),
+        f.line(xr, yt, xr, 58), f.ampermetre(xr, 72, { r: 13, cls: "b" }), f.line(xr, 85, xr, 95),
         f.resistor(xr, 95, xr, 160, "R_3 = " + f.$("R3") + " Ω"), f.line(xr, 160, xr, yb),
         f.line(xr, yb, xm, yb), f.line(xm, yb, 150, yb), f.battery(150, yb, 70, yb, ""), f.line(70, yb, xl, yb), f.line(xl, yb, xl, yt),
         f.text(110, yb + 24, "V = ?"),
@@ -77,7 +77,7 @@
           s.add(f.resistor(30, 40, 150, 40, "R_1 = " + f.$("R1") + " Ω"), f.line(150, 40, 290, 40), f.dot(190, 40), f.dot(290, 40));
           s.add(f.line(190, 40, 190, 60), f.resistor(190, 60, 190, 140, "R_2 = " + f.$("R2") + " Ω"), f.line(190, 140, 190, 170), f.line(290, 40, 290, 60), f.resistor(290, 60, 290, 140, "R_3 = " + f.$("R3") + " Ω"), f.line(290, 140, 290, 170));
           s.add(f.line(290, 170, 30, 170), f.dot(190, 170), f.dot(290, 170), f.line(30, 170, 30, 40), f.battery(150, 170, 70, 170, "V = ?"));
-          s.add(f.line(290, 40, 390, 40), f.line(290, 170, 390, 170), f.line(390, 40, 390, 93), f.circle(390, 105, 12), f.text(390, 105, "V"), f.line(390, 117, 390, 170), f.text(380, 135, f.$("Vp") + " V", { cls: "mut", a: "end" }));
+          s.add(f.line(290, 40, 390, 40), f.line(290, 170, 390, 170), f.line(390, 40, 390, 93), f.voltmetre(390, 105), f.line(390, 117, 390, 170), f.text(380, 135, f.$("Vp") + " V", { cls: "mut", a: "end" }));
           return s;
         },
         steps: {
@@ -100,7 +100,7 @@
           const s = f.svg(360, 210);
           s.add(f.resistor(60, 40, 180, 40, "R_1 = " + f.$("R1") + " Ω"), f.resistor(60, 110, 180, 110, "R_2 = " + f.$("R2") + " Ω"), f.line(60, 40, 60, 110), f.line(180, 40, 180, 110), f.dot(60, 75), f.dot(180, 75));
           s.add(f.line(180, 75, 210, 75), f.resistor(210, 75, 320, 75, "R_3 = " + f.$("R3") + " Ω"), f.line(320, 75, 320, 170), f.line(60, 75, 30, 75), f.line(30, 75, 30, 170));
-          s.add(f.line(30, 170, 90, 170), f.circle(102, 170, 12), f.text(102, 170, "A"), f.text(102, 194, f.$("I") + " A", { cls: "mut" }), f.line(114, 170, 160, 170), f.battery(160, 170, 320, 170, "V = ?"));
+          s.add(f.line(30, 170, 90, 170), f.ampermetre(102, 170), f.text(102, 194, f.$("I") + " A", { cls: "mut" }), f.line(114, 170, 160, 170), f.battery(160, 170, 320, 170, "V = ?"));
           return s;
         },
         steps: {
@@ -122,7 +122,7 @@
         figure: (v, f) => {
           const s = f.svg(380, 230);
           s.add(f.resistor(30, 40, 140, 40, "R_1 = " + f.$("R1") + " Ω"), f.line(140, 40, 330, 40), f.dot(180, 40), f.line(180, 40, 180, 60), f.resistor(180, 60, 180, 170, "R_2 = " + f.$("R2") + " Ω"), f.line(180, 170, 180, 190), f.dot(180, 190));
-          s.add(f.line(330, 40, 330, 50), f.circle(330, 62, 12), f.text(330, 62, "A"), f.line(330, 74, 330, 85), f.resistor(330, 85, 330, 130, ""), f.resistor(330, 135, 330, 180, ""), f.line(330, 130, 330, 135), f.line(330, 180, 330, 190));
+          s.add(f.line(330, 40, 330, 50), f.ampermetre(330, 62), f.line(330, 74, 330, 85), f.resistor(330, 85, 330, 130, ""), f.resistor(330, 135, 330, 180, ""), f.line(330, 130, 330, 135), f.line(330, 180, 330, 190));
           s.add(f.text(318, 107, "R_3", { a: "end" }), f.text(318, 157, "R_4", { a: "end" }), f.text(345, 30, f.$("Ia") + " A", { cls: "mut", a: "start" }));
           s.add(f.line(330, 190, 30, 190), f.line(30, 190, 30, 40), f.battery(130, 190, 60, 190, "V = ?"));
           return s;
@@ -145,10 +145,10 @@
           "In einem Auto sind zwei Scheinwerfer mit je {RF} Ω und ein Radio mit {Rr} Ω parallel geschaltet; diese Gruppe ist über Kabel mit insgesamt {rk} Ω an die Batterie angeschlossen. Das ideale Amperemeter im Zweig des Radios zeigt {Ir} A. Der Innenwiderstand der Batterie ist vernachlässigbar. Wie groß ist die Batteriespannung in V?"),
         figure: (v, f) => {
           const s = f.svg(400, 210);
-          const lamp = (x, y, n) => f.circle(x, y, 12, "lamp") + f.line(x - 8, y - 8, x + 8, y + 8, "thin") + f.line(x + 8, y - 8, x - 8, y + 8, "thin") + f.text(x + 18, y, n, { a: "start", cls: "mut" });
+          const lamp = (x, y, n) => f.ampul(x, y, 12) + f.text(x + 18, y, n, { a: "start", cls: "mut" });
           s.add(f.box(20, 80, 50, 40, f.t({ tr: "akü", en: "battery", de: "Batterie" })), f.line(45, 80, 45, 40), f.resistor(45, 40, 160, 40, f.t({ tr: "kablo", en: "cable", de: "Kabel" }) + " " + f.$("rk") + " Ω"), f.line(160, 40, 330, 40), f.line(45, 120, 45, 180), f.line(45, 180, 330, 180));
           [[180, f.t({ tr: "far", en: "lamp", de: "Lampe" })], [250, f.t({ tr: "far", en: "lamp", de: "Lampe" })]].forEach(([x, n]) => s.add(f.dot(x, 40), f.dot(x, 180), f.line(x, 40, x, 98), lamp(x, 110, n), f.line(x, 122, x, 180)));
-          s.add(f.line(330, 40, 330, 62), f.circle(330, 74, 12), f.text(330, 74, "A"), f.line(330, 86, 330, 110), f.box(312, 110, 36, 30, ""), f.text(352, 125, f.t({ tr: "radyo", en: "radio", de: "Radio" }), { cls: "mut", a: "start" }), f.line(330, 140, 330, 180));
+          s.add(f.line(330, 40, 330, 62), f.ampermetre(330, 74), f.line(330, 86, 330, 110), f.box(312, 110, 36, 30, ""), f.text(352, 125, f.t({ tr: "radyo", en: "radio", de: "Radio" }), { cls: "mut", a: "start" }), f.line(330, 140, 330, 180));
           return s;
         },
         steps: {
@@ -370,7 +370,7 @@
           const s = f.svg(340, 190);
           const w = 200 / v.m;
           [40, 90].forEach((y) => { for (let i = 0; i < v.m; i++) s.add(f.battery(70 + i * w, y, 70 + (i + 1) * w, y, "")); s.add(f.dot(70, y), f.dot(270, y)); });
-          s.add(f.line(70, 40, 70, 90), f.line(270, 40, 270, 90), f.line(70, 90, 70, 160), f.line(270, 90, 270, 160), f.line(70, 160, 157, 160), f.circle(170, 160, 13, "lamp"), f.line(161, 151, 179, 169, "thin"), f.line(179, 151, 161, 169, "thin"), f.line(183, 160, 270, 160), f.text(170, 182, f.$("R") + " Ω", { cls: "mut" }));
+          s.add(f.line(70, 40, 70, 90), f.line(270, 40, 270, 90), f.line(70, 90, 70, 160), f.line(270, 90, 270, 160), f.line(70, 160, 157, 160), f.ampul(170, 160, 13), f.line(183, 160, 270, 160), f.text(170, 182, f.$("R") + " Ω", { cls: "mut" }));
           return s;
         },
         steps: {
@@ -396,7 +396,7 @@
           const s = f.svg(340, 160);
           const w = 240 / v.n;
           for (let i = 0; i < v.n; i++) { const a = 50 + i * w, b = 50 + (i + 1) * w; s.add(i === 1 ? f.battery(b, 40, a, 40, "") : f.battery(a, 40, b, 40, "")); }
-          s.add(f.text(50 + 1.5 * w, 70, f.t({ tr: "ters", en: "reversed", de: "verkehrt" }), { cls: "mut" }), f.line(50, 40, 50, 120), f.line(290, 40, 290, 120), f.line(50, 120, 157, 120), f.circle(170, 120, 13, "lamp"), f.line(161, 111, 179, 129, "thin"), f.line(179, 111, 161, 129, "thin"), f.line(183, 120, 290, 120));
+          s.add(f.text(50 + 1.5 * w, 70, f.t({ tr: "ters", en: "reversed", de: "verkehrt" }), { cls: "mut" }), f.line(50, 40, 50, 120), f.line(290, 40, 290, 120), f.line(50, 120, 157, 120), f.ampul(170, 120, 13), f.line(183, 120, 290, 120));
           return s;
         },
         steps: {
@@ -420,7 +420,7 @@
           "Mit gleichen {V}-V-Batterien (Innenwiderstand vernachlässigbar) und gleichen Lampen mit {R} Ω werden drei Anordnungen gebaut: In A eine Lampe, in K zwei Lampen in Reihe, in L zwei Lampen parallel."),
         figure: (v, f) => {
           const s = f.svg(380, 130);
-          const lamp = (x, y) => f.circle(x, y, 10, "lamp") + f.line(x - 7, y - 7, x + 7, y + 7, "thin") + f.line(x + 7, y - 7, x - 7, y + 7, "thin");
+          const lamp = (x, y) => f.ampul(x, y, 10);
           const frame = (x0, lbl) => f.line(x0, 30, x0, 100) + f.line(x0 + 100, 30, x0 + 100, 100) + f.battery(x0, 100, x0 + 100, 100, "") + f.text(x0 + 50, 122, lbl, { cls: "b" });
           s.add(frame(10, "A"), f.line(10, 30, 50, 30), lamp(60, 30), f.line(70, 30, 110, 30));
           s.add(frame(140, "K"), f.line(140, 30, 160, 30), lamp(170, 30), f.line(180, 30, 200, 30), lamp(210, 30), f.line(220, 30, 240, 30));
@@ -509,7 +509,7 @@
           "In der Schaltung ist R<sub>1</sub> = {R1} Ω, R<sub>2</sub> = {R2} Ω, R<sub>3</sub> = {R3} Ω und die Quellenspannung {V} V. Amperemeter K liegt in der Hauptleitung, L im Zweig von R<sub>2</sub>, M im Zweig von R<sub>3</sub>. Wie verhalten sich die Anzeigen I<sub>K</sub>, I<sub>L</sub>, I<sub>M</sub> der idealen Amperemeter zueinander?"),
         figure: (v, f) => {
           const s = f.svg(380, 210);
-          const am = (x, y, n) => f.circle(x, y, 12) + f.text(x, y, n);
+          const am = (x, y, n) => f.olcuAleti(x, y, n);
           s.add(f.line(30, 40, 50, 40), am(62, 40, "K"), f.line(74, 40, 90, 40), f.resistor(90, 40, 190, 40, "R_1 = " + f.$("R1") + " Ω"), f.line(190, 40, 330, 40), f.dot(230, 40), f.dot(330, 40));
           s.add(f.line(230, 40, 230, 58), am(230, 70, "L"), f.line(230, 82, 230, 95), f.resistor(230, 95, 230, 160, "R_2"), f.line(230, 160, 230, 180));
           s.add(f.line(330, 40, 330, 58), am(330, 70, "M"), f.line(330, 82, 330, 95), f.resistor(330, 95, 330, 160, "R_3"), f.line(330, 160, 330, 180));

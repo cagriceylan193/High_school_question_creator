@@ -40,7 +40,7 @@
     figure: (v, f) => {
       const s = f.svg(340, 215);
       const L = 40, Rt = 300, yt = 52, yb = 192;
-      const meter = (x, y, n) => f.circle(x, y, 11) + f.text(x, y, n, { size: 12 });
+      const meter = (x, y, n) => f.olcuAleti(x, y, n, { r: 11, size: 12 });
       const rheo = (x1, x2, y, below) => f.resistor(x1, y, x2, y, "") + f.arrow((x1 + x2) / 2 - 22, y + 16, (x1 + x2) / 2 + 22, y - 16, "ln", 7) +
         f.text(below ? (x1 + x2) / 2 : (x1 + x2) / 2 + 30, below ? y + 26 : y + 14, f.t({ tr: "reosta", en: "rheostat", de: "Schiebewid." }), { cls: "mut", size: 11, a: below ? "middle" : "start" });
       const volt = (x1, x2, y) => f.polyline([[x1, y], [x1, 14], [(x1 + x2) / 2 - 11, 14]], "thin") + f.polyline([[(x1 + x2) / 2 + 11, 14], [x2, 14], [x2, y]], "thin") + meter((x1 + x2) / 2, 14, "V");
