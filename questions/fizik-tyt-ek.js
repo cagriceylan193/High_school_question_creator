@@ -308,6 +308,21 @@
       "0 °C'deki {m} g buzu tamamen eritip {T2} °C'de su elde etmek için kaç kalori ısı gerekir? (Buzun erime ısısı 80 cal/g, c<sub>su</sub> = 1 cal/g·°C)",
       "How many calories are needed to melt {m} g of ice at 0 °C completely and warm the water to {T2} °C? (Latent heat of fusion of ice 80 cal/g, c<sub>water</sub> = 1 cal/g·°C)",
       "Wie viele Kalorien braucht man, um {m} g Eis von 0 °C vollständig zu schmelzen und das Wasser auf {T2} °C zu erwärmen? (Schmelzwärme 80 cal/g, c<sub>Wasser</sub> = 1 cal/g·°C)"),
+    scenarios: [
+      {}, // 1: buz erime
+      { // 2: içecek
+        text: T("Bir bardaktaki 0 °C'deki {m} g buz tamamen eritilip {T2} °C'de su haline getiriliyor. Bunun için buza kaç kalori ısı verilmelidir? (Buzun erime ısısı 80 cal/g, c<sub>su</sub> = 1 cal/g·°C)", "{m} g of ice at 0 °C in a glass is melted completely and the water brought to {T2} °C. How many calories of heat must be given to the ice? (Latent heat of fusion of ice 80 cal/g, c<sub>water</sub> = 1 cal/g·°C)", "{m} g Eis von 0 °C in einem Glas werden vollständig geschmolzen und das Wasser auf {T2} °C erwärmt. Wie viele Kalorien Wärme müssen dem Eis zugeführt werden? (Schmelzwärme von Eis 80 cal/g, c<sub>Wasser</sub> = 1 cal/g·°C)"),
+      },
+      { // 3: kar
+        text: T("Kış bahçesinde 0 °C'de toplanan {m} g kar (saf buz sayılacak) bir ocakta tamamen eritilip {T2} °C'de içme suyu elde ediliyor. Bunun için kaç kalori ısı gerekir? (Buzun erime ısısı 80 cal/g, c<sub>su</sub> = 1 cal/g·°C)", "{m} g of snow (treat as pure ice) collected at 0 °C in the winter garden is melted completely on a stove to get drinking water at {T2} °C. How many calories of heat are needed? (Latent heat of fusion of ice 80 cal/g, c<sub>water</sub> = 1 cal/g·°C)", "{m} g Schnee (als reines Eis zu betrachten), die im Winter bei 0 °C im Garten gesammelt wurden, werden auf einem Herd vollständig geschmolzen, um Trinkwasser von {T2} °C zu erhalten. Wie viele Kalorien Wärme sind nötig? (Schmelzwärme von Eis 80 cal/g, c<sub>Wasser</sub> = 1 cal/g·°C)"),
+      },
+      { // 4: buzdolabı kalıbı
+        text: T("Bir buz kalıbından çıkarılan 0 °C'deki {m} g buz küpü, sıcak bir yaz günü masada tamamen eriyip suyun sıcaklığı {T2} °C'ye ulaşıyor. Buz ve su ortamdan toplam kaç kalori ısı almıştır? (Buzun erime ısısı 80 cal/g, c<sub>su</sub> = 1 cal/g·°C)", "On a hot summer day, {m} g of ice cubes at 0 °C taken from an ice tray melt completely on the table and the water reaches {T2} °C. How many calories in total have the ice and water absorbed from the surroundings? (Latent heat of fusion of ice 80 cal/g, c<sub>water</sub> = 1 cal/g·°C)", "An einem heißen Sommertag schmelzen {m} g Eiswürfel von 0 °C aus einer Eiswürfelform auf dem Tisch vollständig, und das Wasser erreicht {T2} °C. Wie viele Kalorien haben Eis und Wasser insgesamt aus der Umgebung aufgenommen? (Schmelzwärme von Eis 80 cal/g, c<sub>Wasser</sub> = 1 cal/g·°C)"),
+      },
+      { // 5: kutup araştırma
+        text: T("Bir kutup araştırma istasyonunda içme suyu için 0 °C'deki {m} g buz, ısıtıcıyla tamamen eritilip {T2} °C'ye getiriliyor. Isıtıcının buza vermesi gereken ısı kaç kaloridir? (Buzun erime ısısı 80 cal/g, c<sub>su</sub> = 1 cal/g·°C)", "At a polar research station, {m} g of ice at 0 °C is melted completely by a heater and brought to {T2} °C for drinking water. How many calories must the heater give to the ice? (Latent heat of fusion of ice 80 cal/g, c<sub>water</sub> = 1 cal/g·°C)", "In einer Polarforschungsstation werden {m} g Eis von 0 °C für Trinkwasser mit einem Heizgerät vollständig geschmolzen und auf {T2} °C gebracht. Wie viele Kalorien muss das Heizgerät dem Eis zuführen? (Schmelzwärme von Eis 80 cal/g, c<sub>Wasser</sub> = 1 cal/g·°C)"),
+      },
+    ],
   });
 
   add({
@@ -319,6 +334,21 @@
       "Boyu {L0} m olan bir metal çubuğun sıcaklığı {dT} °C artırılıyor. Metalin boyca uzama katsayısı {k}·10<sup>−5</sup> 1/°C olduğuna göre çubuk kaç mm uzar?",
       "The temperature of a {L0} m metal rod is raised by {dT} °C. The linear expansion coefficient is {k}·10<sup>−5</sup> 1/°C. By how many millimetres does the rod lengthen?",
       "Die Temperatur eines {L0} m langen Metallstabs steigt um {dT} °C. Der Längenausdehnungskoeffizient beträgt {k}·10<sup>−5</sup> 1/°C. Um wie viele Millimeter wird der Stab länger?"),
+    scenarios: [
+      {}, // 1: metal çubuk
+      { // 2: demiryolu rayı
+        text: T("Boyu {L0} m olan bir demiryolu rayının sıcaklığı yaz sıcağında {dT} °C artıyor. Çeliğin boyca uzama katsayısı {k}·10<sup>−5</sup> 1/°C olduğuna göre ray kaç mm uzar?", "In summer heat the temperature of a {L0} m railway rail rises by {dT} °C. The linear expansion coefficient of the steel is {k}·10<sup>−5</sup> 1/°C. By how many millimetres does the rail lengthen?", "Die Temperatur einer {L0} m langen Eisenbahnschiene steigt in der Sommerhitze um {dT} °C. Der Längenausdehnungskoeffizient des Stahls beträgt {k}·10<sup>−5</sup> 1/°C. Um wie viele Millimeter wird die Schiene länger?"),
+      },
+      { // 3: köprü
+        text: T("Boyu {L0} m olan bir köprü tabliyesinin sıcaklığı mevsim geçişinde {dT} °C yükseliyor. Tabliyenin malzemesinin boyca uzama katsayısı {k}·10<sup>−5</sup> 1/°C olduğuna göre tabliye kaç mm uzar?", "The temperature of a {L0} m bridge deck rises by {dT} °C as the seasons change. The linear expansion coefficient of the deck material is {k}·10<sup>−5</sup> 1/°C. By how many millimetres does the deck lengthen?", "Die Temperatur einer {L0} m langen Brückenfahrbahn steigt beim Jahreszeitenwechsel um {dT} °C. Der Längenausdehnungskoeffizient des Materials beträgt {k}·10<sup>−5</sup> 1/°C. Um wie viele Millimeter wird die Fahrbahn länger?"),
+      },
+      { // 4: boru hattı
+        text: T("Bir kalorifer tesisatındaki {L0} m uzunluğundaki bakır boru, içinden sıcak su geçince {dT} °C ısınıyor. Bakırın boyca uzama katsayısı {k}·10<sup>−5</sup> 1/°C olduğuna göre boru kaç mm uzar?", "A {L0} m copper pipe in a heating system warms by {dT} °C when hot water flows through it. The linear expansion coefficient of copper is {k}·10<sup>−5</sup> 1/°C. By how many millimetres does the pipe lengthen?", "Ein {L0} m langes Kupferrohr einer Heizungsanlage erwärmt sich um {dT} °C, wenn heißes Wasser hindurchströmt. Der Längenausdehnungskoeffizient von Kupfer beträgt {k}·10<sup>−5</sup> 1/°C. Um wie viele Millimeter wird das Rohr länger?"),
+      },
+      { // 5: elektrik teli
+        text: T("İki direk arasındaki {L0} m uzunluğundaki bir enerji nakil teli, gün boyunca {dT} °C ısınıyor. Telin boyca uzama katsayısı {k}·10<sup>−5</sup> 1/°C olduğuna göre tel kaç mm uzar?", "A {L0} m power line between two pylons warms by {dT} °C during the day. The linear expansion coefficient of the wire is {k}·10<sup>−5</sup> 1/°C. By how many millimetres does the wire lengthen?", "Eine {L0} m lange Stromleitung zwischen zwei Masten erwärmt sich im Lauf des Tages um {dT} °C. Der Längenausdehnungskoeffizient des Drahts beträgt {k}·10<sup>−5</sup> 1/°C. Um wie viele Millimeter wird der Draht länger?"),
+      },
+    ],
   });
 
   add({
@@ -331,6 +361,84 @@
       "Direnci {R} Ω olan bir ısıtıcı {V} V'luk gerilimle çalıştırılıyor. Isıtıcının harcadığı elektriksel güç kaç W'tır?",
       "A heater with a resistance of {R} Ω is run at {V} V. What electrical power does it use, in watts?",
       "Ein Heizgerät mit dem Widerstand {R} Ω wird an {V} V betrieben. Welche elektrische Leistung in Watt nimmt es auf?"),
+    // Kurgular: elektriksel güç P = V · I = V² / R = I² · R; etiket, düşük gerilim, akım, ısı.
+    scenarios: [
+      {}, // 1: ısıtıcının gücü (ana şablon)
+      { // 2: lamba etiketinden direnç
+        vars: { V: { values: [12, 110, 220] }, P: { values: [5, 10, 20, 40, 55, 60, 100] }, R: "V * V / P" },
+        where: ["R * 10 == round(R * 10)", "R <= 2000"],
+        answer: "R",
+        decimals: 1,
+        unit: "Ω",
+        distractors: ["V / P", "P / V", "V * P", "V * V / (2 * P)", "2 * V * V / P", "P * P / V"],
+        text: T(
+          "Bir lambanın üzerinde \"{V} V – {P} W\" yazmaktadır. Lamba bu değerlerle çalışırken direnci kaç Ω'dur?",
+          "A lamp is labelled \"{V} V – {P} W\". What is its resistance in ohms when it runs at these ratings?",
+          "Auf einer Lampe steht \"{V} V – {P} W\". Welchen Widerstand in Ohm hat sie im Betrieb mit diesen Nennwerten?"),
+        figure: (v, f) => {
+          const s = f.svg(200, 150);
+          s.add(f.circle(100, 58, 50, "lamp"), f.rect(82, 106, 36, 22, "obj", 3), f.line(84, 113, 116, 113, "thin"), f.line(84, 120, 116, 120, "thin"));
+          s.add(f.text(100, 58, f.$("V") + " V – " + f.$("P") + " W", { size: 11 }));
+          return s;
+        },
+        steps: {
+          tr: ["Etiket, lambanın {V} V gerilimde {P} W güç harcadığını söyler.", "P = V² / R ⇒ R = V² / P.", "R = {V}² / {P} = {=V*V} / {P} = {R:1} Ω."],
+          en: ["The label says the lamp uses {P} W at {V} V.", "P = V² / R ⇒ R = V² / P.", "R = {V}² / {P} = {=V*V} / {P} = {R:1} Ω."],
+          de: ["Der Aufdruck besagt: bei {V} V nimmt die Lampe {P} W auf.", "P = U² / R ⇒ R = U² / P.", "R = {V}² / {P} = {=V*V} / {P} = {R:1} Ω."],
+        },
+      },
+      { // 3: aynı cihaz farklı gerilimde (direnç sabit)
+        vars: { V1: { values: [220, 240] }, k: { values: [2, 4] }, P1: { values: [400, 800, 1000, 1200, 2000] }, V2: "V1 / k", P2: "P1 / (k * k)" },
+        where: [],
+        answer: "P2",
+        decimals: 1,
+        unit: "W",
+        distractors: ["P1 / k", "P1", "P1 * k", "P1 / (2 * k * k)", "P1 / (k * k * k)", "2 * P1 / (k * k)"],
+        text: T(
+          "Üzerinde \"{V1} V – {P1} W\" yazan bir su ısıtıcısı yanlışlıkla {V2} V'luk bir hatta çalıştırılıyor. Isıtıcının direnci değişmediğine göre bu durumda harcadığı güç kaç W olur?",
+          "A kettle labelled \"{V1} V – {P1} W\" is mistakenly run on a {V2} V line. Its resistance does not change. What power in watts does it use in this case?",
+          "Ein Wasserkocher mit dem Aufdruck \"{V1} V – {P1} W\" wird versehentlich an {V2} V betrieben. Sein Widerstand ändert sich nicht. Welche Leistung in Watt nimmt er dann auf?"),
+        steps: {
+          tr: ["Önce direnci bulalım: R = V₁² / P₁ = {V1}² / {P1} = {=V1*V1/P1:2} Ω.", "Yeni güç: P₂ = V₂² / R = {V2}² / {=V1*V1/P1:2} = {P2:1} W.", "Kısa yol: Direnç sabitken P ∝ V². Gerilim 1/{k} katına indiği için güç 1/{=k*k} katına iner: {P1} / {=k*k} = {P2:1} W."],
+          en: ["First the resistance: R = V₁² / P₁ = {V1}² / {P1} = {=V1*V1/P1:2} Ω.", "New power: P₂ = V₂² / R = {V2}² / {=V1*V1/P1:2} = {P2:1} W.", "Shortcut: with constant resistance P ∝ V². The voltage falls to 1/{k}, so the power falls to 1/{=k*k}: {P1} / {=k*k} = {P2:1} W."],
+          de: ["Zuerst der Widerstand: R = U₁² / P₁ = {V1}² / {P1} = {=V1*V1/P1:2} Ω.", "Neue Leistung: P₂ = U₂² / R = {V2}² / {=V1*V1/P1:2} = {P2:1} W.", "Kurzweg: Bei konstantem Widerstand gilt P ∝ U². Die Spannung sinkt auf 1/{k}, die Leistung also auf 1/{=k*k}: {P1} / {=k*k} = {P2:1} W."],
+        },
+      },
+      { // 4: elektrikli süpürge, gerilim ve akımdan güç
+        vars: { V: { values: [220, 230] }, I: { values: [2.5, 3, 4, 4.5, 5, 6.5] } },
+        where: [],
+        answer: "V * I",
+        decimals: 0,
+        unit: "W",
+        distractors: ["V / I", "V * I * I", "V * I / 2", "V + I", "V * V / I", "2 * V * I"],
+        text: T(
+          "{V} V'luk prize takılı bir elektrikli süpürge çalışırken hattan {I} A akım çekiyor. Süpürgenin elektriksel gücü kaç W'tır?",
+          "A vacuum cleaner plugged into a {V} V socket draws {I} A while running. What is its electrical power in watts?",
+          "Ein Staubsauger an einer {V}-V-Steckdose zieht im Betrieb {I} A. Wie groß ist seine elektrische Leistung in Watt?"),
+        steps: {
+          tr: ["Elektriksel güç: P = V · I (bu bağıntı motorlu cihazlar için de geçerlidir).", "P = {V} V · {I} A = {=V*I} W."],
+          en: ["Electrical power: P = V · I (this also holds for devices with a motor).", "P = {V} V · {I} A = {=V*I} W."],
+          de: ["Elektrische Leistung: P = U · I (gilt auch für Geräte mit Motor).", "P = {V} V · {I} A = {=V*I} W."],
+        },
+      },
+      { // 5: direnç telinde açığa çıkan ısı (Joule)
+        vars: { R: { values: [5, 10, 20, 40] }, I: { values: [0.5, 1, 1.5, 2] }, t: { values: [30, 60, 120, 300] } },
+        where: [],
+        answer: "I * I * R * t",
+        decimals: 0,
+        unit: "J",
+        distractors: ["I * R * t", "I * I * R", "I * R * R * t", "I * I * R * t / 2", "I * I * R * t / 60", "2 * I * I * R * t"],
+        text: T(
+          "Bir lehim havyasının ısıtıcı telinin direnci {R} Ω'dur. Telden {I} A akım geçtiğinde {t} s içinde telde açığa çıkan ısı enerjisi kaç J'dir?",
+          "The heating element of a soldering iron has a resistance of {R} Ω. When {I} A flows through it, how much heat energy in joules is released in {t} s?",
+          "Das Heizelement eines Lötkolbens hat einen Widerstand von {R} Ω. Wie viel Wärmeenergie in Joule wird in {t} s frei, wenn {I} A fließen?"),
+        steps: {
+          tr: ["Telde harcanan güç: P = I² · R = {I}² · {R} = {=I*I*R} W.", "Açığa çıkan ısı: Q = P · t = {=I*I*R} · {t} = {=I*I*R*t} J."],
+          en: ["Power in the element: P = I² · R = {I}² · {R} = {=I*I*R} W.", "Heat released: Q = P · t = {=I*I*R} · {t} = {=I*I*R*t} J."],
+          de: ["Leistung im Heizelement: P = I² · R = {I}² · {R} = {=I*I*R} W.", "Freiwerdende Wärme: Q = P · t = {=I*I*R} · {t} = {=I*I*R*t} J."],
+        },
+      },
+    ],
   });
 
   add({
@@ -344,19 +452,233 @@
       "Dirençleri R<sub>K</sub> = {RK} Ω, R<sub>L</sub> = {RL} Ω ve R<sub>M</sub> = {RM} Ω olan K, L, M lambalarından L ve M birbirine paralel bağlanmış, bu grup K lambasıyla seri olarak {V} V'luk üretece bağlanmıştır. Lambaların güçleri (parlaklıkları) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir? (Lamba dirençleri sabit, üretecin iç direnci önemsiz)",
       "Lamps K, L and M have resistances R<sub>K</sub> = {RK} Ω, R<sub>L</sub> = {RL} Ω and R<sub>M</sub> = {RM} Ω. L and M are in parallel, and this pair is in series with K across a {V} V source. What is the relationship between their powers (brightness) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Constant lamp resistances, ideal source)",
       "Die Lampen K, L, M haben die Widerstände R<sub>K</sub> = {RK} Ω, R<sub>L</sub> = {RL} Ω und R<sub>M</sub> = {RM} Ω. L und M sind parallel geschaltet, diese Gruppe liegt mit K in Reihe an {V} V. Welche Beziehung besteht zwischen den Leistungen (Helligkeiten) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Konstante Widerstände, ideale Quelle)"),
+    // Kurgular: lamba parlaklıklarının (güçlerinin) sıralanması; farklı bağlantı ve veri türü.
+    scenarios: [
+      {}, // 1: K seri (L ∥ M) (ana şablon)
+      { // 2: K–L seri kolu, M'ye paralel
+        vars: { RK: { values: [2, 3, 4, 6] }, RL: { values: [2, 3, 4, 6] }, RM: { values: [4, 6, 8, 12] }, V: { values: [12, 24] }, I: "V / (RK + RL)" },
+        where: ["RK != RL"],
+        items: { K: "I * I * RK", L: "I * I * RL", M: "V * V / RM" },
+        symbol: "P",
+        text: T(
+          "Dirençleri R<sub>K</sub> = {RK} Ω, R<sub>L</sub> = {RL} Ω ve R<sub>M</sub> = {RM} Ω olan lambalardan K ve L seri bağlanmış, M lambası bu ikiliye paralel olarak {V} V'luk üretece bağlanmıştır. Lambaların güçleri (parlaklıkları) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir? (Lamba dirençleri sabit, üretecin iç direnci önemsiz)",
+          "Lamps K and L (R<sub>K</sub> = {RK} Ω, R<sub>L</sub> = {RL} Ω) are in series, and lamp M (R<sub>M</sub> = {RM} Ω) is connected in parallel with this pair across a {V} V source. What is the relationship between their powers (brightness) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Constant lamp resistances, ideal source)",
+          "Die Lampen K und L (R<sub>K</sub> = {RK} Ω, R<sub>L</sub> = {RL} Ω) liegen in Reihe; die Lampe M (R<sub>M</sub> = {RM} Ω) ist parallel zu diesem Paar an {V} V angeschlossen. Welche Beziehung besteht zwischen den Leistungen (Helligkeiten) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Konstante Widerstände, ideale Quelle)"),
+        figure: (v, f) => {
+          const s = f.svg(320, 200);
+          const lamp = (x, y, n) => f.circle(x, y, 13, "lamp") + f.line(x - 9, y - 9, x + 9, y + 9, "thin") + f.line(x + 9, y - 9, x - 9, y + 9, "thin") + f.text(x, y - 24, n);
+          s.add(f.line(40, 50, 107, 50), lamp(120, 50, "K"), f.line(133, 50, 187, 50), lamp(200, 50, "L"), f.line(213, 50, 280, 50));
+          s.add(f.line(40, 110, 147, 110), lamp(160, 110, "M"), f.line(173, 110, 280, 110), f.dot(40, 110), f.dot(280, 110));
+          s.add(f.line(40, 50, 40, 170), f.line(280, 50, 280, 170), f.battery(40, 170, 280, 170, f.$("V") + " V"));
+          return s;
+        },
+        steps: {
+          tr: ["Paralel kolların her birinin uçlarında {V} V vardır.", "M kolu: P<sub>M</sub> = V² / R<sub>M</sub> = {V}² / {RM} = {=V*V/RM:2} W.", "K–L kolu: I = {V} / ({RK} + {RL}) = {I:2} A; P<sub>K</sub> = I² · R<sub>K</sub> = {=I*I*RK:2} W, P<sub>L</sub> = I² · R<sub>L</sub> = {=I*I*RL:2} W.", "Seri kolda aynı akımda direnci büyük olan lamba daha parlaktır; M ise tüm gerilimi tek başına aldığı için ayrıca hesaplanmalıdır."],
+          en: ["Each parallel branch has {V} V across it.", "Branch M: P<sub>M</sub> = V² / R<sub>M</sub> = {V}² / {RM} = {=V*V/RM:2} W.", "Branch K–L: I = {V} / ({RK} + {RL}) = {I:2} A; P<sub>K</sub> = I² · R<sub>K</sub> = {=I*I*RK:2} W, P<sub>L</sub> = I² · R<sub>L</sub> = {=I*I*RL:2} W.", "In the series branch, with equal current the larger resistance is brighter; M gets the full voltage alone and must be calculated separately."],
+          de: ["An jedem Parallelzweig liegen {V} V.", "Zweig M: P<sub>M</sub> = U² / R<sub>M</sub> = {V}² / {RM} = {=V*V/RM:2} W.", "Zweig K–L: I = {V} / ({RK} + {RL}) = {I:2} A; P<sub>K</sub> = I² · R<sub>K</sub> = {=I*I*RK:2} W, P<sub>L</sub> = I² · R<sub>L</sub> = {=I*I*RL:2} W.", "Im Reihenzweig leuchtet bei gleichem Strom der größere Widerstand heller; M erhält allein die volle Spannung und wird getrennt berechnet."],
+        },
+      },
+      { // 3: etiketli lambalar seri bağlanıyor (P ∝ R)
+        vars: { VK: { values: [6, 12] }, PK: { values: [3, 6, 12] }, VL: { values: [6, 12] }, PL: { values: [3, 6, 12] }, VM: { values: [6, 12] }, PM: { values: [3, 6, 12] },
+          RK: "VK * VK / PK", RL: "VL * VL / PL", RM: "VM * VM / PM" },
+        where: ["!(RK == RL and RL == RM)", "!(VK == VL and VL == VM)"],
+        items: { K: "RK", L: "RL", M: "RM" },
+        symbol: "P",
+        text: T(
+          "Üzerlerinde yazan değerler tabloda verilen K, L, M lambaları bir üretece seri bağlanıyor. Lambaların bu devredeki güçleri (parlaklıkları) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir? (Lamba dirençleri sabit; hiçbir lamba bozulmuyor.)",
+          "Lamps K, L and M, with the ratings shown in the table, are connected in series to a source. What is the relationship between their powers (brightness) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> in this circuit? (Constant lamp resistances; no lamp burns out.)",
+          "Die Lampen K, L und M mit den Nennwerten aus der Tabelle werden in Reihe an eine Quelle angeschlossen. Welche Beziehung besteht zwischen ihren Leistungen (Helligkeiten) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> in dieser Schaltung? (Konstante Widerstände; keine Lampe brennt durch.)"),
+        figure: (v, f) => {
+          const s = f.svg(300, 150);
+          s.add(f.table(10, 8, [70, 200], 32, [
+            [f.t({ tr: "Lamba", en: "Lamp", de: "Lampe" }), f.t({ tr: "Etiket", en: "Rating", de: "Nennwerte" })],
+            ["K", f.n(v.VK) + " V – " + f.n(v.PK) + " W"], ["L", f.n(v.VL) + " V – " + f.n(v.PL) + " W"], ["M", f.n(v.VM) + " V – " + f.n(v.PM) + " W"],
+          ]));
+          return s;
+        },
+        steps: {
+          tr: ["Etiketten direnç: R = V² / P. R<sub>K</sub> = {VK}² / {PK} = {RK:1} Ω, R<sub>L</sub> = {VL}² / {PL} = {RL:1} Ω, R<sub>M</sub> = {VM}² / {PM} = {RM:1} Ω.", "Seri devrede hepsinden aynı akım geçer: P = I² · R, yani güç dirençle orantılıdır.", "Etiketteki gücün büyük olması bu devrede daha parlak yanacağı anlamına gelmez; sıralamayı dirençler belirler."],
+          en: ["Resistance from the rating: R = V² / P. R<sub>K</sub> = {VK}² / {PK} = {RK:1} Ω, R<sub>L</sub> = {VL}² / {PL} = {RL:1} Ω, R<sub>M</sub> = {VM}² / {PM} = {RM:1} Ω.", "In series all carry the same current: P = I² · R, so power is proportional to resistance.", "A higher rated power does not mean brighter here; the resistances decide the order."],
+          de: ["Widerstand aus den Nennwerten: R = U² / P. R<sub>K</sub> = {VK}² / {PK} = {RK:1} Ω, R<sub>L</sub> = {VL}² / {PL} = {RL:1} Ω, R<sub>M</sub> = {VM}² / {PM} = {RM:1} Ω.", "In Reihe fließt durch alle derselbe Strom: P = I² · R, die Leistung ist also proportional zum Widerstand.", "Eine höhere Nennleistung bedeutet hier nicht hellere Lampe; die Widerstände bestimmen die Reihenfolge."],
+        },
+      },
+      { // 4: etiketli lambalar paralel bağlanıyor (P ∝ 1/R)
+        vars: { V: { values: [110, 220] }, PK: { values: [25, 40, 60, 100] }, PL: { values: [25, 40, 60, 100] }, PM: { values: [25, 40, 60, 100] } },
+        where: ["!(PK == PL and PL == PM)"],
+        items: { K: "V * V / (220 * 220 / PK)", L: "V * V / (220 * 220 / PL)", M: "V * V / (220 * 220 / PM)" },
+        symbol: "P",
+        text: T(
+          "Üzerlerinde sırasıyla \"220 V – {PK} W\", \"220 V – {PL} W\" ve \"220 V – {PM} W\" yazan K, L, M lambaları {V} V'luk bir hatta paralel bağlanıyor. Lambaların güçleri (parlaklıkları) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub> arasındaki ilişki nedir? (Lamba dirençleri sabit)",
+          "Lamps K, L and M, labelled \"220 V – {PK} W\", \"220 V – {PL} W\" and \"220 V – {PM} W\", are connected in parallel to a {V} V line. What is the relationship between their powers (brightness) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Constant lamp resistances)",
+          "Die Lampen K, L und M mit den Aufdrucken \"220 V – {PK} W\", \"220 V – {PL} W\" und \"220 V – {PM} W\" werden parallel an eine {V}-V-Leitung angeschlossen. Welche Beziehung besteht zwischen ihren Leistungen (Helligkeiten) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Konstante Widerstände)"),
+        figure: (v, f) => {
+          const s = f.svg(320, 170);
+          const lamp = (x, y, n) => f.circle(x, y, 13, "lamp") + f.line(x - 9, y - 9, x + 9, y + 9, "thin") + f.line(x + 9, y - 9, x - 9, y + 9, "thin") + f.text(x + 20, y, n, { a: "start" });
+          s.add(f.line(60, 30, 280, 30), f.line(60, 130, 280, 130), f.text(30, 80, f.$("V") + " V", { cls: "mut" }), f.line(60, 30, 60, 130, "thin"));
+          [[110, "K"], [180, "L"], [250, "M"]].forEach(([x, n]) => s.add(f.dot(x, 30), f.dot(x, 130), f.line(x, 30, x, 67), lamp(x, 80, n), f.line(x, 93, x, 130)));
+          return s;
+        },
+        steps: {
+          tr: ["Etiketten direnç: R = 220² / P. Etiket gücü büyük olan lambanın direnci küçüktür.", "Paralel bağlı lambaların hepsinin uçlarında {V} V vardır; P = V² / R olduğundan güç 1/R ile, yani etiket gücüyle orantılıdır.", "P<sub>K</sub> = {V}² · {PK} / 220² = {=V*V*PK/48400:2} W, P<sub>L</sub> = {=V*V*PL/48400:2} W, P<sub>M</sub> = {=V*V*PM/48400:2} W."],
+          en: ["Resistance from the label: R = 220² / P. A higher rated power means a smaller resistance.", "All lamps in parallel have {V} V across them; P = V² / R, so the power is proportional to 1/R, i.e. to the rated power.", "P<sub>K</sub> = {V}² · {PK} / 220² = {=V*V*PK/48400:2} W, P<sub>L</sub> = {=V*V*PL/48400:2} W, P<sub>M</sub> = {=V*V*PM/48400:2} W."],
+          de: ["Widerstand aus dem Aufdruck: R = 220² / P. Größere Nennleistung bedeutet kleineren Widerstand.", "Alle parallelen Lampen liegen an {V} V; P = U² / R, die Leistung ist also proportional zu 1/R, d. h. zur Nennleistung.", "P<sub>K</sub> = {V}² · {PK} / 220² = {=V*V*PK/48400:2} W, P<sub>L</sub> = {=V*V*PL/48400:2} W, P<sub>M</sub> = {=V*V*PM/48400:2} W."],
+        },
+      },
+      { // 5: K seri, L ∥ M ∥ N (dört lamba)
+        vars: { RK: { values: [1, 2, 3] }, RL: { values: [2, 3, 6] }, RM: { values: [3, 6] }, RN: { values: [2, 6, 12] }, V: { values: [12, 24] },
+          Rp: "1 / (1 / RL + 1 / RM + 1 / RN)", I: "V / (RK + Rp)", Vp: "I * Rp" },
+        where: ["!(RL == RM and RM == RN)"],
+        items: { K: "I * I * RK", L: "Vp * Vp / RL", M: "Vp * Vp / RM", N: "Vp * Vp / RN" },
+        symbol: "P",
+        text: T(
+          "Dirençleri R<sub>L</sub> = {RL} Ω, R<sub>M</sub> = {RM} Ω ve R<sub>N</sub> = {RN} Ω olan L, M, N lambaları birbirine paralel bağlanmış; bu grup R<sub>K</sub> = {RK} Ω'luk K lambasıyla seri olarak {V} V'luk üretece bağlanmıştır. Lambaların güçleri P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, P<sub>N</sub> arasındaki ilişki nedir? (Lamba dirençleri sabit, üretecin iç direnci önemsiz)",
+          "Lamps L, M and N (R<sub>L</sub> = {RL} Ω, R<sub>M</sub> = {RM} Ω, R<sub>N</sub> = {RN} Ω) are in parallel, and this group is in series with lamp K (R<sub>K</sub> = {RK} Ω) across a {V} V source. What is the relationship between the powers P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, P<sub>N</sub>? (Constant lamp resistances, ideal source)",
+          "Die Lampen L, M und N (R<sub>L</sub> = {RL} Ω, R<sub>M</sub> = {RM} Ω, R<sub>N</sub> = {RN} Ω) sind parallel geschaltet; diese Gruppe liegt mit der Lampe K (R<sub>K</sub> = {RK} Ω) in Reihe an {V} V. Welche Beziehung besteht zwischen den Leistungen P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, P<sub>N</sub>? (Konstante Widerstände, ideale Quelle)"),
+        figure: (v, f) => {
+          const s = f.svg(330, 230);
+          const lamp = (x, y, n) => f.circle(x, y, 12, "lamp") + f.line(x - 8, y - 8, x + 8, y + 8, "thin") + f.line(x + 8, y - 8, x - 8, y + 8, "thin") + f.text(x, y - 22, n);
+          s.add(f.line(30, 100, 68, 100), lamp(80, 100, "K"), f.line(92, 100, 150, 100), f.line(150, 40, 150, 160), f.line(280, 40, 280, 160));
+          [[40, "L"], [100, "M"], [160, "N"]].forEach(([y, n]) => s.add(f.line(150, y, 203, y), lamp(215, y, n), f.line(227, y, 280, y), f.dot(150, y), f.dot(280, y)));
+          s.add(f.line(30, 100, 30, 200), f.line(280, 160, 280, 200), f.battery(30, 200, 280, 200, f.$("V") + " V"));
+          return s;
+        },
+        steps: {
+          tr: ["Paralel grup: 1/R<sub>p</sub> = 1/{RL} + 1/{RM} + 1/{RN} ⇒ R<sub>p</sub> = {Rp:3} Ω.", "Ana akım: I = {V} / ({RK} + {Rp:3}) = {I:3} A; P<sub>K</sub> = I² · R<sub>K</sub> = {=I*I*RK:2} W.", "Grubun gerilimi: V<sub>p</sub> = I · R<sub>p</sub> = {Vp:3} V. Paralel lambalarda P = V<sub>p</sub>² / R: P<sub>L</sub> = {=Vp*Vp/RL:2} W, P<sub>M</sub> = {=Vp*Vp/RM:2} W, P<sub>N</sub> = {=Vp*Vp/RN:2} W.", "Paralel lambalar arasında direnci küçük olan daha parlaktır; K ise ana akımın tamamını taşır."],
+          en: ["Parallel group: 1/R<sub>p</sub> = 1/{RL} + 1/{RM} + 1/{RN} ⇒ R<sub>p</sub> = {Rp:3} Ω.", "Main current: I = {V} / ({RK} + {Rp:3}) = {I:3} A; P<sub>K</sub> = I² · R<sub>K</sub> = {=I*I*RK:2} W.", "Group voltage: V<sub>p</sub> = I · R<sub>p</sub> = {Vp:3} V. For the parallel lamps P = V<sub>p</sub>² / R: P<sub>L</sub> = {=Vp*Vp/RL:2} W, P<sub>M</sub> = {=Vp*Vp/RM:2} W, P<sub>N</sub> = {=Vp*Vp/RN:2} W.", "Among parallel lamps the smaller resistance is brighter; K carries the whole main current."],
+          de: ["Parallelgruppe: 1/R<sub>p</sub> = 1/{RL} + 1/{RM} + 1/{RN} ⇒ R<sub>p</sub> = {Rp:3} Ω.", "Gesamtstrom: I = {V} / ({RK} + {Rp:3}) = {I:3} A; P<sub>K</sub> = I² · R<sub>K</sub> = {=I*I*RK:2} W.", "Gruppenspannung: U<sub>p</sub> = I · R<sub>p</sub> = {Vp:3} V. Für die parallelen Lampen P = U<sub>p</sub>² / R: P<sub>L</sub> = {=Vp*Vp/RL:2} W, P<sub>M</sub> = {=Vp*Vp/RM:2} W, P<sub>N</sub> = {=Vp*Vp/RN:2} W.", "Unter parallelen Lampen leuchtet die mit kleinerem Widerstand heller; K führt den gesamten Strom."],
+        },
+      },
+    ],
   });
 
   add({
     id: "fiz10-uretec-seri", topic: "elektrik", grade: 10, level: 2,
     vars: { n: { values: [2, 3, 4] }, e: { values: [1.5, 3, 6, 9] }, r: { values: [0.5, 1] }, R: { values: [2, 4, 5, 10] }, I: "n * e / (R + n * r)" },
     where: "abs(I * 100 - round(I * 100)) < 0.000001",
-    answer: "I", unit: "A",
-    distractors: ["n * e / R", "e / (R + r)", "n * e / (R + r)", "e / R"],
+    answer: "I", unit: "A", decimals: 2,
+    distractors: ["n * e / R", "e / (R + r)", "n * e / (R + r)", "e / R", "e / (R + n * r)", "n * e / (R + n * r) / 2"],
     text: T(
       "Her birinin emk'sı {e} V ve iç direnci {r} Ω olan {n} özdeş üreteç seri bağlanarak {R} Ω'luk bir dirence bağlanıyor. Devreden geçen akım kaç A'dir?",
       "{n} identical cells, each with emf {e} V and internal resistance {r} Ω, are connected in series to a {R} Ω resistor. What current flows, in amperes?",
       "{n} gleiche Zellen mit je {e} V Quellenspannung und {r} Ω Innenwiderstand sind in Reihe an einen Widerstand von {R} Ω angeschlossen. Welcher Strom in Ampere fließt?"),
+    // Kurgular: emk ve iç direnç (I = ΣE / (R + Σr)); paralel pil, ölçümden iç direnç, ters bağlı pil, iki ölçüm.
+    scenarios: [
+      {}, // 1: seri özdeş piller (ana şablon)
+      { // 2: paralel özdeş piller
+        vars: { n: { values: [2, 3, 4] }, e: { values: [1.5, 3, 6, 9] }, r: { values: [0.6, 1.2, 2.4] }, R: { values: [1, 2, 2.6, 3.2, 5.6] }, I: "e / (R + r / n)" },
+        where: ["abs(I * 100 - round(I * 100)) < 0.000001"],
+        answer: "I",
+        decimals: 2,
+        unit: "A",
+        distractors: ["n * e / (R + r / n)", "e / (R + r)", "e / (R + n * r)", "e / R", "n * e / (R + n * r)"],
+        text: T(
+          "Her birinin emk'sı {e} V ve iç direnci {r} Ω olan {n} özdeş pil paralel bağlanarak {R} Ω'luk bir dirence bağlanıyor. Dirençten geçen akım kaç A'dir?",
+          "{n} identical cells, each with emf {e} V and internal resistance {r} Ω, are connected in parallel to a {R} Ω resistor. What current flows through the resistor, in amperes?",
+          "{n} gleiche Zellen mit je {e} V Quellenspannung und {r} Ω Innenwiderstand werden parallel geschaltet und an einen Widerstand von {R} Ω angeschlossen. Welcher Strom in Ampere fließt durch den Widerstand?"),
+        figure: (v, f) => {
+          const s = f.svg(320, 200);
+          for (let i = 0; i < v.n; i++) { const y = 30 + i * 34; s.add(f.battery(60, y, 200, y, ""), f.dot(60, y), f.dot(200, y)); }
+          const yb = 30 + (v.n - 1) * 34;
+          s.add(f.line(60, 30, 60, yb), f.line(200, 30, 200, yb), f.line(60, yb, 60, 180), f.line(200, 30, 280, 30), f.line(280, 30, 280, 180), f.resistor(60, 180, 280, 180, f.$("R") + " Ω"));
+          s.add(f.text(130, yb + 22, f.$("n") + " × (" + f.$("e") + " V, " + f.$("r") + " Ω)", { cls: "mut" }));
+          return s;
+        },
+        steps: {
+          tr: ["Özdeş piller paralel bağlanınca emk değişmez: E = {e} V.", "İç dirençler paralel olur: r<sub>eş</sub> = {r} / {n} = {=r/n:2} Ω.", "I = E / (R + r<sub>eş</sub>) = {e} / ({R} + {=r/n:2}) = {I:2} A."],
+          en: ["Identical cells in parallel keep the same emf: E = {e} V.", "The internal resistances are in parallel: r<sub>eq</sub> = {r} / {n} = {=r/n:2} Ω.", "I = E / (R + r<sub>eq</sub>) = {e} / ({R} + {=r/n:2}) = {I:2} A."],
+          de: ["Gleiche Zellen parallel behalten die Quellenspannung: E = {e} V.", "Die Innenwiderstände liegen parallel: r<sub>ges</sub> = {r} / {n} = {=r/n:2} Ω.", "I = E / (R + r<sub>ges</sub>) = {e} / ({R} + {=r/n:2}) = {I:2} A."],
+        },
+      },
+      { // 3: voltmetre ölçümlerinden iç direnç
+        vars: { E: { values: [4.5, 6, 9, 12] }, R: { values: [2, 4, 5, 8, 10] }, r: { values: [0.5, 1, 1.5, 2] }, V: "E * R / (R + r)" },
+        where: ["V * 100 == round(V * 100)"],
+        answer: "r",
+        decimals: 2,
+        unit: "Ω",
+        distractors: ["(E - V) / R", "R * V / (E - V)", "E / R", "R * (E - V) / E", "E / V", "2 * r"],
+        text: T(
+          "Bir pilin uçlarına bağlanan ideal voltmetre, devrede başka eleman yokken {E} V gösteriyor. Pile {R} Ω'luk bir direnç bağlanınca voltmetre {V} V göstermeye başlıyor. Pilin iç direnci kaç Ω'dur?",
+          "An ideal voltmeter across a battery reads {E} V when nothing else is connected. When a {R} Ω resistor is connected to the battery, the voltmeter reads {V} V. What is the internal resistance of the battery in ohms?",
+          "Ein ideales Voltmeter an einer Batterie zeigt ohne weitere Last {E} V. Wird ein Widerstand von {R} Ω angeschlossen, zeigt es {V} V. Wie groß ist der Innenwiderstand der Batterie in Ohm?"),
+        figure: (v, f) => {
+          const s = f.svg(320, 215);
+          s.add(f.battery(60, 140, 260, 140, "E, r"), f.line(60, 140, 60, 50), f.line(260, 140, 260, 50), f.resistor(60, 50, 260, 50, f.$("R") + " Ω"));
+          s.add(f.dot(90, 140), f.dot(230, 140), f.line(90, 140, 90, 195), f.line(230, 140, 230, 195), f.line(90, 195, 148, 195), f.line(172, 195, 230, 195), f.circle(160, 195, 12), f.text(160, 195, "V"));
+          return s;
+        },
+        steps: {
+          tr: ["Devre açıkken akım yoktur; voltmetre emk'yı gösterir: E = {E} V.", "Direnç bağlanınca akım: I = V / R = {V} / {R} = {=V/R:3} A.", "İç dirençte kaybolan gerilim: E − V = {E} − {V} = {=E-V:2} V.", "r = (E − V) / I = {=E-V:2} / {=V/R:3} = {r:2} Ω."],
+          en: ["With an open circuit no current flows; the voltmeter shows the emf: E = {E} V.", "With the resistor connected the current is I = V / R = {V} / {R} = {=V/R:3} A.", "Voltage lost in the internal resistance: E − V = {E} − {V} = {=E-V:2} V.", "r = (E − V) / I = {=E-V:2} / {=V/R:3} = {r:2} Ω."],
+          de: ["Im offenen Kreis fließt kein Strom; das Voltmeter zeigt die Quellenspannung: E = {E} V.", "Mit Widerstand fließt I = U / R = {V} / {R} = {=V/R:3} A.", "Am Innenwiderstand fallen E − U = {E} − {V} = {=E-V:2} V ab.", "r = (E − U) / I = {=E-V:2} / {=V/R:3} = {r:2} Ω."],
+        },
+      },
+      { // 4: ters bağlı iki pil
+        vars: { E1: { values: [9, 12, 15] }, E2: { values: [3, 4.5, 6] }, r1: { values: [0.5, 1] }, r2: { values: [0.5, 1] }, R: { values: [2, 3, 4, 5] }, I: "(E1 - E2) / (R + r1 + r2)" },
+        where: ["I * 100 == round(I * 100)"],
+        answer: "I",
+        decimals: 2,
+        unit: "A",
+        distractors: ["(E1 + E2) / (R + r1 + r2)", "(E1 - E2) / R", "E1 / (R + r1)", "(E1 + E2) / R", "(E1 - E2) / (R + r1)", "E1 / (R + r1 + r2)", "E2 / (R + r1 + r2)", "I / 2"],
+        text: T(
+          "Emk'ları {E1} V ve {E2} V, iç dirençleri {r1} Ω ve {r2} Ω olan iki pil, şekildeki gibi birbirine ters yönde (aynı kutuplar karşılıklı) seri bağlanıp {R} Ω'luk dirence bağlanıyor. Devreden geçen akım kaç A'dir?",
+          "Two cells with emfs {E1} V and {E2} V and internal resistances {r1} Ω and {r2} Ω are connected in series but opposing each other (like poles facing), as shown, to a {R} Ω resistor. What current flows in the circuit, in amperes?",
+          "Zwei Zellen mit {E1} V und {E2} V Quellenspannung und {r1} Ω bzw. {r2} Ω Innenwiderstand werden wie abgebildet gegeneinander (gleiche Pole zueinander) in Reihe an einen Widerstand von {R} Ω geschaltet. Welcher Strom in Ampere fließt?"),
+        figure: (v, f) => {
+          const s = f.svg(330, 180);
+          s.add(f.resistor(40, 40, 290, 40, f.$("R") + " Ω"), f.line(40, 40, 40, 130), f.line(290, 40, 290, 130));
+          s.add(f.battery(40, 130, 160, 130, f.$("E1") + " V, " + f.$("r1") + " Ω"), f.battery(290, 130, 170, 130, f.$("E2") + " V, " + f.$("r2") + " Ω"), f.line(160, 130, 170, 130));
+          return s;
+        },
+        steps: {
+          tr: ["Ters bağlı pillerin emk'ları birbirine karşı koyar: E<sub>net</sub> = {E1} − {E2} = {=E1-E2} V (akım büyük emk'lı pilin yönünde akar).", "Tüm dirençler seridir: R<sub>top</sub> = {R} + {r1} + {r2} = {=R+r1+r2} Ω.", "I = {=E1-E2} / {=R+r1+r2} = {I:2} A."],
+          en: ["Opposing cells work against each other: E<sub>net</sub> = {E1} − {E2} = {=E1-E2} V (current flows in the direction set by the larger emf).", "All resistances are in series: R<sub>tot</sub> = {R} + {r1} + {r2} = {=R+r1+r2} Ω.", "I = {=E1-E2} / {=R+r1+r2} = {I:2} A."],
+          de: ["Gegeneinander geschaltete Zellen wirken entgegen: E<sub>netto</sub> = {E1} − {E2} = {=E1-E2} V (der Strom fließt in Richtung der größeren Quellenspannung).", "Alle Widerstände liegen in Reihe: R<sub>ges</sub> = {R} + {r1} + {r2} = {=R+r1+r2} Ω.", "I = {=E1-E2} / {=R+r1+r2} = {I:2} A."],
+        },
+      },
+      { // 5: iki farklı yükle yapılan ölçümden emk
+        vars: { E: { values: [3, 4.5, 6, 9, 12] }, r: { values: [0.5, 1, 2] }, R1: { values: [1, 2, 4] }, R2: { values: [5, 8, 10] }, I1: "E / (R1 + r)", I2: "E / (R2 + r)" },
+        where: ["I1 * 1000 == round(I1 * 1000)", "I2 * 1000 == round(I2 * 1000)"],
+        answer: "E",
+        decimals: 1,
+        unit: "V",
+        distractors: ["I1 * R1", "I2 * R2", "I1 * R1 + I2 * R2", "(I1 + I2) * (R1 + R2) / 2", "I1 * R2", "I2 * R1", "2 * E"],
+        text: T(
+          "Bir pile önce {R1} Ω'luk direnç bağlandığında devreden {I1} A, sonra yalnız {R2} Ω'luk direnç bağlandığında {I2} A akım geçiyor. Pilin emk'sı kaç V'tur?",
+          "When a {R1} Ω resistor is connected to a battery, {I1} A flows; when only a {R2} Ω resistor is connected instead, {I2} A flows. What is the emf of the battery in volts?",
+          "Wird an eine Batterie ein Widerstand von {R1} Ω angeschlossen, fließen {I1} A; wird stattdessen nur ein Widerstand von {R2} Ω angeschlossen, fließen {I2} A. Wie groß ist die Quellenspannung der Batterie in Volt?"),
+        figure: (v, f) => {
+          const s = f.svg(340, 120);
+          s.add(f.table(10, 10, [120, 100, 100], 32, [[f.t({ tr: "Dış direnç (Ω)", en: "External R (Ω)", de: "Außenwid. (Ω)" }), f.n(v.R1), f.n(v.R2)], [f.t({ tr: "Akım (A)", en: "Current (A)", de: "Strom (A)" }), f.n(v.I1), f.n(v.I2)]]));
+          return s;
+        },
+        steps: {
+          tr: ["Her iki durumda E = I · (R + r) yazılır: E = {I1} · ({R1} + r) ve E = {I2} · ({R2} + r).", "Eşitleyelim: {I1} · {R1} + {I1} · r = {I2} · {R2} + {I2} · r ⇒ r = ({I2} · {R2} − {I1} · {R1}) / ({I1} − {I2}) = {r} Ω.", "E = {I1} · ({R1} + {r}) = {=E:1} V. (Kontrol: {I2} · ({R2} + {r}) = {=E:1} V ✓)"],
+          en: ["In both cases E = I · (R + r): E = {I1} · ({R1} + r) and E = {I2} · ({R2} + r).", "Set them equal: {I1} · {R1} + {I1} · r = {I2} · {R2} + {I2} · r ⇒ r = ({I2} · {R2} − {I1} · {R1}) / ({I1} − {I2}) = {r} Ω.", "E = {I1} · ({R1} + {r}) = {=E:1} V. (Check: {I2} · ({R2} + {r}) = {=E:1} V ✓)"],
+          de: ["In beiden Fällen E = I · (R + r): E = {I1} · ({R1} + r) und E = {I2} · ({R2} + r).", "Gleichsetzen: {I1} · {R1} + {I1} · r = {I2} · {R2} + {I2} · r ⇒ r = ({I2} · {R2} − {I1} · {R1}) / ({I1} − {I2}) = {r} Ω.", "E = {I1} · ({R1} + {r}) = {=E:1} V. (Probe: {I2} · ({R2} + {r}) = {=E:1} V ✓)"],
+        },
+      },
+    ],
   });
+
+  // Manometre şekli: sol kol gaz haznesine bağlı; mod: "acik" (açık uçlu), "kapali" (kapalı uç vakum), "egik" (sağ kol eğik)
+  function manoSekli(f, o) {
+    const s = f.svg(340, 252), x1 = 170, x2 = 250, yb = 180, px = o.px, h = o.h, cls = o.cls || "liq3-stroke", up = o.up;
+    s.add(f.rect(30, 44, 84, 76, "obj"), f.text(72, 70, o.gaz, { size: 11, halo: true }), f.text(72, 94, "P = ?", { cls: "b", halo: true }), f.line(114, 56, x1, 56, "ln"));
+    if (o.mod === "egik") {
+      const r = Math.PI / 6, hr = 70, hl = up ? hr - h * 0.5 * px : hr + h * 0.5 * px, xs = x2 - 40, Lr = hr / Math.sin(r), xe = xs + Lr * Math.cos(r);
+      s.add(f.path("M" + x1 + "," + (yb - hl) + " L" + x1 + "," + yb + " L" + xs + "," + yb + " L" + xe + "," + (yb - hr), cls), f.line(x1 - 13, 56, x1 + 13, 56, "ln"), f.polyline([[x1 - 13, 56], [x1 - 13, yb + 11.3], [xs + 6.5, yb + 11.3], [xe + 6.5, yb - hr + 11.3]], "ln"), f.polyline([[x1 + 13, 56], [x1 + 13, yb - 11.3], [xs - 6.5, yb - 11.3], [xe - 6.5, yb - hr - 11.3]], "ln"),
+        f.dashed(x1 + 14, yb - hl, xe + 30, yb - hl), f.dashed(x1 + 14, yb - hr, xe + 30, yb - hr), f.dimV(xe + 24, yb - Math.max(hl, hr), yb - Math.min(hl, hr), "h = ?", false),
+        f.text(xs + 40, yb + 26, f.t({ tr: "eğik kol: tüp boyunca ", en: "inclined arm: along the tube ", de: "geneigter Schenkel: entlang des Rohrs " }) + o.L + " cm, 30°", { size: 11, cls: "mut", halo: true }));
+      return s;
+    }
+    const yLA = up ? 130 + h * px / 2 : 130 - h * px / 2, yRA = up ? yLA - h * px : yLA + h * px;
+    s.add(f.uTube({ x1, x2, yb, yLA, yRA, A: cls }), f.line(x1 - 13, 40, x1 + 13, 40, "ln"), f.dashed(x1 + 14, yLA, x2 + 40, yLA), f.dashed(x2 - 14, yRA, x2 + 40, yRA), f.dimV(x2 + 36, Math.min(yLA, yRA), Math.max(yLA, yRA), o.hEt, false));
+    if (o.mod === "kapali") s.add(f.line(x2 - 13, 40, x2 + 13, 40, "ln"), f.text(x2, 26, f.t({ tr: "vakum", en: "vacuum", de: "Vakuum" }), { size: 11, cls: "mut", halo: true }));
+    else s.add(f.arrow(x2, 8, x2, 36, "acc", 7), f.text(x2 + 8, 12, "P₀ = " + o.P0Et, { a: "start", size: 11, halo: true }));
+    if (o.alt) s.add(f.text(70, 150, o.alt, { size: 11, cls: "mut", halo: true }));
+    s.add(f.text(x1 + 40, yb + 26, o.sivi, { size: 11, cls: "mut", halo: true }));
+    return s;
+  }
 
   add({
     id: "fiz10-manometre", topic: "basinc", grade: 10, level: 2,
@@ -367,62 +689,556 @@
       "Bir gaz deposuna bağlı, içinde cıva bulunan açık uçlu U borusunda, açık koldaki cıva seviyesi depoya bağlı koldakinden {h} cm {if:up|yukarıdadır|aşağıdadır}. Açık hava basıncı {P0} cmHg olduğuna göre depodaki gazın basıncı kaç cmHg'dir?",
       "A mercury U-tube is connected to a gas tank and is open at the other end. The mercury in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the tank. Atmospheric pressure is {P0} cmHg. What is the gas pressure in cmHg?",
       "Ein offenes U-Rohr mit Quecksilber ist an einen Gasbehälter angeschlossen. Im offenen Schenkel steht das Quecksilber {h} cm {if:up|höher|tiefer} als im Schenkel am Behälter. Der Luftdruck beträgt {P0} cmHg. Wie groß ist der Gasdruck in cmHg?"),
+    figure: (v, f) => manoSekli(f, { mod: "acik", px: 3.2, h: v.h, up: v.up, gaz: f.t({ tr: "gaz deposu", en: "gas tank", de: "Gastank" }), hEt: f.n(v.h) + " cm", P0Et: v.P0 + " cmHg", sivi: f.t({ tr: "cıva", en: "mercury", de: "Quecksilber" }) }),
+    scenarios: [
+      {}, // 1: gaz deposu
+      { // 2: su manometresi; basınç kPa
+        vars: { P0: { values: [96, 98, 100, 101] }, h: { values: [20, 30, 40, 50, 60] }, up: { values: [0, 1] } },
+        answer: "P0 + if(up, h, -h) / 10", unit: "kPa", decimals: 1,
+        distractors: ["P0 + if(up, -h, h) / 10", "P0", "P0 + if(up, h, -h)", "P0 + if(up, h, -h) / 100"],
+        figure: (v, f) => manoSekli(f, { mod: "acik", px: 1.6, h: v.h, up: v.up, cls: "liq-stroke", gaz: f.t({ tr: "kamp tüpü", en: "gas cylinder", de: "Gasflasche" }), hEt: f.n(v.h) + " cm", P0Et: v.P0 + " kPa", sivi: f.t({ tr: "su", en: "water", de: "Wasser" }) }),
+        text: T(
+          "Bir kamp tüpüne bağlı, içinde su bulunan açık uçlu U borusunda, açık koldaki su seviyesi tüpe bağlı koldakinden {h} cm {if:up|yukarıdadır|aşağıdadır}. Açık hava basıncı {P0} kPa olduğuna göre tüpteki gazın basıncı kaç kPa'dır? (d<sub>su</sub> = 1 g/cm³, g = 10 m/s²)",
+          "A water U-tube open at one end is connected to a camping gas cylinder. The water in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the cylinder. Atmospheric pressure is {P0} kPa. What is the gas pressure in kPa? (ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²)",
+          "Ein offenes U-Rohr mit Wasser ist an eine Campinggasflasche angeschlossen. Im offenen Schenkel steht das Wasser {h} cm {if:up|höher|tiefer} als im Schenkel an der Flasche. Der Luftdruck beträgt {P0} kPa. Wie groß ist der Gasdruck in kPa? (ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)"),
+        steps: T(
+          ["Aynı yatay düzlemdeki sıvı basınçları eşittir. Sıvı sütununun basıncı ΔP = d g h = 1000 · 10 · {=h/100} = {=h*100} Pa = {=h/10:1} kPa.", "Açık kolda sıvı {if:up|daha yukarıda|daha aşağıda} olduğundan gaz basıncı açık hava basıncından {=h/10:1} kPa {if:up|fazladır|azdır}.", "P<sub>gaz</sub> = {P0} {if:up|+|−} {=h/10:1} = {=P0+if(up,h,-h)/10:1} kPa. (Sıvı su olduğundan 1 cm su ≈ 0,1 kPa; cmHg ile karıştırılmamalı.)"],
+          ["Liquid pressures at the same level are equal. The pressure of the liquid column is Δp = ρ g h = 1000 · 10 · {=h/100} = {=h*100} Pa = {=h/10:1} kPa.", "The liquid in the open arm is {if:up|higher|lower}, so the gas pressure is {=h/10:1} kPa {if:up|above|below} atmospheric pressure.", "p<sub>gas</sub> = {P0} {if:up|+|−} {=h/10:1} = {=P0+if(up,h,-h)/10:1} kPa. (With water, 1 cm ≈ 0.1 kPa; do not mix this up with cmHg.)"],
+          ["Flüssigkeitsdrücke auf gleicher Höhe sind gleich. Der Druck der Flüssigkeitssäule ist Δp = ρ g h = 1000 · 10 · {=h/100} = {=h*100} Pa = {=h/10:1} kPa.", "Die Flüssigkeit im offenen Schenkel steht {if:up|höher|tiefer}, also ist der Gasdruck um {=h/10:1} kPa {if:up|größer|kleiner} als der Luftdruck.", "p<sub>Gas</sub> = {P0} {if:up|+|−} {=h/10:1} = {=P0+if(up,h,-h)/10:1} kPa. (Bei Wasser entspricht 1 cm etwa 0,1 kPa; nicht mit cmHg verwechseln.)"]),
+      },
+      { // 3: kapalı uçlu (vakumlu) manometre
+        vars: { P0: { values: [70, 72, 74, 76] }, h: { values: [30, 40, 50, 60, 70] }, up: { values: [0, 1] } },
+        where: [],
+        answer: "h", unit: "cmHg", decimals: 0,
+        distractors: ["P0 + h", "P0 - h", "P0", "h / 2"],
+        figure: (v, f) => manoSekli(f, { mod: "kapali", px: 1.2, h: v.h, up: 1, gaz: f.t({ tr: "kap", en: "vessel", de: "Gefäß" }), hEt: f.n(v.h) + " cm", sivi: f.t({ tr: "cıva", en: "mercury", de: "Quecksilber" }) }),
+        text: T(
+          "Bir laboratuvardaki kapalı bir cam kaba bağlı, içinde cıva bulunan U borusunun diğer kolu kapalı ve üstünde vakum vardır. Kapalı koldaki cıva seviyesi kaba bağlı koldakinden {h} cm yukarıdadır. (Açık hava basıncı {P0} cmHg'dir.) Kaptaki gazın basıncı kaç cmHg'dir?",
+          "In a lab, a mercury U-tube is connected to a closed glass vessel; its other arm is closed at the top with a vacuum above the mercury. The mercury in the closed arm is {h} cm higher than in the arm connected to the vessel. (Atmospheric pressure is {P0} cmHg.) What is the gas pressure in the vessel in cmHg?",
+          "In einem Labor ist ein U-Rohr mit Quecksilber an ein geschlossenes Glasgefäß angeschlossen; sein anderer Schenkel ist oben geschlossen, über dem Quecksilber ist Vakuum. Im geschlossenen Schenkel steht das Quecksilber {h} cm höher als im Schenkel am Gefäß. (Der Luftdruck beträgt {P0} cmHg.) Wie groß ist der Gasdruck im Gefäß in cmHg?"),
+        steps: T(
+          ["Kapalı kolun üstü vakum olduğundan o yüzeye basınç etki etmez; açık hava basıncı hesaba girmez.", "Aynı yatay düzlemde (sol kol seviyesinde) basınçlar eşittir: P<sub>gaz</sub> = vakumun üstündeki cıva sütununun basıncı.", "P<sub>gaz</sub> = {h} cmHg. ({P0} cmHg değeri bu düzenekte kullanılmaz.)"],
+          ["The top of the closed arm is a vacuum, so no pressure acts on that surface; atmospheric pressure plays no part.", "At the same level (that of the left arm) the pressures are equal: p<sub>gas</sub> = the pressure of the mercury column below the vacuum.", "p<sub>gas</sub> = {h} cmHg. (The {P0} cmHg value is not used in this set-up.)"],
+          ["Oben im geschlossenen Schenkel ist Vakuum, auf diese Oberfläche wirkt kein Druck; der Luftdruck spielt keine Rolle.", "Auf gleicher Höhe (Höhe des linken Schenkels) sind die Drücke gleich: p<sub>Gas</sub> = Druck der Quecksilbersäule unter dem Vakuum.", "p<sub>Gas</sub> = {h} cmHg. (Der Wert {P0} cmHg wird in diesem Aufbau nicht benutzt.)"]),
+      },
+      { // 4: eğik kollu manometre
+        vars: { P0: { values: [70, 72, 74, 76] }, L: { values: [10, 20, 30, 40, 50] }, up: { values: [0, 1] } },
+        where: [],
+        answer: "P0 + if(up, L / 2, -L / 2)", unit: "cmHg", decimals: 1,
+        distractors: ["P0 + if(up, L, -L)", "P0 + if(up, -L / 2, L / 2)", "P0", "P0 + if(up, L * 0.866, -L * 0.866)"],
+        figure: (v, f) => manoSekli(f, { mod: "egik", px: 1.6, h: v.L / 2, L: v.L, up: v.up, gaz: f.t({ tr: "hazne", en: "tank", de: "Kessel" }) }),
+        text: T(
+          "Bir atölyedeki küçük bir kompresörün haznesine bağlı manometrenin açık kolu yatayla 30° açı yapacak biçimde eğiktir ve içinde cıva vardır. Eğik koldaki cıva yüzeyi, hazneye bağlı (düşey) koldaki yüzeyden tüp boyunca ölçüldüğünde {L} cm {if:up|yukarıdadır|aşağıdadır}. Açık hava basıncı {P0} cmHg olduğuna göre hazne içindeki havanın basıncı kaç cmHg'dir? (sin 30° = 0,5)",
+          "In a workshop, the open arm of a manometer connected to the tank of a small compressor is inclined at 30° to the horizontal and contains mercury. Measured along the tube, the mercury surface in the inclined arm is {L} cm {if:up|higher|lower} than the surface in the vertical arm connected to the tank. Atmospheric pressure is {P0} cmHg. What is the air pressure in the tank in cmHg? (sin 30° = 0.5)",
+          "In einer Werkstatt ist der offene Schenkel eines an den Kessel eines kleinen Kompressors angeschlossenen Manometers um 30° gegen die Waagerechte geneigt und enthält Quecksilber. Entlang des Rohrs gemessen liegt die Quecksilberoberfläche im geneigten Schenkel {L} cm {if:up|höher|tiefer} als die im senkrechten Schenkel am Kessel. Der Luftdruck beträgt {P0} cmHg. Wie groß ist der Luftdruck im Kessel in cmHg? (sin 30° = 0,5)"),
+        steps: T(
+          ["Basınç farkını yalnız <b>düşey</b> yükseklik farkı belirler. Eğik kolda tüp boyunca {L} cm, düşeyde h = {L} · sin 30° = {=L/2:1} cm eder.", "Açık koldaki cıva {if:up|yukarıda|aşağıda} olduğundan P<sub>gaz</sub> = P<sub>0</sub> {if:up|+|−} h.", "P<sub>gaz</sub> = {P0} {if:up|+|−} {=L/2:1} = {=P0+if(up,L/2,-L/2):1} cmHg."],
+          ["Only the <b>vertical</b> height difference determines the pressure difference. Along the inclined tube it is {L} cm, vertically h = {L} · sin 30° = {=L/2:1} cm.", "The mercury in the open arm is {if:up|higher|lower}, so p<sub>gas</sub> = p<sub>0</sub> {if:up|+|−} h.", "p<sub>gas</sub> = {P0} {if:up|+|−} {=L/2:1} = {=P0+if(up,L/2,-L/2):1} cmHg."],
+          ["Nur der <b>senkrechte</b> Höhenunterschied bestimmt den Druckunterschied. Entlang des geneigten Rohrs sind es {L} cm, senkrecht h = {L} · sin 30° = {=L/2:1} cm.", "Das Quecksilber im offenen Schenkel steht {if:up|höher|tiefer}, also p<sub>Gas</sub> = p<sub>0</sub> {if:up|+|−} h.", "p<sub>Gas</sub> = {P0} {if:up|+|−} {=L/2:1} = {=P0+if(up,L/2,-L/2):1} cmHg."]),
+      },
+      { // 5: dağ evinde manometre; yerel açık hava basıncı yükseklikle azalır
+        vars: { z: { values: [500, 800, 1000, 1500] }, h: { values: [5, 10, 12, 15, 20, 24] }, up: { values: [0, 1] }, P0: "76 - z / 100" },
+        where: [],
+        answer: "P0 + if(up, h, -h)", unit: "cmHg", decimals: 0,
+        distractors: ["76 + if(up, h, -h)", "P0 + if(up, -h, h)", "P0", "76 - z / 1000 + if(up, h, -h)"],
+        figure: (v, f) => manoSekli(f, { mod: "acik", px: 3.2, h: v.h, up: v.up, gaz: f.t({ tr: "gaz kabı", en: "gas vessel", de: "Gasbehälter" }), hEt: f.n(v.h) + " cm", P0Et: "?", alt: f.t({ tr: "yükseklik ", en: "altitude ", de: "Höhe " }) + v.z + " m", sivi: f.t({ tr: "cıva", en: "mercury", de: "Quecksilber" }) }),
+        text: T(
+          "Deniz seviyesinde açık hava basıncı 76 cmHg'dir ve yükseldikçe her 100 m'de 1 cmHg azalır. Deniz seviyesinden {z} m yüksekteki bir dağ evinde, bir gaz kabına bağlı açık uçlu cıvalı U borusunda, açık koldaki cıva seviyesi kaba bağlı koldakinden {h} cm {if:up|yukarıdadır|aşağıdadır}. Kaptaki gazın basıncı kaç cmHg'dir?",
+          "Atmospheric pressure at sea level is 76 cmHg and falls by 1 cmHg for every 100 m of height. In a mountain hut {z} m above sea level, in an open mercury U-tube connected to a gas vessel, the mercury in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the vessel. What is the gas pressure in the vessel in cmHg?",
+          "Auf Meereshöhe beträgt der Luftdruck 76 cmHg und sinkt pro 100 m Höhe um 1 cmHg. In einer Berghütte {z} m über dem Meer steht in einem offenen Quecksilber-U-Rohr, das an einen Gasbehälter angeschlossen ist, das Quecksilber im offenen Schenkel {h} cm {if:up|höher|tiefer} als im Schenkel am Behälter. Wie groß ist der Gasdruck im Behälter in cmHg?"),
+        steps: T(
+          ["Dağ evinde açık hava basıncı: P<sub>0</sub> = 76 − {z} / 100 = {P0} cmHg.", "Açık koldaki cıva {if:up|yukarıda|aşağıda} olduğundan P<sub>gaz</sub> = P<sub>0</sub> {if:up|+|−} h.", "P<sub>gaz</sub> = {P0} {if:up|+|−} {h} = {=P0+if(up,h,-h):0} cmHg. (76 cmHg'yi doğrudan kullanmak yanlıştır.)"],
+          ["Atmospheric pressure in the hut: p<sub>0</sub> = 76 − {z} / 100 = {P0} cmHg.", "The mercury in the open arm is {if:up|higher|lower}, so p<sub>gas</sub> = p<sub>0</sub> {if:up|+|−} h.", "p<sub>gas</sub> = {P0} {if:up|+|−} {h} = {=P0+if(up,h,-h):0} cmHg. (Using 76 cmHg directly would be wrong.)"],
+          ["Luftdruck in der Hütte: p<sub>0</sub> = 76 − {z} / 100 = {P0} cmHg.", "Das Quecksilber im offenen Schenkel steht {if:up|höher|tiefer}, also p<sub>Gas</sub> = p<sub>0</sub> {if:up|+|−} h.", "p<sub>Gas</sub> = {P0} {if:up|+|−} {h} = {=P0+if(up,h,-h):0} cmHg. (76 cmHg direkt zu verwenden wäre falsch.)"]),
+      },
+    ],
   });
+
+  // İki düz aynanın üstten görünüşü: ayna açısı a (derece, ya da null = bilinmiyor), nesneler (yarıçap listesi), glif: tri|bead|kisi, çerçeve: tup|vitrin
+  function aynaAciSekli(f, v, o) {
+    const s = f.svg(340, 255), Ox = 170, Oy = 136, R = 100, d2r = Math.PI / 180, a = o.a || 40;
+    const th1 = 90 - a / 2, pt = (r, th) => [Ox + r * Math.cos(th * d2r), Oy - r * Math.sin(th * d2r)];
+    const m = Math.round(360 / a), odd = m % 2 === 1;
+    const glif = (r, th, ghost) => {
+      const [x, y] = pt(r, th), c = Math.cos(th * d2r), sn = -Math.sin(th * d2r);
+      const P = [[x + 10 * c, y + 10 * sn], [x - 7 * c - 7 * sn, y - 7 * sn + 7 * c], [x - 7 * c + 7 * sn, y - 7 * sn - 7 * c]];
+      if (o.glif === "tri") return f.poly(P, ghost ? "ghost" : "obj");
+      if (o.glif === "bead") return f.circle(x, y, 7, ghost ? "ghost" : "liq") + (ghost ? "" : f.circle(x, y, 7, "obj"));
+      return f.circle(x, y, 5.5, ghost ? "ghost" : "obj") + f.line(x - 11 * sn, y + 11 * c, x + 11 * sn, y - 11 * c, ghost ? "dash" : "ln");
+    };
+    const objs = o.r.map((r, j) => ({ r, ph: odd ? a / 2 : a * [0.3, 0.64, 0.38, 0.72, 0.33][j] }));
+    const orbit = (ph) => {
+      const seen = [th1 + ph], q = [th1 + ph];
+      const norm = (t) => ((t % 360) + 360) % 360;
+      while (q.length) {
+        const t = q.pop();
+        for (const n of [norm(2 * th1 - t), norm(2 * (th1 + a) - t)]) if (!seen.some((u) => Math.abs(norm(u - n)) < 0.01 || Math.abs(norm(u - n) - 360) < 0.01)) { seen.push(n); q.push(n); }
+      }
+      return seen;
+    };
+    if (o.cerceve === "tup") s.add(f.circle(Ox, Oy, R + 4, "thin"));
+    if (o.cerceve === "vitrin") s.add(f.rect(Ox - R - 16, Oy - R + 10, 2 * R + 32, R, "thin"), f.text(Ox + R + 12, Oy + 2, f.t({ tr: "vitrin camı", en: "shop window", de: "Schaufenster" }), { a: "end", size: 11, cls: "mut", halo: true }));
+    for (const t of [th1, th1 + a]) s.add(f.line(Ox, Oy, ...pt(R, t), "mirror"));
+    if (o.a2) s.add(f.dashed(Ox, Oy, ...pt(R, th1 + o.a2)));
+    for (const ob of objs) { const list = orbit(ob.ph); list.forEach((t, i) => { if (i > 0) s.add(glif(ob.r, t, true)); }); }
+    for (const ob of objs) s.add(glif(ob.r, th1 + ob.ph, false));
+    const [ax, ay] = pt(112, th1 + a / 2);
+    s.add(f.text(ax, Math.max(ay, 12), o.etiket, { cls: "b", halo: true }));
+    s.add(f.text(170, 249, f.t({ tr: "dolu: gerçek, kesikli: görüntü", en: "solid: real, dashed: image", de: "voll: echt, gestrichelt: Bild" }), { size: 11, cls: "mut", halo: true }));
+    return s;
+  }
 
   add({
     id: "fiz10-ayna-sayisi", topic: "optik", grade: 10, level: 1,
     vars: { a: { values: [30, 36, 40, 45, 60, 72, 90, 120] } },
     answer: "360 / a - 1", unit: "",
-    distractors: ["360 / a", "360 / a + 1", "180 / a", "360 / a - 2"],
+    distractors: ["360 / a", "360 / a + 1", "180 / a", "360 / a - 2", "720 / a - 1", "360 / a + 2"],
     text: T(
       "Aralarındaki açı {a}° olan iki düz aynanın arasına bir cisim konuyor. Aynalarda cismin kaç görüntüsü oluşur?",
       "An object is placed between two plane mirrors at {a}° to each other. How many images of the object are formed?",
       "Zwischen zwei ebene Spiegel, die einen Winkel von {a}° bilden, wird ein Gegenstand gestellt. Wie viele Bilder entstehen?"),
+    figure: (v, f) => aynaAciSekli(f, v, { a: v.a, r: [62], glif: "tri", etiket: v.a + "°" }),
+    // Kurgular: açılı aynalar; kaleydoskop tasarımı, kuaför aynası, vitrin mankenleri, dans stüdyosu.
+    scenarios: [
+      {}, // 1: iki ayna arasında cisim (ana şablon)
+      { // 2: kaleydoskop; istenen görüntü sayısından aynalar arası açı
+        figure: (v, f) => aynaAciSekli(f, v, { a: v.a, r: [60], glif: "bead", cerceve: "tup", etiket: "α = ?" }),
+        vars: { n: { values: [2, 3, 4, 5, 7, 8, 9, 11] }, a: "360 / (n + 1)" },
+        where: [],
+        answer: "a", decimals: 0, unit: "°",
+        distractors: ["360 / n", "360 / (n - 1)", "180 / (n + 1)", "180 / n", "360 / (n + 2)"],
+        text: T(
+          "Bir öğrenci oyuncak kaleydoskop yapıyor. Borunun içine iki düz ayna şerit yerleştirecek ve aynaların arasına konan renkli bir boncuğun tam {n} görüntüsünün oluşmasını istiyor. Aynalar arasındaki açı kaç derece olmalıdır?",
+          "A student is building a toy kaleidoscope. Two plane mirror strips will be placed inside the tube, and the student wants a coloured bead placed between them to form exactly {n} images. What must the angle between the mirrors be, in degrees?",
+          "Eine Schülerin baut ein Spielzeug-Kaleidoskop. In das Rohr kommen zwei ebene Spiegelstreifen, und eine bunte Perle zwischen ihnen soll genau {n} Bilder erzeugen. Welchen Winkel in Grad müssen die Spiegel einschließen?"),
+        steps: T(
+          ["Aralarında α açısı bulunan iki düz aynada görüntü sayısı n = 360° / α − 1 bağıntısıyla bulunur.", "{n} = 360 / α − 1 ⇒ 360 / α = {=n+1}.", "α = 360 / {=n+1} = {a}°."],
+          ["For two plane mirrors at angle α the number of images is n = 360° / α − 1.", "{n} = 360 / α − 1 ⇒ 360 / α = {=n+1}.", "α = 360 / {=n+1} = {a}°."],
+          ["Für zwei ebene Spiegel mit dem Winkel α gilt für die Bildanzahl n = 360° / α − 1.", "{n} = 360 / α − 1 ⇒ 360 / α = {=n+1}.", "α = 360 / {=n+1} = {a}°."]),
+      },
+      { // 3: kuaför; açı küçültülünce görüntü artışı
+        figure: (v, f) => aynaAciSekli(f, v, { a: v.a1, a2: v.a2, r: [60], glif: "kisi", etiket: v.a1 + "° → " + v.a2 + "°" }),
+        vars: { i: { values: [1, 2, 3, 4, 5, 6] }, a1: "pick(i, 120, 90, 90, 72, 60, 120)", a2: "pick(i, 60, 45, 30, 40, 36, 40)", N: "(360 / a2 - 1) - (360 / a1 - 1)" },
+        where: [],
+        answer: "N", decimals: 0, unit: "",
+        distractors: ["360 / a2 - 1", "360 / a2", "a1 / a2", "(360 / a2) - (360 / a1) + 1", "a1 / a2 - 1 + 360 / a1"],
+        text: T(
+          "Bir kuaför salonunda müşterinin arkasına, aralarındaki açı ayarlanabilen iki düz ayna konmuştur. Aynalar arasındaki açı {a1}° iken {a2}°'ye indiriliyor. Müşterinin aynalardaki görüntü sayısı kaç artar?",
+          "In a hair salon two plane mirrors with an adjustable angle stand behind the customer. The angle between them is reduced from {a1}° to {a2}°. By how many does the number of the customer's images increase?",
+          "In einem Friseursalon stehen hinter der Kundin zwei ebene Spiegel mit verstellbarem Winkel. Der Winkel wird von {a1}° auf {a2}° verkleinert. Um wie viele nimmt die Zahl der Bilder der Kundin zu?"),
+        steps: T(
+          ["Görüntü sayısı n = 360 / α − 1.", "Başta: 360 / {a1} − 1 = {=360/a1-1}. Sonra: 360 / {a2} − 1 = {=360/a2-1}.", "Artış: {=360/a2-1} − {=360/a1-1} = {N}."],
+          ["Number of images n = 360 / α − 1.", "Before: 360 / {a1} − 1 = {=360/a1-1}. After: 360 / {a2} − 1 = {=360/a2-1}.", "Increase: {=360/a2-1} − {=360/a1-1} = {N}."],
+          ["Bildanzahl n = 360 / α − 1.", "Vorher: 360 / {a1} − 1 = {=360/a1-1}. Nachher: 360 / {a2} − 1 = {=360/a2-1}.", "Zunahme: {=360/a2-1} − {=360/a1-1} = {N}."]),
+      },
+      { // 4: vitrin; birden çok manken, görünen toplam manken sayısı
+        figure: (v, f) => aynaAciSekli(f, v, { a: v.a, r: [38, 56, 74, 90].slice(0, v.k), glif: "kisi", cerceve: "vitrin", etiket: v.a + "°" }),
+        vars: { k: { values: [2, 3, 4] }, a: { values: [45, 60, 72, 90, 120] }, N: "k * 360 / a" },
+        where: [],
+        answer: "N", decimals: 0, unit: "",
+        distractors: ["k * (360 / a - 1)", "360 / a", "360 / a - 1 + k", "k * (360 / a + 1)", "360 / a + k"],
+        text: T(
+          "Bir mağaza vitrininde aralarındaki açı {a}° olan iki düz ayna duruyor. Aynaların arasına {k} manken yerleştiriliyor. Vitrine bakan biri, mankenlerin kendileri de dahil, toplam kaç manken görür? (Her mankenin bütün görüntüleri görülebilmektedir.)",
+          "A shop window has two plane mirrors at {a}° to each other. {k} mannequins are placed between them. How many mannequins in total, the real ones included, does someone looking into the window see? (All images of every mannequin are visible.)",
+          "In einem Schaufenster stehen zwei ebene Spiegel unter {a}° zueinander. Zwischen sie werden {k} Schaufensterpuppen gestellt. Wie viele Puppen sieht ein Betrachter insgesamt, die echten mitgezählt? (Alle Bilder jeder Puppe sind sichtbar.)"),
+        steps: T(
+          ["Bir mankenin görüntü sayısı: 360 / {a} − 1 = {=360/a-1}.", "Her manken kendisiyle birlikte 360 / {a} = {=360/a} kez görünür.", "{k} manken için toplam: {k} · {=360/a} = {N}."],
+          ["Images of one mannequin: 360 / {a} − 1 = {=360/a-1}.", "Together with itself each mannequin appears 360 / {a} = {=360/a} times.", "For {k} mannequins: {k} · {=360/a} = {N}."],
+          ["Bilder einer Puppe: 360 / {a} − 1 = {=360/a-1}.", "Mit sich selbst erscheint jede Puppe 360 / {a} = {=360/a}-mal.", "Für {k} Puppen: {k} · {=360/a} = {N}."]),
+      },
+      { // 5: dans stüdyosu; görünen kişi sayısından açı
+        figure: (v, f) => aynaAciSekli(f, v, { a: v.a, r: [36, 52, 68, 82, 92].slice(0, v.k), glif: "kisi", etiket: "α = ?" }),
+        vars: { k: { values: [2, 3, 4, 5] }, m: { values: [3, 4, 5, 6, 8] }, N: "k * m", a: "360 / m" },
+        where: [],
+        answer: "a", decimals: 0, unit: "°",
+        distractors: ["360 / (m - 1)", "360 / (m + 1)", "360 / N", "a / 2", "360 / (N - 1)", "180 / m"],
+        text: T(
+          "Bir dans stüdyosunun köşesinde birbirine açılı duran iki düz aynanın önünde {k} dansçı prova yapıyor. Dansçılar, kendileri de dahil, aynalarda toplam {N} dansçı görüyor. Aynalar arasındaki açı kaç derecedir? (Her dansçının bütün görüntüleri görülebilmektedir.)",
+          "In the corner of a dance studio {k} dancers rehearse in front of two plane mirrors at an angle to each other. Counting themselves, they see {N} dancers in total. What is the angle between the mirrors, in degrees? (All images of every dancer are visible.)",
+          "In der Ecke eines Tanzstudios proben {k} Tänzer vor zwei ebenen Spiegeln, die einen Winkel bilden. Sich selbst mitgezählt sehen sie insgesamt {N} Tänzer. Wie groß ist der Winkel zwischen den Spiegeln, in Grad? (Alle Bilder jedes Tänzers sind sichtbar.)"),
+        steps: T(
+          ["Her dansçı kendisiyle birlikte 360 / α kez görünür (görüntü sayısı 360 / α − 1, artı kendisi).", "Bir dansçıya düşen: {N} / {k} = {m}. O hâlde 360 / α = {m}.", "α = 360 / {m} = {a}°."],
+          ["Each dancer appears 360 / α times including itself (360 / α − 1 images plus the dancer).", "Per dancer: {N} / {k} = {m}, so 360 / α = {m}.", "α = 360 / {m} = {a}°."],
+          ["Jeder Tänzer erscheint mit sich selbst 360 / α-mal (360 / α − 1 Bilder plus er selbst).", "Pro Tänzer: {N} / {k} = {m}, also 360 / α = {m}.", "α = 360 / {m} = {a}°."]),
+      },
+    ],
   });
 
   add({
     id: "fiz10-cukur-ayna", topic: "optik", grade: 10, level: 2,
     vars: { s: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, f: "pick(s, 20, 20, 20, 10, 10, 10, 12, 12)", u: "pick(s, 30, 60, 40, 15, 30, 12, 36, 24)", v: "pick(s, 60, 30, 40, 30, 15, 60, 18, 24)" },
-    answer: "v", unit: "cm",
-    distractors: ["u", "f", "u - f", "u + f"],
+    answer: "v", unit: "cm", decimals: 0,
+    distractors: ["u", "f", "u - f", "u + f", "2 * v", "v / 2", "v + f", "u * f / (u + f)", "v + f / 2"],
     text: T(
       "Odak uzaklığı {f} cm olan bir çukur aynanın önüne, asal eksen üzerinde aynadan {u} cm uzağa bir cisim konuyor. Cismin görüntüsü aynadan kaç cm uzakta oluşur?",
       "An object is placed on the principal axis {u} cm in front of a concave mirror with a focal length of {f} cm. How far from the mirror is the image formed, in cm?",
       "Ein Gegenstand steht auf der optischen Achse {u} cm vor einem Hohlspiegel mit der Brennweite {f} cm. In welchem Abstand vom Spiegel entsteht das Bild, in cm?"),
+    figure: (v, f) => f.kureselAynaSekli({ f: v.f, u: v.u, uV: v.u, ho: 16 }),
+    // Kurgular: küresel aynalar; dişçi aynası (sanal görüntü), tümsek dikiz aynası, fener yansıtıcısı, teleskop.
+    scenarios: [
+      {}, // 1: çukur aynada gerçek görüntü (ana şablon)
+      { // 2: dişçi aynası; odak içindeki diş, büyütme
+        figure: (v, f) => f.kureselAynaSekli({ f: v.f, u: v.u, uV: v.u, ho: 14, vEt: "m = h'/h = ?" }),
+        vars: { i: { values: [1, 2, 3, 4, 5, 6, 7, 8, 9] }, f: "pick(i, 4, 4, 6, 6, 8, 8, 10, 10, 5)", u: "pick(i, 2, 3, 3, 4, 4, 6, 5, 8, 4)", m: "f / (f - u)" },
+        where: [],
+        answer: "m", decimals: 1, unit: "",
+        distractors: ["f / u", "u / (f - u)", "f / (f + u)", "(f + u) / u", "2 * f / (f - u)", "(f - u) / u + 2"],
+        text: T(
+          "Bir diş hekimi, odak uzaklığı {f} cm olan küçük bir çukur aynayı hastanın dişinden {u} cm uzakta tutuyor. Aynada dişin düz ve büyümüş görüntüsü oluşuyor. Görüntünün boyu dişin boyunun kaç katıdır?",
+          "A dentist holds a small concave mirror with a focal length of {f} cm at {u} cm from a patient's tooth. An upright, enlarged image of the tooth forms. How many times the height of the tooth is the height of the image?",
+          "Eine Zahnärztin hält einen kleinen Hohlspiegel mit {f} cm Brennweite {u} cm vor einen Zahn. Es entsteht ein aufrechtes, vergrößertes Bild. Das Wievielfache der Zahnhöhe ist die Bildhöhe?"),
+        steps: T(
+          ["Diş odak noktasının içinde ({u} cm < {f} cm) olduğundan görüntü sanal, düz ve büyüktür; sanal görüntü uzaklığı negatif alınır.", "1/f = 1/d₀ + 1/dᵢ ⇒ 1/dᵢ = 1/{f} − 1/{u} ⇒ dᵢ = {u} · {f} / ({u} − {f}) = {=u*f/(u-f):2} cm (eksi: aynanın arkasında).", "Büyütme: |dᵢ| / d₀ = {=u*f/(f-u):2} / {u} = {m:1}. (Kısaca m = f / (f − d₀).)"],
+          ["The tooth is inside the focal point ({u} cm < {f} cm), so the image is virtual, upright and enlarged; the virtual image distance is negative.", "1/f = 1/d₀ + 1/dᵢ ⇒ 1/dᵢ = 1/{f} − 1/{u} ⇒ dᵢ = {u} · {f} / ({u} − {f}) = {=u*f/(u-f):2} cm (minus: behind the mirror).", "Magnification: |dᵢ| / d₀ = {=u*f/(f-u):2} / {u} = {m:1}. (In short m = f / (f − d₀).)"],
+          ["Der Zahn liegt innerhalb der Brennweite ({u} cm < {f} cm); das Bild ist virtuell, aufrecht und vergrößert, die Bildweite negativ.", "1/f = 1/g + 1/b ⇒ 1/b = 1/{f} − 1/{u} ⇒ b = {u} · {f} / ({u} − {f}) = {=u*f/(u-f):2} cm (minus: hinter dem Spiegel).", "Vergrößerung: |b| / g = {=u*f/(f-u):2} / {u} = {m:1}. (Kurz: m = f / (f − g).)"]),
+      },
+      { // 3: tümsek dikiz aynası
+        figure: (v, f) => f.kureselAynaSekli({ f: v.f, u: v.u, uV: v.u, convex: true, ho: 24, unit: " m" }),
+        vars: { i: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, f: "pick(i, 2, 2, 3, 3, 4, 4, 6, 6)", u: "pick(i, 6, 8, 6, 12, 12, 16, 12, 18)", v: "u * f / (u + f)" },
+        where: [],
+        answer: "v", decimals: 1, unit: "m",
+        distractors: ["u * f / (u - f)", "f", "u - f", "u / 2", "f / 2", "u * f / (u + 2 * f)", "2 * v", "v + f"],
+        text: T(
+          "Bir otomobilin yan dikiz aynası, odak uzaklığı {f} m olan tümsek bir aynadır. Arkadan gelen bir bisikletli aynadan {u} m uzaktadır. Bisikletlinin görüntüsü aynanın kaç m arkasında oluşur?",
+          "The side mirror of a car is a convex mirror with a focal length of {f} m. A cyclist behind the car is {u} m from the mirror. How far behind the mirror is the cyclist's image, in m?",
+          "Der Außenspiegel eines Autos ist ein Wölbspiegel mit {f} m Brennweite. Ein Radfahrer ist {u} m vom Spiegel entfernt. Wie weit hinter dem Spiegel entsteht sein Bild, in m?"),
+        steps: T(
+          ["Tümsek aynada odak sanaldır: ayna denkleminde f = −{f} m alınır.", "1/dᵢ = 1/f − 1/d₀ = −1/{f} − 1/{u} = −({u} + {f}) / ({f} · {u}).", "dᵢ = −{f} · {u} / {=u+f} = −{v:1} m; eksi işaret görüntünün aynanın arkasında (sanal) olduğunu gösterir. Cevap: {v:1} m."],
+          ["For a convex mirror the focus is virtual: f = −{f} m in the mirror equation.", "1/dᵢ = 1/f − 1/d₀ = −1/{f} − 1/{u} = −({u} + {f}) / ({f} · {u}).", "dᵢ = −{f} · {u} / {=u+f} = −{v:1} m; the minus sign means the image is behind the mirror (virtual). Answer: {v:1} m."],
+          ["Beim Wölbspiegel ist der Brennpunkt virtuell: f = −{f} m.", "1/b = 1/f − 1/g = −1/{f} − 1/{u} = −({u} + {f}) / ({f} · {u}).", "b = −{f} · {u} / {=u+f} = −{v:1} m; das Minuszeichen heißt: Bild hinter dem Spiegel (virtuell). Antwort: {v:1} m."]),
+      },
+      { // 4: fener yansıtıcısı; ampul odaktan geri çekiliyor
+        figure: (v, f) => f.kureselAynaSekli({ mod: "torch", f: v.f, x: v.x, xV: v.x, v: v.v }),
+        vars: { i: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, f: "pick(i, 10, 12, 15, 20, 10, 12, 8, 20)", x: "pick(i, 2, 3, 5, 5, 5, 4, 2, 4)", R: "2 * f", v: "(f + x) * f / x" },
+        where: [],
+        answer: "v", decimals: 0, unit: "cm",
+        distractors: ["f + x", "R", "(f + x) * f / (f + 2 * x)", "f * f / x", "R + x", "2 * v"],
+        text: T(
+          "Bir el fenerinin yansıtıcısı, eğrilik yarıçapı {R} cm olan çukur bir aynadır. Ampul odak noktasındayken fener paralel ışık demeti veriyor. Ampul, aynadan uzaklaşacak şekilde asal eksen üzerinde {x} cm kaydırılırsa yansıyan ışınlar aynadan kaç cm uzaktaki bir noktada toplanır?",
+          "The reflector of a torch is a concave mirror with a radius of curvature of {R} cm. With the bulb at the focal point the torch gives a parallel beam. If the bulb is moved {x} cm along the axis away from the mirror, at what distance from the mirror, in cm, do the reflected rays meet?",
+          "Der Reflektor einer Taschenlampe ist ein Hohlspiegel mit dem Krümmungsradius {R} cm. Mit der Lampe im Brennpunkt entsteht ein paralleles Bündel. Wird die Lampe auf der Achse um {x} cm vom Spiegel weg verschoben, in welchem Abstand vom Spiegel (in cm) treffen sich die reflektierten Strahlen?"),
+        steps: T(
+          ["Odak uzaklığı eğrilik yarıçapının yarısıdır: f = {R} / 2 = {f} cm.", "Ampulün yeni uzaklığı: d₀ = {f} + {x} = {=f+x} cm (odak dışında, gerçek görüntü).", "1/dᵢ = 1/{f} − 1/{=f+x} ⇒ dᵢ = {=f+x} · {f} / {x} = {v} cm."],
+          ["The focal length is half the radius of curvature: f = {R} / 2 = {f} cm.", "New bulb distance: d₀ = {f} + {x} = {=f+x} cm (outside the focus, real image).", "1/dᵢ = 1/{f} − 1/{=f+x} ⇒ dᵢ = {=f+x} · {f} / {x} = {v} cm."],
+          ["Die Brennweite ist der halbe Krümmungsradius: f = {R} / 2 = {f} cm.", "Neuer Lampenabstand: g = {f} + {x} = {=f+x} cm (außerhalb des Brennpunkts, reelles Bild).", "1/b = 1/{f} − 1/{=f+x} ⇒ b = {=f+x} · {f} / {x} = {v} cm."]),
+      },
+      { // 5: aynalı teleskopta Ay'ın görüntüsü
+        figure: (v, f) => f.kureselAynaSekli({ mod: "scope", f: v.f, fV: v.f }),
+        vars: { f: { values: [55, 110, 165, 220, 275, 330, 440] }, d: "f / 110" },
+        where: [],
+        answer: "d", decimals: 1, unit: "cm",
+        distractors: ["2 * d", "d / 2", "3 * d", "d + 1", "1.5 * d", "d + 2"],
+        text: T(
+          "Bir gözlemevindeki teleskobun ana aynası, odak uzaklığı {f} cm olan çukur bir aynadır. Çapı yaklaşık 3500 km olan Ay, Dünya'dan yaklaşık 385 000 km uzaktadır. Ay'ın aynanın odak düzleminde oluşan görüntüsünün çapı kaç cm'dir?",
+          "The main mirror of an observatory telescope is a concave mirror with a focal length of {f} cm. The Moon, about 3500 km in diameter, is about 385 000 km from the Earth. What is the diameter, in cm, of the Moon's image in the focal plane of the mirror?",
+          "Der Hauptspiegel eines Sternwarten-Teleskops ist ein Hohlspiegel mit {f} cm Brennweite. Der Mond hat etwa 3500 km Durchmesser und ist etwa 385 000 km entfernt. Welchen Durchmesser in cm hat das Mondbild in der Brennebene?"),
+        steps: T(
+          ["Ay çok uzakta olduğundan ışınlar paralel gelir; görüntü odak düzleminde (dᵢ = f) oluşur.", "Görüntü boyu / cisim boyu = dᵢ / d₀: d / 3500 km = {f} cm / 385 000 km.", "d = {f} · 3500 / 385 000 = {f} / 110 = {d:1} cm."],
+          ["The Moon is so far away that its rays arrive parallel; the image forms in the focal plane (dᵢ = f).", "Image size / object size = dᵢ / d₀: d / 3500 km = {f} cm / 385 000 km.", "d = {f} · 3500 / 385 000 = {f} / 110 = {d:1} cm."],
+          ["Der Mond ist so weit entfernt, dass seine Strahlen parallel ankommen; das Bild liegt in der Brennebene (b = f).", "Bildgröße / Gegenstandsgröße = b / g: d / 3500 km = {f} cm / 385 000 km.", "d = {f} · 3500 / 385 000 = {f} / 110 = {d:1} cm."]),
+      },
+    ],
   });
 
   add({
     id: "fiz10-mercek-boy", topic: "optik", grade: 10, level: 3,
     vars: { s: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, f: "pick(s, 20, 20, 20, 10, 10, 10, 12, 12)", u: "pick(s, 30, 60, 40, 15, 30, 12, 36, 24)", v: "pick(s, 60, 30, 40, 30, 15, 60, 18, 24)", h: { values: [2, 4, 6, 10] } },
-    answer: "h * v / u", unit: "cm",
-    distractors: ["h", "h * u / v", "h * f / u", "h * v / f"],
+    answer: "h * v / u", unit: "cm", decimals: 1,
+    distractors: ["h", "h * u / v", "h * f / u", "h * v / f", "2 * h * v / u", "h * v / u / 2", "h * (v + f) / u", "h * f / v", "h * (u + v) / f", "h * f / (u + v)"],
     text: T(
       "Odak uzaklığı {f} cm olan ince kenarlı bir merceğin önüne, asal eksene dik olarak duran {h} cm boyundaki bir cisim mercekten {u} cm uzağa konuyor. Perdede oluşan görüntünün boyu kaç cm'dir?",
       "An object {h} cm tall stands upright on the axis {u} cm in front of a converging lens with a focal length of {f} cm. How tall is the image on the screen, in cm?",
       "Ein {h} cm hoher Gegenstand steht senkrecht zur Achse {u} cm vor einer Sammellinse mit der Brennweite {f} cm. Wie groß ist das Bild auf dem Schirm, in cm?"),
+    figure: (v, f) => f.mercekSekli({ f: v.f, u: v.u, nesne: f.$("h") + " cm", perde: true, dv: "v = " + v.v + " cm", goruntu: "" }),
+    // Kurgular: ince mercekler; büyüteçle pul, slayt makinesi, miyop gözlüğü (ıraksak), mumun kaydırılması.
+    scenarios: [
+      {}, // 1: yakınsak mercek, perdedeki görüntü boyu (ana şablon)
+      { // 2: büyüteç; odak içindeki pul
+        figure: (v, f) => f.mercekSekli({ f: v.f, u: v.u, nesne: f.t({ tr: "pul (" + v.h + " mm)", en: "stamp (" + v.h + " mm)", de: "Marke (" + v.h + " mm)" }), goruntu: f.t({ tr: "sanal görüntü", en: "virtual image", de: "virtuelles Bild" }), du: "d₀ = " + v.u + " cm" }),
+        vars: { i: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, f: "pick(i, 10, 10, 10, 12, 12, 15, 20, 20)", u: "pick(i, 5, 6, 8, 8, 9, 10, 15, 10)", h: { values: [4, 6, 8, 10] }, H: "h * f / (f - u)" },
+        where: [],
+        answer: "H", decimals: 1, unit: "mm",
+        distractors: ["h * f / u", "h * u / (f - u)", "h * f / (f + u)", "h * (f + u) / u", "h", "2 * H"],
+        text: T(
+          "Pul koleksiyonu yapan Can, odak uzaklığı {f} cm olan bir büyüteci (ince kenarlı mercek) puldan {u} cm uzakta tutuyor. Puldaki {h} mm boyundaki harfin büyüteçte görünen düz görüntüsünün boyu kaç mm'dir?",
+          "Can, a stamp collector, holds a magnifying glass (converging lens) with a focal length of {f} cm at {u} cm from a stamp. A letter on the stamp is {h} mm tall. How tall, in mm, is its upright image seen through the lens?",
+          "Can sammelt Briefmarken und hält eine Lupe (Sammellinse) mit {f} cm Brennweite {u} cm über eine Marke. Ein Buchstabe ist {h} mm hoch. Wie hoch in mm ist sein aufrechtes Bild in der Lupe?"),
+        steps: T(
+          ["Pul odak uzaklığının içinde ({u} cm < {f} cm); görüntü sanal, düz ve büyüktür.", "1/dᵢ = 1/{f} − 1/{u} ⇒ dᵢ = {u} · {f} / ({u} − {f}) = {=u*f/(u-f):2} cm (eksi: sanal, cisimle aynı tarafta).", "Büyütme: |dᵢ| / d₀ = {=f/(f-u):2}.", "Görüntü boyu: {h} · {=f/(f-u):2} = {H:1} mm."],
+          ["The stamp is inside the focal length ({u} cm < {f} cm); the image is virtual, upright and enlarged.", "1/dᵢ = 1/{f} − 1/{u} ⇒ dᵢ = {u} · {f} / ({u} − {f}) = {=u*f/(u-f):2} cm (minus: virtual, on the object side).", "Magnification: |dᵢ| / d₀ = {=f/(f-u):2}.", "Image height: {h} · {=f/(f-u):2} = {H:1} mm."],
+          ["Die Marke liegt innerhalb der Brennweite ({u} cm < {f} cm); das Bild ist virtuell, aufrecht und vergrößert.", "1/b = 1/{f} − 1/{u} ⇒ b = {u} · {f} / ({u} − {f}) = {=u*f/(u-f):2} cm (minus: virtuell, auf der Gegenstandsseite).", "Vergrößerung: |b| / g = {=f/(f-u):2}.", "Bildhöhe: {h} · {=f/(f-u):2} = {H:1} mm."]),
+      },
+      { // 3: slayt makinesi; görüntü boyu ve perde uzaklığından odak uzaklığı
+        figure: (v, f) => f.mercekSekli({ f: v.f, u: v.v / v.m, ho: 12, nesne: f.t({ tr: "slayt " + v.h + " cm", en: "slide " + v.h + " cm", de: "Dia " + v.h + " cm" }), perde: true, du: "d₀ = ?", dv: "v = " + v.v + " cm" }),
+        vars: { f: { values: [10, 12, 15, 20, 25] }, m: { values: [10, 20, 24, 30] }, h: { values: [2, 3, 4] }, v: "(m + 1) * f", H: "m * h" },
+        where: [],
+        answer: "f", decimals: 1, unit: "cm",
+        distractors: ["v / m", "v / 2", "v / (m - 1)", "v * m / (m + 1)", "v / (2 * m)", "v / (m + 2)"],
+        text: T(
+          "Bir slayt makinesinde {h} cm boyundaki resim, ince kenarlı bir mercekle mercekten {v} cm uzaktaki perdeye düşürülüyor. Perdede oluşan net görüntünün boyu {H} cm'dir. Merceğin odak uzaklığı kaç cm'dir?",
+          "In a slide projector a picture {h} cm tall is projected by a converging lens onto a screen {v} cm from the lens. The sharp image on the screen is {H} cm tall. What is the focal length of the lens, in cm?",
+          "Ein Diaprojektor bildet ein {h} cm hohes Bild mit einer Sammellinse auf einen {v} cm entfernten Schirm ab. Das scharfe Bild ist {H} cm hoch. Wie groß ist die Brennweite der Linse in cm?"),
+        steps: T(
+          ["Büyütme: m = {H} / {h} = {m}. Büyütme aynı zamanda dᵢ / d₀ oranıdır.", "Slaytın merceğe uzaklığı: d₀ = {v} / {m} = {=v/m:2} cm.", "1/f = 1/d₀ + 1/dᵢ = {m}/{v} + 1/{v} = {=m+1}/{v}.", "f = {v} / {=m+1} = {f:1} cm."],
+          ["Magnification: m = {H} / {h} = {m}; it also equals dᵢ / d₀.", "Slide-to-lens distance: d₀ = {v} / {m} = {=v/m:2} cm.", "1/f = 1/d₀ + 1/dᵢ = {m}/{v} + 1/{v} = {=m+1}/{v}.", "f = {v} / {=m+1} = {f:1} cm."],
+          ["Vergrößerung: m = {H} / {h} = {m}; sie ist auch b / g.", "Abstand Dia–Linse: g = {v} / {m} = {=v/m:2} cm.", "1/f = 1/g + 1/b = {m}/{v} + 1/{v} = {=m+1}/{v}.", "f = {v} / {=m+1} = {f:1} cm."]),
+      },
+      { // 4: miyop gözlüğü; ıraksak mercekte küçük düz görüntü
+        figure: (v, f) => f.mercekSekli({ f: -v.f, u: v.u, nesne: f.t({ tr: "kalemlik " + v.h + " cm", en: "pencil holder " + v.h + " cm", de: "Stifthalter " + v.h + " cm" }), goruntu: f.t({ tr: "sanal görüntü", en: "virtual image", de: "virtuelles Bild" }), du: "d₀ = " + v.u + " cm" }),
+        vars: { i: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, f: "pick(i, 10, 10, 20, 15, 12, 20, 10, 15)", u: "pick(i, 30, 15, 30, 35, 18, 80, 40, 60)", h: { values: [5, 10, 15, 20] }, H: "h * f / (u + f)" },
+        where: ["abs(H * 10 - round(H * 10)) < 0.000001"],
+        answer: "H", decimals: 1, unit: "cm",
+        distractors: ["h * f / (u - f)", "h * f / u", "h * u / (u + f)", "h / 2", "h", "h * f / (u + 2 * f)"],
+        text: T(
+          "Miyop bir öğrencinin gözlük camı, odak uzaklığı {f} cm olan kalın kenarlı (ıraksak) bir mercektir. Gözlük camından {u} cm uzakta duran {h} cm boyundaki kalemliğin camda görünen düz görüntüsünün boyu kaç cm'dir?",
+          "A short-sighted student's spectacle lens is a diverging lens with a focal length of {f} cm. A pencil holder {h} cm tall stands {u} cm from the lens. How tall, in cm, is its upright image seen through the lens?",
+          "Das Brillenglas eines kurzsichtigen Schülers ist eine Zerstreuungslinse mit {f} cm Brennweite. Ein {h} cm hoher Stifthalter steht {u} cm vor dem Glas. Wie hoch in cm ist sein aufrechtes Bild im Glas?"),
+        steps: T(
+          ["Iraksak mercekte odak sanaldır: f = −{f} cm alınır.", "1/dᵢ = 1/f − 1/d₀ = −1/{f} − 1/{u} ⇒ |dᵢ| = {f} · {u} / {=u+f} = {=f*u/(u+f):2} cm.", "Büyütme: |dᵢ| / d₀ = {f} / {=u+f} = {=f/(u+f):2}.", "Görüntü boyu: {h} · {=f/(u+f):2} = {H:1} cm."],
+          ["For a diverging lens the focus is virtual: f = −{f} cm.", "1/dᵢ = 1/f − 1/d₀ = −1/{f} − 1/{u} ⇒ |dᵢ| = {f} · {u} / {=u+f} = {=f*u/(u+f):2} cm.", "Magnification: |dᵢ| / d₀ = {f} / {=u+f} = {=f/(u+f):2}.", "Image height: {h} · {=f/(u+f):2} = {H:1} cm."],
+          ["Bei der Zerstreuungslinse ist der Brennpunkt virtuell: f = −{f} cm.", "1/b = 1/f − 1/g = −1/{f} − 1/{u} ⇒ |b| = {f} · {u} / {=u+f} = {=f*u/(u+f):2} cm.", "Vergrößerung: |b| / g = {f} / {=u+f} = {=f/(u+f):2}.", "Bildhöhe: {h} · {=f/(u+f):2} = {H:1} cm."]),
+      },
+      { // 5: mum uzaklaştırılıyor, perde yeniden ayarlanıyor; görüntü boyundaki azalma
+        figure: (v, f) => f.mercekSekli({ f: v.f, u: v.u1, u2: v.u2, nesne: f.t({ tr: "mum (önce)", en: "candle (before)", de: "Kerze (vorher)" }), nesne2: f.t({ tr: "sonra", en: "after", de: "nachher" }), perde: true, du: "d₁ = " + v.u1 + " cm  →  d₂ = " + v.u2 + " cm", dv: "" }),
+        vars: { i: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, f: "pick(i, 10, 10, 20, 20, 12, 12, 10, 20)", u1: "pick(i, 12, 15, 25, 30, 16, 15, 12, 40)", u2: "pick(i, 20, 30, 40, 60, 24, 36, 15, 100)", h: { values: [2, 3, 4, 5] },
+          m1: "f / (u1 - f)", m2: "f / (u2 - f)", D: "h * (m1 - m2)" },
+        where: [],
+        answer: "D", decimals: 2, unit: "cm",
+        distractors: ["h * m1", "h * m2", "h * (u2 - u1) / f", "h * (m1 + m2)", "h * (m1 - m2) / 2", "h * m1 * m2"],
+        text: T(
+          "Optik sıra üzerinde {h} cm boyundaki bir mum, odak uzaklığı {f} cm olan ince kenarlı bir mercekten {u1} cm uzaktadır ve perdede net görüntüsü oluşmuştur. Mum mercekten {u2} cm uzağa çekiliyor ve perde yeniden net görüntü verecek konuma kaydırılıyor. Görüntünün boyu kaç cm azalır?",
+          "On an optical bench a candle {h} cm tall is {u1} cm from a converging lens of focal length {f} cm and gives a sharp image on a screen. The candle is moved to {u2} cm from the lens and the screen is moved until the image is sharp again. By how many cm does the image height decrease?",
+          "Auf einer optischen Bank steht eine {h} cm hohe Kerze {u1} cm vor einer Sammellinse mit {f} cm Brennweite; auf dem Schirm ist ein scharfes Bild. Die Kerze wird auf {u2} cm Abstand gebracht und der Schirm nachgestellt. Um wie viele cm wird das Bild kleiner?"),
+        steps: T(
+          ["Yakınsak mercekte gerçek görüntü için büyütme m = dᵢ / d₀ = f / (d₀ − f).", "İlk konum: m₁ = {f} / ({u1} − {f}) = {m1:2}; görüntü {h} · {m1:2} = {=h*m1:2} cm.", "Son konum: m₂ = {f} / ({u2} − {f}) = {m2:2}; görüntü {h} · {m2:2} = {=h*m2:2} cm.", "Azalma: {=h*m1:2} − {=h*m2:2} = {D:2} cm."],
+          ["For a real image of a converging lens the magnification is m = dᵢ / d₀ = f / (d₀ − f).", "First position: m₁ = {f} / ({u1} − {f}) = {m1:2}; image {h} · {m1:2} = {=h*m1:2} cm.", "Second position: m₂ = {f} / ({u2} − {f}) = {m2:2}; image {h} · {m2:2} = {=h*m2:2} cm.", "Decrease: {=h*m1:2} − {=h*m2:2} = {D:2} cm."],
+          ["Für ein reelles Bild einer Sammellinse gilt m = b / g = f / (g − f).", "Erste Stellung: m₁ = {f} / ({u1} − {f}) = {m1:2}; Bild {h} · {m1:2} = {=h*m1:2} cm.", "Zweite Stellung: m₂ = {f} / ({u2} − {f}) = {m2:2}; Bild {h} · {m2:2} = {=h*m2:2} cm.", "Abnahme: {=h*m1:2} − {=h*m2:2} = {D:2} cm."]),
+      },
+    ],
   });
+
+  // Kırılma şekli: mod "iki" (iki ortam arasında sınır, gelme/kırılma açıları) veya "fiber" (çekirdek-kılıf, sınır açısı)
+  function kirilmaSekli(f, o) {
+    const s = f.svg(340, 210), d2r = Math.PI / 180;
+    if (o.mod === "fiber") {
+      const y1 = 80, y2 = 130, c = o.c * d2r, xa = 60, xb = xa + (y2 - y1) / Math.tan(Math.PI / 2 - c) * 0 + 60 * Math.tan(c) * 0 + (50) * Math.tan(c), xr = xb + 50 * Math.tan(c);
+      s.add(f.rect(20, y1 - 34, 300, 34, "liq2"), f.rect(20, y2, 300, 34, "liq2"), f.rect(20, y1, 300, y2 - y1, "obj"), f.line(20, y1, 320, y1, "thin"), f.line(20, y2, 320, y2, "thin"),
+        f.dashed(xb, y1 - 28, xb, y1 + 46), f.arrow(xa, y2, xb, y1, "acc", 8), f.dashed(xb, y1, xb + 70, y1), f.line(xb, y1, xr, y2, "acc"),
+        f.text(xb - 18, y1 + 13, o.cV + "°", { a: "end", cls: "mut", halo: true }), f.text(200, (y1 + y2) / 2, f.t({ tr: "çekirdek: n = ", en: "core: n = ", de: "Kern: n = " }) + o.n1, { a: "start", halo: true }),
+        f.text(30, y1 - 17, f.t({ tr: "kılıf: n = ?", en: "cladding: n = ?", de: "Mantel: n = ?" }), { a: "start", cls: "b", halo: true }), f.text(xb + 74, y1 - 8, "90°", { a: "start", cls: "mut", halo: true }),
+        f.text(170, 192, f.t({ tr: "ışık sınır açısıyla gelir; kılıfa teğet kırılır", en: "the light arrives at the critical angle and is refracted along the boundary", de: "Das Licht trifft im Grenzwinkel auf und wird entlang der Grenzfläche gebrochen" }), { size: 11, cls: "mut", halo: true }));
+      return s;
+    }
+    const yb = 100, xe = 170, t1 = o.a1 * d2r, t2 = o.a2 * d2r, L = 80;
+    s.add(f.rect(30, yb, 280, 90, "liq"), f.line(30, yb, 310, yb, "thick"), f.dashed(xe, 14, xe, 196));
+    s.add(f.arrow(xe - L * Math.sin(t1), yb - L * Math.cos(t1), xe, yb, "acc", 8), f.arrow(xe, yb, xe + L * Math.sin(t2), yb + L * Math.cos(t2), "acc", 8));
+    s.add(f.text(xe - 14, yb - 34, o.a1 + "°", { a: "end", cls: "mut", halo: true }), f.text(xe + 8, yb + 44, o.a2 + "°", { a: "start", cls: "mut", halo: true }),
+      f.text(36, 24, o.up, { a: "start", halo: true }), f.text(36, 178, o.down, { a: "start", cls: "b", halo: true }));
+    return s;
+  }
 
   add({
     id: "fiz10-kirilma-snell", topic: "optik", grade: 10, level: 2,
     vars: { s: { values: [1, 2, 3] }, a1: "pick(s, 53, 37, 53)", a2: "pick(s, 37, 30, 30)", s1: "pick(s, 0.8, 0.6, 0.8)", s2: "pick(s, 0.6, 0.5, 0.5)", n1: { values: [1, 1.2, 1.25, 1.5] }, n: "n1 * s1 / s2" },
     answer: "n", decimals: 2, unit: "",
-    distractors: ["n1 * s2 / s1", "s1 / s2", "n1", "n1 + s1 - s2"],
+    distractors: ["n1 * s2 / s1", "s1 / s2", "n1", "n1 + s1 - s2", "n1 * a1 / a2", "s2 / s1", "n1 / s2"],
     text: T(
       "Kırıcılık indisi {n1} olan bir ortamdan ikinci bir saydam ortama geçen ışığın gelme açısı {a1}°, kırılma açısı {a2}°'dir. İkinci ortamın kırıcılık indisi kaçtır? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
       "Light passes from a medium with refractive index {n1} into a second transparent medium. The angle of incidence is {a1}° and the angle of refraction {a2}°. What is the refractive index of the second medium? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)",
       "Licht geht aus einem Medium mit dem Brechungsindex {n1} in ein zweites durchsichtiges Medium; Einfallswinkel {a1}°, Brechungswinkel {a2}°. Wie groß ist der Brechungsindex des zweiten Mediums? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)"),
+    figure: (v, f) => kirilmaSekli(f, { a1: v.a1, a2: v.a2, up: "n₁ = " + f.n(v.n1), down: "n₂ = ?" }),
+    // Kurgular: kırılma; ortamdaki ışık hızı, üç katmanlı ortam, fiber optik kablo, akvaryumdaki lazer.
+    scenarios: [
+      {}, // 1: ikinci ortamın kırıcılık indisi (ana şablon)
+      { // 2: ikinci ortamda ışığın hızı
+        figure: (v, f) => kirilmaSekli(f, { a1: v.a1, a2: v.a2, up: "v₁ = " + f.n(v.v1) + " × 10⁸ m/s", down: "v₂ = ?" }),
+        vars: { s: { values: [1, 2, 3] }, a1: "pick(s, 53, 37, 53)", a2: "pick(s, 37, 30, 30)", s1: "pick(s, 0.8, 0.6, 0.8)", s2: "pick(s, 0.6, 0.5, 0.5)", v1: { values: [3, 2.4, 2, 1.6] }, v2: "v1 * s2 / s1" },
+        where: ["abs(v2 * 100 - round(v2 * 100)) < 0.000001"],
+        answer: "v2", decimals: 2, unit: "× 10⁸ m/s",
+        distractors: ["v1 * s1 / s2", "v1", "v1 * s2", "v1 * a2 / a1", "v1 * s2 / s1 / 2", "v1 - s1 + s2"],
+        text: T(
+          "Işığın hızının {v1} × 10⁸ m/s olduğu bir ortamdan ikinci bir saydam ortama geçen ışık ışınının gelme açısı {a1}°, kırılma açısı {a2}°'dir. Işığın ikinci ortamdaki hızı kaç × 10⁸ m/s'dir? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
+          "A light ray passes from a medium in which light travels at {v1} × 10⁸ m/s into a second transparent medium. The angle of incidence is {a1}° and the angle of refraction {a2}°. What is the speed of light in the second medium, in units of 10⁸ m/s? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)",
+          "Ein Lichtstrahl geht aus einem Medium, in dem Licht {v1} · 10⁸ m/s schnell ist, in ein zweites durchsichtiges Medium; Einfallswinkel {a1}°, Brechungswinkel {a2}°. Wie groß ist die Lichtgeschwindigkeit im zweiten Medium in 10⁸ m/s? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)"),
+        steps: T(
+          ["Snell yasası hızlarla yazılabilir: sin θ₁ / sin θ₂ = v₁ / v₂ (çünkü n = c / v).", "v₂ = v₁ · sin θ₂ / sin θ₁ = {v1} · sin {a2}° / sin {a1}° = {v1} · {s2} / {s1}.", "v₂ = {v2:2} × 10⁸ m/s. (Işık normale yaklaşarak kırıldığından yavaşlamıştır.)"],
+          ["Snell's law in terms of speeds: sin θ₁ / sin θ₂ = v₁ / v₂ (since n = c / v).", "v₂ = v₁ · sin θ₂ / sin θ₁ = {v1} · sin {a2}° / sin {a1}° = {v1} · {s2} / {s1}.", "v₂ = {v2:2} × 10⁸ m/s. (The ray bends towards the normal, so the light slows down.)"],
+          ["Snellius mit Geschwindigkeiten: sin θ₁ / sin θ₂ = v₁ / v₂ (wegen n = c / v).", "v₂ = v₁ · sin θ₂ / sin θ₁ = {v1} · sin {a2}° / sin {a1}° = {v1} · {s2} / {s1}.", "v₂ = {v2:2} · 10⁸ m/s. (Der Strahl wird zum Lot hin gebrochen, das Licht wird langsamer.)"]),
+      },
+      { // 3: üç katmanlı ortam; aradaki tabaka sonucu değiştirmez
+        vars: { s: { values: [1, 2, 3] }, a1: "pick(s, 53, 37, 53)", a2: "pick(s, 37, 30, 30)", s1: "pick(s, 0.8, 0.6, 0.8)", s2: "pick(s, 0.6, 0.5, 0.5)", n1: { values: [1, 1.2, 1.25, 1.5] }, nX: { values: [1.4, 1.5, 1.6, 1.8, 2] }, n: "n1 * s1 / s2" },
+        where: ["n1 * s1 < nX - 0.05", "nX != n", "nX != n1"],
+        answer: "n", decimals: 2, unit: "",
+        distractors: ["nX * s1 / s2", "n1 * s2 / s1", "nX * s2 / s1", "s1 / s2", "n1 * nX * s1 / s2", "nX"],
+        text: T(
+          "Kırıcılık indisi {n1} olan bir ortamın altında, kırıcılık indisi {nX} olan ince ve paralel yüzlü saydam bir X tabakası, onun da altında saydam bir Y ortamı vardır. Üst ortamdan X tabakasına {a1}° gelme açısıyla giren ışık, X'ten geçtikten sonra Y ortamında normalle {a2}° açı yapacak şekilde ilerliyor. Y ortamının kırıcılık indisi kaçtır? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
+          "Beneath a medium of refractive index {n1} lies a thin, parallel-sided transparent layer X with refractive index {nX}, and beneath it a transparent medium Y. Light enters X from the upper medium at an angle of incidence of {a1}°, passes through X and travels in Y at {a2}° to the normal. What is the refractive index of Y? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)",
+          "Unter einem Medium mit dem Brechungsindex {n1} liegt eine dünne, planparallele durchsichtige Schicht X mit dem Brechungsindex {nX}, darunter ein durchsichtiges Medium Y. Licht tritt aus dem oberen Medium unter {a1}° in X ein, durchläuft X und verläuft in Y unter {a2}° zum Lot. Wie groß ist der Brechungsindex von Y? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)"),
+        figure: (v, f) => {
+          const s = f.svg(300, 200);
+          s.add(f.rect(20, 70, 260, 40, "liq"), f.line(20, 70, 280, 70, "thin"), f.line(20, 110, 280, 110, "thin"), f.dashed(150, 20, 150, 190));
+          const t1 = Math.tan(v.a1 * Math.PI / 180), sx = v.n1 * v.s1 / v.nX, tx = sx / Math.sqrt(1 - sx * sx), t2 = Math.tan(v.a2 * Math.PI / 180);
+          const x0 = 150 - 50 * t1, x1 = 150, x2 = x1 + 40 * tx, x3 = x2 + 70 * t2;
+          s.add(f.arrow(x0, 20, x1, 70, "acc"), f.line(x1, 70, x2, 110, "acc"), f.arrow(x2, 110, Math.min(x3, 285), 110 + 70 * Math.min(1, (285 - x2) / Math.max(1, x3 - x2)), "acc"));
+          s.add(f.text(30, 50, "n = " + f.n(v.n1), { a: "start", cls: "mut" }), f.text(30, 92, "X: n = " + f.n(v.nX), { a: "start", cls: "mut" }), f.text(30, 160, "Y", { a: "start", cls: "b" }));
+          s.add(f.text(140, 40, f.$("a1") + "°", { a: "end", cls: "mut" }), f.text(270, 178, f.$("a2") + "°", { a: "end", cls: "mut" }));
+          return s;
+        },
+        steps: T(
+          ["Paralel yüzeylerde Snell yasası art arda uygulanır: n₁ · sin θ₁ = n_X · sin θ_X = n_Y · sin θ_Y.", "Bu çarpım her yüzeyde korunduğu için X tabakasının indisi sonucu etkilemez.", "n_Y = n₁ · sin {a1}° / sin {a2}° = {n1} · {s1} / {s2} = {n:2}."],
+          ["Apply Snell's law at each parallel surface: n₁ · sin θ₁ = n_X · sin θ_X = n_Y · sin θ_Y.", "The product is conserved at every surface, so the index of layer X does not affect the result.", "n_Y = n₁ · sin {a1}° / sin {a2}° = {n1} · {s1} / {s2} = {n:2}."],
+          ["An parallelen Grenzflächen gilt nacheinander: n₁ · sin θ₁ = n_X · sin θ_X = n_Y · sin θ_Y.", "Das Produkt bleibt an jeder Fläche erhalten; der Index der Schicht X spielt keine Rolle.", "n_Y = n₁ · sin {a1}° / sin {a2}° = {n1} · {s1} / {s2} = {n:2}."]),
+      },
+      { // 4: fiber optik kablo; çekirdek ve kılıf
+        figure: (v, f) => kirilmaSekli(f, { mod: "fiber", c: v.c, cV: v.c, n1: f.n(v.n1) }),
+        vars: { i: { values: [1, 2, 3, 4, 5, 6] }, n1: "pick(i, 1.5, 1.6, 2, 1.75, 2, 1.75)", c: "pick(i, 53, 53, 53, 53, 37, 37)", sc: "pick(i, 0.8, 0.8, 0.8, 0.8, 0.6, 0.6)", cc: "pick(i, 0.6, 0.6, 0.6, 0.6, 0.8, 0.8)", n2: "n1 * sc" },
+        where: [],
+        answer: "n2", decimals: 2, unit: "",
+        distractors: ["n1 / sc", "1 / sc", "n1 * cc", "n1 - sc", "n1 * sc * sc", "n1 * sc + 0.2"],
+        text: T(
+          "Bir fiber optik kablonun camdan çekirdeğinin kırıcılık indisi {n1} değerindedir; çekirdek, kırıcılık indisi daha küçük bir kılıfla sarılıdır. Çekirdekten kılıfa geçişte sınır açısı {c}° olarak ölçülüyor. Kılıfın kırıcılık indisi kaçtır? (sin 37° = 0,6; sin 53° = 0,8)",
+          "The glass core of an optical fibre has a refractive index of {n1}; it is surrounded by a cladding of lower refractive index. The critical angle from core to cladding is measured as {c}°. What is the refractive index of the cladding? (sin 37° = 0.6; sin 53° = 0.8)",
+          "Der Glaskern einer Glasfaser hat den Brechungsindex {n1}; er ist von einem Mantel mit kleinerem Brechungsindex umgeben. Der Grenzwinkel vom Kern zum Mantel beträgt {c}°. Wie groß ist der Brechungsindex des Mantels? (sin 37° = 0,6; sin 53° = 0,8)"),
+        steps: T(
+          ["Sınır açısında kırılma açısı 90° olur: n_çekirdek · sin θ_s = n_kılıf · sin 90°.", "n_kılıf = {n1} · sin {c}° = {n1} · {sc}.", "n_kılıf = {n2:2}. (Çekirdeğin indisi daha büyük olduğu için ışık tam yansımayla kablo içinde ilerler.)"],
+          ["At the critical angle the refraction angle is 90°: n_core · sin θ_c = n_cladding · sin 90°.", "n_cladding = {n1} · sin {c}° = {n1} · {sc}.", "n_cladding = {n2:2}. (The core has the larger index, so light is guided by total internal reflection.)"],
+          ["Beim Grenzwinkel ist der Brechungswinkel 90°: n_Kern · sin θ_g = n_Mantel · sin 90°.", "n_Mantel = {n1} · sin {c}° = {n1} · {sc}.", "n_Mantel = {n2:2}. (Der Kern hat den größeren Index; das Licht wird durch Totalreflexion geführt.)"]),
+      },
+      { // 5: akvaryumdaki lazer; ışının dipte düştüğü nokta
+        vars: { h: { values: [12, 16, 20, 24, 28, 32, 36, 40] }, x: "h * 3 / 4" },
+        where: [],
+        answer: "x", decimals: 0, unit: "cm",
+        distractors: ["h * 4 / 3", "h", "h * 3 / 5", "h * 4 / 5", "h / 2", "h * 3 / 8"],
+        text: T(
+          "Su derinliği {h} cm olan bir akvaryumda, havadan gelen bir lazer ışını su yüzeyine 53° gelme açısıyla düşüyor. Işın, akvaryumun dibinde, su yüzeyine girdiği noktanın tam altındaki noktadan kaç cm uzağa düşer? (n_su = 4/3; sin 37° = 0,6; sin 53° = 0,8; tan 37° = 0,75)",
+          "In an aquarium with water {h} cm deep, a laser beam from the air strikes the water surface at an angle of incidence of 53°. How far, in cm, from the point directly below its entry point does the beam hit the bottom? (n_water = 4/3; sin 37° = 0.6; sin 53° = 0.8; tan 37° = 0.75)",
+          "In einem Aquarium mit {h} cm Wassertiefe trifft ein Laserstrahl aus der Luft unter einem Einfallswinkel von 53° auf die Wasseroberfläche. Wie weit in cm vom Punkt direkt unter der Eintrittsstelle trifft er auf den Boden? (n_Wasser = 4/3; sin 37° = 0,6; sin 53° = 0,8; tan 37° = 0,75)"),
+        figure: (v, f) => {
+          const s = f.svg(340, 200);
+          const y0 = 60, k = 120 / v.h, yb = y0 + v.h * k, xe = 110, xb = xe + 0.75 * v.h * k;
+          s.add(f.rect(30, y0, 240, yb - y0, "liq"), f.line(30, y0, 30, yb + 4, "thick"), f.line(270, y0, 270, yb + 4, "thick"), f.line(30, yb, 270, yb, "thick"));
+          s.add(f.arrow(xe - 45 * 1.333, y0 - 45, xe, y0, "acc"), f.arrow(xe, y0, xb, yb, "acc"), f.dashed(xe, y0 - 50, xe, yb));
+          s.add(f.text(xe - 6, y0 - 34, "53°", { a: "end", cls: "mut" }), f.dimV(280, y0, yb, f.$("h") + " cm"), f.text((xe + xb) / 2, yb + 14, "?", { cls: "b" }));
+          return s;
+        },
+        steps: T(
+          ["Snell yasası: 1 · sin 53° = (4/3) · sin θ ⇒ sin θ = 0,8 · 3/4 = 0,6 ⇒ θ = 37°.", "Su içindeki ışın normalle 37° açı yapar; derinlik {h} cm iken yatay kayma x = {h} · tan 37°.", "x = {h} · 0,75 = {x} cm."],
+          ["Snell's law: 1 · sin 53° = (4/3) · sin θ ⇒ sin θ = 0.8 · 3/4 = 0.6 ⇒ θ = 37°.", "In the water the ray makes 37° with the normal; over a depth of {h} cm the horizontal shift is x = {h} · tan 37°.", "x = {h} · 0.75 = {x} cm."],
+          ["Snellius: 1 · sin 53° = (4/3) · sin θ ⇒ sin θ = 0,8 · 3/4 = 0,6 ⇒ θ = 37°.", "Im Wasser bildet der Strahl 37° mit dem Lot; bei {h} cm Tiefe beträgt die waagerechte Verschiebung x = {h} · tan 37°.", "x = {h} · 0,75 = {x} cm."]),
+      },
+    ],
   });
 
   add({
     id: "fiz10-aydinlanma", topic: "optik", grade: 10, level: 1,
     vars: { I: { values: [40, 80, 100, 160, 200, 360] }, d: { values: [1, 2, 3, 4] }, E: "I / (d * d)" },
-    where: "abs(E * 10 - round(E * 10)) < 0.000001",
-    answer: "E", unit: "lx",
-    distractors: ["I / d", "I * d", "I / (2 * d)", "I * d * d"],
+    where: ["abs(E * 10 - round(E * 10)) < 0.000001", "d > 1"],
+    answer: "E", unit: "lx", decimals: 1,
+    distractors: ["I / d", "I * d", "I / (2 * d)", "I * d * d", "I / (d * d * d)"],
     text: T(
       "Işık şiddeti {I} cd olan noktasal bir kaynak, kendisinden {d} m uzaktaki ve ışınlara dik duran bir yüzeyi aydınlatıyor. Yüzeyin aydınlanma şiddeti kaç lx'tür?",
       "A point source with a luminous intensity of {I} cd lights a surface {d} m away, perpendicular to the rays. What is the illuminance of the surface, in lux?",
       "Eine punktförmige Lichtquelle mit der Lichtstärke {I} cd beleuchtet eine {d} m entfernte Fläche senkrecht. Wie groß ist die Beleuchtungsstärke in Lux?"),
+    figure: (v, f) => {
+      const s = f.svg(340, 160), xl = 50, xp = 280;
+      s.add(f.line(xp, 20, xp, 120, "screen"), f.circle(xl, 70, 7, "lamp"), f.text(xl, 46, f.$("I") + " cd", { halo: true }));
+      for (const y of [30, 50, 70, 90, 110]) s.add(f.dashed(xl + 7, 70, xp, y));
+      s.add(f.dimH(xl, xp, 138, f.$("d") + " m", true), f.text(xp - 6, 12, "E = ?", { a: "end", cls: "b", halo: true }));
+      return s;
+    },
+    // Kurgular: aydınlanma; fotometre (eşit aydınlanma), eğik gelen ışık, bitki lambasının yükseltilmesi, çizim masası.
+    scenarios: [
+      {}, // 1: dik yüzeyin aydınlanması (ana şablon)
+      { // 2: fotometre; iki lamba arasında eşit aydınlanma noktası
+        figure: (v, f) => {
+          const s = f.svg(340, 175), x1 = 36, x2 = 304, xs = x1 + (x2 - x1) * v.x / v.L, yb = 108;
+          s.add(f.line(20, yb, 320, yb, "thick"), f.line(x1, 70, x1, yb), f.line(x2, 70, x2, yb), f.circle(x1, 62, 8, "lamp"), f.circle(x2, 62, 6, "lamp"),
+            f.rect(xs - 2, 56, 4, 52, "opaque"), f.dashed(x1 + 8, 62, xs - 2, 62), f.dashed(x2 - 6, 62, xs + 2, 62),
+            f.text(x1, 38, f.$("I1") + " cd", { halo: true }), f.text(x2, 38, f.$("I2") + " cd", { halo: true }), f.text(xs, 42, f.t({ tr: "ekran", en: "screen", de: "Schirm" }), { size: 11, cls: "mut", halo: true }),
+            f.dimH(x1, xs, 128, "x = ?", true), f.dimH(x1, x2, 156, f.$("L") + " cm", true));
+          return s;
+        },
+        vars: { i: { values: [1, 2, 3, 4, 5, 6] }, I1: "pick(i, 40, 90, 90, 250, 160, 360)", I2: "pick(i, 10, 10, 40, 10, 90, 40)", p: "sqrt(I1)", q: "sqrt(I2)", L: { values: [60, 84, 120, 140, 168, 210] }, x: "L * p / (p + q)" },
+        where: ["abs(x * 10 - round(x * 10)) < 0.000001"],
+        answer: "x", decimals: 1, unit: "cm",
+        distractors: ["L * I1 / (I1 + I2)", "L / 2", "L - x", "x / 2", "L * p / (2 * p + q)", "L * q / (p + q) / 2"],
+        text: T(
+          "Bir fotometre deneyinde ışık şiddetleri {I1} cd ve {I2} cd olan iki noktasal lamba, aralarında {L} cm olacak şekilde karşılıklı konuyor. Lambaların arasındaki ince bir ekran, iki yüzü eşit aydınlanana kadar kaydırılıyor. Bu durumda ekran {I1} cd'lik lambadan kaç cm uzaktadır?",
+          "In a photometer experiment two point lamps of {I1} cd and {I2} cd face each other {L} cm apart. A thin screen between them is moved until both of its faces are equally illuminated. How far, in cm, is the screen from the {I1} cd lamp?",
+          "Bei einem Photometerversuch stehen sich zwei punktförmige Lampen mit {I1} cd und {I2} cd im Abstand {L} cm gegenüber. Ein dünner Schirm dazwischen wird verschoben, bis beide Seiten gleich hell sind. Wie weit ist der Schirm dann von der {I1}-cd-Lampe entfernt, in cm?"),
+        steps: T(
+          ["Ekranın birinci lambaya uzaklığı x ise ikinciye uzaklığı {L} − x olur.", "Eşit aydınlanma: {I1} / x² = {I2} / ({L} − x)² ⇒ x / ({L} − x) = √({I1} / {I2}) = {=p/q:2}.", "x = {L} · {=p/q:2} / ({=p/q:2} + 1) = {x:1} cm."],
+          ["If the screen is x from the first lamp, it is {L} − x from the second.", "Equal illuminance: {I1} / x² = {I2} / ({L} − x)² ⇒ x / ({L} − x) = √({I1} / {I2}) = {=p/q:2}.", "x = {L} · {=p/q:2} / ({=p/q:2} + 1) = {x:1} cm."],
+          ["Ist der Schirm x von der ersten Lampe entfernt, so ist er {L} − x von der zweiten entfernt.", "Gleiche Beleuchtungsstärke: {I1} / x² = {I2} / ({L} − x)² ⇒ x / ({L} − x) = √({I1} / {I2}) = {=p/q:2}.", "x = {L} · {=p/q:2} / ({=p/q:2} + 1) = {x:1} cm."]),
+      },
+      { // 3: tavandaki lamba; masadaki kitaba eğik gelen ışık
+        figure: (v, f) => {
+          const s = f.svg(340, 200), k = 100 / Math.max(v.h, v.x), xl = 70, yt = 150, yl = yt - v.h * k, xb = xl + v.x * k;
+          s.add(f.rect(20, yt, 300, 6, "obj"), f.line(xl, 8, xl, yl - 8, "thin"), f.circle(xl, yl, 7, "lamp"), f.dashed(xl, yl + 7, xl, yt), f.dashed(xl + 5, yl + 5, xb, yt - 6),
+            f.rect(xb - 14, yt - 6, 28, 6, "opaque"), f.text(xb, yt - 18, f.t({ tr: "kitap", en: "book", de: "Buch" }), { size: 11, cls: "mut", halo: true }),
+            f.text(xl + 12, yl - 12, f.$("I") + " cd", { a: "start", halo: true }), f.dimV(xl - 22, yl, yt, f.$("h") + " m", true), f.dimH(xl, xb, 176, f.$("x") + " m", true),
+            f.text((xl + xb) / 2 + 10, (yl + yt) / 2 - 10, f.$("d") + " m", { a: "start", cls: "mut", halo: true }));
+          return s;
+        },
+        vars: { g: { values: [1, 2, 3, 4, 5, 6] }, h: "pick(g, 3, 4, 0.6, 0.8, 1.2, 1.6)", x: "pick(g, 4, 3, 0.8, 0.6, 1.6, 1.2)", d: "pick(g, 5, 5, 1, 1, 2, 2)", I: { values: [125, 250, 500, 1000] }, E: "I * h / (d * d * d)" },
+        where: [],
+        answer: "E", decimals: 2, unit: "lx",
+        distractors: ["I / (d * d)", "I / (h * h)", "I * h / (d * d)", "I * x / (d * d * d)", "I / (x * x)", "I * h / (d * d * d) / 2"],
+        text: T(
+          "Işık şiddeti {I} cd olan noktasal bir lamba, yatay bir masanın {h} m yukarısında asılıdır. Masanın üzerinde, lambanın tam altındaki noktadan {x} m uzakta açık bir kitap duruyor. Kitabın bulunduğu yerde masanın aydınlanma şiddeti kaç lx'tür?",
+          "A point lamp of {I} cd hangs {h} m above a horizontal table. An open book lies on the table {x} m from the point directly below the lamp. What is the illuminance of the table at the book, in lux?",
+          "Eine punktförmige Lampe mit {I} cd hängt {h} m über einem waagerechten Tisch. Ein offenes Buch liegt {x} m vom Punkt direkt unter der Lampe entfernt. Wie groß ist die Beleuchtungsstärke des Tisches beim Buch, in Lux?"),
+        steps: T(
+          ["Lambanın kitaba uzaklığı: d = √({h}² + {x}²) = {d} m.", "Işınlar masaya eğik gelir; masanın normaliyle yaptıkları açı θ için cos θ = {h} / {d}.", "E = I · cos θ / d² = {I} · ({h} / {d}) / {d}² = {E:2} lx."],
+          ["Lamp-to-book distance: d = √({h}² + {x}²) = {d} m.", "The rays reach the table obliquely; for the angle θ with the table's normal, cos θ = {h} / {d}.", "E = I · cos θ / d² = {I} · ({h} / {d}) / {d}² = {E:2} lx."],
+          ["Abstand Lampe–Buch: d = √({h}² + {x}²) = {d} m.", "Die Strahlen treffen schräg auf; für den Winkel θ zum Lot gilt cos θ = {h} / {d}.", "E = I · cos θ / d² = {I} · ({h} / {d}) / {d}² = {E:2} lx."]),
+      },
+      { // 4: bitki yetiştirme lambası yükseltiliyor
+        figure: (v, f) => {
+          const s = f.svg(340, 200), k = 130 / v.d2, yz = 176, y1 = yz - 20 - v.d1 * k, y2 = yz - 20 - v.d2 * k, cx = 150;
+          const lamba = (y, c) => f.poly([[cx - 24, y], [cx + 24, y], [cx + 12, y - 12], [cx - 12, y - 12]], c) + f.circle(cx, y + 4, 4, "lamp");
+          s.add(f.ground(30, 310, yz), f.poly([[cx - 16, yz - 20], [cx + 16, yz - 20], [cx + 11, yz], [cx - 11, yz]]), f.line(cx, yz - 20, cx, yz - 38), f.circle(cx - 8, yz - 38, 5, "obj"), f.circle(cx + 8, yz - 40, 5, "obj"),
+            lamba(y2, "ghost"), lamba(y1, "obj"), f.dashed(cx, y1 + 4, cx, yz - 20),
+            f.dimV(cx - 56, y1 + 4, yz - 20, f.$("d1") + " m", true), f.dimV(cx + 56, y2 + 4, yz - 20, f.$("d2") + " m", false),
+            f.text(cx + 100, (y1 + yz) / 2, f.$("E1") + " lx", { a: "start", halo: true }));
+          return s;
+        },
+        vars: { i: { values: [1, 2, 3, 4, 5] }, d1: "pick(i, 0.5, 0.4, 0.3, 0.6, 0.5)", d2: "pick(i, 1.5, 0.6, 0.9, 0.8, 0.75)", E1: { values: [360, 720, 900, 1440] }, E2: "E1 * d1 * d1 / (d2 * d2)" },
+        where: [],
+        answer: "E2", decimals: 2, unit: "lx",
+        distractors: ["E1 * d1 / d2", "E1 * d2 * d2 / (d1 * d1)", "E1 / 2", "E1 * d1 * d1 * d1 / (d2 * d2 * d2)", "E1 - E1 * d1 / d2", "E1 * (d2 - d1) / d2"],
+        text: T(
+          "Bir bitki yetiştirme lambasının ampulü, saksıdaki fidenin {d1} m yukarısındayken fidenin yaprakları {E1} lx ile aydınlanıyor. Lamba, ampul fidenin tam üstünde kalacak biçimde {d2} m yüksekliğe çıkarılırsa yaprakların aydınlanma şiddeti kaç lx olur? (Ampul noktasal kaynak kabul edilecek.)",
+          "With its bulb {d1} m above a potted seedling, a grow lamp gives the leaves an illuminance of {E1} lx. The lamp is raised so that the bulb, still directly above the seedling, is {d2} m above it. What is the new illuminance of the leaves, in lux? (Treat the bulb as a point source.)",
+          "Eine Pflanzenlampe beleuchtet die Blätter eines Setzlings im Topf mit {E1} lx, wenn die Glühbirne {d1} m darüber ist. Die Lampe wird so angehoben, dass die Birne weiterhin senkrecht über dem Setzling {d2} m hoch ist. Wie groß ist die neue Beleuchtungsstärke der Blätter in Lux? (Birne als punktförmig annehmen.)"),
+        steps: T(
+          ["Dik gelen ışıkta E = I / d²; I sabit olduğundan E · d² sabittir.", "Lambanın ışık şiddeti: I = {E1} · {d1}² = {=E1*d1*d1:2} cd.", "Yeni aydınlanma: E₂ = {=E1*d1*d1:2} / {d2}² = {E2:1} lx."],
+          ["For perpendicular light E = I / d²; I is constant, so E · d² is constant.", "Luminous intensity of the lamp: I = {E1} · {d1}² = {=E1*d1*d1:2} cd.", "New illuminance: E₂ = {=E1*d1*d1:2} / {d2}² = {E2:1} lx."],
+          ["Bei senkrechtem Lichteinfall gilt E = I / d²; I ist konstant, also auch E · d².", "Lichtstärke der Lampe: I = {E1} · {d1}² = {=E1*d1*d1:2} cd.", "Neue Beleuchtungsstärke: E₂ = {=E1*d1*d1:2} / {d2}² = {E2:1} lx."]),
+      },
+      { // 5: çizim masası; gereken aydınlanma için en büyük yükseklik
+        figure: (v, f) => {
+          const s = f.svg(340, 200), k = 110 / 2, yt = 170, yl = yt - 18 - v.d * k, cx = 150;
+          s.add(f.poly([[60, yt - 18], [250, yt - 18], [270, yt - 6], [40, yt - 6]], "obj"), f.line(60, yt - 6, 60, yt + 14), f.line(250, yt - 6, 250, yt + 14),
+            f.rect(cx - 30, yt - 22, 60, 4, "opaque"), f.circle(cx, yl, 7, "lamp"), f.line(cx, 6, cx, yl - 7, "thin"), f.dashed(cx, yl + 7, cx, yt - 22),
+            f.text(cx + 12, yl - 2, f.$("I") + " cd", { a: "start", halo: true }), f.dimV(cx - 50, yl, yt - 22, "d = ?", true), f.text(cx + 110, yt - 40, "E ≥ " + f.$("E") + " lx", { a: "middle", cls: "b", halo: true }),
+            f.text(cx, yt + 12, f.t({ tr: "çizim masası", en: "drawing table", de: "Zeichentisch" }), { size: 11, cls: "mut", halo: true }));
+          return s;
+        },
+        vars: { d: { values: [0.5, 0.8, 1, 1.2, 1.5, 2] }, E: { values: [100, 200, 250, 400] }, I: "E * d * d" },
+        where: [],
+        answer: "d", decimals: 2, unit: "m",
+        distractors: ["I / E", "d * d", "sqrt(2 * I / E)", "d / 2", "2 * d", "sqrt(I / (2 * E))"],
+        text: T(
+          "Bir mimar, çizim yaptığı masanın aydınlanma şiddetinin en az {E} lx olmasını istiyor. Kullanacağı noktasal lambanın ışık şiddeti {I} cd'dir ve lamba masanın tam üstüne asılacaktır. Lamba masadan en fazla kaç m yükseğe asılabilir?",
+          "An architect wants the illuminance of the drawing table to be at least {E} lx. The point lamp to be used has a luminous intensity of {I} cd and will hang directly above the table. At most how high above the table, in m, can the lamp hang?",
+          "Ein Architekt möchte auf seinem Zeichentisch mindestens {E} lx. Die punktförmige Lampe hat {I} cd und wird senkrecht über dem Tisch aufgehängt. Wie hoch über dem Tisch darf sie höchstens hängen, in m?"),
+        steps: T(
+          ["Lambanın tam altındaki noktada E = I / d²; d büyüdükçe E azalır.", "Sınır durumda {E} = {I} / d² ⇒ d² = {I} / {E} = {=I/E:2}.", "d = √{=I/E:2} = {d:2} m; daha yükseğe asılırsa aydınlanma {E} lx'in altına düşer."],
+          ["Directly below the lamp E = I / d²; E decreases as d grows.", "At the limit {E} = {I} / d² ⇒ d² = {I} / {E} = {=I/E:2}.", "d = √{=I/E:2} = {d:2} m; any higher and the illuminance drops below {E} lx."],
+          ["Direkt unter der Lampe gilt E = I / d²; mit wachsendem d sinkt E.", "Im Grenzfall {E} = {I} / d² ⇒ d² = {I} / {E} = {=I/E:2}.", "d = √{=I/E:2} = {d:2} m; höher, und die Beleuchtungsstärke fällt unter {E} lx."]),
+      },
+    ],
   });
 
   add({
@@ -435,6 +1251,33 @@
       "Bir dalga kaynağı {t} saniyede {n} tam dalga üretiyor. Oluşan dalgaların dalga boyu {lam} cm olduğuna göre dalgaların yayılma hızı kaç cm/s'dir?",
       "A wave source produces {n} complete waves in {t} s. The wavelength is {lam} cm. What is the wave speed, in cm/s?",
       "Eine Wellenquelle erzeugt in {t} s {n} vollständige Wellen. Die Wellenlänge beträgt {lam} cm. Wie groß ist die Ausbreitungsgeschwindigkeit in cm/s?"),
+    scenarios: [
+      {}, // 1: dalga kaynağı (ana şablon)
+      { // 2: dalga tankında titreşen çubuk
+        text: T(
+          "Bir dalga tankında titreşen çubuk, suda {t} saniyede {n} tam dalga oluşturuyor. Ardışık iki dalga tepesi arası {lam} cm olduğuna göre dalgaların su yüzeyindeki yayılma hızı kaç cm/s'dir?",
+          "A vibrating rod in a ripple tank makes {n} complete waves in {t} s. The distance between two successive crests is {lam} cm. What is the wave speed on the water surface, in cm/s?",
+          "Ein schwingender Stab in einer Wellenwanne erzeugt in {t} s {n} vollständige Wellen. Der Abstand zweier aufeinanderfolgender Wellenberge beträgt {lam} cm. Wie groß ist die Wellengeschwindigkeit in cm/s?"),
+      },
+      { // 3: ip dalgası
+        text: T(
+          "Bir ipin ucu elle {t} saniyede {n} kez tam olarak aşağı yukarı sallandığında ip boyunca ilerleyen dalgaların dalga boyu {lam} cm oluyor. Dalgaların ip üzerindeki hızı kaç cm/s'dir?",
+          "When the end of a rope is shaken up and down {n} full times in {t} s by hand, the waves travelling along the rope have a wavelength of {lam} cm. What is the wave speed on the rope, in cm/s?",
+          "Wird das Ende eines Seils in {t} s genau {n}-mal vollständig auf und ab bewegt, haben die Wellen auf dem Seil eine Wellenlänge von {lam} cm. Wie groß ist die Wellengeschwindigkeit in cm/s?"),
+      },
+      { // 4: yay (slinky) üzerinde boyuna dalga
+        text: T(
+          "Uzun bir yayın bir ucu {t} saniyede {n} kez ileri geri itilip çekiliyor. Yayda oluşan sıkışma bölgeleri arasındaki uzaklık {lam} cm olduğuna göre dalganın yay boyunca yayılma hızı kaç cm/s'dir?",
+          "One end of a long spring is pushed and pulled {n} times in {t} s. The distance between neighbouring compressions is {lam} cm. What is the speed of the wave along the spring, in cm/s?",
+          "Ein Ende einer langen Feder wird in {t} s {n}-mal vor und zurück bewegt. Der Abstand benachbarter Verdichtungen beträgt {lam} cm. Wie groß ist die Ausbreitungsgeschwindigkeit der Welle in cm/s?"),
+      },
+      { // 5: kıyıya ulaşan dalgalar (model)
+        text: T(
+          "Bir deniz modeli deneyinde kıyıya {t} saniyede {n} dalga tepesi ulaşıyor. Birbirini izleyen iki tepe arasındaki uzaklık {lam} cm'dir. Dalgaların yayılma hızı kaç cm/s'dir?",
+          "In a sea model experiment, {n} wave crests reach the shore in {t} s. The distance between two successive crests is {lam} cm. What is the speed of the waves, in cm/s?",
+          "In einem Meeresmodell erreichen in {t} s {n} Wellenberge das Ufer. Der Abstand zweier aufeinanderfolgender Wellenberge beträgt {lam} cm. Wie groß ist die Wellengeschwindigkeit in cm/s?"),
+      },
+    ],
   });
 
   add({
@@ -446,6 +1289,21 @@
       "Frekansı {f} Hz olan bir ses dalgasının havadaki dalga boyu kaç m'dir? (Sesin havadaki hızı 340 m/s)",
       "What is the wavelength in air of a sound wave with a frequency of {f} Hz, in metres? (Speed of sound in air 340 m/s)",
       "Wie groß ist die Wellenlänge einer Schallwelle mit {f} Hz in Luft, in Metern? (Schallgeschwindigkeit 340 m/s)"),
+    scenarios: [
+      {}, // 1: ses dalgası
+      { // 2: diyapazon
+        text: T("Bir diyapazon havada saniyede {f} kez titreşerek ses üretiyor. Bu sesin havadaki dalga boyu kaç m'dir? (Sesin havadaki hızı 340 m/s)", "A tuning fork vibrates {f} times per second in air and produces a sound. What is the wavelength of this sound in air, in metres? (Speed of sound in air 340 m/s)", "Eine Stimmgabel schwingt in Luft {f}-mal pro Sekunde und erzeugt einen Ton. Wie groß ist die Wellenlänge dieses Tons in Luft, in Metern? (Schallgeschwindigkeit 340 m/s)"),
+      },
+      { // 3: hoparlör
+        text: T("Bir hoparlör, konser alanına frekansı {f} Hz olan sabit bir ses yayıyor. Hoparlörden çıkan sesin havadaki dalga boyu kaç m'dir? (Sesin havadaki hızı 340 m/s)", "A loudspeaker at a concert site emits a steady sound of frequency {f} Hz. What is the wavelength of this sound in air, in metres? (Speed of sound in air 340 m/s)", "Ein Lautsprecher auf einem Konzertgelände sendet einen gleichmäßigen Ton mit {f} Hz aus. Wie groß ist die Wellenlänge in Luft, in Metern? (Schallgeschwindigkeit 340 m/s)"),
+      },
+      { // 4: ambulans sireni
+        text: T("Duran bir ambulansın sirenindeki ses kaynağı {f} Hz frekansla titreşiyor. Sirenin sesinin havadaki dalga boyu kaç m'dir? (Sesin havadaki hızı 340 m/s)", "The sound source in the siren of a stationary ambulance vibrates at {f} Hz. What is the wavelength of the siren's sound in air, in metres? (Speed of sound in air 340 m/s)", "Die Schallquelle der Sirene eines stehenden Krankenwagens schwingt mit {f} Hz. Wie groß ist die Wellenlänge des Sirenentons in Luft, in Metern? (Schallgeschwindigkeit 340 m/s)"),
+      },
+      { // 5: flüt / org borusu
+        text: T("Bir müzisyen flütle frekansı {f} Hz olan bir nota çalıyor. Bu notanın havadaki dalga boyu kaç m'dir? (Sesin havadaki hızı 340 m/s)", "A musician plays a note of frequency {f} Hz on a flute. What is the wavelength of this note in air, in metres? (Speed of sound in air 340 m/s)", "Eine Musikerin spielt auf der Flöte einen Ton mit {f} Hz. Wie groß ist die Wellenlänge dieses Tons in Luft, in Metern? (Schallgeschwindigkeit 340 m/s)"),
+      },
+    ],
   });
 
   QB.solve({

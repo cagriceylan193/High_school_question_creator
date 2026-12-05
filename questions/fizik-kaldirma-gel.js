@@ -60,6 +60,33 @@
       "At a nature camp, {N} logs, each with a volume of {Vl} m³, are tied side by side to make a raft. The wood of the logs has a density of {dw} kg/m³. {mx} kg of camping supplies are loaded onto the raft. People whose mass including their gear is {mp} kg each climb on. At most how many people can board the raft without its top surface going below the surface of the lake? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; the mass and volume of the ropes are negligible.)",
       "In einem Naturcamp werden {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Floß zusammengebunden. Das Holz hat die Dichte {dw} kg/m³. Auf das Floß werden {mx} kg Campingausrüstung geladen. Wie viele Personen, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Floß steigen, ohne dass seine Oberseite unter die Wasseroberfläche des Sees sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse und Volumen der Seile sind vernachlässigbar.)",
     ),
+    scenarios: [
+      {}, // 1: doğa kampı
+      { // 2: nehir geçişi
+        text: T(
+          "Bir nehri geçmek isteyen bir ekip, her birinin hacmi {Vl} m³ olan {N} kütüğü yan yana bağlayarak bir sal yapıyor. Kütüklerin yapıldığı tahtanın özkütlesi {dw} kg/m³'tür. Sala {mx} kg kütleli malzeme yükleniyor. Donanımıyla birlikte her birinin kütlesi {mp} kg olan kişiler, salın üst yüzeyi nehir suyunun altına inmeden sala en çok kaç kişi binebilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²; iplerin kütlesi ve hacmi önemsizdir.)",
+          "A team wanting to cross a river ties {N} logs, each of volume {Vl} m³, side by side to make a raft. The wood of the logs has a density of {dw} kg/m³. {mx} kg of equipment is loaded on the raft. How many people, each with equipment having a mass of {mp} kg, can board the raft at most without its top surface sinking below the river surface? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; the mass and volume of the ropes are negligible.)",
+          "Ein Team, das einen Fluss überqueren will, bindet {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Floß zusammen. Das Holz hat die Dichte {dw} kg/m³. Auf das Floß werden {mx} kg Material geladen. Wie viele Personen, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Floß steigen, ohne dass seine Oberseite unter die Wasseroberfläche des Flusses sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse und Volumen der Seile sind vernachlässigbar.)"),
+      },
+      { // 3: gölde bilimsel örnekleme
+        text: T(
+          "Göl biyolojisi üzerine çalışan bir grup, her birinin hacmi {Vl} m³ olan {N} kütüğü yan yana bağlayarak bir örnekleme salı yapıyor. Kütüklerin yapıldığı tahtanın özkütlesi {dw} kg/m³'tür. Sala {mx} kg kütleli ölçüm cihazları yükleniyor. Donanımıyla birlikte her birinin kütlesi {mp} kg olan araştırmacılar, salın üst yüzeyi göl suyunun altına inmeden sala en çok kaç kişi binebilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²; iplerin kütlesi ve hacmi önemsizdir.)",
+          "A group studying lake biology ties {N} logs, each of volume {Vl} m³, side by side to make a sampling raft. The wood of the logs has a density of {dw} kg/m³. {mx} kg of measuring instruments are loaded on the raft. How many researchers, each with equipment having a mass of {mp} kg, can board the raft at most without its top surface sinking below the lake surface? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; the mass and volume of the ropes are negligible.)",
+          "Eine Gruppe, die Seebiologie erforscht, bindet {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Probenahmefloß zusammen. Das Holz hat die Dichte {dw} kg/m³. Auf das Floß werden {mx} kg Messgeräte geladen. Wie viele Forscher, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Floß steigen, ohne dass seine Oberseite unter die Wasseroberfläche des Sees sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse und Volumen der Seile sind vernachlässigbar.)"),
+      },
+      { // 4: izci kampı
+        text: T(
+          "Bir izci kampında gençler, her birinin hacmi {Vl} m³ olan {N} kütüğü yan yana bağlayarak bir yarış salı yapıyor. Kütüklerin yapıldığı tahtanın özkütlesi {dw} kg/m³'tür. Sala {mx} kg kütleli kamp erzağı yükleniyor. Donanımıyla birlikte her birinin kütlesi {mp} kg olan izciler, salın üst yüzeyi su yüzeyinin altına inmeden sala en çok kaç kişi binebilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²; iplerin kütlesi ve hacmi önemsizdir.)",
+          "At a scout camp, the young people tie {N} logs, each of volume {Vl} m³, side by side to make a race raft. The wood of the logs has a density of {dw} kg/m³. {mx} kg of camp supplies are loaded on the raft. How many scouts, each with equipment having a mass of {mp} kg, can board the raft at most without its top surface sinking below the water surface? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; the mass and volume of the ropes are negligible.)",
+          "In einem Pfadfinderlager binden die Jugendlichen {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Rennfloß zusammen. Das Holz hat die Dichte {dw} kg/m³. Auf das Floß werden {mx} kg Lagerproviant geladen. Wie viele Pfadfinder, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Floß steigen, ohne dass seine Oberseite unter die Wasseroberfläche sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse und Volumen der Seile sind vernachlässigbar.)"),
+      },
+      { // 5: sel / kurtarma
+        text: T(
+          "Sel bölgesinde mahsur kalanları taşımak için bir ekip, her birinin hacmi {Vl} m³ olan {N} kütüğü yan yana bağlayarak bir sal yapıyor. Kütüklerin yapıldığı tahtanın özkütlesi {dw} kg/m³'tür. Sala {mx} kg kütleli yardım malzemesi yükleniyor. Donanımıyla birlikte her birinin kütlesi {mp} kg olan kişiler, salın üst yüzeyi su yüzeyinin altına inmeden sala en çok kaç kişi binebilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²; iplerin kütlesi ve hacmi önemsizdir.)",
+          "To carry people stranded in a flood zone, a team ties {N} logs, each of volume {Vl} m³, side by side to make a raft. The wood of the logs has a density of {dw} kg/m³. {mx} kg of relief supplies are loaded on the raft. How many people, each with equipment having a mass of {mp} kg, can board the raft at most without its top surface sinking below the water surface? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; the mass and volume of the ropes are negligible.)",
+          "Um in einem Flutgebiet eingeschlossene Menschen zu transportieren, bindet ein Team {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Floß zusammen. Das Holz hat die Dichte {dw} kg/m³. Auf das Floß werden {mx} kg Hilfsgüter geladen. Wie viele Personen, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Floß steigen, ohne dass seine Oberseite unter die Wasseroberfläche sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse und Volumen der Seile sind vernachlässigbar.)"),
+      },
+    ],
   });
 
   // ---------- 2) Üst ve alt yüzeydeki basınçtan kaldırma kuvveti (şekilli, FİZ.9.3.6) ----------
@@ -103,6 +130,33 @@
       );
       return s;
     },
+    scenarios: [
+      {}, // 1: blok
+      { // 2: metal blok
+        text: T(
+          "Dikdörtgenler prizması biçimindeki bir metal blok, bir iple asılarak şekildeki gibi bir sıvının içinde tutuluyor; bloğun üst ve alt yüzeyleri yataydır ve her birinin alanı {A} cm²'dir. Bloğun üst yüzeyine yerleştirilen basınç algılayıcısı sıvı basıncını {P1} Pa, alt yüzeyine yerleştirilen algılayıcı ise {P2} Pa olarak ölçüyor. Buna göre sıvının bloğa uyguladığı kaldırma kuvveti kaç N'dur? (Açık hava basıncı ölçümlere katılmamıştır.)",
+          "A rectangular metal block is held in a liquid, hanging from a string as shown; its top and bottom faces are horizontal and each has an area of {A} cm². A pressure sensor on the top face reads a liquid pressure of {P1} Pa and a sensor on the bottom face reads {P2} Pa. What is the buoyant force the liquid exerts on the block, in N? (Atmospheric pressure is not included in the readings.)",
+          "Ein quaderförmiger Metallblock wird wie abgebildet an einer Schnur in einer Flüssigkeit gehalten; seine Ober- und Unterseite sind waagerecht und haben je eine Fläche von {A} cm². Ein Drucksensor auf der Oberseite misst einen Flüssigkeitsdruck von {P1} Pa, einer auf der Unterseite {P2} Pa. Wie groß ist die Auftriebskraft der Flüssigkeit auf den Block in N? (Der Luftdruck ist in den Messwerten nicht enthalten.)"),
+      },
+      { // 3: beton blok / deney
+        text: T(
+          "Bir deniz laboratuvarında dikdörtgenler prizması biçimindeki bir beton model blok, bir halatla asılarak şekildeki gibi bir sıvının içinde tutuluyor; bloğun üst ve alt yüzeyleri yataydır ve her birinin alanı {A} cm²'dir. Üst yüzeye yerleştirilen basınç algılayıcısı sıvı basıncını {P1} Pa, alt yüzeye yerleştirilen algılayıcı ise {P2} Pa olarak ölçüyor. Buna göre sıvının bloğa uyguladığı kaldırma kuvveti kaç N'dur? (Açık hava basıncı ölçümlere katılmamıştır.)",
+          "In a marine lab, a rectangular concrete model block is held in a liquid, hanging from a rope as shown; its top and bottom faces are horizontal and each has an area of {A} cm². A pressure sensor on the top face reads a liquid pressure of {P1} Pa and a sensor on the bottom face reads {P2} Pa. What is the buoyant force the liquid exerts on the block, in N? (Atmospheric pressure is not included in the readings.)",
+          "In einem Meereslabor wird ein quaderförmiger Beton-Modellblock wie abgebildet an einem Seil in einer Flüssigkeit gehalten; seine Ober- und Unterseite sind waagerecht und haben je eine Fläche von {A} cm². Ein Drucksensor auf der Oberseite misst einen Flüssigkeitsdruck von {P1} Pa, einer auf der Unterseite {P2} Pa. Wie groß ist die Auftriebskraft der Flüssigkeit auf den Block in N? (Der Luftdruck ist in den Messwerten nicht enthalten.)"),
+      },
+      { // 4: yağ tankı
+        text: T(
+          "Bir yakıt deposunun test düzeneğinde dikdörtgenler prizması biçimindeki bir çelik blok, zincirle asılarak şekildeki gibi bir sıvının içinde tutuluyor; bloğun üst ve alt yüzeyleri yataydır ve her birinin alanı {A} cm²'dir. Üst yüzeye yerleştirilen basınç algılayıcısı sıvı basıncını {P1} Pa, alt yüzeye yerleştirilen algılayıcı ise {P2} Pa olarak ölçüyor. Buna göre sıvının bloğa uyguladığı kaldırma kuvveti kaç N'dur? (Açık hava basıncı ölçümlere katılmamıştır.)",
+          "In the test set-up of a fuel tank, a rectangular steel block is held in a liquid, hanging from a chain as shown; its top and bottom faces are horizontal and each has an area of {A} cm². A pressure sensor on the top face reads a liquid pressure of {P1} Pa and a sensor on the bottom face reads {P2} Pa. What is the buoyant force the liquid exerts on the block, in N? (Atmospheric pressure is not included in the readings.)",
+          "Im Prüfaufbau eines Kraftstofftanks wird ein quaderförmiger Stahlblock wie abgebildet an einer Kette in einer Flüssigkeit gehalten; seine Ober- und Unterseite sind waagerecht und haben je eine Fläche von {A} cm². Ein Drucksensor auf der Oberseite misst einen Flüssigkeitsdruck von {P1} Pa, einer auf der Unterseite {P2} Pa. Wie groß ist die Auftriebskraft der Flüssigkeit auf den Block in N? (Der Luftdruck ist in den Messwerten nicht enthalten.)"),
+      },
+      { // 5: ahşap/cam akvaryum
+        text: T(
+          "Bir okul laboratuvarında dikdörtgenler prizması biçimindeki bir plastik blok, ince bir iple asılarak şekildeki gibi bir sıvının içinde tutuluyor; bloğun üst ve alt yüzeyleri yataydır ve her birinin alanı {A} cm²'dir. Üst yüzeye yerleştirilen basınç algılayıcısı sıvı basıncını {P1} Pa, alt yüzeye yerleştirilen algılayıcı ise {P2} Pa olarak ölçüyor. Buna göre sıvının bloğa uyguladığı kaldırma kuvveti kaç N'dur? (Açık hava basıncı ölçümlere katılmamıştır.)",
+          "In a school lab, a rectangular plastic block is held in a liquid, hanging from a thin string as shown; its top and bottom faces are horizontal and each has an area of {A} cm². A pressure sensor on the top face reads a liquid pressure of {P1} Pa and a sensor on the bottom face reads {P2} Pa. What is the buoyant force the liquid exerts on the block, in N? (Atmospheric pressure is not included in the readings.)",
+          "In einem Schullabor wird ein quaderförmiger Kunststoffblock wie abgebildet an einem dünnen Faden in einer Flüssigkeit gehalten; seine Ober- und Unterseite sind waagerecht und haben je eine Fläche von {A} cm². Ein Drucksensor auf der Oberseite misst einen Flüssigkeitsdruck von {P1} Pa, einer auf der Unterseite {P2} Pa. Wie groß ist die Auftriebskraft der Flüssigkeit auf den Block in N? (Der Luftdruck ist in den Messwerten nicht enthalten.)"),
+      },
+    ],
   });
 
   // ---------- 3) Dinamometre deneyleri: hangi karşılaştırma hangi değişkeni test eder? (yargı, FİZ.9.3.5) ----------
@@ -195,6 +249,33 @@
       ]));
       return s;
     },
+    scenarios: [
+      {}, // 1: öğrenci
+      { // 2: fizik kulübü
+        text: T(
+          "Bir fizik kulübü üyeleri, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu araştırmak için türdeş cisimleri dinamometreye asıp önce havada, sonra bir sıvının içine tamamen daldırarak ölçüm yapıyor. Üç deneyin verileri tabloda verilmiştir. Buna göre,",
+          "To investigate which variables the buoyant force depends on, members of a physics club hang uniform objects from a spring balance and take readings first in air and then with the object fully immersed in a liquid. The data from three experiments are given in the table. Accordingly,",
+          "Um zu untersuchen, wovon die Auftriebskraft abhängt, hängen Mitglieder eines Physikclubs homogene Körper an einen Kraftmesser und messen zuerst in Luft und dann bei vollständigem Eintauchen in eine Flüssigkeit. Die Daten dreier Versuche stehen in der Tabelle."),
+      },
+      { // 3: öğretmen
+        text: T(
+          "Bir fizik öğretmeni, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu göstermek için türdeş cisimleri dinamometreye asıp sınıfta önce havada, sonra bir sıvının içine tamamen daldırarak ölçüm yapıyor. Üç deneyin verileri tabloda verilmiştir. Buna göre,",
+          "To show which variables the buoyant force depends on, a physics teacher hangs uniform objects from a spring balance in class and takes readings first in air and then with the object fully immersed in a liquid. The data from three experiments are given in the table. Accordingly,",
+          "Um zu zeigen, wovon die Auftriebskraft abhängt, hängt eine Physiklehrerin im Unterricht homogene Körper an einen Kraftmesser und misst zuerst in Luft und dann bei vollständigem Eintauchen in eine Flüssigkeit. Die Daten dreier Versuche stehen in der Tabelle."),
+      },
+      { // 4: mühendis
+        text: T(
+          "Bir deniz mühendisi, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu denemek için model gövdeleri dinamometreye asıp önce havada, sonra bir sıvının içine tamamen daldırarak ölçüm yapıyor. Üç deneyin verileri tabloda verilmiştir. Buna göre,",
+          "To test which variables the buoyant force depends on, a marine engineer hangs model hulls from a spring balance and takes readings first in air and then with the hull fully immersed in a liquid. The data from three experiments are given in the table. Accordingly,",
+          "Um zu testen, wovon die Auftriebskraft abhängt, hängt ein Schiffbauingenieur Modellrümpfe an einen Kraftmesser und misst zuerst in Luft und dann bei vollständigem Eintauchen in eine Flüssigkeit. Die Daten dreier Versuche stehen in der Tabelle."),
+      },
+      { // 5: dalgıç eğitmeni
+        text: T(
+          "Bir dalış eğitmeni, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu anlatmak için türdeş ağırlıkları dinamometreye asıp önce havada, sonra bir sıvının içine tamamen daldırarak ölçüm yapıyor. Üç deneyin verileri tabloda verilmiştir. Buna göre,",
+          "To explain which variables the buoyant force depends on, a diving instructor hangs uniform weights from a spring balance and takes readings first in air and then with the weight fully immersed in a liquid. The data from three experiments are given in the table. Accordingly,",
+          "Um zu erklären, wovon die Auftriebskraft abhängt, hängt ein Tauchlehrer homogene Gewichte an einen Kraftmesser und misst zuerst in Luft und dann bei vollständigem Eintauchen in eine Flüssigkeit. Die Daten dreier Versuche stehen in der Tabelle."),
+      },
+    ],
   });
 
   // ---------- 4) Aynı cisim dört sıvıda: kaldırma kuvvetlerinin sıralanması (FİZ.9.3.5) ----------
@@ -228,6 +309,33 @@
       "A uniform object of mass {m} g and volume {V} cm³ is placed, one at a time, into deep containers K, L, M and N holding liquids of densities {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ and {dN} g/cm³ respectively. How are the magnitudes F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> and F<sub>N</sub> of the buoyant forces on the object related once it is in equilibrium in each container? (The containers are deep enough for the object to be fully submerged.)",
       "Ein homogener Körper der Masse {m} g und mit dem Volumen {V} cm³ wird nacheinander in die tiefen Gefäße K, L, M und N gegeben, die Flüssigkeiten der Dichten {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ und {dN} g/cm³ enthalten. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> und F<sub>N</sub> der Auftriebskräfte auf den Körper, wenn er in jedem Gefäß im Gleichgewicht ist? (Die Gefäße sind tief genug, dass der Körper ganz untertauchen kann.)",
     ),
+    scenarios: [
+      {}, // 1: türdeş cisim
+      { // 2: plastik top
+        text: T(
+          "Kütlesi {m} g, hacmi {V} cm³ olan türdeş bir plastik top, sırasıyla özkütleleri {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ ve {dN} g/cm³ olan sıvıların bulunduğu derin K, L, M ve N kaplarına ayrı ayrı bırakılıyor. Top her kapta dengeye geldiğinde ona etki eden kaldırma kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> ve F<sub>N</sub> arasındaki ilişki nedir? (Kaplar, topun tamamen batabileceği kadar derindir.)",
+          "A uniform plastic ball of mass {m} g and volume {V} cm³ is released separately into deep containers K, L, M and N holding liquids of densities {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ and {dN} g/cm³. When the ball has settled in each container, how are the magnitudes F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> and F<sub>N</sub> of the buoyant forces on it related? (The containers are deep enough for the ball to submerge completely.)",
+          "Ein homogener Plastikball der Masse {m} g und des Volumens {V} cm³ wird nacheinander in tiefe Gefäße K, L, M und N mit Flüssigkeiten der Dichten {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ und {dN} g/cm³ gegeben. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> und F<sub>N</sub> der Auftriebskräfte, wenn der Ball in jedem Gefäß zur Ruhe gekommen ist? (Die Gefäße sind tief genug, damit der Ball ganz untertauchen kann.)"),
+      },
+      { // 3: ahşap blok
+        text: T(
+          "Kütlesi {m} g, hacmi {V} cm³ olan türdeş bir ahşap blok, sırasıyla özkütleleri {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ ve {dN} g/cm³ olan sıvıların bulunduğu derin K, L, M ve N tanklarına ayrı ayrı bırakılıyor. Blok her tankta dengeye geldiğinde ona etki eden kaldırma kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> ve F<sub>N</sub> arasındaki ilişki nedir? (Tanklar, bloğun tamamen batabileceği kadar derindir.)",
+          "A uniform wooden block of mass {m} g and volume {V} cm³ is released separately into deep tanks K, L, M and N holding liquids of densities {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ and {dN} g/cm³. When the block has settled in each tank, how are the magnitudes F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> and F<sub>N</sub> of the buoyant forces on it related? (The tanks are deep enough for the block to submerge completely.)",
+          "Ein homogener Holzblock der Masse {m} g und des Volumens {V} cm³ wird nacheinander in tiefe Tanks K, L, M und N mit Flüssigkeiten der Dichten {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ und {dN} g/cm³ gegeben. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> und F<sub>N</sub> der Auftriebskräfte, wenn der Block in jedem Tank zur Ruhe gekommen ist? (Die Tanks sind tief genug, damit der Block ganz untertauchen kann.)"),
+      },
+      { // 4: şamandıra
+        text: T(
+          "Kütlesi {m} g, hacmi {V} cm³ olan türdeş bir model şamandıra, sırasıyla özkütleleri {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ ve {dN} g/cm³ olan sıvıların bulunduğu derin K, L, M ve N havuzlarına ayrı ayrı bırakılıyor. Şamandıra her havuzda dengeye geldiğinde ona etki eden kaldırma kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> ve F<sub>N</sub> arasındaki ilişki nedir? (Havuzlar, şamandıranın tamamen batabileceği kadar derindir.)",
+          "A uniform model buoy of mass {m} g and volume {V} cm³ is released separately into deep pools K, L, M and N holding liquids of densities {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ and {dN} g/cm³. When the buoy has settled in each pool, how are the magnitudes F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> and F<sub>N</sub> of the buoyant forces on it related? (The pools are deep enough for the buoy to submerge completely.)",
+          "Eine homogene Modellboje der Masse {m} g und des Volumens {V} cm³ wird nacheinander in tiefe Becken K, L, M und N mit Flüssigkeiten der Dichten {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ und {dN} g/cm³ gegeben. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> und F<sub>N</sub> der Auftriebskräfte, wenn die Boje in jedem Becken zur Ruhe gekommen ist? (Die Becken sind tief genug, damit die Boje ganz untertauchen kann.)"),
+      },
+      { // 5: mantar / yumurta
+        text: T(
+          "Kütlesi {m} g, hacmi {V} cm³ olan türdeş bir deney cismi, bir mutfak laboratuvarında sırasıyla özkütleleri {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ ve {dN} g/cm³ olan sıvıların bulunduğu derin K, L, M ve N sürahilerine ayrı ayrı bırakılıyor. Cisim her sürahide dengeye geldiğinde ona etki eden kaldırma kuvvetlerinin büyüklükleri F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> ve F<sub>N</sub> arasındaki ilişki nedir? (Sürahiler, cismin tamamen batabileceği kadar derindir.)",
+          "In a kitchen lab, a uniform test object of mass {m} g and volume {V} cm³ is released separately into deep jugs K, L, M and N holding liquids of densities {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ and {dN} g/cm³. When the object has settled in each jug, how are the magnitudes F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> and F<sub>N</sub> of the buoyant forces on it related? (The jugs are deep enough for the object to submerge completely.)",
+          "In einem Küchenlabor wird ein homogener Probekörper der Masse {m} g und des Volumens {V} cm³ nacheinander in tiefe Krüge K, L, M und N mit Flüssigkeiten der Dichten {dK} g/cm³, {dL} g/cm³, {dM} g/cm³ und {dN} g/cm³ gegeben. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub>, F<sub>M</sub> und F<sub>N</sub> der Auftriebskräfte, wenn der Körper in jedem Krug zur Ruhe gekommen ist? (Die Krüge sind tief genug, damit der Körper ganz untertauchen kann.)"),
+      },
+    ],
   });
 
   // ---------- 5) Yazılı: nehirde duba (MEB yazılı biçimi, kısmi puanlı, FİZ.9.3.6) ----------
@@ -317,6 +425,33 @@
             "Links loading to greater depth, hence greater pressure and buoyant force.",
             "Verknüpft Beladung mit größerer Tiefe, also größerem Druck und größerer Auftriebskraft.") },
         ],
+      },
+    ],
+    scenarios: [
+      {}, // 1: nehir dubası
+      { // 2: liman
+        text: T(
+          "Bir limanda konteyner taşımak için kullanılan dikdörtgenler prizması biçimindeki çelik bir dubanın taban boyutları {a} m × {b} m, yüksekliği {H} m'dir. Boş dubanın kütlesi {M} tondur. Duba suda dik ve yatay olarak yüzmektedir. (d<sub>nehir</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A rectangular steel pontoon used to carry containers in a harbour has a base of {a} m × {b} m and a height of {H} m. The empty pontoon has a mass of {M} tonnes. The pontoon floats upright and level in the water. (ρ<sub>river</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore atmospheric pressure.) Answer the following questions.",
+          "Ein quaderförmiger Stahlponton zum Containertransport in einem Hafen hat eine Grundfläche von {a} m × {b} m und eine Höhe von {H} m. Der leere Ponton hat eine Masse von {M} Tonnen. Der Ponton schwimmt aufrecht und waagerecht im Wasser. (ρ<sub>Fluss</sub> = 1000 kg/m³, g = 10 m/s², 1 Tonne = 1000 kg; Luftdruck unberücksichtigt.) Beantworte die folgenden Fragen."),
+      },
+      { // 3: baraj gölü inşaat
+        text: T(
+          "Bir baraj gölünde inşaat malzemesi taşımak için kullanılan dikdörtgenler prizması biçimindeki çelik bir dubanın taban boyutları {a} m × {b} m, yüksekliği {H} m'dir. Boş dubanın kütlesi {M} tondur. Duba suda dik ve yatay olarak yüzmektedir. (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A rectangular steel pontoon used to carry building material on a reservoir has a base of {a} m × {b} m and a height of {H} m. The empty pontoon has a mass of {M} tonnes. The pontoon floats upright and level in the water. (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore atmospheric pressure.) Answer the following questions.",
+          "Ein quaderförmiger Stahlponton zum Transport von Baumaterial auf einem Stausee hat eine Grundfläche von {a} m × {b} m und eine Höhe von {H} m. Der leere Ponton hat eine Masse von {M} Tonnen. Der Ponton schwimmt aufrecht und waagerecht im Wasser. (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s², 1 Tonne = 1000 kg; Luftdruck unberücksichtigt.) Beantworte die folgenden Fragen."),
+      },
+      { // 4: kanal / sanayi
+        text: T(
+          "Bir kanalda fabrika ürünlerini taşımak için kullanılan dikdörtgenler prizması biçimindeki çelik bir dubanın taban boyutları {a} m × {b} m, yüksekliği {H} m'dir. Boş dubanın kütlesi {M} tondur. Duba suda dik ve yatay olarak yüzmektedir. (d<sub>kanal suyu</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A rectangular steel pontoon used to carry factory goods on a canal has a base of {a} m × {b} m and a height of {H} m. The empty pontoon has a mass of {M} tonnes. The pontoon floats upright and level in the water. (ρ<sub>canal water</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore atmospheric pressure.) Answer the following questions.",
+          "Ein quaderförmiger Stahlponton zum Transport von Fabrikwaren auf einem Kanal hat eine Grundfläche von {a} m × {b} m und eine Höhe von {H} m. Der leere Ponton hat eine Masse von {M} Tonnen. Der Ponton schwimmt aufrecht und waagerecht im Wasser. (ρ<sub>Kanalwasser</sub> = 1000 kg/m³, g = 10 m/s², 1 Tonne = 1000 kg; Luftdruck unberücksichtigt.) Beantworte die folgenden Fragen."),
+      },
+      { // 5: köprü yapımı
+        text: T(
+          "Bir köprü inşaatında vinç taşımak için kullanılan dikdörtgenler prizması biçimindeki çelik bir dubanın taban boyutları {a} m × {b} m, yüksekliği {H} m'dir. Boş dubanın kütlesi {M} tondur. Duba suda dik ve yatay olarak yüzmektedir. (d<sub>nehir</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A rectangular steel pontoon used to carry a crane at a bridge construction site has a base of {a} m × {b} m and a height of {H} m. The empty pontoon has a mass of {M} tonnes. The pontoon floats upright and level in the water. (ρ<sub>river</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore atmospheric pressure.) Answer the following questions.",
+          "Ein quaderförmiger Stahlponton zum Transport eines Krans auf einer Brückenbaustelle hat eine Grundfläche von {a} m × {b} m und eine Höhe von {H} m. Der leere Ponton hat eine Masse von {M} Tonnen. Der Ponton schwimmt aufrecht und waagerecht im Wasser. (ρ<sub>Fluss</sub> = 1000 kg/m³, g = 10 m/s², 1 Tonne = 1000 kg; Luftdruck unberücksichtigt.) Beantworte die folgenden Fragen."),
       },
     ],
   });
