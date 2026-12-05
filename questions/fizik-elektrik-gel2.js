@@ -318,10 +318,6 @@
     // L1: "Pil sayısı arttıkça bağlama biçimi ne olursa olsun gerilim artar" (L'de de lamba akımı K'deki kadar)
     // L2: "Seri bağlamada gerilim artmaz, akım pillere bölünür; seri piller daha uzun dayanır" (her yargıda ters karar)
     lures: [["if(s1 == 0 and s2 == 1 and s3 == 0, 1, s1)", "1 - s2", "s3"], ["if(s1 + s2 + s3 == 3, 1, 1 - s1)", "1 - s2", "1 - s3"]],
-    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
-    v1: {
-      lures: [["s1", "1 - s2", "s3"], ["1 - s1", "1 - s2", "1 - s3"]],
-    },
     text: T(
       "Her birinin gerilimi 1,5 V olan, iç dirençleri önemsiz {n} özdeş pil ve direnci {R} Ω olan iki özdeş lamba ile iki düzenek kuruluyor. K düzeneğinde pillerin hepsi birbirine seri, L düzeneğinde ise hepsi birbirine paralel bağlanıp birer lambaya bağlanıyor. Lambaların dirençleri sabittir. Buna göre,",
       "Two arrangements are built with {n} identical cells of 1.5 V each (negligible internal resistance) and two identical lamps of {R} Ω. In arrangement K all cells are connected in series, in arrangement L all are connected in parallel; each arrangement lights one lamp. The resistances of the lamps are constant. Therefore,",
@@ -330,6 +326,7 @@
     // Kurgular: üreteç bağlama ve iç dirence ilişkin yargılar; farklı düzenek.
     // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
     v1: {
+      lures: [["s1", "1 - s2", "s3"], ["1 - s1", "1 - s2", "1 - s3"]],
       text: T(
         "Her birinin gerilimi 1,5 V olan, iç dirençleri önemsiz {n} özdeş pil ve direnci {R} Ω olan iki özdeş lamba ile iki düzenek kuruluyor. K düzeneğinde pillerin hepsi birbirine seri, L düzeneğinde ise hepsi birbirine paralel bağlanıp birer lambaya bağlanıyor. Lambaların dirençleri sabit olduğuna göre,",
         "Two arrangements are built with {n} identical cells of 1.5 V each (negligible internal resistance) and two identical lamps of {R} Ω. In arrangement K all cells are connected in series, in arrangement L all are connected in parallel; each arrangement lights one lamp. The resistances of the lamps are constant. Therefore,",
