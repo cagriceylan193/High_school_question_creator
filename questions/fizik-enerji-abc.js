@@ -322,33 +322,33 @@
       { // 2: su parkı
         figure: kaydirakSekil({ mark: "ring", su: true }),
         text: T(
-          "Bir su parkındaki sürtünmesi önemsenmeyen ve biçimleri farklı üç kaydırağın tepesinden K, L ve M cisimleri ilk hızsız bırakılıyor. Cisimlerin kütleleri, bırakıldıkları noktaların yerden yükseklikleri ve kaydırakların uzunlukları (ℓ) şekilde verilmiştir; üç kaydırak da yer seviyesinde bitmektedir (g = 10 m/s²). Hava direnci önemsenmediğine göre,",
-          "K, L and M are released from rest at the tops of three frictionless slides of different shapes in a water park. The masses, the heights from which they are released and the lengths (ℓ) of the slides are given in the figure; all three slides end at ground level (g = 10 m/s²). Ignoring air resistance,",
-          "In einem Wasserpark werden die Körper K, L und M an den Spitzen dreier reibungsfreier Rutschen unterschiedlicher Form aus der Ruhe losgelassen. Massen, Starthöhen und Längen (ℓ) der Rutschen sind in der Abbildung angegeben; alle drei Rutschen enden auf Bodenhöhe (g = 10 m/s²). Bei Vernachlässigung des Luftwiderstands gilt:",
+          "Su parkında K, L ve M cisimleri, sürtünmesi yok sayılan, farklı biçimli üç kaydırağın en üst noktalarından ilk hızsız kayıp gidiyor. Şekilde cisimlerin kütleleri, yerden yükseklikleri ve kaydırak uzunlukları (ℓ) görülüyor; kaydıraklar yerde son buluyor (g = 10 m/s²). Hava direnci yoktur. Bu duruma göre,",
+          "At a water park K, L and M slide away from rest from the highest points of three differently shaped slides whose friction is ignored. The figure shows the masses, heights above the ground and slide lengths (ℓ); the slides end at ground level (g = 10 m/s²). There is no air resistance. For this situation,",
+          "Im Wasserpark gleiten K, L und M aus der Ruhe von den höchsten Punkten dreier verschieden geformter Rutschen, deren Reibung vernachlässigt wird. Die Abbildung zeigt Massen, Höhen über dem Boden und Rutschenlängen (ℓ); die Rutschen enden auf Bodenhöhe (g = 10 m/s²). Es gibt keinen Luftwiderstand. Für diese Situation gilt:",
         ),
       },
       { // 3: kar kayağı
         figure: kaydirakSekil({ mark: "sled", zem: "kar" }),
         text: T(
-          "Bir kayak merkezindeki sürtünmesi önemsenmeyen ve biçimleri farklı üç kar yamacının tepesinden K, L ve M cisimleri ilk hızsız bırakılıyor. Cisimlerin kütleleri, bırakıldıkları noktaların yerden yükseklikleri ve yamaçların uzunlukları (ℓ) şekilde verilmiştir; üç yamaç da yer seviyesinde bitmektedir (g = 10 m/s²). Hava direnci önemsenmediğine göre,",
-          "K, L and M are released from rest at the tops of three frictionless snow slopes of different shapes at a ski resort. The masses, the heights from which they are released and the lengths (ℓ) of the slopes are given in the figure; all three slopes end at ground level (g = 10 m/s²). Ignoring air resistance,",
-          "In einem Skigebiet werden die Körper K, L und M an den Spitzen dreier reibungsfreier Schneehänge unterschiedlicher Form aus der Ruhe losgelassen. Massen, Starthöhen und Längen (ℓ) der Hänge sind in der Abbildung angegeben; alle drei Hänge enden auf Bodenhöhe (g = 10 m/s²). Bei Vernachlässigung des Luftwiderstands gilt:",
+          "Bir kayak merkezinde, üç farklı kar yamacı sürtünmesiz kabul ediliyor. Yamaçların zirvelerinden K, L ve M kızakları durgun hâlden harekete geçiyor. Kızakların kütleleri, zirve yükseklikleri ve yamaç boyları (ℓ) şekilde verilmiştir; yamaçlar vadi tabanında bitiyor (g = 10 m/s²; hava direnci yok). Bu durumda,",
+          "At a ski resort three different snow slopes are taken as frictionless. Sleds K, L and M start from rest at the summits of the slopes. The masses, summit heights and slope lengths (ℓ) are given in the figure; the slopes end at the valley floor (g = 10 m/s²; no air resistance). In this case,",
+          "In einem Skigebiet gelten drei verschiedene Schneehänge als reibungsfrei. Die Schlitten K, L und M starten aus der Ruhe an den Gipfeln der Hänge. Massen, Gipfelhöhen und Hanglängen (ℓ) stehen in der Abbildung; die Hänge enden am Talboden (g = 10 m/s²; kein Luftwiderstand). In diesem Fall gilt:",
         ),
       },
       { // 4: fen merkezi
         figure: kaydirakSekil({ mark: "cart" }),
         text: T(
-          "Bir bilim merkezindeki sürtünmesi önemsenmeyen ve biçimleri farklı üç deney rampasının tepesinden K, L ve M cisimleri ilk hızsız bırakılıyor. Cisimlerin kütleleri, bırakıldıkları noktaların yerden yükseklikleri ve rampaların uzunlukları (ℓ) şekilde verilmiştir; üç rampa da yer seviyesinde bitmektedir (g = 10 m/s²). Hava direnci önemsenmediğine göre,",
-          "K, L and M are released from rest at the tops of three frictionless experimental ramps of different shapes in a science centre. The masses, the heights from which they are released and the lengths (ℓ) of the ramps are given in the figure; all three ramps end at ground level (g = 10 m/s²). Ignoring air resistance,",
-          "In einem Science Center werden die Körper K, L und M an den Spitzen dreier reibungsfreier Versuchsrampen unterschiedlicher Form aus der Ruhe losgelassen. Massen, Starthöhen und Längen (ℓ) der Rampen sind in der Abbildung angegeben; alle drei Rampen enden auf Bodenhöhe (g = 10 m/s²). Bei Vernachlässigung des Luftwiderstands gilt:",
+          "Bilim merkezindeki deney düzeneğinde üç rampa var; sürtünme ihmal ediliyor ve rampaların biçimleri birbirinden farklı. K, L ve M cisimleri rampaların üst uçlarında dururken serbest bırakılıyor. Şekil, kütleleri, bırakma yüksekliklerini ve rampa uzunluklarını (ℓ) veriyor; rampalar masa düzeyinde bitiyor (g = 10 m/s²; hava direnci önemsiz). Buna göre,",
+          "The science-centre set-up has three ramps of different shapes with friction neglected. Objects K, L and M are released from rest at the upper ends of the ramps. The figure gives the masses, release heights and ramp lengths (ℓ); the ramps end at table level (g = 10 m/s²; air resistance negligible). Therefore,",
+          "Im Versuchsaufbau des Science Centers gibt es drei verschieden geformte Rampen, deren Reibung vernachlässigt wird. Die Körper K, L und M werden an den oberen Enden der Rampen aus der Ruhe losgelassen. Die Abbildung gibt Massen, Starthöhen und Rampenlängen (ℓ) an; die Rampen enden auf Tischhöhe (g = 10 m/s²; Luftwiderstand vernachlässigbar). Damit gilt:",
         ),
       },
       { // 5: fabrika oluğu
         figure: kaydirakSekil({ mark: "box", kalin: true }),
         text: T(
-          "Bir fabrikadaki sürtünmesi önemsenmeyen ve biçimleri farklı üç yükleme oluğunun tepesinden K, L ve M paketleri ilk hızsız bırakılıyor. Paketlerin kütleleri, bırakıldıkları noktaların yerden yükseklikleri ve oluk uzunlukları (ℓ) şekilde verilmiştir; üç oluk da yer seviyesinde bitmektedir (g = 10 m/s²). Hava direnci önemsenmediğine göre,",
-          "Packages K, L and M are released from rest at the tops of three frictionless loading chutes of different shapes in a factory. The masses, the heights from which they are released and the lengths (ℓ) of the chutes are given in the figure; all three chutes end at ground level (g = 10 m/s²). Ignoring air resistance,",
-          "In einer Fabrik werden die Pakete K, L und M an den Spitzen dreier reibungsfreier Verladerutschen unterschiedlicher Form aus der Ruhe losgelassen. Massen, Starthöhen und Längen (ℓ) der Rutschen sind in der Abbildung angegeben; alle drei Rutschen enden auf Bodenhöhe (g = 10 m/s²). Bei Vernachlässigung des Luftwiderstands gilt:",
+          "Bir fabrikada paketler, sürtünmesiz üç yükleme oluğundan sevk ediliyor: K, L ve M paketleri oluklar boyunca yukarıdan ilk hızsız bırakılıyor ve oluklar yükleme platformunda bitiyor. Oluk biçimleri farklıdır; paketlerin kütleleri, bırakma yükseklikleri ve oluk uzunlukları (ℓ) şekildedir (g = 10 m/s²; hava direnci yok). Buna göre,",
+          "In a factory parcels are dispatched down three frictionless loading chutes: parcels K, L and M are released from rest at the top of the chutes, which end at the loading platform. The chutes have different shapes; the parcel masses, release heights and chute lengths (ℓ) are in the figure (g = 10 m/s²; no air resistance). Therefore,",
+          "In einer Fabrik werden Pakete über drei reibungsfreie Ladeschurren befördert: Die Pakete K, L und M werden oben aus der Ruhe losgelassen, die Schurren enden an der Laderampe. Die Schurren sind verschieden geformt; Massen, Starthöhen und Schurrenlängen (ℓ) stehen in der Abbildung (g = 10 m/s²; kein Luftwiderstand). Damit gilt:",
         ),
       },
     ],
