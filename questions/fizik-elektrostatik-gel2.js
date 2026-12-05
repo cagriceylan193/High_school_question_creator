@@ -126,7 +126,11 @@
     ],
     // L1: "Etkiyle de yük aktarılır: küreler çubukla aynı işaretli yüklenir"
     // L2: "Çubuğa yakın küre daha çok yüklenir" (yük büyüklükleri eşit değil, toplam sıfır değil)
-    lures: [["p1 == r", "s2", "1 - s3"], ["p1 == kz", "1 - s2", "s3"]],
+    lures: [["p1 == r", "s2", "1 - s3"], ["if(s2 == 1 and s3 == 0 and p1 != kz, 1, p1 == kz)", "1 - s2", "s3"]],
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["p1 == r", "s2", "1 - s3"], ["p1 == kz", "1 - s2", "s3"]],
+    },
     text: T(
       "Yalıtkan ayaklar üzerindeki yüksüz ve özdeş iletken K ve L küreleri birbirine dokunmaktadır. {if:r|{if:mt == 0|İpek kumaşa sürtülerek pozitif (+) yüklenmiş bir cam çubuk|{if:mt == 1|Kâğıt havluya sürtülerek pozitif (+) yüklenmiş bir cam çubuk|Pozitif (+) yüklü yalıtkan bir çubuk}}|{if:mt == 0|Yünlü kumaşa sürtülerek negatif (−) yüklenmiş bir plastik çubuk|{if:mt == 1|Saça sürtülerek negatif (−) yüklenmiş bir plastik tarak|Saça sürtülerek negatif (−) yüklenmiş bir balon}}}, dokundurulmadan {if:yk|L|K} küresine yaklaştırılıyor. {if:r|Çubuk|{if:mt == 2|Balon|Çubuk}} yerinde tutulurken küreler birbirinden ayrılıyor, ardından {if:r|çubuk|{if:mt == 2|balon|çubuk}} uzaklaştırılıyor. Buna göre,",
       "Identical, uncharged conducting spheres K and L on insulating stands touch each other. {if:r|{if:mt == 0|A glass rod charged positively (+) by rubbing with silk|{if:mt == 1|A glass rod charged positively (+) by rubbing with a paper towel|A positively (+) charged insulating rod}}|{if:mt == 0|A plastic rod charged negatively (−) by rubbing with wool|{if:mt == 1|A plastic comb charged negatively (−) by rubbing with hair|A balloon charged negatively (−) by rubbing with hair}}} is brought near sphere {if:yk|L|K} without touching it. While the {if:r|rod|{if:mt == 2|balloon|rod}} is held in place the spheres are separated, then it is taken away. Therefore,",

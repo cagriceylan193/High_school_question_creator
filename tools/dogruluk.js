@@ -445,7 +445,7 @@ const SOLVERS = {
   "fiz11-atis-yargi": {
     statements: (s) => {
       const R = (v, a) => (v * v * 2 * SIN[a] * COS[a]) / G, tf = (v, a) => (2 * v * SIN[a]) / G;
-      return [R(s.vK, s.angK) > R(s.vL, s.angL) + 1e-9, tf(s.vK, s.angK) > tf(s.vL, s.angL) + 1e-9, s.vL * COS[s.angL] > s.vK * COS[s.angK] + 1e-9];
+      return [R(s.vK, s.angK) > R(s.vL, s.angL) + 1e-9, tf(s.vK, s.angK) > tf(s.vL, s.angL) + 1e-9, s.d === 1 ? s.vK * COS[s.angK] > s.vL * COS[s.angL] + 1e-9 : s.vL * COS[s.angL] > s.vK * COS[s.angK] + 1e-9];
     },
   },
   "fiz-kaldirma-yargi": { statements: (s) => [s.dK < s.dS, s.dL === s.dS, s.dM <= s.dS] },
