@@ -912,9 +912,32 @@ const SOLVERS = {
     if (k === 5) { const m = Vm * s.dc * rho; return (Vm * s.d * rho * G - m * G) / m; }           // ip kesilince a = F_net / m
     const Fb = Vm * s.d * rho * G, W = Vm * s.dc * rho * G; return Fb - W;
   },
-  "fiz9-kaldirma-balon": (s) => { const Fb = s.Vb * 1.3 * G, Wfix = (s.Vb * 0.2 + s.mb) * G; return (Fb - Wfix) / G; },
-  "fiz9-kaldirma-siralama": { order: (s) => { const F = (dc) => (dc < s.dS ? dc : s.dS) * 1 * G; return { K: F(s.dK), L: F(s.dL), M: F(s.dM) }; } },
-  "fiz9-kaldirma-sivi-ozkutle": (s) => { const Vm = (s.G - s.G1) / (1000 * G); return (s.G - s.G2) / (Vm * G) / 1000; },
+  "fiz9-kaldirma-balon": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return (s.mb + s.ml) / (1.3 - 0.2);                                              // V (1,3 - 0,2) = m_zar + m_yük
+    if (k === 3) return s.Vb * 1.3 - s.Vb * s.ds - s.mb;                                          // sıcak hava balonu
+    if (k === 4) { const Vblok = s.m / (s.rr * 1000); return s.m / 1000 - Vblok; }               // suda: toplam kaldırma = blok ağırlığı
+    if (k === 5) return s.Vb * s.dh - s.Vb * 0.2 - s.mb;                                          // irtifada seyrek hava
+    const Fb = s.Vb * 1.3 * G, Wfix = (s.Vb * 0.2 + s.mb) * G; return (Fb - Wfix) / G;
+  },
+  "fiz9-kaldirma-siralama": {
+    order: (s) => {
+      const k = s.kurgu || 1, V = 1;
+      if (k === 2) { const m = 1, F = (dc) => (dc <= s.dS ? m * G : (m / dc) * s.dS * G); return { K: F(s.dK), L: F(s.dL), M: F(s.dM) }; }          // eşit kütle: yüzen G, batan V d_s g
+      if (k === 3) { const T = (dc) => V * (dc - s.dS) * G; return { K: T(s.dK), L: T(s.dL), M: T(s.dM) }; }                                  // dinamometre okuması
+      if (k === 4) { const m = s.dc, Vb = (ds) => m / ds; return { X: Vb(s.dX), Y: Vb(s.dY), Z: Vb(s.dZ) }; }                                    // batan hacim (F = G sabit)
+      if (k === 5) { const T = (dc) => V * (s.dS - dc) * G; return { K: T(s.dK), L: T(s.dL), M: T(s.dM) }; }                                  // ip gerilmesi
+      const F = (dc) => (dc < s.dS ? dc : s.dS) * 1 * G; return { K: F(s.dK), L: F(s.dL), M: F(s.dM) };
+    },
+  },
+  "fiz9-kaldirma-sivi-ozkutle": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return s.mx / s.V;                                                                   // taşan sıvının hacmi = cismin hacmi
+    if (k === 3) { const f = (p) => p / 100; return (f(s.p1) * 1) / f(s.p2); }                         // F_k = G: V1 d1 = V2 d2
+    if (k === 4) { const V = s.G / (s.dc * 1000 * G); return (s.G - s.G2) / (V * G) / 1000; }         // V = G / (d g)
+    if (k === 5) return (s.dx / 1000) / (s.dm / 1000);                                                // terazi artışı ~ F_k ~ d
+    const Vm = (s.G - s.G1) / (1000 * G); return (s.G - s.G2) / (Vm * G) / 1000;
+  },
   "fiz12-esik-dalga-boyu": (s) => { let lo = 1, hi = 5000; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (1240 / m > s.W0) lo = m; else hi = m; } return lo; },
   "fiz12-durdurma-gerilimi": (s) => { const e = 1.6e-19, Ek = (1240 / s.lam) * e - s.W0 * e; return Ek / e; },
   "fiz12-fotoelektrik-grafik-yargi": {
