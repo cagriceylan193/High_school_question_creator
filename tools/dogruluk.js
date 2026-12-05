@@ -2042,11 +2042,14 @@ const SOLVERS = {
   } },
   // --- basit harmonik hareket, çeşitlendirme (fizik-bhh-gel.js): sayısal tümleme ve gerçek π ile oranlar ---
   "fiz12-bhh-ilk-hiz-genlik-vmaks": (s) => {
-    // hareket denklemini küçük adımlarla çöz (yarı kapalı Euler), en büyük sürati kaydet
-    let x = s.x / 100, v = s.v0, vmax = 0; const dt = 1e-5, a = (z) => (-s.k * z) / s.m;
-    const Tp = 2 * Math.PI * Math.sqrt(s.m / s.k);
-    for (let t = 0; t < 1.2 * Tp; t += dt) { v += a(x) * dt; x += v * dt; vmax = Math.max(vmax, Math.abs(v)); }
-    return Math.round(vmax * 100) / 100;
+    // hareket denklemini küçük adımlarla çöz (yarı kapalı Euler); kurgu 3: en büyük sürat verilmiş → ilk sürat ikiye bölmeyle; 4: genlik; 5: sarkaç (ω² = g/L)
+    const w2 = s.kurgu === 5 ? G / s.L : s.k / s.m;
+    const sim = (x0, v0) => { let x = x0, v = v0, vmax = 0, xmax = Math.abs(x0); const dt = 1e-5, Tp = 2 * Math.PI / Math.sqrt(w2);
+      for (let t = 0; t < 1.2 * Tp; t += dt) { v += -w2 * x * dt; x += v * dt; vmax = Math.max(vmax, Math.abs(v)); xmax = Math.max(xmax, Math.abs(x)); } return [vmax, xmax]; };
+    if (s.kurgu === 3) { let lo = 0, hi = 20; for (let i = 0; i < 60; i++) { const v0 = (lo + hi) / 2; if (sim(s.x / 100, v0)[0] < s.vm) lo = v0; else hi = v0; } return Math.round(((lo + hi) / 2) * 100) / 100; }
+    const r = sim(s.x / 100, s.v0);
+    if (s.kurgu === 4) return Math.round(r[1] * 1000) / 10;
+    return s.kurgu === 5 ? Math.round(r[0] * 1000) / 1000 : Math.round(r[0] * 100) / 100;
   },
   "fiz12-bhh-xt-grafik-vmaks-amaks": (s) => {
     // Her kurguda hareket x(t) = A·cos(ωt) (π = 3 için ω = 6/T) gibi kurulur; en büyük hız/ivme örnekleme + sonlu farkla ölçülür

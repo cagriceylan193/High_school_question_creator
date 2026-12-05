@@ -47,6 +47,68 @@
       "A body of mass {m} kg is attached to the end of a horizontal spring with spring constant {k} N/m. On a frictionless horizontal surface the body is pulled {x} cm from its equilibrium position and released there with a speed of {v0} m/s along the spring. The body performs simple harmonic motion. What is its maximum speed, in m/s?",
       "Ein Körper der Masse {m} kg hängt am Ende einer waagerechten Feder mit der Federkonstante {k} N/m. Auf einer reibungsfreien waagerechten Fläche wird er {x} cm aus der Ruhelage ausgelenkt und dort mit einer Geschwindigkeit von {v0} m/s in Federrichtung losgelassen. Der Körper führt eine harmonische Schwingung aus. Wie groß ist seine maximale Geschwindigkeit in m/s?",
     ),
+    scenarios: [
+      {},
+      { // 2: tavandan asılı düşey yay (yay hep gergin)
+        where: ["vm <= 6", "A / 100 <= m * 10 / k", ...distinct(["vm", "d1", "d2", "d3", "d4"], 2), "round(100 * d5) != round(100 * vm)"],
+        text: T(
+          "Tavana asılı bir yayın (yay sabiti {k} N/m) ucunda {m} kg kütleli bir cisim dengede duruyor. Cisim denge konumundan {x} cm aşağı çekilip bu konumda aşağı yönde {v0} m/s sürat verilerek bırakılıyor; yay hareket boyunca gergin kalıyor ve hava direnci önemsizdir. Cisim basit harmonik hareket yaptığına göre en büyük sürati kaç m/s olur?",
+          "An object of mass {m} kg hangs at rest from a ceiling spring (spring constant {k} N/m). It is pulled {x} cm below its equilibrium position and released there with a downward speed of {v0} m/s; the spring stays taut and air resistance is negligible. The object performs simple harmonic motion. What is its maximum speed, in m/s?",
+          "Ein Körper der Masse {m} kg hängt in Ruhe an einer Deckenfeder (Federkonstante {k} N/m). Er wird {x} cm unter die Gleichgewichtslage gezogen und dort mit einer Geschwindigkeit von {v0} m/s nach unten losgelassen; die Feder bleibt gespannt, Luftwiderstand ist vernachlässigbar. Der Körper schwingt harmonisch. Wie groß ist seine maximale Geschwindigkeit in m/s?",
+        ),
+      },
+      { // 3: ters soru — en büyük sürat ve konum verilmiş, ilk sürat sorulur
+        answer: "v0", decimals: 2, unit: "m/s",
+        distractors: ["vm", "d1", "vm - d1", "2 * v0"],
+        where: ["vm <= 6", ...distinct(["v0", "vm", "d1", "vm - d1", "2 * v0"], 2)],
+        text: T(
+          "Yay sabiti {k} N/m olan yatay bir yayın ucundaki {m} kg kütleli cisim, sürtünmesiz düzlemde denge konumundan {x} cm uzaklaştırılıp yayın doğrultusunda bir ilk sürat verilerek serbest bırakılıyor. Cismin hareket boyunca ulaştığı en büyük sürat {vm} m/s olduğuna göre bırakıldığı andaki ilk sürati kaç m/s'dir?",
+          "A body of mass {m} kg at the end of a horizontal spring with spring constant {k} N/m is pulled {x} cm from its equilibrium position on a frictionless surface and released with an initial speed along the spring. The maximum speed reached during the motion is {vm} m/s. What was the initial speed at release, in m/s?",
+          "Ein Körper der Masse {m} kg an einer waagerechten Feder mit {k} N/m wird auf einer reibungsfreien Fläche {x} cm aus der Ruhelage ausgelenkt und mit einer Anfangsgeschwindigkeit in Federrichtung losgelassen. Die größte erreichte Geschwindigkeit beträgt {vm} m/s. Wie groß war die Anfangsgeschwindigkeit beim Loslassen in m/s?",
+        ),
+        steps: {
+          tr: ["Mekanik enerji korunur: ½·m·v<sub>maks</sub>² = ½·m·v<sub>0</sub>² + ½·k·x² (denge konumunda yalnız kinetik enerji vardır). ω = √(k/m) = {w:2} rad/s.", "v<sub>0</sub>² = v<sub>maks</sub>² − ω²·x² = {vm:2}² − ({w:2} · {=x/100})².", "v<sub>0</sub> = {v0:2} m/s."],
+          en: ["Mechanical energy is conserved: ½·m·v<sub>max</sub>² = ½·m·v<sub>0</sub>² + ½·k·x² (at equilibrium there is only kinetic energy). ω = √(k/m) = {w:2} rad/s.", "v<sub>0</sub>² = v<sub>max</sub>² − ω²·x² = {vm:2}² − ({w:2} · {=x/100})².", "v<sub>0</sub> = {v0:2} m/s."],
+          de: ["Die mechanische Energie bleibt erhalten: ½·m·v<sub>max</sub>² = ½·m·v<sub>0</sub>² + ½·k·x² (in der Gleichgewichtslage gibt es nur kinetische Energie). ω = √(k/m) = {w:2} rad/s.", "v<sub>0</sub>² = v<sub>max</sub>² − ω²·x² = {vm:2}² − ({w:2} · {=x/100})².", "v<sub>0</sub> = {v0:2} m/s."],
+        },
+      },
+      { // 4: genlik sorulur
+        answer: "A", decimals: 1, unit: "cm",
+        distractors: ["x + y", "y", "x", "x * y / 10"],
+        where: ["vm <= 6", ...distinct(["A", "x + y", "y", "x", "x * y / 10"], 2)],
+        text: T(
+          "Yay sabiti {k} N/m olan yatay bir yayın ucundaki {m} kg kütleli cisim, sürtünmesiz düzlemde denge konumundan {x} cm uzaktayken yayın doğrultusunda {v0} m/s süratle fırlatılıyor. Cismin yaptığı basit harmonik hareketin genliği kaç cm'dir?",
+          "A body of mass {m} kg at the end of a horizontal spring with spring constant {k} N/m is launched along the spring at {v0} m/s while it is {x} cm from its equilibrium position on a frictionless surface. What is the amplitude of the resulting simple harmonic motion, in cm?",
+          "Ein Körper der Masse {m} kg an einer waagerechten Feder mit {k} N/m wird auf einer reibungsfreien Fläche in {x} cm Entfernung von der Ruhelage mit {v0} m/s in Federrichtung abgeschossen. Wie groß ist die Amplitude der entstehenden harmonischen Schwingung in cm?",
+        ),
+        steps: {
+          tr: ["ω = √(k/m) = √({k} / {m}) = {w:2} rad/s. Enerji korunumu: ½·k·A² = ½·k·x² + ½·m·v<sub>0</sub>² → A² = x² + (v<sub>0</sub>/ω)².", "v<sub>0</sub>/ω = {v0:2} / {w:2} = {=y/100:3} m = {y} cm.", "A = √({x}² + {y}²) = {A:1} cm. (Genlik x ile v<sub>0</sub>/ω'nın toplamı değil, dik bileşkesidir.)"],
+          en: ["ω = √(k/m) = √({k} / {m}) = {w:2} rad/s. Energy conservation: ½·k·A² = ½·k·x² + ½·m·v<sub>0</sub>² → A² = x² + (v<sub>0</sub>/ω)².", "v<sub>0</sub>/ω = {v0:2} / {w:2} = {=y/100:3} m = {y} cm.", "A = √({x}² + {y}²) = {A:1} cm. (The amplitude is the perpendicular resultant of x and v<sub>0</sub>/ω, not their sum.)"],
+          de: ["ω = √(k/m) = √({k} / {m}) = {w:2} rad/s. Energieerhaltung: ½·k·A² = ½·k·x² + ½·m·v<sub>0</sub>² → A² = x² + (v<sub>0</sub>/ω)².", "v<sub>0</sub>/ω = {v0:2} / {w:2} = {=y/100:3} m = {y} cm.", "A = √({x}² + {y}²) = {A:1} cm. (Die Amplitude ist die rechtwinklige Resultierende aus x und v<sub>0</sub>/ω, nicht ihre Summe.)"],
+        },
+      },
+      { // 5: basit sarkaç (ω = √(g/L)), küçük açı
+        vars: {
+          p: { min: 1, max: 4 }, L: "pick(p, 0.4, 1.6, 2.5, 0.1)", w: "sqrt(10 / L)", m: { values: [0.1, 0.2, 0.5, 1] },
+          t: { min: 1, max: 12 },
+          x: "pick(t, 3, 4, 6, 8, 5, 12, 9, 12, 8, 15, 12, 16)", y: "pick(t, 4, 3, 8, 6, 12, 5, 12, 9, 15, 8, 16, 12)",
+          A: "sqrt(x * x + y * y)", v0: "w * y / 100", vm: "w * A / 100",
+          d1: "w * x / 100", d2: "v0 + w * x / 100", d3: "v0", d4: "w * w * A / 100", d5: "2 * w * A / 100",
+        },
+        decimals: 3,
+        where: ["vm <= 6", "A / 100 <= 0.17 * L", ...distinct(["vm", "d1", "d2", "d3", "d4"], 2), "round(100 * d5) != round(100 * vm)"],
+        text: T(
+          "Boyu {L} m olan ipe bağlı {m} kg kütleli bir sarkaç topu, denge konumundan yatayda {x} cm uzaktayken yatay doğrultuda {v0} m/s süratle fırlatılıyor ve küçük açılarla basit harmonik hareket yapıyor (g = 10 m/s²; sürtünme yok). Topun denge konumundan geçerkenki sürati kaç m/s olur?",
+          "A pendulum bob of mass {m} kg on a string {L} m long is launched horizontally at {v0} m/s while it is {x} cm horizontally from its equilibrium position, and performs simple harmonic motion with small angles (g = 10 m/s²; no friction). What is its speed as it passes the equilibrium position, in m/s?",
+          "Eine Pendelkugel der Masse {m} kg an einem {L} m langen Faden wird in {x} cm waagerechtem Abstand von der Ruhelage mit {v0} m/s waagerecht abgeschossen und schwingt mit kleinen Winkeln harmonisch (g = 10 m/s²; keine Reibung). Wie groß ist ihre Geschwindigkeit beim Durchgang durch die Ruhelage in m/s?",
+        ),
+        steps: {
+          tr: ["Sarkaçta ω = √(g/L) = √(10 / {L}) = {w:2} rad/s. Genlik için A² = x² + (v<sub>0</sub>/ω)²: v<sub>0</sub>/ω = {v0:2} / {w:2} = {y} cm.", "A = √({x}² + {y}²) = {A:1} cm.", "En büyük sürat denge konumundadır: υ<sub>maks</sub> = ω·A = {w:2} · {=A/100:3} = {vm:3} m/s."],
+          en: ["For a pendulum ω = √(g/L) = √(10 / {L}) = {w:2} rad/s. For the amplitude A² = x² + (v<sub>0</sub>/ω)²: v<sub>0</sub>/ω = {v0:2} / {w:2} = {y} cm.", "A = √({x}² + {y}²) = {A:1} cm.", "The maximum speed occurs at the equilibrium position: υ<sub>max</sub> = ω·A = {w:2} · {=A/100:3} = {vm:3} m/s."],
+          de: ["Beim Pendel gilt ω = √(g/L) = √(10 / {L}) = {w:2} rad/s. Für die Amplitude A² = x² + (v<sub>0</sub>/ω)²: v<sub>0</sub>/ω = {v0:2} / {w:2} = {y} cm.", "A = √({x}² + {y}²) = {A:1} cm.", "Die größte Geschwindigkeit tritt in der Ruhelage auf: υ<sub>max</sub> = ω·A = {w:2} · {=A/100:3} = {vm:3} m/s."],
+        },
+      },
+    ],
   });
 
   // ---------- 2) Konum–zaman grafiğinden en büyük sürat ya da ivme (şekilli) ----------

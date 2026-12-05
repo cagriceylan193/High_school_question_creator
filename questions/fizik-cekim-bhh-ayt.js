@@ -67,11 +67,22 @@
       "The mass of an imaginary planet X is {n} times that of its moon Y; their centres are {d} thousand km apart. On the line joining their centres, at a point P between them, the net gravitational force on an object is zero. How far is P from the centre of planet X, in thousand km? (Other bodies have no effect.)",
       "Die Masse eines gedachten Planeten X ist {n}-mal so groß wie die seines Mondes Y; ihre Mittelpunkte sind {d} Tausend km voneinander entfernt. Auf der Verbindungslinie liegt zwischen ihnen ein Punkt P, an dem die resultierende Gravitationskraft auf einen Körper null ist. Wie weit ist P vom Mittelpunkt des Planeten X entfernt, in Tausend km? (Andere Himmelskörper haben keinen Einfluss.)",
     ),
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(320, 130);
+        const x1 = 50, x2 = 280, y = 60, px = x1 + (x2 - x1) * (v.k / (v.k + 1));
+        s.add(f.circle(x1, y, 30), f.text(x1, y, "X", { cls: "b" }), f.circle(x2, y, 10), f.text(x2, y - 20, "Y", { cls: "b" }));
+        s.add(f.dashed(x1, y, x2, y), f.dot(px, y, 4), f.text(px, y - 14, "P", { cls: "b" }));
+        s.add(f.dimH(x1, x2, 112, f.n(v.d) + f.t({ tr: " bin km", en: " thousand km", de: " Tausend km" }), true));
+        return s;
+      },
+    },
     figure: (v, f) => {
       const s = f.svg(320, 130);
       const x1 = 50, x2 = 280, y = 60, px = x1 + (x2 - x1) * (v.k / (v.k + 1));
-      s.add(f.circle(x1, y, 30), f.text(x1, y, "X", { cls: "b" }), f.circle(x2, y, 10), f.text(x2, y - 20, "Y", { cls: "b" }));
-      s.add(f.dashed(x1, y, x2, y), f.dot(px, y, 4), f.text(px, y - 14, "P", { cls: "b" }));
+      s.add(f.dashed(x1 + 30, y, x2 - 10, y), f.circle(x1, y, 30), f.text(x1, y, "X", { cls: "b" }), f.circle(x2, y, 10), f.text(x2, y - 20, "Y", { cls: "b" }));
+      s.add(f.dot(px, y, 4), f.text(px, y - 14, "P", { cls: "b" }));
       s.add(f.dimH(x1, x2, 112, f.n(v.d) + f.t({ tr: " bin km", en: " thousand km", de: " Tausend km" }), true));
       return s;
     },
@@ -79,6 +90,20 @@
 
   // ---------- 3) Yay–kütle: potansiyel enerji–konum grafiği yargıları (grafikli) ----------
   // E = ½·k·A² ; x = A/2'de E_k = E − ½·k·(A/2)² = ¾·E ; periyot genlikten bağımsız.
+  // BHH enerji–konum grafiği: sahne (üstte, kurguya özel) + E_p(x) parabolü ve toplam enerji çizgisi; dy: grafiğin aşağı kayması
+  function bhhEgraf(v, f, sahne) {
+    const s = f.svg(320, 308), dy = 118;
+    const xc = 160, y0 = 160 + dy, W = 110, H = 120;
+    const X = (x) => xc + (x / v.A) * W, Y = (e) => y0 - (e / v.E) * H;
+    const pts = [];
+    for (let i = -50; i <= 50; i++) { const x = (i / 50) * v.A; pts.push([X(x), Y(v.E * (x / v.A) ** 2)]); }
+    s.add(sahne, f.arrow(30, y0, 300, y0), f.arrow(xc, y0 + 4, xc, 14 + dy), f.polyline(pts, "plot"));
+    s.add(f.dashed(X(-v.A), Y(v.E), X(v.A), Y(v.E)), f.dashed(X(-v.A), Y(v.E), X(-v.A), y0), f.dashed(X(v.A), Y(v.E), X(v.A), y0));
+    s.add(f.text(X(-v.A), y0 + 12, "−" + f.n(v.A), { cls: "mut", halo: true }), f.text(X(v.A), y0 + 12, f.n(v.A), { cls: "mut", halo: true }), f.text(xc, y0 + 12, "O", { cls: "mut", halo: true }));
+    s.add(f.text(X(v.A) + 8, Y(v.E), f.n(v.E) + " J", { a: "start", cls: "mut", halo: true }), f.text(xc + 6, 14 + dy, "E_p (J)", { a: "start", halo: true }), f.text(314, y0 - 10, "x (cm)", { a: "end", halo: true }));
+    return s;
+  }
+
   QB.add({
     id: "fiz-bhh-enerji-konum-grafik-yargi",
     subject: "fizik", topic: "bhh", grade: 12, level: 2,
@@ -126,9 +151,64 @@
       s.add(f.arrow(30, y0, 300, y0), f.arrow(xc, y0 + 4, xc, 14), f.polyline(pts, "plot"));
       s.add(f.dashed(X(-v.A), Y(v.E), X(v.A), Y(v.E)), f.dashed(X(-v.A), Y(v.E), X(-v.A), y0), f.dashed(X(v.A), Y(v.E), X(v.A), y0));
       s.add(f.text(X(-v.A), y0 + 12, "−" + f.n(v.A), { cls: "mut" }), f.text(X(v.A), y0 + 12, f.n(v.A), { cls: "mut" }), f.text(xc, y0 + 12, "O", { cls: "mut" }));
-      s.add(f.text(X(v.A) + 8, Y(v.E), f.n(v.E) + " J", { a: "start", cls: "mut" }), f.text(xc + 6, 14, "E_p (J)", { a: "start" }), f.text(304, y0 + 14, "x (cm)", { a: "end" }));
+      s.add(f.text(X(v.A) + 8, Y(v.E), f.n(v.E) + " J", { a: "start", cls: "mut" }), f.text(xc + 6, 14, "E_p (J)", { a: "start" }), f.text(314, y0 - 10, "x (cm)", { a: "end", halo: true }));
       return s;
     },
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(320, 190);
+        const xc = 160, y0 = 160, W = 110, H = 120;
+        const X = (x) => xc + (x / v.A) * W, Y = (e) => y0 - (e / v.E) * H;
+        const pts = [];
+        for (let i = -50; i <= 50; i++) { const x = (i / 50) * v.A; pts.push([X(x), Y(v.E * (x / v.A) ** 2)]); }
+        s.add(f.arrow(30, y0, 300, y0), f.arrow(xc, y0 + 4, xc, 14), f.polyline(pts, "plot"));
+        s.add(f.dashed(X(-v.A), Y(v.E), X(v.A), Y(v.E)), f.dashed(X(-v.A), Y(v.E), X(-v.A), y0), f.dashed(X(v.A), Y(v.E), X(v.A), y0));
+        s.add(f.text(X(-v.A), y0 + 12, "−" + f.n(v.A), { cls: "mut" }), f.text(X(v.A), y0 + 12, f.n(v.A), { cls: "mut" }), f.text(xc, y0 + 12, "O", { cls: "mut" }));
+        s.add(f.text(X(v.A) + 8, Y(v.E), f.n(v.E) + " J", { a: "start", cls: "mut" }), f.text(xc + 6, 14, "E_p (J)", { a: "start" }), f.text(304, y0 + 14, "x (cm)", { a: "end" }));
+        return s;
+      },
+    },
+    scenarios: [
+      {},
+      { // 2: tavandan asılı düşey yay (toplam potansiyel enerji: yay + yer çekimi, denge konumundan ölçülen uzanım)
+        text: T(
+          "Tavana asılı bir yayın ucundaki cisim, O denge noktası çevresinde düşey doğrultuda basit harmonik hareket yapıyor (yay hep gergin kalıyor). Sistemin (yay + yer çekimi) toplam potansiyel enerjisinin O'dan ölçülen konuma bağlı grafiği ve toplam mekanik enerjisi şekildeki gibidir. Buna göre,",
+          "An object at the end of a spring hung from the ceiling performs vertical simple harmonic motion about the equilibrium point O (the spring stays taut). The graph shows the total potential energy of the system (spring plus gravity) against position measured from O, together with the total mechanical energy. Accordingly,",
+          "Ein Körper an einer von der Decke hängenden Feder schwingt senkrecht harmonisch um die Gleichgewichtslage O (die Feder bleibt gespannt). Das Diagramm zeigt die gesamte potenzielle Energie des Systems (Feder plus Gravitation) in Abhängigkeit vom Ort ab O sowie die mechanische Gesamtenergie. Demnach gilt:",
+        ),
+        figure: (v, f) => bhhEgraf(v, f, f.duseyYay({ cx: 160, yT: 10, yc: 72, bw: 34, bh: 30, tur: "weight", ad: "m", yO: 72, A: 18, adA: "A", adO: "O" })),
+      },
+      { // 3: hava rayında araba
+        text: T(
+          "Hava rayında yaya bağlı bir araba, O denge noktası çevresinde basit harmonik hareket yapıyor (sürtünme yok). Sistemin esneklik potansiyel enerjisinin konuma bağlı grafiği ve toplam mekanik enerjisi şekildeki gibidir. Buna göre,",
+          "A cart attached to a spring on an air track oscillates in simple harmonic motion about the equilibrium point O (no friction). The graph shows the elastic potential energy of the system against position, together with the total mechanical energy. Accordingly,",
+          "Ein Wagen an einer Feder auf einer Luftkissenbahn schwingt reibungsfrei harmonisch um die Gleichgewichtslage O. Das Diagramm zeigt die Spannenergie des Systems in Abhängigkeit vom Ort sowie die mechanische Gesamtenergie. Demnach gilt:",
+        ),
+        figure: (v, f) => bhhEgraf(v, f, f.yatayYay({ xW: 30, yZ: 84, xc: 200, bw: 46, bh: 28, tur: "cart", ad: "", zemin: "plain", xEnd: 310, xO: 160, A: 40, adA: "A", adO: "O" })),
+      },
+      { // 4: buz üstünde kızak
+        text: T(
+          "Buz pistinde bir kızak, bir duvara yayla bağlı ve O denge noktası çevresinde basit harmonik hareket yapıyor (buzda sürtünme önemsiz). Sistemin esneklik potansiyel enerjisinin konuma bağlı grafiği ve toplam mekanik enerjisi şekildeki gibidir. Buna göre,",
+          "On an ice rink a sled is attached to a wall by a spring and oscillates in simple harmonic motion about the equilibrium point O (friction on ice is negligible). The graph shows the elastic potential energy of the system against position, together with the total mechanical energy. Accordingly,",
+          "Auf einer Eisbahn ist ein Schlitten über eine Feder mit einer Wand verbunden und schwingt harmonisch um die Gleichgewichtslage O (Reibung auf Eis vernachlässigbar). Das Diagramm zeigt die Spannenergie des Systems in Abhängigkeit vom Ort sowie die mechanische Gesamtenergie. Demnach gilt:",
+        ),
+        figure: (v, f) => bhhEgraf(v, f, f.yatayYay({ xW: 30, yZ: 84, xc: 200, bw: 56, bh: 30, tur: "sled", ad: "", zemin: "buz", xEnd: 310, xO: 160, A: 40, adA: "A", adO: "O" })),
+      },
+      { // 5: iki duvar arası, iki yay (toplam esneklik enerjisi, eşdeğer yay sabiti)
+        text: T(
+          "İki duvar arasına, her biri doğal boyunda iki özdeş yayla bağlanmış bir blok, sürtünmesiz zeminde O denge noktası çevresinde basit harmonik hareket yapıyor. İki yayın toplam esneklik potansiyel enerjisinin konuma bağlı grafiği ve toplam mekanik enerji şekildeki gibidir. Buna göre,",
+          "A block held between two walls by two identical springs, both at natural length at rest, oscillates in simple harmonic motion about the equilibrium point O on a frictionless floor. The graph shows the total elastic potential energy of the two springs against position, together with the total mechanical energy. Accordingly,",
+          "Ein Block, der über zwei gleiche Federn (im Gleichgewicht ungedehnt) zwischen zwei Wänden gehalten wird, schwingt auf reibungsfreiem Boden harmonisch um die Gleichgewichtslage O. Das Diagramm zeigt die gesamte Spannenergie beider Federn in Abhängigkeit vom Ort sowie die mechanische Gesamtenergie. Demnach gilt:",
+        ),
+        statements: [
+          { text: T("İki yayın eşdeğer yay sabiti {ks} N/m'dir.", "The equivalent spring constant of the two springs is {ks} N/m.", "Die gesamte Federkonstante der beiden Federn beträgt {ks} N/m."), truth: "abs(ks - k) < 0.000001" },
+          { text: T("Blok x = {=A/2} cm konumundan geçerken kinetik enerjisi {Eks} J'dür.", "When the block passes x = {=A/2} cm, its kinetic energy is {Eks} J.", "Beim Durchgang durch x = {=A/2} cm beträgt die kinetische Energie des Blocks {Eks} J."), truth: "abs(Eks - Ek) < 0.000001" },
+          { text: T("Aynı sistem {=2*A} cm genlikle titreştirilirse periyodu {if:q3 == 1|değişmez|{if:q3 == 2|2 katına çıkar|√2 katına çıkar}}.", "If the same system oscillates with an amplitude of {=2*A} cm, its period {if:q3 == 1|stays the same|{if:q3 == 2|doubles|increases by a factor of √2}}.", "Schwingt dasselbe System mit der Amplitude {=2*A} cm, so {if:q3 == 1|bleibt seine Periodendauer gleich|{if:q3 == 2|verdoppelt sich seine Periodendauer|wird seine Periodendauer √2-mal so groß}}."), truth: "q3 == 1" },
+        ],
+        figure: (v, f) => bhhEgraf(v, f, f.zemin("plain", 30, 310, 84) + f.duvar(30, 40, 84, -1) + f.duvar(310, 40, 84, 1) + f.yayCiz(30, 66, 137, 66, 7, 6) + f.yayCiz(223, 66, 310, 66, 6, 6) + f.nesne("crate", 137, 40, 86, 44, "m") + f.dashed(180, 84, 180, 30) + f.text(180, 104, "O", { cls: "b", halo: true })),
+      },
+    ],
   });
 
   // ---------- 4) Yay–kütle: değişiklikte periyot, en büyük sürat, enerji ----------
