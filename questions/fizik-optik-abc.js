@@ -430,6 +430,10 @@
       "Die durchsichtigen Medien X und Y haben die Brechungsindizes n<sub>X</sub> = {nX} und n<sub>Y</sub> = {nY}. Einfarbiges Licht, das sich in X ausbreitet, trifft auf die Grenzfläche X–Y. (sin 30° = 0,5; sin 37° = 0,6; sin 45° ≈ 0,71; sin 53° = 0,8; sin 60° ≈ 0,87)",
     ),
     // Kurgular: sınır açısı ve tam yansıma; fiber kablo, süs havuzundaki lamba, kuyumcunun taşları, dik açılı prizma.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: undefined,
+    },
     scenarios: [
       {}, // 1: X–Y ara yüzeyi (ana şablon)
       { // 2: fiber optik kablo; çekirdek ve kılıf
@@ -599,6 +603,10 @@
     ),
     figure: (v, f) => f.mercekSekli({ f: v.f, u: v.dO, noF: true, nesne: f.t({ tr: "mum", en: "candle", de: "Kerze" }), perde: true, du: "d", dv: "d′", dL: "L = " + v.L + " cm" }),
     // Kurgular: ince kenarlı mercek; iki eşlenik konum (Bessel), slayt projektörü, fotoğraf makinesinde netleme, büyüteç.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: undefined,
+    },
     scenarios: [
       {}, // 1: mum–perde uzaklığı ve büyütme (ana şablon)
       { // 2: iki eşlenik konum yöntemi (mercek iki yerde net görüntü verir)

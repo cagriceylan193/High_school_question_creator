@@ -441,6 +441,23 @@
       );
       return s;
     },
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(320, 150);
+        const k = 6, x = 50, y = 118, w = v.a * k, h = v.c * k, dz = v.b * k * 0.45;
+        s.add(
+          f.poly([[x, y - h], [x + dz, y - h - dz * 0.6], [x + w + dz, y - h - dz * 0.6], [x + w, y - h]], "obj"),
+          f.poly([[x + w, y - h], [x + w + dz, y - h - dz * 0.6], [x + w + dz, y - dz * 0.6], [x + w, y]], "obj"),
+          f.rect(x, y - h, w, h, "obj"),
+          f.text(x + w / 2, y + 14, f.$("a") + " cm", { cls: "mut" }),
+          f.text(x - 8, y - h / 2, f.$("c") + " cm", { cls: "mut", a: "end" }),
+          f.text(x + w + dz + 6, y - dz * 0.6 - h / 2, f.$("b") + " cm", { cls: "mut", a: "start" }),
+          f.ground(10, 310, y),
+        );
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: tuğla
       { // 2: üst üste iki kasa; alttaki kasanın zemine basıncı

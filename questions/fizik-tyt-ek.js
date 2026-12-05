@@ -562,6 +562,11 @@
       "{n} identical cells, each with emf {e} V and internal resistance {r} Ω, are connected in series to a {R} Ω resistor. What current flows, in amperes?",
       "{n} gleiche Zellen mit je {e} V Quellenspannung und {r} Ω Innenwiderstand sind in Reihe an einen Widerstand von {R} Ω angeschlossen. Welcher Strom in Ampere fließt?"),
     // Kurgular: emk ve iç direnç (I = ΣE / (R + Σr)); paralel pil, ölçümden iç direnç, ters bağlı pil, iki ölçüm.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      distractors: ["n * e / R", "e / (R + r)", "n * e / (R + r)", "e / R"],
+      decimals: undefined,
+    },
     scenarios: [
       {}, // 1: seri özdeş piller (ana şablon)
       { // 2: paralel özdeş piller
@@ -690,6 +695,10 @@
       "A mercury U-tube is connected to a gas tank and is open at the other end. The mercury in the open arm is {h} cm {if:up|higher|lower} than in the arm connected to the tank. Atmospheric pressure is {P0} cmHg. What is the gas pressure in cmHg?",
       "Ein offenes U-Rohr mit Quecksilber ist an einen Gasbehälter angeschlossen. Im offenen Schenkel steht das Quecksilber {h} cm {if:up|höher|tiefer} als im Schenkel am Behälter. Der Luftdruck beträgt {P0} cmHg. Wie groß ist der Gasdruck in cmHg?"),
     figure: (v, f) => manoSekli(f, { mod: "acik", px: 3.2, h: v.h, up: v.up, gaz: f.t({ tr: "gaz deposu", en: "gas tank", de: "Gastank" }), hEt: f.n(v.h) + " cm", P0Et: v.P0 + " cmHg", sivi: f.t({ tr: "cıva", en: "mercury", de: "Quecksilber" }) }),
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: undefined,
+    },
     scenarios: [
       {}, // 1: gaz deposu
       { // 2: su manometresi; basınç kPa
@@ -799,6 +808,11 @@
       "Zwischen zwei ebene Spiegel, die einen Winkel von {a}° bilden, wird ein Gegenstand gestellt. Wie viele Bilder entstehen?"),
     figure: (v, f) => aynaAciSekli(f, v, { a: v.a, r: [62], glif: "tri", etiket: v.a + "°" }),
     // Kurgular: açılı aynalar; kaleydoskop tasarımı, kuaför aynası, vitrin mankenleri, dans stüdyosu.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      distractors: ["360 / a", "360 / a + 1", "180 / a", "360 / a - 2"],
+      figure: undefined,
+    },
     scenarios: [
       {}, // 1: iki ayna arasında cisim (ana şablon)
       { // 2: kaleydoskop; istenen görüntü sayısından aynalar arası açı
@@ -875,6 +889,12 @@
       "Ein Gegenstand steht auf der optischen Achse {u} cm vor einem Hohlspiegel mit der Brennweite {f} cm. In welchem Abstand vom Spiegel entsteht das Bild, in cm?"),
     figure: (v, f) => f.kureselAynaSekli({ f: v.f, u: v.u, uV: v.u, ho: 16 }),
     // Kurgular: küresel aynalar; dişçi aynası (sanal görüntü), tümsek dikiz aynası, fener yansıtıcısı, teleskop.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      distractors: ["u", "f", "u - f", "u + f"],
+      decimals: undefined,
+      figure: undefined,
+    },
     scenarios: [
       {}, // 1: çukur aynada gerçek görüntü (ana şablon)
       { // 2: dişçi aynası; odak içindeki diş, büyütme
@@ -951,6 +971,12 @@
       "Ein {h} cm hoher Gegenstand steht senkrecht zur Achse {u} cm vor einer Sammellinse mit der Brennweite {f} cm. Wie groß ist das Bild auf dem Schirm, in cm?"),
     figure: (v, f) => f.mercekSekli({ f: v.f, u: v.u, nesne: f.$("h") + " cm", perde: true, dv: "v = " + v.v + " cm", goruntu: "" }),
     // Kurgular: ince mercekler; büyüteçle pul, slayt makinesi, miyop gözlüğü (ıraksak), mumun kaydırılması.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      distractors: ["h", "h * u / v", "h * f / u", "h * v / f"],
+      decimals: undefined,
+      figure: undefined,
+    },
     scenarios: [
       {}, // 1: yakınsak mercek, perdedeki görüntü boyu (ana şablon)
       { // 2: büyüteç; odak içindeki pul
@@ -1048,6 +1074,11 @@
       "Licht geht aus einem Medium mit dem Brechungsindex {n1} in ein zweites durchsichtiges Medium; Einfallswinkel {a1}°, Brechungswinkel {a2}°. Wie groß ist der Brechungsindex des zweiten Mediums? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)"),
     figure: (v, f) => kirilmaSekli(f, { a1: v.a1, a2: v.a2, up: "n₁ = " + f.n(v.n1), down: "n₂ = ?" }),
     // Kurgular: kırılma; ortamdaki ışık hızı, üç katmanlı ortam, fiber optik kablo, akvaryumdaki lazer.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      distractors: ["n1 * s2 / s1", "s1 / s2", "n1", "n1 + s1 - s2"],
+      figure: undefined,
+    },
     scenarios: [
       {}, // 1: ikinci ortamın kırıcılık indisi (ana şablon)
       { // 2: ikinci ortamda ışığın hızı
@@ -1147,6 +1178,13 @@
       return s;
     },
     // Kurgular: aydınlanma; fotometre (eşit aydınlanma), eğik gelen ışık, bitki lambasının yükseltilmesi, çizim masası.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      where: "abs(E * 10 - round(E * 10)) < 0.000001",
+      distractors: ["I / d", "I * d", "I / (2 * d)", "I * d * d"],
+      decimals: undefined,
+      figure: undefined,
+    },
     scenarios: [
       {}, // 1: dik yüzeyin aydınlanması (ana şablon)
       { // 2: fotometre; iki lamba arasında eşit aydınlanma noktası

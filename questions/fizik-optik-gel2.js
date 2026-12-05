@@ -418,6 +418,11 @@
     ),
     figure: (v, f) => f.mercekSekli({ f: v.f, u: v.u, bos: true, nesne: f.t({ tr: "cisim", en: "object", de: "Gegenstand" }), fEt: "f = " + v.f + " cm", du: "d₀ = " + f.n(v.u) + " cm" }),
     // Kurgular: görüntü özellikleri; çukur ayna, kalın kenarlı mercek, projeksiyon cihazı, uzağı göremeyen göz ve gözlük.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["if(s1, u > f, u < f)", "if(s2, u < 2 * f, u > 2 * f)", "s3"]],
+      figure: undefined,
+    },
     scenarios: [
       {}, // 1: ince kenarlı mercek ve yarısı kapatılan mercek (ana şablon)
       { // 2: çukur ayna; cisim aynaya yaklaştırılıyor
@@ -558,6 +563,20 @@
       return s;
     },
     // Kurgular: aydınlanma sıralaması; yandan aydınlatan sarkıt lambalar, sahne projektörleri, eğik güneş panelleri, fotometreyle ışık şiddeti karşılaştırması.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(310, 120);
+        const head = f.t({ tr: "Masa", en: "Table", de: "Tisch" });
+        s.add(f.table(10, 8, [100, 62, 62, 62], 26, [
+          [head, "K", "L", "M"],
+          ["I (cd)", f.$("IK"), f.$("IL"), f.$("IM")],
+          ["d (m)", f.$("dK"), f.$("dL"), f.$("dM")],
+          ["θ", f.$("aK") + "°", f.$("aL") + "°", f.$("aM") + "°"],
+        ]));
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: kütüphane masaları (ana şablon)
       { // 2: tavandan sarkan lambalar; okuma noktası lambanın tam altında değil
@@ -764,6 +783,10 @@
     ],
     // Kurgular (yazılı): küresel aynalar; araç yan aynası (tümsek), güneş ocağı (çukur), parlak kaşığın iki yüzü, mum–perde deneyi.
     // Her kurguda 1., 2. ve 4. maddeler sayısaldır (tools/dogruluk.js SOLVERS bu maddeleri yeniden hesaplar).
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: undefined,
+    },
     scenarios: [
       {}, // 1: makyaj aynası (ana şablon)
       { // 2: aracın yan aynası (tümsek ayna)
