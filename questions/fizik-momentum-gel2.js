@@ -195,13 +195,17 @@
     ],
     // L1: "Kütlesi büyük olana daha büyük itme etki eder"
     // L2: kütle oranını ters kuran (υ ∝ m) ve "kütlesi büyük olanın kinetik enerjisi de büyüktür" diyen öğrenci
-    lures: [["s1", "1 - s2", "if(s3, mK > mL, mK < mL)"], ["1 - s1", "s2", "if(s3, mK < mL, mK > mL)"]],
+    lures: [["if(s1 == 0 and s2 == 1 and not (if(s3, mK > mL, mK < mL)), 1, s1)", "1 - s2", "if(s3, mK > mL, mK < mL)"], ["1 - s1", "if(s1 == 1 and s2 == 0 and (if(s3, mK > mL, mK < mL)), 1, s2)", "if(s3, mK < mL, mK > mL)"]],
     text: T(
       "Sürtünmesiz yatay bir düzlemde, aralarına sıkıştırılmış hafif bir yay konmuş ve bir iple birbirine bağlanmış {mK} kg kütleli K ve {mL} kg kütleli L arabaları durmaktadır. İp yakılınca yay arabaları iterek birbirinden ayırıyor; yaydan ayrıldıktan sonra K arabası {vK} m/s süratle sola gidiyor. Buna göre,",
       "Carts K ({mK} kg) and L ({mL} kg) are at rest on a frictionless horizontal surface, tied together by a string with a light compressed spring between them. When the string is burnt, the spring pushes the carts apart; after leaving the spring, cart K moves to the left at {vK} m/s. Therefore,",
       "Die Wagen K ({mK} kg) und L ({mL} kg) ruhen auf einer reibungsfreien, waagerechten Ebene; sie sind durch einen Faden verbunden, zwischen ihnen ist eine leichte Feder zusammengedrückt. Wird der Faden durchgebrannt, drückt die Feder die Wagen auseinander; danach fährt K mit {vK} m/s nach links. Damit gilt:",
     ),
     // Kurgular: aynı model (yay ile ayrılan iki cisim, p = 0, E_k ∝ 1/m); farklı düzenek. Yargılar ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["s1", "1 - s2", "if(s3, mK > mL, mK < mL)"], ["1 - s1", "s2", "if(s3, mK < mL, mK > mL)"]],
+    },
     scenarios: [
       {}, // 1: yaylı arabalar (ana şablon)
       { // 2: hava rayı arabaları

@@ -254,12 +254,16 @@
         truth: "s3",
       },
     ],
-    lures: [["1 - t1", "1 - t2", "s3"], ["t1", "t2", "1 - s3"]],
+    lures: [["if(t1 == 1 and t2 == 1 and s3 == 0, 1, 1 - t1)", "1 - t2", "s3"], ["if(t1 == 0 and t2 == 0 and s3 == 1, 1, t1)", "t2", "1 - s3"]],
     text: T(
       "Aynı sıcaklıktaki K ve L sıvılarının bulunduğu kaplara aynı çaplı ince cam borular daldırılıyor. Borulardaki sıvı seviyeleri ve sıvı yüzeylerinin biçimi şekildeki gibidir. Buna göre,",
       "Narrow glass tubes of the same diameter are dipped into dishes containing liquids K and L at the same temperature. The liquid levels in the tubes and the shapes of the liquid surfaces are as shown. Consider the following statements.",
       "In Schalen mit den Flüssigkeiten K und L gleicher Temperatur werden gleich dünne Glasrohre getaucht. Die Flüssigkeitsstände in den Rohren und die Form der Oberflächen sind abgebildet. Betrachte die folgenden Aussagen.",
     ),
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["1 - t1", "1 - t2", "s3"], ["t1", "t2", "1 - s3"]],
+    },
     figure: (v, f) => {
       const s = f.svg(340, 180);
       const yTop = 96, H = 62, lv = 116;                 // kap üstü, kap yüksekliği, kaptaki sıvı yüzeyi

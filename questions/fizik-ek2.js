@@ -2478,36 +2478,64 @@
       "A uniform plank of length {L} m and weight {P} N lies horizontally on two supports: one at its left end and one {a} m in from its right end. A child of weight {W} N walks past the right support onto the overhanging part towards the end. How far beyond the right support, in m, can the child go before the plank tips?",
       "Ein homogenes Brett (Länge {L} m, Gewichtskraft {P} N) liegt waagerecht auf zwei Stützen: eine am linken Ende, die andere {a} m vom rechten Ende entfernt. Ein Kind mit der Gewichtskraft {W} N geht über die rechte Stütze hinaus auf das überstehende Stück. Wie weit in m hinter die rechte Stütze kann es gehen, bevor das Brett kippt?",
     ),
-    // Kurgular: aynı model (devrilme eşiği: sağ desteğe göre tork dengesi); farklı düzenek.
+    // Kurgular: aynı model (sağ desteğe göre tork dengesi); farklı bilinmeyen ve düzenek.
     scenarios: [
-      {}, // 1: iki destek üzerinde tahta (ana şablon)
-      { // 2: dalış tahtası/iskele
+      {}, // 1: iki destek üzerinde tahta, devrilmeden gidilebilen en büyük uzaklık (ana şablon)
+      { // 2: ters soru — tahtanın ağırlığı
+        answer: "P", decimals: 0, unit: "N",
+        distractors: ["W * y / (L / 2)", "W * y / a", "W * (L / 2 - a) / y", "W"],
         text: T(
-          "Boyu {L} m, ağırlığı {P} N olan türdeş bir iskele tahtası yatay olarak iki desteğin üzerinde duruyor: desteklerden biri tahtanın sol ucunda, diğeri sağ ucundan {a} m içeridedir. Ağırlığı {W} N olan bir çocuk, sağdaki desteği geçip tahtanın dışarı taşan kısmında uca doğru yürüyor. Tahta devrilmeden çocuk sağdaki desteğin en fazla kaç m ötesine gidebilir?",
-          "A uniform jetty plank of length {L} m and weight {P} N rests horizontally on two supports: one at the left end of the plank, the other {a} m in from the right end. A child of weight {W} N walks past the right support towards the end along the overhanging part. At most how far beyond the right support can the child go without the plank tipping, in m?",
-          "Ein gleichförmiges Stegbrett der Länge {L} m und der Gewichtskraft {P} N liegt waagerecht auf zwei Stützen: eine am linken Ende, die andere {a} m vom rechten Ende nach innen versetzt. Ein Kind mit {W} N Gewichtskraft geht über die rechte Stütze hinaus auf dem überstehenden Teil zum Ende. Wie weit darf das Kind höchstens über die rechte Stütze hinausgehen, ohne dass das Brett kippt, in m?",
-        ),
+          "Boyu {L} m olan türdeş bir iskele tahtası yatay olarak iki desteğin üzerinde duruyor: desteklerden biri sol uçta, diğeri sağ uçtan {a} m içeridedir. Ağırlığı {W} N olan bir işçi sağdaki desteği geçip tahtanın taşan kısmında yürüyor ve desteğin {y:2} m ötesine geçince tahta devrilmeye başlıyor. Tahtanın ağırlığı kaç N'dur?",
+          "A uniform scaffold plank of length {L} m rests horizontally on two supports: one at the left end and one {a} m in from the right end. A worker of weight {W} N walks past the right support onto the overhang; the plank begins to tip when the worker is {y:2} m beyond the support. What is the weight of the plank, in N?",
+          "Ein homogenes Gerüstbrett der Länge {L} m liegt waagerecht auf zwei Stützen: eine am linken Ende, die andere {a} m vom rechten Ende entfernt. Ein Arbeiter mit {W} N geht über die rechte Stütze hinaus; das Brett beginnt zu kippen, sobald er {y:2} m hinter der Stütze steht. Wie groß ist die Gewichtskraft des Bretts in N?"),
+        steps: {
+          tr: ["Devrilme anında sol destek ayrılır; torkları sağ desteğe göre yazarız. Tahtanın ağırlık merkezi sağ destekten {=L/2-a} m uzaktadır.", "P · {=L/2-a} = {W} · {y:2} → P = {=W*y:2} / {=L/2-a} = {P} N."],
+          en: ["At the tipping point the left support loses contact; take torques about the right support. The plank's centre of gravity is {=L/2-a} m from it.", "P · {=L/2-a} = {W} · {y:2} → P = {=W*y:2} / {=L/2-a} = {P} N."],
+          de: ["Beim Kippen löst sich die linke Stütze; Drehmomente um die rechte Stütze. Der Schwerpunkt des Bretts liegt {=L/2-a} m von ihr entfernt.", "P · {=L/2-a} = {W} · {y:2} → P = {=W*y:2} / {=L/2-a} = {P} N."],
+        },
       },
-      { // 3: inşaat köprü tahtası
+      { // 3: devrilme eşiğinde sağ desteğin yükü (ΣF = 0)
+        answer: "P + W", decimals: 0, unit: "N",
+        distractors: ["P", "W", "P + W - W * y / a", "(P + W) / 2"],
         text: T(
-          "Boyu {L} m, ağırlığı {P} N olan türdeş bir inşaat tahtası, iki iskele desteğinin üzerinde yatay duruyor: desteklerden biri tahtanın sol ucunda, diğeri sağ ucundan {a} m içeridedir. Ağırlığı {W} N olan bir çocuk, sağdaki desteği geçip tahtanın dışarı taşan kısmında uca doğru yürüyor. Tahta devrilmeden çocuk sağdaki desteğin en fazla kaç m ötesine gidebilir?",
-          "A uniform building plank of length {L} m and weight {P} N rests horizontally on two scaffold supports: one at the left end, the other {a} m in from the right end. A child of weight {W} N walks past the right support along the overhanging part towards the end. At most how far beyond the right support can the child go without the plank tipping, in m?",
-          "Ein gleichförmiges Baubrett der Länge {L} m und der Gewichtskraft {P} N liegt waagerecht auf zwei Gerüststützen: eine am linken Ende, die andere {a} m vom rechten Ende nach innen versetzt. Ein Kind mit {W} N Gewichtskraft geht über die rechte Stütze hinaus auf dem überstehenden Teil zum Ende. Wie weit darf das Kind höchstens über die rechte Stütze hinausgehen, ohne dass das Brett kippt, in m?",
-        ),
+          "Boyu {L} m, ağırlığı {P} N olan türdeş bir inşaat tahtası, biri sol uçta, diğeri sağ uçtan {a} m içeride iki iskele desteğinin üzerinde yatay duruyor. Ağırlığı {W} N olan bir usta taşan kısımda ilerleyip tahtanın tam devrilmek üzere olduğu konuma geliyor. Bu anda sağdaki destek tahtaya kaç N'luk kuvvet uygular?",
+          "A uniform building plank of length {L} m and weight {P} N lies horizontally on two scaffold supports, one at the left end and one {a} m in from the right end. A builder of weight {W} N moves along the overhang to the point where the plank is just about to tip. What force does the right support exert on the plank at that moment, in N?",
+          "Ein homogenes Baubrett der Länge {L} m und der Gewichtskraft {P} N liegt waagerecht auf zwei Gerüststützen, eine am linken Ende, die andere {a} m vom rechten Ende entfernt. Ein Bauarbeiter mit {W} N geht auf dem überstehenden Stück bis zu der Stelle, an der das Brett gerade kippt. Welche Kraft übt die rechte Stütze in diesem Moment auf das Brett aus, in N?"),
+        steps: {
+          tr: ["Devrilme eşiğinde sol destek tahtaya kuvvet uygulamaz; tüm yükü sağ destek taşır.", "Düşey kuvvetlerin dengesi: N<sub>sağ</sub> = {P} + {W} = {=P+W} N."],
+          en: ["At the tipping threshold the left support exerts no force; the right support carries the whole load.", "Vertical force balance: N<sub>right</sub> = {P} + {W} = {=P+W} N."],
+          de: ["An der Kippgrenze übt die linke Stütze keine Kraft aus; die rechte trägt die gesamte Last.", "Kräftegleichgewicht senkrecht: N<sub>rechts</sub> = {P} + {W} = {=P+W} N."],
+        },
       },
-      { // 4: oyun parkı
+      { // 4: oyun parkı — uca varabilen en büyük ağırlık
+        vars: { L: { values: [4, 6, 8] }, a: { values: [1, 1.5, 2] }, P: { values: [200, 300, 400, 600] }, M: "P * (L / 2 - a) / a" },
+        where: ["L / 2 > a", "abs(M - round(M)) < 0.000001"],
+        answer: "M", decimals: 0, unit: "N",
+        distractors: ["P * a / (L / 2 - a)", "P * (L / 2 - a)", "P * L / (2 * a)", "P * (L / 2) / (L - a)"],
         text: T(
-          "Boyu {L} m, ağırlığı {P} N olan türdeş bir oyun parkı tahtası, iki beton ayağın üzerinde yatay duruyor: ayaklardan biri tahtanın sol ucunda, diğeri sağ ucundan {a} m içeridedir. Ağırlığı {W} N olan bir çocuk, sağdaki ayağı geçip tahtanın dışarı taşan kısmında uca doğru yürüyor. Tahta devrilmeden çocuk sağdaki ayağın en fazla kaç m ötesine gidebilir?",
-          "A uniform playground board of length {L} m and weight {P} N rests horizontally on two concrete posts: one at the left end of the board, the other {a} m in from the right end. A child of weight {W} N walks past the right post along the overhanging part towards the end. At most how far beyond the right post can the child go without the board tipping, in m?",
-          "Ein gleichförmiges Spielplatzbrett der Länge {L} m und der Gewichtskraft {P} N liegt waagerecht auf zwei Betonpfosten: einer am linken Ende, der andere {a} m vom rechten Ende nach innen versetzt. Ein Kind mit {W} N Gewichtskraft geht über den rechten Pfosten hinaus auf dem überstehenden Teil zum Ende. Wie weit darf das Kind höchstens über den rechten Pfosten hinausgehen, ohne dass das Brett kippt, in m?",
-        ),
+          "Boyu {L} m, ağırlığı {P} N olan türdeş bir oyun parkı tahtası, biri sol uçta, diğeri sağ uçtan {a} m içeride iki beton ayağın üzerinde yatay duruyor. Bir çocuk sağ ayağın ötesinde, tahtanın tam ucuna kadar yürüyebilecek. Tahta devrilmeden bunun mümkün olması için çocuğun ağırlığı en fazla kaç N olabilir?",
+          "A uniform playground plank of length {L} m and weight {P} N lies horizontally on two concrete posts, one at the left end and one {a} m in from the right end. A child wants to walk beyond the right post all the way to the very end of the plank. What is the largest weight, in N, the child may have so that the plank does not tip?",
+          "Ein homogenes Spielplatzbrett der Länge {L} m und der Gewichtskraft {P} N liegt waagerecht auf zwei Betonpfosten, einer am linken Ende, der andere {a} m vom rechten Ende entfernt. Ein Kind soll über den rechten Pfosten hinaus bis ganz ans Ende gehen können. Wie groß darf die Gewichtskraft des Kindes höchstens sein, in N, damit das Brett nicht kippt?"),
+        steps: {
+          tr: ["Sınır durum: çocuk tahtanın ucunda (sağ destekten {a} m ötede) iken sol destek ayrılmak üzeredir. Torklar sağ desteğe göre:", "M · {a} = {P} · {=L/2-a} → M = {=P*(L/2-a)} / {a} = {M} N."],
+          en: ["Limit case: with the child at the very end ({a} m beyond the right support) the left support is about to lift off. Torques about the right support:", "M · {a} = {P} · {=L/2-a} → M = {=P*(L/2-a)} / {a} = {M} N."],
+          de: ["Grenzfall: Steht das Kind am Ende ({a} m hinter der rechten Stütze), hebt die linke Stütze gerade ab. Drehmomente um die rechte Stütze:", "M · {a} = {P} · {=L/2-a} → M = {=P*(L/2-a)} / {a} = {M} N."],
+        },
       },
-      { // 5: laboratuvar
+      { // 5: laboratuvar — çocuk sağ desteğin üzerindeyken sol desteğin kuvveti
+        vars: { L: { values: [4, 6, 8] }, a: { values: [1, 1.5, 2] }, P: { values: [200, 300, 400, 600] }, W: { values: [500, 600, 800] }, N: "P * (L / 2 - a) / (L - a)" },
+        where: ["L / 2 > a", "abs(N * 100 - round(N * 100)) < 0.000001"],
+        answer: "N", decimals: 2, unit: "N",
+        distractors: ["P / 2", "P * a / (L - a)", "P - N", "(P + W) * (L / 2 - a) / (L - a)"],
         text: T(
-          "Boyu {L} m, ağırlığı {P} N olan türdeş bir ahşap tahta, laboratuvarda iki bıçak desteğin üzerinde yatay duruyor: desteklerden biri tahtanın sol ucunda, diğeri sağ ucundan {a} m içeridedir. Ağırlığı {W} N olan bir çocuk, sağdaki desteği geçip tahtanın dışarı taşan kısmında uca doğru yürüyor. Tahta devrilmeden çocuk sağdaki desteğin en fazla kaç m ötesine gidebilir?",
-          "A uniform wooden board of length {L} m and weight {P} N rests horizontally in a laboratory on two knife-edge supports: one at the left end, the other {a} m in from the right end. A child of weight {W} N walks past the right support along the overhanging part towards the end. At most how far beyond the right support can the child go without the board tipping, in m?",
-          "Ein gleichförmiges Holzbrett der Länge {L} m und der Gewichtskraft {P} N liegt im Labor waagerecht auf zwei Schneidenlagern: eines am linken Ende, das andere {a} m vom rechten Ende nach innen versetzt. Ein Kind mit {W} N Gewichtskraft geht über das rechte Lager hinaus auf dem überstehenden Teil zum Ende. Wie weit darf das Kind höchstens über das rechte Lager hinausgehen, ohne dass das Brett kippt, in m?",
-        ),
+          "Boyu {L} m, ağırlığı {P} N olan türdeş bir ahşap tahta, laboratuvarda biri sol uçta, diğeri sağ uçtan {a} m içeride iki bıçak desteğin üzerinde yatay duruyor. Ağırlığı {W} N olan bir yük, sağdaki desteğin tam üzerine konuyor. Bu durumda soldaki destek tahtaya kaç N'luk kuvvet uygular?",
+          "A uniform wooden plank of length {L} m and weight {P} N lies horizontally in a lab on two knife-edge supports, one at the left end and one {a} m in from the right end. A load of weight {W} N is placed exactly on the right support. What force does the left support exert on the plank, in N?",
+          "Ein homogenes Holzbrett der Länge {L} m und der Gewichtskraft {P} N liegt im Labor waagerecht auf zwei Schneidenlagern, eines am linken Ende, das andere {a} m vom rechten Ende entfernt. Eine Last von {W} N wird genau auf die rechte Stütze gelegt. Welche Kraft übt die linke Stütze auf das Brett aus, in N?"),
+        steps: {
+          tr: ["Yük sağ desteğin tam üzerinde olduğundan sağ desteğe göre torka katkısı sıfırdır.", "Sağ desteğe göre tork dengesi: N · ({L} − {a}) = {P} · {=L/2-a} → N = {=P*(L/2-a)} / {=L-a} = {N:2} N. (Yükün ağırlığı sonucu etkilemez.)"],
+          en: ["The load sits right on the right support, so it contributes no torque about it.", "Torque balance about the right support: N · ({L} − {a}) = {P} · {=L/2-a} → N = {=P*(L/2-a)} / {=L-a} = {N:2} N. (The load's weight does not matter.)"],
+          de: ["Die Last liegt genau auf der rechten Stütze und liefert bezüglich ihr kein Drehmoment.", "Drehmomentgleichgewicht um die rechte Stütze: N · ({L} − {a}) = {P} · {=L/2-a} → N = {=P*(L/2-a)} / {=L-a} = {N:2} N. (Die Last spielt keine Rolle.)"],
+        },
       },
     ],
   });

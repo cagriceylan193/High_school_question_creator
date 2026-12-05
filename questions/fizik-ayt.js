@@ -1015,36 +1015,60 @@
       "Ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki ikinci çocuk, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
       "On a seesaw of negligible weight, a child weighing {G1} N sits {d1} m to the left of the pivot. How far to the right of the pivot must a second child weighing {G2} N sit for the seesaw to balance horizontally, in metres?",
       "Auf einer Wippe mit vernachlässigbarem Gewicht sitzt ein Kind mit {G1} N Gewichtskraft {d1} m links vom Drehpunkt. Wie weit rechts vom Drehpunkt in Metern muss ein zweites Kind mit {G2} N sitzen, damit die Wippe waagerecht im Gleichgewicht ist?"),
-    // Kurgular: aynı model (tahterevallide tork dengesi G₁·d₁ = G₂·d₂); farklı ortam ve kişiler.
+    // Kurgular: aynı denge ilkesi (Στ = 0), farklı düzenek ve bilinmeyen.
     scenarios: [
-      {}, // 1: park tahterevallisi (ana şablon)
-      { // 2: okul bahçesi
+      {}, // 1: park tahterevallisi, sağdaki çocuğun konumu (ana şablon)
+      { // 2: ters soru — sağdaki çocuğun ağırlığı
+        answer: "G2", decimals: 0, unit: "N",
+        distractors: ["G1", "G1 * d2 / d1", "G1 + d2", "G1 * d1"],
         text: T(
-          "Okul bahçesindeki ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki ikinci çocuk, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
-          "On a seesaw of negligible weight in a schoolyard, a child weighing {G1} N sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must a second child weighing {G2} N sit for the seesaw to stay in horizontal equilibrium, in m?",
-          "Auf einer Wippe vernachlässigbarer Gewichtskraft auf einem Schulhof sitzt links vom Drehpunkt, {d1} m entfernt, ein Kind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss ein zweites Kind mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
-        ),
+          "Okul bahçesindeki ağırlığı önemsiz bir tahterevalli yatay dengededir. Soldaki çocuğun ağırlığı {G1} N ve desteğe uzaklığı {d1} m; sağdaki arkadaşı desteğe {d2} m uzakta oturmaktadır. Sağdaki çocuğun ağırlığı kaç N'dur?",
+          "A seesaw of negligible weight in a schoolyard is in horizontal equilibrium. The child on the left weighs {G1} N and sits {d1} m from the pivot; the friend on the right sits {d2} m from it. What is the weight of the child on the right, in N?",
+          "Eine Wippe vernachlässigbarer Masse auf einem Schulhof ist waagerecht im Gleichgewicht. Das Kind links wiegt {G1} N und sitzt {d1} m vom Drehpunkt entfernt; der Freund rechts sitzt {d2} m entfernt. Wie groß ist die Gewichtskraft des rechten Kindes in N?"),
+        steps: {
+          tr: ["Destek noktasına göre torkların toplamı sıfırdır: {G1} · {d1} = G<sub>2</sub> · {d2}.", "G<sub>2</sub> = {=G1*d1} / {d2} = {G2} N."],
+          en: ["The torques about the pivot add to zero: {G1} · {d1} = G<sub>2</sub> · {d2}.", "G<sub>2</sub> = {=G1*d1} / {d2} = {G2} N."],
+          de: ["Die Drehmomente um den Drehpunkt summieren sich zu null: {G1} · {d1} = G<sub>2</sub> · {d2}.", "G<sub>2</sub> = {=G1*d1} / {d2} = {G2} N."],
+        },
       },
-      { // 3: plaj
+      { // 3: destek noktasının tepkisi (ΣF = 0)
+        answer: "G1 + G2", decimals: 0, unit: "N",
+        distractors: ["G1", "G2", "abs(G1 - G2)", "2 * (G1 + G2)"],
         text: T(
-          "Bir sahildeki ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki arkadaşı, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
-          "On a seesaw of negligible weight at a beach, a child weighing {G1} N sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must their friend, weighing {G2} N, sit for the seesaw to stay in horizontal equilibrium, in m?",
-          "Auf einer Wippe vernachlässigbarer Gewichtskraft an einem Strand sitzt links vom Drehpunkt, {d1} m entfernt, ein Kind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss sein Freund mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
-        ),
+          "Ağırlığı önemsiz bir tahterevalli sahilde tek bir desteğin üzerinde yatay dengededir. Desteğin solunda {d1} m uzakta {G1} N, sağında {d2} m uzakta {G2} N ağırlığında birer çocuk oturmaktadır. Destek tahterevalliye kaç N'luk kuvvet uygular?",
+          "A seesaw of negligible weight balances horizontally on a single pivot at the beach. Children weighing {G1} N and {G2} N sit {d1} m left and {d2} m right of the pivot. What force does the pivot exert on the seesaw, in N?",
+          "Eine Wippe vernachlässigbarer Masse liegt am Strand auf einem einzigen Drehpunkt waagerecht im Gleichgewicht. Kinder mit {G1} N und {G2} N sitzen {d1} m links bzw. {d2} m rechts vom Drehpunkt. Welche Kraft übt der Drehpunkt auf die Wippe aus, in N?"),
+        steps: {
+          tr: ["Tahterevalli ötelenmediği için düşey kuvvetlerin toplamı sıfırdır (ağırlığı önemsiz).", "Destek kuvveti iki ağırlığın toplamına eşittir: {G1} + {G2} = {=G1+G2} N."],
+          en: ["The seesaw does not accelerate, so the vertical forces add to zero (weight negligible).", "The pivot force equals the sum of the two weights: {G1} + {G2} = {=G1+G2} N."],
+          de: ["Die Wippe beschleunigt nicht, daher ist die Summe der senkrechten Kräfte null (Eigengewicht vernachlässigbar).", "Die Stützkraft ist gleich der Summe beider Gewichtskräfte: {G1} + {G2} = {=G1+G2} N."],
+        },
       },
-      { // 4: fen merkezi deneyi
+      { // 4: bilim merkezi — sağ uçta dinamometre (çocuk yok)
+        answer: "G1 * d1 / d2", decimals: 0, unit: "N",
+        distractors: ["G1", "G1 * d2 / d1", "G1 * d1", "G1 + d1"],
         text: T(
-          "Bir bilim merkezindeki deney düzeneği olarak kurulmuş, ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında bir çocuk oturuyor. {G2} N ağırlığındaki ikinci çocuk, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
-          "On a seesaw of negligible weight set up as an experiment in a science centre, a child weighing {G1} N sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must a second child weighing {G2} N sit for the seesaw to stay in horizontal equilibrium, in m?",
-          "Auf einer als Versuch in einem Science Center aufgebauten Wippe vernachlässigbarer Gewichtskraft sitzt links vom Drehpunkt, {d1} m entfernt, ein Kind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss ein zweites Kind mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
-        ),
+          "Bir bilim merkezindeki deney düzeneğinde ağırlığı önemsiz bir çubuk, ortadaki desteğin üzerinde yataydır. Çubuğun sol tarafında desteğe {d1} m uzakta {G1} N'luk bir ağırlık asılıdır. Sağ tarafta desteğe {d2} m uzaklıktaki bir dinamometre çubuğu aşağı çekerek yatay dengeyi sağlamaktadır. Dinamometre kaç N gösterir?",
+          "In a science-centre set-up a rod of negligible weight lies horizontally on a central pivot. A {G1} N weight hangs {d1} m left of the pivot. On the right, a spring balance {d2} m from the pivot pulls the rod down to keep it horizontal. What does the spring balance read, in N?",
+          "In einem Science-Center-Versuch liegt ein Stab vernachlässigbarer Masse waagerecht auf einem mittigen Drehpunkt. Links hängt {d1} m vom Drehpunkt ein Gewicht von {G1} N. Rechts zieht ein Federkraftmesser {d2} m vom Drehpunkt den Stab nach unten und hält ihn waagerecht. Was zeigt der Kraftmesser an, in N?"),
+        steps: {
+          tr: ["Destek noktasına göre tork dengesi: {G1} · {d1} = F · {d2}.", "F = {=G1*d1} / {d2} = {=G1*d1/d2} N (dinamometrenin gösterdiği değer)."],
+          en: ["Torque balance about the pivot: {G1} · {d1} = F · {d2}.", "F = {=G1*d1} / {d2} = {=G1*d1/d2} N (the balance reading)."],
+          de: ["Drehmomentgleichgewicht um den Drehpunkt: {G1} · {d1} = F · {d2}.", "F = {=G1*d1} / {d2} = {=G1*d1/d2} N (Anzeige des Kraftmessers)."],
+        },
       },
-      { // 5: kardeşler, bahçe
+      { // 5: levye — soldaki yükün konumu (ters soru)
+        answer: "d1", decimals: 2, unit: "m",
+        distractors: ["d2", "G1 * d2 / G2", "G2 * d2 / (G1 + G2)", "d2 + G2 / G1"],
         text: T(
-          "Bahçedeki ahşap, ağırlığı önemsiz bir tahterevallide, destek noktasının solunda ve desteğe {d1} m uzakta {G1} N ağırlığında küçük kardeş oturuyor. {G2} N ağırlığındaki ağabeyi, tahterevallinin yatay dengede kalması için desteğin sağında, desteğe kaç m uzağa oturmalıdır?",
-          "On a wooden seesaw of negligible weight in a garden, the younger sibling, weighing {G1} N, sits to the left of the pivot, {d1} m from it. How far to the right of the pivot must the older brother, weighing {G2} N, sit for the seesaw to stay in horizontal equilibrium, in m?",
-          "Auf einer hölzernen Wippe vernachlässigbarer Gewichtskraft in einem Garten sitzt links vom Drehpunkt, {d1} m entfernt, das jüngere Geschwisterkind mit {G1} N Gewichtskraft. Wie weit rechts vom Drehpunkt muss der ältere Bruder mit {G2} N Gewichtskraft sitzen, damit die Wippe waagerecht im Gleichgewicht bleibt, in m?",
-        ),
+          "Bir inşaat işçisi ağırlığı önemsiz bir levyeyi destek noktasına göre döndürerek {G1} N'luk bir yükü kaldırmak istiyor. İşçi, desteğe {d2} m uzaklıktan levyeye {G2} N'luk kuvveti aşağı doğru uygulayarak levyeyi yatay dengede tutuyor. Yük, desteğe kaç m uzaklıktadır?",
+          "A construction worker uses a lever of negligible weight to lift a {G1} N load. Pushing down with {G2} N at {d2} m from the fulcrum, the worker holds the lever in horizontal equilibrium. How far is the load from the fulcrum, in m?",
+          "Ein Bauarbeiter hebt mit einem Hebel vernachlässigbarer Masse eine Last von {G1} N. Mit einer nach unten gerichteten Kraft von {G2} N im Abstand {d2} m vom Drehpunkt hält er den Hebel waagerecht im Gleichgewicht. Wie weit ist die Last vom Drehpunkt entfernt, in m?"),
+        steps: {
+          tr: ["Destek noktasına göre torkların toplamı sıfırdır: {G1} · d<sub>1</sub> = {G2} · {d2}.", "d<sub>1</sub> = {=G2*d2} / {G1} = {d1:2} m."],
+          en: ["The torques about the fulcrum add to zero: {G1} · d<sub>1</sub> = {G2} · {d2}.", "d<sub>1</sub> = {=G2*d2} / {G1} = {d1:2} m."],
+          de: ["Die Drehmomente um den Drehpunkt summieren sich zu null: {G1} · d<sub>1</sub> = {G2} · {d2}.", "d<sub>1</sub> = {=G2*d2} / {G1} = {d1:2} m."],
+        },
       },
     ],
   });

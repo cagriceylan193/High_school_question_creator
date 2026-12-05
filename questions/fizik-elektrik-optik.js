@@ -577,7 +577,7 @@
           de: "{n} gleiche Lampen mit je {R} Ω sind in Reihe an eine Quelle mit {V} V angeschlossen (Innenwiderstand vernachlässigbar).",
         },
         figure: (v, f) => {
-          const s = f.svg(340, 160);
+          const s = f.svg(340, 175);
           const w = 240 / v.n;
           s.add(f.line(40, 50, 40, 130), f.line(300, 50, 300, 130), f.battery(40, 130, 300, 130, f.$("V") + " V"));
           for (let i = 0; i < v.n; i++) { const x = 50 + w * (i + 0.5); s.add(f.line(i ? 50 + w * i : 40, 50, x - 11, 50), f.ampul(x, 50, 11, 7), f.line(x + 11, 50, i === v.n - 1 ? 300 : 50 + w * (i + 1), 50)); }
@@ -604,7 +604,7 @@
           de: "Ein Widerstand R<sub>1</sub> = {R1} Ω und ein unbekannter Widerstand R<sub>2</sub> liegen in Reihe an {V} V. Ein ideales Voltmeter an R<sub>1</sub> zeigt {V1} V (Innenwiderstand vernachlässigbar).",
         },
         figure: (v, f) => {
-          const s = f.svg(320, 200);
+          const s = f.svg(320, 215);
           s.add(f.resistor(40, 80, 160, 80, "R_1 = " + f.$("R1") + " Ω"), f.resistor(160, 80, 280, 80, "R_2"));
           s.add(f.line(40, 80, 40, 170), f.line(280, 80, 280, 170), f.battery(40, 170, 280, 170, f.$("V") + " V"));
           s.add(f.line(60, 80, 60, 30), f.line(140, 80, 140, 30), f.line(60, 30, 88, 30), f.line(112, 30, 140, 30), f.voltmetre(100, 30), f.dot(60, 80), f.dot(140, 80), f.text(100, 8, f.$("V1") + " V", { cls: "mut" }));
@@ -630,7 +630,7 @@
           de: "Eine LED ist mit einem Schutzwiderstand von {R} Ω in Reihe an {V} V angeschlossen. Solange sie leuchtet, bleibt die Spannung an der LED konstant bei {VL} V (ideale Quelle).",
         },
         figure: (v, f) => {
-          const s = f.svg(320, 180);
+          const s = f.svg(320, 195);
           s.add(f.resistor(40, 50, 160, 50, f.$("R") + " Ω"), f.line(160, 50, 200, 50), f.diyot(200, 50), f.line(224, 50, 280, 50));
           s.add(f.arrow(214, 30, 228, 16, "thin", 6), f.arrow(222, 34, 236, 20, "thin", 6), f.text(212, 80, "LED · " + f.$("VL") + " V", { cls: "mut" }));
           s.add(f.line(40, 50, 40, 150), f.line(280, 50, 280, 150), f.battery(40, 150, 280, 150, f.$("V") + " V"));

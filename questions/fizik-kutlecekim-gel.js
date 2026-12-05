@@ -256,8 +256,15 @@
     // L2: "büyük yörüngedeki uydu daha hızlı gider (çevresi büyük)" diyen öğrenci
     lures: [
       ["if(s1, rK < rL, rK > rL)", "1 - s2", "if(s3, rK < rL, rK > rL)"],
-      ["if(s1, FK > FL, FK < FL)", "s2", "if(s3, rK > rL, rK < rL)"],
+      ["if(s2 == 0 and not (if(s1, FK > FL, FK < FL)) and (if(s3, rK < rL, rK > rL)), 1, if(s1, FK > FL, FK < FL))", "s2", "if(s3, rK > rL, rK < rL)"],
     ],
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [
+        ["if(s1, rK < rL, rK > rL)", "1 - s2", "if(s3, rK < rL, rK > rL)"],
+        ["if(s1, FK > FL, FK < FL)", "s2", "if(s3, rK > rL, rK < rL)"],
+      ],
+    },
     text: T(
       "Bir gezegenin çevresinde K ve L uyduları dairesel yörüngelerde dolanıyor. K uydusunun kütlesi {mK} kg, yörüngesinin yarıçapı {rK}·R; L uydusunun kütlesi {mL} kg, yörüngesinin yarıçapı ise {rL}·R olarak veriliyor (R: gezegenin yarıçapı). Uydulara yalnız gezegenin çekim kuvveti etki ettiğine göre,",
       "Satellites K and L move in circular orbits around a planet. Satellite K has a mass of {mK} kg and an orbital radius of {rK}·R; satellite L has a mass of {mL} kg and an orbital radius of {rL}·R (R: radius of the planet). Only the planet's gravity acts on the satellites. Therefore,",

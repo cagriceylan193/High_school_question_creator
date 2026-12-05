@@ -253,7 +253,14 @@ const SOLVERS = {
   "fiz11-itme-kuvvet": (s) => Math.abs(s.m * (-s.v2 - s.v1)) / s.dt,
   // --- tork, denge ---
   "fiz11-kaldirac": (s) => (s.G * s.d2) / s.d1,
-  "fiz11-tork-tahterevalli": (s) => (s.G1 * s.d1) / s.G2,
+  "fiz11-tork-tahterevalli": (s) => {
+    // Στ = 0: k1 sağ konum, k2 sağ ağırlık, k3 destek tepkisi (ΣF), k4 dinamometre, k5 sol konum
+    const k = s.kurgu || 1;
+    if (k === 2 || k === 4) return (s.G1 * s.d1) / ((s.G1 * s.d1) / s.G2);
+    if (k === 3) return s.G1 + s.G2;
+    if (k === 5) return (s.G2 * ((s.G1 * s.d1) / s.G2)) / s.G1;
+    return (s.G1 * s.d1) / s.G2;
+  },
   "fiz11-tork-anahtar": (s) => s.F * s.d * SIN[s.ang],
   "fiz11-kutle-merkezi": (s) => (s.m1 * 0 + s.m2 * s.L) / (s.m1 + s.m2),
   "fiz11-vektor-bileske": (s) => {
@@ -802,7 +809,7 @@ const SOLVERS = {
   "fiz11-atis-yargi": {
     statements: (s) => {
       const R = (v, a) => (v * v * 2 * SIN[a] * COS[a]) / G, tf = (v, a) => (2 * v * SIN[a]) / G;
-      return [R(s.vK, s.angK) > R(s.vL, s.angL) + 1e-9, tf(s.vK, s.angK) > tf(s.vL, s.angL) + 1e-9, s.vL * COS[s.angL] > s.vK * COS[s.angK] + 1e-9];
+      return [R(s.vK, s.angK) > R(s.vL, s.angL) + 1e-9, tf(s.vK, s.angK) > tf(s.vL, s.angL) + 1e-9, s.d === 1 ? s.vK * COS[s.angK] > s.vL * COS[s.angL] + 1e-9 : s.vL * COS[s.angL] > s.vK * COS[s.angK] + 1e-9];
     },
   },
   "fiz-kaldirma-yargi": {
@@ -1079,7 +1086,13 @@ const SOLVERS = {
   "fiz12-tork-cubuk-ip": (s) => { const H = (s.P * (s.L / 2) + s.W * (s.L - s.x)) / s.L; return s.P + s.W - H; },
   "fiz12-tork-tahta-devrilme": (s) => {
     const B = s.L - s.a, NL = (y) => (s.P * (B - s.L / 2) - s.W * y) / B; // sol desteğin tepkisi (sağ desteğe göre tork)
-    let lo = 0, hi = s.a; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (NL(m) > 0) lo = m; else hi = m; } return lo;
+    const k = s.kurgu || 1;
+    if (k === 3) return s.P + s.W; // eşikte sol destek 0 → sağ destek tüm yükü taşır
+    if (k === 4) { let lo = 0, hi = 1e5; const NLw = (W) => (s.P * (B - s.L / 2) - W * s.a) / B; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (NLw(m) > 0) lo = m; else hi = m; } return lo; }
+    if (k === 5) return (s.P * (B - s.L / 2)) / B; // yük sağ desteğin üzerinde: sağ desteğe göre tork
+    let lo = 0, hi = s.a; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (NL(m) > 0) lo = m; else hi = m; }
+    if (k === 2) return (s.W * lo) / (s.L / 2 - s.a);
+    return lo;
   },
   "fiz12-tork-acili-kuvvet": (s) => s.F * s.d * SIN[s.ang],
   "fiz12-tork-siralama": { order: (s) => { const t = (F, d, sn) => F * (d / 100) * Math.sin(((sn === 1 ? 90 : 30) * Math.PI) / 180); return { K: t(s.FK, s.dK, s.sK), L: t(s.FL, s.dL, s.sL), M: t(s.FM, s.dM, s.sM) }; } },
