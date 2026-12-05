@@ -841,7 +841,15 @@ const SOLVERS = {
   "fiz12-spektrum-cizgi-sayisi": (s) => { let c = 0; for (let i = 1; i <= s.n; i++) for (let j = i + 1; j <= s.n; j++) c++; return c; },
   "fiz12-elektron-carpma-uyarma": (s) => { let n = 1; while (13.6 * (1 - 1 / (n + 1) ** 2) <= s.E) n++; return n; },
   "fiz12-bozunma-notron": (s) => { let A = s.A, Z = s.Z; for (let i = 0; i < s.x; i++) { A -= 4; Z -= 2; } for (let i = 0; i < s.y; i++) Z += 1; return A - Z; },
-  "fiz12-momentum-geri-tepme": (s) => { const p = (s.m / 1000) * s.v; return p / s.M; },
+  "fiz12-momentum-geri-tepme": (s) => {
+    // 0 = m·v − M·V: k1 geri tepme sürati, k2 mermi sürati, k3 tüfek kütlesi, k4 enerji oranı %, k5 tüfek + araba
+    const k = s.kurgu || 1, p = (s.m / 1000) * s.v;
+    if (k === 2) return (s.M * s.V) / (s.m / 1000);
+    if (k === 3) return p / s.V;
+    if (k === 4) { const Vt = p / s.M; return (100 * (0.5 * s.M * Vt * Vt)) / (0.5 * (s.m / 1000) * s.v * s.v); }
+    if (k === 5) return p / (s.M + s.Mc);
+    return p / s.M;
+  },
   "fiz12-momentum-esnek": (s) => { const vcm = (s.m1 * s.v) / (s.m1 + s.m2); return vcm + (vcm - 0); },
   // --- ısı ve sıcaklık, hesaplamalı (fizik-isi-abc.js) ---
   "fiz9-isi-buz-su-denge": (s) => {
@@ -889,7 +897,15 @@ const SOLVERS = {
     for (let i = 0; i < n; i++) { const tm = (i + 0.5) * dt; I += (tm < s.t / 2 ? (s.Fm * tm) / (s.t / 2) : (s.Fm * (s.t - tm)) / (s.t / 2)) * dt; }
     return I / s.m;
   },
-  "fiz12-momentum-kinetik-siralama": { order: (s) => { const p = 12; return { K: (p * p) / (2 * s.mK), L: (p * p) / (2 * s.mL), M: (p * p) / (2 * s.mM) }; } },
+  "fiz12-momentum-kinetik-siralama": { order: (s) => {
+    // k1 eşit p → E; k2 eşit v → p = m·v; k3 eşit E → p = √(2mE); k4 eşit p, aynı μ → t = p/(μ m g); k5 eşit E → v = √(2E/m)
+    const k = s.kurgu || 1, p = 12, E = 50, mu = 0.4, g = 10, ms = { K: s.mK, L: s.mL, M: s.mM }, f = (fn) => ({ K: fn(ms.K), L: fn(ms.L), M: fn(ms.M) });
+    if (k === 2) return f((m) => m * 3);
+    if (k === 3) return f((m) => Math.sqrt(2 * m * E));
+    if (k === 4) return f((m) => p / (mu * m * g));
+    if (k === 5) return f((m) => Math.sqrt((2 * E) / m));
+    return f((m) => (p * p) / (2 * m));
+  } },
   // --- ek şablonlar 2: basit harmonik hareket, elektrostatik, fizik bilimi, vektörler ---
   "fiz12-bhh-max-ivme": (s) => {
     // x(t) = A·cos(ωt): ivme = ikinci türev (sayısal); kurgu 2: ω = 2π·f (A mm), kurgu 4: A = d/2 (cm), kurgu 5: F = m·a (A cm)

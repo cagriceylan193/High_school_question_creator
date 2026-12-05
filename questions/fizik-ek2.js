@@ -408,36 +408,69 @@
       "A bullet of mass {m} g is fired horizontally at {v} m/s from a rifle of mass {M} kg that is initially at rest. What is the recoil speed of the rifle in m/s? (Ignore external forces.)",
       "Aus einem ruhenden Gewehr der Masse {M} kg wird ein Geschoss der Masse {m} g waagerecht mit {v} m/s abgefeuert. Mit welcher Geschwindigkeit in m/s stößt das Gewehr zurück? (Äußere Kräfte werden vernachlässigt.)",
     ),
-    // Kurgular: aynı model (0 = m·v − M·V, geri tepme); farklı tüfek/silah türü ve ortam.
+    // Kurgular: aynı ilke (toplam momentum sıfır); farklı bilinen/istenen (ters soru, enerji oranı, tüfek + kızak).
     scenarios: [
-      {}, // 1: tüfek ve mermi (ana şablon)
-      { // 2: atıcılık
+      {}, // 1: tüfek ve mermi, geri tepme sürati (ana şablon)
+      { // 2: atıcılık — geri tepme hızından merminin sürati
+        vars: { M: { values: [2, 3, 4, 5] }, m: { values: [10, 20, 25, 40] }, V: { values: [0.5, 1, 1.5, 2, 2.4, 3] }, v: "V * M * 1000 / m" },
+        where: ["abs(v - round(v)) < 0.000001", "v >= 100", "v <= 1000"],
+        answer: "v", decimals: 0, unit: "m/s",
+        distractors: ["V * M / m", "V * M * m / 1000", "V * M * 1000 / (2 * m)", "V * m / (M * 1000)"],
         text: T(
-          "Bir atıcılık yarışmasında durgun hâldeki {M} kg kütleli bir spor tüfeğinden {m} g kütleli bir mermi {v} m/s süratle yatay olarak ateşleniyor. Tüfeğin geri tepme sürati kaç m/s'dir? (Dış kuvvetler önemsenmiyor.)",
-          "In a shooting competition, a bullet of mass {m} g is fired horizontally at {v} m/s from a sports rifle of mass {M} kg at rest. What is the recoil speed of the rifle, in m/s? (Ignore external forces.)",
-          "Bei einem Schießwettbewerb wird aus einem ruhenden Sportgewehr der Masse {M} kg eine Kugel der Masse {m} g mit {v} m/s waagerecht abgefeuert. Wie groß ist die Rückstoßgeschwindigkeit des Gewehrs in m/s? (Äußere Kräfte vernachlässigen.)",
+          "Bir atıcılık yarışmasında durgun hâldeki {M} kg kütleli spor tüfeği, {m} g kütleli bir mermiyi yatay olarak ateşlediğinde omuz yönünde {V:2} m/s süratle geri tepiyor. Merminin namludan çıkış sürati kaç m/s'dir? (Dış kuvvetler önemsenmiyor.)",
+          "At a shooting contest a stationary sport rifle of mass {M} kg fires a {m} g bullet horizontally and recoils at {V:2} m/s towards the shoulder. What is the muzzle speed of the bullet, in m/s? (Ignore external forces.)",
+          "Bei einem Schießwettbewerb feuert ein ruhendes Sportgewehr der Masse {M} kg ein Geschoss von {m} g waagerecht ab und stößt mit {V:2} m/s zur Schulter zurück. Mit welcher Geschwindigkeit in m/s verlässt das Geschoss den Lauf? (Äußere Kräfte werden vernachlässigt.)",
         ),
+        steps: {
+          tr: ["Ateşlemeden önce toplam momentum sıfırdır; momentumun korunumu: 0 = m·v − M·V.", "m = {m} g = {=m/1000} kg → v = M·V / m = {M} · {V:2} / {=m/1000} = {v} m/s."],
+          en: ["Before firing the total momentum is zero; conservation of momentum: 0 = m·v − M·V.", "m = {m} g = {=m/1000} kg → v = M·V / m = {M} · {V:2} / {=m/1000} = {v} m/s."],
+          de: ["Vor dem Schuss ist der Gesamtimpuls null; Impulserhaltung: 0 = m·v − M·V.", "m = {m} g = {=m/1000} kg → v = M·V / m = {M} · {V:2} / {=m/1000} = {v} m/s."],
+        },
       },
-      { // 3: hava tüfeği
+      { // 3: hava tüfeği — tüfeğin kütlesi (ters soru)
+        answer: "M", decimals: 1, unit: "kg",
+        distractors: ["M * 2", "M / 2", "m * v / 1000", "m * v / (1000 * V * M)"],
         text: T(
-          "Askıda durgun hâlde tutulan {M} kg kütleli bir hava tüfeğinden {m} g kütleli bir saçma {v} m/s süratle yatay olarak çıkıyor. Tüfeğin geri tepme sürati kaç m/s'dir? (Dış kuvvetler önemsenmiyor.)",
-          "A pellet of mass {m} g leaves an air rifle of mass {M} kg, held at rest on a hanger, horizontally at {v} m/s. What is the recoil speed of the rifle, in m/s? (Ignore external forces.)",
-          "Aus einem in Ruhe aufgehängten Luftgewehr der Masse {M} kg tritt ein Diabolo der Masse {m} g mit {v} m/s waagerecht aus. Wie groß ist die Rückstoßgeschwindigkeit des Gewehrs in m/s? (Äußere Kräfte vernachlässigen.)",
+          "Askıda durgun hâlde tutulan bir hava tüfeğinden {m} g kütleli bir saçma yatay olarak {v} m/s süratle çıkıyor ve tüfek ters yönde {V:2} m/s süratle geri hareket ediyor. Tüfeğin kütlesi kaç kg'dır? (Dış kuvvetler önemsenmiyor.)",
+          "A {m} g pellet leaves an air rifle, initially held at rest on a sling, horizontally at {v} m/s and the rifle moves back at {V:2} m/s in the opposite direction. What is the mass of the rifle, in kg? (Ignore external forces.)",
+          "Aus einem zunächst in Ruhe an einem Riemen hängenden Luftgewehr tritt ein Diabolo von {m} g waagerecht mit {v} m/s aus, und das Gewehr bewegt sich mit {V:2} m/s in Gegenrichtung zurück. Wie groß ist die Masse des Gewehrs in kg? (Äußere Kräfte werden vernachlässigt.)",
         ),
+        steps: {
+          tr: ["Toplam momentum sıfır: 0 = m·v − M·V → M = m·v / V.", "M = {=m/1000} · {v} / {V:2} = {M} kg."],
+          en: ["Total momentum is zero: 0 = m·v − M·V → M = m·v / V.", "M = {=m/1000} · {v} / {V:2} = {M} kg."],
+          de: ["Gesamtimpuls null: 0 = m·v − M·V → M = m·v / V.", "M = {=m/1000} · {v} / {V:2} = {M} kg."],
+        },
       },
-      { // 4: av tüfeği
+      { // 4: av tüfeği — tüfeğin ve merminin kinetik enerji oranı
+        vars: { M: { values: [2, 3, 4, 5] }, m: { values: [10, 20, 25, 40] }, v: { values: [300, 400, 500, 600, 800] }, r: "100 * m / (1000 * M)" },
+        where: ["abs(100 * r - round(100 * r)) < 0.000001"],
+        answer: "r", decimals: 2, unit: "%",
+        distractors: ["100 * M * 1000 / m", "100 * m / M", "m / (1000 * M)", "100 * m * v / (1000 * M)"],
         text: T(
-          "Sürtünmesiz bir düzenekte durgun hâlde bulunan {M} kg kütleli bir av tüfeğinden {m} g kütleli bir mermi {v} m/s süratle yatay olarak ateşleniyor. Tüfeğin geri tepme sürati kaç m/s'dir? (Dış kuvvetler önemsenmiyor.)",
-          "A bullet of mass {m} g is fired horizontally at {v} m/s from a hunting rifle of mass {M} kg at rest on a frictionless mount. What is the recoil speed of the rifle, in m/s? (Ignore external forces.)",
-          "Aus einem Jagdgewehr der Masse {M} kg, das ruhend auf einer reibungsfreien Halterung liegt, wird eine Kugel der Masse {m} g mit {v} m/s waagerecht abgefeuert. Wie groß ist die Rückstoßgeschwindigkeit des Gewehrs in m/s? (Äußere Kräfte vernachlässigen.)",
+          "Sürtünmesiz bir düzenekte durgun hâlde bulunan {M} kg kütleli bir av tüfeğinden {m} g kütleli bir mermi {v} m/s süratle yatay olarak ateşleniyor. Tüfeğin geri tepme hareketinde kazandığı kinetik enerji, merminin kinetik enerjisinin yüzde kaçıdır?",
+          "A hunting rifle of mass {M} kg rests on a frictionless mounting and fires a {m} g bullet horizontally at {v} m/s. The kinetic energy the rifle gains in recoil is what percentage of the bullet's kinetic energy?",
+          "Ein Jagdgewehr der Masse {M} kg liegt reibungsfrei gelagert und feuert ein Geschoss von {m} g waagerecht mit {v} m/s ab. Wie viel Prozent der kinetischen Energie des Geschosses erhält das Gewehr beim Rückstoß?",
         ),
+        steps: {
+          tr: ["Momentum korunur: M·V = m·v. Kinetik enerji K = p² / (2·kütle) olduğundan iki cismin momentumu eşitken K<sub>tüfek</sub> / K<sub>mermi</sub> = m / M.", "Oran = {=m/1000} / {M} = {=m/(1000*M):4} → %{r:2}. (Hafif mermi hızlıdır, enerjinin neredeyse tamamı onda kalır.)"],
+          en: ["Momentum is conserved: M·V = m·v. Since K = p² / (2·mass) and the momenta are equal, K<sub>rifle</sub> / K<sub>bullet</sub> = m / M.", "Ratio = {=m/1000} / {M} = {=m/(1000*M):4} → {r:2} %. (The light bullet is fast and keeps almost all the energy.)"],
+          de: ["Der Impuls bleibt erhalten: M·V = m·v. Wegen K = p² / (2·Masse) und gleicher Beträge gilt K<sub>Gewehr</sub> / K<sub>Geschoss</sub> = m / M.", "Verhältnis = {=m/1000} / {M} = {=m/(1000*M):4} → {r:2} %. (Das leichte Geschoss ist schnell und behält fast die gesamte Energie.)"],
+        },
       },
-      { // 5: eğitim tüfeği, test düzeneği
+      { // 5: deney tüfeği arabada — tüfek + kızak birlikte geri tepiyor
+        vars: { M: { values: [2, 3, 4, 5] }, Mc: { values: [4, 6, 8, 10, 15] }, m: { values: [10, 20, 25, 40] }, v: { values: [300, 400, 500, 600, 800] }, V: "m / 1000 * v / (M + Mc)" },
+        answer: "V", decimals: 2, unit: "m/s",
+        distractors: ["m / 1000 * v / M", "m / 1000 * v / Mc", "m / 1000 * v * (M + Mc)", "m / 1000 * v / (M + Mc) / 2"],
         text: T(
-          "Bir balistik test laboratuvarında hava yastıklı rayda durgun hâldeki {M} kg kütleli bir deney tüfeğinden {m} g kütleli bir mermi {v} m/s süratle yatay olarak ateşleniyor. Tüfeğin geri tepme sürati kaç m/s'dir? (Dış kuvvetler önemsenmiyor.)",
-          "In a ballistics test lab, a bullet of mass {m} g is fired horizontally at {v} m/s from a test rifle of mass {M} kg at rest on an air track. What is the recoil speed of the rifle, in m/s? (Ignore external forces.)",
-          "In einem ballistischen Testlabor wird aus einem ruhenden Versuchsgewehr der Masse {M} kg auf einer Luftkissenbahn eine Kugel der Masse {m} g mit {v} m/s waagerecht abgefeuert. Wie groß ist die Rückstoßgeschwindigkeit des Gewehrs in m/s? (Äußere Kräfte vernachlässigen.)",
+          "Hava yastıklı bir rayda durgun hâldeki {Mc} kg kütleli bir kızak üzerine {M} kg kütleli bir deney tüfeği sabitlenmiştir. Tüfekten {m} g kütleli bir mermi yatay olarak {v} m/s süratle ateşlendiğinde tüfek ve kızak birlikte geri hareket eder. Geri hareketin sürati kaç m/s'dir? (Sürtünme yok.)",
+          "A test rifle of mass {M} kg is fixed on a sled of mass {Mc} kg that is at rest on an air track. A {m} g bullet is fired horizontally at {v} m/s and the rifle and sled move back together. What is their speed, in m/s? (No friction.)",
+          "Ein Versuchsgewehr der Masse {M} kg ist auf einem ruhenden Schlitten der Masse {Mc} kg auf einer Luftkissenbahn befestigt. Ein Geschoss von {m} g wird waagerecht mit {v} m/s abgefeuert, und Gewehr und Schlitten bewegen sich gemeinsam zurück. Wie groß ist ihre Geschwindigkeit in m/s? (Keine Reibung.)",
         ),
+        steps: {
+          tr: ["Tüfek ve kızak tek cisim gibi geri gider; toplam kütle M + M<sub>c</sub> = {=M+Mc} kg.", "0 = m·v − (M + M<sub>c</sub>)·V → V = {=m/1000} · {v} / {=M+Mc} = {V:2} m/s."],
+          en: ["Rifle and sled recoil as one body of total mass M + M<sub>c</sub> = {=M+Mc} kg.", "0 = m·v − (M + M<sub>c</sub>)·V → V = {=m/1000} · {v} / {=M+Mc} = {V:2} m/s."],
+          de: ["Gewehr und Schlitten stoßen als ein Körper der Gesamtmasse M + M<sub>c</sub> = {=M+Mc} kg zurück.", "0 = m·v − (M + M<sub>c</sub>)·V → V = {=m/1000} · {v} / {=M+Mc} = {V:2} m/s."],
+        },
       },
     ],
   });
@@ -591,36 +624,68 @@
       "Objects K, L and M have momenta of equal magnitude. Their masses are {mK} kg, {mL} kg and {mM} kg. How are their kinetic energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> related?",
       "Die Körper K, L und M haben Impulse vom gleichen Betrag. Ihre Massen sind {mK} kg, {mL} kg und {mM} kg. Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>?",
     ),
-    // Kurgular: aynı model (p eşitken E = p²/2m ∝ 1/m); farklı nesneler.
+    // Kurgular: aynı model (E = p²/2m); farklı eşit tutulan büyüklük ve sıralanan büyüklük (momentum, süre, sürat).
     scenarios: [
-      {}, // 1: K, L, M cisimleri (ana şablon)
-      { // 2: buzda kızaklar
+      {}, // 1: eşit momentumda kinetik enerji (ana şablon)
+      { // 2: buzda kızaklar — eşit hızda momentum sıralaması
+        items: { K: "mK", L: "mL", M: "mM" },
+        lures: [{ K: "1 / mK", L: "1 / mL", M: "1 / mM" }],
+        symbol: "p",
         text: T(
-          "Buzda kayan K, L ve M kızaklarının momentumlarının büyüklükleri birbirine eşittir. Kızakların kütleleri sırasıyla {mK} kg, {mL} kg ve {mM} kg olduğuna göre kinetik enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
-          "Sleds K, L and M sliding on ice have momenta of equal magnitude. Their masses are {mK} kg, {mL} kg and {mM} kg. How are their kinetic energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> related?",
-          "Die auf Eis gleitenden Schlitten K, L und M haben Impulse vom gleichen Betrag. Ihre Massen sind {mK} kg, {mL} kg und {mM} kg. Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>?",
+          "Buz pistinde K, L ve M kızakları aynı büyüklükte süratle kayıyor. Kızakların kütleleri sırasıyla {mK} kg, {mL} kg ve {mM} kg'dır. Momentumlarının büyüklükleri p<sub>K</sub>, p<sub>L</sub> ve p<sub>M</sub> arasındaki ilişki nedir?",
+          "On an ice rink sleds K, L and M slide at the same speed. Their masses are {mK} kg, {mL} kg and {mM} kg. How are the magnitudes of their momenta p<sub>K</sub>, p<sub>L</sub> and p<sub>M</sub> related?",
+          "Auf einer Eisfläche gleiten die Schlitten K, L und M mit gleichem Betrag der Geschwindigkeit. Ihre Massen betragen {mK} kg, {mL} kg und {mM} kg. Wie verhalten sich die Beträge ihrer Impulse p<sub>K</sub>, p<sub>L</sub> und p<sub>M</sub>?",
         ),
+        steps: {
+          tr: ["Momentum p = m·v. Süratler eşit olduğundan momentum kütleyle doğru orantılıdır.", "Kütleler {mK} kg, {mL} kg, {mM} kg; momentum sıralaması kütle sıralamasıyla aynıdır (eşit kütleler eşit momentum)."],
+          en: ["Momentum p = m·v. With equal speeds the momentum is proportional to the mass.", "Masses {mK} kg, {mL} kg, {mM} kg; the momentum order is the same as the mass order (equal masses, equal momenta)."],
+          de: ["Impuls p = m·v. Bei gleichem Betrag der Geschwindigkeit ist der Impuls proportional zur Masse.", "Massen {mK} kg, {mL} kg, {mM} kg; die Impulsreihenfolge entspricht der Massenreihenfolge (gleiche Massen, gleiche Impulse)."],
+        },
       },
-      { // 3: hava rayı arabaları
+      { // 3: hava rayı — eşit kinetik enerjide momentum sıralaması
+        items: { K: "sqrt(mK)", L: "sqrt(mL)", M: "sqrt(mM)" },
+        lures: [{ K: "1 / mK", L: "1 / mL", M: "1 / mM" }],
+        symbol: "p",
         text: T(
-          "Hava rayında hareket eden K, L ve M arabalarının momentumlarının büyüklükleri birbirine eşittir. Arabaların kütleleri sırasıyla {mK} kg, {mL} kg ve {mM} kg olduğuna göre kinetik enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
-          "Carts K, L and M moving on an air track have momenta of equal magnitude. Their masses are {mK} kg, {mL} kg and {mM} kg. How are their kinetic energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> related?",
-          "Die sich auf einer Luftkissenbahn bewegenden Wagen K, L und M haben Impulse vom gleichen Betrag. Ihre Massen sind {mK} kg, {mL} kg und {mM} kg. Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>?",
+          "Hava rayında K, L ve M kızakları, kinetik enerjileri eşit olacak biçimde hareket ettiriliyor. Kütleleri {mK} kg, {mL} kg ve {mM} kg olan bu kızakların momentumlarının büyüklükleri p<sub>K</sub>, p<sub>L</sub> ve p<sub>M</sub> için hangi ilişki doğrudur?",
+          "Sleds K, L and M on an air track are set moving with equal kinetic energies. Their masses are {mK} kg, {mL} kg and {mM} kg. Which relation holds for the magnitudes of their momenta p<sub>K</sub>, p<sub>L</sub> and p<sub>M</sub>?",
+          "Die Gleiter K, L und M auf einer Luftkissenbahn werden mit gleicher kinetischer Energie in Bewegung gesetzt. Ihre Massen sind {mK} kg, {mL} kg und {mM} kg. Welche Beziehung gilt für die Beträge ihrer Impulse p<sub>K</sub>, p<sub>L</sub> und p<sub>M</sub>?",
         ),
+        steps: {
+          tr: ["E = p² / (2m) olduğundan eşit E için p = √(2mE), yani momentum kütlenin karekökü ile orantılıdır.", "Kütleler {mK} kg, {mL} kg, {mM} kg; büyük kütleli cismin momentumu büyüktür (eşit kütleler eşit momentum)."],
+          en: ["Since E = p² / (2m), equal E gives p = √(2mE): the momentum is proportional to the square root of the mass.", "Masses {mK} kg, {mL} kg, {mM} kg; the heavier object has the larger momentum (equal masses, equal momenta)."],
+          de: ["Wegen E = p² / (2m) folgt bei gleichem E p = √(2mE): der Impuls ist proportional zur Wurzel aus der Masse.", "Massen {mK} kg, {mL} kg, {mM} kg; der schwerere Körper hat den größeren Impuls (gleiche Massen, gleiche Impulse)."],
+        },
       },
-      { // 4: bilardo topları
+      { // 4: top — eşit momentumda durma süresi (aynı sürtünme katsayısı)
+        items: { K: "1 / mK", L: "1 / mL", M: "1 / mM" },
+        lures: [{ K: "mK", L: "mL", M: "mM" }],
+        symbol: "t",
         text: T(
-          "Bir masada yuvarlanan K, L ve M toplarının momentumlarının büyüklükleri birbirine eşittir. Topların kütleleri sırasıyla {mK} kg, {mL} kg ve {mM} kg olduğuna göre kinetik enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
-          "Balls K, L and M rolling on a table have momenta of equal magnitude. Their masses are {mK} kg, {mL} kg and {mM} kg. How are their kinetic energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> related?",
-          "Die auf einem Tisch rollenden Kugeln K, L und M haben Impulse vom gleichen Betrag. Ihre Massen sind {mK} kg, {mL} kg und {mM} kg. Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>?",
+          "Aynı pürüzlü masada K, L ve M bilyeleri eşit büyüklükte momentumla yuvarlanmaya başlıyor ve sürtünme katsayısı hepsi için aynı. Bilyelerin kütleleri {mK} kg, {mL} kg ve {mM} kg olduğuna göre durana kadar geçen süreler t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> arasındaki ilişki nedir?",
+          "Marbles K, L and M start rolling on the same rough table with momenta of equal magnitude, and the coefficient of friction is the same for all. Their masses are {mK} kg, {mL} kg and {mM} kg. How are the times t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> until they stop related?",
+          "Die Kugeln K, L und M beginnen auf demselben rauen Tisch mit Impulsen gleichen Betrags zu rollen; der Reibungskoeffizient ist für alle gleich. Ihre Massen sind {mK} kg, {mL} kg und {mM} kg. Wie verhalten sich die Zeiten t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub> bis zum Stillstand?",
         ),
+        steps: {
+          tr: ["Sürtünme kuvveti f = μ·m·g kütleyle orantılıdır; impuls–momentum: f·t = p.", "t = p / (μ·m·g): momentum ve μ aynı olduğundan t ∝ 1/m. Kütleler {mK} kg, {mL} kg, {mM} kg; kütlesi küçük olan daha uzun sürede durur."],
+          en: ["The friction force f = μ·m·g is proportional to the mass; impulse–momentum: f·t = p.", "t = p / (μ·m·g): with p and μ the same, t ∝ 1/m. Masses {mK} kg, {mL} kg, {mM} kg; the lighter one takes longer to stop."],
+          de: ["Die Reibungskraft f = μ·m·g ist proportional zur Masse; Impuls–Impulsänderung: f·t = p.", "t = p / (μ·m·g): bei gleichem p und μ gilt t ∝ 1/m. Massen {mK} kg, {mL} kg, {mM} kg; die leichtere Kugel braucht länger bis zum Stillstand."],
+        },
       },
-      { // 5: kara taşıtları
+      { // 5: araçlar — eşit kinetik enerjide süratler
+        items: { K: "1 / sqrt(mK)", L: "1 / sqrt(mL)", M: "1 / sqrt(mM)" },
+        lures: [{ K: "mK", L: "mL", M: "mM" }],
+        symbol: "v",
         text: T(
-          "Düz bir yolda giden K, L ve M araçlarının momentumlarının büyüklükleri birbirine eşittir. Araçların kütleleri sırasıyla {mK} kg, {mL} kg ve {mM} kg olduğuna göre kinetik enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
-          "Vehicles K, L and M travelling on a straight road have momenta of equal magnitude. Their masses are {mK} kg, {mL} kg and {mM} kg. How are their kinetic energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> related?",
-          "Die auf einer geraden Straße fahrenden Fahrzeuge K, L und M haben Impulse vom gleichen Betrag. Ihre Massen sind {mK} kg, {mL} kg und {mM} kg. Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>?",
+          "Düz bir yolda K, L ve M araçlarının kinetik enerjileri birbirine eşittir. Araçların kütleleri sırasıyla {mK} ton, {mL} ton ve {mM} ton olduğuna göre süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir?",
+          "Vehicles K, L and M on a straight road have equal kinetic energies. Their masses are {mK} t, {mL} t and {mM} t. How are their speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> related?",
+          "Die Fahrzeuge K, L und M auf einer geraden Straße haben gleiche kinetische Energie. Ihre Massen betragen {mK} t, {mL} t und {mM} t. Wie verhalten sich ihre Geschwindigkeiten v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub>?",
         ),
+        steps: {
+          tr: ["E = ½·m·v² eşit olduğundan v = √(2E / m): sürat kütlenin karekökü ile ters orantılıdır.", "Kütleler {mK} t, {mL} t, {mM} t; en hafif araç en hızlıdır (eşit kütleler eşit sürat)."],
+          en: ["With E = ½·m·v² equal, v = √(2E / m): the speed is inversely proportional to the square root of the mass.", "Masses {mK} t, {mL} t, {mM} t; the lightest vehicle is the fastest (equal masses, equal speeds)."],
+          de: ["Bei gleichem E = ½·m·v² gilt v = √(2E / m): die Geschwindigkeit ist umgekehrt proportional zur Wurzel aus der Masse.", "Massen {mK} t, {mL} t, {mM} t; das leichteste Fahrzeug ist am schnellsten (gleiche Massen, gleiche Geschwindigkeiten)."],
+        },
       },
     ],
   });
