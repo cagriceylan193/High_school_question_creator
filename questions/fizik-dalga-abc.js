@@ -414,15 +414,15 @@
       s.add(f.ground(30, 120, 20), g + rope(0, 64, 150, 0) + `</g>`);
       s.add(f.box(52, 178, 16, 18, ""), f.text(86, 187, "F = " + f.$("F") + " N", { cls: "mut", a: "start", halo: true }), f.text(40, 88, "K", { cls: "b", halo: true }), f.text(40, 154, "L", { cls: "b", halo: true }), f.text(86, 88, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", a: "start", halo: true }), f.text(86, 14, f.t({ tr: "tavan", en: "ceiling", de: "Decke" }), { cls: "mut", a: "start" }));
     } else if (lay === "gitar") {
-      const y = 62, xa = 50, xj = 150, xb = 270;
-      s.add(f.rect(xa - 30, y - 26, 30, 52, "obj"), f.text(xa - 15, y, f.t({ tr: "eşik", en: "nut", de: "Sattel" }), { size: 10 }), f.rect(xb, y - 26, 38, 52, "obj"), f.text(xb + 19, y, f.t({ tr: "burgu", en: "peg", de: "Wirbel" }), { size: 10 }), rope(xa, xj, xb, y));
+      const y = 62, xa = 56, xj = 150, xb = 262;
+      s.add(f.rect(xa - 46, y - 26, 46, 52, "obj"), f.text(xa - 23, y, f.t({ tr: "eşik", en: "nut", de: "Sattel" }), { size: 10 }), f.rect(xb, y - 26, 52, 52, "obj"), f.text(xb + 26, y, f.t({ tr: "burgu", en: "peg", de: "Wirbel" }), { size: 10 }), rope(xa, xj, xb, y));
       KL(xa, xj, xb, y + 38);
       s.add(f.text(xj, y + 18, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", halo: true }), f.text(170, 128, f.t({ tr: "tel: F = ", en: "string: F = ", de: "Saite: F = " }) + f.$("F") + " N", { cls: "mut", halo: true }));
     } else {
-      const y = 62, xa = 40, xj = 150, xb = 250;
-      s.add(f.rect(xa - 14, y - 26, 14, 52, "obj"), f.ground(xa - 14, xa, y + 26), rope(xa, xj, xb, y), f.line(xb, y, xb + 14, y, "ln thick"), f.box(xb + 14, y - 14, 56, 28, "F = " + f.$("F") + " N"));
+      const y = 62, xa = 30, xj = 125, xb = 218;
+      s.add(f.rect(xa - 14, y - 26, 14, 52, "obj"), f.ground(xa - 14, xa, y + 26), rope(xa, xj, xb, y), f.line(xb, y, xb + 14, y, "ln thick"), f.box(xb + 14, y - 14, 90, 28, "F = " + f.$("F") + " N"));
       KL(xa, xj, xb, y + 38);
-      s.add(f.text(xj, y + 18, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", halo: true }), f.text(xb + 42, y - 24, f.t({ tr: "dinamometre", en: "spring scale", de: "Federwaage" }), { cls: "mut", halo: true }));
+      s.add(f.text(xj, y + 18, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", halo: true }), f.text(xb + 59, y - 26, f.t({ tr: "dinamometre", en: "spring scale", de: "Federwaage" }), { cls: "mut", halo: true }));
     }
     return s;
   };
@@ -477,30 +477,30 @@
       { // 2: telefon hattı / kablo
         figure: ekFig("makara"),
         text: T(
-          "Bir deney düzeneğinde ince K ipi ile kalın L ipinin birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İki ip uç uca bağlanmış ve büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. {if:yon|K|L} ipinde oluşturulan, genişliği {wI} cm olan tepe biçimli bir atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
-          "In an experiment, the thin wire K and the thick wire L have masses per unit length of {muK} g/m and {muL} g/m. The two wires are joined end to end and stretched with the same force of magnitude F = {F} N. A crest-shaped pulse {wI} cm wide, created on wire {if:yon|K|L}, travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other wire.",
-          "In einem Versuch haben der dünne Draht K und der dicke Draht L die Massen pro Länge {muK} g/m und {muL} g/m. Beide Drähte sind verbunden und mit derselben Kraft vom Betrag F = {F} N gespannt. Ein auf dem Draht {if:yon|K|L} erzeugter bergförmiger Puls der Breite {wI} cm läuft wie abgebildet auf die Verbindungsstelle zu. Dort wird ein Teil reflektiert, ein Teil läuft in den anderen Draht weiter."),
+          "Duvara tutturulmuş ince K ipi, kalın L ipine eklenmiştir; L'nin öbür ucu bir makaradan geçirilip asılı bir cisimle gerilmiştir. Her iki ipteki gerilme kuvvetinin büyüklüğü F = {F} N'dir. K ipinin birim uzunluk kütlesi {muK} g/m, L ipininki {muL} g/m'dir. Genişliği {wI} cm olan tepe biçimli bir atma, {if:yon|K|L} ipinden ek noktasına doğru gidiyor; ek noktasında atmanın bir bölümü geri döner, kalanı öbür ipe geçer. Buna göre,",
+          "A thin wire K is fixed to a wall and joined to a thick wire L; the far end of L runs over a pulley and is kept taut by a hanging object. The tension has the same magnitude F = {F} N in both wires. Wire K has {muK} g/m and wire L has {muL} g/m. A crest-shaped pulse {wI} cm wide runs along wire {if:yon|K|L} towards the joint; at the joint one part of the pulse comes back and the rest enters the other wire.",
+          "Ein dünner Draht K ist an einer Wand befestigt und mit einem dicken Draht L verbunden; das freie Ende von L läuft über eine Rolle und wird von einem hängenden Körper gespannt. In beiden Drähten hat die Zugkraft den Betrag F = {F} N. Draht K hat {muK} g/m, Draht L {muL} g/m. Ein bergförmiger Puls der Breite {wI} cm läuft auf dem Draht {if:yon|K|L} zur Verbindungsstelle; dort kehrt ein Teil um, der Rest geht in den anderen Draht über."),
       },
       { // 3: halat gösterisi
         figure: ekFig("dikey"),
         text: T(
-          "Bir bilim şenliğinde ince K ipi ile kalın L ipi uç uca bağlanmış; birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İpler büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. {if:yon|K|L} ipinde bir görevli tarafından oluşturulan, genişliği {wI} cm olan tepe biçimli bir atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
-          "At a science fair, a thin rope K and a thick rope L are tied end to end, with masses per unit length of {muK} g/m and {muL} g/m. The ropes are stretched with the same force of magnitude F = {F} N. A crest-shaped pulse {wI} cm wide, made by an attendant on rope {if:yon|K|L}, travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other rope.",
-          "Auf einem Wissenschaftsfest sind ein dünnes Seil K und ein dickes Seil L verbunden; ihre Massen pro Länge betragen {muK} g/m und {muL} g/m. Beide Seile sind mit derselben Kraft vom Betrag F = {F} N gespannt. Ein von einem Betreuer auf dem Seil {if:yon|K|L} erzeugter bergförmiger Puls der Breite {wI} cm läuft wie abgebildet auf die Verbindungsstelle zu. Dort wird ein Teil reflektiert, ein Teil läuft in das andere Seil weiter."),
+          "Bir bilim şenliğinde tavandan düşey olarak sarkan sistemin üst kısmı ince K ipi, alt kısmı kalın L ipidir. Alt uca asılan yük iplerde F = {F} N'luk gerilme oluşturur (ipin kendi ağırlıkları önemsenmiyor). Birim uzunluk kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. Bir görevlinin {if:yon|K|L} ipinde oluşturduğu, {wI} cm genişliğindeki tepe biçimli atma ek noktasına ilerliyor ve orada kısmen yansıyıp kısmen öbür ipe geçiyor. Buna göre,",
+          "At a science fair a vertical system hangs from the ceiling: a thin rope K on top and a thick rope L below it. A load on the lower end sets up a tension of F = {F} N in both ropes (their own weights are ignored). Their masses per unit length are {muK} g/m and {muL} g/m. A crest-shaped pulse {wI} cm wide, started by an attendant on rope {if:yon|K|L}, moves to the joint, where it is partly reflected and partly transmitted into the other rope.",
+          "Auf einem Wissenschaftsfest hängt ein senkrechtes System von der Decke: oben ein dünnes Seil K, darunter ein dickes Seil L. Eine Last am unteren Ende erzeugt in beiden Seilen die Zugkraft F = {F} N (Eigengewichte werden vernachlässigt). Die Massen pro Länge betragen {muK} g/m und {muL} g/m. Ein bergförmiger Puls der Breite {wI} cm, den ein Betreuer auf dem Seil {if:yon|K|L} erzeugt, läuft zur Verbindungsstelle und wird dort teils reflektiert, teils in das andere Seil durchgelassen."),
       },
       { // 4: gitar teli / müzik
         figure: ekFig("gitar"),
         text: T(
-          "Bir müzik aletinin ince K ipi ile kalın L ipi uç uca eklenmiş; birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İpler büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. {if:yon|K|L} ipinde parmakla oluşturulan, genişliği {wI} cm olan tepe biçimli bir atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
-          "A thin string K and a thick string L of a musical instrument are joined end to end, with masses per unit length of {muK} g/m and {muL} g/m. The strings are stretched with the same force of magnitude F = {F} N. A crest-shaped pulse {wI} cm wide, made by a finger on string {if:yon|K|L}, travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other string.",
-          "Eine dünne Saite K und eine dicke Saite L eines Musikinstruments sind verbunden; ihre Massen pro Länge betragen {muK} g/m und {muL} g/m. Beide Saiten sind mit derselben Kraft vom Betrag F = {F} N gespannt. Ein mit dem Finger auf der Saite {if:yon|K|L} erzeugter bergförmiger Puls der Breite {wI} cm läuft wie abgebildet auf die Verbindungsstelle zu. Dort wird ein Teil reflektiert, ein Teil läuft in die andere Saite weiter."),
+          "Bir gitarda eşik ile burgu arasında F = {F} N'luk kuvvetle gerilmiş iki tel vardır: ince K teli ve ona eklenmiş kalın L teli. K'nin birim uzunluk kütlesi {muK} g/m, L'ninki {muL} g/m'dir. Müzisyen parmağıyla {if:yon|K|L} telinde, {wI} cm genişlikte tepe biçimli bir atma başlatıyor; atma ek noktasına yürüyor, burada bir bölümü yansıyor, bir bölümü öteki tele geçiyor. Buna göre,",
+          "On a guitar a thin string K and a thick string L, joined end to end, are stretched between the nut and a tuning peg with a force of F = {F} N. The masses per unit length are {muK} g/m for K and {muL} g/m for L. The player starts a crest-shaped pulse {wI} cm wide with a finger on string {if:yon|K|L}; it travels to the joint, where part of it is reflected and part passes into the other string.",
+          "Bei einer Gitarre sind zwischen Sattel und Wirbel eine dünne Saite K und eine daran gefügte dicke Saite L mit F = {F} N gespannt. Die Massen pro Länge betragen {muK} g/m für K und {muL} g/m für L. Der Spieler startet mit dem Finger auf der Saite {if:yon|K|L} einen bergförmigen Puls der Breite {wI} cm; er läuft zur Verbindungsstelle, wo ein Teil reflektiert wird und ein Teil in die andere Saite übergeht."),
       },
       { // 5: laboratuvar ipi (gergin ipler, öğrenci)
         figure: ekFig("dinamo"),
         text: T(
-          "Bir okul laboratuvarında ince K ipi ile kalın L ipi uç uca bağlanmış; birim uzunluklarının kütleleri sırasıyla {muK} g/m ve {muL} g/m'dir. İpler büyüklüğü F = {F} N olan aynı kuvvetle gerilmiştir. Bir öğrenci {if:yon|K|L} ipinde, genişliği {wI} cm olan tepe biçimli bir atma oluşturuyor; atma şekildeki gibi ek noktasına doğru ilerliyor. Atma ek noktasına ulaştığında bir kısmı yansıyor, bir kısmı öbür ipe geçiyor. Buna göre,",
-          "In a school lab, a thin string K and a thick string L are tied end to end, with masses per unit length of {muK} g/m and {muL} g/m. The strings are stretched with the same force of magnitude F = {F} N. A student makes a crest-shaped pulse {wI} cm wide on string {if:yon|K|L}, which travels towards the joint as shown. At the joint part of the pulse is reflected and part passes into the other string.",
-          "In einem Schullabor sind eine dünne Schnur K und eine dicke Schnur L verknotet; ihre Massen pro Länge betragen {muK} g/m und {muL} g/m. Beide Schnüre sind mit derselben Kraft vom Betrag F = {F} N gespannt. Ein Schüler erzeugt auf der Schnur {if:yon|K|L} einen bergförmigen Puls der Breite {wI} cm, der wie abgebildet auf die Verbindungsstelle zuläuft. Dort wird ein Teil reflektiert, ein Teil läuft in die andere Schnur weiter."),
+          "Ince K ipinin bir ucu duvara bağlıdır; öbür ucuna kalın L ipi eklenmiş, L'nin ucu da bir dinamometreye takılmıştır ve dinamometre F = {F} N göstermektedir. İplerin birim uzunluk kütleleri K için {muK} g/m, L için {muL} g/m'dir. Bir öğrenci {if:yon|K|L} ipinde {wI} cm genişlikli bir tepe atma gönderiyor; atma ek noktasına doğru ilerliyor ve orada bir kısmı yansıyıp bir kısmı geçiyor. Buna göre,",
+          "One end of the thin string K is tied to a wall; the thick string L is joined to its other end, and L ends at a spring scale reading F = {F} N. The masses per unit length are {muK} g/m for K and {muL} g/m for L. A student sends a crest-shaped pulse {wI} cm wide along string {if:yon|K|L}; it approaches the joint, where part is reflected and part is transmitted.",
+          "Ein Ende der dünnen Schnur K ist an der Wand befestigt, am anderen hängt die dicke Schnur L, die in einer Federwaage endet; diese zeigt F = {F} N. Die Massen pro Länge sind {muK} g/m für K und {muL} g/m für L. Ein Schüler schickt auf der Schnur {if:yon|K|L} einen bergförmigen Puls der Breite {wI} cm; er nähert sich der Verbindungsstelle, wo ein Teil reflektiert und ein Teil durchgelassen wird."),
       },
     ],
   });
@@ -573,6 +573,32 @@
     ` After this change, how do the wave speed, the wavelength and the period compare with ${med ? "those in the first medium" : "their earlier values"}? (Options give speed / wavelength / period in this order.)`,
     ` Wie ändern sich danach Ausbreitungsgeschwindigkeit, Wellenlänge und Periode ${med ? "gegenüber dem ersten Medium" : "gegenüber vorher"}? (Antworten in der Reihenfolge Geschwindigkeit / Wellenlänge / Periode)`,
   );
+  // v2: yinelenen kurgu metinleri yeniden yazıldı; v1 (eski bağlantılar) özgün metinleri kullanır
+  const OVR = {
+    5: T("Bir ipin ucundaki titreşim kaynağı aynı frekansta çalışmayı sürdürüyor; ipi geren kütle değiştirilerek gerilme kuvveti {=10*q} N değerinden {=10*p} N değerine indiriliyor.", "The vibration source at the end of a rope keeps its frequency; by changing the hanging mass the tension in the rope is brought down from {=10*q} N to {=10*p} N.", "Die Schwingungsquelle am Ende eines Seils behält ihre Frequenz; durch Austausch des spannenden Körpers sinkt die Seilkraft von {=10*q} N auf {=10*p} N."),
+    6: T("Gerilmesi değiştirilmeyen bir ipi titreştiren kaynak yavaşlatılıyor: frekansı {q} Hz değerinden {p} Hz değerine iniyor.", "The source that shakes a rope of unchanged tension is slowed down: its frequency falls from {q} Hz to {p} Hz.", "Die Quelle, die ein Seil mit unveränderter Spannung anregt, wird langsamer: Ihre Frequenz sinkt von {q} Hz auf {p} Hz."),
+    7: T("Bir deney havuzunda {=2*p} Hz ile titreşen düz bir çubuk düzlem su dalgaları oluşturuyor; dalgalar {p} cm derinlikteki sığ kısımdan {q} cm derinlikteki kısma ulaşıyor.", "In a test pool a straight bar vibrating at {=2*p} Hz makes plane water waves; the waves go from the shallow part, {p} cm deep, to a part {q} cm deep.", "In einem Versuchsbecken erzeugt ein bei {=2*p} Hz schwingender gerader Stab ebene Wasserwellen; sie laufen vom flachen Teil ({p} cm tief) in einen {q} cm tiefen Teil."),
+    9: T("Sabit gerilmeli ipi sallayan kaynağın bir tam titreşim süresi kısaltılıyor: {=q/10} s yerine artık {=p/10} s.", "The time of one full vibration of the source shaking a rope of constant tension is shortened: {=p/10} s instead of {=q/10} s.", "Die Dauer einer vollen Schwingung der Quelle, die ein Seil mit konstanter Spannung anregt, wird verkürzt: {=p/10} s statt {=q/10} s."),
+    11: T("Bir telin gerilmesi {=10*g} N değerinden {=10*g*(k+1)*(k+1)} N değerine artırılıyor; telin ucundaki titreştirici de {a} Hz yerine {=a*k} Hz ile çalıştırılıyor.", "The tension of a wire is increased from {=10*g} N to {=10*g*(k+1)*(k+1)} N, and the vibrator at its end now runs at {=a*k} Hz instead of {a} Hz.", "Die Spannung eines Drahtes wird von {=10*g} N auf {=10*g*(k+1)*(k+1)} N gesteigert, und der Schwinger an seinem Ende läuft mit {=a*k} Hz statt {a} Hz."),
+    12: T("Dalga üretecinin frekansı {a} Hz değerinden {=a*(k+1)} Hz değerine yükseltiliyor ve aynı anda ipi geren kuvvet {=10*g} N değerinden {=10*g*k*k} N değerine büyütülüyor.", "The generator frequency is raised from {a} Hz to {=a*(k+1)} Hz and at the same time the force stretching the rope is increased from {=10*g} N to {=10*g*k*k} N.", "Die Erzeugerfrequenz wird von {a} Hz auf {=a*(k+1)} Hz erhöht, und zugleich wird die Kraft, die das Seil spannt, von {=10*g} N auf {=10*g*k*k} N vergrößert."),
+    14: T("Bir ip gevşetilerek gerilmesi {=10*q} N değerinden {=10*p} N değerine düşürülüyor; öte yandan ipi sallayan üretecin frekansı {p} Hz değerinden {q} Hz değerine yükseltiliyor.", "A rope is slackened so that its tension drops from {=10*q} N to {=10*p} N; meanwhile the generator shaking it is raised in frequency from {p} Hz to {q} Hz.", "Ein Seil wird gelockert, sodass seine Spannung von {=10*q} N auf {=10*p} N sinkt; gleichzeitig wird die Frequenz des Erzeugers, der es schüttelt, von {p} Hz auf {q} Hz erhöht."),
+  };
+  const ASK2 = (med) => T(
+    ` Bu durumda dalgaların hızı, dalga boyu ve periyodu ${med ? "ilk ortamdakilere" : "önceki değerlerine"} kıyasla nasıl değişir? (Şıklarda sıra: hız – dalga boyu – periyot)`,
+    ` In this situation, how do the speed, wavelength and period of the waves compare with ${med ? "their values in the first medium" : "their previous values"}? (Order in the options: speed – wavelength – period)`,
+    ` Wie verändern sich in dieser Situation Geschwindigkeit, Wellenlänge und Periode der Wellen ${med ? "im Vergleich zum ersten Medium" : "im Vergleich zu vorher"}? (Reihenfolge in den Antworten: Geschwindigkeit – Wellenlänge – Periode)`,
+  );
+  const ASK3 = (med) => T(
+    ` Dalgaların yayılma hızı, dalga boyu ve periyodu için ne söylenebilir? (Her şık, ${med ? "ilk ortama" : "başlangıca"} göre hız, dalga boyu ve periyodun değişimini bu sırayla verir.)`,
+    ` What can be said about the speed, wavelength and period of the waves? (Each option gives, in this order, how speed, wavelength and period changed relative to ${med ? "the first medium" : "the start"}.)`,
+    ` Was lässt sich über Geschwindigkeit, Wellenlänge und Periode der Wellen sagen? (Jede Antwort nennt in dieser Reihenfolge die Änderung von Geschwindigkeit, Wellenlänge und Periode gegenüber ${med ? "dem ersten Medium" : "dem Anfang"}.)`,
+  );
+  const ASKV = [ASK, ASK2, ASK3];
+  const mkBank = (list, ask) => list.map(([sc, right, wrong, med, why], i) => ({
+    q: cat(sc, ask(i, med)), right: trip(right), wrong: wrong.map(trip),
+    why: { tr: [RULE.tr, why.tr], en: [RULE.en, why.en], de: [RULE.de, why.de] },
+    code: right,
+  }));
   const cat = (a, b) => T(a.tr + b.tr, a.en + b.en, a.de + b.de);
   add({
     id: "fiz10-dalga-hiz-dalgaboyu-periyot-degisim", grade: 10, level: 2,
@@ -581,14 +607,38 @@
       k: { values: [2, 3] }, a: { values: [2, 3, 4, 5] }, g: { values: [1, 2, 3, 4, 5] },
     },
     where: "p < q",
-    bank: SC.map(([sc, right, wrong, med, why]) => ({
-      q: cat(sc, ASK(med)), right: trip(right), wrong: wrong.map(trip),
-      why: { tr: [RULE.tr, why.tr], en: [RULE.en, why.en], de: [RULE.de, why.de] },
-      code: right,
-    })),
+    bank: mkBank(SC.map((e, i) => (OVR[i] ? [OVR[i], ...e.slice(1)] : e)), (i, med) => ASKV[(i + (i >= 13 ? 1 : 0)) % 3](med)),
+    v1: { bank: mkBank(SC, (i, med) => ASK(med)) },
   });
 
   // ---------- 5) Yazılı: çift kaynakta girişim (düğüm çizgisi, yol farkı) ----------
+  // Çift kaynak girişim şekli: mod yoksa ana şekil (v1 ile aynı); mod ile kurguya özel kap ve kaynak çizimi
+  const ciftFig = (mod) => (v, f) => {
+    const px = (v.r1 * v.r1 - v.r2 * v.r2 + v.d * v.d) / (2 * v.d), py = Math.sqrt(Math.max(0, v.r1 * v.r1 - px * px));
+    const xmin = Math.min(0, px), xmax = Math.max(v.d, px);
+    const k = Math.min(250 / (xmax - xmin), 120 / py);
+    const ox = 45 - xmin * k, oy = 25 + py * k;
+    const X = (x) => ox + x * k, Y = (y) => oy - y * k;
+    const s = f.svg(340, oy + (mod ? 60 : 45));
+    const yb = Y(0) + 26;
+    if (mod === "havuz") s.add(f.rect(6, 4, 328, yb - 2, "obj"), f.rect(14, 12, 312, yb - 18, "liq"));
+    else if (mod === "akvaryum") s.add(f.rect(6, 4, 328, yb - 2, "liq"), f.line(6, 4, 334, 4, "ln thick"), f.line(6, 4, 6, yb + 2, "ln thick"), f.line(334, 4, 334, yb + 2, "ln thick"), f.line(6, yb + 2, 334, yb + 2, "ln thick"));
+    else if (mod === "tank") s.add(f.rect(6, 4, 328, yb - 2, "liq", 6), f.rect(6, 4, 328, yb - 2, "ln", 6));
+    else if (mod === "kap") s.add(f.rect(6, 4, 328, yb - 2, "liq", 60));
+    s.add(
+      f.dashed(X(0), Y(0), X(px), Y(py)), f.dashed(X(v.d), Y(0), X(px), Y(py)),
+      mod === "tank" ? f.circle(X(0), Y(0), 8, "obj") + f.circle(X(v.d), Y(0), 8, "obj") : "",
+      mod === "kap" ? f.rect(X(0) - 7, Y(0) - 7, 14, 14, "obj") + f.rect(X(v.d) - 7, Y(0) - 7, 14, 14, "obj") : "",
+      mod === "akvaryum" ? f.circle(X(0), Y(0), 6, "lamp") + f.circle(X(v.d), Y(0), 6, "lamp") : "",
+      f.dot(X(0), Y(0), 4), f.dot(X(v.d), Y(0), 4), f.dot(X(px), Y(py), 3.5),
+      f.text(X(0) - 4, Y(0) + 14, "S_1", { a: "end" }), f.text(X(v.d) + 4, Y(0) + 14, "S_2", { a: "start" }),
+      f.text(X(px), Y(py) - 12, "P", { cls: "b" }),
+      f.text((X(0) + X(px)) / 2 - 8, (Y(0) + Y(py)) / 2 - 8, f.$("r1") + " cm", { cls: "mut", a: "end" }),
+      f.text((X(v.d) + X(px)) / 2 + 8, (Y(0) + Y(py)) / 2 - 8, f.$("r2") + " cm", { cls: "mut", a: "start" }),
+      f.dimH(X(0), X(v.d), Y(0) + (mod ? 46 : 28), f.$("d") + " cm", false),
+    );
+    return s;
+  };
   add({
     id: "yazili-dalga-girisim-cift-kaynak", grade: 12, level: 3,
     outcome: "FİZ.12.3.2",
@@ -612,24 +662,7 @@
       "In a ripple tank, two point sources S<sub>1</sub> and S<sub>2</sub>, {d} cm apart, produce circular water waves in phase and with the same frequency. The distances of point P from the sources are measured as |PS<sub>1</sub>| = {r1} cm and |PS<sub>2</sub>| = {r2} cm (see figure). The students observe that P lies on nodal line number {n}, counted from the central line, and that the water surface there does not move at all. Answer the following questions.",
       "In einer Wellenwanne erzeugen zwei punktförmige Quellen S<sub>1</sub> und S<sub>2</sub> im Abstand {d} cm gleichphasig und mit gleicher Frequenz kreisförmige Wasserwellen. Die Abstände des Punktes P von den Quellen betragen |PS<sub>1</sub>| = {r1} cm und |PS<sub>2</sub>| = {r2} cm (Abbildung). Die Schüler beobachten, dass P auf der {n}. Knotenlinie (von der Mittellinie aus gezählt) liegt und sich die Wasseroberfläche dort überhaupt nicht bewegt. Beantworte die folgenden Fragen.",
     ),
-    figure: (v, f) => {
-      const px = (v.r1 * v.r1 - v.r2 * v.r2 + v.d * v.d) / (2 * v.d), py = Math.sqrt(Math.max(0, v.r1 * v.r1 - px * px));
-      const xmin = Math.min(0, px), xmax = Math.max(v.d, px);
-      const k = Math.min(250 / (xmax - xmin), 120 / py);
-      const ox = 45 - xmin * k, oy = 25 + py * k;
-      const X = (x) => ox + x * k, Y = (y) => oy - y * k;
-      const s = f.svg(340, oy + 45);
-      s.add(
-        f.dashed(X(0), Y(0), X(px), Y(py)), f.dashed(X(v.d), Y(0), X(px), Y(py)),
-        f.dot(X(0), Y(0), 4), f.dot(X(v.d), Y(0), 4), f.dot(X(px), Y(py), 3.5),
-        f.text(X(0) - 4, Y(0) + 14, "S_1", { a: "end" }), f.text(X(v.d) + 4, Y(0) + 14, "S_2", { a: "start" }),
-        f.text(X(px), Y(py) - 12, "P", { cls: "b" }),
-        f.text((X(0) + X(px)) / 2 - 8, (Y(0) + Y(py)) / 2 - 8, f.$("r1") + " cm", { cls: "mut", a: "end" }),
-        f.text((X(v.d) + X(px)) / 2 + 8, (Y(0) + Y(py)) / 2 - 8, f.$("r2") + " cm", { cls: "mut", a: "start" }),
-        f.dimH(X(0), X(v.d), Y(0) + 28, f.$("d") + " cm", false),
-      );
-      return s;
-    },
+    figure: ciftFig(),
     parts: [
       {
         kind: "number", points: 2, unit: "cm", answer: "r2 - r1", decimals: 1,
@@ -684,24 +717,28 @@
     scenarios: [
       {}, // 1: dalga leğeni
       { // 2: havuz maketi
+        figure: ciftFig("havuz"),
         text: T(
           "Bir havuz maketinde aralarındaki uzaklık {d} cm olan S<sub>1</sub> ve S<sub>2</sub> noktasal kaynakları, aynı fazda ve aynı frekansla dairesel su dalgaları üretiyor. Maketteki P noktasının kaynaklara uzaklıkları |PS<sub>1</sub>| = {r1} cm ve |PS<sub>2</sub>| = {r2} cm olarak ölçülüyor (şekil). Öğrenciler, P noktasının merkez çizgisinden sayılarak {n}. düğüm çizgisi üzerinde olduğunu ve su yüzeyinin orada hiç kıpırdamadığını gözlüyor. Buna göre aşağıdaki soruları cevaplayınız.",
           "In a pool model, two point sources S<sub>1</sub> and S<sub>2</sub>, {d} cm apart, produce circular water waves in phase and with the same frequency. The distances of point P from the sources are measured as |PS<sub>1</sub>| = {r1} cm and |PS<sub>2</sub>| = {r2} cm (see figure). The students observe that P lies on nodal line number {n}, counted from the central line, and that the water surface there does not move at all. Answer the following questions.",
           "In einem Beckenmodell erzeugen zwei punktförmige Quellen S<sub>1</sub> und S<sub>2</sub> im Abstand {d} cm gleichphasig und mit gleicher Frequenz kreisförmige Wasserwellen. Die Abstände des Punktes P von den Quellen betragen |PS<sub>1</sub>| = {r1} cm und |PS<sub>2</sub>| = {r2} cm (Abbildung). Die Schüler beobachten, dass P auf der {n}. Knotenlinie (von der Mittellinie aus gezählt) liegt und sich die Wasseroberfläche dort überhaupt nicht bewegt. Beantworte die folgenden Fragen."),
       },
       { // 3: akvaryum
+        figure: ciftFig("akvaryum"),
         text: T(
-          "Bir akvaryumun su yüzeyine dokunan, aralarındaki uzaklık {d} cm olan S<sub>1</sub> ve S<sub>2</sub> iki titreşen ucu, aynı fazda ve aynı frekansla dairesel su dalgaları üretiyor. Yüzeydeki P noktasının uçlara uzaklıkları |PS<sub>1</sub>| = {r1} cm ve |PS<sub>2</sub>| = {r2} cm olarak ölçülüyor (şekil). Öğrenciler, P noktasının merkez çizgisinden sayılarak {n}. düğüm çizgisi üzerinde olduğunu ve su yüzeyinin orada hiç kıpırdamadığını gözlüyor. Buna göre aşağıdaki soruları cevaplayınız.",
-          "Two vibrating tips S<sub>1</sub> and S<sub>2</sub>, {d} cm apart, touch the water surface of an aquarium and produce circular water waves in phase and with the same frequency. The distances of surface point P from the tips are measured as |PS<sub>1</sub>| = {r1} cm and |PS<sub>2</sub>| = {r2} cm (see figure). The students observe that P lies on nodal line number {n}, counted from the central line, and that the water surface there does not move at all. Answer the following questions.",
-          "Zwei schwingende Spitzen S<sub>1</sub> und S<sub>2</sub> im Abstand {d} cm berühren die Wasseroberfläche eines Aquariums und erzeugen gleichphasig und mit gleicher Frequenz kreisförmige Wasserwellen. Die Abstände des Oberflächenpunkts P von den Spitzen betragen |PS<sub>1</sub>| = {r1} cm und |PS<sub>2</sub>| = {r2} cm (Abbildung). Die Schüler beobachten, dass P auf der {n}. Knotenlinie (von der Mittellinie aus gezählt) liegt und sich die Wasseroberfläche dort überhaupt nicht bewegt. Beantworte die folgenden Fragen."),
+          "Akvaryumdaki suyun yüzeyine iki titreşen uç değiyor: S<sub>1</sub> ile S<sub>2</sub> arası {d} cm. Uçlar eş zamanlı ve aynı frekansta çalışıp halka biçiminde dalgalar yayıyor. Yüzeyde seçilen P noktası S<sub>1</sub>'e {r1} cm, S<sub>2</sub>'ye {r2} cm uzaklıktadır (şekil). Yapılan gözleme göre P, orta çizgiden başlayarak {n}. düğüm çizgisinin üzerindedir ve burada yüzey sürekli durgundur. Aşağıdaki soruları yanıtlayınız.",
+          "Two vibrating tips touch the water in an aquarium: S<sub>1</sub> and S<sub>2</sub> are {d} cm apart. They work simultaneously at the same frequency and send out ring-shaped waves. A point P chosen on the surface is {r1} cm from S<sub>1</sub> and {r2} cm from S<sub>2</sub> (see figure). According to the observation, P lies on the nodal line numbered {n} from the central line, and the surface is permanently still there. Answer the questions below.",
+          "Zwei schwingende Spitzen berühren das Wasser eines Aquariums: S<sub>1</sub> und S<sub>2</sub> sind {d} cm voneinander entfernt. Sie arbeiten gleichzeitig mit derselben Frequenz und senden ringförmige Wellen aus. Ein auf der Oberfläche gewählter Punkt P ist {r1} cm von S<sub>1</sub> und {r2} cm von S<sub>2</sub> entfernt (Abbildung). Nach der Beobachtung liegt P auf der von der Mittellinie aus {n}. Knotenlinie, und die Oberfläche ruht dort dauerhaft. Beantworte die folgenden Fragen."),
       },
-      { // 4: göl / kıyı
+      { // 4: yarışma tankı, küreler
+        figure: ciftFig("tank"),
         text: T(
           "Bir fizik yarışmasında kullanılan su tankında, aralarındaki uzaklık {d} cm olan S<sub>1</sub> ve S<sub>2</sub> iki küçük küre, aynı fazda ve aynı frekansla dikey titreşerek dairesel su dalgaları üretiyor. Tanktaki P noktasının kürelere uzaklıkları |PS<sub>1</sub>| = {r1} cm ve |PS<sub>2</sub>| = {r2} cm olarak ölçülüyor (şekil). Yarışmacılar, P noktasının merkez çizgisinden sayılarak {n}. düğüm çizgisi üzerinde olduğunu ve su yüzeyinin orada hiç kıpırdamadığını gözlüyor. Buna göre aşağıdaki soruları cevaplayınız.",
           "In a water tank used in a physics contest, two small spheres S<sub>1</sub> and S<sub>2</sub>, {d} cm apart, vibrate vertically in phase and with the same frequency, producing circular water waves. The distances of point P in the tank from the spheres are measured as |PS<sub>1</sub>| = {r1} cm and |PS<sub>2</sub>| = {r2} cm (see figure). The contestants observe that P lies on nodal line number {n}, counted from the central line, and that the water surface there does not move at all. Answer the following questions.",
           "In einem bei einem Physikwettbewerb verwendeten Wassertank schwingen zwei kleine Kugeln S<sub>1</sub> und S<sub>2</sub> im Abstand {d} cm gleichphasig und mit gleicher Frequenz senkrecht und erzeugen kreisförmige Wasserwellen. Die Abstände des Punktes P im Tank von den Kugeln betragen |PS<sub>1</sub>| = {r1} cm und |PS<sub>2</sub>| = {r2} cm (Abbildung). Die Teilnehmer beobachten, dass P auf der {n}. Knotenlinie (von der Mittellinie aus gezählt) liegt und sich die Wasseroberfläche dort überhaupt nicht bewegt. Beantworte die folgenden Fragen."),
       },
-      { // 5: öğretmen gösterisi
+      { // 5: öğretmen gösterisi, su kabı
+        figure: ciftFig("kap"),
         text: T(
           "Fizik öğretmeni, sınıfta bir su kabında aralarındaki uzaklık {d} cm olan S<sub>1</sub> ve S<sub>2</sub> iki titreşim çubuğuyla aynı fazda ve aynı frekansta dairesel su dalgaları üretiyor. Kaptaki P noktasının çubuklara uzaklıkları |PS<sub>1</sub>| = {r1} cm ve |PS<sub>2</sub>| = {r2} cm olarak ölçülüyor (şekil). Öğrenciler, P noktasının merkez çizgisinden sayılarak {n}. düğüm çizgisi üzerinde olduğunu ve su yüzeyinin orada hiç kıpırdamadığını gözlüyor. Buna göre aşağıdaki soruları cevaplayınız.",
           "In class, a physics teacher uses two vibrating rods S<sub>1</sub> and S<sub>2</sub>, {d} cm apart, in a dish of water to produce circular water waves in phase and with the same frequency. The distances of point P in the dish from the rods are measured as |PS<sub>1</sub>| = {r1} cm and |PS<sub>2</sub>| = {r2} cm (see figure). The students observe that P lies on nodal line number {n}, counted from the central line, and that the water surface there does not move at all. Answer the following questions.",

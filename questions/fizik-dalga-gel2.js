@@ -494,7 +494,7 @@
           "Die Sender K, L und M einer Stadt senden elektromagnetische Wellen aus, die sich in Vakuum und Luft alle mit derselben Geschwindigkeit (3 · 10⁸ m/s) ausbreiten. Die Frequenzen der Sender stehen in der Tabelle. Wie verhalten sich die Wellenlängen λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub> der Wellen?",
         ),
         figure: (v, f) => {
-          const s = f.svg(310, 100), nm = (x) => f.t(x === 1 ? { tr: "AM radyo", en: "AM radio", de: "AM-Radio" } : x === 100 ? { tr: "FM radyo", en: "FM radio", de: "UKW-Radio" } : x === 900 ? { tr: "cep tel.", en: "mobile", de: "Handy" } : x === 2400 ? { tr: "Wi-Fi", en: "Wi-Fi", de: "WLAN" } : { tr: "Wi-Fi 5", en: "Wi-Fi 5", de: "WLAN 5" });
+          const s = f.svg(310, 100), nm = (x) => f.t(x === 1 ? { tr: "AM radyo", en: "AM radio", de: "AM-Radio" } : x === 100 ? { tr: "FM radyo", en: "FM radio", de: "UKW" } : x === 900 ? { tr: "cep tel.", en: "mobile", de: "Handy" } : x === 2400 ? { tr: "Wi-Fi", en: "Wi-Fi", de: "WLAN" } : { tr: "Wi-Fi 5", en: "Wi-Fi 5", de: "WLAN 5" });
           s.add(f.table(10, 8, [100, 62, 62, 62], 26, [[f.t({ tr: "Verici", en: "Transmitter", de: "Sender" }), "K", "L", "M"],
             [f.t({ tr: "Tür", en: "Type", de: "Art" }), nm(v.fK), nm(v.fL), nm(v.fM)], ["f (MHz)", f.$("fK"), f.$("fL"), f.$("fM")]]));
           return s;
