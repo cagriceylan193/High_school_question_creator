@@ -347,6 +347,26 @@
         ],
       },
     ],
+    // Kurgular: yağ damlası deneyi, silikon yağı damlası (Millikan düzeneği), sis odasında su damlacığı, sprey ile verilen gliserin damlası, mürekkep damlası
+    scenarios: [
+      {},
+      { text: T(
+        "Millikan tipi bir düzenekte yatay iki levhanın arasına, düşey doğrultuda {if:u|yukarı|aşağı} bakan ve büyüklüğü {E4}·10<sup>4</sup> N/C olan düzgün alan uygulanıyor. Mikroskop altında izlenen küçük bir silikon yağı damlasının kütlesi {mm}·10⁻¹⁵ kg'dır ve damla alanda duruyor, yani ne yükseliyor ne alçalıyor. (g = 10 m/s², e = 1,6·10<sup>−19</sup> C; kaldırma ve sürtünme yok sayılır.) Soruları yanıtlayınız.",
+        "In a Millikan-type set-up a uniform field of {E4}·10<sup>4</sup> N/C pointing {if:u|upwards|downwards} is applied between two horizontal plates. A small silicone-oil drop watched under the microscope has a mass of {mm}·10⁻¹⁵ kg and stays where it is, neither rising nor sinking. (g = 10 m/s², e = 1.6·10<sup>−19</sup> C; buoyancy and friction are ignored.) Answer the questions.",
+        "In einer Anordnung nach Millikan wird zwischen zwei waagerechten Platten ein homogenes Feld von {E4}·10<sup>4</sup> N/C angelegt, das senkrecht nach {if:u|oben|unten} zeigt. Ein unter dem Mikroskop beobachtetes kleines Silikonöltröpfchen hat die Masse {mm}·10⁻¹⁵ kg und bleibt an seinem Platz, es steigt nicht und sinkt nicht. (g = 10 m/s², e = 1,6·10<sup>−19</sup> C; Auftrieb und Reibung werden vernachlässigt.) Beantworte die Fragen.") },
+      { text: T(
+        "Bir sis odasının tabanındaki iki yatay levha, aralarında {if:u|yukarı|aşağı} yönlü, {E4}·10<sup>4</sup> N/C şiddetinde düzgün bir düşey alan oluşturur. Odada yoğuşan yüklü bir su damlacığı, {mm}·10⁻¹⁵ kg kütlesiyle bu alanda havada dengede kalır. (Yer çekimi ivmesi 10 m/s², elektron yükü 1,6·10<sup>−19</sup> C; hava kaldırması ve sürtünmesi önemsizdir.) Soruları cevaplayınız.",
+        "Two horizontal plates at the bottom of a cloud chamber produce a uniform vertical field of {E4}·10<sup>4</sup> N/C pointing {if:u|upwards|downwards} between them. A charged water droplet condensing in the chamber, with a mass of {mm}·10⁻¹⁵ kg, stays in equilibrium in the air in this field. (Gravitational acceleration 10 m/s², elementary charge 1.6·10<sup>−19</sup> C; air buoyancy and friction are negligible.) Answer the questions.",
+        "Zwei waagerechte Platten am Boden einer Nebelkammer erzeugen zwischen sich ein homogenes senkrechtes Feld von {E4}·10<sup>4</sup> N/C, das nach {if:u|oben|unten} zeigt. Ein in der Kammer kondensiertes geladenes Wassertröpfchen mit der Masse {mm}·10⁻¹⁵ kg bleibt in diesem Feld in der Luft im Gleichgewicht. (Fallbeschleunigung 10 m/s², Elementarladung 1,6·10<sup>−19</sup> C; Luftauftrieb und Reibung sind vernachlässigbar.) Beantworte die Fragen.") },
+      { text: T(
+        "Kapalı bir hücrede düşey, {if:u|yukarı|aşağı} yönlü ve {E4}·10<sup>4</sup> N/C büyüklüğünde bir elektrik alan vardır. Hücreye bir spreyle püskürtülen gliserin damlacıklarından biri, {mm}·10⁻¹⁵ kg kütlesiyle bu alanda hiç hareket etmeden asılı kalır. (g = 10 m/s², e = 1,6·10<sup>−19</sup> C; hava kaldırması ve direnci ihmal edilir.) Aşağıdaki soruları çözünüz.",
+        "A closed cell contains a vertical electric field of {E4}·10<sup>4</sup> N/C pointing {if:u|upwards|downwards}. One of the glycerine droplets sprayed into the cell, with a mass of {mm}·10⁻¹⁵ kg, hangs in this field without moving at all. (g = 10 m/s², e = 1.6·10<sup>−19</sup> C; air buoyancy and drag are neglected.) Solve the following questions.",
+        "In einer geschlossenen Zelle herrscht ein senkrechtes elektrisches Feld von {E4}·10<sup>4</sup> N/C, das nach {if:u|oben|unten} zeigt. Eines der in die Zelle gesprühten Glyzerintröpfchen mit der Masse {mm}·10⁻¹⁵ kg schwebt in diesem Feld, ohne sich zu bewegen. (g = 10 m/s², e = 1,6·10<sup>−19</sup> C; Luftauftrieb und Widerstand werden vernachlässigt.) Löse die folgenden Aufgaben.") },
+      { text: T(
+        "Bir mürekkep püskürtme laboratuvarında yatay iki levha arasında {if:u|yukarı|aşağı} doğru, {E4}·10<sup>4</sup> N/C'lik düşey düzgün alan kurulmuştur. Tabancadan çıkan ve {mm}·10⁻¹⁵ kg kütleli olan yüklü mürekkep damlası bu alanda havada kıpırdamadan durur. (g = 10 m/s², e = 1,6·10<sup>−19</sup> C; kaldırma ve sürtünme önemsizdir.) Soruları cevaplayınız.",
+        "In an inkjet laboratory a vertical uniform field of {E4}·10<sup>4</sup> N/C pointing {if:u|upwards|downwards} is set up between two horizontal plates. A charged ink drop leaving the gun, of mass {mm}·10⁻¹⁵ kg, stays motionless in the air in this field. (g = 10 m/s², e = 1.6·10<sup>−19</sup> C; buoyancy and friction are negligible.) Answer the questions.",
+        "In einem Tintenstrahl-Labor ist zwischen zwei waagerechten Platten ein senkrechtes homogenes Feld von {E4}·10<sup>4</sup> N/C aufgebaut, das nach {if:u|oben|unten} zeigt. Ein aus der Pistole kommendes geladenes Tintentröpfchen der Masse {mm}·10⁻¹⁵ kg verharrt in diesem Feld regungslos in der Luft. (g = 10 m/s², e = 1,6·10<sup>−19</sup> C; Auftrieb und Reibung sind vernachlässigbar.) Beantworte die Fragen.") },
+    ],
   });
 
   QB.solve({
