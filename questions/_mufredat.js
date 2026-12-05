@@ -431,4 +431,102 @@ QB.curriculum({
   "fiz9-bilim-kesinlik-dogruluk-siralama": 0,
   "fiz9-bilim-si-cevirme-sayi-degisim": 9,           // FİZ.9.2.1 SI birimleri
   "yazili-bilim-akvaryum-boyut-analizi": 9,          // FİZ.9.2.1
+  // --- 9. sınıf ve TYT, kaynak analizi boşlukları (Muzaffer-A, Aralık 2026) ---
+  // Hareket kavramları ve hareket türleri (questions/fizik-hareket-kavram.js)
+  "fiz9-hareket-robot-ray-yol-yerdegistirme": 9,       // FİZ.9.2.6
+  "fiz9-hareket-park-surat-hiz-yargi": 9,              // FİZ.9.2.6
+  "fiz9-hareket-turleri-siniflama-yargi": 9,           // FİZ.9.2.7
+  "fiz9-hareket-kurye-ortalama-surat-siralama": 9,     // FİZ.9.2.6
+  "yazili-hareket-asansor-konum-surat-hiz": 9,         // FİZ.9.2.6
+  // Temel kuvvetler (questions/fizik-kuvvet-temel.js)
+  "fiz9-kuvvet-temel-kuvvetler-yargi": 9,              // FİZ.9.2.5
+  "fiz9-kuvvet-temel-kuvvet-siddet-menzil-siralama": 9, // FİZ.9.2.5
+  // Vektörler (questions/fizik-vektor-dogrultu.js)
+  "fiz9-vektor-ayni-dogrultu-kareli-yargi": 9,         // FİZ.9.2.3
+  "yazili-vektor-dron-kareli-harita": 9,               // FİZ.9.2.4
+  // Akış: kesit–sürat–basınç (questions/fizik-akis-kesit.js)
+  "fiz9-akis-sulama-borusu-kesit-surat": 9,            // FİZ.9.3.7
+  "fiz9-akis-dusey-tup-yukseklik-siralama": 9,         // FİZ.9.3.7
+  "fiz9-akis-gunluk-hayat-surat-basinc-yargi": 9,      // FİZ.9.3.7
+  // Gaz basıncı, açık manometre (questions/fizik-gaz-basinci.js)
+  "fiz9-basinc-acik-manometre-gaz-siralama": 9,        // FİZ.9.3.4
+  // Isı aktarımı ve iç enerji (questions/fizik-isi-aktarim.js)
+  "fiz9-isi-aktarim-yollari-yalitim-yargi": 9,         // FİZ.9.4.5
+  "fiz9-isi-iletim-mum-deneyi-degisken-yargi": 9,      // FİZ.9.4.6
+  "fiz9-isi-iletim-hizi-cubuk-siralama": 9,            // FİZ.9.4.6
+  "fiz9-isi-ic-enerji-sicaklik-kutle-degisim": 9,      // FİZ.9.4.1
+  // Genleşme ve termometre ölçekleri: Maarif programında yok, yalnız TYT (questions/fizik-genlesme-tyt.js,
+  // questions/fizik-termometre-tyt.js; lider kararı: termometre ölçekleri 9. sınıfa bağlanmaz)
+  "fiz9-genlesme-telafi-cubuk-boyu": 0,
+  "fiz9-genlesme-grafik-katsayi-siralama": 0,
+  "fiz9-genlesme-bimetal-termostat-yargi": 0,
+  "fiz9-termometre-ev-yapimi-sutun": 0,
+  "fiz9-termometre-x-celsius-grafik": 0,
+  "fiz9-termometre-c-k-f-yargi": 0,
+  // Akımın manyetik etkisi, TYT (questions/fizik-manyetizma-tyt.js)
+  "fiz10-manyetizma-duz-tel-pusula-yargi": 11,         // FİZ.11.2.5
+  // --- 3. tur, 10. sınıf + AYT (fizik-enerji-tablo.js, fizik-hareket-grafik-yargi.js, fizik-optik-isin-ayna.js,
+  //     fizik-elektrik-reosta.js, fizik-ayt-ac-sigac.js, fizik-dalga-yansima-yargi.js) ---
+  "yazili-enerji-dron-paket-tablo": 10,                // FİZ.10.2.4
+  "fiz10-enerji-mekanik-surec-degisim": 10,            // FİZ.10.2.4
+  "yazili-enerji-fx-grafik-kizak": 10,                 // FİZ.10.2.1
+  "fiz10-is-isaret-rampa-yargi": 10,                   // FİZ.10.2.2
+  "fiz10-enerji-kaynak-ozellik-yargi": 10,             // FİZ.10.2.5
+  "fiz10-hareket-vt-dort-aralik-yargi": 10,            // FİZ.10.1.3
+  "fiz10-hareket-at-grafik-son-hiz": 10,               // FİZ.10.1.2
+  "fiz11-optik-katman-isin-indis-siralama": 11,        // FİZ.11.3.5
+  "fiz11-optik-kuresel-ayna-iki-cisim-yargi": 11,      // FİZ.11.3.3
+  "fiz11-optik-lamba-tasima-aydinlanma-degisim": 11,   // FİZ.11.3.1
+  "fiz11-optik-duzlem-cukur-ayna-goruntu-yeri": 11,    // FİZ.11.3.4
+  "fiz10-elektrik-reosta-uc-devre-olcer-degisim": 10,  // FİZ.10.3.4
+  "yazili-elektrik-powerbank-yuk-elektron": 10,        // FİZ.10.3.2
+  "fiz11-ac-akim-grafik-ortalama-guc": 11,             // FİZ.11.2.12 (etkin değer)
+  "fiz11-ac-rlc-frekans-reaktans-degisim": 0,          // reaktans/empedans Maarif'te yok (AYT)
+  "fiz-sigac-seri-paralel-yuk": 0,
+  "fiz-sigac-levha-baglanti-degisim": 0,
+  "fiz-potansiyel-kareli-iki-yuk-siralama": 0,
+  "fiz-potansiyel-iki-yuk-tasima-is": 0,
+  "fiz10-dalga-legen-engel-yansima-yargi": 10,         // FİZ.10.4.5
+  // --- 4. tur AYT (fizik-dalga-ayt.js, fizik-enerji-makine-ayt.js, fizik-donme-ayt.js, fizik-elektrik-ayt.js,
+  //     fizik-cekim-bhh-ayt.js, fizik-modern-ayt.js, fizik-mekanik-ayt.js) ---
+  "fiz12-dalga-tek-yarik-merkez-genislik": 12,         // FİZ.12.3.4
+  "fiz12-dalga-young-duzenek-degisim": 12,             // FİZ.12.3.3
+  "fiz12-dalga-young-p-noktasi-yargi": 12,             // FİZ.12.3.3
+  "fiz12-dalga-doppler-gozlemci-siralama": 0,          // Doppler Maarif'te yok (AYT)
+  "yazili-dalga-young-hava-su": 12,                    // FİZ.12.3.3
+  "fiz12-enerji-rampa-puruzlu-yay-sikisma": 12,        // FİZ.12.2.4
+  "fiz12-enerji-yay-fx-grafik-enerji-siralama": 12,    // FİZ.12.2.3
+  "yazili-enerji-vinc-verim": 12,                      // FİZ.12.2.6
+  "fiz12-makine-cikrik-verim-kuvvet": 12,              // FİZ.12.2.6
+  "fiz12-makine-vida-kriko-kuvvet": 12,                // FİZ.12.2.6
+  "fiz12-makine-makara-duzenek-kuvvet-siralama": 12,   // FİZ.12.2.6
+  "fiz12-denge-merdiven-zemin-surtunme": 12,           // FİZ.12.1.2
+  "fiz12-denge-kalas-iki-destek-tepki-degisim": 12,    // FİZ.12.1.2
+  "fiz12-acisal-momentum-patenci-is": 12,              // FİZ.12.1.6
+  "fiz12-acisal-momentum-platform-kil-yargi": 12,      // FİZ.12.1.6
+  "fiz12-donme-yuvarlanma-surat-siralama": 12,         // FİZ.12.1.5
+  "fiz-potansiyel-kure-vr-grafik-is": 0,
+  "fiz-sigac-karma-enerji-siralama": 0,
+  "fiz-potansiyel-es-potansiyel-yargi": 0,
+  "fiz-potansiyel-itilen-kure-surat": 0,
+  "fiz-manyetik-tel-halka-merkez-bileske": 0,          // halka alanı Maarif'te yok (AYT)
+  "fiz11-manyetik-makara-degisiklik-degisim": 11,      // FİZ.11.2.6
+  "fiz11-induksiyon-cerceve-alana-giris-yuk": 11,      // FİZ.11.2.11
+  "fiz-ozinduksiyon-it-grafik-emk": 0,                 // öz-indüksiyon Maarif'te yok (AYT)
+  "yazili-ac-rlc-empedans-rezonans": 0,                // reaktans/empedans Maarif'te yok (AYT)
+  "fiz-manyetik-iki-parcacik-yaricap-periyot-yargi": 0, // yüklü parçacığın çembersel hareketi Maarif'te yok (AYT)
+  "fiz-kutlecekim-yorunge-yukseltme-enerji": 0,
+  "fiz-kutlecekim-gezegen-uydu-sifir-noktasi": 0,
+  "fiz-bhh-enerji-konum-grafik-yargi": 0,
+  "fiz-bhh-yay-kutle-genlik-degisim": 0,
+  "fiz12-compton-sacilan-dalgaboyu": 0,                // Compton Maarif'te yok (AYT)
+  "fiz12-siyah-cisim-wien-yildiz-siralama": 12,        // FİZ.12.4.1
+  "fiz12-gorelilik-boy-kisalmasi": 0,
+  "fiz12-gorelilik-enerji-momentum-yargi": 0,
+  "fiz12-de-broglie-parcacik-siralama": 0,
+  "fiz12-nukleer-tepkime-kutle-eksigi-enerji": 12,     // FİZ.12.4.8
+  "fiz12-x-isini-tupu-en-kisa-dalgaboyu": 0,           // X-ışını tüpü Maarif'te yok (AYT)
+  "fiz11-newton-uc-blok-temas-kuvveti": 11,            // FİZ.11.1.5
+  "fiz11-newton-egik-duzlem-kayan-blok-degisim": 11,   // FİZ.11.1.7
+  "fiz11-atis-egik-duvar-carpma-yuksekligi": 11,       // FİZ.11.1.3
 });

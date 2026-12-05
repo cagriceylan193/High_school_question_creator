@@ -46,7 +46,9 @@
 
   function readForm() {
     const students = $("students").value.split("\n").map((s) => s.trim()).filter(Boolean);
-    return { group: UI.pickedGrade($("grades")), code: $("code").value.trim(), count: Number($("count").value), topics: UI.pickedTopics($("topics")), levels: UI.pickedLevels($("levels")), formats: UI.pickedFormats($("formats")), students };
+    // İçerik sürümü: yeni sınavlar en yeni sürümle; v1 yalnız eski (sürümsüz) bağlantı/anahtarı yeniden üretmek için
+    const ver = $("ver") ? QB.verOf($("ver").value) : QB.CONTENT_VERSION;
+    return { group: UI.pickedGrade($("grades")), code: $("code").value.trim(), count: Number($("count").value), topics: UI.pickedTopics($("topics")), levels: UI.pickedLevels($("levels")), formats: UI.pickedFormats($("formats")), students, ver };
   }
 
   $("keyForm").addEventListener("submit", (e) => {
@@ -59,7 +61,7 @@
     UI.storageSet("qb-t-students", f.students.join("\n"));
     current = {
       ...f,
-      rows: f.students.map((student) => ({ student, items: QB.buildExam({ student, code: f.code, count: f.count, topics: f.topics, levels: f.levels, formats: f.formats, group: f.group }) })),
+      rows: f.students.map((student) => ({ student, items: QB.buildExam({ student, code: f.code, count: f.count, topics: f.topics, levels: f.levels, formats: f.formats, group: f.group, ver: f.ver }) })),
     };
     renderKey();
   });
@@ -73,6 +75,8 @@
     if (current.levels.length) u.searchParams.set("zorluk", current.levels.join(","));
     if (current.formats.length) u.searchParams.set("bicim", current.formats.join(","));
     u.searchParams.set("dil", UI.lang);
+    // v1 bağlantısı eskisi gibi sürümsüz kalır (öğrenci tarafında sürümsüz = v1)
+    if (current.ver > 1) u.searchParams.set("surum", current.ver);
     return u.toString();
   }
 
@@ -109,7 +113,7 @@
       tbody.append(tr);
     }
     // Başlık: yazdırılan anahtarda hangi sınava ait olduğu görünsün
-    const cap = [t("tabKey"), `${t("codeLabel")}: ${current.code}`, current.group ? UI.gradeName(current.group) : "", new Date().toLocaleDateString(lang)].filter(Boolean).join(" · ");
+    const cap = [t("tabKey"), `${t("codeLabel")}: ${QB.codeLabel(current.code, current.ver)}`, current.group ? UI.gradeName(current.group) : "", new Date().toLocaleDateString(lang)].filter(Boolean).join(" · ");
     out.append(el("p", { class: "key-caption" }, cap));
     out.append(el("div", { class: "table-scroll" }, el("table", {}, el("thead", {}, head), tbody)));
 
@@ -132,7 +136,7 @@
   $("printKey").addEventListener("click", () => window.print());
 
   QBPDF.bindButton($("pdfSheets"), () => ({
-    sheets: current.rows.map((row) => ({ student: row.student, code: current.code, items: row.items })),
+    sheets: current.rows.map((row) => ({ student: row.student, code: QB.codeLabel(current.code, current.ver), items: row.items })),
     includeKey: $("pdfKey").checked,
     filename: `${QBPDF.slug(current.code)}_${current.rows.length}.pdf`,
   }), $("pdfStatus"));
@@ -164,7 +168,7 @@
       area.append(el("section", { class: "sheet" },
         el("div", { class: "sheet-head" },
           el("span", {}, `${t("sheetName")}: ${row.student}`),
-          el("span", {}, `${t("sheetCode")}: ${current.code}`)),
+          el("span", {}, `${t("sheetCode")}: ${QB.codeLabel(current.code, current.ver)}`)),
         ol));
     }
     document.body.classList.add("printing-sheets");

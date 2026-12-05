@@ -130,6 +130,25 @@
     ),
     figure: levhaSekil({ fill: "liq", deco: "", ad: null }),
     // Kurgular: aynı model (türdeş levhada delik açılınca kütle merkezi; şekil ortak); farklı malzeme/ortam.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const u = Math.min(30, 180 / v.a), x0 = 40, y0 = 20, n = v.a;
+        const s = f.svg(x0 + n * u + 70, y0 + n * u + 36);
+        s.add(
+          f.rect(x0, y0, n * u, n * u, "liq"),
+          f.rect(x0 + v.hx * u, y0 + (n - v.hy - v.b) * u, v.b * u, v.b * u, "obj"),
+          // kareler sayılabilsin diye ızgara çizgileri levhanın ve deliğin üstünde
+          Array.from({ length: n - 1 }, (_, i) => f.line(x0 + (i + 1) * u, y0, x0 + (i + 1) * u, y0 + n * u, "thin") + f.line(x0, y0 + (i + 1) * u, x0 + n * u, y0 + (i + 1) * u, "thin")).join(""),
+          f.rect(x0 + v.hx * u, y0 + (n - v.hy - v.b) * u, v.b * u, v.b * u, "ghost"),
+          f.line(x0, y0, x0 + n * u, y0, "ln"), f.line(x0, y0 + n * u, x0 + n * u, y0 + n * u, "ln"),
+          f.line(x0, y0, x0, y0 + n * u, "ln"), f.line(x0 + n * u, y0, x0 + n * u, y0 + n * u, "ln"),
+          f.dot(x0, y0 + n * u, 3), f.text(x0 - 8, y0 + n * u + 10, "O", { a: "end" }),
+          f.dimH(x0 + n * u - u, x0 + n * u, y0 + n * u + 14, f.$("c") + " cm", true),
+        );
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: kare levha (ana şablon)
       { // 2: metal levha

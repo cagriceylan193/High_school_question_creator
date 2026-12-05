@@ -768,6 +768,50 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       else ok("erişilebilirlik: rubrikte tek kart + odak, şık grubu adları, sekmeler (ok tuşu), 44 px hedefler, hareket azaltma");
     }
 
+    // 2k) Başlık: tek "Görünüm" düğmesi (tema + yazı + boyut + dil) ve dar ekranda ☰ menü. Kayıtlı tercihler aynen,
+    //     dil değişince kutu açık kalır, dışarı tıklayınca / Esc ile kapanır, site adı hiçbir genişlikte kırpılmaz.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 414, height: 800 } });
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      await page.goto(BASE + "index.html?dil=tr");
+      await page.click("#viewToggle");
+      await page.click("label[for=view-theme-dark]");
+      await page.click("label[for=view-lang-de]");
+      const a = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, lang: document.documentElement.lang, saved: [localStorage.getItem("qb-theme"), localStorage.getItem("qb-lang")], open: document.getElementById("viewToggle").getAttribute("aria-expanded"), vis: !document.getElementById("viewPanel").hidden, checked: document.querySelector("input[name=view-lang]:checked").value }));
+      if (a.theme !== "dark" || a.lang !== "de" || a.saved.join() !== "dark,de" || a.open !== "true" || !a.vis || a.checked !== "de") fail(`görünüm: tema/dil ${JSON.stringify(a)}`);
+      await page.mouse.click(8, 780);
+      if ((await page.getAttribute("#viewToggle", "aria-expanded")) !== "false") fail("görünüm: dışarı tıklayınca kapanmadı");
+      await page.click("#menuToggle");
+      if ((await page.getAttribute("#menuToggle", "aria-expanded")) !== "true" || !(await page.isVisible("#siteNav a >> nth=4"))) fail("menü: ☰ ile açılmadı");
+      await page.click("#viewToggle");
+      if ((await page.getAttribute("#menuToggle", "aria-expanded")) !== "false") fail("menü: Görünüm açılınca kapanmadı");
+      await page.keyboard.press("Escape");
+      if ((await page.evaluate(() => document.activeElement.id)) !== "viewToggle" || !(await page.evaluate(() => document.getElementById("viewPanel").hidden))) fail("görünüm: Esc kapatmadı / odak düğmeye dönmedi");
+      if (errs.length) fail(`görünüm: ${errs.join(" | ")}`);
+      await ctx.close();
+      // Tüm sayfalarda, 3 dilde, farklı genişliklerde: site adı tam, taşma yok, başlık tek satır
+      for (const w of [320, 414, 641, 768, 1024, 1280]) {
+        const c2 = await browser.newContext({ viewport: { width: w, height: 800 } });
+        await block(c2);
+        for (const pg of PAGES) for (const lang of ["tr", "en", "de"]) {
+          const p = await c2.newPage();
+          await p.goto(BASE + pg + ".html?dil=" + lang);
+          const m = await p.evaluate(() => {
+            const h = document.getElementById("siteHeader"), n = h.querySelector(".brand-name").getBoundingClientRect(), v = h.querySelector(".view-toggle").getBoundingClientRect(), bn = h.querySelector(".brand-name");
+            const mt = h.querySelector(".menu-toggle"), menuBox = mt.offsetParent ? mt.getBoundingClientRect() : null;
+            return { trunc: bn.scrollWidth > bn.clientWidth + 1, hit: n.right > (menuBox ? menuBox.left : v.left) + 0.5, sw: document.documentElement.scrollWidth - innerWidth, hh: h.getBoundingClientRect().height, nav: h.querySelector(".nav").offsetParent !== null };
+          });
+          if (m.trunc || m.hit || m.sw > 0 || m.hh > 90) fail(`başlık ${pg}.html (${lang}, ${w} px): ${JSON.stringify(m)}`);
+          await p.close();
+        }
+        await c2.close();
+      }
+      ok("başlık: Görünüm düğmesi + ☰ menü; site adı tam, taşma yok (7 sayfa × 3 dil × 6 genişlik)");
+    }
+
     // 2j) Okunabilirlik (G2): "Aa" kutusundan düz yazı tipi + büyük boy; Esc kapatır ve odak düğmeye döner;
     //     seçim yenilemede boyamadan önce uygulanır; şekiller el yazısında kalır; 320 px'te başlık ve tüm
     //     şablonlar taşmaz. Varsayılan el yazısıdır.
@@ -780,13 +824,13 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       await page.goto(BASE + "sorular.html?ad=Yazi%20Deneme&kod=YAZI-E2E&sinif=10&n=4");
       await page.waitForSelector("#exam:not([hidden])");
       if ((await page.evaluate(() => document.documentElement.dataset.font || "")) !== "") fail("yazı seçeneği: varsayılan el yazısı olmalı");
-      await page.tap("#textToggle");
-      if ((await page.getAttribute("#textToggle", "aria-expanded")) !== "true" || !(await page.isVisible("#textPanel"))) fail("yazı seçeneği: kutu açılmadı");
-      await page.tap("label[for=txt-font-plain]");
-      await page.tap("label[for=txt-size-lg]");
+      await page.tap("#viewToggle");
+      if ((await page.getAttribute("#viewToggle", "aria-expanded")) !== "true" || !(await page.isVisible("#viewPanel"))) fail("yazı seçeneği: kutu açılmadı");
+      await page.tap("label[for=view-font-plain]");
+      await page.tap("label[for=view-size-lg]");
       await page.keyboard.press("Escape");
-      const st = await page.evaluate(() => ({ font: document.documentElement.dataset.font, size: document.documentElement.dataset.size, hidden: document.getElementById("textPanel").hidden, focus: document.activeElement.id }));
-      if (st.font !== "plain" || st.size !== "lg" || !st.hidden || st.focus !== "textToggle") fail(`yazı seçeneği: ${JSON.stringify(st)}`);
+      const st = await page.evaluate(() => ({ font: document.documentElement.dataset.font, size: document.documentElement.dataset.size, hidden: document.getElementById("viewPanel").hidden, focus: document.activeElement.id }));
+      if (st.font !== "plain" || st.size !== "lg" || !st.hidden || st.focus !== "viewToggle") fail(`yazı seçeneği: ${JSON.stringify(st)}`);
       await page.reload();
       await page.waitForSelector("#exam:not([hidden])");
       const r = await page.evaluate(() => {
@@ -842,8 +886,91 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       const same = key.every((k, i) => k.length > 1 || k === shown[i]);
       if (!same) fail(`öğretmen anahtarı (${key.join(",")}) öğrencinin sorularıyla (${shown.join(",")}) uyuşmuyor`);
       else ok("öğretmen anahtarı öğrenci bağlantısıyla aynı");
+      // İçerik sürümü: yeni bağlantı ?surum=2 taşır, öğrencinin otomatik kaydı sv: 2
+      const sv = await sp.evaluate(() => JSON.parse(localStorage.getItem("qb-exam")).sv);
+      if (!/[?&]surum=2(&|$)/.test(link)) fail(`içerik sürümü: öğretmen bağlantısında surum=2 yok (${link})`);
+      if (sv !== 2) fail(`içerik sürümü: yeni bağlantının otomatik kaydında sv=2 bekleniyordu, ${sv} var`);
       await ctx.close();
       await sctx.close();
+    }
+
+    // 3b) İçerik sürümü: sürümsüz (eski) bağlantı, öğretmenin v1 anahtarı, eski otomatik kayıt ve
+    //     Hesabım'daki eski kayıt canlı sitenin 4 Aralık 2026 (ad6e2be) sorularını verir
+    //     (dondurulmuş referans: tools/uyum-v1.json, ilk iki sınav ayarı); v2 Hesabım kaydı v2 sorularıyla açılır.
+    {
+      const REF = JSON.parse(fs.readFileSync(path.join(ROOT, "tools", "uyum-v1.json"), "utf8"));
+      const refOf = (c) => ({ ids: c.ids.map((i) => REF.ids[i]), letters: [...c.letters] });
+      const same = (shown, letters) => shown.length === letters.length && shown.every((s, i) => (letters[i] === "-" ? s === "rubrik" : s === letters[i]));
+      const shownLetters = (pg, sel) => pg.$$eval(sel, (lis) => lis.map((li) => { const r = li.querySelector(".choice.is-right .letter"); return r ? r.textContent.replace(")", "").trim() : "rubrik"; }));
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      await block(ctx);
+      const page = await ctx.newPage();
+      const errs = [];
+      watch(page, errs);
+      // a) Sürümsüz öğrenci bağlantısı = eski sorular
+      for (const c of REF.combos.slice(0, 2)) {
+        const want = refOf(c);
+        await page.goto(BASE + `sorular.html?ad=${encodeURIComponent(c.o.student)}&kod=${encodeURIComponent(c.o.code)}&sinif=${c.o.group}&n=${c.o.count}`);
+        await page.waitForSelector("#exam:not([hidden])");
+        const d = await page.evaluate(() => JSON.parse(localStorage.getItem("qb-exam")));
+        await checkExam(page);
+        const shown = await shownLetters(page, "#questions > li");
+        if (d.ids.join() !== want.ids.join() || !same(shown, want.letters) || d.sv !== 1) fail(`içerik sürümü: eski bağlantı (${c.o.code}) canlı sitedeki sorulardan farklı (kalıplar ${d.ids.join() === want.ids.join() ? "aynı" : "farklı"}, anahtar ${shown.join("")} ≠ ${want.letters.join("")}, sv=${d.sv})`);
+        else ok(`içerik sürümü: eski bağlantı ${c.o.code} (${want.ids.length} soru) ad6e2be ile aynı`);
+        await page.evaluate(() => localStorage.removeItem("qb-exam"));
+      }
+      const c0 = REF.combos[0], want0 = refOf(c0);
+      // b) Eski otomatik kayıt (sv alanı yok) "Devam et" ile eski sorularla açılır
+      await page.evaluate(([c, ids]) => localStorage.setItem("qb-exam", JSON.stringify({
+        v: 1, student: c.o.student, code: c.o.code, seedCode: c.o.code, count: c.o.count, topics: [], levels: [], formats: [], group: c.o.group,
+        retry: false, ids, info: { requested: ids.length, distinct: ids.length, repeated: false }, responses: ids.map(() => null), checked: false, savedId: null, at: Date.now(),
+      })), [c0, want0.ids]);
+      await page.goto(BASE + "sorular.html");
+      await page.click("#resumeBtn");
+      await page.waitForSelector("#exam:not([hidden])");
+      await checkExam(page);
+      const resumed = await shownLetters(page, "#questions > li");
+      if (!same(resumed, want0.letters)) fail(`içerik sürümü: eski otomatik kayıt farklı sorularla açıldı (${resumed.join("")} ≠ ${want0.letters.join("")})`);
+      else ok("içerik sürümü: eski otomatik kayıt eski sorularla açıldı");
+      await page.evaluate(() => localStorage.removeItem("qb-exam"));
+      // c) Öğretmen v1 seçince anahtar eski anahtarla aynı, bağlantı sürümsüz
+      await page.goto(BASE + "ogretmen.html");
+      await page.click(`label[for=sinif-${c0.o.group}]`);
+      await page.fill("#code", c0.o.code);
+      await page.fill("#count", String(c0.o.count));
+      await page.selectOption("#ver", "1");
+      await page.fill("#students", c0.o.student);
+      await page.click("#keyForm button[type=submit]");
+      await page.waitForSelector("#shareBox:not([hidden])");
+      const key = await page.$$eval("#keyOut tbody tr:first-child td", (tds) => tds.slice(1).map((td) => td.textContent.trim()));
+      const link1 = await page.inputValue("#shareLink");
+      if (/surum=/.test(link1)) fail(`içerik sürümü: v1 bağlantısı sürüm taşımamalı (${link1})`);
+      if (key.length !== want0.letters.length || !key.every((k, i) => (want0.letters[i] === "-" ? k.length > 1 || k === "" || !/^[A-E]$/.test(k) : k === want0.letters[i]))) fail(`içerik sürümü: öğretmen v1 anahtarı (${key.join(",")}) eski anahtarla (${want0.letters.join("")}) aynı değil`);
+      else ok("içerik sürümü: öğretmen v1 anahtarı eski anahtarla aynı");
+      // d) Hesabım: eski (etiketsiz tohum) kayıt eski sorularla, "V2:" etiketli kayıt v2 sorularıyla incelenir
+      const v2 = await page.evaluate(([c]) => {
+        const items = QB.buildExam({ student: c.o.student, code: c.o.code, count: c.o.count, group: c.o.group, ver: 2 });
+        return { ids: items.map((i) => i.tpl.id), letters: items.map((i) => (i.choices ? QB.LETTERS[i.choices.findIndex((x) => x.correct)] : "-")) };
+      }, [c0]);
+      await page.evaluate(([c, ids, ids2]) => {
+        const seed = QB.examSeed(c.o.student, c.o.code);
+        const att = (id, s, list) => ({ id, at: id === "a2" ? "2026-12-05T10:00:00.000Z" : "2026-12-01T10:00:00.000Z", code: c.o.code, student: c.o.student, lang: "tr", count: list.length, topics: [], levels: [], seed: s, ids: list, resp: list.map(() => null), ok: list.map(() => false), score: 0, total: list.length });
+        localStorage.setItem("qb-accounts-v1", JSON.stringify({ v: 1, users: { u1: { id: "u1", name: c.o.student, cls: "", created: new Date().toISOString(), pin: "", history: [att("a2", QB.tagSeed(seed, 2), ids2), att("a1", seed, ids)] } } }));
+        localStorage.setItem("qb-current", "u1");
+      }, [c0, want0.ids, v2.ids]);
+      await page.goto(BASE + "hesap.html");
+      await page.waitForSelector(".hist-item");
+      for (let k = 0; k < 2; k++) await page.click(`.hist-item:nth-child(${k + 1}) .actions button:first-child`);
+      await page.waitForSelector(".hist-item:nth-child(2) .hist-review:not([hidden]) li");
+      const h2 = await shownLetters(page, ".hist-item:nth-child(1) .hist-review ol.questions > li");
+      const h1 = await shownLetters(page, ".hist-item:nth-child(2) .hist-review ol.questions > li");
+      const codes = await page.$$eval(".hist-code", (a) => a.map((x) => x.textContent));
+      if (!same(h1, want0.letters)) fail(`içerik sürümü: Hesabım'daki eski kayıt farklı sorularla açıldı (${h1.join("")} ≠ ${want0.letters.join("")})`);
+      else ok("içerik sürümü: Hesabım'daki eski kayıt eski sorularla incelendi");
+      if (!same(h2, v2.letters)) fail(`içerik sürümü: Hesabım'daki v2 kaydı v2 sorularıyla açılmadı (${h2.join("")} ≠ ${v2.letters.join("")})`);
+      if (!/· v2$/.test(codes[0] || "") || /· v/.test(codes[1] || "")) fail(`içerik sürümü: Hesabım kod etiketi beklenmedik (${codes.join(" | ")})`);
+      if (errs.length) fail("içerik sürümü: " + errs.join("; "));
+      await ctx.close();
     }
 
     // 3a) Soru sayısı: tek kalıplı konu (9. sınıf Hareket) → istenen 10 soru + açıklama; öğretmen

@@ -125,6 +125,19 @@
     ),
     figure: gucSekil({ ad: "car" }),
     // Kurgular: aynı model (grafik altı alan W = ∫P dt = ΔE_k); farklı araç. Grafik ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(330, 210);
+        s.add(f.graph({
+          x: 60, y: 30, w: 215, h: 140, xmax: v.t3 * 1.12, ymax: v.P0 * 1.3,
+          xticks: [v.t1, v.t2, v.t3], yticks: [v.P0], fx: (x) => f.n(x), fy: (y) => f.n(y),
+          xLabel: f.t({ tr: "t (s)", en: "t (s)", de: "t (s)" }), yLabel: "P (kW)",
+          pts: [[0, 0], [v.t1, v.P0], [v.t2, v.P0], [v.t3, 0]],
+        }));
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: ana şablon
       { // 2: elektrikli scooter
@@ -280,6 +293,30 @@
     ),
     figure: kaydirakSekil({ mark: "dot" }),
     // Kurgular: aynı model (sürtünmesiz kaydırakta enerji korunumu, v = √(2gh)); farklı ortam. Şekil ve yargılar ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(340, 222);
+        const base = 185, u = 120 / 7.2;
+        s.add(f.ground(8, 332, base));
+        const tracks = [["K", 18, v.hK, v.mK, v.lK, 0], ["L", 123, v.hL, v.mL, v.lL, 1], ["M", 228, v.hM, v.mM, v.lM, 2]];
+        for (const [n, x0, h, m, l, kind] of tracks) {
+          const xs = x0 + 36, ys = base - h * u, Hh = base - ys, xe = x0 + 98;
+          let tr;
+          if (kind === 0) tr = f.line(xs, ys, xe, base, "track");
+          else if (kind === 1) tr = f.curve([[xs, ys], [xs + 7, ys + 0.55 * Hh], [xs + 24, ys + 0.88 * Hh], [xe, base]], "track");
+          else tr = f.curve([[xs, ys], [xs + 22, ys + 0.12 * Hh], [xs + 36, ys + 0.6 * Hh], [xs + 52, ys + 0.8 * Hh], [xe, base]], "track");
+          s.add(
+            tr, f.line(xs, ys, xs, base, "thin"),
+            f.dimV(x0 + 28, ys, base, ""),
+            f.text(x0 + 20, Math.min((ys + base) / 2, base - 16), f.n(h) + " m", { cls: "mut", a: "end" }),
+            f.circle(xs + 6, ys - 7, 6.5), f.text(xs + 6, ys - 22, n + " (" + f.n(m) + " kg)"),
+            f.text(x0 + 67, base + 22, "ℓ = " + f.n(l) + " m", { cls: "mut" }),
+          );
+        }
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: ana şablon
       { // 2: su parkı
@@ -366,6 +403,21 @@
     ),
     figure: atisSekil({ kind: "ball" }),
     // Kurgular: aynı model (E korunumu, v² = u² + 2gh; yön önemsiz); farklı nesne ve ortam. Tablo ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(340, 178);
+        const D = (y) => (y === 1 ? "↑" : y === 2 ? "→" : "↓");
+        s.add(f.table(5, 8, [156, 58, 58, 58], 32, [
+          [f.t({ tr: "Top", en: "Ball", de: "Ball" }), "K", "L", "M"],
+          [f.t({ tr: "Kütle (kg)", en: "Mass (kg)", de: "Masse (kg)" }), f.n(v.mK), f.n(v.mL), f.n(v.mM)],
+          [f.t({ tr: "Yükseklik (m)", en: "Height (m)", de: "Höhe (m)" }), f.n(v.hK), f.n(v.hL), f.n(v.hM)],
+          [f.t({ tr: "Atış sürati (m/s)", en: "Launch speed (m/s)", de: "Abwurfgeschw. (m/s)" }), f.n(v.uK), f.n(v.uL), f.n(v.uM)],
+          [f.t({ tr: "Atış yönü", en: "Direction", de: "Richtung" }), D(v.yK), D(v.yL), D(v.yM)],
+        ]));
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: ana şablon
       { // 2: balkondan atılan nesneler
