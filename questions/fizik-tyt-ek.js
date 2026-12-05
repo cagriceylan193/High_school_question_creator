@@ -766,7 +766,8 @@
       const r = Math.PI / 6, hr = 70, hl = up ? hr - h * 0.5 * px : hr + h * 0.5 * px, xs = x2 - 40, Lr = hr / Math.sin(r), xe = xs + Lr * Math.cos(r);
       s.add(f.path("M" + x1 + "," + (yb - hl) + " L" + x1 + "," + yb + " L" + xs + "," + yb + " L" + xe + "," + (yb - hr), cls), f.line(x1 - 13, 56, x1 + 13, 56, "ln"), f.polyline([[x1 - 13, 56], [x1 - 13, yb + 11.3], [xs + 6.5, yb + 11.3], [xe + 6.5, yb - hr + 11.3]], "ln"), f.polyline([[x1 + 13, 56], [x1 + 13, yb - 11.3], [xs - 6.5, yb - 11.3], [xe - 6.5, yb - hr - 11.3]], "ln"),
         f.dashed(x1 + 14, yb - hl, xe + 30, yb - hl), f.dashed(x1 + 14, yb - hr, xe + 30, yb - hr), f.dimV(xe + 24, yb - Math.max(hl, hr), yb - Math.min(hl, hr), "h = ?", false),
-        f.text(xs + 40, yb + 26, f.t({ tr: "eğik kol: tüp boyunca ", en: "inclined arm: along the tube ", de: "geneigter Schenkel: entlang des Rohrs " }) + o.L + " cm, 30°", { size: 11, cls: "mut", halo: true }));
+        f.text(xs + 40, yb + 24, f.t({ tr: "eğik kol:", en: "inclined arm:", de: "geneigter Schenkel:" }), { size: 11, cls: "mut", halo: true }),
+        f.text(xs + 40, yb + 40, f.t({ tr: "tüp boyunca ", en: "along the tube ", de: "entlang des Rohrs " }) + o.L + " cm, 30°", { size: 11, cls: "mut", halo: true }));
       return s;
     }
     const yLA = up ? 130 + h * px / 2 : 130 - h * px / 2, yRA = up ? yLA - h * px : yLA + h * px;
