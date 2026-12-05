@@ -409,8 +409,7 @@
         truth: "1 - s3" },
     ],
     // yanılgı: merceğin yarısı kapatılırsa görüntünün de yarısı kaybolur
-    // yedek: yalnız III. yargı doğruyken yanılgı boş kalacağından o durumda I. yargı "doğru" işaretlenir
-    lures: [["if(s3 or if(s1, u > f, u < f) or if(s2, u < 2 * f, u > 2 * f), if(s1, u > f, u < f), 1)", "if(s2, u < 2 * f, u > 2 * f)", "s3"]],
+    lures: [["if(not (if(s1, u > f, u < f)) and not (if(s2, u < 2 * f, u > 2 * f)) and s3 == 0, 1, if(s1, u > f, u < f))", "if(s2, u < 2 * f, u > 2 * f)", "s3"]],
     text: T(
       "Odak uzaklığı {f} cm olan ince kenarlı (yakınsak) bir merceğin asal ekseni üzerine, mercekten {u} cm uzağa, asal eksene dik duran küçük bir cisim konuyor. Buna göre,",
       "A small object standing perpendicular to the principal axis is placed on the principal axis of a thin converging lens of focal length {f} cm, {u} cm from the lens.",

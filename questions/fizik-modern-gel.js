@@ -122,7 +122,11 @@
     ],
     // L1: ışığın enerjisini doğrudan elektrona veren ve şiddeti enerjiyle karıştıran öğrenci
     // L2: dalga boyu büyük olan ışığı daha enerjik sanan öğrenci
-    lures: [["1 - s1", "1 - s2", "E2 > W"], ["s1", "s2", "lam2 > lam"]],
+    lures: [["if(s1 == 1 and s2 == 1 and not (E2 > W), 1, 1 - s1)", "1 - s2", "E2 > W"], ["if(s1 == 0 and s2 == 0 and E2 > W, 1, s1)", "s2", "lam2 > lam"]],
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["1 - s1", "1 - s2", "E2 > W"], ["s1", "s2", "lam2 > lam"]],
+    },
     text: T(
       "Bağlanma enerjisi (eşik enerjisi) {W} eV olan bir metal yüzeye dalga boyu {lam} nm olan ışık düşürülüyor ve yüzeyden elektron sökülüyor. Buna göre (h·c = 1240 eV·nm),",
       "Light of wavelength {lam} nm falls on a metal surface with a work function of {W} eV, and electrons are ejected. Therefore (h·c = 1240 eV·nm),",
