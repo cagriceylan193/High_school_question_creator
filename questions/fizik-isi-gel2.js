@@ -170,12 +170,16 @@
     ],
     // yanılgı 1: kütlesi büyük olan "baskındır" — ısı m·T'si büyük olandan akar ve büyük kütlenin sıcaklığı daha çok değişir;
     // yanılgı 2: kütle önemsenmez — denge sıcaklığı basit ortalamadır ve kütlesi büyük olanın sıcaklığı da en az onun kadar değişir
-    lures: [["if(s1, mK * TK > mL * TL, mL * TL > mK * TK)", "s2", "1 - s3"], ["if(s1, TK > TL, TL > TK)", "1 - s2", "1 - s3"]],
+    lures: [["if(s1, mK * TK > mL * TL, mL * TL > mK * TK)", "s2", "1 - s3"], ["if(s2 == 1 and s3 == 1 and not (if(s1, TK > TL, TL > TK)), 1, if(s1, TK > TL, TL > TK))", "1 - s2", "1 - s3"]],
     text: T(
       "Isıca yalıtılmış bir kap, ısıyı iyi ileten ince bir levhayla iki bölmeye ayrılmıştır. Bölmelere aynı sıvıdan K ve L örnekleri konuyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Isı alışverişi yalnız K ile L arasında olduğuna göre,",
       "A thermally insulated container is divided into two compartments by a thin sheet that conducts heat well. Samples K and L of the same liquid are put into the compartments: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. Heat is exchanged only between K and L.",
       "Ein wärmeisoliertes Gefäß ist durch ein dünnes, gut wärmeleitendes Blech in zwei Kammern geteilt. In die Kammern kommen die Proben K und L derselben Flüssigkeit: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Wärme wird nur zwischen K und L ausgetauscht.",
     ),
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["if(s1, mK * TK > mL * TL, mL * TL > mK * TK)", "s2", "1 - s3"], ["if(s1, TK > TL, TL > TK)", "1 - s2", "1 - s3"]],
+    },
     scenarios: [
       {}, // 1: levhayla bölünmüş kap
       { // 2: iki hazneli termos
