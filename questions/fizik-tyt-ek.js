@@ -558,7 +558,7 @@
           "Lamps K and L (R<sub>K</sub> = {RK} Ω, R<sub>L</sub> = {RL} Ω) are in series, and lamp M (R<sub>M</sub> = {RM} Ω) is connected in parallel with this pair across a {V} V source. What is the relationship between their powers (brightness) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Constant lamp resistances, ideal source)",
           "Die Lampen K und L (R<sub>K</sub> = {RK} Ω, R<sub>L</sub> = {RL} Ω) liegen in Reihe; die Lampe M (R<sub>M</sub> = {RM} Ω) ist parallel zu diesem Paar an {V} V angeschlossen. Welche Beziehung besteht zwischen den Leistungen (Helligkeiten) P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>? (Konstante Widerstände, ideale Quelle)"),
         figure: (v, f) => {
-          const s = f.svg(320, 200);
+          const s = f.svg(320, 208);
           const lamp = (x, y, n) => f.ampul(x, y, 13) + f.text(x, y - 24, n);
           s.add(f.line(40, 50, 107, 50), lamp(120, 50, "K"), f.line(133, 50, 187, 50), lamp(200, 50, "L"), f.line(213, 50, 280, 50));
           s.add(f.line(40, 110, 147, 110), lamp(160, 110, "M"), f.line(173, 110, 280, 110), f.dot(40, 110), f.dot(280, 110));
@@ -628,7 +628,7 @@
           "Lamps L, M and N (R<sub>L</sub> = {RL} Ω, R<sub>M</sub> = {RM} Ω, R<sub>N</sub> = {RN} Ω) are in parallel, and this group is in series with lamp K (R<sub>K</sub> = {RK} Ω) across a {V} V source. What is the relationship between the powers P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, P<sub>N</sub>? (Constant lamp resistances, ideal source)",
           "Die Lampen L, M und N (R<sub>L</sub> = {RL} Ω, R<sub>M</sub> = {RM} Ω, R<sub>N</sub> = {RN} Ω) sind parallel geschaltet; diese Gruppe liegt mit der Lampe K (R<sub>K</sub> = {RK} Ω) in Reihe an {V} V. Welche Beziehung besteht zwischen den Leistungen P<sub>K</sub>, P<sub>L</sub>, P<sub>M</sub>, P<sub>N</sub>? (Konstante Widerstände, ideale Quelle)"),
         figure: (v, f) => {
-          const s = f.svg(330, 230);
+          const s = f.svg(330, 238);
           const lamp = (x, y, n) => f.ampul(x, y, 12) + f.text(x, y - 22, n);
           s.add(f.line(30, 100, 68, 100), lamp(80, 100, "K"), f.line(92, 100, 150, 100), f.line(150, 40, 150, 160), f.line(280, 40, 280, 160));
           [[40, "L"], [100, "M"], [160, "N"]].forEach(([y, n]) => s.add(f.line(150, y, 203, y), lamp(215, y, n), f.line(227, y, 280, y), f.dot(150, y), f.dot(280, y)));

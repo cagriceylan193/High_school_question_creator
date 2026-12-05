@@ -1316,7 +1316,7 @@ QB.add({
         de: "In der abgebildeten Schaltung liegen ein Widerstand R<sub>1</sub> = {R1} Ω und ein unbekannter Widerstand R<sub>2</sub> in Reihe an einer Spannungsquelle mit {V} V. Ein ideales Voltmeter an R<sub>1</sub> zeigt {V1} V. Wie groß ist R<sub>2</sub> in Ohm? (Der Innenwiderstand ist vernachlässigbar.)",
       },
       figure: (v, f) => {
-        const s = f.svg(320, 200);
+        const s = f.svg(320, 208);
         s.add(f.resistor(40, 80, 160, 80, "R_1 = " + f.$("R1") + " Ω"), f.resistor(160, 80, 280, 80, "R_2 = ?"));
         s.add(f.line(40, 80, 40, 170), f.line(280, 80, 280, 170), f.battery(40, 170, 280, 170, f.$("V") + " V"));
         s.add(f.line(60, 80, 60, 30), f.line(140, 80, 140, 30), f.line(60, 30, 88, 30), f.line(112, 30, 140, 30), f.voltmetre(100, 30));
@@ -1342,7 +1342,7 @@ QB.add({
         de: "Eine Lampe mit {RL} Ω Widerstand ist mit einem Schiebewiderstand in Reihe an eine Spannungsquelle mit {V} V angeschlossen. Auf welchen Widerstand in Ohm muss der Schiebewiderstand eingestellt werden, damit {I} A durch die Lampe fließen? (Der Innenwiderstand ist vernachlässigbar.)",
       },
       figure: (v, f) => {
-        const s = f.svg(320, 190);
+        const s = f.svg(320, 198);
         s.add(f.line(40, 60, 110, 60), f.ampul(125, 60, 15), f.line(140, 60, 170, 60));
         s.add(f.text(125, 30, f.$("RL") + " Ω", { cls: "mut" }), f.resistor(170, 60, 280, 60, ""), f.arrow(200, 85, 252, 38), f.text(226, 98, f.t({ tr: "reosta", en: "rheostat", de: "Schiebewiderstand" }), { cls: "mut" }));
         s.add(f.line(40, 60, 40, 160), f.line(280, 60, 280, 160), f.battery(40, 160, 280, 160, f.$("V") + " V"));
@@ -1367,7 +1367,7 @@ QB.add({
         de: "Eine LED wird mit einem Schutzwiderstand von {R} Ω in Reihe an eine Spannungsquelle mit {V} V angeschlossen. Solange die LED leuchtet, bleibt die Spannung an ihr konstant bei {VL} V. Welcher Strom in mA fließt im Stromkreis? (Der Innenwiderstand ist vernachlässigbar.)",
       },
       figure: (v, f) => {
-        const s = f.svg(320, 180);
+        const s = f.svg(320, 188);
         s.add(f.resistor(40, 50, 160, 50, f.$("R") + " Ω"), f.line(160, 50, 200, 50), f.diyot(200, 50), f.line(224, 50, 280, 50));
         s.add(f.arrow(214, 30, 228, 16, "thin", 6), f.arrow(222, 34, 236, 20, "thin", 6), f.text(212, 80, "LED · " + f.$("VL") + " V", { cls: "mut" }));
         s.add(f.line(40, 50, 40, 150), f.line(280, 50, 280, 150), f.battery(40, 150, 280, 150, f.$("V") + " V"));

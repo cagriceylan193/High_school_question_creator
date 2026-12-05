@@ -160,6 +160,24 @@
     ],
   });
 
+  // iv-grafik: etiketler dikey kesikli/yatay kılavuz çizgilerin dışında (v2); mini devre (k2/k4)
+  const ivEtiket = (f, g, X, Y, v, k, v2) => v2
+    ? [f.text(g.x + g.w + 8, Y(v.IY * k), "Y", { cls: "b", a: "start" }), f.text(g.x + g.w + 8, Y(v.IX * k), "X", { cls: "b", a: "start" })]
+    : [f.text(X(v.V0 * k) + 10, Y(v.IY * k), "Y", { cls: "b", a: "start" }), f.text(X(v.V0 * k) + 10, Y(v.IX * k), "X", { cls: "b", a: "start" })];
+  function ivMini(f, v, mod) { // mod: "seri-U" | "ana-akim"; y0 = 236'dan aşağı
+    const s = [], par = !!v.p && mod === "ana-akim";
+    if (!par) {
+      s.push(f.line(50, 258, 80, 258), f.resistor(80, 258, 150, 258, "X"), f.line(150, 258, 190, 258), f.resistor(190, 258, 260, 258, "Y"), f.line(260, 258, 290, 258),
+        f.line(290, 258, 290, 312));
+      if (mod === "seri-U") s.push(f.line(50, 258, 50, 312), f.text(v.q ? 225 : 115, 284, v.q ? "U_Y = ?" : "U_X = ?", { cls: "b" }));
+      else s.push(f.line(50, 258, 50, 273), f.ampermetre(50, 285), f.line(50, 297, 50, 312), f.text(72, 285, "I", { a: "start" }));
+    } else {
+      s.push(f.line(50, 246, 80, 246), f.resistor(80, 246, 250, 246, "X"), f.line(250, 246, 290, 246), f.line(80, 246, 80, 284), f.line(80, 284, 110, 284), f.resistor(110, 284, 220, 284, "Y"), f.line(220, 284, 250, 284), f.line(250, 284, 250, 246),
+        f.dot(80, 246, 2.5), f.dot(250, 246, 2.5), f.line(50, 246, 50, 268), f.ampermetre(50, 280, { r: 12 }), f.line(50, 292, 50, 312), f.line(290, 246, 290, 312), f.text(72, 280, "I", { a: "start" }));
+    }
+    s.push(f.battery(50, 312, 290, 312, mod === "seri-U" ? f.$("Vb") + " V" : "V = ?"));
+    return s;
+  }
   // ---------- 2) Akım–gerilim grafiği: iki iletken seri ya da paralel bağlanınca ana akım (grafikli) ----------
   // R = V/I (grafiğin eğiminin tersi) ; seri: I = V/(R_X + R_Y) ; paralel: I = V/R_X + V/R_Y
   add({
@@ -195,8 +213,7 @@
         f.graph({ ...g, xticks: [v.V0], yticks: [v.IX, v.IY], fx: (x) => f.n(x), fy: (y) => f.n(y),
           xLabel: "V (V)", yLabel: "I (A)", pts: [[0, 0], [v.V0 * k, v.IY * k]] }),
         f.polyline([[X(0), Y(0)], [X(v.V0 * k), Y(v.IX * k)]], "plot"),
-        f.text(X(v.V0 * k) + 10, Y(v.IY * k), "Y", { cls: "b", a: "start" }),
-        f.text(X(v.V0 * k) + 10, Y(v.IX * k), "X", { cls: "b", a: "start" }),
+        ...ivEtiket(f, g, X, Y, v, k, !!f.dimHalo),
       );
       return s;
     },
@@ -214,11 +231,11 @@
           "The current–voltage graph of conductors X and Y is shown. The conductors are connected in series to a {Vb} V source with negligible internal resistance. What is the voltage across conductor {if:q|Y|X}, in V? (The resistances are constant.)",
           "Das Strom-Spannungs-Diagramm der Leiter X und Y ist abgebildet. Die Leiter werden in Reihe an eine Quelle mit {Vb} V und vernachlässigbarem Innenwiderstand angeschlossen. Welche Spannung in V liegt am Leiter {if:q|Y|X}? (Die Widerstände sind konstant.)"),
         figure: (v, f) => {
-          const s = f.svg(340, 230);
+          const s = f.svg(340, 350);
           const g = { x: 60, y: 30, w: 210, h: 160, xmax: v.V0 * 1.35, ymin: 0, ymax: v.IY * 1.3 };
           const X = (t) => g.x + (t / g.xmax) * g.w, Y = (i) => g.y + g.h - (i / g.ymax) * g.h, k = 1.2;
           s.add(f.graph({ ...g, xticks: [v.V0], yticks: [v.IX, v.IY], fx: (x) => f.n(x), fy: (y) => f.n(y), xLabel: "V (V)", yLabel: "I (A)", pts: [[0, 0], [v.V0 * k, v.IY * k]] }),
-            f.polyline([[X(0), Y(0)], [X(v.V0 * k), Y(v.IX * k)]], "plot"), f.text(X(v.V0 * k) + 10, Y(v.IY * k), "Y", { cls: "b", a: "start" }), f.text(X(v.V0 * k) + 10, Y(v.IX * k), "X", { cls: "b", a: "start" }));
+            f.polyline([[X(0), Y(0)], [X(v.V0 * k), Y(v.IX * k)]], "plot"), ...ivEtiket(f, g, X, Y, v, k, true), ...ivMini(f, v, "seri-U"));
           return s;
         },
         steps: {
@@ -259,11 +276,11 @@
           "The current–voltage graph of conductors X and Y is shown. When they are connected in {if:p|parallel|series} to a source with negligible internal resistance, an ideal ammeter in the main line reads {Im} A. What is the source voltage, in V? (The resistances are constant.)",
           "Das Strom-Spannungs-Diagramm der Leiter X und Y ist abgebildet. Werden sie {if:p|parallel|in Reihe} an eine Quelle mit vernachlässigbarem Innenwiderstand angeschlossen, zeigt ein ideales Amperemeter in der Hauptleitung {Im} A. Wie groß ist die Quellenspannung in V? (Die Widerstände sind konstant.)"),
         figure: (v, f) => {
-          const s = f.svg(340, 230);
+          const s = f.svg(340, 350);
           const g = { x: 60, y: 30, w: 210, h: 160, xmax: v.V0 * 1.35, ymin: 0, ymax: v.IY * 1.3 };
           const X = (t) => g.x + (t / g.xmax) * g.w, Y = (i) => g.y + g.h - (i / g.ymax) * g.h, k = 1.2;
           s.add(f.graph({ ...g, xticks: [v.V0], yticks: [v.IX, v.IY], fx: (x) => f.n(x), fy: (y) => f.n(y), xLabel: "V (V)", yLabel: "I (A)", pts: [[0, 0], [v.V0 * k, v.IY * k]] }),
-            f.polyline([[X(0), Y(0)], [X(v.V0 * k), Y(v.IX * k)]], "plot"), f.text(X(v.V0 * k) + 10, Y(v.IY * k), "Y", { cls: "b", a: "start" }), f.text(X(v.V0 * k) + 10, Y(v.IX * k), "X", { cls: "b", a: "start" }));
+            f.polyline([[X(0), Y(0)], [X(v.V0 * k), Y(v.IX * k)]], "plot"), ...ivEtiket(f, g, X, Y, v, k, true), ...ivMini(f, v, "ana-akim"));
           return s;
         },
         steps: {
@@ -284,7 +301,7 @@
           "Das Strom-Spannungs-Diagramm des Leiters X ist abgebildet. X wird mit einem unbekannten Leiter Y in Reihe an eine Quelle mit {Vb} V (Innenwiderstand vernachlässigbar) angeschlossen; es fließen {Ib} A. Wie groß ist der Widerstand von Y in Ω? (Die Widerstände sind konstant.)"),
         figure: (v, f) => {
           const s = f.svg(320, 230);
-          s.add(f.graph({ x: 60, y: 30, w: 200, h: 160, xmax: v.V0 * 1.4, ymin: 0, ymax: v.IX * 1.4, xticks: [v.V0], yticks: [v.IX], fx: (x) => f.n(x), fy: (y) => f.n(y), xLabel: "V (V)", yLabel: "I (A)", pts: [[0, 0], [v.V0 * 1.25, v.IX * 1.25]] }), f.text(240, 50, "X", { cls: "b" }));
+          s.add(f.graph({ x: 60, y: 30, w: 200, h: 160, xmax: v.V0 * 1.4, ymin: 0, ymax: v.IX * 1.4, xticks: [v.V0], yticks: [v.IX], fx: (x) => f.n(x), fy: (y) => f.n(y), xLabel: "V (V)", yLabel: "I (A)", pts: [[0, 0], [v.V0 * 1.25, v.IX * 1.25]] }), f.text(v.V0 * 1.25 / (v.V0 * 1.4) * 200 + 72, 190 - 160 / 1.4 * 1.25, "X", { cls: "b", a: "start" }));
           return s;
         },
         steps: {
@@ -508,7 +525,7 @@
           "In the circuit shown, R<sub>1</sub> = {R1} Ω, R<sub>2</sub> = {R2} Ω, R<sub>3</sub> = {R3} Ω and the source voltage is {V} V. Ammeter K is in the main line, L in the branch of R<sub>2</sub>, M in the branch of R<sub>3</sub>. How are the readings I<sub>K</sub>, I<sub>L</sub>, I<sub>M</sub> of the ideal ammeters related?",
           "In der Schaltung ist R<sub>1</sub> = {R1} Ω, R<sub>2</sub> = {R2} Ω, R<sub>3</sub> = {R3} Ω und die Quellenspannung {V} V. Amperemeter K liegt in der Hauptleitung, L im Zweig von R<sub>2</sub>, M im Zweig von R<sub>3</sub>. Wie verhalten sich die Anzeigen I<sub>K</sub>, I<sub>L</sub>, I<sub>M</sub> der idealen Amperemeter zueinander?"),
         figure: (v, f) => {
-          const s = f.svg(380, 210);
+          const s = f.svg(380, 218);
           const am = (x, y, n) => f.olcuAleti(x, y, n);
           s.add(f.line(30, 40, 50, 40), am(62, 40, "K"), f.line(74, 40, 90, 40), f.resistor(90, 40, 190, 40, "R_1 = " + f.$("R1") + " Ω"), f.line(190, 40, 330, 40), f.dot(230, 40), f.dot(330, 40));
           s.add(f.line(230, 40, 230, 58), am(230, 70, "L"), f.line(230, 82, 230, 95), f.resistor(230, 95, 230, 160, "R_2"), f.line(230, 160, 230, 180));
