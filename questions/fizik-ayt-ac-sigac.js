@@ -53,6 +53,117 @@
       }));
       return s;
     },
+    // Kurgular: ortalama güç (ana), R istenir (kosinüs grafik), gerilim grafiğinden güç, ısıtıcıda ısı enerjisi, tepe akım istenir (sembolik grafik).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: ters soru: direnç (grafikten Im, verilen ortalama güç)
+        vars: {
+          Im: { values: [2, 4, 5, 6, 8, 10] }, R: { values: [10, 15, 20, 25, 30, 40, 50] }, Tm: { values: [10, 20, 40] },
+          P: "Im * Im * R / 2",
+        },
+        where: ["abs(P - round(P)) < 0.000001", "P <= 2500", ...distinct(["R", "R / 2", "2 * R", "P / Im", "2 * P / Im"], 0)],
+        answer: "R", decimals: 0, unit: "Ω",
+        distractors: ["R / 2", "2 * R", "P / Im", "2 * P / Im"],
+        text: T(
+          "Bir saç kurutma makinesinin ısıtıcı teli alternatif akım kaynağına bağlanıyor. Telden geçen akımın zamana bağlı grafiği şekildeki gibidir ve telde harcanan ortalama güç {P} W'tır. Buna göre ısıtıcı telin direnci kaç Ω'dur?",
+          "The heating wire of a hair dryer is connected to an alternating-current source. The graph shows the current through the wire against time, and the average power dissipated in the wire is {P} W. What is the resistance of the wire, in Ω?",
+          "Der Heizdraht eines Haartrockners ist an eine Wechselstromquelle angeschlossen. Das Diagramm zeigt den Strom durch den Draht über der Zeit; die mittlere Leistung im Draht beträgt {P} W. Wie groß ist der Widerstand des Drahtes in Ω?"),
+        figure: (v, f) => {
+          const s = f.svg(340, 200);
+          const pts = [];
+          for (let i = 0; i <= 120; i++) { const t = (2 * v.Tm * i) / 120; pts.push([t, v.Im * Math.cos((2 * Math.PI * t) / v.Tm)]); }
+          s.add(f.graph({
+            x: 58, y: 24, w: 205, h: 150, xmax: 2.15 * v.Tm, ymin: -v.Im * 1.3, ymax: v.Im * 1.3,
+            xticks: [v.Tm / 2, v.Tm, 1.5 * v.Tm, 2 * v.Tm], yticks: [v.Im, 0, -v.Im], fx: (x) => f.n(x), fy: (y) => f.n(y),
+            xLabel: "t (ms)", yLabel: "I (A)", pts,
+          }));
+          return s;
+        },
+        steps: {
+          tr: ["Grafikten akımın tepe değeri I<sub>m</sub> = {Im} A'dir; etkin değer I<sub>e</sub>² = I<sub>m</sub>² / 2 = {=Im*Im/2} A².", "Ortalama güç P = I<sub>e</sub>² · R olduğundan R = P / I<sub>e</sub>² = {P} / {=Im*Im/2}.", "R = {R} Ω. (Sık hata: etkin değer yerine tepe değeriyle bölmek; bu R'yi iki katı gösterir: {=2*R} Ω.)"],
+          en: ["From the graph the peak current is I<sub>m</sub> = {Im} A; so I<sub>e</sub>² = I<sub>m</sub>² / 2 = {=Im*Im/2} A².", "Average power P = I<sub>e</sub>² · R, so R = P / I<sub>e</sub>² = {P} / {=Im*Im/2}.", "R = {R} Ω. (Common mistake: dividing by the peak value squared instead; that gives half of R: {=R/2} Ω.)"],
+          de: ["Aus dem Diagramm: Scheitelwert I<sub>m</sub> = {Im} A; also I<sub>e</sub>² = I<sub>m</sub>² / 2 = {=Im*Im/2} A².", "Mittlere Leistung P = I<sub>e</sub>² · R, also R = P / I<sub>e</sub>² = {P} / {=Im*Im/2}.", "R = {R} Ω. (Häufiger Fehler: durch den quadrierten Scheitelwert teilen; das ergibt die Hälfte von R: {=R/2} Ω.)"],
+        },
+      },
+      { // 3: gerilim grafiği, ısıtıcı gücü
+        vars: { Vm: { values: [40, 60, 80, 100, 120, 160, 200] }, R: { values: [10, 20, 25, 40, 50, 80] }, Tm: { values: [10, 20, 40] }, P: "Vm * Vm / (2 * R)" },
+        where: ["abs(P - round(P)) < 0.000001", "P <= 2500", ...distinct(["P", "Vm * Vm / R", "Vm * Vm / (4 * R)", "2 * Vm * Vm / R", "Vm * Vm / (sqrt(2) * R)"], 0)],
+        answer: "P", decimals: 0, unit: "W",
+        distractors: ["Vm * Vm / R", "Vm * Vm / (4 * R)", "2 * Vm * Vm / R", "Vm * Vm / (sqrt(2) * R)"],
+        text: T(
+          "Direnci {R} Ω olan bir elektrik sobası alternatif gerilim kaynağına bağlanıyor. Soba uçları arasındaki gerilimin zamana bağlı grafiği şekildeki gibidir. Buna göre sobanın ortalama gücü kaç W'tır?",
+          "An electric heater of resistance {R} Ω is connected to an alternating-voltage source. The graph shows the voltage across the heater against time. What is the average power of the heater, in W?",
+          "Ein Heizofen mit dem Widerstand {R} Ω ist an eine Wechselspannungsquelle angeschlossen. Das Diagramm zeigt die Spannung am Ofen über der Zeit. Wie groß ist die mittlere Leistung des Ofens in W?"),
+        figure: (v, f) => {
+          const s = f.svg(340, 200);
+          const pts = [];
+          for (let i = 0; i <= 120; i++) { const t = (2 * v.Tm * i) / 120; pts.push([t, v.Vm * Math.sin((2 * Math.PI * t) / v.Tm)]); }
+          s.add(f.graph({
+            x: 58, y: 24, w: 205, h: 150, xmax: 2.15 * v.Tm, ymin: -v.Vm * 1.3, ymax: v.Vm * 1.3,
+            xticks: [v.Tm / 2, v.Tm, 1.5 * v.Tm, 2 * v.Tm], yticks: [v.Vm, -v.Vm], fx: (x) => f.n(x), fy: (y) => f.n(y),
+            xLabel: "t (ms)", yLabel: "V (V)", pts,
+          }));
+          return s;
+        },
+        steps: {
+          tr: ["Grafikten gerilimin tepe değeri V<sub>m</sub> = {Vm} V'tur. Sinüs biçimli gerilimin etkin değeri V<sub>e</sub> = V<sub>m</sub> / √2'dir.", "Ortalama güç: P = V<sub>e</sub>² / R = (V<sub>m</sub>² / 2) / R = ({=Vm*Vm} / 2) / {R}.", "P = {P} W. (Sık hata: tepe değerini doğrudan kullanmak — {=Vm*Vm/R} W.)"],
+          en: ["From the graph the peak voltage is V<sub>m</sub> = {Vm} V. The effective (rms) value of a sinusoidal voltage is V<sub>e</sub> = V<sub>m</sub> / √2.", "Average power: P = V<sub>e</sub>² / R = (V<sub>m</sub>² / 2) / R = ({=Vm*Vm} / 2) / {R}.", "P = {P} W. (Common mistake: using the peak value directly — {=Vm*Vm/R} W.)"],
+          de: ["Aus dem Diagramm: Scheitelspannung V<sub>m</sub> = {Vm} V. Der Effektivwert einer sinusförmigen Spannung ist V<sub>e</sub> = V<sub>m</sub> / √2.", "Mittlere Leistung: P = V<sub>e</sub>² / R = (V<sub>m</sub>² / 2) / R = ({=Vm*Vm} / 2) / {R}.", "P = {P} W. (Häufiger Fehler: den Scheitelwert direkt verwenden — {=Vm*Vm/R} W.)"],
+        },
+      },
+      { // 4: ısıtıcıda t süresince açığa çıkan ısı
+        vars: { Im: { values: [2, 4, 5, 6, 8, 10] }, R: { values: [10, 20, 25, 30, 40, 50] }, Tm: { values: [10, 20, 40] }, t: { values: [10, 20, 30, 60] }, Q: "Im * Im * R * t / 2", P: "Im * Im * R / 2" },
+        where: ["abs(Q - round(Q)) < 0.000001", "Q <= 120000", ...distinct(["Q", "2 * Q", "Q / 2", "P", "Q / sqrt(2)"], 0)],
+        answer: "Q", decimals: 0, unit: "J",
+        distractors: ["2 * Q", "Q / 2", "P", "Q / sqrt(2)"],
+        text: T(
+          "Direnci {R} Ω olan bir daldırma ısıtıcı, alternatif akım kaynağına bağlanarak {t} s boyunca çalıştırılıyor. Isıtıcıdan geçen akımın zamana bağlı grafiği şekildeki gibidir. Buna göre ısıtıcıda bu sürede açığa çıkan ısı enerjisi kaç J'dür?",
+          "An immersion heater of resistance {R} Ω is run for {t} s on an alternating-current source. The graph shows the current through the heater against time. How much heat energy is released in the heater during this time, in J?",
+          "Ein Tauchsieder mit dem Widerstand {R} Ω wird {t} s lang an einer Wechselstromquelle betrieben. Das Diagramm zeigt den Strom durch den Tauchsieder über der Zeit. Wie viel Wärmeenergie in J wird in dieser Zeit im Tauchsieder frei?"),
+        figure: (v, f) => {
+          const s = f.svg(340, 200);
+          const pts = [];
+          for (let i = 0; i <= 120; i++) { const t = (3 * v.Tm * i) / 120; pts.push([t, v.Im * Math.sin((2 * Math.PI * t) / v.Tm)]); }
+          s.add(f.graph({
+            x: 58, y: 24, w: 215, h: 150, xmax: 3.2 * v.Tm, ymin: -v.Im * 1.3, ymax: v.Im * 1.3,
+            xticks: [v.Tm, 2 * v.Tm, 3 * v.Tm], yticks: [v.Im, -v.Im], fx: (x) => f.n(x), fy: (y) => f.n(y),
+            xLabel: "t (ms)", yLabel: "i (A)", pts,
+          }));
+          return s;
+        },
+        steps: {
+          tr: ["Grafikten I<sub>m</sub> = {Im} A. Ortalama güç P = (I<sub>m</sub>² / 2) · R = ({=Im*Im} / 2) · {R} = {P} W.", "Isı enerjisi Q = P · t; grafikteki periyot ({Tm} ms) ortalama gücü değiştirmez.", "Q = {P} · {t} = {Q} J. (Sık hata: gücü süreyle çarpmayı unutmak ya da tepe değeriyle hesaplamak.)"],
+          en: ["From the graph I<sub>m</sub> = {Im} A. Average power P = (I<sub>m</sub>² / 2) · R = ({=Im*Im} / 2) · {R} = {P} W.", "Heat energy Q = P · t; the period on the graph ({Tm} ms) does not change the average power.", "Q = {P} · {t} = {Q} J. (Common mistake: forgetting to multiply by the time or using the peak value.)"],
+          de: ["Aus dem Diagramm I<sub>m</sub> = {Im} A. Mittlere Leistung P = (I<sub>m</sub>² / 2) · R = ({=Im*Im} / 2) · {R} = {P} W.", "Wärmeenergie Q = P · t; die Periode im Diagramm ({Tm} ms) ändert die mittlere Leistung nicht.", "Q = {P} · {t} = {Q} J. (Häufiger Fehler: die Zeit vergessen oder mit dem Scheitelwert rechnen.)"],
+        },
+      },
+      { // 5: ters soru: tepe akım (grafikte sembolik), P ve R verilir
+        vars: { Im: { values: [2, 3, 4, 5, 6, 8, 10] }, R: { values: [10, 20, 25, 40, 50] }, Tm: { values: [10, 20, 40] }, P: "Im * Im * R / 2" },
+        where: ["abs(P - round(P)) < 0.000001", "P <= 2500", ...distinct(["Im", "Im * sqrt(2)", "Im / sqrt(2)", "Im * Im", "2 * Im"], 1)],
+        answer: "Im", decimals: 0, unit: "A",
+        distractors: ["Im * sqrt(2)", "Im / sqrt(2)", "Im * Im", "2 * Im"],
+        text: T(
+          "Direnci {R} Ω olan bir ütünün ısıtıcı teli alternatif akım kaynağına bağlanıyor. Telden geçen akımın zamana bağlı grafiği şekildeki gibidir (tepe değeri I<sub>m</sub>) ve telin ortalama gücü {P} W'tır. Buna göre akımın tepe değeri I<sub>m</sub> kaç A'dir?",
+          "The heating wire of an iron, with a resistance of {R} Ω, is connected to an alternating-current source. The graph shows the current through the wire against time (peak value I<sub>m</sub>) and the average power of the wire is {P} W. What is the peak current I<sub>m</sub>, in A?",
+          "Der Heizdraht eines Bügeleisens mit dem Widerstand {R} Ω ist an eine Wechselstromquelle angeschlossen. Das Diagramm zeigt den Strom durch den Draht über der Zeit (Scheitelwert I<sub>m</sub>); die mittlere Leistung des Drahtes beträgt {P} W. Wie groß ist der Scheitelwert I<sub>m</sub> in A?"),
+        figure: (v, f) => {
+          const s = f.svg(340, 200);
+          const pts = [];
+          for (let i = 0; i <= 120; i++) { const t = (2 * v.Tm * i) / 120; pts.push([t, 1 * Math.sin((2 * Math.PI * t) / v.Tm)]); }
+          s.add(f.graph({
+            x: 58, y: 24, w: 205, h: 150, xmax: 2.15 * v.Tm, ymin: -1.3, ymax: 1.3,
+            xticks: [v.Tm / 2, v.Tm, 1.5 * v.Tm, 2 * v.Tm], yticks: [1, -1], fx: (x) => f.n(x), fy: (y) => (y > 0 ? "Iₘ" : "−Iₘ"),
+            xLabel: "t (ms)", yLabel: "i (A)", pts,
+          }));
+          return s;
+        },
+        steps: {
+          tr: ["Ortalama güç P = I<sub>e</sub>² · R ve I<sub>e</sub> = I<sub>m</sub> / √2 olduğundan I<sub>m</sub>² = 2P / R.", "I<sub>m</sub>² = 2 · {P} / {R} = {=Im*Im}.", "I<sub>m</sub> = √{=Im*Im} = {Im} A. (Sık hata: bulunan I<sub>e</sub>'yi tepe değeri sanmak; I<sub>e</sub> = {=Im/sqrt(2):2} A'dir.)"],
+          en: ["Average power P = I<sub>e</sub>² · R and I<sub>e</sub> = I<sub>m</sub> / √2, so I<sub>m</sub>² = 2P / R.", "I<sub>m</sub>² = 2 · {P} / {R} = {=Im*Im}.", "I<sub>m</sub> = √{=Im*Im} = {Im} A. (Common mistake: taking the effective value for the peak value; I<sub>e</sub> = {=Im/sqrt(2):2} A.)"],
+          de: ["Mittlere Leistung P = I<sub>e</sub>² · R und I<sub>e</sub> = I<sub>m</sub> / √2, also I<sub>m</sub>² = 2P / R.", "I<sub>m</sub>² = 2 · {P} / {R} = {=Im*Im}.", "I<sub>m</sub> = √{=Im*Im} = {Im} A. (Häufiger Fehler: den Effektivwert für den Scheitelwert halten; I<sub>e</sub> = {=Im/sqrt(2):2} A.)"],
+        },
+      },
+    ],
   });
 
   // ---------- 2) Seri RLC: frekans değişince reaktanslar ve etkin akım ----------

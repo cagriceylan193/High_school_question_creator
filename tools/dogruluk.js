@@ -3066,9 +3066,13 @@ const SOLVERS = {
     2: (s) => (s.I * 1) / 1.6e-19 / 1e18,
   } },
   "fiz11-ac-akim-grafik-ortalama-guc": (s) => {
-    const T = s.Tm / 1000, n = 20000; let P = 0;
-    for (let i = 0; i < n; i++) { const i_ = s.Im * Math.sin((2 * Math.PI * (i + 0.5)) / n); P += s.R * i_ * i_; }
-    return P / n + 0 * T;
+    // dönem boyunca ortalama alınır; kurgu 2: R istenir, 3: gerilim grafiği (P = ⟨v²⟩/R), 4: Q = P·t, 5: P ve R'den tepe akım
+    const k = s.kurgu || 1, n = 20000, mean = (A) => { let m = 0; for (let i = 0; i < n; i++) { const x = A * Math.sin((2 * Math.PI * (i + 0.5)) / n); m += x * x; } return m / n; };
+    if (k === 2) return s.P / mean(s.Im);
+    if (k === 3) return mean(s.Vm) / s.R;
+    if (k === 4) return s.R * mean(s.Im) * s.t;
+    if (k === 5) return Math.sqrt(s.P / s.R / mean(1));
+    return s.R * mean(s.Im);
   },
   "fiz11-ac-rlc-frekans-reaktans-degisim": {
     changes: (s) => {
@@ -3681,7 +3685,17 @@ const SOLVERS = {
   },
   "fiz11-induksiyon-cerceve-alana-giris-yuk": (s) => {
     // zaman adımlarıyla: akı Φ(t) = B·a·(υt) ; I = (dΦ/dt)/R ; q = Σ I·dt
-    const a = s.a / 100, b = s.b / 100, tEnd = b / s.v, n = 1000; let q = 0, prev = 0;
+    // kurgu 2: çıkış, R istenir; 3: B istenir; 4: durgun kare halka, B → 0; 5: ilk x cm girer
+    const k = s.kurgu || 1;
+    if (k === 4) { const A = (s.a / 100) ** 2, n = 1000; let q = 0, B0 = s.B; for (let i = 1; i <= n; i++) { const B1 = s.B * (1 - i / n); q += (B0 - B1) * A / s.R; B0 = B1; } return q * 1000; }
+    const a = s.a / 100, b = (k === 5 ? s.x : s.b) / 100, tEnd = b / s.v, n = 1000;
+    const flux = (t) => (k === 2 ? s.B * a * (b - s.v * t) : s.B * a * s.v * t);
+    if (k === 2 || k === 3) {
+      // verilen yükten (mC) geriye: toplam akı değişimi = q·R (zaman adımlarıyla toplanır)
+      let dphi = 0, prev = flux(0); for (let i = 1; i <= n; i++) { const f = flux((tEnd * i) / n); dphi += Math.abs(f - prev); prev = f; }
+      return k === 2 ? dphi / (s.q / 1000) : (s.q / 1000) * s.R / (a * b);
+    }
+    let q = 0, prev = 0;
     for (let i = 1; i <= n; i++) { const t = (tEnd * i) / n, phi = s.B * a * s.v * t; q += (phi - prev) / s.R; prev = phi; }
     return q * 1000;
   },

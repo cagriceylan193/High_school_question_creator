@@ -436,6 +436,105 @@
       s.add(f.text(xf - 6, y0 + h / 2, f.n(v.a) + " cm", { cls: "mut", a: "end", size: 11 }), f.text(xf + w / 2, y0 + h + 12, f.n(v.b) + " cm", { cls: "mut", size: 11 }));
       return s;
     },
+    // Kurgular: giriş / çıkış / düşey giriş / sönen alan / kısmen giriş; istenen yük, R ya da B. Hepsi q = ΔΦ / R (sürate bağlı değil).
+    scenarios: [
+      {}, // 1: ana kalıp (yatay giriş, yük istenir)
+      { // 2: alandan çıkış, ters soru: direnç
+        vars: { B: { values: [0.2, 0.4, 0.5, 0.8] }, a: { values: [10, 20, 30] }, b: { values: [10, 20, 40] }, R: { values: [0.5, 1, 2, 4] }, v: { values: [2, 4, 5] }, q: "B * a * b / (10 * R)" },
+        where: [exact("q", 1), "q >= 1", ...distinct(["R", "2 * R", "R / 2", "10 * R", "R / 10"], 1)],
+        answer: "R", unit: "Ω", decimals: 1,
+        distractors: ["2 * R", "R / 2", "10 * R", "R / 10"],
+        text: T(
+          "Kenarları {a} cm ve {b} cm olan dikdörtgen biçimli tek sarımlı iletken bir çerçeve, sayfa düzlemine dik ve büyüklüğü {B} T olan düzgün manyetik alanın içinden {v} m/s sabit süratle çıkarılıyor. Çerçeve alandan tamamen çıkana kadar çerçevenin bir kesitinden toplam {q} mC yük geçtiğine göre çerçevenin direnci kaç Ω'dur?",
+          "A single-turn rectangular conducting frame with sides {a} cm and {b} cm is pulled out of a region of uniform magnetic field of {B} T perpendicular to the page at a constant speed of {v} m/s. A total charge of {q} mC passes through a cross-section of the frame until it has left the field completely. What is the resistance of the frame, in Ω?",
+          "Ein rechteckiger Leiterrahmen mit einer Windung und den Seitenlängen {a} cm und {b} cm wird mit der konstanten Geschwindigkeit {v} m/s aus einem homogenen Magnetfeld von {B} T senkrecht zur Zeichenebene herausgezogen. Bis er das Feld ganz verlassen hat, fließt insgesamt die Ladung {q} mC durch einen Querschnitt des Rahmens. Wie groß ist der Widerstand des Rahmens in Ω?"),
+        figure: (v, f) => {
+          const s = f.svg(330, 170);
+          const k = 2.2, w = v.b * k * 0.9, h = v.a * k * 1.4, y0 = 85 - h / 2, x0 = 10, xr = x0 + 150 - 0.45 * w;
+          s.add(f.rect(x0, 10, 150, 150, "ghost"), f.alanDik(x0 + 15, xr - 10, 25, 160, 30));
+          s.add(f.text(x0 + 75, 166, "B = " + f.n(v.B) + " T", { cls: "mut" }));
+          s.add(f.rect(xr, y0, w, h, "ln"), f.arrow(225, 30, 275, 30, "acc", 8), f.text(250, 16, f.n(v.v) + " m/s", { cls: "mut" }));
+          s.add(f.text(275, 125, "a = " + f.n(v.a) + " cm", { cls: "mut", size: 11 }), f.text(275, 145, "b = " + f.n(v.b) + " cm", { cls: "mut", size: 11 }));
+          return s;
+        },
+        steps: {
+          tr: ["Çerçeve alandan çıkarken içinden geçen akı Φ = B·A değerinden 0'a düşer; A = {=a/100} · {=b/100} = {=a*b/10000} m² → ΔΦ = {B} · {=a*b/10000} = {=B*a*b/10000} Wb.", "Geçen yük q = ΔΦ / R (sürate bağlı değil) olduğundan R = ΔΦ / q.", "q = {q} mC = {=q/1000} C → R = {=B*a*b/10000} / {=q/1000} = {R} Ω."],
+          en: ["As the frame leaves the field the flux falls from Φ = B·A to 0; A = {=a/100} · {=b/100} = {=a*b/10000} m² → ΔΦ = {B} · {=a*b/10000} = {=B*a*b/10000} Wb.", "The charge is q = ΔΦ / R (independent of the speed), so R = ΔΦ / q.", "q = {q} mC = {=q/1000} C → R = {=B*a*b/10000} / {=q/1000} = {R} Ω."],
+          de: ["Beim Verlassen des Feldes sinkt der Fluss von Φ = B·A auf 0; A = {=a/100} · {=b/100} = {=a*b/10000} m² → ΔΦ = {B} · {=a*b/10000} = {=B*a*b/10000} Wb.", "Die Ladung ist q = ΔΦ / R (unabhängig von der Geschwindigkeit), also R = ΔΦ / q.", "q = {q} mC = {=q/1000} C → R = {=B*a*b/10000} / {=q/1000} = {R} Ω."],
+        },
+      },
+      { // 3: yukarıdan düşey giriş, ters soru: manyetik alan
+        vars: { B: { values: [0.2, 0.4, 0.5, 0.8] }, a: { values: [10, 20, 30] }, b: { values: [10, 20, 40] }, R: { values: [0.5, 1, 2, 4] }, v: { values: [2, 4, 5] }, q: "B * a * b / (10 * R)" },
+        where: [exact("q", 1), "q >= 1", ...distinct(["B", "2 * B", "5 * B", "10 * B", "B / 2"], 1)],
+        answer: "B", unit: "T", decimals: 1,
+        distractors: ["2 * B", "5 * B", "10 * B", "B / 2"],
+        text: T(
+          "Yatay kenarı {a} cm, düşey kenarı {b} cm olan tek sarımlı iletken bir çerçevenin direnci {R} Ω'dur. Çerçeve, altındaki sayfa düzlemine dik düzgün manyetik alan bölgesine şekildeki gibi {v} m/s sabit süratle düşey olarak iniyor. Çerçeve alana tamamen girene kadar bir kesitinden toplam {q} mC yük geçtiğine göre alanın büyüklüğü kaç T'dır?",
+          "A single-turn conducting frame has a horizontal side of {a} cm, a vertical side of {b} cm and a resistance of {R} Ω. As shown, it moves vertically downwards at a constant {v} m/s into a region of uniform magnetic field perpendicular to the page below it. A total charge of {q} mC passes through a cross-section until the frame is completely inside the field. What is the magnitude of the field, in T?",
+          "Ein Leiterrahmen mit einer Windung hat eine waagerechte Seite von {a} cm, eine senkrechte Seite von {b} cm und den Widerstand {R} Ω. Er sinkt wie abgebildet mit der konstanten Geschwindigkeit {v} m/s senkrecht nach unten in ein homogenes Magnetfeld senkrecht zur Zeichenebene. Bis der Rahmen ganz im Feld ist, fließt insgesamt die Ladung {q} mC durch einen Querschnitt. Wie groß ist das Magnetfeld in T?"),
+        figure: (v, f) => {
+          const s = f.svg(330, 170);
+          const k = 1.5, w = v.a * k * 1.4, h = v.b * k * 0.9, x0 = 150 - w / 2;
+          s.add(f.rect(10, 95, 310, 65, "ghost"), f.alanDik(25, 310, 105, 155, 30), f.text(280, 88, "B", { cls: "mut" }));
+          s.add(f.rect(x0, 85 - h - 4, w, h, "ln"), f.arrow(x0 + w + 20, 20, x0 + w + 20, 60, "acc", 8), f.text(x0 + w + 30, 40, f.n(v.v) + " m/s", { cls: "mut", a: "start" }));
+          s.add(f.text(x0 - 6, 85 - h / 2 - 4, f.n(v.b) + " cm", { cls: "mut", a: "end", size: 11 }), f.text(x0 + w / 2, 84 - h - 12, f.n(v.a) + " cm", { cls: "mut", size: 11 }));
+          return s;
+        },
+        steps: {
+          tr: ["Çerçeve alana girerken akı 0'dan Φ = B·A'ya çıkar: A = {=a/100} · {=b/100} = {=a*b/10000} m².", "q = ΔΦ / R = B·A / R olduğundan B = q·R / A (sürate bağlı değil).", "q = {q} mC = {=q/1000} C → B = {=q/1000} · {R} / {=a*b/10000} = {B} T."],
+          en: ["As the frame enters, the flux rises from 0 to Φ = B·A: A = {=a/100} · {=b/100} = {=a*b/10000} m².", "Since q = ΔΦ / R = B·A / R, we get B = q·R / A (independent of the speed).", "q = {q} mC = {=q/1000} C → B = {=q/1000} · {R} / {=a*b/10000} = {B} T."],
+          de: ["Beim Eintreten steigt der Fluss von 0 auf Φ = B·A: A = {=a/100} · {=b/100} = {=a*b/10000} m².", "Wegen q = ΔΦ / R = B·A / R gilt B = q·R / A (unabhängig von der Geschwindigkeit).", "q = {q} mC = {=q/1000} C → B = {=q/1000} · {R} / {=a*b/10000} = {B} T."],
+        },
+      },
+      { // 4: durgun kare halka, alan sıfıra iner
+        vars: { B: { values: [0.2, 0.4, 0.5, 0.8] }, a: { values: [10, 20, 30] }, R: { values: [0.5, 1, 2, 4] }, q: "B * a * a / (10 * R)" },
+        where: [exact("q", 1), "q >= 1", ...distinct(["q", "2 * q", "q / 2", "10 * q", "q / 10"], 1)],
+        answer: "q", unit: "mC", decimals: 1,
+        distractors: ["2 * q", "q / 2", "10 * q", "q / 10"],
+        text: T(
+          "Kenar uzunluğu {a} cm ve direnci {R} Ω olan kare biçimli tek sarımlı bir tel halka, sayfa düzlemine dik duran düzgün bir manyetik alanın içinde hareketsiz durmaktadır. Alanın büyüklüğü {B} T'dan sıfıra kadar düzgün biçimde azaltılırken halkanın bir kesitinden geçen toplam yük kaç mC olur?",
+          "A square single-turn wire loop of side {a} cm and resistance {R} Ω sits at rest in a uniform magnetic field perpendicular to its plane. While the field is reduced steadily from {B} T to zero, what total charge passes through a cross-section of the loop, in mC?",
+          "Eine quadratische Drahtschleife mit einer Windung, Seitenlänge {a} cm und Widerstand {R} Ω ruht in einem homogenen Magnetfeld senkrecht zu ihrer Ebene. Das Feld wird gleichmäßig von {B} T auf null verringert. Welche Ladung in mC fließt insgesamt durch einen Querschnitt der Schleife?"),
+        figure: (v, f) => {
+          const s = f.svg(330, 170);
+          const w = 40 + v.a * 2.5, x1 = 130 - w / 2, y1 = 85 - w / 2;
+          s.add(f.rect(x1, y1, w, w, "ln"), f.alanDik(x1 + 12, x1 + w - 6, y1 + 12, y1 + w - 6, 24));
+          s.add(f.text(260, 70, "B = " + f.n(v.B) + " T → 0", { cls: "mut" }), f.text(260, 95, "a = " + f.n(v.a) + " cm", { cls: "mut", size: 11 }));
+          return s;
+        },
+        steps: {
+          tr: ["Halka duruyor; akı alanın azalmasıyla değişir: A = ({=a/100})² = {=a*a/10000} m², ΔΦ = ΔB · A = {B} · {=a*a/10000} = {=B*a*a/10000} Wb.", "Geçen yük q = ΔΦ / R (azalma hızına bağlı değil).", "q = {=B*a*a/10000} / {R} = {=q/1000} C = {q} mC."],
+          en: ["The loop is at rest; the flux changes because the field falls: A = ({=a/100})² = {=a*a/10000} m², ΔΦ = ΔB · A = {B} · {=a*a/10000} = {=B*a*a/10000} Wb.", "The charge is q = ΔΦ / R (independent of how fast the field falls).", "q = {=B*a*a/10000} / {R} = {=q/1000} C = {q} mC."],
+          de: ["Die Schleife ruht; der Fluss ändert sich, weil das Feld abnimmt: A = ({=a/100})² = {=a*a/10000} m², ΔΦ = ΔB · A = {B} · {=a*a/10000} = {=B*a*a/10000} Wb.", "Die Ladung ist q = ΔΦ / R (unabhängig davon, wie schnell das Feld abnimmt).", "q = {=B*a*a/10000} / {R} = {=q/1000} C = {q} mC."],
+        },
+      },
+      { // 5: çerçevenin yalnız ilk x cm'i girer
+        vars: { B: { values: [0.2, 0.4, 0.5, 0.8] }, a: { values: [10, 20, 30] }, b: { values: [20, 40] }, x: { values: [5, 10, 15] }, R: { values: [0.5, 1, 2, 4] }, v: { values: [2, 4, 5] }, q: "B * a * x / (10 * R)" },
+        where: ["x < b", exact("q", 1), "q >= 1", ...distinct(["q", "B * a * b / (10 * R)", "B * a * x / R", "q * x", "q / 10"], 1)],
+        answer: "q", unit: "mC", decimals: 1,
+        distractors: ["B * a * b / (10 * R)", "B * a * x / R", "q * x", "q / 10"],
+        text: T(
+          "Kenarları {a} cm ve {b} cm olan dikdörtgen biçimli tek sarımlı iletken bir çerçevenin direnci {R} Ω'dur. Çerçeve, sayfa düzlemine dik ve büyüklüğü {B} T olan düzgün manyetik alan bölgesine şekildeki gibi {v} m/s sabit süratle giriyor. Çerçevenin ön kenarı alana {x} cm girdiği anda çerçevenin bir kesitinden o ana kadar geçen toplam yük kaç mC'dur?",
+          "A single-turn rectangular conducting frame with sides {a} cm and {b} cm has a resistance of {R} Ω. As shown, it enters a region of uniform magnetic field of {B} T perpendicular to the page at a constant speed of {v} m/s. At the moment its leading side is {x} cm inside the field, what total charge has passed through a cross-section of the frame so far, in mC?",
+          "Ein rechteckiger Leiterrahmen mit einer Windung und den Seitenlängen {a} cm und {b} cm hat den Widerstand {R} Ω. Er fährt wie abgebildet mit der konstanten Geschwindigkeit {v} m/s in ein homogenes Magnetfeld von {B} T senkrecht zur Zeichenebene. Im Moment, in dem seine Vorderseite {x} cm im Feld ist: Welche Ladung in mC ist bis dahin durch einen Querschnitt des Rahmens geflossen?"),
+        figure: (v, f) => {
+          const s = f.svg(330, 186);
+          const x0 = 170, k = 2.2, w = v.b * k * 0.9, h = v.a * k * 1.4, y0 = 85 - h / 2, xin = v.x * k * 0.9;
+          s.add(f.rect(x0, 10, 150, 150, "ghost"), f.alanDik(x0 + 15, 320, 25, 160, 30));
+          s.add(f.text(x0 + 75, 166, "B = " + f.n(v.B) + " T", { cls: "mut" }));
+          const xf = x0 + xin - w;
+          s.add(f.rect(xf, y0, w, h, "ln"), f.arrow(30, 30, 80, 30, "acc", 8), f.text(55, 16, f.n(v.v) + " m/s", { cls: "mut" }));
+          s.add(f.dimH(x0, x0 + xin, 168, "x = " + f.n(v.x) + " cm", true));
+          s.add(f.text(20, 125, "a = " + f.n(v.a) + " cm", { cls: "mut", a: "start", size: 11 }), f.text(20, 145, "b = " + f.n(v.b) + " cm", { cls: "mut", a: "start", size: 11 }));
+          return s;
+        },
+        steps: {
+          tr: ["Alana giren kısmın alanı A' = a·x = {=a/100} · {=x/100} = {=a*x/10000} m²; o ana kadar akı değişimi ΔΦ = B·A' = {B} · {=a*x/10000} = {=B*a*x/10000} Wb.", "Geçen yük q = ΔΦ / R (sürate ve çerçevenin b kenarına bağlı değil).", "q = {=B*a*x/10000} / {R} = {=q/1000} C = {q} mC."],
+          en: ["The part inside the field has area A' = a·x = {=a/100} · {=x/100} = {=a*x/10000} m²; so far ΔΦ = B·A' = {B} · {=a*x/10000} = {=B*a*x/10000} Wb.", "The charge is q = ΔΦ / R (independent of the speed and of side b).", "q = {=B*a*x/10000} / {R} = {=q/1000} C = {q} mC."],
+          de: ["Der Teil im Feld hat die Fläche A' = a·x = {=a/100} · {=x/100} = {=a*x/10000} m²; bisher ΔΦ = B·A' = {B} · {=a*x/10000} = {=B*a*x/10000} Wb.", "Die Ladung ist q = ΔΦ / R (unabhängig von Geschwindigkeit und Seite b).", "q = {=B*a*x/10000} / {R} = {=q/1000} C = {q} mC."],
+        },
+      },
+    ],
   });
 
   // ---------- 8) Akım–zaman grafiğinden öz-indüksiyon emk'sı (grafikli) ----------
