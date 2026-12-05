@@ -968,9 +968,9 @@
       {},
       { // 2: basit sarkaç
         text: T(
-          "Boyu 1 m olan bir basit sarkaç, ucundaki cisimle birlikte düşeyle 30° yapacak şekilde çekilip serbest bırakıldı ve küçük açılarla salınıyor. Buna göre,",
-          "A simple pendulum of length 1 m with a bob is pulled aside by 30° from the vertical, released, and swings with small angles. Accordingly,",
-          "Ein Fadenpendel der Länge 1 m wird um 30° aus der Senkrechten ausgelenkt, losgelassen und schwingt mit kleinen Winkeln. Demnach gilt:",
+          "Boyu 1 m olan bir basit sarkaç, ucundaki cisimle birlikte düşeyle 6° yapacak şekilde çekilip serbest bırakıldı ve küçük açılarla salınıyor. Buna göre,",
+          "A simple pendulum of length 1 m with a bob is pulled aside by 6° from the vertical, released, and swings with small angles. Accordingly,",
+          "Ein Fadenpendel der Länge 1 m wird um 6° aus der Senkrechten ausgelenkt, losgelassen und schwingt mit kleinen Winkeln. Demnach gilt:",
         ),
         statements: [
           { text: T("Cismin sürati {if:s1|en alt noktadan geçerken|uç noktalarda} en büyüktür.", "The speed of the bob is greatest {if:s1|as it passes the lowest point|at the turning points}.", "Die Geschwindigkeit des Pendelkörpers ist {if:s1|beim Durchgang durch den tiefsten Punkt|in den Umkehrpunkten} am größten.") },
@@ -1112,6 +1112,7 @@
           s: { min: 1, max: 5 }, A: "pick(s, 5, 5, 10, 10, 13)", x: "pick(s, 3, 4, 6, 8, 5)", r: "pick(s, 4, 3, 8, 6, 12)",
           L: { values: [0.4, 1.6, 2.5] }, w: "sqrt(10 / L)", v: "w * r / 100",
         },
+        where: ["A / 100 <= 0.17 * L"],
         answer: "v", decimals: 3, unit: "m/s",
         distractors: ["w * x / 100", "w * A / 100", "w * w * r / 100", "w * (A - x) / 100"],
         text: T(

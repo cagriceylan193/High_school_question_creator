@@ -162,6 +162,120 @@
         "{if:sc == 1|Der Körper wird durch einen Körper der Masse {=4*m} kg ersetzt, der mit gleicher Amplitude schwingt.|}{if:sc == 2|Derselbe Körper schwingt mit der Amplitude {=2*A} cm.|}{if:sc == 3|Die Feder wird durch eine Feder mit der Federkonstante {=4*k} N/m ersetzt, und der Körper schwingt mit gleicher Amplitude.|}{if:sc == 4|An das Ende der Feder wird eine zweite gleiche Feder gehängt (Reihenschaltung), und der Körper schwingt mit gleicher Amplitude.|}" +
         " Wie ändern sich die Periodendauer, die Höchstgeschwindigkeit des Körpers und die mechanische Gesamtenergie des Systems?",
     ),
+    scenarios: [
+      {},
+      { // 2: tavandan asılı düşey yay–kütle; yay hep gergin
+        vars: {
+          sc: { min: 1, max: 4 },
+          m: { values: [0.2, 0.5, 1, 2] }, k: { values: [20, 50, 80, 200] }, A: { values: [2, 3, 5, 8] },
+          fm: "pick(sc, 1, 4, 1, 1)", fA: "pick(sc, 1, 1, 2, 1)", fk: "pick(sc, 1, 1, 1, 2)",
+          T1: "sqrt(m / k)", T2: "sqrt(fm * m / (fk * k))",
+          V1: "A * sqrt(k / m)", V2: "fA * A * sqrt(fk * k / (fm * m))",
+          E1: "k * A * A", E2: "fk * k * fA * fA * A * A",
+        },
+        where: ["4 * A / 100 <= m * 10 / k"],
+        text: T(
+          "Tavana asılı bir yayın ucundaki {m} kg kütleli cisim, denge konumundan {A} cm aşağı çekilip bırakılıyor ve düşey doğrultuda basit harmonik hareket yapıyor (yay yay sabiti {k} N/m olup hareket boyunca hep gergin kalır; hava direnci önemsizdir). " +
+            "{if:sc == 1|Aynı düzenek Ay'a götürülüp aynı genlikle titreştiriliyor.|}{if:sc == 2|Cismin yerine kütlesi {=4*m} kg olan bir cisim asılıp aynı genlikle titreştiriliyor.|}{if:sc == 3|Cisim denge konumundan {=2*A} cm aşağı çekilip bırakılıyor.|}{if:sc == 4|Yaya, özdeş ikinci bir yay paralel bağlanıyor ve cisim aynı genlikle titreştiriliyor.|}" +
+            " Buna göre periyot, cismin en büyük sürati ve sistemin toplam mekanik enerjisi (denge konumuna göre yay ve yer çekimi enerjisi toplamı) nasıl değişir?",
+          "An object of mass {m} kg at the end of a spring hung from the ceiling is pulled {A} cm down from its equilibrium position and released, and performs vertical simple harmonic motion (the spring constant is {k} N/m and the spring stays taut throughout; air resistance is negligible). " +
+            "{if:sc == 1|The same setup is taken to the Moon and oscillates with the same amplitude.|}{if:sc == 2|The object is replaced by one of mass {=4*m} kg, which oscillates with the same amplitude.|}{if:sc == 3|The object is pulled {=2*A} cm down from equilibrium and released.|}{if:sc == 4|A second identical spring is connected in parallel to the spring and the object oscillates with the same amplitude.|}" +
+            " How do the period, the maximum speed of the object and the total mechanical energy of the system (spring plus gravitational energy relative to the equilibrium position) change?",
+          "Ein Körper der Masse {m} kg an einer von der Decke hängenden Feder wird {A} cm unter die Gleichgewichtslage gezogen, losgelassen und schwingt senkrecht harmonisch (Federkonstante {k} N/m; die Feder bleibt stets gespannt; Luftwiderstand vernachlässigbar). " +
+            "{if:sc == 1|Derselbe Aufbau wird zum Mond gebracht und schwingt mit gleicher Amplitude.|}{if:sc == 2|Der Körper wird durch einen Körper der Masse {=4*m} kg ersetzt, der mit gleicher Amplitude schwingt.|}{if:sc == 3|Der Körper wird {=2*A} cm unter die Gleichgewichtslage gezogen und losgelassen.|}{if:sc == 4|Parallel zur Feder wird eine zweite gleiche Feder geschaltet, und der Körper schwingt mit gleicher Amplitude.|}" +
+            " Wie ändern sich die Periodendauer, die Höchstgeschwindigkeit des Körpers und die mechanische Gesamtenergie des Systems (Feder- plus Gravitationsenergie bezogen auf die Gleichgewichtslage)?",
+        ),
+        steps: {
+          tr: ["Bağıntılar: T = 2π·√(m/k), υ<sub>max</sub> = A·ω = A·√(k/m), E = ½·k·A² (denge konumundan ölçülen uzanım için yay ve yer çekimi enerjisinin toplamı); g bu bağıntılarda yoktur.", "{if:sc == 1|Ay'da g değişir ama m, k ve A aynıdır: T, υ<sub>max</sub> ve E değişmez.|}{if:sc == 2|m 4 katı → T 2 katı, υ<sub>max</sub> yarıya iner, E (k ve A aynı) değişmez.|}{if:sc == 3|A 2 katı → T değişmez, υ<sub>max</sub> 2 katı, E 4 katı.|}{if:sc == 4|Paralel bağlamada k<sub>eş</sub> = 2k → T 1/√2 katı (azalır), υ<sub>max</sub> √2 katı (artar), E 2 katı (artar).|}"],
+          en: ["Relations: T = 2π·√(m/k), υ<sub>max</sub> = A·ω = A·√(k/m), E = ½·k·A² (spring plus gravitational energy for displacement measured from equilibrium); g does not appear in them.", "{if:sc == 1|On the Moon g changes but m, k and A are the same: T, υ<sub>max</sub> and E do not change.|}{if:sc == 2|m four times → T doubles, υ<sub>max</sub> halves, E (same k and A) stays the same.|}{if:sc == 3|A doubles → T unchanged, υ<sub>max</sub> doubles, E four times.|}{if:sc == 4|In parallel k<sub>eq</sub> = 2k → T becomes 1/√2 times (decreases), υ<sub>max</sub> √2 times (increases), E doubles (increases).|}"],
+          de: ["Beziehungen: T = 2π·√(m/k), υ<sub>max</sub> = A·ω = A·√(k/m), E = ½·k·A² (Feder- plus Gravitationsenergie bei Auslenkung von der Gleichgewichtslage); g kommt darin nicht vor.", "{if:sc == 1|Auf dem Mond ändert sich g, aber m, k und A bleiben gleich: T, υ<sub>max</sub> und E ändern sich nicht.|}{if:sc == 2|m vierfach → T verdoppelt, υ<sub>max</sub> halbiert, E (k und A gleich) bleibt gleich.|}{if:sc == 3|A verdoppelt → T gleich, υ<sub>max</sub> verdoppelt, E vierfach.|}{if:sc == 4|Bei Parallelschaltung k<sub>ges</sub> = 2k → T wird 1/√2-mal so groß (nimmt ab), υ<sub>max</sub> √2-mal (nimmt zu), E verdoppelt (nimmt zu).|}"],
+        },
+      },
+      { // 3: basit sarkaç (küçük açı); boy, kütle, genlik, Ay
+        vars: {
+          sc: { min: 1, max: 4 },
+          L: { values: [0.4, 0.9, 1.6, 2.5] }, m: { values: [0.1, 0.2, 0.5, 1] }, A: { values: [2, 3, 4, 5] },
+          fL: "pick(sc, 4, 1, 1, 1)", fm: "pick(sc, 1, 4, 1, 1)", fA: "pick(sc, 1, 1, 2, 1)", fg: "pick(sc, 1, 1, 1, 1 / 6)",
+          T1: "sqrt(L / 10)", T2: "sqrt(fL * L / (fg * 10))",
+          V1: "A * sqrt(10 / L)", V2: "fA * A * sqrt(fg * 10 / (fL * L))",
+          E1: "m * 10 * A * A / L", E2: "fm * m * fg * 10 * fA * fA * A * A / (fL * L)",
+        },
+        where: ["2 * A / 100 <= 0.17 * L"],
+        text: T(
+          "Boyu {L} m olan ipe bağlı {m} kg kütleli bir sarkaç topu, denge konumundan yatayda {A} cm uzağa çekilip bırakılıyor ve küçük açılarla basit harmonik hareket yapıyor (sürtünmeler önemsiz). " +
+            "{if:sc == 1|Sarkacın ipi {=4*L} m'ye uzatılıp top aynı uzaklıktan bırakılıyor.|}{if:sc == 2|Top yerine {=4*m} kg kütleli bir top bağlanıp aynı uzaklıktan bırakılıyor.|}{if:sc == 3|Top denge konumundan yatayda {=2*A} cm uzağa çekilip bırakılıyor.|}{if:sc == 4|Aynı sarkaç, çekim ivmesi yerdekinin altıda biri olan Ay'a götürülüp aynı uzaklıktan bırakılıyor.|}" +
+            " Buna göre periyot, topun denge konumundaki en büyük sürati ve sistemin toplam mekanik enerjisi nasıl değişir?",
+          "A pendulum bob of mass {m} kg on a string {L} m long is pulled {A} cm horizontally from its equilibrium position and released, and performs simple harmonic motion with small angles (friction is negligible). " +
+            "{if:sc == 1|The string is lengthened to {=4*L} m and the bob is released from the same distance.|}{if:sc == 2|A bob of mass {=4*m} kg replaces the bob and is released from the same distance.|}{if:sc == 3|The bob is pulled {=2*A} cm horizontally from equilibrium and released.|}{if:sc == 4|The same pendulum is taken to the Moon, where gravity is one sixth of that on Earth, and released from the same distance.|}" +
+            " How do the period, the maximum speed of the bob at the equilibrium position and the total mechanical energy of the system change?",
+          "Eine Pendelkugel der Masse {m} kg an einem {L} m langen Faden wird {A} cm waagerecht aus der Ruhelage gezogen, losgelassen und schwingt mit kleinen Winkeln harmonisch (Reibung vernachlässigbar). " +
+            "{if:sc == 1|Der Faden wird auf {=4*L} m verlängert, und die Kugel wird aus demselben Abstand losgelassen.|}{if:sc == 2|Eine Kugel der Masse {=4*m} kg ersetzt die Kugel und wird aus demselben Abstand losgelassen.|}{if:sc == 3|Die Kugel wird {=2*A} cm waagerecht aus der Ruhelage gezogen und losgelassen.|}{if:sc == 4|Dasselbe Pendel wird zum Mond gebracht, wo die Fallbeschleunigung ein Sechstel der irdischen beträgt, und aus demselben Abstand losgelassen.|}" +
+            " Wie ändern sich die Periodendauer, die Höchstgeschwindigkeit der Kugel in der Ruhelage und die mechanische Gesamtenergie des Systems?",
+        ),
+        steps: {
+          tr: ["Küçük açılarda T = 2π·√(L/g), υ<sub>max</sub> = A·ω = A·√(g/L), E = ½·m·g·A²/L.", "{if:sc == 1|L 4 katı → T 2 katı, υ<sub>max</sub> yarıya iner, E dörtte birine iner.|}{if:sc == 2|m 4 katı → T ve υ<sub>max</sub> değişmez, E 4 katı.|}{if:sc == 3|A 2 katı → T değişmez, υ<sub>max</sub> 2 katı, E 4 katı.|}{if:sc == 4|g altıda birine iner → T √6 katına çıkar, υ<sub>max</sub> 1/√6 katına iner, E altıda birine iner.|}"],
+          en: ["For small angles T = 2π·√(L/g), υ<sub>max</sub> = A·ω = A·√(g/L), E = ½·m·g·A²/L.", "{if:sc == 1|L four times → T doubles, υ<sub>max</sub> halves, E falls to a quarter.|}{if:sc == 2|m four times → T and υ<sub>max</sub> unchanged, E four times.|}{if:sc == 3|A doubles → T unchanged, υ<sub>max</sub> doubles, E four times.|}{if:sc == 4|g falls to one sixth → T becomes √6 times, υ<sub>max</sub> becomes 1/√6 times, E falls to a sixth.|}"],
+          de: ["Bei kleinen Winkeln gilt T = 2π·√(L/g), υ<sub>max</sub> = A·ω = A·√(g/L), E = ½·m·g·A²/L.", "{if:sc == 1|L vierfach → T verdoppelt, υ<sub>max</sub> halbiert, E sinkt auf ein Viertel.|}{if:sc == 2|m vierfach → T und υ<sub>max</sub> gleich, E vierfach.|}{if:sc == 3|A verdoppelt → T gleich, υ<sub>max</sub> verdoppelt, E vierfach.|}{if:sc == 4|g sinkt auf ein Sechstel → T wird √6-mal so groß, υ<sub>max</sub> 1/√6-mal, E sinkt auf ein Sechstel.|}"],
+        },
+      },
+      { // 4: yay–kütle; yapışma, kopma, yay kesme (momentum korunumu)
+        vars: {
+          sc: { min: 1, max: 4 },
+          m: { values: [0.5, 1, 2] }, k: { values: [50, 100, 200] }, A: { values: [5, 10, 20] },
+          T1: "sqrt(m / k)", T2: "T1 * pick(sc, sqrt(2), sqrt(2), sqrt(0.75), 1 / sqrt(2))",
+          V1: "A * sqrt(k / m)", V2: "V1 * pick(sc, 0.5, 1 / sqrt(2), 1, sqrt(2))",
+          E1: "k * A * A", E2: "E1 * pick(sc, 0.5, 1, 0.75, 2)",
+        },
+        text: T(
+          "Sürtünmesiz yatay düzlemde yay sabiti {k} N/m olan bir yaya bağlı {m} kg kütleli cisim, {A} cm genlikle basit harmonik hareket yapıyor. " +
+            "{if:sc == 1|Cisim denge konumundan geçerken üzerine kütlesi {m} kg olan bir plastilin parçası düşüp yapışıyor.|}{if:sc == 2|Cisim uç noktada anlık durduğu anda üzerine kütlesi {m} kg olan bir plastilin parçası bırakılıp yapıştırılıyor.|}{if:sc == 3|Cisim denge konumundan geçerken kütlesinin dörtte biri kadar bir parça ayrılıp aynı hızla yoluna devam ediyor; cismin kalan kısmı yaya bağlı kalıyor.|}{if:sc == 4|Yay tam ortasından kesilip yarısı atılıyor; cisim kalan yarım yaya bağlanıp aynı genlikle titreştiriliyor.|}" +
+            " Buna göre bundan sonraki harekette periyot, cismin en büyük sürati ve sistemin toplam mekanik enerjisi nasıl değişir?",
+          "On a frictionless horizontal plane an object of mass {m} kg attached to a spring with a spring constant of {k} N/m oscillates in simple harmonic motion with an amplitude of {A} cm. " +
+            "{if:sc == 1|As the object passes the equilibrium position a lump of putty of mass {m} kg falls onto it and sticks.|}{if:sc == 2|At the instant the object is momentarily at rest at a turning point, a lump of putty of mass {m} kg is placed on it and sticks.|}{if:sc == 3|As the object passes the equilibrium position, a quarter of its mass breaks off and continues with the same velocity; the rest stays attached to the spring.|}{if:sc == 4|The spring is cut exactly in the middle and one half is thrown away; the object is attached to the remaining half and oscillates with the same amplitude.|}" +
+            " How do the period, the maximum speed of the object and the total mechanical energy of the system change in the following motion?",
+          "Auf einer reibungsfreien waagerechten Ebene schwingt ein Körper der Masse {m} kg an einer Feder mit der Federkonstante {k} N/m harmonisch mit der Amplitude {A} cm. " +
+            "{if:sc == 1|Beim Durchgang durch die Gleichgewichtslage fällt ein Knetklumpen der Masse {m} kg auf den Körper und bleibt haften.|}{if:sc == 2|In dem Moment, in dem der Körper im Umkehrpunkt kurz ruht, wird ein Knetklumpen der Masse {m} kg aufgelegt und bleibt haften.|}{if:sc == 3|Beim Durchgang durch die Gleichgewichtslage löst sich ein Viertel der Masse und fliegt mit unveränderter Geschwindigkeit weiter; der Rest bleibt an der Feder.|}{if:sc == 4|Die Feder wird genau in der Mitte durchgeschnitten und eine Hälfte weggeworfen; der Körper hängt an der übrigen Hälfte und schwingt mit gleicher Amplitude.|}" +
+            " Wie ändern sich in der folgenden Bewegung die Periodendauer, die Höchstgeschwindigkeit des Körpers und die mechanische Gesamtenergie des Systems?",
+        ),
+        steps: {
+          tr: ["Bağıntılar: T = 2π·√(m/k), υ<sub>max</sub> = A·ω = A·√(k/m), E = ½·k·A². Yapışma/kopma sırasında yatay momentum korunur (denge konumunda sürat en büyüktür).", "{if:sc == 1|Denge konumunda yapışma: m·υ = 2m·υ' → υ' = υ/2. T √2 katı (artar), υ<sub>max</sub> yarıya iner, E = ½·(2m)·(υ/2)² = E/2 (azalır; esnek olmayan çarpışmada enerji kaybolur).|}{if:sc == 2|Uç noktada cisim durgundur, yapışma enerji kaybettirmez: A ve E aynı kalır. m 2 katı → T √2 katı (artar), υ<sub>max</sub> = A·ω' → 1/√2 katına iner (azalır), E değişmez.|}{if:sc == 3|Ayrılan parça kinetik enerjinin bir kısmını götürür: kalan 3m/4 aynı υ ile devam eder. T √(3/4) katına iner (azalır), en büyük sürat υ değişmez, E = ½·(3m/4)·υ² = ¾·E (azalır).|}{if:sc == 4|Yarım yayın yay sabiti 2k'dır: T 1/√2 katına iner (azalır), υ<sub>max</sub> √2 katına çıkar (artar), E = ½·2k·A² = 2E (artar).|}"],
+          en: ["Relations: T = 2π·√(m/k), υ<sub>max</sub> = A·ω = A·√(k/m), E = ½·k·A². During sticking or breaking off, horizontal momentum is conserved (the speed is greatest at equilibrium).", "{if:sc == 1|Sticking at equilibrium: m·υ = 2m·υ' → υ' = υ/2. T becomes √2 times (increases), υ<sub>max</sub> halves, E = ½·(2m)·(υ/2)² = E/2 (decreases; energy is lost in an inelastic collision).|}{if:sc == 2|At the turning point the object is at rest, so sticking loses no energy: A and E stay the same. m doubles → T becomes √2 times (increases), υ<sub>max</sub> = A·ω' becomes 1/√2 times (decreases), E unchanged.|}{if:sc == 3|The piece that leaves takes part of the kinetic energy: the remaining 3m/4 continues with the same υ. T becomes √(3/4) times (decreases), the maximum speed υ is unchanged, E = ½·(3m/4)·υ² = ¾·E (decreases).|}{if:sc == 4|The half spring has spring constant 2k: T becomes 1/√2 times (decreases), υ<sub>max</sub> becomes √2 times (increases), E = ½·2k·A² = 2E (increases).|}"],
+          de: ["Beziehungen: T = 2π·√(m/k), υ<sub>max</sub> = A·ω = A·√(k/m), E = ½·k·A². Beim Anhaften oder Abtrennen bleibt der waagerechte Impuls erhalten (die Geschwindigkeit ist in der Gleichgewichtslage am größten).", "{if:sc == 1|Anhaften in der Gleichgewichtslage: m·υ = 2m·υ' → υ' = υ/2. T wird √2-mal so groß (nimmt zu), υ<sub>max</sub> halbiert sich, E = ½·(2m)·(υ/2)² = E/2 (nimmt ab; beim inelastischen Stoß geht Energie verloren).|}{if:sc == 2|Im Umkehrpunkt ruht der Körper, das Anhaften kostet keine Energie: A und E bleiben gleich. m verdoppelt → T wird √2-mal so groß (nimmt zu), υ<sub>max</sub> = A·ω' wird 1/√2-mal so groß (nimmt ab), E unverändert.|}{if:sc == 3|Das abgetrennte Stück nimmt einen Teil der kinetischen Energie mit: Die restlichen 3m/4 laufen mit demselben υ weiter. T wird √(3/4)-mal so groß (nimmt ab), die Höchstgeschwindigkeit υ bleibt gleich, E = ½·(3m/4)·υ² = ¾·E (nimmt ab).|}{if:sc == 4|Die halbe Feder hat die Federkonstante 2k: T wird 1/√2-mal so groß (nimmt ab), υ<sub>max</sub> √2-mal so groß (nimmt zu), E = ½·2k·A² = 2E (nimmt zu).|}"],
+        },
+      },
+      { // 5: ivmeli çerçevelerde sarkaç (asansör, vagon); etiketler sarkaca göre
+        vars: {
+          sc: { min: 1, max: 4 },
+          L: { values: [0.4, 0.9, 1.6, 2.5] }, m: { values: [0.1, 0.2, 0.5, 1] }, A: { values: [2, 3, 4, 5] },
+          ge: "pick(sc, 12.5, 7.5, 12.5, 10)",
+          T1: "sqrt(L / 10)", T2: "sqrt(L / ge)",
+          V1: "A * sqrt(10 / L)", V2: "A * sqrt(ge / L)",
+          E1: "m * 10", E2: "m * ge",
+        },
+        where: ["A / 100 <= 0.17 * L"],
+        changes: [
+          { label: T("Periyot", "Period", "Periodendauer"), before: "T1", after: "T2" },
+          { label: T("Cismin araca göre en büyük sürati", "Maximum speed of the bob relative to the vehicle", "Höchstgeschwindigkeit der Kugel relativ zum Fahrzeug"), before: "V1", after: "V2" },
+          { label: T("Dengede ipteki gerilme", "Tension in the string at rest", "Seilkraft in der Ruhelage"), before: "E1", after: "E2" },
+        ],
+        text: T(
+          "Boyu {L} m olan ipe bağlı {m} kg kütleli bir sarkaç topu, yerde duran bir düzenekte denge konumundan yatayda {A} cm uzağa çekilip bırakılıyor ve küçük açılarla salınıyor (g = 10 m/s²). " +
+            "{if:sc == 1|Aynı sarkaç, düşey yukarı doğru 2,5 m/s² ivmeyle hızlanan bir asansörün tavanına asılıp aynı uzaklıktan bırakılıyor.|}{if:sc == 2|Aynı sarkaç, düşey aşağı doğru 2,5 m/s² ivmeyle hızlanan bir asansörün tavanına asılıp aynı uzaklıktan bırakılıyor.|}{if:sc == 3|Aynı sarkaç, düz rayda 7,5 m/s² ivmeyle hızlanan bir vagonun tavanına asılıyor ve vagona göre denge konumundan aynı uzaklıktan bırakılıyor.|}{if:sc == 4|Aynı sarkaç, düşey yukarı doğru sabit hızla çıkan bir asansörün tavanına asılıp aynı uzaklıktan bırakılıyor.|}" +
+            " Buna göre periyot, topun araca göre en büyük sürati ve denge konumunda (top araca göre durgunken) ipteki gerilme nasıl değişir?",
+          "A pendulum bob of mass {m} kg on a string {L} m long is pulled {A} cm horizontally from its equilibrium position in a setup on the ground and released, and swings with small angles (g = 10 m/s²). " +
+            "{if:sc == 1|The same pendulum is hung from the ceiling of a lift accelerating vertically upward at 2.5 m/s² and released from the same distance.|}{if:sc == 2|The same pendulum is hung from the ceiling of a lift accelerating vertically downward at 2.5 m/s² and released from the same distance.|}{if:sc == 3|The same pendulum is hung from the ceiling of a wagon accelerating at 7.5 m/s² on a straight track and released from the same distance relative to the wagon.|}{if:sc == 4|The same pendulum is hung from the ceiling of a lift rising at constant speed and released from the same distance.|}" +
+            " How do the period, the maximum speed of the bob relative to the vehicle and the tension in the string at the equilibrium position (bob at rest relative to the vehicle) change?",
+          "Eine Pendelkugel der Masse {m} kg an einem {L} m langen Faden wird bei einem Aufbau am Boden {A} cm waagerecht aus der Ruhelage gezogen, losgelassen und schwingt mit kleinen Winkeln (g = 10 m/s²). " +
+            "{if:sc == 1|Dasselbe Pendel wird an die Decke eines Aufzugs gehängt, der senkrecht nach oben mit 2,5 m/s² beschleunigt, und aus demselben Abstand losgelassen.|}{if:sc == 2|Dasselbe Pendel wird an die Decke eines Aufzugs gehängt, der senkrecht nach unten mit 2,5 m/s² beschleunigt, und aus demselben Abstand losgelassen.|}{if:sc == 3|Dasselbe Pendel wird an die Decke eines Wagens gehängt, der auf gerader Strecke mit 7,5 m/s² beschleunigt, und relativ zum Wagen aus demselben Abstand losgelassen.|}{if:sc == 4|Dasselbe Pendel wird an die Decke eines Aufzugs gehängt, der mit konstanter Geschwindigkeit aufwärts fährt, und aus demselben Abstand losgelassen.|}" +
+            " Wie ändern sich die Periodendauer, die Höchstgeschwindigkeit der Kugel relativ zum Fahrzeug und die Seilkraft in der Ruhelage (Kugel ruht relativ zum Fahrzeug)?",
+        ),
+        steps: {
+          tr: ["İvmeli araçta görünür çekim ivmesi g<sub>eş</sub> kullanılır: T = 2π·√(L/g<sub>eş</sub>), υ<sub>max</sub> = A·√(g<sub>eş</sub>/L), dengede gerilme m·g<sub>eş</sub>.", "{if:sc == 1|Yukarı ivme: g<sub>eş</sub> = 10 + 2,5 = 12,5 m/s² > g → T azalır, υ<sub>max</sub> artar, gerilme artar.|}{if:sc == 2|Aşağı ivme: g<sub>eş</sub> = 10 − 2,5 = 7,5 m/s² < g → T artar, υ<sub>max</sub> azalır, gerilme azalır.|}{if:sc == 3|Yatay ivme: g<sub>eş</sub> = √(10² + 7,5²) = 12,5 m/s² > g → T azalır, υ<sub>max</sub> artar, gerilme artar.|}{if:sc == 4|Sabit hızla hareket eylemsiz çerçevedir: g<sub>eş</sub> = g → hiçbiri değişmez.|}"],
+          en: ["In an accelerating vehicle the effective gravity g<sub>eff</sub> is used: T = 2π·√(L/g<sub>eff</sub>), υ<sub>max</sub> = A·√(g<sub>eff</sub>/L), tension at rest m·g<sub>eff</sub>.", "{if:sc == 1|Upward acceleration: g<sub>eff</sub> = 10 + 2.5 = 12.5 m/s² > g → T decreases, υ<sub>max</sub> increases, tension increases.|}{if:sc == 2|Downward acceleration: g<sub>eff</sub> = 10 − 2.5 = 7.5 m/s² < g → T increases, υ<sub>max</sub> decreases, tension decreases.|}{if:sc == 3|Horizontal acceleration: g<sub>eff</sub> = √(10² + 7.5²) = 12.5 m/s² > g → T decreases, υ<sub>max</sub> increases, tension increases.|}{if:sc == 4|Motion at constant speed is an inertial frame: g<sub>eff</sub> = g → nothing changes.|}"],
+          de: ["Im beschleunigten Fahrzeug gilt die effektive Fallbeschleunigung g<sub>eff</sub>: T = 2π·√(L/g<sub>eff</sub>), υ<sub>max</sub> = A·√(g<sub>eff</sub>/L), Seilkraft in Ruhe m·g<sub>eff</sub>.", "{if:sc == 1|Beschleunigung nach oben: g<sub>eff</sub> = 10 + 2,5 = 12,5 m/s² > g → T nimmt ab, υ<sub>max</sub> nimmt zu, Seilkraft nimmt zu.|}{if:sc == 2|Beschleunigung nach unten: g<sub>eff</sub> = 10 − 2,5 = 7,5 m/s² < g → T nimmt zu, υ<sub>max</sub> nimmt ab, Seilkraft nimmt ab.|}{if:sc == 3|Waagerechte Beschleunigung: g<sub>eff</sub> = √(10² + 7,5²) = 12,5 m/s² > g → T nimmt ab, υ<sub>max</sub> nimmt zu, Seilkraft nimmt zu.|}{if:sc == 4|Bewegung mit konstanter Geschwindigkeit ist ein Inertialsystem: g<sub>eff</sub> = g → nichts ändert sich.|}"],
+        },
+      },
+    ],
   });
 
   QB.solve({

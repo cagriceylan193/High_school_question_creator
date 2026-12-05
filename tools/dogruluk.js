@@ -859,8 +859,8 @@ const SOLVERS = {
   },
   "fiz12-bhh-yargi": {
     statements: (s) => {
-      if (s.kurgu === 2) {   // sarkaç (L = 1 m, θ0 = 30°): enerji + T = mg·cosθ + mv²/L, periyot oranı
-        const L = 1, th0 = Math.PI / 6, vB = Math.sqrt(2 * G * L * (1 - Math.cos(th0)));
+      if (s.kurgu === 2) {   // sarkaç (L = 1 m, θ0 = 6°): enerji + T = mg·cosθ + mv²/L, periyot oranı
+        const L = 1, th0 = (6 * Math.PI) / 180, vB = Math.sqrt(2 * G * L * (1 - Math.cos(th0)));
         const tBot = G + (vB * vB) / L, tEnd = G * Math.cos(th0), per = (l) => 2 * Math.PI * Math.sqrt(l / G);
         const claim3 = s.s3 ? 2 : 4;
         return [s.s1 ? vB > 0 : 0 > vB, s.s2 ? tBot > tEnd : tEnd > tBot, Math.abs(per(4 * L) / per(L) - claim3) < 1e-9];
@@ -3196,10 +3196,36 @@ const SOLVERS = {
   },
   "fiz-bhh-yay-kutle-genlik-degisim": {
     changes: (s) => {
-      const st = (m, k, A) => [2 * Math.PI * Math.sqrt(m / k), Math.sqrt((k * A * A) / m), 0.5 * k * A * A];
-      const A = s.A / 100, a = st(s.m, s.k, A);
-      const b = s.sc === 1 ? st(4 * s.m, s.k, A) : s.sc === 2 ? st(s.m, s.k, 2 * A) : s.sc === 3 ? st(s.m, 4 * s.k, A) : st(s.m, 1 / (1 / s.k + 1 / s.k), A);
-      return [0, 1, 2].map((i) => [a[i], b[i]]);
+      const P = Math.PI, spr = (m, k, A) => [2 * P * Math.sqrt(m / k), Math.sqrt((k * A * A) / m), 0.5 * k * A * A];
+      const pen = (m, L, g, A) => [2 * P * Math.sqrt(L / g), A * Math.sqrt(g / L), (0.5 * m * g * A * A) / L];
+      const a = s.A / 100;
+      let r;
+      if (s.kurgu === 2) {   // düşey yay: g yok; ay/kütle/genlik/paralel
+        const b = [spr(s.m, s.k, a), s.sc === 1 ? spr(s.m, s.k, a) : s.sc === 2 ? spr(4 * s.m, s.k, a) : s.sc === 3 ? spr(s.m, s.k, 2 * a) : spr(s.m, 2 * s.k, a)];
+        r = b;
+      } else if (s.kurgu === 3) {
+        const b0 = pen(s.m, s.L, 10, a);
+        const b1 = s.sc === 1 ? pen(s.m, 4 * s.L, 10, a) : s.sc === 2 ? pen(4 * s.m, s.L, 10, a) : s.sc === 3 ? pen(s.m, s.L, 10, 2 * a) : pen(s.m, s.L, 10 / 6, a);
+        r = [b0, b1];
+      } else if (s.kurgu === 4) {   // momentum korunumu
+        const w = Math.sqrt(s.k / s.m), v = a * w, b0 = spr(s.m, s.k, a);
+        let m2 = s.m, k2 = s.k, T2, V2, E2;
+        if (s.sc === 1) { m2 = 2 * s.m; const v2 = (s.m * v) / m2, w2 = Math.sqrt(s.k / m2); T2 = 2 * P / w2; V2 = v2; E2 = 0.5 * s.k * (v2 / w2) ** 2; }
+        else if (s.sc === 2) { m2 = 2 * s.m; const w2 = Math.sqrt(s.k / m2); T2 = 2 * P / w2; V2 = a * w2; E2 = 0.5 * s.k * a * a; }
+        else if (s.sc === 3) { m2 = 0.75 * s.m; const w2 = Math.sqrt(s.k / m2); T2 = 2 * P / w2; V2 = v; E2 = 0.5 * s.k * (v / w2) ** 2; }
+        else { k2 = 2 * s.k; const w2 = Math.sqrt(k2 / s.m); T2 = 2 * P / w2; V2 = a * w2; E2 = 0.5 * k2 * a * a; }
+        return [[b0[0], T2], [b0[1], V2], [b0[2], E2]];
+      } else if (s.kurgu === 5) {
+        const ae = s.sc === 3 ? Math.hypot(10, 7.5) : s.sc === 1 ? 12.5 : s.sc === 2 ? 7.5 : 10;
+        const f = (g) => [2 * P * Math.sqrt(s.L / g), a * Math.sqrt(g / s.L), s.m * g];
+        r = [f(10), f(ae)];
+      } else {
+        const st = (m, k, A) => [2 * Math.PI * Math.sqrt(m / k), Math.sqrt((k * A * A) / m), 0.5 * k * A * A];
+        const A0 = s.A / 100, a0 = st(s.m, s.k, A0);
+        const b = s.sc === 1 ? st(4 * s.m, s.k, A0) : s.sc === 2 ? st(s.m, s.k, 2 * A0) : s.sc === 3 ? st(s.m, 4 * s.k, A0) : st(s.m, 1 / (1 / s.k + 1 / s.k), A0);
+        return [0, 1, 2].map((i) => [a0[i], b[i]]);
+      }
+      return [0, 1, 2].map((i) => [r[0][i], r[1][i]]);
     },
   },
   // --- 4. tur AYT (questions/fizik-modern-ayt.js) ---
