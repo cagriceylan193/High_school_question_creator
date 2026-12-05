@@ -585,33 +585,85 @@
     // Kurgular: aynı model (P = F·v, E_batarya/P süre, menzil); farklı kullanıcı ve ortam. Sorular ortak ('scooter').
     scenarios: [
       {}, // 1: ana şablon
-      { // 2: kurye
+      { // 2: e-bisiklet
         text: T(
-          "Bir kurye, elektrikli scooter'ıyla düz ve yatay bir caddede sabit {v} m/s ({vk} km/sa) süratle ilerlerken motoru scooter'a sürekli {P} W güç aktarıyor. Scooter'ın bataryasında depolanan kullanılabilir enerji {E} Wh'dir. (Motor ve bataryadaki kayıpları önemsemeyiniz; 1 Wh = 3600 J.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A courier rides an electric scooter along a straight, level street at a constant speed of {v} m/s ({vk} km/h) while the motor continuously delivers {P} W to the scooter. The usable energy stored in the scooter's battery is {E} Wh. (Ignore losses in the motor and battery; 1 Wh = 3600 J.) Answer the following questions.",
-          "Ein Kurier fährt mit einem E-Scooter auf einer geraden, ebenen Straße mit der konstanten Geschwindigkeit {v} m/s ({vk} km/h), während der Motor dem Scooter ständig {P} W zuführt. Die nutzbare, in der Batterie gespeicherte Energie beträgt {E} Wh. (Verluste in Motor und Batterie vernachlässigen; 1 Wh = 3600 J.) Beantworte die folgenden Fragen.",
+          "Bataryasında {E} Wh kullanılabilir enerji bulunan bir e-bisiklet, düz ve yatay bir bisiklet yolunda sabit {v} m/s ({vk} km/sa) süratle gidiyor. Bu sırada motor e-bisiklete sürekli {P} W güç aktarıyor. (Motor ve bataryadaki kayıplar ihmal edilecektir.)",
+          "An e-bike whose battery holds {E} Wh of usable energy travels along a straight, level cycle path at a constant {v} m/s ({vk} km/h). All the while the motor delivers a steady {P} W to the e-bike. (Neglect losses in the motor and battery.)",
+          "Ein E-Bike, dessen Akku {E} Wh nutzbare Energie enthält, fährt auf einem geraden, ebenen Radweg mit konstant {v} m/s ({vk} km/h). Dabei führt der Motor dem E-Bike ständig {P} W zu. (Verluste in Motor und Akku sind zu vernachlässigen.)"
         ),
+        parts: [{ text: T(
+            "E-bisikletin hareketine karşı koyan toplam direnç kuvveti (sürtünme ve hava direnci) kaç N'dir?",
+            "What is the total resistive force (friction and air resistance) opposing the motion of the e-bike, in N?",
+            "Wie groß ist die gesamte bremsende Kraft (Reibung und Luftwiderstand) auf das E-Bike in N?") }, { text: T(
+            "Batarya tam doluyken e-bisiklet bu süratle en çok kaç km yol alabilir?",
+            "With a fully charged battery, how many kilometres at most can the e-bike travel at this speed?",
+            "Wie viele Kilometer kann das E-Bike mit vollem Akku bei dieser Geschwindigkeit höchstens fahren?") }, { text: T(
+            "E-bisiklet, motor yine {P} W güç aktarırken bir yokuşu sabit süratle çıkıyor. Yokuştaki sürati, düz yoldaki {v} m/s sürate göre nasıldır? (Direnç kuvveti değişmiyor.)",
+            "The e-bike climbs a slope at constant speed while the motor still delivers {P} W. How does its speed on the slope compare with the {v} m/s on the level road? (The resistive force does not change.)",
+            "Das E-Bike fährt mit konstanter Geschwindigkeit einen Hang hinauf, während der Motor weiterhin {P} W abgibt. Wie ist die Geschwindigkeit am Hang im Vergleich zu den {v} m/s auf ebener Strecke? (Die bremsende Kraft ändert sich nicht.)") }, { text: T(
+            "Yokuş çıkarken motorun aktardığı enerjinin nerelere gittiğini açıklayınız. Aynı bataryayla yokuşlu bir yolda e-bisiklet için alınan yolun neden düz yoldakinden kısa olacağını iş ve enerji kavramlarıyla gerekçelendiriniz.",
+            "Explain where the motor's energy goes while climbing the slope. Using work and energy, justify why the e-bike covers a shorter distance on a hilly road than on a level road with the same battery.",
+            "Erkläre, wohin die Motorenergie beim Hinauffahren geht. Begründe mit Arbeit und Energie, warum das E-Bike mit demselben Akku auf hügeliger Strecke weniger weit kommt als auf ebener Strecke.") }],
       },
-      { // 3: üniversite kampüsü
+      { // 3: golf aracı
         text: T(
-          "Bir üniversite öğrencisi, kampüste elektrikli scooter'ıyla düz ve yatay bir yolda sabit {v} m/s ({vk} km/sa) süratle ilerlerken motoru scooter'a sürekli {P} W güç aktarıyor. Scooter'ın bataryasında depolanan kullanılabilir enerji {E} Wh'dir. (Motor ve bataryadaki kayıpları önemsemeyiniz; 1 Wh = 3600 J.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A university student rides an electric scooter on a straight, level campus road at a constant speed of {v} m/s ({vk} km/h) while the motor continuously delivers {P} W to the scooter. The usable energy stored in the scooter's battery is {E} Wh. (Ignore losses in the motor and battery; 1 Wh = 3600 J.) Answer the following questions.",
-          "Eine Studentin fährt auf dem Campus mit einem E-Scooter auf einer geraden, ebenen Straße mit der konstanten Geschwindigkeit {v} m/s ({vk} km/h), während der Motor dem Scooter ständig {P} W zuführt. Die nutzbare, in der Batterie gespeicherte Energie beträgt {E} Wh. (Verluste in Motor und Batterie vernachlässigen; 1 Wh = 3600 J.) Beantworte die folgenden Fragen.",
+          "Bir golf sahasında, motoru sürekli {P} W güç veren elektrikli bir golf aracı düz ve yatay patikada sabit {v} m/s ({vk} km/sa) hızla ilerliyor. Aracın bataryasındaki kullanılabilir enerji {E} Wh'dir. Motor ve bataryadaki kayıpları önemsemeyiniz.",
+          "On a golf course, an electric golf cart whose motor delivers a steady {P} W moves along a straight, level path at a constant {v} m/s ({vk} km/h). The usable energy in the cart's battery is {E} Wh. Ignore losses in the motor and battery.",
+          "Auf einem Golfplatz fährt ein Elektro-Golfwagen, dessen Motor ständig {P} W abgibt, auf einem geraden, ebenen Weg mit konstant {v} m/s ({vk} km/h). Die nutzbare Energie im Akku des Wagens beträgt {E} Wh. Verluste in Motor und Akku sind zu vernachlässigen."
         ),
+        parts: [{ text: T(
+            "Golf aracının hareketine karşı koyan toplam direnç kuvveti (sürtünme ve hava direnci) kaç N'dir?",
+            "What is the total resistive force (friction and air resistance) opposing the motion of the golf cart, in N?",
+            "Wie groß ist die gesamte bremsende Kraft (Reibung und Luftwiderstand) auf den Golfwagen in N?") }, { text: T(
+            "Batarya tam doluyken golf aracı bu süratle en çok kaç km yol alabilir?",
+            "With a fully charged battery, how many kilometres at most can the golf cart travel at this speed?",
+            "Wie viele Kilometer kann der Golfwagen mit vollem Akku bei dieser Geschwindigkeit höchstens fahren?") }, { text: T(
+            "Golf aracı, motor yine {P} W güç aktarırken bir yokuşu sabit süratle çıkıyor. Yokuştaki sürati, düz yoldaki {v} m/s sürate göre nasıldır? (Direnç kuvveti değişmiyor.)",
+            "The golf cart climbs a slope at constant speed while the motor still delivers {P} W. How does its speed on the slope compare with the {v} m/s on the level road? (The resistive force does not change.)",
+            "Der Golfwagen fährt mit konstanter Geschwindigkeit einen Hang hinauf, während der Motor weiterhin {P} W abgibt. Wie ist die Geschwindigkeit am Hang im Vergleich zu den {v} m/s auf ebener Strecke? (Die bremsende Kraft ändert sich nicht.)") }, { text: T(
+            "Yokuş çıkarken motorun aktardığı enerjinin nerelere gittiğini açıklayınız. Aynı bataryayla yokuşlu bir yolda golf aracı için alınan yolun neden düz yoldakinden kısa olacağını iş ve enerji kavramlarıyla gerekçelendiriniz.",
+            "Explain where the motor's energy goes while climbing the slope. Using work and energy, justify why the golf cart covers a shorter distance on a hilly road than on a level road with the same battery.",
+            "Erkläre, wohin die Motorenergie beim Hinauffahren geht. Begründe mit Arbeit und Energie, warum der Golfwagen mit demselben Akku auf hügeliger Strecke weniger weit kommt als auf ebener Strecke.") }],
       },
-      { // 4: turist
+      { // 4: tuk-tuk
         text: T(
-          "Bir turist, sahil yolunda kiraladığı elektrikli scooter'ıyla düz ve yatay bir yolda sabit {v} m/s ({vk} km/sa) süratle ilerlerken motoru scooter'a sürekli {P} W güç aktarıyor. Scooter'ın bataryasında depolanan kullanılabilir enerji {E} Wh'dir. (Motor ve bataryadaki kayıpları önemsemeyiniz; 1 Wh = 3600 J.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A tourist rides a rented electric scooter on a straight, level seafront road at a constant speed of {v} m/s ({vk} km/h) while the motor continuously delivers {P} W to the scooter. The usable energy stored in the scooter's battery is {E} Wh. (Ignore losses in the motor and battery; 1 Wh = 3600 J.) Answer the following questions.",
-          "Ein Tourist fährt mit einem gemieteten E-Scooter auf einer geraden, ebenen Uferstraße mit der konstanten Geschwindigkeit {v} m/s ({vk} km/h), während der Motor dem Scooter ständig {P} W zuführt. Die nutzbare, in der Batterie gespeicherte Energie beträgt {E} Wh. (Verluste in Motor und Batterie vernachlässigen; 1 Wh = 3600 J.) Beantworte die folgenden Fragen.",
+          "Bir tatil beldesinde elektrikli bir tuk-tuk, motorundan aldığı {P} W sabit güçle düz ve yatay sahil yolunda {v} m/s ({vk} km/sa) sabit süratle gidiyor. Şoför bataryanın {E} Wh'lik kullanılabilir enerjisi bitene kadar aynı süratle gitmeyi planlıyor. Kayıplar ihmal edilecektir.",
+          "In a holiday resort an electric tuk-tuk drives along a straight, level coastal road at a steady {v} m/s ({vk} km/h) with a constant {P} W from its motor. The driver plans to keep this speed until the battery's {E} Wh of usable energy is used up. Neglect losses.",
+          "In einem Ferienort fährt ein elektrisches Tuk-Tuk mit konstanten {P} W vom Motor auf einer geraden, ebenen Küstenstraße gleichmäßig mit {v} m/s ({vk} km/h). Der Fahrer will diese Geschwindigkeit halten, bis die {E} Wh nutzbare Energie des Akkus verbraucht sind. Verluste sind zu vernachlässigen."
         ),
+        parts: [{ text: T(
+            "Tuk-tuk'un hareketine karşı koyan toplam direnç kuvveti (sürtünme ve hava direnci) kaç N'dir?",
+            "What is the total resistive force (friction and air resistance) opposing the motion of the tuk-tuk, in N?",
+            "Wie groß ist die gesamte bremsende Kraft (Reibung und Luftwiderstand) auf das Tuk-Tuk in N?") }, { text: T(
+            "Batarya tam doluyken tuk-tuk bu süratle en çok kaç km yol alabilir?",
+            "With a fully charged battery, how many kilometres at most can the tuk-tuk travel at this speed?",
+            "Wie viele Kilometer kann das Tuk-Tuk mit vollem Akku bei dieser Geschwindigkeit höchstens fahren?") }, { text: T(
+            "Tuk-tuk, motor yine {P} W güç aktarırken bir yokuşu sabit süratle çıkıyor. Yokuştaki sürati, düz yoldaki {v} m/s sürate göre nasıldır? (Direnç kuvveti değişmiyor.)",
+            "The tuk-tuk climbs a slope at constant speed while the motor still delivers {P} W. How does its speed on the slope compare with the {v} m/s on the level road? (The resistive force does not change.)",
+            "Das Tuk-Tuk fährt mit konstanter Geschwindigkeit einen Hang hinauf, während der Motor weiterhin {P} W abgibt. Wie ist die Geschwindigkeit am Hang im Vergleich zu den {v} m/s auf ebener Strecke? (Die bremsende Kraft ändert sich nicht.)") }, { text: T(
+            "Yokuş çıkarken motorun aktardığı enerjinin nerelere gittiğini açıklayınız. Aynı bataryayla yokuşlu bir yolda tuk-tuk için alınan yolun neden düz yoldakinden kısa olacağını iş ve enerji kavramlarıyla gerekçelendiriniz.",
+            "Explain where the motor's energy goes while climbing the slope. Using work and energy, justify why the tuk-tuk covers a shorter distance on a hilly road than on a level road with the same battery.",
+            "Erkläre, wohin die Motorenergie beim Hinauffahren geht. Begründe mit Arbeit und Energie, warum das Tuk-Tuk mit demselben Akku auf hügeliger Strecke weniger weit kommt als auf ebener Strecke.") }],
       },
-      { // 5: postacı
+      { // 5: kargo scooter'ı
         text: T(
-          "Bir postacı, elektrikli scooter'ıyla düz ve yatay bir mahalle yolunda sabit {v} m/s ({vk} km/sa) süratle ilerlerken motoru scooter'a sürekli {P} W güç aktarıyor. Scooter'ın bataryasında depolanan kullanılabilir enerji {E} Wh'dir. (Motor ve bataryadaki kayıpları önemsemeyiniz; 1 Wh = 3600 J.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A postal worker rides an electric scooter on a straight, level neighbourhood road at a constant speed of {v} m/s ({vk} km/h) while the motor continuously delivers {P} W to the scooter. The usable energy stored in the scooter's battery is {E} Wh. (Ignore losses in the motor and battery; 1 Wh = 3600 J.) Answer the following questions.",
-          "Ein Postbote fährt mit einem E-Scooter auf einer geraden, ebenen Wohnstraße mit der konstanten Geschwindigkeit {v} m/s ({vk} km/h), während der Motor dem Scooter ständig {P} W zuführt. Die nutzbare, in der Batterie gespeicherte Energie beträgt {E} Wh. (Verluste in Motor und Batterie vernachlässigen; 1 Wh = 3600 J.) Beantworte die folgenden Fragen.",
+          "Bir depoda yük taşıyan elektrikli kargo scooter'ı, düz ve yatay koridorda sabit {v} m/s ({vk} km/sa) süratle ilerliyor; motoru bu sırada sürekli {P} W güç harcıyor. Tam dolu bataryasının kullanılabilir enerjisi {E} Wh olarak verilmiştir. Motor ve bataryadaki kayıplar yoktur.",
+          "An electric cargo scooter carrying loads in a warehouse moves along a straight, level aisle at a constant {v} m/s ({vk} km/h); its motor uses a steady {P} W meanwhile. The usable energy of its fully charged battery is given as {E} Wh. There are no losses in the motor or battery.",
+          "Ein elektrischer Cargo-Scooter transportiert in einem Lager Lasten und fährt in einem geraden, ebenen Gang mit konstant {v} m/s ({vk} km/h); sein Motor nimmt dabei ständig {P} W auf. Die nutzbare Energie des vollen Akkus ist mit {E} Wh angegeben. Es gibt keine Verluste in Motor und Akku."
         ),
+        parts: [{ text: T(
+            "Kargo scooter'ının hareketine karşı koyan toplam direnç kuvveti (sürtünme ve hava direnci) kaç N'dir?",
+            "What is the total resistive force (friction and air resistance) opposing the motion of the cargo scooter, in N?",
+            "Wie groß ist die gesamte bremsende Kraft (Reibung und Luftwiderstand) auf den Cargo-Scooter in N?") }, { text: T(
+            "Batarya tam doluyken kargo scooter'ı bu süratle en çok kaç km yol alabilir?",
+            "With a fully charged battery, how many kilometres at most can the cargo scooter travel at this speed?",
+            "Wie viele Kilometer kann der Cargo-Scooter mit vollem Akku bei dieser Geschwindigkeit höchstens fahren?") }, { text: T(
+            "Kargo scooter'ı, motor yine {P} W güç aktarırken bir yokuşu sabit süratle çıkıyor. Yokuştaki sürati, düz yoldaki {v} m/s sürate göre nasıldır? (Direnç kuvveti değişmiyor.)",
+            "The cargo scooter climbs a slope at constant speed while the motor still delivers {P} W. How does its speed on the slope compare with the {v} m/s on the level road? (The resistive force does not change.)",
+            "Der Cargo-Scooter fährt mit konstanter Geschwindigkeit einen Hang hinauf, während der Motor weiterhin {P} W abgibt. Wie ist die Geschwindigkeit am Hang im Vergleich zu den {v} m/s auf ebener Strecke? (Die bremsende Kraft ändert sich nicht.)") }, { text: T(
+            "Yokuş çıkarken motorun aktardığı enerjinin nerelere gittiğini açıklayınız. Aynı bataryayla yokuşlu bir yolda kargo scooter'ı için alınan yolun neden düz yoldakinden kısa olacağını iş ve enerji kavramlarıyla gerekçelendiriniz.",
+            "Explain where the motor's energy goes while climbing the slope. Using work and energy, justify why the cargo scooter covers a shorter distance on a hilly road than on a level road with the same battery.",
+            "Erkläre, wohin die Motorenergie beim Hinauffahren geht. Begründe mit Arbeit und Energie, warum der Cargo-Scooter mit demselben Akku auf hügeliger Strecke weniger weit kommt als auf ebener Strecke.") }],
       },
     ],
   });
