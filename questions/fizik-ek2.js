@@ -1792,6 +1792,8 @@
   const withTrig = (t) => ({ tr: t.tr + " " + TRIG.tr, en: t.en + " " + TRIG.en, de: t.de + " " + TRIG.de });
 
   // ---------- manyetizma ----------
+const dstTel = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${10 ** k} * (${a})) != round(${10 ** k} * (${b}))`));
+
   add({
     id: "fiz11-manyetik-alan-tel", topic: "manyetizma", grade: 11, level: 1,
     vars: { I: { values: [2, 4, 5, 10, 20] }, d: { values: [2, 4, 5, 10] }, B: "20 * I / d" },
@@ -1802,6 +1804,49 @@
       "A current of {I} A flows through a very long straight wire. What is the magnitude of the magnetic field in μT at a point {d} cm from the wire? (B = 2·10⁻⁷ · I / d, with d in metres)",
       "Durch einen sehr langen geraden Draht fließt ein Strom von {I} A. Wie groß ist die magnetische Flussdichte in μT in einem Punkt im Abstand {d} cm vom Draht? (B = 2·10⁻⁷ · I / d, d in Metern)",
     ),
+    scenarios: [
+      {}, // 1: ana kalıp
+      { text: T(
+        "Elektrikli bir ısıtıcının uzun ve düz bir besleme kablosundan {I} A akım geçiyor. Kablodan {d} cm uzaktaki bir noktada akımın oluşturduğu manyetik alanın büyüklüğü kaç μT olur? (B = 2·10⁻⁷ · I / d; d metre cinsinden)",
+        "A current of {I} A flows through the long straight supply cable of an electric heater. What is the magnitude of the magnetic field in μT that the current produces at a point {d} cm from the cable? (B = 2·10⁻⁷ · I / d, with d in metres)",
+        "Durch das lange gerade Zuleitungskabel eines Heizgeräts fließt ein Strom von {I} A. Wie groß ist die magnetische Flussdichte in μT, die der Strom in einem Punkt im Abstand {d} cm vom Kabel erzeugt? (B = 2·10⁻⁷ · I / d, d in Metern)") },
+      { where: [...dstTel(["I", "B * d / 2", "B * d / 200", "B * d * 20", "B / (20 * d)"], 1)],
+        answer: "I", decimals: 1, unit: "A",
+        distractors: ["B * d / 2", "B * d / 200", "B * d * 20", "B / (20 * d)"],
+        text: T(
+          "Bir öğrenci, düşey duran uzun ve düz bir iletkenden {d} cm uzaktaki bir noktada manyetik alanı {B} μT ölçüyor. Buna göre iletkenden geçen akım kaç A'dir? (B = 2·10⁻⁷ · I / d; d metre cinsinden)",
+          "A student measures a magnetic field of {B} μT at a point {d} cm from a long vertical straight conductor. What current in A flows through the conductor? (B = 2·10⁻⁷ · I / d, with d in metres)",
+          "Eine Schülerin misst in einem Punkt im Abstand {d} cm von einem langen senkrechten geraden Leiter eine Flussdichte von {B} μT. Welcher Strom in A fließt durch den Leiter? (B = 2·10⁻⁷ · I / d, d in Metern)"),
+        steps: {
+          tr: ["Düz telin alanı B = 2·10⁻⁷ · I / d bağıntısından akım I = B·d / (2·10⁻⁷) bulunur.", "B = {B} μT = {=B/1000000} T, d = {d} cm = {=d/100} m.", "I = {=B/1000000} · {=d/100} / (2·10⁻⁷) = {I} A. (Sık hata: μT ya da cm'yi çevirmemek.)"],
+          en: ["From B = 2·10⁻⁷ · I / d the current is I = B·d / (2·10⁻⁷).", "B = {B} μT = {=B/1000000} T, d = {d} cm = {=d/100} m.", "I = {=B/1000000} · {=d/100} / (2·10⁻⁷) = {I} A. (Common mistake: not converting μT or cm.)"],
+          de: ["Aus B = 2·10⁻⁷ · I / d folgt I = B·d / (2·10⁻⁷).", "B = {B} μT = {=B/1000000} T, d = {d} cm = {=d/100} m.", "I = {=B/1000000} · {=d/100} / (2·10⁻⁷) = {I} A. (Häufiger Fehler: μT oder cm nicht umrechnen.)"],
+        } },
+      { where: [...dstTel(["20 * I / B", "20 * I * B", "I / (20 * B)", "2 * I / B", "200 * I / B"], 1)],
+        answer: "20 * I / B", decimals: 1, unit: "cm",
+        distractors: ["20 * I * B", "I / (20 * B)", "2 * I / B", "200 * I / B"],
+        text: T(
+          "Çok uzun, düz bir telden {I} A akım geçmektedir. Telden kaç cm uzaktaki bir noktada akımın oluşturduğu manyetik alanın büyüklüğü {B} μT olur? (B = 2·10⁻⁷ · I / d; d metre cinsinden)",
+          "A current of {I} A flows through a very long straight wire. At what distance from the wire, in cm, is the magnitude of the magnetic field produced by the current {B} μT? (B = 2·10⁻⁷ · I / d, with d in metres)",
+          "Durch einen sehr langen geraden Draht fließt ein Strom von {I} A. In welchem Abstand vom Draht in cm beträgt die vom Strom erzeugte magnetische Flussdichte {B} μT? (B = 2·10⁻⁷ · I / d, d in Metern)"),
+        steps: {
+          tr: ["B = 2·10⁻⁷ · I / d bağıntısından uzaklık d = 2·10⁻⁷ · I / B bulunur.", "I = {I} A, B = {B} μT = {=B/1000000} T.", "d = 2·10⁻⁷ · {I} / {=B/1000000} = {=20*I/B/100} m = {=20*I/B} cm. (Sık hata: μT'yi tesla'ya çevirmemek.)"],
+          en: ["From B = 2·10⁻⁷ · I / d the distance is d = 2·10⁻⁷ · I / B.", "I = {I} A, B = {B} μT = {=B/1000000} T.", "d = 2·10⁻⁷ · {I} / {=B/1000000} = {=20*I/B/100} m = {=20*I/B} cm. (Common mistake: not converting μT to tesla.)"],
+          de: ["Aus B = 2·10⁻⁷ · I / d folgt d = 2·10⁻⁷ · I / B.", "I = {I} A, B = {B} μT = {=B/1000000} T.", "d = 2·10⁻⁷ · {I} / {=B/1000000} = {=20*I/B/100} m = {=20*I/B} cm. (Häufiger Fehler: μT nicht in Tesla umrechnen.)"],
+        } },
+      { where: [...dstTel(["10 * I / d", "20 * I / d", "40 * I / d", "5 * I / d", "30 * I / d"], 2)],
+        answer: "10 * I / d", decimals: 2, unit: "μT",
+        distractors: ["20 * I / d", "40 * I / d", "5 * I / d", "30 * I / d"],
+        text: T(
+          "Bir elektrik hattının uzun ve düz bir telinden {I} A akım geçiyor. Telden {d} cm ve {=2*d} cm uzaklıktaki iki noktada akımın oluşturduğu manyetik alan büyüklükleri arasındaki fark kaç μT'dır? (B = 2·10⁻⁷ · I / d; d metre cinsinden)",
+          "A current of {I} A flows through a long straight wire of a power line. By how many μT do the magnitudes of the magnetic field produced by the current differ at two points {d} cm and {=2*d} cm from the wire? (B = 2·10⁻⁷ · I / d, with d in metres)",
+          "Durch einen langen geraden Draht einer Stromleitung fließt ein Strom von {I} A. Um wie viele μT unterscheiden sich die vom Strom erzeugten Flussdichten in zwei Punkten im Abstand {d} cm und {=2*d} cm vom Draht? (B = 2·10⁻⁷ · I / d, d in Metern)"),
+        steps: {
+          tr: ["Her noktada B = 2·10⁻⁷ · I / d: yakın noktada B<sub>1</sub> = {=20*I/d} μT.", "Uzaklık iki katına çıktığından B<sub>2</sub> = B<sub>1</sub> / 2 = {=10*I/d} μT (alan uzaklıkla ters orantılıdır).", "Fark = {=20*I/d} − {=10*I/d} = {=10*I/d} μT. (Sık hata: yalnız bir noktadaki alanı vermek.)"],
+          en: ["At each point B = 2·10⁻⁷ · I / d: at the nearer point B<sub>1</sub> = {=20*I/d} μT.", "The distance is doubled, so B<sub>2</sub> = B<sub>1</sub> / 2 = {=10*I/d} μT (the field is inversely proportional to distance).", "Difference = {=20*I/d} − {=10*I/d} = {=10*I/d} μT. (Common mistake: giving the field at just one point.)"],
+          de: ["In jedem Punkt gilt B = 2·10⁻⁷ · I / d: im näheren Punkt B<sub>1</sub> = {=20*I/d} μT.", "Der Abstand verdoppelt sich, also B<sub>2</sub> = B<sub>1</sub> / 2 = {=10*I/d} μT (das Feld ist umgekehrt proportional zum Abstand).", "Differenz = {=20*I/d} − {=10*I/d} = {=10*I/d} μT. (Häufiger Fehler: nur das Feld an einem Punkt angeben.)"],
+        } },
+    ],
   });
 
   add({
@@ -1814,6 +1859,57 @@
       "A proton and an alpha particle (m<sub>α</sub> = 4·m<sub>p</sub>, q<sub>α</sub> = 2·q<sub>p</sub>) enter a uniform magnetic field perpendicular to the field lines {if:c == 1|with the same speed|{if:c == 2|with the same momentum|with the same kinetic energy}}. The proton moves on a circle of radius {r} cm. What is the radius of the alpha particle's circle in cm?",
       "Ein Proton und ein Alphateilchen (m<sub>α</sub> = 4·m<sub>p</sub>, q<sub>α</sub> = 2·q<sub>p</sub>) treten {if:c == 1|mit gleicher Geschwindigkeit|{if:c == 2|mit gleichem Impuls|mit gleicher kinetischer Energie}} senkrecht zu den Feldlinien in ein homogenes Magnetfeld ein. Das Proton beschreibt einen Kreis mit dem Radius {r} cm. Welchen Radius in cm hat die Kreisbahn des Alphateilchens?",
     ),
+    scenarios: [
+      {}, // 1: ana kalıp
+      { vars: { r: { values: [12, 24, 36, 60] }, c: { values: [2, 3, 4] }, ra: "r / c" },
+        answer: "ra", unit: "cm",
+        distractors: ["r * c", "r", "r / (c * c)", "r * c * c"],
+        text: T(
+          "Bir proton, düzgün bir manyetik alana alan çizgilerine dik olarak giriyor ve yarıçapı {r} cm olan bir çember çiziyor. Aynı proton, aynı süratle manyetik alanın büyüklüğü {c} katına çıkarıldığında alana dik olarak yeniden giriyor. Protonun yeni yörüngesinin yarıçapı kaç cm olur?",
+          "A proton enters a uniform magnetic field perpendicular to the field lines and moves on a circle of radius {r} cm. The magnitude of the field is then increased {c} times and the same proton enters it again, perpendicular to the lines and at the same speed. What is the radius of its new circular path, in cm?",
+          "Ein Proton tritt senkrecht zu den Feldlinien in ein homogenes Magnetfeld ein und beschreibt einen Kreis mit dem Radius {r} cm. Das Feld wird auf das {c}-fache erhöht, und dasselbe Proton tritt mit gleicher Geschwindigkeit wieder senkrecht zu den Feldlinien ein. Welchen Radius in cm hat seine neue Kreisbahn?"),
+        steps: {
+          tr: ["Yörünge yarıçapı r = m·υ / (q·B) olduğundan, m, q ve υ değişmediğinde r ∝ 1 / B'dir.", "B, {c} katına çıktığından yarıçap {c} kat küçülür.", "r' = {r} / {c} = {ra} cm. (Sık hata: yarıçapı B ile doğru orantılı sanmak.)"],
+          en: ["The radius is r = m·υ / (q·B), so for fixed m, q and υ, r ∝ 1 / B.", "B is multiplied by {c}, so the radius becomes {c} times smaller.", "r' = {r} / {c} = {ra} cm. (Common mistake: thinking the radius is proportional to B.)"],
+          de: ["Der Radius ist r = m·υ / (q·B); bei festem m, q und υ gilt also r ∝ 1 / B.", "B wird mit {c} multipliziert, der Radius wird also {c}-mal kleiner.", "r' = {r} / {c} = {ra} cm. (Häufiger Fehler: den Radius proportional zu B annehmen.)"],
+        } },
+      { vars: { r: { values: [2, 4, 6, 8, 10, 12] }, c: { values: [2, 3, 4] }, ra: "r * c" },
+        answer: "ra", unit: "cm",
+        distractors: ["r / c", "r", "r * c * c", "r / (c * c)"],
+        text: T(
+          "Bir siklotronda yarıçapı {r} cm olan çembersel yörüngede dönen bir protonun sürati, alanın büyüklüğü değişmeden {c} katına çıkarılıyor ve proton yine alan çizgilerine dik olarak alana giriyor. Protonun yeni yörüngesinin yarıçapı kaç cm olur?",
+          "In a cyclotron a proton moves on a circular path of radius {r} cm. Its speed is increased {c} times while the field strength is kept the same, and the proton again enters the field perpendicular to the field lines. What is the radius of its new path, in cm?",
+          "In einem Zyklotron läuft ein Proton auf einer Kreisbahn mit dem Radius {r} cm. Seine Geschwindigkeit wird auf das {c}-fache erhöht, die Feldstärke bleibt gleich, und das Proton tritt wieder senkrecht zu den Feldlinien ein. Welchen Radius in cm hat seine neue Bahn?"),
+        steps: {
+          tr: ["r = m·υ / (q·B) olduğundan B, m ve q sabitken r ∝ υ'dir.", "Sürat {c} katına çıktığından yarıçap da {c} katına çıkar.", "r' = {r} · {c} = {ra} cm. (Sık hata: yarıçapı sürat karesiyle orantılı sanmak.)"],
+          en: ["Since r = m·υ / (q·B), for constant B, m and q we have r ∝ υ.", "The speed is multiplied by {c}, so the radius is multiplied by {c} too.", "r' = {r} · {c} = {ra} cm. (Common mistake: taking the radius proportional to the square of the speed.)"],
+          de: ["Wegen r = m·υ / (q·B) gilt bei konstantem B, m und q: r ∝ υ.", "Die Geschwindigkeit wird mit {c} multipliziert, also auch der Radius.", "r' = {r} · {c} = {ra} cm. (Häufiger Fehler: den Radius proportional zum Quadrat der Geschwindigkeit annehmen.)"],
+        } },
+      { vars: { r: { values: [2, 4, 6, 8, 10, 12] }, c: { values: [1, 2, 3] }, ra: "r * pick(c, 8, 0.5, 2)" },
+        answer: "ra", unit: "cm",
+        distractors: ["r * pick(c, 4, 1, 4)", "r * pick(c, 16, 2, 1)", "r * pick(c, 2, 0.25, 0.5)", "r * pick(c, 1, 4, 8)"],
+        text: T(
+          "Bir proton ve bir oksijen iyonu (O<sup>2+</sup>; m = 16·m<sub>p</sub>, q = 2·q<sub>p</sub>) {if:c == 1|aynı süratle|{if:c == 2|aynı momentumla|aynı kinetik enerjiyle}} bir kütle spektrometresinin düzgün manyetik alanına, alan çizgilerine dik olarak giriyor. Protonun çizdiği çembersel yörüngenin yarıçapı {r} cm olduğuna göre iyonun yörünge yarıçapı kaç cm olur?",
+          "A proton and an oxygen ion (O<sup>2+</sup>; m = 16·m<sub>p</sub>, q = 2·q<sub>p</sub>) enter the uniform magnetic field of a mass spectrometer perpendicular to the field lines {if:c == 1|with the same speed|{if:c == 2|with the same momentum|with the same kinetic energy}}. The proton moves on a circle of radius {r} cm. What is the radius of the ion's circular path, in cm?",
+          "Ein Proton und ein Sauerstoffion (O<sup>2+</sup>; m = 16·m<sub>p</sub>, q = 2·q<sub>p</sub>) treten {if:c == 1|mit gleicher Geschwindigkeit|{if:c == 2|mit gleichem Impuls|mit gleicher kinetischer Energie}} senkrecht zu den Feldlinien in das homogene Magnetfeld eines Massenspektrometers ein. Das Proton beschreibt einen Kreis mit dem Radius {r} cm. Welchen Radius in cm hat die Kreisbahn des Ions?"),
+        steps: {
+          tr: ["r = m·υ / (q·B) = p / (q·B) ve p = √(2mE<sub>k</sub>) olduğundan: aynı süratte r ∝ m/q, aynı momentumda r ∝ 1/q, aynı kinetik enerjide r ∝ √m / q.", "Oksijen iyonu için m = 16, q = 2 (proton: m = 1, q = 1): {if:c == 1|m/q oranı 8 kat|{if:c == 2|1/q oranı 0,5 kat|√m/q oranı 2 kat}} .", "r' = {r} · {=pick(c, 8, 0.5, 2)} = {ra} cm."],
+          en: ["r = m·υ / (q·B) = p / (q·B) and p = √(2mE<sub>k</sub>), so: same speed r ∝ m/q, same momentum r ∝ 1/q, same kinetic energy r ∝ √m / q.", "For the oxygen ion m = 16, q = 2 (proton: m = 1, q = 1): {if:c == 1|the ratio m/q is 8 times|{if:c == 2|the ratio 1/q is 0.5 times|the ratio √m/q is 2 times}}.", "r' = {r} · {=pick(c, 8, 0.5, 2)} = {ra} cm."],
+          de: ["r = m·υ / (q·B) = p / (q·B) und p = √(2mE<sub>k</sub>), also: gleiche Geschwindigkeit r ∝ m/q, gleicher Impuls r ∝ 1/q, gleiche kinetische Energie r ∝ √m / q.", "Für das Sauerstoffion gilt m = 16, q = 2 (Proton: m = 1, q = 1): {if:c == 1|das Verhältnis m/q ist 8-mal so groß|{if:c == 2|das Verhältnis 1/q ist 0,5-mal so groß|das Verhältnis √m/q ist 2-mal so groß}}.", "r' = {r} · {=pick(c, 8, 0.5, 2)} = {ra} cm."],
+        } },
+      { vars: { r: { values: [4, 8, 12, 16, 20] }, c: { values: [1, 2, 3] }, ra: "r * pick(c, 4, 1, 2)" },
+        answer: "ra", unit: "cm",
+        distractors: ["r * pick(c, 2, 2, 4)", "r * pick(c, 8, 4, 1)", "r * pick(c, 1, 0.5, 0.5)", "r * pick(c, 0.5, 8, 8)"],
+        text: T(
+          "Bir proton ve bir helyum iyonu (He<sup>+</sup>; m = 4·m<sub>p</sub>, q = q<sub>p</sub>) {if:c == 1|aynı süratle|{if:c == 2|aynı momentumla|aynı kinetik enerjiyle}} düzgün bir manyetik alana, alan çizgilerine dik olarak giriyor. Protonun çizdiği çembersel yörüngenin yarıçapı {r} cm olduğuna göre He<sup>+</sup> iyonunun yörünge yarıçapı kaç cm olur?",
+          "A proton and a helium ion (He<sup>+</sup>; m = 4·m<sub>p</sub>, q = q<sub>p</sub>) enter a uniform magnetic field perpendicular to the field lines {if:c == 1|with the same speed|{if:c == 2|with the same momentum|with the same kinetic energy}}. The proton moves on a circle of radius {r} cm. What is the radius of the He<sup>+</sup> ion's circular path, in cm?",
+          "Ein Proton und ein Heliumion (He<sup>+</sup>; m = 4·m<sub>p</sub>, q = q<sub>p</sub>) treten {if:c == 1|mit gleicher Geschwindigkeit|{if:c == 2|mit gleichem Impuls|mit gleicher kinetischer Energie}} senkrecht zu den Feldlinien in ein homogenes Magnetfeld ein. Das Proton beschreibt einen Kreis mit dem Radius {r} cm. Welchen Radius in cm hat die Kreisbahn des He<sup>+</sup>-Ions?"),
+        steps: {
+          tr: ["r = m·υ / (q·B) = p / (q·B) ve p = √(2mE<sub>k</sub>) olduğundan: aynı süratte r ∝ m/q, aynı momentumda r ∝ 1/q, aynı kinetik enerjide r ∝ √m / q.", "He<sup>+</sup> için m = 4, q = 1 (proton: m = 1, q = 1): {if:c == 1|m/q oranı 4 kat|{if:c == 2|1/q oranı değişmez (1 kat)|√m/q oranı 2 kat}}.", "r' = {r} · {=pick(c, 4, 1, 2)} = {ra} cm."],
+          en: ["r = m·υ / (q·B) = p / (q·B) and p = √(2mE<sub>k</sub>), so: same speed r ∝ m/q, same momentum r ∝ 1/q, same kinetic energy r ∝ √m / q.", "For He<sup>+</sup> m = 4, q = 1 (proton: m = 1, q = 1): {if:c == 1|the ratio m/q is 4 times|{if:c == 2|the ratio 1/q is unchanged (1 times)|the ratio √m/q is 2 times}}.", "r' = {r} · {=pick(c, 4, 1, 2)} = {ra} cm."],
+          de: ["r = m·υ / (q·B) = p / (q·B) und p = √(2mE<sub>k</sub>), also: gleiche Geschwindigkeit r ∝ m/q, gleicher Impuls r ∝ 1/q, gleiche kinetische Energie r ∝ √m / q.", "Für He<sup>+</sup> gilt m = 4, q = 1 (Proton: m = 1, q = 1): {if:c == 1|das Verhältnis m/q ist 4-mal so groß|{if:c == 2|das Verhältnis 1/q bleibt gleich (1-mal)|das Verhältnis √m/q ist 2-mal so groß}}.", "r' = {r} · {=pick(c, 4, 1, 2)} = {ra} cm."],
+        } },
+    ],
   });
 
   add({
@@ -1835,6 +1931,9 @@
     ),
   });
 
+const dstFar = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${10 ** k} * (${a})) != round(${10 ** k} * (${b}))`));
+  const FARV = { N: { values: [50, 100, 200] }, A: { values: [0.02, 0.05, 0.1] }, B1: { values: [0.2, 0.4] }, B2: { values: [0.6, 0.8, 1] }, dt: { values: [0.1, 0.2, 0.5] }, e: "N * A * (B2 - B1) / dt" };
+
   add({
     id: "fiz11-induksiyon-faraday", topic: "manyetizma", grade: 11, level: 2,
     vars: {
@@ -1848,6 +1947,52 @@
       "A coil with {N} turns, each of area {A} m², sits in a uniform magnetic field with its plane perpendicular to the field lines. The field is increased uniformly from {B1} T to {B2} T in {dt} s. What is the magnitude of the induced emf in the coil in V?",
       "Eine Spule mit {N} Windungen der Fläche {A} m² befindet sich so in einem homogenen Magnetfeld, dass die Feldlinien senkrecht durch ihre Fläche gehen. Das Feld wird in {dt} s gleichmäßig von {B1} T auf {B2} T erhöht. Wie groß ist die induzierte Spannung in V?",
     ),
+    scenarios: [
+      {}, // 1: ana kalıp
+      { text: T(
+        "Bir indüksiyon ocağının bobini {N} sarımlıdır ve her sarımın alanı {A} m²'dir. Bobinin yüzeyi, ocağın oluşturduğu düzgün manyetik alanın çizgilerine diktir. Alan {dt} s içinde düzgün olarak {B1} T değerinden {B2} T değerine çıkıyor. Bobinde oluşan indüksiyon emk'sinin büyüklüğü kaç V olur?",
+        "The coil of an induction hob has {N} turns, each of area {A} m², and its plane is perpendicular to the lines of the uniform magnetic field the hob produces. The field rises uniformly from {B1} T to {B2} T in {dt} s. What is the magnitude of the induced emf in the coil, in V?",
+        "Die Spule eines Induktionsherds hat {N} Windungen der Fläche {A} m² und steht senkrecht zu den Linien des vom Herd erzeugten homogenen Magnetfeldes. Das Feld steigt in {dt} s gleichmäßig von {B1} T auf {B2} T. Wie groß ist die in der Spule induzierte Spannung in V?") },
+      { vars: Object.assign({}, FARV, { R: { values: [10, 20, 40, 50] }, I: "e / R" }),
+        where: [...dstFar(["I", "e", "e * R", "A * (B2 - B1) / (dt * R)", "N * A * B2 / (dt * R)"], 2), "abs(I * 100 - round(I * 100)) < 0.000001"],
+        answer: "I", decimals: 2, unit: "A",
+        distractors: ["e", "e * R", "A * (B2 - B1) / (dt * R)", "N * A * B2 / (dt * R)"],
+        text: T(
+          "Bir deney bobini {N} sarımlıdır ve her sarımının alanı {A} m²'dir; uçları {R} Ω'luk bir dirençle birleştirilmiştir. Bobinin yüzeyi düzgün bir manyetik alanın çizgilerine dik tutulmuştur ve alan {dt} s içinde düzgün olarak {B1} T değerinden {B2} T değerine çıkarılmaktadır. Bu sürede dirençten geçen akım kaç A'dir? (Bobinin kendi direnci önemsiz)",
+          "A test coil has {N} turns, each of area {A} m², and its ends are joined by a {R} Ω resistor. The coil's plane is held perpendicular to the lines of a uniform magnetic field, and the field is increased uniformly from {B1} T to {B2} T in {dt} s. What current flows through the resistor during this time, in A? (The coil's own resistance is negligible)",
+          "Eine Versuchsspule hat {N} Windungen der Fläche {A} m²; ihre Enden sind über einen Widerstand von {R} Ω verbunden. Die Spulenfläche steht senkrecht zu den Linien eines homogenen Magnetfeldes, das in {dt} s gleichmäßig von {B1} T auf {B2} T erhöht wird. Welcher Strom in A fließt in dieser Zeit durch den Widerstand? (Der Eigenwiderstand der Spule ist vernachlässigbar)"),
+        steps: {
+          tr: ["Önce indüksiyon emk'sı: ε = N·A·ΔB / Δt = {N} · {A} · ({B2} − {B1}) / {dt} = {e:2} V.", "Bobinin direnci önemsiz olduğundan akım I = ε / R.", "I = {e:2} / {R} = {I:2} A. (Sık hata: emk'yı akım sanmak.)"],
+          en: ["First the induced emf: ε = N·A·ΔB / Δt = {N} · {A} · ({B2} − {B1}) / {dt} = {e:2} V.", "The coil's resistance is negligible, so I = ε / R.", "I = {e:2} / {R} = {I:2} A. (Common mistake: taking the emf for the current.)"],
+          de: ["Zuerst die induzierte Spannung: ε = N·A·ΔB / Δt = {N} · {A} · ({B2} − {B1}) / {dt} = {e:2} V.", "Der Spulenwiderstand ist vernachlässigbar, also I = ε / R.", "I = {e:2} / {R} = {I:2} A. (Häufiger Fehler: die Spannung mit dem Strom verwechseln.)"],
+        } },
+      { vars: FARV,
+        where: [...dstFar(["N", "e * dt / (A * B2)", "e / (A * (B2 - B1))", "e * dt * (B2 - B1) / A", "2 * e * dt / (A * (B2 - B1))"], 0), "abs(e * 100 - round(e * 100)) < 0.000001"],
+        answer: "N", decimals: 0, unit: "",
+        distractors: ["e * dt / (A * B2)", "e / (A * (B2 - B1))", "e * dt * (B2 - B1) / A", "2 * e * dt / (A * (B2 - B1))"],
+        text: T(
+          "Yüzeyi düzgün bir manyetik alanın çizgilerine dik olan bir bobinin her sarımının alanı {A} m²'dir. Alan {dt} s içinde düzgün olarak {B1} T değerinden {B2} T değerine çıkarıldığında bobinde büyüklüğü {e} V olan bir indüksiyon emk'sı oluşuyor. Buna göre bobinin sarım sayısı kaçtır?",
+          "Each turn of a coil whose plane is perpendicular to the lines of a uniform magnetic field has an area of {A} m². When the field is increased uniformly from {B1} T to {B2} T in {dt} s, an induced emf of magnitude {e} V appears in the coil. How many turns does the coil have?",
+          "Jede Windung einer Spule, deren Fläche senkrecht zu den Linien eines homogenen Magnetfeldes steht, hat die Fläche {A} m². Wird das Feld in {dt} s gleichmäßig von {B1} T auf {B2} T erhöht, entsteht in der Spule eine induzierte Spannung vom Betrag {e} V. Wie viele Windungen hat die Spule?"),
+        steps: {
+          tr: ["ε = N·A·ΔB / Δt bağıntısından N = ε·Δt / (A·ΔB) bulunur.", "ΔB = {B2} − {B1} = {=B2-B1:1} T, Δt = {dt} s, ε = {e} V.", "N = {e} · {dt} / ({A} · {=B2-B1:1}) = {N}. (Sık hata: ΔB yerine B<sub>2</sub>'yi kullanmak.)"],
+          en: ["From ε = N·A·ΔB / Δt, N = ε·Δt / (A·ΔB).", "ΔB = {B2} − {B1} = {=B2-B1:1} T, Δt = {dt} s, ε = {e} V.", "N = {e} · {dt} / ({A} · {=B2-B1:1}) = {N}. (Common mistake: using B<sub>2</sub> instead of ΔB.)"],
+          de: ["Aus ε = N·A·ΔB / Δt folgt N = ε·Δt / (A·ΔB).", "ΔB = {B2} − {B1} = {=B2-B1:1} T, Δt = {dt} s, ε = {e} V.", "N = {e} · {dt} / ({A} · {=B2-B1:1}) = {N}. (Häufiger Fehler: B<sub>2</sub> statt ΔB verwenden.)"],
+        } },
+      { vars: { N: { values: [50, 100, 200] }, A: { values: [0.02, 0.05, 0.1] }, B: { values: [0.2, 0.4, 0.5, 0.8] }, dt: { values: [0.1, 0.2, 0.5] }, e2: "N * A * B / dt" },
+        where: [...dstFar(["e2", "N * A * B * dt", "A * B / dt", "N * A * B / (2 * dt)", "N * B / dt"], 2)],
+        answer: "e2", decimals: 2, unit: "V",
+        distractors: ["N * A * B * dt", "A * B / dt", "N * A * B / (2 * dt)", "N * B / dt"],
+        text: T(
+          "Küçük bir jeneratörün {N} sarımlı bobininin her sarımının alanı {A} m²'dir. Bobin, başlangıçta yüzeyi {B} T'lık düzgün manyetik alana dik olacak biçimde duruyor; {dt} s içinde yüzeyi alanla paralel olana kadar düzgün olarak döndürülüyor. Bu sürede bobinde oluşan ortalama indüksiyon emk'sının büyüklüğü kaç V'tur?",
+          "The {N}-turn coil of a small generator has an area of {A} m² per turn. It starts with its plane perpendicular to a uniform magnetic field of {B} T and is turned steadily in {dt} s until its plane is parallel to the field. What is the magnitude of the average induced emf in the coil during this time, in V?",
+          "Die Spule eines kleinen Generators hat {N} Windungen mit je {A} m² Fläche. Sie steht zunächst mit ihrer Fläche senkrecht zu einem homogenen Feld von {B} T und wird in {dt} s gleichmäßig gedreht, bis ihre Fläche parallel zum Feld liegt. Wie groß ist die mittlere induzierte Spannung in der Spule in dieser Zeit in V?"),
+        steps: {
+          tr: ["Başlangıçta akı Φ<sub>1</sub> = N·B·A, alan çizgileri yüzeye paralel olunca akı Φ<sub>2</sub> = 0: |ΔΦ| = N·B·A.", "N = {N}, A = {A} m², B = {B} T, Δt = {dt} s.", "ε = N·B·A / Δt = {N} · {B} · {A} / {dt} = {e2:2} V. (Sık hata: yüzey alana paralelken akıyı maksimum sanmak.)"],
+          en: ["Initially the flux is Φ<sub>1</sub> = N·B·A; once the field lines are parallel to the plane the flux is Φ<sub>2</sub> = 0, so |ΔΦ| = N·B·A.", "N = {N}, A = {A} m², B = {B} T, Δt = {dt} s.", "ε = N·B·A / Δt = {N} · {B} · {A} / {dt} = {e2:2} V. (Common mistake: thinking the flux is maximal when the plane is parallel to the field.)"],
+          de: ["Anfangs ist der Fluss Φ<sub>1</sub> = N·B·A; liegen die Feldlinien parallel zur Fläche, ist Φ<sub>2</sub> = 0, also |ΔΦ| = N·B·A.", "N = {N}, A = {A} m², B = {B} T, Δt = {dt} s.", "ε = N·B·A / Δt = {N} · {B} · {A} / {dt} = {e2:2} V. (Häufiger Fehler: den Fluss bei zum Feld paralleler Fläche für maximal halten.)"],
+        } },
+    ],
   });
 
   add({

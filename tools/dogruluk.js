@@ -408,7 +408,13 @@ const SOLVERS = {
     return size(s.h, s.f, s.u);
   },
   "fiz11-transformator": (s) => (s.Vp * s.Ns) / s.Np,
-  "fiz11-induksiyon": (s) => (s.B * s.L * s.v) / s.R,
+  "fiz11-induksiyon": (s) => {
+    const k = s.kurgu || 1, emk = s.B * s.L * s.v;
+    if (k === 3) return emk;                                                  // yalnız emk (V)
+    if (k === 4) return (s.I * s.R) / (s.B * s.L);                           // I, R, B, L → v
+    if (k === 5) return s.B * (emk / s.R) * s.L;                             // sabit hızda dış kuvvet = manyetik kuvvet
+    return emk / s.R;
+  },
   // --- mekanik ek şablonlar (fizik-mekanik-ek.js) ---
   "fiz11-limit-hiz-kutle": (s) => {
     // limit hız: k·v² = m·g denkleminin ikiye bölmeyle çözümü (K için k = m·g / vK²)
@@ -586,7 +592,13 @@ const SOLVERS = {
   "fiz11-elektrik-alan": (s) => (9e9 * s.q * 1e-6) / (s.r * s.r),
   "fiz11-potansiyel-is": (s) => s.q * (s.VA - s.VB),
   "fiz11-sigac-enerji": (s) => 0.5 * s.C * s.V * s.V,
-  "fiz11-manyetik-kuvvet": (s) => s.B * s.I * s.L,
+  "fiz11-manyetik-kuvvet": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 3) return s.F / (s.B * s.L);                                   // F, B, L → I
+    if (k === 4) return s.F / (s.I * s.L);                                   // F, I, L → B
+    if (k === 5) return s.B * s.I * s.L * Math.sin((30 * Math.PI) / 180);    // alanla 30° açı
+    return s.B * s.I * s.L;
+  },
   "fiz-elektrostatik-dokunma": (s) => ((s.qK + s.qL) / 2 + s.qM) / 2,
   "fiz-elektrik-karisik": (s) => {
     // düğüm gerilimi yöntemi (KB_NODAL); kurguya göre istenen büyüklük
@@ -1009,10 +1021,20 @@ const SOLVERS = {
     },
   },
   // --- ek şablonlar 2: manyetizma, kaldırma kuvveti, modern fizik, tork ---
-  "fiz11-manyetik-alan-tel": (s) => { const mu0 = 4 * Math.PI * 1e-7; return ((mu0 * s.I) / (2 * Math.PI * (s.d / 100))) * 1e6; },
+  "fiz11-manyetik-alan-tel": (s) => {
+    const mu0 = 4 * Math.PI * 1e-7, B = (I, d) => ((mu0 * I) / (2 * Math.PI * (d / 100))) * 1e6, k = s.kurgu || 1;
+    if (k === 3) return (s.B * 1e-6 * (s.d / 100) * 2 * Math.PI) / mu0;            // B, d → I
+    if (k === 4) return (mu0 * s.I) / (2 * Math.PI * s.B * 1e-6) * 100;             // B, I → d (cm)
+    if (k === 5) return B(s.I, s.d) - B(s.I, 2 * s.d);                               // d ve 2d'deki alan farkı
+    return B(s.I, s.d);
+  },
   "fiz11-manyetik-alfa-proton-yaricap": (s) => {
-    const mp = 1, qp = 1, ma = 4, qa = 2, vp = 1; // r = m·v / (q·B), B = 1
-    const va = s.c === 1 ? vp : s.c === 2 ? (mp * vp) / ma : Math.sqrt((mp * vp * vp) / ma);
+    const k = s.kurgu || 1;
+    if (k === 2) return s.r / s.c;                       // B c katına çıkar: r ∝ 1/B
+    if (k === 3) return s.r * s.c;                       // sürat c katına çıkar: r ∝ υ
+    const mp = 1, qp = 1, vp = 1;                        // r = m·v / (q·B), B = 1
+    const [ma, qa] = k === 4 ? [16, 2] : k === 5 ? [4, 1] : [4, 2];   // O²⁺, He⁺, α
+    const va = s.c === 1 ? vp : s.c === 2 ? (mp * vp) / ma : Math.sqrt((mp * vp * vp) / ma);   // aynı sürat / momentum / kinetik enerji
     return s.r * ((ma * va) / qa) / ((mp * vp) / qp);
   },
   "fiz11-paralel-tel-yargi": {
@@ -1021,7 +1043,14 @@ const SOLVERS = {
       return [s.s1 ? attract : !attract, s.s2 === 1, s.s3 ? Math.abs(F(s.IK, 2 * s.IL) / F(s.IK, s.IL) - 2) < 1e-9 : Math.abs(F(s.IK, 2 * s.IL) / F(s.IK, s.IL) - 4) < 1e-9];
     },
   },
-  "fiz11-induksiyon-faraday": (s) => { const phi = (t) => s.N * s.A * (s.B1 + ((s.B2 - s.B1) * t) / s.dt), h = s.dt / 10; return Math.abs((phi(s.dt / 2 + h) - phi(s.dt / 2 - h)) / (2 * h)); },
+  "fiz11-induksiyon-faraday": (s) => {
+    const k = s.kurgu || 1, phi = (t) => s.N * s.A * (s.B1 + ((s.B2 - s.B1) * t) / s.dt), h = s.dt / 10;
+    const emk = Math.abs((phi(s.dt / 2 + h) - phi(s.dt / 2 - h)) / (2 * h));
+    if (k === 3) return emk / s.R;                                                           // akım
+    if (k === 4) return (s.e * s.dt) / (s.A * (s.B2 - s.B1));                                // emk'dan sarım sayısı
+    if (k === 5) return Math.abs((0 - s.N * s.A * s.B) / s.dt);                              // dönme: Φ = NBA → 0
+    return emk;
+  },
   "fiz11-transformator-akim": (s) => { const Us = (s.Vp * s.Ns) / s.Np, P = (Us * Us) / s.R; return P / s.Vp; },
   "fiz9-kaldirma-disarida-kalan": (s) => {
     const k = s.kurgu || 1;

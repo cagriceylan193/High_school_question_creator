@@ -1231,6 +1231,52 @@
       "Büyüklüğü {B} T olan düzgün bir manyetik alana dik olarak yerleştirilmiş {L} m uzunluğundaki düz bir telden {I} A akım geçiyor. Tele etki eden manyetik kuvvetin büyüklüğü kaç N'dir?",
       "A straight wire {L} m long, perpendicular to a uniform magnetic field of {B} T, carries a current of {I} A. What is the magnitude of the magnetic force on the wire, in newtons?",
       "Ein gerader Draht der Länge {L} m liegt senkrecht in einem homogenen Magnetfeld von {B} T und führt einen Strom von {I} A. Wie groß ist der Betrag der magnetischen Kraft auf den Draht in Newton?"),
+    scenarios: [
+      {}, // 1: ana kalıp
+      { text: T(
+        "Bir elektrik motorunda büyüklüğü {B} T olan düzgün manyetik alana dik yerleştirilmiş {L} m uzunluğundaki bir rotor telinden {I} A akım geçiyor. Tele etki eden manyetik kuvvetin büyüklüğü kaç N'dir?",
+        "In an electric motor a rotor wire {L} m long, perpendicular to a uniform magnetic field of {B} T, carries a current of {I} A. What is the magnitude of the magnetic force on the wire, in newtons?",
+        "In einem Elektromotor liegt ein {L} m langer Rotordraht senkrecht in einem homogenen Magnetfeld von {B} T und führt einen Strom von {I} A. Wie groß ist der Betrag der magnetischen Kraft auf den Draht in Newton?") },
+      { vars: { B: { values: [0.2, 0.4, 0.5, 0.8] }, I: { values: [2, 4, 5, 10] }, L: { values: [0.5, 1, 2] }, F: "B * I * L" },
+        answer: "I", unit: "A", decimals: 1,
+        where: ["F * 10 == round(F * 10)", "abs(F * 10 - round(F * 10)) < 0.000001"],
+        distractors: ["F * B * L", "F / B", "F / L", "F * L / B"],
+        text: T(
+          "Bir hoparlörün {L} m uzunluğundaki bobin teli, büyüklüğü {B} T olan düzgün radyal manyetik alana dik yerleştirilmiştir. Tele etki eden manyetik kuvvet {F} N olduğuna göre telden geçen akım kaç A'dir?",
+          "The {L} m long voice-coil wire of a loudspeaker lies perpendicular to a uniform radial magnetic field of {B} T. If the magnetic force on the wire is {F} N, what current flows through the wire, in A?",
+          "Der {L} m lange Schwingspulendraht eines Lautsprechers liegt senkrecht in einem radialen Magnetfeld von {B} T. Die magnetische Kraft auf den Draht beträgt {F} N. Welcher Strom in A fließt durch den Draht?"),
+        steps: {
+          tr: ["Dik telde F = B·I·L olduğundan akım I = F / (B·L) bulunur.", "F = {F} N, B = {B} T, L = {L} m.", "I = {F} / ({B} · {L}) = {I} A. (Sık hata: L'yi paydaya yazmayı unutmak.)"],
+          en: ["For a perpendicular wire F = B·I·L, so I = F / (B·L).", "F = {F} N, B = {B} T, L = {L} m.", "I = {F} / ({B} · {L}) = {I} A. (Common mistake: forgetting L in the denominator.)"],
+          de: ["Für einen senkrechten Draht gilt F = B·I·L, also I = F / (B·L).", "F = {F} N, B = {B} T, L = {L} m.", "I = {F} / ({B} · {L}) = {I} A. (Häufiger Fehler: L im Nenner vergessen.)"],
+        } },
+      { vars: { B: { values: [0.2, 0.4, 0.5, 0.8] }, I: { values: [2, 4, 5, 10] }, L: { values: [0.5, 1, 2] }, F: "B * I * L" },
+        answer: "B", unit: "T", decimals: 1,
+        where: ["abs(F * 10 - round(F * 10)) < 0.000001"],
+        distractors: ["F * I * L", "F / I", "F * L / I", "F * I / L"],
+        text: T(
+          "Bir akım terazisi deneyinde {L} m uzunluğundaki yatay bir telden {I} A akım geçirildiğinde, tel düzgün bir manyetik alana dik olduğundan {F} N'luk bir kuvvet ölçülüyor. Buna göre manyetik alanın büyüklüğü kaç T'dır?",
+          "In a current-balance experiment a {I} A current flows through a horizontal wire {L} m long; the wire is perpendicular to a uniform magnetic field and a force of {F} N is measured. What is the magnitude of the magnetic field, in T?",
+          "In einem Stromwaagen-Versuch fließen {I} A durch einen waagerechten, {L} m langen Draht, der senkrecht zu einem homogenen Magnetfeld liegt; gemessen wird eine Kraft von {F} N. Wie groß ist das Magnetfeld in T?"),
+        steps: {
+          tr: ["Dik telde F = B·I·L olduğundan B = F / (I·L) bulunur.", "F = {F} N, I = {I} A, L = {L} m.", "B = {F} / ({I} · {L}) = {B} T. (Sık hata: L'yi katmamak.)"],
+          en: ["For a perpendicular wire F = B·I·L, so B = F / (I·L).", "F = {F} N, I = {I} A, L = {L} m.", "B = {F} / ({I} · {L}) = {B} T. (Common mistake: leaving out L.)"],
+          de: ["Für einen senkrechten Draht gilt F = B·I·L, also B = F / (I·L).", "F = {F} N, I = {I} A, L = {L} m.", "B = {F} / ({I} · {L}) = {B} T. (Häufiger Fehler: L weglassen.)"],
+        } },
+      { vars: { B: { values: [0.2, 0.4, 0.5, 0.8] }, I: { values: [2, 4, 5, 10] }, L: { values: [0.5, 1, 2] }, Fa: "B * I * L / 2" },
+        answer: "Fa", unit: "N", decimals: 2,
+        where: ["abs(Fa * 100 - round(Fa * 100)) < 0.000001"],
+        distractors: ["B * I * L", "B * I * L * 0.87", "B * I * L / 4", "2 * B * I * L"],
+        text: T(
+          "Bir rayda yatan {L} m uzunluğundaki iletken çubuktan {I} A akım geçiyor. Büyüklüğü {B} T olan düzgün manyetik alanın çizgileri çubukla 30° açı yaptığına göre çubuğa etki eden manyetik kuvvetin büyüklüğü kaç N'dir? (sin 30° = 0,5)",
+          "A current of {I} A flows through a conducting rod {L} m long lying on a rail. The lines of the uniform magnetic field of {B} T make an angle of 30° with the rod. What is the magnitude of the magnetic force on the rod, in newtons? (sin 30° = 0.5)",
+          "Durch einen {L} m langen, auf einer Schiene liegenden Leiterstab fließt ein Strom von {I} A. Die Feldlinien des homogenen Magnetfeldes von {B} T bilden mit dem Stab einen Winkel von 30°. Wie groß ist die magnetische Kraft auf den Stab in Newton? (sin 30° = 0,5)"),
+        steps: {
+          tr: ["Alan çizgileri tele dik değilse F = B·I·L·sinθ kullanılır; θ, tel ile alan çizgileri arasındaki açıdır.", "θ = 30° → sin 30° = 0,5; B = {B} T, I = {I} A, L = {L} m.", "F = {B} · {I} · {L} · 0,5 = {Fa:2} N. (Sık hata: sinθ'yı hiç katmamak ya da cos kullanmak.)"],
+          en: ["If the field lines are not perpendicular to the wire, F = B·I·L·sinθ, where θ is the angle between the wire and the field lines.", "θ = 30° → sin 30° = 0.5; B = {B} T, I = {I} A, L = {L} m.", "F = {B} · {I} · {L} · 0.5 = {Fa:2} N. (Common mistake: leaving out sinθ or using cosine.)"],
+          de: ["Stehen die Feldlinien nicht senkrecht zum Draht, gilt F = B·I·L·sinθ; θ ist der Winkel zwischen Draht und Feldlinien.", "θ = 30° → sin 30° = 0,5; B = {B} T, I = {I} A, L = {L} m.", "F = {B} · {I} · {L} · 0,5 = {Fa:2} N. (Häufiger Fehler: sinθ weglassen oder den Kosinus nehmen.)"],
+        } },
+    ],
   });
 
   add({
@@ -1243,6 +1289,50 @@
       "Büyüklüğü {B} T olan düzgün manyetik alana dik konumdaki raylar üzerinde, {L} m uzunluğundaki iletken bir çubuk {v} m/s sabit hızla kaydırılıyor. Rayların uçları {R} Ω'luk bir dirençle birleştirildiğine göre devreden geçen akım kaç A'dir? (Çubuğun ve rayların direnci önemsiz)",
       "A conducting rod {L} m long slides at a constant {v} m/s on rails perpendicular to a uniform magnetic field of {B} T. The rails are connected by a {R} Ω resistor. What current flows in the circuit, in amperes? (Rod and rails have negligible resistance)",
       "Ein leitender Stab der Länge {L} m gleitet mit konstant {v} m/s auf Schienen senkrecht zu einem homogenen Magnetfeld von {B} T. Die Schienen sind über einen Widerstand von {R} Ω verbunden. Welcher Strom in Ampere fließt? (Widerstand von Stab und Schienen vernachlässigbar)"),
+    scenarios: [
+      {}, // 1: ana kalıp
+      { text: T(
+        "Elektromanyetik indüksiyon demosunda, {B} T'lık düzgün alana dik uzanan iki paralel rayın arasına {R} Ω'luk bir lamba bağlanmıştır. Raylar üzerinde duran {L} m boyundaki metal çubuk {v} m/s'lik sabit sürate sahip olacak biçimde itildiğinde lambadan geçen akım kaç A olur? (Çubuk ve raylar ideal iletken)",
+        "In an induction demonstration a lamp of {R} Ω is connected between two parallel rails lying in a uniform field of {B} T, perpendicular to it. A metal bar {L} m long resting on the rails is pushed so that it moves at a steady {v} m/s. What current flows through the lamp, in amperes? (Bar and rails are ideal conductors)",
+        "In einem Induktionsversuch ist zwischen zwei parallelen Schienen, die senkrecht in einem homogenen Feld von {B} T liegen, eine Lampe mit {R} Ω angeschlossen. Ein {L} m langer Metallstab auf den Schienen wird so geschoben, dass er sich mit gleichbleibenden {v} m/s bewegt. Welcher Strom in Ampere fließt durch die Lampe? (Stab und Schienen sind ideale Leiter)") },
+      { answer: "B * L * v", unit: "V", decimals: 2,
+        where: ["abs(B * L * v * 100 - round(B * L * v * 100)) < 0.000001", "B * L * v != B * L * v / R"],
+        distractors: ["B * L * v / R", "B * v / L", "B * L / v", "2 * B * L * v"],
+        text: T(
+          "Büyüklüğü {B} T olan düzgün manyetik alana dik konumdaki iki ray üzerinde, {L} m uzunluğundaki iletken bir çubuk {v} m/s sabit hızla kaydırılıyor. Çubuğun uçları arasında oluşan indüksiyon emk'sı kaç V'tur?",
+          "A conducting rod {L} m long slides at a constant {v} m/s on two rails perpendicular to a uniform magnetic field of {B} T. What is the induced emf between the ends of the rod, in volts?",
+          "Ein {L} m langer Leiterstab gleitet mit konstant {v} m/s auf zwei Schienen senkrecht zu einem homogenen Magnetfeld von {B} T. Wie groß ist die induzierte Spannung zwischen den Stabenden in Volt?"),
+        steps: {
+          tr: ["Alana dik hareket eden çubukta hareket emk'sı ε = B·L·v ile bulunur; direnç emk'yı etkilemez.", "B = {B} T, L = {L} m, v = {v} m/s.", "ε = {B} · {L} · {v} = {=B*L*v:2} V. (Sık hata: emk'yı dirence bölüp akımı vermek.)"],
+          en: ["For a rod moving perpendicular to the field the motional emf is ε = B·L·v; the resistance does not affect the emf.", "B = {B} T, L = {L} m, v = {v} m/s.", "ε = {B} · {L} · {v} = {=B*L*v:2} V. (Common mistake: dividing by a resistance and giving a current.)"],
+          de: ["Für einen senkrecht zum Feld bewegten Stab gilt für die Bewegungsspannung ε = B·L·v; ein Widerstand beeinflusst sie nicht.", "B = {B} T, L = {L} m, v = {v} m/s.", "ε = {B} · {L} · {v} = {=B*L*v:2} V. (Häufiger Fehler: durch einen Widerstand teilen und einen Strom angeben.)"],
+        } },
+      { vars: { B: { values: [0.2, 0.5, 1] }, L: { values: [0.5, 1, 2] }, v: { values: [2, 4, 5, 10] }, R: { values: [1, 2, 4, 5] }, I: "B * L * v / R" },
+        answer: "v", unit: "m/s", decimals: 1,
+        where: ["abs(I * 100 - round(I * 100)) < 0.000001"],
+        distractors: ["I * R", "I * R * L / B", "I / (B * L * R)", "I * R / L"],
+        text: T(
+          "Büyüklüğü {B} T olan düzgün manyetik alana dik konumdaki raylar üzerinde {L} m uzunluğundaki iletken bir çubuk sabit hızla kaydırılıyor. Rayların uçları {R} Ω'luk bir dirençle birleştirilmiştir ve devreden {I} A akım geçmektedir. Buna göre çubuğun sürati kaç m/s'dir? (Çubuğun ve rayların direnci önemsiz)",
+          "A conducting rod {L} m long slides at constant speed on rails perpendicular to a uniform magnetic field of {B} T. The rails are joined by a {R} Ω resistor and a current of {I} A flows in the circuit. What is the speed of the rod, in m/s? (Rod and rails have negligible resistance)",
+          "Ein {L} m langer Leiterstab gleitet mit konstanter Geschwindigkeit auf Schienen senkrecht zu einem homogenen Magnetfeld von {B} T. Die Schienen sind über einen Widerstand von {R} Ω verbunden und im Kreis fließen {I} A. Wie groß ist die Geschwindigkeit des Stabes in m/s? (Widerstand von Stab und Schienen vernachlässigbar)"),
+        steps: {
+          tr: ["Emk ε = B·L·v ve akım I = ε / R olduğundan v = I·R / (B·L) bulunur.", "I = {I} A, R = {R} Ω → ε = I·R = {=I*R} V.", "v = {=I*R} / ({B} · {L}) = {v} m/s. (Sık hata: B·L çarpımına bölmeyi unutmak.)"],
+          en: ["The emf is ε = B·L·v and the current I = ε / R, so v = I·R / (B·L).", "I = {I} A, R = {R} Ω → ε = I·R = {=I*R} V.", "v = {=I*R} / ({B} · {L}) = {v} m/s. (Common mistake: forgetting to divide by B·L.)"],
+          de: ["Die Spannung ist ε = B·L·v und der Strom I = ε / R, also v = I·R / (B·L).", "I = {I} A, R = {R} Ω → ε = I·R = {=I*R} V.", "v = {=I*R} / ({B} · {L}) = {v} m/s. (Häufiger Fehler: nicht durch B·L teilen.)"],
+        } },
+      { answer: "B * I * L", unit: "N", decimals: 3,
+        where: ["abs(I * 100 - round(I * 100)) < 0.000001", "abs(B * I * L * 1000 - round(B * I * L * 1000)) < 0.000001"],
+        distractors: ["B * I", "I * L", "B * L * v", "2 * B * I * L"],
+        text: T(
+          "Büyüklüğü {B} T olan düzgün manyetik alana dik konumdaki raylar üzerinde, {L} m uzunluğundaki iletken bir çubuk {v} m/s sabit hızla çekiliyor. Rayların uçları {R} Ω'luk bir dirençle birleştirilmiştir (çubuk ve raylarda direnç ve sürtünme önemsiz). Çubuğu sabit hızla çekmek için uygulanması gereken kuvvet kaç N'dir?",
+          "A conducting rod {L} m long is pulled at a constant {v} m/s along rails perpendicular to a uniform magnetic field of {B} T. The rails are joined by a {R} Ω resistor (rod and rails have negligible resistance and friction). What force must be applied to pull the rod at constant speed, in newtons?",
+          "Ein {L} m langer Leiterstab wird mit konstant {v} m/s auf Schienen senkrecht zu einem homogenen Magnetfeld von {B} T gezogen. Die Schienen sind über einen Widerstand von {R} Ω verbunden (Widerstand und Reibung von Stab und Schienen vernachlässigbar). Welche Kraft in Newton ist nötig, um den Stab mit konstanter Geschwindigkeit zu ziehen?"),
+        steps: {
+          tr: ["Sabit hızda uygulanan kuvvet, çubuğa etki eden manyetik kuvveti dengeler: F = B·I·L.", "Önce akım: I = B·L·v / R = {B} · {L} · {v} / {R} = {I} A.", "F = {B} · {I} · {L} = {=B*I*L:3} N. (Sık hata: emk'yı kuvvet sanmak.)"],
+          en: ["At constant speed the applied force balances the magnetic force on the rod: F = B·I·L.", "First the current: I = B·L·v / R = {B} · {L} · {v} / {R} = {I} A.", "F = {B} · {I} · {L} = {=B*I*L:3} N. (Common mistake: taking the emf for the force.)"],
+          de: ["Bei konstanter Geschwindigkeit hält die aufgebrachte Kraft der magnetischen Kraft auf den Stab das Gleichgewicht: F = B·I·L.", "Zuerst der Strom: I = B·L·v / R = {B} · {L} · {v} / {R} = {I} A.", "F = {B} · {I} · {L} = {=B*I*L:3} N. (Häufiger Fehler: die Spannung mit der Kraft verwechseln.)"],
+        } },
+    ],
   });
 
   // ===================== 12. sınıf (yalnız AYT) =====================
