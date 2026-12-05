@@ -2514,12 +2514,47 @@ const SOLVERS = {
       return { K: F(s.IK, s.LK, s.aK), L: F(s.IL, s.LL, s.aL), M: F(s.IM, s.LM, s.aM) };
     },
   },
-  "yazili-manyetizma-iletim-hatti-transformator": { parts: {
-    0: (s) => s.V1 * s.n,
-    1: (s) => (s.P * 1000) / (s.V1 * s.n),
-    2: (s) => ((s.P * 1000) / (s.V1 * s.n)) ** 2 * s.R,
-    3: (s) => ((s.P * 1000) / s.V1) ** 2 * s.R,
-  } },
+  "yazili-manyetizma-iletim-hatti-transformator": { parts: (() => {
+    const ana = {
+      0: (s) => s.V1 * s.n,
+      1: (s) => (s.P * 1000) / (s.V1 * s.n),
+      2: (s) => ((s.P * 1000) / (s.V1 * s.n)) ** 2 * s.R,
+      3: (s) => ((s.P * 1000) / s.V1) ** 2 * s.R,
+    };
+    // kurgu 2: kayıp sınırı yz % → en büyük akım (I²R = yz/100·P), V = P/I, oran
+    const k2 = {
+      0: (s) => Math.sqrt(((s.yz / 100) * s.P * 1000) / s.R),
+      1: (s) => (s.P * 1000) / Math.sqrt(((s.yz / 100) * s.P * 1000) / s.R),
+      2: (s) => (s.P * 1000) / Math.sqrt(((s.yz / 100) * s.P * 1000) / s.R) / s.V1,
+      3: (s) => (s.yz / 100) * s.P * 1000,
+    };
+    // kurgu 3: verim η = Pçıkış / Pgiriş
+    const k3 = {
+      0: (s) => (s.Pout * 1000) / s.Vs,
+      1: (s) => (s.Pout * 1000) / s.eta,
+      2: (s) => (s.Pout * 1000) / s.eta / s.Vp,
+      3: (s) => (s.Pout * 1000) / s.eta - s.Pout * 1000,
+    };
+    // kurgu 4: gerilim düşümü I·R, şehre varan gerilim, aktarım verimi
+    const I4 = (s) => (s.P * 1000) / (s.V1 * s.n);
+    const k4 = {
+      0: (s) => I4(s),
+      1: (s) => I4(s) * s.R,
+      2: (s) => s.V1 * s.n - I4(s) * s.R,
+      3: (s) => 100 * (1 - (I4(s) * I4(s) * s.R) / (s.P * 1000)),
+    };
+    // kurgu 5: R = ρ·ℓ/A (SI), kayıp, kesit iki katına çıkınca
+    const R5 = (s) => (2e-8 * s.l * 1000) / (s.A * 1e-6), I5 = (s) => (s.P * 1000) / (s.V1 * s.n);
+    const k5 = {
+      0: (s) => R5(s),
+      1: (s) => I5(s),
+      2: (s) => I5(s) ** 2 * R5(s),
+      3: (s) => I5(s) ** 2 * ((2e-8 * s.l * 1000) / (2 * s.A * 1e-6)),
+    };
+    const tbl = [ana, k2, k3, k4, k5], out = {};
+    for (let i = 0; i < 6; i++) if (tbl.some((t) => t[i])) out[i] = (s) => ((tbl[(s.kurgu || 1) - 1][i]) || (() => undefined))(s);
+    return out;
+  })() },
   // --- elektrik alan, 2. tur (fizik-elektrikalan-gel2.js): SI birimleri, vektörel toplama, sayısal entegrasyon ---
   "fiz11-ealan-proton-yavaslama-cikis-surati": (s) => {
     // protonu küçük adımlarla alan içinde ilerlet (Euler–Cromer), çıkış süratini ölç
