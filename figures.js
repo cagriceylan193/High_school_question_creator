@@ -957,7 +957,9 @@
   function akimTeli(x1, y1, x2, y2, o = {}) {
     const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, mx = (x1 + x2) / 2, my = (y1 + y2) / 2, k = (o.yon || 1) * 12;
     const off = o.off != null ? o.off : 14;
-    return line(x1, y1, x2, y2, "ln thick") + arrow(mx - k * ux, my - k * uy, mx + k * ux, my + k * uy, "acc", 9) + text(mx - off * uy, my + off * ux, o.et != null ? o.et : "I", { cls: "b" });
+    const ax = off >= 0 ? 9 * uy : -9 * uy, ay = off >= 0 ? -9 * ux : 9 * ux; // ok, etiketin öbür yanında tele paralel
+    return line(x1, y1, x2, y2, "ln thick") + arrow(mx - k * ux + ax, my - k * uy + ay, mx + k * ux + ax, my + k * uy + ay, "acc", 9) +
+      text(mx - off * uy, my + off * ux, o.et != null ? o.et : "I", { cls: "b" });
   }
   // bobin(x, y, w, h, n, o): yatay eksenli bobin (sol üst x, y; w × h); n sarım: arka yarılar kesikli, ön yarılar düz.
   //   o: {akim (1: ön tellerde aşağıdan yukarı ok, −1 tersi, 0 yok), cekirdek (demir çekirdek), uclar (alt uç telleri, px; 0 yok, varsayılan 18)}
@@ -1032,7 +1034,7 @@
     const R = 26, e = [xd + yon * R * Math.cos(a), o.yb - R * Math.sin(a)];
     g += path(`M ${r(xd + yon * R)} ${r(o.yb)} A ${R} ${R} 0 0 ${yon > 0 ? 0 : 1} ${r(e[0])} ${r(e[1])}`, "thin");
     const et = o.aciEt != null ? o.aciEt : "α";
-    if (et) g += text(xd + yon * (R + 12) * Math.cos(a / 2), o.yb - (R + 12) * Math.sin(a / 2), et, { cls: "mut" });
+    if (et) g += text(xd + yon * (R + 5) * Math.cos(a * 0.4), o.yb - (R + 5) * Math.sin(a * 0.4) - 2, et, { cls: "mut", a: yon > 0 ? "start" : "end" });
     if (o.blok) {
       const b = o.blok, w = b.w || 34, h = b.h || 22, [px, py] = egikNokta(o, b.s != null ? b.s : 0.5);
       const ux = yon * Math.cos(a), uy = -Math.sin(a), nx = yon > 0 ? -Math.sin(a) : Math.sin(a), ny = -Math.cos(a);
@@ -1085,8 +1087,8 @@
       const yb = y + h + 30, m = (xk + xa) / 2;
       g += polyline([[xk, y + h - 14], [xk, yb], [m - 40, yb]]) + battery(m - 40, yb, m - 4, yb) + line(m - 4, yb, m + 14, yb) + ampermetre(m + 26, yb) + polyline([[m + 38, yb], [xa, yb], [xa, y + h - 18]]);
     }
-    if (et.katot) g += text(xk, y + h + 12, et.katot, { cls: "mut" });
-    if (et.anot) g += text(xa, y + h + 12, et.anot, { cls: "mut" });
+    if (et.katot) g += text(xk - 6, y + h - 8, et.katot, { cls: "mut", a: "end" });
+    if (et.anot) g += text(xa + 6, y + h - 10, et.anot, { cls: "mut", a: "start" });
     if (et.isik && n) g += text(xk - 52, ym - 54, et.isik, { cls: "mut", a: "start" });
     return g;
   }
