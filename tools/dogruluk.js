@@ -895,8 +895,23 @@ const SOLVERS = {
   },
   "fiz11-induksiyon-faraday": (s) => { const phi = (t) => s.N * s.A * (s.B1 + ((s.B2 - s.B1) * t) / s.dt), h = s.dt / 10; return Math.abs((phi(s.dt / 2 + h) - phi(s.dt / 2 - h)) / (2 * h)); },
   "fiz11-transformator-akim": (s) => { const Us = (s.Vp * s.Ns) / s.Np, P = (Us * Us) / s.R; return P / s.Vp; },
-  "fiz9-kaldirma-disarida-kalan": (s) => { let lo = 0, hi = 1; for (let i = 0; i < 100; i++) { const f = (lo + hi) / 2; if (f * s.d < s.dc) lo = f; else hi = f; } return 100 * (1 - lo); },
-  "fiz9-kaldirma-ip-gerilme": (s) => { const Vm = s.Vc * 1e-6, Fb = Vm * s.d * 1000 * G, W = Vm * s.dc * 1000 * G; return Fb - W; },
+  "fiz9-kaldirma-disarida-kalan": (s) => {
+    const k = s.kurgu || 1;
+    const sub = (dc, d) => { let lo = 0, hi = 1; for (let i = 0; i < 100; i++) { const f = (lo + hi) / 2; if (f * d < dc) lo = f; else hi = f; } return lo; };   // denge: batan oran · d = dc
+    if (k === 2) return s.V * (1 - sub(s.dc, s.d));                                                       // dışarıdaki hacim (cm³)
+    if (k === 3) return 100 * (sub(s.dc, s.d1) - sub(s.dc, s.d2));                                         // yüzde puan artışı
+    if (k === 4) return s.M * (1 - sub(s.dc, s.d));                                                       // dışarıdaki kütle
+    if (k === 5) { let lo = 0, hi = 1; for (let i = 0; i < 100; i++) { const x = (lo + hi) / 2; if (x * 1 + (1 - x) * s.dy < s.dc) lo = x; else hi = x; } return 100 * lo; }   // suda kalan oran
+    return 100 * (1 - sub(s.dc, s.d));
+  },
+  "fiz9-kaldirma-ip-gerilme": (s) => {
+    const k = s.kurgu || 1, Vm = (s.Vc || 500) * 1e-6, rho = 1000;
+    if (k === 2) return Vm * s.dc * rho * G - Vm * s.d * rho * G;                                  // T + Fk = G
+    if (k === 3) return Vm * 0.5 * s.d * rho * G - Vm * s.dc * rho * G;                            // yarısı batık: Fk = G + T
+    if (k === 4) return Vm * s.d * rho * G - Vm * s.dK * rho * G;                                  // üstteki K: Fk = G_K + T
+    if (k === 5) { const m = Vm * s.dc * rho; return (Vm * s.d * rho * G - m * G) / m; }           // ip kesilince a = F_net / m
+    const Fb = Vm * s.d * rho * G, W = Vm * s.dc * rho * G; return Fb - W;
+  },
   "fiz9-kaldirma-balon": (s) => { const Fb = s.Vb * 1.3 * G, Wfix = (s.Vb * 0.2 + s.mb) * G; return (Fb - Wfix) / G; },
   "fiz9-kaldirma-siralama": { order: (s) => { const F = (dc) => (dc < s.dS ? dc : s.dS) * 1 * G; return { K: F(s.dK), L: F(s.dL), M: F(s.dM) }; } },
   "fiz9-kaldirma-sivi-ozkutle": (s) => { const Vm = (s.G - s.G1) / (1000 * G); return (s.G - s.G2) / (Vm * G) / 1000; },

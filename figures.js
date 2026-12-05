@@ -664,7 +664,7 @@
 
   // kuvvetOku(x,y1,y2,et,o): (x,y1)'den (x,y2)'ye vurgulu ok; etiket yanda (o.sol: solda).
   function kuvvetOku(x, y1, y2, et, o = {}) {
-    return arrow(x, y1, x, y2, "acc") + (et ? text(o.sol ? x - 6 : x + 6, (y1 + y2) / 2, et, { a: o.sol ? "end" : "start", cls: "acc", halo: true, size: 12 }) : "");
+    return arrow(x, y1, x, y2, "acc") + (et ? text(o.sol ? x - 6 : x + 6, (y1 + y2) / 2, et, { a: o.sol ? "end" : "start", cls: "acc", size: 12 }) : "");
   }
 
   // tasmaKabi(x,y,w,h,o): taşırma kabı; sıvı ağız hizasında (ağız y+h*0.22), sağ üstte oluk. Altına ölçü silindirini kapSivi ile çiz. o.damla: oluktan damla.
