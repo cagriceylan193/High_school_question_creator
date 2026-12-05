@@ -625,7 +625,15 @@
       return s;
     },
     scenarios: [
-      {}, // 1: kabın içinde eşit bölmeli cisim (ana şekil)
+      { // 1: kabın içinde eşit bölmeli cisim (derin kap: cisim tabana değmez)
+        figure: (v, f) => {
+          const s = f.svg(260, 210), yS = 70, part = Math.min(18, 84 / v.n), w = 60, x = 100, yB = yS + v.k * part;
+          s.add(f.vessel(30, 20, 200, 176, 196 - yS, "liq"));
+          for (let i = 0; i < v.n; i++) s.add(f.rect(x, yB - (i + 1) * part, w, part, "obj"));
+          s.add(f.line(30, yS, 230, yS, "liq-edge"), f.text(36, 184, f.$("dS") + " g/cm³", { cls: "mut", a: "start", size: 11 }));
+          return s;
+        },
+      },
       { // 2: gölde dikey yüzen tahta direk (dS = 1 g/cm³, ahşap özkütlesi)
         vars: { n: { values: [4, 5, 6] }, k: { min: 2, max: "n - 1" }, dS: { values: [1] }, dC: "dS * k / n" },
         where: "abs(dC * 100 - round(dC * 100)) < 0.000001",
@@ -636,7 +644,7 @@
           de: "Neben einem Seesteg schwimmt ein in gleiche Abschnitte geteilter, homogener Holzpfahl senkrecht im Wasser. {k} seiner {n} gleichen Abschnitte liegen unter der Oberfläche des Seewassers (ρ = {dS} g/cm³). Wie groß ist die Dichte des Holzes in g/cm³?",
         },
         figure: (v, f) => {
-          const s = f.svg(260, 200), part = 20, ys = 90, w = 26, cx = 130;
+          const s = f.svg(260, 200), part = 13, ys = 90, w = 26, cx = 130;
           s.add(f.kapSivi(14, 40, 232, 140, 140 - (ys - 40), { kind: "havuz" }));
           const yb = ys + v.k * part;
           for (let i = 0; i < v.n; i++) s.add(f.cisimSekli(cx, yb - (i + 0.5) * part, w, part, "tahta"));
@@ -661,7 +669,7 @@
           de: ["Der Stab schwimmt, also ist die Auftriebskraft gleich der Gewichtskraft: V<sub>ein</sub> · ρ<sub>X</sub> · g = V · ρ<sub>Stab</sub> · g.", "Mit V<sub>ein</sub> / V = {k} / {n} folgt ρ<sub>X</sub> = ρ<sub>Stab</sub> · V / V<sub>ein</sub> = {dC} · {n} / {k}.", "ρ<sub>X</sub> = {dS:2} g/cm³. (Häufiger Fehler: das Verhältnis umdrehen und {dC} · {k} / {n} erhalten.)"],
         },
         figure: (v, f) => {
-          const s = f.svg(260, 200), part = 16, ys = 70, w = 22, cx = 100;
+          const s = f.svg(260, 200), part = 12, ys = 70, w = 22, cx = 100;
           s.add(f.kapSivi(40, 36, 120, 150, 150 - (ys - 36), { kind: "beher" }));
           const yb = ys + v.k * part;
           for (let i = 0; i < v.n; i++) s.add(f.cisimSekli(cx, yb - (i + 0.5) * part, w, part, "blok"));
@@ -709,7 +717,7 @@
           de: ["Er schwimmt in beiden Flüssigkeiten, also ist die Auftriebskraft jeweils gleich derselben Gewichtskraft: V<sub>1</sub> · 1 = V<sub>2</sub> · ρ<sub>Salz</sub> (die eingetauchten Volumina sind den Abschnittszahlen proportional).", "Eingetauchte Abschnitte im Salzwasser: {k} · 1 / {d2} = {ks} Abschnitte.", "Herausragend: {n} − {ks} = {out} Abschnitte. (Häufiger Fehler: anzunehmen, dass weiterhin {k} Abschnitte eintauchen.)"],
         },
         figure: (v, f) => {
-          const s = f.svg(300, 214), part = Math.min(15, 96 / v.n), x = 14, w = 110, ys = 100;
+          const s = f.svg(300, 214), part = Math.min(15, 60 / v.n), x = 14, w = 110, ys = 100;
           s.add(f.kapSivi(x, 60, w, 120, 180 - ys, { kind: "beher" }), f.kapSivi(170, 60, w, 120, 180 - ys, { kind: "beher", cls: "liq3" }));
           const yb = ys + v.k * part;
           for (let i = 0; i < v.n; i++) s.add(f.cisimSekli(x + w / 2, yb - (i + 0.5) * part, 34, part, "blok"));

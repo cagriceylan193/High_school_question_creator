@@ -1775,9 +1775,17 @@ const SOLVERS = {
   },
   "fiz9-kaldirma-ayni-cisim-dort-sivi-siralama": {
     order: (s) => {
-      const W = (s.m / 1000) * G, rho = s.m / s.V;
-      const Fb = (d) => (d >= rho ? W : s.V * 1e-6 * d * 1000 * G);  // yüzerse ağırlık, batarsa ρ g V
-      return { K: Fb(s.dK), L: Fb(s.dL), M: Fb(s.dM), N: Fb(s.dN) };
+      const k = s.kurgu || 1, X = ["K", "L", "M", "N"], out = {};
+      const rho = s.m / s.V;
+      for (const x of X) {
+        const d = s["d" + x];
+        if (k === 2) out[x] = d >= rho ? s.m / d : s.V;                                       // sıvı içinde kalan hacim
+        else if (k === 3) out[x] = (s.m / 1000) * G - s.V * 1e-6 * d * 1000 * G;             // batık: G - Fk
+        else if (k === 4) out[x] = s.V * 1e-6 * d * 1000 * G - (s.m / 1000) * G;             // batık, tabana bağlı: Fk - G
+        else if (k === 5) out[x] = s.V * 1e-6 * d * 1000 * G;                                 // terazi artışı ~ Fk
+        else out[x] = d >= rho ? (s.m / 1000) * G : s.V * 1e-6 * d * 1000 * G;               // yüzerse ağırlık, batarsa ρ g V
+      }
+      return out;
     },
   },
   "yazili-kaldirma-duba": {
