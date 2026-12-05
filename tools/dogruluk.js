@@ -3852,17 +3852,54 @@ const SOLVERS = {
     if (k === 5) return 0.5 * s.L * i(s.j * s.Tm) ** 2;                                           // W = ½·L·i² (mH·A² = mJ)
     return emk((s.j - 0.5) * s.Tm);
   },
-  "yazili-ac-rlc-empedans-rezonans": { parts: {
-    0: (s) => 1000 * (s.Lm / 1000),
-    1: (s) => 1 / (1000 * s.Cu * 1e-6),
-    2: (s) => { const im = 1000 * (s.Lm / 1000) - 1 / (1000 * s.Cu * 1e-6); return Math.hypot(s.R, im); },
-    3: (s) => { const im = 1000 * (s.Lm / 1000) - 1 / (1000 * s.Cu * 1e-6); return s.V / Math.hypot(s.R, im); },
-    4: (s) => { // reaktansların farkının sıfır olduğu ω (ikiye bölme)
-      const f = (w) => w * (s.Lm / 1000) - 1 / (w * s.Cu * 1e-6); let lo = 1, hi = 1e6;
-      for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (f(m) > 0) hi = m; else lo = m; }
-      return (lo + hi) / 2;
-    },
-  } },
+  "yazili-ac-rlc-empedans-rezonans": { parts: (() => {
+    // kompleks empedans (re, im) ile seri devre: Z = R + j(XL − XC)
+    const zs = (R, XL, XC) => ({ re: R, im: XL - XC }), mag = (z) => Math.hypot(z.re, z.im);
+    const ana = {
+      0: (s) => 1000 * (s.Lm / 1000),
+      1: (s) => 1 / (1000 * s.Cu * 1e-6),
+      2: (s) => { const im = 1000 * (s.Lm / 1000) - 1 / (1000 * s.Cu * 1e-6); return Math.hypot(s.R, im); },
+      3: (s) => { const im = 1000 * (s.Lm / 1000) - 1 / (1000 * s.Cu * 1e-6); return s.V / Math.hypot(s.R, im); },
+      4: (s) => { // reaktansların farkının sıfır olduğu ω (ikiye bölme)
+        const f = (w) => w * (s.Lm / 1000) - 1 / (w * s.Cu * 1e-6); let lo = 1, hi = 1e6;
+        for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (f(m) > 0) hi = m; else lo = m; }
+        return (lo + hi) / 2;
+      },
+    };
+    // kurgu 2: radyo ayar devresi (C ikiye bölmeyle rezonanstan bulunur)
+    const k2 = {
+      0: (s) => { const L = s.Lm / 1000; let lo = 1e-9, hi = 1; for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2; if (s.w0 * L - 1 / (s.w0 * m) > 0) hi = m; else lo = m; } return ((lo + hi) / 2) * 1e6; },
+      1: (s) => s.V / mag(zs(s.R, s.w0 * s.Lm / 1000, s.w0 * s.Lm / 1000)),
+      2: (s) => { const XL = s.w0 * s.Lm / 1000; return (s.V / mag(zs(s.R, XL, XL))) * XL; },
+      3: (s) => (s.w0 * s.Lm / 1000) / s.R,
+    };
+    // kurgu 3: motor (R + jXL); sığaç bağlanınca XC = XL
+    const k3 = {
+      0: (s) => mag(zs(s.R, s.XL, 0)),
+      1: (s) => s.V / mag(zs(s.R, s.XL, 0)),
+      2: (s) => { const I = s.V / mag(zs(s.R, s.XL, 0)); return I * I * s.R; },
+      3: (s) => s.R / mag(zs(s.R, s.XL, 0)),
+      4: (s) => 1e6 / (1000 * s.XL),
+    };
+    // kurgu 4: RC; XC = 1/(ω C)
+    const k4 = {
+      0: (s) => 1 / (1000 * s.Cu * 1e-6),
+      1: (s) => mag(zs(s.R, 0, 1 / (1000 * s.Cu * 1e-6))),
+      2: (s) => s.V / mag(zs(s.R, 0, 1 / (1000 * s.Cu * 1e-6))),
+      3: (s) => (s.V / mag(zs(s.R, 0, 1 / (1000 * s.Cu * 1e-6)))) * s.R,
+      4: (s) => (s.V / mag(zs(s.R, 0, 1 / (1000 * s.Cu * 1e-6)))) / (1000 * s.Cu * 1e-6),
+    };
+    // kurgu 5: voltmetre okumaları: V_L − V_C farkı; I = V_R / R
+    const k5 = {
+      0: (s) => s.VR / s.R,
+      1: (s) => Math.hypot(s.VR, s.VL - s.VC),
+      2: (s) => Math.hypot(s.VR, s.VL - s.VC) / (s.VR / s.R),
+      3: (s) => s.VR / Math.hypot(s.VR, s.VL - s.VC),
+    };
+    const tbl = [ana, k2, k3, k4, k5], out = {};
+    for (let i = 0; i < 6; i++) if (tbl.some((t) => t[i])) out[i] = (s) => ((tbl[(s.kurgu || 1) - 1][i]) || (() => undefined))(s);
+    return out;
+  })() },
   "fiz-manyetik-iki-parcacik-yaricap-periyot-yargi": {
     statements: (s) => {
       // Lorentz kuvveti: r = m·υ/(|q|·B), ω = q·B/m (işaret dönme yönü), T = 2π/|ω|
@@ -4129,6 +4166,7 @@ function run(QB, opts = {}) {
       } else if (solver && solver.parts && kind === "yazili") {
         for (const [j, f] of Object.entries(solver.parts)) {
           const p = inst.parts[j], want = f(inst.scope);
+          if (want === undefined) continue;   // bu kurguda o madde metin bölümü
           if (!p || p.kind !== "number" || !close(p.answer, want, p.d + 1)) err(`${tpl.id}: ${Number(j) + 1}. madde bağımsız hesap ${want}, şablonun cevabı ${p && p.answer}`);
         }
         if (i === 0) solved++;
