@@ -303,6 +303,122 @@
       "A coil of {N} turns, each of area {A} cm², lies with its plane perpendicular to the lines of a uniform magnetic field. In {dt} s the field is {if:up|increased|decreased} uniformly from {B1} T to {B2} T. Therefore,",
       "Eine Spule mit {N} Windungen und je {A} cm² Fläche steht senkrecht zu den Feldlinien eines homogenen Magnetfelds. Das Feld wird in {dt} s gleichmäßig von {B1} T auf {B2} T {if:up|erhöht|verringert}. Damit gilt:",
     ),
+    // Kurgular: Faraday–Lenz yargıları; bobin ve alan (ana), mıknatıs yaklaşıp uzaklaşır, rayda çubuk, esnek halka, üç evreli B–t.
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: çubuk mıknatıs bobine yaklaşır / uzaklaşır
+        vars: { ap: { values: [0, 1] }, pole: { values: [0, 1] }, nb: "if(ap, pole, 1 - pole)", s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: ["if(s1 == nb, 1, 0) + s2 + s3 >= 1"],
+        statements: [
+          { text: T(
+          "Bobinin mıknatısa bakan ucu {if:s1|N|S} kutbu gibi davranır.",
+          "The end of the coil facing the magnet behaves like an {if:s1|N|S} pole.",
+          "Das dem Magneten zugewandte Ende der Spule verhält sich wie ein {if:s1|Nord|Süd}pol."), truth: "s1 == nb" },
+          { text: T(
+          "Mıknatıs bobinin içinde hareketsiz tutulursa bobinde indüksiyon akımı {if:s2|oluşmaz|oluşur}.",
+          "If the magnet is held at rest inside the coil, {if:s2|no induced current flows|an induced current flows} in the coil.",
+          "Hält man den Magneten in der Spule fest, {if:s2|fließt kein Induktionsstrom|fließt ein Induktionsstrom} in der Spule."), truth: "s2" },
+          { text: T(
+          "Mıknatıs aynı doğrultuda {if:s3|daha hızlı|daha yavaş} hareket ettirilirse bobinde oluşan emk büyür.",
+          "If the magnet is moved along the same line {if:s3|faster|more slowly}, the induced emf in the coil becomes larger.",
+          "Bewegt man den Magneten auf derselben Linie {if:s3|schneller|langsamer}, wird die induzierte Spannung in der Spule größer."), truth: "s3" },
+        ],
+        lures: [["if(s1 == nb, 0, 1)", "s2", "s3"], ["if(s1 == nb, 1, 0)", "1 - s2", "1 - s3"]],
+        text: T(
+          "Bir çubuk mıknatıs, {if:pole|N|S} kutbu bobine dönük olacak biçimde ekseni boyunca bobine {if:ap|yaklaştırılıyor|uzaklaştırılıyor}. Buna göre,",
+          "A bar magnet is {if:ap|moved towards|moved away from} a coil along the coil's axis with its {if:pole|N|S} pole facing the coil. Therefore,",
+          "Ein Stabmagnet wird mit dem {if:pole|Nord|Süd}pol zur Spule zeigend entlang der Spulenachse {if:ap|auf die Spule zu|von der Spule weg} bewegt. Damit gilt:"),
+        steps: {
+          tr: ["Mıknatısın {if:pole|N|S} kutbu bobine dönük ve mıknatıs {if:ap|yaklaşıyor|uzaklaşıyor} → bobinden geçen akı {if:ap|artar|azalır}. Lenz yasasına göre indüklenen alan bu değişime karşı koyar; bobinin mıknatısa bakan ucu {if:nb|N|S} kutbu gibi davranır → I. yargı {if:s1 == nb|doğru|yanlış}.", "Akı değişmezse emk oluşmaz: mıknatıs bobinde hareketsizse akım yoktur → II. yargı {if:s2|doğru|yanlış}.", "Emk akının değişim hızıyla orantılıdır; daha hızlı hareket daha büyük emk verir → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["The magnet's {if:pole|N|S} pole faces the coil and the magnet is {if:ap|approaching|receding} → the flux through the coil {if:ap|increases|decreases}. By Lenz's law the induced field opposes this change; the end of the coil facing the magnet behaves like an {if:nb|N|S} pole → statement I is {if:s1 == nb|true|false}.", "If the flux does not change there is no emf: with the magnet at rest there is no current → statement II is {if:s2|true|false}.", "The emf is proportional to the rate of change of flux; faster motion gives a larger emf → statement III is {if:s3|true|false}."],
+          de: ["Der {if:pole|Nord|Süd}pol des Magneten zeigt zur Spule und der Magnet {if:ap|nähert sich|entfernt sich} → der Fluss durch die Spule {if:ap|nimmt zu|nimmt ab}. Nach der Lenzschen Regel wirkt das Induktionsfeld dieser Änderung entgegen; das dem Magneten zugewandte Spulenende verhält sich wie ein {if:nb|Nord|Süd}pol → Aussage I ist {if:s1 == nb|richtig|falsch}.", "Ändert sich der Fluss nicht, entsteht keine Spannung: bei ruhendem Magneten fließt kein Strom → Aussage II ist {if:s2|richtig|falsch}.", "Die Spannung ist proportional zur Änderungsrate des Flusses; schnellere Bewegung ergibt eine größere Spannung → Aussage III ist {if:s3|richtig|falsch}."],
+        },
+      },
+      { // 3: manyetik alanda rayda kayan çubuk
+        vars: { B: { values: [0.2, 0.5, 1] }, L: { values: [0.5, 1, 2] }, v: { values: [2, 4, 5] }, R: { values: [2, 4, 5] }, em: "B * L * v", I: "B * L * v / R", Fm: "B * B * L * L * v / R", s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: [exact("em", 2), exact("I", 2), "abs(Fm * 1000 - round(Fm * 1000)) < 0.000001", "Fm >= 0.001", "round(100 * I) != round(100 * em)"],
+        statements: [
+          { text: T(
+          "Çubuğun uçları arasında oluşan emk {if:s1|{=B*L*v:2}|{=B*L*v/R:2}} V'tur.",
+          "The emf induced between the ends of the rod is {if:s1|{=B*L*v:2}|{=B*L*v/R:2}} V.",
+          "Die zwischen den Stabenden induzierte Spannung beträgt {if:s1|{=B*L*v:2}|{=B*L*v/R:2}} V."), truth: "s1" },
+          { text: T(
+          "Çubuğu sabit hızla çekmek için uygulanması gereken kuvvet {if:s2|{=B*B*L*L*v/R:3}|{=B*L*v:2}} N'dur.",
+          "The force needed to pull the rod at constant speed is {if:s2|{=B*B*L*L*v/R:3}|{=B*L*v:2}} N.",
+          "Die Kraft, die nötig ist, um den Stab mit konstanter Geschwindigkeit zu ziehen, beträgt {if:s2|{=B*B*L*L*v/R:3}|{=B*L*v:2}} N."), truth: "s2" },
+          { text: T(
+          "Çubuğun sürati iki katına çıkarılırsa devreden geçen akım {if:s3|iki katına|dört katına} çıkar.",
+          "If the speed of the rod is doubled, the current in the circuit becomes {if:s3|twice|four times} as large.",
+          "Verdoppelt man die Geschwindigkeit des Stabes, wird der Strom im Kreis {if:s3|doppelt|viermal} so groß."), truth: "s3" },
+        ],
+        lures: [["1 - s1", "s2", "s3"], ["s1", "1 - s2", "1 - s3"]],
+        text: T(
+          "Büyüklüğü {B} T olan düzgün manyetik alana dik konumdaki iki ray arasına {R} Ω'luk bir direnç bağlanmıştır. Raylar üzerinde, rayları dik kesen {L} m uzunluğundaki iletken bir çubuk {v} m/s sabit süratle kaydırılıyor. (Çubuğun ve rayların direnci ile sürtünme önemsiz.) Buna göre,",
+          "A {R} Ω resistor joins two rails lying in a uniform magnetic field of {B} T perpendicular to the rails' plane. A conducting rod {L} m long, perpendicular to the rails, is slid along them at a constant {v} m/s. (Resistance of rod and rails and friction are negligible.) Therefore,",
+          "Zwischen zwei Schienen, die senkrecht zu einem homogenen Magnetfeld von {B} T liegen, ist ein Widerstand von {R} Ω geschaltet. Ein {L} m langer, die Schienen senkrecht verbindender Leiterstab wird mit konstant {v} m/s darauf gleiten gelassen. (Widerstand von Stab und Schienen sowie Reibung vernachlässigbar.) Damit gilt:"),
+        steps: {
+          tr: ["Hareket emk'sı ε = B·L·v = {B} · {L} · {v} = {=B*L*v:2} V (I = ε / R = {I:2} A bu değer değildir) → I. yargı {if:s1|doğru|yanlış}.", "Sabit hızda çubuğa etki eden manyetik kuvvet F = B·I·L = {B} · {I:2} · {L} = {=B*I*L:3} N dengelenmelidir → II. yargı {if:s2|doğru|yanlış}.", "ε ∝ v ve I = ε / R: sürat iki katına çıkarsa akım da iki katına çıkar (dört katı değil) → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["Motional emf ε = B·L·v = {B} · {L} · {v} = {=B*L*v:2} V (I = ε / R = {I:2} A is not this value) → statement I is {if:s1|true|false}.", "At constant speed the magnetic force on the rod F = B·I·L = {B} · {I:2} · {L} = {=B*I*L:3} N must be balanced → statement II is {if:s2|true|false}.", "ε ∝ v and I = ε / R: doubling the speed doubles the current (not four times) → statement III is {if:s3|true|false}."],
+          de: ["Bewegungsspannung ε = B·L·v = {B} · {L} · {v} = {=B*L*v:2} V (I = ε / R = {I:2} A ist nicht dieser Wert) → Aussage I ist {if:s1|richtig|falsch}.", "Bei konstanter Geschwindigkeit muss die magnetische Kraft F = B·I·L = {B} · {I:2} · {L} = {=B*I*L:3} N ausgeglichen werden → Aussage II ist {if:s2|richtig|falsch}.", "ε ∝ v und I = ε / R: doppelte Geschwindigkeit verdoppelt den Strom (nicht vervierfacht) → Aussage III ist {if:s3|richtig|falsch}."],
+        },
+      },
+      { // 4: esnek halkanın alanı değişir: Lenz yönü (saat yönü)
+        vars: { Bdir: { values: [0, 1] }, shr: { values: [0, 1] }, ind: "if(shr, Bdir, 1 - Bdir)", B: { values: [0.2, 0.4, 0.5, 0.8] }, Ahi: { values: [200, 300, 400, 500] }, Alo: { values: [50, 100, 150] }, dt: { values: [0.1, 0.2, 0.5] }, A1: "if(shr, Ahi, Alo)", A2: "if(shr, Alo, Ahi)", emf: "B * (Ahi - Alo) / (10 * dt)", wr: "B * Ahi / (10 * dt)", s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: [exact("emf", 1), exact("wr", 1), "if(s1 == ind, 1, 0) + s2 + s3 >= 1"],
+        statements: [
+          { text: T(
+          "Halkada oluşan indüksiyon akımı {if:s1|saat yönündedir|saatin tersi yöndedir}.",
+          "The induced current in the loop flows {if:s1|clockwise|anticlockwise}.",
+          "Der Induktionsstrom in der Schleife fließt {if:s1|im Uhrzeigersinn|gegen den Uhrzeigersinn}."), truth: "s1 == ind" },
+          { text: T(
+          "Halkada oluşan ortalama emk {if:s2|{=emf:1}|{=wr:1}} mV'tur.",
+          "The average emf induced in the loop is {if:s2|{=emf:1}|{=wr:1}} mV.",
+          "Die mittlere induzierte Spannung in der Schleife beträgt {if:s2|{=emf:1}|{=wr:1}} mV."), truth: "s2" },
+          { text: T(
+          "Halka düzlemi alan çizgilerine paralel tutulup aynı biçimde {if:shr|küçültülseydi|büyütülseydi} halkada indüksiyon emk'sı {if:s3|oluşmazdı|yine oluşurdu}.",
+          "If the loop were held with its plane parallel to the field lines and {if:shr|shrunk|enlarged} in the same way, {if:s3|no emf would be induced|an emf would still be induced} in it.",
+          "Hielte man die Schleife mit ihrer Ebene parallel zu den Feldlinien und {if:shr|verkleinerte|vergrößerte} sie auf dieselbe Weise, {if:s3|würde keine Spannung induziert|würde dennoch eine Spannung induziert}."), truth: "s3" },
+        ],
+        lures: [["if(s1 == ind, 0, 1)", "s2", "s3"], ["if(s1 == ind, 1, 0)", "1 - s2", "1 - s3"]],
+        text: T(
+          "Esnek bir tel halka, düzlemine dik ve sayfa düzleminden {if:Bdir|içeriye|dışarıya} doğru olan {B} T büyüklüğünde düzgün bir manyetik alanda duruyor. Halkanın alanı {dt} s içinde düzgün olarak {A1} cm²'den {A2} cm²'ye {if:shr|küçültülüyor|büyütülüyor}. Buna göre,",
+          "A flexible wire loop lies perpendicular to a uniform magnetic field of {B} T directed {if:Bdir|into|out of} the page. In {dt} s the area of the loop is {if:shr|reduced|increased} uniformly from {A1} cm² to {A2} cm². Therefore,",
+          "Eine flexible Drahtschleife liegt senkrecht zu einem homogenen Magnetfeld von {B} T, das {if:Bdir|in die Zeichenebene hinein|aus der Zeichenebene heraus} zeigt. Ihre Fläche wird in {dt} s gleichmäßig von {A1} cm² auf {A2} cm² {if:shr|verkleinert|vergrößert}. Damit gilt:"),
+        steps: {
+          tr: ["Alan çizgileri {if:Bdir|içeri|dışarı} doğru ve halkanın alanı {if:shr|azalıyor → akı azalır → indüklenen alan dış alanla aynı yönlü|artıyor → akı artar → indüklenen alan dış alana zıt yönlü}; indüklenen alan {if:ind|içeri|dışarı} doğrudur. Sağ el kuralıyla akım {if:ind|saat yönünde|saatin tersi yönünde} olur → I. yargı {if:s1 == ind|doğru|yanlış}.", "ε = B·ΔA / Δt = {B} · {=(Ahi-Alo)/10000} / {dt} = {=emf/1000:5} V = {=emf:1} mV (başlangıç alanıyla hesaplamak yanlıştır: {=wr:1} mV) → II. yargı {if:s2|doğru|yanlış}.", "Düzlem alan çizgilerine paralelse akı sıfırdır ve değişmez → emk oluşmaz → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["The field points {if:Bdir|into|out of} the page and the loop's area is {if:shr|decreasing → flux decreases → the induced field points the same way as the external field|increasing → flux increases → the induced field opposes the external field}; the induced field points {if:ind|into|out of} the page. By the right-hand rule the current is {if:ind|clockwise|anticlockwise} → statement I is {if:s1 == ind|true|false}.", "ε = B·ΔA / Δt = {B} · {=(Ahi-Alo)/10000} / {dt} = {=emf/1000:5} V = {=emf:1} mV (using the initial area would be wrong: {=wr:1} mV) → statement II is {if:s2|true|false}.", "If the plane is parallel to the field lines the flux is zero and stays zero → no emf → statement III is {if:s3|true|false}."],
+          de: ["Das Feld zeigt {if:Bdir|in die Zeichenebene hinein|aus der Zeichenebene heraus} und die Fläche der Schleife {if:shr|nimmt ab → der Fluss nimmt ab → das Induktionsfeld ist dem äußeren Feld gleichgerichtet|nimmt zu → der Fluss nimmt zu → das Induktionsfeld wirkt dem äußeren Feld entgegen}; das Induktionsfeld zeigt {if:ind|in die Zeichenebene hinein|aus der Zeichenebene heraus}. Nach der Rechte-Hand-Regel fließt der Strom {if:ind|im Uhrzeigersinn|gegen den Uhrzeigersinn} → Aussage I ist {if:s1 == ind|richtig|falsch}.", "ε = B·ΔA / Δt = {B} · {=(Ahi-Alo)/10000} / {dt} = {=emf/1000:5} V = {=emf:1} mV (mit der Anfangsfläche zu rechnen wäre falsch: {=wr:1} mV) → Aussage II ist {if:s2|richtig|falsch}.", "Liegt die Ebene parallel zu den Feldlinien, ist der Fluss null und bleibt null → keine Spannung → Aussage III ist {if:s3|richtig|falsch}."],
+        },
+      },
+      { // 5: üç evreli B–t: artış, sabit, azalış
+        vars: { N: { values: [100, 200, 250, 400, 500] }, A: { values: [20, 40, 50, 80, 100] }, B1: { values: [0.1, 0.2, 0.3] }, B2: { values: [0.4, 0.5, 0.6, 0.8] }, t1: { values: [0.02, 0.05, 0.1, 0.2] }, tc: { values: [0.1, 0.2, 0.5] }, t3: { values: [0.02, 0.05, 0.1, 0.2, 0.4] }, emf: "N * A / 10000 * (B2 - B1) / t1", ew: "A / 10000 * (B2 - B1) / t1", g2: "t3 < t1", s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: ["t1 != t3", exact("emf", 2), exact("ew", 3), "ew >= 0.001", "emf <= 100"],
+        statements: [
+          { text: T(
+          "İlk {t1} s içinde bobinde oluşan emk {if:s1|{emf}|{ew}} V'tur.",
+          "The emf induced in the coil during the first {t1} s is {if:s1|{emf}|{ew}} V.",
+          "Die in den ersten {t1} s in der Spule induzierte Spannung beträgt {if:s1|{emf}|{ew}} V."), truth: "s1" },
+          { text: T(
+          "Son {t3} s içinde oluşan emk'nın büyüklüğü ilk evredekinden {if:s2|büyüktür|küçüktür}.",
+          "The magnitude of the emf during the last {t3} s is {if:s2|greater|smaller} than during the first stage.",
+          "Der Betrag der Spannung in den letzten {t3} s ist {if:s2|größer|kleiner} als in der ersten Phase."), truth: "if(g2, s2, 1 - s2)" },
+          { text: T(
+          "Son evredeki indüksiyon akımı, ilk evredekine göre {if:s3|zıt|aynı} yöndedir.",
+          "The induced current in the last stage flows {if:s3|opposite to|in the same direction as} that in the first stage.",
+          "Der Induktionsstrom in der letzten Phase fließt {if:s3|entgegengesetzt zu dem|in dieselbe Richtung wie der} in der ersten Phase."), truth: "s3" },
+        ],
+        lures: [["1 - s1", "if(g2, s2, 1 - s2)", "s3"], ["s1", "1 - if(g2, s2, 1 - s2)", "1 - s3"]],
+        text: T(
+          "Her sarımının alanı {A} cm² olan {N} sarımlı bir bobin, düzlemi düzgün bir manyetik alana dik olacak biçimde duruyor. Alanın büyüklüğü ilk {t1} s'de {B1} T'dan {B2} T'ya düzgün artıyor, sonraki {tc} s'de {B2} T'da sabit kalıyor, son {t3} s'de {B2} T'dan {B1} T'ya düzgün azalıyor. Buna göre,",
+          "A coil of {N} turns, each of area {A} cm², lies with its plane perpendicular to a uniform magnetic field. The field rises uniformly from {B1} T to {B2} T in the first {t1} s, stays at {B2} T for the next {tc} s and then falls uniformly from {B2} T to {B1} T in the last {t3} s. Therefore,",
+          "Eine Spule mit {N} Windungen und je {A} cm² Fläche steht mit ihrer Ebene senkrecht zu einem homogenen Magnetfeld. Das Feld steigt in den ersten {t1} s gleichmäßig von {B1} T auf {B2} T, bleibt in den nächsten {tc} s bei {B2} T und fällt in den letzten {t3} s gleichmäßig von {B2} T auf {B1} T. Damit gilt:"),
+        steps: {
+          tr: ["İlk evrede ε = N·A·ΔB / Δt = {N} · {=A/10000} · {=B2-B1} / {t1} = {emf} V (sarım sayısı katılmazsa {ew} V çıkar) → I. yargı {if:s1|doğru|yanlış}.", "Her iki evrede ΔB aynıdır, emk süreyle ters orantılıdır: son evre {if:g2|daha kısa → emk daha büyük|daha uzun → emk daha küçük} → II. yargı {if:g2|{if:s2|doğru|yanlış}|{if:s2|yanlış|doğru}}.", "İlk evrede akı artar, son evrede azalır; indüklenen alanlar zıt olur, akımlar zıt yönlüdür → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["In the first stage ε = N·A·ΔB / Δt = {N} · {=A/10000} · {=B2-B1} / {t1} = {emf} V (leaving out N gives {ew} V) → statement I is {if:s1|true|false}.", "ΔB is the same in both stages and the emf is inversely proportional to the time: the last stage is {if:g2|shorter → larger emf|longer → smaller emf} → statement II is {if:g2|{if:s2|true|false}|{if:s2|false|true}}.", "In the first stage the flux rises and in the last it falls; the induced fields are opposite, so the currents flow in opposite directions → statement III is {if:s3|true|false}."],
+          de: ["In der ersten Phase gilt ε = N·A·ΔB / Δt = {N} · {=A/10000} · {=B2-B1} / {t1} = {emf} V (ohne N ergäben sich {ew} V) → Aussage I ist {if:s1|richtig|falsch}.", "ΔB ist in beiden Phasen gleich und die Spannung ist umgekehrt proportional zur Zeit: die letzte Phase ist {if:g2|kürzer → größere Spannung|länger → kleinere Spannung} → Aussage II ist {if:g2|{if:s2|richtig|falsch}|{if:s2|falsch|richtig}}.", "In der ersten Phase steigt der Fluss, in der letzten sinkt er; die Induktionsfelder sind entgegengesetzt, die Ströme fließen also in entgegengesetzter Richtung → Aussage III ist {if:s3|richtig|falsch}."],
+        },
+      },
+    ],
   });
 
   // ---------- 4) Düzgün alandaki tellere etki eden kuvvetlerin sıralaması (yanılgılı) ----------

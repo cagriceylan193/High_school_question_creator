@@ -2472,6 +2472,28 @@ const SOLVERS = {
   },
   "fiz11-manyetizma-faraday-lenz-yargi": {
     statements: (s) => {
+      const k = s.kurgu || 1;
+      if (k === 2) {
+        // x ekseni mıknatıstan bobine; N yüzü bobine dönükse bobindeki alan +x. Akı değişimi işareti → indüklenen alan = −işaret. Yakın uç (−x tarafı) N: indüklenen alan −x
+        const Bsign = s.pole ? 1 : -1, dBdt = Bsign * (s.ap ? 1 : -1), indX = -Math.sign(dBdt), nearN = indX < 0;
+        return [s.s1 ? nearN : !nearN, !!s.s2, !!s.s3];
+      }
+      if (k === 3) {
+        const emf = s.B * s.L * s.v, I = emf / s.R, F = s.B * I * s.L, I2 = (s.B * s.L * 2 * s.v) / s.R;
+        return [Math.abs((s.s1 ? emf : I) - emf) < 1e-9, Math.abs((s.s2 ? F : emf) - F) < 1e-9, s.s3 ? Math.abs(I2 / I - 2) < 1e-9 : Math.abs(I2 / I - 4) < 1e-9];
+      }
+      if (k === 4) {
+        // sayfadan dışarı +z; Bz işaretli, alan akısı Φ = Bz·A (A cm² → m²); emk = −dΦ/dt (normal +z: +, saatin tersi); saat yönü ⇔ emk < 0
+        const Bz = s.Bdir ? -s.B : s.B, dA = (s.A2 - s.A1) / 1e4, emfz = -(Bz * dA) / s.dt, clockwise = emfz < 0;
+        const mag = (Math.abs(Bz * dA) / s.dt) * 1000;
+        return [s.s1 ? clockwise : !clockwise, Math.abs((s.s2 ? mag : (s.B * s.Ahi) / (10 * s.dt)) - mag) < 1e-9, !!s.s3];
+      }
+      if (k === 5) {
+        const phi = (B) => s.N * B * (s.A / 1e4), e1 = Math.abs(phi(s.B2) - phi(s.B1)) / s.t1, e3 = Math.abs(phi(s.B2) - phi(s.B1)) / s.t3;
+        const dir1 = Math.sign(phi(s.B2) - phi(s.B1)), dir3 = Math.sign(phi(s.B1) - phi(s.B2));   // akı değişim işareti; akım yönü onun tersi
+        const shown = s.s1 ? s.emf : s.ew;
+        return [Math.abs(shown - e1) < 1e-9, s.s2 ? e3 > e1 : e3 < e1, s.s3 ? dir1 !== dir3 : dir1 === dir3];
+      }
       const phi = (B) => s.N * B * (s.A / 1e4), emf = Math.abs(phi(s.B2) - phi(s.B1)) / s.dt;
       const shown = s.s1 ? s.emf : s.ew;
       const inducedOpposes = s.B2 > s.B1;               // akı artarsa indüklenen alan zıt
