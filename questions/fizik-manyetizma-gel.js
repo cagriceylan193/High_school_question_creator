@@ -325,6 +325,92 @@
       "Straight wires K, L and M are placed in a uniform magnetic field. Wire K has {LK} cm inside the field, carries {IK} A and makes an angle of {aK}° with the field lines; wire L: {LL} cm, {IL} A, {aL}°; wire M: {LM} cm, {IM} A, {aM}°. How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the magnetic forces on the wires related? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)",
       "Die geraden Drähte K, L und M liegen in einem homogenen Magnetfeld. Draht K: {LK} cm im Feld, {IK} A, Winkel zu den Feldlinien {aK}°; Draht L: {LL} cm, {IL} A, {aL}°; Draht M: {LM} cm, {IM} A, {aM}°. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der magnetischen Kräfte zueinander? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
     ),
+    // Kurgular: sıralama (ana); farklı bölgelerde B; bükülmüş teller; farklı makaralar; paralel tel çiftleri. Hepsi F ∝ ilgili çarpım.
+    scenarios: [
+      {}, // 1: ana kalıp (akım, uzunluk, açı)
+      { // 2: özdeş teller, üç bölgede farklı B ve açı
+        vars: {
+          I: { values: [2, 3, 4, 5, 6, 8] }, L: { values: [20, 30, 40, 50] },
+          BK: { values: [0.1, 0.2, 0.3, 0.4, 0.5] }, BL: { values: [0.1, 0.2, 0.3, 0.4, 0.5] }, BM: { values: [0.1, 0.2, 0.3, 0.4, 0.5] },
+          aK: { values: [0, 30, 37, 53, 90, 90] }, aL: { values: [0, 30, 37, 53, 90, 90] }, aM: { values: [0, 30, 37, 53, 90, 90] },
+          sK: SN("aK"), sL: SN("aL"), sM: SN("aM"),
+        },
+        where: ["(aK == 0) + (aL == 0) + (aM == 0) <= 1", "BK * sK != BL * sL or BK * sK != BM * sM", "BK != BL or BK != BM"],
+        items: { K: "BK * sK", L: "BL * sL", M: "BM * sM" },
+        lures: [{ K: "BK", L: "BL", M: "BM" }, { K: "sK", L: "sL", M: "sM" }],
+        symbol: "F",
+        text: T(
+          "Akımı {I} A ve alan içindeki uzunluğu {L} cm olan üç özdeş düz tel K, L ve M, üç farklı manyetik alan bölgesine yerleştiriliyor. K'deki alanın büyüklüğü {BK} T ve telle alan çizgileri arasındaki açı {aK}°; L'de {BL} T ve {aL}°; M'de {BM} T ve {aM}°'dir. Tellere etki eden manyetik kuvvetlerin büyüklükleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
+          "Three identical straight wires K, L and M, each carrying {I} A with {L} cm in the field, are placed in three different magnetic-field regions. In K the field is {BK} T and the angle between the wire and the field lines is {aK}°; in L {BL} T and {aL}°; in M {BM} T and {aM}°. How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the magnetic forces on the wires related? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)",
+          "Drei gleiche gerade Drähte K, L und M mit je {I} A und {L} cm im Feld liegen in drei verschiedenen Magnetfeldbereichen. In K beträgt das Feld {BK} T und der Winkel zwischen Draht und Feldlinien {aK}°; in L {BL} T und {aL}°; in M {BM} T und {aM}°. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der magnetischen Kräfte zueinander? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)"),
+        steps: {
+          tr: ["Teller özdeş (I·L ortak); F = B·I·L·sinθ olduğundan karşılaştırma için B·sinθ yeterlidir.", "K: {BK} · {sK} = {=BK*sK:2}, L: {BL} · {sL} = {=BL*sL:2}, M: {BM} · {sM} = {=BM*sM:2} (T).", "Kuvvetler bu değerlere göre sıralanır. (Sık yanılgılar: açıyı hesaba katmamak; yalnız alanın büyüklüğüne bakmak.)"],
+          en: ["The wires are identical (same I·L); since F = B·I·L·sinθ, comparing B·sinθ is enough.", "K: {BK} · {sK} = {=BK*sK:2}, L: {BL} · {sL} = {=BL*sL:2}, M: {BM} · {sM} = {=BM*sM:2} (T).", "The forces are ordered by these values. (Common misconceptions: ignoring the angle; looking only at the field strength.)"],
+          de: ["Die Drähte sind gleich (gleiches I·L); wegen F = B·I·L·sinθ genügt der Vergleich von B·sinθ.", "K: {BK} · {sK} = {=BK*sK:2}, L: {BL} · {sL} = {=BL*sL:2}, M: {BM} · {sM} = {=BM*sM:2} (T).", "Die Kräfte sind nach diesen Werten geordnet. (Häufige Irrtümer: den Winkel nicht beachten; nur auf die Feldstärke schauen.)"],
+        },
+      },
+      { // 3: dik kollu bükülmüş teller: etkin uzunluk = uç noktaları birleştiren doğru
+        vars: {
+          IK: { values: [2, 3, 4, 5, 6] }, IL: { values: [2, 3, 4, 5, 6] }, IM: { values: [2, 3, 4, 5, 6] },
+          aK: { values: [3, 4, 6, 8, 12] }, aL: { values: [3, 4, 6, 8, 12] }, aM: { values: [3, 4, 6, 8, 12] },
+          bK: { values: [3, 4, 5, 6, 8] }, bL: { values: [3, 4, 5, 6, 8] }, bM: { values: [3, 4, 5, 6, 8] },
+        },
+        where: ["IK * (aK * aK + bK * bK) != IL * (aL * aL + bL * bL) or IK * (aK * aK + bK * bK) != IM * (aM * aM + bM * bM)"],
+        items: { K: "IK * sqrt(aK * aK + bK * bK)", L: "IL * sqrt(aL * aL + bL * bL)", M: "IM * sqrt(aM * aM + bM * bM)" },
+        lures: [{ K: "IK * (aK + bK)", L: "IL * (aL + bL)", M: "IM * (aM + bM)" }, { K: "IK", L: "IL", M: "IM" }],
+        symbol: "F",
+        text: T(
+          "Düzgün bir manyetik alana dik tutulan düzlemde, dik açıyla bükülmüş K, L ve M telleri bulunuyor. K telinin kolları {aK} cm ve {bK} cm, akımı {IK} A; L telinin kolları {aL} cm ve {bL} cm, akımı {IL} A; M telinin kolları {aM} cm ve {bM} cm, akımı {IM} A'dir. Tellere etki eden manyetik kuvvetlerin büyüklükleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir?",
+          "Right-angle bent wires K, L and M lie in a plane perpendicular to a uniform magnetic field. The arms of K are {aK} cm and {bK} cm and its current is {IK} A; L: arms {aL} cm and {bL} cm, {IL} A; M: arms {aM} cm and {bM} cm, {IM} A. How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the magnetic forces on the wires related?",
+          "Rechtwinklig gebogene Drähte K, L und M liegen in einer Ebene senkrecht zu einem homogenen Magnetfeld. Die Schenkel von K sind {aK} cm und {bK} cm lang, der Strom beträgt {IK} A; L: Schenkel {aL} cm und {bL} cm, {IL} A; M: Schenkel {aM} cm und {bM} cm, {IM} A. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der magnetischen Kräfte zueinander?"),
+        steps: {
+          tr: ["Bükülmüş telin kuvveti, uç noktalarını birleştiren düz telin kuvvetine eşittir: F = B·I·ℓ<sub>etkin</sub>, ℓ<sub>etkin</sub> = √(a² + b²).", "K: {IK} · √({aK}² + {bK}²) = {=IK*sqrt(aK*aK+bK*bK):2}, L: {IL} · √({aL}² + {bL}²) = {=IL*sqrt(aL*aL+bL*bL):2}, M: {IM} · √({aM}² + {bM}²) = {=IM*sqrt(aM*aM+bM*bM):2} (A·cm).", "Kuvvetler bu değerlere göre sıralanır. (Sık yanılgılar: kolları toplamak; yalnız akıma bakmak.)"],
+          en: ["The force on a bent wire equals that on the straight wire joining its ends: F = B·I·ℓ<sub>eff</sub>, ℓ<sub>eff</sub> = √(a² + b²).", "K: {IK} · √({aK}² + {bK}²) = {=IK*sqrt(aK*aK+bK*bK):2}, L: {IL} · √({aL}² + {bL}²) = {=IL*sqrt(aL*aL+bL*bL):2}, M: {IM} · √({aM}² + {bM}²) = {=IM*sqrt(aM*aM+bM*bM):2} (A·cm).", "The forces are ordered by these values. (Common misconceptions: adding the arms; looking only at the current.)"],
+          de: ["Die Kraft auf einen gebogenen Draht ist gleich der auf den geraden Draht zwischen seinen Enden: F = B·I·ℓ<sub>eff</sub>, ℓ<sub>eff</sub> = √(a² + b²).", "K: {IK} · √({aK}² + {bK}²) = {=IK*sqrt(aK*aK+bK*bK):2}, L: {IL} · √({aL}² + {bL}²) = {=IL*sqrt(aL*aL+bL*bL):2}, M: {IM} · √({aM}² + {bM}²) = {=IM*sqrt(aM*aM+bM*bM):2} (A·cm).", "Die Kräfte sind nach diesen Werten geordnet. (Häufige Irrtümer: die Schenkel addieren; nur auf den Strom schauen.)"],
+        },
+      },
+      { // 4: aynı tel üç farklı makaranın içinde
+        vars: {
+          I2: { values: [2, 3, 4, 5, 6] }, Lw: { values: [2, 3, 4, 5, 6] },
+          NK: { values: [200, 300, 400, 600, 800, 1000] }, NL: { values: [200, 300, 400, 600, 800, 1000] }, NM: { values: [200, 300, 400, 600, 800, 1000] },
+          IK: { values: [1, 2, 3, 4, 5] }, IL: { values: [1, 2, 3, 4, 5] }, IM: { values: [1, 2, 3, 4, 5] },
+          lK: { values: [20, 30, 40, 50, 60] }, lL: { values: [20, 30, 40, 50, 60] }, lM: { values: [20, 30, 40, 50, 60] },
+        },
+        where: ["NK * IK / lK != NL * IL / lL or NK * IK / lK != NM * IM / lM"],
+        items: { K: "NK * IK / lK", L: "NL * IL / lL", M: "NM * IM / lM" },
+        lures: [{ K: "NK", L: "NL", M: "NM" }, { K: "IK", L: "IL", M: "IM" }],
+        symbol: "F",
+        text: T(
+          "Aynı düz tel ({Lw} cm'lik kısmı alanda, akımı {I2} A) sırayla eksenine dik olacak biçimde K, L ve M çekirdeksiz makaralarının içine yerleştiriliyor. K makarasının boyu {lK} cm, sarım sayısı {NK}, akımı {IK} A; L makarasının boyu {lL} cm, sarım sayısı {NL}, akımı {IL} A; M makarasının boyu {lM} cm, sarım sayısı {NM}, akımı {IM} A'dir. Tele etki eden manyetik kuvvetlerin büyüklükleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir?",
+          "The same straight wire ({Lw} cm of it in the field, carrying {I2} A) is placed in turn, perpendicular to the axis, inside air-core solenoids K, L and M. Solenoid K is {lK} cm long with {NK} turns and carries {IK} A; L is {lL} cm long with {NL} turns and carries {IL} A; M is {lM} cm long with {NM} turns and carries {IM} A. How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the magnetic forces on the wire related?",
+          "Derselbe gerade Draht ({Lw} cm davon im Feld, {I2} A) wird nacheinander senkrecht zur Achse in die Spulen ohne Kern K, L und M gebracht. Spule K ist {lK} cm lang, hat {NK} Windungen und führt {IK} A; L: {lL} cm, {NL} Windungen, {IL} A; M: {lM} cm, {NM} Windungen, {IM} A. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der magnetischen Kräfte auf den Draht zueinander?"),
+        steps: {
+          tr: ["Makaranın içinde B = μ<sub>0</sub>·N·I / ℓ; tel hep aynı (I<sub>2</sub>·L ortak) ve alana dik: F = B·I<sub>2</sub>·L. Karşılaştırmak için N·I / ℓ yeterlidir.", "K: {NK} · {IK} / {lK} = {=NK*IK/lK:2}, L: {NL} · {IL} / {lL} = {=NL*IL/lL:2}, M: {NM} · {IM} / {lM} = {=NM*IM/lM:2} (sarım·A/cm).", "Kuvvetler bu değerlere göre sıralanır. (Sık yanılgılar: yalnız sarım sayısına ya da yalnız akıma bakmak.)"],
+          en: ["Inside a solenoid B = μ<sub>0</sub>·N·I / ℓ; the wire is always the same (common I<sub>2</sub>·L) and perpendicular to the field: F = B·I<sub>2</sub>·L. Comparing N·I / ℓ is enough.", "K: {NK} · {IK} / {lK} = {=NK*IK/lK:2}, L: {NL} · {IL} / {lL} = {=NL*IL/lL:2}, M: {NM} · {IM} / {lM} = {=NM*IM/lM:2} (turns·A/cm).", "The forces are ordered by these values. (Common misconceptions: looking only at the number of turns or only at the current.)"],
+          de: ["In einer Spule gilt B = μ<sub>0</sub>·N·I / ℓ; der Draht ist immer derselbe (gemeinsames I<sub>2</sub>·L) und steht senkrecht zum Feld: F = B·I<sub>2</sub>·L. Der Vergleich von N·I / ℓ genügt.", "K: {NK} · {IK} / {lK} = {=NK*IK/lK:2}, L: {NL} · {IL} / {lL} = {=NL*IL/lL:2}, M: {NM} · {IM} / {lM} = {=NM*IM/lM:2} (Windungen·A/cm).", "Die Kräfte sind nach diesen Werten geordnet. (Häufige Irrtümer: nur auf die Windungszahl oder nur auf den Strom schauen.)"],
+        },
+      },
+      { // 5: paralel tel çiftleri: birim boydaki karşılıklı kuvvet F/ℓ ∝ I·I' / d
+        vars: {
+          pK: { values: [2, 3, 4, 5, 6, 8] }, pL: { values: [2, 3, 4, 5, 6, 8] }, pM: { values: [2, 3, 4, 5, 6, 8] },
+          qK: { values: [2, 3, 4, 5, 6, 8] }, qL: { values: [2, 3, 4, 5, 6, 8] }, qM: { values: [2, 3, 4, 5, 6, 8] },
+          dK: { values: [2, 4, 5, 8, 10, 20] }, dL: { values: [2, 4, 5, 8, 10, 20] }, dM: { values: [2, 4, 5, 8, 10, 20] },
+        },
+        where: ["pK * qK / dK != pL * qL / dL or pK * qK / dK != pM * qM / dM"],
+        items: { K: "pK * qK / dK", L: "pL * qL / dL", M: "pM * qM / dM" },
+        lures: [{ K: "pK * qK", L: "pL * qL", M: "pM * qM" }, { K: "pK * qK * dK", L: "pL * qL * dL", M: "pM * qM * dM" }],
+        symbol: "F",
+        text: T(
+          "Çok uzun, paralel iki telden oluşan üç düzenekte tellerden geçen akımlar ve teller arası uzaklıklar şöyledir: K'de {pK} A ve {qK} A, uzaklık {dK} cm; L'de {pL} A ve {qL} A, uzaklık {dL} cm; M'de {pM} A ve {qM} A, uzaklık {dM} cm. Her düzenekte tellerin birbirine uyguladığı karşılıklı kuvvetin, tellerin eşit uzunluktaki bölümlerinde büyüklükleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir?",
+          "Three set-ups each consist of two very long parallel wires, with currents and separations as follows: K, {pK} A and {qK} A, {dK} cm apart; L, {pL} A and {qL} A, {dL} cm apart; M, {pM} A and {qM} A, {dM} cm apart. How are the magnitudes F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> of the mutual forces between the wires, on equal lengths of wire, related?",
+          "Drei Anordnungen bestehen jeweils aus zwei sehr langen parallelen Drähten mit folgenden Strömen und Abständen: K, {pK} A und {qK} A, {dK} cm Abstand; L, {pL} A und {qL} A, {dL} cm; M, {pM} A und {qM} A, {dM} cm. Wie verhalten sich die Beträge F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> der gegenseitigen Kräfte zwischen den Drähten, auf gleich lange Drahtstücke bezogen, zueinander?"),
+        steps: {
+          tr: ["Paralel iki telin birim uzunluğundaki karşılıklı kuvveti F / ℓ = 2·10<sup>−7</sup> · I<sub>1</sub>·I<sub>2</sub> / d; karşılaştırmak için I<sub>1</sub>·I<sub>2</sub> / d yeterlidir.", "K: {pK} · {qK} / {dK} = {=pK*qK/dK:2}, L: {pL} · {qL} / {dL} = {=pL*qL/dL:2}, M: {pM} · {qM} / {dM} = {=pM*qM/dM:2} (A²/cm).", "Kuvvetler bu değerlere göre sıralanır. (Sık yanılgılar: uzaklığı hesaba katmamak; kuvvetin uzaklıkla arttığını sanmak.)"],
+          en: ["The mutual force per unit length of two parallel wires is F / ℓ = 2·10<sup>−7</sup> · I<sub>1</sub>·I<sub>2</sub> / d; comparing I<sub>1</sub>·I<sub>2</sub> / d is enough.", "K: {pK} · {qK} / {dK} = {=pK*qK/dK:2}, L: {pL} · {qL} / {dL} = {=pL*qL/dL:2}, M: {pM} · {qM} / {dM} = {=pM*qM/dM:2} (A²/cm).", "The forces are ordered by these values. (Common misconceptions: ignoring the separation; thinking the force grows with distance.)"],
+          de: ["Die gegenseitige Kraft pro Länge zweier paralleler Drähte ist F / ℓ = 2·10<sup>−7</sup> · I<sub>1</sub>·I<sub>2</sub> / d; der Vergleich von I<sub>1</sub>·I<sub>2</sub> / d genügt.", "K: {pK} · {qK} / {dK} = {=pK*qK/dK:2}, L: {pL} · {qL} / {dL} = {=pL*qL/dL:2}, M: {pM} · {qM} / {dM} = {=pM*qM/dM:2} (A²/cm).", "Die Kräfte sind nach diesen Werten geordnet. (Häufige Irrtümer: den Abstand nicht beachten; glauben, die Kraft wachse mit dem Abstand.)"],
+        },
+      },
+    ],
   });
 
   // ---------- 5) Yazılı: enerji iletim hattı, yükseltici transformatör ve kayıp güç (MEB yazılı biçimi) ----------

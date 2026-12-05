@@ -2456,7 +2456,15 @@ const SOLVERS = {
   },
   "fiz11-manyetizma-tel-kuvvet-siralama": {
     order: (s) => {
-      const F = (I, L, a) => I * (L / 100) * 0.5 * Math.abs(SIN[a] ?? Math.sin((a * Math.PI) / 180));
+      const k = s.kurgu || 1, mu = 2e-7, S = (a) => Math.abs(SIN[a] ?? Math.sin((a * Math.PI) / 180));
+      const F = (I, L, a) => I * (L / 100) * 0.5 * S(a);
+      if (k === 2) { const f = (B, a) => B * s.I * (s.L / 100) * S(a); return { K: f(s.BK, s.aK), L: f(s.BL, s.aL), M: f(s.BM, s.aM) }; }
+      // bükülmüş tel: kuvvet uç noktaları birleştiren vektöre göre (B·I·|a x̂ + b ŷ|)
+      if (k === 3) { const f = (I, a, b) => I * Math.hypot(a / 100, b / 100); return { K: f(s.IK, s.aK, s.bK), L: f(s.IL, s.aL, s.bL), M: f(s.IM, s.aM, s.bM) }; }
+      // makara: B = μ0·N·I / ℓ, tel sabit
+      if (k === 4) { const f = (N, I, l) => 4e-7 * Math.PI * (N / (l / 100)) * I * s.I2 * (s.Lw / 100); return { K: f(s.NK, s.IK, s.lK), L: f(s.NL, s.IL, s.lL), M: f(s.NM, s.IM, s.lM) }; }
+      // paralel teller: birim boy başına μ0·I1·I2 / (2π d)
+      if (k === 5) { const f = (p, q, d) => (4e-7 * Math.PI * p * q) / (2 * Math.PI * (d / 100)); return { K: f(s.pK, s.qK, s.dK), L: f(s.pL, s.qL, s.dL), M: f(s.pM, s.qM, s.dM) }; }
       return { K: F(s.IK, s.LK, s.aK), L: F(s.IL, s.LL, s.aL), M: F(s.IM, s.LM, s.aM) };
     },
   },
