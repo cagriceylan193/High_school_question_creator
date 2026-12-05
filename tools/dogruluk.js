@@ -1656,7 +1656,15 @@ const SOLVERS = {
   } } },
   "maarif-bilim-sarkac": { parts: { 0: (s) => (s.s1 + s.s2 + s.s3) / 3 / 10 } },
   "maarif-elektrik-tasarruf": { parts: { 0: (s) => (s.P1 / 1000) * s.t1 * (s.D || 30) } },   // D: kurgudaki gün sayısı
-  "maarif-kuvvet-surtunme-deneyi": { parts: { 0: (s) => s.F2 / (s.m * G) } },
+  "maarif-kuvvet-surtunme-deneyi": { parts: { 0: (s) => {
+    // k1 tahta μ, k2 cam μ, k3 μ_halı − μ_tahta, k4 halıda (m+1) kütlesiyle okuma, k5 normal kuvvet
+    const k = s.kurgu || 1;
+    if (k === 2) return s.F1 / (s.m * G);
+    if (k === 3) return s.F3 / (s.m * G) - s.F2 / (s.m * G);
+    if (k === 4) return (s.F3 / (s.m * G)) * (s.m + 1) * G;
+    if (k === 5) return s.m * G;
+    return s.F2 / (s.m * G);
+  } } },
   // --- optik (fizik-optik-abc.js) ---
   // görüş alanı: gözün görüntüsü aynanın a arkasında; görüntüden ayna kenarlarına doğrular duvarda
   "fiz11-ayna-gorus-alani": (s) => {
