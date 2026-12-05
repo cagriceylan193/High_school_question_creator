@@ -119,7 +119,11 @@
     ],
     // L1: içerideki alanı noktasal yük gibi hesaplayan öğrenci (iç alan sıfır değil, elektroskop açılır)
     // L2: uzaklığı kabuğun yüzeyinden ölçen öğrenci
-    lures: [["1 - s1", "s2", "1 - s3"], ["s1", "1 - s2", "s3"]],
+    lures: [["1 - s1", "if(s1 + s3 == 2 and s2 == 0, 1, s2)", "1 - s3"], ["if(s2 == 1 and s1 + s3 == 0, 1, s1)", "1 - s2", "s3"]],
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["1 - s1", "s2", "1 - s3"], ["s1", "1 - s2", "s3"]],
+    },
     text: T(
       "Yarıçapı {R} cm olan ince, içi boş iletken bir küresel kabuğa +{Q} nC yük veriliyor. K noktası kabuğun merkezinden {r1} cm, L noktası ise merkezden {r2} cm uzaklıktadır. Buna göre, (k = 9·10<sup>9</sup> N·m²/C²)",
       "A thin, hollow conducting spherical shell of radius {R} cm is given a charge of +{Q} nC. Point K is {r1} cm and point L is {r2} cm from the centre of the shell. Therefore, (k = 9·10<sup>9</sup> N·m²/C²)",
