@@ -1190,8 +1190,24 @@ const SOLVERS = {
       return [s.s1 === 1, s.s2 ? W(s.fK) > W(s.fL) : W(s.fL) > W(s.fK), s.s3 ? emits(s.fK) : emits(s.fL)];
     },
   },
-  "fiz12-foton-sayisi": (s) => { const EJ = (1240 / s.lam) * 1.6e-19; /* foton enerjisi (J) */ return (s.P * 1e-3) / EJ / 1e15; },
-  "fiz12-foton-enerji-siralama": { order: (s) => { const hc = 1240, c = 3e17; return { K: hc / s.lK, L: s.EL, M: hc / (c / (s.fM * 1e14)) }; } },
+  "fiz12-foton-sayisi": (s) => {
+    // E_foton (J); kurgu 1 N (×10¹⁵) · 2 P (mW) · 3 N (foton/s) · 4 atımdaki N (×10¹⁵) · 5 N (×10¹⁸), ışık gücü = verim · elektriksel güç
+    const k = s.kurgu || 1, EJ = (1240 / s.lam) * 1.6e-19;
+    if (k === 2) return (s.N * 1e15 * EJ) / 1e-3;
+    if (k === 3) return (s.P * 1e-17) / EJ;
+    if (k === 4) return (s.Ep * 1e-3) / EJ / 1e15;
+    if (k === 5) return ((s.Pe * (s.eta / 100)) / EJ) / 1e18;
+    return (s.P * 1e-3) / EJ / 1e15;
+  },
+  "fiz12-foton-enerji-siralama": { order: (s) => {
+    const hc = 1240, c = 3e17, k = s.kurgu || 1;   // c nm/s
+    // kurgu 2: E = hc/λ · 3: eşit güçte N = P/E · 4: N = P/E (farklı P, λ) · 5: ortamda f = v/λ' = c/(n·λ'), E = h·f
+    if (k === 2) return { K: hc / s.lK, L: hc / s.lL, M: hc / s.lM };
+    if (k === 3) return { K: 1 / (hc / s.lK), L: 1 / (hc / s.lL), M: 1 / (hc / s.lM) };
+    if (k === 4) return { K: s.PK / (hc / s.lK), L: s.PL / (hc / s.lL), M: s.PM / (hc / s.lM) };
+    if (k === 5) { const E = (n, l) => (hc / 3e17) * (3e17 / n / l); return { K: E(1, s.lK), L: E(s.nL, s.lL), M: E(s.nM, s.lM) }; }
+    return { K: hc / s.lK, L: s.EL, M: hc / (c / (s.fM * 1e14)) };
+  } },
   "fiz12-tork-cubuk-ip": (s) => { const H = (s.P * (s.L / 2) + s.W * (s.L - s.x)) / s.L; return s.P + s.W - H; },
   "fiz12-tork-tahta-devrilme": (s) => {
     const B = s.L - s.a, NL = (y) => (s.P * (B - s.L / 2) - s.W * y) / B; // sol desteğin tepkisi (sağ desteğe göre tork)
@@ -2417,6 +2433,12 @@ const SOLVERS = {
   // --- modern fizik, çeşitlendirme (fizik-modern-gel.js): SI birimleriyle (h, c, e) foton enerjileri ---
   "fiz12-modern-dalgaboyu-durdurma-gerilimi": (s) => {
     const hc = 1240e-9, Ef = (l) => hc / (l * 1e-9);      // eV (h·c = 1240 eV·nm)
+    const k = s.kurgu || 1;
+    // kurgu 2: V₂'den λ₂ · 3: iki ölçümün tutarlı W'si · 4: V₂/V₁ (W bilinen) · 5: iki noktadan W (eğim h/e bilinmiyor)
+    if (k === 2) { const W = Ef(s.lam1) - s.V1; return (hc / (W + s.V2)) / 1e-9; }
+    if (k === 3) { const W1 = Ef(s.lam1) - s.V1, W2 = Ef(s.lam2) - s.V2; return Math.abs(W1 - W2) < 1e-6 ? W1 : NaN; }
+    if (k === 4) return (Ef(s.lam2) - s.W) / (Ef(s.lam1) - s.W);
+    if (k === 5) { const a = (s.V2 - s.V1) / (s.f2 - s.f1); return a * s.f1 - s.V1; }
     const W = Ef(s.lam1) - s.V1;
     return Ef(s.lam2) - W;
   },
@@ -2436,6 +2458,12 @@ const SOLVERS = {
       // soru h·c = 1240 eV·nm verir: foton enerjisi joule üzerinden (1 eV = 1,6·10⁻¹⁹ J), gerilim = enerji / e
       const e = 1.6e-19, hc = 1240 * e * 1e-9;
       const V = (l, W) => (hc / (l * 1e-9) - W * e) / e;
+      const k = s.kurgu || 1;
+      // kurgu 2: aynı W · 3: aynı λ, farklı W · 4: doyma akımı ∝ saniyedeki foton sayısı P/E (her foton W'den büyük) · 5: W = hc/λ₀
+      if (k === 2) return { K: V(s.lK, s.W), L: V(s.lL, s.W), M: V(s.lM, s.W) };
+      if (k === 3) return { K: V(s.lam, s.WK), L: V(s.lam, s.WL), M: V(s.lam, s.WM) };
+      if (k === 4) { const N = (P, l) => (hc / (l * 1e-9) > s.W * e ? (P * 1e-3) / (hc / (l * 1e-9)) : 0); return { K: N(s.PK, s.lK) * 1e19, L: N(s.PL, s.lL) * 1e19, M: N(s.PM, s.lM) * 1e19 }; }
+      if (k === 5) { const W0 = (l0) => hc / (l0 * 1e-9) / e; return { K: V(s.lam, W0(s.zK)), L: V(s.lam, W0(s.zL)), M: V(s.lam, W0(s.zM)) }; }
       return { K: V(s.lK, s.WK), L: V(s.lL, s.WL), M: V(s.lM, s.WM) };
     },
   },

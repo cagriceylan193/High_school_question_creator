@@ -46,6 +46,83 @@
       "When light of wavelength {lam1} nm falls on a metal surface, the stopping voltage of the ejected electrons is measured as {V1:1} V. What will the stopping voltage be, in volts, if light of wavelength {lam2} nm falls on the same surface? (h·c = 1240 eV·nm)",
       "Fällt Licht der Wellenlänge {lam1} nm auf eine Metalloberfläche, beträgt die Gegenspannung (Bremsspannung) der herausgelösten Elektronen {V1:1} V. Wie groß ist die Gegenspannung in Volt, wenn Licht der Wellenlänge {lam2} nm auf dieselbe Oberfläche fällt? (h·c = 1240 eV·nm)",
     ),
+    // Kurgular: 1 ana (λ₁, V₁ → V₂); 2 ters soru (λ₁, V₁, V₂ → λ₂); 3 iki ölçümden bağlanma enerjisi;
+    // 4 durdurma gerilimleri oranı; 5 V₀–f grafiğinin iki noktasından bağlanma enerjisi (h bilinmiyor).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: λ₂'yi bul
+        vars: {
+          lam1: { values: [200, 248, 310, 400, 496, 620] }, E1: "1240 / lam1", W: { min: 1.8, max: 4.6, step: 0.1 }, V1: "E1 - W",
+          c: { values: [1.25, 1.5, 2, 2.5, 4] }, lam2: "lam1 / c", E2: "c * E1", V2: "E2 - W",
+          d1: "lam1 * c", d2: "lam1", d3: "1240 / V2", d4: "lam1 / (c * c)", d5: "1240 / (V2 + V1)",
+        },
+        where: ["V1 >= 0.3", "lam2 >= 120", exact("lam2", 0), exact("V2", 2), ...distinct(["lam2", "d1", "d2", "d3", "d4"], 0)],
+        answer: "lam2", decimals: 0, unit: "nm",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Bir metal yüzeye dalga boyu {lam1} nm olan ışık düşürüldüğünde sökülen elektronların durdurma gerilimi {V1:1} V olarak ölçülüyor. Aynı yüzeye başka bir ışık düşürüldüğünde durdurma gerilimi {V2:2} V olarak ölçülüyor. İkinci ışığın dalga boyu kaç nm'dir? (h·c = 1240 eV·nm)",
+          "When light of wavelength {lam1} nm falls on a metal surface, the stopping voltage of the ejected electrons is measured as {V1:1} V. When another light falls on the same surface, the stopping voltage is measured as {V2:2} V. What is the wavelength of the second light, in nm? (h·c = 1240 eV·nm)",
+          "Fällt Licht der Wellenlänge {lam1} nm auf eine Metalloberfläche, wird für die herausgelösten Elektronen eine Gegenspannung von {V1:1} V gemessen. Fällt anderes Licht auf dieselbe Oberfläche, beträgt die Gegenspannung {V2:2} V. Welche Wellenlänge in nm hat das zweite Licht? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["İlk ışıkla bağlanma enerjisi: W = 1240 / {lam1} − {V1:1} = {E1:2} − {V1:1} = {W:1} eV.", "İkinci ışığın foton enerjisi: E<sub>2</sub> = W + e·V<sub>2</sub> = {W:1} + {V2:2} = {E2:3} eV.", "λ<sub>2</sub> = 1240 / {E2:3} = {lam2:0} nm. (Sık hata: durdurma gerilimlerini dalga boyuyla orantılamak.)"],
+          en: ["With the first light, the work function is W = 1240 / {lam1} − {V1:1} = {E1:2} − {V1:1} = {W:1} eV.", "Photon energy of the second light: E<sub>2</sub> = W + e·V<sub>2</sub> = {W:1} + {V2:2} = {E2:3} eV.", "λ<sub>2</sub> = 1240 / {E2:3} = {lam2:0} nm. (Common mistake: taking the stopping voltages proportional to the wavelengths.)"],
+          de: ["Mit dem ersten Licht ist die Austrittsarbeit W = 1240 / {lam1} − {V1:1} = {E1:2} − {V1:1} = {W:1} eV.", "Photonenenergie des zweiten Lichts: E<sub>2</sub> = W + e·V<sub>2</sub> = {W:1} + {V2:2} = {E2:3} eV.", "λ<sub>2</sub> = 1240 / {E2:3} = {lam2:0} nm. (Häufiger Fehler: die Gegenspannungen proportional zu den Wellenlängen ansetzen.)"],
+        } },
+      { // 3: iki ölçümden bağlanma enerjisi
+        vars: {
+          lam1: { values: [200, 248, 310, 400, 496, 620] }, E1: "1240 / lam1", W: { min: 1.8, max: 4.6, step: 0.1 }, V1: "E1 - W",
+          c: { values: [1.25, 1.5, 2, 2.5, 4] }, lam2: "lam1 / c", E2: "c * E1", V2: "E2 - W",
+          d1: "E1 + V1", d2: "V1", d3: "E1", d4: "V2 - V1", d5: "E2 - V1",
+        },
+        where: ["V1 >= 0.3", "lam2 >= 120", exact("lam2", 0), exact("V2", 2), ...distinct(["W", "d1", "d2", "d3", "d4"], 1)],
+        answer: "W", decimals: 1, unit: "eV",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Bir fotoelektrik deneyinde aynı metal yüzeye önce dalga boyu {lam1} nm olan ışık düşürülüyor ve durdurma gerilimi {V1:1} V ölçülüyor. Sonra dalga boyu {lam2:0} nm olan ışık düşürülüyor ve durdurma gerilimi {V2:2} V ölçülüyor. Metalin bağlanma enerjisi kaç eV'tur? (h·c = 1240 eV·nm)",
+          "In a photoelectric experiment, light of wavelength {lam1} nm first falls on a metal surface and a stopping voltage of {V1:1} V is measured. Then light of wavelength {lam2:0} nm falls on it and a stopping voltage of {V2:2} V is measured. What is the work function of the metal, in eV? (h·c = 1240 eV·nm)",
+          "Bei einem Photoeffekt-Versuch fällt zuerst Licht der Wellenlänge {lam1} nm auf eine Metalloberfläche, und es wird eine Gegenspannung von {V1:1} V gemessen. Dann fällt Licht der Wellenlänge {lam2:0} nm darauf, und die Gegenspannung beträgt {V2:2} V. Welche Austrittsarbeit in eV hat das Metall? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Einstein bağıntısı: W = E − e·V<sub>0</sub>; ölçümlerden biri yeterlidir, ikincisi doğrulama içindir.", "Birinci ölçüm: W = 1240 / {lam1} − {V1:1} = {E1:2} − {V1:1} = {W:1} eV.", "Doğrulama: 1240 / {lam2:0} − {V2:2} = {E2:2} − {V2:2} = {W:1} eV. (Sık hata: foton enerjisini bağlanma enerjisi sanmak.)"],
+          en: ["Einstein's equation: W = E − e·V<sub>0</sub>; one of the measurements is enough, the second is a check.", "First measurement: W = 1240 / {lam1} − {V1:1} = {E1:2} − {V1:1} = {W:1} eV.", "Check: 1240 / {lam2:0} − {V2:2} = {E2:2} − {V2:2} = {W:1} eV. (Common mistake: taking the photon energy as the work function.)"],
+          de: ["Einstein-Gleichung: W = E − e·V<sub>0</sub>; eine der Messungen genügt, die zweite dient der Kontrolle.", "Erste Messung: W = 1240 / {lam1} − {V1:1} = {E1:2} − {V1:1} = {W:1} eV.", "Kontrolle: 1240 / {lam2:0} − {V2:2} = {E2:2} − {V2:2} = {W:1} eV. (Häufiger Fehler: die Photonenenergie als Austrittsarbeit nehmen.)"],
+        } },
+      { // 4: durdurma gerilimleri oranı
+        vars: {
+          lam1: { values: [200, 248, 310, 400, 496, 620] }, E1: "1240 / lam1", W: { min: 1.8, max: 4.6, step: 0.1 }, V1: "E1 - W",
+          c: { values: [1.25, 1.5, 2, 2.5, 4] }, lam2: "lam1 / c", E2: "c * E1", V2: "E2 - W", q: "V2 / V1",
+          d1: "c", d2: "V1 / V2", d3: "c * c", d4: "E2 / V1", d5: "(V2 + W) / V1",
+        },
+        where: ["V1 >= 0.3", "lam2 >= 120", exact("lam2", 0), exact("V2", 2), ...distinct(["q", "d1", "d2", "d3", "d4"], 3)],
+        answer: "q", decimals: 3, unit: "",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Bağlanma enerjisi {W:1} eV olan bir metal yüzeye önce dalga boyu {lam1} nm, sonra dalga boyu {lam2:0} nm olan ışık düşürülüyor. İkinci durumdaki durdurma geriliminin birinci durumdakine oranı (V<sub>2</sub> / V<sub>1</sub>) kaçtır? (h·c = 1240 eV·nm)",
+          "Light of wavelength {lam1} nm and then light of wavelength {lam2:0} nm falls on a metal surface with a work function of {W:1} eV. What is the ratio of the stopping voltage in the second case to that in the first (V<sub>2</sub> / V<sub>1</sub>)? (h·c = 1240 eV·nm)",
+          "Auf eine Metalloberfläche mit der Austrittsarbeit {W:1} eV fällt zuerst Licht der Wellenlänge {lam1} nm, dann Licht der Wellenlänge {lam2:0} nm. Wie groß ist das Verhältnis der Gegenspannung im zweiten Fall zu der im ersten (V<sub>2</sub> / V<sub>1</sub>)? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Birinci durum: V<sub>1</sub> = 1240 / {lam1} − {W:1} = {E1:2} − {W:1} = {V1:2} V.", "İkinci durum: V<sub>2</sub> = 1240 / {lam2:0} − {W:1} = {E2:2} − {W:1} = {V2:2} V.", "V<sub>2</sub> / V<sub>1</sub> = {q:3}. (Sık hata: oranı foton enerjilerinin oranı gibi {c} bulmak; bağlanma enerjisi çıkarılmalıdır.)"],
+          en: ["First case: V<sub>1</sub> = 1240 / {lam1} − {W:1} = {E1:2} − {W:1} = {V1:2} V.", "Second case: V<sub>2</sub> = 1240 / {lam2:0} − {W:1} = {E2:2} − {W:1} = {V2:2} V.", "V<sub>2</sub> / V<sub>1</sub> = {q:3}. (Common mistake: taking the ratio of the photon energies, {c}; the work function must be subtracted.)"],
+          de: ["Erster Fall: V<sub>1</sub> = 1240 / {lam1} − {W:1} = {E1:2} − {W:1} = {V1:2} V.", "Zweiter Fall: V<sub>2</sub> = 1240 / {lam2:0} − {W:1} = {E2:2} − {W:1} = {V2:2} V.", "V<sub>2</sub> / V<sub>1</sub> = {q:3}. (Häufiger Fehler: das Verhältnis der Photonenenergien, {c}, nehmen; die Austrittsarbeit muss abgezogen werden.)"],
+        } },
+      { // 5: V₀–f grafiğinin iki noktasından bağlanma enerjisi (h bilinmiyor)
+        vars: {
+          f1: { values: [6, 8, 10] }, f2: { values: [12, 14, 16] }, W0: { values: [1.9, 2.1, 2.3, 2.5, 2.7] },
+          V1: "0.414 * f1 - W0", V2: "0.414 * f2 - W0",
+          d1: "V2 - V1", d2: "0.414 * f2 - V1", d3: "V1 + V2", d4: "V1 * f2 / f1", d5: "0.414 * f1",
+        },
+        where: ["V1 > 0.2", ...distinct(["W0", "d1", "d2", "d3", "d4"], 1)],
+        answer: "W0", decimals: 1, unit: "eV",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Bir fotoelektrik deneyde bir metal için durdurma geriliminin ışığın frekansına göre grafiği çiziliyor. Frekansı {f1}·10¹⁴ Hz olan ışık için {V1:3} V, frekansı {f2}·10¹⁴ Hz olan ışık için {V2:3} V durdurma gerilimi okunuyor. Planck sabiti bilinmediğine göre metalin bağlanma enerjisi kaç eV'tur?",
+          "In a photoelectric experiment the stopping voltage of a metal is plotted against the frequency of the light. A stopping voltage of {V1:3} V is read for light of frequency {f1}·10¹⁴ Hz and {V2:3} V for light of frequency {f2}·10¹⁴ Hz. Given that Planck's constant is not known, what is the work function of the metal, in eV?",
+          "Bei einem Photoeffekt-Versuch wird die Gegenspannung eines Metalls gegen die Frequenz des Lichts aufgetragen. Für Licht der Frequenz {f1}·10¹⁴ Hz liest man {V1:3} V ab, für Licht der Frequenz {f2}·10¹⁴ Hz {V2:3} V. Wie groß ist die Austrittsarbeit des Metalls in eV, wenn die Planck-Konstante nicht bekannt ist?"),
+        steps: {
+          tr: ["e·V<sub>0</sub> = h·f − W doğrusu için eğim h/e = (V<sub>2</sub> − V<sub>1</sub>) / (f<sub>2</sub> − f<sub>1</sub>) = ({V2:3} − {V1:3}) / ({f2} − {f1})·10⁻¹⁴ = {=(V2-V1)/(f2-f1):3} V / 10¹⁴ Hz.", "Birinci noktadan: W = (h/e)·f<sub>1</sub> − V<sub>1</sub> = {=(V2-V1)/(f2-f1):3} · {f1} − {V1:3}.", "W = {W0:1} eV. (Sık hata: V<sub>2</sub> − V<sub>1</sub> farkını bağlanma enerjisi sanmak.)"],
+          en: ["For the line e·V<sub>0</sub> = h·f − W the slope is h/e = (V<sub>2</sub> − V<sub>1</sub>) / (f<sub>2</sub> − f<sub>1</sub>) = ({V2:3} − {V1:3}) / ({f2} − {f1})·10⁻¹⁴ = {=(V2-V1)/(f2-f1):3} V per 10¹⁴ Hz.", "From the first point: W = (h/e)·f<sub>1</sub> − V<sub>1</sub> = {=(V2-V1)/(f2-f1):3} · {f1} − {V1:3}.", "W = {W0:1} eV. (Common mistake: taking the difference V<sub>2</sub> − V<sub>1</sub> as the work function.)"],
+          de: ["Für die Gerade e·V<sub>0</sub> = h·f − W ist die Steigung h/e = (V<sub>2</sub> − V<sub>1</sub>) / (f<sub>2</sub> − f<sub>1</sub>) = ({V2:3} − {V1:3}) / ({f2} − {f1})·10⁻¹⁴ = {=(V2-V1)/(f2-f1):3} V pro 10¹⁴ Hz.", "Aus dem ersten Punkt: W = (h/e)·f<sub>1</sub> − V<sub>1</sub> = {=(V2-V1)/(f2-f1):3} · {f1} − {V1:3}.", "W = {W0:1} eV. (Häufiger Fehler: die Differenz V<sub>2</sub> − V<sub>1</sub> als Austrittsarbeit nehmen.)"],
+        } },
+    ],
   });
 
   // ---------- 2) Fotosel akım–gerilim grafiği: ikinci ışığın dalga boyu (şekilli, zor) ----------
@@ -153,6 +230,93 @@
       "Three photoelectric experiments use the following set-ups:<br>K: light of power {PK} mW and wavelength {lK} nm on a metal with a work function of {WK} eV;<br>L: light of power {PL} mW and wavelength {lL} nm on a metal with a work function of {WL} eV;<br>M: light of power {PM} mW and wavelength {lM} nm on a metal with a work function of {WM} eV.<br>How are the stopping voltages V<sub>K</sub>, V<sub>L</sub> and V<sub>M</sub> of the ejected electrons related? (h·c = 1240 eV·nm)",
       "In drei Versuchen zum Photoeffekt fällt Licht auf Metalle:<br>K: Licht mit {PK} mW Leistung und {lK} nm Wellenlänge auf ein Metall mit {WK} eV Austrittsarbeit;<br>L: Licht mit {PL} mW Leistung und {lL} nm Wellenlänge auf ein Metall mit {WL} eV Austrittsarbeit;<br>M: Licht mit {PM} mW Leistung und {lM} nm Wellenlänge auf ein Metall mit {WM} eV Austrittsarbeit.<br>Wie verhalten sich die Gegenspannungen V<sub>K</sub>, V<sub>L</sub> und V<sub>M</sub> zueinander? (h·c = 1240 eV·nm)",
     ),
+    // Kurgular: 1 ana (her deneyde metal, güç, dalga boyu farklı); 2 aynı metal, üç ışık; 3 aynı ışık, üç metal (bağlanma enerjisi);
+    // 4 doyma akımı sıralaması (güç ve dalga boyu); 5 aynı ışık, üç metal (eşik dalga boyları).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: aynı metal, üç farklı ışık
+        vars: {
+          W: { min: 1.8, max: 3.0, step: 0.1 },
+          lK: { values: [200, 248, 310, 400, 496] }, lL: { values: [200, 248, 310, 400, 496] }, lM: { values: [200, 248, 310, 400, 496] },
+          PK: { values: [1, 2, 3, 5, 10] }, PL: { values: [1, 2, 3, 5, 10] }, PM: { values: [1, 2, 3, 5, 10] },
+          VK: "1240 / lK - W", VL: "1240 / lL - W", VM: "1240 / lM - W",
+        },
+        where: ["VK >= 0.2 and VL >= 0.2 and VM >= 0.2", "lK != lL and lL != lM and lK != lM", "PK != PL and PK != PM and PL != PM"],
+        items: { K: "VK", L: "VL", M: "VM" },
+        // yanılgılar: ışığın gücüne (şiddetine) bakmak; dalga boyu uzun olanın durdurma gerilimi büyüktür
+        lures: [{ K: "PK", L: "PL", M: "PM" }, { K: "lK", L: "lL", M: "lM" }],
+        symbol: "V",
+        text: T(
+          "Bağlanma enerjisi {W} eV olan aynı katot metaline üç ayrı deneyde ışık düşürülüyor: K deneyinde gücü {PK} mW ve dalga boyu {lK} nm; L deneyinde gücü {PL} mW ve dalga boyu {lL} nm; M deneyinde gücü {PM} mW ve dalga boyu {lM} nm olan ışık. Sökülen elektronların durdurma gerilimleri V<sub>K</sub>, V<sub>L</sub> ve V<sub>M</sub> arasındaki ilişki nedir? (h·c = 1240 eV·nm)",
+          "Light falls on the same cathode metal, with a work function of {W} eV, in three experiments: in K the power is {PK} mW and the wavelength {lK} nm; in L the power is {PL} mW and the wavelength {lL} nm; in M the power is {PM} mW and the wavelength {lM} nm. How are the stopping voltages V<sub>K</sub>, V<sub>L</sub> and V<sub>M</sub> of the ejected electrons related? (h·c = 1240 eV·nm)",
+          "In drei Versuchen fällt Licht auf dasselbe Kathodenmetall mit der Austrittsarbeit {W} eV: bei K mit {PK} mW Leistung und {lK} nm Wellenlänge, bei L mit {PL} mW und {lL} nm, bei M mit {PM} mW und {lM} nm. Wie verhalten sich die Gegenspannungen V<sub>K</sub>, V<sub>L</sub> und V<sub>M</sub> der herausgelösten Elektronen? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["V<sub>0</sub> = 1240 / λ − W ve W ortak olduğundan sıralama yalnız dalga boyuna bağlıdır; güç sonucu etkilemez.", "Durdurma gerilimleri (V): K: {VK:2}, L: {VL:2}, M: {VM:2}.", "Dalga boyu küçük olanın durdurma gerilimi büyüktür. (Sık hata: gücü büyük olana büyük gerilim vermek.)"],
+          en: ["V<sub>0</sub> = 1240 / λ − W and W is common, so the ranking depends only on the wavelength; the power does not matter.", "Stopping voltages (V): K: {VK:2}, L: {VL:2}, M: {VM:2}.", "The shorter the wavelength, the larger the stopping voltage. (Common mistake: giving the larger voltage to the more powerful light.)"],
+          de: ["V<sub>0</sub> = 1240 / λ − W, und W ist gleich, also hängt die Reihenfolge nur von der Wellenlänge ab; die Leistung spielt keine Rolle.", "Gegenspannungen (V): K: {VK:2}, L: {VL:2}, M: {VM:2}.", "Je kürzer die Wellenlänge, desto größer die Gegenspannung. (Häufiger Fehler: der leistungsstärkeren Lichtquelle die größere Spannung zuordnen.)"],
+        } },
+      { // 3: aynı ışık, üç farklı metal
+        vars: {
+          lam: { values: [200, 248, 310, 400] }, E: "1240 / lam",
+          WK: { min: 1.8, max: 4.6, step: 0.1 }, WL: { min: 1.8, max: 4.6, step: 0.1 }, WM: { min: 1.8, max: 4.6, step: 0.1 },
+          VK: "E - WK", VL: "E - WL", VM: "E - WM",
+        },
+        where: ["VK >= 0.2 and VL >= 0.2 and VM >= 0.2", "WK != WL and WL != WM and WK != WM"],
+        items: { K: "VK", L: "VL", M: "VM" },
+        // yanılgı: bağlanma enerjisi büyük olan metalden çıkan elektronun enerjisi büyüktür
+        lures: [{ K: "WK", L: "WL", M: "WM" }],
+        symbol: "V",
+        text: T(
+          "Bağlanma enerjileri K için {WK} eV, L için {WL} eV, M için {WM} eV olan üç metal levhaya aynı kaynaktan çıkan, dalga boyu {lam} nm olan ışık düşürülüyor. Sökülen elektronların durdurma gerilimleri V<sub>K</sub>, V<sub>L</sub> ve V<sub>M</sub> arasındaki ilişki nedir? (h·c = 1240 eV·nm)",
+          "Light of wavelength {lam} nm from the same source falls on three metal plates with work functions of {WK} eV (K), {WL} eV (L) and {WM} eV (M). How are the stopping voltages V<sub>K</sub>, V<sub>L</sub> and V<sub>M</sub> of the ejected electrons related? (h·c = 1240 eV·nm)",
+          "Licht der Wellenlänge {lam} nm aus derselben Quelle fällt auf drei Metallplatten mit den Austrittsarbeiten {WK} eV (K), {WL} eV (L) und {WM} eV (M). Wie verhalten sich die Gegenspannungen V<sub>K</sub>, V<sub>L</sub> und V<sub>M</sub> der herausgelösten Elektronen? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Fotonun enerjisi ortaktır: E = 1240 / {lam} = {E:2} eV.", "V<sub>0</sub> = E − W: K: {VK:2}, L: {VL:2}, M: {VM:2} V.", "Bağlanma enerjisi küçük olan metalin durdurma gerilimi büyüktür. (Sık hata: bağlanma enerjisi büyük olana büyük gerilim vermek.)"],
+          en: ["The photon energy is common: E = 1240 / {lam} = {E:2} eV.", "V<sub>0</sub> = E − W: K: {VK:2}, L: {VL:2}, M: {VM:2} V.", "The metal with the smaller work function has the larger stopping voltage. (Common mistake: giving the larger voltage to the larger work function.)"],
+          de: ["Die Photonenenergie ist gemeinsam: E = 1240 / {lam} = {E:2} eV.", "V<sub>0</sub> = E − W: K: {VK:2}, L: {VL:2}, M: {VM:2} V.", "Das Metall mit der kleineren Austrittsarbeit hat die größere Gegenspannung. (Häufiger Fehler: der größeren Austrittsarbeit die größere Spannung zuordnen.)"],
+        } },
+      { // 4: doyma akımı sıralaması
+        vars: {
+          W: { values: [1.8, 1.9] },
+          lK: { values: [400, 496, 620] }, lL: { values: [400, 496, 620] }, lM: { values: [400, 496, 620] },
+          PK: { values: [1, 2, 3, 5, 10] }, PL: { values: [1, 2, 3, 5, 10] }, PM: { values: [1, 2, 3, 5, 10] },
+          IK: "PK * lK", IL: "PL * lL", IM: "PM * lM",
+        },
+        where: ["IK != IL and IL != IM and IK != IM"],
+        items: { K: "IK", L: "IL", M: "IM" },
+        // yanılgılar: yalnız güce bakmak; foton enerjisi büyük olanın akımı büyüktür
+        lures: [{ K: "PK", L: "PL", M: "PM" }, { K: "1 / lK", L: "1 / lL", M: "1 / lM" }],
+        symbol: "I",
+        text: T(
+          "Bağlanma enerjisi {W} eV olan bir katoda üç ayrı deneyde ışık düşürülüyor: K deneyinde gücü {PK} mW ve dalga boyu {lK} nm; L deneyinde gücü {PL} mW ve dalga boyu {lL} nm; M deneyinde gücü {PM} mW ve dalga boyu {lM} nm. Her deneyde gelen fotonların aynı yüzdesi elektron söküyor ve sökülen elektronların tümü anota ulaşıyor. Fotoelektrik akımları I<sub>K</sub>, I<sub>L</sub> ve I<sub>M</sub> arasındaki ilişki nedir? (h·c = 1240 eV·nm)",
+          "Light falls on a cathode with a work function of {W} eV in three experiments: in K the power is {PK} mW and the wavelength {lK} nm; in L the power is {PL} mW and the wavelength {lL} nm; in M the power is {PM} mW and the wavelength {lM} nm. In every experiment the same percentage of the arriving photons ejects an electron and all ejected electrons reach the anode. How are the photocurrents I<sub>K</sub>, I<sub>L</sub> and I<sub>M</sub> related? (h·c = 1240 eV·nm)",
+          "In drei Versuchen fällt Licht auf eine Kathode mit der Austrittsarbeit {W} eV: bei K mit {PK} mW Leistung und {lK} nm Wellenlänge, bei L mit {PL} mW und {lL} nm, bei M mit {PM} mW und {lM} nm. In jedem Versuch löst derselbe Prozentsatz der ankommenden Photonen ein Elektron aus, und alle Elektronen erreichen die Anode. Wie verhalten sich die Fotoströme I<sub>K</sub>, I<sub>L</sub> und I<sub>M</sub>? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Her deneyde fotonun enerjisi bağlanma enerjisinden büyüktür (≥ 2,0 eV), elektron sökülür; akım saniyedeki foton sayısıyla orantılıdır: I ∝ N.", "N = P / E = P·λ / (h·c) olduğundan I ∝ P·λ: K: {=PK*lK:0}, L: {=PL*lL:0}, M: {=PM*lM:0} (mW·nm).", "Çarpımı büyük olanın akımı büyüktür. (Sık hata: yalnız güce ya da foton enerjisine bakmak.)"],
+          en: ["In every experiment the photon energy exceeds the work function (≥ 2.0 eV), so electrons are ejected; the current is proportional to the number of photons per second: I ∝ N.", "N = P / E = P·λ / (h·c), so I ∝ P·λ: K: {=PK*lK:0}, L: {=PL*lL:0}, M: {=PM*lM:0} (mW·nm).", "The larger the product, the larger the current. (Common mistake: looking only at the power or at the photon energy.)"],
+          de: ["In jedem Versuch übersteigt die Photonenenergie die Austrittsarbeit (≥ 2,0 eV), es werden also Elektronen ausgelöst; die Stromstärke ist proportional zur Photonenzahl pro Sekunde: I ∝ N.", "N = P / E = P·λ / (h·c), also I ∝ P·λ: K: {=PK*lK:0}, L: {=PL*lL:0}, M: {=PM*lM:0} (mW·nm).", "Je größer das Produkt, desto größer der Strom. (Häufiger Fehler: nur auf die Leistung oder die Photonenenergie achten.)"],
+        } },
+      { // 5: aynı ışık, üç metal, eşik dalga boyları verilmiş
+        vars: {
+          lam: { values: [200, 248, 310, 400] }, E: "1240 / lam",
+          zK: { values: [300, 350, 400, 450, 500, 550] }, zL: { values: [300, 350, 400, 450, 500, 550] }, zM: { values: [300, 350, 400, 450, 500, 550] },
+          VK: "E - 1240 / zK", VL: "E - 1240 / zL", VM: "E - 1240 / zM",
+        },
+        where: ["zK != zL and zL != zM and zK != zM", "VK >= 0.2 and VL >= 0.2 and VM >= 0.2"],
+        items: { K: "VK", L: "VL", M: "VM" },
+        // yanılgı: eşik dalga boyu büyük olan metalin durdurma gerilimi küçüktür (eşik dalga boyunu bağlanma enerjisiyle doğru orantılı sanmak)
+        lures: [{ K: "1 / zK", L: "1 / zL", M: "1 / zM" }],
+        symbol: "V",
+        text: T(
+          "Eşik dalga boyları K için {zK} nm, L için {zL} nm, M için {zM} nm olan üç metal yüzeye dalga boyu {lam} nm olan ışık düşürülüyor. Sökülen elektronların durdurma gerilimleri V<sub>K</sub>, V<sub>L</sub> ve V<sub>M</sub> arasındaki ilişki nedir? (h·c = 1240 eV·nm)",
+          "Light of wavelength {lam} nm falls on three metal surfaces with threshold wavelengths of {zK} nm (K), {zL} nm (L) and {zM} nm (M). How are the stopping voltages V<sub>K</sub>, V<sub>L</sub> and V<sub>M</sub> of the ejected electrons related? (h·c = 1240 eV·nm)",
+          "Licht der Wellenlänge {lam} nm fällt auf drei Metalloberflächen mit den Grenzwellenlängen {zK} nm (K), {zL} nm (L) und {zM} nm (M). Wie verhalten sich die Gegenspannungen V<sub>K</sub>, V<sub>L</sub> und V<sub>M</sub> der herausgelösten Elektronen? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Bağlanma enerjisi W = 1240 / λ<sub>0</sub>; foton enerjisi E = 1240 / {lam} = {E:2} eV.", "V<sub>0</sub> = E − 1240 / λ<sub>0</sub>: K: {VK:2}, L: {VL:2}, M: {VM:2} V.", "Eşik dalga boyu büyük olan metalin bağlanma enerjisi küçüktür; durdurma gerilimi büyüktür. (Sık hata: eşik dalga boyu büyük olana küçük gerilim vermek.)"],
+          en: ["The work function is W = 1240 / λ<sub>0</sub>; the photon energy is E = 1240 / {lam} = {E:2} eV.", "V<sub>0</sub> = E − 1240 / λ<sub>0</sub>: K: {VK:2}, L: {VL:2}, M: {VM:2} V.", "The metal with the longer threshold wavelength has the smaller work function and the larger stopping voltage. (Common mistake: giving the smaller voltage to the longer threshold wavelength.)"],
+          de: ["Die Austrittsarbeit ist W = 1240 / λ<sub>0</sub>; die Photonenenergie ist E = 1240 / {lam} = {E:2} eV.", "V<sub>0</sub> = E − 1240 / λ<sub>0</sub>: K: {VK:2}, L: {VL:2}, M: {VM:2} V.", "Das Metall mit der größeren Grenzwellenlänge hat die kleinere Austrittsarbeit und die größere Gegenspannung. (Häufiger Fehler: der größeren Grenzwellenlänge die kleinere Spannung zuordnen.)"],
+        } },
+    ],
   });
 
   // ---------- 5) Yazılı: fotoselli kapı (MEB yazılı biçimi) ----------

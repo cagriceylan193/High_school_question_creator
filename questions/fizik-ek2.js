@@ -2828,6 +2828,67 @@ const dstTa = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${1
       "A laser with a power of {P} mW emits light of wavelength {lam} nm. How many photons, in units of 10¹⁵, does it emit per second? (h·c = 1240 eV·nm, 1 eV = 1.6·10⁻¹⁹ J)",
       "Ein Laser mit der Leistung {P} mW sendet Licht der Wellenlänge {lam} nm aus. Wie viele Photonen, in Einheiten von 10¹⁵, sendet er pro Sekunde aus? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)",
     ),
+    // Kurgular: 1 ana (P ve λ → saniyedeki foton sayısı); 2 ters soru (foton sayısı → güç); 3 göze giren yıldız ışığı;
+    // 4 lazer atımındaki foton sayısı; 5 LED ampulün ışık gücü ve verimi.
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: foton sayısından güç
+        vars: { N: { values: [5, 10, 20, 25] }, lam: { values: [620, 496, 310] }, E: "1240 / lam", P: "N * E * 0.16" },
+        where: [],
+        answer: "P", decimals: 2, unit: "mW",
+        distractors: ["N * E * 1.6", "N * E / 1.6", "N * 0.16 / E", "N * E * 0.016", "N * E"],
+        text: T(
+          "Dalga boyu {lam} nm olan ışık yayan bir lazer, bir saniyede {N}·10¹⁵ foton yayıyor. Lazerin gücü kaç mW'tır? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)",
+          "A laser emitting light of wavelength {lam} nm emits {N}·10¹⁵ photons per second. What is the power of the laser, in mW? (h·c = 1240 eV·nm, 1 eV = 1.6·10⁻¹⁹ J)",
+          "Ein Laser, der Licht der Wellenlänge {lam} nm aussendet, sendet pro Sekunde {N}·10¹⁵ Photonen aus. Welche Leistung in mW hat der Laser? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)"),
+        steps: {
+          tr: ["Bir fotonun enerjisi E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Güç = (saniyedeki foton sayısı) · (bir fotonun enerjisi): P = {N}·10¹⁵ · {=E*1.6:2}·10⁻¹⁹ J/s.", "P = {=N*E*1.6/10000:5} W = {P:2} mW. (Sık hata: W ile mW'yi karıştırmak.)"],
+          en: ["The energy of one photon is E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Power = (photons per second) · (energy of one photon): P = {N}·10¹⁵ · {=E*1.6:2}·10⁻¹⁹ J/s.", "P = {=N*E*1.6/10000:5} W = {P:2} mW. (Common mistake: mixing up W and mW.)"],
+          de: ["Die Energie eines Photons ist E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Leistung = (Photonen pro Sekunde) · (Energie eines Photons): P = {N}·10¹⁵ · {=E*1.6:2}·10⁻¹⁹ J/s.", "P = {=N*E*1.6/10000:5} W = {P:2} mW. (Häufiger Fehler: W und mW verwechseln.)"],
+        } },
+      { // 3: göze giren yıldız ışığı
+        vars: { P: { values: [1.6, 3.2, 6.4, 8, 16] }, lam: { values: [310, 496, 620] }, E: "1240 / lam", N: "P * 100 / (E * 1.6)" },
+        where: [],
+        answer: "N", decimals: 0, unit: { tr: "foton/s", en: "photons/s", de: "Photonen/s" },
+        distractors: ["P * 10 / (E * 1.6)", "P * 1000 / (E * 1.6)", "P * 100 / E", "P * 100 * E / 1.6", "P * 100 / (E * 16)"],
+        text: T(
+          "Uzak bir yıldızdan gelen {lam} nm dalga boylu ışığın bir gözbebeğine giren gücü {P}·10⁻¹⁷ W'tır. Göze bir saniyede kaç foton girer? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)",
+          "The power of light of wavelength {lam} nm from a distant star entering the pupil of an eye is {P}·10⁻¹⁷ W. How many photons enter the eye per second? (h·c = 1240 eV·nm, 1 eV = 1.6·10⁻¹⁹ J)",
+          "Die Leistung von Licht der Wellenlänge {lam} nm eines fernen Sterns, die in die Pupille eines Auges gelangt, beträgt {P}·10⁻¹⁷ W. Wie viele Photonen gelangen pro Sekunde ins Auge? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)"),
+        steps: {
+          tr: ["Bir fotonun enerjisi E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Saniyedeki foton sayısı N = P / E = {P}·10⁻¹⁷ / ({=E*1.6:2}·10⁻¹⁹).", "N = {N:0} foton/s. (Sık hata: 10'un kuvvetlerini yanlış bölmek.)"],
+          en: ["The energy of one photon is E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Photons per second N = P / E = {P}·10⁻¹⁷ / ({=E*1.6:2}·10⁻¹⁹).", "N = {N:0} photons/s. (Common mistake: dividing the powers of ten incorrectly.)"],
+          de: ["Die Energie eines Photons ist E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Photonen pro Sekunde N = P / E = {P}·10⁻¹⁷ / ({=E*1.6:2}·10⁻¹⁹).", "N = {N:0} Photonen/s. (Häufiger Fehler: die Zehnerpotenzen falsch dividieren.)"],
+        } },
+      { // 4: lazer atımı
+        vars: { Ep: { values: [1.6, 3.2, 4.8, 8] }, lam: { values: [310, 496, 620] }, E: "1240 / lam", N: "Ep / (E * 1.6) * 10" },
+        where: [],
+        answer: "N", decimals: 2, unit: "× 10¹⁵",
+        distractors: ["Ep / (E * 1.6) * 100", "Ep / (E * 1.6) * 10000", "Ep / (E * 1.6)", "Ep * E / 1.6 * 10", "Ep / (E * 16) * 10"],
+        text: T(
+          "Bir lazer, dalga boyu {lam} nm olan ve enerjisi {Ep} mJ olan kısa bir ışık atımı gönderiyor. Bu atımdaki foton sayısı kaç × 10¹⁵'tir? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)",
+          "A laser sends a short light pulse of wavelength {lam} nm and energy {Ep} mJ. How many photons, in units of 10¹⁵, are in this pulse? (h·c = 1240 eV·nm, 1 eV = 1.6·10⁻¹⁹ J)",
+          "Ein Laser sendet einen kurzen Lichtpuls der Wellenlänge {lam} nm und der Energie {Ep} mJ aus. Wie viele Photonen, in Einheiten von 10¹⁵, enthält dieser Puls? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)"),
+        steps: {
+          tr: ["Bir fotonun enerjisi E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Atımın enerjisi {Ep} mJ = {Ep}·10⁻³ J olduğundan foton sayısı N = {Ep}·10⁻³ / ({=E*1.6:2}·10⁻¹⁹).", "N = {N:2}·10¹⁵. (Sık hata: mJ'yi J'e çevirmeyi unutmak.)"],
+          en: ["The energy of one photon is E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "The pulse energy is {Ep} mJ = {Ep}·10⁻³ J, so N = {Ep}·10⁻³ / ({=E*1.6:2}·10⁻¹⁹).", "N = {N:2}·10¹⁵. (Common mistake: forgetting to convert mJ to J.)"],
+          de: ["Die Energie eines Photons ist E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Die Pulsenergie ist {Ep} mJ = {Ep}·10⁻³ J, also N = {Ep}·10⁻³ / ({=E*1.6:2}·10⁻¹⁹).", "N = {N:2}·10¹⁵. (Häufiger Fehler: die Umrechnung von mJ in J vergessen.)"],
+        } },
+      { // 5: LED ampulün saniyedeki foton sayısı (verim)
+        vars: { Pe: { values: [5, 10, 20] }, eta: { values: [20, 25, 40, 50] }, lam: { values: [496, 620] }, E: "1240 / lam", Pl: "Pe * eta / 100", N: "Pl / (E * 1.6) * 10" },
+        where: "Pl <= 5",
+        answer: "N", decimals: 3, unit: "× 10¹⁸",
+        distractors: ["Pe / (E * 1.6) * 10", "Pl / (E * 1.6)", "Pl / (E * 1.6) * 100", "Pl * E / 1.6 * 10", "Pl / E * 10"],
+        text: T(
+          "Elektriksel gücü {Pe} W olan bir LED ampul, harcadığı gücün yüzde {eta} kadarını dalga boyu {lam} nm olan ışığa dönüştürüyor. Ampul bir saniyede kaç × 10¹⁸ foton yayar? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)",
+          "An LED bulb with an electrical power of {Pe} W converts {eta}% of the power it uses into light of wavelength {lam} nm. How many photons, in units of 10¹⁸, does the bulb emit per second? (h·c = 1240 eV·nm, 1 eV = 1.6·10⁻¹⁹ J)",
+          "Eine LED-Lampe mit der elektrischen Leistung {Pe} W wandelt {eta} % der aufgenommenen Leistung in Licht der Wellenlänge {lam} nm um. Wie viele Photonen, in Einheiten von 10¹⁸, sendet die Lampe pro Sekunde aus? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)"),
+        steps: {
+          tr: ["Işık gücü: P = {Pe} · {eta} / 100 = {Pl:2} W.", "Bir fotonun enerjisi E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "N = P / E = {Pl:2} / ({=E*1.6:2}·10⁻¹⁹) = {N:3}·10¹⁸ foton/s. (Sık hata: elektriksel gücün tümünü ışık gücü sanmak.)"],
+          en: ["Light power: P = {Pe} · {eta} / 100 = {Pl:2} W.", "The energy of one photon is E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "N = P / E = {Pl:2} / ({=E*1.6:2}·10⁻¹⁹) = {N:3}·10¹⁸ photons/s. (Common mistake: taking all of the electrical power as light power.)"],
+          de: ["Lichtleistung: P = {Pe} · {eta} / 100 = {Pl:2} W.", "Die Energie eines Photons ist E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "N = P / E = {Pl:2} / ({=E*1.6:2}·10⁻¹⁹) = {N:3}·10¹⁸ Photonen/s. (Häufiger Fehler: die gesamte elektrische Leistung als Lichtleistung nehmen.)"],
+        } },
+    ],
   });
 
   add({
@@ -2840,6 +2901,82 @@ const dstTa = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${1
       "For the photons of three light sources: the wavelength of K is {lK} nm, the energy of one photon of L is {EL} eV, and the frequency of M is {fM}·10¹⁴ Hz. How are the photon energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> related? (h·c = 1240 eV·nm, c = 3·10⁸ m/s)",
       "Für die Photonen dreier Lichtquellen gilt: Die Wellenlänge von K beträgt {lK} nm, ein Photon von L hat die Energie {EL} eV, die Frequenz von M ist {fM}·10¹⁴ Hz. Wie verhalten sich die Photonenenergien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>? (h·c = 1240 eV·nm, c = 3·10⁸ m/s)",
     ),
+    // Kurgular: 1 ana (dalga boyu, enerji, frekans karışık → E); 2 üç lazerin dalga boyundan E; 3 eşit güçte saniyedeki foton sayısı;
+    // 4 farklı güç ve dalga boyunda foton sayısı; 5 farklı ortamlarda ölçülen dalga boyundan E (frekans ortamla değişmez).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: üç lazerin foton enerjileri
+        vars: { lK: { values: [400, 450, 500, 550, 600, 650, 700, 750] }, lL: { values: [400, 450, 500, 550, 600, 650, 700, 750] }, lM: { values: [400, 450, 500, 550, 600, 650, 700, 750] } },
+        where: ["lK != lL", "lL != lM", "lK != lM"],
+        items: { K: "1240 / lK", L: "1240 / lL", M: "1240 / lM" },
+        // yanılgı: dalga boyu uzun olan fotonun enerjisi büyüktür
+        lures: [{ K: "lK", L: "lL", M: "lM" }],
+        symbol: "E",
+        text: T(
+          "Bir laboratuvarda dalga boyları vakumda {lK} nm, {lL} nm ve {lM} nm olan K, L ve M lazerleri kullanılıyor. Bu lazerlerin bir fotonunun enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir? (h·c = 1240 eV·nm)",
+          "A laboratory uses lasers K, L and M whose wavelengths in vacuum are {lK} nm, {lL} nm and {lM} nm. How are the energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of one photon of these lasers related? (h·c = 1240 eV·nm)",
+          "In einem Labor werden die Laser K, L und M mit den Vakuumwellenlängen {lK} nm, {lL} nm und {lM} nm verwendet. Wie verhalten sich die Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> eines Photons dieser Laser zueinander? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Foton enerjisi E = h·c / λ olduğundan E ∝ 1 / λ.", "Enerjiler (eV): K: {=1240/lK:2}, L: {=1240/lL:2}, M: {=1240/lM:2}.", "Dalga boyu küçük olanın fotonu daha enerjiklidir. (Sık hata: sıralamayı dalga boyuyla aynı yönde yapmak.)"],
+          en: ["Photon energy E = h·c / λ, so E ∝ 1 / λ.", "Energies (eV): K: {=1240/lK:2}, L: {=1240/lL:2}, M: {=1240/lM:2}.", "The photon with the shorter wavelength is more energetic. (Common mistake: ordering in the same direction as the wavelengths.)"],
+          de: ["Photonenenergie E = h·c / λ, also E ∝ 1 / λ.", "Energien (eV): K: {=1240/lK:2}, L: {=1240/lL:2}, M: {=1240/lM:2}.", "Das Photon mit der kürzeren Wellenlänge ist energiereicher. (Häufiger Fehler: in derselben Richtung wie die Wellenlängen ordnen.)"],
+        } },
+      { // 3: eşit güçte saniyedeki foton sayısı
+        vars: { lK: { values: [400, 450, 500, 550, 600, 650, 700, 750] }, lL: { values: [400, 450, 500, 550, 600, 650, 700, 750] }, lM: { values: [400, 450, 500, 550, 600, 650, 700, 750] } },
+        where: ["lK != lL", "lL != lM", "lK != lM"],
+        items: { K: "lK", L: "lL", M: "lM" },
+        // yanılgı: foton enerjisi büyük olan (dalga boyu kısa) kaynak daha çok foton yayar
+        lures: [{ K: "1 / lK", L: "1 / lL", M: "1 / lM" }],
+        symbol: "N",
+        text: T(
+          "Güçleri eşit olan üç ışık kaynağından K'nin dalga boyu {lK} nm, L'nin {lL} nm, M'nin {lM} nm'dir. Kaynakların bir saniyede yaydığı foton sayıları N<sub>K</sub>, N<sub>L</sub> ve N<sub>M</sub> arasındaki ilişki nedir?",
+          "Three light sources of equal power have wavelengths of {lK} nm (K), {lL} nm (L) and {lM} nm (M). How are the numbers of photons N<sub>K</sub>, N<sub>L</sub> and N<sub>M</sub> they emit per second related?",
+          "Drei Lichtquellen gleicher Leistung haben die Wellenlängen {lK} nm (K), {lL} nm (L) und {lM} nm (M). Wie verhalten sich die Photonenzahlen N<sub>K</sub>, N<sub>L</sub> und N<sub>M</sub>, die sie pro Sekunde aussenden?"),
+        steps: {
+          tr: ["Güç P = N·E ve E = h·c / λ olduğundan N = P·λ / (h·c).", "P eşit olduğundan N ∝ λ: dalga boyu büyük olan kaynak saniyede daha çok foton yayar.", "N<sub>K</sub> : N<sub>L</sub> : N<sub>M</sub> = {lK} : {lL} : {lM}. (Sık hata: enerjisi büyük fotonu çok sayıda sanmak.)"],
+          en: ["Power P = N·E and E = h·c / λ, so N = P·λ / (h·c).", "With equal P, N ∝ λ: the source with the longer wavelength emits more photons per second.", "N<sub>K</sub> : N<sub>L</sub> : N<sub>M</sub> = {lK} : {lL} : {lM}. (Common mistake: thinking the more energetic photons are more numerous.)"],
+          de: ["Leistung P = N·E und E = h·c / λ, also N = P·λ / (h·c).", "Bei gleichem P gilt N ∝ λ: Die Quelle mit der größeren Wellenlänge sendet pro Sekunde mehr Photonen aus.", "N<sub>K</sub> : N<sub>L</sub> : N<sub>M</sub> = {lK} : {lL} : {lM}. (Häufiger Fehler: die energiereicheren Photonen für zahlreicher halten.)"],
+        } },
+      { // 4: farklı güç ve dalga boyu
+        vars: {
+          PK: { values: [1, 2, 3, 5, 10] }, PL: { values: [1, 2, 3, 5, 10] }, PM: { values: [1, 2, 3, 5, 10] },
+          lK: { values: [400, 500, 600, 700] }, lL: { values: [400, 500, 600, 700] }, lM: { values: [400, 500, 600, 700] },
+        },
+        where: ["PK * lK != PL * lL", "PL * lL != PM * lM", "PK * lK != PM * lM"],
+        items: { K: "PK * lK", L: "PL * lL", M: "PM * lM" },
+        // yanılgılar: yalnız güce bakmak; foton enerjisi büyük olan çok foton yayar sanmak
+        lures: [{ K: "PK", L: "PL", M: "PM" }, { K: "PK / lK", L: "PL / lL", M: "PM / lM" }],
+        symbol: "N",
+        text: T(
+          "Üç lazer işaretleyiciden K, L ve M'nin güçleri sırasıyla {PK} mW, {PL} mW, {PM} mW; ışıklarının dalga boyları {lK} nm, {lL} nm, {lM} nm'dir. Lazerlerin bir saniyede yaydığı foton sayıları N<sub>K</sub>, N<sub>L</sub> ve N<sub>M</sub> arasındaki ilişki nedir?",
+          "Three laser pointers K, L and M have powers of {PK} mW, {PL} mW, {PM} mW and wavelengths of {lK} nm, {lL} nm, {lM} nm. How are the numbers of photons N<sub>K</sub>, N<sub>L</sub> and N<sub>M</sub> they emit per second related?",
+          "Drei Laserpointer K, L und M haben die Leistungen {PK} mW, {PL} mW, {PM} mW und die Wellenlängen {lK} nm, {lL} nm, {lM} nm. Wie verhalten sich die Photonenzahlen N<sub>K</sub>, N<sub>L</sub> und N<sub>M</sub>, die sie pro Sekunde aussenden?"),
+        steps: {
+          tr: ["N = P / E = P·λ / (h·c) olduğundan N ∝ P·λ.", "P·λ çarpımları (mW·nm): K: {=PK*lK:0}, L: {=PL*lL:0}, M: {=PM*lM:0}.", "Çarpımı büyük olan saniyede daha çok foton yayar. (Sık hata: yalnız güce ya da yalnız dalga boyuna bakmak.)"],
+          en: ["N = P / E = P·λ / (h·c), so N ∝ P·λ.", "The products P·λ (mW·nm): K: {=PK*lK:0}, L: {=PL*lL:0}, M: {=PM*lM:0}.", "The larger the product, the more photons per second. (Common mistake: looking only at the power or only at the wavelength.)"],
+          de: ["N = P / E = P·λ / (h·c), also N ∝ P·λ.", "Die Produkte P·λ (mW·nm): K: {=PK*lK:0}, L: {=PL*lL:0}, M: {=PM*lM:0}.", "Je größer das Produkt, desto mehr Photonen pro Sekunde. (Häufiger Fehler: nur auf die Leistung oder nur auf die Wellenlänge achten.)"],
+        } },
+      { // 5: farklı ortamlarda ölçülen dalga boyu
+        vars: {
+          lK: { values: [400, 450, 500, 600] }, lL: { values: [300, 350, 400, 450] }, lM: { values: [300, 350, 400, 450] },
+          nL: { values: [1.33, 1.5] }, nM: { values: [1.33, 1.5, 2] },
+          eK: "1240 / lK", eL: "1240 / (nL * lL)", eM: "1240 / (nM * lM)",
+        },
+        where: ["abs(eK - eL) > 0.02", "abs(eL - eM) > 0.02", "abs(eK - eM) > 0.02"],
+        items: { K: "eK", L: "eL", M: "eM" },
+        // yanılgı: ortamdaki dalga boyunu vakum dalga boyu sanmak (E ∝ 1/λ)
+        lures: [{ K: "1 / lK", L: "1 / lL", M: "1 / lM" }],
+        symbol: "E",
+        text: T(
+          "K ışığının dalga boyu vakumda {lK} nm'dir. L ışığının dalga boyu kırılma indisi {nL} olan suda {lL} nm, M ışığının dalga boyu kırılma indisi {nM} olan bir cam levhada {lM} nm ölçülüyor. Üç ışığın birer fotonunun enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir? (h·c = 1240 eV·nm; ışığın frekansı ortam değişince değişmez.)",
+          "The wavelength of light K in vacuum is {lK} nm. The wavelength of light L is measured as {lL} nm in water of refractive index {nL}, and that of light M as {lM} nm in a glass plate of refractive index {nM}. How are the energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of one photon of the three lights related? (h·c = 1240 eV·nm; the frequency of light does not change with the medium.)",
+          "Die Wellenlänge von Licht K im Vakuum beträgt {lK} nm. Die Wellenlänge von Licht L wird in Wasser mit der Brechzahl {nL} zu {lL} nm gemessen, die von Licht M in einer Glasplatte mit der Brechzahl {nM} zu {lM} nm. Wie verhalten sich die Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> je eines Photons der drei Lichter? (h·c = 1240 eV·nm; die Frequenz des Lichts ändert sich beim Medienwechsel nicht.)"),
+        steps: {
+          tr: ["Foton enerjisi E = h·f ve frekans ortamla değişmez; ortamdaki dalga boyu λ' = λ<sub>vakum</sub> / n olduğundan λ<sub>vakum</sub> = n·λ'.", "Vakum dalga boyları: K: {lK} nm, L: {nL}·{lL} = {=nL*lL:0} nm, M: {nM}·{lM} = {=nM*lM:0} nm.", "E = 1240 / λ<sub>vakum</sub>: K: {eK:2}, L: {eL:2}, M: {eM:2} eV. (Sık hata: ortamdaki dalga boyunu doğrudan kullanmak.)"],
+          en: ["Photon energy E = h·f and the frequency does not change with the medium; since λ' = λ<sub>vacuum</sub> / n, λ<sub>vacuum</sub> = n·λ'.", "Vacuum wavelengths: K: {lK} nm, L: {nL}·{lL} = {=nL*lL:0} nm, M: {nM}·{lM} = {=nM*lM:0} nm.", "E = 1240 / λ<sub>vacuum</sub>: K: {eK:2}, L: {eL:2}, M: {eM:2} eV. (Common mistake: using the wavelength in the medium directly.)"],
+          de: ["Photonenenergie E = h·f, und die Frequenz ändert sich mit dem Medium nicht; wegen λ' = λ<sub>Vakuum</sub> / n ist λ<sub>Vakuum</sub> = n·λ'.", "Vakuumwellenlängen: K: {lK} nm, L: {nL}·{lL} = {=nL*lL:0} nm, M: {nM}·{lM} = {=nM*lM:0} nm.", "E = 1240 / λ<sub>Vakuum</sub>: K: {eK:2}, L: {eL:2}, M: {eM:2} eV. (Häufiger Fehler: die Wellenlänge im Medium direkt verwenden.)"],
+        } },
+    ],
   });
 
   // ---------- tork ----------
