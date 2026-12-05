@@ -294,6 +294,26 @@
       );
       return s;
     },
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(290, 235);
+        const px = 4.5, yI = 165, top = 40;
+        const yL = yI - v.hS * px, yT = yI - v.hY * px;
+        s.add(
+          f.path(`M83,${yL} L83,170 A50,50 0 0 0 183,170 L183,${yI}`, "liq-stroke"),
+          f.path(`M183,${yI} L183,${yT}`, "liq2-stroke"),
+          f.path(`M70,${top} L70,170 A63,63 0 0 0 196,170 L196,${top}`),
+          f.path(`M96,${top} L96,170 A37,37 0 0 0 170,170 L170,${top}`),
+          f.dashed(40, yI, 240, yI),
+          f.dimV(214, yT, yI, f.$("hY") + " cm"),
+          f.dimV(52, yL, yI, f.$("hS") + " cm", true),
+          f.text(183, (yT + yI) / 2, "Y"),
+          f.text(133, 220, f.t({ tr: "su", en: "water", de: "Wasser" }), { size: 12 }),
+        );
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: U borusu su + Y
       { // 2: cıvalı U borusu; sol koldaki cıvanın üstüne dökülen su sütunu
@@ -440,6 +460,23 @@
         f.ground(10, 310, y),
       );
       return s;
+    },
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(320, 150);
+        const k = 6, x = 50, y = 118, w = v.a * k, h = v.c * k, dz = v.b * k * 0.45;
+        s.add(
+          f.poly([[x, y - h], [x + dz, y - h - dz * 0.6], [x + w + dz, y - h - dz * 0.6], [x + w, y - h]], "obj"),
+          f.poly([[x + w, y - h], [x + w + dz, y - h - dz * 0.6], [x + w + dz, y - dz * 0.6], [x + w, y]], "obj"),
+          f.rect(x, y - h, w, h, "obj"),
+          f.text(x + w / 2, y + 14, f.$("a") + " cm", { cls: "mut" }),
+          f.text(x - 8, y - h / 2, f.$("c") + " cm", { cls: "mut", a: "end" }),
+          f.text(x + w + dz + 6, y - dz * 0.6 - h / 2, f.$("b") + " cm", { cls: "mut", a: "start" }),
+          f.ground(10, 310, y),
+        );
+        return s;
+      },
     },
     scenarios: [
       {}, // 1: tuğla

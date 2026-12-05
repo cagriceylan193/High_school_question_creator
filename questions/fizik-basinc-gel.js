@@ -76,6 +76,10 @@
       "Ein Aquarium wird auf ein Gestell mit vier Beinen gestellt. Die Innenmaße der Bodenfläche des Aquariums betragen {L} cm × {W} cm, und das Wasser steht {hs} cm hoch. Das leere Aquarium (Glas, Filter und Deckel) hat die Masse {mg} kg, das Gestell die Masse {mt} kg. Jedes Bein berührt den Boden auf einer Fläche von {a} cm², und die Last verteilt sich gleichmäßig auf die vier Beine. Welchen Druck in kPa übt ein Bein des Gestells auf den Boden aus? (ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)",
     ),
     figure: (v, f) => sehpaSekli(f, { hs: v.hs, L: v.L, W: v.W, mg: v.mg, mt: v.mt, legs: 4, sivi: f.t({ tr: "su", en: "water", de: "Wasser" }), aEt: f.t({ tr: "her ayak: ", en: "each leg: ", de: "jedes Bein: " }) + v.a + " cm²" }),
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: undefined,
+    },
     scenarios: [
       {}, // 1: akvaryum
       { // 2: zeytinyağı atölyesi; suyun yerine özkütlesi farklı sıvı
@@ -199,6 +203,36 @@
         f.text(bx + bw + 6, base - (3 * v.k + 1.5) * u, f.t({ tr: v.k + ". kat", en: "floor " + v.k, de: v.k + ". OG" }), { a: "start", size: 11 }),
       );
       return s;
+    },
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(340, 236);
+        const base = 214, u = 5;
+        const yb = base - v.Hb * u, ys = yb - v.hw * u, yTop = yb - (v.hw + 1.5) * u;
+        const nf = v.k + 2, bx = 196, bw = 96;
+        s.add(
+          // kule ve depo
+          f.line(40, yb, 34, base), f.line(80, yb, 86, base), f.line(37, (yb + base) / 2, 83, (yb + base) / 2, "thin"),
+          f.rect(26, ys, 68, yb - ys, "liq"), f.polyline([[26, yTop], [26, yb], [94, yb], [94, yTop]]),
+          f.line(26, ys, 94, ys, "liq-edge"),
+          f.dimV(106, yb, base, f.$("Hb") + " m"),
+          f.dimV(106, ys, yb, f.$("hw") + " m"),
+          // boru: depodan yere, yerden binaya, binada musluğa
+          f.polyline([[60, yb], [60, base - 4], [bx + 14, base - 4], [bx + 14, base - v.y * u], [bx + 30, base - v.y * u]], "acc"),
+          f.dot(bx + 30, base - v.y * u, 3.5),
+          f.text(bx + 36, base - v.y * u - 2, f.t({ tr: "musluk", en: "tap", de: "Hahn" }), { a: "start", size: 10 }),
+          f.ground(8, 332, base),
+        );
+        // apartman katları
+        s.add(f.polyline([[bx, base], [bx, base - nf * 3 * u], [bx + bw, base - nf * 3 * u], [bx + bw, base]]));
+        for (let i = 1; i < nf; i++) s.add(f.line(bx, base - i * 3 * u, bx + bw, base - i * 3 * u, "thin"));
+        s.add(
+          f.dimV(bx + bw + 10, base - 3 * u, base, "3 m"),
+          f.text(bx + bw + 6, base - (3 * v.k + 1.5) * u, f.t({ tr: v.k + ". kat", en: "floor " + v.k, de: v.k + ". OG" }), { a: "start", size: 11 }),
+        );
+        return s;
+      },
     },
     scenarios: [
       {}, // 1: site apartmanı
@@ -544,6 +578,10 @@
       const s = f.svg(340, 220), px = 1.1, yb = 170;
       s.add(f.ground(20, 320, yb + 30), torBoru(f, 170, yb, v.h0 * px, "liq3"), f.dimV(200, yb - v.h0 * px, yb, f.n(v.h0) + " cm", false), f.text(170, yb - 130, f.t({ tr: "boşluk (vakum)", en: "vacuum", de: "Vakuum" }), { size: 11, cls: "mut", halo: true }), f.text(170, yb + 44, f.t({ tr: "cıva", en: "mercury", de: "Quecksilber" }), { size: 11, halo: true }));
       return s;
+    },
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: undefined,
     },
     scenarios: [
 

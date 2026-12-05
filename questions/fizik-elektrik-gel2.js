@@ -324,6 +324,14 @@
       "Mit {n} gleichen Zellen zu je 1,5 V (vernachlässigbarer Innenwiderstand) und zwei gleichen Lampen mit {R} Ω werden zwei Anordnungen gebaut. In Anordnung K sind alle Zellen in Reihe, in Anordnung L alle parallel geschaltet; jede Anordnung betreibt eine Lampe. Die Widerstände der Lampen sind konstant. Damit gilt:",
     ),
     // Kurgular: üreteç bağlama ve iç dirence ilişkin yargılar; farklı düzenek.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      text: T(
+        "Her birinin gerilimi 1,5 V olan, iç dirençleri önemsiz {n} özdeş pil ve direnci {R} Ω olan iki özdeş lamba ile iki düzenek kuruluyor. K düzeneğinde pillerin hepsi birbirine seri, L düzeneğinde ise hepsi birbirine paralel bağlanıp birer lambaya bağlanıyor. Lambaların dirençleri sabit olduğuna göre,",
+        "Two arrangements are built with {n} identical cells of 1.5 V each (negligible internal resistance) and two identical lamps of {R} Ω. In arrangement K all cells are connected in series, in arrangement L all are connected in parallel; each arrangement lights one lamp. The resistances of the lamps are constant. Therefore,",
+        "Mit {n} gleichen Zellen zu je 1,5 V (vernachlässigbarer Innenwiderstand) und zwei gleichen Lampen mit {R} Ω werden zwei Anordnungen gebaut. In Anordnung K sind alle Zellen in Reihe, in Anordnung L alle parallel geschaltet; jede Anordnung betreibt eine Lampe. Die Widerstände der Lampen sind konstant. Damit gilt:",
+      ),
+    },
     scenarios: [
       {}, // 1: seri ve paralel pil düzenekleri (ana şablon)
       { // 2: iç dirençli üreteç

@@ -1138,6 +1138,11 @@ QB.add({
     de: "Durch einen Leiter mit dem Widerstand {R} Ω fließt ein Strom von {I} A. Wie groß ist die Spannung zwischen seinen Enden in Volt?",
   },
   // Kurgular: Ohm yasası (V = I · R), farklı bağlam ve bilinmeyen.
+  // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+  v1: {
+    distractors: ["R / I", "I + R", "2 * I * R", "I * R / 2"],
+    where: undefined,
+  },
   scenarios: [
     {}, // 1: iletken (ana şablon)
     { // 2: el feneri, seri piller, bilinmeyen akım
@@ -1266,6 +1271,10 @@ QB.add({
     de: "Zwei Widerstände von {R1} Ω und {R2} Ω sind in Reihe an eine Spannungsquelle mit {V} V angeschlossen. Wie groß ist die Stromstärke im Stromkreis in Ampere?",
   },
   // Kurgular: seri devre (aynı akım, gerilimler toplanır), farklı bağlam ve bilinmeyen.
+  // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+  v1: {
+    distractors: ["V / R1", "V / R2", "2 * I", "I + 1"],
+  },
   scenarios: [
     {}, // 1: iki direnç, akım (ana şablon)
     { // 2: süs ışığı zinciri, özdeş lambalar seri

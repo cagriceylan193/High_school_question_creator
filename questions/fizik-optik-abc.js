@@ -69,6 +69,29 @@
     // Kurgular (nesne/düzenek değişir; fizik: düz aynada görüş alanı, göz görüntüsünden bakar): otomobil dikiz aynası ve
     // arkadaki kamyon, dans stüdyosunda aynaya yaklaşan dansçı, fon perdesini aynadan çeken kamera, market güvenlik aynası
     // ve alışveriş arabası. Her kurgunun şekli kendi nesnesini çizer.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(370, 225);
+        const xm = 70, k = 270 / v.b, ym = 92;
+        const xe = xm + v.a * k, xw = xm + v.b * k;
+        const hm = Math.max(14, (v.L / 100) * k / 2);
+        s.add(f.line(xm, ym - hm, xm, ym + hm, "mirror"));
+        for (let y = ym - hm + 4; y <= ym + hm; y += 8) s.add(f.line(xm - 1, y, xm - 7, y - 5, "thin"));
+        s.add(
+          f.line(xw, 14, xw, 160, "screen"),
+          f.dashed(xe, ym, xm, ym - hm), f.dashed(xe, ym, xm, ym + hm),
+          f.circle(xe, ym, 7, "obj"), f.dot(xe - 3, ym, 2),
+          f.text(xe, ym - 18, f.t({ tr: "göz", en: "eye", de: "Auge" }), { cls: "mut" }),
+          f.text(xw - 6, 22, f.t({ tr: "karşı duvar", en: "opposite wall", de: "Gegenwand" }), { cls: "mut", a: "end" }),
+          f.text(xm, ym + hm + 12, f.t({ tr: "ayna", en: "mirror", de: "Spiegel" }), { cls: "mut" }),
+          f.dimV(xm - 14, ym - hm, ym + hm, f.$("L") + " cm", true),
+          f.dimH(xm, xe, 180, f.$("a") + " m", false),
+          f.dimH(xm, xw, 200, f.$("b") + " m", true),
+        );
+        return s;
+      },
+    },
     scenarios: (() => {
       return [
         {}, // 1: odadaki kişi; karşı duvarın görülen genişliği (ana şablon)
@@ -244,6 +267,25 @@
     },
     // Kurgular: kırılmada görünür uzaklık; akvaryumdaki balığın gördüğü lamba, yazının üstündeki cam bloklar,
     // yağ–su katmanlı kaplar, sanayi tanklarında gerçek derinlik.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(380, 205);
+        const top = 26, H = 140, w = 62, sc = 1.6;
+        [["K", 14, v.hK, v.nK, "liq"], ["L", 132, v.hL, v.nL, "liq2"], ["M", 250, v.hM, v.nM, "liq3"]].forEach(([lb, x, h, n, cls]) => {
+          const lh = h * sc, yb = top + H;
+          s.add(
+            f.vessel(x, top, w, H, lh, cls),
+            f.circle(x + w / 2, yb - 5, 4, "obj"),
+            f.text(x + w / 2, yb - lh + 12, "n = " + f.n(n), { size: 11 }),
+            f.dimV(x + w + 6, yb - lh, yb, f.n(h) + " cm"),
+            f.text(x + w / 2, yb + 14, lb, { cls: "b" }),
+            f.arrow(x + w / 2, 6, x + w / 2, top - 2, "thin", 6),
+          );
+        });
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: sıvıların dibindeki boncukların görünür derinliği (ana şablon)
       { // 2: akvaryumdaki balık, yüzeyin üstündeki lambayı görüyor (görünür yükseklik h' = h · n)
@@ -430,6 +472,10 @@
       "Die durchsichtigen Medien X und Y haben die Brechungsindizes n<sub>X</sub> = {nX} und n<sub>Y</sub> = {nY}. Einfarbiges Licht, das sich in X ausbreitet, trifft auf die Grenzfläche X–Y. (sin 30° = 0,5; sin 37° = 0,6; sin 45° ≈ 0,71; sin 53° = 0,8; sin 60° ≈ 0,87)",
     ),
     // Kurgular: sınır açısı ve tam yansıma; fiber kablo, süs havuzundaki lamba, kuyumcunun taşları, dik açılı prizma.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: undefined,
+    },
     scenarios: [
       {}, // 1: X–Y ara yüzeyi (ana şablon)
       { // 2: fiber optik kablo; çekirdek ve kılıf
@@ -599,6 +645,10 @@
     ),
     figure: (v, f) => f.mercekSekli({ f: v.f, u: v.dO, noF: true, nesne: f.t({ tr: "mum", en: "candle", de: "Kerze" }), perde: true, du: "d", dv: "d′", dL: "L = " + v.L + " cm" }),
     // Kurgular: ince kenarlı mercek; iki eşlenik konum (Bessel), slayt projektörü, fotoğraf makinesinde netleme, büyüteç.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: undefined,
+    },
     scenarios: [
       {}, // 1: mum–perde uzaklığı ve büyütme (ana şablon)
       { // 2: iki eşlenik konum yöntemi (mercek iki yerde net görüntü verir)
