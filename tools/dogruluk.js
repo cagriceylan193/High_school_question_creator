@@ -1790,9 +1790,15 @@ const SOLVERS = {
   },
   "yazili-kaldirma-duba": {
     parts: {
-      0: (s) => (s.M * 1000) / (1000 * s.a * s.b),
-      1: (s) => ((s.M + s.mc) * 1000 * G) / 1000,
-      2: (s) => (1000 * s.a * s.b * (s.H - 0.5) - s.M * 1000) / 1000,
+      0: (s) => { const k = s.kurgu || 1;
+        if (k === 2) return (s.M * 1000) / (1000 * 3 * s.r * s.r);                                   // silindir: A = π r², π = 3
+        if (k === 3) return (s.N * s.Md * 1000) / (1000 * s.N * s.a * s.b);                          // N duba: kütle ve alan N katı
+        if (k === 4) return (s.H * s.dw) / 1000;                                                      // masif tahta: h = H d / d_su
+        if (k === 5) return ((s.M + s.mc) * 1000) / (1000 * s.a * s.b);                               // yüklü duba derinliği
+        return (s.M * 1000) / (1000 * s.a * s.b); },
+      1: (s) => { const k = s.kurgu || 1, Mt = k === 3 ? s.N * s.Md : k === 4 ? s.a * s.b * s.H * s.dw / 1000 : s.M; return ((Mt + s.mc) * 1000 * G) / 1000; },
+      2: (s) => { const k = s.kurgu || 1, A = k === 2 ? 3 * s.r * s.r : k === 3 ? s.N * s.a * s.b : s.a * s.b, Mt = k === 3 ? s.N * s.Md : k === 4 ? s.a * s.b * s.H * s.dw / 1000 : s.M, bord = k === 4 ? 0.2 : 0.5;
+        return (1000 * A * (s.H - bord) - Mt * 1000) / 1000; },
     },
   },
   // --- madde ve özellikleri, çeşitlendirme (fizik-madde-gel.js): Cramer, regresyon eğimi, kurallardan doğruluk ---

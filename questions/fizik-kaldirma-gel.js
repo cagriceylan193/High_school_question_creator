@@ -651,30 +651,71 @@
       },
     ],
     scenarios: [
-      {}, // 1: nehir dubası
-      { // 2: liman
+      {}, // 1: dikdörtgen kesitli nehir dubası
+      { // 2: silindir biçimli yüzer depo (taban dairesel, π = 3)
+        vars: { r: { values: [2, 3, 4] }, H: { values: [2, 2.5, 3] }, M: { values: [24, 30, 36, 40, 48, 60] }, mc: { values: [20, 30, 40, 50, 60, 80, 100] }, Ab: "3 * r * r", h0: "M / Ab", F: "(M + mc) * 1000 * 10 / 1000", h1: "(M + mc) / Ab", mx: "Ab * (H - 0.5) - M" },
+        where: [isInt("h0 * 100"), isInt("mx"), "h1 <= H - 0.5", "mx > mc"],
         text: T(
-          "Bir limanda konteyner taşımak için kullanılan dikdörtgenler prizması biçimindeki çelik bir dubanın taban boyutları {a} m × {b} m, yüksekliği {H} m'dir. Boş dubanın kütlesi {M} tondur. Duba suda dik ve yatay olarak yüzmektedir. (d<sub>nehir</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A rectangular steel pontoon used to carry containers in a harbour has a base of {a} m × {b} m and a height of {H} m. The empty pontoon has a mass of {M} tonnes. The pontoon floats upright and level in the water. (ρ<sub>river</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore atmospheric pressure.) Answer the following questions.",
-          "Ein quaderförmiger Stahlponton zum Containertransport in einem Hafen hat eine Grundfläche von {a} m × {b} m und eine Höhe von {H} m. Der leere Ponton hat eine Masse von {M} Tonnen. Der Ponton schwimmt aufrecht und waagerecht im Wasser. (ρ<sub>Fluss</sub> = 1000 kg/m³, g = 10 m/s², 1 Tonne = 1000 kg; Luftdruck unberücksichtigt.) Beantworte die folgenden Fragen."),
+          "Bir nehirde yük taşımak için kullanılan, ekseni düşey duran silindir biçimli çelik yüzer deponun taban yarıçapı {r} m, yüksekliği {H} m'dir. Boş deponun kütlesi {M} tondur ve depo suda dik yüzmektedir. (π = 3, d<sub>nehir</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A cylindrical steel floating tank with a vertical axis, used for carrying cargo on a river, has a base radius of {r} m and a height of {H} m. The empty tank has a mass of {M} tonnes and floats upright. (π = 3, ρ<sub>river</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore atmospheric pressure.) Answer the following questions.",
+          "Ein zylinderförmiger schwimmender Stahltank mit senkrechter Achse für den Gütertransport auf einem Fluss hat den Grundradius {r} m und die Höhe {H} m. Der leere Tank hat die Masse {M} t und schwimmt aufrecht. (π = 3, ρ<sub>Fluss</sub> = 1000 kg/m³, g = 10 m/s², 1 t = 1000 kg; den Luftdruck nicht berücksichtigen.) Beantworte die folgenden Fragen.",
+        ),
+        parts: [
+          { text: T("Boş depo suya kaç m batar?", "How deep, in m, does the empty tank sink into the water?", "Wie tief (in m) taucht der leere Tank ins Wasser ein?"),
+            solution: T("Taban alanı A = π r² = 3 · {r}² = {Ab} m². Yüzen cisimde F<sub>k</sub> = G: {Ab} · h · 1000 · 10 = {M} · 1000 · 10 → h = {M} / {Ab} = {h0:2} m.", "Base area A = π r² = 3 · {r}² = {Ab} m². For a floating body F<sub>b</sub> = G: {Ab} · h · 1000 · 10 = {M} · 1000 · 10 → h = {M} / {Ab} = {h0:2} m.", "Grundfläche A = π r² = 3 · {r}² = {Ab} m². Beim Schwimmen gilt F<sub>A</sub> = G: {Ab} · h · 1000 · 10 = {M} · 1000 · 10 → h = {M} / {Ab} = {h0:2} m.") },
+          { text: T("Depoya {mc} ton yük konuyor. Bu durumda suyun deponun alt (taban) yüzeyine uyguladığı basınç kuvveti kaç kN'dur?", "{mc} tonnes of cargo are loaded into the tank. What force, in kN, does the water pressure then exert on the bottom face of the tank?", "Der Tank wird mit {mc} t Ladung beladen. Welche Kraft in kN übt der Wasserdruck dann auf die Bodenfläche des Tanks aus?") },
+          { text: T("Güvenlik için deponun su üstünde kalan yüksekliği en az 0,5 m olmalıdır. Depo en çok kaç ton yük taşıyabilir?", "For safety, at least 0.5 m of the tank's height must stay above the water. What is the largest load, in tonnes, the tank can carry?", "Aus Sicherheitsgründen müssen mindestens 0,5 m der Tankhöhe über dem Wasser bleiben. Wie viele Tonnen Ladung kann der Tank höchstens tragen?") },
+          {}, {},
+        ],
       },
-      { // 3: baraj gölü inşaat
+      { // 3: N özdeş dubadan yüzer platform
+        vars: { N: { values: [2, 3, 4] }, a: { values: [10, 12, 15] }, b: { values: [4, 5] }, H: { values: [2, 2.5, 3] }, Md: { values: [10, 12, 15, 18, 20] }, M: "N * Md", mc: { values: [20, 30, 40, 50, 60, 80, 100] }, Ab: "N * a * b", h0: "M / Ab", F: "(M + mc) * 1000 * 10 / 1000", h1: "(M + mc) / Ab", mx: "Ab * (H - 0.5) - M" },
+        where: [isInt("h0 * 100"), isInt("mx"), "h1 <= H - 0.5", "mx > mc"],
         text: T(
-          "Bir baraj gölünde inşaat malzemesi taşımak için kullanılan dikdörtgenler prizması biçimindeki çelik bir dubanın taban boyutları {a} m × {b} m, yüksekliği {H} m'dir. Boş dubanın kütlesi {M} tondur. Duba suda dik ve yatay olarak yüzmektedir. (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A rectangular steel pontoon used to carry building material on a reservoir has a base of {a} m × {b} m and a height of {H} m. The empty pontoon has a mass of {M} tonnes. The pontoon floats upright and level in the water. (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore atmospheric pressure.) Answer the following questions.",
-          "Ein quaderförmiger Stahlponton zum Transport von Baumaterial auf einem Stausee hat eine Grundfläche von {a} m × {b} m und eine Höhe von {H} m. Der leere Ponton hat eine Masse von {M} Tonnen. Der Ponton schwimmt aufrecht und waagerecht im Wasser. (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s², 1 Tonne = 1000 kg; Luftdruck unberücksichtigt.) Beantworte die folgenden Fragen."),
+          "Bir nehirde ağır yük taşımak için her biri {a} m × {b} m taban boyutlarında, {H} m yüksekliğinde ve {Md} ton kütleli {N} özdeş çelik duba yan yana bağlanarak yüzer bir platform yapılıyor. Platform suda dik ve yatay yüzmektedir. (d<sub>nehir</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; dubalar arasındaki boşlukları ve açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "To carry heavy cargo on a river, {N} identical steel pontoons, each with a {a} m × {b} m base, a height of {H} m and a mass of {Md} tonnes, are tied side by side into a floating platform. The platform floats upright and level. (ρ<sub>river</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore gaps between the pontoons and atmospheric pressure.) Answer the following questions.",
+          "Für schwere Lasten auf einem Fluss werden {N} gleiche Stahlpontons mit je {a} m × {b} m Grundfläche, {H} m Höhe und {Md} t Masse nebeneinander zu einer schwimmenden Plattform verbunden. Die Plattform schwimmt aufrecht und waagerecht. (ρ<sub>Fluss</sub> = 1000 kg/m³, g = 10 m/s², 1 t = 1000 kg; Lücken zwischen den Pontons und den Luftdruck nicht berücksichtigen.) Beantworte die folgenden Fragen.",
+        ),
+        parts: [
+          { text: T("Boş platform suya kaç m batar?", "How deep, in m, does the empty platform sink into the water?", "Wie tief (in m) taucht die leere Plattform ins Wasser ein?"),
+            solution: T("Toplam kütle {N} · {Md} = {M} ton; toplam taban alanı {N} · {a} · {b} = {Ab} m². F<sub>k</sub> = G: {Ab} · h · 1000 · 10 = {M} · 1000 · 10 → h = {M} / {Ab} = {h0:2} m.", "Total mass {N} · {Md} = {M} tonnes; total base area {N} · {a} · {b} = {Ab} m². F<sub>b</sub> = G: {Ab} · h · 1000 · 10 = {M} · 1000 · 10 → h = {M} / {Ab} = {h0:2} m.", "Gesamtmasse {N} · {Md} = {M} t; gesamte Grundfläche {N} · {a} · {b} = {Ab} m². F<sub>A</sub> = G: {Ab} · h · 1000 · 10 = {M} · 1000 · 10 → h = {M} / {Ab} = {h0:2} m.") },
+          { text: T("Platforma {mc} ton yük konuyor. Bu durumda suyun dubaların alt yüzeylerine uyguladığı toplam basınç kuvveti kaç kN'dur?", "{mc} tonnes of cargo are loaded onto the platform. What total force, in kN, does the water pressure then exert on the bottom faces of the pontoons?", "Die Plattform wird mit {mc} t Ladung beladen. Welche Gesamtkraft in kN übt der Wasserdruck dann auf die Bodenflächen der Pontons aus?") },
+          { text: T("Güvenlik için dubaların su üstünde kalan yüksekliği en az 0,5 m olmalıdır. Platform en çok kaç ton yük taşıyabilir?", "For safety, at least 0.5 m of the pontoons' height must stay above the water. What is the largest load, in tonnes, the platform can carry?", "Aus Sicherheitsgründen müssen mindestens 0,5 m der Pontonhöhe über dem Wasser bleiben. Wie viele Tonnen Ladung kann die Plattform höchstens tragen?") },
+          {}, {},
+        ],
       },
-      { // 4: kanal / sanayi
+      { // 4: tam tahta platform: kütle özkütleden bulunur
+        vars: { a: { values: [10, 12, 15, 16, 20] }, b: { values: [4, 5, 6] }, H: { values: [1, 1.5, 2] }, dw: { values: [400, 500, 600, 800] }, M: "a * b * H * dw / 1000", mc: { values: [5, 10, 15, 20, 30, 40] }, Ab: "a * b", h0: "M / Ab", F: "(M + mc) * 1000 * 10 / 1000", h1: "(M + mc) / Ab", mx: "Ab * (H - 0.2) - M" },
+        where: [isInt("h0 * 100"), isInt("mx"), "h1 <= H - 0.2", "mx > mc"],
         text: T(
-          "Bir kanalda fabrika ürünlerini taşımak için kullanılan dikdörtgenler prizması biçimindeki çelik bir dubanın taban boyutları {a} m × {b} m, yüksekliği {H} m'dir. Boş dubanın kütlesi {M} tondur. Duba suda dik ve yatay olarak yüzmektedir. (d<sub>kanal suyu</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A rectangular steel pontoon used to carry factory goods on a canal has a base of {a} m × {b} m and a height of {H} m. The empty pontoon has a mass of {M} tonnes. The pontoon floats upright and level in the water. (ρ<sub>canal water</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore atmospheric pressure.) Answer the following questions.",
-          "Ein quaderförmiger Stahlponton zum Transport von Fabrikwaren auf einem Kanal hat eine Grundfläche von {a} m × {b} m und eine Höhe von {H} m. Der leere Ponton hat eine Masse von {M} Tonnen. Der Ponton schwimmt aufrecht und waagerecht im Wasser. (ρ<sub>Kanalwasser</sub> = 1000 kg/m³, g = 10 m/s², 1 Tonne = 1000 kg; Luftdruck unberücksichtigt.) Beantworte die folgenden Fragen."),
+          "Bir göl kıyısında yüzer iskele olarak, taban boyutları {a} m × {b} m, yüksekliği {H} m olan, özkütlesi {dw} kg/m³ olan türdeş masif bir ahşap platform kullanılıyor; platform suda dik ve yatay yüzmektedir. (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A solid, uniform wooden platform with a {a} m × {b} m base, a height of {H} m and a density of {dw} kg/m³ is used as a floating jetty on a lake; it floats upright and level. (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore atmospheric pressure.) Answer the following questions.",
+          "Als schwimmender Steg an einem See dient eine massive, homogene Holzplattform mit {a} m × {b} m Grundfläche, {H} m Höhe und der Dichte {dw} kg/m³; sie schwimmt aufrecht und waagerecht. (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s², 1 t = 1000 kg; den Luftdruck nicht berücksichtigen.) Beantworte die folgenden Fragen.",
+        ),
+        parts: [
+          { text: T("Boş platform suya kaç m batar?", "How deep, in m, does the empty platform sink into the water?", "Wie tief (in m) taucht die leere Plattform ins Wasser ein?"),
+            solution: T("Platformun kütlesi {a} · {b} · {H} · {dw} = {=M*1000:0} kg = {M} ton. F<sub>k</sub> = G: {Ab} · h · 1000 · 10 = {M} · 1000 · 10 → h = {M} / {Ab} = {h0:2} m (= {H} · {dw} / 1000).", "Mass of the platform {a} · {b} · {H} · {dw} = {=M*1000:0} kg = {M} tonnes. F<sub>b</sub> = G: {Ab} · h · 1000 · 10 = {M} · 1000 · 10 → h = {M} / {Ab} = {h0:2} m (= {H} · {dw} / 1000).", "Masse der Plattform {a} · {b} · {H} · {dw} = {=M*1000:0} kg = {M} t. F<sub>A</sub> = G: {Ab} · h · 1000 · 10 = {M} · 1000 · 10 → h = {M} / {Ab} = {h0:2} m (= {H} · {dw} / 1000).") },
+          { text: T("Platforma {mc} ton yük konuyor. Bu durumda suyun platformun alt yüzeyine uyguladığı basınç kuvveti kaç kN'dur?", "{mc} tonnes of cargo are placed on the platform. What force, in kN, does the water pressure then exert on the bottom face of the platform?", "Auf die Plattform werden {mc} t Last gelegt. Welche Kraft in kN übt der Wasserdruck dann auf die Bodenfläche der Plattform aus?") },
+          { text: T("Güvenlik için platformun su üstünde kalan yüksekliği en az 0,2 m olmalıdır. Platform en çok kaç ton yük taşıyabilir?", "For safety, at least 0.2 m of the platform's height must stay above the water. What is the largest load, in tonnes, the platform can carry?", "Aus Sicherheitsgründen müssen mindestens 0,2 m der Plattformhöhe über dem Wasser bleiben. Wie viele Tonnen Last kann die Plattform höchstens tragen?"),
+            solution: T("En büyük batan hacim: {Ab} · {=H-0.2} = {=Ab*(H-0.2)} m³ → {=Ab*(H-0.2)} tonluk kütleyi dengeler. Yük: {=Ab*(H-0.2)} − {M} = {mx} ton.", "Largest submerged volume: {Ab} · {=H-0.2} = {=Ab*(H-0.2)} m³ → balances {=Ab*(H-0.2)} t. Load: {=Ab*(H-0.2)} − {M} = {mx} t.", "Größtes eingetauchtes Volumen: {Ab} · {=H-0.2} = {=Ab*(H-0.2)} m³ → trägt {=Ab*(H-0.2)} t. Last: {=Ab*(H-0.2)} − {M} = {mx} t."),
+            partial: [{ points: 1, text: T("En büyük batma derinliğini {H} − 0,2 = {=H-0.2} m olarak alır.", "Takes the largest draught as {H} − 0.2 = {=H-0.2} m.", "Setzt die größte Eintauchtiefe zu {H} − 0,2 = {=H-0.2} m an.") }] },
+          {}, {},
+        ],
       },
-      { // 5: köprü yapımı
+      { // 5: ters yön: yüklü duba derinliği verilir, yük sorulur
+        vars: { a: { values: [10, 12, 15, 16, 20] }, b: { values: [4, 5, 6] }, H: { values: [2, 2.5, 3] }, M: { values: [24, 30, 36, 40, 48, 60] }, mc: { values: [20, 30, 40, 50, 60, 80, 100] }, Ab: "a * b", h0: "M / Ab", F: "(M + mc) * 1000 * 10 / 1000", h1: "(M + mc) / Ab", mx: "Ab * (H - 0.5) - M" },
+        where: [isInt("h0 * 100"), isInt("h1 * 100"), isInt("mx"), "h1 <= H - 0.5", "mx > mc"],
         text: T(
-          "Bir köprü inşaatında vinç taşımak için kullanılan dikdörtgenler prizması biçimindeki çelik bir dubanın taban boyutları {a} m × {b} m, yüksekliği {H} m'dir. Boş dubanın kütlesi {M} tondur. Duba suda dik ve yatay olarak yüzmektedir. (d<sub>nehir</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A rectangular steel pontoon used to carry a crane at a bridge construction site has a base of {a} m × {b} m and a height of {H} m. The empty pontoon has a mass of {M} tonnes. The pontoon floats upright and level in the water. (ρ<sub>river</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore atmospheric pressure.) Answer the following questions.",
-          "Ein quaderförmiger Stahlponton zum Transport eines Krans auf einer Brückenbaustelle hat eine Grundfläche von {a} m × {b} m und eine Höhe von {H} m. Der leere Ponton hat eine Masse von {M} Tonnen. Der Ponton schwimmt aufrecht und waagerecht im Wasser. (ρ<sub>Fluss</sub> = 1000 kg/m³, g = 10 m/s², 1 Tonne = 1000 kg; Luftdruck unberücksichtigt.) Beantworte die folgenden Fragen."),
+          "Nehir üzerinde sabit yük taşıyan bir çelik duba, {M} ton kütleli boş hâliyle {a} m uzunluğunda, {b} m genişliğinde ve {H} m yüksekliğindedir (dikdörtgen kesitli kapalı kutu). Üzerine yük bindirildiğinde de suda dik ve yatay konumda yüzer. (d<sub>nehir</sub> = 1000 kg/m³, g = 10 m/s², 1 ton = 1000 kg; açık hava basıncını hesaba katmayınız.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A rectangular steel pontoon carrying cargo on a river has a base of {a} m × {b} m and a height of {H} m. The empty pontoon has a mass of {M} tonnes and floats upright and level with its load. (ρ<sub>river</sub> = 1000 kg/m³, g = 10 m/s², 1 tonne = 1000 kg; ignore atmospheric pressure.) Answer the following questions.",
+          "Ein quaderförmiger Stahlponton, der auf einem Fluss Fracht trägt, hat eine Grundfläche von {a} m × {b} m und eine Höhe von {H} m. Der leere Ponton hat die Masse {M} t und schwimmt mit seiner Ladung aufrecht und waagerecht. (ρ<sub>Fluss</sub> = 1000 kg/m³, g = 10 m/s², 1 t = 1000 kg; den Luftdruck nicht berücksichtigen.) Beantworte die folgenden Fragen.",
+        ),
+        parts: [
+          { answer: "h1", text: T("Duba üzerindeki {mc} ton yükle birlikte suya kaç m batar?", "With {mc} tonnes of cargo on it, how deep, in m, does the pontoon sink into the water?", "Wie tief (in m) taucht der Ponton mit {mc} t Ladung ins Wasser ein?"),
+            solution: T("Yük ile birlikte toplam kütle {M} + {mc} = {=M+mc} ton. F<sub>k</sub> = G: {a} · {b} · h · 1000 · 10 = {=M+mc} · 1000 · 10 → h = {=M+mc} / {Ab} = {h1:2} m.", "Total mass with the cargo {M} + {mc} = {=M+mc} tonnes. F<sub>b</sub> = G: {a} · {b} · h · 1000 · 10 = {=M+mc} · 1000 · 10 → h = {=M+mc} / {Ab} = {h1:2} m.", "Gesamtmasse mit Ladung {M} + {mc} = {=M+mc} t. F<sub>A</sub> = G: {a} · {b} · h · 1000 · 10 = {=M+mc} · 1000 · 10 → h = {=M+mc} / {Ab} = {h1:2} m.") },
+          { text: T("Bu durumda suyun dubanın alt (taban) yüzeyine uyguladığı basınç kuvveti kaç kN'dur?", "What force, in kN, does the water pressure then exert on the bottom face of the pontoon?", "Welche Kraft in kN übt der Wasserdruck dann auf die Bodenfläche des Pontons aus?") },
+          {}, {}, {},
+        ],
       },
     ],
   });
