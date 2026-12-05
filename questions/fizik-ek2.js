@@ -1051,6 +1051,81 @@
       "An object of mass {m} kg on a spring with spring constant {k} N/m performs simple harmonic motion with amplitude {A} cm on a frictionless horizontal surface. What is its speed in m/s when it is {x} cm from the equilibrium position?",
       "Ein Körper der Masse {m} kg an einer Feder mit {k} N/m schwingt auf einer reibungsfreien waagerechten Ebene harmonisch mit der Amplitude {A} cm. Wie schnell ist er in m/s, wenn er {x} cm von der Gleichgewichtslage entfernt ist?",
     ),
+    scenarios: [
+      {},
+      { // 2: yatay yay, konumdaki ivme (model: a = ω²·x)
+        vars: {
+          s: { min: 1, max: 5 }, A: "pick(s, 5, 5, 10, 10, 13)", x: "pick(s, 3, 4, 6, 8, 5)", r: "pick(s, 4, 3, 8, 6, 12)",
+          w: { values: [5, 10, 20] }, m: { values: [0.5, 1, 2] }, k: "w * w * m", a: "w * w * x / 100",
+        },
+        answer: "a", unit: "m/s²",
+        distractors: ["w * w * A / 100", "w * x / 100", "w * w * (A - x) / 100", "w * w * r / 100"],
+        text: T(
+          "Sürtünmesiz yatay rayda yay sabiti {k} N/m olan bir yaya bağlı {m} kg kütleli oyuncak vagon, genliği {A} cm olan basit harmonik hareket yapıyor. Vagon denge konumundan {x} cm uzaktayken ivmesinin büyüklüğü kaç m/s² olur?",
+          "A toy wagon of mass {m} kg attached to a spring with spring constant {k} N/m on a frictionless horizontal track performs simple harmonic motion with amplitude {A} cm. What is the magnitude of its acceleration in m/s² when it is {x} cm from the equilibrium position?",
+          "Ein Spielzeugwagen der Masse {m} kg an einer Feder mit {k} N/m schwingt auf einer reibungsfreien waagerechten Schiene harmonisch mit der Amplitude {A} cm. Wie groß ist der Betrag seiner Beschleunigung in m/s², wenn er {x} cm von der Gleichgewichtslage entfernt ist?",
+        ),
+        steps: {
+          tr: ["İvme uzanımla doğru orantılıdır: a = ω²·x (büyüklükçe), ω = √(k / m) = √({k} / {m}) = {w} rad/s.", "Genlik bu sorunun cevabını etkilemez; yalnız uzanım gerekir: x = {x} cm = {=x/100:2} m.", "a = {w}² · {=x/100:2} = {a:2} m/s². (En büyük ivme uç noktada, ω²·A = {=w*w*A/100:2} m/s²'dir.)"],
+          en: ["The acceleration is proportional to the displacement: a = ω²·x (in magnitude), ω = √(k / m) = √({k} / {m}) = {w} rad/s.", "The amplitude does not affect this answer; only the displacement matters: x = {x} cm = {=x/100:2} m.", "a = {w}² · {=x/100:2} = {a:2} m/s². (The maximum acceleration, at the turning point, is ω²·A = {=w*w*A/100:2} m/s².)"],
+          de: ["Die Beschleunigung ist proportional zur Auslenkung: a = ω²·x (dem Betrag nach), ω = √(k / m) = √({k} / {m}) = {w} rad/s.", "Die Amplitude beeinflusst diese Antwort nicht; es kommt nur auf die Auslenkung an: x = {x} cm = {=x/100:2} m.", "a = {w}² · {=x/100:2} = {a:2} m/s². (Die größte Beschleunigung im Umkehrpunkt ist ω²·A = {=w*w*A/100:2} m/s².)"],
+        },
+      },
+      { // 3: hava masasında kinetik enerji (model: E_k = ½k(A² − x²))
+        vars: {
+          s: { min: 1, max: 5 }, A: "pick(s, 5, 5, 10, 10, 13)", x: "pick(s, 3, 4, 6, 8, 5)", r: "pick(s, 4, 3, 8, 6, 12)",
+          k: { values: [50, 100, 200, 400] }, Ek: "k * r * r / 20000",
+        },
+        answer: "Ek", decimals: 3, unit: "J",
+        distractors: ["k * A * A / 20000", "k * x * x / 20000", "k * (A - x) * (A - x) / 20000", "k * r * r / 10000"],
+        text: T(
+          "Hava masasında sürtünmesiz kayan bir puk, yay sabiti {k} N/m olan bir yaya bağlı ve genliği {A} cm olan basit harmonik hareket yapıyor. Puk denge konumundan {x} cm uzaktan geçerken kinetik enerjisi kaç J olur?",
+          "A puck gliding without friction on an air table is attached to a spring with spring constant {k} N/m and performs simple harmonic motion with amplitude {A} cm. What is its kinetic energy in J when it passes a point {x} cm from the equilibrium position?",
+          "Ein reibungsfrei gleitender Puck auf einem Lufttisch ist an einer Feder mit {k} N/m befestigt und schwingt harmonisch mit der Amplitude {A} cm. Wie groß ist seine kinetische Energie in J, wenn er einen Punkt {x} cm von der Gleichgewichtslage entfernt passiert?",
+        ),
+        steps: {
+          tr: ["Toplam mekanik enerji E = ½·k·A² korunur; uzanım x iken yayda E<sub>p</sub> = ½·k·x² depolanmıştır, gerisi kinetik enerjidir.", "E<sub>k</sub> = ½·k·(A² − x²) = ½ · {k} · ({=A/100:3}² − {=x/100:3}²) (A, x metre cinsinden).", "A² − x² = r² = {=r/100:3}² → E<sub>k</sub> = ½ · {k} · {=r*r/10000:4} = {Ek:3} J."],
+          en: ["The total mechanical energy E = ½·k·A² is conserved; at displacement x the spring stores E<sub>p</sub> = ½·k·x², the rest is kinetic energy.", "E<sub>k</sub> = ½·k·(A² − x²) = ½ · {k} · ({=A/100:3}² − {=x/100:3}²) (A, x in metres).", "A² − x² = r² = {=r/100:3}² → E<sub>k</sub> = ½ · {k} · {=r*r/10000:4} = {Ek:3} J."],
+          de: ["Die mechanische Gesamtenergie E = ½·k·A² bleibt erhalten; bei der Auslenkung x ist E<sub>p</sub> = ½·k·x² in der Feder gespeichert, der Rest ist kinetische Energie.", "E<sub>k</sub> = ½·k·(A² − x²) = ½ · {k} · ({=A/100:3}² − {=x/100:3}²) (A, x in Metern).", "A² − x² = r² = {=r/100:3}² → E<sub>k</sub> = ½ · {k} · {=r*r/10000:4} = {Ek:3} J."],
+        },
+      },
+      { // 4: şamandıra; yay sabiti yok, periyot verilmiş (model: v = (2π/T)·√(A² − x²))
+        vars: {
+          s: { min: 1, max: 5 }, A: "pick(s, 5, 5, 10, 10, 13)", x: "pick(s, 3, 4, 6, 8, 5)", r: "pick(s, 4, 3, 8, 6, 12)",
+          T: { values: [2, 3, 4, 6] }, v: "6 * r / T",
+        },
+        answer: "v", decimals: 1, unit: "cm/s",
+        distractors: ["6 * A / T", "6 * x / T", "3 * r / T", "6 * r * T"],
+        text: T(
+          "Dalgalı denizde düşey doğrultuda yukarı aşağı salınan bir şamandıra, denge düzeyi çevresinde genliği {A} cm ve periyodu {T} s olan basit harmonik hareket yapıyor. Şamandıra denge düzeyinden {x} cm uzaktan geçerken sürati kaç cm/s olur? (π = 3)",
+          "A buoy bobbing up and down on a choppy sea performs simple harmonic motion about its equilibrium level with an amplitude of {A} cm and a period of {T} s. What is its speed in cm/s as it passes a point {x} cm from the equilibrium level? (π = 3)",
+          "Eine Boje wippt auf bewegter See senkrecht auf und ab und schwingt harmonisch um ihr Gleichgewichtsniveau mit der Amplitude {A} cm und der Periodendauer {T} s. Wie schnell ist sie in cm/s, wenn sie einen Punkt {x} cm vom Gleichgewichtsniveau passiert? (π = 3)",
+        ),
+        steps: {
+          tr: ["Açısal frekans: ω = 2π / T = 2 · 3 / {T} = {=6/T:2} rad/s. Sürat: v = ω·√(A² − x²).", "√(A² − x²) = √({A}² − {x}²) = {r} cm.", "v = {=6/T:2} · {r} = {v:1} cm/s."],
+          en: ["Angular frequency: ω = 2π / T = 2 · 3 / {T} = {=6/T:2} rad/s. Speed: v = ω·√(A² − x²).", "√(A² − x²) = √({A}² − {x}²) = {r} cm.", "v = {=6/T:2} · {r} = {v:1} cm/s."],
+          de: ["Kreisfrequenz: ω = 2π / T = 2 · 3 / {T} = {=6/T:2} rad/s. Geschwindigkeit: v = ω·√(A² − x²).", "√(A² − x²) = √({A}² − {x}²) = {r} cm.", "v = {=6/T:2} · {r} = {v:1} cm/s."],
+        },
+      },
+      { // 5: sarkaç ucunun yatay uzanımı (model: ω = √(g/L))
+        vars: {
+          s: { min: 1, max: 5 }, A: "pick(s, 5, 5, 10, 10, 13)", x: "pick(s, 3, 4, 6, 8, 5)", r: "pick(s, 4, 3, 8, 6, 12)",
+          L: { values: [0.4, 1.6, 2.5] }, w: "sqrt(10 / L)", v: "w * r / 100",
+        },
+        answer: "v", decimals: 3, unit: "m/s",
+        distractors: ["w * x / 100", "w * A / 100", "w * w * r / 100", "w * (A - x) / 100"],
+        text: T(
+          "Boyu {L} m olan bir basit sarkaç küçük açılarla salınıyor; cismin denge konumundan en büyük yatay uzaklığı {A} cm'dir. Cisim denge konumundan yatayda {x} cm uzaktan geçerken sürati kaç m/s olur? (g = 10 m/s²; küçük açılarda hareket basit harmonik alınır.)",
+          "A simple pendulum of length {L} m swings with small angles; the largest horizontal distance of the bob from its equilibrium position is {A} cm. What is the speed of the bob in m/s as it passes a point {x} cm horizontally from the equilibrium position? (g = 10 m/s²; treat the motion as simple harmonic for small angles.)",
+          "Ein Fadenpendel der Länge {L} m schwingt mit kleinen Winkeln; die größte waagerechte Entfernung des Pendelkörpers von der Ruhelage beträgt {A} cm. Wie schnell ist er in m/s, wenn er einen Punkt {x} cm waagerecht von der Ruhelage passiert? (g = 10 m/s²; für kleine Winkel als harmonisch betrachten.)",
+        ),
+        steps: {
+          tr: ["Sarkaçta ω = √(g / L) = √(10 / {L}) = {w:2} rad/s (kütle ve yay sabiti yoktur).", "Yatay uzanım x, genlik A için v = ω·√(A² − x²); √(A² − x²) = √({A}² − {x}²) = {r} cm = {=r/100:2} m.", "v = {w:2} · {=r/100:2} = {v:3} m/s."],
+          en: ["For a pendulum ω = √(g / L) = √(10 / {L}) = {w:2} rad/s (there is no spring constant or mass).", "With horizontal displacement x and amplitude A: v = ω·√(A² − x²); √(A² − x²) = √({A}² − {x}²) = {r} cm = {=r/100:2} m.", "v = {w:2} · {=r/100:2} = {v:3} m/s."],
+          de: ["Beim Pendel gilt ω = √(g / L) = √(10 / {L}) = {w:2} rad/s (keine Federkonstante, keine Masse nötig).", "Mit waagerechter Auslenkung x und Amplitude A: v = ω·√(A² − x²); √(A² − x²) = √({A}² − {x}²) = {r} cm = {=r/100:2} m.", "v = {w:2} · {=r/100:2} = {v:3} m/s."],
+        },
+      },
+    ],
   });
 
   // ---------- elektrostatik ----------

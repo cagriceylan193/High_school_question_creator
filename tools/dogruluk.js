@@ -536,8 +536,22 @@ const SOLVERS = {
   "fiz12-bohr": (s) => -13.6 / s.n2 ** 2 - -13.6 / s.n1 ** 2,
   "fiz12-de-broglie": (s) => s.lam / (s.k * s.n),
   "fiz12-zaman-genislemesi": (s) => s.t0 / Math.sqrt(1 - s.b * s.b),
-  "fiz12-bhh-yay": (s) => 2 * 3 * Math.sqrt(s.m / s.k),
-  "fiz12-sarkac": (s) => 2 * 3 * Math.sqrt(s.L / G),
+  "fiz12-bhh-yay": (s) => {
+    const per = (m, k) => 2 * 3 * Math.sqrt(m / k);
+    if (s.kurgu === 2) { let lo = 1e-6, hi = 1e5; for (let i = 0; i < 300; i++) { const k = (lo + hi) / 2; if (per(s.m, k) > s.T) lo = k; else hi = k; } return (lo + hi) / 2; }   // T verilmiş: k'yı ikiye bölmeyle bul
+    if (s.kurgu === 3) return per(s.m + s.dm, s.k);
+    if (s.kurgu === 4) return 1 / per(s.m, s.k);
+    if (s.kurgu === 5) { const m = 1, k = (m * G) / (s.x0 / 100); return per(m, k); }   // k·x0 = m·g (m = 1 kg alınabilir)
+    return per(s.m, s.k);
+  },
+  "fiz12-sarkac": (s) => {
+    const per = (L) => 2 * 3 * Math.sqrt(L / G);
+    if (s.kurgu === 2) { let lo = 1e-6, hi = 1e3; for (let i = 0; i < 300; i++) { const L = (lo + hi) / 2; if (per(L) < s.T) lo = L; else hi = L; } return (lo + hi) / 2; }   // T verilmiş: boyu ikiye bölmeyle bul
+    if (s.kurgu === 3) return 60 / per(s.L);
+    if (s.kurgu === 4) return per(s.L - s.dL);
+    if (s.kurgu === 5) return 0.5 * per(s.L) + 0.5 * per(s.L - s.d);   // yarım salınım uzun, yarım salınım kısa boy
+    return per(s.L);
+  },
   "fiz12-fotoelektrik": (s) => s.Ef - s.W0,
   "fiz12-foton-enerji": (s) => 1240 / s.lam,
   "fiz11-makara-verim": (s) => s.G / 2 / (s.eta / 100),
@@ -873,7 +887,17 @@ const SOLVERS = {
       return [s.s1 ? vEq > vEnd : vEnd > vEq, s.s2 ? aEnd > aEq : aEq > aEnd, s.s3 ? Tof(2) === Tof(1) : Tof(2) === 2 * Tof(1)];
     },
   },
-  "fiz12-bhh-konum-hiz": (s) => Math.sqrt((s.k * ((s.A / 100) ** 2 - (s.x / 100) ** 2)) / s.m),
+  "fiz12-bhh-konum-hiz": (s) => {
+    // x(t) = A·cos(ωt): uzanım X olan anı faz çözümüyle bul (arccos), sonra hız ve ivme bu andan okunur
+    const A = s.A / 100, X = s.x / 100;
+    if (s.kurgu === 3) { const t0 = Math.acos(X / A); return 0.5 * s.k * (A * Math.sin(t0)) ** 2; }   // ω = 1 alınabilir: Ek = ½k·(A·sinφ)²
+    const w = s.kurgu === 4 ? (2 * 3) / s.T : s.kurgu === 5 ? Math.sqrt(G / s.L) : Math.sqrt(s.k / s.m);
+    const t = Math.acos(X / A) / w;
+    if (s.kurgu === 2) return w * w * A * Math.cos(w * t);
+    if (s.kurgu === 4) return A * w * Math.sin(w * t) * 100;
+    if (s.kurgu === 5) return A * w * Math.sin(w * t);
+    return Math.sqrt((s.k * (A * A - X * X)) / s.m);
+  },
   "fiz10-elektrostatik-kure-yaricap": (s) => { const Q = s.qK + s.qL, qKn = (Q * s.rK) / (s.rK + s.rL); return Q - qKn; },
   "fiz10-elektrostatik-ardisik-dokunma": (s) => { let q = s.q; for (let i = 0; i < s.n; i++) q = (q + 0) / 2; return q; },
   "fiz11-coulomb-denge-noktasi": (s) => {

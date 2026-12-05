@@ -1288,6 +1288,73 @@
       "Yay sabiti {k} N/m olan bir yayın ucuna {m} kg kütleli bir cisim bağlanıyor ve cisme sürtünmesiz yatay düzlemde basit harmonik hareket yaptırılıyor. Hareketin periyodu kaç s'dir? (π = 3)",
       "A {m} kg object attached to a spring with spring constant {k} N/m performs simple harmonic motion on a frictionless horizontal surface. What is the period in seconds? (π = 3)",
       "Ein Körper der Masse {m} kg schwingt an einer Feder mit der Federkonstante {k} N/m harmonisch auf einer reibungsfreien waagerechten Fläche. Wie groß ist die Periodendauer in Sekunden? (π = 3)"),
+    scenarios: [
+      {},
+      { // 2: ters soru — periyot ve kütleden yay sabiti
+        vars: { m: { values: [0.25, 0.5, 1, 2, 4] }, T: { values: [0.3, 0.6, 1.2, 1.5] }, k: "36 * m / (T * T)" },
+        where: ["abs(round(k) - k) < 0.000001", "k <= 500"],
+        answer: "k", unit: "N/m",
+        distractors: ["36 * m / T", "9 * m / (T * T)", "6 * m / (T * T)", "36 * T * T / m"],
+        text: T(
+          "Sürtünmesiz yatay düzlemde {m} kg kütleli bir cisim, bir yaya bağlanıp basit harmonik hareket yaptırıldığında periyodu {T} s ölçülüyor. Yayın yay sabiti kaç N/m'dir? (π = 3)",
+          "When an object of mass {m} kg attached to a spring performs simple harmonic motion on a frictionless horizontal surface, its period is measured as {T} s. What is the spring constant in N/m? (π = 3)",
+          "Ein Körper der Masse {m} kg an einer Feder schwingt auf einer reibungsfreien waagerechten Fläche harmonisch; die Periodendauer beträgt {T} s. Wie groß ist die Federkonstante in N/m? (π = 3)",
+        ),
+        steps: {
+          tr: ["T = 2π·√(m / k) bağıntısının iki tarafının karesini alıp k'yı çekelim: k = 4π²·m / T².", "π = 3 için 4π² = 36 olur: k = 36 · {m} / {T}².", "k = {k:2} N/m."],
+          en: ["Squaring T = 2π·√(m / k) and solving for k gives k = 4π²·m / T².", "With π = 3, 4π² = 36: k = 36 · {m} / {T}².", "k = {k:2} N/m."],
+          de: ["Quadrieren von T = 2π·√(m / k) und Auflösen nach k ergibt k = 4π²·m / T².", "Mit π = 3 ist 4π² = 36: k = 36 · {m} / {T}².", "k = {k:2} N/m."],
+        },
+      },
+      { // 3: sisteme ek kütle konuyor
+        vars: { q: { values: [1, 2, 3, 4, 5] }, k: { values: [10, 20, 40, 100] }, m: "k * q * q / 100", e: { values: [3, 8, 1.25, 0.44] }, dm: "m * e", T2: "6 * q * sqrt(1 + e) / 10" },
+        where: ["m <= 10", "abs(round(1000 * dm) - 1000 * dm) < 0.000001", "dm >= 0.05"],
+        answer: "T2", decimals: 2, unit: "s",
+        distractors: ["6 * q * (1 + e) / 10", "6 * q / 10", "6 * q * e / 10", "6 * q * sqrt(e) / 10"],
+        text: T(
+          "Yay sabiti {k} N/m olan bir yayın ucundaki {m} kg kütleli cisim sürtünmesiz yatay düzlemde titreşiyor. Cismin üzerine {dm} kg kütleli bir plastilin yapıştırılıp yeniden titreştirilirse periyot kaç s olur? (π = 3)",
+          "An object of mass {m} kg at the end of a spring with spring constant {k} N/m oscillates on a frictionless horizontal surface. A {dm} kg lump of putty is stuck onto the object and the system is set oscillating again. What is the new period in s? (π = 3)",
+          "Ein Körper der Masse {m} kg an einer Feder mit {k} N/m schwingt auf einer reibungsfreien waagerechten Fläche. Auf den Körper wird ein Stück Knete von {dm} kg geklebt, und das System schwingt erneut. Wie groß ist die neue Periodendauer in s? (π = 3)",
+        ),
+        steps: {
+          tr: ["Toplam kütle M = m + Δm = {m} + {dm} = {=m+dm:3} kg olur; yay sabiti değişmez.", "T = 2π·√(M / k) = 2 · 3 · √({=m+dm:3} / {k}).", "T = {T2:2} s. (Önceki periyot {=6*q/10:2} s idi; kütle artınca periyot uzar.)"],
+          en: ["The total mass becomes M = m + Δm = {m} + {dm} = {=m+dm:3} kg; the spring constant does not change.", "T = 2π·√(M / k) = 2 · 3 · √({=m+dm:3} / {k}).", "T = {T2:2} s. (The old period was {=6*q/10:2} s; more mass means a longer period.)"],
+          de: ["Die Gesamtmasse ist M = m + Δm = {m} + {dm} = {=m+dm:3} kg; die Federkonstante bleibt gleich.", "T = 2π·√(M / k) = 2 · 3 · √({=m+dm:3} / {k}).", "T = {T2:2} s. (Vorher war die Periodendauer {=6*q/10:2} s; mehr Masse bedeutet längere Periodendauer.)"],
+        },
+      },
+      { // 4: frekans sorusu
+        vars: { f: { values: [1, 1.5, 2, 2.5, 5] }, m: { values: [0.1, 0.2, 0.5, 1, 2] }, k: "36 * f * f * m" },
+        where: ["abs(round(k) - k) < 0.000001", "k <= 600"],
+        answer: "f", unit: "Hz",
+        distractors: ["6 * f", "2 * f", "1 / (2 * f)", "f / 2"],
+        text: T(
+          "Yay sabiti {k} N/m olan bir yayın ucundaki {m} kg kütleli cisim, sürtünmesiz yatay düzlemde basit harmonik hareket yapıyor. Hareketin frekansı kaç Hz'dir? (π = 3)",
+          "An object of mass {m} kg at the end of a spring with spring constant {k} N/m performs simple harmonic motion on a frictionless horizontal surface. What is the frequency of the motion in Hz? (π = 3)",
+          "Ein Körper der Masse {m} kg an einer Feder mit {k} N/m schwingt auf einer reibungsfreien waagerechten Fläche harmonisch. Wie groß ist die Frequenz in Hz? (π = 3)",
+        ),
+        steps: {
+          tr: ["Frekans f = 1 / T ve periyot T = 2π·√(m / k) olduğundan f = (1 / 2π)·√(k / m).", "√(k / m) = √({k} / {m}) = {=6*f:2} rad/s; 2π = 6.", "f = {=6*f:2} / 6 = {f} Hz."],
+          en: ["Frequency f = 1 / T and T = 2π·√(m / k), so f = (1 / 2π)·√(k / m).", "√(k / m) = √({k} / {m}) = {=6*f:2} rad/s; 2π = 6.", "f = {=6*f:2} / 6 = {f} Hz."],
+          de: ["Frequenz f = 1 / T und T = 2π·√(m / k), also f = (1 / 2π)·√(k / m).", "√(k / m) = √({k} / {m}) = {=6*f:2} rad/s; 2π = 6.", "f = {=6*f:2} / 6 = {f} Hz."],
+        },
+      },
+      { // 5: kütle ve yay sabiti bilinmiyor, yalnız denge uzaması
+        vars: { x0: { values: [2.5, 10, 22.5, 40, 62.5, 90] }, T: "6 * sqrt(x0 / 1000)" },
+        where: [],
+        answer: "T", decimals: 2, unit: "s",
+        distractors: ["6 * sqrt(x0 / 100)", "3 * sqrt(x0 / 1000)", "6 * x0 / 1000", "6 * sqrt(x0 / 10000)"],
+        text: T(
+          "Tavana asılı hafif bir yayın ucuna bir cisim bağlandığında yay dengede {x0} cm uzuyor. Cisim dengeden biraz aşağı çekilip bırakılırsa düşey doğrultuda basit harmonik hareket yapar. Hareketin periyodu kaç s'dir? (g = 10 m/s², π = 3)",
+          "When an object is hung from a light spring attached to the ceiling, the spring stretches by {x0} cm at equilibrium. If the object is pulled slightly down and released, it performs simple harmonic motion vertically. What is the period of the motion in s? (g = 10 m/s², π = 3)",
+          "Wird an eine leichte, an der Decke befestigte Feder ein Körper gehängt, dehnt sie sich im Gleichgewicht um {x0} cm. Zieht man den Körper etwas nach unten und lässt los, schwingt er senkrecht harmonisch. Wie groß ist die Periodendauer in s? (g = 10 m/s², π = 3)",
+        ),
+        steps: {
+          tr: ["Dengede yay kuvveti ağırlığa eşittir: k·x<sub>0</sub> = m·g → m / k = x<sub>0</sub> / g.", "Periyot: T = 2π·√(m / k) = 2π·√(x<sub>0</sub> / g); kütle ve yay sabiti ayrı ayrı gerekmez. x<sub>0</sub> = {x0} cm = {=x0/100:3} m.", "T = 2 · 3 · √({=x0/100:3} / 10) = {T:2} s."],
+          en: ["At equilibrium the spring force equals the weight: k·x<sub>0</sub> = m·g → m / k = x<sub>0</sub> / g.", "Period: T = 2π·√(m / k) = 2π·√(x<sub>0</sub> / g); mass and spring constant are not needed separately. x<sub>0</sub> = {x0} cm = {=x0/100:3} m.", "T = 2 · 3 · √({=x0/100:3} / 10) = {T:2} s."],
+          de: ["Im Gleichgewicht ist die Federkraft gleich dem Gewicht: k·x<sub>0</sub> = m·g → m / k = x<sub>0</sub> / g.", "Periodendauer: T = 2π·√(m / k) = 2π·√(x<sub>0</sub> / g); Masse und Federkonstante werden nicht einzeln gebraucht. x<sub>0</sub> = {x0} cm = {=x0/100:3} m.", "T = 2 · 3 · √({=x0/100:3} / 10) = {T:2} s."],
+        },
+      },
+    ],
   });
 
   add({
@@ -1299,6 +1366,71 @@
       "Boyu {L} m olan basit bir sarkaç küçük açılarla salınıyor. Sarkacın periyodu kaç s'dir? (g = 10 m/s², π = 3)",
       "A simple pendulum of length {L} m swings through small angles. What is its period in seconds? (g = 10 m/s², π = 3)",
       "Ein Fadenpendel der Länge {L} m schwingt mit kleinen Auslenkungen. Wie groß ist seine Periodendauer in Sekunden? (g = 10 m/s², π = 3)"),
+    scenarios: [
+      {},
+      { // 2: ters soru — periyottan boy
+        vars: { q: { values: [1, 2, 3, 4, 5] }, T: "6 * q / 10", L: "q * q / 10" },
+        answer: "L", unit: "m",
+        distractors: ["q * q / 100", "q * q / 5", "6 * q * q / 10", "q * q / 20"],
+        text: T(
+          "Periyodu {T} s olan bir basit sarkaç, küçük açılarla salınıyor. Sarkacın ip boyu kaç m'dir? (g = 10 m/s², π = 3)",
+          "A simple pendulum swinging through small angles has a period of {T} s. What is the length of its string in m? (g = 10 m/s², π = 3)",
+          "Ein Fadenpendel schwingt mit kleinen Auslenkungen und hat die Periodendauer {T} s. Wie lang ist der Faden in m? (g = 10 m/s², π = 3)",
+        ),
+        steps: {
+          tr: ["T = 2π·√(L / g) bağıntısından L = g·T² / (4π²) = g·T² / 36 bulunur (π = 3).", "L = 10 · {T}² / 36.", "L = {L:2} m."],
+          en: ["From T = 2π·√(L / g): L = g·T² / (4π²) = g·T² / 36 (π = 3).", "L = 10 · {T}² / 36.", "L = {L:2} m."],
+          de: ["Aus T = 2π·√(L / g) folgt L = g·T² / (4π²) = g·T² / 36 (π = 3).", "L = 10 · {T}² / 36.", "L = {L:2} m."],
+        },
+      },
+      { // 3: dakikadaki tam salınım sayısı
+        vars: { q: { values: [2, 4, 5] }, L: "q * q / 10", T: "6 * q / 10", N: "60 / T" },
+        answer: "N", decimals: 0, unit: "",
+        distractors: ["100 * q", "50 / q", "200 / q", "10 / q"],
+        text: T(
+          "Boyu {L} m olan bir basit sarkaç küçük açılarla salınıyor. Sarkaç 1 dakikada kaç tam salınım yapar? (g = 10 m/s², π = 3)",
+          "A simple pendulum of length {L} m swings through small angles. How many complete oscillations does it make in one minute? (g = 10 m/s², π = 3)",
+          "Ein Fadenpendel der Länge {L} m schwingt mit kleinen Auslenkungen. Wie viele volle Schwingungen führt es in einer Minute aus? (g = 10 m/s², π = 3)",
+        ),
+        steps: {
+          tr: ["Periyot: T = 2π·√(L / g) = 2 · 3 · √({L} / 10) = {T:2} s.", "1 dakika = 60 s içindeki tam salınım sayısı N = 60 / T.", "N = 60 / {T:2} = {N:0} salınım."],
+          en: ["Period: T = 2π·√(L / g) = 2 · 3 · √({L} / 10) = {T:2} s.", "The number of complete oscillations in 1 minute = 60 s is N = 60 / T.", "N = 60 / {T:2} = {N:0} oscillations."],
+          de: ["Periodendauer: T = 2π·√(L / g) = 2 · 3 · √({L} / 10) = {T:2} s.", "Die Anzahl der vollen Schwingungen in einer Minute = 60 s ist N = 60 / T.", "N = 60 / {T:2} = {N:0} Schwingungen."],
+        },
+      },
+      { // 4: ip kısaltılıyor
+        vars: { q: { values: [2, 3, 4, 5] }, p: { values: [1, 2, 3, 4] }, L: "q * q / 10", dL: "(q * q - p * p) / 10", T2: "6 * p / 10" },
+        where: ["p < q"],
+        answer: "T2", decimals: 2, unit: "s",
+        distractors: ["6 * q / 10", "6 * sqrt(q * q - p * p) / 10", "6 * p * p / 100", "3 * p / 10"],
+        text: T(
+          "Boyu {L} m olan bir basit sarkacın ipi {dL} m kısaltılıyor. Sarkaç yeniden küçük açılarla salındırılırsa periyodu kaç s olur? (g = 10 m/s², π = 3)",
+          "The string of a simple pendulum of length {L} m is shortened by {dL} m. If the pendulum is set swinging again through small angles, what is its period in s? (g = 10 m/s², π = 3)",
+          "Der Faden eines Fadenpendels der Länge {L} m wird um {dL} m gekürzt. Wie groß ist die Periodendauer in s, wenn es wieder mit kleinen Auslenkungen schwingt? (g = 10 m/s², π = 3)",
+        ),
+        steps: {
+          tr: ["Yeni boy L' = L − ΔL = {L} − {dL} = {=L-dL:2} m.", "T' = 2π·√(L' / g) = 2 · 3 · √({=L-dL:2} / 10).", "T' = {T2:2} s. (ΔL'yi boy diye almamaya dikkat: yeni boy kalan kısımdır.)"],
+          en: ["New length L' = L − ΔL = {L} − {dL} = {=L-dL:2} m.", "T' = 2π·√(L' / g) = 2 · 3 · √({=L-dL:2} / 10).", "T' = {T2:2} s. (Do not use ΔL as the length: the new length is what remains.)"],
+          de: ["Neue Länge L' = L − ΔL = {L} − {dL} = {=L-dL:2} m.", "T' = 2π·√(L' / g) = 2 · 3 · √({=L-dL:2} / 10).", "T' = {T2:2} s. (ΔL nicht als Länge verwenden: Die neue Länge ist das, was übrig bleibt.)"],
+        },
+      },
+      { // 5: askı noktasının altında çivi (yarım salınım L, yarım salınım L − d)
+        vars: { q: { values: [2, 3, 4, 5] }, p: { values: [1, 2, 3, 4] }, L: "q * q / 10", d: "(q * q - p * p) / 10", T: "3 * (q + p) / 10" },
+        where: ["p < q"],
+        answer: "T", decimals: 2, unit: "s",
+        distractors: ["6 * q / 10", "6 * p / 10", "6 * (q + p) / 10", "3 * (q - p) / 10"],
+        text: T(
+          "Boyu {L} m olan bir basit sarkacın askı noktasının {d} m altına sarkacın ipine çarpacak biçimde bir çivi çakılıyor. Sarkaç çivinin bir yanında {L} m'lik ip boyuyla, öbür yanında çivi ile cisim arasındaki kısa ip boyuyla küçük açılarla salınıyor. Tam bir salınımın periyodu kaç s'dir? (g = 10 m/s², π = 3)",
+          "A nail is driven {d} m below the suspension point of a simple pendulum of length {L} m, so that the string catches on it. On one side of the nail the pendulum swings with the full length {L} m, on the other side with the short length between nail and bob, always through small angles. What is the period of one complete oscillation in s? (g = 10 m/s², π = 3)",
+          "{d} m unterhalb des Aufhängepunkts eines Fadenpendels der Länge {L} m wird ein Nagel so eingeschlagen, dass sich der Faden daran fängt. Auf der einen Seite des Nagels schwingt das Pendel mit der vollen Länge {L} m, auf der anderen mit der kurzen Länge zwischen Nagel und Pendelkörper, jeweils mit kleinen Auslenkungen. Wie groß ist die Periodendauer einer vollen Schwingung in s? (g = 10 m/s², π = 3)",
+        ),
+        steps: {
+          tr: ["Bir tam salınımın yarısı uzun ({L} m), yarısı kısa ip boyuyla geçer. Kısa boy L' = {L} − {d} = {=L-d:2} m.", "T<sub>1</sub> = 2π·√(L / g) = {=6*q/10:2} s; T<sub>2</sub> = 2π·√(L' / g) = {=6*p/10:2} s.", "T = ½·T<sub>1</sub> + ½·T<sub>2</sub> = ½ · {=6*q/10:2} + ½ · {=6*p/10:2} = {T:2} s."],
+          en: ["Half of a complete oscillation takes place with the long length ({L} m), half with the short one. Short length L' = {L} − {d} = {=L-d:2} m.", "T<sub>1</sub> = 2π·√(L / g) = {=6*q/10:2} s; T<sub>2</sub> = 2π·√(L' / g) = {=6*p/10:2} s.", "T = ½·T<sub>1</sub> + ½·T<sub>2</sub> = ½ · {=6*q/10:2} + ½ · {=6*p/10:2} = {T:2} s."],
+          de: ["Eine halbe volle Schwingung läuft mit der langen Länge ({L} m) ab, die andere Hälfte mit der kurzen. Kurze Länge L' = {L} − {d} = {=L-d:2} m.", "T<sub>1</sub> = 2π·√(L / g) = {=6*q/10:2} s; T<sub>2</sub> = 2π·√(L' / g) = {=6*p/10:2} s.", "T = ½·T<sub>1</sub> + ½·T<sub>2</sub> = ½ · {=6*q/10:2} + ½ · {=6*p/10:2} = {T:2} s."],
+        },
+      },
+    ],
   });
 
   add({
