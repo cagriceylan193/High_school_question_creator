@@ -24,19 +24,38 @@
 
   // ---------- 1) Yüklü iletken kürenin V–r grafiği: yük taşıma işi (grafikli) ----------
   // Dışarıda V = V₀·R/r ; n·R'den yüzeye getirme işi W = q·(V₀ − V₀/n)
+  // V–r grafiği (iletken küre): kurgular yarıçapı cm cinsinden verir, kV ekseni, P ve yüzey noktası işaretleri ekler.
+  const VRV = (extra) => Object.assign({
+    V0: { values: [600, 900, 1200, 1800, 2400] },
+    q: { values: [2, 3, 4, 5] },
+    n: { values: [2, 3, 4] },
+    W: "q * V0 * (1 - 1 / n) / 1000",
+    d1: "q * V0 / 1000",                  // başlangıç potansiyeli yok sayıldı
+    d2: "q * V0 / n / 1000",              // yalnız başlangıç noktasının potansiyeli
+    d3: "q * V0 * (1 - 1 / (n * n)) / 1000", // potansiyel 1/r² ile azalır sanıldı
+    d4: "q * V0 * (n - 1) / 1000",        // potansiyel uzaklıkla artar sanıldı
+  }, extra);
+  const VR_GRAF = (o) => (v, f) => {
+    const s = f.svg(320, 196);
+    const X = (t) => 60 + (210 * t) / 4.6, Y = (u) => 154 - (130 * u) / (v.V0 * 1.2);
+    const pts = [];
+    for (let i = 0; i <= 100; i++) { const r = (4.6 * i) / 100; pts.push([r, r <= 1 ? v.V0 : v.V0 / r]); }
+    const R = o.cm ? v.Rcm : 0;
+    s.add(f.graph({
+      x: 60, y: 24, w: 210, h: 130, xmax: 4.6, ymax: v.V0 * 1.2,
+      xticks: [1, 2, 3, 4], yticks: [v.V0],
+      fx: (x) => (o.cm ? f.n(x * R) + " cm" : x === 1 ? "R" : x + "R"),
+      fy: (y) => (o.kv ? f.n(y / 1000) : f.n(y)),
+      xLabel: "r", yLabel: o.kv ? "V (kV)" : "V (V)", pts,
+    }));
+    if (o.P) s.add(f.dashed(X(v.n), Y(v.V0 / v.n), X(v.n), 154), f.dot(X(v.n), Y(v.V0 / v.n), 3.5), f.text(X(v.n) + 12, Y(v.V0 / v.n) - 12, "P", { cls: "b", halo: true }));
+    if (o.Q) s.add(f.dot(X(1), Y(v.V0), 3.5), f.text(X(1) - 12, Y(v.V0) - 12, "Q", { cls: "b", halo: true }));
+    return s;
+  };
   QB.add({
     id: "fiz-potansiyel-kure-vr-grafik-is",
     subject: "fizik", topic: "elektrikalan", grade: 11, level: 2,
-    vars: {
-      V0: { values: [600, 900, 1200, 1800, 2400] },
-      q: { values: [2, 3, 4, 5] },
-      n: { values: [2, 3, 4] },
-      W: "q * V0 * (1 - 1 / n) / 1000",
-      d1: "q * V0 / 1000",                  // başlangıç potansiyeli yok sayıldı
-      d2: "q * V0 / n / 1000",              // yalnız başlangıç noktasının potansiyeli
-      d3: "q * V0 * (1 - 1 / (n * n)) / 1000", // potansiyel 1/r² ile azalır sanıldı
-      d4: "q * V0 * (n - 1) / 1000",        // potansiyel uzaklıkla artar sanıldı
-    },
+    vars: VRV({}),
     where: [exact("W", 2), ...distinct(["W", "d1", "d2", "d3", "d4"], 2)],
     answer: "W", decimals: 2, unit: "mJ",
     distractors: ["d1", "d2", "d3", "d4"],
@@ -56,6 +75,26 @@
       }));
       return s;
     },
+    // Kurgular: iletken küre grafiği; Van de Graaff küresi (cm), deney küresi (P ve Q noktaları), jeneratör terminali (kV), yüklü metal top (P noktası)
+    scenarios: [
+      { figure: VR_GRAF({}) },
+      { vars: VRV({ Rcm: { values: [4, 5, 8, 10, 12] } }), figure: VR_GRAF({ cm: true }), text: T(
+        "Bir Van de Graaff makinesinin yarıçapı {Rcm} cm olan pozitif yüklü iletken küresinin elektriksel potansiyelinin, küre merkezine olan r uzaklığına bağlı grafiği şekildeki gibidir. +{q} μC'luk noktasal bir deney yükü, küre merkezinden {=n*Rcm} cm uzaktaki bir noktadan kürenin yüzeyine sabit süratle getiriliyor. Bu işlem için dış kuvvetin yaptığı iş kaç mJ'dür? (Potansiyel sonsuzda sıfırdır; kürenin yükünün dağılımı değişmez.)",
+        "The graph shows the electric potential of the positively charged conducting sphere, of radius {Rcm} cm, of a Van de Graaff machine against the distance r from its centre. A +{q} μC point test charge is brought at constant speed from a point {=n*Rcm} cm from the centre of the sphere to its surface. How much work does the external force do, in mJ? (The potential is zero at infinity; the charge distribution of the sphere does not change.)",
+        "Das Diagramm zeigt das elektrische Potential der positiv geladenen leitenden Kugel einer Van-de-Graaff-Maschine mit dem Radius {Rcm} cm in Abhängigkeit vom Abstand r zum Kugelmittelpunkt. Eine Punktprobeladung von +{q} μC wird mit konstanter Geschwindigkeit von einem Punkt im Abstand {=n*Rcm} cm vom Mittelpunkt bis zur Kugeloberfläche gebracht. Wie viel Arbeit in mJ verrichtet die äußere Kraft? (Das Potential im Unendlichen ist null; die Ladungsverteilung der Kugel ändert sich nicht.)") },
+      { figure: VR_GRAF({ P: true, Q: true }), text: T(
+        "Bir elektrostatik deneyde yarıçapı R olan pozitif yüklü iletken bir metal kürenin potansiyel–uzaklık grafiği şekildeki gibidir; küre merkezinden {n}R uzaklıkta P noktası, kürenin yüzeyinde Q noktası işaretlenmiştir. Bir öğrenci +{q} μC'lik küçük bir yükü yalıtkan bir sapla P'den Q'ya sabit süratle getiriyor. Dış kuvvetin yaptığı iş kaç mJ'dür? (Potansiyel sonsuzda sıfırdır; kürenin yükünün dağılımı değişmez.)",
+        "In an electrostatics experiment the potential–distance graph of a positively charged conducting metal sphere of radius R is as shown; point P is marked at a distance {n}R from the centre and point Q on the sphere's surface. A student carries a small +{q} μC charge on an insulating handle from P to Q at constant speed. How much work does the external force do, in mJ? (The potential is zero at infinity; the charge distribution of the sphere does not change.)",
+        "In einem Elektrostatikversuch ist das Potential-Abstand-Diagramm einer positiv geladenen leitenden Metallkugel mit dem Radius R abgebildet; im Abstand {n}R vom Mittelpunkt ist der Punkt P, auf der Kugeloberfläche der Punkt Q markiert. Ein Schüler trägt eine kleine Ladung von +{q} μC an einem Isoliergriff mit konstanter Geschwindigkeit von P nach Q. Wie viel Arbeit in mJ verrichtet die äußere Kraft? (Das Potential im Unendlichen ist null; die Ladungsverteilung der Kugel ändert sich nicht.)") },
+      { figure: VR_GRAF({ kv: true }), text: T(
+        "Bir elektrostatik jeneratörün yarıçapı R olan küresel terminali pozitif yüklenmiştir; terminalin potansiyelinin merkezden r uzaklığına bağlı grafiği şekildeki gibidir (potansiyel kV ölçekli çizilmiştir). Bir teknisyen +{q} μC'luk küçük bir yükü, terminal merkezinden {n}R uzaklıktaki bir noktadan terminalin yüzeyine sabit süratle getiriyor. Dış kuvvetin yaptığı iş kaç mJ'dür? (Potansiyel sonsuzda sıfırdır; terminalin yükünün dağılımı değişmez.)",
+        "The spherical terminal of radius R of an electrostatic generator is positively charged; the graph of its potential against the distance r from the centre is as shown (the potential axis is drawn in kV). A technician brings a small +{q} μC charge at constant speed from a point {n}R from the terminal's centre to the terminal's surface. How much work does the external force do, in mJ? (The potential is zero at infinity; the charge distribution of the terminal does not change.)",
+        "Die kugelförmige Elektrode mit dem Radius R eines elektrostatischen Generators ist positiv geladen; das Diagramm ihres Potentials gegen den Abstand r vom Mittelpunkt ist abgebildet (die Potentialachse ist in kV gezeichnet). Ein Techniker bringt eine kleine Ladung von +{q} μC mit konstanter Geschwindigkeit von einem Punkt im Abstand {n}R vom Mittelpunkt der Elektrode zu ihrer Oberfläche. Wie viel Arbeit in mJ verrichtet die äußere Kraft? (Das Potential im Unendlichen ist null; die Ladungsverteilung der Elektrode ändert sich nicht.)") },
+      { figure: VR_GRAF({ P: true }), text: T(
+        "Yarıçapı R olan, pozitif yüklenmiş metal bir topun potansiyelinin top merkezine olan r uzaklığına bağlı grafiği şekildeki gibidir; P noktası merkezden {n}R uzaklıktadır. Tavandan yalıtkan bir iple sarkıtılmış bu topun yüzeyine, +{q} μC'luk küçük bir yük P noktasından sabit süratle getiriliyor. Dış kuvvetin yaptığı iş kaç mJ'dür? (Potansiyel sonsuzda sıfırdır; topun yükünün dağılımı değişmez.)",
+        "The graph shows the potential of a positively charged metal ball of radius R against the distance r from its centre; point P is {n}R from the centre. A small +{q} μC charge is brought at constant speed from P to the surface of this ball, which hangs from the ceiling on an insulating string. How much work does the external force do, in mJ? (The potential is zero at infinity; the charge distribution of the ball does not change.)",
+        "Das Diagramm zeigt das Potential einer positiv geladenen Metallkugel mit dem Radius R in Abhängigkeit vom Abstand r zum Kugelmittelpunkt; der Punkt P liegt im Abstand {n}R vom Mittelpunkt. Eine kleine Ladung von +{q} μC wird mit konstanter Geschwindigkeit von P zur Oberfläche dieser Kugel gebracht, die an einem Isolierfaden von der Decke hängt. Wie viel Arbeit in mJ verrichtet die äußere Kraft? (Das Potential im Unendlichen ist null; die Ladungsverteilung der Kugel ändert sich nicht.)") },
+    ],
   });
 
   // ---------- 2) Karma bağlı üç sığaçta enerji sıralaması (devre şekilli) ----------

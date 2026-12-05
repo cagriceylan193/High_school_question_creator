@@ -235,6 +235,39 @@
   const Wx = (X) => `abs(qA) / sqrt((x${X} - 1) ^ 2 + (y${X} - 2) ^ 2) + abs(qB) / sqrt((x${X} - 5) ^ 2 + (y${X} - 2) ^ 2)`;
   const Nx = (X) => `if((x${X} - 1) ^ 2 + (y${X} - 2) ^ 2 < (x${X} - 5) ^ 2 + (y${X} - 2) ^ 2, qA / sqrt((x${X} - 1) ^ 2 + (y${X} - 2) ^ 2), qB / sqrt((x${X} - 5) ^ 2 + (y${X} - 2) ^ 2))`;
   const sep = (a, b) => `(abs(${a} - ${b}) < 0.000001 or abs(${a} - ${b}) > 0.08 * max(abs(${a}), abs(${b})))`;
+  // Kare bölmeli düzlemde iki yük + K, L, M noktaları: çerçeve, kare işaretler, ölçek yazısı, A–B ölçü çizgisi, ayaklar kurguya göre değişir.
+  const KIS_SEKIL = (o) => (v, f) => {
+    const c = 40, x0 = 30, y0 = o.dim ? 44 : o.kutu ? 36 : 20, X = (x) => x0 + x * c, Y = (y) => y0 + (4 - y) * c;
+    const s = f.svg(300, y0 + 160 + (o.olcek ? 34 : 22));
+    if (o.kutu) s.add(f.rect(x0 - 20, y0 - 24, 6 * c + 40, 4 * c + 44, "ghost", 6));
+    s.add(f.grid(x0, y0, 6, 4, c));
+    const sg = (q) => (q > 0 ? "+" : "−") + (Math.abs(q) === 1 ? "" : Math.abs(q)) + "q";
+    const kutular = [];   // yazı kutuları [x1, y1, x2, y2]; çakışmayan konum seçilir
+    const cak = (b) => kutular.some((k) => b[0] < k[2] && b[2] > k[0] && b[1] < k[3] && b[3] > k[1]);
+    const nok = ["K", "L", "M"].map((n) => [n, X(v["x" + n]), Y(v["y" + n])]);
+    for (const [, px, py] of nok) kutular.push([px - 5, py - 5, px + 5, py + 5]);
+    for (const [n, x, y, q] of [["A", 1, 2, v.qA], ["B", 5, 2, v.qB]]) {
+      const cx = X(x), cy = Y(y), t = n + " (" + sg(q) + ")", w = 7 * t.length + 10;
+      kutular.push([cx - 10, cy - 10, cx + 10, cy + 10]);
+      if (o.ayak) s.add(f.line(cx, cy + 9, cx, cy + 17, "ln thick"), f.line(cx - 8, cy + 17, cx + 8, cy + 17));
+      s.add(f.circle(cx, cy, 9), f.text(cx, cy, q > 0 ? "+" : "−", { cls: "b" }));
+      const ay = o.ayak ? 30 : 22;
+      const aday = [[ay], [-20], [ay + 12]].map(([d]) => [cx - w / 2, cy + d - 7, cx + w / 2, cy + d + 7, d]);
+      const sec = aday.find((b) => !cak(b)) || aday[0];
+      kutular.push(sec.slice(0, 4));
+      s.add(f.text(cx, cy + sec[4], t, { size: 11, halo: true }));
+    }
+    for (const [n, px, py] of nok) {
+      const aday = [[8, -10, "start"], [8, 12, "start"], [-8, -10, "end"], [-8, 12, "end"]].map(([dx, dy, a]) => [dx > 0 ? px + dx : px + dx - 14, py + dy - 8, dx > 0 ? px + dx + 14 : px + dx, py + dy + 8, dx, dy, a]);
+      const sec = aday.find((b) => !cak(b)) || aday[0];
+      kutular.push(sec.slice(0, 4));
+      s.add(o.kutu ? f.rect(px - 3.5, py - 3.5, 7, 7, "dot") : f.dot(px, py, 4), f.text(px + sec[4], py + sec[5], n, { cls: "b", a: sec[6], halo: true }));
+    }
+    if (o.dim) s.add(f.dimH(X(1), X(5), y0 - 26, "AB = 4a"));
+    if (o.olcek) s.add(f.text(x0 + 3 * c, y0 + 4 * c + 22, o.olcek, { cls: "mut" }));
+    return s;
+  };
+
   QB.add({
     id: "fiz-potansiyel-kareli-iki-yuk-siralama",
     subject: "fizik", topic: "elektrikalan", grade: 11, level: 3,
@@ -267,6 +300,26 @@
       for (const n of ["K", "L", "M"]) s.add(f.dot(X(v["x" + n]), Y(v["y" + n]), 4), f.text(X(v["x" + n]) + 8, Y(v["y" + n]) - 10, n, { cls: "b", a: "start" }));
       return s;
     },
+    // Kurgular: kareli düzlem; deney tahtası (çerçeve), kareli kâğıt (ölçekli), simülasyon ekranı (ölçü çizgisi), yalıtkan ayaklı küreler
+    scenarios: [
+      { figure: KIS_SEKIL({}) },
+      { figure: KIS_SEKIL({ kutu: true }), text: T(
+        "Çerçeveli bir deney tahtasının kare bölmeli yüzeyine, A noktasına {if:sA == 1|+|−}{if:a == 1||{a}}q, B noktasına {if:sB == 1|+|−}{if:bb == 1||{bb}}q büyüklüğünde noktasal yükler iğnelerle sabitlenmiştir; K, L ve M noktaları, potansiyeli ölçülecek yerleri gösteren kare işaretlerdir. Buna göre K, L ve M noktalarındaki elektriksel potansiyeller V<sub>K</sub>, V<sub>L</sub> ve V<sub>M</sub> arasındaki ilişki nedir? (Potansiyel sonsuzda sıfır kabul ediliyor.)",
+        "Point charges {if:sA == 1|+|−}{if:a == 1||{a}}q at A and {if:sB == 1|+|−}{if:bb == 1||{bb}}q at B are pinned to the square-ruled surface of a framed experiment board; K, L and M are square markers showing where the potential is to be measured. How are the electric potentials V<sub>K</sub>, V<sub>L</sub> and V<sub>M</sub> at points K, L and M related? (The potential is taken as zero at infinity.)",
+        "Auf der karierten Fläche einer gerahmten Experimentiertafel sind im Punkt A die Punktladung {if:sA == 1|+|−}{if:a == 1||{a}}q und im Punkt B die Punktladung {if:sB == 1|+|−}{if:bb == 1||{bb}}q mit Nadeln befestigt; K, L und M sind quadratische Markierungen für die Messstellen des Potentials. Wie verhalten sich die elektrischen Potentiale V<sub>K</sub>, V<sub>L</sub> und V<sub>M</sub> in den Punkten K, L und M? (Das Potential im Unendlichen ist null.)") },
+      { figure: KIS_SEKIL({ olcek: "1 kare = 5 cm" }), text: T(
+        "Bir öğrenci, kenarı 5 cm olan karelere bölünmüş büyük bir kâğıdın A noktasına {if:sA == 1|+|−}{if:a == 1||{a}}q, B noktasına {if:sB == 1|+|−}{if:bb == 1||{bb}}q büyüklüğünde yüklü iki küçük top yerleştiriyor; K, L ve M noktaları kâğıt üzerinde işaretlenmiştir. Buna göre K, L ve M noktalarındaki elektriksel potansiyeller V<sub>K</sub>, V<sub>L</sub> ve V<sub>M</sub> arasındaki ilişki nedir? (Potansiyel sonsuzda sıfır kabul ediliyor.)",
+        "A student places two small charged balls, {if:sA == 1|+|−}{if:a == 1||{a}}q at A and {if:sB == 1|+|−}{if:bb == 1||{bb}}q at B, on a large sheet of paper divided into 5 cm squares; points K, L and M are marked on the sheet. How are the electric potentials V<sub>K</sub>, V<sub>L</sub> and V<sub>M</sub> at points K, L and M related? (The potential is taken as zero at infinity.)",
+        "Ein Schüler legt auf ein großes, in 5-cm-Quadrate unterteiltes Blatt zwei kleine geladene Kugeln, {if:sA == 1|+|−}{if:a == 1||{a}}q in A und {if:sB == 1|+|−}{if:bb == 1||{bb}}q in B; die Punkte K, L und M sind auf dem Blatt markiert. Wie verhalten sich die elektrischen Potentiale V<sub>K</sub>, V<sub>L</sub> und V<sub>M</sub> in den Punkten K, L und M? (Das Potential im Unendlichen ist null.)") },
+      { figure: KIS_SEKIL({ dim: true }), text: T(
+        "Bir fizik simülasyonunda ekrandaki kare bölmeli ızgaranın A noktasına {if:sA == 1|+|−}{if:a == 1||{a}}q, B noktasına {if:sB == 1|+|−}{if:bb == 1||{bb}}q büyüklüğünde noktasal yükler yerleştirilmiş; yükler arasındaki uzaklık 4a'dır ve K, L ve M noktaları ızgara üzerinde işaretlenmiştir. Buna göre K, L ve M noktalarındaki elektriksel potansiyeller V<sub>K</sub>, V<sub>L</sub> ve V<sub>M</sub> arasındaki ilişki nedir? (Potansiyel sonsuzda sıfır kabul ediliyor.)",
+        "In a physics simulation, point charges {if:sA == 1|+|−}{if:a == 1||{a}}q at A and {if:sB == 1|+|−}{if:bb == 1||{bb}}q at B are placed on the square grid on the screen; the distance between the charges is 4a and points K, L and M are marked on the grid. How are the electric potentials V<sub>K</sub>, V<sub>L</sub> and V<sub>M</sub> at points K, L and M related? (The potential is taken as zero at infinity.)",
+        "In einer Physiksimulation sind auf dem Kästchenraster des Bildschirms im Punkt A die Punktladung {if:sA == 1|+|−}{if:a == 1||{a}}q und im Punkt B die Punktladung {if:sB == 1|+|−}{if:bb == 1||{bb}}q platziert; der Abstand der Ladungen beträgt 4a, und die Punkte K, L und M sind im Raster markiert. Wie verhalten sich die elektrischen Potentiale V<sub>K</sub>, V<sub>L</sub> und V<sub>M</sub> in den Punkten K, L und M? (Das Potential im Unendlichen ist null.)") },
+      { figure: KIS_SEKIL({ ayak: true, olcek: "1 kare = 2 cm" }), text: T(
+        "Kareli bir masa örtüsünün A ve B noktalarına, yalıtkan ayaklar üzerinde duran iki küçük küre yerleştirilmiş; yükleri A'da {if:sA == 1|+|−}{if:a == 1||{a}}q, B'de {if:sB == 1|+|−}{if:bb == 1||{bb}}q'dır. Bir öğrenci elektrik potansiyelini, örtüde işaretli K, L ve M noktalarında bir sondayla ölçecektir. Buna göre K, L ve M noktalarındaki elektriksel potansiyeller V<sub>K</sub>, V<sub>L</sub> ve V<sub>M</sub> arasındaki ilişki nedir? (Potansiyel sonsuzda sıfır kabul ediliyor.)",
+        "Two small spheres on insulating stands are placed at points A and B of a gridded tablecloth; their charges are {if:sA == 1|+|−}{if:a == 1||{a}}q at A and {if:sB == 1|+|−}{if:bb == 1||{bb}}q at B. A student will measure the electric potential with a probe at the points K, L and M marked on the cloth. How are the electric potentials V<sub>K</sub>, V<sub>L</sub> and V<sub>M</sub> at points K, L and M related? (The potential is taken as zero at infinity.)",
+        "Auf einer karierten Tischdecke stehen in den Punkten A und B zwei kleine Kugeln auf Isolierfüßen mit den Ladungen {if:sA == 1|+|−}{if:a == 1||{a}}q in A und {if:sB == 1|+|−}{if:bb == 1||{bb}}q in B. Ein Schüler will das elektrische Potential mit einer Sonde an den auf der Decke markierten Punkten K, L und M messen. Wie verhalten sich die elektrischen Potentiale V<sub>K</sub>, V<sub>L</sub> und V<sub>M</sub> in den Punkten K, L und M? (Das Potential im Unendlichen ist null.)") },
+    ],
   });
 
   // ---------- 6) Doğru üzerinde iki yük: A'dan B'ye yük taşıma işi (şekilli) ----------
@@ -274,6 +327,30 @@
   // W_dış = q · (V_B − V_A), q μC → W (mJ) = 900 · q · Δ(Q / r).
   const XS = [-20, -10, 10, 15, 20, 40, 50, 60];
   const VA = (x, Q1, Q2) => `(${Q1} / abs(${x}) + ${Q2} / abs(${x} - 30))`;
+  // Doğru üzerinde iki sabit yük + A→B taşıma şekli: ray, ayaklı küre, taşıma yolu ve bayrak işaretleri kurguya göre değişir.
+  const IYT_SEKIL = (o) => (v, f) => {
+    const s = f.svg(340, o.yol ? 128 : 112), y = o.yol ? 78 : 58;
+    const X = (x) => 50 + (x + 20) * 3.2;
+    if (o.ray) s.add(f.rect(14, y - 6, 312, 12, "ghost", 3));
+    const rr = o.kure ? 11 : 9;   // eksen çizgisi yüklerin içinden geçmez (işaret çizgiye binmesin)
+    let x0 = 10;
+    for (const c of [X(0), X(30)]) { s.add(f.line(x0, y, c - rr, y, "thin")); x0 = c + rr; }
+    s.add(f.line(x0, y, 330, y, "thin"));
+    for (const x of [-20, -10, 0, 10, 20, 30, 40, 50, 60]) s.add(x === 0 || x === 30 ? "" : f.line(X(x), y - 4, X(x), y + 4, "thin"), f.text(X(x), y + 30, String(x).replace("-", "−"), { cls: "mut", size: 11 }));
+    s.add(f.text(330, y + 30, "cm", { cls: "mut", size: 11, a: "end" }));
+    const isa2 = v.s2 > 0 ? "+" : "−";
+    if (o.kure) for (const [x, q] of [[X(0), "+"], [X(30), isa2]]) s.add(f.line(x, y + 11, x, y + 22, "ln thick"), f.line(x - 9, y + 22, x + 9, y + 22), f.yuk(x, y, q, { r: 11, yaziCls: "b" }));
+    else s.add(f.yuk(X(0), y, "+", { r: 9, yaziCls: "b" }), f.yuk(X(30), y, isa2, { r: 9, yaziCls: "b" }));
+    s.add(f.text(X(0), y - 22, "+" + f.n(v.Q1) + " μC", { size: 11 }), f.text(X(30), y - 22, isa2 + f.n(v.b2) + " μC", { size: 11 }));
+    if (o.yol) {
+      const xa = X(v.xa), xb = X(v.xb), yy = y - 52;
+      s.add(f.polyline([[xa, y - 8], [xa, yy], [xb, yy], [xb, y - 8]], "ln"), f.arrow(xb, yy + 14, xb, y - 8, "ln", 7));
+    }
+    s.add(f.dot(X(v.xa), y, 4), f.dot(X(v.xb), y, 4));
+    if (o.bayrak) s.add(f.line(X(v.xa), y, X(v.xa), y + 14), f.line(X(v.xb), y, X(v.xb), y + 14));
+    s.add(f.text(X(v.xa), y - 16 - (o.yol ? 4 : 0), "A", { cls: "b", halo: true }), f.text(X(v.xb), y - 16 - (o.yol ? 4 : 0), "B", { cls: "b", halo: true }));
+    return s;
+  };
   QB.add({
     id: "fiz-potansiyel-iki-yuk-tasima-is",
     subject: "fizik", topic: "elektrikalan", grade: 11, level: 3,
@@ -308,6 +385,26 @@
       s.add(f.dot(X(v.xa), y, 4), f.text(X(v.xa), y - 16, "A", { cls: "b" }), f.dot(X(v.xb), y, 4), f.text(X(v.xb), y - 16, "B", { cls: "b" }));
       return s;
     },
+    // Kurgular: doğru üzerinde yükler; yalıtkan ray, ayaklı küreler + yalıtkan çubukla taşıma, cetvelli tahta, yüklü iki boncuk
+    scenarios: [
+      { figure: IYT_SEKIL({}) },
+      { figure: IYT_SEKIL({ ray: true, bayrak: true }), text: T(
+        "Yatay, yalıtkan bir rayın üzerinde x = 0 noktasına +{Q1} μC, x = 30 cm noktasına {if:s2 == 1|+|−}{b2} μC'luk iki küçük yük sabitlenmiştir. Bir öğrenci +{q} μC'luk üçüncü bir yükü rayın üzerinde x = {xa} cm noktasından (A) x = {xb} cm noktasına (B) sabit süratle taşıyor. Dış kuvvetin yapması gereken iş kaç mJ'dür? (k = 9 × 10⁹ N·m²/C²; taşınan yük diğer yüklere değmez.)",
+        "Two small charges, +{Q1} μC at x = 0 and {if:s2 == 1|+|−}{b2} μC at x = 30 cm, are fixed on a horizontal insulating rail. A student moves a third charge of +{q} μC along the rail at constant speed from x = {xa} cm (A) to x = {xb} cm (B). How much work, in mJ, must the external force do? (k = 9 × 10⁹ N·m²/C²; the carried charge does not touch the others.)",
+        "Auf einer waagerechten Isolierschiene sind bei x = 0 die kleine Ladung +{Q1} μC und bei x = 30 cm die kleine Ladung {if:s2 == 1|+|−}{b2} μC befestigt. Ein Schüler bewegt eine dritte Ladung von +{q} μC auf der Schiene mit konstanter Geschwindigkeit von x = {xa} cm (A) nach x = {xb} cm (B). Wie viel Arbeit in mJ muss die äußere Kraft verrichten? (k = 9 · 10⁹ N·m²/C²; die bewegte Ladung berührt die anderen nicht.)") },
+      { figure: IYT_SEKIL({ kure: true, yol: true }), text: T(
+        "Yalıtkan ayaklar üzerindeki iki küçük iletken küre, bir doğru boyunca x = 0 noktasında +{Q1} μC ve x = 30 cm noktasında {if:s2 == 1|+|−}{b2} μC yüklüdür. Bir öğrenci, +{q} μC yüklü ufak bir bilyeyi yalıtkan bir çubukla yüklerin üzerinden kaldırarak x = {xa} cm noktasından (A) x = {xb} cm noktasına (B) sabit süratle taşıyor. Dış kuvvetin yaptığı iş kaç mJ'dür? (k = 9 × 10⁹ N·m²/C²; yük kürelere değmez.)",
+        "Two small conducting spheres on insulating stands carry +{Q1} μC at x = 0 and {if:s2 == 1|+|−}{b2} μC at x = 30 cm along a line. A student lifts a tiny +{q} μC bead with an insulating rod over the spheres and moves it at constant speed from x = {xa} cm (A) to x = {xb} cm (B). How much work, in mJ, does the external force do? (k = 9 × 10⁹ N·m²/C²; the bead does not touch the spheres.)",
+        "Zwei kleine leitende Kugeln auf Isolierfüßen tragen entlang einer Geraden bei x = 0 die Ladung +{Q1} μC und bei x = 30 cm die Ladung {if:s2 == 1|+|−}{b2} μC. Ein Schüler hebt eine winzige Kugel mit +{q} μC an einem Isolierstab über die Kugeln hinweg und bewegt sie mit konstanter Geschwindigkeit von x = {xa} cm (A) nach x = {xb} cm (B). Welche Arbeit in mJ verrichtet die äußere Kraft? (k = 9 × 10⁹ N·m²/C²; die Kugel berührt die Kugeln nicht.)") },
+      { figure: IYT_SEKIL({ bayrak: true }), text: T(
+        "Bir elektrostatik deney tahtasında cetvelin x = 0 noktasına +{Q1} μC, x = 30 cm noktasına {if:s2 == 1|+|−}{b2} μC'luk iki yük yapıştırılmıştır. Cetvelin yanındaki bayraklarla işaretlenmiş x = {xa} cm (A) ve x = {xb} cm (B) noktaları arasında, +{q} μC'luk küçük bir yük doğru boyunca sabit süratle taşınıyor. Dış kuvvetin yapması gereken iş kaç mJ'dür? (k = 9 × 10⁹ N·m²/C²; taşınan yük diğer yüklere değmez.)",
+        "On an electrostatics demonstration board, charges of +{Q1} μC at x = 0 and {if:s2 == 1|+|−}{b2} μC at x = 30 cm of the ruler are fixed. A small +{q} μC charge is moved at constant speed along the line between the points marked with flags at x = {xa} cm (A) and x = {xb} cm (B). How much work, in mJ, must the external force do? (k = 9 × 10⁹ N·m²/C²; the carried charge does not touch the others.)",
+        "Auf einer Elektrostatik-Demonstrationstafel sind am Lineal bei x = 0 die Ladung +{Q1} μC und bei x = 30 cm die Ladung {if:s2 == 1|+|−}{b2} μC befestigt. Eine kleine Ladung von +{q} μC wird mit konstanter Geschwindigkeit entlang der Geraden zwischen den mit Fähnchen markierten Punkten bei x = {xa} cm (A) und x = {xb} cm (B) bewegt. Wie viel Arbeit in mJ muss die äußere Kraft verrichten? (k = 9 · 10⁹ N·m²/C²; die bewegte Ladung berührt die anderen nicht.)") },
+      { figure: IYT_SEKIL({ ray: true, kure: true, yol: true }), text: T(
+        "Plastik bir kılavuz çubuğa dizilmiş iki küçük metal boncuktan biri x = 0 noktasında +{Q1} μC, öteki x = 30 cm noktasında {if:s2 == 1|+|−}{b2} μC yüklüdür ve boncuklar yapıştırılmıştır. Bir deneyci, +{q} μC yüklü üçüncü bir boncuğu çubuktan kaldırıp yalıtkan bir cımbızla x = {xa} cm noktasından (A) x = {xb} cm noktasına (B) sabit süratle taşıyor. Dış kuvvetin yaptığı iş kaç mJ'dür? (k = 9 × 10⁹ N·m²/C²; boncuk diğerlerine değmez.)",
+        "Of two small metal beads on a plastic guide rod, one at x = 0 carries +{Q1} μC and the other at x = 30 cm carries {if:s2 == 1|+|−}{b2} μC, and both are glued in place. An experimenter lifts a third bead of +{q} μC off the rod and, with insulating tweezers, moves it at constant speed from x = {xa} cm (A) to x = {xb} cm (B). How much work, in mJ, does the external force do? (k = 9 × 10⁹ N·m²/C²; the bead does not touch the others.)",
+        "Von zwei kleinen Metallperlen an einem Kunststoff-Führungsstab trägt die eine bei x = 0 die Ladung +{Q1} μC und die andere bei x = 30 cm die Ladung {if:s2 == 1|+|−}{b2} μC; beide sind festgeklebt. Ein Experimentator hebt eine dritte Perle mit +{q} μC vom Stab und bewegt sie mit einer isolierenden Pinzette mit konstanter Geschwindigkeit von x = {xa} cm (A) nach x = {xb} cm (B). Welche Arbeit in mJ verrichtet die äußere Kraft? (k = 9 × 10⁹ N·m²/C²; die Perle berührt die anderen nicht.)") },
+    ],
   });
 
   // ---------- adım adım çözümler ----------
