@@ -239,33 +239,77 @@
       lures: [["s1", "1 - s2", "if(s3, mK > mL, mK < mL)"], ["1 - s1", "s2", "if(s3, mK < mL, mK > mL)"]],
     },
     scenarios: [
-      {}, // 1: yaylı arabalar (ana şablon)
-      { // 2: hava rayı arabaları
+      {}, // 1: yayla ayrılan arabalar (ana şablon)
+      { // 2: hava rayı — toplam momentum, depolanan enerji, L'nin momentumu
+        vars: { mK: { values: [1, 2, 3, 4, 5, 6] }, mL: { values: [1, 2, 3, 4, 5, 6] }, vK: { values: [1, 2, 3, 4, 5, 6] }, vL: "mK * vK / mL", vLw: "mL * vK / mK", EK: "0.5 * mK * vK * vK", EL: "0.5 * mL * vL * vL", s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: ["mK != mL", exact("vL", 2), exact("vLw", 2), "vL <= 12", "vLw <= 12", exact("EK + EL", 2), exact("EK", 2), exact("EL", 2)],
+        lures: [["1 - s1", "s2", "s3"], ["s1", "1 - s2", "1 - s3"]],
+        statements: [
+          { text: T("Yay açılırken iki arabadan oluşan sistemin toplam momentumu {if:s1|sıfırdır|{=mK*vK} kg·m/s'dir}.", "While the spring expands the total momentum of the two carts is {if:s1|zero|{=mK*vK} kg·m/s}.", "Während sich die Feder entspannt, ist der Gesamtimpuls der beiden Wagen {if:s1|null|{=mK*vK} kg·m/s}."),
+            truth: "s1" },
+          { text: T("Yayda depolanan esneklik enerjisi {if:s2|{=EK+EL} J|{=EK} J}'dür.", "The elastic energy stored in the spring is {if:s2|{=EK+EL} J|{=EK} J}.", "Die in der Feder gespeicherte Spannenergie beträgt {if:s2|{=EK+EL} J|{=EK} J}."),
+            truth: "s2" },
+          { text: T("L arabasının momentumunun büyüklüğü {if:s3|{=mK*vK}|{=mL*vK}} kg·m/s'dir.", "The magnitude of cart L's momentum is {if:s3|{=mK*vK}|{=mL*vK}} kg·m/s.", "Der Betrag des Impulses von Wagen L beträgt {if:s3|{=mK*vK}|{=mL*vK}} kg·m/s."),
+            truth: "s3" },
+        ],
         text: T(
-          "Sürtünmesiz yatay bir hava rayında, aralarına sıkıştırılmış hafif bir yay konmuş ve bir iple birbirine bağlanmış {mK} kg kütleli K ve {mL} kg kütleli L arabaları durmaktadır. İp yakılınca yay arabaları iterek birbirinden ayırıyor; yaydan ayrıldıktan sonra K arabası {vK} m/s süratle sola gidiyor. Buna göre,",
-          "Carts K ({mK} kg) and L ({mL} kg) are at rest on a frictionless horizontal air track, tied together by a string with a light compressed spring between them. When the string is burnt, the spring pushes the carts apart; after leaving the spring, cart K moves to the left at {vK} m/s. Therefore,",
-          "Die Wagen K ({mK} kg) und L ({mL} kg) ruhen auf einer reibungsfreien waagerechten Luftkissenbahn; sie sind durch einen Faden verbunden, zwischen ihnen ist eine leichte Feder zusammengedrückt. Wird der Faden durchgebrannt, drückt die Feder die Wagen auseinander; danach fährt K mit {vK} m/s nach links. Damit gilt:",
+          "Hava rayında, sürtünmesiz biçimde, {mK} kg kütleli K ve {mL} kg kütleli L kızakları arasında sıkıştırılmış bir yayla durmaktadır. Kızaklar bir mandalla tutuluyor; mandal çekilince yay açılıyor ve K kızağı yaydan ayrıldıktan sonra {vK} m/s süratle sola gidiyor. Yay hafiftir. Buna göre,",
+          "On a frictionless air track sleds K ({mK} kg) and L ({mL} kg) rest with a compressed spring between them, held by a catch. When the catch is released the spring expands and, after leaving the spring, K moves left at {vK} m/s. The spring is light. Therefore,",
+          "Auf einer reibungsfreien Luftkissenbahn ruhen die Gleiter K ({mK} kg) und L ({mL} kg) mit einer dazwischen gespannten Feder, von einer Sperre gehalten. Nach dem Lösen der Sperre entspannt sich die Feder, und K fährt nach dem Verlassen der Feder mit {vK} m/s nach links. Die Feder ist leicht. Damit gilt:",
         ),
       },
-      { // 3: buzda iki yük arabası
+      { // 3: buz pisti — kinetik enerjiler
+        vars: { mK: { values: [1, 2, 3, 4, 5, 6] }, mL: { values: [1, 2, 3, 4, 5, 6] }, vK: { values: [1, 2, 3, 4, 5, 6] }, vL: "mK * vK / mL", vLw: "mL * vK / mK", EK: "0.5 * mK * vK * vK", EL: "0.5 * mL * vL * vL", s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: ["mK != mL", exact("vL", 2), exact("vLw", 2), "vL <= 12", "vLw <= 12", exact("EK", 2), exact("EL", 2), "0.5 * mL * vK * vK == round(100 * 0.5 * mL * vK * vK) / 100"],
+        lures: [["1 - s1", "s2", "s3"], ["s1", "1 - s2", "1 - s3"]],
+        statements: [
+          { text: T("K yük arabasının kinetik enerjisi {if:s1|{=EK} J|{=2*EK} J}'dür.", "The kinetic energy of freight car K is {if:s1|{=EK} J|{=2*EK} J}.", "Die kinetische Energie des Güterwagens K beträgt {if:s1|{=EK} J|{=2*EK} J}."),
+            truth: "s1" },
+          { text: T("L yük arabasının kinetik enerjisi {if:s2|{=EL} J|{=0.5*mL*vK*vK} J}'dür.", "The kinetic energy of freight car L is {if:s2|{=EL} J|{=0.5*mL*vK*vK} J}.", "Die kinetische Energie des Güterwagens L beträgt {if:s2|{=EL} J|{=0.5*mL*vK*vK} J}."),
+            truth: "s2" },
+          { text: T("İki arabanın kinetik enerjileri toplamı, yalnız K'nin kinetik enerjisinden {if:s3|büyüktür|küçüktür}.", "The sum of the kinetic energies of the two cars is {if:s3|greater|smaller} than the kinetic energy of K alone.", "Die Summe der kinetischen Energien beider Wagen ist {if:s3|größer|kleiner} als die kinetische Energie von K allein."),
+            truth: "s3" },
+        ],
         text: T(
-          "Buz pistinde, aralarına sıkıştırılmış hafif bir yay konmuş ve bir telle birbirine bağlanmış {mK} kg kütleli K ve {mL} kg kütleli L yük arabaları durmaktadır. Tel kesilince yay arabaları iterek birbirinden ayırıyor; yaydan ayrıldıktan sonra K arabası {vK} m/s süratle sola gidiyor. (Buzla sürtünme önemsizdir.) Buna göre,",
-          "Freight carts K ({mK} kg) and L ({mL} kg) are at rest on an ice rink, tied together by a wire with a light compressed spring between them. When the wire is cut, the spring pushes the carts apart; after leaving the spring, cart K moves to the left at {vK} m/s. (Friction with the ice is negligible.) Therefore,",
-          "Die Lastwagen K ({mK} kg) und L ({mL} kg) ruhen auf einer Eisfläche; sie sind durch einen Draht verbunden, zwischen ihnen ist eine leichte Feder zusammengedrückt. Wird der Draht durchtrennt, drückt die Feder die Wagen auseinander; danach fährt K mit {vK} m/s nach links. (Die Reibung mit dem Eis ist vernachlässigbar.) Damit gilt:",
+          "Buz pistinde, sürtünmesiz sayılabilecek bir yüzeyde, {mK} kg kütleli K ve {mL} kg kütleli L yük arabaları bir telle bağlanmış, aralarında sıkıştırılmış hafif bir yay bulunmaktadır. Tel kesilince yay arabaları iter; yaydan ayrılınca K arabası {vK} m/s süratle sola gider. Buna göre aşağıdaki yargılardan hangileri doğrudur?",
+          "On an ice rink, on a surface that can be treated as frictionless, freight cars K ({mK} kg) and L ({mL} kg) are tied together by a wire with a light compressed spring between them. When the wire is cut the spring pushes the cars apart; after leaving the spring, K moves left at {vK} m/s. Which of the following statements are correct?",
+          "Auf einer Eisfläche, die als reibungsfrei gelten kann, sind die Güterwagen K ({mK} kg) und L ({mL} kg) durch einen Draht verbunden, dazwischen sitzt eine leichte gespannte Feder. Wird der Draht durchtrennt, stößt die Feder die Wagen auseinander; nach dem Verlassen der Feder fährt K mit {vK} m/s nach links. Welche der folgenden Aussagen sind richtig?",
         ),
       },
-      { // 4: laboratuvar arabaları, kıskaç
+      { // 4: laboratuvar rayı — itme, kütle merkezi, süratlerin oranı
+        vars: { mK: { values: [1, 2, 3, 4, 5, 6] }, mL: { values: [1, 2, 3, 4, 5, 6] }, vK: { values: [1, 2, 3, 4, 5, 6] }, vL: "mK * vK / mL", vLw: "mL * vK / mK", EK: "0.5 * mK * vK * vK", EL: "0.5 * mL * vL * vL", s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: ["mK != mL", exact("vL", 2), exact("vLw", 2), "vL <= 12", "vLw <= 12"],
+        lures: [["1 - s1", "s2", "s3"], ["s1", "1 - s2", "1 - s3"]],
+        statements: [
+          { text: T("Yayın K arabasına uyguladığı itmenin büyüklüğü {if:s1|{=mK*vK}|{=mK*vK/2}} N·s'dir.", "The magnitude of the impulse the spring gives to cart K is {if:s1|{=mK*vK}|{=mK*vK/2}} N·s.", "Der Betrag des Kraftstoßes der Feder auf Wagen K beträgt {if:s1|{=mK*vK}|{=mK*vK/2}} N·s."),
+            truth: "s1" },
+          { text: T("Yay açılırken iki arabanın kütle merkezi {if:s2|hareketsiz kalır|K'nin gittiği yönde ilerler}.", "While the spring expands the centre of mass of the two carts {if:s2|stays at rest|moves in the direction of K}.", "Während sich die Feder entspannt, {if:s2|bleibt der Schwerpunkt der beiden Wagen in Ruhe|bewegt sich der Schwerpunkt in Richtung von K}."),
+            truth: "s2" },
+          { text: T("L arabasının süratinin K'ninkine oranı {if:s3|{mK}/{mL}|{mL}/{mK}}'dir.", "The ratio of the speed of cart L to that of cart K is {if:s3|{mK}/{mL}|{mL}/{mK}}.", "Das Verhältnis der Geschwindigkeit von Wagen L zu der von Wagen K beträgt {if:s3|{mK}/{mL}|{mL}/{mK}}."),
+            truth: "s3" },
+        ],
         text: T(
-          "Sürtünmesiz yatay bir laboratuvar rayında, bir mandalla sıkıştırılmış hafif bir yayın iki ucuna dayanan {mK} kg kütleli K ve {mL} kg kütleli L arabaları durmaktadır. Mandal çekilince yay arabaları iterek birbirinden ayırıyor; yaydan ayrıldıktan sonra K arabası {vK} m/s süratle sola gidiyor. Buna göre,",
-          "Carts K ({mK} kg) and L ({mL} kg) rest against the two ends of a light spring held compressed by a catch on a frictionless horizontal lab track. When the catch is released, the spring pushes the carts apart; after leaving the spring, cart K moves to the left at {vK} m/s. Therefore,",
-          "Die Wagen K ({mK} kg) und L ({mL} kg) liegen an den beiden Enden einer leichten Feder, die durch eine Klinke auf einer reibungsfreien waagerechten Laborschiene zusammengedrückt gehalten wird. Wird die Klinke gelöst, drückt die Feder die Wagen auseinander; danach fährt K mit {vK} m/s nach links. Damit gilt:",
+          "Sürtünmesiz yatay bir laboratuvar rayında, bir mandalla sıkıştırılmış hafif bir yayın iki ucuna dayanan {mK} kg kütleli K ve {mL} kg kütleli L arabaları durmaktadır. Mandal açılınca yay arabaları ayırır ve K arabası yaydan çıktıktan sonra sola {vK} m/s süratle gider. Bu durumda,",
+          "On a frictionless horizontal laboratory track carts K ({mK} kg) and L ({mL} kg) rest against the two ends of a light spring compressed by a catch. When the catch is opened the spring separates the carts and K leaves it moving left at {vK} m/s. In this situation,",
+          "Auf einer reibungsfreien waagerechten Laborbahn ruhen die Wagen K ({mK} kg) und L ({mL} kg) an den beiden Enden einer leichten Feder, die durch eine Sperre gespannt ist. Öffnet man die Sperre, trennt die Feder die Wagen, und K fährt nach dem Verlassen der Feder mit {vK} m/s nach links. In dieser Situation gilt:",
         ),
       },
-      { // 5: oyuncak arabalar
+      { // 5: masa — göreli sürat, etki–tepki, hız oranı
+        vars: { mK: { values: [1, 2, 3, 4, 5, 6] }, mL: { values: [1, 2, 3, 4, 5, 6] }, vK: { values: [1, 2, 3, 4, 5, 6] }, vL: "mK * vK / mL", vLw: "mL * vK / mK", EK: "0.5 * mK * vK * vK", EL: "0.5 * mL * vL * vL", s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: ["mK != mL", exact("vL", 2), exact("vLw", 2), "vL <= 12", "vLw <= 12", "abs(vL - vK) > 0.001"],
+        lures: [["1 - s1", "s2", "s3"], ["s1", "1 - s2", "1 - s3"]],
+        statements: [
+          { text: T("İki araba birbirinden {if:s1|{=vK+vL}|{=abs(vL-vK)}} m/s'lik bağıl süratle uzaklaşır.", "The two cars move apart with a relative speed of {if:s1|{=vK+vL}|{=abs(vL-vK)}} m/s.", "Die beiden Wagen entfernen sich mit einer Relativgeschwindigkeit von {if:s1|{=vK+vL}|{=abs(vL-vK)}} m/s voneinander."),
+            truth: "s1" },
+          { text: T("Yay, arabaların her birine {if:s2|aynı büyüklükte|farklı büyüklükte} bir kuvvet uygular.", "The spring exerts a force of {if:s2|the same|a different} magnitude on each of the cars.", "Die Feder übt auf jeden der Wagen eine Kraft {if:s2|gleichen|unterschiedlichen} Betrags aus."),
+            truth: "s2" },
+          { text: T("Kütlesi {if:s3|daha küçük olan|daha büyük olan} araba daha büyük süratle gider.", "The car with the {if:s3|smaller|larger} mass moves with the greater speed.", "Der Wagen mit der {if:s3|kleineren|größeren} Masse fährt mit der größeren Geschwindigkeit."),
+            truth: "s3" },
+        ],
         text: T(
-          "Sürtünmesiz yatay bir masada, aralarına sıkıştırılmış hafif bir yay konmuş ve bir ipliğe bağlanmış {mK} kg kütleli K ve {mL} kg kütleli L oyuncak arabaları durmaktadır. İplik yakılınca yay arabaları iterek birbirinden ayırıyor; yaydan ayrıldıktan sonra K arabası {vK} m/s süratle sola gidiyor. Buna göre,",
-          "Toy carts K ({mK} kg) and L ({mL} kg) are at rest on a frictionless horizontal table, tied together by a thread with a light compressed spring between them. When the thread is burnt, the spring pushes the carts apart; after leaving the spring, cart K moves to the left at {vK} m/s. Therefore,",
-          "Die Spielzeugwagen K ({mK} kg) und L ({mL} kg) ruhen auf einem reibungsfreien waagerechten Tisch; sie sind durch einen Faden verbunden, zwischen ihnen ist eine leichte Feder zusammengedrückt. Wird der Faden durchgebrannt, drückt die Feder die Wagen auseinander; danach fährt K mit {vK} m/s nach links. Damit gilt:",
+          "Sürtünmesiz yatay bir masada, ipliğe bağlanmış ve arası sıkıştırılmış hafif bir yayla ayrılan {mK} kg kütleli K ve {mL} kg kütleli L oyuncak arabaları durmaktadır. İplik yakılınca arabalar ayrılıyor ve yaydan ayrıldıktan sonra K arabası {vK} m/s süratle sola gidiyor. Buna göre,",
+          "On a frictionless horizontal table toy cars K ({mK} kg) and L ({mL} kg) rest tied by a thread with a light compressed spring between them. When the thread is burnt the cars separate and, after leaving the spring, K moves left at {vK} m/s. Therefore,",
+          "Auf einem reibungsfreien waagerechten Tisch ruhen die Spielzeugautos K ({mK} kg) und L ({mL} kg), durch einen Faden zusammengehalten, mit einer leichten gespannten Feder dazwischen. Wird der Faden verbrannt, trennen sich die Autos, und K fährt nach dem Verlassen der Feder mit {vK} m/s nach links. Damit gilt:",
         ),
       },
     ],

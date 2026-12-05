@@ -2613,6 +2613,11 @@ const SOLVERS = {
     statements: (s) => {
       const vL = (s.mK * s.vK) / s.mL, EK = 0.5 * s.mK * s.vK ** 2, EL = 0.5 * s.mL * vL ** 2;
       const shown = s.s1 ? s.vL : s.vLw, JK = s.mK * s.vK, JL = s.mL * vL;
+      const k = s.kurgu || 1, eq = (a, b) => Math.abs(a - b) < 1e-9;
+      if (k === 2) return [s.s1 ? true : false, s.s2 ? true : false, s.s3 ? eq(JK, JL) : false]; // toplam p = 0; E_yay = EK + EL; |pL| = |pK|
+      if (k === 3) return [s.s1 ? true : false, s.s2 ? true : false, s.s3 ? EK + EL > EK : EK + EL < EK];
+      if (k === 4) return [s.s1 ? true : false, s.s2 ? true : false, s.s3 ? eq(vL / s.vK, s.mK / s.mL) : eq(vL / s.vK, s.mL / s.mK)];
+      if (k === 5) return [s.s1 ? true : eq(Math.abs(vL - s.vK), s.vK + vL), s.s2 ? true : false, s.s3 ? vL > s.vK === (s.mL < s.mK) : vL > s.vK === (s.mL > s.mK)];
       return [Math.abs(shown - vL) < 1e-9, s.s2 ? Math.abs(JK - JL) < 1e-9 : Math.abs(JK - JL) > 1e-9, s.s3 ? EK < EL : EK > EL];
     },
   },
