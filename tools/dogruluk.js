@@ -2407,10 +2407,14 @@ const SOLVERS = {
   } },
   // --- manyetizma, çeşitlendirme (fizik-manyetizma-gel.js): vektörel alanlar (Biot–Savart yönleri), F = I·L × B ---
   "fiz11-manyetizma-makara-icinde-tel-kuvvet": (s) => {
-    const mu0 = 4 * 3 * 1e-7, n = s.N / (s.l / 100), B = mu0 * n * s.I1;
+    // kurgu 2: telin akımı (F verilir), 3: makara akımı, 4: tel eksenle 30°, 5: sarım yoğunluğu (sarım/cm)
+    const k = s.kurgu || 1, mu0 = 4 * 3 * 1e-7, n = k === 5 ? s.n * 100 : s.N / (s.l / 100), B = mu0 * n * s.I1;
     // tel x ekseninde, B z ekseninde: |I·L × B|
-    const Lv = [s.Lw / 100, 0, 0], Bv = [0, 0, B];
+    const th = k === 4 ? Math.PI / 6 : Math.PI / 2;
+    const Lv = [(s.Lw / 100) * Math.sin(th), 0, (s.Lw / 100) * Math.cos(th)], Bv = [0, 0, B];
     const c = [Lv[1] * Bv[2] - Lv[2] * Bv[1], Lv[2] * Bv[0] - Lv[0] * Bv[2], Lv[0] * Bv[1] - Lv[1] * Bv[0]];
+    if (k === 2) return (s.F / 1000) / Math.hypot(...c);
+    if (k === 3) { const Bn = (s.F / 1000) / (s.I2 * s.Lw / 100); return Bn / (mu0 * n); }
     return Math.hypot(...c) * s.I2 * 1000;
   },
   "fiz11-manyetizma-iki-tel-bileske-alan": (s) => {

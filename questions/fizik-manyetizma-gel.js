@@ -47,6 +47,70 @@
       "A current of {I1} A flows through an air-core solenoid {l} cm long with {N} turns. A straight wire is placed in the uniform magnetic field inside the solenoid, perpendicular to its axis; the part of the wire inside the field is {Lw} cm long and carries {I2} A. What is the magnitude of the magnetic force on the wire, in mN? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3)",
       "Durch eine {l} cm lange Spule ohne Kern mit {N} Windungen fließt ein Strom von {I1} A. In das homogene Magnetfeld im Inneren wird senkrecht zur Spulenachse ein gerader Draht gebracht; das Drahtstück im Feld ist {Lw} cm lang und führt {I2} A. Wie groß ist die magnetische Kraft auf den Draht in mN? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3)",
     ),
+    // Kurgular: kuvvet (ana), telin akımı istenir (akım terazisi), makara akımı istenir, tel eksenle 30° (sin 30° = 0,5), sarım yoğunluğu (sarım/cm) verilir.
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: akım terazisi: telin akımı istenir
+        vars: { N: { values: [200, 300, 400, 500, 600, 1000, 1200] }, l: { values: [20, 30, 40, 50, 60] }, I1: { values: [2, 3, 4, 5, 6, 10] }, Lw: { values: [2, 3, 4, 5, 6, 8, 10] }, I2: { values: [2, 3, 4, 5, 6, 8, 10] }, B: "12e-7 * N * I1 / (l / 100)", F: "B * I2 * (Lw / 100) * 1000" },
+        where: [exact("F", 2), "F >= 0.5", "F <= 200", ...distinct(["I2", "I2 * 3", "I2 / 2", "I2 * 100", "I2 * 2"], 0)],
+        answer: "I2", decimals: 0, unit: "A",
+        distractors: ["I2 * 3", "I2 / 2", "I2 * 100", "I2 * 2"],
+        text: T(
+          "Bir akım terazisinde boyu {l} cm, sarım sayısı {N} olan çekirdeksiz makaradan {I1} A akım geçiriliyor. Makaranın içindeki düzgün alana eksenine dik yerleştirilen, alan içindeki kısmı {Lw} cm olan bir telin üzerinde {F} mN'luk manyetik kuvvet ölçülüyor. Telden geçen akım kaç A'dir? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3)",
+          "In a current balance an air-core solenoid {l} cm long with {N} turns carries {I1} A. A wire placed perpendicular to the axis in the uniform field inside, with {Lw} cm of it in the field, experiences a magnetic force of {F} mN. What current flows through the wire, in A? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3)",
+          "In einer Stromwaage führt eine {l} cm lange Spule ohne Kern mit {N} Windungen {I1} A. Auf einen Draht, der senkrecht zur Achse im homogenen Feld im Inneren liegt und mit {Lw} cm im Feld ist, wirkt eine magnetische Kraft von {F} mN. Welcher Strom fließt durch den Draht, in A? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3)"),
+        steps: {
+          tr: ["Makaranın içindeki alan: B = μ<sub>0</sub>·N·I<sub>1</sub> / ℓ = 4 · 3 · 10<sup>−7</sup> · {N} · {I1} / {=l/100} = {=B:5} T.", "Tel alana dik olduğundan F = B·I<sub>2</sub>·L → I<sub>2</sub> = F / (B·L); F = {F:2} mN = {=F/1000:5} N, L = {=Lw/100} m.", "I<sub>2</sub> = {=F/1000:5} / ({=B:5} · {=Lw/100}) = {I2} A. (Sık hata: mN'yi N'ye çevirmemek.)"],
+          en: ["Field inside the solenoid: B = μ<sub>0</sub>·N·I<sub>1</sub> / ℓ = 4 · 3 · 10<sup>−7</sup> · {N} · {I1} / {=l/100} = {=B:5} T.", "The wire is perpendicular to the field, so F = B·I<sub>2</sub>·L → I<sub>2</sub> = F / (B·L); F = {F:2} mN = {=F/1000:5} N, L = {=Lw/100} m.", "I<sub>2</sub> = {=F/1000:5} / ({=B:5} · {=Lw/100}) = {I2} A. (Common mistake: not converting mN to N.)"],
+          de: ["Feld in der Spule: B = μ<sub>0</sub>·N·I<sub>1</sub> / ℓ = 4 · 3 · 10<sup>−7</sup> · {N} · {I1} / {=l/100} = {=B:5} T.", "Der Draht steht senkrecht zum Feld: F = B·I<sub>2</sub>·L → I<sub>2</sub> = F / (B·L); F = {F:2} mN = {=F/1000:5} N, L = {=Lw/100} m.", "I<sub>2</sub> = {=F/1000:5} / ({=B:5} · {=Lw/100}) = {I2} A. (Häufiger Fehler: mN nicht in N umrechnen.)"],
+        },
+      },
+      { // 3: makara akımı istenir
+        vars: { N: { values: [200, 300, 400, 500, 600, 1000, 1200] }, l: { values: [20, 30, 40, 50, 60] }, I1: { values: [2, 3, 4, 5, 6, 10] }, Lw: { values: [2, 3, 4, 5, 6, 8, 10] }, I2: { values: [2, 3, 4, 5, 6, 8, 10] }, B: "12e-7 * N * I1 / (l / 100)", F: "B * I2 * (Lw / 100) * 1000" },
+        where: [exact("F", 2), "F >= 0.5", "F <= 200", ...distinct(["I1", "I1 * 3", "I1 / 2", "I1 * 2", "I1 * l / 10"], 0)],
+        answer: "I1", decimals: 0, unit: "A",
+        distractors: ["I1 * 3", "I1 / 2", "I1 * 2", "I1 * l / 10"],
+        text: T(
+          "Boyu {l} cm ve sarım sayısı {N} olan çekirdeksiz bir makaranın içinde, eksenine dik duran ve alan içindeki kısmı {Lw} cm olan bir telden {I2} A akım geçmektedir. Tele {F} mN'luk manyetik kuvvet etki ettiğine göre makaradan geçen akım kaç A'dir? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3)",
+          "Inside an air-core solenoid {l} cm long with {N} turns, a wire perpendicular to the axis, with {Lw} cm of it in the field, carries {I2} A. The magnetic force on the wire is {F} mN. What current flows through the solenoid, in A? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3)",
+          "In einer Spule ohne Kern, {l} cm lang mit {N} Windungen, führt ein senkrecht zur Achse liegender Draht, von dem {Lw} cm im Feld sind, {I2} A. Die magnetische Kraft auf den Draht beträgt {F} mN. Welcher Strom fließt durch die Spule, in A? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3)"),
+        steps: {
+          tr: ["Tel alana dik: F = B·I<sub>2</sub>·L → B = F / (I<sub>2</sub>·L) = {=F/1000:5} / ({I2} · {=Lw/100}) = {=B:5} T.", "Makara içinde B = μ<sub>0</sub>·N·I<sub>1</sub> / ℓ → I<sub>1</sub> = B·ℓ / (μ<sub>0</sub>·N).", "I<sub>1</sub> = {=B:5} · {=l/100} / (4 · 3 · 10<sup>−7</sup> · {N}) = {I1} A. (Sık hata: ℓ'yi cm olarak bırakmak.)"],
+          en: ["The wire is perpendicular to the field: F = B·I<sub>2</sub>·L → B = F / (I<sub>2</sub>·L) = {=F/1000:5} / ({I2} · {=Lw/100}) = {=B:5} T.", "Inside the solenoid B = μ<sub>0</sub>·N·I<sub>1</sub> / ℓ → I<sub>1</sub> = B·ℓ / (μ<sub>0</sub>·N).", "I<sub>1</sub> = {=B:5} · {=l/100} / (4 · 3 · 10<sup>−7</sup> · {N}) = {I1} A. (Common mistake: leaving ℓ in cm.)"],
+          de: ["Der Draht steht senkrecht zum Feld: F = B·I<sub>2</sub>·L → B = F / (I<sub>2</sub>·L) = {=F/1000:5} / ({I2} · {=Lw/100}) = {=B:5} T.", "In der Spule gilt B = μ<sub>0</sub>·N·I<sub>1</sub> / ℓ → I<sub>1</sub> = B·ℓ / (μ<sub>0</sub>·N).", "I<sub>1</sub> = {=B:5} · {=l/100} / (4 · 3 · 10<sup>−7</sup> · {N}) = {I1} A. (Häufiger Fehler: ℓ in cm lassen.)"],
+        },
+      },
+      { // 4: tel eksenle 30° açı yapar
+        vars: { N: { values: [200, 300, 400, 500, 600, 1000, 1200] }, l: { values: [20, 30, 40, 50, 60] }, I1: { values: [2, 3, 4, 5, 6, 10] }, Lw: { values: [2, 3, 4, 5, 6, 8, 10] }, I2: { values: [2, 3, 4, 5, 6, 8, 10] }, B: "12e-7 * N * I1 / (l / 100)", F: "B * I2 * (Lw / 100) * 1000", Fa: "F / 2" },
+        where: [exact("Fa", 2), "Fa >= 0.5", "Fa <= 200", ...distinct(["Fa", "F", "F * 0.87", "F / 4", "F * 2"], 2)],
+        answer: "Fa", decimals: 2, unit: "mN",
+        distractors: ["F", "F * 0.87", "F / 4", "F * 2"],
+        text: T(
+          "Bir deneyde, {N} sarımlı ve {l} cm boyundaki çekirdeksiz makara {I1} A ile besleniyor. Eğik tutulan {Lw} cm'lik iletken tel makaranın içindeki alanla 30° açı yapıyor ve {I2} A taşıyor. Telin üzerindeki manyetik kuvvet kaç mN'dir? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3, sin 30° = 0,5)",
+          "A current of {I1} A flows through an air-core solenoid {l} cm long with {N} turns. A straight wire is placed inside it at 30° to the axis; the part of the wire in the field is {Lw} cm long and carries {I2} A. What is the magnitude of the magnetic force on the wire, in mN? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3, sin 30° = 0.5)",
+          "Durch eine {l} cm lange Spule ohne Kern mit {N} Windungen fließt ein Strom von {I1} A. Ein gerader Draht liegt im Inneren unter 30° zur Achse; das Drahtstück im Feld ist {Lw} cm lang und führt {I2} A. Wie groß ist die magnetische Kraft auf den Draht in mN? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3, sin 30° = 0,5)"),
+        steps: {
+          tr: ["Makaranın içindeki alan eksen boyuncadır: B = μ<sub>0</sub>·N·I<sub>1</sub> / ℓ = 4 · 3 · 10<sup>−7</sup> · {N} · {I1} / {=l/100} = {=B:5} T.", "Tel alanla 30° yaptığından F = B·I<sub>2</sub>·L·sin 30° = {=B:5} · {I2} · {=Lw/100} · 0,5.", "F = {Fa:2} mN. (Sık hata: sinθ'yı katmamak: {F:2} mN; ya da cos 30° kullanmak.)"],
+          en: ["The field inside the solenoid is along its axis: B = μ<sub>0</sub>·N·I<sub>1</sub> / ℓ = 4 · 3 · 10<sup>−7</sup> · {N} · {I1} / {=l/100} = {=B:5} T.", "The wire makes 30° with the field, so F = B·I<sub>2</sub>·L·sin 30° = {=B:5} · {I2} · {=Lw/100} · 0.5.", "F = {Fa:2} mN. (Common mistake: leaving out sinθ: {F:2} mN; or using cos 30°.)"],
+          de: ["Das Feld in der Spule liegt längs der Achse: B = μ<sub>0</sub>·N·I<sub>1</sub> / ℓ = 4 · 3 · 10<sup>−7</sup> · {N} · {I1} / {=l/100} = {=B:5} T.", "Der Draht bildet 30° mit dem Feld: F = B·I<sub>2</sub>·L·sin 30° = {=B:5} · {I2} · {=Lw/100} · 0,5.", "F = {Fa:2} mN. (Häufiger Fehler: sinθ weglassen: {F:2} mN; oder cos 30° nehmen.)"],
+        },
+      },
+      { // 5: sarım yoğunluğu (sarım/cm) verilir
+        vars: { n: { values: [5, 8, 10, 12, 15, 20] }, I1: { values: [2, 3, 4, 5, 6, 10] }, Lw: { values: [2, 3, 4, 5, 6, 8, 10] }, I2: { values: [2, 3, 4, 5, 6, 8, 10] }, B: "12e-7 * 100 * n * I1", F: "B * I2 * (Lw / 100) * 1000" },
+        where: [exact("F", 2), "F >= 0.5", "F <= 200", ...distinct(["F", "F * 100", "F / 100", "F / 3", "F * 3"], 2)],
+        answer: "F", decimals: 2, unit: "mN",
+        distractors: ["F * 100", "F / 100", "F / 3", "F * 3"],
+        text: T(
+          "Çekirdeksiz uzun bir makaranın her santimetresinde {n} sarım vardır ve makaradan {I1} A akım geçmektedir. Makaranın içine, eksenine dik biçimde yerleştirilen ve alan içindeki kısmı {Lw} cm olan bir telden {I2} A akım geçiyor. Tele etki eden manyetik kuvvet kaç mN'dir? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3)",
+          "A long air-core solenoid has {n} turns in every centimetre and carries {I1} A. A wire placed inside it perpendicular to the axis, with {Lw} cm of it in the field, carries {I2} A. What is the magnetic force on the wire, in mN? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3)",
+          "Eine lange Spule ohne Kern hat {n} Windungen pro Zentimeter und führt {I1} A. Ein senkrecht zur Achse im Inneren liegender Draht, von dem {Lw} cm im Feld sind, führt {I2} A. Wie groß ist die magnetische Kraft auf den Draht in mN? (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A, π = 3)"),
+        steps: {
+          tr: ["Sarım yoğunluğu {n} sarım/cm = {=100*n} sarım/m. Makaranın içinde B = μ<sub>0</sub>·n·I<sub>1</sub> = 4 · 3 · 10<sup>−7</sup> · {=100*n} · {I1} = {=B:5} T.", "Tel alana dik olduğundan F = B·I<sub>2</sub>·L = {=B:5} · {I2} · {=Lw/100} = {=F/1000:5} N.", "F = {F:2} mN. (Sık hata: n'yi sarım/cm bırakmak: kuvvet 100 kat küçük çıkar.)"],
+          en: ["Turn density {n} turns/cm = {=100*n} turns/m. Inside the solenoid B = μ<sub>0</sub>·n·I<sub>1</sub> = 4 · 3 · 10<sup>−7</sup> · {=100*n} · {I1} = {=B:5} T.", "The wire is perpendicular to the field, so F = B·I<sub>2</sub>·L = {=B:5} · {I2} · {=Lw/100} = {=F/1000:5} N.", "F = {F:2} mN. (Common mistake: leaving n in turns/cm: the force comes out 100 times too small.)"],
+          de: ["Windungsdichte {n} Windungen/cm = {=100*n} Windungen/m. In der Spule gilt B = μ<sub>0</sub>·n·I<sub>1</sub> = 4 · 3 · 10<sup>−7</sup> · {=100*n} · {I1} = {=B:5} T.", "Der Draht steht senkrecht zum Feld: F = B·I<sub>2</sub>·L = {=B:5} · {I2} · {=Lw/100} = {=F/1000:5} N.", "F = {F:2} mN. (Häufiger Fehler: n in Windungen/cm lassen: die Kraft wird 100-mal zu klein.)"],
+        },
+      },
+    ],
   });
 
   // ---------- 2) İki paralel telin bir noktadaki bileşke manyetik alanı (şekilli) ----------
