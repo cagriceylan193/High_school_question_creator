@@ -1739,12 +1739,24 @@ const SOLVERS = {
   },
   // --- kaldırma kuvveti, çeşitlendirme (fizik-kaldirma-gel.js): sayarak üst sınır, gizli özkütleyle ρgV ---
   "fiz9-kaldirma-sal-kisi-sayisi": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) { const cap = s.N * 0.2 * 1000 * G; let n = 0; while ((s.N * s.mv + s.mpl + (n + 1) * s.mp) * G <= cap + 1e-6) n++; return n; }     // varil + platform + kişiler
+    if (k === 3) { const cap = s.Vi * 1000 * G; let n = 0; while ((s.Vi * s.di + s.mx + (n + 1) * s.mp) * G <= cap + 1e-6) n++; return n; }          // buz + malzeme + kişiler
+    if (k === 4) { const cap = s.N * s.Vl * 1000 * G; return (cap - (s.N * s.Vl * s.dw + s.np * s.mp) * G) / G; }                                  // kalan yük
+    if (k === 5) { const W = (s.A * s.H * s.dw + s.n * s.mp) * G; return (W / (1000 * G * s.A)) * 100; }                                           // batma derinliği (cm)
     const V = s.N * s.Vl, cap = V * 1000 * G;                        // tam batınca kaldırma kuvveti (N)
     let n = 0;
     while ((V * s.dw + s.mx + (n + 1) * s.mp) * G <= cap + 1e-6) n++;
     return n;
   },
-  "fiz9-kaldirma-basinc-farki-blok": (s) => s.dl * G * (s.c / 100) * (s.A * 1e-4),   // ρ · g · V_blok
+  "fiz9-kaldirma-basinc-farki-blok": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 4) return (s.dl * G * (s.h1 / 100)) * (s.A * 1e-4);                                      // yalnız üst yüzeydeki aşağı yönlü kuvvet
+    if (k === 5) return (800 * G * (s.a / 100) + 1000 * G * (s.b / 100)) * (s.A * 1e-4);               // iki katmanlı sıvı: ΔP · A
+    if (k === 2) return s.dl * G * (s.c / 100) * (3 * s.r * s.r * 1e-4);                                // π = 3 alınır: d g h · π r²
+    if (k === 3) return s.dl * G * (s.c / 100) * (s.A * 1e-4);                                         // d g V_blok
+    return s.dl * G * (s.c / 100) * (s.A * 1e-4);
+  },
   "fiz9-kaldirma-deney-degisken-yargi": {
     statements: (s) => {
       const row = (p) => ({ m: s["m" + p], V: s["V" + p], d: s["d" + p] });

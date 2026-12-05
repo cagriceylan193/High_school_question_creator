@@ -61,30 +61,70 @@
       "In einem Naturcamp werden {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Floß zusammengebunden. Das Holz hat die Dichte {dw} kg/m³. Auf das Floß werden {mx} kg Campingausrüstung geladen. Wie viele Personen, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Floß steigen, ohne dass seine Oberseite unter die Wasseroberfläche des Sees sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse und Volumen der Seile sind vernachlässigbar.)",
     ),
     scenarios: [
-      {}, // 1: doğa kampı
-      { // 2: nehir geçişi
+      {}, // 1: kütük salı (doğa kampı)
+      { // 2: boş plastik varillerden sal
+        vars: {
+          N: { values: [4, 6, 8] }, mv: { values: [10, 12, 15] }, mpl: { values: [80, 100, 120, 150] }, mp: { values: [70, 75, 80] },
+          V: "N * 0.2", r: "(V * 1000 - N * mv - mpl) / mp", n: "floor(r + 0.000001)",
+          d1: "floor(V * 1000 / mp + 0.000001)", d2: "floor((V * 1000 - N * mv) / mp + 0.000001)", d3: "n + 1", d4: "floor((N * mv + mpl) / mp + 0.000001)",
+        },
+        where: ["r >= 2", "r <= 30", "not (" + isInt("r") + ")", "d4 >= 1", ...distinct(["n", "d1", "d2", "d3", "d4"], 0)],
         text: T(
-          "Bir nehri geçmek isteyen bir ekip, her birinin hacmi {Vl} m³ olan {N} kütüğü yan yana bağlayarak bir sal yapıyor. Kütüklerin yapıldığı tahtanın özkütlesi {dw} kg/m³'tür. Sala {mx} kg kütleli malzeme yükleniyor. Donanımıyla birlikte her birinin kütlesi {mp} kg olan kişiler, salın üst yüzeyi nehir suyunun altına inmeden sala en çok kaç kişi binebilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²; iplerin kütlesi ve hacmi önemsizdir.)",
-          "A team wanting to cross a river ties {N} logs, each of volume {Vl} m³, side by side to make a raft. The wood of the logs has a density of {dw} kg/m³. {mx} kg of equipment is loaded on the raft. How many people, each with equipment having a mass of {mp} kg, can board the raft at most without its top surface sinking below the river surface? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; the mass and volume of the ropes are negligible.)",
-          "Ein Team, das einen Fluss überqueren will, bindet {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Floß zusammen. Das Holz hat die Dichte {dw} kg/m³. Auf das Floß werden {mx} kg Material geladen. Wie viele Personen, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Floß steigen, ohne dass seine Oberseite unter die Wasseroberfläche des Flusses sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse und Volumen der Seile sind vernachlässigbar.)"),
+          "Bir liman kenarında, her biri 200 litrelik ağzı kapalı {N} boş plastik varil yan yana bağlanıp üstüne {mpl} kg kütleli bir ahşap platform konarak yüzer iskele yapılıyor. Her bir varilin kütlesi {mv} kg'dır. Donanımıyla birlikte her birinin kütlesi {mp} kg olan kişiler, varillerin üst kenarı suyun altına inmeden iskeleye en çok kaç kişi çıkabilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²; varillerin içindeki havanın kütlesi ve platformun hacmi ihmal edilecektir)",
+          "At a harbour, {N} sealed empty 200-litre plastic barrels are tied side by side and a wooden platform of mass {mpl} kg is placed on them to make a floating jetty. Each barrel has a mass of {mv} kg. People whose mass including their gear is {mp} kg each climb on. At most how many people can stand on the jetty without the tops of the barrels going below the water? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; ignore the mass of the air in the barrels and the volume of the platform)",
+          "An einer Hafenmole werden {N} verschlossene leere 200-Liter-Kunststofffässer nebeneinander zusammengebunden und mit einer Holzplattform der Masse {mpl} kg zu einem schwimmenden Steg ausgebaut. Jedes Fass hat die Masse {mv} kg. Wie viele Personen, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf den Steg treten, ohne dass die Oberkanten der Fässer unter Wasser geraten? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse der Luft in den Fässern und Volumen der Plattform vernachlässigen)",
+        ),
+        steps: {
+          tr: ["Varillerin toplam hacmi V = {N} · 0,2 = {V} m³. Üst kenarlar suya inene kadar kaldırma kuvveti en çok V · d<sub>su</sub> · g = {=V*1000:0} · 10 N olur.", "Taşınan kütle: variller {N} · {mv} = {=N*mv:0} kg, platform {mpl} kg, kişiler n · {mp} kg. Denge: {=V*1000:0} = {=N*mv:0} + {mpl} + n · {mp}.", "n ≤ ({=V*1000:0} − {=N*mv:0} − {mpl}) / {mp} = {r:2} → en çok {n} kişi. (Sık hata: varillerin ya da platformun kütlesini unutmak; sonucu yukarı yuvarlamak.)"],
+          en: ["Total barrel volume V = {N} · 0.2 = {V} m³. Until the tops reach the water, the buoyant force is at most V · ρ<sub>water</sub> · g = {=V*1000:0} · 10 N.", "Mass carried: barrels {N} · {mv} = {=N*mv:0} kg, platform {mpl} kg, people n · {mp} kg. Balance: {=V*1000:0} = {=N*mv:0} + {mpl} + n · {mp}.", "n ≤ ({=V*1000:0} − {=N*mv:0} − {mpl}) / {mp} = {r:2} → at most {n} people. (Common mistakes: forgetting the mass of the barrels or platform; rounding up.)"],
+          de: ["Gesamtvolumen der Fässer V = {N} · 0,2 = {V} m³. Bis die Oberkanten das Wasser erreichen, beträgt die Auftriebskraft höchstens V · ρ<sub>Wasser</sub> · g = {=V*1000:0} · 10 N.", "Getragene Masse: Fässer {N} · {mv} = {=N*mv:0} kg, Plattform {mpl} kg, Personen n · {mp} kg. Gleichgewicht: {=V*1000:0} = {=N*mv:0} + {mpl} + n · {mp}.", "n ≤ ({=V*1000:0} − {=N*mv:0} − {mpl}) / {mp} = {r:2} → höchstens {n} Personen. (Häufige Fehler: die Masse der Fässer oder der Plattform vergessen; aufrunden.)"],
+        },
       },
-      { // 3: gölde bilimsel örnekleme
+      { // 3: buz kütlesi üzerine çıkan kişiler (tatlı su)
+        vars: { Vi: { values: [6, 8, 10, 12, 15] }, di: { values: [900] }, mx: { values: [50, 100, 150] }, mp: { values: [70, 75, 80] }, r: "(Vi * (1000 - di) - mx) / mp", n: "floor(r + 0.000001)", d1: "floor(Vi * (1000 - di) / mp + 0.000001)", d2: "floor((Vi * 1000 - mx) / mp + 0.000001)", d3: "n + 1", d4: "floor((Vi * di - mx) / mp + 0.000001)" },
+        where: ["r >= 2", "r <= 30", "not (" + isInt("r") + ")", "d4 >= 1", ...distinct(["n", "d1", "d2", "d3", "d4"], 0)],
         text: T(
-          "Göl biyolojisi üzerine çalışan bir grup, her birinin hacmi {Vl} m³ olan {N} kütüğü yan yana bağlayarak bir örnekleme salı yapıyor. Kütüklerin yapıldığı tahtanın özkütlesi {dw} kg/m³'tür. Sala {mx} kg kütleli ölçüm cihazları yükleniyor. Donanımıyla birlikte her birinin kütlesi {mp} kg olan araştırmacılar, salın üst yüzeyi göl suyunun altına inmeden sala en çok kaç kişi binebilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²; iplerin kütlesi ve hacmi önemsizdir.)",
-          "A group studying lake biology ties {N} logs, each of volume {Vl} m³, side by side to make a sampling raft. The wood of the logs has a density of {dw} kg/m³. {mx} kg of measuring instruments are loaded on the raft. How many researchers, each with equipment having a mass of {mp} kg, can board the raft at most without its top surface sinking below the lake surface? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; the mass and volume of the ropes are negligible.)",
-          "Eine Gruppe, die Seebiologie erforscht, bindet {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Probenahmefloß zusammen. Das Holz hat die Dichte {dw} kg/m³. Auf das Floß werden {mx} kg Messgeräte geladen. Wie viele Forscher, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Floß steigen, ohne dass seine Oberseite unter die Wasseroberfläche des Sees sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse und Volumen der Seile sind vernachlässigbar.)"),
+          "Bir göldeki türdeş buz kütlesinin hacmi {Vi} m³ ve özkütlesi {di} kg/m³'tür. Buzun üzerine önce {mx} kg kütleli kamp malzemesi konuyor. Donanımıyla birlikte her birinin kütlesi {mp} kg olan kişiler, buz kütlesinin üst yüzeyi su hizasına inene kadar buza en çok kaç kişi çıkabilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
+          "A uniform block of ice in a lake has a volume of {Vi} m³ and a density of {di} kg/m³. First {mx} kg of camping gear is put on it. People whose mass including their gear is {mp} kg each climb on. At most how many people can climb onto the ice until its top surface is level with the water? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
+          "Ein homogener Eisblock in einem See hat das Volumen {Vi} m³ und die Dichte {di} kg/m³. Zuerst werden {mx} kg Campingausrüstung daraufgelegt. Wie viele Personen, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Eis steigen, bis seine Oberseite bündig mit dem Wasser ist? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)",
+        ),
+        steps: {
+          tr: ["Üst yüzey su hizasına inince tamamı batıktır: F<sub>k</sub> = V · d<sub>su</sub> · g = {Vi} · 1000 · 10 N; buzun ağırlığı {Vi} · {di} · 10 N.", "Ek yük taşıma kapasitesi: {Vi} · (1000 − {di}) = {=Vi*(1000-di):0} kg. Bundan malzeme {mx} kg çıkınca kalan: {=Vi*(1000-di)-mx:0} kg.", "n ≤ {=Vi*(1000-di)-mx:0} / {mp} = {r:2} → en çok {n} kişi. (Sık hata: buzun kendi kütlesini katmamak; sonucu yukarı yuvarlamak.)"],
+          en: ["With the top level with the water the ice is fully submerged: F<sub>b</sub> = V · ρ<sub>water</sub> · g = {Vi} · 1000 · 10 N; the weight of the ice is {Vi} · {di} · 10 N.", "Extra load capacity: {Vi} · (1000 − {di}) = {=Vi*(1000-di):0} kg. After subtracting the {mx} kg of gear: {=Vi*(1000-di)-mx:0} kg.", "n ≤ {=Vi*(1000-di)-mx:0} / {mp} = {r:2} → at most {n} people. (Common mistakes: ignoring the ice's own mass; rounding up.)"],
+          de: ["Bündig mit dem Wasser ist das Eis ganz eingetaucht: F<sub>A</sub> = V · ρ<sub>Wasser</sub> · g = {Vi} · 1000 · 10 N; die Gewichtskraft des Eises ist {Vi} · {di} · 10 N.", "Zusätzliche Tragfähigkeit: {Vi} · (1000 − {di}) = {=Vi*(1000-di):0} kg. Nach Abzug der {mx} kg Ausrüstung bleiben {=Vi*(1000-di)-mx:0} kg.", "n ≤ {=Vi*(1000-di)-mx:0} / {mp} = {r:2} → höchstens {n} Personen. (Häufige Fehler: die Eigenmasse des Eises vernachlässigen; aufrunden.)"],
+        },
       },
-      { // 4: izci kampı
+      { // 4: ters soru: kütük salına en çok kaç kg yük daha
+        vars: { N: { values: [6, 8, 10, 12] }, Vl: { values: [0.1, 0.12, 0.15, 0.2, 0.25] }, dw: { values: [500, 600, 700] }, np: { values: [3, 4, 5, 6] }, mp: { values: [70, 75, 80] }, V: "N * Vl", ms: "V * dw", ml: "V * 1000 - ms - np * mp", d1: "V * 1000 - np * mp", d2: "V * 1000 - ms", d3: "ms + np * mp", d4: "V * 1000 - ms - (np + 1) * mp" },
+        where: ["ml >= 20", "ml <= 1500", "abs(ml - round(ml)) < 0.000001", ...distinct(["ml", "d1", "d2", "d3", "d4"], 0), "d4 > 0"],
+        answer: "ml", decimals: 0, unit: "kg",
+        distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "Bir izci kampında gençler, her birinin hacmi {Vl} m³ olan {N} kütüğü yan yana bağlayarak bir yarış salı yapıyor. Kütüklerin yapıldığı tahtanın özkütlesi {dw} kg/m³'tür. Sala {mx} kg kütleli kamp erzağı yükleniyor. Donanımıyla birlikte her birinin kütlesi {mp} kg olan izciler, salın üst yüzeyi su yüzeyinin altına inmeden sala en çok kaç kişi binebilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²; iplerin kütlesi ve hacmi önemsizdir.)",
-          "At a scout camp, the young people tie {N} logs, each of volume {Vl} m³, side by side to make a race raft. The wood of the logs has a density of {dw} kg/m³. {mx} kg of camp supplies are loaded on the raft. How many scouts, each with equipment having a mass of {mp} kg, can board the raft at most without its top surface sinking below the water surface? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; the mass and volume of the ropes are negligible.)",
-          "In einem Pfadfinderlager binden die Jugendlichen {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Rennfloß zusammen. Das Holz hat die Dichte {dw} kg/m³. Auf das Floß werden {mx} kg Lagerproviant geladen. Wie viele Pfadfinder, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Floß steigen, ohne dass seine Oberseite unter die Wasseroberfläche sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse und Volumen der Seile sind vernachlässigbar.)"),
+          "Bir doğa kampında, her birinin hacmi {Vl} m³ olan {N} kütük yan yana bağlanarak bir sal yapılıyor; kütüklerin yapıldığı tahtanın özkütlesi {dw} kg/m³'tür. Sala donanımıyla birlikte her birinin kütlesi {mp} kg olan {np} kişi biniyor. Salın üst yüzeyi göl suyunun altına inmeden sala ayrıca en çok kaç kg kütleli yük konabilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
+          "At a nature camp, {N} logs, each with a volume of {Vl} m³, are tied side by side to make a raft; the wood has a density of {dw} kg/m³. {np} people, each with a mass of {mp} kg including gear, board the raft. At most what additional mass of cargo in kg can be put on the raft without its top surface going below the lake surface? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
+          "In einem Naturcamp werden {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Floß zusammengebunden; das Holz hat die Dichte {dw} kg/m³. {np} Personen mit je {mp} kg einschließlich Ausrüstung steigen auf das Floß. Welche zusätzliche Fracht in kg kann höchstens aufgeladen werden, ohne dass die Oberseite des Floßes unter die Seeoberfläche sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)",
+        ),
+        steps: {
+          tr: ["En büyük kaldırma kuvveti (tamamen batınca): V · d<sub>su</sub> · g; V = {N} · {Vl} = {V} m³ → kapasite {=V*1000:0} kg.", "Salın kütlesi {=V*dw:0} kg, kişiler {np} · {mp} = {=np*mp:0} kg.", "Yük: {=V*1000:0} − {=V*dw:0} − {=np*mp:0} = {ml:0} kg. (Sık hata: salın kendi kütlesini unutmak.)"],
+          en: ["Maximum buoyant force (fully submerged): V · ρ<sub>water</sub> · g; V = {N} · {Vl} = {V} m³ → capacity {=V*1000:0} kg.", "Mass of the raft {=V*dw:0} kg, people {np} · {mp} = {=np*mp:0} kg.", "Cargo: {=V*1000:0} − {=V*dw:0} − {=np*mp:0} = {ml:0} kg. (Common mistake: forgetting the raft's own mass.)"],
+          de: ["Maximale Auftriebskraft (ganz eingetaucht): V · ρ<sub>Wasser</sub> · g; V = {N} · {Vl} = {V} m³ → Tragfähigkeit {=V*1000:0} kg.", "Masse des Floßes {=V*dw:0} kg, Personen {np} · {mp} = {=np*mp:0} kg.", "Fracht: {=V*1000:0} − {=V*dw:0} − {=np*mp:0} = {ml:0} kg. (Häufiger Fehler: die Eigenmasse des Floßes vergessen.)"],
+        },
       },
-      { // 5: sel / kurtarma
+      { // 5: tahta platformun batma derinliği
+        vars: { A: { values: [4, 6, 8, 10] }, H: { values: [0.3, 0.4] }, dw: { values: [500, 600, 700] }, n: { values: [4, 6, 8, 10] }, mp: { values: [70, 75, 80] }, ms: "A * H * dw", hd: "(ms + n * mp) / (10 * A)", d1: "n * mp / (10 * A)", d2: "ms / (10 * A)", d3: "(ms + n * mp) / (1000 * A)", d4: "H * 100 - hd" },
+        where: ["hd < H * 100 - 2", "abs(hd * 10 - round(hd * 10)) < 0.000001", ...distinct(["hd", "d1", "d2", "d3", "d4"], 1)],
+        answer: "hd", decimals: 1, unit: "cm",
+        distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "Sel bölgesinde mahsur kalanları taşımak için bir ekip, her birinin hacmi {Vl} m³ olan {N} kütüğü yan yana bağlayarak bir sal yapıyor. Kütüklerin yapıldığı tahtanın özkütlesi {dw} kg/m³'tür. Sala {mx} kg kütleli yardım malzemesi yükleniyor. Donanımıyla birlikte her birinin kütlesi {mp} kg olan kişiler, salın üst yüzeyi su yüzeyinin altına inmeden sala en çok kaç kişi binebilir? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²; iplerin kütlesi ve hacmi önemsizdir.)",
-          "To carry people stranded in a flood zone, a team ties {N} logs, each of volume {Vl} m³, side by side to make a raft. The wood of the logs has a density of {dw} kg/m³. {mx} kg of relief supplies are loaded on the raft. How many people, each with equipment having a mass of {mp} kg, can board the raft at most without its top surface sinking below the water surface? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; the mass and volume of the ropes are negligible.)",
-          "Um in einem Flutgebiet eingeschlossene Menschen zu transportieren, bindet ein Team {N} Baumstämme mit je {Vl} m³ Volumen nebeneinander zu einem Floß zusammen. Das Holz hat die Dichte {dw} kg/m³. Auf das Floß werden {mx} kg Hilfsgüter geladen. Wie viele Personen, die mit Ausrüstung jeweils {mp} kg wiegen, können höchstens auf das Floß steigen, ohne dass seine Oberseite unter die Wasseroberfläche sinkt? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Masse und Volumen der Seile sind vernachlässigbar.)"),
+          "Taban alanı {A} m², yüksekliği {H} m olan türdeş bir tahta yüzer platformun özkütlesi {dw} kg/m³'tür. Platform göl suyunda yatay biçimde yüzerken üzerine donanımıyla birlikte her birinin kütlesi {mp} kg olan {n} kişi çıkıyor. Platformun alt yüzeyi su yüzeyinin kaç cm altına iner? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²)",
+          "A uniform wooden floating platform with a base area of {A} m², a height of {H} m and a density of {dw} kg/m³ floats flat on a lake. {n} people, each with a mass of {mp} kg including gear, climb onto it. How many cm below the water surface does the bottom face of the platform sit? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s²)",
+          "Eine homogene schwimmende Holzplattform mit der Grundfläche {A} m², der Höhe {H} m und der Dichte {dw} kg/m³ schwimmt waagerecht auf einem See. {n} Personen mit je {mp} kg einschließlich Ausrüstung steigen auf. Wie viele cm unter der Wasseroberfläche liegt die Unterseite der Plattform? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²)",
+        ),
+        steps: {
+          tr: ["Platformun kütlesi m = A · H · d = {A} · {H} · {dw} = {=A*H*dw:0} kg; kişilerin kütlesi {n} · {mp} = {=n*mp:0} kg. Yüzdüğü için F<sub>k</sub> = toplam ağırlık.", "A · h · d<sub>su</sub> · g = ({=A*H*dw:0} + {=n*mp:0}) · g → h = {=A*H*dw+n*mp:0} / ({A} · 1000) = {=(A*H*dw+n*mp)/(1000*A):4} m.", "h = {hd:1} cm. (Sık hata: kişilerin ya da platformun kütlesini katmamak; metreyi cm'ye çevirmeyi unutmak.)"],
+          en: ["Mass of the platform m = A · H · ρ = {A} · {H} · {dw} = {=A*H*dw:0} kg; mass of the people {n} · {mp} = {=n*mp:0} kg. Since it floats, F<sub>b</sub> = total weight.", "A · h · ρ<sub>water</sub> · g = ({=A*H*dw:0} + {=n*mp:0}) · g → h = {=A*H*dw+n*mp:0} / ({A} · 1000) = {=(A*H*dw+n*mp)/(1000*A):4} m.", "h = {hd:1} cm. (Common mistakes: leaving out the people's or the platform's mass; forgetting to convert m to cm.)"],
+          de: ["Masse der Plattform m = A · H · ρ = {A} · {H} · {dw} = {=A*H*dw:0} kg; Masse der Personen {n} · {mp} = {=n*mp:0} kg. Da sie schwimmt, ist F<sub>A</sub> = Gesamtgewichtskraft.", "A · h · ρ<sub>Wasser</sub> · g = ({=A*H*dw:0} + {=n*mp:0}) · g → h = {=A*H*dw+n*mp:0} / ({A} · 1000) = {=(A*H*dw+n*mp)/(1000*A):4} m.", "h = {hd:1} cm. (Häufige Fehler: die Masse der Personen oder der Plattform weglassen; m nicht in cm umrechnen.)"],
+        },
       },
     ],
   });
@@ -131,30 +171,113 @@
       return s;
     },
     scenarios: [
-      {}, // 1: blok
-      { // 2: metal blok
+      {}, // 1: iple asılı dikdörtgenler prizması, basınçlar verilmiş
+      { // 2: silindir cisim (π = 3), basınçlar verilmiş
+        vars: {
+          dl: { values: [800, 1000, 1200] }, h1: { values: [10, 15, 20, 25, 30, 40] }, c: { values: [10, 15, 20, 25] }, r: { values: [5, 10, 15, 20] },
+          A: "3 * r * r", P1: "dl * 10 * h1 / 100", P2: "dl * 10 * (h1 + c) / 100", F: "(P2 - P1) * A / 10000",
+          d1: "P2 * A / 10000", d2: "(P1 + P2) * A / 10000", d3: "P1 * A / 10000", d4: "(P2 - P1) * A / 100",
+        },
+        where: [isInt("F * 10"), "F >= 5", ...distinct(["F", "d1", "d2", "d3", "d4"], 1)],
         text: T(
-          "Dikdörtgenler prizması biçimindeki bir metal blok, bir iple asılarak şekildeki gibi bir sıvının içinde tutuluyor; bloğun üst ve alt yüzeyleri yataydır ve her birinin alanı {A} cm²'dir. Bloğun üst yüzeyine yerleştirilen basınç algılayıcısı sıvı basıncını {P1} Pa, alt yüzeyine yerleştirilen algılayıcı ise {P2} Pa olarak ölçüyor. Buna göre sıvının bloğa uyguladığı kaldırma kuvveti kaç N'dur? (Açık hava basıncı ölçümlere katılmamıştır.)",
-          "A rectangular metal block is held in a liquid, hanging from a string as shown; its top and bottom faces are horizontal and each has an area of {A} cm². A pressure sensor on the top face reads a liquid pressure of {P1} Pa and a sensor on the bottom face reads {P2} Pa. What is the buoyant force the liquid exerts on the block, in N? (Atmospheric pressure is not included in the readings.)",
-          "Ein quaderförmiger Metallblock wird wie abgebildet an einer Schnur in einer Flüssigkeit gehalten; seine Ober- und Unterseite sind waagerecht und haben je eine Fläche von {A} cm². Ein Drucksensor auf der Oberseite misst einen Flüssigkeitsdruck von {P1} Pa, einer auf der Unterseite {P2} Pa. Wie groß ist die Auftriebskraft der Flüssigkeit auf den Block in N? (Der Luftdruck ist in den Messwerten nicht enthalten.)"),
+          "Yarıçapı {r} cm olan silindir biçimli türdeş bir cisim, ekseni düşey olacak biçimde bir iple asılarak şekildeki gibi bir sıvının içinde tutuluyor. Cismin üst tabanına yerleştirilen basınç algılayıcısı sıvı basıncını {P1} Pa, alt tabanına yerleştirilen algılayıcı ise {P2} Pa olarak ölçüyor. Buna göre sıvının cisme uyguladığı kaldırma kuvveti kaç N'dur? (π = 3 alınız. Ölçülen değerlere atmosfer basıncı dâhil değildir.)",
+          "A uniform cylindrical object is held in a liquid by a string with its axis vertical, as shown. A pressure sensor on its top face measures a liquid pressure of {P1} Pa and a sensor on its bottom face measures {P2} Pa. The radius of the cylinder is {r} cm. What is the buoyant force the liquid exerts on the object, in N? (Take π = 3. Atmospheric pressure is not included in the readings.)",
+          "Ein homogener zylinderförmiger Körper mit dem Radius {r} cm wird wie abgebildet mit senkrechter Achse an einer Schnur in einer Flüssigkeit gehalten. Ein Drucksensor an der Deckfläche misst {P1} Pa, einer an der Grundfläche {P2} Pa. Wie groß ist die Auftriebskraft der Flüssigkeit auf den Körper in N? (π = 3 setzen. Der Luftdruck ist in den Messwerten nicht enthalten.)",
+        ),
+        steps: {
+          tr: ["Taban alanı A = π r² = 3 · {r}² = {A} cm² = {=A/10000} m². Yan yüzeydeki basınç kuvvetleri birbirini götürür.", "Üst tabana aşağı yönlü F<sub>1</sub> = P<sub>1</sub> · A = {P1} · {=A/10000} = {d3:1} N, alt tabana yukarı yönlü F<sub>2</sub> = P<sub>2</sub> · A = {P2} · {=A/10000} = {d1:1} N.", "F<sub>k</sub> = F<sub>2</sub> − F<sub>1</sub> = {d1:1} − {d3:1} = {F:1} N. (Sık hata: π'yi katmayıp alanı r² almak; yalnız alt tabandaki kuvveti yazmak.)"],
+          en: ["Base area A = π r² = 3 · {r}² = {A} cm² = {=A/10000} m². The pressure forces on the curved side cancel.", "Downward force on the top face F<sub>1</sub> = P<sub>1</sub> · A = {P1} · {=A/10000} = {d3:1} N, upward force on the bottom face F<sub>2</sub> = P<sub>2</sub> · A = {P2} · {=A/10000} = {d1:1} N.", "F<sub>b</sub> = F<sub>2</sub> − F<sub>1</sub> = {d1:1} − {d3:1} = {F:1} N. (Common mistakes: using r² without π; writing only the force on the bottom face.)"],
+          de: ["Grundfläche A = π r² = 3 · {r}² = {A} cm² = {=A/10000} m². Die Druckkräfte auf die Mantelfläche heben sich auf.", "Kraft auf die Deckfläche nach unten F<sub>1</sub> = p<sub>1</sub> · A = {P1} · {=A/10000} = {d3:1} N, auf die Grundfläche nach oben F<sub>2</sub> = p<sub>2</sub> · A = {P2} · {=A/10000} = {d1:1} N.", "F<sub>A</sub> = F<sub>2</sub> − F<sub>1</sub> = {d1:1} − {d3:1} = {F:1} N. (Häufige Fehler: r² ohne π benutzen; nur die Kraft auf die Grundfläche angeben.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(330, 230), x0 = 20, w = 190, top = 30, bot = 212, surf = 52, px = 2.4, cx = 112, bw = 80;
+          const yt = surf + v.h1 * px, yb = yt + v.c * px, sx = cx + bw / 2 - 8;
+          s.add(f.vessel(x0, top, w, bot - top, bot - surf), f.line(x0, surf, x0 + w, surf, "liq-edge"), f.line(cx, 8, cx, yt), f.line(cx - 25, 8, cx + 25, 8, "ln thick"),
+            f.cisimSekli(cx, (yt + yb) / 2, bw, yb - yt, "silindir"), f.text(cx, (yt + yb) / 2 + 4, "r = " + f.$("r") + " cm", { size: 10 }),
+            f.dashed(sx, yt, 222, yt), f.dashed(sx, yb, 222, yb), f.dot(sx, yt, 3.5), f.dot(sx, yb, 3.5),
+            f.text(226, yt, "P_1 = " + f.$("P1") + " Pa", { a: "start", size: 11 }), f.text(226, yb, "P_2 = " + f.$("P2") + " Pa", { a: "start", size: 11 }));
+          return s;
+        },
       },
-      { // 3: beton blok / deney
+      { // 3: basınçlar verilmez: derinlikler ve sıvı özkütlesi verilir
+        vars: {
+          dl: { values: [800, 1000, 1200] }, h1: { values: [10, 15, 20, 25, 30, 40] }, c: { values: [10, 15, 20, 25] }, A: { values: [100, 150, 200, 250, 300, 400] },
+          P1: "dl * 10 * h1 / 100", P2: "dl * 10 * (h1 + c) / 100", F: "(P2 - P1) * A / 10000",
+          d1: "P2 * A / 10000", d2: "(P1 + P2) * A / 10000", d3: "P1 * A / 10000", d4: "(P2 - P1) * A / 100",
+        },
+        where: [isInt("F * 10"), "F >= 5", ...distinct(["F", "d1", "d2", "d3", "d4"], 1)],
         text: T(
-          "Bir deniz laboratuvarında dikdörtgenler prizması biçimindeki bir beton model blok, bir halatla asılarak şekildeki gibi bir sıvının içinde tutuluyor; bloğun üst ve alt yüzeyleri yataydır ve her birinin alanı {A} cm²'dir. Üst yüzeye yerleştirilen basınç algılayıcısı sıvı basıncını {P1} Pa, alt yüzeye yerleştirilen algılayıcı ise {P2} Pa olarak ölçüyor. Buna göre sıvının bloğa uyguladığı kaldırma kuvveti kaç N'dur? (Açık hava basıncı ölçümlere katılmamıştır.)",
-          "In a marine lab, a rectangular concrete model block is held in a liquid, hanging from a rope as shown; its top and bottom faces are horizontal and each has an area of {A} cm². A pressure sensor on the top face reads a liquid pressure of {P1} Pa and a sensor on the bottom face reads {P2} Pa. What is the buoyant force the liquid exerts on the block, in N? (Atmospheric pressure is not included in the readings.)",
-          "In einem Meereslabor wird ein quaderförmiger Beton-Modellblock wie abgebildet an einem Seil in einer Flüssigkeit gehalten; seine Ober- und Unterseite sind waagerecht und haben je eine Fläche von {A} cm². Ein Drucksensor auf der Oberseite misst einen Flüssigkeitsdruck von {P1} Pa, einer auf der Unterseite {P2} Pa. Wie groß ist die Auftriebskraft der Flüssigkeit auf den Block in N? (Der Luftdruck ist in den Messwerten nicht enthalten.)"),
+          "Taban alanı {A} cm² ve yüksekliği {c} cm olan dikdörtgenler prizması biçimindeki bir blok, özkütlesi {dl} kg/m³ olan sıvının içinde bir iple tutuluyor; bloğun üst yüzeyi sıvı yüzeyinin {h1} cm altındadır ve yüzeyler yataydır. Sıvının bloğa uyguladığı kaldırma kuvveti kaç N'dur? (g = 10 m/s²; atmosfer basıncı dikkate alınmayacaktır.)",
+          "A rectangular block with a base area of {A} cm² and a height of {c} cm is held by a string in a liquid of density {dl} kg/m³; the top face of the block is {h1} cm below the liquid surface and the faces are horizontal. What is the buoyant force the liquid exerts on the block, in N? (g = 10 m/s²; ignore atmospheric pressure.)",
+          "Ein quaderförmiger Block mit der Grundfläche {A} cm² und der Höhe {c} cm wird an einer Schnur in einer Flüssigkeit der Dichte {dl} kg/m³ gehalten; seine Oberseite liegt {h1} cm unter der Flüssigkeitsoberfläche, die Flächen sind waagerecht. Wie groß ist die Auftriebskraft der Flüssigkeit auf den Block in N? (g = 10 m/s²; Luftdruck unberücksichtigt.)",
+        ),
+        steps: {
+          tr: ["Önce yüzeylerdeki basınçlar bulunur: P<sub>1</sub> = d · g · h<sub>1</sub> = {dl} · 10 · {=h1/100} = {P1} Pa; alt yüzey {=h1+c} cm derinlikte: P<sub>2</sub> = {dl} · 10 · {=(h1+c)/100} = {P2} Pa.", "Üst yüzeye aşağı yönlü F<sub>1</sub> = P<sub>1</sub> · A = {d3:1} N, alt yüzeye yukarı yönlü F<sub>2</sub> = P<sub>2</sub> · A = {d1:1} N (A = {=A/10000} m²).", "F<sub>k</sub> = F<sub>2</sub> − F<sub>1</sub> = {F:1} N. (Kontrol: F<sub>k</sub> = d · g · V<sub>blok</sub> = {dl} · 10 · {=A*c/1000000:5} = {F:1} N.)"],
+          en: ["First find the pressures: P<sub>1</sub> = ρ · g · h<sub>1</sub> = {dl} · 10 · {=h1/100} = {P1} Pa; the bottom face is at a depth of {=h1+c} cm: P<sub>2</sub> = {dl} · 10 · {=(h1+c)/100} = {P2} Pa.", "Downward force on the top face F<sub>1</sub> = P<sub>1</sub> · A = {d3:1} N, upward force on the bottom face F<sub>2</sub> = P<sub>2</sub> · A = {d1:1} N (A = {=A/10000} m²).", "F<sub>b</sub> = F<sub>2</sub> − F<sub>1</sub> = {F:1} N. (Check: F<sub>b</sub> = ρ · g · V<sub>block</sub> = {dl} · 10 · {=A*c/1000000:5} = {F:1} N.)"],
+          de: ["Zuerst die Drücke: p<sub>1</sub> = ρ · g · h<sub>1</sub> = {dl} · 10 · {=h1/100} = {P1} Pa; die Unterseite liegt in {=h1+c} cm Tiefe: p<sub>2</sub> = {dl} · 10 · {=(h1+c)/100} = {P2} Pa.", "Kraft auf die Oberseite nach unten F<sub>1</sub> = p<sub>1</sub> · A = {d3:1} N, auf die Unterseite nach oben F<sub>2</sub> = p<sub>2</sub> · A = {d1:1} N (A = {=A/10000} m²).", "F<sub>A</sub> = F<sub>2</sub> − F<sub>1</sub> = {F:1} N. (Kontrolle: F<sub>A</sub> = ρ · g · V<sub>Block</sub> = {dl} · 10 · {=A*c/1000000:5} = {F:1} N.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(330, 230), x0 = 20, w = 190, top = 30, bot = 212, surf = 52, px = 2.4, cx = 112, bw = 100;
+          const yt = surf + v.h1 * px, yb = yt + v.c * px;
+          s.add(f.vessel(x0, top, w, bot - top, bot - surf), f.line(x0, surf, x0 + w, surf, "liq-edge"), f.line(cx, 8, cx, yt), f.line(cx - 25, 8, cx + 25, 8, "ln thick"),
+            f.rect(cx - bw / 2, yt, bw, yb - yt, "obj"), f.text(cx, (yt + yb) / 2, "A = " + f.$("A") + " cm²", { size: 10 }),
+            f.dimV(252, surf, yt, f.$("h1") + " cm", false, true), f.dimV(252, yt, yb, f.$("c") + " cm", false, true), f.dashed(cx + bw / 2, yt, 252, yt), f.dashed(cx + bw / 2, yb, 252, yb),
+            f.text(x0 + 6, bot - 12, "d = " + f.$("dl") + " kg/m³", { a: "start", size: 11, cls: "mut", halo: true }));
+          return s;
+        },
       },
-      { // 4: yağ tankı
+      { // 4: blok kabın düz tabanına oturmuş (altında sıvı yok)
+        vars: {
+          dl: { values: [800, 1000, 1200] }, h1: { values: [10, 15, 20, 25, 30, 40] }, c: { values: [10, 15, 20, 25] }, A: { values: [100, 150, 200, 250, 300, 400] },
+          P1: "dl * 10 * h1 / 100", P2: "dl * 10 * (h1 + c) / 100", F: "P1 * A / 10000",
+          d1: "(P2 - P1) * A / 10000", d2: "P2 * A / 10000", d3: "(P1 + P2) * A / 10000", d4: "P1 * A / 100",
+        },
+        where: [isInt("F * 10"), "F >= 5", ...distinct(["F", "d1", "d2", "d3", "d4"], 1)],
         text: T(
-          "Bir yakıt deposunun test düzeneğinde dikdörtgenler prizması biçimindeki bir çelik blok, zincirle asılarak şekildeki gibi bir sıvının içinde tutuluyor; bloğun üst ve alt yüzeyleri yataydır ve her birinin alanı {A} cm²'dir. Üst yüzeye yerleştirilen basınç algılayıcısı sıvı basıncını {P1} Pa, alt yüzeye yerleştirilen algılayıcı ise {P2} Pa olarak ölçüyor. Buna göre sıvının bloğa uyguladığı kaldırma kuvveti kaç N'dur? (Açık hava basıncı ölçümlere katılmamıştır.)",
-          "In the test set-up of a fuel tank, a rectangular steel block is held in a liquid, hanging from a chain as shown; its top and bottom faces are horizontal and each has an area of {A} cm². A pressure sensor on the top face reads a liquid pressure of {P1} Pa and a sensor on the bottom face reads {P2} Pa. What is the buoyant force the liquid exerts on the block, in N? (Atmospheric pressure is not included in the readings.)",
-          "Im Prüfaufbau eines Kraftstofftanks wird ein quaderförmiger Stahlblock wie abgebildet an einer Kette in einer Flüssigkeit gehalten; seine Ober- und Unterseite sind waagerecht und haben je eine Fläche von {A} cm². Ein Drucksensor auf der Oberseite misst einen Flüssigkeitsdruck von {P1} Pa, einer auf der Unterseite {P2} Pa. Wie groß ist die Auftriebskraft der Flüssigkeit auf den Block in N? (Der Luftdruck ist in den Messwerten nicht enthalten.)"),
+          "Dikdörtgenler prizması biçimindeki bir blok, alt yüzeyi kabın düz tabanına tam oturacak biçimde sıvının içine bırakılıyor; alt yüzeyin altına sıvı sızmıyor. Bloğun üst yüzeyi yataydır, alanı {A} cm²'dir ve üst yüzeye yerleştirilen basınç algılayıcısı sıvı basıncını {P1} Pa ölçüyor. Sıvının bloğa uyguladığı net kuvvetin büyüklüğü kaç N'dur? (Atmosfer basıncı dâhil değildir.)",
+          "A rectangular block is placed in a liquid so that its bottom face lies flat against the flat bottom of the container; no liquid seeps under it. The top face is horizontal with an area of {A} cm², and a pressure sensor on it measures a liquid pressure of {P1} Pa. What is the magnitude of the net force the liquid exerts on the block, in N? (Atmospheric pressure is not included.)",
+          "Ein quaderförmiger Block wird so in eine Flüssigkeit gelegt, dass seine Unterseite glatt auf dem ebenen Gefäßboden aufliegt; unter ihn dringt keine Flüssigkeit. Die Oberseite ist waagerecht mit der Fläche {A} cm², und ein Drucksensor darauf misst {P1} Pa. Wie groß ist der Betrag der resultierenden Kraft, die die Flüssigkeit auf den Block ausübt, in N? (Der Luftdruck ist nicht enthalten.)",
+        ),
+        steps: {
+          tr: ["Alt yüzeyin altında sıvı olmadığından alt yüzeye yukarı yönlü bir sıvı basınç kuvveti etki etmez: F<sub>2</sub> = 0. Yan yüzeylerdeki kuvvetler birbirini götürür.", "Üst yüzeye aşağı yönlü F<sub>1</sub> = P<sub>1</sub> · A = {P1} · {=A/10000} = {F:1} N etki eder.", "Net kuvvet aşağı yönlüdür ve büyüklüğü {F:1} N'dur; bu blokta kaldırma kuvveti yoktur. (Sık hata: derinlik farkından kaldırma kuvveti hesaplamak.)"],
+          en: ["There is no liquid under the bottom face, so no upward liquid pressure force acts on it: F<sub>2</sub> = 0. The forces on the side faces cancel.", "A downward force F<sub>1</sub> = P<sub>1</sub> · A = {P1} · {=A/10000} = {F:1} N acts on the top face.", "The net force is downward with magnitude {F:1} N; there is no buoyant force on this block. (Common mistake: computing a buoyant force from the depth difference.)"],
+          de: ["Unter der Unterseite befindet sich keine Flüssigkeit, daher wirkt dort keine nach oben gerichtete Druckkraft: F<sub>2</sub> = 0. Die Kräfte auf die Seitenflächen heben sich auf.", "Auf die Oberseite wirkt nach unten F<sub>1</sub> = p<sub>1</sub> · A = {P1} · {=A/10000} = {F:1} N.", "Die resultierende Kraft zeigt nach unten und beträgt {F:1} N; auf diesen Block wirkt keine Auftriebskraft. (Häufiger Fehler: aus dem Tiefenunterschied eine Auftriebskraft berechnen.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(330, 230), x0 = 20, w = 190, top = 30, surf = 52, px = 2.4, cx = 112, bw = 100;
+          const yt = surf + v.h1 * px, yb = yt + v.c * px, bot = yb;
+          s.add(f.rect(x0, surf, w, bot - surf, "liq"), f.line(x0, surf, x0 + w, surf, "liq-edge"), f.polyline([[x0, top], [x0, bot], [x0 + w, bot], [x0 + w, top]], "ln thick"),
+            f.rect(cx - bw / 2, yt, bw, yb - yt, "obj"), f.text(cx, (yt + yb) / 2, "A = " + f.$("A") + " cm²", { size: 10 }),
+            f.dashed(cx + bw / 2 - 8, yt, 222, yt), f.dot(cx + bw / 2 - 8, yt, 3.5), f.text(226, yt, "P_1 = " + f.$("P1") + " Pa", { a: "start", size: 11 }), f.text(226, yb - 6, f.t({ tr: "taban", en: "bottom", de: "Boden" }), { a: "start", size: 11, cls: "mut" }));
+          return s;
+        },
       },
-      { // 5: ahşap/cam akvaryum
+      { // 5: üst yüzey yağda, alt yüzey suda: iki katmanlı sıvı
+        vars: {
+          a: { values: [5, 10, 15] }, b: { values: [5, 10, 15] }, A: { values: [100, 150, 200, 250, 300, 400] },
+          P1: "0", P2: "0", F: "(800 * 10 * a / 100 + 1000 * 10 * b / 100) * A / 10000",
+          d1: "(1000 * 10 * (a + b) / 100) * A / 10000", d2: "(800 * 10 * (a + b) / 100) * A / 10000", d3: "(800 * 10 * a / 100 + 1000 * 10 * b / 100) * A / 100", d4: "(800 * 10 * a / 100) * A / 10000",
+        },
+        where: [isInt("F * 10"), "F >= 5", ...distinct(["F", "d1", "d2", "d3", "d4"], 1)],
         text: T(
-          "Bir okul laboratuvarında dikdörtgenler prizması biçimindeki bir plastik blok, ince bir iple asılarak şekildeki gibi bir sıvının içinde tutuluyor; bloğun üst ve alt yüzeyleri yataydır ve her birinin alanı {A} cm²'dir. Üst yüzeye yerleştirilen basınç algılayıcısı sıvı basıncını {P1} Pa, alt yüzeye yerleştirilen algılayıcı ise {P2} Pa olarak ölçüyor. Buna göre sıvının bloğa uyguladığı kaldırma kuvveti kaç N'dur? (Açık hava basıncı ölçümlere katılmamıştır.)",
-          "In a school lab, a rectangular plastic block is held in a liquid, hanging from a thin string as shown; its top and bottom faces are horizontal and each has an area of {A} cm². A pressure sensor on the top face reads a liquid pressure of {P1} Pa and a sensor on the bottom face reads {P2} Pa. What is the buoyant force the liquid exerts on the block, in N? (Atmospheric pressure is not included in the readings.)",
-          "In einem Schullabor wird ein quaderförmiger Kunststoffblock wie abgebildet an einem dünnen Faden in einer Flüssigkeit gehalten; seine Ober- und Unterseite sind waagerecht und haben je eine Fläche von {A} cm². Ein Drucksensor auf der Oberseite misst einen Flüssigkeitsdruck von {P1} Pa, einer auf der Unterseite {P2} Pa. Wie groß ist die Auftriebskraft der Flüssigkeit auf den Block in N? (Der Luftdruck ist in den Messwerten nicht enthalten.)"),
+          "Bir kapta üstte özkütlesi 800 kg/m³ olan yağ, altta özkütlesi 1000 kg/m³ olan su bulunuyor. Taban alanı {A} cm² olan dikdörtgenler prizması biçimindeki bir blok iple tutularak, yağ–su ara yüzeyi bloğun yüksekliğini üstten {a} cm yağda, alttan {b} cm suda kalacak biçimde bölecek konumda sıvıların içinde tutuluyor (blok tamamen sıvıların içindedir). Sıvıların bloğa uyguladığı kaldırma kuvveti kaç N'dur? (g = 10 m/s²)",
+          "A container holds oil of density 800 kg/m³ on top and water of density 1000 kg/m³ below. A rectangular block with a base area of {A} cm² is held by a string completely inside the liquids so that the oil–water interface divides its height into {a} cm in the oil above and {b} cm in the water below. What is the buoyant force the liquids exert on the block, in N? (g = 10 m/s²)",
+          "In einem Gefäß befindet sich oben Öl der Dichte 800 kg/m³ und darunter Wasser der Dichte 1000 kg/m³. Ein quaderförmiger Block mit der Grundfläche {A} cm² wird an einer Schnur vollständig in den Flüssigkeiten so gehalten, dass die Grenzfläche Öl–Wasser seine Höhe in oben {a} cm im Öl und unten {b} cm im Wasser teilt. Wie groß ist die Auftriebskraft der Flüssigkeiten auf den Block in N? (g = 10 m/s²)",
+        ),
+        steps: {
+          tr: ["Üst ve alt yüzey arasındaki basınç farkı iki katmandan gelir: ΔP = d<sub>yağ</sub> · g · {a} cm + d<sub>su</sub> · g · {b} cm (aynı derinlikteki yan kuvvetler dengelenir).", "ΔP = 800 · 10 · {=a/100} + 1000 · 10 · {=b/100} = {=800*10*a/100+1000*10*b/100:0} Pa; A = {=A/10000} m².", "F<sub>k</sub> = ΔP · A = {F:1} N. (Sık hata: tüm yüksekliği tek sıvıymış gibi almak.)"],
+          en: ["The pressure difference between the top and bottom faces comes from the two layers: ΔP = ρ<sub>oil</sub> · g · {a} cm + ρ<sub>water</sub> · g · {b} cm (the side forces at equal depths balance).", "ΔP = 800 · 10 · {=a/100} + 1000 · 10 · {=b/100} = {=800*10*a/100+1000*10*b/100:0} Pa; A = {=A/10000} m².", "F<sub>b</sub> = ΔP · A = {F:1} N. (Common mistake: treating the whole height as a single liquid.)"],
+          de: ["Der Druckunterschied zwischen Ober- und Unterseite stammt aus beiden Schichten: Δp = ρ<sub>Öl</sub> · g · {a} cm + ρ<sub>Wasser</sub> · g · {b} cm (die Seitenkräfte in gleicher Tiefe heben sich auf).", "Δp = 800 · 10 · {=a/100} + 1000 · 10 · {=b/100} = {=800*10*a/100+1000*10*b/100:0} Pa; A = {=A/10000} m².", "F<sub>A</sub> = Δp · A = {F:1} N. (Häufiger Fehler: die ganze Höhe wie eine einzige Flüssigkeit behandeln.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(330, 230), x0 = 20, w = 190, top = 30, bot = 212, surf = 60, px = 3.2, cx = 112, bw = 100;
+          const yt = 100, yi = yt + v.a * px, yb = yi + v.b * px;
+          s.add(f.rect(x0, surf, w, yi - surf, "liq2"), f.rect(x0, yi, w, bot - yi, "liq"), f.line(x0, surf, x0 + w, surf, "liq-edge"), f.line(x0, yi, x0 + w, yi, "liq-edge"), f.polyline([[x0, top], [x0, bot], [x0 + w, bot], [x0 + w, top]], "ln thick"),
+            f.line(cx, 8, cx, yt), f.line(cx - 25, 8, cx + 25, 8, "ln thick"), f.rect(cx - bw / 2, yt, bw, yb - yt, "obj"), f.text(cx, yb - 8, "A = " + f.$("A") + " cm²", { size: 10, halo: true }),
+            f.dimV(252, yt, yi, f.$("a") + " cm", false, true), f.dimV(252, yi, yb, f.$("b") + " cm", false, true), f.dashed(cx + bw / 2, yt, 252, yt), f.dashed(cx + bw / 2, yi, 252, yi), f.dashed(cx + bw / 2, yb, 252, yb),
+            f.text(x0 + 6, surf + 12, f.t({ tr: "yağ", en: "oil", de: "Öl" }), { a: "start", size: 11, cls: "mut", halo: true }), f.text(x0 + 6, bot - 12, f.t({ tr: "su", en: "water", de: "Wasser" }), { a: "start", size: 11, cls: "mut", halo: true }));
+          return s;
+        },
       },
     ],
   });
