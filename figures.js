@@ -1143,4 +1143,17 @@
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
     simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, ampul, kondansator, olcuAleti, ampermetre, voltmetre, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, isiIkili, kapSivi, cisimSekli, dinamometre, kuvvetOku, tasmaKabi, balonSekli, gemiSekli, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
   };
+  // --- Madde sahneleri (özkütle, kılcallık) ---
+  // prizma(x, yTaban, w, h, o): perspektifli dikdörtgen prizma; ön yüz sol-alt köşesi (x, yTaban), ön yüz w×h, derinlik o.dz (varsayılan 0,3·w).
+  //   o.et: ön yüze yazı, o.cls: dolgu sınıfı ("obj"), o.bos: iç boşluk kenarı (piksel; ön yüzde kesikli kare).
+  function prizma(x, yTaban, w, h, o = {}) {
+    const F = root.QB_FIG, dz = o.dz !== undefined ? o.dz : w * 0.3, cls = o.cls || "obj", yT = yTaban - h;
+    let g = F.poly([[x, yT], [x + dz, yT - dz], [x + w + dz, yT - dz], [x + w, yT]], cls) +
+      F.poly([[x + w, yT], [x + w + dz, yT - dz], [x + w + dz, yTaban - dz], [x + w, yTaban]], cls) +
+      F.rect(x, yT, w, h, cls);
+    if (o.bos) g += F.rect(x + (w - o.bos) / 2, yT + (h - o.bos) / 2, o.bos, o.bos, "ghost");
+    if (o.et) g += F.text(x + w / 2, yT + h / 2, o.et, o.etOpt || {});
+    return g;
+  }
+  Object.assign(root.QB_FIG, { prizma });
 })(typeof globalThis !== "undefined" ? globalThis : this);

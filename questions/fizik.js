@@ -25,6 +25,74 @@ QB.add({
     en: "An object has a mass of {m} g and a volume of {V} cm³. What is its density in g/cm³?",
     de: "Ein Körper hat die Masse {m} g und das Volumen {V} cm³. Wie groß ist seine Dichte in g/cm³?",
   },
+  // Kurgular: ana (m, V → d), kenar uzunluğundan küp, sıvı hacminden kütle (ters, L → kg), kütleden hacim (ters), dereceli silindirde batırma
+  scenarios: [
+    {},
+    { // 2: küp biçimli metal blok (hacim kenardan)
+      vars: { a: { values: [2, 3, 4, 5] }, d: { values: [2.7, 7.1, 7.8, 8.9, 11.3, 19.3] }, V: "a^3", m: "d * V" },
+      where: ["m <= 2500"],
+      answer: "d", decimals: 1, unit: "g/cm³",
+      distractors: ["m / a^2", "m / (3 * a)", "m / (6 * a^2)", "m / (a^3 + a)"],
+      text: {
+        tr: "Kenar uzunluğu {a} cm olan, küp biçimli türdeş bir metal bloğun kütlesi {m} g'dır. Bloğun özkütlesi kaç g/cm³'tür?",
+        en: "A uniform cube-shaped metal block with an edge length of {a} cm has a mass of {m} g. What is the density of the block in g/cm³?",
+        de: "Ein homogener würfelförmiger Metallblock mit der Kantenlänge {a} cm hat die Masse {m} g. Wie groß ist die Dichte des Blocks in g/cm³?",
+      },
+      steps: {
+        tr: ["Küpün hacmi kenarının küpüdür: V = a³ = {a}³ = {V} cm³.", "Özkütle: d = m / V = {m} / {V} = {d} g/cm³.", "(Sık hata: hacim yerine kenar ya da yüzey alanıyla bölmek.)"],
+        en: ["The volume of a cube is the cube of its edge: V = a³ = {a}³ = {V} cm³.", "Density: ρ = m / V = {m} / {V} = {d} g/cm³.", "(Common mistake: dividing by the edge or the surface area instead of the volume.)"],
+        de: ["Das Volumen eines Würfels ist die dritte Potenz der Kante: V = a³ = {a}³ = {V} cm³.", "Dichte: ρ = m / V = {m} / {V} = {d} g/cm³.", "(Häufiger Fehler: durch die Kante oder die Oberfläche statt durch das Volumen teilen.)"],
+      },
+    },
+    { // 3: ters soru — sıvının hacminden (litre) kütle (kg)
+      vars: { s: { values: [1, 2, 3, 4, 5] }, d: "pick(s, 0.79, 0.92, 1.03, 1.26, 13.6)", V: { values: [2, 5, 10, 20, 25] }, m: "d * V" },
+      where: [],
+      answer: "m", decimals: 2, unit: "kg",
+      distractors: ["d * V * 1000", "V / d", "d * V / 1000", "d + V"],
+      text: {
+        tr: "Özkütlesi {d} g/cm³ olan {if:s == 1|etil alkolden|{if:s == 2|zeytinyağından|{if:s == 3|sütten|{if:s == 4|gliserinden|cıvadan}}}} {V} litre alınıyor. Alınan sıvının kütlesi kaç kg'dır? (1 L = 1000 cm³)",
+        en: "{V} litres of {if:s == 1|ethyl alcohol|{if:s == 2|olive oil|{if:s == 3|milk|{if:s == 4|glycerine|mercury}}}} (density {d} g/cm³) are taken. What is the mass of the liquid in kg? (1 L = 1000 cm³)",
+        de: "Es werden {V} Liter {if:s == 1|Ethanol|{if:s == 2|Olivenöl|{if:s == 3|Milch|{if:s == 4|Glycerin|Quecksilber}}}} (Dichte {d} g/cm³) entnommen. Wie groß ist die Masse der Flüssigkeit in kg? (1 L = 1000 cm³)",
+      },
+      steps: {
+        tr: ["Hacmi cm³'e çevir: V = {V} L = {=V*1000} cm³.", "Kütle: m = d · V = {d} · {=V*1000} = {=d*V*1000} g.", "Gramı kilograma çevir: {=d*V*1000} g = {m} kg. (Kısa yol: g/cm³ = kg/L, yani m = {d} · {V} = {m} kg.)"],
+        en: ["Convert the volume to cm³: V = {V} L = {=V*1000} cm³.", "Mass: m = ρ · V = {d} · {=V*1000} = {=d*V*1000} g.", "Convert grams to kilograms: {=d*V*1000} g = {m} kg. (Shortcut: g/cm³ = kg/L, so m = {d} · {V} = {m} kg.)"],
+        de: ["Volumen in cm³ umrechnen: V = {V} L = {=V*1000} cm³.", "Masse: m = ρ · V = {d} · {=V*1000} = {=d*V*1000} g.", "Gramm in Kilogramm umrechnen: {=d*V*1000} g = {m} kg. (Abkürzung: g/cm³ = kg/L, also m = {d} · {V} = {m} kg.)"],
+      },
+    },
+    { // 4: ters soru — kütleden hacim (bakır tel, külçe vb.)
+      vars: { s: { values: [1, 2, 3, 4] }, d: "pick(s, 2.7, 8.9, 11.3, 19.3)", V: { values: [12, 15, 20, 25, 40, 50] }, m: "d * V" },
+      where: [],
+      answer: "V", decimals: 0, unit: "cm³",
+      distractors: ["m * d", "m - d", "m / (2 * d)", "d / m * 100"],
+      text: {
+        tr: "Özkütlesi {d} g/cm³ olan {if:s == 1|alüminyumdan|{if:s == 2|bakırdan|{if:s == 3|kurşundan|altından}}} yapılmış türdeş bir parçanın kütlesi {m} g'dır. Parçanın hacmi kaç cm³'tür?",
+        en: "A uniform piece made of {if:s == 1|aluminium|{if:s == 2|copper|{if:s == 3|lead|gold}}} (density {d} g/cm³) has a mass of {m} g. What is the volume of the piece in cm³?",
+        de: "Ein homogenes Stück aus {if:s == 1|Aluminium|{if:s == 2|Kupfer|{if:s == 3|Blei|Gold}}} (Dichte {d} g/cm³) hat die Masse {m} g. Wie groß ist das Volumen des Stücks in cm³?",
+      },
+      steps: {
+        tr: ["d = m / V bağıntısından hacim bulunur: V = m / d.", "V = {m} / {d} = {V} cm³."],
+        en: ["From ρ = m / V the volume follows: V = m / ρ.", "V = {m} / {d} = {V} cm³."],
+        de: ["Aus ρ = m / V folgt das Volumen: V = m / ρ.", "V = {m} / {d} = {V} cm³."],
+      },
+    },
+    { // 5: dereceli silindire batırılan parça (hacim seviye farkından)
+      vars: { V1: { values: [30, 40, 50, 60] }, dV: { values: [5, 8, 10, 12, 15, 20] }, d: { values: [2.7, 7.1, 7.8, 8.9, 11.3] }, V2: "V1 + dV", m: "d * dV" },
+      where: ["m <= 250"],
+      answer: "d", decimals: 1, unit: "g/cm³",
+      distractors: ["m / V2", "m / V1", "m / (V2 + V1)", "V2 / m * 10"],
+      text: {
+        tr: "Bir dereceli silindirde {V1} cm³ su vardır. Kütlesi {m} g olan küçük bir metal parça silindire tamamen batırılınca su seviyesi {V2} cm³ çizgisine çıkıyor. Metalin özkütlesi kaç g/cm³'tür?",
+        en: "A measuring cylinder contains {V1} cm³ of water. When a small metal piece of mass {m} g is fully submerged in it, the water level rises to the {V2} cm³ mark. What is the density of the metal in g/cm³?",
+        de: "Ein Messzylinder enthält {V1} cm³ Wasser. Wird ein kleines Metallstück der Masse {m} g vollständig eingetaucht, steigt der Wasserspiegel bis zur Marke {V2} cm³. Wie groß ist die Dichte des Metalls in g/cm³?",
+      },
+      steps: {
+        tr: ["Cismin hacmi, su seviyesindeki artışa eşittir: V = {V2} − {V1} = {dV} cm³.", "d = m / V = {m} / {dV} = {d} g/cm³.", "(Sık hata: son okuma ({V2} cm³) cismin hacmi sanılır.)"],
+        en: ["The volume of the object equals the rise of the water level: V = {V2} − {V1} = {dV} cm³.", "ρ = m / V = {m} / {dV} = {d} g/cm³.", "(Common mistake: taking the final reading ({V2} cm³) as the volume of the object.)"],
+        de: ["Das Volumen des Körpers entspricht dem Anstieg des Wasserspiegels: V = {V2} − {V1} = {dV} cm³.", "ρ = m / V = {m} / {dV} = {d} g/cm³.", "(Häufiger Fehler: Der Endwert ({V2} cm³) wird als Volumen des Körpers genommen.)"],
+      },
+    },
+  ],
 });
 
 // --- Hareket ------------------------------------------------------------------

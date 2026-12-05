@@ -299,9 +299,33 @@ const SOLVERS = {
     return x;
   },
   // --- madde, basınç, ısı ---
-  "fiz-madde-yogunluk": (s) => s.m / s.V,
-  "fiz-madde-karisim-hacim": (s) => (s.d1 * s.V1 + s.d2 * s.V2) / (s.V1 + s.V2),
-  "fiz-madde-karisim-kutle": (s) => 2 / (1 / s.d1 + 1 / s.d2),
+  "fiz-madde-yogunluk": (s) => {
+    // kurgu 2: küp (hacim a³); 3: ters, L → kg (g/cm³ = kg/L); 4: ters, hacim = m / d; 5: seviye farkı
+    const k = s.kurgu || 1;
+    if (k === 2) return s.m / s.a ** 3;
+    if (k === 3) return (s.d * 1000 * s.V) / 1000;                       // g/cm³ · cm³ → g → kg
+    if (k === 4) return s.m / s.d;
+    if (k === 5) return s.m / (s.V2 - s.V1);
+    return s.m / s.V;
+  },
+  "fiz-madde-karisim-hacim": (s) => {
+    // kurgu 2: ters (Y'nin özkütlesi); 3: üç sıvı; 4: X kütle, Y hacim; 5: X + saf su
+    const k = s.kurgu || 1;
+    if (k === 2) return (s.dk * (s.V1 + s.V2) - s.d1 * s.V1) / s.V2;
+    if (k === 3) return (s.d1 * s.V1 + s.d2 * s.V2 + s.d3 * s.V3) / (s.V1 + s.V2 + s.V3);
+    if (k === 4) { const V1 = s.m1 / s.d1; return (s.m1 + s.d2 * s.V2) / (V1 + s.V2); }
+    if (k === 5) return (s.d1 * s.V1 + 1 * s.Vw) / (s.V1 + s.Vw);
+    return (s.d1 * s.V1 + s.d2 * s.V2) / (s.V1 + s.V2);
+  },
+  "fiz-madde-karisim-kutle": (s) => {
+    // eşit kütle: V = Σ m/d. kurgu 2: üç sıvı; 3: kütle oranı n:1; 4: ters (d2); 5: alaşım (p = metal çifti)
+    const k = s.kurgu || 1;
+    if (k === 2) return 3 / (1 / s.d1 + 1 / s.d2 + 1 / s.d3);
+    if (k === 3) return (s.n + 1) / (s.n / s.d1 + 1 / s.d2);
+    if (k === 4) return 1 / (2 / s.dk - 1 / s.d1);
+    if (k === 5) { const D = [[8.9, 7.1], [8.9, 7.3], [11.3, 7.3], [19.3, 10.5]][s.p - 1]; return 2 / (1 / D[0] + 1 / D[1]); }
+    return 2 / (1 / s.d1 + 1 / s.d2);
+  },
   "fiz-basinc-kati": (s) => {
     const k = s.kurgu || 1, g = 10;
     if (k === 2) return (s.m * g) / (4 * (s.a / 100) ** 2) / 1000;                       // 4 ayak, kenar a cm → m
@@ -786,7 +810,17 @@ const SOLVERS = {
     if (k === 5) return f((x) => s.u0 * s.u0 + 2 * G * (s.hK - x));
     return f((x) => G * (s.hK - x));
   } },
-  "fiz-madde-kup-siralama": { order: (s) => ({ K: s.mK / s.aK ** 3, L: s.mL / s.aL ** 3, M: s.mM / s.aM ** 3 }) },
+  "fiz-madde-kup-siralama": {
+    // kurgu 2: bilye (V = 4/3 π r³); 3: dikdörtgen prizma; 4: silindir; 5: içi boşluklu küp (metal hacmi a³ − e³)
+    order: (s) => {
+      const k = s.kurgu || 1, P = Math.PI;
+      if (k === 2) return { K: s.mK / ((4 / 3) * P * s.rK ** 3), L: s.mL / ((4 / 3) * P * s.rL ** 3), M: s.mM / ((4 / 3) * P * s.rM ** 3) };
+      if (k === 3) return { K: s.mK / (s.xK * s.yK * s.zK), L: s.mL / (s.xL * s.yL * s.zL), M: s.mM / (s.xM * s.yM * s.zM) };
+      if (k === 4) return { K: s.mK / (P * s.rK ** 2 * s.hK), L: s.mL / (P * s.rL ** 2 * s.hL), M: s.mM / (P * s.rM ** 2 * s.hM) };
+      if (k === 5) return { K: s.mK / (s.aK ** 3 - s.eK ** 3), L: s.mL / (s.aL ** 3 - s.eL ** 3), M: s.mM / (s.aM ** 3 - s.eM ** 3) };
+      return { K: s.mK / s.aK ** 3, L: s.mL / s.aL ** 3, M: s.mM / s.aM ** 3 };
+    },
+  },
   "fiz-basinc-kaplar-siralama": {
     order: (s) => {
       const k = s.kurgu || 1;
