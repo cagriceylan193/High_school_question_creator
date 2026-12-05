@@ -48,36 +48,68 @@
       "A child of mass {m} kg stands on a toy wagon of mass {M} kg moving at {v0} m/s on a straight frictionless track. The child jumps off horizontally, opposite to the direction of motion, at {u} m/s relative to the ground. Later the wagon hits another wagon of mass {M2} kg at rest on the track; the two couple and move together. What is their common speed, in m/s?",
       "Auf einem Spielzeugwagen (Masse {M} kg), der auf einer geraden, reibungsfreien Schiene mit {v0} m/s fährt, steht ein Kind mit der Masse {m} kg. Das Kind springt entgegen der Fahrtrichtung waagerecht mit {u} m/s relativ zum Boden ab. Später stößt der Wagen auf einen ruhenden Wagen mit {M2} kg; beide kuppeln und fahren gemeinsam weiter. Wie groß ist ihre gemeinsame Geschwindigkeit in m/s?",
     ),
-    // Kurgular: aynı model (atlayan kişi ile vagon: momentum korunumu, sonra kenetlenme); farklı vagon ve kişi.
+    // Kurgular: aynı model (atlamada ve kenetlenmede momentum korunumu); farklı bilinen/istenen (ara hız, ileri atlama, atlama sürati, ikinci vagonun kütlesi).
     scenarios: [
-      {}, // 1: oyuncak vagon ve çocuk (ana şablon)
-      { // 2: maden arabası
+      {}, // 1: oyuncak vagon ve çocuk, ortak sürat (ana şablon)
+      { // 2: maden vagonu — yalnız atlamadan sonra vagonun sürati
+        answer: "v1", decimals: 2, unit: "m/s",
+        distractors: ["((M + m) * v0 - m * u) / M", "v0", "(M + m) * v0 / M", "p / (M + m)", "m * u / M"],
         text: T(
-          "Sürtünmesiz düz bir rayda {v0} m/s süratle giden {M} kg kütleli bir maden vagonunda {m} kg kütleli bir işçi durmaktadır. İşçi, vagonun hareket yönüne zıt yönde, yere göre {u} m/s yatay süratle vagondan atlıyor. Bir süre sonra vagon, rayda durmakta olan {M2} kg kütleli başka bir vagona çarpıyor ve iki vagon kenetlenerek birlikte hareket ediyor. Kenetlenen vagonların ortak sürati kaç m/s'dir?",
-          "A worker of mass {m} kg stands on a {M} kg mine wagon moving at {v0} m/s on a straight frictionless track. The worker jumps off the wagon opposite to its direction of motion with a horizontal speed of {u} m/s relative to the ground. Some time later the wagon hits another wagon of mass {M2} kg standing still on the track and the two wagons couple and move together. What is the common speed of the coupled wagons, in m/s?",
-          "Ein Arbeiter der Masse {m} kg steht auf einem Grubenwagen der Masse {M} kg, der mit {v0} m/s auf einem geraden reibungsfreien Gleis fährt. Der Arbeiter springt entgegen der Fahrtrichtung mit einer waagerechten Geschwindigkeit von {u} m/s relativ zum Boden vom Wagen. Einige Zeit später stößt der Wagen gegen einen anderen, ruhenden Wagen der Masse {M2} kg und beide Wagen koppeln und bewegen sich gemeinsam. Wie groß ist die gemeinsame Geschwindigkeit der gekoppelten Wagen in m/s?",
+          "Bir maden ocağında raydaki {M} kg kütleli vagon, içindeki {m} kg kütleli işçiyle birlikte sürtünmesiz rayda {v0} m/s süratle ilerlemektedir. İşçi vagonun hareket yönünün tersine, yere göre {u} m/s süratle yatay olarak dışarı atlıyor. İşçi atladıktan hemen sonra vagonun yere göre sürati kaç m/s olur?",
+          "In a mine a wagon of mass {M} kg carrying a worker of mass {m} kg moves at {v0} m/s on a frictionless track. The worker jumps out horizontally, opposite to the direction of motion, at {u} m/s relative to the ground. What is the speed of the wagon relative to the ground just after the worker jumps?",
+          "In einem Bergwerk fährt ein Wagen der Masse {M} kg mit einem Arbeiter von {m} kg reibungsfrei mit {v0} m/s. Der Arbeiter springt entgegen der Fahrtrichtung waagerecht mit {u} m/s relativ zum Boden ab. Wie groß ist die Geschwindigkeit des Wagens relativ zum Boden unmittelbar nach dem Absprung?",
         ),
+        steps: {
+          tr: ["Atlamada momentum korunur (hareket yönü +): ({M} + {m}) · {v0} = {M} · υ + {m} · (−{u}).", "υ = ({=(M+m)*v0} + {=m*u}) / {M} = {v1:2} m/s (işçinin geriye atlaması vagonu hızlandırır)."],
+          en: ["In the jump momentum is conserved (direction of motion +): ({M} + {m}) · {v0} = {M} · υ + {m} · (−{u}).", "υ = ({=(M+m)*v0} + {=m*u}) / {M} = {v1:2} m/s (the worker jumping backwards speeds the wagon up)."],
+          de: ["Beim Absprung bleibt der Impuls erhalten (Fahrtrichtung +): ({M} + {m}) · {v0} = {M} · υ + {m} · (−{u}).", "υ = ({=(M+m)*v0} + {=m*u}) / {M} = {v1:2} m/s (der rückwärts abspringende Arbeiter beschleunigt den Wagen)."],
+        },
       },
-      { // 3: hava rayı arabası ve öğrenci (kütle taşıyan)
+      { // 3: yük vagonu — hamal ileri yönde atlıyor
+        vars: { M: { values: [40, 50, 60, 80, 100] }, m: { values: [20, 25, 30, 40, 50] }, v0: { values: [3, 4, 5, 6] }, u: { values: [1, 2, 3, 4] }, M2: { values: [20, 30, 40, 50, 60, 80, 100] }, p: "(M + m) * v0 + m * u", w: "((M + m) * v0 - m * u) / M", f: "M * w / (M + M2)", g1: "p / (M + M2)", g2: "w", g3: "M * w / (M + m + M2)", g4: "(M + m) * v0 / (M + M2)" },
+        where: [exact("w", 2), exact("f", 2), "w > 0", ...distinct(["f", "g1", "g2", "g3", "g4"], 2)],
+        answer: "f", decimals: 2, unit: "m/s",
+        distractors: ["g1", "g2", "g3", "g4"],
         text: T(
-          "Sürtünmesiz düz bir rayda {v0} m/s süratle giden {M} kg kütleli bir yük vagonunda {m} kg kütleli bir hamal durmaktadır. Hamal, vagonun hareket yönüne zıt yönde, yere göre {u} m/s yatay süratle vagondan atlıyor. Bir süre sonra vagon, rayda durmakta olan {M2} kg kütleli başka bir vagona çarpıyor ve iki vagon kenetlenerek birlikte hareket ediyor. Kenetlenen vagonların ortak sürati kaç m/s'dir?",
-          "A porter of mass {m} kg stands on a {M} kg freight wagon moving at {v0} m/s on a straight frictionless track. The porter jumps off the wagon opposite to its direction of motion with a horizontal speed of {u} m/s relative to the ground. Some time later the wagon hits another wagon of mass {M2} kg standing still on the track and the two wagons couple and move together. What is the common speed of the coupled wagons, in m/s?",
-          "Ein Gepäckträger der Masse {m} kg steht auf einem Güterwagen der Masse {M} kg, der mit {v0} m/s auf einem geraden reibungsfreien Gleis fährt. Der Gepäckträger springt entgegen der Fahrtrichtung mit einer waagerechten Geschwindigkeit von {u} m/s relativ zum Boden vom Wagen. Einige Zeit später stößt der Wagen gegen einen anderen, ruhenden Wagen der Masse {M2} kg und beide Wagen koppeln und bewegen sich gemeinsam. Wie groß ist die gemeinsame Geschwindigkeit der gekoppelten Wagen in m/s?",
+          "Rayda {v0} m/s süratle giden {M} kg kütleli yük vagonunda {m} kg kütleli bir hamal bulunuyor. Hamal, vagonla aynı yönde ileri doğru, yere göre {u} m/s süratle yatay olarak atlıyor. Ardından vagon, rayda durmakta olan {M2} kg kütleli boş bir vagona çarpıp ona kenetleniyor (sürtünme yok). Kenetlenen vagonların ortak sürati kaç m/s'dir?",
+          "A porter of mass {m} kg stands in a freight wagon of mass {M} kg moving at {v0} m/s. The porter jumps forward, in the direction of motion, horizontally at {u} m/s relative to the ground. The wagon then hits an empty wagon of mass {M2} kg at rest and couples to it (no friction). What is the common speed of the coupled wagons, in m/s?",
+          "In einem Güterwagen der Masse {M} kg, der mit {v0} m/s fährt, steht ein Träger von {m} kg. Er springt in Fahrtrichtung waagerecht mit {u} m/s relativ zum Boden nach vorn ab. Danach stößt der Wagen auf einen ruhenden leeren Wagen von {M2} kg und kuppelt an (keine Reibung). Wie groß ist die gemeinsame Geschwindigkeit der gekuppelten Wagen in m/s?",
         ),
+        steps: {
+          tr: ["Atlamada momentum korunur (hareket yönü +): ({M} + {m}) · {v0} = {M} · υ<sub>1</sub> + {m} · {u} → υ<sub>1</sub> = ({=(M+m)*v0} − {=m*u}) / {M} = {w:2} m/s.", "Kenetlenmede: {M} · {w:2} = ({M} + {M2}) · υ → υ = {=M*w:2} / {=M+M2} = {f:2} m/s."],
+          en: ["In the jump momentum is conserved (direction of motion +): ({M} + {m}) · {v0} = {M} · υ<sub>1</sub> + {m} · {u} → υ<sub>1</sub> = ({=(M+m)*v0} − {=m*u}) / {M} = {w:2} m/s.", "Coupling: {M} · {w:2} = ({M} + {M2}) · υ → υ = {=M*w:2} / {=M+M2} = {f:2} m/s."],
+          de: ["Beim Absprung bleibt der Impuls erhalten (Fahrtrichtung +): ({M} + {m}) · {v0} = {M} · υ<sub>1</sub> + {m} · {u} → υ<sub>1</sub> = ({=(M+m)*v0} − {=m*u}) / {M} = {w:2} m/s.", "Kuppeln: {M} · {w:2} = ({M} + {M2}) · υ → υ = {=M*w:2} / {=M+M2} = {f:2} m/s."],
+        },
       },
-      { // 4: eğlence parkı treni
+      { // 4: minyatür tren — ortak sürat verilmiş, atlama sürati sorulur
+        vars: { M: { values: [40, 50, 60, 80, 100] }, m: { values: [20, 25, 30, 40, 50] }, v0: { values: [2, 3, 4, 5] }, u: { values: [1, 2, 3, 4, 5, 6] }, M2: { values: [20, 30, 40, 50, 60, 80, 100] }, p: "(M + m) * v0 + m * u", v1: "p / M", v: "p / (M + M2)" },
+        where: [exact("v1", 2), exact("v", 2)],
+        answer: "u", decimals: 0, unit: "m/s",
+        distractors: ["((M + M2) * v + (M + m) * v0) / m", "(M + M2) * v / m", "((M + M2) * v - M * v0) / m", "((M + M2) * v - (M + m) * v0) / (M + m)"],
         text: T(
-          "Sürtünmesiz düz bir rayda {v0} m/s süratle giden {M} kg kütleli bir minyatür tren vagonunda {m} kg kütleli bir görevli durmaktadır. Görevli, vagonun hareket yönüne zıt yönde, yere göre {u} m/s yatay süratle vagondan atlıyor. Bir süre sonra vagon, rayda durmakta olan {M2} kg kütleli başka bir vagona çarpıyor ve iki vagon kenetlenerek birlikte hareket ediyor. Kenetlenen vagonların ortak sürati kaç m/s'dir?",
-          "An attendant of mass {m} kg stands on a {M} kg miniature-train wagon moving at {v0} m/s on a straight frictionless track. The attendant jumps off the wagon opposite to its direction of motion with a horizontal speed of {u} m/s relative to the ground. Some time later the wagon hits another wagon of mass {M2} kg standing still on the track and the two wagons couple and move together. What is the common speed of the coupled wagons, in m/s?",
-          "Ein Mitarbeiter der Masse {m} kg steht auf einem Miniaturzugwagen der Masse {M} kg, der mit {v0} m/s auf einem geraden reibungsfreien Gleis fährt. Der Mitarbeiter springt entgegen der Fahrtrichtung mit einer waagerechten Geschwindigkeit von {u} m/s relativ zum Boden vom Wagen. Einige Zeit später stößt der Wagen gegen einen anderen, ruhenden Wagen der Masse {M2} kg und beide Wagen koppeln und bewegen sich gemeinsam. Wie groß ist die gemeinsame Geschwindigkeit der gekoppelten Wagen in m/s?",
+          "Sürtünmesiz düz bir rayda {v0} m/s süratle giden {M} kg kütleli minyatür tren vagonunda {m} kg kütleli bir görevli vardır. Görevli vagonun hareket yönüne zıt yönde yatay olarak atlıyor; sonra vagon, durmakta olan {M2} kg kütleli bir vagona çarpıp kenetleniyor ve ikisi birlikte {v:2} m/s süratle gidiyor. Görevli yere göre kaç m/s süratle atlamıştır?",
+          "A staff member of mass {m} kg stands in a miniature-train wagon of mass {M} kg moving at {v0} m/s on a frictionless straight track. The staff member jumps horizontally opposite to the direction of motion; the wagon then hits a wagon of mass {M2} kg at rest and couples to it, and the two move on together at {v:2} m/s. At what speed relative to the ground did the staff member jump, in m/s?",
+          "Im Wagen einer Miniaturbahn der Masse {M} kg, der mit {v0} m/s auf geradem, reibungsfreiem Gleis fährt, steht ein Mitarbeiter von {m} kg. Er springt waagerecht entgegen der Fahrtrichtung ab; danach stößt der Wagen auf einen ruhenden Wagen von {M2} kg, kuppelt an, und beide fahren gemeinsam mit {v:2} m/s weiter. Mit welcher Geschwindigkeit relativ zum Boden ist der Mitarbeiter abgesprungen, in m/s?",
         ),
+        steps: {
+          tr: ["Toplam momentum (vagon + görevli) kenetlenmeden sonra ({M} + {M2}) · {v:2} değerine eşittir: atlama ve kenetlenme sırasında momentum korunur.", "Atlamadan sonra vagonun momentumu M · υ<sub>1</sub> = ({M} + {M2}) · {v:2} = {=(M+M2)*v:2} kg·m/s olmalıdır (kenetlenmede momentum korunur).", "Atlamada: ({M} + {m}) · {v0} = {=(M+M2)*v:2} − {m} · u → {m} · u = {=(M+M2)*v:2} − {=(M+m)*v0} → u = {u} m/s."],
+          en: ["The total momentum (wagon + staff member) equals ({M} + {M2}) · {v:2} after coupling: momentum is conserved in the jump and the coupling.", "After the jump the cart's momentum must be M · υ<sub>1</sub> = ({M} + {M2}) · {v:2} = {=(M+M2)*v:2} kg·m/s (momentum is conserved in coupling).", "In the jump: ({M} + {m}) · {v0} = {=(M+M2)*v:2} − {m} · u → {m} · u = {=(M+M2)*v:2} − {=(M+m)*v0} → u = {u} m/s."],
+          de: ["Der Gesamtimpuls (Wagen + Mitarbeiter) ist nach dem Kuppeln gleich ({M} + {M2}) · {v:2}: beim Absprung und beim Kuppeln bleibt der Impuls erhalten.", "Nach dem Absprung muss der Impuls des Wagens M · υ<sub>1</sub> = ({M} + {M2}) · {v:2} = {=(M+M2)*v:2} kg·m/s betragen (beim Kuppeln bleibt der Impuls erhalten).", "Beim Absprung: ({M} + {m}) · {v0} = {=(M+M2)*v:2} − {m} · u → {m} · u = {=(M+M2)*v:2} − {=(M+m)*v0} → u = {u} m/s."],
+        },
       },
-      { // 5: laboratuvar arabası ve öğrenci
+      { // 5: laboratuvar arabası — ikinci vagonun kütlesi sorulur
+        answer: "M2", decimals: 0, unit: "kg",
+        distractors: ["p / v", "p / v + M", "p / v - m", "(M + m) * v0 / v", "M * v1 / v + M"],
         text: T(
-          "Sürtünmesiz düz bir rayda {v0} m/s süratle giden {M} kg kütleli bir laboratuvar arabasında {m} kg kütleli bir öğrenci durmaktadır. Öğrenci, arabanın hareket yönüne zıt yönde, yere göre {u} m/s yatay süratle arabadan atlıyor. Bir süre sonra araba, rayda durmakta olan {M2} kg kütleli başka bir vagona çarpıyor ve iki araç kenetlenerek birlikte hareket ediyor. Kenetlenen araçların ortak sürati kaç m/s'dir?",
-          "A student of mass {m} kg stands on a {M} kg lab trolley moving at {v0} m/s on a straight frictionless track. The student jumps off the trolley opposite to its direction of motion with a horizontal speed of {u} m/s relative to the ground. Some time later the trolley hits another wagon of mass {M2} kg standing still on the track and the two vehicles couple and move together. What is the common speed of the coupled vehicles, in m/s?",
-          "Eine Schülerin der Masse {m} kg steht auf einem Laborwagen der Masse {M} kg, der mit {v0} m/s auf einem geraden reibungsfreien Gleis fährt. Die Schülerin springt entgegen der Fahrtrichtung mit einer waagerechten Geschwindigkeit von {u} m/s relativ zum Boden vom Wagen. Einige Zeit später stößt der Wagen gegen einen anderen, ruhenden Wagen der Masse {M2} kg und beide Fahrzeuge koppeln und bewegen sich gemeinsam. Wie groß ist die gemeinsame Geschwindigkeit der gekoppelten Fahrzeuge in m/s?",
+          "Laboratuvardaki sürtünmesiz rayda {v0} m/s süratle giden {M} kg kütleli arabada {m} kg kütleli bir öğrenci durmaktadır. Öğrenci, arabanın hareket yönünün tersine, yere göre {u} m/s süratle yatay olarak atlıyor. Araba, rayda duran ve kütlesi bilinmeyen başka bir arabaya çarpıp kenetleniyor; birlikte {v:2} m/s süratle hareket ediyorlar. Duran arabanın kütlesi kaç kg'dır?",
+          "A student of mass {m} kg stands in a lab cart of mass {M} kg moving at {v0} m/s on a frictionless track. The student jumps horizontally, opposite to the direction of motion, at {u} m/s relative to the ground. The cart then hits another cart of unknown mass standing on the track and couples to it; together they move at {v:2} m/s. What is the mass of the cart that was standing still, in kg?",
+          "Ein Schüler von {m} kg steht auf einem Laborwagen der Masse {M} kg, der mit {v0} m/s reibungsfrei fährt. Der Schüler springt entgegen der Fahrtrichtung waagerecht mit {u} m/s relativ zum Boden ab. Der Wagen stößt dann auf einen ruhenden Wagen unbekannter Masse und kuppelt an; gemeinsam fahren sie mit {v:2} m/s weiter. Welche Masse hat der ruhende Wagen in kg?",
         ),
+        steps: {
+          tr: ["Atlamada: υ<sub>1</sub> = ({=(M+m)*v0} + {=m*u}) / {M} = {v1:2} m/s; wagon momentumu {M} · {v1:2} = {p} kg·m/s olur.", "Kenetlenmede: {p} = ({M} + M<sub>2</sub>) · {v:2} → M<sub>2</sub> = {p} / {v:2} − {M} = {M2} kg."],
+          en: ["In the jump: υ<sub>1</sub> = ({=(M+m)*v0} + {=m*u}) / {M} = {v1:2} m/s; the cart's momentum is {M} · {v1:2} = {p} kg·m/s.", "Coupling: {p} = ({M} + M<sub>2</sub>) · {v:2} → M<sub>2</sub> = {p} / {v:2} − {M} = {M2} kg."],
+          de: ["Beim Absprung: υ<sub>1</sub> = ({=(M+m)*v0} + {=m*u}) / {M} = {v1:2} m/s; der Impuls des Wagens beträgt {M} · {v1:2} = {p} kg·m/s.", "Kuppeln: {p} = ({M} + M<sub>2</sub>) · {v:2} → M<sub>2</sub> = {p} / {v:2} − {M} = {M2} kg."],
+        },
       },
     ],
   });

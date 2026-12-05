@@ -2596,7 +2596,11 @@ const SOLVERS = {
   // --- itme ve momentum, 2. tur (fizik-momentum-gel2.js): vektörel momentum, sayısal türev ---
   "fiz12-momentum-vagondan-atlama-kenetlenme": (s) => {
     const P0 = (s.M + s.m) * s.v0, pChild = -s.m * s.u;   // hareket yönü +
-    const vWagon = (P0 - pChild) / s.M;
+    const vWagon = (P0 - pChild) / s.M, k = s.kurgu || 1;
+    if (k === 2) return vWagon;                                   // yalnız atlamadan sonra
+    if (k === 3) { const w = (P0 - s.m * s.u) / s.M; return (s.M * w) / (s.M + s.M2); } // ileri atlama
+    if (k === 4) return ((s.M + s.M2) * s.v - P0) / s.m;         // ortak sürat verili: u (M·υ1 = (M+M2)·v)
+    if (k === 5) return (s.M * vWagon) / s.v - s.M;               // ortak sürat verili: M2
     return (s.M * vWagon + s.M2 * 0) / (s.M + s.M2);
   },
   "fiz12-momentum-pt-grafik-net-kuvvet": (s) => {
