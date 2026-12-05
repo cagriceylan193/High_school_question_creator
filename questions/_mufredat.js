@@ -487,6 +487,47 @@ QB.curriculum({
   "fiz-potansiyel-kareli-iki-yuk-siralama": 0,
   "fiz-potansiyel-iki-yuk-tasima-is": 0,
   "fiz10-dalga-legen-engel-yansima-yargi": 10,         // FİZ.10.4.5
+  // --- parti 2 (Muzaffer-C): 9. sınıf bilim-kariyer ve hareket (fizik-bilim-kariyer.js, fizik-hareket-gozlem.js) ---
+  "fiz9-bilim-kurum-calisma-alani-yargi": 9,           // FİZ.9.1.4
+  "fiz9-bilim-insani-katki-yargi": 9,                  // FİZ.9.1.3
+  "fiz9-bilim-teknoloji-alt-dal-yargi": 9,             // FİZ.9.1.2
+  "yazili-bilim-meteoroloji-staj-olcum": 9,            // FİZ.9.1.4
+  "fiz9-hareket-coklu-pozlama-ortalama-surat": 9,      // FİZ.9.2.6
+  "fiz9-hareket-havuz-boy-yuzucu-degisim": 9,          // FİZ.9.2.6
+  "fiz9-hareket-cember-yol-ortalama-hiz-surat": 9,     // FİZ.9.2.6
+  "fiz9-hareket-yorunge-surat-siniflama-yargi": 9,     // FİZ.9.2.7
+  "fiz9-vektor-tasima-arabasi-dort-kuvvet": 9,         // FİZ.9.2.3
+  "fiz9-vektor-romorkor-bileske-aralik-yargi": 9,      // FİZ.9.2.4
+  "yazili-vektor-sandik-iki-ip-bilesen": 9,            // FİZ.9.2.4
+  "fiz9-basinc-emme-pompasi-en-yuksek-sutun": 9,       // FİZ.9.3.4
+  "fiz9-isi-erime-kaynama-tablo-hal-yargi": 9,         // FİZ.9.4.3
+  "fiz9-isi-erime-isisi-uc-ornek-siralama": 9,         // FİZ.9.4.3
+  "fiz10-hareket-uc-arac-ivme-birim-siralama": 10,     // FİZ.10.1.2
+  "fiz10-hareket-xt-iki-arac-sonraki-uzaklik": 10,     // FİZ.10.1.1
+  "fiz10-hareket-ucak-pist-durma-degisim": 10,         // FİZ.10.1.3
+  "yazili-hareket-surucu-tepki-fren-mesafesi": 10,     // FİZ.10.1.3
+  "fiz10-elektrik-pil-omru-uc-devre-siralama": 10,     // FİZ.10.3.5
+  "fiz10-elektrik-devre-benzetme-yargi": 10,           // FİZ.10.3.1
+  "yazili-elektrik-isitici-tel-olcer-tablosu": 10,     // FİZ.10.3.3
+  "fiz10-dalga-mekanik-em-enine-boyuna-yargi": 10,     // FİZ.10.4.3
+  "fiz10-dalga-uc-periyodik-hareket-frekans-siralama": 10, // FİZ.10.4.1
+  "fiz10-dalga-deprem-kavram-eslestirme-yargi": 10,    // FİZ.10.4.6
+  "fiz10-enerji-donusum-cihaz-surec-yargi": 10,        // FİZ.10.2.3
+  "fiz10-kuvvet-etki-tepki-cifti-yargi": 11,           // FİZ.11.1.4
+  "fiz9-kuvvet-eylemsizlik-arac-ici-yargi": 11,        // FİZ.11.1.4
+  "fiz9-kuvvet-ivme-kuvvet-grafik-kutle-siralama": 11, // FİZ.11.1.4
+  "fiz10-manyetizma-uc-miknatis-kutup-yargi": 11,      // FİZ.11.2.4
+  "fiz10-manyetizma-bobin-kutup-pusula-yargi": 11,     // FİZ.11.2.6
+  "fiz10-manyetizma-pusula-sapma-cografi-yon": 0,      // manyetik sapma Maarif programında yok (TYT)
+  "fiz10-elektrostatik-surtunme-dizisi-yargi": 0,      // elektriklenme Maarif programında yok (TYT)
+  "yazili-elektrostatik-surtunme-elektron-sayisi": 0,  // elektriklenme Maarif programında yok (TYT)
+  "fiz10-elektrostatik-alan-cizgisi-yargi": 11,        // FİZ.11.2.2
+  "fiz10-optik-renkli-isik-cisim-rengi-yargi": 0,      // renk/filtre Maarif programında yok (TYT)
+  "fiz10-optik-genis-kaynak-golge-alani-degisim": 0,   // gölge Maarif programında yok (TYT)
+  "fiz10-optik-karanlik-kutu-goruntu-boyu": 0,         // karanlık kutu Maarif programında yok (TYT)
+  "fiz10-optik-boy-aynasi-kendini-gorme-yargi": 11,    // FİZ.11.3.2
+  "fiz9-hareket-sayi-dogrusu-yol-yer-degistirme": 9,    // FİZ.9.2.6
+  "fiz9-hareket-sayi-dogrusu-ortalama-surat-hiz": 9,    // FİZ.9.2.6
   // --- 4. tur AYT (fizik-dalga-ayt.js, fizik-enerji-makine-ayt.js, fizik-donme-ayt.js, fizik-elektrik-ayt.js,
   //     fizik-cekim-bhh-ayt.js, fizik-modern-ayt.js, fizik-mekanik-ayt.js) ---
   "fiz12-dalga-tek-yarik-merkez-genislik": 12,         // FİZ.12.3.4

@@ -2955,6 +2955,354 @@ const SOLVERS = {
       return [I, II, III];
     },
   },
+  // --- parti 2 (Muzaffer-C): fizik-bilim-kariyer.js — kendi ad/alan tablolarıyla eşleştirme ---
+  "fiz9-bilim-kurum-calisma-alani-yargi": {
+    statements: (s) => {
+      const KUR = ["CERN", "MGM", "KANDILLI", "TENMAK", "UME", "TUA", "TUG"];
+      const ALAN = ["parcacik", "hava", "deprem", "nukleer", "metroloji", "uzay", "gozlem"];   // şablondaki alan sırası
+      const GERCEK = { CERN: "parcacik", MGM: "hava", KANDILLI: "deprem", TENMAK: "nukleer", UME: "metroloji", TUA: "uzay", TUG: "gozlem" };
+      return [1, 2, 3].map((j) => ALAN[s["c" + j] - 1] === GERCEK[KUR[s["k" + j] - 1]]);
+    },
+  },
+  "fiz9-bilim-insani-katki-yargi": {
+    statements: (s) => {
+      const BI = ["Galilei", "Newton", "Heysem", "Biruni", "Faraday", "Maxwell", "Curie", "Einstein", "Gursey"];
+      const KATKI = ["egik-duzlem", "hareket-yasalari", "gorme-optik", "ozkutle", "induksiyon", "em-dalga", "radyoaktivite", "gorelilik", "simetri"];
+      const GERCEK = { Galilei: "egik-duzlem", Newton: "hareket-yasalari", Heysem: "gorme-optik", Biruni: "ozkutle", Faraday: "induksiyon", Maxwell: "em-dalga", Curie: "radyoaktivite", Einstein: "gorelilik", Gursey: "simetri" };
+      return [1, 2, 3].map((j) => KATKI[s["c" + j] - 1] === GERCEK[BI[s["k" + j] - 1]]);
+    },
+  },
+  "fiz9-bilim-teknoloji-alt-dal-yargi": {
+    statements: (s) => {
+      const TEK = ["vinc", "buzdolabi", "fiber", "atom-saati", "nukleer-santral", "transistor", "jenerator"];
+      const DAL = ["mekanik", "termodinamik", "optik", "atom", "nukleer", "katihal", "elektromanyetizma"];
+      const GERCEK = { vinc: "mekanik", buzdolabi: "termodinamik", fiber: "optik", "atom-saati": "atom", "nukleer-santral": "nukleer", transistor: "katihal", jenerator: "elektromanyetizma" };
+      return [1, 2, 3].map((j) => DAL[s["c" + j] - 1] === GERCEK[TEK[s["k" + j] - 1]]);
+    },
+  },
+  "yazili-bilim-meteoroloji-staj-olcum": { parts: {
+    0: (s) => (s.vk * 1000) / 3600,
+    1: (s) => s.P * 100,
+    2: (s) => (s.h * 1000) / s.u / 60,
+  } },
+  // --- parti 2: fizik-hareket-gozlem.js — konum listesi, bacak bacak benzetim, çember geometrisi ---
+  "fiz9-hareket-coklu-pozlama-ortalama-surat": (s) => {
+    const x = [s.x0];
+    for (const d of [s.d1, s.d2, s.d3, s.d4, s.d5]) x.push(x[x.length - 1] + d);
+    return (x[s.p2 - 1] - x[s.p1 - 1]) / 100 / ((s.p2 - s.p1) * s.dt);
+  },
+  "fiz9-hareket-havuz-boy-yuzucu-degisim": {
+    changes: (s) => {
+      const v = [s.v1, s.v2, s.v3].slice(0, s.n);
+      let x = 0, path = 0, time = 0;
+      v.forEach((u, i) => { if (i > 0) time += s.tw; const nx = x === 0 ? s.L : 0; path += Math.abs(nx - x); time += s.L / u; x = nx; });
+      const t1 = s.L / s.v1;
+      return [[s.L, Math.abs(x)], [s.L / t1, path / time], [s.L / t1, Math.abs(x) / time]];
+    },
+  },
+  "fiz9-hareket-cember-yol-ortalama-hiz-surat": (s) => {
+    const tur = [1 / 6, 1 / 2, 5 / 6, 3 / 2, 7 / 6][s.k - 1], ang = 2 * Math.PI * tur;
+    const kiris = Math.hypot(s.r * Math.cos(ang) - s.r, s.r * Math.sin(ang));
+    const yay = 2 * 3 * s.r * tur, t = 60 * s.tdk;
+    return (s.q === 1 ? kiris : yay) / t;
+  },
+  "fiz9-hareket-yorunge-surat-siniflama-yargi": {
+    statements: (s) => {
+      // kurgu başına örnek no → [doğrusal mı, sürat sabit mi] (kendi sınıflamamız)
+      const K = {
+        1: { 1: [1, 1], 2: [1, 0], 3: [0, 1], 4: [0, 1], 5: [0, 0], 6: [0, 0], 7: [0, 0], 8: [1, 0] },   // metro, otomobil, akrep, dönme dolap, basket, U rampa, çekiç, düşen taş
+        2: { 1: [0, 1], 2: [1, 0], 3: [1, 0], 4: [0, 0], 5: [0, 1], 6: [1, 1] },                         // atlı karınca, kaydırak, düşme kulesi, hız treni, zincirli salıncak, trencik
+        3: { 1: [0, 0], 2: [1, 0], 3: [1, 1], 4: [0, 0], 5: [0, 1], 6: [1, 1] },                         // frikik, sprinter, bisikletli, kayakçı, patenci, bowling
+        4: { 1: [1, 1], 2: [1, 0], 3: [0, 1], 4: [1, 0], 5: [0, 0], 6: [0, 1] },                         // otobüs, uçak, kavşak, tramvay, kamyon, uydu
+        5: { 1: [1, 0], 2: [0, 1], 3: [0, 0], 4: [1, 1], 5: [0, 1], 6: [1, 1] },                         // elma, vantilatör, taş, yaprak, saniye ibresi, limit hızda damla
+      }[s.kurgu || 1];
+      return [1, 2, 3].map((j) => { const [dog, sab] = K[s["e" + j]]; return (s["yc" + j] === 1) === !!dog && (s["sc" + j] === 1) === !!sab; });
+    },
+  },
+
+  // --- parti 2: fizik-vektor-gel9.js — bileşen toplama, açıya göre sayısal tarama ---
+  "fiz9-vektor-tasima-arabasi-dort-kuvvet": (s) => [[s.f1, s.s1], [s.f2, s.s2], [s.f3, s.s3], [s.f4, s.s4]].reduce((a, [f, d]) => a + f * d, 0),
+  "fiz9-vektor-romorkor-bileske-aralik-yargi": {
+    statements: (s) => {
+      const R = (deg) => { const t = (deg * Math.PI) / 180; return Math.hypot(s.F1 + s.F2 * Math.cos(t), s.F2 * Math.sin(t)); };
+      let lo = Infinity, hi = -Infinity;
+      for (let d = 0; d <= 180; d += 0.5) { lo = Math.min(lo, R(d)); hi = Math.max(hi, R(d)); }
+      const azalir = R(120) < R(60);                                                    // fizik: açı büyüyünce
+      const gosterilenAzalir = s.s2 === 1;                                              // metinde yazan iddia
+      return [s.x1 >= lo - 1e-9 && s.x1 <= hi + 1e-9, gosterilenAzalir === azalir, Math.abs(s.x3 - R(90)) < 1e-9];
+    },
+  },
+  "yazili-vektor-sandik-iki-ip-bilesen": { parts: {
+    0: (s) => s.F2 * COS[s.a],
+    1: (s) => s.F2 * SIN[s.a],
+    2: (s) => Math.hypot(s.F1 + s.F2 * COS[s.a], s.F2 * SIN[s.a]),
+  } },
+  // --- parti 2: fizik-akiskan-isi-gel9.js — kendi özkütle tablosu, hâl fonksiyonu, Q = m·L ---
+  "fiz9-basinc-emme-pompasi-en-yuksek-sutun": (s) => {
+    const RHO = { 1: 1000, 2: 900, 3: 1250, 4: 1200, 5: 800 };                // su, zeytinyağı, gliserin, tuzlu su, alkol
+    return (s.P0 * 1000) / (RHO[s.k] * G);
+  },
+  "fiz9-isi-erime-kaynama-tablo-hal-yargi": {
+    statements: (s) => {
+      const E = [s.EX, s.EY, s.EZ], K = [s.KX, s.KY, s.KZ];
+      const faz = (i, t) => (t < E[i - 1] ? "kati" : t < K[i - 1] ? "sivi" : "gaz");
+      const ADLAR = ["kati", "sivi", "gaz"];
+      return [ADLAR[s.c1 - 1] === faz(s.a1, s.Te), ADLAR[s.c2 - 1] === faz(s.a2, s.Te), faz(s.a3, s.Te) !== faz(s.a3, s.Te + s.dT)];
+    },
+  },
+  "fiz9-isi-erime-isisi-uc-ornek-siralama": {
+    order: (s) => ({ K: s.mK * s.lK, L: s.mL * s.lL, M: s.mM * s.lM }),
+  },
+  // --- Muzaffer-C parti 2: fizik-hareket-ivme10.js ---
+  "fiz10-hareket-uc-arac-ivme-birim-siralama": {
+    order: (s) => {
+      const V = { 1: [0, 2, 4, 6, 8, 10, 15], 2: [0, 18, 36, 54, 72, 90, 108] };
+      const acc = (X) => { const u = s["u" + X], k = u === 1 ? 1 : 1000 / 3600; return Math.abs(V[u][s["j" + X] - 1] - V[u][s["i" + X] - 1]) * k / s["t" + X]; };
+      return { K: acc("K"), L: acc("L"), M: acc("M") };
+    },
+  },
+  "fiz10-hareket-xt-iki-arac-sonraki-uzaklik": (s) => {
+    // Grafiğin iki noktasından doğru denklemi; ardından t = tq'ya uzatma (adım adım konum toplama)
+    const at = (a, b) => { let x = 20 * a; const v = (20 * b - 20 * a) / 10; for (let t = 0; t < s.tq; t++) x += v; return x; };
+    return Math.abs(at(s.k0, s.k1) - at(s.l0, s.l1));
+  },
+  "fiz10-hareket-ucak-pist-durma-degisim": {
+    changes: (s) => {
+      const durum = (v, a) => { const t = v / a; return [t, v * t - a * t * t / 2, (v * t - a * t * t / 2) / t]; };
+      const v2 = s.m === 2 ? s.v0 + 10 : s.m === 3 ? s.v0 - 10 : s.v0;
+      const a2 = s.m === 1 ? s.a * 0.6 : s.m === 5 ? s.a * 1.5 : s.a;   // ıslak/buzlu/tozlu yüzey: azalır; ek fren: artar; kütle: değişmez
+      const b = durum(s.v0, s.a), c = durum(v2, a2);
+      return [[b[0], c[0]], [b[1], c[1]], [b[2], c[2]]];
+    },
+  },
+  "yazili-hareket-surucu-tepki-fren-mesafesi": {
+    parts: {
+      0: (s) => s.vk * 1000 / 3600,
+      1: (s) => (s.vk * 1000 / 3600) * s.tr,
+      2: (s) => { const v = s.vk * 1000 / 3600, t = v / s.a; return v * t - s.a * t * t / 2; },
+      3: (s) => { const v = s.vk * 1000 / 3600, t = v / s.a; return v * s.tr + v * t - s.a * t * t / 2; },
+    },
+  },
+  // --- Muzaffer-C parti 2: fizik-elektrik-gel10.js, fizik-dalga-gel10.js, fizik-enerji-donusum10.js ---
+  "fiz10-elektrik-pil-omru-uc-devre-siralama": {
+    order: (s) => {
+      // ε = 1 V, R = 1 Ω, Q = 1 birim: her lamba s·ε gerilimde; ana akım l·s·ε/R; her pil kolu bunun 1/p'sini verir.
+      const life = (X) => { const I = s["l" + X] * s["s" + X] * 1 / 1; return 1 / (I / s["p" + X]); };
+      return { K: life("K"), L: life("L"), M: life("M") };
+    },
+  },
+  "fiz10-elektrik-devre-benzetme-yargi": {
+    statements: (s) => {
+      // 1 üreteç, 2 tel, 3 akım, 4 potansiyel farkı, 5 direnç, 6 anahtar
+      const K = { 1: [1, 2, 3, 4, 5, 6, 5], 2: [1, 2, 3, 4, 5, 6], 3: [1, 2, 3, 4, 5, 6], 4: [1, 2, 3, 4, 5, 6], 5: [1, 2, 3, 4, 5] }[s.kurgu || 1];
+      return [1, 2, 3].map((j) => s["c" + j] === K[s["e" + j] - 1]);
+    },
+  },
+  "yazili-elektrik-isitici-tel-olcer-tablosu": {
+    parts: {
+      0: (s) => { const P = [[s.I1, s.V1], [s.I2, s.V2], [s.I3, s.V3]]; return P.reduce((a, [i, v]) => a + i * v, 0) / P.reduce((a, [i]) => a + i * i, 0); },
+      1: (s) => { const R = s.V2 / s.I2; return s.Vq / R; },
+      2: (s) => (s.V3 * s.V3) / (s.V1 / s.I1),
+    },
+  },
+  "fiz10-dalga-mekanik-em-enine-boyuna-yargi": {
+    statements: (s) => {
+      // [mekanik mi, enine mi]
+      const K = {
+        1: [[1, 1], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]],   // gitar teli, ses, mikrodalga, Wi-Fi, sarmal yay, ip
+        2: [[1, 0], [0, 1], [1, 0], [0, 1], [0, 1], [1, 0]],   // ultrason, X ışını, kalp sesi, kızılötesi, gama, şok dalgası
+        3: [[1, 0], [1, 1], [0, 1], [0, 1], [1, 0]],           // P, S, radyo, GPS, ses
+        4: [[1, 1], [1, 0], [0, 1], [0, 1], [1, 1], [1, 0]],   // keman teli, müzik, ışık, mikrofon radyo, davul zarı, hoparlör önü hava
+        5: [[1, 0], [0, 1], [0, 1], [1, 1], [1, 0], [0, 1]],   // sonar, radar, fener, halat, balina, telsiz
+      }[s.kurgu || 1];
+      const shown = { 1: [1, 1], 2: [1, 0], 3: [0, 1], 4: [0, 0] };
+      return [1, 2, 3].map((j) => { const a = K[s["e" + j] - 1], b = shown[s["c" + j]]; return a[0] === b[0] && a[1] === b[1]; });
+    },
+  },
+  "fiz10-dalga-uc-periyodik-hareket-frekans-siralama": {
+    order: (s) => {
+      const hz = (X) => { const u = s["u" + X]; if (u === 1) return s["a" + X] / s["b" + X]; if (u === 2) return s["r" + X] / 60; return 1 / s["T" + X]; };
+      return { K: hz("K"), L: hz("L"), M: hz("M") };
+    },
+  },
+  "fiz10-dalga-deprem-kavram-eslestirme-yargi": {
+    // Her kurguda öğeler sırasıyla: odak, merkez üssü, büyüklük, şiddet, fay, artçı
+    statements: (s) => { const K = ["odak", "merkez", "buyukluk", "siddet", "fay", "artci"]; return [1, 2, 3].map((j) => K[s["c" + j] - 1] === K[s["e" + j] - 1]); },
+  },
+  "fiz10-enerji-donusum-cihaz-surec-yargi": {
+    statements: (s) => {
+      const C = { 1: "kim>elk", 2: "elk>isik", 3: "kin>elk", 4: "isik>elk", 5: "pot>kin", 6: "elk>kin", 7: "kim>isi", 8: "isik>kim", 9: "kim>isik", 10: "kim>kin" };
+      const K = {
+        1: ["kim>elk", "elk>isik", "elk>kin", "kim>isi", "kin>elk"],
+        2: ["kin>elk", "isik>elk", "pot>kin", "kim>isi", "elk>kin"],
+        3: ["isik>kim", "kim>isik", "pot>kin", "kim>kin", "kim>isi"],
+        4: ["elk>kin", "kim>isi", "kin>elk", "pot>kin", "isik>elk"],
+        5: ["pot>kin", "elk>isik", "kin>elk", "kim>elk", "elk>kin"],
+      }[s.kurgu || 1];
+      return [1, 2, 3].map((j) => C[s["c" + j]] === K[s["e" + j] - 1]);
+    },
+  },
+  // --- Muzaffer-C parti 2: fizik-kuvvet-tyt-gel.js, fizik-manyetizma-tyt-gel.js ---
+  "fiz10-kuvvet-etki-tepki-cifti-yargi": {
+    statements: (s) => {
+      // Her ikili: [kuvvet 1'in etki ettiği cisim, uygulayan, tür, kuvvet 2'nin etki ettiği cisim, uygulayan, tür]
+      const D = {
+        1: [["kitap", "dunya", "G", "dunya", "kitap", "G"], ["kitap", "dunya", "G", "kitap", "masa", "N"], ["masa", "kitap", "N", "kitap", "masa", "N"], ["zemin", "masa", "N", "masa", "zemin", "N"], ["kitap", "masa", "N", "masa", "zemin", "N"], ["kitap", "dunya", "G", "masa", "dunya", "G"]],
+        2: [["avize", "ip", "T", "ip", "avize", "T"], ["avize", "dunya", "G", "avize", "ip", "T"], ["ip", "tavan", "T", "tavan", "ip", "T"], ["avize", "dunya", "G", "dunya", "avize", "G"], ["avize", "ip", "T", "ip", "tavan", "T"], ["avize", "dunya", "G", "ip", "tavan", "T"]],
+        3: [["su", "kurek", "F", "kurek", "su", "F"], ["kayik", "dunya", "G", "kayik", "su", "B"], ["su", "kayik", "B", "kayik", "su", "B"], ["oturak", "kurekci", "N", "kurekci", "oturak", "N"], ["kurekci", "dunya", "G", "kurekci", "oturak", "N"], ["kurek", "su", "F", "kayik", "su", "B"]],
+        4: [["gaz", "roket", "F", "roket", "gaz", "F"], ["roket", "dunya", "G", "dunya", "roket", "G"], ["roket", "dunya", "G", "roket", "gaz", "F"], ["roket", "rampa", "N", "roket", "dunya", "G"], ["rampa", "roket", "N", "roket", "rampa", "N"], ["roket", "gaz", "F", "roket", "rampa", "N"]],
+        5: [["B", "A", "F", "A", "B", "F"], ["A", "dunya", "G", "A", "buz", "N"], ["buz", "B", "N", "B", "buz", "N"], ["B", "A", "F", "B", "buz", "f"], ["A", "dunya", "G", "dunya", "A", "G"], ["B", "A", "F", "buz", "B", "N"]],
+      }[s.kurgu || 1];
+      const pair = ([o1, b1, t1, o2, b2, t2]) => o1 === b2 && b1 === o2 && t1 === t2 && o1 !== o2;
+      return [1, 2, 3].map((j) => (s["c" + j] === 1) === pair(D[s["e" + j] - 1]));
+    },
+  },
+  "fiz9-kuvvet-eylemsizlik-arac-ici-yargi": {
+    statements: (s) => {
+      // Hareketler: [hız yönü (+1 ileri, −1 geri), değişim]; ivme vektörü (x: aracın önü, y: sol)
+      const MOT = [[1, "hiz"], [1, "yav"], [1, "sol"], [1, "sag"], [1, "sabit"], [-1, "yav"]];
+      const lean = ([v, k]) => {
+        const a = { hiz: [v, 0], yav: [-v, 0], sol: [0, 1], sag: [0, -1], sabit: [0, 0] }[k];
+        const L = [-a[0], -a[1]]; // araca göre serbest cismin hareketi ivmenin tersi
+        if (L[0] > 0) return 1; if (L[0] < 0) return 2; if (L[1] > 0) return 3; if (L[1] < 0) return 4; return 5;
+      };
+      return [1, 2, 3].map((j) => s["c" + j] === lean(MOT[s["e" + j] - 1]));
+    },
+  },
+  "fiz9-kuvvet-ivme-kuvvet-grafik-kutle-siralama": {
+    // Orijinden geçen doğrunun iki noktasından (0,0) ve (F, a) eğim: a = F / m → m = ΔF / Δa
+    order: (s) => { const m = (F, a) => (F - 0) / (a - 0); return { K: m(s.FK, s.aK), L: m(s.FL, s.aL), M: m(s.FM, s.aM) }; },
+  },
+  "fiz10-manyetizma-uc-miknatis-kutup-yargi": {
+    statements: (s) => {
+      // 8 yönelimi tara; verilen kutup ve iki itme/çekme gözlemiyle tutarlı olanı bul (1 = N, 0 = S)
+      const sols = [];
+      for (let k = 0; k < 8; k++) {
+        const o = [k & 1, (k >> 1) & 1, (k >> 2) & 1];
+        const P = [o[0], 1 - o[0], o[1], 1 - o[1], o[2], 1 - o[2]];
+        const given = s.kn === 1 ? s.oK : 1 - s.oK;
+        const rep = (a, b) => (P[a - 1] === P[b - 1] ? 1 : 0);
+        if (P[s.kn - 1] === given && rep(2, 3) === s.r1 && rep(4, 5) === s.r2) sols.push(P);
+      }
+      if (sols.length !== 1) throw new Error("kutup ataması tek değil");
+      const P = sols[0];
+      return [P[s.a1 - 1] === s.n1, P[s.a2 - 1] === s.n2, (P[s.x3 - 1] === P[s.y3 - 1]) === (s.i3 === 1)];
+    },
+  },
+  "fiz10-manyetizma-bobin-kutup-pusula-yargi": {
+    statements: (s) => {
+      // Halka akımı: ön (z > 0) telde akım +y (u = 1) ya da −y. m = ½ Σ r × dl; dışarıda dipol alanı B ∝ 3(m·r̂)r̂ − m.
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const dir = s.u === 1 ? 1 : -1, N = 72;
+      let m = [0, 0, 0];
+      for (let i = 0; i < N; i++) {
+        const t = (2 * Math.PI * i) / N, dt = (2 * Math.PI) / N;
+        const r = [0, Math.sin(t), Math.cos(t)];             // t = 0: ön nokta (z = 1)
+        const dl = [0, dir * Math.cos(t) * dt, -dir * Math.sin(t) * dt]; // t = 0'da dl = +y·dir
+        const c = cross(r, dl); m = m.map((x, k) => x + c[k] / 2);
+      }
+      const B = (p) => { const rr = Math.hypot(...p), u = p.map((x) => x / rr), d = m[0] * u[0] + m[1] * u[1] + m[2] * u[2]; return u.map((x, k) => (3 * d * x - m[k]) / rr ** 3); };
+      const right = (p) => (B(p)[0] > 0 ? 1 : 0);
+      const Xnorth = m[0] < 0 ? 1 : 0;                       // alan sol uçtan çıkıyorsa X = N
+      const s1 = (s.x1 === 1 ? Xnorth : 1 - Xnorth) === s.n1;
+      const s2 = right(s.q2 === 1 ? [-4, 0, 0] : [4, 0, 0]) === s.d2;
+      const s3 = s.t3 === 1 ? right([0, 3, 0]) === s.d3 : (1 - Xnorth) === s.d3;
+      return [s1, s2, s3];
+    },
+  },
+  "fiz10-manyetizma-pusula-sapma-cografi-yon": (s) => {
+    // Coğrafi çerçevede birim vektörler (x: doğu, y: kuzey); açı kuzeyden saat yönünde
+    const sgn = s.w === 1 ? 1 : -1, rad = Math.PI / 180;
+    const vec = (a) => [Math.sin(a * rad), Math.cos(a * rad)];
+    const bearing = (v) => ((Math.atan2(v[0], v[1]) / rad) % 360 + 360) % 360;
+    const mN = vec(sgn * s.dd);
+    if (s.q === 1) {
+      // manyetik kuzeyi al° saat yönünde döndür
+      const c = Math.cos(-s.al * rad), si = Math.sin(-s.al * rad);
+      return Math.round(bearing([c * mN[0] - si * mN[1], si * mN[0] + c * mN[1]]) * 1e6) / 1e6;
+    }
+    const t = vec(s.al); // hedef; manyetik kuzeyden saat yönündeki açı
+    const ang = Math.atan2(mN[1] * t[0] - mN[0] * t[1], mN[0] * t[0] + mN[1] * t[1]) / rad;
+    return Math.round((((ang % 360) + 360) % 360) * 1e6) / 1e6;
+  },
+  // --- Muzaffer-C parti 2: fizik-elektrostatik-tyt-gel.js ---
+  "fiz10-elektrostatik-surtunme-dizisi-yargi": {
+    statements: (s) => {
+      // Elektron ilgisi dizideki sırayla artar; sürtünmede elektronlar ilgisi küçükten büyüğe geçer, yükler ±1 birim
+      const rub = (a, b) => { const q = {}; q[a] = b > a ? 1 : -1; q[b] = -q[a]; return q; };
+      const q1 = rub(s.a1, s.b1), q2 = rub(s.a2, s.b2), qa = rub(s.a3, s.b3)[s.a3], qx = rub(s.x3, s.y3)[s.x3];
+      const loser = q2[s.a2] > 0 ? s.a2 : s.b2;
+      const F = qa * qx; // Coulomb: F > 0 itme
+      return [(q1[s.a1] > 0) === (s.n1 === 1), s.L2 === loser, (F > 0) === (s.i3 === 1)];
+    },
+  },
+  "yazili-elektrostatik-surtunme-elektron-sayisi": {
+    parts: {
+      0: (s) => Math.round((Math.abs(s.q) * 1e-9) / 1.6e-19 / 1e9 * 1e6) / 1e6,
+      1: (s) => 0 - s.q, // toplam yük korunur: q + q' = 0
+    },
+  },
+  "fiz10-elektrostatik-alan-cizgisi-yargi": {
+    statements: (s) => {
+      // L'ye K'nin uyguladığı Coulomb kuvveti: K → L yönünde (+x) ise itme
+      const k = 9e9, r = 1, Fx = (k * s.qK * s.qL) / (r * r);
+      const rep = Fx > 0;
+      return [(s.qK > 0) === (s.n1 === 1), (Math.abs(s.qK) > Math.abs(s.qL)) === (s.b2 === 1), s.t3 === 1 ? rep === (s.i3 === 1) : (s.qL > 0) === (s.i3 === 1)];
+    },
+  },
+  // --- Muzaffer-C parti 2: fizik-optik-tyt-gel.js ---
+  "fiz10-optik-renkli-isik-cisim-rengi-yargi": {
+    statements: (s) => {
+      // Renk kodu − 1 = RGB bit maskesi (1 kırmızı, 2 yeşil, 4 mavi); ideal filtre ve boya: kesişim
+      const m = (c) => c - 1, inc = m(s.Lc) & m(s.Fc);
+      return [1, 2, 3].map((j) => s["c" + j] - 1 === (inc & m(s["O" + j])));
+    },
+  },
+  "fiz10-optik-genis-kaynak-golge-alani-degisim": {
+    changes: (s) => {
+      // Işın kesişimi: kaynak kenarı (0, ys) → engel kenarı (d, yo) doğrusu perdede (x = L) nereye düşer
+      const atScreen = (ys, yo, d, L) => ys + ((yo - ys) * L) / d;
+      const radii = (Ds, Do, d, L) => {
+        const rs = Ds / 2, ro = Do / 2;
+        const umb = Math.abs(atScreen(rs, ro, d, L));      // aynı taraftaki kenarlardan: tam gölge sınırı
+        const pen = Math.abs(atScreen(-rs, ro, d, L));     // çapraz kenarlardan: yarı gölgenin dış sınırı
+        return [umb, pen];
+      };
+      const Ds2 = s.sc === 4 ? s.Ds + 4 : s.Ds, Do2 = s.sc === 5 ? s.Do + 4 : s.Do;
+      const d2 = s.sc === 1 ? s.d + s.dl : s.sc === 2 ? s.d - s.dl : s.d, L2 = s.sc === 3 ? s.L + s.dl : s.L;
+      const [u1, p1] = radii(s.Ds, s.Do, s.d, s.L), [u2, p2] = radii(Ds2, Do2, d2, L2);
+      const A = (r) => Math.PI * r * r;
+      return [[A(u1), A(u2)], [A(p1) - A(u1), A(p2) - A(u2)], [A(p1), A(p2)]];
+    },
+  },
+  "fiz10-optik-karanlik-kutu-goruntu-boyu": (s) => {
+    // Delik orijinde; cisim ucu (−a, h), ekran x = +b. Ters görüntünün yüksekliği doğru denklemiyle; bilinmeyen ikiye bölmeyle
+    const img = (h, a, b) => Math.abs((h / -a) * b);
+    const solve = (f, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+    switch (s.kurgu || 1) {
+      case 1: return img(s.h * 100, s.a * 100, s.b);                                   // cm
+      case 2: { const D = s.tb === 1 ? 1.4e6 : 3480, L = s.tb === 1 ? 1.5e8 : 384000; return img(D * 1e5, L * 1e5, s.b) * 10; } // mm
+      case 3: return img(s.h, s.a, s.b);
+      case 4: return solve((x) => img(s.H * 100, x * 100, s.b) - s.hi, 1, 1e5);
+      default: return solve((H) => img(H * 100, s.x * 100, s.e * 100) - s.hi, 0.01, 1e4);
+    }
+  },
+  "fiz10-optik-boy-aynasi-kendini-gorme-yargi": {
+    statements: (s) => {
+      // Ayna x = 0 düzleminde; göz (x, e). P noktasının görüntüsü (−x, y); göz–görüntü doğrusu aynayı hangi yükseklikte keser
+      const X = s.x * 100, e = s.H - s.g;
+      const cut = (y, xx = X) => e + ((y - e) * xx) / (xx + xx);
+      const sees = (y, b, t, xx) => { const c = cut(y, xx); return c >= b - 1e-9 && c <= t + 1e-9; };
+      const feet = sees(0, s.bm, s.tp, X), head = sees(s.H, s.bm, s.tp, X);
+      // III: sayısal deneme — uzaklık değişince görülen aralık; en kısa ayna; alt kenar sınırı
+      const band = (xx) => [cut(0, xx), cut(s.H, xx)];
+      const [a1, b1] = band(X), [a2, b2] = band(X * 2);
+      const same = Math.abs(a1 - a2) < 1e-9 && Math.abs(b1 - b2) < 1e-9;
+      const minLen = b1 - a1, maxBottom = a1;
+      const t3 = [!same ? 1 : 0, same ? 1 : 0, Math.abs(minLen - s.H / 2) < 1e-9 ? 1 : 0, Math.abs(minLen - s.H) < 1e-9 ? 1 : 0, Math.abs(maxBottom - e / 2) < 1e-9 ? 1 : 0, Math.abs(maxBottom - s.H / 2) < 1e-9 ? 1 : 0][s.t3 - 1];
+      return [feet === (s.c1 === 1), head === (s.c2 === 1), t3 === 1];
+    },
+  },
   // --- 4. tur AYT (questions/fizik-dalga-ayt.js) ---
   "fiz12-dalga-tek-yarik-merkez-genislik": (s) => {
     // birinci minimum: a·sinθ = λ ; perdede y = L·tanθ ; genişlik iki yan arası
@@ -3300,6 +3648,18 @@ const SOLVERS = {
     let x = 0, y = 0, vx = s.v0 * cs, vy = s.v0 * sn;
     while (x + vx * dt < s.d) { x += vx * dt; y += vy * dt - 5 * dt * dt; vy -= 10 * dt; }
     const r = (s.d - x) / vx; return y + vy * r - 5 * r * r;
+  },
+  // --- Muzaffer-C parti 2: fizik-hareket-sayidogrusu-tyt.js ---
+  "fiz9-hareket-sayi-dogrusu-yol-yer-degistirme": (s) => {
+    // Konum dizisi üzerinde adım adım: yol = Σ|Δx|, yer değiştirme = son − ilk
+    const pos = [s.x0, s.x0 + s.sg * s.d1, s.x0 + s.sg * s.d1 - s.sg * s.d2];
+    let yol = 0; for (let i = 1; i < pos.length; i++) yol += Math.abs(pos[i] - pos[i - 1]);
+    return s.q === 1 ? yol : Math.abs(pos[2] - pos[0]);
+  },
+  "fiz9-hareket-sayi-dogrusu-ortalama-surat-hiz": (s) => {
+    const pos = [s.x0]; [s.d1, -s.d2, s.d3].forEach((d) => pos.push(pos[pos.length - 1] + s.sg * d));
+    let yol = 0; for (let i = 1; i < pos.length; i++) yol += Math.abs(pos[i] - pos[i - 1]);
+    return (s.q === 1 ? yol : Math.abs(pos[3] - pos[0])) / s.t;
   },
 };
 
