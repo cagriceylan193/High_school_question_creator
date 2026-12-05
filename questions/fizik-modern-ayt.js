@@ -79,7 +79,7 @@
         const lp = v["l" + n], h = v["h" + n], pts = [];
         for (let l = 60; l <= lmax; l += 20) pts.push([X(l), Y((h * B(l / lp)) / B1)]);
         const close = i > 0 && X(lp) - X(v["l" + order[i - 1]]) < 40 && i % 2 === 1;
-        s.add(f.polyline(pts, "plot"), f.dashed(X(lp), Y(h), X(lp), y0), f.text(X(lp), y0 + (close ? 24 : 12), String(lp), { cls: "mut", size: 11 }), f.text(X(lp) + 6, Y(h) - 8, n, { cls: "b", a: "start" }));
+        s.add(f.polyline(pts, "plot"), f.dashed(X(lp), Y(h), X(lp), y0), f.text(X(lp), y0 + (close ? 24 : 12), String(lp), { cls: "mut", size: 11 }), f.text(f.dimHalo ? X(lp) - 4 : X(lp) + 6, f.dimHalo ? Y(h) - 14 : Y(h) - 8, n, { cls: "b", a: f.dimHalo ? "end" : "start", halo: !!f.dimHalo }));
       });
       return s;
     },

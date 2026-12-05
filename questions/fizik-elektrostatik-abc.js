@@ -68,7 +68,7 @@
       const x0 = 40, sc = 280 / (v.a + v.b);
       const xs = [x0, x0 + v.a * sc, x0 + (v.a + v.b) * sc];
       const sign = (q) => (q > 0 ? "+" : "") + f.n(q) + " μC";
-      s.add(f.line(14, 52, 346, 52, "thin"));
+      s.add(f.dimHalo ? [14, ...xs.flatMap((x) => [x - 14, x + 14]), 346].reduce((a, x, i, arr) => (i % 2 ? a : a + f.line(x, 52, arr[i + 1], 52, "thin")), "") : f.line(14, 52, 346, 52, "thin"));
       [["K", v.qK], ["L", v.qL], ["M", v.qM]].forEach(([n, q], i) => {
         const target = (v.pos === 0 && i === 1) || (v.pos === 1 && i === 2);
         s.add(f.yuk(xs[i], 52, q, { r: 13, size: 14 }),
@@ -122,7 +122,7 @@
       for (let x = px - 50; x <= px + 55; x += 12) s.add(f.line(x, py, x - 7, py - 8, "thin"));
       // düşey kesikli çizgi, ip ve açı yayı
       const ra = 34;
-      s.add(f.dashed(px, py, px, py + len + 8), f.line(px, py, lx, ly),
+      s.add(f.dashed(px, py, px, py + len + 8), f.dimHalo ? f.line(px, py, lx - rad * Math.sin(th), ly - rad * Math.cos(th)) : f.line(px, py, lx, ly),
         f.path(`M ${px} ${py + ra} A ${ra} ${ra} 0 0 0 ${(px + ra * Math.sin(th)).toFixed(1)} ${(py + ra * Math.cos(th)).toFixed(1)}`, "thin"),
         f.text(px + 48 * Math.sin(th / 2), py + 48 * Math.cos(th / 2), f.$("ang") + "°", { size: 12 }));
       // K ayağı
@@ -222,14 +222,14 @@
       "Die Radien und Ladungen der leitenden Kugeln K, L und M auf isolierenden Ständern sind in der Abbildung angegeben (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC). Zuerst werden K und L in Kontakt gebracht und getrennt, danach {if:seq == 0|L und M|K und M}. Welche Beziehung gilt zwischen den Endladungen q<sub>K</sub>, q<sub>L</sub> und q<sub>M</sub>? (Außer bei den Berührungen sind die Kugeln weit voneinander und von anderen Körpern entfernt.)",
     ),
     figure: (v, f) => {
-      const s = f.svg(360, 175);
+      const s = f.svg(f.dimHalo ? 385 : 360, 175);
       const base = 150;
       [["K", v.rK, v.qK, 65], ["L", v.rL, v.qL, 180], ["M", v.rM, v.qM, 295]].forEach(([n, r, q, x]) => {
         const R = 8 + 7 * r, cy = 70;
         s.add(f.line(x, cy + R, x, base), f.rect(x - 20, base, 40, 7, "obj"),
           f.circle(x, cy, R), f.text(x, cy - R - 12, n, { cls: "b" }),
-          f.text(x + 4, cy + R + 14, "r = " + f.n(r) + " cm", { size: 11, a: "start" }),
-          f.text(x + 4, cy + R + 28, "q = " + f.n(q) + " μC", { size: 11, a: "start" }));
+          f.text(x + (f.dimHalo ? 9 : 4), cy + R + 14, "r = " + f.n(r) + " cm", { size: 11, a: "start" }),
+          f.text(x + (f.dimHalo ? 9 : 4), cy + R + 28, "q = " + f.n(q) + " μC", { size: 11, a: "start" }));
       });
       return s;
     },

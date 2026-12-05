@@ -368,7 +368,7 @@
     ),
     figure: (v, f) => {
       const s = f.svg(340, 118);
-      s.add(f.table(6, 6, [136, 64, 64, 64], 26, [
+      s.add(f.table(6, 6, f.dimHalo ? [158, 58, 58, 58] : [136, 64, 64, 64], 26, [
         [f.t({ tr: "Parça", en: "Piece", de: "Stück" }), "K", "L", "M"],
         [f.t({ tr: "Kütle (g)", en: "Mass (g)", de: "Masse (g)" }), f.n(v.mK), f.n(v.mL), f.n(v.mM)],
         [f.t({ tr: "İlk okuma (cm³)", en: "Initial reading (cm³)", de: "Anfangswert (cm³)" }), f.n(v.iK), f.n(v.iL), f.n(v.iM)],

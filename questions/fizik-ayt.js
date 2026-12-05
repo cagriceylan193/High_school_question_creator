@@ -201,7 +201,7 @@
 
   add({
     id: "fiz11-bagil-nehir", topic: "vektor", grade: 11, level: 2,
-    vars: { vb: { values: [2, 3, 4, 5] }, va: { values: [1, 2, 3] }, L: { values: [60, 120, 180, 240] }, x: "va * L / vb" },
+    vars: { vb: { values: [1, 1.5, 2] }, va: { values: [0.5, 1] }, L: { values: [60, 120, 180, 240] }, x: "va * L / vb" },
     where: "x == round(x)",
     answer: "x", unit: "m",
     distractors: ["L", "vb * L / va", "(va + vb) * L / vb", "x / 2"],
@@ -210,6 +210,10 @@
       "A river is {L} m wide and its current flows at {va} m/s. A swimmer whose speed relative to the water is {vb} m/s heads straight across, perpendicular to the bank. How far downstream from the point directly opposite does the swimmer land, in metres?",
       "Ein Fluss ist {L} m breit, die Strömung hat {va} m/s. Ein Schwimmer mit {vb} m/s relativ zum Wasser schwimmt senkrecht zum Ufer los. Wie viele Meter flussabwärts vom gegenüberliegenden Punkt kommt er an?"),
     // Kurgular: akıntıda karşıya geçiş (hızların vektörel toplamı); geçiş süresi, sürüklenme, yere göre yol, akıntıya karşı yön ve havada yan rüzgâr.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      vars: { vb: { values: [2, 3, 4, 5] }, va: { values: [1, 2, 3] }, L: { values: [60, 120, 180, 240] }, x: "va * L / vb" },
+    },
     scenarios: [
       {}, // 1: yüzücü, sürüklenme (ana şablon)
       { // 2: feribot; karşıya geçiş süresi
@@ -253,8 +257,8 @@
         },
       },
       { // 4: yüzme yarışı; tam karşıya çıkmak için akıntıya karşı yönelme, geçiş süresi
-        vars: { p: { values: [1, 2, 3, 4] }, vb: "pick(p, 5, 5, 10, 13)", va: "pick(p, 3, 4, 6, 5)", u: "sqrt(vb * vb - va * va)", L: { values: [120, 240, 360] }, T: "L / u" },
-        where: "T == round(T)",
+        vars: { p: { values: [1, 2, 3, 4] }, vb: "pick(p, 2.5, 2.5, 2, 1.3)", va: "pick(p, 1.5, 2, 1.6, 0.5)", u: "sqrt(vb * vb - va * va)", L: { values: [120, 240, 360] }, T: "L / u" },
+        where: "abs(T - round(T)) < 0.000001",
         answer: "T", unit: "s",
         distractors: ["L / vb", "L / (vb - va)", "L / (vb + va)", "L / va", "L / sqrt(vb * vb + va * va)"],
         text: T(
@@ -717,7 +721,7 @@
           "Aus zwei Düsen eines Springbrunnens tritt Wasser mit gleicher Geschwindigkeit {v0} m/s aus, unter 37° bzw. 53° zur Waagerechten. Wie groß ist der Unterschied der maximalen Höhen der beiden Strahlen in Metern? (Luftwiderstand vernachlässigbar) " + SINCOS.de),
         figure: (v, f) => {
           const s = f.svg(320, 150);
-          s.add(f.ground(10, 310, 130), f.rect(140, 118, 40, 12, "obj"), f.path("M 160 118 Q 230 10 300 130", "dash"), f.path("M 160 118 Q 250 50 310 110", "ln"), f.text(240, 40, "53°", { size: 10 }), f.text(276, 82, "37°", { size: 10 }));
+          s.add(f.ground(10, 310, 130), f.rect(140, 118, 40, 12, "obj"), f.path("M 160 118 Q 230 10 300 130", "dash"), f.path("M 160 118 Q 250 50 310 110", "ln"), f.text(240, 40, "53°", { size: 10 }), f.text(284, 66, "37°", { size: 10 }));
           return s;
         },
         steps: {

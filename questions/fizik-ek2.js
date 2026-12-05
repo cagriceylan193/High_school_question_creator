@@ -1500,7 +1500,7 @@
           const s = f.svg(260, 130), px = 130, py = 96, L1 = 110, L2 = 82;
           const A = [px - L1 * 0.8, py - L1 * 0.6], B = [px + L2 * 0.6, py - L2 * 0.8];
           s.add(f.rect(A[0] - 8, A[1] - 10, 8, 138 - A[1], "obj"), f.rect(B[0], B[1] - 10, 8, 138 - B[1], "obj"), f.line(A[0], A[1], px, py), f.line(px, py, B[0], B[1]), f.rect(px - 12, py, 24, 16, "obj", 5),
-            f.text(A[0] + 36, A[1] + 34, "37°", { size: 10 }), f.text(B[0] - 22, B[1] + 34, "53°", { size: 10 }));
+            f.text(A[0] + 38, A[1] + 7, "37°", { size: 10 }), f.text(B[0] - 34, B[1] + 8, "53°", { size: 10 }));
           return s;
         },
         steps: {

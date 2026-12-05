@@ -1348,7 +1348,7 @@
           "Von der Terrasse eines {H} m über dem Talboden liegenden Aussichtsturms wird ein Tannenzapfen mit {v0} m/s unter {ang}° schräg nach oben ins Tal geworfen. Wie groß ist beim Aufprall der Betrag der senkrechten Geschwindigkeitskomponente in m/s? (Luftwiderstand vernachlässigbar)",
         )),
         figure: (v, f) => {
-          const s = f.svg(340, 170);
+          const s = f.svg(375, 170);
           s.add(f.kule(50, 30, 150), f.ground(10, 330, 150), f.path("M 66 26 Q 160 -24 300 148", "dash"), f.arrow(300, 120, 300, 148, "acc", 7), f.text(306, 130, "υy = ?", { cls: "mut", size: 10, a: "start" }), f.dimV(90, 30, 150, f.$("H") + " m", false));
           return s;
         },
@@ -1368,7 +1368,7 @@
         )),
         figure: (v, f) => {
           const s = f.svg(340, 180);
-          s.add(f.rect(20, 50, 60, 120, "thin"), f.ground(10, 330, 170), f.path("M 80 46 Q 160 -30 300 168", "dash"), f.dashed(150, 16, 150, 170), f.dimV(96, 50, 170, f.$("H") + " m", false), f.text(158, 30, "?", { cls: "b", a: "start" }));
+          s.add(f.rect(20, 50, 60, 120, "thin"), f.ground(10, 330, 170), f.path("M 80 46 Q 160 -30 300 168", "dash"), f.dashed(150, 16, 150, 170), f.dimV(96, 50, 170, f.$("H") + " m", false), f.text(158, 13, "?", { cls: "b", a: "start" }));
           return s;
         },
         steps: {

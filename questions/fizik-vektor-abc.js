@@ -74,6 +74,7 @@
           "Kuşbakışı çizilen kareli şekilde, donmuş bir göldeki kızağı iplerle çeken üç çocuğun uyguladığı K, L ve M kuvvetleri gösterilmiştir. Karelerin bir kenarı {s} N büyüklüğündeki kuvveti gösteriyor. {if:p == 1|Çocukların kızağa uyguladığı bileşke kuvvetin büyüklüğü kaç N'dir?|{if:p == 2|M|L} kuvvetini uygulayan çocuk ipini aynı büyüklükte ama ters yönde çekseydi, kızağa uygulanan bileşke kuvvetin büyüklüğü kaç N olurdu?}",
           "The square grid, seen from above, shows the forces K, L and M with which three children pull a sledge on a frozen lake using ropes. One side of a square represents a force of {s} N. {if:p == 1|What is the magnitude of the resultant force of the children on the sledge, in N?|If the child exerting force {if:p == 2|M|L} pulled with the same magnitude but in the opposite direction, what would the magnitude of the resultant force on the sledge be, in N?}",
           "Das Kästchenraster (Draufsicht) zeigt die Kräfte K, L und M, mit denen drei Kinder einen Schlitten auf einem zugefrorenen See an Seilen ziehen. Eine Kästchenseite entspricht einer Kraft von {s} N. {if:p == 1|Wie groß ist die resultierende Kraft der Kinder auf den Schlitten in N?|Würde das Kind mit der Kraft {if:p == 2|M|L} gleich stark, aber in Gegenrichtung ziehen, wie groß wäre dann die resultierende Kraft auf den Schlitten in N?}"),
+        figure: kareFig({ tr: "N", en: "N", de: "N" }, 1, { tr: "Kızak (kuşbakışı)", en: "Sledge (top view)", de: "Schlitten (Draufsicht)" }),
         steps: kareSteps({ tr: "{s} N", en: "{s} N", de: "{s} N" }, "{F} N",
           T("Kızağa aynı anda etki eden ip kuvvetleri vektörel toplanır.", "The rope forces acting on the sledge at the same time add as vectors.", "Die gleichzeitig wirkenden Seilkräfte addieren sich vektoriell.")),
       },
@@ -89,6 +90,7 @@
           "Yatay ve sürtünmesiz bir masadaki hafif bir halkaya K, L ve M kuvvetleri etki ediyor (kuşbakışı, kareli şekil). Karelerin bir kenarı {s} N büyüklüğündeki kuvveti gösteriyor. Halkanın durgun kalması için ona dördüncü bir kuvvet uygulanacaktır. Bu dördüncü kuvvetin büyüklüğü kaç N olmalıdır?",
           "Forces K, L and M act on a light ring on a smooth horizontal table (view from above, square grid). One side of a square represents a force of {s} N. A fourth force is to be applied so that the ring stays at rest. What must the magnitude of this fourth force be, in N?",
           "Auf einen leichten Ring auf einem glatten waagerechten Tisch wirken die Kräfte K, L und M (Draufsicht, Kästchenraster). Eine Kästchenseite entspricht einer Kraft von {s} N. Damit der Ring in Ruhe bleibt, soll eine vierte Kraft angreifen. Wie groß muss diese vierte Kraft in N sein?"),
+        figure: kareFig({ tr: "N", en: "N", de: "N" }, 1, { tr: "Halka (kuşbakışı)", en: "Ring (top view)", de: "Ring (Draufsicht)" }),
         steps: {
           tr: ["Bileşenler (kare): K = ({Kx}, {Ky}), L = ({Lx}, {Ly}), M = ({Mx}, {My}); toplam R<sub>x</sub> = {rx}, R<sub>y</sub> = {ry}.", "Dengede dört kuvvetin toplamı sıfırdır: dördüncü kuvvet −R = ({=-rx}, {=-ry}) kare olmalıdır.", "Büyüklüğü √({=rx*rx} + {=ry*ry}) = {R} kare = {R} · {s} = {F} N."],
           en: ["Components (squares): K = ({Kx}, {Ky}), L = ({Lx}, {Ly}), M = ({Mx}, {My}); sum R<sub>x</sub> = {rx}, R<sub>y</sub> = {ry}.", "In equilibrium the four forces add up to zero: the fourth force must be −R = ({=-rx}, {=-ry}) squares.", "Its magnitude is √({=rx*rx} + {=ry*ry}) = {R} squares = {R} · {s} = {F} N."],
@@ -107,7 +109,7 @@
       },
     ],
   });
-  function kareFig(u, mul) { return (v, f) => {
+  function kareFig(u, mul, ad) { return (v, f) => {
       const c = 20, x0 = 10, y0 = 8, cols = 16, rows = 6;
       const s = f.svg(x0 * 2 + cols * c, y0 + rows * c + 30);
       s.add(f.grid(x0, y0, cols, rows, c));
@@ -120,6 +122,7 @@
         s.add(f.vektorOk(X1, Y1, X2, Y2, name));
       });
       s.add(f.text(x0, y0 + rows * c + 16, f.t({ tr: "1 kare kenarı = ", en: "1 square side = ", de: "1 Kästchenseite = " }) + f.n(v.s * mul) + " " + f.t(u), { cls: "mut", a: "start" }));
+      if (ad) s.add(f.text(x0 * 2 + cols * c - 10, y0 + rows * c + 16, f.t(ad), { cls: "mut", a: "end" }));
       return s;
     }; }
   // kareli kurgular için adım adım çözüm (birim/ölçek kurguya göre)
@@ -468,25 +471,7 @@
       "In a café garden a decorative lamp of weight {W} N hangs from two strings. The slanted string is tied to point O on the ceiling, the other string is tied horizontally to a vertical wall. The lamp is in equilibrium at a horizontal distance a = {a} cm and a vertical distance b = {b} cm from O (see figure). The strings have negligible mass. Answer the following questions.",
       "In einem Cafégarten hängt eine Zierlampe mit der Gewichtskraft {W} N an zwei Schnüren. Die schräge Schnur ist am Punkt O an der Decke befestigt, die andere waagerecht an einer senkrechten Wand. Die Lampe ist im Gleichgewicht, waagerecht a = {a} cm und senkrecht b = {b} cm von O entfernt (siehe Abbildung). Die Schnüre sind masselos. Beantworte die folgenden Fragen.",
     ),
-    figure: (v, f) => {
-      const sc = Math.min(150 / v.a, 105 / v.b);
-      const ox = 100, oy = 24, px = ox + v.a * sc, py = oy + v.b * sc, wx = px + 60;
-      const s = f.svg(Math.max(330, wx + 40), py + 62);
-      let hatch = f.line(20, oy, wx, oy);
-      for (let x = 26; x <= wx; x += 10) hatch += f.line(x, oy - 1, x - 7, oy - 8, "thin");
-      let wall = f.line(wx, oy, wx, py + 40);
-      for (let y = oy + 6; y <= py + 40; y += 10) wall += f.line(wx + 1, y, wx + 8, y - 7, "thin");
-      s.add(
-        hatch, wall,
-        f.dot(ox, oy, 3), f.text(ox - 10, oy + 10, "O", { cls: "b" }),
-        f.line(ox, oy, px, py), f.line(px, py, wx, py),
-        f.line(px, py, px, py + 8), f.rect(px - 11, py + 8, 22, 18, "obj", 4),
-        f.dashed(ox, oy, ox, py), f.dashed(ox, py, px, py),
-        f.dimH(ox, px, py + 40, "a = " + f.$("a") + " cm", true),
-        f.dimV(ox - 22, oy, py, "b = " + f.$("b") + " cm", true),
-      );
-      return s;
-    },
+    figure: (v, f) => asiliFig(v, f),
     parts: [
       {
         kind: "number", points: 3, unit: "N", answer: "T1", decimals: 1,
@@ -550,33 +535,63 @@
     scenarios: [
       {}, // 1: kafe bahçesindeki süs lambası (ana şablon)
       asiliKurgu(
-        { tr: { n: "trafik lambası", g: "trafik lambasının", d: "trafik lambasına" }, en: "traffic light", de: { nom: "die Ampel", akk: "die Ampel", gen: "der Ampel" } },
+        { sekil: "trafik", ad: { tr: "trafik lambası", en: "traffic light", de: "Ampel" }, tr: { n: "trafik lambası", g: "trafik lambasının", d: "trafik lambasına" }, en: "traffic light", de: { nom: "die Ampel", akk: "die Ampel", gen: "der Ampel" } },
         T("Bir kavşakta ağırlığı {W} N olan bir trafik lambası iki çelik halatla asılıdır. Eğik halat, yol kenarındaki direğin yatay kolunun altındaki O noktasına; diğer halat ise yatay olacak biçimde bir binanın düşey duvarına bağlıdır. Lamba, O noktasından yatayda a = {a} cm, düşeyde b = {b} cm uzaklıkta dengededir (şekil). Halatların kütlesi önemsizdir ve sorularda \"ip\" diye anılmaktadır. Buna göre aşağıdaki soruları cevaplayınız.",
           "At a junction a traffic light of weight {W} N hangs from two steel cables. The slanted cable is tied to point O under the horizontal arm of a roadside pole; the other cable is tied horizontally to the vertical wall of a building. The light is in equilibrium at a horizontal distance a = {a} cm and a vertical distance b = {b} cm from O (see figure). The cables have negligible mass and are called \"strings\" in the questions. Answer the following questions.",
           "An einer Kreuzung hängt eine Ampel mit der Gewichtskraft {W} N an zwei Stahlseilen. Das schräge Seil ist am Punkt O unter dem waagerechten Ausleger eines Masts befestigt, das andere waagerecht an der senkrechten Wand eines Gebäudes. Die Ampel ist im Gleichgewicht, waagerecht a = {a} cm und senkrecht b = {b} cm von O entfernt (siehe Abbildung). Die Seile sind masselos und heißen in den Fragen \"Schnüre\". Beantworte die folgenden Fragen.")),
       asiliKurgu(
-        { tr: { n: "kuş yemliği", g: "kuş yemliğinin", d: "kuş yemliğine" }, en: "bird feeder", de: { nom: "das Vogelhäuschen", akk: "das Vogelhäuschen", gen: "des Vogelhäuschens" } },
+        { sekil: "yemlik", ad: { tr: "kuş yemliği", en: "bird feeder", de: "Vogelhäuschen" }, tr: { n: "kuş yemliği", g: "kuş yemliğinin", d: "kuş yemliğine" }, en: "bird feeder", de: { nom: "das Vogelhäuschen", akk: "das Vogelhäuschen", gen: "des Vogelhäuschens" } },
         T("Bir balkonda ağırlığı {W} N olan bir kuş yemliği iki iple asılıdır. Eğik ip balkon tavanındaki O kancasına, diğer ip ise yatay olacak biçimde balkonun düşey duvarına bağlıdır. Yemlik, O noktasından yatayda a = {a} cm, düşeyde b = {b} cm uzaklıkta dengededir (şekil). İplerin kütlesi önemsizdir. Buna göre aşağıdaki soruları cevaplayınız.",
           "On a balcony a bird feeder of weight {W} N hangs from two strings. The slanted string is tied to hook O in the balcony ceiling, the other string is tied horizontally to the vertical wall of the balcony. The feeder is in equilibrium at a horizontal distance a = {a} cm and a vertical distance b = {b} cm from O (see figure). The strings have negligible mass. Answer the following questions.",
           "Auf einem Balkon hängt ein Vogelhäuschen mit der Gewichtskraft {W} N an zwei Schnüren. Die schräge Schnur ist am Haken O in der Balkondecke befestigt, die andere waagerecht an der senkrechten Balkonwand. Das Häuschen ist im Gleichgewicht, waagerecht a = {a} cm und senkrecht b = {b} cm von O entfernt (siehe Abbildung). Die Schnüre sind masselos. Beantworte die folgenden Fragen.")),
       asiliKurgu(
-        { tr: { n: "tabela", g: "tabelanın", d: "tabelaya" }, en: "sign", de: { nom: "das Schild", akk: "das Schild", gen: "des Schilds" } },
+        { sekil: "tabela", ad: { tr: "tabela", en: "sign", de: "Schild" }, tr: { n: "tabela", g: "tabelanın", d: "tabelaya" }, en: "sign", de: { nom: "das Schild", akk: "das Schild", gen: "des Schilds" } },
         T("Bir dükkânın girişinde ağırlığı {W} N olan bir tabela iki zincirle asılıdır. Eğik zincir saçağın altındaki O noktasına, diğer zincir ise yatay olacak biçimde yan binanın düşey duvarına bağlıdır. Tabela, O noktasından yatayda a = {a} cm, düşeyde b = {b} cm uzaklıkta dengededir (şekil). Zincirlerin kütlesi önemsizdir ve sorularda \"ip\" diye anılmaktadır. Buna göre aşağıdaki soruları cevaplayınız.",
           "At a shop entrance a sign of weight {W} N hangs from two chains. The slanted chain is fixed to point O under the eaves, the other chain is fixed horizontally to the vertical wall of the neighbouring building. The sign is in equilibrium at a horizontal distance a = {a} cm and a vertical distance b = {b} cm from O (see figure). The chains have negligible mass and are called \"strings\" in the questions. Answer the following questions.",
           "Am Eingang eines Ladens hängt ein Schild mit der Gewichtskraft {W} N an zwei Ketten. Die schräge Kette ist am Punkt O unter dem Vordach befestigt, die andere waagerecht an der senkrechten Wand des Nachbarhauses. Das Schild ist im Gleichgewicht, waagerecht a = {a} cm und senkrecht b = {b} cm von O entfernt (siehe Abbildung). Die Ketten sind masselos und heißen in den Fragen \"Schnüre\". Beantworte die folgenden Fragen.")),
       asiliKurgu(
-        { tr: { n: "saksı", g: "saksının", d: "saksıya" }, en: "flowerpot", de: { nom: "der Blumentopf", akk: "den Blumentopf", gen: "des Blumentopfs" } },
+        { sekil: "saksi", ad: { tr: "saksı", en: "flowerpot", de: "Blumentopf" }, tr: { n: "saksı", g: "saksının", d: "saksıya" }, en: "flowerpot", de: { nom: "der Blumentopf", akk: "den Blumentopf", gen: "des Blumentopfs" } },
         T("Bir evin sundurmasında ağırlığı {W} N olan asma bir saksı iki iple asılıdır. Eğik ip sundurma kirişindeki O noktasına, diğer ip ise yatay olacak biçimde evin düşey duvarına bağlıdır. Saksı, O noktasından yatayda a = {a} cm, düşeyde b = {b} cm uzaklıkta dengededir (şekil). İplerin kütlesi önemsizdir. Buna göre aşağıdaki soruları cevaplayınız.",
           "On the porch of a house a hanging flowerpot of weight {W} N is held by two strings. The slanted string is tied to point O on the porch beam, the other string is tied horizontally to the vertical wall of the house. The pot is in equilibrium at a horizontal distance a = {a} cm and a vertical distance b = {b} cm from O (see figure). The strings have negligible mass. Answer the following questions.",
           "Auf der Veranda eines Hauses hängt ein Blumentopf mit der Gewichtskraft {W} N an zwei Schnüren. Die schräge Schnur ist am Punkt O am Verandabalken befestigt, die andere waagerecht an der senkrechten Hauswand. Der Topf ist im Gleichgewicht, waagerecht a = {a} cm und senkrecht b = {b} cm von O entfernt (siehe Abbildung). Die Schnüre sind masselos. Beantworte die folgenden Fragen.")),
     ],
   });
 
+  // Asılı cisim şekli; o: kurguya özel nesne (sekil + ad). Ana şablonda o yok (aynı çizim).
+  function nesneCiz(f, px, py, o) {
+    if (!o) return f.rect(px - 11, py + 8, 22, 18, "obj", 4);
+    const ad = f.text(px - (o.sekil === "tabela" ? 28 : 18), py + 18, f.t(o.ad), { cls: "mut", size: 11, a: "end" });
+    if (o.sekil === "trafik") return f.rect(px - 7, py + 8, 14, 34, "obj", 3) + f.circle(px, py + 15, 3, "dot") + f.circle(px, py + 25, 3, "thin") + f.circle(px, py + 35, 3, "thin") + ad;
+    if (o.sekil === "yemlik") return f.poly([[px - 14, py + 18], [px, py + 6], [px + 14, py + 18]], "obj") + f.rect(px - 10, py + 18, 20, 12, "obj", 2) + ad;
+    if (o.sekil === "tabela") return f.rect(px - 22, py + 8, 44, 16, "obj", 2) + f.text(px, py + 16, "—", { cls: "mut", size: 10 }) + ad;
+    return f.poly([[px - 12, py + 8], [px + 12, py + 8], [px + 8, py + 28], [px - 8, py + 28]], "obj") + ad;
+  }
+  function asiliFig(v, f, o) {
+      const sc = Math.min(150 / v.a, 105 / v.b);
+      const ox = 100, oy = 24, px = ox + v.a * sc, py = oy + v.b * sc, wx = px + 60;
+      const s = f.svg(Math.max(330, wx + 40), py + 62);
+      let hatch = f.line(20, oy, wx, oy);
+      for (let x = 26; x <= wx; x += 10) hatch += f.line(x, oy - 1, x - 7, oy - 8, "thin");
+      let wall = f.line(wx, oy, wx, py + 40);
+      for (let y = oy + 6; y <= py + 40; y += 10) wall += f.line(wx + 1, y, wx + 8, y - 7, "thin");
+      s.add(
+        hatch, wall,
+        f.dot(ox, oy, 3), f.text(ox - 10, oy + 10, "O", { cls: "b" }),
+        f.line(ox, oy, px, py), f.line(px, py, wx, py),
+        f.line(px, py, px, py + 8), nesneCiz(f, px, py, o),
+        f.dashed(ox, oy, ox, py), f.dashed(ox, py, px, py),
+        f.dimH(ox, px, py + 40, "a = " + f.$("a") + " cm", true),
+        f.dimV(ox - 22, oy, py, "b = " + f.$("b") + " cm", true),
+      );
+      return s;
+  }
+
   // Asılı cisim kurgusu: metin + nesne adına göre c ve d maddelerinin metinleri (geri kalanı ana şablondan)
   function asiliKurgu(o, text) {
     const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
     return {
       text,
+      figure: (v, f) => asiliFig(v, f, o),
       parts: [{}, {}, {
         text: T(`${cap(o.tr.g)} O noktasına yatay uzaklığı a değişmeden, eğik ip {if:u|daha uzun|daha kısa} bir iple değiştiriliyor ve yatay ip duvarda {if:u|aşağı|yukarı} kaydırılarak yine yatay tutuluyor; ${o.tr.n} bu kez O noktasından düşeyde {=b2} cm uzakta dengede kalıyor. Buna göre {if:who|eğik|yatay} ipteki gerilme kuvveti nasıl değişir?`,
           `Keeping the ${o.en}'s horizontal distance a from O unchanged, the slanted string is replaced by a {if:u|longer|shorter} one and the horizontal string is moved {if:u|down|up} the wall so that it stays horizontal; the ${o.en} is now in equilibrium {=b2} cm below O. How does the tension in the {if:who|slanted|horizontal} string change?`,
