@@ -580,4 +580,6 @@ QB.curriculum({
   // --- Soru aileleri 2 (questions/fizik-aile2.js) ---
   "fiz12-bhh-periyot-yay-sarkac-temel": 0,             // BHH Maarif'te yok (AYT)
   "fiz12-bhh-maks-hiz-ivme-temel": 0,
+  "fiz12-dalga-em-dalga-boyu-frekans": 12,            // FİZ.12 elektromanyetik dalgalar
+  "fiz12-dalga-girisim-yol-farki-lambda": 12,          // FİZ.12 girişim
 });

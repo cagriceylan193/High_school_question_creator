@@ -34,4 +34,24 @@ S["fiz12-bhh-maks-hiz-ivme-temel"] = (s) => {
   if (k === 4) return shm(s.A, wOfT(s.T) ** 2).vmax;
   return shm(s.A / 100, s.wv ** 2).amax;
 };
+
+// ---- Dalga: SI birimlere çevirip λ·f = c; yol farkı = |d2 − d1| (SI) / λ ----
+const C = 3e8;
+S["fiz12-dalga-em-dalga-boyu-frekans"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return C / (s.fr * 1e6);                       // m
+  if (k === 2) return (C / (s.fg * 1e9)) * 100;               // cm
+  if (k === 3) return C / (s.ln * 1e-9) / 1e14;               // 10¹⁴ Hz
+  if (k === 4) return C * s.t / 1e3 / 1e3;                    // bin km (m → km → bin km)
+  return (s.l / C) / 1e-8;                                    // 10⁻⁸ s
+};
+S["fiz12-dalga-girisim-yol-farki-lambda"] = (s) => {
+  const k = s.kurgu;
+  if (k === 5) return s.d1 + s.N * s.l;                       // ters: d2 = d1 + N·λ
+  if (k === 3) return ((s.N * s.l / 1000) * 1e-6) / (s.l * 1e-9);      // yol farkı µm → m, λ nm → m
+  const lamb = k === 4 ? C / (s.fr * 1e6) : s.l;
+  // iki dalganın P'deki faz farkı (2π birimi): dalga sayısı ile yol farkından
+  const faz = (2 * Math.PI * (s.d2 - s.d1)) / lamb;
+  return Math.round((faz / (2 * Math.PI)) * 1e9) / 1e9;
+};
 module.exports = S;

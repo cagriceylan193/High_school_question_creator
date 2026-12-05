@@ -191,4 +191,171 @@
       },
     ],
   });
+
+  // =============== AİLE: dalga-em-girisim-temel (12 | dalga, kolay) ===============
+  const A_DALGA = "dalga-em-girisim-temel";
+  const dalga = (t) => add("dalga", 12, { aile: A_DALGA, level: 1, ...t });
+  const lam = (f, x, y, l, a, len, et) => f.wave(x, y, l, a, len) + f.dimH(x + 0.25 * l, x + 1.25 * l, y + a + 16, et, false);
+
+  // ---------- 3) Elektromanyetik dalga: λ = c / f ----------
+  dalga({
+    id: "fiz12-dalga-em-dalga-boyu-frekans", unit: "m",
+    scenarios: [
+      { // k1 radyo istasyonu: λ (m)
+        vars: { fr: { values: [75, 100, 150, 200, 300, 600] } },
+        answer: "300 / fr", unit: "m", decimals: 1,
+        distractors: ["fr / 300", "3 * fr", "30 / fr", "300 * fr"],
+        figure: (v, f) => { const s = f.svg(340, 120); s.add(f.kule(40, 16, 100), f.wave(70, 56, 56, 12, 240), f.dimH(70, 126, 84, "λ", false), f.text(40, 112, f.$("fr") + " MHz", { cls: "mut" })); return s; },
+        text: X((w) => w("Bir radyo istasyonu {fr} MHz frekansında yayın yapıyor. Elektromanyetik dalgaların boşluktaki hızı 3·10⁸ m/s olduğuna göre bu yayının dalga boyu kaç m'dir?",
+          "A radio station broadcasts at a frequency of {fr} MHz. Given that electromagnetic waves travel at 3·10⁸ m/s in vacuum, what is the wavelength of this broadcast, in m?",
+          "Ein Radiosender sendet mit der Frequenz {fr} MHz. Elektromagnetische Wellen breiten sich im Vakuum mit 3·10⁸ m/s aus. Wie groß ist die Wellenlänge der Sendung in m?")),
+        steps: X((w) => [
+          w("Dalga hızı, dalga boyu ve frekans arasında c = λ·f vardır; buradan λ = c / f.", "Wave speed, wavelength and frequency are related by c = λ·f, so λ = c / f.", "Zwischen Wellengeschwindigkeit, Wellenlänge und Frequenz gilt c = λ·f, also λ = c / f."),
+          w("f = {fr} MHz = {fr}·10⁶ Hz; λ = 3·10⁸ / ({fr}·10⁶) = {=300/fr:1} m.", "f = {fr} MHz = {fr}·10⁶ Hz; λ = 3·10⁸ / ({fr}·10⁶) = {=300/fr:1} m.", "f = {fr} MHz = {fr}·10⁶ Hz; λ = 3·10⁸ / ({fr}·10⁶) = {=300/fr:1} m."),
+        ]),
+      },
+      { // k2 mikrodalga fırın: λ (cm)
+        vars: { fg: { values: [1, 1.5, 2, 3, 5, 6] } },
+        answer: "30 / fg", unit: "cm", decimals: 0,
+        distractors: ["3 / fg", "300 / fg", "fg / 30", "30 * fg"],
+        figure: (v, f) => { const s = f.svg(340, 120); s.add(f.rect(50, 14, 150, 88, "obj", 6), f.rect(62, 26, 100, 64, "thead", 3), f.wave(66, 58, 34, 10, 92), f.circle(182, 38, 5), f.circle(182, 62, 5), f.text(250, 58, f.$("fg") + " GHz", { a: "start", cls: "mut" })); return s; },
+        text: X((w) => w("Bir mikrodalga cihazı içindeki elektromanyetik dalgaları {fg} GHz frekansla üretiyor. Işık hızı 3·10⁸ m/s alınırsa bu dalgaların dalga boyu kaç cm'dir?",
+          "A microwave appliance produces electromagnetic waves of frequency {fg} GHz inside it. Taking the speed of light as 3·10⁸ m/s, what is the wavelength of these waves, in cm?",
+          "Ein Mikrowellengerät erzeugt in seinem Innenraum elektromagnetische Wellen der Frequenz {fg} GHz. Mit der Lichtgeschwindigkeit 3·10⁸ m/s: Wie groß ist die Wellenlänge in cm?")),
+        steps: X((w) => [
+          w("λ = c / f ve 1 GHz = 10⁹ Hz.", "λ = c / f and 1 GHz = 10⁹ Hz.", "λ = c / f und 1 GHz = 10⁹ Hz."),
+          w("λ = 3·10⁸ / ({fg}·10⁹) = {=0.3/fg:3} m = {=30/fg:0} cm.", "λ = 3·10⁸ / ({fg}·10⁹) = {=0.3/fg:3} m = {=30/fg:0} cm.", "λ = 3·10⁸ / ({fg}·10⁹) = {=0.3/fg:3} m = {=30/fg:0} cm."),
+        ]),
+      },
+      { // k3 görünür ışık: dalga boyundan frekans
+        vars: { ln: { values: [300, 400, 500, 600, 750, 1000] } },
+        answer: "3000 / ln", unit: { tr: "10¹⁴ Hz", en: "10¹⁴ Hz", de: "10¹⁴ Hz" }, decimals: 1,
+        distractors: ["300 / ln", "ln / 3000", "30000 / ln", "3 * ln / 1000"],
+        figure: (v, f) => { const s = f.svg(340, 120); s.add(f.wave(30, 50, 70, 14, 280), f.dimH(30 + 17.5, 30 + 87.5, 80, "λ = " + f.$("ln") + " nm", false)); return s; },
+        text: X((w) => w("Bir lazerin yaydığı ışığın boşluktaki dalga boyu {ln} nm'dir. Işık hızı 3·10⁸ m/s olduğuna göre bu ışığın frekansı kaç ·10¹⁴ Hz'dir?",
+          "The light emitted by a laser has a wavelength of {ln} nm in vacuum. Given the speed of light 3·10⁸ m/s, what is the frequency of this light, in units of 10¹⁴ Hz?",
+          "Das Licht eines Lasers hat im Vakuum die Wellenlänge {ln} nm. Mit der Lichtgeschwindigkeit 3·10⁸ m/s: Wie groß ist die Frequenz des Lichts in Einheiten von 10¹⁴ Hz?")),
+        steps: X((w) => [
+          w("f = c / λ ve 1 nm = 10⁻⁹ m.", "f = c / λ and 1 nm = 10⁻⁹ m.", "f = c / λ und 1 nm = 10⁻⁹ m."),
+          w("f = 3·10⁸ / ({ln}·10⁻⁹) = {=3000/ln:1}·10¹⁴ Hz.", "f = 3·10⁸ / ({ln}·10⁻⁹) = {=3000/ln:1}·10¹⁴ Hz.", "f = 3·10⁸ / ({ln}·10⁻⁹) = {=3000/ln:1}·10¹⁴ Hz."),
+        ]),
+      },
+      { // k4 yer istasyonu–uydu: mesafe = c·t
+        vars: { t: { values: [0.12, 0.13, 0.14, 0.15, 0.2, 0.25] } },
+        answer: "300 * t", unit: { tr: "bin km", en: "thousand km", de: "tausend km" }, decimals: 0,
+        distractors: ["3 * t", "30 * t", "3000 * t", "150 * t"],
+        figure: (v, f) => { const s = f.svg(340, 120); s.add(f.circle(36, 90, 22), f.text(36, 90, FC(f, "yer", "ground", "Boden"), { cls: "mut", size: 10 }), f.rect(270, 24, 36, 18, "obj", 2), f.line(256, 33, 270, 33), f.line(306, 33, 320, 33), f.arrow(60, 76, 262, 38, "acc"), f.text(160, 46, "t = " + f.$("t") + " s", { halo: true })); return s; },
+        text: X((w) => w("Yer istasyonundan uyduya gönderilen radyo sinyali uyduya {t} s'de ulaşıyor. Sinyal 3·10⁸ m/s hızla düz bir yol izlediğine göre istasyon ile uydu arasındaki uzaklık kaç bin km'dir?",
+          "A radio signal sent from a ground station reaches a satellite in {t} s. If the signal travels in a straight line at 3·10⁸ m/s, what is the distance between the station and the satellite, in thousand km?",
+          "Ein Funksignal einer Bodenstation erreicht einen Satelliten nach {t} s. Breitet sich das Signal geradlinig mit 3·10⁸ m/s aus, wie groß ist der Abstand zwischen Station und Satellit in tausend km?")),
+        steps: X((w) => [
+          w("Elektromanyetik dalga sabit hızla ilerler: x = c·t.", "An electromagnetic wave travels at constant speed: x = c·t.", "Eine elektromagnetische Welle breitet sich mit konstanter Geschwindigkeit aus: x = c·t."),
+          w("x = 3·10⁸ · {t} = {=3*t*100000000:0} m = {=300*t:0} bin km.", "x = 3·10⁸ · {t} = {=3*t*100000000:0} m = {=300*t:0} thousand km.", "x = 3·10⁸ · {t} = {=3*t*100000000:0} m = {=300*t:0} tausend km."),
+        ]),
+      },
+      { // k5 dalga boyundan periyot
+        vars: { l: { values: [3, 6, 9, 12, 15, 30] } },
+        answer: "l / 3", unit: { tr: "·10⁻⁸ s", en: "·10⁻⁸ s", de: "·10⁻⁸ s" }, decimals: 0,
+        distractors: ["l * 3", "3 / l", "l / 30", "l"],
+        figure: (v, f) => { const s = f.svg(340, 120); s.add(f.kule(40, 16, 100), f.wave(70, 56, 60, 12, 240), f.dimH(70, 130, 84, "λ = " + f.$("l") + " m", false)); return s; },
+        text: X((w) => w("Bir vericiden yayılan elektromanyetik dalganın boşluktaki dalga boyu {l} m'dir. Dalganın periyodu kaç ·10⁻⁸ s'dir? (c = 3·10⁸ m/s)",
+          "An electromagnetic wave emitted by a transmitter has a wavelength of {l} m in vacuum. What is the period of the wave, in units of 10⁻⁸ s? (c = 3·10⁸ m/s)",
+          "Eine von einem Sender ausgehende elektromagnetische Welle hat im Vakuum die Wellenlänge {l} m. Wie groß ist die Periodendauer in Einheiten von 10⁻⁸ s? (c = 3·10⁸ m/s)")),
+        steps: X((w) => [
+          w("Dalga bir periyotta bir dalga boyu yol alır: λ = c·T, yani T = λ / c.", "A wave travels one wavelength in one period: λ = c·T, so T = λ / c.", "Eine Welle legt in einer Periode eine Wellenlänge zurück: λ = c·T, also T = λ / c."),
+          w("T = {l} / (3·10⁸) = {=l/3:0}·10⁻⁸ s.", "T = {l} / (3·10⁸) = {=l/3:0}·10⁻⁸ s.", "T = {l} / (3·10⁸) = {=l/3:0}·10⁻⁸ s."),
+        ]),
+      },
+    ],
+  });
+
+  // ---------- 4) Girişim: yol farkı kaç dalga boyu ----------
+  // iki kaynak (S1, S2) ve P noktası; tür: hop (hoparlör), su, yarik (çift yarık), anten
+  function ikiKaynak(f, o) {
+    const s = f.svg(340, 150), A = [60, 40], B = [60, 110], P = [290, 75];
+    if (o.tur === "yarik") {
+      s.add(f.line(60, 8, 60, 34, "screen"), f.line(60, 46, 60, 104, "screen"), f.line(60, 116, 60, 142, "screen"), f.line(20, 75, 44, 75, "ln"), f.arrow(16, 75, 44, 75, "ln", 6));
+    } else if (o.tur === "su") {
+      for (const c of [A, B]) s.add(f.circle(c[0], c[1], 6, "ghost"), f.circle(c[0], c[1], 13, "ghost"));
+    } else if (o.tur === "anten") {
+      s.add(f.line(60, 40, 60, 24), f.line(54, 24, 66, 24), f.line(60, 110, 60, 94), f.line(54, 94, 66, 94));
+    } else {
+      for (const c of [A, B]) s.add(f.rect(c[0] - 16, c[1] - 8, 10, 16, "obj"), f.poly([[c[0] - 6, c[1] - 8], [c[0] + 6, c[1] - 14], [c[0] + 6, c[1] + 14], [c[0] - 6, c[1] + 8]], "obj"));
+    }
+    s.add(f.line(A[0], A[1], P[0], P[1]), f.line(B[0], B[1], P[0], P[1]), f.dot(P[0], P[1], 4), f.dot(A[0], A[1], 3), f.dot(B[0], B[1], 3),
+      f.text(A[0] + 8, A[1] - 12, "S₁", { cls: "b", a: "start" }), f.text(B[0] + 8, B[1] + 14, "S₂", { cls: "b", a: "start" }), f.text(P[0] + 10, P[1], "P", { cls: "b", a: "start" }),
+      f.text(175, 46, o.d1, { halo: true }), f.text(175, 112, o.d2, { halo: true }));
+    return s;
+  }
+  dalga({
+    id: "fiz12-dalga-girisim-yol-farki-lambda", unit: { tr: "λ (dalga boyu)", en: "λ (wavelengths)", de: "λ (Wellenlängen)" },
+    scenarios: [
+      { // k1 iki hoparlör, ses
+        vars: { l: { values: [1, 2, 4] }, n1: { min: 5, max: 14 }, n2: { min: 2, max: 5 }, d1: "n1 * l", d2: "n1 * l + n2 * l" , N: "n2" },
+        answer: "N",
+        distractors: ["N + 1", "N * 2", "2 * N + 1", "N / 2", "d1 + d2"],
+        figure: (v, f) => ikiKaynak(f, { tur: "hop", d1: f.$("d1") + " m", d2: f.$("d2") + " m" }),
+        text: X((w) => w("Aynı fazda ve aynı frekansta ses yayan iki hoparlör S₁ ve S₂'dir. P noktasına uzaklıkları {d1} m ve {d2} m'dir. Sesin dalga boyu {l} m olduğuna göre P noktasına gelen iki dalganın yol farkı kaç dalga boyudur?",
+          "Two loudspeakers S₁ and S₂ emit sound in phase at the same frequency. Their distances to point P are {d1} m and {d2} m. If the wavelength of the sound is {l} m, the path difference between the two waves arriving at P is how many wavelengths?",
+          "Zwei Lautsprecher S₁ und S₂ senden gleichphasig Schall gleicher Frequenz. Ihre Abstände zum Punkt P betragen {d1} m und {d2} m. Bei einer Wellenlänge von {l} m: Der Gangunterschied der beiden in P ankommenden Wellen beträgt wie viele Wellenlängen?")),
+        steps: X((w) => [
+          w("Yol farkı Δx = |{d2} − {d1}| = {=d2-d1:0} m.", "Path difference Δx = |{d2} − {d1}| = {=d2-d1:0} m.", "Gangunterschied Δx = |{d2} − {d1}| = {=d2-d1:0} m."),
+          w("Dalga boyu sayısı = Δx / λ = {=d2-d1:0} / {l} = {N}.", "Number of wavelengths = Δx / λ = {=d2-d1:0} / {l} = {N}.", "Anzahl der Wellenlängen = Δx / λ = {=d2-d1:0} / {l} = {N}."),
+        ]),
+      },
+      { // k2 su dalgaları
+        vars: { l: { values: [2, 3, 4, 5] }, n1: { min: 3, max: 9 }, n2: { min: 2, max: 6 }, d1: "n1 * l", d2: "n1 * l + n2 * l", N: "n2" },
+        answer: "N",
+        distractors: ["N + 1", "d2 / l", "N - 1", "d2 - d1", "2 * N"],
+        figure: (v, f) => ikiKaynak(f, { tur: "su", d1: f.$("d1") + " cm", d2: f.$("d2") + " cm" }),
+        text: X((w) => w("Bir su tankında aynı fazda çalışan iki noktasal kaynak S₁ ve S₂, dalga boyu {l} cm olan dairesel su dalgaları üretiyor. P noktasının kaynaklara uzaklıkları {d1} cm ve {d2} cm'dir. P noktasında iki dalganın yol farkı kaç dalga boyudur?",
+          "Two point sources S₁ and S₂ working in phase in a water tank produce circular water waves of wavelength {l} cm. Point P is {d1} cm and {d2} cm away from the sources. The path difference of the two waves at P is how many wavelengths?",
+          "In einem Wasserbecken erzeugen zwei gleichphasig arbeitende Punktquellen S₁ und S₂ kreisförmige Wasserwellen der Wellenlänge {l} cm. Der Punkt P ist {d1} cm bzw. {d2} cm von den Quellen entfernt. Der Gangunterschied der beiden Wellen in P beträgt wie viele Wellenlängen?")),
+        steps: X((w) => [
+          w("Yol farkı Δx = {d2} − {d1} = {=d2-d1:0} cm.", "Path difference Δx = {d2} − {d1} = {=d2-d1:0} cm.", "Gangunterschied Δx = {d2} − {d1} = {=d2-d1:0} cm."),
+          w("Δx / λ = {=d2-d1:0} / {l} = {N}.", "Δx / λ = {=d2-d1:0} / {l} = {N}.", "Δx / λ = {=d2-d1:0} / {l} = {N}."),
+        ]),
+      },
+      { // k3 çift yarık, ışık: yol farkı µm → dalga boyu sayısı
+        vars: { l: { values: [400, 500, 600, 800] }, N: { min: 2, max: 6 } },
+        answer: "N",
+        distractors: ["N + 1", "N - 1", "2 * N", "N * l / 1000", "N / 2"],
+        figure: (v, f) => ikiKaynak(f, { tur: "yarik", d1: "d₁", d2: "d₂ = d₁ + " + f.n(v.N * v.l / 1000, 1) + " µm" }),
+        text: X((w) => w("Dalga boyu {l} nm olan tek renkli ışık, çift yarıklı engelden geçerek perdeye düşüyor. Perdedeki P noktasına gelen ışınlardan S₂ yarığından geleni, S₁ yarığından gelenden {=N*l/1000:1} µm daha uzun yol alıyor. (1 µm = 1000 nm) Bu iki ışının yol farkı kaç dalga boyudur?",
+          "Monochromatic light of wavelength {l} nm passes through a double-slit barrier and falls on a screen. Of the rays arriving at point P on the screen, the one from slit S₂ travels {=N*l/1000:1} µm farther than the one from slit S₁. (1 µm = 1000 nm) The path difference of these two rays is how many wavelengths?",
+          "Einfarbiges Licht der Wellenlänge {l} nm fällt durch einen Doppelspalt auf einen Schirm. Von den in P ankommenden Strahlen legt der aus Spalt S₂ {=N*l/1000:1} µm mehr Weg zurück als der aus Spalt S₁. (1 µm = 1000 nm) Der Gangunterschied beträgt wie viele Wellenlängen?")),
+        steps: X((w) => [
+          w("Birimleri eşitle: Δx = {=N*l/1000:1} µm = {=N*l:0} nm.", "Make the units equal: Δx = {=N*l/1000:1} µm = {=N*l:0} nm.", "Einheiten angleichen: Δx = {=N*l/1000:1} µm = {=N*l:0} nm."),
+          w("Δx / λ = {=N*l:0} / {l} = {N}.", "Δx / λ = {=N*l:0} / {l} = {N}.", "Δx / λ = {=N*l:0} / {l} = {N}."),
+        ]),
+      },
+      { // k4 iki anten: önce λ = c/f
+        vars: { fr: { values: [50, 75, 100, 150] }, lm: "300 / fr", n1: { min: 3, max: 8 }, n2: { min: 2, max: 5 }, d1: "n1 * lm", d2: "(n1 + n2) * lm", N: "n2" },
+        where: "abs(300 / fr - round(300 / fr)) < 0.001",
+        answer: "N",
+        distractors: ["N + 1", "2 * N", "N - 1", "d2 / lm", "N / 2"],
+        figure: (v, f) => ikiKaynak(f, { tur: "anten", d1: f.$("d1") + " m", d2: f.$("d2") + " m" }),
+        text: X((w) => w("S₁ ve S₂ antenleri aynı fazda, {fr} MHz frekansında radyo dalgası yayıyor. P noktasına uzaklıkları {d1} m ve {d2} m'dir. Dalgaların hızı 3·10⁸ m/s olduğuna göre P'deki yol farkı kaç dalga boyudur?",
+          "Antennas S₁ and S₂ emit radio waves in phase at a frequency of {fr} MHz. Their distances to P are {d1} m and {d2} m. If the waves travel at 3·10⁸ m/s, the path difference at P is how many wavelengths?",
+          "Die Antennen S₁ und S₂ senden gleichphasig Radiowellen der Frequenz {fr} MHz. Ihre Abstände zu P betragen {d1} m und {d2} m. Bei einer Wellengeschwindigkeit von 3·10⁸ m/s: Der Gangunterschied in P beträgt wie viele Wellenlängen?")),
+        steps: X((w) => [
+          w("Dalga boyu λ = c / f = 3·10⁸ / ({fr}·10⁶) = {lm} m.", "Wavelength λ = c / f = 3·10⁸ / ({fr}·10⁶) = {lm} m.", "Wellenlänge λ = c / f = 3·10⁸ / ({fr}·10⁶) = {lm} m."),
+          w("Δx = {d2} − {d1} = {=d2-d1:0} m ve Δx / λ = {=d2-d1:0} / {lm} = {N}.", "Δx = {d2} − {d1} = {=d2-d1:0} m and Δx / λ = {=d2-d1:0} / {lm} = {N}.", "Δx = {d2} − {d1} = {=d2-d1:0} m und Δx / λ = {=d2-d1:0} / {lm} = {N}."),
+        ]),
+      },
+      { // k5 ters: n'inci enerji... verilen dalga boyu sayısından d2
+        vars: { l: { values: [2, 3, 4, 5, 6] }, n1: { min: 4, max: 10 }, N: { min: 2, max: 5 }, d1: "n1 * l" },
+        answer: "d1 + N * l", unit: "m", decimals: 0,
+        distractors: ["N * l", "d1 + N", "abs(d1 - N * l) + l", "d1 * N", "d1 + l"],
+        figure: (v, f) => ikiKaynak(f, { tur: "hop", d1: f.$("d1") + " m", d2: "?" }),
+        text: X((w) => w("Aynı fazda çalışan iki hoparlörden S₁, P noktasına {d1} m uzaktadır. Sesin dalga boyu {l} m'dir. P noktasına gelen iki sesin yol farkı tam {N} dalga boyu olduğuna göre S₂ hoparlörü P'den kaç m uzaktadır? (S₂ daha uzaktadır.)",
+          "Of two loudspeakers working in phase, S₁ is {d1} m from point P. The wavelength of the sound is {l} m. The path difference of the two sounds arriving at P is exactly {N} wavelengths. How far is S₂ from P, given that S₂ is the farther one, in m?",
+          "Von zwei gleichphasig arbeitenden Lautsprechern ist S₁ {d1} m vom Punkt P entfernt. Die Wellenlänge beträgt {l} m. Der Gangunterschied der in P ankommenden Töne beträgt genau {N} Wellenlängen. Wie weit ist S₂, der weiter entfernte Lautsprecher, von P entfernt, in m?")),
+        steps: X((w) => [
+          w("Yol farkı Δx = N·λ = {N} · {l} = {=N*l:0} m.", "Path difference Δx = N·λ = {N} · {l} = {=N*l:0} m.", "Gangunterschied Δx = N·λ = {N} · {l} = {=N*l:0} m."),
+          w("S₂ daha uzak olduğundan d₂ = d₁ + Δx = {d1} + {=N*l:0} = {=d1+N*l:0} m.", "S₂ is farther, so d₂ = d₁ + Δx = {d1} + {=N*l:0} = {=d1+N*l:0} m.", "S₂ ist weiter entfernt, also d₂ = d₁ + Δx = {d1} + {=N*l:0} = {=d1+N*l:0} m."),
+        ]),
+      },
+    ],
+  });
 })();
