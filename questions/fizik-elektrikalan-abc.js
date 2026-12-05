@@ -184,12 +184,27 @@
       const kx = 90, lx = 270, y = 55;
       const lab = (sg, m) => (sg > 0 ? "+" : "−") + f.n(m) + " μC";
       s.add(
-        f.line(30, y, 330, y, "thin"),
+        f.line(30, y, kx - 12, y, "thin"), f.line(kx + 12, y, lx - 12, y, "thin"), f.line(lx + 12, y, 330, y, "thin"),
         charge(f, kx, y, v.s1, lab(v.s1, v.m1)), f.text(kx, y - 24, "K", { cls: "b" }),
         charge(f, lx, y, v.s2, lab(v.s2, v.m2)), f.text(lx, y - 24, "L", { cls: "b" }),
         f.dimH(kx, lx, y + 52, f.$("d") + " cm", true),
       );
       return s;
+    },
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(360, 130);
+        const kx = 90, lx = 270, y = 55;
+        const lab = (sg, m) => (sg > 0 ? "+" : "−") + f.n(m) + " μC";
+        s.add(
+          f.line(30, y, 330, y, "thin"),
+          charge(f, kx, y, v.s1, lab(v.s1, v.m1)), f.text(kx, y - 24, "K", { cls: "b" }),
+          charge(f, lx, y, v.s2, lab(v.s2, v.m2)), f.text(lx, y - 24, "L", { cls: "b" }),
+          f.dimH(kx, lx, y + 52, f.$("d") + " cm", true),
+        );
+        return s;
+      },
     },
   });
 
