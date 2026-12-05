@@ -43,6 +43,82 @@
       "An X-ray photon with a wavelength of {lam} pm interacts with a free electron at rest and is scattered at an angle of {th}° to its original direction. What is the wavelength of the scattered photon, in pm? (Compton wavelength of the electron h / (m<sub>e</sub>·c) = 2.4 pm; cos {th}° = {cs:1}.)",
       "Ein Röntgenphoton der Wellenlänge {lam} pm wechselwirkt mit einem ruhenden freien Elektron und wird unter einem Winkel von {th}° zu seiner ursprünglichen Richtung gestreut. Welche Wellenlänge in pm hat das gestreute Photon? (Compton-Wellenlänge des Elektrons h / (m<sub>e</sub>·c) = 2,4 pm; cos {th}° = {cs:1}.)",
     ),
+    // Kurgular (aynı model: foton–elektron çarpışması; farklı bilinen/istenen): 1 ana (λ'), 2 dalga boyu kayması Δλ,
+    // 3 ters soru (saçılma açısı), 4 geri saçılmada elektronun kinetik enerjisi, 5 saçılan fotonun enerjisi (keV).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: Δλ
+        vars: {
+          lam: { values: [10, 15, 20, 25, 30] }, th: { values: [60, 90, 120, 180] },
+          cs: "if(th == 60, 0.5, if(th == 90, 0, if(th == 120, -0.5, -1)))",
+          dl: "2.4 * (1 - cs)", d1: "lam + dl", d2: "dl / 2", d3: "2 * dl", d4: "2.4 * (1 + cs)", d5: "dl + 1.2",
+        },
+        where: [],
+        answer: "dl", decimals: 2, unit: "pm",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Dalga boyu {lam} pm olan bir X-ışını fotonu, durgun bir serbest elektronla çarpışıp geliş doğrultusuyla {th}° açı yapacak biçimde saçılıyor. Saçılan fotonun dalga boyu, gelen fotonunkinden kaç pm daha büyüktür? (Elektronun Compton dalga boyu h / (m<sub>e</sub>·c) = 2,4 pm; cos {th}° = {cs:1}.)",
+          "An X-ray photon with a wavelength of {lam} pm collides with a free electron at rest and is scattered at an angle of {th}° to its original direction. By how many pm is the wavelength of the scattered photon longer than that of the incident photon? (Compton wavelength of the electron h / (m<sub>e</sub>·c) = 2.4 pm; cos {th}° = {cs:1}.)",
+          "Ein Röntgenphoton der Wellenlänge {lam} pm stößt mit einem ruhenden freien Elektron und wird unter einem Winkel von {th}° zu seiner ursprünglichen Richtung gestreut. Um wie viele pm ist die Wellenlänge des gestreuten Photons größer als die des einfallenden? (Compton-Wellenlänge des Elektrons h / (m<sub>e</sub>·c) = 2,4 pm; cos {th}° = {cs:1}.)"),
+        steps: {
+          tr: ["Compton bağıntısı: Δλ = λ' − λ = (h / m<sub>e</sub>c)·(1 − cos θ).", "Δλ = 2,4 · (1 − {cs:1}) = {dl:2} pm.", "Kayma yalnız saçılma açısına bağlıdır; gelen dalga boyu ({lam} pm) sonucu değiştirmez. (Sık hata: λ' = {=lam+dl:2} pm değerini cevap sanmak.)"],
+          en: ["Compton relation: Δλ = λ' − λ = (h / m<sub>e</sub>c)·(1 − cos θ).", "Δλ = 2.4 · (1 − {cs:1}) = {dl:2} pm.", "The shift depends only on the scattering angle; the incident wavelength ({lam} pm) does not change it. (Common mistake: giving λ' = {=lam+dl:2} pm as the answer.)"],
+          de: ["Compton-Beziehung: Δλ = λ' − λ = (h / m<sub>e</sub>c)·(1 − cos θ).", "Δλ = 2,4 · (1 − {cs:1}) = {dl:2} pm.", "Die Verschiebung hängt nur vom Streuwinkel ab; die einfallende Wellenlänge ({lam} pm) ändert sie nicht. (Häufiger Fehler: λ' = {=lam+dl:2} pm als Antwort angeben.)"],
+        } },
+      { // 3: ters soru, saçılma açısı
+        vars: {
+          lam: { values: [10, 12, 15, 20, 24, 30] }, j: { values: [1, 2, 3, 4] },
+          th: "pick(j, 60, 90, 120, 180)", dl: "pick(j, 1.2, 2.4, 3.6, 4.8)", L2: "lam + dl",
+          d1: "pick(j, 90, 60, 60, 90)", d2: "pick(j, 120, 120, 90, 120)", d3: "pick(j, 180, 180, 180, 60)", d4: "pick(j, 30, 45, 150, 150)",
+        },
+        where: [],
+        answer: "th", decimals: 0, unit: "°",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Dalga boyu {lam} pm olan bir X-ışını fotonu durgun bir serbest elektrondan saçılıyor ve saçılan fotonun dalga boyu {L2:1} pm olarak ölçülüyor. Fotonun saçılma açısı (geliş doğrultusuyla yaptığı açı) kaç derecedir? (Elektronun Compton dalga boyu h / (m<sub>e</sub>·c) = 2,4 pm)",
+          "An X-ray photon with a wavelength of {lam} pm is scattered by a free electron at rest, and the wavelength of the scattered photon is measured as {L2:1} pm. What is the scattering angle of the photon (the angle to its original direction), in degrees? (Compton wavelength of the electron h / (m<sub>e</sub>·c) = 2.4 pm)",
+          "Ein Röntgenphoton der Wellenlänge {lam} pm wird an einem ruhenden freien Elektron gestreut; das gestreute Photon hat die gemessene Wellenlänge {L2:1} pm. Wie groß ist der Streuwinkel des Photons (Winkel zur ursprünglichen Richtung) in Grad? (Compton-Wellenlänge des Elektrons h / (m<sub>e</sub>·c) = 2,4 pm)"),
+        steps: {
+          tr: ["Dalga boyu kayması: Δλ = {L2:1} − {lam} = {dl:1} pm.", "Compton bağıntısından 1 − cos θ = Δλ / 2,4 = {=dl/2.4:2}, buradan cos θ = {=1-dl/2.4:2}.", "cos θ = {=1-dl/2.4:2} değerini sağlayan açı θ = {th}°'dir."],
+          en: ["Wavelength shift: Δλ = {L2:1} − {lam} = {dl:1} pm.", "From the Compton relation 1 − cos θ = Δλ / 2.4 = {=dl/2.4:2}, so cos θ = {=1-dl/2.4:2}.", "The angle with cos θ = {=1-dl/2.4:2} is θ = {th}°."],
+          de: ["Wellenlängenverschiebung: Δλ = {L2:1} − {lam} = {dl:1} pm.", "Aus der Compton-Beziehung folgt 1 − cos θ = Δλ / 2,4 = {=dl/2.4:2}, also cos θ = {=1-dl/2.4:2}.", "Der Winkel mit cos θ = {=1-dl/2.4:2} ist θ = {th}°."],
+        } },
+      { // 4: geri saçılma, elektronun kinetik enerjisi
+        vars: {
+          lam: { values: [5, 10, 12.4, 20, 31] }, E: "1240 / lam", L2: "lam + 4.8", E2: "1240 / L2", K: "E - E2",
+          d1: "E", d2: "E2", d3: "E - 1240 / (lam + 2.4)", d4: "E * 4.8 / lam", d5: "E + E2",
+        },
+        where: [],
+        answer: "K", decimals: 2, unit: "keV",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Dalga boyu {lam} pm olan bir X-ışını fotonu durgun bir serbest elektrona çarpıp tam geri yönde (180°) saçılıyor. Elektronun kazandığı kinetik enerji kaç keV'dir? (h·c = 1240 keV·pm; Compton dalga boyu h / (m<sub>e</sub>·c) = 2,4 pm; cos 180° = −1)",
+          "An X-ray photon with a wavelength of {lam} pm hits a free electron at rest and is scattered straight back (180°). What kinetic energy does the electron gain, in keV? (h·c = 1240 keV·pm; Compton wavelength h / (m<sub>e</sub>·c) = 2.4 pm; cos 180° = −1)",
+          "Ein Röntgenphoton der Wellenlänge {lam} pm trifft ein ruhendes freies Elektron und wird genau zurückgestreut (180°). Welche kinetische Energie in keV gewinnt das Elektron? (h·c = 1240 keV·pm; Compton-Wellenlänge h / (m<sub>e</sub>·c) = 2,4 pm; cos 180° = −1)"),
+        steps: {
+          tr: ["Geri saçılmada Δλ = 2,4·(1 − (−1)) = 4,8 pm; saçılan fotonun dalga boyu λ' = {lam} + 4,8 = {L2:1} pm.", "Foton enerjileri: E = 1240 / {lam} = {E:2} keV, E' = 1240 / {L2:1} = {E2:2} keV.", "Enerji korunumundan elektronun kinetik enerjisi K = E − E' = {E:2} − {E2:2} = {K:2} keV."],
+          en: ["For backscattering Δλ = 2.4·(1 − (−1)) = 4.8 pm, so the scattered wavelength is λ' = {lam} + 4.8 = {L2:1} pm.", "Photon energies: E = 1240 / {lam} = {E:2} keV, E' = 1240 / {L2:1} = {E2:2} keV.", "By energy conservation the electron's kinetic energy is K = E − E' = {E:2} − {E2:2} = {K:2} keV."],
+          de: ["Bei Rückstreuung ist Δλ = 2,4·(1 − (−1)) = 4,8 pm, also λ' = {lam} + 4,8 = {L2:1} pm.", "Photonenenergien: E = 1240 / {lam} = {E:2} keV, E' = 1240 / {L2:1} = {E2:2} keV.", "Nach dem Energiesatz ist die kinetische Energie des Elektrons K = E − E' = {E:2} − {E2:2} = {K:2} keV."],
+        } },
+      { // 5: saçılan fotonun enerjisi
+        vars: {
+          Ef: { values: [62, 124, 155, 248] }, th: { values: [60, 90, 120] },
+          cs: "if(th == 60, 0.5, if(th == 90, 0, -0.5))", lam: "1240 / Ef", dl: "2.4 * (1 - cs)", E2: "1240 / (lam + dl)",
+          d1: "1240 / (lam - dl)", d2: "Ef - dl", d3: "Ef / (1 + dl)", d4: "Ef * (1 - cs) / 2", d5: "Ef / 2",
+        },
+        where: [],
+        answer: "E2", decimals: 1, unit: "keV",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Enerjisi {Ef} keV olan bir X-ışını fotonu, durgun bir serbest elektronla çarpışıp geliş doğrultusuyla {th}° açı yapacak biçimde saçılıyor. Saçılan fotonun enerjisi kaç keV'dir? (h·c = 1240 keV·pm; Compton dalga boyu h / (m<sub>e</sub>·c) = 2,4 pm; cos {th}° = {cs:1}.)",
+          "An X-ray photon of energy {Ef} keV collides with a free electron at rest and is scattered at an angle of {th}° to its original direction. What is the energy of the scattered photon, in keV? (h·c = 1240 keV·pm; Compton wavelength h / (m<sub>e</sub>·c) = 2.4 pm; cos {th}° = {cs:1}.)",
+          "Ein Röntgenphoton der Energie {Ef} keV stößt mit einem ruhenden freien Elektron und wird unter einem Winkel von {th}° zu seiner ursprünglichen Richtung gestreut. Welche Energie in keV hat das gestreute Photon? (h·c = 1240 keV·pm; Compton-Wellenlänge h / (m<sub>e</sub>·c) = 2,4 pm; cos {th}° = {cs:1}.)"),
+        steps: {
+          tr: ["Gelen fotonun dalga boyu: λ = 1240 / {Ef} = {lam:1} pm.", "Saçılan fotonun dalga boyu: λ' = λ + 2,4·(1 − {cs:1}) = {lam:1} + {dl:2} = {=lam+dl:2} pm.", "E' = 1240 / λ' = {E2:1} keV. (Sık hata: kaymayı enerjiden doğrudan çıkarmak.)"],
+          en: ["Wavelength of the incident photon: λ = 1240 / {Ef} = {lam:1} pm.", "Scattered wavelength: λ' = λ + 2.4·(1 − {cs:1}) = {lam:1} + {dl:2} = {=lam+dl:2} pm.", "E' = 1240 / λ' = {E2:1} keV. (Common mistake: subtracting the shift directly from the energy.)"],
+          de: ["Wellenlänge des einfallenden Photons: λ = 1240 / {Ef} = {lam:1} pm.", "Gestreute Wellenlänge: λ' = λ + 2,4·(1 − {cs:1}) = {lam:1} + {dl:2} = {=lam+dl:2} pm.", "E' = 1240 / λ' = {E2:1} keV. (Häufiger Fehler: die Verschiebung direkt von der Energie abziehen.)"],
+        } },
+    ],
   });
 
   // ---------- 2) Siyah cisim ışıması: yıldızların sıcaklık sıralaması (grafikli) ----------
@@ -110,6 +186,79 @@
       "A spaceship moves at {b}c relative to the Earth, with its length along the direction of motion. {if:j == 1|The astronauts on board measure its length as {L0} m. What length does an observer on the Earth measure, in m?|An observer on the Earth measures its length as {L} m. What length do the astronauts on board measure, in m?} (c: speed of light)",
       "Ein Raumschiff fliegt mit {b}c relativ zur Erde, seine Länge liegt in Bewegungsrichtung. {if:j == 1|Die Astronauten an Bord messen seine Länge zu {L0} m. Welche Länge in m misst ein Beobachter auf der Erde?|Ein Beobachter auf der Erde misst seine Länge zu {L} m. Welche Länge in m messen die Astronauten an Bord?} (c: Lichtgeschwindigkeit)",
     ),
+    // Kurgular (aynı model: L = L₀·√(1 − β²)): 1 ana (uzay aracı, düz ve ters), 2 yıldıza olan uzaklık (ışık yılı),
+    // 3 ters soru (hız), 4 yüzde kısalma, 5 hareket eden kare levhanın alanı (dik boyut değişmez).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: Dünya–yıldız uzaklığı, araçtaki yolcunun ölçtüğü uzaklık
+        vars: {
+          b: { values: [0.6, 0.8] }, g: "1 / sqrt(1 - b * b)", D0: { values: [5, 10, 15, 20, 25] }, D: "D0 / g",
+          d1: "D0 * g", d2: "D0 * b", d3: "D0 * (1 - b)", d4: "D0 / (g * g)", d5: "D0 / b",
+        },
+        where: [],
+        answer: "D", decimals: 1, unit: { tr: "ışık yılı", en: "light-years", de: "Lichtjahre" },
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Dünya'dan ölçülen uzaklığı {D0} ışık yılı olan bir yıldıza, Dünya'ya göre {b}c süratle giden bir uzay aracı gidiyor; araç doğrudan yıldıza doğru hareket ediyor. Araçtaki yolcular Dünya ile yıldız arasındaki uzaklığı kaç ışık yılı ölçer? (c: ışık hızı)",
+          "A spaceship travels at {b}c relative to the Earth straight towards a star whose distance, measured from the Earth, is {D0} light-years. What distance between the Earth and the star do the passengers on board measure, in light-years? (c: speed of light)",
+          "Ein Raumschiff fliegt mit {b}c relativ zur Erde geradewegs auf einen Stern zu, dessen von der Erde aus gemessene Entfernung {D0} Lichtjahre beträgt. Welche Entfernung zwischen Erde und Stern in Lichtjahren messen die Passagiere an Bord? (c: Lichtgeschwindigkeit)"),
+        steps: {
+          tr: ["Erde ile yıldız arasındaki uzaklığın bulunduğu eksen hareket doğrultusudur; Dünya'ya göre durgun olan bu uzaklık özboydur: L<sub>0</sub> = {D0} ışık yılı.", "Araçtaki yolcular için bu uzaklık kısalır: L = L<sub>0</sub>·√(1 − β²) = {D0}·√(1 − {b}²) = {D0} / {=g:2}.", "L = {D:1} ışık yılı. (Sık hata: kısalan değil uzayan boyu hesaplamak, L<sub>0</sub>·γ = {=D0*g:1}.)"],
+          en: ["The Earth–star axis is the direction of motion; the distance, at rest relative to the Earth, is the proper length L<sub>0</sub> = {D0} light-years.", "For the passengers it is contracted: L = L<sub>0</sub>·√(1 − β²) = {D0}·√(1 − {b}²) = {D0} / {=g:2}.", "L = {D:1} light-years. (Common mistake: computing a lengthened distance, L<sub>0</sub>·γ = {=D0*g:1}.)"],
+          de: ["Die Achse Erde–Stern ist die Bewegungsrichtung; die relativ zur Erde ruhende Entfernung ist die Eigenlänge L<sub>0</sub> = {D0} Lichtjahre.", "Für die Passagiere ist sie verkürzt: L = L<sub>0</sub>·√(1 − β²) = {D0}·√(1 − {b}²) = {D0} / {=g:2}.", "L = {D:1} Lichtjahre. (Häufiger Fehler: eine verlängerte Strecke berechnen, L<sub>0</sub>·γ = {=D0*g:1}.)"],
+        } },
+      { // 3: ters soru, hız
+        vars: {
+          j: { values: [1, 2, 3] }, b: "pick(j, 0.6, 0.8, 0.96)", r: "pick(j, 0.8, 0.6, 0.28)", L0: { values: [50, 100, 150, 200, 250] }, L: "r * L0",
+          d1: "1 - r", d2: "r", d3: "1 - r * r", d4: "sqrt(r)", d5: "r * r",
+        },
+        where: [],
+        answer: "b", decimals: 2, unit: "c",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Durgun hâlde boyu {L0} m olan bir tren, Dünya'daki bir gözlemciye göre boyuna paralel doğrultuda sabit süratle geçerken gözlemci tren boyunu {L} m ölçüyor. Trenin Dünya'ya göre sürati ışık hızının kaç katıdır? (c: ışık hızı)",
+          "A train whose length at rest is {L0} m passes an observer on the Earth at constant speed along its length, and the observer measures the length of the train as {L} m. How many times the speed of light is the speed of the train relative to the Earth? (c: speed of light)",
+          "Ein Zug, dessen Ruhelänge {L0} m beträgt, fährt mit konstanter Geschwindigkeit längs seiner Richtung an einem Beobachter auf der Erde vorbei, der die Länge des Zuges zu {L} m misst. Das Wievielfache der Lichtgeschwindigkeit ist die Geschwindigkeit des Zuges relativ zur Erde? (c: Lichtgeschwindigkeit)"),
+        steps: {
+          tr: ["Kısalma bağıntısı: L = L<sub>0</sub>·√(1 − β²) olduğundan L / L<sub>0</sub> = {L} / {L0} = {r:2}.", "1 − β² = {r:2}² = {=r*r:4} ve β² = {=1-r*r:4}.", "β = υ / c = {b:2}; tren {b:2}c süratle gidiyor. (Sık hata: 1 − L / L<sub>0</sub> = {=1-r:2} değerini sürat sanmak.)"],
+          en: ["Contraction relation: L = L<sub>0</sub>·√(1 − β²), so L / L<sub>0</sub> = {L} / {L0} = {r:2}.", "1 − β² = {r:2}² = {=r*r:4}, so β² = {=1-r*r:4}.", "β = υ / c = {b:2}; the train moves at {b:2}c. (Common mistake: taking 1 − L / L<sub>0</sub> = {=1-r:2} as the speed.)"],
+          de: ["Verkürzungsformel: L = L<sub>0</sub>·√(1 − β²), also L / L<sub>0</sub> = {L} / {L0} = {r:2}.", "1 − β² = {r:2}² = {=r*r:4}, also β² = {=1-r*r:4}.", "β = υ / c = {b:2}; der Zug fährt mit {b:2}c. (Häufiger Fehler: 1 − L / L<sub>0</sub> = {=1-r:2} als Geschwindigkeit nehmen.)"],
+        } },
+      { // 4: yüzde kısalma
+        vars: {
+          j: { values: [1, 2, 3] }, b: "pick(j, 0.6, 0.8, 0.96)", g: "1 / sqrt(1 - b * b)", pc: "100 * (1 - 1 / g)",
+          d1: "100 * b", d2: "100 * (1 - b)", d3: "100 / g", d4: "100 * b * b", d5: "100 * (g - 1)",
+        },
+        where: [],
+        answer: "pc", decimals: 0, unit: "%",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Bir uzay mekiği, Dünya'daki gözlemciye göre {b}c süratle boyuna paralel doğrultuda ilerliyor. Dünya'daki gözlemci mekiğin boyunu, mekik durgunken ölçülen boyuna göre yüzde kaç kısalmış ölçer? (c: ışık hızı)",
+          "A space shuttle moves along its length at {b}c relative to an observer on the Earth. By what percentage shorter does the observer on the Earth measure the shuttle's length than its length measured at rest? (c: speed of light)",
+          "Eine Raumfähre bewegt sich längs ihrer Länge mit {b}c relativ zu einem Beobachter auf der Erde. Um wie viel Prozent kürzer misst der Beobachter auf der Erde die Länge der Fähre als ihre im Ruhezustand gemessene Länge? (c: Lichtgeschwindigkeit)"),
+        steps: {
+          tr: ["L = L<sub>0</sub>·√(1 − β²) = L<sub>0</sub>·√(1 − {b}²) = L<sub>0</sub> / {=g:2}.", "Oran: L / L<sub>0</sub> = {=1/g:2} = %{=100/g:0}.", "Kısalma = 100 − {=100/g:0} = %{pc:0}. (Sık hata: β·100 = {=100*b:0} değerini yüzde kısalma sanmak.)"],
+          en: ["L = L<sub>0</sub>·√(1 − β²) = L<sub>0</sub>·√(1 − {b}²) = L<sub>0</sub> / {=g:2}.", "Ratio: L / L<sub>0</sub> = {=1/g:2} = {=100/g:0}%.", "Contraction = 100 − {=100/g:0} = {pc:0}%. (Common mistake: taking β·100 = {=100*b:0} as the percentage.)"],
+          de: ["L = L<sub>0</sub>·√(1 − β²) = L<sub>0</sub>·√(1 − {b}²) = L<sub>0</sub> / {=g:2}.", "Verhältnis: L / L<sub>0</sub> = {=1/g:2} = {=100/g:0} %.", "Verkürzung = 100 − {=100/g:0} = {pc:0} %. (Häufiger Fehler: β·100 = {=100*b:0} als Prozentwert nehmen.)"],
+        } },
+      { // 5: kare levha, dik boyut değişmez
+        vars: {
+          b: { values: [0.6, 0.8] }, g: "1 / sqrt(1 - b * b)", a: { values: [5, 10, 15, 20, 25] }, A: "a * a / g",
+          d1: "a * a", d2: "a * a * g", d3: "a * a * b", d4: "a * a / (g * g)", d5: "a * a * (1 - b)",
+        },
+        where: [],
+        answer: "A", decimals: 1, unit: "m²",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Kenar uzunluğu durgun hâlde {a} m olan kare şeklindeki bir güneş paneli, bir kenarına paralel doğrultuda Dünya'ya göre {b}c süratle ilerleyen bir uzay istasyonuna monte edilmiştir. Dünya'daki bir gözlemci panelin alanını kaç m² ölçer? (c: ışık hızı)",
+          "A square solar panel with a side length of {a} m at rest is mounted on a space station that moves at {b}c relative to the Earth, parallel to one of its sides. What area does an observer on the Earth measure for the panel, in m²? (c: speed of light)",
+          "Ein quadratisches Solarpanel mit der Ruhe-Seitenlänge {a} m ist an einer Raumstation montiert, die sich parallel zu einer Seite mit {b}c relativ zur Erde bewegt. Welche Fläche in m² misst ein Beobachter auf der Erde für das Panel? (c: Lichtgeschwindigkeit)"),
+        steps: {
+          tr: ["Hareket doğrultusundaki kenar kısalır: L = {a}·√(1 − {b}²) = {a} / {=g:2} = {=a/g:1} m.", "Harekete dik kenar değişmez: {a} m.", "Alan: A = {=a/g:1} · {a} = {A:1} m². (Sık hata: iki kenarı da kısaltmak ya da alanı değişmez sanmak.)"],
+          en: ["The side along the motion is contracted: L = {a}·√(1 − {b}²) = {a} / {=g:2} = {=a/g:1} m.", "The side perpendicular to the motion is unchanged: {a} m.", "Area: A = {=a/g:1} · {a} = {A:1} m². (Common mistake: contracting both sides or assuming the area is unchanged.)"],
+          de: ["Die Seite in Bewegungsrichtung wird verkürzt: L = {a}·√(1 − {b}²) = {a} / {=g:2} = {=a/g:1} m.", "Die Seite senkrecht zur Bewegung bleibt unverändert: {a} m.", "Fläche: A = {=a/g:1} · {a} = {A:1} m². (Häufiger Fehler: beide Seiten verkürzen oder die Fläche für unverändert halten.)"],
+        } },
+    ],
   });
 
   // ---------- 4) Göreli enerji ve momentum yargıları ----------
@@ -145,6 +294,16 @@
   const mOf = (X) => `pick(p${X}, 1 / 1836, 1, 1, 4, 2)`;
   const qOf = (X) => `pick(p${X}, 1, 1, 0, 2, 1)`;
   const lamOf = (X) => `pick(sc, 1 / ${mOf(X)}, 1 / sqrt(${mOf(X)}), 1 / sqrt(${mOf(X)} * ${qOf(X)}))`;
+  // Sıralama kurguları için ortak tablo (şekil): satırlar K, L, M; sütunlar parçacık türü + istenen ek sütunlar
+  const PADI = (f, p) => f.t([null, { tr: "elektron", en: "electron", de: "Elektron" }, { tr: "proton", en: "proton", de: "Proton" }, { tr: "nötron", en: "neutron", de: "Neutron" }, { tr: "alfa", en: "alpha", de: "Alpha" }, { tr: "döteron", en: "deuteron", de: "Deuteron" }][p]);
+  const PKUTLE = [null, "1/1836", "1", "1", "4", "2"], PYUK = [null, "−e", "+e", "0", "+2e", "+e"];
+  const partTablo = (v, f, ek) => {   // ek: [[başlık, (X) => hücre], …]
+    const s = f.svg(330, 112);
+    const rows = [["", f.t({ tr: "Parçacık", en: "Particle", de: "Teilchen" }), ...ek.map((e) => e[0])]];
+    for (const X of ["K", "L", "M"]) rows.push([X, PADI(f, v["p" + X]), ...ek.map((e) => e[1](X))]);
+    s.add(f.table(15, 6, [40, 90, ...ek.map(() => 95)], 24, rows));
+    return s;
+  };
   QB.add({
     id: "fiz12-de-broglie-parcacik-siralama",
     subject: "fizik", topic: "modern", grade: 12, level: 3,
@@ -175,6 +334,97 @@
       s.add(f.table(20, 6, [80, 120, 70], 24, rows));
       return s;
     },
+    // Kurgular: 1 ana (aynı sürat / aynı E_k / aynı gerilim); 2 farklı E_k'li parçacıklar; 3 farklı kütle ve sürat tablosu;
+    // 4 aynı dalga boylu parçacıkların kinetik enerji sıralaması; 5 farklı gerilimlerle hızlandırılan parçacıklar.
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: parçacıklar farklı kinetik enerjili: λ ∝ 1/√(m·E_k)
+        vars: {
+          pK: { min: 1, max: 5 }, pL: { min: 1, max: 5 }, pM: { min: 1, max: 5 },
+          EK: { values: [10, 20, 40, 80, 160] }, EL: { values: [10, 20, 40, 80, 160] }, EM: { values: [10, 20, 40, 80, 160] },
+          mK: mOf("K"), mL: mOf("L"), mM: mOf("M"),
+          lK: "1 / sqrt(mK * EK)", lL: "1 / sqrt(mL * EL)", lM: "1 / sqrt(mM * EM)",
+        },
+        where: ["pK != pL", "pL != pM", "pK != pM", "abs(lK - lL) > 0.000001 * lK", "abs(lL - lM) > 0.000001 * lL", "abs(lK - lM) > 0.000001 * lK"],
+        items: { K: "lK", L: "lL", M: "lM" },
+        // yanılgılar: ağır parçacığın dalga boyu daha uzundur; enerjisi büyük olanın dalga boyu daha uzundur
+        lures: [{ K: "mK", L: "mL", M: "mM" }, { K: "EK", L: "EL", M: "EM" }],
+        symbol: "λ",
+        text: T(
+          "Bir kırınım deneyinde tablodaki K, L ve M parçacıkları, tabloda verilen farklı kinetik enerjilerle hızlandırılıp aynı kristale gönderiliyor. Parçacıkların de Broglie dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir? (Işık hızına göre süratler küçüktür; m<sub>p</sub> ≈ m<sub>n</sub> ≈ 1836·m<sub>e</sub>, döteron ≈ 2·m<sub>p</sub>, alfa ≈ 4·m<sub>p</sub>.)",
+          "In a diffraction experiment the particles K, L and M in the table are accelerated to the different kinetic energies given and sent onto the same crystal. How are their de Broglie wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> related? (Speeds are small compared with the speed of light; m<sub>p</sub> ≈ m<sub>n</sub> ≈ 1836·m<sub>e</sub>, deuteron ≈ 2·m<sub>p</sub>, alpha ≈ 4·m<sub>p</sub>.)",
+          "Bei einem Beugungsversuch werden die Teilchen K, L und M der Tabelle auf die angegebenen unterschiedlichen kinetischen Energien beschleunigt und auf denselben Kristall geschossen. Wie verhalten sich ihre De-Broglie-Wellenlängen λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub>? (Geschwindigkeiten klein gegen die Lichtgeschwindigkeit; m<sub>p</sub> ≈ m<sub>n</sub> ≈ 1836·m<sub>e</sub>, Deuteron ≈ 2·m<sub>p</sub>, Alpha ≈ 4·m<sub>p</sub>.)"),
+        figure: (v, f) => partTablo(v, f, [["m (m<sub>p</sub>)".replace(/<\/?sub>/g, ""), (X) => PKUTLE[v["p" + X]]], ["E<sub>k</sub> (eV)".replace(/<\/?sub>/g, ""), (X) => String(v["E" + X])]]),
+        steps: {
+          tr: ["λ = h / p ve p = √(2·m·E<sub>k</sub>) olduğundan λ ∝ 1 / √(m·E<sub>k</sub>).", "Her parçacık için m·E<sub>k</sub> çarpımı (m<sub>p</sub> ve eV cinsinden): K: {=mK*EK:3}, L: {=mL*EL:3}, M: {=mM*EM:3}.", "Çarpım büyük olanın dalga boyu küçüktür; sıralama bu çarpımların tersine göre yapılır. (Sık hata: yalnız kütleye ya da yalnız enerjiye bakmak.)"],
+          en: ["λ = h / p and p = √(2·m·E<sub>k</sub>), so λ ∝ 1 / √(m·E<sub>k</sub>).", "The product m·E<sub>k</sub> for each particle (in m<sub>p</sub> and eV): K: {=mK*EK:3}, L: {=mL*EL:3}, M: {=mM*EM:3}.", "The larger the product, the shorter the wavelength; rank by the inverse of the products. (Common mistake: looking only at the mass or only at the energy.)"],
+          de: ["λ = h / p und p = √(2·m·E<sub>k</sub>), also λ ∝ 1 / √(m·E<sub>k</sub>).", "Das Produkt m·E<sub>k</sub> je Teilchen (in m<sub>p</sub> und eV): K: {=mK*EK:3}, L: {=mL*EL:3}, M: {=mM*EM:3}.", "Je größer das Produkt, desto kürzer die Wellenlänge; man ordnet nach dem Kehrwert der Produkte. (Häufiger Fehler: nur auf die Masse oder nur auf die Energie achten.)"],
+        } },
+      { // 3: kütle ve sürat tablosu: λ ∝ 1/(m·υ)
+        vars: {
+          pK: { min: 1, max: 5 }, pL: { min: 1, max: 5 }, pM: { min: 1, max: 5 },
+          vK: { values: [1, 2, 3, 4, 5] }, vL: { values: [1, 2, 3, 4, 5] }, vM: { values: [1, 2, 3, 4, 5] },
+          mK: mOf("K"), mL: mOf("L"), mM: mOf("M"),
+          lK: "1 / (mK * vK)", lL: "1 / (mL * vL)", lM: "1 / (mM * vM)",
+        },
+        where: ["pK != pL", "pL != pM", "pK != pM", "abs(lK - lL) > 0.000001 * lK", "abs(lL - lM) > 0.000001 * lL", "abs(lK - lM) > 0.000001 * lK"],
+        items: { K: "lK", L: "lL", M: "lM" },
+        // yanılgılar: ağır parçacığın dalga boyu daha uzundur; hızlı parçacığın dalga boyu daha uzundur
+        lures: [{ K: "mK", L: "mL", M: "mM" }, { K: "vK", L: "vL", M: "vM" }],
+        symbol: "λ",
+        text: T(
+          "Bir parçacık demeti deneyinde tabloda verilen K, L ve M parçacıkları, yine tabloda verilen süratlerle yatay olarak ilerliyor. Parçacıkların de Broglie dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir? (Süratler ışık hızından çok küçüktür; m<sub>p</sub> ≈ m<sub>n</sub> ≈ 1836·m<sub>e</sub>, döteron ≈ 2·m<sub>p</sub>, alfa ≈ 4·m<sub>p</sub>.)",
+          "In a particle-beam experiment the particles K, L and M in the table move horizontally at the speeds given in the table. How are their de Broglie wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> related? (The speeds are much smaller than the speed of light; m<sub>p</sub> ≈ m<sub>n</sub> ≈ 1836·m<sub>e</sub>, deuteron ≈ 2·m<sub>p</sub>, alpha ≈ 4·m<sub>p</sub>.)",
+          "Bei einem Teilchenstrahlversuch bewegen sich die Teilchen K, L und M der Tabelle waagerecht mit den in der Tabelle angegebenen Geschwindigkeiten. Wie verhalten sich ihre De-Broglie-Wellenlängen λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub>? (Die Geschwindigkeiten sind sehr klein gegen die Lichtgeschwindigkeit; m<sub>p</sub> ≈ m<sub>n</sub> ≈ 1836·m<sub>e</sub>, Deuteron ≈ 2·m<sub>p</sub>, Alpha ≈ 4·m<sub>p</sub>.)"),
+        figure: (v, f) => partTablo(v, f, [["m (m<sub>p</sub>)".replace(/<\/?sub>/g, ""), (X) => PKUTLE[v["p" + X]]], ["υ (10⁵ m/s)", (X) => String(v["v" + X])]]),
+        steps: {
+          tr: ["λ = h / p ve p = m·υ olduğundan λ ∝ 1 / (m·υ).", "m·υ çarpımı (m<sub>p</sub>·10⁵ m/s cinsinden): K: {=mK*vK:3}, L: {=mL*vL:3}, M: {=mM*vM:3}.", "Momentumu büyük olanın dalga boyu küçüktür; sıralama momentumların tersine göredir. (Sık hata: yalnız kütleye ya da yalnız sürate bakmak.)"],
+          en: ["λ = h / p and p = m·υ, so λ ∝ 1 / (m·υ).", "The product m·υ (in m<sub>p</sub>·10⁵ m/s): K: {=mK*vK:3}, L: {=mL*vL:3}, M: {=mM*vM:3}.", "The larger the momentum, the shorter the wavelength; rank by the inverse of the momenta. (Common mistake: looking only at the mass or only at the speed.)"],
+          de: ["λ = h / p und p = m·υ, also λ ∝ 1 / (m·υ).", "Das Produkt m·υ (in m<sub>p</sub>·10⁵ m/s): K: {=mK*vK:3}, L: {=mL*vL:3}, M: {=mM*vM:3}.", "Je größer der Impuls, desto kürzer die Wellenlänge; man ordnet nach dem Kehrwert der Impulse. (Häufiger Fehler: nur auf die Masse oder nur auf die Geschwindigkeit achten.)"],
+        } },
+      { // 4: aynı dalga boylu parçacıkların kinetik enerjileri: E_k ∝ 1/m
+        vars: {
+          pK: { min: 1, max: 5 }, pL: { min: 1, max: 5 }, pM: { min: 1, max: 5 },
+          mK: mOf("K"), mL: mOf("L"), mM: mOf("M"),
+        },
+        where: ["pK != pL", "pL != pM", "pK != pM", "abs(mK - mL) > 0.000001", "abs(mL - mM) > 0.000001", "abs(mK - mM) > 0.000001"],
+        items: { K: "1 / mK", L: "1 / mL", M: "1 / mM" },
+        // yanılgı: ağır parçacığın kinetik enerjisi daha büyüktür
+        lures: [{ K: "mK", L: "mL", M: "mM" }],
+        symbol: "E",
+        text: T(
+          "Bir madde dalgası girişim düzeneğinde, tabloda türleri verilen K, L ve M parçacıkları aynı de Broglie dalga boyuna sahip olacak biçimde hazırlanıyor. Parçacıkların kinetik enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir? (Işık hızına göre süratler küçüktür; m<sub>p</sub> ≈ m<sub>n</sub> ≈ 1836·m<sub>e</sub>, döteron ≈ 2·m<sub>p</sub>, alfa ≈ 4·m<sub>p</sub>.)",
+          "In a matter-wave interference set-up, the particles K, L and M, whose types are given in the table, are prepared with the same de Broglie wavelength. How are their kinetic energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> related? (Speeds are small compared with the speed of light; m<sub>p</sub> ≈ m<sub>n</sub> ≈ 1836·m<sub>e</sub>, deuteron ≈ 2·m<sub>p</sub>, alpha ≈ 4·m<sub>p</sub>.)",
+          "In einem Materiewellen-Interferenzaufbau werden die Teilchen K, L und M, deren Arten in der Tabelle stehen, mit gleicher De-Broglie-Wellenlänge präpariert. Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>? (Geschwindigkeiten klein gegen die Lichtgeschwindigkeit; m<sub>p</sub> ≈ m<sub>n</sub> ≈ 1836·m<sub>e</sub>, Deuteron ≈ 2·m<sub>p</sub>, Alpha ≈ 4·m<sub>p</sub>.)"),
+        figure: (v, f) => partTablo(v, f, [["m (m<sub>p</sub>)".replace(/<\/?sub>/g, ""), (X) => PKUTLE[v["p" + X]]], [f.t({ tr: "Yük", en: "Charge", de: "Ladung" }), (X) => PYUK[v["p" + X]]]]),
+        steps: {
+          tr: ["λ aynı olduğundan momentumlar eşittir: p = h / λ. Kinetik enerji E<sub>k</sub> = p² / (2·m).", "Momentum ortak olduğundan E<sub>k</sub> ∝ 1 / m: kütlesi küçük olanın kinetik enerjisi büyüktür.", "1 / m değerleri (1 / m<sub>p</sub>): K: {=1/mK:3}, L: {=1/mL:3}, M: {=1/mM:3}. (Sık hata: ağır parçacığın enerjisini büyük sanmak; yük sonucu etkilemez.)"],
+          en: ["Since λ is the same, the momenta are equal: p = h / λ. The kinetic energy is E<sub>k</sub> = p² / (2·m).", "With a common momentum, E<sub>k</sub> ∝ 1 / m: the particle with the smaller mass has the larger kinetic energy.", "Values of 1 / m (in 1 / m<sub>p</sub>): K: {=1/mK:3}, L: {=1/mL:3}, M: {=1/mM:3}. (Common mistake: thinking the heavier particle has more energy; the charge does not matter.)"],
+          de: ["Da λ gleich ist, sind die Impulse gleich: p = h / λ. Die kinetische Energie ist E<sub>k</sub> = p² / (2·m).", "Bei gleichem Impuls gilt E<sub>k</sub> ∝ 1 / m: Das Teilchen mit der kleineren Masse hat die größere kinetische Energie.", "Werte von 1 / m (in 1 / m<sub>p</sub>): K: {=1/mK:3}, L: {=1/mL:3}, M: {=1/mM:3}. (Häufiger Fehler: das schwerere Teilchen für energiereicher halten; die Ladung spielt keine Rolle.)"],
+        } },
+      { // 5: farklı gerilimlerle hızlandırılan parçacıklar: λ ∝ 1/√(m·q·V)
+        vars: {
+          pK: { values: [1, 2, 4, 5] }, pL: { values: [1, 2, 4, 5] }, pM: { values: [1, 2, 4, 5] },
+          VK: { values: [50, 100, 200, 400, 800] }, VL: { values: [50, 100, 200, 400, 800] }, VM: { values: [50, 100, 200, 400, 800] },
+          mK: mOf("K"), mL: mOf("L"), mM: mOf("M"), qK: qOf("K"), qL: qOf("L"), qM: qOf("M"),
+          lK: "1 / sqrt(mK * qK * VK)", lL: "1 / sqrt(mL * qL * VL)", lM: "1 / sqrt(mM * qM * VM)",
+        },
+        where: ["pK != pL", "pL != pM", "pK != pM", "abs(lK - lL) > 0.000001 * lK", "abs(lL - lM) > 0.000001 * lL", "abs(lK - lM) > 0.000001 * lK"],
+        items: { K: "lK", L: "lL", M: "lM" },
+        // yanılgılar: ağır parçacığın dalga boyu daha uzundur; gerilimi büyük olanın dalga boyu daha uzundur
+        lures: [{ K: "mK", L: "mL", M: "mM" }, { K: "VK", L: "VL", M: "VM" }],
+        symbol: "λ",
+        text: T(
+          "Bir hızlandırıcıda tabloda türleri verilen K, L ve M parçacıkları durgun hâlden, tabloda verilen farklı potansiyel farklarıyla hızlandırılıyor. Parçacıkların de Broglie dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir? (Işık hızına göre süratler küçüktür; m<sub>p</sub> ≈ 1836·m<sub>e</sub>, döteron ≈ 2·m<sub>p</sub>, alfa ≈ 4·m<sub>p</sub>.)",
+          "In an accelerator the particles K, L and M, whose types are given in the table, are accelerated from rest through the different potential differences given in the table. How are their de Broglie wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> related? (Speeds are small compared with the speed of light; m<sub>p</sub> ≈ 1836·m<sub>e</sub>, deuteron ≈ 2·m<sub>p</sub>, alpha ≈ 4·m<sub>p</sub>.)",
+          "In einem Beschleuniger werden die Teilchen K, L und M, deren Arten in der Tabelle stehen, aus der Ruhe mit den in der Tabelle angegebenen unterschiedlichen Spannungen beschleunigt. Wie verhalten sich ihre De-Broglie-Wellenlängen λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub>? (Geschwindigkeiten klein gegen die Lichtgeschwindigkeit; m<sub>p</sub> ≈ 1836·m<sub>e</sub>, Deuteron ≈ 2·m<sub>p</sub>, Alpha ≈ 4·m<sub>p</sub>.)"),
+        figure: (v, f) => partTablo(v, f, [[f.t({ tr: "Yük", en: "Charge", de: "Ladung" }), (X) => PYUK[v["p" + X]]], ["V (volt)", (X) => String(v["V" + X])]]),
+        steps: {
+          tr: ["Kazanılan kinetik enerji q·V = p² / (2·m) olduğundan p = √(2·m·q·V) ve λ = h / p ∝ 1 / √(m·q·V).", "m·q·V çarpımı (m<sub>p</sub>·e·V biriminde): K: {=mK*qK*VK:3}, L: {=mL*qL*VL:3}, M: {=mM*qM*VM:3}.", "Çarpımı büyük olanın dalga boyu küçüktür. (Sık hata: gerilimi ya da yükü göz ardı etmek.)"],
+          en: ["The gained kinetic energy is q·V = p² / (2·m), so p = √(2·m·q·V) and λ = h / p ∝ 1 / √(m·q·V).", "The product m·q·V (in units of m<sub>p</sub>·e·V): K: {=mK*qK*VK:3}, L: {=mL*qL*VL:3}, M: {=mM*qM*VM:3}.", "The larger the product, the shorter the wavelength. (Common mistake: ignoring the voltage or the charge.)"],
+          de: ["Die gewonnene kinetische Energie ist q·V = p² / (2·m), also p = √(2·m·q·V) und λ = h / p ∝ 1 / √(m·q·V).", "Das Produkt m·q·V (in Einheiten m<sub>p</sub>·e·V): K: {=mK*qK*VK:3}, L: {=mL*qL*VL:3}, M: {=mM*qM*VM:3}.", "Je größer das Produkt, desto kürzer die Wellenlänge. (Häufiger Fehler: Spannung oder Ladung außer Acht lassen.)"],
+        } },
+    ],
   });
 
   // ---------- 6) Çekirdek tepkimesinde kütle eksikliğinden enerji ----------
@@ -226,6 +476,67 @@
       "In the X-ray tube of a hospital's X-ray machine, electrons are accelerated from rest through a voltage of {V} kV and hit a metal target. What is the shortest wavelength of the X-rays emitted by the tube, in pm? (h·c = 1240 eV·nm; 1 nm = 1000 pm)",
       "In der Röntgenröhre eines Krankenhaus-Röntgengeräts werden Elektronen aus der Ruhe mit einer Spannung von {V} kV beschleunigt und treffen auf ein Metall. Welche kürzeste Wellenlänge in pm haben die ausgesandten Röntgenstrahlen? (h·c = 1240 eV·nm; 1 nm = 1000 pm)",
     ),
+    // Kurgular: 1 ana (gerilim → en kısa dalga boyu); 2 ters soru (dalga boyu → tüp gerilimi); 3 gerilim katı;
+    // 4 saniyede hedefe çarpan elektron sayısı (akımdan); 5 hedefte açığa çıkan ısı gücü (I·V).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: dalga boyundan tüp gerilimi
+        vars: { lam: { values: [10, 20, 31, 40, 62, 124] }, V: "1240 / lam", d1: "1240 * lam / 1000", d2: "1240 / lam * 10", d3: "620 / lam", d4: "2480 / lam", d5: "1240 / lam / 10" },
+        where: [],
+        answer: "V", decimals: 1, unit: "kV",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Bir dişçi röntgen cihazının X-ışını tüpünden yayılan ışınların en kısa dalga boyu {lam} pm olarak ölçülüyor. Elektronlar tüpte durgun hâlden hızlandırıldığına göre tüpün anot–katot gerilimi kaç kV'tur? (h·c = 1240 eV·nm; 1 nm = 1000 pm)",
+          "The shortest wavelength of the rays emitted by the X-ray tube of a dental X-ray machine is measured as {lam} pm. If the electrons are accelerated from rest in the tube, what is the anode–cathode voltage of the tube, in kV? (h·c = 1240 eV·nm; 1 nm = 1000 pm)",
+          "Die kürzeste Wellenlänge der von der Röntgenröhre eines zahnärztlichen Röntgengeräts ausgesandten Strahlung wird zu {lam} pm gemessen. Wie groß ist die Röhrenspannung zwischen Anode und Kathode in kV, wenn die Elektronen in der Röhre aus der Ruhe beschleunigt werden? (h·c = 1240 eV·nm; 1 nm = 1000 pm)"),
+        steps: {
+          tr: ["En kısa dalga boyu, elektronun tüm kinetik enerjisinin tek fotona dönüştüğü durumdur: e·V = h·c / λ<sub>min</sub>.", "λ<sub>min</sub> = {lam} pm = {=lam/1000:3} nm olduğundan e·V = 1240 / {=lam/1000:3} eV = {=1240000/lam:0} eV.", "V = {V:1} kV. (Sık hata: pm'yi nm'ye çevirmeyi unutmak.)"],
+          en: ["The shortest wavelength occurs when the electron's whole kinetic energy goes into one photon: e·V = h·c / λ<sub>min</sub>.", "With λ<sub>min</sub> = {lam} pm = {=lam/1000:3} nm, e·V = 1240 / {=lam/1000:3} eV = {=1240000/lam:0} eV.", "V = {V:1} kV. (Common mistake: forgetting to convert pm to nm.)"],
+          de: ["Die kürzeste Wellenlänge entsteht, wenn die gesamte kinetische Energie des Elektrons in ein Photon übergeht: e·V = h·c / λ<sub>min</sub>.", "Mit λ<sub>min</sub> = {lam} pm = {=lam/1000:3} nm ist e·V = 1240 / {=lam/1000:3} eV = {=1240000/lam:0} eV.", "V = {V:1} kV. (Häufiger Fehler: die Umrechnung von pm in nm vergessen.)"],
+        } },
+      { // 3: gerilim k katına çıkarılırsa
+        vars: { lam: { values: [40, 60, 80, 120, 160] }, k: { values: [2, 3, 4, 5] }, L2: "lam / k", d1: "lam * k", d2: "lam / (k * k)", d3: "lam / sqrt(k)", d4: "lam", d5: "lam * k * k" },
+        where: "abs(L2 * 10 - round(L2 * 10)) < 0.000001",
+        answer: "L2", decimals: 1, unit: "pm",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Bir X-ışını tüpü belli bir gerilimde çalışırken yayılan ışınların en kısa dalga boyu {lam} pm'dir. Tüpün gerilimi {k} katına çıkarılırsa en kısa dalga boyu kaç pm olur?",
+          "When an X-ray tube operates at a certain voltage, the shortest wavelength of the emitted rays is {lam} pm. If the voltage of the tube is increased {k} times, what is the shortest wavelength in pm?",
+          "Arbeitet eine Röntgenröhre bei einer bestimmten Spannung, beträgt die kürzeste Wellenlänge der ausgesandten Strahlung {lam} pm. Wie groß ist die kürzeste Wellenlänge in pm, wenn die Röhrenspannung auf das {k}-fache erhöht wird?"),
+        steps: {
+          tr: ["λ<sub>min</sub> = h·c / (e·V) olduğundan λ<sub>min</sub> ∝ 1 / V.", "Gerilim {k} katına çıkarsa en kısa dalga boyu {k} kat küçülür.", "λ'<sub>min</sub> = {lam} / {k} = {L2:1} pm. (Sık hata: dalga boyunu gerilimle doğru orantılı sanmak.)"],
+          en: ["λ<sub>min</sub> = h·c / (e·V), so λ<sub>min</sub> ∝ 1 / V.", "If the voltage is multiplied by {k}, the shortest wavelength becomes {k} times smaller.", "λ'<sub>min</sub> = {lam} / {k} = {L2:1} pm. (Common mistake: taking the wavelength proportional to the voltage.)"],
+          de: ["λ<sub>min</sub> = h·c / (e·V), also λ<sub>min</sub> ∝ 1 / V.", "Wird die Spannung mit {k} multipliziert, wird die kürzeste Wellenlänge {k}-mal kleiner.", "λ'<sub>min</sub> = {lam} / {k} = {L2:1} pm. (Häufiger Fehler: die Wellenlänge proportional zur Spannung ansetzen.)"],
+        } },
+      { // 4: saniyede hedefe çarpan elektron sayısı
+        vars: { I: { values: [1.6, 3.2, 4.8, 8, 16] }, N: "I / 1.6", d1: "I", d2: "I * 1.6", d3: "I / 16", d4: "I / 1.6 * 10", d5: "I / 1.6 / 10" },
+        where: [],
+        answer: "N", decimals: 0, unit: "× 10¹⁶",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Bir röntgen tüpünde anot akımı {I} mA'dir. Elektronların tümü hedef metale çarptığına göre hedefe bir saniyede çarpan elektron sayısı kaç × 10¹⁶'dır? (e = 1,6·10⁻¹⁹ C)",
+          "The anode current in an X-ray tube is {I} mA. If all the electrons hit the metal target, how many electrons, in units of 10¹⁶, hit the target per second? (e = 1.6·10⁻¹⁹ C)",
+          "Der Anodenstrom einer Röntgenröhre beträgt {I} mA. Wie viele Elektronen, in Einheiten von 10¹⁶, treffen pro Sekunde auf das Metalltarget, wenn alle Elektronen es erreichen? (e = 1,6·10⁻¹⁹ C)"),
+        steps: {
+          tr: ["Akım, birim zamanda geçen yüktür: I = N·e / t, dolayısıyla N / t = I / e.", "I = {I} mA = {I}·10⁻³ A olduğundan N / t = {I}·10⁻³ / (1,6·10⁻¹⁹).", "N / t = {N:0}·10¹⁶ elektron/s. (Sık hata: mA'yı A'ye çevirmeyi unutmak.)"],
+          en: ["Current is charge per unit time: I = N·e / t, so N / t = I / e.", "With I = {I} mA = {I}·10⁻³ A, N / t = {I}·10⁻³ / (1.6·10⁻¹⁹).", "N / t = {N:0}·10¹⁶ electrons/s. (Common mistake: forgetting to convert mA to A.)"],
+          de: ["Stromstärke ist Ladung pro Zeit: I = N·e / t, also N / t = I / e.", "Mit I = {I} mA = {I}·10⁻³ A ist N / t = {I}·10⁻³ / (1,6·10⁻¹⁹).", "N / t = {N:0}·10¹⁶ Elektronen/s. (Häufiger Fehler: die Umrechnung von mA in A vergessen.)"],
+        } },
+      { // 5: hedefte açığa çıkan ısı gücü
+        vars: { V: { values: [40, 60, 80, 100] }, I: { values: [5, 10, 20, 50] }, P: "V * I", d1: "V * I / 1000", d2: "V * I * 1000", d3: "V + I", d4: "V * I / 2", d5: "V * I / 100" },
+        where: [],
+        answer: "P", decimals: 0, unit: "W",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Bir röntgen tüpü {V} kV gerilimle ve {I} mA anot akımıyla çalışıyor. Elektronların kinetik enerjisinin tümünün hedefte ısıya dönüştüğü varsayılırsa hedefte açığa çıkan ısı gücü kaç W'tır?",
+          "An X-ray tube operates at {V} kV with an anode current of {I} mA. Assuming that all the kinetic energy of the electrons is turned into heat in the target, what is the heating power in the target, in W?",
+          "Eine Röntgenröhre arbeitet mit {V} kV und einem Anodenstrom von {I} mA. Welche Heizleistung in W entsteht im Target, wenn die gesamte kinetische Energie der Elektronen im Target in Wärme umgewandelt wird?"),
+        steps: {
+          tr: ["Her elektron hedefe e·V enerjiyle çarpar; saniyede çarpan elektron sayısı I / e'dir.", "Güç P = (I / e)·(e·V) = I·V.", "P = {I}·10⁻³ A · {V}·10³ V = {P:0} W. (Sık hata: kilo ve mili önekleriyle 10³ ya da 10⁶ kat hata yapmak.)"],
+          en: ["Each electron hits the target with energy e·V; the number hitting per second is I / e.", "Power P = (I / e)·(e·V) = I·V.", "P = {I}·10⁻³ A · {V}·10³ V = {P:0} W. (Common mistake: an error of 10³ or 10⁶ from the kilo and milli prefixes.)"],
+          de: ["Jedes Elektron trifft das Target mit der Energie e·V; pro Sekunde treffen I / e Elektronen.", "Leistung P = (I / e)·(e·V) = I·V.", "P = {I}·10⁻³ A · {V}·10³ V = {P:0} W. (Häufiger Fehler: ein Fehler um 10³ oder 10⁶ durch die Vorsätze Kilo und Milli.)"],
+        } },
+    ],
   });
 
   QB.solve({

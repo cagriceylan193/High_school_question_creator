@@ -311,6 +311,67 @@ const dstTr = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${1
       "Bir parçacığın de Broglie dalga boyu {lam} pm'dir. Parçacığın kütlesi {k} katına ve hızı {n} katına çıkarılırsa (göreli olmayan durumda) de Broglie dalga boyu kaç pm olur?",
       "A particle's de Broglie wavelength is {lam} pm. If its mass is multiplied by {k} and its speed by {n} (non-relativistic), what is its new de Broglie wavelength in pm?",
       "Die De-Broglie-Wellenlänge eines Teilchens beträgt {lam} pm. Wie groß ist sie in pm, wenn die Masse mit {k} und die Geschwindigkeit mit {n} multipliziert wird (nichtrelativistisch)?"),
+    // Kurgular: 1 ana (kütle ve hız katları); 2 elektron mikroskobu (kinetik enerji katı); 3 gerilimle hızlandırılan elektron (SI sabitleri);
+    // 4 foton momentumu p = h/λ; 5 aynı hız ya da aynı kinetik enerjiyle proton ve alfa dalga boyu oranı.
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: kinetik enerji katı
+        vars: { lam: { values: [12, 24, 36, 48, 60, 72] }, k: { values: [4, 9, 16, 25] }, L2: "lam / sqrt(k)" },
+        where: "abs(L2 * 10 - round(L2 * 10)) < 0.000001",
+        answer: "L2", unit: "pm",
+        distractors: ["lam / k", "lam * sqrt(k)", "lam * k", "lam / (k * k)", "lam / (2 * k)"],
+        text: T(
+          "Bir elektron mikroskobunda hızlandırılan elektronların de Broglie dalga boyu {lam} pm'dir. Elektronların kinetik enerjisi {k} katına çıkarılırsa (göreli olmayan durumda) de Broglie dalga boyu kaç pm olur?",
+          "The de Broglie wavelength of the electrons accelerated in an electron microscope is {lam} pm. If the kinetic energy of the electrons is multiplied by {k} (non-relativistic), what is their de Broglie wavelength in pm?",
+          "Die De-Broglie-Wellenlänge der in einem Elektronenmikroskop beschleunigten Elektronen beträgt {lam} pm. Wie groß ist sie in pm, wenn die kinetische Energie der Elektronen mit {k} multipliziert wird (nichtrelativistisch)?"),
+        steps: {
+          tr: ["λ = h / p ve p = √(2·m·E<sub>k</sub>) olduğundan λ ∝ 1 / √E<sub>k</sub> (kütle sabit).", "E<sub>k</sub> {k} katına çıkarsa p, √{k} = {=sqrt(k):0} katına çıkar; dalga boyu o kadar küçülür.", "λ' = {lam} / {=sqrt(k):0} = {L2:1} pm. (Sık hata: λ'yı enerjiyle doğru ya da ters orantılı sanmak.)"],
+          en: ["λ = h / p and p = √(2·m·E<sub>k</sub>), so λ ∝ 1 / √E<sub>k</sub> (mass constant).", "If E<sub>k</sub> is multiplied by {k}, p is multiplied by √{k} = {=sqrt(k):0}; the wavelength shrinks by that factor.", "λ' = {lam} / {=sqrt(k):0} = {L2:1} pm. (Common mistake: taking λ directly or inversely proportional to the energy.)"],
+          de: ["λ = h / p und p = √(2·m·E<sub>k</sub>), also λ ∝ 1 / √E<sub>k</sub> (Masse konstant).", "Wird E<sub>k</sub> mit {k} multipliziert, so wird p mit √{k} = {=sqrt(k):0} multipliziert; die Wellenlänge sinkt um diesen Faktor.", "λ' = {lam} / {=sqrt(k):0} = {L2:1} pm. (Häufiger Fehler: λ direkt oder umgekehrt proportional zur Energie ansetzen.)"],
+        } },
+      { // 3: gerilimle hızlandırılan elektron
+        vars: { V: { values: [25, 100, 150, 400, 900, 1600] }, L2: "1226.5 / sqrt(V)" },
+        where: [],
+        answer: "L2", decimals: 1, unit: "pm",
+        distractors: ["1226.5 / V", "1226.5 / sqrt(2 * V)", "2 * 1226.5 / sqrt(V)", "1226.5 / (2 * sqrt(V))", "12265 / sqrt(V)"],
+        text: T(
+          "Bir elektron tabancasında durgun hâlden {V} V'luk gerilimle hızlandırılan elektronun de Broglie dalga boyu kaç pm'dir? (Göreli olmayan durum; h = 6,626·10⁻³⁴ J·s, m<sub>e</sub> = 9,109·10⁻³¹ kg, e = 1,602·10⁻¹⁹ C)",
+          "What is the de Broglie wavelength, in pm, of an electron accelerated from rest through {V} V in an electron gun? (Non-relativistic; h = 6.626·10⁻³⁴ J·s, m<sub>e</sub> = 9.109·10⁻³¹ kg, e = 1.602·10⁻¹⁹ C)",
+          "Welche De-Broglie-Wellenlänge in pm hat ein Elektron, das in einer Elektronenkanone aus der Ruhe mit {V} V beschleunigt wurde? (Nichtrelativistisch; h = 6,626·10⁻³⁴ J·s, m<sub>e</sub> = 9,109·10⁻³¹ kg, e = 1,602·10⁻¹⁹ C)"),
+        steps: {
+          tr: ["Gerilimle kazanılan kinetik enerji e·V = p² / (2·m<sub>e</sub>) olduğundan p = √(2·m<sub>e</sub>·e·V).", "λ = h / p = h / √(2·m<sub>e</sub>·e·V) = 1226,5 / √V pm (sabitler yerine konunca).", "λ = 1226,5 / √{V} = {L2:1} pm."],
+          en: ["The kinetic energy gained is e·V = p² / (2·m<sub>e</sub>), so p = √(2·m<sub>e</sub>·e·V).", "λ = h / p = h / √(2·m<sub>e</sub>·e·V) = 1226.5 / √V pm (after inserting the constants).", "λ = 1226.5 / √{V} = {L2:1} pm."],
+          de: ["Die gewonnene kinetische Energie ist e·V = p² / (2·m<sub>e</sub>), also p = √(2·m<sub>e</sub>·e·V).", "λ = h / p = h / √(2·m<sub>e</sub>·e·V) = 1226,5 / √V pm (nach Einsetzen der Konstanten).", "λ = 1226,5 / √{V} = {L2:1} pm."],
+        } },
+      { // 4: foton momentumu
+        vars: { lam: { values: [200, 300, 400, 500, 600, 750] }, p: "6630 / lam" },
+        where: [],
+        answer: "p", decimals: 3, unit: "× 10⁻²⁸ kg·m/s",
+        distractors: ["6630 / lam / 2", "6630 / lam * 3", "6630 / lam / 10", "6630 / lam * 10", "6630 * lam / 1000"],
+        text: T(
+          "Bir lazer işaretleyicinin ışığının dalga boyu {lam} nm'dir. Bu ışığın bir fotonunun momentumunun büyüklüğü kaç × 10⁻²⁸ kg·m/s'dir? (h = 6,63·10⁻³⁴ J·s)",
+          "The light of a laser pointer has a wavelength of {lam} nm. What is the magnitude of the momentum of one photon of this light, in × 10⁻²⁸ kg·m/s? (h = 6.63·10⁻³⁴ J·s)",
+          "Das Licht eines Laserpointers hat die Wellenlänge {lam} nm. Wie groß ist der Impulsbetrag eines Photons dieses Lichts in × 10⁻²⁸ kg·m/s? (h = 6,63·10⁻³⁴ J·s)"),
+        steps: {
+          tr: ["Fotonun momentumu p = h / λ'dır.", "λ = {lam} nm = {lam}·10⁻⁹ m olduğundan p = 6,63·10⁻³⁴ / ({lam}·10⁻⁹).", "p = {p:3}·10⁻²⁸ kg·m/s. (Sık hata: nm'yi metreye çevirirken 10'un kuvvetini yanlış yazmak.)"],
+          en: ["The momentum of a photon is p = h / λ.", "With λ = {lam} nm = {lam}·10⁻⁹ m: p = 6.63·10⁻³⁴ / ({lam}·10⁻⁹).", "p = {p:3}·10⁻²⁸ kg·m/s. (Common mistake: a wrong power of ten when converting nm to m.)"],
+          de: ["Der Impuls eines Photons ist p = h / λ.", "Mit λ = {lam} nm = {lam}·10⁻⁹ m: p = 6,63·10⁻³⁴ / ({lam}·10⁻⁹).", "p = {p:3}·10⁻²⁸ kg·m/s. (Häufiger Fehler: falsche Zehnerpotenz bei der Umrechnung von nm in m.)"],
+        } },
+      { // 5: proton ve alfa, aynı hız / aynı kinetik enerji
+        vars: { c: { values: [1, 2] }, lam: { values: [8, 12, 16, 20, 24, 32, 40] }, L2: "lam / pick(c, 4, 2)" },
+        where: [],
+        answer: "L2", unit: "fm",
+        distractors: ["lam * pick(c, 4, 2)", "lam / pick(c, 2, 4)", "lam / pick(c, 16, 4)", "lam", "lam / 8"],
+        text: T(
+          "Bir hızlandırıcıda protonun de Broglie dalga boyu {lam} fm'dir. Alfa parçacığı (m<sub>α</sub> = 4·m<sub>p</sub>) protonla {if:c == 1|aynı süratle|aynı kinetik enerjiyle} hareket ediyorsa alfa parçacığının de Broglie dalga boyu kaç fm'dir? (Göreli olmayan durum)",
+          "In an accelerator the de Broglie wavelength of a proton is {lam} fm. If an alpha particle (m<sub>α</sub> = 4·m<sub>p</sub>) moves {if:c == 1|with the same speed|with the same kinetic energy} as the proton, what is the alpha particle's de Broglie wavelength in fm? (Non-relativistic)",
+          "In einem Beschleuniger beträgt die De-Broglie-Wellenlänge eines Protons {lam} fm. Bewegt sich ein Alphateilchen (m<sub>α</sub> = 4·m<sub>p</sub>) {if:c == 1|mit gleicher Geschwindigkeit|mit gleicher kinetischer Energie} wie das Proton, welche De-Broglie-Wellenlänge in fm hat es? (Nichtrelativistisch)"),
+        steps: {
+          tr: ["λ = h / p. {if:c == 1|Aynı süratte p = m·υ olduğundan λ ∝ 1 / m.|Aynı kinetik enerjide p = √(2·m·E<sub>k</sub>) olduğundan λ ∝ 1 / √m.}", "m<sub>α</sub> = 4·m<sub>p</sub> olduğundan dalga boyu {if:c == 1|4|√4 = 2} kat küçülür.", "λ<sub>α</sub> = {lam} / {=pick(c, 4, 2)} = {L2:1} fm."],
+          en: ["λ = h / p. {if:c == 1|At the same speed p = m·υ, so λ ∝ 1 / m.|At the same kinetic energy p = √(2·m·E<sub>k</sub>), so λ ∝ 1 / √m.}", "Since m<sub>α</sub> = 4·m<sub>p</sub>, the wavelength becomes {if:c == 1|4|√4 = 2} times smaller.", "λ<sub>α</sub> = {lam} / {=pick(c, 4, 2)} = {L2:1} fm."],
+          de: ["λ = h / p. {if:c == 1|Bei gleicher Geschwindigkeit ist p = m·υ, also λ ∝ 1 / m.|Bei gleicher kinetischer Energie ist p = √(2·m·E<sub>k</sub>), also λ ∝ 1 / √m.}", "Wegen m<sub>α</sub> = 4·m<sub>p</sub> wird die Wellenlänge {if:c == 1|4|√4 = 2}-mal kleiner.", "λ<sub>α</sub> = {lam} / {=pick(c, 4, 2)} = {L2:1} fm."],
+        } },
+    ],
   });
 
   add({
@@ -323,6 +384,70 @@ const dstTr = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${1
       "Işık hızının {b} katı (v = {b}c) sabit hızla giden bir uzay aracındaki saate göre yolculuk {t0} yıl sürüyor. Dünya'daki bir gözlemciye göre bu yolculuk kaç yıl sürer? (Özel görelilik)",
       "A spacecraft travels at a constant {b}c. By the clock on board the journey takes {t0} years. How long does it take for an observer on Earth, in years? (Special relativity)",
       "Ein Raumschiff fliegt mit konstant {b}c. Nach der Bordzeit dauert die Reise {t0} Jahre. Wie lange dauert sie für einen Beobachter auf der Erde, in Jahren? (Spezielle Relativitätstheorie)"),
+    // Kurgular (aynı model: Δt = γ·Δt₀): 1 ana (yolculuk süresi), 2 müonun ömrü, 3 ters soru (hız), 4 yıldıza yolculukta yolcunun süresi,
+    // 5 ikizlerin yaş farkı.
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: müon ömrü
+        vars: { s: { values: [1, 2] }, b: "pick(s, 0.6, 0.8)", g: "pick(s, 1.25, 5 / 3)", t: "2.2 * g", d1: "2.2", d2: "2.2 / g", d3: "2.2 * b", d4: "2.2 * (1 + b)", d5: "2.2 * g * g" },
+        where: [],
+        answer: "t", decimals: 2, unit: "μs",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Durgun hâlde ortalama ömrü 2,2 μs olan müonlar, bir hızlandırıcıda ışık hızının {b} katı ({b}c) süratle hareket ediyor. Laboratuvardaki gözlemciye göre müonların ortalama ömrü kaç μs'dir? (Özel görelilik)",
+          "Muons with a mean lifetime of 2.2 μs at rest move at {b}c in an accelerator. What is the mean lifetime of the muons for an observer in the laboratory, in μs? (Special relativity)",
+          "Myonen mit einer mittleren Lebensdauer von 2,2 μs in Ruhe bewegen sich in einem Beschleuniger mit {b}c. Wie groß ist die mittlere Lebensdauer der Myonen für einen Beobachter im Labor, in μs? (Spezielle Relativitätstheorie)"),
+        steps: {
+          tr: ["Durgun hâldeki (özzaman) ömür Δt<sub>0</sub> = 2,2 μs'dir; laboratuvardaki gözlemci için hareket eden saat yavaşlar: Δt = γ·Δt<sub>0</sub>.", "γ = 1 / √(1 − {b}²) = {g:3}.", "Δt = {g:3} · 2,2 = {t:2} μs. (Sık hata: ömrü kısaltmak, Δt<sub>0</sub> / γ.)"],
+          en: ["The lifetime at rest (proper time) is Δt<sub>0</sub> = 2.2 μs; for the laboratory observer the moving clock runs slow: Δt = γ·Δt<sub>0</sub>.", "γ = 1 / √(1 − {b}²) = {g:3}.", "Δt = {g:3} · 2.2 = {t:2} μs. (Common mistake: shortening the lifetime, Δt<sub>0</sub> / γ.)"],
+          de: ["Die Lebensdauer in Ruhe (Eigenzeit) ist Δt<sub>0</sub> = 2,2 μs; für den Laborbeobachter geht die bewegte Uhr langsamer: Δt = γ·Δt<sub>0</sub>.", "γ = 1 / √(1 − {b}²) = {g:3}.", "Δt = {g:3} · 2,2 = {t:2} μs. (Häufiger Fehler: die Lebensdauer verkürzen, Δt<sub>0</sub> / γ.)"],
+        } },
+      { // 3: ters soru, hız
+        vars: {
+          j: { values: [1, 2, 3] }, n: { values: [1, 2, 3] }, a: "pick(j, 3, 4, 7)", c: "pick(j, 5, 5, 25)", t0: "n * a", t: "n * c",
+          b: "pick(j, 0.8, 0.6, 0.96)", d1: "t0 / t", d2: "1 - t0 / t", d3: "sqrt(1 - t0 / t)", d4: "1 - (t0 / t) * (t0 / t)", d5: "t / t0 - 1",
+        },
+        where: [],
+        answer: "b", decimals: 2, unit: "c",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Sabit süratle giden bir uzay aracındaki saate göre yolculuk {t0} yıl sürüyor; Dünya'daki bir gözlemci aynı yolculuğun {t} yıl sürdüğünü ölçüyor. Aracın Dünya'ya göre sürati ışık hızının kaç katıdır? (Özel görelilik)",
+          "By the clock on a spacecraft travelling at constant speed the journey takes {t0} years; an observer on Earth measures the same journey as lasting {t} years. How many times the speed of light is the speed of the craft relative to the Earth? (Special relativity)",
+          "Nach der Uhr eines mit konstanter Geschwindigkeit fliegenden Raumschiffs dauert die Reise {t0} Jahre; ein Beobachter auf der Erde misst für dieselbe Reise {t} Jahre. Das Wievielfache der Lichtgeschwindigkeit ist die Geschwindigkeit des Raumschiffs relativ zur Erde? (Spezielle Relativitätstheorie)"),
+        steps: {
+          tr: ["Zaman genişlemesi: Δt = γ·Δt<sub>0</sub>, buradan γ = {t} / {t0} = {=t/t0:3}.", "1 − β² = 1 / γ² = {=(t0/t)*(t0/t):4} ve β² = {=1-(t0/t)*(t0/t):4}.", "β = υ / c = {b:2}. (Sık hata: Δt<sub>0</sub> / Δt = {=t0/t:2} değerini hız sanmak.)"],
+          en: ["Time dilation: Δt = γ·Δt<sub>0</sub>, so γ = {t} / {t0} = {=t/t0:3}.", "1 − β² = 1 / γ² = {=(t0/t)*(t0/t):4} and β² = {=1-(t0/t)*(t0/t):4}.", "β = υ / c = {b:2}. (Common mistake: taking Δt<sub>0</sub> / Δt = {=t0/t:2} as the speed.)"],
+          de: ["Zeitdilatation: Δt = γ·Δt<sub>0</sub>, also γ = {t} / {t0} = {=t/t0:3}.", "1 − β² = 1 / γ² = {=(t0/t)*(t0/t):4} und β² = {=1-(t0/t)*(t0/t):4}.", "β = υ / c = {b:2}. (Häufiger Fehler: Δt<sub>0</sub> / Δt = {=t0/t:2} als Geschwindigkeit nehmen.)"],
+        } },
+      { // 4: yıldıza yolculukta yolcunun geçirdiği süre
+        vars: { s: { values: [1, 2] }, b: "pick(s, 0.6, 0.8)", g: "pick(s, 1.25, 5 / 3)", D: { values: [12, 24, 36, 48, 60] }, t: "D / b", t0: "t / g", d1: "D / b", d2: "D / b * g", d3: "D * b", d4: "D / b * b", d5: "D / (b * g * g)" },
+        where: [],
+        answer: "t0", decimals: 1, unit: { tr: "yıl", en: "years", de: "Jahre" },
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Dünya'dan ölçülen uzaklığı {D} ışık yılı olan bir yıldıza, Dünya'ya göre sabit {b}c süratle giden bir uzay aracıyla yolculuk yapılıyor. Araçtaki yolcunun saatine göre yolculuk kaç yıl sürer? (Özel görelilik)",
+          "A spacecraft travels at a constant {b}c relative to the Earth to a star whose distance, measured from the Earth, is {D} light-years. How long does the journey take by the clock of a passenger on board, in years? (Special relativity)",
+          "Ein Raumschiff fliegt mit konstant {b}c relativ zur Erde zu einem Stern, dessen von der Erde aus gemessene Entfernung {D} Lichtjahre beträgt. Wie lange dauert die Reise nach der Uhr eines Passagiers an Bord, in Jahren? (Spezielle Relativitätstheorie)"),
+        steps: {
+          tr: ["Dünya'daki gözlemciye göre yolculuk süresi: Δt = D / υ = {D} / {b} = {t:1} yıl.", "Bu süre Dünya'nın saatinde geçen süredir; araçtaki saat yavaş gider: Δt<sub>0</sub> = Δt / γ, γ = {g:3}.", "Δt<sub>0</sub> = {t:1} / {g:3} = {t0:1} yıl. (Sık hata: Dünya'nın süresini cevap olarak vermek.)"],
+          en: ["Journey time for the observer on Earth: Δt = D / υ = {D} / {b} = {t:1} years.", "This is the time on the Earth's clock; the clock on board runs slow: Δt<sub>0</sub> = Δt / γ, γ = {g:3}.", "Δt<sub>0</sub> = {t:1} / {g:3} = {t0:1} years. (Common mistake: giving the Earth's time as the answer.)"],
+          de: ["Reisedauer für den Beobachter auf der Erde: Δt = D / υ = {D} / {b} = {t:1} Jahre.", "Das ist die Zeit der Erduhr; die Bordluhr geht langsamer: Δt<sub>0</sub> = Δt / γ, γ = {g:3}.", "Δt<sub>0</sub> = {t:1} / {g:3} = {t0:1} Jahre. (Häufiger Fehler: die Zeit der Erde als Antwort angeben.)"],
+        } },
+      { // 5: ikizlerin yaş farkı
+        vars: { s: { values: [1, 2] }, b: "pick(s, 0.6, 0.8)", g: "pick(s, 1.25, 5 / 3)", t0: { values: [12, 24, 36, 48, 60] }, dt: "t0 * (g - 1)", d1: "t0 * g", d2: "t0 / g", d3: "t0 * b", d4: "t0 * (1 - 1 / g)", d5: "t0 * (g - 1) * 2" },
+        where: [],
+        answer: "dt", decimals: 1, unit: { tr: "yıl", en: "years", de: "Jahre" },
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "İkizlerden biri Dünya'da kalıyor, diğeri ışık hızının {b} katı ({b}c) sabit süratle giden bir uzay aracıyla yolculuğa çıkıp kendi saatine göre {t0} yıl sonra Dünya'ya dönüyor (hızlanma ve dönüş evreleri önemsenmiyor). Dönüşte Dünya'daki ikiz, yolcu ikizden kaç yıl daha yaşlıdır? (Özel görelilik)",
+          "One of a pair of twins stays on Earth; the other travels in a spacecraft at a constant {b}c and returns to Earth after {t0} years by their own clock (acceleration and turn-around phases are neglected). On the return, how many years older is the twin on Earth than the travelling twin? (Special relativity)",
+          "Von Zwillingen bleibt einer auf der Erde, der andere fliegt mit einem Raumschiff mit konstant {b}c und kehrt nach seiner eigenen Uhr nach {t0} Jahren zur Erde zurück (Beschleunigungs- und Wendephasen werden vernachlässigt). Um wie viele Jahre ist der Zwilling auf der Erde bei der Rückkehr älter als der reisende Zwilling? (Spezielle Relativitätstheorie)"),
+        steps: {
+          tr: ["Yolcu ikizin saatinde geçen süre özzamandır: Δt<sub>0</sub> = {t0} yıl. Dünya'daki ikiz için Δt = γ·Δt<sub>0</sub> ve γ = {g:3}.", "Δt = {g:3} · {t0} = {=t0*g:1} yıl.", "Yaş farkı = Δt − Δt<sub>0</sub> = {=t0*g:1} − {t0} = {dt:1} yıl."],
+          en: ["The time on the travelling twin's clock is the proper time: Δt<sub>0</sub> = {t0} years. For the twin on Earth Δt = γ·Δt<sub>0</sub> with γ = {g:3}.", "Δt = {g:3} · {t0} = {=t0*g:1} years.", "Age difference = Δt − Δt<sub>0</sub> = {=t0*g:1} − {t0} = {dt:1} years."],
+          de: ["Die Zeit auf der Uhr des reisenden Zwillings ist die Eigenzeit: Δt<sub>0</sub> = {t0} Jahre. Für den Zwilling auf der Erde gilt Δt = γ·Δt<sub>0</sub> mit γ = {g:3}.", "Δt = {g:3} · {t0} = {=t0*g:1} Jahre.", "Altersunterschied = Δt − Δt<sub>0</sub> = {=t0*g:1} − {t0} = {dt:1} Jahre."],
+        } },
+    ],
   });
 
   add({

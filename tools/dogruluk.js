@@ -564,8 +564,28 @@ const SOLVERS = {
   "fiz12-young": (s) => ((s.lam * 1e-9 * s.L) / (s.d * 1e-3)) * 1000,
   "fiz12-yari-omur": (s) => s.N0 * 0.5 ** (s.t / s.T),
   "fiz12-bohr": (s) => -13.6 / s.n2 ** 2 - -13.6 / s.n1 ** 2,
-  "fiz12-de-broglie": (s) => s.lam / (s.k * s.n),
-  "fiz12-zaman-genislemesi": (s) => s.t0 / Math.sqrt(1 - s.b * s.b),
+  "fiz12-de-broglie": (s) => {
+    // SI: h, m_e, e, m_p; kurgu 1 λ/(k·n) · 2 enerji katı · 3 V ile hızlanan elektron · 4 foton momentumu · 5 proton/alfa (fm)
+    const h = 6.626e-34, me = 9.109e-31, e = 1.602e-19, mp = 1.6726e-27, k = s.kurgu || 1;
+    if (k === 2) { const m = me, p0 = h / (s.lam * 1e-12), E1 = (p0 * p0) / (2 * m) * s.k; return (h / Math.sqrt(2 * m * E1)) * 1e12; }
+    if (k === 3) return (h / Math.sqrt(2 * me * e * s.V)) * 1e12;
+    if (k === 4) return (6.63e-34 / (s.lam * 1e-9)) / 1e-28;
+    if (k === 5) {
+      const p0 = h / (s.lam * 1e-15);                       // protonun momentumu
+      const pa = s.c === 1 ? 4 * p0 : Math.sqrt(2 * 4 * mp * (p0 * p0) / (2 * mp));   // aynı hız: p ∝ m; aynı E_k: p = √(2mE)
+      return (h / pa) * 1e15;
+    }
+    return s.lam / (s.k * s.n);
+  },
+  "fiz12-zaman-genislemesi": (s) => {
+    // kurgu 1 Δt = Δt₀/√(1−β²) · 2 müon · 3 hızı bul · 4 yolcunun süresi (D/υ·√(1−β²)) · 5 yaş farkı
+    const k = s.kurgu || 1, r = Math.sqrt(1 - s.b * s.b);
+    if (k === 2) return 2.2 / r;
+    if (k === 3) return Math.sqrt(1 - (s.t0 / s.t) ** 2);
+    if (k === 4) return (s.D / s.b) * r;
+    if (k === 5) return s.t0 / r - s.t0;
+    return s.t0 / r;
+  },
   "fiz12-bhh-yay": (s) => {
     const per = (m, k) => 2 * 3 * Math.sqrt(m / k);
     if (s.kurgu === 2) { let lo = 1e-6, hi = 1e5; for (let i = 0; i < 300; i++) { const k = (lo + hi) / 2; if (per(s.m, k) > s.T) lo = k; else hi = k; } return (lo + hi) / 2; }   // T verilmiş: k'yı ikiye bölmeyle bul
@@ -582,8 +602,24 @@ const SOLVERS = {
     if (s.kurgu === 5) return 0.5 * per(s.L) + 0.5 * per(s.L - s.d);   // yarım salınım uzun, yarım salınım kısa boy
     return per(s.L);
   },
-  "fiz12-fotoelektrik": (s) => s.Ef - s.W0,
-  "fiz12-foton-enerji": (s) => 1240 / s.lam,
+  "fiz12-fotoelektrik": (s) => {
+    // kurgu 1 V₀ = E − W · 2 E = W + eV₀ · 3 υ_maks · 4 f₀ = W/h (×10¹⁴) · 5 fotoakım (μA, SI)
+    const k = s.kurgu || 1, e = 1.602e-19;
+    if (k === 2) return s.W0 + s.Vd;
+    if (k === 3) return Math.sqrt((2 * (s.Ef - s.W0) * 1.6e-19) / 9.1e-31) / 1e5;
+    if (k === 4) return (s.W0 / 4.14e-15) / 1e14;
+    if (k === 5) { const Ej = (1240 / s.lam) * 1.6e-19, N = (s.P * 1e-3) / Ej; return (N * (s.eta / 100) * 1.6e-19) / 1e-6; }
+    return s.Ef - s.W0;
+  },
+  "fiz12-foton-enerji": (s) => {
+    // kurgu 1 E (eV) · 2 λ (nm) · 3 E = h·f (h = 4,14·10⁻¹⁵ eV·s) · 4 E (10⁻¹⁹ J) · 5 E_mavi / E_kırmızı
+    const k = s.kurgu || 1, hc = 1240;
+    if (k === 2) return hc / s.E;
+    if (k === 3) return 4.14e-15 * (s.f * 1e14);
+    if (k === 4) return (hc / s.lam) * 1.6e-19 / 1e-19;
+    if (k === 5) return (hc / s.lb) / (hc / s.lk);
+    return hc / s.lam;
+  },
   "fiz11-makara-verim": (s) => s.G / 2 / (s.eta / 100),
   "fiz11-paralel-levha": (s) => s.V / s.d,
   "fiz11-bagil-hiz": (s) => {
@@ -1131,8 +1167,23 @@ const SOLVERS = {
     if (k === 5) return (s.dx / 1000) / (s.dm / 1000);                                                // terazi artışı ~ F_k ~ d
     const Vm = (s.G - s.G1) / (1000 * G); return (s.G - s.G2) / (Vm * G) / 1000;
   },
-  "fiz12-esik-dalga-boyu": (s) => { let lo = 1, hi = 5000; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (1240 / m > s.W0) lo = m; else hi = m; } return lo; },
-  "fiz12-durdurma-gerilimi": (s) => { const e = 1.6e-19, Ek = (1240 / s.lam) * e - s.W0 * e; return Ek / e; },
+  "fiz12-esik-dalga-boyu": (s) => {
+    // kurgu 1 λ₀ (ikiye bölme) · 2 en büyük W (eV) · 3 λ₀ = c/f₀ · 4 oran (W ∝ 1/λ₀) · 5 W (10⁻¹⁹ J)
+    const k = s.kurgu || 1;
+    if (k === 2) return 1240 / s.lam;   // eşikte E = W
+    if (k === 3) return (3e8 / (s.f0 * 1e14)) / 1e-9;
+    if (k === 4) return s.lK / s.k;      // W_L = k·W_K, λ₀ = hc/W
+    if (k === 5) return (1240 / s.lam) * 1.6;
+    let lo = 1, hi = 5000; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (1240 / m > s.W0) lo = m; else hi = m; } return lo;
+  },
+  "fiz12-durdurma-gerilimi": (s) => {
+    // kurgu 1 V₀ · 2 λ (Einstein tersten) · 3 şiddet katı: V₀ değişmez · 4 V₀ = h·f/e − W/e · 5 anotta E_k = E_k,maks + e·V
+    const k = s.kurgu || 1, e = 1.6e-19;
+    if (k === 2) return 1240 / (((s.Vd * e + s.W0 * e)) / e);
+    if (k === 4) return (4.14e-15 * (s.f * 1e14) * e - s.W0 * e) / e;
+    if (k === 5) return ((1240 / s.lam) * e - s.W0 * e + s.Va * e) / e;
+    const Ek = (1240 / s.lam) * e - s.W0 * e; return Ek / e;
+  },
   "fiz12-fotoelektrik-grafik-yargi": {
     statements: (s) => {
       const h = 4.14e-15, W = (f0) => h * f0 * 1e14, emits = (f0) => h * s.f * 1e14 > W(f0);
@@ -4009,17 +4060,36 @@ const SOLVERS = {
   "fiz12-compton-sacilan-dalgaboyu": (s) => {
     // enerji ve momentum korunumu (h·c = 1,24·10⁶ eV·pm, m_e·c² = h·c/λ_C, λ_C = 2,4 pm); E' ikiye bölmeyle
     // metindeki yuvarlatılmış kosinüsler (cos 37° = 0,8 …), sin = √(1 − cos²)
-    const hc = 1.24e6, mc2 = hc / 2.4, E = hc / s.lam, ct = { 37: 0.8, 53: 0.6, 60: 0.5, 120: -0.5 }[s.th], st = Math.sqrt(1 - ct * ct);
-    const f = (Ep) => { const px = E - Ep * ct, py = -Ep * st; return E + mc2 - Ep - Math.sqrt(px * px + py * py + mc2 * mc2); };
-    let lo = 1e-9, hi = E;
-    for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; }
-    return hc / ((lo + hi) / 2);
+    // kurgu: 1 λ' · 2 Δλ · 3 açı (λ, λ' verilmiş: cos θ = (E² + E'² − K² − 2K·mc²) / (2EE')) · 4 geri saçılmada K (keV) · 5 E' (keV)
+    const k = s.kurgu || 1, hc = 1.24e6, mc2 = hc / 2.4;
+    const cosOf = { 37: 0.8, 53: 0.6, 60: 0.5, 90: 0, 120: -0.5, 180: -1 };
+    const scat = (E, ct) => {
+      const st = Math.sqrt(1 - ct * ct);
+      const f = (Ep) => { const px = E - Ep * ct, py = -Ep * st; return E + mc2 - Ep - Math.sqrt(px * px + py * py + mc2 * mc2); };
+      let lo = 1e-9, hi = E;
+      for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; }
+      return (lo + hi) / 2;
+    };
+    if (k === 3) {
+      const E = hc / s.lam, Ep = hc / s.L2, K = E - Ep;
+      return Math.acos(Math.max(-1, Math.min(1, (E * E + Ep * Ep - K * K - 2 * K * mc2) / (2 * E * Ep)))) * 180 / Math.PI;
+    }
+    if (k === 4) { const E = hc / s.lam; return (E - scat(E, -1)) / 1000; }
+    if (k === 5) return scat(s.Ef * 1000, cosOf[s.th]) / 1000;
+    const E = hc / s.lam, Ep = scat(E, cosOf[s.th]);
+    return k === 2 ? hc / Ep - s.lam : hc / Ep;
   },
   "fiz12-siyah-cisim-wien-yildiz-siralama": {
     order: (s) => ({ K: 2.898e-3 / (s.lK * 1e-9), L: 2.898e-3 / (s.lL * 1e-9), M: 2.898e-3 / (s.lM * 1e-9) }),
   },
   "fiz12-gorelilik-boy-kisalmasi": (s) => {
-    const k = Math.sqrt(1 - s.b * s.b);              // Lorentz: L = L₀·√(1 − β²)
+    // Lorentz: L = L₀·√(1 − β²); kurgu 2 uzaklık · 3 hızı bul (L/L₀ → β) · 4 yüzde kısalma · 5 kare levhanın alanı
+    const kg = s.kurgu || 1;
+    if (kg === 2) return s.D0 * Math.sqrt(1 - s.b * s.b);
+    if (kg === 3) return Math.sqrt(1 - (s.L / s.L0) ** 2);
+    if (kg === 4) return 100 * (1 - Math.sqrt(1 - s.b * s.b));
+    if (kg === 5) return s.a * (s.a * Math.sqrt(1 - s.b * s.b));
+    const k = Math.sqrt(1 - s.b * s.b);
     return s.j === 1 ? s.L0 * k : s.L / k;
   },
   "fiz12-gorelilik-enerji-momentum-yargi": {
@@ -4034,17 +4104,28 @@ const SOLVERS = {
       // SI: h = 6,626·10⁻³⁴, m_p = 1,6726·10⁻²⁷ kg (m_n ≈ m_p, m_e = m_p/1836), e = 1,6·10⁻¹⁹ C
       const h = 6.626e-34, mp = 1.6726e-27, e = 1.6e-19;
       const M = { 1: mp / 1836, 2: mp, 3: mp, 4: 4 * mp, 5: 2 * mp }, Q = { 1: e, 2: e, 3: 0, 4: 2 * e, 5: e };
-      const out = {};
+      const out = {}, k = s.kurgu || 1;
       for (const X of ["K", "L", "M"]) {
         const m = M[s["p" + X]], q = Q[s["p" + X]];
-        const p = s.sc === 1 ? m * 1e6 : s.sc === 2 ? Math.sqrt(2 * m * s.E * e) : Math.sqrt(2 * m * q * s.V);
+        // kurgu 2: farklı E_k · 3: farklı sürat (10⁵ m/s) · 4: aynı λ → kinetik enerji (p sabit, E = p²/2m) · 5: farklı gerilim
+        if (k === 4) { out[X] = (1e-22 * 1e-22) / (2 * m) / e; continue; }
+        const p = k === 2 ? Math.sqrt(2 * m * s["E" + X] * e) : k === 3 ? m * s["v" + X] * 1e5 : k === 5 ? Math.sqrt(2 * m * q * s["V" + X])
+          : s.sc === 1 ? m * 1e6 : s.sc === 2 ? Math.sqrt(2 * m * s.E * e) : Math.sqrt(2 * m * q * s.V);
         out[X] = (h / p) * 1e12;                          // pm (eşitlik toleransı mutlak)
       }
       return out;
     },
   },
   "fiz12-nukleer-tepkime-kutle-eksigi-enerji": (s) => (s.mX + s.mY - (s.mZ + 1.0087)) * 931.5,
-  "fiz12-x-isini-tupu-en-kisa-dalgaboyu": (s) => (1240 / (s.V * 1000)) * 1000,   // h·c / (e·V), nm → pm
+  "fiz12-x-isini-tupu-en-kisa-dalgaboyu": (s) => {
+    // h·c / (e·V), nm → pm; kurgu 2 V (kV) · 3 gerilim katı · 4 N/t (×10¹⁶) · 5 P = I·V (W)
+    const k = s.kurgu || 1, hc = 1.24e-6, e = 1.6e-19;   // eV·m, C
+    if (k === 2) return hc / (s.lam * 1e-12) / 1000;
+    if (k === 3) return (s.lam * 1e-12 / s.k) / 1e-12;
+    if (k === 4) return (s.I * 1e-3 / e) / 1e16;
+    if (k === 5) return (s.I * 1e-3 / e) * (e * s.V * 1000);
+    return (1240 / (s.V * 1000)) * 1000;
+  },
   // --- 4. tur AYT (questions/fizik-mekanik-ayt.js) ---
   "fiz11-newton-uc-blok-temas-kuvveti": (s) => {
     // ayrı serbest cisim: 1: F − N12 − μm1g = m1a ; 2: N12 − N23 − μm2g = m2a ; 3: N23 − μm3g = m3a (doğrusal sistem, Cramer yok: geriye yerine koyma)

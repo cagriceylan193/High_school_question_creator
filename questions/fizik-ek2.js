@@ -2665,6 +2665,64 @@ const dstTa = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${1
       "The work function of a metal is {W0} eV. What is the longest wavelength of light, in nm, that can eject photoelectrons from it? (h·c = 1240 eV·nm)",
       "Die Austrittsarbeit eines Metalls beträgt {W0} eV. Wie groß ist die größte Wellenlänge in nm, bei der noch Photoelektronen ausgelöst werden? (h·c = 1240 eV·nm)",
     ),
+    // Kurgular: 1 ana (W → eşik dalga boyu); 2 ters soru (λ → en büyük W); 3 eşik frekansından eşik dalga boyu;
+    // 4 iki metalin eşik dalga boyu oranı; 5 eşik dalga boyundan bağlanma enerjisi (joule).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: dalga boyundan en büyük bağlanma enerjisi
+        vars: { lam: { values: [248, 310, 400, 496, 620] }, W0: "1240 / lam" },
+        answer: "W0", decimals: 1, unit: "eV",
+        distractors: ["1240 * lam", "620 / lam", "2480 / lam", "12400 / lam", "lam / 1240"],
+        text: T(
+          "Dalga boyu {lam} nm olan ışık bir metal yüzeye düşürüldüğünde yüzeyden fotoelektron sökülebilmesi için metalin bağlanma enerjisi en fazla kaç eV olabilir? (h·c = 1240 eV·nm)",
+          "Light of wavelength {lam} nm falls on a metal surface. What is the greatest work function, in eV, that the metal can have if photoelectrons are to be ejected? (h·c = 1240 eV·nm)",
+          "Licht der Wellenlänge {lam} nm fällt auf eine Metalloberfläche. Welche größte Austrittsarbeit in eV darf das Metall haben, damit Photoelektronen ausgelöst werden? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Elektron sökülebilmesi için foton enerjisi bağlanma enerjisinden küçük olmamalıdır: E ≥ W.", "Fotonun enerjisi E = 1240 / {lam} = {W0:1} eV.", "Bu nedenle W en fazla {W0:1} eV olabilir. (Sık hata: dalga boyunu doğrudan enerji sanmak.)"],
+          en: ["For electrons to be ejected the photon energy must not be smaller than the work function: E ≥ W.", "The photon energy is E = 1240 / {lam} = {W0:1} eV.", "So W can be at most {W0:1} eV. (Common mistake: taking the wavelength as the energy directly.)"],
+          de: ["Damit Elektronen ausgelöst werden, darf die Photonenenergie nicht kleiner als die Austrittsarbeit sein: E ≥ W.", "Die Photonenenergie ist E = 1240 / {lam} = {W0:1} eV.", "W darf also höchstens {W0:1} eV betragen. (Häufiger Fehler: die Wellenlänge direkt als Energie nehmen.)"],
+        } },
+      { // 3: eşik frekansından eşik dalga boyu
+        vars: { f0: { values: [5, 6, 7.5, 10, 12] }, lam: "3000 / f0" },
+        answer: "lam", unit: "nm",
+        distractors: ["3 * f0", "300 / f0", "30000 / f0", "1240 / f0", "3000 * f0"],
+        text: T(
+          "Bir metalin eşik frekansı {f0}·10¹⁴ Hz'dir. Bu metalden fotoelektron koparabilecek ışığın dalga boyu en fazla kaç nm olabilir? (c = 3·10⁸ m/s)",
+          "The threshold frequency of a metal is {f0}·10¹⁴ Hz. What is the longest wavelength of light, in nm, that can eject photoelectrons from this metal? (c = 3·10⁸ m/s)",
+          "Die Grenzfrequenz eines Metalls beträgt {f0}·10¹⁴ Hz. Welche größte Wellenlänge in nm kann Licht haben, das aus diesem Metall Photoelektronen auslöst? (c = 3·10⁸ m/s)"),
+        steps: {
+          tr: ["Eşik dalga boyu ile eşik frekansı c = λ<sub>0</sub>·f<sub>0</sub> bağıntısıyla bağlıdır.", "λ<sub>0</sub> = c / f<sub>0</sub> = 3·10⁸ / ({f0}·10¹⁴) m = {=3000/f0:0}·10⁻⁹ m.", "λ<sub>0</sub> = {lam:0} nm. (Sık hata: m'yi nm'ye çevirirken 10'un kuvvetini şaşırmak.)"],
+          en: ["The threshold wavelength and frequency are related by c = λ<sub>0</sub>·f<sub>0</sub>.", "λ<sub>0</sub> = c / f<sub>0</sub> = 3·10⁸ / ({f0}·10¹⁴) m = {=3000/f0:0}·10⁻⁹ m.", "λ<sub>0</sub> = {lam:0} nm. (Common mistake: a wrong power of ten when converting m to nm.)"],
+          de: ["Grenzwellenlänge und Grenzfrequenz hängen über c = λ<sub>0</sub>·f<sub>0</sub> zusammen.", "λ<sub>0</sub> = c / f<sub>0</sub> = 3·10⁸ / ({f0}·10¹⁴) m = {=3000/f0:0}·10⁻⁹ m.", "λ<sub>0</sub> = {lam:0} nm. (Häufiger Fehler: eine falsche Zehnerpotenz bei der Umrechnung von m in nm.)"],
+        } },
+      { // 4: iki metalin eşik dalga boyu oranı
+        vars: { lK: { values: [240, 360, 480, 600, 720, 840] }, k: { values: [2, 3, 4] }, lL: "lK / k" },
+        where: [],
+        answer: "lL", unit: "nm",
+        distractors: ["lK * k", "lK / (k * k)", "lK - k", "lK / (k + 1)", "lK * (k - 1) / k"],
+        text: T(
+          "K metalinin eşik dalga boyu {lK} nm'dir. L metalinin bağlanma enerjisi K metalinin bağlanma enerjisinin {k} katı olduğuna göre L metalinin eşik dalga boyu kaç nm'dir?",
+          "The threshold wavelength of metal K is {lK} nm. The work function of metal L is {k} times that of metal K. What is the threshold wavelength of metal L, in nm?",
+          "Die Grenzwellenlänge von Metall K beträgt {lK} nm. Die Austrittsarbeit von Metall L ist das {k}-fache der von Metall K. Welche Grenzwellenlänge in nm hat Metall L?"),
+        steps: {
+          tr: ["Eşik dalga boyu λ<sub>0</sub> = h·c / W olduğundan λ<sub>0</sub> ∝ 1 / W.", "W<sub>L</sub> = {k}·W<sub>K</sub> olduğundan λ<sub>L</sub> = λ<sub>K</sub> / {k}.", "λ<sub>L</sub> = {lK} / {k} = {lL:0} nm. (Sık hata: dalga boyunu bağlanma enerjisiyle doğru orantılı sanmak.)"],
+          en: ["The threshold wavelength is λ<sub>0</sub> = h·c / W, so λ<sub>0</sub> ∝ 1 / W.", "Since W<sub>L</sub> = {k}·W<sub>K</sub>, λ<sub>L</sub> = λ<sub>K</sub> / {k}.", "λ<sub>L</sub> = {lK} / {k} = {lL:0} nm. (Common mistake: taking the wavelength proportional to the work function.)"],
+          de: ["Die Grenzwellenlänge ist λ<sub>0</sub> = h·c / W, also λ<sub>0</sub> ∝ 1 / W.", "Wegen W<sub>L</sub> = {k}·W<sub>K</sub> ist λ<sub>L</sub> = λ<sub>K</sub> / {k}.", "λ<sub>L</sub> = {lK} / {k} = {lL:0} nm. (Häufiger Fehler: die Wellenlänge proportional zur Austrittsarbeit ansetzen.)"],
+        } },
+      { // 5: eşik dalga boyundan bağlanma enerjisi (joule)
+        vars: { lam: { values: [248, 310, 400, 496, 620] }, WJ: "1240 / lam * 1.6" },
+        answer: "WJ", decimals: 2, unit: "× 10⁻¹⁹ J",
+        distractors: ["1240 / lam", "1240 / lam / 1.6", "1240 / lam * 16", "620 / lam * 1.6", "2480 / lam * 1.6"],
+        text: T(
+          "Bir fotoselin katodunu oluşturan metalin eşik dalga boyu {lam} nm'dir. Bu metalin bağlanma enerjisi kaç × 10⁻¹⁹ J'dür? (h·c = 1240 eV·nm; 1 eV = 1,6·10⁻¹⁹ J)",
+          "The metal forming the cathode of a photocell has a threshold wavelength of {lam} nm. What is the work function of this metal, in × 10⁻¹⁹ J? (h·c = 1240 eV·nm; 1 eV = 1.6·10⁻¹⁹ J)",
+          "Das Kathodenmetall einer Fotozelle hat die Grenzwellenlänge {lam} nm. Welche Austrittsarbeit in × 10⁻¹⁹ J hat dieses Metall? (h·c = 1240 eV·nm; 1 eV = 1,6·10⁻¹⁹ J)"),
+        steps: {
+          tr: ["Eşikte foton enerjisi bağlanma enerjisine eşittir: W = h·c / λ<sub>0</sub> = 1240 / {lam} = {=1240/lam:2} eV.", "1 eV = 1,6·10⁻¹⁹ J olduğundan 1,6 ile çarpılır.", "W = {=1240/lam:2} · 1,6·10⁻¹⁹ = {WJ:2}·10⁻¹⁹ J."],
+          en: ["At threshold the photon energy equals the work function: W = h·c / λ<sub>0</sub> = 1240 / {lam} = {=1240/lam:2} eV.", "Since 1 eV = 1.6·10⁻¹⁹ J, multiply by 1.6.", "W = {=1240/lam:2} · 1.6·10⁻¹⁹ = {WJ:2}·10⁻¹⁹ J."],
+          de: ["An der Schwelle ist die Photonenenergie gleich der Austrittsarbeit: W = h·c / λ<sub>0</sub> = 1240 / {lam} = {=1240/lam:2} eV.", "Wegen 1 eV = 1,6·10⁻¹⁹ J multipliziert man mit 1,6.", "W = {=1240/lam:2} · 1,6·10⁻¹⁹ = {WJ:2}·10⁻¹⁹ J."],
+        } },
+    ],
   });
 
   add({
@@ -2678,6 +2736,67 @@ const dstTa = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${1
       "Light of wavelength {lam} nm falls on a metal with a work function of {W0} eV. What is the smallest voltage (stopping voltage) in V needed to stop all emitted photoelectrons? (h·c = 1240 eV·nm)",
       "Licht der Wellenlänge {lam} nm fällt auf ein Metall mit der Austrittsarbeit {W0} eV. Wie groß ist die kleinste Spannung (Gegenspannung) in V, die alle Photoelektronen abbremst? (h·c = 1240 eV·nm)",
     ),
+    // Kurgular: 1 ana (λ ve W → V₀); 2 ters soru (V₀ ve W → λ); 3 ışık şiddeti artınca V₀ (değişmez);
+    // 4 frekanstan V₀ (h = 4,14·10⁻¹⁵ eV·s); 5 hızlandırıcı gerilimle anoda varan elektronun kinetik enerjisi.
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: V₀ ve W → λ
+        vars: { lam: { values: [200, 310, 400, 496] }, W0: { values: [1.9, 2.1, 2.3] }, Vd: "1240 / lam - W0" },
+        where: [],
+        answer: "lam", unit: "nm",
+        distractors: ["1240 / Vd", "1240 / (Vd + 2 * W0)", "1240 / (Vd + W0 + 1)", "1240 * (Vd + W0)", "2 * 1240 / (Vd + W0)", "1240 / (Vd + W0) / 2"],
+        text: T(
+          "Bağlanma enerjisi {W0} eV olan bir metal yüzeye tek renkli ışık düşürüldüğünde sökülen fotoelektronların durdurma gerilimi {Vd:1} V olarak ölçülüyor. Işığın dalga boyu kaç nm'dir? (h·c = 1240 eV·nm)",
+          "When monochromatic light falls on a metal surface with a work function of {W0} eV, the stopping voltage of the ejected photoelectrons is measured as {Vd:1} V. What is the wavelength of the light, in nm? (h·c = 1240 eV·nm)",
+          "Fällt monochromatisches Licht auf eine Metalloberfläche mit der Austrittsarbeit {W0} eV, wird für die herausgelösten Photoelektronen eine Gegenspannung von {Vd:1} V gemessen. Welche Wellenlänge in nm hat das Licht? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Durdurma gerilimi, en büyük kinetik enerjiyi verir: E<sub>k,maks</sub> = e·V<sub>0</sub> = {Vd:1} eV.", "Foton enerjisi E = W + E<sub>k,maks</sub> = {W0} + {Vd:1} = {=W0+Vd:1} eV.", "λ = h·c / E = 1240 / {=W0+Vd:1} = {lam:0} nm. (Sık hata: yalnız durdurma gerilimini foton enerjisi sanmak.)"],
+          en: ["The stopping voltage gives the maximum kinetic energy: E<sub>k,max</sub> = e·V<sub>0</sub> = {Vd:1} eV.", "Photon energy E = W + E<sub>k,max</sub> = {W0} + {Vd:1} = {=W0+Vd:1} eV.", "λ = h·c / E = 1240 / {=W0+Vd:1} = {lam:0} nm. (Common mistake: taking the stopping voltage alone as the photon energy.)"],
+          de: ["Die Gegenspannung liefert die maximale kinetische Energie: E<sub>k,max</sub> = e·V<sub>0</sub> = {Vd:1} eV.", "Photonenenergie E = W + E<sub>k,max</sub> = {W0} + {Vd:1} = {=W0+Vd:1} eV.", "λ = h·c / E = 1240 / {=W0+Vd:1} = {lam:0} nm. (Häufiger Fehler: die Gegenspannung allein als Photonenenergie nehmen.)"],
+        } },
+      { // 3: ışık şiddeti artırılırsa durdurma gerilimi
+        vars: { lam: { values: [200, 248, 310, 400] }, W0: { values: [1.8, 2, 2.2, 2.5] }, k: { values: [2, 3, 4, 5] }, Vd: "1240 / lam - W0" },
+        where: "Vd > 0.3",
+        answer: "Vd", decimals: 1, unit: "V",
+        distractors: ["k * Vd", "Vd / k", "Vd + k", "k * Vd + W0", "Vd + W0"],
+        text: T(
+          "Bağlanma enerjisi {W0} eV olan bir metal yüzeye dalga boyu {lam} nm olan ışık düşürülüyor. Işık kaynağının gücü {k} katına çıkarılır, dalga boyu değişmezse sökülen elektronların durdurma gerilimi kaç V olur? (h·c = 1240 eV·nm)",
+          "Light of wavelength {lam} nm falls on a metal surface with a work function of {W0} eV. If the power of the light source is increased {k} times while the wavelength stays the same, what is the stopping voltage of the ejected electrons, in V? (h·c = 1240 eV·nm)",
+          "Licht der Wellenlänge {lam} nm fällt auf eine Metalloberfläche mit der Austrittsarbeit {W0} eV. Wie groß ist die Gegenspannung der herausgelösten Elektronen in V, wenn die Leistung der Lichtquelle auf das {k}-fache erhöht wird und die Wellenlänge gleich bleibt? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Işığın gücü (şiddeti) yalnız birim zamanda gelen foton sayısını değiştirir; bir fotonun enerjisi 1240 / {lam} = {=1240/lam:2} eV olarak aynı kalır.", "E<sub>k,maks</sub> = E − W = {=1240/lam:2} − {W0} = {Vd:1} eV değişmez; durdurma gerilimi de değişmez.", "V<sub>0</sub> = {Vd:1} V. (Sık hata: durdurma geriliminin ışık şiddetiyle arttığını sanmak; artan şey fotoakımdır.)"],
+          en: ["The power (intensity) of the light only changes the number of photons arriving per second; the energy of one photon stays 1240 / {lam} = {=1240/lam:2} eV.", "E<sub>k,max</sub> = E − W = {=1240/lam:2} − {W0} = {Vd:1} eV does not change, so neither does the stopping voltage.", "V<sub>0</sub> = {Vd:1} V. (Common mistake: thinking the stopping voltage grows with intensity; what grows is the photocurrent.)"],
+          de: ["Die Leistung (Intensität) des Lichts ändert nur die Zahl der pro Sekunde ankommenden Photonen; die Energie eines Photons bleibt 1240 / {lam} = {=1240/lam:2} eV.", "E<sub>k,max</sub> = E − W = {=1240/lam:2} − {W0} = {Vd:1} eV ändert sich nicht, also auch nicht die Gegenspannung.", "V<sub>0</sub> = {Vd:1} V. (Häufiger Fehler: zu glauben, die Gegenspannung wachse mit der Intensität; es wächst der Fotostrom.)"],
+        } },
+      { // 4: frekanstan durdurma gerilimi
+        vars: { f: { values: [6, 7.5, 9, 10, 12] }, W0: { values: [1.9, 2.1, 2.3, 2.5] }, Vd: "4.14 * f / 10 - W0" },
+        where: "Vd > 0.2",
+        answer: "Vd", decimals: 3, unit: "V",
+        distractors: ["4.14 * f / 10 + W0", "4.14 * f / 10", "4.14 * f - W0", "4.14 * f / 100 + W0", "3 * W0 - 4.14 * f / 10"],
+        text: T(
+          "Bağlanma enerjisi {W0} eV olan bir metal yüzeye frekansı {f}·10¹⁴ Hz olan ışık düşürülüyor. Sökülen fotoelektronların durdurma gerilimi kaç V'tur? (h = 4,14·10⁻¹⁵ eV·s)",
+          "Light of frequency {f}·10¹⁴ Hz falls on a metal surface with a work function of {W0} eV. What is the stopping voltage of the ejected photoelectrons, in V? (h = 4.14·10⁻¹⁵ eV·s)",
+          "Licht der Frequenz {f}·10¹⁴ Hz fällt auf eine Metalloberfläche mit der Austrittsarbeit {W0} eV. Wie groß ist die Gegenspannung der herausgelösten Photoelektronen in V? (h = 4,14·10⁻¹⁵ eV·s)"),
+        steps: {
+          tr: ["Fotonun enerjisi E = h·f = 4,14·10⁻¹⁵ · {f}·10¹⁴ = {=4.14*f/10:3} eV.", "E<sub>k,maks</sub> = E − W = {=4.14*f/10:3} − {W0} = {Vd:3} eV.", "e·V<sub>0</sub> = E<sub>k,maks</sub> olduğundan V<sub>0</sub> = {Vd:3} V."],
+          en: ["The photon energy is E = h·f = 4.14·10⁻¹⁵ · {f}·10¹⁴ = {=4.14*f/10:3} eV.", "E<sub>k,max</sub> = E − W = {=4.14*f/10:3} − {W0} = {Vd:3} eV.", "Since e·V<sub>0</sub> = E<sub>k,max</sub>, V<sub>0</sub> = {Vd:3} V."],
+          de: ["Die Photonenenergie ist E = h·f = 4,14·10⁻¹⁵ · {f}·10¹⁴ = {=4.14*f/10:3} eV.", "E<sub>k,max</sub> = E − W = {=4.14*f/10:3} − {W0} = {Vd:3} eV.", "Wegen e·V<sub>0</sub> = E<sub>k,max</sub> ist V<sub>0</sub> = {Vd:3} V."],
+        } },
+      { // 5: hızlandırıcı gerilimle anoda varan elektron
+        vars: { lam: { values: [200, 248, 310, 400] }, W0: { values: [1.8, 2, 2.2, 2.5] }, Va: { values: [2, 5, 10, 20] }, Ek: "1240 / lam - W0", Ea: "Ek + Va" },
+        where: "Ek > 0.3",
+        answer: "Ea", decimals: 1, unit: "eV",
+        distractors: ["abs(Ek - Va)", "Va", "Ek", "1240 / lam + Va", "Ek * Va"],
+        text: T(
+          "Bir fotoselin katoduna dalga boyu {lam} nm olan ışık düşürülüyor; katodun bağlanma enerjisi {W0} eV'tur. Anot, katoda göre {Va} V yüksek gerilime bağlanarak elektronlar hızlandırılıyor. Katottan en büyük kinetik enerjiyle çıkan bir fotoelektron anoda çarptığında kinetik enerjisi kaç eV olur? (h·c = 1240 eV·nm)",
+          "Light of wavelength {lam} nm falls on the cathode of a photocell whose work function is {W0} eV. The anode is connected {Va} V above the cathode, so the electrons are accelerated. What is the kinetic energy, in eV, of a photoelectron that left the cathode with the greatest kinetic energy when it hits the anode? (h·c = 1240 eV·nm)",
+          "Licht der Wellenlänge {lam} nm fällt auf die Kathode einer Fotozelle mit der Austrittsarbeit {W0} eV. Die Anode liegt {Va} V über der Kathode, die Elektronen werden also beschleunigt. Welche kinetische Energie in eV hat ein Photoelektron, das die Kathode mit der größten kinetischen Energie verlassen hat, beim Auftreffen auf die Anode? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Katottan çıkarken en büyük kinetik enerji: E<sub>k,maks</sub> = 1240 / {lam} − {W0} = {Ek:1} eV.", "Hızlandırıcı gerilim elektrona e·V = {Va} eV ek enerji kazandırır.", "Anotta: E<sub>k</sub> = {Ek:1} + {Va} = {Ea:1} eV. (Sık hata: gerilimi durdurma gerilimi gibi çıkarmak.)"],
+          en: ["Greatest kinetic energy on leaving the cathode: E<sub>k,max</sub> = 1240 / {lam} − {W0} = {Ek:1} eV.", "The accelerating voltage gives the electron an extra e·V = {Va} eV.", "At the anode: E<sub>k</sub> = {Ek:1} + {Va} = {Ea:1} eV. (Common mistake: subtracting the voltage as if it were a stopping voltage.)"],
+          de: ["Größte kinetische Energie beim Verlassen der Kathode: E<sub>k,max</sub> = 1240 / {lam} − {W0} = {Ek:1} eV.", "Die Beschleunigungsspannung gibt dem Elektron zusätzlich e·V = {Va} eV.", "An der Anode: E<sub>k</sub> = {Ek:1} + {Va} = {Ea:1} eV. (Häufiger Fehler: die Spannung wie eine Gegenspannung abziehen.)"],
+        } },
+    ],
   });
 
   add({

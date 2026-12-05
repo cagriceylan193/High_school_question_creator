@@ -1619,6 +1619,67 @@
       "Bağlanma enerjisi (eşik enerjisi) {W0} eV olan bir metal yüzeye, enerjisi {Ef} eV olan fotonlar düşürülüyor. Sökülen elektronları durdurmak için gereken kesme (durdurma) potansiyeli kaç V'tur?",
       "Photons of energy {Ef} eV fall on a metal surface whose work function is {W0} eV. What stopping potential, in volts, is needed to stop the emitted electrons?",
       "Photonen mit der Energie {Ef} eV treffen auf eine Metalloberfläche mit der Austrittsarbeit {W0} eV. Welche Gegenspannung in Volt ist nötig, um die herausgelösten Elektronen abzubremsen?"),
+    // Kurgular: 1 ana (E ve W₀ → durdurma potansiyeli); 2 ters soru (V₀ ve W₀ → foton enerjisi); 3 en büyük sürat;
+    // 4 eşik frekansı; 5 fotoakım (kuantum verimi).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: durdurma potansiyelinden foton enerjisi
+        vars: { Vd: { values: [0.5, 1, 1.5, 2, 3] }, W0: { values: [2, 2.3, 2.5, 3, 4.3] }, Ef: "Vd + W0" },
+        where: [],
+        answer: "Ef", decimals: 1, unit: "eV",
+        distractors: ["Vd + W0 / 2", "Vd", "W0", "Vd * W0", "(Vd + W0) / 2"],
+        text: T(
+          "Bağlanma enerjisi {W0} eV olan bir metal yüzeye tek renkli ışık düşürüldüğünde sökülen elektronların kesme (durdurma) potansiyeli {Vd} V olarak ölçülüyor. Işığın bir fotonunun enerjisi kaç eV'tur?",
+          "When monochromatic light falls on a metal surface with a work function of {W0} eV, the stopping potential of the ejected electrons is measured as {Vd} V. What is the energy of one photon of the light, in eV?",
+          "Fällt monochromatisches Licht auf eine Metalloberfläche mit der Austrittsarbeit {W0} eV, wird für die herausgelösten Elektronen eine Gegenspannung von {Vd} V gemessen. Welche Energie in eV hat ein Photon des Lichts?"),
+        steps: {
+          tr: ["Kesme potansiyeli, elektronların en büyük kinetik enerjisini verir: E<sub>k,maks</sub> = e·V<sub>0</sub> = {Vd} eV.", "Einstein bağıntısı: E = W + E<sub>k,maks</sub>.", "E = {W0} + {Vd} = {Ef:1} eV. (Sık hata: bağlanma enerjisini çıkarmak.)"],
+          en: ["The stopping potential gives the maximum kinetic energy of the electrons: E<sub>k,max</sub> = e·V<sub>0</sub> = {Vd} eV.", "Einstein's equation: E = W + E<sub>k,max</sub>.", "E = {W0} + {Vd} = {Ef:1} eV. (Common mistake: subtracting the work function.)"],
+          de: ["Die Gegenspannung liefert die maximale kinetische Energie der Elektronen: E<sub>k,max</sub> = e·V<sub>0</sub> = {Vd} eV.", "Einstein-Gleichung: E = W + E<sub>k,max</sub>.", "E = {W0} + {Vd} = {Ef:1} eV. (Häufiger Fehler: die Austrittsarbeit abziehen.)"],
+        } },
+      { // 3: en büyük sürat
+        vars: { Ef: { values: [3, 3.5, 4, 5, 6, 8] }, W0: { values: [2.1, 2.3, 2.5, 3, 3.5] }, Ek: "Ef - W0", v: "sqrt(2 * Ek * 1.6 / 9.1 * 1000000000000) / 100000" },
+        where: "Ef > W0 + 0.4",
+        answer: "v", decimals: 2, unit: "× 10⁵ m/s",
+        distractors: ["sqrt(Ek * 1.6 / 9.1 * 1000000000000) / 100000", "2 * sqrt(2 * Ek * 1.6 / 9.1 * 1000000000000) / 100000", "Ek * 1.6 / 9.1 * 100000", "sqrt(2 * Ef * 1.6 / 9.1 * 1000000000000) / 100000", "sqrt(2 * Ek * 1.6 / 9.1 * 10000000000) / 100000"],
+        text: T(
+          "Bağlanma enerjisi {W0} eV olan bir metal yüzeye enerjisi {Ef} eV olan fotonlar düşürülüyor. Sökülen elektronların sahip olabileceği en büyük sürat kaç × 10⁵ m/s'dir? (m<sub>e</sub> = 9,1·10⁻³¹ kg; 1 eV = 1,6·10⁻¹⁹ J)",
+          "Photons of energy {Ef} eV fall on a metal surface with a work function of {W0} eV. What is the greatest speed the ejected electrons can have, in × 10⁵ m/s? (m<sub>e</sub> = 9.1·10⁻³¹ kg; 1 eV = 1.6·10⁻¹⁹ J)",
+          "Photonen der Energie {Ef} eV treffen auf eine Metalloberfläche mit der Austrittsarbeit {W0} eV. Welche größte Geschwindigkeit in × 10⁵ m/s können die herausgelösten Elektronen haben? (m<sub>e</sub> = 9,1·10⁻³¹ kg; 1 eV = 1,6·10⁻¹⁹ J)"),
+        steps: {
+          tr: ["En büyük kinetik enerji: E<sub>k,maks</sub> = E − W = {Ef} − {W0} = {Ek:1} eV = {=Ek*1.6:2}·10⁻¹⁹ J.", "E<sub>k,maks</sub> = ½·m<sub>e</sub>·υ² olduğundan υ = √(2·E<sub>k,maks</sub> / m<sub>e</sub>).", "υ = √(2 · {=Ek*1.6:2}·10⁻¹⁹ / 9,1·10⁻³¹) = {v:2}·10⁵ m/s. (Sık hata: ½ çarpanını unutmak.)"],
+          en: ["Maximum kinetic energy: E<sub>k,max</sub> = E − W = {Ef} − {W0} = {Ek:1} eV = {=Ek*1.6:2}·10⁻¹⁹ J.", "Since E<sub>k,max</sub> = ½·m<sub>e</sub>·υ², υ = √(2·E<sub>k,max</sub> / m<sub>e</sub>).", "υ = √(2 · {=Ek*1.6:2}·10⁻¹⁹ / 9.1·10⁻³¹) = {v:2}·10⁵ m/s. (Common mistake: forgetting the factor ½.)"],
+          de: ["Maximale kinetische Energie: E<sub>k,max</sub> = E − W = {Ef} − {W0} = {Ek:1} eV = {=Ek*1.6:2}·10⁻¹⁹ J.", "Wegen E<sub>k,max</sub> = ½·m<sub>e</sub>·υ² ist υ = √(2·E<sub>k,max</sub> / m<sub>e</sub>).", "υ = √(2 · {=Ek*1.6:2}·10⁻¹⁹ / 9,1·10⁻³¹) = {v:2}·10⁵ m/s. (Häufiger Fehler: den Faktor ½ vergessen.)"],
+        } },
+      { // 4: eşik frekansı
+        vars: { W0: { values: [1.656, 2.07, 2.484, 3.312, 4.14] }, f0: "W0 / 4.14 * 10" },
+        where: [],
+        answer: "f0", decimals: 1, unit: "× 10¹⁴ Hz",
+        distractors: ["W0 * 4.14 / 10", "W0 / 4.14", "W0 * 4.14", "W0 / 4.14 * 100", "W0 / 6.63 * 10"],
+        text: T(
+          "Bağlanma enerjisi {W0} eV olan bir metalden fotoelektron sökebilecek ışığın en küçük frekansı (eşik frekansı) kaç × 10¹⁴ Hz'dir? (h = 4,14·10⁻¹⁵ eV·s)",
+          "What is the lowest frequency of light (threshold frequency), in × 10¹⁴ Hz, that can eject photoelectrons from a metal with a work function of {W0} eV? (h = 4.14·10⁻¹⁵ eV·s)",
+          "Welche kleinste Frequenz (Grenzfrequenz) in × 10¹⁴ Hz muss Licht haben, um aus einem Metall mit der Austrittsarbeit {W0} eV Photoelektronen auszulösen? (h = 4,14·10⁻¹⁵ eV·s)"),
+        steps: {
+          tr: ["Eşikte foton enerjisi bağlanma enerjisine eşittir: h·f<sub>0</sub> = W.", "f<sub>0</sub> = W / h = {W0} / (4,14·10⁻¹⁵) Hz.", "f<sub>0</sub> = {f0:1}·10¹⁴ Hz. (Sık hata: W ile h'yi çarpmak.)"],
+          en: ["At threshold the photon energy equals the work function: h·f<sub>0</sub> = W.", "f<sub>0</sub> = W / h = {W0} / (4.14·10⁻¹⁵) Hz.", "f<sub>0</sub> = {f0:1}·10¹⁴ Hz. (Common mistake: multiplying W by h.)"],
+          de: ["An der Schwelle ist die Photonenenergie gleich der Austrittsarbeit: h·f<sub>0</sub> = W.", "f<sub>0</sub> = W / h = {W0} / (4,14·10⁻¹⁵) Hz.", "f<sub>0</sub> = {f0:1}·10¹⁴ Hz. (Häufiger Fehler: W mit h multiplizieren.)"],
+        } },
+      { // 5: fotoakım
+        vars: { P: { values: [1, 2, 4, 5] }, lam: { values: [400, 496, 620] }, eta: { values: [1, 2, 5, 10] }, E: "1240 / lam", I: "eta / 100 * P / E * 1000" },
+        where: [],
+        answer: "I", decimals: 2, unit: "μA",
+        distractors: ["eta / 100 * P / E", "eta * P / E * 1000", "P / E * 1000", "eta / 100 * P * E * 1000", "eta / 100 * P / E * 10"],
+        text: T(
+          "Bir fotosele gücü {P} mW ve dalga boyu {lam} nm olan ışık düşüyor. Düşen her 100 fotondan {eta} tanesi bir fotoelektron söküyor ve sökülen elektronların tümü anota ulaşıyor. Devreden geçen fotoakım kaç μA'dir? (h·c = 1240 eV·nm; e = 1,6·10⁻¹⁹ C)",
+          "Light of power {P} mW and wavelength {lam} nm falls on a photocell. Of every 100 photons that arrive, {eta} eject a photoelectron, and all the ejected electrons reach the anode. What is the photocurrent through the circuit, in μA? (h·c = 1240 eV·nm; e = 1.6·10⁻¹⁹ C)",
+          "Licht der Leistung {P} mW und der Wellenlänge {lam} nm fällt auf eine Fotozelle. Von je 100 ankommenden Photonen löst {eta} eines ein Photoelektron aus, und alle ausgelösten Elektronen erreichen die Anode. Wie groß ist der Fotostrom im Stromkreis in μA? (h·c = 1240 eV·nm; e = 1,6·10⁻¹⁹ C)"),
+        steps: {
+          tr: ["Bir fotonun enerjisi E = 1240 / {lam} = {E:2} eV. Saniyede gelen foton sayısı N = P / E = {P}·10⁻³ / ({E:2}·1,6·10⁻¹⁹).", "Elektron sayısı = N · {eta} / 100; akım I = (elektron sayısı)·e.", "e sadeleşir: I = ({eta} / 100) · {P}·10⁻³ W / {E:2} V = {I:2}·10⁻⁶ A = {I:2} μA."],
+          en: ["The energy of one photon is E = 1240 / {lam} = {E:2} eV. The number of photons per second is N = P / E = {P}·10⁻³ / ({E:2}·1.6·10⁻¹⁹).", "Number of electrons = N · {eta} / 100; current I = (number of electrons)·e.", "e cancels: I = ({eta} / 100) · {P}·10⁻³ W / {E:2} V = {I:2}·10⁻⁶ A = {I:2} μA."],
+          de: ["Die Energie eines Photons ist E = 1240 / {lam} = {E:2} eV. Die Photonenzahl pro Sekunde ist N = P / E = {P}·10⁻³ / ({E:2}·1,6·10⁻¹⁹).", "Zahl der Elektronen = N · {eta} / 100; Stromstärke I = (Zahl der Elektronen)·e.", "e kürzt sich: I = ({eta} / 100) · {P}·10⁻³ W / {E:2} V = {I:2}·10⁻⁶ A = {I:2} μA."],
+        } },
+    ],
   });
 
   add({
@@ -1630,6 +1691,64 @@
       "Dalga boyu {lam} nm olan bir fotonun enerjisi kaç eV'tur? (h·c = 1240 eV·nm)",
       "What is the energy, in eV, of a photon with a wavelength of {lam} nm? (h·c = 1240 eV·nm)",
       "Welche Energie in eV hat ein Photon mit der Wellenlänge {lam} nm? (h·c = 1240 eV·nm)"),
+    // Kurgular: 1 ana (λ → E, eV); 2 ters soru (E → λ); 3 frekanstan enerji (h = 4,14·10⁻¹⁵ eV·s); 4 enerjiyi joule cinsinden;
+    // 5 iki ışığın foton enerjisi oranı.
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: enerjiden dalga boyu
+        vars: { E: { values: [1.55, 2, 2.48, 3.1, 4.96] }, lam: "1240 / E" },
+        answer: "lam", unit: "nm",
+        distractors: ["1240 * E", "620 / E", "2480 / E", "12400 / E", "E / 1240"],
+        text: T(
+          "Bir LED'in yaydığı ışığın bir fotonunun enerjisi {E} eV'tur. Bu ışığın dalga boyu kaç nm'dir? (h·c = 1240 eV·nm)",
+          "One photon of the light emitted by an LED has an energy of {E} eV. What is the wavelength of this light, in nm? (h·c = 1240 eV·nm)",
+          "Ein Photon des von einer LED ausgesandten Lichts hat die Energie {E} eV. Welche Wellenlänge in nm hat dieses Licht? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Foton enerjisi E = h·c / λ olduğundan λ = h·c / E.", "λ = 1240 / {E} eV·nm / eV.", "λ = {lam:0} nm. (Sık hata: enerji ile dalga boyunu doğru orantılı sanmak.)"],
+          en: ["Photon energy E = h·c / λ, so λ = h·c / E.", "λ = 1240 / {E} eV·nm / eV.", "λ = {lam:0} nm. (Common mistake: taking energy and wavelength as directly proportional.)"],
+          de: ["Photonenenergie E = h·c / λ, also λ = h·c / E.", "λ = 1240 / {E} eV·nm / eV.", "λ = {lam:0} nm. (Häufiger Fehler: Energie und Wellenlänge als direkt proportional ansehen.)"],
+        } },
+      { // 3: frekanstan enerji
+        vars: { f: { values: [4, 5, 6, 7.5, 9] }, E: "4.14e-15 * f * 1e14" },
+        answer: "E", decimals: 2, unit: "eV",
+        distractors: ["4.14 * f", "4.14e-15 * f", "f / 4.14", "6.63 * f / 10", "4.14 * f / 100"],
+        text: T(
+          "Frekansı {f}·10¹⁴ Hz olan bir ışığın bir fotonunun enerjisi kaç eV'tur? (h = 4,14·10⁻¹⁵ eV·s)",
+          "What is the energy, in eV, of one photon of light with a frequency of {f}·10¹⁴ Hz? (h = 4.14·10⁻¹⁵ eV·s)",
+          "Welche Energie in eV hat ein Photon von Licht der Frequenz {f}·10¹⁴ Hz? (h = 4,14·10⁻¹⁵ eV·s)"),
+        steps: {
+          tr: ["Foton enerjisi E = h·f.", "E = 4,14·10⁻¹⁵ eV·s · {f}·10¹⁴ s⁻¹ = 4,14·{f}·10⁻¹ eV.", "E = {E:2} eV. (Sık hata: 10'un kuvvetlerini yanlış toplamak.)"],
+          en: ["Photon energy E = h·f.", "E = 4.14·10⁻¹⁵ eV·s · {f}·10¹⁴ s⁻¹ = 4.14·{f}·10⁻¹ eV.", "E = {E:2} eV. (Common mistake: adding the powers of ten incorrectly.)"],
+          de: ["Photonenenergie E = h·f.", "E = 4,14·10⁻¹⁵ eV·s · {f}·10¹⁴ s⁻¹ = 4,14·{f}·10⁻¹ eV.", "E = {E:2} eV. (Häufiger Fehler: die Zehnerpotenzen falsch addieren.)"],
+        } },
+      { // 4: joule cinsinden
+        vars: { lam: { values: [248, 310, 400, 496, 620, 775] }, EJ: "1240 / lam * 1.6" },
+        answer: "EJ", decimals: 2, unit: "× 10⁻¹⁹ J",
+        distractors: ["1240 / lam", "1240 / lam / 1.6", "1240 / lam * 16", "1240 / lam * 1.6 / 10", "620 / lam * 1.6"],
+        text: T(
+          "Bir lazer işaretleyicinin ışığının dalga boyu {lam} nm'dir. Bu ışığın bir fotonunun enerjisi kaç × 10⁻¹⁹ J'dür? (h·c = 1240 eV·nm; 1 eV = 1,6·10⁻¹⁹ J)",
+          "The light of a laser pointer has a wavelength of {lam} nm. What is the energy of one photon of this light, in × 10⁻¹⁹ J? (h·c = 1240 eV·nm; 1 eV = 1.6·10⁻¹⁹ J)",
+          "Das Licht eines Laserpointers hat die Wellenlänge {lam} nm. Welche Energie in × 10⁻¹⁹ J hat ein Photon dieses Lichts? (h·c = 1240 eV·nm; 1 eV = 1,6·10⁻¹⁹ J)"),
+        steps: {
+          tr: ["Önce eV cinsinden: E = 1240 / {lam} = {=1240/lam:2} eV.", "1 eV = 1,6·10⁻¹⁹ J olduğundan joule'e çevirmek için 1,6 ile çarpılır.", "E = {=1240/lam:2} · 1,6·10⁻¹⁹ = {EJ:2}·10⁻¹⁹ J."],
+          en: ["First in eV: E = 1240 / {lam} = {=1240/lam:2} eV.", "Since 1 eV = 1.6·10⁻¹⁹ J, multiply by 1.6 to convert to joules.", "E = {=1240/lam:2} · 1.6·10⁻¹⁹ = {EJ:2}·10⁻¹⁹ J."],
+          de: ["Zuerst in eV: E = 1240 / {lam} = {=1240/lam:2} eV.", "Wegen 1 eV = 1,6·10⁻¹⁹ J multipliziert man zur Umrechnung in Joule mit 1,6.", "E = {=1240/lam:2} · 1,6·10⁻¹⁹ = {EJ:2}·10⁻¹⁹ J."],
+        } },
+      { // 5: iki ışığın foton enerjisi oranı
+        vars: { lb: { values: [400, 450, 480] }, lk: { values: [600, 720, 750] }, r: "lk / lb" },
+        where: "lk > lb",
+        answer: "r", decimals: 2, unit: "",
+        distractors: ["lb / lk", "(lk / lb) ^ 2", "lk - lb", "lk / lb - 1", "lk * lb / 100000"],
+        text: T(
+          "Bir ışık demetinin mavi bileşeninin dalga boyu {lb} nm, kırmızı bileşeninin dalga boyu {lk} nm'dir. Mavi ışığın bir fotonunun enerjisi, kırmızı ışığın bir fotonunun enerjisinin kaç katıdır?",
+          "The blue component of a light beam has a wavelength of {lb} nm and the red component has a wavelength of {lk} nm. How many times the energy of one red photon is the energy of one blue photon?",
+          "Die blaue Komponente eines Lichtbündels hat die Wellenlänge {lb} nm, die rote Komponente {lk} nm. Das Wievielfache der Energie eines roten Photons hat ein blaues Photon?"),
+        steps: {
+          tr: ["Foton enerjisi E = h·c / λ olduğundan E ∝ 1 / λ.", "E<sub>mavi</sub> / E<sub>kırmızı</sub> = λ<sub>kırmızı</sub> / λ<sub>mavi</sub> = {lk} / {lb}.", "Oran = {r:2}. (Sık hata: oranı ters yazmak.)"],
+          en: ["Photon energy E = h·c / λ, so E ∝ 1 / λ.", "E<sub>blue</sub> / E<sub>red</sub> = λ<sub>red</sub> / λ<sub>blue</sub> = {lk} / {lb}.", "Ratio = {r:2}. (Common mistake: writing the ratio upside down.)"],
+          de: ["Photonenenergie E = h·c / λ, also E ∝ 1 / λ.", "E<sub>blau</sub> / E<sub>rot</sub> = λ<sub>rot</sub> / λ<sub>blau</sub> = {lk} / {lb}.", "Verhältnis = {r:2}. (Häufiger Fehler: das Verhältnis umgekehrt schreiben.)"],
+        } },
+    ],
   });
 
   // ===================== Adım adım çözümler =====================
