@@ -602,12 +602,14 @@
     return s;
   }
   // olcekIzgara(x1, x2, yAlt, px, o): yatay kesikli ölçek çizgileri + solda değerler (ör. kap yanında 10–40 cm).
-  //   o: {min = 10, max = 40, adim = 10, birim = "cm", birimY (birim yazısının y'si; yoksa en üst çizginin 14 px üstü)}
+  //   o: {min = 10, max = 40, adim = 10, birim = "cm", birimY (birim yazısının y'si; yoksa en üst çizginin 14 px üstü),
+  //       sag (değerler solda değil sağda: x2 + 4, sola hizalı)}
   function olcekIzgara(x1, x2, yb, px, o = {}) {
     const fmt = this && this.n ? this.n : String;
+    const tx = o.sag ? x2 + 4 : x1 - 4, ta = o.sag ? "start" : "end";
     let g = "";
-    for (let h = o.min || 10; h <= (o.max || 40); h += o.adim || 10) g += dashed(x1, yb - h * px, x2, yb - h * px) + text(x1 - 4, yb - h * px, fmt(h), { cls: "mut", a: "end" });
-    return g + text(x1 - 4, o.birimY != null ? o.birimY : yb - (o.max || 40) * px - 14, o.birim || "cm", { cls: "mut", a: "end" });
+    for (let h = o.min || 10; h <= (o.max || 40); h += o.adim || 10) g += dashed(x1, yb - h * px, x2, yb - h * px) + text(tx, yb - h * px, fmt(h), { cls: "mut", a: ta });
+    return g + text(tx, o.birimY != null ? o.birimY : yb - (o.max || 40) * px - 14, o.birim || "cm", { cls: "mut", a: ta });
   }
   // askiIpi(x, yAski, yUc, yarıGenişlik = 25): üstte kalın askı çubuğu + ondan sarkan düşey ip (ip ucu yUc'de)
   function askiIpi(x, y0, y1, w = 25) { return line(x, y0, x, y1) + line(x - w, y0, x + w, y0, "ln thick"); }
@@ -880,6 +882,227 @@
     return out;
   }
 
+  // --- Elektrostatik (sahne kütüphanesi) ------------------------------------
+  const isr = (q) => (typeof q === "number" ? (q > 0 ? "+" : "−") : q);
+  // yuk(x, y, işaret, o): noktasal yük — daire + ortada işaret ("+"/"−"; sayı verilirse > 0 → "+", aksi "−").
+  //   o: {r = 12, cls (daire sınıfı, "obj"), yaziCls (ör. "b"), size, et (altta etiket), etDy = 24}
+  function yuk(x, y, q, o = {}) {
+    return circle(x, y, o.r || 12, o.cls) + text(x, y, isr(q), { cls: o.yaziCls, size: o.size }) + (o.et ? text(x, y + (o.etDy || 24), o.et) : "");
+  }
+  // yukluKure(cx, cy, R, işaret, o): yalıtkan ayaklı/ayaksız iletken küre; yüzeye yakın n işaret.
+  //   işaret: "+", "−", sayı ya da "" (nötr). o: {n = 8, kutup (1: + sağda/− solda, −1 tersi; etki ile kutuplanma), et (üstte ad), ayak (yalıtkan ayak boyu px)}
+  function yukluKure(cx, cy, R, q, o = {}) {
+    let g = o.ayak ? line(cx, cy + R, cx, cy + R + o.ayak, "ln thick") + line(cx - 14, cy + R + o.ayak, cx + 14, cy + R + o.ayak) : "";
+    g += circle(cx, cy, R);
+    const n = o.n || 8, rr = R * 0.7, sz = R < 20 ? 10 : 12;
+    for (let i = 0; i < n; i++) {
+      const a = (2 * Math.PI * (i + 0.5)) / n, px = cx + rr * Math.cos(a), py = cy - rr * Math.sin(a);
+      const s = o.kutup ? ((Math.cos(a) > 0) === (o.kutup > 0) ? "+" : "−") : isr(q);
+      if (s) g += text(px, py, s, { size: sz });
+    }
+    return g + (o.et ? text(cx, cy - R - 12, o.et, { cls: "b" }) : "");
+  }
+  // yukluCubuk(x, y, L, işaret, o): yatay çubuk (sol uç x, eksen y); işaretler çubuk boyunca. o: {h = 12, n (≈ L/22), sap (soldaki tutma yeri px, işaretsiz), et (altta)}
+  function yukluCubuk(x, y, L, q, o = {}) {
+    const h = o.h || 12, sap = o.sap || 0, n = o.n || Math.max(1, Math.floor((L - sap) / 22));
+    let g = rect(x, y - h / 2, L, h, "obj", h / 2) + (sap ? rect(x, y - h / 2, sap, h, "thead", h / 2) : "");
+    const s = isr(q);
+    if (s) for (let i = 0; i < n; i++) g += text(x + sap + ((L - sap) * (i + 0.5)) / n, y, s, { size: 11 });
+    return g + (o.et ? text(x + L / 2, y + h / 2 + 14, o.et) : "");
+  }
+  // elektroskop(x, y, o): topuz merkezi (x, y); gövde altta (yaklaşık 130 px boy, 84 px en).
+  //   o: {yuk ("+"/"−"/"" topuz ve yapraklardaki işaret), aci (yaprak açılma yarı açısı °, varsayılan 0 = kapalı), et (üstte ad)}
+  function elektroskop(x, y, o = {}) {
+    const a = ((o.aci || 0) * Math.PI) / 180, yl = y + 78, Ly = 34, s = o.yuk ? isr(o.yuk) : "";
+    let g = rect(x - 42, y + 32, 84, 92, "ghost", 10) + line(x - 46, y + 128, x + 46, y + 128);
+    g += line(x, y + 9, x, yl) + rect(x - 9, y + 27, 18, 9, "thead") + circle(x, y, 9);
+    g += line(x, yl, x - Ly * Math.sin(a) - 2, yl + Ly * Math.cos(a), "ln thick") + line(x, yl, x + Ly * Math.sin(a) + 2, yl + Ly * Math.cos(a), "ln thick");
+    if (s) {
+      g += text(x, y, s, { size: 10 });
+      if (o.aci) g += text(x - Ly * Math.sin(a) - 12, yl + Ly * Math.cos(a) * 0.6, s, { size: 11 }) + text(x + Ly * Math.sin(a) + 12, yl + Ly * Math.cos(a) * 0.6, s, { size: 11 });
+    }
+    return g + (o.et ? text(x, y - 20, o.et, { cls: "b" }) : "");
+  }
+
+  // --- Elektrik devresi (ek) -------------------------------------------------
+  // Var olanlar: pil = battery, direnç = resistor, anahtar = switchOpen/switchClosed, ampul, ampermetre, voltmetre, kondansator.
+  // diyot(x, y, o): yatay telde diyot; üçgen tabanı x'te, ucu x + yon·b'de (akım yönü). o: {yon = 1, b = 24, h = 12}
+  function diyot(x, y, o = {}) {
+    const yon = o.yon || 1, b = o.b || 24, h = o.h || 12, u = x + yon * b;
+    return poly([[x, y - h], [x, y + h], [u, y]], "obj") + line(u, y - h, u, y + h);
+  }
+  // reosta(x1, x2, y, etiket): yatay direnç + üstünden çapraz ok (ayarlı direnç)
+  function reosta(x1, x2, y, s) {
+    const m = (x1 + x2) / 2;
+    return resistor(x1, y, x2, y) + arrow(m - 22, y + 14, m + 24, y - 18, "ln", 7) + (s ? text(m, y + 26, s) : "");
+  }
+  // devreTel(noktalar, düğümler): köşeli tel (polyline) + düğüm noktaları ([[x, y], …], dolu nokta r = 2.5)
+  function devreTel(p, d = []) { return polyline(p) + d.map(([x, y]) => dot(x, y, 2.5)).join(""); }
+
+  // --- Manyetizma -------------------------------------------------------------
+  // miknatis(x, y, w, h, o): çubuk mıknatıs (sol üst köşe x, y); N yarısı vurgu dolgulu. o: {yon = 1 (N sağda; −1 N solda), N = "N", S = "S", et (üstte ad)}
+  function miknatis(x, y, w, h, o = {}) {
+    const nSag = (o.yon || 1) > 0, xn = nSag ? x + w / 2 : x;
+    const N = o.N || "N", S = o.S || "S";
+    return rect(x, y, w, h) + rect(xn, y, w / 2, h, "thead") + polyline([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]]) + line(x + w / 2, y, x + w / 2, y + h) +
+      text(nSag ? x + (3 * w) / 4 : x + w / 4, y + h / 2, N, { cls: "b" }) + text(nSag ? x + w / 4 : x + (3 * w) / 4, y + h / 2, S, { cls: "b" }) +
+      (o.et ? text(x + w / 2, y - 12, o.et, { cls: "b" }) : "");
+  }
+  // dikTel(x, y, dışarı, o): sayfaya dik akım teli — daire + nokta (⊙, dışarı) ya da çarpı (⊗, içeri). o: {r = 11, nokta = 3, carpi = 6 (çarpı yarı boyu), cls}
+  function dikTel(x, y, out, o = {}) {
+    const c = o.carpi || 6;
+    return circle(x, y, o.r || 11, o.cls) + (out ? dot(x, y, o.nokta || 3) : line(x - c, y - c, x + c, y + c) + line(x - c, y + c, x + c, y - c));
+  }
+  // akimTeli(x1, y1, x2, y2, o): sayfa düzleminde düz tel + ortada akım oku. o: {et = "I", yon = 1 (1: 1→2), off = 14 (etiketin tele uzaklığı; negatif = öbür yan)}
+  function akimTeli(x1, y1, x2, y2, o = {}) {
+    const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, mx = (x1 + x2) / 2, my = (y1 + y2) / 2, k = (o.yon || 1) * 12;
+    const off = o.off != null ? o.off : 14;
+    return line(x1, y1, x2, y2, "ln thick") + arrow(mx - k * ux, my - k * uy, mx + k * ux, my + k * uy, "acc", 9) + text(mx - off * uy, my + off * ux, o.et != null ? o.et : "I", { cls: "b" });
+  }
+  // bobin(x, y, w, h, n, o): yatay eksenli bobin (sol üst x, y; w × h); n sarım: arka yarılar kesikli, ön yarılar düz.
+  //   o: {akim (1: ön tellerde aşağıdan yukarı ok, −1 tersi, 0 yok), cekirdek (demir çekirdek), uclar (alt uç telleri, px; 0 yok, varsayılan 18)}
+  function bobin(x, y, w, h, n, o = {}) {
+    const p = w / n;
+    let g = o.cekirdek ? rect(x - 10, y + h * 0.3, w + 20, h * 0.4, "thead") : "";
+    for (let i = 0; i < n; i++) g += line(x + i * p + p * 0.6, y, x + (i + 1) * p, y + h, "thin");
+    for (let i = 0; i < n; i++) {
+      const xa = x + i * p;
+      g += line(xa, y + h, xa + p * 0.6, y);
+      if (o.akim) {
+        const mx = xa + p * 0.3, my = y + h / 2, dx = p * 0.12, dy = h * 0.2;
+        g += o.akim > 0 ? arrow(mx - dx, my + dy, mx + dx, my - dy, "acc", 7) : arrow(mx + dx, my - dy, mx - dx, my + dy, "acc", 7);
+      }
+    }
+    const u = o.uclar != null ? o.uclar : 18;
+    return g + (u ? line(x, y + h, x - 6, y + h + u) + line(x + w, y + h, x + w + 6, y + h + u) : "");
+  }
+  // pusula(x, y, r = 9, o): küçük pusula — daire + mil; o.aci (°; 0 = sağ, 90 = yukarı) verilirse iğne: N ucu vurgu renginde.
+  //   o: {aci, mil = 1.5}
+  function pusula(x, y, rad = 9, o = {}) {
+    let g = circle(x, y, rad, "obj");
+    if (o.aci != null) {
+      const a = (o.aci * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), L = rad * 0.82, w = rad * 0.28;
+      g += poly([[x + L * c, y - L * s], [x - w * s, y - w * c], [x + w * s, y + w * c]], "acc-head") + poly([[x - L * c, y + L * s], [x - w * s, y - w * c], [x + w * s, y + w * c]], "obj");
+    }
+    return g + dot(x, y, o.mil || 1.5);
+  }
+  // alanDik(x1, x2, y1, y2, adım, işaret = "×"): sayfaya dik düzgün alan simgeleri (× içeri, • dışarı); x1 ≤ x < x2, y1 ≤ y < y2
+  function alanDik(x1, x2, y1, y2, adim, s = "×") {
+    let g = "";
+    for (let x = x1; x < x2; x += adim) for (let y = y1; y < y2; y += adim) g += text(x, y, s, { cls: "mut" });
+    return g;
+  }
+
+  // --- Vektör -------------------------------------------------------------
+  // vektorOk(x1, y1, x2, y2, ad, o): başlangıç noktalı vektör + adı okun soluna (normal yönde off px). o: {off = 11, cls = "acc", nokta = 2.5 (0: yok), yaziCls = "b"}
+  function vektorOk(x1, y1, x2, y2, ad, o = {}) {
+    const L = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / L, ny = (x2 - x1) / L, off = o.off != null ? o.off : 11;
+    return (o.nokta === 0 ? "" : dot(x1, y1, o.nokta || 2.5)) + arrow(x1, y1, x2, y2, o.cls || "acc") +
+      (ad ? text((x1 + x2) / 2 + off * nx, (y1 + y2) / 2 + off * ny, ad, { cls: o.yaziCls != null ? o.yaziCls : "b" }) : "");
+  }
+  // vektorIzgara(o): kareli zemin + vektörler (kare biriminde). o: {x, y (sol üst), cols, rows, c (kare kenarı px),
+  //   vektorler: [[ad, i, j, dx, dy], …] (başlangıç i. sütun çizgisi, j. satır çizgisi — j yukarıdan; dx sağa, dy yukarı +),
+  //   olcek (alt yazı, ör. "1 kare = 2 N"), eksen (true: sol altta +x/+y okları)}
+  function vektorIzgara(o) {
+    const c = o.c || 20;
+    let g = grid(o.x, o.y, o.cols, o.rows, c);
+    for (const [ad, i, j, dx, dy] of o.vektorler || []) {
+      const X1 = o.x + i * c, Y1 = o.y + j * c;
+      g += vektorOk(X1, Y1, X1 + dx * c, Y1 - dy * c, ad);
+    }
+    const yb = o.y + o.rows * c;
+    if (o.eksen) g += arrow(o.x + 4, yb + 14, o.x + 4 + 2 * c, yb + 14, "ln", 7) + text(o.x + 10 + 2 * c, yb + 14, "+x", { cls: "mut", a: "start" });
+    if (o.olcek) g += text(o.x + o.cols * c, yb + 14, o.olcek, { cls: "mut", a: "end" });
+    return g;
+  }
+
+  // --- Eğik düzlem -----------------------------------------------------------
+  // egikDuzlem(o): dik üçgen eğik düzlem + açı yayı (+ isteğe bağlı blok). Taban sol ucu (x, yb), taban uzunluğu L px, eğim aci (°).
+  //   o: {x, yb, L, aci, yon = 1 (1: tepe sağda), aciEt (varsayılan "α"; "" yazmaz), cls = "obj",
+  //       blok: {s (eğik yüzeyde dipten oran 0–1), w = 34, h = 22, et, cls}, zemin (true: taban boyunca f.ground)}
+  //   Not: yüzey noktası için egikNokta(o, s) → [x, y].
+  function egikNokta(o, s) {
+    const a = (o.aci * Math.PI) / 180, yon = o.yon || 1, x0 = yon > 0 ? o.x : o.x + o.L, d = (o.L / Math.cos(a)) * s;
+    return [x0 + yon * d * Math.cos(a), o.yb - d * Math.sin(a)];
+  }
+  function egikDuzlem(o) {
+    const a = (o.aci * Math.PI) / 180, yon = o.yon || 1, H = o.L * Math.tan(a);
+    const xd = yon > 0 ? o.x : o.x + o.L, xt = yon > 0 ? o.x + o.L : o.x;
+    let g = (o.zemin ? ground(o.x - 20, o.x + o.L + 20, o.yb) : "") + poly([[xd, o.yb], [xt, o.yb], [xt, o.yb - H]], o.cls || "obj");
+    const R = 26, e = [xd + yon * R * Math.cos(a), o.yb - R * Math.sin(a)];
+    g += path(`M ${r(xd + yon * R)} ${r(o.yb)} A ${R} ${R} 0 0 ${yon > 0 ? 0 : 1} ${r(e[0])} ${r(e[1])}`, "thin");
+    const et = o.aciEt != null ? o.aciEt : "α";
+    if (et) g += text(xd + yon * (R + 12) * Math.cos(a / 2), o.yb - (R + 12) * Math.sin(a / 2), et, { cls: "mut" });
+    if (o.blok) {
+      const b = o.blok, w = b.w || 34, h = b.h || 22, [px, py] = egikNokta(o, b.s != null ? b.s : 0.5);
+      const ux = yon * Math.cos(a), uy = -Math.sin(a), nx = yon > 0 ? -Math.sin(a) : Math.sin(a), ny = -Math.cos(a);
+      const P = (u, v) => [px + u * ux + v * nx, py + u * uy + v * ny];
+      g += poly([P(-w / 2, 0), P(w / 2, 0), P(w / 2, h), P(-w / 2, h)], b.cls || "obj");
+      if (b.et) { const [cx, cy] = P(0, h / 2); g += text(cx, cy, b.et, { cls: "b" }); }
+    }
+    return g;
+  }
+
+  // --- Atom ve modern fizik ----------------------------------------------------
+  // enerjiDuzeyleri(o): yatay enerji düzeyleri (ölçekli) + geçiş okları.
+  //   o: {x, y (üst), w, h, duzeyler: [[E, et], …] (E sayı, et sağdaki ad ör. "n = 2"), Emin, Emax (ölçek; varsayılan min/max E),
+  //       gecisler: [[i, j, et?], …] (i → j düzey indisi; aşağı = yayınma, yukarı = soğurma), birim = "eV", fmt (E biçimi; varsayılan this.n)}
+  function enerjiDuzeyleri(o) {
+    const fmt = o.fmt || (this && this.n) || String, D = o.duzeyler, Es = D.map((d) => d[0]);
+    const lo = o.Emin != null ? o.Emin : Math.min(...Es), hi = o.Emax != null ? o.Emax : Math.max(...Es);
+    const Y = (E) => o.y + o.h - ((E - lo) / (hi - lo || 1)) * o.h, birim = o.birim != null ? o.birim : "eV";
+    let g = "";
+    for (const [E, et] of D) {
+      const y = Y(E);
+      g += line(o.x, y, o.x + o.w, y) + text(o.x - 6, y, fmt(E) + (birim ? " " + birim : ""), { cls: "mut", a: "end" }) + (et ? text(o.x + o.w + 6, y, et, { a: "start" }) : "");
+    }
+    const G = o.gecisler || [];
+    G.forEach(([i, j, et], k) => {
+      const x = o.x + (o.w * (k + 1)) / (G.length + 1), y1 = Y(D[i][0]), y2 = Y(D[j][0]);
+      g += arrow(x, y1, x, y2, "acc", 8) + (et ? text(x + 5, (y1 + y2) / 2, et, { a: "start", halo: true, size: 11 }) : "");
+    });
+    return g;
+  }
+  // fotoelektrik(o): fotosel — vakum tüpü, solda katot (ışık alan levha), sağda anot; gelen ışık dalgalı oklarla, sökülen elektronlar.
+  //   o: {x, y (tüp sol üst), w = 150, h = 80, isik = 3 (gelen ışık oku sayısı; 0 yok), elektron = 2, et: {katot, anot, isik} (etiketler), devre (true: alttan pil + ampermetre)}
+  function fotoelektrik(o) {
+    const w = o.w || 150, h = o.h || 80, x = o.x, y = o.y, xk = x + 22, xa = x + w - 22, ym = y + h / 2, et = o.et || {};
+    let g = rect(x, y, w, h, "ghost", h / 2) + line(xk, y + 14, xk, y + h - 14, "ln thick") + line(xa, y + 18, xa, y + h - 18, "ln thick");
+    const n = o.isik != null ? o.isik : 3;
+    for (let i = 0; i < n; i++) {
+      const ty = n === 1 ? ym : ym - 18 + (36 * i) / (n - 1), sx = xk - 48, sy = ty - 30;
+      let d = `M ${r(sx)} ${r(sy)}`;
+      const L = Math.hypot(xk - 4 - sx, ty - sy), ux = (xk - 4 - sx) / L, uy = (ty - sy) / L;
+      for (let t = 6; t <= L - 10; t += 6) { const s = (t / 6) % 2 ? 3 : -3; d += ` L ${r(sx + ux * t - uy * s)} ${r(sy + uy * t + ux * s)}`; }
+      g += path(d, "acc") + arrow(sx + ux * (L - 10), sy + uy * (L - 10), xk - 3, ty, "acc", 7);
+    }
+    const ne = o.elektron != null ? o.elektron : 2;
+    for (let i = 0; i < ne; i++) {
+      const ey = ym - 10 + (20 * i) / Math.max(1, ne - 1), ex = xk + 22 + i * 18;
+      g += circle(ex, ey, 4, "obj") + text(ex, ey, "−", { size: 9 }) + arrow(ex + 6, ey, ex + 26, ey, "ln", 6);
+    }
+    if (o.devre) {
+      const yb = y + h + 30, m = (xk + xa) / 2;
+      g += polyline([[xk, y + h - 14], [xk, yb], [m - 40, yb]]) + battery(m - 40, yb, m - 4, yb) + line(m - 4, yb, m + 14, yb) + ampermetre(m + 26, yb) + polyline([[m + 38, yb], [xa, yb], [xa, y + h - 18]]);
+    }
+    if (et.katot) g += text(xk, y + h + 12, et.katot, { cls: "mut" });
+    if (et.anot) g += text(xa, y + h + 12, et.anot, { cls: "mut" });
+    if (et.isik && n) g += text(xk - 52, ym - 54, et.isik, { cls: "mut", a: "start" });
+    return g;
+  }
+  // atomModeli(cx, cy, o): Bohr modeli — çekirdek + eş merkezli yörüngeler + elektronlar. o: {n = 3 (yörünge), r0 = 22, dr = 18, cekirdek ("+" yazı), elektron: [[yörünge (1..n), aci °], …], et (üstte)}
+  function atomModeli(cx, cy, o = {}) {
+    const n = o.n || 3, r0 = o.r0 || 22, dr = o.dr || 18;
+    let g = "";
+    for (let k = 1; k <= n; k++) g += circle(cx, cy, r0 + (k - 1) * dr, "ghost");
+    g += circle(cx, cy, 8, "lamp") + (o.cekirdek ? text(cx, cy, o.cekirdek, { size: 10 }) : "");
+    for (const [k, aci] of o.elektron || []) {
+      const R = r0 + (k - 1) * dr, a = (aci * Math.PI) / 180;
+      g += circle(cx + R * Math.cos(a), cy - R * Math.sin(a), 4, "acc-head");
+    }
+    return g + (o.et ? text(cx, cy - r0 - (n - 1) * dr - 14, o.et, { cls: "b" }) : "");
+  }
+
   // --- Kurgu sahneleri (mekanik): kişi, koşucu, tekne, su, dron, top, bayrak, ekran, bulut, kule (eski questions/_sekil-mekanik.js) ---
   // Ayakta insan: ayak hizası (x, y), etiket başın üstünde
   const insan = (x, y, s) => circle(x, y - 38, 6) + line(x, y - 32, x, y - 14) + line(x, y - 14, x - 7, y) + line(x, y - 14, x + 7, y) +
@@ -913,6 +1136,8 @@
     olcekIzgara, askiIpi, makara, yayCiz, duvar, tavan, yatayYay, duseyYay, sarkac, salinimGrafik,
     gezegen, uydu, yorunge, yorungeOdak, uzaklik, yuzeyYukseklik, kuvvetCifti,
     uTube, mercekSekli, kureselAynaSekli, hidrolikSekli,
+    yuk, yukluKure, yukluCubuk, elektroskop, diyot, reosta, devreTel, miknatis, dikTel, akimTeli, bobin, pusula, alanDik,
+    vektorOk, vektorIzgara, egikDuzlem, egikNokta, enerjiDuzeyleri, fotoelektrik, atomModeli,
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
     simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, ampul, kondansator, olcuAleti, ampermetre, voltmetre, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, isiIkili, kapSivi, cisimSekli, dinamometre, kuvvetOku, tasmaKabi, balonSekli, gemiSekli, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
   };

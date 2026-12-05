@@ -117,9 +117,7 @@
         const sc = dx >= 0 ? base + Math.floor((4 - dx) / 2) : base + 4 - Math.floor((4 + dx) / 2);
         const sr = dy > 0 ? 5 - Math.floor((4 - dy) / 2) : dy < 0 ? 1 + Math.floor((4 + dy) / 2) : 3;
         const X1 = x0 + sc * c, Y1 = y0 + sr * c, X2 = X1 + dx * c, Y2 = Y1 - dy * c;
-        const L = Math.hypot(X2 - X1, Y2 - Y1), nx = -(Y2 - Y1) / L, ny = (X2 - X1) / L;
-        s.add(f.dot(X1, Y1, 2.5), f.arrow(X1, Y1, X2, Y2, "acc"),
-          f.text((X1 + X2) / 2 + 11 * nx, (Y1 + Y2) / 2 + 11 * ny, name, { cls: "b" }));
+        s.add(f.vektorOk(X1, Y1, X2, Y2, name));
       });
       s.add(f.text(x0, y0 + rows * c + 16, f.t({ tr: "1 kare kenarı = ", en: "1 square side = ", de: "1 Kästchenseite = " }) + f.n(v.s * mul) + " " + f.t(u), { cls: "mut", a: "start" }));
       return s;

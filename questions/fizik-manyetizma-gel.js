@@ -79,7 +79,7 @@
     figure: (v, f) => {
       const s = f.svg(340, 140);
       const span = v.q ? v.d + v.x : v.d, sc = 240 / span, xK = 40, xL = xK + v.d * sc, xP = v.q ? xL + v.x * sc : xK + v.x * sc, y = 54;
-      const wire = (cx, out) => f.circle(cx, y, 11) + (out ? f.dot(cx, y, 3) : f.line(cx - 6, y - 6, cx + 6, y + 6) + f.line(cx - 6, y + 6, cx + 6, y - 6));
+      const wire = (cx, out) => f.dikTel(cx, y, out);
       s.add(
         f.dashed(xK - 20, y, Math.max(xL, xP) + 20, y),
         wire(xK, true), wire(xL, !!v.sm),

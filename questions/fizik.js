@@ -1368,7 +1368,7 @@ QB.add({
       },
       figure: (v, f) => {
         const s = f.svg(320, 180);
-        s.add(f.resistor(40, 50, 160, 50, f.$("R") + " Ω"), f.line(160, 50, 200, 50), f.poly([[200, 38], [200, 62], [224, 50]], "obj"), f.line(224, 38, 224, 62), f.line(224, 50, 280, 50));
+        s.add(f.resistor(40, 50, 160, 50, f.$("R") + " Ω"), f.line(160, 50, 200, 50), f.diyot(200, 50), f.line(224, 50, 280, 50));
         s.add(f.arrow(214, 30, 228, 16, "thin", 6), f.arrow(222, 34, 236, 20, "thin", 6), f.text(212, 80, "LED · " + f.$("VL") + " V", { cls: "mut" }));
         s.add(f.line(40, 50, 40, 150), f.line(280, 50, 280, 150), f.battery(40, 150, 280, 150, f.$("V") + " V"));
         return s;

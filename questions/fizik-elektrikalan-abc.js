@@ -23,7 +23,7 @@
 
   // Noktasal yük çizimi: daire + işaret, altında değer etiketi
   const charge = (f, x, y, sign, lab) =>
-    f.circle(x, y, 12) + f.text(x, y, sign > 0 ? "+" : "−", { cls: "b" }) + (lab ? f.text(x, y + 24, lab) : "");
+    f.yuk(x, y, sign, { yaziCls: "b", et: lab });
 
   // ---------- 1) Şekilli: eşit büyüklükte iki yükün dik ortay üzerindeki bileşke alanı ----------
   // A(−a, 0) ve B(+a, 0) noktalarında |q| büyüklüğünde yükler; P(0, h). Aynı işaretli yüklerde yatay

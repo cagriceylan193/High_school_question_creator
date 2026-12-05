@@ -286,7 +286,7 @@
       const s = f.svg(330, 170);
       const x0 = 170, k = 2.2, w = v.b * k * 0.9, h = v.a * k * 1.4, y0 = 85 - h / 2;
       s.add(f.rect(x0, 10, 150, 150, "ghost"));
-      for (let x = x0 + 15; x < 320; x += 30) for (let y = 25; y < 160; y += 30) s.add(f.text(x, y, "×", { cls: "mut" }));
+      s.add(f.alanDik(x0 + 15, 320, 25, 160, 30));
       s.add(f.text(x0 + 75, 166, "B = " + f.n(v.B) + " T", { cls: "mut" }));
       const xf = x0 - w - 18;
       s.add(f.rect(xf, y0, w, h, "ln"), f.arrow(xf + w / 2 - 20, y0 - 10, xf + w / 2 + 20, y0 - 10, "acc", 8), f.text(xf + w / 2, y0 - 22, f.n(v.v) + " m/s", { cls: "mut" }));
@@ -448,7 +448,7 @@
       const s = f.svg(320, 170);
       const x0 = 150;
       s.add(f.rect(x0, 18, 160, 144, "ghost"));
-      for (let x = x0 + 16; x < 310; x += 32) for (let y = 26; y < 160; y += 32) s.add(f.text(x, y, "×", { cls: "mut" }));
+      s.add(f.alanDik(x0 + 16, 310, 26, 160, 32));
       const lab = (n, m, q, sgn, vv) => n + ": " + (m === 1 ? "" : m) + "m, " + (sgn > 0 ? "+" : "−") + (q === 1 ? "" : q) + "q, " + (vv === 1 ? "" : vv) + "υ";
       s.add(f.arrow(20, 55, x0 - 4, 55, "acc", 8), f.text(20, 40, lab("K", v.mK, v.qK, v.sK, v.vK), { a: "start" }));
       s.add(f.arrow(20, 120, x0 - 4, 120, "acc", 8), f.text(20, 105, lab("L", v.mL, v.qL, v.sL, v.vL), { a: "start" }));

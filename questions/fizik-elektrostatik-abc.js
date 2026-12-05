@@ -71,7 +71,7 @@
       s.add(f.line(14, 52, 346, 52, "thin"));
       [["K", v.qK], ["L", v.qL], ["M", v.qM]].forEach(([n, q], i) => {
         const target = (v.pos === 0 && i === 1) || (v.pos === 1 && i === 2);
-        s.add(f.circle(xs[i], 52, 13), f.text(xs[i], 52, q > 0 ? "+" : "−", { size: 14 }),
+        s.add(f.yuk(xs[i], 52, q, { r: 13, size: 14 }),
           f.text(xs[i], 22, n, { cls: target ? "acc b" : "b" }), f.text(xs[i], 80, sign(q), { size: 12 }));
       });
       s.add(f.dimH(xs[0], xs[1], 110, f.$("a") + " cm", true), f.dimH(xs[1], xs[2], 110, f.$("b") + " cm", true));
@@ -128,8 +128,7 @@
       // K ayağı
       s.add(f.line(kx, ly + rad, kx, 172), f.rect(kx - 22, 172, 44, 8, "obj"));
       // küreler
-      s.add(f.circle(lx, ly, rad), f.text(lx, ly, v.lsg ? "−" : "+", { size: 13 }),
-        f.circle(kx, ly, rad), f.text(kx, ly, v.sg ? "−" : "+", { size: 13 }));
+      s.add(f.yuk(lx, ly, v.lsg ? "−" : "+", { r: rad, size: 13 }), f.yuk(kx, ly, v.sg ? "−" : "+", { r: rad, size: 13 }));
       s.add(f.text(lx + 22, ly - 14, "L", { cls: "b" }), f.text(lx + (rep ? 20 : -20), ly + 26, sign(v.lsg, v.qL), { size: 12, a: rep ? "start" : "end" }),
         f.text(kx, ly - 40, "K", { cls: "b" }), f.text(kx, ly - 23, sign(v.sg, v.qK), { size: 12 }));
       s.add(f.dimH(Math.min(kx, lx), Math.max(kx, lx), 160, f.$("d") + " cm", false));

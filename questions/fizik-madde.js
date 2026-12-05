@@ -145,10 +145,7 @@
     figure: (v, f) => {
       const s = f.svg(360, 175);
       const bottom = 125, px = 2.2, H = 100;
-      for (let h = 10; h <= 40; h += 10) {
-        s.add(f.dashed(30, bottom - h * px, 350, bottom - h * px), f.text(26, bottom - h * px, f.n(h), { cls: "mut", a: "end" }));
-      }
-      s.add(f.text(26, bottom - H - 8, "cm", { cls: "mut", a: "end" }));
+      s.add(f.olcekIzgara(30, 350, bottom, px, { birimY: bottom - H - 8 }));
       [["K", v.hK, v.dK, v.wK, 50], ["L", v.hL, v.dL, v.wL, 160], ["M", v.hM, v.dM, v.wM, 270]].forEach(([n, h, d, w, x], i) => {
         s.add(
           f.vessel(x + (80 - w) / 2, bottom - H, w, H, h * px, ["liq", "liq2", "liq3"][d - 1]),
@@ -216,7 +213,7 @@
         },
         figure: (v, f) => {
           const s = f.svg(380, 175), bottom = 125, px = 2.2, H = 100;
-          const grid = (s, f, bottom, px, H) => { for (let h = 10; h <= 40; h += 10) s.add(f.dashed(30, bottom - h * px, 352, bottom - h * px), f.text(356, bottom - h * px, f.n(h), { cls: "mut", a: "start" })); s.add(f.text(356, bottom - H - 8, "cm", { cls: "mut", a: "start" })); };
+          const grid = (s, f, bottom, px, H) => s.add(f.olcekIzgara(30, 352, bottom, px, { birimY: bottom - H - 8, sag: true }));
           grid(s, f, bottom, px, H);
           [["K", v.hK, v.dK, v.wK, v.zK, 50], ["L", v.hL, v.dL, v.wL, v.zL, 160], ["M", v.hM, v.dM, v.wM, v.zM, 270]].forEach(([n, h, d, w, z, x]) => {
             const xv = x + (80 - w) / 2, yg = bottom - z * px;

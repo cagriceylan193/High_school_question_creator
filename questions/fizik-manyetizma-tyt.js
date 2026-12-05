@@ -43,12 +43,10 @@
     figure: (v, f) => {
       const s = f.svg(280, 200);
       const cx = 140, cy = 100, r = 62;
-      s.add(f.circle(cx, cy, r, "ghost"), f.circle(cx, cy, 11, "obj"));
-      if (v.cur === 1) s.add(f.dot(cx, cy, 3.5));
-      else s.add(f.line(cx - 7, cy - 7, cx + 7, cy + 7), f.line(cx - 7, cy + 7, cx + 7, cy - 7));
+      s.add(f.circle(cx, cy, r, "ghost"), f.dikTel(cx, cy, v.cur === 1, { nokta: 3.5, carpi: 7 }));
       s.add(f.text(cx + 18, cy - 14, "I", { cls: "b" }));
       [["K", cx, cy - r], ["L", cx + r, cy], ["M", cx, cy + r]].forEach(([n, x, y]) => {
-        s.add(f.circle(x, y, 9, "obj"), f.dot(x, y, 1.5));
+        s.add(f.pusula(x, y));
         s.add(f.text(x + (n === "L" ? 20 : 16), y + (n === "L" ? 0 : n === "K" ? -10 : 10), n, { cls: "b" }));
       });
       return s;
