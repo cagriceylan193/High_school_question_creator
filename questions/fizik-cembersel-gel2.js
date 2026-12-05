@@ -312,7 +312,11 @@
     ],
     // yanılgı 1: ekvatordaki nokta daha hızlı "döner" (açısal hız da büyük) ve ivme merkeze doğru / L'de daha büyüktür;
     // yanılgı 2: eksene uzaklıkta sin/cos karıştırılır
-    lures: [["1 - s1", "s2", "s3"], ["s1", "1 - s2", "1 - s3"]],
+    lures: [["1 - s1", "if(s1 == 1 and s2 == 0 and s3 == 0, 1, s2)", "s3"], ["if(s1 == 0 and s2 == 1 and s3 == 1, 1, s1)", "1 - s2", "1 - s3"]],
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["1 - s1", "s2", "s3"], ["s1", "1 - s2", "1 - s3"]],
+    },
     text: T(
       "Dünya kendi ekseni çevresinde sabit açısal hızla dönüyor. K noktası ekvator üzerinde, L noktası ise {phi}° {if:yar|güney|kuzey} enlemindedir. Dünya'yı yarıçapı 6400 km olan tam bir küre kabul ederek ve yalnız Dünya'nın 24 saatte bir tur atan kendi ekseni çevresindeki dönmesini düşünerek, (π = 3; sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8; sin 60° ≈ 0,87; cos 60° = 0,5)",
       "The Earth rotates about its axis with constant angular speed. Point K is on the equator and point L is at latitude {phi}° {if:yar|south|north}. Treat the Earth as a perfect sphere of radius 6400 km and consider only its rotation about its own axis, one turn every 24 hours. (π = 3; sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8; sin 60° ≈ 0.87; cos 60° = 0.5)",

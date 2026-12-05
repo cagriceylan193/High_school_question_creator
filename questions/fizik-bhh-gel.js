@@ -286,7 +286,11 @@
     ],
     // L1: periyodu boyla doğru orantılı sanan ve yaydaki T = 2π√(m/k) bağıntısını sarkaca uygulayan öğrenci
     // L2: asansörde hareket yönüne bakan ("yukarı çıkıyorsa g artar") öğrenci
-    lures: [["1 - s1", "1 - s2", "e == 3"], ["s1", "s2", "e != 3"]],
+    lures: [["if(s1 == 1 and s2 == 1 and e != 3, 1, 1 - s1)", "1 - s2", "e == 3"], ["if(s1 == 0 and s2 == 0 and e == 3, 1, s1)", "s2", "e != 3"]],
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["1 - s1", "1 - s2", "e == 3"], ["s1", "s2", "e != 3"]],
+    },
     text: T(
       "Boyu {L} m olan bir basit sarkaç, yerde küçük açılarla salınırken periyodu {T0} s olarak ölçülüyor. Sürtünmeler önemsiz olduğuna göre (g = 10 m/s²),",
       "A simple pendulum of length {L} m swings with small angles on the ground; its period is measured as {T0} s. Ignoring friction (g = 10 m/s²),",
