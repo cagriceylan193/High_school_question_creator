@@ -2095,14 +2095,22 @@ const SOLVERS = {
   },
   "fiz12-bhh-yay-sarkac-periyot-siralama": {
     order: (s) => {
-      const spring = (m, k) => 2 * Math.PI * Math.sqrt(m / k), pend = (l) => 2 * Math.PI * Math.sqrt(l / G);
+      const spring = (m, k) => 2 * Math.PI * Math.sqrt(m / k), pend = (l, g = G) => 2 * Math.PI * Math.sqrt(l / g);
+      if (s.kurgu === 2) {   // seri: 1/k_eş = Σ1/k; paralel: k_eş = Σk
+        const keq = (ks, par) => (par ? ks.reduce((a, b) => a + b, 0) : 1 / ks.reduce((a, b) => a + 1 / b, 0));
+        return { K: spring(s.mK, s.k), L: spring(s.mL, keq([s.k, s.k], 0)), M: spring(s.mM, keq([s.k, s.k], 1)) };
+      }
+      if (s.kurgu === 3) return { K: pend(s.lK, G), L: pend(s.lL, 1.6), M: pend(s.lM, 3.7) };
+      if (s.kurgu === 4) return { K: pend(s.lK, G), L: pend(s.lL, G + s.a1), M: pend(s.lM, G - s.a2) };   // yukarı ivme: g + a, aşağı: g − a
+      if (s.kurgu === 5) return { K: spring(s.mK, s.kK), L: spring(s.mL, s.kL), M: pend(s.lM, 3.7) };
       return { K: spring(s.mK, s.kK), L: pend(s.lL), M: s.tM ? pend(s.lM) : spring(s.mM, s.kM) };
     },
   },
   "yazili-bhh-dusey-yay-ay": { parts: {
-    0: (s) => (s.m * G) / (s.x0 / 100),
-    1: (s) => 2 * 3 * Math.sqrt(s.m / ((s.m * G) / (s.x0 / 100))),
-    2: (s) => (s.A / 100) * Math.sqrt(((s.m * G) / (s.x0 / 100)) / s.m),
+    // kurgu 1: düşey yay (denge uzaması x0); 2: yatay yay (k = m·ω²); 3: U borusu (ω² = 2g/L); 4: düşey tabla; 5: sarkaç
+    0: (s) => s.kurgu === 2 ? 2 * 3 * Math.sqrt(s.m / (s.m * s.w * s.w)) : s.kurgu === 3 ? (2 * 3) / Math.sqrt((2 * G) / s.Lc) : s.kurgu === 4 ? (2 * 3) / s.Tt : s.kurgu === 5 ? 2 * 3 * Math.sqrt(s.L / G) : (s.m * G) / (s.x0 / 100),
+    1: (s) => s.kurgu === 2 ? Math.sqrt((s.m * s.w * s.w) / s.m) * (s.A / 100) : s.kurgu === 3 ? Math.sqrt((2 * G) / s.Lc) * (s.A / 100) : s.kurgu === 4 ? ((2 * 3) / s.Tt) ** 2 * (s.A / 100) : s.kurgu === 5 ? Math.sqrt(G / s.L) * (s.A / 100) : 2 * 3 * Math.sqrt(s.m / ((s.m * G) / (s.x0 / 100))),
+    2: (s) => s.kurgu === 2 ? 0.5 * s.m * (Math.sqrt((s.m * s.w * s.w) / s.m) * (s.A / 100)) ** 2 : s.kurgu === 3 ? ((2 * G) / s.Lc) * (s.A / 100) : s.kurgu === 4 ? G / ((2 * 3) / s.Tt) ** 2 * 100 : s.kurgu === 5 ? (G / s.L) * (s.A / 100) : (s.A / 100) * Math.sqrt(((s.m * G) / (s.x0 / 100)) / s.m),
   } },
   // --- atom fiziği, çeşitlendirme (fizik-atom-gel.js): düzey enerjileri tablosu, üstel bozunma, çift sayımı ---
   "fiz12-atom-hidrojen-foton-fotoelektrik": (s) => {
