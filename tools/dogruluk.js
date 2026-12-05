@@ -2623,10 +2623,11 @@ const SOLVERS = {
     },
   },
   "yazili-momentum-carpisma-testi-hava-yastigi": { parts: {
-    0: (s) => Math.abs(0 - s.m * s.v),
-    1: (s) => Math.abs(0 - s.m * s.v) / s.t2,
-    2: (s) => Math.abs(0 - s.m * s.v) / s.t1,
-    3: (s) => (s.m * s.v / s.t1) / (s.m * s.v / s.t2),
+    // k1: Δp, F2, F1, n; k2: Δp (F·Δt), v, yol, a; k3: a2, a1, a/g, a1/a2; k4: K, d2, d1, F = K/d; k5: Δp, t_min, t_min/t1, F2
+    0: (s) => { const k = s.kurgu || 1; if (k === 2) return s.F2 * s.t2; if (k === 3) return s.v / s.t2; if (k === 4) return 0.5 * s.m * s.v * s.v; return Math.abs(0 - s.m * s.v); },
+    1: (s) => { const k = s.kurgu || 1; if (k === 2) return (s.F2 * s.t2) / s.m; if (k === 3) return s.v / s.t1; if (k === 4) return (s.v / 2) * s.t2; if (k === 5) return (s.m * s.v) / s.Fm; return Math.abs(0 - s.m * s.v) / s.t2; },
+    2: (s) => { const k = s.kurgu || 1; if (k === 2) return (s.v / 2) * s.t2; if (k === 3) return s.v / s.t2 / 10; if (k === 4) return (s.v / 2) * s.t1; if (k === 5) return (s.m * s.v) / s.Fm / s.t1; return Math.abs(0 - s.m * s.v) / s.t1; },
+    3: (s) => { const k = s.kurgu || 1; if (k === 2) return s.v / s.t2; if (k === 3) return s.v / s.t1 / (s.v / s.t2); if (k === 4) return (0.5 * s.m * s.v * s.v) / ((s.v / 2) * s.t2); if (k === 5) return (s.m * s.v) / s.t2; return (s.m * s.v / s.t1) / (s.m * s.v / s.t2); },
   } },
   // --- fizik bilimi ve ölçme, 3. tur (fizik-bilim-gel3.js): aralık uçları, toPrecision, boyut vektörleri ---
   "fiz9-bilim-damlayan-musluk-litre": (s) => {
