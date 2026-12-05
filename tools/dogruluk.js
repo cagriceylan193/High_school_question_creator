@@ -407,7 +407,13 @@ const SOLVERS = {
     if (k === 5) return size(s.h, s.f, s.u1) - size(s.h, s.f, s.u2);
     return size(s.h, s.f, s.u);
   },
-  "fiz11-transformator": (s) => (s.Vp * s.Ns) / s.Np,
+  "fiz11-transformator": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 3) return (s.Np * s.Vs) / s.Vp;                       // Ns
+    if (k === 4) return (s.Ns * s.Vp) / s.Vs;                       // Np
+    if (k === 5) return (s.Vp / s.Np) * (s.N2 - s.N1);              // iki ara uç arası: sarım başına gerilim × sarım farkı
+    return (s.Vp * s.Ns) / s.Np;
+  },
   "fiz11-induksiyon": (s) => {
     const k = s.kurgu || 1, emk = s.B * s.L * s.v;
     if (k === 3) return emk;                                                  // yalnız emk (V)
@@ -1051,7 +1057,13 @@ const SOLVERS = {
     if (k === 5) return Math.abs((0 - s.N * s.A * s.B) / s.dt);                              // dönme: Φ = NBA → 0
     return emk;
   },
-  "fiz11-transformator-akim": (s) => { const Us = (s.Vp * s.Ns) / s.Np, P = (Us * Us) / s.R; return P / s.Vp; },
+  "fiz11-transformator-akim": (s) => {
+    const k = s.kurgu || 1, Us = (s.Vp * s.Ns) / s.Np, P = (Us * Us) / s.R;
+    if (k === 3) return Us / s.R;                                   // sekonder akım
+    if (k === 4) return P;                                          // ısıtıcı gücü
+    if (k === 5) return (Us * Us) / (s.Vp * s.Ip);                  // güç korunumundan R
+    return P / s.Vp;
+  },
   "fiz9-kaldirma-disarida-kalan": (s) => {
     const k = s.kurgu || 1;
     const sub = (dc, d) => { let lo = 0, hi = 1; for (let i = 0; i < 100; i++) { const f = (lo + hi) / 2; if (f * d < dc) lo = f; else hi = f; } return lo; };   // denge: batan oran · d = dc

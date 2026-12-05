@@ -100,6 +100,8 @@
 
   // ===================== YENİ HESAP KALIPLARI =====================
 
+const dstTr = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${10 ** k} * (${a})) != round(${10 ** k} * (${b}))`));
+
   add({
     id: "fiz11-transformator", topic: "manyetizma", grade: 11, level: 1,
     vars: { Np: { values: [100, 200, 400, 500, 1000] }, Ns: { values: [50, 100, 200, 1000, 2000] }, Vp: { values: [12, 24, 110, 220] }, Vs: "Vp * Ns / Np" },
@@ -110,6 +112,50 @@
       "İdeal bir transformatörün birincil bobininde {Np}, ikincil bobininde {Ns} sarım vardır. Birincil bobine {Vp} V'luk alternatif gerilim uygulanırsa ikincil bobinin uçları arasındaki gerilim kaç V olur?",
       "An ideal transformer has {Np} turns on the primary and {Ns} turns on the secondary. If {Vp} V AC is applied to the primary, what is the secondary voltage in volts?",
       "Ein idealer Transformator hat {Np} Windungen auf der Primär- und {Ns} auf der Sekundärseite. Welche Sekundärspannung in Volt ergibt sich bei {Vp} V Wechselspannung primär?"),
+    scenarios: [
+      {}, // 1: ana kalıp
+      { text: T(
+        "Bir laboratuvardaki ideal deney transformatörünün birincil bobininde {Np}, ikincil bobininde {Ns} sarım vardır. Birincil bobine {Vp} V'luk alternatif gerilim uygulandığında ikincil bobinin uçlarına bağlanan voltmetre kaç V gösterir?",
+        "The primary coil of an ideal laboratory transformer has {Np} turns and the secondary has {Ns} turns. When {Vp} V AC is applied to the primary, what does a voltmeter connected across the secondary read, in volts?",
+        "Die Primärspule eines idealen Labortransformators hat {Np} Windungen, die Sekundärspule {Ns} Windungen. Welche Spannung in Volt zeigt ein an die Sekundärspule angeschlossenes Voltmeter, wenn primär {Vp} V Wechselspannung anliegt?") },
+      { where: ["Np != Ns", "abs(Vs * 10 - round(Vs * 10)) < 0.000001", ...dstTr(["Ns", "Np * Vp / Vs", "Vs * Vp / Np", "Np + Vs - Vp", "2 * Ns"], 0)],
+        answer: "Ns", decimals: 0, unit: "",
+        distractors: ["Np * Vp / Vs", "Vs * Vp / Np", "Np + Vs - Vp", "2 * Ns"],
+        text: T(
+          "Primer bobininde {Np} sarım bulunan ideal bir transformatörün primer bobinine {Vp} V'luk alternatif gerilim uygulandığında sekonder bobininin uçları arasında {Vs} V ölçülüyor. Buna göre sekonder bobininin sarım sayısı kaçtır?",
+          "An ideal transformer has {Np} turns on its primary coil. When {Vp} V AC is applied to the primary, {Vs} V is measured across the secondary coil. How many turns does the secondary coil have?",
+          "Ein idealer Transformator hat auf der Primärspule {Np} Windungen. Liegen primär {Vp} V Wechselspannung an, misst man an der Sekundärspule {Vs} V. Wie viele Windungen hat die Sekundärspule?"),
+        steps: {
+          tr: ["İdeal transformatörde V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> olduğundan N<sub>s</sub> = N<sub>p</sub>·V<sub>s</sub> / V<sub>p</sub>.", "N<sub>p</sub> = {Np}, V<sub>p</sub> = {Vp} V, V<sub>s</sub> = {Vs} V.", "N<sub>s</sub> = {Np} · {Vs} / {Vp} = {Ns}. (Sık hata: oranı ters yazmak.)"],
+          en: ["In an ideal transformer V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub>, so N<sub>s</sub> = N<sub>p</sub>·V<sub>s</sub> / V<sub>p</sub>.", "N<sub>p</sub> = {Np}, V<sub>p</sub> = {Vp} V, V<sub>s</sub> = {Vs} V.", "N<sub>s</sub> = {Np} · {Vs} / {Vp} = {Ns}. (Common mistake: inverting the ratio.)"],
+          de: ["Im idealen Transformator gilt U<sub>s</sub> / U<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub>, also N<sub>s</sub> = N<sub>p</sub>·U<sub>s</sub> / U<sub>p</sub>.", "N<sub>p</sub> = {Np}, U<sub>p</sub> = {Vp} V, U<sub>s</sub> = {Vs} V.", "N<sub>s</sub> = {Np} · {Vs} / {Vp} = {Ns}. (Häufiger Fehler: das Verhältnis umkehren.)"],
+        } },
+      { where: ["Np != Ns", "abs(Vs * 10 - round(Vs * 10)) < 0.000001", ...dstTr(["Np", "Ns * Vs / Vp", "Vp * Vs / Ns", "Ns + Vp - Vs", "2 * Np"], 0)],
+        answer: "Np", decimals: 0, unit: "",
+        distractors: ["Ns * Vs / Vp", "Vp * Vs / Ns", "Ns + Vp - Vs", "2 * Np"],
+        text: T(
+          "Bir zil adaptöründeki ideal transformatörün sekonder bobininde {Ns} sarım vardır. Primer bobine {Vp} V'luk şebeke gerilimi uygulandığında sekonder uçları arasında {Vs} V ölçüldüğüne göre primer bobinin sarım sayısı kaçtır?",
+          "The ideal transformer in a doorbell adaptor has {Ns} turns on its secondary coil. When the {Vp} V mains voltage is applied to the primary, {Vs} V is measured across the secondary. How many turns does the primary coil have?",
+          "Der ideale Transformator in einem Klingelnetzteil hat auf der Sekundärspule {Ns} Windungen. Liegt primär die Netzspannung {Vp} V an, misst man sekundär {Vs} V. Wie viele Windungen hat die Primärspule?"),
+        steps: {
+          tr: ["V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> bağıntısından N<sub>p</sub> = N<sub>s</sub>·V<sub>p</sub> / V<sub>s</sub> bulunur.", "N<sub>s</sub> = {Ns}, V<sub>p</sub> = {Vp} V, V<sub>s</sub> = {Vs} V.", "N<sub>p</sub> = {Ns} · {Vp} / {Vs} = {Np}. (Sık hata: gerilim oranını ters almak.)"],
+          en: ["From V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> we get N<sub>p</sub> = N<sub>s</sub>·V<sub>p</sub> / V<sub>s</sub>.", "N<sub>s</sub> = {Ns}, V<sub>p</sub> = {Vp} V, V<sub>s</sub> = {Vs} V.", "N<sub>p</sub> = {Ns} · {Vp} / {Vs} = {Np}. (Common mistake: inverting the voltage ratio.)"],
+          de: ["Aus U<sub>s</sub> / U<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> folgt N<sub>p</sub> = N<sub>s</sub>·U<sub>p</sub> / U<sub>s</sub>.", "N<sub>s</sub> = {Ns}, U<sub>p</sub> = {Vp} V, U<sub>s</sub> = {Vs} V.", "N<sub>p</sub> = {Ns} · {Vp} / {Vs} = {Np}. (Häufiger Fehler: das Spannungsverhältnis umkehren.)"],
+        } },
+      { vars: { Np: { values: [500, 1000, 2000] }, N1: { values: [50, 100, 200] }, N2: { values: [400, 500, 1000] }, Vp: { values: [12, 24, 110, 220] }, Vt: "Vp * (N2 - N1) / Np" },
+        where: ["abs(Vt * 10 - round(Vt * 10)) < 0.000001", ...dstTr(["Vt", "Vp * N2 / Np", "Vp * N1 / Np", "Vp * (N2 + N1) / Np", "Vp * Np / (N2 - N1)"], 1)],
+        answer: "Vt", decimals: 1, unit: "V",
+        distractors: ["Vp * N2 / Np", "Vp * N1 / Np", "Vp * (N2 + N1) / Np", "Vp * Np / (N2 - N1)"],
+        text: T(
+          "Primer bobininde {Np} sarım bulunan ideal bir transformatörün sekonder bobininden iki ara uç çıkarılmıştır: birinci uç sekonderin başlangıcından {N1}, ikinci uç ise {N2} sarım sonra alınmıştır. Primere {Vp} V'luk alternatif gerilim uygulandığında bu iki ara uç arasındaki gerilim kaç V olur?",
+          "Two taps are brought out of the secondary coil of an ideal transformer whose primary has {Np} turns: the first tap after {N1} turns from the start of the secondary and the second after {N2} turns. When {Vp} V AC is applied to the primary, what is the voltage between these two taps, in V?",
+          "Aus der Sekundärspule eines idealen Transformators, dessen Primärspule {Np} Windungen hat, sind zwei Anzapfungen herausgeführt: die erste nach {N1} Windungen vom Beginn der Sekundärspule, die zweite nach {N2} Windungen. Liegen primär {Vp} V Wechselspannung an, wie groß ist die Spannung zwischen diesen beiden Anzapfungen in V?"),
+        steps: {
+          tr: ["Her sarım başına düşen gerilim primerdeki ile aynıdır: V<sub>p</sub> / N<sub>p</sub> = {Vp} / {Np} V.", "İki uç arasında N<sub>2</sub> − N<sub>1</sub> = {N2} − {N1} = {=N2-N1} sarım vardır.", "V = {Vp} · {=N2-N1} / {Np} = {Vt:1} V. (Sık hata: uçlardan yalnız birinin sarım sayısını almak.)"],
+          en: ["The voltage per turn is the same as in the primary: V<sub>p</sub> / N<sub>p</sub> = {Vp} / {Np} V.", "Between the two taps there are N<sub>2</sub> − N<sub>1</sub> = {N2} − {N1} = {=N2-N1} turns.", "V = {Vp} · {=N2-N1} / {Np} = {Vt:1} V. (Common mistake: using the turns of only one tap.)"],
+          de: ["Die Spannung pro Windung ist wie in der Primärspule: U<sub>p</sub> / N<sub>p</sub> = {Vp} / {Np} V.", "Zwischen den beiden Anzapfungen liegen N<sub>2</sub> − N<sub>1</sub> = {N2} − {N1} = {=N2-N1} Windungen.", "U = {Vp} · {=N2-N1} / {Np} = {Vt:1} V. (Häufiger Fehler: nur die Windungszahl einer Anzapfung verwenden.)"],
+        } },
+    ],
   });
 
   add({

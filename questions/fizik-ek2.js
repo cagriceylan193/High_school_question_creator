@@ -1995,6 +1995,9 @@ const dstFar = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${
     ],
   });
 
+const dstTa = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${10 ** k} * (${a})) != round(${10 ** k} * (${b}))`));
+  const TAV = { s: { min: 1, max: 4 }, Vs: "pick(s, 12, 24, 60, 120)", Vp: 240, Np: { values: [400, 800, 1200] }, Ns: "Np * Vs / Vp", R: { values: [5, 10, 20, 40] }, Ip: "Vs * Vs / (R * Vp)" };
+
   add({
     id: "fiz11-transformator-akim", topic: "manyetizma", grade: 11, level: 3,
     vars: {
@@ -2009,6 +2012,49 @@ const dstFar = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${
       "An ideal transformer has {Np} turns on the primary and {Ns} turns on the secondary coil. The primary is connected to a {Vp} V (rms) mains supply and the secondary to a heater of resistance {R} Ω. What is the rms current in the primary coil in A?",
       "Ein idealer Transformator hat {Np} Windungen auf der Primär- und {Ns} Windungen auf der Sekundärspule. Die Primärspule liegt an {Vp} V (Effektivwert), an die Sekundärspule ist ein Heizgerät mit {R} Ω angeschlossen. Wie groß ist der effektive Strom in der Primärspule in A?",
     ),
+    scenarios: [
+      {}, // 1: ana kalıp
+      { text: T(
+        "Bir sahne aydınlatmasında, {Np} sarımlı primer ve {Ns} sarımlı sekonder bobine sahip ideal bir transformatör kullanılıyor. {Vp} V etkin gerilimli prizden beslenen bu transformatörün çıkışına toplam direnci {R} Ω olan bir lamba grubu takılmıştır. Prizden çekilen etkin akım kaç A'dir?",
+        "Stage lighting uses an ideal transformer with a {Np}-turn primary and an {Ns}-turn secondary. It is fed from a {Vp} V (rms) socket and its output drives a bank of lamps of total resistance {R} Ω. What rms current does the transformer draw from the socket, in A?",
+        "Eine Bühnenbeleuchtung nutzt einen idealen Transformator mit {Np} Primär- und {Ns} Sekundärwindungen. Er wird aus einer Steckdose mit {Vp} V (Effektivwert) gespeist und versorgt eine Lampengruppe mit dem Gesamtwiderstand {R} Ω. Welchen effektiven Strom nimmt der Transformator aus der Steckdose auf, in A?") },
+      { vars: TAV, where: ["Ip >= 0.05", ...dstTa(["Vs / R", "Ip", "Vs / (2 * R)", "Vp / R", "Vs * Vp / R"], 3)],
+        answer: "Vs / R", decimals: 3, unit: "A",
+        distractors: ["Ip", "Vs / (2 * R)", "Vp / R", "Vs * Vp / R"],
+        text: T(
+          "İdeal bir transformatörün primer bobininde {Np}, sekonder bobininde {Ns} sarım vardır. Primer bobin {Vp} V etkin gerilimli şebekeye bağlandığında, sekonder uçlarına bağlı {R} Ω'luk bir direnç üzerinden geçen etkin akım kaç A olur?",
+          "An ideal transformer has {Np} turns on the primary and {Ns} turns on the secondary coil. When the primary is connected to a {Vp} V (rms) supply, what rms current flows through a {R} Ω resistor connected across the secondary, in A?",
+          "Ein idealer Transformator hat {Np} Windungen auf der Primär- und {Ns} Windungen auf der Sekundärspule. Liegt die Primärspule an {Vp} V (Effektivwert), welcher effektive Strom in A fließt durch einen an die Sekundärspule angeschlossenen Widerstand von {R} Ω?"),
+        steps: {
+          tr: ["Sekonder gerilim: V<sub>s</sub> = V<sub>p</sub>·N<sub>s</sub> / N<sub>p</sub> = {Vp} · {Ns} / {Np} = {Vs} V.", "Sekonder devre yalnız {R} Ω'luk dirençten oluştuğundan Ohm yasası uygulanır.", "I<sub>s</sub> = V<sub>s</sub> / R = {Vs} / {R} = {=Vs/R:3} A. (Sık hata: primer akımı ile karıştırmak.)"],
+          en: ["Secondary voltage: V<sub>s</sub> = V<sub>p</sub>·N<sub>s</sub> / N<sub>p</sub> = {Vp} · {Ns} / {Np} = {Vs} V.", "The secondary circuit is just the {R} Ω resistor, so Ohm's law applies.", "I<sub>s</sub> = V<sub>s</sub> / R = {Vs} / {R} = {=Vs/R:3} A. (Common mistake: confusing it with the primary current.)"],
+          de: ["Sekundärspannung: U<sub>s</sub> = U<sub>p</sub>·N<sub>s</sub> / N<sub>p</sub> = {Vp} · {Ns} / {Np} = {Vs} V.", "Der Sekundärkreis besteht nur aus dem Widerstand {R} Ω; es gilt das Ohmsche Gesetz.", "I<sub>s</sub> = U<sub>s</sub> / R = {Vs} / {R} = {=Vs/R:3} A. (Häufiger Fehler: mit dem Primärstrom verwechseln.)"],
+        } },
+      { vars: TAV, where: ["Ip >= 0.05", ...dstTa(["Vs * Vs / R", "Vs * Vs / (R * 2)", "Vs / R", "Vp * Vp / R", "Vs * Vs * Ns / (R * Np)"], 1)],
+        answer: "Vs * Vs / R", decimals: 1, unit: "W",
+        distractors: ["Vs * Vs / (R * 2)", "Vs / R", "Vp * Vp / R", "Vs * Vs * Ns / (R * Np)"],
+        text: T(
+          "İdeal bir transformatörün primer bobininde {Np}, sekonder bobininde {Ns} sarım vardır. Primer bobin {Vp} V etkin gerilimli şebekeye, sekonder uçları ise {R} Ω dirençli bir ısıtıcıya bağlanıyor. Isıtıcının harcadığı ortalama güç kaç W'tır?",
+          "An ideal transformer has {Np} turns on the primary and {Ns} turns on the secondary coil. The primary is connected to a {Vp} V (rms) supply and the secondary to a heater of resistance {R} Ω. What is the average power dissipated in the heater, in W?",
+          "Ein idealer Transformator hat {Np} Windungen auf der Primär- und {Ns} Windungen auf der Sekundärspule. Die Primärspule liegt an {Vp} V (Effektivwert), an der Sekundärspule hängt ein Heizgerät mit {R} Ω. Welche mittlere Leistung in W wird im Heizgerät umgesetzt?"),
+        steps: {
+          tr: ["Sekonder gerilim: V<sub>s</sub> = {Vp} · {Ns} / {Np} = {Vs} V (etkin).", "Isıtıcıda harcanan ortalama güç P = V<sub>s</sub>² / R.", "P = {Vs}² / {R} = {=Vs*Vs/R:1} W. (İdeal transformatörde bu güç şebekeden çekilen güce eşittir.)"],
+          en: ["Secondary voltage: V<sub>s</sub> = {Vp} · {Ns} / {Np} = {Vs} V (rms).", "The average power dissipated in the heater is P = V<sub>s</sub>² / R.", "P = {Vs}² / {R} = {=Vs*Vs/R:1} W. (In an ideal transformer this equals the power drawn from the mains.)"],
+          de: ["Sekundärspannung: U<sub>s</sub> = {Vp} · {Ns} / {Np} = {Vs} V (Effektivwert).", "Die im Heizgerät umgesetzte mittlere Leistung ist P = U<sub>s</sub>² / R.", "P = {Vs}² / {R} = {=Vs*Vs/R:1} W. (Im idealen Transformator ist das die aus dem Netz entnommene Leistung.)"],
+        } },
+      { vars: Object.assign({}, TAV, { Rq: "R" }), where: ["Ip >= 0.05", "abs(Ip * 1000 - round(Ip * 1000)) < 0.000001", ...dstTa(["R", "Vs / Ip", "Vs * Vs / Ip", "Vp / Ip", "Vs * Vs / (Ip * Vp) / 2"], 0)],
+        answer: "R", decimals: 0, unit: "Ω",
+        distractors: ["Vs / Ip", "Vs * Vs / Ip", "Vp / Ip", "Vs * Vs / (Ip * Vp) / 2"],
+        text: T(
+          "İdeal bir transformatörün primer bobininde {Np}, sekonder bobininde {Ns} sarım vardır. Primer bobin {Vp} V etkin gerilimli şebekeye bağlandığında şebekeden {Ip} A etkin akım çekiliyor. Sekonder bobinin uçlarına bağlı yük omik bir dirençtir. Bu direncin değeri kaç Ω'dur?",
+          "An ideal transformer has {Np} turns on the primary and {Ns} turns on the secondary coil. When the primary is connected to a {Vp} V (rms) supply, an rms current of {Ip} A is drawn from it. The load across the secondary is an ohmic resistor. What is the value of this resistance, in Ω?",
+          "Ein idealer Transformator hat {Np} Windungen auf der Primär- und {Ns} Windungen auf der Sekundärspule. An {Vp} V (Effektivwert) wird dem Netz ein effektiver Strom von {Ip} A entnommen. Die Last an der Sekundärspule ist ein ohmscher Widerstand. Wie groß ist dieser Widerstand in Ω?"),
+        steps: {
+          tr: ["Sekonder gerilim: V<sub>s</sub> = {Vp} · {Ns} / {Np} = {Vs} V.", "İdeal transformatörde güç korunur: V<sub>p</sub>·I<sub>p</sub> = V<sub>s</sub>² / R → R = V<sub>s</sub>² / (V<sub>p</sub>·I<sub>p</sub>).", "R = {Vs}² / ({Vp} · {Ip}) = {R} Ω. (Sık hata: Ohm yasasında primer akımını sekonder gerilimle birlikte kullanmak.)"],
+          en: ["Secondary voltage: V<sub>s</sub> = {Vp} · {Ns} / {Np} = {Vs} V.", "Power is conserved in an ideal transformer: V<sub>p</sub>·I<sub>p</sub> = V<sub>s</sub>² / R → R = V<sub>s</sub>² / (V<sub>p</sub>·I<sub>p</sub>).", "R = {Vs}² / ({Vp} · {Ip}) = {R} Ω. (Common mistake: using the primary current together with the secondary voltage in Ohm's law.)"],
+          de: ["Sekundärspannung: U<sub>s</sub> = {Vp} · {Ns} / {Np} = {Vs} V.", "Im idealen Transformator bleibt die Leistung erhalten: U<sub>p</sub>·I<sub>p</sub> = U<sub>s</sub>² / R → R = U<sub>s</sub>² / (U<sub>p</sub>·I<sub>p</sub>).", "R = {Vs}² / ({Vp} · {Ip}) = {R} Ω. (Häufiger Fehler: den Primärstrom mit der Sekundärspannung im Ohmschen Gesetz verwenden.)"],
+        } },
+    ],
   });
 
   // ---------- kaldırma kuvveti ----------
