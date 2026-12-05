@@ -25,17 +25,6 @@
   const TRAIN = { tr: "Tren", en: "Train", de: "Zug" };
   const BUS = { tr: "Otobüs", en: "Bus", de: "Bus" };
   const T3 = (tr, en, de) => ({ tr, en, de });
-  // Koşucu (çöp adam): ayak hizası (x, y)
-  function runner(f, x, y, s) {
-    return f.circle(x + 3, y - 34, 5) + f.line(x + 2, y - 29, x - 1, y - 14) +
-      f.line(x - 1, y - 14, x - 9, y) + f.line(x - 1, y - 14, x + 7, y - 5) + f.line(x + 7, y - 5, x + 5, y) +
-      f.line(x + 1, y - 25, x + 9, y - 19) + f.line(x + 1, y - 25, x - 7, y - 21) + (s ? f.text(x - 14, y - 34, s) : "");
-  }
-  // Dron: gövde merkezi (x, y)
-  function drone(f, x, y, s) {
-    return f.rect(x - 10, y - 3, 20, 7, "obj", 2) + f.line(x - 10, y - 2, x - 10, y - 8) + f.line(x + 10, y - 2, x + 10, y - 8) +
-      f.line(x - 17, y - 8, x - 3, y - 8) + f.line(x + 3, y - 8, x + 17, y - 8) + (s ? f.text(x, y - 20, s) : "");
-  }
 
   // --- Hareket -----------------------------------------------------------------
 
@@ -779,8 +768,8 @@
           const s = f.svg(360, 162);
           s.add(f.line(20, 50, 350, 50, "thin"), f.line(20, 102, 350, 102, "thin"), f.line(20, 154, 350, 154, "thin"));
           s.add(f.line(50, 46, 50, 158, "ln thick"), f.text(50, 36, f.t(START)));
-          s.add(runner(f, 200, 96, "L"), f.arrow(214, 74, 254, 74, "acc"), f.text(286, 74, f.$("vL") + " m/s", { cls: "mut" }));
-          s.add(runner(f, 76, 148, "K"), f.arrow(92, 126, 132, 126, "acc"), f.text(164, 126, f.$("vK") + " m/s", { cls: "mut" }));
+          s.add(f.kosucu(200, 96, "L"), f.arrow(214, 74, 254, 74, "acc"), f.text(286, 74, f.$("vL") + " m/s", { cls: "mut" }));
+          s.add(f.kosucu(76, 148, "K"), f.arrow(92, 126, 132, 126, "acc"), f.text(164, 126, f.$("vK") + " m/s", { cls: "mut" }));
           s.add(f.text(350, 20, f.t({ tr: "K'nin çıktığı an", en: "the moment K starts", de: "Moment, in dem K startet" }), { a: "end", cls: "mut" }));
           return s;
         },
@@ -875,7 +864,7 @@
           const s = f.svg(360, 172);
           s.add(f.ground(10, 350, 150));
           s.add(f.rect(194, 86, 12, 64), f.rect(184, 76, 32, 10), f.text(228, 120, f.t({ tr: "kule", en: "tower", de: "Turm" }), { a: "start", cls: "mut" }));
-          s.add(drone(f, 200, 44, "L"), drone(f, 70, 44, "K"));
+          s.add(f.dron(200, 44, "L"), f.dron(70, 44, "K"));
           s.add(f.arrow(220, 44, 256, 44, "acc"), f.text(282, 44, f.$("vL") + " m/s", { cls: "mut" }));
           s.add(f.arrow(90, 44, 126, 44, "acc"), f.text(150, 30, f.$("vK") + " m/s", { cls: "mut" }));
           s.add(f.dimH(70, 200, 64, f.$("d") + " m", true));

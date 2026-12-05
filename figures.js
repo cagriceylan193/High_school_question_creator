@@ -868,7 +868,36 @@
     return out;
   }
 
+  // --- Kurgu sahneleri (mekanik): kişi, koşucu, tekne, su, dron, top, bayrak, ekran, bulut, kule (eski questions/_sekil-mekanik.js) ---
+  // Ayakta insan: ayak hizası (x, y), etiket başın üstünde
+  const insan = (x, y, s) => circle(x, y - 38, 6) + line(x, y - 32, x, y - 14) + line(x, y - 14, x - 7, y) + line(x, y - 14, x + 7, y) +
+    line(x, y - 27, x - 9, y - 18) + line(x, y - 27, x + 9, y - 18) + (s ? text(x, y - 54, s) : "");
+  // Koşan insan: ayak hizası (x, y)
+  const kosucu = (x, y, s) => circle(x + 3, y - 34, 5) + line(x + 2, y - 29, x - 1, y - 14) + line(x - 1, y - 14, x - 9, y) +
+    line(x - 1, y - 14, x + 7, y - 5) + line(x + 7, y - 5, x + 5, y) + line(x + 1, y - 25, x + 9, y - 19) + line(x + 1, y - 25, x - 7, y - 21) +
+    (s ? text(x - 14, y - 34, s) : "");
+  // Tekne (yandan): su hizası y, merkez x
+  const tekne = (x, y, s, w = 50) => poly([[x - w / 2, y - 12], [x + w / 2, y - 12], [x + w / 2 - 10, y], [x - w / 2 + 6, y]], "obj") +
+    rect(x - 8, y - 22, 18, 10, "obj", 2) + (s ? text(x, y - 32, s) : "");
+  // Su yüzeyi: dalgalı çizgi
+  const su = (x1, x2, y) => { let d = `M ${x1} ${y}`; for (let x = x1; x < x2; x += 16) d += ` q 4 -4 8 0 q 4 4 8 0`; return path(d, "thin"); };
+  // Dron: gövde merkezi (x, y)
+  const dron = (x, y, s) => rect(x - 10, y - 3, 20, 7, "obj", 2) + line(x - 10, y - 2, x - 10, y - 8) + line(x + 10, y - 2, x + 10, y - 8) +
+    line(x - 17, y - 8, x - 3, y - 8) + line(x + 3, y - 8, x + 17, y - 8) + (s ? text(x, y - 20, s) : "");
+  // Top / küre
+  const top = (x, y, r = 8, s) => circle(x, y, r) + (s ? text(x, y - r - 10, s) : "");
+  // Bayrak (direk dibi x, y)
+  const bayrak = (x, y, s) => line(x, y, x, y - 30) + poly([[x, y - 30], [x + 14, y - 25], [x, y - 20]], "obj") + (s ? text(x, y + 12, s, { cls: "mut", size: 10 }) : "");
+  // Dijital gösterge: kutu + büyük yazı + alt yazı
+  const ekran = (x, y, w, h, big, small) => rect(x, y, w, h, "obj", 6) + rect(x + 6, y + 6, w - 12, h - 12, "thead", 4) +
+    text(x + w / 2, y + h / 2 - (small ? 6 : 0), big, { size: 18, cls: "b" }) + (small ? text(x + w / 2, y + h / 2 + 12, small, { cls: "mut", size: 10 }) : "");
+  // Bulut
+  const bulut = (x, y) => path(`M ${x} ${y} q 10 -22 30 -12 q 14 -16 32 -2 q 22 -4 20 16 z`, "obj");
+  // Kule / direk
+  const kule = (x, yTop, yBot) => rect(x - 6, yTop + 10, 12, yBot - yTop - 10) + rect(x - 16, yTop, 32, 10);
+
   root.QB_FIG = {
+    insan, kosucu, tekne, su, dron, top, bayrak, ekran, bulut, kule,
     yayCiz, duvar, tavan, yatayYay, duseyYay, sarkac, salinimGrafik,
     gezegen, uydu, yorunge, yorungeOdak, uzaklik, yuzeyYukseklik, kuvvetCifti,
     uTube, mercekSekli, kureselAynaSekli, hidrolikSekli,
