@@ -2866,7 +2866,10 @@ const SOLVERS = {
       const I = [0, 0, s.cur === 1 ? 1 : -1];                                   // +z: kâğıttan dışarı
       const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
       const code = ([x, y]) => (y > 0 ? 1 : x > 0 ? 2 : y < 0 ? 3 : 4);         // 1 ↑, 2 →, 3 ↓, 4 ←
-      const pos = { K: [0, 1, 0], L: [1, 0, 0], M: [0, -1, 0] };
+      const POS = [   // kurguya göre pusula konumları (birim yön; uzaklık sonucu etkilemez)
+        { K: [0, 1, 0], L: [1, 0, 0], M: [0, -1, 0] }, { K: [-1, 0, 0], L: [0, 1, 0], M: [1, 0, 0] },
+        { K: [0, -1, 0], L: [-1, 0, 0], M: [0, 1, 0] }, { K: [0, 1, 0], L: [0, 1, 0], M: [-1, 0, 0] }, { K: [1, 0, 0], L: [0, -1, 0], M: [1, 0, 0] }];
+      const pos = POS[(s.kurgu || 1) - 1];
       return ["K", "L", "M"].map((X) => s["c" + X] === code(cross(I, pos[X])));
     },
   },
@@ -3644,8 +3647,15 @@ const SOLVERS = {
   "fiz-ozinduksiyon-it-grafik-emk": (s) => {
     const pts = [[0, 0], [s.Tm, s.i1], [2 * s.Tm, s.i2], [3 * s.Tm, s.i3]];
     const i = (t) => { for (let k = 0; k < 3; k++) if (t <= pts[k + 1][0]) return pts[k][1] + ((pts[k + 1][1] - pts[k][1]) * (t - pts[k][0])) / (pts[k + 1][0] - pts[k][0]); return pts[3][1]; };
-    const tm = (s.j - 0.5) * s.Tm, h = s.Tm / 100;                       // aralığın ortasında türev
-    return (s.L / 1000) * Math.abs((i(tm + h) - i(tm - h)) / (2 * h / 1000));
+    const emk = (tm) => { const h = s.Tm / 100; return (s.L / 1000) * Math.abs((i(tm + h) - i(tm - h)) / (2 * h / 1000)); };   // ortada türev
+    const k = s.kurgu || 1;
+    if (k === 3) return Math.max(emk(0.5 * s.Tm), emk(1.5 * s.Tm), emk(2.5 * s.Tm));          // en büyük emk
+    if (k === 4) {                                                                                // emk'dan L: grafik eğimi + ölçülen emk
+      const slope = Math.abs((i((s.j - 0.5) * s.Tm + s.Tm / 100) - i((s.j - 0.5) * s.Tm - s.Tm / 100)) / (2 * (s.Tm / 100) / 1000));
+      return s.E / slope * 1000;
+    }
+    if (k === 5) return 0.5 * s.L * i(s.j * s.Tm) ** 2;                                           // W = ½·L·i² (mH·A² = mJ)
+    return emk((s.j - 0.5) * s.Tm);
   },
   "yazili-ac-rlc-empedans-rezonans": { parts: {
     0: (s) => 1000 * (s.Lm / 1000),

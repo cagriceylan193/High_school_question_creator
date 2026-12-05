@@ -367,6 +367,18 @@ async function cizimDenetimi() {
         await page.locator("#c svg").first().screenshot({ path: path.join(pngDir, name) });
         png.push(name);
       }
+      if (opt.rest.includes("--hepsi")) {   // bulgusuz de olsa her kurgunun ilk şeklini kaydet
+        const seen = new Set();
+        for (const [svg, uses] of figs) for (const u of uses) {
+          const name = `${u.id}-k${u.kurgu}-t${u.seed}-${u.lang}.png`;
+          const kk = u.id + "|" + u.kurgu;
+          if (seen.has(kk) || u.lang !== "tr" || done.has(name)) continue;
+          seen.add(kk); done.add(name);
+          await page.evaluate((x) => { document.getElementById("c").innerHTML = x; }, svg);
+          await page.locator("#c svg").first().screenshot({ path: path.join(pngDir, name) });
+          png.push(name);
+        }
+      }
       await page.evaluate(() => { document.getElementById("c").innerHTML = ""; });
     }
     cizimDenetimi.png = png;

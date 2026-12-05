@@ -277,6 +277,32 @@
   // ---------- 5) Düz tel + halka: merkezde bileşke manyetik alan (şekilli) ----------
   // Tel (merkezin solunda, d cm): B_t = 2·10⁻⁷·I₁/d ; halka: B_h = 2π·10⁻⁷·I₂/r (π = 3).
   // Tel akımı yukarı → merkezde sayfa içine; halka saat yönünde → içine, tersine → dışına.
+// Kurgular için ortak şekil: düz tel + halka (tel konumu: sol | sag | alt | ust). Tel akımı "up" yönünde (soldaki telde yukarı)
+  // sayılır; diğer konumlarda alan yönünü korumak için ok yönü çevrilir (O'da B yönü aynı kalır).
+  const TEL_HALKA = (o) => (v, f) => {
+    const dik = o.konum === "alt" || o.konum === "ust";
+    const s = f.svg(300, dik ? 230 : 180);
+    const R = 15 + 8 * v.r, gap = Math.max(R + 22, 3.5 * v.d);
+    const cx = dik ? 170 : (o.konum === "sag" ? 110 : 190), cy = dik ? (o.konum === "alt" ? 80 : 150) : 90;
+    const O = (cx2, cy2) => (o.pusula ? f.pusula(cx2, cy2, 9) + f.text(cx2 + 14, cy2 + 14, "O", { a: "start" }) : f.dot(cx2, cy2, 3) + f.text(cx2 + 8, cy2 + 10, "O", { a: "start" }));
+    if (!dik) {
+      const gp = Math.max(R + 25, 10 * v.d / 1.2), xw = o.konum === "sag" ? cx + gp : cx - gp;
+      const yukari = o.konum === "sag" ? !v.up : !!v.up;
+      s.add(f.line(xw, 10, xw, 170, "ln thick"), yukari ? f.arrow(xw, 110, xw, 70, "acc", 9) : f.arrow(xw, 70, xw, 110, "acc", 9), f.text(o.konum === "sag" ? xw - 8 : xw + 8, 30, f.n(v.I1) + " A", { a: o.konum === "sag" ? "end" : "start", cls: "mut" }));
+      s.add(f.circle(cx, cy, R, "ln"), O(cx, cy));
+      s.add(v.cw ? f.arrow(cx - 8, cy - R, cx + 8, cy - R, "acc", 8) : f.arrow(cx + 8, cy - R, cx - 8, cy - R, "acc", 8), f.text(o.konum === "sag" ? cx - R - 6 : cx + R + 6, cy - R, f.n(v.I2) + " A", { a: o.konum === "sag" ? "end" : "start", cls: "mut" }));
+      s.add(f.dimH(Math.min(xw, cx), Math.max(xw, cx), cy + R + 18, f.n(v.d) + " cm", true));
+    } else {
+      const yw = o.konum === "alt" ? cy + gap : cy - gap;
+      const sola = o.konum === "alt" ? !!v.up : !v.up;
+      s.add(o.konum === "alt" ? f.ground(20, 280, yw + 3) : f.tavan(20, 280, yw - 7) + f.line(60, yw - 7, 60, yw, "thin") + f.line(240, yw - 7, 240, yw, "thin"), f.line(20, yw, 280, yw, "ln thick"), sola ? f.arrow(cx + 20, yw, cx - 20, yw, "acc", 9) : f.arrow(cx - 20, yw, cx + 20, yw, "acc", 9), f.text(272, o.konum === "alt" ? yw - 14 : yw + 14, f.n(v.I1) + " A", { a: "end", cls: "mut" }));
+      s.add(f.circle(cx, cy, R, "ln"), O(cx, cy));
+      s.add(v.cw ? f.arrow(cx - 8, cy - R, cx + 8, cy - R, "acc", 8) : f.arrow(cx + 8, cy - R, cx - 8, cy - R, "acc", 8), f.text(cx + R + 6, cy - R, f.n(v.I2) + " A", { a: "start", cls: "mut" }));
+      s.add(f.dimV(cx - R - 30, Math.min(cy, yw), Math.max(cy, yw), f.n(v.d) + " cm", true));
+    }
+    return s;
+  };
+
   QB.add({
     id: "fiz-manyetik-tel-halka-merkez-bileske",
     subject: "fizik", topic: "manyetizma", grade: 11, level: 3,
@@ -315,6 +341,25 @@
       s.add(f.dimH(xw, cx, cy + R + 18, f.n(v.d) + " cm", true));
       return s;
     },
+    scenarios: [
+      {}, // 1: ana kalıp
+      { figure: TEL_HALKA({ konum: "sag" }), text: T(
+        "Bir laboratuvar masasında, uzun ve düz bir iletkenin sol yanına tek sarımlı çembersel bir halka konmuştur. İletkenden {I1} A, yarıçapı {r} cm olan halkadan {I2} A akım şekildeki yönlerde akmaktadır; iletkenin halka merkezine olan uzaklığı {d} cm'dir. Buna göre halkanın O merkezindeki bileşke manyetik alanın büyüklüğü kaç μT'dır? (Düz tel için B = 2·10⁻⁷·I/d, halkanın merkezinde B = 2π·10⁻⁷·I/r; π = 3.)",
+        "A single circular loop has been placed on a laboratory table just to the left of a long straight conductor. Currents of {I1} A (conductor) and {I2} A (loop of radius {r} cm) flow in the directions shown, and the conductor is {d} cm from the loop's centre. What is the magnitude of the resultant magnetic field at O, in μT? (Straight wire: B = 2·10⁻⁷·I/d; centre of a loop: B = 2π·10⁻⁷·I/r; π = 3.)",
+        "Auf einem Labortisch liegt direkt links neben einem langen geraden Leiter eine kreisförmige Leiterschleife. Die Ströme {I1} A (Leiter) und {I2} A (Schleife mit dem Radius {r} cm) fließen in den abgebildeten Richtungen; der Leiter ist {d} cm vom Mittelpunkt der Schleife entfernt. Wie groß ist das resultierende Magnetfeld in O in μT? (Gerader Draht: B = 2·10⁻⁷·I/d; Mitte einer Schleife: B = 2π·10⁻⁷·I/r; π = 3.)") },
+      { figure: TEL_HALKA({ konum: "alt" }), text: T(
+        "Zemine yatay döşenmiş çok uzun bir kablodan {I1} A akım geçerken, kablonun hemen üstünde sayfa düzleminde duran yarıçapı {r} cm olan tek sarımlı bir halkadan {I2} A akım şekildeki yönlerde geçmektedir. Kablo, halkanın O merkezinden {d} cm uzaktadır. O noktasındaki bileşke manyetik alanın büyüklüğü kaç μT'dır? (Düz tel için B = 2·10⁻⁷·I/d, halkanın merkezinde B = 2π·10⁻⁷·I/r; π = 3.)",
+        "A current of {I1} A flows in a very long cable laid horizontally on the ground, and {I2} A flows in a single loop of radius {r} cm lying in the plane of the page just above the cable, in the directions shown. The cable is {d} cm from the centre O of the loop. What is the magnitude of the resultant magnetic field at O, in μT? (Straight wire: B = 2·10⁻⁷·I/d; centre of a loop: B = 2π·10⁻⁷·I/r; π = 3.)",
+        "Durch ein sehr langes, waagerecht am Boden verlegtes Kabel fließen {I1} A, durch eine Schleife mit dem Radius {r} cm, die in der Zeichenebene knapp darüber liegt, fließen {I2} A in den abgebildeten Richtungen. Das Kabel ist {d} cm vom Mittelpunkt O der Schleife entfernt. Wie groß ist das resultierende Magnetfeld in O in μT? (Gerader Draht: B = 2·10⁻⁷·I/d; Mitte einer Schleife: B = 2π·10⁻⁷·I/r; π = 3.)") },
+      { figure: TEL_HALKA({ konum: "ust" }), text: T(
+        "Tavandan geçen çok uzun yatay bir iletkenden {I1} A akım geçmektedir. İletkenin altında, sayfa düzleminde tek sarımlı çembersel bir tel halka vardır; halkanın yarıçapı {r} cm ve içinden geçen akım {I2} A'dir (yönler şekilde). İletken, halkanın O merkezinden {d} cm yukarıdadır. O noktasındaki bileşke manyetik alanın büyüklüğü kaç μT'dır? (Düz tel için B = 2·10⁻⁷·I/d, halkanın merkezinde B = 2π·10⁻⁷·I/r; π = 3.)",
+        "A current of {I1} A flows in a very long horizontal conductor running along the ceiling. Below it, in the plane of the page, there is a single circular wire loop of radius {r} cm carrying {I2} A (directions in the figure). The conductor is {d} cm above the centre O of the loop. What is the magnitude of the resultant magnetic field at O, in μT? (Straight wire: B = 2·10⁻⁷·I/d; centre of a loop: B = 2π·10⁻⁷·I/r; π = 3.)",
+        "Durch einen sehr langen waagerechten Leiter an der Decke fließen {I1} A. Darunter liegt in der Zeichenebene eine kreisförmige Drahtschleife mit dem Radius {r} cm und dem Strom {I2} A (Richtungen in der Abbildung). Der Leiter liegt {d} cm über dem Mittelpunkt O der Schleife. Wie groß ist das resultierende Magnetfeld in O in μT? (Gerader Draht: B = 2·10⁻⁷·I/d; Mitte einer Schleife: B = 2π·10⁻⁷·I/r; π = 3.)") },
+      { figure: TEL_HALKA({ konum: "sol", pusula: true }), text: T(
+        "Bir öğrenci, uzun düz bir telin sağına çembersel tek sarımlı bir halka koyup halkanın O merkezine küçük bir manyetik alan sensörü yerleştiriyor. Telden {I1} A, yarıçapı {r} cm olan halkadan {I2} A akım şekildeki yönlerde geçerken tel sensöre {d} cm uzaktadır. Sensörün ölçeceği bileşke manyetik alanın büyüklüğü kaç μT olur? (Düz tel için B = 2·10⁻⁷·I/d, halkanın merkezinde B = 2π·10⁻⁷·I/r; π = 3.)",
+        "A student puts a single circular loop to the right of a long straight wire and places a small magnetic-field sensor at the centre O of the loop. With {I1} A in the wire and {I2} A in the loop of radius {r} cm, in the directions shown, the wire is {d} cm from the sensor. What magnitude of resultant magnetic field, in μT, will the sensor measure? (Straight wire: B = 2·10⁻⁷·I/d; centre of a loop: B = 2π·10⁻⁷·I/r; π = 3.)",
+        "Eine Schülerin legt rechts neben einen langen geraden Draht eine kreisförmige Schleife und setzt in den Mittelpunkt O einen kleinen Magnetfeldsensor. Bei {I1} A im Draht und {I2} A in der Schleife mit dem Radius {r} cm in den abgebildeten Richtungen ist der Draht {d} cm vom Sensor entfernt. Welches resultierende Magnetfeld in μT misst der Sensor? (Gerader Draht: B = 2·10⁻⁷·I/d; Mitte einer Schleife: B = 2π·10⁻⁷·I/r; π = 3.)") },
+    ],
   });
 
   // ---------- 6) Akım makarası: değişikliklerde akım, alan ve güç ----------
@@ -394,6 +439,19 @@
   });
 
   // ---------- 8) Akım–zaman grafiğinden öz-indüksiyon emk'sı (grafikli) ----------
+// Kurgular için ortak şekil: akım–zaman grafiği + yanında bobin simgesi (çekirdek ve etiket kurguya göre)
+  const OZIND_FIG = (o) => (v, f) => {
+    const s = f.svg(390, 190);
+    const ymax = Math.max(v.i1, v.i2, v.i3) * 1.25;
+    s.add(f.graph({
+      x: 50, y: 24, w: 200, h: 130, xmax: 3.3 * v.Tm, ymax,
+      xticks: [v.Tm, 2 * v.Tm, 3 * v.Tm], yticks: [...new Set([v.i1, v.i2, v.i3].filter((x) => x > 0))], fx: (x) => f.n(x), fy: (y) => f.n(y),
+      xLabel: "t (ms)", yLabel: "i (A)", pts: [[0, 0], [v.Tm, v.i1], [2 * v.Tm, v.i2], [3 * v.Tm, v.i3]],
+    }));
+    s.add(f.bobin(292, 60, 84, 36, 5, { akim: 1, cekirdek: !!o.cekirdek }), f.text(334, 124, o.et(v, f), { cls: "b" }));
+    return s;
+  };
+
   QB.add({
     id: "fiz-ozinduksiyon-it-grafik-emk",
     subject: "fizik", topic: "manyetizma", grade: 11, level: 2,
@@ -431,6 +489,52 @@
       }));
       return s;
     },
+    scenarios: [
+      {}, // 1: ana kalıp
+      { figure: OZIND_FIG({ cekirdek: true, et: (v, f) => "L = " + f.n(v.L) + " mH" }), text: T(
+        "Bir rölenin demir çekirdekli bobininin öz-indüksiyon katsayısı {L} mH'dir. Bobinden geçen akımın zamana bağlı grafiği şekildeki gibi ölçülmüştür. Buna göre {if:j == 1|0 – {Tm}|{if:j == 2|{Tm} – {=2*Tm}|{=2*Tm} – {=3*Tm}}} ms zaman aralığında bobinin uçları arasında oluşan öz-indüksiyon emk'sının büyüklüğü kaç V'tur?",
+        "The iron-cored coil of a relay has a self-inductance of {L} mH. The current through the coil has been measured as a function of time, as in the figure. What is the magnitude of the self-induced emf across the coil during the interval {if:j == 1|0 – {Tm}|{if:j == 2|{Tm} – {=2*Tm}|{=2*Tm} – {=3*Tm}}} ms, in V?",
+        "Die Spule mit Eisenkern eines Relais hat die Induktivität {L} mH. Der Strom durch die Spule wurde in Abhängigkeit von der Zeit gemessen (Abbildung). Wie groß ist der Betrag der Selbstinduktionsspannung an der Spule im Zeitintervall {if:j == 1|0 – {Tm}|{if:j == 2|{Tm} – {=2*Tm}|{=2*Tm} – {=3*Tm}}} ms in V?") },
+      { figure: OZIND_FIG({ et: (v, f) => "L = " + f.n(v.L) + " mH" }),
+        where: ["i2 != i1", "i3 != i2", "i1 != 0", ...distinct(["L * max(i1, abs(i2 - i1), abs(i3 - i2)) / Tm", "L * max(i1, abs(i2 - i1), abs(i3 - i2)) / 1000", "L * max(i1, i2, i3) / Tm", "L * (i1 + abs(i2 - i1) + abs(i3 - i2)) / (3 * Tm)", "L * max(i1, abs(i2 - i1), abs(i3 - i2)) / (2 * Tm)"], 2)],
+        answer: "L * max(i1, abs(i2 - i1), abs(i3 - i2)) / Tm", decimals: 2, unit: "V",
+        distractors: ["L * max(i1, abs(i2 - i1), abs(i3 - i2)) / 1000", "L * max(i1, i2, i3) / Tm", "L * (i1 + abs(i2 - i1) + abs(i3 - i2)) / (3 * Tm)", "L * max(i1, abs(i2 - i1), abs(i3 - i2)) / (2 * Tm)"],
+        text: T(
+          "Bir benzinli aracın ateşleme bobininin birincil sargısının öz-indüksiyon katsayısı {L} mH'dir. Sargıdan geçen akımın zamana bağlı grafiği şekildeki gibidir. Buna göre grafikteki üç zaman aralığı içinde bobinde oluşan öz-indüksiyon emk'sının en büyük değeri kaç V'tur?",
+          "The primary winding of a car's ignition coil has a self-inductance of {L} mH. The graph shows the current through the winding as a function of time. What is the largest value of the self-induced emf in the coil during the three time intervals of the graph, in V?",
+          "Die Primärwicklung der Zündspule eines Autos hat die Induktivität {L} mH. Das Diagramm zeigt den Strom durch die Wicklung in Abhängigkeit von der Zeit. Wie groß ist der größte Wert der Selbstinduktionsspannung in der Spule während der drei Zeitintervalle des Diagramms in V?"),
+        steps: {
+          tr: ["Her aralıkta ε = L·|Δi/Δt| hesaplanır; Δt = {Tm} ms olduğundan emk, akımın aralıktaki değişiminin büyüklüğüyle orantılıdır.", "Aralıklardaki değişimler: |Δi| = {i1} A, {=abs(i2-i1)} A ve {=abs(i3-i2)} A; en büyüğü {=max(i1, abs(i2-i1), abs(i3-i2))} A.", "ε<sub>maks</sub> = {=L/1000} H · {=max(i1, abs(i2-i1), abs(i3-i2))} A / {=Tm/1000} s = {=L*max(i1, abs(i2-i1), abs(i3-i2))/Tm:2} V. (Sık hata: akımın en büyük değerini kullanmak; emk değişime bağlıdır.)"],
+          en: ["In each interval ε = L·|Δi/Δt|; since Δt = {Tm} ms, the emf is proportional to the magnitude of the current change in the interval.", "The changes are |Δi| = {i1} A, {=abs(i2-i1)} A and {=abs(i3-i2)} A; the largest is {=max(i1, abs(i2-i1), abs(i3-i2))} A.", "ε<sub>max</sub> = {=L/1000} H · {=max(i1, abs(i2-i1), abs(i3-i2))} A / {=Tm/1000} s = {=L*max(i1, abs(i2-i1), abs(i3-i2))/Tm:2} V. (Common mistake: using the largest current value; the emf depends on the change.)"],
+          de: ["In jedem Intervall gilt ε = L·|Δi/Δt|; wegen Δt = {Tm} ms ist die Spannung proportional zum Betrag der Stromänderung im Intervall.", "Die Änderungen sind |Δi| = {i1} A, {=abs(i2-i1)} A und {=abs(i3-i2)} A; die größte ist {=max(i1, abs(i2-i1), abs(i3-i2))} A.", "ε<sub>max</sub> = {=L/1000} H · {=max(i1, abs(i2-i1), abs(i3-i2))} A / {=Tm/1000} s = {=L*max(i1, abs(i2-i1), abs(i3-i2))/Tm:2} V. (Häufiger Fehler: den größten Stromwert nehmen; die Spannung hängt von der Änderung ab.)"],
+        } },
+      { figure: OZIND_FIG({ et: () => "L = ?" }),
+        where: ["di > 0", "i2 != i1", "i3 != i2", ...distinct(["L", "E * Tm", "E * di / Tm", "E * Tm * di", "E * Tm / ie"], 0)],
+        answer: "L", decimals: 0, unit: "mH",
+        distractors: ["E * Tm", "E * di / Tm", "E * Tm * di", "E * Tm / ie"],
+        text: T(
+          "Bir selenoidin öz-indüksiyon katsayısı bilinmiyor. Selenoidden geçen akımın zamana bağlı grafiği şekildeki gibidir ve {if:j == 1|0 – {Tm}|{if:j == 2|{Tm} – {=2*Tm}|{=2*Tm} – {=3*Tm}}} ms aralığında selenoidin uçları arasında büyüklüğü {E} V olan bir öz-indüksiyon emk'sı ölçülmüştür. Buna göre selenoidin öz-indüksiyon katsayısı kaç mH'dir?",
+          "The self-inductance of a solenoid is unknown. The graph shows the current through it as a function of time, and during the interval {if:j == 1|0 – {Tm}|{if:j == 2|{Tm} – {=2*Tm}|{=2*Tm} – {=3*Tm}}} ms a self-induced emf of magnitude {E} V is measured across the solenoid. What is the self-inductance of the solenoid, in mH?",
+          "Die Induktivität einer Spule ist unbekannt. Das Diagramm zeigt den Strom durch sie in Abhängigkeit von der Zeit; im Intervall {if:j == 1|0 – {Tm}|{if:j == 2|{Tm} – {=2*Tm}|{=2*Tm} – {=3*Tm}}} ms wird an der Spule eine Selbstinduktionsspannung vom Betrag {E} V gemessen. Wie groß ist die Induktivität der Spule in mH?"),
+        steps: {
+          tr: ["ε = L·|Δi/Δt| bağıntısından L = ε·Δt / |Δi| bulunur.", "Bu aralıkta akım {if:j == 1|0'dan {i1} A'e|{if:j == 2|{i1} A'den {i2} A'e|{i2} A'den {i3} A'e}} değişir: |Δi| = {di} A, Δt = {Tm} ms; ε = {E} V.", "L = {E} V · {=Tm/1000} s / {di} A = {=E*Tm/di/1000} H = {L} mH. (Sık hata: Δi'yi hesaba katmamak.)"],
+          en: ["From ε = L·|Δi/Δt| we get L = ε·Δt / |Δi|.", "In this interval the current changes {if:j == 1|from 0 to {i1} A|{if:j == 2|from {i1} A to {i2} A|from {i2} A to {i3} A}}: |Δi| = {di} A, Δt = {Tm} ms; ε = {E} V.", "L = {E} V · {=Tm/1000} s / {di} A = {=E*Tm/di/1000} H = {L} mH. (Common mistake: ignoring Δi.)"],
+          de: ["Aus ε = L·|Δi/Δt| folgt L = ε·Δt / |Δi|.", "In diesem Intervall ändert sich der Strom {if:j == 1|von 0 auf {i1} A|{if:j == 2|von {i1} A auf {i2} A|von {i2} A auf {i3} A}}: |Δi| = {di} A, Δt = {Tm} ms; ε = {E} V.", "L = {E} V · {=Tm/1000} s / {di} A = {=E*Tm/di/1000} H = {L} mH. (Häufiger Fehler: Δi nicht berücksichtigen.)"],
+        } },
+      { figure: OZIND_FIG({ cekirdek: true, et: (v, f) => "L = " + f.n(v.L) + " mH" }),
+        where: ["i2 != i1", "i3 != i2", "ie > 0", ...distinct(["0.5 * L * ie * ie", "L * ie * ie", "L * ie", "0.5 * L * ie", "0.5 * L * ie * ie / 1000"], 0)],
+        answer: "0.5 * L * ie * ie", decimals: 0, unit: "mJ",
+        distractors: ["L * ie * ie", "L * ie", "0.5 * L * ie", "0.5 * L * ie * ie / 1000"],
+        text: T(
+          "Demir çekirdekli bir elektromıknatısın bobininin öz-indüksiyon katsayısı {L} mH'dir. Bobinden geçen akımın zamana bağlı grafiği şekildeki gibidir. Buna göre t = {=j*Tm} ms anında bobinde depolanan manyetik enerji kaç mJ'dür?",
+          "The coil of an iron-cored electromagnet has a self-inductance of {L} mH. The graph shows the current through the coil as a function of time. How much magnetic energy is stored in the coil at t = {=j*Tm} ms, in mJ?",
+          "Die Spule eines Elektromagneten mit Eisenkern hat die Induktivität {L} mH. Das Diagramm zeigt den Strom durch die Spule in Abhängigkeit von der Zeit. Wie viel magnetische Energie ist zur Zeit t = {=j*Tm} ms in der Spule gespeichert, in mJ?"),
+        steps: {
+          tr: ["Bobinde depolanan enerji W = ½·L·i² bağıntısıyla bulunur; emk'ya ya da Δt'ye gerek yoktur.", "Grafikten t = {=j*Tm} ms anında akım i = {ie} A okunur.", "W = ½ · {=L/1000} H · ({ie} A)² = {=0.5*L*ie*ie/1000:3} J = {=0.5*L*ie*ie} mJ. (Sık hata: ½ çarpanını ya da akımın karesini unutmak.)"],
+          en: ["The energy stored in a coil is W = ½·L·i²; neither the emf nor Δt is needed.", "From the graph the current at t = {=j*Tm} ms is i = {ie} A.", "W = ½ · {=L/1000} H · ({ie} A)² = {=0.5*L*ie*ie/1000:3} J = {=0.5*L*ie*ie} mJ. (Common mistake: forgetting the ½ or squaring the current.)"],
+          de: ["Die in einer Spule gespeicherte Energie ist W = ½·L·i²; weder die Spannung noch Δt wird gebraucht.", "Aus dem Diagramm liest man bei t = {=j*Tm} ms den Strom i = {ie} A ab.", "W = ½ · {=L/1000} H · ({ie} A)² = {=0.5*L*ie*ie/1000:3} J = {=0.5*L*ie*ie} mJ. (Häufiger Fehler: den Faktor ½ oder das Quadrat des Stroms vergessen.)"],
+        } },
+    ],
   });
 
   // ---------- 9) Yazılı: seri RLC devresi ve rezonans ----------
@@ -500,6 +604,28 @@
 
   // ---------- 10) Manyetik alanda iki parçacık: yarıçap, periyot, dönme yönü (şekilli, yargı) ----------
   // r = m·υ / (|q|·B), T = 2π·m / (|q|·B). Pozitif yük ile negatif yük zıt yönde döner.
+// Kurgular için ortak şekil: iki parçacığın düzgün alana girişi (yerleşim kurguya göre)
+  const IKI_PARC = (o) => (v, f) => {
+    const lab = (n, m, q, sgn, vv) => n + ": " + (m === 1 ? "" : m) + "m, " + (sgn > 0 ? "+" : "−") + (q === 1 ? "" : q) + "q, " + (vv === 1 ? "" : vv) + "υ";
+    const K = lab("K", v.mK, v.qK, v.sK, v.vK), L = lab("L", v.mL, v.qL, v.sL, v.vL);
+    const s = f.svg(320, 200);
+    if (o.yon === "alt") {
+      s.add(f.rect(20, 14, 280, 100, "ghost"), f.alanDik(40, 300, 26, 112, 32, "•"), f.text(292, 24, "B", { cls: "b", a: "end" }));
+      s.add(f.arrow(120, 190, 120, 118, "acc", 8), f.text(106, 160, K, { a: "end" }), f.arrow(200, 190, 200, 118, "acc", 8), f.text(214, 160, L, { a: "start" }));
+    } else if (o.yon === "yarik") {
+      s.add(f.line(10, 56, 144, 56, "ln thick"), f.line(176, 56, 310, 56, "ln thick"), f.rect(10, 56, 300, 138, "ghost"), f.alanDik(26, 310, 76, 190, 32));
+      s.add(f.text(300, 70, "B", { cls: "b", a: "end" }));
+      s.add(f.arrow(150, 10, 150, 52, "acc", 8), f.text(142, 20, K, { a: "end" }), f.arrow(170, 10, 170, 52, "acc", 8), f.text(178, 38, L, { a: "start" }));
+    } else if (o.yon === "karsi") {
+      s.add(f.rect(100, 14, 120, 172, "ghost"), f.alanDik(116, 220, 30, 186, 32), f.text(212, 26, "B", { cls: "b", a: "end" }));
+      s.add(f.arrow(6, 62, 96, 62, "acc", 8), f.text(6, 46, K, { a: "start" }), f.arrow(314, 138, 224, 138, "acc", 8), f.text(314, 122, L, { a: "end" }));
+    } else {
+      s.add(f.circle(190, 100, 90, "ghost"), f.alanDik(140, 240, 60, 150, 32, "•"), f.text(190, 22, "B", { cls: "b" }));
+      s.add(f.arrow(6, 70, 108, 70, "acc", 8), f.text(6, 54, K, { a: "start" }), f.arrow(6, 140, 112, 140, "acc", 8), f.text(6, 156, L, { a: "start" }));
+    }
+    return s;
+  };
+
   QB.add({
     id: "fiz-manyetik-iki-parcacik-yaricap-periyot-yargi",
     subject: "fizik", topic: "manyetizma", grade: 11, level: 3,
@@ -553,6 +679,25 @@
       s.add(f.text(x0 + 158, 9, "B", { cls: "b", a: "end" }));
       return s;
     },
+    scenarios: [
+      {}, // 1: ana kalıp
+      { figure: IKI_PARC({ yon: "alt" }), text: T(
+        "Bir bulut odasında K ve L parçacıkları, odanın altından yukarı doğru, sayfa düzleminden dışarı yönelen düzgün bir manyetik alana alan çizgilerine dik olarak giriyor. Parçacıkların kütle, yük ve süratleri m, q ve υ cinsinden şekilde verilmiştir. Buna göre,",
+        "In a cloud chamber, particles K and L enter from below, moving upward and perpendicular to the field lines, into a uniform magnetic field pointing out of the page. The masses, charges and speeds of the particles are given in the figure in terms of m, q and υ. Accordingly,",
+        "In einer Nebelkammer treten die Teilchen K und L von unten, nach oben und senkrecht zu den Feldlinien, in ein homogenes Magnetfeld ein, das aus der Zeichenebene herauszeigt. Massen, Ladungen und Geschwindigkeiten sind in der Abbildung in Einheiten von m, q und υ angegeben. Demnach gilt:") },
+      { figure: IKI_PARC({ yon: "yarik" }), text: T(
+        "Kütle spektrometresinin giriş yarığından peş peşe geçen K ve L iyonları, yarığın altındaki bölgeye, sayfa düzlemine dik olan düzgün manyetik alanın içine doğru dik olarak fırlatılıyor. İyonların kütle, yük ve süratleri m, q ve υ cinsinden şekilde verilmiştir. Buna göre,",
+        "Ions K and L pass one after the other through the entrance slit of a mass spectrometer and are shot straight down into the region below the slit, where the uniform magnetic field is perpendicular to the page. The masses, charges and speeds of the ions are given in the figure in terms of m, q and υ. Accordingly,",
+        "Die Ionen K und L passieren nacheinander den Eintrittsspalt eines Massenspektrometers und werden senkrecht nach unten in den Bereich unter dem Spalt geschossen, wo das homogene Magnetfeld senkrecht zur Zeichenebene steht. Massen, Ladungen und Geschwindigkeiten sind in der Abbildung in Einheiten von m, q und υ angegeben. Demnach gilt:") },
+      { figure: IKI_PARC({ yon: "karsi" }), text: T(
+        "İki ayrı hızlandırıcıdan çıkan K ve L parçacıkları birbirine doğru ilerleyerek, aralarındaki bölgede bulunan ve sayfa düzlemine dik olan düzgün bir manyetik alana alan çizgilerine dik olarak giriyor. Parçacıkların kütle, yük ve süratleri m, q ve υ cinsinden şekilde verilmiştir. Buna göre,",
+        "Particles K and L leaving two separate accelerators move towards each other and enter, perpendicular to the field lines, a uniform magnetic field perpendicular to the page in the region between them. The masses, charges and speeds of the particles are given in the figure in terms of m, q and υ. Accordingly,",
+        "Die Teilchen K und L aus zwei getrennten Beschleunigern laufen aufeinander zu und treten senkrecht zu den Feldlinien in ein homogenes Magnetfeld senkrecht zur Zeichenebene im Bereich zwischen ihnen ein. Massen, Ladungen und Geschwindigkeiten sind in der Abbildung in Einheiten von m, q und υ angegeben. Demnach gilt:") },
+      { figure: IKI_PARC({ yon: "daire" }), text: T(
+        "Dairesel kesitli bir deney odasında, sayfa düzleminden dışarı yönelen düzgün bir manyetik alan vardır. K ve L parçacıkları odaya soldan, alan çizgilerine dik olarak giriyor. Parçacıkların kütle, yük ve süratleri m, q ve υ cinsinden şekilde verilmiştir. Buna göre,",
+        "A circular experimental chamber contains a uniform magnetic field pointing out of the page. Particles K and L enter the chamber from the left, perpendicular to the field lines. The masses, charges and speeds of the particles are given in the figure in terms of m, q and υ. Accordingly,",
+        "In einer kreisförmigen Versuchskammer herrscht ein homogenes Magnetfeld, das aus der Zeichenebene herauszeigt. Die Teilchen K und L treten von links senkrecht zu den Feldlinien in die Kammer ein. Massen, Ladungen und Geschwindigkeiten sind in der Abbildung in Einheiten von m, q und υ angegeben. Demnach gilt:") },
+    ],
   });
 
   QB.solve({
