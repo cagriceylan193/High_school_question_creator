@@ -3755,6 +3755,36 @@ const SOLVERS = {
   },
   "fiz11-manyetik-makara-degisiklik-degisim": {
     changes: (s) => {
+      const k = s.kurgu || 1;
+      if (k === 2) {
+        // akım kaynağı: I sabit; R = ρ·(N·2πa) / kesit ; B = μ₀·μr·N·I/ℓ ; U = I·R ; P = I²·R
+        const rho = 0.02, a = 0.02, l0 = 0.2, mu0 = 4e-7 * Math.PI;
+        const st = (N, l, mur, kes) => { const R = (rho * N * 2 * Math.PI * a) / kes; return [(mu0 * mur * N * s.I) / l, s.I * R, s.I * s.I * R]; };
+        const A = st(s.N, l0, 1, 1);
+        const B = [st(2 * s.N, l0, 1, 1), st(s.N, 2 * l0, 1, 1), st(s.N, l0, 200, 1), st(s.N, l0, 1, 2), st(s.N / 2, l0, 1, 1)][s.sc - 1];
+        return [0, 1, 2].map((i) => [A[i], B[i]]);
+      }
+      if (k === 3) {
+        // F/ℓ = μ₀·IK·IL / (2π·d); alanlar B = μ₀·I / (2π·d)
+        const mu = 2e-7, f = (IK, IL, d) => [(mu * IK) / d, (mu * IL) / d, (mu * IK * IL) / d], d0 = s.d / 100;
+        const A = f(s.IK, s.IL, d0);
+        const B = [f(2 * s.IK, s.IL, d0), f(s.IK, s.IL, 2 * d0), f(3 * s.IK, s.IL, 3 * d0), f(s.IK, 2 * s.IL, d0), f(s.IK / 2, 2 * s.IL, d0)][s.sc - 1];
+        return [0, 1, 2].map((i) => [A[i], B[i]]);
+      }
+      if (k === 4) {
+        // ε = B·L·v ; I = ε/R ; F = B·I·L
+        const f = (B, L, v, R) => { const e = B * L * v, I = e / R; return [e, I, B * I * L]; };
+        const A = f(s.B, s.L, s.v, s.R);
+        const B = [f(s.B, s.L, 2 * s.v, s.R), f(s.B, s.L, s.v, 2 * s.R), f(s.B, 2 * s.L, s.v, 2 * s.R), f(s.B, s.L, 2 * s.v, 2 * s.R), f(s.B, s.L, s.v, s.R / 2)][s.sc - 1];
+        return [0, 1, 2].map((i) => [A[i], B[i]]);
+      }
+      if (k === 5) {
+        // Lorentz kuvveti = merkezcil: r = m·v / (q·B), T = 2π·m / (q·B), K = ½ m v²
+        const f = (m, v, B) => [(m * v) / B, (2 * Math.PI * m) / B, 0.5 * m * v * v], v0 = s.v * 1e6;
+        const A = f(1, v0, s.B);
+        const B = [f(1, 2 * v0, s.B), f(1, v0, 2 * s.B), f(4, v0 / 2, s.B), f(1, 2 * v0, 2 * s.B), f(2, v0, 2 * s.B)][s.sc - 1];
+        return [0, 1, 2].map((i) => [A[i], B[i]]);
+      }
       // fiziksel model: tel direnci = ρ·uzunluk, uzunluk = N·2πa ; B = μ₀·μr·N·I/ℓ ; P = V·I
       const rho = 0.02, a = 0.02, l0 = 0.2, mu0 = 4e-7 * Math.PI;
       const st = (N, l, V, mur) => { const R = rho * N * 2 * Math.PI * a, I = V / R; return [I, (mu0 * mur * N * I) / l, V * I]; };
