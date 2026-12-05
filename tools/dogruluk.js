@@ -2385,13 +2385,22 @@ const SOLVERS = {
     order: (s) => {
       // taşma uzunluğunu küçük adımlarla artır; masa kenarına göre net tork devirmeye dönünce dur
       const d = (L, P, G) => { let x = 0; const h = 1e-5; while (G * x <= P * (L / 2 - x)) x += h; return x - h / 2; };
+      const k = s.kurgu || 1, r4 = (x) => Math.round(x * 1e4) / 1e4;
+      if (k === 2) return { K: r4(s.LK - d(s.LK, s.PK, s.GK)), L: r4(s.LL - d(s.LL, s.PL, s.GL)), M: r4(s.LM - d(s.LM, s.PM, s.GM)) }; // platformda kalan boy
+      if (k === 3) return { K: s.PK + s.GK, L: s.PL + s.GL, M: s.PM + s.GM }; // ΣF = 0
+      if (k === 5) { const t = (L, P, G) => r4((G * P * L) / (2 * (P + G))); return { K: t(s.LK, s.PK, s.GK), L: t(s.LL, s.PL, s.GL), M: t(s.LM, s.PM, s.GM) }; } // yükün torku (kapalı form: eşitlikler tam çıksın)
+      if (k === 4) { // verilen taşmada G·e = P·(L/2 − e): G'yi eşik taramasıyla bul
+        const g = (L, P, e) => { let lo = 0, hi = 1e5; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (m * e <= P * (L / 2 - e)) lo = m; else hi = m; } return r4(lo); };
+        return { K: g(s.LK, s.PK, s.eK), L: g(s.LL, s.PL, s.eL), M: g(s.LM, s.PM, s.eM) };
+      }
       return { K: Math.round(d(s.LK, s.PK, s.GK) * 1e4) / 1e4, L: Math.round(d(s.LL, s.PL, s.GL) * 1e4) / 1e4, M: Math.round(d(s.LM, s.PM, s.GM) * 1e4) / 1e4 };
     },
   },
   "yazili-tork-el-arabasi": { parts: {
-    0: (s) => s.G * s.d1,
-    1: (s) => (s.G * s.d1) / s.d2,
-    2: (s) => s.G - (s.G * s.d1) / s.d2,
+    // k1 el arabası (G, d1, d2 → F); k2 ters (F → G); k3 fındıkkıran (F, d1, d2 → Fk, mafsal tepkisi); k4 iki taşıyıcı (G, a, b); k5 ters (F → d1)
+    0: (s) => { const k = s.kurgu || 1; return k === 4 ? s.G * s.b : k > 1 ? s.F * s.d2 : s.G * s.d1; },
+    1: (s) => { const k = s.kurgu || 1; return k === 2 ? (s.F * s.d2) / s.d1 : k === 3 ? (s.F * s.d2) / s.d1 : k === 4 ? (s.G * s.b) / (s.a + s.b) : k === 5 ? (s.F * s.d2) / s.G : (s.G * s.d1) / s.d2; },
+    2: (s) => { const k = s.kurgu || 1; return k === 2 ? (s.F * s.d2) / s.d1 - s.F : k === 3 ? (s.F * s.d2) / s.d1 - s.F : k === 4 ? s.G - (s.G * s.b) / (s.a + s.b) : k === 5 ? s.G - s.F : s.G - (s.G * s.d1) / s.d2; },
   } },
   // --- manyetizma, çeşitlendirme (fizik-manyetizma-gel.js): vektörel alanlar (Biot–Savart yönleri), F = I·L × B ---
   "fiz11-manyetizma-makara-icinde-tel-kuvvet": (s) => {
