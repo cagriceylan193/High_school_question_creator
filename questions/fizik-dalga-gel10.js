@@ -43,9 +43,25 @@
   const WFIRST = T("Mekanik dalgalar yayılmak için maddesel ortama ihtiyaç duyar; elektromanyetik dalgalar boşlukta da yayılır ve hepsi enine dalgadır. Ortamın sıkışıp genleşmesiyle ilerleyen ses gibi dalgalar boyuna; tel, ip ve zarda titreşimin yayılma doğrultusuna dik olduğu dalgalar enine dalgadır.",
     "Mechanical waves need a material medium; electromagnetic waves also travel through a vacuum and are all transverse. Waves that travel as compressions and rarefactions of the medium, such as sound, are longitudinal; waves on strings, ropes and membranes, where the vibration is perpendicular to the direction of travel, are transverse.",
     "Mechanische Wellen brauchen ein materielles Medium; elektromagnetische Wellen breiten sich auch im Vakuum aus und sind alle transversal. Wellen aus Verdichtungen und Verdünnungen des Mediums wie Schall sind longitudinal; Wellen auf Saiten, Seilen und Membranen, bei denen die Schwingung senkrecht zur Ausbreitung steht, sind transversal.");
-  const WI = (t) => T(`Dalgalar, yayılmak için ortama ihtiyaç duyup duymamalarına göre mekanik ya da elektromanyetik; titreşim doğrultusunun yayılma doğrultusuna göre enine ya da boyuna olarak sınıflandırılır. ${t[0]} Buna göre,`,
-    `Waves are classified as mechanical or electromagnetic according to whether they need a medium, and as transverse or longitudinal according to the direction of vibration relative to the direction of travel. ${t[1]} Accordingly,`,
-    `Wellen werden danach, ob sie ein Medium brauchen, in mechanische und elektromagnetische und nach der Schwingungsrichtung relativ zur Ausbreitungsrichtung in transversale und longitudinale eingeteilt. ${t[2]} Demnach:`);
+  const WLEAD = [
+    T("Dalgalar, yayılmak için ortama ihtiyaç duyup duymamalarına göre mekanik ya da elektromanyetik; titreşim doğrultusunun yayılma doğrultusuna göre enine ya da boyuna olarak sınıflandırılır.",
+      "Waves are classified as mechanical or electromagnetic according to whether they need a medium, and as transverse or longitudinal according to the direction of vibration relative to the direction of travel.",
+      "Wellen werden danach, ob sie ein Medium brauchen, in mechanische und elektromagnetische und nach der Schwingungsrichtung relativ zur Ausbreitungsrichtung in transversale und longitudinale eingeteilt."),
+    T("Her dalga için iki soru sorulur: maddesel bir ortam gerekiyor mu (gerekiyorsa mekanik, gerekmiyorsa elektromanyetik), titreşim yayılmaya dik mi (enine) yoksa aynı doğrultuda mı (boyuna)?",
+      "Two questions are asked about every wave: does it need a material medium (yes: mechanical, no: electromagnetic), and is the vibration perpendicular to the travel (transverse) or along it (longitudinal)?",
+      "Zu jeder Welle stellt man zwei Fragen: Braucht sie ein materielles Medium (ja: mechanisch, nein: elektromagnetisch), und schwingt sie senkrecht (transversal) oder längs (longitudinal) zur Ausbreitung?"),
+    T("Sınıflamada iki ölçüt kullanılır. Birincisi ortam: maddesel ortamda ilerleyenler mekanik, boşlukta da ilerleyenler elektromanyetiktir. İkincisi titreşim yönü: yayılmaya dikse enine, paralelse boyunadır.",
+      "Two criteria are used. The first is the medium: waves that need matter are mechanical, those that also cross a vacuum are electromagnetic. The second is the vibration: perpendicular to the travel means transverse, parallel means longitudinal.",
+      "Es gibt zwei Kriterien. Erstens das Medium: Wellen, die Materie brauchen, sind mechanisch, solche, die auch das Vakuum durchqueren, elektromagnetisch. Zweitens die Schwingung: senkrecht zur Ausbreitung transversal, parallel dazu longitudinal."),
+    T("Bir dalganın adı iki özelliğinden gelir: yayılmak için maddeye gerek duyması (mekanik) ya da duymaması (elektromanyetik) ve ortamdaki titreşimin yayılmaya göre dik (enine) ya da paralel (boyuna) olması.",
+      "A wave's name comes from two properties: needing matter to travel (mechanical) or not (electromagnetic), and having a vibration perpendicular (transverse) or parallel (longitudinal) to the travel.",
+      "Der Name einer Welle ergibt sich aus zwei Eigenschaften: Sie braucht Materie zur Ausbreitung (mechanisch) oder nicht (elektromagnetisch), und ihre Schwingung steht senkrecht (transversal) oder parallel (longitudinal) zur Ausbreitung."),
+    T("Aşağıdaki yargılarda dalgalar iki yönden adlandırılmıştır: maddesel ortama bağımlılık (mekanik, elektromanyetik) ve titreşimin yayılma doğrultusuna göre konumu (enine, boyuna).",
+      "In the statements below each wave is named in two ways: dependence on a material medium (mechanical, electromagnetic) and the vibration relative to the travel direction (transverse, longitudinal).",
+      "In den folgenden Aussagen wird jede Welle auf zwei Arten benannt: Abhängigkeit von einem materiellen Medium (mechanisch, elektromagnetisch) und Lage der Schwingung zur Ausbreitungsrichtung (transversal, longitudinal)."),
+  ];
+  let wiN = 0;
+  const WI = (t) => { const L = WLEAD[wiN++ % WLEAD.length]; return T(`${t[0]} ${L.tr} Buna göre,`, `${t[1]} ${L.en} Accordingly,`, `${t[2]} ${L.de} Demnach:`); };
   const WP = [
     { items: {
         tr: ["Gerili bir gitar telinde oluşan dalga", "Konuşurken havada yayılan ses", "Mikrodalga fırında yemeği ısıtan dalgalar", "Kablosuz internet (Wi-Fi) sinyali", "Bir ucundan ileri geri itilen sarmal yay boyunca ilerleyen sıkışmalar", "Bir ucu duvara bağlı ipin serbest ucu aşağı yukarı sallanınca ipte ilerleyen dalga"],

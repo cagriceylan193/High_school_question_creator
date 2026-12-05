@@ -77,10 +77,24 @@
   // ---------- 2) Akım makarası: uç kutupları ve pusulalar (FİZ.11.2.6) ----------
   // Ön yüzdeki tellerde akım yukarı (u = 1) ise sağ el kuralıyla manyetik alan makaranın içinde sola doğrudur: X (sol uç) N olur.
   // Eksen üzerindeki A ve B'de alan makara içindekiyle aynı yönde, makaranın tam üstündeki C'de ters yöndedir.
-  const BB = (tr, en, de) => ({ text: T(
-    tr + " Şekilde makaranın önden görünen tellerindeki akımın yönü oklarla gösterilmiştir. A ve B noktaları makaranın ekseni üzerinde, C noktası makaranın orta noktasının tam üstündedir; bu noktalara küçük pusulalar konuyor. Dünya'nın manyetik alanı önemsizdir. Buna göre,",
-    en + " The arrows show the direction of the current in the front wires of the coil. Points A and B lie on the coil's axis and point C is directly above the middle of the coil; small compasses are placed at these points. The Earth's magnetic field is negligible. Accordingly,",
-    de + " Die Pfeile zeigen die Stromrichtung in den vorderen Windungen der Spule. Die Punkte A und B liegen auf der Spulenachse, Punkt C genau über der Spulenmitte; an diese Punkte werden kleine Kompasse gestellt. Das Erdmagnetfeld ist vernachlässigbar. Demnach:") });
+  const BT = [
+    T(" Şekilde makaranın önden görünen tellerindeki akımın yönü oklarla gösterilmiştir. A ve B noktaları makaranın ekseni üzerinde, C noktası makaranın orta noktasının tam üstündedir; bu noktalara küçük pusulalar konuyor. Dünya'nın manyetik alanı önemsizdir. Buna göre,",
+      " The arrows show the direction of the current in the front wires of the coil. Points A and B lie on the coil's axis and point C is directly above the middle of the coil; small compasses are placed at these points. The Earth's magnetic field is negligible. Accordingly,",
+      " Die Pfeile zeigen die Stromrichtung in den vorderen Windungen der Spule. Die Punkte A und B liegen auf der Spulenachse, Punkt C genau über der Spulenmitte; an diese Punkte werden kleine Kompasse gestellt. Das Erdmagnetfeld ist vernachlässigbar. Demnach:"),
+    T(" Akım, makaranın ön yüzündeki sargılarda oklarla işaretlenmiştir. Pusulalar A ve B'ye (makara ekseni üzerinde, iki yanda) ve C'ye (makaranın tam ortasının üstüne) yerleştirilmiştir. Çevredeki başka mıknatıs ve Dünya'nın alanı hesaba katılmayacaktır. Bu durumda",
+      " The current in the front windings of the coil is marked by arrows. Compasses are placed at A and B (on the axis, one at each side) and at C (right above the middle of the coil). Other magnets and the Earth's field are ignored. In this situation",
+      " Der Strom in den vorderen Windungen der Spule ist durch Pfeile markiert. Kompasse stehen in A und B (auf der Achse, an beiden Seiten) und in C (genau über der Spulenmitte). Andere Magnete und das Erdfeld werden nicht berücksichtigt. In dieser Lage gilt:"),
+    T(" Makaranın görünen ön tellerinde akım okların gösterdiği yöndedir. Küçük birer pusula, makara ekseninin iki ucundaki A ve B noktalarına, bir pusula da makara ortasının hemen üstündeki C noktasına konmuştur. Çevrede başka manyetik etki yoktur. Bu verilere göre,",
+      " The current in the visible front wires of the coil flows as the arrows show. A small compass is placed at each of A and B at the two ends of the coil axis, and one at C just above the middle of the coil. There is no other magnetic influence nearby. From these data,",
+      " In den sichtbaren vorderen Drähten der Spule fließt der Strom in Pfeilrichtung. Je ein kleiner Kompass steht in A und B an den beiden Enden der Spulenachse und einer in C dicht über der Spulenmitte. Andere magnetische Einflüsse gibt es nicht. Nach diesen Angaben gilt:"),
+    T(" Oklar, makaranın önünden geçen tellerde akımın hangi yönde aktığını gösterir. A ile B makaranın iki yanında eksen üzerinde, C ise makaranın orta noktasının tam üzerinde bulunur ve üçüne de küçük pusula yerleştirilmiştir. Yalnız makaranın alanı etkilidir. Bu bilgilere göre,",
+      " The arrows show which way the current flows in the wires passing in front of the coil. A and B lie on the axis on either side of the coil and C is exactly above its midpoint; a small compass is put at each of the three. Only the coil's own field acts. According to this,",
+      " Die Pfeile zeigen, in welcher Richtung der Strom in den vorn verlaufenden Drähten der Spule fließt. A und B liegen beiderseits der Spule auf der Achse, C genau über der Mitte; an allen drei Punkten steht ein kleiner Kompass. Nur das Feld der Spule wirkt. Danach gilt:"),
+    T(" Şekildeki oklar, makaranın ön tellerindeki akımın yönünü verir. Makara ekseninin uzantısında A ve B, orta noktanın dik üstünde C bulunur; her birine küçük bir pusula konulmuştur. Dünya'nın ve çevredeki cisimlerin manyetik etkisi yok sayılır. Buna göre,",
+      " The arrows in the figure give the direction of the current in the front wires of the coil. A and B lie on the extension of the coil axis and C directly above the midpoint; a small compass is placed at each. The magnetic effect of the Earth and nearby objects is ignored. Given this,",
+      " Die Pfeile in der Abbildung geben die Stromrichtung in den vorderen Drähten der Spule an. A und B liegen in der Verlängerung der Spulenachse, C senkrecht über dem Mittelpunkt; an jedem Punkt steht ein kleiner Kompass. Die magnetische Wirkung der Erde und naher Gegenstände wird vernachlässigt. Daraus folgt:"),
+  ];
+  const BB = (tr, en, de, i = 0) => ({ text: T(tr + BT[i].tr, en + BT[i].en, de + BT[i].de) });
   QB.add({
     id: "fiz10-manyetizma-bobin-kutup-pusula-yargi", subject: "fizik", topic: "manyetizma", grade: 10, level: 2,
     outcome: "FİZ.11.2.6", beceri: ["FBAB10"],
@@ -104,16 +118,16 @@
       {},
       BB("Bir hurdalıktaki vincin elektromıknatısı, demir çekirdeğe sarılmış bir akım makarasıdır; makaranın uçları X ve Y ile gösterilmiştir.",
         "The electromagnet of a crane in a scrapyard is a coil wound on an iron core; the ends of the coil are labelled X and Y.",
-        "Der Elektromagnet eines Krans auf einem Schrottplatz ist eine auf einen Eisenkern gewickelte Spule; ihre Enden sind mit X und Y bezeichnet."),
+        "Der Elektromagnet eines Krans auf einem Schrottplatz ist eine auf einen Eisenkern gewickelte Spule; ihre Enden sind mit X und Y bezeichnet.", 1),
       BB("Bir binanın elektrikli kapı kilidinde, akım geçince sürgüyü çeken bir akım makarası vardır; makaranın uçları X ve Y ile gösterilmiştir.",
         "A building's electric door lock contains a coil that pulls the bolt when a current flows; the ends of the coil are labelled X and Y.",
-        "Ein elektrisches Türschloss enthält eine Spule, die bei Stromfluss den Riegel anzieht; die Enden der Spule sind mit X und Y bezeichnet."),
+        "Ein elektrisches Türschloss enthält eine Spule, die bei Stromfluss den Riegel anzieht; die Enden der Spule sind mit X und Y bezeichnet.", 2),
       BB("Bir okul zilinin içinde, akım geçtiğinde demir çubuğu çekerek tokmağı zile vurduran bir akım makarası bulunur; makaranın uçları X ve Y ile gösterilmiştir.",
         "Inside a school bell there is a coil that, when a current flows, pulls an iron bar so that the hammer strikes the bell; the ends of the coil are labelled X and Y.",
-        "In einer Schulklingel befindet sich eine Spule, die bei Stromfluss einen Eisenstab anzieht, sodass der Klöppel gegen die Glocke schlägt; die Enden der Spule sind mit X und Y bezeichnet."),
+        "In einer Schulklingel befindet sich eine Spule, die bei Stromfluss einen Eisenstab anzieht, sodass der Klöppel gegen die Glocke schlägt; die Enden der Spule sind mit X und Y bezeichnet.", 3),
       BB("Bir bilim merkezindeki oyuncak manyetik trenin rayına yerleştirilmiş akım makaralarından biri inceleniyor; makaranın uçları X ve Y ile gösterilmiştir.",
         "One of the coils built into the track of a toy magnetic train at a science centre is examined; the ends of the coil are labelled X and Y.",
-        "Eine der Spulen in der Schiene einer Spielzeug-Magnetbahn in einem Wissenschaftszentrum wird untersucht; die Enden der Spule sind mit X und Y bezeichnet."),
+        "Eine der Spulen in der Schiene einer Spielzeug-Magnetbahn in einem Wissenschaftszentrum wird untersucht; die Enden der Spule sind mit X und Y bezeichnet.", 4),
     ],
     figure: (v, f) => {
       const s = f.svg(320, 186);

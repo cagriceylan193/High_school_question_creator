@@ -92,10 +92,24 @@
   // ---------- 2) Yazılı: sürtünmede aktarılan elektron sayısı ----------
   // Cismin yükü q = k · 0,16 nC (k tam sayı); e = 1,6·10⁻¹⁹ C → n = q / e = k · 10⁹ elektron. Öteki cismin yükü −q.
   // sg = +1: cisim elektron kaybetti (pozitif), −1: kazandı (negatif). Kütle: elektron kazanan cismin kütlesi artar.
-  const EL = (tr, en, de, sg) => ({ vars: { k: { min: 5, max: 40 }, sg, q: "sg * k * 0.16", qo: "-q" }, text: T(
-    tr + " Ölçülen yük {q:2} nC'dir. Elektronun yükünün büyüklüğü e = 1,6·10<sup>−19</sup> C, kütlesi 9,1·10<sup>−31</sup> kilogramdır; 1 nC = 10<sup>−9</sup> C'dir. Sürtünmeden önce iki cisim de yüksüzdür ve yük yalnız bu iki cisim arasında aktarılmıştır. Buna göre aşağıdaki soruları cevaplayınız.",
-    en + " The measured charge is {q:2} nC. The elementary charge is e = 1.6·10<sup>−19</sup> C and the electron mass is 9.1·10<sup>−31</sup> kilograms; 1 nC = 10<sup>−9</sup> C. Before rubbing both bodies are uncharged, and charge has moved only between these two bodies. Answer the following questions.",
-    de + " Die gemessene Ladung beträgt {q:2} nC. Elementarladung e = 1,6·10<sup>−19</sup> C, Elektronenmasse 9,1·10<sup>−31</sup> Kilogramm; 1 nC = 10<sup>−9</sup> C. Vor dem Reiben sind beide Körper ungeladen, und Ladung wurde nur zwischen diesen beiden Körpern übertragen. Beantworte die folgenden Fragen.") });
+  const ET = [
+    T(" Ölçülen yük {q:2} nC'dir. Elektronun yükünün büyüklüğü e = 1,6·10<sup>−19</sup> C, kütlesi 9,1·10<sup>−31</sup> kilogramdır; 1 nC = 10<sup>−9</sup> C'dir. Sürtünmeden önce iki cisim de yüksüzdür ve yük yalnız bu iki cisim arasında aktarılmıştır. Buna göre aşağıdaki soruları cevaplayınız.",
+      " The measured charge is {q:2} nC. The elementary charge is e = 1.6·10<sup>−19</sup> C and the electron mass is 9.1·10<sup>−31</sup> kilograms; 1 nC = 10<sup>−9</sup> C. Before rubbing both bodies are uncharged, and charge has moved only between these two bodies. Answer the following questions.",
+      " Die gemessene Ladung beträgt {q:2} nC. Elementarladung e = 1,6·10<sup>−19</sup> C, Elektronenmasse 9,1·10<sup>−31</sup> Kilogramm; 1 nC = 10<sup>−9</sup> C. Vor dem Reiben sind beide Körper ungeladen, und Ladung wurde nur zwischen diesen beiden Körpern übertragen. Beantworte die folgenden Fragen."),
+    T(" Elektrometre {q:2} nC gösteriyor. Alınacak değerler: e = 1,6·10<sup>−19</sup> C ve elektron kütlesi 9,1·10<sup>−31</sup> kilogram (1 nC = 10<sup>−9</sup> C). Cisimler sürtünmeden önce nötrdü; elektronlar başka bir yere gitmeden yalnız bu ikili arasında el değiştirdi. Aşağıdakileri bulunuz.",
+      " The electrometer reads {q:2} nC. Use e = 1.6·10<sup>−19</sup> C and an electron mass of 9.1·10<sup>−31</sup> kilograms (1 nC = 10<sup>−9</sup> C). The bodies were neutral before rubbing; electrons passed only between this pair and went nowhere else. Find the following.",
+      " Das Elektrometer zeigt {q:2} nC. Zu verwenden: e = 1,6·10<sup>−19</sup> C und Elektronenmasse 9,1·10<sup>−31</sup> Kilogramm (1 nC = 10<sup>−9</sup> C). Die Körper waren vor dem Reiben neutral; Elektronen wechselten nur zwischen diesem Paar und gingen sonst nirgendwohin. Bestimme Folgendes."),
+    T(" Okunan yük değeri {q:2} nC'dir (1 nC = 10<sup>−9</sup> C). Sürtünmeden önce iki cisim yüksüz kabul edilir ve elektron alışverişi yalnızca ikisi arasında gerçekleşir. Temel yük e = 1,6·10<sup>−19</sup> C, elektronun kütlesi 9,1·10<sup>−31</sup> kilogramdır. Soruları buna göre yanıtlayınız.",
+      " The charge read is {q:2} nC (1 nC = 10<sup>−9</sup> C). Both bodies are taken as uncharged before rubbing and electrons are exchanged only between the two. The elementary charge is e = 1.6·10<sup>−19</sup> C and the electron mass 9.1·10<sup>−31</sup> kilograms. Answer the questions accordingly.",
+      " Der abgelesene Wert ist {q:2} nC (1 nC = 10<sup>−9</sup> C). Beide Körper gelten vor dem Reiben als ungeladen, Elektronen werden nur zwischen beiden ausgetauscht. Elementarladung e = 1,6·10<sup>−19</sup> C, Elektronenmasse 9,1·10<sup>−31</sup> Kilogramm. Beantworte die Fragen entsprechend."),
+    T(" Yük ölçümü {q:2} nC vermiştir. Kullanılacak sabitler: e = 1,6·10<sup>−19</sup> C, m<sub>e</sub> = 9,1·10<sup>−31</sup> kilogram; 1 nC = 10<sup>−9</sup> C. İşlem başlamadan iki cismin de toplam yükü sıfırdı ve dışarıyla yük alışverişi olmadı. Buna göre aşağıdaki sorulara cevap veriniz.",
+      " The charge measurement gave {q:2} nC. Constants to use: e = 1.6·10<sup>−19</sup> C, m<sub>e</sub> = 9.1·10<sup>−31</sup> kilograms; 1 nC = 10<sup>−9</sup> C. Before the process both bodies had zero total charge and no charge was exchanged with the surroundings. Answer the questions below.",
+      " Die Ladungsmessung ergab {q:2} nC. Konstanten: e = 1,6·10<sup>−19</sup> C, m<sub>e</sub> = 9,1·10<sup>−31</sup> Kilogramm; 1 nC = 10<sup>−9</sup> C. Vor dem Vorgang hatten beide Körper die Gesamtladung null, und mit der Umgebung wurde keine Ladung ausgetauscht. Beantworte die folgenden Fragen."),
+    T(" Cihazın gösterdiği yük {q:2} nC'dir; 1 nC = 10<sup>−9</sup> C. Başlangıçta iki cisim de elektriksel olarak nötrdü, sürtünmede yük dışarıya sızmadı. e = 1,6·10<sup>−19</sup> C ve elektron kütlesi 9,1·10<sup>−31</sup> kilogram alınız. Sorulanları hesaplayıp açıklayınız.",
+      " The device shows a charge of {q:2} nC; 1 nC = 10<sup>−9</sup> C. Both bodies were electrically neutral at the start and no charge leaked out during rubbing. Take e = 1.6·10<sup>−19</sup> C and an electron mass of 9.1·10<sup>−31</sup> kilograms. Calculate and explain what is asked.",
+      " Das Gerät zeigt eine Ladung von {q:2} nC; 1 nC = 10<sup>−9</sup> C. Beide Körper waren anfangs elektrisch neutral, beim Reiben ging keine Ladung nach außen verloren. Nimm e = 1,6·10<sup>−19</sup> C und eine Elektronenmasse von 9,1·10<sup>−31</sup> Kilogramm. Berechne und erkläre das Gefragte."),
+  ];
+  const EL = (tr, en, de, sg, i = 0) => ({ vars: { k: { min: 5, max: 40 }, sg, q: "sg * k * 0.16", qo: "-q" }, text: T(tr + ET[i].tr, en + ET[i].en, de + ET[i].de) });
   const OBJ = { tr: ["balonun", "cam çubuğun", "tarağın", "yün bezin", "pleksiglas levhanın"], en: ["the balloon", "the glass rod", "the comb", "the wool cloth", "the acrylic sheet"], de: ["des Ballons", "des Glasstabs", "des Kamms", "des Wolltuchs", "der Acrylglasplatte"] };
   const OTH = { tr: ["kazağın", "ipek kumaşın", "saçın", "PVC borunun", "yün bezin"], en: ["the jumper", "the silk cloth", "the hair", "the PVC pipe", "the wool cloth"], de: ["des Pullovers", "des Seidentuchs", "der Haare", "des PVC-Rohrs", "des Wolltuchs"] };
   const ob = (l) => `{if:kurgu == 1|${OBJ[l][0]}|{if:kurgu == 2|${OBJ[l][1]}|{if:kurgu == 3|${OBJ[l][2]}|{if:kurgu == 4|${OBJ[l][3]}|${OBJ[l][4]}}}}}`;
@@ -137,16 +151,16 @@
       {},
       EL("Laboratuvarda bir öğrenci cam çubuğu ipek kumaşa sürtüyor ve çubuğun yükünü bir elektrometreyle ölçüyor.",
         "In the lab a student rubs a glass rod with a silk cloth and measures the rod's charge with an electrometer.",
-        "Im Labor reibt ein Schüler einen Glasstab mit einem Seidentuch und misst die Ladung des Stabs mit einem Elektrometer.", 1),
+        "Im Labor reibt ein Schüler einen Glasstab mit einem Seidentuch und misst die Ladung des Stabs mit einem Elektrometer.", 1, 1),
       EL("Kuru ve temiz saçlarını plastik bir tarakla tarayan bir öğrenci, tarağın yükünü okuldaki elektrometreyle ölçüyor.",
         "A student combs her dry, clean hair with a plastic comb and measures the comb's charge with the school electrometer.",
-        "Eine Schülerin kämmt ihr trockenes, sauberes Haar mit einem Kunststoffkamm und misst die Ladung des Kamms mit dem Elektrometer der Schule.", -1),
+        "Eine Schülerin kämmt ihr trockenes, sauberes Haar mit einem Kunststoffkamm und misst die Ladung des Kamms mit dem Elektrometer der Schule.", -1, 2),
       EL("Bir tesisatçı, PVC bir boruyu yün bir bezle silerken bezin elektriklendiğini fark ediyor; bezin yükü bir elektrometreyle ölçülüyor.",
         "A plumber notices that a wool cloth becomes charged while wiping a PVC pipe; the cloth's charge is measured with an electrometer.",
-        "Ein Installateur bemerkt, dass sich ein Wolltuch beim Abwischen eines PVC-Rohrs auflädt; die Ladung des Tuchs wird mit einem Elektrometer gemessen.", 1),
+        "Ein Installateur bemerkt, dass sich ein Wolltuch beim Abwischen eines PVC-Rohrs auflädt; die Ladung des Tuchs wird mit einem Elektrometer gemessen.", 1, 3),
       EL("Bir vitrin camı yerine kullanılan pleksiglas (akrilik) levha yün bir bezle parlatılıyor; levhanın yükü bir elektrometreyle ölçülüyor.",
         "An acrylic (Plexiglas) sheet used as a shop-window pane is polished with a wool cloth; the sheet's charge is measured with an electrometer.",
-        "Eine als Schaufensterscheibe verwendete Acrylglasplatte wird mit einem Wolltuch poliert; die Ladung der Platte wird mit einem Elektrometer gemessen.", -1),
+        "Eine als Schaufensterscheibe verwendete Acrylglasplatte wird mit einem Wolltuch poliert; die Ladung der Platte wird mit einem Elektrometer gemessen.", -1, 4),
     ],
   });
 

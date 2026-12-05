@@ -200,10 +200,24 @@
   // ---------- 4) Boy aynasında kendini görme (FİZ.11.3.2) ----------
   // Göz yüksekliği e = H − g. Ayakkabı ucu, aynada yüksekliği e/2 olan noktadan; başın tepesi (H + e)/2 noktasından yansıyarak görülür.
   // Bu yükseklikler aynaya olan uzaklığa bağlı değildir; tam görmek için gereken en kısa ayna H/2'dir.
-  const BA = (tr, en, de) => ({ text: T(
-    tr + " Kişinin boyu {H} cm'dir ve gözleri başının tepesinden {g} cm aşağıdadır. Düşey duvardaki boy aynasının alt kenarı yerden {bm} cm, üst kenarı {tp} cm yüksekliktedir; kişi aynanın tam karşısında, aynadan {x} m uzakta dik duruyor. Buna göre,",
-    en + " The person is {H} cm tall and their eyes are {g} cm below the top of the head. The full-length mirror on the vertical wall has its lower edge {bm} cm and its upper edge {tp} cm above the floor; the person stands upright directly in front of it, {x} m away. Accordingly,",
-    de + " Die Person ist {H} cm groß, ihre Augen liegen {g} cm unter dem Scheitel. Der Spiegel an der senkrechten Wand hat seine Unterkante {bm} cm und seine Oberkante {tp} cm über dem Boden; die Person steht aufrecht genau davor, {x} m entfernt. Demnach:") });
+  const BAT = [
+    T(" Kişinin boyu {H} cm'dir ve gözleri başının tepesinden {g} cm aşağıdadır. Düşey duvardaki boy aynasının alt kenarı yerden {bm} cm, üst kenarı {tp} cm yüksekliktedir; kişi aynanın tam karşısında, aynadan {x} m uzakta dik duruyor. Buna göre,",
+      " The person is {H} cm tall and their eyes are {g} cm below the top of the head. The full-length mirror on the vertical wall has its lower edge {bm} cm and its upper edge {tp} cm above the floor; the person stands upright directly in front of it, {x} m away. Accordingly,",
+      " Die Person ist {H} cm groß, ihre Augen liegen {g} cm unter dem Scheitel. Der Spiegel an der senkrechten Wand hat seine Unterkante {bm} cm und seine Oberkante {tp} cm über dem Boden; die Person steht aufrecht genau davor, {x} m entfernt. Demnach:"),
+    T(" Boyu {H} cm olan kişinin gözleri tepesinin {g} cm altındadır. Aynanın alt ucu zeminden {bm} cm, üst ucu {tp} cm yukarıdadır ve ayna duvara düşey asılmıştır. Kişi, aynanın karşısında ve ona {x} m mesafede ayakta, dik biçimde durmaktadır. Bu durumda,",
+      " The person, {H} cm tall, has eyes {g} cm below the crown. The bottom end of the mirror is {bm} cm and its top end {tp} cm above the ground, and the mirror hangs vertically on the wall. The person stands upright facing the mirror at a distance of {x} m. In this case,",
+      " Die {H} cm große Person hat die Augen {g} cm unter dem Scheitel. Das untere Ende des Spiegels liegt {bm} cm, das obere {tp} cm über dem Boden; der Spiegel hängt senkrecht an der Wand. Die Person steht aufrecht vor dem Spiegel in {x} m Abstand. In diesem Fall gilt:"),
+    T(" Duvara dik asılan aynanın kenarları zeminden {bm} cm ile {tp} cm yüksekliktedir. Karşısında {x} m ötede dimdik duran kişinin boyu {H} cm, göz seviyesi baş tepesinden {g} cm aşağıdadır. Aynadaki görüntüyle ilgili olarak,",
+      " The edges of the mirror, hung perpendicular to the floor, are {bm} cm and {tp} cm above the ground. The person standing straight {x} m in front of it is {H} cm tall, with the eye level {g} cm below the top of the head. About the image in the mirror,",
+      " Die Kanten des senkrecht hängenden Spiegels liegen {bm} cm und {tp} cm über dem Boden. Die {x} m davor aufrecht stehende Person ist {H} cm groß, ihre Augenhöhe liegt {g} cm unter dem Scheitel. Zum Bild im Spiegel gilt:"),
+    T(" Aynanın en alçak noktası yerden {bm} cm, en yüksek noktası {tp} cm yüksektedir; ayna düşeydir. Boyu {H} cm olan kişinin göz hizası, başının en üst noktasından {g} cm aşağıdadır ve kişi aynaya {x} m uzaklıkta, tam karşısında dik durmaktadır. Buna göre,",
+      " The lowest point of the mirror is {bm} cm and its highest point {tp} cm above the floor; the mirror is vertical. The person, {H} cm tall, has the eye level {g} cm below the highest point of the head and stands upright exactly opposite the mirror, {x} m away. Accordingly,",
+      " Der tiefste Punkt des Spiegels liegt {bm} cm, der höchste {tp} cm über dem Boden; der Spiegel steht senkrecht. Die {H} cm große Person hat die Augenhöhe {g} cm unter dem höchsten Punkt des Kopfes und steht aufrecht genau gegenüber, {x} m entfernt. Demnach:"),
+    T(" Kişi {x} m uzaktan, aynanın tam karşısında ve dik durarak bakıyor; boyu {H} cm, göz seviyesi tepeden {g} cm aşağıdadır. Düşey aynanın yerden yüksekliği alt kenarda {bm} cm, üst kenarda {tp} cm olarak ölçülmüştür. Bu ölçülere göre,",
+      " The person looks from {x} m away, exactly facing the mirror and standing upright; they are {H} cm tall with the eye level {g} cm below the top. The height of the vertical mirror above the floor was measured as {bm} cm at the lower edge and {tp} cm at the upper edge. From these measurements,",
+      " Die Person schaut aus {x} m Entfernung, genau gegenüber und aufrecht stehend; sie ist {H} cm groß, die Augenhöhe liegt {g} cm unter dem Scheitel. Die Höhe des senkrechten Spiegels über dem Boden wurde mit {bm} cm an der Unterkante und {tp} cm an der Oberkante gemessen. Nach diesen Maßen gilt:"),
+  ];
+  const BA = (tr, en, de, i = 0) => ({ text: T(tr + BAT[i].tr, en + BAT[i].en, de + BAT[i].de) });
   QB.add({
     id: "fiz10-optik-boy-aynasi-kendini-gorme-yargi", subject: "fizik", topic: "optik", grade: 10, level: 2,
     outcome: "FİZ.11.3.2", beceri: ["FBAB9"],
@@ -227,10 +241,10 @@
     // Kurgular: deneme kabini, spor salonu, dans stüdyosu, okul koridoru, otel odası
     scenarios: [
       {},
-      BA("Bir spor salonunda bir sporcu, hareketlerinin duruşunu duvardaki boy aynasında kontrol ediyor.", "In a gym, an athlete checks their posture in the full-length mirror on the wall.", "In einem Fitnessstudio kontrolliert eine Sportlerin ihre Haltung im Ganzkörperspiegel an der Wand."),
-      BA("Bir dans stüdyosunda bir dansçı, dönüşe başlamadan önce duruşunu aynada inceliyor.", "In a dance studio, a dancer studies their stance in the mirror before starting a turn.", "In einem Tanzstudio betrachtet ein Tänzer vor einer Drehung seine Haltung im Spiegel."),
-      BA("Okul koridoruna yeni bir boy aynası asılıyor; bir öğrenci ayna yerleştirildikten sonra karşısına geçip kendine bakıyor.", "A new full-length mirror is hung in the school corridor; a student stands in front of it and looks at themselves.", "Im Schulflur wird ein neuer Ganzkörperspiegel aufgehängt; ein Schüler stellt sich davor und betrachtet sich."),
-      BA("Bir otel odasında dolap kapağına yapıştırılmış bir boy aynası vardır; bir misafir aynanın karşısına geçiyor.", "In a hotel room, a full-length mirror is fixed to the wardrobe door; a guest stands in front of it.", "In einem Hotelzimmer ist ein Ganzkörperspiegel an der Schranktür befestigt; ein Gast stellt sich davor."),
+      BA("Bir spor salonunda bir sporcu, hareketlerinin duruşunu duvardaki boy aynasında kontrol ediyor.", "In a gym, an athlete checks their posture in the full-length mirror on the wall.", "In einem Fitnessstudio kontrolliert eine Sportlerin ihre Haltung im Ganzkörperspiegel an der Wand.", 1),
+      BA("Bir dans stüdyosunda bir dansçı, dönüşe başlamadan önce duruşunu aynada inceliyor.", "In a dance studio, a dancer studies their stance in the mirror before starting a turn.", "In einem Tanzstudio betrachtet ein Tänzer vor einer Drehung seine Haltung im Spiegel.", 2),
+      BA("Okul koridoruna yeni bir boy aynası asılıyor; bir öğrenci ayna yerleştirildikten sonra karşısına geçip kendine bakıyor.", "A new full-length mirror is hung in the school corridor; a student stands in front of it and looks at themselves.", "Im Schulflur wird ein neuer Ganzkörperspiegel aufgehängt; ein Schüler stellt sich davor und betrachtet sich.", 3),
+      BA("Bir otel odasında dolap kapağına yapıştırılmış bir boy aynası vardır; bir misafir aynanın karşısına geçiyor.", "In a hotel room, a full-length mirror is fixed to the wardrobe door; a guest stands in front of it.", "In einem Hotelzimmer ist ein Ganzkörperspiegel an der Schranktür befestigt; ein Gast stellt sich davor.", 4),
     ],
     figure: (v, f) => {
       const s = f.svg(320, 216);

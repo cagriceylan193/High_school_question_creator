@@ -151,10 +151,25 @@
 
   // ---------- 3) Yazılı: ısıtıcı telinde ölçer okumaları (FİZ.10.3.3) ----------
   const RI = (a) => `0.5 * ${a}`;
-  const OI = (tr, en, de) => ({ text: T(
-    tr + " Tel, sıcaklığı değişse de direnci değişmeyecek biçimde üretilmiştir. Tel bir üretece bağlanıyor; tele seri bağlı bir ampermetre ve tel uçlarına paralel bağlı bir voltmetreyle üç ölçüm yapılıyor. Sonuçlar tabloda verilmiştir. Ölçerler idealdir. Buna göre aşağıdaki soruları cevaplayınız.",
-    en + " The wire is made so that its resistance does not change with temperature. The wire is connected to a supply; with an ammeter in series and a voltmeter across the wire, three measurements are taken; the results are in the table. The meters are ideal. Answer the following questions.",
-    de + " Der Draht ist so gebaut, dass sich sein Widerstand mit der Temperatur nicht ändert. Der Draht wird an eine Spannungsquelle angeschlossen; mit einem Strommesser in Reihe und einem Spannungsmesser parallel zum Draht werden drei Messungen gemacht; die Ergebnisse stehen in der Tabelle. Die Messgeräte sind ideal. Beantworte die folgenden Fragen.") });
+  const OT = [
+    T(" Tel, sıcaklığı değişse de direnci değişmeyecek biçimde üretilmiştir. Tel bir üretece bağlanıyor; tele seri bağlı bir ampermetre ve tel uçlarına paralel bağlı bir voltmetreyle üç ölçüm yapılıyor. Sonuçlar tabloda verilmiştir. Ölçerler idealdir. Buna göre aşağıdaki soruları cevaplayınız.",
+      " The wire is made so that its resistance does not change with temperature. The wire is connected to a supply; with an ammeter in series and a voltmeter across the wire, three measurements are taken; the results are in the table. The meters are ideal. Answer the following questions.",
+      " Der Draht ist so gebaut, dass sich sein Widerstand mit der Temperatur nicht ändert. Der Draht wird an eine Spannungsquelle angeschlossen; mit einem Strommesser in Reihe und einem Spannungsmesser parallel zum Draht werden drei Messungen gemacht; die Ergebnisse stehen in der Tabelle. Die Messgeräte sind ideal. Beantworte die folgenden Fragen."),
+    T(" Üç farklı gerilimde yapılan ölçümler tabloya işlenmiştir; tel ısınsa bile direnci sabit kabul edilecektir. Akım, tele seri bağlı ampermetreden; gerilim, tel uçlarına bağlı voltmetreden okunmuştur. Her iki ölçer de idealdir. Aşağıdaki soruları yanıtlayınız.",
+      " Readings at three different voltages are entered in the table; the resistance is to be taken as constant even if the wire warms up. The current was read on an ammeter in series with the wire and the voltage on a voltmeter across it. Both meters are ideal. Answer the questions below.",
+      " Die Messwerte bei drei verschiedenen Spannungen stehen in der Tabelle; der Widerstand gilt als konstant, auch wenn sich der Draht erwärmt. Der Strom wurde an einem Strommesser in Reihe, die Spannung an einem Spannungsmesser über dem Draht abgelesen. Beide Geräte sind ideal. Beantworte die folgenden Fragen."),
+    T(" Telin uçlarına üç ayrı gerilim uygulanıp ampermetre (seri) ve voltmetre (paralel) okumaları tabloya yazılmıştır. Telin direncinin sıcaklıkla değişmediği varsayılır; ölçerlerin iç direnci ideal alınır. Tabloya göre aşağıdakileri bulunuz.",
+      " Three different voltages were applied across the wire and the ammeter (series) and voltmeter (parallel) readings were written in the table. The resistance of the wire is assumed not to change with temperature; the meters are taken as ideal. Using the table, find the following.",
+      " An den Draht wurden drei verschiedene Spannungen angelegt und die Anzeigen von Strommesser (Reihe) und Spannungsmesser (parallel) in die Tabelle eingetragen. Der Widerstand des Drahts ändere sich nicht mit der Temperatur; die Messgeräte gelten als ideal. Bestimme anhand der Tabelle Folgendes."),
+    T(" Ölçüm tablosunda üç ayrı gerilim ve bunlara karşılık gelen akım değerleri yer alıyor. Akım ampermetreyle (seri), gerilim voltmetreyle (paralel) ölçülmüştür; direncin sıcaklıktan etkilenmediği ve ölçerlerin ideal olduğu kabul edilir. Soruları tabloya bakarak cevaplayınız.",
+      " The table lists three voltages with the corresponding currents. The current was measured with an ammeter (series) and the voltage with a voltmeter (parallel); the resistance is taken as unaffected by temperature and the meters as ideal. Answer the questions from the table.",
+      " Die Tabelle enthält drei Spannungen mit den zugehörigen Stromstärken. Der Strom wurde mit einem Strommesser (Reihe), die Spannung mit einem Spannungsmesser (parallel) gemessen; der Widerstand gilt als temperaturunabhängig, die Messgeräte als ideal. Beantworte die Fragen anhand der Tabelle."),
+    T(" Telden geçen akım ve uçları arasındaki gerilim, üç ayrı durumda ölçülüp tabloya geçirilmiştir (ampermetre seri, voltmetre paralel). Tel ısınırken direncinin değişmediği, ölçerlerin de ideal olduğu varsayılacaktır. Buna göre sorulanları hesaplayınız.",
+      " The current through the wire and the voltage across it were measured in three different cases and entered in the table (ammeter in series, voltmeter in parallel). The resistance is assumed not to change as the wire heats, and the meters are ideal. Calculate what is asked.",
+      " Der Strom durch den Draht und die Spannung an ihm wurden in drei Fällen gemessen und in die Tabelle eingetragen (Strommesser in Reihe, Spannungsmesser parallel). Der Widerstand ändere sich beim Erwärmen nicht, die Messgeräte sind ideal. Berechne das Gefragte."),
+  ];
+  const OI = (tr, en, de, i = 0) => ({ text: T(tr + OT[i].tr, en + OT[i].en, de + OT[i].de) });
+  const KS = (xs) => xs.slice(0, -1).reduceRight((acc, x, i) => `{if:kurgu == ${i + 1}|${x}|${acc}}`, xs[xs.length - 1]);
   QB.add({
     id: "yazili-elektrik-isitici-tel-olcer-tablosu", subject: "fizik", topic: "elektrik", grade: 10, level: 2,
     outcome: "FİZ.10.3.3", beceri: ["FBAB10"],
@@ -175,10 +190,14 @@
           "R = V / I: {V1} / {I1} = {V2} / {I2} = {V3} / {I3} = {R} Ω. The ratio is the same for every reading, so the wire obeys Ohm's law.",
           "R = U / I: {V1} / {I1} = {V2} / {I2} = {V3} / {I3} = {R} Ω. Das Verhältnis ist bei jeder Messung gleich, der Draht gehorcht dem ohmschen Gesetz.") },
       { kind: "number", points: 2, unit: "A", answer: "Iq", decimals: 1,
-        text: T("Voltmetre {Vq} V gösterdiğinde ampermetre kaç amper gösterir?", "When the voltmeter reads {Vq} V, what does the ammeter read, in amperes?", "Was zeigt der Strommesser in Ampere an, wenn der Spannungsmesser {Vq} V anzeigt?"),
+        text: T(KS(["Voltmetre {Vq} V gösterdiğinde ampermetre kaç amper gösterir?", "Isıtıcı {Vq} V'luk bir kaynağa bağlanırsa telinden kaç amper akım geçer?", "Teknisyen tele {Vq} V uygularsa ampermetre kaç amper gösterir?", "Tablanın teline {Vq} V'luk bir gerilim uygulanırsa teldeki akım kaç amper olur?", "Kablo {Vq} V'luk bir transformatör çıkışına bağlanırsa ampermetre kaç amper gösterir?"]),
+          KS(["When the voltmeter reads {Vq} V, what does the ammeter read, in amperes?", "If the heater is connected to a {Vq} V supply, what current flows through its wire, in amperes?", "If the technician applies {Vq} V to the wire, what does the ammeter read, in amperes?", "If {Vq} V is applied to the wire of the bed, what is the current in the wire, in amperes?", "If the cable is connected to a {Vq} V transformer output, what does the ammeter read, in amperes?"]),
+          KS(["Was zeigt der Strommesser in Ampere an, wenn der Spannungsmesser {Vq} V anzeigt?", "Welcher Strom fließt in Ampere durch den Draht, wenn der Heizer an eine Quelle mit {Vq} V angeschlossen wird?", "Was zeigt der Strommesser in Ampere an, wenn der Techniker {Vq} V an den Draht legt?", "Wie groß ist der Strom im Draht in Ampere, wenn an den Draht des Druckbetts {Vq} V angelegt werden?", "Was zeigt der Strommesser in Ampere an, wenn das Kabel an einen Trafoausgang mit {Vq} V angeschlossen wird?"])),
         solution: T("I = V / R = {Vq} / {R} = {Iq} A.", "I = V / R = {Vq} / {R} = {Iq} A.", "I = U / R = {Vq} / {R} = {Iq} A.") },
       { kind: "number", points: 1, unit: "W", answer: "P3", decimals: 1,
-        text: T("3. ölçümde telin harcadığı elektriksel güç kaç watttır?", "What electrical power does the wire use in reading 3, in watts?", "Welche elektrische Leistung nimmt der Draht bei Messung 3 in Watt auf?"),
+        text: T(KS(["3. ölçümde telin harcadığı elektriksel güç kaç watttır?", "3. ölçümdeki koşulda tel saniyede kaç joule ısı üretir (kaç watt)?", "Tel 3. ölçümdeki gerilim ve akımla çalışırken ne kadar elektriksel güç harcar (W)?", "3. ölçüm değerlerinde tablanın teli kaç watt ısıtma gücü sağlar?", "3. ölçümdeki değerlerde kablonun bu parçası kaç watt ısı verir?"]),
+          KS(["What electrical power does the wire use in reading 3, in watts?", "Under the conditions of reading 3, how many joules of heat does the wire produce per second (how many watts)?", "How much electrical power does the wire use at the voltage and current of reading 3 (in W)?", "At the values of reading 3, how many watts of heating power does the bed wire supply?", "At the values of reading 3, how many watts of heat does this piece of cable give off?"]),
+          KS(["Welche elektrische Leistung nimmt der Draht bei Messung 3 in Watt auf?", "Wie viel Joule Wärme erzeugt der Draht unter den Bedingungen von Messung 3 pro Sekunde (wie viel Watt)?", "Welche elektrische Leistung nimmt der Draht bei Spannung und Strom von Messung 3 auf (in W)?", "Wie viel Heizleistung in Watt liefert der Draht des Druckbetts bei den Werten von Messung 3?", "Wie viel Wärmeleistung in Watt gibt dieses Kabelstück bei den Werten von Messung 3 ab?"])),
         solution: T("P = V · I = {V3} · {I3} = {P3} W.", "P = V · I = {V3} · {I3} = {P3} W.", "P = U · I = {V3} · {I3} = {P3} W.") },
       { kind: "select", points: 1,
         text: T("{if:q == 1|3. ölçümde voltmetre ile ampermetrenin yerleri yanlışlıkla değiştirilseydi ampermetrenin gösterdiği değer|{if:q == 2|Üretecin gerilimi artırılsaydı telin direnci|Aynı maddeden, aynı uzunlukta ama kesit alanı iki katı olan bir tel kullanılsaydı 3. ölçümdeki gerilimde ampermetrenin gösterdiği değer}} nasıl değişirdi?",
@@ -206,16 +225,16 @@
       {},
       OI("Bir akvaryum ısıtıcısı üreticisi, ısıtıcının içindeki direnç telini kalite kontrolünden geçiriyor.",
         "An aquarium-heater maker puts the resistance wire inside a heater through a quality check.",
-        "Ein Hersteller von Aquarienheizern prüft den Widerstandsdraht im Inneren eines Heizers."),
+        "Ein Hersteller von Aquarienheizern prüft den Widerstandsdraht im Inneren eines Heizers.", 1),
       OI("Bir teknik servis çalışanı, arızalı bir ekmek kızartma makinesinden sökülen ısıtıcı teli test ediyor.",
         "A repair technician tests the heating wire taken out of a faulty toaster.",
-        "Ein Servicetechniker testet den Heizdraht aus einem defekten Toaster."),
+        "Ein Servicetechniker testet den Heizdraht aus einem defekten Toaster.", 2),
       OI("Bir maker atölyesinde öğrenciler, üç boyutlu yazıcının ısıtmalı tablasındaki ısıtıcı teli inceliyor.",
         "In a maker workshop, students examine the heating wire in the heated bed of a 3D printer.",
-        "In einer Maker-Werkstatt untersuchen Schüler den Heizdraht im beheizten Druckbett eines 3D-Druckers."),
+        "In einer Maker-Werkstatt untersuchen Schüler den Heizdraht im beheizten Druckbett eines 3D-Druckers.", 3),
       OI("Bir seracı, fide yataklarının altına döşeyeceği toprak ısıtma kablosunun bir parçasını deniyor.",
         "A greenhouse grower tests a piece of the soil-heating cable to be laid under the seedling beds.",
-        "Ein Gärtner testet ein Stück des Bodenheizkabels, das unter die Anzuchtbeete gelegt werden soll."),
+        "Ein Gärtner testet ein Stück des Bodenheizkabels, das unter die Anzuchtbeete gelegt werden soll.", 4),
     ],
     figure: (v, f) => {
       const s = f.svg(300, 128);
