@@ -1759,6 +1759,12 @@ const SOLVERS = {
   },
   "fiz9-kaldirma-deney-degisken-yargi": {
     statements: (s) => {
+      if ((s.kurgu || 1) >= 2) {                                                                       // iki etken: X (kurguya özgü) ve hacim V
+        const Dobj = s.kurgu === 4 ? [2.7, 7.8, 11.3][s.iM] : 2.5;                                      // cismin özkütlesi (g/cm³)
+        const Fb = s.VM * 1e-6 * 1000 * G, Wt = s.VM * 1e-6 * Dobj * 1000 * G;                          // M: kaldırma kuvveti, ağırlık
+        const shown = s.s3 ? Fb : Wt - Fb;
+        return [s.VK === s.VL && s.iK !== s.iL, s.iL === s.iM && s.VL !== s.VM, Math.abs(shown - Fb) < 1e-9];
+      }
       const row = (p) => ({ m: s["m" + p], V: s["V" + p], d: s["d" + p] });
       const keys = ["m", "V", "d"];
       const onlyDiff = (a, b, k) => keys.every((x) => (x === keys[k - 1]) === (a[x] !== b[x]));

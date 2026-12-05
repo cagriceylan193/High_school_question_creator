@@ -290,6 +290,43 @@
   const neq = (p, q) => `(m${p} != m${q}) + (V${p} != V${q}) + (d${p} != d${q})`;
   const dif = (p, q, a) => `if(${a} == 1, m${p} != m${q}, if(${a} == 2, V${p} != V${q}, d${p} != d${q}))`;
   const LIQ = { tr: ["yağ", "su", "tuzlu su"], en: ["oil", "water", "salt water"], de: ["Öl", "Wasser", "Salzwasser"] };
+  // Bölüm 3'ün kurgu üreticisi: üç deneyde (K, L, M) iki etken değişir: X (kurguya özgü: derinlik / şekil / madde) ve V (hacim).
+  // Kaldırma kuvveti (tamamen batık, su) yalnız V'ye bağlıdır: F = V / 100 N. Yargı 1: K–L ile X test edilebilir (V aynı, X farklı); yargı 2: L–M ile V (X aynı, V farklı).
+  const nextV = (v) => `(${v} % 150 + 50)`;
+  const dk = (o) => ({
+    vars: {
+      VK: { values: [50, 100, 150] }, iK: { min: 0, max: 2 }, s1: { values: [0, 1] }, o1: { values: [1, 2] }, s2: { values: [0, 1] }, o2: { values: [1, 2] }, s3: { values: [0, 1] },
+      VL: `if(s1, VK, ${nextV("VK")})`, iL: "(iK + o1) % 3",
+      iM: "if(s2, iL, (iL + o2) % 3)", VM: nextV("VL"),
+      hK: "pick(iK + 1, 10, 20, 30)", hL: "pick(iL + 1, 10, 20, 30)", hM: "pick(iM + 1, 10, 20, 30)",
+      GK: `VK * (${o.D("iK")}) / 100`, GL: `VL * (${o.D("iL")}) / 100`, GM: `VM * (${o.D("iM")}) / 100`,
+      FK: "VK / 100", FL: "VL / 100", FM: "VM / 100", gK: "GK - FK", gL: "GL - FL", gM: "GM - FM",
+    },
+    where: ["abs(FM - gM) > 0.05"],
+    statements: [
+      { text: T(`K ve L deneyleri karşılaştırılarak kaldırma kuvvetinin ${o.x.tr} bağlı olup olmadığı test edilebilir.`, `Comparing experiments K and L can test whether the buoyant force depends on ${o.x.en}.`, `Durch den Vergleich der Versuche K und L lässt sich prüfen, ob die Auftriebskraft von ${o.x.de} abhängt.`), truth: "s1" },
+      { text: T("L ve M deneyleri karşılaştırılarak kaldırma kuvvetinin cismin hacmine bağlı olup olmadığı test edilebilir.", "Comparing experiments L and M can test whether the buoyant force depends on the volume of the object.", "Durch den Vergleich der Versuche L und M lässt sich prüfen, ob die Auftriebskraft vom Volumen des Körpers abhängt."), truth: "s2" },
+      { text: T("M deneyinde cisme etki eden kaldırma kuvveti {if:s3|{FM}|{gM}} N'dur.", "In experiment M the buoyant force on the object is {if:s3|{FM}|{gM}} N.", "Im Versuch M beträgt die Auftriebskraft auf den Körper {if:s3|{FM}|{gM}} N."), truth: "s3" },
+    ],
+    lures: [["1", "1", "1 - s3"]],
+    text: o.text,
+    steps: {
+      tr: ["Bir etkenin kaldırma kuvvetine etkisini test etmek için karşılaştırılan iki deneyde yalnız o etken farklı olmalı, diğerleri aynı (kontrol edilen değişken) kalmalıdır.", `I. yargı: K ve L'de hacimler {VK} ve {VL} cm³ → {if:s1|hacim aynı, yalnız ${o.n.tr} farklı; test edilebilir, yargı doğrudur.|hacim de farklı, iki etken birlikte değişiyor; test edilemez, yargı yanlıştır.} II. yargı: L ve M'de ${o.n.tr} {if:s2|aynı, yalnız hacim ({VL} ve {VM} cm³) farklı; yargı doğrudur.|de farklı, iki etken birlikte değişiyor; yargı yanlıştır.}`, "III. yargı: kaldırma kuvveti havadaki ve sıvıdaki okumanın farkıdır: F<sub>M</sub> = {GM} − {gM} = {FM} N (kaldırma kuvveti yalnız hacme bağlıdır: V / 100). {if:s3|Verilen değer doğrudur.|Verilen değer sıvıdaki okumadır, kaldırma kuvveti değildir; yargı yanlıştır.}"],
+      en: ["To test the effect of one factor on the buoyant force, only that factor may differ between the two compared experiments; the others stay the same (controlled variables).", `Statement I: K and L have volumes {VK} and {VL} cm³ → {if:s1|the volume is the same and only ${o.n.en} differs; it can be tested, so the statement is true.|the volume differs too, two factors change together; it cannot be tested, so the statement is false.} Statement II: in L and M ${o.n.en} is {if:s2|the same and only the volume ({VL} and {VM} cm³) differs; the statement is true.|different as well, two factors change together; the statement is false.}`, "Statement III: the buoyant force is the difference between the readings in air and in liquid: F<sub>M</sub> = {GM} − {gM} = {FM} N (it depends only on the volume: V / 100). {if:s3|The given value is correct.|The given value is the reading in the liquid, not the buoyant force; the statement is false.}"],
+      de: ["Um den Einfluss eines Faktors auf die Auftriebskraft zu prüfen, darf sich zwischen den beiden verglichenen Versuchen nur dieser Faktor unterscheiden; die anderen bleiben gleich (kontrollierte Variablen).", `Aussage I: K und L haben die Volumina {VK} und {VL} cm³ → {if:s1|das Volumen ist gleich und nur ${o.n.de} unterscheidet sich; prüfbar, die Aussage ist richtig.|auch das Volumen ist verschieden, zwei Faktoren ändern sich zugleich; nicht prüfbar, die Aussage ist falsch.} Aussage II: bei L und M ist ${o.n.de} {if:s2|gleich und nur das Volumen ({VL} und {VM} cm³) verschieden; die Aussage ist richtig.|ebenfalls verschieden, zwei Faktoren ändern sich zugleich; die Aussage ist falsch.}`, "Aussage III: Die Auftriebskraft ist die Differenz der Anzeigen in Luft und in Flüssigkeit: F<sub>M</sub> = {GM} − {gM} = {FM} N (sie hängt nur vom Volumen ab: V / 100). {if:s3|Der angegebene Wert ist richtig.|Der angegebene Wert ist die Anzeige in der Flüssigkeit, nicht die Auftriebskraft; die Aussage ist falsch.}"],
+    },
+    figure: (v, f) => {
+      const s = f.svg(344, 246), cxs = [66, 172, 278], sz = (V) => 18 + V / 150 * 20;
+      s.add(f.line(14, 8, 330, 8));
+      ["K", "L", "M"].forEach((n, j) => {
+        const V = v["V" + n], h = o.depthVar ? v["h" + n] : 20, i = v["i" + n], cx = cxs[j], sy = 96, yc = sy + h * 2.2 + sz(V) / 2, uz = yc - sz(V) / 2 - 68;
+        s.add(o.kap ? o.kap(f, cx, i) : f.kapSivi(cx - 48, 64, 96, 150, 118, {}), f.dinamometre(cx, 8, "", { uz: Math.max(uz, 20) }), o.draw(f, cx, yc, sz(V), i), f.text(cx - 26, 36, n, { size: 13 }));
+        s.add(f.text(cx - 46, 226, f.t({ tr: "havada ", en: "in air ", de: "Luft " }) + f.n(v["G" + n], 2) + " N", { a: "start", size: 11, cls: "mut" }), f.text(cx - 46, 240, f.t({ tr: "sıvıda ", en: "in liquid ", de: "Fl. " }) + f.n(v["g" + n], 2) + " N", { a: "start", size: 11, cls: "mut" }));
+        if (o.depthVar) s.add(f.line(cx - 14, sy, cx - 14, yc - sz(V) / 2, "dash"), f.text(cx - 17, (sy + yc - sz(V) / 2) / 2, f.n(h, 0) + " cm", { a: "end", size: 10, cls: "mut", halo: true }));
+      });
+      return s;
+    },
+  });
   add({
     id: "fiz9-kaldirma-deney-degisken-yargi", level: 3,
     // Satırlar doğrudan kurulur (ret örneklemesi s = 1 durumlarını seyrekleştirirdi): L, K'den; M, II. yargının
@@ -373,31 +410,52 @@
       return s;
     },
     scenarios: [
-      {}, // 1: öğrenci
-      { // 2: fizik kulübü
+      {}, // 1: veri tablosu (K, L, M deneyleri)
+      dk({ // 2: cismin sıvı içindeki derinliği
+        depthVar: true, D: () => "2.5",
+        x: { tr: "cismin sıvı içindeki derinliğine", en: "the depth of the object in the liquid", de: "der Tiefe des Körpers in der Flüssigkeit" },
+        n: { tr: "derinlik", en: "the depth", de: "die Tiefe" },
+        draw: (f, cx, cy, sz) => f.cisimSekli(cx, cy, sz, sz, "tas"),
         text: T(
-          "Bir fizik kulübü üyeleri, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu araştırmak için türdeş cisimleri dinamometreye asıp önce havada, sonra bir sıvının içine tamamen daldırarak ölçüm yapıyor. Üç deneyin verileri tabloda verilmiştir. Buna göre,",
-          "To investigate which variables the buoyant force depends on, members of a physics club hang uniform objects from a spring balance and take readings first in air and then with the object fully immersed in a liquid. The data from three experiments are given in the table. Accordingly,",
-          "Um zu untersuchen, wovon die Auftriebskraft abhängt, hängen Mitglieder eines Physikclubs homogene Körper an einen Kraftmesser und messen zuerst in Luft und dann bei vollständigem Eintauchen in eine Flüssigkeit. Die Daten dreier Versuche stehen in der Tabelle."),
-      },
-      { // 3: öğretmen
+          "Bir öğrenci, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu araştırmak için taş cisimleri dinamometreye asıp suyun içine tamamen daldırıyor; cisimler farklı derinliklerde tutuluyor. Üç deney düzeneği ve dinamometre okumaları şekilde verilmiştir (hacim büyüdükçe cisim büyük çizilmiştir). Buna göre,",
+          "To investigate which variables the buoyant force depends on, a student hangs stone objects from a spring balance and lowers them completely into water, holding them at different depths. The three set-ups and the spring-balance readings are shown in the figure (a larger volume is drawn as a larger object). Accordingly,",
+          "Um zu untersuchen, wovon die Auftriebskraft abhängt, hängt eine Schülerin Steinkörper an einen Kraftmesser und taucht sie vollständig in Wasser, wobei sie in verschiedenen Tiefen gehalten werden. Die drei Versuchsaufbauten und die Anzeigen sind in der Abbildung dargestellt (ein größeres Volumen ist als größerer Körper gezeichnet). Demnach gilt:",
+        ),
+      }),
+      dk({ // 3: cismin şekli
+        D: () => "2.5",
+        x: { tr: "cismin şekline", en: "the shape of the object", de: "der Form des Körpers" },
+        n: { tr: "şekil", en: "the shape", de: "die Form" },
+        draw: (f, cx, cy, sz, i) => (i === 0 ? f.cisimSekli(cx, cy, sz, sz, "blok") : i === 1 ? f.cisimSekli(cx, cy, sz * 0.8, sz * 1.25, "silindir") : f.cisimSekli(cx, cy, sz * 1.15, sz * 1.15, "kure")),
         text: T(
-          "Bir fizik öğretmeni, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu göstermek için türdeş cisimleri dinamometreye asıp sınıfta önce havada, sonra bir sıvının içine tamamen daldırarak ölçüm yapıyor. Üç deneyin verileri tabloda verilmiştir. Buna göre,",
-          "To show which variables the buoyant force depends on, a physics teacher hangs uniform objects from a spring balance in class and takes readings first in air and then with the object fully immersed in a liquid. The data from three experiments are given in the table. Accordingly,",
-          "Um zu zeigen, wovon die Auftriebskraft abhängt, hängt eine Physiklehrerin im Unterricht homogene Körper an einen Kraftmesser und misst zuerst in Luft und dann bei vollständigem Eintauchen in eine Flüssigkeit. Die Daten dreier Versuche stehen in der Tabelle."),
-      },
-      { // 4: mühendis
+          "Bir öğrenci, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu araştırmak için aynı maddeden yapılmış küp, silindir ve küre biçimli cisimleri dinamometreye asıp aynı derinlikte tamamen suya daldırıyor. Üç deney düzeneği ve dinamometre okumaları şekilde verilmiştir (hacim büyüdükçe cisim büyük çizilmiştir). Buna göre,",
+          "To investigate which variables the buoyant force depends on, a student hangs cube-, cylinder- and sphere-shaped objects made of the same material from a spring balance and lowers them completely into water at the same depth. The three set-ups and the readings are shown in the figure (a larger volume is drawn as a larger object). Accordingly,",
+          "Um zu untersuchen, wovon die Auftriebskraft abhängt, hängt eine Schülerin würfel-, zylinder- und kugelförmige Körper aus demselben Material an einen Kraftmesser und taucht sie in gleicher Tiefe vollständig in Wasser. Die drei Versuchsaufbauten und die Anzeigen sind in der Abbildung dargestellt (ein größeres Volumen ist als größerer Körper gezeichnet). Demnach gilt:",
+        ),
+      }),
+      dk({ // 4: cismin yapıldığı madde
+        D: (iv) => `pick(${iv} + 1, 2.7, 7.8, 11.3)`,
+        x: { tr: "cismin yapıldığı maddeye (özkütlesine)", en: "the material (density) of the object", de: "dem Material (der Dichte) des Körpers" },
+        n: { tr: "madde", en: "the material", de: "das Material" },
+        draw: (f, cx, cy, sz, i) => f.cisimSekli(cx, cy, sz, sz, "blok", { et: ["Al", "Fe", "Pb"][i], size: 12 }),
         text: T(
-          "Bir deniz mühendisi, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu denemek için model gövdeleri dinamometreye asıp önce havada, sonra bir sıvının içine tamamen daldırarak ölçüm yapıyor. Üç deneyin verileri tabloda verilmiştir. Buna göre,",
-          "To test which variables the buoyant force depends on, a marine engineer hangs model hulls from a spring balance and takes readings first in air and then with the hull fully immersed in a liquid. The data from three experiments are given in the table. Accordingly,",
-          "Um zu testen, wovon die Auftriebskraft abhängt, hängt ein Schiffbauingenieur Modellrümpfe an einen Kraftmesser und misst zuerst in Luft und dann bei vollständigem Eintauchen in eine Flüssigkeit. Die Daten dreier Versuche stehen in der Tabelle."),
-      },
-      { // 5: dalgıç eğitmeni
+          "Bir öğrenci, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu araştırmak için alüminyum (Al, 2,7 g/cm³), demir (Fe, 7,8 g/cm³) ve kurşun (Pb, 11,3 g/cm³) küpleri dinamometreye asıp aynı derinlikte tamamen suya daldırıyor. Üç deney düzeneği ve dinamometre okumaları şekilde verilmiştir (hacim büyüdükçe küp büyük çizilmiştir). Buna göre,",
+          "To investigate which variables the buoyant force depends on, a student hangs aluminium (Al, 2.7 g/cm³), iron (Fe, 7.8 g/cm³) and lead (Pb, 11.3 g/cm³) cubes from a spring balance and lowers them completely into water at the same depth. The three set-ups and the readings are shown in the figure (a larger volume is drawn as a larger cube). Accordingly,",
+          "Um zu untersuchen, wovon die Auftriebskraft abhängt, hängt eine Schülerin Würfel aus Aluminium (Al, 2,7 g/cm³), Eisen (Fe, 7,8 g/cm³) und Blei (Pb, 11,3 g/cm³) an einen Kraftmesser und taucht sie in gleicher Tiefe vollständig in Wasser. Die drei Versuchsaufbauten und die Anzeigen sind in der Abbildung dargestellt (ein größeres Volumen ist als größerer Würfel gezeichnet). Demnach gilt:",
+        ),
+      }),
+      dk({ // 5: kaptaki sıvı miktarı (kabın genişliği)
+        D: () => "2.5",
+        x: { tr: "kaptaki sıvı miktarına", en: "the amount of liquid in the container", de: "der Flüssigkeitsmenge im Gefäß" },
+        n: { tr: "sıvı miktarı", en: "the amount of liquid", de: "die Flüssigkeitsmenge" },
+        kap: (f, cx, i) => { const w = [64, 96, 124][i]; return f.kapSivi(cx - w / 2, 64, w, 150, 118, {}); },
+        draw: (f, cx, cy, sz) => f.cisimSekli(cx, cy, sz, sz, "tas"),
         text: T(
-          "Bir dalış eğitmeni, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu anlatmak için türdeş ağırlıkları dinamometreye asıp önce havada, sonra bir sıvının içine tamamen daldırarak ölçüm yapıyor. Üç deneyin verileri tabloda verilmiştir. Buna göre,",
-          "To explain which variables the buoyant force depends on, a diving instructor hangs uniform weights from a spring balance and takes readings first in air and then with the weight fully immersed in a liquid. The data from three experiments are given in the table. Accordingly,",
-          "Um zu erklären, wovon die Auftriebskraft abhängt, hängt ein Tauchlehrer homogene Gewichte an einen Kraftmesser und misst zuerst in Luft und dann bei vollständigem Eintauchen in eine Flüssigkeit. Die Daten dreier Versuche stehen in der Tabelle."),
-      },
+          "Bir öğrenci, kaldırma kuvvetinin hangi değişkenlere bağlı olduğunu araştırmak için taş cisimleri dinamometreye asıp farklı genişlikteki kaplarda bulunan suyun içine aynı derinlikte tamamen daldırıyor (kaplardaki su yüksekliği aynıdır, su miktarları farklıdır). Üç deney düzeneği ve dinamometre okumaları şekilde verilmiştir (hacim büyüdükçe cisim büyük çizilmiştir). Buna göre,",
+          "To investigate which variables the buoyant force depends on, a student hangs stone objects from a spring balance and lowers them completely, at the same depth, into water in containers of different widths (the water level is the same, the amounts of water differ). The three set-ups and the readings are shown in the figure (a larger volume is drawn as a larger object). Accordingly,",
+          "Um zu untersuchen, wovon die Auftriebskraft abhängt, hängt eine Schülerin Steinkörper an einen Kraftmesser und taucht sie in gleicher Tiefe vollständig in Wasser in Gefäßen verschiedener Breite (der Wasserstand ist gleich, die Wassermengen sind verschieden). Die drei Versuchsaufbauten und die Anzeigen sind in der Abbildung dargestellt (ein größeres Volumen ist als größerer Körper gezeichnet). Demnach gilt:",
+        ),
+      }),
     ],
   });
 
