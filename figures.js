@@ -611,9 +611,92 @@
     return s;
   }
 
+  // ---- Kaldırma sahnesi: kap, sıvı, cisim, dinamometre, taşırma kabı, balon, gemi ----
+  // kapSivi(x,y,w,h,lh,o): üstü açık kap + sıvı (lh = sıvı yüksekliği px). o.kind: "beher" (ölçek çizgili) | "akvaryum" | "havuz" | "kova" | "tup";
+  // o.cls sıvı sınıfı ("liq" su, "liq2" yağ, "liq3" cıva/koyu); o.cls2 + o.lh2: üstte ikinci sıvı katmanı.
+  function kapSivi(x, y, w, h, lh, o = {}) {
+    const cls = o.cls || "liq", kind = o.kind || "beher", yb = y + h;
+    let out = "";
+    if (kind === "kova") {
+      const t = 6, xi1 = x + t, xi2 = x + w - t;
+      if (lh > 0) { const k = lh / h, ins = t * (1 - k); out += poly([[x + ins, yb - lh], [x + w - ins, yb - lh], [xi2, yb], [xi1, yb]], cls); }
+      return out + polyline([[x, y], [xi1, yb], [xi2, yb], [x + w, y]], "ln thick");
+    }
+    if (kind === "tup") {
+      const rr = w / 2;
+      if (lh > 0) out += rect(x + 1, yb - lh, w - 2, Math.max(0, lh - rr), cls) + (lh > rr ? "" : "");
+      out += (lh > 0 ? circle(x + rr, yb - rr, rr - 1, cls) : "");
+      return out + path(`M${r(x)} ${r(y)} L${r(x)} ${r(yb - rr)} A${r(rr)} ${r(rr)} 0 0 0 ${r(x + w)} ${r(yb - rr)} L${r(x + w)} ${r(y)}`, "ln");
+    }
+    if (lh > 0) out += rect(x, yb - lh - (o.lh2 || 0), w, lh + (o.lh2 || 0), cls);
+    if (o.lh2 && o.cls2) out = rect(x, yb - lh, w, lh, cls) + rect(x, yb - lh - o.lh2, w, o.lh2, o.cls2);
+    if (lh > 0) out += line(x, yb - lh - (o.lh2 || 0), x + w, yb - lh - (o.lh2 || 0), "liq-edge");
+    if (o.lh2 && o.cls2) out += line(x, yb - lh, x + w, yb - lh, "liq-edge");
+    out += polyline([[x, y], [x, yb], [x + w, yb], [x + w, y]], kind === "beher" ? "ln" : "ln thick");
+    if (kind === "beher") for (const f of [0.3, 0.55, 0.8]) out += line(x, y + h * f, x + 6, y + h * f, "thin");
+    if (kind === "akvaryum") out += line(x - 6, yb + 1, x + w + 6, yb + 1, "ln thick");
+    if (kind === "havuz") for (let xx = x + 10; xx < x + w - 6; xx += 16) out += line(xx, yb - 1, xx + 6, yb - 1, "thin");
+    return out;
+  }
+
+  // cisimSekli(cx,cy,w,h,kind,o): merkezli katı cisim. kind: blok | kure | tahta | buz | tas | silindir | kutuk | top | mantar. o.et: içine yazı, o.cls: dolgu sınıfı.
+  function cisimSekli(cx, cy, w, h, kind, o = {}) {
+    const x = cx - w / 2, y = cy - h / 2, c = o.cls || "obj";
+    let out;
+    if (kind === "kure" || kind === "top") out = circle(cx, cy, Math.min(w, h) / 2, c) + (kind === "top" ? path(`M${r(cx - w / 2)} ${r(cy)} Q${r(cx)} ${r(cy - h * 0.3)} ${r(cx + w / 2)} ${r(cy)}`, "thin") : "");
+    else if (kind === "tahta") out = rect(x, y, w, h, c, 2) + line(x + w * 0.15, y + h * 0.3, x + w * 0.85, y + h * 0.3, "thin") + line(x + w * 0.1, y + h * 0.65, x + w * 0.7, y + h * 0.65, "thin");
+    else if (kind === "buz") out = rect(x, y, w, h, c, 4) + line(x + w * 0.18, y + h * 0.28, x + w * 0.4, y + h * 0.12, "thin") + line(x + w * 0.62, y + h * 0.82, x + w * 0.84, y + h * 0.66, "thin");
+    else if (kind === "tas") out = poly([[x, y + h * 0.7], [x + w * 0.15, y + h * 0.2], [x + w * 0.5, y], [x + w * 0.9, y + h * 0.25], [x + w, y + h * 0.75], [x + w * 0.5, y + h]], c);
+    else if (kind === "silindir") out = rect(x, y, w, h, c, 3) + line(x, y + h * 0.18, x + w, y + h * 0.18, "thin");
+    else if (kind === "kutuk") out = rect(x, y, w, h, c, h / 2.6) + circle(x + w - h * 0.38, cy, h * 0.22, "ghost");
+    else if (kind === "mantar") out = poly([[x + w * 0.1, y], [x + w * 0.9, y], [x + w, y + h], [x, y + h]], c);
+    else out = rect(x, y, w, h, c);
+    return out + (o.et ? text(cx, cy, o.et, { size: o.size || 11, halo: true }) : "");
+  }
+
+  // dinamometre(x,y,oku,o): üst kancası (x,y)'den başlar; gövde y+12…y+60; alt kanca ucu y+60+(o.uz ?? 14). oku: gösterge yazısı. o.sol: yazı solda.
+  function dinamometre(x, y, oku, o = {}) {
+    const uz = o.uz ?? 14;
+    return line(x, y, x, y + 12) + rect(x - 13, y + 12, 26, 48, "obj", 4) + line(x - 6, y + 24, x + 6, y + 24, "thin") + line(x - 6, y + 36, x + 6, y + 36, "thin") +
+      line(x - 6, y + 48, x + 6, y + 48, "thin") + line(x, y + 60, x, y + 60 + uz) +
+      (oku ? (o.sol ? text(x - 19, y + 36, oku, { a: "end", halo: true }) : text(x + 19, y + 36, oku, { a: "start", halo: true })) : "");
+  }
+
+  // kuvvetOku(x,y1,y2,et,o): (x,y1)'den (x,y2)'ye vurgulu ok; etiket yanda (o.sol: solda).
+  function kuvvetOku(x, y1, y2, et, o = {}) {
+    return arrow(x, y1, x, y2, "acc") + (et ? text(o.sol ? x - 6 : x + 6, (y1 + y2) / 2, et, { a: o.sol ? "end" : "start", cls: "acc", halo: true, size: 12 }) : "");
+  }
+
+  // tasmaKabi(x,y,w,h,o): taşırma kabı; sıvı ağız hizasında (ağız y+h*0.22), sağ üstte oluk. Altına ölçü silindirini kapSivi ile çiz. o.damla: oluktan damla.
+  function tasmaKabi(x, y, w, h, o = {}) {
+    const sy = y + h * 0.22, yb = y + h;
+    let out = rect(x, sy, w, yb - sy, o.cls || "liq") + line(x, sy, x + w, sy, "liq-edge") + polyline([[x, y], [x, yb], [x + w, yb], [x + w, sy + 2]], "ln thick");
+    out += polyline([[x + w, y], [x + w, sy - 2], [x + w + 20, sy + 7]], "ln thick");
+    if (o.damla) out += circle(x + w + 21, sy + 17, 2.2, "head");
+    return out;
+  }
+
+  // balonSekli(cx,cy,rx,ry,o): balon (elips) + düğüm + ip (o.ip: ip boyu px). o.sepet: ip ucunda yük kutusu, o.et: balonun içine yazı.
+  function balonSekli(cx, cy, rx, ry, o = {}) {
+    const yb = cy + ry;
+    let out = path(`M${r(cx - rx)} ${r(cy)} A${r(rx)} ${r(ry)} 0 1 1 ${r(cx + rx)} ${r(cy)} A${r(rx)} ${r(ry)} 0 1 1 ${r(cx - rx)} ${r(cy)} Z`, o.cls || "obj");
+    out += poly([[cx, yb], [cx - 4, yb + 6], [cx + 4, yb + 6]], "obj");
+    if (o.ip) out += line(cx, yb + 6, cx, yb + 6 + o.ip) + (o.sepet ? rect(cx - 9, yb + 6 + o.ip, 18, 14, "obj", 2) : "");
+    return out + (o.et ? text(cx, cy, o.et, { size: o.size || 12, halo: true }) : "");
+  }
+
+  // gemiSekli(x,y,w,h,o): gövde (üst kenar y, su çizgisi çağıranda); o.kabin: üst yapı; o.yuk: üstte yük kutusu sayısı. Gövde alt kenarı y+h.
+  function gemiSekli(x, y, w, h, o = {}) {
+    let out = poly([[x, y], [x + w, y], [x + w - h * 0.6, y + h], [x + h * 0.6, y + h]], o.cls || "obj");
+    if (o.kabin) out += rect(x + w * 0.58, y - h * 0.55, w * 0.22, h * 0.55, "obj", 1) + line(x + w * 0.69, y - h * 0.55, x + w * 0.69, y - h * 0.85);
+    const n = o.yuk || 0, bw = Math.min(16, (w * 0.5) / Math.max(1, n));
+    for (let i = 0; i < n; i++) out += rect(x + w * 0.1 + i * (bw + 2), y - bw, bw, bw, "obj");
+    return out;
+  }
+
   root.QB_FIG = {
     uTube, mercekSekli, kureselAynaSekli, hidrolikSekli,
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
-    simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, isiIkili, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
+    simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, isiIkili, kapSivi, cisimSekli, dinamometre, kuvvetOku, tasmaKabi, balonSekli, gemiSekli, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

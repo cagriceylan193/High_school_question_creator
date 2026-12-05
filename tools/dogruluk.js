@@ -292,7 +292,14 @@ const SOLVERS = {
     }
     return s.hS / s.hY;
   },
-  "fiz-kaldirma-dinamometre": (s) => s.G1 / (s.G1 - s.G2),
+  "fiz-kaldirma-dinamometre": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return s.G1 / (2 * (s.G1 - s.G2));                          // yarısı batık: kaldırma kuvveti yarım
+    if (k === 3) return ((s.G1 / 10) * 1000) / s.Vt;                          // m (g) / V (cm³), taşan su = hacim
+    if (k === 4) return (s.G2 * s.dC) / (s.dC - 1);                           // sudaki okumadan havadaki ağırlık
+    if (k === 5) return ((s.G1 - s.G2) / 10) * 1000;                          // terazi artışı = F_k / g (g cinsinden)
+    return s.G1 / (s.G1 - s.G2);
+  },
   "fiz-isi-q": (s) => {
     const k = s.kurgu || 1;
     if (k === 2) return s.m * 0.2 * (s.T2 - s.T1);          // alüminyum c = 0,2
@@ -566,7 +573,13 @@ const SOLVERS = {
     if (k === 5) { const V = (s.A * 1e-4) * s.h, G = s.rho * V * g; return G / (s.A * 1e-4) / 1000; }      // ağırlık / taban (hacimden)
     return (s.a * s.b) / (s.b * s.c);
   },
-  "fiz-kaldirma-yuzen": (s) => (s.dS * s.k) / s.n,
+  "fiz-kaldirma-yuzen": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 3) return (s.dC * s.n) / s.k;                                  // yüzen çubuk: sıvının özkütlesi
+    if (k === 4) return (s.a * 1 + (s.n - s.a) * s.dy) / s.n;                // iki sıvı katmanında askıda
+    if (k === 5) return s.n - (s.k * 1) / s.d2;                              // tuzlu suda dışarıda kalan bölme
+    return (s.dS * s.k) / s.n;
+  },
   "fiz-isi-grafik-erime": (s) => {
     // sabit güç: üç bölümün eğimleri tek P ile tutarlı olmalı (grafikten çıkan öz ısılar gerçekçi aralıkta)
     const cs = (s.P * s.t1) / (s.m * (s.Te - s.T0)), cl = (s.P * (s.t3 - s.t2)) / (s.m * (s.T3 - s.Te));
