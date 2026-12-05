@@ -2630,32 +2630,32 @@
     // Kurgular: aynı model (W = m·g·h, P = W/t); farklı bina. Sorular ortak ('merdiven').
     scenarios: [
       {}, // 1: ana şablon
-      { // 2: apartman
+      { // 2: kronometreli antrenman
         text: T(
-          "Kütlesi {m} kg olan {ad}, apartmanın {h} m yükseklikteki merdivenlerini bir gün yürüyerek {t1} saniyede, ertesi gün koşarak {t2} saniyede çıkıyor. (g = 10 m/s²; sürtünme ve diğer kayıpları önemsemeyiniz.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "{ad}, with a mass of {m} kg, climbs the {h} m high stairs of an apartment building in {t1} seconds by walking one day and in {t2} seconds by running the next day. (g = 10 m/s²; ignore friction and other losses.) Answer the following questions.",
-          "{ad} mit der Masse {m} kg steigt die {h} m hohe Treppe eines Wohnhauses an einem Tag gehend in {t1} Sekunden und am nächsten Tag laufend in {t2} Sekunden hinauf. (g = 10 m/s²; Reibung und andere Verluste vernachlässigen.) Beantworte die folgenden Fragen.",
+          "Bir sporcu antrenmanında {ad} ({m} kg), kronometre tutarak {h} m yüksekliğindeki bir binanın yangın merdivenini iki kez çıkıyor: önce yürüyerek {t1} saniyede, sonra koşarak {t2} saniyede. (g = 10 m/s²; sürtünme ve diğer kayıpları önemsemeyiniz.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "During training, {ad} ({m} kg) times two climbs of the fire stairs of a {h} m tall building: first walking in {t1} seconds, then running in {t2} seconds. (g = 10 m/s²; ignore friction and other losses.) Answer the following questions.",
+          "Im Training stoppt {ad} ({m} kg) zwei Aufstiege auf der Feuertreppe eines {h} m hohen Gebäudes: zuerst gehend in {t1} Sekunden, dann rennend in {t2} Sekunden. (g = 10 m/s²; Reibung und andere Verluste vernachlässigen.) Beantworte die folgenden Fragen.",
         ),
       },
-      { // 3: metro istasyonu
+      { // 3: kampüs yarışı
         text: T(
-          "Kütlesi {m} kg olan {ad}, bir metro istasyonunun {h} m yükseklikteki merdivenlerini bir gün yürüyerek {t1} saniyede, ertesi gün koşarak {t2} saniyede çıkıyor. (g = 10 m/s²; sürtünme ve diğer kayıpları önemsemeyiniz.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "{ad}, with a mass of {m} kg, climbs the {h} m high stairs of a metro station in {t1} seconds by walking one day and in {t2} seconds by running the next day. (g = 10 m/s²; ignore friction and other losses.) Answer the following questions.",
-          "{ad} mit der Masse {m} kg steigt die {h} m hohe Treppe einer U-Bahn-Station an einem Tag gehend in {t1} Sekunden und am nächsten Tag laufend in {t2} Sekunden hinauf. (g = 10 m/s²; Reibung und andere Verluste vernachlässigen.) Beantworte die folgenden Fragen.",
+          "{ad}, kütlesi {m} kg olan bir üniversite öğrencisidir. Kampüsteki {h} m yükseklikteki gözlem kulesinin merdivenini sakin tempoda yürüyerek {t1} saniyede, bir arkadaşıyla yarışırken koşarak {t2} saniyede çıkıyor. (g = 10 m/s²; sürtünme ve diğer kayıpları önemsemeyiniz.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "{ad} is a university student with a mass of {m} kg. {ad} climbs the stairs of the {h} m high observation tower on campus in {t1} seconds when walking calmly, and in {t2} seconds when running in a race with a friend. (g = 10 m/s²; ignore friction and other losses.) Answer the following questions.",
+          "{ad} ist Student mit der Masse {m} kg. Die Treppe des {h} m hohen Aussichtsturms auf dem Campus schafft {ad} in ruhigem Gehen in {t1} Sekunden und im Wettlauf mit einem Freund rennend in {t2} Sekunden. (g = 10 m/s²; Reibung und andere Verluste vernachlässigen.) Beantworte die folgenden Fragen.",
         ),
       },
-      { // 4: stadyum
+      { // 4: itfaiye tatbikatı
         text: T(
-          "Kütlesi {m} kg olan {ad}, bir stadyumun {h} m yükseklikteki tribün merdivenlerini bir gün yürüyerek {t1} saniyede, ertesi gün koşarak {t2} saniyede çıkıyor. (g = 10 m/s²; sürtünme ve diğer kayıpları önemsemeyiniz.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "{ad}, with a mass of {m} kg, climbs the {h} m high grandstand stairs of a stadium in {t1} seconds by walking one day and in {t2} seconds by running the next day. (g = 10 m/s²; ignore friction and other losses.) Answer the following questions.",
-          "{ad} mit der Masse {m} kg steigt die {h} m hohe Tribünentreppe eines Stadions an einem Tag gehend in {t1} Sekunden und am nächsten Tag laufend in {t2} Sekunden hinauf. (g = 10 m/s²; Reibung und andere Verluste vernachlässigen.) Beantworte die folgenden Fragen.",
+          "Bir itfaiye tatbikatında, kütlesi {m} kg olan {ad} önce yürüyüş hızıyla {t1} saniyede, ardından acil durum senaryosunda koşarak {t2} saniyede hasarlı binanın {h} m yüksekliğindeki çatı katına çıkıyor. (g = 10 m/s²; sürtünme ve diğer kayıpları önemsemeyiniz.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "In a fire-service drill, {ad}, whose mass is {m} kg, reaches the attic of a damaged building {h} m up, first at walking pace in {t1} seconds and then, in an emergency scenario, by running in {t2} seconds. (g = 10 m/s²; ignore friction and other losses.) Answer the following questions.",
+          "Bei einer Feuerwehrübung erreicht {ad} mit der Masse {m} kg das {h} m hoch gelegene Dachgeschoss eines beschädigten Gebäudes, zuerst im Gehtempo in {t1} Sekunden und dann im Einsatzszenario rennend in {t2} Sekunden. (g = 10 m/s²; Reibung und andere Verluste vernachlässigen.) Beantworte die folgenden Fragen.",
         ),
       },
-      { // 5: kule/müze
+      { // 5: müze ziyareti
         text: T(
-          "Kütlesi {m} kg olan {ad}, tarihî bir kulenin {h} m yükseklikteki merdivenlerini bir gün yürüyerek {t1} saniyede, ertesi gün koşarak {t2} saniyede çıkıyor. (g = 10 m/s²; sürtünme ve diğer kayıpları önemsemeyiniz.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "{ad}, with a mass of {m} kg, climbs the {h} m high stairs of a historic tower in {t1} seconds by walking one day and in {t2} seconds by running the next day. (g = 10 m/s²; ignore friction and other losses.) Answer the following questions.",
-          "{ad} mit der Masse {m} kg steigt die {h} m hohe Treppe eines historischen Turms an einem Tag gehend in {t1} Sekunden und am nächsten Tag laufend in {t2} Sekunden hinauf. (g = 10 m/s²; Reibung und andere Verluste vernachlässigen.) Beantworte die folgenden Fragen.",
+          "{ad} ({m} kg), müzenin {h} m yükseklikteki teras katına çıkmak istiyor. Ziyaret sırasında merdivenleri {t1} saniyede yürüyerek çıkıyor; kapanış saati yaklaştığı için dönüşte aynı merdivenleri koşarak {t2} saniyede çıkıyor. (g = 10 m/s²; sürtünme ve diğer kayıpları önemsemeyiniz.) Buna göre aşağıdaki soruları cevaplayınız.",
+          "{ad} ({m} kg) wants to reach the terrace floor of a museum, {h} m up. During the visit the stairs are climbed walking in {t1} seconds; as closing time approaches, the same stairs are climbed running in {t2} seconds on the way back. (g = 10 m/s²; ignore friction and other losses.) Answer the following questions.",
+          "{ad} ({m} kg) möchte die {h} m hoch gelegene Terrassenebene eines Museums erreichen. Beim Besuch geht die Person die Treppe in {t1} Sekunden hinauf; weil die Schließzeit naht, rennt sie auf dem Rückweg dieselbe Treppe in {t2} Sekunden hinauf. (g = 10 m/s²; Reibung und andere Verluste vernachlässigen.) Beantworte die folgenden Fragen.",
         ),
       },
     ],
