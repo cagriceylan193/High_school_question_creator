@@ -1732,11 +1732,27 @@ const SOLVERS = {
   },
   "yazili-basinc-kar-ayakkabisi": {
     parts: {
-      0: (s) => (((s.m + s.mb) * G) / 2 / (s.A1 * 1e-4)) / 1000,
-      1: (s) => (((s.m + s.mb) * G) / (s.A1 * 1e-4)) / 1000,
-      2: (s) => (((s.m + s.mb) * G) / (s.P0 * 1000)) * 1e4,
+      0: (s) => { const k = s.kurgu || 1;
+        if (k === 3) return ((s.Mt + s.mc) * G / (2 * s.Lp * s.wp)) / 1000;                            // iki palet, yüklü
+        if (k === 4) return (s.m * G / (4 * s.Ah * 1e-4)) / 1000;                                       // dört toynak
+        if (k === 5) return ((s.M + s.mc) * G / (s.Lk * s.wk * 1e-4)) / 1000;                           // kızak tabanı
+        const A = k === 2 ? s.Lc * s.wc : s.A1;                                                           // kayak ya da bot
+        return (((s.m + s.mb) * G) / 2 / (A * 1e-4)) / 1000; },
+      1: (s) => { const k = s.kurgu || 1;
+        if (k === 3) return (s.Mt * G / (2 * s.Lp * s.wp)) / 1000;                                      // boş araç
+        if (k === 4) return (s.m * G / (2 * s.Ah * 1e-4)) / 1000;                                       // iki ayak yerde
+        if (k === 5) return (s.P0 * 1000 * s.Lk * s.wk * 1e-4) / G - s.M;                               // en büyük yük (kg)
+        const A = k === 2 ? s.Lc * s.wc : s.A1;
+        return (((s.m + s.mb) * G) / (A * 1e-4)) / 1000; },
+      2: (s) => { const k = s.kurgu || 1;
+        if (k === 2) return ((s.m + s.mb) * G / (s.P0 * 1000)) * 1e4 / s.Lc;                            // kayak genişliği (cm)
+        if (k === 3) return ((s.Mt + s.mc) * G / (s.P0 * 1000)) / (2 * s.Lp) * 100;                     // palet genişliği (cm)
+        if (k === 4) return (s.P0 * 1000 * 2 * s.Ah * 1e-4) / G;                                         // en büyük kütle (kg)
+        if (k === 5) return ((s.M + s.mc2) * G / (s.P0 * 1000)) * 1e4 / s.Lk;                           // kızak genişliği (cm)
+        return (((s.m + s.mb) * G) / (s.P0 * 1000)) * 1e4; },
     },
   },
+
   // --- kaldırma kuvveti, çeşitlendirme (fizik-kaldirma-gel.js): sayarak üst sınır, gizli özkütleyle ρgV ---
   "fiz9-kaldirma-sal-kisi-sayisi": (s) => {
     const k = s.kurgu || 1;
