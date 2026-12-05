@@ -1,0 +1,528 @@
+
+
+=== SAYIM (tools/kurgu-say.js ile üretilir; elle düzenlemeyin) ===
+Tarih: 2026-12-05  ·  Toplam kalıp: 497  ·  5+ kurgulu: 311/497  ·  Toplam kurgu: 1755
+
+Konu özeti (5+ kurgulu / kalıp):
+  atis                   14/15
+  atom                   1/13
+  basinc                 15/19
+  bhh                    14/14
+  bilim                  7/24
+  cembersel              18/18
+  dalga                  21/27
+  elektrik               20/22
+  elektrikalan           0/23
+  elektrostatik          5/20
+  enerji                 21/29
+  hareket                27/34
+  isi                    20/30
+  kaldirma               14/14
+  kutlecekim             12/14
+  kuvvet                 26/30
+  madde                  1/20
+  manyetizma             4/26
+  modern                 1/21
+  momentum               17/20
+  optik                  22/26
+  tork                   15/20
+  vektor                 16/18
+
+Kalıp                                              Maarif  Eski  Konu              Zorluk  Tip         Kurgu
+fiz11-asagi-atis-hiz                               11      11    atis              2       mc          5  ✓
+fiz11-atis-egik-duvar-carpma-yuksekligi            11      11    atis              3       mc          1
+fiz11-atis-fiskiye-menzil-siralama                 11      11    atis              2       order       5  ✓
+fiz11-atis-havada-carpisma                         11      11    atis              3       mc          5  ✓
+fiz11-atis-kamyonet-bagil-yargi                    11      11    atis              2       statements  5  ✓
+fiz11-atis-merdiven-basamak                        11      11    atis              3       mc          5  ✓
+fiz11-atis-yargi                                   11      11    atis              3       statements  5  ✓
+fiz11-dusey-atis                                   11      11    atis              1       mc          5  ✓
+fiz11-egik-atis-hmax                               11      11    atis              2       mc          5  ✓
+fiz11-egik-atis-menzil                             11      11    atis              3       mc          5  ✓
+fiz11-egik-atis-tepe-hiz                           11      11    atis              2       mc          5  ✓
+fiz11-egik-atis-tepeden                            11      11    atis              3       mc          5  ✓
+fiz11-yatay-atis                                   11      11    atis              2       mc          5  ✓
+fiz11-yatay-atis-carpma                            11      11    atis              3       mc          5  ✓
+yazili-atis-balkon-grafik                          11      11    atis              2       yazili      5  ✓
+fiz12-atom-yari-omur-grafik                        -       12    atom              2       mc          1
+fiz12-yari-omur                                    -       12    atom              1       mc          1
+fiz12-atom-foton-elektron-uyarma-yargi             12      12    atom              3       statements  1
+fiz12-atom-hidrojen-foton-fotoelektrik             12      12    atom              3       mc          1
+fiz12-atom-hidrojen-gecis-dalgaboyu-siralama       12      12    atom              2       order       1
+fiz12-bohr                                         12      12    atom              2       mc          1
+fiz12-bohr-yaricap-oran                            12      12    atom              1       mc          1
+fiz12-bozunma-notron                               12      12    atom              2       mc          1
+fiz12-elektron-carpma-uyarma                       12      12    atom              3       mc          1
+fiz12-kavram-atom                                  12      12    atom              1       kavram      5  ✓
+fiz12-nukleer-tepkime-kutle-eksigi-enerji          12      12    atom              2       mc          1
+fiz12-spektrum-cizgi-sayisi                        12      12    atom              2       mc          1
+yazili-atom-enerji-duzeyleri                       12      12    atom              3       yazili      1
+fiz-basinc-kaplar-siralama                         9       10    basinc            2       order       5  ✓
+fiz-basinc-kati                                    9       10    basinc            1       mc          5  ✓
+fiz-basinc-sivi                                    9       10    basinc            1       mc          5  ✓
+fiz-basinc-tugla                                   9       10    basinc            2       mc          5  ✓
+fiz-basinc-u-borusu                                9       10    basinc            3       mc          5  ✓
+fiz10-manometre                                    9       10    basinc            2       mc          5  ✓
+fiz9-akis-dusey-tup-yukseklik-siralama             9       10    basinc            2       order       1
+fiz9-akis-gunluk-hayat-surat-basinc-yargi          9       10    basinc            2       statements  1
+fiz9-akis-sulama-borusu-kesit-surat                9       10    basinc            2       mc          1
+fiz9-basinc-acik-manometre-gaz-siralama            9       10    basinc            3       order       1
+fiz9-basinc-akvaryum-sehpa-ayak                    9       10    basinc            3       mc          5  ✓
+fiz9-basinc-emme-pompasi-en-yuksek-sutun           9       9     basinc            2       mc          5  ✓
+fiz9-basinc-kap-taban-kuvvet-siralama              9       10    basinc            3       order       5  ✓
+fiz9-basinc-su-deposu-musluk                       9       10    basinc            2       mc          5  ✓
+fiz9-basinc-torricelli-yargi                       9       10    basinc            2       statements  5  ✓
+fiz9-kavram-akiskan                                9       9     basinc            2       kavram      5  ✓
+fiz9-kavram-basinc                                 9       9     basinc            1       kavram      5  ✓
+maarif-basinc-kriko                                9       10    basinc            2       yazili      5  ✓
+yazili-basinc-kar-ayakkabisi                       9       10    basinc            2       yazili      5  ✓
+fiz-bhh-enerji-konum-grafik-yargi                  -       12    bhh               2       statements  5  ✓
+fiz-bhh-yay-kutle-genlik-degisim                   -       12    bhh               2       changes     5  ✓
+fiz12-bhh-ilk-hiz-genlik-vmaks                     -       12    bhh               3       mc          5  ✓
+fiz12-bhh-konum-hiz                                -       12    bhh               3       mc          5  ✓
+fiz12-bhh-max-ivme                                 -       12    bhh               2       mc          5  ✓
+fiz12-bhh-sarkac-boy-kutle-asansor-yargi           -       12    bhh               2       statements  5  ✓
+fiz12-bhh-xt-grafik-vmaks-amaks                    -       12    bhh               2       mc          5  ✓
+fiz12-bhh-yargi                                    -       12    bhh               2       statements  5  ✓
+fiz12-bhh-yay                                      -       12    bhh               2       mc          5  ✓
+fiz12-bhh-yay-baglama                              -       12    bhh               3       mc          5  ✓
+fiz12-bhh-yay-sarkac-periyot-siralama              -       12    bhh               2       order       5  ✓
+fiz12-sarkac                                       -       12    bhh               2       mc          5  ✓
+fiz12-sarkac-gezegen                               -       12    bhh               2       mc          5  ✓
+yazili-bhh-dusey-yay-ay                            -       12    bhh               3       yazili      5  ✓
+fiz9-bilim-anlamli-basamak-surat                   -       9     bilim             2       mc          1
+fiz9-bilim-belirsizlik-alan-araligi                -       9     bilim             3       mc          1
+fiz9-bilim-kesinlik-dogruluk-siralama              -       9     bilim             2       order       1
+fiz9-bilim-kumpas-verniyer-okuma                   -       9     bilim             3       mc          1
+fiz9-bilim-birim-donusum                           9       9     bilim             1       mc          1
+fiz9-bilim-birim-donusum-siralama                  9       9     bilim             1       order       1
+fiz9-bilim-boyut-analizi-yargi                     9       9     bilim             3       statements  1
+fiz9-bilim-damlayan-musluk-litre                   9       9     bilim             2       mc          1
+fiz9-bilim-dereceli-silindir-tas                   9       9     bilim             2       mc          1
+fiz9-bilim-gozlem-cikarim-hipotez-yargi            9       9     bilim             2       statements  1
+fiz9-bilim-insani-katki-yargi                      9       9     bilim             1       statements  5  ✓
+fiz9-bilim-kurum-calisma-alani-yargi               9       9     bilim             1       statements  5  ✓
+fiz9-bilim-nicelik-birim-yargi                     9       9     bilim             3       statements  1
+fiz9-bilim-si-cevirme-sayi-degisim                 9       9     bilim             1       changes     1
+fiz9-bilim-teknoloji-alt-dal-yargi                 9       9     bilim             1       statements  5  ✓
+fiz9-bilim-tel-kutle-grafik-egim                   9       9     bilim             3       mc          1
+fiz9-bilim-yagmur-cati-litre                       9       9     bilim             2       mc          1
+fiz9-kavram-bilim-yontem                           9       9     bilim             1       kavram      5  ✓
+fiz9-kavram-buyuklukler                            9       9     bilim             1       kavram      5  ✓
+fiz9-kavram-olcum-hata                             9       9     bilim             2       kavram      5  ✓
+maarif-bilim-sarkac                                9       9     bilim             2       yazili      1
+yazili-bilim-akvaryum-boyut-analizi                9       9     bilim             3       yazili      1
+yazili-bilim-degisken-alt-dal                      9       9     bilim             3       yazili      1
+yazili-bilim-meteoroloji-staj-olcum                9       9     bilim             2       yazili      5  ✓
+fiz11-cembersel-cizgisel-hiz                       11      12    cembersel         1       mc          5  ✓
+fiz11-cembersel-dunya-enlem-yargi                  11      12    cembersel         2       statements  5  ✓
+fiz11-cembersel-dusey-enerji                       11      12    cembersel         3       mc          5  ✓
+fiz11-cembersel-dusey-ip                           11      12    cembersel         3       mc          5  ✓
+fiz11-cembersel-egimli-viraj                       11      12    cembersel         3       mc          5  ✓
+fiz11-cembersel-iki-cisim-ic-ip                    11      12    cembersel         3       mc          5  ✓
+fiz11-cembersel-kasnak-siralama                    11      12    cembersel         2       order       5  ✓
+fiz11-cembersel-konik-sarkac                       11      12    cembersel         3       mc          5  ✓
+fiz11-cembersel-masa-delik-asili-cisim             11      12    cembersel         2       mc          5  ✓
+fiz11-cembersel-platform-yargi                     11      12    cembersel         2       statements  5  ✓
+fiz11-cembersel-tumsek                             11      12    cembersel         2       mc          5  ✓
+fiz11-cembersel-viraj                              11      12    cembersel         2       mc          5  ✓
+fiz11-cembersel-yaricap-periyot-degisim            11      12    cembersel         2       changes     5  ✓
+fiz12-cembersel-ivme                               11      12    cembersel         2       mc          5  ✓
+fiz12-cembersel-kuvvet                             11      12    cembersel         1       mc          5  ✓
+yazili-cembersel-donme-dolap                       11      12    cembersel         3       yazili      5  ✓
+yazili-cembersel-rotor                             11      12    cembersel         3       yazili      5  ✓
+yazili-cembersel-uzay-istasyonu                    11      12    cembersel         3       yazili      5  ✓
+fiz12-dalga-doppler-gozlemci-siralama              -       12    dalga             3       order       1
+fiz-dalga-yanki                                    10      10    dalga             1       mc          5  ✓
+fiz-dalga-yay                                      10      10    dalga             2       mc          5  ✓
+fiz10-dalga-deprem-kavram-eslestirme-yargi         10      10    dalga             1       statements  5  ✓
+fiz10-dalga-deprem-ps-uzaklik                      10      10    dalga             3       mc          5  ✓
+fiz10-dalga-hiz                                    10      10    dalga             1       mc          5  ✓
+fiz10-dalga-hiz-dalgaboyu-periyot-degisim          10      10    dalga             2       kavram      16  ✓
+fiz10-dalga-ip-dalgaboyu-siralama                  10      10    dalga             2       order       5  ✓
+fiz10-dalga-ip-ek-yansima-yargi                    10      10    dalga             3       statements  5  ✓
+fiz10-dalga-ip-makara-dalgaboyu                    10      10    dalga             3       mc          5  ✓
+fiz10-dalga-legen-engel-yansima-yargi              10      10    dalga             1       statements  1
+fiz10-dalga-mekanik-em-enine-boyuna-yargi          10      10    dalga             1       statements  5  ✓
+fiz10-dalga-rezonans-bina-yargi                    10      10    dalga             2       statements  5  ✓
+fiz10-dalga-su-derinlik-sekil                      10      10    dalga             2       mc          5  ✓
+fiz10-dalga-uc-periyodik-hareket-frekans-siralama  10      10    dalga             2       order       5  ✓
+fiz10-dalga-yt-grafik-surat                        10      10    dalga             2       mc          5  ✓
+fiz10-kavram-dalga                                 10      10    dalga             1       kavram      5  ✓
+fiz10-ses-dalgaboyu                                10      10    dalga             1       mc          5  ✓
+yazili-dalga-ip                                    10      10    dalga             2       yazili      5  ✓
+yazili-dalga-sonar-derinlik                        10      10    dalga             3       yazili      5  ✓
+yazili-periyodik-sarkac                            10      10    dalga             2       yazili      5  ✓
+fiz12-dalga-tek-yarik-merkez-genislik              12      12    dalga             2       mc          1
+fiz12-dalga-young-duzenek-degisim                  12      12    dalga             2       changes     1
+fiz12-dalga-young-p-noktasi-yargi                  12      12    dalga             3       statements  1
+fiz12-young                                        12      12    dalga             2       mc          5  ✓
+yazili-dalga-girisim-cift-kaynak                   12      12    dalga             3       yazili      5  ✓
+yazili-dalga-young-hava-su                         12      12    dalga             2       yazili      1
+fiz-elektrik-anahtar                               10      10    elektrik          3       changes     5  ✓
+fiz-elektrik-karisik                               10      10    elektrik          3       mc          5  ✓
+fiz-elektrik-kwh                                   10      10    elektrik          1       mc          5  ✓
+fiz-elektrik-ohm                                   10      10    elektrik          1       mc          5  ✓
+fiz-elektrik-paralel                               10      10    elektrik          2       mc          5  ✓
+fiz-elektrik-seri                                  10      10    elektrik          2       mc          5  ✓
+fiz-elektrik-seri-yargi                            10      10    elektrik          3       statements  5  ✓
+fiz-elektrik-tel-siralama                          10      10    elektrik          2       order       5  ✓
+fiz10-elektrik-ampermetre-uretec-gerilimi          10      10    elektrik          3       mc          5  ✓
+fiz10-elektrik-devre-benzetme-yargi                10      10    elektrik          1       statements  5  ✓
+fiz10-elektrik-guc                                 10      10    elektrik          1       mc          5  ✓
+fiz10-elektrik-iv-grafik-seri-paralel              10      10    elektrik          2       mc          5  ✓
+fiz10-elektrik-pil-omru-uc-devre-siralama          10      10    elektrik          2       order       5  ✓
+fiz10-elektrik-pil-seri-paralel-yargi              10      10    elektrik          2       statements  5  ✓
+fiz10-elektrik-reosta-uc-devre-olcer-degisim       10      10    elektrik          2       changes     1
+fiz10-elektrik-uc-devre-akim-siralama              10      10    elektrik          2       order       5  ✓
+fiz10-lamba-parlaklik                              10      10    elektrik          3       order       5  ✓
+fiz10-uretec-seri                                  10      10    elektrik          2       mc          5  ✓
+maarif-elektrik-tasarruf                           10      10    elektrik          2       yazili      5  ✓
+yazili-elektrik-isitici-tel-olcer-tablosu          10      10    elektrik          2       yazili      5  ✓
+yazili-elektrik-mutfak-sigorta-topraklama          10      10    elektrik          3       yazili      5  ✓
+yazili-elektrik-powerbank-yuk-elektron             10      10    elektrik          2       yazili      1
+fiz-potansiyel-es-potansiyel-yargi                 -       11    elektrikalan      2       statements  1
+fiz-potansiyel-iki-yuk-tasima-is                   -       11    elektrikalan      3       mc          1
+fiz-potansiyel-itilen-kure-surat                   -       11    elektrikalan      3       mc          1
+fiz-potansiyel-kareli-iki-yuk-siralama             -       11    elektrikalan      3       order       1
+fiz-potansiyel-kure-vr-grafik-is                   -       11    elektrikalan      2       mc          1
+fiz-sigac-karma-enerji-siralama                    -       11    elektrikalan      3       order       1
+fiz-sigac-levha-baglanti-degisim                   -       11    elektrikalan      3       changes     1
+fiz-sigac-seri-paralel-yuk                         -       11    elektrikalan      2       mc          1
+fiz11-ealan-levha-proton-sapma                     -       11    elektrikalan      3       mc          1
+fiz11-paralel-levha                                -       11    elektrikalan      1       mc          1
+fiz11-potansiyel-is                                -       11    elektrikalan      2       mc          1
+fiz11-sigac-enerji                                 -       11    elektrikalan      2       mc          1
+fiz11-coulomb-oran                                 11      11    elektrikalan      2       mc          1
+fiz11-ealan-dik-ortay-bileske                      11      11    elektrikalan      3       mc          1
+fiz11-ealan-dogru-uzeri-siralama                   11      11    elektrikalan      3       order       1
+fiz11-ealan-iletken-kabuk-faraday-yargi            11      11    elektrikalan      2       statements  1
+fiz11-ealan-kare-kose-merkez-bileske               11      11    elektrikalan      2       mc          1
+fiz11-ealan-parcacik-surat-enerji-siralama         11      11    elektrikalan      3       order       1
+fiz11-ealan-proton-yavaslama-cikis-surati          11      11    elektrikalan      3       mc          1
+fiz11-ealan-sifir-nokta-yargi                      11      11    elektrikalan      2       statements  1
+fiz11-elektrik-alan                                11      11    elektrikalan      2       mc          1
+yazili-ealan-elektrostatik-toz-filtresi            11      11    elektrikalan      3       yazili      1
+yazili-ealan-yag-damlasi                           11      11    elektrikalan      3       yazili      1
+fiz-elektrostatik-dokunma                          -       10    elektrostatik     2       mc          1
+fiz10-elektroskop-topraklama-yargi                 -       10    elektrostatik     2       statements  1
+fiz10-elektrostatik-ardisik-dokunma                -       10    elektrostatik     2       mc          1
+fiz10-elektrostatik-etki-iki-kure-yargi            -       10    elektrostatik     2       statements  1
+fiz10-elektrostatik-kure-yaricap                   -       10    elektrostatik     2       mc          1
+fiz10-elektrostatik-surtunme-dizisi-yargi          -       10    elektrostatik     2       statements  5  ✓
+fiz10-elektrostatik-yargi                          -       10    elektrostatik     2       statements  1
+fiz10-kavram-elektroskop                           -       10    elektrostatik     2       kavram      5  ✓
+fiz10-kavram-elektrostatik                         -       10    elektrostatik     2       kavram      5  ✓
+yazili-elektrostatik-surtunme-elektron-sayisi      -       10    elektrostatik     2       yazili      5  ✓
+fiz10-elektrostatik-alan-cizgisi-yargi             11      10    elektrostatik     2       statements  5  ✓
+fiz10-kure-ardisik-yaricap-siralama                11      11    elektrostatik     3       order       1
+fiz11-coulomb-denge-noktasi                        11      11    elektrostatik     3       mc          1
+fiz11-coulomb-dik-ucgen-bileske-kuvvet             11      11    elektrostatik     2       mc          1
+fiz11-coulomb-dogrusal-bileske                     11      11    elektrostatik     3       mc          1
+fiz11-coulomb-egik-ray-denge-uzaklik               11      11    elektrostatik     3       mc          1
+fiz11-coulomb-ip-denge                             11      11    elektrostatik     3       mc          1
+fiz11-coulomb-yuk-ciftleri-kuvvet-siralama         11      11    elektrostatik     2       order       1
+yazili-coulomb-burulma-terazisi-tablo              11      11    elektrostatik     3       yazili      1
+yazili-coulomb-dokunma                             11      11    elektrostatik     2       yazili      1
+fiz-enerji-is                                      10      9     enerji            1       mc          5  ✓
+fiz-enerji-kinetik                                 10      9     enerji            1       mc          5  ✓
+fiz-enerji-potansiyel                              10      9     enerji            1       open        5  ✓
+fiz-enerji-ray-siralama                            10      9     enerji            3       order       5  ✓
+fiz-enerji-serbest-dusme                           10      9     enerji            2       mc          5  ✓
+fiz10-enerji-atis-yere-hiz-siralama                10      9     enerji            3       order       5  ✓
+fiz10-enerji-donusum-cihaz-surec-yargi             10      9     enerji            1       statements  5  ✓
+fiz10-enerji-kaydirak-yargi                        10      9     enerji            2       statements  5  ✓
+fiz10-enerji-kaynak-ozellik-yargi                  10      9     enerji            1       statements  1
+fiz10-enerji-mekanik-surec-degisim                 10      9     enerji            2       changes     1
+fiz10-enerji-rampa-itme-hiz                        10      9     enerji            3       mc          5  ✓
+fiz10-enerji-surtunme-isi                          10      9     enerji            3       mc          5  ✓
+fiz10-guc-kuvvet-hiz                               10      9     enerji            2       mc          5  ✓
+fiz10-guc-vinc                                     10      9     enerji            1       mc          5  ✓
+fiz10-guc-zaman-grafik-hiz                         10      9     enerji            3       mc          5  ✓
+fiz10-is-fx-grafik                                 10      9     enerji            2       mc          5  ✓
+fiz10-is-isaret-rampa-yargi                        10      9     enerji            2       statements  1
+fiz10-kavram-enerji                                10      9     enerji            1       kavram      5  ✓
+maarif-enerji-kaykay                               10      9     enerji            2       yazili      5  ✓
+yazili-enerji-dron-paket-tablo                     10      9     enerji            2       yazili      1
+yazili-enerji-fx-grafik-kizak                      10      9     enerji            3       yazili      1
+yazili-enerji-scooter-guc                          10      9     enerji            2       yazili      5  ✓
+yazili-guc-merdiven                                10      9     enerji            2       yazili      5  ✓
+fiz-enerji-verim                                   12      9     enerji            2       mc          5  ✓
+fiz11-surtunme-durma                               12      11    enerji            2       mc          5  ✓
+fiz11-yay-hiz                                      12      11    enerji            2       mc          5  ✓
+fiz12-enerji-rampa-puruzlu-yay-sikisma             12      11    enerji            3       mc          1
+fiz12-enerji-yay-fx-grafik-enerji-siralama         12      11    enerji            2       order       1
+yazili-enerji-vinc-verim                           12      11    enerji            2       yazili      1
+fiz-hareket-ivme                                   10      10    hareket           1       mc          5  ✓
+fiz-hareket-ivmeli-yol                             10      10    hareket           2       mc          5  ✓
+fiz-hareket-karsilasma                             10      9     hareket           2       mc          5  ✓
+fiz-hareket-vt-alan                                10      9     hareket           2       mc          5  ✓
+fiz-hareket-vt-ortalama                            10      9     hareket           3       mc          5  ✓
+fiz-hareket-xt-hiz                                 10      9     hareket           1       mc          5  ✓
+fiz-hareket-yetisme                                10      9     hareket           3       mc          5  ✓
+fiz-hareket-yol                                    10      9     hareket           1       open        5  ✓
+fiz10-hareket-at-grafik-son-hiz                    10      9     hareket           2       mc          1
+fiz10-hareket-uc-arac-ivme-birim-siralama          10      10    hareket           2       order       5  ✓
+fiz10-hareket-ucak-pist-durma-degisim              10      10    hareket           2       changes     5  ✓
+fiz10-hareket-vt-dort-aralik-yargi                 10      9     hareket           2       statements  1
+fiz10-hareket-xt-iki-arac-sonraki-uzaklik          10      10    hareket           2       mc          5  ✓
+maarif-hareket-bisiklet                            10      10    hareket           2       yazili      5  ✓
+yazili-hareket-grafik-model                        10      10    hareket           3       yazili      5  ✓
+yazili-hareket-ivme-tablo                          10      10    hareket           2       yazili      5  ✓
+yazili-hareket-surucu-tepki-fren-mesafesi          10      10    hareket           2       yazili      5  ✓
+yazili-hareket-yetisme                             10      10    hareket           2       yazili      5  ✓
+fiz11-serbest-dusme-iki-cisim                      11      11    hareket           3       mc          5  ✓
+fiz11-serbest-dusme-nsaniye                        11      11    hareket           2       mc          5  ✓
+yazili-serbest-dusme-kanit                         11      11    hareket           2       yazili      5  ✓
+yazili-yatay-atis-masa                             11      11    hareket           3       yazili      5  ✓
+fiz-hareket-ortalama-hiz                           9       9     hareket           2       mc          5  ✓
+fiz9-hareket-cember-yol-ortalama-hiz-surat         9       9     hareket           2       mc          5  ✓
+fiz9-hareket-coklu-pozlama-ortalama-surat          9       9     hareket           2       mc          5  ✓
+fiz9-hareket-havuz-boy-yuzucu-degisim              9       9     hareket           2       changes     5  ✓
+fiz9-hareket-kurye-ortalama-surat-siralama         9       9     hareket           2       order       1
+fiz9-hareket-park-surat-hiz-yargi                  9       9     hareket           2       statements  1
+fiz9-hareket-robot-ray-yol-yerdegistirme           9       9     hareket           2       mc          1
+fiz9-hareket-sayi-dogrusu-ortalama-surat-hiz       9       9     hareket           2       mc          5  ✓
+fiz9-hareket-sayi-dogrusu-yol-yer-degistirme       9       9     hareket           1       mc          5  ✓
+fiz9-hareket-turleri-siniflama-yargi               9       9     hareket           1       statements  1
+fiz9-hareket-yorunge-surat-siniflama-yargi         9       9     hareket           1       statements  5  ✓
+yazili-hareket-asansor-konum-surat-hiz             9       9     hareket           2       yazili      1
+fiz9-genlesme                                      -       9     isi               2       mc          5  ✓
+fiz9-genlesme-bimetal-termostat-yargi              -       9     isi               2       statements  1
+fiz9-genlesme-grafik-katsayi-siralama              -       9     isi               2       order       1
+fiz9-genlesme-telafi-cubuk-boyu                    -       9     isi               3       mc          1
+fiz9-termometre-c-k-f-yargi                        -       9     isi               2       statements  1
+fiz9-termometre-ev-yapimi-sutun                    -       9     isi               2       mc          1
+fiz9-termometre-x-celsius-grafik                   -       9     isi               3       mc          1
+fiz-isi-grafik-erime                               9       9     isi               3       mc          5  ✓
+fiz-isi-karisim                                    9       9     isi               2       mc          5  ✓
+fiz-isi-q                                          9       9     isi               1       mc          5  ✓
+fiz9-isi-aktarim-yollari-yalitim-yargi             9       9     isi               1       statements  1
+fiz9-isi-buhar-yogusma-denge                       9       9     isi               3       mc          5  ✓
+fiz9-isi-buz-erime                                 9       9     isi               2       mc          5  ✓
+fiz9-isi-buz-kismi-erime                           9       9     isi               3       mc          5  ✓
+fiz9-isi-buz-su-denge                              9       9     isi               3       mc          5  ✓
+fiz9-isi-denge-grafik-ozisi-orani                  9       9     isi               2       mc          5  ✓
+fiz9-isi-erime-isisi-uc-ornek-siralama             9       9     isi               2       order       5  ✓
+fiz9-isi-erime-kaynama-tablo-hal-yargi             9       9     isi               1       statements  5  ✓
+fiz9-isi-grafik-iki-madde-yargi                    9       9     isi               3       statements  5  ✓
+fiz9-isi-grafik-ozisi-oran                         9       9     isi               2       mc          5  ✓
+fiz9-isi-grafik-tq-kutle                           9       9     isi               3       mc          5  ✓
+fiz9-isi-ic-enerji-sicaklik-kutle-degisim          9       9     isi               2       changes     1
+fiz9-isi-iletim-hizi-cubuk-siralama                9       9     isi               2       order       1
+fiz9-isi-iletim-mum-deneyi-degisken-yargi          9       9     isi               2       statements  1
+fiz9-isi-kalorimetre-ozisi                         9       9     isi               2       mc          5  ✓
+fiz9-isi-metal-bardak-denge-siralama               9       9     isi               2       order       5  ✓
+fiz9-isi-ocak-tencere-buhar                        9       9     isi               3       mc          5  ✓
+fiz9-isi-temas-akis-denge-yargi                    9       9     isi               2       statements  5  ✓
+fiz9-kavram-isi                                    9       9     isi               1       kavram      5  ✓
+yazili-isi-dondurucu-buz-kalibi                    9       9     isi               3       yazili      5  ✓
+fiz-kaldirma-dinamometre                           9       10    kaldirma          3       mc          5  ✓
+fiz-kaldirma-tuz                                   9       10    kaldirma          3       changes     5  ✓
+fiz-kaldirma-yargi                                 9       10    kaldirma          3       statements  5  ✓
+fiz-kaldirma-yuzen                                 9       10    kaldirma          2       mc          5  ✓
+fiz9-kaldirma-ayni-cisim-dort-sivi-siralama        9       10    kaldirma          2       order       5  ✓
+fiz9-kaldirma-balon                                9       9     kaldirma          3       mc          5  ✓
+fiz9-kaldirma-basinc-farki-blok                    9       10    kaldirma          2       mc          5  ✓
+fiz9-kaldirma-deney-degisken-yargi                 9       10    kaldirma          3       statements  5  ✓
+fiz9-kaldirma-disarida-kalan                       9       9     kaldirma          1       mc          5  ✓
+fiz9-kaldirma-ip-gerilme                           9       9     kaldirma          2       mc          5  ✓
+fiz9-kaldirma-sal-kisi-sayisi                      9       10    kaldirma          3       mc          5  ✓
+fiz9-kaldirma-siralama                             9       9     kaldirma          2       order       5  ✓
+fiz9-kaldirma-sivi-ozkutle                         9       9     kaldirma          2       mc          5  ✓
+yazili-kaldirma-duba                               9       10    kaldirma          3       yazili      5  ✓
+fiz-kutlecekim-gezegen-uydu-sifir-noktasi          -       12    kutlecekim        2       mc          1
+fiz-kutlecekim-yorunge-yukseltme-enerji            -       12    kutlecekim        3       mc          1
+fiz12-gezegen-g                                    -       12    kutlecekim        2       mc          5  ✓
+fiz12-kavram-kutle-cekim                           -       12    kutlecekim        1       kavram      5  ✓
+fiz12-kepler                                       -       12    kutlecekim        2       mc          5  ✓
+fiz12-kepler-yargi                                 -       12    kutlecekim        2       statements  5  ✓
+fiz12-kutle-cekim-g-r-grafik                       -       12    kutlecekim        2       mc          5  ✓
+fiz12-kutle-cekim-gezegen-dusey-atis               -       12    kutlecekim        3       mc          5  ✓
+fiz12-kutle-cekim-gezegen-ozkutle                  -       12    kutlecekim        3       mc          5  ✓
+fiz12-kutle-cekim-iki-uydu-yargi                   -       12    kutlecekim        3       statements  5  ✓
+fiz12-kutle-cekim-robot-agirlik-siralama           -       12    kutlecekim        2       order       5  ✓
+fiz12-kutle-cekim-yukseklik                        -       12    kutlecekim        2       mc          5  ✓
+fiz12-uydu-hiz-oran                                -       12    kutlecekim        2       mc          5  ✓
+yazili-kutle-cekim-uydu-yorunge                    -       12    kutlecekim        3       yazili      5  ✓
+fiz-kuvvet-iki-blok                                11      9     kuvvet            3       mc          5  ✓
+fiz-kuvvet-newton2                                 11      9     kuvvet            1       mc          5  ✓
+fiz-kuvvet-surtunme                                11      9     kuvvet            2       mc          5  ✓
+fiz-kuvvet-yargi                                   11      9     kuvvet            3       statements  5  ✓
+fiz10-kuvvet-etki-tepki-cifti-yargi                11      9     kuvvet            1       statements  5  ✓
+fiz11-asansor-ip                                   11      11    kuvvet            2       mc          5  ✓
+fiz11-atwood                                       11      11    kuvvet            2       mc          5  ✓
+fiz11-egik-duzlem                                  11      11    kuvvet            3       mc          5  ✓
+fiz11-egik-duzlem-yukari                           11      11    kuvvet            3       mc          5  ✓
+fiz11-ip-gerilme-surtunmeli                        11      11    kuvvet            3       mc          5  ✓
+fiz11-kavram-limit-hiz                             11      11    kuvvet            2       kavram      5  ✓
+fiz11-kavram-mekanik                               11      11    kuvvet            2       kavram      6  ✓
+fiz11-kavram-newton                                11      11    kuvvet            2       kavram      5  ✓
+fiz11-limit-hiz-ivme                               11      11    kuvvet            3       mc          5  ✓
+fiz11-limit-hiz-kutle                              11      11    kuvvet            2       mc          5  ✓
+fiz11-masa-makara-surtunmeli                       11      11    kuvvet            3       mc          5  ✓
+fiz11-newton-egik-duzlem-kayan-blok-degisim        11      11    kuvvet            2       changes     1
+fiz11-newton-uc-blok-temas-kuvveti                 11      11    kuvvet            3       mc          1
+fiz11-surtunme-acili-cekme                         11      11    kuvvet            3       mc          5  ✓
+fiz11-surtunme-statik                              11      11    kuvvet            2       mc          5  ✓
+fiz9-kuvvet-eylemsizlik-arac-ici-yargi             11      9     kuvvet            2       statements  5  ✓
+fiz9-kuvvet-ivme-kuvvet-grafik-kutle-siralama      11      9     kuvvet            2       order       5  ✓
+maarif-kuvvet-asansor                              11      11    kuvvet            3       yazili      5  ✓
+maarif-kuvvet-surtunme-deneyi                      11      11    kuvvet            3       yazili      5  ✓
+yazili-limit-hiz-deney                             11      11    kuvvet            3       yazili      5  ✓
+yazili-newton-kizak                                11      11    kuvvet            2       yazili      5  ✓
+fiz-kuvvet-agirlik                                 9       9     kuvvet            1       mc          5  ✓
+fiz-kuvvet-net                                     9       9     kuvvet            1       mc          5  ✓
+fiz9-kuvvet-temel-kuvvet-siddet-menzil-siralama    9       9     kuvvet            2       order       1
+fiz9-kuvvet-temel-kuvvetler-yargi                  9       9     kuvvet            1       statements  1
+fiz-madde-karisim-hacim                            -       9     madde             2       mc          1
+fiz-madde-karisim-kutle                            -       9     madde             3       mc          1
+fiz-madde-kup-siralama                             -       9     madde             2       order       1
+fiz-madde-yogunluk                                 -       9     madde             1       mc          1
+fiz9-kavram-madde                                  -       9     madde             2       kavram      5  ✓
+fiz9-madde-alkol-su-hacim-azalmasi                 -       9     madde             3       mc          1
+fiz9-madde-dayaniklilik-kilcallik-yargi            -       9     madde             2       statements  1
+fiz9-madde-dereceli-silindir-iki-sivi              -       9     madde             2       mc          1
+fiz9-madde-dereceli-silindir-siralama              -       9     madde             2       order       1
+fiz9-madde-donma-hacim-yargi                       -       9     madde             2       statements  1
+fiz9-madde-heykelcik-altin-kutlesi                 -       9     madde             3       mc          1
+fiz9-madde-iki-sivi-grafik-karisim                 -       9     madde             3       mc          1
+fiz9-madde-kap-sivi-grafik-ozkutle                 -       9     madde             2       mc          1
+fiz9-madde-karisim-ekleme-degisim                  -       9     madde             2       changes     1
+fiz9-madde-karisim-ozkutle-siralama                -       9     madde             3       order       1
+fiz9-madde-kilcal-menisk-yargi                     -       9     madde             2       statements  1
+fiz9-madde-kum-tanecik-ozkutle                     -       9     madde             3       mc          1
+fiz9-madde-salamura-su-ekleme                      -       9     madde             3       mc          1
+yazili-madde-beton-kup-dayaniklilik                -       9     madde             3       yazili      1
+yazili-madde-tasirma-ozkutle                       -       9     madde             2       yazili      1
+fiz-manyetik-iki-parcacik-yaricap-periyot-yargi    -       11    manyetizma        3       statements  1
+fiz-manyetik-tel-halka-merkez-bileske              -       11    manyetizma        3       mc          1
+fiz-ozinduksiyon-it-grafik-emk                     -       11    manyetizma        2       mc          1
+fiz10-manyetizma-pusula-sapma-cografi-yon          -       10    manyetizma        2       mc          5  ✓
+fiz11-ac-rlc-frekans-reaktans-degisim              -       11    manyetizma        3       changes     1
+yazili-ac-rlc-empedans-rezonans                    -       11    manyetizma        3       yazili      1
+fiz10-kavram-manyetizma                            11      10    manyetizma        1       kavram      5  ✓
+fiz10-manyetizma-bobin-kutup-pusula-yargi          11      10    manyetizma        2       statements  5  ✓
+fiz10-manyetizma-duz-tel-pusula-yargi              11      10    manyetizma        2       statements  1
+fiz10-manyetizma-uc-miknatis-kutup-yargi           11      10    manyetizma        2       statements  5  ✓
+fiz11-ac-akim-grafik-ortalama-guc                  11      11    manyetizma        2       mc          1
+fiz11-induksiyon                                   11      11    manyetizma        3       mc          1
+fiz11-induksiyon-cerceve-alana-giris-yuk           11      11    manyetizma        3       mc          1
+fiz11-induksiyon-faraday                           11      11    manyetizma        2       mc          1
+fiz11-manyetik-alan-tel                            11      11    manyetizma        1       mc          1
+fiz11-manyetik-alfa-proton-yaricap                 11      11    manyetizma        3       mc          1
+fiz11-manyetik-kuvvet                              11      11    manyetizma        1       mc          1
+fiz11-manyetik-makara-degisiklik-degisim           11      11    manyetizma        2       changes     1
+fiz11-manyetizma-faraday-lenz-yargi                11      11    manyetizma        3       statements  1
+fiz11-manyetizma-iki-tel-bileske-alan              11      11    manyetizma        2       mc          1
+fiz11-manyetizma-makara-icinde-tel-kuvvet          11      11    manyetizma        3       mc          1
+fiz11-manyetizma-tel-kuvvet-siralama               11      11    manyetizma        2       order       1
+fiz11-paralel-tel-yargi                            11      11    manyetizma        2       statements  1
+fiz11-transformator                                11      11    manyetizma        1       mc          1
+fiz11-transformator-akim                           11      11    manyetizma        3       mc          1
+yazili-manyetizma-iletim-hatti-transformator       11      11    manyetizma        3       yazili      1
+fiz12-compton-sacilan-dalgaboyu                    -       12    modern            2       mc          1
+fiz12-de-broglie                                   -       12    modern            2       mc          1
+fiz12-de-broglie-parcacik-siralama                 -       12    modern            3       order       1
+fiz12-gorelilik-boy-kisalmasi                      -       12    modern            2       mc          1
+fiz12-gorelilik-enerji-momentum-yargi              -       12    modern            3       statements  1
+fiz12-x-isini-tupu-en-kisa-dalgaboyu               -       12    modern            2       mc          1
+fiz12-zaman-genislemesi                            -       12    modern            2       mc          1
+fiz12-durdurma-gerilimi                            12      12    modern            2       mc          1
+fiz12-esik-dalga-boyu                              12      12    modern            1       mc          1
+fiz12-fotoelektrik                                 12      12    modern            2       mc          1
+fiz12-fotoelektrik-grafik-yargi                    12      12    modern            3       statements  1
+fiz12-foton-enerji                                 12      12    modern            1       mc          1
+fiz12-foton-enerji-siralama                        12      12    modern            2       order       1
+fiz12-foton-sayisi                                 12      12    modern            3       mc          1
+fiz12-kavram-modern                                12      12    modern            2       kavram      7  ✓
+fiz12-modern-dalgaboyu-durdurma-gerilimi           12      12    modern            3       mc          1
+fiz12-modern-durdurma-gerilimi-siralama            12      12    modern            2       order       1
+fiz12-modern-fotoelektrik-siddet-esik-yargi        12      12    modern            2       statements  1
+fiz12-modern-fotosel-iv-grafik-dalgaboyu           12      12    modern            3       mc          1
+fiz12-siyah-cisim-wien-yildiz-siralama             12      12    modern            2       order       1
+yazili-modern-fotoselli-kapi                       12      12    modern            2       yazili      1
+fiz11-itme-ft-grafik-son-hiz                       12      11    momentum          2       mc          5  ✓
+fiz11-itme-kuvvet                                  12      11    momentum          3       mc          5  ✓
+fiz11-momentum-dik-carpisma-yargi                  12      11    momentum          3       statements  5  ✓
+fiz11-momentum-durma-suresi-siralama               12      11    momentum          2       order       5  ✓
+fiz11-momentum-kenetlenme-enerji-kaybi             12      11    momentum          3       mc          5  ✓
+fiz11-momentum-yapisma                             12      11    momentum          2       mc          5  ✓
+fiz12-acisal-momentum-patenci-is                   12      12    momentum          3       mc          1
+fiz12-acisal-momentum-platform-kil-yargi           12      12    momentum          3       statements  1
+fiz12-donme-yuvarlanma-surat-siralama              12      12    momentum          3       order       1
+fiz12-itme-ft-ucgen                                12      12    momentum          2       mc          5  ✓
+fiz12-itme-sekme-yapisma-siralama                  12      11    momentum          2       order       5  ✓
+fiz12-momentum-esnek                               12      12    momentum          3       mc          5  ✓
+fiz12-momentum-geri-tepme                          12      12    momentum          1       mc          5  ✓
+fiz12-momentum-kinetik-siralama                    12      12    momentum          2       order       5  ✓
+fiz12-momentum-patlama                             12      12    momentum          2       mc          5  ✓
+fiz12-momentum-pt-grafik-net-kuvvet                12      11    momentum          2       mc          5  ✓
+fiz12-momentum-vagondan-atlama-kenetlenme          12      11    momentum          3       mc          5  ✓
+fiz12-momentum-yay-arabalar-yargi                  12      11    momentum          2       statements  5  ✓
+yazili-momentum-balistik-sarkac                    12      11    momentum          3       yazili      5  ✓
+yazili-momentum-carpisma-testi-hava-yastigi        12      11    momentum          3       yazili      5  ✓
+fiz-optik-golge                                    -       10    optik             3       mc          5  ✓
+fiz10-optik-genis-kaynak-golge-alani-degisim       -       10    optik             2       changes     5  ✓
+fiz10-optik-karanlik-kutu-goruntu-boyu             -       10    optik             2       mc          5  ✓
+fiz10-optik-renkli-isik-cisim-rengi-yargi          -       10    optik             2       statements  5  ✓
+fiz-optik-ayna                                     11      10    optik             2       mc          5  ✓
+fiz10-aydinlanma                                   11      10    optik             1       mc          5  ✓
+fiz10-ayna-sayisi                                  11      10    optik             1       mc          5  ✓
+fiz10-cukur-ayna                                   11      10    optik             2       mc          5  ✓
+fiz10-kavram-optik                                 11      10    optik             2       kavram      5  ✓
+fiz10-kirilma-snell                                11      10    optik             2       mc          5  ✓
+fiz10-mercek-boy                                   11      10    optik             3       mc          5  ✓
+fiz10-optik-boy-aynasi-kendini-gorme-yargi         11      10    optik             2       statements  5  ✓
+fiz11-ayna-gorus-alani                             11      10    optik             2       mc          5  ✓
+fiz11-gorunur-derinlik-siralama                    11      10    optik             2       order       5  ✓
+fiz11-mercek-perde-odak                            11      10    optik             3       mc          5  ✓
+fiz11-optik-aydinlanma-masa-siralama               11      10    optik             2       order       5  ✓
+fiz11-optik-duzlem-cukur-ayna-goruntu-yeri         11      10    optik             3       mc          1
+fiz11-optik-iki-ayna-isin-yolu                     11      10    optik             2       mc          5  ✓
+fiz11-optik-katman-isin-indis-siralama             11      10    optik             2       order       1
+fiz11-optik-kuresel-ayna-iki-cisim-yargi           11      10    optik             2       statements  1
+fiz11-optik-lamba-tasima-aydinlanma-degisim        11      10    optik             3       changes     1
+fiz11-optik-mercek-goruntu-yargi                   11      10    optik             2       statements  5  ✓
+fiz11-optik-tank-lamba-disk                        11      10    optik             3       mc          5  ✓
+fiz11-sinir-acisi-yargi                            11      10    optik             3       statements  5  ✓
+yazili-optik-makyaj-aynasi                         11      10    optik             3       yazili      5  ✓
+yazili-prizma-tam-yansima                          11      10    optik             3       yazili      5  ✓
+fiz11-kaldirac                                     12      11    tork              1       mc          5  ✓
+fiz11-kutle-merkezi                                12      11    tork              2       mc          5  ✓
+fiz11-makara-verim                                 12      11    tork              2       mc          5  ✓
+fiz11-tork-anahtar                                 12      11    tork              1       mc          5  ✓
+fiz11-tork-tahterevalli                            12      11    tork              2       mc          5  ✓
+fiz12-denge-kalas-iki-destek-tepki-degisim         12      12    tork              2       changes     1
+fiz12-denge-merdiven-zemin-surtunme                12      12    tork              3       mc          1
+fiz12-kavram-tork                                  12      12    tork              1       kavram      5  ✓
+fiz12-makine-cikrik-verim-kuvvet                   12      12    tork              2       mc          1
+fiz12-makine-makara-duzenek-kuvvet-siralama        12      12    tork              3       order       1
+fiz12-makine-vida-kriko-kuvvet                     12      12    tork              2       mc          1
+fiz12-tork-acili-kuvvet                            12      12    tork              1       mc          5  ✓
+fiz12-tork-asili-cubuk-yargi                       12      12    tork              2       statements  5  ✓
+fiz12-tork-cubuk-ip                                12      12    tork              2       mc          5  ✓
+fiz12-tork-delikli-levha-kutle-merkezi             12      12    tork              3       mc          5  ✓
+fiz12-tork-menteseli-cubuk-egik-ip                 12      12    tork              3       mc          5  ✓
+fiz12-tork-siralama                                12      12    tork              2       order       5  ✓
+fiz12-tork-tahta-devrilme                          12      12    tork              3       mc          5  ✓
+fiz12-tork-tahta-tasma-siralama                    12      12    tork              2       order       5  ✓
+yazili-tork-el-arabasi                             12      12    tork              2       yazili      5  ✓
+fiz11-bagil-hiz                                    -       11    vektor            1       mc          5  ✓
+fiz11-bagil-hiz-araclar-siralama                   -       11    vektor            2       order       5  ✓
+fiz11-bagil-nehir                                  -       11    vektor            2       mc          5  ✓
+fiz11-bagil-nehir-yol-sure-farki                   -       11    vektor            3       mc          5  ✓
+fiz11-bagil-yagmur-semsiye-yargi                   -       11    vektor            2       statements  5  ✓
+fiz11-vektor-iki-ip-denge                          12      11    vektor            3       mc          5  ✓
+yazili-vektor-lamba-uc-kuvvet                      12      11    vektor            3       yazili      5  ✓
+fiz11-vektor-bileske                               9       11    vektor            1       mc          5  ✓
+fiz9-vektor-ayni-dogrultu-kareli-yargi             9       9     vektor            2       statements  1
+fiz9-vektor-bilesenler                             9       9     vektor            1       mc          5  ✓
+fiz9-vektor-bileske-aci                            9       9     vektor            2       mc          5  ✓
+fiz9-vektor-bileske-siralama                       9       9     vektor            2       order       5  ✓
+fiz9-vektor-fark                                   9       9     vektor            2       mc          5  ✓
+fiz9-vektor-kareli-kuvvet-bileske                  9       9     vektor            2       mc          5  ✓
+fiz9-vektor-romorkor-bileske-aralik-yargi          9       9     vektor            2       statements  5  ✓
+fiz9-vektor-tasima-arabasi-dort-kuvvet             9       9     vektor            1       mc          5  ✓
+yazili-vektor-dron-kareli-harita                   9       9     vektor            2       yazili      1
+yazili-vektor-sandik-iki-ip-bilesen                9       9     vektor            2       yazili      5  ✓

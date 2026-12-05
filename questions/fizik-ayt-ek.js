@@ -420,6 +420,26 @@
       "Aralarında {d} m uzaklık bulunan, birbirine paralel iki iletken levha arasına {V} V'luk potansiyel farkı uygulanıyor. Levhalar arasındaki düzgün elektrik alanın büyüklüğü kaç V/m'dir?",
       "Two parallel conducting plates {d} m apart have a potential difference of {V} V. What is the magnitude of the uniform electric field between them, in V/m?",
       "Zwischen zwei parallelen leitenden Platten im Abstand {d} m liegt eine Spannung von {V} V. Wie groß ist das homogene elektrische Feld in V/m?"),
+    // Kurgular: levhalar, yağ damlası deneyi, toz tutucu (filtre), katot ışınları tüpü sapma plakaları, havada kıvılcım (kuru hava)
+    scenarios: [
+      {},
+      { text: T(
+        "Bir yağ damlası deneyinde, aralarında {d} m uzaklık bulunan yatay iki metal levhaya {V} V'luk gerilim uygulanıyor. Levhalar arasında asılı kalan damlanın bulunduğu yerdeki düzgün elektrik alanın büyüklüğü kaç V/m'dir?",
+        "In an oil-drop experiment, a voltage of {V} V is applied to two horizontal metal plates {d} m apart. What is the magnitude of the uniform electric field at the place where the drop hangs between the plates, in V/m?",
+        "Bei einem Öltröpfchenversuch liegt an zwei waagerechten Metallplatten im Abstand {d} m eine Spannung von {V} V. Wie groß ist das homogene elektrische Feld dort, wo das Tröpfchen zwischen den Platten schwebt, in V/m?") },
+      { text: T(
+        "Bir fabrika bacasındaki toz tutucuda aralarında {d} m uzaklık bulunan düşey iki metal levhaya {V} V'luk gerilim uygulanıyor. Levhaların arasından geçen toz zerreleri hangi büyüklükte düzgün bir alan içindedir? (V/m cinsinden)",
+        "In a dust precipitator in a factory chimney, a voltage of {V} V is applied across two vertical metal plates {d} m apart. What is the magnitude of the uniform field the dust particles pass through, in V/m?",
+        "In einem Staubfilter im Fabrikschornstein liegt an zwei senkrechten Metallplatten im Abstand {d} m eine Spannung von {V} V. Wie groß ist das homogene Feld, durch das die Staubteilchen laufen, in V/m?") },
+      { text: T(
+        "Eski bir osiloskop tüpünde elektron demetini düşey olarak saptıran, aralarında {d} m uzaklık bulunan iki sapma plakasına {V} V'luk gerilim uygulanıyor. Plakalar arasındaki düzgün alanın büyüklüğü kaç V/m'dir?",
+        "In an old oscilloscope tube, a voltage of {V} V is applied to the two deflection plates, {d} m apart, that deflect the electron beam vertically. What is the magnitude of the uniform field between the plates, in V/m?",
+        "In einer alten Oszilloskopröhre liegt an den beiden Ablenkplatten im Abstand {d} m, die den Elektronenstrahl senkrecht ablenken, eine Spannung von {V} V. Wie groß ist das homogene Feld zwischen den Platten, in V/m?") },
+      { text: T(
+        "Bir öğrenci, aralarında {d} m uzaklık bulunan iki yalıtkan saplı metal levhayı {V} V'luk bir yüksek gerilim kaynağına bağlıyor ve levhaların arasına küçük bir kâğıt parçası bırakıyor. Kâğıdın bulunduğu yerde levhalar arasındaki düzgün alanın büyüklüğü kaç V/m'dir?",
+        "A student connects two metal plates on insulating handles, {d} m apart, to a {V} V high-voltage supply and places a small scrap of paper between them. What is the magnitude of the uniform field between the plates where the paper lies, in V/m?",
+        "Eine Schülerin schließt zwei Metallplatten auf Isoliergriffen im Abstand {d} m an eine {V}-V-Hochspannungsquelle an und legt ein kleines Papierstück dazwischen. Wie groß ist das homogene Feld zwischen den Platten an der Stelle des Papiers, in V/m?") },
+    ],
   });
 
   QB.solve({

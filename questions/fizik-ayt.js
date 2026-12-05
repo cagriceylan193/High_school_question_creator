@@ -1089,6 +1089,12 @@
 
   // ===================== 11. sınıf: Elektrik ve manyetizma =====================
 
+  // Coulomb oranı: kurgular kuvveti N yerine nesneye uygun birimde (mN, μN, pN) sorar; çözüm adımları birime göre kurulur.
+  const COU = (u) => ({
+    tr: ["Coulomb yasası: F = k · q₁ · q₂ / r². Kuvvet yüklerin çarpımıyla doğru, uzaklığın karesiyle ters orantılıdır.", "Yükler {a} ve {b} katına çıkınca kuvvet {a} · {b} = {=a*b} katına çıkar.", "Uzaklık {n} katına çıkınca kuvvet {n}² = {=n*n} katına iner.", "F' = {F} · {=a*b} / {=n*n} = {F2} " + u + "."],
+    en: ["Coulomb's law: F = k · q₁ · q₂ / r². The force is proportional to the product of the charges and inversely proportional to the square of the distance.", "Multiplying the charges by {a} and {b} multiplies the force by {a} · {b} = {=a*b}.", "Multiplying the distance by {n} divides the force by {n}² = {=n*n}.", "F' = {F} · {=a*b} / {=n*n} = {F2} " + u + "."],
+    de: ["Coulomb-Gesetz: F = k · q₁ · q₂ / r². Die Kraft ist proportional zum Produkt der Ladungen und umgekehrt proportional zum Quadrat des Abstands.", "Faktoren {a} und {b} bei den Ladungen vervielfachen die Kraft mit {a} · {b} = {=a*b}.", "Der {n}-fache Abstand teilt die Kraft durch {n}² = {=n*n}.", "F' = {F} · {=a*b} / {=n*n} = {F2} " + u + "."],
+  });
   add({
     id: "fiz11-coulomb-oran", topic: "elektrikalan", grade: 11, level: 2,
     vars: { F: { values: [8, 12, 16, 24, 36, 48] }, a: { values: [2, 3] }, b: { values: [2, 4] }, n: { values: [2, 3, 4] }, F2: "F * a * b / (n * n)" },
@@ -1099,6 +1105,26 @@
       "Aralarında r uzaklığı bulunan q<sub>1</sub> ve q<sub>2</sub> noktasal yükleri birbirine {F} N büyüklüğünde elektriksel kuvvet uyguluyor. q<sub>1</sub> yükü {a} katına, q<sub>2</sub> yükü {b} katına ve aradaki uzaklık {n} katına çıkarılırsa yükler arasındaki kuvvetin büyüklüğü kaç N olur?",
       "Point charges q<sub>1</sub> and q<sub>2</sub> a distance r apart exert an electric force of {F} N on each other. If q<sub>1</sub> is multiplied by {a}, q<sub>2</sub> by {b} and the distance by {n}, what is the new force in newtons?",
       "Zwei Punktladungen q<sub>1</sub> und q<sub>2</sub> im Abstand r üben aufeinander eine Kraft von {F} N aus. Wie groß ist die Kraft in Newton, wenn q<sub>1</sub> mit {a}, q<sub>2</sub> mit {b} und der Abstand mit {n} multipliziert werden?"),
+    // Kurgular: noktasal yükler, asılı mantar toplar (mN), Coulomb burulma terazisi (μN), iyon tuzağı (nN), boya damlacıkları (μN)
+    scenarios: [
+      {},
+      { unit: "mN", steps: COU("mN"), text: T(
+        "Bir fizik laboratuvarında yalıtkan ipliklerle asılmış, yüklü iki küçük mantar top (q<sub>1</sub> ve q<sub>2</sub>) birbirini {F} mN büyüklüğünde bir kuvvetle itiyor. Öğretmen toplardan birinin yükünü {a} katına, ötekinin yükünü {b} katına çıkarıp toplar arasındaki uzaklığı {n} katına açıyor. Toplar arasındaki itme kuvveti kaç mN olur?",
+        "In a physics lab, two small charged cork balls (q<sub>1</sub> and q<sub>2</sub>) hanging from insulating threads repel each other with a force of {F} mN. The teacher multiplies one ball's charge by {a}, the other's by {b} and moves the balls apart to {n} times the distance. What is the repulsive force now, in mN?",
+        "In einem Physiklabor stoßen sich zwei an Isolierfäden hängende, geladene kleine Korkkugeln (q<sub>1</sub> und q<sub>2</sub>) mit einer Kraft von {F} mN ab. Die Lehrkraft vervielfacht die Ladung der einen Kugel mit {a}, die der anderen mit {b} und vergrößert den Abstand auf das {n}-Fache. Wie groß ist die Abstoßungskraft jetzt in mN?") },
+      { unit: "μN", steps: COU("μN"), text: T(
+        "Coulomb'un burulma terazisi benzeri bir düzenekte, çubuğun ucundaki q<sub>1</sub> yüklü küre ile sabit q<sub>2</sub> yüklü küre birbirini {F} μN büyüklüğünde çekiyor. Deneyde q<sub>1</sub> yükü {a} katına, q<sub>2</sub> yükü {b} katına çıkarılıp küreler arasındaki uzaklık {n} katına çıkarılırsa çekim kuvveti kaç μN olur?",
+        "In a torsion-balance set-up like Coulomb's, the sphere of charge q<sub>1</sub> at the end of the rod and the fixed sphere of charge q<sub>2</sub> attract each other with a force of {F} μN. If q<sub>1</sub> is multiplied by {a}, q<sub>2</sub> by {b} and the distance between the spheres by {n}, what is the attractive force in μN?",
+        "In einer Drehwaage wie der von Coulomb ziehen sich die Kugel mit der Ladung q<sub>1</sub> am Stabende und die feste Kugel mit der Ladung q<sub>2</sub> mit {F} μN an. Wird q<sub>1</sub> mit {a}, q<sub>2</sub> mit {b} und der Abstand der Kugeln mit {n} multipliziert, wie groß ist die Anziehungskraft in μN?") },
+      { unit: "nN", steps: COU("nN"), text: T(
+        "Bir iyon tuzağında aralarında r uzaklığı bulunan iki iyon (q<sub>1</sub> ve q<sub>2</sub>) birbirini {F} nN büyüklüğünde bir kuvvetle itiyor. Lazerle birinci iyonun yükü {a} katına, ikincinin yükü {b} katına çıkarılıyor (yeni elektronlar koparılıyor) ve tuzağın elektrotları iyonlar arasındaki uzaklığı {n} katına çıkarıyor. İyonların birbirine uyguladığı kuvvet kaç nN olur?",
+        "In an ion trap, two ions (q<sub>1</sub> and q<sub>2</sub>) a distance r apart repel each other with a force of {F} nN. A laser multiplies the charge of the first ion by {a} and that of the second by {b} (more electrons are knocked off), and the trap electrodes increase the distance between the ions to {n} times its value. What is the force between the ions now, in nN?",
+        "In einer Ionenfalle stoßen sich zwei Ionen (q<sub>1</sub> und q<sub>2</sub>) im Abstand r mit {F} nN ab. Ein Laser vervielfacht die Ladung des ersten Ions mit {a} und die des zweiten mit {b} (weitere Elektronen werden abgelöst), und die Elektroden der Falle vergrößern den Abstand auf das {n}-Fache. Wie groß ist die Kraft zwischen den Ionen jetzt in nN?") },
+      { unit: "μN", steps: COU("μN"), text: T(
+        "Bir elektrostatik boya tabancasından çıkan, zıt yüklü iki damlacık (q<sub>1</sub> ve q<sub>2</sub>) birbirini {F} μN büyüklüğünde bir kuvvetle çekiyor. Damlacıklar havada ilerlerken birinci damlacık yük kazanarak yükünü {a} katına, ikincisi yükünü {b} katına çıkarıyor; aynı sırada aralarındaki uzaklık {n} katına çıkıyor. Damlacıklar arasındaki kuvvet kaç μN olur?",
+        "Two oppositely charged droplets (q<sub>1</sub> and q<sub>2</sub>) leaving an electrostatic paint gun attract each other with a force of {F} μN. While flying, the first droplet gains charge and multiplies its charge by {a}, the second multiplies its charge by {b}; at the same time the distance between them becomes {n} times as large. What is the force between the droplets, in μN?",
+        "Zwei entgegengesetzt geladene Tröpfchen (q<sub>1</sub> und q<sub>2</sub>) aus einer elektrostatischen Lackierpistole ziehen sich mit {F} μN an. Im Flug vervielfacht das erste Tröpfchen seine Ladung mit {a}, das zweite mit {b}; gleichzeitig wird der Abstand {n}-mal so groß. Wie groß ist die Kraft zwischen den Tröpfchen in μN?") },
+    ],
   });
 
   add({
@@ -1111,6 +1137,26 @@
       "{q} μC'lük noktasal bir yükün kendisinden {r} m uzaktaki bir noktada oluşturduğu elektrik alanın büyüklüğü kaç N/C'dir? (k = 9·10<sup>9</sup> N·m²/C²)",
       "What is the magnitude of the electric field produced by a {q} μC point charge at a distance of {r} m, in N/C? (k = 9·10<sup>9</sup> N·m²/C²)",
       "Wie groß ist der Betrag des elektrischen Feldes einer Punktladung von {q} μC im Abstand {r} m, in N/C? (k = 9·10<sup>9</sup> N·m²/C²)"),
+    // Kurgular: noktasal yük, yalıtkan ayaklı küre + alan ölçer, tavandan asılı yüklü top, bilim merkezi kubbesi, deneme yükü
+    scenarios: [
+      {},
+      { text: T(
+        "Bir gösteri deneyinde yalıtkan ayak üzerine oturtulmuş küçük bir metal küre {q} μC yükle yükleniyor. Öğrenci, elektrik alan ölçerinin algılayıcısını kürenin merkezinden {r} m uzağa tutuyor; küre bu uzaklıktan noktasal yük gibi davranıyor. Ölçerin göstermesi gereken alan büyüklüğü kaç N/C'dir? (k = 9·10<sup>9</sup> N·m²/C²)",
+        "In a demonstration, a small metal sphere on an insulating stand is charged with {q} μC. A student holds the probe of an electric field meter {r} m from the sphere's centre; from that distance the sphere acts as a point charge. What field magnitude should the meter read, in N/C? (k = 9·10<sup>9</sup> N·m²/C²)",
+        "In einem Demonstrationsversuch wird eine kleine Metallkugel auf einem Isolierfuß mit {q} μC geladen. Ein Schüler hält die Sonde eines Feldmessgeräts {r} m vom Kugelmittelpunkt entfernt; aus dieser Entfernung wirkt die Kugel wie eine Punktladung. Welchen Feldbetrag muss das Gerät anzeigen, in N/C? (k = 9·10<sup>9</sup> N·m²/C²)") },
+      { text: T(
+        "Yalıtkan bir iple tavandan sarkıtılmış küçük bir metal top {q} μC yükle yüklenmiştir. Topun tam altında, merkezinden {r} m aşağıdaki bir noktaya yerleştirilen küçük bir kâğıt parçasının bulunduğu yerde elektrik alanın büyüklüğü kaç N/C'dir? (Top noktasal yük sayılır; k = 9·10<sup>9</sup> N·m²/C²)",
+        "A small metal ball hanging from the ceiling on an insulating string carries a charge of {q} μC. What is the magnitude of the electric field where a small scrap of paper lies, {r} m directly below the centre of the ball, in N/C? (Treat the ball as a point charge; k = 9·10<sup>9</sup> N·m²/C²)",
+        "Eine kleine Metallkugel, die an einem Isolierfaden von der Decke hängt, trägt die Ladung {q} μC. Wie groß ist der Betrag des elektrischen Feldes dort, wo ein kleines Papierstück {r} m senkrecht unter dem Kugelmittelpunkt liegt, in N/C? (Kugel als Punktladung; k = 9·10<sup>9</sup> N·m²/C²)") },
+      { text: T(
+        "Bir bilim merkezinde yüklü küçük bir Van de Graaff kubbesinin yükü {q} μC'tur. Merkezden {r} m uzakta durup elektrometre sondasını kubbeye doğru tutan görevli, o noktadaki elektrik alanın büyüklüğünü hesaplıyor. Sonuç kaç N/C'dir? (Kubbe noktasal yük sayılır; k = 9·10<sup>9</sup> N·m²/C²)",
+        "At a science centre the charge of a small Van de Graaff dome is {q} μC. A guide stands {r} m from its centre holding an electrometer probe towards the dome and calculates the field there. What is the magnitude in N/C? (Treat the dome as a point charge; k = 9·10<sup>9</sup> N·m²/C²)",
+        "In einem Wissenschaftszentrum trägt eine kleine Van-de-Graaff-Kuppel die Ladung {q} μC. Eine Betreuerin steht {r} m vom Mittelpunkt entfernt und berechnet das Feld an dieser Stelle. Wie groß ist sein Betrag in N/C? (Kuppel als Punktladung; k = 9·10<sup>9</sup> N·m²/C²)") },
+      { text: T(
+        "Bir deneme yükü, {q} μC'lük bir yükün {r} m yakınına getiriliyor. Deneme yükü kaldırılsa bile o noktada var olan elektrik alanın büyüklüğü kaç N/C'dir? (Yük noktasal sayılır; k = 9·10<sup>9</sup> N·m²/C²)",
+        "A test charge is brought {r} m from a {q} μC charge. What is the magnitude of the electric field that exists at that point even if the test charge is removed, in N/C? (Treat the charge as a point charge; k = 9·10<sup>9</sup> N·m²/C²)",
+        "Eine Probeladung wird {r} m an eine Ladung von {q} μC herangebracht. Wie groß ist der Betrag des elektrischen Feldes, das an dieser Stelle auch ohne die Probeladung vorhanden ist, in N/C? (Punktladung; k = 9·10<sup>9</sup> N·m²/C²)") },
+    ],
   });
 
   add({
@@ -1123,6 +1169,26 @@
       "Bir elektrik alanda A noktasının potansiyeli {VA} V, B noktasının potansiyeli {VB} V'tur. +{q} μC'lük yük A'dan B'ye götürülürken elektriksel kuvvetin yaptığı iş kaç μJ'dür?",
       "In an electric field, point A is at {VA} V and point B at {VB} V. How much work in μJ does the electric force do when a +{q} μC charge moves from A to B?",
       "In einem elektrischen Feld hat Punkt A das Potenzial {VA} V und Punkt B {VB} V. Welche Arbeit in μJ verrichtet die elektrische Kraft, wenn eine Ladung von +{q} μC von A nach B gebracht wird?"),
+    // Kurgular: elektrik alan, iki levha arasında yağ damlası, tarama elektrodu (iyon), yüklü kürenin çevresinde deneme yükü, bulut–yer modeli
+    scenarios: [
+      {},
+      { text: T(
+        "Bir fizik deneyinde iki levha arasındaki alanda, levhalara yakın A noktasının potansiyeli {VA} V, B noktasının potansiyeli {VB} V ölçülüyor. Bir öğrenci, +{q} μC yüklü küçük bir metal topu yalıtkan bir sapla A'dan B'ye getiriyor. Bu sırada elektriksel kuvvetin topa yaptığı iş kaç μJ'dür?",
+        "In an experiment, the potential at point A near one plate in the field between two plates is measured as {VA} V and at point B as {VB} V. A student carries a small metal ball of charge +{q} μC from A to B on an insulating handle. How much work in μJ does the electric force do on the ball?",
+        "In einem Versuch misst man im Feld zwischen zwei Platten am Punkt A, nahe einer Platte, das Potenzial {VA} V und am Punkt B {VB} V. Ein Schüler trägt eine kleine Metallkugel der Ladung +{q} μC an einem Isoliergriff von A nach B. Welche Arbeit in μJ verrichtet die elektrische Kraft dabei an der Kugel?") },
+      { text: T(
+        "Bir elektron mikroskobunun iyon kaynağında A noktasının potansiyeli {VA} V, B noktasınınki {VB} V'tur. +{q} μC'lük toplam yük taşıyan bir iyon demeti A'dan B'ye gidiyor. Elektriksel kuvvetin demete yaptığı iş kaç μJ'dür?",
+        "In the ion source of an electron microscope, point A is at {VA} V and point B at {VB} V. An ion beam carrying a total charge of +{q} μC travels from A to B. How much work in μJ does the electric force do on the beam?",
+        "In der Ionenquelle eines Elektronenmikroskops liegt Punkt A auf {VA} V und Punkt B auf {VB} V. Ein Ionenstrahl mit der Gesamtladung +{q} μC läuft von A nach B. Welche Arbeit in μJ verrichtet die elektrische Kraft am Strahl?") },
+      { text: T(
+        "Yüklü büyük bir metal kürenin çevresinde A noktasının potansiyeli {VA} V, B noktasının potansiyeli {VB} V'tur. Bir öğrenci +{q} μC'lük küçük deneme yükünü A'dan B'ye taşıyor. Alan, deneme yükü üzerine kaç μJ iş yapar? (Negatif sonuç, işin dışarıdan yapılması gerektiğini gösterir.)",
+        "Around a large charged metal sphere, point A is at {VA} V and point B at {VB} V. A student moves a small +{q} μC test charge from A to B. How much work in μJ does the field do on the test charge? (A negative result means the work must be done externally.)",
+        "Um eine große geladene Metallkugel liegt Punkt A auf {VA} V und Punkt B auf {VB} V. Ein Schüler bringt eine kleine Probeladung von +{q} μC von A nach B. Welche Arbeit in μJ verrichtet das Feld an der Probeladung? (Ein negatives Ergebnis bedeutet, dass die Arbeit von außen verrichtet werden muss.)") },
+      { text: T(
+        "Bir bulut–yer modelinde bulutun altındaki hava sütununda A noktasının potansiyeli {VA} V, B noktasının potansiyeli {VB} V olarak alınıyor (gerçek değerlere kıyasla çok küçük, ölçekli bir model). Bu iki nokta arasında +{q} μC'lük bir yük A'dan B'ye taşınıyor. Elektriksel kuvvetin yaptığı iş kaç μJ'dür?",
+        "In a cloud-to-ground model, point A in the air column beneath the cloud is taken to be at {VA} V and point B at {VB} V (a scaled-down model, far smaller than real values). A +{q} μC charge is moved from A to B. How much work in μJ does the electric force do?",
+        "In einem Wolke-Erde-Modell liegt Punkt A in der Luftsäule unter der Wolke auf {VA} V und Punkt B auf {VB} V (ein verkleinertes Modell, weit unter den echten Werten). Eine Ladung von +{q} μC wird von A nach B gebracht. Welche Arbeit in μJ verrichtet die elektrische Kraft?") },
+    ],
   });
 
   add({
@@ -1134,6 +1200,26 @@
       "Sığası {C} μF olan bir sığaç (kondansatör), {V} V'luk bir üretece bağlanarak tamamen yükleniyor. Sığaçta depolanan enerji kaç μJ'dür?",
       "A {C} μF capacitor is fully charged by connecting it to a {V} V source. How much energy is stored in it, in μJ?",
       "Ein Kondensator mit der Kapazität {C} μF wird an einer Spannungsquelle von {V} V vollständig geladen. Wie viel Energie in μJ ist darin gespeichert?"),
+    // Kurgular: sığaç + üreteç, fotoğraf flaşı, güç kaynağı sığacı, robot LED boşalması, dokunmatik ekran
+    scenarios: [
+      {},
+      { text: T(
+        "Bir fotoğraf makinesinin flaş devresinde sığası {C} μF olan bir sığaç, {V} V'luk bir kaynakla tamamen dolduruluyor. Flaş patladığında sığaçtaki enerjinin tamamı boşalıyorsa açığa çıkan enerji kaç μJ'dür?",
+        "In a camera flash circuit, a {C} μF capacitor is charged fully from a {V} V supply. If the flash discharges all the stored energy, how much energy is released, in μJ?",
+        "In der Blitzschaltung einer Kamera wird ein Kondensator mit {C} μF an einer {V}-V-Quelle vollständig geladen. Wie viel Energie in μJ wird frei, wenn der Blitz die gesamte gespeicherte Energie entlädt?") },
+      { text: T(
+        "Bir öğrenci, bilgisayar güç kaynağından söktüğü {C} μF'lık bir sığacı {V} V'luk bir pille tam olarak yükleyip gerilimini multimetreyle kontrol ediyor. Sığaçta depolanan elektriksel potansiyel enerji kaç μJ'dür?",
+        "A student takes a {C} μF capacitor from a computer power supply and charges it fully with a {V} V battery and checks its voltage with a multimeter. How much electric potential energy is stored in the capacitor, in μJ?",
+        "Eine Schülerin nimmt einen {C}-μF-Kondensator aus einem Computernetzteil, lädt ihn mit einer {V}-V-Batterie vollständig auf und prüft seine Spannung mit einem Multimeter. Wie viel elektrische potenzielle Energie in μJ ist im Kondensator gespeichert?") },
+      { text: T(
+        "Bir robot yarışmasında takım, {C} μF'lık bir sığacı {V} V'luk bataryaya bağlayarak tamamen şarj ediyor ve sığacı bir LED üzerinden boşaltıyor. LED'e aktarılabilecek en fazla enerji kaç μJ'dür? (Kayıplar yok sayılır.)",
+        "In a robot contest, a team charges a {C} μF capacitor completely from a {V} V battery and discharges it through an LED. What is the maximum energy that can be delivered to the LED, in μJ? (Ignore losses.)",
+        "Bei einem Roboterwettbewerb lädt ein Team einen {C}-μF-Kondensator an einer {V}-V-Batterie vollständig auf und entlädt ihn über eine LED. Wie viel Energie in μJ kann höchstens an die LED abgegeben werden? (Verluste werden vernachlässigt.)") },
+      { text: T(
+        "Dokunmatik bir ekranın algılama devresinde sığası {C} μF olan bir sığaç, {V} V'luk bir gerilimle sürekli dolup boşalıyor. Her dolumda sığaçta depolanan enerji kaç μJ'dür?",
+        "In the sensing circuit of a touch screen, a {C} μF capacitor repeatedly charges and discharges with a {V} V supply. How much energy is stored in the capacitor each time it is fully charged, in μJ?",
+        "In der Sensorschaltung eines Touchscreens wird ein Kondensator mit {C} μF mit {V} V immer wieder geladen und entladen. Wie viel Energie in μJ ist bei jeder vollständigen Ladung im Kondensator gespeichert?") },
+    ],
   });
 
   add({
