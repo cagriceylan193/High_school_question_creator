@@ -246,7 +246,15 @@ const SOLVERS = {
   "fiz-enerji-potansiyel": (s) => s.m * G * s.h,
   "fiz-enerji-is": (s) => s.F * s.x,
   "fiz-enerji-serbest-dusme": (s) => Math.sqrt(2 * G * s.h),
-  "fiz-enerji-verim": (s) => (s.m * G * s.h) / s.t / (s.eta / 100),
+  "fiz-enerji-verim": (s) => {
+    // k1 harcanan güç, k2 yararlı güç, k3 verim (%), k4 kayıp güç, k5 harcanan enerji (kJ)
+    const k = s.kurgu || 1, Pu = (s.m * G * s.h) / s.t, Pin = Pu / (s.eta / 100);
+    if (k === 2) return Pu;
+    if (k === 3) return (Pu / s.Pin) * 100;
+    if (k === 4) return Pin - Pu;
+    if (k === 5) return (Pin * s.t) / 1000;
+    return Pin;
+  },
   "fiz11-surtunme-durma": (s) => {
     // k1 yol, k2 μ (yoldan), k3 süre, k4 ilk hız (yoldan), k5 ısıya dönüşen enerji
     const k = s.kurgu || 1, x = (s.v0 * s.v0) / (2 * s.k * G);

@@ -1364,20 +1364,48 @@
       en: "A motor with an efficiency of {eta}% lifts a {m} kg load at constant speed through a height of {h} m in {t} seconds. How much power in watts does the motor consume? (g = 10 m/s²)",
       de: "Ein Motor mit einem Wirkungsgrad von {eta} % hebt eine Last von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit {h} m hoch. Welche Leistung in Watt nimmt der Motor auf? (g = 10 m/s²)",
     },
-    // Kurgular: aynı model (P_giriş = m·g·h/(η·t)); farklı makine ve yük.
+    // Kurgular: aynı model (P_giriş = m·g·h/(η·t)); farklı bilinen/istenen (yararlı güç, verim, kayıp güç, harcanan enerji).
     scenarios: [
-      {}, // 1: ana şablon
-      { // 2: asansör motoru
-        text: { tr: "Verimi %{eta} olan bir asansör motoru, {m} kg kütleli bir kabini {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun harcadığı güç kaç W'tır? (g = 10 m/s²)", en: "A lift motor with an efficiency of {eta}% raises a {m} kg cabin by {h} m at constant speed in {t} seconds. What power does the motor consume, in W? (g = 10 m/s²)", de: "Ein Aufzugmotor mit einem Wirkungsgrad von {eta} % hebt eine Kabine von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit um {h} m an. Welche Leistung nimmt der Motor auf, in W? (g = 10 m/s²)" },
+      {}, // 1: motor, harcanan güç (ana şablon)
+      { // 2: asansör motoru — yararlı güç
+        answer: "m * 10 * h / t", decimals: 0, unit: "W",
+        distractors: ["Pin", "m * 10 * h", "m * 10 * h / t * eta", "Pin * eta / 100"],
+        text: { tr: "Bir asansör motoru %{eta} verimle çalışırken {m} kg kütleli kabini {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun kabini kaldırmak için kullandığı yararlı güç kaç W'tır? (g = 10 m/s²)", en: "An elevator motor working with an efficiency of {eta}% raises a {m} kg cabin through {h} m at constant speed in {t} seconds. What useful power does the motor use to lift the cabin, in W? (g = 10 m/s²)", de: "Ein Aufzugmotor mit einem Wirkungsgrad von {eta} % hebt eine Kabine von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit {h} m hoch. Welche Nutzleistung setzt der Motor zum Heben der Kabine ein, in W? (g = 10 m/s²)" },
+        steps: {
+          tr: ["Yararlı güç, yükün potansiyel enerji artışının süreye oranıdır; verim bu değeri değiştirmez.", "P<sub>y</sub> = m·g·h / t = {m} · 10 · {h} / {t} = {=m*10*h/t} W."],
+          en: ["The useful power is the gain in potential energy divided by the time; the efficiency does not change it.", "P<sub>u</sub> = m·g·h / t = {m} · 10 · {h} / {t} = {=m*10*h/t} W."],
+          de: ["Die Nutzleistung ist der Zuwachs der potenziellen Energie geteilt durch die Zeit; der Wirkungsgrad ändert sie nicht.", "P<sub>n</sub> = m·g·h / t = {m} · 10 · {h} / {t} = {=m*10*h/t} W."],
+        },
       },
-      { // 3: su pompası
-        text: { tr: "Verimi %{eta} olan bir pompa motoru, {m} kg kütleli suyu {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun harcadığı güç kaç W'tır? (g = 10 m/s²)", en: "A pump motor with an efficiency of {eta}% raises {m} kg of water by {h} m at constant speed in {t} seconds. What power does the motor consume, in W? (g = 10 m/s²)", de: "Ein Pumpenmotor mit einem Wirkungsgrad von {eta} % hebt {m} kg Wasser in {t} Sekunden mit konstanter Geschwindigkeit um {h} m an. Welche Leistung nimmt der Motor auf, in W? (g = 10 m/s²)" },
+      { // 3: pompa — verim bilinmiyor
+        answer: "eta", decimals: 0, unit: "%",
+        distractors: ["100 - eta", "100 * Pin / (m * 10 * h / t)", "eta / 2", "m * 10 * h / t"],
+        text: { tr: "Bir pompa motoru {m} kg kütleli suyu {t} saniyede sabit hızla {h} m yükseğe çıkarıyor ve bu sırada {Pin} W güç harcıyor. Motorun verimi yüzde kaçtır? (g = 10 m/s²)", en: "A pump motor raises {m} kg of water through {h} m at constant speed in {t} seconds while consuming {Pin} W. What is the efficiency of the motor, in percent? (g = 10 m/s²)", de: "Ein Pumpenmotor hebt {m} kg Wasser in {t} Sekunden mit konstanter Geschwindigkeit {h} m hoch und nimmt dabei {Pin} W auf. Wie groß ist der Wirkungsgrad des Motors in Prozent? (g = 10 m/s²)" },
+        steps: {
+          tr: ["Verim = yararlı güç / harcanan güç; yararlı güç P<sub>y</sub> = m·g·h / t = {=m*10*h/t} W.", "η = {=m*10*h/t} / {Pin} = %{eta}."],
+          en: ["Efficiency = useful power / consumed power; the useful power is P<sub>u</sub> = m·g·h / t = {=m*10*h/t} W.", "η = {=m*10*h/t} / {Pin} = {eta} %."],
+          de: ["Wirkungsgrad = Nutzleistung / aufgenommene Leistung; die Nutzleistung ist P<sub>n</sub> = m·g·h / t = {=m*10*h/t} W.", "η = {=m*10*h/t} / {Pin} = {eta} %."],
+        },
       },
-      { // 4: inşaat vinci
-        text: { tr: "Verimi %{eta} olan bir elektrik motoru, {m} kg kütleli bir tuğla paletini {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun harcadığı güç kaç W'tır? (g = 10 m/s²)", en: "An electric motor with an efficiency of {eta}% raises a {m} kg pallet of bricks by {h} m at constant speed in {t} seconds. What power does the motor consume, in W? (g = 10 m/s²)", de: "Ein Elektromotor mit einem Wirkungsgrad von {eta} % hebt eine Palette Ziegel von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit um {h} m an. Welche Leistung nimmt der Motor auf, in W? (g = 10 m/s²)" },
+      { // 4: tuğla paleti — ısıya dönüşen güç
+        answer: "Pin - m * 10 * h / t", decimals: 0, unit: "W",
+        distractors: ["Pin", "m * 10 * h / t", "Pin * eta / 100", "Pin + m * 10 * h / t"],
+        text: { tr: "Verimi %{eta} olan bir elektrik motoru {m} kg kütleli bir tuğla paletini {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun harcadığı gücün ısı olarak ve başka biçimlerde kaybolan kısmı kaç W'tır? (g = 10 m/s²)", en: "An electric motor with an efficiency of {eta}% raises a {m} kg pallet of bricks through {h} m at constant speed in {t} seconds. How much of the power the motor consumes is lost as heat and other forms, in W? (g = 10 m/s²)", de: "Ein Elektromotor mit einem Wirkungsgrad von {eta} % hebt eine Palette Ziegel von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit {h} m hoch. Wie viel der aufgenommenen Leistung geht als Wärme und in anderer Form verloren, in W? (g = 10 m/s²)" },
+        steps: {
+          tr: ["Harcanan güç P = m·g·h / (t·η) = {Pin} W; yararlı güç m·g·h / t = {=m*10*h/t} W.", "Kayıp güç = {Pin} − {=m*10*h/t} = {=Pin-m*10*h/t} W."],
+          en: ["Consumed power P = m·g·h / (t·η) = {Pin} W; useful power m·g·h / t = {=m*10*h/t} W.", "Lost power = {Pin} − {=m*10*h/t} = {=Pin-m*10*h/t} W."],
+          de: ["Aufgenommene Leistung P = m·g·h / (t·η) = {Pin} W; Nutzleistung m·g·h / t = {=m*10*h/t} W.", "Verlustleistung = {Pin} − {=m*10*h/t} = {=Pin-m*10*h/t} W."],
+        },
       },
-      { // 5: kayak teleferiği
-        text: { tr: "Verimi %{eta} olan bir teleferik motoru, {m} kg kütleli bir kabini {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun harcadığı güç kaç W'tır? (g = 10 m/s²)", en: "A cable-car motor with an efficiency of {eta}% raises a {m} kg cabin by {h} m at constant speed in {t} seconds. What power does the motor consume, in W? (g = 10 m/s²)", de: "Ein Seilbahnmotor mit einem Wirkungsgrad von {eta} % hebt eine Kabine von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit um {h} m an. Welche Leistung nimmt der Motor auf, in W? (g = 10 m/s²)" },
+      { // 5: teleferik — motorun harcadığı enerji
+        answer: "Pin * t / 1000", decimals: 1, unit: "kJ",
+        distractors: ["m * 10 * h / 1000", "Pin * t", "Pin / (t * 1000)", "m * 10 * h * t / 1000"],
+        text: { tr: "Bir teleferik motoru %{eta} verimle çalışıyor ve {m} kg kütleli kabini {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Bu sürede motorun harcadığı toplam enerji kaç kJ'dür? (g = 10 m/s²)", en: "A cable-car motor works with an efficiency of {eta}% and lifts a {m} kg cabin through {h} m at constant speed in {t} seconds. How much total energy does the motor consume in this time, in kJ? (g = 10 m/s²)", de: "Ein Seilbahnmotor arbeitet mit einem Wirkungsgrad von {eta} % und hebt eine Kabine von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit {h} m hoch. Wie viel Energie nimmt der Motor in dieser Zeit insgesamt auf, in kJ? (g = 10 m/s²)" },
+        steps: {
+          tr: ["Yararlı iş m·g·h = {=m*10*h} J; harcanan enerji E = yararlı iş / η.", "E = {=m*10*h} / {=eta/100} = {=m*10*h*100/eta} J = {=Pin*t/1000:1} kJ."],
+          en: ["Useful work m·g·h = {=m*10*h} J; consumed energy E = useful work / η.", "E = {=m*10*h} / {=eta/100} = {=m*10*h*100/eta} J = {=Pin*t/1000:1} kJ."],
+          de: ["Nutzarbeit m·g·h = {=m*10*h} J; aufgenommene Energie E = Nutzarbeit / η.", "E = {=m*10*h} / {=eta/100} = {=m*10*h*100/eta} J = {=Pin*t/1000:1} kJ."],
+        },
       },
     ],
   });
