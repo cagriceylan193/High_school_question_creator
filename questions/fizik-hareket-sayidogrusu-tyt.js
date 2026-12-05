@@ -21,8 +21,15 @@
     s.add(f.zemin(zem, 8, 292, gy), f.nesne(kind, X(pts[0].x) - ow / 2, gy - oh, ow, oh, ""));
     s.add(f.line(8, ay, 292, ay));
     for (let t = -30; t <= 30; t += 10) s.add(f.line(X(t), ay - 3, X(t), ay + 3, "thin"), f.text(X(t), ay - 8, String(t).replace("-", "−"), { cls: "mut", size: 9 }));
+    // Etiket satırı: yakın noktalar farklı satıra (aynı satırda >= 46 px, en çok 4 satır).
+    const rows = [];
     pts.forEach((p, i) => {
-      const ty = ay + (i % 2 ? 44 : 26);
+      let r = 0;
+      while (r < 3 && rows.some((q, j) => q === r && Math.abs(X(pts[j].x) - X(p.x)) < 46)) r++;
+      rows.push(r);
+    });
+    pts.forEach((p, i) => {
+      const ty = ay + 26 + 14 * rows[i];
       s.add(f.line(X(p.x), ay, X(p.x), ty - 10, "thin"), f.dot(X(p.x), ay, 3.5), f.text(X(p.x), ty, p.n + ": " + String(p.x).replace("-", "−"), { size: 11, cls: "b", halo: true }));
     });
     s.add(f.text(292, ay + 14, "m", { a: "end", cls: "mut", size: 10 }));
