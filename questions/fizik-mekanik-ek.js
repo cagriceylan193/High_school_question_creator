@@ -186,6 +186,18 @@
         T("Hava direnci F = k·A·v² biçimindedir; A havaya dik kesit alanıdır. Paraşüt açılınca A çok büyür. Ağırlığı dengeleyen sürat, yani limit hız v<sub>L</sub> = √(m·g / (k·A)) küçülür; kütle ve g değişmez.",
           "Air resistance has the form F = k·A·v², where A is the cross-sectional area facing the air. Opening the parachute makes A much larger. The speed at which the air resistance balances the weight, the terminal velocity v<sub>L</sub> = √(m·g / (k·A)), becomes smaller; mass and g do not change.",
           "Der Luftwiderstand hat die Form F = k·A·v² mit der Querschnittsfläche A. Mit geöffnetem Schirm wird A viel größer. Die Geschwindigkeit, bei der der Luftwiderstand die Gewichtskraft ausgleicht, also v<sub>L</sub> = √(m·g / (k·A)), wird kleiner; Masse und g ändern sich nicht.")),
+      V(T("Havada serbest bırakılan ve hava direncinin önemli olduğu bir cismin sürat–zaman grafiği nasıl görünür?", "What does the speed–time graph of an object released in air, where air resistance matters, look like?", "Wie sieht das Geschwindigkeit-Zeit-Diagramm eines in Luft losgelassenen Körpers aus, bei dem der Luftwiderstand eine Rolle spielt?"),
+        T("Başlangıçta eğimi g olan, eğimi giderek azalan ve sonunda yatay bir değere yaklaşan bir eğri", "A curve that starts with slope g, whose slope gradually decreases and which finally approaches a horizontal value", "Eine Kurve, die mit der Steigung g beginnt, deren Steigung allmählich abnimmt und die sich schließlich einem waagerechten Wert nähert"),
+        [T("Başından sonuna sabit eğimli doğru", "A straight line with constant slope throughout", "Eine Gerade mit durchgehend konstanter Steigung"), T("Eğimi giderek artan bir eğri", "A curve whose slope keeps increasing", "Eine Kurve, deren Steigung ständig zunimmt"), T("Önce artan, sonra sıfıra düşen bir eğri", "A curve that first rises and then falls to zero", "Eine Kurve, die zuerst steigt und dann auf null fällt"), T("Baştan itibaren yatay bir doğru", "A horizontal line from the very beginning", "Eine von Anfang an waagerechte Gerade")],
+        T("Bırakıldığı anda sürat sıfırdır, hava direnci yoktur ve ivme g'dir. Sürat arttıkça hava direnci artar, net kuvvet ve ivme (grafiğin eğimi) azalır. Direnç ağırlığa eşit olunca ivme sıfır olur ve sürat limit değerde sabitlenir.",
+          "At release the speed is zero, there is no drag and the acceleration is g. As the speed grows, drag grows, so the net force and the acceleration (slope of the graph) decrease. When drag equals the weight the acceleration is zero and the speed levels off at the limit value.",
+          "Beim Loslassen ist die Geschwindigkeit null, es gibt keinen Luftwiderstand und die Beschleunigung ist g. Mit wachsender Geschwindigkeit nimmt der Widerstand zu, Nettokraft und Beschleunigung (Steigung des Diagramms) sinken. Ist der Widerstand gleich der Gewichtskraft, ist die Beschleunigung null und die Geschwindigkeit bleibt beim Grenzwert.")),
+      V(T("Aynı boyut ve şekilde bir çelik küre ile bir strafor küre çok yüksekten bırakılıyor. Hava direnci önemli olduğuna göre limit hızları için ne söylenebilir?", "A steel sphere and a polystyrene sphere of the same size and shape are dropped from a great height. With air resistance significant, what can be said about their terminal speeds?", "Eine Stahlkugel und eine Styroporkugel gleicher Größe und Form werden aus großer Höhe fallen gelassen. Was gilt bei merklichem Luftwiderstand für ihre Grenzgeschwindigkeiten?"),
+        T("Çelik kürenin limit hızı daha büyüktür", "The steel sphere has the larger terminal speed", "Die Stahlkugel hat die größere Grenzgeschwindigkeit"),
+        [T("Strafor kürenin limit hızı daha büyüktür", "The polystyrene sphere has the larger terminal speed", "Die Styroporkugel hat die größere Grenzgeschwindigkeit"), T("Boyutları aynı olduğundan limit hızları eşittir", "They are equal because the sizes are the same", "Sie sind gleich, weil die Größen gleich sind"), T("Limit hız, cismin ağırlığına hiç bağlı değildir", "The terminal speed does not depend on the object's weight at all", "Die Grenzgeschwindigkeit hängt überhaupt nicht vom Gewicht des Körpers ab"), T("Strafor küreye daha büyük hava direnci etki eder", "A larger air resistance acts on the polystyrene sphere", "Auf die Styroporkugel wirkt ein größerer Luftwiderstand")],
+        T("Limit hızda hava direnci ağırlığa eşittir. Aynı boyut ve şekilde, aynı süratteki hava direnci aynıdır; daha ağır olan çelik küre, direncin kendi ağırlığına eşit olabilmesi için daha büyük süratle düşmek zorundadır.",
+          "At terminal speed the drag equals the weight. For the same size and shape, drag at a given speed is the same, so the heavier steel sphere must fall faster before drag reaches its larger weight.",
+          "Bei der Grenzgeschwindigkeit ist der Luftwiderstand gleich der Gewichtskraft. Bei gleicher Größe und Form ist er bei gleicher Geschwindigkeit gleich groß; die schwerere Stahlkugel muss daher schneller fallen, bis der Widerstand ihre größere Gewichtskraft erreicht.")),
     ],
   });
 
@@ -390,6 +402,17 @@
     ],
   });
 
+  // İple bağlı iki cisim şekli: o = {kind, h, surf, ad}; K solda, L sağda (L'ye F uygulanır)
+  const ipSekil = (o) => (v, f) => {
+    const s = f.svg(340, 130), y = 96, h = o.h, w1 = 30 + v.m1 * 6, w2 = 30 + v.m2 * 6, x1 = 20, x2 = x1 + w1 + 60;
+    const ry = y - h / 2;
+    let yz = o.surf === "ray" ? f.line(10, y, 330, y, "ln thick") + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map((i) => f.rect(14 + i * 16, y + 2, 8, 4, "obj")).join("") : f.zemin(o.surf, 10, 330, y);
+    s.add(yz, f.nesne(o.kind, x1, y - h, w1, h, "K"), f.nesne(o.kind, x2, y - h, w2, h, "L"), f.line(x1 + w1, ry, x2, ry, "ln"),
+      f.text(x1 + w1 / 2, y - h - 12, f.$("m1") + " kg", { cls: "mut", halo: true }), f.text(x2 + w2 / 2, y - h - 12, f.$("m2") + " kg", { cls: "mut", halo: true }),
+      f.arrow(x2 + w2 + 4, ry, Math.min(x2 + w2 + 60, 335), ry, "acc"), f.text(Math.min(x2 + w2 + 34, 300), ry - 16, "F = " + f.$("F") + " N", { halo: true }),
+      o.ad ? f.text(10, y + 26, f.t(o.ad), { cls: "mut", a: "start" }) : "", f.text(330, y + 26, f.t({ tr: "k = ", en: "μ = ", de: "μ = " }) + f.$("k"), { cls: "mut", a: "end" }));
+    return s;
+  };
   add({
     id: "fiz11-ip-gerilme-surtunmeli", topic: "kuvvet", grade: 11, level: 3,
     vars: {
@@ -427,6 +450,7 @@
     scenarios: [
       {}, // 1: zemindeki K ve L blokları (ana şablon)
       { // 2: depoda kasalar
+        figure: ipSekil({ kind: "crate", h: 40, surf: "plain", ad: { tr: "depo zemini", en: "warehouse floor", de: "Lagerboden" } }),
         text: T(
           "Bir depoda, yatay zeminde duran {m1} kg kütleli K kasası ile {m2} kg kütleli L kasası hafif bir halatla bağlanmıştır. L kasası şekildeki gibi {F} N büyüklüğündeki yatay bir kuvvetle çekiliyor. Kasaların her biri ile zemin arasındaki kinetik sürtünme katsayısı {k} olduğuna göre halattaki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
           "In a warehouse, crate K ({m1} kg) and crate L ({m2} kg) on a horizontal floor are tied together by a light rope. Crate L is pulled by a horizontal force of {F} N as shown. The coefficient of kinetic friction between each crate and the floor is {k}. What is the tension in the rope in N? (g = 10 m/s²)",
@@ -434,6 +458,7 @@
         ),
       },
       { // 3: buz üzerinde kızaklar
+        figure: ipSekil({ kind: "sled", h: 34, surf: "kar", ad: { tr: "kar", en: "snow", de: "Schnee" } }),
         text: T(
           "Kar kaplı düz bir yolda, {m1} kg kütleli K kızağı ile {m2} kg kütleli L kızağı hafif bir urganla birbirine bağlıdır. Bir köpek, şekildeki gibi L kızağını {F} N büyüklüğünde yatay bir kuvvetle çekiyor. Her kızak ile kar arasındaki kinetik sürtünme katsayısı {k} olduğuna göre urgandaki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
           "On a flat snowy track, sled K ({m1} kg) and sled L ({m2} kg) are joined by a light cord. A dog pulls sled L with a horizontal force of {F} N as shown. The coefficient of kinetic friction between each sled and the snow is {k}. What is the tension in the cord in N? (g = 10 m/s²)",
@@ -441,6 +466,7 @@
         ),
       },
       { // 4: vagonlar
+        figure: ipSekil({ kind: "wagon", h: 40, surf: "ray", ad: { tr: "ray", en: "track", de: "Schiene" } }),
         text: T(
           "Yatay bir fabrika rayında, {m1} kg kütleli K vagonu ile {m2} kg kütleli L vagonu hafif bir çelik halatla bağlıdır. Şekildeki gibi L vagonu {F} N büyüklüğündeki yatay bir kuvvetle çekiliyor. Her vagon ile ray arasındaki kinetik sürtünme katsayısı {k} olduğuna göre halattaki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
           "On a horizontal factory track, wagon K ({m1} kg) and wagon L ({m2} kg) are connected by a light steel cable. Wagon L is pulled by a horizontal force of {F} N as shown. The coefficient of kinetic friction between each wagon and the track is {k}. What is the tension in the cable in N? (g = 10 m/s²)",
@@ -448,6 +474,7 @@
         ),
       },
       { // 5: halıda kitap kutuları
+        figure: ipSekil({ kind: "parcel", h: 36, surf: "hali", ad: { tr: "halı", en: "carpet", de: "Teppich" } }),
         text: T(
           "Bir öğrenci, yatay bir halı üzerindeki {m1} kg kütleli K kitap kolisini ve {m2} kg kütleli L kitap kolisini ince bir iple bağlamış; L kolisini şekildeki gibi {F} N büyüklüğünde yatay bir kuvvetle çekiyor. Her koli ile halı arasındaki kinetik sürtünme katsayısı {k} olduğuna göre ipteki gerilme kuvveti kaç N'dir? (g = 10 m/s²)",
           "A student has tied book box K ({m1} kg) and book box L ({m2} kg) together with a thin string on a horizontal carpet and pulls box L with a horizontal force of {F} N as shown. The coefficient of kinetic friction between each box and the carpet is {k}. What is the tension in the string in N? (g = 10 m/s²)",
@@ -559,6 +586,27 @@
     ),
     figure: makaraSekil({ kK: "block", hK: 40, kL: "block", wL: 30, hL: 30, yuzey: "masa", ad: { tr: "masa", en: "table", de: "Tisch" } }),
     // Kurgular: aynı model (masadaki K sürtünmeli, asılı L; a = (m2·g − k·m1·g)/(m1+m2)); farklı nesneler.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(300, 175);
+        const top = 70, edge = 200, w = 30 + v.m1 * 6, h = 40, px = edge + 10, py = top - 10, pr = 10;
+        const kx = edge - 30 - w;
+        s.add(
+          f.ground(10, 290, 168),
+          f.rect(20, top, edge - 20, 8, "obj"), f.line(30, top + 8, 30, 168), f.line(edge - 10, top + 8, edge - 10, 168),
+          f.box(kx, top - h, w, h, "K"),
+          f.line(edge, top, px, py), f.circle(px, py, pr),
+          f.line(kx + w, py - pr, px, py - pr),
+          f.line(px + pr, py, px + pr, 112),
+          f.box(px + pr - 15, 112, 30, 30, "L"),
+          f.text(kx + w / 2, top - h - 12, f.$("m1") + " kg", { cls: "mut" }),
+          f.text(px + pr + 22, 127, f.$("m2") + " kg", { cls: "mut", a: "start" }),
+          f.text(kx - 8, top - 10, "k = " + f.$("k"), { cls: "mut", a: "end" }),
+        );
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: masa üzerinde blok + asılı cisim (ana şablon)
       { // 2: laboratuvar arabası
@@ -617,6 +665,18 @@
         T("Net kuvvet sıfırsa ivme de sıfırdır (F = m·a). İvme sıfır olduğunda hız değişmez: cisim duruyorsa durur, hareket ediyorsa aynı hızla doğrusal hareketine devam eder. Durmak için yavaşlatan bir kuvvet (ör. sürtünme) gerekir.",
           "If the net force is zero, the acceleration is zero (F = m·a). With zero acceleration the velocity does not change: an object at rest stays at rest, a moving object keeps moving in a straight line at the same speed. Stopping would need a slowing force such as friction.",
           "Ist die resultierende Kraft null, ist auch die Beschleunigung null (F = m·a). Dann ändert sich die Geschwindigkeit nicht: Ein ruhender Körper bleibt in Ruhe, ein bewegter bewegt sich geradlinig gleich schnell weiter. Zum Anhalten bräuchte es eine bremsende Kraft wie Reibung.")),
+      V(T("Sürtünmesiz yatay bir zeminde durgun hâldeki 2 kg ve 4 kg kütleli iki blok, aynı büyüklükte yatay bir F kuvvetiyle ayrı ayrı itiliyor. İvmeleri için ne söylenebilir?", "Two blocks of mass 2 kg and 4 kg rest on a frictionless horizontal floor and are pushed separately by the same horizontal force F. What can be said about their accelerations?", "Zwei ruhende Blöcke mit 2 kg und 4 kg liegen auf einem reibungsfreien waagerechten Boden und werden nacheinander von derselben waagerechten Kraft F geschoben. Was gilt für ihre Beschleunigungen?"),
+        T("2 kg'lık bloğun ivmesi, 4 kg'lık bloğunkinin iki katıdır", "The 2 kg block's acceleration is twice that of the 4 kg block", "Die Beschleunigung des 2-kg-Blocks ist doppelt so groß wie die des 4-kg-Blocks"),
+        [T("İvmeleri eşittir, çünkü kuvvet aynıdır", "Their accelerations are equal because the force is the same", "Ihre Beschleunigungen sind gleich, weil die Kraft gleich ist"), T("4 kg'lık bloğun ivmesi, 2 kg'lık bloğunkinin iki katıdır", "The 4 kg block's acceleration is twice that of the 2 kg block", "Die Beschleunigung des 4-kg-Blocks ist doppelt so groß wie die des 2-kg-Blocks"), T("Kütle büyük olan blok hiç hızlanmaz", "The block with the larger mass does not accelerate at all", "Der Block mit der größeren Masse beschleunigt gar nicht"), T("İvme yalnızca bloğun hızına bağlıdır", "Acceleration depends only on the block's speed", "Die Beschleunigung hängt nur von der Geschwindigkeit des Blocks ab")],
+        T("Newton'ın 2. yasasına göre a = F/m'dir. Kuvvet aynıyken ivme kütleyle ters orantılıdır; kütlesi yarı kadar olan blok iki kat büyük ivme kazanır.",
+          "By Newton's second law a = F/m. For the same force the acceleration is inversely proportional to the mass; the block with half the mass gets twice the acceleration.",
+          "Nach dem zweiten Newtonschen Gesetz gilt a = F/m. Bei gleicher Kraft ist die Beschleunigung umgekehrt proportional zur Masse; der Block mit halber Masse erfährt die doppelte Beschleunigung.")),
+      V(T("Bir asansör yukarı doğru sabit hızla çıkarken içindeki kişi, tartının üzerinde duruyor. Tartının gösterdiği değer asansör durgunken gösterdiği değere göre nasıldır?", "A person stands on a scale in an elevator that moves upward at constant speed. How does the reading compare with the reading when the elevator is at rest?", "Eine Person steht auf einer Waage in einem Aufzug, der mit konstanter Geschwindigkeit nach oben fährt. Wie verhält sich die Anzeige zur Anzeige im ruhenden Aufzug?"),
+        T("Aynıdır, çünkü kişiye etki eden net kuvvet sıfırdır", "It is the same because the net force on the person is zero", "Sie ist gleich, weil die Nettokraft auf die Person null ist"),
+        [T("Daha büyüktür, çünkü asansör yukarı doğru gidiyor", "It is larger because the elevator is moving upward", "Sie ist größer, weil sich der Aufzug nach oben bewegt"), T("Daha küçüktür, çünkü asansör Dünya'dan uzaklaşıyor", "It is smaller because the elevator is moving away from the Earth", "Sie ist kleiner, weil sich der Aufzug von der Erde entfernt"), T("Sıfırdır, çünkü kişi ağırlıksız kalır", "It is zero because the person becomes weightless", "Sie ist null, weil die Person schwerelos wird"), T("Asansörün sürati ile orantılı olarak artar", "It increases in proportion to the elevator's speed", "Sie steigt proportional zur Geschwindigkeit des Aufzugs")],
+        T("Sabit hızda ivme sıfırdır, dolayısıyla net kuvvet de sıfırdır (Newton'ın 1. ve 2. yasası): tartının kişiye uyguladığı kuvvet ağırlığa eşittir. Tartı yalnızca ivme varken farklı değer gösterir; hızın kendisi etkili değildir.",
+          "At constant speed the acceleration is zero, so the net force is zero (Newton's first and second laws): the force of the scale on the person equals the weight. The scale reads differently only when there is acceleration; speed itself has no effect.",
+          "Bei konstanter Geschwindigkeit ist die Beschleunigung null, also auch die Nettokraft (erstes und zweites Newtonsches Gesetz): Die Kraft der Waage auf die Person ist gleich ihrer Gewichtskraft. Die Waage zeigt nur bei Beschleunigung etwas anderes an; die Geschwindigkeit selbst hat keinen Einfluss.")),
     ],
   });
 
@@ -686,6 +746,10 @@
       "Ein Körper wird aus genügend großer Höhe fallen gelassen. Welche Strecke in m legt er während der {n}. Sekunde seiner Bewegung zurück? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
     ),
     // Kurgular: serbest düşmede ardışık saniyelerde alınan yollar (1 : 3 : 5 …); gezegen, istenen büyüklük ve şekil değişir.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      distractors: ["5 * n * n", "10 * n", "5 * (n - 1) * (n - 1)", "10 * (2 * n - 1)"],
+    },
     scenarios: [
       {}, // 1: n. saniyede alınan yol (ana şablon)
       { // 2: Ay yüzeyinde astronotun bıraktığı çekiç (g = 1,6 m/s²)
@@ -795,6 +859,10 @@
       "Von der Spitze eines hohen Turms wird die Kugel K fallen gelassen, {d} s später vom selben Punkt die Kugel L. Wie weit in m sind die Kugeln {t} s nach dem Loslassen von L voneinander entfernt (bevor eine den Boden erreicht)? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
     ),
     // Kurgular: aynı noktadan farklı anlarda bırakılan cisimler; aradaki uzaklık, bağıl hız, yere varış ve süre sorulur.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      distractors: ["5 * d * d", "10 * d * t", "5 * (t + d) * (t + d)", "5 * t * t"],
+    },
     scenarios: [
       {}, // 1: kuleden iki bilye, aradaki uzaklık (ana şablon)
       { // 2: damlayan musluk; n. damla ayrılırken ilk iki damla arası
@@ -910,6 +978,10 @@
       "Ein Ball wird aus {h} m Höhe mit {v0} m/s senkrecht nach unten geworfen. Mit welcher Geschwindigkeit in m/s trifft er auf den Boden? (Luftwiderstand vernachlässigbar, g = 10 m/s²)",
     ),
     // Kurgular: düşey aşağı (ve yukarı) atış; derinlik, süre, iki atış arasındaki süre farkı ve ortalama sürat sorulur.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      decimals: undefined,
+    },
     scenarios: [
       {}, // 1: yükseklikten aşağı atılan top, çarpma sürati (ana şablon)
       { // 2: kuyuya aşağı atılan taş; kuyu derinliği
@@ -1500,6 +1572,18 @@
         T("İş, kuvvet ile yolun çarpımıdır (W = m·g·h); süreye bağlı değildir, iki motor eşit iş yapar. Güç ise birim zamanda yapılan iştir (P = W / t): aynı işi yarı sürede yapan motorun gücü iki katıdır.",
           "Work is force times distance (W = m·g·h); it does not depend on time, so both motors do the same work. Power is work per unit time (P = W / t): the motor doing the same work in half the time has twice the power.",
           "Arbeit ist Kraft mal Weg (W = m·g·h) und hängt nicht von der Zeit ab; beide verrichten dieselbe Arbeit. Leistung ist Arbeit pro Zeit (P = W / t): Wer dieselbe Arbeit in der halben Zeit schafft, hat die doppelte Leistung.")),
+      V(T("Sürtünmesiz bir eğik düzlemin tepesinden serbest bırakılan bir cisim aşağı doğru kayarken cismin mekanik enerjisi için ne söylenebilir?", "A body released from the top of a frictionless inclined plane slides down. What can be said about its mechanical energy?", "Ein Körper wird oben auf einer reibungsfreien schiefen Ebene losgelassen und gleitet hinunter. Was gilt für seine mechanische Energie?"),
+        T("Sabit kalır; potansiyel enerjideki azalma kadar kinetik enerji artar", "It stays constant; kinetic energy increases by as much as potential energy decreases", "Sie bleibt konstant; die kinetische Energie wächst um so viel, wie die potenzielle abnimmt"),
+        [T("Sürekli artar", "It keeps increasing", "Sie nimmt ständig zu"), T("Sürekli azalır", "It keeps decreasing", "Sie nimmt ständig ab"), T("Hem potansiyel hem kinetik enerji artar", "Both potential and kinetic energy increase", "Sowohl potenzielle als auch kinetische Energie nehmen zu"), T("Kinetik enerji sabit kalır, potansiyel enerji azalır", "Kinetic energy stays constant while potential energy decreases", "Die kinetische Energie bleibt konstant, die potenzielle nimmt ab")],
+        T("Sürtünme yokken yalnızca çekim kuvveti iş yapar; mekanik enerji (potansiyel + kinetik) korunur. Yükseklik azaldıkça potansiyel enerji, aynı miktarda kinetik enerjiye dönüşür ve cisim hızlanır.",
+          "Without friction only gravity does work and the mechanical energy (potential + kinetic) is conserved. As the height decreases, potential energy turns into an equal amount of kinetic energy and the body speeds up.",
+          "Ohne Reibung verrichtet nur die Schwerkraft Arbeit, und die mechanische Energie (potenziell + kinetisch) bleibt erhalten. Mit abnehmender Höhe wandelt sich potenzielle Energie in gleich viel kinetische Energie um, und der Körper wird schneller.")),
+      V(T("Elektrik enerjisinin %40'ını ışığa dönüştüren bir lambada, enerjinin geri kalanı için aşağıdakilerden hangisi söylenebilir?", "In a lamp that converts 40% of its electrical energy into light, what can be said about the rest of the energy?", "Was lässt sich bei einer Lampe, die 40 % ihrer elektrischen Energie in Licht umwandelt, über den Rest der Energie sagen?"),
+        T("Büyük ölçüde ısı enerjisine dönüşür; toplam enerji korunur", "It is mostly converted into thermal energy; the total energy is conserved", "Er wird größtenteils in Wärme umgewandelt; die Gesamtenergie bleibt erhalten"),
+        [T("Verimsizlik nedeniyle yok olur", "It disappears because of the inefficiency", "Er geht wegen der Ineffizienz verloren"), T("Tamamı ışığa dönüşür, verim %100 olur", "All of it becomes light, so the efficiency is 100%", "Er wird vollständig zu Licht, sodass der Wirkungsgrad 100 % beträgt"), T("Elektrik kaynağına geri döner", "It flows back to the electrical source", "Er fließt in die Stromquelle zurück"), T("Lamba, kaybolan enerjiyi kendisi üretir", "The lamp itself generates the lost energy", "Die Lampe erzeugt die verlorene Energie selbst")],
+        T("Enerji yoktan var olmaz, vardan yok olmaz; yalnız dönüşür. Verim = yararlı enerji / harcanan enerji olduğundan %40 verimde kalan %60'ın büyük bölümü, lambanın ısınmasıyla ısı olarak çevreye yayılır.",
+          "Energy is neither created nor destroyed; it only changes form. Since efficiency = useful energy / energy supplied, at 40% efficiency most of the remaining 60% is released to the surroundings as heat from the warming lamp.",
+          "Energie wird weder erzeugt noch vernichtet; sie wandelt sich nur um. Da Wirkungsgrad = Nutzenergie / zugeführte Energie, wird bei 40 % Wirkungsgrad der Großteil der restlichen 60 % als Wärme der sich erwärmenden Lampe an die Umgebung abgegeben.")),
     ],
   });
 
@@ -1606,6 +1690,19 @@
     ],
   });
 
+  // İş–konum grafiği şekli: üstte nesne (F ile doğuya), altta F–x grafiği. o = {kind, zem, ad}
+  const fxSekil = (o) => (v, f) => {
+    const s = f.svg(320, 268), y = 56;
+    s.add(f.zemin(o.zem || "plain", 10, 310, y), f.nesne(o.kind, 40, y - 32, 56, 32, ""), f.arrow(100, y - 16, 150, y - 16, "acc"), f.text(160, y - 16, "F", { a: "start", cls: "acc b" }),
+      o.ad ? f.text(310, 14, f.t(o.ad), { cls: "mut", a: "end" }) : "");
+    s.add(f.graph({
+      x: 50, y: 100, w: 220, h: 140, xmax: v.x2 * 1.15, ymax: v.F0 * 1.3,
+      xticks: [v.x1, v.x2], yticks: [v.F0], fx: (x) => f.n(x), fy: (y) => f.n(y),
+      xLabel: f.t({ tr: "x (m)", en: "x (m)", de: "x (m)" }), yLabel: f.t({ tr: "F (N)", en: "F (N)", de: "F (N)" }),
+      pts: [[0, v.F0], [v.x1, v.F0], [v.x2, 0]],
+    }));
+    return s;
+  };
   add({
     id: "fiz10-is-fx-grafik", topic: "enerji", grade: 9, level: 2,
     vars: {
@@ -1623,20 +1720,25 @@
       "The graph shows the force acting on a box along its direction of motion on a frictionless horizontal floor, as a function of position. How much work, in J, does the force do on the box between 0 and {x2} m?",
       "Das Diagramm zeigt die Kraft in Bewegungsrichtung auf eine Kiste auf einem reibungsfreien, waagerechten Boden in Abhängigkeit vom Ort. Wie viel Arbeit in J verrichtet die Kraft zwischen 0 und {x2} m an der Kiste?",
     ),
-    figure: (v, f) => {
-      const s = f.svg(320, 210);
-      s.add(f.graph({
-        x: 50, y: 30, w: 220, h: 140, xmax: v.x2 * 1.15, ymax: v.F0 * 1.3,
-        xticks: [v.x1, v.x2], yticks: [v.F0], fx: (x) => f.n(x), fy: (y) => f.n(y),
-        xLabel: f.t({ tr: "x (m)", en: "x (m)", de: "x (m)" }), yLabel: f.t({ tr: "F (N)", en: "F (N)", de: "F (N)" }),
-        pts: [[0, v.F0], [v.x1, v.F0], [v.x2, 0]],
-      }));
-      return s;
-    },
+    figure: fxSekil({ kind: "crate", zem: "plain" }),
     // Kurgular: aynı model (F–x grafiği altındaki alan = iş); farklı düzenek. Grafik ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(320, 210);
+        s.add(f.graph({
+          x: 50, y: 30, w: 220, h: 140, xmax: v.x2 * 1.15, ymax: v.F0 * 1.3,
+          xticks: [v.x1, v.x2], yticks: [v.F0], fx: (x) => f.n(x), fy: (y) => f.n(y),
+          xLabel: f.t({ tr: "x (m)", en: "x (m)", de: "x (m)" }), yLabel: f.t({ tr: "F (N)", en: "F (N)", de: "F (N)" }),
+          pts: [[0, v.F0], [v.x1, v.F0], [v.x2, 0]],
+        }));
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: ana şablon
       { // 2: buzda kızak
+        figure: fxSekil({ kind: "sled", zem: "buz", ad: { tr: "buz", en: "ice", de: "Eis" } }),
         text: T(
           "Sürtünmesiz yatay buzda duran bir kızağa hareket doğrultusunda etki eden kuvvetin konuma bağlı grafiği şekildeki gibidir. Kuvvetin 0–{x2} m aralığında kızak üzerinde yaptığı iş kaç J'dür?",
           "The graph shows the force acting on a sled at rest on frictionless horizontal ice, along its direction of motion, against position. How much work does the force do on the sled between 0 and {x2} m, in J?",
@@ -1644,6 +1746,7 @@
         ),
       },
       { // 3: hava rayı arabası
+        figure: fxSekil({ kind: "cart", zem: "plain", ad: { tr: "hava rayı", en: "air track", de: "Luftkissenbahn" } }),
         text: T(
           "Sürtünmesiz yatay bir hava rayında duran bir arabaya hareket doğrultusunda etki eden kuvvetin konuma bağlı grafiği şekildeki gibidir. Kuvvetin 0–{x2} m aralığında araba üzerinde yaptığı iş kaç J'dür?",
           "The graph shows the force acting on a cart at rest on a frictionless horizontal air track, along its direction of motion, against position. How much work does the force do on the cart between 0 and {x2} m, in J?",
@@ -1651,6 +1754,7 @@
         ),
       },
       { // 4: vagon
+        figure: fxSekil({ kind: "wagon", zem: "ray", ad: { tr: "ray", en: "track", de: "Schiene" } }),
         text: T(
           "Sürtünmesiz yatay bir rayda duran bir vagona hareket doğrultusunda etki eden kuvvetin konuma bağlı grafiği şekildeki gibidir. Kuvvetin 0–{x2} m aralığında vagon üzerinde yaptığı iş kaç J'dür?",
           "The graph shows the force acting on a wagon at rest on a frictionless horizontal track, along its direction of motion, against position. How much work does the force do on the wagon between 0 and {x2} m, in J?",
@@ -1658,6 +1762,7 @@
         ),
       },
       { // 5: yay/ekipman arabası
+        figure: fxSekil({ kind: "cart", zem: "parke", ad: { tr: "tezgâh", en: "workbench", de: "Werkbank" } }),
         text: T(
           "Sürtünmesiz yatay bir tezgâhta duran bir ekipman arabasına hareket doğrultusunda etki eden kuvvetin konuma bağlı grafiği şekildeki gibidir. Kuvvetin 0–{x2} m aralığında araba üzerinde yaptığı iş kaç J'dür?",
           "The graph shows the force acting on an equipment trolley at rest on a frictionless horizontal bench, along its direction of motion, against position. How much work does the force do on the trolley between 0 and {x2} m, in J?",
@@ -1828,6 +1933,18 @@
         T("Durgun sıvıda basınç P = h · d · g'dir; derinlik (h) arttıkça büyür ve her yöne etki eder. Barajın tabana yakın kısmına daha büyük basınç ve kuvvet etki ettiği için duvar alt kısımda daha kalın yapılır.",
           "In a liquid at rest the pressure is P = h · ρ · g; it grows with depth (h) and acts in all directions. The lower part of the dam feels greater pressure and force, so the wall is made thicker there.",
           "In einer ruhenden Flüssigkeit gilt p = h · ρ · g; der Druck wächst mit der Tiefe (h) und wirkt in alle Richtungen. Unten wirken auf die Mauer größerer Druck und größere Kraft, deshalb ist sie dort dicker.")),
+      V(T("Aynı sıvıyla dolu, biri geniş biri dar iki kapta sıvının yüzeyinden aynı derinlikteki iki noktada sıvı basıncı için ne söylenebilir?", "Two vessels, one wide and one narrow, contain the same liquid. What can be said about the liquid pressure at two points at the same depth below the surface?", "Zwei Gefäße, ein weites und ein enges, enthalten dieselbe Flüssigkeit. Was gilt für den Flüssigkeitsdruck in zwei Punkten gleicher Tiefe unter der Oberfläche?"),
+        T("Eşittir; sıvı basıncı yalnızca derinliğe ve özkütleye bağlıdır", "It is equal; liquid pressure depends only on depth and density", "Er ist gleich; der Flüssigkeitsdruck hängt nur von Tiefe und Dichte ab"),
+        [T("Geniş kaptaki nokta için daha büyüktür", "It is larger at the point in the wide vessel", "Er ist im weiten Gefäß größer"), T("Dar kaptaki nokta için daha büyüktür", "It is larger at the point in the narrow vessel", "Er ist im engen Gefäß größer"), T("Sıvının toplam ağırlığı büyük olan kapta daha büyüktür", "It is larger in the vessel with the greater total weight of liquid", "Er ist in dem Gefäß größer, dessen Flüssigkeit insgesamt schwerer ist"), T("Basınç kabın tabanında oluşur, yan noktalarda sıfırdır", "Pressure exists only at the bottom of the vessel and is zero at side points", "Druck gibt es nur am Boden des Gefäßes, an seitlichen Punkten ist er null")],
+        T("Durgun bir sıvıda basınç P = ρ·g·h bağıntısıyla verilir; kabın genişliği ya da sıvının toplam miktarı etkili değildir. Aynı sıvıda aynı derinlikteki noktalarda basınç eşittir.",
+          "In a liquid at rest the pressure is given by P = ρ·g·h; the width of the vessel and the total amount of liquid do not matter. At the same depth in the same liquid the pressure is equal.",
+          "In einer ruhenden Flüssigkeit gilt P = ρ·g·h; Breite des Gefäßes und Gesamtmenge der Flüssigkeit spielen keine Rolle. In gleicher Tiefe derselben Flüssigkeit ist der Druck gleich.")),
+      V(T("Küçük yüzeyi üzerinde dik duran dikdörtgen prizma biçimli bir tuğla, büyük yüzeyi üzerine yatırılıyor. Tuğlanın zemine uyguladığı kuvvet ve basınç nasıl değişir?", "A brick shaped like a rectangular block, standing on its small face, is laid down onto its large face. How do the force it exerts on the floor and the pressure change?", "Ein quaderförmiger Ziegel, der auf seiner kleinen Fläche steht, wird auf seine große Fläche gelegt. Wie ändern sich die Kraft auf den Boden und der Druck?"),
+        T("Kuvvet değişmez, basınç azalır", "The force stays the same and the pressure decreases", "Die Kraft bleibt gleich und der Druck nimmt ab"),
+        [T("Kuvvet de basınç da azalır", "Both force and pressure decrease", "Sowohl Kraft als auch Druck nehmen ab"), T("Kuvvet azalır, basınç değişmez", "The force decreases and the pressure stays the same", "Die Kraft nimmt ab und der Druck bleibt gleich"), T("Kuvvet artar, basınç azalır", "The force increases and the pressure decreases", "Die Kraft nimmt zu und der Druck nimmt ab"), T("Kuvvet de basınç da değişmez", "Neither force nor pressure changes", "Weder Kraft noch Druck ändern sich")],
+        T("Zemine uygulanan kuvvet tuğlanın ağırlığına eşittir ve duruş biçiminden bağımsızdır. Basınç P = F/A olduğundan, temas yüzeyi büyüyünce aynı kuvvet daha geniş alana dağılır ve basınç azalır.",
+          "The force on the floor equals the brick's weight and does not depend on how it stands. Since P = F/A, a larger contact area spreads the same force over more area and the pressure decreases.",
+          "Die Kraft auf den Boden entspricht der Gewichtskraft des Ziegels und hängt nicht von seiner Lage ab. Wegen P = F/A verteilt sich dieselbe Kraft bei größerer Auflagefläche auf mehr Fläche, und der Druck sinkt.")),
     ],
   });
 

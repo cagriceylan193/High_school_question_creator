@@ -453,6 +453,64 @@
   }
 
   // ---------------------------------------------------------------------------
+  // İçerik sürümü. Sorular saklanmaz, (kalıp id + tohum) ile yeniden üretilir; kalıba kurgu ya da
+  // kavram varyantı eklenince aynı tohum başka soruya düşmesin diye her sınav bir sürüm taşır:
+  //   v1 = 4 Aralık 2026'ya kadar dağıtılan her şey (etiketsiz bağlantı/kayıt/anahtar): kurgular yok
+  //        sayılır (ana kalıp; 'v1' alt nesnesi varsa eski tanım), kavram kalıbında yalnız eski
+  //        varyantlar, kalıp havuzu ve sınav kurma kuralları eskisi gibi. Dondurulmuş veri:
+  //        questions/_surum.js (kalıp listesi, eski varyant sayıları); denetim: tools/uyum.js.
+  //   v2 = tüm kurgular ve varyantlar; tekrar eden kalıp kurgu/varyant bitene kadar hep farklı gelir.
+  // Etiket: bağlantıda ?surum=2, kayıtlarda 'sv', Hesabım tohumunda "V2:" öneki (tagSeed). Etiketsiz = v1.
+  // ---------------------------------------------------------------------------
+  const CONTENT_VERSION = 2;
+  const FROZEN = {};   // sürüm → { ids: Set, bank: { id: eski varyant sayısı } }
+  function freezeVersion(v, data) {
+    FROZEN[v] = { ids: data.ids ? new Set(data.ids) : null, bank: Object.assign({}, data.bank) };
+  }
+  // Kayıttaki/bağlantıdaki etiketi sürüme çevirir: yok ya da geçersiz → 1 (eski)
+  function verOf(x) {
+    const n = Math.floor(Number(x));
+    return n >= 2 ? Math.min(n, CONTENT_VERSION) : 1;
+  }
+  const verArg = (v) => (v == null ? CONTENT_VERSION : verOf(v));
+  // Hesabım kaydının tohumuna sürüm öneki: examSeed küçük harfe çevrildiği için "V2:" hiçbir eski
+  // tohumda bulunamaz; böylece bulut kaydının alanları (Firestore kuralları) değişmez.
+  function tagSeed(seed, v) {
+    v = verArg(v);
+    return v === 1 ? String(seed) : "V" + v + ":" + seed;
+  }
+  // Kâğıt/anahtar başlığında sınav kodu + sürüm ("FİZİK-1 · v2"); v1'de yalnız kod (eskisi gibi)
+  function codeLabel(code, v) {
+    v = verArg(v);
+    return String(code ?? "") + (v > 1 ? " · v" + v : "");
+  }
+  function untagSeed(s) {
+    const m = /^V(\d+):/.exec(String(s || ""));
+    return m ? { seed: String(s).slice(m[0].length), ver: verOf(m[1]) } : { seed: String(s || ""), ver: 1 };
+  }
+  // v1 görünümü: kurgular yok sayılır; kalıpta 'v1' alt nesnesi varsa eski tanım onun üstüne yazılır
+  const V1_CACHE = new WeakMap();
+  function v1Tpl(tpl) {
+    if (!Array.isArray(tpl.scenarios) && !tpl.v1) return tpl;
+    let T = V1_CACHE.get(tpl);
+    if (!T) {
+      T = Object.assign({}, tpl, tpl.v1 || {});
+      delete T.scenarios;
+      delete T.v1;
+      V1_CACHE.set(tpl, T);
+    }
+    return T;
+  }
+  function bankLen(tpl, ver) {
+    const f = ver === 1 && FROZEN[1] && FROZEN[1].bank[tpl.id];
+    return f ? Math.min(f, tpl.bank.length) : tpl.bank.length;
+  }
+  function inVersion(tpl, ver) {
+    const f = FROZEN[ver];
+    return !(f && f.ids) || f.ids.has(tpl.id);
+  }
+
+  // ---------------------------------------------------------------------------
   // Soru üretimi
   // ---------------------------------------------------------------------------
   function NameRef(i) { this.i = i; }
@@ -478,14 +536,18 @@
     throw new Error(`Değişken tanımı anlaşılamadı: ${JSON.stringify(spec)}`);
   }
 
-  function generate(tpl, seed, sc) {
+  // sc: kurgu (kurgulu kalıp) ya da kavram varyantı sırası; ver: içerik sürümü (yoksa en yenisi)
+  function generate(tpl, seed, sc, ver) {
+    ver = verArg(ver);
+    if (ver === 1) { tpl = v1Tpl(tpl); sc = null; }
     if (Array.isArray(tpl.scenarios)) {
       const n = tpl.scenarios.length;
       const i = sc == null ? scenarioOrder(tpl, seed)[0] : ((sc % n) + n) % n;
-      return generate(scenarioTpl(tpl, i), seed);
+      return generate(scenarioTpl(tpl, i), seed, null, ver);
     }
-    // kavram: sc verilirse o banka varyantı sorulur (verilmezse eskisi gibi tohumla rastgele)
-    const forcedVariant = Array.isArray(tpl.bank) && sc != null ? ((sc % tpl.bank.length) + tpl.bank.length) % tpl.bank.length : null;
+    // kavram: sc verilirse o banka varyantı sorulur (verilmezse tohumla rastgele)
+    const nBank = Array.isArray(tpl.bank) ? bankLen(tpl, ver) : 0;
+    const forcedVariant = nBank && sc != null ? ((sc % nBank) + nBank) % nBank : null;
     const rng = makeRng(seed, tpl.id);
     const where = tpl.where ? [].concat(tpl.where) : [];
     const maxTries = 2000;
@@ -554,7 +616,7 @@
       }
 
       if (type === "kavram") {
-        const vi0 = Math.floor(rng() * tpl.bank.length), vi = forcedVariant ?? vi0;
+        const vi0 = Math.floor(rng() * nBank), vi = forcedVariant ?? vi0;
         const b = tpl.bank[vi];
         const n = CONFIG.choiceCount ?? 5;
         const wrong = shuffle(b.wrong.slice(), rng).slice(0, n - 1);
@@ -726,10 +788,6 @@
     };
     f.t = (field) => localized(field, lang);
     let svg = String(inst.tpl.figure(inst.scope, f));
-    // Kurgu simgesi: root.QB_FIG.simgeOf[kalıp-id][kurgu-1] = simge adı → şeklin altına nesneyi gösteren şerit
-    const sOf = root.QB_FIG.simgeOf && root.QB_FIG.simgeOf[(inst.tpl.base || inst.tpl).id];
-    const sName = sOf && sOf[(inst.tpl.kurgu || 1) - 1];
-    if (sName && inst.tpl.figure === (inst.tpl.base || inst.tpl).figure && /^<svg\b/.test(svg) && root.QB_FIG.withIcon) svg = root.QB_FIG.withIcon(svg, sName, lang);
     // Ekran okuyucular için ad: şekildeki yazılar (ör. "F = 10 N, 37°") — role="img" içeriği okunmaz
     if (/^<svg\b/.test(svg) && !/^<svg[^>]*aria-label=/.test(svg)) {
       const words = [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").trim()).filter(Boolean);
@@ -1084,9 +1142,63 @@
   }
 
   const NO_REPEAT_MAX = 12;
-  function buildExam({ student, code, count, subjects, topics, levels, formats, ids, seen, salt, group }) {
+  // ver: içerik sürümü (yoksa en yenisi). Eski (v1) bağlantı/anahtar/kayıt için ver: 1.
+  function buildExam(opt) {
+    const ver = verArg(opt && opt.ver);
+    return ver === 1 ? buildExamV1(opt) : buildExamV2(opt, ver);
+  }
+
+  // v1: canlı sitenin 4 Aralık 2026 (ad6e2be) kuralları birebir; değiştirme (tools/uyum.js denetler).
+  function buildExamV1({ student, code, count, subjects, topics, levels, formats, ids, seen, salt, group }) {
+    const seed = examSeed(student, code);
+    let pool = ids
+      ? ids.map((id) => active().find((t) => t.id === id)).filter(Boolean)
+      : poolFor(group).filter((t) =>
+        inVersion(t, 1) &&
+        (!subjects || !subjects.length || subjects.includes(t.subject)) &&
+        (!topics || !topics.length || topics.includes(topicOf(t))) &&
+        (!levels || !levels.length || levels.includes(levelOf(t))) &&
+        (!formats || !formats.length || formats.includes(formatOf(t))));
+    if (!ids) pool = shuffle(pool, makeRng("pick", normalize(code), salt || ""));
+    if (seen && !ids) {
+      // en az görülen önce; eşitlikte karışık sıra korunur
+      pool = pool.map((t, i) => [t, i]).sort((a, b) => (seen[a[0].id] || 0) - (seen[b[0].id] || 0) || a[1] - b[1]).map((x) => x[0]);
+    }
+    if (count) pool = pool.slice(0, count);
+    let slots = pool.map((t) => [t, 0]);
+    const cache = new Map();
+    const variant = (tpl, k) => {
+      if (!cache.has(tpl.id)) cache.set(tpl.id, variantMaker(tpl, seed, 1));
+      return cache.get(tpl.id)(k);
+    };
+    if (count && count > NO_REPEAT_MAX && pool.length && pool.length < count) {
+      const used = new Map(pool.map((t) => [t.id, 0]));
+      let live = pool.filter((t) => { try { variant(t, 0); return true; } catch { return false; } });
+      while (slots.length < count && live.length) {
+        live = live.filter((t) => {
+          if (slots.length >= count) return true;
+          const k = used.get(t.id) + 1;
+          try { variant(t, k); } catch { return false; } // bu kalıptan farklı soru kalmadı
+          used.set(t.id, k);
+          slots.push([t, k]);
+          return true;
+        });
+      }
+    }
+    // Kolaydan zora doğru sırala (aynı seviyede seçim sırası korunur).
+    slots = slots.map((s, i) => [s, i]).sort((a, b) => levelOf(a[0][0]) - levelOf(b[0][0]) || a[1] - b[1]).map((x) => x[0]);
+    const items = slots.map(([tpl, k]) => {
+      try { return variant(tpl, k); }
+      catch (e) { return { tpl, seed, error: e.message }; }
+    });
+    items.info = { requested: count || pool.length, distinct: pool.length, repeated: slots.length > pool.length, ver: 1 };
+    return items;
+  }
+
+  function buildExamV2({ student, code, count, subjects, topics, levels, formats, ids, seen, salt, group }, ver) {
     const seed = examSeed(student, code);
     const fits = (t, lv) =>
+      inVersion(t, ver) &&
       (!subjects || !subjects.length || subjects.includes(t.subject)) &&
       (!topics || !topics.length || topics.includes(topicOf(t))) &&
       (!lv || !levels || !levels.length || levels.includes(levelOf(t))) &&
@@ -1116,7 +1228,7 @@
     let slots = pool.map((t) => [t, 0]);
     const cache = new Map();
     const variant = (tpl, k) => {
-      if (!cache.has(tpl.id)) cache.set(tpl.id, variantMaker(tpl, seed));
+      if (!cache.has(tpl.id)) cache.set(tpl.id, variantMaker(tpl, seed, ver));
       return cache.get(tpl.id)(k);
     };
     // En çok NO_REPEAT_MAX soruluk testte aynı kalıp hiç tekrar edilmez (kullanıcı isteği); havuz küçükse
@@ -1153,7 +1265,7 @@
       catch (e) { return { tpl, seed, error: e.message }; }
     });
     // Arayüz için: kaç soru istendi, kaç farklı kalıp vardı (JSON'a girmez)
-    items.info = { requested: count || pool.length, distinct: pool.length, repeated: slots.length > pool.length, widened };
+    items.info = { requested: count || pool.length, distinct: pool.length, repeated: slots.length > pool.length, widened, ver };
     return items;
   }
 
@@ -1199,10 +1311,13 @@
   // böylece aynı (şablon, tohum, k) her zaman aynı soruyu verir (öğretmen anahtarı, Hesabım).
   const VARIANT_TRIES = 40;
   // Kurgulu kalıpta k. sürüm, kurgu sırasındaki k. kurguyu kullanır (kurgular bitince başa döner).
-  function variantMaker(tpl, seed) {
+  // v1'de (eski) her sürüm yalnız tohumla üretilir (kurgu/varyant sırası yok).
+  function variantMaker(tpl, seed, ver) {
+    ver = verArg(ver);
+    const v1 = ver === 1;
     const list = [], keys = new Set();
-    let order = Array.isArray(tpl.scenarios) ? scenarioOrder(tpl, seed) : null;
-    const bank = Array.isArray(tpl.bank) ? tpl.bank.length : 0;
+    let order = !v1 && Array.isArray(tpl.scenarios) ? scenarioOrder(tpl, seed) : null;
+    const bank = !v1 && Array.isArray(tpl.bank) ? bankLen(tpl, ver) : 0;
     let j = 0, misses = 0;
     return function (k) {
       while (list.length <= k) {
@@ -1210,11 +1325,11 @@
         const s = j === 0 ? seed : seed + "~" + j;
         let inst;
         if (bank && !order) {
-          // kavram: ilk sürüm eskisi gibi (tohumla), sonraki sürümler kullanılmamış varyantlarla
-          inst = generate(tpl, s);
+          // kavram: ilk sürüm tohumla, sonraki sürümler kullanılmamış varyantlarla
+          inst = generate(tpl, s, null, ver);
           const rest = shuffle([...Array(bank).keys()].filter((i) => i !== inst.variant), makeRng("kurgu", seed, tpl.id));
           order = [inst.variant, ...rest];
-        } else inst = order ? generate(tpl, s, order[list.length % order.length]) : generate(tpl, s);
+        } else inst = order ? generate(tpl, s, order[list.length % order.length], ver) : generate(tpl, s, null, ver);
         j++;
         const key = render(inst, "tr") + "|" + JSON.stringify(inst.answer);
         if (keys.has(key)) { misses++; continue; }
@@ -1227,14 +1342,14 @@
   }
   // Kayıtlı bir sınavı (ids + tohum) yeniden üretir; aynı kalıp birden çok kez geçiyorsa sırasıyla
   // 0., 1., 2. sürümü verir (buildExam ile aynı sonuç).
-  function rebuildExam(ids, seed, find) {
+  function rebuildExam(ids, seed, find, ver) {
     const makers = new Map(), seenCount = new Map();
     return ids.map((id) => {
       const tpl = find(id);
       if (!tpl) return { tpl: { id }, missing: true };
       const k = seenCount.get(id) || 0;
       seenCount.set(id, k + 1);
-      if (!makers.has(id)) makers.set(id, variantMaker(tpl, seed));
+      if (!makers.has(id)) makers.set(id, variantMaker(tpl, seed, ver));
       try { return makers.get(id)(k); } catch (e) { return { tpl, error: e.message }; }
     });
   }
@@ -1548,6 +1663,16 @@
     generate,
     scenarioTpl,
     kurguCount,
+    CONTENT_VERSION,
+    freezeVersion,
+    FROZEN,
+    verOf,
+    tagSeed,
+    untagSeed,
+    codeLabel,
+    v1Tpl,
+    bankLen,
+    inVersion,
     render,
     renderParts,
     ROMAN,

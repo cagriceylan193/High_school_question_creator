@@ -1,0 +1,538 @@
+// FİZİK · AYT enerji, basit makineler ve denge (4. tur kalıplar).
+//   Rampa + pürüzlü bölge + yay: yayın en büyük sıkışması (Maarif 2026, 12. sınıf FİZ.12.2.4; şekilli);
+//   F–x grafiğinden üç yayda depolanan enerji sıralaması (grafikli; FİZ.12.2.3);
+//   elektrikli vinçte potansiyel enerji, harcanan enerji ve verim (yazılı, şekilli; FİZ.12.2.6);
+//   çıkrıkta verimle gereken kuvvet (şekilli; FİZ.12.2.6); vidalı krikoda kuvvet (FİZ.12.2.6);
+//   üç makara düzeneğinde kuvvet sıralaması (şekilli; FİZ.12.2.6);
+//   sürtünmesiz duvara dayalı merdivende zeminin sürtünme kuvveti (şekilli; FİZ.12.1.2);
+//   iki desteğe oturan kalasta tepki kuvvetlerinin değişimi (artar/azalır/değişmez, şekilli; FİZ.12.1.2).
+// Tüm sorular, metinler ve şekiller bu proje için özgün olarak yazılmıştır (MEB/ÖSYM/yayınevi
+// sorularından alınmamıştır). Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız olarak yeniden hesaplar
+// (adım adım iş–enerji, sayısal integral, makara serbest cisim dengesi, tork dengesi).
+// Adım adım çözümler dosyanın sonundaki QB.solve bloğundadır.
+(function () {
+  "use strict";
+  const T = (tr, en, de) => ({ tr, en, de });
+  const distinct = (exprs, k) => {
+    const f = Math.pow(10, k), out = [];
+    for (let i = 0; i < exprs.length; i++)
+      for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`);
+    return out;
+  };
+  const exact = (x, k) => `abs(round(${Math.pow(10, k)} * (${x})) - ${Math.pow(10, k)} * (${x})) < 0.000001`;
+
+  // ---------- 1) Rampa + pürüzlü bölge + yay: en büyük sıkışma (şekilli) ----------
+  // m·g·h − μ·m·g·d = ½·k·x²  (yayın bulunduğu bölge sürtünmesiz)
+  QB.add({
+    id: "fiz12-enerji-rampa-puruzlu-yay-sikisma",
+    subject: "fizik", topic: "enerji", grade: 11, level: 3,
+    outcome: "FİZ.12.2.4", beceri: ["FBAB10"],
+    vars: {
+      m: { values: [0.5, 1, 2] },
+      h: { values: [0.8, 1, 1.25, 1.8, 2, 2.45, 3.2] },
+      mu: { values: [0.1, 0.2, 0.25, 0.4, 0.5] },
+      d: { values: [0.5, 1, 1.5, 2] },
+      k: { values: [50, 100, 200, 400, 500, 800, 1000, 1600, 2000] },
+      E: "m * 10 * (h - mu * d)",
+      x: "100 * sqrt(2 * E / k)",
+      d1: "100 * sqrt(2 * m * 10 * h / k)",              // sürtünme yok sayıldı
+      d2: "100 * sqrt(E / k)",                           // ½ unutuldu
+      d3: "100 * m * 10 / k",                            // k·x = m·g (statik denge) sanıldı
+      d4: "100 * sqrt(2 * m * 10 * (h + mu * d) / k)",   // sürtünmenin işi enerjiye eklendi (işaret hatası)
+    },
+    where: ["E > 0.5", "d3 >= 1", exact("x", 0), "x >= 5", "x <= 80", ...distinct(["x", "d1", "d2", "d3", "d4"], 0)],
+    answer: "x", decimals: 0, unit: "cm",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Kütlesi {m} kg olan bir blok, sürtünmesiz bir rampanın {h} m yüksekliğindeki noktasından serbest bırakılıyor. Blok rampanın sonunda yatay zemindeki {d} m uzunluğundaki pürüzlü KL bölgesini geçiyor; bu bölgede blok ile zemin arasındaki kinetik sürtünme katsayısı μ = {mu} olarak ölçülmüştür. L noktasından sonra zemin sürtünmesizdir ve blok, yay sabiti {k} N/m olan bir yaya çarpıyor. Buna göre yay en fazla kaç cm sıkışır? (g = 10 m/s²; bloğun boyutları önemsizdir.)",
+      "A block of mass {m} kg is released from a point at a height of {h} m on a frictionless ramp. At the end of the ramp it crosses the rough section KL of the horizontal floor, which is {d} m long; there the coefficient of kinetic friction between block and floor is {mu}. After L the floor is frictionless, and the block hits a spring with a spring constant of {k} N/m. What is the maximum compression of the spring, in cm? (g = 10 m/s²; the size of the block is negligible.)",
+      "Ein Klotz der Masse {m} kg wird auf einer reibungsfreien Rampe in {h} m Höhe losgelassen. Am Ende der Rampe überquert er den rauen Abschnitt KL des waagerechten Bodens mit der Länge {d} m; dort beträgt die Gleitreibungszahl zwischen Klotz und Boden {mu}. Nach L ist der Boden reibungsfrei, und der Klotz trifft auf eine Feder mit der Federkonstante {k} N/m. Um wie viele cm wird die Feder höchstens zusammengedrückt? (g = 10 m/s²; die Größe des Klotzes ist vernachlässigbar.)",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(340, 170);
+      const yg = 140, xK = 150, xL = 226, xw = 330;
+      s.add(f.path(`M80,${yg - 95} Q100,${yg} ${xK},${yg}`, "track"), f.line(xK, yg, xw, yg, "track"));
+      s.add(f.rect(80, yg - 111, 18, 14, "obj"), f.dimV(66, yg - 95, yg, "h = " + f.n(v.h) + " m", true));
+      for (let x = xK + 4; x < xL; x += 8) s.add(f.line(x, yg + 1, x - 6, yg + 7, "thin"));
+      s.add(f.text(xK, yg + 16, "K"), f.text(xL, yg + 16, "L"), f.text((xK + xL) / 2, yg - 12, "μ = " + f.n(v.mu), { cls: "mut" }));
+      s.add(f.dimH(xK, xL, yg + 26, f.n(v.d) + " m", false));
+      // yay
+      const pts = [[xw - 70, yg - 12]];
+      for (let i = 1; i <= 10; i++) pts.push([xw - 70 + i * 6, yg - 12 + (i % 2 ? -7 : 7)]);
+      pts.push([xw, yg - 12]);
+      s.add(f.polyline(pts), f.line(xw, yg - 30, xw, yg, "ln thick"), f.rect(xw - 78, yg - 22, 8, 20, "obj"));
+      s.add(f.text(xw - 40, yg - 36, "k = " + f.n(v.k) + " N/m", { cls: "mut" }));
+      return s;
+    },
+  });
+
+  // ---------- 2) F–x grafiğinden üç yayda depolanan enerji sıralaması (grafikli) ----------
+  // sc 1: aynı uzama x (E ∝ k) ; sc 2: aynı kuvvet F (E = F²/2k ∝ 1/k) ; sc 3: farklı uzamalar (E = ½·k·x²).
+  QB.add({
+    id: "fiz12-enerji-yay-fx-grafik-enerji-siralama",
+    subject: "fizik", topic: "enerji", grade: 11, level: 2,
+    outcome: "FİZ.12.2.3", beceri: ["FBAB10"],
+    vars: {
+      sc: { min: 1, max: 3 },
+      kK: { min: 1, max: 6 }, kL: { min: 1, max: 6 }, kM: { min: 1, max: 6 },
+      xs: { values: [2, 3, 4] },
+      Fs: { values: [6, 12] },
+      xK: { min: 1, max: 4 }, xL: { min: 1, max: 4 }, xM: { min: 1, max: 4 },
+      eK: "pick(sc, kK * xs * xs, Fs * Fs / kK, kK * xK * xK) / 2",
+      eL: "pick(sc, kL * xs * xs, Fs * Fs / kL, kL * xL * xL) / 2",
+      eM: "pick(sc, kM * xs * xs, Fs * Fs / kM, kM * xM * xM) / 2",
+    },
+    where: ["kK != kL", "kL != kM", "kK != kM"],
+    items: { K: "eK", L: "eL", M: "eM" },
+    // yanılgı: sert yay her zaman çok enerji depolar (E ∝ k)
+    // (eşit uzamada tersini, yani yumuşak yayın çok depoladığını sanmak)
+    lures: [{ K: "if(sc == 1, 1 / kK, kK)", L: "if(sc == 1, 1 / kL, kL)", M: "if(sc == 1, 1 / kM, kM)" }],
+    symbol: "E",
+    text: T(
+      "Esneklik sınırları içinde kullanılan K, L ve M yaylarına uygulanan kuvvetin yaylardaki uzamaya bağlı grafiği şekildeki gibidir. " +
+        "{if:sc == 1|Yayların üçü de {xs} cm uzatılıyor.|}{if:sc == 2|Yayların her biri {Fs} N büyüklüğündeki kuvvetle uzatılıyor.|}{if:sc == 3|K yayı {xK} cm, L yayı {xL} cm, M yayı {xM} cm uzatılıyor.|}" +
+        " Buna göre yaylarda depolanan esneklik potansiyel enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+      "The graph shows the force applied to springs K, L and M versus their extension, within their elastic limits. " +
+        "{if:sc == 1|All three springs are stretched by {xs} cm.|}{if:sc == 2|Each spring is stretched by a force of {Fs} N.|}{if:sc == 3|Spring K is stretched by {xK} cm, spring L by {xL} cm and spring M by {xM} cm.|}" +
+        " How are the elastic potential energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> stored in the springs related?",
+      "Das Diagramm zeigt die auf die Federn K, L und M ausgeübte Kraft in Abhängigkeit von ihrer Verlängerung (im elastischen Bereich). " +
+        "{if:sc == 1|Alle drei Federn werden um {xs} cm gedehnt.|}{if:sc == 2|Jede Feder wird mit einer Kraft von {Fs} N gedehnt.|}{if:sc == 3|Feder K wird um {xK} cm, Feder L um {xL} cm und Feder M um {xM} cm gedehnt.|}" +
+        " Wie verhalten sich die in den Federn gespeicherten Spannenergien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>?",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(330, 240);
+      const X0 = 50, Y0 = 206, W = 200, H = 170, xm = 6, Fm = 24;
+      const X = (x) => X0 + (x / xm) * W, Y = (F) => Y0 - (F / Fm) * H;
+      for (let x = 1; x <= 6; x++) s.add(f.line(X(x), Y0, X(x), Y0 - H, "grid"));
+      for (let F = 3; F <= 24; F += 3) s.add(f.line(X0, Y(F), X0 + W, Y(F), "grid"));
+      for (let x = 1; x <= 6; x++) s.add(f.text(X(x), Y0 + 12, String(x), { cls: "mut" }));
+      for (let F = 6; F <= 24; F += 6) s.add(f.text(X0 - 8, Y(F), String(F), { cls: "mut", a: "end" }));
+      s.add(f.arrow(X0, Y0, X0, Y0 - H - 16), f.arrow(X0, Y0, X0 + W + 16, Y0));
+      s.add(f.text(X0 + 4, Y0 - H - 24, "F (N)", { a: "start" }), f.text(X0 + W + 20, Y0, "x (cm)", { a: "start" }));
+      for (const n of ["K", "L", "M"]) {
+        const k = v["k" + n], xe = Math.min(xm, Fm / k);
+        s.add(f.line(X(0), Y(0), X(xe), Y(k * xe), "plot"), f.text(X(xe) + (xe === xm ? 10 : 4), Y(k * xe) - 8, n, { cls: "b" }));
+      }
+      return s;
+    },
+  });
+
+  // ---------- 3) Yazılı: elektrikli vinç (şekilli) ----------
+  QB.add({
+    id: "yazili-enerji-vinc-verim",
+    subject: "fizik", topic: "enerji", grade: 11, level: 2,
+    outcome: "FİZ.12.2.6", beceri: ["FBAB10"],
+    vars: {
+      m: { values: [200, 300, 400, 500, 600, 800] },
+      h: { values: [10, 12, 15, 20, 24, 30] },
+      t: { values: [20, 25, 30, 40, 50, 60] },
+      P: { values: [2, 2.5, 3, 4, 5, 6, 8] },
+      Ep: "m * 10 * h / 1000",
+      Ein: "P * t",
+      eta: "100 * Ep / Ein",
+    },
+    where: ["eta >= 40", "eta <= 90", exact("eta", 0)],
+    text: T(
+      "Bir inşaatta elektrik motorlu bir vinç, {m} kg kütleli bir beton kovasını yerden {h} m yükseğe {t} s'de sabit süratle çıkarıyor. Bu sürede motorun şebekeden çektiği güç sabit ve {P} kW'tır. Buna göre aşağıdaki soruları cevaplayınız. (g = 10 m/s²)",
+      "On a building site an electric crane lifts a concrete bucket of mass {m} kg at constant speed from the ground to a height of {h} m in {t} s. During this time the motor draws a constant power of {P} kW from the grid. Answer the following questions. (g = 10 m/s²)",
+      "Auf einer Baustelle hebt ein Elektrokran einen Betonkübel der Masse {m} kg in {t} s mit konstanter Geschwindigkeit vom Boden auf {h} m Höhe. Dabei nimmt der Motor eine konstante Leistung von {P} kW aus dem Netz auf. Beantworte die folgenden Fragen. (g = 10 m/s²)",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(330, 190);
+      const yg = 170;
+      s.add(f.ground(20, 290, yg), f.rect(40, 30, 12, yg - 30, "obj"), f.line(46, 30, 230, 30, "ln thick"), f.line(46, 50, 120, 30));
+      s.add(f.box(52, 150, 40, 20, "M"), f.line(200, 30, 200, 112), f.rect(174, 112, 52, 24, "obj"), f.text(200, 124, f.n(v.m) + " kg", { size: 10 }));
+      s.add(f.dashed(226, 136, 250, 136), f.dimV(250, 136, yg, "h = " + f.n(v.h) + " m"), f.arrow(232, 104, 232, 76, "acc", 7));
+      s.add(f.text(72, 140, f.n(v.P) + " kW", { cls: "mut" }));
+      return s;
+    },
+    parts: [
+      {
+        kind: "number", points: 2, unit: "kJ", answer: "Ep", decimals: 1,
+        text: T("Kovanın kazandığı yer çekimi potansiyel enerjisi kaç kJ'dir?", "How much gravitational potential energy does the bucket gain, in kJ?", "Wie viel Lageenergie gewinnt der Kübel in kJ?"),
+        solution: T("E<sub>p</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h} J = {Ep} kJ", "E<sub>p</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h} J = {Ep} kJ", "E<sub>p</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h} J = {Ep} kJ"),
+      },
+      {
+        kind: "number", points: 2, unit: "kJ", answer: "Ein", decimals: 1,
+        text: T("Motorun bu sürede şebekeden çektiği enerji kaç kJ'dir?", "How much energy does the motor draw from the grid during this time, in kJ?", "Wie viel Energie nimmt der Motor in dieser Zeit aus dem Netz auf, in kJ?"),
+        solution: T("E = P·t = {P} kW · {t} s = {Ein} kJ", "E = P·t = {P} kW · {t} s = {Ein} kJ", "E = P·t = {P} kW · {t} s = {Ein} kJ"),
+      },
+      {
+        kind: "number", points: 2, unit: "%", answer: "eta", decimals: 0,
+        text: T("Vincin verimi yüzde kaçtır?", "What is the efficiency of the crane, in percent?", "Wie groß ist der Wirkungsgrad des Krans in Prozent?"),
+        partial: [{ points: 1, text: T("Verimi yararlı enerji / harcanan enerji olarak yazar.", "Writes efficiency as useful energy / energy used.", "Schreibt den Wirkungsgrad als Nutzenergie / aufgenommene Energie.") }],
+        solution: T("Verim = E<sub>p</sub> / E = {Ep} / {Ein} = %{eta}", "Efficiency = E<sub>p</sub> / E = {Ep} / {Ein} = {eta}%", "Wirkungsgrad = E<sub>p</sub> / E = {Ep} / {Ein} = {eta} %"),
+      },
+      {
+        kind: "select", points: 1,
+        text: T(
+          "Vincin dişlileri yağlanıp sürtünme kayıpları azaltılıyor. Vinç aynı kovayı yine {t} s'de {h} m yükseğe çıkarırsa motorun şebekeden çektiği güç nasıl değişir?",
+          "The gears of the crane are oiled and friction losses are reduced. If the crane again lifts the same bucket to {h} m in {t} s, how does the power drawn by the motor change?",
+          "Die Zahnräder des Krans werden geölt, die Reibungsverluste sinken. Wie ändert sich die aufgenommene Motorleistung, wenn der Kran denselben Kübel wieder in {t} s auf {h} m hebt?",
+        ),
+        change: { before: "P", after: "Ep / t / (eta / 100 + 0.05)" },
+        solution: T(
+          "Yararlı güç aynı kalır (m·g·h / t). Kayıplar azalınca verim artar; P = yararlı güç / verim olduğundan çekilen güç azalır.",
+          "The useful power stays the same (m·g·h / t). With smaller losses the efficiency rises; since P = useful power / efficiency, the power drawn decreases.",
+          "Die Nutzleistung bleibt gleich (m·g·h / t). Bei kleineren Verlusten steigt der Wirkungsgrad; wegen P = Nutzleistung / Wirkungsgrad sinkt die aufgenommene Leistung.",
+        ),
+      },
+      {
+        kind: "text",
+        text: T("Motorun çektiği enerjinin kovaya aktarılmayan {=Ein-Ep:1} kJ'lük kısmı nereye gider? Enerjinin korunumuyla açıklayınız.", "Where do the {=Ein-Ep:1} kJ of the energy drawn by the motor that do not reach the bucket go? Explain with conservation of energy.", "Wohin gehen die {=Ein-Ep:1} kJ der aufgenommenen Energie, die nicht beim Kübel ankommen? Erkläre mit der Energieerhaltung."),
+        model: T(
+          "Enerji yok olmaz, başka biçimlere dönüşür. {=Ein-Ep:1} kJ; motor sargılarında, dişlilerde ve makaralarda sürtünme ve elektrik direnci yüzünden ısıya (iç enerjiye), bir kısmı da sese dönüşür. Toplam: {Ein} kJ = {Ep} kJ (potansiyel) + {=Ein-Ep:1} kJ (ısı, ses).",
+          "Energy is not destroyed but converted. The {=Ein-Ep:1} kJ are turned into heat (internal energy) in the motor windings, gears and pulleys because of friction and electrical resistance, and partly into sound. In total: {Ein} kJ = {Ep} kJ (potential) + {=Ein-Ep:1} kJ (heat, sound).",
+          "Energie geht nicht verloren, sie wird umgewandelt. Die {=Ein-Ep:1} kJ werden durch Reibung und elektrischen Widerstand in Motorwicklungen, Zahnrädern und Rollen in Wärme (innere Energie) und zum Teil in Schall umgewandelt. Insgesamt: {Ein} kJ = {Ep} kJ (Lageenergie) + {=Ein-Ep:1} kJ (Wärme, Schall).",
+        ),
+        rubric: [
+          { points: 1, text: T("Kaybın ısı (iç enerji) ve sese dönüştüğünü belirtir.", "States that the loss becomes heat (internal energy) and sound.", "Gibt an, dass der Verlust zu Wärme (innerer Energie) und Schall wird.") },
+          { points: 1, text: T("Toplam enerjinin korunduğunu sayılarla gösterir.", "Shows with numbers that the total energy is conserved.", "Zeigt mit Zahlen, dass die Gesamtenergie erhalten bleibt.") },
+        ],
+      },
+    ],
+  });
+
+  // ---------- 4) Çıkrık: verimle gereken kuvvet (şekilli) ----------
+  // F·R·η = G·r  (kol yarıçapı R, tambur yarıçapı r = D/2)
+  QB.add({
+    id: "fiz12-makine-cikrik-verim-kuvvet",
+    subject: "fizik", topic: "tork", grade: 12, level: 2,
+    outcome: "FİZ.12.2.6", beceri: ["FBAB10"],
+    vars: {
+      G: { values: [300, 400, 500, 600, 800, 1000] },
+      D: { values: [10, 12, 16, 20, 24] },
+      R: { values: [20, 25, 30, 40, 50] },
+      eta: { values: [50, 60, 75, 80] },
+      r: "D / 2",
+      F: "G * r / (R * eta / 100)",
+      d1: "G * r / R",                    // verim yok sayıldı
+      d2: "G * D / (R * eta / 100)",      // çap yarıçap yerine alındı
+      d3: "G * r * eta / 100 / R",        // verimle çarpıldı
+      d4: "G * R / (r * eta / 100)",      // kol ile tambur karıştırıldı
+    },
+    where: [exact("F", 1), "F < G", ...distinct(["F", "d1", "d2", "d3", "d4"], 1)],
+    answer: "F", decimals: 1, unit: "N",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir kuyudan su çekmek için kullanılan çıkrığın tamburunun çapı {D} cm, kolunun dönme eksenine uzaklığı {R} cm'dir. Tambura sarılan ipe asılı {G} N ağırlığındaki dolu kova, kola her an dik uygulanan kuvvetle sabit süratle yukarı çekiliyor. Çıkrığın verimi %{eta} olduğuna göre kola uygulanan kuvvet kaç N'dir?",
+      "A windlass used to draw water from a well has a drum with a diameter of {D} cm, and its handle is {R} cm from the axis of rotation. A full bucket weighing {G} N hangs on the rope wound on the drum and is raised at constant speed by a force applied perpendicular to the handle at all times. If the efficiency of the windlass is {eta}%, what force is applied to the handle, in N?",
+      "Bei einer Brunnenwinde hat die Trommel einen Durchmesser von {D} cm, die Kurbel ist {R} cm von der Drehachse entfernt. Ein voller Eimer mit der Gewichtskraft {G} N hängt am aufgewickelten Seil und wird mit einer stets senkrecht zur Kurbel wirkenden Kraft mit konstanter Geschwindigkeit hochgezogen. Der Wirkungsgrad der Winde beträgt {eta} %. Welche Kraft in N wird auf die Kurbel ausgeübt?",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(300, 200);
+      const cx = 130, cy = 70, rr = 22, RR = 58;
+      s.add(f.circle(cx, cy, RR, "ghost"), f.circle(cx, cy, rr), f.dot(cx, cy, 3));
+      s.add(f.line(cx, cy, cx + RR * 0.6, cy - RR * 0.8), f.circle(cx + RR * 0.6, cy - RR * 0.8, 5));
+      s.add(f.arrow(cx + RR * 0.6, cy - RR * 0.8, cx + RR * 0.6 + 40, cy - RR * 0.8 + 30, "acc", 8), f.text(cx + RR * 0.6 + 50, cy - RR * 0.8 + 36, "F", { cls: "b" }));
+      s.add(f.line(cx - rr, cy, cx - rr, 150), f.poly([[cx - rr - 24, 150], [cx - rr + 24, 150], [cx - rr + 19, 182], [cx - rr - 19, 182]], "obj"), f.text(cx - rr, 166, f.n(v.G) + " N", { size: 10 }));
+      s.add(f.text(cx + 30, cy + 74, "D = " + f.n(v.D) + " cm", { cls: "mut", a: "start" }), f.text(cx + RR + 6, cy + 26, "R = " + f.n(v.R) + " cm", { cls: "mut", a: "start" }));
+      return s;
+    },
+  });
+
+  // ---------- 5) Vidalı kriko ----------
+  // Bir turda: F · 2πR · η = G · a  (a: hatve)
+  QB.add({
+    id: "fiz12-makine-vida-kriko-kuvvet",
+    subject: "fizik", topic: "tork", grade: 12, level: 2,
+    outcome: "FİZ.12.2.6", beceri: ["FBAB10"],
+    vars: {
+      G: { values: [6000, 8000, 9000, 12000, 15000] },
+      a: { values: [2, 3, 4, 5] },
+      R: { values: [20, 25, 30, 40, 50] },
+      eta: { values: [20, 25, 30, 40, 50] },
+      F: "G * a / 1000 / (2 * 3 * R / 100 * eta / 100)",
+      d1: "G * a / 1000 / (2 * 3 * R / 100)",            // verim yok sayıldı
+      d2: "G * a / 1000 / (R / 100 * eta / 100)",        // 2π unutuldu
+      d3: "G * a / 100 / (2 * 3 * R / 100 * eta / 100)", // mm → m çevirisinde 10 kat hata
+      d4: "G * a / 1000 * (eta / 100) / (2 * 3 * R / 100)", // verimle çarpıldı
+    },
+    where: [exact("F", 0), "F >= 10", "F <= 400", ...distinct(["F", "d1", "d2", "d3", "d4"], 0)],
+    answer: "F", decimals: 0, unit: "N",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir vidalı krikonun vida adımı (hatvesi) {a} mm'dir. Krikonun koluna, vidanın ekseninden {R} cm uzakta ve kola her an dik bir kuvvet uygulanarak {G} N'luk yük sabit süratle kaldırılıyor. Krikonun verimi %{eta} olduğuna göre kola uygulanan kuvvet kaç N'dir? (π = 3 alınız.)",
+      "The thread pitch of a screw jack is {a} mm. A load of {G} N is raised at constant speed by a force applied to the jack's handle {R} cm from the screw axis, always perpendicular to the handle. If the efficiency of the jack is {eta}%, what force is applied to the handle, in N? (Take π = 3.)",
+      "Die Gewindesteigung eines Schraubenwagenhebers beträgt {a} mm. Eine Last von {G} N wird mit konstanter Geschwindigkeit angehoben, indem auf den Hebel {R} cm von der Schraubenachse entfernt eine stets zum Hebel senkrechte Kraft wirkt. Der Wirkungsgrad beträgt {eta} %. Welche Kraft in N wird auf den Hebel ausgeübt? (π = 3)",
+    ),
+  });
+
+  // ---------- 6) Üç makara düzeneğinde kuvvet sıralaması (şekilli) ----------
+  // tür 1: sabit makara F = G ; 2: tek hareketli makara F = (G + P)/2 ;
+  //     3: art arda iki hareketli makara F = ((G + P)/2 + P)/2 ; 4: hareketli + sabit (yön değiştirme) F = (G + P)/2
+  const Fm = (X) => `pick(t${X}, G${X}, (G${X} + P) / 2, ((G${X} + P) / 2 + P) / 2, (G${X} + P) / 2)`;
+  const Fn = (X) => `pick(t${X}, G${X}, G${X} / 2, G${X} / 4, G${X} / 2)`;
+  QB.add({
+    id: "fiz12-makine-makara-duzenek-kuvvet-siralama",
+    subject: "fizik", topic: "tork", grade: 12, level: 3,
+    outcome: "FİZ.12.2.6", beceri: ["KB2.7"],
+    vars: {
+      tK: { min: 1, max: 4 }, tL: { min: 1, max: 4 }, tM: { min: 1, max: 4 },
+      GK: { values: [60, 80, 100, 120, 160, 200, 240] }, GL: { values: [60, 80, 100, 120, 160, 200, 240] }, GM: { values: [60, 80, 100, 120, 160, 200, 240] },
+      P: { values: [10, 20] },
+      FK: Fm("K"), FL: Fm("L"), FM: Fm("M"),
+    },
+    where: ["tK != tL or tL != tM", "tK + tL + tM >= 5"],
+    items: { K: "FK", L: "FL", M: "FM" },
+    // yanılgı: makaraların ağırlığı yok sayılır
+    lures: [{ K: Fn("K"), L: Fn("L"), M: Fn("M") }],
+    symbol: "F",
+    text: T(
+      "Şekildeki K, L ve M makara düzeneklerinde yükler, iplere uygulanan F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> kuvvetleriyle dengede tutuluyor. Yüklerin ağırlıkları şekilde verilmiştir; her makaranın ağırlığı {P} N'dur. Buna göre F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir? (İpler ağırlıksız, sürtünmeler önemsizdir; ip parçaları düşeydir.)",
+      "In the pulley systems K, L and M shown, the loads are held in equilibrium by the forces F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> applied to the ropes. The weights of the loads are given in the figure; each pulley weighs {P} N. How are F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> related? (The ropes are massless, friction is negligible and all rope segments are vertical.)",
+      "In den abgebildeten Flaschenzügen K, L und M werden die Lasten durch die Seilkräfte F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub> im Gleichgewicht gehalten. Die Gewichtskräfte der Lasten stehen in der Abbildung; jede Rolle hat die Gewichtskraft {P} N. Wie verhalten sich F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub>? (Seile masselos, Reibung vernachlässigbar, alle Seilstücke senkrecht.)",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(330, 230);
+      const yc = 14;
+      s.add(f.line(6, yc, 324, yc, "ln thick"));
+      for (let x = 10; x < 324; x += 12) s.add(f.line(x, yc, x + 6, yc - 6, "thin"));
+      const load = (x, y, G) => f.line(x, y - 14, x, y) + f.rect(x - 20, y, 40, 22, "obj") + f.text(x, y + 11, G + " N", { size: 10 });
+      const pul = (x, y) => f.circle(x, y, 13) + f.dot(x, y, 2.5);
+      const sys = (cx, t, G, name) => {
+        let o = "";
+        if (t === 1) {
+          o += f.line(cx, yc, cx, 46) + pul(cx, 59) + f.line(cx - 13, 59, cx - 13, 140) + load(cx - 13, 154, G) + f.line(cx + 13, 59, cx + 13, 150) + f.arrow(cx + 13, 150, cx + 13, 190, "acc", 8);
+          o += f.text(cx + 24, 186, "F_" + name, { a: "start" });
+        } else if (t === 2) {
+          o += f.line(cx - 13, yc, cx - 13, 110) + pul(cx, 110) + f.line(cx + 13, 110, cx + 13, 50) + f.arrow(cx + 13, 50, cx + 13, 26, "acc", 8) + load(cx, 137, G);
+          o += f.text(cx + 22, 40, "F_" + name, { a: "start" });
+        } else if (t === 3) {
+          o += f.line(cx - 7, yc, cx - 7, 70) + pul(cx + 6, 70) + f.line(cx + 19, 70, cx + 19, 48) + f.arrow(cx + 19, 48, cx + 19, 24, "acc", 8);
+          o += f.line(cx - 20, yc, cx - 20, 130) + pul(cx - 7, 130) + f.line(cx + 6, 130, cx + 6, 83) + load(cx - 7, 157, G);
+          o += f.text(cx + 28, 38, "F_" + name, { a: "start" });
+        } else {
+          o += f.line(cx - 20, yc, cx - 20, 120) + pul(cx - 7, 120) + f.line(cx + 6, 120, cx + 6, 46) + pul(cx + 19, 46) + f.line(cx + 19, yc, cx + 19, 33);
+          o += f.line(cx + 32, 46, cx + 32, 150) + f.arrow(cx + 32, 150, cx + 32, 190, "acc", 8) + load(cx - 7, 147, G);
+          o += f.text(cx + 40, 186, "F_" + name, { a: "start" });
+        }
+        return o + f.text(cx, 218, name, { cls: "b" });
+      };
+      s.add(sys(55, v.tK, v.GK, "K"), sys(165, v.tL, v.GL, "L"), sys(270, v.tM, v.GM, "M"));
+      return s;
+    },
+  });
+
+  // ---------- 7) Merdiven: zeminin sürtünme kuvveti (şekilli) ----------
+  // Ayak noktasına göre tork: N_duvar · H = P · b/2 + G · (s/L) · b ; yatay denge: f = N_duvar.
+  QB.add({
+    id: "fiz12-denge-merdiven-zemin-surtunme",
+    subject: "fizik", topic: "tork", grade: 12, level: 3,
+    outcome: "FİZ.12.1.2", beceri: ["FBAB12"],
+    vars: {
+      L: { values: [2.5, 5] },
+      o: { values: [1, 2] },
+      b: "if(o == 1, 0.6 * L, 0.8 * L)", H: "if(o == 1, 0.8 * L, 0.6 * L)",
+      P: { values: [100, 150, 200] },
+      G: { values: [500, 600, 700, 800] },
+      q: { min: 1, max: 4 },
+      s: "q * L / 5",
+      fr: "(P * b / 2 + G * s / L * b) / H",
+      d1: "G * s / L * b / H",                 // merdivenin ağırlığı unutuldu
+      d2: "(P * H / 2 + G * s / L * H) / b",   // yatay ve düşey uzaklıklar karıştırıldı
+      d3: "(P * b + G * s / L * b) / H",       // merdivenin ağırlığı uca konuldu
+      d4: "(P + G) * b / H",                   // tüm ağırlık tepede sanıldı
+    },
+    where: [exact("fr", 1), ...distinct(["fr", "d1", "d2", "d3", "d4"], 1)],
+    answer: "fr", decimals: 1, unit: "N",
+    distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Boyu {L} m, ağırlığı {P} N olan türdeş bir merdiven, sürtünmesiz düşey bir duvara şekildeki gibi dayanmıştır; merdivenin ayağı duvardan {b} m uzakta, üst ucu yerden {H} m yüksektedir. Ağırlığı {G} N olan bir boyacı, merdivenin ayağından {s} m yukarıdaki basamakta durmaktadır. Merdiven dengede olduğuna göre zeminin merdivenin ayağına uyguladığı sürtünme kuvveti kaç N'dir?",
+      "A uniform ladder {L} m long and weighing {P} N leans against a frictionless vertical wall as shown; its foot is {b} m from the wall and its top is {H} m above the ground. A painter weighing {G} N stands on the rung {s} m up the ladder from its foot. If the ladder is in equilibrium, what is the friction force exerted by the ground on the foot of the ladder, in N?",
+      "Eine homogene Leiter der Länge {L} m und der Gewichtskraft {P} N lehnt wie abgebildet an einer reibungsfreien senkrechten Wand; ihr Fuß ist {b} m von der Wand entfernt, ihr oberes Ende {H} m über dem Boden. Ein Maler mit der Gewichtskraft {G} N steht auf der Sprosse {s} m vom Fuß der Leiter entfernt. Die Leiter ist im Gleichgewicht. Wie groß ist die Reibungskraft des Bodens auf den Fuß der Leiter in N?",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(320, 210);
+      const yg = 170, xw = 250, k = 130 / Math.max(v.b, v.H), xf = xw - v.b * k, yt = yg - v.H * k;
+      s.add(f.ground(20, xw, yg), f.line(xw, yg, xw, 20, "ln thick"));
+      for (let y = 26; y < yg; y += 10) s.add(f.line(xw + 1, y, xw + 8, y - 6, "thin"));
+      s.add(f.line(xf, yg, xw, yt, "track"));
+      const px = xf + (v.s / v.L) * (xw - xf), py = yg + (v.s / v.L) * (yt - yg);
+      s.add(f.circle(px - 8, py - 22, 6), f.line(px - 8, py - 16, px - 8, py - 2), f.dot(px, py, 3.5));
+      s.add(f.text(px - 22, py - 4, f.n(v.s) + " m", { cls: "mut", a: "end" }));
+      s.add(f.dimH(xf, xw, yg + 16, f.n(v.b) + " m", true), f.dimV(xw + 20, yt, yg, f.n(v.H) + " m"));
+      return s;
+    },
+  });
+
+  // ---------- 8) İki desteğe oturan kalas: tepki kuvvetlerinin değişimi (şekilli) ----------
+  // Destekler A (x = 0) ve B (x = xB). N_B = (P·L/2 + G·xc)/xB ; N_A = P + G − N_B.
+  // sc 1: çocuk 1 m sağa, sc 2: çocuk 1 m sola, sc 3: B desteği 1 m sola, sc 4: B desteği 1 m sağa (uca) kaydırılıyor,
+  // sc 5: B'nin tam üstüne Q yükü, sc 6: A'nın tam üstüne Q yükü konuyor.
+  QB.add({
+    id: "fiz12-denge-kalas-iki-destek-tepki-degisim",
+    subject: "fizik", topic: "tork", grade: 12, level: 2,
+    outcome: "FİZ.12.1.2", beceri: ["FBAB12"],
+    vars: {
+      sc: { min: 1, max: 6 },
+      L: { values: [4, 5, 6] },
+      Q: { values: [100, 150, 200] },
+      e: { values: [0, 1] },
+      xB: "L - e",
+      xc: { min: 1, max: 4 },
+      P: { values: [200, 300, 400] },
+      G: { values: [300, 400, 500, 600] },
+      xc2: "pick(sc, xc + 1, xc - 1, xc, xc, xc, xc)",
+      xB2: "pick(sc, xB, xB, xB - 1, xB + 1, xB, xB)",
+      QB: "if(sc == 5, Q, 0)", QA: "if(sc == 6, Q, 0)",
+      NB1: "(P * L / 2 + G * xc) / xB", NA1: "P + G - NB1",
+      NB2: "(P * L / 2 + G * xc2 + QB * xB2) / xB2", NA2: "P + G + QA + QB - NB2",
+    },
+    where: ["xc < xB", "xc2 >= 1", "xc2 <= L - 0.5", "xB2 > L / 2", "NA1 > 0", "NA2 > 0", "sc != 3 or xc < xB2", "sc != 4 or e == 1"],
+    changes: [
+      { label: T("A desteğinin tepki kuvveti", "Normal force of support A", "Stützkraft des Lagers A"), before: "NA1", after: "NA2" },
+      { label: T("B desteğinin tepki kuvveti", "Normal force of support B", "Stützkraft des Lagers B"), before: "NB1", after: "NB2" },
+      { label: T("Çocuğun ağırlığının A noktasına göre torku", "Torque of the child's weight about A", "Drehmoment der Gewichtskraft des Kindes bezüglich A"), before: "G * xc", after: "G * xc2" },
+    ],
+    text: T(
+      "Boyu {L} m, ağırlığı {P} N olan türdeş bir kalas, sol ucu A'da ve {if:e == 0|sağ ucu|sol ucundan {xB} m uzaklıktaki} B'de olmak üzere iki desteğin üzerinde yatay durmaktadır. Ağırlığı {G} N olan bir çocuk kalasın üzerinde A'dan {xc} m uzakta duruyor. " +
+        "{if:sc == 1|Çocuk 1 m sağa yürüyor.|}{if:sc == 2|Çocuk 1 m sola yürüyor.|}{if:sc == 3|Çocuk yerinde kalırken B desteği 1 m sola (kalasın ortasına doğru) kaydırılıyor; kalas yine yatay ve dengede kalıyor.|}{if:sc == 4|Çocuk yerinde kalırken B desteği 1 m sağa, kalasın sağ ucunun altına kaydırılıyor.|}{if:sc == 5|Çocuk yerinde kalırken kalasın üzerine, B desteğinin tam üstüne {Q} N ağırlığında bir kutu konuyor.|}{if:sc == 6|Çocuk yerinde kalırken kalasın üzerine, A desteğinin tam üstüne {Q} N ağırlığında bir kutu konuyor.|}" +
+        " Buna göre A ve B desteklerinin tepki kuvvetleri ile çocuğun ağırlığının A noktasına göre torku nasıl değişir?",
+      "A uniform plank {L} m long weighing {P} N lies horizontally on two supports, one at its left end A and one at B, {if:e == 0|its right end|{xB} m from its left end}. A child weighing {G} N stands on the plank {xc} m from A. " +
+        "{if:sc == 1|The child walks 1 m to the right.|}{if:sc == 2|The child walks 1 m to the left.|}{if:sc == 3|While the child stays in place, support B is moved 1 m to the left (towards the middle of the plank); the plank remains horizontal and in equilibrium.|}{if:sc == 4|While the child stays in place, support B is moved 1 m to the right, under the right end of the plank.|}{if:sc == 5|While the child stays in place, a box weighing {Q} N is put on the plank directly above support B.|}{if:sc == 6|While the child stays in place, a box weighing {Q} N is put on the plank directly above support A.|}" +
+        " How do the normal forces of supports A and B and the torque of the child's weight about A change?",
+      "Ein homogenes Brett der Länge {L} m und der Gewichtskraft {P} N liegt waagerecht auf zwei Lagern: am linken Ende A und bei B, {if:e == 0|am rechten Ende|{xB} m vom linken Ende entfernt}. Ein Kind mit der Gewichtskraft {G} N steht {xc} m von A entfernt auf dem Brett. " +
+        "{if:sc == 1|Das Kind geht 1 m nach rechts.|}{if:sc == 2|Das Kind geht 1 m nach links.|}{if:sc == 3|Das Kind bleibt stehen, während Lager B um 1 m nach links (zur Brettmitte) verschoben wird; das Brett bleibt waagerecht und im Gleichgewicht.|}{if:sc == 4|Das Kind bleibt stehen, während Lager B um 1 m nach rechts unter das rechte Brettende verschoben wird.|}{if:sc == 5|Das Kind bleibt stehen, und auf das Brett wird genau über Lager B eine Kiste mit der Gewichtskraft {Q} N gestellt.|}{if:sc == 6|Das Kind bleibt stehen, und auf das Brett wird genau über Lager A eine Kiste mit der Gewichtskraft {Q} N gestellt.|}" +
+        " Wie ändern sich die Stützkräfte der Lager A und B und das Drehmoment der Gewichtskraft des Kindes bezüglich A?",
+    ),
+    figure: (v, f) => {
+      const s = f.svg(320, 150);
+      const x0 = 30, k = 260 / v.L, yp = 80, X = (x) => x0 + x * k;
+      s.add(f.rect(X(0), yp, v.L * k, 10, "obj"));
+      const sup = (x, n) => f.poly([[X(x), yp + 10], [X(x) - 12, yp + 34], [X(x) + 12, yp + 34]], "obj") + f.text(X(x), yp + 46, n, { cls: "b" });
+      s.add(sup(0, "A"), sup(v.xB, "B"), f.ground(10, 310, yp + 34));
+      const cx = X(v.xc);
+      s.add(f.circle(cx, yp - 40, 7), f.line(cx, yp - 33, cx, yp - 12), f.line(cx, yp - 12, cx - 6, yp), f.line(cx, yp - 12, cx + 6, yp), f.line(cx - 8, yp - 26, cx + 8, yp - 26));
+      if (v.sc === 1) s.add(f.arrow(cx + 12, yp - 30, cx + 12 + k, yp - 30, "acc", 7));
+      if (v.sc === 2) s.add(f.arrow(cx - 12, yp - 30, cx - 12 - k, yp - 30, "acc", 7));
+      if (v.sc === 3) s.add(f.arrow(X(v.xB), yp + 58, X(v.xB) - k, yp + 58, "acc", 7));
+      if (v.sc === 4) s.add(f.arrow(X(v.xB), yp + 58, X(v.xB) + k, yp + 58, "acc", 7));
+      if (v.sc >= 5) { const xq = v.sc === 5 ? X(v.xB) : X(0) + 12; s.add(f.rect(xq - 12, yp - 22, 24, 22, "ghost"), f.text(xq, yp - 30, f.n(v.Q) + " N", { cls: "mut", size: 11 })); }
+      s.add(f.dimH(X(0), cx, yp - 56, f.n(v.xc) + " m"));
+      return s;
+    },
+  });
+
+  QB.solve({
+    "fiz12-enerji-rampa-puruzlu-yay-sikisma": {
+      tr: [
+        "Başlangıçtaki enerji: m·g·h = {m} · 10 · {h} = {=m*10*h} J.",
+        "Pürüzlü bölgede sürtünmenin işi: μ·m·g·d = {mu} · {m} · 10 · {d} = {=mu*m*10*d} J kaybolur → yaya ulaşan kinetik enerji {E} J.",
+        "½·k·x² = {E} → x = √(2 · {E} / {k}) = {=x/100} m = {x} cm. (Sık hatalar: sürtünmeyi unutmak, ½'yi unutmak, k·x = m·g yazmak.)",
+      ],
+      en: [
+        "Initial energy: m·g·h = {m} · 10 · {h} = {=m*10*h} J.",
+        "On the rough section friction does work μ·m·g·d = {mu} · {m} · 10 · {d} = {=mu*m*10*d} J, which is lost → kinetic energy reaching the spring: {E} J.",
+        "½·k·x² = {E} → x = √(2 · {E} / {k}) = {=x/100} m = {x} cm. (Common mistakes: forgetting friction, forgetting the ½, writing k·x = m·g.)",
+      ],
+      de: [
+        "Anfangsenergie: m·g·h = {m} · 10 · {h} = {=m*10*h} J.",
+        "Auf dem rauen Abschnitt verrichtet die Reibung die Arbeit μ·m·g·d = {mu} · {m} · 10 · {d} = {=mu*m*10*d} J, die verloren geht → an der Feder ankommende kinetische Energie {E} J.",
+        "½·k·x² = {E} → x = √(2 · {E} / {k}) = {=x/100} m = {x} cm. (Häufige Fehler: Reibung vergessen, das ½ vergessen, k·x = m·g schreiben.)",
+      ],
+    },
+    "fiz12-enerji-yay-fx-grafik-enerji-siralama": {
+      tr: [
+        "Grafikteki doğruların eğimi yay sabitidir: k<sub>K</sub> = {kK} N/cm, k<sub>L</sub> = {kL} N/cm, k<sub>M</sub> = {kM} N/cm. Depolanan enerji F–x grafiğinin altındaki alandır: E = ½·k·x² = F² / (2k).",
+        "{if:sc == 1|Uzamalar eşit ({xs} cm) → E ∝ k: sert yay daha çok enerji depolar.|}{if:sc == 2|Kuvvetler eşit ({Fs} N) → E = F² / (2k) ∝ 1/k: yumuşak yay daha çok uzar ve daha çok enerji depolar.|}{if:sc == 3|E<sub>K</sub> = ½ · {kK} · {xK}², E<sub>L</sub> = ½ · {kL} · {xL}², E<sub>M</sub> = ½ · {kM} · {xM}² (N·cm).|}",
+        "E<sub>K</sub> = {eK} N·cm, E<sub>L</sub> = {eL} N·cm, E<sub>M</sub> = {eM} N·cm. (Sık yanılgı: sert yayın her durumda daha çok enerji depoladığını sanmak.)",
+      ],
+      en: [
+        "The slope of each line is the spring constant: k<sub>K</sub> = {kK} N/cm, k<sub>L</sub> = {kL} N/cm, k<sub>M</sub> = {kM} N/cm. The stored energy is the area under the F–x graph: E = ½·k·x² = F² / (2k).",
+        "{if:sc == 1|Equal extensions ({xs} cm) → E ∝ k: the stiffer spring stores more energy.|}{if:sc == 2|Equal forces ({Fs} N) → E = F² / (2k) ∝ 1/k: the softer spring stretches more and stores more energy.|}{if:sc == 3|E<sub>K</sub> = ½ · {kK} · {xK}², E<sub>L</sub> = ½ · {kL} · {xL}², E<sub>M</sub> = ½ · {kM} · {xM}² (N·cm).|}",
+        "E<sub>K</sub> = {eK} N·cm, E<sub>L</sub> = {eL} N·cm, E<sub>M</sub> = {eM} N·cm. (Common misconception: thinking that the stiffer spring always stores more energy.)",
+      ],
+      de: [
+        "Die Steigung jeder Geraden ist die Federkonstante: k<sub>K</sub> = {kK} N/cm, k<sub>L</sub> = {kL} N/cm, k<sub>M</sub> = {kM} N/cm. Die gespeicherte Energie ist die Fläche unter dem F–x-Diagramm: E = ½·k·x² = F² / (2k).",
+        "{if:sc == 1|Gleiche Verlängerung ({xs} cm) → E ∝ k: Die härtere Feder speichert mehr Energie.|}{if:sc == 2|Gleiche Kraft ({Fs} N) → E = F² / (2k) ∝ 1/k: Die weichere Feder dehnt sich mehr und speichert mehr Energie.|}{if:sc == 3|E<sub>K</sub> = ½ · {kK} · {xK}², E<sub>L</sub> = ½ · {kL} · {xL}², E<sub>M</sub> = ½ · {kM} · {xM}² (N·cm).|}",
+        "E<sub>K</sub> = {eK} N·cm, E<sub>L</sub> = {eL} N·cm, E<sub>M</sub> = {eM} N·cm. (Häufiger Irrtum: Die härtere Feder speichere immer mehr Energie.)",
+      ],
+    },
+    "fiz12-makine-cikrik-verim-kuvvet": {
+      tr: [
+        "Tamburun yarıçapı r = {D} / 2 = {r} cm. İdeal çıkrıkta tork dengesi: F·R = G·r → F<sub>ideal</sub> = {G} · {r} / {R} = {d1:1} N.",
+        "Verim %{eta}: kola verilen işin yalnız yüzde {eta} kadarı yüke aktarılır → F = F<sub>ideal</sub> / {=eta/100} = {F:1} N.",
+        "(Sık hatalar: çapı yarıçap yerine almak, verimle bölmek yerine çarpmak.)",
+      ],
+      en: [
+        "Drum radius r = {D} / 2 = {r} cm. For an ideal windlass the torques balance: F·R = G·r → F<sub>ideal</sub> = {G} · {r} / {R} = {d1:1} N.",
+        "Efficiency {eta}%: only {eta}% of the work done on the handle reaches the load → F = F<sub>ideal</sub> / {=eta/100} = {F:1} N.",
+        "(Common mistakes: using the diameter instead of the radius, multiplying by the efficiency instead of dividing.)",
+      ],
+      de: [
+        "Trommelradius r = {D} / 2 = {r} cm. Bei einer idealen Winde gilt das Drehmomentgleichgewicht F·R = G·r → F<sub>ideal</sub> = {G} · {r} / {R} = {d1:1} N.",
+        "Wirkungsgrad {eta} %: nur {eta} % der Arbeit an der Kurbel kommen bei der Last an → F = F<sub>ideal</sub> / {=eta/100} = {F:1} N.",
+        "(Häufige Fehler: Durchmesser statt Radius, mit dem Wirkungsgrad multiplizieren statt dividieren.)",
+      ],
+    },
+    "fiz12-makine-vida-kriko-kuvvet": {
+      tr: [
+        "Kol bir tur döndüğünde kuvvet 2πR = 2 · 3 · {=R/100} = {=6*R/100} m yol alır; yük bir hatve, a = {=a/1000} m yükselir.",
+        "Verim: η = G·a / (F·2πR) → F = G·a / (2πR·η) = {G} · {=a/1000} / ({=6*R/100} · {=eta/100}).",
+        "F = {F} N. (Sık hatalar: 2π'yi unutmak, mm–m çevirisi, verimle çarpmak.)",
+      ],
+      en: [
+        "In one turn of the handle the force moves 2πR = 2 · 3 · {=R/100} = {=6*R/100} m; the load rises by one pitch, a = {=a/1000} m.",
+        "Efficiency: η = G·a / (F·2πR) → F = G·a / (2πR·η) = {G} · {=a/1000} / ({=6*R/100} · {=eta/100}).",
+        "F = {F} N. (Common mistakes: forgetting 2π, converting mm to m, multiplying by the efficiency.)",
+      ],
+      de: [
+        "Bei einer Umdrehung legt die Kraft 2πR = 2 · 3 · {=R/100} = {=6*R/100} m zurück; die Last steigt um eine Steigung, a = {=a/1000} m.",
+        "Wirkungsgrad: η = G·a / (F·2πR) → F = G·a / (2πR·η) = {G} · {=a/1000} / ({=6*R/100} · {=eta/100}).",
+        "F = {F} N. (Häufige Fehler: 2π vergessen, Umrechnung mm–m, mit dem Wirkungsgrad multiplizieren.)",
+      ],
+    },
+    "fiz12-makine-makara-duzenek-kuvvet-siralama": {
+      tr: [
+        "Sabit makara yalnız yön değiştirir: F = G. Hareketli makarayı iki ip parçası taşır: F = (G + P) / 2. Art arda iki hareketli makarada üstteki makara alttakinin ipini ve kendi ağırlığını taşır: F = ((G + P)/2 + P) / 2.",
+        "F<sub>K</sub> = {FK} N, F<sub>L</sub> = {FL} N, F<sub>M</sub> = {FM} N.",
+        "(Sık yanılgı: hareketli makaraların ağırlığını unutmak.)",
+      ],
+      en: [
+        "A fixed pulley only changes the direction: F = G. A movable pulley is held by two rope segments: F = (G + P) / 2. With two movable pulleys in series, the upper one carries the rope of the lower one and its own weight: F = ((G + P)/2 + P) / 2.",
+        "F<sub>K</sub> = {FK} N, F<sub>L</sub> = {FL} N, F<sub>M</sub> = {FM} N.",
+        "(Common misconception: forgetting the weight of the movable pulleys.)",
+      ],
+      de: [
+        "Eine feste Rolle ändert nur die Richtung: F = G. Eine lose Rolle hängt an zwei Seilstücken: F = (G + P) / 2. Bei zwei hintereinander geschalteten losen Rollen trägt die obere das Seil der unteren und ihr eigenes Gewicht: F = ((G + P)/2 + P) / 2.",
+        "F<sub>K</sub> = {FK} N, F<sub>L</sub> = {FL} N, F<sub>M</sub> = {FM} N.",
+        "(Häufiger Irrtum: das Gewicht der losen Rollen vergessen.)",
+      ],
+    },
+    "fiz12-denge-merdiven-zemin-surtunme": {
+      tr: [
+        "Duvar sürtünmesiz → duvarın tepkisi N<sub>d</sub> yataydır. Yatay denge: zeminin sürtünme kuvveti f = N<sub>d</sub>.",
+        "Ayak noktasına göre tork: N<sub>d</sub> · {H} = {P} · {=b/2} + {G} · {=s/L*b} (merdivenin ağırlığı ortasında, boyacı yatayda {=s/L*b} m'de).",
+        "f = N<sub>d</sub> = ({=P*b/2} + {=G*s/L*b}) / {H} = {fr:1} N.",
+      ],
+      en: [
+        "The wall is frictionless → its normal force N<sub>w</sub> is horizontal. Horizontal balance: the friction force of the ground f = N<sub>w</sub>.",
+        "Torques about the foot: N<sub>w</sub> · {H} = {P} · {=b/2} + {G} · {=s/L*b} (the ladder's weight acts at its middle, the painter {=s/L*b} m horizontally from the foot).",
+        "f = N<sub>w</sub> = ({=P*b/2} + {=G*s/L*b}) / {H} = {fr:1} N.",
+      ],
+      de: [
+        "Die Wand ist reibungsfrei → ihre Normalkraft N<sub>W</sub> ist waagerecht. Waagerechtes Gleichgewicht: Reibungskraft des Bodens f = N<sub>W</sub>.",
+        "Drehmomente um den Fuß: N<sub>W</sub> · {H} = {P} · {=b/2} + {G} · {=s/L*b} (Leitergewicht in der Mitte, Maler waagerecht {=s/L*b} m vom Fuß).",
+        "f = N<sub>W</sub> = ({=P*b/2} + {=G*s/L*b}) / {H} = {fr:1} N.",
+      ],
+    },
+    "fiz12-denge-kalas-iki-destek-tepki-degisim": {
+      tr: [
+        "A'ya göre tork: N<sub>B</sub> · x<sub>B</sub> = P · {=L/2} + G · x{if:sc == 5| + Q · x<sub>B</sub>|}; düşey denge: N<sub>A</sub> = P + G{if:sc >= 5| + Q|} − N<sub>B</sub>.",
+        "Önce: N<sub>B</sub> = ({=P*L/2} + {=G*xc}) / {xB} = {NB1:1} N, N<sub>A</sub> = {NA1:1} N. Sonra: N<sub>B</sub> = ({=P*L/2} + {=G*xc2}{if:sc == 5| + {=Q*xB2}|}) / {xB2} = {NB2:1} N, N<sub>A</sub> = {NA2:1} N.",
+        "Çocuğun torku G·x: {=G*xc} N·m → {=G*xc2} N·m.",
+      ],
+      en: [
+        "Torques about A: N<sub>B</sub> · x<sub>B</sub> = P · {=L/2} + G · x{if:sc == 5| + Q · x<sub>B</sub>|}; vertical balance: N<sub>A</sub> = P + G{if:sc >= 5| + Q|} − N<sub>B</sub>.",
+        "Before: N<sub>B</sub> = ({=P*L/2} + {=G*xc}) / {xB} = {NB1:1} N, N<sub>A</sub> = {NA1:1} N. After: N<sub>B</sub> = ({=P*L/2} + {=G*xc2}{if:sc == 5| + {=Q*xB2}|}) / {xB2} = {NB2:1} N, N<sub>A</sub> = {NA2:1} N.",
+        "Torque of the child G·x: {=G*xc} N·m → {=G*xc2} N·m.",
+      ],
+      de: [
+        "Drehmomente um A: N<sub>B</sub> · x<sub>B</sub> = P · {=L/2} + G · x{if:sc == 5| + Q · x<sub>B</sub>|}; senkrechtes Gleichgewicht: N<sub>A</sub> = P + G{if:sc >= 5| + Q|} − N<sub>B</sub>.",
+        "Vorher: N<sub>B</sub> = ({=P*L/2} + {=G*xc}) / {xB} = {NB1:1} N, N<sub>A</sub> = {NA1:1} N. Nachher: N<sub>B</sub> = ({=P*L/2} + {=G*xc2}{if:sc == 5| + {=Q*xB2}|}) / {xB2} = {NB2:1} N, N<sub>A</sub> = {NA2:1} N.",
+        "Drehmoment des Kindes G·x: {=G*xc} N·m → {=G*xc2} N·m.",
+      ],
+    },
+  });
+})();

@@ -84,6 +84,18 @@
 
   // ---------- 2) Momentum–zaman grafiğinden net kuvvet (grafikli) ----------
   // F_net = Δp / Δt (grafiğin eğimi)
+  // p–t grafiği şekli: üstte kurgunun nesnesi (simge büyütülmüş), altta p–t grafiği. ad: simge adı
+  const ptSekil = (ad) => (v, f) => {
+    const s = f.svg(340, 270), yt = [v.p0, v.p1, v.p3].filter((x, i, a) => x && a.indexOf(x) === i);
+    s.add(f.line(10, 56, 330, 56), f.simgeBuyuk(ad, 60, 35), f.arrow(96, 36, 150, 36, "acc"),
+      f.graph({
+        x: 60, y: 84, w: 220, h: 150, xmax: v.t3 + 1, ymin: 0, ymax: v.p1 * 1.2,
+        xticks: [v.t1, v.t2, v.t3], yticks: yt, fx: (x) => f.n(x), fy: (y) => f.n(y),
+        xLabel: "t (s)", yLabel: "p (kg·m/s)",
+        pts: [[0, v.p0], [v.t1, v.p1], [v.t2, v.p1], [v.t3, v.p3]],
+      }));
+    return s;
+  };
   add({
     id: "fiz12-momentum-pt-grafik-net-kuvvet", level: 2,
     vars: {
@@ -108,21 +120,26 @@
       "The graph shows momentum against time for a body moving along a straight road. What is the magnitude of the net force on the body in the interval {if:k == 1|0–{t1} s|{t2}–{t3} s}, in N?",
       "Das Diagramm zeigt den Impuls eines Körpers, der sich auf einer geraden Straße bewegt, in Abhängigkeit von der Zeit. Wie groß ist die resultierende Kraft auf den Körper im Intervall {if:k == 1|0–{t1} s|{t2}–{t3} s} in N?",
     ),
-    figure: (v, f) => {
-      const s = f.svg(340, 220);
-      const yt = [v.p0, v.p1, v.p3].filter((x, i, a) => x && a.indexOf(x) === i);
-      s.add(f.graph({
-        x: 60, y: 30, w: 220, h: 150, xmax: v.t3 + 1, ymin: 0, ymax: v.p1 * 1.2,
-        xticks: [v.t1, v.t2, v.t3], yticks: yt, fx: (x) => f.n(x), fy: (y) => f.n(y),
-        xLabel: "t (s)", yLabel: "p (kg·m/s)",
-        pts: [[0, v.p0], [v.t1, v.p1], [v.t2, v.p1], [v.t3, v.p3]],
-      }));
-      return s;
-    },
+    figure: ptSekil("body"),
     // Kurgular: aynı model (grafik eğimi = net kuvvet, F = Δp/Δt); farklı hareketli cisimler.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(340, 220);
+        const yt = [v.p0, v.p1, v.p3].filter((x, i, a) => x && a.indexOf(x) === i);
+        s.add(f.graph({
+          x: 60, y: 30, w: 220, h: 150, xmax: v.t3 + 1, ymin: 0, ymax: v.p1 * 1.2,
+          xticks: [v.t1, v.t2, v.t3], yticks: yt, fx: (x) => f.n(x), fy: (y) => f.n(y),
+          xLabel: "t (s)", yLabel: "p (kg·m/s)",
+          pts: [[0, v.p0], [v.t1, v.p1], [v.t2, v.p1], [v.t3, v.p3]],
+        }));
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: düz yolda cisim (ana şablon)
       { // 2: otomobil
+        figure: ptSekil("car"),
         text: T(
           "Düz bir yolda giden bir otomobilin momentum–zaman grafiği şekildeki gibidir. {if:k == 1|0–{t1} s|{t2}–{t3} s} aralığında otomobile etki eden net kuvvetin büyüklüğü kaç N'dur?",
           "The graph shows momentum against time for a car travelling along a straight road. What is the magnitude of the net force on the car in the interval {if:k == 1|0–{t1} s|{t2}–{t3} s}, in N?",
@@ -130,6 +147,7 @@
         ),
       },
       { // 3: koşucu
+        figure: ptSekil("person"),
         text: T(
           "Düz bir pistte koşan bir atletin momentum–zaman grafiği şekildeki gibidir. {if:k == 1|0–{t1} s|{t2}–{t3} s} aralığında atlete etki eden net kuvvetin büyüklüğü kaç N'dur?",
           "The graph shows momentum against time for an athlete running along a straight track. What is the magnitude of the net force on the athlete in the interval {if:k == 1|0–{t1} s|{t2}–{t3} s}, in N?",
@@ -137,6 +155,7 @@
         ),
       },
       { // 4: tren
+        figure: ptSekil("train"),
         text: T(
           "Düz bir rayda giden bir trenin momentum–zaman grafiği şekildeki gibidir. {if:k == 1|0–{t1} s|{t2}–{t3} s} aralığında trene etki eden net kuvvetin büyüklüğü kaç N'dur?",
           "The graph shows momentum against time for a train travelling along a straight track. What is the magnitude of the net force on the train in the interval {if:k == 1|0–{t1} s|{t2}–{t3} s}, in N?",
@@ -144,6 +163,7 @@
         ),
       },
       { // 5: bisiklet
+        figure: ptSekil("bike"),
         text: T(
           "Düz bir yolda giden bir bisikletlinin (bisiklet dahil) momentum–zaman grafiği şekildeki gibidir. {if:k == 1|0–{t1} s|{t2}–{t3} s} aralığında bisikletliye etki eden net kuvvetin büyüklüğü kaç N'dur?",
           "The graph shows momentum against time for a cyclist (including the bicycle) riding along a straight road. What is the magnitude of the net force on the cyclist in the interval {if:k == 1|0–{t1} s|{t2}–{t3} s}, in N?",
@@ -217,6 +237,19 @@
 
   // ---------- 4) Yere çarpıp seken / yapışan toplar: yerin uyguladığı itmenin sıralaması (yanılgılı, tablolu) ----------
   // I = Δp = m·(υ1 + υ2) (yön değişir) ; çarpışma süresince ağırlığın itmesi ihmal
+  // Sekme/yapışma tablosu şekli: üstte K, L, M topları zemine dik iner, altta tablo. o = {kind, surf}
+  const sekmeSekil = (o) => (v, f) => {
+    const s = f.svg(400, 200), y = 70;
+    s.add(f.zemin(o.surf, 10, 390, y));
+    ["K", "L", "M"].forEach((n, i) => s.add(f.nesne(o.kind, 76 + i * 110, y - 30, 30, 30, n), f.arrow(91 + i * 110, 6, 91 + i * 110, 36, "acc", 8)));
+    s.add(f.table(10, 86, [60, 80, 120, 125], 28, [
+      [f.t({ tr: "Top", en: "Ball", de: "Ball" }), f.t({ tr: "m (kg)", en: "m (kg)", de: "m (kg)" }), f.t({ tr: "çarpma (m/s)", en: "impact (m/s)", de: "Aufprall (m/s)" }), f.t({ tr: "sekme (m/s)", en: "rebound (m/s)", de: "Rückprall (m/s)" })],
+      ["K", f.$("mK"), f.$("aK"), f.$("bK")],
+      ["L", f.$("mL"), f.$("aL"), f.$("bL")],
+      ["M", f.$("mM"), f.$("aM"), f.$("bM")],
+    ]));
+    return s;
+  };
   add({
     id: "fiz12-itme-sekme-yapisma-siralama", level: 2,
     vars: {
@@ -234,20 +267,25 @@
       "Balls K, L and M hit the ground vertically. Their masses, impact speeds and rebound speeds are given in the table (a ball with rebound speed 0 sticks to the ground). How are the magnitudes I<sub>K</sub>, I<sub>L</sub> and I<sub>M</sub> of the impulses the ground exerts on the balls related? (The effect of weight during the collision is neglected.)",
       "Die Bälle K, L und M treffen senkrecht auf den Boden. Massen, Aufprall- und Rückprallgeschwindigkeiten stehen in der Tabelle (ein Ball mit Rückprallgeschwindigkeit 0 bleibt am Boden haften). Wie verhalten sich die Beträge I<sub>K</sub>, I<sub>L</sub> und I<sub>M</sub> der Kraftstöße des Bodens auf die Bälle? (Das Gewicht während des Stoßes wird vernachlässigt.)",
     ),
-    figure: (v, f) => {
-      const s = f.svg(400, 130);
-      s.add(f.table(10, 8, [60, 80, 120, 125], 28, [
-        [f.t({ tr: "Top", en: "Ball", de: "Ball" }), f.t({ tr: "m (kg)", en: "m (kg)", de: "m (kg)" }), f.t({ tr: "çarpma (m/s)", en: "impact (m/s)", de: "Aufprall (m/s)" }), f.t({ tr: "sekme (m/s)", en: "rebound (m/s)", de: "Rückprall (m/s)" })],
-        ["K", f.$("mK"), f.$("aK"), f.$("bK")],
-        ["L", f.$("mL"), f.$("aL"), f.$("bL")],
-        ["M", f.$("mM"), f.$("aM"), f.$("bM")],
-      ]));
-      return s;
-    },
+    figure: sekmeSekil({ kind: "ball", surf: "plain" }),
     // Kurgular: aynı model (itme = |Δp| = m(v + v')); farklı nesneler. Tablo ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(400, 130);
+        s.add(f.table(10, 8, [60, 80, 120, 125], 28, [
+          [f.t({ tr: "Top", en: "Ball", de: "Ball" }), f.t({ tr: "m (kg)", en: "m (kg)", de: "m (kg)" }), f.t({ tr: "çarpma (m/s)", en: "impact (m/s)", de: "Aufprall (m/s)" }), f.t({ tr: "sekme (m/s)", en: "rebound (m/s)", de: "Rückprall (m/s)" })],
+          ["K", f.$("mK"), f.$("aK"), f.$("bK")],
+          ["L", f.$("mL"), f.$("aL"), f.$("bL")],
+          ["M", f.$("mM"), f.$("aM"), f.$("bM")],
+        ]));
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: K, L, M topları (ana şablon)
       { // 2: bilyeler
+        figure: sekmeSekil({ kind: "marble", surf: "beton" }),
         text: T(
           "K, L ve M çelik bilyeleri sert bir zemine dik olarak çarpıyor. Bilyelerin kütleleri, zemine çarpma süratleri ve zeminden geri sekme süratleri tablodaki gibidir (sekme sürati 0 olan bilye zemine yapışıyor). Zeminin bilyelere uyguladığı itmelerin büyüklükleri I<sub>K</sub>, I<sub>L</sub> ve I<sub>M</sub> arasındaki ilişki nedir? (Çarpışma süresince ağırlığın etkisi ihmal ediliyor.)",
           "Steel balls K, L and M hit a hard floor vertically. Their masses, impact speeds and rebound speeds are given in the table (a ball with rebound speed 0 sticks to the floor). How are the magnitudes I<sub>K</sub>, I<sub>L</sub> and I<sub>M</sub> of the impulses the floor exerts on the balls related? (The effect of weight during the collision is neglected.)",
@@ -255,6 +293,7 @@
         ),
       },
       { // 3: kil/lastik toplar, laboratuvar
+        figure: sekmeSekil({ kind: "ball", surf: "beton" }),
         text: T(
           "Laboratuvarda K, L ve M topları beton zemine dik olarak bırakılıyor. Topların kütleleri, zemine çarpma süratleri ve zeminden geri sekme süratleri tablodaki gibidir (sekme sürati 0 olan top zemine yapışıyor). Zeminin toplara uyguladığı itmelerin büyüklükleri I<sub>K</sub>, I<sub>L</sub> ve I<sub>M</sub> arasındaki ilişki nedir? (Çarpışma süresince ağırlığın etkisi ihmal ediliyor.)",
           "In the lab, balls K, L and M are dropped vertically onto a concrete floor. Their masses, impact speeds and rebound speeds are given in the table (a ball with rebound speed 0 sticks to the floor). How are the magnitudes I<sub>K</sub>, I<sub>L</sub> and I<sub>M</sub> of the impulses the floor exerts on the balls related? (The effect of weight during the collision is neglected.)",
@@ -262,6 +301,7 @@
         ),
       },
       { // 4: spor topları
+        figure: sekmeSekil({ kind: "ball", surf: "parke" }),
         text: T(
           "Bir spor salonunda K, L ve M topları parkeye dik olarak çarpıyor. Topların kütleleri, parkeye çarpma süratleri ve parkeden geri sekme süratleri tablodaki gibidir (sekme sürati 0 olan top parkeye yapışıyor). Parkenin toplara uyguladığı itmelerin büyüklükleri I<sub>K</sub>, I<sub>L</sub> ve I<sub>M</sub> arasındaki ilişki nedir? (Çarpışma süresince ağırlığın etkisi ihmal ediliyor.)",
           "In a gym, balls K, L and M hit the wooden floor vertically. Their masses, impact speeds and rebound speeds are given in the table (a ball with rebound speed 0 sticks to the floor). How are the magnitudes I<sub>K</sub>, I<sub>L</sub> and I<sub>M</sub> of the impulses the floor exerts on the balls related? (The effect of weight during the collision is neglected.)",
@@ -269,6 +309,7 @@
         ),
       },
       { // 5: bir çocuk bahçesi / kum
+        figure: sekmeSekil({ kind: "ball", surf: "cimen" }),
         text: T(
           "Bir oyun parkında K, L ve M topları yere dik olarak çarpıyor. Topların kütleleri, yere çarpma süratleri ve yerden geri sekme süratleri tablodaki gibidir (sekme sürati 0 olan top yere yapışıyor). Yerin toplara uyguladığı itmelerin büyüklükleri I<sub>K</sub>, I<sub>L</sub> ve I<sub>M</sub> arasındaki ilişki nedir? (Çarpışma süresince ağırlığın etkisi ihmal ediliyor.)",
           "In a playground, balls K, L and M hit the ground vertically. Their masses, impact speeds and rebound speeds are given in the table (a ball with rebound speed 0 sticks to the ground). How are the magnitudes I<sub>K</sub>, I<sub>L</sub> and I<sub>M</sub> of the impulses the ground exerts on the balls related? (The effect of weight during the collision is neglected.)",

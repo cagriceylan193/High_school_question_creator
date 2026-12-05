@@ -84,6 +84,26 @@
 
   // ---------- 2) Kareli zeminde delikli levhanın kütle merkezi (şekilli, zor) ----------
   // Kare levha (a×a) – kare delik (b×b): x_KM = (A·x_A − B·x_B) / (A − B).
+  // Delikli levha şekli: o = {fill: levha dolgu sınıfı, deco: steel|glass|card|"", ad: malzeme adı}
+  const levhaSekil = (o) => (v, f) => {
+    const u = Math.min(30, 180 / v.a), x0 = 40, y0 = 28, n = v.a, L = n * u;
+    const s = f.svg(x0 + L + 70, y0 + L + 36);
+    let deco = "";
+    if (o.deco === "steel") deco = [[6, 6], [L - 6, 6], [6, L - 6], [L - 6, L - 6]].map(([dx, dy]) => f.circle(x0 + dx, y0 + dy, 1.8, "dot")).join("");
+    else if (o.deco === "glass") deco = f.line(x0 + 6, y0 + 22, x0 + 22, y0 + 6, "thin") + f.line(x0 + 6, y0 + 32, x0 + 32, y0 + 6, "thin");
+    else if (o.deco === "card") deco = f.rect(x0 + 3, y0 + 3, L - 6, L - 6, "ghost");
+    s.add(
+      f.rect(x0, y0, L, L, o.fill),
+      f.rect(x0 + v.hx * u, y0 + (n - v.hy - v.b) * u, v.b * u, v.b * u, "obj"),
+      Array.from({ length: n - 1 }, (_, i) => f.line(x0 + (i + 1) * u, y0, x0 + (i + 1) * u, y0 + L, "thin") + f.line(x0, y0 + (i + 1) * u, x0 + L, y0 + (i + 1) * u, "thin")).join(""),
+      f.rect(x0 + v.hx * u, y0 + (n - v.hy - v.b) * u, v.b * u, v.b * u, "ghost"), deco,
+      f.line(x0, y0, x0 + L, y0, "ln"), f.line(x0, y0 + L, x0 + L, y0 + L, "ln"),
+      f.line(x0, y0, x0, y0 + L, "ln"), f.line(x0 + L, y0, x0 + L, y0 + L, "ln"),
+      f.dot(x0, y0 + L, 3), f.text(x0 - 8, y0 + L + 10, "O", { a: "end" }),
+      f.dimH(x0 + L - u, x0 + L, y0 + L + 14, f.$("c") + " cm", true),
+      o.ad ? f.text(x0, 10, f.t(o.ad), { cls: "mut", a: "start" }) : "");
+    return s;
+  };
   add({
     id: "fiz12-tork-delikli-levha-kutle-merkezi", level: 3,
     vars: {
@@ -108,26 +128,31 @@
       "A square piece is cut out of a uniform square plate of constant thickness, as shown. Each square of the grid has a side of {c} cm. How far, in cm, is the centre of mass of the remaining plate from the left edge of the plate (the vertical edge through point O)?",
       "Aus einer homogenen, gleich dicken quadratischen Platte wird wie abgebildet ein quadratisches Stück herausgeschnitten. Jedes Kästchen hat die Seitenlänge {c} cm. Wie weit in cm ist der Schwerpunkt der Restplatte vom linken Rand der Platte (der senkrechten Kante durch O) entfernt?",
     ),
-    figure: (v, f) => {
-      const u = Math.min(30, 180 / v.a), x0 = 40, y0 = 20, n = v.a;
-      const s = f.svg(x0 + n * u + 70, y0 + n * u + 36);
-      s.add(
-        f.rect(x0, y0, n * u, n * u, "liq"),
-        f.rect(x0 + v.hx * u, y0 + (n - v.hy - v.b) * u, v.b * u, v.b * u, "obj"),
-        // kareler sayılabilsin diye ızgara çizgileri levhanın ve deliğin üstünde
-        Array.from({ length: n - 1 }, (_, i) => f.line(x0 + (i + 1) * u, y0, x0 + (i + 1) * u, y0 + n * u, "thin") + f.line(x0, y0 + (i + 1) * u, x0 + n * u, y0 + (i + 1) * u, "thin")).join(""),
-        f.rect(x0 + v.hx * u, y0 + (n - v.hy - v.b) * u, v.b * u, v.b * u, "ghost"),
-        f.line(x0, y0, x0 + n * u, y0, "ln"), f.line(x0, y0 + n * u, x0 + n * u, y0 + n * u, "ln"),
-        f.line(x0, y0, x0, y0 + n * u, "ln"), f.line(x0 + n * u, y0, x0 + n * u, y0 + n * u, "ln"),
-        f.dot(x0, y0 + n * u, 3), f.text(x0 - 8, y0 + n * u + 10, "O", { a: "end" }),
-        f.dimH(x0 + n * u - u, x0 + n * u, y0 + n * u + 14, f.$("c") + " cm", true),
-      );
-      return s;
-    },
+    figure: levhaSekil({ fill: "liq", deco: "", ad: null }),
     // Kurgular: aynı model (türdeş levhada delik açılınca kütle merkezi; şekil ortak); farklı malzeme/ortam.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const u = Math.min(30, 180 / v.a), x0 = 40, y0 = 20, n = v.a;
+        const s = f.svg(x0 + n * u + 70, y0 + n * u + 36);
+        s.add(
+          f.rect(x0, y0, n * u, n * u, "liq"),
+          f.rect(x0 + v.hx * u, y0 + (n - v.hy - v.b) * u, v.b * u, v.b * u, "obj"),
+          // kareler sayılabilsin diye ızgara çizgileri levhanın ve deliğin üstünde
+          Array.from({ length: n - 1 }, (_, i) => f.line(x0 + (i + 1) * u, y0, x0 + (i + 1) * u, y0 + n * u, "thin") + f.line(x0, y0 + (i + 1) * u, x0 + n * u, y0 + (i + 1) * u, "thin")).join(""),
+          f.rect(x0 + v.hx * u, y0 + (n - v.hy - v.b) * u, v.b * u, v.b * u, "ghost"),
+          f.line(x0, y0, x0 + n * u, y0, "ln"), f.line(x0, y0 + n * u, x0 + n * u, y0 + n * u, "ln"),
+          f.line(x0, y0, x0, y0 + n * u, "ln"), f.line(x0 + n * u, y0, x0 + n * u, y0 + n * u, "ln"),
+          f.dot(x0, y0 + n * u, 3), f.text(x0 - 8, y0 + n * u + 10, "O", { a: "end" }),
+          f.dimH(x0 + n * u - u, x0 + n * u, y0 + n * u + 14, f.$("c") + " cm", true),
+        );
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: kare levha (ana şablon)
       { // 2: metal levha
+        figure: levhaSekil({ fill: "liq", deco: "steel", ad: { tr: "çelik levha", en: "steel plate", de: "Stahlplatte" } }),
         text: T(
           "Türdeş ve eşit kalınlıktaki kare biçimli bir çelik levhadan şekildeki gibi kare biçimli bir parça kesilip çıkarılıyor. Kareli zemindeki her karenin kenarı {c} cm'dir. Kalan levhanın kütle merkezinin, levhanın sol kenarına (O noktasından geçen düşey kenar) uzaklığı kaç cm'dir?",
           "A square piece is cut out of a uniform steel plate of equal thickness as shown. Each square of the grid has a side of {c} cm. How far is the centre of mass of the remaining plate from the left edge of the plate (the vertical edge through point O), in cm?",
@@ -135,6 +160,7 @@
         ),
       },
       { // 3: kontrplak
+        figure: levhaSekil({ fill: "liq2", deco: "", ad: { tr: "kontrplak levha", en: "plywood sheet", de: "Sperrholzplatte" } }),
         text: T(
           "Bir marangoz, türdeş ve eşit kalınlıktaki kare biçimli bir kontrplak levhadan şekildeki gibi kare biçimli bir parça kesip çıkarıyor. Kareli zemindeki her karenin kenarı {c} cm'dir. Kalan levhanın kütle merkezinin, levhanın sol kenarına (O noktasından geçen düşey kenar) uzaklığı kaç cm'dir?",
           "A carpenter cuts a square piece out of a uniform square plywood sheet of equal thickness as shown. Each square of the grid has a side of {c} cm. How far is the centre of mass of the remaining sheet from the left edge of the sheet (the vertical edge through point O), in cm?",
@@ -142,6 +168,7 @@
         ),
       },
       { // 4: karton
+        figure: levhaSekil({ fill: "liq2", deco: "card", ad: { tr: "mukavva", en: "cardboard", de: "Pappe" } }),
         text: T(
           "Bir öğrenci, türdeş ve eşit kalınlıktaki kare biçimli bir mukavvadan şekildeki gibi kare biçimli bir parça kesip çıkarıyor. Kareli zemindeki her karenin kenarı {c} cm'dir. Kalan mukavvanın kütle merkezinin, mukavvanın sol kenarına (O noktasından geçen düşey kenar) uzaklığı kaç cm'dir?",
           "A student cuts a square piece out of a uniform square cardboard sheet of equal thickness as shown. Each square of the grid has a side of {c} cm. How far is the centre of mass of the remaining cardboard from its left edge (the vertical edge through point O), in cm?",
@@ -149,6 +176,7 @@
         ),
       },
       { // 5: cam/fayans
+        figure: levhaSekil({ fill: "liq", deco: "glass", ad: { tr: "cam levha", en: "glass pane", de: "Glasscheibe" } }),
         text: T(
           "Türdeş ve eşit kalınlıktaki kare biçimli bir cam levhadan, havalandırma için şekildeki gibi kare biçimli bir parça kesilip çıkarılıyor. Kareli zemindeki her karenin kenarı {c} cm'dir. Kalan levhanın kütle merkezinin, levhanın sol kenarına (O noktasından geçen düşey kenar) uzaklığı kaç cm'dir?",
           "A square piece is cut out of a uniform square glass pane of equal thickness for ventilation, as shown. Each square of the grid has a side of {c} cm. How far is the centre of mass of the remaining pane from the left edge of the pane (the vertical edge through point O), in cm?",

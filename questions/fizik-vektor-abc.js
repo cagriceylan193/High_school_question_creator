@@ -280,6 +280,10 @@
       "An einem windstillen Tag fallen Regentropfen mit konstant {vy} m/s relativ zum Boden senkrecht nach unten. Auf einer geraden, ebenen Straße bewegt sich ein {if:w == 1|Fußgänger|{if:w == 2|Läufer|Radfahrer}} mit konstant {vx} m/s nach {if:yon == 0|Osten|Westen} und hält den Schirm so, dass der Stock parallel zu der Richtung ist, aus der die Tropfen relativ zu ihm kommen.",
     ),
     // Kurgular: düşey yağmur + yatay hareket eden gözlemci (bağıl hız); şemsiye, tramvay camındaki izler, araç üstündeki yağmur ölçer tüpü, yürüyen yoldaki yolcu, sürat teknesine düşen dolu.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["t3", "t2", "1 - t1"]],
+    },
     scenarios: [
       {}, // 1: yaya / koşucu / bisikletli ve şemsiye (ana şablon)
       { // 2: tramvayın yan camındaki damla izleri

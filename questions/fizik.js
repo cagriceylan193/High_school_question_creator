@@ -179,6 +179,11 @@ QB.add({
     de: "Ein Auto fährt zuerst {x1} km in {t1} h und danach {x2} km in {t2} h. Wie groß ist seine Durchschnittsgeschwindigkeit für die ganze Fahrt in km/h?",
   },
   // Kurgular: ortalama sürat = toplam yol / toplam süre; mola, gidiş-dönüş, tablo ve grafik.
+  // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+  v1: {
+    where: "(x1 + x2) % (t1 + t2) == 0",
+    decimals: undefined,
+  },
   scenarios: [
     {}, // 1: iki bölümlü araç yolculuğu (ana şablon)
     { // 2: bisiklet turu, arada mola
@@ -327,6 +332,13 @@ QB.add({
     de: "Ein Auto fährt aus dem Stand los und beschleunigt gleichmäßig mit {a} m/s². Wie groß ist seine Geschwindigkeit nach {t} Sekunden?",
   },
   // Kurgular: düzgün değişen hızda v = v0 ± a·t; bilinmeyen, yön ve veri biçimi değişir.
+  // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+  v1: {
+    vars: {
+      a: { min: 1, max: 5 },
+      t: { min: 2, max: 10 },
+    },
+  },
   scenarios: [
     {}, // 1: durgun hâlden hızlanan araç (ana şablon)
     { // 2: uçak pistte, kalkış süratine ulaşma süresi
@@ -458,6 +470,14 @@ QB.add({
     de: "Ein Körper startet aus der Ruhe und bewegt sich {t} Sekunden lang mit der konstanten Beschleunigung {a} m/s². Welche Strecke legt er in Metern zurück?",
   },
   // Kurgular: düzgün hızlanan/yavaşlayan harekette yol; bilinmeyen ve gösterim değişir.
+  // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+  v1: {
+    vars: {
+      a: { values: [2, 4, 6, 8] },
+      t: { min: 2, max: 8 },
+    },
+    distractors: ["a * t^2", "a * t", "a * t / 2", "a * t^2 / 4"],
+  },
   scenarios: [
     {}, // 1: durgun hâlden hızlanan cisim (ana şablon)
     { // 2: kayakçı, ölçülen yol ve süreden ivme

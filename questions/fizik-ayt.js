@@ -444,6 +444,10 @@
       "An object is thrown horizontally at {v0} m/s from a height of {h} m. How far from the point directly below the launch point does it land, in metres? (Air resistance negligible, g = 10 m/s²)",
       "Ein Körper wird aus {h} m Höhe mit {v0} m/s waagerecht geworfen. Wie weit vom Fußpunkt unter der Abwurfstelle landet er, in Metern? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
     // Kurgular: yatay atış; bilinen ve istenen büyüklükler (menzil, ilk hız, düşey sapma, çarpma hızı, 45° koşulu) ve bağlam değişir.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      distractors: ["v0 * h / 10", "2 * v0 * t", "h", "v0 * t / 2"],
+    },
     scenarios: [
       {}, // 1: yüksekten yatay atılan cisim, menzil (ana şablon)
       { // 2: kıyı kayalığından denize taş; menzilden ilk hız
@@ -542,6 +546,10 @@
       "A ball is thrown vertically upwards from the ground at {v0} m/s. After how many seconds does it land again? (Air resistance negligible, g = 10 m/s²)",
       "Ein Ball wird vom Boden mit {v0} m/s senkrecht nach oben geworfen. Nach wie vielen Sekunden landet er wieder? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
     // Kurgular: düşey yukarı atış; uçuş süresi, en büyük yükseklik, balkondan atış, belli andaki hız ve gereken ilk hız.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      decimals: undefined,
+    },
     scenarios: [
       {}, // 1: yerden atılan top, yere dönüş süresi (ana şablon)
       { // 2: süs havuzundaki fıskiye; suyun çıkabildiği yükseklik

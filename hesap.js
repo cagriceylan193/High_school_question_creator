@@ -252,8 +252,10 @@
 
   // Kayıttan soruları yeniden üret (aynı tohum → aynı sayılar)
   // (aynı kalıp birden çok kez geçiyorsa sonraki geçişler buildExam'deki gibi farklı sayılarla)
+  // Tohumdaki "V2:" öneki içerik sürümüdür; öneksiz (eski) kayıt v1 sorularıyla açılır.
   function rebuild(att) {
-    return QB.rebuildExam(att.ids, att.seed, (id) => QB.templates.find((x) => x.id === id))
+    const s = QB.untagSeed(att.seed);
+    return QB.rebuildExam(att.ids, s.seed, (id) => QB.templates.find((x) => x.id === id), s.ver)
       .map((inst) => (inst.missing ? { tpl: inst.tpl, error: t("accRemoved") } : inst));
   }
 
@@ -302,7 +304,7 @@
 
       const pdfBtn = el("button", { type: "button" }, t("pdfDownload"));
       QBPDF.bindButton(pdfBtn, () => ({
-        sheets: [{ student: att.student, code: att.code, date: att.at, items: rebuild(att), responses: att.resp, checked: true }],
+        sheets: [{ student: att.student, code: QB.codeLabel(att.code, QB.untagSeed(att.seed).ver), date: att.at, items: rebuild(att), responses: att.resp, checked: true }],
         includeKey: false,
         filename: `${QBPDF.slug(att.student)}_${QBPDF.slug(att.code)}_${String(att.at).slice(0, 10)}.pdf`,
       }), $("pdfStatus"));
@@ -313,7 +315,7 @@
         el("div", { class: "hist-main" },
           el("div", { class: "hist-info" },
             el("span", { class: "hist-date" }, UI.formatDate(att.at, true)),
-            el("span", { class: "hist-code" }, att.code),
+            el("span", { class: "hist-code" }, QB.codeLabel(att.code, QB.untagSeed(att.seed).ver)),
             el("span", { class: "muted small" }, topics + levels),
             pointsLine,
             att.pending ? el("span", { class: "pending small" }, t("pendingTag")) : null),

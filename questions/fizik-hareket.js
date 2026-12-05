@@ -71,6 +71,11 @@
       return s;
     },
     // Kurgular: sabit hız = yer değiştirme / süre; gösterim (grafik, tablo, cetvel, sayı doğrusu) ve yön değişir.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      where: "v * t >= x0",
+      decimals: undefined,
+    },
     scenarios: [
       {}, // 1: aracın konum–zaman grafiği (ana şablon)
       { // 2: inen asansör, yükseklik–zaman grafiği
@@ -234,6 +239,11 @@
       return s;
     },
     // Kurgular: hız–zaman grafiğinin altındaki alan = yer değiştirme; bağlam, gösterim ve istenen parça değişir.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      where: ["v1 > v0", "x == round(x)"],
+      distractors: ["v1 * t3", "v1 * d2", "(v0 + v1) * t3 / 2", "v1 * t3 / 2"],
+    },
     scenarios: [
       {}, // 1: aracın hız–zaman grafiği (ana şablon)
       { // 2: asansör, zeminden üst kata (durgundan durgun)
@@ -414,6 +424,20 @@
       }));
       return s;
     },    // Kurgular: net yer değiştirme / toplam süre; geri dönülen bir bölüm hep var.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      vars: {
+        v1: { values: [10, 20, 30] },
+        v2: { values: [10, 20] },
+        t1: { values: [2, 4, 6] },
+        dt: { values: [2, 4] },
+        t2: "t1 + dt",
+        disp: "v1 * t1 - v2 * dt",
+      },
+      where: ["disp > 0", "disp % t2 == 0"],
+      distractors: ["(v1 * t1 + v2 * dt) / t2", "(v1 - v2) / 2", "(v1 + v2) / 2", "disp / t1"],
+      decimals: undefined,
+    },
     scenarios: [
       {}, // 1: araç, hız–zaman grafiği (ana şablon)
       { // 2: asansör, arada bekleme; düşey grafik + bina kesiti
@@ -578,6 +602,12 @@
     },
     figure: (v, f) => twoCars(v, f, false),
     // Kurgular: zıt yönde birbirine yaklaşma (yaklaşma hızı = hızların toplamı); bağlam, istenen ve şekil değişir.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      distractors: ["d / vK", "d / vL", "2 * t", "d / (vK + vL) / 2"],
+      where: undefined,
+      decimals: undefined,
+    },
     scenarios: [
       {}, // 1: yolda iki araç, karşılaşma süresi (ana şablon)
       { // 2: tünelin iki ucundan giren trenler, karşılaşma noktası
@@ -724,6 +754,11 @@
     },
     figure: (v, f) => twoCars(v, f, true),
     // Kurgular: aynı model (sabit hızla arkadan yetişme), farklı bağlam, bilinmeyen ve şekil.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      where: "vK > vL",
+      distractors: ["d", "vL * t", "(vK + vL) * t", "d + vL * t * 2"],
+    },
     scenarios: [
       {}, // 1: karayolunda iki araç (ana şablon)
       { // 2: koşucular, farklı kalkış anı
@@ -1358,6 +1393,20 @@
     ],
   });
 
+  // Ray şekli: K'dan bırakılan nesne; o = {kind (K'daki nesne), cls (ray çizgisi), groove, ice, ad}
+  const raySekil = (o) => (v, f) => {
+    const s = f.svg(360, 232), base = 197, u = 22;
+    const P = [["K", 30, v.hK], ["L", 115, v.hL], ["M", 200, v.hM], ["N", 285, v.hN]].map(([n, x, h]) => [n, x, base - h * u]);
+    const pts = [[10, base - v.hK * u - 6], ...P.map(([, x, y]) => [x, y]), [345, base - 2 * u]];
+    s.add(f.grid(20, base - 6 * u, 15, 6, u));
+    s.add(o.ice ? f.curve(pts.map(([a, b]) => [a, b + 4]), "liq-edge") : "", o.groove ? f.curve(pts.map(([a, b]) => [a, b - 4]), "track") : "", f.curve(pts, o.cls || "track"));
+    for (const [n, x, y] of P) {
+      if (n === "K" && o.kind) s.add(f.nesne(o.kind, x - 12, y - 19, 24, 16, ""), f.text(x, y - 30, n, { halo: true }));
+      else s.add(f.dot(x, y, 4), f.text(x, y - 14, n, { halo: true }));
+    }
+    s.add(f.line(10, base, 350, base), f.text(350, base + 14, "1 m", { cls: "mut", a: "end" }), o.ad ? f.text(10, 12, f.t(o.ad), { cls: "mut", a: "start" }) : "");
+    return s;
+  };
   QB.add({
     id: "fiz-enerji-ray-siralama",
     subject: "fizik",
@@ -1378,29 +1427,37 @@
       en: "An object is released from rest at point K of a frictionless track and passes points L, M and N. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m. How do its kinetic energies at L, M and N, E<sub>L</sub>, E<sub>M</sub>, E<sub>N</sub>, compare?",
       de: "Ein Körper wird im Punkt K einer reibungsfreien Bahn aus der Ruhe losgelassen und durchläuft die Punkte L, M und N. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m und {hN} m. Wie verhalten sich seine kinetischen Energien E<sub>L</sub>, E<sub>M</sub>, E<sub>N</sub> in L, M und N zueinander?",
     },
-    figure: (v, f) => {
-      const s = f.svg(360, 200);
-      const base = 165, u = 22;
-      const P = [["K", 30, v.hK], ["L", 115, v.hL], ["M", 200, v.hM], ["N", 285, v.hN]].map(([n, x, h]) => [n, x, base - h * u]);
-      s.add(f.grid(20, base - 6 * u, 15, 6, u));
-      s.add(f.curve([[10, base - v.hK * u - 6], ...P.map(([, x, y]) => [x, y]), [345, base - 2 * u]], "track"));
-      for (const [n, x, y] of P) s.add(f.dot(x, y, 4), f.text(x, y - 14, n));
-      s.add(f.line(10, base, 350, base), f.text(350, base + 14, "1 m", { cls: "mut", a: "end" }));
-      return s;
-    },
+    figure: raySekil({ kind: "", ad: null }),
     // Kurgular: aynı model (sürtünmesiz ray: E_k = m·g·Δh); farklı yapı. Şekil ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(360, 200);
+        const base = 165, u = 22;
+        const P = [["K", 30, v.hK], ["L", 115, v.hL], ["M", 200, v.hM], ["N", 285, v.hN]].map(([n, x, h]) => [n, x, base - h * u]);
+        s.add(f.grid(20, base - 6 * u, 15, 6, u));
+        s.add(f.curve([[10, base - v.hK * u - 6], ...P.map(([, x, y]) => [x, y]), [345, base - 2 * u]], "track"));
+        for (const [n, x, y] of P) s.add(f.dot(x, y, 4), f.text(x, y - 14, n));
+        s.add(f.line(10, base, 350, base), f.text(350, base + 14, "1 m", { cls: "mut", a: "end" }));
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: ana şablon
       { // 2: lunapark treni
+        figure: raySekil({ kind: "wagon", cls: "ln thick", ad: { tr: "lunapark treni rayı", en: "roller-coaster track", de: "Achterbahnschiene" } }),
         text: { tr: "Sürtünmesi önemsenmeyen bir lunapark treni rayının K noktasından serbest bırakılan vagon, L, M ve N noktalarından geçiyor. K, L, M, N noktalarının yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Vagonun L, M, N noktalarındaki kinetik enerjileri E<sub>L</sub>, E<sub>M</sub>, E<sub>N</sub> arasındaki ilişki nedir?", en: "A car released from point K of a theme-park coaster track, whose friction is negligible, passes points L, M and N. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m respectively. How are the car's kinetic energies E<sub>L</sub>, E<sub>M</sub> and E<sub>N</sub> at points L, M and N related?", de: "Ein Wagen, der am Punkt K einer reibungsfreien Achterbahnstrecke losgelassen wird, passiert die Punkte L, M und N. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m bzw. {hN} m. Wie verhalten sich die kinetischen Energien E<sub>L</sub>, E<sub>M</sub> und E<sub>N</sub> des Wagens an den Punkten L, M und N?" },
       },
       { // 3: bilye oluğu
+        figure: raySekil({ kind: "marble", groove: true, ad: { tr: "bilye oluğu", en: "marble run", de: "Kugelbahn" } }),
         text: { tr: "Sürtünmesi önemsenmeyen bir bilye oluğunun K noktasından serbest bırakılan bilye, L, M ve N noktalarından geçiyor. K, L, M, N noktalarının yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Bilyenin L, M, N noktalarındaki kinetik enerjileri E<sub>L</sub>, E<sub>M</sub>, E<sub>N</sub> arasındaki ilişki nedir?", en: "A marble released from point K of a marble run, whose friction is negligible, passes points L, M and N. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m respectively. How are the marble's kinetic energies E<sub>L</sub>, E<sub>M</sub> and E<sub>N</sub> at points L, M and N related?", de: "Eine Kugel, die am Punkt K einer reibungsfreien Kugelbahn losgelassen wird, passiert die Punkte L, M und N. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m bzw. {hN} m. Wie verhalten sich die kinetischen Energien E<sub>L</sub>, E<sub>M</sub> und E<sub>N</sub> der Kugel an den Punkten L, M und N?" },
       },
       { // 4: kaykay parkı
+        figure: raySekil({ kind: "skate", ad: { tr: "kaykay parkı", en: "skate park", de: "Skatepark" } }),
         text: { tr: "Sürtünmesi önemsenmeyen bir kaykay parkı yolunun K noktasından ilk hızsız harekete başlayan kaykayacı, L, M ve N noktalarından geçiyor. K, L, M, N noktalarının yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Kaykayacının L, M, N noktalarındaki kinetik enerjileri E<sub>L</sub>, E<sub>M</sub>, E<sub>N</sub> arasındaki ilişki nedir?", en: "A skateboarder starting from rest at point K of a skatepark track, whose friction is negligible, passes points L, M and N. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m respectively. How are the skateboarder's kinetic energies E<sub>L</sub>, E<sub>M</sub> and E<sub>N</sub> at points L, M and N related?", de: "Ein Skateboarder, der am Punkt K einer reibungsfreien Skatepark-Bahn aus der Ruhe startet, passiert die Punkte L, M und N. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m bzw. {hN} m. Wie verhalten sich die kinetischen Energien E<sub>L</sub>, E<sub>M</sub> und E<sub>N</sub> des Skateboarders an den Punkten L, M und N?" },
       },
       { // 5: kızak pisti
+        figure: raySekil({ kind: "sled", ice: true, ad: { tr: "bobsley pisti", en: "bobsled run", de: "Bobbahn" } }),
         text: { tr: "Sürtünmesi önemsenmeyen bir bobsley pistinin K noktasından serbest bırakılan kızak, L, M ve N noktalarından geçiyor. K, L, M, N noktalarının yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Kızağın L, M, N noktalarındaki kinetik enerjileri E<sub>L</sub>, E<sub>M</sub>, E<sub>N</sub> arasındaki ilişki nedir?", en: "A bobsleigh released from point K of a frictionless bobsleigh run passes points L, M and N. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m respectively. How are the bobsleigh's kinetic energies E<sub>L</sub>, E<sub>M</sub> and E<sub>N</sub> at points L, M and N related?", de: "Ein Bob, der am Punkt K einer reibungsfreien Bobbahn losgelassen wird, passiert die Punkte L, M und N. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m bzw. {hN} m. Wie verhalten sich die kinetischen Energien E<sub>L</sub>, E<sub>M</sub> und E<sub>N</sub> des Bobs an den Punkten L, M und N?" },
       },
     ],
