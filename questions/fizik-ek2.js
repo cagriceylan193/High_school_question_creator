@@ -2550,36 +2550,66 @@
       "A force of {F} N is applied to a door at a point {d} m from the hinge axis, at an angle of {ang}° to the door surface. What is the magnitude of the torque about the hinge axis in N·m?",
       "Auf eine Tür wirkt im Abstand {d} m von der Scharnierachse eine Kraft von {F} N, die mit der Türfläche den Winkel {ang}° einschließt. Wie groß ist das Drehmoment bezüglich der Scharnierachse in N·m?",
     )),
-    // Kurgular: aynı model (τ = F·d·sinθ, kuvvetin yüzeye dik bileşeni); farklı kapı/kanat türü.
+    // Kurgular: aynı ilke (τ = F·d·sin θ); farklı bilinen/istenen ve düzenek.
     scenarios: [
-      {}, // 1: kapı (ana şablon)
-      { // 2: bahçe kapısı
-        text: T(
-          "Bir bahçe kapısına, menteşe ekseninden {d} m uzaklıktaki bir noktadan, kapı yüzeyiyle {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin menteşe eksenine göre torkunun büyüklüğü kaç N·m olur? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
-          "A force of {F} N making an angle of {ang}° with the surface of a garden gate is applied at a point {d} m from the hinge axis. What is the magnitude of the torque of the force about the hinge axis, in N·m? (sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)",
-          "Auf ein Gartentor wirkt in einem Punkt, der {d} m von der Scharnierachse entfernt ist, eine Kraft von {F} N, die mit der Torfläche einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich der Scharnierachse in N·m? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
-        ),
+      {}, // 1: kapı, tork büyüklüğü (ana şablon)
+      { // 2: bahçe kapısı — torktan kuvveti bulma
+        answer: "F", unit: "N", decimals: 0,
+        distractors: ["tau / d", "tau * d", "tau / (d * if(ang == 90, 0.5, if(ang == 37, 0.8, 0.6)))", "tau"],
+        text: withTrig(T(
+          "Bir bahçe kapısını menteşe ekseninden {d} m uzaklıktaki bir noktadan iten kişi, kuvvetin doğrultusunu kapı yüzeyiyle {ang}° açı yapacak biçimde tutuyor. Kapıya menteşe eksenine göre {tau:2} N·m'lik tork uygulanması için kuvvetin büyüklüğü kaç N olmalıdır?",
+          "Someone pushes a garden gate at a point {d} m from the hinge axis, holding the force at {ang}° to the gate surface. What must the magnitude of the force be, in N, to give a torque of {tau:2} N·m about the hinge axis?",
+          "Eine Person drückt ein Gartentor in {d} m Abstand von der Scharnierachse, wobei die Kraft mit der Torfläche {ang}° einschließt. Wie groß muss die Kraft in N sein, damit bezüglich der Scharnierachse ein Drehmoment von {tau:2} N·m entsteht?",
+        )),
+        steps: {
+          tr: ["τ = F·d·sin θ eşitliğinde F çözülür: F = τ / (d·sin θ).", "sin {ang}° = {=if(ang==90,1,if(ang==37,0.6,0.8))} olduğundan F = {tau:2} / ({d} · {=if(ang==90,1,if(ang==37,0.6,0.8))}) = {F} N."],
+          en: ["Solve τ = F·d·sin θ for F: F = τ / (d·sin θ).", "With sin {ang}° = {=if(ang==90,1,if(ang==37,0.6,0.8))}: F = {tau:2} / ({d} · {=if(ang==90,1,if(ang==37,0.6,0.8))}) = {F} N."],
+          de: ["M = F·d·sin θ nach F umgestellt: F = M / (d·sin θ).", "Mit sin {ang}° = {=if(ang==90,1,if(ang==37,0.6,0.8))}: F = {tau:2} / ({d} · {=if(ang==90,1,if(ang==37,0.6,0.8))}) = {F} N."],
+        },
       },
-      { // 3: garaj kapağı
-        text: T(
-          "Bir garaj kapısına, menteşe ekseninden {d} m uzaklıktaki bir noktadan, kapı yüzeyiyle {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin menteşe eksenine göre torkunun büyüklüğü kaç N·m olur? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
-          "A force of {F} N making an angle of {ang}° with the surface of a garage door is applied at a point {d} m from the hinge axis. What is the magnitude of the torque of the force about the hinge axis, in N·m? (sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)",
-          "Auf ein Garagentor wirkt in einem Punkt, der {d} m von der Scharnierachse entfernt ist, eine Kraft von {F} N, die mit der Torfläche einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich der Scharnierachse in N·m? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
-        ),
+      { // 3: garaj kapısı — torktan kuvvet uygulama noktasının uzaklığı
+        answer: "d", unit: "m", decimals: 1,
+        distractors: ["tau / F", "tau * F", "tau / (F * if(ang == 90, 0.5, if(ang == 37, 0.8, 0.6)))", "F / tau"],
+        text: withTrig(T(
+          "Bir garaj kapısının kolu, kuvvetin kapı yüzeyiyle {ang}° açı yapacağı biçimde {F} N'luk kuvvetle çekiliyor ve kapıya menteşe eksenine göre {tau:2} N·m'lik tork uygulanıyor. Kuvvetin uygulandığı nokta menteşe ekseninden kaç m uzaktadır?",
+          "The handle of a garage door is pulled with a {F} N force that makes {ang}° with the door surface, giving a torque of {tau:2} N·m about the hinge axis. How far from the hinge axis is the point of application, in m?",
+          "Der Griff eines Garagentors wird mit einer Kraft von {F} N gezogen, die mit der Torfläche {ang}° einschließt; bezüglich der Scharnierachse entsteht ein Drehmoment von {tau:2} N·m. Wie weit ist der Angriffspunkt von der Scharnierachse entfernt, in m?",
+        )),
+        steps: {
+          tr: ["τ = F·d·sin θ eşitliğinden d = τ / (F·sin θ).", "sin {ang}° = {=if(ang==90,1,if(ang==37,0.6,0.8))} olduğundan d = {tau:2} / ({F} · {=if(ang==90,1,if(ang==37,0.6,0.8))}) = {d} m."],
+          en: ["From τ = F·d·sin θ we get d = τ / (F·sin θ).", "With sin {ang}° = {=if(ang==90,1,if(ang==37,0.6,0.8))}: d = {tau:2} / ({F} · {=if(ang==90,1,if(ang==37,0.6,0.8))}) = {d} m."],
+          de: ["Aus M = F·d·sin θ folgt d = M / (F·sin θ).", "Mit sin {ang}° = {=if(ang==90,1,if(ang==37,0.6,0.8))}: d = {tau:2} / ({F} · {=if(ang==90,1,if(ang==37,0.6,0.8))}) = {d} m."],
+        },
       },
-      { // 4: dolap kapağı
-        text: T(
-          "Bir mutfak dolabının kapağına, menteşe ekseninden {d} m uzaklıktaki bir noktadan, kapak yüzeyiyle {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uygulanıyor. Kuvvetin menteşe eksenine göre torkunun büyüklüğü kaç N·m olur? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
-          "A force of {F} N making an angle of {ang}° with the surface of a kitchen cupboard door is applied at a point {d} m from the hinge axis. What is the magnitude of the torque of the force about the hinge axis, in N·m? (sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)",
-          "Auf eine Küchenschranktür wirkt in einem Punkt, der {d} m von der Scharnierachse entfernt ist, eine Kraft von {F} N, die mit der Türfläche einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich der Scharnierachse in N·m? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
-        ),
+      { // 4: mutfak dolabı — iki zıt tork, bileşke tork
+        vars: { F: { values: [10, 20, 30, 40, 50] }, d: { values: [0.5, 0.8, 1, 1.2, 2] }, ang: { values: [37, 53, 90] }, F2: { values: [2, 4, 5, 8] }, d2: { values: [0.2, 0.3, 0.4, 0.5] }, tau: "F * d * if(ang == 90, 1, if(ang == 37, 0.6, 0.8)) - F2 * d2" },
+        where: ["tau > 0.2"],
+        answer: "tau", unit: "N·m", decimals: 2,
+        distractors: ["F * d * if(ang == 90, 1, if(ang == 37, 0.6, 0.8)) + F2 * d2", "F * d - F2 * d2", "F * d * if(ang == 90, 1, if(ang == 37, 0.6, 0.8))", "F2 * d2"],
+        text: withTrig(T(
+          "Bir mutfak dolabının kapağını, menteşe ekseninden {d} m uzaktan kapak yüzeyiyle {ang}° açı yapan {F} N'luk kuvvetle açmaya çalışan kişiye karşı, kapağı kapalı tutan mıknatıs menteşeden {d2} m uzakta kapak yüzeyine dik doğrultuda {F2} N'luk zıt yönlü bir kuvvet uygular. Kapağa menteşe eksenine göre etkiyen bileşke torkun büyüklüğü kaç N·m'dir?",
+          "A person tries to open a kitchen cabinet door with a {F} N force applied {d} m from the hinge axis at {ang}° to the door surface. A magnet holding the door shut exerts an opposing {F2} N force perpendicular to the door surface, {d2} m from the hinge. What is the magnitude of the net torque on the door about the hinge axis, in N·m?",
+          "Eine Person versucht, eine Küchenschranktür mit einer Kraft von {F} N zu öffnen, die {d} m von der Scharnierachse unter {ang}° zur Türfläche angreift. Ein Magnet hält die Tür zu und übt {d2} m vom Scharnier eine entgegengesetzte Kraft von {F2} N senkrecht zur Türfläche aus. Wie groß ist das resultierende Drehmoment auf die Tür bezüglich der Scharnierachse in N·m?",
+        )),
+        steps: {
+          tr: ["Açan kuvvetin torku: τ<sub>1</sub> = {F} · {d} · sin {ang}° = {=F*d*if(ang==90,1,if(ang==37,0.6,0.8)):2} N·m.", "Mıknatısın torku (dik, zıt yönlü): τ<sub>2</sub> = {F2} · {d2} = {=F2*d2:2} N·m.", "Bileşke tork: {=F*d*if(ang==90,1,if(ang==37,0.6,0.8)):2} − {=F2*d2:2} = {tau:2} N·m."],
+          en: ["Torque of the opening force: τ<sub>1</sub> = {F} · {d} · sin {ang}° = {=F*d*if(ang==90,1,if(ang==37,0.6,0.8)):2} N·m.", "Torque of the magnet (perpendicular, opposite sense): τ<sub>2</sub> = {F2} · {d2} = {=F2*d2:2} N·m.", "Net torque: {=F*d*if(ang==90,1,if(ang==37,0.6,0.8)):2} − {=F2*d2:2} = {tau:2} N·m."],
+          de: ["Drehmoment der öffnenden Kraft: M<sub>1</sub> = {F} · {d} · sin {ang}° = {=F*d*if(ang==90,1,if(ang==37,0.6,0.8)):2} N·m.", "Drehmoment des Magneten (senkrecht, entgegengesetzt): M<sub>2</sub> = {F2} · {d2} = {=F2*d2:2} N·m.", "Resultierendes Drehmoment: {=F*d*if(ang==90,1,if(ang==37,0.6,0.8)):2} − {=F2*d2:2} = {tau:2} N·m."],
+        },
       },
-      { // 5: sınıf kapısı, öğrenci
-        text: T(
-          "Okul sınıfının kapısına bir öğrenci, menteşe ekseninden {d} m uzaklıktaki bir noktadan, kapı yüzeyiyle {ang}° açı yapan {F} N büyüklüğünde bir kuvvet uyguluyor. Kuvvetin menteşe eksenine göre torkunun büyüklüğü kaç N·m olur? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
-          "A student applies a force of {F} N, making an angle of {ang}° with the surface of a classroom door, at a point {d} m from the hinge axis. What is the magnitude of the torque of the force about the hinge axis, in N·m? (sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)",
-          "Eine Schülerin übt auf die Klassentür in einem Punkt, der {d} m von der Scharnierachse entfernt ist, eine Kraft von {F} N aus, die mit der Türfläche einen Winkel von {ang}° bildet. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich der Scharnierachse in N·m? (sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
-        ),
+      { // 5: sınıf kapısı — torktan kuvvetin açısını bulma
+        answer: "ang", unit: "°", decimals: 0,
+        distractors: ["90 - ang", "if(ang == 90, 53, 90)", "45", "30"],
+        text: withTrig(T(
+          "Okul sınıfının kapısını bir öğrenci menteşe ekseninden {d} m uzaklıktaki bir noktadan {F} N'luk kuvvetle itiyor ve kapıya menteşe eksenine göre {tau:2} N·m'lik tork uyguluyor. Kuvvet, kapı yüzeyiyle kaç derecelik açı yapmaktadır? (Açı 37°, 53° ya da 90° olarak ölçülmüştür.)",
+          "A student pushes a classroom door with a {F} N force at a point {d} m from the hinge axis and produces a torque of {tau:2} N·m about the hinge axis. What angle, in degrees, does the force make with the door surface? (The angle was measured as 37°, 53° or 90°.)",
+          "Ein Schüler drückt eine Klassenzimmertür mit einer Kraft von {F} N in {d} m Abstand von der Scharnierachse und erzeugt bezüglich der Scharnierachse ein Drehmoment von {tau:2} N·m. Welchen Winkel in Grad schließt die Kraft mit der Türfläche ein? (Gemessen wurde 37°, 53° oder 90°.)",
+        )),
+        steps: {
+          tr: ["Dik bileşenin torku τ = F·d·sin θ olduğundan sin θ = τ / (F·d).", "sin θ = {tau:2} / ({F} · {d}) = {=tau/(F*d):2} → θ = {ang}°."],
+          en: ["Since τ = F·d·sin θ, sin θ = τ / (F·d).", "sin θ = {tau:2} / ({F} · {d}) = {=tau/(F*d):2} → θ = {ang}°."],
+          de: ["Wegen M = F·d·sin θ ist sin θ = M / (F·d).", "sin θ = {tau:2} / ({F} · {d}) = {=tau/(F*d):2} → θ = {ang}°."],
+        },
       },
     ],
   });
@@ -2599,35 +2629,35 @@
       "Bolts are turned with wrenches K, L and M. On K a force of {FK} N acts {dK} cm from the bolt at {if:sK == 1|90|30}° to the wrench; on L {FL} N acts {dL} cm from the bolt at {if:sL == 1|90|30}°; on M {FM} N acts {dM} cm from the bolt at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> related? (sin 30° = 0.5)",
       "Schrauben werden mit den Schlüsseln K, L und M gedreht. Auf K wirkt {dK} cm von der Schraube entfernt eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; auf L {FL} N im Abstand {dL} cm unter {if:sL == 1|90|30}°; auf M {FM} N im Abstand {dM} cm unter {if:sM == 1|90|30}°. Wie verhalten sich die Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
     ),
-    // Kurgular: aynı model (τ = F·d·sinθ ile sıralama); farklı aletler. Sıralama anahtar/cıvata kavramında kalır.
+    // Kurgular: aynı model (τ = F·d·sinθ ile sıralama); farklı düzenek ve anlatım (kapı, pedal, direksiyon, mafsallı çubuk).
     scenarios: [
       {}, // 1: K, L, M anahtarları (ana şablon)
-      { // 2: bisiklet tamiri
+      { // 2: bisiklet pedal kolları
         text: T(
-          "Bir bisiklet atölyesinde K, L ve M anahtarlarıyla somunlar döndürülüyor. K anahtarına somundan {dK} cm uzaklıkta, anahtarla {if:sK == 1|90|30}° açı yapan {FK} N; L anahtarına {dL} cm uzaklıkta, {if:sL == 1|90|30}° açıyla {FL} N; M anahtarına ise {dM} cm uzaklıkta, {if:sM == 1|90|30}° açıyla {FM} N büyüklüğünde kuvvet uygulanıyor. Somunlara uygulanan torklar τ<sub>K</sub>, τ<sub>L</sub> ve τ<sub>M</sub> arasındaki ilişki nedir? (sin 30° = 0,5)",
-          "In a bicycle workshop nuts are turned with wrenches K, L and M. A force of {FK} N is applied to wrench K at {dK} cm from the nut at an angle of {if:sK == 1|90|30}° to the wrench; {FL} N to wrench L at {dL} cm at {if:sL == 1|90|30}°; and {FM} N to wrench M at {dM} cm at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> applied to the nuts related? (sin 30° = 0.5)",
-          "In einer Fahrradwerkstatt werden Muttern mit den Schlüsseln K, L und M gedreht. Am Schlüssel K wirkt im Abstand {dK} cm von der Mutter eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; am Schlüssel L im Abstand {dL} cm eine Kraft von {FL} N unter {if:sL == 1|90|30}°; am Schlüssel M im Abstand {dM} cm eine Kraft von {FM} N unter {if:sM == 1|90|30}°. Wie verhalten sich die auf die Muttern wirkenden Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
+          "Üç bisikletçinin pedal kolları farklıdır. Pedal ekseni ile pedal arası K'de {dK} cm, L'de {dL} cm, M'de {dM} cm'dir. Pedallara ayakla K'de {FK} N, L'de {FL} N, M'de {FM} N'luk kuvvet uygulanıyor; kuvvet, pedal koluyla K'de {if:sK == 1|90|30}°, L'de {if:sL == 1|90|30}°, M'de {if:sM == 1|90|30}° yapıyor. Pedal eksenine göre torklar τ<sub>K</sub>, τ<sub>L</sub> ve τ<sub>M</sub> için doğru sıralama hangisidir? (sin 30° = 0,5)",
+          "Three cyclists have different crank arms: the distance from the pedal axle to the pedal is {dK} cm for K, {dL} cm for L and {dM} cm for M. The foot pushes with {FK} N on K, {FL} N on L and {FM} N on M, the force making {if:sK == 1|90|30}°, {if:sL == 1|90|30}° and {if:sM == 1|90|30}° with the crank arm respectively. Which ordering of the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> about the axle is correct? (sin 30° = 0.5)",
+          "Drei Radfahrer haben unterschiedliche Kurbelarme: Der Abstand von der Tretlagerachse zum Pedal beträgt bei K {dK} cm, bei L {dL} cm und bei M {dM} cm. Der Fuß drückt bei K mit {FK} N, bei L mit {FL} N und bei M mit {FM} N, wobei die Kraft mit dem Kurbelarm {if:sK == 1|90|30}°, {if:sL == 1|90|30}° bzw. {if:sM == 1|90|30}° einschließt. Welche Reihenfolge der Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub> bezüglich der Achse stimmt? (sin 30° = 0,5)",
         ),
       },
-      { // 3: oto servis
+      { // 3: kapılar, menteşeye göre
         text: T(
-          "Bir oto serviste K, L ve M anahtarlarıyla bijonlar sıkılıyor. K anahtarına bijondan {dK} cm uzaklıkta, anahtarla {if:sK == 1|90|30}° açı yapan {FK} N; L anahtarına {dL} cm uzaklıkta, {if:sL == 1|90|30}° açıyla {FL} N; M anahtarına ise {dM} cm uzaklıkta, {if:sM == 1|90|30}° açıyla {FM} N büyüklüğünde kuvvet uygulanıyor. Bijonlara uygulanan torklar τ<sub>K</sub>, τ<sub>L</sub> ve τ<sub>M</sub> arasındaki ilişki nedir? (sin 30° = 0,5)",
-          "In a car workshop wheel nuts are tightened with wrenches K, L and M. A force of {FK} N is applied to wrench K at {dK} cm from the nut at an angle of {if:sK == 1|90|30}° to the wrench; {FL} N to wrench L at {dL} cm at {if:sL == 1|90|30}°; and {FM} N to wrench M at {dM} cm at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> applied to the nuts related? (sin 30° = 0.5)",
-          "In einer Autowerkstatt werden Radmuttern mit den Schlüsseln K, L und M angezogen. Am Schlüssel K wirkt im Abstand {dK} cm von der Mutter eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; am Schlüssel L im Abstand {dL} cm eine Kraft von {FL} N unter {if:sL == 1|90|30}°; am Schlüssel M im Abstand {dM} cm eine Kraft von {FM} N unter {if:sM == 1|90|30}°. Wie verhalten sich die auf die Muttern wirkenden Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
+          "K, L ve M kapıları menteşelerinden itiliyor: K kapısında menteşeden {dK} cm ötede kapı yüzeyi ile {if:sK == 1|90|30}° açıyla {FK} N, L kapısında {dL} cm ötede {if:sL == 1|90|30}° açıyla {FL} N, M kapısında {dM} cm ötede {if:sM == 1|90|30}° açıyla {FM} N'luk itme var. Menteşe eksenlerine göre torkları büyükten küçüğe nasıl sıralanır? (sin 30° = 0,5)",
+          "Doors K, L and M are pushed away from their hinges: on door K, {FK} N at {dK} cm from the hinge and {if:sK == 1|90|30}° to the door surface; on door L, {FL} N at {dL} cm and {if:sL == 1|90|30}°; on door M, {FM} N at {dM} cm and {if:sM == 1|90|30}°. How do the torques about the hinge axes compare? (sin 30° = 0.5)",
+          "Die Türen K, L und M werden abseits der Scharniere gedrückt: bei Tür K mit {FK} N im Abstand {dK} cm vom Scharnier und {if:sK == 1|90|30}° zur Türfläche, bei Tür L mit {FL} N im Abstand {dL} cm und {if:sL == 1|90|30}°, bei Tür M mit {FM} N im Abstand {dM} cm und {if:sM == 1|90|30}°. Wie verhalten sich die Drehmomente bezüglich der Scharnierachsen? (sin 30° = 0,5)",
         ),
       },
-      { // 4: fen lisesi atölyesi, cıvata
+      { // 4: direksiyonlar
         text: T(
-          "Bir lise atölyesinde öğrenciler K, L ve M anahtarlarıyla cıvataları sıkıyor. K anahtarına cıvatadan {dK} cm uzaklıkta, anahtarla {if:sK == 1|90|30}° açı yapan {FK} N; L anahtarına {dL} cm uzaklıkta, {if:sL == 1|90|30}° açıyla {FL} N; M anahtarına ise {dM} cm uzaklıkta, {if:sM == 1|90|30}° açıyla {FM} N büyüklüğünde kuvvet uygulanıyor. Cıvatalara uygulanan torklar τ<sub>K</sub>, τ<sub>L</sub> ve τ<sub>M</sub> arasındaki ilişki nedir? (sin 30° = 0,5)",
-          "In a school workshop students tighten bolts with wrenches K, L and M. A force of {FK} N is applied to wrench K at {dK} cm from the bolt at an angle of {if:sK == 1|90|30}° to the wrench; {FL} N to wrench L at {dL} cm at {if:sL == 1|90|30}°; and {FM} N to wrench M at {dM} cm at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> applied to the bolts related? (sin 30° = 0.5)",
-          "In einer Schulwerkstatt ziehen Schüler Schrauben mit den Schlüsseln K, L und M an. Am Schlüssel K wirkt im Abstand {dK} cm von der Schraube eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; am Schlüssel L im Abstand {dL} cm eine Kraft von {FL} N unter {if:sL == 1|90|30}°; am Schlüssel M im Abstand {dM} cm eine Kraft von {FM} N unter {if:sM == 1|90|30}°. Wie verhalten sich die auf die Schrauben wirkenden Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
+          "Farklı çaplarda üç direksiyon simidi var. Dönme ekseninden elin tuttuğu noktaya uzaklık simit K'de {dK} cm, simit L'de {dL} cm, simit M'de {dM} cm'dir. Eller simidi K'de {FK} N, L'de {FL} N, M'de {FM} N ile çeviriyor; kuvvet, yarıçap doğrultusuyla K'de {if:sK == 1|90|30}°, L'de {if:sL == 1|90|30}°, M'de {if:sM == 1|90|30}° yapıyor (90° ise kuvvet simidin teğetidir). Direksiyon milinde oluşan τ<sub>K</sub>, τ<sub>L</sub>, τ<sub>M</sub> torkları arasındaki ilişki nedir? (sin 30° = 0,5)",
+          "Three steering wheels have different sizes. The hand grips the rim at {dK} cm from the column axis on K, {dL} cm on L and {dM} cm on M. The hands turn with {FK} N on K, {FL} N on L and {FM} N on M; the force makes {if:sK == 1|90|30}°, {if:sL == 1|90|30}° and {if:sM == 1|90|30}° with the radius direction (90° means tangential to the rim). How are the torques τ<sub>K</sub>, τ<sub>L</sub>, τ<sub>M</sub> on the steering column related? (sin 30° = 0.5)",
+          "Drei Lenkräder haben unterschiedliche Größen. Die Hand greift am Kranz im Abstand {dK} cm (K), {dL} cm (L) bzw. {dM} cm (M) von der Lenksäulenachse. Die Hände drehen mit {FK} N (K), {FL} N (L) und {FM} N (M); die Kraft schließt mit der Radiusrichtung {if:sK == 1|90|30}°, {if:sL == 1|90|30}° bzw. {if:sM == 1|90|30}° ein (90° heißt tangential zum Kranz). Wie verhalten sich die Drehmomente τ<sub>K</sub>, τ<sub>L</sub>, τ<sub>M</sub> an der Lenksäule? (sin 30° = 0,5)",
         ),
       },
-      { // 5: tesisat
+      { // 5: mafsallı çubuklar
         text: T(
-          "Bir tesisatçı, K, L ve M anahtarlarıyla bağlantı somunlarını döndürüyor. K anahtarına somundan {dK} cm uzaklıkta, anahtarla {if:sK == 1|90|30}° açı yapan {FK} N; L anahtarına {dL} cm uzaklıkta, {if:sL == 1|90|30}° açıyla {FL} N; M anahtarına ise {dM} cm uzaklıkta, {if:sM == 1|90|30}° açıyla {FM} N büyüklüğünde kuvvet uygulanıyor. Somunlara uygulanan torklar τ<sub>K</sub>, τ<sub>L</sub> ve τ<sub>M</sub> arasındaki ilişki nedir? (sin 30° = 0,5)",
-          "A plumber turns connection nuts with wrenches K, L and M. A force of {FK} N is applied to wrench K at {dK} cm from the nut at an angle of {if:sK == 1|90|30}° to the wrench; {FL} N to wrench L at {dL} cm at {if:sL == 1|90|30}°; and {FM} N to wrench M at {dM} cm at {if:sM == 1|90|30}°. How are the torques τ<sub>K</sub>, τ<sub>L</sub> and τ<sub>M</sub> applied to the nuts related? (sin 30° = 0.5)",
-          "Ein Installateur dreht Verbindungsmuttern mit den Schlüsseln K, L und M. Am Schlüssel K wirkt im Abstand {dK} cm von der Mutter eine Kraft von {FK} N unter {if:sK == 1|90|30}° zum Schlüssel; am Schlüssel L im Abstand {dL} cm eine Kraft von {FL} N unter {if:sL == 1|90|30}°; am Schlüssel M im Abstand {dM} cm eine Kraft von {FM} N unter {if:sM == 1|90|30}°. Wie verhalten sich die auf die Muttern wirkenden Drehmomente τ<sub>K</sub>, τ<sub>L</sub> und τ<sub>M</sub>? (sin 30° = 0,5)",
+          "Yatay üç çubuk, birer uçlarından duvardaki mafsala bağlıdır. İpler çubuklara mafsaldan {dK} cm (K), {dL} cm (L) ve {dM} cm (M) uzakta bağlanmıştır. İplerdeki gerilmeler sırasıyla {FK} N, {FL} N ve {FM} N'dur; ipler çubuklarla sırasıyla {if:sK == 1|90|30}°, {if:sL == 1|90|30}° ve {if:sM == 1|90|30}° açı oluşturur. Mafsal noktasına göre ipin çubuklara uyguladığı τ<sub>K</sub>, τ<sub>L</sub>, τ<sub>M</sub> torkları için hangisi doğrudur? (sin 30° = 0,5)",
+          "Three horizontal rods are each hinged to a wall at one end. Strings are tied to the rods {dK} cm (K), {dL} cm (L) and {dM} cm (M) from the hinge. The string tensions are {FK} N, {FL} N and {FM} N, and the strings make {if:sK == 1|90|30}°, {if:sL == 1|90|30}° and {if:sM == 1|90|30}° with the rods. Which statement about the torques τ<sub>K</sub>, τ<sub>L</sub>, τ<sub>M</sub> of the strings about the hinge is correct? (sin 30° = 0.5)",
+          "Drei waagerechte Stäbe sind mit je einem Ende an einer Wand gelenkig befestigt. Seile greifen {dK} cm (K), {dL} cm (L) bzw. {dM} cm (M) vom Gelenk entfernt an. Die Seilkräfte betragen {FK} N, {FL} N und {FM} N; die Seile schließen mit den Stäben {if:sK == 1|90|30}°, {if:sL == 1|90|30}° bzw. {if:sM == 1|90|30}° ein. Welche Aussage über die Drehmomente τ<sub>K</sub>, τ<sub>L</sub>, τ<sub>M</sub> der Seile bezüglich des Gelenks stimmt? (sin 30° = 0,5)",
         ),
       },
     ],

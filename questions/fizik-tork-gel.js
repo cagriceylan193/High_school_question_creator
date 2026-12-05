@@ -150,38 +150,74 @@
       },
     },
     scenarios: [
-      {}, // 1: kare levha (ana şablon)
-      { // 2: metal levha
+      {}, // 1: kare levha, sol kenara uzaklık (ana şablon)
+      { // 2: çelik levha — kütle merkezinin alt kenara uzaklığı (düşey yön)
+        vars: { a: { values: [4, 5, 6, 8] }, b: { values: [1, 2, 2, 3] }, hx: { min: 0, max: "a - b" }, hy: { min: 0, max: "a - b" }, c: { values: [5, 10, 20] }, xh: "hx + b / 2", yh: "hy + b / 2", xc: "c * (a * a * a / 2 - b * b * xh) / (a * a - b * b)", yc: "c * (a * a * a / 2 - b * b * yh) / (a * a - b * b)", e1: "c * (a * a * a / 2 + b * b * yh) / (a * a + b * b)", e2: "c * a / 2", e3: "c * (a * a * a / 2 - b * b * yh) / (a * a)", e4: "c * a - yc", e5: "c * yh" },
+        where: ["b < a", "b <= a - 2", "abs(yh - a / 2) >= 0.5", "abs(10 * yc - floor(10 * yc) - 0.5) > 0.01", ...distinct(["yc", "e1", "e2", "e3", "e4"], 1)],
+        answer: "yc", decimals: 1, unit: "cm",
+        distractors: ["e1", "e2", "e3", "e4", "e5"],
         figure: levhaSekil({ fill: "liq", deco: "steel", ad: { tr: "çelik levha", en: "steel plate", de: "Stahlplatte" } }),
         text: T(
-          "Türdeş ve eşit kalınlıktaki kare biçimli bir çelik levhadan şekildeki gibi kare biçimli bir parça kesilip çıkarılıyor. Kareli zemindeki her karenin kenarı {c} cm'dir. Kalan levhanın kütle merkezinin, levhanın sol kenarına (O noktasından geçen düşey kenar) uzaklığı kaç cm'dir?",
-          "A square piece is cut out of a uniform steel plate of equal thickness as shown. Each square of the grid has a side of {c} cm. How far is the centre of mass of the remaining plate from the left edge of the plate (the vertical edge through point O), in cm?",
-          "Aus einer gleichförmigen quadratischen Stahlplatte gleicher Dicke wird wie abgebildet ein quadratisches Stück herausgeschnitten. Jedes Kästchen des Gitters hat die Seitenlänge {c} cm. Wie weit liegt der Schwerpunkt der restlichen Platte vom linken Rand der Platte (die senkrechte Kante durch den Punkt O) entfernt, in cm?",
+          "Çelikten kesilmiş türdeş, eşit kalınlıkta kare bir levhanın şekildeki gibi bir köşesine yakın kare bir delik açılmıştır. Zemindeki her karenin kenarı {c} cm'dir. Delikli levhanın kütle merkezi, levhanın alt kenarından (O noktasından geçen yatay kenar) kaç cm yukarıdadır?",
+          "A square hole has been cut in a uniform steel square plate of constant thickness, as shown. Each grid square has side {c} cm. How many cm above the bottom edge of the plate (the horizontal edge through O) is the centre of mass of the plate with the hole?",
+          "In eine homogene, gleich dicke quadratische Stahlplatte ist wie abgebildet ein quadratisches Loch geschnitten. Jedes Kästchen hat die Seitenlänge {c} cm. Wie viele cm über der unteren Kante der Platte (die waagerechte Kante durch O) liegt der Schwerpunkt der Platte mit Loch?",
         ),
+        steps: {
+          tr: ["Delikli levha = tam levha − delik. Alanlar: tam levha {=a*a} kare, delik {=b*b} kare. Bu kez alt kenardan (düşey) uzaklıklara bakılır.", "Tam levhanın merkezi {=a/2} kare, deliğin merkezi {yh} kare yüksekliktedir.", "y<sub>KM</sub> = ({=a*a} · {=a/2} − {=b*b} · {yh}) / ({=a*a} − {=b*b}) = {=yc/c:3} kare → {=yc/c:3} · {c} ≈ {yc:1} cm."],
+          en: ["Plate with hole = full plate − hole. Areas: full plate {=a*a} squares, hole {=b*b} squares. This time use heights above the bottom edge.", "The full plate's centre is {=a/2} squares up, the hole's centre {yh} squares up.", "y<sub>CM</sub> = ({=a*a} · {=a/2} − {=b*b} · {yh}) / ({=a*a} − {=b*b}) = {=yc/c:3} squares → {=yc/c:3} · {c} ≈ {yc:1} cm."],
+          de: ["Platte mit Loch = volle Platte − Loch. Flächen: volle Platte {=a*a} Kästchen, Loch {=b*b} Kästchen. Diesmal rechnet man mit Höhen über der unteren Kante.", "Die Mitte der vollen Platte liegt {=a/2} Kästchen hoch, die des Lochs {yh} Kästchen hoch.", "y<sub>S</sub> = ({=a*a} · {=a/2} − {=b*b} · {yh}) / ({=a*a} − {=b*b}) = {=yc/c:3} Kästchen → {=yc/c:3} · {c} ≈ {yc:1} cm."],
+        },
       },
-      { // 3: kontrplak
+      { // 3: kontrplak — merkezin tam levhaya göre yatay kayması
+        vars: { a: { values: [4, 5, 6, 8] }, b: { values: [1, 2, 2, 3] }, hx: { min: 0, max: "a - b" }, hy: { min: 0, max: "a - b" }, c: { values: [5, 10, 20] }, xh: "hx + b / 2", yh: "hy + b / 2", xc: "c * (a * a * a / 2 - b * b * xh) / (a * a - b * b)", yc: "c * (a * a * a / 2 - b * b * yh) / (a * a - b * b)", sh: "c * b * b * abs(xh - a / 2) / (a * a - b * b)", e1: "c * b * b * abs(xh - a / 2) / (a * a)", e2: "c * abs(xh - a / 2)", e3: "c * b * b * abs(xh - a / 2) / (a * a + b * b)", e4: "c * a / 2 - sh", e5: "c * b * b / (a * a - b * b)" },
+        where: ["b < a", "b <= a - 2", "abs(xh - a / 2) >= 0.5", "sh >= 2", "abs(10 * sh - floor(10 * sh) - 0.5) > 0.01", ...distinct(["sh", "e1", "e2", "e3", "e4"], 1)],
+        answer: "sh", decimals: 1, unit: "cm",
+        distractors: ["e1", "e2", "e3", "e4", "e5"],
         figure: levhaSekil({ fill: "liq2", deco: "", ad: { tr: "kontrplak levha", en: "plywood sheet", de: "Sperrholzplatte" } }),
         text: T(
-          "Bir marangoz, türdeş ve eşit kalınlıktaki kare biçimli bir kontrplak levhadan şekildeki gibi kare biçimli bir parça kesip çıkarıyor. Kareli zemindeki her karenin kenarı {c} cm'dir. Kalan levhanın kütle merkezinin, levhanın sol kenarına (O noktasından geçen düşey kenar) uzaklığı kaç cm'dir?",
-          "A carpenter cuts a square piece out of a uniform square plywood sheet of equal thickness as shown. Each square of the grid has a side of {c} cm. How far is the centre of mass of the remaining sheet from the left edge of the sheet (the vertical edge through point O), in cm?",
-          "Ein Tischler schneidet aus einer gleichförmigen quadratischen Sperrholzplatte gleicher Dicke wie abgebildet ein quadratisches Stück heraus. Jedes Kästchen des Gitters hat die Seitenlänge {c} cm. Wie weit liegt der Schwerpunkt der restlichen Platte vom linken Rand der Platte (die senkrechte Kante durch den Punkt O) entfernt, in cm?",
+          "Şekildeki türdeş kontrplak levhadan kare bir parça çıkarılınca kütle merkezi, tam (deliksiz) levhanın geometrik merkezinden yatay doğrultuda kayar. Ölçekteki her karenin kenarı {c} cm'dir. Bu yatay kayma kaç cm'dir?",
+          "When the square piece is removed from the uniform plywood sheet shown, its centre of mass moves horizontally away from the geometric centre of the complete sheet. Each grid square has side {c} cm. How large is this horizontal shift, in cm?",
+          "Wird aus der abgebildeten homogenen Sperrholzplatte ein quadratisches Stück entfernt, verschiebt sich ihr Schwerpunkt waagerecht gegenüber dem geometrischen Mittelpunkt der vollständigen Platte. Jedes Kästchen hat die Seitenlänge {c} cm. Wie groß ist diese waagerechte Verschiebung in cm?",
         ),
+        steps: {
+          tr: ["Tam levhanın merkezi sol kenardan {=a/2} kare, deliğinki {xh} kare uzaktadır; delikli levhanın merkezi: x<sub>KM</sub> = ({=a*a} · {=a/2} − {=b*b} · {xh}) / ({=a*a} − {=b*b}) = {=xc/c:3} kare.", "Kayma = |{=a/2} − {=xc/c:3}| = {=sh/c:3} kare → {=sh/c:3} · {c} ≈ {sh:1} cm. (Kısa yol: b² · |x<sub>delik</sub> − a/2| / (a² − b²).)"],
+          en: ["The full plate's centre is {=a/2} squares from the left edge, the hole's {xh} squares; the centre of mass with the hole: x<sub>CM</sub> = ({=a*a} · {=a/2} − {=b*b} · {xh}) / ({=a*a} − {=b*b}) = {=xc/c:3} squares.", "Shift = |{=a/2} − {=xc/c:3}| = {=sh/c:3} squares → {=sh/c:3} · {c} ≈ {sh:1} cm. (Shortcut: b² · |x<sub>hole</sub> − a/2| / (a² − b²).)"],
+          de: ["Die Mitte der vollen Platte liegt {=a/2} Kästchen vom linken Rand, die des Lochs {xh} Kästchen; Schwerpunkt mit Loch: x<sub>S</sub> = ({=a*a} · {=a/2} − {=b*b} · {xh}) / ({=a*a} − {=b*b}) = {=xc/c:3} Kästchen.", "Verschiebung = |{=a/2} − {=xc/c:3}| = {=sh/c:3} Kästchen → {=sh/c:3} · {c} ≈ {sh:1} cm. (Kurzform: b² · |x<sub>Loch</sub> − a/2| / (a² − b²).)"],
+        },
       },
-      { // 4: karton
+      { // 4: mukavva — sağ kenardan uzaklık
+        vars: { a: { values: [4, 5, 6, 8] }, b: { values: [1, 2, 2, 3] }, hx: { min: 0, max: "a - b" }, hy: { min: 0, max: "a - b" }, c: { values: [5, 10, 20] }, xh: "hx + b / 2", yh: "hy + b / 2", xc: "c * (a * a * a / 2 - b * b * xh) / (a * a - b * b)", yc: "c * (a * a * a / 2 - b * b * yh) / (a * a - b * b)", e1: "c * a - c * (a * a * a / 2 + b * b * xh) / (a * a + b * b)", e2: "c * a / 2", e3: "xc", e4: "c * (a - xh)", rc: "c * a - xc" },
+        where: ["b < a", "b <= a - 2", "abs(xh - a / 2) >= 0.5", "abs(10 * rc - floor(10 * rc) - 0.5) > 0.01", ...distinct(["rc", "e1", "e2", "e3", "e4"], 1)],
+        answer: "rc", decimals: 1, unit: "cm",
+        distractors: ["e1", "e2", "e3", "e4"],
         figure: levhaSekil({ fill: "liq2", deco: "card", ad: { tr: "mukavva", en: "cardboard", de: "Pappe" } }),
         text: T(
-          "Bir öğrenci, türdeş ve eşit kalınlıktaki kare biçimli bir mukavvadan şekildeki gibi kare biçimli bir parça kesip çıkarıyor. Kareli zemindeki her karenin kenarı {c} cm'dir. Kalan mukavvanın kütle merkezinin, mukavvanın sol kenarına (O noktasından geçen düşey kenar) uzaklığı kaç cm'dir?",
-          "A student cuts a square piece out of a uniform square cardboard sheet of equal thickness as shown. Each square of the grid has a side of {c} cm. How far is the centre of mass of the remaining cardboard from its left edge (the vertical edge through point O), in cm?",
-          "Eine Schülerin schneidet aus einem gleichförmigen quadratischen Pappkarton gleicher Dicke wie abgebildet ein quadratisches Stück heraus. Jedes Kästchen des Gitters hat die Seitenlänge {c} cm. Wie weit liegt der Schwerpunkt des restlichen Kartons von dessen linkem Rand (die senkrechte Kante durch den Punkt O) entfernt, in cm?",
+          "Kare biçimli türdeş bir mukavvanın içinden şekildeki kare parça makasla çıkarılıyor. Zeminin her karesi {c} cm kenarlıdır. Kalan mukavvayı bir iğneyle düşey doğrultuda asmak için, iğne kütle merkezinin tam hizasına konmalıdır. İğne, mukavvanın sağ kenarına kaç cm uzaklıkta olmalıdır?",
+          "The square piece shown is cut out of a uniform square sheet of cardboard with scissors. Each grid square has side {c} cm. To hang the remaining sheet from a pin, the pin must lie vertically in line with the centre of mass. How far from the right edge of the sheet must the pin be, in cm?",
+          "Aus einem homogenen quadratischen Pappkarton wird mit der Schere das abgebildete quadratische Stück herausgeschnitten. Jedes Kästchen hat die Seitenlänge {c} cm. Um den Rest an einer Nadel aufzuhängen, muss die Nadel senkrecht über dem Schwerpunkt liegen. Wie weit vom rechten Rand der Pappe entfernt muss die Nadel sein, in cm?",
         ),
+        steps: {
+          tr: ["Önce kütle merkezinin sol kenardan uzaklığını bulalım. Tam levha {=a*a} kare (merkez {=a/2}), delik {=b*b} kare (merkez {xh}).", "x<sub>KM</sub> = ({=a*a} · {=a/2} − {=b*b} · {xh}) / ({=a*a} − {=b*b}) = {=xc/c:3} kare = {xc:1} cm.", "Sağ kenara uzaklık: {=a} · {c} − {xc:1} = {rc:1} cm."],
+          en: ["First the distance of the centre of mass from the left edge: full plate {=a*a} squares (centre {=a/2}), hole {=b*b} squares (centre {xh}).", "x<sub>CM</sub> = ({=a*a} · {=a/2} − {=b*b} · {xh}) / ({=a*a} − {=b*b}) = {=xc/c:3} squares = {xc:1} cm.", "Distance from the right edge: {=a} · {c} − {xc:1} = {rc:1} cm."],
+          de: ["Zuerst der Abstand des Schwerpunkts vom linken Rand: volle Platte {=a*a} Kästchen (Mitte {=a/2}), Loch {=b*b} Kästchen (Mitte {xh}).", "x<sub>S</sub> = ({=a*a} · {=a/2} − {=b*b} · {xh}) / ({=a*a} − {=b*b}) = {=xc/c:3} Kästchen = {xc:1} cm.", "Abstand vom rechten Rand: {=a} · {c} − {xc:1} = {rc:1} cm."],
+        },
       },
-      { // 5: cam/fayans
+      { // 5: cam — kütle merkezinin O köşesine uzaklığı
+        vars: { a: { values: [4, 5, 6, 8] }, b: { values: [1, 2, 2, 3] }, hx: { min: 0, max: "a - b" }, hy: { min: 0, max: "a - b" }, c: { values: [5, 10, 20] }, xh: "hx + b / 2", yh: "hy + b / 2", xc: "c * (a * a * a / 2 - b * b * xh) / (a * a - b * b)", yc: "c * (a * a * a / 2 - b * b * yh) / (a * a - b * b)", dO: "sqrt(xc * xc + yc * yc)", e1: "sqrt(xc * xc + (c * a / 2) * (c * a / 2))", e2: "xc + yc", e3: "c * a / sqrt(2)", e4: "sqrt((c * a - xc) * (c * a - xc) + yc * yc)" },
+        where: ["b < a", "b <= a - 2", "abs(xh - a / 2) >= 0.5", "abs(yh - a / 2) >= 0.5", "abs(10 * dO - floor(10 * dO) - 0.5) > 0.01", ...distinct(["dO", "e1", "e2", "e3", "e4"], 1)],
+        answer: "dO", decimals: 1, unit: "cm",
+        distractors: ["e1", "e2", "e3", "e4"],
         figure: levhaSekil({ fill: "liq", deco: "glass", ad: { tr: "cam levha", en: "glass pane", de: "Glasscheibe" } }),
         text: T(
-          "Türdeş ve eşit kalınlıktaki kare biçimli bir cam levhadan, havalandırma için şekildeki gibi kare biçimli bir parça kesilip çıkarılıyor. Kareli zemindeki her karenin kenarı {c} cm'dir. Kalan levhanın kütle merkezinin, levhanın sol kenarına (O noktasından geçen düşey kenar) uzaklığı kaç cm'dir?",
-          "A square piece is cut out of a uniform square glass pane of equal thickness for ventilation, as shown. Each square of the grid has a side of {c} cm. How far is the centre of mass of the remaining pane from the left edge of the pane (the vertical edge through point O), in cm?",
-          "Aus einer gleichförmigen quadratischen Glasscheibe gleicher Dicke wird zur Belüftung wie abgebildet ein quadratisches Stück herausgeschnitten. Jedes Kästchen des Gitters hat die Seitenlänge {c} cm. Wie weit liegt der Schwerpunkt der restlichen Scheibe vom linken Rand der Scheibe (die senkrechte Kante durch den Punkt O) entfernt, in cm?",
+          "Havalandırma deliği için kare biçimli türdeş bir cam levhadan şekildeki kare parça çıkarılıyor. Zeminin her karesi {c} cm kenarlıdır. Kalan levhanın kütle merkezi, levhanın sol alt köşesi olan O noktasından kaç cm uzaktadır?",
+          "A square piece is removed from a uniform square glass pane to make a ventilation opening, as shown. Each grid square has side {c} cm. How far is the centre of mass of the remaining pane from the lower left corner O, in cm?",
+          "Für eine Lüftungsöffnung wird aus einer homogenen quadratischen Glasscheibe das abgebildete quadratische Stück entfernt. Jedes Kästchen hat die Seitenlänge {c} cm. Wie weit ist der Schwerpunkt der Restscheibe von der linken unteren Ecke O entfernt, in cm?",
         ),
+        steps: {
+          tr: ["Koordinatlar O'dan ölçülür. Tam levha {=a*a} kare (merkez {=a/2}, {=a/2}), delik {=b*b} kare (merkez {xh}, {yh}).", "x<sub>KM</sub> = {xc:1} cm, y<sub>KM</sub> = {yc:1} cm (her biri (A·{=a/2} − B·konum) / (A − B) · {c} ile bulunur).", "O'ya uzaklık: √({xc:1}² + {yc:1}²) ≈ {dO:1} cm."],
+          en: ["Coordinates are measured from O. Full plate {=a*a} squares (centre {=a/2}, {=a/2}), hole {=b*b} squares (centre {xh}, {yh}).", "x<sub>CM</sub> = {xc:1} cm, y<sub>CM</sub> = {yc:1} cm (each from (A·{=a/2} − B·position) / (A − B) · {c}).", "Distance from O: √({xc:1}² + {yc:1}²) ≈ {dO:1} cm."],
+          de: ["Die Koordinaten werden von O aus gemessen. Volle Platte {=a*a} Kästchen (Mitte {=a/2}, {=a/2}), Loch {=b*b} Kästchen (Mitte {xh}, {yh}).", "x<sub>S</sub> = {xc:1} cm, y<sub>S</sub> = {yc:1} cm (jeweils aus (A·{=a/2} − B·Lage) / (A − B) · {c}).", "Abstand von O: √({xc:1}² + {yc:1}²) ≈ {dO:1} cm."],
+        },
       },
     ],
   });

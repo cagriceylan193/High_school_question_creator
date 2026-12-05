@@ -1094,7 +1094,15 @@ const SOLVERS = {
     if (k === 2) return (s.W * lo) / (s.L / 2 - s.a);
     return lo;
   },
-  "fiz12-tork-acili-kuvvet": (s) => s.F * s.d * SIN[s.ang],
+  "fiz12-tork-acili-kuvvet": (s) => {
+    // τ = F·d·sinθ: k1 tork, k2 kuvvet, k3 uzaklık, k4 bileşke tork (zıt mıknatıs torku), k5 açı (arcsin)
+    const k = s.kurgu || 1, t = s.F * s.d * SIN[s.ang];
+    if (k === 2) return s.tau / (s.d * SIN[s.ang]);
+    if (k === 3) return s.tau / (s.F * SIN[s.ang]);
+    if (k === 4) return t - s.F2 * s.d2;
+    if (k === 5) return Math.round((Math.asin(s.tau / (s.F * s.d)) * 180) / Math.PI);
+    return t;
+  },
   "fiz12-tork-siralama": { order: (s) => { const t = (F, d, sn) => F * (d / 100) * Math.sin(((sn === 1 ? 90 : 30) * Math.PI) / 180); return { K: t(s.FK, s.dK, s.sK), L: t(s.FL, s.dL, s.sL), M: t(s.FM, s.dM, s.sM) }; } },
   // --- ısı grafikleri (fizik-isi-grafik.js): eğim, düz bölge, iki madde karşılaştırma ---
   "fiz9-isi-grafik-ozisi-oran": (s) => {
@@ -2354,7 +2362,15 @@ const SOLVERS = {
     // levhayı ince düşey şeritlere böl; her şeridin kütlesi = dolu yükseklik
     const n = 4000, w = s.a / n; let M = 0, Mx = 0;
     for (let i = 0; i < n; i++) { const x = (i + 0.5) * w; const hole = x > s.hx && x < s.hx + s.b ? s.b : 0; const m = (s.a - hole) * w; M += m; Mx += m * x; }
-    return (Mx / M) * s.c;
+    const xcm = (Mx / M) * s.c, k = s.kurgu || 1;
+    if (k === 1) return xcm;
+    // alan-ağırlıklı (kütle merkezi = (A·x_A − B·x_B)/(A − B)) yerine yatay/düşey şerit toplamı: y için hy kullan
+    let My = 0, Mt = 0; for (let i = 0; i < n; i++) { const y = (i + 0.5) * w; const hole = y > s.hy && y < s.hy + s.b ? s.b : 0; const m = (s.a - hole) * w; Mt += m; My += m * y; }
+    const ycm = (My / Mt) * s.c;
+    if (k === 2) return ycm;
+    if (k === 3) return Math.abs((s.c * s.a) / 2 - xcm);
+    if (k === 4) return s.c * s.a - xcm;
+    return Math.hypot(xcm, ycm);
   },
   "fiz12-tork-asili-cubuk-yargi": {
     statements: (s) => {
