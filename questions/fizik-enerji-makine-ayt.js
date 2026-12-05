@@ -222,7 +222,7 @@
     figure: (v, f) => {
       const s = f.svg(300, 200);
       const cx = 130, cy = 70, rr = 22, RR = 58;
-      s.add(f.circle(cx, cy, RR, "ghost"), f.circle(cx, cy, rr), f.dot(cx, cy, 3));
+      s.add(f.circle(cx, cy, RR, "ghost"), f.makara(cx, cy, rr, 3));
       s.add(f.line(cx, cy, cx + RR * 0.6, cy - RR * 0.8), f.circle(cx + RR * 0.6, cy - RR * 0.8, 5));
       s.add(f.arrow(cx + RR * 0.6, cy - RR * 0.8, cx + RR * 0.6 + 40, cy - RR * 0.8 + 30, "acc", 8), f.text(cx + RR * 0.6 + 50, cy - RR * 0.8 + 36, "F", { cls: "b" }));
       s.add(f.line(cx - rr, cy, cx - rr, 150), f.poly([[cx - rr - 24, 150], [cx - rr + 24, 150], [cx - rr + 19, 182], [cx - rr - 19, 182]], "obj"), f.text(cx - rr, 166, f.n(v.G) + " N", { size: 10 }));
@@ -289,7 +289,7 @@
       s.add(f.line(6, yc, 324, yc, "ln thick"));
       for (let x = 10; x < 324; x += 12) s.add(f.line(x, yc, x + 6, yc - 6, "thin"));
       const load = (x, y, G) => f.line(x, y - 14, x, y) + f.rect(x - 20, y, 40, 22, "obj") + f.text(x, y + 11, G + " N", { size: 10 });
-      const pul = (x, y) => f.circle(x, y, 13) + f.dot(x, y, 2.5);
+      const pul = (x, y) => f.makara(x, y, 13);
       const sys = (cx, t, G, name) => {
         let o = "";
         if (t === 1) {

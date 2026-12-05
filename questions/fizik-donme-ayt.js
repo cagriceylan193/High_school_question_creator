@@ -95,7 +95,7 @@
     figure: (v, f) => {
       const s = f.svg(300, 200);
       const cx = 120, cy = 112, Rp = 70, rp = (Rp * v.r) / v.R;
-      s.add(f.circle(cx, cy, Rp), f.dot(cx, cy, 3), f.dashed(cx, cy, cx + rp, cy));
+      s.add(f.makara(cx, cy, Rp, 3), f.dashed(cx, cy, cx + rp, cy));
       s.add(f.path(`M${cx - 50},${cy - 82} A90,90 0 0 1 ${cx + 50},${cy - 82}`, "acc"), f.arrow(cx + 40, cy - 85, cx + 54, cy - 79, "acc", 8));
       s.add(f.text(cx + 62, cy - 96, "ω₀ = " + f.n(v.w0) + " rad/s", { cls: "mut", a: "start" }));
       s.add(f.dot(cx + rp, cy, 4), f.text(cx + rp + 4, cy + 12, "P", { cls: "b", a: "start" }));

@@ -379,7 +379,7 @@
       // Aynı milde iki kasnak: büyüğün adı üstte, küçüğün adı altta (ince çizgiyle)
       const coax = (f, x, cy, rA, nA, rB, nB) => {
         const big = rA >= rB, rb = Math.max(rA, rB), rs = Math.min(rA, rB), nb = big ? nA : nB, ns = big ? nB : nA;
-        return f.circle(x, cy, rb) + f.circle(x, cy, rs) + f.dot(x, cy, 2.5) + f.text(x, cy - rb - 12, nb, { cls: "b", halo: true }) +
+        return f.circle(x, cy, rb) + f.makara(x, cy, rs) + f.text(x, cy - rb - 12, nb, { cls: "b", halo: true }) +
           f.line(x, cy + rs, x, cy + rb + 6, "thin") + f.text(x, cy + rb + 17, ns, { cls: "b", halo: true });
       };
       const u = 9;
@@ -429,7 +429,7 @@
           figure: (v, f) => {
             const rK = v.aK * u, rL = v.aL * u, rM = v.aM * u, cy = 100, xK = 30 + rK, xL = xK + rK + Math.max(rL, rM) + 80;
             const s = f.svg(Math.round(xL + Math.max(rL, rM) + 30), 210);
-            s.add(f.circle(xK, cy, rK), f.dot(xK, cy, 2.5), f.text(xK, cy - rK - 12, "K", { cls: "b", halo: true }), coax(f, xL, cy, rL, "L", rM, "M"), beltL(f, xK, rK, xL, rL, cy));
+            s.add(f.makara(xK, cy, rK), f.text(xK, cy - rK - 12, "K", { cls: "b", halo: true }), coax(f, xL, cy, rL, "L", rM, "M"), beltL(f, xK, rK, xL, rL, cy));
             return s;
           },
           text: T("Şekildeki düzenekte K ve L kasnakları kaymayan bir kayışla birbirine bağlıdır; M kasnağı L ile aynı mile sabitlenmiştir ve onunla birlikte döner. Kasnakların yarıçapları r<sub>K</sub> = {cK} cm, r<sub>L</sub> = {cL} cm ve r<sub>M</sub> = {cM} cm'dir. Düzenek sabit hızla dönerken K, L ve M kasnaklarının kenarındaki noktaların merkezcil ivmelerinin büyüklükleri a<sub>K</sub>, a<sub>L</sub> ve a<sub>M</sub> arasındaki ilişki nedir?",
@@ -449,7 +449,7 @@
             // pedal ucu: sol-aşağı (150° aşağı yönde), kol K merkezinden çıkar
             const Px = xK - lp * Math.cos(Math.PI / 6), Py = cy + lp * Math.sin(Math.PI / 6);
             s.add(f.circle(xL, cy, rT), f.dot(xL, cy - rT, 3), f.text(xL + 12, cy - rT - 6, "T", { cls: "b", a: "start", halo: true }),
-              beltL(f, xK, rK, xL, rL, cy), f.circle(xK, cy, rK), f.circle(xL, cy, rL), f.dot(xL, cy, 2.5),
+              beltL(f, xK, rK, xL, rL, cy), f.circle(xK, cy, rK), f.makara(xL, cy, rL),
               f.text(xL, cy + rL + 13, "L", { cls: "b", halo: true }),
               f.dot(xK, cy - rK, 3), f.text(xK, cy - rK - 15, "K", { cls: "b", halo: true }),
               f.line(xK, cy, Px, Py, "ln thick"), f.dot(xK, cy, 3), f.rect(Px - 7, Py - 2, 14, 5, "obj", 1), f.text(Px - 2, Py + 17, "P", { cls: "b", halo: true }),

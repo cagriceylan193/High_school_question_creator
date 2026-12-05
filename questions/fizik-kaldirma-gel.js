@@ -160,7 +160,7 @@
       s.add(
         f.vessel(x0, top, w, bot - top, bot - surf),
         f.line(x0, surf, x0 + w, surf, "liq-edge"),
-        f.line(cx, 8, cx, yt), f.line(cx - 25, 8, cx + 25, 8, "ln thick"),
+        f.askiIpi(cx, 8, yt),
         f.rect(bx, yt, bw, yb - yt, "obj"),
         f.text(cx - 4, (yt + yb) / 2, "A = " + f.$("A") + " cm²", { size: 10 }),
         f.dashed(sx, yt, 222, yt), f.dashed(sx, yb, 222, yb),
@@ -192,7 +192,7 @@
         figure: (v, f) => {
           const s = f.svg(330, 230), x0 = 20, w = 190, top = 30, bot = 212, surf = 52, px = 2.4, cx = 112, bw = 80;
           const yt = surf + v.h1 * px, yb = yt + v.c * px, sx = cx + bw / 2 - 8;
-          s.add(f.vessel(x0, top, w, bot - top, bot - surf), f.line(x0, surf, x0 + w, surf, "liq-edge"), f.line(cx, 8, cx, yt), f.line(cx - 25, 8, cx + 25, 8, "ln thick"),
+          s.add(f.vessel(x0, top, w, bot - top, bot - surf), f.line(x0, surf, x0 + w, surf, "liq-edge"), f.askiIpi(cx, 8, yt),
             f.cisimSekli(cx, (yt + yb) / 2, bw, yb - yt, "silindir"), f.text(cx, (yt + yb) / 2 + 4, "r = " + f.$("r") + " cm", { size: 10 }),
             f.dashed(sx, yt, 222, yt), f.dashed(sx, yb, 222, yb), f.dot(sx, yt, 3.5), f.dot(sx, yb, 3.5),
             f.text(226, yt, "P_1 = " + f.$("P1") + " Pa", { a: "start", size: 11 }), f.text(226, yb, "P_2 = " + f.$("P2") + " Pa", { a: "start", size: 11 }));
@@ -219,7 +219,7 @@
         figure: (v, f) => {
           const s = f.svg(330, 230), x0 = 20, w = 190, top = 30, bot = 212, surf = 52, px = 2.4, cx = 112, bw = 100;
           const yt = surf + v.h1 * px, yb = yt + v.c * px;
-          s.add(f.vessel(x0, top, w, bot - top, bot - surf), f.line(x0, surf, x0 + w, surf, "liq-edge"), f.line(cx, 8, cx, yt), f.line(cx - 25, 8, cx + 25, 8, "ln thick"),
+          s.add(f.vessel(x0, top, w, bot - top, bot - surf), f.line(x0, surf, x0 + w, surf, "liq-edge"), f.askiIpi(cx, 8, yt),
             f.rect(cx - bw / 2, yt, bw, yb - yt, "obj"), f.text(cx, (yt + yb) / 2, "A = " + f.$("A") + " cm²", { size: 10 }),
             f.dimV(252, surf, yt, f.$("h1") + " cm", false, true), f.dimV(252, yt, yb, f.$("c") + " cm", false, true), f.dashed(cx + bw / 2, yt, 252, yt), f.dashed(cx + bw / 2, yb, 252, yb),
             f.text(x0 + 6, bot - 12, "d = " + f.$("dl") + " kg/m³", { a: "start", size: 11, cls: "mut", halo: true }));
@@ -273,7 +273,7 @@
           const s = f.svg(330, 230), x0 = 20, w = 190, top = 30, bot = 212, surf = 60, px = 3.2, cx = 112, bw = 100;
           const yt = 100, yi = yt + v.a * px, yb = yi + v.b * px;
           s.add(f.rect(x0, surf, w, yi - surf, "liq2"), f.rect(x0, yi, w, bot - yi, "liq"), f.line(x0, surf, x0 + w, surf, "liq-edge"), f.line(x0, yi, x0 + w, yi, "liq-edge"), f.polyline([[x0, top], [x0, bot], [x0 + w, bot], [x0 + w, top]], "ln thick"),
-            f.line(cx, 8, cx, yt), f.line(cx - 25, 8, cx + 25, 8, "ln thick"), f.rect(cx - bw / 2, yt, bw, yb - yt, "obj"), f.text(cx, yb - 8, "A = " + f.$("A") + " cm²", { size: 10, halo: true }),
+            f.askiIpi(cx, 8, yt), f.rect(cx - bw / 2, yt, bw, yb - yt, "obj"), f.text(cx, yb - 8, "A = " + f.$("A") + " cm²", { size: 10, halo: true }),
             f.dimV(252, yt, yi, f.$("a") + " cm", false, true), f.dimV(252, yi, yb, f.$("b") + " cm", false, true), f.dashed(cx + bw / 2, yt, 252, yt), f.dashed(cx + bw / 2, yi, 252, yi), f.dashed(cx + bw / 2, yb, 252, yb),
             f.text(x0 + 6, surf + 12, f.t({ tr: "yağ", en: "oil", de: "Öl" }), { a: "start", size: 11, cls: "mut", halo: true }), f.text(x0 + 6, bot - 12, f.t({ tr: "su", en: "water", de: "Wasser" }), { a: "start", size: 11, cls: "mut", halo: true }));
           return s;

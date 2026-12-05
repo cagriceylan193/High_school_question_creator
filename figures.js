@@ -601,6 +601,18 @@
     for (let x = x1 + 4; x <= x2; x += 10) s += line(x, y, x - 7, y - 7, "thin");
     return s;
   }
+  // olcekIzgara(x1, x2, yAlt, px, o): yatay kesikli ölçek çizgileri + solda değerler (ör. kap yanında 10–40 cm).
+  //   o: {min = 10, max = 40, adim = 10, birim = "cm", birimY (birim yazısının y'si; yoksa en üst çizginin 14 px üstü)}
+  function olcekIzgara(x1, x2, yb, px, o = {}) {
+    const fmt = this && this.n ? this.n : String;
+    let g = "";
+    for (let h = o.min || 10; h <= (o.max || 40); h += o.adim || 10) g += dashed(x1, yb - h * px, x2, yb - h * px) + text(x1 - 4, yb - h * px, fmt(h), { cls: "mut", a: "end" });
+    return g + text(x1 - 4, o.birimY != null ? o.birimY : yb - (o.max || 40) * px - 14, o.birim || "cm", { cls: "mut", a: "end" });
+  }
+  // askiIpi(x, yAski, yUc, yarıGenişlik = 25): üstte kalın askı çubuğu + ondan sarkan düşey ip (ip ucu yUc'de)
+  function askiIpi(x, y0, y1, w = 25) { return line(x, y0, x, y1) + line(x - w, y0, x + w, y0, "ln thick"); }
+  // makara(x, y, yarıçap, mil = 2.5): makara/kasnak/tambur — daire + mil noktası (ip teğetleri çağıran yerde)
+  function makara(x, y, rad, mil = 2.5) { return circle(x, y, rad) + dot(x, y, mil); }
   // yatayYay(o): duvara bağlı yay + yatay zeminde kütle.
   // o: {xW duvar x, yZ zemin y, xc kütle merkezi x, bw, bh, tur (f.nesne türü), ad (kütle etiketi), zemin (f.zemin türü), xEnd zemin sağ ucu,
   //     xO denge noktası x (kesikli çizgi + adO), A genlik px (±A hayalet kütleler + adA ölçü çizgisi), iki: A'yı iki yana da göster}
@@ -898,7 +910,7 @@
 
   root.QB_FIG = {
     insan, kosucu, tekne, su, dron, top, bayrak, ekran, bulut, kule,
-    yayCiz, duvar, tavan, yatayYay, duseyYay, sarkac, salinimGrafik,
+    olcekIzgara, askiIpi, makara, yayCiz, duvar, tavan, yatayYay, duseyYay, sarkac, salinimGrafik,
     gezegen, uydu, yorunge, yorungeOdak, uzaklik, yuzeyYukseklik, kuvvetCifti,
     uTube, mercekSekli, kureselAynaSekli, hidrolikSekli,
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,

@@ -57,7 +57,7 @@
         f.text(50, y - 32, f.$("f") + " Hz", { cls: "mut" }),
         f.wave(88, y, 40, 7, px - 88),
         f.line(px, y + pr, px - 18, ty),                   // makara tutucusu
-        f.circle(px, y + pr, pr), f.dot(px, y + pr, 2.5),
+        f.makara(px, y + pr, pr),
         f.line(px + pr, y + pr, px + pr, 118),
         f.box(px + pr - 17, 118, 34, 30, "M"),
         f.text(px + pr - 24, 133, f.$("M") + " kg", { a: "end" }),
@@ -405,7 +405,7 @@
     const KL = (xa, xj, xb, y) => s.add(f.text((xa + xj) / 2, y, "K", { cls: "b", halo: true }), f.text((xj + xb) / 2, y, "L", { cls: "b", halo: true }));
     if (lay === "makara") {
       const y = 62, xa = 40, xj = 150, xb = 270, px = 290;
-      s.add(f.rect(xa - 14, y - 26, 14, 52, "obj"), f.ground(xa - 14, xa, y + 26), rope(xa, xj, xb, y), f.line(xb, y, px, y, "ln thick"), f.circle(px, y + 12, 12), f.dot(px, y + 12, 2.5),
+      s.add(f.rect(xa - 14, y - 26, 14, 52, "obj"), f.ground(xa - 14, xa, y + 26), rope(xa, xj, xb, y), f.line(xb, y, px, y, "ln thick"), f.makara(px, y + 12, 12),
         f.line(px + 12, y + 12, px + 12, 100), f.box(px - 3, 100, 30, 24, "M"));
       KL(xa, xj, xb, y + 38);
       s.add(f.text(xj, y + 18, f.t({ tr: "ek noktası", en: "joint", de: "Verbindung" }), { cls: "mut", halo: true }), f.text(px + 12, 134, "F = " + f.$("F") + " N", { cls: "mut", halo: true }));
