@@ -50,7 +50,7 @@
       const s = f.svg(320, 130);
       const yg = 100, w = (m) => 34 + 8 * m, h = (m) => 26 + 6 * m;
       let x = 70;
-      s.add(f.ground(10, 310, yg), f.arrow(16, yg - 22, x - 2, yg - 22, "acc", 9), f.text(30, yg - 38, "F = " + f.n(v.F) + " N", { cls: "mut", a: "start" }));
+      s.add(f.ground(10, 310, yg), f.arrow(16, yg - 22, x - 2, yg - 22, "acc", 9), f.text(f.dimHalo ? 10 : 30, yg - 38, "F = " + f.n(v.F) + " N", { cls: "mut", a: "start" }));
       [["1", v.m1], ["2", v.m2], ["3", v.m3]].forEach(([n, m]) => {
         s.add(f.box(x, yg - h(m), w(m), h(m), m + " kg"), f.text(x + w(m) / 2, yg + 14, n, { cls: "b" }));
         x += w(m);

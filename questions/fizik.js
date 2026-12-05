@@ -861,12 +861,15 @@ QB.add({
   scenarios: [
     {}, // 1: ana şablon
     { // 2: otomobil
+      vars: { m: { values: [800, 900, 1000, 1200, 1500, 2000] }, v: { min: 2, max: 10, step: 2 } },
       text: { tr: "Kütlesi {m} kg olan bir araba {v} m/s hızla ilerliyor. Arabanın kinetik enerjisi kaç J'dür?", en: "A car of mass {m} kg moves at {v} m/s. What is its kinetic energy in J?", de: "Ein Auto der Masse {m} kg fährt mit {v} m/s. Wie groß ist seine kinetische Energie in J?" },
     },
     { // 3: top
+      vars: { m: { values: [0.4, 0.5] }, v: { min: 2, max: 10, step: 2 } },
       text: { tr: "Kütlesi {m} kg olan bir futbol topu {v} m/s hızla hareket ediyor. Topun kinetik enerjisi kaç J'dür?", en: "A football of mass {m} kg moves at {v} m/s. What is its kinetic energy in J?", de: "Ein Fußball der Masse {m} kg bewegt sich mit {v} m/s. Wie groß ist seine kinetische Energie in J?" },
     },
     { // 4: koşucu
+      vars: { m: { values: [50, 60, 70, 80] }, v: { min: 2, max: 10, step: 2 } },
       text: { tr: "Kütlesi {m} kg olan bir sporcu {v} m/s hızla koşuyor. Sporcunun kinetik enerjisi kaç J'dür?", en: "An athlete of mass {m} kg runs at {v} m/s. What is the athlete's kinetic energy in J?", de: "Ein Sportler der Masse {m} kg läuft mit {v} m/s. Wie groß ist seine kinetische Energie in J?" },
     },
     { // 5: tren

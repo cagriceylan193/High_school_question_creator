@@ -478,6 +478,7 @@
         ),
       },
       { // 5: atom/parçacık modeli, çelik bilyeler
+        vars: { m1: { values: [0.05, 0.1, 0.15, 0.2] }, m2: { values: [0.05, 0.1, 0.15, 0.2, 0.3] }, v: { values: [3, 4, 6, 8, 10, 12] }, v2: "2 * m1 * v / (m1 + m2)" },
         text: T(
           "Sürtünmesiz yatay bir olukta {v} m/s süratle yuvarlanan {m1} kg kütleli K çelik bilyesi, durmakta olan {m2} kg kütleli L bilyesine merkezî ve esnek olarak çarpıyor. Çarpışmadan sonra L bilyesinin sürati kaç m/s olur?",
           "In a frictionless horizontal groove, steel ball K ({m1} kg) rolling at {v} m/s hits ball L ({m2} kg), which is at rest, in a central elastic collision. What is the speed of ball L after the collision, in m/s?",

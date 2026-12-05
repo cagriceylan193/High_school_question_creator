@@ -395,6 +395,17 @@
   });
 
   // --- Kuvvet: sürtünme deneyi (deney tasarlama) -----------------------------------------
+  // maarif-kuvvet-surtunme-deneyi: kurguya özel düzenek çizimi (tablonun üstünde; k2–k5)
+  function surtunmeDuzenek(f, tur) {
+    const yb = 84, a = [f.zemin("plain", 10, 350, yb), f.box(190, yb - 30, 50, 30, "m"), f.line(240, yb - 15, 262, yb - 15), f.box(262, yb - 27, 92, 24, f.t({ tr: "dinamometre", en: "force meter", de: "Kraftmesser" }))];
+    const cap = (tr, en, de) => f.text(10, 10, f.t({ tr, en, de }), { cls: "mut", size: 11, a: "start" });
+    if (tur === 2) a.push(f.kisi(70, yb, 50, 1), f.line(98, yb - 36, 190, yb - 15), cap("Fizik kulübü deneyi", "Physics club experiment", "Experiment der Physik-AG"));
+    if (tur === 3) a.push(f.kisi(50, yb, 48, 1), f.kisi(110, yb, 48, 1), f.line(130, yb - 34, 190, yb - 15), cap("Yaz okulu: iki arkadaş", "Summer school: two friends", "Sommerschule: zwei Freunde"));
+    if (tur === 4) a.push(f.line(90, yb - 15, 190, yb - 15), f.circle(80, yb - 15, 8, "obj"), f.text(90, yb - 36, f.t({ tr: "makara", en: "pulley", de: "Rolle" }), { cls: "mut", size: 10 }), cap("Proje ödevi düzeneği", "Project set-up", "Projektaufbau"));
+    if (tur === 5) a.push(f.kisi(70, yb, 56, 1), f.rect(10, 18, 40, 28, "thin"), f.text(30, 32, f.t({ tr: "tahta", en: "board", de: "Tafel" }), { cls: "mut", size: 10 }), cap("Sınıfta öğretmen gösterisi", "Teacher demonstration in class", "Lehrerdemonstration im Unterricht"));
+    return a.join("");
+  }
+
   QB.add({
     id: "maarif-kuvvet-surtunme-deneyi",
     subject: "fizik",
@@ -470,6 +481,14 @@
     scenarios: [
       {}, // 1: öğrenci grubu, tahta blok (ana şablon)
       { // 2: laboratuvar kulübü
+        figure: (v, f) => {
+          const s = f.svg(360, 182);
+          s.add(surtunmeDuzenek(f, 2), f.table(10, 100, [140, 70, 70, 70], 32, [
+            [f.t({ tr: "Yüzey", en: "Surface", de: "Oberfläche" }), f.t({ tr: "cam", en: "glass", de: "Glas" }), f.t({ tr: "tahta", en: "wood", de: "Holz" }), f.t({ tr: "halı", en: "carpet", de: "Teppich" })],
+            [f.t({ tr: "Okunan değer (N)", en: "Reading (N)", de: "Anzeige (N)" }), f.n(v.F1, 2), f.n(v.F2, 2), f.n(v.F3, 2)],
+          ]));
+          return s;
+        },
         text: {
           tr: "Fizik kulübündeki öğrenciler, {m} kg kütleli tahta bir bloğu dinamometreyle yatay olarak <b>sabit hızla</b> çekiyor ve üç farklı yüzeyde dinamometrede okunan değerleri tabloya yazıyor.",
           en: "Students in the physics club pull a {m} kg wooden block horizontally <b>at constant velocity</b> with a spring scale and write the readings on three different surfaces in the table.",
@@ -477,6 +496,14 @@
         },
       },
       { // 3: yaz okulu
+        figure: (v, f) => {
+          const s = f.svg(360, 182);
+          s.add(surtunmeDuzenek(f, 3), f.table(10, 100, [140, 70, 70, 70], 32, [
+            [f.t({ tr: "Yüzey", en: "Surface", de: "Oberfläche" }), f.t({ tr: "cam", en: "glass", de: "Glas" }), f.t({ tr: "tahta", en: "wood", de: "Holz" }), f.t({ tr: "halı", en: "carpet", de: "Teppich" })],
+            [f.t({ tr: "Okunan değer (N)", en: "Reading (N)", de: "Anzeige (N)" }), f.n(v.F1, 2), f.n(v.F2, 2), f.n(v.F3, 2)],
+          ]));
+          return s;
+        },
         text: {
           tr: "Yaz okulunda iki arkadaş, kütlesi {m} kg olan tahta bir bloğu bir dinamometre yardımıyla yatay doğrultuda <b>sabit hızla</b> sürüklüyor ve üç farklı yüzey için okunan değerleri tabloya kaydediyor.",
           en: "At summer school two friends drag a wooden block of mass {m} kg horizontally <b>at constant velocity</b> using a spring scale and record the readings for three different surfaces in the table.",
@@ -484,6 +511,14 @@
         },
       },
       { // 4: fen lisesi proje
+        figure: (v, f) => {
+          const s = f.svg(360, 182);
+          s.add(surtunmeDuzenek(f, 4), f.table(10, 100, [140, 70, 70, 70], 32, [
+            [f.t({ tr: "Yüzey", en: "Surface", de: "Oberfläche" }), f.t({ tr: "cam", en: "glass", de: "Glas" }), f.t({ tr: "tahta", en: "wood", de: "Holz" }), f.t({ tr: "halı", en: "carpet", de: "Teppich" })],
+            [f.t({ tr: "Okunan değer (N)", en: "Reading (N)", de: "Anzeige (N)" }), f.n(v.F1, 2), f.n(v.F2, 2), f.n(v.F3, 2)],
+          ]));
+          return s;
+        },
         text: {
           tr: "Bir proje ödevi için bir öğrenci, {m} kg kütleli tahta bir bloğa bağladığı dinamometreyi yatay tutup bloğu <b>sabit hızla</b> çekiyor; üç farklı yüzeydeki ölçümleri tabloda topluyor.",
           en: "For a project assignment a student ties a spring scale to a {m} kg wooden block, holds it horizontally and pulls the block <b>at constant velocity</b>, collecting the measurements for three surfaces in the table.",
@@ -491,6 +526,14 @@
         },
       },
       { // 5: öğretmen gösterisi
+        figure: (v, f) => {
+          const s = f.svg(360, 182);
+          s.add(surtunmeDuzenek(f, 5), f.table(10, 100, [140, 70, 70, 70], 32, [
+            [f.t({ tr: "Yüzey", en: "Surface", de: "Oberfläche" }), f.t({ tr: "cam", en: "glass", de: "Glas" }), f.t({ tr: "tahta", en: "wood", de: "Holz" }), f.t({ tr: "halı", en: "carpet", de: "Teppich" })],
+            [f.t({ tr: "Okunan değer (N)", en: "Reading (N)", de: "Anzeige (N)" }), f.n(v.F1, 2), f.n(v.F2, 2), f.n(v.F3, 2)],
+          ]));
+          return s;
+        },
         text: {
           tr: "Fizik öğretmeni sınıfta, {m} kg kütleli tahta bir bloğu dinamometreyle yatay olarak <b>sabit hızla</b> çekerek gösteri yapıyor; öğrenciler üç farklı yüzeyde okunan değerleri tabloya yazıyor.",
           en: "In class the physics teacher demonstrates by pulling a {m} kg wooden block horizontally <b>at constant velocity</b> with a spring scale; the students write the readings on three surfaces in the table.",

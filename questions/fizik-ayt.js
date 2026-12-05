@@ -356,7 +356,7 @@
         figure: (v, f) => {
           const s = f.svg(260, 150), t = (v.ang * Math.PI) / 180, H = 150, x0 = 30, y0 = 135, x2 = x0 + H * Math.cos(t), y2 = y0 - H * Math.sin(t);
           s.add(f.ground(10, 250, y0), f.line(x0, y0, x2, y2, "ln thick"), f.line(x2, y2, x2, y0), f.line(x2 + 14, y2 - 6, x2 + 14, y0), f.circle(x0 + 0.75 * (x2 - x0), y0 - 0.75 * (y0 - y2) - 12, 8),
-            f.text(x0 + 30, y0 - 5, f.$("ang") + "°", { size: 10 }));
+            f.text(x0 + 36, y0 - 13, f.$("ang") + "°", { size: 10 }));
           return s;
         },
         steps: {
@@ -889,6 +889,7 @@
         ),
       },
       { // 3: flipper
+        vars: { m: { values: [0.1, 0.2, 0.4, 0.5] }, v: { values: [2, 3, 4, 5, 6, 8] }, x: { values: [0.1, 0.2, 0.4] }, k: "m * v * v / (x * x)" },
         text: T(
           "Yay sabiti {k} N/m olan bir langırt yayı {x} m sıkıştırılıyor ve önüne {m} kg kütleli bir bilye konup serbest bırakılıyor. Sürtünmeler önemsiz olduğuna göre bilye yaydan kaç m/s hızla ayrılır?",
           "A pinball plunger spring of spring constant {k} N/m is compressed by {x} m and a ball of mass {m} kg is placed in front of it and released. Friction is negligible. At what speed in m/s does the ball leave the spring?",

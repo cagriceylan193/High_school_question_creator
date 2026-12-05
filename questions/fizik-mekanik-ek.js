@@ -2197,6 +2197,7 @@
         ),
       },
       { // 3: çocuk kaydırak
+        vars: { m: { values: [20, 25, 30, 40] }, h: { values: [2, 3, 5, 8, 10] }, v: { values: [4, 6, 8, 10] }, Q: "m * 10 * h - m * v * v / 2" },
         text: T(
           "Kütlesi {m} kg olan bir çocuk, {h} m yükseklikteki sürtünmeli bir kaydırağın tepesinden ilk hızsız kayıyor ve kaydırağın alt ucuna {v} m/s süratle ulaşıyor. Bu sırada sürtünme nedeniyle ısıya dönüşen enerji kaç J'dür? (g = 10 m/s²)",
           "A child of mass {m} kg slides from rest down a slide {h} m high with friction and reaches the bottom at {v} m/s. How much energy is converted into heat by friction, in J? (g = 10 m/s²)",
@@ -2221,6 +2222,18 @@
   });
 
   // ===================== 11. SINIF · YAZILI: LİMİT HIZ DENEYİ =====================
+
+  // yazili-limit-hiz-deney: kurguya özel bırakma yeri çizimi (tablonun üstünde; k2–k5)
+  function limitSahne(f, tur) {
+    const cap = (tr, en, de) => f.text(10, 10, f.t({ tr, en, de }), { cls: "mut", size: 11, a: "start" });
+    const kap = (x, y) => f.path(`M ${x - 7} ${y - 6} L ${x - 4} ${y + 4} L ${x + 4} ${y + 4} L ${x + 7} ${y - 6}`, "ln") + f.line(x - 7, y - 6, x + 7, y - 6, "thin");
+    const a = [f.line(20, 70, 310, 70, "ln thick")];
+    if (tur === 2) a.push(f.polyline([[30, 20], [60, 20], [60, 30], [90, 30], [90, 40], [120, 40], [120, 50], [150, 50], [150, 60], [180, 60], [180, 70]], "ln"), kap(200, 24), f.arrow(200, 34, 200, 62, "acc"), cap("Okul merdiven boşluğu", "School stairwell", "Treppenhaus der Schule"));
+    if (tur === 3) a.push(f.line(30, 36, 130, 36, "ln thick"), f.line(30, 36, 30, 26), f.line(130, 36, 130, 26), kap(80, 28), f.arrow(80, 40, 80, 62, "acc"), f.text(230, 40, f.t({ tr: "spor salonu", en: "gym", de: "Sporthalle" }), { cls: "mut", size: 11 }), cap("Spor salonu galerisi", "Gym gallery", "Galerie der Sporthalle"));
+    if (tur === 4) a.push(f.rect(30, 20, 60, 50, "thin"), f.line(90, 28, 130, 28, "ln thick"), kap(122, 22), f.arrow(122, 32, 122, 62, "acc"), f.text(230, 40, f.t({ tr: "rüzgâr yok", en: "no wind", de: "kein Wind" }), { cls: "mut", size: 11 }), cap("Apartman balkonu", "Apartment balcony", "Balkon eines Wohnhauses"));
+    if (tur === 5) a.push(f.rect(30, 34, 80, 36, "thin"), f.line(30, 34, 110, 34, "ln thick"), kap(70, 28), f.arrow(70, 38, 70, 62, "acc"), f.rect(200, 20, 90, 24, "thin"), f.text(245, 32, f.t({ tr: "bilim şenliği", en: "science fair", de: "Wissenschaftsfest" }), { cls: "mut", size: 10 }), cap("Bilim şenliği platformu", "Science fair platform", "Plattform beim Wissenschaftsfest"));
+    return a.join("");
+  }
 
   add({
     id: "yazili-limit-hiz-deney", topic: "kuvvet", grade: 11, level: 3,
@@ -2277,6 +2290,14 @@
     scenarios: [
       {}, // 1: kek kalıpları (ana şablon)
       { // 2: kağıt kalıplar, merdiven boşluğu
+        figure: (v, f) => {
+          const s = f.svg(330, 160);
+          s.add(limitSahne(f, 2), f.table(10, 78, [150, 80, 80], 32, [
+            [f.t({ tr: "Kalıp sayısı", en: "Number of cases", de: "Anzahl Förmchen" }), "1", "4"],
+            [f.t({ tr: "Limit hız (m/s)", en: "Terminal velocity (m/s)", de: "Grenzgeschw. (m/s)" }), f.n(v.v1, 1), f.n(v.v4, 1)],
+          ]));
+          return s;
+        },
         text: T(
           "Bir öğrenci grubu, özdeş kâğıt kek kalıplarını iç içe geçirip okul merdiven boşluğundan bırakıyor. Kalıpların biçimi ve büyüklüğü aynı kaldığı için hava direnci kuvveti F = k·v² ile verilir (k sabit); iç içe kalıp sayısı arttıkça yalnız kütle artar. Kalıplar kısa sürede limit hıza ulaşıyor ve limit hız, son metrelik düşüş süresinden ölçülüyor. Tablo, ölçülen limit hızları gösteriyor. Buna göre aşağıdaki soruları cevaplayınız.",
           "A group of students stack identical paper cake cases inside each other and drop them down the school stairwell. The shape and size stay the same, so the air resistance is F = k·v² (k constant); stacking more cases only increases the mass. The cases soon reach terminal velocity, measured from the fall time over the last metre. The table shows the measured terminal velocities. Answer the following questions.",
@@ -2284,6 +2305,14 @@
         ),
       },
       { // 3: kâğıt kalıplar, spor salonu
+        figure: (v, f) => {
+          const s = f.svg(330, 160);
+          s.add(limitSahne(f, 3), f.table(10, 78, [150, 80, 80], 32, [
+            [f.t({ tr: "Kalıp sayısı", en: "Number of cases", de: "Anzahl Förmchen" }), "1", "4"],
+            [f.t({ tr: "Limit hız (m/s)", en: "Terminal velocity (m/s)", de: "Grenzgeschw. (m/s)" }), f.n(v.v1, 1), f.n(v.v4, 1)],
+          ]));
+          return s;
+        },
         text: T(
           "Fizik öğretmeni, özdeş kâğıt kek kalıplarını iç içe geçirip spor salonunun galerisinden bırakıyor. Kalıpların biçimi aynı kaldığı için hava direnci F = k·v² ile verilir (k sabit); iç içe kalıp sayısı arttıkça yalnız kütle artar. Kalıplar kısa sürede limit hıza ulaşıyor; limit hız video kaydından ölçülüyor ve tabloya yazılıyor. Buna göre aşağıdaki soruları cevaplayınız.",
           "The physics teacher stacks identical paper cake cases inside each other and drops them from the gym gallery. The shape stays the same, so the air resistance is F = k·v² (k constant); stacking more cases only increases the mass. The cases soon reach terminal velocity, which is measured from video and entered in the table. Answer the following questions.",
@@ -2291,6 +2320,14 @@
         ),
       },
       { // 4: dışarıda, balkon
+        figure: (v, f) => {
+          const s = f.svg(330, 160);
+          s.add(limitSahne(f, 4), f.table(10, 78, [150, 80, 80], 32, [
+            [f.t({ tr: "Kalıp sayısı", en: "Number of cases", de: "Anzahl Förmchen" }), "1", "4"],
+            [f.t({ tr: "Limit hız (m/s)", en: "Terminal velocity (m/s)", de: "Grenzgeschw. (m/s)" }), f.n(v.v1, 1), f.n(v.v4, 1)],
+          ]));
+          return s;
+        },
         text: T(
           "Rüzgârsız bir günde bir öğrenci, özdeş kâğıt kek kalıplarını iç içe geçirip apartmanın balkonundan bırakıyor. Kalıpların biçimi ve büyüklüğü aynı kaldığı için hava direnci F = k·v² ile verilir (k sabit); kalıp sayısı arttıkça yalnız kütle artar. Kalıplar kısa sürede limit hıza ulaşıyor ve limit hız ölçülüp tabloya yazılıyor. Buna göre aşağıdaki soruları cevaplayınız.",
           "On a windless day a student stacks identical paper cake cases inside each other and drops them from an apartment balcony. The shape and size stay the same, so the air resistance is F = k·v² (k constant); more cases only increase the mass. The cases soon reach terminal velocity, which is measured and entered in the table. Answer the following questions.",
@@ -2298,6 +2335,14 @@
         ),
       },
       { // 5: bilim şenliği
+        figure: (v, f) => {
+          const s = f.svg(330, 160);
+          s.add(limitSahne(f, 5), f.table(10, 78, [150, 80, 80], 32, [
+            [f.t({ tr: "Kalıp sayısı", en: "Number of cases", de: "Anzahl Förmchen" }), "1", "4"],
+            [f.t({ tr: "Limit hız (m/s)", en: "Terminal velocity (m/s)", de: "Grenzgeschw. (m/s)" }), f.n(v.v1, 1), f.n(v.v4, 1)],
+          ]));
+          return s;
+        },
         text: T(
           "Bilim şenliğinde bir ekip, özdeş kâğıt kek kalıplarını iç içe geçirip bir platformdan bırakıyor. Kalıpların biçimi aynı olduğundan hava direnci F = k·v² ile verilir (k sabit); iç içe kalıp sayısı arttıkça yalnız kütle artar. Kalıplar kısa sürede limit hıza ulaşıyor; ekip limit hızı ölçüp tabloya geçiriyor. Buna göre aşağıdaki soruları cevaplayınız.",
           "At a science fair a team stacks identical paper cake cases inside each other and drops them from a platform. The shape is the same, so the air resistance is F = k·v² (k constant); stacking more cases only increases the mass. The cases soon reach terminal velocity, which the team measures and enters in the table. Answer the following questions.",

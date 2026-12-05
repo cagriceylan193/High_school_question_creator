@@ -609,7 +609,7 @@
     scenarios: [
       {}, // 1: laboratuvar balistik sarkacı (ana şablon)
       { // 2: polis kriminal laboratuvarı
-        figure: sarkacSekil({ kind: "wood", rope: "ln" }),
+        figure: sarkacSekil({ kind: "wood", rope: "ln", ad: { tr: "Kriminal laboratuvar", en: "Forensic lab", de: "Kriminallabor" } }),
         text: T(
           "Bir kriminal laboratuvarda mermi hızını ölçmek için uzun iplerle tavana asılmış {M} kg kütleli bir ahşap takoz kullanılıyor. Kütlesi {mg} g olan mermi yatay olarak takoza ateşleniyor ve takozun içinde kalıyor. Takoz ve mermi birlikte salınarak ilk konumlarından en çok h = {h} cm yükseğe çıkıyor. (g = 10 m/s²; hava direnci önemsizdir; çarpışma çok kısa sürer.) Buna göre aşağıdaki soruları cevaplayınız.",
           "In a forensic laboratory, a wooden block of mass {M} kg hanging from the ceiling on long strings is used to measure the speed of a bullet. A bullet of mass {mg} g is fired horizontally into the block and stays inside it. Block and bullet swing together and rise at most h = {h} cm above their starting position. (g = 10 m/s²; air resistance is negligible; the collision is very short.) Answer the following questions.",
