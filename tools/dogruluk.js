@@ -3156,6 +3156,36 @@ const SOLVERS = {
   },
   "fiz11-ac-rlc-frekans-reaktans-degisim": {
     changes: (s) => {
+      const k = s.kurgu || 1, w = 2 * Math.PI * 50;
+      if (k === 2) {
+        // f = 50 Hz sabit; L ve C gerçek değerlere çevrilip elemanlar değiştirilir
+        const L = s.XL / w, C = 1 / (w * s.XC), j = s.j;
+        const L2 = L * [1, 3, 1, 0.25][j - 1], C2 = C * [0.5, 1, 2, 1][j - 1];
+        const st = (LL, CC) => { const xl = w * LL, xc = 1 / (w * CC); return [xl, xc, 1 / Math.hypot(s.R, xl - xc)]; };
+        const a = st(L, C), b = st(L2, C2);
+        return [[a[0], b[0]], [a[1], b[1]], [a[2], b[2]]];
+      }
+      if (k === 3 || k === 4) {
+        // RL (k=3) ya da RC (k=4): f = 50 Hz ; j. durumda f, L (ya da C) ve R değişir; faz = atan(X / R)
+        const f1 = 50, j = s.j;
+        if (k === 3) {
+          const L = s.XL / (2 * Math.PI * f1), fm = [2, 1, 1, 0.5][j - 1], Lm = [1, 1, 2, 1][j - 1], Rm = [1, 2, 2, 0.5][j - 1];
+          const st = (f, LL, R) => { const xl = 2 * Math.PI * f * LL; return [xl, Math.hypot(R, xl), Math.atan2(xl, R)]; };
+          const a = st(f1, L, s.R), b = st(f1 * fm, L * Lm, s.R * Rm);
+          return [[a[0], b[0]], [a[1], b[1]], [a[2], b[2]]];
+        }
+        const C = 1 / (2 * Math.PI * f1 * s.XC), fm = [2, 1, 1, 4][j - 1], Cm = [1, 1, 2, 1][j - 1], Rm = [1, 2, 2, 3][j - 1];
+        const st = (f, CC, R) => { const xc = 1 / (2 * Math.PI * f * CC); return [xc, Math.hypot(R, xc), Math.atan2(xc, R)]; };
+        const a = st(f1, C, s.R), b = st(f1 * fm, C * Cm, s.R * Rm);
+        return [[a[0], b[0]], [a[1], b[1]], [a[2], b[2]]];
+      }
+      if (k === 5) {
+        // L (mH), C (μF), R: f0 = 1/(2π√LC); rezonansta akım V/R; X_L(f0) = 2π f0 L
+        const kL = [1, 1, 4, 4, 2][s.j - 1], kC = [4, 1, 1, 4, 1][s.j - 1], kR = [1, 2, 1, 1, 0.5][s.j - 1];
+        const st = (L, C, R) => { const f0 = 1 / (2 * Math.PI * Math.sqrt(L * C)); return [f0, s.V / R, 2 * Math.PI * f0 * L]; };
+        const a = st(s.Lm * 1e-3, s.Cu * 1e-6, s.R), b = st(kL * s.Lm * 1e-3, kC * s.Cu * 1e-6, kR * s.R);
+        return [[a[0], b[0]], [a[1], b[1]], [a[2], b[2]]];
+      }
       const f1 = 50, f2 = f1 * [2, 3, 0.5][s.j - 1], L = s.XL / (2 * Math.PI * f1), C = 1 / (2 * Math.PI * f1 * s.XC);
       const st = (f) => { const xl = 2 * Math.PI * f * L, xc = 1 / (2 * Math.PI * f * C), im = xl - xc; return [xl, xc, 1 / Math.hypot(s.R, im)]; };
       const a = st(f1), b = st(f2);
