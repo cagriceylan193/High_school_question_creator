@@ -87,14 +87,27 @@
     return new XMLSerializer().serializeToString(root);
   }
 
+  // v2: viewBox'tan taşan metinleri içeri kaydır (kaba genişlik tahmini; v1 şekli birebir kalır)
+  function klampMetin(str, W, H) {
+    return str.replace(/<text x="(-?[\d.]+)" y="(-?[\d.]+)"([^>]*?)text-anchor="(\w+)"([^>]*)>([\s\S]*?)<\/text>/g, (m, xs, ys, o1, an, o2, ic) => {
+      const sz = /class="[^"]*\bmut\b/.test(o1 + o2) ? 12 : 13, wd = ic.replace(/<[^>]*>/g, "").length * sz * 0.58;
+      let x = +xs;
+      const lo = an === "start" ? x : an === "end" ? x - wd : x - wd / 2;
+      if (wd > W - 6) return m;
+      if (lo < 3) x += 3 - lo; else if (lo + wd > W - 3) x -= lo + wd - (W - 3);
+      let y = +ys; const hh = sz * 0.34;
+      if (y - hh < 0) y = hh; else if (y + hh > H) y = H - hh;
+      return x === +xs && y === +ys ? m : m.replace('x="' + xs + '" y="' + ys + '"', 'x="' + r(x) + '" y="' + r(y) + '"');
+    });
+  }
   function svg(w, h, aria) {
-    const parts = [];
+    const parts = [], v2 = !!(this && this.dimHalo);
     return {
       w, h,
       add(...xs) { for (const x of xs) if (x) parts.push(String(x)); return this; },
       toString() {
         return `<svg class="fig" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img"` +
-          (aria ? ` aria-label="${esc(aria)}"` : "") + ` xmlns="http://www.w3.org/2000/svg">${parts.join("")}</svg>`;
+          (aria ? ` aria-label="${esc(aria)}"` : "") + ` xmlns="http://www.w3.org/2000/svg">${(v2 ? klampMetin(parts.join(""), w, h) : parts.join(""))}</svg>`;
       },
     };
   }

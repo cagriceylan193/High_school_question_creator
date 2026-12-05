@@ -135,7 +135,7 @@
             f.dimH(cx, cx + r2, ys - 12, "r₂", false), f.dimH(cx, cx + r1, ys - 34, "r₁", false), f.dimH(cx + r2, cx + r1, ys - 56, "Δr = " + f.$("dr") + " m", false),
             f.dimV(xd, y2, y1, "Δh = " + f.$("dh") + " m", false), f.dashed(xd, y2, cx - 8, y2), f.dashed(xd, y1, cx - 8, y1));
           s.add(f.text(cx, y2 + 14, f.t({ tr: "sonra", en: "after", de: "danach" }), { size: 10, cls: "mut" }), f.text(cx, y1 + 14, f.t({ tr: "önce", en: "before", de: "vorher" }), { size: 10, cls: "mut" }),
-            f.text(300, ys + 12, f.t({ tr: "sıvı", en: "liquid", de: "Flüssigkeit" }), { a: "end", size: 11, cls: "mut" }), f.text(300, ys - 8, f.t({ tr: "hava", en: "air", de: "Luft" }), { a: "end", size: 11, cls: "mut" }));
+            f.text(300, ys + 106, f.t({ tr: "sıvı", en: "liquid", de: "Flüssigkeit" }), { a: "end", size: 11, cls: "mut" }), f.text(300, ys - 8, f.t({ tr: "hava", en: "air", de: "Luft" }), { a: "end", size: 11, cls: "mut" }));
           return s;
         },
         steps: T(
@@ -212,7 +212,7 @@
       f.dot(X([0, 0]), Y([0, 0]), 3),
       f.text(X([0, 0]) - 6, Y([0, 0]) + 14, "O", { cls: "b" }),
       f.text(X(M1e) - 4, Y(M1e) + 16, "M_1", { a: "end" }),
-      f.text(X(M2e) + (Math.cos(a) >= 0 ? 8 : -8), Y(M2e), "M_2", { a: Math.cos(a) >= 0 ? "start" : "end" }),
+      f.text(X(M2e) + ((Math.cos(a) >= 0) !== !!f.dimHalo ? 8 : -8), Y(M2e), "M_2", { a: (Math.cos(a) >= 0) !== !!f.dimHalo ? "start" : "end" }), // v2: etiket aynanın yansıyan ışın tarafının dışında
       alphaMark(),
       f.text(X(P1) + 30 * Math.cos(t / 2), Y(P1) - 30 * Math.sin(t / 2) + 4, f.$("th") + "°", { a: "start" }),
     );
@@ -464,9 +464,9 @@
         ],
         lures: null,
         text: T(
-          "Odak uzaklığı {f} cm olan kalın kenarlı (ıraksak) bir merceğin asal ekseni üzerine, mercekten {u} cm uzağa, asal eksene dik duran küçük bir cisim konuyor. Buna göre,",
-          "A small object standing perpendicular to the principal axis is placed on the principal axis of a diverging lens of focal length {f} cm, {u} cm from the lens.",
-          "Ein kleiner Gegenstand wird senkrecht zur optischen Achse auf die optische Achse einer Zerstreuungslinse mit der Brennweite {f} cm gestellt, {u} cm von der Linse entfernt."),
+          "Bir kapı gözetleme merceği (ıraksak mercek), odak uzaklığı {f} cm olan kalın kenarlı bir mercek gibi davranır. Dışarıda, merceğin asal ekseni üzerinde ve mercekten {u} cm ötede, eksene dik duran küçük bir oyuncak bulunuyor. Buna göre,",
+          "A door peephole acts like a thick-edged (diverging) lens of focal length {f} cm. Outside, on the principal axis and {u} cm from the lens, a small toy stands perpendicular to the axis.",
+          "Ein Türspion wirkt wie eine Zerstreuungslinse mit {f} cm Brennweite. Draußen steht auf der optischen Achse, {u} cm von der Linse entfernt, ein kleines Spielzeug senkrecht zur Achse."),
         steps: T(
           ["Iraksak mercekte kırılan ışınlar dağılır; uzantıları cisimle aynı tarafta kesişir. Cisim nerede olursa olsun görüntü sanal ve düzdür → I. yargı {if:s1|doğru|yanlış}.", "Görüntü her zaman cisimden küçüktür; büyütme f / (d + f) = {f} / {=u+f} = {=f/(u+f):2} &lt; 1 → II. yargı {if:s2|doğru|yanlış}.", "1/f = 1/d + 1/d' ve f = −{f} cm: 1/d' = −1/{f} − 1/{u} → |d'| = {u} · {f} / ({u} + {f}) = {v:1} cm. Yargıdaki değer {=if(s3, v, w):1} cm → III. yargı {if:s3|doğru|yanlış}."],
           ["In a diverging lens the refracted rays spread out; their extensions meet on the object's side. Wherever the object is, the image is virtual and upright → statement I is {if:s1|true|false}.", "The image is always smaller than the object; magnification f / (d + f) = {f} / {=u+f} = {=f/(u+f):2} &lt; 1 → statement II is {if:s2|true|false}.", "1/f = 1/d + 1/d' with f = −{f} cm: 1/d' = −1/{f} − 1/{u} → |d'| = {u} · {f} / ({u} + {f}) = {v:1} cm. The statement gives {=if(s3, v, w):1} cm → statement III is {if:s3|true|false}."],
@@ -629,10 +629,10 @@
           "On a theatre stage a point spotlight hangs directly above each of the actors K, L and M. The luminous intensities are {IK} cd, {IL} cd and {IM} cd, and their heights above the actors' heads are {hK} m, {hL} m and {hM} m respectively. How are the illuminances E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> on the actors' heads related? (Each actor is lit only by their own spotlight; the rays fall perpendicularly.)",
           "Auf einer Theaterbühne hängt genau über jedem der Schauspieler K, L und M ein punktförmiger Scheinwerfer. Die Lichtstärken sind {IK} cd, {IL} cd und {IM} cd, die Höhen über den Köpfen {hK} m, {hL} m und {hM} m. Wie verhalten sich die Beleuchtungsstärken E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> auf den Köpfen? (Jeder Schauspieler wird nur von seinem Scheinwerfer beleuchtet; das Licht fällt senkrecht ein.)"),
         figure: (v, f) => {
-          const s = f.svg(310, 150), H = Math.max(v.hK, v.hL, v.hM), sc = 100 / H;
+          const s = f.svg(310, 160), H = Math.max(v.hK, v.hL, v.hM), sc = 100 / H;
           [["K", 60, v.hK], ["L", 155, v.hL], ["M", 250, v.hM]].forEach(([lb, x, h]) => {
             const y = 130 - h * sc;
-            s.add(f.circle(x, y, 7, "lamp"), f.dashed(x, y + 7, x, 122), f.circle(x, 126, 5, "obj"), f.text(x, 146, lb, { cls: "b" }), f.text(x + 12, (y + 122) / 2, f.$("h" + lb) + " m", { a: "start", size: 11, cls: "mut" }));
+            s.add(f.circle(x, y, 7, "lamp"), f.dashed(x, y + 7, x, 122), f.circle(x, 126, 5, "obj"), f.text(x, 148, lb, { cls: "b" }), f.text(x + 12, (y + 122) / 2, f.$("h" + lb) + " m", { a: "start", size: 11, cls: "mut" }));
           });
           s.add(f.line(20, 131, 290, 131));
           return s;

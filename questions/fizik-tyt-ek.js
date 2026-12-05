@@ -1145,7 +1145,8 @@
         f.dashed(xb, y1 - 28, xb, y1 + 46), f.arrow(xa, y2, xb, y1, "acc", 8), f.dashed(xb, y1, xb + 70, y1), f.line(xb, y1, xr, y2, "acc"),
         f.text(xb - 18, y1 + 13, o.cV + "°", { a: "end", cls: "mut", halo: true }), f.text(200, (y1 + y2) / 2, f.t({ tr: "çekirdek: n = ", en: "core: n = ", de: "Kern: n = " }) + o.n1, { a: "start", halo: true }),
         f.text(30, y1 - 17, f.t({ tr: "kılıf: n = ?", en: "cladding: n = ?", de: "Mantel: n = ?" }), { a: "start", cls: "b", halo: true }), f.text(xb + 74, y1 - 8, "90°", { a: "start", cls: "mut", halo: true }),
-        f.text(170, 192, f.t({ tr: "ışık sınır açısıyla gelir; kılıfa teğet kırılır", en: "the light arrives at the critical angle and is refracted along the boundary", de: "Das Licht trifft im Grenzwinkel auf und wird entlang der Grenzfläche gebrochen" }), { size: 11, cls: "mut", halo: true }));
+        f.text(170, 186, f.t({ tr: "ışık sınır açısıyla gelir;", en: "the light arrives at the critical angle", de: "Das Licht trifft im Grenzwinkel auf" }), { size: 11, cls: "mut", halo: true }),
+        f.text(170, 201, f.t({ tr: "kılıfa teğet kırılır", en: "and is refracted along the boundary", de: "und wird entlang der Grenzfläche gebrochen" }), { size: 11, cls: "mut", halo: true }));
       return s;
     }
     const yb = 100, xe = 170, t1 = o.a1 * d2r, t2 = o.a2 * d2r, L = 80;
@@ -1205,7 +1206,7 @@
           const x0 = 150 - 50 * t1, x1 = 150, x2 = x1 + 40 * tx, x3 = x2 + 70 * t2;
           s.add(f.arrow(x0, 20, x1, 70, "acc"), f.line(x1, 70, x2, 110, "acc"), f.arrow(x2, 110, Math.min(x3, 285), 110 + 70 * Math.min(1, (285 - x2) / Math.max(1, x3 - x2)), "acc"));
           s.add(f.text(30, 50, "n = " + f.n(v.n1), { a: "start", cls: "mut" }), f.text(30, 92, "X: n = " + f.n(v.nX), { a: "start", cls: "mut" }), f.text(30, 160, "Y", { a: "start", cls: "b" }));
-          s.add(f.text(140, 40, f.$("a1") + "°", { a: "end", cls: "mut" }), f.text(270, 178, f.$("a2") + "°", { a: "end", cls: "mut" }));
+          s.add(f.dashed(x2, 110, x2, 165), f.text(158, 42, f.$("a1") + "°", { a: "start", cls: "mut", halo: true }), f.text(x2 - 6, 150, f.$("a2") + "°", { a: "end", cls: "mut", halo: true }));
           return s;
         },
         steps: T(
