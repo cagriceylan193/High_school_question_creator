@@ -54,4 +54,25 @@ S["fiz12-dalga-girisim-yol-farki-lambda"] = (s) => {
   const faz = (2 * Math.PI * (s.d2 - s.d1)) / lamb;
   return Math.round((faz / (2 * Math.PI)) * 1e9) / 1e9;
 };
+
+// ---- Basınç: kuvvet dengesi ve alan SI'da adım adım (g = 10) ----
+const G = 10, cm2m2 = (a) => a * 1e-4;
+S["fiz9-basinc-kati-ust-uste-devirme"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const N = (s.m1 + s.m2) * G; return N / cm2m2(s.A); }
+  if (k === 2) { const W = s.m * G; return W / (cm2m2(s.b * s.c)) - W / (cm2m2(s.a * s.b)); }
+  if (k === 3) { const pL = (s.m2 * G) / cm2m2(s.A2), pT = ((s.m1 + s.m2) * G) / cm2m2(s.A1); return pT / pL; }
+  if (k === 4) { const N = s.m * G - s.T; return N / cm2m2(s.A); }
+  return ((s.m + s.b) * G) / cm2m2(s.A);
+};
+S["fiz9-basinc-sivi-katmanli-kap"] = (s) => {
+  const k = s.kurgu, rho = (g) => g * 1000, cm = (x) => x / 100;
+  if (k === 1) return rho(s.d) * G * cm(s.h1) + rho(1) * G * cm(s.h2);
+  if (k === 2) return (1e5 + rho(1) * G * s.h) / 1e3;                      // kPa
+  if (k === 3) { // ara yüzeyde basınç eşitliği: ρy·g·hy = ρs·g·hs → ρy
+    const Ps = rho(1) * G * cm(s.hw); return Ps / (G * cm(s.ho));
+  }
+  if (k === 4) { const P = (s.m * G) / cm2m2(s.A2); return P * cm2m2(s.A1); }  // Pascal: küçük pistondaki kuvvet
+  const P = rho(1) * G * cm(s.h); return P * cm2m2(s.L * s.W);
+};
 module.exports = S;

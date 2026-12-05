@@ -358,4 +358,185 @@
       },
     ],
   });
+
+  // =============== AİLE: basinc-iki-adim (9 | basinc, zor) ===============
+  const A_BAS = "basinc-iki-adim";
+  const basinc = (t) => add("basinc", 9, { aile: A_BAS, level: 3, ...t });
+  const cm2 = (f, k) => k + " cm²";
+
+  // ---------- 5) Katı basıncı: iki adımlı durumlar ----------
+  basinc({
+    id: "fiz9-basinc-kati-ust-uste-devirme", unit: "Pa",
+    scenarios: [
+      { // k1 üstüne ikinci blok konuyor: yeni basınç
+        vars: { m1: { values: [4, 6, 8, 10] }, m2: { values: [2, 3, 4, 5, 6] }, A: { values: [20, 25, 40, 50, 100] } },
+        answer: "(m1 + m2) * 100000 / A", decimals: 0,
+        distractors: ["m1 * 100000 / A", "(m1 + m2) * 10000 / A", "(m1 + m2) * 10 / A", "m2 * 100000 / A", "(m1 + m2) * 100000 / (2 * A)"],
+        figure: (v, f) => { const s = f.svg(320, 150); s.add(f.zemin("plain", 20, 300, 128), f.nesne("block", 100, 94, 90, 34, "m₁"), f.nesne("block", 118, 62, 54, 32, "m₂"), f.text(210, 112, "A = " + f.$("A") + " cm²", { a: "start", cls: "mut", halo: true })); return s; },
+        text: X((w) => w("Yatay masanın üzerindeki {m1} kg kütleli blokun masaya değen yüzeyinin alanı {A} cm²'dir. Bu bloğun üzerine, alt bloktan daha küçük yüzeyli {m2} kg kütleli ikinci bir blok konuluyor. Buna göre alt bloğun masaya uyguladığı basınç kaç Pa olur? (g = 10 m/s²)",
+          "A {m1} kg block on a horizontal table touches the table with a face of area {A} cm². A second block of {m2} kg and smaller face is placed on top of it. What is the pressure the lower block then exerts on the table, in Pa? (g = 10 m/s²)",
+          "Ein {m1} kg schwerer Block auf einem waagerechten Tisch berührt den Tisch mit einer Fläche von {A} cm². Auf ihn wird ein zweiter Block der Masse {m2} kg mit kleinerer Fläche gelegt. Welchen Druck übt der untere Block dann auf den Tisch aus, in Pa? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Masaya yapılan kuvvet iki bloğun toplam ağırlığıdır: F = (m₁ + m₂)·g = ({m1} + {m2}) · 10 = {=(m1+m2)*10:0} N.", "The force on the table is the total weight of both blocks: F = (m₁ + m₂)·g = ({m1} + {m2}) · 10 = {=(m1+m2)*10:0} N.", "Die Kraft auf den Tisch ist das Gesamtgewicht beider Blöcke: F = (m₁ + m₂)·g = ({m1} + {m2}) · 10 = {=(m1+m2)*10:0} N."),
+          w("Alan masayla alt blok arasındadır: A = {A} cm² = {=A/10000:4} m². P = F / A = {=(m1+m2)*10:0} / {=A/10000:4} = {=(m1+m2)*100000/A:0} Pa.", "The area is that between the table and the lower block: A = {A} cm² = {=A/10000:4} m². P = F / A = {=(m1+m2)*10:0} / {=A/10000:4} = {=(m1+m2)*100000/A:0} Pa.", "Die Fläche ist die zwischen Tisch und unterem Block: A = {A} cm² = {=A/10000:4} m². P = F / A = {=(m1+m2)*10:0} / {=A/10000:4} = {=(m1+m2)*100000/A:0} Pa."),
+        ]),
+      },
+      { // k2 dikdörtgen prizma yan yatırılıp dikilince: basınç artışı
+        vars: { m: { values: [4, 6, 8, 10, 12] }, a: { values: [40, 50] }, b: { values: [20, 25] }, c: { values: [5, 10] } },
+        answer: "m * 100000 * (1 / (b * c) - 1 / (a * b))", decimals: 0,
+        distractors: ["m * 100000 / (b * c)", "m * 100000 / (a * b)", "m * 100000 * (1 / (b * c) + 1 / (a * b))", "m * 10000 * (1 / (b * c) - 1 / (a * b))", "m * 100000 * (1 / (a * c) - 1 / (a * b))"],
+        figure: (v, f) => {
+          const s = f.svg(340, 150), k = 1.4;
+          const A = v.a * k * 0.9, C = v.c * k * 3, B = v.b * k * 0.9;
+          s.add(f.zemin("plain", 10, 330, 128), f.cisimSekli(20 + A / 2, 128 - C / 2, A, C, "blok"), f.dimH(20, 20 + A, 128 - C - 8, "a = " + f.$("a") + " cm", false), f.dimV(20 + A + 8, 128 - C, 128, "c = " + f.$("c") + " cm", false),
+            f.arrow(190, 80, 214, 80, "acc"), f.cisimSekli(250 + B / 2, 128 - A / 2.2, B, A / 1.1, "blok"), f.dimH(250, 250 + B, 128 - A / 1.1 - 8, "b = " + f.$("b") + " cm", false));
+          return s;
+        },
+        text: X((w) => w("Kütlesi {m} kg olan dikdörtgenler prizması biçimli bir tahta blok, kenar uzunlukları a = {a} cm, b = {b} cm ve c = {c} cm olacak biçimde en geniş yüzeyi (a × b) üzerinde yatay masada duruyor. Blok, en dar yüzeyi (b × c) masaya gelecek biçimde ayakta durdurulursa masaya yaptığı basınç kaç Pa artar? (g = 10 m/s²)",
+          "A wooden block shaped like a rectangular prism of mass {m} kg with edges a = {a} cm, b = {b} cm and c = {c} cm rests on a horizontal table on its largest face (a × b). If it is stood on its smallest face (b × c), by how many Pa does the pressure on the table increase? (g = 10 m/s²)",
+          "Ein quaderförmiger Holzblock der Masse {m} kg mit den Kanten a = {a} cm, b = {b} cm und c = {c} cm liegt auf seiner größten Fläche (a × b) auf einem waagerechten Tisch. Wird er auf seine kleinste Fläche (b × c) gestellt, um wie viel Pa steigt der Druck auf den Tisch? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Kuvvet değişmez: F = m·g = {m} · 10 = {=m*10:0} N. Basınç yalnız alana bağlı olarak değişir.", "The force does not change: F = m·g = {m} · 10 = {=m*10:0} N. Only the area changes the pressure.", "Die Kraft ändert sich nicht: F = m·g = {m} · 10 = {=m*10:0} N. Nur die Fläche ändert den Druck."),
+          w("Yatarken: A₁ = {a}·{b} = {=a*b:0} cm² = {=a*b/10000:4} m², P₁ = {=m*10:0} / {=a*b/10000:4} = {=m*100000/(a*b):0} Pa.", "Lying: A₁ = {a}·{b} = {=a*b:0} cm² = {=a*b/10000:4} m², P₁ = {=m*10:0} / {=a*b/10000:4} = {=m*100000/(a*b):0} Pa.", "Liegend: A₁ = {a}·{b} = {=a*b:0} cm² = {=a*b/10000:4} m², P₁ = {=m*10:0} / {=a*b/10000:4} = {=m*100000/(a*b):0} Pa."),
+          w("Ayakta: A₂ = {b}·{c} = {=b*c:0} cm² = {=b*c/10000:4} m², P₂ = {=m*10:0} / {=b*c/10000:4} = {=m*100000/(b*c):0} Pa.", "Standing: A₂ = {b}·{c} = {=b*c:0} cm² = {=b*c/10000:4} m², P₂ = {=m*10:0} / {=b*c/10000:4} = {=m*100000/(b*c):0} Pa.", "Stehend: A₂ = {b}·{c} = {=b*c:0} cm² = {=b*c/10000:4} m², P₂ = {=m*10:0} / {=b*c/10000:4} = {=m*100000/(b*c):0} Pa."),
+          w("Artış: ΔP = P₂ − P₁ = {=m*100000/(b*c):0} − {=m*100000/(a*b):0} = {=m*100000*(1/(b*c)-1/(a*b)):0} Pa.", "Increase: ΔP = P₂ − P₁ = {=m*100000/(b*c):0} − {=m*100000/(a*b):0} = {=m*100000*(1/(b*c)-1/(a*b)):0} Pa.", "Zunahme: ΔP = P₂ − P₁ = {=m*100000/(b*c):0} − {=m*100000/(a*b):0} = {=m*100000*(1/(b*c)-1/(a*b)):0} Pa."),
+        ]),
+      },
+      { // k3 geniş blok üstünde dar blok: masa basıncı / ara yüz basıncı oranı
+        vars: { m1: { values: [4, 5, 6, 8, 10] }, m2: { values: [2, 3, 4, 5] }, r: { values: [2, 3, 4] }, A2: { values: [20, 25, 40] }, A1: "r * A2", Z: "(m1 + m2) / (m2 * r)" },
+        where: "abs(10 * Z - round(10 * Z)) < 0.000001",
+        answer: "Z", unit: "", decimals: 1,
+        distractors: ["(m1 + m2) / m2", "m1 / (m2 * r)", "(m1 + m2) * r / m2", "m2 * r / (m1 + m2)", "(m1 + m2) / (m2 * r) + 1"],
+        figure: (v, f) => { const s = f.svg(330, 150); s.add(f.zemin("plain", 20, 310, 128), f.nesne("block", 60, 92, 150, 36, "K"), f.nesne("block", 100, 60, 70, 32, "L"), f.text(222, 112, "A₁ = " + f.$("A1") + " cm²", { a: "start", cls: "mut", halo: true }), f.text(182, 76, "A₂ = " + f.$("A2") + " cm²", { a: "start", cls: "mut", halo: true }), f.text(160, 146, "m₁ = " + f.$("m1") + " kg,  m₂ = " + f.$("m2") + " kg", { cls: "mut", halo: true })); return s; },
+        text: X((w) => w("Masa üzerindeki K bloğunun kütlesi {m1} kg, masayla temas yüzeyi {A1} cm²'dir. K'nin üzerinde kütlesi {m2} kg olan L bloğu, K ile {A2} cm²'lik yüzeyle temas ediyor. K ve L birlikte masaya P<sub>masa</sub>, L ise K'ye P<sub>L</sub> basıncı uyguluyor. P<sub>masa</sub> / P<sub>L</sub> oranı kaçtır?",
+          "Block K of mass {m1} kg stands on a table with a contact area of {A1} cm². Block L of mass {m2} kg rests on K with a contact area of {A2} cm². K and L together exert a pressure P<sub>table</sub> on the table, and L exerts P<sub>L</sub> on K. What is the ratio P<sub>table</sub> / P<sub>L</sub>?",
+          "Der Block K der Masse {m1} kg steht mit einer Kontaktfläche von {A1} cm² auf einem Tisch. Der Block L der Masse {m2} kg liegt mit {A2} cm² Kontaktfläche auf K. K und L üben zusammen den Druck P<sub>Tisch</sub> auf den Tisch aus, L übt auf K den Druck P<sub>L</sub> aus. Wie groß ist das Verhältnis P<sub>Tisch</sub> / P<sub>L</sub>?")),
+        steps: X((w) => [
+          w("L'nin K'ye basıncı: P<sub>L</sub> = m₂·g / A₂ = {=m2*10:0} / A₂ ({A2} cm²).", "Pressure of L on K: P<sub>L</sub> = m₂·g / A₂ = {=m2*10:0} / A₂ ({A2} cm²).", "Druck von L auf K: P<sub>L</sub> = m₂·g / A₂ = {=m2*10:0} / A₂ ({A2} cm²)."),
+          w("Masaya basınç: P<sub>masa</sub> = (m₁ + m₂)·g / A₁ = {=(m1+m2)*10:0} / A₁ ({A1} cm²).", "Pressure on the table: P<sub>table</sub> = (m₁ + m₂)·g / A₁ = {=(m1+m2)*10:0} / A₁ ({A1} cm²).", "Druck auf den Tisch: P<sub>Tisch</sub> = (m₁ + m₂)·g / A₁ = {=(m1+m2)*10:0} / A₁ ({A1} cm²)."),
+          w("Oran = P<sub>masa</sub> / P<sub>L</sub> = [(m₁ + m₂) / m₂] · [A₂ / A₁] = {=(m1+m2)/m2:2} · 1/{r} = {Z}.", "Ratio = P<sub>table</sub> / P<sub>L</sub> = [(m₁ + m₂) / m₂] · [A₂ / A₁] = {=(m1+m2)/m2:2} · 1/{r} = {Z}.", "Verhältnis = P<sub>Tisch</sub> / P<sub>L</sub> = [(m₁ + m₂) / m₂] · [A₂ / A₁] = {=(m1+m2)/m2:2} · 1/{r} = {Z}."),
+        ]),
+      },
+      { // k4 ip yukarı çekiyor: ağırlık − T
+        vars: { m: { values: [4, 5, 6, 8, 10] }, T: { values: [10, 20, 30] }, A: { values: [20, 25, 40, 50] } },
+        answer: "(10 * m - T) * 10000 / A", decimals: 0,
+        distractors: ["(10 * m + T) * 10000 / A", "10 * m * 10000 / A", "(10 * m - T) / A", "abs(m - T) * 10000 / A", "T * 10000 / A"],
+        figure: (v, f) => { const s = f.svg(300, 150); s.add(f.zemin("plain", 20, 280, 128), f.nesne("block", 110, 92, 70, 36, "m"), f.arrow(145, 90, 145, 30, "acc"), f.text(153, 52, "T = " + f.$("T") + " N", { a: "start", cls: "acc", halo: true }), f.text(200, 112, "A = " + f.$("A") + " cm²", { a: "start", cls: "mut", halo: true })); return s; },
+        text: X((w) => w("Yatay zemindeki {m} kg kütleli bir sandığın zemine değen yüzeyi {A} cm²'dir. Sandığa bağlı bir ip düşey olarak yukarı doğru {T} N'luk kuvvetle çekiliyor, sandık yerde kalıyor. Buna göre sandığın zemine yaptığı basınç kaç Pa'dır? (g = 10 m/s²)",
+          "A {m} kg crate stands on level ground with a contact area of {A} cm². A rope tied to it pulls vertically upward with a force of {T} N, and the crate stays on the ground. What is the pressure the crate exerts on the ground, in Pa? (g = 10 m/s²)",
+          "Eine {m} kg schwere Kiste steht mit {A} cm² Kontaktfläche auf ebenem Boden. Ein an ihr befestigtes Seil zieht mit {T} N senkrecht nach oben, die Kiste bleibt am Boden. Welchen Druck übt die Kiste auf den Boden aus, in Pa? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Düşeyde denge: zeminin tepkisi N = m·g − T = {=m*10:0} − {T} = {=10*m-T:0} N. Sandığın zemine uyguladığı kuvvet de N kadardır.", "Vertical equilibrium: the normal force N = m·g − T = {=m*10:0} − {T} = {=10*m-T:0} N. The crate presses on the ground with the same force.", "Vertikales Gleichgewicht: Normalkraft N = m·g − T = {=m*10:0} − {T} = {=10*m-T:0} N. Mit derselben Kraft drückt die Kiste auf den Boden."),
+          w("P = N / A = {=10*m-T:0} / {=A/10000:4} = {=(10*m-T)*10000/A:0} Pa.", "P = N / A = {=10*m-T:0} / {=A/10000:4} = {=(10*m-T)*10000/A:0} Pa.", "P = N / A = {=10*m-T:0} / {=A/10000:4} = {=(10*m-T)*10000/A:0} Pa."),
+        ]),
+      },
+      { // k5 çantalı kişi tek ayak
+        vars: { m: { values: [40, 50, 60, 70] }, b: { values: [5, 10] }, A: { values: [200, 250, 400, 500] } },
+        answer: "(m + b) * 100000 / A", decimals: 0,
+        distractors: ["(m + b) * 100000 / (2 * A)", "m * 100000 / A", "(m + b) * 10000 / A", "(m + b) * 10 / A"],
+        figure: (v, f) => { const s = f.svg(300, 150); s.add(f.zemin("plain", 20, 280, 130), f.kisi(110, 130, 96, 1), f.rect(88, 66, 10, 20, "obj", 2), f.text(78, 56, FC(f, "çanta", "bag", "Rucksack"), { cls: "mut", halo: true, a: "end" }), f.text(150, 112, FC(f, "tek ayak: A = " + f.$("A") + " cm²", "one foot: A = " + f.$("A") + " cm²", "ein Fuß: A = " + f.$("A") + " cm²"), { a: "start", cls: "mut", halo: true })); return s; },
+        text: X((w) => w("Kütlesi {m} kg olan bir kişi, kütlesi {b} kg olan bir çantayı sırtına alıp tek ayağı üzerinde duruyor. Ayakkabısının zemine değen alanı {A} cm² olduğuna göre zemine uyguladığı basınç kaç Pa'dır? (g = 10 m/s²)",
+          "A person of mass {m} kg carries a {b} kg bag on the back and stands on one foot. If the area of the shoe touching the ground is {A} cm², what pressure does the person exert on the ground, in Pa? (g = 10 m/s²)",
+          "Eine Person der Masse {m} kg trägt einen {b} kg schweren Rucksack und steht auf einem Bein. Wenn die Schuhfläche auf dem Boden {A} cm² beträgt, welchen Druck übt sie auf den Boden aus, in Pa? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Zemine uygulanan kuvvet kişi ve çantanın toplam ağırlığıdır: F = ({m} + {b}) · 10 = {=(m+b)*10:0} N.", "The force on the ground is the total weight of the person and the bag: F = ({m} + {b}) · 10 = {=(m+b)*10:0} N.", "Die Kraft auf den Boden ist das Gesamtgewicht von Person und Rucksack: F = ({m} + {b}) · 10 = {=(m+b)*10:0} N."),
+          w("Tek ayak: A = {A} cm² = {=A/10000:4} m²; P = F / A = {=(m+b)*10:0} / {=A/10000:4} = {=(m+b)*100000/A:0} Pa.", "One foot: A = {A} cm² = {=A/10000:4} m²; P = F / A = {=(m+b)*10:0} / {=A/10000:4} = {=(m+b)*100000/A:0} Pa.", "Ein Fuß: A = {A} cm² = {=A/10000:4} m²; P = F / A = {=(m+b)*10:0} / {=A/10000:4} = {=(m+b)*100000/A:0} Pa."),
+        ]),
+      },
+    ],
+  });
+
+  // ---------- 6) Sıvı basıncı: katmanlı kap, derinlik, U borusu, hidrolik, taban kuvveti ----------
+  basinc({
+    id: "fiz9-basinc-sivi-katmanli-kap", unit: "Pa",
+    scenarios: [
+      { // k1 üst üste iki sıvı: taban basıncı
+        vars: { d: { values: [0.8, 0.9] }, h1: { values: [10, 15, 20, 25] }, h2: { values: [10, 15, 20, 30] } },
+        answer: "100 * (d * h1 + h2)", decimals: 0,
+        distractors: ["100 * d * h1", "100 * (h1 + h2)", "10 * (d * h1 + h2)", "100 * (d * h2 + h1)", "100 * h2"],
+        figure: (v, f) => {
+          const s = f.svg(300, 170), h2 = v.h2 * 2.4, h1 = v.h1 * 2.4, yb = 150;
+          s.add(f.kapSivi(70, yb - 110, 120, 110, h2, { cls: "liq", lh2: h1, cls2: "liq2" }), f.dimV(58, yb - h2, yb, "", true), f.text(52, yb - h2 / 2, f.$("h2") + " cm", { a: "end", cls: "mut", halo: true }),
+            f.dimV(204, yb - h2 - h1, yb - h2, "", false), f.text(212, yb - h2 - h1 / 2, f.$("h1") + " cm", { a: "start", cls: "mut", halo: true }),
+            f.text(130, yb - h2 - h1 / 2, FC(f, "yağ", "oil", "Öl"), { halo: true }), f.text(130, yb - h2 / 2, FC(f, "su", "water", "Wasser"), { halo: true }), f.text(240, 24, "d = " + f.$("d") + " g/cm³", { cls: "mut", halo: true }));
+          return s;
+        },
+        text: X((w) => w("Şekildeki kapta karışmayan iki sıvı vardır: altta yüksekliği {h2} cm olan su (1 g/cm³), üstte yüksekliği {h1} cm olan yoğunluğu {d} g/cm³ olan yağ. Kabın tabanındaki sıvı basıncı kaç Pa'dır? (g = 10 m/s²)",
+          "The vessel in the figure contains two immiscible liquids: water (1 g/cm³) {h2} cm deep at the bottom and oil of density {d} g/cm³ {h1} cm deep on top. What is the liquid pressure at the bottom of the vessel, in Pa? (g = 10 m/s²)",
+          "Das Gefäß in der Abbildung enthält zwei nicht mischbare Flüssigkeiten: unten {h2} cm Wasser (1 g/cm³), oben {h1} cm Öl der Dichte {d} g/cm³. Wie groß ist der Flüssigkeitsdruck am Gefäßboden in Pa? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Her katmanın basıncı ρ·g·h ile bulunur ve katmanlar toplanır: P = ρ<sub>yağ</sub>·g·h₁ + ρ<sub>su</sub>·g·h₂.", "The pressure of each layer is ρ·g·h and the layers add up: P = ρ<sub>oil</sub>·g·h₁ + ρ<sub>water</sub>·g·h₂.", "Der Druck jeder Schicht ist ρ·g·h, die Schichten addieren sich: P = ρ<sub>Öl</sub>·g·h₁ + ρ<sub>Wasser</sub>·g·h₂."),
+          w("Yağ: {=d*1000:0} · 10 · {=h1/100:2} = {=100*d*h1:0} Pa. Su: 1000 · 10 · {=h2/100:2} = {=100*h2:0} Pa.", "Oil: {=d*1000:0} · 10 · {=h1/100:2} = {=100*d*h1:0} Pa. Water: 1000 · 10 · {=h2/100:2} = {=100*h2:0} Pa.", "Öl: {=d*1000:0} · 10 · {=h1/100:2} = {=100*d*h1:0} Pa. Wasser: 1000 · 10 · {=h2/100:2} = {=100*h2:0} Pa."),
+          w("P = {=100*d*h1:0} + {=100*h2:0} = {=100*(d*h1+h2):0} Pa.", "P = {=100*d*h1:0} + {=100*h2:0} = {=100*(d*h1+h2):0} Pa.", "P = {=100*d*h1:0} + {=100*h2:0} = {=100*(d*h1+h2):0} Pa."),
+        ]),
+      },
+      { // k2 göl: açık hava basıncı + sıvı basıncı
+        vars: { h: { values: [5, 8, 10, 12, 15, 20] } },
+        answer: "100 + 10 * h", unit: "kPa", decimals: 0,
+        distractors: ["10 * h", "100 * h", "100 + h", "10 * (100 + h)", "100 - 10 * h"],
+        figure: (v, f) => {
+          const s = f.svg(300, 170), top = 44, hy = Math.min(14 * v.h / 3, 100) + 6, ytop = top;
+          s.add(f.rect(40, top, 220, 116, "liq"), f.su(40, 260, top), f.text(150, 26, "P₀ = 100 kPa", { cls: "mut", halo: true }), f.circle(110, top + hy + 10, 9, "obj"), f.text(110, top + hy + 10, FC(f, "D", "D", "T"), { size: 10 }),
+            f.dimV(190, top, top + hy + 10, "", false), f.text(198, top + (hy + 10) / 2, "h = " + f.$("h") + " m", { a: "start", halo: true }), f.polyline([[40, top], [40, top + 116], [260, top + 116], [260, top]], "ln thick"));
+          return s;
+        },
+        text: X((w) => w("Bir gölde su yüzeyinin {h} m altında bulunan dalgıç (D) üzerine gelen toplam basınç kaç kPa'dır? (Açık hava basıncı 100 kPa, suyun yoğunluğu 1000 kg/m³, g = 10 m/s²)",
+          "What is the total pressure on a diver (D) {h} m below the surface of a lake, in kPa? (atmospheric pressure 100 kPa, density of water 1000 kg/m³, g = 10 m/s²)",
+          "Wie groß ist der Gesamtdruck auf einen Taucher (T), der sich {h} m unter der Oberfläche eines Sees befindet, in kPa? (Luftdruck 100 kPa, Dichte des Wassers 1000 kg/m³, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Su basıncı: P<sub>su</sub> = ρ·g·h = 1000 · 10 · {h} = {=10*h*1000:0} Pa = {=10*h:0} kPa.", "Water pressure: P<sub>water</sub> = ρ·g·h = 1000 · 10 · {h} = {=10*h*1000:0} Pa = {=10*h:0} kPa.", "Wasserdruck: P<sub>Wasser</sub> = ρ·g·h = 1000 · 10 · {h} = {=10*h*1000:0} Pa = {=10*h:0} kPa."),
+          w("Dalgıç açık hava basıncını da taşır: P = P₀ + P<sub>su</sub> = 100 + {=10*h:0} = {=100+10*h:0} kPa.", "The diver also carries the atmospheric pressure: P = P₀ + P<sub>water</sub> = 100 + {=10*h:0} = {=100+10*h:0} kPa.", "Der Taucher trägt auch den Luftdruck: P = P₀ + P<sub>Wasser</sub> = 100 + {=10*h:0} = {=100+10*h:0} kPa."),
+        ]),
+      },
+      { // k3 U borusu: yağın yoğunluğu
+        vars: { ho: { values: [10, 15, 20] }, hw: { values: [6, 8, 9, 12, 16, 18] } },
+        where: ["hw < ho", "abs(1000 * hw / ho - round(1000 * hw / ho)) < 0.000001"],
+        answer: "1000 * hw / ho", unit: "kg/m³", decimals: 0,
+        distractors: ["1000 * ho / hw", "hw / ho", "1000 * (ho - hw)", "100 * hw / ho", "1000 * hw / (ho + hw)"],
+        figure: (v, f) => {
+          const s = f.svg(300, 218), yLA = 130, yRA = yLA - 3 * v.hw, yLB = yLA - 3 * v.ho;
+          s.add(f.uTube({ yLA, yRA, A: "liq-stroke", yLB, B: "liq2-stroke" }), f.dashed(40, yLA, 200, yLA), f.dimV(42, yLB, yLA, "", true), f.text(36, (yLB + yLA) / 2, "h = " + f.$("ho") + " cm", { a: "end", cls: "mut", halo: true }),
+            f.dimV(214, yRA, yLA, "", false), f.text(222, (yRA + yLA) / 2, "h = " + f.$("hw") + " cm", { a: "start", cls: "mut", halo: true }), f.text(83, 28, FC(f, "yağ", "oil", "Öl"), { halo: true }), f.text(183, 28, FC(f, "su", "water", "Wasser"), { halo: true }));
+          return s;
+        },
+        text: X((w) => w("Şekildeki U borusunun sol koluna su ile karışmayan bir yağ konuyor. Denge kurulunca yağ sütununun yüksekliği {ho} cm, sağ koldaki su yüzeyinin, yağ–su ara yüzeyinin hizasından yüksekliği {hw} cm oluyor. Suyun yoğunluğu 1000 kg/m³ olduğuna göre yağın yoğunluğu kaç kg/m³'tür?",
+          "An oil that does not mix with water is poured into the left arm of the U-tube shown. At equilibrium the oil column is {ho} cm high, and the water surface in the right arm stands {hw} cm above the level of the oil–water interface. If the density of water is 1000 kg/m³, what is the density of the oil, in kg/m³?",
+          "In den linken Schenkel des gezeigten U-Rohres wird ein mit Wasser nicht mischbares Öl gegossen. Im Gleichgewicht ist die Ölsäule {ho} cm hoch, und die Wasseroberfläche im rechten Schenkel liegt {hw} cm über der Öl-Wasser-Grenzfläche. Die Dichte des Wassers beträgt 1000 kg/m³. Wie groß ist die Dichte des Öls in kg/m³?")),
+        steps: X((w) => [
+          w("Ara yüzey hizasında iki koldaki basınç eşittir: ρ<sub>yağ</sub>·g·h<sub>yağ</sub> = ρ<sub>su</sub>·g·h<sub>su</sub>.", "At the level of the interface the pressures in both arms are equal: ρ<sub>oil</sub>·g·h<sub>oil</sub> = ρ<sub>water</sub>·g·h<sub>water</sub>.", "In Höhe der Grenzfläche sind die Drücke in beiden Schenkeln gleich: ρ<sub>Öl</sub>·g·h<sub>Öl</sub> = ρ<sub>Wasser</sub>·g·h<sub>Wasser</sub>."),
+          w("ρ<sub>yağ</sub> = 1000 · {hw} / {ho} = {=1000*hw/ho:0} kg/m³.", "ρ<sub>oil</sub> = 1000 · {hw} / {ho} = {=1000*hw/ho:0} kg/m³.", "ρ<sub>Öl</sub> = 1000 · {hw} / {ho} = {=1000*hw/ho:0} kg/m³."),
+        ]),
+      },
+      { // k4 hidrolik kriko: gerekli kuvvet
+        vars: { m: { values: [50, 100, 150, 200, 250, 300, 400, 500] }, r: { values: [5, 10, 20, 25, 50] }, A1: { values: [4, 5, 8, 10] }, A2: "r * A1" },
+        answer: "10 * m / r", unit: "N", decimals: 0,
+        distractors: ["10 * m * r", "m / r", "10 * m", "m * r", "10 * m / (r * r)"],
+        figure: (v, f) => f.hidrolikSekli({ mod: "kriko", a1: "A₁ = " + f.$("A1") + " cm²", a2: "A₂ = " + f.$("A2") + " cm²" }),
+        text: X((w) => w("Hidrolik krikonun küçük pistonunun alanı {A1} cm², büyük pistonunun alanı {A2} cm²'dir. Büyük piston üzerindeki {m} kg kütleli yükü dengede tutmak için küçük pistona uygulanması gereken kuvvet kaç N'dur? (Piston ağırlıkları önemsizdir, g = 10 m/s².)",
+          "The small piston of a hydraulic jack has an area of {A1} cm² and the large piston {A2} cm². What force must be applied to the small piston to hold a {m} kg load on the large piston in equilibrium? (Piston weights are negligible, g = 10 m/s².)",
+          "Der kleine Kolben eines hydraulischen Wagenhebers hat {A1} cm², der große {A2} cm² Fläche. Welche Kraft muss auf den kleinen Kolben wirken, damit eine {m} kg schwere Last auf dem großen Kolben im Gleichgewicht bleibt? (Kolbengewichte vernachlässigbar, g = 10 m/s².)")),
+        steps: X((w) => [
+          w("Büyük pistondaki yükün ağırlığı: F₂ = m·g = {m} · 10 = {=m*10:0} N.", "Weight of the load on the large piston: F₂ = m·g = {m} · 10 = {=m*10:0} N.", "Gewicht der Last auf dem großen Kolben: F₂ = m·g = {m} · 10 = {=m*10:0} N."),
+          w("Pascal ilkesi: F₁ / A₁ = F₂ / A₂ → F₁ = {=m*10:0} · {A1} / {A2} = {=10*m/r:0} N.", "Pascal's principle: F₁ / A₁ = F₂ / A₂ → F₁ = {=m*10:0} · {A1} / {A2} = {=10*m/r:0} N.", "Pascalsches Prinzip: F₁ / A₁ = F₂ / A₂ → F₁ = {=m*10:0} · {A1} / {A2} = {=10*m/r:0} N."),
+        ]),
+      },
+      { // k5 akvaryum: taban kuvveti
+        vars: { L: { values: [40, 50, 60] }, W: { values: [20, 30] }, h: { values: [20, 30, 40] } },
+        answer: "h * L * W / 100", unit: "N", decimals: 0,
+        distractors: ["100 * h", "h * L * W / 10", "h * L * W / 1000", "h * L * W", "h * L / 10"],
+        figure: (v, f) => {
+          const s = f.svg(320, 160), w = v.L * 3.2, hh = v.h * 2.6;
+          s.add(f.kapSivi(30, 140 - hh - 12, w, hh + 12, hh, { kind: "akvaryum" }), f.dimH(30, 30 + w, 150, "L = " + f.$("L") + " cm", true), f.dimV(30 + w + 12, 140 - hh, 140, "", false), f.text(30 + w + 20, 140 - hh / 2, "h = " + f.$("h") + " cm", { a: "start", cls: "mut", halo: true }), f.text(30 + w / 2, 140 - hh / 2, FC(f, "taban genişliği " + f.$("W") + " cm", "base width " + f.$("W") + " cm", "Bodenbreite " + f.$("W") + " cm"), { cls: "mut", halo: true }));
+          return s;
+        },
+        text: X((w) => w("Tabanı {L} cm × {W} cm olan dikdörtgen biçimli bir akvaryumda su yüksekliği {h} cm'dir. Suyun akvaryumun tabanına uyguladığı kuvvet kaç N'dur? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s², açık hava basıncı hesaba katılmayacak)",
+          "A rectangular aquarium with a base of {L} cm × {W} cm holds water {h} cm deep. What is the force the water exerts on the base of the aquarium, in N? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 m/s², ignore atmospheric pressure)",
+          "Ein rechteckiges Aquarium mit der Grundfläche {L} cm × {W} cm enthält Wasser bis {h} cm Höhe. Welche Kraft übt das Wasser auf den Boden des Aquariums aus, in N? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s², Luftdruck vernachlässigen)")),
+        steps: X((w) => [
+          w("Tabandaki sıvı basıncı: P = ρ·g·h = 1000 · 10 · {=h/100:2} = {=100*h:0} Pa.", "Liquid pressure at the base: P = ρ·g·h = 1000 · 10 · {=h/100:2} = {=100*h:0} Pa.", "Flüssigkeitsdruck am Boden: P = ρ·g·h = 1000 · 10 · {=h/100:2} = {=100*h:0} Pa."),
+          w("Taban alanı A = {L}·{W} = {=L*W:0} cm² = {=L*W/10000:3} m²; F = P·A = {=100*h:0} · {=L*W/10000:3} = {=h*L*W/100:0} N.", "Base area A = {L}·{W} = {=L*W:0} cm² = {=L*W/10000:3} m²; F = P·A = {=100*h:0} · {=L*W/10000:3} = {=h*L*W/100:0} N.", "Grundfläche A = {L}·{W} = {=L*W:0} cm² = {=L*W/10000:3} m²; F = P·A = {=100*h:0} · {=L*W/10000:3} = {=h*L*W/100:0} N."),
+        ]),
+      },
+    ],
+  });
 })();

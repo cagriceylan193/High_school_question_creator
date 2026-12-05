@@ -582,4 +582,6 @@ QB.curriculum({
   "fiz12-bhh-maks-hiz-ivme-temel": 0,
   "fiz12-dalga-em-dalga-boyu-frekans": 12,            // FİZ.12 elektromanyetik dalgalar
   "fiz12-dalga-girisim-yol-farki-lambda": 12,          // FİZ.12 girişim
+  "fiz9-basinc-kati-ust-uste-devirme": 9,             // FİZ.9 katı basıncı
+  "fiz9-basinc-sivi-katmanli-kap": 9,                 // FİZ.9 sıvı basıncı
 });
