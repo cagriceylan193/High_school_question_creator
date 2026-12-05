@@ -209,13 +209,17 @@
         truth: "s3" },
     ],
     // L1: çubuğun ağırlığını unutan öğrenci; L2: "türdeş çubuğun kütle merkezi hep ortadadır" diyen öğrenci
-    lures: [["1 - s1", "1 - s2", "s3"], ["s1", "s2", "1 - s3"]],
+    lures: [["if(s1 == 1 and s2 == 1 and s3 == 0, 1, 1 - s1)", "1 - s2", "s3"], ["if(s1 == 0 and s2 == 0 and s3 == 1, 1, s1)", "s2", "1 - s3"]],
     text: T(
       "Ağırlığı {P} N, boyu {L} m olan türdeş bir çubuğun sol ucuna {G1} N, sağ ucuna {G2} N ağırlığında yükler asılmıştır. Çubuk, tavana bağlı düşey bir ipten asılarak yatay konumda dengeye getiriliyor. Buna göre,",
       "Loads of weight {G1} N and {G2} N hang from the left and right ends of a uniform rod of weight {P} N and length {L} m. The rod is hung from a vertical string tied to the ceiling and balanced horizontally. Therefore,",
       "An einem homogenen Stab (Gewichtskraft {P} N, Länge {L} m) hängen am linken Ende {G1} N und am rechten Ende {G2} N. Der Stab hängt an einem senkrechten Faden an der Decke und ist waagerecht im Gleichgewicht. Damit gilt:",
     ),
     // Kurgular: aynı model (ipten asılı çubuk, asılma noktası = ağırlık merkezi); farklı düzenek. Yargılar ortak.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["1 - s1", "1 - s2", "s3"], ["s1", "s2", "1 - s3"]],
+    },
     scenarios: [
       {}, // 1: ipten asılı çubuk (ana şablon)
       { // 2: mobil

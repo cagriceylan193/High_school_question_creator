@@ -112,7 +112,11 @@
     ],
     // L1: fotonun da elektron gibi enerjisinin bir kısmını verebildiğini ve çizgi sayısını n − 1 sanan öğrenci
     // L2: yalnız çizgi sayısını n − 1 sanan öğrenci
-    lures: [["1", "Ee >= 10.2", "1 - s3"], ["pf", "Ee >= 10.2", "1 - s3"]],
+    lures: [["1", "Ee >= 10.2", "1 - s3"], ["pf", "if(not pf and Ee < 10.2 and s3 == 1, 1, Ee >= 10.2)", "1 - s3"]],
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["1", "Ee >= 10.2", "1 - s3"], ["pf", "Ee >= 10.2", "1 - s3"]],
+    },
     text: T(
       "Hidrojenin enerji düzeyleri E<sub>1</sub> = −13,6 eV, E<sub>2</sub> = −3,4 eV, E<sub>3</sub> = −1,51 eV, E<sub>4</sub> = −0,85 eV, E<sub>5</sub> = −0,54 eV'tur. Temel hâldeki hidrojen atomlarından oluşan X gazına her birinin enerjisi {Ef} eV olan fotonlar, yine temel hâldeki hidrojen atomlarından oluşan Y gazına ise her birinin kinetik enerjisi {Ee} eV olan elektronlar gönderiliyor. Buna göre,",
       "The energy levels of hydrogen are E<sub>1</sub> = −13.6 eV, E<sub>2</sub> = −3.4 eV, E<sub>3</sub> = −1.51 eV, E<sub>4</sub> = −0.85 eV, E<sub>5</sub> = −0.54 eV. Photons of energy {Ef} eV each are sent into gas X, which consists of hydrogen atoms in the ground state; electrons with a kinetic energy of {Ee} eV each are sent into gas Y, which also consists of ground-state hydrogen atoms. Therefore,",

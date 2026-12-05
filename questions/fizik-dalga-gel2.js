@@ -338,12 +338,16 @@
     ],
     // yanılgı 1: frekans ile periyodu karıştırmak (periyotları karşılaştırmak) ve en yüksek binanın en çok salındığını sanmak;
     // yanılgı 2: doğal frekansın sarsıntının şiddetiyle değiştiğini sanmak
-    lures: [["if(s1, NK / 10 > 1 / fd, NK / 10 < 1 / fd)", "if(s2, NL > NM, NM > NL)", "s3"], ["if(s1, 10 / NK > fd, 10 / NK < fd)", "if(s2, res == 2, res == 3)", "1 - s3"]],
+    lures: [["if(s1, NK / 10 > 1 / fd, NK / 10 < 1 / fd)", "if(s2, NL > NM, NM > NL)", "s3"], ["if(not (if(s1, 10 / NK > fd, 10 / NK < fd)) and not (if(s2, res == 2, res == 3)) and s3 == 1, 1, if(s1, 10 / NK > fd, 10 / NK < fd))", "if(s2, res == 2, res == 3)", "1 - s3"]],
     text: T(
       "Mühendisler bir bölgedeki binaların doğal titreşim periyodunu yaklaşık T = 0,1·N saniye bağıntısıyla tahmin ediyor (N: binanın kat sayısı). K, L ve M binalarının kat sayıları sırasıyla {NK}, {NL} ve {NM} olarak verilmiştir. Bölgede olan bir depremde yer sarsıntısının baskın frekansı {fd} Hz olarak ölçülüyor. Buna göre,",
       "Engineers estimate the natural period of oscillation of buildings in a region as roughly T = 0.1·N seconds (N: number of storeys). Buildings K, L and M have {NK}, {NL} and {NM} storeys respectively. In an earthquake in the region the dominant frequency of the ground shaking is measured as {fd} Hz.",
       "Ingenieure schätzen die Eigenschwingungsdauer der Gebäude einer Region mit etwa T = 0,1·N Sekunden ab (N: Zahl der Stockwerke). Die Gebäude K, L und M haben {NK}, {NL} bzw. {NM} Stockwerke. Bei einem Erdbeben in der Region wird die dominierende Frequenz der Bodenerschütterung zu {fd} Hz gemessen.",
     ),
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["if(s1, NK / 10 > 1 / fd, NK / 10 < 1 / fd)", "if(s2, NL > NM, NM > NL)", "s3"], ["if(s1, 10 / NK > fd, 10 / NK < fd)", "if(s2, res == 2, res == 3)", "1 - s3"]],
+    },
     scenarios: [
       {}, // 1: bölge binaları
       rezSc({ // 2: yaya köprüleri, doğrudan verilen doğal frekanslar

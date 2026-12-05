@@ -118,7 +118,11 @@
     ],
     // L1: sarım sayısını unutan öğrenci; L2: "indüklenen alan, alanın kendisine karşı koyar" diyen öğrenci
     //     (değişime değil alana tepki: her zaman zıt yön, sabit alanda da akım)
-    lures: [["1 - s1", "if(up, s2, 1 - s2)", "s3"], ["s1", "s2", "1 - s3"]],
+    lures: [["1 - s1", "if(s1 == 1 and (if(up, s2, 1 - s2)) == 0 and s3 == 0, 1, if(up, s2, 1 - s2))", "s3"], ["s1", "s2", "1 - s3"]],
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["1 - s1", "if(up, s2, 1 - s2)", "s3"], ["s1", "s2", "1 - s3"]],
+    },
     text: T(
       "Her sarımının alanı {A} cm² olan {N} sarımlı bir bobin, yüzeyi düzgün bir manyetik alanın çizgilerine dik olacak biçimde duruyor. Manyetik alanın büyüklüğü {dt} s içinde düzgün olarak {B1} T'dan {B2} T'ya {if:up|artırılıyor|azaltılıyor}. Buna göre,",
       "A coil of {N} turns, each of area {A} cm², lies with its plane perpendicular to the lines of a uniform magnetic field. In {dt} s the field is {if:up|increased|decreased} uniformly from {B1} T to {B2} T. Therefore,",
