@@ -714,6 +714,60 @@
       "An object on a spring performs simple harmonic motion with amplitude {A} m and period {T} s. What is the maximum magnitude of its acceleration in m/s²? (π = 3)",
       "Ein Körper an einer Feder führt eine harmonische Schwingung mit der Amplitude {A} m und der Periodendauer {T} s aus. Wie groß ist der Betrag seiner Beschleunigung höchstens in m/s²? (π = 3)",
     ),
+    scenarios: [
+      {},
+      { // 2: hoparlör zarı (frekans ve mm genlik verilir; model: ω = 2π·f)
+        vars: { f: { values: [50, 80, 100] }, A: { values: [0.2, 0.5, 1] }, a: "(6 * f) ^ 2 * A / 1000" },
+        distractors: ["6 * f * A / 1000", "f * f * A / 1000", "(6 * f) ^ 2 * A / 2000", "(6 * f) ^ 2 * A / 100"],
+        text: T(
+          "Bir hoparlörün zarı, {f} Hz frekansla ve {A} mm genlikle basit harmonik hareket yapıyor. Zarın ivmesinin büyüklüğü en fazla kaç m/s² olur? (π = 3)",
+          "The cone of a loudspeaker performs simple harmonic motion with a frequency of {f} Hz and an amplitude of {A} mm. What is the maximum magnitude of its acceleration in m/s²? (π = 3)",
+          "Die Membran eines Lautsprechers schwingt harmonisch mit der Frequenz {f} Hz und der Amplitude {A} mm. Wie groß ist der Betrag ihrer Beschleunigung höchstens in m/s²? (π = 3)",
+        ),
+        steps: {
+          tr: ["Açısal frekans: ω = 2π·f = 2 · 3 · {f} = {=6*f} rad/s. Genlik: A = {A} mm = {=A/1000:4} m.", "İvme uzanımla orantılıdır (a = −ω²·x); en büyük değerini uç noktada alır: a<sub>maks</sub> = ω²·A.", "a<sub>maks</sub> = {=6*f}² · {=A/1000:4} = {a:2} m/s². (Genliği mm'den m'ye çevirmeyi unutma.)"],
+          en: ["Angular frequency: ω = 2π·f = 2 · 3 · {f} = {=6*f} rad/s. Amplitude: A = {A} mm = {=A/1000:4} m.", "The acceleration is proportional to the displacement (a = −ω²·x); it is largest at the turning point: a<sub>max</sub> = ω²·A.", "a<sub>max</sub> = {=6*f}² · {=A/1000:4} = {a:2} m/s². (Do not forget to convert mm to m.)"],
+          de: ["Kreisfrequenz: ω = 2π·f = 2 · 3 · {f} = {=6*f} rad/s. Amplitude: A = {A} mm = {=A/1000:4} m.", "Die Beschleunigung ist proportional zur Auslenkung (a = −ω²·x); sie ist im Umkehrpunkt am größten: a<sub>max</sub> = ω²·A.", "a<sub>max</sub> = {=6*f}² · {=A/1000:4} = {a:2} m/s². (mm nicht ohne Umrechnung in m verwenden.)"],
+        },
+      },
+      { // 3: rüzgârda sallanan gökdelen (uzun periyot, küçük ivme)
+        vars: { A: { values: [0.2, 0.4, 0.6] }, T: { values: [3, 4, 6, 12] }, w: "6 / T", a: "w * w * A" },
+        text: T(
+          "Rüzgârda sallanan bir gökdelenin tepesi, denge konumu çevresinde genliği {A} m ve periyodu {T} s olan basit harmonik hareket yapıyor. Tepedeki ivmenin büyüklüğü en fazla kaç m/s² olur? (π = 3)",
+          "In the wind, the top of a skyscraper sways about its equilibrium position in simple harmonic motion with an amplitude of {A} m and a period of {T} s. What is the maximum magnitude of the acceleration at the top in m/s²? (π = 3)",
+          "Die Spitze eines Wolkenkratzers schwankt im Wind harmonisch um ihre Ruhelage mit der Amplitude {A} m und der Periodendauer {T} s. Wie groß ist der Betrag der Beschleunigung an der Spitze höchstens in m/s²? (π = 3)",
+        ),
+      },
+      { // 4: duvar saati sarkacı (tepeden tepeye mesafe verilir; A = d/2)
+        vars: { d: { values: [4, 6, 10, 20] }, T: { values: [1, 2] }, w: "6 / T", a: "w * w * d / 200" },
+        distractors: ["w * w * d / 100", "w * d / 200", "w * w * d / 400", "w * w * d / 50"],
+        text: T(
+          "Bir duvar saatinin sarkacının ucu, birbirinden {d} cm uzaktaki iki uç konum arasında gidip geliyor ve her tam salınımı {T} s'de tamamlıyor. Küçük açılar için salınımı basit harmonik sayarsak ucun ivmesinin büyüklüğü en fazla kaç m/s² olur? (π = 3)",
+          "The tip of a wall-clock pendulum swings back and forth between two extreme positions {d} cm apart and completes each full oscillation in {T} s. Treating the motion as simple harmonic (small angles), what is the maximum magnitude of the tip's acceleration in m/s²? (π = 3)",
+          "Die Spitze des Pendels einer Wanduhr pendelt zwischen zwei Umkehrpunkten, die {d} cm voneinander entfernt sind, und braucht für eine volle Schwingung {T} s. Behandelt man die Bewegung (kleine Winkel) als harmonisch, wie groß ist der Betrag der Beschleunigung der Spitze höchstens in m/s²? (π = 3)",
+        ),
+        steps: {
+          tr: ["İki uç konum arası uzaklık tepeden tepeye mesafedir: genlik bunun yarısıdır, A = {d} / 2 = {=d/2} cm = {=d/200:3} m.", "Açısal frekans: ω = 2π / T = 2 · 3 / {T} = {w:2} rad/s. En büyük ivme uç noktada: a<sub>maks</sub> = ω²·A.", "a<sub>maks</sub> = {w:2}² · {=d/200:3} = {a:2} m/s². (Genlik yerine {d} cm'i kullanmak iki kat büyük sonuç verir.)"],
+          en: ["The distance between the two extreme positions is the peak-to-peak distance: the amplitude is half of it, A = {d} / 2 = {=d/2} cm = {=d/200:3} m.", "Angular frequency: ω = 2π / T = 2 · 3 / {T} = {w:2} rad/s. The maximum acceleration occurs at the turning point: a<sub>max</sub> = ω²·A.", "a<sub>max</sub> = {w:2}² · {=d/200:3} = {a:2} m/s². (Using {d} cm instead of the amplitude doubles the result.)"],
+          de: ["Der Abstand der beiden Umkehrpunkte ist die doppelte Amplitude: A = {d} / 2 = {=d/2} cm = {=d/200:3} m.", "Kreisfrequenz: ω = 2π / T = 2 · 3 / {T} = {w:2} rad/s. Die größte Beschleunigung tritt im Umkehrpunkt auf: a<sub>max</sub> = ω²·A.", "a<sub>max</sub> = {w:2}² · {=d/200:3} = {a:2} m/s². (Setzt man {d} cm statt der Amplitude ein, wird das Ergebnis doppelt so groß.)"],
+        },
+      },
+      { // 5: titreşen makinedeki sensörün üzerindeki en büyük net kuvvet (F = m·ω²·A)
+        vars: { m: { values: [0.2, 0.5, 1] }, A: { values: [1, 2, 4, 5] }, T: { values: [0.5, 1] }, w: "6 / T", F: "m * w * w * A / 100" },
+        answer: "F", unit: "N",
+        distractors: ["m * w * A / 100", "m * w * w * A / 200", "m * w * w * A", "w * w * A / 100"],
+        text: T(
+          "Titreşen bir makinenin gövdesine sabitlenmiş {m} kg kütleli bir sensör, {A} cm genlikle ve {T} s periyotla basit harmonik hareket yapıyor. Sensöre etki eden net kuvvetin büyüklüğü en fazla kaç N olur? (π = 3)",
+          "A sensor of mass {m} kg is fixed to the housing of a vibrating machine and performs simple harmonic motion with an amplitude of {A} cm and a period of {T} s. What is the maximum magnitude of the net force on the sensor in N? (π = 3)",
+          "Ein Sensor der Masse {m} kg ist am Gehäuse einer vibrierenden Maschine befestigt und schwingt harmonisch mit der Amplitude {A} cm und der Periodendauer {T} s. Wie groß ist der Betrag der Nettokraft auf den Sensor höchstens in N? (π = 3)",
+        ),
+        steps: {
+          tr: ["Net kuvvet F = m·a ve ivme uç noktada en büyüktür: F<sub>maks</sub> = m·ω²·A. Açısal frekans: ω = 2π / T = 2 · 3 / {T} = {w:2} rad/s.", "Genlik: A = {A} cm = {=A/100:2} m.", "F<sub>maks</sub> = {m} · {w:2}² · {=A/100:2} = {F:3} N."],
+          en: ["Net force F = m·a and the acceleration is largest at the turning point: F<sub>max</sub> = m·ω²·A. Angular frequency: ω = 2π / T = 2 · 3 / {T} = {w:2} rad/s.", "Amplitude: A = {A} cm = {=A/100:2} m.", "F<sub>max</sub> = {m} · {w:2}² · {=A/100:2} = {F:3} N."],
+          de: ["Nettokraft F = m·a, und die Beschleunigung ist im Umkehrpunkt am größten: F<sub>max</sub> = m·ω²·A. Kreisfrequenz: ω = 2π / T = 2 · 3 / {T} = {w:2} rad/s.", "Amplitude: A = {A} cm = {=A/100:2} m.", "F<sub>max</sub> = {m} · {w:2}² · {=A/100:2} = {F:3} N."],
+        },
+      },
+    ],
   });
 
   add({
@@ -726,6 +780,70 @@
       "A simple pendulum has a period of {T} s on Earth. It is taken to a planet whose surface gravity is {k} times that of the Earth. If its length does not change, what is its period on this planet in s?",
       "Ein Fadenpendel hat auf der Erde die Periodendauer {T} s. Es wird auf einen Planeten gebracht, dessen Fallbeschleunigung das {k}-Fache der irdischen beträgt. Wie groß ist seine Periodendauer dort in s, wenn die Länge gleich bleibt?",
     ),
+    scenarios: [
+      {},
+      { // 2: ters soru — iki periyottan gezegenin çekim ivmesi
+        vars: { T: { values: [1, 2, 3, 4] }, r: { values: [1.25, 2, 2.5] }, T2: "r * T", g2: "10 / (r * r)" },
+        answer: "g2", decimals: 2, unit: "m/s²",
+        distractors: ["10 * r * r", "10 / r", "10 * r", "5 / (r * r)"],
+        text: T(
+          "Boyu değişmeyen bir sarkaç Dünya'da (g = 10 m/s²) {T} s periyotla salınırken, bir gök cisminin yüzeyinde {T2} s periyotla salınıyor. Bu gök cisminin yüzeyindeki çekim ivmesi kaç m/s²'dir?",
+          "A pendulum of fixed length swings with a period of {T} s on Earth (g = 10 m/s²) and with a period of {T2} s on the surface of another body. What is the gravitational acceleration on the surface of this body in m/s²?",
+          "Ein Pendel unveränderter Länge schwingt auf der Erde (g = 10 m/s²) mit der Periodendauer {T} s und auf der Oberfläche eines anderen Himmelskörpers mit {T2} s. Wie groß ist die Fallbeschleunigung auf der Oberfläche dieses Körpers in m/s²?",
+        ),
+        steps: {
+          tr: ["Periyot T = 2π·√(L / g) olduğundan g = 4π²·L / T²; boy aynı kaldığı için g ∝ 1 / T².", "g' / g = (T / T')² = ({T} / {T2})² = {=1/(r*r):4}.", "g' = 10 · {=1/(r*r):4} = {g2:2} m/s². (Periyot büyüdüyse çekim zayıftır.)"],
+          en: ["Since T = 2π·√(L / g), we have g = 4π²·L / T²; with the length unchanged, g ∝ 1 / T².", "g' / g = (T / T')² = ({T} / {T2})² = {=1/(r*r):4}.", "g' = 10 · {=1/(r*r):4} = {g2:2} m/s². (A longer period means weaker gravity.)"],
+          de: ["Aus T = 2π·√(L / g) folgt g = 4π²·L / T²; bei gleicher Länge gilt g ∝ 1 / T².", "g' / g = (T / T')² = ({T} / {T2})² = {=1/(r*r):4}.", "g' = 10 · {=1/(r*r):4} = {g2:2} m/s². (Längere Periodendauer bedeutet schwächere Gravitation.)"],
+        },
+      },
+      { // 3: fırlatılan roketin içindeki sarkaç (ivmeli çerçeve, g_eş = g + a)
+        vars: { T: { values: [1, 2, 3] }, a: { values: [6, 15, 30] }, T2: "T / sqrt(1 + a / 10)" },
+        answer: "T2", decimals: 2, unit: "s",
+        distractors: ["T * sqrt(1 + a / 10)", "T / (1 + a / 10)", "T * (1 + a / 10)", "T / sqrt(a / 10)"],
+        text: T(
+          "Yerde periyodu {T} s olan bir sarkaç, kalkışta düşey yukarı doğru {a} m/s² ivmeyle yükselen bir roketin içine asılıyor. Sarkaç roketin içinde küçük genlikle salındığında periyodu kaç s olur? (g = 10 m/s²)",
+          "A pendulum with a period of {T} s on the ground is hung inside a rocket that accelerates vertically upward at {a} m/s² during lift-off. What is its period in s when it swings with a small amplitude inside the rocket? (g = 10 m/s²)",
+          "Ein Pendel mit der Periodendauer {T} s auf dem Boden hängt in einer Rakete, die beim Start senkrecht nach oben mit {a} m/s² beschleunigt. Wie groß ist seine Periodendauer in s bei kleiner Amplitude in der Rakete? (g = 10 m/s²)",
+        ),
+        steps: {
+          tr: ["İvmeli roketin içinde sarkaca etkiyen görünür çekim ivmesi g' = g + a = 10 + {a} = {=10+a} m/s²'dir (yukarı ivmede \"ağırlık\" artar).", "T' / T = √(g / g') = √(10 / {=10+a}).", "T' = {T} / √({=1+a/10:2}) = {T2:2} s."],
+          en: ["Inside the accelerating rocket the pendulum feels an effective gravity g' = g + a = 10 + {a} = {=10+a} m/s² (upward acceleration increases the apparent weight).", "T' / T = √(g / g') = √(10 / {=10+a}).", "T' = {T} / √({=1+a/10:2}) = {T2:2} s."],
+          de: ["In der beschleunigten Rakete wirkt auf das Pendel die effektive Fallbeschleunigung g' = g + a = 10 + {a} = {=10+a} m/s² (Beschleunigung nach oben erhöht das scheinbare Gewicht).", "T' / T = √(g / g') = √(10 / {=10+a}).", "T' = {T} / √({=1+a/10:2}) = {T2:2} s."],
+        },
+      },
+      { // 4: boy da uzatılıyor (iki değişiklik birlikte)
+        vars: { T: { values: [1, 1.5, 2, 3] }, k: { values: [0.25, 0.16, 0.36, 2.25, 4] }, n: { values: [4, 9, 16] }, T2: "T * sqrt(n / k)" },
+        where: ["T2 <= 20"],
+        answer: "T2", decimals: 2, unit: "s",
+        distractors: ["T * sqrt(k / n)", "T * n / k", "T * sqrt(n * k)", "T * sqrt(n) / k"],
+        text: T(
+          "Dünya'da periyodu {T} s olan bir laboratuvar sarkacının ipi {n} katına uzatılıyor ve sarkaç, yüzeyindeki çekim ivmesi Dünya'dakinin {k} katı olan bir gezegene götürülüyor. Sarkacın bu gezegendeki periyodu kaç s olur?",
+          "The string of a laboratory pendulum with a period of {T} s on Earth is lengthened to {n} times its original length, and the pendulum is taken to a planet whose surface gravity is {k} times that of Earth. What is its period on this planet in s?",
+          "Die Schnur eines Laborpendels mit der Periodendauer {T} s auf der Erde wird auf das {n}-Fache verlängert, und das Pendel kommt auf einen Planeten, dessen Fallbeschleunigung das {k}-Fache der irdischen beträgt. Wie groß ist seine Periodendauer dort in s?",
+        ),
+        steps: {
+          tr: ["T = 2π·√(L / g): periyot √L ile doğru, √g ile ters orantılıdır. Boy {n} katına, çekim ivmesi {k} katına çıkıyor.", "T' / T = √(L' / L) · √(g / g') = √({n}) · √(1 / {k}) = √({n} / {k}).", "T' = {T} · √({n} / {k}) = {T2:2} s."],
+          en: ["T = 2π·√(L / g): the period is proportional to √L and inversely proportional to √g. The length becomes {n} times and the gravity {k} times as large.", "T' / T = √(L' / L) · √(g / g') = √({n}) · √(1 / {k}) = √({n} / {k}).", "T' = {T} · √({n} / {k}) = {T2:2} s."],
+          de: ["T = 2π·√(L / g): Die Periodendauer ist proportional zu √L und umgekehrt proportional zu √g. Die Länge wird {n}-mal, die Fallbeschleunigung {k}-mal so groß.", "T' / T = √(L' / L) · √(g / g') = √({n}) · √(1 / {k}) = √({n} / {k}).", "T' = {T} · √({n} / {k}) = {T2:2} s."],
+        },
+      },
+      { // 5: dakikadaki salınım sayısı
+        vars: { T: { values: [1, 1.5, 2, 3] }, k: { values: [0.25, 0.16, 0.36, 2.25, 4] }, T2: "T / sqrt(k)", N: "60 / T2" },
+        answer: "N", decimals: 0, unit: "",
+        distractors: ["60 * k / T", "60 / T", "60 / (T * k)", "60 * T2"],
+        text: T(
+          "Dünya'da periyodu {T} s olan bir sarkaç, yüzeyindeki çekim ivmesi Dünya'dakinin {k} katı olan bir gök cismine götürülüyor. Sarkaç bu gök cisminde 1 dakikada kaç tam salınım yapar?",
+          "A pendulum with a period of {T} s on Earth is taken to a body whose surface gravity is {k} times that of Earth. How many complete oscillations does it make in one minute on this body?",
+          "Ein Pendel mit der Periodendauer {T} s auf der Erde wird zu einem Himmelskörper gebracht, dessen Fallbeschleunigung das {k}-Fache der irdischen beträgt. Wie viele volle Schwingungen führt es dort in einer Minute aus?",
+        ),
+        steps: {
+          tr: ["Önce yeni periyodu bulalım: T' = T·√(g / g') = {T} / √{k} = {T2:3} s.", "Frekans periyodun tersidir; 1 dakika = 60 s içindeki salınım sayısı N = 60 / T'.", "N = 60 / {T2:3} = {N:0} tam salınım."],
+          en: ["First find the new period: T' = T·√(g / g') = {T} / √{k} = {T2:3} s.", "Frequency is the reciprocal of the period; the number of oscillations in one minute (60 s) is N = 60 / T'.", "N = 60 / {T2:3} = {N:0} complete oscillations."],
+          de: ["Zuerst die neue Periodendauer: T' = T·√(g / g') = {T} / √{k} = {T2:3} s.", "Die Frequenz ist der Kehrwert der Periodendauer; die Anzahl der Schwingungen in einer Minute (60 s) ist N = 60 / T'.", "N = 60 / {T2:3} = {N:0} volle Schwingungen."],
+        },
+      },
+    ],
   });
 
   add({
@@ -741,6 +859,95 @@
       "{n} identical springs with spring constant {k} N/m are connected {if:par|in parallel|in series}, and an object of mass {m} kg is hung from the combination. What is the period in s when the object oscillates vertically with a small amplitude? (π = 3)",
       "{n} gleiche Federn mit der Federkonstante {k} N/m werden {if:par|parallel|in Reihe} geschaltet; daran hängt ein Körper der Masse {m} kg. Wie groß ist die Periodendauer in s, wenn er senkrecht mit kleiner Amplitude schwingt? (π = 3)",
     ),
+    scenarios: [
+      {},
+      { // 2: iki farklı yay (şekilli), seri ya da paralel
+        vars: {
+          m: { values: [0.5, 1, 2, 4] }, k1: { values: [100, 200, 300] }, k2: { values: [100, 400, 600] }, par: { values: [0, 1] },
+          kp: "k1 + k2", ks: "k1 * k2 / (k1 + k2)", ke: "if(par, kp, ks)", Te: "6 * sqrt(m / ke)",
+        },
+        where: ["k1 != k2", "Te <= 3"],
+        answer: "Te", decimals: 2, unit: "s",
+        distractors: ["6 * sqrt(m / if(par, ks, kp))", "3 * sqrt(m / ke)", "6 * sqrt(m / ((k1 + k2) / 2))", "6 * sqrt(m / k1)"],
+        text: T(
+          "Yay sabitleri k₁ = {k1} N/m ve k₂ = {k2} N/m olan iki yay şekildeki gibi {if:par|paralel|seri} bağlanıyor ve oluşan sistemin ucuna {m} kg kütleli bir cisim asılıyor. Cisim düşey doğrultuda küçük genlikle titreştirildiğinde periyodu kaç s olur? (π = 3)",
+          "Two springs with spring constants k₁ = {k1} N/m and k₂ = {k2} N/m are connected {if:par|in parallel|in series} as shown, and an object of mass {m} kg is hung from the combination. What is the period in s when the object oscillates vertically with a small amplitude? (π = 3)",
+          "Zwei Federn mit den Federkonstanten k₁ = {k1} N/m und k₂ = {k2} N/m sind wie abgebildet {if:par|parallel|in Reihe} geschaltet; daran hängt ein Körper der Masse {m} kg. Wie groß ist die Periodendauer in s, wenn er senkrecht mit kleiner Amplitude schwingt? (π = 3)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 200);
+          if (v.par) {
+            s.add(f.tavan(110, 240, 14), f.yayCiz(140, 14, 140, 100, 9, 7), f.yayCiz(210, 14, 210, 100, 9, 7), f.line(120, 100, 230, 100, "ln thick"),
+              f.line(175, 100, 175, 118), f.nesne("weight", 150, 118, 50, 36, "m"),
+              f.text(128, 58, "k_1", { a: "end", cls: "b", halo: true }), f.text(222, 58, "k_2", { a: "start", cls: "b", halo: true }));
+          } else {
+            s.add(f.tavan(140, 210, 14), f.yayCiz(175, 14, 175, 70, 7, 7), f.yayCiz(175, 70, 175, 126, 7, 7), f.nesne("weight", 150, 126, 50, 36, "m"),
+              f.text(190, 42, "k_1", { a: "start", cls: "b", halo: true }), f.text(190, 98, "k_2", { a: "start", cls: "b", halo: true }));
+          }
+          return s;
+        },
+        steps: {
+          tr: ["{if:par|Paralel bağlı yaylarda yay sabitleri toplanır: k<sub>eş</sub> = {k1} + {k2} = {kp} N/m.|Seri bağlı yaylarda 1/k<sub>eş</sub> = 1/k<sub>1</sub> + 1/k<sub>2</sub> olur: k<sub>eş</sub> = {k1}·{k2} / ({k1} + {k2}) = {ks:2} N/m.}", "Yay–kütle sisteminin periyodu: T = 2π·√(m / k<sub>eş</sub>); çekim ivmesine bağlı değildir.", "T = 2 · 3 · √({m} / {ke:2}) = {Te:2} s."],
+          en: ["{if:par|For springs in parallel the spring constants add: k<sub>eq</sub> = {k1} + {k2} = {kp} N/m.|For springs in series 1/k<sub>eq</sub> = 1/k<sub>1</sub> + 1/k<sub>2</sub>: k<sub>eq</sub> = {k1}·{k2} / ({k1} + {k2}) = {ks:2} N/m.}", "Period of a mass–spring system: T = 2π·√(m / k<sub>eq</sub>); it does not depend on gravity.", "T = 2 · 3 · √({m} / {ke:2}) = {Te:2} s."],
+          de: ["{if:par|Bei Parallelschaltung addieren sich die Federkonstanten: k<sub>ges</sub> = {k1} + {k2} = {kp} N/m.|Bei Reihenschaltung gilt 1/k<sub>ges</sub> = 1/k<sub>1</sub> + 1/k<sub>2</sub>: k<sub>ges</sub> = {k1}·{k2} / ({k1} + {k2}) = {ks:2} N/m.}", "Periodendauer des Federpendels: T = 2π·√(m / k<sub>ges</sub>); sie hängt nicht von g ab.", "T = 2 · 3 · √({m} / {ke:2}) = {Te:2} s."],
+        },
+      },
+      { // 3: yatay düzlemde kütle iki duvar arasında, iki yay iki yandan (şekilli)
+        vars: { m: { values: [0.5, 1, 2, 4] }, k1: { values: [20, 40, 60, 100] }, k2: { values: [30, 60, 100, 140] }, kt: "k1 + k2", Te: "6 * sqrt(m / kt)" },
+        answer: "Te", decimals: 2, unit: "s",
+        distractors: ["6 * sqrt(m * (k1 + k2) / (k1 * k2))", "6 * sqrt(m / k1)", "3 * sqrt(m / kt)", "6 * sqrt(2 * m / kt)"],
+        text: T(
+          "Sürtünmesiz yatay düzlemde {m} kg kütleli bir blok, yay sabitleri k₁ = {k1} N/m ve k₂ = {k2} N/m olan iki yayla şekildeki gibi iki duvar arasına bağlanmıştır. Yaylar blok dengedeyken doğal boylarındadır. Blok yatayda hafifçe çekilip bırakılırsa periyodu kaç s olur? (π = 3)",
+          "On a frictionless horizontal surface a block of mass {m} kg is held between two walls by two springs with spring constants k₁ = {k1} N/m and k₂ = {k2} N/m, as shown. The springs are at their natural length when the block is at rest. If the block is pulled slightly sideways and released, what is its period in s? (π = 3)",
+          "Auf einer reibungsfreien waagerechten Ebene ist ein Block der Masse {m} kg wie abgebildet mit zwei Federn (k₁ = {k1} N/m, k₂ = {k2} N/m) zwischen zwei Wänden befestigt. Im Gleichgewicht haben die Federn ihre natürliche Länge. Wird der Block seitlich ausgelenkt und losgelassen, wie groß ist seine Periodendauer in s? (π = 3)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 130);
+          s.add(f.zemin("plain", 26, 314, 96), f.duvar(26, 36, 96, -1), f.duvar(314, 36, 96, 1), f.yayCiz(26, 74, 140, 74, 8, 7), f.yayCiz(200, 74, 314, 74, 8, 7), f.nesne("crate", 140, 52, 60, 44, "m"),
+            f.text(83, 54, "k_1", { cls: "b", halo: true }), f.text(257, 54, "k_2", { cls: "b", halo: true }));
+          return s;
+        },
+        steps: {
+          tr: ["Blok x kadar kaydırılınca bir yay uzar, öbürü sıkışır; ikisi de bloğu denge konumuna doğru iter: F = −(k<sub>1</sub> + k<sub>2</sub>)·x. Yani k<sub>eş</sub> = k<sub>1</sub> + k<sub>2</sub> = {k1} + {k2} = {kt} N/m (paralel gibi davranırlar).", "T = 2π·√(m / k<sub>eş</sub>).", "T = 2 · 3 · √({m} / {kt}) = {Te:2} s."],
+          en: ["When the block is displaced by x, one spring stretches and the other is compressed; both push the block back toward equilibrium: F = −(k<sub>1</sub> + k<sub>2</sub>)·x. So k<sub>eq</sub> = k<sub>1</sub> + k<sub>2</sub> = {k1} + {k2} = {kt} N/m (they act like parallel springs).", "T = 2π·√(m / k<sub>eq</sub>).", "T = 2 · 3 · √({m} / {kt}) = {Te:2} s."],
+          de: ["Wird der Block um x verschoben, wird eine Feder gedehnt und die andere gestaucht; beide treiben ihn zur Gleichgewichtslage zurück: F = −(k<sub>1</sub> + k<sub>2</sub>)·x. Also k<sub>ges</sub> = k<sub>1</sub> + k<sub>2</sub> = {k1} + {k2} = {kt} N/m (wie parallelgeschaltete Federn).", "T = 2π·√(m / k<sub>ges</sub>).", "T = 2 · 3 · √({m} / {kt}) = {Te:2} s."],
+        },
+      },
+      { // 4: ters soru — periyottan kütle
+        vars: {
+          m: { values: [0.5, 1, 2, 4] }, k: { values: [50, 100, 200, 400] }, n: { values: [2, 3, 4] }, par: { values: [0, 1] },
+          ke: "if(par, n * k, k / n)", Te: "6 * sqrt(m / ke)",
+        },
+        where: ["abs(round(100 * Te) - 100 * Te) < 0.000001", "Te <= 2.5"],
+        answer: "m", unit: "kg",
+        distractors: ["if(par, k / n, n * k) * Te * Te / 36", "k * Te * Te / 36", "ke * Te * Te / 9", "ke * Te / 6"],
+        text: T(
+          "Yay sabiti {k} N/m olan {n} özdeş yay {if:par|paralel|seri} bağlanıyor ve sistemin ucuna bir cisim asılıyor. Cisim düşey doğrultuda küçük genlikle titreştirildiğinde periyodu {Te} s olarak ölçülüyor. Cismin kütlesi kaç kg'dır? (π = 3)",
+          "{n} identical springs with spring constant {k} N/m are connected {if:par|in parallel|in series} and an object is hung from the combination. When the object oscillates vertically with a small amplitude, the period is measured as {Te} s. What is the mass of the object in kg? (π = 3)",
+          "{n} gleiche Federn mit der Federkonstante {k} N/m werden {if:par|parallel|in Reihe} geschaltet; daran hängt ein Körper. Schwingt er senkrecht mit kleiner Amplitude, wird die Periodendauer {Te} s gemessen. Wie groß ist die Masse des Körpers in kg? (π = 3)",
+        ),
+        steps: {
+          tr: ["{if:par|Paralel bağlı yaylarda k<sub>eş</sub> = {n} · {k} = {=n*k} N/m.|Seri bağlı özdeş yaylarda k<sub>eş</sub> = {k} / {n} = {=k/n:2} N/m.}", "T = 2π·√(m / k<sub>eş</sub>) bağıntısından m = k<sub>eş</sub>·T² / (4π²) = k<sub>eş</sub>·T² / 36.", "m = {ke:2} · {Te}² / 36 = {m:2} kg."],
+          en: ["{if:par|For springs in parallel k<sub>eq</sub> = {n} · {k} = {=n*k} N/m.|For identical springs in series k<sub>eq</sub> = {k} / {n} = {=k/n:2} N/m.}", "From T = 2π·√(m / k<sub>eq</sub>): m = k<sub>eq</sub>·T² / (4π²) = k<sub>eq</sub>·T² / 36.", "m = {ke:2} · {Te}² / 36 = {m:2} kg."],
+          de: ["{if:par|Bei Parallelschaltung k<sub>ges</sub> = {n} · {k} = {=n*k} N/m.|Bei Reihenschaltung gleicher Federn k<sub>ges</sub> = {k} / {n} = {=k/n:2} N/m.}", "Aus T = 2π·√(m / k<sub>ges</sub>) folgt m = k<sub>ges</sub>·T² / (4π²) = k<sub>ges</sub>·T² / 36.", "m = {ke:2} · {Te}² / 36 = {m:2} kg."],
+        },
+      },
+      { // 5: yay eşit parçalara kesilir
+        vars: { m: { values: [0.5, 1, 2, 4] }, k: { values: [20, 50, 100, 200] }, n: { values: [2, 3, 4] }, kn: "n * k", Te: "6 * sqrt(m / kn)" },
+        answer: "Te", decimals: 2, unit: "s",
+        distractors: ["6 * sqrt(m / k)", "6 * sqrt(n * m / k)", "3 * sqrt(m / kn)", "6 * sqrt(m / (n * n * k))"],
+        text: T(
+          "Yay sabiti {k} N/m olan homojen bir yay {n} eşit parçaya kesiliyor. Parçalardan biri tavana asılıyor ve ucuna {m} kg kütleli bir cisim bağlanıyor. Cisim düşey doğrultuda küçük genlikle titreştirildiğinde periyodu kaç s olur? (π = 3)",
+          "A uniform spring with spring constant {k} N/m is cut into {n} equal pieces. One piece is hung from the ceiling and an object of mass {m} kg is attached to its end. What is the period in s when the object oscillates vertically with a small amplitude? (π = 3)",
+          "Eine gleichmäßige Feder mit der Federkonstante {k} N/m wird in {n} gleiche Stücke geschnitten. Ein Stück wird an der Decke aufgehängt und mit einem Körper der Masse {m} kg belastet. Wie groß ist die Periodendauer in s, wenn er senkrecht mit kleiner Amplitude schwingt? (π = 3)",
+        ),
+        steps: {
+          tr: ["Yayı {n} eşit parçaya kesmek, aynı yayın {n} parçasını seri bağlamanın tersidir: seri bağlı {n} parçanın eşdeğeri {k} N/m olduğuna göre her parçanın yay sabiti k' = {n}·{k} = {kn} N/m'dir (kısa yay daha serttir).", "T = 2π·√(m / k').", "T = 2 · 3 · √({m} / {kn}) = {Te:2} s."],
+          en: ["Cutting the spring into {n} equal pieces is the reverse of connecting {n} pieces in series: since {n} pieces in series are equivalent to {k} N/m, each piece has k' = {n}·{k} = {kn} N/m (a shorter spring is stiffer).", "T = 2π·√(m / k').", "T = 2 · 3 · √({m} / {kn}) = {Te:2} s."],
+          de: ["Das Zerschneiden in {n} gleiche Stücke ist die Umkehrung der Reihenschaltung: {n} Stücke in Reihe ergeben {k} N/m, also hat jedes Stück k' = {n}·{k} = {kn} N/m (eine kürzere Feder ist härter).", "T = 2π·√(m / k').", "T = 2 · 3 · √({m} / {kn}) = {Te:2} s."],
+        },
+      },
+    ],
   });
 
   add({
@@ -757,6 +964,77 @@
       "An object attached to a spring on a frictionless horizontal surface performs simple harmonic motion about its equilibrium position.",
       "Ein Körper an einer Feder führt auf einer reibungsfreien waagerechten Ebene eine harmonische Schwingung um seine Gleichgewichtslage aus.",
     ),
+    scenarios: [
+      {},
+      { // 2: basit sarkaç
+        text: T(
+          "Boyu 1 m olan bir basit sarkaç, ucundaki cisimle birlikte düşeyle 30° yapacak şekilde çekilip serbest bırakıldı ve küçük açılarla salınıyor. Buna göre,",
+          "A simple pendulum of length 1 m with a bob is pulled aside by 30° from the vertical, released, and swings with small angles. Accordingly,",
+          "Ein Fadenpendel der Länge 1 m wird um 30° aus der Senkrechten ausgelenkt, losgelassen und schwingt mit kleinen Winkeln. Demnach gilt:",
+        ),
+        statements: [
+          { text: T("Cismin sürati {if:s1|en alt noktadan geçerken|uç noktalarda} en büyüktür.", "The speed of the bob is greatest {if:s1|as it passes the lowest point|at the turning points}.", "Die Geschwindigkeit des Pendelkörpers ist {if:s1|beim Durchgang durch den tiefsten Punkt|in den Umkehrpunkten} am größten.") },
+          { text: T("İpteki gerilme kuvveti {if:s2|en alt noktada|uç noktalarda} en büyüktür.", "The tension in the string is greatest {if:s2|at the lowest point|at the turning points}.", "Die Seilkraft ist {if:s2|im tiefsten Punkt|in den Umkehrpunkten} am größten.") },
+          { text: T("İpin boyu 4 katına çıkarılırsa periyot {if:s3|2 katına|4 katına} çıkar.", "If the length of the string is quadrupled, the period becomes {if:s3|2 times|4 times} as long.", "Wird die Schnurlänge vervierfacht, wird die Periodendauer {if:s3|2-mal|4-mal} so groß.") },
+        ],
+        steps: {
+          tr: ["Enerjinin korunumundan en alt noktada potansiyel enerji en küçük, sürat en büyüktür; uç noktada sürat sıfırdır. Gerilme T = m·g·cosθ + m·v²/L olduğundan en alt noktada (θ = 0, v en büyük) en büyüktür.", "I. yargı: Sürat en alt noktada en büyüktür → {if:s1|doğru|yanlış}. II. yargı: Gerilme en alt noktada en büyüktür → {if:s2|doğru|yanlış}.", "III. yargı: T = 2π·√(L / g) → boy 4 katına çıkınca periyot √4 = 2 katına çıkar → {if:s3|doğru|yanlış}."],
+          en: ["By energy conservation the potential energy is lowest and the speed greatest at the lowest point; the speed is zero at the turning points. The tension T = m·g·cosθ + m·v²/L is largest at the lowest point (θ = 0, greatest v).", "Statement I: the speed is greatest at the lowest point → {if:s1|true|false}. Statement II: the tension is greatest at the lowest point → {if:s2|true|false}.", "Statement III: T = 2π·√(L / g) → quadrupling the length multiplies the period by √4 = 2 → {if:s3|true|false}."],
+          de: ["Nach dem Energiesatz ist im tiefsten Punkt die potenzielle Energie am kleinsten und die Geschwindigkeit am größten; in den Umkehrpunkten ist sie null. Die Seilkraft T = m·g·cosθ + m·v²/L ist im tiefsten Punkt (θ = 0, größtes v) am größten.", "Aussage I: Die Geschwindigkeit ist im tiefsten Punkt am größten → {if:s1|richtig|falsch}. Aussage II: Die Seilkraft ist im tiefsten Punkt am größten → {if:s2|richtig|falsch}.", "Aussage III: T = 2π·√(L / g) → bei vierfacher Länge wird die Periodendauer √4 = 2-mal so groß → {if:s3|richtig|falsch}."],
+        },
+      },
+      { // 3: tavandan asılı yay–kütle (düşey)
+        text: T(
+          "Tavana asılı bir yayın ucuna bağlanan cisim, denge konumundan aşağı çekilip bırakılıyor ve düşey doğrultuda basit harmonik hareket yapıyor. Yay hareket boyunca hep gergin kalıyor. Buna göre,",
+          "An object attached to the end of a spring hung from the ceiling is pulled down from its equilibrium position and released, and performs simple harmonic motion in the vertical direction. The spring stays taut throughout. Accordingly,",
+          "Ein Körper an einer von der Decke hängenden Feder wird aus der Gleichgewichtslage nach unten gezogen, losgelassen und schwingt senkrecht harmonisch. Die Feder bleibt dabei stets gespannt. Demnach gilt:",
+        ),
+        statements: [
+          { text: T("Cisim dengedeyken yay {if:s1|uzamış durumdadır|doğal boyundadır}.", "When the object is at equilibrium the spring is {if:s1|stretched|at its natural length}.", "Im Gleichgewicht ist die Feder {if:s1|gedehnt|in ihrer natürlichen Länge}.") },
+          { text: T("Cisim en alt noktadayken ivmesi {if:s2|yukarı|aşağı} yönlüdür.", "At the lowest point the acceleration of the object points {if:s2|upward|downward}.", "Im tiefsten Punkt ist die Beschleunigung des Körpers nach {if:s2|oben|unten} gerichtet.") },
+          { text: T("Sistem Ay'a götürülüp aynı şekilde titreştirilirse periyot {if:s3|değişmez|artar}.", "If the system is taken to the Moon and set oscillating in the same way, the period {if:s3|stays the same|increases}.", "Wird das System zum Mond gebracht und genauso in Schwingung versetzt, {if:s3|bleibt die Periodendauer gleich|nimmt die Periodendauer zu}.") },
+        ],
+        steps: {
+          tr: ["Dengede yay kuvveti ağırlığı dengeler: k·Δℓ = m·g → yay doğal boyuna göre uzamıştır. En alt noktada yay kuvveti k·(Δℓ + A), ağırlıktan büyüktür; net kuvvet ve ivme yukarı yönlüdür.", "I. yargı: Dengede yay uzamıştır → {if:s1|doğru|yanlış}. II. yargı: En alt noktada ivme yukarı yönlüdür → {if:s2|doğru|yanlış}.", "III. yargı: T = 2π·√(m / k) çekim ivmesine bağlı değildir; Ay'da da aynıdır → {if:s3|doğru|yanlış}."],
+          en: ["At equilibrium the spring force balances the weight: k·Δℓ = m·g, so the spring is stretched. At the lowest point the spring force k·(Δℓ + A) exceeds the weight; the net force and acceleration point upward.", "Statement I: at equilibrium the spring is stretched → {if:s1|true|false}. Statement II: at the lowest point the acceleration points upward → {if:s2|true|false}.", "Statement III: T = 2π·√(m / k) does not depend on gravity; it is the same on the Moon → {if:s3|true|false}."],
+          de: ["Im Gleichgewicht hält die Federkraft das Gewicht: k·Δℓ = m·g, die Feder ist also gedehnt. Im tiefsten Punkt ist die Federkraft k·(Δℓ + A) größer als das Gewicht; Nettokraft und Beschleunigung zeigen nach oben.", "Aussage I: Im Gleichgewicht ist die Feder gedehnt → {if:s1|richtig|falsch}. Aussage II: Im tiefsten Punkt zeigt die Beschleunigung nach oben → {if:s2|richtig|falsch}.", "Aussage III: T = 2π·√(m / k) hängt nicht von g ab; auf dem Mond ist sie gleich → {if:s3|richtig|falsch}."],
+        },
+      },
+      { // 4: konum denklemi x = A·cos(2πt/T) üzerinden yargılar
+        text: T(
+          "Bir cismin denge konumuna göre uzanımı x = A·cos(2π·t / T) bağıntısıyla veriliyor (A: genlik, T: periyot). Buna göre,",
+          "The displacement of an object from its equilibrium position is given by x = A·cos(2π·t / T) (A: amplitude, T: period). Accordingly,",
+          "Die Auslenkung eines Körpers aus der Gleichgewichtslage ist durch x = A·cos(2π·t / T) gegeben (A: Amplitude, T: Periodendauer). Demnach gilt:",
+        ),
+        statements: [
+          { text: T("t = 0 anında cismin sürati {if:s1|sıfırdır|en büyüktür}.", "At t = 0 the speed of the object is {if:s1|zero|at its maximum}.", "Zur Zeit t = 0 ist die Geschwindigkeit des Körpers {if:s1|null|am größten}.") },
+          { text: T("t = T/4 anında cismin ivmesi {if:s2|sıfırdır|en büyüktür}.", "At t = T/4 the acceleration of the object is {if:s2|zero|at its maximum}.", "Zur Zeit t = T/4 ist die Beschleunigung des Körpers {if:s2|null|am größten}.") },
+          { text: T("t = T/2 anında cismin uzanımı {if:s3|−A değerindedir|sıfırdır}.", "At t = T/2 the displacement of the object is {if:s3|−A|zero}.", "Zur Zeit t = T/2 beträgt die Auslenkung des Körpers {if:s3|−A|null}.") },
+        ],
+        steps: {
+          tr: ["x = A·cos(ωt) için v = −A·ω·sin(ωt) ve a = −A·ω²·cos(ωt) (ω = 2π / T).", "I. yargı: t = 0'da sin 0 = 0 → v = 0 (cisim uç noktadadır) → {if:s1|doğru|yanlış}. II. yargı: t = T/4'te cos(π/2) = 0 → a = 0 (cisim denge konumundan geçer) → {if:s2|doğru|yanlış}.", "III. yargı: t = T/2'de cos π = −1 → x = −A → {if:s3|doğru|yanlış}."],
+          en: ["For x = A·cos(ωt): v = −A·ω·sin(ωt) and a = −A·ω²·cos(ωt) (ω = 2π / T).", "Statement I: at t = 0, sin 0 = 0 → v = 0 (the object is at a turning point) → {if:s1|true|false}. Statement II: at t = T/4, cos(π/2) = 0 → a = 0 (the object passes through equilibrium) → {if:s2|true|false}.", "Statement III: at t = T/2, cos π = −1 → x = −A → {if:s3|true|false}."],
+          de: ["Für x = A·cos(ωt) gilt v = −A·ω·sin(ωt) und a = −A·ω²·cos(ωt) (ω = 2π / T).", "Aussage I: Bei t = 0 ist sin 0 = 0 → v = 0 (der Körper ist im Umkehrpunkt) → {if:s1|richtig|falsch}. Aussage II: Bei t = T/4 ist cos(π/2) = 0 → a = 0 (Durchgang durch die Gleichgewichtslage) → {if:s2|richtig|falsch}.", "Aussage III: Bei t = T/2 ist cos π = −1 → x = −A → {if:s3|richtig|falsch}."],
+        },
+      },
+      { // 5: enerji dönüşümü
+        text: T(
+          "Sürtünmesiz yatay düzlemde yaya bağlı bir cisim, genliği A olan basit harmonik hareket yapıyor. Toplam mekanik enerji E'dir. Buna göre,",
+          "An object attached to a spring on a frictionless horizontal surface performs simple harmonic motion with amplitude A. The total mechanical energy is E. Accordingly,",
+          "Ein an einer Feder befestigter Körper schwingt auf einer reibungsfreien waagerechten Ebene harmonisch mit der Amplitude A. Die mechanische Gesamtenergie ist E. Demnach gilt:",
+        ),
+        statements: [
+          { text: T("Denge konumundan geçerken kinetik enerji {if:s1|en büyüktür|sıfırdır}.", "When the object passes the equilibrium position its kinetic energy is {if:s1|at its maximum|zero}.", "Beim Durchgang durch die Gleichgewichtslage ist die kinetische Energie {if:s1|am größten|null}.") },
+          { text: T("Uç noktada yayın esneklik potansiyel enerjisi {if:s2|E'ye eşittir|sıfırdır}.", "At a turning point the elastic potential energy of the spring is {if:s2|equal to E|zero}.", "In einem Umkehrpunkt ist die Spannenergie der Feder {if:s2|gleich E|null}.") },
+          { text: T("x = A/2 konumundan geçerken kinetik enerji E'nin {if:s3|3/4'üdür|yarısıdır}.", "When the object passes x = A/2 its kinetic energy is {if:s3|3/4 of E|half of E}.", "Beim Durchgang durch x = A/2 beträgt die kinetische Energie {if:s3|3/4 von E|die Hälfte von E}.") },
+        ],
+        steps: {
+          tr: ["E = ½·k·A² sabittir; E<sub>p</sub> = ½·k·x² ve E<sub>k</sub> = E − E<sub>p</sub>. Denge konumunda (x = 0) E<sub>p</sub> = 0, E<sub>k</sub> = E; uç noktada (x = A) E<sub>p</sub> = E, E<sub>k</sub> = 0.", "I. yargı → {if:s1|doğru|yanlış}. II. yargı → {if:s2|doğru|yanlış}.", "III. yargı: x = A/2'de E<sub>p</sub> = ½·k·(A/2)² = E/4, dolayısıyla E<sub>k</sub> = ¾·E (yarısı değil) → {if:s3|doğru|yanlış}."],
+          en: ["E = ½·k·A² is constant; E<sub>p</sub> = ½·k·x² and E<sub>k</sub> = E − E<sub>p</sub>. At equilibrium (x = 0) E<sub>p</sub> = 0 and E<sub>k</sub> = E; at a turning point (x = A) E<sub>p</sub> = E and E<sub>k</sub> = 0.", "Statement I → {if:s1|true|false}. Statement II → {if:s2|true|false}.", "Statement III: at x = A/2, E<sub>p</sub> = ½·k·(A/2)² = E/4, so E<sub>k</sub> = ¾·E (not half) → {if:s3|true|false}."],
+          de: ["E = ½·k·A² ist konstant; E<sub>p</sub> = ½·k·x² und E<sub>k</sub> = E − E<sub>p</sub>. In der Gleichgewichtslage (x = 0) ist E<sub>p</sub> = 0 und E<sub>k</sub> = E; im Umkehrpunkt (x = A) ist E<sub>p</sub> = E und E<sub>k</sub> = 0.", "Aussage I → {if:s1|richtig|falsch}. Aussage II → {if:s2|richtig|falsch}.", "Aussage III: Bei x = A/2 ist E<sub>p</sub> = ½·k·(A/2)² = E/4, also E<sub>k</sub> = ¾·E (nicht die Hälfte) → {if:s3|richtig|falsch}."],
+        },
+      },
+    ],
   });
 
   add({

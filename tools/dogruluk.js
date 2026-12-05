@@ -815,15 +815,59 @@ const SOLVERS = {
   },
   "fiz12-momentum-kinetik-siralama": { order: (s) => { const p = 12; return { K: (p * p) / (2 * s.mK), L: (p * p) / (2 * s.mL), M: (p * p) / (2 * s.mM) }; } },
   // --- ek şablonlar 2: basit harmonik hareket, elektrostatik, fizik bilimi, vektörler ---
-  "fiz12-bhh-max-ivme": (s) => { const w = (2 * 3) / s.T, h = 1e-4, x = (t) => s.A * Math.cos(w * t); return Math.abs((x(h) - 2 * x(0) + x(-h)) / (h * h)); },
-  "fiz12-sarkac-gezegen": (s) => { const L = (s.T / (2 * 3)) ** 2 * G; return 2 * 3 * Math.sqrt(L / (G * s.k)); },
+  "fiz12-bhh-max-ivme": (s) => {
+    // x(t) = A·cos(ωt): ivme = ikinci türev (sayısal); kurgu 2: ω = 2π·f (A mm), kurgu 4: A = d/2 (cm), kurgu 5: F = m·a (A cm)
+    const w = s.kurgu === 2 ? 2 * 3 * s.f : (2 * 3) / s.T, A = s.kurgu === 2 ? s.A / 1000 : s.kurgu === 4 ? s.d / 200 : s.kurgu === 5 ? s.A / 100 : s.A;
+    const h = 1e-3 / w, x = (t) => A * Math.cos(w * t), a = Math.abs((x(h) - 2 * x(0) + x(-h)) / (h * h));
+    return s.kurgu === 5 ? s.m * a : a;
+  },
+  "fiz12-sarkac-gezegen": (s) => {
+    // boy L, T = 2π√(L/g) (π = 3) ile geri bulunur; kurgu 2: g' = 4π²L/T'², 3: g + a, 4: boy n·L, 5: dakikadaki sayı
+    const L = (s.T / (2 * 3)) ** 2 * G, per = (len, g) => 2 * 3 * Math.sqrt(len / g);
+    if (s.kurgu === 2) return (36 * L) / (s.T2 * s.T2);
+    if (s.kurgu === 3) return per(L, G + s.a);
+    if (s.kurgu === 4) return per(s.n * L, G * s.k);
+    if (s.kurgu === 5) return 60 / per(L, G * s.k);
+    return per(L, G * s.k);
+  },
   "fiz12-bhh-yay-baglama": (s) => {
-    const ks = Array(s.n).fill(s.k);
-    const keq = s.par ? ks.reduce((a, b) => a + b, 0) : 1 / ks.reduce((a, b) => a + 1 / b, 0);
-    return 2 * 3 * Math.sqrt(s.m / keq);
+    const per = (m, keq) => 2 * 3 * Math.sqrt(m / keq), sum = (a) => a.reduce((x, y) => x + y, 0);
+    const keqOf = (ks, par) => (par ? sum(ks) : 1 / sum(ks.map((k) => 1 / k)));
+    if (s.kurgu === 2) return per(s.m, keqOf([s.k1, s.k2], s.par));
+    if (s.kurgu === 3) return per(s.m, s.k1 + s.k2);        // iki yan yay: F = −(k1 + k2)·x
+    if (s.kurgu === 5) return per(s.m, keqOf(Array(s.n).fill(s.n * s.k), 1) / s.n);   // n parça seri → k: parça sabiti n·k (seri n parça = k)
+    if (s.kurgu === 4) {                                    // periyottan kütle: ikiye bölme
+      const keq = keqOf(Array(s.n).fill(s.k), s.par); let lo = 1e-6, hi = 1e3;
+      for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (per(m, keq) < s.Te) lo = m; else hi = m; }
+      return (lo + hi) / 2;
+    }
+    return per(s.m, keqOf(Array(s.n).fill(s.k), s.par));
   },
   "fiz12-bhh-yargi": {
     statements: (s) => {
+      if (s.kurgu === 2) {   // sarkaç (L = 1 m, θ0 = 30°): enerji + T = mg·cosθ + mv²/L, periyot oranı
+        const L = 1, th0 = Math.PI / 6, vB = Math.sqrt(2 * G * L * (1 - Math.cos(th0)));
+        const tBot = G + (vB * vB) / L, tEnd = G * Math.cos(th0), per = (l) => 2 * Math.PI * Math.sqrt(l / G);
+        const claim3 = s.s3 ? 2 : 4;
+        return [s.s1 ? vB > 0 : 0 > vB, s.s2 ? tBot > tEnd : tEnd > tBot, Math.abs(per(4 * L) / per(L) - claim3) < 1e-9];
+      }
+      if (s.kurgu === 3) {   // düşey yay–kütle: dengede uzama, en alt noktada ivme yönü, periyot g'den bağımsız (sayısal tümleme)
+        const m = 0.5, k = 50, A = 0.04, g1 = 10, g2 = 1.6, ext = (m * g1) / k, aBot = (k * (ext + A) - m * g1) / m;
+        const sim = (g) => { let x = (m * g) / k + A, v = 0, t = 0, vmin = 0; const dt = 1e-5; const xe = (m * g) / k;
+          for (; ;) { const a = g - (k / m) * x; const v2 = v + a * dt; x += v2 * dt; if (v < 0 && v2 >= 0) return 2 * t; v = v2; t += dt; if (t > 10) return NaN; } };
+        const p1 = sim(g1), p2 = sim(g2);
+        return [s.s1 ? ext > 0 : Math.abs(ext) < 1e-12, s.s2 ? aBot > 0 : aBot < 0, s.s3 ? Math.abs(p1 - p2) < 2e-3 : p2 > p1 + 2e-3];
+      }
+      if (s.kurgu === 4) {   // x = A·cos(2πt/T): türevler sayısal
+        const A = 1, T = 2, x = (t) => A * Math.cos((2 * Math.PI * t) / T), h = 1e-4;
+        const v = (t) => (x(t + h) - x(t - h)) / (2 * h), a = (t) => (x(t + h) - 2 * x(t) + x(t - h)) / (h * h);
+        const vmax = 2 * Math.PI / T * A, amax = (2 * Math.PI / T) ** 2 * A;
+        return [s.s1 ? Math.abs(v(0)) < 1e-6 : Math.abs(Math.abs(v(0)) - vmax) < 1e-3, s.s2 ? Math.abs(a(T / 4)) < 1e-4 : Math.abs(Math.abs(a(T / 4)) - amax) < 1e-3, s.s3 ? Math.abs(x(T / 2) + A) < 1e-9 : Math.abs(x(T / 2)) < 1e-9];
+      }
+      if (s.kurgu === 5) {   // E = ½kA², Ek = E − ½kx²
+        const k = 8, A = 0.5, E = 0.5 * k * A * A, Ek = (x) => E - 0.5 * k * x * x, Ep = (x) => 0.5 * k * x * x;
+        return [s.s1 ? Math.abs(Ek(0) - E) < 1e-12 : Math.abs(Ek(0)) < 1e-12, s.s2 ? Math.abs(Ep(A) - E) < 1e-12 : Math.abs(Ep(A)) < 1e-12, s.s3 ? Math.abs(Ek(A / 2) / E - 0.75) < 1e-12 : Math.abs(Ek(A / 2) / E - 0.5) < 1e-12];
+      }
       const A = 1, w = 2, vEq = A * w, vEnd = 0, aEq = 0, aEnd = A * w * w;
       const Tof = (amp) => 2 * Math.PI * Math.sqrt(1 / 4) + 0 * amp; // m/k sabit, genlik yok
       return [s.s1 ? vEq > vEnd : vEnd > vEq, s.s2 ? aEnd > aEq : aEq > aEnd, s.s3 ? Tof(2) === Tof(1) : Tof(2) === 2 * Tof(1)];

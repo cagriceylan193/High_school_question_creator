@@ -547,7 +547,97 @@
       text(x2 - ux * uz * 0.5 + nx * 11, y2 - uy * uz * 0.5 + ny * 11, ad2, { cls: "b", halo: true });
   }
 
+  // ---- Basit harmonik hareket sahne parçaları (hepsi halo'lu etiket; piksel ölçeği kurguya göre ölçekli verilir) ----
+  // yayCiz(x1, y1, x2, y2, n, a): (x1,y1)→(x2,y2) arası zikzak yay (uçlarda düz tel); n halka, a genlik px. Doğrultu serbest.
+  function yayCiz(x1, y1, x2, y2, n = 9, a = 7) {
+    const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy, ny = ux, e = Math.min(9, L * 0.15), body = L - 2 * e;
+    const p = [[x1, y1], [x1 + ux * e, y1 + uy * e]];
+    for (let i = 0; i < n; i++) { const t = e + (body * (i + 0.5)) / n, s = i % 2 ? -a : a; p.push([x1 + ux * t + nx * s, y1 + uy * t + ny * s]); }
+    p.push([x2 - ux * e, y2 - uy * e], [x2, y2]);
+    return polyline(p, "ln");
+  }
+  // duvar(x, y1, y2, yon): düşey duvar çizgisi + tarama (yon −1: tarama solda, 1: sağda)
+  function duvar(x, y1, y2, yon = -1) {
+    let s = line(x, y1, x, y2);
+    for (let y = y1 + 3; y <= y2 - 7; y += 9) s += line(x, y, x + yon * 7, y + 7, "thin");
+    return s;
+  }
+  // tavan(x1, x2, y): yatay tavan çizgisi + yukarı doğru tarama
+  function tavan(x1, x2, y) {
+    let s = line(x1, y, x2, y);
+    for (let x = x1 + 4; x <= x2; x += 10) s += line(x, y, x - 7, y - 7, "thin");
+    return s;
+  }
+  // yatayYay(o): duvara bağlı yay + yatay zeminde kütle.
+  // o: {xW duvar x, yZ zemin y, xc kütle merkezi x, bw, bh, tur (f.nesne türü), ad (kütle etiketi), zemin (f.zemin türü), xEnd zemin sağ ucu,
+  //     xO denge noktası x (kesikli çizgi + adO), A genlik px (±A hayalet kütleler + adA ölçü çizgisi), iki: A'yı iki yana da göster}
+  function yatayYay(o) {
+    const bw = o.bw || 44, bh = o.bh || 30, yZ = o.yZ, x0 = o.xc - bw / 2, ym = yZ - bh / 2;
+    let g = zemin(o.zemin || "plain", o.xW, o.xEnd, yZ) + duvar(o.xW, yZ - bh - 16, yZ, -1);
+    if (o.xO !== undefined) {
+      g += line(o.xO, yZ, o.xO, yZ - bh - 22, "dash");
+      if (o.adO) g += text(o.xO, yZ + (o.zemin === "kar" || o.zemin === "buz" || o.zemin === "hali" || o.zemin === "beton" || o.zemin === "parke" ? 26 : 20), o.adO, { cls: "b", halo: true });
+    }
+    if (o.A) {
+      for (const sg of o.iki ? [-1, 1] : [1]) g += rect(o.xO + sg * o.A - bw / 2, yZ - bh, bw, bh, "ghost", 2);
+      g += dimH(o.xO, o.xO + o.A, yZ - bh - 14, o.adA || "A", false);
+      if (o.iki) g += dimH(o.xO - o.A, o.xO, yZ - bh - 14, o.adA || "A", false);
+    }
+    g += yayCiz(o.xW, ym, x0, ym, o.n || 9, Math.min(8, bh * 0.24));
+    return g + nesne(o.tur || "crate", x0, yZ - bh, bw, bh, o.ad);
+  }
+  // duseyYay(o): tavandan sarkan yay + asılı kütle.
+  // o: {cx, yT tavan y, yc kütle merkezi y (çizilen konum), bw, bh, tur (asılı: weight, bucket, basket, counter), ad, yO denge merkezi y (kesikli çizgi + adO),
+  //     A genlik px (±A hayalet + adA ölçü çizgisi sağda), xT tavan yarı genişliği}
+  function duseyYay(o) {
+    const bw = o.bw || 34, bh = o.bh || 30, yb = o.yc - bh / 2, xT = o.xT || 40;
+    let g = tavan(o.cx - xT, o.cx + xT, o.yT) + yayCiz(o.cx, o.yT, o.cx, yb, o.n || 10, 7) + nesne(o.tur || "weight", o.cx - bw / 2, yb, bw, bh, o.ad);
+    if (o.yO !== undefined) {
+      g += line(o.cx - bw / 2 - 26, o.yO, o.cx + bw / 2 + 26, o.yO, "dash");
+      if (o.adO) g += text(o.cx - bw / 2 - 32, o.yO, o.adO, { cls: "b", halo: true, a: "end" });
+    }
+    if (o.A) {
+      for (const sg of [-1, 1]) g += rect(o.cx - bw / 2, o.yO + sg * o.A - bh / 2, bw, bh, "ghost", 2);
+      g += dimV(o.cx + bw / 2 + 26, o.yO, o.yO + o.A, o.adA || "A", false);
+    }
+    return g;
+  }
+  // sarkac(o): tavandaki noktadan sarkan ip + cisim. o: {px, py (askı noktası), L (ip px), aci (derece, düşeyle), r (cisim yarıçapı), ad (cisim etiketi),
+  //   adL (boy etiketi), adAci (açı etiketi), iki (öbür uç hayaleti), tavanW (tavan yarı genişliği)}
+  function sarkac(o) {
+    const a = ((o.aci || 0) * Math.PI) / 180, r0 = o.r || 9, bx = o.px + o.L * Math.sin(a), by = o.py + o.L * Math.cos(a), W = o.tavanW || 36;
+    let g = tavan(o.px - W, o.px + W, o.py) + line(o.px, o.py, o.px, o.py + o.L + r0 + 8, "dash");
+    if (o.iki && o.aci) g += circle(o.px - o.L * Math.sin(a), by, r0, "ghost") + line(o.px, o.py, o.px - o.L * Math.sin(a), by, "dash");
+    g += line(o.px, o.py, bx, by) + circle(bx, by, r0, "obj") + dot(o.px, o.py, 2.5);
+    if (o.ad) g += text(bx, by, o.ad, { halo: true, cls: "b" });
+    if (o.aci && o.adAci) {
+      const R = Math.min(o.L * 0.42, 34), mid = a / 2;
+      g += path(`M${r(o.px)},${r(o.py + R)} A${r(R)},${r(R)} 0 0 ${a > 0 ? 0 : 1} ${r(o.px + R * Math.sin(a))},${r(o.py + R * Math.cos(a))}`, "thin") +
+        text(o.px + (R + 10) * Math.sin(mid) * 1.0, o.py + (R + 10) * Math.cos(mid), o.adAci, { cls: "mut", halo: true });
+    }
+    if (o.adL) g += uzaklik(o.px, o.py, bx, by, o.adL, a >= 0 ? -16 : 16);
+    return g;
+  }
+  // salinimGrafik(o): konum/hız/ivme–zaman eğrisi. o: {x, y, w, h (çizim kutusu), tur: "x" (cos) | "v" (−sin) | "a" (−cos) | "sin", n (periyot sayısı),
+  //   yT: [[normalize değer (−1..1), etiket]], xT: [[periyot kesri, etiket]], yEt, xEt, nokta: [[periyot kesri, etiket, 'u'|'d']]}
+  function salinimGrafik(o) {
+    const n = o.n || 2, ym = o.y + o.h / 2, am = o.h / 2 - 8, f = { x: (u) => Math.cos(2 * Math.PI * u), v: (u) => -Math.sin(2 * Math.PI * u), a: (u) => -Math.cos(2 * Math.PI * u), sin: (u) => Math.sin(2 * Math.PI * u) }[o.tur || "x"];
+    const X = (u) => o.x + (u / n) * o.w, Y = (val) => ym - val * am;
+    let g = "";
+    for (const [v, s] of o.yT || []) g += line(o.x, Y(v), o.x + o.w, Y(v), "dash") + text(o.x - 5, Y(v), s, { cls: "mut", a: "end", halo: true });
+    for (const [u, s] of o.xT || []) g += line(X(u), ym - 4, X(u), ym + 4, "thin") + text(X(u), ym + (o.xAlt === false ? -12 : 13), s, { cls: "mut", halo: true });
+    const p = [];
+    for (let i = 0; i <= 120 * n; i++) { const u = i / 120; p.push([X(u), Y(f(u))]); }
+    g += arrow(o.x, o.y + o.h + 2, o.x, o.y - 8) + arrow(o.x - 4, ym, o.x + o.w + 12, ym) + polyline(p, "plot");
+    if (o.yEt) g += text(o.x + 6, o.y - 8, o.yEt, { a: "start", halo: true });
+    if (o.xEt) g += text(o.x + o.w + 14, ym + 12, o.xEt, { a: "start", halo: true });
+    g += text(o.x - 5, ym + 11, "0", { cls: "mut", a: "end", halo: true });
+    for (const [u, s, d] of o.nokta || []) g += dot(X(u), Y(f(u)), 3) + (s ? text(X(u) + 5, Y(f(u)) + (d === "u" ? -9 : 11), s, { cls: "mut", a: "start", halo: true }) : "");
+    return g;
+  }
+
   root.QB_FIG = {
+    yayCiz, duvar, tavan, yatayYay, duseyYay, sarkac, salinimGrafik,
     gezegen, uydu, yorunge, yorungeOdak, uzaklik, yuzeyYukseklik, kuvvetCifti,
     uTube, mercekSekli, kureselAynaSekli, hidrolikSekli,
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
