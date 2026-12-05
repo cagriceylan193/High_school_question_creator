@@ -1730,10 +1730,18 @@ const SOLVERS = {
   },
   "fiz11-momentum-durma-suresi-siralama": { order: (s) => { const F = 5, t = (m, E) => (m * Math.sqrt((2 * E) / m)) / F; return { K: t(s.mK, s.EK), L: t(s.mL, s.EL), M: t(s.mM, s.EM) }; } },
   "yazili-momentum-balistik-sarkac": {
+    // k1: V, v, ΔE; k2 (v verili): V, h, ΔE; k3: V, M, ΔE; k4: V, p, %kayıp; k5: V, v, T (en alt nokta)
     parts: {
-      0: (s) => Math.sqrt(2 * G * (s.h / 100)),
-      1: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)); return ((m + s.M) * V) / m; },
-      2: (s) => { const m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)), u = ((m + s.M) * V) / m; return 0.5 * ((m * s.M) / (m + s.M)) * u * u; },
+      0: (s) => { const k = s.kurgu || 1; if (k === 2) { const m = s.mg / 1000; return (m * s.v) / (m + s.M); } return Math.sqrt(2 * G * (s.h / 100)); },
+      1: (s) => { const k = s.kurgu || 1, m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)), Vn = (m * s.v) / (m + s.M);
+        if (k === 2) return (Vn * Vn) / (2 * G) * 100;
+        if (k === 3) return (m * s.v) / V - m;
+        if (k === 4) return m * s.v;
+        return ((m + s.M) * V) / m; },
+      2: (s) => { const k = s.kurgu || 1, m = s.mg / 1000, V = Math.sqrt(2 * G * (s.h / 100)), u = ((m + s.M) * V) / m;
+        if (k === 4) return 100 * (1 - (0.5 * (m + s.M) * V * V) / (0.5 * m * u * u));
+        if (k === 5) return (m + s.M) * (G + (V * V) / s.L);
+        return 0.5 * ((m * s.M) / (m + s.M)) * u * u; },
     },
   },
   // --- elektrik alan (fizik-elektrikalan-abc.js): vektörel toplam SI birimlerinde ---
