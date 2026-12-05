@@ -44,33 +44,61 @@
       "In a café, {M} g of water at {T0} °C in a thermally insulated jug is heated with the steam wand of the coffee machine. {mb} g of steam at 100 °C is sent into the water and all of it condenses in the water. What is the temperature of the water in the jug at thermal equilibrium, in °C? (c<sub>water</sub> = 1 cal/g·°C, latent heat of vaporisation (condensation) of water L<sub>v</sub> = 540 cal/g; the heat taken by the jug and heat loss to the surroundings are negligible.)",
       "In einem Café werden {M} g Wasser mit {T0} °C in einer wärmeisolierten Kanne mit der Dampfdüse der Kaffeemaschine erhitzt. Es werden {mb} g Wasserdampf mit 100 °C in das Wasser geleitet, und der gesamte Dampf kondensiert im Wasser. Welche Temperatur in °C hat das Wasser in der Kanne im thermischen Gleichgewicht? (c<sub>Wasser</sub> = 1 cal/g·°C, Verdampfungs- (Kondensations-)wärme von Wasser L<sub>v</sub> = 540 cal/g; die von der Kanne aufgenommene Wärme und Wärmeverluste sind vernachlässigbar.)",
     ),
-    scenarios: [
-      {}, // 1: kafe
-      { // 2: sütlü içecek / hazır bebek maması
-        text: T(
-          "Bir otelin mutfağında, ısıca yalıtılmış bir kazandaki {T0} °C sıcaklıkta {M} g su, buharlı pişirici hortumuyla ısıtılıyor. Suya 100 °C sıcaklıkta {mb} g su buharı veriliyor ve buharın tamamı suyun içinde yoğuşuyor. Isıl denge sağlandığında kazandaki suyun sıcaklığı kaç °C olur? (c<sub>su</sub> = 1 cal/g·°C, suyun buharlaşma (yoğuşma) ısısı L<sub>b</sub> = 540 cal/g; kazanın aldığı ısı ve dışarıya ısı kaybı önemsizdir.)",
-          "In a hotel kitchen, {M} g of water at {T0} °C in a thermally insulated cauldron is heated with the hose of a steam cooker. {mb} g of steam at 100 °C is fed into the water and all of it condenses in the water. What is the temperature of the water in the cauldron at thermal equilibrium, in °C? (c<sub>water</sub> = 1 cal/g·°C, latent heat of vaporisation (condensation) of water L<sub>v</sub> = 540 cal/g; the heat taken by the cauldron and heat loss to the surroundings are negligible.)",
-          "In einer Hotelküche werden {M} g Wasser mit {T0} °C in einem wärmeisolierten Kessel mit dem Schlauch eines Dampfgarers erhitzt. Es werden {mb} g Wasserdampf mit 100 °C eingeleitet, und der gesamte Dampf kondensiert im Wasser. Welche Temperatur in °C hat das Wasser im Kessel im thermischen Gleichgewicht? (c<sub>Wasser</sub> = 1 cal/g·°C, Verdampfungs- (Kondensations-)wärme von Wasser L<sub>v</sub> = 540 cal/g; vom Kessel aufgenommene Wärme und Wärmeverlust sind vernachlässigbar.)"),
-      },
-      { // 3: lokomotif / tren
-        text: T(
-          "Bir müzedeki tarihî buharlı lokomotifin ısıca yalıtılmış su tankında {T0} °C sıcaklıkta {M} g su vardır. Tanka kazandan 100 °C sıcaklıkta {mb} g su buharı veriliyor ve buharın tamamı tankta yoğuşuyor. Isıl denge sağlandığında tanktaki suyun sıcaklığı kaç °C olur? (c<sub>su</sub> = 1 cal/g·°C, suyun buharlaşma (yoğuşma) ısısı L<sub>b</sub> = 540 cal/g; tankın aldığı ısı ve dışarıya ısı kaybı önemsizdir.)",
-          "The thermally insulated water tank of a historic steam locomotive in a museum holds {M} g of water at {T0} °C. {mb} g of steam at 100 °C from the boiler is fed into the tank and all of it condenses there. What is the temperature of the water in the tank at thermal equilibrium, in °C? (c<sub>water</sub> = 1 cal/g·°C, latent heat of vaporisation (condensation) of water L<sub>v</sub> = 540 cal/g; the heat taken by the tank and heat loss to the surroundings are negligible.)",
-          "Im wärmeisolierten Wassertank einer historischen Dampflokomotive in einem Museum befinden sich {M} g Wasser mit {T0} °C. Aus dem Kessel werden {mb} g Wasserdampf mit 100 °C in den Tank geleitet, und der gesamte Dampf kondensiert dort. Welche Temperatur in °C hat das Wasser im Tank im thermischen Gleichgewicht? (c<sub>Wasser</sub> = 1 cal/g·°C, Verdampfungs- (Kondensations-)wärme von Wasser L<sub>v</sub> = 540 cal/g; vom Tank aufgenommene Wärme und Wärmeverlust sind vernachlässigbar.)"),
-      },
-      { // 4: laboratuvar kalorimetre
-        text: T(
-          "Bir fizik laboratuvarında ısıca yalıtılmış bir kalorimetre kabındaki {T0} °C sıcaklıkta {M} g suya, bir kaynatma balonundan 100 °C sıcaklıkta {mb} g su buharı gönderiliyor ve buharın tamamı kalorimetrede yoğuşuyor. Isıl denge sağlandığında kalorimetredeki suyun sıcaklığı kaç °C olur? (c<sub>su</sub> = 1 cal/g·°C, suyun buharlaşma (yoğuşma) ısısı L<sub>b</sub> = 540 cal/g; kalorimetrenin aldığı ısı ve dışarıya ısı kaybı önemsizdir.)",
-          "In a physics lab, {mb} g of steam at 100 °C from a boiling flask is sent into {M} g of water at {T0} °C in a thermally insulated calorimeter, and all of the steam condenses there. What is the temperature of the water in the calorimeter at thermal equilibrium, in °C? (c<sub>water</sub> = 1 cal/g·°C, latent heat of vaporisation (condensation) of water L<sub>v</sub> = 540 cal/g; the heat taken by the calorimeter and heat loss to the surroundings are negligible.)",
-          "In einem Physiklabor werden aus einem Siedekolben {mb} g Wasserdampf mit 100 °C in {M} g Wasser mit {T0} °C in einem wärmeisolierten Kalorimeter geleitet, und der gesamte Dampf kondensiert dort. Welche Temperatur in °C hat das Wasser im Kalorimeter im thermischen Gleichgewicht? (c<sub>Wasser</sub> = 1 cal/g·°C, Verdampfungs- (Kondensations-)wärme von Wasser L<sub>v</sub> = 540 cal/g; vom Kalorimeter aufgenommene Wärme und Wärmeverlust sind vernachlässigbar.)"),
-      },
-      { // 5: çamaşırhane / buharlı ütü
-        text: T(
-          "Bir çamaşırhanede ısıca yalıtılmış bir leğende {T0} °C sıcaklıkta {M} g su vardır. Buharlı ütü makinesinden leğene 100 °C sıcaklıkta {mb} g su buharı veriliyor ve buharın tamamı suda yoğuşuyor. Isıl denge sağlandığında leğendeki suyun sıcaklığı kaç °C olur? (c<sub>su</sub> = 1 cal/g·°C, suyun buharlaşma (yoğuşma) ısısı L<sub>b</sub> = 540 cal/g; leğenin aldığı ısı ve dışarıya ısı kaybı önemsizdir.)",
-          "In a laundry, an insulated basin holds {M} g of water at {T0} °C. {mb} g of steam at 100 °C from a steam iron machine is fed into the basin and all of it condenses in the water. What is the temperature of the water in the basin at thermal equilibrium, in °C? (c<sub>water</sub> = 1 cal/g·°C, latent heat of vaporisation (condensation) of water L<sub>v</sub> = 540 cal/g; the heat taken by the basin and heat loss to the surroundings are negligible.)",
-          "In einer Wäscherei befinden sich in einem isolierten Becken {M} g Wasser mit {T0} °C. Aus einer Dampfbügelmaschine werden {mb} g Wasserdampf mit 100 °C in das Becken geleitet, und der gesamte Dampf kondensiert im Wasser. Welche Temperatur in °C hat das Wasser im Becken im thermischen Gleichgewicht? (c<sub>Wasser</sub> = 1 cal/g·°C, Verdampfungs- (Kondensations-)wärme von Wasser L<sub>v</sub> = 540 cal/g; vom Becken aufgenommene Wärme und Wärmeverlust sind vernachlässigbar.)"),
-      },
-    ],
+    scenarios: (() => {
+      const D = {
+        tr: "(c<sub>su</sub> = 1 cal/g·°C, suyun buharlaşma (yoğuşma) ısısı L<sub>b</sub> = 540 cal/g; kabın aldığı ısı ve dışarıya ısı kaybı önemsizdir.)",
+        en: "(c<sub>water</sub> = 1 cal/g·°C, latent heat of vaporisation (condensation) of water L<sub>v</sub> = 540 cal/g; the heat taken by the container and heat losses are negligible.)",
+        de: "(c<sub>Wasser</sub> = 1 cal/g·°C, Verdampfungs- (Kondensations-)wärme von Wasser L<sub>v</sub> = 540 cal/g; die vom Gefäß aufgenommene Wärme und Wärmeverluste sind vernachlässigbar.)",
+      };
+      const W = ["M * (100 - T0) > mb * 540", "Td == round(Td)", "Td <= 90", "d4 < 100"];
+      return [
+        {}, // 1: kafe, buhar çubuğu
+        { // 2: laboratuvar, kaynama balonu + kalorimetre
+          text: {
+            tr: `Bir fizik laboratuvarında, kaynayan su dolu bir balondan çıkan 100 °C'deki {mb} g buhar, bir hortumla yalıtılmış kalorimetre kabındaki {T0} °C sıcaklıkta {M} g suya yönlendiriliyor ve buharın tamamı suda yoğuşuyor. Isıl denge sağlandığında kaptaki suyun sıcaklığı kaç °C olur? ${D.tr}`,
+            en: `In a physics lab, {mb} g of steam at 100 °C from a flask of boiling water is led through a hose into {M} g of water at {T0} °C in an insulated calorimeter, and all of the steam condenses in the water. What is the temperature of the water in the vessel at thermal equilibrium, in °C? ${D.en}`,
+            de: `In einem Physiklabor werden {mb} g Dampf von 100 °C aus einem Kolben mit siedendem Wasser über einen Schlauch in {M} g Wasser von {T0} °C in einem isolierten Kalorimeter geleitet, und der gesamte Dampf kondensiert im Wasser. Welche Temperatur in °C hat das Wasser im Gefäß im thermischen Gleichgewicht? ${D.de}`,
+          },
+        },
+        { // 3: süt ısıtma, buhar kütlesi sorulur (model değişir)
+          answer: "mb", decimals: 0, unit: "g",
+          where: [...W, ...distinct(["mb", "M * (Td - T0) / 540", "M * (Td - T0) / 640", "M * (Td - T0) / (100 - Td)", "M * (Td - T0) / (540 + Td)"], 0)],
+          distractors: ["M * (Td - T0) / 540", "M * (Td - T0) / 640", "M * (Td - T0) / (100 - Td)", "M * (Td - T0) / (540 + Td)"],
+          text: {
+            tr: `Bir kafede, ısıca yalıtılmış bir sürahide {T0} °C sıcaklıkta {M} g süt bulunuyor (sütün öz ısısı suyunkine eşit alınacak). Makinenin 100 °C'deki buharı sütün içinde yoğuşturularak süt {Td} °C'ye getiriliyor. Sütün içine kaç g buhar gönderilmiştir? ${D.tr}`,
+            en: `In a café, an insulated jug holds {M} g of milk at {T0} °C (take the specific heat of milk equal to that of water). Steam at 100 °C from the machine is condensed in the milk until the milk reaches {Td} °C. How many g of steam were sent into the milk? ${D.en}`,
+            de: `In einem Café enthält eine isolierte Kanne {M} g Milch mit {T0} °C (die spezifische Wärmekapazität von Milch gleich der von Wasser setzen). Dampf von 100 °C aus der Maschine wird in der Milch kondensiert, bis die Milch {Td} °C erreicht. Wie viel Gramm Dampf wurden in die Milch geleitet? ${D.de}`,
+          },
+          steps: {
+            tr: ["Buhar yoğuşurken m<sub>b</sub>·540 cal verir; oluşan su 100 °C'den {Td} °C'ye soğurken m<sub>b</sub>·1·(100 − {Td}) cal daha verir: toplam m<sub>b</sub>·(540 + {=100-Td}) = m<sub>b</sub>·{=640-Td}.", "Süt {T0} °C'den {Td} °C'ye ısınırken {M}·1·{=Td-T0} = {=M*(Td-T0)} cal alır.", "m<sub>b</sub> = {=M*(Td-T0)} / {=640-Td} = {mb} g. (Sık hata: yalnız 540'ı ya da 640'ı kullanmak, yoğuşan suyun soğumasını unutmak.)"],
+            en: ["While condensing, the steam gives m<sub>s</sub>·540 cal; the resulting water cooling from 100 °C to {Td} °C gives m<sub>s</sub>·1·(100 − {Td}) more: in total m<sub>s</sub>·(540 + {=100-Td}) = m<sub>s</sub>·{=640-Td}.", "The milk warming from {T0} °C to {Td} °C takes {M}·1·{=Td-T0} = {=M*(Td-T0)} cal.", "m<sub>s</sub> = {=M*(Td-T0)} / {=640-Td} = {mb} g. (Common mistake: using only 540 or 640, forgetting the cooling of the condensed water.)"],
+            de: ["Beim Kondensieren gibt der Dampf m<sub>D</sub>·540 cal ab; das entstehende Wasser gibt beim Abkühlen von 100 °C auf {Td} °C noch m<sub>D</sub>·1·(100 − {Td}) ab: insgesamt m<sub>D</sub>·(540 + {=100-Td}) = m<sub>D</sub>·{=640-Td}.", "Die Milch nimmt beim Erwärmen von {T0} °C auf {Td} °C {M}·1·{=Td-T0} = {=M*(Td-T0)} cal auf.", "m<sub>D</sub> = {=M*(Td-T0)} / {=640-Td} = {mb} g. (Häufiger Fehler: nur 540 oder 640 verwenden, das Abkühlen des kondensierten Wassers vergessen.)"],
+          },
+        },
+        { // 4: ders modeli, küçük tank
+          text: {
+            tr: `Bir mühendislik öğrencisi, ısıca yalıtılmış küçük bir model tankta {T0} °C sıcaklıkta {M} g su bulunduruyor. Tanka bir buhar kazanından 100 °C'de {mb} g buhar enjekte ediliyor ve buharın tamamı yoğuşuyor. Tanktaki suyun son sıcaklığı kaç °C olur? ${D.tr}`,
+            en: `An engineering student keeps {M} g of water at {T0} °C in a small insulated model tank. {mb} g of steam at 100 °C from a boiler is injected into the tank, and all of the steam condenses. What is the final temperature of the water in the tank, in °C? ${D.en}`,
+            de: `Eine Ingenieurstudentin hat in einem kleinen isolierten Modelltank {M} g Wasser mit {T0} °C. Aus einem Dampfkessel werden {mb} g Dampf von 100 °C in den Tank eingespritzt, und der gesamte Dampf kondensiert. Welche Endtemperatur in °C hat das Wasser im Tank? ${D.de}`,
+          },
+        },
+        { // 5: suyun kütlesi sorulur (model değişir)
+          answer: "M", decimals: 0, unit: "g",
+          where: [...W, ...distinct(["M", "mb * 540 / (Td - T0)", "mb * 640 / (Td - T0)", "mb * (640 - Td) / (Td - T0) + mb", "mb * (100 - Td) / (Td - T0)"], 0)],
+          distractors: ["mb * 540 / (Td - T0)", "mb * 640 / (Td - T0)", "mb * (640 - Td) / (Td - T0) + mb", "mb * (100 - Td) / (Td - T0)"],
+          text: {
+            tr: `Isıca yalıtılmış bir kapta {T0} °C sıcaklıkta bir miktar su vardır. Suya 100 °C'de {mb} g su buharı gönderiliyor; buharın tamamı yoğuşuyor ve ısıl denge {Td} °C'de kuruluyor. Kaptaki ilk su kaç g'dır? ${D.tr}`,
+            en: `An insulated container holds some water at {T0} °C. {mb} g of steam at 100 °C is sent into it; all of the steam condenses and thermal equilibrium is reached at {Td} °C. How many g of water were in the container at first? ${D.en}`,
+            de: `Ein isoliertes Gefäß enthält etwas Wasser von {T0} °C. Es werden {mb} g Dampf von 100 °C hineingeleitet; der gesamte Dampf kondensiert, und das thermische Gleichgewicht stellt sich bei {Td} °C ein. Wie viel Gramm Wasser waren zu Beginn im Gefäß? ${D.de}`,
+          },
+          steps: {
+            tr: ["Buharın verdiği ısı: yoğuşma {mb}·540 = {=mb*540} cal, oluşan suyun {Td} °C'ye soğuması {mb}·1·{=100-Td} = {=mb*(100-Td)} cal; toplam {=mb*(640-Td)} cal.", "Soğuk su {T0} °C'den {Td} °C'ye ısınırken M·1·{=Td-T0} cal alır.", "M = {=mb*(640-Td)} / {=Td-T0} = {M} g. (Sık hata: yoğuşan suyun soğumasını unutmak.)"],
+            en: ["Heat given by the steam: condensation {mb}·540 = {=mb*540} cal, the resulting water cooling to {Td} °C {mb}·1·{=100-Td} = {=mb*(100-Td)} cal; in total {=mb*(640-Td)} cal.", "The cold water warming from {T0} °C to {Td} °C takes M·1·{=Td-T0} cal.", "M = {=mb*(640-Td)} / {=Td-T0} = {M} g. (Common mistake: forgetting the cooling of the condensed water.)"],
+            de: ["Vom Dampf abgegebene Wärme: Kondensation {mb}·540 = {=mb*540} cal, Abkühlen des entstandenen Wassers auf {Td} °C {mb}·1·{=100-Td} = {=mb*(100-Td)} cal; insgesamt {=mb*(640-Td)} cal.", "Das kalte Wasser nimmt beim Erwärmen von {T0} °C auf {Td} °C M·1·{=Td-T0} cal auf.", "M = {=mb*(640-Td)} / {=Td-T0} = {M} g. (Häufiger Fehler: das Abkühlen des kondensierten Wassers vergessen.)"],
+          },
+        },
+      ];
+    })(),
   });
 
   // ---------- 2) Isıl denge grafiğinden öz ısı oranı (grafikli) ----------
@@ -116,33 +144,74 @@
       );
       return s;
     },
-    scenarios: [
-      {}, // 1: metal levha ile bölünmüş kap
-      { // 2: iki kollu ısı değiştirici
-        text: T(
-          "Isıca yalıtılmış bir ısı değiştiricinin iki boru kolundan birinde {mK} g K sıvısı, ötekinde {mL} g L sıvısı bulunuyor. Kollar ısıyı iyi ileten ince bir bakır duvarla ayrılmıştır. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre K ve L sıvılarının öz ısıları oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Duvarın ve düzeneğin aldığı ısı önemsizdir.)",
-          "In a thermally insulated heat exchanger, one of the two pipe sections holds {mK} g of liquid K and the other {mL} g of liquid L. The sections are separated by a thin copper wall that conducts heat well. The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the ratio c<sub>K</sub> / c<sub>L</sub> of the specific heats of K and L? (The heat taken by the wall and the set-up is negligible.)",
-          "In einem wärmeisolierten Wärmetauscher enthält einer der beiden Rohrabschnitte {mK} g der Flüssigkeit K, der andere {mL} g der Flüssigkeit L. Die Abschnitte sind durch eine dünne, gut wärmeleitende Kupferwand getrennt. Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub> der spezifischen Wärmekapazitäten von K und L? (Die von Wand und Aufbau aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-      { // 3: içine tüp daldırılmış
-        text: T(
-          "Bir öğrenci, ısıca yalıtılmış bir kabın içine ince cam bir tüp yerleştiriyor. Tüpün içinde {mK} g K sıvısı, tüpün dışında {mL} g L sıvısı vardır; cam ısıyı yeterince iyi iletir. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre K ve L sıvılarının öz ısıları oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Tüpün ve kabın aldığı ısı önemsizdir.)",
-          "A student places a thin glass tube inside a thermally insulated container. The tube holds {mK} g of liquid K and the space outside the tube holds {mL} g of liquid L; the glass conducts heat well enough. The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the ratio c<sub>K</sub> / c<sub>L</sub> of the specific heats of K and L? (The heat taken by the tube and the container is negligible.)",
-          "Ein Schüler stellt ein dünnes Glasrohr in ein wärmeisoliertes Gefäß. Im Rohr befinden sich {mK} g der Flüssigkeit K, außerhalb des Rohrs {mL} g der Flüssigkeit L; das Glas leitet die Wärme ausreichend gut. Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub> der spezifischen Wärmekapazitäten von K und L? (Die von Rohr und Gefäß aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-      { // 4: iki hazneli termos
-        text: T(
-          "Isıca yalıtılmış iki hazneli bir deney termosunun bir haznesinde {mK} g K sıvısı, ötekinde {mL} g L sıvısı vardır. Hazneler ısıyı iyi ileten ince bir alüminyum levhayla ayrılmıştır. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre K ve L sıvılarının öz ısıları oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Levhanın ve termosun aldığı ısı önemsizdir.)",
-          "One chamber of a thermally insulated two-chamber experiment thermos holds {mK} g of liquid K and the other {mL} g of liquid L. The chambers are separated by a thin aluminium sheet that conducts heat well. The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the ratio c<sub>K</sub> / c<sub>L</sub> of the specific heats of K and L? (The heat taken by the sheet and the thermos is negligible.)",
-          "In einer Kammer einer wärmeisolierten Zwei-Kammer-Versuchsthermoskanne befinden sich {mK} g der Flüssigkeit K, in der anderen {mL} g der Flüssigkeit L. Die Kammern sind durch ein dünnes, gut wärmeleitendes Aluminiumblech getrennt. Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub> der spezifischen Wärmekapazitäten von K und L? (Die von Blech und Thermoskanne aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-      { // 5: motor soğutucu modeli
-        text: T(
-          "Bir motor modelinde ısıca yalıtılmış bir bloğun iki bölmesinden birinde {mK} g K sıvısı (sıcak), ötekinde {mL} g L sıvısı bulunuyor; bölmeleri ısıyı iyi ileten ince bir çelik duvar ayırıyor. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre K ve L sıvılarının öz ısıları oranı c<sub>K</sub> / c<sub>L</sub> kaçtır? (Duvarın ve bloğun aldığı ısı önemsizdir.)",
-          "In an engine model, one of the two compartments of a thermally insulated block holds {mK} g of liquid K (hot) and the other {mL} g of liquid L; a thin steel wall that conducts heat well separates them. The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the ratio c<sub>K</sub> / c<sub>L</sub> of the specific heats of K and L? (The heat taken by the wall and the block is negligible.)",
-          "In einem Motormodell enthält eine der beiden Kammern eines wärmeisolierten Blocks {mK} g der Flüssigkeit K (heiß), die andere {mL} g der Flüssigkeit L; eine dünne, gut wärmeleitende Stahlwand trennt sie. Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub> der spezifischen Wärmekapazitäten von K und L? (Die von Wand und Block aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-    ],
+    scenarios: (() => {
+      const lab = (f, x, y, s, a) => f.text(x, y, s, { size: 11, cls: "mut", halo: true, a });
+      const kutu = (f, x, y, w, h) => f.polyline([[x, y], [x, y + h], [x + w, y + h], [x + w, y]], "ln thick") + f.polyline([[x + 5, y + 4], [x + 5, y + h - 5], [x + w - 5, y + h - 5], [x + w - 5, y + 4]], "thin");
+      // sağda ortak T–t eğrileri (K soğur, L ısınır, ikisi T_d'de buluşur); solda kurguya özel düzenek
+      const fig = (sahne) => (v, f) => {
+        const s = f.svg(380, 230), xmax = v.te + 4;
+        s.add(sahne(v, f));
+        s.add(f.isiEgri({
+          x: 208, y: 40, w: 96, h: 150, xmax, ymin: 0, ymax: v.TK + 10, xticks: [v.te], yticks: [v.TL, v.Td, v.TK], fx: (x) => f.n(x), fy: (y) => f.n(y),
+          xLabel: f.t({ tr: "t (dk)", en: "t (min)", de: "t (min)" }), yLabel: "T (°C)",
+          curves: [{ pts: [[0, v.TK], [v.te, v.Td], [xmax, v.Td]], label: "K", at: [v.te * 0.35, v.TK - 0.35 * (v.TK - v.Td)], dx: 6, dy: -9 }, { pts: [[0, v.TL], [v.te, v.Td]], cls: "track", label: "L", at: [v.te * 0.35, v.TL + 0.35 * (v.Td - v.TL)], dx: 6, dy: 9 }],
+        }));
+        return s;
+      };
+      const m = (f, v, k) => k + ": " + f.n(k === "K" ? v.mK : v.mL) + " g";
+      return [
+        { // 1: metal levhayla bölünmüş kap
+          figure: fig((v, f) => kutu(f, 10, 74, 160, 100) + f.rect(15, 100, 72, 70, "liq3") + f.rect(93, 100, 72, 70, "liq2") + f.rect(86, 80, 8, 90, "obj") + lab(f, 50, 60, m(f, v, "K")) + lab(f, 130, 60, m(f, v, "L"))),
+        },
+        { // 2: iki kollu ısı değiştirici (yatay borular)
+          figure: fig((v, f) => kutu(f, 10, 80, 160, 90) + f.rect(15, 88, 150, 34, "liq3") + f.rect(15, 128, 150, 34, "liq2") + f.line(15, 125, 165, 125, "ln thick") +
+            f.arrow(40, 105, 120, 105, "acc", 7) + f.arrow(140, 145, 60, 145, "acc", 7) + lab(f, 90, 66, m(f, v, "K")) + lab(f, 90, 184, m(f, v, "L"))),
+          text: {
+            tr: "Bir ısı değiştiricisinin yalıtılmış gövdesinde, ince bir bakır duvarla ayrılmış iki kanaldan birinde {mK} g K sıvısı, ötekinde {mL} g L sıvısı bulunuyor. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre c<sub>K</sub> / c<sub>L</sub> oranı kaçtır? (Duvarın ve gövdenin aldığı ısı önemsizdir.)",
+            en: "Inside the insulated body of a heat exchanger, two channels are separated by a thin copper wall; one holds {mK} g of liquid K, the other {mL} g of liquid L. The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the ratio c<sub>K</sub> / c<sub>L</sub>? (The heat taken by the wall and the body is negligible.)",
+            de: "Im isolierten Gehäuse eines Wärmetauschers sind zwei Kanäle durch eine dünne Kupferwand getrennt; im einen befinden sich {mK} g Flüssigkeit K, im anderen {mL} g Flüssigkeit L. Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub>? (Die von Wand und Gehäuse aufgenommene Wärme ist vernachlässigbar.)",
+          },
+        },
+        { // 3: kabın içinde ince cam tüp
+          figure: fig((v, f) => kutu(f, 10, 80, 160, 100) + f.rect(15, 100, 150, 75, "liq2") + f.rect(72, 92, 36, 83, "liq3") + f.polyline([[72, 86], [72, 175], [108, 175], [108, 86]], "ln") +
+            lab(f, 90, 66, m(f, v, "K")) + f.line(110, 74, 90, 96, "thin") + lab(f, 140, 194, m(f, v, "L"))),
+          text: {
+            tr: "Bir öğrenci, ısıca yalıtılmış bir kabın içine ince bir cam tüp yerleştiriyor. Tüpün içinde {mK} g K sıvısı, tüpün dışında {mL} g L sıvısı vardır; cam ısıyı yeterince iyi iletir. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre c<sub>K</sub> / c<sub>L</sub> oranı kaçtır? (Tüpün ve kabın aldığı ısı önemsizdir.)",
+            en: "A student places a thin glass tube inside a thermally insulated container. The tube holds {mK} g of liquid K and the space outside the tube holds {mL} g of liquid L; the glass conducts heat well enough. The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the ratio c<sub>K</sub> / c<sub>L</sub>? (The heat taken by the tube and the container is negligible.)",
+            de: "Ein Schüler stellt ein dünnes Glasrohr in ein wärmeisoliertes Gefäß. Im Rohr befinden sich {mK} g Flüssigkeit K, außerhalb des Rohrs {mL} g Flüssigkeit L; das Glas leitet die Wärme ausreichend gut. Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub>? (Die vom Rohr und vom Gefäß aufgenommene Wärme ist vernachlässigbar.)",
+          },
+        },
+        { // 4: alt alta iki bölme, yatay metal plaka
+          figure: fig((v, f) => kutu(f, 30, 66, 120, 120) + f.rect(35, 72, 110, 50, "liq3") + f.rect(35, 130, 110, 50, "liq2") + f.rect(35, 122, 110, 8, "obj") +
+            lab(f, 90, 56, m(f, v, "K")) + lab(f, 90, 198, m(f, v, "L")) + lab(f, 156, 126, "Al", "start") + f.arrow(176, 82, 176, 112, "acc", 6)),
+          text: {
+            tr: "Yalıtılmış silindirik bir depo, ısıyı iyi ileten yatay bir alüminyum plakayla alt alta iki bölmeye ayrılmıştır. Üst bölmede {mK} g K sıvısı, alt bölmede {mL} g L sıvısı vardır. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre c<sub>K</sub> / c<sub>L</sub> oranı kaçtır? (Plakanın ve deponun aldığı ısı önemsizdir.)",
+            en: "An insulated cylindrical tank is divided into an upper and a lower compartment by a horizontal aluminium plate that conducts heat well. The upper compartment holds {mK} g of liquid K, the lower one {mL} g of liquid L. The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the ratio c<sub>K</sub> / c<sub>L</sub>? (The heat taken by the plate and the tank is negligible.)",
+            de: "Ein isolierter zylindrischer Tank ist durch eine gut wärmeleitende waagerechte Aluminiumplatte in eine obere und eine untere Kammer geteilt. Oben befinden sich {mK} g Flüssigkeit K, unten {mL} g Flüssigkeit L. Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist das Verhältnis c<sub>K</sub> / c<sub>L</sub>? (Die von Platte und Tank aufgenommene Wärme ist vernachlässigbar.)",
+          },
+        },
+        { // 5: K su; L'nin öz ısısı sorulur (model değişir): iki beher bakır plakayla temas
+          vars: { mK: { values: [100, 200, 300, 400, 500] }, mL: { values: [100, 200, 300, 400, 500] }, TL: { values: [10, 20, 30] }, b: { values: [10, 20, 30, 40] }, a: { values: [10, 20, 30, 40, 50] }, Td: "TL + b", TK: "Td + a", te: { values: [4, 5, 6, 8] }, R: "mL * b / (mK * a)", Ri: "mK * a / (mL * b)", d1: "b / a", d2: "mL * b / (mK * a)", d3: "mL * a / (mK * b)", d4: "mK / mL" },
+          where: ["TK <= 95", "mK != mL", "a != b", "abs(Ri * 100 - round(Ri * 100)) < 0.000001", "Ri >= 0.2", "Ri <= 5", "round(100 * Ri) != round(100 * d1)", "round(100 * Ri) != round(100 * d2)", "round(100 * Ri) != round(100 * d3)", "round(100 * Ri) != round(100 * d4)", "round(100 * d1) != round(100 * d2)", "round(100 * d1) != round(100 * d3)", "round(100 * d1) != round(100 * d4)", "round(100 * d2) != round(100 * d3)", "round(100 * d2) != round(100 * d4)", "round(100 * d3) != round(100 * d4)"],
+          answer: "Ri", decimals: 2, unit: "cal/g·°C", distractors: ["d1", "d2", "d3", "d4"],
+          figure: fig((v, f) => {
+            const bw = 52;
+            return f.rect(18, 90, bw, 70, "liq3") + f.rect(18 + bw + 4, 90, bw, 70, "liq2") + f.polyline([[18, 84], [18, 160], [18 + bw, 160], [18 + bw, 84]], "ln") + f.polyline([[22 + bw, 84], [22 + bw, 160], [22 + 2 * bw, 160], [22 + 2 * bw, 84]], "ln") +
+              f.rect(18 + bw - 1, 96, 6, 56, "acc") + lab(f, 18 + bw / 2, 72, m(f, v, "K") + " (su)") + lab(f, 22 + bw * 1.5, 56, m(f, v, "L")) + f.line(22 + bw * 1.5, 62, 22 + bw * 1.5, 84, "thin") + f.line(8, 78, 8, 170, "dash") + f.line(8, 170, 140, 170, "dash") + f.line(140, 170, 140, 78, "dash") + f.line(8, 78, 140, 78, "dash");
+          }),
+          text: {
+            tr: "Isıca yalıtılmış bir kutunun içinde, ince bir bakır plakayla birbirine değen iki beherden birinde {mK} g su (K), ötekinde {mL} g bilinmeyen bir sıvı (L) vardır. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. L sıvısının öz ısısı kaç cal/g·°C'dır? (c<sub>su</sub> = 1 cal/g·°C; plakanın ve beherlerin aldığı ısı önemsizdir.)",
+            en: "Inside a thermally insulated box, two beakers touch through a thin copper plate; one holds {mK} g of water (K), the other {mL} g of an unknown liquid (L). The temperature–time graphs of the liquids are shown; heat is exchanged only between K and L. What is the specific heat of liquid L in cal/g·°C? (c<sub>water</sub> = 1 cal/g·°C; the heat taken by the plate and the beakers is negligible.)",
+            de: "In einer wärmeisolierten Box berühren sich zwei Bechergläser über eine dünne Kupferplatte; im einen befinden sich {mK} g Wasser (K), im anderen {mL} g einer unbekannten Flüssigkeit (L). Die Temperatur-Zeit-Diagramme der Flüssigkeiten sind abgebildet; Wärme wird nur zwischen K und L ausgetauscht. Wie groß ist die spezifische Wärmekapazität der Flüssigkeit L in cal/g·°C? (c<sub>Wasser</sub> = 1 cal/g·°C; die von Platte und Bechergläsern aufgenommene Wärme ist vernachlässigbar.)",
+          },
+          steps: {
+            tr: ["Grafikten: K (su) {TK} °C'den, L {TL} °C'den başlıyor; ikisi {Td} °C'de dengeye geliyor. ΔT<sub>K</sub> = {a} °C, ΔT<sub>L</sub> = {b} °C.", "K'nin verdiği ısı L'nin aldığına eşittir: m<sub>K</sub>·c<sub>su</sub>·ΔT<sub>K</sub> = m<sub>L</sub>·c<sub>L</sub>·ΔT<sub>L</sub>.", "c<sub>L</sub> = (m<sub>K</sub> · 1 · ΔT<sub>K</sub>) / (m<sub>L</sub> · ΔT<sub>L</sub>) = ({mK} · {a}) / ({mL} · {b}) = {=mK*a} / {=mL*b} = {Ri:2} cal/g·°C."],
+            en: ["From the graph: K (water) starts at {TK} °C and L at {TL} °C; both reach equilibrium at {Td} °C. ΔT<sub>K</sub> = {a} °C, ΔT<sub>L</sub> = {b} °C.", "Heat given by K equals heat taken by L: m<sub>K</sub>·c<sub>water</sub>·ΔT<sub>K</sub> = m<sub>L</sub>·c<sub>L</sub>·ΔT<sub>L</sub>.", "c<sub>L</sub> = (m<sub>K</sub> · 1 · ΔT<sub>K</sub>) / (m<sub>L</sub> · ΔT<sub>L</sub>) = ({mK} · {a}) / ({mL} · {b}) = {=mK*a} / {=mL*b} = {Ri:2} cal/g·°C."],
+            de: ["Laut Diagramm: K (Wasser) startet bei {TK} °C, L bei {TL} °C; beide erreichen bei {Td} °C das Gleichgewicht. ΔT<sub>K</sub> = {a} °C, ΔT<sub>L</sub> = {b} °C.", "Die von K abgegebene Wärme ist gleich der von L aufgenommenen: m<sub>K</sub>·c<sub>Wasser</sub>·ΔT<sub>K</sub> = m<sub>L</sub>·c<sub>L</sub>·ΔT<sub>L</sub>.", "c<sub>L</sub> = (m<sub>K</sub> · 1 · ΔT<sub>K</sub>) / (m<sub>L</sub> · ΔT<sub>L</sub>) = ({mK} · {a}) / ({mL} · {b}) = {=mK*a} / {=mL*b} = {Ri:2} cal/g·°C."],
+          },
+        },
+      ];
+    })(),
   });
 
   // ---------- 3) Aynı sıvının iki örneği temasta: ısı akışı, denge sıcaklığı, sıcaklık değişimi (yargı) ----------
@@ -177,30 +246,34 @@
       "Ein wärmeisoliertes Gefäß ist durch ein dünnes, gut wärmeleitendes Blech in zwei Kammern geteilt. In die Kammern kommen die Proben K und L derselben Flüssigkeit: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Wärme wird nur zwischen K und L ausgetauscht.",
     ),
     scenarios: [
-      {}, // 1: levhayla bölünmüş kap
-      { // 2: iki hazneli termos
-        text: T(
-          "Isıca yalıtılmış iki hazneli bir termos, ısıyı iyi ileten ince bir bakır levhayla ayrılmıştır. Hazneler aynı sıvıdan K ve L örnekleriyle dolduruluyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Isı alışverişi yalnız K ile L arasında olduğuna göre,",
-          "A thermally insulated two-chamber thermos is divided by a thin copper sheet that conducts heat well. The chambers are filled with samples K and L of the same liquid: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. Heat is exchanged only between K and L.",
-          "Eine wärmeisolierte Zwei-Kammer-Thermoskanne ist durch ein dünnes, gut wärmeleitendes Kupferblech getrennt. Die Kammern werden mit den Proben K und L derselben Flüssigkeit gefüllt: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Wärme wird nur zwischen K und L ausgetauscht."),
+      {}, // 1: bölmeli yalıtılmış kap
+      { // 2: iki bölmeli termos, süt
+        text: {
+          tr: "İki bölmeli, ısıca yalıtılmış bir termosun bölmeleri ısıyı iyi ileten ince bir paslanmaz çelik duvarla ayrılmıştır. Bölmelere aynı sütten K ve L örnekleri konuyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Isı alışverişi yalnız K ile L arasında olduğuna göre,",
+          en: "The two compartments of an insulated thermos are separated by a thin stainless-steel wall that conducts heat well. Samples K and L of the same milk are put into the compartments: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. Heat is exchanged only between K and L.",
+          de: "Die beiden Kammern einer isolierten Thermoskanne sind durch eine dünne, gut wärmeleitende Edelstahlwand getrennt. In die Kammern kommen die Proben K und L derselben Milch: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Wärme wird nur zwischen K und L ausgetauscht.",
+        },
       },
-      { // 3: iç içe kaplar
-        text: T(
-          "Bir öğrenci, ısıca yalıtılmış bir kabın içine ince metal bir silindir yerleştiriyor. Silindirin içine aynı sıvıdan K örneği, dışına L örneği konuyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Isı alışverişi yalnız K ile L arasında olduğuna göre,",
-          "A student places a thin metal cylinder inside a thermally insulated container. Sample K of the same liquid goes inside the cylinder and sample L outside it: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. Heat is exchanged only between K and L.",
-          "Ein Schüler stellt einen dünnen Metallzylinder in ein wärmeisoliertes Gefäß. Die Probe K derselben Flüssigkeit kommt in den Zylinder, die Probe L außerhalb: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Wärme wird nur zwischen K und L ausgetauscht."),
+      { // 3: maket havuz, su
+        text: {
+          tr: "Bir mühendislik öğrencisi, ısıca yalıtılmış bir maket havuzu ince bir bakır perdeyle iki bölüme ayırıyor. Bölümlere aynı sudan K ve L örnekleri dolduruluyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Perde ısıyı çok iyi ilettiğinden ısı alışverişi yalnız K ile L arasında olmaktadır. Buna göre,",
+          en: "An engineering student splits an insulated model swimming pool into two sections with a thin copper screen. The sections are filled with samples K and L of the same water: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. The screen conducts heat very well, so heat is exchanged only between K and L.",
+          de: "Eine Ingenieurstudentin teilt ein isoliertes Modell-Schwimmbecken mit einer dünnen Kupferwand in zwei Abschnitte. Die Abschnitte werden mit den Proben K und L desselben Wassers gefüllt: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Die Wand leitet die Wärme sehr gut, daher wird Wärme nur zwischen K und L ausgetauscht.",
+        },
       },
-      { // 4: ısı değiştirici
-        text: T(
-          "Isıca yalıtılmış küçük bir ısı değiştiricinin iki kolu, ısıyı iyi ileten ince bir duvarla ayrılmıştır. Kollara aynı sıvıdan K ve L örnekleri konuyor ve akış durduruluyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Isı alışverişi yalnız K ile L arasında olduğuna göre,",
-          "The two sections of a small thermally insulated heat exchanger are separated by a thin wall that conducts heat well. Samples K and L of the same liquid are put into the sections and the flow is stopped: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. Heat is exchanged only between K and L.",
-          "Die beiden Abschnitte eines kleinen wärmeisolierten Wärmetauschers sind durch eine dünne, gut wärmeleitende Wand getrennt. In die Abschnitte kommen die Proben K und L derselben Flüssigkeit, und die Strömung wird gestoppt: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Wärme wird nur zwischen K und L ausgetauscht."),
+      { // 4: iki hazneli ısı deposu, yağ
+        text: {
+          tr: "Güneş enerjili bir sistemin yalıtılmış ısı deposu, ısıyı iyi ileten bir alüminyum levhayla iki hazneye ayrılmıştır. Haznelere aynı yağdan K ve L örnekleri konuyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Dışarıyla ısı alışverişi olmadığına göre,",
+          en: "The insulated heat store of a solar system is divided into two chambers by an aluminium plate that conducts heat well. Samples K and L of the same oil are put into the chambers: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. There is no heat exchange with the surroundings.",
+          de: "Der isolierte Wärmespeicher einer Solaranlage ist durch eine gut wärmeleitende Aluminiumplatte in zwei Kammern geteilt. In die Kammern kommen die Proben K und L desselben Öls: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Es findet kein Wärmeaustausch mit der Umgebung statt.",
+        },
       },
-      { // 5: akvaryum iki bölme
-        text: T(
-          "Bir akvaryum, ısıyı iyi ileten ince bir cam bölmeyle iki kısma ayrılmış ve çevreyle ısı alışverişi önemsizdir. Kısımlara aynı sudan K ve L örnekleri konuyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Isı alışverişi yalnız K ile L arasında olduğuna göre,",
-          "An aquarium is divided into two parts by a thin glass partition that conducts heat well, and heat exchange with the surroundings is negligible. Samples K and L of the same water are put into the parts: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. Heat is exchanged only between K and L.",
-          "Ein Aquarium ist durch eine dünne, gut wärmeleitende Glasscheibe in zwei Teile geteilt, und der Wärmeaustausch mit der Umgebung ist vernachlässigbar. In die Teile kommen die Proben K und L desselben Wassers: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Wärme wird nur zwischen K und L ausgetauscht."),
+      { // 5: akvaryum maketi, su
+        text: {
+          tr: "Bir biyoloji laboratuvarında yalıtılmış bir akvaryum maketi, ince bir cam bölmeyle ikiye ayrılıyor; cam ısıyı yeterince iyi iletiyor. Bölmelere aynı tatlı sudan K ve L örnekleri konuyor: K'nin kütlesi {mK} g ve sıcaklığı {TK} °C, L'nin kütlesi {mL} g ve sıcaklığı {TL} °C'dir. Isı alışverişi yalnız K ile L arasında olduğuna göre,",
+          en: "In a biology lab, an insulated model aquarium is divided in two by a thin glass partition; the glass conducts heat well enough. Samples K and L of the same fresh water are put into the sections: K has mass {mK} g and temperature {TK} °C, L has mass {mL} g and temperature {TL} °C. Heat is exchanged only between K and L.",
+          de: "In einem Biologielabor wird ein isoliertes Modellaquarium durch eine dünne Glaswand in zwei Hälften geteilt; das Glas leitet die Wärme ausreichend gut. In die Hälften kommen die Proben K und L desselben Süßwassers: K hat die Masse {mK} g und die Temperatur {TK} °C, L die Masse {mL} g und die Temperatur {TL} °C. Wärme wird nur zwischen K und L ausgetauscht.",
+        },
       },
     ],
   });
@@ -226,33 +299,44 @@
       "Metal pieces K, L and M with masses and specific heats m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C are kept in boiling water for a long time until they reach 100 °C. Each is then put into one of three identical, thermally insulated cups, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the cups related at thermal equilibrium? (The heat taken by the cups is negligible.)",
       "Die Metallstücke K, L und M mit den Massen und spezifischen Wärmekapazitäten m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C werden lange in siedendem Wasser auf 100 °C gebracht. Danach kommt jedes in einen von drei gleichen, wärmeisolierten Bechern mit je {ms} g Wasser von {Ts} °C. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Bechern im thermischen Gleichgewicht? (Die von den Bechern aufgenommene Wärme ist vernachlässigbar.)",
     ),
-    scenarios: [
-      {}, // 1: metal parçaları ve bardaklar
-      { // 2: sıcak taşlar / masaj
-        text: T(
-          "Kütleleri ve öz ısıları m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C olan K, L ve M madeni ağırlıkları, kaynayan suda uzun süre bekletilerek 100 °C'ye getiriliyor. Sonra her biri, içinde {Ts} °C sıcaklıkta {ms} g su bulunan özdeş ve ısıca yalıtılmış üç kaptan birine konuyor. Isıl denge sağlandığında kaplardaki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Kapların aldığı ısı önemsizdir.)",
-          "Metal weights K, L and M with masses and specific heats m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C are kept in boiling water for a long time until they reach 100 °C. Each is then put into one of three identical, thermally insulated containers, each holding {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the containers related at thermal equilibrium? (The heat taken by the containers is negligible.)",
-          "Die Metallgewichte K, L und M mit den Massen und spezifischen Wärmekapazitäten m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C werden lange in siedendem Wasser auf 100 °C gebracht. Danach kommt jedes in eines von drei gleichen, wärmeisolierten Gefäßen mit je {ms} g Wasser von {Ts} °C. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Gefäßen im thermischen Gleichgewicht? (Die von den Gefäßen aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-      { // 3: ocak üstü metal çubuklar
-        text: T(
-          "Kütleleri ve öz ısıları m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C olan K, L ve M metal çubuklar, kaynayan suda uzun süre bekletilerek 100 °C'ye getiriliyor. Sonra her biri, içinde {Ts} °C sıcaklıkta {ms} g su bulunan özdeş ve ısıca yalıtılmış üç termos bardaktan birine daldırılıyor. Isıl denge sağlandığında bardaklardaki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Bardakların aldığı ısı önemsizdir.)",
-          "Metal rods K, L and M with masses and specific heats m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C are kept in boiling water for a long time until they reach 100 °C. Each is then dipped into one of three identical, thermally insulated thermos cups, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the cups related at thermal equilibrium? (The heat taken by the cups is negligible.)",
-          "Die Metallstäbe K, L und M mit den Massen und spezifischen Wärmekapazitäten m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C werden lange in siedendem Wasser auf 100 °C gebracht. Danach wird jeder in einen von drei gleichen, wärmeisolierten Thermosbechern mit je {ms} g Wasser von {Ts} °C getaucht. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Bechern im thermischen Gleichgewicht? (Die von den Bechern aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-      { // 4: bilyalar
-        text: T(
-          "Kütleleri ve öz ısıları m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C olan K, L ve M bilya yığınları, kaynayan suda uzun süre bekletilerek 100 °C'ye getiriliyor. Sonra her biri, içinde {Ts} °C sıcaklıkta {ms} g su bulunan özdeş ve ısıca yalıtılmış üç behere boşaltılıyor. Isıl denge sağlandığında beherlerdeki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Beherlerin aldığı ısı önemsizdir.)",
-          "Piles of balls K, L and M with masses and specific heats m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C are kept in boiling water for a long time until they reach 100 °C. Each is then emptied into one of three identical, thermally insulated beakers, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the beakers related at thermal equilibrium? (The heat taken by the beakers is negligible.)",
-          "Die Kugelhaufen K, L und M mit den Massen und spezifischen Wärmekapazitäten m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C werden lange in siedendem Wasser auf 100 °C gebracht. Danach wird jeder in eines von drei gleichen, wärmeisolierten Bechergläsern mit je {ms} g Wasser von {Ts} °C geschüttet. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Bechergläsern im thermischen Gleichgewicht? (Die von den Bechergläsern aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-      { // 5: sanat atölyesi / heykel parçaları
-        text: T(
-          "Bir heykel atölyesinde kütleleri ve öz ısıları m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C olan K, L ve M heykel parçaları, kaynayan suda uzun süre bekletilerek 100 °C'ye getiriliyor. Sonra her biri, içinde {Ts} °C sıcaklıkta {ms} g su bulunan özdeş ve ısıca yalıtılmış üç kovadan birine konuyor. Isıl denge sağlandığında kovalardaki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Kovaların aldığı ısı önemsizdir.)",
-          "In a sculpture studio, pieces K, L and M with masses and specific heats m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C are kept in boiling water for a long time until they reach 100 °C. Each is then put into one of three identical, thermally insulated buckets, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the buckets related at thermal equilibrium? (The heat taken by the buckets is negligible.)",
-          "In einem Bildhaueratelier werden die Stücke K, L und M mit den Massen und spezifischen Wärmekapazitäten m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C lange in siedendem Wasser auf 100 °C gebracht. Danach kommt jedes in einen von drei gleichen, wärmeisolierten Eimern mit je {ms} g Wasser von {Ts} °C. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Eimern im thermischen Gleichgewicht? (Die von den Eimern aufgenommene Wärme ist vernachlässigbar.)"),
-      },
-    ],
+    scenarios: (() => {
+      const MC = {
+        tr: "m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C",
+        en: "m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C",
+        de: "m<sub>K</sub> = {mK} g, c<sub>K</sub> = {cK} cal/g·°C; m<sub>L</sub> = {mL} g, c<sub>L</sub> = {cL} cal/g·°C; m<sub>M</sub> = {mM} g, c<sub>M</sub> = {cM} cal/g·°C",
+      };
+      return [
+        {}, // 1: metal parçaları, yalıtılmış bardaklar
+        { // 2: demir bilyalar, çay bardakları
+          text: {
+            tr: `Bir mutfak deneyinde bilyeler, kütleleri ve öz ısıları ${MC.tr} olan K, L ve M, kaynayan suda 100 °C'ye ulaşana kadar bekletiliyor. Sonra her bilye, içinde {Ts} °C sıcaklıkta {ms} g su bulunan özdeş ve yalıtılmış üç fincandan birine bırakılıyor. Isıl denge sağlandığında fincanlardaki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Fincanların aldığı ısı önemsizdir.)`,
+            en: `In a kitchen experiment, three balls K, L and M with masses and specific heats ${MC.en} are kept in boiling water until they reach 100 °C. Each ball is then dropped into one of three identical, insulated cups, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the cups related at thermal equilibrium? (The heat taken by the cups is negligible.)`,
+            de: `In einem Küchenexperiment werden drei Kugeln K, L und M mit den Massen und spezifischen Wärmekapazitäten ${MC.de} in siedendem Wasser auf 100 °C gebracht. Danach kommt jede Kugel in eine von drei gleichen, isolierten Tassen mit je {ms} g Wasser von {Ts} °C. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Tassen im thermischen Gleichgewicht? (Die von den Tassen aufgenommene Wärme ist vernachlässigbar.)`,
+          },
+        },
+        { // 3: madeni paralar, kalorimetre kapları
+          text: {
+            tr: `Bir kuyumcu atölyesinde kütleleri ve öz ısıları ${MC.tr} olan K, L ve M madeni para yığınları, kaynayan suyla 100 °C'ye getiriliyor. Sonra her yığın, {Ts} °C sıcaklıkta {ms} g su içeren özdeş ve yalıtılmış üç kalorimetre kabından birine atılıyor. Isıl denge sağlandığında kaplardaki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Kapların aldığı ısı önemsizdir.)`,
+            en: `In a jeweller's workshop, stacks of coins K, L and M with masses and specific heats ${MC.en} are brought to 100 °C with boiling water. Each stack is then dropped into one of three identical, insulated calorimeter vessels, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the vessels related at thermal equilibrium? (The heat taken by the vessels is negligible.)`,
+            de: `In einer Goldschmiedewerkstatt werden die Münzstapel K, L und M mit den Massen und spezifischen Wärmekapazitäten ${MC.de} mit siedendem Wasser auf 100 °C gebracht. Danach kommt jeder Stapel in eines von drei gleichen, isolierten Kalorimetergefäßen mit je {ms} g Wasser von {Ts} °C. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Gefäßen im thermischen Gleichgewicht? (Die von den Gefäßen aufgenommene Wärme ist vernachlässigbar.)`,
+          },
+        },
+        { // 4: laboratuvar, beherler
+          text: {
+            tr: `Bir fizik laboratuvarında kütleleri ve öz ısıları ${MC.tr} olan K, L ve M metal silindirler, kaynayan suyun içinde 100 °C'ye ulaşıncaya kadar tutuluyor. Her silindir, içinde {Ts} °C sıcaklıkta {ms} g su bulunan özdeş ve ısıca yalıtılmış üç beherden birine konuyor. Isıl denge kurulduğunda beherlerdeki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Beherlerin aldığı ısı önemsizdir.)`,
+            en: `In a physics lab, metal cylinders K, L and M with masses and specific heats ${MC.en} are held in boiling water until they reach 100 °C. Each cylinder is put into one of three identical, thermally insulated beakers, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the beakers related at equilibrium? (The heat taken by the beakers is negligible.)`,
+            de: `In einem Physiklabor werden die Metallzylinder K, L und M mit den Massen und spezifischen Wärmekapazitäten ${MC.de} in siedendem Wasser gehalten, bis sie 100 °C erreicht haben. Jeder Zylinder kommt in eines von drei gleichen, wärmeisolierten Bechergläsern mit je {ms} g Wasser von {Ts} °C. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Bechergläsern im Gleichgewicht? (Die von den Bechergläsern aufgenommene Wärme ist vernachlässigbar.)`,
+          },
+        },
+        { // 5: kaynak atölyesi, soğutma kovaları
+          text: {
+            tr: `Bir kaynak atölyesinde kütleleri ve öz ısıları ${MC.tr} olan K, L ve M metal parçalar, fırında 100 °C'ye ısıtılıyor. Parçalar, her birinde {Ts} °C sıcaklıkta {ms} g su bulunan özdeş ve yalıtılmış üç soğutma kovasına ayrı ayrı daldırılıyor. Isıl denge sağlandığında kovalardaki suyun sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir? (Kovaların aldığı ısı önemsizdir.)`,
+            en: `In a welding shop, metal pieces K, L and M with masses and specific heats ${MC.en} are heated to 100 °C in an oven. The pieces are dipped one by one into three identical, insulated cooling buckets, each containing {ms} g of water at {Ts} °C. How are the water temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the buckets related at thermal equilibrium? (The heat taken by the buckets is negligible.)`,
+            de: `In einer Schweißerei werden die Metallstücke K, L und M mit den Massen und spezifischen Wärmekapazitäten ${MC.de} im Ofen auf 100 °C erhitzt. Die Stücke werden einzeln in drei gleiche, isolierte Kühleimer getaucht, die je {ms} g Wasser von {Ts} °C enthalten. Wie verhalten sich die Wassertemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> in den Eimern im thermischen Gleichgewicht? (Die von den Eimern aufgenommene Wärme ist vernachlässigbar.)`,
+          },
+        },
+      ];
+    })(),
   });
 
   // ---------- 5) Yazılı: dondurucuda buz kalıbı (MEB yazılı biçimi, kısmi puanlı, FİZ.9.4.3) ----------
@@ -323,33 +407,44 @@
         ],
       },
     ],
-    scenarios: [
-      {}, // 1: buz kalıbı
-      { // 2: dondurma karışımı
-        text: T(
-          "Bir dondurucunun içine {T0} °C sıcaklıkta {m} kg su dolu bir kovalı kalıp konuyor (su, tatlı olarak katılan maddeler ihmal edilerek saf su sayılacak). Dondurucu sudan (ve oluşan buzdan) her saniye eşit miktarda, toplam {P} W güçle ısı çekiyor. Su önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. (c<sub>su</sub> = 4,2 kJ/kg·°C, c<sub>buz</sub> = 2,1 kJ/kg·°C, buzun erime (suyun donma) ısısı L<sub>e</sub> = 336 kJ/kg; kalıbın ısı alışverişi önemsizdir.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A mould holding {m} kg of water at {T0} °C is put into a freezer (treat the water as pure water, ignoring any added sweeteners). The freezer removes heat from the water (and the ice formed) at a constant rate, with a total power of {P} W. The water first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. (c<sub>water</sub> = 4.2 kJ/kg·°C, c<sub>ice</sub> = 2.1 kJ/kg·°C, latent heat of fusion of ice (freezing of water) L<sub>f</sub> = 336 kJ/kg; heat exchange of the mould is negligible.) Answer the following questions.",
-          "Eine Form mit {m} kg Wasser von {T0} °C wird in einen Gefrierschrank gestellt (das Wasser gilt als reines Wasser, Zusätze werden ignoriert). Der Gefrierschrank entzieht dem Wasser (und dem entstehenden Eis) mit einer Gesamtleistung von {P} W gleichmäßig Wärme. Das Wasser kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt auf −{Tb} °C ab. (c<sub>Wasser</sub> = 4,2 kJ/kg·°C, c<sub>Eis</sub> = 2,1 kJ/kg·°C, Schmelzwärme von Eis (Gefrierwärme von Wasser) L<sub>s</sub> = 336 kJ/kg; der Wärmeaustausch der Form ist vernachlässigbar.) Beantworte die folgenden Fragen."),
-      },
-      { // 3: kutup / buz heykeli
-        text: T(
-          "Bir buz heykeli atölyesinde {T0} °C sıcaklıkta {m} kg su dolu bir kalıp soğutma odasına konuyor. Oda, sudan (ve oluşan buzdan) her saniye eşit miktarda, toplam {P} W güçle ısı çekiyor. Su önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. (c<sub>su</sub> = 4,2 kJ/kg·°C, c<sub>buz</sub> = 2,1 kJ/kg·°C, buzun erime (suyun donma) ısısı L<sub>e</sub> = 336 kJ/kg; kalıbın ısı alışverişi önemsizdir.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "In an ice-sculpture workshop, a mould holding {m} kg of water at {T0} °C is put into a cooling room. The room removes heat from the water (and the ice formed) at a constant rate, with a total power of {P} W. The water first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. (c<sub>water</sub> = 4.2 kJ/kg·°C, c<sub>ice</sub> = 2.1 kJ/kg·°C, latent heat of fusion of ice (freezing of water) L<sub>f</sub> = 336 kJ/kg; heat exchange of the mould is negligible.) Answer the following questions.",
-          "In einer Eisskulpturen-Werkstatt wird eine Form mit {m} kg Wasser von {T0} °C in einen Kühlraum gestellt. Der Raum entzieht dem Wasser (und dem entstehenden Eis) mit einer Gesamtleistung von {P} W gleichmäßig Wärme. Das Wasser kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt auf −{Tb} °C ab. (c<sub>Wasser</sub> = 4,2 kJ/kg·°C, c<sub>Eis</sub> = 2,1 kJ/kg·°C, Schmelzwärme von Eis (Gefrierwärme von Wasser) L<sub>s</sub> = 336 kJ/kg; der Wärmeaustausch der Form ist vernachlässigbar.) Beantworte die folgenden Fragen."),
-      },
-      { // 4: balık hali/ soğuk hava deposu
-        text: T(
-          "Bir balıkçı hâlinde {T0} °C sıcaklıkta {m} kg su dolu bir tank, buz üretmek için soğutucu üniteye bağlanıyor. Ünite sudan (ve oluşan buzdan) her saniye eşit miktarda, toplam {P} W güçle ısı çekiyor. Su önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. (c<sub>su</sub> = 4,2 kJ/kg·°C, c<sub>buz</sub> = 2,1 kJ/kg·°C, buzun erime (suyun donma) ısısı L<sub>e</sub> = 336 kJ/kg; tankın ısı alışverişi önemsizdir.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "At a fish market, a tank holding {m} kg of water at {T0} °C is connected to a cooling unit to make ice. The unit removes heat from the water (and the ice formed) at a constant rate, with a total power of {P} W. The water first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. (c<sub>water</sub> = 4.2 kJ/kg·°C, c<sub>ice</sub> = 2.1 kJ/kg·°C, latent heat of fusion of ice (freezing of water) L<sub>f</sub> = 336 kJ/kg; heat exchange of the tank is negligible.) Answer the following questions.",
-          "In einer Fischhalle wird ein Tank mit {m} kg Wasser von {T0} °C zur Eisherstellung an eine Kühleinheit angeschlossen. Die Einheit entzieht dem Wasser (und dem entstehenden Eis) mit einer Gesamtleistung von {P} W gleichmäßig Wärme. Das Wasser kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt auf −{Tb} °C ab. (c<sub>Wasser</sub> = 4,2 kJ/kg·°C, c<sub>Eis</sub> = 2,1 kJ/kg·°C, Schmelzwärme von Eis (Gefrierwärme von Wasser) L<sub>s</sub> = 336 kJ/kg; der Wärmeaustausch des Tanks ist vernachlässigbar.) Beantworte die folgenden Fragen."),
-      },
-      { // 5: kayak pisti
-        text: T(
-          "Bir kayak merkezinde kar yapımı için {T0} °C sıcaklıkta {m} kg su, küçük bir soğutma haznesinde dondurulmaya bırakılıyor. Hazne sudan (ve oluşan buzdan) her saniye eşit miktarda, toplam {P} W güçle ısı çekiyor. Su önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. (c<sub>su</sub> = 4,2 kJ/kg·°C, c<sub>buz</sub> = 2,1 kJ/kg·°C, buzun erime (suyun donma) ısısı L<sub>e</sub> = 336 kJ/kg; haznenin ısı alışverişi önemsizdir.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "At a ski resort, {m} kg of water at {T0} °C is left to freeze in a small cooling chamber to make snow. The chamber removes heat from the water (and the ice formed) at a constant rate, with a total power of {P} W. The water first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. (c<sub>water</sub> = 4.2 kJ/kg·°C, c<sub>ice</sub> = 2.1 kJ/kg·°C, latent heat of fusion of ice (freezing of water) L<sub>f</sub> = 336 kJ/kg; heat exchange of the chamber is negligible.) Answer the following questions.",
-          "In einem Skigebiet werden {m} kg Wasser von {T0} °C zur Schneeherstellung in einer kleinen Kühlkammer gefroren. Die Kammer entzieht dem Wasser (und dem entstehenden Eis) mit einer Gesamtleistung von {P} W gleichmäßig Wärme. Das Wasser kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt auf −{Tb} °C ab. (c<sub>Wasser</sub> = 4,2 kJ/kg·°C, c<sub>Eis</sub> = 2,1 kJ/kg·°C, Schmelzwärme von Eis (Gefrierwärme von Wasser) L<sub>s</sub> = 336 kJ/kg; der Wärmeaustausch der Kammer ist vernachlässigbar.) Beantworte die folgenden Fragen."),
-      },
-    ],
+    scenarios: (() => {
+      const D = {
+        tr: "(c<sub>su</sub> = 4,2 kJ/kg·°C, c<sub>buz</sub> = 2,1 kJ/kg·°C, buzun erime (suyun donma) ısısı L<sub>e</sub> = 336 kJ/kg; kabın ısı alışverişi önemsizdir.) Buna göre aşağıdaki soruları cevaplayınız.",
+        en: "(c<sub>water</sub> = 4.2 kJ/kg·°C, c<sub>ice</sub> = 2.1 kJ/kg·°C, latent heat of fusion of ice (freezing of water) L<sub>f</sub> = 336 kJ/kg; heat exchanged by the container is negligible.) Answer the following questions.",
+        de: "(c<sub>Wasser</sub> = 4,2 kJ/kg·°C, c<sub>Eis</sub> = 2,1 kJ/kg·°C, Schmelzwärme von Eis (Erstarrungswärme von Wasser) L<sub>s</sub> = 336 kJ/kg; der Wärmeaustausch des Behälters ist vernachlässigbar.) Beantworte die folgenden Fragen.",
+      };
+      return [
+        {}, // 1: buz kalıbı, dondurucu
+        { // 2: kamp, soğutma çantası aküsü
+          text: {
+            tr: `Bir kamp malzemesi üreticisinin laboratuvarında, soğutma çantası için hazırlanan ve içinde {T0} °C sıcaklıkta {m} kg su bulunan bir buz aküsü, sabit güçle çalışan bir derin dondurucuya konuyor. Dondurucu, aküdeki sudan (ve oluşan buzdan) her saniye eşit miktarda, toplam {P} W güçle ısı çekiyor. Su önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. ${D.tr}`,
+            en: `In the lab of a camping-gear maker, an ice pack for a cool bag, holding {m} kg of water at {T0} °C, is put into a deep freezer running at constant power. The freezer removes heat from the water in the pack (and from the ice formed) at a steady rate of {P} W. The water first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. ${D.en}`,
+            de: `Im Labor eines Camping-Herstellers wird ein Kühlakku für eine Kühltasche, der {m} kg Wasser von {T0} °C enthält, in eine Tiefkühltruhe mit konstanter Leistung gelegt. Die Truhe entzieht dem Wasser im Akku (und dem entstehenden Eis) gleichmäßig Wärme mit der Leistung {P} W. Das Wasser kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt sich auf −{Tb} °C ab. ${D.de}`,
+          },
+        },
+        { // 3: eskimo/dondurma çubuğu üretimi
+          text: {
+            tr: `Bir dondurma fabrikasında, {T0} °C sıcaklıkta {m} kg meyve suyu (öz ısısı ve donma ısısı suyunkine eşit alınacak) kalıplara dolduruluyor ve soğutma tünelinde dondurulmaya bırakılıyor. Tünel, kalıplardaki sıvıdan (ve oluşan buzdan) her saniye eşit miktarda, toplam {P} W güçle ısı çekiyor. Sıvı önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. ${D.tr}`,
+            en: `In an ice-lolly factory, {m} kg of fruit juice at {T0} °C (take its specific heat and heat of freezing equal to those of water) is poured into moulds and sent through a cooling tunnel. The tunnel removes heat from the liquid in the moulds (and from the ice formed) at a steady rate of {P} W. The liquid first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. ${D.en}`,
+            de: `In einer Eis-am-Stiel-Fabrik werden {m} kg Fruchtsaft von {T0} °C (spezifische Wärmekapazität und Erstarrungswärme gleich denen von Wasser setzen) in Formen gefüllt und durch einen Kühltunnel geschickt. Der Tunnel entzieht der Flüssigkeit in den Formen (und dem entstehenden Eis) gleichmäßig Wärme mit der Leistung {P} W. Die Flüssigkeit kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt sich auf −{Tb} °C ab. ${D.de}`,
+          },
+        },
+        { // 4: buz pisti, soğutma boruları
+          text: {
+            tr: `Küçük bir buz pistinin deneme bölümünde, {T0} °C sıcaklıkta {m} kg su ince bir tabaka hâlinde pist zeminine seriliyor. Soğutma sistemi bu sırada sabit {P} W güçle çalışır; çekilen ısı önce suyu, sonra oluşan buzu soğutur. Su önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. ${D.tr}`,
+            en: `In the test section of a small ice rink, {m} kg of water at {T0} °C is spread in a thin layer on the rink floor. The cooling system works at a constant {P} W on the rink; the heat it removes cools first the water and then the ice formed. The water first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. ${D.en}`,
+            de: `Im Testabschnitt einer kleinen Eisbahn werden {m} kg Wasser von {T0} °C in dünner Schicht auf den Boden gegossen. Die Kühlanlage arbeitet an der Bahn mit konstanten {P} W; die entzogene Wärme kühlt zuerst das Wasser und dann das entstandene Eis. Das Wasser kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt sich auf −{Tb} °C ab. ${D.de}`,
+          },
+        },
+        { // 5: kutup araştırma istasyonu, su deposu
+          text: {
+            tr: `Kutup araştırma istasyonunda, içinde {T0} °C sıcaklıkta {m} kg su bulunan küçük bir yedek depo, dışarıdan gelen soğuk havayla sürekli soğutuluyor; depo her saniye eşit miktarda, toplam {P} W güçle ısı kaybediyor. Su önce 0 °C'ye soğuyor, sonra tamamen donuyor ve oluşan buz −{Tb} °C'ye kadar soğuyor. ${D.tr}`,
+            en: `At a polar research station, a small reserve tank holding {m} kg of water at {T0} °C is continuously cooled by cold air from outside; the tank loses heat at a steady rate of {P} W. The water first cools to 0 °C, then freezes completely, and the ice formed cools down to −{Tb} °C. ${D.en}`,
+            de: `Auf einer Polarforschungsstation wird ein kleiner Reservetank mit {m} kg Wasser von {T0} °C ständig von kalter Außenluft gekühlt; der Tank verliert gleichmäßig Wärme mit der Leistung {P} W. Das Wasser kühlt zuerst auf 0 °C ab, gefriert dann vollständig, und das entstandene Eis kühlt sich auf −{Tb} °C ab. ${D.de}`,
+          },
+        },
+      ];
+    })(),
   });
 
   QB.solve({

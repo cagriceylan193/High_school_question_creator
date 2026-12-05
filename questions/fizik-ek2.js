@@ -1879,18 +1879,98 @@
       "Ein homogener Körper der Dichte {dc} g/cm³ schwimmt in einer Flüssigkeit der Dichte {d} g/cm³. Wie viel Prozent seines Volumens ragen aus der Flüssigkeit heraus?",
     ),
     scenarios: [
-      {}, // 1: yüzen cisim
-      { // 2: tahta kütük
-        text: T("Özkütlesi {dc} g/cm³ olan türdeş bir tahta kütük, özkütlesi {d} g/cm³ olan bir sıvıda yüzüyor. Kütüğün hacminin yüzde kaçı sıvının dışında kalır?", "A uniform wooden log of density {dc} g/cm³ floats in a liquid of density {d} g/cm³. What percentage of the log's volume stays above the liquid?", "Ein homogener Holzstamm der Dichte {dc} g/cm³ schwimmt in einer Flüssigkeit der Dichte {d} g/cm³. Wie viel Prozent seines Volumens ragen aus der Flüssigkeit heraus?"),
+      { // 1: genel yüzen cisim, kapta
+        figure: (v, f) => {
+          const s = f.svg(260, 190), ys = 84, h = 60, fr = v.dc / v.d;
+          s.add(f.kapSivi(40, 40, 180, 130, 170 - ys, {}), f.cisimSekli(130, ys + fr * h - h / 2, 70, h, "blok"), f.text(48, 158, f.$("d") + " g/cm³", { a: "start", size: 11, cls: "mut", halo: true }), f.text(130, ys + fr * h - h / 2, f.$("dc") + " g/cm³", { size: 11, halo: true }));
+          return s;
+        },
       },
-      { // 3: buz dağı
-        text: T("Özkütlesi {dc} g/cm³ olan türdeş bir buzul parçası, özkütlesi {d} g/cm³ olan deniz suyunda yüzüyor. Parçanın hacminin yüzde kaçı su yüzeyinin üstünde kalır?", "A uniform piece of glacier ice of density {dc} g/cm³ floats in sea water of density {d} g/cm³. What percentage of its volume stays above the water surface?", "Ein homogenes Gletschereisstück der Dichte {dc} g/cm³ schwimmt in Meerwasser der Dichte {d} g/cm³. Wie viel Prozent seines Volumens ragen über die Wasseroberfläche?"),
+      { // 2: kütüğün dışarıda kalan hacmi (cm³)
+        vars: { V: { values: [200, 500, 1000, 2000] }, dc: { values: [0.5, 0.6, 0.7, 0.8] }, d: { values: [1] }, q: "V * (1 - dc / d)" },
+        answer: "q", decimals: 0, unit: "cm³",
+        distractors: ["V * dc / d", "V * (1 - dc)", "V * (d - dc) / dc", "V * dc"],
+        text: T(
+          "Hacmi {V} cm³ olan türdeş bir tahta kütük, özkütlesi {d} g/cm³ olan suda yüzüyor. Kütüğün özkütlesi {dc} g/cm³ olduğuna göre suyun dışında kalan kısmının hacmi kaç cm³'tür?",
+          "A uniform wooden log of volume {V} cm³ floats in water of density {d} g/cm³. If the density of the log is {dc} g/cm³, what is the volume of the part above the water in cm³?",
+          "Ein homogener Holzstamm mit dem Volumen {V} cm³ schwimmt in Wasser der Dichte {d} g/cm³. Wie groß ist das Volumen des Teils über dem Wasser in cm³, wenn die Dichte des Stamms {dc} g/cm³ beträgt?",
+        ),
+        steps: {
+          tr: ["Yüzen cisimde F<sub>k</sub> = G: V<sub>batan</sub> · d<sub>su</sub> · g = V · d<sub>kütük</sub> · g.", "V<sub>batan</sub> = V · d<sub>kütük</sub> / d<sub>su</sub> = {V} · {dc} / {d} = {=V*dc/d:0} cm³.", "Dışarıda kalan hacim: {V} − {=V*dc/d:0} = {q:0} cm³. (Sık hata: batan hacmi dışarıdaki sanmak.)"],
+          en: ["For a floating object F<sub>b</sub> = W: V<sub>sub</sub> · ρ<sub>water</sub> · g = V · ρ<sub>log</sub> · g.", "V<sub>sub</sub> = V · ρ<sub>log</sub> / ρ<sub>water</sub> = {V} · {dc} / {d} = {=V*dc/d:0} cm³.", "Volume above the water: {V} − {=V*dc/d:0} = {q:0} cm³. (Common mistake: giving the submerged volume.)"],
+          de: ["Beim Schwimmen gilt F<sub>A</sub> = F<sub>G</sub>: V<sub>ein</sub> · ρ<sub>W</sub> · g = V · ρ<sub>Stamm</sub> · g.", "V<sub>ein</sub> = V · ρ<sub>Stamm</sub> / ρ<sub>W</sub> = {V} · {dc} / {d} = {=V*dc/d:0} cm³.", "Volumen über dem Wasser: {V} − {=V*dc/d:0} = {q:0} cm³. (Häufiger Fehler: das eingetauchte Volumen angeben.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(300, 170), fr = v.dc / v.d, L = 150, hh = 26, ys = 100;
+          s.add(f.kapSivi(14, 70, 272, 90, 60, { kind: "havuz" }), f.cisimSekli(150, ys - hh / 2 + fr * hh, L, hh, "kutuk"), f.text(150, 46, f.$("V") + " cm³", { size: 12, halo: true }), f.dimH(75, 225, 56, "", false));
+          s.add(f.text(24, 150, f.$("d") + " g/cm³", { a: "start", size: 11, cls: "mut", halo: true }));
+          return s;
+        },
       },
-      { // 4: mantar
-        text: T("Özkütlesi {dc} g/cm³ olan türdeş bir mantar tıpa, özkütlesi {d} g/cm³ olan bir şurupta yüzüyor. Tıpanın hacminin yüzde kaçı şurubun dışında kalır?", "A uniform cork stopper of density {dc} g/cm³ floats in a syrup of density {d} g/cm³. What percentage of the stopper's volume stays above the syrup?", "Ein homogener Korken der Dichte {dc} g/cm³ schwimmt in einem Sirup der Dichte {d} g/cm³. Wie viel Prozent seines Volumens ragen aus dem Sirup heraus?"),
+      { // 3: tatlı sudan tuzlu suya geçince dışarıda kalan yüzde kaç puan artar
+        vars: { dc: { values: [0.6, 0.75, 0.9] }, d1: { values: [1] }, d2: { values: [1.2, 1.5] }, q: "100 * dc / d1 - 100 * dc / d2" },
+        where: "dc < d1",
+        answer: "q", decimals: 1, unit: T("yüzde puan", "percentage points", "Prozentpunkte"),
+        distractors: ["100 * dc / d2", "100 - 100 * dc / d2", "100 * dc * (d2 - d1)", "100 * (d2 - d1) / d2"],
+        text: T(
+          "Özkütlesi {dc} g/cm³ olan türdeş bir cisim, özkütlesi {d1} g/cm³ olan tatlı suda yüzüyor. Cisim aynı kaptaki suya tuz katılarak özkütlesi {d2} g/cm³'e çıkarılan sıvıda yüzdürülüyor. Cismin sıvının dışında kalan kısmı, hacminin yüzde kaç puanı kadar artar?",
+          "A uniform object of density {dc} g/cm³ floats in fresh water of density {d1} g/cm³. Salt is then added to the water in the same container until its density is {d2} g/cm³, and the object floats in this liquid. By how many percentage points of its volume does the part above the liquid increase?",
+          "Ein homogener Körper der Dichte {dc} g/cm³ schwimmt in Süßwasser der Dichte {d1} g/cm³. Dem Wasser im selben Gefäß wird Salz zugesetzt, bis die Dichte {d2} g/cm³ beträgt, und der Körper schwimmt in dieser Flüssigkeit. Um wie viele Prozentpunkte seines Volumens nimmt der Teil über der Flüssigkeit zu?",
+        ),
+        steps: {
+          tr: ["Yüzen cisimde batan hacim oranı d<sub>cisim</sub> / d<sub>sıvı</sub>'dir. Tatlı suda: {dc} / {d1} = %{=100*dc/d1:1}; tuzlu suda: {dc} / {d2} = %{=100*dc/d2:1}.", "Dışarıda kalan kısım: tatlı suda %{=100-100*dc/d1:1}, tuzlu suda %{=100-100*dc/d2:1}.", "Artış: {=100-100*dc/d2:1} − {=100-100*dc/d1:1} = {q:1} yüzde puan. (Sık hata: yeni yüzdeyi artış sanmak.)"],
+          en: ["For a floating object the submerged fraction is ρ<sub>object</sub> / ρ<sub>liquid</sub>. In fresh water: {dc} / {d1} = {=100*dc/d1:1}%; in salt water: {dc} / {d2} = {=100*dc/d2:1}%.", "Part above the liquid: {=100-100*dc/d1:1}% in fresh water, {=100-100*dc/d2:1}% in salt water.", "Increase: {=100-100*dc/d2:1} − {=100-100*dc/d1:1} = {q:1} percentage points. (Common mistake: giving the new percentage as the increase.)"],
+          de: ["Beim Schwimmen ist der eingetauchte Anteil ρ<sub>K</sub> / ρ<sub>Fl</sub>. In Süßwasser: {dc} / {d1} = {=100*dc/d1:1} %; in Salzwasser: {dc} / {d2} = {=100*dc/d2:1} %.", "Teil über der Flüssigkeit: {=100-100*dc/d1:1} % in Süßwasser, {=100-100*dc/d2:1} % in Salzwasser.", "Zunahme: {=100-100*dc/d2:1} − {=100-100*dc/d1:1} = {q:1} Prozentpunkte. (Häufiger Fehler: den neuen Prozentsatz als Zunahme angeben.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(300, 200), h = 56, x = 14, w = 124;
+          s.add(f.kapSivi(x, 50, w, 120, 80, {}), f.kapSivi(160, 50, w, 120, 80, { cls: "liq3" }));
+          s.add(f.cisimSekli(x + w / 2, 90 + v.dc / v.d1 * h - h / 2, 56, h, "blok"), f.cisimSekli(160 + w / 2, 90 + v.dc / v.d2 * h - h / 2, 56, h, "blok"));
+          s.add(f.text(x + w / 2, 186, f.$("d1") + " g/cm³", { size: 11, cls: "mut" }), f.text(160 + w / 2, 186, f.$("d2") + " g/cm³", { size: 11, cls: "mut" }), f.arrow(142, 100, 156, 100, "acc"));
+          return s;
+        },
       },
-      { // 5: yüzen platform
-        text: T("Özkütlesi {dc} g/cm³ olan türdeş bir köpük yüzer platform, özkütlesi {d} g/cm³ olan bir gölde yüzüyor. Platformun hacminin yüzde kaçı suyun dışında kalır?", "A uniform foam floating platform of density {dc} g/cm³ floats on a lake with water of density {d} g/cm³. What percentage of the platform's volume stays above the water?", "Eine homogene schwimmende Schaumstoffplattform der Dichte {dc} g/cm³ schwimmt auf einem See mit Wasser der Dichte {d} g/cm³. Wie viel Prozent ihres Volumens ragen aus dem Wasser heraus?"),
+      { // 4: buz kütlesinin dışarıda kalan kütlesi
+        vars: { M: { values: [450, 900, 1800] }, dc: { values: [0.9] }, d: { values: [1, 1.2] }, q: "M * (1 - dc / d)" },
+        answer: "q", decimals: 1, unit: "g",
+        distractors: ["M * dc / d", "M * (1 - dc)", "M * (d - dc)", "M * dc"],
+        text: T(
+          "Bir deney havuzunda, kütlesi {M} g olan türdeş bir buz kütlesi (özkütlesi {dc} g/cm³) özkütlesi {d} g/cm³ olan sıvıda yüzüyor. Sıvının dışında kalan buz parçasının kütlesi kaç g'dır?",
+          "In a test tank, a uniform block of ice of mass {M} g (density {dc} g/cm³) floats in a liquid of density {d} g/cm³. What is the mass in g of the part of the ice that is above the liquid?",
+          "In einem Versuchsbecken schwimmt ein homogener Eisblock der Masse {M} g (Dichte {dc} g/cm³) in einer Flüssigkeit der Dichte {d} g/cm³. Wie groß ist die Masse des Eisteils über der Flüssigkeit in g?",
+        ),
+        steps: {
+          tr: ["Buz türdeş olduğundan kütle oranı, hacim oranına eşittir. Yüzmede batan hacim oranı d<sub>buz</sub> / d<sub>sıvı</sub> = {dc} / {d} = {=dc/d:3}.", "Sıvının dışında kalan oran: 1 − {=dc/d:3} = {=1-dc/d:3}.", "Dışarıdaki kütle: {M} · {=1-dc/d:3} = {q:1} g. (Sık hata: batan kütleyi dışarıdaki sanmak.)"],
+          en: ["The ice is uniform, so the mass fraction equals the volume fraction. For floating, the submerged fraction is ρ<sub>ice</sub> / ρ<sub>liquid</sub> = {dc} / {d} = {=dc/d:3}.", "Fraction above the liquid: 1 − {=dc/d:3} = {=1-dc/d:3}.", "Mass above: {M} · {=1-dc/d:3} = {q:1} g. (Common mistake: giving the submerged mass.)"],
+          de: ["Das Eis ist homogen, also ist der Massenanteil gleich dem Volumenanteil. Beim Schwimmen ist der eingetauchte Anteil ρ<sub>Eis</sub> / ρ<sub>Fl</sub> = {dc} / {d} = {=dc/d:3}.", "Anteil über der Flüssigkeit: 1 − {=dc/d:3} = {=1-dc/d:3}.", "Masse darüber: {M} · {=1-dc/d:3} = {q:1} g. (Häufiger Fehler: die eingetauchte Masse angeben.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(280, 190), ys = 90, h = 60, fr = v.dc / v.d;
+          s.add(f.kapSivi(30, 36, 200, 134, 170 - ys, {}), f.cisimSekli(130, ys + fr * h - h / 2, 80, h, "buz"), f.text(130, 24, f.$("M") + " g", { size: 12, halo: true }), f.text(40, 158, f.$("d") + " g/cm³", { a: "start", size: 11, cls: "mut", halo: true }));
+          return s;
+        },
+      },
+      { // 5: yağ-su katmanı: cisim iki sıvının sınırında yüzüyor
+        vars: { dy: { values: [0.8] }, dc: { values: [0.84, 0.85, 0.88, 0.9, 0.92, 0.95, 0.96] }, q: "(dc - dy) / (1 - dy) * 100" },
+        where: "dc < 1",
+        answer: "q", decimals: 0, unit: "%",
+        distractors: ["dc * 100", "(1 - dc) / (1 - dy) * 100", "(dc - dy) * 100", "100 - dc * 100"],
+        text: T(
+          "Bir kapta özkütlesi 1 g/cm³ olan su ile onun üstünde özkütlesi {dy} g/cm³ olan yağ katmanı bulunuyor. Özkütlesi {dc} g/cm³ olan türdeş bir plastik top, iki sıvının ara yüzeyinde yüzerek tamamen sıvıların içinde dengede kalıyor. Topun hacminin yüzde kaçı suyun içindedir?",
+          "A container holds water (1 g/cm³) with a layer of oil of density {dy} g/cm³ on top. A uniform plastic ball of density {dc} g/cm³ floats at the interface of the two liquids, completely inside the liquids and at rest. What percentage of the ball's volume is in the water?",
+          "In einem Gefäß befindet sich Wasser (1 g/cm³) mit einer Ölschicht der Dichte {dy} g/cm³ darüber. Ein homogener Plastikball der Dichte {dc} g/cm³ schwimmt an der Grenzfläche beider Flüssigkeiten, vollständig in den Flüssigkeiten und in Ruhe. Wie viel Prozent des Ballvolumens befinden sich im Wasser?",
+        ),
+        steps: {
+          tr: ["Top dengede: F<sub>k,su</sub> + F<sub>k,yağ</sub> = G → x · V · 1 + (1 − x) · V · {dy} = V · {dc}; x suyun içindeki hacim oranıdır.", "x + {dy} − {dy} · x = {dc} → x · (1 − {dy}) = {dc} − {dy} → x = ({dc} − {dy}) / (1 − {dy}).", "x = {=(dc-dy)/(1-dy):2} → %{q:0}. (Sık hata: özkütleyi doğrudan yüzde sanmak.)"],
+          en: ["The ball is at rest: F<sub>b,water</sub> + F<sub>b,oil</sub> = W → x · V · 1 + (1 − x) · V · {dy} = V · {dc}; x is the fraction of the volume in the water.", "x + {dy} − {dy} · x = {dc} → x · (1 − {dy}) = {dc} − {dy} → x = ({dc} − {dy}) / (1 − {dy}).", "x = {=(dc-dy)/(1-dy):2} → {q:0}%. (Common mistake: reading the density directly as a percentage.)"],
+          de: ["Der Ball ruht: F<sub>A,W</sub> + F<sub>A,Öl</sub> = F<sub>G</sub> → x · V · 1 + (1 − x) · V · {dy} = V · {dc}; x ist der Volumenanteil im Wasser.", "x + {dy} − {dy} · x = {dc} → x · (1 − {dy}) = {dc} − {dy} → x = ({dc} − {dy}) / (1 − {dy}).", "x = {=(dc-dy)/(1-dy):2} → {q:0} %. (Häufiger Fehler: die Dichte direkt als Prozentsatz lesen.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(260, 200), x = (v.dc - v.dy) / (1 - v.dy), h = 60, yi = 110;
+          s.add(f.kapSivi(40, 40, 140, 140, 70, { cls: "liq", cls2: "liq2", lh2: 70 }), f.cisimSekli(110, yi - (1 - x) * h + h / 2, 56, h, "top"));
+          s.add(f.text(190, 160, f.t({ tr: "su", en: "water", de: "Wasser" }), { a: "start", size: 11, cls: "mut" }), f.text(190, 80, f.t({ tr: "yağ ", en: "oil ", de: "Öl " }) + f.$("dy"), { a: "start", size: 11, cls: "mut" }), f.text(110, 190, f.$("dc") + " g/cm³", { size: 11, cls: "mut" }));
+          return s;
+        },
       },
     ],
   });
@@ -1906,18 +1986,97 @@
       "Ein Körper mit dem Volumen {Vc} cm³ und der Dichte {dc} g/cm³ ist mit einem Faden am Boden eines Gefäßes mit einer Flüssigkeit der Dichte {d} g/cm³ befestigt und ruht vollständig untergetaucht. Wie groß ist die Fadenkraft in N? (g = 10 m/s²)",
     ),
     scenarios: [
-      {}, // 1: kabın tabanına bağlı cisim
-      { // 2: şamandıra
-        text: T("Hacmi {Vc} cm³, özkütlesi {dc} g/cm³ olan bir deney şamandırası, özkütlesi {d} g/cm³ olan sıvının bulunduğu havuzun tabanına bir iple bağlanıyor; şamandıra tamamen sıvının içinde dengede duruyor. İpteki gerilme kuvveti kaç N olur? (g = 10 m/s²)", "An experimental buoy of volume {Vc} cm³ and density {dc} g/cm³ is tied by a string to the bottom of a pool of liquid with density {d} g/cm³; the buoy rests in equilibrium completely inside the liquid. What is the tension in the string, in N? (g = 10 m/s²)", "Eine Versuchsboje mit dem Volumen {Vc} cm³ und der Dichte {dc} g/cm³ ist mit einer Schnur am Boden eines Beckens mit einer Flüssigkeit der Dichte {d} g/cm³ befestigt; die Boje befindet sich vollständig in der Flüssigkeit im Gleichgewicht. Wie groß ist die Seilkraft in N? (g = 10 m/s²)"),
+      { // 1: tabana iple bağlı hafif cisim (ana düzenek) — şekil
+        figure: (v, f) => {
+          const s = f.svg(260, 200);
+          s.add(f.kapSivi(50, 30, 160, 150, 128, {}), f.line(130, 180, 130, 126, "thin"), f.cisimSekli(130, 108, 64, 36, "blok"), f.text(130, 192, f.$("d") + " g/cm³", { size: 11, cls: "mut" }));
+          s.add(f.text(130, 108, f.$("Vc") + " cm³", { size: 10 }));
+          return s;
+        },
       },
-      { // 3: akvaryum süs topu
-        text: T("Hacmi {Vc} cm³, özkütlesi {dc} g/cm³ olan hafif bir süs topu, özkütlesi {d} g/cm³ olan sıvının bulunduğu akvaryumun tabanına bir iple bağlanıyor; top tamamen sıvının içinde dengede duruyor. İpteki gerilme kuvveti kaç N olur? (g = 10 m/s²)", "A light decorative ball of volume {Vc} cm³ and density {dc} g/cm³ is tied by a string to the bottom of an aquarium containing liquid of density {d} g/cm³; the ball rests in equilibrium completely inside the liquid. What is the tension in the string, in N? (g = 10 m/s²)", "Eine leichte Dekokugel mit dem Volumen {Vc} cm³ und der Dichte {dc} g/cm³ ist mit einer Schnur am Boden eines Aquariums mit einer Flüssigkeit der Dichte {d} g/cm³ befestigt; die Kugel befindet sich vollständig in der Flüssigkeit im Gleichgewicht. Wie groß ist die Seilkraft in N? (g = 10 m/s²)"),
+      { // 2: tavana iple asılı ağır cisim, sıvıda batık
+        vars: { Vc: { values: [200, 400, 500, 1000] }, dc: { values: [2, 2.5, 3, 4] }, d: { values: [1, 1.2] }, Tn: "Vc * (dc - d) / 100" },
+        answer: "Tn", decimals: 2, unit: "N",
+        distractors: ["Vc * dc / 100", "Vc * d / 100", "Vc * (dc + d) / 100", "Vc * (dc - d) / 10"],
+        text: T(
+          "Hacmi {Vc} cm³, özkütlesi {dc} g/cm³ olan metal bir cisim, tavana bağlı bir iple özkütlesi {d} g/cm³ olan sıvının içine tamamen daldırılarak dengede tutuluyor (cisim kabın tabanına değmiyor). İpteki gerilme kuvveti kaç N olur? (g = 10 m/s²)",
+          "A metal object of volume {Vc} cm³ and density {dc} g/cm³ is held at rest completely immersed in a liquid of density {d} g/cm³ by a string tied to the ceiling (the object does not touch the bottom). What is the tension in the string in N? (g = 10 m/s²)",
+          "Ein Metallkörper mit dem Volumen {Vc} cm³ und der Dichte {dc} g/cm³ wird von einem an der Decke befestigten Faden vollständig in eine Flüssigkeit der Dichte {d} g/cm³ getaucht in Ruhe gehalten (er berührt den Boden nicht). Wie groß ist die Fadenkraft in N? (g = 10 m/s²)",
+        ),
+        steps: {
+          tr: ["Cisme yukarı yönde ip gerilmesi ve kaldırma kuvveti, aşağı yönde ağırlık etki eder: T + F<sub>k</sub> = G.", "G = {=Vc*dc} g · 10 / 1000 = {=Vc*dc/100:2} N; F<sub>k</sub> = {=Vc*d} g · 10 / 1000 = {=Vc*d/100:2} N.", "T = G − F<sub>k</sub> = {=Vc*dc/100:2} − {=Vc*d/100:2} = {Tn:2} N. (Sık hata: kaldırma kuvvetini toplamak.)"],
+          en: ["The tension and the buoyant force act upwards, the weight downwards: T + F<sub>b</sub> = W.", "W = {=Vc*dc} g · 10 / 1000 = {=Vc*dc/100:2} N; F<sub>b</sub> = {=Vc*d} g · 10 / 1000 = {=Vc*d/100:2} N.", "T = W − F<sub>b</sub> = {=Vc*dc/100:2} − {=Vc*d/100:2} = {Tn:2} N. (Common mistake: adding the buoyant force.)"],
+          de: ["Fadenkraft und Auftriebskraft wirken nach oben, die Gewichtskraft nach unten: T + F<sub>A</sub> = F<sub>G</sub>.", "F<sub>G</sub> = {=Vc*dc} g · 10 / 1000 = {=Vc*dc/100:2} N; F<sub>A</sub> = {=Vc*d} g · 10 / 1000 = {=Vc*d/100:2} N.", "T = F<sub>G</sub> − F<sub>A</sub> = {=Vc*dc/100:2} − {=Vc*d/100:2} = {Tn:2} N. (Häufiger Fehler: die Auftriebskraft addieren.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(260, 200);
+          s.add(f.line(60, 8, 200, 8), f.line(130, 8, 130, 100, "ln"), f.kapSivi(50, 40, 160, 140, 100, {}), f.cisimSekli(130, 118, 44, 40, "tas"), f.text(130, 192, f.$("d") + " g/cm³", { size: 11, cls: "mut" }), f.text(138, 60, "T", { a: "start", cls: "acc" }));
+          s.add(f.text(130, 118, f.$("dc"), { size: 10, halo: true }));
+          return s;
+        },
       },
-      { // 4: ahşap blok
-        text: T("Hacmi {Vc} cm³, özkütlesi {dc} g/cm³ olan bir ahşap blok, özkütlesi {d} g/cm³ olan sıvının bulunduğu tankın tabanına bir iple bağlanıyor; blok tamamen sıvının içinde dengede duruyor. İpteki gerilme kuvveti kaç N olur? (g = 10 m/s²)", "A wooden block of volume {Vc} cm³ and density {dc} g/cm³ is tied by a string to the bottom of a tank of liquid with density {d} g/cm³; the block rests in equilibrium completely inside the liquid. What is the tension in the string, in N? (g = 10 m/s²)", "Ein Holzblock mit dem Volumen {Vc} cm³ und der Dichte {dc} g/cm³ ist mit einer Schnur am Boden eines Tanks mit einer Flüssigkeit der Dichte {d} g/cm³ befestigt; der Block befindet sich vollständig in der Flüssigkeit im Gleichgewicht. Wie groß ist die Seilkraft in N? (g = 10 m/s²)"),
+      { // 3: yarısı batık duran cisim tabana bağlı (ip gergin)
+        vars: { Vc: { values: [200, 400, 500, 1000] }, dc: { values: [0.2, 0.3, 0.4] }, d: { values: [1, 1.2] }, Tn: "Vc * (d / 2 - dc) / 100" },
+        answer: "Tn", decimals: 2, unit: "N",
+        distractors: ["Vc * (d - dc) / 100", "Vc * d / 200", "Vc * (d / 2 + dc) / 100", "Vc * dc / 100"],
+        text: T(
+          "Hacmi {Vc} cm³, özkütlesi {dc} g/cm³ olan bir şamandıra, kabın tabanına bağlı iple tutulduğunda hacminin tam yarısı özkütlesi {d} g/cm³ olan sıvının içinde kalacak biçimde dengede duruyor. İpteki gerilme kuvveti kaç N'dur? (g = 10 m/s²)",
+          "A buoy of volume {Vc} cm³ and density {dc} g/cm³ is held by a string tied to the bottom of the container so that exactly half of its volume is in the liquid of density {d} g/cm³ and it is at rest. What is the tension in the string in N? (g = 10 m/s²)",
+          "Eine Boje mit dem Volumen {Vc} cm³ und der Dichte {dc} g/cm³ wird von einem am Gefäßboden befestigten Faden so gehalten, dass genau die Hälfte ihres Volumens in der Flüssigkeit der Dichte {d} g/cm³ liegt und sie ruht. Wie groß ist die Fadenkraft in N? (g = 10 m/s²)",
+        ),
+        steps: {
+          tr: ["Dengede: yukarı yönde F<sub>k</sub>, aşağı yönde G ve T: F<sub>k</sub> = G + T.", "Hacmin yarısı batık: F<sub>k</sub> = (V/2) · d · g = {=Vc*d/2} g · 10 / 1000 = {=Vc*d/200:2} N. G = {=Vc*dc} g · 10 / 1000 = {=Vc*dc/100:2} N.", "T = F<sub>k</sub> − G = {=Vc*d/200:2} − {=Vc*dc/100:2} = {Tn:2} N. (Sık hata: tüm hacmi batık saymak.)"],
+          en: ["At rest: buoyant force upwards, weight and tension downwards: F<sub>b</sub> = W + T.", "Half the volume is submerged: F<sub>b</sub> = (V/2) · ρ · g = {=Vc*d/2} g · 10 / 1000 = {=Vc*d/200:2} N. W = {=Vc*dc} g · 10 / 1000 = {=Vc*dc/100:2} N.", "T = F<sub>b</sub> − W = {=Vc*d/200:2} − {=Vc*dc/100:2} = {Tn:2} N. (Common mistake: treating the whole volume as submerged.)"],
+          de: ["In Ruhe: Auftriebskraft nach oben, Gewichtskraft und Fadenkraft nach unten: F<sub>A</sub> = F<sub>G</sub> + T.", "Die halbe Bojenhälfte ist eingetaucht: F<sub>A</sub> = (V/2) · ρ · g = {=Vc*d/2} g · 10 / 1000 = {=Vc*d/200:2} N. F<sub>G</sub> = {=Vc*dc} g · 10 / 1000 = {=Vc*dc/100:2} N.", "T = F<sub>A</sub> − F<sub>G</sub> = {=Vc*d/200:2} − {=Vc*dc/100:2} = {Tn:2} N. (Häufiger Fehler: das ganze Volumen als eingetaucht rechnen.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(260, 200);
+          s.add(f.kapSivi(50, 30, 160, 150, 100, {}), f.line(130, 180, 130, 128, "thin"), f.cisimSekli(130, 98, 56, 60, "mantar"), f.text(130, 192, f.$("d") + " g/cm³", { size: 11, cls: "mut" }), f.text(138, 156, "T", { a: "start", cls: "acc" }));
+          s.add(f.text(130, 98, f.$("dc") + " g/cm³", { size: 10, halo: true }));
+          return s;
+        },
       },
-      { // 5: balon-su altı
-        text: T("Hacmi {Vc} cm³, özkütlesi {dc} g/cm³ olan bir şişirilebilir deney küresi, özkütlesi {d} g/cm³ olan sıvının bulunduğu kabın tabanına bir iple bağlanıyor; küre tamamen sıvının içinde dengede duruyor. İpteki gerilme kuvveti kaç N olur? (g = 10 m/s²)", "An inflatable test sphere of volume {Vc} cm³ and density {dc} g/cm³ is tied by a string to the bottom of a container of liquid with density {d} g/cm³; the sphere rests in equilibrium completely inside the liquid. What is the tension in the string, in N? (g = 10 m/s²)", "Eine aufblasbare Testkugel mit dem Volumen {Vc} cm³ und der Dichte {dc} g/cm³ ist mit einer Schnur am Boden eines Gefäßes mit einer Flüssigkeit der Dichte {d} g/cm³ befestigt; die Kugel befindet sich vollständig in der Flüssigkeit im Gleichgewicht. Wie groß ist die Seilkraft in N? (g = 10 m/s²)"),
+      { // 4: iple bağlı iki cisim sıvıda askıda (K üstte hafif, L altta ağır)
+        vars: { Vc: { values: [200, 400, 500, 1000] }, dK: { values: [0.4, 0.6, 0.8] }, d: { values: [1, 1.2] }, Tn: "Vc * (d - dK) / 100" },
+        answer: "Tn", decimals: 2, unit: "N",
+        distractors: ["Vc * d / 100", "Vc * dK / 100", "Vc * (d + dK) / 100", "2 * Vc * (d - dK) / 100"],
+        text: T(
+          "Hacimleri eşit ({Vc} cm³) K ve L cisimleri bir iple birbirine bağlanıyor ve özkütlesi {d} g/cm³ olan sıvıya bırakılınca iki cisim de tamamen sıvının içinde, ip gergin biçimde askıda dengede kalıyor (K üstte, L altta). K'nin özkütlesi {dK} g/cm³ olduğuna göre iki cismi bağlayan ipteki gerilme kaç N'dur? (g = 10 m/s²)",
+          "Objects K and L of equal volume ({Vc} cm³) are tied together with a string and placed in a liquid of density {d} g/cm³; both end up completely inside the liquid, suspended at rest with the string taut (K above, L below). The density of K is {dK} g/cm³. What is the tension in the string connecting them in N? (g = 10 m/s²)",
+          "Die Körper K und L gleichen Volumens ({Vc} cm³) sind durch einen Faden verbunden und werden in eine Flüssigkeit der Dichte {d} g/cm³ gegeben; beide schweben vollständig eingetaucht in Ruhe, der Faden ist gespannt (K oben, L unten). Die Dichte von K beträgt {dK} g/cm³. Wie groß ist die Fadenkraft zwischen ihnen in N? (g = 10 m/s²)",
+        ),
+        steps: {
+          tr: ["Üstteki K cismine yukarı yönde kaldırma kuvveti, aşağı yönde K'nin ağırlığı ve ipin çekmesi etki eder: F<sub>k,K</sub> = G<sub>K</sub> + T.", "F<sub>k,K</sub> = {=Vc*d} g · 10 / 1000 = {=Vc*d/100:2} N; G<sub>K</sub> = {=Vc*dK} g · 10 / 1000 = {=Vc*dK/100:2} N.", "T = {=Vc*d/100:2} − {=Vc*dK/100:2} = {Tn:2} N. (L'nin özkütlesi bu hesapta gerekmez; sık hata: iki cismin kuvvetlerini toplamak.)"],
+          en: ["On the upper object K, the buoyant force acts upwards while K's weight and the pull of the string act downwards: F<sub>b,K</sub> = W<sub>K</sub> + T.", "F<sub>b,K</sub> = {=Vc*d} g · 10 / 1000 = {=Vc*d/100:2} N; W<sub>K</sub> = {=Vc*dK} g · 10 / 1000 = {=Vc*dK/100:2} N.", "T = {=Vc*d/100:2} − {=Vc*dK/100:2} = {Tn:2} N. (The density of L is not needed here; common mistake: adding the forces of both objects.)"],
+          de: ["Am oberen Körper K wirkt die Auftriebskraft nach oben, die Gewichtskraft von K und der Zug des Fadens nach unten: F<sub>A,K</sub> = F<sub>G,K</sub> + T.", "F<sub>A,K</sub> = {=Vc*d} g · 10 / 1000 = {=Vc*d/100:2} N; F<sub>G,K</sub> = {=Vc*dK} g · 10 / 1000 = {=Vc*dK/100:2} N.", "T = {=Vc*d/100:2} − {=Vc*dK/100:2} = {Tn:2} N. (Die Dichte von L wird hier nicht gebraucht; häufiger Fehler: die Kräfte beider Körper addieren.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(260, 200);
+          s.add(f.kapSivi(50, 20, 160, 160, 140, {}), f.cisimSekli(130, 70, 40, 34, "blok", { et: "K", size: 12 }), f.line(130, 87, 130, 118), f.cisimSekli(130, 135, 40, 34, "blok", { et: "L", size: 12 }), f.text(138, 103, "T", { a: "start", cls: "acc" }), f.text(130, 192, f.$("d") + " g/cm³", { size: 11, cls: "mut" }));
+          s.add(f.text(58, 70, f.$("dK") + " g/cm³", { a: "start", size: 10, cls: "mut", halo: true }));
+          return s;
+        },
+      },
+      { // 5: ip kesilince cismin ilk ivmesi
+        vars: { dc: { values: [0.2, 0.4, 0.5, 0.8] }, d: { values: [1, 1.2] }, a: "10 * (d - dc) / dc" },
+        answer: "a", decimals: 1, unit: "m/s²",
+        distractors: ["10 * (d - dc)", "10 * d / dc", "10 * (d - dc) / d", "10 * dc / d"],
+        text: T(
+          "Özkütlesi {dc} g/cm³ olan türdeş bir cisim, özkütlesi {d} g/cm³ olan sıvının bulunduğu kabın tabanına bir iple bağlanmış ve tamamen sıvının içinde dengededir. İp kesildiği anda cismin ivmesi kaç m/s² olur? (Sıvı direnci ihmal edilir, g = 10 m/s²)",
+          "A uniform object of density {dc} g/cm³ is tied by a string to the bottom of a container of liquid with density {d} g/cm³ and is at rest completely under the surface. What is the acceleration of the object at the instant the string is cut, in m/s²? (Neglect fluid drag, g = 10 m/s²)",
+          "Ein homogener Körper der Dichte {dc} g/cm³ ist mit einem Faden am Boden eines Gefäßes mit einer Flüssigkeit der Dichte {d} g/cm³ befestigt und ruht vollständig untergetaucht. Wie groß ist die Beschleunigung des Körpers in dem Moment, in dem der Faden durchtrennt wird, in m/s²? (Flüssigkeitswiderstand vernachlässigen, g = 10 m/s²)",
+        ),
+        steps: {
+          tr: ["İp kesilince cisme yalnızca yukarı yönde kaldırma kuvveti ve aşağı yönde ağırlık etki eder: F<sub>net</sub> = F<sub>k</sub> − G = V · g · (d − d<sub>c</sub>).", "Kütle m = V · d<sub>c</sub> olduğundan a = F<sub>net</sub> / m = g · (d − d<sub>c</sub>) / d<sub>c</sub>.", "a = 10 · ({d} − {dc}) / {dc} = {a:1} m/s² (yukarı yönde). (Sık hata: paydaya d<sub>c</sub> yerine d yazmak.)"],
+          en: ["When the string is cut only the buoyant force (up) and the weight (down) act: F<sub>net</sub> = F<sub>b</sub> − W = V · g · (ρ − ρ<sub>c</sub>).", "The mass is m = V · ρ<sub>c</sub>, so a = F<sub>net</sub> / m = g · (ρ − ρ<sub>c</sub>) / ρ<sub>c</sub>.", "a = 10 · ({d} − {dc}) / {dc} = {a:1} m/s² (upwards). (Common mistake: dividing by ρ instead of ρ<sub>c</sub>.)"],
+          de: ["Nach dem Durchtrennen wirken nur die Auftriebskraft (nach oben) und die Gewichtskraft (nach unten): F<sub>res</sub> = F<sub>A</sub> − F<sub>G</sub> = V · g · (ρ − ρ<sub>K</sub>).", "Die Masse ist m = V · ρ<sub>K</sub>, also a = F<sub>res</sub> / m = g · (ρ − ρ<sub>K</sub>) / ρ<sub>K</sub>.", "a = 10 · ({d} − {dc}) / {dc} = {a:1} m/s² (nach oben). (Häufiger Fehler: durch ρ statt durch ρ<sub>K</sub> teilen.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(260, 200);
+          s.add(f.kapSivi(50, 30, 160, 150, 128, {}), f.line(130, 180, 130, 126, "thin"), f.cisimSekli(130, 108, 50, 36, "blok"), f.line(122, 150, 138, 156, "ln thick"), f.line(122, 156, 138, 150, "ln thick"), f.arrow(184, 120, 184, 84, "acc"), f.text(184, 72, "a = ?", { cls: "acc" }));
+          s.add(f.text(130, 192, f.$("d") + " g/cm³", { size: 11, cls: "mut" }), f.text(130, 108, f.$("dc") + " g/cm³", { size: 10, halo: true }));
+          return s;
+        },
       },
     ],
   });
@@ -1934,30 +2093,98 @@
       "Ein Ballon mit dem Volumen {Vb} m³ wird mit Helium gefüllt; Hülle und Schnur haben zusammen die Masse {mb} kg. Welche Last in kg muss man anhängen, damit der Ballon in der Luft schwebt (weder steigt noch sinkt)? (ρ<sub>Luft</sub> = 1,3 kg/m³, ρ<sub>Helium</sub> = 0,2 kg/m³; das Volumen der Last wird vernachlässigt)",
     ),
     scenarios: [
-      {}, // 1: helyum balonu
-      { // 2: reklam balonu
-        text: T(
-          "Hacmi {Vb} m³ olan bir reklam balonu helyum gazıyla dolduruluyor; balonun zarı ile ipinin toplam kütlesi {mb} kg olarak ölçülüyor. Balonun havada asılı kalması (yükselmemesi ve alçalmaması) için balona kaç kg kütleli yük bağlanmalıdır? (d<sub>hava</sub> = 1,3 kg/m³, d<sub>helyum</sub> = 0,2 kg/m³; yükün hacmi önemsenmiyor)",
-          "An advertising balloon of volume {Vb} m³ is filled with helium; the total mass of its envelope and rope is measured as {mb} kg. What mass of load must be tied to the balloon so that it hangs in the air (neither rising nor sinking)? (ρ<sub>air</sub> = 1.3 kg/m³, ρ<sub>helium</sub> = 0.2 kg/m³; the volume of the load is neglected)",
-          "Ein Werbeballon mit dem Volumen {Vb} m³ wird mit Helium gefüllt; die Gesamtmasse von Hülle und Seil beträgt {mb} kg. Welche Masse muss die am Ballon befestigte Last haben, damit der Ballon in der Luft schwebt (weder steigt noch sinkt)? (ρ<sub>Luft</sub> = 1,3 kg/m³, ρ<sub>Helium</sub> = 0,2 kg/m³; das Volumen der Last wird vernachlässigt)"),
+      { // 1: helyum balonu + yük (ana düzenek) — şekil
+        figure: (v, f) => {
+          const s = f.svg(220, 210);
+          s.add(f.balonSekli(110, 70, 42, 52, { ip: 44, sepet: true, et: "He" }), f.kuvvetOku(190, 100, 50, "F_k", {}), f.text(14, 70, f.$("Vb") + " m³", { a: "start", size: 12, cls: "mut" }));
+          s.add(f.text(126, 150, "m = ?", { a: "start", size: 12, halo: true }));
+          return s;
+        },
       },
-      { // 3: hava durumu balonu
+      { // 2: ters soru: yük için gereken hacim
+        vars: { Vb: { values: [4, 6, 8, 10] }, mb: { values: [1, 2, 3] }, ml: "Vb * (1.3 - 0.2) - mb" },
+        where: "ml > 0.5",
+        answer: "Vb", decimals: 0, unit: "m³",
+        distractors: ["(mb + ml) / 1.3", "(mb + ml) / 0.2", "mb + ml", "(mb + ml) / 1.5"],
         text: T(
-          "Hacmi {Vb} m³ olan bir meteoroloji balonu helyum gazıyla dolduruluyor; balonun zarı ile ipinin toplam kütlesi {mb} kg olarak ölçülüyor. Balonun havada asılı kalması (yükselmemesi ve alçalmaması) için balona kaç kg kütleli ölçüm cihazı bağlanmalıdır? (d<sub>hava</sub> = 1,3 kg/m³, d<sub>helyum</sub> = 0,2 kg/m³; cihazın hacmi önemsenmiyor)",
-          "A weather balloon of volume {Vb} m³ is filled with helium; the total mass of its envelope and rope is measured as {mb} kg. What mass of instrument must be tied to the balloon so that it hangs in the air (neither rising nor sinking)? (ρ<sub>air</sub> = 1.3 kg/m³, ρ<sub>helium</sub> = 0.2 kg/m³; the volume of the instrument is neglected)",
-          "Ein Wetterballon mit dem Volumen {Vb} m³ wird mit Helium gefüllt; die Gesamtmasse von Hülle und Seil beträgt {mb} kg. Welche Masse muss das am Ballon befestigte Messgerät haben, damit der Ballon in der Luft schwebt (weder steigt noch sinkt)? (ρ<sub>Luft</sub> = 1,3 kg/m³, ρ<sub>Helium</sub> = 0,2 kg/m³; das Volumen des Geräts wird vernachlässigt)"),
+          "Zarı ve ipi birlikte {mb} kg kütleli olan bir balon helyum gazıyla doldurularak {ml} kg kütleli bir ölçüm cihazını havada asılı tutacak (yükselmeyecek ve alçalmayacak) biçimde hazırlanacaktır. Balonun hacmi en az kaç m³ olmalıdır? (d<sub>hava</sub> = 1,3 kg/m³, d<sub>helyum</sub> = 0,2 kg/m³; cihazın hacmi ihmal edilecektir)",
+          "A balloon whose skin and string together have a mass of {mb} kg is to be filled with helium so that it holds a {ml} kg measuring instrument hanging in the air (neither rising nor sinking). What must the volume of the balloon be, in m³? (ρ<sub>air</sub> = 1.3 kg/m³, ρ<sub>helium</sub> = 0.2 kg/m³; ignore the volume of the instrument)",
+          "Ein Ballon, dessen Hülle und Schnur zusammen {mb} kg wiegen, soll so mit Helium gefüllt werden, dass er ein Messgerät von {ml} kg in der Luft schwebend trägt (weder steigt noch sinkt). Welches Volumen in m³ muss der Ballon haben? (ρ<sub>Luft</sub> = 1,3 kg/m³, ρ<sub>Helium</sub> = 0,2 kg/m³; das Volumen des Geräts wird vernachlässigt)",
+        ),
+        steps: {
+          tr: ["Asılı kalma koşulu: F<sub>k</sub> = (m<sub>helyum</sub> + m<sub>zar</sub> + m<sub>yük</sub>) · g; F<sub>k</sub> = V · d<sub>hava</sub> · g.", "V · 1,3 = V · 0,2 + {mb} + {ml} → V · (1,3 − 0,2) = {=mb+ml:1}.", "V = {=mb+ml:1} / 1,1 = {Vb} m³. (Sık hata: helyumun kütlesini unutup {=mb+ml:1} / 1,3 bulmak.)"],
+          en: ["Hovering condition: F<sub>b</sub> = (m<sub>helium</sub> + m<sub>skin</sub> + m<sub>load</sub>) · g; F<sub>b</sub> = V · ρ<sub>air</sub> · g.", "V · 1.3 = V · 0.2 + {mb} + {ml} → V · (1.3 − 0.2) = {=mb+ml:1}.", "V = {=mb+ml:1} / 1.1 = {Vb} m³. (Common mistake: forgetting the helium's mass and getting {=mb+ml:1} / 1.3.)"],
+          de: ["Schwebebedingung: F<sub>A</sub> = (m<sub>Helium</sub> + m<sub>Hülle</sub> + m<sub>Last</sub>) · g; F<sub>A</sub> = V · ρ<sub>Luft</sub> · g.", "V · 1,3 = V · 0,2 + {mb} + {ml} → V · (1,3 − 0,2) = {=mb+ml:1}.", "V = {=mb+ml:1} / 1,1 = {Vb} m³. (Häufiger Fehler: die Heliummasse vergessen und {=mb+ml:1} / 1,3 erhalten.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(220, 210);
+          s.add(f.balonSekli(110, 70, 42, 52, { ip: 44, sepet: true, et: "He" }), f.text(14, 70, "V = ?", { a: "start", size: 12, cls: "mut" }), f.text(126, 150, f.$("ml") + " kg", { a: "start", size: 12, halo: true }));
+          return s;
+        },
       },
-      { // 4: bilim şenliği
+      { // 3: sıcak hava balonu (içerideki sıcak havanın özkütlesi)
+        vars: { Vb: { values: [1000, 2000, 3000] }, ds: { values: [0.9, 1, 1.1] }, mb: { values: [150, 250, 300, 400] }, ml: "Vb * (1.3 - ds) - mb" },
+        where: "ml > 50",
         text: T(
-          "Bir bilim şenliğinde hacmi {Vb} m³ olan büyük bir balon helyum gazıyla dolduruluyor; balonun zarı ile ipinin toplam kütlesi {mb} kg olarak ölçülüyor. Balonun havada asılı kalması (yükselmemesi ve alçalmaması) için balona kaç kg kütleli kum torbası bağlanmalıdır? (d<sub>hava</sub> = 1,3 kg/m³, d<sub>helyum</sub> = 0,2 kg/m³; torbanın hacmi önemsenmiyor)",
-          "At a science fair a large balloon of volume {Vb} m³ is filled with helium; the total mass of its envelope and rope is measured as {mb} kg. What mass of sandbag must be tied to the balloon so that it hangs in the air (neither rising nor sinking)? (ρ<sub>air</sub> = 1.3 kg/m³, ρ<sub>helium</sub> = 0.2 kg/m³; the volume of the bag is neglected)",
-          "Auf einem Wissenschaftsfest wird ein großer Ballon mit dem Volumen {Vb} m³ mit Helium gefüllt; die Gesamtmasse von Hülle und Seil beträgt {mb} kg. Welche Masse muss der am Ballon befestigte Sandsack haben, damit der Ballon in der Luft schwebt (weder steigt noch sinkt)? (ρ<sub>Luft</sub> = 1,3 kg/m³, ρ<sub>Helium</sub> = 0,2 kg/m³; das Volumen des Sacks wird vernachlässigt)"),
+          "Hacmi {Vb} m³ olan bir sıcak hava balonunun içindeki sıcak havanın özkütlesi {ds} kg/m³'tür; balonun zarı, sepeti ve yakıtının toplam kütlesi {mb} kg'dır. Balonun havada asılı kalması (yükselmemesi ve alçalmaması) için sepetteki yolcu ve yükün toplam kütlesi kaç kg olmalıdır? (d<sub>hava</sub> = 1,3 kg/m³)",
+          "The hot air inside a hot-air balloon of volume {Vb} m³ has a density of {ds} kg/m³; the envelope, basket and fuel together have a mass of {mb} kg. What must the total mass of passengers and cargo in the basket be, in kg, for the balloon to hover (neither rise nor sink)? (ρ<sub>air</sub> = 1.3 kg/m³)",
+          "Die heiße Luft in einem Heißluftballon mit dem Volumen {Vb} m³ hat die Dichte {ds} kg/m³; Hülle, Korb und Brennstoff haben zusammen die Masse {mb} kg. Wie groß muss die Gesamtmasse von Passagieren und Fracht im Korb in kg sein, damit der Ballon schwebt (weder steigt noch sinkt)? (ρ<sub>Luft</sub> = 1,3 kg/m³)",
+        ),
+        steps: {
+          tr: ["Kaldırma kuvveti, yerini aldığı soğuk havanın ağırlığıdır: F<sub>k</sub> = V · d<sub>hava</sub> · g = {Vb} · 1,3 · 10 = {=Vb*13:0} N.", "Asılı kalma: F<sub>k</sub> = (m<sub>sıcak hava</sub> + m<sub>zarf-sepet-yakıt</sub> + m<sub>yük</sub>) · g; sıcak havanın kütlesi {Vb} · {ds} = {=Vb*ds:0} kg.", "m<sub>yük</sub> = {=Vb*1.3:0} − {=Vb*ds:0} − {mb} = {ml:0} kg. (Sık hata: sıcak havanın kütlesini katmamak.)"],
+          en: ["The buoyant force is the weight of the displaced cold air: F<sub>b</sub> = V · ρ<sub>air</sub> · g = {Vb} · 1.3 · 10 = {=Vb*13:0} N.", "Hovering: F<sub>b</sub> = (m<sub>hot air</sub> + m<sub>envelope, basket, fuel</sub> + m<sub>load</sub>) · g; the hot air has a mass of {Vb} · {ds} = {=Vb*ds:0} kg.", "m<sub>load</sub> = {=Vb*1.3:0} − {=Vb*ds:0} − {mb} = {ml:0} kg. (Common mistake: leaving out the mass of the hot air.)"],
+          de: ["Die Auftriebskraft ist die Gewichtskraft der verdrängten kalten Luft: F<sub>A</sub> = V · ρ<sub>Luft</sub> · g = {Vb} · 1,3 · 10 = {=Vb*13:0} N.", "Schweben: F<sub>A</sub> = (m<sub>Heißluft</sub> + m<sub>Hülle, Korb, Brennstoff</sub> + m<sub>Last</sub>) · g; die Heißluft hat die Masse {Vb} · {ds} = {=Vb*ds:0} kg.", "m<sub>Last</sub> = {=Vb*1.3:0} − {=Vb*ds:0} − {mb} = {ml:0} kg. (Häufiger Fehler: die Masse der Heißluft weglassen.)"],
+        },
+        decimals: 0,
+        distractors: ["Vb * 1.3 - mb", "Vb * (1.3 - ds)", "Vb * ds - mb", "Vb * (1.3 + ds) - mb"],
+        figure: (v, f) => {
+          const s = f.svg(220, 220);
+          s.add(f.balonSekli(110, 64, 56, 62, { ip: 0 }), f.line(86, 124, 98, 150), f.line(134, 124, 122, 150), f.rect(94, 150, 32, 24, "obj", 3), f.rect(104, 124, 12, 8, "ghost"), f.text(110, 64, f.$("ds") + " kg/m³", { size: 11, halo: true }), f.text(110, 196, f.$("Vb") + " m³", { size: 12, cls: "mut" }), f.text(110, 162, "m", { size: 11, halo: true }));
+          return s;
+        },
       },
-      { // 5: fotoğraf balonu
+      { // 4: suyun içinde: hava torbasıyla batık sandığı kaldırma
+        vars: { m: { values: [500, 1000, 2000] }, rr: { values: [2, 2.5, 4, 5] }, Vt: "m * (1 - 1 / rr) / 1000" },
+        where: "m > 0",
+        answer: "Vt", decimals: 3, unit: "m³",
+        distractors: ["m / 1000", "m * (rr - 1) / 1000", "m / (rr * 1000)", "m * (1 + 1 / rr) / 1000"],
         text: T(
-          "Havadan fotoğraf çekmek için hacmi {Vb} m³ olan bir balon helyum gazıyla dolduruluyor; balonun zarı ile ipinin toplam kütlesi {mb} kg olarak ölçülüyor. Balonun havada asılı kalması (yükselmemesi ve alçalmaması) için balona kaç kg kütleli kamera düzeneği bağlanmalıdır? (d<sub>hava</sub> = 1,3 kg/m³, d<sub>helyum</sub> = 0,2 kg/m³; düzeneğin hacmi önemsenmiyor)",
-          "To take aerial photographs, a balloon of volume {Vb} m³ is filled with helium; the total mass of its envelope and rope is measured as {mb} kg. What mass of camera rig must be tied to the balloon so that it hangs in the air (neither rising nor sinking)? (ρ<sub>air</sub> = 1.3 kg/m³, ρ<sub>helium</sub> = 0.2 kg/m³; the volume of the rig is neglected)",
-          "Für Luftaufnahmen wird ein Ballon mit dem Volumen {Vb} m³ mit Helium gefüllt; die Gesamtmasse von Hülle und Seil beträgt {mb} kg. Welche Masse muss die am Ballon befestigte Kameravorrichtung haben, damit der Ballon in der Luft schwebt (weder steigt noch sinkt)? (ρ<sub>Luft</sub> = 1,3 kg/m³, ρ<sub>Helium</sub> = 0,2 kg/m³; das Volumen der Vorrichtung wird vernachlässigt)"),
+          "Deniz tabanında duran, kütlesi {m} kg ve özkütlesi {rr} g/cm³ olan türdeş bir taş blok, havayla şişirilen bir kaldırma torbası bağlanarak yüzeye çıkarılacaktır. Torbadaki havanın ve torbanın kütlesi ihmal edildiğine göre blokla birlikte askıda kalmaları için torbanın en az kaç m³ hacme şişirilmesi gerekir? (d<sub>su</sub> = 1 g/cm³ = 1000 kg/m³)",
+          "A uniform stone block of mass {m} kg and density {rr} g/cm³ lies on the sea floor and is to be raised with an inflatable lift bag filled with air. Neglecting the mass of the air in the bag and of the bag itself, to what volume in m³ must the bag be inflated at least for the bag and block to just hang suspended? (ρ<sub>water</sub> = 1 g/cm³ = 1000 kg/m³)",
+          "Ein homogener Steinblock der Masse {m} kg und der Dichte {rr} g/cm³ liegt auf dem Meeresboden und soll mit einem aufblasbaren, luftgefüllten Hebesack gehoben werden. Die Masse der Luft im Sack und des Sacks wird vernachlässigt. Auf welches Volumen in m³ muss der Sack mindestens aufgeblasen werden, damit Sack und Block gerade schweben? (ρ<sub>Wasser</sub> = 1 g/cm³ = 1000 kg/m³)",
+        ),
+        steps: {
+          tr: ["Blok de torba da suyun içindedir: Sistem askıda iken toplam kaldırma kuvveti, bloğun ağırlığına eşittir: (V<sub>blok</sub> + V<sub>torba</sub>) · d<sub>su</sub> · g = m · g.", "V<sub>blok</sub> = m / d = {m} / {=rr*1000:0} = {=m/(rr*1000):3} m³; toplam hacim = m / d<sub>su</sub> = {m} / 1000 = {=m/1000:2} m³.", "V<sub>torba</sub> = {=m/1000:2} − {=m/(rr*1000):3} = {Vt:3} m³. (Sık hata: yalnızca m / 1000 yazmak, bloğun kendi kaldırmasını unutmak.)"],
+          en: ["Both block and bag are underwater. With the system suspended, the total buoyant force equals the block's weight: (V<sub>block</sub> + V<sub>bag</sub>) · ρ<sub>water</sub> · g = m · g.", "V<sub>block</sub> = m / ρ = {m} / {=rr*1000:0} = {=m/(rr*1000):3} m³; total volume = m / ρ<sub>water</sub> = {m} / 1000 = {=m/1000:2} m³.", "V<sub>bag</sub> = {=m/1000:2} − {=m/(rr*1000):3} = {Vt:3} m³. (Common mistake: writing just m / 1000, forgetting the buoyancy of the block itself.)"],
+          de: ["Block und Sack sind unter Wasser. Beim Schweben ist die gesamte Auftriebskraft gleich der Gewichtskraft des Blocks: (V<sub>Block</sub> + V<sub>Sack</sub>) · ρ<sub>Wasser</sub> · g = m · g.", "V<sub>Block</sub> = m / ρ = {m} / {=rr*1000:0} = {=m/(rr*1000):3} m³; Gesamtvolumen = m / ρ<sub>Wasser</sub> = {m} / 1000 = {=m/1000:2} m³.", "V<sub>Sack</sub> = {=m/1000:2} − {=m/(rr*1000):3} = {Vt:3} m³. (Häufiger Fehler: nur m / 1000 schreiben und den Auftrieb des Blocks selbst vergessen.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(260, 220);
+          s.add(f.rect(20, 40, 220, 150, "liq"), f.line(20, 40, 240, 40, "liq-edge"), f.line(10, 190, 250, 190, "ln thick"), f.cisimSekli(130, 168, 60, 44, "tas", { et: "m", size: 12 }), f.balonSekli(130, 84, 32, 36, { cls: "ghost" }), f.line(130, 128, 130, 146), f.text(130, 84, "?", { size: 14 }), f.text(222, 30, f.t({ tr: "su", en: "water", de: "Wasser" }), { a: "end", size: 11, cls: "mut" }));
+          return s;
+        },
+      },
+      { // 5: dağ irtifasında seyrek hava
+        vars: { Vb: { values: [4, 6, 8, 10, 12] }, mb: { values: [1, 2, 3] }, dh: { values: [0.9, 1] }, ml: "Vb * (dh - 0.2) - mb" },
+        where: "ml > 0.5",
+        text: T(
+          "Hacmi {Vb} m³ olan, zarı ve ipi toplam {mb} kg kütleli bir balon, yükseklik nedeniyle havanın özkütlesinin {dh} kg/m³ olduğu bir dağ yamacında helyumla dolduruluyor. Balonun havada asılı kalması için balona kaç kg kütleli yük bağlanmalıdır? (d<sub>helyum</sub> = 0,2 kg/m³; yükün hacmi ihmal edilecektir)",
+          "A balloon of volume {Vb} m³ whose skin and string have a total mass of {mb} kg is filled with helium on a mountain slope where, because of the altitude, the density of the air is {dh} kg/m³. What mass of load in kg must be attached so that the balloon hovers in the air? (ρ<sub>helium</sub> = 0.2 kg/m³; ignore the volume of the load)",
+          "Ein Ballon mit dem Volumen {Vb} m³, dessen Hülle und Schnur zusammen {mb} kg wiegen, wird an einem Berghang mit Helium gefüllt, wo die Luftdichte wegen der Höhe {dh} kg/m³ beträgt. Welche Last in kg muss angehängt werden, damit der Ballon schwebt? (ρ<sub>Helium</sub> = 0,2 kg/m³; das Volumen der Last wird vernachlässigt)",
+        ),
+        steps: {
+          tr: ["Yükseklikte hava seyrektir; kaldırma kuvveti yerini aldığı havanın ağırlığıdır: F<sub>k</sub> = V · d<sub>hava</sub> · g = {Vb} · {dh} · 10 = {=Vb*dh*10:1} N.", "Asılı kalma: F<sub>k</sub> = (m<sub>helyum</sub> + m<sub>zar</sub> + m<sub>yük</sub>) · g; helyumun kütlesi {Vb} · 0,2 = {=Vb*0.2:1} kg.", "m<sub>yük</sub> = {=Vb*dh:1} − {=Vb*0.2:1} − {mb} = {ml:1} kg. (Sık hata: deniz seviyesindeki 1,3 kg/m³ değerini kullanmak.)"],
+          en: ["The air is thinner at altitude; the buoyant force is the weight of the displaced air: F<sub>b</sub> = V · ρ<sub>air</sub> · g = {Vb} · {dh} · 10 = {=Vb*dh*10:1} N.", "Hovering: F<sub>b</sub> = (m<sub>helium</sub> + m<sub>skin</sub> + m<sub>load</sub>) · g; the helium has a mass of {Vb} · 0.2 = {=Vb*0.2:1} kg.", "m<sub>load</sub> = {=Vb*dh:1} − {=Vb*0.2:1} − {mb} = {ml:1} kg. (Common mistake: using the sea-level value 1.3 kg/m³.)"],
+          de: ["In der Höhe ist die Luft dünner; die Auftriebskraft ist die Gewichtskraft der verdrängten Luft: F<sub>A</sub> = V · ρ<sub>Luft</sub> · g = {Vb} · {dh} · 10 = {=Vb*dh*10:1} N.", "Schweben: F<sub>A</sub> = (m<sub>Helium</sub> + m<sub>Hülle</sub> + m<sub>Last</sub>) · g; das Helium hat die Masse {Vb} · 0,2 = {=Vb*0.2:1} kg.", "m<sub>Last</sub> = {=Vb*dh:1} − {=Vb*0.2:1} − {mb} = {ml:1} kg. (Häufiger Fehler: den Meeresspiegelwert 1,3 kg/m³ verwenden.)"],
+        },
+        decimals: 1,
+        distractors: ["Vb * 1.3 - Vb * 0.2 - mb", "Vb * dh - mb", "Vb * dh", "Vb * (dh + 0.2) - mb"],
+        figure: (v, f) => {
+          const s = f.svg(260, 210);
+          s.add(f.poly([[0, 200], [60, 150], [100, 172], [170, 110], [260, 200]], "obj"), f.balonSekli(110, 46, 32, 38, { ip: 24, sepet: true, et: "He", size: 11 }), f.text(250, 40, f.$("dh") + " kg/m³", { a: "end", size: 11, cls: "mut" }));
+          s.add(f.text(126, 108, "m", { a: "start", size: 11, halo: true }));
+          return s;
+        },
       },
     ],
   });
@@ -1974,30 +2201,69 @@
       "Die homogenen Körper K, L und M haben gleiches Volumen und die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Sie werden in ein tiefes Gefäß mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben. Wie verhalten sich die Auftriebskräfte F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub>, wenn sie zur Ruhe gekommen sind?",
     ),
     scenarios: [
-      {}, // 1: cisimler
-      { // 2: toplar
+      {}, // 1: eşit hacimli cisimler, kaldırma kuvvetleri
+      { // 2: eşit KÜTLELİ cisimler
+        vars: { dS: { values: [1, 1.2] }, dK: { values: [0.5, 0.8, 1.5, 2, 2.5, 4] }, dL: { values: [0.5, 0.8, 1.5, 2, 2.5, 4] }, dM: { values: [0.5, 0.8, 1.5, 2, 2.5, 4] } },
+        where: "dK != dL || dL != dM",
+        items: { K: "min(1, dS / dK)", L: "min(1, dS / dL)", M: "min(1, dS / dM)" },
         text: T(
-          "Hacimleri eşit, türdeş K, L ve M toplarının özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olarak veriliyor. Toplar özkütlesi {dS} g/cm³ olan sıvının bulunduğu derin bir havuza bırakılıyor. Dengeye geldiklerinde toplara etki eden kaldırma kuvvetleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir?",
-          "Uniform balls K, L and M have equal volumes and densities of {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. They are released into a deep pool of liquid with density {dS} g/cm³. Once they are at rest, how are the buoyant forces F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> related?",
-          "Die homogenen Bälle K, L und M haben gleiches Volumen und die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Sie werden in ein tiefes Becken mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben. Wie verhalten sich die Auftriebskräfte F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub>, wenn sie zur Ruhe gekommen sind?"),
+          "Üç parçanın (K, L, M) kütleleri birbirine eşittir; parçalar aynı maddeden yapılmadığı için özkütleleri {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³'tür. Parçalar, içinde {dS} g/cm³ özkütleli sıvı bulunan derin bir kaba teker teker bırakılıp dengeye gelince her birine etki eden kaldırma kuvvetleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir?",
+          "Uniform objects K, L and M have equal masses and densities of {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. They are released into a deep container of liquid with density {dS} g/cm³. Once they are at rest, how are the buoyant forces F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> related?",
+          "Die homogenen Körper K, L und M haben gleiche Massen und die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Sie werden in ein tiefes Gefäß mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben. Wie verhalten sich die Auftriebskräfte F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub>, wenn sie zur Ruhe gekommen sind?",
+        ),
+        steps: {
+          tr: ["Kütleler eşit olduğundan ağırlıklar eşittir. Yüzen ya da askıda kalan cisimde F<sub>k</sub> = G; batan cisimde F<sub>k</sub> = V · d<sub>sıvı</sub> · g = (m / d<sub>cisim</sub>) · d<sub>sıvı</sub> · g < G.", "Oranlar F<sub>k</sub> / G: K için {=min(1,dS/dK):2}, L için {=min(1,dS/dL):2}, M için {=min(1,dS/dM):2} (d<sub>cisim</sub> ≤ d<sub>sıvı</sub> ise 1; değilse d<sub>sıvı</sub> / d<sub>cisim</sub>).", "Bu oranlar karşılaştırılarak kuvvetler sıralanır. (Sık hata: hacimler eşitmiş gibi özkütleyi doğrudan karşılaştırmak.)"],
+          en: ["The masses are equal, so the weights are equal. For a floating or suspended object F<sub>b</sub> = W; for a sunk object F<sub>b</sub> = V · ρ<sub>liquid</sub> · g = (m / ρ<sub>object</sub>) · ρ<sub>liquid</sub> · g < W.", "Ratios F<sub>b</sub> / W: K gives {=min(1,dS/dK):2}, L gives {=min(1,dS/dL):2}, M gives {=min(1,dS/dM):2} (1 if ρ<sub>object</sub> ≤ ρ<sub>liquid</sub>; otherwise ρ<sub>liquid</sub> / ρ<sub>object</sub>).", "Comparing these ratios gives the order of the forces. (Common mistake: comparing the densities directly as if the volumes were equal.)"],
+          de: ["Die Massen sind gleich, also auch die Gewichtskräfte. Beim Schwimmen oder Schweben ist F<sub>A</sub> = F<sub>G</sub>; beim Sinken F<sub>A</sub> = V · ρ<sub>Fl</sub> · g = (m / ρ<sub>K</sub>) · ρ<sub>Fl</sub> · g < F<sub>G</sub>.", "Verhältnisse F<sub>A</sub> / F<sub>G</sub>: K ergibt {=min(1,dS/dK):2}, L ergibt {=min(1,dS/dL):2}, M ergibt {=min(1,dS/dM):2} (1, wenn ρ<sub>K</sub> ≤ ρ<sub>Fl</sub>; sonst ρ<sub>Fl</sub> / ρ<sub>K</sub>).", "Der Vergleich dieser Verhältnisse ergibt die Reihenfolge der Kräfte. (Häufiger Fehler: die Dichten direkt vergleichen, als wären die Volumina gleich.)"],
+        },
       },
-      { // 3: bloklar
+      { // 3: dinamometre okumaları (tamamen batık, eşit hacim)
+        vars: { dS: { values: [1, 1.2] }, dK: { values: [1.5, 2, 2.5, 3, 4] }, dL: { values: [1.5, 2, 2.5, 3, 4] }, dM: { values: [1.5, 2, 2.5, 3, 4] } },
+        where: "dK != dL || dL != dM",
+        items: { K: "dK - dS", L: "dL - dS", M: "dM - dS" },
+        symbol: "T",
         text: T(
-          "Hacimleri eşit, türdeş K, L ve M bloklarının özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olarak veriliyor. Bloklar özkütlesi {dS} g/cm³ olan sıvının bulunduğu derin bir tanka bırakılıyor. Dengeye geldiklerinde bloklara etki eden kaldırma kuvvetleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir?",
-          "Uniform blocks K, L and M have equal volumes and densities of {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. They are released into a deep tank of liquid with density {dS} g/cm³. Once they are at rest, how are the buoyant forces F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> related?",
-          "Die homogenen Blöcke K, L und M haben gleiches Volumen und die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Sie werden in einen tiefen Tank mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben. Wie verhalten sich die Auftriebskräfte F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub>, wenn sie zur Ruhe gekommen sind?"),
+          "Hacimleri eşit, türdeş K, L ve M metal cisimlerinin özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³'tür. Cisimler sırayla dinamometreye asılıp özkütlesi {dS} g/cm³ olan sıvıya tamamen daldırılıyor ve dinamometre okumaları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> kaydediliyor. Bu okumalar arasındaki ilişki nedir?",
+          "Uniform metal objects K, L and M of equal volume have densities of {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. Each is hung from a spring scale in turn and completely immersed in a liquid of density {dS} g/cm³, and the readings T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> are recorded. How are these readings related?",
+          "Die homogenen Metallkörper K, L und M gleichen Volumens haben die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Jeder wird nacheinander an einen Kraftmesser gehängt und vollständig in eine Flüssigkeit der Dichte {dS} g/cm³ getaucht; die Anzeigen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub> werden notiert. Wie verhalten sich diese Anzeigen?",
+        ),
+        steps: {
+          tr: ["Cisimler sıvıdan yoğun olduğundan tamamen batıktır; dinamometre okuması T = G − F<sub>k</sub> = V · g · (d<sub>cisim</sub> − d<sub>sıvı</sub>).", "Hacimler eşit olduğundan okuma (d<sub>cisim</sub> − d<sub>sıvı</sub>) ile orantılıdır: K için {=dK-dS:2}, L için {=dL-dS:2}, M için {=dM-dS:2}.", "Bu farklar karşılaştırılarak okumalar sıralanır. (Sık hata: kaldırma kuvvetinin cisimlerde farklı olduğunu sanmak; F<sub>k</sub> üçünde de aynıdır.)"],
+          en: ["The objects are denser than the liquid, so they are completely submerged; the reading is T = W − F<sub>b</sub> = V · g · (ρ<sub>object</sub> − ρ<sub>liquid</sub>).", "With equal volumes the reading is proportional to (ρ<sub>object</sub> − ρ<sub>liquid</sub>): K gives {=dK-dS:2}, L gives {=dL-dS:2}, M gives {=dM-dS:2}.", "Comparing these differences gives the order of the readings. (Common mistake: thinking the buoyant force differs between the objects; F<sub>b</sub> is the same for all three.)"],
+          de: ["Die Körper sind dichter als die Flüssigkeit und daher vollständig eingetaucht; die Anzeige ist T = F<sub>G</sub> − F<sub>A</sub> = V · g · (ρ<sub>K</sub> − ρ<sub>Fl</sub>).", "Bei gleichen Volumina ist die Anzeige proportional zu (ρ<sub>K</sub> − ρ<sub>Fl</sub>): K ergibt {=dK-dS:2}, L ergibt {=dL-dS:2}, M ergibt {=dM-dS:2}.", "Der Vergleich dieser Differenzen ergibt die Reihenfolge der Anzeigen. (Häufiger Fehler: zu glauben, die Auftriebskraft sei bei den Körpern verschieden; F<sub>A</sub> ist bei allen dreien gleich.)"],
+        },
       },
-      { // 4: bilyalar / küreler
+      { // 4: aynı cisim üç sıvıda yüzer: batan hacimler
+        vars: { dX: { values: [0.8, 1, 1.2, 1.5, 2] }, dY: { values: [0.8, 1, 1.2, 1.5, 2] }, dZ: { values: [0.8, 1, 1.2, 1.5, 2] }, dc: { values: [0.5] } },
+        where: "dX != dY || dY != dZ",
+        items: { X: "1 / dX", Y: "1 / dY", Z: "1 / dZ" },
+        symbol: "V",
         text: T(
-          "Hacimleri eşit, türdeş K, L ve M kürelerinin özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olarak veriliyor. Küreler özkütlesi {dS} g/cm³ olan sıvının bulunduğu derin bir cam kaba bırakılıyor. Dengeye geldiklerinde kürelere etki eden kaldırma kuvvetleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir?",
-          "Uniform spheres K, L and M have equal volumes and densities of {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. They are released into a deep glass container of liquid with density {dS} g/cm³. Once they are at rest, how are the buoyant forces F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> related?",
-          "Die homogenen Kugeln K, L und M haben gleiches Volumen und die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Sie werden in ein tiefes Glasgefäß mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben. Wie verhalten sich die Auftriebskräfte F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub>, wenn sie zur Ruhe gekommen sind?"),
+          "Özkütlesi {dc} g/cm³ olan türdeş bir tahta blok, özkütleleri sırasıyla {dX} g/cm³, {dY} g/cm³ ve {dZ} g/cm³ olan X, Y ve Z sıvılarında ayrı ayrı yüzdürülüyor. Bloğun bu sıvılarda sıvının içinde kalan hacimleri V<sub>X</sub>, V<sub>Y</sub> ve V<sub>Z</sub> arasındaki ilişki nedir?",
+          "A uniform wooden block of density {dc} g/cm³ is floated separately in liquids X, Y and Z of densities {dX} g/cm³, {dY} g/cm³ and {dZ} g/cm³. How are the submerged volumes V<sub>X</sub>, V<sub>Y</sub> and V<sub>Z</sub> of the block in these liquids related?",
+          "Ein homogener Holzblock der Dichte {dc} g/cm³ schwimmt nacheinander in den Flüssigkeiten X, Y und Z der Dichten {dX} g/cm³, {dY} g/cm³ und {dZ} g/cm³. Wie verhalten sich die eingetauchten Volumina V<sub>X</sub>, V<sub>Y</sub> und V<sub>Z</sub> des Blocks in diesen Flüssigkeiten?",
+        ),
+        steps: {
+          tr: ["Blok her sıvıda yüzer (d<sub>blok</sub> = {dc} g/cm³ en küçük özkütledir), bu yüzden F<sub>k</sub> = G sabittir: V<sub>batan</sub> · d<sub>sıvı</sub> · g = G.", "V<sub>batan</sub> = G / (d<sub>sıvı</sub> · g) ∝ 1 / d<sub>sıvı</sub>: X için {=1/dX:2}, Y için {=1/dY:2}, Z için {=1/dZ:2} (birimsiz oran).", "Sıvı ne kadar yoğunsa blok o kadar az batar; sıralama özkütlelerin tersidir. (Sık hata: özkütlesi büyük sıvıda daha çok batacağını sanmak.)"],
+          en: ["The block floats in every liquid (ρ<sub>block</sub> = {dc} g/cm³ is the smallest density), so F<sub>b</sub> = W is constant: V<sub>sub</sub> · ρ<sub>liquid</sub> · g = W.", "V<sub>sub</sub> = W / (ρ<sub>liquid</sub> · g) ∝ 1 / ρ<sub>liquid</sub>: {=1/dX:2} for X, {=1/dY:2} for Y, {=1/dZ:2} for Z (unitless ratio).", "The denser the liquid, the less the block sinks in; the order is the inverse of the densities. (Common mistake: thinking it sinks deeper in the denser liquid.)"],
+          de: ["Der Block schwimmt in jeder Flüssigkeit (ρ<sub>Block</sub> = {dc} g/cm³ ist die kleinste Dichte), also ist F<sub>A</sub> = F<sub>G</sub> konstant: V<sub>ein</sub> · ρ<sub>Fl</sub> · g = F<sub>G</sub>.", "V<sub>ein</sub> = F<sub>G</sub> / (ρ<sub>Fl</sub> · g) ∝ 1 / ρ<sub>Fl</sub>: X ergibt {=1/dX:2}, Y ergibt {=1/dY:2}, Z ergibt {=1/dZ:2} (einheitenloses Verhältnis).", "Je dichter die Flüssigkeit, desto weniger taucht der Block ein; die Reihenfolge ist die Umkehrung der Dichten. (Häufiger Fehler: zu glauben, er tauche in der dichteren Flüssigkeit tiefer ein.)"],
+        },
       },
-      { // 5: yiyecek parçaları
+      { // 5: tabana bağlı hafif cisimlerin ip gerilmeleri
+        vars: { dS: { values: [1, 1.2] }, dK: { values: [0.2, 0.4, 0.5, 0.6, 0.8] }, dL: { values: [0.2, 0.4, 0.5, 0.6, 0.8] }, dM: { values: [0.2, 0.4, 0.5, 0.6, 0.8] } },
+        where: "dK != dL || dL != dM",
+        items: { K: "dS - dK", L: "dS - dL", M: "dS - dM" },
+        symbol: "T",
         text: T(
-          "Hacimleri eşit, türdeş K, L ve M sebze parçalarının özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olarak veriliyor. Parçalar özkütlesi {dS} g/cm³ olan tuzlu suyun bulunduğu derin bir kaba bırakılıyor. Dengeye geldiklerinde parçalara etki eden kaldırma kuvvetleri F<sub>K</sub>, F<sub>L</sub> ve F<sub>M</sub> arasındaki ilişki nedir?",
-          "Uniform vegetable pieces K, L and M have equal volumes and densities of {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. They are released into a deep container of salt water with density {dS} g/cm³. Once they are at rest, how are the buoyant forces F<sub>K</sub>, F<sub>L</sub> and F<sub>M</sub> related?",
-          "Die homogenen Gemüsestücke K, L und M haben gleiches Volumen und die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Sie werden in ein tiefes Gefäß mit Salzwasser der Dichte {dS} g/cm³ gegeben. Wie verhalten sich die Auftriebskräfte F<sub>K</sub>, F<sub>L</sub> und F<sub>M</sub>, wenn sie zur Ruhe gekommen sind?"),
+          "Hacimleri eşit, türdeş K, L ve M cisimlerinin özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³'tür. Cisimler, her biri ayrı bir iple özkütlesi {dS} g/cm³ olan sıvının bulunduğu kabın tabanına bağlanıyor ve tamamen sıvı içinde dengede duruyor. İplerdeki gerilme kuvvetleri T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir?",
+          "Uniform objects K, L and M of equal volume have densities of {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. Each is tied by its own string to the bottom of a container of liquid with density {dS} g/cm³ and stays at rest completely under the surface. How are the tensions T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> in the strings related?",
+          "Die homogenen Körper K, L und M gleichen Volumens haben die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Jeder ist mit einem eigenen Faden am Boden eines Gefäßes mit einer Flüssigkeit der Dichte {dS} g/cm³ befestigt und ruht vollständig untergetaucht. Wie verhalten sich die Fadenkräfte T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub>?",
+        ),
+        steps: {
+          tr: ["Her cisimde yukarı yönde F<sub>k</sub>, aşağı yönde G ve T etki eder: T = F<sub>k</sub> − G = V · g · (d<sub>sıvı</sub> − d<sub>cisim</sub>).", "Hacimler eşit olduğundan T, (d<sub>sıvı</sub> − d<sub>cisim</sub>) ile orantılıdır: K için {=dS-dK:2}, L için {=dS-dL:2}, M için {=dS-dM:2}.", "Cisim ne kadar hafifse ip o kadar gergindir. (Sık hata: kaldırma kuvvetinin cisimlere göre değiştiğini sanmak; F<sub>k</sub> üçünde de aynıdır.)"],
+          en: ["On each object F<sub>b</sub> acts upwards and W and T downwards: T = F<sub>b</sub> − W = V · g · (ρ<sub>liquid</sub> − ρ<sub>object</sub>).", "With equal volumes T is proportional to (ρ<sub>liquid</sub> − ρ<sub>object</sub>): K gives {=dS-dK:2}, L gives {=dS-dL:2}, M gives {=dS-dM:2}.", "The lighter the object, the tauter the string. (Common mistake: thinking the buoyant force differs between the objects; F<sub>b</sub> is the same for all three.)"],
+          de: ["An jedem Körper wirkt F<sub>A</sub> nach oben, F<sub>G</sub> und T nach unten: T = F<sub>A</sub> − F<sub>G</sub> = V · g · (ρ<sub>Fl</sub> − ρ<sub>K</sub>).", "Bei gleichen Volumina ist T proportional zu (ρ<sub>Fl</sub> − ρ<sub>K</sub>): K ergibt {=dS-dK:2}, L ergibt {=dS-dL:2}, M ergibt {=dS-dM:2}.", "Je leichter der Körper, desto straffer der Faden. (Häufiger Fehler: zu glauben, die Auftriebskraft sei bei den Körpern verschieden; F<sub>A</sub> ist bei allen dreien gleich.)"],
+        },
       },
     ],
   });
@@ -2017,18 +2283,70 @@
       "Ein Stein hängt an einem Federkraftmesser. Er zeigt in Luft {G} N, vollständig in Wasser {G1} N und vollständig in der Flüssigkeit X {G2} N an. Wie groß ist die Dichte von X in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
     ),
     scenarios: [
-      {}, // 1: taş parçası
-      { // 2: mineral
-        text: T("Bir mineral örneği dinamometreye asılıyor. Dinamometre örnek havadayken {G} N, örnek suya tamamen daldırıldığında {G1} N, X sıvısına tamamen daldırıldığında ise {G2} N değerini gösteriyor. X sıvısının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)", "A mineral sample is hung from a spring scale. The scale reads {G} N with the sample in air, {G1} N with it fully immersed in water and {G2} N with it fully immersed in liquid X. What is the density of liquid X in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)", "Eine Mineralprobe wird an einen Kraftmesser gehängt. Dieser zeigt {G} N in Luft, {G1} N bei vollständigem Eintauchen in Wasser und {G2} N bei vollständigem Eintauchen in die Flüssigkeit X. Wie groß ist die Dichte der Flüssigkeit X in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)"),
+      {}, // 1: dinamometre: havada, suda, X sıvısında
+      { // 2: taşırma kabı: taşan X sıvısının kütlesi
+        vars: { V: { values: [100, 200, 250, 400] }, dl: { values: [0.8, 0.9, 1.2, 1.5] }, mx: "V * dl" },
+        where: "V > 0",
+        answer: "dl", decimals: 2, unit: "g/cm³",
+        distractors: ["mx / (V + 100)", "V / mx", "mx * V / 1000", "mx / (2 * V)"],
+        text: T(
+          "Hacmi {V} cm³ olan bir cam parçası, ağzına kadar X sıvısı dolu bir taşırma kabına tamamen daldırılıyor ve kaptan taşan X sıvısı bir kapta toplanıyor; toplanan sıvının kütlesi {mx} g ölçülüyor. X sıvısının özkütlesi kaç g/cm³'tür?",
+          "A piece of glass of volume {V} cm³ is completely lowered into an overflow can filled to the brim with liquid X, and the overflowing liquid X is collected in a cup; the collected liquid has a mass of {mx} g. What is the density of liquid X in g/cm³?",
+          "Ein Glasstück mit dem Volumen {V} cm³ wird vollständig in ein bis zum Rand mit Flüssigkeit X gefülltes Überlaufgefäß getaucht, und die überlaufende Flüssigkeit X wird in einem Becher aufgefangen; die aufgefangene Flüssigkeit hat die Masse {mx} g. Wie groß ist die Dichte der Flüssigkeit X in g/cm³?",
+        ),
+        steps: {
+          tr: ["Cisim tamamen battığı için taşan sıvının hacmi, cismin hacmine eşittir: V<sub>taşan</sub> = {V} cm³.", "Özkütle, kütlenin hacme oranıdır: d = m / V.", "d = {mx} / {V} = {dl:2} g/cm³. (Sık hata: cismin kütlesini ya da suyun özkütlesini karıştırmak.)"],
+          en: ["The object is fully submerged, so the volume of the overflowed liquid equals the volume of the object: V<sub>overflow</sub> = {V} cm³.", "Density is mass divided by volume: ρ = m / V.", "ρ = {mx} / {V} = {dl:2} g/cm³. (Common mistake: mixing up the mass of the object or the density of water.)"],
+          de: ["Der Körper ist vollständig eingetaucht, also ist das Volumen der übergelaufenen Flüssigkeit gleich dem Körpervolumen: V<sub>Überlauf</sub> = {V} cm³.", "Dichte ist Masse durch Volumen: ρ = m / V.", "ρ = {mx} / {V} = {dl:2} g/cm³. (Häufiger Fehler: die Masse des Körpers oder die Dichte von Wasser verwechseln.)"],
+        },
       },
-      { // 3: metal parça
-        text: T("Bir metal ağırlık dinamometreye asılıyor. Dinamometre ağırlık havadayken {G} N, ağırlık suya tamamen daldırıldığında {G1} N, X sıvısına tamamen daldırıldığında ise {G2} N değerini gösteriyor. X sıvısının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)", "A metal weight is hung from a spring scale. The scale reads {G} N with the weight in air, {G1} N with it fully immersed in water and {G2} N with it fully immersed in liquid X. What is the density of liquid X in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)", "Ein Metallgewicht wird an einen Kraftmesser gehängt. Dieser zeigt {G} N in Luft, {G1} N bei vollständigem Eintauchen in Wasser und {G2} N bei vollständigem Eintauchen in die Flüssigkeit X. Wie groß ist die Dichte der Flüssigkeit X in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)"),
+      { // 3: aynı cisim suda ve X sıvısında yüzüyor: batan hacim yüzdeleri
+        vars: { p1: { values: [50, 60, 75, 80] }, p2: { values: [40, 50, 60, 75, 80, 100] }, dl: "p1 / p2" },
+        where: ["abs(dl * 100 - round(dl * 100)) < 0.000001", "dl != 1", "dl >= 0.6", "dl <= 1.6"],
+        answer: "dl", decimals: 2, unit: "g/cm³",
+        distractors: ["p2 / p1", "p1 / 100", "p2 / 100", "(p1 + p2) / 100"],
+        text: T(
+          "Türdeş bir tahta blok suda yüzerken hacminin yüzde {p1} kadarı suyun içinde kalıyor. Aynı blok X sıvısında yüzdürüldüğünde hacminin yüzde {p2} kadarı sıvının içinde kalıyor. X sıvısının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
+          "A uniform wooden block floating in water has {p1}% of its volume under the surface. When the same block floats in liquid X, {p2}% of its volume is under the surface. What is the density of liquid X in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
+          "Ein homogener Holzblock schwimmt im Wasser mit {p1} % seines Volumens unter der Oberfläche. Schwimmt derselbe Block in Flüssigkeit X, liegen {p2} % seines Volumens unter der Oberfläche. Wie groß ist die Dichte der Flüssigkeit X in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        ),
+        steps: {
+          tr: ["Blok her iki sıvıda da yüzer: F<sub>k</sub> = G aynıdır. V<sub>batan,su</sub> · d<sub>su</sub> = V<sub>batan,X</sub> · d<sub>X</sub>.", "V<sub>batan</sub> hacmin yüzdesi olarak: {p1} · 1 = {p2} · d<sub>X</sub>.", "d<sub>X</sub> = {p1} / {p2} = {dl:2} g/cm³. (Sık hata: oranı ters yazmak; daha az batan blok daha yoğun sıvıdadır.)"],
+          en: ["The block floats in both liquids: F<sub>b</sub> = W is the same. V<sub>sub,water</sub> · ρ<sub>water</sub> = V<sub>sub,X</sub> · ρ<sub>X</sub>.", "With the submerged volume as a percentage: {p1} · 1 = {p2} · ρ<sub>X</sub>.", "ρ<sub>X</sub> = {p1} / {p2} = {dl:2} g/cm³. (Common mistake: inverting the ratio; the block that sinks in less is in the denser liquid.)"],
+          de: ["Der Block schwimmt in beiden Flüssigkeiten: F<sub>A</sub> = F<sub>G</sub> ist gleich. V<sub>ein,W</sub> · ρ<sub>W</sub> = V<sub>ein,X</sub> · ρ<sub>X</sub>.", "Mit dem eingetauchten Volumen in Prozent: {p1} · 1 = {p2} · ρ<sub>X</sub>.", "ρ<sub>X</sub> = {p1} / {p2} = {dl:2} g/cm³. (Häufiger Fehler: das Verhältnis umdrehen; der Block, der weniger eintaucht, liegt in der dichteren Flüssigkeit.)"],
+        },
       },
-      { // 4: kaya örneği
-        text: T("Bir saha çalışmasında alınan kaya örneği dinamometreye asılıyor. Dinamometre örnek havadayken {G} N, örnek suya tamamen daldırıldığında {G1} N, X sıvısına tamamen daldırıldığında ise {G2} N değerini gösteriyor. X sıvısının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)", "A rock sample taken during fieldwork is hung from a spring scale. The scale reads {G} N with the sample in air, {G1} N with it fully immersed in water and {G2} N with it fully immersed in liquid X. What is the density of liquid X in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)", "Eine bei Feldarbeit entnommene Gesteinsprobe wird an einen Kraftmesser gehängt. Dieser zeigt {G} N in Luft, {G1} N bei vollständigem Eintauchen in Wasser und {G2} N bei vollständigem Eintauchen in die Flüssigkeit X. Wie groß ist die Dichte der Flüssigkeit X in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)"),
+      { // 4: dinamometre yalnız X'te, cismin özkütlesi biliniyor
+        vars: { G: { values: [20, 30, 40, 60] }, dc: { values: [2, 2.5, 4, 5] }, dl: { values: [0.8, 1.2, 1.5] }, G2: "G * (1 - dl / dc)" },
+        where: "G2 == round(G2 * 2) / 2",
+        answer: "dl", decimals: 1, unit: "g/cm³",
+        distractors: ["dc * G2 / G", "dc * (G - G2)", "G2 / (G - G2)", "dc * G / G2"],
+        text: T(
+          "Özkütlesi {dc} g/cm³ olan türdeş bir cisim dinamometreye asıldığında dinamometre havada {G} N, X sıvısına tamamen daldırıldığında {G2} N gösteriyor. X sıvısının özkütlesi kaç g/cm³'tür?",
+          "A uniform object of density {dc} g/cm³ hangs from a spring scale; the scale reads {G} N in air and {G2} N when the object is completely immersed in liquid X. What is the density of liquid X in g/cm³?",
+          "Ein homogener Körper der Dichte {dc} g/cm³ hängt an einem Kraftmesser; dieser zeigt in Luft {G} N und bei vollständigem Eintauchen in die Flüssigkeit X {G2} N an. Wie groß ist die Dichte der Flüssigkeit X in g/cm³?",
+        ),
+        steps: {
+          tr: ["Kaldırma kuvveti, okumadaki azalmadır: F<sub>k</sub> = {G} − {G2} = {=G-G2:1} N.", "Tamamen batık cisimde F<sub>k</sub> / G = d<sub>X</sub> / d<sub>cisim</sub> → d<sub>X</sub> = d<sub>cisim</sub> · F<sub>k</sub> / G.", "d<sub>X</sub> = {dc} · {=G-G2:1} / {G} = {dl:1} g/cm³. (Sık hata: oranı ters kurmak.)"],
+          en: ["The buoyant force is the decrease in the reading: F<sub>b</sub> = {G} − {G2} = {=G-G2:1} N.", "For a fully submerged object F<sub>b</sub> / W = ρ<sub>X</sub> / ρ<sub>object</sub> → ρ<sub>X</sub> = ρ<sub>object</sub> · F<sub>b</sub> / W.", "ρ<sub>X</sub> = {dc} · {=G-G2:1} / {G} = {dl:1} g/cm³. (Common mistake: inverting the ratio.)"],
+          de: ["Die Auftriebskraft ist die Abnahme der Anzeige: F<sub>A</sub> = {G} − {G2} = {=G-G2:1} N.", "Beim vollständig eingetauchten Körper gilt F<sub>A</sub> / F<sub>G</sub> = ρ<sub>X</sub> / ρ<sub>K</sub> → ρ<sub>X</sub> = ρ<sub>K</sub> · F<sub>A</sub> / F<sub>G</sub>.", "ρ<sub>X</sub> = {dc} · {=G-G2:1} / {G} = {dl:1} g/cm³. (Häufiger Fehler: das Verhältnis umdrehen.)"],
+        },
       },
-      { // 5: kimya/ sıvı tanıma
-        text: T("Bir kimya laboratuvarında bir cam küre dinamometreye asılıyor. Dinamometre küre havadayken {G} N, küre suya tamamen daldırıldığında {G1} N, bilinmeyen X sıvısına tamamen daldırıldığında ise {G2} N değerini gösteriyor. X sıvısının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)", "In a chemistry lab a glass sphere is hung from a spring scale. The scale reads {G} N with the sphere in air, {G1} N with it fully immersed in water and {G2} N with it fully immersed in the unknown liquid X. What is the density of liquid X in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)", "In einem Chemielabor wird eine Glaskugel an einen Kraftmesser gehängt. Dieser zeigt {G} N in Luft, {G1} N bei vollständigem Eintauchen in Wasser und {G2} N bei vollständigem Eintauchen in die unbekannte Flüssigkeit X. Wie groß ist die Dichte der Flüssigkeit X in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)"),
+      { // 5: terazideki kap: cisim daldırılınca terazi okuması artışı
+        vars: { dm: { values: [100, 200, 250, 400] }, dl: { values: [0.8, 0.9, 1.2, 1.25, 1.5] }, dx: "dm * dl" },
+        where: "dx == round(dx)",
+        answer: "dl", decimals: 2, unit: "g/cm³",
+        distractors: ["dm / dx", "dx / (dm + 100)", "dx / 100", "(dx + dm) / dm"],
+        text: T(
+          "Terazi üzerindeki bir su kabına, dinamometreye asılı bir cisim kabın tabanına değmeden tamamen daldırıldığında terazinin okuması {dm} g artıyor. Aynı cisim aynı kaptaki X sıvısına (kap bu kez X ile dolu) aynı biçimde daldırıldığında terazinin okuması {dx} g artıyor. X sıvısının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
+          "When an object hanging from a spring scale is completely lowered into a container of water on a balance without touching the bottom, the balance reading increases by {dm} g. When the same object is lowered in the same way into the same container filled with liquid X, the reading increases by {dx} g. What is the density of liquid X in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
+          "Wird ein am Kraftmesser hängender Körper vollständig, ohne den Boden zu berühren, in ein Wassergefäß auf einer Waage getaucht, steigt die Anzeige der Waage um {dm} g. Wird derselbe Körper auf dieselbe Weise in dasselbe, nun mit Flüssigkeit X gefüllte Gefäß getaucht, steigt die Anzeige um {dx} g. Wie groß ist die Dichte der Flüssigkeit X in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        ),
+        steps: {
+          tr: ["Teraziye iletilen artış, sıvının cisme uyguladığı kaldırma kuvvetine eşittir (etki–tepki): suda {dm} g, X'te {dx} g kütlenin ağırlığı kadar.", "Cisim her iki sıvıda tamamen battığı için F<sub>k</sub> = V · d · g: artışlar özkütleyle orantılıdır.", "d<sub>X</sub> = d<sub>su</sub> · {dx} / {dm} = {dl:2} g/cm³. (Sık hata: cismin ağırlığını işleme katmak.)"],
+          en: ["The increase passed on to the balance equals the buoyant force the liquid exerts on the object (action–reaction): the weight of {dm} g in water and {dx} g in X.", "The object is fully submerged in both liquids, so F<sub>b</sub> = V · ρ · g: the increases are proportional to the density.", "ρ<sub>X</sub> = ρ<sub>water</sub> · {dx} / {dm} = {dl:2} g/cm³. (Common mistake: including the object's weight.)"],
+          de: ["Die an die Waage weitergegebene Zunahme entspricht der Auftriebskraft, die die Flüssigkeit auf den Körper ausübt (actio–reactio): die Gewichtskraft von {dm} g in Wasser und {dx} g in X.", "Der Körper ist in beiden Flüssigkeiten vollständig eingetaucht, also F<sub>A</sub> = V · ρ · g: die Zunahmen sind der Dichte proportional.", "ρ<sub>X</sub> = ρ<sub>Wasser</sub> · {dx} / {dm} = {dl:2} g/cm³. (Häufiger Fehler: das Gewicht des Körpers einrechnen.)"],
+        },
       },
     ],
   });

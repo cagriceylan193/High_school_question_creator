@@ -971,7 +971,7 @@
         text: { tr: "Yerden yüksekliği {H} m olan bir sokak lambasının direğinden {d} m uzakta, boyu {h} m olan bir çocuk dimdik duruyor. Lamba noktasal kaynak sayıldığına göre çocuğun yerdeki gölgesinin boyu kaç m'dir?", en: "A child {h} m tall stands upright {d} m from the pole of a street lamp that is {H} m above the ground. Treating the lamp as a point source, how long is the child's shadow on the ground, in m?", de: "Ein {h} m großes Kind steht aufrecht {d} m vom Mast einer Straßenlaterne entfernt, die {H} m über dem Boden hängt. Wie lang ist der Schatten des Kindes am Boden in m, wenn die Lampe als punktförmig gilt?" },
         figure: (v, f) => {
           const s = f.svg(360, 210);
-          const k = 160 / v.H, x0 = 40, yg = 180, xc = x0 + v.d * k * 0.9, xs = xc + v.S * k * 0.9;
+          const k = 160 / v.H, x0 = 56, yg = 180, xc = x0 + v.d * k * 0.9, xs = xc + v.S * k * 0.9;
           s.add(f.ground(20, 340, yg), f.line(x0, yg, x0, yg - v.H * k, "thick"), f.circle(x0 + 6, yg - v.H * k, 6, "lamp"));
           s.add(f.line(xc, yg, xc, yg - v.h * k, "thick"), f.circle(xc, yg - v.h * k - 5, 5), f.dashed(x0 + 6, yg - v.H * k, xs, yg), f.line(xc, yg - 2, xs, yg - 2, "shadow"));
           s.add(f.dimV(x0 - 10, yg - v.H * k, yg, f.$("H") + " m", true), f.dimV(xc + 10, yg - v.h * k, yg, f.$("h") + " m"), f.dimH(x0, xc, yg + 14, f.$("d") + " m", true));

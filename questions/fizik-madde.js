@@ -294,6 +294,26 @@
       );
       return s;
     },
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(290, 235);
+        const px = 4.5, yI = 165, top = 40;
+        const yL = yI - v.hS * px, yT = yI - v.hY * px;
+        s.add(
+          f.path(`M83,${yL} L83,170 A50,50 0 0 0 183,170 L183,${yI}`, "liq-stroke"),
+          f.path(`M183,${yI} L183,${yT}`, "liq2-stroke"),
+          f.path(`M70,${top} L70,170 A63,63 0 0 0 196,170 L196,${top}`),
+          f.path(`M96,${top} L96,170 A37,37 0 0 0 170,170 L170,${top}`),
+          f.dashed(40, yI, 240, yI),
+          f.dimV(214, yT, yI, f.$("hY") + " cm"),
+          f.dimV(52, yL, yI, f.$("hS") + " cm", true),
+          f.text(183, (yT + yI) / 2, "Y"),
+          f.text(133, 220, f.t({ tr: "su", en: "water", de: "Wasser" }), { size: 12 }),
+        );
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: U borusu su + Y
       { // 2: cıvalı U borusu; sol koldaki cıvanın üstüne dökülen su sütunu
@@ -605,33 +625,105 @@
       return s;
     },
     scenarios: [
-      {}, // 1: eşit bölmeli cisim
-      { // 2: tahta çubuk
-        text: {
-          tr: "Eşit bölmeli türdeş bir tahta çubuk, özkütlesi {dS} g/cm³ olan sıvıda şekildeki gibi dengededir. Çubuğun {n} eşit bölmesinden {k} tanesi sıvının içindedir. Çubuğun özkütlesi kaç g/cm³'tür?",
-          en: "A uniform wooden rod divided into equal sections floats in equilibrium in a liquid of density {dS} g/cm³ as shown. {k} of its {n} equal sections are below the surface. What is the density of the rod in g/cm³?",
-          de: "Ein homogener, in gleiche Abschnitte geteilter Holzstab schwimmt wie abgebildet im Gleichgewicht in einer Flüssigkeit der Dichte {dS} g/cm³. {k} seiner {n} gleichen Abschnitte befinden sich unter der Oberfläche. Wie groß ist die Dichte des Stabs in g/cm³?",
+      { // 1: kabın içinde eşit bölmeli cisim (derin kap: cisim tabana değmez)
+        figure: (v, f) => {
+          const s = f.svg(260, 210), yS = 70, part = Math.min(18, 84 / v.n), w = 60, x = 100, yB = yS + v.k * part;
+          s.add(f.vessel(30, 20, 200, 176, 196 - yS, "liq"));
+          for (let i = 0; i < v.n; i++) s.add(f.rect(x, yB - (i + 1) * part, w, part, "obj"));
+          s.add(f.line(30, yS, 230, yS, "liq-edge"), f.text(36, 184, f.$("dS") + " g/cm³", { cls: "mut", a: "start", size: 11 }));
+          return s;
         },
       },
-      { // 3: buz kütlesi
+      { // 2: gölde dikey yüzen tahta direk (dS = 1 g/cm³, ahşap özkütlesi)
+        vars: { n: { values: [4, 5, 6] }, k: { min: 2, max: "n - 1" }, dS: { values: [1] }, dC: "dS * k / n" },
+        where: "abs(dC * 100 - round(dC * 100)) < 0.000001",
+        distractors: ["dS * (n - k) / n", "dS * n / k", "k / n + 0.5", "dS"],
         text: {
-          tr: "Eşit bölmeli türdeş bir buz kütlesi, özkütlesi {dS} g/cm³ olan sıvıda şekildeki gibi dengededir. Kütlenin {n} eşit bölmesinden {k} tanesi sıvının içindedir. Buzun özkütlesi kaç g/cm³'tür?",
-          en: "A uniform block of ice divided into equal sections floats in equilibrium in a liquid of density {dS} g/cm³ as shown. {k} of its {n} equal sections are below the surface. What is the density of the ice in g/cm³?",
-          de: "Ein homogener, in gleiche Abschnitte geteilter Eisblock schwimmt wie abgebildet im Gleichgewicht in einer Flüssigkeit der Dichte {dS} g/cm³. {k} seiner {n} gleichen Abschnitte befinden sich unter der Oberfläche. Wie groß ist die Dichte des Eises in g/cm³?",
+          tr: "Bir göl iskelesinin yanında, eşit bölmelere ayrılmış türdeş bir tahta direk suda dik olarak yüzüyor. Direğin {n} eşit bölmesinden {k} tanesi göl suyunun (d = {dS} g/cm³) içindedir. Direğin yapıldığı tahtanın özkütlesi kaç g/cm³'tür?",
+          en: "Beside a lake pier, a uniform wooden pole divided into equal sections floats upright in the water. {k} of its {n} equal sections are below the surface of the lake water (ρ = {dS} g/cm³). What is the density of the wood in g/cm³?",
+          de: "Neben einem Seesteg schwimmt ein in gleiche Abschnitte geteilter, homogener Holzpfahl senkrecht im Wasser. {k} seiner {n} gleichen Abschnitte liegen unter der Oberfläche des Seewassers (ρ = {dS} g/cm³). Wie groß ist die Dichte des Holzes in g/cm³?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(260, 200), part = 13, ys = 90, w = 26, cx = 130;
+          s.add(f.kapSivi(14, 40, 232, 140, 140 - (ys - 40), { kind: "havuz" }));
+          const yb = ys + v.k * part;
+          for (let i = 0; i < v.n; i++) s.add(f.cisimSekli(cx, yb - (i + 0.5) * part, w, part, "tahta"));
+          s.add(f.text(24, 170, f.$("dS") + " g/cm³", { a: "start", size: 11, cls: "mut", halo: true }));
+          s.add(f.text(cx + 30, 24, f.t({ tr: "tahta direk", en: "wooden pole", de: "Holzpfahl" }), { a: "start", size: 11, cls: "mut", halo: true }), f.line(cx + 28, 30, cx + 14, ys - (v.n - v.k) * part + 6, "thin"));
+          return s;
         },
       },
-      { // 4: şamandıra
+      { // 3: sıvı ölçer çubuk (areometre): bilinmeyen sıvının özkütlesi
+        vars: { n: { values: [4, 5, 6, 8] }, k: { min: 1, max: "n - 1" }, dC: { values: [0.5, 0.6, 0.75, 0.8] }, dS: "dC * n / k" },
+        where: ["abs(dS * 100 - round(dS * 100)) < 0.000001", "dS >= 0.8", "dS <= 1.6"],
+        answer: "dS", decimals: 2,
+        distractors: ["dC * k / n", "dC * (n - k) / n", "dC * n / (n - k)", "n / k"],
         text: {
-          tr: "Eşit bölmeli türdeş bir deney şamandırası, özkütlesi {dS} g/cm³ olan sıvıda şekildeki gibi dengededir. Şamandıranın {n} eşit bölmesinden {k} tanesi sıvının içindedir. Şamandıranın özkütlesi kaç g/cm³'tür?",
-          en: "A uniform experimental buoy divided into equal sections floats in equilibrium in a liquid of density {dS} g/cm³ as shown. {k} of its {n} equal sections are below the surface. What is the density of the buoy in g/cm³?",
-          de: "Eine homogene, in gleiche Abschnitte geteilte Versuchsboje schwimmt wie abgebildet im Gleichgewicht in einer Flüssigkeit der Dichte {dS} g/cm³. {k} ihrer {n} gleichen Abschnitte befinden sich unter der Oberfläche. Wie groß ist die Dichte der Boje in g/cm³?",
+          tr: "Özkütlesi {dC} g/cm³ olan, eşit bölmeli türdeş bir plastik çubuk, özkütlesi bilinmeyen bir X sıvısında dik olarak yüzüyor ve {n} eşit bölmesinden {k} tanesi sıvının içinde kalıyor. X sıvısının özkütlesi kaç g/cm³'tür?",
+          en: "A uniform plastic rod of density {dC} g/cm³, divided into equal sections, floats upright in a liquid X of unknown density, with {k} of its {n} equal sections below the surface. What is the density of liquid X in g/cm³?",
+          de: "Ein homogener Kunststoffstab der Dichte {dC} g/cm³, in gleiche Abschnitte geteilt, schwimmt senkrecht in einer Flüssigkeit X unbekannter Dichte; {k} seiner {n} gleichen Abschnitte liegen unter der Oberfläche. Wie groß ist die Dichte der Flüssigkeit X in g/cm³?",
+        },
+        steps: {
+          tr: ["Çubuk yüzdüğü için kaldırma kuvveti ağırlığa eşittir: V<sub>batan</sub> · d<sub>X</sub> · g = V · d<sub>çubuk</sub> · g.", "V<sub>batan</sub> / V = {k} / {n} olduğundan d<sub>X</sub> = d<sub>çubuk</sub> · V / V<sub>batan</sub> = {dC} · {n} / {k}.", "d<sub>X</sub> = {dS:2} g/cm³. (Sık hata: oranı ters yazıp {dC} · {k} / {n} bulmak.)"],
+          en: ["The rod floats, so the buoyant force equals its weight: V<sub>sub</sub> · ρ<sub>X</sub> · g = V · ρ<sub>rod</sub> · g.", "Since V<sub>sub</sub> / V = {k} / {n}, ρ<sub>X</sub> = ρ<sub>rod</sub> · V / V<sub>sub</sub> = {dC} · {n} / {k}.", "ρ<sub>X</sub> = {dS:2} g/cm³. (Common mistake: inverting the ratio and getting {dC} · {k} / {n}.)"],
+          de: ["Der Stab schwimmt, also ist die Auftriebskraft gleich der Gewichtskraft: V<sub>ein</sub> · ρ<sub>X</sub> · g = V · ρ<sub>Stab</sub> · g.", "Mit V<sub>ein</sub> / V = {k} / {n} folgt ρ<sub>X</sub> = ρ<sub>Stab</sub> · V / V<sub>ein</sub> = {dC} · {n} / {k}.", "ρ<sub>X</sub> = {dS:2} g/cm³. (Häufiger Fehler: das Verhältnis umdrehen und {dC} · {k} / {n} erhalten.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(260, 200), part = 12, ys = 70, w = 22, cx = 100;
+          s.add(f.kapSivi(40, 36, 120, 150, 150 - (ys - 36), { kind: "beher" }));
+          const yb = ys + v.k * part;
+          for (let i = 0; i < v.n; i++) s.add(f.cisimSekli(cx, yb - (i + 0.5) * part, w, part, "blok"));
+          s.add(f.text(168, 150, "X", { a: "start", size: 14, halo: true }), f.text(168, ys - 10, f.t({ tr: "çubuk", en: "rod", de: "Stab" }), { a: "start", size: 11, cls: "mut", halo: true }),
+            f.text(200, 100, f.$("dC") + " g/cm³", { a: "start", size: 11, cls: "mut", halo: true }), f.line(198, 100, cx + 12, ys + 10, "thin"));
+          return s;
         },
       },
-      { // 5: plastik blok / yüzen oyuncak
+      { // 4: iki sıvı katmanı (yağ üstte, su altta): askıda kalan bölmeli blok
+        vars: { n: { values: [4, 5, 6, 8] }, a: { min: 1, max: "n - 1" }, b: "n - a", dy: { values: [0.8, 0.9] }, dC: "(a * 1 + b * dy) / n" },
+        where: "abs(dC * 100 - round(dC * 100)) < 0.000001",
+        distractors: ["(1 + dy) / 2", "a / n", "b * dy / n", "(a * dy + b) / n"],
         text: {
-          tr: "Eşit bölmeli türdeş bir plastik oyuncak blok, özkütlesi {dS} g/cm³ olan sıvıda şekildeki gibi dengededir. Bloğun {n} eşit bölmesinden {k} tanesi sıvının içindedir. Bloğun özkütlesi kaç g/cm³'tür?",
-          en: "A uniform plastic toy block divided into equal sections floats in equilibrium in a liquid of density {dS} g/cm³ as shown. {k} of its {n} equal sections are below the surface. What is the density of the block in g/cm³?",
-          de: "Ein homogener, in gleiche Abschnitte geteilter Spielzeugblock aus Kunststoff schwimmt wie abgebildet im Gleichgewicht in einer Flüssigkeit der Dichte {dS} g/cm³. {k} seiner {n} gleichen Abschnitte befinden sich unter der Oberfläche. Wie groß ist die Dichte des Blocks in g/cm³?",
+          tr: "Bir kapta özkütlesi 1 g/cm³ olan su ile onun üstünde özkütlesi {dy} g/cm³ olan yağ katmanı bulunuyor. Eşit bölmeli türdeş bir blok, tamamen sıvıların içinde askıda kalıyor; bloğun {n} eşit bölmesinden {a} tanesi suda, {b} tanesi yağdadır. Bloğun özkütlesi kaç g/cm³'tür?",
+          en: "A container holds water (1 g/cm³) with a layer of oil of density {dy} g/cm³ on top of it. A uniform block divided into equal sections hangs completely inside the liquids; {a} of its {n} equal sections are in the water and {b} are in the oil. What is the density of the block in g/cm³?",
+          de: "In einem Gefäß befindet sich Wasser (1 g/cm³) mit einer Ölschicht der Dichte {dy} g/cm³ darüber. Ein homogener Block, in gleiche Abschnitte geteilt, schwebt vollständig in den Flüssigkeiten; {a} seiner {n} gleichen Abschnitte liegen im Wasser, {b} im Öl. Wie groß ist die Dichte des Blocks in g/cm³?",
+        },
+        steps: {
+          tr: ["Blok askıda olduğu için kaldırma kuvveti ağırlığa eşittir; kaldırma kuvvetini iki sıvı birlikte oluşturur: V<sub>su</sub> · d<sub>su</sub> · g + V<sub>yağ</sub> · d<sub>yağ</sub> · g = V · d<sub>blok</sub> · g.", "Hacim oranları bölme sayısıdır: d<sub>blok</sub> = ({a} · 1 + {b} · {dy}) / {n}.", "d<sub>blok</sub> = {dC:2} g/cm³. (Sık hata: iki özkütlenin düz ortalamasını almak.)"],
+          en: ["The block is suspended, so the buoyant force equals its weight; both liquids contribute: V<sub>w</sub> · ρ<sub>w</sub> · g + V<sub>oil</sub> · ρ<sub>oil</sub> · g = V · ρ<sub>block</sub> · g.", "The volume fractions are the section counts: ρ<sub>block</sub> = ({a} · 1 + {b} · {dy}) / {n}.", "ρ<sub>block</sub> = {dC:2} g/cm³. (Common mistake: simply averaging the two densities.)"],
+          de: ["Der Block schwebt, also ist die Auftriebskraft gleich der Gewichtskraft; beide Flüssigkeiten tragen bei: V<sub>W</sub> · ρ<sub>W</sub> · g + V<sub>Öl</sub> · ρ<sub>Öl</sub> · g = V · ρ<sub>Block</sub> · g.", "Die Volumenanteile sind die Abschnittszahlen: ρ<sub>Block</sub> = ({a} · 1 + {b} · {dy}) / {n}.", "ρ<sub>Block</sub> = {dC:2} g/cm³. (Häufiger Fehler: einfach den Mittelwert beider Dichten nehmen.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(260, 210), part = Math.min(18, 104 / v.n), gap = 18, hw = v.a * part + gap, ho = v.b * part + 14, x0 = 50, cx = 105;
+          s.add(f.kapSivi(x0, 190 - hw - ho - 8, 130, hw + ho + 8, hw, { kind: "beher", cls: "liq", cls2: "liq2", lh2: ho + 8 }));
+          const yb = 190 - gap;
+          for (let i = 0; i < v.n; i++) s.add(f.cisimSekli(cx, yb - (i + 0.5) * part, 36, part, "blok"));
+          s.add(f.text(188, 190 - hw / 2, f.t({ tr: "su", en: "water", de: "Wasser" }), { a: "start", size: 11, cls: "mut" }), f.text(188, 190 - hw - ho / 2 - 4, f.t({ tr: "yağ", en: "oil", de: "Öl" }) + " " + f.$("dy"), { a: "start", size: 11, cls: "mut" }));
+          return s;
+        },
+      },
+      { // 5: tatlı sudan tuzlu suya geçiş: kaç bölme dışarıda kalır
+        vars: { n: { values: [6, 8, 10, 12] }, k: { min: 3, max: "n - 1" }, d2: { values: [1.2, 1.25, 1.5] }, ks: "k / d2", out: "n - ks" },
+        where: ["abs(ks - round(ks)) < 0.000001", "ks >= 1", "out >= 2"],
+        answer: "out", decimals: 0, unit: { tr: "bölme", en: "sections", de: "Abschnitte" },
+        distractors: ["n - k", "ks", "n - k * (2 - d2)", "k"],
+        text: {
+          tr: "Eşit bölmeli türdeş bir cisim, tatlı suda (d = 1 g/cm³) {n} eşit bölmesinden {k} tanesi suyun içinde kalacak biçimde yüzüyor. Cisim, özkütlesi {d2} g/cm³ olan tuzlu suya alınıp yüzdürülürse bölmelerinden kaç tanesi tuzlu suyun dışında kalır?",
+          en: "A uniform object divided into equal sections floats in fresh water (ρ = 1 g/cm³) with {k} of its {n} equal sections below the surface. The object is moved into salt water of density {d2} g/cm³ and floated there. How many of its sections are then above the salt water?",
+          de: "Ein homogener, in gleiche Abschnitte geteilter Körper schwimmt in Süßwasser (ρ = 1 g/cm³) so, dass {k} seiner {n} gleichen Abschnitte unter der Oberfläche liegen. Er wird in Salzwasser der Dichte {d2} g/cm³ gebracht und dort schwimmen gelassen. Wie viele seiner Abschnitte ragen dann aus dem Salzwasser heraus?",
+        },
+        steps: {
+          tr: ["Her iki sıvıda da yüzdüğü için kaldırma kuvveti aynı ağırlığa eşittir: V<sub>1</sub> · 1 = V<sub>2</sub> · d<sub>tuzlu</sub> (batan hacimler bölme sayısıyla orantılı).", "Tuzlu suda batan bölme: {k} · 1 / {d2} = {ks} bölme.", "Dışarıda kalan: {n} − {ks} = {out} bölme. (Sık hata: batan bölme sayısını {k} sanmak.)"],
+          en: ["It floats in both liquids, so the buoyant force equals the same weight: V<sub>1</sub> · 1 = V<sub>2</sub> · ρ<sub>salt</sub> (submerged volumes are proportional to the section counts).", "Submerged sections in salt water: {k} · 1 / {d2} = {ks} sections.", "Sections above: {n} − {ks} = {out}. (Common mistake: assuming {k} sections stay submerged.)"],
+          de: ["Er schwimmt in beiden Flüssigkeiten, also ist die Auftriebskraft jeweils gleich derselben Gewichtskraft: V<sub>1</sub> · 1 = V<sub>2</sub> · ρ<sub>Salz</sub> (die eingetauchten Volumina sind den Abschnittszahlen proportional).", "Eingetauchte Abschnitte im Salzwasser: {k} · 1 / {d2} = {ks} Abschnitte.", "Herausragend: {n} − {ks} = {out} Abschnitte. (Häufiger Fehler: anzunehmen, dass weiterhin {k} Abschnitte eintauchen.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(300, 214), part = Math.min(15, 60 / v.n), x = 14, w = 110, ys = 100;
+          s.add(f.kapSivi(x, 60, w, 120, 180 - ys, { kind: "beher" }), f.kapSivi(170, 60, w, 120, 180 - ys, { kind: "beher", cls: "liq3" }));
+          const yb = ys + v.k * part;
+          for (let i = 0; i < v.n; i++) s.add(f.cisimSekli(x + w / 2, yb - (i + 0.5) * part, 34, part, "blok"));
+          s.add(f.text(x + w / 2, 198, f.t({ tr: "tatlı su 1 g/cm³", en: "fresh water 1 g/cm³", de: "Süßwasser 1 g/cm³" }), { size: 11, cls: "mut" }),
+            f.text(225, 198, f.t({ tr: "tuzlu su", en: "salt water", de: "Salzwasser" }) + " " + f.$("d2") + " g/cm³", { size: 11, cls: "mut" }), f.arrow(130, 120, 166, 120, "acc"));
+          return s;
         },
       },
     ],
@@ -671,33 +763,96 @@
       return s;
     },
     scenarios: [
-      {}, // 1: cisim
-      { // 2: maden örneği
+      {}, // 1: cisim havada ve suda (ana şekil)
+      { // 2: yarısı suya batırılmış cisim
+        vars: { Fk: { min: 2, max: 10 }, dC: { values: [2, 2.5, 3, 4, 5] }, G1: "Fk * dC", G2: "G1 - Fk / 2" },
+        where: ["G1 == round(G1)", "G2 == round(G2 * 2) / 2"],
+        distractors: ["G2 / Fk", "G1 / (G1 - G2)", "G1 / (2 * G2)", "dC + 1"],
         text: {
-          tr: "Bir jeoloji öğrencisi, bir maden örneğini havada dinamometreye asıyor ve {G1} N okuyor; örneği tamamen suya batırınca dinamometre {G2} N gösteriyor. Maden örneğinin özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
-          en: "A geology student hangs an ore sample from a spring scale in air and reads {G1} N; with the sample fully submerged in water the scale shows {G2} N. What is the density of the ore sample in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
-          de: "Eine Geologiestudentin hängt eine Erzprobe in Luft an einen Kraftmesser und liest {G1} N ab; ist die Probe vollständig in Wasser getaucht, zeigt er {G2} N an. Wie groß ist die Dichte der Erzprobe in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+          tr: "Türdeş, silindir biçimli bir metal cisim havada dinamometreye asıldığında dinamometre {G1} N gösteriyor. Cisim yarı yüksekliğine kadar suya daldırıldığında dinamometre {G2} N gösteriyor. Cismin özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
+          en: "A uniform cylindrical metal object hung from a spring scale in air makes the scale read {G1} N. When the object is lowered into water up to half of its height, the scale reads {G2} N. What is the density of the object in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
+          de: "Hängt ein homogener zylinderförmiger Metallkörper in Luft an einem Kraftmesser, zeigt dieser {G1} N an. Wird der Körper bis zur halben Höhe in Wasser getaucht, zeigt er {G2} N an. Wie groß ist die Dichte des Körpers in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        },
+        steps: {
+          tr: ["Yarısı batık olduğu için kaldırma kuvveti, hacmin yarısının yerini aldığı suyun ağırlığıdır: F<sub>k</sub> = {G1} − {G2} = {=G1-G2:1} N.", "Tamamı batsaydı kaldırma kuvveti iki katı olurdu: F<sub>tam</sub> = {=2*(G1-G2):1} N = V · d<sub>su</sub> · g.", "d<sub>cisim</sub> = G / F<sub>tam</sub> · d<sub>su</sub> = {G1} / {=2*(G1-G2):1} = {dC:1} g/cm³. (Sık hata: kaldırma kuvvetini tam batık sanmak.)"],
+          en: ["Only half is submerged, so the buoyant force is the weight of the water displaced by half the volume: F<sub>b</sub> = {G1} − {G2} = {=G1-G2:1} N.", "Fully submerged it would be twice as large: F<sub>full</sub> = {=2*(G1-G2):1} N = V · ρ<sub>water</sub> · g.", "ρ<sub>object</sub> = W / F<sub>full</sub> · ρ<sub>water</sub> = {G1} / {=2*(G1-G2):1} = {dC:1} g/cm³. (Common mistake: treating the force as if fully submerged.)"],
+          de: ["Nur die Hälfte ist eingetaucht, die Auftriebskraft ist also die Gewichtskraft des von der halben Körperhälfte verdrängten Wassers: F<sub>A</sub> = {G1} − {G2} = {=G1-G2:1} N.", "Vollständig eingetaucht wäre sie doppelt so groß: F<sub>voll</sub> = {=2*(G1-G2):1} N = V · ρ<sub>W</sub> · g.", "ρ<sub>K</sub> = F<sub>G</sub> / F<sub>voll</sub> · ρ<sub>W</sub> = {G1} / {=2*(G1-G2):1} = {dC:1} g/cm³. (Häufiger Fehler: so rechnen, als wäre der Körper ganz eingetaucht.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 214);
+          s.add(f.line(20, 10, 300, 10), f.dinamometre(80, 10, f.$("G1") + " N", { uz: 30 }), f.cisimSekli(80, 120, 30, 40, "silindir"), f.text(80, 192, f.t({ tr: "havada", en: "in air", de: "in Luft" }), { size: 12, cls: "mut" }));
+          s.add(f.kapSivi(170, 100, 110, 98, 80, {}), f.dinamometre(225, 10, f.$("G2") + " N", { uz: 28 }), f.cisimSekli(225, 118, 30, 40, "silindir"));
+          s.add(f.line(171, 118, 279, 118, "liq-edge"), f.text(225, 208, f.t({ tr: "yarısı suda", en: "half in water", de: "halb im Wasser" }), { size: 12, cls: "mut" }));
+          return s;
         },
       },
-      { // 3: kuyumcu / heykelcik
+      { // 3: taşırma kabı: taşan suyun hacminden özkütle
+        vars: { dC: { values: [2.5, 4, 5, 8] }, Vt: { values: [50, 100, 150, 200] }, G1: "dC * Vt / 100" },
+        where: "G1 == round(G1 * 2) / 2",
+        decimals: 1,
+        distractors: ["G1 * 100 / (Vt * 10)", "Vt / (G1 * 100)", "dC + 1", "G1 * 10 / Vt"],
         text: {
-          tr: "Bir antikacı, küçük bir metal heykelciği havada dinamometreye asıp {G1} N okuyor; heykelciği tamamen suya daldırınca dinamometre {G2} N gösteriyor. Heykelciğin yapıldığı malzemenin özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
-          en: "An antique dealer hangs a small metal figurine from a spring scale in air and reads {G1} N; with the figurine fully submerged in water the scale shows {G2} N. What is the density of the material of the figurine in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
-          de: "Ein Antiquitätenhändler hängt eine kleine Metallfigur in Luft an einen Kraftmesser und liest {G1} N ab; ist die Figur vollständig in Wasser getaucht, zeigt er {G2} N an. Wie groß ist die Dichte des Materials der Figur in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+          tr: "Ağırlığı havada dinamometreyle {G1} N ölçülen türdeş bir cisim, ağzına kadar su dolu taşırma kabına tamamen daldırılıyor. Taşan suyun hacmi {Vt} cm³ olarak ölçülüyor. Cismin özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³, g = 10 m/s²)",
+          en: "A uniform object whose weight in air is measured as {G1} N with a spring scale is completely lowered into an overflow can filled with water to the brim. The volume of the water that overflows is measured as {Vt} cm³. What is the density of the object in g/cm³? (ρ<sub>water</sub> = 1 g/cm³, g = 10 m/s²)",
+          de: "Ein homogener Körper, dessen Gewichtskraft in Luft mit dem Kraftmesser zu {G1} N gemessen wurde, wird vollständig in ein bis zum Rand mit Wasser gefülltes Überlaufgefäß getaucht. Das übergelaufene Wasser hat ein Volumen von {Vt} cm³. Wie groß ist die Dichte des Körpers in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)",
+        },
+        steps: {
+          tr: ["Cisim tamamen battığı için hacmi, taşan suyun hacmine eşittir: V = {Vt} cm³.", "Cismin kütlesi: m = G / g = {G1} / 10 = {=G1/10:2} kg = {=G1*100:0} g.", "d = m / V = {=G1*100:0} / {Vt} = {dC:1} g/cm³. (Sık hata: N ile g'ı karıştırmak.)"],
+          en: ["The object is fully submerged, so its volume equals the volume of the overflowed water: V = {Vt} cm³.", "Its mass: m = W / g = {G1} / 10 = {=G1/10:2} kg = {=G1*100:0} g.", "ρ = m / V = {=G1*100:0} / {Vt} = {dC:1} g/cm³. (Common mistake: mixing up N and g.)"],
+          de: ["Der Körper ist vollständig eingetaucht, sein Volumen ist also gleich dem Volumen des übergelaufenen Wassers: V = {Vt} cm³.", "Seine Masse: m = F<sub>G</sub> / g = {G1} / 10 = {=G1/10:2} kg = {=G1*100:0} g.", "ρ = m / V = {=G1*100:0} / {Vt} = {dC:1} g/cm³. (Häufiger Fehler: N und g verwechseln.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 214);
+          s.add(f.line(20, 10, 300, 10), f.dinamometre(70, 10, f.$("G1") + " N", { uz: 30 }), f.cisimSekli(70, 118, 30, 36, "tas"), f.text(70, 192, f.t({ tr: "havada", en: "in air", de: "in Luft" }), { size: 12, cls: "mut" }));
+          s.add(f.tasmaKabi(140, 110, 80, 80, { damla: true }), f.dinamometre(180, 10, "", { uz: 60 }), f.cisimSekli(180, 132 + 20, 30, 36, "tas"));
+          s.add(f.kapSivi(250, 150, 44, 40, 14, { kind: "tup" }), f.text(272, 138, f.$("Vt") + " cm³", { size: 12, halo: true }), f.text(180, 208, f.t({ tr: "taşırma kabı", en: "overflow can", de: "Überlaufgefäß" }), { size: 12, cls: "mut" }));
+          return s;
         },
       },
-      { // 4: balıkçı ağırlığı
+      { // 4: ters soru: sudaki okumadan havadaki ağırlık
+        vars: { Fk: { min: 2, max: 10 }, dC: { values: [2, 2.5, 3, 4, 5] }, G2: "Fk * (dC - 1)", G1: "Fk * dC" },
+        where: "G2 == round(G2 * 2) / 2",
+        answer: "G1", decimals: 1, unit: "N",
+        distractors: ["G2 * dC", "G2 / dC", "G2 + 1", "G2 * (dC - 1)"],
         text: {
-          tr: "Bir balıkçı, olta ağırlığını havada yaylı kantara asıp {G1} N okuyor; ağırlığı tamamen suya daldırınca kantar {G2} N gösteriyor. Ağırlığın özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
-          en: "A fisherman hangs a fishing sinker from a spring balance in air and reads {G1} N; with the sinker fully submerged in water the balance shows {G2} N. What is the density of the sinker in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
-          de: "Ein Angler hängt ein Angelblei in Luft an eine Federwaage und liest {G1} N ab; ist das Blei vollständig in Wasser getaucht, zeigt die Waage {G2} N an. Wie groß ist die Dichte des Bleis in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+          tr: "Özkütlesi {dC} g/cm³ olan türdeş bir cisim, dinamometreye asılıp tamamen suya daldırıldığında dinamometre {G2} N gösteriyor. Aynı cisim havada dinamometreye asılırsa dinamometre kaç N gösterir? (d<sub>su</sub> = 1 g/cm³)",
+          en: "A uniform object of density {dC} g/cm³ hangs from a spring scale completely submerged in water, and the scale reads {G2} N. What would the scale read in N if the same object hung in air? (ρ<sub>water</sub> = 1 g/cm³)",
+          de: "Ein homogener Körper der Dichte {dC} g/cm³ hängt vollständig in Wasser getaucht an einem Kraftmesser, der {G2} N anzeigt. Wie viel N würde der Kraftmesser anzeigen, wenn derselbe Körper in Luft hinge? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        },
+        steps: {
+          tr: ["Suda dinamometre, ağırlık ile kaldırma kuvvetinin farkını gösterir: G − F<sub>k</sub> = {G2} N.", "Tamamen batık cisimde G / F<sub>k</sub> = d<sub>cisim</sub> / d<sub>su</sub> = {dC} → F<sub>k</sub> = G / {dC}.", "G − G / {dC} = {G2} → G = {G2} · {dC} / ({dC} − 1) = {G1:1} N. (Sık hata: {G2} değerini ağırlık sanmak.)"],
+          en: ["In water the scale shows the difference between weight and buoyant force: W − F<sub>b</sub> = {G2} N.", "For a fully submerged object W / F<sub>b</sub> = ρ<sub>object</sub> / ρ<sub>water</sub> = {dC} → F<sub>b</sub> = W / {dC}.", "W − W / {dC} = {G2} → W = {G2} · {dC} / ({dC} − 1) = {G1:1} N. (Common mistake: taking {G2} as the weight.)"],
+          de: ["In Wasser zeigt der Kraftmesser die Differenz aus Gewichts- und Auftriebskraft: F<sub>G</sub> − F<sub>A</sub> = {G2} N.", "Beim vollständig eingetauchten Körper gilt F<sub>G</sub> / F<sub>A</sub> = ρ<sub>K</sub> / ρ<sub>W</sub> = {dC} → F<sub>A</sub> = F<sub>G</sub> / {dC}.", "F<sub>G</sub> − F<sub>G</sub> / {dC} = {G2} → F<sub>G</sub> = {G2} · {dC} / ({dC} − 1) = {G1:1} N. (Häufiger Fehler: {G2} für die Gewichtskraft halten.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 214);
+          s.add(f.line(20, 10, 300, 10), f.dinamometre(80, 10, "? N", { uz: 30 }), f.cisimSekli(80, 100 + 18, 36, 32, "tas"), f.text(80, 192, f.t({ tr: "havada", en: "in air", de: "in Luft" }), { size: 12, cls: "mut" }));
+          s.add(f.kapSivi(170, 90, 110, 100, 84, {}), f.dinamometre(225, 10, f.$("G2") + " N", { uz: 60 }), f.cisimSekli(225, 146, 36, 32, "tas"), f.text(225, 204, f.t({ tr: "suda", en: "in water", de: "in Wasser" }), { size: 12, cls: "mut" }));
+          s.add(f.text(80, 150, f.$("dC") + " g/cm³", { size: 11, cls: "mut", halo: true }));
+          return s;
         },
       },
-      { // 5: arkeolog
+      { // 5: terazideki su kabı: dinamometre ile daldırılan cisim terazi okumasını artırır
+        vars: { Fk: { min: 2, max: 10 }, dC: { values: [2, 2.5, 3, 4, 5] }, G1: "Fk * dC", G2: "G1 - Fk", dm: "Fk * 100" },
+        where: "G1 == round(G1)",
+        answer: "dm", decimals: 0, unit: "g",
+        distractors: ["G1 * 100", "G2 * 100", "Fk * 10", "(G1 + G2) * 100"],
         text: {
-          tr: "Bir arkeolog, kazıda bulunan bir taş aleti havada dinamometreye asıp {G1} N okuyor; aleti tamamen suya batırınca dinamometre {G2} N gösteriyor. Taşın özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
-          en: "An archaeologist hangs a stone tool found at a dig from a spring scale in air and reads {G1} N; with the tool fully submerged in water the scale shows {G2} N. What is the density of the stone in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
-          de: "Ein Archäologe hängt ein bei einer Ausgrabung gefundenes Steinwerkzeug in Luft an einen Kraftmesser und liest {G1} N ab; ist das Werkzeug vollständig in Wasser getaucht, zeigt er {G2} N an. Wie groß ist die Dichte des Steins in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+          tr: "Su dolu bir kap terazinin üzerindedir. Dinamometreye asılı bir cisim havada {G1} N gösteriyor. Cisim, kabın tabanına ve yanlarına değmeden tamamen suya daldırıldığında dinamometre {G2} N gösteriyor. Su kaptan taşmadığına göre terazinin okuması kaç g artar? (g = 10 m/s²)",
+          en: "A container full of water sits on a scale. A spring scale holding an object reads {G1} N in air. When the object is completely lowered into the water without touching the bottom or the sides, the spring scale reads {G2} N. The water does not overflow. By how many g does the reading of the scale increase? (g = 10 m/s²)",
+          de: "Ein mit Wasser gefülltes Gefäß steht auf einer Waage. Ein am Kraftmesser hängender Körper zeigt in Luft {G1} N an. Wird der Körper vollständig ins Wasser getaucht, ohne Boden oder Wand zu berühren, zeigt der Kraftmesser {G2} N an. Das Wasser läuft nicht über. Um wie viel g steigt die Anzeige der Waage? (g = 10 m/s²)",
+        },
+        steps: {
+          tr: ["Kaldırma kuvveti dinamometredeki azalmadır: F<sub>k</sub> = {G1} − {G2} = {Fk} N.", "Cisim suya, suda ise cisme F<sub>k</sub> büyüklüğünde tepki kuvveti uygular; bu kuvvet kaba ve teraziye iletilir: terazideki artış F<sub>k</sub> kadardır.", "Δm = F<sub>k</sub> / g = {Fk} / 10 = {=Fk/10:2} kg = {dm} g. (Sık hata: cismin ağırlığını eklemek.)"],
+          en: ["The buoyant force is the decrease in the spring-scale reading: F<sub>b</sub> = {G1} − {G2} = {Fk} N.", "The water pushes up on the object with F<sub>b</sub>, so the object pushes down on the water with F<sub>b</sub> (Newton's third law); this is passed on to the container and the scale: the increase equals F<sub>b</sub>.", "Δm = F<sub>b</sub> / g = {Fk} / 10 = {=Fk/10:2} kg = {dm} g. (Common mistake: adding the object's weight.)"],
+          de: ["Die Auftriebskraft ist die Abnahme der Kraftmesseranzeige: F<sub>A</sub> = {G1} − {G2} = {Fk} N.", "Das Wasser drückt mit F<sub>A</sub> nach oben auf den Körper, der Körper nach dem dritten Newtonschen Gesetz mit F<sub>A</sub> nach unten aufs Wasser; das überträgt sich auf Gefäß und Waage: die Zunahme entspricht F<sub>A</sub>.", "Δm = F<sub>A</sub> / g = {Fk} / 10 = {=Fk/10:2} kg = {dm} g. (Häufiger Fehler: das Gewicht des Körpers addieren.)"],
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 214);
+          s.add(f.line(80, 10, 240, 10), f.dinamometre(120, 10, f.$("G2") + " N", { uz: 50 }), f.kapSivi(70, 90, 100, 76, 56, {}), f.cisimSekli(120, 100 + 40, 30, 34, "tas"));
+          s.add(f.rect(50, 166, 140, 20, "obj", 3), f.rect(120, 170, 44, 12, "ghost", 2), f.text(142, 176, "m", { size: 11, halo: true }), f.text(210, 176, f.t({ tr: "terazi", en: "scale", de: "Waage" }), { a: "start", size: 12, cls: "mut" }));
+          s.add(f.text(250, 40, f.t({ tr: "havada: ", en: "in air: ", de: "in Luft: " }) + f.$("G1") + " N", { a: "end", size: 12, cls: "mut" }));
+          return s;
         },
       },
     ],
@@ -747,33 +902,81 @@
       de: "Die homogenen Körper K, L und M mit den Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³ werden in ein tiefes Gefäß mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben.",
     },
     scenarios: [
-      {}, // 1: sıvı kabı
-      { // 2: laboratuvar
+      {}, // 1: farklı özkütleli cisimler tek sıvıda: yüzme/askıda kalma
+      { // 2: eşit hacimli toplar: kaldırma kuvvetleri karşılaştırması
+        vars: { dS: { values: [0.8, 1, 1.2] }, dK: { values: [0.5, 0.8, 1, 1.2, 1.5, 2] }, dL: { values: [0.5, 0.8, 1, 1.2, 1.5, 2] }, dM: { values: [0.5, 0.8, 1, 1.2, 1.5, 2] } },
+        where: "dK != dL or dL != dM",
+        statements: [
+          { text: { tr: "K topuna etki eden kaldırma kuvveti, K'nin ağırlığına eşittir.", en: "The buoyant force on ball K equals the weight of K.", de: "Die Auftriebskraft auf den Ball K ist gleich der Gewichtskraft von K." }, truth: "dK <= dS" },
+          { text: { tr: "L topuna etki eden kaldırma kuvveti, M topuna etki edenden büyüktür.", en: "The buoyant force on ball L is greater than that on ball M.", de: "Die Auftriebskraft auf den Ball L ist größer als die auf den Ball M." }, truth: "min(dL, dS) > min(dM, dS)" },
+          { text: { tr: "K ve L toplarına etki eden kaldırma kuvvetleri eşittir.", en: "The buoyant forces on balls K and L are equal.", de: "Die Auftriebskräfte auf die Bälle K und L sind gleich." }, truth: "min(dK, dS) == min(dL, dS)" },
+        ],
         text: {
-          tr: "Bir fizik laboratuvarında özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan türdeş K, L, M cisimleri, özkütlesi {dS} g/cm³ olan sıvının bulunduğu derin bir deney tankına bırakılıyor. Buna göre,",
-          en: "In a physics lab, uniform objects K, L and M with densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³ are released into a deep experiment tank of liquid with density {dS} g/cm³.",
-          de: "In einem Physiklabor werden die homogenen Körper K, L und M mit den Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³ in einen tiefen Versuchstank mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben.",
+          tr: "Hacimleri eşit ve türdeş K, L, M toplarının özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³'tür. Toplar, özkütlesi {dS} g/cm³ olan sıvıyla dolu derin bir havuza bırakılıp dengeye gelmeleri bekleniyor. Buna göre,",
+          en: "Uniform balls K, L and M of equal volume have densities of {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³. They are released into a deep pool filled with a liquid of density {dS} g/cm³ and allowed to come to rest. Accordingly,",
+          de: "Die homogenen Bälle K, L und M gleichen Volumens haben die Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³. Sie werden in ein tiefes, mit einer Flüssigkeit der Dichte {dS} g/cm³ gefülltes Becken gegeben und kommen zur Ruhe. Demnach gilt:",
+        },
+        steps: {
+          tr: ["Kural: yüzen ya da askıda kalan topta F<sub>k</sub> = ağırlık = V · d<sub>top</sub> · g; batan topta F<sub>k</sub> = V · d<sub>sıvı</sub> · g. Hacimler eşit olduğundan F<sub>k</sub>, min(d<sub>top</sub>, d<sub>sıvı</sub>) ile orantılıdır.", "I. yargı: d<sub>K</sub> = {dK}, d<sub>sıvı</sub> = {dS}. {if:dK <= dS|K yüzer ya da askıda kalır, F<sub>k</sub> = G; yargı doğrudur.|K batar, F<sub>k</sub> < G; yargı yanlıştır.}", "II. yargı: min(d<sub>L</sub>, d<sub>sıvı</sub>) = {=min(dL,dS)}, min(d<sub>M</sub>, d<sub>sıvı</sub>) = {=min(dM,dS)}. {if:min(dL, dS) > min(dM, dS)|L'ye etki eden kuvvet daha büyüktür; yargı doğrudur.|L'ye etki eden kuvvet daha büyük değildir; yargı yanlıştır.}", "III. yargı: min(d<sub>K</sub>, d<sub>sıvı</sub>) = {=min(dK,dS)}, min(d<sub>L</sub>, d<sub>sıvı</sub>) = {=min(dL,dS)}. {if:min(dK, dS) == min(dL, dS)|Kuvvetler eşittir; yargı doğrudur.|Kuvvetler eşit değildir; yargı yanlıştır.}"],
+          en: ["Rule: for a floating or suspended ball F<sub>b</sub> = weight = V · ρ<sub>ball</sub> · g; for a sunk ball F<sub>b</sub> = V · ρ<sub>liquid</sub> · g. With equal volumes F<sub>b</sub> is proportional to min(ρ<sub>ball</sub>, ρ<sub>liquid</sub>).", "Statement I: ρ<sub>K</sub> = {dK}, ρ<sub>liquid</sub> = {dS}. {if:dK <= dS|K floats or is suspended, F<sub>b</sub> = W; the statement is true.|K sinks, F<sub>b</sub> < W; the statement is false.}", "Statement II: min(ρ<sub>L</sub>, ρ<sub>liquid</sub>) = {=min(dL,dS)}, min(ρ<sub>M</sub>, ρ<sub>liquid</sub>) = {=min(dM,dS)}. {if:min(dL, dS) > min(dM, dS)|The force on L is larger; the statement is true.|The force on L is not larger; the statement is false.}", "Statement III: min(ρ<sub>K</sub>, ρ<sub>liquid</sub>) = {=min(dK,dS)}, min(ρ<sub>L</sub>, ρ<sub>liquid</sub>) = {=min(dL,dS)}. {if:min(dK, dS) == min(dL, dS)|The forces are equal; the statement is true.|The forces are not equal; the statement is false.}"],
+          de: ["Regel: Beim schwimmenden oder schwebenden Ball ist F<sub>A</sub> = Gewichtskraft = V · ρ<sub>Ball</sub> · g; beim gesunkenen F<sub>A</sub> = V · ρ<sub>Fl</sub> · g. Bei gleichen Volumina ist F<sub>A</sub> proportional zu min(ρ<sub>Ball</sub>, ρ<sub>Fl</sub>).", "Aussage I: ρ<sub>K</sub> = {dK}, ρ<sub>Fl</sub> = {dS}. {if:dK <= dS|K schwimmt oder schwebt, F<sub>A</sub> = F<sub>G</sub>; die Aussage ist richtig.|K sinkt, F<sub>A</sub> < F<sub>G</sub>; die Aussage ist falsch.}", "Aussage II: min(ρ<sub>L</sub>, ρ<sub>Fl</sub>) = {=min(dL,dS)}, min(ρ<sub>M</sub>, ρ<sub>Fl</sub>) = {=min(dM,dS)}. {if:min(dL, dS) > min(dM, dS)|Die Kraft auf L ist größer; die Aussage ist richtig.|Die Kraft auf L ist nicht größer; die Aussage ist falsch.}", "Aussage III: min(ρ<sub>K</sub>, ρ<sub>Fl</sub>) = {=min(dK,dS)}, min(ρ<sub>L</sub>, ρ<sub>Fl</sub>) = {=min(dL,dS)}. {if:min(dK, dS) == min(dL, dS)|Die Kräfte sind gleich; die Aussage ist richtig.|Die Kräfte sind nicht gleich; die Aussage ist falsch.}"],
         },
       },
-      { // 3: havuz
+      { // 3: aynı cisim üç sıvıda dinamometre okumaları
+        vars: { dc: { values: [2, 2.5, 3, 4] }, dX: { values: [0.8, 1, 1.2, 1.5] }, dY: { values: [0.8, 1, 1.2, 1.5] }, dZ: { values: [0.8, 1, 1.2, 1.5] } },
+        where: ["dX != dZ or dY != dZ", "dX < 1.5 or dY < 1.5 or dZ < 1.5"],
+        statements: [
+          { text: { tr: "Cisim Z sıvısındayken dinamometre, üç sıvı arasında en küçük değeri gösterir.", en: "With the object in liquid Z, the spring scale shows the smallest value of the three liquids.", de: "Befindet sich der Körper in Flüssigkeit Z, zeigt der Kraftmesser den kleinsten Wert der drei Flüssigkeiten an." }, truth: "dZ > dX and dZ > dY" },
+          { text: { tr: "X ve Y sıvılarındaki okumalar eşittir.", en: "The readings in liquids X and Y are equal.", de: "Die Anzeigen in den Flüssigkeiten X und Y sind gleich." }, truth: "dX == dY" },
+          { text: { tr: "X sıvısındaki okuma, Y sıvısındakinden büyüktür.", en: "The reading in liquid X is greater than the reading in liquid Y.", de: "Die Anzeige in Flüssigkeit X ist größer als die in Flüssigkeit Y." }, truth: "dX < dY" },
+        ],
         text: {
-          tr: "Bir yüzme havuzu modeline özkütlesi {dS} g/cm³ olan sıvı dolduruluyor ve özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan türdeş K, L, M oyuncakları bırakılıyor (model derindir). Buna göre,",
-          en: "A swimming-pool model is filled with a liquid of density {dS} g/cm³ and uniform toys K, L and M with densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³ are released into it (the model is deep).",
-          de: "Ein Schwimmbadmodell wird mit einer Flüssigkeit der Dichte {dS} g/cm³ gefüllt, und die homogenen Spielzeuge K, L und M mit den Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³ werden hineingegeben (das Modell ist tief).",
+          tr: "Özkütlesi {dc} g/cm³ olan türdeş bir cisim dinamometreye asılıyor ve sırasıyla özkütleleri {dX} g/cm³, {dY} g/cm³ ve {dZ} g/cm³ olan X, Y, Z sıvılarına tamamen daldırılıp ayrı ayrı okuma yapılıyor. Buna göre,",
+          en: "A uniform object of density {dc} g/cm³ hangs from a spring scale and is completely submerged one after another in liquids X, Y and Z of densities {dX} g/cm³, {dY} g/cm³ and {dZ} g/cm³, with a reading taken each time. Accordingly,",
+          de: "Ein homogener Körper der Dichte {dc} g/cm³ hängt an einem Kraftmesser und wird nacheinander vollständig in die Flüssigkeiten X, Y und Z der Dichten {dX} g/cm³, {dY} g/cm³ und {dZ} g/cm³ getaucht; jedes Mal wird abgelesen. Demnach gilt:",
+        },
+        steps: {
+          tr: ["Cisim her sıvıdan daha yoğun olduğu için tamamen batar; dinamometre okuması G − F<sub>k</sub> = V · g · (d<sub>cisim</sub> − d<sub>sıvı</sub>) olur ve sıvının özkütlesi büyüdükçe azalır.", "I. yargı: d<sub>X</sub> = {dX}, d<sub>Y</sub> = {dY}, d<sub>Z</sub> = {dZ}. {if:dZ > dX and dZ > dY|Z'nin özkütlesi en büyüktür, okuma en küçüktür; yargı doğrudur.|Z'nin özkütlesi en büyük değildir; okuma en küçük değildir; yargı yanlıştır.}", "II. yargı: {if:dX == dY|Özkütleler eşit, kaldırma kuvvetleri ve okumalar eşittir; yargı doğrudur.|Özkütleler eşit olmadığından okumalar eşit değildir; yargı yanlıştır.}", "III. yargı: {if:dX < dY|X'in özkütlesi daha küçük, kaldırma kuvveti daha küçük, okuma daha büyüktür; yargı doğrudur.|X'in özkütlesi daha küçük değildir; okuması daha büyük olamaz; yargı yanlıştır.}"],
+          en: ["The object is denser than every liquid, so it is fully submerged; the reading is W − F<sub>b</sub> = V · g · (ρ<sub>object</sub> − ρ<sub>liquid</sub>) and decreases as the liquid's density increases.", "Statement I: ρ<sub>X</sub> = {dX}, ρ<sub>Y</sub> = {dY}, ρ<sub>Z</sub> = {dZ}. {if:dZ > dX and dZ > dY|Z is the densest, so its reading is the smallest; the statement is true.|Z is not the densest, so its reading is not the smallest; the statement is false.}", "Statement II: {if:dX == dY|The densities are equal, so the buoyant forces and readings are equal; the statement is true.|The densities differ, so the readings differ; the statement is false.}", "Statement III: {if:dX < dY|X is less dense, so its buoyant force is smaller and the reading larger; the statement is true.|X is not less dense, so its reading cannot be larger; the statement is false.}"],
+          de: ["Der Körper ist dichter als jede Flüssigkeit und taucht daher vollständig ein; die Anzeige ist F<sub>G</sub> − F<sub>A</sub> = V · g · (ρ<sub>K</sub> − ρ<sub>Fl</sub>) und sinkt mit wachsender Dichte der Flüssigkeit.", "Aussage I: ρ<sub>X</sub> = {dX}, ρ<sub>Y</sub> = {dY}, ρ<sub>Z</sub> = {dZ}. {if:dZ > dX and dZ > dY|Z ist am dichtesten, die Anzeige ist am kleinsten; die Aussage ist richtig.|Z ist nicht am dichtesten, die Anzeige ist nicht am kleinsten; die Aussage ist falsch.}", "Aussage II: {if:dX == dY|Die Dichten sind gleich, also auch Auftriebskräfte und Anzeigen; die Aussage ist richtig.|Die Dichten sind verschieden, also auch die Anzeigen; die Aussage ist falsch.}", "Aussage III: {if:dX < dY|X ist weniger dicht, die Auftriebskraft kleiner und die Anzeige größer; die Aussage ist richtig.|X ist nicht weniger dicht, die Anzeige kann nicht größer sein; die Aussage ist falsch.}"],
         },
       },
-      { // 4: mutfak
+      { // 4: hava içinde balonlar (ortalama özkütle, kg/m³)
+        vars: { dS: { values: [1.2] }, dK: { values: [0.2, 0.9, 1.2, 1.6] }, dL: { values: [0.2, 0.9, 1.2, 1.6] }, dM: { values: [0.2, 0.9, 1.2, 1.6] } },
+        where: "dK != dL or dL != dM",
+        statements: [
+          { text: { tr: "K balonu havada yükselir.", en: "Balloon K rises in the air.", de: "Ballon K steigt in der Luft auf." }, truth: "dK < dS" },
+          { text: { tr: "L balonu havada asılı kalır.", en: "Balloon L hovers in the air.", de: "Ballon L schwebt in der Luft." }, truth: "dL == dS" },
+          { text: { tr: "M balonuna etki eden kaldırma kuvveti, M'nin ağırlığından büyüktür.", en: "The buoyant force on balloon M is greater than the weight of M.", de: "Die Auftriebskraft auf den Ballon M ist größer als die Gewichtskraft von M." }, truth: "dM < dS" },
+        ],
         text: {
-          tr: "Mutfakta özkütlesi {dS} g/cm³ olan bir sıvıyla dolu derin bir kaba, özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan türdeş K, L, M gıda parçaları bırakılıyor. Buna göre,",
-          en: "In a kitchen, uniform food pieces K, L and M with densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³ are dropped into a deep container filled with a liquid of density {dS} g/cm³.",
-          de: "In einer Küche werden die homogenen Lebensmittelstücke K, L und M mit den Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³ in ein tiefes Gefäß mit einer Flüssigkeit der Dichte {dS} g/cm³ gegeben.",
+          tr: "Gaz, zar ve yükü ile birlikte ortalama özkütleleri sırasıyla {dK} kg/m³, {dL} kg/m³ ve {dM} kg/m³ olan K, L, M balonları, özkütlesi {dS} kg/m³ olan havada serbest bırakılıyor (hava hareketsiz). Buna göre,",
+          en: "Balloons K, L and M, whose average densities including gas, skin and load are {dK} kg/m³, {dL} kg/m³ and {dM} kg/m³, are released in air of density {dS} kg/m³ (the air is still). Accordingly,",
+          de: "Die Ballons K, L und M, deren mittlere Dichten einschließlich Gas, Hülle und Last {dK} kg/m³, {dL} kg/m³ und {dM} kg/m³ betragen, werden in Luft der Dichte {dS} kg/m³ losgelassen (die Luft ruht). Demnach gilt:",
+        },
+        steps: {
+          tr: ["Hava da bir akışkandır: balonun kaldırma kuvveti, yerini aldığı havanın ağırlığıdır. Ortalama özkütle havanınkinden küçükse balon yükselir, eşitse asılı kalır, büyükse alçalır.", "I. yargı: d<sub>K</sub> = {dK}, d<sub>hava</sub> = {dS}. {if:dK < dS|Balon havadan hafiftir, yükselir; yargı doğrudur.|Balon havadan hafif değildir, yükselmez; yargı yanlıştır.}", "II. yargı: d<sub>L</sub> = {dL}. {if:dL == dS|Özkütleler eşit, kaldırma kuvveti ağırlığa eşittir, balon asılı kalır; yargı doğrudur.|Özkütleler eşit değil, balon asılı kalmaz; yargı yanlıştır.}", "III. yargı: d<sub>M</sub> = {dM}. {if:dM < dS|Balon havadan hafiftir, F<sub>k</sub> > G; yargı doğrudur.|Balon havadan hafif değildir, F<sub>k</sub> ≤ G; yargı yanlıştır.}"],
+          en: ["Air is a fluid too: the buoyant force on a balloon is the weight of the air it displaces. If the average density is smaller than that of air the balloon rises, if equal it hovers, if larger it sinks.", "Statement I: ρ<sub>K</sub> = {dK}, ρ<sub>air</sub> = {dS}. {if:dK < dS|The balloon is lighter than air and rises; the statement is true.|The balloon is not lighter than air and does not rise; the statement is false.}", "Statement II: ρ<sub>L</sub> = {dL}. {if:dL == dS|The densities are equal, F<sub>b</sub> = W, so the balloon hovers; the statement is true.|The densities differ, so it does not hover; the statement is false.}", "Statement III: ρ<sub>M</sub> = {dM}. {if:dM < dS|The balloon is lighter than air, F<sub>b</sub> > W; the statement is true.|The balloon is not lighter than air, F<sub>b</sub> ≤ W; the statement is false.}"],
+          de: ["Auch Luft ist ein Fluid: Die Auftriebskraft auf einen Ballon ist die Gewichtskraft der verdrängten Luft. Ist die mittlere Dichte kleiner als die der Luft, steigt der Ballon, bei Gleichheit schwebt er, ist sie größer, sinkt er.", "Aussage I: ρ<sub>K</sub> = {dK}, ρ<sub>Luft</sub> = {dS}. {if:dK < dS|Der Ballon ist leichter als Luft und steigt; die Aussage ist richtig.|Der Ballon ist nicht leichter als Luft und steigt nicht; die Aussage ist falsch.}", "Aussage II: ρ<sub>L</sub> = {dL}. {if:dL == dS|Die Dichten sind gleich, F<sub>A</sub> = F<sub>G</sub>, der Ballon schwebt; die Aussage ist richtig.|Die Dichten sind verschieden, er schwebt nicht; die Aussage ist falsch.}", "Aussage III: ρ<sub>M</sub> = {dM}. {if:dM < dS|Der Ballon ist leichter als Luft, F<sub>A</sub> > F<sub>G</sub>; die Aussage ist richtig.|Der Ballon ist nicht leichter als Luft, F<sub>A</sub> ≤ F<sub>G</sub>; die Aussage ist falsch.}"],
         },
       },
-      { // 5: liman
+      { // 5: kütle ve hacim verilen cisimler (özkütle hesaplanır)
+        vars: { m: { values: [240] }, VK: { values: [150, 200, 240, 300, 400, 480] }, VL: { values: [150, 200, 240, 300, 400, 480] }, VM: { values: [150, 200, 240, 300, 400, 480] }, dS: { values: [0.8, 1, 1.2] } },
+        where: "VK != VL or VL != VM",
+        statements: [
+          { text: { tr: "K cismi sıvıda yüzer.", en: "Object K floats on the liquid.", de: "Körper K schwimmt auf der Flüssigkeit." }, truth: "m / VK < dS" },
+          { text: { tr: "L cismi sıvının içinde askıda kalır.", en: "Object L stays suspended inside the liquid.", de: "Körper L schwebt in der Flüssigkeit." }, truth: "m / VL == dS" },
+          { text: { tr: "M cismi kabın tabanına çöker.", en: "Object M sinks to the bottom of the container.", de: "Körper M sinkt auf den Boden des Gefäßes." }, truth: "m / VM > dS" },
+        ],
         text: {
-          tr: "Bir limanın deney havuzunda, özkütlesi {dS} g/cm³ olan sıvıya özkütleleri sırasıyla {dK} g/cm³, {dL} g/cm³ ve {dM} g/cm³ olan türdeş K, L, M model şamandıraları bırakılıyor (havuz derindir). Buna göre,",
-          en: "In the test pool of a harbour, uniform model buoys K, L and M with densities {dK} g/cm³, {dL} g/cm³ and {dM} g/cm³ are released into a liquid of density {dS} g/cm³ (the pool is deep).",
-          de: "Im Versuchsbecken eines Hafens werden die homogenen Modellbojen K, L und M mit den Dichten {dK} g/cm³, {dL} g/cm³ und {dM} g/cm³ in eine Flüssigkeit der Dichte {dS} g/cm³ gegeben (das Becken ist tief).",
+          tr: "Kütleleri {m} g olan türdeş K, L, M cisimlerinin hacimleri sırasıyla {VK} cm³, {VL} cm³ ve {VM} cm³'tür. Cisimler, özkütlesi {dS} g/cm³ olan sıvıyla dolu derin bir kaba bırakılıyor. Buna göre,",
+          en: "Uniform objects K, L and M have the same mass of {m} g and volumes of {VK} cm³, {VL} cm³ and {VM} cm³ respectively. They are released into a deep container filled with a liquid of density {dS} g/cm³. Accordingly,",
+          de: "Die homogenen Körper K, L und M haben die gleiche Masse von {m} g und die Volumina {VK} cm³, {VL} cm³ und {VM} cm³. Sie werden in ein tiefes, mit einer Flüssigkeit der Dichte {dS} g/cm³ gefülltes Gefäß gegeben. Demnach gilt:",
+        },
+        steps: {
+          tr: ["Önce özkütleleri bulunur: d = m / V. d<sub>K</sub> = {m} / {VK} = {=m/VK:2} g/cm³, d<sub>L</sub> = {m} / {VL} = {=m/VL:2} g/cm³, d<sub>M</sub> = {m} / {VM} = {=m/VM:2} g/cm³. Sıvının özkütlesi {dS} g/cm³.", "I. yargı: {if:m / VK < dS|d<sub>K</sub> < d<sub>sıvı</sub> olduğundan K yüzer; yargı doğrudur.|d<sub>K</sub> < d<sub>sıvı</sub> olmadığından K yüzmez; yargı yanlıştır.}", "II. yargı: {if:m / VL == dS|d<sub>L</sub> = d<sub>sıvı</sub> olduğundan L askıda kalır; yargı doğrudur.|d<sub>L</sub> ≠ d<sub>sıvı</sub> olduğundan L askıda kalmaz; yargı yanlıştır.}", "III. yargı: {if:m / VM > dS|d<sub>M</sub> > d<sub>sıvı</sub> olduğundan M batar ve tabana çöker; yargı doğrudur.|d<sub>M</sub> > d<sub>sıvı</sub> olmadığından M tabana çökmez; yargı yanlıştır.}"],
+          en: ["First find the densities: ρ = m / V. ρ<sub>K</sub> = {m} / {VK} = {=m/VK:2} g/cm³, ρ<sub>L</sub> = {m} / {VL} = {=m/VL:2} g/cm³, ρ<sub>M</sub> = {m} / {VM} = {=m/VM:2} g/cm³. The liquid has {dS} g/cm³.", "Statement I: {if:m / VK < dS|ρ<sub>K</sub> < ρ<sub>liquid</sub>, so K floats; the statement is true.|ρ<sub>K</sub> is not below ρ<sub>liquid</sub>, so K does not float; the statement is false.}", "Statement II: {if:m / VL == dS|ρ<sub>L</sub> = ρ<sub>liquid</sub>, so L is suspended; the statement is true.|ρ<sub>L</sub> ≠ ρ<sub>liquid</sub>, so L is not suspended; the statement is false.}", "Statement III: {if:m / VM > dS|ρ<sub>M</sub> > ρ<sub>liquid</sub>, so M sinks to the bottom; the statement is true.|ρ<sub>M</sub> is not above ρ<sub>liquid</sub>, so M does not sink to the bottom; the statement is false.}"],
+          de: ["Zuerst die Dichten: ρ = m / V. ρ<sub>K</sub> = {m} / {VK} = {=m/VK:2} g/cm³, ρ<sub>L</sub> = {m} / {VL} = {=m/VL:2} g/cm³, ρ<sub>M</sub> = {m} / {VM} = {=m/VM:2} g/cm³. Die Flüssigkeit hat {dS} g/cm³.", "Aussage I: {if:m / VK < dS|ρ<sub>K</sub> < ρ<sub>Fl</sub>, also schwimmt K; die Aussage ist richtig.|ρ<sub>K</sub> ist nicht kleiner als ρ<sub>Fl</sub>, also schwimmt K nicht; die Aussage ist falsch.}", "Aussage II: {if:m / VL == dS|ρ<sub>L</sub> = ρ<sub>Fl</sub>, also schwebt L; die Aussage ist richtig.|ρ<sub>L</sub> ≠ ρ<sub>Fl</sub>, also schwebt L nicht; die Aussage ist falsch.}", "Aussage III: {if:m / VM > dS|ρ<sub>M</sub> > ρ<sub>Fl</sub>, also sinkt M auf den Boden; die Aussage ist richtig.|ρ<sub>M</sub> ist nicht größer als ρ<sub>Fl</sub>, also sinkt M nicht auf den Boden; die Aussage ist falsch.}"],
         },
       },
     ],
@@ -808,33 +1011,70 @@
       de: "Ein homogener Körper der Dichte {dC} g/cm³ wird in ein tiefes Gefäß mit einer Flüssigkeit der Dichte {d1} g/cm³ gegeben. Wie ändern sich die Auftriebskraft auf den Körper und sein eingetauchtes Volumen, wenn durch Zugabe von Salz die Dichte der Flüssigkeit auf {d2} g/cm³ steigt?",
     },
     scenarios: [
-      {}, // 1: cisim + sıvı
-      { // 2: yumurta
+      {}, // 1: sıvıya tuz eklenir (özkütle artar)
+      { // 2: tuzlu göl suyuna tatlı su eklenir (özkütle azalır)
+        vars: { dC: { values: [0.8, 1, 1.1, 1.2] }, d1: { values: [1.2, 1.3] }, d2: { values: [1, 1.1] } },
         text: {
-          tr: "Özkütlesi {dC} g/cm³ olan bir yumurta, özkütlesi {d1} g/cm³ olan suyun bulunduğu derin bir bardağa bırakılıyor. Suya tuz eklenerek özkütlesi {d2} g/cm³'e çıkarılırsa yumurtaya etki eden kaldırma kuvveti ve yumurtanın sıvı içindeki hacmi nasıl değişir?",
-          en: "An egg of density {dC} g/cm³ is placed in a deep glass of water with density {d1} g/cm³. If salt is added so that the density of the water rises to {d2} g/cm³, how do the buoyant force on the egg and its submerged volume change?",
-          de: "Ein Ei der Dichte {dC} g/cm³ wird in ein tiefes Glas mit Wasser der Dichte {d1} g/cm³ gegeben. Wie ändern sich die Auftriebskraft auf das Ei und sein eingetauchtes Volumen, wenn durch Zugabe von Salz die Dichte des Wassers auf {d2} g/cm³ steigt?",
+          tr: "Özkütlesi {dC} g/cm³ olan türdeş bir plastik şamandıra, özkütlesi {d1} g/cm³ olan tuzlu bir göl suyunda dengededir. Göle bol miktarda tatlı su karışınca suyun özkütlesi {d2} g/cm³'e düşüyor. Şamandıraya etki eden kaldırma kuvveti ve şamandıranın sıvı içindeki hacmi nasıl değişir?",
+          en: "A uniform plastic buoy of density {dC} g/cm³ is in equilibrium in salty lake water of density {d1} g/cm³. After plenty of fresh water flows into the lake, the density of the water drops to {d2} g/cm³. How do the buoyant force on the buoy and its submerged volume change?",
+          de: "Eine homogene Kunststoffboje der Dichte {dC} g/cm³ befindet sich in salzigem Seewasser der Dichte {d1} g/cm³ im Gleichgewicht. Nachdem viel Süßwasser in den See geflossen ist, sinkt die Dichte des Wassers auf {d2} g/cm³. Wie ändern sich die Auftriebskraft auf die Boje und ihr eingetauchtes Volumen?",
+        },
+        steps: {
+          tr: ["Yüzen ya da askıda kalan cisimde F<sub>k</sub> = G sabittir; batan cisimde F<sub>k</sub> = V · d<sub>sıvı</sub> · g olur ve sıvının özkütlesiyle birlikte değişir. Özkütle burada azalıyor ({d1} → {d2}).", "Başlangıçta d<sub>cisim</sub> = {dC}, d<sub>sıvı</sub> = {d1}: cisim {if:dC <= d1|yüzer ya da askıda kalır; F<sub>k</sub> = G.|batar; F<sub>k</sub> = V · {d1} · g.} Sonunda d<sub>sıvı</sub> = {d2}: cisim {if:dC <= d2|yüzer ya da askıda kalır; F<sub>k</sub> = G.|batar; F<sub>k</sub> = V · {d2} · g.}", "Kaldırma kuvveti: {if:min(dC, d1) > min(dC, d2)|azalır.|{if:min(dC, d1) < min(dC, d2)|artar.|değişmez.}} Batan hacim: {if:if(dC <= d1, dC / d1, 1) > if(dC <= d2, dC / d2, 1)|azalır.|{if:if(dC <= d1, dC / d1, 1) < if(dC <= d2, dC / d2, 1)|artar.|değişmez.}}"],
+          en: ["For a floating or suspended object F<sub>b</sub> = W stays constant; for a sunk object F<sub>b</sub> = V · ρ<sub>liquid</sub> · g changes with the liquid's density. Here the density decreases ({d1} → {d2}).", "At first ρ<sub>object</sub> = {dC}, ρ<sub>liquid</sub> = {d1}: the object {if:dC <= d1|floats or is suspended; F<sub>b</sub> = W.|sinks; F<sub>b</sub> = V · {d1} · g.} At the end ρ<sub>liquid</sub> = {d2}: the object {if:dC <= d2|floats or is suspended; F<sub>b</sub> = W.|sinks; F<sub>b</sub> = V · {d2} · g.}", "Buoyant force: {if:min(dC, d1) > min(dC, d2)|decreases.|{if:min(dC, d1) < min(dC, d2)|increases.|unchanged.}} Submerged volume: {if:if(dC <= d1, dC / d1, 1) > if(dC <= d2, dC / d2, 1)|decreases.|{if:if(dC <= d1, dC / d1, 1) < if(dC <= d2, dC / d2, 1)|increases.|unchanged.}}"],
+          de: ["Beim Schwimmen oder Schweben bleibt F<sub>A</sub> = F<sub>G</sub> konstant; beim Sinken ist F<sub>A</sub> = V · ρ<sub>Fl</sub> · g und ändert sich mit der Dichte der Flüssigkeit. Hier sinkt die Dichte ({d1} → {d2}).", "Anfangs ρ<sub>K</sub> = {dC}, ρ<sub>Fl</sub> = {d1}: der Körper {if:dC <= d1|schwimmt oder schwebt; F<sub>A</sub> = F<sub>G</sub>.|sinkt; F<sub>A</sub> = V · {d1} · g.} Am Ende ρ<sub>Fl</sub> = {d2}: der Körper {if:dC <= d2|schwimmt oder schwebt; F<sub>A</sub> = F<sub>G</sub>.|sinkt; F<sub>A</sub> = V · {d2} · g.}", "Auftriebskraft: {if:min(dC, d1) > min(dC, d2)|nimmt ab.|{if:min(dC, d1) < min(dC, d2)|nimmt zu.|bleibt gleich.}} Eingetauchtes Volumen: {if:if(dC <= d1, dC / d1, 1) > if(dC <= d2, dC / d2, 1)|nimmt ab.|{if:if(dC <= d1, dC / d1, 1) < if(dC <= d2, dC / d2, 1)|nimmt zu.|bleibt gleich.}}"],
         },
       },
-      { // 3: plastik top / deniz
+      { // 3: yük teknesi tatlı sudan Tuz Gölü'ne: ağırlık, kaldırma kuvveti, batan hacim
+        vars: { dC: { values: [0.4, 0.5, 0.6, 0.8] }, d1: { values: [1] }, d2: { values: [1.2, 1.3] } },
+        changes: [
+          { label: { tr: "Teknenin ağırlığı", en: "Weight of the boat", de: "Gewichtskraft des Bootes" }, before: "dC", after: "dC" },
+          { label: { tr: "Kaldırma kuvveti", en: "Buoyant force", de: "Auftriebskraft" }, before: "min(dC, d1)", after: "min(dC, d2)" },
+          { label: { tr: "Batan hacim", en: "Submerged volume", de: "Eingetauchtes Volumen" }, before: "dC / d1", after: "dC / d2" },
+        ],
         text: {
-          tr: "Özkütlesi {dC} g/cm³ olan türdeş bir plastik top, özkütlesi {d1} g/cm³ olan göl suyunda dengededir. Top, özkütlesi {d2} g/cm³ olan daha tuzlu bir deniz suyuna aktarılırsa topa etki eden kaldırma kuvveti ve topun sıvı içindeki hacmi nasıl değişir? (Sıvı kaplar derindir.)",
-          en: "A uniform plastic ball of density {dC} g/cm³ is in equilibrium in lake water of density {d1} g/cm³. If the ball is moved to saltier sea water of density {d2} g/cm³, how do the buoyant force on the ball and its submerged volume change? (The containers of liquid are deep.)",
-          de: "Ein homogener Plastikball der Dichte {dC} g/cm³ befindet sich in Seewasser der Dichte {d1} g/cm³ im Gleichgewicht. Wie ändern sich die Auftriebskraft auf den Ball und sein eingetauchtes Volumen, wenn er in salzigeres Meerwasser der Dichte {d2} g/cm³ gebracht wird? (Die Flüssigkeitsbehälter sind tief.)",
+          tr: "Ortalama özkütlesi {dC} g/cm³ olan yüklü bir yük teknesi, özkütlesi {d1} g/cm³ olan tatlı su kanalından, özkütlesi {d2} g/cm³ olan tuzlu göl suyuna geçiyor ve yüzmeyi sürdürüyor. Buna göre teknenin ağırlığı, tekneye etki eden kaldırma kuvveti ve teknenin suya batan hacmi nasıl değişir?",
+          en: "A loaded cargo boat of average density {dC} g/cm³ passes from a fresh-water canal of density {d1} g/cm³ into a salty lake of density {d2} g/cm³ and keeps floating. How do the weight of the boat, the buoyant force on it and its submerged volume change?",
+          de: "Ein beladenes Frachtboot mit der mittleren Dichte {dC} g/cm³ fährt aus einem Süßwasserkanal der Dichte {d1} g/cm³ in einen Salzsee der Dichte {d2} g/cm³ und schwimmt weiter. Wie ändern sich Gewichtskraft des Bootes, Auftriebskraft und eingetauchtes Volumen?",
+        },
+        steps: {
+          tr: ["Tekne her iki suda da yüzer: ağırlığı değişmez (yük ve gövde aynı) ve F<sub>k</sub> = G olduğundan kaldırma kuvveti de değişmez.", "F<sub>k</sub> = V<sub>batan</sub> · d<sub>su</sub> · g sabit kaldığına göre su daha yoğun olunca V<sub>batan</sub> azalmalıdır: V<sub>batan</sub> / V = d<sub>tekne</sub> / d<sub>su</sub>.", "Oran {=dC/d1:2} → {=dC/d2:2}: batan hacim azalır. Sonuç: ağırlık değişmez, kaldırma kuvveti değişmez, batan hacim azalır."],
+          en: ["The boat floats in both waters: its weight does not change (same load and hull) and, since F<sub>b</sub> = W, the buoyant force does not change either.", "With F<sub>b</sub> = V<sub>sub</sub> · ρ<sub>water</sub> · g constant, V<sub>sub</sub> must decrease in the denser water: V<sub>sub</sub> / V = ρ<sub>boat</sub> / ρ<sub>water</sub>.", "The ratio goes from {=dC/d1:2} to {=dC/d2:2}: the submerged volume decreases. Result: weight unchanged, buoyant force unchanged, submerged volume decreases."],
+          de: ["Das Boot schwimmt in beiden Gewässern: Seine Gewichtskraft ändert sich nicht (gleiche Ladung und gleicher Rumpf), und wegen F<sub>A</sub> = F<sub>G</sub> bleibt auch die Auftriebskraft gleich.", "Bei konstantem F<sub>A</sub> = V<sub>ein</sub> · ρ<sub>W</sub> · g muss V<sub>ein</sub> im dichteren Wasser kleiner werden: V<sub>ein</sub> / V = ρ<sub>Boot</sub> / ρ<sub>W</sub>.", "Das Verhältnis ändert sich von {=dC/d1:2} auf {=dC/d2:2}: das eingetauchte Volumen nimmt ab. Ergebnis: Gewichtskraft gleich, Auftriebskraft gleich, eingetauchtes Volumen nimmt ab."],
         },
       },
-      { // 4: ahşap blok
+      { // 4: dinamometreyle batık tutulan cisim: tuz eklenince okuma ve kaldırma kuvveti
+        vars: { dC: { values: [2, 2.5, 3, 4] }, d1: { values: [1, 1.1] }, d2: { values: [1.2, 1.3] } },
+        changes: [
+          { label: { tr: "Kaldırma kuvveti", en: "Buoyant force", de: "Auftriebskraft" }, before: "d1", after: "d2" },
+          { label: { tr: "Dinamometre okuması", en: "Spring-scale reading", de: "Kraftmesseranzeige" }, before: "dC - d1", after: "dC - d2" },
+        ],
         text: {
-          tr: "Özkütlesi {dC} g/cm³ olan türdeş bir ahşap blok, özkütlesi {d1} g/cm³ olan sıvının bulunduğu derin bir kaba bırakılıyor. Sıvıya çözünen bir madde eklenerek özkütlesi {d2} g/cm³'e çıkarılırsa bloğa etki eden kaldırma kuvveti ve bloğun sıvı içindeki hacmi nasıl değişir?",
-          en: "A uniform wooden block of density {dC} g/cm³ is placed in a deep container of liquid with density {d1} g/cm³. If a dissolving substance is added so that the liquid's density rises to {d2} g/cm³, how do the buoyant force on the block and its submerged volume change?",
-          de: "Ein homogener Holzblock der Dichte {dC} g/cm³ wird in ein tiefes Gefäß mit einer Flüssigkeit der Dichte {d1} g/cm³ gegeben. Wie ändern sich die Auftriebskraft auf den Block und sein eingetauchtes Volumen, wenn durch Zugabe eines löslichen Stoffs die Dichte der Flüssigkeit auf {d2} g/cm³ steigt?",
+          tr: "Özkütlesi {dC} g/cm³ olan türdeş bir metal cisim, dinamometreye asılı olarak özkütlesi {d1} g/cm³ olan sıvıya tamamen daldırılmış hâlde duruyor. Sıvıya tuz eklenip karıştırılarak özkütlesi {d2} g/cm³'e çıkarılıyor (cisim yine tamamen sıvıdadır). Cisme etki eden kaldırma kuvveti ve dinamometrenin okuması nasıl değişir?",
+          en: "A uniform metal object of density {dC} g/cm³ hangs from a spring scale, completely submerged in a liquid of density {d1} g/cm³. Salt is stirred in until the density of the liquid reaches {d2} g/cm³ (the object is still completely in the liquid). How do the buoyant force on the object and the reading of the spring scale change?",
+          de: "Ein homogener Metallkörper der Dichte {dC} g/cm³ hängt an einem Kraftmesser vollständig in eine Flüssigkeit der Dichte {d1} g/cm³ getaucht. Durch Einrühren von Salz steigt die Dichte der Flüssigkeit auf {d2} g/cm³ (der Körper bleibt vollständig in der Flüssigkeit). Wie ändern sich die Auftriebskraft auf den Körper und die Anzeige des Kraftmessers?",
+        },
+        steps: {
+          tr: ["Cisim tamamen batık olduğundan F<sub>k</sub> = V · d<sub>sıvı</sub> · g; V ve g sabit, sıvının özkütlesi {d1} → {d2} arttığı için kaldırma kuvveti artar.", "Dinamometre okuması G − F<sub>k</sub> = V · g · (d<sub>cisim</sub> − d<sub>sıvı</sub>): ağırlık sabit, kaldırma kuvveti arttığı için okuma azalır.", "Sayısal kontrol: (d<sub>cisim</sub> − d<sub>sıvı</sub>) önce {=dC-d1:2}, sonra {=dC-d2:2}. Sonuç: kaldırma kuvveti artar, okuma azalır."],
+          en: ["The object is fully submerged, so F<sub>b</sub> = V · ρ<sub>liquid</sub> · g; V and g are constant and the liquid's density rises {d1} → {d2}, so the buoyant force increases.", "The scale reading is W − F<sub>b</sub> = V · g · (ρ<sub>object</sub> − ρ<sub>liquid</sub>): the weight is constant and F<sub>b</sub> grows, so the reading decreases.", "Check: (ρ<sub>object</sub> − ρ<sub>liquid</sub>) goes from {=dC-d1:2} to {=dC-d2:2}. Result: buoyant force increases, reading decreases."],
+          de: ["Der Körper ist vollständig eingetaucht, also F<sub>A</sub> = V · ρ<sub>Fl</sub> · g; V und g sind konstant, die Dichte steigt von {d1} auf {d2}, also nimmt die Auftriebskraft zu.", "Die Anzeige ist F<sub>G</sub> − F<sub>A</sub> = V · g · (ρ<sub>K</sub> − ρ<sub>Fl</sub>): Die Gewichtskraft ist konstant und F<sub>A</sub> wächst, also nimmt die Anzeige ab.", "Kontrolle: (ρ<sub>K</sub> − ρ<sub>Fl</sub>) geht von {=dC-d1:2} auf {=dC-d2:2}. Ergebnis: Auftriebskraft nimmt zu, Anzeige nimmt ab."],
         },
       },
-      { // 5: denizaltı / dalış ağırlığı
+      { // 5: yüzen cisme yük eklenir (kayık yüklenir)
+        vars: { dC: { values: [0.4, 0.5, 0.6, 0.7] }, dC2: { values: [0.8, 0.9, 1.2, 1.5] }, d1: { values: [1, 1.2] } },
+        changes: [
+          { label: { tr: "Kaldırma kuvveti", en: "Buoyant force", de: "Auftriebskraft" }, before: "dC", after: "min(dC2, d1)" },
+          { label: { tr: "Sıvının dışında kalan hacim", en: "Volume above the liquid", de: "Volumen über der Flüssigkeit" }, before: "1 - dC / d1", after: "max(0, 1 - dC2 / d1)" },
+        ],
         text: {
-          tr: "Özkütlesi {dC} g/cm³ olan türdeş bir deney şamandırası, özkütlesi {d1} g/cm³ olan tatlı sulu bir havuza bırakılıyor. Havuz suyuna tuz katılarak özkütlesi {d2} g/cm³'e çıkarılırsa şamandıraya etki eden kaldırma kuvveti ve şamandıranın sıvı içindeki hacmi nasıl değişir? (Havuz derindir.)",
-          en: "A uniform experimental buoy of density {dC} g/cm³ is placed in a freshwater pool of density {d1} g/cm³. If salt is added to the pool water so that its density rises to {d2} g/cm³, how do the buoyant force on the buoy and its submerged volume change? (The pool is deep.)",
-          de: "Eine homogene Versuchsboje der Dichte {dC} g/cm³ wird in ein Süßwasserbecken der Dichte {d1} g/cm³ gesetzt. Wie ändern sich die Auftriebskraft auf die Boje und ihr eingetauchtes Volumen, wenn durch Zugabe von Salz die Dichte des Beckenwassers auf {d2} g/cm³ steigt? (Das Becken ist tief.)",
+          tr: "Ortalama özkütlesi {dC} g/cm³ olan türdeş bir kayık, özkütlesi {d1} g/cm³ olan suda yüzmektedir. Kayığa yük yüklenince kayık ile yükün ortalama özkütlesi {dC2} g/cm³ oluyor (kayığın hacmi değişmez). Kayığa etki eden kaldırma kuvveti ve kayığın sıvının dışında kalan hacmi nasıl değişir?",
+          en: "A uniform boat of average density {dC} g/cm³ floats in water of density {d1} g/cm³. When cargo is loaded, the average density of boat plus cargo becomes {dC2} g/cm³ (the volume of the boat does not change). How do the buoyant force on the boat and the volume of the boat above the liquid change?",
+          de: "Ein homogenes Boot mit der mittleren Dichte {dC} g/cm³ schwimmt in Wasser der Dichte {d1} g/cm³. Nach dem Beladen beträgt die mittlere Dichte von Boot und Ladung {dC2} g/cm³ (das Volumen des Bootes ändert sich nicht). Wie ändern sich die Auftriebskraft auf das Boot und das Volumen des Bootes über der Flüssigkeit?",
+        },
+        steps: {
+          tr: ["Yük eklenince toplam ağırlık artar. Yüzme durumunda F<sub>k</sub> = G olduğundan kaldırma kuvveti artar (en fazla V · d<sub>sıvı</sub> · g değerine çıkabilir; kayık batarsa bu üst sınırda kalır).", "Batan hacim oranı = min(d<sub>ort</sub> / d<sub>sıvı</sub>, 1): önce {=dC/d1:2}, sonra {=min(dC2/d1,1):2}.", "Dışarıda kalan oran: önce {=1-dC/d1:2}, sonra {=max(0,1-dC2/d1):2}; azalır. Sonuç: kaldırma kuvveti artar, dışarıdaki hacim azalır."],
+          en: ["Loading cargo increases the total weight. While floating F<sub>b</sub> = W, so the buoyant force increases (at most up to V · ρ<sub>liquid</sub> · g; if the boat sinks it stays at this limit).", "Submerged fraction = min(ρ<sub>avg</sub> / ρ<sub>liquid</sub>, 1): first {=dC/d1:2}, then {=min(dC2/d1,1):2}.", "Fraction above the liquid: first {=1-dC/d1:2}, then {=max(0,1-dC2/d1):2}; it decreases. Result: buoyant force increases, volume above the liquid decreases."],
+          de: ["Durch die Ladung nimmt die Gesamtgewichtskraft zu. Beim Schwimmen gilt F<sub>A</sub> = F<sub>G</sub>, also nimmt die Auftriebskraft zu (höchstens bis V · ρ<sub>Fl</sub> · g; sinkt das Boot, bleibt sie bei diesem Grenzwert).", "Eingetauchter Anteil = min(ρ<sub>mittel</sub> / ρ<sub>Fl</sub>, 1): zuerst {=dC/d1:2}, dann {=min(dC2/d1,1):2}.", "Anteil über der Flüssigkeit: zuerst {=1-dC/d1:2}, dann {=max(0,1-dC2/d1):2}; er nimmt ab. Ergebnis: Auftriebskraft nimmt zu, Volumen über der Flüssigkeit nimmt ab."],
         },
       },
     ],
@@ -949,18 +1189,51 @@
       de: "{m1} g Wasser mit {T1} °C werden in einem wärmeisolierten Gefäß mit {m2} g Wasser mit {T2} °C gemischt. Welche Temperatur in °C hat die Mischung im thermischen Gleichgewicht?",
     },
     scenarios: [
-      {}, // 1: yalıtılmış kap
-      { // 2: banyo
-        text: { tr: "Bir bebek banyosu hazırlanırken sıcaklığı {T1} °C olan {m1} g musluk suyu ile sıcaklığı {T2} °C olan {m2} g sıcak su, ısıca yalıtılmış sayılabilecek bir küvette karıştırılıyor. Isıl denge sağlandığında banyo suyunun sıcaklığı kaç °C olur?", en: "To prepare a baby bath, {m1} g of tap water at {T1} °C and {m2} g of hot water at {T2} °C are mixed in a tub that can be treated as thermally insulated. What is the temperature of the bath water at thermal equilibrium, in °C?", de: "Für ein Babybad werden {m1} g Leitungswasser mit {T1} °C und {m2} g heißes Wasser mit {T2} °C in einer als wärmeisoliert anzusehenden Wanne gemischt. Welche Temperatur in °C hat das Badewasser im thermischen Gleichgewicht?" },
+      {}, // 1: iki su, yalıtılmış kap
+      { // 2: banyo küveti (musluktan sıcak ve soğuk su)
+        text: {
+          tr: "Bir banyo deneyinde sıcaklığı {T1} °C olan {m1} g soğuk musluk suyu ile sıcaklığı {T2} °C olan {m2} g sıcak su, ısıca yalıtılmış küçük bir küvet modelinde birbirine karıştırılıyor. Karışım dengeye geldiğinde sıcaklığı kaç °C olur?",
+          en: "In a bathing experiment, {m1} g of cold tap water at {T1} °C and {m2} g of hot water at {T2} °C are mixed in a small insulated bathtub model. What is the temperature of the mixture once it reaches equilibrium, in °C?",
+          de: "In einem Badeexperiment werden {m1} g kaltes Leitungswasser von {T1} °C und {m2} g heißes Wasser von {T2} °C in einem kleinen isolierten Badewannenmodell gemischt. Welche Temperatur in °C hat die Mischung im Gleichgewicht?",
+        },
       },
-      { // 3: termos / çay
-        text: { tr: "Bir termosta {T2} °C sıcaklıkta {m2} g çay (özısısı sudakiyle aynı) bulunuyor. Termosa sıcaklığı {T1} °C olan {m1} g soğuk su ekleniyor ve karıştırılıyor. Isıl denge sağlandığında termostaki sıvının sıcaklığı kaç °C olur? (Termosun ısı alışverişi önemsizdir.)", en: "A thermos holds {m2} g of tea at {T2} °C (same specific heat as water). {m1} g of cold water at {T1} °C is added and stirred. What is the temperature of the liquid in the thermos at thermal equilibrium, in °C? (Heat exchange with the thermos is negligible.)", de: "In einer Thermoskanne befinden sich {m2} g Tee mit {T2} °C (gleiche spezifische Wärme wie Wasser). Es werden {m1} g kaltes Wasser mit {T1} °C hinzugegeben und umgerührt. Welche Temperatur in °C hat die Flüssigkeit im thermischen Gleichgewicht? (Der Wärmeaustausch mit der Kanne ist vernachlässigbar.)" },
+      { // 3: hedef sıcaklık verilir, sıcak suyun kütlesi sorulur (model değişir)
+        vars: { m1: { min: 100, max: 500, step: 100 }, T1: { min: 10, max: 30, step: 10 }, T2: { min: 60, max: 90, step: 10 }, T: { min: 30, max: 70, step: 5 }, m2: "m1 * (T - T1) / (T2 - T)" },
+        where: ["T > T1 + 5", "T < T2 - 5", "m2 == round(m2)", "m2 >= 50", "m2 <= 800", "m2 != m1", "round(m2) != round(m1 * (T - T1) / (T2 - T1))", "round(m2) != round(m1 * (T2 - T) / (T - T1))", "round(m2) != round(m1 * (T - T1) / T2)"],
+        answer: "m2", unit: "g",
+        distractors: ["m1 * (T - T1) / (T2 - T1)", "m1 * (T2 - T) / (T - T1)", "m1", "m1 * (T - T1) / T2"],
+        text: {
+          tr: "Bir kafede {T1} °C sıcaklıkta {m1} g soğuk su, ısıca yalıtılmış bir sürahiye konuyor. Üzerine sıcaklığı {T2} °C olan sıcak su ekleniyor ve karışımın dengedeki sıcaklığının {T} °C olması isteniyor. Eklenmesi gereken sıcak suyun kütlesi kaç g'dır?",
+          en: "In a café, {m1} g of cold water at {T1} °C is placed in an insulated jug. Hot water at {T2} °C is added, and the mixture is to reach an equilibrium temperature of {T} °C. What mass of hot water in g must be added?",
+          de: "In einem Café werden {m1} g kaltes Wasser von {T1} °C in eine isolierte Kanne gegeben. Heißes Wasser von {T2} °C wird hinzugefügt, und die Mischung soll im Gleichgewicht {T} °C erreichen. Wie viel Gramm heißes Wasser müssen hinzugefügt werden?",
+        },
+        steps: {
+          tr: ["Sıcak suyun verdiği ısı soğuk suyun aldığı ısıya eşittir: m<sub>2</sub>·(T<sub>2</sub> − T) = m<sub>1</sub>·(T − T<sub>1</sub>).", "m<sub>2</sub> · ({T2} − {T}) = {m1} · ({T} − {T1}) → m<sub>2</sub> · {=T2-T} = {=m1*(T-T1)}.", "m<sub>2</sub> = {=m1*(T-T1)} / {=T2-T} = {m2} g. (Sık hata: sıcaklık farklarını ters yazmak.)"],
+          en: ["The heat given by the hot water equals the heat taken by the cold water: m<sub>2</sub>·(T<sub>2</sub> − T) = m<sub>1</sub>·(T − T<sub>1</sub>).", "m<sub>2</sub> · ({T2} − {T}) = {m1} · ({T} − {T1}) → m<sub>2</sub> · {=T2-T} = {=m1*(T-T1)}.", "m<sub>2</sub> = {=m1*(T-T1)} / {=T2-T} = {m2} g. (Common mistake: swapping the temperature differences.)"],
+          de: ["Die vom heißen Wasser abgegebene Wärme ist gleich der vom kalten Wasser aufgenommenen: m<sub>2</sub>·(T<sub>2</sub> − T) = m<sub>1</sub>·(T − T<sub>1</sub>).", "m<sub>2</sub> · ({T2} − {T}) = {m1} · ({T} − {T1}) → m<sub>2</sub> · {=T2-T} = {=m1*(T-T1)}.", "m<sub>2</sub> = {=m1*(T-T1)} / {=T2-T} = {m2} g. (Häufiger Fehler: die Temperaturdifferenzen vertauschen.)"],
+        },
       },
-      { // 4: akvaryum
-        text: { tr: "Bir akvaryumun su değişiminde, sıcaklığı {T1} °C olan {m1} g su ile sıcaklığı {T2} °C olan {m2} g su yalıtılmış bir kovada karıştırıldıktan sonra akvaryuma boşaltılacaktır. Karışımın sıcaklığı kaç °C olur?", en: "When changing water in an aquarium, {m1} g of water at {T1} °C and {m2} g of water at {T2} °C are mixed in an insulated bucket before being poured in. What is the temperature of the mixture in °C?", de: "Beim Wasserwechsel in einem Aquarium werden {m1} g Wasser mit {T1} °C und {m2} g Wasser mit {T2} °C in einem isolierten Eimer gemischt, bevor sie eingefüllt werden. Welche Temperatur in °C hat die Mischung?" },
+      { // 4: kahve ve süt
+        text: {
+          tr: "Termosa sıcaklığı {T2} °C olan {m2} g demli çay, sıcaklığı {T1} °C olan {m1} g soğuk su ile karıştırılıyor (çayın öz ısısı suyunkine eşit alınacak). Termos ısıca yalıtılmış olduğuna göre karışımın dengedeki sıcaklığı kaç °C olur?",
+          en: "{m2} g of brewed tea at {T2} °C is mixed with {m1} g of cold water at {T1} °C in a thermos (take the specific heat of tea equal to that of water). Since the thermos is insulated, what is the equilibrium temperature of the mixture in °C?",
+          de: "In einer Thermoskanne werden {m2} g aufgebrühter Tee von {T2} °C mit {m1} g kaltem Wasser von {T1} °C gemischt (die spezifische Wärmekapazität von Tee gleich der von Wasser setzen). Welche Gleichgewichtstemperatur in °C hat die Mischung, da die Kanne isoliert ist?",
+        },
       },
-      { // 5: kalorimetre
-        text: { tr: "Bir fizik laboratuvarında öğrenci, kalorimetre kabına sıcaklığı {T1} °C olan {m1} g su koyuyor, üzerine sıcaklığı {T2} °C olan {m2} g su ekliyor. Kalorimetrenin ısı sığası önemsiz olduğuna göre ısıl denge sıcaklığı kaç °C'dir?", en: "In a physics lab a student puts {m1} g of water at {T1} °C in a calorimeter and adds {m2} g of water at {T2} °C. If the heat capacity of the calorimeter is negligible, what is the equilibrium temperature in °C?", de: "In einem Physiklabor gibt ein Schüler {m1} g Wasser mit {T1} °C in ein Kalorimeter und fügt {m2} g Wasser mit {T2} °C hinzu. Wie groß ist die Gleichgewichtstemperatur in °C, wenn die Wärmekapazität des Kalorimeters vernachlässigbar ist?" },
+      { // 5: sıcak suyun verdiği ısı sorulur (model değişir)
+        answer: "m1 * (T - T1)", unit: "cal",
+        distractors: ["m2 * (T2 - T1)", "m1 * (T2 - T1)", "(m1 + m2) * (T - T1)", "m1 * (T - T1) / 2"],
+        where: ["T == round(T)", "m1 != m2", "round(m1 * (T - T1)) != round(m2 * (T2 - T1))", "round(m1 * (T - T1)) != round(m1 * (T2 - T1))", "round(m1 * (T - T1)) != round((m1 + m2) * (T - T1))"],
+        text: {
+          tr: "Bir kimya laboratuvarında sıcaklığı {T1} °C olan {m1} g su ile sıcaklığı {T2} °C olan {m2} g su, ısıca yalıtılmış bir kapta karıştırılıyor. Dengeye gelene kadar sıcak su, soğuk suya toplam kaç cal ısı vermiştir? (c<sub>su</sub> = 1 cal/g·°C)",
+          en: "In a chemistry lab, {m1} g of water at {T1} °C and {m2} g of water at {T2} °C are mixed in an insulated container. How many calories of heat in total did the hot water give to the cold water until equilibrium? (c<sub>water</sub> = 1 cal/g·°C)",
+          de: "In einem Chemielabor werden {m1} g Wasser von {T1} °C und {m2} g Wasser von {T2} °C in einem isolierten Gefäß gemischt. Wie viele Kalorien Wärme hat das heiße Wasser bis zum Gleichgewicht insgesamt an das kalte Wasser abgegeben? (c<sub>Wasser</sub> = 1 cal/g·°C)",
+        },
+        steps: {
+          tr: ["Önce denge sıcaklığı: T = (m<sub>1</sub>T<sub>1</sub> + m<sub>2</sub>T<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) = {=m1*T1+m2*T2} / {=m1+m2} = {T} °C.", "Soğuk suyun aldığı ısı, sıcak suyun verdiğine eşittir: Q = m<sub>1</sub>·c·(T − T<sub>1</sub>) = {m1} · 1 · {=T-T1}.", "Q = {=m1*(T-T1)} cal. Kontrol: sıcak su {m2} · {=T2-T} = {=m2*(T2-T)} cal verir. (Sık hata: ilk sıcaklık farkı T<sub>2</sub> − T<sub>1</sub> ile hesaplamak.)"],
+          en: ["First the equilibrium temperature: T = (m<sub>1</sub>T<sub>1</sub> + m<sub>2</sub>T<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) = {=m1*T1+m2*T2} / {=m1+m2} = {T} °C.", "The heat taken by the cold water equals the heat given by the hot water: Q = m<sub>1</sub>·c·(T − T<sub>1</sub>) = {m1} · 1 · {=T-T1}.", "Q = {=m1*(T-T1)} cal. Check: the hot water gives {m2} · {=T2-T} = {=m2*(T2-T)} cal. (Common mistake: using the initial difference T<sub>2</sub> − T<sub>1</sub>.)"],
+          de: ["Zuerst die Gleichgewichtstemperatur: T = (m<sub>1</sub>T<sub>1</sub> + m<sub>2</sub>T<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) = {=m1*T1+m2*T2} / {=m1+m2} = {T} °C.", "Die vom kalten Wasser aufgenommene Wärme ist gleich der vom heißen abgegebenen: Q = m<sub>1</sub>·c·(T − T<sub>1</sub>) = {m1} · 1 · {=T-T1}.", "Q = {=m1*(T-T1)} cal. Kontrolle: Das heiße Wasser gibt {m2} · {=T2-T} = {=m2*(T2-T)} cal ab. (Häufiger Fehler: mit der Anfangsdifferenz T<sub>2</sub> − T<sub>1</sub> rechnen.)"],
+        },
       },
     ],
   });
@@ -1004,20 +1277,72 @@
       }));
       return s;
     },
-    scenarios: [
-      {}, // 1: saf katı
-      { // 2: mum / parafin
-        text: { tr: "Kütlesi {m} g olan bir parafin parçası, dakikada {P} cal ısı veren bir ısıtıcıyla ısıtılıyor. Parafinin sıcaklık–zaman grafiği şekildeki gibidir. Parafinin erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)", en: "A {m} g piece of paraffin is heated by a heater that supplies {P} cal per minute. The temperature–time graph of the paraffin is shown. What is its latent heat of fusion in cal/g? (Heat losses are negligible.)", de: "Ein {m} g schweres Stück Paraffin wird mit einer Heizung erwärmt, die pro Minute {P} cal abgibt. Das Temperatur-Zeit-Diagramm des Paraffins ist abgebildet. Wie groß ist seine spezifische Schmelzwärme in cal/g? (Wärmeverluste sind vernachlässigbar.)" },
-      },
-      { // 3: kalay lehim
-        text: { tr: "Bir elektronik atölyesinde kütlesi {m} g olan bir lehim teli, dakikada {P} cal ısı veren bir havya istasyonuyla ısıtılıyor. Lehimin sıcaklık–zaman grafiği şekildeki gibidir. Lehimin erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)", en: "In an electronics workshop, a {m} g piece of solder wire is heated by a soldering station that supplies {P} cal per minute. The temperature–time graph of the solder is shown. What is its latent heat of fusion in cal/g? (Heat losses are negligible.)", de: "In einer Elektronikwerkstatt wird ein {m} g schwerer Lötdraht mit einer Lötstation erwärmt, die pro Minute {P} cal abgibt. Das Temperatur-Zeit-Diagramm des Lots ist abgebildet. Wie groß ist seine spezifische Schmelzwärme in cal/g? (Wärmeverluste sind vernachlässigbar.)" },
-      },
-      { // 4: çikolata / yenilebilir
-        text: { tr: "Bir pastanede kütlesi {m} g olan saf bir kakao yağı bloğu, dakikada {P} cal ısı veren bir benmari ocağıyla ısıtılıyor. Yağın sıcaklık–zaman grafiği şekildeki gibidir. Kakao yağının erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)", en: "In a patisserie, a {m} g block of pure cocoa butter is heated by a double boiler that supplies {P} cal per minute. The temperature–time graph of the butter is shown. What is its latent heat of fusion in cal/g? (Heat losses are negligible.)", de: "In einer Konditorei wird ein {m} g schwerer Block reiner Kakaobutter mit einem Wasserbad erwärmt, das pro Minute {P} cal abgibt. Das Temperatur-Zeit-Diagramm der Butter ist abgebildet. Wie groß ist ihre spezifische Schmelzwärme in cal/g? (Wärmeverluste sind vernachlässigbar.)" },
-      },
-      { // 5: metal numune laboratuvar
-        text: { tr: "Bir malzeme laboratuvarında kütlesi {m} g olan saf bir metal numunesi, dakikada {P} cal ısı veren bir fırında ısıtılıyor. Numunenin sıcaklık–zaman grafiği şekildeki gibidir. Metalin erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)", en: "In a materials lab, a {m} g sample of a pure metal is heated in a furnace that supplies {P} cal per minute. The temperature–time graph of the sample is shown. What is the latent heat of fusion of the metal in cal/g? (Heat losses are negligible.)", de: "In einem Materiallabor wird eine {m} g schwere Probe eines reinen Metalls in einem Ofen erwärmt, der pro Minute {P} cal abgibt. Das Temperatur-Zeit-Diagramm der Probe ist abgebildet. Wie groß ist die spezifische Schmelzwärme des Metalls in cal/g? (Wärmeverluste sind vernachlässigbar.)" },
-      },
-    ],
+    scenarios: (() => {
+      // Ortak çizim: solda düzenek (kap + ısı kaynağı), sağda sıcaklık–zaman eğrisi (kurguya göre başlık, düzenek, değer aralığı değişir)
+      const fig = (ad, kap, kapO, kaynak, kaynakEt) => (v, f) => {
+        const ymin = Math.min(v.T0, 0) - 10;
+        return f.isiSahne({
+          kap, kapO: { ...kapO, etiket: f.t(ad) }, kaynak, kaynakEt: kaynakEt && f.t(kaynakEt),
+          baslik: f.t(ad), xmax: v.t3 + 1, ymin, ymax: v.T3 + 10,
+          xticks: [v.t1, v.t2], yticks: [v.T0, v.Te, v.T3].filter((x) => x !== 0), fx: (x) => f.n(x), fy: (y) => f.n(y),
+          xLabel: f.t({ tr: "t (dk)", en: "t (min)", de: "t (min)" }), yLabel: f.t({ tr: "Sıcaklık (°C)", en: "Temperature (°C)", de: "Temperatur (°C)" }),
+          curves: [{ pts: [[0, v.T0], [v.t1, v.Te], [v.t2, v.Te], [v.t3, v.T3]] }],
+        });
+      };
+      const dur = ["t1 * 2 == round(t1 * 2)", "dur * 2 == round(dur * 2)", "(t3 - t2) * 2 == round((t3 - t2) * 2)", "t1 >= 1.5", "dur >= 4", "t3 - t2 >= 1.5", "t3 <= 24"];
+      return [
+        { // 1: saf katı (ana şekil; üç bölüm tek P ile tutarlı)
+          vars: { P: { values: [100, 200, 250, 400, 500] }, m: { values: [20, 40, 50, 100] }, Lh: { values: [20, 40, 60, 80] }, T0: { values: [-20, -10, 0, 10, 20] }, Te: { values: [40, 60, 80] }, dT: { values: [20, 30, 40] }, T3: "Te + dT", t1: "m * 0.5 * (Te - T0) / P", dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + m * 0.8 * dT / P" },
+          where: dur,
+        },
+        { // 2: parafin, test tüpü + ısıtma plakası
+          vars: { P: { values: [50, 100, 200, 400] }, m: { values: [20, 40, 50, 100] }, Lh: { values: [40, 50] }, T0: { values: [15, 20, 25] }, Te: { values: [52, 55, 58] }, dT: { values: [20, 25, 30] }, T3: "Te + dT", t1: "m * 0.5 * (Te - T0) / P", dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + m * 0.6 * dT / P" },
+          where: dur,
+          figure: fig({ tr: "Parafin", en: "Paraffin", de: "Paraffin" }, "tup", { sivi: 0.55, cls: "liq3" }, "plaka", { tr: "ısıtma plakası", en: "hot plate", de: "Heizplatte" }),
+          text: {
+            tr: "Bir kimya laboratuvarında kütlesi {m} g olan katı parafin, ısıtma plakasının üstündeki bir test tüpünde dakikada {P} cal ısı alacak biçimde ısıtılıyor. Parafinin sıcaklık–zaman grafiği şekildeki gibidir. Parafinin erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)",
+            en: "In a chemistry lab, {m} g of solid paraffin in a test tube on a hot plate absorbs {P} cal of heat per minute. The temperature–time graph of the paraffin is shown. What is the latent heat of fusion of paraffin in cal/g? (Heat losses are negligible.)",
+            de: "In einem Chemielabor wird {m} g festes Paraffin in einem Reagenzglas auf einer Heizplatte so erwärmt, dass es pro Minute {P} cal aufnimmt. Das Temperatur-Zeit-Diagramm des Paraffins ist abgebildet. Wie groß ist die spezifische Schmelzwärme von Paraffin in cal/g? (Wärmeverluste sind vernachlässigbar.)",
+          },
+        },
+        { // 3: lehim külçesi, ocak
+          vars: { P: { values: [20, 25, 40, 50, 80, 100] }, m: { values: [50, 100, 200, 250] }, Lh: { values: [8, 10, 12, 14] }, T0: { values: [23, 33, 43] }, Te: { values: [183] }, dT: { values: [30, 40, 50] }, T3: "Te + dT", t1: "m * 0.04 * (Te - T0) / P", dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + m * 0.04 * dT / P" },
+          where: dur,
+          figure: fig({ tr: "Lehim", en: "Solder", de: "Lot" }, "blok", { cls: "obj" }, "ocak", { tr: "lehim ocağı", en: "soldering stove", de: "Lötofen" }),
+          text: {
+            tr: "Bir elektronik atölyesinde kütlesi {m} g olan lehim alaşımı, bir külçe hâlinde lehim ocağında dakikada {P} cal ısı alacak şekilde ısıtılıyor. Lehimin sıcaklık–zaman grafiği şekildeki gibidir. Lehimin erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)",
+            en: "In an electronics workshop, a {m} g ingot of solder alloy is heated on a soldering stove so that it absorbs {P} cal of heat per minute. The temperature–time graph of the solder is shown. What is the latent heat of fusion of the solder in cal/g? (Heat losses are negligible.)",
+            de: "In einer Elektronikwerkstatt wird ein Barren aus Lotlegierung der Masse {m} g auf einem Lötofen so erwärmt, dass er pro Minute {P} cal aufnimmt. Das Temperatur-Zeit-Diagramm des Lots ist abgebildet. Wie groß ist die spezifische Schmelzwärme des Lots in cal/g? (Wärmeverluste sind vernachlässigbar.)",
+          },
+        },
+        { // 4: kakao yağı, fincan + benmari
+          vars: { P: { values: [25, 50, 100, 200] }, m: { values: [20, 40, 50, 100] }, Lh: { values: [30, 35, 40] }, T0: { values: [10, 14, 18] }, Te: { values: [34] }, dT: { values: [10, 16, 20] }, T3: "Te + dT", t1: "m * 0.5 * (Te - T0) / P", dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + m * 0.5 * dT / P" },
+          where: dur,
+          figure: fig({ tr: "Kakao yağı", en: "Cocoa butter", de: "Kakaobutter" }, "fincan", { sivi: 0.5, cls: "liq2" }, "plaka", { tr: "benmari", en: "double boiler", de: "Wasserbad" }),
+          text: {
+            tr: "Bir çikolata atölyesinde {m} g kakao yağı, benmaride dakikada {P} cal ısı alarak yavaşça ısıtılıyor. Kakao yağının sıcaklık–zaman grafiği şekildeki gibidir. Kakao yağının erime ısısı kaç cal/g'dır? (Isı kayıpları önemsizdir.)",
+            en: "In a chocolate workshop, {m} g of cocoa butter is slowly warmed in a double boiler, absorbing {P} cal of heat per minute. The temperature–time graph of the cocoa butter is shown. What is its latent heat of fusion in cal/g? (Heat losses are negligible.)",
+            de: "In einer Schokoladenmanufaktur werden {m} g Kakaobutter in einem Wasserbad langsam erwärmt und nehmen dabei pro Minute {P} cal auf. Das Temperatur-Zeit-Diagramm der Kakaobutter ist abgebildet. Wie groß ist ihre spezifische Schmelzwärme in cal/g? (Wärmeverluste sind vernachlässigbar.)",
+          },
+        },
+        { // 5: buz, ısıtıcının gücü sorulur (model değişir)
+          vars: { P: { values: [100, 150, 200, 250, 300, 400, 500] }, m: { values: [20, 40, 50, 100] }, Lh: { values: [80] }, T0: { values: [-30, -20, -10] }, Te: { values: [0] }, dT: { values: [30, 40] }, T3: "Te + dT", t1: "m * 0.5 * (Te - T0) / P", dur: "Lh * m / P", t2: "t1 + dur", t3: "t2 + m * 1 * dT / P" },
+          where: dur,
+          answer: "P", unit: "cal/dk", decimals: 0,
+          distractors: ["Lh * m", "Lh * m / t2", "Lh * m / (t3 - t1)", "Lh * m / (2 * dur)"],
+          figure: fig({ tr: "Buz", en: "Ice", de: "Eis" }, "kalorimetre", { sivi: 0.12, buz: 4, termo: true, kapak: true, cls: "liq" }, "daldirma", { tr: "daldırma ısıtıcı", en: "immersion heater", de: "Tauchsieder" }),
+          text: {
+            tr: "Yalıtılmış bir kaba konan {m} g buz, daldırma bir ısıtıcıyla sabit güçte ısıtılıyor. Buzun erime ısısı 80 cal/g'dır. Sıcaklık–zaman grafiği şekildeki gibi olduğuna göre ısıtıcının suya verdiği güç kaç cal/dk'dır? (Isı kayıpları önemsizdir.)",
+            en: "{m} g of ice in an insulated container is heated at constant power by an immersion heater. The latent heat of fusion of ice is 80 cal/g. If the temperature–time graph is as shown, how many cal/min does the heater deliver? (Heat losses are negligible.)",
+            de: "{m} g Eis in einem isolierten Gefäß werden mit einem Tauchsieder bei konstanter Leistung erwärmt. Die Schmelzwärme von Eis beträgt 80 cal/g. Wie viele cal/min gibt der Tauchsieder ab, wenn das Temperatur-Zeit-Diagramm wie abgebildet verläuft? (Wärmeverluste sind vernachlässigbar.)",
+          },
+          steps: {
+            tr: ["Sıcaklığın 0 °C'de sabit kaldığı bölüm ({t1}–{t2} dk) buzun erimesidir; süre {t2} − {t1} = {dur} dk.", "Erime için gereken ısı: Q = m · L = {m} · 80 = {=m*80} cal.", "Bu ısı {dur} dakikada verildiğine göre güç: P = Q / t = {=m*80} / {dur} = {P} cal/dk. (Sık hata: tüm süreyi ya da ısıtma bölümlerini de katmak.)"],
+            en: ["The flat part at 0 °C ({t1}–{t2} min) is the ice melting; its duration is {t2} − {t1} = {dur} min.", "Heat needed for melting: Q = m · L = {m} · 80 = {=m*80} cal.", "This heat is delivered in {dur} minutes, so the power is P = Q / t = {=m*80} / {dur} = {P} cal/min. (Common mistake: including the whole time or the heating segments.)"],
+            de: ["Der waagerechte Abschnitt bei 0 °C ({t1}–{t2} min) ist das Schmelzen des Eises; Dauer: {t2} − {t1} = {dur} min.", "Zum Schmelzen nötige Wärme: Q = m · L = {m} · 80 = {=m*80} cal.", "Diese Wärme wird in {dur} Minuten geliefert, also P = Q / t = {=m*80} / {dur} = {P} cal/min. (Häufiger Fehler: die gesamte Zeit oder die Aufheizabschnitte mitzurechnen.)"],
+          },
+        },
+      ];
+    })(),
   });
 })();

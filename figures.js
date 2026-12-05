@@ -87,14 +87,27 @@
     return new XMLSerializer().serializeToString(root);
   }
 
+  // v2: viewBox'tan taşan metinleri içeri kaydır (kaba genişlik tahmini; v1 şekli birebir kalır)
+  function klampMetin(str, W, H) {
+    return str.replace(/<text x="(-?[\d.]+)" y="(-?[\d.]+)"([^>]*?)text-anchor="(\w+)"([^>]*)>([\s\S]*?)<\/text>/g, (m, xs, ys, o1, an, o2, ic) => {
+      const sz = /class="[^"]*\bmut\b/.test(o1 + o2) ? 12 : 13, wd = ic.replace(/<[^>]*>/g, "").length * sz * 0.58;
+      let x = +xs;
+      const lo = an === "start" ? x : an === "end" ? x - wd : x - wd / 2;
+      if (wd > W - 6) return m;
+      if (lo < 3) x += 3 - lo; else if (lo + wd > W - 3) x -= lo + wd - (W - 3);
+      let y = +ys; const hh = sz * 0.34;
+      if (y - hh < 0) y = hh; else if (y + hh > H) y = H - hh;
+      return x === +xs && y === +ys ? m : m.replace('x="' + xs + '" y="' + ys + '"', 'x="' + r(x) + '" y="' + r(y) + '"');
+    });
+  }
   function svg(w, h, aria) {
-    const parts = [];
+    const parts = [], v2 = !!(this && this.dimHalo);
     return {
       w, h,
       add(...xs) { for (const x of xs) if (x) parts.push(String(x)); return this; },
       toString() {
         return `<svg class="fig" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img"` +
-          (aria ? ` aria-label="${esc(aria)}"` : "") + ` xmlns="http://www.w3.org/2000/svg">${parts.join("")}</svg>`;
+          (aria ? ` aria-label="${esc(aria)}"` : "") + ` xmlns="http://www.w3.org/2000/svg">${(v2 ? klampMetin(parts.join(""), w, h) : parts.join(""))}</svg>`;
       },
     };
   }
@@ -129,11 +142,11 @@
   // Ölçü çizgileri: iki uçta kısa çizgi, ortada etiket
   function dimH(x1, x2, y, s, below, halo) {
     return line(x1, y, x2, y, "thin") + line(x1, y - 5, x1, y + 5, "thin") + line(x2, y - 5, x2, y + 5, "thin") +
-      text((x1 + x2) / 2, below ? y + 12 : y - 10, s, halo ? { cls: "mut", halo: true } : { cls: "mut" });
+      text((x1 + x2) / 2, below ? y + 12 : y - 10, s, (halo !== undefined ? halo : this && this.dimHalo) ? { cls: "mut", halo: true } : { cls: "mut" });
   }
   function dimV(x, y1, y2, s, left, halo) {
     return line(x, y1, x, y2, "thin") + line(x - 5, y1, x + 5, y1, "thin") + line(x - 5, y2, x + 5, y2, "thin") +
-      text(left ? x - 8 : x + 8, (y1 + y2) / 2, s, halo ? { cls: "mut", halo: true, a: left ? "end" : "start" } : { cls: "mut", a: left ? "end" : "start" });
+      text(left ? x - 8 : x + 8, (y1 + y2) / 2, s, (halo !== undefined ? halo : this && this.dimHalo) ? { cls: "mut", halo: true, a: left ? "end" : "start" } : { cls: "mut", a: left ? "end" : "start" });
   }
 
   // Zemin: çizgi + altında taramalar
@@ -636,11 +649,210 @@
     return g;
   }
 
+  // --- Isı sahnesi: termometre, yalıtılmış kap, ısı kaynakları, çubuk, bimetal, buz/buhar, eğri çerçevesi ---
+  // termometre(x, yTop, h, doluluk 0..1, etiket): x ortası, tüp yüksekliği h, altında hazne
+  function termometre(x, y, h, lvl, s) {
+    const fy = y + h * (1 - Math.max(0, Math.min(1, lvl)));
+    return rect(x - 4, y, 8, h, "obj", 4) + rect(x - 2, fy, 4, y + h - fy + 2, "liq2") + circle(x, y + h + 7, 8, "liq2") +
+      line(x - 4, y + h * 0.25, x - 8, y + h * 0.25, "thin") + line(x - 4, y + h * 0.5, x - 8, y + h * 0.5, "thin") + line(x - 4, y + h * 0.75, x - 8, y + h * 0.75, "thin") +
+      (s ? text(x, y - 9, s, { size: 11, cls: "mut", halo: true }) : "");
+  }
+  // buzKup(x, y, boyut): eğik bir buz küpü (üst yüz + ön yüz)
+  function buzKup(x, y, a = 14) {
+    return poly([[x, y], [x + a, y], [x + a + 4, y - 4], [x + 4, y - 4]], "obj") + rect(x, y, a, a, "liq3") + polyline([[x, y], [x + a, y], [x + a + 4, y - 4]], "ln") +
+      line(x + a, y, x + a, y + a, "thin") + line(x, y + a, x + a, y + a, "thin") + line(x, y, x, y + a, "thin") + line(x + 3, y + 3, x + 6, y + 3, "thin");
+  }
+  // buhar(x, y, adet, boy): kıvrımlı yükselen buhar çizgileri
+  function buhar(x, y, n = 3, h = 24) {
+    let out = "";
+    for (let i = 0; i < n; i++) { const bx = x + (i - (n - 1) / 2) * 10; out += path(`M${r(bx)} ${r(y)} q-5 ${-h / 4} 0 ${-h / 2} q5 ${-h / 4} 0 ${-h / 2}`, "ghost"); }
+    return out;
+  }
+  // alev(x, y, adet): ısı kaynağının üstünde küçük alevler (y: taban)
+  function alev(x, y, n = 3) {
+    let out = "";
+    for (let i = 0; i < n; i++) { const bx = x + (i - (n - 1) / 2) * 10; out += path(`M${r(bx - 4)} ${r(y)} q-1 -9 4 -14 q5 5 4 14 z`, "acc"); }
+    return out;
+  }
+  // isitici(x, y, w, tür, etiket): y = üst yüzey. tür: "ocak" | "plaka" | "lamba" | "daldirma"
+  function isitici(x, y, w, kind = "ocak", s) {
+    let out = "";
+    if (kind === "ocak") out = rect(x, y, w, 14, "obj", 3) + alev(x + w / 2, y, Math.max(2, Math.round(w / 22))) + line(x + 8, y + 14, x + 4, y + 22, "ln") + line(x + w - 8, y + 14, x + w - 4, y + 22, "ln");
+    else if (kind === "plaka") { out = rect(x, y, w, 10, "obj", 2); for (let i = 0; i < 5; i++) out += line(x + 6 + i * (w - 12) / 4, y + 5, x + 6 + i * (w - 12) / 4 + (w - 12) / 8, y + 5, "acc"); }
+    else if (kind === "lamba") out = line(x + w / 2, y - 12, x + w / 2, y, "ln") + circle(x + w / 2, y + 8, 8, "lamp") + line(x + w / 2 - 10, y + 22, x + w / 2 - 14, y + 30, "dash") + line(x + w / 2, y + 22, x + w / 2, y + 32, "dash") + line(x + w / 2 + 10, y + 22, x + w / 2 + 14, y + 30, "dash");
+    else out = rect(x + w / 2 - 6, y - 16, 12, 16, "obj", 2) + polyline([[x + w / 2, y], [x + w / 2, y + 10], [x + w / 2 - 6, y + 14], [x + w / 2 + 6, y + 18], [x + w / 2, y + 22]], "acc");
+    return out + (s ? text(x + w / 2, y + 36, s, { size: 11, cls: "mut", halo: true }) : "");
+  }
+  // kalorimetre(x, y, w, h, o): yalıtılmış kap. o = { sivi: 0..1, buz: adet, termo: bool, kapak: bool, cls: "liq"|"liq2"|"liq3", etiket }
+  function kalorimetre(x, y, w, h, o = {}) {
+    const lh = h * (o.sivi ?? 0.6);
+    let out = "";
+    if (lh > 0) out += rect(x + 5, y + h - lh - 5, w - 10, lh, o.cls || "liq");
+    out += polyline([[x, y], [x, y + h], [x + w, y + h], [x + w, y]], "ln thick") + polyline([[x + 5, y + 6], [x + 5, y + h - 5], [x + w - 5, y + h - 5], [x + w - 5, y + 6]], "thin");
+    for (let i = 0; i < (o.buz || 0); i++) out += buzKup(x + 12 + (i % 3) * 16, Math.min(y + h - lh - 3, y + h - 17) - Math.floor(i / 3) * 12, 12);
+    if (o.kapak) out += rect(x - 3, y - 6, w + 6, 6, "obj");
+    if (o.termo) out += termometre(x + w * 0.72, y - 30, h * 0.75, 0.55, "");
+    return out + (o.etiket ? text(x + w / 2, y + h + 14, o.etiket, { size: 11, cls: "mut", halo: true }) : "");
+  }
+  // cubuk(x, y, L, kal, o): duvardan çıkan yatay metal çubuk. o = { ek: genleşme (px), etiket, cls }
+  function cubuk(x, y, L, kal, o = {}) {
+    let out = rect(x - 12, y - 24, 12, kal + 48, "obj");
+    for (let i = 0; i < 6; i++) out += line(x - 12, y - 20 + i * ((kal + 40) / 5), x - 18, y - 14 + i * ((kal + 40) / 5), "thin");
+    out += rect(x, y, L, kal, o.cls || "obj");
+    if (o.ek) out += rect(x + L, y, o.ek, kal, "ghost");
+    return out + (o.etiket ? text(x + L / 2, y + kal / 2, o.etiket, { size: 11, halo: true }) : "");
+  }
+  // bimetal(x, y, L, kal, bukulme): iki şerit (alt: obj, üst: liq2), sağ uç yukarı (bk>0) ya da aşağı bükülmüş
+  function bimetal(x, y, L, kal, bk = 0) {
+    const n = 14, up = [], dn = [];
+    for (let i = 0; i <= n; i++) { const t = i / n, px = x + L * t, py = y - bk * t * t; up.push([px, py]); dn.push([px, py + kal]); }
+    return poly([...up, ...dn.slice().reverse()], "liq2") + polyline(up, "ln") + polyline(dn, "ln") + line(x, y, x, y + kal, "ln thick") + line(up[n][0], up[n][1], dn[n][0], dn[n][1], "ln");
+  }
+  // isiEgri(o): eksen + (birden çok) eğri + başlık + bölge etiketleri
+  // o = { x, y, w, h, xmax, ymin, ymax, xticks, yticks, fx, fy, xLabel, yLabel, baslik, curves: [{pts, cls, label, at: [t, v], dx, dy, a}], bolge: [{t, v, s, a}] }
+  function isiEgri(o) {
+    const ymin = o.ymin ?? 0;
+    const X = (t) => o.x + (t / o.xmax) * o.w, Y = (v) => o.y + o.h - ((v - ymin) / (o.ymax - ymin)) * o.h;
+    const cv = o.curves;
+    let out = graph({ ...o, pts: cv[0].pts });
+    if (cv[0].cls && cv[0].cls !== "plot") out = out.replace(/class="plot"/, `class="${cv[0].cls}"`);
+    for (let i = 1; i < cv.length; i++) out += polyline(cv[i].pts.map(([t, v]) => [X(t), Y(v)]), cv[i].cls || "track");
+    for (const c of cv) if (c.label) { const [t, v] = c.at || c.pts[c.pts.length - 1]; out += text(X(t) + (c.dx ?? 8), Y(v) + (c.dy ?? 0), c.label, { a: c.a || "start", cls: "b", halo: true }); }
+    for (const b of o.bolge || []) out += text(X(b.t), Y(b.v), b.s, { size: 11, cls: "mut", halo: true, a: b.a });
+    if (o.baslik) out += text(o.x + o.w / 2, 12, o.baslik, { size: 12, cls: "b" });
+    return out;
+  }
+
+  // isiKap(x, y, w, h, tür, o): kap/numune. tür: "beher" | "tencere" | "tup" | "fincan" | "blok" | "kalorimetre". o = { sivi, cls, buz, termo, kapak, etiket }
+  function isiKap(x, y, w, h, kind, o = {}) {
+    const lh = h * (o.sivi ?? 0.6), cls = o.cls || "liq";
+    let out = "";
+    if (kind === "kalorimetre") return kalorimetre(x, y, w, h, { sivi: o.sivi, cls: o.cls, buz: o.buz, termo: o.termo, kapak: o.kapak }) + (o.etiket ? text(x + w / 2, y - (o.termo ? 40 : 14), o.etiket, { size: 11, cls: "mut", halo: true }) : "");
+    if (kind === "blok") out = rect(x, y + h * 0.35, w, h * 0.65, o.cls || "obj", 3) + line(x + 6, y + h * 0.5, x + w * 0.4, y + h * 0.5, "thin");
+    else if (kind === "tup") {
+      const tw = Math.min(w, 34), tx = x + (w - tw) / 2;
+      out = (lh > 0 ? rect(tx + 1, y + h - lh, tw - 2, lh - tw / 2 + 2, cls) + circle(tx + tw / 2, y + h - tw / 2, tw / 2 - 1, cls) : "") +
+        path(`M${r(tx)} ${r(y)} L${r(tx)} ${r(y + h - tw / 2)} A${r(tw / 2)} ${r(tw / 2)} 0 0 0 ${r(tx + tw)} ${r(y + h - tw / 2)} L${r(tx + tw)} ${r(y)}`, "ln");
+    } else if (kind === "fincan") {
+      out = (lh > 0 ? poly([[x + 3, y + h - lh], [x + w - 3, y + h - lh], [x + w - 8, y + h - 3], [x + 8, y + h - 3]], cls) : "") + polyline([[x, y], [x + 6, y + h], [x + w - 6, y + h], [x + w, y]], "ln thick") + path(`M${r(x + w - 2)} ${r(y + h * 0.25)} q14 4 0 ${r(h * 0.4)}`, "ln");
+    } else {
+      out = (lh > 0 ? rect(x + 1, y + h - lh, w - 2, lh, cls) : "") + polyline([[x, y], [x, y + h], [x + w, y + h], [x + w, y]], "ln thick");
+      if (kind === "tencere") out += line(x - 12, y + 8, x, y + 8, "ln thick") + line(x + w, y + 8, x + w + 12, y + 8, "ln thick") + (o.kapak ? rect(x - 2, y - 7, w + 4, 6, "obj", 2) : "");
+      else { out += line(x, y + h * 0.3, x + 6, y + h * 0.3, "thin") + line(x, y + h * 0.55, x + 6, y + h * 0.55, "thin") + line(x, y + h * 0.8, x + 6, y + h * 0.8, "thin"); }
+    }
+    for (let i = 0; i < (o.buz || 0); i++) out += buzKup(x + 8 + (i % 3) * 16, y + h - lh + 2 + Math.floor(i / 3) * 12, 12);
+    if (o.termo) out += termometre(x + w * 0.7, y - 26, h * 0.8, 0.5, "");
+    return out + (o.etiket ? text(x + w / 2, y - (o.termo ? 40 : 12), o.etiket, { size: 11, cls: "mut", halo: true }) : "");
+  }
+  // isiSahne(o): solda düzenek (kap + ısı kaynağı), sağda eğri. o = { kap, kapO: {…}, kaynak, kaynakEt, ...isiEgri seçenekleri }
+  function isiSahne(o) {
+    const s = svg(o.W || 380, o.H || 230);
+    s.add(isiKap(o.kx ?? 22, o.ky ?? 84, o.kw ?? 84, o.kh ?? 62, o.kap || "beher", o.kapO || {}));
+    if (o.kaynak === "daldirma") s.add(isitici((o.kx ?? 22) + (o.kw ?? 84) * 0.1, (o.ky ?? 84) + 6, (o.kw ?? 84) * 0.3, "daldirma"), o.kaynakEt ? text((o.kx ?? 22) + (o.kw ?? 84) / 2, (o.ky ?? 84) + (o.kh ?? 62) + 24, o.kaynakEt, { size: 11, cls: "mut", halo: true }) : "");
+    else if (o.kaynak) s.add(isitici(o.sx ?? 16, o.sy ?? 154, o.sw ?? 96, o.kaynak, o.kaynakEt));
+    s.add(isiEgri({ x: 200, y: 44, w: 110, h: 140, ...o }));
+    return s;
+  }
+
+  // isiIkili(o): solda iki kap/numune (K ve L) + her birinin ısı kaynağı, sağda eğriler. o = { kap, kaynak, clsK, clsL, etK, etL, kapOK, kapOL, ...isiEgri }
+  function isiIkili(o) {
+    const s = svg(o.W || 380, o.H || 230), lamp = o.kaynak === "lamba", dal = o.kaynak === "daldirma", ky = lamp ? 92 : 80, kw = 56;
+    for (const [x, c, et, ko] of [[8, o.clsK || "liq", o.etK || "K", o.kapOK], [76, o.clsL || "liq2", o.etL || "L", o.kapOL]]) {
+      s.add(isiKap(x, ky, kw, 58, o.kap || "beher", { sivi: 0.6, cls: c, etiket: et, kapak: o.kap === "tencere", ...ko }));
+      if (lamp) s.add(isitici(x + 8, 28, kw - 16, "lamba")); else if (dal) s.add(isitici(x + 8, ky + 8, 16, "daldirma")); else if (o.kaynak) s.add(isitici(x, ky + 62, kw, o.kaynak));
+    }
+    s.add(isiEgri({ x: 200, y: 40, w: 110, h: 150, ...o }));
+    return s;
+  }
+
+  // ---- Kaldırma sahnesi: kap, sıvı, cisim, dinamometre, taşırma kabı, balon, gemi ----
+  // kapSivi(x,y,w,h,lh,o): üstü açık kap + sıvı (lh = sıvı yüksekliği px). o.kind: "beher" (ölçek çizgili) | "akvaryum" | "havuz" | "kova" | "tup";
+  // o.cls sıvı sınıfı ("liq" su, "liq2" yağ, "liq3" cıva/koyu); o.cls2 + o.lh2: üstte ikinci sıvı katmanı.
+  function kapSivi(x, y, w, h, lh, o = {}) {
+    const cls = o.cls || "liq", kind = o.kind || "beher", yb = y + h;
+    let out = "";
+    if (kind === "kova") {
+      const t = 6, xi1 = x + t, xi2 = x + w - t;
+      if (lh > 0) { const k = lh / h, ins = t * (1 - k); out += poly([[x + ins, yb - lh], [x + w - ins, yb - lh], [xi2, yb], [xi1, yb]], cls); }
+      return out + polyline([[x, y], [xi1, yb], [xi2, yb], [x + w, y]], "ln thick");
+    }
+    if (kind === "tup") {
+      const rr = w / 2;
+      if (lh > 0) out += rect(x + 1, yb - lh, w - 2, Math.max(0, lh - rr), cls) + (lh > rr ? "" : "");
+      out += (lh > 0 ? circle(x + rr, yb - rr, rr - 1, cls) : "");
+      return out + path(`M${r(x)} ${r(y)} L${r(x)} ${r(yb - rr)} A${r(rr)} ${r(rr)} 0 0 0 ${r(x + w)} ${r(yb - rr)} L${r(x + w)} ${r(y)}`, "ln");
+    }
+    if (lh > 0) out += rect(x, yb - lh - (o.lh2 || 0), w, lh + (o.lh2 || 0), cls);
+    if (o.lh2 && o.cls2) out = rect(x, yb - lh, w, lh, cls) + rect(x, yb - lh - o.lh2, w, o.lh2, o.cls2);
+    if (lh > 0) out += line(x, yb - lh - (o.lh2 || 0), x + w, yb - lh - (o.lh2 || 0), "liq-edge");
+    if (o.lh2 && o.cls2) out += line(x, yb - lh, x + w, yb - lh, "liq-edge");
+    out += polyline([[x, y], [x, yb], [x + w, yb], [x + w, y]], kind === "beher" ? "ln" : "ln thick");
+    if (kind === "beher") for (const f of [0.3, 0.55, 0.8]) out += line(x, y + h * f, x + 6, y + h * f, "thin");
+    if (kind === "akvaryum") out += line(x - 6, yb + 1, x + w + 6, yb + 1, "ln thick");
+    if (kind === "havuz") for (let xx = x + 10; xx < x + w - 6; xx += 16) out += line(xx, yb - 1, xx + 6, yb - 1, "thin");
+    return out;
+  }
+
+  // cisimSekli(cx,cy,w,h,kind,o): merkezli katı cisim. kind: blok | kure | tahta | buz | tas | silindir | kutuk | top | mantar. o.et: içine yazı, o.cls: dolgu sınıfı.
+  function cisimSekli(cx, cy, w, h, kind, o = {}) {
+    const x = cx - w / 2, y = cy - h / 2, c = o.cls || "obj";
+    let out;
+    if (kind === "kure" || kind === "top") out = circle(cx, cy, Math.min(w, h) / 2, c) + (kind === "top" ? path(`M${r(cx - w / 2)} ${r(cy)} Q${r(cx)} ${r(cy - h * 0.3)} ${r(cx + w / 2)} ${r(cy)}`, "thin") : "");
+    else if (kind === "tahta") out = rect(x, y, w, h, c, 2) + line(x + w * 0.15, y + h * 0.3, x + w * 0.85, y + h * 0.3, "thin") + line(x + w * 0.1, y + h * 0.65, x + w * 0.7, y + h * 0.65, "thin");
+    else if (kind === "buz") out = rect(x, y, w, h, c, 4) + line(x + w * 0.18, y + h * 0.28, x + w * 0.4, y + h * 0.12, "thin") + line(x + w * 0.62, y + h * 0.82, x + w * 0.84, y + h * 0.66, "thin");
+    else if (kind === "tas") out = poly([[x, y + h * 0.7], [x + w * 0.15, y + h * 0.2], [x + w * 0.5, y], [x + w * 0.9, y + h * 0.25], [x + w, y + h * 0.75], [x + w * 0.5, y + h]], c);
+    else if (kind === "silindir") out = rect(x, y, w, h, c, 3) + line(x, y + h * 0.18, x + w, y + h * 0.18, "thin");
+    else if (kind === "kutuk") out = rect(x, y, w, h, c, h / 2.6) + circle(x + w - h * 0.38, cy, h * 0.22, "ghost");
+    else if (kind === "mantar") out = poly([[x + w * 0.1, y], [x + w * 0.9, y], [x + w, y + h], [x, y + h]], c);
+    else out = rect(x, y, w, h, c);
+    return out + (o.et ? text(cx, cy, o.et, { size: o.size || 11, halo: true }) : "");
+  }
+
+  // dinamometre(x,y,oku,o): üst kancası (x,y)'den başlar; gövde y+12…y+60; alt kanca ucu y+60+(o.uz ?? 14). oku: gösterge yazısı. o.sol: yazı solda.
+  function dinamometre(x, y, oku, o = {}) {
+    const uz = o.uz ?? 14;
+    return line(x, y, x, y + 12) + rect(x - 13, y + 12, 26, 48, "obj", 4) + line(x - 6, y + 24, x + 6, y + 24, "thin") + line(x - 6, y + 36, x + 6, y + 36, "thin") +
+      line(x - 6, y + 48, x + 6, y + 48, "thin") + line(x, y + 60, x, y + 60 + uz) +
+      (oku ? (o.sol ? text(x - 19, y + 36, oku, { a: "end", halo: true }) : text(x + 19, y + 36, oku, { a: "start", halo: true })) : "");
+  }
+
+  // kuvvetOku(x,y1,y2,et,o): (x,y1)'den (x,y2)'ye vurgulu ok; etiket yanda (o.sol: solda).
+  function kuvvetOku(x, y1, y2, et, o = {}) {
+    return arrow(x, y1, x, y2, "acc") + (et ? text(o.sol ? x - 6 : x + 6, (y1 + y2) / 2, et, { a: o.sol ? "end" : "start", cls: "acc", size: 12 }) : "");
+  }
+
+  // tasmaKabi(x,y,w,h,o): taşırma kabı; sıvı ağız hizasında (ağız y+h*0.22), sağ üstte oluk. Altına ölçü silindirini kapSivi ile çiz. o.damla: oluktan damla.
+  function tasmaKabi(x, y, w, h, o = {}) {
+    const sy = y + h * 0.22, yb = y + h;
+    let out = rect(x, sy, w, yb - sy, o.cls || "liq") + line(x, sy, x + w, sy, "liq-edge") + polyline([[x, y], [x, yb], [x + w, yb], [x + w, sy + 2]], "ln thick");
+    out += polyline([[x + w, y], [x + w, sy - 2], [x + w + 20, sy + 7]], "ln thick");
+    if (o.damla) out += circle(x + w + 21, sy + 17, 2.2, "head");
+    return out;
+  }
+
+  // balonSekli(cx,cy,rx,ry,o): balon (elips) + düğüm + ip (o.ip: ip boyu px). o.sepet: ip ucunda yük kutusu, o.et: balonun içine yazı.
+  function balonSekli(cx, cy, rx, ry, o = {}) {
+    const yb = cy + ry;
+    let out = path(`M${r(cx - rx)} ${r(cy)} A${r(rx)} ${r(ry)} 0 1 1 ${r(cx + rx)} ${r(cy)} A${r(rx)} ${r(ry)} 0 1 1 ${r(cx - rx)} ${r(cy)} Z`, o.cls || "obj");
+    out += poly([[cx, yb], [cx - 4, yb + 6], [cx + 4, yb + 6]], "obj");
+    if (o.ip) out += line(cx, yb + 6, cx, yb + 6 + o.ip) + (o.sepet ? rect(cx - 9, yb + 6 + o.ip, 18, 14, "obj", 2) : "");
+    return out + (o.et ? text(cx, cy, o.et, { size: o.size || 12, halo: true }) : "");
+  }
+
+  // gemiSekli(x,y,w,h,o): gövde (üst kenar y, su çizgisi çağıranda); o.kabin: üst yapı; o.yuk: üstte yük kutusu sayısı. Gövde alt kenarı y+h.
+  function gemiSekli(x, y, w, h, o = {}) {
+    let out = poly([[x, y], [x + w, y], [x + w - h * 0.6, y + h], [x + h * 0.6, y + h]], o.cls || "obj");
+    if (o.kabin) out += rect(x + w * 0.58, y - h * 0.55, w * 0.22, h * 0.55, "obj", 1) + line(x + w * 0.69, y - h * 0.55, x + w * 0.69, y - h * 0.85);
+    const n = o.yuk || 0, bw = Math.min(16, (w * 0.5) / Math.max(1, n));
+    for (let i = 0; i < n; i++) out += rect(x + w * 0.1 + i * (bw + 2), y - bw, bw, bw, "obj");
+    return out;
+  }
+
   root.QB_FIG = {
     yayCiz, duvar, tavan, yatayYay, duseyYay, sarkac, salinimGrafik,
     gezegen, uydu, yorunge, yorungeOdak, uzaklik, yuzeyYukseklik, kuvvetCifti,
     uTube, mercekSekli, kureselAynaSekli, hidrolikSekli,
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
-    simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
+    simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, isiIkili, kapSivi, cisimSekli, dinamometre, kuvvetOku, tasmaKabi, balonSekli, gemiSekli, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

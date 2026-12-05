@@ -570,7 +570,7 @@
       if (!where.every((w) => evaluate(w, scope))) continue;
 
       const type = kindOf(tpl);
-      const base = { tpl, seed, scope, dec, type, d: 0 };
+      const base = { tpl, seed, scope, dec, type, d: 0, ver };
 
       if (type === "statements") {
         const truth = tpl.statements.map((st) => !!evaluate(st.truth, scope));
@@ -785,6 +785,7 @@
     if (typeof inst.tpl.figure !== "function" || !root.QB_FIG) return "";
     const f = Object.create(root.QB_FIG);
     f.lang = lang;
+    f.dimHalo = inst.ver !== 1; // v2: ölçü etiketleri halo'lu (v1 şekli birebir kalır)
     f.n = (x, d) => formatNum(x, d, lang);
     f.$ = (key, d) => {
       const v = inst.scope[key];

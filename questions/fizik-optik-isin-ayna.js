@@ -59,7 +59,7 @@
         s.add(
           f.dashed(x, y, x, y + Math.min(dy, 40)),
           f.arrow(x, y, x + dx, y + dy, "acc", 8),
-          f.text(x + rr * Math.sin(b) + 4, y + rr * Math.cos(b) + 2, ang + "°", { a: "start", size: 11 }),
+          f.text(x + rr * Math.sin(b) + 4, y + rr * Math.cos(b) + 2, ang + "°", { a: "start", size: 11, halo: !!f.dimHalo }),
         );
         x += dx; y += dy;
       });
