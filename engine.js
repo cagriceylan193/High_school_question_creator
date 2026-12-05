@@ -491,12 +491,17 @@
   // v1 görünümü: kurgular yok sayılır; kalıpta 'v1' alt nesnesi varsa eski tanım onun üstüne yazılır
   const V1_CACHE = new WeakMap();
   function v1Tpl(tpl) {
-    if (!Array.isArray(tpl.scenarios) && !tpl.v1) return tpl;
+    if (!Array.isArray(tpl.scenarios) && !tpl.v1 && typeof tpl.figure !== "function") return tpl;
     let T = V1_CACHE.get(tpl);
     if (!T) {
       T = Object.assign({}, tpl, tpl.v1 || {});
       delete T.scenarios;
       delete T.v1;
+      // v1 = ad6e2be: şekillerde halo yoktu (ölçü etiketleri, kurgu sahneleri sonradan halo aldı)
+      if (typeof T.figure === "function") {
+        const fg0 = T.figure;
+        T.figure = function (v, f) { return String(fg0.call(this, v, f)).replace(/ class="halo"/g, "").replace(/ halo"/g, '"'); };
+      }
       V1_CACHE.set(tpl, T);
     }
     return T;

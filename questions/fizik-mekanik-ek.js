@@ -1711,6 +1711,10 @@
     ),
     figure: dsFig({ tip: "ip", fz: (v) => v.T }),
     // Kurgular: düşey çemberde merkezcil kuvvet = net kuvvet; nesne, kuvvetin cinsi ve yönü her kurguda farklıdır.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: undefined,
+    },
     scenarios: [
       {}, // 1: ipe bağlı top (gerilme)
       { // 2: lunapark çarkıfeleği: koltuğun tepkisi (üstte yukarı = merkezden dışa)

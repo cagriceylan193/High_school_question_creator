@@ -76,6 +76,10 @@
       "Ein Aquarium wird auf ein Gestell mit vier Beinen gestellt. Die Innenmaße der Bodenfläche des Aquariums betragen {L} cm × {W} cm, und das Wasser steht {hs} cm hoch. Das leere Aquarium (Glas, Filter und Deckel) hat die Masse {mg} kg, das Gestell die Masse {mt} kg. Jedes Bein berührt den Boden auf einer Fläche von {a} cm², und die Last verteilt sich gleichmäßig auf die vier Beine. Welchen Druck in kPa übt ein Bein des Gestells auf den Boden aus? (ρ<sub>Wasser</sub> = 1 g/cm³, g = 10 m/s²)",
     ),
     figure: (v, f) => sehpaSekli(f, { hs: v.hs, L: v.L, W: v.W, mg: v.mg, mt: v.mt, legs: 4, sivi: f.t({ tr: "su", en: "water", de: "Wasser" }), aEt: f.t({ tr: "her ayak: ", en: "each leg: ", de: "jedes Bein: " }) + v.a + " cm²" }),
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: undefined,
+    },
     scenarios: [
       {}, // 1: akvaryum
       { // 2: zeytinyağı atölyesi; suyun yerine özkütlesi farklı sıvı
@@ -544,6 +548,10 @@
       const s = f.svg(340, 220), px = 1.1, yb = 170;
       s.add(f.ground(20, 320, yb + 30), torBoru(f, 170, yb, v.h0 * px, "liq3"), f.dimV(200, yb - v.h0 * px, yb, f.n(v.h0) + " cm", false), f.text(170, yb - 130, f.t({ tr: "boşluk (vakum)", en: "vacuum", de: "Vakuum" }), { size: 11, cls: "mut", halo: true }), f.text(170, yb + 44, f.t({ tr: "cıva", en: "mercury", de: "Quecksilber" }), { size: 11, halo: true }));
       return s;
+    },
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: undefined,
     },
     scenarios: [
 

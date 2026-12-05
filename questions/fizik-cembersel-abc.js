@@ -70,6 +70,34 @@
     ),
     figure: konikFig({ kind: "ball", fix: "tavan" }),
     // Kurgular: konik sarkaç modeli (T·cosθ = m·g, T·sinθ = m·ω²·L·sinθ); nesne, askı ve sorulan büyüklük değişir.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(330, 215);
+        const ox = 165, oy = 28, Lp = 130;
+        const sn = Math.sqrt(1 - v.c * v.c);
+        const cy = oy + Lp * v.c, rx = Lp * sn, ry = Math.max(10, rx * 0.22);
+        const bx = ox + rx, by = cy;
+        // tavan (taramalar yukarıda)
+        let ceil = f.line(ox - 70, oy, ox + 70, oy);
+        for (let x = ox - 66; x <= ox + 70; x += 10) ceil += f.line(x, oy - 1, x - 7, oy - 8, "thin");
+        s.add(
+          ceil,
+          f.path(`M${ox - rx},${cy} A${rx},${ry} 0 1 0 ${ox + rx},${cy} A${rx},${ry} 0 1 0 ${ox - rx},${cy}`, "dash"),
+          f.dashed(ox, oy, ox, cy + ry + 6),
+          f.dashed(ox, cy, bx, by),
+          f.line(ox, oy, bx, by),
+          f.dot(ox, oy, 3.5),
+          f.text(ox - 12, oy + 12, "O", { cls: "b" }),
+          f.circle(bx, by, 9),
+          f.text(bx + 16, by - 12, "m", { a: "start" }),
+          f.text(ox + rx / 2 + 12, oy + (cy - oy) / 2 - 4, "L = " + f.$("L") + " m", { a: "start" }),
+          f.text(ox + rx / 2, cy + 12, "r", { cls: "mut" }),
+          f.arrow(ox - rx * 0.35, cy + ry * 0.94 + 0.5, ox - rx * 0.05, cy + ry + 0.5, "acc", 8),
+        );
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: taş, periyot → ip gerilmesi
       { // 2: kova, dakikadaki devir → ipin düşeyle yaptığı açının kosinüsü

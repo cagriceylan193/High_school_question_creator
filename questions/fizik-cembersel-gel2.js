@@ -83,6 +83,24 @@
       return s;
     },
     // Kurgular: aynı ip üzerinde iki cisim, aynı ω; her kurguda nesneler, düzenek ve sorulan büyüklük farklıdır.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(340, 230);
+        const cx = 170, cy = 115, sc = 100 / v.r2;
+        const x1 = cx + v.r1 * sc, x2 = cx + v.r2 * sc;
+        s.add(
+          f.circle(cx, cy, v.r1 * sc, "ghost"), f.circle(cx, cy, v.r2 * sc, "ghost"),
+          f.line(cx, cy, x2, cy),
+          f.dot(cx, cy, 3.5), f.text(cx - 10, cy + 14, "O", { cls: "b" }),
+          f.circle(x1, cy, 6), f.text(x1 - 4, cy + 18, "K", { cls: "b" }),
+          f.circle(x2, cy, 7), f.text(x2 + 8, cy + 16, "L", { cls: "b", a: "start" }),
+          f.arrow(x2, cy - 9, x2, cy - 38, "acc", 8),
+          f.text(cx, 222, f.t({ tr: "(üstten görünüş)", en: "(top view)", de: "(Draufsicht)" }), { cls: "mut" }),
+        );
+        return s;
+      },
+    },
     scenarios: (() => {
       // Üstten görünüş: O çivisi, K (iç) ve L (dış) cisimleri; hız okları yarıçapla orantılı uzunlukta.
       const icFig = (kind, lab) => (v, f) => {
@@ -184,6 +202,28 @@
     ),
     figure: masaFig({ on: "ball", hang: "box" }),
     // Kurgular: masadaki cismin merkezcil kuvveti, asılı cismin ağırlığına (ip gerilmesine) eşittir; cisimler ve sorulan büyüklük değişir.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(340, 220);
+        const hx = 170, hy = 70;
+        s.add(
+          f.poly([[40, 88], [290, 88], [320, 52], [70, 52]]),
+          f.line(48, 88, 48, 205), f.line(282, 88, 282, 205), f.line(312, 58, 312, 170, "thin"),
+          f.path(`M${hx - 85},${hy} A85,12 0 1 0 ${hx + 85},${hy} A85,12 0 1 0 ${hx - 85},${hy}`, "dash"),
+          f.line(hx, hy, hx + 85, hy),
+          f.circle(hx, hy, 2.5, "dot"),
+          f.circle(hx + 85, hy, 7),
+          f.text(hx + 96, hy - 12, "m", { a: "start" }),
+          f.text(hx + 42, hy - 9, "r", { cls: "mut" }),
+          f.arrow(hx - 10, hy + 12, hx + 18, hy + 12, "acc", 8),
+          f.line(hx, 88, hx, 160),
+          f.rect(hx - 16, 160, 32, 28),
+          f.text(hx, 174, "M"),
+        );
+        return s;
+      },
+    },
     scenarios: [
       {}, // 1: top, sürat sorulur
       { // 2: hokey diski, asılı cismin kütlesi sorulur

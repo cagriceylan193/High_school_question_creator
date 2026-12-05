@@ -106,6 +106,11 @@
       return s;
     },
     // Kurgular: paralel bağlama (ortak gerilim, akımlar toplanır), farklı bağlam ve bilinmeyen.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      distractors: ["V / (R1 + R2)", "V / R1", "V / R2", "2 * V / (R1 + R2)"],
+      decimals: undefined,
+    },
     scenarios: [
       {}, // 1: iki direnç, ana kol akımı (ana şablon)
       { // 2: ev tesisatı, üç cihaz paralel
@@ -240,6 +245,12 @@
     },
     figure: (v, f) => mixedCircuit(v, f, false),
     // Kurgular: karışık (seri + paralel) devre; farklı bağlantı, ölçü aleti ve bilinmeyen.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      distractors: ["V", "I * R1", "V / 2", "I * R3"],
+      where: undefined,
+      decimals: undefined,
+    },
     scenarios: [
       {}, // 1: R1 seri (R2 ∥ R3), R3'ün gerilimi (ana şablon)
       { // 2: iki seri çift paralel; orta noktalar arasındaki voltmetre
@@ -812,6 +823,10 @@
       de: "Ein Elektrogerät mit einer Leistung von {P} W läuft jeden Tag {t} Stunden. Wie viele kWh elektrische Energie verbraucht es in {n} Tagen?",
     },
     // Kurgular: elektrik enerjisi E = P · t (kWh); maliyet, sayaç, çok cihaz, süre.
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      distractors: ["P * t / 1000", "P * n / 1000", "P * t * n / 100", "P * t * n / 1000 * 2"],
+    },
     scenarios: [
       {}, // 1: tek cihaz, n günlük tüketim (ana şablon)
       { // 2: çamaşır makinesi, aylık maliyet
