@@ -769,7 +769,15 @@ const SOLVERS = {
       return { K: s.lK / s.sK, L: s.lL / s.sL, M: s.lM / s.sM };
     },
   },
-  "fiz-enerji-ray-siralama": { order: (s) => ({ L: G * (s.hK - s.hL), M: G * (s.hK - s.hM), N: G * (s.hK - s.hN) }) },
+  "fiz-enerji-ray-siralama": { order: (s) => {
+    // k1 Ek, k2 sürat, k3 Ep, k4 Ek/Ep, k5 v² (ilk sürat u0)
+    const k = s.kurgu || 1, h = { L: s.hL, M: s.hM, N: s.hN }, f = (fn) => ({ L: fn(h.L), M: fn(h.M), N: fn(h.N) });
+    if (k === 2) return f((x) => Math.sqrt(2 * G * (s.hK - x)));
+    if (k === 3) return f((x) => G * x);
+    if (k === 4) return f((x) => (G * (s.hK - x)) / (G * x));
+    if (k === 5) return f((x) => s.u0 * s.u0 + 2 * G * (s.hK - x));
+    return f((x) => G * (s.hK - x));
+  } },
   "fiz-madde-kup-siralama": { order: (s) => ({ K: s.mK / s.aK ** 3, L: s.mL / s.aL ** 3, M: s.mM / s.aM ** 3 }) },
   "fiz-basinc-kaplar-siralama": {
     order: (s) => {
