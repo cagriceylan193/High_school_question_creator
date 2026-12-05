@@ -94,7 +94,7 @@
     id: "fiz10-optik-genis-kaynak-golge-alani-degisim", subject: "fizik", topic: "optik", grade: 10, level: 2,
     vars: {
       Ds: { values: [2, 4, 6] }, Do: { values: [8, 10, 12] }, d: { values: [20, 30, 40, 50] }, LL: { values: [40, 60, 80, 100] }, L: "d + LL",
-      sc: { min: 1, max: 5 }, dl: { values: [10, 20] },
+      sc: { values: [1, 1, 1, 2, 3, 4, 4, 4, 5] }, dl: { values: [10, 20] },
       d2: "pick(sc, d + dl, d - dl, d, d, d)", L2: "if(sc == 3, L + dl, L)", Ds2: "if(sc == 4, Ds + 4, Ds)", Do2: "if(sc == 5, Do + 4, Do)",
       u1: du("Ds", "Do", "d", "L"), p1: dp("Ds", "Do", "d", "L"), u2: du("Ds2", "Do2", "d2", "L2"), p2: dp("Ds2", "Do2", "d2", "L2"),
     },

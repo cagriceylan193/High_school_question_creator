@@ -94,7 +94,6 @@
     vars: hv([25, 50], [1, 1.25, 1.5, 2], [0, 2, 4]),
     where: [
       "if(m == 1, oa > v1 + 0.01, if(m == 2, oa < v1 - 0.01, abs(oa - v1) < 0.000001))",
-      "n == 3 or v3 == v1",
     ],
     changes: [
       { label: T("Yer değiştirmenin büyüklüğü", "Magnitude of the displacement", "Betrag der Verschiebung"), before: "L", after: "if(n == 2, 0, L)" },
@@ -153,7 +152,18 @@
     // Kurgular: koşu yolu, velodrom, gölet kıyısı, kale surları, meydanda devriye
     scenarios: [
       {},
-      { text: T("Çember biçimli bir velodromun (bisiklet pistinin) yarıçapı {r} m'dir. Bir bisikletli A noktasından başlayıp şekildeki yönde pedal çeviriyor ve {if:k > 3|1 tam turu bitirdikten sonra |}çemberin {if:k == 1 or k == 5|altıda birini|{if:k == 3|altıda beşini|yarısını}}{if:k > 3| daha|} giderek B noktasında duruyor. Bu hareket {tdk} dakika sürdüğüne göre bisikletlinin A'dan B'ye {if:q == 1|ortalama hızının büyüklüğü|ortalama sürati} kaç m/s'dir? (π = 3 alınız.)",
+      { // velodrom: bisikletlinin sürati (alınan yol / süre) gerçekçi, 4–8 m/s
+        vars: {
+          r: { values: [30, 40, 45, 60, 75, 90] }, k: { min: 1, max: 5 }, tdk: { values: [1, 2] }, q: { values: [1, 2] },
+          fr: "pick(k, 1/6, 1/2, 5/6, 3/2, 7/6)",
+          ch: "pick(k, r, 2 * r, r, 2 * r, r)", arc: "6 * r * fr", t: "60 * tdk",
+          A: "if(q == 1, ch, arc) / t",
+          e1: "if(q == 1, arc, ch) / t",
+          e2: "if(q == 1, if(ch == r, 2 * r, r), 6 * r) / t",
+          e3: "60 * A", e4: "60 * e1",
+        },
+        where: [isInt("100 * A"), "A <= 8", "arc / t >= 4", "arc / t <= 8", ...distinct(["A", "e1", "e2", "e3", "e4"], 2)],
+        text: T("Çember biçimli bir velodromun (bisiklet pistinin) yarıçapı {r} m'dir. Bir bisikletli A noktasından başlayıp şekildeki yönde pedal çeviriyor ve {if:k > 3|1 tam turu bitirdikten sonra |}çemberin {if:k == 1 or k == 5|altıda birini|{if:k == 3|altıda beşini|yarısını}}{if:k > 3| daha|} giderek B noktasında duruyor. Bu hareket {tdk} dakika sürdüğüne göre bisikletlinin A'dan B'ye {if:q == 1|ortalama hızının büyüklüğü|ortalama sürati} kaç m/s'dir? (π = 3 alınız.)",
         "A circular velodrome (cycling track) has a radius of {r} m. A cyclist starts at A, rides in the direction shown and, {if:k > 3|after completing 1 full lap, |}covers {if:k == 1 or k == 5|one sixth|{if:k == 3|five sixths|half}} of the circle{if:k > 3| more|}, stops at B. The ride takes {tdk} min. What is the cyclist's {if:q == 1|magnitude of average velocity|average speed} from A to B, in m/s? (Take π = 3.)",
         "Eine kreisförmige Radrennbahn hat den Radius {r} m. Ein Radfahrer startet in A, fährt in der gezeigten Richtung {if:k > 3|nach 1 voller Runde |}{if:k == 1 or k == 5|ein Sechstel|{if:k == 3|fünf Sechstel|die Hälfte}} des Kreises{if:k > 3| zusätzlich|} und hält in B. Die Fahrt dauert {tdk} min. Wie groß ist {if:q == 1|der Betrag seiner mittleren Geschwindigkeit|sein Durchschnittstempo} von A nach B in m/s? (Nimm π = 3.)") },
       { text: T("Çember biçimli küçük bir göletin kıyısındaki yürüyüş yolunun yarıçapı {r} m'dir. Köpeğini gezdiren biri A noktasından başlayıp şekildeki yönde yürüyor ve {if:k > 3|1 tam turu bitirdikten sonra |}çemberin {if:k == 1 or k == 5|altıda birini|{if:k == 3|altıda beşini|yarısını}}{if:k > 3| daha|} yürüyerek B noktasındaki bankta oturuyor. Yürüyüş {tdk} dakika sürdüğüne göre A'dan B'ye {if:q == 1|ortalama hızın büyüklüğü|ortalama sürat} kaç m/s'dir? (π = 3 alınız.)",
