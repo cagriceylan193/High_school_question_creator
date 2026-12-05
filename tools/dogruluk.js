@@ -722,7 +722,11 @@ const SOLVERS = {
   },
   "fiz-kaldirma-tuz": {
     changes: (s) => {
+      const k = s.kurgu || 1;
       const Fk = (d) => (s.dC <= d ? s.dC : d), sub = (d) => (s.dC <= d ? s.dC / d : 1);
+      if (k === 3) return [[s.dC, s.dC], [Fk(s.d1), Fk(s.d2)], [sub(s.d1), sub(s.d2)]];                 // yüzen tekne: G ve F_k sabit
+      if (k === 4) return [[s.d1, s.d2], [s.dC - s.d1, s.dC - s.d2]];                                  // batık cisim: F_k ~ d_sıvı, okuma ~ dC - d
+      if (k === 5) { const out = (dc) => Math.max(0, 1 - dc / s.d1); return [[s.dC, Math.min(s.dC2, s.d1)], [out(s.dC), out(s.dC2)]]; }
       return [[Fk(s.d1), Fk(s.d2)], [sub(s.d1), sub(s.d2)]];
     },
   },
@@ -732,7 +736,16 @@ const SOLVERS = {
       return [R(s.vK, s.angK) > R(s.vL, s.angL) + 1e-9, tf(s.vK, s.angK) > tf(s.vL, s.angL) + 1e-9, s.vL * COS[s.angL] > s.vK * COS[s.angK] + 1e-9];
     },
   },
-  "fiz-kaldirma-yargi": { statements: (s) => [s.dK < s.dS, s.dL === s.dS, s.dM <= s.dS] },
+  "fiz-kaldirma-yargi": {
+    statements: (s) => {
+      const k = s.kurgu || 1;
+      if (k === 2) { const F = (d) => Math.min(d, s.dS); return [s.dK <= s.dS, F(s.dL) > F(s.dM) + 1e-9, Math.abs(F(s.dK) - F(s.dL)) < 1e-9]; }
+      if (k === 3) { const R = (d) => s.dc - d; return [R(s.dZ) < R(s.dX) - 1e-9 && R(s.dZ) < R(s.dY) - 1e-9, Math.abs(R(s.dX) - R(s.dY)) < 1e-9, R(s.dX) > R(s.dY) + 1e-9]; }
+      if (k === 4) return [s.dK < s.dS, Math.abs(s.dL - s.dS) < 1e-9, s.dM < s.dS];
+      if (k === 5) { const d = (V) => s.m / V; return [d(s.VK) < s.dS - 1e-9, Math.abs(d(s.VL) - s.dS) < 1e-9, d(s.VM) > s.dS + 1e-9]; }
+      return [s.dK < s.dS, s.dL === s.dS, s.dM <= s.dS];
+    },
+  },
   // --- ek şablonlar 2 (fizik-ek2.js): kütle çekimi, atom, momentum ---
   "fiz12-kutle-cekim-yukseklik": (s) => { const R = 1, d = R + s.k * R; return s.Gw * (R / d) ** 2; },
   "fiz12-kutle-cekim-gezegen-ozkutle": (s) => { const M = s.dd * s.n ** 3; return (G * M) / s.n ** 2; },
