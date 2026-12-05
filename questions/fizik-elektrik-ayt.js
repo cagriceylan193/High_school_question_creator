@@ -60,6 +60,25 @@
 
   // ---------- 2) Karma bağlı üç sığaçta enerji sıralaması (devre şekilli) ----------
   // C₁ doğrudan üretece, C₂ ile C₃ seri olarak C₁'e paralel. U = Q²/(2C) = ½·C·V².
+  // Sığaç devresi şekilleri (karma enerji sıralaması): K, L–M seri kolu ile paralel; düzen ve eleman yerleri kurguya göre değişir.
+  const SIGAC_KARMA = (o) => (v, f) => {
+    const s = f.svg(320, 224);
+    const L = o.sol || 40, R = o.sag || 280, mid = (L + R) / 2;
+    const yU = o.pilUst ? 40 : 180, yA = o.pilUst ? 105 : 45, yB = o.pilUst ? 165 : 115;   // pil teli, ilk kol, ikinci kol
+    const kUst = o.kUst !== false, yK = kUst ? yA : yB, yLM = kUst ? yB : yA;
+    if (o.kutu) s.add(f.rect(L - 18, 20, R - L + 36, 198, "ghost", 8), f.text(R + 18, 9, o.kutu, { cls: "mut", a: "end" }));
+    s.add(f.line(L, yU, L, o.pilUst ? 165 : 45), f.line(R, yU, R, o.pilUst ? 165 : 45));
+    if (o.hat) s.add(f.text(R - 8, yU - 14, o.hat, { cls: "mut", a: "end" }));
+    const bx1 = o.anahtar ? 150 : 120, bx2 = o.anahtar ? 230 : 200;
+    const bat = () => { s.add(f.line(L, yU, o.anahtar ? L + 20 : bx1, yU), f.battery(bx1, yU, bx2, yU, f.n(v.V) + " V"), f.line(bx2, yU, R, yU));
+      if (o.anahtar) s.add(f.switchClosed(L + 20, yU, L + 70, "S"), f.line(L + 70, yU, bx1, yU)); };
+    const kk = () => s.add(f.kondansator(L, R, yK, "K"));
+    const lm = () => s.add(f.kondansator(L, mid, yLM, "L"), f.kondansator(mid, R, yLM, "M"), f.dot(mid, yLM, 2.5));
+    const sira = [[o.pilUst ? 40 : 180, bat], [yK, kk], [yLM, lm]].sort((a, b) => a[0] - b[0]);
+    sira.forEach(([, g]) => g());
+    return s;
+  };
+
   QB.add({
     id: "fiz-sigac-karma-enerji-siralama",
     subject: "fizik", topic: "elektrikalan", grade: 11, level: 3,
@@ -88,6 +107,26 @@
       s.add(f.line(L, yb, 120, yb), f.battery(120, yb, 200, yb, f.n(v.V) + " V"), f.line(200, yb, R, yb));
       return s;
     },
+    // Kurgular: sığaçlar + üreteç, breadboard (anahtarlı), oyuncak robot yedek gücü (anahtarlı), flaş devresi, bellek yedekleme (anahtarlı)
+    scenarios: [
+      { figure: SIGAC_KARMA({}) },
+      { figure: SIGAC_KARMA({ pilUst: true, anahtar: true, kUst: false, kutu: "breadboard" }), text: T(
+        "Bir öğrenci lehimsiz devre tahtası (breadboard) üzerinde, başlangıçta yüksüz K, L ve M sığaçlarını (C<sub>K</sub> = {C1} μF, C<sub>L</sub> = {C2} μF, C<sub>M</sub> = {C3} μF) {V} V'luk bir üretece şekildeki gibi bağlıyor; devredeki S anahtarını kapatıp sığaçların dolmasını bekliyor. Sığaçlar tamamen dolduğunda depoladıkları enerjiler E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+        "On a solderless breadboard, a student connects initially uncharged capacitors K, L and M (C<sub>K</sub> = {C1} μF, C<sub>L</sub> = {C2} μF, C<sub>M</sub> = {C3} μF) to a {V} V supply as shown, closes switch S and waits for the capacitors to charge. When they are fully charged, how are the energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> stored in them related?",
+        "Auf einem Steckbrett schließt ein Schüler die anfangs ungeladenen Kondensatoren K, L und M (C<sub>K</sub> = {C1} μF, C<sub>L</sub> = {C2} μF, C<sub>M</sub> = {C3} μF) wie abgebildet an eine {V}-V-Quelle an, schließt den Schalter S und wartet, bis die Kondensatoren geladen sind. Wie verhalten sich die gespeicherten Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>, wenn die Kondensatoren vollständig geladen sind?") },
+      { figure: SIGAC_KARMA({ anahtar: true, kUst: false }), text: T(
+        "Bir oyuncak robotun yedek güç devresinde, başlangıçta yüksüz K, L ve M sığaçları (C<sub>K</sub> = {C1} μF, C<sub>L</sub> = {C2} μF, C<sub>M</sub> = {C3} μF) {V} V'luk bir pil yuvasına şekildeki gibi bağlanıyor ve S anahtarı kapatılıyor. Sığaçlar tamamen dolduğunda depoladıkları enerjiler E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+        "In the backup power circuit of a toy robot, initially uncharged capacitors K, L and M (C<sub>K</sub> = {C1} μF, C<sub>L</sub> = {C2} μF, C<sub>M</sub> = {C3} μF) are connected to a {V} V battery holder as shown, and switch S is closed. When they are fully charged, how are the energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> stored in them related?",
+        "In der Notstromschaltung eines Spielzeugroboters werden die anfangs ungeladenen Kondensatoren K, L und M (C<sub>K</sub> = {C1} μF, C<sub>L</sub> = {C2} μF, C<sub>M</sub> = {C3} μF) wie abgebildet an einen {V}-V-Batteriehalter angeschlossen, und der Schalter S wird geschlossen. Wie verhalten sich die gespeicherten Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>, wenn die Kondensatoren vollständig geladen sind?") },
+      { figure: SIGAC_KARMA({ pilUst: true }), text: T(
+        "Bir fotoğraf makinesinin flaş devresini inceleyen öğrenci, başlangıçta yüksüz K, L ve M sığaçlarının (C<sub>K</sub> = {C1} μF, C<sub>L</sub> = {C2} μF, C<sub>M</sub> = {C3} μF) {V} V'luk bir kaynağa şekildeki gibi bağlandığını görüyor. Sığaçlar tamamen dolduğunda depoladıkları enerjiler E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+        "A student studying a camera's flash circuit finds that initially uncharged capacitors K, L and M (C<sub>K</sub> = {C1} μF, C<sub>L</sub> = {C2} μF, C<sub>M</sub> = {C3} μF) are connected to a {V} V source as shown. When they are fully charged, how are the energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> stored in them related?",
+        "Eine Schülerin untersucht die Blitzschaltung einer Kamera und stellt fest, dass die anfangs ungeladenen Kondensatoren K, L und M (C<sub>K</sub> = {C1} μF, C<sub>L</sub> = {C2} μF, C<sub>M</sub> = {C3} μF) wie abgebildet an eine {V}-V-Quelle angeschlossen sind. Wie verhalten sich die gespeicherten Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>, wenn die Kondensatoren vollständig geladen sind?") },
+      { figure: SIGAC_KARMA({ sol: 55, sag: 265, anahtar: true, hat: "Vcc" }), text: T(
+        "Bir bilgisayar kartında bellek yedekleme devresindeki, başlangıçta yüksüz K, L ve M sığaçları (C<sub>K</sub> = {C1} μF, C<sub>L</sub> = {C2} μF, C<sub>M</sub> = {C3} μF), kart çalışırken {V} V'luk besleme hattına şekildeki gibi bağlıdır; S anahtarı kapalıdır ve sığaçlar tamamen dolmuştur. Sığaçlar tamamen dolduğunda depoladıkları enerjiler E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+        "In the memory backup circuit on a computer board, the initially uncharged capacitors K, L and M (C<sub>K</sub> = {C1} μF, C<sub>L</sub> = {C2} μF, C<sub>M</sub> = {C3} μF) are connected to the {V} V supply line as shown while the board runs; switch S is closed and the capacitors are fully charged. When they are fully charged, how are the energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> stored in them related?",
+        "Im Speicher-Pufferkreis einer Computerplatine sind die anfangs ungeladenen Kondensatoren K, L und M (C<sub>K</sub> = {C1} μF, C<sub>L</sub> = {C2} μF, C<sub>M</sub> = {C3} μF) beim Betrieb wie abgebildet an die {V}-V-Versorgungsleitung angeschlossen; der Schalter S ist geschlossen und die Kondensatoren sind vollständig geladen. Wie verhalten sich die gespeicherten Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>, wenn die Kondensatoren vollständig geladen sind?") },
+    ],
   });
 
   // ---------- 3) Eş potansiyel çizgileri: alan, iş ve yön yargıları (şekilli) ----------

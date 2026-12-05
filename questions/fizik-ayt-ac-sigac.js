@@ -82,6 +82,23 @@
   });
 
   // ---------- 3) Seri–paralel sığaçlar: bir sığacın yükü (devre şekilli) ----------
+  // Sığaç devresi şekilleri (seri–paralel yük): C1, C2 ∥ C3 ile seri; pil yeri, anahtar ve kart çerçevesi kurguya göre değişir.
+  const SIGAC_SP = (o) => (v, f) => {
+    const s = f.svg(320, 222);
+    const L = 40, Rt = 280, xn = 160;
+    const yU = o.pilUst ? 38 : 172, y1 = o.pilUst ? 98 : 50, y3 = o.pilUst ? 160 : 115;
+    if (o.kutu) s.add(f.rect(L - 18, 18, Rt - L + 36, 200, "ghost", 8), f.text(Rt + 18, 8, o.kutu, { cls: "mut", a: "end" }));
+    const bx1 = o.anahtar ? 150 : 120, bx2 = o.anahtar ? 230 : 200;
+    const bat = () => { s.add(f.line(L, yU, o.anahtar ? L + 20 : bx1, yU), f.battery(bx1, yU, bx2, yU, f.n(v.V) + " V"), f.line(bx2, yU, Rt, yU));
+      if (o.anahtar) s.add(f.switchClosed(L + 20, yU, L + 70, "S"), f.line(L + 70, yU, bx1, yU));
+      if (o.hat) s.add(f.text(Rt - 8, yU - 14, o.hat, { cls: "mut", a: "end" })); };
+    s.add(f.line(L, y1, L, yU), f.line(Rt, Math.min(y1, yU), Rt, Math.max(y3, yU)));
+    if (o.pilUst) bat();
+    s.add(f.kondansator(L, xn, y1, "C_1"), f.kondansator(xn, Rt, y1, "C_2"),
+      f.line(xn, y1, xn, y3), f.kondansator(xn, Rt, y3, "C_3"));
+    if (!o.pilUst) bat();
+    return s;
+  };
   QB.add({
     id: "fiz-sigac-seri-paralel-yuk",
     subject: "fizik", topic: "elektrikalan", grade: 11, level: 2,
@@ -117,22 +134,48 @@
       );
       return s;
     },
+    // Kurgular: sığaçlar + üreteç, flaş sığaç bankası (pil üstte), laboratuvar anahtarlı devre, breadboard robot devresi, ses yükselticisi besleme filtresi
+    scenarios: [
+      { figure: SIGAC_SP({}) },
+      { figure: SIGAC_SP({ pilUst: true, hat: "Vcc" }), text: T(
+        "Bir fotoğraf makinesinin flaş devresinde, başlangıçta yüksüz C<sub>1</sub> = {C1} μF, C<sub>2</sub> = {C2} μF ve C<sub>3</sub> = {C3} μF sığaçları, {V} V'luk bir kaynağa şekildeki gibi bağlanıyor. Sığaçlar tamamen dolduğunda C<sub>2</sub> sığacının yükü kaç μC olur?",
+        "In the flash circuit of a camera, initially uncharged capacitors C<sub>1</sub> = {C1} μF, C<sub>2</sub> = {C2} μF and C<sub>3</sub> = {C3} μF are connected to a {V} V source as shown. When the capacitors are fully charged, what is the charge on C<sub>2</sub>, in μC?",
+        "In der Blitzschaltung einer Kamera werden die anfangs ungeladenen Kondensatoren C<sub>1</sub> = {C1} μF, C<sub>2</sub> = {C2} μF und C<sub>3</sub> = {C3} μF wie abgebildet an eine {V}-V-Quelle angeschlossen. Welche Ladung in μC trägt C<sub>2</sub>, wenn die Kondensatoren vollständig geladen sind?") },
+      { figure: SIGAC_SP({ anahtar: true }), text: T(
+        "Okul laboratuvarında bir öğrenci, başlangıçta yüksüz C<sub>1</sub> = {C1} μF, C<sub>2</sub> = {C2} μF ve C<sub>3</sub> = {C3} μF sığaçlarını {V} V'luk bir üretece şekildeki gibi bağlıyor ve S anahtarını kapatarak sığaçların dolmasını bekliyor. Sığaçlar tamamen dolduğunda C<sub>2</sub> sığacının yükü kaç μC olur?",
+        "In the school lab, a student connects initially uncharged capacitors C<sub>1</sub> = {C1} μF, C<sub>2</sub> = {C2} μF and C<sub>3</sub> = {C3} μF to a {V} V supply as shown, closes switch S and waits for the capacitors to charge. When the capacitors are fully charged, what is the charge on C<sub>2</sub>, in μC?",
+        "Im Schullabor schließt ein Schüler die anfangs ungeladenen Kondensatoren C<sub>1</sub> = {C1} μF, C<sub>2</sub> = {C2} μF und C<sub>3</sub> = {C3} μF wie abgebildet an eine {V}-V-Quelle an, schließt den Schalter S und wartet, bis die Kondensatoren geladen sind. Welche Ladung in μC trägt C<sub>2</sub>, wenn die Kondensatoren vollständig geladen sind?") },
+      { figure: SIGAC_SP({ pilUst: true, anahtar: true, kutu: "breadboard" }), text: T(
+        "Bir robot kolunun denetim devresini lehimsiz devre tahtası (breadboard) üzerinde kuran takım, başlangıçta yüksüz C<sub>1</sub> = {C1} μF, C<sub>2</sub> = {C2} μF ve C<sub>3</sub> = {C3} μF sığaçlarını {V} V'luk bataryaya şekildeki gibi bağlıyor ve S anahtarını kapatıyor. Sığaçlar tamamen dolduğunda C<sub>2</sub> sığacının yükü kaç μC olur?",
+        "A team building a robot arm's control circuit on a solderless breadboard connects initially uncharged capacitors C<sub>1</sub> = {C1} μF, C<sub>2</sub> = {C2} μF and C<sub>3</sub> = {C3} μF to a {V} V battery as shown and closes switch S. When the capacitors are fully charged, what is the charge on C<sub>2</sub>, in μC?",
+        "Ein Team, das die Steuerschaltung eines Roboterarms auf einem Steckbrett aufbaut, schließt die anfangs ungeladenen Kondensatoren C<sub>1</sub> = {C1} μF, C<sub>2</sub> = {C2} μF und C<sub>3</sub> = {C3} μF wie abgebildet an eine {V}-V-Batterie an und schließt den Schalter S. Welche Ladung in μC trägt C<sub>2</sub>, wenn die Kondensatoren vollständig geladen sind?") },
+      { figure: SIGAC_SP({ kutu: "PCB", hat: "Vcc" }), text: T(
+        "Bir ses yükseltecinin devre kartında besleme filtresi olarak kullanılan, başlangıçta yüksüz C<sub>1</sub> = {C1} μF, C<sub>2</sub> = {C2} μF ve C<sub>3</sub> = {C3} μF sığaçları, {V} V'luk besleme hattına şekildeki gibi bağlanıyor. Sığaçlar tamamen dolduğunda C<sub>2</sub> sığacının yükü kaç μC olur?",
+        "On the circuit board of an audio amplifier, initially uncharged capacitors C<sub>1</sub> = {C1} μF, C<sub>2</sub> = {C2} μF and C<sub>3</sub> = {C3} μF used as a supply filter are connected to the {V} V supply line as shown. When the capacitors are fully charged, what is the charge on C<sub>2</sub>, in μC?",
+        "Auf der Platine eines Audioverstärkers werden die anfangs ungeladenen Kondensatoren C<sub>1</sub> = {C1} μF, C<sub>2</sub> = {C2} μF und C<sub>3</sub> = {C3} μF, die als Siebglied der Versorgung dienen, wie abgebildet an die {V}-V-Versorgungsleitung angeschlossen. Welche Ladung in μC trägt C<sub>2</sub>, wenn die Kondensatoren vollständig geladen sind?") },
+    ],
   });
 
   // ---------- 4) Levhalı sığaç: bağlı / ayrılmış iken aralık, yalıtkan, alan değişimi ----------
   // b = 1 üretece bağlı (V sabit), 2 dolduktan sonra ayrılmış (Q sabit).
   // a = 1 aralık 2 katı, 2 aralık yarı, 3 aralık tamamen yalıtkanla dolduruluyor (κ), 4 karşılıklı alan yarıya iniyor.
+  // Levha bağlantı değişimi: kurgular yalnız belirli bir işlemi (aralık, yalıtkan, alan) sorar; a kümesini kurgu belirler.
+  const LBV = (a) => ({
+    b: { values: [1, 2] }, a,
+    kap: { values: [2, 3, 4, 5] },
+    dmm: { values: [2, 3, 4, 5, 6] },
+    Cr: "pick(a, 0.5, 2, kap, 0.5)",            // yeni sığa / eski sığa
+    dr: "pick(a, 2, 0.5, 1, 1)",                // yeni aralık / eski aralık
+    Q2: "if(b == 1, Cr, 1)", V2: "if(b == 1, 1, 1 / Cr)", E2: "V2 / dr",
+  });
+  const LBT = (tr, en, de, ftr, fen, fde) => ({ text: T(
+    tr + " {if:b == 1|Sığaç üretece bağlı kalırken|Sığaç üreteçten ayrıldıktan sonra} " + ftr + " Buna göre sığacın levhalarındaki yük, levhalar arasındaki potansiyel farkı ve elektrik alan nasıl değişir?",
+    en + " {if:b == 1|While the capacitor stays connected to the battery,|After the capacitor is disconnected from the battery,} " + fen + " How do the charge on the plates, the potential difference between the plates and the electric field between them change?",
+    de + " {if:b == 1|Während der Kondensator mit der Quelle verbunden bleibt,|Nachdem der Kondensator von der Quelle getrennt wurde,} " + fde + " Wie ändern sich die Ladung auf den Platten, die Spannung zwischen den Platten und das elektrische Feld zwischen ihnen?") });
   QB.add({
     id: "fiz-sigac-levha-baglanti-degisim",
     subject: "fizik", topic: "elektrikalan", grade: 11, level: 3,
-    vars: {
-      b: { values: [1, 2] }, a: { min: 1, max: 4 },
-      kap: { values: [2, 3, 4, 5] },
-      dmm: { values: [2, 3, 4, 5, 6] },
-      Cr: "pick(a, 0.5, 2, kap, 0.5)",            // yeni sığa / eski sığa
-      dr: "pick(a, 2, 0.5, 1, 1)",                // yeni aralık / eski aralık
-      Q2: "if(b == 1, Cr, 1)", V2: "if(b == 1, 1, 1 / Cr)", E2: "V2 / dr",
-    },
+    vars: LBV({ min: 1, max: 4 }),
     changes: [
       { label: T("Levhalardaki yük", "Charge on the plates", "Ladung auf den Platten"), before: "1", after: "Q2" },
       { label: T("Levhalar arasındaki potansiyel farkı", "Potential difference between the plates", "Spannung zwischen den Platten"), before: "1", after: "V2" },
@@ -149,6 +192,38 @@
         flat("a", ["wird der Plattenabstand auf {=2*dmm} mm vergrößert.", "wird der Plattenabstand auf {=dmm/2} mm verkleinert.", "wird der Raum zwischen den Platten vollständig mit einem Isolator der Dielektrizitätszahl {kap} gefüllt.", "wird eine Platte in ihrer Ebene verschoben, sodass die sich gegenüberliegende Fläche halbiert wird."]) +
         " Wie ändern sich die Ladung auf den Platten, die Spannung zwischen den Platten und das elektrische Feld zwischen ihnen?",
     ),
+    // Kurgular: sığaç + üreteç, kondansatör mikrofon (aralık), nem sensörü (yalıtkan), radyo ayar sığacı (kesişim alanı), yağ seviyesi sensörü / yakınlık tuşu
+    scenarios: [
+      {},
+      { vars: LBV({ values: [1, 2] }), ...LBT(
+        "Bir kondansatör mikrofonun levhaları arasında hava vardır ve levhalar arasındaki uzaklık {dmm} mm'dir; mikrofonun düzlem levhalı sığacı bir üretece bağlanarak tamamen dolduruluyor.",
+        "The plates of a condenser microphone have air between them and are {dmm} mm apart; its parallel-plate capacitor is fully charged by a battery.",
+        "Zwischen den Platten eines Kondensatormikrofons ist Luft, der Plattenabstand beträgt {dmm} mm; der Plattenkondensator wird an einer Quelle vollständig geladen.",
+        flat("a", ["gelen ses basıncı hareketli levhayı geriye iterek levhalar arasındaki uzaklığı {=2*dmm} mm'ye çıkarıyor.", "gelen ses basıncı hareketli levhayı ileri iterek levhalar arasındaki uzaklığı {=dmm/2} mm'ye indiriyor."]),
+        flat("a", ["the sound pressure pushes the moving plate back so that the separation grows to {=2*dmm} mm.", "the sound pressure pushes the moving plate forward so that the separation shrinks to {=dmm/2} mm."]),
+        flat("a", ["drückt der Schalldruck die bewegliche Platte zurück, sodass der Abstand auf {=2*dmm} mm wächst.", "drückt der Schalldruck die bewegliche Platte vor, sodass der Abstand auf {=dmm/2} mm schrumpft."])) },
+      { vars: LBV({ values: [3] }), ...LBT(
+        "Bir tahıl ambarındaki nem sensörünün levhaları arasında hava vardır ve levhalar arasındaki uzaklık {dmm} mm'dir; sensörün düzlem levhalı sığacı bir üretece bağlanarak tamamen dolduruluyor.",
+        "The plates of a moisture sensor in a grain store have air between them and are {dmm} mm apart; the sensor's parallel-plate capacitor is fully charged by a battery.",
+        "Zwischen den Platten eines Feuchtesensors in einem Getreidelager ist Luft, der Plattenabstand beträgt {dmm} mm; der Plattenkondensator des Sensors wird an einer Quelle vollständig geladen.",
+        "levhaların arası, nemli tahılın dielektrik sabiti {kap} olan bir malzeme gibi davranmasıyla tamamen doluyor.",
+        "the space between the plates is completely filled by damp grain that acts like a material of dielectric constant {kap}.",
+        "wird der Raum zwischen den Platten vollständig mit feuchtem Getreide gefüllt, das wie ein Stoff mit der Dielektrizitätszahl {kap} wirkt.") },
+      { vars: LBV({ values: [4] }), ...LBT(
+        "Bir radyonun ayar sığacında levhalar arasında hava vardır ve levhalar arasındaki uzaklık {dmm} mm'dir; bu düzlem levhalı sığaç bir üretece bağlanarak tamamen dolduruluyor.",
+        "In a radio's tuning capacitor there is air between the plates, which are {dmm} mm apart; this parallel-plate capacitor is fully charged by a battery.",
+        "Im Abstimmkondensator eines Radios ist zwischen den Platten Luft, der Plattenabstand beträgt {dmm} mm; dieser Plattenkondensator wird an einer Quelle vollständig geladen.",
+        "ayar düğmesi çevrilerek levhalardan biri kendi düzleminde kaydırılıyor ve levhaların karşılıklı alanı yarıya iniyor.",
+        "the tuning knob is turned so that one plate slides in its own plane and the overlapping area of the plates is halved.",
+        "wird am Abstimmknopf gedreht, sodass eine Platte in ihrer Ebene verschoben und die gegenüberliegende Fläche halbiert wird.") },
+      { vars: LBV({ values: [1, 3] }), ...LBT(
+        "Bir yakıt deposundaki seviye sensörünün düzlem levhalı sığacında levhalar arasında hava vardır ve levhalar arasındaki uzaklık {dmm} mm'dir; sığaç bir üretece bağlanarak tamamen dolduruluyor.",
+        "In the parallel-plate capacitor of a level sensor in a fuel tank there is air between the plates, which are {dmm} mm apart; the capacitor is fully charged by a battery.",
+        "Im Plattenkondensator eines Füllstandssensors in einem Kraftstofftank ist zwischen den Platten Luft, der Plattenabstand beträgt {dmm} mm; der Kondensator wird an einer Quelle vollständig geladen.",
+        flat("a", ["bir bakım sırasında levhalar gevşeyip aralarındaki uzaklık {=2*dmm} mm'ye çıkıyor.", "", "yakıt yükselerek levhaların arasını, dielektrik sabiti {kap} olan sıvıyla tamamen dolduruyor."]),
+        flat("a", ["during maintenance the plates come loose and the separation grows to {=2*dmm} mm.", "", "the fuel rises and completely fills the space between the plates with a liquid of dielectric constant {kap}."]),
+        flat("a", ["lösen sich bei Wartungsarbeiten die Platten, und der Abstand wächst auf {=2*dmm} mm.", "", "steigt der Kraftstoff und füllt den Raum zwischen den Platten vollständig mit einer Flüssigkeit der Dielektrizitätszahl {kap}."])) },
+    ],
   });
 
   // ---------- 5) Kareli düzlemde iki noktasal yük: üç noktanın potansiyel sıralaması (şekilli) ----------
