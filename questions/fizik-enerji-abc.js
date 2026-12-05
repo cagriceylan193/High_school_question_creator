@@ -422,35 +422,86 @@
       {}, // 1: ana şablon
       { // 2: balkondan atılan nesneler
         figure: atisSekil({ kind: "block", bina: true, ad: { tr: "bina", en: "building", de: "Gebäude" }, col: { tr: "Cisim", en: "Object", de: "Körper" } }),
+        items: { K: "mK * qK", L: "mL * qL", M: "mM * qM" },
+        lures: [{ K: "qK", L: "qL", M: "qM" }, { K: "mK", L: "mL", M: "mM" }, { K: "hK", L: "hL", M: "hM" }],
+        symbol: "E",
+        where: [
+          differs((x) => `m${x} * q${x}`, (x) => `q${x}`),
+          differs((x) => `m${x} * q${x}`, (x) => `m${x}`),
+          differs((x) => `m${x} * q${x}`, (x) => `h${x}`),
+        ],
         text: T(
-          "K, L ve M cisimleri bir binanın farklı katlarından, farklı süratlerle ve tablodaki yönlerde atılıyor. Cisimlerin kütleleri, atıldıkları yükseklikler, atış süratleri ve atış yönleri (↑ düşey yukarı, → yatay, ↓ düşey aşağı) tabloda verilmiştir. Hava direnci önemsenmediğine göre cisimlerin yere çarptıkları andaki süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
-          "Objects K, L and M are thrown from different floors of a building, at different speeds and in the directions shown in the table. The masses, launch heights, launch speeds and launch directions (↑ vertically up, → horizontal, ↓ vertically down) are given in the table. Ignoring air resistance, how are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> with which the objects hit the ground related? (g = 10 m/s²)",
-          "Die Körper K, L und M werden aus verschiedenen Stockwerken eines Gebäudes mit unterschiedlichen Geschwindigkeiten und in den in der Tabelle angegebenen Richtungen geworfen. Massen, Abwurfhöhen, Abwurfgeschwindigkeiten und Abwurfrichtungen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten) stehen in der Tabelle. Wie verhalten sich die Geschwindigkeiten v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub>, mit denen die Körper auf dem Boden aufprallen, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)",
+          "K, L ve M cisimleri bir binanın farklı katlarından, tablodaki kütle, yükseklik, atış sürati ve yönle atılıyor (↑ düşey yukarı, → yatay, ↓ düşey aşağı). Hava direnci önemsenmediğine göre cisimlerin yere çarptıkları andaki kinetik enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
+          "Objects K, L and M are thrown from different floors of a building with the mass, height, launch speed and direction given in the table (↑ vertically up, → horizontal, ↓ vertically down). Ignoring air resistance, how are the kinetic energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of the objects as they hit the ground related? (g = 10 m/s²)",
+          "Die Körper K, L und M werden aus verschiedenen Stockwerken eines Gebäudes mit den in der Tabelle angegebenen Werten für Masse, Höhe, Abwurfgeschwindigkeit und Richtung geworfen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten). Wie verhalten sich die kinetischen Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> der Körper beim Aufprall auf den Boden, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)",
         ),
+        steps: {
+          tr: ["Yön önemsizdir: v² = u² + 2·g·h. Kinetik enerji E = ½·m·v² olduğundan kütle de sıralamayı etkiler.", "E<sub>K</sub> = ½ · {mK} · {qK} = {=0.5*EK} J, E<sub>L</sub> = ½ · {mL} · {qL} = {=0.5*EL} J, E<sub>M</sub> = ½ · {mM} · {qM} = {=0.5*EM} J."],
+          en: ["Direction does not matter: v² = u² + 2·g·h. Since E = ½·m·v², the mass also affects the order.", "E<sub>K</sub> = ½ · {mK} · {qK} = {=0.5*EK} J, E<sub>L</sub> = ½ · {mL} · {qL} = {=0.5*EL} J, E<sub>M</sub> = ½ · {mM} · {qM} = {=0.5*EM} J."],
+          de: ["Die Richtung spielt keine Rolle: v² = u² + 2·g·h. Wegen E = ½·m·v² beeinflusst auch die Masse die Reihenfolge.", "E<sub>K</sub> = ½ · {mK} · {qK} = {=0.5*EK} J, E<sub>L</sub> = ½ · {mL} · {qL} = {=0.5*EL} J, E<sub>M</sub> = ½ · {mM} · {qM} = {=0.5*EM} J."],
+        },
       },
       { // 3: spor atışları
         figure: atisSekil({ kind: "shot", zem: "cimen", ad: { tr: "atletizm sahası", en: "athletics field", de: "Leichtathletikplatz" }, col: { tr: "Gülle", en: "Shot", de: "Kugel" } }),
+        items: { K: "mK * hK", L: "mL * hL", M: "mM * hM" },
+        lures: [{ K: "hK", L: "hL", M: "hM" }, { K: "mK", L: "mL", M: "mM" }, { K: "qK", L: "qL", M: "qM" }],
+        symbol: "W",
+        where: [
+          differs((x) => `m${x} * h${x}`, (x) => `h${x}`),
+          differs((x) => `m${x} * h${x}`, (x) => `m${x}`),
+          differs((x) => `m${x} * h${x}`, (x) => `q${x}`),
+        ],
         text: T(
-          "K, L ve M gülleleri bir atletizm sahasında farklı yüksekliklerden, farklı süratlerle ve tablodaki yönlerde atılıyor. Güllelerin kütleleri, atıldıkları yükseklikler, atış süratleri ve atış yönleri (↑ düşey yukarı, → yatay, ↓ düşey aşağı) tabloda verilmiştir. Hava direnci önemsenmediğine göre güllelerin yere çarptıkları andaki süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
-          "Shot puts K, L and M are thrown on an athletics field from different heights, at different speeds and in the directions shown in the table. The masses, launch heights, launch speeds and launch directions (↑ vertically up, → horizontal, ↓ vertically down) are given in the table. Ignoring air resistance, how are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> with which the shots hit the ground related? (g = 10 m/s²)",
-          "Die Kugeln K, L und M werden auf einem Leichtathletikplatz aus unterschiedlichen Höhen, mit unterschiedlichen Geschwindigkeiten und in den in der Tabelle angegebenen Richtungen gestoßen. Massen, Abstoßhöhen, Abstoßgeschwindigkeiten und Abstoßrichtungen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten) stehen in der Tabelle. Wie verhalten sich die Geschwindigkeiten v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub>, mit denen die Kugeln auf dem Boden aufprallen, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)",
+          "K, L ve M gülleleri bir atletizm sahasında, tabloda verilen kütle, yükseklik, atış sürati ve yönle atılıyor (↑ düşey yukarı, → yatay, ↓ düşey aşağı). Güllelerin atıldıkları yerden yere inene kadar ağırlık kuvvetinin yaptığı işler W<sub>K</sub>, W<sub>L</sub> ve W<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²; hava direnci önemsizdir)",
+          "Shot puts K, L and M are thrown on an athletics field with the mass, height, launch speed and direction given in the table (↑ vertically up, → horizontal, ↓ vertically down). How are the works W<sub>K</sub>, W<sub>L</sub> and W<sub>M</sub> done by the weight force from the launch point to the ground related? (g = 10 m/s²; ignore air resistance)",
+          "Die Kugeln K, L und M werden auf einem Leichtathletikplatz mit den in der Tabelle angegebenen Werten für Masse, Höhe, Abstoßgeschwindigkeit und Richtung gestoßen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten). Wie verhalten sich die Arbeiten W<sub>K</sub>, W<sub>L</sub> und W<sub>M</sub> der Gewichtskraft vom Abstoßpunkt bis zum Boden? (g = 10 m/s²; Luftwiderstand vernachlässigbar)",
         ),
+        steps: {
+          tr: ["Ağırlık kuvveti korunumlu bir kuvvettir: iş yalnız yükseklik farkına bağlıdır, atış süratine ve yönüne bağlı değildir: W = m·g·h.", "W<sub>K</sub> = {mK} · 10 · {hK} = {=mK*10*hK} J, W<sub>L</sub> = {mL} · 10 · {hL} = {=mL*10*hL} J, W<sub>M</sub> = {mM} · 10 · {hM} = {=mM*10*hM} J."],
+          en: ["The weight is a conservative force: the work depends only on the height difference, not on launch speed or direction: W = m·g·h.", "W<sub>K</sub> = {mK} · 10 · {hK} = {=mK*10*hK} J, W<sub>L</sub> = {mL} · 10 · {hL} = {=mL*10*hL} J, W<sub>M</sub> = {mM} · 10 · {hM} = {=mM*10*hM} J."],
+          de: ["Die Gewichtskraft ist konservativ: die Arbeit hängt nur vom Höhenunterschied ab, nicht von Abwurfgeschwindigkeit oder -richtung: W = m·g·h.", "W<sub>K</sub> = {mK} · 10 · {hK} = {=mK*10*hK} J, W<sub>L</sub> = {mL} · 10 · {hL} = {=mL*10*hL} J, W<sub>M</sub> = {mM} · 10 · {hM} = {=mM*10*hM} J."],
+        },
       },
       { // 4: çocuklar parkı topları
         figure: atisSekil({ kind: "ball", zem: "cimen", ad: { tr: "oyun parkı", en: "playground", de: "Spielplatz" } }),
+        items: { K: "sqrt(qK) - uK", L: "sqrt(qL) - uL", M: "sqrt(qM) - uM" },
+        lures: [{ K: "qK", L: "qL", M: "qM" }, { K: "hK", L: "hL", M: "hM" }],
+        symbol: "Δv",
+        where: [
+          differs((x) => `sqrt(q${x}) - u${x}`, (x) => `q${x}`),
+          differs((x) => `sqrt(q${x}) - u${x}`, (x) => `h${x}`),
+        ],
         text: T(
-          "K, L ve M topları bir oyun parkında farklı yüksekliklerden, farklı süratlerle ve tablodaki yönlerde atılıyor. Topların kütleleri, atıldıkları yükseklikler, atış süratleri ve atış yönleri (↑ düşey yukarı, → yatay, ↓ düşey aşağı) tabloda verilmiştir. Hava direnci önemsenmediğine göre topların yere çarptıkları andaki süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
-          "Balls K, L and M are thrown in a playground from different heights, at different speeds and in the directions shown in the table. The masses, launch heights, launch speeds and launch directions (↑ vertically up, → horizontal, ↓ vertically down) are given in the table. Ignoring air resistance, how are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> with which the balls hit the ground related? (g = 10 m/s²)",
-          "Die Bälle K, L und M werden auf einem Spielplatz aus unterschiedlichen Höhen, mit unterschiedlichen Geschwindigkeiten und in den in der Tabelle angegebenen Richtungen geworfen. Massen, Abwurfhöhen, Abwurfgeschwindigkeiten und Abwurfrichtungen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten) stehen in der Tabelle. Wie verhalten sich die Geschwindigkeiten v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub>, mit denen die Bälle auf dem Boden aufprallen, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)",
+          "K, L ve M topları bir oyun parkında, tablodaki kütle, yükseklik, atış sürati ve yönle atılıyor (↑ düşey yukarı, → yatay, ↓ düşey aşağı). Hava direnci önemsenmediğine göre her topun yere çarpma sürati ile atış sürati arasındaki fark Δv<sub>K</sub>, Δv<sub>L</sub> ve Δv<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
+          "Balls K, L and M are thrown in a playground with the mass, height, launch speed and direction given in the table (↑ vertically up, → horizontal, ↓ vertically down). Ignoring air resistance, how are the differences Δv<sub>K</sub>, Δv<sub>L</sub> and Δv<sub>M</sub> between each ball's ground-impact speed and its launch speed related? (g = 10 m/s²)",
+          "Die Bälle K, L und M werden auf einem Spielplatz mit den in der Tabelle angegebenen Werten für Masse, Höhe, Abwurfgeschwindigkeit und Richtung geworfen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten). Wie verhalten sich die Unterschiede Δv<sub>K</sub>, Δv<sub>L</sub> und Δv<sub>M</sub> zwischen Aufprallgeschwindigkeit und Abwurfgeschwindigkeit, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)",
         ),
+        steps: {
+          tr: ["Çarpma sürati v = √(u² + 2·g·h); Δv = v − u. Kütle ve yön önemsizdir.", "Δv<sub>K</sub> = √{qK} − {uK} = {=sqrt(qK)-uK:2} m/s, Δv<sub>L</sub> = √{qL} − {uL} = {=sqrt(qL)-uL:2} m/s, Δv<sub>M</sub> = √{qM} − {uM} = {=sqrt(qM)-uM:2} m/s."],
+          en: ["Impact speed v = √(u² + 2·g·h); Δv = v − u. Mass and direction do not matter.", "Δv<sub>K</sub> = √{qK} − {uK} = {=sqrt(qK)-uK:2} m/s, Δv<sub>L</sub> = √{qL} − {uL} = {=sqrt(qL)-uL:2} m/s, Δv<sub>M</sub> = √{qM} − {uM} = {=sqrt(qM)-uM:2} m/s."],
+          de: ["Aufprall: v = √(u² + 2·g·h); Δv = v − u. Masse und Richtung spielen keine Rolle.", "Δv<sub>K</sub> = √{qK} − {uK} = {=sqrt(qK)-uK:2} m/s, Δv<sub>L</sub> = √{qL} − {uL} = {=sqrt(qL)-uL:2} m/s, Δv<sub>M</sub> = √{qM} − {uM} = {=sqrt(qM)-uM:2} m/s."],
+        },
       },
       { // 5: dağ yamacı taşları
         figure: atisSekil({ kind: "rock", dag: true, ad: { tr: "dağ yamacı", en: "mountain slope", de: "Berghang" }, col: { tr: "Taş", en: "Stone", de: "Stein" } }),
+        items: { K: "mK * sqrt(qK)", L: "mL * sqrt(qL)", M: "mM * sqrt(qM)" },
+        lures: [{ K: "sqrt(qK)", L: "sqrt(qL)", M: "sqrt(qM)" }, { K: "mK", L: "mL", M: "mM" }, { K: "EK", L: "EL", M: "EM" }],
+        symbol: "p",
+        where: [
+          differs((x) => `m${x} * sqrt(q${x})`, (x) => `sqrt(q${x})`),
+          differs((x) => `m${x} * sqrt(q${x})`, (x) => `m${x}`),
+          differs((x) => `m${x} * sqrt(q${x})`, (x) => `E${x}`),
+        ],
         text: T(
-          "K, L ve M taşları bir dağ yamacının farklı noktalarından, farklı süratlerle ve tablodaki yönlerde atılıyor. Taşların kütleleri, atıldıkları yükseklikler (vadi tabanına göre), atış süratleri ve atış yönleri (↑ düşey yukarı, → yatay, ↓ düşey aşağı) tabloda verilmiştir. Hava direnci önemsenmediğine göre taşların yere çarptıkları andaki süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
-          "Stones K, L and M are thrown from different points on a mountainside, at different speeds and in the directions shown in the table. The masses, launch heights (above the valley floor), launch speeds and launch directions (↑ vertically up, → horizontal, ↓ vertically down) are given in the table. Ignoring air resistance, how are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> with which the stones hit the ground related? (g = 10 m/s²)",
-          "Die Steine K, L und M werden von verschiedenen Punkten eines Berghangs mit unterschiedlichen Geschwindigkeiten und in den in der Tabelle angegebenen Richtungen geworfen. Massen, Abwurfhöhen (über dem Talboden), Abwurfgeschwindigkeiten und Abwurfrichtungen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten) stehen in der Tabelle. Wie verhalten sich die Geschwindigkeiten v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub>, mit denen die Steine auf dem Boden aufprallen, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)",
+          "K, L ve M taşları bir dağ yamacından, tabloda verilen kütle, yükseklik (vadi tabanına göre), atış sürati ve yönle atılıyor (↑ düşey yukarı, → yatay, ↓ düşey aşağı). Hava direnci önemsenmediğine göre taşların vadi tabanına çarptıkları andaki momentumlarının büyüklükleri p<sub>K</sub>, p<sub>L</sub> ve p<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
+          "Stones K, L and M are thrown from a mountainside with the mass, height (above the valley floor), launch speed and direction given in the table (↑ vertically up, → horizontal, ↓ vertically down). Ignoring air resistance, how are the magnitudes p<sub>K</sub>, p<sub>L</sub> and p<sub>M</sub> of the stones' momenta as they hit the valley floor related? (g = 10 m/s²)",
+          "Die Steine K, L und M werden von einem Berghang mit den in der Tabelle angegebenen Werten für Masse, Höhe (über dem Talboden), Abwurfgeschwindigkeit und Richtung geworfen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten). Wie verhalten sich die Beträge p<sub>K</sub>, p<sub>L</sub> und p<sub>M</sub> der Impulse der Steine beim Aufprall auf den Talboden, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)",
         ),
+        steps: {
+          tr: ["Çarpma sürati v = √(u² + 2·g·h) yönden bağımsızdır; momentum büyüklüğü p = m·v.", "p<sub>K</sub> = {mK} · √{qK} = {=mK*sqrt(qK):2}, p<sub>L</sub> = {mL} · √{qL} = {=mL*sqrt(qL):2}, p<sub>M</sub> = {mM} · √{qM} = {=mM*sqrt(qM):2} kg·m/s."],
+          en: ["The impact speed v = √(u² + 2·g·h) is independent of direction; the momentum magnitude is p = m·v.", "p<sub>K</sub> = {mK} · √{qK} = {=mK*sqrt(qK):2}, p<sub>L</sub> = {mL} · √{qL} = {=mL*sqrt(qL):2}, p<sub>M</sub> = {mM} · √{qM} = {=mM*sqrt(qM):2} kg·m/s."],
+          de: ["Die Aufprallgeschwindigkeit v = √(u² + 2·g·h) hängt nicht von der Richtung ab; der Impulsbetrag ist p = m·v.", "p<sub>K</sub> = {mK} · √{qK} = {=mK*sqrt(qK):2}, p<sub>L</sub> = {mL} · √{qL} = {=mL*sqrt(qL):2}, p<sub>M</sub> = {mM} · √{qM} = {=mM*sqrt(qM):2} kg·m/s."],
+        },
       },
     ],
   });

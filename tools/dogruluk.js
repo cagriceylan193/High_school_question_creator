@@ -1926,6 +1926,12 @@ const SOLVERS = {
     order: (s) => {
       // düşey bileşen v_y² = v0y² + 2gh, yatay bileşen korunur; sürat = √(vx² + vy²)
       const sp = (u, h, y) => { const vx = y === 2 ? u : 0, vy0 = y === 2 ? 0 : u; return Math.hypot(vx, Math.sqrt(vy0 ** 2 + 2 * G * h)); };
+      const k = s.kurgu || 1, v = { K: sp(s.uK, s.hK, s.yK), L: sp(s.uL, s.hL, s.yL), M: sp(s.uM, s.hM, s.yM) };
+      const mm = { K: s.mK, L: s.mL, M: s.mM }, hh = { K: s.hK, L: s.hL, M: s.hM }, uu = { K: s.uK, L: s.uL, M: s.uM }, f = (fn) => ({ K: fn("K"), L: fn("L"), M: fn("M") });
+      if (k === 2) return f((c) => 0.5 * mm[c] * v[c] ** 2);   // yere çarpma kinetik enerjisi
+      if (k === 3) return f((c) => mm[c] * G * hh[c]);          // ağırlığın işi
+      if (k === 4) return f((c) => v[c] - uu[c]);               // sürat artışı
+      if (k === 5) return f((c) => mm[c] * v[c]);               // momentum büyüklüğü
       return { K: sp(s.uK, s.hK, s.yK), L: sp(s.uL, s.hL, s.yL), M: sp(s.uM, s.hM, s.yM) };
     },
   },
