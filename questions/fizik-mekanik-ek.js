@@ -2076,36 +2076,68 @@
       "A car travels along a straight, level road at a constant speed of {v} m/s. The engine is delivering {P} kW. What is the total resistive force (friction and air resistance) acting against the motion, in N?",
       "Ein Auto fährt auf einer geraden, ebenen Straße mit der konstanten Geschwindigkeit {v} m/s. Der Motor gibt dabei {P} kW ab. Wie groß ist die gesamte bremsende Kraft (Reibung und Luftwiderstand) in N?",
     ),
-    // Kurgular: aynı model (P = F·v); farklı taşıt.
+    // Kurgular: aynı ilke (P = F·v, sabit sürat); farklı bilinen/istenen (güç, sürat, iş, verimli motor).
     scenarios: [
-      {}, // 1: ana şablon
-      { // 2: kamyon
+      {}, // 1: otomobil, direnç kuvveti (ana şablon)
+      { // 2: kamyon — direnç kuvvetinden motor gücü
+        answer: "P", decimals: 0, unit: "kW",
+        distractors: ["F * v", "F / v", "F * v / 100", "F / (1000 * v)"],
         text: T(
-          "Bir kamyon düz ve yatay bir yolda {v} m/s sabit süratle gidiyor. Motorun bu sırada verdiği güç {P} kW olduğuna göre kamyona hareket yönüne zıt etki eden toplam direnç kuvveti (sürtünme ve hava direnci) kaç N'dir?",
-          "A truck travels at a constant {v} m/s on a straight horizontal road. The engine delivers {P} kW at that moment. What is the total resisting force (friction and air resistance) on the truck opposite to its motion, in N?",
-          "Ein Lkw fährt mit konstanten {v} m/s auf einer geraden waagerechten Straße. Der Motor gibt dabei {P} kW ab. Wie groß ist die gesamte der Bewegung entgegenwirkende Widerstandskraft (Reibung und Luftwiderstand) auf den Lkw in N?",
+          "Dolu bir kamyon düz ve yatay yolda {v} m/s sabit süratle ilerlerken kamyona hareket yönüne zıt toplam {F} N direnç kuvveti etki ediyor. Motorun bu sırada verdiği güç kaç kW'dır?",
+          "A loaded truck travels along a level road at a constant {v} m/s while a total resistive force of {F} N acts against its motion. What power is the engine delivering, in kW?",
+          "Ein beladener Lastwagen fährt auf ebener Straße mit konstant {v} m/s, während eine gesamte bremsende Kraft von {F} N entgegen der Bewegung wirkt. Welche Leistung gibt der Motor dabei ab, in kW?",
         ),
+        steps: {
+          tr: ["Sürat sabit: itme kuvveti direnç kuvvetine eşittir; P = F·v.", "P = {F} · {v} = {=F*v} W = {P} kW."],
+          en: ["The speed is constant: driving force = resistive force; P = F·v.", "P = {F} · {v} = {=F*v} W = {P} kW."],
+          de: ["Die Geschwindigkeit ist konstant: Antriebskraft = bremsende Kraft; P = F·v.", "P = {F} · {v} = {=F*v} W = {P} kW."],
+        },
       },
-      { // 3: bisiklet/elektrikli bisiklet
+      { // 3: elektrikli bisiklet — sürat bilinmiyor
+        answer: "v", decimals: 0, unit: "m/s",
+        distractors: ["P * F / 1000", "F / (P * 1000)", "P / F", "P * 100 / F"],
         text: T(
-          "Bir elektrikli bisiklet düz ve yatay bir yolda {v} m/s sabit süratle gidiyor. Motorun bu sırada verdiği güç {P} kW olduğuna göre bisiklete hareket yönüne zıt etki eden toplam direnç kuvveti (sürtünme ve hava direnci) kaç N'dir?",
-          "An e-bike travels at a constant {v} m/s on a straight horizontal road. The motor delivers {P} kW at that moment. What is the total resisting force (friction and air resistance) on the bike opposite to its motion, in N?",
-          "Ein E-Bike fährt mit konstanten {v} m/s auf einer geraden waagerechten Straße. Der Motor gibt dabei {P} kW ab. Wie groß ist die gesamte der Bewegung entgegenwirkende Widerstandskraft (Reibung und Luftwiderstand) auf das Rad in N?",
+          "Bir elektrikli bisiklet düz yolda sabit süratle giderken motor {P} kW güç veriyor ve bisiklete toplam {F} N'luk bir direnç kuvveti etki ediyor. Bisikletin sürati kaç m/s'dir?",
+          "An electric bicycle rides at constant speed on a level road; the motor delivers {P} kW and a total resistive force of {F} N acts on it. What is the speed of the bicycle, in m/s?",
+          "Ein E-Bike fährt auf ebener Straße mit konstanter Geschwindigkeit; der Motor gibt {P} kW ab, und eine gesamte bremsende Kraft von {F} N wirkt auf es. Wie groß ist die Geschwindigkeit des E-Bikes, in m/s?",
         ),
+        steps: {
+          tr: ["Sabit sürat: motor kuvveti = direnç kuvveti; P = F·v → v = P / F.", "v = {=P*1000} / {F} = {v} m/s."],
+          en: ["Constant speed: motor force = resistive force; P = F·v → v = P / F.", "v = {=P*1000} / {F} = {v} m/s."],
+          de: ["Konstante Geschwindigkeit: Motorkraft = bremsende Kraft; P = F·v → v = P / F.", "v = {=P*1000} / {F} = {v} m/s."],
+        },
       },
-      { // 4: tren
+      { // 4: yük treni — verilen sürede yapılan iş
+        vars: { P: { values: [20, 30, 40, 50, 60, 80] }, v: { values: [10, 15, 20, 25, 30] }, t: { values: [10, 20, 30, 60] }, F: "P * 1000 / v", W: "P * t" },
+        where: "abs(F - round(F)) < 0.000001",
+        answer: "W", decimals: 0, unit: "kJ",
+        distractors: ["P * t * 1000", "F * t", "P / t", "F * v * t / 100"],
         text: T(
-          "Bir yük treni düz ve yatay bir rayda {v} m/s sabit süratle gidiyor. Lokomotifin bu sırada verdiği güç {P} kW olduğuna göre trene hareket yönüne zıt etki eden toplam direnç kuvveti (sürtünme ve hava direnci) kaç N'dir?",
-          "A freight train travels at a constant {v} m/s on a straight horizontal track. The locomotive delivers {P} kW at that moment. What is the total resisting force (friction and air resistance) on the train opposite to its motion, in N?",
-          "Ein Güterzug fährt mit konstanten {v} m/s auf einem geraden waagerechten Gleis. Die Lokomotive gibt dabei {P} kW ab. Wie groß ist die gesamte der Bewegung entgegenwirkende Widerstandskraft (Reibung und Luftwiderstand) auf den Zug in N?",
+          "Bir yük treni düz rayda {v} m/s sabit süratle giderken lokomotifin motoru {P} kW güç veriyor. Tren bu hareketini {t} s boyunca sürdürüyor. Bu sürede motorun yaptığı iş kaç kJ'dür?",
+          "A freight train runs on straight track at a constant {v} m/s while the locomotive motor delivers {P} kW. It keeps this up for {t} s. How much work does the motor do in this time, in kJ?",
+          "Ein Güterzug fährt auf gerader Strecke mit konstant {v} m/s, während der Lokomotivmotor {P} kW abgibt. Dies hält {t} s an. Wie viel Arbeit verrichtet der Motor in dieser Zeit, in kJ?",
         ),
+        steps: {
+          tr: ["Güç, birim zamandaki iştir: W = P · t.", "W = {P} kW · {t} s = {W} kJ. (Aynı iş F·x = {F} · {=v*t} = {=F*v*t/1000} kJ olarak da bulunur.)"],
+          en: ["Power is work per unit time: W = P · t.", "W = {P} kW · {t} s = {W} kJ. (The same work is F·x = {F} · {=v*t} = {=F*v*t/1000} kJ.)"],
+          de: ["Leistung ist Arbeit pro Zeit: W = P · t.", "W = {P} kW · {t} s = {W} kJ. (Dieselbe Arbeit ist F·s = {F} · {=v*t} = {=F*v*t/1000} kJ.)"],
+        },
       },
-      { // 5: motorbot
+      { // 5: motorlu tekne — verimli motor
+        vars: { P: { values: [20, 30, 40, 50, 60, 80] }, v: { values: [10, 15, 20, 25, 30] }, e: { values: [50, 60, 80, 90] }, F: "e * P * 10 / v" },
+        where: "abs(F - round(F)) < 0.000001",
+        answer: "F", decimals: 0, unit: "N",
+        distractors: ["P * 1000 / v", "P * 1000 * (100 - e) / (100 * v)", "e * P * 10 * v", "P * 1000 * 100 / (e * v)"],
         text: T(
-          "Bir motorlu tekne durgun suda {v} m/s sabit süratle gidiyor. Motorun bu sırada verdiği güç {P} kW olduğuna göre tekneye hareket yönüne zıt etki eden toplam direnç kuvveti (su ve hava direnci) kaç N'dir?",
-          "A motorboat travels at a constant {v} m/s on calm water. The engine delivers {P} kW at that moment. What is the total resisting force (water and air resistance) on the boat opposite to its motion, in N?",
-          "Ein Motorboot fährt mit konstanten {v} m/s auf ruhigem Wasser. Der Motor gibt dabei {P} kW ab. Wie groß ist die gesamte der Bewegung entgegenwirkende Widerstandskraft (Wasser- und Luftwiderstand) auf das Boot in N?",
+          "Bir motorlu tekne durgun suda {v} m/s sabit süratle gidiyor. Motor yakıttan {P} kW güç üretiyor ancak bu gücün yalnızca yüzde {e} kadarı tekneyi iten yararlı güce dönüşüyor. Tekneye etki eden toplam su direnci kaç N'dir?",
+          "A motor boat moves through still water at a constant {v} m/s. The engine produces {P} kW from the fuel, but only {e} % of this power becomes useful power driving the boat. What is the total water resistance on the boat, in N?",
+          "Ein Motorboot fährt auf ruhigem Wasser mit konstant {v} m/s. Der Motor erzeugt aus dem Kraftstoff {P} kW, doch nur {e} % dieser Leistung werden zur nutzbaren Antriebsleistung. Wie groß ist der gesamte Wasserwiderstand auf das Boot, in N?",
         ),
+        steps: {
+          tr: ["Yararlı güç: P<sub>y</sub> = {e}/100 · {P} kW = {=e*P/100} kW.", "Sabit sürat: direnç = itme kuvveti → F = P<sub>y</sub> / v = {=e*P*10} / {v} = {F} N."],
+          en: ["Useful power: P<sub>u</sub> = {e}/100 · {P} kW = {=e*P/100} kW.", "Constant speed: resistance = driving force → F = P<sub>u</sub> / v = {=e*P*10} / {v} = {F} N."],
+          de: ["Nutzleistung: P<sub>n</sub> = {e}/100 · {P} kW = {=e*P/100} kW.", "Konstante Geschwindigkeit: Widerstand = Antriebskraft → F = P<sub>n</sub> / v = {=e*P*10} / {v} = {F} N."],
+        },
       },
     ],
   });

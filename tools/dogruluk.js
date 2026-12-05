@@ -550,7 +550,15 @@ const SOLVERS = {
     return s.m * (G - (s.v * s.v) / s.r);
   },
   "fiz10-guc-vinc": (s) => (s.m * G * s.h) / s.t,
-  "fiz10-guc-kuvvet-hiz": (s) => (s.P * 1000) / s.v,
+  "fiz10-guc-kuvvet-hiz": (s) => {
+    // P = F·v: k1 kuvvet, k2 güç (kW), k3 sürat, k4 iş (kJ), k5 verimli motor
+    const k = s.kurgu || 1;
+    if (k === 2) return (((s.P * 1000) / s.v) * s.v) / 1000;
+    if (k === 3) return (s.P * 1000) / ((s.P * 1000) / s.v);
+    if (k === 4) return ((s.P * 1000) * s.t) / 1000;
+    if (k === 5) return (s.e / 100) * (s.P * 1000) / s.v;
+    return (s.P * 1000) / s.v;
+  },
   "fiz10-is-fx-grafik": (s) => s.F0 * s.x1 + 0.5 * s.F0 * (s.x2 - s.x1),
   "fiz10-enerji-surtunme-isi": (s) => s.m * G * s.h - 0.5 * s.m * s.v * s.v,
   // --- 11–12 ve TYT/AYT ek konular ---
