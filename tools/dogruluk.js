@@ -3813,6 +3813,8 @@ const SOLVERS = {
 };
 // Soru aileleri 1 (K6): bağımsız benzetimler ayrı dosyada
 Object.assign(SOLVERS, require("./solvers-aile1.js"));
+// Soru aileleri 2 (K7 parti 1)
+Object.assign(SOLVERS, require("./solvers-aile2.js"));
 
 function run(QB, opts = {}) {
   const N = opts.samples || 200;

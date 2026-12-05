@@ -577,4 +577,7 @@ QB.curriculum({
   "fiz10-elektroskop-cubuk-yaklastirma-yargi": 0,
   "fiz10-elektroskop-etki-baslangic-yuk-yargi": 0,
   "fiz10-elektroskop-iki-adim-yargi": 0,
+  // --- Soru aileleri 2 (questions/fizik-aile2.js) ---
+  "fiz12-bhh-periyot-yay-sarkac-temel": 0,             // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-maks-hiz-ivme-temel": 0,
 });
