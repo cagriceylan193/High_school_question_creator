@@ -1336,7 +1336,15 @@ const SOLVERS = {
       },
     },
   },
-  "maarif-enerji-kaykay": { parts: { 0: (s) => Math.sqrt(2 * G * s.h) } },
+  "maarif-enerji-kaykay": { parts: { 0: (s) => {
+    // k1 alt nokta sürati, k2 başlangıç yüksekliği (v'den), k3 alt noktadaki Ek, k4 sürtünmeli sürat, k5 alt noktada tepki kuvveti
+    const k = s.kurgu || 1, v = Math.sqrt(2 * G * s.h);
+    if (k === 2) return (s.v * s.v) / (2 * G);
+    if (k === 3) return 0.5 * s.m * v * v;
+    if (k === 4) return Math.sqrt(2 * G * s.h * (1 - s.q / 100));
+    if (k === 5) return s.m * (G + (v * v) / s.R);
+    return v;
+  } } },
   "yazili-cembersel-rotor": {
     parts: {
       0: (s) => { const k = s.kurgu || 1; if (k === 3) return G / (s.w * s.w * s.r); if (k === 4) return Math.sqrt((G * s.r) / s.mu); if (k === 5) return Math.sqrt(s.g / (s.mu * s.r)); return Math.sqrt(G / (s.mu * s.r)); },

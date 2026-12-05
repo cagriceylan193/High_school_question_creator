@@ -811,22 +811,99 @@
       },
     },
     scenarios: [
-      {}, // 1: ana şablon
-      { // 2: kaykay parkı
+      {}, // 1: kaykaycı, alt nokta sürati (ana şablon)
+      { // 2: kaykay parkı — ters soru, rampa yüksekliği
         figure: kaykaySekil({ zem: "beton", ad: { tr: "kaykay parkı", en: "skate park", de: "Skatepark" } }),
-        text: { tr: "Kütlesi {m} kg olan {ad}, bir kaykay parkında kaykayıyla U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a U-shaped ramp in a skatepark. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet in einem Skatepark auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
+        vars: { ad: { type: "name" }, v: { values: [4, 6, 8, 10] }, h: "v * v / 20", m: { values: [40, 50, 60] } },
+        text: { tr: "Kütlesi {m} kg olan {ad}, kaykay parkında kaykayıyla U biçimli bir rampanın bir ucundan ilk hızsız harekete başlıyor ve rampanın en alt noktasından {v} m/s süratle geçiyor. (Sürtünme ve hava direnci önemsenmiyor; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at one edge of a U-shaped ramp in a skate park and passes the lowest point at {v} m/s. (Ignore friction and air resistance; g = 10 m/s².)", de: "{ad} (Masse {m} kg) startet im Skatepark auf einem Skateboard aus der Ruhe am Rand einer U-förmigen Rampe und fährt mit {v} m/s durch den tiefsten Punkt. (Reibung und Luftwiderstand vernachlässigen; g = 10 m/s².)" },
+        parts: [
+          { kind: "number", points: 2, answer: "h", decimals: 1, unit: "m",
+            text: { tr: "Kaykaycı hangi yükseklikten (rampanın en alt noktasına göre) harekete başlamıştır? (m)", en: "From what height above the lowest point of the ramp did the skater start, in m?", de: "Aus welcher Höhe über dem tiefsten Punkt der Rampe ist gestartet worden, in m?" },
+            solution: { tr: "m·g·h = ½·m·v² → h = v² / (2·g) = {=v*v} / 20 = {h:1} m.", en: "m·g·h = ½·m·v² → h = v² / (2·g) = {=v*v} / 20 = {h:1} m.", de: "m·g·h = ½·m·v² → h = v² / (2·g) = {=v*v} / 20 = {h:1} m." },
+          },
+          { kind: "select", change: { before: "v", after: "v * sqrt(2)" },
+            text: { tr: "Kaykaycı iki kat daha yüksekten başlasaydı alt noktadaki sürati nasıl değişirdi? (Sürtünme yok.)", en: "If the skater started from twice the height, how would the speed at the lowest point change? (No friction.)", de: "Wie würde sich die Geschwindigkeit am tiefsten Punkt ändern, wenn aus doppelter Höhe gestartet würde? (Keine Reibung.)" },
+            solution: { tr: "v = √(2·g·h): yükseklik iki katına çıkınca sürat √2 katına çıkar, artar.", en: "v = √(2·g·h): doubling the height multiplies the speed by √2, so it increases.", de: "v = √(2·g·h): Verdoppelt man die Höhe, wächst die Geschwindigkeit um den Faktor √2, sie nimmt also zu." },
+          },
+          { kind: "text",
+            text: { tr: "Gerçek rampada ölçülen alt nokta sürati, sürtünmesiz hesaptan neden daha küçük çıkar? Enerji dönüşümleriyle açıkla.", en: "Why is the speed measured at the bottom of a real ramp smaller than the frictionless calculation? Explain with energy transformations.", de: "Warum ist die an einer echten Rampe gemessene Geschwindigkeit am tiefsten Punkt kleiner als die reibungsfreie Rechnung? Erkläre mit Energieumwandlungen." },
+            model: { tr: "Başlangıçtaki potansiyel enerjinin bir kısmı sürtünme ve hava direnciyle ısıya ve sese dönüşür. Alt noktada kinetik enerjiye dönüşen kısım azalacağından sürat sürtünmesiz değerden küçük olur; toplam enerji yine korunur.", en: "Part of the initial potential energy is turned into heat and sound by friction and air resistance. Less energy reaches the bottom as kinetic energy, so the speed is smaller than the frictionless value; total energy is still conserved.", de: "Ein Teil der anfänglichen Lageenergie wird durch Reibung und Luftwiderstand in Wärme und Schall umgewandelt. Unten bleibt weniger Bewegungsenergie übrig, die Geschwindigkeit ist also kleiner als der reibungsfreie Wert; die Gesamtenergie bleibt erhalten." },
+            rubric: [
+              { points: 1, text: { tr: "Mekanik enerjinin bir kısmının ısıya/sese dönüştüğünü belirtir.", en: "States that part of the mechanical energy becomes heat/sound.", de: "Gibt an, dass ein Teil der mechanischen Energie zu Wärme/Schall wird." } },
+              { points: 2, text: { tr: "Kinetik enerjinin azalması nedeniyle sürat azalır sonucuna varır ve toplam enerjinin korunduğunu belirtir.", en: "Concludes that less kinetic energy means a smaller speed and notes that total energy is conserved.", de: "Folgert, dass weniger Bewegungsenergie eine kleinere Geschwindigkeit bedeutet, und nennt die Erhaltung der Gesamtenergie." } },
+            ],
+          },
+        ],
       },
-      { // 3: okul bahçesi
+      { // 3: okul bahçesi — alt noktadaki kinetik enerji
         figure: kaykaySekil({ zem: "cimen", ad: { tr: "okul bahçesi", en: "school yard", de: "Schulhof" } }),
-        text: { tr: "Kütlesi {m} kg olan {ad}, okul bahçesinde kaykayıyla U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a U-shaped ramp in a schoolyard. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet auf einem Schulhof auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
+        text: { tr: "Okul bahçesindeki U biçimli rampada kütlesi {m} kg olan {ad}, kaykayıyla rampanın {h} m yüksekliğindeki ucundan ilk hızsız bırakılıyor. (Sürtünme ve hava direnci önemsenmiyor; g = 10 m/s².)", en: "In a schoolyard U-shaped ramp {ad}, mass {m} kg, is released from rest on a skateboard at the edge, {h} m high. (Ignore friction and air resistance; g = 10 m/s².)", de: "An einer U-förmigen Rampe auf dem Schulhof wird {ad} (Masse {m} kg) auf dem Skateboard am {h} m hohen Rand aus der Ruhe losgelassen. (Reibung und Luftwiderstand vernachlässigen; g = 10 m/s².)" },
+        parts: [
+          { kind: "number", points: 2, answer: "m * h * 10", decimals: 0, unit: "J",
+            text: { tr: "Rampanın en alt noktasında kaykaycının kinetik enerjisi kaç J'dür?", en: "What is the skater's kinetic energy at the lowest point of the ramp, in J?", de: "Wie groß ist die kinetische Energie am tiefsten Punkt der Rampe in J?" },
+            solution: { tr: "Potansiyel enerji tamamen kinetik enerjiye dönüşür: E = m·g·h = {m} · 10 · {h} = {=m*10*h} J.", en: "The potential energy is fully converted into kinetic energy: E = m·g·h = {m} · 10 · {h} = {=m*10*h} J.", de: "Die Lageenergie wird vollständig in Bewegungsenergie umgewandelt: E = m·g·h = {m} · 10 · {h} = {=m*10*h} J." },
+          },
+          { kind: "select", change: { before: "m * h * 10", after: "m * h * 5" },
+            text: { tr: "Kaykaycı rampanın tam yarı yüksekliğinden geçerken kinetik enerjisi, alt noktadaki kinetik enerjisine göre nasıl olur?", en: "How is the skater's kinetic energy when passing the half-height point of the ramp compared with that at the lowest point?", de: "Wie ist die kinetische Energie beim Durchfahren der halben Rampenhöhe im Vergleich zum tiefsten Punkt?" },
+            solution: { tr: "Yarı yükseklikte yalnız h/2 kadar alçalınmıştır: E = m·g·h/2, alt noktadakinin yarısıdır; azalır.", en: "At half height only h/2 has been descended: E = m·g·h/2, half that at the bottom; it decreases.", de: "Auf halber Höhe ist erst h/2 abgesunken: E = m·g·h/2, die Hälfte des Werts unten; sie nimmt ab." },
+          },
+          { kind: "text",
+            text: { tr: "Bu rampada kaykaycının mekanik enerjisi nerede en büyüktür? Potansiyel ve kinetik enerjiyi rampanın üç noktası (üst uç, orta, en alt) için karşılaştırarak yanıtla.", en: "Where is the skater's mechanical energy greatest on this ramp? Answer by comparing potential and kinetic energy at three points (top edge, middle, bottom).", de: "Wo ist die mechanische Energie der Skaterin an dieser Rampe am größten? Antworte, indem du potenzielle und kinetische Energie an drei Punkten (oberer Rand, Mitte, unten) vergleichst." },
+            model: { tr: "Sürtünme olmadığından mekanik enerji her noktada aynıdır. Üst uçta tümü potansiyel, en altta tümü kinetik, ortada yarı yarıya potansiyel ve kinetiktir; toplam değişmez ve bütün noktalarda eşit büyüklüktedir.", en: "With no friction the mechanical energy is the same everywhere. At the top edge it is all potential, at the bottom all kinetic, in the middle half potential and half kinetic; the total does not change and is equal at all points.", de: "Ohne Reibung ist die mechanische Energie überall gleich. Am oberen Rand ist sie ganz potenziell, unten ganz kinetisch, in der Mitte je zur Hälfte; die Summe ändert sich nicht und ist an allen Punkten gleich groß." },
+            rubric: [
+              { points: 1, text: { tr: "Mekanik enerjinin her noktada eşit olduğunu belirtir.", en: "States that the mechanical energy is equal everywhere.", de: "Gibt an, dass die mechanische Energie überall gleich ist." } },
+              { points: 2, text: { tr: "Üç noktada potansiyel–kinetik dağılımını doğru verir.", en: "Gives the potential–kinetic split at the three points correctly.", de: "Gibt die Aufteilung potenzielle–kinetische Energie an den drei Punkten richtig an." } },
+            ],
+          },
+        ],
       },
-      { // 4: yaz kampı
+      { // 4: yaz kampı — sürtünmeli ahşap rampa (enerji kaybı)
         figure: kaykaySekil({ wood: true, ad: { tr: "ahşap rampa", en: "wooden ramp", de: "Holzrampe" } }),
-        text: { tr: "Kütlesi {m} kg olan {ad}, yaz kampında kaykayıyla ahşap U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a wooden U-shaped ramp at a summer camp. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet in einem Sommercamp auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer hölzernen U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
+        vars: { ad: { type: "name" }, v: { values: [4, 6, 8, 10] }, q: { values: [19, 36, 64, 75] }, h: "v * v / 20", m: { values: [40, 50, 60] }, vr: "v * sqrt(1 - q / 100)" },
+        where: ["abs(10 * vr - round(10 * vr)) < 0.000001"],
+        text: { tr: "Yaz kampındaki ahşap U rampada kütlesi {m} kg olan {ad}, kaykayıyla rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. Ahşap yüzeydeki sürtünme ve hava direnci yüzünden başlangıç enerjisinin yüzde {q} kadarı alt noktaya inerken ısıya dönüşüyor. (g = 10 m/s².)", en: "On the wooden U ramp at a summer camp {ad}, mass {m} kg, starts from rest on a skateboard at the edge, {h} m high. Because of friction on the wood and air resistance, {q} percent of the initial energy is turned into heat on the way down. (g = 10 m/s².)", de: "Auf der hölzernen U-Rampe im Sommerlager startet {ad} (Masse {m} kg) auf dem Skateboard am {h} m hohen Rand aus der Ruhe. Durch Reibung auf dem Holz und Luftwiderstand werden auf dem Weg nach unten {q} Prozent der Anfangsenergie in Wärme umgewandelt. (g = 10 m/s².)" },
+        parts: [
+          { kind: "number", points: 2, answer: "vr", decimals: 1, unit: "m/s",
+            text: { tr: "Kaykaycının en alt noktadaki sürati kaç m/s'dir?", en: "What is the skater's speed at the lowest point, in m/s?", de: "Wie groß ist die Geschwindigkeit am tiefsten Punkt in m/s?" },
+            solution: { tr: "Kinetik enerji = başlangıç enerjisinin (100 − {q})/100 katı: ½·m·v² = {=(100-q)/100:2} · m·g·h → v = √({=(100-q)/100:2} · 2·g·h) = {vr:1} m/s.", en: "Kinetic energy = (100 − {q})/100 of the initial energy: ½·m·v² = {=(100-q)/100:2} · m·g·h → v = √({=(100-q)/100:2} · 2·g·h) = {vr:1} m/s.", de: "Kinetische Energie = (100 − {q})/100 der Anfangsenergie: ½·m·v² = {=(100-q)/100:2} · m·g·h → v = √({=(100-q)/100:2} · 2·g·h) = {vr:1} m/s." },
+          },
+          { kind: "select", change: { before: "vr", after: "vr * 0.5" },
+            text: { tr: "Aynı rampada sürtünme kaybı daha büyük olsaydı alt noktadaki sürat nasıl değişirdi?", en: "If the friction loss on the same ramp were larger, how would the speed at the lowest point change?", de: "Wie würde sich die Geschwindigkeit am tiefsten Punkt ändern, wenn der Reibungsverlust an derselben Rampe größer wäre?" },
+            solution: { tr: "Daha çok enerji ısıya gittiğinden kinetik enerji ve sürat azalır.", en: "More energy goes into heat, so the kinetic energy and speed decrease.", de: "Mehr Energie geht in Wärme über, daher nehmen kinetische Energie und Geschwindigkeit ab." },
+          },
+          { kind: "text",
+            text: { tr: "Isıya dönüşen enerji kaybolmuş mudur? Enerjinin korunumu ilkesine göre yanıtla ve bu enerjinin kaykaycının başlangıç enerjisine oranını belirt.", en: "Has the energy turned into heat been lost? Answer using the principle of conservation of energy and state the ratio of this energy to the skater's initial energy.", de: "Ist die in Wärme umgewandelte Energie verloren gegangen? Antworte nach dem Prinzip der Energieerhaltung und gib das Verhältnis dieser Energie zur Anfangsenergie an." },
+            model: { tr: "Kaybolmamıştır; enerji yok olmaz, yalnız biçim değiştirir. Mekanik enerjinin yüzde {q} kadarı ısıya (ve sese) dönüşmüştür, toplam enerji korunur; ısıya dönüşen enerjinin başlangıç enerjisine oranı {q}/100'dür.", en: "No, it is not lost; energy cannot vanish, it only changes form. {q} percent of the mechanical energy became heat (and sound); total energy is conserved, and the ratio of this energy to the initial energy is {q}/100.", de: "Nein, sie ist nicht verloren; Energie verschwindet nicht, sie ändert nur ihre Form. {q} Prozent der mechanischen Energie sind zu Wärme (und Schall) geworden, die Gesamtenergie bleibt erhalten; das Verhältnis zur Anfangsenergie beträgt {q}/100." },
+            rubric: [
+              { points: 1, text: { tr: "Enerjinin yok olmadığını, biçim değiştirdiğini belirtir.", en: "States that energy is not destroyed but changes form.", de: "Gibt an, dass Energie nicht vernichtet wird, sondern ihre Form ändert." } },
+              { points: 2, text: { tr: "Isıya dönüşen kısmın oranını doğru verir.", en: "Gives the ratio of the part turned into heat correctly.", de: "Gibt das Verhältnis des in Wärme umgewandelten Anteils richtig an." } },
+            ],
+          },
+        ],
       },
-      { // 5: gençlik merkezi
+      { // 5: gençlik merkezi — alt noktada rampanın kaykaycıya kuvveti
         figure: kaykaySekil({ zem: "parke", ad: { tr: "spor alanı", en: "sports hall", de: "Sporthalle" } }),
-        text: { tr: "Kütlesi {m} kg olan {ad}, gençlik merkezinin spor alanında kaykayıyla U biçimli bir rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Önce sürtünmeyi ve hava direncini önemsemeyin; g = 10 m/s².)", en: "{ad}, with a mass of {m} kg, starts from rest on a skateboard at the {h} m high edge of a U-shaped ramp in the sports area of a youth centre. (First ignore friction and air resistance; g = 10 m/s².)", de: "{ad} mit der Masse {m} kg startet auf dem Sportgelände eines Jugendzentrums auf dem Skateboard aus der Ruhe am {h} m hohen Rand einer U-förmigen Rampe. (Reibung und Luftwiderstand zunächst vernachlässigen; g = 10 m/s².)" },
+        vars: { ad: { type: "name" }, v: { values: [4, 6, 8, 10] }, R: { values: [2, 2.5, 4, 5] }, h: "v * v / 20", m: { values: [40, 50, 60] } },
+        where: ["abs(m * (10 + v * v / R) - round(m * (10 + v * v / R))) < 0.000001"],
+        text: { tr: "Gençlik merkezinin spor alanındaki U rampanın alt kısmı R = {R} m yarıçaplı bir çember yayı biçimindedir. Kütlesi {m} kg olan {ad}, kaykayıyla rampanın {h} m yüksekliğindeki ucundan ilk hızsız harekete başlıyor. (Sürtünme ve hava direnci önemsenmiyor; g = 10 m/s².)", en: "The lower part of the U ramp in a youth-centre sports area is an arc of a circle of radius R = {R} m. {ad}, mass {m} kg, starts from rest on a skateboard at the edge, {h} m high. (Ignore friction and air resistance; g = 10 m/s².)", de: "Der untere Teil der U-Rampe im Sportbereich eines Jugendzentrums ist ein Kreisbogen mit dem Radius R = {R} m. {ad} (Masse {m} kg) startet auf dem Skateboard am {h} m hohen Rand aus der Ruhe. (Reibung und Luftwiderstand vernachlässigen; g = 10 m/s².)" },
+        parts: [
+          { kind: "number", points: 2, answer: "m * (10 + v * v / R)", decimals: 0, unit: "N",
+            text: { tr: "Kaykaycı en alt noktadan geçerken rampanın ona uyguladığı tepki kuvveti kaç N'dur?", en: "What force does the ramp exert on the skater as the skater passes the lowest point, in N?", de: "Welche Kraft übt die Rampe auf die Skaterin beim Durchfahren des tiefsten Punkts aus, in N?" },
+            solution: { tr: "En alt noktada merkezcil kuvvet: N − m·g = m·v²/R, v² = {=v*v} → N = {m} · (10 + {=v*v} / {R}) = {=m*(10+v*v/R)} N.", en: "At the lowest point the centripetal force gives N − m·g = m·v²/R, v² = {=v*v} → N = {m} · (10 + {=v*v} / {R}) = {=m*(10+v*v/R)} N.", de: "Am tiefsten Punkt gilt N − m·g = m·v²/R, v² = {=v*v} → N = {m} · (10 + {=v*v} / {R}) = {=m*(10+v*v/R)} N." },
+          },
+          { kind: "select", change: { before: "m * (10 + v * v / R)", after: "m * (10 + v * v / (R / 2))" },
+            text: { tr: "Rampanın alt kısmının yarıçapı daha küçük olsaydı (aynı yükseklikten başlansa) tepki kuvveti nasıl değişirdi?", en: "If the radius of the lower part were smaller (starting from the same height), how would the force from the ramp change?", de: "Wie würde sich die Kraft der Rampe ändern, wenn der Radius des unteren Teils kleiner wäre (gleiche Starthöhe)?" },
+            solution: { tr: "N = m·(g + v²/R): R küçülünce v²/R büyür, tepki kuvveti artar.", en: "N = m·(g + v²/R): a smaller R makes v²/R larger, so the force increases.", de: "N = m·(g + v²/R): ein kleineres R vergrößert v²/R, die Kraft nimmt zu." },
+          },
+          { kind: "text",
+            text: { tr: "Kaykaycı alt noktadan geçerken ağırlığından daha büyük bir kuvvet hissediyor. Bunun nedenini kısaca açıkla.", en: "The skater feels a force greater than the weight while passing the lowest point. Explain briefly why.", de: "Die Skaterin spürt beim Durchfahren des tiefsten Punkts eine Kraft, die größer als ihr Gewicht ist. Erkläre kurz den Grund." },
+            model: { tr: "Alt noktada kaykaycı çembersel yolda hareket eder ve merkeze (yukarı) doğru bir net kuvvet gerekir. Tepki kuvveti ağırlığı yenip ona ek olarak m·v²/R kadar merkezcil kuvvet sağlar; bu yüzden N = m·g + m·v²/R, ağırlıktan büyüktür.", en: "At the bottom the skater moves on a circular path, which requires a net force towards the centre (upwards). The normal force must exceed the weight by the centripetal force m·v²/R, so N = m·g + m·v²/R, which is greater than the weight.", de: "Unten bewegt sich die Skaterin auf einer Kreisbahn, wofür eine Nettokraft zum Mittelpunkt (nach oben) nötig ist. Die Normalkraft muss das Gewicht um die Zentripetalkraft m·v²/R übertreffen, also N = m·g + m·v²/R, größer als das Gewicht." },
+            rubric: [
+              { points: 1, text: { tr: "Çembersel harekette merkeze doğru net kuvvet gerektiğini belirtir.", en: "States that circular motion requires a net force towards the centre.", de: "Gibt an, dass eine Kreisbewegung eine Nettokraft zum Mittelpunkt erfordert." } },
+              { points: 2, text: { tr: "N = m·g + m·v²/R bağıntısını kurar.", en: "Sets up N = m·g + m·v²/R.", de: "Stellt N = m·g + m·v²/R auf." } },
+            ],
+          },
+        ],
       },
     ],
   });
