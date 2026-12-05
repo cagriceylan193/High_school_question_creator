@@ -28,6 +28,37 @@
   // ---------- 1) Şekilli: eşit büyüklükte iki yükün dik ortay üzerindeki bileşke alanı ----------
   // A(−a, 0) ve B(+a, 0) noktalarında |q| büyüklüğünde yükler; P(0, h). Aynı işaretli yüklerde yatay
   // bileşenler, zıt işaretlilerde düşey bileşenler birbirini götürür.
+  // Dik ortay şekli: yalıtkan ayaklar, tavandan sarkan yükler, deneme yükü (sonda) ve çerçeve kurguya göre eklenir.
+  const DIK_FIG = (o) => (v, f) => {
+    const s = f.svg(400, 225);
+    const S = 120 / Math.max(v.a, v.h);
+    const ox = 170, oy = 150, ax = ox - v.a * S, bx = ox + v.a * S, py = oy - v.h * S;
+    const qs = (sg) => (sg > 0 ? "+" : "−") + f.n(v.q) + " μC";
+    const xr = bx + 36;
+    const g = o.eski ? 0 : 12;   // eski: çizgiler yükün içinden geçer (v1 şekli); yeni: yük dairesinde durur
+    const kes = (x1, y1, x2, y2) => { const d = Math.hypot(x2 - x1, y2 - y1); return [x1 + ((x2 - x1) * g) / d, y1 + ((y2 - y1) * g) / d]; };
+    const [ax1, ay1] = kes(ax, oy, ox, py), [bx1, by1] = kes(bx, oy, ox, py);
+    const pr = o.sonda ? 8 : 0;   // sonda dairesinde çizgiler durur
+    const ucu = (x1, y1) => { const d = Math.hypot(ox - x1, py - y1); return [ox - ((ox - x1) * pr) / d, py - ((py - y1) * pr) / d]; };
+    const [pa, pb, pc] = [ucu(ax1, ay1), ucu(bx1, by1), ucu(ox, oy)];
+    if (o.kutu) s.add(f.rect(4, 4, 392, 217, "ghost", 8), f.text(392, 14, o.kutu, { cls: "mut", a: "end" }));
+    if (o.tavan) s.add(f.tavan(ax - 30, bx + 30, 10), f.line(ax, 10, ax, oy - 12), f.line(bx, 10, bx, oy - 12));
+    if (o.ayak) for (const x of [ax, bx]) s.add(f.line(x, oy + 12, x, oy + 26, "ln thick"), f.line(x - 10, oy + 26, x + 10, oy + 26));
+    const ch = (x, sg) => f.yuk(x, oy, sg, { yaziCls: "b", et: qs(sg), etDy: o.ayak ? 40 : 24 });
+    s.add(
+      f.line(ax + g, oy, bx - g, oy, "thin"),
+      f.dashed(ax1, ay1, pa[0], pa[1]), f.dashed(bx1, by1, pb[0], pb[1]), f.dashed(ox, oy, pc[0], pc[1]),
+      f.dot(ox, oy), f.text(ox, oy + 14, "O"),
+      o.sonda ? f.yuk(ox, py, "+", { r: 8, size: 10 }) + f.text(ox, py - 19, "P  (q₀)", { cls: "b" }) : f.dot(ox, py, 3.5) + f.text(ox, py - 13, "P", { cls: "b" }),
+      ch(ax, v.sA), f.text(ax - 20, oy - 16, "A"),
+      ch(bx, v.sA * v.sg), f.text(bx + 20, oy - 16, "B"),
+      f.dimH(ax, ox, oy + 52, f.$("a") + " cm", true),
+      f.line(ox + 4, py, xr + 4, py, "thin"),
+      f.dimV(xr, py, oy, f.$("h") + " cm"),
+    );
+    return s;
+  };
+
   add({
     id: "fiz11-ealan-dik-ortay-bileske", level: 3,
     vars: {
@@ -53,25 +84,27 @@
       "Point charges q<sub>A</sub> = {if:sA > 0|+|−}{q} μC and q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC are fixed at points A and B shown in the figure. O is the midpoint of AB; |AO| = |OB| = {a} cm, and point P lies |OP| = {h} cm from O, perpendicular to AB. What is the magnitude of the resultant electric field at P, in kN/C? " + K_DATA,
       "In den Punkten A und B der Abbildung sind die Punktladungen q<sub>A</sub> = {if:sA > 0|+|−}{q} μC und q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC fest angebracht. O ist der Mittelpunkt von AB; |AO| = |OB| = {a} cm, und der Punkt P liegt senkrecht zu AB im Abstand |OP| = {h} cm von O. Wie groß ist der Betrag des resultierenden elektrischen Feldes in P, in kN/C? " + K_DATA,
     ),
-    figure: (v, f) => {
-      const s = f.svg(400, 225);
-      const S = 120 / Math.max(v.a, v.h);
-      const ox = 170, oy = 150, ax = ox - v.a * S, bx = ox + v.a * S, py = oy - v.h * S;
-      const qs = (sg) => (sg > 0 ? "+" : "−") + f.n(v.q) + " μC";
-      const xr = bx + 36;
-      s.add(
-        f.line(ax, oy, bx, oy, "thin"),
-        f.dashed(ax, oy, ox, py), f.dashed(bx, oy, ox, py), f.dashed(ox, oy, ox, py),
-        f.dot(ox, oy), f.text(ox, oy + 14, "O"),
-        f.dot(ox, py, 3.5), f.text(ox, py - 13, "P", { cls: "b" }),
-        charge(f, ax, oy, v.sA, qs(v.sA)), f.text(ax - 20, oy - 16, "A"),
-        charge(f, bx, oy, v.sA * v.sg, qs(v.sA * v.sg)), f.text(bx + 20, oy - 16, "B"),
-        f.dimH(ax, ox, oy + 52, f.$("a") + " cm", true),
-        f.line(ox + 4, py, xr + 4, py, "thin"),
-        f.dimV(xr, py, oy, f.$("h") + " cm"),
-      );
-      return s;
-    },
+    figure: DIK_FIG({ eski: true }),
+    // Kurgular: şekildeki yükler; yalıtkan ayaklı küreler (masa), deneme yüklü sonda, tavandan sarkan toplar, cam levha üstünde sonda
+    scenarios: [
+      { figure: DIK_FIG({}) },
+      { figure: DIK_FIG({ ayak: true, kutu: "masa" }), text: T(
+        "Bir masanın üzerinde, yalıtkan ayaklar üzerindeki iki küçük küre A ve B noktalarına yerleştirilmiş ve q<sub>A</sub> = {if:sA > 0|+|−}{q} μC, q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC yükleriyle yüklenmiştir (şekil). " + "O noktası AB doğru parçasının orta noktasıdır; |AO| = |OB| = {a} cm, P noktası O'dan AB'ye dik doğrultuda |OP| = {h} cm uzaklıktadır. P noktasındaki bileşke elektrik alanın büyüklüğü kaç kN/C'dir? " + K_DATA,
+        "On a table, two small spheres on insulating stands are placed at points A and B and carry charges q<sub>A</sub> = {if:sA > 0|+|−}{q} μC and q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC (see figure). " + "O is the midpoint of AB; |AO| = |OB| = {a} cm, and point P lies |OP| = {h} cm from O, perpendicular to AB. What is the magnitude of the resultant electric field at P, in kN/C? " + K_DATA,
+        "Auf einem Tisch stehen zwei kleine Kugeln auf Isolierfüßen in den Punkten A und B mit den Ladungen q<sub>A</sub> = {if:sA > 0|+|−}{q} μC und q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC (siehe Abbildung). " + "O ist der Mittelpunkt von AB; |AO| = |OB| = {a} cm, und der Punkt P liegt senkrecht zu AB im Abstand |OP| = {h} cm von O. Wie groß ist der Betrag des resultierenden elektrischen Feldes in P, in kN/C? " + K_DATA) },
+      { figure: DIK_FIG({ sonda: true }), text: T(
+        "Bir elektrik alan sondası, şekildeki A ve B noktalarında sabitlenmiş q<sub>A</sub> = {if:sA > 0|+|−}{q} μC ve q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC yüklerinin alanını P noktasında ölçecektir. " + "Sondanın ucu, AB doğru parçasının orta noktası O'dan dik doğrultuda |OP| = {h} cm yukarıdadır ve |AO| = |OB| = {a} cm'dir. Sondanın P noktasında göstermesi gereken alan büyüklüğü kaç kN/C olur? " + K_DATA,
+        "An electric-field probe is to measure at point P the field of the charges q<sub>A</sub> = {if:sA > 0|+|−}{q} μC at A and q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC at B, fixed as shown. " + "The probe tip is |OP| = {h} cm above the midpoint O of AB, perpendicular to it, and |AO| = |OB| = {a} cm. What field magnitude should the probe show at P, in kN/C? " + K_DATA,
+        "Eine Feldsonde soll im Punkt P das Feld der wie abgebildet in A und B befestigten Ladungen q<sub>A</sub> = {if:sA > 0|+|−}{q} μC und q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC messen. " + "Die Sondenspitze liegt senkrecht über dem Mittelpunkt O von AB im Abstand |OP| = {h} cm, und es gilt |AO| = |OB| = {a} cm. Welchen Feldbetrag muss die Sonde in P anzeigen, in kN/C? " + K_DATA) },
+      { figure: DIK_FIG({ tavan: true }), text: T(
+        "Tavana yalıtkan iplerle asılı iki küçük top, şekildeki A ve B noktalarında durmaktadır ve yükleri q<sub>A</sub> = {if:sA > 0|+|−}{q} μC, q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC'dir (ipler yalnızca topları tutar, alanı etkilemez). " + "O noktası AB doğru parçasının orta noktasıdır; |AO| = |OB| = {a} cm, P noktası O'dan AB'ye dik doğrultuda |OP| = {h} cm uzaklıktadır. P noktasındaki bileşke elektrik alanın büyüklüğü kaç kN/C'dir? " + K_DATA,
+        "Two small balls hanging from the ceiling on insulating strings hang at points A and B as shown, with charges q<sub>A</sub> = {if:sA > 0|+|−}{q} μC and q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC (the strings only hold the balls and do not affect the field). " + "O is the midpoint of AB; |AO| = |OB| = {a} cm, and point P lies |OP| = {h} cm from O, perpendicular to AB. What is the magnitude of the resultant electric field at P, in kN/C? " + K_DATA,
+        "Zwei kleine Kugeln hängen an Isolierfäden von der Decke in den Punkten A und B wie abgebildet und tragen die Ladungen q<sub>A</sub> = {if:sA > 0|+|−}{q} μC und q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC (die Fäden halten die Kugeln nur und beeinflussen das Feld nicht). " + "O ist der Mittelpunkt von AB; |AO| = |OB| = {a} cm, und der Punkt P liegt senkrecht zu AB im Abstand |OP| = {h} cm von O. Wie groß ist der Betrag des resultierenden elektrischen Feldes in P, in kN/C? " + K_DATA) },
+      { figure: DIK_FIG({ sonda: true, ayak: true, kutu: "cam levha" }), text: T(
+        "Bir cam levhanın üzerinde, yalıtkan ayaklarla tutulan iki küçük yük şekildeki A ve B noktalarındadır: q<sub>A</sub> = {if:sA > 0|+|−}{q} μC ve q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC. Levha üzerindeki P noktasına küçük bir deneme yükü (q<sub>0</sub>) konulacaktır. " + "O noktası AB doğru parçasının orta noktasıdır; |AO| = |OB| = {a} cm, P noktası O'dan AB'ye dik doğrultuda |OP| = {h} cm uzaklıktadır. P noktasındaki bileşke elektrik alanın büyüklüğü kaç kN/C'dir? " + K_DATA,
+        "On a glass plate, two small charges held by insulating stands are at points A and B as shown: q<sub>A</sub> = {if:sA > 0|+|−}{q} μC and q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC. A small test charge (q<sub>0</sub>) will be placed at point P on the plate. " + "O is the midpoint of AB; |AO| = |OB| = {a} cm, and point P lies |OP| = {h} cm from O, perpendicular to AB. What is the magnitude of the resultant electric field at P, in kN/C? " + K_DATA,
+        "Auf einer Glasplatte befinden sich zwei von Isolierfüßen gehaltene kleine Ladungen wie abgebildet in A und B: q<sub>A</sub> = {if:sA > 0|+|−}{q} μC und q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC. Im Punkt P auf der Platte soll eine kleine Probeladung (q<sub>0</sub>) platziert werden. " + "O ist der Mittelpunkt von AB; |AO| = |OB| = {a} cm, und der Punkt P liegt senkrecht zu AB im Abstand |OP| = {h} cm von O. Wie groß ist der Betrag des resultierenden elektrischen Feldes in P, in kN/C? " + K_DATA) },
+    ],
   });
 
   // ---------- 2) Çok adımlı: paralel levhalar arasında saparak giden proton (AYT) ----------
@@ -165,6 +198,28 @@
   // E(x) = Q₁·x/|x|³ + Q₂·(x − 4)/|x − 4|³.  'where': büyüklükler belirgin farklı; yanılgı sıralaması
   // (aynı işaret: her yerde toplamak, zıt işaret: her yerde çıkarmak) doğru sıralamadan farklı;
   // aynı/zıt işaret yarı yarıya (op); alanı sıfır olan nokta seyrek (z).
+  // Doğru üzerinde iki yük + K, L, M: ray, ayaklar, sayılı cetvel, kare sonda işaretleri ve çerçeve kurguya göre değişir.
+  const DOGRU_FIG = (o) => (v, f) => {
+    const s = f.svg(400, o.cetvel ? 150 : 130);
+    const X = (x) => 30 + (x + 3) * 34, y = 58;
+    const lab = (sg, m) => (sg > 0 ? "+" : "−") + (m === 1 ? "" : f.n(m)) + "q";
+    const g = o.eski ? 0 : 12;
+    if (o.kutu) s.add(f.rect(4, 4, 392, (o.cetvel ? 150 : 130) - 8, "ghost", 8), f.text(392, 15, o.kutu, { cls: "mut", a: "end" }));
+    if (o.ray) s.add(f.rect(14, y - 7, 372, 14, "ghost", 4));
+    if (g) { let x0 = 14; for (const c of [X(0), X(4)]) { s.add(f.line(x0, y, c - g, y)); x0 = c + g; } s.add(f.line(x0, y, 386, y)); }
+    else s.add(f.line(14, y, 386, y));
+    for (let x = -3; x <= 7; x++) if (x !== 0 && x !== 4) s.add(f.line(X(x), y - 5, X(x), y + 5));
+    if (o.ayak) for (const x of [0, 4]) s.add(f.line(X(x), y + 12, X(x), y + 24, "ln thick"), f.line(X(x) - 9, y + 24, X(x) + 9, y + 24));
+    s.add(
+      f.yuk(X(0), y, v.s1, { yaziCls: "b", et: lab(v.s1, v.m1), etDy: o.ayak ? 42 : 24 }), f.text(X(0), y - 22, "q_1", { cls: "mut" }),
+      f.yuk(X(4), y, v.s2, { yaziCls: "b", et: lab(v.s2, v.m2), etDy: o.ayak ? 42 : 24 }), f.text(X(4), y - 22, "q_2", { cls: "mut" }),
+    );
+    for (const [k, x] of [["K", v.xK], ["L", v.xL], ["M", v.xM]]) s.add(o.sonda ? f.rect(X(x) - 4, y - 4, 8, 8, "dot") : f.dot(X(x), y, 4), f.text(X(x), y - 18, k, { cls: "b" }));
+    if (o.cetvel) for (let x = -3; x <= 7; x++) s.add(f.text(X(x), y + 31, String(x).replace("-", "−"), { cls: "mut", size: 10 }));
+    s.add(f.dimH(X(-3), X(-2), y + (o.cetvel ? 56 : 44), "d", true));
+    return s;
+  };
+
   add({
     id: "fiz11-ealan-dogru-uzeri-siralama", level: 3,
     vars: {
@@ -200,20 +255,27 @@
       "The line in the figure is divided into equal intervals of length d. Charges q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q and q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q are fixed on the line. How are the magnitudes E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of the resultant electric field produced by the two charges at points K, L and M on the line related?",
       "Die Gerade in der Abbildung ist in gleiche Abschnitte der Länge d eingeteilt. Auf ihr sind die Ladungen q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q und q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q fest angebracht. Wie verhalten sich die Beträge E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> des resultierenden elektrischen Feldes der beiden Ladungen in den Punkten K, L und M auf der Geraden?",
     ),
-    figure: (v, f) => {
-      const s = f.svg(400, 130);
-      const X = (x) => 30 + (x + 3) * 34, y = 58;
-      const lab = (sg, m) => (sg > 0 ? "+" : "−") + (m === 1 ? "" : f.n(m)) + "q";
-      s.add(f.line(14, y, 386, y));
-      for (let x = -3; x <= 7; x++) if (x !== 0 && x !== 4) s.add(f.line(X(x), y - 5, X(x), y + 5));
-      s.add(
-        charge(f, X(0), y, v.s1, lab(v.s1, v.m1)), f.text(X(0), y - 22, "q_1", { cls: "mut" }),
-        charge(f, X(4), y, v.s2, lab(v.s2, v.m2)), f.text(X(4), y - 22, "q_2", { cls: "mut" }),
-      );
-      for (const [k, x] of [["K", v.xK], ["L", v.xL], ["M", v.xM]]) s.add(f.dot(X(x), y, 4), f.text(X(x), y - 18, k, { cls: "b" }));
-      s.add(f.dimH(X(-3), X(-2), y + 44, "d", true));
-      return s;
-    },
+    figure: DOGRU_FIG({ eski: true }),
+    // Kurgular: doğru üzerinde yükler; yalıtkan ray, ayaklı küreler + cetvel, kare sondalar, cam levha çerçevesi
+    scenarios: [
+      { figure: DOGRU_FIG({}) },
+      { figure: DOGRU_FIG({ ray: true }), text: T(
+        "Yalıtkan bir rayın aralıkları d olan eşit bölmelere ayrılmış şeklini gösteren çizimde, ray üzerine yerleştirilmiş küçük iletken toplardan ikisi, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q ve q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q yükleriyle yüklenmiş ve sabitlenmiştir. K, L ve M noktalarındaki bileşke elektrik alanların büyüklükleri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+        "In the drawing of an insulating rail divided into equal intervals of length d, two small conducting balls placed on the rail are charged with q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q and q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q and fixed in place. How are the magnitudes E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of the resultant electric field at points K, L and M related?",
+        "In der Zeichnung einer Isolierschiene, die in gleiche Abschnitte der Länge d eingeteilt ist, sind zwei kleine leitende Kugeln auf der Schiene mit q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q und q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q geladen und festgesetzt. Wie verhalten sich die Beträge E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> des resultierenden elektrischen Feldes in den Punkten K, L und M?") },
+      { figure: DOGRU_FIG({ ayak: true, cetvel: true }), text: T(
+        "Bir cetvelin aralıkları d olan bölmelerine göre, yalıtkan ayaklar üzerindeki iki küçük küre q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q ve q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q yükleriyle yüklenmiştir; bölmeler çizimde 0'dan başlayarak sayılmıştır. K, L ve M noktalarındaki bileşke elektrik alanların büyüklükleri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+        "Along a ruler with divisions of length d, two small spheres on insulating stands carry charges q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q and q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q; the divisions are numbered in the drawing. How are the magnitudes E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of the resultant electric field at points K, L and M related?",
+        "Entlang eines Lineals mit Teilstrichen im Abstand d tragen zwei kleine Kugeln auf Isolierfüßen die Ladungen q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q und q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q; die Teilstriche sind in der Zeichnung nummeriert. Wie verhalten sich die Beträge E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> des resultierenden elektrischen Feldes in den Punkten K, L und M?") },
+      { figure: DOGRU_FIG({ sonda: true }), text: T(
+        "Aralıkları d olan bir doğru boyunca iki yük, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q ve q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q, sabitlenmiştir. Bir sensör sırasıyla K, L ve M kare işaretleriyle gösterilen noktalara götürülüp alan ölçecektir. K, L ve M noktalarındaki bileşke elektrik alanların büyüklükleri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+        "Two charges, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q and q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q, are fixed along a line with intervals of length d. A sensor will be taken in turn to the points shown by the square markers K, L and M to measure the field. How are the magnitudes E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of the resultant electric field at points K, L and M related?",
+        "Zwei Ladungen, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q und q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q, sind entlang einer Geraden mit Abschnitten der Länge d befestigt. Ein Sensor wird nacheinander zu den durch die quadratischen Marken K, L und M gezeigten Punkten gebracht, um das Feld zu messen. Wie verhalten sich die Beträge E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> des resultierenden elektrischen Feldes in den Punkten K, L und M?") },
+      { figure: DOGRU_FIG({ kutu: "cam levha", ray: true, ayak: true }), text: T(
+        "Bir cam levhanın üzerine aralıkları d olan bir doğru çizilmiş ve doğru üzerine, yalıtkan ayaklı iki yük q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q ve q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q konulmuştur. K, L ve M noktalarındaki bileşke elektrik alanların büyüklükleri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+        "A line with intervals of length d is drawn on a glass plate, and two charges on insulating stands, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q and q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q, are placed on it. How are the magnitudes E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of the resultant electric field at points K, L and M related?",
+        "Auf einer Glasplatte ist eine Gerade mit Abschnitten der Länge d gezeichnet, und darauf stehen zwei Ladungen auf Isolierfüßen, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q und q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q. Wie verhalten sich die Beträge E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> des resultierenden elektrischen Feldes in den Punkten K, L und M?") },
+    ],
   });
 
   // ---------- 5) Yazılı: düzgün elektrik alanda asılı kalan yağ damlası ----------
