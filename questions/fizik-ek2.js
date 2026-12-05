@@ -1929,6 +1929,118 @@ const dstTel = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${
       "Two very long parallel wires K and L carry currents of {IK} A and {IL} A in {if:same|the same direction|opposite directions}.",
       "Durch die sehr langen parallelen Drähte K und L fließen Ströme von {IK} A und {IL} A in {if:same|gleicher|entgegengesetzter} Richtung.",
     ),
+    // Kurgular: yargılar; ana (yön, kuvvet eşitliği, akım), uzaklık/alan/kuvvet sayıları, üç eşit aralıklı tel, orta nokta, telin yanındaki çerçeve.
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: uzaklık, alan ve birim boy kuvveti sayıları
+        vars: { d: { values: [5, 10, 20] }, IK: { values: [2, 4, 6] }, IL: { values: [3, 5, 8] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: "s1 + s2 + s3 >= 1",
+        statements: [
+          { text: T(
+          "Teller arasındaki uzaklık yarıya indirilirse tellerin birbirine uyguladığı kuvvet {if:s1|iki katına|dört katına} çıkar.",
+          "If the distance between the wires is halved, the force between them becomes {if:s1|twice|four times} as large.",
+          "Halbiert man den Abstand der Drähte, wird die Kraft zwischen ihnen {if:s1|doppelt|viermal} so groß."), truth: "s1" },
+          { text: T(
+          "K telinin L telinin bulunduğu yerde oluşturduğu manyetik alanın büyüklüğü {if:s2|{=20*IK/d:1}|{=20*IL/d:1}} μT'dır.",
+          "The magnitude of the magnetic field that wire K produces at the position of wire L is {if:s2|{=20*IK/d:1}|{=20*IL/d:1}} μT.",
+          "Der Betrag des Magnetfeldes, das Draht K am Ort von Draht L erzeugt, beträgt {if:s2|{=20*IK/d:1}|{=20*IL/d:1}} μT."), truth: "s2" },
+          { text: T(
+          "Tellerin birer metrelik bölümleri arasındaki karşılıklı kuvvet {if:s3|{=20*IK*IL/d:1}|{=40*IK*IL/d:1}} μN'dur.",
+          "The mutual force between one-metre lengths of the wires is {if:s3|{=20*IK*IL/d:1}|{=40*IK*IL/d:1}} μN.",
+          "Die gegenseitige Kraft zwischen einem Meter langen Drahtstücken beträgt {if:s3|{=20*IK*IL/d:1}|{=40*IK*IL/d:1}} μN."), truth: "s3" },
+        ],
+        text: T(
+          "Birbirine paralel, çok uzun K ve L tellerinden aynı yönde sırasıyla {IK} A ve {IL} A akımlar geçiyor; teller arası uzaklık {d} cm'dir. (Düz telin alanı B = 2·10<sup>−7</sup>·I / d) Buna göre,",
+          "Two very long parallel wires K and L carry currents of {IK} A and {IL} A in the same direction; the wires are {d} cm apart. (Field of a straight wire B = 2·10<sup>−7</sup>·I / d) Accordingly,",
+          "Durch die sehr langen parallelen Drähte K und L fließen gleichgerichtete Ströme von {IK} A und {IL} A; der Drahtabstand beträgt {d} cm. (Feld eines geraden Drahtes B = 2·10<sup>−7</sup>·I / d) Demnach gilt:"),
+        steps: {
+          tr: ["Kuvvet F ∝ 1 / d; uzaklık yarıya inince kuvvet iki katına çıkar → I. yargı {if:s1|doğru|yanlış}.", "K'nin L'deki alanı B = 2·10<sup>−7</sup> · {IK} / {=d/100} = {=20*IK/d:1} μT (L'nin akımı kendi alanını L'de oluşturmaz) → II. yargı {if:s2|doğru|yanlış}.", "Birim boydaki kuvvet F = 2·10<sup>−7</sup> · {IK} · {IL} / {=d/100} = {=20*IK*IL/d:1} μN → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["The force F ∝ 1 / d; halving the distance doubles the force → statement I is {if:s1|true|false}.", "The field of K at L is B = 2·10<sup>−7</sup> · {IK} / {=d/100} = {=20*IK/d:1} μT (L's own current does not produce a field at L) → statement II is {if:s2|true|false}.", "Force per metre F = 2·10<sup>−7</sup> · {IK} · {IL} / {=d/100} = {=20*IK*IL/d:1} μN → statement III is {if:s3|true|false}."],
+          de: ["Die Kraft F ∝ 1 / d; halber Abstand verdoppelt die Kraft → Aussage I ist {if:s1|richtig|falsch}.", "Das Feld von K bei L ist B = 2·10<sup>−7</sup> · {IK} / {=d/100} = {=20*IK/d:1} μT (der eigene Strom von L erzeugt bei L kein Feld) → Aussage II ist {if:s2|richtig|falsch}.", "Kraft pro Meter F = 2·10<sup>−7</sup> · {IK} · {IL} / {=d/100} = {=20*IK*IL/d:1} μN → Aussage III ist {if:s3|richtig|falsch}."],
+        },
+      },
+      { // 3: üç eşit aralıklı tel, aynı yönlü akımlar
+        vars: { d: { values: [10, 20, 25] }, I: { values: [2, 4, 5, 6] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: "s1 + s2 + s3 >= 1",
+        statements: [
+          { text: T(
+          "L teline etki eden net kuvvet {if:s1|sıfırdır|K telinin bulunduğu yöndedir}.",
+          "The net force on wire L {if:s1|is zero|points towards wire K}.",
+          "Die Nettokraft auf Draht L {if:s1|ist null|zeigt in Richtung von Draht K}."), truth: "s1" },
+          { text: T(
+          "M telinin K teline uyguladığı kuvvet, L telinin K teline uyguladığı kuvvetin {if:s2|yarısı kadardır|iki katıdır}.",
+          "The force of wire M on wire K is {if:s2|half|twice} the force of wire L on wire K.",
+          "Die Kraft von Draht M auf Draht K ist {if:s2|halb so groß wie|doppelt so groß wie} die Kraft von Draht L auf Draht K."), truth: "s2" },
+          { text: T(
+          "K telinin birer metrelik bölümüne etki eden net kuvvet {if:s3|{=30*I*I/d:1}|{=20*I*I/d:1}} μN'dur.",
+          "The net force on a one-metre length of wire K is {if:s3|{=30*I*I/d:1}|{=20*I*I/d:1}} μN.",
+          "Die Nettokraft auf ein ein Meter langes Stück von Draht K beträgt {if:s3|{=30*I*I/d:1}|{=20*I*I/d:1}} μN."), truth: "s3" },
+        ],
+        text: T(
+          "Birbirine paralel, çok uzun, aynı düzlemde ve eşit aralıklarla yan yana duran K, L ve M tellerinin her birinden aynı yönde {I} A akım geçiyor; komşu teller arası uzaklık {d} cm'dir. (Düz telin alanı B = 2·10<sup>−7</sup>·I / d) Buna göre,",
+          "Three very long parallel wires K, L and M lie side by side in one plane at equal spacings; each carries {I} A in the same direction and neighbouring wires are {d} cm apart. (Field of a straight wire B = 2·10<sup>−7</sup>·I / d) Accordingly,",
+          "Drei sehr lange parallele Drähte K, L und M liegen in einer Ebene mit gleichen Abständen nebeneinander; jeder führt {I} A in gleicher Richtung, benachbarte Drähte sind {d} cm voneinander entfernt. (Feld eines geraden Drahtes B = 2·10<sup>−7</sup>·I / d) Demnach gilt:"),
+        steps: {
+          tr: ["Aynı yönlü akımlar çeker. L'ye K ve M eşit büyüklükte, zıt yönde kuvvet uygular → net kuvvet sıfır → I. yargı {if:s1|doğru|yanlış}.", "F ∝ 1 / d; M, K'ye L'nin iki katı uzaktadır → kuvveti yarısı kadardır → II. yargı {if:s2|doğru|yanlış}.", "K'ye L: 2·10<sup>−7</sup> · {I}² / {=d/100} = {=20*I*I/d:1} μN, M: {=10*I*I/d:1} μN; ikisi de L tarafına çeker → toplam {=30*I*I/d:1} μN → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["Parallel currents attract. K and M pull on L with equal magnitude in opposite directions → net force zero → statement I is {if:s1|true|false}.", "F ∝ 1 / d; M is twice as far from K as L is → its force is half → statement II is {if:s2|true|false}.", "On K, L gives 2·10<sup>−7</sup> · {I}² / {=d/100} = {=20*I*I/d:1} μN, M gives {=10*I*I/d:1} μN; both pull towards L's side → total {=30*I*I/d:1} μN → statement III is {if:s3|true|false}."],
+          de: ["Gleichgerichtete Ströme ziehen sich an. K und M ziehen an L gleich stark in entgegengesetzter Richtung → Nettokraft null → Aussage I ist {if:s1|richtig|falsch}.", "F ∝ 1 / d; M ist doppelt so weit von K entfernt wie L → ihre Kraft ist halb so groß → Aussage II ist {if:s2|richtig|falsch}.", "Auf K wirkt von L 2·10<sup>−7</sup> · {I}² / {=d/100} = {=20*I*I/d:1} μN, von M {=10*I*I/d:1} μN; beide ziehen zur Seite von L → insgesamt {=30*I*I/d:1} μN → Aussage III ist {if:s3|richtig|falsch}."],
+        },
+      },
+      { // 4: iki telin tam ortasındaki nokta
+        vars: { same: { values: [0, 1] }, I: { values: [2, 4, 5, 6, 8] }, d: { values: [10, 20, 40] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: "if(s1 == same, 1, 0) + s2 + s3 >= 1",
+        statements: [
+          { text: T(
+          "Tellerin tam ortasındaki M noktasında bileşke manyetik alan {if:s1|sıfırdır|sıfırdan farklıdır}.",
+          "At the midpoint M between the wires the resultant magnetic field {if:s1|is zero|is not zero}.",
+          "Im Mittelpunkt M zwischen den Drähten {if:s1|ist die resultierende Flussdichte null|ist die resultierende Flussdichte nicht null}."), truth: "s1 == same" },
+          { text: T(
+          "Teller arasındaki uzaklık artırılırsa tellerin birbirine uyguladığı kuvvet {if:s2|azalır|artar}.",
+          "If the distance between the wires is increased, the force they exert on each other {if:s2|decreases|increases}.",
+          "Vergrößert man den Abstand der Drähte, {if:s2|wird die Kraft zwischen ihnen kleiner|wird die Kraft zwischen ihnen größer}."), truth: "s2" },
+          { text: T(
+          "Her bir telin M noktasında oluşturduğu manyetik alanın büyüklüğü {if:s3|{=40*I/d:1}|{=20*I/d:1}} μT'dır.",
+          "The magnitude of the field each wire produces at M is {if:s3|{=40*I/d:1}|{=20*I/d:1}} μT.",
+          "Der Betrag des Feldes, das jeder Draht in M erzeugt, beträgt {if:s3|{=40*I/d:1}|{=20*I/d:1}} μT."), truth: "s3" },
+        ],
+        text: T(
+          "Birbirine paralel, çok uzun K ve L tellerinden {if:same|aynı|zıt} yönlü ve eşit {I} A akımlar geçiyor; teller arası uzaklık {d} cm'dir. M noktası, tellerden geçen doğru üzerinde tellerin tam ortasındadır. (Düz telin alanı B = 2·10<sup>−7</sup>·I / d) Buna göre,",
+          "Two very long parallel wires K and L carry equal currents of {I} A in {if:same|the same direction|opposite directions}; they are {d} cm apart. Point M lies on the line through the wires, exactly halfway between them. (Field of a straight wire B = 2·10<sup>−7</sup>·I / d) Accordingly,",
+          "Durch die sehr langen parallelen Drähte K und L fließen gleich große Ströme von {I} A in {if:same|gleicher|entgegengesetzter} Richtung; ihr Abstand beträgt {d} cm. Der Punkt M liegt auf der Verbindungsgeraden genau in der Mitte zwischen den Drähten. (Feld eines geraden Drahtes B = 2·10<sup>−7</sup>·I / d) Demnach gilt:"),
+        steps: {
+          tr: ["M'de iki telin alanı {if:same|zıt yönlü ve eşit büyüklükte → bileşke sıfır|aynı yönlü → bileşke sıfırdan farklı (iki katı)}. I. yargı {if:s1 == same|doğru|yanlış}.", "F ∝ 1 / d; uzaklık artınca kuvvet azalır → II. yargı {if:s2|doğru|yanlış}.", "Her tel M'ye {=d/2} cm uzaktadır: B = 2·10<sup>−7</sup> · {I} / {=d/200} = {=40*I/d:1} μT → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["At M the two fields are {if:same|opposite and equal → resultant zero|in the same direction → resultant non-zero (twice one field)}. Statement I is {if:s1 == same|true|false}.", "F ∝ 1 / d; a larger distance means a smaller force → statement II is {if:s2|true|false}.", "Each wire is {=d/2} cm from M: B = 2·10<sup>−7</sup> · {I} / {=d/200} = {=40*I/d:1} μT → statement III is {if:s3|true|false}."],
+          de: ["In M sind die beiden Felder {if:same|entgegengesetzt und gleich groß → Resultierende null|gleichgerichtet → Resultierende ungleich null (doppelt so groß)}. Aussage I ist {if:s1 == same|richtig|falsch}.", "F ∝ 1 / d; ein größerer Abstand bedeutet eine kleinere Kraft → Aussage II ist {if:s2|richtig|falsch}.", "Jeder Draht ist {=d/2} cm von M entfernt: B = 2·10<sup>−7</sup> · {I} / {=d/200} = {=40*I/d:1} μT → Aussage III ist {if:s3|richtig|falsch}."],
+        },
+      },
+      { // 5: telin yanındaki dikdörtgen çerçeve
+        vars: { near: { values: [0, 1] }, I1: { values: [5, 10, 20] }, I2: { values: [2, 4, 5] }, l: { values: [10, 20, 30] }, d1: { values: [2, 4, 5, 10] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: "if(s1 == near, 1, 0) + s2 + s3 >= 1",
+        statements: [
+          { text: T(
+          "Çerçeve, tele doğru {if:s1|çekilir|itilir}.",
+          "The frame is {if:s1|pulled towards|pushed away from} the wire.",
+          "Der Rahmen wird {if:s1|zum Draht hingezogen|vom Draht abgestoßen}."), truth: "s1 == near" },
+          { text: T(
+          "Çerçevenin tele yakın kenarına etki eden kuvvet, uzak kenarına etki eden kuvvetten {if:s2|büyüktür|küçüktür}.",
+          "The force on the side of the frame nearer to the wire is {if:s2|greater|smaller} than the force on the far side.",
+          "Die Kraft auf die dem Draht nähere Seite des Rahmens ist {if:s2|größer|kleiner} als die auf die ferne Seite."), truth: "s2" },
+          { text: T(
+          "Çerçeveye etki eden net kuvvetin büyüklüğü {if:s3|{=0.1*I1*I2*l/d1:2}|{=0.2*I1*I2*l/d1:2}} μN'dur.",
+          "The magnitude of the net force on the frame is {if:s3|{=0.1*I1*I2*l/d1:2}|{=0.2*I1*I2*l/d1:2}} μN.",
+          "Der Betrag der Nettokraft auf den Rahmen beträgt {if:s3|{=0.1*I1*I2*l/d1:2}|{=0.2*I1*I2*l/d1:2}} μN."), truth: "s3" },
+        ],
+        text: T(
+          "Uzun, düz bir telden {I1} A akım geçiyor. Telle aynı düzlemde duran dikdörtgen çerçevenin tele paralel kenarları {l} cm uzunluğundadır; yakın kenar telden {d1} cm, uzak kenar {=2*d1} cm uzaklıktadır. Çerçeveden {I2} A akım geçiyor ve yakın kenardaki akım telin akımıyla {if:near|aynı|zıt} yönlüdür. (Tele dik kenarlara etki eden kuvvetler birbirini dengeler. Düz telin alanı B = 2·10<sup>−7</sup>·I / d) Buna göre,",
+          "A current of {I1} A flows through a long straight wire. A rectangular frame in the same plane has sides parallel to the wire that are {l} cm long; the near side is {d1} cm from the wire and the far side {=2*d1} cm. The frame carries {I2} A and the current in the near side is in the {if:near|same|opposite} direction as the current in the wire. (The forces on the sides perpendicular to the wire cancel. Field of a straight wire B = 2·10<sup>−7</sup>·I / d) Accordingly,",
+          "Durch einen langen geraden Draht fließen {I1} A. Ein rechteckiger Rahmen in derselben Ebene hat zum Draht parallele Seiten von {l} cm Länge; die nahe Seite ist {d1} cm, die ferne {=2*d1} cm vom Draht entfernt. Der Rahmen führt {I2} A, und der Strom in der nahen Seite fließt {if:near|in derselben|in der entgegengesetzten} Richtung wie der im Draht. (Die Kräfte auf die zum Draht senkrechten Seiten heben sich auf. Feld eines geraden Drahtes B = 2·10<sup>−7</sup>·I / d) Demnach gilt:"),
+        steps: {
+          tr: ["Yakın kenar telle {if:near|aynı|zıt} yönlü akım taşıdığından {if:near|çekilir|itilir}; yakın kenardaki kuvvet daha büyük olduğundan çerçeve de {if:near|çekilir|itilir} → I. yargı {if:s1 == near|doğru|yanlış}.", "F ∝ 1 / d; yakın kenar daha yakın olduğundan kuvveti daha büyüktür → II. yargı {if:s2|doğru|yanlış}.", "Yakın kenar: 2·10<sup>−7</sup> · {I1} · {I2} · {=l/100} / {=d1/100} = {=0.2*I1*I2*l/d1:2} μN; uzak kenar bunun yarısı; net = {=0.1*I1*I2*l/d1:2} μN → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["The near side carries current in the {if:near|same|opposite} direction as the wire, so it is {if:near|attracted|repelled}; its force is larger, so the frame is {if:near|attracted|repelled} → statement I is {if:s1 == near|true|false}.", "F ∝ 1 / d; the near side is closer, so its force is larger → statement II is {if:s2|true|false}.", "Near side: 2·10<sup>−7</sup> · {I1} · {I2} · {=l/100} / {=d1/100} = {=0.2*I1*I2*l/d1:2} μN; the far side gives half of it; net = {=0.1*I1*I2*l/d1:2} μN → statement III is {if:s3|true|false}."],
+          de: ["Die nahe Seite führt Strom in {if:near|derselben|entgegengesetzter} Richtung wie der Draht und wird {if:near|angezogen|abgestoßen}; ihre Kraft ist größer, also wird der Rahmen {if:near|angezogen|abgestoßen} → Aussage I ist {if:s1 == near|richtig|falsch}.", "F ∝ 1 / d; die nahe Seite ist näher, ihre Kraft ist also größer → Aussage II ist {if:s2|richtig|falsch}.", "Nahe Seite: 2·10<sup>−7</sup> · {I1} · {I2} · {=l/100} / {=d1/100} = {=0.2*I1*I2*l/d1:2} μN; die ferne Seite liefert die Hälfte; netto = {=0.1*I1*I2*l/d1:2} μN → Aussage III ist {if:s3|richtig|falsch}."],
+        },
+      },
+    ],
   });
 
 const dstFar = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${10 ** k} * (${a})) != round(${10 ** k} * (${b}))`));

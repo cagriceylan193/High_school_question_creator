@@ -1045,6 +1045,30 @@ const SOLVERS = {
   },
   "fiz11-paralel-tel-yargi": {
     statements: (s) => {
+      const k = s.kurgu || 1, Bw = (I, r) => (2e-7 * I) / r;   // düz tel alanı (r metre)
+      if (k === 2) {
+        const Fd = (dd) => 2e-7 * s.IK * s.IL / (dd / 100), ratio = Fd(s.d / 2) / Fd(s.d), Bk = Bw(s.IK, s.d / 100) * 1e6, Fm = Fd(s.d) * 1e6;
+        return [s.s1 ? Math.abs(ratio - 2) < 1e-9 : Math.abs(ratio - 4) < 1e-9, Math.abs((s.s2 ? 20 * s.IK / s.d : 20 * s.IL / s.d) - Bk) < 1e-9, Math.abs((s.s3 ? 20 * s.IK * s.IL / s.d : 40 * s.IK * s.IL / s.d) - Fm) < 1e-9];
+      }
+      if (k === 3) {
+        // teller x = 0, d, 2d; aynı yönlü akımlar çeker: i telinin j'den aldığı kuvvet işaretli (birim boy, N/m)
+        const x = [0, s.d / 100, 2 * s.d / 100], f = (i, j) => Math.sign(x[j] - x[i]) * 2e-7 * s.I * s.I / Math.abs(x[j] - x[i]);
+        const netL = f(1, 0) + f(1, 2), netK = f(0, 1) + f(0, 2), ratio = f(0, 2) / f(0, 1);
+        return [s.s1 ? Math.abs(netL) < 1e-15 : netL < 0, s.s2 ? Math.abs(ratio - 0.5) < 1e-9 : Math.abs(ratio - 2) < 1e-9, Math.abs((s.s3 ? 30 * s.I * s.I / s.d : 20 * s.I * s.I / s.d) - netK * 1e6) < 1e-9];
+      }
+      if (k === 4) {
+        // K x = −d/2 (+y), L x = +d/2 (±y); M orijinde. Wire alanı z yönünde: B_z = (μ0 I / 2π)·(ŷ × r̂)_z → işaretli
+        const bz = (xw, I, xp) => 2e-7 * I * Math.sign(xp - xw) / (Math.abs(xp - xw) / 1);
+        const half = s.d / 200, B = bz(-half, s.I, 0) + bz(half, s.same ? s.I : -s.I, 0);
+        const Fd = (dd) => 2e-7 * s.I * s.I / (dd / 100), each = Math.abs(bz(-half, s.I, 0)) * 1e6;
+        return [s.s1 ? Math.abs(B) < 1e-15 : Math.abs(B) > 1e-12, s.s2 ? Fd(1.5 * s.d) < Fd(s.d) : Fd(1.5 * s.d) > Fd(s.d), Math.abs((s.s3 ? 40 * s.I / s.d : 20 * s.I / s.d) - each) < 1e-9];
+      }
+      if (k === 5) {
+        // tel x = 0 (+y akım I1); yakın kenar x = d1, uzak kenar x = 2·d1; yakın kenar akımı ±y (near), uzak kenar zıt. F_x = −sgn(I_a·I_b)·μ0 I_a I_b ℓ / (2π x)  (− : tele doğru)
+        const l = s.l / 100, Fx = (Ib, x) => -Math.sign(s.I1 * Ib) * (2e-7 * s.I1 * Math.abs(Ib) * l) / x;
+        const In = s.near ? s.I2 : -s.I2, Ff = Fx(-In, 2 * s.d1 / 100), Fn = Fx(In, s.d1 / 100), net = Fn + Ff;
+        return [s.s1 ? net < 0 : net > 0, s.s2 ? Math.abs(Fn) > Math.abs(Ff) : Math.abs(Fn) < Math.abs(Ff), Math.abs((s.s3 ? 0.1 : 0.2) * s.I1 * s.I2 * s.l / s.d1 - Math.abs(net) * 1e6) < 1e-9];
+      }
       const F = (a, b) => (2e-7 * a * b) / 0.1, attract = s.same === 1;
       return [s.s1 ? attract : !attract, s.s2 === 1, s.s3 ? Math.abs(F(s.IK, 2 * s.IL) / F(s.IK, s.IL) - 2) < 1e-9 : Math.abs(F(s.IK, 2 * s.IL) / F(s.IK, s.IL) - 4) < 1e-9];
     },
