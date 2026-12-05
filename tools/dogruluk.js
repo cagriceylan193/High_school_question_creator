@@ -2049,19 +2049,48 @@ const SOLVERS = {
     return Math.round(vmax * 100) / 100;
   },
   "fiz12-bhh-xt-grafik-vmaks-amaks": (s) => {
-    // grafikteki x(t) = A·cos(2πt/T): t1 ilk sıfır → T = 4·t1; türev sayısal, π = 3 ile ölçeklenir
-    const T = 4 * s.t1, Ac = s.A, h = 1e-6;
-    const x = (t) => Ac * Math.cos((2 * Math.PI * t) / T);
-    const vmax = Math.abs((x(s.t1 + h) - x(s.t1 - h)) / (2 * h)) * (3 / Math.PI);          // cm/s
-    const amax = Math.abs((x(h) - 2 * x(0) + x(-h)) / (h * h)) * (3 / Math.PI) ** 2 / 100;  // m/s²
-    return s.q ? amax : vmax;
+    // Her kurguda hareket x(t) = A·cos(ωt) (π = 3 için ω = 6/T) gibi kurulur; en büyük hız/ivme örnekleme + sonlu farkla ölçülür
+    const peak = (fn, T) => { let m = 0; for (let i = 0; i <= 4000; i++) m = Math.max(m, Math.abs(fn((i / 4000) * T))); return m; };
+    const wOf = (T) => 6 / T, xOf = (A, w) => (t) => A * Math.cos(w * t);
+    const d1 = (x) => (t) => (x(t + 1e-6) - x(t - 1e-6)) / 2e-6, d2 = (x) => (t) => (x(t + 1e-4) - 2 * x(t) + x(t - 1e-4)) / 1e-8;
+    const solveA = (target, T, kind) => { let lo = 1e-6, hi = 1e6; for (let i = 0; i < 200; i++) { const A = (lo + hi) / 2, x = xOf(A, wOf(T)); const val = peak(kind === "v" ? d1(x) : d2(x), T); if (val < target) lo = A; else hi = A; } return (lo + hi) / 2; };
+    if (s.kurgu === 2 || s.kurgu === 3) {   // v–t ya da a–t grafiğinde tepe değeri verilmiş; ilk sıfır geçişi T/4
+      const T = 4 * s.t1;
+      const A = s.kurgu === 2 ? solveA(s.V, T, "v") : solveA(s.a0 * 100, T, "a");           // cm
+      const x = xOf(A, wOf(T));
+      if (s.kurgu === 2) return s.q ? peak(d2(x), T) / 100 : A;                               // q=1: en büyük ivme (m/s²), q=0: genlik (cm)
+      return s.q ? A : peak(d1(x), T);                                                        // q=1: genlik (cm), q=0: en büyük hız (cm/s)
+    }
+    const T = s.kurgu === 5 ? s.tau / s.n : 4 * s.t1, x = xOf(s.A, wOf(T));
+    return s.q ? peak(d2(x), T) / 100 : peak(d1(x), T);                                       // x(t) = A cos ya da sin: tepe değerler aynıdır
   },
   "fiz12-bhh-sarkac-boy-kutle-asansor-yargi": {
     statements: (s) => {
-      const per = (L, g) => 6 * Math.sqrt(L / g);         // 2π ≈ 6
-      const a = s.e === 3 ? 2 : s.e === 1 ? -2 : 0;      // yukarı yönlü ivme (+)
+      const per = (L, g) => (g > 0 ? 6 * Math.sqrt(L / g) : Infinity);         // 2π ≈ 6
+      if (s.kurgu === 2) {   // Ay (g/6), boyu değiştirerek aynı periyot, yörüngedeki istasyon (g_eş = 0)
+        const gM = G / 6, claim1 = s.s1 ? Math.sqrt(6) * s.T0 : 6 * s.T0, Lnew = s.s2 ? s.L / 6 : 6 * s.L;
+        const t3 = s.e === 3 ? !Number.isFinite(per(s.L, 0)) : Math.abs(per(s.L, 0) - (s.e === 1 ? s.T0 / 2 : 2 * s.T0)) < 1e-9;
+        return [Math.abs(per(s.L, gM) - claim1) < 1e-9, Math.abs(per(Lnew, gM) - s.T0) < 1e-9, t3];
+      }
+      if (s.kurgu === 3) {   // a = 7,5 m/s² yatay ivmeli vagon: g_eş = √(g² + a²), denge açısı atan(a/g)
+        const a = 7.5, geff = Math.hypot(G, a), th = (Math.atan(a / G) * 180) / Math.PI, ae = s.e === 3 ? 0 : a, ge = Math.hypot(G, ae);
+        return [Math.abs(th - (s.s1 ? 37 : 53)) < 0.5, s.s2 ? per(s.L, geff) < s.T0 - 1e-9 : per(s.L, geff) > s.T0 + 1e-9, Math.abs(per(s.L, ge) - s.T0) < 1e-9];
+      }
+      if (s.kurgu === 4) {   // saat sarkacı: periyot kısalırsa ileri, uzarsa geri
+        const T = per(s.L, G), gg = s.e === 3 ? 9.95 : s.e === 1 ? 10.05 : G;
+        return [s.s1 ? per(0.5 * s.L, G) < T : per(0.5 * s.L, G) > T, s.s2 ? per(1.01 * s.L, G) > T : per(1.01 * s.L, G) < T, per(s.L, gg) > T + 1e-12];
+      }
+      if (s.kurgu === 5) {   // yay–kütle periyodu g'den bağımsız (sayısal tümleme); sarkaç g_eş = 0'da salınmaz
+        const spring = (g) => { const m = 1, k = 100; let x = (m * g) / k + 0.05, v = 0, t = 0; const dt = 1e-5; for (; ;) { const a = g - (k / m) * x; const v2 = v + a * dt; x += v2 * dt; if (v < 0 && v2 >= 0) return 2 * t; v = v2; t += dt; if (t > 5) return NaN; } };
+        const pend = (m) => { let th = 0.05, w = 0, t = 0; const dt = 1e-5; for (; ;) { const a = (-m * G * Math.sin(th)) / m / s.L; const w2 = w + a * dt; th += w2 * dt; if (w < 0 && w2 >= 0) return 2 * t; w = w2; t += dt; if (t > 20) return NaN; } };
+        const sp1 = spring(G), sp2 = spring(G / 6), spFree = spring(0), pendFree = per(s.L, 0);
+        const springOsc = Number.isFinite(spFree), pendOsc = Number.isFinite(pendFree);
+        const t3 = s.e === 3 ? springOsc && !pendOsc : s.e === 1 ? springOsc && pendOsc : !springOsc && !pendOsc;
+        return [s.s1 ? Math.abs(sp1 - sp2) < 3e-3 : sp2 > sp1 + 3e-3, s.s2 ? Math.abs(pend(1) - pend(3)) < 3e-3 : pend(3) > pend(1) + 3e-3, t3];
+      }
+      const T0 = per(s.L, G), a = s.e === 3 ? 2 : s.e === 1 ? -2 : 0;      // yukarı yönlü ivme (+)
       const shown1 = s.s1 ? Math.sqrt(s.n) * s.T0 : s.n * s.T0, shown2 = s.s2 ? s.T0 : Math.sqrt(s.k) * s.T0;
-      return [Math.abs(per(s.n * s.L, 10) - shown1) < 1e-9, Math.abs(per(s.L, 10) - shown2) < 1e-9, per(s.L, 10 + a) < s.T0 - 1e-9];
+      return [Math.abs(per(s.n * s.L, G) - shown1) < 1e-9, Math.abs(per(s.L, G) - shown2) < 1e-9, per(s.L, G + a) < s.T0 - 1e-9];
     },
   },
   "fiz12-bhh-yay-sarkac-periyot-siralama": {

@@ -619,13 +619,13 @@
     return g;
   }
   // salinimGrafik(o): konum/hız/ivme–zaman eğrisi. o: {x, y, w, h (çizim kutusu), tur: "x" (cos) | "v" (−sin) | "a" (−cos) | "sin", n (periyot sayısı),
-  //   yT: [[normalize değer (−1..1), etiket]], xT: [[periyot kesri, etiket]], yEt, xEt, nokta: [[periyot kesri, etiket, 'u'|'d']]}
+  //   yT: [[normalize değer (−1..1), etiket]], xT: [[periyot kesri, etiket, 'l'|'r' (etiketin eğriden uzak tarafı; boşsa ortada)]], yEt, xEt, nokta: [[periyot kesri, etiket, 'u'|'d']]}
   function salinimGrafik(o) {
     const n = o.n || 2, ym = o.y + o.h / 2, am = o.h / 2 - 8, f = { x: (u) => Math.cos(2 * Math.PI * u), v: (u) => -Math.sin(2 * Math.PI * u), a: (u) => -Math.cos(2 * Math.PI * u), sin: (u) => Math.sin(2 * Math.PI * u) }[o.tur || "x"];
     const X = (u) => o.x + (u / n) * o.w, Y = (val) => ym - val * am;
     let g = "";
     for (const [v, s] of o.yT || []) g += line(o.x, Y(v), o.x + o.w, Y(v), "dash") + text(o.x - 5, Y(v), s, { cls: "mut", a: "end", halo: true });
-    for (const [u, s] of o.xT || []) g += line(X(u), ym - 4, X(u), ym + 4, "thin") + text(X(u), ym + (o.xAlt === false ? -12 : 13), s, { cls: "mut", halo: true });
+    for (const [u, s, side] of o.xT || []) g += line(X(u), ym - 4, X(u), ym + 4, "thin") + text(X(u) + (side === "l" ? -4 : side === "r" ? 5 : 0), ym + (o.xAlt === false ? -12 : 13), s, { cls: "mut", halo: true, a: side === "l" ? "end" : side === "r" ? "start" : "middle" });
     const p = [];
     for (let i = 0; i <= 120 * n; i++) { const u = i / 120; p.push([X(u), Y(f(u))]); }
     g += arrow(o.x, o.y + o.h + 2, o.x, o.y - 8) + arrow(o.x - 4, ym, o.x + o.w + 12, ym) + polyline(p, "plot");

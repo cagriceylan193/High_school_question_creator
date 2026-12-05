@@ -101,6 +101,103 @@
       );
       return s;
     },
+    scenarios: [
+      {},
+      { // 2: hız–zaman grafiği verilmiş; genlik ya da en büyük ivme sorulur
+        vars: {
+          q: { values: [0, 1] }, V: { values: [6, 9, 12, 15, 18, 24, 30, 36, 45, 60, 90] }, t1: { values: [0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1] },
+          w: "1.5 / t1", ans: "if(q, w * V / 100, V / w)",
+          c1: "if(q, 4 * ans, ans / 4)", c2: "if(q, 2 * ans, ans / 2)", c3: "if(q, V / 100, V * w)", c4: "if(q, w * w * V / 100, V / (w * w))",
+        },
+        where: [...distinct(["ans", "c1", "c2", "c3", "c4"], 2), "abs(round(100 * ans) - 100 * ans) < 0.000001", "ans >= 0.5", "if(q, 1, ans <= 25)"],
+        answer: "ans", decimals: 2, unit: "",
+        distractors: ["c1", "c2", "c3", "c4"],
+        text: T(
+          "Yaya bağlı bir cisim, sürtünmesiz yatay düzlemde denge konumu çevresinde basit harmonik hareket yapıyor. Cismin hızının zamana göre grafiği şekildeki gibidir (t = 0'da cisim denge konumundan geçiyor). Buna göre cismin {if:q|en büyük ivmesinin büyüklüğü kaç m/s² olur|hareketin genliği kaç cm olur}? (π = 3)",
+          "An object attached to a spring performs simple harmonic motion about its equilibrium position on a frictionless horizontal surface. The graph shows its velocity against time (at t = 0 the object passes through equilibrium). What is {if:q|the maximum magnitude of its acceleration, in m/s²|the amplitude of the motion, in cm}? (π = 3)",
+          "Ein an einer Feder befestigter Körper schwingt auf einer reibungsfreien waagerechten Fläche harmonisch um seine Ruhelage. Das Diagramm zeigt seine Geschwindigkeit in Abhängigkeit von der Zeit (bei t = 0 geht der Körper durch die Ruhelage). Wie groß ist {if:q|der Betrag seiner maximalen Beschleunigung in m/s²|die Amplitude der Schwingung in cm}? (π = 3)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 200);
+          s.add(f.salinimGrafik({ x: 56, y: 26, w: 230, h: 150, tur: "x", n: 1.3, yT: [[1, f.n(v.V)], [-1, "−" + f.n(v.V)]], xT: [[0.25, f.n(v.t1), "l"], [0.75, f.n(3 * v.t1), "r"]], yEt: "v (cm/s)", xEt: "t (s)" }));
+          return s;
+        },
+        steps: {
+          tr: ["Grafikte hız ilk kez t = {t1} s'de sıfır oluyor: denge konumundan uç noktaya çeyrek periyotta ulaşılır, T / 4 = {t1} s → T = {=4*t1:2} s. Açısal frekans: ω = 2π / T = 2 · 3 / {=4*t1:2} = {w:2} rad/s.", "En büyük sürat grafikteki tepe değerdir: v<sub>maks</sub> = ω·A = {V} cm/s. Buradan A = v<sub>maks</sub> / ω ve a<sub>maks</sub> = ω²·A = ω·v<sub>maks</sub>.", "{if:q|a<sub>maks</sub> = {w:2} · {V} = {=w*V:2} cm/s² = {ans:2} m/s².|A = {V} / {w:2} = {ans:2} cm.}"],
+          en: ["On the graph the velocity first becomes zero at t = {t1} s: the turning point is reached a quarter period after equilibrium, T / 4 = {t1} s → T = {=4*t1:2} s. Angular frequency: ω = 2π / T = 2 · 3 / {=4*t1:2} = {w:2} rad/s.", "The maximum speed is the peak value on the graph: v<sub>max</sub> = ω·A = {V} cm/s. Hence A = v<sub>max</sub> / ω and a<sub>max</sub> = ω²·A = ω·v<sub>max</sub>.", "{if:q|a<sub>max</sub> = {w:2} · {V} = {=w*V:2} cm/s² = {ans:2} m/s².|A = {V} / {w:2} = {ans:2} cm.}"],
+          de: ["Im Diagramm wird die Geschwindigkeit erstmals bei t = {t1} s null: Der Umkehrpunkt wird eine Viertelperiode nach der Gleichgewichtslage erreicht, T / 4 = {t1} s → T = {=4*t1:2} s. Kreisfrequenz: ω = 2π / T = 2 · 3 / {=4*t1:2} = {w:2} rad/s.", "Die größte Geschwindigkeit ist der Scheitelwert im Diagramm: v<sub>max</sub> = ω·A = {V} cm/s. Daraus A = v<sub>max</sub> / ω und a<sub>max</sub> = ω²·A = ω·v<sub>max</sub>.", "{if:q|a<sub>max</sub> = {w:2} · {V} = {=w*V:2} cm/s² = {ans:2} m/s².|A = {V} / {w:2} = {ans:2} cm.}"],
+        },
+      },
+      { // 3: ivme–zaman grafiği verilmiş; en büyük sürat ya da genlik sorulur
+        vars: {
+          q: { values: [0, 1] }, a0: { values: [1.5, 2, 3, 4, 6, 8, 12] }, t1: { values: [0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1] },
+          w: "1.5 / t1", ans: "if(q, 100 * a0 / (w * w), 100 * a0 / w)",
+          c1: "if(q, ans / 16, ans / 4)", c2: "if(q, ans / 4, ans / 2)", c3: "if(q, 100 * a0 / w, 100 * a0)", c4: "if(q, 100 * a0 * 4 / (w * w * 4 * 4), 100 * a0 * w)",
+        },
+        where: [...distinct(["ans", "c1", "c2", "c3", "c4"], 2), "abs(round(100 * ans) - 100 * ans) < 0.000001", "ans >= 1", "ans <= 40"],
+        answer: "ans", decimals: 2, unit: "",
+        distractors: ["c1", "c2", "c3", "c4"],
+        text: T(
+          "Bir ucu duvara bağlı yayın diğer ucundaki araba, sürtünmesiz hava rayında basit harmonik hareket yapıyor. Arabanın ivmesinin zamana göre grafiği şekildeki gibidir (t = 0'da araba uç noktadadır). Buna göre {if:q|hareketin genliği kaç cm olur|arabanın en büyük sürati kaç cm/s olur}? (π = 3)",
+          "A cart on a frictionless air track attached to a wall by a spring performs simple harmonic motion. The graph shows its acceleration against time (at t = 0 the cart is at a turning point). What is {if:q|the amplitude of the motion, in cm|the maximum speed of the cart, in cm/s}? (π = 3)",
+          "Ein Wagen auf einer reibungsfreien Luftkissenbahn, über eine Feder mit einer Wand verbunden, schwingt harmonisch. Das Diagramm zeigt seine Beschleunigung in Abhängigkeit von der Zeit (bei t = 0 befindet sich der Wagen in einem Umkehrpunkt). Wie groß ist {if:q|die Amplitude der Schwingung in cm|die maximale Geschwindigkeit des Wagens in cm/s}? (π = 3)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 200);
+          s.add(f.salinimGrafik({ x: 56, y: 26, w: 230, h: 150, tur: "a", n: 1.3, yT: [[1, f.n(v.a0)], [-1, "−" + f.n(v.a0)]], xT: [[0.25, f.n(v.t1), "r"], [0.75, f.n(3 * v.t1), "l"]], yEt: "a (m/s²)", xEt: "t (s)" }));
+          return s;
+        },
+        steps: {
+          tr: ["İvme ilk kez t = {t1} s'de sıfır oluyor: cisim denge konumundan geçiyor, bu uç noktadan çeyrek periyot sonradır. T / 4 = {t1} s → T = {=4*t1:2} s, ω = 2π / T = 2 · 3 / {=4*t1:2} = {w:2} rad/s.", "Grafikteki tepe değeri a<sub>maks</sub> = ω²·A = {a0} m/s² = {=100*a0:2} cm/s². En büyük sürat v<sub>maks</sub> = ω·A = a<sub>maks</sub> / ω.", "{if:q|A = {=100*a0:2} / {w:2}² = {ans:2} cm.|v<sub>maks</sub> = {=100*a0:2} / {w:2} = {ans:2} cm/s.}"],
+          en: ["The acceleration first becomes zero at t = {t1} s: the cart passes through equilibrium, a quarter period after the turning point. T / 4 = {t1} s → T = {=4*t1:2} s, ω = 2π / T = 2 · 3 / {=4*t1:2} = {w:2} rad/s.", "The peak value on the graph is a<sub>max</sub> = ω²·A = {a0} m/s² = {=100*a0:2} cm/s². The maximum speed is v<sub>max</sub> = ω·A = a<sub>max</sub> / ω.", "{if:q|A = {=100*a0:2} / {w:2}² = {ans:2} cm.|v<sub>max</sub> = {=100*a0:2} / {w:2} = {ans:2} cm/s.}"],
+          de: ["Die Beschleunigung wird erstmals bei t = {t1} s null: Der Wagen geht durch die Gleichgewichtslage, eine Viertelperiode nach dem Umkehrpunkt. T / 4 = {t1} s → T = {=4*t1:2} s, ω = 2π / T = 2 · 3 / {=4*t1:2} = {w:2} rad/s.", "Der Scheitelwert im Diagramm ist a<sub>max</sub> = ω²·A = {a0} m/s² = {=100*a0:2} cm/s². Die größte Geschwindigkeit ist v<sub>max</sub> = ω·A = a<sub>max</sub> / ω.", "{if:q|A = {=100*a0:2} / {w:2}² = {ans:2} cm.|v<sub>max</sub> = {=100*a0:2} / {w:2} = {ans:2} cm/s.}"],
+        },
+      },
+      { // 4: hava rayındaki araba, hareket sensörü sinüs eğrisi çizdi (şekil: düzenek + grafik)
+        text: T(
+          "Hava rayında yaya bağlı bir araba, denge konumu (x = 0) çevresinde basit harmonik hareket yapıyor. Arabayı t = 0'da denge konumundan geçerken izlemeye başlayan konum sensörü, şekildeki x–t grafiğini çizmiştir. Buna göre arabanın {if:q|en büyük ivmesinin büyüklüğü kaç m/s² olur|en büyük sürati kaç cm/s olur}? (π = 3)",
+          "A cart attached to a spring on an air track performs simple harmonic motion about its equilibrium position (x = 0). A position sensor that starts tracking the cart at t = 0, as it passes through equilibrium, has drawn the x–t graph shown. What is the {if:q|magnitude of the cart's maximum acceleration, in m/s²|maximum speed of the cart, in cm/s}? (π = 3)",
+          "Ein Wagen an einer Feder auf einer Luftkissenbahn schwingt harmonisch um seine Gleichgewichtslage (x = 0). Ein Ortssensor, der den Wagen ab t = 0 beim Durchgang durch die Gleichgewichtslage verfolgt, hat das gezeigte x–t-Diagramm aufgezeichnet. Wie groß ist {if:q|der Betrag der maximalen Beschleunigung des Wagens in m/s²|die maximale Geschwindigkeit des Wagens in cm/s}? (π = 3)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 300);
+          s.add(f.yatayYay({ xW: 24, yZ: 84, xc: 200, bw: 46, bh: 28, tur: "cart", ad: "", zemin: "plain", xEnd: 322, xO: 160, adO: "x = 0", A: 40, adA: "A" }),
+            f.salinimGrafik({ x: 56, y: 128, w: 230, h: 130, tur: "sin", n: 1.3, yT: [[1, f.n(v.A)], [-1, "−" + f.n(v.A)]], xT: [[0.25, f.n(v.t1)], [0.75, f.n(3 * v.t1)]], yEt: "x (cm)", xEt: "t (s)" }));
+          return s;
+        },
+        steps: {
+          tr: ["Konum ilk kez t = {t1} s'de en büyük (uç nokta): denge konumundan uç noktaya çeyrek periyotta ulaşılır, T / 4 = {t1} s → T = {=4*t1:2} s. Açısal frekans: ω = 2π / T = 2 · 3 / {=4*t1:2} = {w:2} rad/s.", "Grafikten genlik A = {A} cm = {=A/100:3} m. En büyük sürat: v<sub>maks</sub> = ω·A, en büyük ivme: a<sub>maks</sub> = ω²·A.", "{if:q|a<sub>maks</sub> = {w:2}² · {=A/100:3} = {ans:2} m/s².|v<sub>maks</sub> = {w:2} · {A} = {ans:2} cm/s.}"],
+          en: ["The position is greatest for the first time at t = {t1} s (turning point): it takes a quarter period from equilibrium, T / 4 = {t1} s → T = {=4*t1:2} s. Angular frequency: ω = 2π / T = 2 · 3 / {=4*t1:2} = {w:2} rad/s.", "From the graph the amplitude is A = {A} cm = {=A/100:3} m. Maximum speed: v<sub>max</sub> = ω·A, maximum acceleration: a<sub>max</sub> = ω²·A.", "{if:q|a<sub>max</sub> = {w:2}² · {=A/100:3} = {ans:2} m/s².|v<sub>max</sub> = {w:2} · {A} = {ans:2} cm/s.}"],
+          de: ["Die Auslenkung ist erstmals bei t = {t1} s am größten (Umkehrpunkt): Das dauert eine Viertelperiode ab der Gleichgewichtslage, T / 4 = {t1} s → T = {=4*t1:2} s. Kreisfrequenz: ω = 2π / T = 2 · 3 / {=4*t1:2} = {w:2} rad/s.", "Aus dem Diagramm ist A = {A} cm = {=A/100:3} m. Größte Geschwindigkeit: v<sub>max</sub> = ω·A, größte Beschleunigung: a<sub>max</sub> = ω²·A.", "{if:q|a<sub>max</sub> = {w:2}² · {=A/100:3} = {ans:2} m/s².|v<sub>max</sub> = {w:2} · {A} = {ans:2} cm/s.}"],
+        },
+      },
+      { // 5: tam salınım sayısı ve süre verilmiş; periyot grafikten sayılarak bulunur
+        vars: {
+          q: { values: [0, 1] }, A: { values: [2, 3, 4, 5, 6, 8, 10] }, t1: { values: [0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1] }, n: { values: [2, 3] },
+          w: "1.5 / t1", tau: "4 * n * t1", ans: "if(q, w * w * A / 100, w * A)",
+          c1: "if(q, 16 * ans, 4 * ans)", c2: "if(q, 4 * ans, 2 * ans)", c3: "if(q, 2 * ans, A / t1)", c4: "if(q, w * A / 100, w * w * A / 100)",
+        },
+        where: [...distinct(["ans", "c1", "c2", "c3", "c4"], 2), "ans >= 0.2", "abs(round(100 * ans) - 100 * ans) < 0.000001", "tau <= 6"],
+        answer: "ans", decimals: 2, unit: "",
+        distractors: ["c1", "c2", "c3", "c4"],
+        text: T(
+          "Bir yaya bağlı cisim, sürtünmesiz yatay düzlemde denge konumu çevresinde basit harmonik hareket yapıyor. Konumun zamana göre grafiğinde {n} tam salınımın {tau} s'de tamamlandığı görülüyor. Buna göre cismin {if:q|en büyük ivmesinin büyüklüğü kaç m/s² olur|en büyük sürati kaç cm/s olur}? (π = 3)",
+          "An object attached to a spring performs simple harmonic motion about its equilibrium position on a frictionless horizontal surface. The position–time graph shows {n} complete oscillations taking {tau} s. What is the {if:q|magnitude of its maximum acceleration, in m/s²|maximum speed of the object, in cm/s}? (π = 3)",
+          "Ein an einer Feder befestigter Körper schwingt auf einer reibungsfreien waagerechten Fläche harmonisch um seine Ruhelage. Im Ort-Zeit-Diagramm dauern {n} volle Schwingungen {tau} s. Wie groß ist {if:q|der Betrag der maximalen Beschleunigung in m/s²|die maximale Geschwindigkeit des Körpers in cm/s}? (π = 3)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 220);
+          s.add(f.salinimGrafik({ x: 56, y: 24, w: 230, h: 140, tur: "x", n: v.n, yT: [[1, f.n(v.A)], [-1, "−" + f.n(v.A)]], yEt: "x (cm)", xEt: "t (s)" }),
+            f.dimH(56, 286, 190, f.n(v.tau) + " s", true));
+          return s;
+        },
+        steps: {
+          tr: ["{n} tam salınım {tau} s sürüyor: T = {tau} / {n} = {=tau/n:2} s. Genlik grafikten A = {A} cm. Açısal frekans: ω = 2π / T = 2 · 3 / {=tau/n:2} = {w:2} rad/s.", "En büyük sürat v<sub>maks</sub> = ω·A, en büyük ivme a<sub>maks</sub> = ω²·A.", "{if:q|a<sub>maks</sub> = {w:2}² · {=A/100:3} = {ans:2} m/s².|v<sub>maks</sub> = {w:2} · {A} = {ans:2} cm/s.}"],
+          en: ["{n} complete oscillations take {tau} s: T = {tau} / {n} = {=tau/n:2} s. The amplitude from the graph is A = {A} cm. Angular frequency: ω = 2π / T = 2 · 3 / {=tau/n:2} = {w:2} rad/s.", "Maximum speed v<sub>max</sub> = ω·A, maximum acceleration a<sub>max</sub> = ω²·A.", "{if:q|a<sub>max</sub> = {w:2}² · {=A/100:3} = {ans:2} m/s².|v<sub>max</sub> = {w:2} · {A} = {ans:2} cm/s.}"],
+          de: ["{n} volle Schwingungen dauern {tau} s: T = {tau} / {n} = {=tau/n:2} s. Die Amplitude aus dem Diagramm ist A = {A} cm. Kreisfrequenz: ω = 2π / T = 2 · 3 / {=tau/n:2} = {w:2} rad/s.", "Größte Geschwindigkeit v<sub>max</sub> = ω·A, größte Beschleunigung a<sub>max</sub> = ω²·A.", "{if:q|a<sub>max</sub> = {w:2}² · {=A/100:3} = {ans:2} m/s².|v<sub>max</sub> = {w:2} · {A} = {ans:2} cm/s.}"],
+        },
+      },
+    ],
   });
 
   // ---------- 3) Sarkaç yargıları: boy, kütle, asansör (yanılgılı) ----------
@@ -133,6 +230,77 @@
       "A simple pendulum of length {L} m swings with small angles on the ground; its period is measured as {T0} s. Ignoring friction (g = 10 m/s²),",
       "Ein Fadenpendel der Länge {L} m schwingt am Boden mit kleinen Ausschlägen; seine Periodendauer wird zu {T0} s gemessen. Ohne Reibung (g = 10 m/s²) gilt:",
     ),
+    scenarios: [
+      {},
+      { // 2: Ay'a götürülen sarkaç, uzay istasyonu
+        text: T(
+          "Boyu {L} m olan bir basit sarkaç, yerde küçük açılarla salınırken periyodu {T0} s olarak ölçülüyor. Sarkaç, çekim ivmesi yerdekinin altıda biri olan Ay'a götürülüyor (g<sub>Ay</sub> = g / 6). Sürtünmeler önemsiz olduğuna göre (g = 10 m/s²),",
+          "A simple pendulum of length {L} m swings with small angles on the ground; its period is measured as {T0} s. The pendulum is taken to the Moon, where the gravitational acceleration is one sixth of that on Earth (g<sub>Moon</sub> = g / 6). Ignoring friction (g = 10 m/s²),",
+          "Ein Fadenpendel der Länge {L} m schwingt am Boden mit kleinen Ausschlägen; seine Periodendauer wird zu {T0} s gemessen. Das Pendel wird zum Mond gebracht, wo die Fallbeschleunigung ein Sechstel der irdischen beträgt (g<sub>Mond</sub> = g / 6). Ohne Reibung (g = 10 m/s²) gilt:",
+        ),
+        statements: [
+          { text: T("Ay'da sarkacın periyodu {if:s1|{=sqrt(6)*T0:2}|{=6*T0:2}} s olur.", "On the Moon the period of the pendulum is {if:s1|{=sqrt(6)*T0:2}|{=6*T0:2}} s.", "Auf dem Mond beträgt die Periodendauer des Pendels {if:s1|{=sqrt(6)*T0:2}|{=6*T0:2}} s.") },
+          { text: T("Ay'da periyodun {T0} s kalması için sarkacın boyu {if:s2|altıda birine indirilmelidir|6 katına çıkarılmalıdır}.", "For the period on the Moon to remain {T0} s, the length of the pendulum must be {if:s2|reduced to one sixth|increased to 6 times}.", "Damit die Periodendauer auf dem Mond {T0} s bleibt, muss die Pendellänge {if:s2|auf ein Sechstel verkürzt|auf das Sechsfache verlängert} werden.") },
+          { text: T("{if:e == 3|Dünya çevresinde dolanan bir uzay istasyonunun içinde aynı sarkaç, dengeden çekilip bırakılırsa salınım yapmaz.|{if:e == 1|Dünya çevresinde dolanan bir uzay istasyonunun içinde aynı sarkacın periyodu {=T0/2:2} s olur.|Dünya çevresinde dolanan bir uzay istasyonunun içinde aynı sarkacın periyodu {=2*T0:2} s olur.}}", "{if:e == 3|In a space station orbiting the Earth the same pendulum does not oscillate when pulled aside and released.|{if:e == 1|In a space station orbiting the Earth the period of the same pendulum is {=T0/2:2} s.|In a space station orbiting the Earth the period of the same pendulum is {=2*T0:2} s.}}", "{if:e == 3|In einer die Erde umkreisenden Raumstation schwingt dasselbe Pendel nach dem Auslenken und Loslassen nicht.|{if:e == 1|In einer die Erde umkreisenden Raumstation beträgt die Periodendauer desselben Pendels {=T0/2:2} s.|In einer die Erde umkreisenden Raumstation beträgt die Periodendauer desselben Pendels {=2*T0:2} s.}}") },
+        ],
+        steps: {
+          tr: ["T = 2π·√(L / g): g altıda birine inince periyot √6 katına çıkar (6 katına değil): T<sub>Ay</sub> = {T0} · √6 = {=sqrt(6)*T0:2} s. Aynı periyot için L / g sabit kalmalı; g 6 kat azaldığı için L altıda birine indirilir.", "I. yargı → {if:s1|doğru|yanlış}. II. yargı → {if:s2|doğru|yanlış}.", "Yörüngedeki istasyonda her şey serbest düşme hâlindedir (görünür ağırlık yok): g<sub>eş</sub> = 0, geri çağırıcı kuvvet oluşmaz; sarkaç salınmaz. III. yargı → {if:e == 3|doğru|yanlış}."],
+          en: ["T = 2π·√(L / g): when g falls to one sixth the period grows by √6 (not 6): T<sub>Moon</sub> = {T0} · √6 = {=sqrt(6)*T0:2} s. To keep the same period L / g must stay constant; g is 6 times smaller, so L is reduced to one sixth.", "Statement I → {if:s1|true|false}. Statement II → {if:s2|true|false}.", "In an orbiting station everything is in free fall (no apparent weight): g<sub>eff</sub> = 0, there is no restoring force and the pendulum does not oscillate. Statement III → {if:e == 3|true|false}."],
+          de: ["T = 2π·√(L / g): Sinkt g auf ein Sechstel, wächst die Periodendauer um den Faktor √6 (nicht 6): T<sub>Mond</sub> = {T0} · √6 = {=sqrt(6)*T0:2} s. Für gleiche Periodendauer muss L / g konstant bleiben; g ist 6-mal kleiner, also wird L auf ein Sechstel verkürzt.", "Aussage I → {if:s1|richtig|falsch}. Aussage II → {if:s2|richtig|falsch}.", "In einer umlaufenden Station herrscht freier Fall (kein scheinbares Gewicht): g<sub>eff</sub> = 0, es gibt keine Rückstellkraft, das Pendel schwingt nicht. Aussage III → {if:e == 3|richtig|falsch}."],
+        },
+      },
+      { // 3: ivmeli vagonda sarkaç
+        text: T(
+          "Boyu {L} m olan bir basit sarkaç, yerde küçük açılarla salınırken periyodu {T0} s olarak ölçülüyor. Sarkaç bir yük vagonunun tavanına asılıyor; vagon düz rayda 7,5 m/s² sabit ivmeyle hızlanıyor. Sürtünmeler ve hava direnci önemsiz olduğuna göre (g = 10 m/s²; tan 37° = 3/4),",
+          "A simple pendulum of length {L} m swings with small angles on the ground; its period is measured as {T0} s. The pendulum is hung from the ceiling of a freight wagon that accelerates uniformly at 7.5 m/s² on a straight track. Ignoring friction and air resistance (g = 10 m/s²; tan 37° = 3/4),",
+          "Ein Fadenpendel der Länge {L} m schwingt am Boden mit kleinen Ausschlägen; seine Periodendauer wird zu {T0} s gemessen. Das Pendel hängt an der Decke eines Güterwagens, der auf gerader Strecke mit 7,5 m/s² gleichmäßig beschleunigt. Ohne Reibung und Luftwiderstand (g = 10 m/s²; tan 37° = 3/4) gilt:",
+        ),
+        statements: [
+          { text: T("Sarkaç vagona göre dengedeyken ipi düşeyle {if:s1|37°|53°} açı yapar.", "When the pendulum is at rest relative to the wagon, its string makes an angle of {if:s1|37°|53°} with the vertical.", "Ruht das Pendel relativ zum Wagen, bildet der Faden mit der Senkrechten einen Winkel von {if:s1|37°|53°}.") },
+          { text: T("Vagona göre küçük salınımlarının periyodu {T0} s'den {if:s2|küçüktür|büyüktür}.", "The period of its small oscillations relative to the wagon is {if:s2|less|greater} than {T0} s.", "Die Periodendauer seiner kleinen Schwingungen relativ zum Wagen ist {if:s2|kleiner|größer} als {T0} s.") },
+          { text: T("{if:e == 3|Vagon sabit hızla düz rayda giderken|{if:e == 1|Vagon düz rayda frenleyip yavaşlarken|Vagon sabit süratle bir virajı dönerken}} sarkacın periyodu {T0} s olarak kalır.", "{if:e == 3|While the wagon moves at constant velocity on a straight track|{if:e == 1|While the wagon brakes and slows down on a straight track|While the wagon takes a bend at constant speed}} the period of the pendulum stays {T0} s.", "{if:e == 3|Fährt der Wagen mit konstanter Geschwindigkeit geradeaus|{if:e == 1|Bremst der Wagen auf gerader Strecke ab|Fährt der Wagen mit konstantem Tempo durch eine Kurve}}, bleibt die Periodendauer des Pendels {T0} s.") },
+        ],
+        steps: {
+          tr: ["Vagonda sarkaca etkiyen görünür çekim ivmesi, g ile a'nın vektörel bileşkesidir: g<sub>eş</sub> = √(10² + 7,5²) = 12,5 m/s², düşeyle açı tan θ = a / g = 7,5 / 10 = 3/4 → θ = 37°.", "g<sub>eş</sub> = 12,5 m/s² > g olduğundan T = 2π·√(L / g<sub>eş</sub>) küçülür. I. yargı → {if:s1|doğru|yanlış}. II. yargı → {if:s2|doğru|yanlış}.", "Periyot yalnızca sabit hızlı hareketle (ivme sıfır) değişmez; frenleme ve viraj ivme demektir ve g<sub>eş</sub> ile periyodu değiştirir. III. yargı → {if:e == 3|doğru|yanlış}."],
+          en: ["In the wagon the pendulum feels an effective gravity equal to the vector sum of g and a: g<sub>eff</sub> = √(10² + 7.5²) = 12.5 m/s², and the string makes an angle with the vertical given by tan θ = a / g = 7.5 / 10 = 3/4 → θ = 37°.", "Since g<sub>eff</sub> = 12.5 m/s² > g, T = 2π·√(L / g<sub>eff</sub>) decreases. Statement I → {if:s1|true|false}. Statement II → {if:s2|true|false}.", "The period is unchanged only for motion at constant velocity (zero acceleration); braking and bends mean acceleration, which changes g<sub>eff</sub> and the period. Statement III → {if:e == 3|true|false}."],
+          de: ["Im Wagen wirkt auf das Pendel die effektive Fallbeschleunigung als Vektorsumme von g und a: g<sub>eff</sub> = √(10² + 7,5²) = 12,5 m/s²; der Faden bildet mit der Senkrechten den Winkel tan θ = a / g = 7,5 / 10 = 3/4 → θ = 37°.", "Da g<sub>eff</sub> = 12,5 m/s² > g, wird T = 2π·√(L / g<sub>eff</sub>) kleiner. Aussage I → {if:s1|richtig|falsch}. Aussage II → {if:s2|richtig|falsch}.", "Die Periodendauer bleibt nur bei Bewegung mit konstanter Geschwindigkeit (Beschleunigung null) unverändert; Bremsen und Kurven bedeuten Beschleunigung, die g<sub>eff</sub> und die Periodendauer ändert. Aussage III → {if:e == 3|richtig|falsch}."],
+        },
+      },
+      { // 4: saat sarkacı
+        text: T(
+          "Sarkacı {L} m olan bir duvar saati başlangıçta doğru zamanı gösteriyor; sarkacın periyodu {T0} s'dir. Saatin hızı yalnızca sarkacın periyoduna bağlıdır: periyot kısalırsa saat ileri gider, uzarsa geri kalır. Buna göre,",
+          "A wall clock with a pendulum of length {L} m shows the correct time at first; the period of the pendulum is {T0} s. The rate of the clock depends only on the period of the pendulum: if the period gets shorter the clock runs fast, if it gets longer the clock runs slow. Accordingly,",
+          "Eine Wanduhr mit einem {L} m langen Pendel zeigt zunächst die richtige Zeit an; die Periodendauer des Pendels beträgt {T0} s. Der Gang der Uhr hängt nur von der Periodendauer des Pendels ab: Wird sie kürzer, geht die Uhr vor, wird sie länger, geht sie nach. Demnach gilt:",
+        ),
+        statements: [
+          { text: T("Sarkacın ipi kısaltılırsa saat {if:s1|ileri gider|geri kalır}.", "If the string of the pendulum is shortened the clock {if:s1|runs fast|runs slow}.", "Wird der Faden des Pendels verkürzt, {if:s1|geht die Uhr vor|geht die Uhr nach}.") },
+          { text: T("Sıcaklık artınca sarkaç çubuğu uzarsa saat {if:s2|geri kalır|ileri gider}.", "If the pendulum rod expands when the temperature rises, the clock {if:s2|runs slow|runs fast}.", "Dehnt sich die Pendelstange bei steigender Temperatur aus, {if:s2|geht die Uhr nach|geht die Uhr vor}.") },
+          { text: T("{if:e == 3|Saat yüksek bir dağın tepesine götürülürse geri kalır.|{if:e == 1|Saat ekvatordan kutba götürülürse geri kalır.|Sarkacın topu daha ağır bir topla değiştirilirse saat geri kalır.}}", "{if:e == 3|If the clock is taken to the top of a high mountain it runs slow.|{if:e == 1|If the clock is taken from the equator to a pole it runs slow.|If the bob is replaced by a heavier one the clock runs slow.}}", "{if:e == 3|Wird die Uhr auf einen hohen Berggipfel gebracht, geht sie nach.|{if:e == 1|Wird die Uhr vom Äquator zu einem Pol gebracht, geht sie nach.|Wird die Pendelkugel durch eine schwerere ersetzt, geht die Uhr nach.}}") },
+        ],
+        steps: {
+          tr: ["T = 2π·√(L / g): boy kısalırsa periyot küçülür, saat ileri gider; boy uzarsa (çubuk genleşirse) periyot büyür, saat geri kalır. I. yargı → {if:s1|doğru|yanlış}. II. yargı → {if:s2|doğru|yanlış}.", "Yüksek yerde g biraz azalır → T büyür → saat geri kalır; kutupta g biraz artar → T küçülür → saat ileri gider.", "Periyot topun kütlesine bağlı değildir; daha ağır top saati etkilemez. III. yargı → {if:e == 3|doğru|yanlış}."],
+          en: ["T = 2π·√(L / g): a shorter string gives a shorter period, so the clock runs fast; a longer string (expanding rod) gives a longer period, so the clock runs slow. Statement I → {if:s1|true|false}. Statement II → {if:s2|true|false}.", "At a high altitude g is slightly smaller → T is longer → the clock runs slow; at a pole g is slightly larger → T is shorter → the clock runs fast.", "The period does not depend on the mass of the bob; a heavier bob does not affect the clock. Statement III → {if:e == 3|true|false}."],
+          de: ["T = 2π·√(L / g): Ein kürzerer Faden ergibt eine kürzere Periodendauer, die Uhr geht vor; ein längerer (sich ausdehnende Stange) eine längere, die Uhr geht nach. Aussage I → {if:s1|richtig|falsch}. Aussage II → {if:s2|richtig|falsch}.", "In großer Höhe ist g etwas kleiner → T größer → die Uhr geht nach; an einem Pol ist g etwas größer → T kleiner → die Uhr geht vor.", "Die Periodendauer hängt nicht von der Masse der Kugel ab; eine schwerere Kugel beeinflusst die Uhr nicht. Aussage III → {if:e == 3|richtig|falsch}."],
+        },
+      },
+      { // 5: yay–kütle ve basit sarkaç karşılaştırması
+        text: T(
+          "Aynı laboratuvarda iki salınım sistemi kuruluyor: biri yaya bağlı bir cisim (periyodu {T0} s), öbürü boyu {L} m olan basit bir sarkaçtır. Sürtünmeler önemsiz olduğuna göre (g = 10 m/s²),",
+          "Two oscillating systems are set up in the same laboratory: an object on a spring (period {T0} s) and a simple pendulum of length {L} m. Ignoring friction (g = 10 m/s²),",
+          "Im selben Labor werden zwei Schwingsysteme aufgebaut: ein Körper an einer Feder (Periodendauer {T0} s) und ein Fadenpendel der Länge {L} m. Ohne Reibung (g = 10 m/s²) gilt:",
+        ),
+        statements: [
+          { text: T("İkisi de Ay'a götürülürse yay–kütle sisteminin periyodu {if:s1|değişmez|artar}.", "If both are taken to the Moon, the period of the mass–spring system {if:s1|stays the same|increases}.", "Werden beide zum Mond gebracht, {if:s1|bleibt die Periodendauer des Federpendels gleich|nimmt die Periodendauer des Federpendels zu}.") },
+          { text: T("Basit sarkacın periyodu {if:s2|topunun kütlesine bağlı değildir|topunun kütlesi arttıkça artar}.", "The period of the simple pendulum {if:s2|does not depend on the mass of its bob|increases as the mass of its bob increases}.", "Die Periodendauer des Fadenpendels {if:s2|hängt nicht von der Masse der Kugel ab|nimmt mit der Masse der Kugel zu}.") },
+          { text: T("{if:e == 3|Serbest düşen bir asansörde yay–kütle sistemi titreşmeyi sürdürür, basit sarkaç ise salınmaz.|{if:e == 1|Serbest düşen bir asansörde iki sistem de salınmayı sürdürür.|Serbest düşen bir asansörde iki sistem de salınmaz.}}", "{if:e == 3|In a freely falling lift the mass–spring system keeps oscillating, but the simple pendulum does not.|{if:e == 1|In a freely falling lift both systems keep oscillating.|In a freely falling lift neither system oscillates.}}", "{if:e == 3|In einem frei fallenden Aufzug schwingt das Federpendel weiter, das Fadenpendel dagegen nicht.|{if:e == 1|In einem frei fallenden Aufzug schwingen beide Systeme weiter.|In einem frei fallenden Aufzug schwingt keines der beiden Systeme.}}") },
+        ],
+        steps: {
+          tr: ["Yay–kütle sisteminde T = 2π·√(m / k): g yoktur; Ay'da da, serbest düşen asansörde de aynı kalır (yay kuvveti hâlâ geri çağırıcıdır). Basit sarkaçta T = 2π·√(L / g) ve kütle sadeleşir.", "I. yargı → {if:s1|doğru|yanlış}. II. yargı → {if:s2|doğru|yanlış}.", "Serbest düşen asansörde g<sub>eş</sub> = 0: sarkaçta geri çağırıcı kuvvet kalmaz (salınmaz), yaylı sistemde kalır (salınır). III. yargı → {if:e == 3|doğru|yanlış}."],
+          en: ["For the mass–spring system T = 2π·√(m / k): there is no g in it, so it stays the same on the Moon and in a freely falling lift (the spring force is still restoring). For the simple pendulum T = 2π·√(L / g) and the mass cancels.", "Statement I → {if:s1|true|false}. Statement II → {if:s2|true|false}.", "In a freely falling lift g<sub>eff</sub> = 0: the pendulum has no restoring force (it does not oscillate), the spring system still has one (it oscillates). Statement III → {if:e == 3|true|false}."],
+          de: ["Beim Federpendel gilt T = 2π·√(m / k): g kommt nicht vor, also bleibt T auf dem Mond und im frei fallenden Aufzug gleich (die Federkraft wirkt weiter rückstellend). Beim Fadenpendel gilt T = 2π·√(L / g), die Masse kürzt sich.", "Aussage I → {if:s1|richtig|falsch}. Aussage II → {if:s2|richtig|falsch}.", "Im frei fallenden Aufzug ist g<sub>eff</sub> = 0: Das Fadenpendel hat keine Rückstellkraft (es schwingt nicht), das Federsystem schon (es schwingt). Aussage III → {if:e == 3|richtig|falsch}."],
+        },
+      },
+    ],
   });
 
   // ---------- 4) Yay ve sarkaçlardan oluşan üç sistemin periyot sıralaması (yanılgılı) ----------
