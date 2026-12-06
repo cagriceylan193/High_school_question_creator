@@ -1033,6 +1033,13 @@ const SOLVERS = {
     let q = s.q; for (let i = 0; i < s.n; i++) q = (q + 0) / 2; return q;
   },
   "fiz11-coulomb-denge-noktasi": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return s.q1 * ((s.d - s.x) / s.x) ** 2;                                                  // eşit kuvvet: q2 = q1·((d−x)/x)²
+    if (k === 3) { // zıt işaretli: L (küçük) tarafında dışarıda; büyük yükün kuvveti − küçük yükün kuvveti ikiye bölmeyle
+      let lo = 1e-9, hi = 1e6; const g = (x) => s.qb / ((x + s.d) * (x + s.d)) - s.qs / (x * x);
+      for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2; if (g(m) > 0) hi = m; else lo = m; } return (lo + hi) / 2;
+    }
+    if (k === 4) { const x = (s.d * Math.sqrt(s.q1)) / (Math.sqrt(s.q1) + Math.sqrt(s.q2)); return (s.q2 * x * x) / (s.d * s.d); } // K'nin dengesi: k q1 q2/d² = k q1 q3/x²
     let lo = 1e-9, hi = s.d - 1e-9; const f = (x) => s.q1 / (x * x) - s.q2 / ((s.d - x) * (s.d - x));
     for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (f(mid) > 0) lo = mid; else hi = mid; }
     return (lo + hi) / 2;
@@ -1968,6 +1975,13 @@ const SOLVERS = {
   },
   // --- elektrostatik ABC (fizik-elektrostatik-abc.js): SI birimleriyle Coulomb, simülasyonla yük paylaşımı ---
   "fiz11-coulomb-dogrusal-bileske": (s) => {
+    const kk = s.kurgu || 1, K9 = 9e9;
+    // doğru üzerinde x (m) konumlu yükler (μC); hedef i yükü üzerindeki x bileşenli kuvvet (N)
+    const fx = (X, Q, t) => { let F = 0; for (let i = 0; i < X.length; i++) if (i !== t) { const dx = X[t] - X[i]; F += (K9 * Q[i] * 1e-6 * Q[t] * 1e-6 * Math.sign(dx)) / (dx * dx); } return F; };
+    if (kk === 2) { const X = [0, s.a / 100, (s.a + s.b) / 100], f0 = fx(X, [s.qK, s.qL, 0], 1), f1 = fx(X, [0, s.qL, 1], 1); return -f0 / f1; } // net = f0 + qM·f1 = 0
+    if (kk === 3) { const X = [0, s.a / 100, (s.a + s.b) / 100, (s.a + s.b + s.c) / 100]; return Math.abs(fx(X, [s.qK, s.qL, s.qM, s.qN], 1)); }
+    if (kk === 4) { const X = [0, (s.a + 5) / 100, (s.a + s.b) / 100]; return Math.abs(fx(X, [s.qK, s.qL, s.qM], 1)); }
+    if (kk === 5) { const X = [0, s.a / 100, (s.a + s.b) / 100], rest = fx(X, [0, s.qL, s.qM], 2), unit = fx(X, [1, 0, s.qM], 2), F = Math.abs(s.F); return (F - rest) / unit; } // F = rest + qK·unit (hepsi pozitif)
     const k = 9e9, X = [0, s.a / 100, (s.a + s.b) / 100], Q = [s.qK, s.qL, s.qM].map((q) => q * 1e-6), t = s.pos === 0 ? 1 : 2;
     let Fx = 0;
     for (let i = 0; i < 3; i++) if (i !== t) { const dx = X[t] - X[i]; Fx += (k * Q[i] * Q[t] * Math.sign(dx)) / (dx * dx); }
@@ -2807,6 +2821,13 @@ const SOLVERS = {
     return ((lo + hi) / 2) * 100;
   },
   "fiz11-coulomb-dik-ucgen-bileske-kuvvet": (s) => {
+    const kk = s.kurgu || 1, K9 = 9e9;
+    // yük q (μC) kaynağı (x,y) m konumunda; hedef orijinde, q0 μC: kuvvet = k q0 q (hedef − kaynak) / r³
+    const vek = (q0, q, x, y) => { const r = Math.hypot(x, y); const F = (K9 * q0 * 1e-6 * q * 1e-6) / (r * r); return [(-F * x) / r, (-F * y) / r]; };
+    if (kk === 2) { const A = vek(1, s.q1, s.a / 100, 0), B = vek(1, s.q2, 0, s.b / 100); return s.F / Math.hypot(A[0] + B[0], A[1] + B[1]); } // birim q0 ile bileşke; q0 = F / F(1)
+    if (kk === 3) { const a = s.a / 100, P = [vek(s.q0, s.q1, a, 0), vek(s.q0, s.q2, 0, a), vek(s.q0, s.q3, a, a)]; return Math.hypot(P[0][0] + P[1][0] + P[2][0], P[0][1] + P[1][1] + P[2][1]); }
+    if (kk === 4) { const a = s.a / 100, h = s.h / 100, qL = s.p === 0 ? s.q : -s.q, A = vek(s.q0, s.q, -a, h), B = vek(s.q0, qL, a, h); return Math.hypot(A[0] + B[0], A[1] + B[1]); }
+    if (kk === 5) { const A = vek(s.q0, s.q1, s.a / 100, 0), B = vek(s.q0, s.q2, 0, s.b / 100); return Math.hypot(B[0], B[1]) / Math.hypot(A[0], A[1]); }
     const k = 9e9, q0 = s.q0 * 1e-6;
     // O (0,0), K (a,0), L (0,b); itme pozitif q·q0 → kuvvet K'den O'ya doğru
     const f = (x, y, q) => { const r = Math.hypot(x, y); const F = (k * q0 * q * 1e-6) / (r * r); return [(-F * x) / r, (-F * y) / r]; };

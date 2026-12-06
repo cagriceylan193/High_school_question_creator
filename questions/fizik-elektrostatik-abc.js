@@ -31,6 +31,20 @@
   );
   const sgn = (x) => `{if:${x} > 0|+|}{${x}}`; // pozitif yüke + işareti
 
+  // Doğru üzerindeki yükler için şekil (kurgular): konumlar cm cinsinden ölçekli; o = {x: [cm], ad, q (sayı ya da "?"), hedef (vurgulu yük), dim ([i, j, etiket] listesi), eski (kaydırmadan önceki L konumu, kesikli), not (altta not)}
+  const satirFig = (v, f, o) => {
+    const s = f.svg(360, 150), x0 = 40, sc = 280 / (o.x[o.x.length - 1] - o.x[0]), X = o.x.map((c) => x0 + (c - o.x[0]) * sc);
+    const lab = (q) => (q === "?" ? "?" : (q > 0 ? "+" : "") + f.n(q) + " μC");
+    const R = 13, Xs = [14, ...X.flatMap((x) => [x - R, x + R]), 346];
+    for (let i = 0; i < Xs.length; i += 2) s.add(f.line(Xs[i], 52, Xs[i + 1], 52, "thin"));
+    if (o.eski !== undefined) s.add(f.dashed(x0 + o.eski * sc, 40, x0 + o.eski * sc, 64));
+    o.x.forEach((c, i) => s.add(f.yuk(X[i], 52, o.q[i] === "?" ? "?" : o.q[i], { r: 13, size: 14 }), f.text(X[i], 22, o.ad[i], { cls: i === o.hedef ? "acc b" : "b" }), f.text(X[i], 80, lab(o.q[i]), { size: 12 })));
+    const seg = o.dim || X.slice(1).map((_, i) => [i, i + 1, o.x[i + 1] - o.x[i]]);
+    seg.forEach(([i, j, d]) => s.add(f.dimH(X[i], X[j], 110, f.n(d) + " cm", true)));
+    if (o.not) s.add(f.text(180, 138, o.not, { size: 12, cls: "acc" }));
+    return s;
+  };
+
   // ---------- 1) Doğru üzerindeki üç yük: ortadaki ya da uçtaki yüke bileşke kuvvet ----------
   add({
     id: "fiz11-coulomb-dogrusal-bileske", grade: 11, level: 3,
@@ -77,6 +91,62 @@
       s.add(f.dimH(xs[0], xs[1], 110, f.$("a") + " cm", true), f.dimH(xs[1], xs[2], 110, f.$("b") + " cm", true));
       return s;
     },
+    // Kurgular: iki yük (özgün), L'de net kuvvet sıfır (ters soru), dört yük, L kaydırılınca, M'deki kuvvetten K'nin yükü
+    scenarios: [
+      {},
+      { vars: { qK: { values: [-6, -4, -3, -2, 2, 3, 4, 6] }, qL: { values: [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5] }, a: { values: [10, 20, 30] }, b: { values: [10, 20, 30] },
+          qM: "qK * b ^ 2 / a ^ 2", d1: "qK * b / a", d2: "qK * a / b", d3: "qK * a ^ 2 / b ^ 2", d4: "-qK * b ^ 2 / a ^ 2" },
+        where: ["qM == round(qM)", "abs(qM) <= 40", "a != b", ...distinct(["qM", "d1", "d2", "d3", "d4"], 1), "d1 == round(d1)", "d2 == round(d2)", "d3 == round(d3)"],
+        answer: "qM", decimals: 0, unit: "μC", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Yalıtkan yatay bir zeminde aynı doğru üzerinde bulunan K, L ve M noktasal yükleri şekildeki gibi sabitlenmiştir. K ile L arasındaki uzaklık {a} cm, L ile M arasındaki uzaklık {b} cm; q<sub>K</sub> = " + sgn("qK") + " μC ve q<sub>L</sub> = " + sgn("qL") + " μC'dir. L yüküne etki eden net elektriksel kuvvet sıfır olduğuna göre M yükü (işaretiyle) kaç μC'dir?",
+          "Point charges K, L and M lie on one straight line and are fixed on an insulating horizontal surface as shown. K and L are {a} cm apart, L and M are {b} cm apart; q<sub>K</sub> = " + sgn("qK") + " μC and q<sub>L</sub> = " + sgn("qL") + " μC. The net electric force on charge L is zero. What is charge M, with its sign, in μC?",
+          "Die Punktladungen K, L und M liegen auf einer Geraden und sind wie abgebildet auf einer isolierenden waagerechten Unterlage befestigt. K und L sind {a} cm, L und M {b} cm voneinander entfernt; q<sub>K</sub> = " + sgn("qK") + " μC und q<sub>L</sub> = " + sgn("qL") + " μC. Die resultierende elektrische Kraft auf die Ladung L ist null. Wie groß ist die Ladung M mit Vorzeichen in μC?"),
+        figure: (v, f) => satirFig(v, f, { x: [0, v.a, v.a + v.b], ad: ["K", "L", "M"], q: [v.qK, v.qL, "?"], hedef: 1, not: f.t({ tr: "L'de net kuvvet = 0", en: "net force on L = 0", de: "Gesamtkraft auf L = 0" }) }),
+        steps: { tr: ["L'de net kuvvet sıfırsa K ve M'nin L'ye uyguladığı kuvvetler zıt yönlü ve eşit büyüklüktedir: k·|q<sub>K</sub>·q<sub>L</sub>| / {a}² = k·|q<sub>M</sub>·q<sub>L</sub>| / {b}². q<sub>L</sub> sadeleşir.", "|q<sub>M</sub>| = |q<sub>K</sub>| · ({b} / {a})² = {=abs(qK)} · {=(b/a)^2:2} = {=abs(qM)} μC.", "K ve M'nin L'ye kuvvetleri zıt yönlü olabilmesi için (L aralarında) q<sub>M</sub> ile q<sub>K</sub> aynı işaretli olmalıdır: q<sub>M</sub> = {qM} μC. (Sık hata: uzaklık oranının karesini almamak; işareti ters almak.)"],
+          en: ["If the net force on L is zero, the forces of K and M on L are opposite and equal in magnitude: k·|q<sub>K</sub>·q<sub>L</sub>| / {a}² = k·|q<sub>M</sub>·q<sub>L</sub>| / {b}². q<sub>L</sub> cancels.", "|q<sub>M</sub>| = |q<sub>K</sub>| · ({b} / {a})² = {=abs(qK)} · {=(b/a)^2:2} = {=abs(qM)} μC.", "For the forces of K and M on L (L in between) to point opposite ways, q<sub>M</sub> must have the same sign as q<sub>K</sub>: q<sub>M</sub> = {qM} μC. (Common mistakes: not squaring the distance ratio; taking the opposite sign.)"],
+          de: ["Ist die Gesamtkraft auf L null, sind die Kräfte von K und M auf L entgegengesetzt und gleich groß: k·|q<sub>K</sub>·q<sub>L</sub>| / {a}² = k·|q<sub>M</sub>·q<sub>L</sub>| / {b}². q<sub>L</sub> kürzt sich.", "|q<sub>M</sub>| = |q<sub>K</sub>| · ({b} / {a})² = {=abs(qK)} · {=(b/a)^2:2} = {=abs(qM)} μC.", "Damit die Kräfte von K und M auf L (L liegt dazwischen) entgegengesetzt zeigen, muss q<sub>M</sub> dasselbe Vorzeichen wie q<sub>K</sub> haben: q<sub>M</sub> = {qM} μC. (Häufige Fehler: das Abstandsverhältnis nicht quadrieren; das Vorzeichen umkehren.)"] } },
+      { vars: { qK: { values: [-6, -5, -4, -3, -2, 2, 3, 4, 5, 6] }, qL: { values: [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5] }, qM: { values: [-6, -5, -4, -3, -2, 2, 3, 4, 5, 6] }, qN: { values: [-6, -4, -3, -2, 2, 3, 4, 6] },
+          a: { values: [10, 15, 20] }, b: { values: [10, 15, 20] }, c: { values: [10, 15, 20] },
+          Fx: "90 * qL * (qK / a ^ 2 - qM / b ^ 2 - qN / (b + c) ^ 2)", F: "abs(Fx)",
+          d1: "abs(90 * qL * (qK / a ^ 2 - qM / b ^ 2))", d2: "90 * abs(qL) * (abs(qK) / a ^ 2 + abs(qM) / b ^ 2 + abs(qN) / (b + c) ^ 2)", d3: "abs(90 * qL * (qK / a ^ 2 - qM / b ^ 2 - qN / c ^ 2))", d4: "abs(90 * qL * (qK / a ^ 2 - qM / b ^ 2 + qN / (b + c) ^ 2))" },
+        where: ["F >= 0.5", "F <= 40", "abs(round(100 * F) - 100 * F) < 0.45", ...distinct(["F", "d1", "d2", "d3", "d4"], 1)],
+        answer: "F", decimals: 2, unit: "N", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Yalıtkan yatay bir zeminde aynı doğru üzerinde K, L, M ve N noktasal yükleri bu sırayla sabitlenmiştir. K–L arası {a} cm, L–M arası {b} cm, M–N arası {c} cm'dir; q<sub>K</sub> = " + sgn("qK") + " μC, q<sub>L</sub> = " + sgn("qL") + " μC, q<sub>M</sub> = " + sgn("qM") + " μC ve q<sub>N</sub> = " + sgn("qN") + " μC'dir. L yüküne etki eden net elektriksel kuvvetin büyüklüğü kaç N'dur? (k = 9·10<sup>9</sup> N·m²/C²)",
+          "Point charges K, L, M and N are fixed in this order on one straight line on an insulating horizontal surface. K–L is {a} cm, L–M is {b} cm, M–N is {c} cm; q<sub>K</sub> = " + sgn("qK") + " μC, q<sub>L</sub> = " + sgn("qL") + " μC, q<sub>M</sub> = " + sgn("qM") + " μC and q<sub>N</sub> = " + sgn("qN") + " μC. What is the magnitude of the net electric force on charge L, in N? (k = 9·10<sup>9</sup> N·m²/C²)",
+          "Die Punktladungen K, L, M und N sind in dieser Reihenfolge auf einer Geraden auf einer isolierenden waagerechten Unterlage befestigt. K–L beträgt {a} cm, L–M {b} cm, M–N {c} cm; q<sub>K</sub> = " + sgn("qK") + " μC, q<sub>L</sub> = " + sgn("qL") + " μC, q<sub>M</sub> = " + sgn("qM") + " μC und q<sub>N</sub> = " + sgn("qN") + " μC. Wie groß ist die resultierende elektrische Kraft auf die Ladung L in N? (k = 9·10<sup>9</sup> N·m²/C²)"),
+        figure: (v, f) => satirFig(v, f, { x: [0, v.a, v.a + v.b, v.a + v.b + v.c], ad: ["K", "L", "M", "N"], q: [v.qK, v.qL, v.qM, v.qN], hedef: 1 }),
+        steps: { tr: ["Kuvvet pozitif yön sağa olmak üzere L'ye etkiyen kuvvetler (k = 90, μC ve cm ile N): K'dan 90 · {qL} · {qK} / {a}² (K solda: aynı işaretliyse sağa iter), M'den ve N'den ters yönde. Her kuvvet işaretiyle toplanır.", "F<sub>x</sub> = 90 · {qL} · ({qK} / {a}² − {qM} / {b}² − {qN} / {=b+c}²) = {=Fx:3} N. (N'nin uzaklığı L'ye {b} + {c} = {=b+c} cm.)", "Büyüklük: F = |{=Fx:3}| = {F:2} N. (Sık hata: N'nin uzaklığını {c} cm almak; kuvvetlerin büyüklüğünü işaretsiz toplamak: {d2:2} N.)"],
+          en: ["Taking right as positive, the forces on L (k = 90 with μC, cm and N): from K 90 · {qL} · {qK} / {a}² (K is on the left: like charges push L right), from M and N the opposite way. Each force is added with its sign.", "F<sub>x</sub> = 90 · {qL} · ({qK} / {a}² − {qM} / {b}² − {qN} / {=b+c}²) = {=Fx:3} N. (N is {b} + {c} = {=b+c} cm from L.)", "Magnitude: F = |{=Fx:3}| = {F:2} N. (Common mistakes: taking {c} cm as the distance of N; adding the magnitudes without signs: {d2:2} N.)"],
+          de: ["Mit rechts als positiv wirken auf L (k = 90 mit μC, cm und N): von K 90 · {qL} · {qK} / {a}² (K links: gleichnamige Ladungen drücken L nach rechts), von M und N entgegengesetzt. Jede Kraft wird mit Vorzeichen addiert.", "F<sub>x</sub> = 90 · {qL} · ({qK} / {a}² − {qM} / {b}² − {qN} / {=b+c}²) = {=Fx:3} N. (N ist {b} + {c} = {=b+c} cm von L entfernt.)", "Betrag: F = |{=Fx:3}| = {F:2} N. (Häufige Fehler: {c} cm als Abstand von N nehmen; Beträge ohne Vorzeichen addieren: {d2:2} N.)"] } },
+      { vars: { qK: { values: [-6, -4, -3, -2, 2, 3, 4, 6] }, qL: { values: [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5] }, qM: { values: [-6, -4, -3, -2, 2, 3, 4, 6] }, a: { values: [10, 15, 20] }, b: { values: [15, 20, 30] },
+          Fx: "90 * qL * (qK / (a + 5) ^ 2 - qM / (b - 5) ^ 2)", F: "abs(Fx)",
+          d1: "abs(90 * qL * (qK / a ^ 2 - qM / b ^ 2))", d2: "abs(90 * qL * (qK / (a - 5) ^ 2 - qM / (b + 5) ^ 2))", d3: "abs(90 * qL * (qK / (a + 5) ^ 2 - qM / b ^ 2))", d4: "90 * abs(qL) * (abs(qK) / (a + 5) ^ 2 + abs(qM) / (b - 5) ^ 2)" },
+        where: ["F >= 0.5", "F <= 60", "abs(round(100 * F) - 100 * F) < 0.45", ...distinct(["F", "d1", "d2", "d3", "d4"], 1)],
+        answer: "F", decimals: 2, unit: "N", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Yalıtkan yatay bir zeminde aynı doğru üzerinde K, L ve M noktasal yükleri şekildeki gibidir: K ile L arası {a} cm, L ile M arası {b} cm; q<sub>K</sub> = " + sgn("qK") + " μC, q<sub>L</sub> = " + sgn("qL") + " μC, q<sub>M</sub> = " + sgn("qM") + " μC. K ve M sabittir; L yükü doğru üzerinde M'ye doğru 5 cm kaydırılıp tutuluyor. Bu yeni konumda L yüküne etki eden net elektriksel kuvvetin büyüklüğü kaç N'dur? (k = 9·10<sup>9</sup> N·m²/C²)",
+          "Point charges K, L and M lie on one straight line on an insulating horizontal surface as shown: K–L is {a} cm, L–M is {b} cm; q<sub>K</sub> = " + sgn("qK") + " μC, q<sub>L</sub> = " + sgn("qL") + " μC, q<sub>M</sub> = " + sgn("qM") + " μC. K and M are fixed; charge L is moved 5 cm along the line toward M and held there. What is the magnitude of the net electric force on L in its new position, in N? (k = 9·10<sup>9</sup> N·m²/C²)",
+          "Die Punktladungen K, L und M liegen wie abgebildet auf einer Geraden auf einer isolierenden waagerechten Unterlage: K–L beträgt {a} cm, L–M {b} cm; q<sub>K</sub> = " + sgn("qK") + " μC, q<sub>L</sub> = " + sgn("qL") + " μC, q<sub>M</sub> = " + sgn("qM") + " μC. K und M sind fest; die Ladung L wird 5 cm auf der Geraden zu M hin verschoben und dort gehalten. Wie groß ist die resultierende elektrische Kraft auf L an der neuen Stelle in N? (k = 9·10<sup>9</sup> N·m²/C²)"),
+        figure: (v, f) => satirFig(v, f, { x: [0, v.a + 5, v.a + v.b], ad: ["K", "L", "M"], q: [v.qK, v.qL, v.qM], hedef: 1, eski: v.a, dim: [[0, 1, v.a + 5], [1, 2, v.b - 5]] }),
+        steps: { tr: ["Kaydırma sonrası uzaklıklar: K–L = {a} + 5 = {=a+5} cm, L–M = {b} − 5 = {=b-5} cm. K ve M sabit kaldığı için yalnız uzaklıklar değişir.", "Sağ yönü pozitif alırsak: F<sub>x</sub> = 90 · {qL} · ({qK} / {=a+5}² − {qM} / {=b-5}²) = {=Fx:3} N.", "Büyüklük: F = {F:2} N. (İlk konumdaki kuvvet {d1:2} N idi; uzaklıklar değişince kuvvet de değişir.)"],
+          en: ["After the move the distances are K–L = {a} + 5 = {=a+5} cm and L–M = {b} − 5 = {=b-5} cm. K and M stay fixed, so only the distances change.", "Taking right as positive: F<sub>x</sub> = 90 · {qL} · ({qK} / {=a+5}² − {qM} / {=b-5}²) = {=Fx:3} N.", "Magnitude: F = {F:2} N. (In the original position the force was {d1:2} N; it changes with the distances.)"],
+          de: ["Nach dem Verschieben betragen die Abstände K–L = {a} + 5 = {=a+5} cm und L–M = {b} − 5 = {=b-5} cm. K und M bleiben fest, nur die Abstände ändern sich.", "Mit rechts als positiv: F<sub>x</sub> = 90 · {qL} · ({qK} / {=a+5}² − {qM} / {=b-5}²) = {=Fx:3} N.", "Betrag: F = {F:2} N. (An der ursprünglichen Stelle betrug die Kraft {d1:2} N; sie ändert sich mit den Abständen.)"] } },
+      { vars: { qL: { values: [1, 2, 3, 4, 5] }, qM: { values: [1, 2, 3, 4, 5, 6] }, qK: { values: [1, 2, 3, 4, 5, 6, 8] }, a: { values: [10, 15, 20, 30] }, b: { values: [10, 15, 20, 30] },
+          F: "90 * qM * (qK / (a + b) ^ 2 + qL / b ^ 2)", u: "F / (90 * qM)",
+          d1: "u * (a + b) ^ 2", d2: "(u - qL / b ^ 2) * a ^ 2", d3: "(u + qL / b ^ 2) * (a + b) ^ 2", d4: "(u - qL / b ^ 2) * (a + b)" },
+        where: ["abs(round(100 * F) - 100 * F) < 0.000001", "F >= 0.3", "F <= 60", ...distinct(["qK", "d1", "d2", "d3", "d4"], 1)],
+        answer: "qK", decimals: 1, unit: "μC", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Yalıtkan yatay bir zeminde aynı doğru üzerinde K, L ve M noktasal yükleri şekildeki gibi sabitlenmiştir; üçü de pozitiftir. K ile L arası {a} cm, L ile M arası {b} cm; q<sub>L</sub> = +{qL} μC ve q<sub>M</sub> = +{qM} μC'dir. M yüküne etki eden net elektriksel kuvvetin büyüklüğü {F:2} N olduğuna göre q<sub>K</sub> kaç μC'dir? (k = 9·10<sup>9</sup> N·m²/C²)",
+          "Point charges K, L and M lie on one straight line and are fixed on an insulating horizontal surface as shown; all three are positive. K–L is {a} cm and L–M is {b} cm; q<sub>L</sub> = +{qL} μC and q<sub>M</sub> = +{qM} μC. The net electric force on M has magnitude {F:2} N. What is q<sub>K</sub> in μC? (k = 9·10<sup>9</sup> N·m²/C²)",
+          "Die Punktladungen K, L und M liegen auf einer Geraden und sind wie abgebildet auf einer isolierenden waagerechten Unterlage befestigt; alle drei sind positiv. K–L beträgt {a} cm, L–M {b} cm; q<sub>L</sub> = +{qL} μC und q<sub>M</sub> = +{qM} μC. Die resultierende elektrische Kraft auf M beträgt {F:2} N. Wie groß ist q<sub>K</sub> in μC? (k = 9·10<sup>9</sup> N·m²/C²)"),
+        figure: (v, f) => satirFig(v, f, { x: [0, v.a, v.a + v.b], ad: ["K", "L", "M"], q: ["?", v.qL, v.qM], hedef: 2, not: "F = " + f.n(v.F) + " N" }),
+        steps: { tr: ["Üç yük de pozitif olduğundan K ve L, M'yi aynı yönde (sağa) iter; kuvvetler toplanır: F = 90 · q<sub>M</sub> · (q<sub>K</sub> / ({a} + {b})² + q<sub>L</sub> / {b}²).", "{F:2} = 90 · {qM} · (q<sub>K</sub> / {=a+b}² + {qL} / {b}²) → q<sub>K</sub> / {=a+b}² = {F:2} / {=90*qM} − {qL} / {b}² = {=F/(90*qM)-qL/b^2:6}.", "q<sub>K</sub> = {=F/(90*qM)-qL/b^2:6} · {=a+b}² = {qK:1} μC. (K'nin M'ye uzaklığı {a} + {b} = {=a+b} cm'dir; sık hata: {a} cm almak.)"],
+          en: ["All three charges are positive, so K and L push M the same way (right) and the forces add: F = 90 · q<sub>M</sub> · (q<sub>K</sub> / ({a} + {b})² + q<sub>L</sub> / {b}²).", "{F:2} = 90 · {qM} · (q<sub>K</sub> / {=a+b}² + {qL} / {b}²) → q<sub>K</sub> / {=a+b}² = {F:2} / {=90*qM} − {qL} / {b}² = {=F/(90*qM)-qL/b^2:6}.", "q<sub>K</sub> = {=F/(90*qM)-qL/b^2:6} · {=a+b}² = {qK:1} μC. (K is {a} + {b} = {=a+b} cm from M; common mistake: taking {a} cm.)"],
+          de: ["Alle drei Ladungen sind positiv, K und L drücken M also in dieselbe Richtung (nach rechts) und die Kräfte addieren sich: F = 90 · q<sub>M</sub> · (q<sub>K</sub> / ({a} + {b})² + q<sub>L</sub> / {b}²).", "{F:2} = 90 · {qM} · (q<sub>K</sub> / {=a+b}² + {qL} / {b}²) → q<sub>K</sub> / {=a+b}² = {F:2} / {=90*qM} − {qL} / {b}² = {=F/(90*qM)-qL/b^2:6}.", "q<sub>K</sub> = {=F/(90*qM)-qL/b^2:6} · {=a+b}² = {qK:1} μC. (K ist {a} + {b} = {=a+b} cm von M entfernt; häufiger Fehler: {a} cm nehmen.)"] } },
+    ],
   });
 
   // ---------- 2) İpe asılı yüklü kürenin dengesi: kütle (şekilli) ----------

@@ -697,6 +697,8 @@
 (function () {
   "use strict";
   const T = (tr, en, de) => ({ tr, en, de });
+  // Çeldirici ve cevabın ikişer ikişer farklı olması için where koşulları (eps: en küçük fark)
+  const farkli = (a, eps = 0.05) => a.flatMap((x, i) => a.slice(i + 1).map((y) => `abs(${x} - ${y}) > ${eps}`));
   const add = (t) => QB.add({ subject: "fizik", ...t });
   const V = (q, right, wrong, why) => ({ q, right, wrong, why });
   const TRIG = T("(sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)", "(sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)", "(sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)");
@@ -1280,6 +1282,54 @@
       "Point charges K (+{q1} μC) and L (+{q2} μC) are fixed {d} cm apart. A third charged object is placed on the segment between K and L. How far from K, in cm, must it be placed so that the net electric force on it is zero?",
       "Die Punktladungen K (+{q1} μC) und L (+{q2} μC) sind im Abstand {d} cm fest angebracht. Ein dritter geladener Körper wird auf die Strecke zwischen K und L gebracht. In welchem Abstand von K in cm muss er liegen, damit die resultierende elektrische Kraft auf ihn null ist?",
     ),
+    // Kurgular: ara nokta (özgün), ters soru (yük), zıt işaretli yüklerde dış nokta, üç yükün de dengesi, elektrik alanın sıfır olduğu nokta (nC)
+    scenarios: [
+      {},
+      { vars: { s: { min: 1, max: 6 }, q1: "pick(s, 1, 4, 1, 4, 9, 9)", q2: "pick(s, 4, 1, 9, 9, 4, 1)", d: { values: [60, 120] }, x: "d * sqrt(q1) / (sqrt(q1) + sqrt(q2))",
+          d1: "q1 * (d - x) / x", d2: "q1 * x / (d - x)", d3: "q1 * (x / (d - x)) ^ 2", d4: "q1 * d / x" },
+        where: farkli(["q2", "d1", "d2", "d3", "d4"], 0.02),
+        answer: "q2", decimals: 2, unit: "μC", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Aralarında {d} cm uzaklık bulunan noktasal K (+{q1} μC) ve L cisimleri sabitlenmiştir; ikisi de pozitif yüklüdür. K ile L arasındaki doğru parçası üzerinde, K'ye {x} cm uzaklıktaki noktaya konan küçük bir yüke etki eden net elektriksel kuvvet sıfırdır. L cisminin yükü kaç μC'dir?",
+          "Point objects K (+{q1} μC) and L are fixed {d} cm apart; both are positively charged. A small charge placed on the segment between them, {x} cm from K, feels zero net electric force. What is the charge of L in μC?",
+          "Die Punktkörper K (+{q1} μC) und L sind im Abstand {d} cm befestigt; beide sind positiv geladen. Eine kleine Ladung auf der Strecke zwischen ihnen, {x} cm von K entfernt, erfährt keine resultierende elektrische Kraft. Welche Ladung in μC hat L?"),
+        steps: { tr: ["Kuvvetin sıfır olduğu noktada iki kuvvet eşit büyüklüktedir: k·q<sub>K</sub>·q / x² = k·q<sub>L</sub>·q / (d − x)². Test yükü sadeleşir.", "q<sub>L</sub> = q<sub>K</sub> · ((d − x) / x)² = {q1} · (({d} − {x}) / {x})² = {q1} · {=((d-x)/x)^2:2}.", "q<sub>L</sub> = {q2} μC. (Sık hata: uzaklık oranının karesini almamak.)"],
+          en: ["At the zero-force point the two forces are equal in magnitude: k·q<sub>K</sub>·q / x² = k·q<sub>L</sub>·q / (d − x)². The test charge cancels.", "q<sub>L</sub> = q<sub>K</sub> · ((d − x) / x)² = {q1} · (({d} − {x}) / {x})² = {q1} · {=((d-x)/x)^2:2}.", "q<sub>L</sub> = {q2} μC. (Common mistake: forgetting to square the distance ratio.)"],
+          de: ["Am Punkt ohne Kraft sind die beiden Kräfte betragsgleich: k·q<sub>K</sub>·q / x² = k·q<sub>L</sub>·q / (d − x)². Die Probeladung kürzt sich.", "q<sub>L</sub> = q<sub>K</sub> · ((d − x) / x)² = {q1} · (({d} − {x}) / {x})² = {q1} · {=((d-x)/x)^2:2}.", "q<sub>L</sub> = {q2} μC. (Häufiger Fehler: das Abstandsverhältnis nicht quadrieren.)"] } },
+      { vars: { s: { min: 1, max: 6 }, qb: "pick(s, 4, 9, 9, 16, 16, 25)", qs: "pick(s, 1, 1, 4, 9, 1, 9)", d: { values: [30, 60] }, x: "d * sqrt(qs) / (sqrt(qb) - sqrt(qs))",
+          d1: "d * sqrt(qs) / (sqrt(qb) + sqrt(qs))", d2: "d * qs / (qb - qs)", d3: "d / 2", d4: "d * qs / (qb + qs)" },
+        where: farkli(["x", "d1", "d2", "d3", "d4"], 0.1),
+        answer: "x", decimals: 1, unit: "cm", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Noktasal K (+{qb} μC) ve L (−{qs} μC) cisimleri aralarında {d} cm uzaklık olacak biçimde sabitlenmiştir. K ile L'yi birleştiren doğrunun L tarafındaki uzantısı üzerine yüklü üçüncü bir cisim konuyor. Bu cisme etki eden net elektriksel kuvvetin sıfır olması için cisim L'den kaç cm uzağa konmalıdır?",
+          "Point objects K (+{qb} μC) and L (−{qs} μC) are fixed {d} cm apart. A third charged object is placed on the extension of the line KL beyond L. How far from L, in cm, must it be placed so that the net electric force on it is zero?",
+          "Die Punktkörper K (+{qb} μC) und L (−{qs} μC) sind im Abstand {d} cm befestigt. Ein dritter geladener Körper wird auf der Verlängerung der Geraden KL hinter L angebracht. In welchem Abstand von L in cm muss er liegen, damit die resultierende elektrische Kraft auf ihn null ist?"),
+        steps: { tr: ["Zıt işaretli yüklerin arasında kuvvetler aynı yönlüdür; sıfır nokta dışarıda, küçük yükün (L) yanındadır. Cisim L'den x uzaktadır: K'ye uzaklığı {d} + x.", "k·{qb} / ({d} + x)² = k·{qs} / x² → x / ({d} + x) = √({qs} / {qb}) = {=sqrt(qs/qb):2}.", "x = {d} · √{qs} / (√{qb} − √{qs}) = {x:1} cm."],
+          en: ["Between opposite charges the forces point the same way; the zero point lies outside, next to the smaller charge (L). Let the object be x from L, so {d} + x from K.", "k·{qb} / ({d} + x)² = k·{qs} / x² → x / ({d} + x) = √({qs} / {qb}) = {=sqrt(qs/qb):2}.", "x = {d} · √{qs} / (√{qb} − √{qs}) = {x:1} cm."],
+          de: ["Zwischen ungleichnamigen Ladungen zeigen die Kräfte in dieselbe Richtung; der Nullpunkt liegt außerhalb, neben der kleineren Ladung (L). Der Körper sei x von L entfernt, also {d} + x von K.", "k·{qb} / ({d} + x)² = k·{qs} / x² → x / ({d} + x) = √({qs} / {qb}) = {=sqrt(qs/qb):2}.", "x = {d} · √{qs} / (√{qb} − √{qs}) = {x:1} cm."] } },
+      { vars: { s: { min: 1, max: 6 }, q1: "pick(s, 1, 4, 9, 4, 9, 16)", q2: "pick(s, 4, 9, 16, 4, 9, 16)", d: { values: [20, 30, 40, 60] }, q3: "q1 * q2 / (sqrt(q1) + sqrt(q2)) ^ 2",
+          d1: "q1 * q2 / (q1 + q2)", d2: "(q1 + q2) / 2", d3: "sqrt(q1 * q2)", d4: "q1 * q2 / (sqrt(q1) + sqrt(q2))" },
+        where: farkli(["q3", "d1", "d2", "d3", "d4"], 0.02),
+        answer: "q3", decimals: 2, unit: "μC", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Aynı doğru üzerinde, aralarında {d} cm uzaklık bulunan K (+{q1} μC) ve L (+{q2} μC) noktasal yükleri serbesttir. İkisinin arasına üçüncü bir M yükü, her üç yük de dengede kalacak biçimde yerleştiriliyor. M yükünün büyüklüğü kaç μC'dir? (Yerçekimi ve sürtünme önemsizdir.)",
+          "The point charges K (+{q1} μC) and L (+{q2} μC) are free and lie on one line {d} cm apart. A third charge M is placed between them so that all three charges are in equilibrium. What is the magnitude of M in μC? (Gravity and friction are negligible.)",
+          "Die Punktladungen K (+{q1} μC) und L (+{q2} μC) sind frei beweglich und liegen im Abstand {d} cm auf einer Geraden. Zwischen ihnen wird eine dritte Ladung M so platziert, dass alle drei Ladungen im Gleichgewicht sind. Wie groß ist die Ladung M in μC? (Schwerkraft und Reibung sind vernachlässigbar.)"),
+        steps: { tr: ["M'nin dengede olması için K ve L'nin M'ye uyguladığı kuvvetler eşit olmalıdır: M, K'dan x = {d} · √{q1} / (√{q1} + √{q2}) = {=d*sqrt(q1)/(sqrt(q1)+sqrt(q2)):2} cm uzaktadır.", "K'nin dengesi için L'nin itmesi M'nin çekmesine eşit olmalıdır (M zıt işaretlidir): k·{q1}·{q2} / {d}² = k·{q1}·q<sub>M</sub> / x².", "q<sub>M</sub> = {q2} · (x / {d})² = {q2} · {=(sqrt(q1)/(sqrt(q1)+sqrt(q2)))^2:3} = {q3:2} μC. M negatif işaretlidir; sonuç d'den bağımsızdır."],
+          en: ["For M to be in equilibrium the forces from K and L on it must be equal: M is x = {d} · √{q1} / (√{q1} + √{q2}) = {=d*sqrt(q1)/(sqrt(q1)+sqrt(q2)):2} cm from K.", "For K to be in equilibrium, L's repulsion must equal M's attraction (M has the opposite sign): k·{q1}·{q2} / {d}² = k·{q1}·q<sub>M</sub> / x².", "q<sub>M</sub> = {q2} · (x / {d})² = {q2} · {=(sqrt(q1)/(sqrt(q1)+sqrt(q2)))^2:3} = {q3:2} μC. M is negative; the result does not depend on d."],
+          de: ["Damit M im Gleichgewicht ist, müssen die Kräfte von K und L auf M gleich sein: M liegt x = {d} · √{q1} / (√{q1} + √{q2}) = {=d*sqrt(q1)/(sqrt(q1)+sqrt(q2)):2} cm von K entfernt.", "Damit K im Gleichgewicht ist, muss die Abstoßung durch L gleich der Anziehung durch M sein (M hat das entgegengesetzte Vorzeichen): k·{q1}·{q2} / {d}² = k·{q1}·q<sub>M</sub> / x².", "q<sub>M</sub> = {q2} · (x / {d})² = {q2} · {=(sqrt(q1)/(sqrt(q1)+sqrt(q2)))^2:3} = {q3:2} μC. M ist negativ; das Ergebnis hängt nicht von d ab."] } },
+      { vars: { s: { min: 1, max: 6 }, q1: "pick(s, 1, 4, 1, 4, 9, 9)", q2: "pick(s, 4, 1, 9, 9, 4, 1)", d: { values: [20, 30, 40, 60] }, x: "d * sqrt(q1) / (sqrt(q1) + sqrt(q2))",
+          d1: "d * q1 / (q1 + q2)", d2: "d / 2", d3: "d * sqrt(q2) / (sqrt(q1) + sqrt(q2))", d4: "d * q2 / (q1 + q2)" },
+        where: farkli(["x", "d1", "d2", "d3", "d4"], 0.1),
+        answer: "x", decimals: 1, unit: "cm",  distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Yalıtkan bir zeminde aralarında {d} cm uzaklık bulunan K (+{q1} nC) ve L (+{q2} nC) noktasal yükleri sabitlenmiştir. K ile L'yi birleştiren doğru parçası üzerinde, bileşke elektrik alanın sıfır olduğu nokta K'dan kaç cm uzaktadır?",
+          "Point charges K (+{q1} nC) and L (+{q2} nC) are fixed on an insulating floor {d} cm apart. On the segment joining K and L, how far from K, in cm, is the point where the resultant electric field is zero?",
+          "Die Punktladungen K (+{q1} nC) und L (+{q2} nC) sind im Abstand {d} cm auf einem isolierenden Boden befestigt. Wie weit von K entfernt (in cm) liegt auf der Verbindungsstrecke KL der Punkt, an dem das resultierende elektrische Feld null ist?"),
+        steps: { tr: ["İki aynı işaretli yükün arasında alan vektörleri zıt yönlüdür; E = k·q / r² olduğundan bileşke alan büyüklükler eşit olunca sıfırdır.", "k·{q1} / x² = k·{q2} / ({d} − x)² → x / ({d} − x) = √({q1} / {q2}) = {=sqrt(q1/q2):2}.", "x = {d} · √{q1} / (√{q1} + √{q2}) = {x:1} cm. Nokta küçük yüke daha yakındır."],
+          en: ["Between two charges of the same sign the field vectors point in opposite directions; with E = k·q / r² the resultant field vanishes where the magnitudes are equal.", "k·{q1} / x² = k·{q2} / ({d} − x)² → x / ({d} − x) = √({q1} / {q2}) = {=sqrt(q1/q2):2}.", "x = {d} · √{q1} / (√{q1} + √{q2}) = {x:1} cm. The point is closer to the smaller charge."],
+          de: ["Zwischen zwei gleichnamigen Ladungen zeigen die Feldvektoren in entgegengesetzte Richtungen; mit E = k·q / r² verschwindet das Gesamtfeld, wo die Beträge gleich sind.", "k·{q1} / x² = k·{q2} / ({d} − x)² → x / ({d} − x) = √({q1} / {q2}) = {=sqrt(q1/q2):2}.", "x = {d} · √{q1} / (√{q1} + √{q2}) = {x:1} cm. Der Punkt liegt näher an der kleineren Ladung."] } },
+    ],
   });
 
   add({
