@@ -2241,6 +2241,15 @@ const SOLVERS = {
     return s.m / (s.Vk - inPores);
   },
   "fiz9-madde-iki-sivi-grafik-karisim": (s) => {
+    // kurgu 2: eşit kütle; 3: ters (Y hacmi); 4: üç sıvı kütleler; 5: üç sıvı hacim oranları (eğimler grafikten)
+    const k = s.kurgu || 1;
+    if (k === 2) { const dX = s.mx / s.Vx, dY = s.my / s.Vy; return (2 * s.mE) / (s.mE / dX + s.mE / dY); }
+    if (k === 3) { const dX = s.mx / s.Vx, dY = s.my / s.Vy; return (s.VA * (dX - s.D)) / (s.D - dY); }
+    if (k === 4 || k === 5) {
+      const d = [s.mx / s.V0, s.my / s.V0, s.mz / s.V0];
+      if (k === 4) { const m = [s.mA, s.mB, s.mC]; return m.reduce((a, b) => a + b) / m.reduce((a, mi, i) => a + mi / d[i], 0); }
+      const n = [s.nX, s.nY, s.nZ]; return n.reduce((a, ni, i) => a + ni * d[i], 0) / n.reduce((a, b) => a + b);
+    }
     const rX = s.mx / s.Vx, rY = s.my / s.Vy;                       // grafikteki noktalardan
     return (s.mA + rY * s.VB) / (s.mA / rX + s.VB);
   },

@@ -35,6 +35,19 @@
     for (const c of cyls) s.add(f.olcuSilindiri(c.x, base, w, h, { max, adim: max <= 100 ? 20 : 50, ince: max <= 60 ? 5 : 10, kat: c.kat, cisim: c.cisim, okuma: c.okuma }), c.M !== undefined ? f.terazi(c.x, base, w, c.M) : "");
     return s;
   };
+  // Kütle–hacim grafiği (kurgu şekilleri): lines = [{d, V, m, et}] ortak ölçek; her doğru (0,0)'dan (V, m) noktasından geçer; ucunda ad etiketi
+  const grafikSahne = (f, lines, ek) => {
+    const s = f.svg(330, 210), g = { x: 60, y: 28, w: 190, h: 140 };
+    const xmax = Math.max(...lines.map((l) => l.V)) * 1.3, ymax = Math.max(...lines.map((l) => l.m)) * 1.25;
+    const X = (t) => g.x + (t / xmax) * g.w, Y = (m) => g.y + g.h - (m / ymax) * g.h;
+    s.add(f.graph({ ...g, xmax, ymax, xticks: [...new Set(lines.map((l) => l.V))], yticks: [...new Set(lines.map((l) => l.m))], fx: (x) => f.n(x), fy: (y) => f.n(y), xLabel: "V (cm³)", yLabel: "m (g)", pts: [[0, 0], [0, 0]] }));
+    for (const l of lines) {
+      const t = Math.min(xmax * 0.95, (ymax * 0.95) / l.d);
+      s.add(f.polyline([[X(0), Y(0)], [X(t), Y(l.d * t)]], "plot"), f.dot(X(l.V), Y(l.m)), f.text(X(t) + 6, Y(l.d * t) - 4, l.et, { a: "start", halo: true }));
+    }
+    if (ek) s.add(f.text(165, 202, ek, { cls: "mut" }));
+    return s;
+  };
   const WHITE = (x, y, w, h) => `<rect x="${Math.round(x * 10) / 10}" y="${Math.round(y * 10) / 10}" width="${Math.round(w * 10) / 10}" height="${Math.round(h * 10) / 10}" fill="#ffffff" stroke="none"/>`;
 
   // ---------- 1) Salamuraya eklenecek su (çok adımlı) ----------
@@ -248,6 +261,100 @@
       );
       return s;
     },
+    scenarios: [
+      {},
+      { // 2: eşit kütlelerde karışım — harmonik ortalama
+        vars: {
+          p: { values: [1, 2, 3, 4, 5, 6, 7, 8] },
+          dX: "pick(p, 1.2, 1.2, 1.4, 1.5, 1.5, 1.8, 1.8, 2.4)", dY: "pick(p, 0.6, 0.8, 0.6, 0.5, 0.75, 0.6, 0.9, 0.8)",
+          Vx: { values: [10, 20, 30, 40] }, Vy: { values: [10, 20, 30, 40] },
+          mx: "dX * Vx", my: "dY * Vy", mE: { values: [60, 90, 120, 180, 240] },
+          D: "2 * dX * dY / (dX + dY)",
+          e1: "(dX + dY) / 2", e2: "(dX * mE + dY * mE) / (mE + mE)", e3: "dX * dY", e4: "(mE / dX + mE / dY) / 2",
+        },
+        where: [isInt("mx"), isInt("my"), "abs(mx - my) >= 0.15 * max(mx, my)", "Vx == Vy or abs(Vx - Vy) >= 10", isInt("mE / dX * 10"), isInt("mE / dY * 10"), isInt("D * 100"), ...distinct(["D", "e1", "e3", "e4"], 2)],
+        answer: "D", decimals: 2, unit: "g/cm³", distractors: ["e1", "e3", "e4"],
+        text: T(
+          "Karışabilen X ve Y sıvılarının kütle–hacim grafiği şekildeki gibidir. X ve Y sıvılarının her birinden {mE} g alınarak türdeş bir karışım hazırlanıyor. Karışımın özkütlesi kaç g/cm³'tür? (Sıvılar karışınca toplam hacim değişmez.)",
+          "The mass–volume graph of the miscible liquids X and Y is shown. A uniform mixture is made from {mE} g of each of the liquids X and Y. What is the density of the mixture in g/cm³? (The total volume does not change on mixing.)",
+          "Das Masse-Volumen-Diagramm der mischbaren Flüssigkeiten X und Y ist abgebildet. Aus je {mE} g der Flüssigkeiten X und Y wird eine homogene Mischung hergestellt. Wie groß ist die Dichte der Mischung in g/cm³? (Beim Mischen ändert sich das Gesamtvolumen nicht.)",
+        ),
+        figure: (v, f) => grafikSahne(f, [{ d: v.dX, V: v.Vx, m: v.mx, et: "X" }, { d: v.dY, V: v.Vy, m: v.my, et: "Y" }], "m(X) = m(Y) = " + f.n(v.mE) + " g"),
+        steps: {
+          tr: ["Doğruların eğimi özkütledir: d<sub>X</sub> = {mx} / {Vx} = {dX} g/cm³, d<sub>Y</sub> = {my} / {Vy} = {dY} g/cm³.", "Hacimler V<sub>X</sub> = {mE} / {dX} = {=mE/dX:1} cm³ ve V<sub>Y</sub> = {mE} / {dY} = {=mE/dY:1} cm³; toplam kütle 2·{mE} = {=2*mE} g.", "d = {=2*mE} / {=mE/dX+mE/dY:1} = {D:2} g/cm³. (Eşit kütlede özkütlelerin aritmetik ortalaması {e1:2} alınamaz.)"],
+          en: ["The slope of each line is its density: ρ<sub>X</sub> = {mx} / {Vx} = {dX} g/cm³, ρ<sub>Y</sub> = {my} / {Vy} = {dY} g/cm³.", "Volumes V<sub>X</sub> = {mE} / {dX} = {=mE/dX:1} cm³ and V<sub>Y</sub> = {mE} / {dY} = {=mE/dY:1} cm³; total mass 2·{mE} = {=2*mE} g.", "ρ = {=2*mE} / {=mE/dX+mE/dY:1} = {D:2} g/cm³. (For equal masses the arithmetic mean {e1:2} of the densities cannot be used.)"],
+          de: ["Die Steigung jeder Geraden ist ihre Dichte: ρ<sub>X</sub> = {mx} / {Vx} = {dX} g/cm³, ρ<sub>Y</sub> = {my} / {Vy} = {dY} g/cm³.", "Volumina V<sub>X</sub> = {mE} / {dX} = {=mE/dX:1} cm³ und V<sub>Y</sub> = {mE} / {dY} = {=mE/dY:1} cm³; Gesamtmasse 2·{mE} = {=2*mE} g.", "ρ = {=2*mE} / {=mE/dX+mE/dY:1} = {D:2} g/cm³. (Bei gleichen Massen darf man nicht das arithmetische Mittel {e1:2} der Dichten nehmen.)"],
+        },
+      },
+      { // 3: ters — karışımın özkütlesi verilmiş, Y'nin hacmi isteniyor
+        vars: {
+          dX: { values: [1.2, 1.25, 1.5, 1.6, 1.8, 2] }, dY: { values: [0.6, 0.7, 0.75, 0.8, 0.9] },
+          Vx: { values: [10, 20, 30, 40] }, Vy: { values: [10, 20, 30, 40] }, mx: "dX * Vx", my: "dY * Vy",
+          VA: { values: [20, 30, 40, 50, 60, 80] }, VB: { values: [10, 20, 30, 40, 50, 60, 80] },
+          D: "(dX * VA + dY * VB) / (VA + VB)",
+          e1: "VA", e2: "VA * (D - dY) / (dX - D)", e3: "VA * (dX - D) / dX", e4: "VA * dX / dY",
+        },
+        where: [isInt("mx"), isInt("my"), "abs(mx - my) >= 0.15 * max(mx, my)", "Vx == Vy or abs(Vx - Vy) >= 10", "VA != VB", isInt("D * 100"), ...distinct(["VB", "e1", "e2", "e3", "e4"], 1)],
+        answer: "VB", decimals: 0, unit: "cm³", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Karışabilen X ve Y sıvılarının kütle–hacim grafiği şekildeki gibidir. X sıvısından {VA} cm³ ile Y sıvısından bir miktar karıştırılarak özkütlesi {D:2} g/cm³ olan türdeş bir karışım elde ediliyor. Karışıma kaç cm³ Y sıvısı katılmıştır? (Sıvılar karışınca toplam hacim değişmez.)",
+          "The mass–volume graph of the miscible liquids X and Y is shown. {VA} cm³ of liquid X is mixed with some liquid Y to give a uniform mixture of density {D:2} g/cm³. How many cm³ of liquid Y were added? (The total volume does not change on mixing.)",
+          "Das Masse-Volumen-Diagramm der mischbaren Flüssigkeiten X und Y ist abgebildet. {VA} cm³ der Flüssigkeit X werden mit etwas Flüssigkeit Y zu einer homogenen Mischung der Dichte {D:2} g/cm³ gemischt. Wie viel cm³ der Flüssigkeit Y wurden zugegeben? (Beim Mischen ändert sich das Gesamtvolumen nicht.)",
+        ),
+        figure: (v, f) => grafikSahne(f, [{ d: v.dX, V: v.Vx, m: v.mx, et: "X" }, { d: v.dY, V: v.Vy, m: v.my, et: "Y" }], "d = " + f.n(v.D) + " g/cm³ · V(X) = " + f.n(v.VA) + " cm³"),
+        steps: {
+          tr: ["Eğimlerden d<sub>X</sub> = {mx} / {Vx} = {dX} g/cm³, d<sub>Y</sub> = {my} / {Vy} = {dY} g/cm³.", "Karışımın kütlesi: {dX}·{VA} + {dY}·V = {D:2}·({VA} + V) → {=dX*VA:1} + {dY}·V = {=D*VA:2} + {D:2}·V.", "V · ({D:2} − {dY}) = {=dX*VA:1} − {=D*VA:2} → V = {=dX*VA-D*VA:2} / {=D-dY:2} = {VB} cm³."],
+          en: ["From the slopes ρ<sub>X</sub> = {mx} / {Vx} = {dX} g/cm³, ρ<sub>Y</sub> = {my} / {Vy} = {dY} g/cm³.", "Mass of the mixture: {dX}·{VA} + {dY}·V = {D:2}·({VA} + V) → {=dX*VA:1} + {dY}·V = {=D*VA:2} + {D:2}·V.", "V · ({D:2} − {dY}) = {=dX*VA:1} − {=D*VA:2} → V = {=dX*VA-D*VA:2} / {=D-dY:2} = {VB} cm³."],
+          de: ["Aus den Steigungen ρ<sub>X</sub> = {mx} / {Vx} = {dX} g/cm³, ρ<sub>Y</sub> = {my} / {Vy} = {dY} g/cm³.", "Masse der Mischung: {dX}·{VA} + {dY}·V = {D:2}·({VA} + V) → {=dX*VA:1} + {dY}·V = {=D*VA:2} + {D:2}·V.", "V · ({D:2} − {dY}) = {=dX*VA:1} − {=D*VA:2} → V = {=dX*VA-D*VA:2} / {=D-dY:2} = {VB} cm³."],
+        },
+      },
+      { // 4: üç sıvı, kütleler verilmiş
+        vars: {
+          V0: { values: [10, 20, 30, 40] },
+          a: { values: [1, 2] }, dX: "pick(a, 2, 2.5)", dY: { values: [1.25, 1.5, 1.2] }, dZ: { values: [0.6, 0.8, 0.75, 0.9] },
+          mx: "dX * V0", my: "dY * V0", mz: "dZ * V0",
+          mA: { values: [30, 60, 90, 120] }, mB: { values: [30, 60, 90, 120] }, mC: { values: [30, 60, 90, 120] },
+          D: "(mA + mB + mC) / (mA / dX + mB / dY + mC / dZ)",
+          e1: "(dX + dY + dZ) / 3", e2: "(mA * dX + mB * dY + mC * dZ) / (mA + mB + mC)", e3: "(mA + mB + mC) / (mA * dX + mB * dY + mC * dZ) * 1", e4: "3 / (1 / dX + 1 / dY + 1 / dZ)",
+        },
+        where: ["dX - dY >= 0.3", "dY - dZ >= 0.3", "mA + mB + mC <= 270", "mA != mB or mB != mC", ...distinct(["D", "e1", "e2", "e4"], 2)],
+        answer: "D", decimals: 2, unit: "g/cm³", distractors: ["e1", "e2", "e4"],
+        text: T(
+          "Karışabilen X, Y ve Z sıvılarının kütle–hacim grafiği şekildeki gibidir. X sıvısından {mA} g, Y sıvısından {mB} g ve Z sıvısından {mC} g alınarak türdeş bir karışım hazırlanıyor. Karışımın özkütlesi yaklaşık kaç g/cm³'tür? (Toplam hacim değişmez.)",
+          "The mass–volume graph of the miscible liquids X, Y and Z is shown. A uniform mixture is made from {mA} g of X, {mB} g of Y and {mC} g of Z. What, approximately, is the density of the mixture in g/cm³? (The total volume does not change.)",
+          "Das Masse-Volumen-Diagramm der mischbaren Flüssigkeiten X, Y und Z ist abgebildet. Aus {mA} g X, {mB} g Y und {mC} g Z wird eine homogene Mischung hergestellt. Wie groß ist die Dichte der Mischung ungefähr in g/cm³? (Das Gesamtvolumen ändert sich nicht.)",
+        ),
+        figure: (v, f) => grafikSahne(f, [{ d: v.dX, V: v.V0, m: v.mx, et: "X" }, { d: v.dY, V: v.V0, m: v.my, et: "Y" }, { d: v.dZ, V: v.V0, m: v.mz, et: "Z" }], f.n(v.mA) + " g + " + f.n(v.mB) + " g + " + f.n(v.mC) + " g"),
+        steps: {
+          tr: ["Eğimler: d<sub>X</sub> = {mx} / {V0} = {dX}, d<sub>Y</sub> = {my} / {V0} = {dY}, d<sub>Z</sub> = {mz} / {V0} = {dZ} g/cm³.", "Hacimler: {mA} / {dX} + {mB} / {dY} + {mC} / {dZ} = {=mA/dX+mB/dY+mC/dZ:2} cm³; toplam kütle {=mA+mB+mC} g.", "d = {=mA+mB+mC} / {=mA/dX+mB/dY+mC/dZ:2} ≈ {D:2} g/cm³."],
+          en: ["Slopes: ρ<sub>X</sub> = {mx} / {V0} = {dX}, ρ<sub>Y</sub> = {my} / {V0} = {dY}, ρ<sub>Z</sub> = {mz} / {V0} = {dZ} g/cm³.", "Volumes: {mA} / {dX} + {mB} / {dY} + {mC} / {dZ} = {=mA/dX+mB/dY+mC/dZ:2} cm³; total mass {=mA+mB+mC} g.", "ρ = {=mA+mB+mC} / {=mA/dX+mB/dY+mC/dZ:2} ≈ {D:2} g/cm³."],
+          de: ["Steigungen: ρ<sub>X</sub> = {mx} / {V0} = {dX}, ρ<sub>Y</sub> = {my} / {V0} = {dY}, ρ<sub>Z</sub> = {mz} / {V0} = {dZ} g/cm³.", "Volumina: {mA} / {dX} + {mB} / {dY} + {mC} / {dZ} = {=mA/dX+mB/dY+mC/dZ:2} cm³; Gesamtmasse {=mA+mB+mC} g.", "ρ = {=mA+mB+mC} / {=mA/dX+mB/dY+mC/dZ:2} ≈ {D:2} g/cm³."],
+        },
+      },
+      { // 5: üç sıvı, hacim oranları
+        vars: {
+          V0: { values: [10, 20, 30, 40] },
+          a: { values: [1, 2] }, dX: "pick(a, 2, 2.5)", dY: { values: [1.25, 1.5, 1.2] }, dZ: { values: [0.6, 0.8, 0.75, 0.9] },
+          mx: "dX * V0", my: "dY * V0", mz: "dZ * V0",
+          nX: { values: [1, 2, 3] }, nY: { values: [1, 2, 3] }, nZ: { values: [1, 2, 3] },
+          D: "(nX * dX + nY * dY + nZ * dZ) / (nX + nY + nZ)",
+          e1: "(dX + dY + dZ) / 3", e2: "(nX + nY + nZ) / (nX / dX + nY / dY + nZ / dZ)", e3: "(nZ * dX + nY * dY + nX * dZ) / (nX + nY + nZ)",
+        },
+        where: ["dX - dY >= 0.3", "dY - dZ >= 0.3", "nX != nZ", isInt("D * 100"), ...distinct(["D", "e1", "e2", "e3"], 2)],
+        answer: "D", decimals: 2, unit: "g/cm³", distractors: ["e1", "e2", "e3"],
+        text: T(
+          "Karışabilen X, Y ve Z sıvılarının kütle–hacim grafiği şekildeki gibidir. Bu sıvılar hacimce X : Y : Z = {nX} : {nY} : {nZ} oranında karıştırılarak türdeş bir karışım hazırlanıyor. Karışımın özkütlesi kaç g/cm³'tür? (Toplam hacim değişmez.)",
+          "The mass–volume graph of the miscible liquids X, Y and Z is shown. They are mixed in the volume ratio X : Y : Z = {nX} : {nY} : {nZ} to give a uniform mixture. What is the density of the mixture in g/cm³? (The total volume does not change.)",
+          "Das Masse-Volumen-Diagramm der mischbaren Flüssigkeiten X, Y und Z ist abgebildet. Sie werden im Volumenverhältnis X : Y : Z = {nX} : {nY} : {nZ} zu einer homogenen Mischung gemischt. Wie groß ist die Dichte der Mischung in g/cm³? (Das Gesamtvolumen ändert sich nicht.)",
+        ),
+        figure: (v, f) => grafikSahne(f, [{ d: v.dX, V: v.V0, m: v.mx, et: "X" }, { d: v.dY, V: v.V0, m: v.my, et: "Y" }, { d: v.dZ, V: v.V0, m: v.mz, et: "Z" }], "V(X) : V(Y) : V(Z) = " + f.n(v.nX) + " : " + f.n(v.nY) + " : " + f.n(v.nZ)),
+        steps: {
+          tr: ["Eğimler: d<sub>X</sub> = {dX}, d<sub>Y</sub> = {dY}, d<sub>Z</sub> = {dZ} g/cm³.", "Hacimleri {nX}k, {nY}k, {nZ}k alalım: kütle k·({nX}·{dX} + {nY}·{dY} + {nZ}·{dZ}).", "d = ({nX}·{dX} + {nY}·{dY} + {nZ}·{dZ}) / ({nX} + {nY} + {nZ}) = {D:2} g/cm³."],
+          en: ["Slopes: ρ<sub>X</sub> = {dX}, ρ<sub>Y</sub> = {dY}, ρ<sub>Z</sub> = {dZ} g/cm³.", "Take the volumes as {nX}k, {nY}k, {nZ}k: mass k·({nX}·{dX} + {nY}·{dY} + {nZ}·{dZ}).", "ρ = ({nX}·{dX} + {nY}·{dY} + {nZ}·{dZ}) / ({nX} + {nY} + {nZ}) = {D:2} g/cm³."],
+          de: ["Steigungen: ρ<sub>X</sub> = {dX}, ρ<sub>Y</sub> = {dY}, ρ<sub>Z</sub> = {dZ} g/cm³.", "Volumina {nX}k, {nY}k, {nZ}k: Masse k·({nX}·{dX} + {nY}·{dY} + {nZ}·{dZ}).", "ρ = ({nX}·{dX} + {nY}·{dY} + {nZ}·{dZ}) / ({nX} + {nY} + {nZ}) = {D:2} g/cm³."],
+        },
+      },
+    ],
   });
 
   // ---------- 5) Dereceli silindirde üst üste iki sıvı ve terazi (şekilli) ----------
