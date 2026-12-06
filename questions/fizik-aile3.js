@@ -97,4 +97,96 @@
     });
   }
 
+
+    // ---------- Aile "hareket-ivmeli-arac" (11 | hareket, orta): ters soru — hız ve yoldan ivme / süre / ilk hız ----------
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    // sahne: nes(f, yz) nesneyi çizer; o: {zemin, v0, v (etiket), x (etiket), xa}
+    const yol = (f, o) => {
+      const s = f.svg(320, 140), yz = 104;
+      s.add(f.zemin(o.zemin || "plain", 20, 300, yz), o.nes(f, yz));
+      s.add(f.dimH(o.x1 || 60, o.x2 || 270, 28, o.x, false, true));
+      if (o.v0) s.add(f.text(o.x1v || 60, 56, o.v0, { a: "start", cls: "mut", halo: true }));
+      if (o.v) s.add(f.text(o.x2v || 270, 56, o.v, { a: "end", cls: "mut", halo: true }));
+      return s;
+    };
+    QB.add({
+      id: "fiz11-hareket-ivmeli-ters", subject: "fizik", topic: "hareket", grade: 11, level: 2,
+      aile: "hareket-ivmeli-arac",
+      unit: "m/s²",
+      scenarios: [
+        { // k1 hızlanan araç: v0, v, x → a
+          vars: { v0: { values: [10, 15, 20] }, v: { values: [20, 25, 30, 35] }, x: { values: [100, 125, 150, 200, 250] } },
+          where: "v > v0 and abs(2 * (v * v - v0 * v0) / (2 * x) - round(2 * (v * v - v0 * v0) / (2 * x))) < 0.000001",
+          answer: "(v * v - v0 * v0) / (2 * x)", decimals: 1, unit: "m/s²",
+          distractors: ["(v - v0) / x", "(v * v - v0 * v0) / x", "(v - v0) * (v - v0) / (2 * x)", "v * v / (2 * x)"],
+          figure: (v, f) => yol(f, { nes: (f, yz) => f.car(70, yz - 24, 70, "m"), v0: "v₀ = " + f.$("v0") + " m/s", v: "v = " + f.$("v") + " m/s", x: "x = " + f.$("x") + " m" }),
+          text: X((w) => w("Düz bir yolda {v0} m/s hızla giden bir araç, sabit ivmeyle hızlanarak {x} m yol aldıktan sonra {v} m/s hıza ulaşıyor. Aracın ivmesi kaç m/s²'dir?",
+            "A car travelling at {v0} m/s on a straight road speeds up with constant acceleration and reaches {v} m/s after covering {x} m. What is the acceleration of the car, in m/s²?",
+            "Ein Auto fährt mit {v0} m/s auf gerader Strecke, beschleunigt konstant und erreicht nach {x} m Fahrstrecke {v} m/s. Wie groß ist die Beschleunigung in m/s²?")),
+          steps: X((w) => [
+            w("Zamansız hız denklemi: v² = v₀² + 2·a·x, buradan a = (v² − v₀²) / (2·x).", "Time-independent equation: v² = v₀² + 2·a·x, so a = (v² − v₀²) / (2·x).", "Zeitfreie Gleichung: v² = v₀² + 2·a·x, also a = (v² − v₀²) / (2·x)."),
+            w("a = ({v}² − {v0}²) / (2 · {x}) = {=(v*v-v0*v0)/(2*x):1} m/s².", "a = ({v}² − {v0}²) / (2 · {x}) = {=(v*v-v0*v0)/(2*x):1} m/s².", "a = ({v}² − {v0}²) / (2 · {x}) = {=(v*v-v0*v0)/(2*x):1} m/s²."),
+          ]),
+        },
+        { // k2 frenleyen araç: v0 → v (yavaşlama büyüklüğü)
+          vars: { v0: { values: [20, 25, 30] }, v: { values: [5, 10] }, x: { values: [50, 75, 100, 125, 150] } },
+          where: "abs(2 * (v0 * v0 - v * v) / (2 * x) - round(2 * (v0 * v0 - v * v) / (2 * x))) < 0.000001",
+          answer: "(v0 * v0 - v * v) / (2 * x)", decimals: 1, unit: "m/s²",
+          distractors: ["(v0 - v) / x", "(v0 * v0 - v * v) / x", "v0 * v0 / (2 * x)", "(v0 + v) * (v0 + v) / (2 * x)"],
+          figure: (v, f) => yol(f, { nes: (f, yz) => f.simgeBuyuk("bike", 90, yz - 20, 1.4), v0: "v₀ = " + f.$("v0") + " m/s", v: "v = " + f.$("v") + " m/s", x: "x = " + f.$("x") + " m" }),
+          text: X((w) => w("Hızı {v0} m/s olan bir araç, sürücünün frene basmasıyla sabit bir ivmeyle yavaşlıyor ve {x} m yol alınca hızı {v} m/s'ye düşüyor. Aracın ivmesinin büyüklüğü kaç m/s²'dir?",
+            "A vehicle moving at {v0} m/s slows down with constant acceleration when the driver brakes, and its speed has dropped to {v} m/s after {x} m. What is the magnitude of its acceleration, in m/s²?",
+            "Ein Fahrzeug mit {v0} m/s wird durch Bremsen mit konstanter Beschleunigung langsamer; nach {x} m ist seine Geschwindigkeit auf {v} m/s gesunken. Wie groß ist der Betrag der Beschleunigung in m/s²?")),
+          steps: X((w) => [
+            w("v² = v₀² − 2·a·x (yavaşlama), buradan a = (v₀² − v²) / (2·x).", "v² = v₀² − 2·a·x (slowing down), so a = (v₀² − v²) / (2·x).", "v² = v₀² − 2·a·x (Verzögerung), also a = (v₀² − v²) / (2·x)."),
+            w("a = ({v0}² − {v}²) / (2 · {x}) = {=(v0*v0-v*v)/(2*x):1} m/s².", "a = ({v0}² − {v}²) / (2 · {x}) = {=(v0*v0-v*v)/(2*x):1} m/s².", "a = ({v0}² − {v}²) / (2 · {x}) = {=(v0*v0-v*v)/(2*x):1} m/s²."),
+          ]),
+        },
+        { // k3 durgun kızak: v0 = 0
+          vars: { v: { values: [6, 8, 10, 12, 15] }, x: { values: [18, 20, 24, 30, 36, 45] } },
+          where: "abs(2 * v * v / (2 * x) - round(2 * v * v / (2 * x))) < 0.000001",
+          answer: "v * v / (2 * x)", decimals: 1, unit: "m/s²",
+          distractors: ["v / x", "v * v / x", "v * v / (4 * x)", "2 * v * v / x"],
+          figure: (v, f) => yol(f, { zemin: "buz", nes: (f, yz) => f.nesne("sled", 70, yz - 30, 64, 30, "m"), v0: "v₀ = 0", v: "v = " + f.$("v") + " m/s", x: "x = " + f.$("x") + " m" }),
+          text: X((w) => w("Buz pistte durgun halden harekete geçen bir kızak, sabit ivmeyle {x} m yol aldığında {v} m/s hıza ulaşıyor. Kızağın ivmesi kaç m/s²'dir?",
+            "A sled starting from rest on an ice track moves with constant acceleration and reaches {v} m/s after {x} m. What is the acceleration of the sled, in m/s²?",
+            "Ein Schlitten startet aus der Ruhe auf einer Eisbahn, beschleunigt konstant und erreicht nach {x} m eine Geschwindigkeit von {v} m/s. Wie groß ist seine Beschleunigung in m/s²?")),
+          steps: X((w) => [
+            w("v₀ = 0 olduğundan v² = 2·a·x ve a = v² / (2·x).", "Since v₀ = 0, v² = 2·a·x and a = v² / (2·x).", "Wegen v₀ = 0 gilt v² = 2·a·x und a = v² / (2·x)."),
+            w("a = {v}² / (2 · {x}) = {=v*v/(2*x):1} m/s².", "a = {v}² / (2 · {x}) = {=v*v/(2*x):1} m/s².", "a = {v}² / (2 · {x}) = {=v*v/(2*x):1} m/s²."),
+          ]),
+        },
+        { // k4 tren: yol ve hızlardan süre
+          vars: { v0: { values: [5, 10, 15] }, v: { values: [15, 20, 25, 35] }, x: { values: [100, 150, 200, 250, 300] } },
+          where: "v > v0 and abs(4 * x / (v0 + v) - round(4 * x / (v0 + v))) < 0.000001",
+          answer: "2 * x / (v0 + v)", decimals: 1, unit: "s",
+          distractors: ["x / (v0 + v)", "2 * x / (v - v0)", "x / v", "x / v0"],
+          figure: (v, f) => yol(f, { nes: (f, yz) => f.simgeBuyuk("train", 90, yz - 20, 1.6), v0: "v₀ = " + f.$("v0") + " m/s", v: "v = " + f.$("v") + " m/s", x: "x = " + f.$("x") + " m" }),
+          text: X((w) => w("Düz rayda {v0} m/s hızla ilerleyen bir tren sabit ivmeyle hızlanıyor ve {x} m yol alınca hızı {v} m/s oluyor. Bu hızlanma kaç saniye sürmüştür?",
+            "A train moving at {v0} m/s on a straight track accelerates uniformly, and after {x} m its speed is {v} m/s. How many seconds did this acceleration take?",
+            "Ein Zug fährt mit {v0} m/s auf gerader Strecke und beschleunigt gleichmäßig; nach {x} m beträgt seine Geschwindigkeit {v} m/s. Wie viele Sekunden dauerte diese Beschleunigung?")),
+          steps: X((w) => [
+            w("Sabit ivmede ortalama hız (v₀ + v)/2 olduğundan x = (v₀ + v)/2 · t ve t = 2·x / (v₀ + v).", "With constant acceleration the average speed is (v₀ + v)/2, so x = (v₀ + v)/2 · t and t = 2·x / (v₀ + v).", "Bei konstanter Beschleunigung ist die mittlere Geschwindigkeit (v₀ + v)/2, also x = (v₀ + v)/2 · t und t = 2·x / (v₀ + v)."),
+            w("t = 2 · {x} / ({v0} + {v}) = {=2*x/(v0+v):1} s.", "t = 2 · {x} / ({v0} + {v}) = {=2*x/(v0+v):1} s.", "t = 2 · {x} / ({v0} + {v}) = {=2*x/(v0+v):1} s."),
+          ]),
+        },
+        { // k5 uçak pisti: ilk hız (ters-ters)
+          vars: { v: { values: [40, 50, 60, 70] }, a: { values: [2, 3, 4, 5] }, x: { values: [200, 250, 300, 400, 450, 500] } },
+          where: "v * v - 2 * a * x > 0 and abs(sqrt(v * v - 2 * a * x) - round(sqrt(v * v - 2 * a * x))) < 0.000001",
+          answer: "sqrt(v * v - 2 * a * x)", decimals: 0, unit: "m/s",
+          distractors: ["sqrt(v * v + 2 * a * x)", "v - a * x / v", "sqrt(v * v - a * x)", "v - 2 * a * x / v"],
+          figure: (v, f) => yol(f, { nes: (f, yz) => f.simgeBuyuk("crate", 90, yz - 20, 1.4), v0: "v₀ = ?", v: "v = " + f.$("v") + " m/s", x: "x = " + f.$("x") + " m" }),
+          text: X((w) => w("Bir yük kasası, rampa çıkışında kayarak sabit {a} m/s² ivmeyle hızlanıyor ve {x} m sonra {v} m/s hıza ulaşıyor. Kasanın bu yolun başındaki hızı kaç m/s idi?",
+            "A crate slides along a track and accelerates at a constant {a} m/s²; after {x} m its speed is {v} m/s. What was its speed at the start of this stretch, in m/s?",
+            "Eine Kiste gleitet auf einer Bahn und beschleunigt mit konstanten {a} m/s²; nach {x} m beträgt ihre Geschwindigkeit {v} m/s. Wie groß war ihre Geschwindigkeit am Anfang dieser Strecke in m/s?")),
+          steps: X((w) => [
+            w("v² = v₀² + 2·a·x olduğundan v₀ = √(v² − 2·a·x).", "From v² = v₀² + 2·a·x we get v₀ = √(v² − 2·a·x).", "Aus v² = v₀² + 2·a·x folgt v₀ = √(v² − 2·a·x)."),
+            w("v₀ = √({v}² − 2 · {a} · {x}) = {=sqrt(v*v-2*a*x):0} m/s.", "v₀ = √({v}² − 2 · {a} · {x}) = {=sqrt(v*v-2*a*x):0} m/s.", "v₀ = √({v}² − 2 · {a} · {x}) = {=sqrt(v*v-2*a*x):0} m/s."),
+          ]),
+        },
+      ],
+    });
+  }
+
 })();
