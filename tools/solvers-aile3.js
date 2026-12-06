@@ -70,4 +70,23 @@ S["fiz11-hareket-yukari-atis-yukseklik"] = (s) => {
   return ymax;
 };
 
+S["fiz11-hareket-yukari-atis-ters"] = (s) => {
+  // bağımsız: ilk hızı ikili aramayla bul (benzetilen atış verilen koşulu sağlayana dek)
+  const dt = 2e-4, k = s.kurgu, g = k === 4 ? 1.6 : 10;
+  const atis = (v0) => { // {ymax, tTop, T, uY}: tepe yüksekliği, tepe zamanı, toplam süre
+    let v = v0, y = 0, t = 0, ymax = 0, tTop = 0;
+    for (;;) { y += (v - g * dt / 2) * dt; v -= g * dt; t += dt; if (y > ymax) { ymax = y; tTop = t; } if (y <= 0) break; }
+    return { ymax, tTop, T: t };
+  };
+  const ara = (f, hedef, hi) => { let lo = 0; for (let i = 0; i < 36; i++) { const m = (lo + hi) / 2; if (f(m) < hedef) lo = m; else hi = m; } return (lo + hi) / 2; };
+  if (k === 1 || k === 4) return ara((v0) => atis(v0).ymax, s.h, 60);
+  if (k === 2) return ara((v0) => atis(v0).T, s.T, 60);
+  if (k === 3) { // y yüksekliğinde yukarı yönde hız u: tırmanış sırasında v0'dan başlayıp y'ye varınca hız
+    const hizY = (v0) => { let v = v0, yy = 0; while (yy < s.y && v > 0) { yy += (v - g * dt / 2) * dt; v -= g * dt; } return yy < s.y ? -1 : v; };
+    return ara(hizY, s.u, 200);
+  }
+  // k5: tepe zamanı t verilmiş → yükseklik: tepe zamanı t olan atışın v0'ı bulunur, ymax okunur
+  return atis(ara((v0) => atis(v0).tTop, s.t, 100)).ymax;
+};
+
 module.exports = S;

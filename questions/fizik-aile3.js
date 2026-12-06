@@ -370,4 +370,88 @@
     });
   }
 
+
+    // ---------- Aile "hareket-yukari-atis" (11 | hareket, orta): düşey yukarı atış, ters soru (g = 10 m/s²) ----------
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    // düşey atış sahnesi: o: {obj ("top"|simge adı), v0 (etiket), q (soru etiketi, örn. "h = ?"), g (etiket)}
+    const dik = (f, o) => {
+      const s = f.svg(320, 140), yz = 124;
+      s.add(f.zemin("plain", 20, 300, yz), f.kisi(80, yz, 54, 1));
+      s.add(o.obj === "top" ? f.top(170, 96, 8, "") : f.simgeBuyuk(o.obj, 170, 90, 1),
+        f.arrow(170, 78, 170, 34, "acc", 9), f.text(180, 62, o.v0, { a: "start", halo: true }));
+      if (o.q) s.add(f.dashed(158, 24, 262, 24), f.arrow(250, 70, 250, 28, "acc", 8), f.arrow(250, 80, 250, yz - 4, "acc", 8), f.text(244, 76, o.q, { a: "end", halo: true }));
+      if (o.g) s.add(f.text(300, 20, o.g, { a: "end", cls: "mut", halo: true }));
+      return s;
+    };
+    QB.add({
+      id: "fiz11-hareket-yukari-atis-ters", subject: "fizik", topic: "hareket", grade: 11, level: 2,
+      aile: "hareket-yukari-atis",
+      unit: "m/s",
+      scenarios: [
+        { // k1 çıkılan yükseklik biliniyor → ilk hız
+          vars: { h: { values: [5, 20, 45, 80, 125] } },
+          answer: "sqrt(20 * h)", decimals: 0, unit: "m/s",
+          distractors: ["sqrt(10 * h)", "10 * h", "h / 5", "sqrt(40 * h)"],
+          figure: (v, f) => dik(f, { obj: "top", v0: "v₀ = ?", q: "h = " + f.$("h") + " m" }),
+          text: X((w) => w("Yerden düşey yukarı doğru fırlatılan bir top en çok {h} m yüksekliğe çıkıyor. Topun fırlatılma hızı kaç m/s'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+            "A ball thrown vertically upward from the ground reaches a maximum height of {h} m. What was its launch speed, in m/s? (Ignore air resistance, g = 10 m/s²)",
+            "Ein vom Boden senkrecht nach oben geworfener Ball erreicht höchstens {h} m Höhe. Wie groß war seine Abwurfgeschwindigkeit in m/s? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Tepe noktasında v = 0: 0 = v₀² − 2·g·h, buradan v₀ = √(2·g·h).", "At the top v = 0: 0 = v₀² − 2·g·h, so v₀ = √(2·g·h).", "Am höchsten Punkt gilt v = 0: 0 = v₀² − 2·g·h, also v₀ = √(2·g·h)."),
+            w("v₀ = √(20 · {h}) = {=sqrt(20*h):0} m/s.", "v₀ = √(20 · {h}) = {=sqrt(20*h):0} m/s.", "v₀ = √(20 · {h}) = {=sqrt(20*h):0} m/s.")]),
+        },
+        { // k2 havada kalma süresi → ilk hız
+          vars: { T: { values: [2, 4, 6, 8] } },
+          answer: "5 * T", decimals: 0, unit: "m/s",
+          distractors: ["10 * T", "2.5 * T", "T / 5", "5 * T * T"],
+          figure: (v, f) => dik(f, { obj: "ball", v0: "v₀ = ?", g: "T = " + f.$("T") + " s" }),
+          text: X((w) => w("Düz zeminden düşey yukarı fırlatılan bir cisim, yere geri düşene kadar toplam {T} s havada kalıyor. Cismin ilk hızı kaç m/s'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+            "An object thrown vertically upward from level ground stays in the air for a total of {T} s before it lands. What was its initial speed, in m/s? (Ignore air resistance, g = 10 m/s²)",
+            "Ein vom ebenen Boden senkrecht nach oben geworfener Gegenstand ist insgesamt {T} s in der Luft, bis er landet. Wie groß war seine Anfangsgeschwindigkeit in m/s? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Çıkış süresi T/2 ve tepe noktasında hız sıfırdır: 0 = v₀ − g·(T/2).", "The rise takes T/2 and the speed is zero at the top: 0 = v₀ − g·(T/2).", "Der Aufstieg dauert T/2 und am Gipfel ist die Geschwindigkeit null: 0 = v₀ − g·(T/2)."),
+            w("v₀ = g·T/2 = 10 · {T} / 2 = {=5*T:0} m/s.", "v₀ = g·T/2 = 10 · {T} / 2 = {=5*T:0} m/s.", "v₀ = g·T/2 = 10 · {T} / 2 = {=5*T:0} m/s.")]),
+        },
+        { // k3 belirli yükseklikteki hız → ilk hız
+          vars: { u: { values: [10, 20, 30] }, y: { values: [15, 25, 35, 40, 60, 80] } },
+          where: "abs(sqrt(u * u + 20 * y) - round(sqrt(u * u + 20 * y))) < 0.000001",
+          answer: "sqrt(u * u + 20 * y)", decimals: 0, unit: "m/s",
+          distractors: ["u + sqrt(20 * y)", "sqrt(u * u + 10 * y)", "u + 2 * y", "sqrt(u * u + 40 * y)"],
+          figure: (v, f) => dik(f, { obj: "stone", v0: "v₀ = ?", q: "y = " + f.$("y") + " m", g: "u = " + f.$("u") + " m/s" }),
+          text: X((w) => w("Yerden düşey yukarı fırlatılan bir taş, yerden {y} m yükseklikten yukarı doğru {u} m/s hızla geçiyor. Taşın fırlatılma hızı kaç m/s'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+            "A stone thrown vertically upward from the ground passes a point {y} m above the ground moving upward at {u} m/s. What was its launch speed, in m/s? (Ignore air resistance, g = 10 m/s²)",
+            "Ein vom Boden senkrecht nach oben geworfener Stein passiert einen Punkt {y} m über dem Boden aufwärts mit {u} m/s. Wie groß war seine Abwurfgeschwindigkeit in m/s? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Zamansız denklem: u² = v₀² − 2·g·y, buradan v₀ = √(u² + 2·g·y).", "Time-independent equation: u² = v₀² − 2·g·y, so v₀ = √(u² + 2·g·y).", "Zeitfreie Gleichung: u² = v₀² − 2·g·y, also v₀ = √(u² + 2·g·y)."),
+            w("v₀ = √({u}² + 20 · {y}) = {=sqrt(u*u+20*y):0} m/s.", "v₀ = √({u}² + 20 · {y}) = {=sqrt(u*u+20*y):0} m/s.", "v₀ = √({u}² + 20 · {y}) = {=sqrt(u*u+20*y):0} m/s.")]),
+        },
+        { // k4 Ay'da yükseklikten ilk hız
+          vars: { h: { values: [5, 20, 45, 80] } },
+          answer: "sqrt(3.2 * h)", decimals: 0, unit: "m/s",
+          distractors: ["sqrt(20 * h)", "sqrt(1.6 * h)", "sqrt(6.4 * h)", "3.2 * h"],
+          figure: (v, f) => dik(f, { obj: "ball", v0: "v₀ = ?", q: "h = " + f.$("h") + " m", g: "g = " + FC(f, "1,6", "1.6", "1,6") + " m/s²" }),
+          text: X((w) => w("Ay yüzeyinde bir astronot topu düşey yukarı fırlatıyor ve top en çok {h} m yüksekliğe çıkıyor. Topun fırlatılma hızı kaç m/s'dir? (g_Ay = 1,6 m/s²; Ay'da hava yoktur)",
+            "On the Moon an astronaut throws a ball vertically upward and it rises to a maximum height of {h} m. What was its launch speed, in m/s? (g_Moon = 1.6 m/s²; there is no air)",
+            "Auf dem Mond wirft eine Astronautin einen Ball senkrecht nach oben, er steigt höchstens {h} m hoch. Wie groß war seine Abwurfgeschwindigkeit in m/s? (g_Mond = 1,6 m/s²; keine Luft)")),
+          steps: X((w) => [
+            w("v₀ = √(2·g_Ay·h) = √(3,2 · h).", "v₀ = √(2·g_Moon·h) = √(3.2 · h).", "v₀ = √(2·g_Mond·h) = √(3,2 · h)."),
+            w("v₀ = √(3,2 · {h}) = {=sqrt(3.2*h):0} m/s.", "v₀ = √(3.2 · {h}) = {=sqrt(3.2*h):0} m/s.", "v₀ = √(3,2 · {h}) = {=sqrt(3.2*h):0} m/s.")]),
+        },
+        { // k5 çıkış süresi → yükseklik
+          vars: { t: { values: [1, 2, 3, 4, 5, 6] } },
+          answer: "5 * t * t", decimals: 0, unit: "m",
+          distractors: ["10 * t * t", "5 * t", "10 * t", "2.5 * t * t"],
+          figure: (v, f) => dik(f, { obj: "stone", v0: "v₀ = ?", q: "h = ?", g: "t = " + f.$("t") + " s" }),
+          text: X((w) => w("Yerden düşey yukarı fırlatılan bir cisim, atıldıktan {t} s sonra en yüksek noktasına ulaşıyor. Cisim en çok kaç m yüksekliğe çıkar? (Hava direnci önemsiz, g = 10 m/s²)",
+            "An object thrown vertically upward from the ground reaches its highest point {t} s after the throw. What maximum height does it reach, in m? (Ignore air resistance, g = 10 m/s²)",
+            "Ein vom Boden senkrecht nach oben geworfener Gegenstand erreicht {t} s nach dem Wurf seinen höchsten Punkt. Welche maximale Höhe in m erreicht er? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Çıkış sırasında ortalama hız v₀/2, ve v₀ = g·t olduğundan h = ½·g·t².", "On the way up the average speed is v₀/2 and v₀ = g·t, so h = ½·g·t².", "Beim Aufstieg ist die mittlere Geschwindigkeit v₀/2 und wegen v₀ = g·t gilt h = ½·g·t²."),
+            w("h = 5 · {t}² = {=5*t*t:0} m.", "h = 5 · {t}² = {=5*t*t:0} m.", "h = 5 · {t}² = {=5*t*t:0} m.")]),
+        },
+      ],
+    });
+  }
+
 })();
