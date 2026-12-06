@@ -47,7 +47,7 @@
         },
         { // k2 frenleyen tren: ivmenin büyüklüğü
           vars: { v1: { values: [20, 24, 30] }, v2: { values: [4, 6, 8, 10] }, T: { values: [10, 12, 16, 20] } },
-          where: ["(v1 - v2) * 2 % T == 0"],
+          where: ["(v1 - v2) * 2 % T == 0", "(v1 - v2) / T <= 1.5"],
           answer: "(v1 - v2) / T", decimals: 1, unit: "m/s²",
           distractors: ["(v1 + v2) / T", "v1 - v2", "(v1 - v2) * T", "v1 / T", "v1 / T"],
           figure: (v, f) => vtFig(f, { pts: [[0, v.v1], [v.T, v.v2]], xmax: v.T * 1.25, ymax: v.v1 * 1.25, xt: [v.T], yt: [v.v2, v.v1], ikon: "train", ad: EN(f, "tren", "train", "Zug") }),
@@ -61,7 +61,7 @@
         },
         { // k3 duruştan kalkan bisikletçi
           vars: { v2: { values: [6, 8, 10, 12] }, T: { values: [3, 4, 5, 6] } },
-          where: ["v2 * 2 % T == 0", "v2 / T <= 3"],
+          where: ["v2 * 2 % T == 0", "v2 / T <= 2.5"],
           answer: "v2 / T", decimals: 1, unit: "m/s²",
           distractors: ["v2 * T", "v2 + T", "v2 / (2 * T)", "T / v2"],
           figure: (v, f) => vtFig(f, { pts: [[0, 0], [v.T, v.v2]], xmax: v.T * 1.25, ymax: v.v2 * 1.25, xt: [v.T], yt: [v.v2], ikon: "bike", ad: EN(f, "bisikletçi", "cyclist", "Radfahrer") }),
@@ -113,7 +113,7 @@
       unit: "s",
       scenarios: [
         { // k1 tren: hızlanma süresi bilinmiyor (yer değiştirme = yamuk alanı)
-          vars: { v1: { values: [4, 6, 8] }, v2: { values: [12, 14, 16, 20] }, T: { values: [3, 4, 5, 6, 8] }, x: "(v1 + v2) * T / 2" },
+          vars: { v1: { values: [4, 6, 8] }, v2: { values: [12, 14, 16, 20] }, T: { values: [8, 10, 12, 15] }, x: "(v1 + v2) * T / 2" },
           answer: "T", decimals: 0, unit: "s",
           distractors: ["x / (v1 + v2)", "2 * x / (v2 - v1)", "x / v2", "2 * x / v1"],
           figure: (v, f) => vtFig(f, { pts: [[0, v.v1], [v.T, v.v2]], xmax: v.T * 1.3, ymax: v.v2 * 1.25, xt: [v.T], yt: [v.v1, v.v2], fx: () => "?", ikon: "train", ad: EN(f, "tren", "train", "Zug") }),
@@ -153,7 +153,7 @@
           ]),
         },
         { // k4 koşucu: ivmelenme + sabit hız; sabit hızlı bölümün süresi sorulur
-          vars: { V: { values: [6, 8, 10, 12] }, T1: { values: [2, 3, 4, 5] }, T0: { values: [3, 4, 5, 6, 8] }, x: "V * T1 / 2 + V * T0" },
+          vars: { V: { values: [6, 8, 10] }, T1: { values: [3, 4, 5] }, T0: { values: [3, 4, 5, 6, 8] }, x: "V * T1 / 2 + V * T0" },
           where: ["x == round(x)"],
           answer: "T0", decimals: 0, unit: "s",
           distractors: ["x / V", "x / V - T1", "(x - V * T1) / V", "2 * x / V - T1"],
@@ -196,8 +196,8 @@
       unit: "m",
       scenarios: [
         { // k1 metro: iki istasyon arası toplam yol
-          vars: { V: { values: [10, 12, 16, 20] }, T1: { values: [4, 5, 6, 10] }, T2: { values: [20, 30, 40] }, T3: { values: [4, 5, 6, 8] }, x: "V * (T1 + 2 * T2 + T3) / 2" },
-          where: ["x == round(x)"],
+          vars: { V: { values: [10, 12, 15, 20] }, T1: { values: [8, 10, 12, 15] }, T2: { values: [20, 30, 40] }, T3: { values: [6, 8, 10] }, x: "V * (T1 + 2 * T2 + T3) / 2" },
+          where: ["x == round(x)", "V / T1 <= 1.6", "V / T3 <= 2"],
           answer: "x", decimals: 0, unit: "m",
           distractors: ["V * (T1 + T2 + T3)", "V * (T1 + T2 + T3) / 2", "V * T2", "V * (T1 + 2 * T2 + T3)"],
           figure: (v, f) => vtFig(f, { pts: grf(v), xmax: toplam(v) * 1.15, ymax: v.V * 1.25, xt: [v.T1, v.T1 + v.T2, toplam(v)], yt: [v.V], ikon: "train", ad: EN(f, "metro", "metro", "U-Bahn") }),
@@ -227,7 +227,7 @@
         },
         { // k3 tekne: toplam yol verilmiş, sabit hızlı bölümün süresi sorulur
           vars: { V: { values: [4, 5, 6, 8] }, T1: { values: [4, 6, 8, 10] }, T2: { values: [10, 15, 20, 30] }, T3: { values: [4, 6, 8, 10] }, x: "V * (T1 + 2 * T2 + T3) / 2" },
-          where: ["x == round(x)"],
+          where: ["x == round(x)", "V / T1 <= 1.5", "V / T3 <= 1.5"],
           answer: "T2", decimals: 0, unit: "s",
           distractors: ["x / V", "x / V - T1 - T3", "x / V - (T1 + T3) / 2 + 1", "(x - V * (T1 + T3)) / V"],
           figure: (v, f) => vtFig(f, { pts: grf(v), xmax: toplam(v) * 1.15, ymax: v.V * 1.25, xt: [v.T1], yt: [v.V], ikon: "boat", ad: EN(f, "tekne", "boat", "Boot"),
@@ -257,7 +257,7 @@
           ]),
         },
         { // k5 koşucu: toplam yol ve süreler verilmiş, yavaşlama ivmesi sorulur
-          vars: { V: { values: [8, 10, 12, 16, 20] }, T1: { values: [3, 4, 5] }, T2: { values: [10, 15, 20] }, T3: { values: [2, 4, 5] }, x: "V * (T1 + 2 * T2 + T3) / 2" },
+          vars: { V: { values: [8, 10, 12] }, T1: { values: [3, 4, 5] }, T2: { values: [10, 15, 20] }, T3: { values: [2, 4, 5] }, x: "V * (T1 + 2 * T2 + T3) / 2" },
           where: ["V % T3 == 0", "x == round(x)", "V / T3 <= 4"],
           answer: "V / T3", decimals: 0, unit: "m/s²",
           distractors: ["x / T3", "V / (T1 + T3)", "2 * x / (T1 + T2 + T3) / T3", "V / T1", "x / V"],
