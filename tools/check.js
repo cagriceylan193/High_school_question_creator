@@ -132,6 +132,25 @@ for (const [id, sol] of Object.entries(QB.SOLUTIONS)) {
   }
 }
 
+// 4b2) Doldurulmamış iskelet (tools/iskelet.js): metin, çözüm, şekil ya da bağımsız çözümde "TODO" kalmışsa canlıya gitmesin.
+{
+  const SOLV = require("./dogruluk.js").SOLVERS;
+  const seen = new Set();
+  const todoVar = (x, d) => {
+    if (x === null || x === undefined || d > 8) return false;
+    if (typeof x === "string") return /TODO/.test(x);
+    if (typeof x === "function") return /TODO/.test(Function.prototype.toString.call(x));
+    if (typeof x !== "object" || seen.has(x)) return false;
+    seen.add(x);
+    return (Array.isArray(x) ? x : Object.values(x)).some((y) => todoVar(y, d + 1));
+  };
+  for (const tpl of PICK) {
+    seen.clear();
+    const parts = [tpl, SOLV[tpl.id], QB.SOLUTIONS[tpl.id], ...(Array.isArray(tpl.scenarios) ? tpl.scenarios : [])];
+    if (parts.some((x) => todoVar(x, 0))) errors.push(`${tpl.id}: iskelet doldurulmamış, 'TODO' kalmış (metin/çözüm/şekil/SOLVERS); TODO'suz tamamlanmadan canlıya alınamaz`);
+  }
+}
+
 // 4c) Her fizik şablonunun Maarif sınıfı questions/_mufredat.js'te verilmeli (0 = programda yok).
 for (const tpl of QB.templates) {
   if (tpl.subject !== "fizik") continue;

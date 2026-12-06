@@ -590,4 +590,6 @@ QB.curriculum({
   "fiz10-kaldirma-yuzen-batan-hacim": 10,
   "fiz10-hareket-iki-arac-yakalama": 10,
   "fiz10-hareket-vt-grafik-iki-evre": 10,
+  // --- questions/fizik-momentum-yeni.js (iskelet) ---
+  "fiz11-momentum-itme-momentum-temel": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
 });
