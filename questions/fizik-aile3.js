@@ -189,4 +189,101 @@
     });
   }
 
+
+    // ---------- Aile "hareket-ivmeli-arac" (11 | hareket, zor): iki/üç evreli hareket, toplam yol ----------
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    const yol = (f, o) => {
+      const s = f.svg(320, 130), yz = 100;
+      s.add(f.zemin(o.zemin || "plain", 20, 300, yz), o.nes(f, yz));
+      o.et.forEach((e, i) => s.add(f.text(30, 18 + 15 * i, e, { cls: "mut", halo: true, a: "start" })));
+      return s;
+    };
+    QB.add({
+      id: "fiz11-hareket-ivmeli-iki-evre", subject: "fizik", topic: "hareket", grade: 11, level: 3,
+      aile: "hareket-ivmeli-arac",
+      unit: "m",
+      scenarios: [
+        { // k1 durgun araç: hızlan t1, sabit hız t2 → toplam yol
+          vars: { a: { values: [2, 3, 4, 6] }, t1: { values: [4, 5, 6, 8, 10] }, t2: { values: [3, 5, 10, 15] } },
+          where: "abs(a * t1 * t1 / 2 - round(a * t1 * t1 / 2)) < 0.000001",
+          answer: "a * t1 * t1 / 2 + a * t1 * t2", decimals: 0, unit: "m",
+          distractors: ["a * (t1 + t2) * (t1 + t2) / 2", "a * t1 * t1 + a * t1 * t2", "a * t1 * t1 / 2 + a * t2", "a * t1 * t2"],
+          figure: (v, f) => yol(f, { nes: (f, yz) => f.car(130, yz - 24, 70, "m"), et: ["v₀ = 0", "a = " + f.$("a") + " m/s², " + f.$("t1") + " s", "sonra sabit hız: " + f.$("t2") + " s"], xe: [30, 90, 90] }),
+          text: X((w) => w("Durgun hâlden harekete geçen bir araç önce {t1} s boyunca sabit {a} m/s² ivmeyle hızlanıyor, ardından ulaştığı hızla {t2} s daha sabit hızla gidiyor. Araç toplam kaç m yol almıştır?",
+            "A car starts from rest, accelerates at a constant {a} m/s² for {t1} s, then keeps going at the speed it has reached for another {t2} s. What is the total distance covered, in m?",
+            "Ein Auto startet aus der Ruhe, beschleunigt {t1} s lang mit konstanten {a} m/s² und fährt dann weitere {t2} s mit der erreichten Geschwindigkeit. Welche Gesamtstrecke legt es zurück, in m?")),
+          steps: X((w) => [
+            w("1. evre: x₁ = ½·a·t₁² ve evre sonunda v = a·t₁.", "Phase 1: x₁ = ½·a·t₁² and at its end v = a·t₁.", "Phase 1: x₁ = ½·a·t₁² und am Ende v = a·t₁."),
+            w("2. evre: x₂ = v·t₂ = a·t₁·t₂. x₁ = {=a*t1*t1/2:0} m, x₂ = {=a*t1*t2:0} m.", "Phase 2: x₂ = v·t₂ = a·t₁·t₂. x₁ = {=a*t1*t1/2:0} m, x₂ = {=a*t1*t2:0} m.", "Phase 2: x₂ = v·t₂ = a·t₁·t₂. x₁ = {=a*t1*t1/2:0} m, x₂ = {=a*t1*t2:0} m."),
+            w("Toplam: x = x₁ + x₂ = {=a*t1*t1/2+a*t1*t2:0} m.", "Total: x = x₁ + x₂ = {=a*t1*t1/2+a*t1*t2:0} m.", "Gesamt: x = x₁ + x₂ = {=a*t1*t1/2+a*t1*t2:0} m."),
+          ]),
+        },
+        { // k2 hızlan + frenle (durana dek)
+          vars: { a1: { values: [2, 3, 4] }, a2: { values: [4, 6, 8] }, t1: { values: [4, 6, 8, 10] } },
+          where: "abs(a1 * a1 * t1 * t1 / (2 * a1) + a1 * a1 * t1 * t1 / (2 * a2) - round(a1 * a1 * t1 * t1 / (2 * a1) + a1 * a1 * t1 * t1 / (2 * a2))) < 0.000001",
+          answer: "a1 * t1 * t1 / 2 + a1 * a1 * t1 * t1 / (2 * a2)", decimals: 0, unit: "m",
+          distractors: ["a1 * t1 * t1 / 2", "a1 * a1 * t1 * t1 / (2 * a2)", "a1 * t1 * t1 / 2 + a2 * t1 * t1 / 2", "a1 * t1 * t1 / 2 + a1 * t1 * t1 / (2 * a2)"],
+          figure: (v, f) => yol(f, { nes: (f, yz) => f.simgeBuyuk("train", 100, yz - 20, 1.6), et: ["v₀ = 0", "hızlanma: a₁ = " + f.$("a1") + " m/s², " + f.$("t1") + " s", "fren: a₂ = " + f.$("a2") + " m/s² (durana dek)"], xe: [30, 40, 40] }),
+          text: X((w) => w("Bir metro treni, istasyonda durgun hâlden kalkıp {t1} s boyunca {a1} m/s² ivmeyle hızlanıyor; sonra frene basılıyor ve tren hareket yönüne zıt, sabit {a2} m/s² ivmeyle yavaşlayarak bir sonraki istasyonda duruyor. İki istasyon arasındaki uzaklık kaç m'dir?",
+            "A metro train leaves a station from rest and accelerates at {a1} m/s² for {t1} s; then the brakes are applied and it slows down at a constant {a2} m/s² opposite to its motion until it stops at the next station. What is the distance between the stations, in m?",
+            "Eine U-Bahn fährt aus der Ruhe ab und beschleunigt {t1} s lang mit {a1} m/s²; dann wird gebremst und sie verzögert mit konstanten {a2} m/s² entgegen der Bewegung, bis sie am nächsten Bahnhof hält. Wie groß ist der Abstand der Bahnhöfe in m?")),
+          steps: X((w) => [
+            w("Hızlanma evresi: v = a₁·t₁ = {=a1*t1:0} m/s ve x₁ = ½·a₁·t₁² = {=a1*t1*t1/2:0} m.", "Acceleration phase: v = a₁·t₁ = {=a1*t1:0} m/s and x₁ = ½·a₁·t₁² = {=a1*t1*t1/2:0} m.", "Beschleunigungsphase: v = a₁·t₁ = {=a1*t1:0} m/s und x₁ = ½·a₁·t₁² = {=a1*t1*t1/2:0} m."),
+            w("Fren evresi: 0 = v² − 2·a₂·x₂ olduğundan x₂ = v² / (2·a₂) = {=a1*a1*t1*t1/(2*a2):0} m.", "Braking phase: 0 = v² − 2·a₂·x₂, so x₂ = v² / (2·a₂) = {=a1*a1*t1*t1/(2*a2):0} m.", "Bremsphase: 0 = v² − 2·a₂·x₂, also x₂ = v² / (2·a₂) = {=a1*a1*t1*t1/(2*a2):0} m."),
+            w("x = x₁ + x₂ = {=a1*t1*t1/2+a1*a1*t1*t1/(2*a2):0} m.", "x = x₁ + x₂ = {=a1*t1*t1/2+a1*a1*t1*t1/(2*a2):0} m.", "x = x₁ + x₂ = {=a1*t1*t1/2+a1*a1*t1*t1/(2*a2):0} m."),
+          ]),
+        },
+        { // k3 hız–zaman grafiği (yamuk): alan = yol
+          vars: { v: { values: [10, 20, 30] }, t1: { values: [2, 4, 6] }, t2: { values: [5, 10, 15] }, t3: { values: [4, 6, 8] } },
+          where: "t1 != t3",
+          answer: "v * (t2 + (t1 + t3) / 2)", decimals: 0, unit: "m",
+          distractors: ["v * (t1 + t2 + t3)", "v * t2", "v * (t2 + t1 + t3) / 2", "v * (t2 + t1)"],
+          figure: (v, f) => {
+            const s = f.svg(320, 140);
+            s.add(f.graph({ x: 50, y: 20, w: 200, h: 96, xmax: v.t1 + v.t2 + v.t3, ymax: v.v * 1.2, xticks: [v.t1, v.t1 + v.t2, v.t1 + v.t2 + v.t3], yticks: [v.v], yLabel: "v (m/s)", xLabel: "t (s)",
+              pts: [[0, 0], [v.t1, v.v], [v.t1 + v.t2, v.v], [v.t1 + v.t2 + v.t3, 0]] }));
+            return s;
+          },
+          text: X((w) => w("Düz bir yolda hareket eden bir aracın hız–zaman grafiği şekilde verilmiştir. Araç durgun hâlden kalkıp grafikteki üç evreyi izlediğine göre toplam kaç m yol almıştır?",
+            "The figure shows the velocity–time graph of a vehicle on a straight road. The vehicle starts from rest and follows the three phases of the graph. What total distance does it cover, in m?",
+            "Die Abbildung zeigt das Geschwindigkeit-Zeit-Diagramm eines Fahrzeugs auf gerader Strecke. Es startet aus der Ruhe und durchläuft die drei Phasen des Diagramms. Welche Gesamtstrecke legt es zurück, in m?")),
+          steps: X((w) => [
+            w("Yol, v–t grafiğinin altındaki alandır; şekil bir yamuktur: paralel kenarlar t₂ ve t₁ + t₂ + t₃, yükseklik v.", "The distance is the area under the v–t graph, a trapezoid with parallel sides t₂ and t₁ + t₂ + t₃ and height v.", "Die Strecke ist die Fläche unter dem v-t-Diagramm, ein Trapez mit den parallelen Seiten t₂ und t₁ + t₂ + t₃ und der Höhe v."),
+            w("x = v·(t₂ + (t₁ + t₃)/2) = {v} · ({t2} + ({t1} + {t3})/2) = {=v*(t2+(t1+t3)/2):0} m.", "x = v·(t₂ + (t₁ + t₃)/2) = {v} · ({t2} + ({t1} + {t3})/2) = {=v*(t2+(t1+t3)/2):0} m.", "x = v·(t₂ + (t₁ + t₃)/2) = {v} · ({t2} + ({t1} + {t3})/2) = {=v*(t2+(t1+t3)/2):0} m."),
+          ]),
+        },
+        { // k4 hızlanma sonra frenleme (durmadan): v0 → a1 t1 → a2 t2, toplam yol
+          vars: { v0: { values: [10, 15, 20] }, a1: { values: [2, 4] }, t1: { values: [5, 10] }, a2: { values: [2, 3, 4] }, t2: { values: [4, 5, 6] } },
+          where: "v0 + a1 * t1 - a2 * t2 > 0 and abs(a2 * t2 * t2 / 2 - round(a2 * t2 * t2 / 2)) < 0.000001",
+          answer: "v0 * t1 + a1 * t1 * t1 / 2 + (v0 + a1 * t1) * t2 - a2 * t2 * t2 / 2", decimals: 0, unit: "m",
+          distractors: ["v0 * t1 + a1 * t1 * t1 / 2 + (v0 + a1 * t1) * t2 + a2 * t2 * t2 / 2", "(v0 + a1 * t1 - a2 * t2) * (t1 + t2)", "v0 * (t1 + t2) + (a1 * t1 * t1 - a2 * t2 * t2) / 2", "v0 * t1 + a1 * t1 * t1 / 2 + (v0 + a1 * t1) * t2"],
+          figure: (v, f) => yol(f, { nes: (f, yz) => f.car(215, yz - 24, 70, "m"), et: ["v₀ = " + f.$("v0") + " m/s", "1. evre: a₁ = " + f.$("a1") + " m/s², " + f.$("t1") + " s", "2. evre: a₂ = −" + f.$("a2") + " m/s², " + f.$("t2") + " s"], xe: [30, 90, 90] }),
+          text: X((w) => w("Düz yolda {v0} m/s hızla giden bir araç önce {t1} s boyunca {a1} m/s² ivmeyle hızlanıyor, ardından {t2} s boyunca hareket yönüne zıt {a2} m/s² ivmeyle yavaşlıyor (araç bu sürede durmuyor). Araç bu iki evrede toplam kaç m yol alır?",
+            "A car travelling at {v0} m/s on a straight road first accelerates at {a1} m/s² for {t1} s, then slows down at {a2} m/s² opposite to its motion for {t2} s (it does not stop in this time). What total distance does it cover in these two phases, in m?",
+            "Ein Auto fährt mit {v0} m/s auf gerader Strecke, beschleunigt zuerst {t1} s lang mit {a1} m/s² und verzögert dann {t2} s lang mit {a2} m/s² entgegen der Bewegung (es hält in dieser Zeit nicht an). Welche Gesamtstrecke legt es in diesen beiden Phasen zurück, in m?")),
+          steps: X((w) => [
+            w("1. evre: x₁ = v₀·t₁ + ½·a₁·t₁² = {=v0*t1+a1*t1*t1/2:0} m; evre sonu hızı v₁ = v₀ + a₁·t₁ = {=v0+a1*t1:0} m/s.", "Phase 1: x₁ = v₀·t₁ + ½·a₁·t₁² = {=v0*t1+a1*t1*t1/2:0} m; speed at its end v₁ = v₀ + a₁·t₁ = {=v0+a1*t1:0} m/s.", "Phase 1: x₁ = v₀·t₁ + ½·a₁·t₁² = {=v0*t1+a1*t1*t1/2:0} m; Geschwindigkeit am Ende v₁ = v₀ + a₁·t₁ = {=v0+a1*t1:0} m/s."),
+            w("2. evre: x₂ = v₁·t₂ − ½·a₂·t₂² = {=(v0+a1*t1)*t2-a2*t2*t2/2:0} m.", "Phase 2: x₂ = v₁·t₂ − ½·a₂·t₂² = {=(v0+a1*t1)*t2-a2*t2*t2/2:0} m.", "Phase 2: x₂ = v₁·t₂ − ½·a₂·t₂² = {=(v0+a1*t1)*t2-a2*t2*t2/2:0} m."),
+            w("Toplam: x = x₁ + x₂ = {=v0*t1+a1*t1*t1/2+(v0+a1*t1)*t2-a2*t2*t2/2:0} m.", "Total: x = x₁ + x₂ = {=v0*t1+a1*t1*t1/2+(v0+a1*t1)*t2-a2*t2*t2/2:0} m.", "Gesamt: x = x₁ + x₂ = {=v0*t1+a1*t1*t1/2+(v0+a1*t1)*t2-a2*t2*t2/2:0} m."),
+          ]),
+        },
+        { // k5 ters: toplam yol verilmiş, sabit hız süresi aranır
+          vars: { a: { values: [2, 4, 5] }, t1: { values: [4, 5, 6, 10] }, t2: { values: [3, 4, 6, 8] } },
+          where: "abs(a * t1 * t1 / 2 - round(a * t1 * t1 / 2)) < 0.000001",
+          answer: "t2", decimals: 0, unit: "s",
+          distractors: ["(a * t1 * t1 / 2 + a * t1 * t2) / (a * t1)", "(a * t1 * t1 / 2 + a * t1 * t2) / (a * t1) + t1", "(a * t1 * t1 + a * t1 * t2) / (a * t1) - t1", "t2 + t1"],
+          figure: (v, f) => yol(f, { nes: (f, yz) => f.simgeBuyuk("crate", 100, yz - 20, 1.4), et: ["v₀ = 0", "a = " + f.$("a") + " m/s², " + f.$("t1") + " s", "toplam yol: " + (v.a * v.t1 * v.t1 / 2 + v.a * v.t1 * v.t2) + " m"], xe: [30, 90, 90] }),
+          text: X((w) => w("Durgun hâlden kalkan bir yük arabası önce {t1} s boyunca sabit {a} m/s² ivmeyle hızlanıyor, sonra ulaştığı hızla sabit hızlı gidiyor. Toplam {=a*t1*t1/2+a*t1*t2:0} m yol aldığına göre sabit hızlı hareketi kaç s sürmüştür?",
+            "A cart starts from rest, accelerates at a constant {a} m/s² for {t1} s, then continues at the speed it has reached. Given that it covers a total of {=a*t1*t1/2+a*t1*t2:0} m, how many seconds did the constant-speed part last?",
+            "Ein Wagen startet aus der Ruhe, beschleunigt {t1} s lang mit konstanten {a} m/s² und fährt dann mit der erreichten Geschwindigkeit weiter. Er legt insgesamt {=a*t1*t1/2+a*t1*t2:0} m zurück. Wie lange dauerte der Teil mit konstanter Geschwindigkeit in s?")),
+          steps: X((w) => [
+            w("Hızlanma evresi: x₁ = ½·a·t₁² = {=a*t1*t1/2:0} m ve v = a·t₁ = {=a*t1:0} m/s.", "Acceleration phase: x₁ = ½·a·t₁² = {=a*t1*t1/2:0} m and v = a·t₁ = {=a*t1:0} m/s.", "Beschleunigungsphase: x₁ = ½·a·t₁² = {=a*t1*t1/2:0} m und v = a·t₁ = {=a*t1:0} m/s."),
+            w("Kalan yol sabit hızla alınır: t₂ = (x − x₁) / v = ({=a*t1*t1/2+a*t1*t2:0} − {=a*t1*t1/2:0}) / {=a*t1:0} = {t2} s.", "The remaining distance is covered at constant speed: t₂ = (x − x₁) / v = ({=a*t1*t1/2+a*t1*t2:0} − {=a*t1*t1/2:0}) / {=a*t1:0} = {t2} s.", "Der Rest wird mit konstanter Geschwindigkeit zurückgelegt: t₂ = (x − x₁) / v = ({=a*t1*t1/2+a*t1*t2:0} − {=a*t1*t1/2:0}) / {=a*t1:0} = {t2} s."),
+          ]),
+        },
+      ],
+    });
+  }
+
 })();

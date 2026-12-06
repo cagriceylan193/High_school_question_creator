@@ -32,4 +32,26 @@ S["fiz11-hareket-ivmeli-ters"] = (s) => {
   return bis(son, s.v, 0, s.v);
 };
 
+S["fiz11-hareket-ivmeli-iki-evre"] = (s) => {
+  // bağımsız: evreleri zaman adımlarıyla ilerlet (konum += hız·dt), ivme evreye göre seçilir
+  const dt = 1e-3;
+  const git = (v0, evreler) => { let x = 0, v = v0; for (const [a, T] of evreler) for (let i = 0, n = Math.round(T / dt); i < n; i++) { x += (v + a * dt / 2) * dt; v += a * dt; } return x; };
+  const k = s.kurgu;
+  if (k === 1) return git(0, [[s.a, s.t1], [0, s.t2]]);
+  if (k === 2) { // frenleme: durana dek adım adım
+    let x = 0, v = 0; for (let i = 0, n = Math.round(s.t1 / dt); i < n; i++) { x += (v + s.a1 * dt / 2) * dt; v += s.a1 * dt; }
+    while (v > 0) { const dv = Math.min(v, s.a2 * dt); x += (v - dv / 2) * (dv / s.a2); v -= dv; }
+    return x;
+  }
+  if (k === 3) { // v–t eğrisini yamuk kuralıyla integre et
+    const T = s.t1 + s.t2 + s.t3, vt = (t) => (t < s.t1 ? s.v * t / s.t1 : t < s.t1 + s.t2 ? s.v : s.v * (T - t) / s.t3);
+    let x = 0; for (let t = 0; t < T; t += dt) x += vt(t + dt / 2) * dt; return x;
+  }
+  if (k === 4) return git(s.v0, [[s.a1, s.t1], [-s.a2, s.t2]]);
+  // k5: t2'yi bul: toplam yol x verilmiş, sabit hız evresi süresi ikili aramayla
+  const X = git(0, [[s.a, s.t1], [0, s.t2]]);
+  let lo = 0, hi = 1000; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (git(0, [[s.a, s.t1], [0, m]]) < X) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+};
+
 module.exports = S;
