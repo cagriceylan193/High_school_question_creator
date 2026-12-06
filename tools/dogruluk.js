@@ -2238,6 +2238,12 @@ const SOLVERS = {
     return (s.mA + rY * s.VB) / (s.mA / rX + s.VB);
   },
   "fiz9-madde-dereceli-silindir-iki-sivi": (s) => {
+    // kurgu 2: toplam kütle; 3: cıva–su–Y; 4: bilye özkütlesi; 5: iki tartım
+    const k = s.kurgu || 1;
+    if (k === 2) { const dB = s.b === 1 ? 1 : 1.26, dY = s.y === 1 ? 0.92 : 0.8; return s.m0 + dB * s.V1 + dY * (s.V2 - s.V1); }
+    if (k === 3) return (s.M - s.m0 - 13.6 * s.VH - 1 * (s.V2 - s.VH)) / (s.V3 - s.V2);
+    if (k === 4) return s.mb / (s.V3 - s.V2);
+    if (k === 5) return (s.M2 - s.M1) / (s.V2 - s.V1);
     const dBot = s.b === 1 ? 1 : 1.26;
     return (s.M - s.m0 - dBot * s.V1) / (s.V2 - s.V1);
   },

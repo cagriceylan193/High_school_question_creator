@@ -28,6 +28,13 @@
     .map(([p, q]) => `${sgn(`${a(p)} - ${a(q)}`)} != ${sgn(`${b(p)} - ${b(q)}`)}`).join(" or ");
   const chain = (k, xs) => xs.length === 2 ? `{if:${k} == 1|${xs[0]}|${xs[1]}}` : `{if:${k} == 1|${xs[0]}|{if:${k} == 2|${xs[1]}|${xs[2]}}}`;
   const chainT = (k, tr, en, de) => T(chain(k, tr), chain(k, en), chain(k, de));
+  const nest = (k, xs, i = 1) => (i === xs.length ? xs[i - 1] : `{if:${k} == ${i}|${xs[i - 1]}|${nest(k, xs, i + 1)}}`);
+  // Dereceli silindir sahnesi (kurgu şekilleri): cyls = [{x, kat, cisim, okuma, M (terazi yazısı)}]; ortak ölçek 0..max cm³
+  const silSahne = (f, W, max, cyls, w = 60) => {
+    const s = f.svg(W, 238), h = 170, base = 22 + h;
+    for (const c of cyls) s.add(f.olcuSilindiri(c.x, base, w, h, { max, adim: max <= 100 ? 20 : 50, ince: max <= 60 ? 5 : 10, kat: c.kat, cisim: c.cisim, okuma: c.okuma }), c.M !== undefined ? f.terazi(c.x, base, w, c.M) : "");
+    return s;
+  };
   const WHITE = (x, y, w, h) => `<rect x="${Math.round(x * 10) / 10}" y="${Math.round(y * 10) / 10}" width="${Math.round(w * 10) / 10}" height="${Math.round(h * 10) / 10}" fill="#ffffff" stroke="none"/>`;
 
   // ---------- 1) Salamuraya eklenecek su (çok adımlı) ----------
@@ -289,6 +296,111 @@
       );
       return s;
     },
+    scenarios: [
+      {},
+      { // 2: toplam kütle (ters yön) — alt: su/gliserin, üst: zeytinyağı/gazyağı
+        vars: {
+          b: { values: [1, 2] }, dB: "pick(b, 1, 1.26)", y: { values: [1, 2] }, dY: "pick(y, 0.92, 0.8)",
+          m0: { values: [50, 60, 75, 80, 90, 100, 120] }, V1: { values: [30, 40, 50, 60, 70, 80] }, Vo: { values: [20, 25, 30, 40, 50, 60] },
+          V2: "V1 + Vo", M: "m0 + dB * V1 + dY * Vo",
+          e1: "m0 + V2", e2: "dB * V1 + dY * Vo", e3: "m0 + dB * V1", e4: "m0 + dY * V1 + dB * Vo",
+        },
+        where: [isInt("M * 10"), ...distinct(["M", "e1", "e2", "e3", "e4"], 1)],
+        answer: "M", decimals: 1, unit: "g", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Kütlesi {m0} g olan boş bir dereceli silindire önce {if:b == 1|su (d = 1 g/cm³)|gliserin (d = 1,26 g/cm³)}, sonra bu sıvıyla karışmayan {if:y == 1|zeytinyağı (d = 0,92 g/cm³)|gazyağı (d = 0,8 g/cm³)} dökülüyor. Sıvılar şekildeki gibi iki katman oluşturuyor. Silindir teraziye konulursa terazi kaç g gösterir?",
+          "First {if:b == 1|water (ρ = 1 g/cm³)|glycerine (ρ = 1.26 g/cm³)} and then {if:y == 1|olive oil (ρ = 0.92 g/cm³)|paraffin (ρ = 0.8 g/cm³)}, which does not mix with it, are poured into an empty measuring cylinder of mass {m0} g. The liquids form two layers as shown. What does the balance read when the cylinder is placed on it, in g?",
+          "In einen leeren Messzylinder der Masse {m0} g werden zuerst {if:b == 1|Wasser (ρ = 1 g/cm³)|Glycerin (ρ = 1,26 g/cm³)} und dann das damit nicht mischbare {if:y == 1|Olivenöl (ρ = 0,92 g/cm³)|Petroleum (ρ = 0,8 g/cm³)} gegossen. Die Flüssigkeiten bilden wie abgebildet zwei Schichten. Was zeigt die Waage in g, wenn der Zylinder daraufsteht?",
+        ),
+        figure: (v, f) => {
+          const C = Math.ceil((v.V2 + 10) / 50) * 50;
+          return silSahne(f, 300, C, [{ x: 100, M: "? g", kat: [{ v: v.V1, cls: "liq", et: f.t({ tr: v.b === 1 ? "su" : "gliserin", en: v.b === 1 ? "water" : "glycerine", de: v.b === 1 ? "Wasser" : "Glycerin" }) }, { v: v.Vo, cls: "liq2", et: f.t({ tr: v.y === 1 ? "zeytinyağı" : "gazyağı", en: v.y === 1 ? "olive oil" : "paraffin", de: v.y === 1 ? "Olivenöl" : "Petroleum" }) }], okuma: [{ v: v.V1, et: f.$("V1") + " cm³" }, { v: v.V2, et: f.$("V2") + " cm³" }] }]);
+        },
+        steps: {
+          tr: ["Alttaki sıvının kütlesi {dB} · {V1} = {=dB*V1} g; üstteki sıvının hacmi {V2} − {V1} = {Vo} cm³, kütlesi {dY} · {Vo} = {=dY*Vo} g.", "Terazi silindirin de kütlesini ölçer: M = {m0} + {=dB*V1} + {=dY*Vo} = {M:1} g.", "(Yalnız sıvıların kütlesi {=dB*V1+dY*Vo:1} g'dır; silindir {m0} g ayrıca eklenir.)"],
+          en: ["Mass of the bottom liquid {dB} · {V1} = {=dB*V1} g; volume of the top liquid {V2} − {V1} = {Vo} cm³, mass {dY} · {Vo} = {=dY*Vo} g.", "The balance also measures the cylinder: M = {m0} + {=dB*V1} + {=dY*Vo} = {M:1} g.", "(The liquids alone have a mass of {=dB*V1+dY*Vo:1} g; the cylinder's {m0} g is added.)"],
+          de: ["Masse der unteren Flüssigkeit {dB} · {V1} = {=dB*V1} g; Volumen der oberen Flüssigkeit {V2} − {V1} = {Vo} cm³, Masse {dY} · {Vo} = {=dY*Vo} g.", "Die Waage misst auch den Zylinder: M = {m0} + {=dB*V1} + {=dY*Vo} = {M:1} g.", "(Die Flüssigkeiten allein haben {=dB*V1+dY*Vo:1} g; die {m0} g des Zylinders kommen hinzu.)"],
+        },
+      },
+      { // 3: üç katman — cıva, su, bilinmeyen üst sıvı
+        vars: {
+          m0: { values: [60, 75, 90, 100, 120] }, VH: { values: [5, 10, 15, 20] }, Vw: { values: [20, 30, 40, 50] }, Vy: { values: [20, 25, 30, 40] },
+          d: { values: [0.7, 0.75, 0.8, 0.85, 0.9, 0.92] },
+          V2: "VH + Vw", V3: "VH + Vw + Vy", M: "m0 + 13.6 * VH + Vw + d * Vy",
+          e1: "(M - m0) / V3", e2: "(M - m0 - 13.6 * VH) / V3", e3: "(M - 13.6 * VH - Vw) / Vy", e4: "(M - m0 - VH - Vw) / Vy",
+        },
+        where: [isInt("M * 10"), "VH + Vw + Vy <= 110", "e1 <= 8", ...distinct(["d", "e1", "e2", "e3", "e4"], 2)],
+        answer: "d", decimals: 2, unit: "g/cm³", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Kütlesi {m0} g olan boş bir dereceli silindire sırasıyla cıva (d = 13,6 g/cm³), su (d = 1 g/cm³) ve bunlarla karışmayan Y sıvısı dökülüyor. Sıvılar şekildeki gibi üç katman oluşturuyor; terazi {M} g gösteriyor. Y sıvısının özkütlesi kaç g/cm³'tür?",
+          "Mercury (ρ = 13.6 g/cm³), water (ρ = 1 g/cm³) and an immiscible liquid Y are poured in this order into an empty measuring cylinder of mass {m0} g. The liquids form three layers as shown, and the balance reads {M} g. What is the density of liquid Y in g/cm³?",
+          "In einen leeren Messzylinder der Masse {m0} g werden nacheinander Quecksilber (ρ = 13,6 g/cm³), Wasser (ρ = 1 g/cm³) und die nicht mischbare Flüssigkeit Y gegossen. Die Flüssigkeiten bilden wie abgebildet drei Schichten; die Waage zeigt {M} g. Wie groß ist die Dichte der Flüssigkeit Y in g/cm³?",
+        ),
+        figure: (v, f) => {
+          const C = Math.ceil((v.V3 + 10) / 50) * 50;
+          return silSahne(f, 300, C, [{ x: 100, M: f.$("M") + " g", kat: [{ v: v.VH, cls: "liq3" }, { v: v.Vw, cls: "liq", et: f.t({ tr: "su", en: "water", de: "Wasser" }) }, { v: v.Vy, cls: "liq2", et: "Y" }], okuma: [{ v: v.VH, et: f.$("VH") + " cm³" }, { v: v.V2, et: f.$("V2") + " cm³" }, { v: v.V3, et: f.$("V3") + " cm³" }] }]);
+        },
+        steps: {
+          tr: ["Katman hacimleri: cıva {VH} cm³, su {V2} − {VH} = {Vw} cm³, Y {V3} − {V2} = {Vy} cm³.", "Kütleler: cıva 13,6 · {VH} = {=13.6*VH} g, su {Vw} g. Sıvıların kütlesi {M} − {m0} = {=M-m0} g olduğundan m<sub>Y</sub> = {=M-m0} − {=13.6*VH} − {Vw} = {=M-m0-13.6*VH-Vw} g.", "d<sub>Y</sub> = {=M-m0-13.6*VH-Vw} / {Vy} = {d:2} g/cm³."],
+          en: ["Layer volumes: mercury {VH} cm³, water {V2} − {VH} = {Vw} cm³, Y {V3} − {V2} = {Vy} cm³.", "Masses: mercury 13.6 · {VH} = {=13.6*VH} g, water {Vw} g. The liquids weigh {M} − {m0} = {=M-m0} g, so m<sub>Y</sub> = {=M-m0} − {=13.6*VH} − {Vw} = {=M-m0-13.6*VH-Vw} g.", "ρ<sub>Y</sub> = {=M-m0-13.6*VH-Vw} / {Vy} = {d:2} g/cm³."],
+          de: ["Schichtvolumina: Quecksilber {VH} cm³, Wasser {V2} − {VH} = {Vw} cm³, Y {V3} − {V2} = {Vy} cm³.", "Massen: Quecksilber 13,6 · {VH} = {=13.6*VH} g, Wasser {Vw} g. Die Flüssigkeiten wiegen {M} − {m0} = {=M-m0} g, also m<sub>Y</sub> = {=M-m0} − {=13.6*VH} − {Vw} = {=M-m0-13.6*VH-Vw} g.", "ρ<sub>Y</sub> = {=M-m0-13.6*VH-Vw} / {Vy} = {d:2} g/cm³."],
+        },
+      },
+      { // 4: bilye — iki katmanlı sıvıya batırılınca seviye yükselir; bilyenin özkütlesi
+        vars: {
+          t: { values: [1, 2, 3, 4, 5] }, db: "pick(t, 2.5, 2.7, 7.8, 8.9, 11.3)",
+          V1: { values: [30, 40, 50, 60] }, Vy: { values: [20, 30, 40] }, Vb: { values: [5, 8, 10, 12, 15, 20] },
+          V2: "V1 + Vy", V3: "V2 + Vb", mb: "db * Vb",
+          e1: "mb / V3", e2: "mb / V2", e3: "mb / (V3 - V1)", e4: "mb / (V3 - Vy)",
+        },
+        where: [isInt("mb * 10"), "V3 <= 110", ...distinct(["db", "e1", "e2", "e3", "e4"], 2)],
+        answer: "db", decimals: 1, unit: "g/cm³", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Dereceli silindirde {V1} cm³ su ve üstünde karışmayan {Vy} cm³ zeytinyağı vardır; toplam seviye {V2} cm³'tür. Kütlesi {mb} g olan " + nest("t", ["cam", "alüminyum", "çelik", "bakır", "kurşun"]) + " bilye silindire bırakılınca bilye dibe batıyor ve seviye {V3} cm³ oluyor. Bilyenin özkütlesi kaç g/cm³'tür?",
+          "A measuring cylinder holds {V1} cm³ of water with {Vy} cm³ of immiscible olive oil on top; the total level is {V2} cm³. A " + nest("t", ["glass", "aluminium", "steel", "copper", "lead"]) + " ball of mass {mb} g is dropped in, sinks to the bottom, and the level rises to {V3} cm³. What is the density of the ball in g/cm³?",
+          "Ein Messzylinder enthält {V1} cm³ Wasser, darüber {Vy} cm³ nicht mischbares Olivenöl; der Gesamtspiegel steht bei {V2} cm³. Eine " + nest("t", ["Glas", "Aluminium", "Stahl", "Kupfer", "Blei"]) + "kugel der Masse {mb} g wird hineingelegt, sinkt auf den Boden, und der Spiegel steigt auf {V3} cm³. Wie groß ist die Dichte der Kugel in g/cm³?",
+        ),
+        figure: (v, f) => {
+          const C = Math.ceil((v.V3 + 10) / 50) * 50, ad = f.t({ tr: "su", en: "water", de: "Wasser" }), yg = f.t({ tr: "yağ", en: "oil", de: "Öl" });
+          return silSahne(f, 340, C, [
+            { x: 44, kat: [{ v: v.V1, cls: "liq", et: ad }, { v: v.Vy, cls: "liq2", et: yg }], okuma: [{ v: v.V2, et: f.$("V2") + " cm³" }] },
+            { x: 220, kat: [{ v: v.V1, cls: "liq", et: ad }, { v: v.Vy, cls: "liq2", et: yg }], cisim: { v: v.Vb, kind: "kure" }, okuma: [{ v: v.V3, et: f.$("V3") + " cm³" }] },
+          ]);
+        },
+        steps: {
+          tr: ["Bilye tamamen batıyor; seviyedeki artış bilyenin hacmidir: V<sub>b</sub> = {V3} − {V2} = {Vb} cm³.", "d = m / V = {mb} / {Vb} = {db:1} g/cm³.", "(Başlangıç seviyesi {V2} cm³ ya da son seviye {V3} cm³ bilyenin hacmi değildir.)"],
+          en: ["The ball sinks completely; the rise of the level is the volume of the ball: V<sub>b</sub> = {V3} − {V2} = {Vb} cm³.", "ρ = m / V = {mb} / {Vb} = {db:1} g/cm³.", "(Neither the initial level {V2} cm³ nor the final level {V3} cm³ is the volume of the ball.)"],
+          de: ["Die Kugel sinkt vollständig; der Anstieg des Spiegels ist ihr Volumen: V<sub>K</sub> = {V3} − {V2} = {Vb} cm³.", "ρ = m / V = {mb} / {Vb} = {db:1} g/cm³.", "(Weder der Anfangsstand {V2} cm³ noch der Endstand {V3} cm³ ist das Kugelvolumen.)"],
+        },
+      },
+      { // 5: iki tartım — kütle farkı / hacim farkı (silindirin kütlesi bilinmiyor)
+        vars: {
+          m0: { values: [50, 60, 75, 80, 90, 100, 120] }, V1: { values: [30, 40, 50, 60, 70, 80] }, Vo: { values: [20, 25, 30, 40, 50, 60] },
+          d: { values: [0.7, 0.75, 0.8, 0.85, 0.9, 0.92] },
+          V2: "V1 + Vo", M1: "m0 + V1", M2: "M1 + d * Vo",
+          e1: "M2 / V2", e2: "(M2 - M1) / V2", e3: "M2 / Vo", e4: "(M2 - M1) / V1",
+        },
+        where: [isInt("M2 * 10"), "e3 <= 8", ...distinct(["d", "e1", "e2", "e3", "e4"], 2)],
+        answer: "d", decimals: 2, unit: "g/cm³", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Boş kütlesi bilinmeyen bir dereceli silindire {V1} cm³ su dökülünce terazi {M1} g gösteriyor. Bunun üzerine suyla karışmayan Y sıvısı ekleniyor; sıvı seviyesi {V2} cm³, terazi {M2} g oluyor. Y sıvısının özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
+          "With {V1} cm³ of water in a measuring cylinder of unknown mass the balance reads {M1} g. An immiscible liquid Y is then added; the level rises to {V2} cm³ and the balance reads {M2} g. What is the density of liquid Y in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
+          "Gießt man {V1} cm³ Wasser in einen Messzylinder unbekannter Masse, zeigt die Waage {M1} g. Dann wird die nicht mischbare Flüssigkeit Y zugegeben; der Spiegel steigt auf {V2} cm³ und die Waage zeigt {M2} g. Wie groß ist die Dichte der Flüssigkeit Y in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        ),
+        figure: (v, f) => {
+          const C = Math.ceil((v.V2 + 10) / 50) * 50;
+          return silSahne(f, 340, C, [
+            { x: 44, M: f.$("M1") + " g", kat: [{ v: v.V1, cls: "liq", et: f.t({ tr: "su", en: "water", de: "Wasser" }) }], okuma: [{ v: v.V1, et: f.$("V1") + " cm³" }] },
+            { x: 220, M: f.$("M2") + " g", kat: [{ v: v.V1, cls: "liq", et: f.t({ tr: "su", en: "water", de: "Wasser" }) }, { v: v.Vo, cls: "liq2", et: "Y" }], okuma: [{ v: v.V2, et: f.$("V2") + " cm³" }] },
+          ]);
+        },
+        steps: {
+          tr: ["Eklenen Y sıvısının kütlesi, tartı farkıdır: {M2} − {M1} = {=M2-M1} g (silindirin kütlesi iki tartıda da vardır, çıkar).", "Hacmi seviye farkıdır: {V2} − {V1} = {Vo} cm³.", "d<sub>Y</sub> = {=M2-M1} / {Vo} = {d:2} g/cm³."],
+          en: ["The mass of the added liquid Y is the difference of the readings: {M2} − {M1} = {=M2-M1} g (the cylinder's mass is in both readings and cancels).", "Its volume is the level difference: {V2} − {V1} = {Vo} cm³.", "ρ<sub>Y</sub> = {=M2-M1} / {Vo} = {d:2} g/cm³."],
+          de: ["Die Masse der zugegebenen Flüssigkeit Y ist die Differenz der Anzeigen: {M2} − {M1} = {=M2-M1} g (die Zylindermasse steckt in beiden Anzeigen und fällt weg).", "Ihr Volumen ist die Spiegeldifferenz: {V2} − {V1} = {Vo} cm³.", "ρ<sub>Y</sub> = {=M2-M1} / {Vo} = {d:2} g/cm³."],
+        },
+      },
+    ],
   });
 
   // ---------- 6) Kılcal borular: seviye ve yüzey biçimi — adezyon/kohezyon yargıları (şekilli) ----------
