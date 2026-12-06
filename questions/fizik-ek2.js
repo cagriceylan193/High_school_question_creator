@@ -2816,6 +2816,92 @@ const dstTa = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${1
       "Graphs of the maximum kinetic energy of photoelectrons against the frequency of the incident light are drawn for metals K and L. The threshold frequencies where the lines cross the frequency axis are {fK}·10¹⁴ Hz for K and {fL}·10¹⁴ Hz for L.",
       "Für die Metalle K und L wird die maximale kinetische Energie der Photoelektronen gegen die Frequenz des Lichts aufgetragen. Die Grenzfrequenzen, bei denen die Geraden die Frequenzachse schneiden, sind {fK}·10¹⁴ Hz für K und {fL}·10¹⁴ Hz für L.",
     ),
+    // Kurgular: 1 ana (E_k–f grafikleri, iki metal); 2 durdurma gerilimi–frekans grafikleri; 3 tek metal, frekans katlama ve şiddet;
+    // 4 eşik frekansları verilen üç metal levha; 5 bağlanma enerjisi ve iki dalga boyu (h·c = 1240 eV·nm).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: V0–f grafikleri
+        vars: {
+          fK: { values: [4, 5, 6, 7] }, fL: { values: [4, 5, 6, 7] }, f: { values: [8, 9, 10, 11] },
+          s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+        },
+        where: ["fK != fL", "s1 + if(s2, if(fK < fL, 1, 0), if(fL < fK, 1, 0)) + if(s3, if(fK > fL, 1, 0), if(fL > fK, 1, 0)) >= 1"],
+        statements: [
+          { text: T("K ve L doğrularının eğimleri {if:s1|eşittir (h/e)|birbirinden farklıdır}.", "The slopes of the lines for K and L are {if:s1|equal (h/e)|different}.", "Die Geraden für K und L haben {if:s1|die gleiche Steigung (h/e)|verschiedene Steigungen}."), truth: "s1" },
+          { text: T("Frekansı {f}·10¹⁴ Hz olan ışık iki metale de düşürülürse durdurma gerilimi {if:s2|K|L} metalinde diğerininkinden büyük olur.", "If light of frequency {f}·10¹⁴ Hz falls on both metals, the stopping voltage is larger for metal {if:s2|K|L} than for the other.", "Fällt Licht der Frequenz {f}·10¹⁴ Hz auf beide Metalle, ist die Gegenspannung bei Metall {if:s2|K|L} größer als beim anderen."), truth: "if(s2, fK < fL, fL < fK)" },
+          { text: T("{if:s3|K|L} doğrusunun uzantısının gerilim eksenini kestiği noktanın mutlak değeri diğerininkinden büyüktür.", "The absolute value of the point where the extension of the line for {if:s3|K|L} crosses the voltage axis is larger than for the other line.", "Der Betrag des Punktes, an dem die Verlängerung der Geraden für {if:s3|K|L} die Spannungsachse schneidet, ist größer als bei der anderen Geraden."), truth: "if(s3, fK > fL, fL > fK)" },
+        ],
+        text: T(
+          "Bir öğrenci, katotları K ve L metalinden yapılmış iki fotoselde ışığın frekansını değiştirerek durdurma gerilimini ölçüyor ve ölçümleri gerilim–frekans doğruları olarak çiziyor. Doğruların frekans eksenini kestiği noktalar K'de {fK}·10¹⁴ Hz, L'de {fL}·10¹⁴ Hz'dir. Buna göre,",
+          "A student measures the stopping voltage of two photocells with cathodes of metal K and metal L while changing the frequency of the light, and draws the results as voltage–frequency lines. The lines cross the frequency axis at {fK}·10¹⁴ Hz for K and {fL}·10¹⁴ Hz for L. Therefore,",
+          "Eine Schülerin misst bei zwei Fotozellen mit Kathoden aus Metall K und Metall L die Gegenspannung bei wechselnder Lichtfrequenz und zeichnet die Messwerte als Spannungs-Frequenz-Geraden. Die Geraden schneiden die Frequenzachse bei {fK}·10¹⁴ Hz (K) und {fL}·10¹⁴ Hz (L). Damit gilt:"),
+        steps: {
+          tr: ["e·V<sub>0</sub> = h·f − h·f<sub>0</sub> → V<sub>0</sub> = (h/e)·f − (h/e)·f<sub>0</sub>. Doğruların eğimi h/e'dir ve her metalde aynıdır → I. yargı {if:s1|doğru|yanlış}.", "Frekansı {f}·10¹⁴ Hz olan ışıkta V<sub>0</sub> = (h/e)·(f − f<sub>0</sub>); eşik frekansı küçük olan metalin durdurma gerilimi büyüktür (K: {fK}, L: {fL}) → II. yargı {if:s2|{if:fK < fL|doğru|yanlış}|{if:fL < fK|doğru|yanlış}}.", "Doğrunun gerilim eksenini kestiği nokta −h·f<sub>0</sub>/e = −W/e'dir; eşik frekansı büyük olanın mutlak değeri büyüktür (K: {fK}, L: {fL}) → III. yargı {if:s3|{if:fK > fL|doğru|yanlış}|{if:fL > fK|doğru|yanlış}}."],
+          en: ["e·V<sub>0</sub> = h·f − h·f<sub>0</sub> → V<sub>0</sub> = (h/e)·f − (h/e)·f<sub>0</sub>. The slope is h/e, the same for every metal → statement I is {if:s1|true|false}.", "For light of frequency {f}·10¹⁴ Hz, V<sub>0</sub> = (h/e)·(f − f<sub>0</sub>); the metal with the smaller threshold frequency has the larger stopping voltage (K: {fK}, L: {fL}) → statement II is {if:s2|{if:fK < fL|true|false}|{if:fL < fK|true|false}}.", "The line crosses the voltage axis at −h·f<sub>0</sub>/e = −W/e; the metal with the larger threshold frequency has the larger absolute value (K: {fK}, L: {fL}) → statement III is {if:s3|{if:fK > fL|true|false}|{if:fL > fK|true|false}}."],
+          de: ["e·U<sub>0</sub> = h·f − h·f<sub>0</sub> → U<sub>0</sub> = (h/e)·f − (h/e)·f<sub>0</sub>. Die Steigung ist h/e, für alle Metalle gleich → Aussage I ist {if:s1|richtig|falsch}.", "Bei Licht der Frequenz {f}·10¹⁴ Hz gilt U<sub>0</sub> = (h/e)·(f − f<sub>0</sub>); das Metall mit der kleineren Grenzfrequenz hat die größere Gegenspannung (K: {fK}, L: {fL}) → Aussage II ist {if:s2|{if:fK < fL|richtig|falsch}|{if:fL < fK|richtig|falsch}}.", "Die Gerade schneidet die Spannungsachse bei −h·f<sub>0</sub>/e = −W/e; beim Metall mit der größeren Grenzfrequenz ist der Betrag größer (K: {fK}, L: {fL}) → Aussage III ist {if:s3|{if:fK > fL|richtig|falsch}|{if:fL > fK|richtig|falsch}}."],
+        } },
+      { // 3: tek metal, frekans iki katına çıkarılır, şiddet artırılır
+        vars: {
+          f0: { values: [4, 5, 6, 7] }, f1: { values: [8, 9, 10, 11] }, fa: { values: [3, 4, 5, 6, 7, 8, 9, 10] },
+          s1: { values: [0, 1] }, s2: { values: [0, 1] },
+        },
+        where: ["fa != f0", "s1 + s2 + if(fa > f0, 1, 0) >= 1"],
+        statements: [
+          { text: T("Işığın frekansı {f1}·10¹⁴ Hz'den {=2*f1}·10¹⁴ Hz'e çıkarılırsa sökülen elektronların en büyük kinetik enerjisi {if:s1|iki katından fazla artar|tam iki katına çıkar}.", "If the frequency of the light is raised from {f1}·10¹⁴ Hz to {=2*f1}·10¹⁴ Hz, the maximum kinetic energy of the ejected electrons {if:s1|more than doubles|exactly doubles}.", "Wird die Lichtfrequenz von {f1}·10¹⁴ Hz auf {=2*f1}·10¹⁴ Hz erhöht, {if:s1|mehr als verdoppelt sich|verdoppelt sich genau} die maximale kinetische Energie der herausgelösten Elektronen."), truth: "s1" },
+          { text: T("Işığın şiddeti artırılırsa sökülen elektronların en büyük kinetik enerjisi {if:s2|değişmez|artar}.", "If the intensity of the light is increased, the maximum kinetic energy of the ejected electrons {if:s2|does not change|increases}.", "Wird die Lichtintensität erhöht, {if:s2|ändert sich die maximale kinetische Energie der Elektronen nicht|nimmt die maximale kinetische Energie der Elektronen zu}."), truth: "s2" },
+          { text: T("Frekansı {fa}·10¹⁴ Hz olan ışık aynı metalden elektron koparır.", "Light of frequency {fa}·10¹⁴ Hz ejects electrons from the same metal.", "Licht der Frequenz {fa}·10¹⁴ Hz löst aus demselben Metall Elektronen heraus."), truth: "fa > f0" },
+        ],
+        text: T(
+          "Eşik frekansı {f0}·10¹⁴ Hz olan bir metal levhaya frekansı {f1}·10¹⁴ Hz olan ışık düşürülüyor ve levhadan elektron sökülüyor. Buna göre,",
+          "Light of frequency {f1}·10¹⁴ Hz falls on a metal plate with a threshold frequency of {f0}·10¹⁴ Hz, and electrons are ejected from the plate. Therefore,",
+          "Licht der Frequenz {f1}·10¹⁴ Hz fällt auf eine Metallplatte mit der Grenzfrequenz {f0}·10¹⁴ Hz, und es werden Elektronen herausgelöst. Damit gilt:"),
+        steps: {
+          tr: ["E<sub>k,maks</sub> = h·(f − f<sub>0</sub>): f = {f1} için h·{=f1-f0}, f = {=2*f1} için h·{=2*f1-f0} (·10¹⁴ Hz). Oran {=(2*f1-f0)/(f1-f0):2} {if:s1|> 2: iki katından fazladır|≠ 2: tam iki kat değildir} → I. yargı {if:s1|doğru|yanlış}. (Frekans iki katına çıkar, E<sub>k</sub> değil.)", "Şiddet yalnız birim zamandaki foton sayısını değiştirir, her fotonun enerjisini değil; en büyük kinetik enerji değişmez → II. yargı {if:s2|doğru|yanlış}.", "Elektron sökülmesi için f > f<sub>0</sub> olmalıdır: {fa} {if:fa > f0|>|<} {f0} → III. yargı {if:fa > f0|doğru|yanlış}."],
+          en: ["E<sub>k,max</sub> = h·(f − f<sub>0</sub>): for f = {f1} it is h·{=f1-f0}, for f = {=2*f1} it is h·{=2*f1-f0} (·10¹⁴ Hz). The ratio is {=(2*f1-f0)/(f1-f0):2}, {if:s1|more than 2|not exactly 2} → statement I is {if:s1|true|false}. (The frequency doubles, not E<sub>k</sub>.)", "The intensity changes only the number of photons per second, not the energy of each photon; the maximum kinetic energy does not change → statement II is {if:s2|true|false}.", "Electrons are ejected only if f > f<sub>0</sub>: {fa} {if:fa > f0|>|<} {f0} → statement III is {if:fa > f0|true|false}."],
+          de: ["E<sub>kin,max</sub> = h·(f − f<sub>0</sub>): bei f = {f1} ist es h·{=f1-f0}, bei f = {=2*f1} h·{=2*f1-f0} (·10¹⁴ Hz). Das Verhältnis ist {=(2*f1-f0)/(f1-f0):2}, {if:s1|mehr als 2|nicht genau 2} → Aussage I ist {if:s1|richtig|falsch}. (Die Frequenz verdoppelt sich, nicht E<sub>kin</sub>.)", "Die Intensität ändert nur die Photonenzahl pro Sekunde, nicht die Energie jedes Photons; die maximale kinetische Energie bleibt gleich → Aussage II ist {if:s2|richtig|falsch}.", "Elektronen werden nur herausgelöst, wenn f > f<sub>0</sub>: {fa} {if:fa > f0|>|<} {f0} → Aussage III ist {if:fa > f0|richtig|falsch}."],
+        } },
+      { // 4: eşik frekansları verilen üç metal levha
+        vars: {
+          fK: { values: [3, 4, 5, 6, 7, 8] }, fL: { values: [3, 4, 5, 6, 7, 8] }, fM: { values: [3, 4, 5, 6, 7, 8] }, f: { values: [9, 10, 11] }, g: { values: [3, 4, 5, 6, 7, 8] },
+          s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+        },
+        where: ["fK != fL", "fL != fM", "fK != fM", "g != fK", "g != fM", "if(s2, if(fK < fM, 1, 0), if(fM < fK, 1, 0)) + if(s3, if(g < fK, 1, 0), if(g < fM, 1, 0)) >= 1"],
+        statements: [
+          { text: T("{if:s1|K|L} levhasından elektron sökülür.", "Electrons are ejected from plate {if:s1|K|L}.", "Aus Platte {if:s1|K|L} werden Elektronen herausgelöst."), truth: "if(s1, f > fK, f > fL)" },
+          { text: T("{if:s2|K|M} levhasından sökülen elektronların en büyük kinetik enerjisi diğer levhadakinden büyüktür (K ve M levhalarının karşılaştırması).", "The maximum kinetic energy of the electrons ejected from plate {if:s2|K|M} is larger than that of the other plate (comparing plates K and M).", "Die maximale kinetische Energie der aus Platte {if:s2|K|M} herausgelösten Elektronen ist größer als bei der anderen Platte (Vergleich der Platten K und M)."), truth: "if(s2, fK < fM, fM < fK)" },
+          { text: T("Işığın frekansı {g}·10¹⁴ Hz'e düşürülürse {if:s3|K|M} levhasından elektron sökülmesi durur.", "If the frequency of the light is lowered to {g}·10¹⁴ Hz, electron ejection from plate {if:s3|K|M} stops.", "Wird die Lichtfrequenz auf {g}·10¹⁴ Hz gesenkt, hört das Herauslösen von Elektronen aus Platte {if:s3|K|M} auf."), truth: "if(s3, g < fK, g < fM)" },
+        ],
+        text: T(
+          "Eşik frekansları K için {fK}·10¹⁴ Hz, L için {fL}·10¹⁴ Hz, M için {fM}·10¹⁴ Hz olan üç metal levhaya frekansı {f}·10¹⁴ Hz olan ışık düşürülüyor. Buna göre,",
+          "Light of frequency {f}·10¹⁴ Hz falls on three metal plates with threshold frequencies of {fK}·10¹⁴ Hz (K), {fL}·10¹⁴ Hz (L) and {fM}·10¹⁴ Hz (M). Therefore,",
+          "Licht der Frequenz {f}·10¹⁴ Hz fällt auf drei Metallplatten mit den Grenzfrequenzen {fK}·10¹⁴ Hz (K), {fL}·10¹⁴ Hz (L) und {fM}·10¹⁴ Hz (M). Damit gilt:"),
+        steps: {
+          tr: ["Işığın frekansı {f}·10¹⁴ Hz, üç levhanın eşik frekansından da büyüktür (K: {fK}, L: {fL}, M: {fM}); her levhadan elektron sökülür → I. yargı {if:s1|{if:f > fK|doğru|yanlış}|{if:f > fL|doğru|yanlış}}.", "E<sub>k,maks</sub> = h·(f − f<sub>0</sub>) olduğundan eşik frekansı küçük olan levhadan sökülen elektronların enerjisi büyüktür (K: {fK}, M: {fM}) → II. yargı {if:s2|{if:fK < fM|doğru|yanlış}|{if:fM < fK|doğru|yanlış}}.", "Elektron sökülmesinin durması için frekans eşik frekansının altına inmelidir: {g} {if:s3|{if:g < fK|<|≥} {fK} (K)|{if:g < fM|<|≥} {fM} (M)} → III. yargı {if:s3|{if:g < fK|doğru|yanlış}|{if:g < fM|doğru|yanlış}}."],
+          en: ["The frequency {f}·10¹⁴ Hz exceeds the threshold frequency of all three plates (K: {fK}, L: {fL}, M: {fM}); electrons are ejected from every plate → statement I is {if:s1|{if:f > fK|true|false}|{if:f > fL|true|false}}.", "E<sub>k,max</sub> = h·(f − f<sub>0</sub>), so the plate with the smaller threshold frequency gives the more energetic electrons (K: {fK}, M: {fM}) → statement II is {if:s2|{if:fK < fM|true|false}|{if:fM < fK|true|false}}.", "Ejection stops only if the frequency falls below the threshold: {g} {if:s3|{if:g < fK|<|≥} {fK} (K)|{if:g < fM|<|≥} {fM} (M)} → statement III is {if:s3|{if:g < fK|true|false}|{if:g < fM|true|false}}."],
+          de: ["Die Frequenz {f}·10¹⁴ Hz liegt über der Grenzfrequenz aller drei Platten (K: {fK}, L: {fL}, M: {fM}); aus jeder Platte werden Elektronen herausgelöst → Aussage I ist {if:s1|{if:f > fK|richtig|falsch}|{if:f > fL|richtig|falsch}}.", "E<sub>kin,max</sub> = h·(f − f<sub>0</sub>); die Platte mit der kleineren Grenzfrequenz liefert energiereichere Elektronen (K: {fK}, M: {fM}) → Aussage II ist {if:s2|{if:fK < fM|richtig|falsch}|{if:fM < fK|richtig|falsch}}.", "Das Herauslösen hört nur auf, wenn die Frequenz unter die Grenzfrequenz sinkt: {g} {if:s3|{if:g < fK|<|≥} {fK} (K)|{if:g < fM|<|≥} {fM} (M)} → Aussage III ist {if:s3|{if:g < fK|richtig|falsch}|{if:g < fM|richtig|falsch}}."],
+        } },
+      { // 5: bağlanma enerjisi ve iki dalga boyu
+        vars: {
+          W: { min: 1.8, max: 4.2, step: 0.1 }, lam1: { values: [248, 310, 400, 496, 620] }, lam2: { values: [248, 310, 400, 496, 620] },
+          E1: "1240 / lam1", E2: "1240 / lam2",
+          s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+        },
+        where: ["lam1 != lam2", "abs(E1 - W) >= 0.2", "abs(E2 - W) >= 0.2", "if(s1, if(E1 > W, 1, 0), if(E1 < W, 1, 0)) + if(s2, if(E2 > W, 1, 0), if(E2 < W, 1, 0)) >= 1"],
+        statements: [
+          { text: T("Dalga boyu {lam1} nm olan ışık katottan elektron {if:s1|koparır|koparamaz}.", "Light of wavelength {lam1} nm {if:s1|ejects|cannot eject} electrons from the cathode.", "Licht der Wellenlänge {lam1} nm {if:s1|löst Elektronen aus der Kathode heraus|kann keine Elektronen aus der Kathode herauslösen}."), truth: "if(s1, E1 > W, E1 < W)" },
+          { text: T("Dalga boyu {lam2} nm olan ışık katottan elektron {if:s2|koparır|koparamaz}.", "Light of wavelength {lam2} nm {if:s2|ejects|cannot eject} electrons from the cathode.", "Licht der Wellenlänge {lam2} nm {if:s2|löst Elektronen aus der Kathode heraus|kann keine Elektronen aus der Kathode herauslösen}."), truth: "if(s2, E2 > W, E2 < W)" },
+          { text: T("Dalga boyu {if:s3|{lam1}|{lam2}} nm olan ışığın fotonlarının enerjisi diğerininkinden büyüktür.", "The photons of the light of wavelength {if:s3|{lam1}|{lam2}} nm have more energy than those of the other light.", "Die Photonen des Lichts der Wellenlänge {if:s3|{lam1}|{lam2}} nm haben mehr Energie als die des anderen Lichts."), truth: "if(s3, lam1 < lam2, lam2 < lam1)" },
+        ],
+        text: T(
+          "Bağlanma enerjisi {W} eV olan bir fotosel katoduna dalga boyları {lam1} nm ve {lam2} nm olan iki ışık sırayla düşürülüyor. (h·c = 1240 eV·nm) Buna göre,",
+          "Two lights of wavelengths {lam1} nm and {lam2} nm fall in turn on a photocell cathode with a work function of {W} eV. (h·c = 1240 eV·nm) Therefore,",
+          "Zwei Lichter der Wellenlängen {lam1} nm und {lam2} nm fallen nacheinander auf eine Fotozellenkathode mit der Austrittsarbeit {W} eV. (h·c = 1240 eV·nm) Damit gilt:"),
+        steps: {
+          tr: ["Foton enerjileri: {lam1} nm → {E1:2} eV, {lam2} nm → {E2:2} eV; bağlanma enerjisi W = {W} eV.", "Elektron sökülmesi için E > W gerekir: {lam1} nm ışık için {E1:2} {if:E1 > W|>|<} {W} → I. yargı {if:s1|{if:E1 > W|doğru|yanlış}|{if:E1 < W|doğru|yanlış}}; {lam2} nm ışık için {E2:2} {if:E2 > W|>|<} {W} → II. yargı {if:s2|{if:E2 > W|doğru|yanlış}|{if:E2 < W|doğru|yanlış}}.", "Foton enerjisi dalga boyuyla ters orantılıdır (E = 1240 / λ): dalga boyu küçük olanın fotonu daha enerjiklidir → III. yargı {if:s3|{if:lam1 < lam2|doğru|yanlış}|{if:lam2 < lam1|doğru|yanlış}}."],
+          en: ["Photon energies: {lam1} nm → {E1:2} eV, {lam2} nm → {E2:2} eV; work function W = {W} eV.", "Ejection requires E > W: for the {lam1} nm light {E1:2} {if:E1 > W|>|<} {W} → statement I is {if:s1|{if:E1 > W|true|false}|{if:E1 < W|true|false}}; for the {lam2} nm light {E2:2} {if:E2 > W|>|<} {W} → statement II is {if:s2|{if:E2 > W|true|false}|{if:E2 < W|true|false}}.", "Photon energy is inversely proportional to wavelength (E = 1240 / λ): the shorter wavelength has the more energetic photons → statement III is {if:s3|{if:lam1 < lam2|true|false}|{if:lam2 < lam1|true|false}}."],
+          de: ["Photonenenergien: {lam1} nm → {E1:2} eV, {lam2} nm → {E2:2} eV; Austrittsarbeit W = {W} eV.", "Zum Herauslösen ist E > W nötig: beim Licht mit {lam1} nm gilt {E1:2} {if:E1 > W|>|<} {W} → Aussage I ist {if:s1|{if:E1 > W|richtig|falsch}|{if:E1 < W|richtig|falsch}}; beim Licht mit {lam2} nm gilt {E2:2} {if:E2 > W|>|<} {W} → Aussage II ist {if:s2|{if:E2 > W|richtig|falsch}|{if:E2 < W|richtig|falsch}}.", "Die Photonenenergie ist umgekehrt proportional zur Wellenlänge (E = 1240 / λ): die kürzere Wellenlänge hat die energiereicheren Photonen → Aussage III ist {if:s3|{if:lam1 < lam2|richtig|falsch}|{if:lam2 < lam1|richtig|falsch}}."],
+        } },
+    ],
   });
 
   add({

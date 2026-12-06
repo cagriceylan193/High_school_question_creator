@@ -1186,7 +1186,13 @@ const SOLVERS = {
   },
   "fiz12-fotoelektrik-grafik-yargi": {
     statements: (s) => {
-      const h = 4.14e-15, W = (f0) => h * f0 * 1e14, emits = (f0) => h * s.f * 1e14 > W(f0);
+      const h = 4.14e-15, W = (f0) => h * f0 * 1e14, emits = (f0) => h * s.f * 1e14 > W(f0), k = s.kurgu || 1;
+      // E_k = h·f − W (sıfırın altı: elektron yok). kurgu 2 V0–f (V0 = E_k/e) · 3 tek metal, f katlama/şiddet · 4 üç levha · 5 dalga boyu, W (eV)
+      const Ek = (f, f0) => Math.max(0, h * f * 1e14 - W(f0));
+      if (k === 2) return [s.s1 === 1, s.s2 ? Ek(s.f, s.fK) > Ek(s.f, s.fL) : Ek(s.f, s.fL) > Ek(s.f, s.fK), s.s3 ? W(s.fK) > W(s.fL) : W(s.fL) > W(s.fK)];
+      if (k === 3) return [s.s1 === 1 ? Ek(2 * s.f1, s.f0) > 2 * Ek(s.f1, s.f0) : Ek(2 * s.f1, s.f0) === 2 * Ek(s.f1, s.f0), s.s2 === 1, Ek(s.fa, s.f0) > 0];
+      if (k === 4) return [(s.s1 ? Ek(s.f, s.fK) : Ek(s.f, s.fL)) > 0, s.s2 ? Ek(s.f, s.fK) > Ek(s.f, s.fM) : Ek(s.f, s.fM) > Ek(s.f, s.fK), s.s3 ? Ek(s.g, s.fK) === 0 : Ek(s.g, s.fM) === 0];
+      if (k === 5) { const E = (l) => 1240 / l, em = (l) => E(l) > s.W; return [s.s1 ? em(s.lam1) : !em(s.lam1), s.s2 ? em(s.lam2) : !em(s.lam2), s.s3 ? E(s.lam1) > E(s.lam2) : E(s.lam2) > E(s.lam1)]; }
       return [s.s1 === 1, s.s2 ? W(s.fK) > W(s.fL) : W(s.fL) > W(s.fK), s.s3 ? emits(s.fK) : emits(s.fL)];
     },
   },
