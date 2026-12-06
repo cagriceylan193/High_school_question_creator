@@ -2189,6 +2189,14 @@ const SOLVERS = {
   },
   "fiz9-madde-dayaniklilik-kilcallik-yargi": {
     statements: (s) => {
+      if (s.kurgu === 2) {                                             // dayanıklılık = A / V (prizma: A/(A·h); küp: 1/a)
+        const r = (A, h) => A / (A * h);
+        const oran = r(s.n, 1) / r(1, 1);                              // taban alanı n katına çıkınca oran
+        const t1 = s.s1 === 1 ? Math.abs(oran - 1) < 1e-12 : Math.abs(oran - s.n) < 1e-12;   // 'değişmez' / 'n katına çıkar' iddiası
+        const t3 = s.s3 === 1 ? Math.abs((1 / 0.5) - 2) < 1e-12 : Math.abs((1 / 0.5) - 0.5) < 1e-12;   // kenar yarıya: 1/a → 2 katı
+        return [t1, s.s2 === 1, t3];
+      }
+      if (s.kurgu >= 3) return [s.s1 === 1, s.s2 === 1, s.s3 === 1];   // 3: kılcallık günlük; 4: yüzey gerilimi; 5: adezyon–kohezyon (doğruluk = s)
       const strength = (a) => (a * a) / (a * a * a);                  // kesit / hacim
       const t1 = s.a1 === 1 ? (s.s1 ? Math.abs(strength(s.k) / strength(1) - 1 / s.k) < 1e-12 : Math.abs(strength(s.k) / strength(1) - s.k) < 1e-12)
         : (strength(1) > strength(2)) === (s.s1 === 1);
