@@ -49,6 +49,113 @@
       "A small sphere K with charge +{q1} μC is fixed at the lower end of an insulating, frictionless rail inclined at {th}° to the horizontal. A small sphere L of mass {m} g and charge +{q2} μC, free to slide along the rail, is held in equilibrium on the rail by the repulsion of K. What is the distance between K and L, in cm? (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²; sin 30° = 0.5; cos 30° ≈ 0.87; sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)",
       "Am unteren Ende einer isolierenden, reibungsfreien Schiene, die um {th}° gegen die Waagerechte geneigt ist, ist eine kleine Kugel K mit der Ladung +{q1} μC befestigt. Eine kleine Kugel L (Masse {m} g, Ladung +{q2} μC), die frei auf der Schiene gleiten kann, wird durch die Abstoßung von K auf der Schiene im Gleichgewicht gehalten. Wie groß ist der Abstand zwischen K und L in cm? (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²; sin 30° = 0,5; cos 30° ≈ 0,87; sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
     ),
+    // Kurgular: eğik ray (özgün), ters soru (L'nin yükü), sürtünmeli eğik düzlem (en küçük/en büyük uzaklık), yük/kütle değişince yeni denge, düşey cam boruda havada duran küre
+    scenarios: [
+      {},
+      {
+        vars: {
+          th: { values: [30, 37, 53] },
+          q1: { values: [1, 2, 3, 4, 5, 6, 8, 10] }, q2: { values: [1, 2, 3, 4, 5, 6, 8, 10] },
+          m: { values: [4, 5, 6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 25, 30, 40, 45, 50] },
+          sn: "if(th == 30, 0.5, if(th == 37, 0.6, 0.8))",
+          cs: "if(th == 30, sqrt(3) / 2, if(th == 37, 0.8, 0.6))",
+          d: "100 * sqrt(0.9 * q1 * q2 / (m * sn))",
+          d1: "m * d * d / (9000 * q1)",             // eğimi yok sayıp ağırlığın tamamını almak
+          d2: "m * cs * d * d / (9000 * q1)",        // sin yerine cos
+          d3: "q2 / 10",                             // g unutuldu (ağırlık yerine kütle)
+          d4: "q1 * q2",                             // q<sub>1</sub>'e bölmek yerine çarpmak
+        },
+        where: [exact("d", 0), "d >= 5", "d <= 120", ...distinct(["q2", "d1", "d2", "d3", "d4"], 1)],
+        answer: "q2", decimals: 1, unit: "μC", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Yatayla {th}° açı yapan, yalıtkan ve sürtünmesiz eğik bir tahta rayın alt ucuna +{q1} μC yüklü küçük K küresi sabitlenmiştir. Ray üzerinde serbestçe kayabilen, kütlesi {m} g olan ve pozitif yüklü L küresi, K'nin itmesiyle K'den {d} cm uzaklıkta dengede durmaktadır. L küresinin yükü kaç μC'dir? (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²; sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+          "A small sphere K with charge +{q1} μC is fixed at the lower end of an insulating, frictionless wooden rail inclined at {th}° to the horizontal. A positively charged sphere L of mass {m} g, free to slide along the rail, stays in equilibrium {d} cm from K because K repels it. What is the charge of L in μC? (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²; sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)",
+          "Am unteren Ende einer isolierenden, reibungsfreien Holzschiene, die um {th}° gegen die Waagerechte geneigt ist, ist eine kleine Kugel K mit der Ladung +{q1} μC befestigt. Eine positiv geladene Kugel L der Masse {m} g, die frei auf der Schiene gleiten kann, bleibt durch die Abstoßung von K im Abstand {d} cm von K im Gleichgewicht. Wie groß ist die Ladung von L in μC? (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²; sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+        ),
+        steps: {
+          tr: ["L dengededir: ray boyunca K'nin itme kuvveti, ağırlığın ray boyunca bileşenine eşittir. F = m·g·sin {th}° = {=m/1000*10:3} · {sn:2} = {=m/1000*10*sn:4} N.", "Coulomb: F = k·q<sub>1</sub>·q<sub>2</sub> / d² → q<sub>2</sub> = F·d² / (k·q<sub>1</sub>) (d = {=d/100:2} m).", "q<sub>2</sub> = {=m/1000*10*sn:4} · {=d/100:2}² / (9·10<sup>9</sup> · {q1}·10<sup>−6</sup>) = {q2} μC. (Sık hata: sin yerine cos almak, eğimi yok saymak.)"],
+          en: ["L is in equilibrium: along the rail the repulsion of K equals the component of the weight along the rail. F = m·g·sin {th}° = {=m/1000*10:3} · {sn:2} = {=m/1000*10*sn:4} N.", "Coulomb: F = k·q<sub>1</sub>·q<sub>2</sub> / d² → q<sub>2</sub> = F·d² / (k·q<sub>1</sub>) (d = {=d/100:2} m).", "q<sub>2</sub> = {=m/1000*10*sn:4} · {=d/100:2}² / (9·10<sup>9</sup> · {q1}·10<sup>−6</sup>) = {q2} μC. (Common mistakes: using cos instead of sin, ignoring the slope.)"],
+          de: ["L ist im Gleichgewicht: Längs der Schiene ist die Abstoßung durch K gleich der Hangabtriebskomponente der Gewichtskraft. F = m·g·sin {th}° = {=m/1000*10:3} · {sn:2} = {=m/1000*10*sn:4} N.", "Coulomb: F = k·q<sub>1</sub>·q<sub>2</sub> / d² → q<sub>2</sub> = F·d² / (k·q<sub>1</sub>) (d = {=d/100:2} m).", "q<sub>2</sub> = {=m/1000*10*sn:4} · {=d/100:2}² / (9·10<sup>9</sup> · {q1}·10<sup>−6</sup>) = {q2} μC. (Häufige Fehler: cos statt sin verwenden, die Neigung ignorieren.)"],
+        },
+      },
+      {
+        vars: {
+          th: { values: [37, 53] },
+          q1: { values: [1, 2, 3, 4, 5, 6, 8, 10] }, q2: { values: [1, 2, 3, 4, 5, 6, 8, 10] },
+          m: { values: [4, 5, 6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 25, 30, 40, 45, 50] },
+          mu: { values: [0.1, 0.2, 0.25, 0.3, 0.4] },
+          p: { values: [0, 1] },                       // 0 → en küçük uzaklık (yukarı kaymak üzere), 1 → en büyük uzaklık (aşağı kaymak üzere)
+          sn: "if(th == 37, 0.6, 0.8)", cs: "if(th == 37, 0.8, 0.6)",
+          sg: "if(p == 0, 1, -1)",
+          Wf: "sn + sg * mu * cs",
+          d: "100 * sqrt(0.9 * q1 * q2 / (m * Wf))",
+          d1: "100 * sqrt(0.9 * q1 * q2 / (m * sn))",                 // sürtünmeyi yok saymak
+          d2: "100 * sqrt(0.9 * q1 * q2 / (m * (sn - sg * mu * cs)))", // sürtünmenin yönünü ters almak
+          d3: "100 * sqrt(0.9 * q1 * q2 / (m * (sn + sg * mu)))",      // normal kuvveti m·g almak
+          d4: "d * d / 100",                                           // karekök alınmadı
+        },
+        where: [exact("d", 0), "d >= 5", "d <= 120", "sn - mu * cs > 0.05", ...distinct(["d", "d1", "d2", "d3", "d4"], 0)],
+        answer: "d", decimals: 0, unit: "cm", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Yatayla {th}° açı yapan yalıtkan eğik bir rayın alt ucuna +{q1} μC yüklü K küresi sabitlenmiştir. Rayla kütlesi {m} g olan, +{q2} μC yüklü L küresi arasındaki sürtünme katsayısı μ = {mu} olarak verilmiştir. L küresi, K'nin itmesi ve sürtünme sayesinde ray üzerinde durabilmektedir. L'nin K'ye uzaklığı {if:p == 0|en az|en fazla} kaç cm olabilir? (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²; sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+          "A small sphere K with charge +{q1} μC is fixed at the lower end of an insulating inclined rail at {th}° to the horizontal. The coefficient of friction between the rail and the sphere L (mass {m} g, charge +{q2} μC) is {mu}. Sphere L can stay at rest on the rail thanks to the repulsion of K and the friction. What is the {if:p == 0|smallest|largest} distance from K at which L can stay at rest, in cm? (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²; sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)",
+          "Am unteren Ende einer isolierenden Schiene, die um {th}° gegen die Waagerechte geneigt ist, ist eine kleine Kugel K mit der Ladung +{q1} μC befestigt. Die Reibungszahl zwischen der Schiene und der Kugel L (Masse {m} g, Ladung +{q2} μC) beträgt {mu}. L kann dank der Abstoßung von K und der Reibung auf der Schiene in Ruhe bleiben. Wie groß ist der {if:p == 0|kleinste|größte} Abstand von K in cm, bei dem L in Ruhe bleiben kann? (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²; sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)",
+        ),
+        steps: {
+          tr: ["Sınır durumunda L kaymak üzeredir; sürtünme kuvveti f = μ·m·g·cos {th}° = {=mu*m/1000*10*cs:4} N'dur ve {if:p == 0|L yukarı kaymak üzere olduğundan aşağı yönlüdür: F = m·g·sin {th}° + f|L aşağı kaymak üzere olduğundan yukarı yönlüdür: F = m·g·sin {th}° − f}.", "F = m·g·({sn:2} {if:p == 0|+|−} {mu}·{cs:2}) = {=m/1000*10*Wf:4} N. {if:p == 0|Uzaklık küçüldükçe itme büyür: bu, olabilecek en küçük uzaklıktır.|Uzaklık büyüdükçe itme azalır: bu, olabilecek en büyük uzaklıktır.}", "F = k·q<sub>1</sub>·q<sub>2</sub> / d² → d = √(9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {q2}·10<sup>−6</sup> / {=m/1000*10*Wf:4}) = {d} cm. (Sık hata: sürtünmeyi yok saymak ya da yönünü ters almak.)"],
+          en: ["At the limit L is about to slide; the friction force is f = μ·m·g·cos {th}° = {=mu*m/1000*10*cs:4} N and {if:p == 0|since L is about to slide up, it points down the slope: F = m·g·sin {th}° + f|since L is about to slide down, it points up the slope: F = m·g·sin {th}° − f}.", "F = m·g·({sn:2} {if:p == 0|+|−} {mu}·{cs:2}) = {=m/1000*10*Wf:4} N. {if:p == 0|The closer L gets, the stronger the repulsion: this is the smallest possible distance.|The farther L is, the weaker the repulsion: this is the largest possible distance.}", "F = k·q<sub>1</sub>·q<sub>2</sub> / d² → d = √(9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {q2}·10<sup>−6</sup> / {=m/1000*10*Wf:4}) = {d} cm. (Common mistakes: ignoring the friction or taking its direction the wrong way round.)"],
+          de: ["Im Grenzfall steht L kurz vor dem Gleiten; die Reibungskraft ist f = μ·m·g·cos {th}° = {=mu*m/1000*10*cs:4} N und {if:p == 0|weil L kurz vor dem Hinaufgleiten steht, zeigt sie hangabwärts: F = m·g·sin {th}° + f|weil L kurz vor dem Hinabgleiten steht, zeigt sie hangaufwärts: F = m·g·sin {th}° − f}.", "F = m·g·({sn:2} {if:p == 0|+|−} {mu}·{cs:2}) = {=m/1000*10*Wf:4} N. {if:p == 0|Je näher L kommt, desto stärker die Abstoßung: Das ist der kleinstmögliche Abstand.|Je weiter L entfernt ist, desto schwächer die Abstoßung: Das ist der größtmögliche Abstand.}", "F = k·q<sub>1</sub>·q<sub>2</sub> / d² → d = √(9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {q2}·10<sup>−6</sup> / {=m/1000*10*Wf:4}) = {d} cm. (Häufige Fehler: die Reibung ignorieren oder ihre Richtung vertauschen.)"],
+        },
+      },
+      {
+        vars: {
+          th: { values: [30, 37, 53] },
+          q1: { values: [1, 2, 3, 4, 5, 6, 8, 10] }, q2: { values: [1, 2, 3, 4, 5, 6, 8, 10] },
+          m: { values: [4, 5, 6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 25, 30, 40, 45, 50] },
+          n: { values: [4, 9, 16] }, p: { values: [0, 1] },            // 0 → K'nin yükü n katına, 1 → L'nin kütlesi n'de bire iner
+          sn: "if(th == 30, 0.5, if(th == 37, 0.6, 0.8))",
+          d: "100 * sqrt(0.9 * q1 * q2 / (m * sn))",
+          r: "sqrt(n)",
+          d2: "d * r",
+          e1: "d", e2: "d * n", e3: "d / r", e4: "d * r / 2",
+        },
+        where: [exact("d", 0), "d >= 5", "d <= 60", "d2 <= 150", ...distinct(["d2", "e1", "e2", "e3", "e4"], 0)],
+        answer: "d2", decimals: 0, unit: "cm", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Yatayla {th}° açı yapan yalıtkan ve sürtünmesiz eğik bir rayın alt ucuna +{q1} μC yüklü K küresi sabitlenmiştir. Ray üzerinde serbestçe kayabilen, kütlesi {m} g ve yükü +{q2} μC olan L küresi K'nin itmesiyle dengede durmaktadır. Sonra {if:p == 0|K'nin yükü {n} katına çıkarılıyor|L küresi, yükü değişmeden kütlesi {n} kat küçük bir küreyle değiştiriliyor} ve L yeni denge konumuna geliyor. K ile L arasındaki uzaklık kaç cm olur? (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²; sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
+          "A small sphere K with charge +{q1} μC is fixed at the lower end of an insulating, frictionless rail inclined at {th}° to the horizontal. A sphere L of mass {m} g and charge +{q2} μC, free to slide along the rail, is in equilibrium because K repels it. Then {if:p == 0|the charge of K is made {n} times as large|sphere L is replaced by one of the same charge whose mass is {n} times smaller} and L comes to its new equilibrium position. What is the distance between K and L, in cm? (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²; sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)",
+          "Am unteren Ende einer isolierenden, reibungsfreien Schiene, die um {th}° gegen die Waagerechte geneigt ist, ist eine kleine Kugel K mit der Ladung +{q1} μC befestigt. Eine Kugel L (Masse {m} g, Ladung +{q2} μC), die frei auf der Schiene gleiten kann, ist durch die Abstoßung von K im Gleichgewicht. Dann {if:p == 0|wird die Ladung von K auf das {n}-Fache erhöht|wird L durch eine Kugel gleicher Ladung mit {n}-mal kleinerer Masse ersetzt}, und L stellt sich auf die neue Gleichgewichtslage ein. Wie groß ist der Abstand zwischen K und L in cm? (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²; sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
+        ),
+        steps: {
+          tr: ["Önce ilk denge uzaklığı: m·g·sin {th}° = k·q<sub>1</sub>·q<sub>2</sub> / d<sub>1</sub>² → d<sub>1</sub> = {d} cm.", "{if:p == 0|Yeni durumda k·(n·q<sub>1</sub>)·q<sub>2</sub> / d² = m·g·sin {th}° olur: d² ∝ q<sub>1</sub>, yani d = d<sub>1</sub>·√{n} = {d} · {r}.|Yeni durumda k·q<sub>1</sub>·q<sub>2</sub> / d² = (m/n)·g·sin {th}° olur: d² ∝ 1/m, yani d = d<sub>1</sub>·√{n} = {d} · {r}.}", "d = {d2} cm. (Sık hata: uzaklığı {n} ile çarpmak; karekökü unutmak; uzaklığın küçüleceğini sanmak.)"],
+          en: ["First the initial equilibrium distance: m·g·sin {th}° = k·q<sub>1</sub>·q<sub>2</sub> / d<sub>1</sub>² → d<sub>1</sub> = {d} cm.", "{if:p == 0|In the new situation k·(n·q<sub>1</sub>)·q<sub>2</sub> / d² = m·g·sin {th}°: d² ∝ q<sub>1</sub>, so d = d<sub>1</sub>·√{n} = {d} · {r}.|In the new situation k·q<sub>1</sub>·q<sub>2</sub> / d² = (m/n)·g·sin {th}°: d² ∝ 1/m, so d = d<sub>1</sub>·√{n} = {d} · {r}.}", "d = {d2} cm. (Common mistakes: multiplying the distance by {n}; forgetting the square root; thinking the distance decreases.)"],
+          de: ["Zuerst der anfängliche Gleichgewichtsabstand: m·g·sin {th}° = k·q<sub>1</sub>·q<sub>2</sub> / d<sub>1</sub>² → d<sub>1</sub> = {d} cm.", "{if:p == 0|Im neuen Zustand gilt k·(n·q<sub>1</sub>)·q<sub>2</sub> / d² = m·g·sin {th}°: d² ∝ q<sub>1</sub>, also d = d<sub>1</sub>·√{n} = {d} · {r}.|Im neuen Zustand gilt k·q<sub>1</sub>·q<sub>2</sub> / d² = (m/n)·g·sin {th}°: d² ∝ 1/m, also d = d<sub>1</sub>·√{n} = {d} · {r}.}", "d = {d2} cm. (Häufige Fehler: den Abstand mit {n} multiplizieren; die Wurzel vergessen; glauben, der Abstand nehme ab.)"],
+        },
+      },
+      {
+        vars: {
+          q1: { values: [1, 2, 3, 4, 5, 6, 8, 10] }, q2: { values: [1, 2, 3, 4, 5, 6, 8, 10] },
+          m: { values: [4, 5, 6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 25, 30, 40, 45, 50, 60, 80, 90, 100] },
+          d: "sqrt(9000 * q1 * q2 / m)",
+          d1: "d * d / 100",                       // karekök alınmadı
+          d2: "d * sqrt(10)",                       // g unutuldu
+          d3: "sqrt(9000 * (q1 + q2) / m)",         // q<sub>1</sub>·q<sub>2</sub> yerine q<sub>1</sub> + q<sub>2</sub>
+          d4: "d / 2",
+        },
+        where: [exact("d", 0), "d >= 5", "d <= 60", ...distinct(["d", "d1", "d2", "d3", "d4"], 0)],
+        answer: "d", decimals: 0, unit: "cm", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Düşey duran, yalıtkan ve sürtünmesiz bir cam borunun tabanına +{q1} μC yüklü K küresi sabitlenmiştir. Borunun içine bırakılan, kütlesi {m} g ve yükü +{q2} μC olan L küresi, K'nin itmesiyle havada dengede kalmaktadır. K ile L arasındaki uzaklık kaç cm'dir? (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²)",
+          "A small sphere K with charge +{q1} μC is fixed at the bottom of a vertical, insulating, frictionless glass tube. A sphere L of mass {m} g and charge +{q2} μC, dropped into the tube, stays suspended in equilibrium because K repels it. What is the distance between K and L, in cm? (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²)",
+          "Am Boden eines senkrecht stehenden, isolierenden, reibungsfreien Glasrohrs ist eine kleine Kugel K mit der Ladung +{q1} μC befestigt. Eine in das Rohr gelegte Kugel L (Masse {m} g, Ladung +{q2} μC) schwebt durch die Abstoßung von K im Gleichgewicht. Wie groß ist der Abstand zwischen K und L in cm? (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²)",
+        ),
+        steps: {
+          tr: ["L havada durduğuna göre itme kuvveti ağırlığına eşittir (boru düşey olduğundan ağırlığın tamamı kuvvetle dengelenir): F = m·g = {=m/1000*10:3} N.", "k·q<sub>1</sub>·q<sub>2</sub> / d² = m·g → d² = 9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {q2}·10<sup>−6</sup> / {=m/1000*10:3}.", "d = {=d/100:3} m = {d} cm. (Sık hata: karekökü unutmak, g'yi unutmak, q<sub>1</sub>·q<sub>2</sub> yerine toplam almak.)"],
+          en: ["Since L hovers, the repulsion equals its weight (the tube is vertical, so the whole weight is balanced): F = m·g = {=m/1000*10:3} N.", "k·q<sub>1</sub>·q<sub>2</sub> / d² = m·g → d² = 9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {q2}·10<sup>−6</sup> / {=m/1000*10:3}.", "d = {=d/100:3} m = {d} cm. (Common mistakes: forgetting the square root or g, adding the charges instead of multiplying.)"],
+          de: ["Da L schwebt, ist die Abstoßung gleich seiner Gewichtskraft (das Rohr ist senkrecht, die ganze Gewichtskraft wird ausgeglichen): F = m·g = {=m/1000*10:3} N.", "k·q<sub>1</sub>·q<sub>2</sub> / d² = m·g → d² = 9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {q2}·10<sup>−6</sup> / {=m/1000*10:3}.", "d = {=d/100:3} m = {d} cm. (Häufige Fehler: die Wurzel oder g vergessen, die Ladungen addieren statt multiplizieren.)"],
+        },
+      },
+    ],
   });
 
   // ---------- 2) Dik üçgenin dik köşesindeki yüke bileşke Coulomb kuvveti (şekilli) ----------

@@ -2848,7 +2848,13 @@ const SOLVERS = {
   } },
   // --- elektrostatik, 2. tur (fizik-elektrostatik-gel2.js): SI birimleri, kuvvet dengesi ikiye bölme ile ---
   "fiz11-coulomb-egik-ray-denge-uzaklik": (s) => {
-    const k = 9e9, W = (s.m / 1000) * G * SIN[s.th];
+    const k = 9e9, kg = s.kurgu || 1;
+    if (kg === 2) return (((s.m / 1000) * G * SIN[s.th] * (s.d / 100) ** 2) / (k * s.q1 * 1e-6)) * 1e6; // q2 = m·g·sinθ·d² / (k·q1)
+    const solveD = (q1, q2, W) => { let lo = 1e-4, hi = 10; for (let i = 0; i < 200; i++) { const d = (lo + hi) / 2; if ((k * q1 * q2 * 1e-12) / (d * d) > W) lo = d; else hi = d; } return ((lo + hi) / 2) * 100; };
+    if (kg === 3) { const kg_ = s.m / 1000; return solveD(s.q1, s.q2, kg_ * G * (SIN[s.th] + (s.p === 0 ? 1 : -1) * s.mu * COS[s.th])); } // sınır: sürtünme ±
+    if (kg === 4) { const kg_ = s.m / 1000; return solveD(s.p === 0 ? s.q1 * s.n : s.q1, s.q2, (s.p === 0 ? kg_ : kg_ / s.n) * G * SIN[s.th]); }
+    if (kg === 5) return solveD(s.q1, s.q2, (s.m / 1000) * G);
+    const W = (s.m / 1000) * G * SIN[s.th];
     let lo = 1e-4, hi = 10;                               // net kuvvet ray boyunca sıfır olana kadar ikiye böl
     for (let i = 0; i < 200; i++) { const d = (lo + hi) / 2; if ((k * s.q1 * s.q2 * 1e-12) / (d * d) > W) lo = d; else hi = d; }
     return ((lo + hi) / 2) * 100;
