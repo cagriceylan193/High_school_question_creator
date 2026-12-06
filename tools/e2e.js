@@ -1009,11 +1009,13 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       await sp.waitForTimeout(300);
       const emptyOk = await sp.evaluate(() => document.getElementById("exam").hidden && !!document.getElementById("noMatchNote") && !document.getElementById("noMatchNote").hidden);
       if (!emptyOk) fail("boş seçim: mesaj yerine boş sınav açıldı");
+      // v1 (etiketsiz) ve v2 (&surum=2) bağlantıda ayrı ayrı koşar
+      for (const sv of ["", "&surum=2"]) {
       // Açık uçlu cevap: birimli ve binlik ayırıcılı yazım doğru sayılmalı
       // Kalıp havuzu değişince kodun seçtiği ilk soru açık uçlu olabilir; düz çoktan seçmeli (mc) çıkan ilk kodu kullan
-      await sp.goto(BASE + "sorular.html?ad=Ali&kod=BIRIM&n=1&sinif=9&konu=hareket");
+      await sp.goto(BASE + "sorular.html?ad=Ali&kod=BIRIM&n=1&sinif=9&konu=hareket" + sv);
       const birimKod = await sp.evaluate(() => { for (let i = 0; i < 50; i++) { const c = i ? "BIRIM" + i : "BIRIM"; const q = QB.buildExam({ student: "Ali", code: c, count: 1, topics: ["hareket"], group: "9" })[0]; if (q && q.choices && QB.kindOf(q.tpl) === "mc") return c; } return "BIRIM"; });
-      await sp.goto(BASE + "sorular.html?ad=Ali&kod=" + birimKod + "&n=1&sinif=9&konu=hareket&surum=2");
+      await sp.goto(BASE + "sorular.html?ad=Ali&kod=" + birimKod + "&n=1&sinif=9&konu=hareket" + sv);
       await sp.waitForSelector("#exam:not([hidden])");
       const typed = await sp.evaluate((birimKod) => {
         const inst = QB.buildExam({ student: "Ali", code: birimKod, count: 1, topics: ["hareket"], group: "9" })[0];
@@ -1026,9 +1028,10 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
           .concat(["6.300 J", "6,3 kJ"].map((s) => QB.isCorrect(open("J", 6300), s)))
           .concat(!QB.isCorrect(open("J", 6300), "6300 N"));
       }, birimKod);
-      if (typed.some((x) => !x)) fail(`açık uçlu cevap okuma (birim/binlik): ${JSON.stringify(typed)}`);
+      if (typed.some((x) => !x)) fail(`açık uçlu cevap okuma (birim/binlik${sv ? ", v2" : ", v1"}): ${JSON.stringify(typed)}`);
       await checkExam(sp);
-      if (!/1 \/ 1/.test(await sp.textContent("#score"))) fail("az kalıp: doğru cevapla 1/1 alınamadı");
+      if (!/1 \/ 1/.test(await sp.textContent("#score"))) fail("az kalıp: doğru cevapla 1/1 alınamadı" + (sv ? " (v2)" : " (v1)"));
+      }
       if (errs.length) fail("soru sayısı: " + errs.join(" | "));
       else ok("istenen soru sayısı (tek kalıplı konu), anahtar tutarlılığı, boş seçim mesajı");
       await ctx.close();

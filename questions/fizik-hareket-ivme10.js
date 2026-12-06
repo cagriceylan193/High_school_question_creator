@@ -83,7 +83,7 @@
       A: "abs(xKq - xLq)",
       e1: "abs(xK1 - xL1)", e2: "abs(vK - vL) * tq", e3: "abs(xK0 - xL0) + abs(vK - vL) * tq", e4: "abs(xKq) + abs(xLq)",
     },
-    where: ["k0 != k1", "l0 != l1", "k0 != l0", "k1 != l1", "k0 != l1", "k1 != l0", "vK != vL", "A > 0",
+    where: ["k0 != k1", "l0 != l1", "k0 != l0", "k1 != l1", "k0 != l1", "k1 != l0", "vK != vL", "A > 0", "abs(xK1 - xL1) >= 40",
       ...distinct(["A", "e1", "e2", "e3", "e4"], 0)],
     answer: "A", decimals: 0, unit: "m",
     distractors: ["e1", "e2", "e3", "e4"],
@@ -116,7 +116,7 @@
       s.add(f.polyline([[X(0), Y(v.xL0)], [X(10), Y(v.xL1)]], "acc"));
       const ys = [...new Set([v.xK0, v.xK1, v.xL0, v.xL1])].filter((x) => x !== 0);
       ys.forEach((x) => s.add(f.dashed(X(0), Y(x), X(10), Y(x)), f.text(X(0) - 6, Y(x), f.n(x), { cls: "mut", a: "end", size: 11 })));
-      { const yy = Math.abs(v.xL1 - v.xK1) < 40 ? (v.xL1 > v.xK1 ? 7 : -7) : 0; s.add(f.text(X(10) + 16, Y(v.xK1) + yy, "K", { cls: "b", a: "start" }), f.text(X(10) + 16, Y(v.xL1) - yy, "L", { cls: "b", a: "start" })); }
+      s.add(f.text(X(10) + 10, Y(v.xK1) - (v.xK1 === 0 ? 12 : 0), "K", { cls: "b", a: "start" }), f.text(X(10) + 10, Y(v.xL1) - (v.xL1 === 0 ? 12 : 0), "L", { cls: "b", a: "start" }));
       s.add(f.text(160, 221, f.t([{ tr: "Karayolu araçları", en: "Road vehicles", de: "Straßenfahrzeuge" }, { tr: "Trenler", en: "Trains", de: "Züge" }, { tr: "Tekneler", en: "Boats", de: "Boote" }, { tr: "Kargo dronları", en: "Cargo drones", de: "Frachtdrohnen" }, { tr: "Kamyonlar", en: "Trucks", de: "Lkw" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
     },
@@ -180,7 +180,13 @@
     // Kurgular: otomobil, şehir otobüsü, kamyon, motosikletli kurye, sürücü kursu simülatörü
     scenarios: [
       {},
-      { text: T("Bir şehir otobüsü düz bir caddede {vk} km/sa sabit süratle giderken şoför yola çıkan bir çocuğu görüyor. Şoförün frene basması {tr} s sürüyor (tepki süresi); bu sürede otobüs süratini koruyor. Frene basıldıktan sonra otobüs büyüklüğü {a} m/s² olan sabit ivmeyle yavaşlayarak duruyor. Buna göre aşağıdaki soruları cevaplayınız.",
+      { // şehir otobüsü en çok 54 km/sa
+        vars: {
+          vk: { values: [36, 54] }, tr: { values: [0.5, 0.8, 1, 1.2, 1.5] }, a: { values: [4, 5, 6, 8] }, q: { min: 1, max: 3 },
+          v: "vk / 3.6", xt: "v * tr", xf: "v ^ 2 / (2 * a)", xd: "xt + xf",
+          xn: "pick(q, xf, xt * 2, xt)",
+        },
+        text: T("Bir şehir otobüsü düz bir caddede {vk} km/sa sabit süratle giderken şoför yola çıkan bir çocuğu görüyor. Şoförün frene basması {tr} s sürüyor (tepki süresi); bu sürede otobüs süratini koruyor. Frene basıldıktan sonra otobüs büyüklüğü {a} m/s² olan sabit ivmeyle yavaşlayarak duruyor. Buna göre aşağıdaki soruları cevaplayınız.",
         "A city bus travels at a constant {vk} km/h on a straight street when the driver sees a child stepping onto the road. It takes the driver {tr} s to press the brake (reaction time); during this time the bus keeps its speed. Then the bus slows down with a constant deceleration of magnitude {a} m/s² and stops. Answer the following questions.",
         "Ein Stadtbus fährt mit konstant {vk} km/h auf einer geraden Straße, als der Fahrer ein Kind auf die Fahrbahn treten sieht. Bis er bremst, vergehen {tr} s (Reaktionszeit); in dieser Zeit behält der Bus sein Tempo. Danach bremst er mit einer konstanten Verzögerung vom Betrag {a} m/s² bis zum Stillstand. Beantworte die folgenden Fragen.") },
       { text: T("Yük taşıyan bir kamyon düz bir otoyolda {vk} km/sa sabit süratle giderken sürücü ilerideki kaza uyarı ışıklarını görüyor. Sürücünün frene basması {tr} s sürüyor (tepki süresi); bu sürede kamyon süratini koruyor. Sonra kamyon büyüklüğü {a} m/s² olan sabit ivmeyle yavaşlayarak duruyor. Buna göre aşağıdaki soruları cevaplayınız.",

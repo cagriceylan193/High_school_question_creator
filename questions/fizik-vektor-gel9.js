@@ -53,7 +53,10 @@
     figure: (v, f) => {
       const s = f.svg(330, 186);
       const cx = 165, y0 = 110, half = 28, k = 1.15;
-      s.add(f.line(10, y0 + 22, 320, y0 + 22, "thin"), f.rect(cx - half, y0 - 12, 2 * half, 26, "obj", 3), f.circle(cx - 16, y0 + 17, 5), f.circle(cx + 16, y0 + 17, 5));
+      const kg = v.kurgu || 1;
+      if (kg === 2) s.add(f.line(10, y0 + 22, 320, y0 + 22, "thin"), f.nesne("sled", cx - half, y0 - 12, 2 * half, 34, ""));          // yük kızağı: tekersiz, kayaklı
+      else if (kg === 3) s.add(f.path(`M10,${y0 + 20} q20,-6 40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0`, "thin"), f.nesne("wood", cx - half, y0 - 8, 2 * half, 28, ""));   // sal: dalgalı su üstünde tahta
+      else s.add(f.line(10, y0 + 22, 320, y0 + 22, "thin"), f.rect(cx - half, y0 - 12, 2 * half, 26, "obj", 3), f.circle(cx - 16, y0 + 17, 5), f.circle(cx + 16, y0 + 17, 5));
       const Fs = [[v.f1, v.s1], [v.f2, v.s2], [v.f3, v.s3], [v.f4, v.s4]];
       let nl = 0, nr = 0;
       Fs.forEach(([m, d], i) => {
@@ -163,13 +166,12 @@
     ],
     figure: (v, f) => {
       const s = f.svg(320, 206);
-      const ox = 90, oy = 146, k = 2.4, rad = (v.a * Math.PI) / 180;
+      const ox = 90, oy = 146, k = 2.4, rad = (v.a * Math.PI) / 180; const ra = Math.min(30, Math.round(0.6 * v.F2 * k));
       s.add(f.grid(20, 20, 14, 7, 20), f.box(ox - 22, oy - 14, 44, 28, ""));
       s.add(f.arrow(ox + 22, oy, ox + 22 + v.F1 * k, oy, "acc"), f.text(ox + 22 + v.F1 * k + 6, oy + 12, "F_1", { cls: "b", a: "start" }));
       const ex = ox + 16 + v.F2 * k * Math.cos(rad), ey = oy - 14 - v.F2 * k * Math.sin(rad);
-      s.add(f.arrow(ox + 16, oy - 14, ex, ey, "acc"), f.text(ex + 10, ey - 6, "F_2", { cls: "b", a: "start" }));
-      const ar = Math.min(30, v.F2 * k * 0.6);
-      s.add(f.path(`M${ox + 16 + ar},${oy - 14} A${ar},${ar} 0 0,0 ${ox + 16 + ar * Math.cos(rad)},${oy - 14 - ar * Math.sin(rad)}`, "thin"), f.text(ox + 56, oy - 24, f.n(v.a) + "°", { cls: "mut", size: 11, a: "start" }));
+      s.add(f.arrow(ox + 16, oy - 14, ex, ey, "acc"), f.text(ex + 8, ey, "F_2", { cls: "b", a: "start" }));
+      s.add(f.path(`M${ox + 16 + ra},${oy - 14} A${ra},${ra} 0 0,0 ${ox + 16 + ra * Math.cos(rad)},${oy - 14 - ra * Math.sin(rad)}`, "thin"), f.text(ox + 56, oy - 24, f.n(v.a) + "°", { cls: "mut", size: 11, a: "start" }));
       s.add(f.arrow(34, 56, 66, 56), f.text(70, 56, "+x", { cls: "mut", size: 10, a: "start" }), f.arrow(34, 56, 34, 24), f.text(40, 26, "+y", { cls: "mut", size: 10, a: "start" }));
       s.add(f.text(160, 201, f.t([{ tr: "Sandık", en: "Crate", de: "Kiste" }, { tr: "Kızak", en: "Sled", de: "Schlitten" }, { tr: "Kayık", en: "Rowing boat", de: "Ruderboot" }, { tr: "Şişme bot", en: "Inflatable boat", de: "Schlauchboot" }, { tr: "Halı yıkama makinesi", en: "Carpet washer", de: "Teppichwäscher" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;
