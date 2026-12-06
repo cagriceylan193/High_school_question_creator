@@ -54,5 +54,22 @@ S["fiz11-enerji-yay-hiz"] = (s) => {
   return yayHiz(s.F / (s.x / 100), s.x / 100, s.m);
 };
 
+// pürüzlü yol + yay modelleri; hepsi zaman adımlı benzetim (enerji formülü yok)
+const kaymaYol = (v0, mu, d) => purusSon(v0, mu, d);             // purusSon: kinematik (S2)
+S["fiz11-enerji-yay-purus-rampa"] = (s) => {
+  const k = s.kurgu;
+  const yayCikis = (kk, x0, m) => yayHiz(kk, x0, m);
+  if (k === 3) { const v = yayCikis(s.k, s.x / 100, s.m); return purusDur(v, s.mu); }
+  if (k === 4) { // x'i ikili aramayla bul: yay hızı → pürüzlü yol → serbest yükselme = h
+    let lo = 0.01, hi = 1;
+    for (let i = 0; i < 60; i++) { const x = (lo + hi) / 2; const v = kaymaYol(yayCikis(s.k, x, s.m), s.mu, s.d); if (yukselme(v) < s.h) lo = x; else hi = x; }
+    return 100 * (lo + hi) / 2;
+  }
+  const v = kaymaYol(yayCikis(s.k, s.x / 100, s.m), s.mu, s.d);
+  if (k === 2) return v;
+  const h = yukselme(v);
+  return k === 5 ? h / Math.sin(Math.PI / 6) : h;
+};
+
 
 module.exports = S;

@@ -394,4 +394,102 @@
     });
   }
 
+  // ---------- Aile "enerji-yay" (11 | enerji, zor): yay → pürüzlü bölge → (rampa); iki adımlı enerji hesabı ----------
+  {
+    // yay + pürüzlü bölge (+ rampa) sahnesi
+    const yayPur = (f, tur, o) => {
+      const s = f.svg(340, 160);
+      const rp = o.rampa ? { x: o.rampa.x, L: o.rampa.L, aci: o.rampa.aci } : undefined;
+      s.add(f.yayAtici({ xW: 20, yz: 118, xb: 56, bw: 36, bh: 26, tur, ad: "m", x2: 322, xDoga: 92, xEt: o.xEt || "x = " + f.n(o.x) + " cm", purus: o.purus, purusEt: o.pEt, rampa: rp }));
+      if (o.rampa) { // yükseklik ölçüsü: etiket rampanın üstünde
+        const q = o.rampa, H = q.L * Math.tan((q.aci * Math.PI) / 180);
+        s.add(f.dimV(q.x + q.L + 12, 118 - H, 118, "", false, true), f.text(q.x + q.L + 12, 118 - H - 9, q.et, { cls: "mut", halo: true, a: "end" }));
+      }
+      if (o.ek) s.add(f.text(o.ek[0], o.ek[1], o.ek[2], { cls: "mut", halo: true }));
+      return s;
+    };
+    const V = { m: { values: [0.5, 1, 2] }, k: { values: [100, 200, 400, 800] }, x: { values: [10, 20, 30] }, mu: { values: [0.2, 0.25, 0.4, 0.5] }, d: { values: [0.5, 1, 1.5, 2] },
+      Ep: "0.5 * k * x * x / 10000", Wf: "mu * m * 10 * d" };
+    const ram = (h) => ({ x: 236, L: 80, aci: 30, et: h });
+    QB.add({
+      id: "fiz11-enerji-yay-purus-rampa", subject: "fizik", topic: "enerji", grade: 11, level: 3,
+      aile: "enerji-yay",
+      unit: "m", decimals: 2,
+      scenarios: [
+        { // k1 yay + pürüzlü bölge + rampa: çıkılan yükseklik
+          vars: V,
+          where: ["Ep - Wf > 0.1", "(Ep - Wf) / (m * 10) <= 2.5", "abs((Ep - Wf) / (m * 10) * 100 - round((Ep - Wf) / (m * 10) * 100)) < 0.000001"],
+          answer: "(Ep - Wf) / (m * 10)", decimals: 2, unit: "m",
+          distractors: ["Ep / (m * 10)", "(Ep - Wf) / m", "(Ep + Wf) / (m * 10)", "(Ep - mu * d) / (m * 10)"],
+          figure: (v, f) => yayPur(f, "wood", { x: v.x, purus: [110, 210], pEt: "μ = " + f.n(v.mu) + ", d = " + f.n(v.d) + " m", rampa: ram("h = ?"), ek: [190, 40, "k = " + f.n(v.k) + " N/m, m = " + f.n(v.m) + " kg"] }),
+          text: X((w) => w("Yay sabiti {k} N/m olan yay, {m} kg kütleli bir bloğu {x} cm sıkıştırılmış hâlde tutuyor. Yay doğal boyuna geldikten sonra blok, kinetik sürtünme katsayısı {mu} olan {d} m uzunluğunda pürüzlü bir yola giriyor; yayın bulunduğu bölge ve rampa sürtünmesizdir. Blok rampada en çok kaç m yüksekliğe çıkar? (g = 10 m/s²)",
+            "A spring with spring constant {k} N/m holds a block of mass {m} kg compressed by {x} cm. After the spring reaches its natural length the block enters a rough stretch {d} m long with a coefficient of kinetic friction of {mu}; the part where the spring is and the ramp are frictionless. To what maximum height does the block rise on the ramp, in m? (g = 10 m/s²)",
+            "Eine Feder mit der Federkonstante {k} N/m hält einen Klotz der Masse {m} kg um {x} cm zusammengedrückt. Nachdem die Feder ihre natürliche Länge erreicht hat, gelangt der Klotz auf eine {d} m lange raue Strecke mit der Gleitreibungszahl {mu}; der Bereich der Feder und die Rampe sind reibungsfrei. Wie hoch steigt der Klotz höchstens an der Rampe, in m? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("1. adım: Yayda depolanan enerji E = ½·k·x² = ½ · {k} · {=x/100:2}² = {=0.5*k*x*x/10000:2} J. Pürüzlü yolda sürtünme işi W = μ·m·g·d = {mu} · {m} · 10 · {d} = {=mu*m*10*d:2} J.", "Step 1: energy stored in the spring E = ½·k·x² = ½ · {k} · {=x/100:2}² = {=0.5*k*x*x/10000:2} J. Friction work on the rough stretch W = μ·m·g·d = {mu} · {m} · 10 · {d} = {=mu*m*10*d:2} J.", "Schritt 1: In der Feder gespeicherte Energie E = ½·k·x² = ½ · {k} · {=x/100:2}² = {=0.5*k*x*x/10000:2} J. Reibungsarbeit auf der rauen Strecke W = μ·m·g·d = {mu} · {m} · 10 · {d} = {=mu*m*10*d:2} J."),
+            w("2. adım: Rampanın en yüksek noktasında kalan enerji potansiyel enerjidir: m·g·h = E − W → h = ({=0.5*k*x*x/10000:2} − {=mu*m*10*d:2}) / ({m} · 10) = {=(0.5*k*x*x/10000-mu*m*10*d)/(m*10):2} m.", "Step 2: at the highest point on the ramp the remaining energy is potential energy: m·g·h = E − W → h = ({=0.5*k*x*x/10000:2} − {=mu*m*10*d:2}) / ({m} · 10) = {=(0.5*k*x*x/10000-mu*m*10*d)/(m*10):2} m.", "Schritt 2: Im höchsten Punkt der Rampe ist die verbleibende Energie Lageenergie: m·g·h = E − W → h = ({=0.5*k*x*x/10000:2} − {=mu*m*10*d:2}) / ({m} · 10) = {=(0.5*k*x*x/10000-mu*m*10*d)/(m*10):2} m."),
+          ]),
+        },
+        { // k2 pürüzlü bölge sonundaki sürat (rampa yok)
+          vars: V,
+          where: ["Ep - Wf > 0.1", "sqrt(2 * (Ep - Wf) / m) <= 10", "abs(sqrt(2 * (Ep - Wf) / m) * 2 - round(sqrt(2 * (Ep - Wf) / m) * 2)) < 0.000001"],
+          answer: "sqrt(2 * (Ep - Wf) / m)", decimals: 1, unit: "m/s",
+          distractors: ["sqrt(2 * Ep / m)", "sqrt((Ep - Wf) / m)", "sqrt(2 * (Ep + Wf) / m)", "2 * (Ep - Wf) / m"],
+          figure: (v, f) => yayPur(f, "puck", { x: v.x, purus: [130, 250], pEt: "μ = " + f.n(v.mu) + ", d = " + f.n(v.d) + " m", ek: [190, 40, "k = " + f.n(v.k) + " N/m, m = " + f.n(v.m) + " kg"] }),
+          text: X((w) => w("Buz pistinde yay sabiti {k} N/m olan bir yay, {m} kg kütleli bir diski {x} cm sıkıştırılmış hâlde tutuyor. Disk bırakılınca yayın doğal boyundan sonra, kinetik sürtünme katsayısı {mu} olan {d} m uzunluğundaki kumlu bir şeride giriyor (yayın bulunduğu bölge sürtünmesizdir). Diskin şeridi terk ederkenki sürati kaç m/s olur? (g = 10 m/s²)",
+            "On an ice rink, a spring with spring constant {k} N/m holds a puck of mass {m} kg compressed by {x} cm. When the puck is released, after the spring's natural length it enters a sandy strip {d} m long with a coefficient of kinetic friction of {mu} (the part where the spring is has no friction). What is the speed of the puck as it leaves the strip, in m/s? (g = 10 m/s²)",
+            "Auf einer Eisbahn hält eine Feder mit der Federkonstante {k} N/m einen Puck der Masse {m} kg um {x} cm zusammengedrückt. Nach dem Loslassen gelangt der Puck hinter der natürlichen Federlänge auf einen {d} m langen Sandstreifen mit der Gleitreibungszahl {mu} (im Bereich der Feder gibt es keine Reibung). Wie groß ist die Geschwindigkeit des Pucks beim Verlassen des Streifens in m/s? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("1. adım: Yayın enerjisi E = ½·k·x² = {=0.5*k*x*x/10000:2} J; şeritte sürtünme işi W = μ·m·g·d = {=mu*m*10*d:2} J.", "Step 1: spring energy E = ½·k·x² = {=0.5*k*x*x/10000:2} J; friction work on the strip W = μ·m·g·d = {=mu*m*10*d:2} J.", "Schritt 1: Federenergie E = ½·k·x² = {=0.5*k*x*x/10000:2} J; Reibungsarbeit im Streifen W = μ·m·g·d = {=mu*m*10*d:2} J."),
+            w("2. adım: ½·m·v² = E − W → v = √(2·({=0.5*k*x*x/10000:2} − {=mu*m*10*d:2}) / {m}) = {=sqrt(2*(0.5*k*x*x/10000-mu*m*10*d)/m):1} m/s.", "Step 2: ½·m·v² = E − W → v = √(2·({=0.5*k*x*x/10000:2} − {=mu*m*10*d:2}) / {m}) = {=sqrt(2*(0.5*k*x*x/10000-mu*m*10*d)/m):1} m/s.", "Schritt 2: ½·m·v² = E − W → v = √(2·({=0.5*k*x*x/10000:2} − {=mu*m*10*d:2}) / {m}) = {=sqrt(2*(0.5*k*x*x/10000-mu*m*10*d)/m):1} m/s."),
+          ]),
+        },
+        { // k3 sonsuz pürüzlü zemin: durma mesafesi
+          vars: { m: { values: [0.5, 1, 2] }, k: { values: [200, 400, 800] }, x: { values: [10, 20, 30] }, mu: { values: [0.2, 0.25, 0.4, 0.5] }, Ep: "0.5 * k * x * x / 10000", s: "Ep / (mu * m * 10)" },
+          where: ["s <= 12", "s >= 0.5", "abs(s * 10 - round(s * 10)) < 0.000001"],
+          answer: "Ep / (mu * m * 10)", decimals: 1, unit: "m",
+          distractors: ["Ep / (m * 10)", "Ep / mu", "2 * Ep / (mu * m * 10)", "Ep / (mu * m)"],
+          figure: (v, f) => yayPur(f, "crate", { x: v.x, purus: [110, 320], pEt: "μ = " + f.n(v.mu), ek: [190, 40, "k = " + f.n(v.k) + " N/m, m = " + f.n(v.m) + " kg"] }),
+          text: X((w) => w("Yay sabiti {k} N/m olan yay, {m} kg kütleli bir sandığı {x} cm sıkıştırılmış hâlde tutuyor. Sandık bırakılınca yayın doğal boyundan itibaren kinetik sürtünme katsayısı {mu} olan pürüzlü zeminde ilerleyip duruyor (yayın bulunduğu bölge sürtünmesizdir). Sandık pürüzlü zeminde kaç m yol alır? (g = 10 m/s²)",
+            "A spring with spring constant {k} N/m holds a crate of mass {m} kg compressed by {x} cm. When the crate is released it moves from the spring's natural length onto a rough floor with a coefficient of kinetic friction of {mu} and comes to rest (the part where the spring is has no friction). How far does the crate travel on the rough floor, in m? (g = 10 m/s²)",
+            "Eine Feder mit der Federkonstante {k} N/m hält eine Kiste der Masse {m} kg um {x} cm zusammengedrückt. Nach dem Loslassen gleitet die Kiste ab der natürlichen Federlänge über einen rauen Boden mit der Gleitreibungszahl {mu} und bleibt stehen (im Bereich der Feder gibt es keine Reibung). Wie weit rutscht die Kiste auf dem rauen Boden in m? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("1. adım: Yayın depoladığı enerji E = ½·k·x² = ½ · {k} · {=x/100:2}² = {=0.5*k*x*x/10000:2} J; sandık yayı bu enerjiyle terk eder.", "Step 1: energy stored in the spring E = ½·k·x² = ½ · {k} · {=x/100:2}² = {=0.5*k*x*x/10000:2} J; the crate leaves the spring with this energy.", "Schritt 1: In der Feder gespeicherte Energie E = ½·k·x² = ½ · {k} · {=x/100:2}² = {=0.5*k*x*x/10000:2} J; die Kiste verlässt die Feder mit dieser Energie."),
+            w("2. adım: Sürtünme işi enerjiyi tüketir: μ·m·g·s = E → s = {=0.5*k*x*x/10000:2} / ({mu} · {m} · 10) = {=0.5*k*x*x/10000/(mu*m*10):1} m.", "Step 2: friction work uses up the energy: μ·m·g·s = E → s = {=0.5*k*x*x/10000:2} / ({mu} · {m} · 10) = {=0.5*k*x*x/10000/(mu*m*10):1} m.", "Schritt 2: Die Reibungsarbeit zehrt die Energie auf: μ·m·g·s = E → s = {=0.5*k*x*x/10000:2} / ({mu} · {m} · 10) = {=0.5*k*x*x/10000/(mu*m*10):1} m."),
+          ]),
+        },
+        { // k4 ters: rampada h'ye çıkması için gereken sıkışma
+          vars: { m: { values: [0.5, 1, 2] }, k: { values: [200, 400, 800] }, h: { values: [0.2, 0.25, 0.4, 0.5] }, mu: { values: [0.2, 0.25, 0.4, 0.5] }, d: { values: [0.5, 1, 1.5, 2] },
+            xc: "100 * sqrt(2 * m * 10 * (h + mu * d) / k)" },
+          where: ["abs(xc - round(xc)) < 0.000001", "xc >= 5", "xc <= 40"],
+          answer: "100 * sqrt(2 * m * 10 * (h + mu * d) / k)", decimals: 0, unit: "cm",
+          distractors: ["100 * sqrt(2 * m * 10 * h / k)", "100 * sqrt(m * 10 * (h + mu * d) / k)", "100 * sqrt(2 * m * 10 * (h - mu * d) / k)", "100 * m * 10 * (h + mu * d) / k"],
+          figure: (v, f) => yayPur(f, "wood", { xEt: "x = ?", purus: [110, 210], pEt: "μ = " + f.n(v.mu) + ", d = " + f.n(v.d) + " m", rampa: ram("h = " + f.n(v.h) + " m"), ek: [190, 40, "k = " + f.n(v.k) + " N/m, m = " + f.n(v.m) + " kg"] }),
+          text: X((w) => w("Yay sabiti {k} N/m olan yay, {m} kg kütleli bir bloğu fırlatıyor. Yay doğal boyuna geldikten sonra blok, kinetik sürtünme katsayısı {mu} olan {d} m uzunluğundaki pürüzlü yoldan geçip sürtünmesiz rampada en çok {h} m yüksekliğe çıkıyor. Yay kaç cm sıkıştırılmıştı? (g = 10 m/s²)",
+            "A spring with spring constant {k} N/m launches a block of mass {m} kg. After the spring reaches its natural length the block crosses a rough stretch {d} m long with a coefficient of kinetic friction of {mu} and rises to a maximum height of {h} m on a frictionless ramp. By how many cm was the spring compressed? (g = 10 m/s²)",
+            "Eine Feder mit der Federkonstante {k} N/m schleudert einen Klotz der Masse {m} kg ab. Nachdem die Feder ihre natürliche Länge erreicht hat, überquert der Klotz eine {d} m lange raue Strecke mit der Gleitreibungszahl {mu} und steigt an einer reibungsfreien Rampe höchstens {h} m hoch. Um wie viele cm war die Feder zusammengedrückt? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("1. adım: Rampadaki en yüksek noktada enerji m·g·h; buna pürüzlü yolda kaybedilen μ·m·g·d eklenir: E = m·g·(h + μ·d) = {m} · 10 · ({h} + {=mu*d:2}) = {=m*10*(h+mu*d):2} J.", "Step 1: at the highest point on the ramp the energy is m·g·h; add the μ·m·g·d lost on the rough stretch: E = m·g·(h + μ·d) = {m} · 10 · ({h} + {=mu*d:2}) = {=m*10*(h+mu*d):2} J.", "Schritt 1: Im höchsten Punkt der Rampe beträgt die Energie m·g·h; dazu kommt die auf der rauen Strecke verlorene Energie μ·m·g·d: E = m·g·(h + μ·d) = {m} · 10 · ({h} + {=mu*d:2}) = {=m*10*(h+mu*d):2} J."),
+            w("2. adım: Bu enerji yaydan gelir: ½·k·x² = E → x = √(2·E/k) = √(2 · {=m*10*(h+mu*d):2} / {k}) = {=sqrt(2*m*10*(h+mu*d)/k):2} m = {=100*sqrt(2*m*10*(h+mu*d)/k):0} cm.", "Step 2: this energy comes from the spring: ½·k·x² = E → x = √(2·E/k) = √(2 · {=m*10*(h+mu*d):2} / {k}) = {=sqrt(2*m*10*(h+mu*d)/k):2} m = {=100*sqrt(2*m*10*(h+mu*d)/k):0} cm.", "Schritt 2: Diese Energie stammt aus der Feder: ½·k·x² = E → x = √(2·E/k) = √(2 · {=m*10*(h+mu*d):2} / {k}) = {=sqrt(2*m*10*(h+mu*d)/k):2} m = {=100*sqrt(2*m*10*(h+mu*d)/k):0} cm."),
+          ]),
+        },
+        { // k5 rampada alınan yol (eğim 30°): üç adım
+          vars: V,
+          where: ["Ep - Wf > 0.1", "(Ep - Wf) / (m * 10) <= 2.5", "abs((Ep - Wf) / (m * 10) * 200 - round((Ep - Wf) / (m * 10) * 200)) < 0.000001"],
+          answer: "2 * (Ep - Wf) / (m * 10)", decimals: 2, unit: "m",
+          distractors: ["(Ep - Wf) / (m * 10)", "2 * Ep / (m * 10)", "(Ep - Wf) / (m * 10) / 2", "2 * (Ep + Wf) / (m * 10)"],
+          figure: (v, f) => yayPur(f, "rubber", { x: v.x, purus: [110, 210], pEt: "μ = " + f.n(v.mu) + ", d = " + f.n(v.d) + " m", rampa: ram("30°"), ek: [190, 40, "k = " + f.n(v.k) + " N/m, m = " + f.n(v.m) + " kg"] }),
+          text: X((w) => w("Yay sabiti {k} N/m olan yay, {m} kg kütleli bir lastik bloğu {x} cm sıkıştırılmış hâlde tutuyor. Yay doğal boyuna geldikten sonra blok, kinetik sürtünme katsayısı {mu} olan {d} m uzunluğundaki pürüzlü yoldan geçip yatayla 30° açı yapan sürtünmesiz bir rampaya çıkıyor. Blok rampa yüzeyi boyunca durana kadar kaç m yol alır? (g = 10 m/s²)",
+            "A spring with spring constant {k} N/m holds a rubber block of mass {m} kg compressed by {x} cm. After the spring reaches its natural length the block crosses a rough stretch {d} m long with a coefficient of kinetic friction of {mu} and goes up a frictionless ramp at 30° to the horizontal. How far along the ramp surface does the block travel before stopping, in m? (g = 10 m/s²)",
+            "Eine Feder mit der Federkonstante {k} N/m hält einen Gummiklotz der Masse {m} kg um {x} cm zusammengedrückt. Nachdem die Feder ihre natürliche Länge erreicht hat, überquert der Klotz eine {d} m lange raue Strecke mit der Gleitreibungszahl {mu} und fährt eine reibungsfreie Rampe mit 30° zur Waagerechten hinauf. Wie weit längs der Rampenfläche rutscht der Klotz, bis er anhält, in m? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("1. adım: Yayın enerjisi E = ½·k·x² = {=0.5*k*x*x/10000:2} J, pürüzlü yolda kaybolan W = μ·m·g·d = {=mu*m*10*d:2} J; rampaya giren enerji E − W = {=0.5*k*x*x/10000-mu*m*10*d:2} J.", "Step 1: spring energy E = ½·k·x² = {=0.5*k*x*x/10000:2} J, lost on the rough stretch W = μ·m·g·d = {=mu*m*10*d:2} J; energy entering the ramp E − W = {=0.5*k*x*x/10000-mu*m*10*d:2} J.", "Schritt 1: Federenergie E = ½·k·x² = {=0.5*k*x*x/10000:2} J, auf der rauen Strecke verloren W = μ·m·g·d = {=mu*m*10*d:2} J; in die Rampe eintretende Energie E − W = {=0.5*k*x*x/10000-mu*m*10*d:2} J."),
+            w("2. adım: Durma noktasında enerji potansiyel enerjidir: h = (E − W)/(m·g) = {=(0.5*k*x*x/10000-mu*m*10*d)/(m*10):2} m.", "Step 2: at the stopping point the energy is potential energy: h = (E − W)/(m·g) = {=(0.5*k*x*x/10000-mu*m*10*d)/(m*10):2} m.", "Schritt 2: Im Umkehrpunkt ist die Energie Lageenergie: h = (E − W)/(m·g) = {=(0.5*k*x*x/10000-mu*m*10*d)/(m*10):2} m."),
+            w("3. adım: Rampa boyunca yol: s = h / sin 30° = 2·h = {=2*(0.5*k*x*x/10000-mu*m*10*d)/(m*10):2} m.", "Step 3: distance along the ramp: s = h / sin 30° = 2·h = {=2*(0.5*k*x*x/10000-mu*m*10*d)/(m*10):2} m.", "Schritt 3: Weg längs der Rampe: s = h / sin 30° = 2·h = {=2*(0.5*k*x*x/10000-mu*m*10*d)/(m*10):2} m."),
+          ]),
+        },
+      ],
+    });
+  }
+
 })();
