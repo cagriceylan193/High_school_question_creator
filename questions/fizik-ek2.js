@@ -1412,6 +1412,102 @@
       "An uncharged plastic comb is rubbed with an uncharged woollen cloth and then separated from it.",
       "Ein ungeladener Plastikkamm wird an einem ungeladenen Wolltuch gerieben und dann davon getrennt.",
     ),
+    // Kurgular: tarak (özgün), PVC boru, balon ile duvar, elde tutulan metal çubuk, kaydıraktan kayan çocuk
+    scenarios: [
+      {},
+      {
+        statements: [
+          { text: T(
+          "PVC boru yünlü kumaşa sürtüldüğünde boru elektron {if:s1|kazanır|kaybeder}.",
+          "When a PVC pipe is rubbed with a woollen cloth, the pipe {if:s1|gains|loses} electrons.",
+          "Wird ein PVC-Rohr mit einem Wolltuch gerieben, {if:s1|nimmt das Rohr Elektronen auf|gibt das Rohr Elektronen ab}.") },
+          { text: T(
+          "Sürtünmeden sonra borunun yükü ile kumaşın yükünün toplamı {if:s2|sıfırdır|sıfırdan farklıdır}.",
+          "After rubbing, the sum of the charges of the pipe and the cloth is {if:s2|zero|not zero}.",
+          "Nach dem Reiben ist die Summe der Ladungen von Rohr und Tuch {if:s2|null|nicht null}.") },
+          { text: T(
+          "Boru yalıtkan olduğundan yük, boru yüzeyinde {if:s3|sürtülen bölgede kalır|hemen her yere yayılır}.",
+          "Since the pipe is an insulator, the charge {if:s3|stays in the rubbed region of the surface|quickly spreads over the whole pipe}.",
+          "Da das Rohr ein Isolator ist, {if:s3|bleibt die Ladung an der geriebenen Stelle der Oberfläche|verteilt sich die Ladung rasch über das ganze Rohr}.") },
+        ],
+        text: T(
+          "Yüksüz bir PVC boru, yüksüz bir yünlü kumaşla sürtülüp kumaştan ayrılıyor. Buna göre,",
+          "An uncharged PVC pipe is rubbed with an uncharged woollen cloth and then separated from it.",
+          "Ein ungeladenes PVC-Rohr wird an einem ungeladenen Wolltuch gerieben und dann davon getrennt."),
+        steps: { tr: ["Yünlü kumaşa göre PVC elektrona daha ilgilidir: sürtünmede elektronlar kumaştan boruya geçer, boru elektron kazanır ((−) yüklenir) → I. yargı {if:s1|doğru|yanlış}.", "Yük korunur: borunun kazandığı yük kadar kumaş kaybeder, toplam yük sıfırdır → II. yargı {if:s2|doğru|yanlış}.", "Yalıtkanda yükler hareket edemez, sürtülen bölgede kalır → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["PVC attracts electrons more strongly than wool: in rubbing, electrons move from the cloth to the pipe, so the pipe gains electrons and becomes (−) → statement I is {if:s1|true|false}.", "Charge is conserved: the cloth loses as much charge as the pipe gains, so the total is zero → statement II is {if:s2|true|false}.", "In an insulator the charges cannot move and stay in the rubbed region → statement III is {if:s3|true|false}."],
+          de: ["PVC zieht Elektronen stärker an als Wolle: Beim Reiben wandern Elektronen vom Tuch zum Rohr, das Rohr nimmt Elektronen auf und wird (−) → Aussage I ist {if:s1|richtig|falsch}.", "Die Ladung bleibt erhalten: Das Tuch verliert so viel Ladung, wie das Rohr gewinnt; die Summe ist null → Aussage II ist {if:s2|richtig|falsch}.", "In einem Isolator können sich Ladungen nicht bewegen und bleiben an der geriebenen Stelle → Aussage III ist {if:s3|richtig|falsch}."] },
+      },
+      {
+        statements: [
+          { text: T(
+          "Balon saça sürtüldüğünde saç, balona elektron {if:s1|verir|kaptırmaz, proton verir}.",
+          "When a balloon is rubbed on hair, the hair {if:s1|gives electrons to the balloon|gives protons to the balloon}.",
+          "Wird ein Luftballon am Haar gerieben, {if:s1|gibt das Haar Elektronen an den Ballon ab|gibt das Haar Protonen an den Ballon ab}.") },
+          { text: T(
+          "Yüklü balon duvara yaklaştırılınca duvarın balona bakan yüzeyinde balonun yüküne {if:s2|zıt|aynı} işaretli yük toplanır.",
+          "When the charged balloon is brought near the wall, charge of {if:s2|opposite|the same} sign to the balloon's charge gathers on the wall surface facing it.",
+          "Nähert man den geladenen Ballon der Wand, sammelt sich auf der zugewandten Wandfläche Ladung {if:s2|entgegengesetzten|gleichen} Vorzeichens wie die des Ballons.") },
+          { text: T(
+          "Balon duvara {if:s3|yapışıp kalır, çünkü çekim kuvveti oluşur|yapışmaz, çünkü duvar yüksüzdür ve yüksüz cisimle etkileşim olmaz}.",
+          "The balloon {if:s3|sticks to the wall because an attractive force arises|does not stick, because the wall is uncharged and an uncharged body cannot interact}.",
+          "Der Ballon {if:s3|bleibt an der Wand haften, weil eine Anziehungskraft entsteht|haftet nicht, weil die Wand ungeladen ist und ein ungeladener Körper nicht wechselwirkt}.") },
+        ],
+        text: T(
+          "Yüksüz bir balon kuru ve yüksüz saça sürtülüyor, sonra balon yüksüz bir duvara dokundurulmadan yaklaştırılıyor. Buna göre,",
+          "An uncharged balloon is rubbed on dry, uncharged hair and then brought near an uncharged wall without touching it. Accordingly,",
+          "Ein ungeladener Luftballon wird an trockenem, ungeladenem Haar gerieben und dann, ohne sie zu berühren, einer ungeladenen Wand genähert. Demnach gilt:"),
+        steps: { tr: ["Balon saçtan elektron alır (balon (−), saç (+)): katılarda yer değiştiren yük elektrondur → I. yargı {if:s1|doğru|yanlış}.", "Yüklü balon duvarda etkiyle yük ayrışması yapar: yakın yüzeyde zıt işaretli yük toplanır → II. yargı {if:s2|doğru|yanlış}.", "Zıt yükler arasındaki çekim, itmeden büyüktür (yük uzak yüzeyde, daha uzakta); duvar yüksüz olsa da etkiyle çekim oluşur ve balon yapışır → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["The balloon takes electrons from the hair (balloon (−), hair (+)); the moving charges in solids are electrons → statement I is {if:s1|true|false}.", "The charged balloon polarises the wall: charge of opposite sign gathers on the near surface → statement II is {if:s2|true|false}.", "The attraction between the opposite charges (near) is stronger than the repulsion (far), so even an uncharged wall attracts the balloon by induction and it sticks → statement III is {if:s3|true|false}."],
+          de: ["Der Ballon nimmt dem Haar Elektronen ab (Ballon (−), Haar (+)); in Festkörpern bewegen sich Elektronen → Aussage I ist {if:s1|richtig|falsch}.", "Der geladene Ballon polarisiert die Wand: Auf der nahen Fläche sammelt sich entgegengesetzte Ladung → Aussage II ist {if:s2|richtig|falsch}.", "Die Anziehung der nahen ungleichnamigen Ladungen ist stärker als die Abstoßung der fernen; auch eine ungeladene Wand zieht den Ballon durch Influenz an, er haftet → Aussage III ist {if:s3|richtig|falsch}."] },
+      },
+      {
+        statements: [
+          { text: T(
+          "Sürtünme sırasında metal çubuk ile kumaş arasında {if:s1|elektron|proton} alışverişi olur.",
+          "During rubbing, {if:s1|electrons|protons} are exchanged between the metal rod and the cloth.",
+          "Beim Reiben werden zwischen Metallstab und Tuch {if:s1|Elektronen|Protonen} ausgetauscht.") },
+          { text: T(
+          "Çubuk elle tutulduğundan fazla yük, vücut üzerinden {if:s2|toprağa gider|çubukta kalır}.",
+          "Because the rod is held in the hand, the excess charge {if:s2|flows away through the body to the earth|stays on the rod}.",
+          "Weil der Stab in der Hand gehalten wird, {if:s2|fließt die überschüssige Ladung über den Körper zur Erde ab|bleibt die überschüssige Ladung auf dem Stab}.") },
+          { text: T(
+          "Çubuk yalıtkan bir sapla tutulsaydı çubuk {if:s3|yüklü kalırdı|yüksüz kalırdı}.",
+          "If the rod were held with an insulating handle, it {if:s3|would stay charged|would stay uncharged}.",
+          "Würde der Stab mit einem isolierenden Griff gehalten, {if:s3|bliebe er geladen|bliebe er ungeladen}.") },
+        ],
+        text: T(
+          "Yüksüz bir metal çubuk elle tutularak yüksüz bir yünlü kumaşa sürtülüyor. Buna göre,",
+          "An uncharged metal rod held in the hand is rubbed with an uncharged woollen cloth. Accordingly,",
+          "Ein ungeladener Metallstab wird in der Hand gehalten und an einem ungeladenen Wolltuch gerieben. Demnach gilt:"),
+        steps: { tr: ["Sürtünmede yine elektronlar geçer; proton geçmez → I. yargı {if:s1|doğru|yanlış}.", "Metal iletkendir ve elle tutulan çubuk vücut aracılığıyla toprağa bağlıdır: yük toprağa akar, çubuk yüklü kalamaz → II. yargı {if:s2|doğru|yanlış}.", "Yalıtkan saplı çubukta yük toprağa gidemez; çubuk yüklü kalır → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["Electrons are exchanged again; protons are not → statement I is {if:s1|true|false}.", "Metal is a conductor and the rod held in the hand is connected to the earth through the body: the charge flows away, so the rod cannot stay charged → statement II is {if:s2|true|false}.", "With an insulating handle the charge cannot flow to the earth; the rod stays charged → statement III is {if:s3|true|false}."],
+          de: ["Es werden wieder Elektronen ausgetauscht, keine Protonen → Aussage I ist {if:s1|richtig|falsch}.", "Metall leitet, und der in der Hand gehaltene Stab ist über den Körper mit der Erde verbunden: Die Ladung fließt ab, der Stab kann nicht geladen bleiben → Aussage II ist {if:s2|richtig|falsch}.", "Bei isoliertem Griff kann die Ladung nicht zur Erde fließen; der Stab bleibt geladen → Aussage III ist {if:s3|richtig|falsch}."] },
+      },
+      {
+        statements: [
+          { text: T(
+          "Kaydıraktan kayan çocuğun saç telleri aynı işaretli yüklendiğinden birbirini {if:s1|iter|çeker}.",
+          "Because the hairs of the child sliding down are charged with the same sign, they {if:s1|repel|attract} each other.",
+          "Weil die Haare des rutschenden Kindes gleichnamig geladen sind, {if:s1|stoßen sie sich ab|ziehen sie sich an}.") },
+          { text: T(
+          "Kayma sonunda çocuğun yükü ile kaydırağın yükü {if:s2|eşit büyüklükte ve zıt işaretlidir|eşit büyüklükte ve aynı işaretlidir}.",
+          "After sliding, the charge of the child and that of the slide are {if:s2|equal in size and opposite in sign|equal in size and of the same sign}.",
+          "Nach dem Rutschen sind die Ladungen von Kind und Rutsche {if:s2|gleich groß und entgegengesetzt|gleich groß und gleichnamig}.") },
+          { text: T(
+          "Çocuk metal kapı koluna dokunduğunda elektronlar {if:s3|çocuktan kola|koldan çocuğa} geçer.",
+          "When the child touches a metal door handle, electrons flow {if:s3|from the child to the handle|from the handle to the child}.",
+          "Berührt das Kind einen Türgriff aus Metall, fließen Elektronen {if:s3|vom Kind zum Griff|vom Griff zum Kind}.") },
+        ],
+        text: T(
+          "Yüksüz bir çocuk, yalıtkan plastik bir kaydıraktan kayarken sürtünmeyle negatif (−) yükleniyor; sonra kaydıraktan iner. Buna göre,",
+          "An uncharged child becomes negatively (−) charged by friction while sliding down an insulating plastic slide and then gets off. Accordingly,",
+          "Ein ungeladenes Kind wird beim Rutschen auf einer isolierenden Plastikrutsche durch Reibung negativ (−) geladen und steigt dann ab. Demnach gilt:"),
+        steps: { tr: ["Saç telleri çocukla aynı işaretli (−) yüklenir; aynı işaretli yükler birbirini iter ve saçlar kabarır → I. yargı {if:s1|doğru|yanlış}.", "Yük korunur: çocuk elektron kazandıysa kaydırak aynı miktarda kaybeder; yükleri eşit büyüklükte ve zıttır → II. yargı {if:s2|doğru|yanlış}.", "Çocuk (−) yüklüdür, elektron fazlası vardır; iletken kola dokununca elektronlar çocuktan kola geçer (kıvılcım) → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["The hairs get the same (−) sign as the child; like charges repel, so the hair stands up → statement I is {if:s1|true|false}.", "Charge is conserved: if the child gained electrons, the slide lost the same amount; the charges are equal and opposite → statement II is {if:s2|true|false}.", "The child is (−) charged, with excess electrons; on touching the conducting handle the electrons flow from the child to the handle (spark) → statement III is {if:s3|true|false}."],
+          de: ["Die Haare erhalten dasselbe (−) Vorzeichen wie das Kind; gleichnamige Ladungen stoßen sich ab, die Haare stehen ab → Aussage I ist {if:s1|richtig|falsch}.", "Die Ladung bleibt erhalten: Hat das Kind Elektronen aufgenommen, hat die Rutsche gleich viele abgegeben; die Ladungen sind gleich groß und entgegengesetzt → Aussage II ist {if:s2|richtig|falsch}.", "Das Kind ist (−) geladen, mit Elektronenüberschuss; beim Berühren des leitenden Griffs fließen Elektronen vom Kind zum Griff (Funke) → Aussage III ist {if:s3|richtig|falsch}."] },
+      },
+    ],
   });
 
   add({

@@ -2115,6 +2115,23 @@ const SOLVERS = {
     return Math.abs(Fx);
   },
   "fiz11-coulomb-ip-denge": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) { // V: d = 2·L·sinθ; tanθ = F / (m·g)
+      const sn = s.th === 37 ? 0.6 : Math.SQRT1_2, tn = s.th === 37 ? 0.75 : 1, d = 2 * (s.Lc / 100) * sn, F = (9e9 * s.q1 * s.q2 * 1e-12) / d ** 2;
+      return (F / tn / G) * 1000;
+    }
+    if (k === 3) { // düşey: T = m·g ∓ F
+      const F = (9e9 * s.qK * s.qL * 1e-12) / (s.d / 100) ** 2, W = (s.m / 1000) * G;
+      return s.p === 0 ? W - F : W + F;
+    }
+    if (k === 4) { // eşit kuvvet: m_K·tanθ_K = m_L·tanθ_L
+      const tg = { 37: 0.75, 45: 1, 53: 4 / 3 }; // ders kitabı değerleri
+      return (s.mK * tg[s.tK]) / tg[s.tL];
+    }
+    if (k === 5) { // ters: q_L = m·g·tanθ·d² / (k·q_K)
+      const tn = s.ang === 37 ? 0.75 : 4 / 3;
+      return (((s.m / 1000) * G * tn * (s.d / 100) ** 2) / (9e9 * s.qK * 1e-6)) * 1e6;
+    }
     const F = (9e9 * s.qK * 1e-6 * s.qL * 1e-6) / (s.d / 100) ** 2;
     return ((F * COS[s.ang]) / SIN[s.ang] / G) * 1000; // T·sinθ = F, T·cosθ = m·g → g
   },
@@ -2159,18 +2176,45 @@ const SOLVERS = {
   },
   "fiz10-kure-ardisik-yaricap-siralama": {
     order: (s) => {
-      const r = { K: s.rK, L: s.rL, M: s.rM }, q = { K: s.qK, L: s.qL, M: s.qM };
+      const k = s.kurgu || 1;
+      const r = { K: s.rK, L: s.rL, M: s.rM, N: s.rN }, q = { K: s.qK, L: s.qL, M: s.qM, N: s.qN };
       const touch = (x, y) => { const tot = q[x] + q[y]; q[x] = (tot * r[x]) / (r[x] + r[y]); q[y] = tot - q[x]; };
+      if (k === 2) { touch("K", "L"); const g = s.seq === 0 ? "L" : "K"; q[g] = 0; touch(g, "M"); delete q.N; return q; } // topraklanan küre boşalır
+      if (k === 4) { touch("K", "L"); if (s.seq === 0) { touch("L", "M"); touch("K", "M"); } else { touch("K", "M"); touch("L", "M"); } delete q.N; return q; }
+      if (k === 5) { touch("K", "L"); touch("L", "M"); touch("M", "N"); return q; }
+      delete q.N;
       touch("K", "L"); touch(s.seq === 0 ? "L" : "K", "M");
       return q;
     },
   },
   "yazili-coulomb-dokunma": {
-    parts: {
-      0: (s) => (9e9 * Math.abs(s.q1 * s.q2) * 1e-12) / (s.d / 100) ** 2,
-      2: (s) => (s.q1 + s.q2) / 2,
-      3: (s) => { const q = ((s.q1 + s.q2) / 2) * 1e-6; return (9e9 * q * q) / (s.d / 100) ** 2; },
-    },
+    parts: (() => {
+      const F = (a, b, d) => (9e9 * Math.abs(a * 1e-6 * b * 1e-6)) / (d / 100) ** 2;
+      return {
+        0: (s) => {
+          const k = s.kurgu || 1;
+          if (k === 3) return F(s.q0, s.Qs, s.d);                       // A (q0) ile sabit E
+          if (k === 5) return s.qs * 2 - s.q1;                          // bilinmeyen yük: toplam korunur
+          return F(s.q1, s.q2, s.d);
+        },
+        2: (s) => {
+          const k = s.kurgu || 1;
+          if (k === 2) return (s.q1 / 2 + s.q2) / 2;                    // M önce K, sonra L ile
+          if (k === 3) return s.q0 / 2 / 2 / 2;                         // üç ardışık dokunma
+          if (k === 4) return (s.q1 + s.q2) / (s.n + 1);                // yarıçapla orantılı paylaşım
+          if (k === 5) return F(s.q1, s.qs * 2 - s.q1, s.d);            // dokunmadan önce kuvvet
+          return (s.q1 + s.q2) / 2;
+        },
+        3: (s) => {
+          const k = s.kurgu || 1;
+          if (k === 2) return F(s.q1 / 2, (s.q1 / 2 + s.q2) / 2, s.d);
+          if (k === 3) return F(s.q0 / 8, s.Qs, s.d);
+          if (k === 4) { const t = (s.q1 + s.q2) / (s.n + 1); return F(t, s.n * t, s.d); }
+          if (k === 5) return F(s.qs, s.qs, s.d);
+          const q = (s.q1 + s.q2) / 2; return F(q, q, s.d);
+        },
+      };
+    })(),
   },
   // --- iş, güç, mekanik enerji çeşitlendirme (fizik-enerji-abc.js): kinematik, sayısal integral, √(2gh) ---
   "fiz10-enerji-rampa-itme-hiz": (s) => {
@@ -3155,7 +3199,13 @@ const SOLVERS = {
   } },
   // --- elektrostatik, 2. tur (fizik-elektrostatik-gel2.js): SI birimleri, kuvvet dengesi ikiye bölme ile ---
   "fiz11-coulomb-egik-ray-denge-uzaklik": (s) => {
-    const k = 9e9, W = (s.m / 1000) * G * SIN[s.th];
+    const k = 9e9, kg = s.kurgu || 1;
+    if (kg === 2) return (((s.m / 1000) * G * SIN[s.th] * (s.d / 100) ** 2) / (k * s.q1 * 1e-6)) * 1e6; // q2 = m·g·sinθ·d² / (k·q1)
+    const solveD = (q1, q2, W) => { let lo = 1e-4, hi = 10; for (let i = 0; i < 200; i++) { const d = (lo + hi) / 2; if ((k * q1 * q2 * 1e-12) / (d * d) > W) lo = d; else hi = d; } return ((lo + hi) / 2) * 100; };
+    if (kg === 3) { const kg_ = s.m / 1000; return solveD(s.q1, s.q2, kg_ * G * (SIN[s.th] + (s.p === 0 ? 1 : -1) * s.mu * COS[s.th])); } // sınır: sürtünme ±
+    if (kg === 4) { const kg_ = s.m / 1000; return solveD(s.p === 0 ? s.q1 * s.n : s.q1, s.q2, (s.p === 0 ? kg_ : kg_ / s.n) * G * SIN[s.th]); }
+    if (kg === 5) return solveD(s.q1, s.q2, (s.m / 1000) * G);
+    const W = (s.m / 1000) * G * SIN[s.th];
     let lo = 1e-4, hi = 10;                               // net kuvvet ray boyunca sıfır olana kadar ikiye böl
     for (let i = 0; i < 200; i++) { const d = (lo + hi) / 2; if ((k * s.q1 * s.q2 * 1e-12) / (d * d) > W) lo = d; else hi = d; }
     return ((lo + hi) / 2) * 100;
@@ -3207,13 +3257,37 @@ const SOLVERS = {
   },
   "fiz11-coulomb-yuk-ciftleri-kuvvet-siralama": {
     order: (s) => {
-      const F = (a, b, r) => Math.abs((9e9 * a * b) / (r * r));
+      const F = (a, b, r) => Math.abs((9e9 * a * b) / (r * r)), k = s.kurgu || 1;
+      if (k === 2) { const c = (a, b, r) => F((a + b) / 2, (a + b) / 2, r); return { K: c(s.aK, s.bK, s.rK), L: c(s.aL, s.bL, s.rL), M: c(s.aM, s.bM, s.rM) }; } // dokununca eşit paylaşım
+      if (k === 3) { // birimler SI'ye çevrilir (nC/μC, mm/cm)
+        const u = (a, ua, b, ub, r, ur) => (9e9 * (a * 10 ** (-9 + 3 * ua)) * (b * 10 ** (-9 + 3 * ub))) / (r * 10 ** (-3 + ur)) ** 2;
+        return { K: u(s.aK, s.uaK, s.bK, s.ubK, s.rK, s.urK), L: u(s.aL, s.uaL, s.bL, s.ubL, s.rL, s.urL), M: u(s.aM, s.uaM, s.bM, s.ubM, s.rM, s.urM) };
+      }
+      if (k === 4) { // başlangıçta eşit kuvvet; yeni kuvvet / eski = çarpanlar
+        const g = (ma, mb, rr, rd) => ma * mb * (rd === 0 ? 1 / (rr * rr) : rr * rr);
+        return { K: g(s.mAK, s.mBK, s.rrK, s.rdK), L: g(s.mAL, s.mBL, s.rrL, s.rdL), M: g(s.mAM, s.mBM, s.rrM, s.rdM) };
+      }
+      if (k === 5) return { KL: F(s.qa, s.qb, s.a), LM: F(s.qb, s.qc, s.b), KM: F(s.qa, s.qc, s.a + s.b) };
       return { K: F(s.aK, s.bK, s.rK), L: F(s.aL, s.bL, s.rL), M: F(s.aM, s.bM, s.rM) };
     },
   },
   "yazili-coulomb-burulma-terazisi-tablo": { parts: {
-    1: (s) => (9e9 * (s.q * 1e-9) ** 2) / ((s.kk * s.r0) / 100) ** 2 * 1000,
-    2: (s) => Math.sqrt(((s.F0 / 1000) * (s.r0 / 100) ** 2) / 9e9) * 1e9,
+    1: (s) => {
+      const k = s.kurgu || 1, Fm = (q1, q2, r) => (9e9 * q1 * 1e-9 * q2 * 1e-9) / (r / 100) ** 2 * 1000; // mN
+      if (k === 2) return Fm(s.q1, s.kk * s.qb, s.r);                                  // yükü kk katı → kuvvet kk katı
+      if (k === 3) return s.m0 - Fm(s.q, s.q, s.kk * s.r0) / 10;                         // terazi okuması (g): Δm = F / g
+      if (k === 4) return Fm(s.q, s.q, s.kk * s.r0) / s.c;                               // burulma açısı (°) = F / kalibrasyon
+      if (k === 5) return Fm(s.q, s.q, s.w * s.r0);                                      // doğru değer
+      return Fm(s.q, s.q, s.kk * s.r0);
+    },
+    2: (s) => {
+      const k = s.kurgu || 1, q = (F, r, qo) => (qo ? F / (9e9 * qo * 1e-9) * (r / 100) ** 2 * 1e9 : Math.sqrt((F * (r / 100) ** 2) / 9e9) * 1e9);
+      if (k === 2) return q((9e9 * s.q1 * 1e-9 * s.qb * 1e-9) / (s.r / 100) ** 2, s.r, s.qb);       // q1 = F·r² / (k·q2)
+      if (k === 3) return q((9e9 * (s.q * 1e-9) ** 2) / (s.r0 / 100) ** 2, s.r0);                      // F = Δm·g
+      if (k === 4) return q((s.t1 * s.c) / 1000, s.r0);               // F = θ·c (mN → N)
+      if (k === 5) return q((9e9 * (s.q * 1e-9) ** 2) / (s.r0 / 100) ** 2, s.r0);
+      return Math.sqrt(((s.F0 / 1000) * (s.r0 / 100) ** 2) / 9e9) * 1e9;
+    },
   } },
   // --- itme ve momentum, 2. tur (fizik-momentum-gel2.js): vektörel momentum, sayısal türev ---
   "fiz12-momentum-vagondan-atlama-kenetlenme": (s) => {
