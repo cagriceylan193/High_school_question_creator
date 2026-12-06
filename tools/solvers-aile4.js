@@ -163,4 +163,15 @@ S["fiz9-kuvvet-iki-evre-zor"] = (s) => {
   }
 };
 
+// ölçüm benzetimi: kısa süre Newton adımlarıyla ilerletip Δv/Δt okunur (formülü kopyalamadan)
+function ivmeOlc(m, netF, v0 = 0) { let v = v0; const dt = 1e-4, n = 100; for (let i = 0; i < n; i++) v += (netF / m) * dt; return (v - v0) / (n * dt); }
+S["fiz9-kuvvet-iki-evre-yazili"] = {
+  parts: {
+    0: (s) => ivmeOlc(s.m, s.F - s.f),
+    1: (s) => { let v = 0; const dt = 1e-3, n = Math.round(s.t1 / dt); for (let i = 0; i < n; i++) v += ivmeOlc(s.m, s.F - s.f) * dt; return v; },
+    2: (s) => -ivmeOlc(s.m, -s.f, 10),
+    3: (s) => benzet(s.m, s.F, s.f, 0, { sure: s.t1 }).x,
+  },
+};
+
 module.exports = S;

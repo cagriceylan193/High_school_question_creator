@@ -750,4 +750,75 @@
       ],
     });
   }
+
+  // ---------- Aile "kuvvet-iki-evre" (açık uçlu / yazılı): hızlanma ivmesi, hız, yavaşlama ivmesi, toplam yol ----------
+  { // blok kapsamı
+    const evre2 = (f, o) => {
+      const s = f.svg(300, 150), yA = 60, yB = 130;
+      s.add(f.ground(10, 290, yA), f.ground(10, 290, yB));
+      s.add(o.draw(f, 40, yA), f.arrow(40 + o.w + 2, yA - 18, 40 + o.w + 52, yA - 18, "acc"), f.text(40 + o.w + 60, yA - 18, o.F, { a: "start", halo: true }), f.text(150, 12, o.e1, { halo: true }));
+      s.add(o.draw(f, 150, yB), f.arrow(148, yB - 14, 108, yB - 14, "acc"), f.text(104, yB - 14, o.fs, { a: "end", halo: true }), f.text(150, 80, o.e2, { halo: true }));
+      return s;
+    };
+    const wh = ["abs(F - round(F)) < 0.000001", ex("a2", 2), ex("x2", 2), "xT <= 400"];
+    const mk = (m, fv, a1, t1) => ({ m: { values: m }, f: { values: fv }, a1: { values: a1 }, t1: { values: t1 }, F: "f + m * a1", v: "a1 * t1", a2: "f / m", x1: "0.5 * a1 * t1^2", x2: "v * v / (2 * a2)", xT: "x1 + x2" });
+    QB.add({
+      id: "fiz9-kuvvet-iki-evre-yazili", subject: "fizik", topic: "kuvvet", grade: 9, level: 2,
+      aile: "kuvvet-iki-evre",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "m/s²", answer: "a1", decimals: 2,
+          text: L3("Kuvvetin etkili olduğu birinci evredeki ivme kaç m/s²'dir?", "What is the acceleration in the first phase, while the force acts, in m/s²?", "Wie groß ist die Beschleunigung in der ersten Phase, solange die Kraft wirkt, in m/s²?"),
+          partial: [{ points: 1, text: L3("Net kuvvetin F − f olduğunu yazar.", "Writes the net force as F − f.", "Schreibt die Nettokraft als F − f.") }],
+          solution: L3("Net kuvvet F − f olduğundan a₁ = (F − f) / m = ({F} − {f}) / {m} = {a1:2} m/s².", "The net force is F − f, so a₁ = (F − f) / m = ({F} − {f}) / {m} = {a1:2} m/s².", "Die Nettokraft ist F − f, also a₁ = (F − f) / m = ({F} − {f}) / {m} = {a1:2} m/s².") },
+        { kind: "number", points: 1, unit: "m/s", answer: "v", decimals: 2,
+          text: L3("Kuvvetin kalktığı andaki hız kaç m/s'dir?", "What is the speed at the moment the force is removed, in m/s?", "Wie groß ist die Geschwindigkeit in dem Moment, in dem die Kraft wegfällt, in m/s?"),
+          solution: L3("v = a₁·t₁ = {a1:2} · {t1} = {v:2} m/s.", "v = a₁·t₁ = {a1:2} · {t1} = {v:2} m/s.", "v = a₁·t₁ = {a1:2} · {t1} = {v:2} m/s.") },
+        { kind: "number", points: 2, unit: "m/s²", answer: "a2", decimals: 2,
+          text: L3("Kuvvet kalktıktan sonra cismin yavaşlamasının büyüklüğü (ivmenin büyüklüğü) kaç m/s²'dir?", "After the force is removed, what is the magnitude of the deceleration, in m/s²?", "Wie groß ist nach dem Wegfall der Kraft der Betrag der Verzögerung in m/s²?"),
+          solution: L3("Yalnız sürtünme etkir: a₂ = f / m = {f} / {m} = {a2:2} m/s².", "Only friction acts: a₂ = f / m = {f} / {m} = {a2:2} m/s².", "Nur die Reibung wirkt: a₂ = f / m = {f} / {m} = {a2:2} m/s².") },
+        { kind: "number", points: 3, unit: "m", answer: "xT", decimals: 2,
+          text: L3("Cismin harekete başlamasından durmasına kadar aldığı toplam yol kaç m'dir?", "What is the total distance covered from the start of the motion until the body stops, in m?", "Welche Gesamtstrecke legt der Körper vom Beginn der Bewegung bis zum Stillstand zurück, in m?"),
+          partial: [{ points: 1, text: L3("İlk evredeki yolu x₁ = ½·a₁·t₁² olarak hesaplar.", "Calculates the first-phase distance x₁ = ½·a₁·t₁².", "Berechnet die Strecke der ersten Phase x₁ = ½·a₁·t₁²."), }, { points: 1, text: L3("İkinci evredeki yolu x₂ = v² / (2·a₂) olarak hesaplar.", "Calculates the second-phase distance x₂ = v² / (2·a₂).", "Berechnet die Strecke der zweiten Phase x₂ = v² / (2·a₂).") }],
+          solution: L3("x₁ = ½·a₁·t₁² = {x1:2} m; x₂ = v² / (2·a₂) = {v:2}² / (2 · {a2:2}) = {x2:2} m. Toplam x = x₁ + x₂ = {xT:2} m.", "x₁ = ½·a₁·t₁² = {x1:2} m; x₂ = v² / (2·a₂) = {v:2}² / (2 · {a2:2}) = {x2:2} m. Total x = x₁ + x₂ = {xT:2} m.", "x₁ = ½·a₁·t₁² = {x1:2} m; x₂ = v² / (2·a₂) = {v:2}² / (2 · {a2:2}) = {x2:2} m. Gesamt x = x₁ + x₂ = {xT:2} m.") },
+      ],
+      scenarios: [
+        { // k1 elektrikli scooter
+          vars: mk([80, 100, 120], [20, 30, 40, 50], [0.5, 1], [4, 6, 8, 10]), where: wh,
+          figure: (v, f) => evre2(f, { draw: (g, x, y) => g.simge("bike", x + 30, y - 14), w: 60, e1: "① motor çalışıyor: t₁ = " + v.t1 + " s", e2: "② motor kapalı", F: "F = " + v.F + " N", fs: "f = " + v.f + " N" }),
+          text: X((w) => w("Sürücüsüyle birlikte kütlesi {m} kg olan bir elektrikli scooter, düz ve yatay bir yolda durgun hâlden hareket ediyor. Motorun sağladığı sabit ileri kuvvet F = {F} N, yolun ve havanın toplam sürtünme kuvveti f = {f} N'dur (şekil). Sürücü t₁ = {t1} s sonra motoru kapatıyor ve scooter yalnızca sürtünmeyle yavaşlayarak duruyor.",
+            "An electric scooter with its rider, total mass {m} kg, starts from rest on a straight level road. The constant forward force of the motor is F = {F} N and the total friction force of road and air is f = {f} N (figure). After t₁ = {t1} s the rider switches the motor off and the scooter slows down to a stop under friction alone.",
+            "Ein Elektroroller samt Fahrer mit der Gesamtmasse {m} kg fährt auf einer geraden ebenen Straße aus der Ruhe an. Die konstante Vortriebskraft des Motors beträgt F = {F} N, die gesamte Reibungskraft von Straße und Luft f = {f} N (Abbildung). Nach t₁ = {t1} s schaltet der Fahrer den Motor aus, und der Roller kommt allein durch die Reibung zum Stehen.")),
+        },
+        { // k2 market arabası
+          vars: mk([20, 30, 40], [6, 8, 10, 12], [0.5, 1], [2, 3, 4, 5]), where: wh,
+          figure: (v, f) => evre2(f, { draw: (g, x, y) => g.nesne("cart", x, y - 34, 56, 34, ""), w: 56, e1: "① itiliyor: t₁ = " + v.t1 + " s", e2: "② bırakıldı", F: "F = " + v.F + " N", fs: "f = " + v.f + " N" }),
+          text: X((w) => w("Bir marketin düz zemininde, yüküyle birlikte kütlesi {m} kg olan bir alışveriş arabası durgun hâldeyken bir müşteri tarafından t₁ = {t1} s boyunca F = {F} N'luk sabit yatay kuvvetle itiliyor (şekil). Zeminin arabaya uyguladığı toplam sürtünme kuvveti f = {f} N'dur. Müşteri arabayı bırakıyor ve araba yalnızca sürtünmeyle yavaşlayarak duruyor.",
+            "In a supermarket a shopping trolley with its load, total mass {m} kg, is at rest on the level floor and is pushed by a customer with a constant horizontal force F = {F} N for t₁ = {t1} s (figure). The total friction force of the floor on the trolley is f = {f} N. The customer lets go and the trolley slows down to a stop under friction alone.",
+            "Im Supermarkt steht ein Einkaufswagen samt Ladung mit der Gesamtmasse {m} kg auf dem ebenen Boden und wird von einem Kunden t₁ = {t1} s lang mit der konstanten waagerechten Kraft F = {F} N geschoben (Abbildung). Die gesamte Reibungskraft des Bodens auf den Wagen beträgt f = {f} N. Der Kunde lässt los, und der Wagen kommt allein durch die Reibung zum Stehen.")),
+        },
+        { // k3 kamyon
+          vars: mk([3000, 4000, 5000], [1000, 1500, 2000], [0.5, 1], [5, 8, 10]), where: wh,
+          figure: (v, f) => evre2(f, { draw: (g, x, y) => g.car(x, y - 4, 70), w: 70, e1: "① motor kuvveti: t₁ = " + v.t1 + " s", e2: "② motor devre dışı", F: "F = " + v.F + " N", fs: "f = " + v.f + " N" }),
+          text: X((w) => w("Kütlesi {m} kg olan bir kamyon, düz ve yatay bir yolda durgun hâlden kalkıyor. Motorun tekerlekler aracılığıyla sağladığı sabit ileri kuvvet F = {F} N, yolun ve havanın toplam sürtünme kuvveti f = {f} N'dur (şekil). Sürücü t₁ = {t1} s sonra motoru devreden çıkarıyor ve kamyon yalnızca sürtünmeyle yavaşlayarak duruyor.",
+            "A truck of mass {m} kg pulls away from rest on a straight level road. The constant forward force from the engine through the wheels is F = {F} N and the total friction force of road and air is f = {f} N (figure). After t₁ = {t1} s the driver disengages the engine and the truck slows down to a stop under friction alone.",
+            "Ein Lkw der Masse {m} kg fährt auf einer geraden ebenen Straße aus der Ruhe an. Die konstante Vortriebskraft des Motors über die Räder beträgt F = {F} N, die gesamte Reibungskraft von Straße und Luft f = {f} N (Abbildung). Nach t₁ = {t1} s kuppelt der Fahrer den Motor aus, und der Lkw kommt allein durch die Reibung zum Stehen.")),
+        },
+        { // k4 tekne (su direnci sabit varsayılır)
+          vars: mk([200, 300, 400], [40, 60, 80, 100], [0.5, 1], [6, 8, 10]), where: wh,
+          figure: (v, f) => { const s = f.svg(300, 150); const dr = (x, yw) => f.tekne(x + 30, yw - 4, "", 60); s.add(f.su(10, 290, 60), dr(40, 60), f.arrow(102, 42, 152, 42, "acc"), f.text(160, 42, "F = " + v.F + " N", { a: "start", halo: true }), f.text(150, 12, "① motor çalışıyor: t₁ = " + v.t1 + " s", { halo: true }), f.su(10, 290, 130), dr(150, 130), f.arrow(148, 112, 108, 112, "acc"), f.text(104, 112, "f = " + v.f + " N", { a: "end", halo: true }), f.text(150, 80, "② motor kapalı", { halo: true })); return s; },
+          text: X((w) => w("Kütlesi (yükü ve yolcularıyla) {m} kg olan küçük bir tekne, durgun bir gölde durgun hâlden hareket ediyor. Dıştan takma motorun sağladığı sabit ileri itme kuvveti F = {F} N, suyun teknenin hareketine karşı uyguladığı direnç kuvvetinin ise sabit f = {f} N olduğu varsayılıyor (şekil). t₁ = {t1} s sonra motor kapatılıyor ve tekne yalnızca su direnciyle yavaşlayarak duruyor.",
+            "A small boat of mass {m} kg (including load and passengers) sets off from rest on a still lake. The outboard motor gives a constant forward thrust F = {F} N, and the water's resistance to the motion is assumed to be a constant f = {f} N (figure). After t₁ = {t1} s the motor is switched off and the boat slows down to a stop under water resistance alone.",
+            "Ein kleines Boot der Masse {m} kg (samt Ladung und Passagieren) fährt auf einem stillen See aus der Ruhe an. Der Außenbordmotor liefert den konstanten Vortrieb F = {F} N, der Wasserwiderstand gegen die Bewegung wird als konstant f = {f} N angenommen (Abbildung). Nach t₁ = {t1} s wird der Motor abgestellt, und das Boot kommt allein durch den Wasserwiderstand zum Stehen.")),
+        },
+        { // k5 bagaj tepsisi (havalimanı)
+          vars: mk([15, 25, 30], [5, 10, 15], [0.5, 1, 2], [2, 3, 4]), where: wh,
+          figure: (v, f) => evre2(f, { draw: (g, x, y) => g.nesne("tray", x, y - 30, 56, 30, ""), w: 56, e1: "① itiliyor: t₁ = " + v.t1 + " s", e2: "② bırakıldı", F: "F = " + v.F + " N", fs: "f = " + v.f + " N" }),
+          text: X((w) => w("Bir havalimanında kütlesi (bavullarıyla birlikte) {m} kg olan bir bagaj tepsisi, düz yatay bir zeminde durgun hâldeyken bir görevli tarafından t₁ = {t1} s boyunca F = {F} N'luk sabit yatay kuvvetle itiliyor (şekil). Zeminin tepsiye uyguladığı toplam sürtünme kuvveti f = {f} N'dur. Görevli tepsiyi bırakıyor ve tepsi yalnızca sürtünmeyle yavaşlayarak duruyor.",
+            "At an airport a luggage tray with its suitcases, total mass {m} kg, is at rest on a level floor and is pushed by an attendant with a constant horizontal force F = {F} N for t₁ = {t1} s (figure). The total friction force of the floor on the tray is f = {f} N. The attendant lets go and the tray slows down to a stop under friction alone.",
+            "Auf einem Flughafen steht ein Gepäckwagen samt Koffern mit der Gesamtmasse {m} kg auf dem ebenen Boden und wird von einem Mitarbeiter t₁ = {t1} s lang mit der konstanten waagerechten Kraft F = {F} N geschoben (Abbildung). Die gesamte Reibungskraft des Bodens auf den Wagen beträgt f = {f} N. Der Mitarbeiter lässt los, und der Wagen kommt allein durch die Reibung zum Stehen.")),
+        },
+      ],
+    });
+  }
 })();
