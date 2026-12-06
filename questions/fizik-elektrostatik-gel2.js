@@ -221,6 +221,233 @@
       "Identical, uncharged conducting spheres K and L on insulating stands touch each other. {if:r|{if:mt == 0|A glass rod charged positively (+) by rubbing with silk|{if:mt == 1|A glass rod charged positively (+) by rubbing with a paper towel|A positively (+) charged insulating rod}}|{if:mt == 0|A plastic rod charged negatively (−) by rubbing with wool|{if:mt == 1|A plastic comb charged negatively (−) by rubbing with hair|A balloon charged negatively (−) by rubbing with hair}}} is brought near sphere {if:yk|L|K} without touching it. While the {if:r|rod|{if:mt == 2|balloon|rod}} is held in place the spheres are separated, then it is taken away. Therefore,",
       "Die gleichen, ungeladenen, leitenden Kugeln K und L auf isolierenden Ständern berühren sich. {if:r|{if:mt == 0|Ein mit Seide positiv (+) geriebener Glasstab|{if:mt == 1|Ein mit einem Papiertuch positiv (+) geriebener Glasstab|Ein positiv (+) geladener, isolierender Stab}}|{if:mt == 0|Ein mit Wolle negativ (−) geriebener Kunststoffstab|{if:mt == 1|Ein an den Haaren negativ (−) geriebener Kunststoffkamm|Ein an den Haaren negativ (−) geriebener Luftballon}}} wird der Kugel {if:yk|L|K} genähert, ohne sie zu berühren. Während er festgehalten wird, trennt man die Kugeln; danach wird er entfernt. Damit gilt:",
     ),
+    // Kurgular: iki küre (özgün), üç küre dizisi, topraklama ile yükleme, dokunarak (iletimle) yükleme, ayırma/uzaklaştırma sırası
+    scenarios: [
+      {},
+      {
+        vars: {
+          r: { values: [0, 1] }, mt: { values: [0, 1] }, yk: { values: [0, 1] },      // r: 1 → çubuk pozitif; yk: 0 → çubuk K'ye, 1 → M'ye yaklaşır
+          v2: { values: [0, 1, 2] }, v3: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+          c1: { values: [0, 1] }, w1: { values: [0, 1] },
+          kidx: "if(yk == 0, r, 1 - r)",                                  // K'nin yükü: 0 → (+), 1 → (−)
+          a1: "if(c1 == 1, kidx, if(w1 == 0, 1 - kidx, 2))",
+        },
+        where: [],
+        lures: [],
+        statements: [
+          {
+            text: T(
+              "K küresi {if:a1 == 0|pozitif (+) yüklüdür|{if:a1 == 1|negatif (−) yüklüdür|yüksüzdür}}.",
+              "Sphere K is {if:a1 == 0|positively (+)|{if:a1 == 1|negatively (−)|not}} charged.",
+              "Die Kugel K ist {if:a1 == 0|positiv (+)|{if:a1 == 1|negativ (−)|nicht}} geladen.",
+            ),
+            truth: "a1 == kidx",
+          },
+          {
+            text: T(
+              "{if:v2 == 0|L küresi {if:s2|yüksüzdür|yüklüdür}.|{if:v2 == 1|K ve M kürelerinin yükleri {if:s2|eşit büyüklükte ve zıt işaretlidir|aynı işaretlidir}.|Üç kürenin yüklerinin toplamı {if:s2|sıfırdır|sıfırdan farklıdır}.}}",
+              "{if:v2 == 0|Sphere L is {if:s2|uncharged|charged}.|{if:v2 == 1|The charges on K and M are {if:s2|equal in magnitude and opposite in sign|of the same sign}.|The sum of the charges on the three spheres is {if:s2|zero|not zero}.}}",
+              "{if:v2 == 0|Die Kugel L ist {if:s2|ungeladen|geladen}.|{if:v2 == 1|Die Ladungen auf K und M sind {if:s2|betragsgleich und entgegengesetzt|gleichnamig}.|Die Summe der Ladungen der drei Kugeln ist {if:s2|null|nicht null}.}}",
+            ),
+            truth: "s2",
+          },
+          {
+            text: T(
+              "Küreler ayrıldıktan sonra yüklü bir uç küre ile L küresi dokundurulup ayrılırsa {if:v3 == 0|L küresi {if:s3|uç kürenin yüküyle aynı işaretli yüklenir|yüksüz kalır}|uç kürenin yükü {if:s3|yarıya iner|değişmez}}.",
+              "If, after the spheres have been separated, a charged end sphere is touched to L and separated again, {if:v3 == 0|L {if:s3|becomes charged with the same sign as the end sphere|stays uncharged}|the charge on the end sphere {if:s3|is halved|does not change}}.",
+              "Wird nach dem Trennen eine geladene Endkugel mit L in Kontakt gebracht und wieder getrennt, {if:v3 == 0|{if:s3|wird L gleichnamig wie die Endkugel geladen|bleibt L ungeladen}|{if:s3|halbiert sich die Ladung der Endkugel|bleibt die Ladung der Endkugel unverändert}}.",
+            ),
+            truth: "s3",
+          },
+        ],
+        text: T(
+          "Yalıtkan ayaklar üzerindeki yüksüz ve özdeş iletken K, L ve M küreleri yan yana ve birbirine değecek biçimde dizilmiştir (L ortadadır). {if:r|{if:mt == 0|İpek kumaşa sürtülerek pozitif (+) yüklenmiş bir cam çubuk|Kâğıt havluya sürtülerek pozitif (+) yüklenmiş bir cam çubuk}|{if:mt == 0|Yünlü kumaşa sürtülerek negatif (−) yüklenmiş bir plastik çubuk|Saça sürtülerek negatif (−) yüklenmiş bir plastik tarak}}, dokundurulmadan {if:yk == 0|K|M} küresine yaklaştırılıyor. Yüklü cisim yerinde tutulurken küreler birbirinden ayrılıyor, ardından cisim uzaklaştırılıyor. Buna göre,",
+          "Identical, uncharged conducting spheres K, L and M on insulating stands are lined up touching each other (L is in the middle). {if:r|{if:mt == 0|A glass rod charged positively (+) by rubbing with silk|A glass rod charged positively (+) by rubbing with a paper towel}|{if:mt == 0|A plastic rod charged negatively (−) by rubbing with wool|A plastic comb charged negatively (−) by rubbing with hair}} is brought near sphere {if:yk == 0|K|M} without touching it. While the charged object is held in place the spheres are separated, then the object is taken away. Therefore,",
+          "Die gleichen, ungeladenen, leitenden Kugeln K, L und M auf isolierenden Ständern stehen sich berührend nebeneinander (L in der Mitte). {if:r|{if:mt == 0|Ein mit Seide positiv (+) geriebener Glasstab|Ein mit einem Papiertuch positiv (+) geriebener Glasstab}|{if:mt == 0|Ein mit Wolle negativ (−) geriebener Kunststoffstab|Ein an den Haaren negativ (−) geriebener Kunststoffkamm}} wird der Kugel {if:yk == 0|K|M} genähert, ohne sie zu berühren. Während der geladene Körper festgehalten wird, trennt man die Kugeln; danach wird er entfernt. Damit gilt:",
+        ),
+        steps: {
+          tr: [
+            "Uçtaki {if:yk == 0|K|M} küresine yaklaşan cisim, bütün iletken dizide etkiyle yük ayrışması yapar: yakın uç {if:r|negatif (−)|pozitif (+)}, uzak uç {if:r|pozitif (+)|negatif (−)} olur. Ortadaki L'de yük birikmez, yüksüz kalır. Yani K {if:kidx == 0|pozitif (+)|negatif (−)} yüklüdür.",
+            "Cisim yerindeyken küreler ayrıldığı için uçlardaki yükler kürelerde kalır: iki uç küre eşit büyüklükte, zıt yüklüdür; toplam yük sıfırdır, L yüksüzdür.",
+            "Yüklü bir uç küre ile yüksüz L dokundurulursa özdeş küreler yükü eşit paylaşır: L, uç kürenin işaretiyle yüklenir, uç kürenin yükü yarıya iner.",
+          ],
+          en: [
+            "The object near the end sphere {if:yk == 0|K|M} separates charge by induction along the whole conducting row: the near end becomes {if:r|negative (−)|positive (+)}, the far end {if:r|positive (+)|negative (−)}. The middle sphere L collects no charge and stays neutral. So K is {if:kidx == 0|positive (+)|negative (−)}.",
+            "Because the spheres are separated while the object is present, the charges at the ends stay: the two end spheres carry equal and opposite charges; the total charge is zero and L is uncharged.",
+            "If a charged end sphere touches the neutral L, the identical spheres share the charge equally: L gets the sign of the end sphere and the charge on the end sphere is halved.",
+          ],
+          de: [
+            "Der Körper nahe der Endkugel {if:yk == 0|K|M} trennt Ladung durch Influenz in der ganzen leitenden Reihe: Das nahe Ende wird {if:r|negativ (−)|positiv (+)}, das ferne Ende {if:r|positiv (+)|negativ (−)}. Die mittlere Kugel L sammelt keine Ladung und bleibt neutral. Also ist K {if:kidx == 0|positiv (+)|negativ (−)} geladen.",
+            "Da die Kugeln bei anwesendem Körper getrennt werden, bleiben die Ladungen an den Enden: Die beiden Endkugeln tragen gleich große, entgegengesetzte Ladungen; die Gesamtladung ist null, L ist ungeladen.",
+            "Berührt eine geladene Endkugel das neutrale L, teilen sich die gleichen Kugeln die Ladung zu gleichen Teilen: L erhält das Vorzeichen der Endkugel, deren Ladung halbiert sich.",
+          ],
+        },
+      },
+      {
+        vars: {
+          r: { values: [0, 1] }, mt: { values: [0, 1] }, p1: { values: [0, 1] },
+          v2: { values: [0, 1, 2] }, v3: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] }, f: { values: [0, 1] },
+        },
+        where: [],
+        lures: [],
+        statements: [
+          {
+            text: T("K küresi {if:p1|negatif (−)|pozitif (+)} yüklüdür.", "Sphere K is {if:p1|negatively (−)|positively (+)} charged.", "Die Kugel K ist {if:p1|negativ (−)|positiv (+)} geladen."),
+            truth: "p1 == r",
+          },
+          {
+            text: T(
+              "{if:v2 == 0|K ve L kürelerinin yüklerinin toplamı {if:s2|sıfırdan farklıdır|sıfırdır}.|{if:v2 == 1|K ve L küreleri {if:s2|aynı işaretli|zıt işaretli} yüklüdür.|K ve L kürelerinin yük işareti, yaklaştırılan cismin işaretiyle {if:s2|zıttır|aynıdır}.}}",
+              "{if:v2 == 0|The sum of the charges on K and L is {if:s2|not zero|zero}.|{if:v2 == 1|K and L are charged with {if:s2|the same sign|opposite signs}.|The sign of the charge on K and L is {if:s2|opposite to|the same as} that of the charged object.}}",
+              "{if:v2 == 0|Die Summe der Ladungen auf K und L ist {if:s2|nicht null|null}.|{if:v2 == 1|K und L sind {if:s2|gleichnamig|ungleichnamig} geladen.|Das Vorzeichen der Ladung auf K und L ist dem des geladenen Körpers {if:s2|entgegengesetzt|gleich}.}}",
+            ),
+            truth: "s2",
+          },
+          {
+            text: T(
+              "Küreler yeniden dokundurulursa {if:v3 == 0|{if:s3|ikisi de yüklü kalır|ikisi de yüksüz olur}|toplam yük {if:s3|değişmez|sıfır olur}}.",
+              "If the spheres touch again, {if:v3 == 0|{if:s3|both stay charged|both become neutral}|the total charge {if:s3|does not change|becomes zero}}.",
+              "Berühren sich die Kugeln erneut, {if:v3 == 0|{if:s3|bleiben beide geladen|werden beide neutral}|{if:s3|ändert sich die Gesamtladung nicht|wird die Gesamtladung null}}.",
+            ),
+            truth: "s3",
+          },
+        ],
+        text: T(
+          "Yalıtkan ayaklar üzerindeki yüksüz ve özdeş iletken K ve L küreleri birbirine değmektedir. {if:r|{if:mt == 0|İpek kumaşa sürtülerek pozitif (+) yüklenmiş bir cam çubuk|Kâğıt havluya sürtülerek pozitif (+) yüklenmiş bir cam çubuk}|{if:mt == 0|Yünlü kumaşa sürtülerek negatif (−) yüklenmiş bir plastik çubuk|Saça sürtülerek negatif (−) yüklenmiş bir plastik tarak}}, dokundurulmadan K küresine yaklaştırılıyor. Yüklü cisim yerindeyken L küresine {if:f == 0|parmakla dokunulup parmak çekiliyor|su borusuna bağlı iletken bir telle dokunulup tel ayrılıyor}. Daha sonra küreler birbirinden ayrılıyor ve yüklü cisim uzaklaştırılıyor. Buna göre,",
+          "Identical, uncharged conducting spheres K and L on insulating stands touch each other. {if:r|{if:mt == 0|A glass rod charged positively (+) by rubbing with silk|A glass rod charged positively (+) by rubbing with a paper towel}|{if:mt == 0|A plastic rod charged negatively (−) by rubbing with wool|A plastic comb charged negatively (−) by rubbing with hair}} is brought near sphere K without touching it. While the charged object is in place, sphere L is touched {if:f == 0|with a finger, which is then taken away|with a conducting wire attached to a water pipe, which is then removed}. Afterwards the spheres are separated and the charged object is taken away. Therefore,",
+          "Die gleichen, ungeladenen, leitenden Kugeln K und L auf isolierenden Ständern berühren sich. {if:r|{if:mt == 0|Ein mit Seide positiv (+) geriebener Glasstab|Ein mit einem Papiertuch positiv (+) geriebener Glasstab}|{if:mt == 0|Ein mit Wolle negativ (−) geriebener Kunststoffstab|Ein an den Haaren negativ (−) geriebener Kunststoffkamm}} wird der Kugel K genähert, ohne sie zu berühren. Bei anwesendem geladenem Körper wird die Kugel L {if:f == 0|mit dem Finger berührt, der danach weggenommen wird|mit einem leitenden Draht an einem Wasserrohr berührt, der danach entfernt wird}. Anschließend werden die Kugeln getrennt und der geladene Körper wird entfernt. Damit gilt:",
+        ),
+        steps: {
+          tr: [
+            "Yüklü cisim K'ye yaklaşınca küre sistemi etkiyle kutuplanır. L'ye {if:f == 0|parmakla|telle} dokunulunca sistem topraklanır: {if:r|(+) cisim elektronları çektiği için topraktan kürelere elektron geçer|(−) cisim elektronları ittiği için kürelerden toprağa elektron geçer}.",
+            "Bağlantı kesilince küre sisteminde artık net yük vardır; bu yük cisme zıt işaretlidir: {if:r|negatif (−)|pozitif (+)}. Küreler ayrılınca ikisi de aynı işaretli yüklü kalır → K {if:r|negatif (−)|pozitif (+)}; toplam yük sıfır değildir.",
+            "Küreler yeniden dokundurulursa aynı işaretli yükler birbirini nötrlemez, yalnız paylaşılır: ikisi de yüklü kalır, toplam yük korunur (değişmez).",
+          ],
+          en: [
+            "When the charged object approaches K, the pair of spheres is polarised by induction. When L is touched {if:f == 0|with a finger|with the wire}, the system is earthed: {if:r|the (+) object attracts electrons, so electrons flow from the earth to the spheres|the (−) object repels electrons, so electrons flow from the spheres to the earth}.",
+            "When the connection is broken, the spheres carry a net charge opposite in sign to the object: {if:r|negative (−)|positive (+)}. After separation both stay charged with the same sign → K is {if:r|negative (−)|positive (+)}; the total charge is not zero.",
+            "If the spheres touch again, like charges do not cancel but are only shared: both stay charged and the total charge is conserved (does not change).",
+          ],
+          de: [
+            "Nähert sich der geladene Körper K, wird das Kugelpaar durch Influenz polarisiert. Berührt man L {if:f == 0|mit dem Finger|mit dem Draht}, ist das System geerdet: {if:r|Der (+) Körper zieht Elektronen an, daher fließen Elektronen von der Erde zu den Kugeln|Der (−) Körper stößt Elektronen ab, daher fließen Elektronen von den Kugeln zur Erde}.",
+            "Nach dem Trennen der Verbindung tragen die Kugeln eine Nettoladung mit dem dem Körper entgegengesetzten Vorzeichen: {if:r|negativ (−)|positiv (+)}. Nach dem Trennen bleiben beide gleichnamig geladen → K ist {if:r|negativ (−)|positiv (+)}; die Gesamtladung ist nicht null.",
+            "Berühren sich die Kugeln erneut, heben sich gleichnamige Ladungen nicht auf, sondern werden nur verteilt: beide bleiben geladen, die Gesamtladung bleibt erhalten.",
+          ],
+        },
+      },
+      {
+        vars: {
+          r: { values: [0, 1] }, mt: { values: [0, 1] }, p1: { values: [0, 1] },
+          v2: { values: [0, 1, 2] }, v3: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] }, a3: { values: [0, 1] },
+        },
+        where: [],
+        lures: [],
+        statements: [
+          {
+            text: T("K küresi {if:p1|pozitif (+)|negatif (−)} yüklüdür.", "Sphere K is {if:p1|positively (+)|negatively (−)} charged.", "Die Kugel K ist {if:p1|positiv (+)|negativ (−)} geladen."),
+            truth: "p1 == r",
+          },
+          {
+            text: T(
+              "{if:v2 == 0|K ve L kürelerinin yükleri {if:s2|eşit büyüklüktedir|eşit büyüklükte değildir}.|{if:v2 == 1|K ve L küreleri {if:s2|aynı işaretli|zıt işaretli} yüklüdür.|K ve L kürelerinin yüklerinin toplamı {if:s2|sıfırdan farklıdır|sıfırdır}.}}",
+              "{if:v2 == 0|The charges on K and L are {if:s2|equal in magnitude|not equal in magnitude}.|{if:v2 == 1|K and L are charged with {if:s2|the same sign|opposite signs}.|The sum of the charges on K and L is {if:s2|not zero|zero}.}}",
+              "{if:v2 == 0|Die Ladungen auf K und L sind {if:s2|betragsgleich|nicht betragsgleich}.|{if:v2 == 1|K und L sind {if:s2|gleichnamig|ungleichnamig} geladen.|Die Summe der Ladungen auf K und L ist {if:s2|nicht null|null}.}}",
+            ),
+            truth: "s2",
+          },
+          {
+            text: T(
+              "{if:v3 == 0|Yük aktarımı {if:s3|elektronların|protonların} geçişiyle olmuştur.|Dokunma sırasında elektronlar {if:a3 == 0|yüklü cisimden küreye|küreden yüklü cisme} geçmiştir.}",
+              "{if:v3 == 0|The charge was transferred by the movement of {if:s3|electrons|protons}.|During the contact, electrons moved {if:a3 == 0|from the charged object to the sphere|from the sphere to the charged object}.}",
+              "{if:v3 == 0|Die Ladung wurde durch die Bewegung von {if:s3|Elektronen|Protonen} übertragen.|Beim Berühren sind Elektronen {if:a3 == 0|vom geladenen Körper zur Kugel|von der Kugel zum geladenen Körper} gewandert.}",
+            ),
+            truth: "if(v3 == 0, s3 == 1, (a3 == 0) == (r == 0))",
+          },
+        ],
+        text: T(
+          "Yalıtkan ayaklar üzerindeki yüksüz ve özdeş iletken K ve L küreleri birbirine değmektedir. {if:r|{if:mt == 0|İpek kumaşa sürtülerek pozitif (+) yüklenmiş bir cam çubuk|Kâğıt havluya sürtülerek pozitif (+) yüklenmiş bir cam çubuk}|{if:mt == 0|Yünlü kumaşa sürtülerek negatif (−) yüklenmiş bir plastik çubuk|Saça sürtülerek negatif (−) yüklenmiş bir plastik tarak}}, K küresine dokundurulup uzaklaştırılıyor. Daha sonra küreler birbirinden ayrılıyor. Buna göre,",
+          "Identical, uncharged conducting spheres K and L on insulating stands touch each other. {if:r|{if:mt == 0|A glass rod charged positively (+) by rubbing with silk|A glass rod charged positively (+) by rubbing with a paper towel}|{if:mt == 0|A plastic rod charged negatively (−) by rubbing with wool|A plastic comb charged negatively (−) by rubbing with hair}} is touched to sphere K and taken away. Afterwards the spheres are separated. Therefore,",
+          "Die gleichen, ungeladenen, leitenden Kugeln K und L auf isolierenden Ständern berühren sich. {if:r|{if:mt == 0|Ein mit Seide positiv (+) geriebener Glasstab|Ein mit einem Papiertuch positiv (+) geriebener Glasstab}|{if:mt == 0|Ein mit Wolle negativ (−) geriebener Kunststoffstab|Ein an den Haaren negativ (−) geriebener Kunststoffkamm}} wird die Kugel K berührt und wieder entfernt. Danach werden die Kugeln getrennt. Damit gilt:",
+        ),
+        steps: {
+          tr: [
+            "Dokundurmada yük aktarılır: küreler, cisimle aynı işaretli yüklenir. {if:r|(+) cisim kürelerden elektron alır; küreler (+) olur|(−) cisim kürelere elektron verir; küreler (−) olur}. Yani K {if:r|pozitif (+)|negatif (−)} yüklüdür; yer değiştiren yük elektrondur, proton değil.",
+            "Cisim uzaklaştırıldığında özdeş iletken küreler yükü eşit paylaşır: K ve L eşit büyüklükte ve aynı işaretli yüklüdür; toplam yük sıfır değildir.",
+            "Elektronların yönü: {if:r|kürelerden yüklü cisme (cisimde elektron eksiği vardır)|yüklü cisimden kürelere (cisimde elektron fazlası vardır)}.",
+          ],
+          en: [
+            "Contact transfers charge: the spheres get the same sign as the object. {if:r|The (+) object takes electrons from the spheres; the spheres become (+)|The (−) object gives electrons to the spheres; the spheres become (−)}. So K is {if:r|positive (+)|negative (−)}; the moving charges are electrons, not protons.",
+            "When the object is removed, the identical conducting spheres share the charge equally: K and L carry equal charges of the same sign; the total charge is not zero.",
+            "Direction of the electrons: {if:r|from the spheres to the charged object (it lacks electrons)|from the charged object to the spheres (it has excess electrons)}.",
+          ],
+          de: [
+            "Beim Berühren wird Ladung übertragen: Die Kugeln erhalten das Vorzeichen des Körpers. {if:r|Der (+) Körper nimmt den Kugeln Elektronen ab; die Kugeln werden (+)|Der (−) Körper gibt den Kugeln Elektronen; die Kugeln werden (−)}. Also ist K {if:r|positiv (+)|negativ (−)} geladen; es bewegen sich Elektronen, keine Protonen.",
+            "Nach dem Entfernen des Körpers teilen sich die gleichen leitenden Kugeln die Ladung gleichmäßig: K und L tragen gleich große, gleichnamige Ladungen; die Gesamtladung ist nicht null.",
+            "Richtung der Elektronen: {if:r|von den Kugeln zum geladenen Körper (er hat Elektronenmangel)|vom geladenen Körper zu den Kugeln (er hat Elektronenüberschuss)}.",
+          ],
+        },
+      },
+      {
+        vars: {
+          r: { values: [0, 1] }, mt: { values: [0, 1] }, o: { values: [0, 1] },       // o: 0 → önce küreler ayrılır sonra cisim uzaklaşır, 1 → önce cisim uzaklaşır
+          p1: { values: [0, 1] }, c2: { values: [0, 1] }, w2: { values: [0, 1] }, c3: { values: [0, 1] }, w3: { values: [0, 1] },
+          fin: "if(o == 0, r, 2)",                                              // K'nin son yükü: 0 → (+), 1 → (−), 2 → yüksüz
+          a2: "if(c2 == 1, fin, if(fin == 0, 1 + w2, if(fin == 1, 2 * w2, w2)))",
+          f3: "if(o == 0, 0, 2)",                                               // 0 → çekim, 2 → kuvvet yok
+          a3: "if(c3 == 1, f3, if(f3 == 0, 1 + w3, w3))",                       // 1 → itme
+        },
+        where: [],
+        lures: [],
+        statements: [
+          {
+            text: T(
+              "Yüklü cisim K'ye yaklaştırıldığında K küresinde {if:p1|pozitif (+)|negatif (−)} yük toplanır.",
+              "When the charged object is brought near K, {if:p1|positive (+)|negative (−)} charge gathers on sphere K.",
+              "Wird der geladene Körper K genähert, sammelt sich auf der Kugel K {if:p1|positive (+)|negative (−)} Ladung.",
+            ),
+            truth: "p1 == 1 - r",
+          },
+          {
+            text: T(
+              "Son durumda K küresi {if:a2 == 0|pozitif (+) yüklüdür|{if:a2 == 1|negatif (−) yüklüdür|yüksüzdür}}.",
+              "Finally sphere K is {if:a2 == 0|positively (+) charged|{if:a2 == 1|negatively (−) charged|uncharged}}.",
+              "Am Ende ist die Kugel K {if:a2 == 0|positiv (+) geladen|{if:a2 == 1|negativ (−) geladen|ungeladen}}.",
+            ),
+            truth: "a2 == fin",
+          },
+          {
+            text: T(
+              "Son durumda K ile L arasında {if:a3 == 0|çekim kuvveti|{if:a3 == 1|itme kuvveti|elektriksel kuvvet}} {if:a3 == 2|yoktur|vardır}.",
+              "Finally there {if:a3 == 2|is no electric force|is {if:a3 == 0|an attractive|a repulsive} force} between K and L.",
+              "Am Ende {if:a3 == 2|wirkt zwischen K und L keine elektrische Kraft|wirkt zwischen K und L eine {if:a3 == 0|anziehende|abstoßende} Kraft}.",
+            ),
+            truth: "a3 == f3",
+          },
+        ],
+        text: T(
+          "Bir deneyde, birbirine değen ve yalıtkan ayaklar üzerinde duran özdeş, yüksüz iki metal küre (K ve L) kullanılıyor. {if:r|{if:mt == 0|İpek kumaşa sürtülerek pozitif (+) yüklenmiş bir cam çubuk|Kâğıt havluya sürtülerek pozitif (+) yüklenmiş bir cam çubuk}|{if:mt == 0|Yünlü kumaşa sürtülerek negatif (−) yüklenmiş bir plastik çubuk|Saça sürtülerek negatif (−) yüklenmiş bir plastik tarak}}, dokundurulmadan K küresine yaklaştırılıyor. {if:o == 0|Yüklü cisim yerindeyken küreler birbirinden ayrılıyor, sonra cisim uzaklaştırılıyor.|Önce yüklü cisim uzaklaştırılıyor, sonra küreler birbirinden ayrılıyor.} Buna göre,",
+          "In an experiment, two identical, uncharged metal spheres (K and L) stand touching each other on insulating stands. {if:r|{if:mt == 0|A glass rod charged positively (+) by rubbing with silk|A glass rod charged positively (+) by rubbing with a paper towel}|{if:mt == 0|A plastic rod charged negatively (−) by rubbing with wool|A plastic comb charged negatively (−) by rubbing with hair}} is brought near sphere K without touching it. {if:o == 0|While the charged object is in place the spheres are separated, then the object is taken away.|First the charged object is taken away, then the spheres are separated.} Therefore,",
+          "Bei einem Versuch stehen zwei gleiche, ungeladene Metallkugeln (K und L) auf isolierenden Ständern und berühren sich. {if:r|{if:mt == 0|Ein mit Seide positiv (+) geriebener Glasstab|Ein mit einem Papiertuch positiv (+) geriebener Glasstab}|{if:mt == 0|Ein mit Wolle negativ (−) geriebener Kunststoffstab|Ein an den Haaren negativ (−) geriebener Kunststoffkamm}} wird der Kugel K genähert, ohne sie zu berühren. {if:o == 0|Bei anwesendem geladenem Körper werden die Kugeln getrennt, danach wird der Körper entfernt.|Zuerst wird der geladene Körper entfernt, danach werden die Kugeln getrennt.} Damit gilt:",
+        ),
+        steps: {
+          tr: [
+            "Yüklü cisim yaklaşınca etkiyle yük ayrışır: K'de {if:r|negatif (−)|pozitif (+)}, L'de {if:r|pozitif (+)|negatif (−)} yük toplanır (I yargısı).",
+            "{if:o == 0|Küreler cisim yerindeyken ayrıldığından yükler kürelerde kalır: K {if:r|negatif (−)|pozitif (+)}, L {if:r|pozitif (+)|negatif (−)} yüklüdür; yükleri eşit büyüklükte ve zıttır.|Cisim önce uzaklaştırılınca ayrışmış yükler birbirine geri döner (kürelere yük aktarılmadı, sistem yüksüzdü); küreler ayrıldığında ikisi de yüksüzdür.}",
+            "{if:o == 0|Zıt yüklü küreler birbirini çeker.|Yüksüz küreler arasında elektriksel kuvvet yoktur.}",
+          ],
+          en: [
+            "As the charged object approaches, induction separates the charge: K gets {if:r|negative (−)|positive (+)} charge, L gets {if:r|positive (+)|negative (−)} charge (statement I).",
+            "{if:o == 0|Since the spheres are separated while the object is in place, the charges stay: K is {if:r|negative (−)|positive (+)}, L is {if:r|positive (+)|negative (−)}; their charges are equal in magnitude and opposite.|When the object is removed first, the separated charges return to each other (no charge was transferred, the system was neutral); after separation both spheres are uncharged.}",
+            "{if:o == 0|Oppositely charged spheres attract each other.|There is no electric force between uncharged spheres.}",
+          ],
+          de: [
+            "Nähert sich der geladene Körper, trennt Influenz die Ladung: K erhält {if:r|negative (−)|positive (+)}, L {if:r|positive (+)|negative (−)} Ladung (Aussage I).",
+            "{if:o == 0|Da die Kugeln bei anwesendem Körper getrennt werden, bleiben die Ladungen: K ist {if:r|negativ (−)|positiv (+)}, L {if:r|positiv (+)|negativ (−)}; ihre Ladungen sind betragsgleich und entgegengesetzt.|Wird der Körper zuerst entfernt, fließen die getrennten Ladungen zurück (es wurde keine Ladung übertragen, das System war neutral); nach dem Trennen sind beide Kugeln ungeladen.}",
+            "{if:o == 0|Entgegengesetzt geladene Kugeln ziehen sich an.|Zwischen ungeladenen Kugeln wirkt keine elektrische Kraft.}",
+          ],
+        },
+      },
+    ],
   });
 
   // ---------- 4) Üç yük çiftinde Coulomb kuvveti sıralaması (yanılgılı) ----------

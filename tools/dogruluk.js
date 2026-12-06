@@ -2864,6 +2864,28 @@ const SOLVERS = {
   },
   "fiz10-elektrostatik-etki-iki-kure-yargi": {
     statements: (s) => {
+      const k = s.kurgu || 1, rodS = s.r ? 1 : -1;
+      if (k === 2) { // K–L–M dizisi: yakın uç −çubuk, uzak uç +çubuk, orta nötr
+        const qK = s.yk === 0 ? -rodS : rodS, qM = -qK;
+        const kSgn = s.a1 === 0 ? qK > 0 : s.a1 === 1 ? qK < 0 : qK === 0;
+        return [kSgn, s.s2 === 1, s.s3 === 1];             // L yüksüz; K = −M; toplam 0; yarıya inme / aynı işaretli yüklenme doğru
+      }
+      if (k === 3) { // topraklama: net yük −çubuk; küreler aynı işaretli, toplam ≠ 0, yeniden dokununca yük korunur
+        const net = -rodS;
+        return [(s.p1 === 1) === (net < 0), s.s2 === 1, s.s3 === 1];
+      }
+      if (k === 4) { // iletim: küreler çubukla aynı işaretli, eşit
+        const II = s.s2 === 1;
+        const III = s.v3 === 0 ? s.s3 === 1 : (s.a3 === 0) === (rodS < 0); // elektron yönü: (−) çubuk → küre
+        return [(s.p1 === 1) === (rodS > 0), II, III];
+      }
+      if (k === 5) { // sıra: cisim önce çekilirse sistem yüksüz
+        const qK = s.o === 0 ? -rodS : 0;
+        const I = (s.p1 === 1) === (rodS < 0);           // yakın küre −çubuk işaretli yük toplar
+        const II = s.a2 === 0 ? qK > 0 : s.a2 === 1 ? qK < 0 : qK === 0;
+        const III = s.a3 === (s.o === 0 ? 0 : 2);        // zıt yüklü → çekim; yüksüz → kuvvet yok
+        return [I, II, III];
+      }
       const rod = s.r ? 1 : -1, near = s.yk ? "L" : "K";
       const qK = near === "K" ? -rod : rod, qL = -qK;    // eşit büyüklükte zıt yükler
       // II: v2 = 0 büyüklükler eşit, 1 toplam sıfır, 2 elektron fazlası/eksiği eşit ; III: her biçimde yeniden dokununca yük (qK + qL)/2
