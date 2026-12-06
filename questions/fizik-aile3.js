@@ -454,4 +454,92 @@
     });
   }
 
+
+    // ---------- Aile "hareket-yukari-atis" (11 | hareket, zor): yüksek noktadan atış, iki adım / iki cisim ----------
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    // kule + tepede kişi; o: {v0 (etiket), H (etiket), alt (yerdeki cisim ikonu), ek (sağ üst etiket)}
+    const kule = (f, o) => {
+      const s = f.svg(320, 150), yz = 134;
+      s.add(f.zemin("plain", 20, 300, yz), f.kule(110, 40, yz), f.insan(110, 40, ""));
+      s.add(f.arrow(130, 36, 130, 12, "acc", 8), f.text(138, 22, o.v0, { a: "start", halo: true }),
+        f.arrow(70, 88, 70, 42, "acc", 8), f.arrow(70, 90, 70, yz - 2, "acc", 8), f.text(62, 90, o.H, { a: "end", halo: true }));
+      if (o.alt) s.add(o.alt);
+      if (o.ek) s.add(f.text(300, 20, o.ek, { a: "end", cls: "mut", halo: true }));
+      return s;
+    };
+    QB.add({
+      id: "fiz11-hareket-yukari-atis-iki-adim", subject: "fizik", topic: "hareket", grade: 11, level: 3,
+      aile: "hareket-yukari-atis",
+      unit: "s",
+      scenarios: [
+        { // k1 tepeden yukarı atış → yere düşme süresi
+          vars: { v0: { values: [10, 20, 30] }, t: { values: [3, 4, 5, 6, 7] } },
+          where: "5 * t * t - v0 * t > 0",
+          answer: "t", decimals: 0, unit: "s",
+          distractors: ["v0 / 10", "t - v0 / 10", "t + v0 / 10", "sqrt((5 * t * t - v0 * t) / 5)"],
+          figure: (v, f) => kule(f, { v0: "v₀ = " + f.$("v0") + " m/s", H: "H = " + (5 * v.t * v.t - v.v0 * v.t) + " m" }),
+          text: X((w) => w("Yerden {=5*t*t-v0*t:0} m yüksekliğindeki bir kulenin tepesinden bir taş düşey yukarı doğru {v0} m/s hızla fırlatılıyor. Taş, kulenin dibindeki zemine fırlatıldıktan kaç s sonra çarpar? (Hava direnci önemsiz, g = 10 m/s²)",
+            "A stone is thrown vertically upward at {v0} m/s from the top of a tower {=5*t*t-v0*t:0} m above the ground. How many seconds after the throw does it hit the ground at the foot of the tower? (Ignore air resistance, g = 10 m/s²)",
+            "Von der Spitze eines {=5*t*t-v0*t:0} m hohen Turms wird ein Stein mit {v0} m/s senkrecht nach oben geworfen. Wie viele Sekunden nach dem Wurf schlägt er am Fuß des Turms auf dem Boden auf? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Yukarı pozitif, başlangıç noktası kule tepesi: yer değiştirme −H. −H = v₀·t − 5·t².", "Upward positive, origin at the tower top: displacement −H. −H = v₀·t − 5·t².", "Oben positiv, Ursprung an der Turmspitze: Verschiebung −H. −H = v₀·t − 5·t²."),
+            w("5·t² − {v0}·t − {=5*t*t-v0*t:0} = 0 denkleminin pozitif kökü t = {t} s (5·{t}² − {v0}·{t} = {=5*t*t-v0*t:0} sağlanır).", "The positive root of 5·t² − {v0}·t − {=5*t*t-v0*t:0} = 0 is t = {t} s (5·{t}² − {v0}·{t} = {=5*t*t-v0*t:0} holds).", "Die positive Lösung von 5·t² − {v0}·t − {=5*t*t-v0*t:0} = 0 ist t = {t} s (5·{t}² − {v0}·{t} = {=5*t*t-v0*t:0} stimmt).")]),
+        },
+        { // k2 yere çarpma hızı
+          vars: { v0: { values: [10, 20, 30] }, t: { values: [3, 4, 5, 6, 7] } },
+          where: "5 * t * t - v0 * t > 0",
+          answer: "10 * t - v0", decimals: 0, unit: "m/s",
+          distractors: ["v0 + 10 * t", "10 * t", "sqrt(20 * (5 * t * t - v0 * t))", "v0"],
+          figure: (v, f) => kule(f, { v0: "v₀ = " + f.$("v0") + " m/s", H: "H = " + (5 * v.t * v.t - v.v0 * v.t) + " m", ek: "v = ?" }),
+          text: X((w) => w("{=5*t*t-v0*t:0} m yüksekliğindeki bir binanın çatısından bir top düşey yukarı doğru {v0} m/s hızla atılıyor. Top yere çarptığında hızının büyüklüğü kaç m/s olur? (Hava direnci önemsiz, g = 10 m/s²)",
+            "A ball is thrown vertically upward at {v0} m/s from the roof of a building {=5*t*t-v0*t:0} m high. What is the magnitude of its velocity when it hits the ground, in m/s? (Ignore air resistance, g = 10 m/s²)",
+            "Von einem {=5*t*t-v0*t:0} m hohen Gebäudedach wird ein Ball mit {v0} m/s senkrecht nach oben geworfen. Wie groß ist der Betrag seiner Geschwindigkeit beim Aufprall in m/s? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Yükselip aynı seviyeye dönünce hız {v0} m/s aşağı yönlüdür; sonra H kadar daha düşer: v² = v₀² + 2·g·H.", "On returning to the roof level the speed is {v0} m/s downward; then it falls H further: v² = v₀² + 2·g·H.", "Zurück auf Dachhöhe ist die Geschwindigkeit {v0} m/s abwärts; dann fällt er noch H: v² = v₀² + 2·g·H."),
+            w("v² = {v0}² + 20 · {=5*t*t-v0*t:0} = {=v0*v0+20*(5*t*t-v0*t):0}, v = {=10*t-v0:0} m/s.", "v² = {v0}² + 20 · {=5*t*t-v0*t:0} = {=v0*v0+20*(5*t*t-v0*t):0}, v = {=10*t-v0:0} m/s.", "v² = {v0}² + 20 · {=5*t*t-v0*t:0} = {=v0*v0+20*(5*t*t-v0*t):0}, v = {=10*t-v0:0} m/s.")]),
+        },
+        { // k3 toplam süre verilmiş → yükseklik
+          vars: { v0: { values: [10, 20, 30] }, t: { values: [5, 6, 7, 8] } },
+          where: "5 * t * t - v0 * t > 0",
+          answer: "5 * t * t - v0 * t", decimals: 0, unit: "m",
+          distractors: ["5 * t * t + v0 * t", "5 * t * t", "v0 * t", "5 * t * t - v0 * t / 2"],
+          figure: (v, f) => kule(f, { v0: "v₀ = " + f.$("v0") + " m/s", H: "H = ?", ek: "t = " + f.$("t") + " s" }),
+          text: X((w) => w("Bir kulenin tepesinden düşey yukarı doğru {v0} m/s hızla fırlatılan taş, fırlatıldıktan {t} s sonra kulenin dibindeki zemine çarpıyor. Kulenin yüksekliği kaç m'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+            "A stone thrown vertically upward at {v0} m/s from the top of a tower hits the ground at the tower's foot {t} s after being thrown. How tall is the tower, in m? (Ignore air resistance, g = 10 m/s²)",
+            "Ein Stein, der von der Spitze eines Turms mit {v0} m/s senkrecht nach oben geworfen wird, schlägt {t} s nach dem Wurf am Fuß des Turms auf. Wie hoch ist der Turm in m? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Yer değiştirme −H = v₀·t − ½·g·t², buradan H = ½·g·t² − v₀·t.", "Displacement −H = v₀·t − ½·g·t², so H = ½·g·t² − v₀·t.", "Verschiebung −H = v₀·t − ½·g·t², also H = ½·g·t² − v₀·t."),
+            w("H = 5 · {t}² − {v0} · {t} = {=5*t*t:0} − {=v0*t:0} = {=5*t*t-v0*t:0} m.", "H = 5 · {t}² − {v0} · {t} = {=5*t*t:0} − {=v0*t:0} = {=5*t*t-v0*t:0} m.", "H = 5 · {t}² − {v0} · {t} = {=5*t*t:0} − {=v0*t:0} = {=5*t*t-v0*t:0} m.")]),
+        },
+        { // k4 iki cisim: yerden yukarı atılan + yukarıdan bırakılan → karşılaşma süresi
+          vars: { v0: { values: [20, 25, 30, 40] }, H: { values: [10, 20, 30, 40, 50, 60] } },
+          where: "H < v0 * v0 / 5 and abs(10 * H / v0 - round(10 * H / v0)) < 0.000001",
+          answer: "H / v0", decimals: 1, unit: "s",
+          distractors: ["sqrt(H / 5)", "H / (2 * v0)", "H / 10", "v0 / 10"],
+          figure: (v, f) => kule(f, { v0: "A: v₀ = " + f.$("v0") + " m/s", H: "H = " + v.H + " m", ek: "t = ?", alt: f.top(270, 120, 8, "A") + f.top(270, 60, 8, "B") }),
+          text: X((w) => w("Aynı düşey doğru üzerinde, yerden {H} m yukarıdaki B cismi serbest bırakılırken, aynı anda yerden A cismi düşey yukarı doğru {v0} m/s hızla fırlatılıyor. İki cisim fırlatma anından kaç s sonra aynı yükseklikte olur? (Hava direnci önemsiz, g = 10 m/s²)",
+            "On the same vertical line, body B is released from rest {H} m above the ground while, at the same instant, body A is thrown vertically upward from the ground at {v0} m/s. How many seconds after that instant are the two bodies at the same height? (Ignore air resistance, g = 10 m/s²)",
+            "Auf derselben senkrechten Geraden wird Körper B aus {H} m Höhe losgelassen, während im selben Augenblick Körper A vom Boden mit {v0} m/s senkrecht nach oben geworfen wird. Wie viele Sekunden danach befinden sich beide in gleicher Höhe? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Konumlar: y_A = v₀·t − 5·t², y_B = H − 5·t². Eşitlenince yerçekimi terimleri sadeleşir: v₀·t = H.", "Positions: y_A = v₀·t − 5·t², y_B = H − 5·t². Setting them equal, the gravity terms cancel: v₀·t = H.", "Orte: y_A = v₀·t − 5·t², y_B = H − 5·t². Gleichsetzen: Die Schwerkraftterme heben sich auf: v₀·t = H."),
+            w("t = H / v₀ = {H} / {v0} = {=H/v0:1} s.", "t = H / v₀ = {H} / {v0} = {=H/v0:1} s.", "t = H / v₀ = {H} / {v0} = {=H/v0:1} s.")]),
+        },
+        { // k5 iki cisim: karşılaşma yüksekliği
+          vars: { v0: { values: [20, 25, 30, 40] }, H: { values: [10, 20, 30, 40, 50, 60] } },
+          where: "H < v0 * v0 / 5 and abs(10 * (H - 5 * H * H / (v0 * v0)) - round(10 * (H - 5 * H * H / (v0 * v0)))) < 0.000001",
+          answer: "H - 5 * H * H / (v0 * v0)", decimals: 1, unit: "m",
+          distractors: ["H / 2", "H - 2.5 * H * H / (v0 * v0)", "5 * H * H / (v0 * v0)", "H + 5 * H * H / (v0 * v0)"],
+          figure: (v, f) => kule(f, { v0: "A: v₀ = " + f.$("v0") + " m/s", H: "H = " + v.H + " m", ek: "y = ?", alt: f.top(270, 120, 8, "A") + f.top(270, 60, 8, "B") }),
+          text: X((w) => w("Aynı düşey doğru üzerinde, yerden {H} m yukarıdaki B cismi serbest bırakılırken, aynı anda yerden A cismi düşey yukarı doğru {v0} m/s hızla fırlatılıyor. Cisimler karşılaştıklarında yerden kaç m yüksekte olurlar? (Hava direnci önemsiz, g = 10 m/s²)",
+            "On the same vertical line, body B is released from rest {H} m above the ground while, at the same instant, body A is thrown vertically upward from the ground at {v0} m/s. How high above the ground are the bodies when they meet, in m? (Ignore air resistance, g = 10 m/s²)",
+            "Auf derselben senkrechten Geraden wird Körper B aus {H} m Höhe losgelassen, während im selben Augenblick Körper A vom Boden mit {v0} m/s senkrecht nach oben geworfen wird. In welcher Höhe über dem Boden treffen sich die Körper, in m? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Karşılaşma süresi v₀·t = H ⇒ t = H/v₀ = {=H/v0:2} s.", "Meeting time: v₀·t = H ⇒ t = H/v₀ = {=H/v0:2} s.", "Treffzeit: v₀·t = H ⇒ t = H/v₀ = {=H/v0:2} s."),
+            w("Yükseklik: y = H − 5·t² = {H} − 5 · {=H/v0:2}² = {=H-5*H*H/(v0*v0):1} m.", "Height: y = H − 5·t² = {H} − 5 · {=H/v0:2}² = {=H-5*H*H/(v0*v0):1} m.", "Höhe: y = H − 5·t² = {H} − 5 · {=H/v0:2}² = {=H-5*H*H/(v0*v0):1} m.")]),
+        },
+      ],
+    });
+  }
+
 })();

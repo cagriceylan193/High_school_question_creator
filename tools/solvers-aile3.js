@@ -89,4 +89,17 @@ S["fiz11-hareket-yukari-atis-ters"] = (s) => {
   return atis(ara((v0) => atis(v0).tTop, s.t, 100)).ymax;
 };
 
+S["fiz11-hareket-yukari-atis-iki-adim"] = (s) => {
+  // bağımsız: kule tepesinden yukarı atış (k1-k3) ve iki cisim (k4-k5) zaman adımlarıyla benzetilir; g = 10
+  const g = 10, dt = 2e-4, k = s.kurgu;
+  const H = k === 1 || k === 2 ? 5 * s.t * s.t - s.v0 * s.t : 0; // kulenin yüksekliği (k1/k2: gösterilen değer)
+  const dus = (h0, v0) => { let y = h0, v = v0, t = 0; while (y > 0) { y += (v - g * dt / 2) * dt; v -= g * dt; t += dt; } return { t, v: -v }; };
+  if (k === 1) return dus(H, s.v0).t;
+  if (k === 2) return dus(H, s.v0).v;
+  if (k === 3) { let lo = 0, hi = 1000; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (dus(m, s.v0).t < s.t) lo = m; else hi = m; } return (lo + hi) / 2; }
+  let yA = 0, vA = s.v0, yB = s.H, vB = 0, t = 0;
+  while (yA < yB) { yA += (vA - g * dt / 2) * dt; vA -= g * dt; yB += (vB - g * dt / 2) * dt; vB -= g * dt; t += dt; }
+  return k === 4 ? t : (yA + yB) / 2;
+};
+
 module.exports = S;
