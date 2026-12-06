@@ -42,5 +42,17 @@ S["fiz11-enerji-kaykay-yazili"] = {
   },
 };
 
+// yay-kütle sistemi: serbest bırakılana dek hız Verlet ile (yay sabiti k, ilk sıkışma x0, kütle m)
+const yayHiz = (k, x0, m) => { const dt = 1e-6; let x = x0, v = 0, a = -k * x / m; while (x > 0) { x += v * dt + 0.5 * a * dt * dt; const an = -k * x / m; v += 0.5 * (a + an) * dt; a = an; } return Math.abs(v); };
+
+S["fiz11-enerji-yay-hiz"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yayHiz(s.k, s.x / 100, s.m);
+  if (k === 2) return yayHiz(s.k, s.x / 100, s.mg / 1000);
+  if (k === 3) return yayHiz(s.kc * 100, s.x / 100, s.m);
+  if (k === 4) { const k0 = 1000, x0 = Math.sqrt(2 * s.E / k0); return yayHiz(k0, x0, s.m); } // yay sabiti seçimi sonucu değiştirmez
+  return yayHiz(s.F / (s.x / 100), s.x / 100, s.m);
+};
+
 
 module.exports = S;

@@ -306,4 +306,92 @@
     });
   }
 
+  // ---------- Aile "enerji-yay" (11 | enerji, kolay): sıkışmış yayın enerjisi → hız, ½kx² = ½mv² ----------
+  {
+    // yay sahnesi: tur (nesne türü), ad, bw/bh, xEt (sıkışma yazısı), ek: ek etiket [x, y, yazı]
+    const yay = (f, tur, bw, bh, xEt, ek) => {
+      const s = f.svg(340, 150);
+      s.add(f.yayAtici({ xW: 20, yz: 112, xb: 62, bw, bh, tur, ad: "m", x2: 320, xDoga: 100, xEt }));
+      if (ek) s.add(f.text(ek[0], ek[1], ek[2], { cls: "mut", halo: true }));
+      return s;
+    };
+    QB.add({
+      id: "fiz11-enerji-yay-hiz", subject: "fizik", topic: "enerji", grade: 11, level: 1,
+      aile: "enerji-yay",
+      unit: "m/s", decimals: 0,
+      scenarios: [
+        { // k1 tahta blok: k (N/m), x (cm), m (kg)
+          vars: { k: { values: [200, 400, 800, 1600] }, m: { values: [0.5, 1, 2, 4] }, x: { values: [10, 20, 30] }, v: "x / 100 * sqrt(k / m)" },
+          where: "abs(v - round(v)) < 0.000001",
+          answer: "x / 100 * sqrt(k / m)", decimals: 0, unit: "m/s",
+          distractors: ["x / 100 * k / m", "sqrt(k / m)", "x / 100 * sqrt(2 * k / m)", "x / 100 * sqrt(k * m)"],
+          figure: (v, f) => yay(f, "wood", 40, 28, "x = " + f.n(v.x) + " cm", [200, 60, "k = " + f.n(v.k) + " N/m"]),
+          text: X((w) => w("Yay sabiti {k} N/m olan bir yay, duvara bağlıdır ve sürtünmesiz yatay zeminde {m} kg kütleli tahta bir blok tarafından {x} cm sıkıştırılmıştır. Blok serbest bırakılırsa yayın doğal boyuna geldiği anda sürati kaç m/s olur?",
+            "A spring with spring constant {k} N/m is attached to a wall and compressed by {x} cm by a wooden block of mass {m} kg on a frictionless horizontal floor. If the block is released, what is its speed at the moment the spring reaches its natural length, in m/s?",
+            "Eine Feder mit der Federkonstante {k} N/m ist an einer Wand befestigt und wird von einem Holzklotz der Masse {m} kg auf reibungsfreiem waagerechtem Boden um {x} cm zusammengedrückt. Wie groß ist die Geschwindigkeit des Klotzes, wenn er losgelassen wird und die Feder ihre natürliche Länge erreicht, in m/s?")),
+          steps: X((w) => [
+            w("Yayın depoladığı enerji kinetik enerjiye dönüşür: ½·k·x² = ½·m·v² → v = x·√(k/m). Sıkışma x = {x} cm = {=x/100:2} m.", "The energy stored in the spring turns into kinetic energy: ½·k·x² = ½·m·v² → v = x·√(k/m). Compression x = {x} cm = {=x/100:2} m.", "Die in der Feder gespeicherte Energie wird zu Bewegungsenergie: ½·k·x² = ½·m·v² → v = x·√(k/m). Stauchung x = {x} cm = {=x/100:2} m."),
+            w("v = {=x/100:2} · √({k} / {m}) = {=x/100:2} · {=sqrt(k/m):1} = {=x/100*sqrt(k/m):0} m/s.", "v = {=x/100:2} · √({k} / {m}) = {=x/100:2} · {=sqrt(k/m):1} = {=x/100*sqrt(k/m):0} m/s.", "v = {=x/100:2} · √({k} / {m}) = {=x/100:2} · {=sqrt(k/m):1} = {=x/100*sqrt(k/m):0} m/s."),
+          ]),
+        },
+        { // k2 hokey diski: kütle gram
+          vars: { k: { values: [250, 400, 1000, 2500] }, mg: { values: [100, 160, 250, 400] }, x: { values: [4, 5, 8, 10] }, v: "x / 100 * sqrt(k / (mg / 1000))" },
+          where: "abs(v - round(v)) < 0.000001",
+          answer: "x / 100 * sqrt(k / (mg / 1000))", decimals: 0, unit: "m/s",
+          distractors: ["x / 100 * sqrt(k / mg)", "x / 100 * sqrt(k * mg / 1000)", "x * sqrt(k / (mg / 1000))", "x / 100 * k / (mg / 1000)"],
+          figure: (v, f) => yay(f, "puck", 40, 22, "x = " + f.n(v.x) + " cm", [200, 60, "k = " + f.n(v.k) + " N/m"]),
+          text: X((w) => w("Buz pistinde, yay sabiti {k} N/m olan bir yay tabancası kütlesi {mg} g olan bir hokey diskini {x} cm sıkıştırıyor. Buz ile disk arasındaki sürtünme önemsizdir. Disk serbest bırakıldığında yay doğal boyuna geldiği anda diskin sürati kaç m/s olur?",
+            "On an ice rink, a spring launcher with spring constant {k} N/m compresses an ice-hockey puck of mass {mg} g by {x} cm. Friction between the ice and the puck is negligible. When the puck is released, what is its speed at the moment the spring reaches its natural length, in m/s?",
+            "Auf einer Eisbahn drückt ein Federschussgerät mit der Federkonstante {k} N/m einen Eishockey-Puck der Masse {mg} g um {x} cm zusammen. Die Reibung zwischen Eis und Puck ist vernachlässigbar. Wie groß ist die Geschwindigkeit des Pucks, wenn er losgelassen wird und die Feder ihre natürliche Länge erreicht, in m/s?")),
+          steps: X((w) => [
+            w("Birimleri SI'ya çevir: m = {mg} g = {=mg/1000:3} kg, x = {x} cm = {=x/100:2} m. Enerji korunur: ½·k·x² = ½·m·v².", "Convert to SI: m = {mg} g = {=mg/1000:3} kg, x = {x} cm = {=x/100:2} m. Energy is conserved: ½·k·x² = ½·m·v².", "In SI umrechnen: m = {mg} g = {=mg/1000:3} kg, x = {x} cm = {=x/100:2} m. Die Energie bleibt erhalten: ½·k·x² = ½·m·v²."),
+            w("v = x·√(k/m) = {=x/100:2} · √({k} / {=mg/1000:3}) = {=x/100*sqrt(k/(mg/1000)):0} m/s.", "v = x·√(k/m) = {=x/100:2} · √({k} / {=mg/1000:3}) = {=x/100*sqrt(k/(mg/1000)):0} m/s.", "v = x·√(k/m) = {=x/100:2} · √({k} / {=mg/1000:3}) = {=x/100*sqrt(k/(mg/1000)):0} m/s."),
+          ]),
+        },
+        { // k3 oyuncak araba: k (N/cm)
+          vars: { kc: { values: [1, 2, 4, 8] }, m: { values: [0.25, 0.5, 1, 2] }, x: { values: [5, 10, 20] }, v: "x / 100 * sqrt(100 * kc / m)" },
+          where: "abs(v - round(v)) < 0.000001",
+          answer: "x / 100 * sqrt(100 * kc / m)", decimals: 0, unit: "m/s",
+          distractors: ["x / 100 * sqrt(kc / m)", "x / 100 * 100 * kc / m", "x * sqrt(100 * kc / m)", "x / 100 * sqrt(200 * kc / m)"],
+          figure: (v, f) => yay(f, "cart", 44, 26, "x = " + f.n(v.x) + " cm", [200, 60, "k = " + f.n(v.kc) + " N/cm"]),
+          text: X((w) => w("Bir dinamik laboratuvarında, yay sabiti {kc} N/cm olan bir yay, kütlesi {m} kg olan bir arabayı sürtünmesiz rayda {x} cm sıkıştırılmış hâlde tutmaktadır. Araba serbest bırakıldığında yayın doğal boyuna geldiği anda sürati kaç m/s olur?",
+            "In a mechanics lab, a spring of spring constant {kc} N/cm holds a cart of mass {m} kg compressed by {x} cm on a frictionless track. When the cart is released, what is its speed at the moment the spring reaches its natural length, in m/s?",
+            "In einem Mechaniklabor hält eine Feder mit der Federkonstante {kc} N/cm einen Wagen der Masse {m} kg auf einer reibungsfreien Schiene um {x} cm zusammengedrückt. Wie groß ist die Geschwindigkeit des Wagens, wenn er losgelassen wird und die Feder ihre natürliche Länge erreicht, in m/s?")),
+          steps: X((w) => [
+            w("Yay sabitini N/m'ye çevir: k = {kc} N/cm = {=100*kc:0} N/m; x = {x} cm = {=x/100:2} m.", "Convert the spring constant to N/m: k = {kc} N/cm = {=100*kc:0} N/m; x = {x} cm = {=x/100:2} m.", "Federkonstante in N/m umrechnen: k = {kc} N/cm = {=100*kc:0} N/m; x = {x} cm = {=x/100:2} m."),
+            w("½·k·x² = ½·m·v² → v = x·√(k/m) = {=x/100:2} · √({=100*kc:0} / {m}) = {=x/100*sqrt(100*kc/m):0} m/s.", "½·k·x² = ½·m·v² → v = x·√(k/m) = {=x/100:2} · √({=100*kc:0} / {m}) = {=x/100*sqrt(100*kc/m):0} m/s.", "½·k·x² = ½·m·v² → v = x·√(k/m) = {=x/100:2} · √({=100*kc:0} / {m}) = {=x/100*sqrt(100*kc/m):0} m/s."),
+          ]),
+        },
+        { // k4 yayda depolanan enerji verilmiş
+          vars: { E: { values: [0.5, 1, 2, 4.5, 8] }, m: { values: [0.25, 0.5, 1, 2, 4] }, x: { values: [10, 15, 20] }, v: "sqrt(2 * E / m)" },
+          where: "abs(v - round(v)) < 0.000001",
+          answer: "sqrt(2 * E / m)", decimals: 0, unit: "m/s",
+          distractors: ["sqrt(E / m)", "2 * E / m", "E / m", "sqrt(2 * E * m)"],
+          figure: (v, f) => yay(f, "robot", 40, 30, "x = " + f.n(v.x) + " cm", [200, 60, "E = " + f.n(v.E) + " J"]),
+          text: X((w) => w("Oyuncak bir robotun itme mekanizması, sürtünmesiz zeminde yayı {x} cm sıkıştırılmış hâlde tutuyor ve yayda {E} J enerji depolanmıştır. Robotun kütlesi {m} kg olduğuna göre, kilit açıldığında yay doğal boyuna geldiği anda robotun sürati kaç m/s olur?",
+            "The pushing mechanism of a toy robot holds its spring compressed by {x} cm on a frictionless floor, and {E} J of energy is stored in the spring. If the mass of the robot is {m} kg, what is its speed at the moment the spring reaches its natural length after the latch is released, in m/s?",
+            "Der Schiebemechanismus eines Spielzeugroboters hält seine Feder auf reibungsfreiem Boden um {x} cm zusammengedrückt; in der Feder sind {E} J Energie gespeichert. Die Masse des Roboters beträgt {m} kg. Wie groß ist seine Geschwindigkeit, wenn nach dem Lösen der Sperre die Feder ihre natürliche Länge erreicht, in m/s?")),
+          steps: X((w) => [
+            w("Yayın depoladığı enerjinin tamamı robotun kinetik enerjisine dönüşür: E = ½·m·v² (sıkışma miktarı gerekmez).", "All of the energy stored in the spring becomes the robot's kinetic energy: E = ½·m·v² (the compression is not needed).", "Die gesamte in der Feder gespeicherte Energie wird zur Bewegungsenergie des Roboters: E = ½·m·v² (die Stauchung wird nicht gebraucht)."),
+            w("v = √(2·E/m) = √(2 · {E} / {m}) = {=sqrt(2*E/m):0} m/s.", "v = √(2·E/m) = √(2 · {E} / {m}) = {=sqrt(2*E/m):0} m/s.", "v = √(2·E/m) = √(2 · {E} / {m}) = {=sqrt(2*E/m):0} m/s."),
+          ]),
+        },
+        { // k5 yayı sıkıştırmak için gereken kuvvet verilmiş
+          vars: { F: { values: [20, 40, 80, 120, 200] }, x: { values: [10, 20, 25, 40] }, m: { values: [0.5, 1, 2, 4] }, v: "sqrt(F * x / 100 / m)" },
+          where: "abs(v - round(v)) < 0.000001",
+          answer: "sqrt(F * x / 100 / m)", decimals: 0, unit: "m/s",
+          distractors: ["sqrt(2 * F * x / 100 / m)", "sqrt(F * x / m)", "F * x / 100 / m", "sqrt(F / m)"],
+          figure: (v, f) => yay(f, "crate", 40, 30, "x = " + f.n(v.x) + " cm", [200, 60, "F = " + f.n(v.F) + " N"]),
+          text: X((w) => w("Bir yayı {x} cm sıkıştırıp o konumda tutmak için {F} N'luk bir kuvvet gerekiyor. Bu yay, sürtünmesiz zeminde {x} cm sıkıştırılmış hâlde duran {m} kg kütleli bir sandığa dayalıdır. Sandık serbest bırakıldığında yay doğal boyuna geldiği anda sandığın sürati kaç m/s olur?",
+            "A force of {F} N is needed to compress a spring by {x} cm and hold it there. This spring is pressed against a crate of mass {m} kg on a frictionless floor, compressed by {x} cm. When the crate is released, what is its speed at the moment the spring reaches its natural length, in m/s?",
+            "Um eine Feder um {x} cm zusammenzudrücken und dort zu halten, ist eine Kraft von {F} N nötig. Diese Feder liegt an einer Kiste der Masse {m} kg auf reibungsfreiem Boden an und ist um {x} cm gestaucht. Wie groß ist die Geschwindigkeit der Kiste, wenn sie losgelassen wird und die Feder ihre natürliche Länge erreicht, in m/s?")),
+          steps: X((w) => [
+            w("Yay sabiti: k = F/x = {F} / {=x/100:2} = {=F/(x/100):0} N/m. Depolanan enerji ½·k·x² = ½·F·x = ½ · {F} · {=x/100:2} = {=F*x/200:2} J.", "Spring constant: k = F/x = {F} / {=x/100:2} = {=F/(x/100):0} N/m. Stored energy ½·k·x² = ½·F·x = ½ · {F} · {=x/100:2} = {=F*x/200:2} J.", "Federkonstante: k = F/x = {F} / {=x/100:2} = {=F/(x/100):0} N/m. Gespeicherte Energie ½·k·x² = ½·F·x = ½ · {F} · {=x/100:2} = {=F*x/200:2} J."),
+            w("½·m·v² = {=F*x/200:2} J → v = √(2 · {=F*x/200:2} / {m}) = {=sqrt(F*x/100/m):0} m/s.", "½·m·v² = {=F*x/200:2} J → v = √(2 · {=F*x/200:2} / {m}) = {=sqrt(F*x/100/m):0} m/s.", "½·m·v² = {=F*x/200:2} J → v = √(2 · {=F*x/200:2} / {m}) = {=sqrt(F*x/100/m):0} m/s."),
+          ]),
+        },
+      ],
+    });
+  }
+
 })();
