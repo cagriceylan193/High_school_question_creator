@@ -866,7 +866,7 @@
           distractors: ["10 * L / h", "10", "10 * h", "5 * h / L"],
           figure: (v, f) => {
             const s = f.svg(320, 140), o = { x: 40, yb: 120, L: 230, aci: Math.asin(v.h / v.L) * 180 / Math.PI, aciEt: "", blok: { s: 0.5, et: "m" }, zemin: false };
-            s.add(f.egikDuzlem(o), f.text(250, 70, "h = " + f.$("h") + " m", { a: "start", halo: true }), f.text(120, 90, "L = " + f.$("L") + " m", { a: "end", halo: true }));
+            s.add(f.egikDuzlem(o), f.text(278, 70, "h = " + f.$("h") + " m", { a: "start", halo: true }), f.text(112, 74, "L = " + f.$("L") + " m", { a: "end", halo: true }));
             return s;
           },
           text: X((w) => w("Sürtünmesiz eğik bir düzlemin uzunluğu {L} m, yüksekliği {h} m'dir. Düzlemin üzerinde serbest bırakılan bir blok, düzlem boyunca kaç m/s² ivmeyle aşağı kayar? (g = 10 m/s²)",
@@ -882,7 +882,7 @@
           distractors: ["m * (10 - a)", "m * a", "10 * m", "m * (10 + a) / 2"],
           figure: (v, f) => {
             const s = f.svg(320, 140);
-            s.add(f.rect(120, 20, 80, 100, "ln", 1), f.kisi(160, 118, 56, 1), f.arrow(220, 100, 220, 40, "acc", 9), f.text(230, 70, "a = " + f.$("a") + " m/s²", { a: "start", halo: true }), f.text(160, 14, "m = " + f.$("m") + " kg", { halo: true }), f.rect(140, 118, 40, 4, "obj", 1));
+            s.add(f.rect(120, 30, 80, 90, "ln", 1), f.kisi(160, 118, 56, 1), f.arrow(220, 100, 220, 40, "acc", 9), f.text(230, 70, "a = " + f.$("a") + " m/s²", { a: "start", halo: true }), f.text(160, 18, "m = " + f.$("m") + " kg", { halo: true }), f.rect(140, 118, 40, 4, "obj", 1));
             return s;
           },
           text: X((w) => w("Kütlesi {m} kg olan bir kişi, yukarı yönde {a} m/s² ivmeyle hızlanan bir asansörde bulunan bir baskül üzerinde duruyor. Baskül kişiye kaç N'luk tepki kuvveti uygular? (g = 10 m/s²)",
