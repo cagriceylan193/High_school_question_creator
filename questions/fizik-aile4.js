@@ -664,4 +664,90 @@
       ],
     });
   }
+
+  // ---------- Aile "kuvvet-iki-evre" (zor): kuvvetli hızlanma evresi + kuvvet kalkınca yavaşlama evresi ----------
+  { // blok kapsamı
+    // yatay iki evre şekli: üstte F etkili, altta F = 0; o: {draw(f, x, yZ), w, e1, e2, F, fs, ek}
+    const evre = (f, o) => {
+      const s = f.svg(300, 150), yA = 60, yB = 130;
+      s.add(f.ground(10, 290, yA), f.ground(10, 290, yB));
+      s.add(o.draw(f, 40, yA), f.arrow(40 + o.w + 2, yA - 18, 40 + o.w + 52, yA - 18, "acc"), f.text(40 + o.w + 60, yA - 18, o.F, { a: "start", halo: true }), f.text(150, 12, o.e1, { halo: true }));
+      s.add(o.draw(f, 150, yB), f.arrow(148, yB - 14, 108, yB - 14, "acc"), f.text(104, yB - 14, o.fs, { a: "end", halo: true }), f.text(150, 80, o.e2, { halo: true }));
+      return s;
+    };
+    const yazi = (tr) => tr;
+    const kara = (f, x, y) => f.car(x, y - 4, 60);
+    QB.add({
+      id: "fiz9-kuvvet-iki-evre-zor", subject: "fizik", topic: "kuvvet", grade: 9, level: 3,
+      aile: "kuvvet-iki-evre",
+      unit: "m", decimals: 0,
+      scenarios: [
+        { // k1 otomobil: motor itmesi t₁ süre, sonra boşa alma; toplam yol
+          vars: { m: { values: [1000, 1200, 1500] }, f: { values: [300, 400, 500, 600] }, a1: { values: [1, 1.5, 2] }, t1: { values: [5, 8, 10] }, F: "f + m * a1", v: "a1 * t1", x1: "0.5 * a1 * t1^2", x2: "v * v * m / (2 * f)", xT: "x1 + x2" },
+          where: ["abs(F - round(F)) < 0.000001", "v <= 30", "abs(xT - round(xT)) < 0.000001", "xT <= 1500"],
+          unit: "m", answer: "xT", distractors: ["x1", "x2", "v * t1", "x1 + x2 + v"],
+          figure: (v, f) => evre(f, { draw: (g, x, y) => g.car(x, y - 4, 60), w: 60, e1: "① F etkili (t₁ = " + v.t1 + " s)", e2: "② F = 0, yalnız sürtünme", F: "F = " + v.F + " N", fs: "f = " + v.f + " N" }),
+          steps: X((w) => [
+            w("1. evre: a₁ = (F − f) / m = ({F} − {f}) / {m} = {a1} m/s²; t₁ sonunda hız v = a₁·t₁ = {v:1} m/s, alınan yol x₁ = ½·a₁·t₁² = {x1:1} m.", "Phase 1: a₁ = (F − f) / m = ({F} − {f}) / {m} = {a1} m/s²; at the end of t₁ the speed is v = a₁·t₁ = {v:1} m/s and the distance covered is x₁ = ½·a₁·t₁² = {x1:1} m.", "Phase 1: a₁ = (F − f) / m = ({F} − {f}) / {m} = {a1} m/s²; am Ende von t₁ ist v = a₁·t₁ = {v:1} m/s und die Strecke x₁ = ½·a₁·t₁² = {x1:1} m."),
+            w("2. evre: yalnız sürtünme yavaşlatır: a₂ = f / m = {=f/m:2} m/s²; durana kadar x₂ = v² / (2·a₂) = {x2:1} m. Toplam yol x = x₁ + x₂ = {xT:0} m.", "Phase 2: only friction slows the car: a₂ = f / m = {=f/m:2} m/s²; until it stops x₂ = v² / (2·a₂) = {x2:1} m. Total distance x = x₁ + x₂ = {xT:0} m.", "Phase 2: nur die Reibung bremst: a₂ = f / m = {=f/m:2} m/s²; bis zum Stillstand x₂ = v² / (2·a₂) = {x2:1} m. Gesamtstrecke x = x₁ + x₂ = {xT:0} m."),
+          ]),
+          text: X((w) => w("Kütlesi {m} kg olan bir otomobil, düz ve yatay bir yolda durgun hâlden harekete geçiyor. Motorun tekerlekler aracılığıyla sağladığı sabit ileri kuvvet F = {F} N, yolun (ve havanın) toplam sürtünme kuvveti f = {f} N'dur. Sürücü t₁ = {t1} s sonra motoru tamamen devreden çıkarıyor (F = 0) ve araç, sürtünme kuvvetiyle yavaşlayarak duruyor. Aracın hareketi boyunca aldığı toplam yol kaç m'dir?",
+            "A car of mass {m} kg starts from rest on a straight level road. The constant forward force from the engine through the wheels is F = {F} N and the total friction force of road and air is f = {f} N. After t₁ = {t1} s the driver disengages the engine completely (F = 0) and the car slows down to a stop under friction alone. What total distance does the car cover, in m?",
+            "Ein Pkw der Masse {m} kg startet auf einer geraden ebenen Straße aus der Ruhe. Die konstante Vortriebskraft des Motors über die Räder beträgt F = {F} N, die gesamte Reibungskraft von Straße und Luft f = {f} N. Nach t₁ = {t1} s kuppelt der Fahrer den Motor ganz aus (F = 0), und der Wagen kommt allein durch die Reibung zum Stehen. Welche Gesamtstrecke legt der Pkw zurück, in m?")),
+        },
+        { // k2 kızak: çocuk iter, bırakır; toplam süre
+          vars: { m: { values: [30, 40, 50] }, f: { values: [10, 15, 20, 25] }, a1: { values: [0.5, 1, 1.5] }, t1: { values: [2, 3, 4, 5] }, F: "f + m * a1", v: "a1 * t1", a2: "f / m", t2: "v / a2", tT: "t1 + t2" },
+          where: ["abs(F - round(F)) < 0.000001", ex("tT", 2), "tT <= 30"],
+          unit: "s", decimals: 2, answer: "tT", distractors: ["t1", "t2", "t1 + v / a1", "2 * t1"],
+          figure: (v, f) => evre(f, { draw: (g, x, y) => g.nesne("sled", x, y - 34, 56, 34, ""), w: 56, e1: "① itme: t₁ = " + v.t1 + " s", e2: "② bırakıldı: yalnız sürtünme", F: "F = " + v.F + " N", fs: "f = " + v.f + " N" }),
+          steps: X((w) => [
+            w("İtme evresi: a₁ = (F − f) / m = ({F} − {f}) / {m} = {a1} m/s²; t₁ sonunda v = a₁·t₁ = {v:2} m/s.", "Pushing phase: a₁ = (F − f) / m = ({F} − {f}) / {m} = {a1} m/s²; at the end of t₁ v = a₁·t₁ = {v:2} m/s.", "Schiebephase: a₁ = (F − f) / m = ({F} − {f}) / {m} = {a1} m/s²; am Ende von t₁ gilt v = a₁·t₁ = {v:2} m/s."),
+            w("Kızak serbest bırakılınca a₂ = f / m = {a2:2} m/s² ile yavaşlar: t₂ = v / a₂ = {t2:2} s. Toplam süre t = t₁ + t₂ = {tT:2} s.", "Once released the sled decelerates at a₂ = f / m = {a2:2} m/s²: t₂ = v / a₂ = {t2:2} s. Total time t = t₁ + t₂ = {tT:2} s.", "Nach dem Loslassen bremst der Schlitten mit a₂ = f / m = {a2:2} m/s²: t₂ = v / a₂ = {t2:2} s. Gesamtzeit t = t₁ + t₂ = {tT:2} s."),
+          ]),
+          text: X((w) => w("Kütlesi (üzerindeki çocukla birlikte) {m} kg olan bir kızak, yatay ve düz bir kar yüzeyinde durgun hâldeyken bir yetişkin tarafından arkadan t₁ = {t1} s boyunca F = {F} N'luk sabit yatay kuvvetle itiliyor. Kar yüzeyinin kızağa uyguladığı sürtünme kuvveti f = {f} N'dur. Yetişkin itmeyi bıraktıktan sonra kızak yalnızca sürtünmeyle yavaşlayarak duruyor. Kızağın harekete başlamasından durmasına kadar geçen toplam süre kaç s'dir?",
+            "A sled with its child, total mass {m} kg, rests on level snow and is pushed from behind by an adult with a constant horizontal force F = {F} N for t₁ = {t1} s. The friction force of the snow on the sled is f = {f} N. After the adult stops pushing, the sled slows down to a stop under friction alone. What is the total time from the start of the motion until the sled stops, in s?",
+            "Ein Schlitten samt Kind mit der Gesamtmasse {m} kg steht auf ebenem Schnee und wird von einem Erwachsenen von hinten t₁ = {t1} s lang mit der konstanten waagerechten Kraft F = {F} N geschoben. Die Reibungskraft des Schnees auf den Schlitten beträgt f = {f} N. Nach dem Loslassen kommt der Schlitten allein durch die Reibung zum Stehen. Wie groß ist die Gesamtzeit vom Beginn der Bewegung bis zum Stillstand, in s?")),
+        },
+        { // k3 depo kutusu: itme, sonra bırakma; kayma yolu (yalnız 2. evre)
+          vars: { m: { values: [20, 30, 40, 50] }, f: { values: [40, 60, 80, 100] }, a1: { values: [0.5, 1, 1.5] }, t1: { values: [2, 3, 4] }, F: "f + m * a1", v: "a1 * t1", x1: "0.5 * a1 * t1^2", x2: "v * v * m / (2 * f)" },
+          where: ["abs(F - round(F)) < 0.000001", ex("x2", 2)],
+          unit: "m", decimals: 2, answer: "x2", distractors: ["x1", "x1 + x2", "v * v * m / (2 * F)", "v * v * m / f"],
+          figure: (v, f) => evre(f, { draw: (g, x, y) => g.nesne("crate", x, y - 34, 56, 34, ""), w: 56, e1: "① itiliyor: t₁ = " + v.t1 + " s", e2: "② bırakıldı: kayarak duruyor", F: "F = " + v.F + " N", fs: "f = " + v.f + " N" }),
+          steps: X((w) => [
+            w("İtme evresi: a₁ = (F − f) / m = ({F} − {f}) / {m} = {a1} m/s²; hız v = a₁·t₁ = {v:2} m/s.", "Pushing phase: a₁ = (F − f) / m = ({F} − {f}) / {m} = {a1} m/s²; speed v = a₁·t₁ = {v:2} m/s.", "Schiebephase: a₁ = (F − f) / m = ({F} − {f}) / {m} = {a1} m/s²; Geschwindigkeit v = a₁·t₁ = {v:2} m/s."),
+            w("Bırakıldıktan sonra a₂ = f / m = {=f/m:2} m/s² ile durur: x₂ = v² / (2·a₂) = {x2:2} m.", "After release it stops with a₂ = f / m = {=f/m:2} m/s²: x₂ = v² / (2·a₂) = {x2:2} m.", "Nach dem Loslassen bremst die Kiste mit a₂ = f / m = {=f/m:2} m/s²: x₂ = v² / (2·a₂) = {x2:2} m."),
+          ]),
+          text: X((w) => w("Bir depoda kütlesi {m} kg olan bir kutu, betonlu yatay zeminde durgun hâldeyken bir işçi tarafından t₁ = {t1} s boyunca F = {F} N'luk sabit yatay kuvvetle itiliyor. Zeminin kutuya uyguladığı kayma sürtünme kuvveti f = {f} N'dur. İşçi itmeyi bıraktığı andan itibaren kutu, yalnızca sürtünmeyle yavaşlayarak duruyor. Kutunun itme bittikten sonra durana kadar kaydığı yol kaç m'dir?",
+            "In a warehouse a crate of mass {m} kg rests on a level concrete floor and is pushed by a worker with a constant horizontal force F = {F} N for t₁ = {t1} s. The kinetic friction force of the floor on the crate is f = {f} N. From the moment the worker stops pushing, the crate slows down to a stop under friction alone. How far does the crate slide after the push ends, in m?",
+            "In einem Lager steht eine Kiste der Masse {m} kg auf ebenem Betonboden und wird von einem Arbeiter t₁ = {t1} s lang mit der konstanten waagerechten Kraft F = {F} N geschoben. Die Gleitreibungskraft des Bodens auf die Kiste beträgt f = {f} N. Ab dem Moment, in dem der Arbeiter loslässt, kommt die Kiste allein durch die Reibung zum Stillstand. Wie weit rutscht die Kiste nach dem Ende des Schiebens, in m?")),
+        },
+        { // k4 su roketi: itki ile yükselme, yakıt bitince serbest yükselme (g = 10); modeli değiştirir: yerçekimi
+          vars: { m: { values: [0.5, 1, 2] }, a1: { values: [10, 15, 20] }, t1: { values: [0.5, 1, 1.5, 2] }, T: "m * (10 + a1)", v: "a1 * t1", h1: "0.5 * a1 * t1^2", h2: "v * v / 20", hT: "h1 + h2" },
+          where: ["abs(T - round(T)) < 0.000001", ex("hT", 2), "hT <= 120"],
+          unit: "m", decimals: 2, answer: "hT", distractors: ["h1", "h2", "h1 + v * v / (2 * a1)", "h1 + v * v / 10"],
+          figure: (v, f) => { const s = f.svg(300, 160), rok = (x, y) => f.rect(x - 8, y, 16, 44, "obj", 4) + f.poly([[x - 8, y], [x + 8, y], [x, y - 14]], "obj"); s.add(rok(80, 50), f.arrow(110, 96, 110, 52, "acc"), f.text(118, 74, "T = " + f.n(v.T) + " N", { a: "start", halo: true }), f.arrow(80, 96, 80, 128, "ln"), f.text(70, 120, "mg", { a: "end", halo: true }), f.text(110, 16, "① T etkili (t₁ = " + f.n(v.t1) + " s)", { halo: true }), rok(230, 50), f.arrow(230, 96, 230, 128, "ln"), f.text(240, 120, "mg", { a: "start", halo: true }), f.text(240, 16, "② yakıt bitti: T = 0", { halo: true }), f.ground(20, 280, 148)); return s; },
+          steps: X((w) => [
+            w("1. evre: net kuvvet T − m·g ⇒ a₁ = (T − m·g) / m = ({T} − {=m*10}) / {m} = {a1} m/s²; v = a₁·t₁ = {v:2} m/s, h₁ = ½·a₁·t₁² = {h1:2} m.", "Phase 1: net force T − m·g ⇒ a₁ = (T − m·g) / m = ({T} − {=m*10}) / {m} = {a1} m/s²; v = a₁·t₁ = {v:2} m/s, h₁ = ½·a₁·t₁² = {h1:2} m.", "Phase 1: Nettokraft T − m·g ⇒ a₁ = (T − m·g) / m = ({T} − {=m*10}) / {m} = {a1} m/s²; v = a₁·t₁ = {v:2} m/s, h₁ = ½·a₁·t₁² = {h1:2} m."),
+            w("2. evre: yalnız ağırlık (a = g = 10 m/s², aşağı): h₂ = v² / (2g) = {h2:2} m. Ulaştığı en büyük yükseklik h = h₁ + h₂ = {hT:2} m.", "Phase 2: only weight acts (a = g = 10 m/s², downwards): h₂ = v² / (2g) = {h2:2} m. Maximum height h = h₁ + h₂ = {hT:2} m.", "Phase 2: nur das Gewicht wirkt (a = g = 10 m/s², abwärts): h₂ = v² / (2g) = {h2:2} m. Maximale Höhe h = h₁ + h₂ = {hT:2} m."),
+          ]),
+          text: X((w) => w("Kütlesi {m} kg olan bir su roketi, rampadan düşey doğrultuda durgun hâlden fırlatılıyor. Su püskürürken roketi yukarı iten sabit itki kuvveti T = {T} N'dur ve itki t₁ = {t1} s sürüyor; bu süre boyunca roketin kütlesindeki değişim ve hava direnci ihmal edilecektir. Su bitince roket yalnızca yer çekiminin etkisiyle yükselmeye devam ediyor (g = 10 m/s²). Roketin fırlatıldığı noktadan ulaştığı en büyük yükseklik kaç m'dir?",
+            "A water rocket of mass {m} kg is launched vertically from rest on a pad. While water is expelled a constant thrust T = {T} N pushes the rocket upwards for t₁ = {t1} s; during this time the change of mass and air resistance are neglected. Once the water is used up the rocket keeps rising under gravity alone (g = 10 m/s²). What maximum height above the launch point does the rocket reach, in m?",
+            "Eine Wasserrakete der Masse {m} kg wird senkrecht aus der Ruhe von einer Rampe gestartet. Während Wasser ausgestoßen wird, treibt der konstante Schub T = {T} N die Rakete t₁ = {t1} s lang nach oben; Massenänderung und Luftwiderstand werden dabei vernachlässigt. Ist das Wasser aufgebraucht, steigt die Rakete allein unter der Wirkung der Schwerkraft weiter (g = 10 m/s²). Welche maximale Höhe über dem Startpunkt erreicht die Rakete, in m?")),
+        },
+        { // k5 curling taşı: kuvvet d₁ yolu boyunca, sonra bırakılır; durma noktası
+          vars: { m: { values: [19, 20] }, f: { values: [2, 4] }, a1: { values: [1, 2, 3] }, d1: { values: [1, 2, 3, 4] }, F: "f + m * a1", v2: "2 * a1 * d1", x2: "v2 * m / (2 * f)", xT: "d1 + x2" },
+          where: ["abs(F - round(F)) < 0.000001", ex("xT", 2), "xT <= 150"],
+          unit: "m", decimals: 2, answer: "xT", distractors: ["d1", "x2", "d1 * F / (F - f)", "d1 * (F - f) / f"],
+          figure: (v, f) => { const s = f.svg(300, 150); s.add(f.ground(10, 290, 56), f.simgeBuyuk("stone", 70, 40, 1.2), f.arrow(94, 44, 144, 44, "acc"), f.text(150, 44, "F = " + v.F + " N", { a: "start", halo: true }), f.dimH(70, 190, 20, "itme yolu d₁ = " + v.d1 + " m", false), f.text(150, 76, "② bırakıldı: yalnız sürtünme f = " + v.f + " N", { halo: true }), f.ground(10, 290, 126), f.simgeBuyuk("stone", 230, 110, 1.2), f.arrow(206, 112, 166, 112, "acc"), f.text(160, 112, "f", { a: "end", halo: true }), f.text(60, 100, "durma noktası ?", { a: "start", cls: "mut", halo: true })); return s; },
+          steps: X((w) => [
+            w("İtme sırasında a₁ = (F − f) / m = ({F} − {f}) / {m} = {a1} m/s²; d₁ sonunda v² = 2·a₁·d₁ = {v2:1} m²/s².", "While being pushed a₁ = (F − f) / m = ({F} − {f}) / {m} = {a1} m/s²; at the end of d₁ v² = 2·a₁·d₁ = {v2:1} m²/s².", "Beim Schieben gilt a₁ = (F − f) / m = ({F} − {f}) / {m} = {a1} m/s²; am Ende von d₁ ist v² = 2·a₁·d₁ = {v2:1} m²/s²."),
+            w("Bırakılınca a₂ = f / m = {=f/m:3} m/s²; x₂ = v² / (2·a₂) = {x2:2} m. Taş başlangıçtan toplam d₁ + x₂ = {xT:2} m uzakta durur.", "After release a₂ = f / m = {=f/m:3} m/s²; x₂ = v² / (2·a₂) = {x2:2} m. The stone stops a total of d₁ + x₂ = {xT:2} m from the start.", "Nach dem Loslassen ist a₂ = f / m = {=f/m:3} m/s²; x₂ = v² / (2·a₂) = {x2:2} m. Der Stein bleibt insgesamt d₁ + x₂ = {xT:2} m vom Start entfernt liegen."),
+          ]),
+          text: X((w) => w("Bir curling müsabakasında kütlesi {m} kg olan taş, buzda durgun hâldeyken oyuncu tarafından d₁ = {d1} m'lik yol boyunca F = {F} N'luk sabit yatay kuvvetle itiliyor ve sonra bırakılıyor. Buzun taşa uyguladığı sürtünme kuvveti f = {f} N'dur (itme sırasında da, sonrasında da). Taş, başlangıç noktasından kaç m uzakta durur?",
+            "In a curling match a stone of mass {m} kg rests on the ice and is pushed by a player with a constant horizontal force F = {F} N over a distance d₁ = {d1} m, then released. The friction force of the ice on the stone is f = {f} N (both while pushed and afterwards). How far from the starting point does the stone stop, in m?",
+            "Bei einem Curling-Wettkampf ruht ein Stein der Masse {m} kg auf dem Eis und wird von einem Spieler über die Strecke d₁ = {d1} m mit der konstanten waagerechten Kraft F = {F} N geschoben und dann losgelassen. Die Reibungskraft des Eises auf den Stein beträgt f = {f} N (beim Schieben und danach). Wie weit vom Startpunkt entfernt bleibt der Stein liegen, in m?")),
+        },
+      ],
+    });
+  }
 })();

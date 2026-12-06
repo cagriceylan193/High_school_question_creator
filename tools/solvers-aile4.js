@@ -134,4 +134,33 @@ S["fiz9-kuvvet-vagon-zinciri-yazili"] = {
   },
 };
 
+// iki evreli hareket: küçük zaman adımlı benzetim (dt = 1e-4 s; durma anı ortasında doğrusal ara değerleme)
+function benzet(m, kuvvet, fs, _, kriter) {   // evre 1: itme + sürtünme (süre ya da yol bitene dek), evre 2: yalnız sürtünme; dt = 1e-4 s
+  const dt = 1e-4; let t = 0, x = 0, v = 0;
+  const adim = (F, h) => { const a = (F - fs) / m; x += v * h + 0.5 * a * h * h; v += a * h; t += h; };
+  if (kriter.sure !== undefined) { const n = Math.round(kriter.sure / dt); for (let i = 0; i < n; i++) adim(kuvvet, dt); }
+  else { for (let i = 0; i < 4e7; i++) { const a = (kuvvet - fs) / m, xN = x + v * dt + 0.5 * a * dt * dt; if (xN >= kriter.yol) { const h = (-v + Math.sqrt(v * v + 2 * a * (kriter.yol - x))) / a; adim(kuvvet, h); break; } adim(kuvvet, dt); } }
+  for (let i = 0; i < 4e7; i++) {   // evre 2
+    const a = -fs / m, vN = v + a * dt;
+    if (vN <= 0) { const h = v / -a; x += v * h + 0.5 * a * h * h; t += h; return { x, t }; }
+    x += v * dt + 0.5 * a * dt * dt; v = vN; t += dt;
+  }
+  return NaN;
+}
+S["fiz9-kuvvet-iki-evre-zor"] = (s) => {
+  const G = 10;
+  switch (s.kurgu) {
+    case 1: return benzet(s.m, s.F, s.f, 0, { sure: s.t1 }).x;
+    case 2: return benzet(s.m, s.F, s.f, 0, { sure: s.t1 }).t;
+    case 3: { const b = benzet(s.m, s.F, s.f, 0, { sure: s.t1 }); const e1 = 0.5 * ((s.F - s.f) / s.m) * s.t1 * s.t1; return b.x - e1; }
+    case 4: {   // dikey: itki T, ağırlık m·g; yakıt bitince yalnız ağırlık → tepe noktası (v = 0)
+      let x = 0, v = 0; const dt = 1e-4, n = Math.round(s.t1 / dt);
+      for (let i = 0; i < n; i++) { const a = s.T / s.m - G; x += v * dt + 0.5 * a * dt * dt; v += a * dt; }
+      while (v > 0) { const h = Math.min(dt, v / G); x += v * h - 0.5 * G * h * h; v -= G * h; }
+      return x;
+    }
+    default: return benzet(s.m, s.F, s.f, 0, { yol: s.d1 }).x;
+  }
+};
+
 module.exports = S;
