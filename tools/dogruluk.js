@@ -2061,11 +2061,33 @@ const SOLVERS = {
     },
   },
   "yazili-coulomb-dokunma": {
-    parts: {
-      0: (s) => (9e9 * Math.abs(s.q1 * s.q2) * 1e-12) / (s.d / 100) ** 2,
-      2: (s) => (s.q1 + s.q2) / 2,
-      3: (s) => { const q = ((s.q1 + s.q2) / 2) * 1e-6; return (9e9 * q * q) / (s.d / 100) ** 2; },
-    },
+    parts: (() => {
+      const F = (a, b, d) => (9e9 * Math.abs(a * 1e-6 * b * 1e-6)) / (d / 100) ** 2;
+      return {
+        0: (s) => {
+          const k = s.kurgu || 1;
+          if (k === 3) return F(s.q0, s.Qs, s.d);                       // A (q0) ile sabit E
+          if (k === 5) return s.qs * 2 - s.q1;                          // bilinmeyen yük: toplam korunur
+          return F(s.q1, s.q2, s.d);
+        },
+        2: (s) => {
+          const k = s.kurgu || 1;
+          if (k === 2) return (s.q1 / 2 + s.q2) / 2;                    // M önce K, sonra L ile
+          if (k === 3) return s.q0 / 2 / 2 / 2;                         // üç ardışık dokunma
+          if (k === 4) return (s.q1 + s.q2) / (s.n + 1);                // yarıçapla orantılı paylaşım
+          if (k === 5) return F(s.q1, s.qs * 2 - s.q1, s.d);            // dokunmadan önce kuvvet
+          return (s.q1 + s.q2) / 2;
+        },
+        3: (s) => {
+          const k = s.kurgu || 1;
+          if (k === 2) return F(s.q1 / 2, (s.q1 / 2 + s.q2) / 2, s.d);
+          if (k === 3) return F(s.q0 / 8, s.Qs, s.d);
+          if (k === 4) { const t = (s.q1 + s.q2) / (s.n + 1); return F(t, s.n * t, s.d); }
+          if (k === 5) return F(s.qs, s.qs, s.d);
+          const q = (s.q1 + s.q2) / 2; return F(q, q, s.d);
+        },
+      };
+    })(),
   },
   // --- iş, güç, mekanik enerji çeşitlendirme (fizik-enerji-abc.js): kinematik, sayısal integral, √(2gh) ---
   "fiz10-enerji-rampa-itme-hiz": (s) => {

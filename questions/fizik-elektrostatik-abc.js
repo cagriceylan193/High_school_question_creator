@@ -1009,6 +1009,255 @@
         ],
       },
     ],
+    // Kurgular: özdeş iki küre (özgün), yüksüz üçüncü küre, ardışık dokunma + sabit yük, özdeş olmayan küreler (yarıçapla paylaşım), bilinmeyen yükü dokunma sonucundan bulma
+    scenarios: [
+      {},
+      {
+        vars: {
+          q1: { values: [4, 6, 8, 10, 12] },
+          q2: { values: [-8, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 8] },
+          d: { values: [10, 15, 20, 30, 60] },
+          h: "q1 / 2", qf: "(h + q2) / 2",
+          F1: "90 * abs(q1 * q2) / d^2", F2: "90 * h * abs(qf) / d^2",
+        },
+        where: [exact("qf", 2), "qf != 0", "qf != h", exact("F1", 2), exact("F2", 2), "F1 >= 0.1", "F2 >= 0.1", "F1 <= 40", "F2 <= 40"],
+        text: T(
+          "Bir öğrenci, yalıtkan saplı üç özdeş küçük metal küre (K, L, M) ile deney yapıyor. K küresinin yükü q<sub>K</sub> = +{q1} μC, L küresinin yükü q<sub>L</sub> = {if:q2 > 0|+|}{q2} μC, M küresi yüksüzdür. K ve L küreleri merkezleri arasındaki uzaklık {d} cm olacak biçimde yerleştiriliyor. Daha sonra M küresi önce K ile, ardından L ile birer kez dokundurulup ayrılıyor ve uzaklaştırılıyor; K ve L yeniden {d} cm uzaklığa konuyor. (Küreler noktasal yük gibi düşünülecektir; k = 9·10<sup>9</sup> N·m²/C².) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A student experiments with three identical small metal spheres (K, L, M) on insulating handles. Sphere K has charge q<sub>K</sub> = +{q1} μC, sphere L has charge q<sub>L</sub> = {if:q2 > 0|+|}{q2} μC and sphere M is uncharged. K and L are placed with their centres {d} cm apart. Then sphere M is touched once to K and then once to L, each time separated, and then removed; K and L are put back {d} cm apart. (Treat the spheres as point charges; k = 9·10<sup>9</sup> N·m²/C².) Answer the following questions.",
+          "Ein Schüler experimentiert mit drei gleichen kleinen Metallkugeln (K, L, M) an isolierenden Griffen. Die Kugel K trägt q<sub>K</sub> = +{q1} μC, die Kugel L trägt q<sub>L</sub> = {if:q2 > 0|+|}{q2} μC, die Kugel M ist ungeladen. K und L werden mit {d} cm Mittelpunktsabstand aufgestellt. Dann wird M zuerst mit K und danach mit L je einmal berührt, jeweils getrennt und entfernt; K und L stehen wieder {d} cm auseinander. (Die Kugeln werden als Punktladungen betrachtet; k = 9·10<sup>9</sup> N·m²/C².) Beantworte die folgenden Fragen.",
+        ),
+        parts: [
+          {
+            kind: "number", points: 3, unit: "N", answer: "F1", decimals: 2,
+            text: T("M küresi dokundurulmadan önce K ile L arasındaki elektriksel kuvvetin büyüklüğü kaç N'dur?", "Before M is touched to anything, what is the magnitude of the electric force between K and L in N?", "Wie groß ist die elektrische Kraft zwischen K und L in N, bevor M berührt wird?"),
+            partial: [{ points: 1, text: T("F = k·|q<sub>K</sub>·q<sub>L</sub>| / d² bağıntısını yazar ve μC'yi C'ye, cm'yi m'ye çevirir.", "Writes F = k·|q<sub>K</sub>·q<sub>L</sub>| / d² and converts μC to C and cm to m.", "Schreibt F = k·|q<sub>K</sub>·q<sub>L</sub>| / d² auf und rechnet μC in C und cm in m um.") }],
+            solution: T("F = 9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {=abs(q2)}·10<sup>−6</sup> / ({=d/100})² = {F1:2} N", "F = 9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {=abs(q2)}·10<sup>−6</sup> / ({=d/100})² = {F1:2} N", "F = 9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {=abs(q2)}·10<sup>−6</sup> / ({=d/100})² = {F1:2} N"),
+          },
+          {
+            kind: "select", points: 1,
+            text: T("M küresi dokundurulmadan önce K ile L birbirini iter mi, çeker mi?", "Before M is touched to anything, do K and L repel or attract each other?", "Stoßen sich K und L ab oder ziehen sie sich an, bevor M berührt wird?"),
+            options: [T("İter", "They repel", "Sie stoßen sich ab"), T("Çeker", "They attract", "Sie ziehen sich an")],
+            answer: "if(q2 > 0, 1, 2)",
+            solution: T("Yükler {if:q2 > 0|aynı işaretlidir (ikisi de +); aynı işaretli yükler birbirini iter|zıt işaretlidir (+ ve −); zıt işaretli yükler birbirini çeker}.", "The charges have {if:q2 > 0|the same sign (both +); like charges repel|opposite signs (+ and −); unlike charges attract}.", "Die Ladungen sind {if:q2 > 0|gleichnamig (beide +); gleichnamige Ladungen stoßen sich ab|ungleichnamig (+ und −); ungleichnamige Ladungen ziehen sich an}."),
+          },
+          {
+            kind: "number", points: 2, unit: "μC", answer: "qf", decimals: 2,
+            text: T("M küresi K ile, sonra L ile dokundurulup ayrıldıktan sonra L küresinin yükü kaç μC olur?", "After M has been touched to K and then to L, what is the charge on sphere L in μC?", "Welche Ladung in μC trägt die Kugel L, nachdem M erst K und dann L berührt hat?"),
+            solution: T("M, K ile dokununca yük eşit paylaşılır: q<sub>K</sub>' = q<sub>M</sub> = {q1} / 2 = {h} μC. M ({h} μC) sonra L ({q2} μC) ile dokununca: q<sub>L</sub>' = ({h} + ({q2})) / 2 = {qf} μC.", "When M touches K the charge is shared equally: q<sub>K</sub>' = q<sub>M</sub> = {q1} / 2 = {h} μC. Then M ({h} μC) touches L ({q2} μC): q<sub>L</sub>' = ({h} + ({q2})) / 2 = {qf} μC.", "Berührt M die Kugel K, wird die Ladung gleichmäßig geteilt: q<sub>K</sub>' = q<sub>M</sub> = {q1} / 2 = {h} μC. Danach berührt M ({h} μC) die Kugel L ({q2} μC): q<sub>L</sub>' = ({h} + ({q2})) / 2 = {qf} μC."),
+          },
+          {
+            kind: "number", points: 3, unit: "N", answer: "F2", decimals: 2,
+            text: T("K ve L yeniden {d} cm uzağa konunca aralarındaki elektriksel kuvvetin büyüklüğü kaç N olur?", "When K and L are put {d} cm apart again, what is the magnitude of the electric force between them in N?", "Wie groß ist die elektrische Kraft zwischen K und L in N, wenn sie wieder {d} cm voneinander entfernt stehen?"),
+            partial: [{ points: 1, text: T("K'nın yükünün {h} μC kaldığını belirler.", "Finds that K keeps {h} μC.", "Stellt fest, dass K die Ladung {h} μC behält.") }],
+            solution: T("F' = k·|q<sub>K</sub>'·q<sub>L</sub>'| / d² = 9·10<sup>9</sup> · {h}·10<sup>−6</sup> · {=abs(qf)}·10<sup>−6</sup> / ({=d/100})² = {F2:2} N", "F' = k·|q<sub>K</sub>'·q<sub>L</sub>'| / d² = 9·10<sup>9</sup> · {h}·10<sup>−6</sup> · {=abs(qf)}·10<sup>−6</sup> / ({=d/100})² = {F2:2} N", "F' = k·|q<sub>K</sub>'·q<sub>L</sub>'| / d² = 9·10<sup>9</sup> · {h}·10<sup>−6</sup> · {=abs(qf)}·10<sup>−6</sup> / ({=d/100})² = {F2:2} N"),
+          },
+          {
+            kind: "select", points: 1,
+            text: T("Kuvvetin büyüklüğü, M küresi kullanılmadan önceki kuvvete göre nasıl değişmiştir?", "Compared with the force before M was used, how has the magnitude of the force changed?", "Wie hat sich der Betrag der Kraft gegenüber der Kraft vor dem Einsatz von M verändert?"),
+            change: { before: "F1", after: "F2" },
+            solution: T("Önce {F1:2} N, sonra {F2:2} N: kuvvet {if:F2 > F1|artmıştır|azalmıştır}.", "Before {F1:2} N, after {F2:2} N: the force has {if:F2 > F1|increased|decreased}.", "Vorher {F1:2} N, nachher {F2:2} N: Die Kraft hat {if:F2 > F1|zugenommen|abgenommen}."),
+          },
+          {
+            kind: "text",
+            text: T("Yüksüz M küresi K'ye dokundurulduğunda K'nın yükünün neden yarıya indiğini yük korunumu ve kürelerin özdeşliği ile açıklayınız.", "Using conservation of charge and the fact that the spheres are identical, explain why the charge of K is halved when the uncharged sphere M touches it.", "Erkläre mit der Ladungserhaltung und der Gleichheit der Kugeln, warum sich die Ladung von K halbiert, wenn die ungeladene Kugel M sie berührt."),
+            model: T(
+              "Dokunma sırasında yük yok olmaz ve yoktan var olmaz; yalnız elektronlar geçer, toplam yük ({q1} + 0 = {q1} μC) korunur. K ile M özdeş iletken olduğundan bu yükü eşit paylaşır ve her biri {h} μC olur. Böylece K'nın yükü yarıya iner, M'ye geçen yük kadar azalır.",
+              "No charge is created or destroyed during the contact; only electrons move, so the total charge ({q1} + 0 = {q1} μC) is conserved. K and M are identical conductors, so they share it equally and each gets {h} μC. K's charge therefore drops to half, by the amount that moved onto M.",
+              "Bei der Berührung entsteht und verschwindet keine Ladung; nur Elektronen wandern, die Gesamtladung ({q1} + 0 = {q1} μC) bleibt erhalten. K und M sind gleiche Leiter, sie teilen die Ladung gleichmäßig, jede trägt {h} μC. Die Ladung von K sinkt also auf die Hälfte, um den Betrag, der auf M übergegangen ist.",
+            ),
+            rubric: [
+              { points: 1, text: T("Toplam yükün korunduğunu belirtir.", "States that the total charge is conserved.", "Gibt an, dass die Gesamtladung erhalten bleibt.") },
+              { points: 1, text: T("Özdeş kürelerin yükü eşit paylaştığını belirtir.", "States that identical spheres share the charge equally.", "Gibt an, dass gleiche Kugeln die Ladung gleichmäßig teilen.") },
+              { points: 1, text: T("K'nın yükünün yarıya indiğini ({h} μC) sonuçlandırır.", "Concludes that K's charge is halved ({h} μC).", "Folgert, dass die Ladung von K auf die Hälfte sinkt ({h} μC).") },
+            ],
+          },
+        ],
+      },
+      {
+        vars: {
+          q0: { values: [8, 16, 24, 32, 40] },
+          Qs: { values: [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6] },
+          d: { values: [10, 15, 20, 30, 60] },
+          qa: "q0 / 8",
+          F1: "90 * q0 * abs(Qs) / d^2", F2: "F1 / 8",
+        },
+        where: [exact("F1", 2), exact("F2", 2), "F2 >= 0.1", "F1 <= 60"],
+        text: T(
+          "Bir öğrenci, yalıtkan saplı özdeş A, B, C ve D metal küreleriyle deney yapıyor. A küresinin yükü q<sub>A</sub> = +{q0} μC'dir; B, C ve D küreleri yüksüzdür. Bir yalıtkan düzleme sabitlenmiş E küresinin yükü q<sub>E</sub> = {if:Qs > 0|+|}{Qs} μC'dir ve A küresi E'den {d} cm uzağa konuyor. Daha sonra A küresi sırasıyla B, C ve D ile birer kez dokundurulup her seferinde ayrılıyor; B, C ve D uzaklaştırılıyor ve A yeniden E'den {d} cm uzağa konuyor. (Küreler noktasal yük gibi düşünülecektir; k = 9·10<sup>9</sup> N·m²/C².) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A student experiments with identical metal spheres A, B, C and D on insulating handles. Sphere A has charge q<sub>A</sub> = +{q0} μC; B, C and D are uncharged. Sphere E is fixed in place with charge q<sub>E</sub> = {if:Qs > 0|+|}{Qs} μC, and A is placed {d} cm from E. Then A is touched once to B, then to C and then to D, separated each time; B, C and D are removed and A is put back {d} cm from E. (Treat the spheres as point charges; k = 9·10<sup>9</sup> N·m²/C².) Answer the following questions.",
+          "Ein Schüler experimentiert mit gleichen Metallkugeln A, B, C und D an isolierenden Griffen. Die Kugel A trägt q<sub>A</sub> = +{q0} μC; B, C und D sind ungeladen. Die fest montierte Kugel E trägt q<sub>E</sub> = {if:Qs > 0|+|}{Qs} μC, und A steht {d} cm von E entfernt. Dann wird A nacheinander je einmal mit B, C und D berührt und jedes Mal getrennt; B, C und D werden entfernt, A steht wieder {d} cm von E entfernt. (Die Kugeln werden als Punktladungen betrachtet; k = 9·10<sup>9</sup> N·m²/C².) Beantworte die folgenden Fragen.",
+        ),
+        parts: [
+          {
+            kind: "number", points: 3, unit: "N", answer: "F1", decimals: 2,
+            text: T("A küresi B ile dokundurulmadan önce A ile E arasındaki elektriksel kuvvetin büyüklüğü kaç N'dur?", "Before A is touched to B, what is the magnitude of the electric force between A and E in N?", "Wie groß ist die elektrische Kraft zwischen A und E in N, bevor A die Kugel B berührt?"),
+            partial: [{ points: 1, text: T("F = k·|q<sub>A</sub>·q<sub>E</sub>| / d² bağıntısını yazar ve μC'yi C'ye, cm'yi m'ye çevirir.", "Writes F = k·|q<sub>A</sub>·q<sub>E</sub>| / d² and converts μC to C and cm to m.", "Schreibt F = k·|q<sub>A</sub>·q<sub>E</sub>| / d² auf und rechnet μC in C und cm in m um.") }],
+            solution: T("F = 9·10<sup>9</sup> · {q0}·10<sup>−6</sup> · {=abs(Qs)}·10<sup>−6</sup> / ({=d/100})² = {F1:2} N", "F = 9·10<sup>9</sup> · {q0}·10<sup>−6</sup> · {=abs(Qs)}·10<sup>−6</sup> / ({=d/100})² = {F1:2} N", "F = 9·10<sup>9</sup> · {q0}·10<sup>−6</sup> · {=abs(Qs)}·10<sup>−6</sup> / ({=d/100})² = {F1:2} N"),
+          },
+          {
+            kind: "select", points: 1,
+            text: T("A küresi ile E küresi birbirini iter mi, çeker mi?", "Do spheres A and E repel or attract each other?", "Stoßen sich die Kugeln A und E ab oder ziehen sie sich an?"),
+            options: [T("İter", "They repel", "Sie stoßen sich ab"), T("Çeker", "They attract", "Sie ziehen sich an")],
+            answer: "if(Qs > 0, 1, 2)",
+            solution: T("Yükler {if:Qs > 0|aynı işaretlidir (ikisi de +); aynı işaretli yükler birbirini iter|zıt işaretlidir (+ ve −); zıt işaretli yükler birbirini çeker}.", "The charges have {if:Qs > 0|the same sign (both +); like charges repel|opposite signs (+ and −); unlike charges attract}.", "Die Ladungen sind {if:Qs > 0|gleichnamig (beide +); gleichnamige Ladungen stoßen sich ab|ungleichnamig (+ und −); ungleichnamige Ladungen ziehen sich an}."),
+          },
+          {
+            kind: "number", points: 2, unit: "μC", answer: "qa", decimals: 0,
+            text: T("A küresi B, C ve D ile sırasıyla dokundurulup ayrıldıktan sonra yükü kaç μC olur?", "After A has been touched to B, C and D in turn, what is the charge of A in μC?", "Welche Ladung in μC trägt A, nachdem A nacheinander B, C und D berührt hat?"),
+            solution: T("Her dokunmada A'nın yükü yarıya iner: {q0} → {=q0/2} → {=q0/4} → {qa} μC.", "At each contact the charge of A is halved: {q0} → {=q0/2} → {=q0/4} → {qa} μC.", "Bei jeder Berührung halbiert sich die Ladung von A: {q0} → {=q0/2} → {=q0/4} → {qa} μC."),
+          },
+          {
+            kind: "number", points: 3, unit: "N", answer: "F2", decimals: 2,
+            text: T("A küresi yeniden E'den {d} cm uzağa konunca aralarındaki elektriksel kuvvetin büyüklüğü kaç N olur?", "When A is put back {d} cm from E, what is the magnitude of the electric force between them in N?", "Wie groß ist die elektrische Kraft zwischen A und E in N, wenn A wieder {d} cm von E entfernt steht?"),
+            partial: [{ points: 1, text: T("A'nın yükünü {qa} μC olarak kullanır.", "Uses {qa} μC as the charge of A.", "Setzt für A die Ladung {qa} μC ein.") }],
+            solution: T("F' = 9·10<sup>9</sup> · {qa}·10<sup>−6</sup> · {=abs(Qs)}·10<sup>−6</sup> / ({=d/100})² = {F2:2} N (başlangıç kuvvetinin 1/8'i)", "F' = 9·10<sup>9</sup> · {qa}·10<sup>−6</sup> · {=abs(Qs)}·10<sup>−6</sup> / ({=d/100})² = {F2:2} N (1/8 of the initial force)", "F' = 9·10<sup>9</sup> · {qa}·10<sup>−6</sup> · {=abs(Qs)}·10<sup>−6</sup> / ({=d/100})² = {F2:2} N (1/8 der anfänglichen Kraft)"),
+          },
+          {
+            kind: "select", points: 1,
+            text: T("Kuvvetin büyüklüğü, dokundurmalardan önceki kuvvete göre nasıl değişmiştir?", "Compared with the force before the contacts, how has the magnitude of the force changed?", "Wie hat sich der Betrag der Kraft gegenüber der Kraft vor den Berührungen verändert?"),
+            change: { before: "F1", after: "F2" },
+            solution: T("Önce {F1:2} N, sonra {F2:2} N: kuvvet {if:F2 > F1|artmıştır|azalmıştır}.", "Before {F1:2} N, after {F2:2} N: the force has {if:F2 > F1|increased|decreased}.", "Vorher {F1:2} N, nachher {F2:2} N: Die Kraft hat {if:F2 > F1|zugenommen|abgenommen}."),
+          },
+          {
+            kind: "text",
+            text: T("A küresinin yükünün her dokundurmada neden yarıya indiğini ve üç dokundurmadan sonra kuvvetin neden 1/8'ine düştüğünü açıklayınız.", "Explain why the charge of A is halved at each contact and why the force drops to 1/8 after three contacts.", "Erkläre, warum sich die Ladung von A bei jeder Berührung halbiert und warum die Kraft nach drei Berührungen auf 1/8 sinkt."),
+            model: T(
+              "Her dokunmada A, yüksüz özdeş küreyle yükünü eşit paylaşır (yük korunur); bu yüzden A'nın yükü her seferinde yarıya iner: {q0} → {=q0/2} → {=q0/4} → {qa} μC. E'nin yükü ve uzaklık değişmediğinden F = k·q<sub>A</sub>·q<sub>E</sub> / d² yalnız q<sub>A</sub> ile orantılıdır; q<sub>A</sub> 1/2·1/2·1/2 = 1/8 katına indiği için kuvvet de 1/8'ine düşer ({F1:2} → {F2:2} N).",
+              "At each contact A shares its charge equally with an uncharged identical sphere (charge is conserved), so the charge of A is halved every time: {q0} → {=q0/2} → {=q0/4} → {qa} μC. Since the charge of E and the distance are unchanged, F = k·q<sub>A</sub>·q<sub>E</sub> / d² is proportional to q<sub>A</sub> alone; q<sub>A</sub> falls to 1/2·1/2·1/2 = 1/8, so the force drops to 1/8 ({F1:2} → {F2:2} N).",
+              "Bei jeder Berührung teilt A seine Ladung gleichmäßig mit einer ungeladenen gleichen Kugel (die Ladung bleibt erhalten); die Ladung von A halbiert sich jedes Mal: {q0} → {=q0/2} → {=q0/4} → {qa} μC. Da die Ladung von E und der Abstand gleich bleiben, ist F = k·q<sub>A</sub>·q<sub>E</sub> / d² nur zu q<sub>A</sub> proportional; q<sub>A</sub> sinkt auf 1/2·1/2·1/2 = 1/8, also sinkt auch die Kraft auf 1/8 ({F1:2} → {F2:2} N).",
+            ),
+            rubric: [
+              { points: 1, text: T("Her dokunmada yükün eşit paylaşıldığını ve yarıya indiğini belirtir.", "States that the charge is shared equally and halved at each contact.", "Gibt an, dass die Ladung bei jeder Berührung gleichmäßig geteilt und halbiert wird.") },
+              { points: 1, text: T("Yükün 1/8'e indiğini hesaplar.", "Calculates that the charge falls to 1/8.", "Berechnet, dass die Ladung auf 1/8 sinkt.") },
+              { points: 1, text: T("Kuvvetin yükle doğru orantılı olduğunu belirterek kuvvetin 1/8'e düştüğünü sonuçlandırır.", "Concludes that the force drops to 1/8 because it is proportional to the charge.", "Folgert, dass die Kraft auf 1/8 sinkt, weil sie der Ladung proportional ist.") },
+            ],
+          },
+        ],
+      },
+      {
+        vars: {
+          q1: { values: [2, 3, 4, 5, 6, 7, 8, 9, 10] },
+          q2: { values: [-8, -6, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 8, 9, 10, 12] },
+          n: { values: [2, 3] },
+          d: { values: [10, 15, 20, 30, 60] },
+          Q: "q1 + q2", qk: "Q / (n + 1)", ql: "n * qk",
+          F1: "90 * abs(q1 * q2) / d^2", F2: "90 * qk * ql / d^2",
+        },
+        where: ["q1 != q2", "Q > 0", "qk == round(qk)", exact("F1", 2), exact("F2", 2), "F1 >= 0.1", "F2 >= 0.1", "F1 <= 40", "F2 <= 40"],
+        text: T(
+          "Bir öğrenci, yalıtkan saplı iki iletken küreyle deney yapıyor. L küresinin yarıçapı K küresinin yarıçapının {n} katıdır. K küresinin yükü q<sub>K</sub> = +{q1} μC, L küresinin yükü q<sub>L</sub> = {if:q2 > 0|+|}{q2} μC'dir ve merkezleri arasındaki uzaklık {d} cm'dir. Küreler birbirine dokundurulup ayrılıyor ve aynı uzaklığa ({d} cm) konuyor. Özdeş olmayan iletken kürelerde toplam yük, kürelerin yarıçaplarıyla orantılı paylaşılır. (Küreler noktasal yük gibi düşünülecektir; k = 9·10<sup>9</sup> N·m²/C².) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A student experiments with two conducting spheres on insulating handles. The radius of sphere L is {n} times that of sphere K. Sphere K has charge q<sub>K</sub> = +{q1} μC, sphere L has charge q<sub>L</sub> = {if:q2 > 0|+|}{q2} μC, and their centres are {d} cm apart. The spheres are touched together, separated and put back at the same distance ({d} cm). For conducting spheres of different size the total charge is shared in proportion to their radii. (Treat the spheres as point charges; k = 9·10<sup>9</sup> N·m²/C².) Answer the following questions.",
+          "Ein Schüler experimentiert mit zwei leitenden Kugeln an isolierenden Griffen. Der Radius der Kugel L ist {n}-mal so groß wie der der Kugel K. Die Kugel K trägt q<sub>K</sub> = +{q1} μC, die Kugel L trägt q<sub>L</sub> = {if:q2 > 0|+|}{q2} μC; ihre Mittelpunkte sind {d} cm voneinander entfernt. Die Kugeln werden berührt, getrennt und wieder im gleichen Abstand ({d} cm) aufgestellt. Bei leitenden Kugeln unterschiedlicher Größe wird die Gesamtladung im Verhältnis der Radien geteilt. (Die Kugeln werden als Punktladungen betrachtet; k = 9·10<sup>9</sup> N·m²/C².) Beantworte die folgenden Fragen.",
+        ),
+        parts: [
+          {
+            kind: "number", points: 3, unit: "N", answer: "F1", decimals: 2,
+            text: T("Dokundurmadan önce küreler arasındaki elektriksel kuvvetin büyüklüğü kaç N'dur?", "Before the contact, what is the magnitude of the electric force between the spheres in N?", "Wie groß ist die elektrische Kraft zwischen den Kugeln vor der Berührung in N?"),
+            partial: [{ points: 1, text: T("F = k·|q<sub>K</sub>·q<sub>L</sub>| / d² bağıntısını yazar ve μC'yi C'ye, cm'yi m'ye çevirir.", "Writes F = k·|q<sub>K</sub>·q<sub>L</sub>| / d² and converts μC to C and cm to m.", "Schreibt F = k·|q<sub>K</sub>·q<sub>L</sub>| / d² auf und rechnet μC in C und cm in m um.") }],
+            solution: T("F = 9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {=abs(q2)}·10<sup>−6</sup> / ({=d/100})² = {F1:2} N", "F = 9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {=abs(q2)}·10<sup>−6</sup> / ({=d/100})² = {F1:2} N", "F = 9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {=abs(q2)}·10<sup>−6</sup> / ({=d/100})² = {F1:2} N"),
+          },
+          {
+            kind: "select", points: 1,
+            text: T("Dokundurmadan önce küreler birbirini iter mi, çeker mi?", "Before the contact, do the spheres repel or attract each other?", "Stoßen sich die Kugeln vor der Berührung ab oder ziehen sie sich an?"),
+            options: [T("İter", "They repel", "Sie stoßen sich ab"), T("Çeker", "They attract", "Sie ziehen sich an")],
+            answer: "if(q2 > 0, 1, 2)",
+            solution: T("Yükler {if:q2 > 0|aynı işaretlidir (ikisi de +); aynı işaretli yükler birbirini iter|zıt işaretlidir (+ ve −); zıt işaretli yükler birbirini çeker}.", "The charges have {if:q2 > 0|the same sign (both +); like charges repel|opposite signs (+ and −); unlike charges attract}.", "Die Ladungen sind {if:q2 > 0|gleichnamig (beide +); gleichnamige Ladungen stoßen sich ab|ungleichnamig (+ und −); ungleichnamige Ladungen ziehen sich an}."),
+          },
+          {
+            kind: "number", points: 2, unit: "μC", answer: "qk", decimals: 0,
+            text: T("Dokunup ayrıldıktan sonra K küresinin yükü kaç μC olur?", "After touching and separating, what is the charge on sphere K in μC?", "Welche Ladung in μC trägt die Kugel K nach dem Berühren und Trennen?"),
+            solution: T("Toplam yük korunur: {q1} + ({q2}) = {Q} μC. Yük yarıçapla orantılı paylaşılır (K : L = 1 : {n}): q<sub>K</sub>' = {Q} · 1 / {=n+1} = {qk} μC (q<sub>L</sub>' = {ql} μC).", "Total charge is conserved: {q1} + ({q2}) = {Q} μC. It is shared in proportion to the radii (K : L = 1 : {n}): q<sub>K</sub>' = {Q} · 1 / {=n+1} = {qk} μC (q<sub>L</sub>' = {ql} μC).", "Die Gesamtladung bleibt erhalten: {q1} + ({q2}) = {Q} μC. Sie wird im Verhältnis der Radien geteilt (K : L = 1 : {n}): q<sub>K</sub>' = {Q} · 1 / {=n+1} = {qk} μC (q<sub>L</sub>' = {ql} μC)."),
+          },
+          {
+            kind: "number", points: 3, unit: "N", answer: "F2", decimals: 2,
+            text: T("Dokunmadan sonra, aynı uzaklıkta küreler arasındaki elektriksel kuvvetin büyüklüğü kaç N olur?", "After the contact, at the same distance, what is the magnitude of the electric force between the spheres in N?", "Wie groß ist die elektrische Kraft zwischen den Kugeln nach der Berührung im gleichen Abstand in N?"),
+            partial: [{ points: 1, text: T("L küresinin yükünü {ql} μC olarak bulur.", "Finds the charge of L as {ql} μC.", "Bestimmt die Ladung von L zu {ql} μC.") }],
+            solution: T("F' = 9·10<sup>9</sup> · {qk}·10<sup>−6</sup> · {ql}·10<sup>−6</sup> / ({=d/100})² = {F2:2} N", "F' = 9·10<sup>9</sup> · {qk}·10<sup>−6</sup> · {ql}·10<sup>−6</sup> / ({=d/100})² = {F2:2} N", "F' = 9·10<sup>9</sup> · {qk}·10<sup>−6</sup> · {ql}·10<sup>−6</sup> / ({=d/100})² = {F2:2} N"),
+          },
+          {
+            kind: "select", points: 1,
+            text: T("Dokunmadan sonraki kuvvetin büyüklüğü, dokunmadan önceki kuvvete göre nasıl değişmiştir?", "Compared with the force before the contact, how has the magnitude of the force changed?", "Wie hat sich der Betrag der Kraft gegenüber der Kraft vor der Berührung verändert?"),
+            change: { before: "F1", after: "F2" },
+            solution: T("Önce {F1:2} N, sonra {F2:2} N: kuvvet {if:F2 > F1|artmıştır|azalmıştır}.", "Before {F1:2} N, after {F2:2} N: the force has {if:F2 > F1|increased|decreased}.", "Vorher {F1:2} N, nachher {F2:2} N: Die Kraft hat {if:F2 > F1|zugenommen|abgenommen}."),
+          },
+          {
+            kind: "text",
+            text: T("Küreler özdeş olsaydı dokunmadan sonra her birinin yükü ne olurdu? Özdeş olmayan kürelerde yükün neden eşit değil, yarıçapla orantılı paylaşıldığını açıklayınız.", "What would the charge of each sphere have been after the contact if the spheres were identical? Explain why for spheres that are not identical the charge is shared in proportion to the radii and not equally.", "Welche Ladung hätte jede Kugel nach der Berührung, wenn die Kugeln gleich wären? Erkläre, warum bei ungleichen Kugeln die Ladung im Verhältnis der Radien und nicht gleichmäßig geteilt wird."),
+            model: T(
+              "Özdeş kürelerde toplam yük {Q} μC eşit paylaşılır ve her biri {=Q/2} μC olurdu. Burada L'nin yarıçapı K'nın {n} katıdır; büyük iletken küre daha geniş yüzeyde aynı elektriksel durumda (potansiyelde) daha fazla yük taşır. Dokunan küreler tek iletken gibi davranıp aynı potansiyele geldiğinden yük yarıçapla orantılı bölünür: K {qk} μC, L {ql} μC alır; toplam yine {Q} μC'dir (yük korunur).",
+              "For identical spheres the total charge of {Q} μC would be shared equally, {=Q/2} μC each. Here L has {n} times the radius of K; a larger conducting sphere has a bigger surface and carries more charge at the same electric state (potential). Touching spheres act as one conductor and reach the same potential, so the charge divides in proportion to the radii: K gets {qk} μC and L gets {ql} μC; the total is still {Q} μC (charge is conserved).",
+              "Bei gleichen Kugeln würde die Gesamtladung von {Q} μC gleichmäßig geteilt, je {=Q/2} μC. Hier hat L den {n}-fachen Radius von K; eine größere leitende Kugel hat mehr Oberfläche und trägt im gleichen elektrischen Zustand (Potential) mehr Ladung. Sich berührende Kugeln verhalten sich wie ein Leiter und erreichen dasselbe Potential, deshalb teilt sich die Ladung im Verhältnis der Radien: K erhält {qk} μC, L erhält {ql} μC; die Summe bleibt {Q} μC (Ladungserhaltung).",
+            ),
+            rubric: [
+              { points: 1, text: T("Özdeş kürelerde yükün eşit paylaşıldığını ({=Q/2} μC) belirtir.", "States that identical spheres share the charge equally ({=Q/2} μC).", "Gibt an, dass gleiche Kugeln die Ladung gleichmäßig teilen ({=Q/2} μC).") },
+              { points: 1, text: T("Büyük kürenin daha çok yük aldığını, paylaşımın yarıçapla orantılı olduğunu belirtir.", "States that the larger sphere takes more charge and that the sharing is proportional to the radius.", "Gibt an, dass die größere Kugel mehr Ladung aufnimmt und die Teilung dem Radius proportional ist.") },
+              { points: 1, text: T("Toplam yükün korunduğunu belirtir.", "States that the total charge is conserved.", "Gibt an, dass die Gesamtladung erhalten bleibt.") },
+            ],
+          },
+        ],
+      },
+      {
+        vars: {
+          q1: { values: [2, 3, 4, 5, 6, 7, 8, 9, 10] },
+          qs: { values: [1, 2, 3, 4, 5, 6, 7, 8] },
+          d: { values: [10, 15, 20, 30, 60] },
+          ql: "2 * qs - q1",
+          F1: "90 * q1 * abs(ql) / d^2", F2: "90 * qs^2 / d^2",
+        },
+        where: ["ql != 0", "ql != q1", exact("F1", 2), exact("F2", 2), "F1 >= 0.1", "F2 >= 0.1", "F1 <= 40", "F2 <= 40"],
+        text: T(
+          "Bir öğrenci, yalıtkan saplı iki özdeş küçük metal küreyle deney yapıyor. K küresinin yükü q<sub>K</sub> = +{q1} μC'dir; L küresinin yükü bilinmiyor. Küreler birbirine dokundurulup ayrıldığında her birinin yükünün +{qs} μC olduğu ölçülüyor. Küreler, dokunmadan önce de dokunmadan sonra da merkezleri arasındaki uzaklık {d} cm olacak biçimde yerleştiriliyor. (Küreler noktasal yük gibi düşünülecektir; k = 9·10<sup>9</sup> N·m²/C².) Buna göre aşağıdaki soruları cevaplayınız.",
+          "A student experiments with two identical small metal spheres on insulating handles. Sphere K has charge q<sub>K</sub> = +{q1} μC; the charge of sphere L is unknown. After the spheres are touched together and separated, each is measured to have a charge of +{qs} μC. Both before and after the contact the spheres are placed with their centres {d} cm apart. (Treat the spheres as point charges; k = 9·10<sup>9</sup> N·m²/C².) Answer the following questions.",
+          "Ein Schüler experimentiert mit zwei gleichen kleinen Metallkugeln an isolierenden Griffen. Die Kugel K trägt q<sub>K</sub> = +{q1} μC; die Ladung der Kugel L ist unbekannt. Nachdem die Kugeln berührt und getrennt wurden, misst man bei jeder die Ladung +{qs} μC. Vor und nach der Berührung stehen die Kugeln mit {d} cm Mittelpunktsabstand. (Die Kugeln werden als Punktladungen betrachtet; k = 9·10<sup>9</sup> N·m²/C².) Beantworte die folgenden Fragen.",
+        ),
+        parts: [
+          {
+            kind: "number", points: 3, unit: "μC", answer: "ql", decimals: 0,
+            text: T("Dokundurmadan önce L küresinin yükü kaç μC'dir? (İşaretiyle yazınız.)", "What was the charge of sphere L before the contact, in μC? (Give the sign.)", "Welche Ladung in μC trug die Kugel L vor der Berührung? (Mit Vorzeichen angeben.)"),
+            partial: [{ points: 1, text: T("Toplam yükün korunduğunu yazar: q<sub>K</sub> + q<sub>L</sub> = 2·q'.", "Writes that the total charge is conserved: q<sub>K</sub> + q<sub>L</sub> = 2·q'.", "Schreibt die Ladungserhaltung: q<sub>K</sub> + q<sub>L</sub> = 2·q'.") }],
+            solution: T("Toplam yük korunur: q<sub>K</sub> + q<sub>L</sub> = 2·q' → {q1} + q<sub>L</sub> = 2·{qs} → q<sub>L</sub> = {ql} μC.", "Total charge is conserved: q<sub>K</sub> + q<sub>L</sub> = 2·q' → {q1} + q<sub>L</sub> = 2·{qs} → q<sub>L</sub> = {ql} μC.", "Die Gesamtladung bleibt erhalten: q<sub>K</sub> + q<sub>L</sub> = 2·q' → {q1} + q<sub>L</sub> = 2·{qs} → q<sub>L</sub> = {ql} μC."),
+          },
+          {
+            kind: "select", points: 1,
+            text: T("Dokundurmadan önce küreler birbirini iter mi, çeker mi?", "Before the contact, do the spheres repel or attract each other?", "Stoßen sich die Kugeln vor der Berührung ab oder ziehen sie sich an?"),
+            options: [T("İter", "They repel", "Sie stoßen sich ab"), T("Çeker", "They attract", "Sie ziehen sich an")],
+            answer: "if(ql > 0, 1, 2)",
+            solution: T("L'nin yükü {ql} μC, K'nin yükü +{q1} μC: yükler {if:ql > 0|aynı işaretlidir; küreler birbirini iter|zıt işaretlidir; küreler birbirini çeker}.", "L has {ql} μC and K has +{q1} μC: the charges have {if:ql > 0|the same sign; the spheres repel|opposite signs; the spheres attract}.", "L trägt {ql} μC, K trägt +{q1} μC: Die Ladungen sind {if:ql > 0|gleichnamig; die Kugeln stoßen sich ab|ungleichnamig; die Kugeln ziehen sich an}."),
+          },
+          {
+            kind: "number", points: 3, unit: "N", answer: "F1", decimals: 2,
+            text: T("Dokundurmadan önce küreler arasındaki elektriksel kuvvetin büyüklüğü kaç N'dur?", "Before the contact, what is the magnitude of the electric force between the spheres in N?", "Wie groß ist die elektrische Kraft zwischen den Kugeln vor der Berührung in N?"),
+            partial: [{ points: 1, text: T("L'nin yükünün büyüklüğünü ({=abs(ql)} μC) kuvvet bağıntısında kullanır.", "Uses the magnitude of L's charge ({=abs(ql)} μC) in the force formula.", "Verwendet den Betrag der Ladung von L ({=abs(ql)} μC) in der Kraftformel.") }],
+            solution: T("F = 9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {=abs(ql)}·10<sup>−6</sup> / ({=d/100})² = {F1:2} N", "F = 9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {=abs(ql)}·10<sup>−6</sup> / ({=d/100})² = {F1:2} N", "F = 9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {=abs(ql)}·10<sup>−6</sup> / ({=d/100})² = {F1:2} N"),
+          },
+          {
+            kind: "number", points: 3, unit: "N", answer: "F2", decimals: 2,
+            text: T("Dokunmadan sonra, aynı uzaklıkta küreler arasındaki elektriksel kuvvetin büyüklüğü kaç N'dur?", "After the contact, at the same distance, what is the magnitude of the electric force between the spheres in N?", "Wie groß ist die elektrische Kraft zwischen den Kugeln nach der Berührung im gleichen Abstand in N?"),
+            solution: T("F' = 9·10<sup>9</sup> · ({qs}·10<sup>−6</sup>)² / ({=d/100})² = {F2:2} N", "F' = 9·10<sup>9</sup> · ({qs}·10<sup>−6</sup>)² / ({=d/100})² = {F2:2} N", "F' = 9·10<sup>9</sup> · ({qs}·10<sup>−6</sup>)² / ({=d/100})² = {F2:2} N"),
+          },
+          {
+            kind: "select", points: 1,
+            text: T("Dokunmadan sonraki kuvvetin büyüklüğü, dokunmadan önceki kuvvete göre nasıl değişmiştir?", "Compared with the force before the contact, how has the magnitude of the force changed?", "Wie hat sich der Betrag der Kraft gegenüber der Kraft vor der Berührung verändert?"),
+            change: { before: "F1", after: "F2" },
+            solution: T("Önce {F1:2} N, sonra {F2:2} N: kuvvet {if:F2 > F1|artmıştır|azalmıştır}.", "Before {F1:2} N, after {F2:2} N: the force has {if:F2 > F1|increased|decreased}.", "Vorher {F1:2} N, nachher {F2:2} N: Die Kraft hat {if:F2 > F1|zugenommen|abgenommen}."),
+          },
+          {
+            kind: "text",
+            text: T("L küresinin yükünü yalnızca dokunmadan sonraki ölçümden nasıl bulabildiğinizi, hangi ilkelere dayandığınızı belirterek açıklayınız.", "Explain how you could find the charge of sphere L from the post-contact measurement alone, stating the principles you rely on.", "Erkläre, wie du die Ladung der Kugel L allein aus der Messung nach der Berührung bestimmen konntest, und nenne die Prinzipien, auf die du dich stützt."),
+            model: T(
+              "Özdeş iletken küreler dokunduğunda toplam yükü eşit paylaşır, bu yüzden dokunma sonrası yük her kürede q' = {qs} μC'dir. Yük korunduğundan dokunmadan önceki toplam yük de sonraki toplama eşittir: q<sub>K</sub> + q<sub>L</sub> = 2q' = {=2*qs} μC. q<sub>K</sub> = {q1} μC bilindiğine göre q<sub>L</sub> = {=2*qs} − {q1} = {ql} μC bulunur; işaret sonuçtan gelir.",
+              "When identical conducting spheres touch they share the total charge equally, so after the contact each carries q' = {qs} μC. Because charge is conserved, the total charge before the contact equals the total after: q<sub>K</sub> + q<sub>L</sub> = 2q' = {=2*qs} μC. With q<sub>K</sub> = {q1} μC known, q<sub>L</sub> = {=2*qs} − {q1} = {ql} μC; the sign follows from the result.",
+              "Berühren sich gleiche leitende Kugeln, teilen sie die Gesamtladung gleichmäßig, daher trägt nach der Berührung jede q' = {qs} μC. Da die Ladung erhalten bleibt, ist die Gesamtladung vorher gleich der nachher: q<sub>K</sub> + q<sub>L</sub> = 2q' = {=2*qs} μC. Mit bekanntem q<sub>K</sub> = {q1} μC ergibt sich q<sub>L</sub> = {=2*qs} − {q1} = {ql} μC; das Vorzeichen folgt aus dem Ergebnis.",
+            ),
+            rubric: [
+              { points: 1, text: T("Özdeş kürelerin yükü eşit paylaştığını belirtir.", "States that identical spheres share the charge equally.", "Gibt an, dass gleiche Kugeln die Ladung gleichmäßig teilen.") },
+              { points: 1, text: T("Yük korunumunu kullanarak q<sub>K</sub> + q<sub>L</sub> = 2q' yazar.", "Uses conservation of charge to write q<sub>K</sub> + q<sub>L</sub> = 2q'.", "Schreibt mit der Ladungserhaltung q<sub>K</sub> + q<sub>L</sub> = 2q'.") },
+              { points: 1, text: T("q<sub>L</sub>'yi işaretiyle ({ql} μC) bulur.", "Finds q<sub>L</sub> with its sign ({ql} μC).", "Bestimmt q<sub>L</sub> mit Vorzeichen ({ql} μC).") },
+            ],
+          },
+        ],
+      },
+    ],
   });
 
   // ---------- adım adım çözümler ----------
