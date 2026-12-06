@@ -603,4 +603,5 @@ QB.curriculum({
   "fiz11-elektrostatik-coulomb-temel": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz11-enerji-is-enerji-temel": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz11-kuvvet-newton-temel": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-tork-denge-iki-adim": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
 });

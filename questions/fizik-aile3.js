@@ -909,4 +909,101 @@
     });
   }
 
+
+    // ---------- Aile "tork-denge" (11 | tork, zor): ağırlıklı çubuk, iki adım (tork dengesi + kuvvet dengesi) ----------
+  // g = 10 m/s². Çubuk türdeş: ağırlığı ortasında. Önce uygun noktaya göre tork, sonra gerekirse kuvvet dengesi.
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    // çubuk sahnesi: o: {x0, x1, yb (çubuk üst y), mesnet: [px konumları] (üçgen mesnet), yuk: {px, et}, ip: px (tavana dikey ip), et: [[x, y, metin]…], duvar: true}
+    const cubuk = (f, o) => {
+      const s = f.svg(320, 158), y = o.y || 78, x0 = o.x0 || 50, x1 = o.x1 || 270;
+      s.add(f.zemin("plain", 20, 300, 134));
+      s.add(f.rect(x0, y, x1 - x0, 8, "obj", 1));
+      (o.mesnet || []).forEach((px) => s.add(f.path(`M ${px} ${y + 8} L ${px - 9} 134 L ${px + 9} 134 Z`, "ln")));
+      if (o.duvar) s.add(f.duvar(x0, 30, 134, -1));
+      if (o.ip) s.add(f.line(x1, y, x1, 30, "ln"), f.tavan(x1 - 30, x1 + 30, 30));
+      if (o.yuk) s.add(f.nesne("weight", o.yuk.px - 11, y - 30, 22, 20, ""), f.line(o.yuk.px, y - 10, o.yuk.px, y, "ln"), f.text(o.yuk.px, y - 36, o.yuk.et, { halo: true }));
+      if (o.kisi) s.add(f.kisi(o.kisi.px, y, 44, 1), f.text(o.kisi.px, y - 50, o.kisi.et, { halo: true }));
+      (o.et || []).forEach((e) => s.add(f.text(e[0], e[1], e[2], Object.assign({ halo: true }, e[3] || {}))));
+      if (o.dim) s.add(f.dimH(o.dim[0], o.dim[1], o.dim[2], o.dim[3], false, true));
+      return s;
+    };
+    const px = (v, d) => 50 + 220 * d / v.L; // yük konumu (px), çubuk 50–270
+    QB.add({
+      id: "fiz11-tork-denge-iki-adim", subject: "fizik", topic: "tork", grade: 11, level: 3,
+      aile: "tork-denge",
+      unit: "N",
+      scenarios: [
+        { // k1 iki mesnet: sağ mesnet tepkisi
+          vars: { M: { values: [40, 60, 80] }, L: { values: [4, 5, 8] }, m: { values: [20, 30, 50] }, d: { values: [1, 2, 3] } },
+          where: "abs(10 * (M / 2 + m * d / L) - round(10 * (M / 2 + m * d / L))) < 0.000001",
+          answer: "10 * (M / 2 + m * d / L)", decimals: 0, unit: "N",
+          distractors: ["10 * (M + m) / 2", "10 * (M / 2 + m)", "10 * (M + m * d / L)", "10 * (M / 2 + m * (L - d) / L)"],
+          figure: (v, f) => cubuk(f, { mesnet: [50, 270], yuk: { px: px(v, v.d), et: "m = " + v.m + " kg" }, et: [[50, 148, "A", { a: "middle" }], [270, 148, "B", { a: "middle" }], [160, 70, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, 270, 22, "L = " + v.L + " m"] }),
+          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki bir tahta köprü, iki ucundan A ve B mesnetleriyle desteklenmiştir. Köprünün A ucundan {d} m uzaklıkta {m} kg kütleli bir sandık duruyor. B mesnedinin köprüye uyguladığı tepki kuvveti kaç N'dur? (g = 10 m/s²)",
+            "A uniform plank bridge of mass {M} kg and length {L} m rests on supports A and B at its two ends. A crate of mass {m} kg sits {d} m from end A. What is the reaction force of support B on the bridge, in N? (g = 10 m/s²)",
+            "Eine homogene Brettbrücke der Masse {M} kg und Länge {L} m liegt an ihren Enden auf den Lagern A und B. Eine Kiste der Masse {m} kg steht {d} m vom Ende A entfernt. Wie groß ist die Lagerkraft von B auf die Brücke in N? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("A noktasına göre tork dengesi: N_B·L = M·g·(L/2) + m·g·d.", "Torque balance about A: N_B·L = M·g·(L/2) + m·g·d.", "Drehmomentgleichgewicht um A: N_B·L = M·g·(L/2) + m·g·d."),
+            w("N_B = 10 · ({M}/2 + {m}·{d}/{L}) = {=10*(M/2+m*d/L):0} N.", "N_B = 10 · ({M}/2 + {m}·{d}/{L}) = {=10*(M/2+m*d/L):0} N.", "N_B = 10 · ({M}/2 + {m}·{d}/{L}) = {=10*(M/2+m*d/L):0} N.")]),
+        },
+        { // k2 sol mesnet tepkisi (tork + kuvvet dengesi)
+          vars: { M: { values: [40, 60, 80] }, L: { values: [4, 5, 8] }, m: { values: [20, 30, 50] }, d: { values: [1, 2, 3] } },
+          where: "abs(10 * (M / 2 + m * (L - d) / L) - round(10 * (M / 2 + m * (L - d) / L))) < 0.000001",
+          answer: "10 * (M / 2 + m * (L - d) / L)", decimals: 0, unit: "N",
+          distractors: ["10 * (M / 2 + m * d / L)", "10 * (M + m) / 2", "10 * (M + m * (L - d) / L)", "10 * (M / 2 + m)"],
+          figure: (v, f) => cubuk(f, { mesnet: [50, 270], yuk: { px: px(v, v.d), et: "m = " + v.m + " kg" }, et: [[50, 148, "A", { a: "middle" }], [270, 148, "B", { a: "middle" }], [160, 70, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, px(v, v.d), 22, "d = " + v.d + " m"] }),
+          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki bir tahta, iki ucundan A ve B mesnetleriyle desteklenmiştir. Tahtanın üzerinde A ucundan {d} m uzaklıkta {m} kg kütleli bir yük durmaktadır. A mesnedinin tahtaya uyguladığı tepki kuvveti kaç N'dur? (g = 10 m/s²)",
+            "A uniform plank of mass {M} kg and length {L} m rests on supports A and B at its two ends. A load of mass {m} kg sits on the plank {d} m from end A. What is the reaction force of support A on the plank, in N? (g = 10 m/s²)",
+            "Ein homogenes Brett der Masse {M} kg und Länge {L} m liegt an seinen Enden auf den Lagern A und B. Eine Last der Masse {m} kg steht {d} m vom Ende A entfernt auf dem Brett. Wie groß ist die Lagerkraft von A auf das Brett in N? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("B'ye göre tork dengesi: N_A·L = M·g·(L/2) + m·g·(L − d).", "Torque balance about B: N_A·L = M·g·(L/2) + m·g·(L − d).", "Drehmomentgleichgewicht um B: N_A·L = M·g·(L/2) + m·g·(L − d)."),
+            w("N_A = 10 · ({M}/2 + {m}·({L} − {d})/{L}) = {=10*(M/2+m*(L-d)/L):0} N. (Kontrol: N_A + N_B = (M + m)·g.)", "N_A = 10 · ({M}/2 + {m}·({L} − {d})/{L}) = {=10*(M/2+m*(L-d)/L):0} N. (Check: N_A + N_B = (M + m)·g.)", "N_A = 10 · ({M}/2 + {m}·({L} − {d})/{L}) = {=10*(M/2+m*(L-d)/L):0} N. (Kontrolle: N_A + N_B = (M + m)·g.)")]),
+        },
+        { // k3 ters: B tepkisi verilmiş → yükün konumu
+          vars: { M: { values: [40, 60, 80] }, L: { values: [4, 5, 8] }, m: { values: [20, 40, 50] }, d: { values: [1, 2, 3] } },
+          where: "2 * d != L and abs(10 * (M / 2 + m * d / L) - round(10 * (M / 2 + m * d / L))) < 0.000001",
+          answer: "d", decimals: 0, unit: "m",
+          distractors: ["L - d", "d / 2", "2 * d", "L / 2"],
+          figure: (v, f) => cubuk(f, { mesnet: [50, 270], yuk: { px: px(v, v.d), et: "m = " + v.m + " kg" }, et: [[50, 148, "A", { a: "middle" }], [270, 148, "B", { a: "middle" }], [160, 70, "M = " + v.M + " kg", { cls: "mut" }], [270, 118, "N_B = " + (10 * (v.M / 2 + v.m * v.d / v.L)) + " N", { a: "start" }]], dim: [50, px(v, v.d), 22, "d = ?"] }),
+          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki bir tahta A ve B uç mesnetleri üzerinde durmaktadır. Tahtanın üzerine {m} kg kütleli bir yük konulduğunda B mesnedinin tahtaya uyguladığı tepki kuvveti {=10*(M/2+m*d/L):0} N oluyor. Yük, A ucundan kaç m uzaktadır? (g = 10 m/s²)",
+            "A uniform plank of mass {M} kg and length {L} m rests on end supports A and B. When a load of mass {m} kg is placed on it, support B pushes on the plank with {=10*(M/2+m*d/L):0} N. How far from end A is the load, in m? (g = 10 m/s²)",
+            "Ein homogenes Brett der Masse {M} kg und Länge {L} m liegt auf den Endlagern A und B. Wird eine Last der Masse {m} kg daraufgelegt, drückt das Lager B mit {=10*(M/2+m*d/L):0} N auf das Brett. Wie weit vom Ende A entfernt liegt die Last, in m? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("A'ya göre tork dengesi: N_B·L = M·g·L/2 + m·g·d, buradan d = (N_B·L/g − M·L/2) / m.", "Torque about A: N_B·L = M·g·L/2 + m·g·d, so d = (N_B·L/g − M·L/2) / m.", "Drehmoment um A: N_B·L = M·g·L/2 + m·g·d, also d = (N_B·L/g − M·L/2) / m."),
+            w("d = ({=10*(M/2+m*d/L):0}·{L}/10 − {M}·{L}/2) / {m} = {d} m.", "d = ({=10*(M/2+m*d/L):0}·{L}/10 − {M}·{L}/2) / {m} = {d} m.", "d = ({=10*(M/2+m*d/L):0}·{L}/10 − {M}·{L}/2) / {m} = {d} m.")]),
+        },
+        { // k4 tahterevalli benzeri: çubuğun kendi ağırlığı, dengede olan mesnet dışta
+          vars: { M: { values: [30, 40, 60, 80] }, L: { values: [4, 6, 8] }, p: { values: [0.5, 1, 1.5] } },
+          where: "p < L / 2 and abs(M * (L / 2 - p) / p - round(M * (L / 2 - p) / p)) < 0.000001",
+          answer: "M * (L / 2 - p) / p", decimals: 0, unit: "kg",
+          distractors: ["M * (L - p) / p", "M * p / (L / 2 - p)", "M", "M * (L / 2 - p)"],
+          figure: (v, f) => {
+            const q = 50 + 220 * v.p / v.L;
+            return cubuk(f, { mesnet: [q], kisi: { px: 62, et: "m = ?" }, et: [[q, 148, "O", { a: "middle" }], [200, 70, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, q, 22, "p = " + v.p + " m"] });
+          },
+          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki bir tahta, sol ucundan {p} m uzaktaki bir O destek noktası üzerinde yatay dengededir. Tahtanın sol ucuna oturan çocuğun kütlesi kaç kg'dır? (Destek noktası dışında başka kuvvet yoktur.)",
+            "A uniform plank of mass {M} kg and length {L} m balances horizontally on a support O that lies {p} m from its left end. What is the mass of the child sitting at the left end of the plank, in kg? (No forces other than at the support.)",
+            "Ein homogenes Brett der Masse {M} kg und Länge {L} m ist waagerecht im Gleichgewicht auf einer Stütze O, die {p} m vom linken Ende entfernt liegt. Welche Masse hat das Kind am linken Ende des Bretts in kg? (Keine weiteren Kräfte außer an der Stütze.)")),
+          steps: X((w) => [
+            w("Tahtanın ağırlığı ortasında etkir; O'ya göre tork dengesi: m·g·p = M·g·(L/2 − p).", "The plank's weight acts at its centre; torque about O: m·g·p = M·g·(L/2 − p).", "Das Gewicht des Bretts greift in der Mitte an; Drehmoment um O: m·g·p = M·g·(L/2 − p)."),
+            w("m = M·(L/2 − p) / p = {M}·({L}/2 − {p}) / {p} = {=M*(L/2-p)/p:0} kg.", "m = M·(L/2 − p) / p = {M}·({L}/2 − {p}) / {p} = {=M*(L/2-p)/p:0} kg.", "m = M·(L/2 − p) / p = {M}·({L}/2 − {p}) / {p} = {=M*(L/2-p)/p:0} kg.")]),
+        },
+        { // k5 menteşeli çubuk, ucundan düşey ip: gerilme
+          vars: { M: { values: [40, 60, 80] }, L: { values: [4, 5, 8] }, m: { values: [20, 30, 50] }, d: { values: [1, 2, 3] } },
+          where: "abs(10 * (M / 2 + m * d / L) - round(10 * (M / 2 + m * d / L))) < 0.000001",
+          answer: "10 * (M / 2 + m * d / L)", decimals: 0, unit: "N",
+          distractors: ["10 * (M + m) / 2", "10 * (M / 2 + m)", "10 * (M + m * d / L)", "10 * (M / 2 + m * (L - d) / L)"],
+          figure: (v, f) => cubuk(f, { duvar: true, ip: true, yuk: { px: px(v, v.d), et: "m = " + v.m + " kg" }, et: [[44, 58, "O", { a: "end" }], [262, 22, "T", { a: "end" }], [160, 70, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, 270, 14, "L = " + v.L + " m"] }),
+          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki yatay bir çubuk, bir ucundan duvardaki O menteşesine bağlı, diğer ucundan ise tavana bağlı düşey bir iple tutulmaktadır. Çubuğa menteşeden {d} m uzaklıkta {m} kg'lık bir yük asılıyor. İpteki gerilme kuvveti kaç N'dur? (g = 10 m/s²)",
+            "A uniform horizontal rod of mass {M} kg and length {L} m is attached to a hinge O on a wall at one end and held by a vertical rope tied to the ceiling at the other end. A {m} kg load hangs from the rod {d} m from the hinge. What is the tension in the rope, in N? (g = 10 m/s²)",
+            "Ein homogener waagerechter Stab der Masse {M} kg und Länge {L} m ist an einem Ende an einem Scharnier O in der Wand befestigt und am anderen Ende durch ein senkrechtes Seil an der Decke gehalten. Im Abstand {d} m vom Scharnier hängt eine Last von {m} kg am Stab. Wie groß ist die Seilkraft in N? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Menteşe O'ya göre tork dengesi (menteşe kuvvetinin torku sıfır): T·L = M·g·(L/2) + m·g·d.", "Torque about the hinge O (the hinge force has no torque): T·L = M·g·(L/2) + m·g·d.", "Drehmoment um das Scharnier O (die Scharnierkraft hat kein Drehmoment): T·L = M·g·(L/2) + m·g·d."),
+            w("T = 10 · ({M}/2 + {m}·{d}/{L}) = {=10*(M/2+m*d/L):0} N.", "T = 10 · ({M}/2 + {m}·{d}/{L}) = {=10*(M/2+m*d/L):0} N.", "T = 10 · ({M}/2 + {m}·{d}/{L}) = {=10*(M/2+m*d/L):0} N.")]),
+        },
+      ],
+    });
+  }
+
 })();

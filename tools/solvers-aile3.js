@@ -155,4 +155,26 @@ S["fiz11-kuvvet-newton-temel"] = (s) => {
   return olc(s.F, s.m1 + s.m2);
 };
 
+S["fiz11-tork-denge-iki-adim"] = (s) => {
+  // bağımsız: iki doğrusal denklemi (kuvvet + tork dengesi) Cramer yöntemiyle çözer; k3/k4 ters sorular ikili aramayla
+  const g = 10, k = s.kurgu;
+  // mesnet tepkileri: NA + NB = W, NB·L = Στ(A'ya göre) → 2x2 sistem
+  const tepki = (M, m, L, d) => {
+    const W = (M + m) * g, tA = M * g * L / 2 + m * g * d; // A'ya göre ağırlık torku
+    // [1 1; 0 L][NA; NB] = [W; tA]
+    const NB = tA / L, NA = W - NB; return { NA, NB };
+  };
+  if (k === 1 || k === 5) return tepki(s.M, s.m, s.L, s.d).NB;
+  if (k === 2) return tepki(s.M, s.m, s.L, s.d).NA;
+  if (k === 3) { // NB(d) artan: ikili arama (NB hedefi şablon metnindeki değerle aynı kurulur)
+    const hedef = tepki(s.M, s.m, s.L, s.d).NB; let lo = 0, hi = s.L;
+    for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (tepki(s.M, s.m, s.L, mid).NB < hedef) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+  // k4: m'yi bul: O'ya göre net tork sıfır olsun (m'in ikili araması)
+  const net = (m) => m * g * s.p - s.M * g * (s.L / 2 - s.p); let lo = 0, hi = 1e4;
+  for (let i = 0; i < 80; i++) { const mid = (lo + hi) / 2; if (net(mid) < 0) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
+};
+
 module.exports = S;
