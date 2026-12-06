@@ -124,7 +124,7 @@ function run(QB) {
 
   // Kayıtlar: tek kullanımlık kalıplar generate(tpl, seed) ile aynı (her içerik sürümünde)
   for (const ver of [1, QB.CONTENT_VERSION]) {
-    const t = QB.active().slice(0, 5);
+    const t = QB.active().filter((x) => QB.inVersion(x, ver)).slice(0, 5);
     const seed = QB.examSeed("Eski", "KAYIT");
     const rb = QB.rebuildExam(t.map((x) => x.id), seed, (id) => QB.templates.find((x) => x.id === id), ver);
     t.forEach((tpl, i) => { if (JSON.stringify(rb[i].answer) !== JSON.stringify(QB.generate(tpl, seed, null, ver).answer)) errors.push(`rebuildExam v${ver}: kayıt (${tpl.id}) farklı üretildi`); });

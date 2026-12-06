@@ -588,4 +588,6 @@ QB.curriculum({
   "fiz9-vektor-ardisik-yer-degistirme": 9,
   "fiz10-kaldirma-dinamometre-sivida": 10,
   "fiz10-kaldirma-yuzen-batan-hacim": 10,
+  "fiz10-hareket-iki-arac-yakalama": 10,
+  "fiz10-hareket-vt-grafik-iki-evre": 10,
 });

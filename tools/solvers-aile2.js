@@ -117,4 +117,41 @@ S["fiz10-kaldirma-yuzen-batan-hacim"] = (s) => {
   return (s.ds * 1000 * G * s.p) / 100 / (G * 1000);                         // ρc·V·g = ρs·(p/100)·V·g
 };
 
+// ---- Hareket: zaman adımlarıyla konum benzetimi (yakalama / karşılaşma anını tarar) ----
+function tara(f1, f2, dt, tmax) {          // f1(t) − f2(t) işaret değiştirince t'yi (ara değerle) döndürür
+  let prev = f1(dt) - f2(dt);                // t = 0'daki ortak başlangıç noktası atlanır
+  for (let t = 2 * dt; t <= tmax; t += dt) {
+    const cur = f1(t) - f2(t);
+    if (prev === 0) return t - dt;
+    if (prev * cur <= 0) return t - dt + (dt * prev) / (prev - cur);
+    prev = cur;
+  }
+  return NaN;
+}
+S["fiz10-hareket-iki-arac-yakalama"] = (s) => {
+  const k = s.kurgu, dt = 1e-3;
+  if (k === 1) return tara((t) => s.v2 * t, (t) => s.d + s.v1 * t, dt, 1e4);                     // B'nin konumu = A'nın konumu
+  if (k === 2) return tara((t) => s.v2 * t, (t) => s.v1 * (t + s.t0), dt, 1e4);                   // t polis hareketinden itibaren
+  if (k === 3) { const t = tara((t) => s.v1 * t, (t) => s.d - s.v2 * t, dt, 1e4); return s.v1 * t; }
+  if (k === 4) { // v2'yi bul: t anında konumlar eşit olmalı
+    let v2 = 0; while (Math.abs(v2 * s.t - (s.d + s.v1 * s.t)) > 1e-9 && v2 < 1e4) v2 += 0.5; return v2; }
+  { const t = tara((t) => 0.5 * s.a * t * t, (t) => s.v * t, dt, 1e4); return s.v * t; }
+};
+// v–t eğrisini parça parça (yamuk kuralı, ince zaman adımı) integre eder: yer değiştirme ve yol
+function vtInt(pts, dt = 1e-3) {
+  const vAt = (t) => { for (let i = 1; i < pts.length; i++) if (t <= pts[i][0] + 1e-12) { const [t0, v0] = pts[i - 1], [t1, v1] = pts[i]; return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0); } return pts[pts.length - 1][1]; };
+  const T = pts[pts.length - 1][0]; let x = 0, yol = 0;
+  for (let t = 0; t < T - 1e-12; t += dt) { const v = 0.5 * (vAt(t) + vAt(Math.min(t + dt, T))); x += v * dt; yol += Math.abs(v) * dt; }
+  return { x, yol, T };
+}
+S["fiz10-hareket-vt-grafik-iki-evre"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return vtInt([[0, 0], [s.t1, s.v], [s.t1 + s.t2, s.v]]).x;
+  if (k === 2) { const r = vtInt([[0, s.v], [s.t1, s.v], [s.t1 + s.t2, 0]]); return r.yol / r.T; }
+  if (k === 3) return vtInt([[0, s.v1], [s.t1, s.v1], [s.t1 + s.t2, s.v2]]).yol;
+  if (k === 4) { // v'yi tara: yer değiştirme X'e eşit olan
+    const X = s.v * (s.t1 / 2 + s.t2); let v = 0; while (Math.abs(vtInt([[0, 0], [s.t1, v], [s.t1 + s.t2, v]], 1e-2).x - X) > 1e-6 && v < 1e3) v += 1; return v; }
+  return vtInt([[0, s.v], [s.t1, 0], [s.t1 + s.t2, -s.w2]]).x;
+};
+
 module.exports = S;

@@ -546,8 +546,12 @@
   const kareEt = (f, q, b) => FC(f, "1 kare = ", "1 square = ", "1 Kästchen = ") + f.$(q) + " " + b;
   // ortak başlangıç noktalı kuvvetler (kare ızgara): vec = [ad, dx, dy]
   function kuvIz(f, vec, olcek) {
-    const c = 22, s = f.svg(12 * c + 24, 9 * c + 30);
-    s.add(f.vektorIzgara({ x: 12, y: 8, cols: 12, rows: 9, c, olcek, vektorler: vec.map(([ad, dx, dy]) => [ad, 6, 5, dx, dy]) }));
+    const c = 22, gx = 20, gy = 18, s = f.svg(12 * c + 40, 9 * c + 56);
+    s.add(f.grid(gx, gy, 12, 9, c), f.text(gx + 12 * c, gy + 9 * c + 32, olcek, { cls: "mut", a: "end" }));
+    for (const [ad, dx, dy] of vec) {
+      const x1 = gx + 6 * c, y1 = gy + 5 * c, x2 = x1 + dx * c, y2 = y1 - dy * c, L = Math.hypot(dx, dy);
+      s.add(f.vektorOk(x1, y1, x2, y2, "", {}), f.text(x2 + (dx / L) * 12, y2 - (dy / L) * 12, ad, { cls: "b", halo: true }));
+    }
     return s;
   }
   const V4 = [-4, -3, -2, -1, 1, 2, 3, 4];
@@ -618,9 +622,9 @@
         answer: "5 * u - fs",
         distractors: ["7 * u - fs", "5 * u + fs", "7 * u", "5 * u", "4 * u - fs"],
         figure: (v, f) => {
-          const s = f.svg(300, 190), cx = 130, cy = 130, k = 8;
+          const s = f.svg(300, 190), cx = 130, cy = 130, k = Math.min(8, 96 / Math.max(v.a, v.b, v.fs));
           s.add(f.zemin("plain", 10, 290, 178), f.box(cx - 30, cy - 16, 60, 32, FC(f, "kızak", "sled", "Schlitten")),
-            f.vektorOk(cx + 30, cy, cx + 30 + v.a * k, cy, v.a + " N", { off: -10 }), f.vektorOk(cx, cy - 16, cx, cy - 16 - v.b * k, v.b + " N", { off: 14 }),
+            f.vektorOk(cx + 30, cy, cx + 30 + v.a * k, cy, ""), f.text(cx + 30 + v.a * k + 4, cy, v.a + " N", { a: "start", cls: "b" }), f.vektorOk(cx, cy - 16, cx, cy - 16 - v.b * k, ""), f.text(cx + 6, cy - 16 - v.b * k - 7, v.b + " N", { a: "start", cls: "b" }),
             f.vektorOk(cx - 30, cy + 6, cx - 30 - v.fs * k * 0.9, cy + 6, "", { cls: "ln" }), f.text(cx - 30 - v.fs * k * 0.45, cy + 28, "f = " + v.fs + " N", { cls: "b" }));
           return s;
         },
@@ -641,10 +645,10 @@
         answer: "5 * u",
         distractors: ["sqrt((c - a) * (c - a) + b * b)", "a + b + c", "a + c", "3 * u", "sqrt(a * a + b * b) + c"],
         figure: (v, f) => {
-          const s = f.svg(340, 180), cx = 170, cy = 150, k = 8;
-          s.add(f.vektorOk(cx, cy, cx + v.a * k, cy, "", { nokta: 3.5 }), f.text(cx + v.a * k + 5, cy, "K = " + v.a + " N", { a: "start", cls: "b" }),
+          const s = f.svg(340, 180), cx = 170, cy = 150, k = Math.min(8, 105 / Math.max(v.a, v.b, v.c));
+          s.add(f.vektorOk(cx, cy, cx + v.a * k, cy, "", { nokta: 3.5 }), f.text(cx + v.a * k + 10, cy, "K = " + v.a + " N", { a: "start", cls: "b" }),
             f.vektorOk(cx, cy, cx, cy - v.b * k, "", { nokta: 0 }), f.text(cx + 6, cy - v.b * k - 7, "L = " + v.b + " N", { a: "start", cls: "b" }),
-            f.vektorOk(cx, cy, cx - v.c * k, cy, "", { nokta: 0 }), f.text(cx - v.c * k - 5, cy, "M = " + v.c + " N", { a: "end", cls: "b" }));
+            f.vektorOk(cx, cy, cx - v.c * k, cy, "", { nokta: 0 }), f.text(cx - v.c * k - 10, cy, "M = " + v.c + " N", { a: "end", cls: "b" }));
           return s;
         },
         text: X((w) => w("Bir noktasal cisme aynı düzlemde K = {a} N (sağa), L = {b} N (yukarı) ve M = {c} N (sola) kuvvetleri etki ediyor. M kuvvetinin yönü ters çevrilip (sağa doğru) büyüklüğü değiştirilmeden uygulanırsa üç kuvvetin bileşkesinin büyüklüğü kaç N olur?",
@@ -669,13 +673,13 @@
     for (const [dx, dy] of legs) { x += dx; y += dy; mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mny = Math.min(mny, y); mxy = Math.max(mxy, y); }
     const c = 24, cols = mxx - mnx + 2, rows = mxy - mny + 2, gx = 12, gy = 10, i0 = 1 - mnx, j0 = 1 + mxy;
     let ci = i0, cj = j0; const vec = [];
-    legs.forEach(([dx, dy], k) => { vec.push([String(k + 1), ci, cj, dx, dy]); ci += dx; cj -= dy; });
-    const s = f.svg(Math.max(cols * c + 24, 150), rows * c + 36);
+    legs.forEach(([dx, dy]) => { vec.push(["", ci, cj, dx, dy]); ci += dx; cj -= dy; });
+    const s = f.svg(Math.max(cols * c + 24, 150), rows * c + (ek ? 50 : 36));
     s.add(f.vektorIzgara({ x: gx, y: gy, cols, rows, c, olcek, vektorler: vec }));
     const ax = gx + i0 * c, ay = gy + j0 * c, bx = gx + ci * c, by = gy + cj * c;
     if (fark) s.add(f.dashed(ax, ay, bx, by));
     s.add(f.text(ax - 9, ay + 11, "A", { cls: "b", halo: true }), f.text(bx + 9, by - 9, "B", { cls: "b", halo: true }));
-    if (ek) s.add(f.text(gx, gy + rows * c + 14, ek, { a: "start", cls: "mut" }));
+    if (ek) s.add(f.text(gx, gy + rows * c + 32, ek, { a: "start", cls: "mut" }));
     return s;
   }
   const PYT2 = "abs(sqrt(n1 * n1 + n2 * n2) - round(sqrt(n1 * n1 + n2 * n2))) < 0.000001";
@@ -988,6 +992,219 @@
             "From the floating condition d_object · V = d_liquid · V_sub, so d_object = d_liquid · (V_sub / V).",
             "Aus der Schwimmbedingung d_Körper · V = d_Flüssigkeit · V_eingetaucht folgt d_Körper = d_Flüssigkeit · (V_eingetaucht / V)."),
           w("d_cisim = {ds} · {=p/100:2} = {=ds*p/100:2} g/cm³.", "d_object = {ds} · {=p/100:2} = {=ds*p/100:2} g/cm³.", "d_Körper = {ds} · {=p/100:2} = {=ds*p/100:2} g/cm³."),
+        ]),
+      },
+    ],
+  });
+
+  // =============== AİLE: hareket-iki-evre (10 | hareket, zor) ===============
+  const A_HAR = "hareket-iki-evre";
+  const hareket = (t) => add("hareket", 10, { aile: A_HAR, level: 3, ...t });
+  // yol çizimi: iki araç aynı doğrultuda; o = {xA, xB (araç sol uçları), lA, lB (etiketler), dim: [x1, x2, etiket], ek: [...parça]}
+  function yolFig(f, o) {
+    const s = f.svg(340, 124);
+    s.add(f.zemin("plain", 10, 330, 78), f.car(o.xA, 78, 46, o.lA), f.car(o.xB, 78, 46, o.lB));
+    if (o.dim) s.add(f.dimH(o.dim[0], o.dim[1], 100, o.dim[2], true));
+    for (const p of o.ek || []) s.add(p);
+    return s;
+  }
+  // ---------- 11) İki araç: yakalama ve karşılaşma ----------
+  hareket({
+    id: "fiz10-hareket-iki-arac-yakalama", unit: "s", decimals: 0,
+    scenarios: [
+      { // k1 aynı yönde, arkadaki yakalıyor
+        vars: { v1: { values: [10, 15, 20, 25] }, v2: { values: [25, 30, 35, 40] }, d: { values: [60, 100, 150, 200, 300, 400] } },
+        where: "v2 > v1 and abs(d / (v2 - v1) - round(d / (v2 - v1))) < 0.000001",
+        answer: "d / (v2 - v1)",
+        distractors: ["d / (v1 + v2)", "d / v2", "d / v1", "d * (v2 - v1)", "d / (2 * (v2 - v1))"],
+        figure: (v, f) => yolFig(f, { xA: 190, xB: 40, lA: "A: " + v.v1 + " m/s", lB: "B: " + v.v2 + " m/s", dim: [86, 190, "d = " + v.d + " m"],
+          ek: [f.arrow(120, 24, 150, 24, "acc"), f.arrow(260, 24, 290, 24, "acc")] }),
+        text: X((w) => w("Aynı yönde, doğrusal bir yolda giden A aracı {v1} m/s, arkasındaki B aracı ise {v2} m/s sabit hızla ilerliyor. Başlangıçta araçlar arasındaki uzaklık {d} m olduğuna göre B aracı kaç saniye sonra A'ya yetişir?",
+          "Car A moves along a straight road at a constant {v1} m/s and car B, behind it, at a constant {v2} m/s in the same direction. The initial distance between them is {d} m. After how many seconds does B catch up with A?",
+          "Auto A fährt auf einer geraden Straße mit konstant {v1} m/s, Auto B dahinter mit konstant {v2} m/s in dieselbe Richtung. Der Anfangsabstand beträgt {d} m. Nach wie vielen Sekunden holt B A ein?")),
+        steps: X((w) => [
+          w("B'nin A'ya göre bağıl hızı: {v2} − {v1} = {=v2-v1:0} m/s. Aradaki {d} m bu hızla kapanır.",
+            "The velocity of B relative to A is {v2} − {v1} = {=v2-v1:0} m/s. The gap of {d} m closes at this rate.",
+            "Die Geschwindigkeit von B relativ zu A beträgt {v2} − {v1} = {=v2-v1:0} m/s. Der Abstand von {d} m schließt sich damit."),
+          w("t = {d} / {=v2-v1:0} = {=d/(v2-v1):0} s.", "t = {d} / {=v2-v1:0} = {=d/(v2-v1):0} s.", "t = {d} / {=v2-v1:0} = {=d/(v2-v1):0} s."),
+        ]),
+      },
+      { // k2 gecikmeli kalkış
+        vars: { v1: { values: [10, 15, 20, 25] }, v2: { values: [20, 25, 30, 35, 40] }, t0: { values: [2, 3, 4, 5, 6, 8, 10] } },
+        where: ["v2 > v1", "abs(v1 * t0 / (v2 - v1) - round(v1 * t0 / (v2 - v1))) < 0.000001", "abs(v1 * t0 / (v2 - v1) - t0) > 0.001"],
+        answer: "v1 * t0 / (v2 - v1)",
+        distractors: ["v2 * t0 / (v2 - v1)", "t0", "v1 * t0 / (v1 + v2)", "v1 * t0 / v2", "(v2 - v1) * t0"],
+        figure: (v, f) => yolFig(f, { xA: 190, xB: 40, lA: "A: " + v.v1 + " m/s", lB: FC(f, "Polis: ", "Police: ", "Polizei: ") + v.v2 + " m/s", dim: [63, 213, "v₁ · t₀"] }),
+        text: X((w) => w("Düz bir yolda {v1} m/s sabit hızla giden bir otomobil, duran bir polis aracının yanından geçiyor. Otomobil geçtikten {t0} s sonra polis aracı aynı yöne {v2} m/s sabit hızla harekete geçiyor. Polis aracı, hareketinden kaç saniye sonra otomobile yetişir?",
+          "A car travelling at a constant {v1} m/s on a straight road passes a parked police car. {t0} s after the car has passed, the police car sets off in the same direction at a constant {v2} m/s. How many seconds after it starts does the police car catch the car?",
+          "Ein Auto fährt mit konstant {v1} m/s auf einer geraden Straße an einem parkenden Polizeiwagen vorbei. {t0} s nach dem Vorbeifahren fährt der Polizeiwagen in dieselbe Richtung mit konstant {v2} m/s los. Wie viele Sekunden nach dem Start holt er das Auto ein?")),
+        steps: X((w) => [
+          w("Polis kalkarken otomobil {v1} · {t0} = {=v1*t0:0} m öndedir.", "When the police car starts, the car is {v1} · {t0} = {=v1*t0:0} m ahead.", "Beim Start des Polizeiwagens ist das Auto {v1} · {t0} = {=v1*t0:0} m voraus."),
+          w("Aradaki mesafe {v2} − {v1} = {=v2-v1:0} m/s bağıl hızla kapanır: t = {=v1*t0:0} / {=v2-v1:0} = {=v1*t0/(v2-v1):0} s.",
+            "The gap closes at the relative speed {v2} − {v1} = {=v2-v1:0} m/s: t = {=v1*t0:0} / {=v2-v1:0} = {=v1*t0/(v2-v1):0} s.",
+            "Der Abstand schließt sich mit der Relativgeschwindigkeit {v2} − {v1} = {=v2-v1:0} m/s: t = {=v1*t0:0} / {=v2-v1:0} = {=v1*t0/(v2-v1):0} s."),
+        ]),
+      },
+      { // k3 karşılıklı: karşılaşma noktası
+        vars: { v1: { values: [10, 15, 20, 25] }, v2: { values: [10, 15, 20, 25, 30] }, d: { values: [100, 150, 200, 300, 400, 500, 600] } },
+        where: ["v1 != v2", "abs(v1 * d / (v1 + v2) - round(v1 * d / (v1 + v2))) < 0.000001"],
+        answer: "v1 * d / (v1 + v2)", unit: "m",
+        distractors: ["v2 * d / (v1 + v2)", "d / 2", "v1 * d / v2", "2 * v1 * d / (v1 + v2)", "d - v1"],
+        figure: (v, f) => {
+          const xm = 63 + (v.v1 / (v.v1 + v.v2)) * 224;
+          return yolFig(f, { xA: 40, xB: 254, lA: "A: " + v.v1 + " m/s", lB: "B: " + v.v2 + " m/s", dim: [63, 277, "d = " + v.d + " m"],
+            ek: [f.dashed(xm, 30, xm, 78), f.dimH(63, xm, 22, "x = ?", false, true)] });
+        },
+        text: X((w) => w("Aralarında {d} m bulunan A ve B noktalarından aynı anda, birbirine doğru sabit hızlarla iki araç hareket ediyor: A'dan çıkan {v1} m/s, B'den çıkan {v2} m/s hızla gidiyor. Araçlar, A noktasından kaç m uzakta karşılaşır?",
+          "Two cars start at the same moment from points A and B, {d} m apart, and drive toward each other at constant speeds: the one from A at {v1} m/s, the one from B at {v2} m/s. How far from point A do they meet, in m?",
+          "Zwei Autos starten gleichzeitig an den {d} m voneinander entfernten Punkten A und B und fahren mit konstanter Geschwindigkeit aufeinander zu: das von A mit {v1} m/s, das von B mit {v2} m/s. In welchem Abstand von A begegnen sie sich, in m?")),
+        steps: X((w) => [
+          w("Birbirine doğru gelirken aradaki mesafe {v1} + {v2} = {=v1+v2:0} m/s hızla kapanır: karşılaşma süresi t = {d} / {=v1+v2:0} = {=d/(v1+v2):2} s.",
+            "Moving toward each other the gap closes at {v1} + {v2} = {=v1+v2:0} m/s: time to meet t = {d} / {=v1+v2:0} = {=d/(v1+v2):2} s.",
+            "Aufeinander zu schließt sich der Abstand mit {v1} + {v2} = {=v1+v2:0} m/s: Begegnungszeit t = {d} / {=v1+v2:0} = {=d/(v1+v2):2} s."),
+          w("A'dan çıkan araç bu sürede x = {v1} · {=d/(v1+v2):2} = {=v1*d/(v1+v2):0} m yol alır.",
+            "In this time the car from A covers x = {v1} · {=d/(v1+v2):2} = {=v1*d/(v1+v2):0} m.",
+            "In dieser Zeit legt das Auto von A x = {v1} · {=d/(v1+v2):2} = {=v1*d/(v1+v2):0} m zurück."),
+        ]),
+      },
+      { // k4 ters: yetişme süresi verilmiş, B'nin hızı
+        vars: { v1: { values: [10, 15, 20, 25] }, t: { values: [5, 10, 20, 25] }, d: { values: [50, 100, 150, 200, 250, 400] } },
+        where: "abs(d / t - round(d / t)) < 0.000001",
+        answer: "v1 + d / t", unit: "m/s",
+        distractors: ["v1 + d * t", "d / t", "v1 + d / (2 * t)", "v1 * d / t", "v1 + 2 * d / t"],
+        figure: (v, f) => yolFig(f, { xA: 190, xB: 40, lA: "A: " + v.v1 + " m/s", lB: "B: ?", dim: [86, 190, "d = " + v.d + " m"],
+          ek: [f.text(170, 24, FC(f, "yetişme: t = ", "catch-up: t = ", "Einholen: t = ") + v.t + " s", { cls: "b" })] }),
+        text: X((w) => w("Sabit {v1} m/s hızla giden A aracının {d} m gerisindeki B aracı, sabit hızla giderek A'ya {t} s sonra yetişiyor. B aracının hızı kaç m/s'dir?",
+          "Car B, {d} m behind car A which moves at a constant {v1} m/s, travels at a constant speed and catches up with A after {t} s. What is the speed of car B, in m/s?",
+          "Auto B, {d} m hinter Auto A, das mit konstant {v1} m/s fährt, holt A mit konstanter Geschwindigkeit nach {t} s ein. Wie groß ist die Geschwindigkeit von B in m/s?")),
+        steps: X((w) => [
+          w("B, {t} s'de A'nın {d} m'lik farkını kapatır; bağıl hız = {d} / {t} = {=d/t:0} m/s.", "B closes the {d} m gap in {t} s, so the relative speed = {d} / {t} = {=d/t:0} m/s.", "B schließt den Abstand von {d} m in {t} s; Relativgeschwindigkeit = {d} / {t} = {=d/t:0} m/s."),
+          w("v_B = v_A + bağıl hız = {v1} + {=d/t:0} = {=v1+d/t:0} m/s.", "v_B = v_A + relative speed = {v1} + {=d/t:0} = {=v1+d/t:0} m/s.", "v_B = v_A + Relativgeschwindigkeit = {v1} + {=d/t:0} = {=v1+d/t:0} m/s."),
+        ]),
+      },
+      { // k5 durgun kalkışlı ivmeli araç sabit hızlıyı yakalıyor
+        vars: { v: { values: [10, 15, 20, 25, 30] }, a: { values: [2, 4, 5] } },
+        where: "abs(2 * v * v / a - round(2 * v * v / a)) < 0.000001",
+        answer: "2 * v * v / a", unit: "m", decimals: 0,
+        distractors: ["v * v / a", "v * v / (2 * a)", "2 * v / a", "4 * v * v / a", "v * v * a / 2"],
+        figure: (v, f) => {
+          const s = f.svg(340, 150);
+          s.add(f.zemin("plain", 10, 330, 54), f.car(84, 54, 46, FC(f, "Kamyon: ", "Truck: ", "Lkw: ") + v.v + " m/s"), f.arrow(136, 36, 172, 36, "acc"),
+            f.zemin("plain", 10, 330, 110), f.car(84, 110, 46, FC(f, "Motosiklet ", "Motorbike ", "Motorrad ") + "a = " + v.a), f.dashed(40, 20, 40, 112),
+            f.dashed(290, 20, 290, 112), f.dimH(40, 290, 134, "x = ?", true));
+          return s;
+        },
+        text: X((w) => w("Sabit {v} m/s hızla giden bir kamyon, durmakta olan bir motosikletin yanından geçtiği anda motosiklet kamyonla aynı yönde, {a} m/s² sabit ivmeyle harekete başlıyor. Motosiklet kamyona yetiştiğinde, kalkış noktasından kaç m uzaktadır?",
+          "At the instant a truck moving at a constant {v} m/s passes a motorbike standing at rest, the motorbike starts to move in the same direction with a constant acceleration of {a} m/s². How far from the starting point is the motorbike when it catches up with the truck, in m?",
+          "In dem Moment, in dem ein Lkw mit konstant {v} m/s an einem stehenden Motorrad vorbeifährt, fährt das Motorrad in dieselbe Richtung mit der konstanten Beschleunigung {a} m/s² los. Wie weit vom Startpunkt entfernt ist das Motorrad, wenn es den Lkw einholt, in m?")),
+        steps: X((w) => [
+          w("Yetişince iki araç da aynı yolu almıştır: kamyon x = {v}·t, motosiklet x = ½·{a}·t². Eşitlenirse t = 2·{v}/{a} = {=2*v/a:1} s.",
+            "At the catch-up both have covered the same distance: truck x = {v}·t, motorbike x = ½·{a}·t². Setting them equal gives t = 2·{v}/{a} = {=2*v/a:1} s.",
+            "Beim Einholen haben beide dieselbe Strecke zurückgelegt: Lkw x = {v}·t, Motorrad x = ½·{a}·t². Gleichsetzen ergibt t = 2·{v}/{a} = {=2*v/a:1} s."),
+          w("x = {v} · {=2*v/a:1} = {=2*v*v/a:0} m.", "x = {v} · {=2*v/a:1} = {=2*v*v/a:0} m.", "x = {v} · {=2*v/a:1} = {=2*v*v/a:0} m."),
+        ]),
+      },
+    ],
+  });
+
+  // v–t grafiği: pts = [[t, v], …]; o = {tx: [t…], ty: [v…], fy (v etiket işlevi)}
+  function vtFig(f, pts, o) {
+    const s = f.svg(340, 190), vs = pts.map((p) => p[1]), tm = pts[pts.length - 1][0];
+    const hi = Math.max(...vs), lo = Math.min(0, ...vs);
+    s.add(f.graph({ x: 58, y: 26, w: 230, h: 140, xmax: tm * 1.1, ymin: lo < 0 ? lo * 1.35 : 0, ymax: hi * 1.25, xticks: o.tx, yticks: o.ty,
+      fx: (x) => f.n(x), fy: o.fy || ((y) => f.n(y)), xLabel: "t (s)", yLabel: "v (m/s)", pts }));
+    // evre etiketleri: o.et = [[t, v, yazı], …] (veri koordinatında; grafiğin içine halo'lu)
+    const ymaxP = hi * 1.25, yminP = lo < 0 ? lo * 1.35 : 0;
+    for (const [t, v, yz] of o.et || []) s.add(f.text(58 + (t / (tm * 1.1)) * 230, 26 + 140 - ((v - yminP) / (ymaxP - yminP)) * 140, yz, { cls: "mut", halo: true }));
+    return s;
+  }
+  // ---------- 12) v–t grafiği: iki evreli hareket ----------
+  hareket({
+    id: "fiz10-hareket-vt-grafik-iki-evre", unit: "m", decimals: 0,
+    scenarios: [
+      { // k1 hızlanma + sabit hız: toplam yer değiştirme
+        vars: { v: { values: [4, 6, 8, 10, 12, 16, 20] }, t1: { values: [2, 4, 5, 10] }, t2: { values: [3, 5, 6, 8, 10] } },
+        where: "abs(v * t1 / 2 - round(v * t1 / 2)) < 0.000001",
+        answer: "v * t1 / 2 + v * t2",
+        distractors: ["v * (t1 + t2)", "v * t1 / 2", "v * t2", "v * (t1 + t2) / 2", "v * t1 + v * t2 / 2"],
+        figure: (v, f) => vtFig(f, [[0, 0], [v.t1, v.v], [v.t1 + v.t2, v.v]], { tx: [v.t1, v.t1 + v.t2], ty: [v.v], et: [[v.t1 / 2, v.v * 0.3, FC(f, "hızlanma", "speeding up", "Beschleunigen")], [v.t1 + v.t2 / 2, v.v * 1.12, FC(f, "sabit hız", "constant speed", "konstant")]] }),
+        text: X((w) => w("Duran bir otomobil doğrusal yolda {t1} s boyunca düzgün hızlanarak {v} m/s hıza ulaşıyor, ardından bu hızla {t2} s daha sabit hızlı gidiyor. Hız–zaman grafiği şekildeki gibi olan otomobil toplam kaç m yer değiştirmiştir?",
+          "A car at rest accelerates uniformly along a straight road for {t1} s up to {v} m/s and then continues at this constant speed for another {t2} s. Its velocity–time graph is shown. What is the car's total displacement, in m?",
+          "Ein ruhendes Auto beschleunigt auf einer geraden Straße {t1} s lang gleichmäßig auf {v} m/s und fährt dann weitere {t2} s mit dieser konstanten Geschwindigkeit. Sein Geschwindigkeit-Zeit-Diagramm ist gezeigt. Wie groß ist die gesamte Verschiebung des Autos in m?")),
+        steps: X((w) => [
+          w("v–t grafiğinin altında kalan alan yer değiştirmeyi verir. İlk evre üçgendir: ½ · {t1} · {v} = {=v*t1/2:0} m.",
+            "The area under the v–t graph gives the displacement. The first phase is a triangle: ½ · {t1} · {v} = {=v*t1/2:0} m.",
+            "Die Fläche unter dem v-t-Diagramm ergibt die Verschiebung. Die erste Phase ist ein Dreieck: ½ · {t1} · {v} = {=v*t1/2:0} m."),
+          w("İkinci evre dikdörtgendir: {v} · {t2} = {=v*t2:0} m. Toplam = {=v*t1/2:0} + {=v*t2:0} = {=v*t1/2+v*t2:0} m.",
+            "The second phase is a rectangle: {v} · {t2} = {=v*t2:0} m. Total = {=v*t1/2:0} + {=v*t2:0} = {=v*t1/2+v*t2:0} m.",
+            "Die zweite Phase ist ein Rechteck: {v} · {t2} = {=v*t2:0} m. Gesamt = {=v*t1/2:0} + {=v*t2:0} = {=v*t1/2+v*t2:0} m."),
+        ]),
+      },
+      { // k2 sabit hız + yavaşlayıp durma: ortalama sürat
+        vars: { v: { values: [10, 12, 16, 20, 24, 30] }, t1: { values: [2, 4, 5, 6, 10] }, t2: { values: [2, 4, 6, 8, 10] } },
+        where: ["abs(v * (t1 + t2 / 2) * 10 / (t1 + t2) - round(v * (t1 + t2 / 2) * 10 / (t1 + t2))) < 0.000001", "abs(v * (t1 + t2 / 2) / (t1 + t2) - v / 2) > 0.001"],
+        answer: "v * (t1 + t2 / 2) / (t1 + t2)", unit: "m/s", decimals: 1,
+        distractors: ["v", "v / 2", "v * (t1 + t2 / 2)", "v * t1 / (t1 + t2)", "v * (t1 + t2) / (2 * t1 + t2)"],
+        figure: (v, f) => vtFig(f, [[0, v.v], [v.t1, v.v], [v.t1 + v.t2, 0]], { tx: [v.t1, v.t1 + v.t2], ty: [v.v], et: [[v.t1 / 2, v.v * 1.12, FC(f, "sabit hız", "constant speed", "konstant")], [v.t1 + v.t2 * 0.8, v.v * 0.62, FC(f, "durma", "stopping", "Bremsen")]] }),
+        text: X((w) => w("Bir tren doğrusal rayda {v} m/s sabit hızla {t1} s gidiyor, sonra düzgün yavaşlayarak {t2} s'de duruyor (grafik şekildeki gibi). Trenin bu {=t1+t2:0} s boyunca ortalama sürati kaç m/s'dir?",
+          "A train travels on a straight track at a constant {v} m/s for {t1} s, then decelerates uniformly and stops in {t2} s (graph shown). What is the train's average speed over these {=t1+t2:0} s, in m/s?",
+          "Ein Zug fährt auf gerader Strecke {t1} s mit konstant {v} m/s, bremst dann gleichmäßig und steht nach {t2} s (Diagramm gezeigt). Wie groß ist die mittlere Bahngeschwindigkeit des Zuges in diesen {=t1+t2:0} s, in m/s?")),
+        steps: X((w) => [
+          w("Toplam yol, grafiğin altındaki alandır: dikdörtgen {v} · {t1} = {=v*t1:0} m ve üçgen ½ · {t2} · {v} = {=v*t2/2:0} m; toplam {=v*(t1+t2/2):0} m.",
+            "The total distance is the area under the graph: rectangle {v} · {t1} = {=v*t1:0} m and triangle ½ · {t2} · {v} = {=v*t2/2:0} m; total {=v*(t1+t2/2):0} m.",
+            "Der gesamte Weg ist die Fläche unter dem Graphen: Rechteck {v} · {t1} = {=v*t1:0} m und Dreieck ½ · {t2} · {v} = {=v*t2/2:0} m; gesamt {=v*(t1+t2/2):0} m."),
+          w("Ortalama sürat = yol / süre = {=v*(t1+t2/2):0} / {=t1+t2:0} = {=v*(t1+t2/2)/(t1+t2):1} m/s.",
+            "Average speed = distance / time = {=v*(t1+t2/2):0} / {=t1+t2:0} = {=v*(t1+t2/2)/(t1+t2):1} m/s.",
+            "Mittlere Bahngeschwindigkeit = Weg / Zeit = {=v*(t1+t2/2):0} / {=t1+t2:0} = {=v*(t1+t2/2)/(t1+t2):1} m/s."),
+        ]),
+      },
+      { // k3 sabit hız + hız değişimi: toplam yol (yamuk)
+        vars: { v1: { values: [20, 24, 30, 36, 40] }, v2: { values: [4, 6, 8, 10, 12] }, t1: { values: [4, 6, 10] }, t2: { values: [2, 4, 5, 10] } },
+        where: "abs((v1 + v2) * t2 / 2 - round((v1 + v2) * t2 / 2)) < 0.000001",
+        answer: "v1 * t1 + (v1 + v2) * t2 / 2",
+        distractors: ["v1 * (t1 + t2)", "(v1 + v2) * t2 / 2", "v1 * t1 + v2 * t2", "(v1 + v2) * (t1 + t2) / 2", "v1 * t1 + (v1 - v2) * t2 / 2"],
+        figure: (v, f) => vtFig(f, [[0, v.v1], [v.t1, v.v1], [v.t1 + v.t2, v.v2]], { tx: [v.t1, v.t1 + v.t2], ty: [v.v2, v.v1] }),
+        text: X((w) => w("Bir kamyon doğrusal bir yolda {v1} m/s hızla {t1} s gittikten sonra frene basıp hızını düzgün azaltarak sonraki {t2} s içinde {v2} m/s'ye düşürüyor (grafik şekildeki gibi). Kamyonun bu {=t1+t2:0} s'de aldığı toplam yol kaç m'dir?",
+          "A truck drives along a straight road at {v1} m/s for {t1} s, then brakes and lowers its speed uniformly to {v2} m/s during the next {t2} s (graph shown). What is the total distance the truck covers in these {=t1+t2:0} s, in m?",
+          "Ein Lkw fährt {t1} s lang mit {v1} m/s auf gerader Straße, bremst dann und verringert seine Geschwindigkeit gleichmäßig innerhalb der nächsten {t2} s auf {v2} m/s (Diagramm gezeigt). Welchen Weg legt der Lkw in diesen {=t1+t2:0} s insgesamt zurück, in m?")),
+        steps: X((w) => [
+          w("Birinci evre dikdörtgen: {v1} · {t1} = {=v1*t1:0} m.", "First phase, a rectangle: {v1} · {t1} = {=v1*t1:0} m.", "Erste Phase, ein Rechteck: {v1} · {t1} = {=v1*t1:0} m."),
+          w("İkinci evre yamuktur (paralel kenarlar {v1} ve {v2}): ({v1} + {v2}) / 2 · {t2} = {=(v1+v2)*t2/2:0} m. Toplam = {=v1*t1:0} + {=(v1+v2)*t2/2:0} = {=v1*t1+(v1+v2)*t2/2:0} m.",
+            "The second phase is a trapezoid (parallel sides {v1} and {v2}): ({v1} + {v2}) / 2 · {t2} = {=(v1+v2)*t2/2:0} m. Total = {=v1*t1:0} + {=(v1+v2)*t2/2:0} = {=v1*t1+(v1+v2)*t2/2:0} m.",
+            "Die zweite Phase ist ein Trapez (parallele Seiten {v1} und {v2}): ({v1} + {v2}) / 2 · {t2} = {=(v1+v2)*t2/2:0} m. Gesamt = {=v1*t1:0} + {=(v1+v2)*t2/2:0} = {=v1*t1+(v1+v2)*t2/2:0} m."),
+        ]),
+      },
+      { // k4 ters: toplam yer değiştirme verilmiş, tepe hız
+        vars: { v: { values: [4, 6, 8, 10, 12] }, t1: { values: [2, 4, 6] }, t2: { values: [3, 5, 10] }, X: "v * (t1 / 2 + t2)" },
+        answer: "v", unit: "m/s",
+        distractors: ["X / (t1 + t2)", "X / t2", "2 * X / (t1 + t2)", "X / t1", "X / (2 * t1 + t2)"],
+        figure: (v, f) => vtFig(f, [[0, 0], [v.t1, v.v], [v.t1 + v.t2, v.v]], { tx: [v.t1, v.t1 + v.t2], ty: [v.v], fy: () => "v" }),
+        text: X((w) => w("Durgun hâlden harekete geçen bir bisikletçi {t1} s düzgün hızlanarak bir v hızına ulaşıyor ve sonraki {t2} s boyunca bu v hızıyla sabit gidiyor (grafik şekildeki gibi). Toplam yer değiştirmesi {X} m olduğuna göre v kaç m/s'dir?",
+          "A cyclist starting from rest accelerates uniformly for {t1} s up to a speed v and then rides at this constant speed v for the next {t2} s (graph shown). If the total displacement is {X} m, what is v, in m/s?",
+          "Ein aus der Ruhe startender Radfahrer beschleunigt {t1} s lang gleichmäßig auf eine Geschwindigkeit v und fährt dann die nächsten {t2} s mit dieser konstanten Geschwindigkeit v (Diagramm gezeigt). Beträgt die gesamte Verschiebung {X} m, wie groß ist v in m/s?")),
+        steps: X((w) => [
+          w("Yer değiştirme = üçgen + dikdörtgen alanı: X = ½ · {t1} · v + v · {t2} = v · ({=t1/2:1} + {t2}) = {=t1/2+t2:1} · v.",
+            "Displacement = triangle + rectangle area: X = ½ · {t1} · v + v · {t2} = v · ({=t1/2:1} + {t2}) = {=t1/2+t2:1} · v.",
+            "Verschiebung = Dreieck- + Rechteckfläche: X = ½ · {t1} · v + v · {t2} = v · ({=t1/2:1} + {t2}) = {=t1/2+t2:1} · v."),
+          w("{X} = {=t1/2+t2:1} · v → v = {=X/(t1/2+t2):0} m/s.", "{X} = {=t1/2+t2:1} · v → v = {=X/(t1/2+t2):0} m/s.", "{X} = {=t1/2+t2:1} · v → v = {=X/(t1/2+t2):0} m/s."),
+        ]),
+      },
+      { // k5 yön değiştirme: net yer değiştirme
+        vars: { v: { values: [10, 12, 16, 20, 24] }, w2: { values: [4, 6, 8, 10] }, t1: { values: [4, 5, 6, 10] }, t2: { values: [2, 3, 4, 5] } },
+        where: ["v * t1 > w2 * t2 + 10", "abs(v * t1 / 2 - w2 * t2 / 2 - round(v * t1 / 2 - w2 * t2 / 2)) < 0.000001"],
+        answer: "v * t1 / 2 - w2 * t2 / 2",
+        distractors: ["v * t1 / 2 + w2 * t2 / 2", "v * t1 / 2", "w2 * t2 / 2", "(v - w2) * (t1 + t2) / 2", "v * t1 - w2 * t2"],
+        figure: (v, f) => vtFig(f, [[0, v.v], [v.t1, 0], [v.t1 + v.t2, -v.w2]], { tx: [v.t1, v.t1 + v.t2], ty: [v.v, -v.w2] }),
+        text: X((w) => w("Bir araç doğrusal yolda ileri doğru {v} m/s hızla giderken frene basıyor, {t1} s'de durup hemen geri geri hızlanmaya başlıyor ve sonraki {t2} s'de geri yönde {w2} m/s hıza ulaşıyor (grafik şekildeki gibi; ileri yön pozitiftir). Aracın bu {=t1+t2:0} s'deki yer değiştirmesi kaç m'dir?",
+          "A vehicle moving forward at {v} m/s on a straight road brakes, stops after {t1} s and immediately starts to speed up in reverse, reaching {w2} m/s backward during the next {t2} s (graph shown; forward is positive). What is the vehicle's displacement during these {=t1+t2:0} s, in m?",
+          "Ein Fahrzeug fährt mit {v} m/s vorwärts auf gerader Straße, bremst, steht nach {t1} s und beschleunigt sofort rückwärts; in den nächsten {t2} s erreicht es {w2} m/s rückwärts (Diagramm gezeigt; vorwärts ist positiv). Wie groß ist die Verschiebung des Fahrzeugs in diesen {=t1+t2:0} s, in m?")),
+        steps: X((w) => [
+          w("Eksenin üstündeki alan ileri yönlü, altındaki alan geri yönlü yer değiştirmedir. İleri: ½ · {t1} · {v} = {=v*t1/2:0} m; geri: ½ · {t2} · {w2} = {=w2*t2/2:0} m.",
+            "Area above the axis is forward displacement, area below is backward displacement. Forward: ½ · {t1} · {v} = {=v*t1/2:0} m; backward: ½ · {t2} · {w2} = {=w2*t2/2:0} m.",
+            "Die Fläche über der Achse ist Verschiebung nach vorn, die darunter nach hinten. Vorwärts: ½ · {t1} · {v} = {=v*t1/2:0} m; rückwärts: ½ · {t2} · {w2} = {=w2*t2/2:0} m."),
+          w("Net yer değiştirme = {=v*t1/2:0} − {=w2*t2/2:0} = {=v*t1/2-w2*t2/2:0} m (alınan yol ise {=v*t1/2+w2*t2/2:0} m olurdu).",
+            "Net displacement = {=v*t1/2:0} − {=w2*t2/2:0} = {=v*t1/2-w2*t2/2:0} m (the distance travelled would be {=v*t1/2+w2*t2/2:0} m).",
+            "Netto-Verschiebung = {=v*t1/2:0} − {=w2*t2/2:0} = {=v*t1/2-w2*t2/2:0} m (der zurückgelegte Weg wäre {=v*t1/2+w2*t2/2:0} m)."),
         ]),
       },
     ],
