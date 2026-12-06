@@ -54,4 +54,20 @@ S["fiz11-hareket-ivmeli-iki-evre"] = (s) => {
   return (lo + hi) / 2;
 };
 
+S["fiz11-hareket-yukari-atis-yukseklik"] = (s) => {
+  // bağımsız: g'yi sabit tutup küçük zaman adımlarıyla yukarı/aşağı hareketi benzet
+  const g = s.kurgu === 4 ? 1.6 : 10, dt = 1e-4;
+  let v = s.v0, y = 0, t = 0, ymax = 0, tTop = null;
+  if (s.kurgu === 3) { for (let i = 0, n = Math.round(s.t / dt); i < n; i++) v -= g * dt; return v; }
+  for (;;) {
+    y += (v - g * dt / 2) * dt; v -= g * dt; t += dt;
+    if (y > ymax) ymax = y;
+    if (tTop === null && v <= 0) tTop = t;
+    if (y <= 0) break;
+  }
+  if (s.kurgu === 2) return tTop;
+  if (s.kurgu === 5) return t;
+  return ymax;
+};
+
 module.exports = S;
