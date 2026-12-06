@@ -119,7 +119,7 @@
     if (mod === 3) { // 1. durum: yalnız su; 2. durum: suyun üstünde yağ katmanı
       cyl(x1, v.j1, f.t({ tr: "yalnız su", en: "water only", de: "nur Wasser" }));
       const xx = x2, yw = yb - v.j1 * dy, yo = yb - v.j2 * dy;
-      s.add(f.rect(xx, yw, w, yb - yw, "liq"), f.rect(xx, yo, w, yw - yo, "obj"), f.line(xx, yo, xx + w, yo, "liq-edge"), f.line(xx, yw, xx + w, yw, "dash"), f.text(xx + w / 2, (yw + yo) / 2 + 3, f.t({ tr: "yağ", en: "oil", de: "Öl" }), { size: 10, cls: "mut" }));
+      s.add(f.rect(xx, yw, w, yb - yw, "liq"), f.rect(xx, yo, w, yw - yo, "obj"), f.line(xx, yo, xx + w, yo, "liq-edge"), f.line(xx, yw, xx + w, yw, "dash"), f.text(xx + w + 4, (yw + yo) / 2, f.t({ tr: "yağ", en: "oil", de: "Öl" }), { a: "start", size: 10, cls: "mut", halo: true }));
       cyl(x2, 0, f.t({ tr: "su + yağ", en: "water + oil", de: "Wasser + Öl" }), "yag");
       return s;
     }
