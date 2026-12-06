@@ -105,4 +105,24 @@ S["fiz10-manyetizma-tel-kuvvet-kolay"] = (s) => {
   }
 };
 
+// üç cisim zinciri: a, T1, T2 bilinmeyenli 3×3 doğrusal sistem (Gauss yok etme); F ters sorularda ikili aramayla
+function zincir(m, F, f) {   // m=[m1,m2,m3], f=[f1,f2,f3] sürtünme kuvvetleri → {a, T1, T2}
+  const A = [[m[0], 1, 0, F - f[0]], [m[1], -1, 1, -f[1]], [m[2], 0, -1, -f[2]]];
+  for (let c = 0; c < 3; c++) {
+    let p = c; for (let r = c + 1; r < 3; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]];
+    for (let r = 0; r < 3; r++) if (r !== c) { const k = A[r][c] / A[c][c]; for (let j = c; j < 4; j++) A[r][j] -= k * A[c][j]; }
+  }
+  return { a: A[0][3] / A[0][0], T1: A[1][3] / A[1][1], T2: A[2][3] / A[2][2] };
+}
+S["fiz9-kuvvet-vagon-zinciri-zor"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return zincir([s.m1, s.m2, s.m3].map((x) => x * 1000), s.F * 1000, [0, 0, 0]).T1 / 1000;
+    case 2: return zincir([s.m1, s.m2, s.m3], s.F, [0, 0, 0]).T2;
+    case 3: return zincir([s.m1, s.m2, s.m3], s.F, [s.f1, s.f2, s.f3]).T1;
+    case 4: { let lo = 0, hi = 1e7; for (let i = 0; i < 200; i++) { const F = (lo + hi) / 2; if (zincir([s.m1, s.m2, s.m3], F, [0, 0, 0]).T1 < s.Tm) lo = F; else hi = F; } return (lo + hi) / 2; }
+    default: { const m = [s.m1, s.m2, s.m3]; return zincir(m, s.F, m.map((x) => s.mu * x * 10)).T2; }
+  }
+};
+
 module.exports = S;

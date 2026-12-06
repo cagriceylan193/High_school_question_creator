@@ -495,4 +495,89 @@
       ],
     });
   }
+
+  // ---------- Aile "kuvvet-vagon" (zor): halatla bağlı üç cisim — önce ortak ivme, sonra bağlantı gerilmesi ----------
+  { // blok kapsamı
+    const tren = (f, o) => {   // o: {tur, et:[m1,m2,m3], F, soru (1: 1–2 arası, 2: 2–3 arası), Fet}
+      const s = f.svg(300, 100), w = 62, y = 80, xs = [176, 96, 16];
+      s.add(f.zemin("plain", 6, 294, y));
+      xs.forEach((x, i) => s.add(f.nesne(o.tur, x, y - 36, w, 36, o.et[i])));
+      s.add(f.line(xs[2] + w, y - 18, xs[1], y - 18, "thin"), f.line(xs[1] + w, y - 18, xs[0], y - 18, "thin"), f.arrow(xs[0] + w, y - 18, 292, y - 18, "acc"), f.text(262, y - 48, o.F, { halo: true }));
+      const rx = o.soru === 1 ? xs[1] + w + 9 : xs[2] + w + 9;
+      s.add(f.text(rx, y - 52, "T = ?", { halo: true, cls: "b" }), f.dashed(rx, y - 44, rx, y - 21));
+      return s;
+    };
+    QB.add({
+      id: "fiz9-kuvvet-vagon-zinciri-zor", subject: "fizik", topic: "kuvvet", grade: 9, level: 3,
+      aile: "kuvvet-vagon",
+      unit: "N", decimals: 2,
+      scenarios: [
+        { // k1 lokomotif + iki vagon, ton / kN, 1–2 arası
+          vars: { m1: { values: [80, 100] }, m2: { values: [40, 60] }, m3: { values: [40, 60] }, F: { values: [80, 100, 120, 150, 200] }, M: "m1 + m2 + m3", a: "F / M", T: "(m2 + m3) * F / M" },
+          where: ex("T", 2),
+          unit: "kN", answer: "T", distractors: ["F", "m2 * F / M", "m3 * F / M", "m1 * F / M"],
+          figure: (v, f) => tren(f, { tur: "wagon", et: ["lok", "V1", "V2"], F: "F = " + v.F + " kN", soru: 1 }),
+          steps: X((w) => [
+            w("Üç cisim aynı ivmeyle gider (ton ve kN ile m/s² elde edilir): a = F / (m<sub>lok</sub> + m<sub>1</sub> + m<sub>2</sub>) = {F} / {M} = {a:2} m/s².", "The three bodies share the same acceleration (tonnes and kN give m/s²): a = F / (m<sub>loco</sub> + m<sub>1</sub> + m<sub>2</sub>) = {F} / {M} = {a:2} m/s².", "Die drei Körper haben dieselbe Beschleunigung (Tonnen und kN ergeben m/s²): a = F / (m<sub>Lok</sub> + m<sub>1</sub> + m<sub>2</sub>) = {F} / {M} = {a:2} m/s²."),
+            w("Lokomotif ile 1. vagon arasındaki kavrama, arkadaki iki vagonu çeker: T = (m<sub>1</sub> + m<sub>2</sub>)·a = ({m2} + {m3}) · {a:2} = {T:2} kN.", "The coupling between the locomotive and wagon 1 pulls the two wagons behind it: T = (m<sub>1</sub> + m<sub>2</sub>)·a = ({m2} + {m3}) · {a:2} = {T:2} kN.", "Die Kupplung zwischen Lok und Wagen 1 zieht die zwei Wagen dahinter: T = (m<sub>1</sub> + m<sub>2</sub>)·a = ({m2} + {m3}) · {a:2} = {T:2} kN."),
+          ]),
+          text: X((w) => w("Sürtünmenin önemsenmediği düz bir rayda, kütlesi {m1} ton olan lokomotif, kütleleri {m2} ton ve {m3} ton olan iki vagonu birbirine bağlı kavramalarla çekiyor. Lokomotifin raya uyguladığı ileri doğru itme kuvveti F = {F} kN'dur (şekil). Lokomotif ile 1. vagonu bağlayan kavramadaki gerilme kuvveti kaç kN'dur?",
+            "On a straight track where friction is neglected, a locomotive of mass {m1} t pulls two wagons of masses {m2} t and {m3} t through couplings. The forward drive force of the locomotive on the rail is F = {F} kN (figure). What is the tension in the coupling between the locomotive and wagon 1, in kN?",
+            "Auf einem geraden Gleis ohne Reibung zieht eine Lokomotive der Masse {m1} t über Kupplungen zwei Wagen der Massen {m2} t und {m3} t. Die Vortriebskraft der Lok auf die Schiene beträgt F = {F} kN (Abbildung). Wie groß ist die Zugkraft in der Kupplung zwischen Lok und Wagen 1 in kN?")),
+        },
+        { // k2 buz üzerinde üç kızak, N, 2–3 arası
+          vars: { m1: { values: [30, 40, 50] }, m2: { values: [20, 30, 40] }, m3: { values: [10, 20, 30] }, F: { values: [30, 45, 60, 75, 90, 120] }, M: "m1 + m2 + m3", a: "F / M", T: "m3 * F / M" },
+          where: ex("T", 2),
+          unit: "N", answer: "T", distractors: ["F", "(m2 + m3) * F / M", "m2 * F / M", "m1 * F / M"],
+          figure: (v, f) => tren(f, { tur: "sled", et: ["m₁ " + v.m1, "m₂ " + v.m2, "m₃ " + v.m3], F: "F = " + v.F + " N", soru: 2 }),
+          steps: X((w) => [
+            w("Birbirine iplerle bağlı kızaklar aynı ivmeyle gider: a = F / (m<sub>1</sub> + m<sub>2</sub> + m<sub>3</sub>) = {F} / {M} = {a:2} m/s².", "The sleds tied together by ropes share one acceleration: a = F / (m<sub>1</sub> + m<sub>2</sub> + m<sub>3</sub>) = {F} / {M} = {a:2} m/s².", "Die durch Seile verbundenen Schlitten haben dieselbe Beschleunigung: a = F / (m<sub>1</sub> + m<sub>2</sub> + m<sub>3</sub>) = {F} / {M} = {a:2} m/s²."),
+            w("En arkadaki 3. kızağı yalnızca 2–3 arasındaki ip çeker: T = m<sub>3</sub>·a = {m3} · {a:2} = {T:2} N.", "Only the rope between sleds 2 and 3 pulls the last sled: T = m<sub>3</sub>·a = {m3} · {a:2} = {T:2} N.", "Das letzte Schlitten 3 zieht nur das Seil zwischen 2 und 3: T = m<sub>3</sub>·a = {m3} · {a:2} = {T:2} N."),
+          ]),
+          text: X((w) => w("Sürtünmesiz buz üzerinde, kütleleri (yükleriyle birlikte) {m1} kg, {m2} kg ve {m3} kg olan üç kızak art arda iplerle bağlanmıştır (şekil). Önde giden kişi, 1. kızağı yatay doğrultuda F = {F} N'luk sabit kuvvetle çekiyor. 2. ve 3. kızağı birbirine bağlayan ipteki gerilme kuvveti kaç N'dur? (İpler hafif ve uzamaz.)",
+            "On frictionless ice three sleds with masses (including loads) of {m1} kg, {m2} kg and {m3} kg are tied one behind the other with ropes (figure). The person in front pulls sled 1 horizontally with a constant force F = {F} N. What is the tension in the rope joining sleds 2 and 3, in N? (The ropes are light and inextensible.)",
+            "Auf reibungsfreiem Eis sind drei Schlitten mit den Massen (samt Ladung) {m1} kg, {m2} kg und {m3} kg hintereinander durch Seile verbunden (Abbildung). Die Person vorn zieht Schlitten 1 waagerecht mit der konstanten Kraft F = {F} N. Wie groß ist die Seilkraft zwischen Schlitten 2 und 3 in N? (Die Seile sind leicht und undehnbar.)")),
+        },
+        { // k3 sürtünmeli kamyon + iki römork (her cisme ayrı sürtünme kuvveti)
+          vars: { m1: { values: [6000, 8000] }, m2: { values: [4000, 6000] }, m3: { values: [3000, 4000] }, f1: { values: [800, 1000, 1200] }, f2: { values: [400, 600, 800] }, f3: { values: [200, 400] }, F: { values: [4000, 5000, 6000, 7000, 8000] }, M: "m1 + m2 + m3", a: "(F - f1 - f2 - f3) / M", T: "(m2 + m3) * a + f2 + f3" },
+          where: ["a >= 0.1", "abs(T - round(T)) < 0.000001"],
+          unit: "N", decimals: 0, answer: "T", distractors: ["(m2 + m3) * a", "(m2 + m3) * F / M", "F - f1", "(m2 + m3) * a + f2"],
+          figure: (v, f) => tren(f, { tur: "cart", et: ["kamyon", "römork 1", "römork 2"], F: "F = " + v.F + " N", soru: 1 }),
+          steps: X((w) => [
+            w("Net kuvvet: F − (f₁ + f₂ + f₃) = {F} − {=f1+f2+f3} = {=F-f1-f2-f3} N; a = {=F-f1-f2-f3} / {M} = {a:3} m/s².", "Net force: F − (f₁ + f₂ + f₃) = {F} − {=f1+f2+f3} = {=F-f1-f2-f3} N; a = {=F-f1-f2-f3} / {M} = {a:3} m/s².", "Nettokraft: F − (f₁ + f₂ + f₃) = {F} − {=f1+f2+f3} = {=F-f1-f2-f3} N; a = {=F-f1-f2-f3} / {M} = {a:3} m/s²."),
+            w("İki römorka: T − (f₂ + f₃) = (m₂ + m₃)·a ⇒ T = ({m2} + {m3}) · {a:3} + {=f2+f3} = {T:0} N.", "For the two trailers: T − (f₂ + f₃) = (m₂ + m₃)·a ⇒ T = ({m2} + {m3}) · {a:3} + {=f2+f3} = {T:0} N.", "Für die beiden Anhänger: T − (f₂ + f₃) = (m₂ + m₃)·a ⇒ T = ({m2} + {m3}) · {a:3} + {=f2+f3} = {T:0} N."),
+          ]),
+          text: X((w) => w("Yatay bir yolda bir kamyon ({m1} kg), iki römorku ({m2} kg ve {m3} kg) birbirine bağlı çeki demirleriyle çekiyor. Yolun kamyona, 1. römorka ve 2. römorka uyguladığı sürtünme kuvvetleri sırasıyla {f1} N, {f2} N ve {f3} N'dur. Kamyonun tekerleklerinin yola uyguladığı ileri doğru itme kuvveti F = {F} N'dur (şekil). Kamyon ile 1. römork arasındaki çeki demirindeki gerilme kuvveti kaç N'dur?",
+            "On a level road a truck ({m1} kg) pulls two trailers ({m2} kg and {m3} kg) through tow bars. The friction forces from the road on the truck, trailer 1 and trailer 2 are {f1} N, {f2} N and {f3} N respectively. The forward drive force of the truck's wheels on the road is F = {F} N (figure). What is the tension in the tow bar between the truck and trailer 1, in N?",
+            "Auf einer ebenen Straße zieht ein Lkw ({m1} kg) über Zugstangen zwei Anhänger ({m2} kg und {m3} kg). Die Reibungskräfte der Straße auf Lkw, Anhänger 1 und Anhänger 2 betragen {f1} N, {f2} N bzw. {f3} N. Die Vortriebskraft der Lkw-Räder auf die Straße ist F = {F} N (Abbildung). Wie groß ist die Zugkraft in der Zugstange zwischen Lkw und Anhänger 1 in N?")),
+        },
+        { // k4 ters: halat dayanımından en büyük çekme kuvveti
+          vars: { m1: { values: [2000, 3000, 4000] }, m2: { values: [1000, 2000] }, m3: { values: [1000, 2000] }, Tm: { values: [1000, 1500, 2000, 3000] }, M: "m1 + m2 + m3", F: "Tm * M / (m2 + m3)", a: "Tm / (m2 + m3)" },
+          where: ["abs(F - round(F)) < 0.000001", "a <= 3"],
+          unit: "N", decimals: 0, answer: "F", distractors: ["Tm", "Tm * M / m3", "Tm * m1 / (m2 + m3)", "Tm * (m2 + m3) / M"],
+          figure: (v, f) => tren(f, { tur: "cart", et: ["traktör", "römork 1", "römork 2"], F: "F = ?", soru: 1 }),
+          steps: X((w) => [
+            w("Traktör ile 1. römork arasındaki halat arkadaki iki römorku çeker: T<sub>maks</sub> = (m₂ + m₃)·a ⇒ a = {Tm} / ({m2} + {m3}) = {a:2} m/s².", "The rope between the tractor and trailer 1 pulls the two trailers behind it: T<sub>max</sub> = (m₂ + m₃)·a ⇒ a = {Tm} / ({m2} + {m3}) = {a:2} m/s².", "Das Seil zwischen Traktor und Anhänger 1 zieht die zwei Anhänger dahinter: T<sub>max</sub> = (m₂ + m₃)·a ⇒ a = {Tm} / ({m2} + {m3}) = {a:2} m/s²."),
+            w("Tüm takım için F = (m₁ + m₂ + m₃)·a = {M} · {a:2} = {F:0} N.", "For the whole train F = (m₁ + m₂ + m₃)·a = {M} · {a:2} = {F:0} N.", "Für den ganzen Zug gilt F = (m₁ + m₂ + m₃)·a = {M} · {a:2} = {F:0} N."),
+          ]),
+          text: X((w) => w("Sürtünmesiz düz bir zeminde kütlesi {m1} kg olan bir traktör, kütleleri {m2} kg ve {m3} kg olan iki römorku birbirine bağlı halatlarla çekiyor (şekil). Traktör ile 1. römork arasındaki halat en fazla {Tm} N'luk gerilmeye dayanabiliyor. Halatlar kopmadan traktöre uygulanabilecek en büyük yatay kuvvet F kaç N'dur?",
+            "On smooth level ground a tractor of mass {m1} kg pulls two trailers of masses {m2} kg and {m3} kg through ropes (figure). The rope between the tractor and trailer 1 can withstand a tension of at most {Tm} N. What is the largest horizontal force F, in N, that can be applied to the tractor without breaking the ropes?",
+            "Auf glattem ebenem Boden zieht ein Traktor der Masse {m1} kg über Seile zwei Anhänger der Massen {m2} kg und {m3} kg (Abbildung). Das Seil zwischen Traktor und Anhänger 1 hält höchstens eine Zugkraft von {Tm} N aus. Wie groß darf die waagerechte Kraft F auf den Traktor höchstens sein, ohne dass die Seile reißen, in N?")),
+        },
+        { // k5 aynı yüzeyde üç palet, kinetik sürtünme katsayısı μ
+          vars: { m1: { values: [20, 30, 40] }, m2: { values: [20, 30, 40] }, m3: { values: [10, 20, 30] }, mu: { values: [0.1, 0.2, 0.25, 0.3] }, F: { values: [120, 150, 180, 240, 300] }, M: "m1 + m2 + m3", a: "F / M - 10 * mu", T: "m3 * F / M" },
+          where: ["a >= 0.2", ex("T", 2)],
+          unit: "N", answer: "T", distractors: ["F", "m3 * a", "m3 * (F / M - 10 * mu) + 10 * mu * m1", "(m2 + m3) * F / M"],
+          figure: (v, f) => tren(f, { tur: "crate", et: ["m₁ " + v.m1, "m₂ " + v.m2, "m₃ " + v.m3], F: "F = " + v.F + " N", soru: 2 }),
+          steps: X((w) => [
+            w("Her kasa için sürtünme f = μ·m·g (g = 10): toplam sürtünme μ·M·g = {mu} · {M} · 10 = {=mu*M*10:1} N. a = (F − μ·M·g) / M = ({F} − {=mu*M*10:1}) / {M} = {a:2} m/s².", "Friction on each crate is f = μ·m·g (g = 10): total friction μ·M·g = {mu} · {M} · 10 = {=mu*M*10:1} N. a = (F − μ·M·g) / M = ({F} − {=mu*M*10:1}) / {M} = {a:2} m/s².", "Die Reibung an jeder Kiste ist f = μ·m·g (g = 10): Gesamtreibung μ·M·g = {mu} · {M} · 10 = {=mu*M*10:1} N. a = (F − μ·M·g) / M = ({F} − {=mu*M*10:1}) / {M} = {a:2} m/s²."),
+            w("3. kasa için: T − μ·m₃·g = m₃·a ⇒ T = {m3} · {a:2} + {mu} · {m3} · 10 = {T:2} N (sürtünme terimleri sadeleşir: T = m₃·F / M).", "For crate 3: T − μ·m₃·g = m₃·a ⇒ T = {m3} · {a:2} + {mu} · {m3} · 10 = {T:2} N (the friction terms cancel: T = m₃·F / M).", "Für Kiste 3: T − μ·m₃·g = m₃·a ⇒ T = {m3} · {a:2} + {mu} · {m3} · 10 = {T:2} N (die Reibungsterme kürzen sich: T = m₃·F / M)."),
+          ]),
+          text: X((w) => w("Bir depoda, kütleleri {m1} kg, {m2} kg ve {m3} kg olan üç kasa aynı betonlu zeminde art arda hafif iplerle bağlanmıştır. Kasalarla zemin arasındaki kinetik sürtünme katsayısı μ = {mu} olarak verilmiştir. Bir transpalet 1. kasayı yatay doğrultuda F = {F} N'luk sabit kuvvetle çekiyor (şekil; g = 10 m/s²). 2. ve 3. kasayı bağlayan ipteki gerilme kuvveti kaç N'dur?",
+            "In a warehouse three crates of masses {m1} kg, {m2} kg and {m3} kg are tied one behind another with light ropes on the same concrete floor. The coefficient of kinetic friction between the crates and the floor is μ = {mu}. A pallet truck pulls crate 1 horizontally with a constant force F = {F} N (figure; g = 10 m/s²). What is the tension in the rope joining crates 2 and 3, in N?",
+            "In einem Lager sind drei Kisten der Massen {m1} kg, {m2} kg und {m3} kg auf demselben Betonboden hintereinander mit leichten Seilen verbunden. Die Gleitreibungszahl zwischen Kisten und Boden beträgt μ = {mu}. Ein Hubwagen zieht Kiste 1 waagerecht mit der konstanten Kraft F = {F} N (Abbildung; g = 10 m/s²). Wie groß ist die Seilkraft zwischen Kiste 2 und 3 in N?")),
+        },
+      ],
+    });
+  }
 })();
