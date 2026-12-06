@@ -1730,7 +1730,11 @@ const SOLVERS = {
       4: [[s.v1, s.d / s.v1], [0, s.tw], [s.v2, s.d / s.v2]], 5: [[50 / s.t1, s.t1], [50 / s.t2, s.t2], [50 / s.t3, s.t3]] }[s.kurgu] || [[s.v1, 60], [s.v2, 60], [s.v3, 60]];
     return seg.reduce((a, [v, t]) => a + v * t, 0) / seg.reduce((a, [, t]) => a + t, 0);
   } } },
-  "maarif-bilim-sarkac": { parts: { 0: (s) => (s.s1 + s.s2 + s.s3) / 3 / 10 } },
+  "maarif-bilim-sarkac": { parts: { 0: (s) => {
+    // N salınımın üç ölçümünün ortalaması / N = periyot; kurgu 4'te frekans 1 / T (kurgu 1'de N = 10)
+    const T = (s.s1 + s.s2 + s.s3) / 3 / (s.N || 10);
+    return s.kurgu === 4 ? 1 / T : T;
+  } } },
   "maarif-elektrik-tasarruf": { parts: { 0: (s) => (s.P1 / 1000) * s.t1 * (s.D || 30) } },   // D: kurgudaki gün sayısı
   "maarif-kuvvet-surtunme-deneyi": { parts: { 0: (s) => s.F2 / (s.m * G) } },
   // --- optik (fizik-optik-abc.js) ---

@@ -79,6 +79,7 @@ const ORNEK = [
   ["yayCiz", "BHH", 220, 50, `f.yayCiz(10, 25, 210, 25)`],
   ["yatayYay", "BHH", 330, 110, `f.yatayYay({ xW: 24, yZ: 84, xc: 200, bw: 46, bh: 28, tur: "cart", ad: "m", zemin: "plain", xEnd: 322, xO: 160, adO: "x = 0", A: 40, adA: "A" })`],
   ["duseyYay", "BHH", 320, 150, `f.duseyYay({ cx: 160, yT: 10, yc: 72, bw: 34, bh: 30, tur: "weight", ad: "m", yO: 72, A: 18, adA: "A", adO: "O" })`],
+  ["salincak", "BHH", 300, 150, `f.salincak({ cx: 150, yT: 12, L: 90, w: 40, aci: 15, ad: "m" })`],
   ["sarkac", "BHH", 300, 150, `f.sarkac({ px: 150, py: 15, L: 110, aci: 10, r: 9, ad: "m", adL: "L", adAci: "θ", iki: true })`],
   ["salinimGrafik", "BHH", 320, 200, `f.salinimGrafik({ x: 56, y: 26, w: 230, h: 150, tur: "x", n: 1.3, yT: [[1, "A"], [-1, "−A"]], xT: [[0.25, "T/4", "l"], [0.75, "3T/4", "r"]], yEt: "x", xEt: "t" })`],
   // Kütle çekim
