@@ -840,4 +840,92 @@
     });
   }
 
+  // ---------- Aile "dalga-legen" (12 | dalga, kolay): derinlik değişince dalga boyu ve sürat değişir, frekans değişmez ----------
+  {
+    // dalga leğeni sahnesi (dik gelme): r = λ₂/λ₁ oranı ölçekli; ad1/ad2 bölge adları; ek: alt yazı
+    const legen = (f, r, ad1, ad2, ek) => {
+      const s = f.svg(340, 170), l1 = 36;
+      s.add(f.suDalgaLegeni({ x: 20, y: 28, w: 300, h: 100, xb: 170, lam1: l1, lam2: Math.round(l1 * r * 10) / 10, et1: f.t(ad1), et2: f.t(ad2), lamEt1: "λ₁", lamEt2: "λ₂", ok: true }));
+      s.add(f.text(170, 158, ek, { cls: "mut", halo: true }));
+      return s;
+    };
+    QB.add({
+      id: "fiz12-dalga-legen-hiz-dalgaboyu", subject: "fizik", topic: "dalga", grade: 12, level: 1,
+      aile: "dalga-legen",
+      unit: "cm/s", decimals: 1,
+      scenarios: [
+        { // k1 v1, λ1, λ2 → v2
+          vars: { v1: { values: [10, 15, 20, 24] }, l1: { values: [3, 4, 5, 6] }, l2: { values: [1.5, 2, 2.5, 3, 4] }, v2: "v1 * l2 / l1" },
+          where: ["l2 < l1", "abs(v2 * 10 - round(v2 * 10)) < 0.000001"],
+          answer: "v1 * l2 / l1", decimals: 1, unit: "cm/s",
+          distractors: ["v1 * l1 / l2", "v1", "v1 + l2 - l1", "v1 * l2"],
+          figure: (v, f) => legen(f, v.l2 / v.l1, { tr: "derin", en: "deep", de: "tief" }, { tr: "sığ", en: "shallow", de: "flach" }, "v₁ = " + f.n(v.v1) + " cm/s, λ₁ = " + f.n(v.l1) + " cm, λ₂ = " + f.n(v.l2) + " cm"),
+          text: X((w) => w("Bir dalga leğeninin derin bölgesinde düzlem su dalgalarının dalga boyu {l1} cm, sürati {v1} cm/s'dir. Dalgalar dik olarak sığ bölgeye geçtiğinde dalga boyu {l2} cm oluyor. Sığ bölgedeki dalgaların sürati kaç cm/s olur?",
+            "In the deep part of a ripple tank plane water waves have a wavelength of {l1} cm and a speed of {v1} cm/s. When the waves pass perpendicularly into the shallow part, the wavelength becomes {l2} cm. What is the speed of the waves in the shallow part, in cm/s?",
+            "Im tiefen Teil einer Wellenwanne haben ebene Wasserwellen eine Wellenlänge von {l1} cm und eine Geschwindigkeit von {v1} cm/s. Treffen die Wellen senkrecht auf den flachen Teil, wird die Wellenlänge {l2} cm. Wie groß ist die Geschwindigkeit der Wellen im flachen Teil, in cm/s?")),
+          steps: X((w) => [
+            w("Dalgayı kaynak üretir; ortam değişince frekans değişmez: f = v₁/λ₁ = v₂/λ₂.", "The source produces the wave; the frequency does not change with the medium: f = v₁/λ₁ = v₂/λ₂.", "Die Quelle erzeugt die Welle; die Frequenz ändert sich beim Mediumwechsel nicht: f = v₁/λ₁ = v₂/λ₂."),
+            w("v₂ = v₁·λ₂/λ₁ = {v1} · {l2} / {l1} = {=v1*l2/l1:1} cm/s.", "v₂ = v₁·λ₂/λ₁ = {v1} · {l2} / {l1} = {=v1*l2/l1:1} cm/s.", "v₂ = v₁·λ₂/λ₁ = {v1} · {l2} / {l1} = {=v1*l2/l1:1} cm/s."),
+          ]),
+        },
+        { // k2 f, λ2 → v2 (λ1 şekilde)
+          vars: { f: { values: [4, 5, 6, 8, 10] }, l1: { values: [3, 4, 5, 6] }, l2: { values: [1, 1.5, 2, 2.5, 3] }, v2: "f * l2" },
+          where: ["l2 < l1"],
+          answer: "f * l2", decimals: 1, unit: "cm/s",
+          distractors: ["f * l1", "f / l2", "f + l2", "f * l1 * l2"],
+          figure: (v, f) => legen(f, v.l2 / v.l1, { tr: "açık su", en: "open water", de: "offenes Wasser" }, { tr: "levha üstü", en: "over plate", de: "über Platte" }, "f = " + f.n(v.f) + " Hz, λ₁ = " + f.n(v.l1) + " cm, λ₂ = " + f.n(v.l2) + " cm"),
+          text: X((w) => w("Bir dalga leğeninde dalgaları {f} Hz frekansla titreşen bir çubuk üretiyor. Leğenin bir bölümüne yerleştirilen cam levha suyu sığlaştırdığından, levhanın üstünde dalga boyu {l2} cm olurken açık sudaki dalga boyu {l1} cm'dir. Levhanın üstündeki dalgaların sürati kaç cm/s'dir?",
+            "In a ripple tank a rod vibrating at {f} Hz produces the waves. A glass plate placed in part of the tank makes the water shallow, so over the plate the wavelength is {l2} cm while in the open water it is {l1} cm. What is the speed of the waves over the plate, in cm/s?",
+            "In einer Wellenwanne erzeugt ein mit {f} Hz schwingender Stab die Wellen. Eine in einen Teil der Wanne gelegte Glasplatte macht das Wasser flach, sodass die Wellenlänge über der Platte {l2} cm beträgt, im offenen Wasser dagegen {l1} cm. Wie groß ist die Geschwindigkeit der Wellen über der Platte, in cm/s?")),
+          steps: X((w) => [
+            w("Frekans kaynağa bağlıdır, her iki bölgede {f} Hz'dir. Levha üstündeki dalga boyu λ₂ = {l2} cm.", "The frequency depends on the source and is {f} Hz in both regions. The wavelength over the plate is λ₂ = {l2} cm.", "Die Frequenz hängt von der Quelle ab und beträgt in beiden Bereichen {f} Hz. Die Wellenlänge über der Platte ist λ₂ = {l2} cm."),
+            w("v₂ = f·λ₂ = {f} · {l2} = {=f*l2:1} cm/s.", "v₂ = f·λ₂ = {f} · {l2} = {=f*l2:1} cm/s.", "v₂ = f·λ₂ = {f} · {l2} = {=f*l2:1} cm/s."),
+          ]),
+        },
+        { // k3 v1, v2, λ1 → λ2
+          vars: { v1: { values: [10, 12, 16, 20] }, v2: { values: [5, 6, 8, 10] }, l1: { values: [2, 3, 4, 5, 6] }, l2: "l1 * v2 / v1" },
+          where: ["v2 < v1", "abs(l2 * 10 - round(l2 * 10)) < 0.000001"],
+          answer: "l1 * v2 / v1", decimals: 1, unit: "cm",
+          distractors: ["l1 * v1 / v2", "l1", "l1 * (v1 - v2)", "l1 / (v1 * v2)"],
+          figure: (v, f) => legen(f, v.v2 / v.v1, { tr: "havuz", en: "pool", de: "Becken" }, { tr: "sığ kenar", en: "shallow edge", de: "Flachrand" }, "v₁ = " + f.n(v.v1) + " cm/s, v₂ = " + f.n(v.v2) + " cm/s, λ₁ = " + f.n(v.l1) + " cm"),
+          text: X((w) => w("Bir model havuzda oluşturulan düzlem dalgalar derin bölgede {v1} cm/s süratle ve {l1} cm dalga boyuyla ilerliyor. Dalgalar dik olarak sığ kenara geçince süratleri {v2} cm/s'ye düşüyor. Sığ kenardaki dalgaların dalga boyu kaç cm olur?",
+            "Plane waves in a model pool travel in the deep part at {v1} cm/s with a wavelength of {l1} cm. When the waves pass perpendicularly into the shallow edge, their speed drops to {v2} cm/s. What is the wavelength of the waves at the shallow edge, in cm?",
+            "Ebene Wellen in einem Modellbecken laufen im tiefen Teil mit {v1} cm/s und einer Wellenlänge von {l1} cm. Wenn die Wellen senkrecht in den flachen Rand übergehen, sinkt ihre Geschwindigkeit auf {v2} cm/s. Wie groß ist die Wellenlänge der Wellen am flachen Rand, in cm?")),
+          steps: X((w) => [
+            w("Frekans değişmez: f = v₁/λ₁ = {v1} / {l1} = {=v1/l1:2} Hz.", "The frequency does not change: f = v₁/λ₁ = {v1} / {l1} = {=v1/l1:2} Hz.", "Die Frequenz ändert sich nicht: f = v₁/λ₁ = {v1} / {l1} = {=v1/l1:2} Hz."),
+            w("λ₂ = v₂ / f = {v2} / {=v1/l1:2} = {=l1*v2/v1:1} cm.", "λ₂ = v₂ / f = {v2} / {=v1/l1:2} = {=l1*v2/v1:1} cm.", "λ₂ = v₂ / f = {v2} / {=v1/l1:2} = {=l1*v2/v1:1} cm."),
+          ]),
+        },
+        { // k4 sığ bölge değerlerinden frekans
+          vars: { v2: { values: [6, 8, 10, 12, 15] }, l2: { values: [1, 1.5, 2, 2.5, 3] }, l1: { values: [2, 3, 4, 5, 6] }, f: "v2 / l2" },
+          where: ["l2 < l1", "abs(f - round(f)) < 0.000001", "f >= 3"],
+          answer: "v2 / l2", decimals: 0, unit: "Hz",
+          distractors: ["v2 * l2", "v2 / l1", "v2 / (l1 - l2)", "l2 / v2"],
+          figure: (v, f) => legen(f, v.l2 / v.l1, { tr: "açık deniz", en: "open sea", de: "offene See" }, { tr: "sığlık", en: "shoal", de: "Untiefe" }, "v₂ = " + f.n(v.v2) + " cm/s, λ₂ = " + f.n(v.l2) + " cm, λ₁ = " + f.n(v.l1) + " cm"),
+          text: X((w) => w("Bir deniz modeli leğeninde dalgaları bir kaynak üretiyor. Sığlığı temsil eden bölgede dalgaların sürati {v2} cm/s ve dalga boyu {l2} cm; açık deniz bölgesinde dalga boyu {l1} cm'dir. Kaynağın frekansı kaç Hz'dir?",
+            "In a sea model tank a source produces the waves. In the region representing the shoal the speed of the waves is {v2} cm/s and the wavelength is {l2} cm; in the open-sea region the wavelength is {l1} cm. What is the frequency of the source, in Hz?",
+            "In einem Meeresmodell-Becken erzeugt eine Quelle die Wellen. Im Bereich, der die Untiefe darstellt, beträgt die Geschwindigkeit der Wellen {v2} cm/s und die Wellenlänge {l2} cm; im Bereich der offenen See beträgt die Wellenlänge {l1} cm. Wie groß ist die Frequenz der Quelle, in Hz?")),
+          steps: X((w) => [
+            w("Frekans her iki bölgede aynıdır; sığ bölgenin değerleriyle hesaplanır (λ₁ gerekmez).", "The frequency is the same in both regions; it is calculated from the values of the shallow region (λ₁ is not needed).", "Die Frequenz ist in beiden Bereichen gleich; sie wird aus den Werten des flachen Bereichs berechnet (λ₁ wird nicht gebraucht)."),
+            w("f = v₂ / λ₂ = {v2} / {l2} = {=v2/l2:0} Hz.", "f = v₂ / λ₂ = {v2} / {l2} = {=v2/l2:0} Hz.", "f = v₂ / λ₂ = {v2} / {l2} = {=v2/l2:0} Hz."),
+          ]),
+        },
+        { // k5 periyot
+          vars: { v1: { values: [8, 10, 12, 15, 20] }, l1: { values: [2, 3, 4, 5, 6] }, l2: { values: [1, 1.5, 2, 2.5, 3] }, T: "l1 / v1" },
+          where: ["l2 < l1", "abs(T * 100 - round(T * 100)) < 0.000001", "T >= 0.1"],
+          answer: "l1 / v1", decimals: 2, unit: "s",
+          distractors: ["l2 / v1", "v1 / l1", "l1 * v1", "l1 / (2 * v1)"],
+          figure: (v, f) => legen(f, v.l2 / v.l1, { tr: "basamak öncesi", en: "before step", de: "vor der Stufe" }, { tr: "basamak üstü", en: "over step", de: "über Stufe" }, "v₁ = " + f.n(v.v1) + " cm/s, λ₁ = " + f.n(v.l1) + " cm, λ₂ = " + f.n(v.l2) + " cm"),
+          text: X((w) => w("Bir leğende suyun tabanında bir basamak vardır. Basamağın solundaki bölgede düzlem dalgalar {v1} cm/s süratle ilerler ve dalga boyu {l1} cm'dir; basamağın üstüne gelince dalga boyu {l2} cm olur. Basamağın üstündeki dalgaların periyodu kaç s'dir?",
+            "In a tank there is a step on the bottom under the water. To the left of the step plane waves travel at {v1} cm/s with a wavelength of {l1} cm; over the step the wavelength becomes {l2} cm. What is the period of the waves over the step, in s?",
+            "In einer Wanne gibt es unter Wasser eine Stufe am Boden. Links der Stufe laufen ebene Wellen mit {v1} cm/s und einer Wellenlänge von {l1} cm; über der Stufe beträgt die Wellenlänge {l2} cm. Wie groß ist die Periode der Wellen über der Stufe, in s?")),
+          steps: X((w) => [
+            w("Periyot da frekans gibi kaynağa bağlıdır ve bölge değişince değişmez; ilk bölgeden hesaplanır.", "The period, like the frequency, depends on the source and does not change from region to region; it is calculated from the first region.", "Die Periode hängt wie die Frequenz von der Quelle ab und ändert sich von Bereich zu Bereich nicht; sie wird aus dem ersten Bereich berechnet."),
+            w("T = λ₁ / v₁ = {l1} / {v1} = {=l1/v1:2} s.", "T = λ₁ / v₁ = {l1} / {v1} = {=l1/v1:2} s.", "T = λ₁ / v₁ = {l1} / {v1} = {=l1/v1:2} s."),
+          ]),
+        },
+      ],
+    });
+  }
+
 })();

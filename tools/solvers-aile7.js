@@ -119,5 +119,16 @@ S["fiz12-dalga-atma-yazili"] = {
   },
 };
 
+S["fiz12-dalga-legen-hiz-dalgaboyu"] = (s) => {
+  // bağımsız: dalga cepheleri aynı sıklıkla sınırdan geçer; periyot ilk bölgede cephelerin gelişinden bulunur
+  const k = s.kurgu;
+  const periyot = (l, v) => l / v;          // bir cephenin bir dalga boyu yol alma süresi
+  if (k === 1) return s.l2 / periyot(s.l1, s.v1);
+  if (k === 2) return s.l2 / (1 / s.f);
+  if (k === 3) return s.v2 * periyot(s.l1, s.v1);
+  if (k === 4) return 1 / periyot(s.l2, s.v2);
+  return periyot(s.l1, s.v1);
+};
+
 
 module.exports = S;
