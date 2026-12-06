@@ -461,9 +461,9 @@
     // kule + tepede kişi; o: {v0 (etiket), H (etiket), alt (yerdeki cisim ikonu), ek (sağ üst etiket)}
     const kule = (f, o) => {
       const s = f.svg(320, 150), yz = 134;
-      s.add(f.zemin("plain", 20, 300, yz), f.kule(110, 40, yz), f.insan(110, 40, ""));
-      s.add(f.arrow(130, 36, 130, 12, "acc", 8), f.text(138, 22, o.v0, { a: "start", halo: true }),
-        f.arrow(70, 88, 70, 42, "acc", 8), f.arrow(70, 90, 70, yz - 2, "acc", 8), f.text(62, 90, o.H, { a: "end", halo: true }));
+      s.add(f.zemin("plain", 20, 300, yz), f.kule(110, 58, yz), f.insan(110, 58, ""));
+      s.add(f.arrow(130, 54, 130, 30, "acc", 8), f.text(138, 40, o.v0, { a: "start", halo: true }),
+        f.arrow(70, 96, 70, 60, "acc", 8), f.arrow(70, 98, 70, yz - 2, "acc", 8), f.text(62, 98, o.H, { a: "end", halo: true }));
       if (o.alt) s.add(o.alt);
       if (o.ek) s.add(f.text(300, 20, o.ek, { a: "end", cls: "mut", halo: true }));
       return s;
