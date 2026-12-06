@@ -2923,7 +2923,17 @@ const SOLVERS = {
   },
   "fiz11-coulomb-yuk-ciftleri-kuvvet-siralama": {
     order: (s) => {
-      const F = (a, b, r) => Math.abs((9e9 * a * b) / (r * r));
+      const F = (a, b, r) => Math.abs((9e9 * a * b) / (r * r)), k = s.kurgu || 1;
+      if (k === 2) { const c = (a, b, r) => F((a + b) / 2, (a + b) / 2, r); return { K: c(s.aK, s.bK, s.rK), L: c(s.aL, s.bL, s.rL), M: c(s.aM, s.bM, s.rM) }; } // dokununca eşit paylaşım
+      if (k === 3) { // birimler SI'ye çevrilir (nC/μC, mm/cm)
+        const u = (a, ua, b, ub, r, ur) => (9e9 * (a * 10 ** (-9 + 3 * ua)) * (b * 10 ** (-9 + 3 * ub))) / (r * 10 ** (-3 + ur)) ** 2;
+        return { K: u(s.aK, s.uaK, s.bK, s.ubK, s.rK, s.urK), L: u(s.aL, s.uaL, s.bL, s.ubL, s.rL, s.urL), M: u(s.aM, s.uaM, s.bM, s.ubM, s.rM, s.urM) };
+      }
+      if (k === 4) { // başlangıçta eşit kuvvet; yeni kuvvet / eski = çarpanlar
+        const g = (ma, mb, rr, rd) => ma * mb * (rd === 0 ? 1 / (rr * rr) : rr * rr);
+        return { K: g(s.mAK, s.mBK, s.rrK, s.rdK), L: g(s.mAL, s.mBL, s.rrL, s.rdL), M: g(s.mAM, s.mBM, s.rrM, s.rdM) };
+      }
+      if (k === 5) return { KL: F(s.qa, s.qb, s.a), LM: F(s.qb, s.qc, s.b), KM: F(s.qa, s.qc, s.a + s.b) };
       return { K: F(s.aK, s.bK, s.rK), L: F(s.aL, s.bL, s.rL), M: F(s.aM, s.bM, s.rM) };
     },
   },
