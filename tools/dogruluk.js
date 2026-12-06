@@ -1993,6 +1993,34 @@ const SOLVERS = {
   },
   "fiz10-elektroskop-topraklama-yargi": {
     statements: (s) => {
+      const k = s.kurgu || 1;
+      if (k === 2) { // yüklü elektroskop topraklanır: fazla yük gider → yüksüz; bağlantı sürerken çubuk yapraklarda etki yapmaz
+        const flowIn = s.r === 0;                      // (+) elektroskop elektron alır
+        const I = s.a1 === 0 ? flowIn : s.a1 === 1 ? !flowIn : false;
+        return [I, s.a2 === 2, s.o === 0 ? s.a3 === 0 : s.a3 === 1];
+      }
+      if (k === 3) { // yalıtkan ayaklı küre: çubuk etkisi + toprak
+        const rod = s.r === 0 ? +1 : -1, flowIn = rod > 0, q = s.o === 1 ? 0 : -rod;
+        const I = s.a1 === 0 ? flowIn : s.a1 === 1 ? !flowIn : false;
+        const II = s.a2 === 0 ? q > 0 : s.a2 === 1 ? q < 0 : q === 0;
+        const zr = s.z === 0 ? +1 : -1, attract = q === 0 || q * zr < 0;
+        return [I, II, (s.a3 === 1) === attract];
+      }
+      if (k === 4) { // paratoner: topraklıysa tamamı bulutun tersi yüklenir, değilse yalnız ayrışır
+        const cl = s.b === 0 ? +1 : -1, grounded = s.h === 0;
+        const flow = grounded ? (cl > 0 ? 0 : 1) : 2;  // 0 topraktan içeri, 1 dışarı, 2 yok
+        const tot = grounded ? -cl : 0;
+        const II = s.a2 === 0 ? tot > 0 : s.a2 === 1 ? tot < 0 : tot === 0;
+        const endSign = s.t3 === 0 ? -cl : grounded ? -cl : +cl; // uç: zıt; alt uç: topraklıysa zıt, değilse aynı
+        return [s.a1 === flow, II, (s.i3 === 0) === (endSign === -cl)];
+      }
+      if (k === 5) { // tanker: metal zincir boşaltır, plastik kemer boşaltmaz
+        const qs = s.q === 0 ? +1 : -1, metal = s.z === 0;
+        const flow = metal ? (qs > 0 ? 0 : 1) : 2;
+        const tot = metal ? 0 : qs;
+        const II = s.a2 === 0 ? tot > 0 : s.a2 === 1 ? tot < 0 : tot === 0;
+        return [s.a1 === flow, II, s.a3 === (metal ? 0 : 2)];
+      }
       const rod = s.r === 0 ? +1 : -1;                 // çubuğun işareti
       const flowIn = rod > 0;                          // (+) çubuk elektron çeker: topraktan içeri akar
       const final = s.o === 0 ? -rod : 0;              // önce parmak çekilirse çubuğa zıt yük kalır
