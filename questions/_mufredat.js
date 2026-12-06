@@ -570,4 +570,24 @@ QB.curriculum({
   "fiz11-newton-uc-blok-temas-kuvveti": 11,            // FİZ.11.1.5
   "fiz11-newton-egik-duzlem-kayan-blok-degisim": 11,   // FİZ.11.1.7
   "fiz11-atis-egik-duvar-carpma-yuksekligi": 11,       // FİZ.11.1.3
+  // --- Soru aileleri 1 (questions/fizik-elektrostatik-aile1.js): elektriklenme Maarif programında yok (TYT) ---
+  "fiz10-kure-dokunma-yuk-paylasimi": 0,
+  "fiz10-kure-dokunma-ters-baslangic-yuk": 0,
+  "fiz10-kure-dokunma-uc-kure-ardisik": 0,
+  "fiz10-elektroskop-cubuk-yaklastirma-yargi": 0,
+  "fiz10-elektroskop-etki-baslangic-yuk-yargi": 0,
+  "fiz10-elektroskop-iki-adim-yargi": 0,
+  // --- Soru aileleri 2 (questions/fizik-aile2.js) ---
+  "fiz12-bhh-periyot-yay-sarkac-temel": 0,             // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-maks-hiz-ivme-temel": 0,
+  "fiz12-dalga-em-dalga-boyu-frekans": 12,            // FİZ.12 elektromanyetik dalgalar
+  "fiz12-dalga-girisim-yol-farki-lambda": 12,          // FİZ.12 girişim
+  "fiz9-basinc-kati-ust-uste-devirme": 9,             // FİZ.9 katı basıncı
+  "fiz9-basinc-sivi-katmanli-kap": 9,                 // FİZ.9 sıvı basıncı
+  "fiz9-vektor-uc-kuvvet-bileske": 9,                // FİZ.9 vektörler
+  "fiz9-vektor-ardisik-yer-degistirme": 9,
+  "fiz10-kaldirma-dinamometre-sivida": 10,
+  "fiz10-kaldirma-yuzen-batan-hacim": 10,
+  "fiz10-hareket-iki-arac-yakalama": 10,
+  "fiz10-hareket-vt-grafik-iki-evre": 10,
 });

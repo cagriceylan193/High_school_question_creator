@@ -45,7 +45,9 @@ function run(QB) {
       // Tekrardan önce aynı konunun (seçilen biçimdeki) diğer zorluktaki kalıpları kullanılmış olmalı
       if (opt.levels && opt.levels.length && !opt.ids) {
         const all = QB.poolFor(opt.group).filter((t) => (!opt.topics || !opt.topics.length || opt.topics.includes(QB.topicOf(t))) && (!opt.formats || !opt.formats.length || opt.formats.includes(QB.formatOf(t))));
-        const miss = all.filter((t) => !ids.has(t.id));
+        // v2: aynı aileden bir kalıp zaten kullanıldıysa o ailenin diğer kalıpları girmez (engine.js → aile kuralı)
+        const usedAile = new Set(items.map((i) => i.tpl.aile).filter(Boolean));
+        const miss = all.filter((t) => !ids.has(t.id) && !(info.ver !== 1 && t.aile && usedAile.has(t.aile)));
         if (miss.length) errors.push(`${label}: tekrar var ama aynı konudan kullanılmamış kalıp kaldı (${miss[0].id})`);
       }
       // Aynı kalıbın kopyaları arka arkaya gelmemeli (aynı zorlukta başka kalıp varken)
@@ -122,7 +124,7 @@ function run(QB) {
 
   // Kayıtlar: tek kullanımlık kalıplar generate(tpl, seed) ile aynı (her içerik sürümünde)
   for (const ver of [1, QB.CONTENT_VERSION]) {
-    const t = QB.active().slice(0, 5);
+    const t = QB.active().filter((x) => QB.inVersion(x, ver)).slice(0, 5);
     const seed = QB.examSeed("Eski", "KAYIT");
     const rb = QB.rebuildExam(t.map((x) => x.id), seed, (id) => QB.templates.find((x) => x.id === id), ver);
     t.forEach((tpl, i) => { if (JSON.stringify(rb[i].answer) !== JSON.stringify(QB.generate(tpl, seed, null, ver).answer)) errors.push(`rebuildExam v${ver}: kayıt (${tpl.id}) farklı üretildi`); });

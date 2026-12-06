@@ -1213,9 +1213,13 @@
     let pool = ids
       ? ids.map((id) => active().find((t) => t.id === id)).filter(Boolean)
       : poolFor(group).filter((t) => fits(t, true));
+    // Aynı 'aile' alanına sahip kalıplardan (aynı düzeneğin kolay/orta/zor sürümleri) bir testte yalnız biri girer (yalnız v2).
+    const oneOfFamily = (list, taken = new Set()) => list.filter((t) => { if (!t.aile) return true; if (taken.has(t.aile)) return false; taken.add(t.aile); return true; });
     if (!ids) pool = shuffle(pool, makeRng("pick", normalize(code), salt || ""));
     // en az görülen önce; eşitlikte karışık sıra korunur
     if (seen && !ids) pool = bySeen(pool);
+    const families = new Set();
+    if (!ids) pool = oneOfFamily(pool, families);
     if (count) pool = pool.slice(0, count);
     const long = count && count > NO_REPEAT_MAX && pool.length && pool.length < count;
     // Uzun testte havuz yetmiyorsa kalıp tekrarından önce aynı konunun diğer zorluklarındaki
@@ -1225,7 +1229,8 @@
       let extra = poolFor(group).filter((t) => fits(t, false) && !levels.includes(levelOf(t)));
       extra = shuffle(extra, makeRng("pick", normalize(code), salt || "", "diger-zorluk"));
       if (seen) extra = bySeen(extra);
-      extra = extra.slice(0, count - pool.length);
+      pool.forEach((t) => t.aile && families.add(t.aile));
+      extra = oneOfFamily(extra, families).slice(0, count - pool.length);
       widened = extra.length;
       pool = pool.concat(extra);
     }

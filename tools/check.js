@@ -193,6 +193,12 @@ let uyumSummary = "";
   uyumSummary = u.summary;
 }
 
+// 6e) Soru ailesi kuralı (aynı aileden iki kalıp aynı v2 sınavına girmez; tools/aile.js)
+{
+  const a = require("./aile.js").run(require("./uyum.js").load(ROOT));
+  uyumSummary += (uyumSummary ? "\n" : "") + a.summary;
+}
+
 // 7) Sanal laboratuvar ayrı klasörde (laboratuvar-uygulama/): deney metinleri her dilde, sayfada
 //    yüklü, fizik doğrulama testleri geçiyor, klasör kendi başına çalışıyor
 //    (ayrıntı: laboratuvar-uygulama/tools/check-lab.js).

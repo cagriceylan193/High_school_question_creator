@@ -911,7 +911,7 @@
     return g + (o.et ? text(x + L / 2, y + h / 2 + 14, o.et) : "");
   }
   // elektroskop(x, y, o): topuz merkezi (x, y); gövde altta (yaklaşık 130 px boy, 84 px en).
-  //   o: {yuk ("+"/"−"/"" topuz ve yapraklardaki işaret), aci (yaprak açılma yarı açısı °, varsayılan 0 = kapalı), et (üstte ad)}
+  //   o: {yuk ("+"/"−"/"" topuz ve yapraklardaki işaret), topuz + yaprak (etki ile kutuplanma: ayrı işaretler), aci (yaprak açılma yarı açısı °, varsayılan 0 = kapalı), et (üstte ad)}
   function elektroskop(x, y, o = {}) {
     const a = ((o.aci || 0) * Math.PI) / 180, yl = y + 78, Ly = 34, s = o.yuk ? isr(o.yuk) : "";
     let g = rect(x - 42, y + 32, 84, 92, "ghost", 10) + line(x - 46, y + 128, x + 46, y + 128);
@@ -920,6 +920,12 @@
     if (s) {
       g += text(x, y, s, { size: 10 });
       if (o.aci) g += text(x - Ly * Math.sin(a) - 12, yl + Ly * Math.cos(a) * 0.6, s, { size: 11 }) + text(x + Ly * Math.sin(a) + 12, yl + Ly * Math.cos(a) * 0.6, s, { size: 11 });
+    }
+    // etki ile kutuplanma: topuz ve yapraklar ayrı işaretli (o.topuz, o.yaprak; o.yuk ile birlikte kullanılmaz)
+    if (!s && (o.topuz || o.yaprak)) {
+      const st = o.topuz ? isr(o.topuz) : "", sy = o.yaprak ? isr(o.yaprak) : "";
+      if (st) g += text(x, y, st, { size: 10 });
+      if (sy) g += text(x - Ly * Math.sin(a) - 12, yl + Ly * Math.cos(a) * 0.6, sy, { size: 11 }) + text(x + Ly * Math.sin(a) + 12, yl + Ly * Math.cos(a) * 0.6, sy, { size: 11 });
     }
     return g + (o.et ? text(x, y - 20, o.et, { cls: "b" }) : "");
   }
