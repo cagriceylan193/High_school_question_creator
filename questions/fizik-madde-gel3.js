@@ -593,7 +593,7 @@
         ),
         figure: (v, f) => {
           const C = Math.ceil((v.V2 + 10) / 50) * 50;
-          return silSahne(f, 300, C, [{ x: 100, M: "? g", kat: [{ v: v.V1, cls: "liq", et: f.t({ tr: v.b === 1 ? "su" : "gliserin", en: v.b === 1 ? "water" : "glycerine", de: v.b === 1 ? "Wasser" : "Glycerin" }) }, { v: v.Vo, cls: "liq2", et: f.t({ tr: v.y === 1 ? "zeytinyağı" : "gazyağı", en: v.y === 1 ? "olive oil" : "paraffin", de: v.y === 1 ? "Olivenöl" : "Petroleum" }) }], okuma: [{ v: v.V1, et: f.$("V1") + " cm³" }, { v: v.V2, et: f.$("V2") + " cm³" }] }]);
+          return silSahne(f, 300, C, [{ x: 100, M: "? g", kat: [{ v: v.V1, cls: "liq", et: f.t({ tr: v.b === 1 ? "su" : "gliserin", en: v.b === 1 ? "water" : "glycerine", de: v.b === 1 ? "Wasser" : "Glycerin" }) }, { v: v.Vo, cls: "liq2", et: f.t({ tr: v.y === 1 ? "zeytinyağı" : "gazyağı", en: v.y === 1 ? "olive oil" : "paraffin", de: v.y === 1 ? "Olivenöl" : "Petroleum" }) }], okuma: [{ v: v.V1, et: f.$("V1") + " cm³" }, { v: v.V2, et: f.$("V2") + " cm³" }] }], 86);
         },
         steps: {
           tr: ["Alttaki sıvının kütlesi {dB} · {V1} = {=dB*V1} g; üstteki sıvının hacmi {V2} − {V1} = {Vo} cm³, kütlesi {dY} · {Vo} = {=dY*Vo} g.", "Terazi silindirin de kütlesini ölçer: M = {m0} + {=dB*V1} + {=dY*Vo} = {M:1} g.", "(Yalnız sıvıların kütlesi {=dB*V1+dY*Vo:1} g'dır; silindir {m0} g ayrıca eklenir.)"],
@@ -617,7 +617,7 @@
         ),
         figure: (v, f) => {
           const C = Math.ceil((v.V3 + 10) / 50) * 50;
-          return silSahne(f, 300, C, [{ x: 100, M: f.$("M") + " g", kat: [{ v: v.VH, cls: "liq3" }, { v: v.Vw, cls: "liq", et: f.t({ tr: "su", en: "water", de: "Wasser" }) }, { v: v.Vy, cls: "liq2", et: "Y" }], okuma: [{ v: v.VH, et: f.$("VH") + " cm³" }, { v: v.V2, et: f.$("V2") + " cm³" }, { v: v.V3, et: f.$("V3") + " cm³" }] }]);
+          return silSahne(f, 300, C, [{ x: 100, M: f.$("M") + " g", kat: [{ v: v.VH, cls: "liq3", et: f.t({ tr: "cıva", en: "mercury", de: "Quecksilber" }) }, { v: v.Vw, cls: "liq", et: f.t({ tr: "su", en: "water", de: "Wasser" }) }, { v: v.Vy, cls: "liq2", et: "Y" }], okuma: [{ v: v.VH, et: f.$("VH") + " cm³" }, { v: v.V2, et: f.$("V2") + " cm³" }, { v: v.V3, et: f.$("V3") + " cm³" }] }]);
         },
         steps: {
           tr: ["Katman hacimleri: cıva {VH} cm³, su {V2} − {VH} = {Vw} cm³, Y {V3} − {V2} = {Vy} cm³.", "Kütleler: cıva 13,6 · {VH} = {=13.6*VH} g, su {Vw} g. Sıvıların kütlesi {M} − {m0} = {=M-m0} g olduğundan m<sub>Y</sub> = {=M-m0} − {=13.6*VH} − {Vw} = {=M-m0-13.6*VH-Vw} g.", "d<sub>Y</sub> = {=M-m0-13.6*VH-Vw} / {Vy} = {d:2} g/cm³."],
