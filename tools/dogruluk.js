@@ -2933,9 +2933,13 @@ const SOLVERS = {
     },
   },
   "yazili-bilim-akvaryum-boyut-analizi": { parts: {
-    0: (s) => (s.a / 10) * (s.b / 10) * (s.h / 10),                              // dm³ = L
-    1: (s) => (s.a / 100) * (s.b / 100) * (s.h / 100),                            // m³
-    2: (s) => ((s.a / 10) * (s.b / 10) * (s.h / 10)) / s.q,                       // dk
+    // kurgu 1/2 prizma (cm), 3 kenardan d cm aşağıya kadar, 4 ölçüler metre, 5 iki musluk (q1 + q2)
+    0: (s) => (s.kurgu === 4 ? s.a * s.b * s.h * 1000 : (s.a / 10) * (s.b / 10) * ((s.h - (s.d || 0)) / 10)),   // L
+    1: (s) => (s.kurgu === 4 ? s.a * s.b * s.h : (s.a / 100) * (s.b / 100) * ((s.h - (s.d || 0)) / 100)),      // m³
+    2: (s) => {
+      const L = s.kurgu === 4 ? s.a * s.b * s.h * 1000 : (s.a / 10) * (s.b / 10) * ((s.h - (s.d || 0)) / 10);
+      return L / (s.kurgu === 5 ? s.q1 + s.q2 : s.q);                                                         // dk
+    },
   } },
   // --- hareket kavramları (fizik-hareket-kavram.js): koordinatlarla yol/yer değiştirme, süre toplamıyla ortalama sürat ---
   "fiz9-hareket-robot-ray-yol-yerdegistirme": (s) => {
