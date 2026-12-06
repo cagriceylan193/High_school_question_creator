@@ -626,4 +626,98 @@
     });
   }
 
+
+    // ---------- Aile "elektrostatik-coulomb" (11 | elektrostatik, kolay): Coulomb kuvveti ve elektrik alan, doğrudan ----------
+  // k = 9·10⁹ N·m²/C²; μC ve cm birimleriyle F = 90·q₁·q₂ / r² (N, q μC, r cm), E = 9000·q / r² (N/C, q μC, r m).
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    // iki yük: o: {s1, s2 (işaret), e1, e2 (etiket), r (uzaklık etiketi), F (kuvvet oku etiketi), y}
+    const iki = (f, o) => {
+      const s = f.svg(320, 120), y = 62;
+      s.add(f.yuk(80, y, o.s1 || "+", { et: o.e1 }), f.yuk(240, y, o.s2 || "+", { et: o.e2 }), f.dimH(80, 240, 28, o.r, false, true));
+      if (o.F) s.add(f.arrow(68, y - 22, 28, y - 22, "acc", 8), f.arrow(252, y - 22, 292, y - 22, "acc", 8), f.text(160, y - 4, o.F, { halo: true }));
+      return s;
+    };
+    QB.add({
+      id: "fiz11-elektrostatik-coulomb-temel", subject: "fizik", topic: "elektrostatik", grade: 11, level: 1,
+      aile: "elektrostatik-coulomb",
+      unit: "N",
+      scenarios: [
+        { // k1 iki yük arası kuvvet
+          vars: { q1: { values: [2, 3, 4, 5, 10] }, q2: { values: [2, 3, 6, 8] }, r: { values: [10, 20, 30, 40] } },
+          where: "q1 != q2 and abs(90 * q1 * q2 / (r * r) * 10 - round(90 * q1 * q2 / (r * r) * 10)) < 0.000001",
+          answer: "90 * q1 * q2 / (r * r)", decimals: 1, unit: "N",
+          distractors: ["90 * (q1 + q2) / r", "90 * q1 * q2 / r", "90 * q1 * q2 / (r * r * r)", "9 * q1 * q2 / (r * r)"],
+          figure: (v, f) => iki(f, { e1: f.$("q1") + " μC", e2: f.$("q2") + " μC", r: "r = " + f.$("r") + " cm", F: "F = ?" }),
+          text: X((w) => w("Yükleri {q1} μC ve {q2} μC olan iki noktasal cisim, havada birbirinden {r} cm uzaklıkta sabit tutuluyor. Cisimlerin birbirine uyguladığı elektriksel kuvvetin büyüklüğü kaç N'dur? (k = 9·10⁹ N·m²/C²)",
+            "Two point charges of {q1} μC and {q2} μC are held {r} cm apart in air. What is the magnitude of the electric force they exert on each other, in N? (k = 9·10⁹ N·m²/C²)",
+            "Zwei Punktladungen von {q1} μC und {q2} μC werden in Luft {r} cm voneinander entfernt festgehalten. Wie groß ist der Betrag der elektrischen Kraft, die sie aufeinander ausüben, in N? (k = 9·10⁹ N·m²/C²)")),
+          steps: X((w) => [
+            w("Coulomb yasası: F = k·q₁·q₂ / r². Yükler {q1}·10⁻⁶ C ve {q2}·10⁻⁶ C, r = {r}·10⁻² m.", "Coulomb's law: F = k·q₁·q₂ / r². The charges are {q1}·10⁻⁶ C and {q2}·10⁻⁶ C, r = {r}·10⁻² m.", "Coulombsches Gesetz: F = k·q₁·q₂ / r². Die Ladungen sind {q1}·10⁻⁶ C und {q2}·10⁻⁶ C, r = {r}·10⁻² m."),
+            w("F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = {=90*q1*q2/(r*r):1} N.", "F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = {=90*q1*q2/(r*r):1} N.", "F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = {=90*q1*q2/(r*r):1} N.")]),
+        },
+        { // k2 uzaklık n katına çıkınca kuvvet
+          vars: { F0: { values: [36, 48, 72, 90, 144] }, n: { values: [2, 3, 4] } },
+          where: "abs(F0 / (n * n) * 10 - round(F0 / (n * n) * 10)) < 0.000001",
+          answer: "F0 / (n * n)", decimals: 1, unit: "N",
+          distractors: ["F0 / n", "F0 * n * n", "F0 * n", "F0 / (2 * n)"],
+          figure: (v, f) => iki(f, { s2: "−", e1: "q", e2: "−q", r: "r → " + f.$("n") + "·r", F: "F₀ = " + f.$("F0") + " N" }),
+          text: X((w) => w("Birbirinden r uzaklığındaki iki noktasal yük, birbirine {F0} N büyüklüğünde kuvvet uyguluyor. Yükler değişmeden aradaki uzaklık {n} katına çıkarılırsa kuvvetin büyüklüğü kaç N olur?",
+            "Two point charges a distance r apart exert a force of {F0} N on each other. If the charges are unchanged and the distance is made {n} times larger, what is the magnitude of the force, in N?",
+            "Zwei Punktladungen im Abstand r üben aufeinander eine Kraft von {F0} N aus. Bleiben die Ladungen gleich und wird der Abstand auf das {n}-Fache vergrößert, wie groß ist dann der Betrag der Kraft in N?")),
+          steps: X((w) => [
+            w("F ∝ 1/r²: uzaklık {n} katına çıkınca kuvvet {=n*n:0} kat azalır.", "F ∝ 1/r²: when the distance becomes {n} times larger, the force becomes {=n*n:0} times smaller.", "F ∝ 1/r²: Wird der Abstand {n}-mal so groß, wird die Kraft {=n*n:0}-mal so klein."),
+            w("F = {F0} / {n}² = {=F0/(n*n):1} N.", "F = {F0} / {n}² = {=F0/(n*n):1} N.", "F = {F0} / {n}² = {=F0/(n*n):1} N.")]),
+        },
+        { // k3 nokta yükün elektrik alanı
+          vars: { q: { values: [2, 4, 5, 8] }, r: { values: [1, 2, 3, 6] } },
+          where: "abs(9000 * q / (r * r) - round(9000 * q / (r * r))) < 0.000001",
+          answer: "9000 * q / (r * r)", decimals: 0, unit: "N/C",
+          distractors: ["9000 * q / r", "9000 * q * r", "9000 * q / (r * r * r)", "9000 * q * q / (r * r)"],
+          figure: (v, f) => {
+            const s = f.svg(320, 120), y = 62;
+            s.add(f.yuk(80, y, "+", { et: f.$("q") + " μC" }), f.dot(240, y, 4), f.text(240, y + 20, "P", { halo: true }), f.dimH(80, 240, 28, "r = " + f.$("r") + " m", false, true), f.arrow(250, y, 296, y, "acc", 8), f.text(274, y - 10, "E = ?", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Havada bulunan {q} μC'luk noktasal bir yükten {r} m uzaktaki P noktasında elektrik alanın büyüklüğü kaç N/C'dur? (k = 9·10⁹ N·m²/C²)",
+            "What is the magnitude of the electric field, in N/C, at a point P that is {r} m from a point charge of {q} μC in air? (k = 9·10⁹ N·m²/C²)",
+            "Wie groß ist der Betrag des elektrischen Feldes in N/C an einem Punkt P, der {r} m von einer Punktladung von {q} μC in Luft entfernt ist? (k = 9·10⁹ N·m²/C²)")),
+          steps: X((w) => [
+            w("Noktasal yükün alanı E = k·q / r².", "The field of a point charge is E = k·q / r².", "Das Feld einer Punktladung ist E = k·q / r²."),
+            w("E = 9·10⁹ · {q}·10⁻⁶ / {r}² = {=9000*q/(r*r):0} N/C.", "E = 9·10⁹ · {q}·10⁻⁶ / {r}² = {=9000*q/(r*r):0} N/C.", "E = 9·10⁹ · {q}·10⁻⁶ / {r}² = {=9000*q/(r*r):0} N/C.")]),
+        },
+        { // k4 ters: kuvvetten yük
+          vars: { q1: { values: [2, 3, 4, 5] }, q2: { values: [6, 8, 10, 12] }, r: { values: [10, 20, 30] } },
+          where: "abs(90 * q1 * q2 / (r * r) * 10 - round(90 * q1 * q2 / (r * r) * 10)) < 0.000001",
+          answer: "q2", decimals: 0, unit: "μC",
+          distractors: ["2 * q2", "q2 / 2", "q2 * q2 / q1", "q1 * q2"],
+          figure: (v, f) => iki(f, { e1: f.$("q1") + " μC", e2: "q₂ = ?", r: "r = " + f.$("r") + " cm", F: "F" }),
+          text: X((w) => w("{q1} μC'luk bir noktasal yük ile yükü bilinmeyen ikinci bir noktasal yük, havada birbirinden {r} cm uzaklıkta sabitlenmiş ve birbirini {=90*q1*q2/(r*r):1} N büyüklüğünde bir kuvvetle itiyor. İkinci yükün büyüklüğü kaç μC'dur? (k = 9·10⁹ N·m²/C²)",
+            "A {q1} μC point charge and a second point charge of unknown size are fixed {r} cm apart in air and repel each other with a force of {=90*q1*q2/(r*r):1} N. What is the magnitude of the second charge, in μC? (k = 9·10⁹ N·m²/C²)",
+            "Eine Punktladung von {q1} μC und eine zweite Punktladung unbekannter Größe sind in Luft {r} cm voneinander entfernt festgehalten und stoßen sich mit einer Kraft von {=90*q1*q2/(r*r):1} N ab. Wie groß ist die zweite Ladung in μC? (k = 9·10⁹ N·m²/C²)")),
+          steps: X((w) => [
+            w("F = k·q₁·q₂ / r² ⇒ q₂ = F·r² / (k·q₁).", "F = k·q₁·q₂ / r² ⇒ q₂ = F·r² / (k·q₁).", "F = k·q₁·q₂ / r² ⇒ q₂ = F·r² / (k·q₁)."),
+            w("q₂ = {=90*q1*q2/(r*r):1} · ({r}·10⁻²)² / (9·10⁹ · {q1}·10⁻⁶) = {q2}·10⁻⁶ C = {q2} μC.", "q₂ = {=90*q1*q2/(r*r):1} · ({r}·10⁻²)² / (9·10⁹ · {q1}·10⁻⁶) = {q2}·10⁻⁶ C = {q2} μC.", "q₂ = {=90*q1*q2/(r*r):1} · ({r}·10⁻²)² / (9·10⁹ · {q1}·10⁻⁶) = {q2}·10⁻⁶ C = {q2} μC.")]),
+        },
+        { // k5 alan içindeki yüke kuvvet F = qE
+          vars: { q: { values: [2, 3, 5, 8] }, E: { values: [2, 4, 5, 10] } },
+          answer: "q * E", decimals: 0, unit: "mN",
+          distractors: ["q / E", "q * E * 1000", "E / q", "q + E"],
+          figure: (v, f) => {
+            const s = f.svg(320, 120);
+            [24, 52, 80, 108].forEach((yy) => s.add(f.arrow(30, yy, 110, yy, "acc", 7)));
+            s.add(f.text(70, 14, "E = " + f.$("E") + " kN/C", { halo: true }), f.yuk(200, 62, "+", { et: f.$("q") + " μC" }), f.arrow(216, 62, 270, 62, "acc", 8), f.text(262, 48, "F = ?", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Büyüklüğü {E} kN/C olan düzgün bir elektrik alana yüklü bir cisim konuyor. Cismin yükü +{q} μC olduğuna göre cisme etki eden elektriksel kuvvetin büyüklüğü kaç mN'dur?",
+            "A charged object is placed in a uniform electric field of magnitude {E} kN/C. The charge on the object is +{q} μC. What is the magnitude of the electric force on it, in mN?",
+            "In ein homogenes elektrisches Feld vom Betrag {E} kN/C wird ein geladener Körper gebracht. Seine Ladung beträgt +{q} μC. Wie groß ist der Betrag der elektrischen Kraft auf ihn in mN?")),
+          steps: X((w) => [
+            w("F = q·E; q = {q}·10⁻⁶ C, E = {E}·10³ N/C.", "F = q·E; q = {q}·10⁻⁶ C, E = {E}·10³ N/C.", "F = q·E; q = {q}·10⁻⁶ C, E = {E}·10³ N/C."),
+            w("F = {q}·10⁻⁶ · {E}·10³ = {=q*E:0}·10⁻³ N = {=q*E:0} mN.", "F = {q}·10⁻⁶ · {E}·10³ = {=q*E:0}·10⁻³ N = {=q*E:0} mN.", "F = {q}·10⁻⁶ · {E}·10³ = {=q*E:0}·10⁻³ N = {=q*E:0} mN.")]),
+        },
+      ],
+    });
+  }
+
 })();

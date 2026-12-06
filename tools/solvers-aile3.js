@@ -112,4 +112,19 @@ S["fiz11-hareket-serbest-dusme-temel"] = (s) => {
   return k === 3 ? v : t;
 };
 
+S["fiz11-elektrostatik-coulomb-temel"] = (s) => {
+  // bağımsız: SI birimlerinde, k = 9·10⁹ ile (şablonun 90·q1·q2/r² kısayolunu kullanmaz)
+  const k = 9e9, u = 1e-6; // soru metni k = 9·10⁹ N·m²/C² veriyor
+  const cl = (a, b, r) => k * a * u * b * u / (r * 0.01) ** 2; // r cm
+  const kk = s.kurgu;
+  if (kk === 1) return cl(s.q1, s.q2, s.r);
+  if (kk === 2) { // F0 verilen çift için q1·q2/r² çarpanı bulunur, uzaklık n katına çıkarılır
+    const F0 = s.F0, c = F0 / cl(1, 1, 10); // q1q2 çarpanı, r = 10 cm
+    return cl(c, 1, 10 * s.n);
+  }
+  if (kk === 3) return k * s.q * u / s.r ** 2;
+  if (kk === 4) { const F = cl(s.q1, s.q2, s.r); return F * (s.r * 0.01) ** 2 / (k * s.q1 * u) / u; } // F'den q2 (μC)
+  return s.q * u * s.E * 1e3 * 1e3; // mN
+};
+
 module.exports = S;
