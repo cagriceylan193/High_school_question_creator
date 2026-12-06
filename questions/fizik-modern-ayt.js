@@ -412,6 +412,100 @@
       "A particle with a rest energy of m₀·c² = {E0} MeV moves at {b}c in an accelerator. Accordingly, (c: speed of light)",
       "Ein Teilchen mit der Ruheenergie m₀·c² = {E0} MeV bewegt sich in einem Beschleuniger mit {b}c. Demnach gilt (c: Lichtgeschwindigkeit):",
     ),
+    // Kurgular: 1 ana (hız verilir: E, E_k, p); 2 toplam enerji E₀'ın n katı (hızlandırıcıda müon/pion/proton);
+    // 3 p·c ve E₀ verilir, E² = (pc)² + E₀² (Pisagor üçlüleri); 4 aynı toplam enerjili foton ve kütleli parçacık;
+    // 5 parçacık–karşıt parçacık yok oluşu (iki foton).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: toplam enerji durgun kütle enerjisinin n katı
+        vars: {
+          pm: { values: [1, 2, 3] }, E0: "pick(pm, 106, 140, 938)", n: { values: [2, 3, 4, 5] },
+          s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+        },
+        where: ["s1 + s2 + s3 >= 1"],
+        statements: [
+          { text: T("Parçacığın kinetik enerjisi {if:s1|{=(n-1)*E0}|{=n*E0}} MeV'dir.", "The kinetic energy of the particle is {if:s1|{=(n-1)*E0}|{=n*E0}} MeV.", "Die kinetische Energie des Teilchens beträgt {if:s1|{=(n-1)*E0}|{=n*E0}} MeV."), truth: "s1" },
+          { text: T("Parçacığın momentumunun büyüklüğü {if:s2|{=sqrt(n*n-1)*E0:0}|{=n*E0}} MeV/c'dir.", "The magnitude of the momentum of the particle is {if:s2|{=sqrt(n*n-1)*E0:0}|{=n*E0}} MeV/c.", "Der Impulsbetrag des Teilchens beträgt {if:s2|{=sqrt(n*n-1)*E0:0}|{=n*E0}} MeV/c."), truth: "s2" },
+          { text: T("Parçacığın sürati yaklaşık {if:s3|{=sqrt(1-1/(n*n)):2}|{=(n-1)/n:2}}c'dir.", "The speed of the particle is about {if:s3|{=sqrt(1-1/(n*n)):2}|{=(n-1)/n:2}}c.", "Die Geschwindigkeit des Teilchens beträgt etwa {if:s3|{=sqrt(1-1/(n*n)):2}|{=(n-1)/n:2}}c."), truth: "s3" },
+        ],
+        // yanılgı: kinetik enerji = toplam enerji, p·c = E, hız (n−1)/n
+        lures: [["1 - s1", "1 - s2", "1 - s3"], ["s1", "1 - s2", "s3"]],
+        text: T(
+          "Bir hızlandırıcıda durgun kütle enerjisi m₀·c² = {E0} MeV olan bir {if:pm == 1|müon|{if:pm == 2|pion|proton}} hızlandırılıyor ve toplam enerjisi durgun kütle enerjisinin {n} katına çıkıyor. Buna göre, (c: ışık hızı)",
+          "In an accelerator a {if:pm == 1|muon|{if:pm == 2|pion|proton}} with a rest energy of m₀·c² = {E0} MeV is accelerated until its total energy is {n} times its rest energy. Accordingly, (c: speed of light)",
+          "In einem Beschleuniger wird ein {if:pm == 1|Myon|{if:pm == 2|Pion|Proton}} mit der Ruheenergie m₀·c² = {E0} MeV beschleunigt, bis seine Gesamtenergie das {n}-Fache der Ruheenergie beträgt. Demnach gilt (c: Lichtgeschwindigkeit):"),
+        steps: {
+          tr: ["E = {n}·m₀c² = {=n*E0} MeV; kinetik enerji E<sub>k</sub> = E − m₀c² = {=(n-1)*E0} MeV → I. yargı {if:s1|doğru|yanlış (toplam enerji kinetik enerji sanılmış)}.", "E² = (p·c)² + (m₀c²)² → p·c = {=sqrt(n*n-1)*E0:0} MeV, yani p = {=sqrt(n*n-1)*E0:0} MeV/c; bu değer E = {=n*E0} MeV'a eşit değildir → II. yargı {if:s2|doğru|yanlış}.", "γ = E / m₀c² = {n} ve υ/c = √(1 − 1/γ²) = {=sqrt(1-1/(n*n)):3} → III. yargı {if:s3|doğru|yanlış ((γ − 1)/γ = {=(n-1)/n:2} sürat değildir)}."],
+          en: ["E = {n}·m₀c² = {=n*E0} MeV; kinetic energy E<sub>k</sub> = E − m₀c² = {=(n-1)*E0} MeV → statement I is {if:s1|true|false (the total energy was taken as the kinetic energy)}.", "E² = (p·c)² + (m₀c²)² → p·c = {=sqrt(n*n-1)*E0:0} MeV, so p = {=sqrt(n*n-1)*E0:0} MeV/c; this is not equal to E = {=n*E0} MeV → statement II is {if:s2|true|false}.", "γ = E / m₀c² = {n} and υ/c = √(1 − 1/γ²) = {=sqrt(1-1/(n*n)):3} → statement III is {if:s3|true|false ((γ − 1)/γ = {=(n-1)/n:2} is not the speed)}."],
+          de: ["E = {n}·m₀c² = {=n*E0} MeV; kinetische Energie E<sub>kin</sub> = E − m₀c² = {=(n-1)*E0} MeV → Aussage I ist {if:s1|richtig|falsch (die Gesamtenergie wurde für die kinetische Energie gehalten)}.", "E² = (p·c)² + (m₀c²)² → p·c = {=sqrt(n*n-1)*E0:0} MeV, also p = {=sqrt(n*n-1)*E0:0} MeV/c; das ist nicht gleich E = {=n*E0} MeV → Aussage II ist {if:s2|richtig|falsch}.", "γ = E / m₀c² = {n} und υ/c = √(1 − 1/γ²) = {=sqrt(1-1/(n*n)):3} → Aussage III ist {if:s3|richtig|falsch ((γ − 1)/γ = {=(n-1)/n:2} ist nicht die Geschwindigkeit)}."],
+        } },
+      { // 3: p·c ve E₀ verilir
+        vars: {
+          tri: { values: [1, 2, 3, 4] }, E0: "pick(tri, 300, 400, 250, 600)", pc: "pick(tri, 400, 300, 600, 250)", E: "pick(tri, 500, 500, 650, 650)",
+          s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+        },
+        where: ["s1 + s2 + s3 >= 1"],
+        statements: [
+          { text: T("Parçacığın toplam enerjisi {if:s1|{E}|{=E0+pc}} MeV'dir.", "The total energy of the particle is {if:s1|{E}|{=E0+pc}} MeV.", "Die Gesamtenergie des Teilchens beträgt {if:s1|{E}|{=E0+pc}} MeV."), truth: "s1" },
+          { text: T("Parçacığın kinetik enerjisi {if:s2|{=E-E0}|{pc}} MeV'dir.", "The kinetic energy of the particle is {if:s2|{=E-E0}|{pc}} MeV.", "Die kinetische Energie des Teilchens beträgt {if:s2|{=E-E0}|{pc}} MeV."), truth: "s2" },
+          { text: T("Parçacığın sürati {if:s3|{=pc/E:2}|{=E0/E:2}}c'dir.", "The speed of the particle is {if:s3|{=pc/E:2}|{=E0/E:2}}c.", "Die Geschwindigkeit des Teilchens beträgt {if:s3|{=pc/E:2}|{=E0/E:2}}c."), truth: "s3" },
+        ],
+        // yanılgılar: enerjiler doğrudan toplanır (E = E₀ + pc); kinetik enerji p·c sanılır; hız E₀/E sanılır
+        lures: [["1 - s1", "1 - s2", "s3"], ["s1", "1 - s2", "1 - s3"]],
+        text: T(
+          "Bir parçacık dedektöründe durgun kütle enerjisi {E0} MeV olan bir parçacığın momentumu ile ışık hızının çarpımı p·c = {pc} MeV olarak ölçülüyor. Buna göre, (c: ışık hızı)",
+          "In a particle detector the product of the momentum and the speed of light of a particle with a rest energy of {E0} MeV is measured as p·c = {pc} MeV. Accordingly, (c: speed of light)",
+          "In einem Teilchendetektor wird für ein Teilchen mit der Ruheenergie {E0} MeV das Produkt aus Impuls und Lichtgeschwindigkeit zu p·c = {pc} MeV gemessen. Demnach gilt (c: Lichtgeschwindigkeit):"),
+        steps: {
+          tr: ["E² = (p·c)² + (m₀c²)² = {pc}² + {E0}² → E = {E} MeV → I. yargı {if:s1|doğru|yanlış (E₀ ile p·c doğrudan toplanmaz; E₀ + p·c = {=E0+pc} MeV yanlış değerdir)}.", "E<sub>k</sub> = E − m₀c² = {E} − {E0} = {=E-E0} MeV; p·c = {pc} MeV kinetik enerji değildir → II. yargı {if:s2|doğru|yanlış}.", "υ/c = p·c / E = {pc} / {E} = {=pc/E:2} (E₀ / E = {=E0/E:2} değildir) → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["E² = (p·c)² + (m₀c²)² = {pc}² + {E0}² → E = {E} MeV → statement I is {if:s1|true|false (E₀ and p·c are not added directly; E₀ + p·c = {=E0+pc} MeV is wrong)}.", "E<sub>k</sub> = E − m₀c² = {E} − {E0} = {=E-E0} MeV; p·c = {pc} MeV is not the kinetic energy → statement II is {if:s2|true|false}.", "υ/c = p·c / E = {pc} / {E} = {=pc/E:2} (not E₀ / E = {=E0/E:2}) → statement III is {if:s3|true|false}."],
+          de: ["E² = (p·c)² + (m₀c²)² = {pc}² + {E0}² → E = {E} MeV → Aussage I ist {if:s1|richtig|falsch (E₀ und p·c werden nicht direkt addiert; E₀ + p·c = {=E0+pc} MeV ist falsch)}.", "E<sub>kin</sub> = E − m₀c² = {E} − {E0} = {=E-E0} MeV; p·c = {pc} MeV ist nicht die kinetische Energie → Aussage II ist {if:s2|richtig|falsch}.", "υ/c = p·c / E = {pc} / {E} = {=pc/E:2} (nicht E₀ / E = {=E0/E:2}) → Aussage III ist {if:s3|richtig|falsch}."],
+        } },
+      { // 4: aynı toplam enerjili foton ve kütleli parçacık
+        vars: {
+          pm: { values: [1, 2, 3] }, E0: "pick(pm, 106, 140, 938)", n: { values: [2, 3, 4] }, E: "n * E0",
+          s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+        },
+        where: ["s1 + s2 + s3 >= 1"],
+        statements: [
+          { text: T("Fotonun momentumunun büyüklüğü {if:s1|{E}|{=E-E0}} MeV/c'dir.", "The magnitude of the momentum of the photon is {if:s1|{E}|{=E-E0}} MeV/c.", "Der Impulsbetrag des Photons beträgt {if:s1|{E}|{=E-E0}} MeV/c."), truth: "s1" },
+          { text: T("Kütleli parçacığın p·c değeri fotonunkinden {if:s2|küçüktür|büyüktür}.", "The p·c value of the massive particle is {if:s2|smaller|larger} than that of the photon.", "Der Wert p·c des Teilchens mit Masse ist {if:s2|kleiner|größer} als der des Photons."), truth: "s2" },
+          { text: T("Kütleli parçacığın sürati ışık hızından {if:s3|küçüktür|büyüktür}.", "The speed of the massive particle is {if:s3|less|greater} than the speed of light.", "Die Geschwindigkeit des Teilchens mit Masse ist {if:s3|kleiner|größer} als die Lichtgeschwindigkeit."), truth: "s3" },
+        ],
+        // yanılgılar: foton momentumu E − E₀ sanılır, kütleli parçacığın momentumu daha büyük sanılır
+        lures: [["1 - s1", "1 - s2", "s3"], ["s1", "1 - s2", "1 - s3"]],
+        text: T(
+          "Toplam enerjisi {E} MeV olan bir foton ile durgun kütle enerjisi {E0} MeV olan, toplam enerjisi de {E} MeV olan bir {if:pm == 1|müon|{if:pm == 2|pion|proton}} karşılaştırılıyor. Buna göre, (c: ışık hızı)",
+          "A photon with a total energy of {E} MeV is compared with a {if:pm == 1|muon|{if:pm == 2|pion|proton}} that has a rest energy of {E0} MeV and also a total energy of {E} MeV. Accordingly, (c: speed of light)",
+          "Ein Photon mit der Gesamtenergie {E} MeV wird mit einem {if:pm == 1|Myon|{if:pm == 2|Pion|Proton}} verglichen, das die Ruheenergie {E0} MeV und ebenfalls die Gesamtenergie {E} MeV hat. Demnach gilt (c: Lichtgeschwindigkeit):"),
+        steps: {
+          tr: ["Fotonun kütlesi yoktur: E = p·c → p = {E} MeV/c; {=E-E0} MeV/c değildir → I. yargı {if:s1|doğru|yanlış}.", "Kütleli parçacık için (p·c)² = E² − (m₀c²)² → p·c = {=sqrt(E*E-E0*E0):0} MeV; bu, fotonun p·c = {E} MeV değerinden küçüktür (enerjinin bir kısmı kütle enerjisidir) → II. yargı {if:s2|doğru|yanlış}.", "υ/c = p·c / E = {=sqrt(E*E-E0*E0)/E:3} < 1: kütleli parçacık ışık hızına ulaşamaz → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["The photon has no mass: E = p·c → p = {E} MeV/c, not {=E-E0} MeV/c → statement I is {if:s1|true|false}.", "For the massive particle (p·c)² = E² − (m₀c²)² → p·c = {=sqrt(E*E-E0*E0):0} MeV; this is smaller than the photon's p·c = {E} MeV (part of the energy is rest energy) → statement II is {if:s2|true|false}.", "υ/c = p·c / E = {=sqrt(E*E-E0*E0)/E:3} < 1: a massive particle cannot reach the speed of light → statement III is {if:s3|true|false}."],
+          de: ["Das Photon hat keine Masse: E = p·c → p = {E} MeV/c, nicht {=E-E0} MeV/c → Aussage I ist {if:s1|richtig|falsch}.", "Für das Teilchen mit Masse gilt (p·c)² = E² − (m₀c²)² → p·c = {=sqrt(E*E-E0*E0):0} MeV; das ist kleiner als p·c = {E} MeV des Photons (ein Teil der Energie ist Ruheenergie) → Aussage II ist {if:s2|richtig|falsch}.", "υ/c = p·c / E = {=sqrt(E*E-E0*E0)/E:3} < 1: ein Teilchen mit Masse kann die Lichtgeschwindigkeit nicht erreichen → Aussage III ist {if:s3|richtig|falsch}."],
+        } },
+      { // 5: parçacık–karşıt parçacık yok oluşu
+        vars: {
+          pm: { values: [1, 2, 3] }, E0: "pick(pm, 0.511, 105.7, 938.3)", E2: "2 * E0",
+          s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+        },
+        where: ["s1 + s2 + s3 >= 1"],
+        statements: [
+          { text: T("Oluşan fotonların toplam enerjisi {if:s1|{E2}|{E0}} MeV'dir.", "The total energy of the photons produced is {if:s1|{E2}|{E0}} MeV.", "Die Gesamtenergie der entstehenden Photonen beträgt {if:s1|{E2}|{E0}} MeV."), truth: "s1" },
+          { text: T("İki foton {if:s2|zıt yönlerde|aynı yönde} yayılır.", "The two photons are emitted {if:s2|in opposite directions|in the same direction}.", "Die beiden Photonen werden {if:s2|in entgegengesetzte Richtungen|in dieselbe Richtung} ausgesandt."), truth: "s2" },
+          { text: T("Fotonlardan her birinin enerjisi {if:s3|{E0}|{E2}} MeV'dir.", "The energy of each of the photons is {if:s3|{E0}|{E2}} MeV.", "Die Energie jedes der Photonen beträgt {if:s3|{E0}|{E2}} MeV."), truth: "s3" },
+        ],
+        // yanılgılar: enerji yalnız bir parçacığın kütle enerjisi kadardır; fotonlar aynı yöne gider
+        lures: [["1 - s1", "1 - s2", "1 - s3"], ["s1", "1 - s2", "1 - s3"]],
+        text: T(
+          "Durgun hâlde birbirine çarpan bir {if:pm == 1|elektron ile pozitron|{if:pm == 2|müon ile karşıt müon|proton ile karşıt proton}} (her birinin durgun kütle enerjisi {E0} MeV) tamamen yok olup iki foton oluşturuyor. Buna göre,",
+          "A {if:pm == 1|an electron and a positron|{if:pm == 2|a muon and an antimuon|a proton and an antiproton}} (each with a rest energy of {E0} MeV) collide at rest and annihilate completely into two photons. Therefore,",
+          "{if:pm == 1|Ein Elektron und ein Positron|{if:pm == 2|Ein Myon und ein Antimyon|Ein Proton und ein Antiproton}} (Ruheenergie jeweils {E0} MeV) stoßen in Ruhe zusammen und zerstrahlen vollständig in zwei Photonen. Damit gilt:"),
+        steps: {
+          tr: ["Başlangıçta iki parçacığın kütle enerjisi var: E = 2·{E0} = {E2} MeV (kinetik enerji yok). Enerji korunur → fotonların toplam enerjisi {E2} MeV → I. yargı {if:s1|doğru|yanlış}.", "Başlangıçtaki toplam momentum sıfırdır; sonuçta da sıfır olmalıdır. Bu ancak iki fotonun zıt yönlerde gitmesiyle olur → II. yargı {if:s2|doğru|yanlış}.", "Momentumun sıfır olması için fotonların enerjileri (p = E/c) eşittir: her biri {E2} / 2 = {E0} MeV → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["Initially there are the rest energies of two particles: E = 2·{E0} = {E2} MeV (no kinetic energy). Energy is conserved → the photons carry {E2} MeV in total → statement I is {if:s1|true|false}.", "The initial total momentum is zero, so it must be zero afterwards. That is possible only if the photons travel in opposite directions → statement II is {if:s2|true|false}.", "For zero momentum the photon energies (p = E/c) must be equal: each is {E2} / 2 = {E0} MeV → statement III is {if:s3|true|false}."],
+          de: ["Anfangs sind die Ruheenergien zweier Teilchen vorhanden: E = 2·{E0} = {E2} MeV (keine kinetische Energie). Die Energie bleibt erhalten → die Photonen tragen zusammen {E2} MeV → Aussage I ist {if:s1|richtig|falsch}.", "Der Anfangsimpuls ist null, also muss er auch danach null sein. Das geht nur, wenn die Photonen in entgegengesetzte Richtungen fliegen → Aussage II ist {if:s2|richtig|falsch}.", "Für den Impuls null müssen die Photonenenergien (p = E/c) gleich sein: jedes hat {E2} / 2 = {E0} MeV → Aussage III ist {if:s3|richtig|falsch}."],
+        } },
+    ],
   });
 
   // ---------- 5) Parçacıkların de Broglie dalga boyu sıralaması ----------

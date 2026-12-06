@@ -4135,6 +4135,12 @@ const SOLVERS = {
   },
   "fiz12-gorelilik-enerji-momentum-yargi": {
     statements: (s) => {
+      const k = s.kurgu || 1, near = (a, b, tol) => Math.abs(a - b) <= tol;
+      // c = 1. kurgu 2: E = n·E₀ · 3: E = √((pc)² + E₀²) · 4: foton p = E, kütleli p = √(E² − E₀²) < E · 5: yok oluş, ΣE = 2E₀, Σp = 0
+      if (k === 2) { const E = s.n * s.E0, K = E - s.E0, p = Math.sqrt(E * E - s.E0 * s.E0), b = p / E; return [near(s.s1 ? (s.n - 1) * s.E0 : s.n * s.E0, K, 1e-9), near(s.s2 ? Math.round(Math.sqrt(s.n * s.n - 1) * s.E0) : s.n * s.E0, p, 0.5), near(s.s3 ? Math.round(Math.sqrt(1 - 1 / (s.n * s.n)) * 100) / 100 : Math.round(((s.n - 1) / s.n) * 100) / 100, b, 0.005)]; }
+      if (k === 3) { const E = Math.sqrt(s.pc * s.pc + s.E0 * s.E0), K = E - s.E0, b = s.pc / E; return [near(s.s1 ? s.E : s.E0 + s.pc, E, 1e-9), near(s.s2 ? s.E - s.E0 : s.pc, K, 1e-9), near(s.s3 ? Math.round((s.pc / s.E) * 100) / 100 : Math.round((s.E0 / s.E) * 100) / 100, b, 0.005)]; }
+      if (k === 4) { const p = Math.sqrt(s.E * s.E - s.E0 * s.E0); return [near(s.s1 ? s.E : s.E - s.E0, s.E, 1e-9), s.s2 ? p < s.E : p > s.E, s.s3 ? p / s.E < 1 : p / s.E > 1]; }
+      if (k === 5) return [near(s.s1 ? 2 * s.E0 : s.E0, 2 * s.E0, 1e-9), s.s2 === 1, near(s.s3 ? s.E0 : 2 * s.E0, s.E0, 1e-9)];
       // c = 1: E = γ·E₀, E_k = E − E₀, p = √(E² − E₀²)
       const E = s.E0 / Math.sqrt(1 - s.b * s.b), K = E - s.E0, p = Math.sqrt(E * E - s.E0 * s.E0);
       return [Math.abs(s.Ets - E) < 1e-6, Math.abs(s.Eks - K) < 1e-6, Math.abs(s.ps - p) < 1e-6];
