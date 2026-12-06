@@ -218,4 +218,92 @@
     });
   }
 
+  // ---------- Aile "enerji-kaykay" (11 | enerji, açık uçlu): sürtünmesiz iniş + pürüzlü bölge, çok maddeli yazılı ----------
+  {
+    const purus = (f, x1, x2, y, et, olcu) => {
+      let g = f.line(x1, y - 1, x2, y - 1, "ln thick");
+      for (let x = x1 + 4; x < x2; x += 7) g += f.line(x, y - 1, x - 3, y - 6, "ln");
+      if (et) g += f.text((x1 + x2) / 2, y - 22, et, { cls: "mut", halo: true });
+      return g + (olcu ? f.dimH(x1, x2, y + 31, olcu, false, true) : "");
+    };
+    const W = { h: { values: [1.8, 2, 2.5, 3.2, 4, 5] }, mu: { values: [0.1, 0.2, 0.25, 0.4, 0.5] }, d: { values: [3, 4, 5, 6, 8, 10] }, e: "h - mu * d" };
+    const WH = ["e > 0", "abs(sqrt(20 * e) - round(sqrt(20 * e))) < 0.000001"];
+    // profil çizen ortak yardımcı: tur: rampa | cember | ozel
+    const sahne = (v, f, tur, nes, adNes) => {
+      const s = f.svg(340, 200), hp = tur === "cember" ? 100 : tur === "ozel2" ? Math.max(75, hpx(v.h, 17, 100)) : hpx(v.h, 17, 100), yb = 140, o = { x0: 20, x1: 320, yb, h: hp, profil: tur };
+      if (tur === "rampa") o.rw = 120;
+      if (tur === "ozel") o.pts = [[20, yb - hp], [60, yb - hp * 0.8], [105, yb - hp * 0.3], [140, yb], [320, yb]];
+      if (tur === "ozel2") { o.profil = "ozel"; o.pts = [[20, yb - hp], [38, yb - hp * 0.5], [70, yb - hp * 0.14], [115, yb - 2], [140, yb], [320, yb]]; }
+      o.nesne = [{ x: tur === "cember" ? 40 : 30, tur: nes, et: adNes }];
+      o.olcu = [{ x: tur === "cember" ? 20 + hp + 14 : tur === "ozel2" ? 150 : 12, y1: yb - hp, y2: yb, et: "h = " + f.n(v.h) + " m" }];
+      if (tur === "cember") o.seviye = [{ y: yb - hp, x1: 20, x2: 20 + hp }];
+      if (tur === "ozel2") o.seviye = [{ y: yb - hp, x1: 20, x2: 150 }];
+      s.add(f.kaykayYolu(o), purus(f, 170, 290, yb, "μ = " + f.n(v.mu), "d = " + f.n(v.d) + " m")); return s;
+    };
+    QB.add({
+      id: "fiz11-enerji-kaykay-yazili", subject: "fizik", topic: "enerji", grade: 11, level: 2,
+      aile: "enerji-kaykay",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "m/s", answer: "sqrt(20 * h)", decimals: 1,
+          text: L3("Cismin sürtünmesiz bölümün sonunda (pürüzlü bölgeye girerken) sürati kaç m/s'dir?", "What is the speed of the object at the end of the frictionless part (as it enters the rough section), in m/s?", "Wie groß ist die Geschwindigkeit des Körpers am Ende des reibungsfreien Teils (beim Eintritt in den rauen Abschnitt) in m/s?"),
+          solution: L3("Enerji korunur: m·g·h = ½·m·v² → v = √(2·g·h) = √(2 · 10 · {h}) = {=sqrt(20*h):1} m/s.", "Energy is conserved: m·g·h = ½·m·v² → v = √(2·g·h) = √(2 · 10 · {h}) = {=sqrt(20*h):1} m/s.", "Die Energie bleibt erhalten: m·g·h = ½·m·v² → v = √(2·g·h) = √(2 · 10 · {h}) = {=sqrt(20*h):1} m/s.") },
+        { kind: "number", points: 2, unit: "J", answer: "m * 10 * h", decimals: 1,
+          text: L3("Cismin pürüzlü bölgeye girerken kinetik enerjisi kaç J'dür?", "What is the kinetic energy of the object as it enters the rough section, in J?", "Wie groß ist die Bewegungsenergie des Körpers beim Eintritt in den rauen Abschnitt in J?"),
+          solution: L3("E<sub>k</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h:1} J (ya da ½·m·v²).", "E<sub>k</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h:1} J (or ½·m·v²).", "E<sub>k</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h:1} J (oder ½·m·v²).") },
+        { kind: "number", points: 2, unit: "J", answer: "mu * m * 10 * d", decimals: 1,
+          text: L3("Pürüzlü bölgede sürtünme kuvvetinin yaptığı iş kaç J'dür (büyüklük olarak)?", "How much work, in J (magnitude), does the friction force do on the rough section?", "Wie viel Arbeit (Betrag) verrichtet die Reibungskraft im rauen Abschnitt in J?"),
+          solution: L3("Sürtünme kuvveti F = μ·m·g = {mu} · {m} · 10 = {=mu*m*10:1} N; W = F·d = {=mu*m*10:1} · {d} = {=mu*m*10*d:1} J.", "Friction force F = μ·m·g = {mu} · {m} · 10 = {=mu*m*10:1} N; W = F·d = {=mu*m*10:1} · {d} = {=mu*m*10*d:1} J.", "Reibungskraft F = μ·m·g = {mu} · {m} · 10 = {=mu*m*10:1} N; W = F·d = {=mu*m*10:1} · {d} = {=mu*m*10*d:1} J.") },
+        { kind: "number", points: 3, unit: "m/s", answer: "sqrt(20 * e)", decimals: 1,
+          partial: [{ points: 1, text: L3("İş–enerji teoremini yazar: E<sub>son</sub> = E<sub>ilk</sub> − W<sub>sürtünme</sub>.", "Writes the work–energy theorem: E<sub>final</sub> = E<sub>initial</sub> − W<sub>friction</sub>.", "Schreibt den Arbeit-Energie-Satz: E<sub>end</sub> = E<sub>anfang</sub> − W<sub>Reibung</sub>.") }],
+          text: L3("Cisim pürüzlü bölgeyi geçtikten sonra sürati kaç m/s olur?", "What is the speed of the object after it has crossed the rough section, in m/s?", "Wie groß ist die Geschwindigkeit des Körpers nach dem rauen Abschnitt in m/s?"),
+          solution: L3("½·m·v² = m·g·h − μ·m·g·d → v = √(2·g·(h − μ·d)) = √(20 · {=h-mu*d:2}) = {=sqrt(20*(h-mu*d)):1} m/s.", "½·m·v² = m·g·h − μ·m·g·d → v = √(2·g·(h − μ·d)) = √(20 · {=h-mu*d:2}) = {=sqrt(20*(h-mu*d)):1} m/s.", "½·m·v² = m·g·h − μ·m·g·d → v = √(2·g·(h − μ·d)) = √(20 · {=h-mu*d:2}) = {=sqrt(20*(h-mu*d)):1} m/s.") },
+        { kind: "text", points: 3,
+          text: L3("Pürüzlü bölgede cismin kaybettiği kinetik enerjiye ne olduğunu, “enerji yok oldu” yorumunun neden yanlış olduğunu açıklayınız.", "Explain what happens to the kinetic energy the object loses on the rough section and why saying “the energy disappeared” is wrong.", "Erkläre, was mit der Bewegungsenergie geschieht, die der Körper im rauen Abschnitt verliert, und warum die Aussage „die Energie ist verschwunden“ falsch ist."),
+          model: L3("Sürtünme kuvveti cismin hareketine karşı iş yapar; kaybolan {=mu*m*10*d:1} J kinetik enerji, cismin ve zeminin ısınmasına (iç enerjiye) dönüşür. Enerji yok olmaz, yalnızca biçim değiştirir: toplam enerji (mekanik + ısı) korunur, yalnızca mekanik enerji azalır.", "Friction does work against the motion; the {=mu*m*10*d:1} J of kinetic energy that is lost turns into heating of the object and the floor (internal energy). Energy does not vanish, it only changes form: total energy (mechanical + heat) is conserved, only the mechanical energy decreases.", "Die Reibung verrichtet Arbeit gegen die Bewegung; die verlorenen {=mu*m*10*d:1} J Bewegungsenergie werden zur Erwärmung von Körper und Boden (innere Energie). Energie verschwindet nicht, sie ändert nur ihre Form: Die Gesamtenergie (mechanisch + Wärme) bleibt erhalten, nur die mechanische Energie nimmt ab."),
+          rubric: [
+            { points: 2, text: L3("Kaybolan kinetik enerjinin ısıya / iç enerjiye dönüştüğünü belirtir.", "States that the lost kinetic energy turns into heat / internal energy.", "Gibt an, dass die verlorene Bewegungsenergie in Wärme / innere Energie übergeht.") },
+            { points: 1, text: L3("Toplam enerjinin korunduğunu, yalnız mekanik enerjinin azaldığını söyler.", "Says that total energy is conserved and only the mechanical energy decreases.", "Sagt, dass die Gesamtenergie erhalten bleibt und nur die mechanische Energie abnimmt.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 kaykay rampası
+          vars: Object.assign({ m: { values: [40, 45, 50, 55] } }, W), where: WH,
+          figure: (v, f) => sahne(v, f, "rampa", "kaykay", "m"),
+          text: X((w) => w("Şekildeki pistte, kütlesi {m} kg olan kaykaycı rampanın tepesinden (zeminden {h} m yükseklikten) durgun hâlde kaymaya başlıyor. Rampa sürtünmesizdir; zemindeki {d} m'lik bölgede kinetik sürtünme katsayısı {mu} olarak verilmiştir. (g = 10 m/s²) Buna göre aşağıdaki soruları cevaplayınız.",
+            "In the track shown, a skateboarder of mass {m} kg starts from rest at the top of the ramp ({h} m above the floor). The ramp is frictionless; on the {d} m long section of the floor the coefficient of kinetic friction is {mu}. (g = 10 m/s²) Answer the following questions.",
+            "Auf der abgebildeten Bahn startet ein Skateboarder der Masse {m} kg oben auf der Rampe ({h} m über dem Boden) aus der Ruhe. Die Rampe ist reibungsfrei; auf dem {d} m langen Abschnitt des Bodens beträgt die Gleitreibungszahl {mu}. (g = 10 m/s²) Beantworte die folgenden Fragen.")),
+        },
+        { // k2 çeyrek çember kaydırak
+          vars: Object.assign({ m: { values: [25, 30, 35] } }, W), where: WH.concat(["h <= 3.2"]),
+          figure: (v, f) => sahne(v, f, "cember", "kisi", ""),
+          text: X((w) => w("Bir oyun parkında, yarıçapı {h} m olan sürtünmesiz çeyrek çember biçimli kaydırağın tepesinden {m} kg kütleli bir çocuk durgun hâlde kaymaya başlıyor. Kaydırağın dibinde, {d} m uzunluğunda kinetik sürtünme katsayısı {mu} olan kauçuk bir zemin vardır. (g = 10 m/s²) Buna göre aşağıdaki soruları cevaplayınız.",
+            "On a playground a child of mass {m} kg starts from rest at the top of a frictionless quarter-circle slide of radius {h} m. At the foot of the slide there is a {d} m long rubber floor with a coefficient of kinetic friction of {mu}. (g = 10 m/s²) Answer the following questions.",
+            "Auf einem Spielplatz startet ein Kind der Masse {m} kg oben auf einer reibungsfreien Viertelkreisrutsche mit Radius {h} m aus der Ruhe. Am Fuß der Rutsche liegt ein {d} m langer Gummiboden mit der Gleitreibungszahl {mu}. (g = 10 m/s²) Beantworte die folgenden Fragen.")),
+        },
+        { // k3 kar kızağı, özel profil
+          vars: Object.assign({ m: { values: [30, 36, 42, 48] } }, W), where: WH,
+          figure: (v, f) => sahne(v, f, "ozel", "kisi", ""),
+          text: X((w) => w("Kütlesi {m} kg olan bir çocuk, kızağıyla yamacın {h} m yüksekteki başlangıç noktasından durgun hâlde kaymaya başlıyor. Yamaç sürtünmesizdir; yamacın dibindeki {d} m'lik kumlu bölgede kinetik sürtünme katsayısı {mu} olarak alınır. (g = 10 m/s²) Buna göre aşağıdaki soruları cevaplayınız.",
+            "A child of mass {m} kg on a sled starts from rest at the starting point of a slope {h} m high. The slope is frictionless; on the {d} m sandy section at the foot the coefficient of kinetic friction is taken as {mu}. (g = 10 m/s²) Answer the following questions.",
+            "Ein Kind der Masse {m} kg startet mit dem Schlitten am {h} m hohen Startpunkt eines Hangs aus der Ruhe. Der Hang ist reibungsfrei; auf dem {d} m langen Sandabschnitt am Hangfuß wird die Gleitreibungszahl mit {mu} angenommen. (g = 10 m/s²) Beantworte die folgenden Fragen.")),
+        },
+        { // k4 çeyrek boru (skatepark), kaykay
+          vars: Object.assign({ m: { values: [55, 60, 65, 70] } }, W, { h: { values: [1.8, 2, 2.5, 3.2] } }), where: WH,
+          figure: (v, f) => sahne(v, f, "ozel2", "kaykay", ""),
+          text: X((w) => w("Bir kaykay parkında, üstte dik alta doğru yumuşayan {h} m yüksekliğinde sürtünmesiz bir iniş rampasının üst kenarından, kütlesi {m} kg olan kaykaycı durgun hâlde aşağı kayıyor. Rampanın çıkışındaki {d} m'lik beton zeminde kinetik sürtünme katsayısı {mu} olarak ölçülmüştür. (g = 10 m/s²) Buna göre aşağıdaki soruları cevaplayınız.",
+            "At a skate park a skateboarder of mass {m} kg drops in from rest at the upper edge of a frictionless descent ramp {h} m high, steep at the top and flattening towards the bottom. On the {d} m concrete floor at the exit the coefficient of kinetic friction has been measured as {mu}. (g = 10 m/s²) Answer the following questions.",
+            "In einem Skatepark fährt ein Skateboarder der Masse {m} kg aus der Ruhe vom oberen Rand einer {h} m hohen reibungsfreien Abfahrtsrampe hinab, die oben steil ist und nach unten flacher wird. Auf dem {d} m langen Betonboden am Ausgang wurde die Gleitreibungszahl mit {mu} gemessen. (g = 10 m/s²) Beantworte die folgenden Fragen.")),
+        },
+        { // k5 kayak, rampa profili
+          vars: Object.assign({ m: { values: [50, 60, 70, 80] } }, W, { h: { values: [3.2, 4, 5] } }), where: WH,
+          figure: (v, f) => sahne(v, f, "rampa", "kisi", ""),
+          text: X((w) => w("Kütlesi {m} kg olan bir kayakçı, düz zeminden {h} m yüksekteki sürtünmesiz bir yamacın tepesinden durgun hâlde kaymaya başlıyor. Yamacın dibinde karı temizlenmiş {d} m'lik bir yolda kinetik sürtünme katsayısı {mu} olarak verilmiştir. (g = 10 m/s²) Buna göre aşağıdaki soruları cevaplayınız.",
+            "A skier of mass {m} kg starts from rest at the top of a frictionless slope {h} m above level ground. At the foot of the slope, on a {d} m stretch cleared of snow, the coefficient of kinetic friction is {mu}. (g = 10 m/s²) Answer the following questions.",
+            "Ein Skifahrer der Masse {m} kg startet oben auf einem reibungsfreien Hang, {h} m über dem ebenen Boden, aus der Ruhe. Am Hangfuß beträgt die Gleitreibungszahl auf einer {d} m langen schneefreien Strecke {mu}. (g = 10 m/s²) Beantworte die folgenden Fragen.")),
+        },
+      ],
+    });
+  }
+
 })();

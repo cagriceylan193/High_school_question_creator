@@ -33,5 +33,14 @@ S["fiz11-enerji-kaykay-purus-iki-evre"] = (s) => {
   return purusSon(dusHiz(s.h, s.v0), s.mu, s.d);
 };
 
+S["fiz11-enerji-kaykay-yazili"] = {
+  parts: {
+    0: (s) => dusHiz(s.h, 0),                                   // kinematikle iniş sürati
+    1: (s) => 0.5 * s.m * dusHiz(s.h, 0) ** 2,                  // ½mv²
+    2: (s) => { const N = s.m * 10; return (s.mu * N) * s.d; },  // μN·d
+    3: (s) => purusSon(dusHiz(s.h, 0), s.mu, s.d),              // zaman adımsız kinematik
+  },
+};
+
 
 module.exports = S;
