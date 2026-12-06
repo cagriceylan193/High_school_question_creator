@@ -928,4 +928,90 @@
     });
   }
 
+  // ---------- Aile "dalga-legen" (12 | dalga, zor): eğik gelen su dalgasının kırılması — iki adım (sin θ₁ / sin θ₂ = v₁ / v₂ = λ₁ / λ₂) ----------
+  {
+    // eğik gelen dalga leğeni; s1, s2 = sin θ₁, sin θ₂ (ölçekli çizim), ad: bölge adları, ek: bilinenler/bilinmeyenler
+    const kirilma = (f, th1, th2, s1, s2, ad1, ad2, ek, a1, a2) => {
+      const s = f.svg(340, 170), l1 = 38;
+      s.add(f.suDalgaLegeni({ x: 20, y: 18, w: 300, h: 110, xb: 170, lam1: l1, lam2: Math.round(l1 * s2 / s1 * 10) / 10, aci1: th1, aci2: th2, et1: f.t(ad1), et2: f.t(ad2), normal: true, ok: true, adAci1: a1, adAci2: a2 }));
+      s.add(f.text(170, 156, ek, { cls: "mut", halo: true }));
+      return s;
+    };
+    const AC = { th1: { values: [37, 53] }, th2: { values: [30, 37] }, s1: "if(th1 == 53, 0.8, 0.6)", s2: "if(th2 == 37, 0.6, 0.5)" };
+    const AW = "th2 < th1";
+    QB.add({
+      id: "fiz12-dalga-legen-kirilma-hiz", subject: "fizik", topic: "dalga", grade: 12, level: 3,
+      aile: "dalga-legen",
+      unit: "cm/s", decimals: 1,
+      scenarios: [
+        { // k1 f, λ₁ → v₁; sonra v₂
+          vars: Object.assign({ f: { values: [4, 5, 8, 10] }, l1: { values: [2, 3, 4, 5] } }, AC), where: [AW, "abs(f * l1 * s2 / s1 * 10 - round(f * l1 * s2 / s1 * 10)) < 0.000001"],
+          answer: "f * l1 * s2 / s1", decimals: 1, unit: "cm/s",
+          distractors: ["f * l1 * s1 / s2", "f * l1", "f * l1 * (th2 / th1)", "f * l1 * s2"],
+          figure: (v, f) => kirilma(f, v.th1, v.th2, v.s1, v.s2, { tr: "derin", en: "deep", de: "tief" }, { tr: "sığ", en: "shallow", de: "flach" }, "f = " + f.n(v.f) + " Hz, λ₁ = " + f.n(v.l1) + " cm, θ₁ = " + f.n(v.th1) + "°, θ₂ = " + f.n(v.th2) + "°", "θ₁", "θ₂"),
+          text: X((w) => w("Bir dalga leğeninde {f} Hz frekanslı düzlem su dalgaları, derin bölgede {l1} cm dalga boyuyla ilerliyor ve derin–sığ bölge sınırına normalle {th1}° açı yaparak geliyor. Dalgalar sığ bölgede normalle {th2}° açı yapacak biçimde kırılıyor. Sığ bölgedeki dalgaların sürati kaç cm/s'dir? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
+            "In a ripple tank plane water waves of frequency {f} Hz travel in the deep part with a wavelength of {l1} cm and strike the deep–shallow boundary at an angle of {th1}° to the normal. In the shallow part the waves are refracted so that they make an angle of {th2}° with the normal. What is the speed of the waves in the shallow part, in cm/s? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)",
+            "In einer Wellenwanne laufen ebene Wasserwellen der Frequenz {f} Hz im tiefen Teil mit einer Wellenlänge von {l1} cm und treffen unter einem Winkel von {th1}° zur Normalen auf die Grenze zwischen tiefem und flachem Teil. Im flachen Teil werden die Wellen so gebrochen, dass sie einen Winkel von {th2}° mit der Normalen bilden. Wie groß ist die Geschwindigkeit der Wellen im flachen Teil, in cm/s? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)")),
+          steps: X((w) => [
+            w("1. adım: Derin bölgede sürat v₁ = f·λ₁ = {f} · {l1} = {=f*l1:0} cm/s.", "Step 1: speed in the deep part v₁ = f·λ₁ = {f} · {l1} = {=f*l1:0} cm/s.", "Schritt 1: Geschwindigkeit im tiefen Teil v₁ = f·λ₁ = {f} · {l1} = {=f*l1:0} cm/s."),
+            w("2. adım: Kırılma: sin θ₁ / sin θ₂ = v₁ / v₂ → v₂ = v₁·sin θ₂ / sin θ₁ = {=f*l1:0} · {s2} / {s1} = {=f*l1*s2/s1:1} cm/s.", "Step 2: refraction: sin θ₁ / sin θ₂ = v₁ / v₂ → v₂ = v₁·sin θ₂ / sin θ₁ = {=f*l1:0} · {s2} / {s1} = {=f*l1*s2/s1:1} cm/s.", "Schritt 2: Brechung: sin θ₁ / sin θ₂ = v₁ / v₂ → v₂ = v₁·sin θ₂ / sin θ₁ = {=f*l1:0} · {s2} / {s1} = {=f*l1*s2/s1:1} cm/s."),
+          ]),
+        },
+        { // k2 v₁ ve f → λ₂
+          vars: Object.assign({ v1: { values: [12, 16, 20, 24, 30] }, f: { values: [4, 5, 6, 8, 10] } }, AC), where: [AW, "abs(v1 * s2 / s1 / f * 10 - round(v1 * s2 / s1 / f * 10)) < 0.000001", "abs(v1 / f * 10 - round(v1 / f * 10)) < 0.000001"],
+          answer: "v1 * s2 / s1 / f", decimals: 1, unit: "cm",
+          distractors: ["v1 * s1 / s2 / f", "v1 / f", "v1 * s2 / s1", "v1 * s2 * f / s1"],
+          figure: (v, f) => kirilma(f, v.th1, v.th2, v.s1, v.s2, { tr: "derin kısım", en: "deep part", de: "tiefer Teil" }, { tr: "kum bankı", en: "sand bar", de: "Sandbank" }, "v₁ = " + f.n(v.v1) + " cm/s, f = " + f.n(v.f) + " Hz, θ₁ = " + f.n(v.th1) + "°, θ₂ = " + f.n(v.th2) + "°", "θ₁", "θ₂"),
+          text: X((w) => w("Bir kıyı modelinde, derin bölgede {v1} cm/s süratle ilerleyen düzlem dalgalar kum bankı bölgesine normalle {th1}° açı yaparak giriyor ve normalle {th2}° açı yapacak biçimde kırılıyor. Dalgaları üreten kaynağın frekansı {f} Hz olduğuna göre kum bankı bölgesindeki dalga boyu kaç cm'dir? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
+            "In a coast model, plane waves travelling at {v1} cm/s in the deep part enter the sand-bar region at an angle of {th1}° to the normal and are refracted so that they make an angle of {th2}° with the normal. If the frequency of the source is {f} Hz, what is the wavelength in the sand-bar region, in cm? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)",
+            "In einem Küstenmodell laufen ebene Wellen im tiefen Teil mit {v1} cm/s und treten unter einem Winkel von {th1}° zur Normalen in den Sandbankbereich ein; sie werden so gebrochen, dass sie einen Winkel von {th2}° mit der Normalen bilden. Wenn die Frequenz der Quelle {f} Hz beträgt, wie groß ist die Wellenlänge im Sandbankbereich, in cm? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)")),
+          steps: X((w) => [
+            w("1. adım: Kırılma yasası: v₂ = v₁·sin θ₂ / sin θ₁ = {v1} · {s2} / {s1} = {=v1*s2/s1:1} cm/s.", "Step 1: law of refraction: v₂ = v₁·sin θ₂ / sin θ₁ = {v1} · {s2} / {s1} = {=v1*s2/s1:1} cm/s.", "Schritt 1: Brechungsgesetz: v₂ = v₁·sin θ₂ / sin θ₁ = {v1} · {s2} / {s1} = {=v1*s2/s1:1} cm/s."),
+            w("2. adım: Frekans değişmediğinden λ₂ = v₂ / f = {=v1*s2/s1:1} / {f} = {=v1*s2/s1/f:1} cm.", "Step 2: since the frequency does not change, λ₂ = v₂ / f = {=v1*s2/s1:1} / {f} = {=v1*s2/s1/f:1} cm.", "Schritt 2: Da sich die Frequenz nicht ändert, ist λ₂ = v₂ / f = {=v1*s2/s1:1} / {f} = {=v1*s2/s1/f:1} cm."),
+          ]),
+        },
+        { // k3 ters: v₂/v₁ oranından sin θ₂ (θ₁ bilinen)
+          vars: { th1: { values: [37, 53] }, s1: "if(th1 == 53, 0.8, 0.6)", f: { values: [4, 5, 8, 10] }, l1: { values: [3, 4, 5, 6] }, l2: { values: [1.5, 2, 2.5, 3, 4] }, r: "l2 / l1", s2: "s1 * l2 / l1" },
+          where: ["l2 < l1", "abs(s2 * 100 - round(s2 * 100)) < 0.000001", "s2 <= 0.8"],
+          answer: "s1 * l2 / l1", decimals: 2, unit: "",
+          distractors: ["s1 * l1 / l2", "s1", "l2 / l1", "s1 * (l1 - l2)"],
+          figure: (v, f) => kirilma(f, v.th1, Math.round(Math.asin(Math.min(0.99, v.s2)) * 180 / Math.PI), v.s1, v.s2, { tr: "derin", en: "deep", de: "tief" }, { tr: "sığ", en: "shallow", de: "flach" }, "λ₁ = " + f.n(v.l1) + " cm, λ₂ = " + f.n(v.l2) + " cm, θ₁ = " + f.n(v.th1) + "°, θ₂ = ?", "θ₁", "θ₂"),
+          text: X((w) => w("Bir leğende düzlem dalgalar derin bölgede {l1} cm dalga boyuyla ilerleyip sınıra normalle {th1}° açı yaparak geliyor. Sığ bölgede dalga boyu {l2} cm ölçülüyor. Dalgaların sığ bölgedeki kırılma açısı θ₂ için sin θ₂ kaçtır? (sin 37° = 0,6; sin 53° = 0,8)",
+            "In a tank plane waves travel in the deep part with a wavelength of {l1} cm and strike the boundary at an angle of {th1}° to the normal. In the shallow part the wavelength is measured as {l2} cm. What is sin θ₂ for the angle of refraction θ₂ of the waves in the shallow part? (sin 37° = 0.6; sin 53° = 0.8)",
+            "In einer Wanne laufen ebene Wellen im tiefen Teil mit einer Wellenlänge von {l1} cm und treffen unter einem Winkel von {th1}° zur Normalen auf die Grenze. Im flachen Teil wird eine Wellenlänge von {l2} cm gemessen. Wie groß ist sin θ₂ für den Brechungswinkel θ₂ der Wellen im flachen Teil? (sin 37° = 0,6; sin 53° = 0,8)")),
+          steps: X((w) => [
+            w("1. adım: Frekans sabit olduğundan v₂ / v₁ = λ₂ / λ₁ = {l2} / {l1} = {=l2/l1:3}.", "Step 1: since the frequency is constant, v₂ / v₁ = λ₂ / λ₁ = {l2} / {l1} = {=l2/l1:3}.", "Schritt 1: Da die Frequenz konstant ist, gilt v₂ / v₁ = λ₂ / λ₁ = {l2} / {l1} = {=l2/l1:3}."),
+            w("2. adım: sin θ₂ = sin θ₁ · v₂ / v₁ = {s1} · {=l2/l1:3} = {=s1*l2/l1:2}.", "Step 2: sin θ₂ = sin θ₁ · v₂ / v₁ = {s1} · {=l2/l1:3} = {=s1*l2/l1:2}.", "Schritt 2: sin θ₂ = sin θ₁ · v₂ / v₁ = {s1} · {=l2/l1:3} = {=s1*l2/l1:2}."),
+          ]),
+        },
+        { // k4 ters: sığ bölge verilerinden frekans
+          vars: Object.assign({ v2: { values: [6, 8, 10, 12, 15] }, l1: { values: [2, 3, 4, 5] } }, AC, { f: "v2 * s1 / s2 / l1" }), where: [AW, "abs(f - round(f)) < 0.000001", "f >= 2", "f <= 12"],
+          answer: "v2 * s1 / s2 / l1", decimals: 0, unit: "Hz",
+          distractors: ["v2 * s2 / s1 / l1", "v2 / l1", "v2 * s1 / s2", "v2 * l1 * s1 / s2"],
+          figure: (v, f) => kirilma(f, v.th1, v.th2, v.s1, v.s2, { tr: "açık havuz", en: "open pool", de: "offenes Becken" }, { tr: "sığ levha", en: "shallow plate", de: "flache Platte" }, "v₂ = " + f.n(v.v2) + " cm/s, λ₁ = " + f.n(v.l1) + " cm, θ₁ = " + f.n(v.th1) + "°, θ₂ = " + f.n(v.th2) + "°", "θ₁", "θ₂"),
+          text: X((w) => w("Bir leğende dalgalar sığ levha bölgesinde {v2} cm/s süratle ilerliyor. Açık havuz bölgesinde dalga boyu {l1} cm'dir ve dalgalar sınıra normalle {th1}° açıyla gelip levha bölgesinde normalle {th2}° açı yapacak biçimde kırılıyor. Dalgaları üreten kaynağın frekansı kaç Hz'dir? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
+            "In a tank the waves travel in the shallow plate region at {v2} cm/s. In the open-pool region the wavelength is {l1} cm, and the waves strike the boundary at {th1}° to the normal and are refracted so that they make an angle of {th2}° with the normal in the plate region. What is the frequency of the source, in Hz? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)",
+            "In einer Wanne laufen die Wellen im Bereich der flachen Platte mit {v2} cm/s. Im Bereich des offenen Beckens beträgt die Wellenlänge {l1} cm, die Wellen treffen unter {th1}° zur Normalen auf die Grenze und werden so gebrochen, dass sie im Plattenbereich einen Winkel von {th2}° mit der Normalen bilden. Wie groß ist die Frequenz der Quelle, in Hz? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)")),
+          steps: X((w) => [
+            w("1. adım: Açık havuzdaki sürat: v₁ = v₂·sin θ₁ / sin θ₂ = {v2} · {s1} / {s2} = {=v2*s1/s2:1} cm/s.", "Step 1: speed in the open pool: v₁ = v₂·sin θ₁ / sin θ₂ = {v2} · {s1} / {s2} = {=v2*s1/s2:1} cm/s.", "Schritt 1: Geschwindigkeit im offenen Becken: v₁ = v₂·sin θ₁ / sin θ₂ = {v2} · {s1} / {s2} = {=v2*s1/s2:1} cm/s."),
+            w("2. adım: f = v₁ / λ₁ = {=v2*s1/s2:1} / {l1} = {=v2*s1/s2/l1:0} Hz.", "Step 2: f = v₁ / λ₁ = {=v2*s1/s2:1} / {l1} = {=v2*s1/s2/l1:0} Hz.", "Schritt 2: f = v₁ / λ₁ = {=v2*s1/s2:1} / {l1} = {=v2*s1/s2/l1:0} Hz."),
+          ]),
+        },
+        { // k5 sığ su: v = √(g h) → h₂
+          vars: Object.assign({ h1: { values: [16, 20, 24, 40, 64] } }, AC), where: [AW, "abs(h1 * (s2 / s1) * (s2 / s1) * 10 - round(h1 * (s2 / s1) * (s2 / s1) * 10)) < 0.000001"],
+          answer: "h1 * (s2 / s1) * (s2 / s1)", decimals: 1, unit: "cm",
+          distractors: ["h1 * s2 / s1", "h1 * (s1 / s2) * (s1 / s2)", "h1 * s1 * s1 / (s2 * s2) / 2", "h1 * (s2 / s1) / 2"],
+          figure: (v, f) => kirilma(f, v.th1, v.th2, v.s1, v.s2, { tr: "h₁ derinlik", en: "depth h₁", de: "Tiefe h₁" }, { tr: "h₂ derinlik", en: "depth h₂", de: "Tiefe h₂" }, "h₁ = " + f.n(v.h1) + " cm, θ₁ = " + f.n(v.th1) + "°, θ₂ = " + f.n(v.th2) + "°", "θ₁", "θ₂"),
+          text: X((w) => w("Bir leğende su derinliği, soldaki bölgede h₁ = {h1} cm iken sağdaki bölgede h₂'dir. Sığ suda dalga sürati v = √(g·h) ile verildiğine göre, dalgalar bölgeler arasındaki sınıra normalle {th1}° açı yaparak geliyor ve normalle {th2}° açı yapacak biçimde kırılıyorsa sağdaki bölgede su derinliği h₂ kaç cm'dir? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
+            "In a tank the water depth is h₁ = {h1} cm in the left region and h₂ in the right region. In shallow water the wave speed is v = √(g·h). If the waves strike the boundary between the regions at {th1}° to the normal and are refracted so that they make an angle of {th2}° with the normal, what is the water depth h₂ in the right region, in cm? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)",
+            "In einer Wanne beträgt die Wassertiefe im linken Bereich h₁ = {h1} cm und im rechten Bereich h₂. In flachem Wasser ist die Wellengeschwindigkeit v = √(g·h). Treffen die Wellen unter {th1}° zur Normalen auf die Grenze zwischen den Bereichen und werden so gebrochen, dass sie einen Winkel von {th2}° mit der Normalen bilden, wie groß ist die Wassertiefe h₂ im rechten Bereich, in cm? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)")),
+          steps: X((w) => [
+            w("1. adım: Kırılma yasası: v₂ / v₁ = sin θ₂ / sin θ₁ = {s2} / {s1} = {=s2/s1:3}.", "Step 1: law of refraction: v₂ / v₁ = sin θ₂ / sin θ₁ = {s2} / {s1} = {=s2/s1:3}.", "Schritt 1: Brechungsgesetz: v₂ / v₁ = sin θ₂ / sin θ₁ = {s2} / {s1} = {=s2/s1:3}."),
+            w("2. adım: v = √(g·h) olduğundan v₂ / v₁ = √(h₂ / h₁) → h₂ = h₁·(v₂/v₁)² = {h1} · {=(s2/s1)*(s2/s1):4} = {=h1*(s2/s1)*(s2/s1):1} cm.", "Step 2: since v = √(g·h), v₂ / v₁ = √(h₂ / h₁) → h₂ = h₁·(v₂/v₁)² = {h1} · {=(s2/s1)*(s2/s1):4} = {=h1*(s2/s1)*(s2/s1):1} cm.", "Schritt 2: Da v = √(g·h) ist, gilt v₂ / v₁ = √(h₂ / h₁) → h₂ = h₁·(v₂/v₁)² = {h1} · {=(s2/s1)*(s2/s1):4} = {=h1*(s2/s1)*(s2/s1):1} cm."),
+          ]),
+        },
+      ],
+    });
+  }
+
 })();

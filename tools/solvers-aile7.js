@@ -130,5 +130,17 @@ S["fiz12-dalga-legen-hiz-dalgaboyu"] = (s) => {
   return periyot(s.l1, s.v1);
 };
 
+S["fiz12-dalga-legen-kirilma-hiz"] = (s) => {
+  // bağımsız: Huygens — sınır boyunca cephe izi hızı u = v₁/sin θ₁ = v₂/sin θ₂ (sinüsler dik üçgen kenar oranlarından: 30° 1/2, 37° 3/5, 53° 4/5)
+  const sn = (th) => (th === 30 ? 1 / 2 : th === 37 ? 3 / 5 : 4 / 5);
+  const k = s.kurgu;
+  if (k === 1) { const u = (s.f * s.l1) / sn(s.th1); return u * sn(s.th2); }
+  if (k === 2) { const u = s.v1 / sn(s.th1); return (u * sn(s.th2)) / s.f; }
+  if (k === 3) { const u = (s.f * s.l1) / sn(s.th1); return (s.f * s.l2) / u; }   // sin θ₂ = v₂ / u
+  if (k === 4) { const u = s.v2 / sn(s.th2); return (u * sn(s.th1)) / s.l1; }     // v₁ = u sin θ₁, f = v₁/λ₁
+  const r = sn(s.th2) / sn(s.th1);                                                 // v₂/v₁; v = √(g h) → h ∝ v²
+  const g = 981; const v1 = Math.sqrt(g * s.h1), v2 = v1 * r; return (v2 * v2) / g;
+};
+
 
 module.exports = S;
