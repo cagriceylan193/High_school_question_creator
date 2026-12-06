@@ -233,11 +233,12 @@
       },
       { // 4: areometre ile ölçülen özkütleden hacim kaybı
         vars: {
-          ma: { values: [40, 80, 120, 160, 200, 240] }, Vs: { values: [50, 100, 150, 200, 250] }, dk: { values: [0.88, 0.9, 0.92, 0.94, 0.95, 0.96] },
-          V0: "ma / 0.8 + Vs", M: "ma + Vs", Vk: "M / dk", dV: "V0 - Vk",
-          e1: "V0 - M", e2: "Vk - M", e3: "V0 - ma / dk", e4: "Vk - V0 + 2 * dV + 1",
+          ma: { values: [40, 80, 120, 160, 200, 240] }, Vs: { values: [50, 100, 150, 200, 250] }, c: { values: [2, 2.5, 3, 3.5, 4] },
+          // gerçekçi büzülme %2–4: areometre okuması 3 basamak (ölçülen özkütle büzülme oranından türer)
+          V0: "ma / 0.8 + Vs", M: "ma + Vs", dk: "round(1000 * M / (V0 * (1 - c / 100))) / 1000", Vk: "M / dk", dV: "V0 - Vk",
+          e1: "V0 - M", e2: "Vk - ma / 0.8", e3: "V0 - ma / dk", e4: "Vk - V0 + 2 * dV + 1",
         },
-        where: [isInt("Vk * 10"), "dV > 0", ...distinct(["dV", "e1", "e2", "e3", "e4"], 1)],
+        where: ["dV > 0", ...distinct(["dV", "e1", "e2", "e3", "e4"], 1)],
         answer: "dV", decimals: 1, unit: "cm³", distractors: ["e1", "e2", "e3", "e4"],
         text: T(
           "Bir öğrenci {ma} g etil alkolü (d = 0,8 g/cm³) {Vs} cm³ suyla (d = 1 g/cm³) karıştırıyor ve karışımın özkütlesini areometreyle {dk} g/cm³ ölçüyor. Karışımın hacmi, alkol ve suyun ayrı hacimleri toplamından kaç cm³ azalmıştır?",
