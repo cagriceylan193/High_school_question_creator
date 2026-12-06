@@ -2220,7 +2220,12 @@ const SOLVERS = {
   },
   "fiz9-madde-karisim-ozkutle-siralama": {
     order: (s) => {
-      const d = (x, y) => (s.dX * x + s.dY * y) / (x + y);
+      const k = s.kurgu || 1;
+      if (k === 2) { const dm = (g, h) => (g + h) / (g / s.dX + h / s.dY); return { K: dm(s.gK, s.hK), L: dm(s.gL, s.hL), M: dm(s.gM, s.hM) }; }   // kütlece karışım
+      if (k === 4) return { K: (s.dX + s.dY) / 2, L: (s.dX + s.dZ) / 2, M: (s.dY + s.dZ) / 2 };                                                  // eşit hacim
+      if (k === 5) { const dp = (p) => (s.dX * p + s.dY * (100 - p)) / 100; return { K: dp(s.pK), L: dp(s.pL), M: dp(s.pM) }; }                  // hacimce yüzde
+      const dX = k === 3 ? [1.26, 1.26, 1][s.p - 1] : s.dX, dY = k === 3 ? [1, 0.8, 0.8][s.p - 1] : s.dY;
+      const d = (x, y) => (dX * x + dY * y) / (x + y);
       return { K: d(s.xK, s.yK), L: d(s.xL, s.yL), M: d(s.xM, s.yM) };
     },
   },

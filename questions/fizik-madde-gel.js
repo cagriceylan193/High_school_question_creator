@@ -469,6 +469,132 @@
       ]));
       return s;
     },
+    scenarios: [
+      {},
+      { // 2: kütlece karışımlar
+        vars: {
+          dX: { values: [1.2, 1.4, 1.6, 2] }, dY: { values: [0.6, 0.8] },
+          gK: { values: [30, 60, 90, 120] }, gL: { values: [30, 60, 90, 120] }, gM: { values: [30, 60, 90, 120] },
+          hK: { values: [30, 60, 90, 120] }, hL: { values: [30, 60, 90, 120] }, hM: { values: [30, 60, 90, 120] },
+          tK: "gK + hK", tL: "gL + hL", tM: "gM + hM",
+          vK: "gK / dX + hK / dY", vL: "gL / dX + hL / dY", vM: "gM / dX + hM / dY",
+          DK: "tK / vK", DL: "tL / vL", DM: "tM / vM",
+        },
+        where: [...distinct(["DK", "DL", "DM"], 3), differs((x) => `D${x}`, (x) => `g${x}`), differs((x) => `D${x}`, (x) => `t${x}`), differs((x) => `D${x}`, (x) => `v${x}`)],
+        items: { K: "DK", L: "DL", M: "DM" },
+        lures: [{ K: "gK", L: "gL", M: "gM" }, { K: "tK", L: "tL", M: "tM" }, { K: "vK", L: "vL", M: "vM" }],
+        symbol: "d",
+        text: T(
+          "Bir laborant, özkütleleri {dX} g/cm³ (X) ve {dY} g/cm³ (Y) olan iki karışabilen sıvıyı terazide tartarak, tabloda yazılı kütlelerle K, L ve M karışımlarını hazırlıyor. Karışımların özkütleleri d<sub>K</sub>, d<sub>L</sub> ve d<sub>M</sub> arasındaki ilişki nedir? (Sıvılar karışınca toplam hacim değişmez.)",
+          "A lab technician weighs two miscible liquids, X ({dX} g/cm³) and Y ({dY} g/cm³), on a balance and prepares mixtures K, L and M with the masses written in the table. How are the densities d<sub>K</sub>, d<sub>L</sub> and d<sub>M</sub> of the mixtures related? (The total volume does not change on mixing.)",
+          "Ein Laborant wiegt zwei mischbare Flüssigkeiten, X ({dX} g/cm³) und Y ({dY} g/cm³), auf der Waage und stellt mit den in der Tabelle angegebenen Massen die Mischungen K, L und M her. Wie verhalten sich die Dichten d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub> der Mischungen? (Beim Mischen ändert sich das Gesamtvolumen nicht.)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 92);
+          s.add(f.table(10, 6, [130, 62, 62, 62], 26, [
+            [f.t({ tr: "Karışım", en: "Mixture", de: "Mischung" }), "K", "L", "M"],
+            [f.t({ tr: "X kütlesi (g)", en: "Mass of X (g)", de: "Masse X (g)" }), f.n(v.gK), f.n(v.gL), f.n(v.gM)],
+            [f.t({ tr: "Y kütlesi (g)", en: "Mass of Y (g)", de: "Masse Y (g)" }), f.n(v.hK), f.n(v.hL), f.n(v.hM)],
+          ]));
+          return s;
+        },
+        steps: {
+          tr: ["Her karışımda hacim V = m<sub>X</sub> / d<sub>X</sub> + m<sub>Y</sub> / d<sub>Y</sub>, kütle m = m<sub>X</sub> + m<sub>Y</sub>.", "d<sub>K</sub> = {tK} / {vK:2} = {DK:3}, d<sub>L</sub> = {tL} / {vL:2} = {DL:3}, d<sub>M</sub> = {tM} / {vM:2} = {DM:3} g/cm³.", "Sıralama bu üç değerin karşılaştırılmasıdır; kütlece daha çok karışan sıvı karışımın özkütlesini kendi özkütlesine yaklaştırmaz, hacmi belirler."],
+          en: ["For each mixture V = m<sub>X</sub> / ρ<sub>X</sub> + m<sub>Y</sub> / ρ<sub>Y</sub> and m = m<sub>X</sub> + m<sub>Y</sub>.", "ρ<sub>K</sub> = {tK} / {vK:2} = {DK:3}, ρ<sub>L</sub> = {tL} / {vL:2} = {DL:3}, ρ<sub>M</sub> = {tM} / {vM:2} = {DM:3} g/cm³.", "The order follows from comparing these three values; the masses alone do not decide it, the volumes do."],
+          de: ["Für jede Mischung gilt V = m<sub>X</sub> / ρ<sub>X</sub> + m<sub>Y</sub> / ρ<sub>Y</sub> und m = m<sub>X</sub> + m<sub>Y</sub>.", "ρ<sub>K</sub> = {tK} / {vK:2} = {DK:3}, ρ<sub>L</sub> = {tL} / {vL:2} = {DL:3}, ρ<sub>M</sub> = {tM} / {vM:2} = {DM:3} g/cm³.", "Die Reihenfolge ergibt sich aus dem Vergleich dieser drei Werte; nicht die Massen allein, sondern die Volumina entscheiden."],
+        },
+      },
+      { // 3: ölçü silindirlerinde gerçek sıvı çiftleri
+        vars: {
+          p: { values: [1, 2, 3] }, dX: "pick(p, 1.26, 1.26, 1)", dY: "pick(p, 1, 0.8, 0.8)",
+          xK: { values: [10, 20, 30, 40, 50] }, xL: { values: [10, 20, 30, 40, 50] }, xM: { values: [10, 20, 30, 40, 50] },
+          yK: { values: [10, 20, 30, 40, 50] }, yL: { values: [10, 20, 30, 40, 50] }, yM: { values: [10, 20, 30, 40, 50] },
+          mK: "dX * xK + dY * yK", mL: "dX * xL + dY * yL", mM: "dX * xM + dY * yM",
+          vK: "xK + yK", vL: "xL + yL", vM: "xM + yM", DK: "mK / vK", DL: "mL / vL", DM: "mM / vM",
+        },
+        where: [...distinct(["DK", "DL", "DM"], 3), differs((x) => `D${x}`, (x) => `x${x}`), differs((x) => `D${x}`, (x) => `m${x}`), differs((x) => `D${x}`, (x) => `v${x}`)],
+        items: { K: "DK", L: "DL", M: "DM" },
+        lures: [{ K: "xK", L: "xL", M: "xM" }, { K: "mK", L: "mL", M: "mM" }, { K: "vK", L: "vL", M: "vM" }],
+        symbol: "d",
+        text: T(
+          "Bir öğrenci, X ({if:p == 3|su, d = 1 g/cm³|gliserin, d = 1,26 g/cm³}) ve Y ({if:p == 1|su, d = 1 g/cm³|etil alkol, d = 0,8 g/cm³}) sıvılarını üç ayrı ölçü silindirine şekildeki hacimlerde döküp karıştırarak K, L ve M karışımlarını hazırlıyor. Karışımların özkütleleri d<sub>K</sub>, d<sub>L</sub> ve d<sub>M</sub> arasındaki ilişki nedir? (Toplam hacim değişmez kabul edilir.)",
+          "A student pours liquids X ({if:p == 3|water, ρ = 1 g/cm³|glycerine, ρ = 1.26 g/cm³}) and Y ({if:p == 1|water, ρ = 1 g/cm³|ethyl alcohol, ρ = 0.8 g/cm³}) into three measuring cylinders in the volumes shown and mixes them to make mixtures K, L and M. How are the densities d<sub>K</sub>, d<sub>L</sub> and d<sub>M</sub> of the mixtures related? (The total volume is taken as unchanged.)",
+          "Eine Schülerin gießt die Flüssigkeiten X ({if:p == 3|Wasser, ρ = 1 g/cm³|Glycerin, ρ = 1,26 g/cm³}) und Y ({if:p == 1|Wasser, ρ = 1 g/cm³|Ethanol, ρ = 0,8 g/cm³}) in den abgebildeten Volumina in drei Messzylinder und mischt sie zu den Mischungen K, L und M. Wie verhalten sich die Dichten d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub> der Mischungen? (Das Gesamtvolumen gilt als unverändert.)",
+        ),
+        figure: (v, f) => {
+          const s = silSahne(f, 340, 100, ["K", "L", "M"].map((n, i) => ({ x: 36 + i * 106, kat: [{ v: v["x" + n], cls: "liq", et: "X" }, { v: v["y" + n], cls: "liq2", et: "Y" }], okuma: [{ v: v["x" + n], et: f.n(v["x" + n]), dy: 8 }, { v: v["x" + n] + v["y" + n], et: f.n(v["x" + n] + v["y" + n]), dy: -8 }] })), 36);
+          ["K", "L", "M"].forEach((n, i) => s.add(f.text(36 + i * 106 + 18, 214, n, { cls: "b" })));
+          return s;
+        },
+        steps: {
+          tr: ["Her silindirde X hacmi alt, Y hacmi üst katmandır; kütle m = d<sub>X</sub>·V<sub>X</sub> + d<sub>Y</sub>·V<sub>Y</sub>, hacim V = V<sub>X</sub> + V<sub>Y</sub>.", "d<sub>K</sub> = {mK:2} / {vK} = {DK:3}, d<sub>L</sub> = {mL:2} / {vL} = {DL:3}, d<sub>M</sub> = {mM:2} / {vM} = {DM:3} g/cm³.", "Sıralama bu değerlerin karşılaştırılmasıdır; en çok hacimli ya da en çok kütleli karışım en yoğun olmak zorunda değildir."],
+          en: ["In each cylinder X is the lower layer and Y the upper one; mass m = ρ<sub>X</sub>·V<sub>X</sub> + ρ<sub>Y</sub>·V<sub>Y</sub>, volume V = V<sub>X</sub> + V<sub>Y</sub>.", "ρ<sub>K</sub> = {mK:2} / {vK} = {DK:3}, ρ<sub>L</sub> = {mL:2} / {vL} = {DL:3}, ρ<sub>M</sub> = {mM:2} / {vM} = {DM:3} g/cm³.", "The order follows from comparing these values; the largest or heaviest mixture is not necessarily the densest."],
+          de: ["In jedem Zylinder ist X die untere und Y die obere Schicht; Masse m = ρ<sub>X</sub>·V<sub>X</sub> + ρ<sub>Y</sub>·V<sub>Y</sub>, Volumen V = V<sub>X</sub> + V<sub>Y</sub>.", "ρ<sub>K</sub> = {mK:2} / {vK} = {DK:3}, ρ<sub>L</sub> = {mL:2} / {vL} = {DL:3}, ρ<sub>M</sub> = {mM:2} / {vM} = {DM:3} g/cm³.", "Die Reihenfolge ergibt sich aus dem Vergleich dieser Werte; die größte oder schwerste Mischung ist nicht zwingend die dichteste."],
+        },
+      },
+      { // 4: üç sıvıdan ikişerli eşit hacim karışımlar
+        vars: {
+          dX: { values: [0.6, 0.8, 1, 1.2, 1.5, 2] }, dY: { values: [0.6, 0.8, 1, 1.2, 1.5, 2] }, dZ: { values: [0.6, 0.8, 1, 1.2, 1.5, 2] }, V: { values: [50, 100, 200] },
+          DK: "(dX + dY) / 2", DL: "(dX + dZ) / 2", DM: "(dY + dZ) / 2",
+          uK: "max(dX, dY)", uL: "max(dX, dZ)", uM: "max(dY, dZ)", wK: "min(dX, dY)", wL: "min(dX, dZ)", wM: "min(dY, dZ)", qK: "abs(dX - dY)", qL: "abs(dX - dZ)", qM: "abs(dY - dZ)",
+        },
+        where: ["dX != dY", "dY != dZ", "dX != dZ", ...distinct(["DK", "DL", "DM"], 3), differs((x) => `D${x}`, (x) => `u${x}`), differs((x) => `D${x}`, (x) => `w${x}`), differs((x) => `D${x}`, (x) => `q${x}`)],
+        items: { K: "DK", L: "DL", M: "DM" },
+        lures: [{ K: "uK", L: "uL", M: "uM" }, { K: "wK", L: "wL", M: "wM" }, { K: "qK", L: "qL", M: "qM" }],
+        symbol: "d",
+        text: T(
+          "Karışabilen X, Y ve Z sıvılarının özkütleleri sırasıyla {dX}, {dY} ve {dZ} g/cm³'tür. Bu sıvılardan ikişer tanesi eşit hacimlerde ({V} cm³'er) karıştırılarak tablodaki K, L ve M karışımları hazırlanıyor. Karışımların özkütleleri d<sub>K</sub>, d<sub>L</sub> ve d<sub>M</sub> arasındaki ilişki nedir? (Toplam hacim değişmez.)",
+          "The miscible liquids X, Y and Z have densities {dX}, {dY} and {dZ} g/cm³ respectively. Two of them at a time are mixed in equal volumes ({V} cm³ each) to make mixtures K, L and M of the table. How are the densities d<sub>K</sub>, d<sub>L</sub> and d<sub>M</sub> of the mixtures related? (The total volume does not change.)",
+          "Die mischbaren Flüssigkeiten X, Y und Z haben die Dichten {dX}, {dY} bzw. {dZ} g/cm³. Je zwei davon werden zu gleichen Volumina ({V} cm³ je Flüssigkeit) gemischt und ergeben die Mischungen K, L und M der Tabelle. Wie verhalten sich die Dichten d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub> der Mischungen? (Das Gesamtvolumen ändert sich nicht.)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 92);
+          s.add(f.table(10, 6, [130, 62, 62, 62], 26, [
+            [f.t({ tr: "Karışım", en: "Mixture", de: "Mischung" }), "K", "L", "M"],
+            [f.t({ tr: "Karışan sıvılar", en: "Liquids mixed", de: "Gemischte" }), "X + Y", "X + Z", "Y + Z"],
+            [f.t({ tr: "Her birinden (cm³)", en: "Each (cm³)", de: "Je (cm³)" }), f.n(v.V), f.n(v.V), f.n(v.V)],
+          ]));
+          return s;
+        },
+        steps: {
+          tr: ["Eşit hacimde karışımın özkütlesi iki özkütlenin aritmetik ortalamasıdır: d = (d<sub>1</sub> + d<sub>2</sub>) / 2.", "d<sub>K</sub> = ({dX} + {dY}) / 2 = {DK:3}, d<sub>L</sub> = ({dX} + {dZ}) / 2 = {DL:3}, d<sub>M</sub> = ({dY} + {dZ}) / 2 = {DM:3} g/cm³.", "Karışımın özkütlesi, en yoğun ya da en az yoğun bileşenle değil, ikisinin ortalamasıyla belirlenir."],
+          en: ["For equal volumes the density of the mixture is the arithmetic mean of the two densities: ρ = (ρ<sub>1</sub> + ρ<sub>2</sub>) / 2.", "ρ<sub>K</sub> = ({dX} + {dY}) / 2 = {DK:3}, ρ<sub>L</sub> = ({dX} + {dZ}) / 2 = {DL:3}, ρ<sub>M</sub> = ({dY} + {dZ}) / 2 = {DM:3} g/cm³.", "The density of the mixture is set by the mean of both, not by the densest or the least dense component alone."],
+          de: ["Bei gleichen Volumina ist die Dichte der Mischung das arithmetische Mittel der beiden Dichten: ρ = (ρ<sub>1</sub> + ρ<sub>2</sub>) / 2.", "ρ<sub>K</sub> = ({dX} + {dY}) / 2 = {DK:3}, ρ<sub>L</sub> = ({dX} + {dZ}) / 2 = {DL:3}, ρ<sub>M</sub> = ({dY} + {dZ}) / 2 = {DM:3} g/cm³.", "Die Dichte der Mischung bestimmt das Mittel beider, nicht allein die dichteste oder am wenigsten dichte Komponente."],
+        },
+      },
+      { // 5: hacimce yüzde ve toplam hacim
+        vars: {
+          dX: { values: [1.2, 1.4, 1.6, 2] }, dY: { values: [0.6, 0.8, 0.9] },
+          pK: { values: [20, 30, 40, 50, 60, 70, 80] }, pL: { values: [20, 30, 40, 50, 60, 70, 80] }, pM: { values: [20, 30, 40, 50, 60, 70, 80] },
+          vK: { values: [100, 200, 300, 400] }, vL: { values: [100, 200, 300, 400] }, vM: { values: [100, 200, 300, 400] },
+          DK: "dY + (dX - dY) * pK / 100", DL: "dY + (dX - dY) * pL / 100", DM: "dY + (dX - dY) * pM / 100",
+          mK: "DK * vK", mL: "DL * vL", mM: "DM * vM", rK: "100 - pK", rL: "100 - pL", rM: "100 - pM",
+        },
+        where: ["pK != pL", "pL != pM", "pK != pM", differs((x) => `D${x}`, (x) => `v${x}`), differs((x) => `D${x}`, (x) => `m${x}`), differs((x) => `D${x}`, (x) => `r${x}`)],
+        items: { K: "DK", L: "DL", M: "DM" },
+        lures: [{ K: "vK", L: "vL", M: "vM" }, { K: "mK", L: "mL", M: "mM" }, { K: "rK", L: "rL", M: "rM" }],
+        symbol: "d",
+        text: T(
+          "Özkütlesi {dX} g/cm³ olan X sıvısı ile özkütlesi {dY} g/cm³ olan Y sıvısı karışabilen sıvılardır. Bu sıvılardan K, L ve M karışımları, tabloda verilen toplam hacimlerde ve X'in hacimce yüzdeleriyle hazırlanıyor. Karışımların özkütleleri d<sub>K</sub>, d<sub>L</sub> ve d<sub>M</sub> arasındaki ilişki nedir? (Toplam hacim değişmez.)",
+          "Liquid X, of density {dX} g/cm³, and liquid Y, of density {dY} g/cm³, mix with each other. Mixtures K, L and M are prepared with the total volumes and the volume percentages of X given in the table. How are the densities d<sub>K</sub>, d<sub>L</sub> and d<sub>M</sub> of the mixtures related? (The total volume does not change.)",
+          "Die Flüssigkeit X (Dichte {dX} g/cm³) und die Flüssigkeit Y (Dichte {dY} g/cm³) sind mischbar. Die Mischungen K, L und M werden mit den in der Tabelle angegebenen Gesamtvolumina und Volumenprozenten von X hergestellt. Wie verhalten sich die Dichten d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub> der Mischungen? (Das Gesamtvolumen ändert sich nicht.)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 92);
+          s.add(f.table(10, 6, [130, 62, 62, 62], 26, [
+            [f.t({ tr: "Karışım", en: "Mixture", de: "Mischung" }), "K", "L", "M"],
+            [f.t({ tr: "Toplam hacim (cm³)", en: "Total volume (cm³)", de: "Volumen ges. (cm³)" }), f.n(v.vK), f.n(v.vL), f.n(v.vM)],
+            [f.t({ tr: "X'in hacim yüzdesi", en: "Volume % of X", de: "Volumen-% von X" }), "%" + f.n(v.pK), "%" + f.n(v.pL), "%" + f.n(v.pM)],
+          ]));
+          return s;
+        },
+        steps: {
+          tr: ["Karışımın özkütlesi d = d<sub>Y</sub> + (d<sub>X</sub> − d<sub>Y</sub>) · p / 100; toplam hacim sonucu etkilemez, yalnız X'in hacim oranı belirler.", "d<sub>K</sub> = {DK:3}, d<sub>L</sub> = {DL:3}, d<sub>M</sub> = {DM:3} g/cm³ (d<sub>X</sub> > d<sub>Y</sub> olduğundan X'in oranı büyük olan daha yoğundur).", "(Toplam hacmi ya da kütlesi büyük olan karışım daha yoğun olmak zorunda değildir.)"],
+          en: ["The density of the mixture is ρ = ρ<sub>Y</sub> + (ρ<sub>X</sub> − ρ<sub>Y</sub>) · p / 100; the total volume does not matter, only the volume fraction of X does.", "ρ<sub>K</sub> = {DK:3}, ρ<sub>L</sub> = {DL:3}, ρ<sub>M</sub> = {DM:3} g/cm³ (since ρ<sub>X</sub> > ρ<sub>Y</sub>, the mixture with the larger fraction of X is denser).", "(A mixture with a larger total volume or mass is not necessarily denser.)"],
+          de: ["Die Dichte der Mischung ist ρ = ρ<sub>Y</sub> + (ρ<sub>X</sub> − ρ<sub>Y</sub>) · p / 100; das Gesamtvolumen spielt keine Rolle, nur der Volumenanteil von X.", "ρ<sub>K</sub> = {DK:3}, ρ<sub>L</sub> = {DL:3}, ρ<sub>M</sub> = {DM:3} g/cm³ (da ρ<sub>X</sub> > ρ<sub>Y</sub>, ist die Mischung mit dem größeren Anteil von X dichter).", "(Eine Mischung mit größerem Gesamtvolumen oder größerer Masse ist nicht zwingend dichter.)"],
+        },
+      },
+    ],
   });
 
   // ---------- 5) Yazılı: taşırma kabıyla özkütle ölçümü ve maddeyi tanıma (kısmi puanlı) ----------
