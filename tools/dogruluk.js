@@ -1988,6 +1988,23 @@ const SOLVERS = {
     return Math.abs(Fx);
   },
   "fiz11-coulomb-ip-denge": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) { // V: d = 2·L·sinθ; tanθ = F / (m·g)
+      const sn = s.th === 37 ? 0.6 : Math.SQRT1_2, tn = s.th === 37 ? 0.75 : 1, d = 2 * (s.Lc / 100) * sn, F = (9e9 * s.q1 * s.q2 * 1e-12) / d ** 2;
+      return (F / tn / G) * 1000;
+    }
+    if (k === 3) { // düşey: T = m·g ∓ F
+      const F = (9e9 * s.qK * s.qL * 1e-12) / (s.d / 100) ** 2, W = (s.m / 1000) * G;
+      return s.p === 0 ? W - F : W + F;
+    }
+    if (k === 4) { // eşit kuvvet: m_K·tanθ_K = m_L·tanθ_L
+      const tg = { 37: 0.75, 45: 1, 53: 4 / 3 }; // ders kitabı değerleri
+      return (s.mK * tg[s.tK]) / tg[s.tL];
+    }
+    if (k === 5) { // ters: q_L = m·g·tanθ·d² / (k·q_K)
+      const tn = s.ang === 37 ? 0.75 : 4 / 3;
+      return (((s.m / 1000) * G * tn * (s.d / 100) ** 2) / (9e9 * s.qK * 1e-6)) * 1e6;
+    }
     const F = (9e9 * s.qK * 1e-6 * s.qL * 1e-6) / (s.d / 100) ** 2;
     return ((F * COS[s.ang]) / SIN[s.ang] / G) * 1000; // T·sinθ = F, T·cosθ = m·g → g
   },

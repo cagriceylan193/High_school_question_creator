@@ -22,6 +22,7 @@
       for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`);
     return out;
   };
+  const exact = (x, k) => `abs(round(${Math.pow(10, k)} * (${x})) - ${Math.pow(10, k)} * (${x})) < 0.000001`;
   // x ile y'nin karşılaştırması: −1, 0, 1 (eşitlik 10⁻⁶ duyarlıkla)
   const cmp = (x, y) => `if(abs((${x}) - (${y})) < 0.000001, 0, if((${x}) > (${y}), 1, -1))`;
   const K_DATA = T(
@@ -204,6 +205,165 @@
       s.add(f.dimH(Math.min(kx, lx), Math.max(kx, lx), 160, f.$("d") + " cm", false));
       return s;
     },
+    // Kurgular: yatay hizada sabit küre (özgün), aynı noktadan asılı iki küre (V), düşey doğrultuda sabit küre (ip gerilmesi), farklı kütleli iki küre, ters soru (L'nin yükü, kuvvet okları)
+    scenarios: [
+      {
+        figure: (v, f) => {
+          const s = f.svg(380, 215), rep = v.att === 0, px = rep ? 230 : 120, py = 22, Lp = 118, rad = 12, a = (v.ang * Math.PI) / 180;
+          const lx = px + Lp * Math.sin(a), ly = py + Lp * Math.cos(a), kx = rep ? lx - 120 : lx + 120;
+          s.add(f.sarkac({ px, py, L: Lp, aci: v.ang, r: rad, ad: v.lsg ? "−" : "+", adAci: f.$("ang") + "°", tavanW: 50 }),
+            f.line(kx, ly + rad, kx, 176), f.rect(kx - 22, 176, 44, 8, "obj"), f.yuk(kx, ly, v.sg ? "−" : "+", { r: rad, size: 13 }),
+            f.text(kx, ly - 26, "K", { cls: "b" }), f.text(lx + 22, ly - 22, "L", { cls: "b" }),
+            f.text(kx + (rep ? -14 : 14), ly + 28, (v.sg ? "−" : "+") + f.n(v.qK) + " μC", { size: 12, a: rep ? "end" : "start" }), f.text(lx, ly + 28, (v.lsg ? "−" : "+") + f.n(v.qL) + " μC", { size: 12 }),
+            f.dimH(Math.min(kx, lx), Math.max(kx, lx), 200, f.$("d") + " cm", false));
+          return s;
+        },
+      },
+      {
+        vars: {
+          th: { values: [37, 45] },
+          q1: { values: [1, 2, 3, 4, 5, 6, 8, 10] }, q2: { values: [1, 2, 3, 4, 5, 6, 8, 10] },
+          Lc: { values: [10, 12, 15, 20, 25, 30, 40, 50] },
+          tn: "if(th == 37, 0.75, 1)", sn: "if(th == 37, 0.6, sqrt(2) / 2)", cs: "if(th == 37, 0.8, sqrt(2) / 2)",
+          dd: "2 * Lc * sn",                               // iki küre arası uzaklık (cm)
+          F: "90 * q1 * q2 / (dd * dd)",                   // N
+          m: "100 * F / tn",                               // g
+          d1: "100 * F * tn",                              // tan ters kullanıldı
+          d2: "100 * 90 * q1 * q2 / (Lc * Lc) / tn",       // uzaklık olarak ip boyu alındı
+          d3: "100 * 90 * q1 * q2 / (Lc * sn * Lc * sn) / tn", // uzaklık olarak ip boyunun yatay izdüşümü (yarısı) alındı
+          d4: "100 * F",                                   // açı hesaba katılmadı
+        },
+        where: ["q1 != q2", "abs(m - round(m)) < 0.000001", "m >= 3", "m <= 120", ...distinct(["m", "d1", "d2", "d3", "d4"], 0)],
+        answer: "m", decimals: 0, unit: "g", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Aynı O noktasından, boyları {Lc} cm olan iki yalıtkan iple, özdeş kütleli K ve L küçük küreleri asılmıştır. Küreler +{q1} μC ve +{q2} μC yüklenince birbirini itip şekildeki gibi dengeye geliyor; iplerin her biri düşeyle {th}° açı yapıyor. Her bir kürenin kütlesi kaç gramdır? (Küreler noktasal yük gibi düşünülecektir; g = 10 m/s², sin 37° = 0,6, cos 37° = 0,8, sin 45° = cos 45° ≈ 0,71, k = 9·10<sup>9</sup> N·m²/C²)",
+          "Two small spheres K and L of equal mass hang from the same point O on two insulating threads, each {Lc} cm long. When they are charged with +{q1} μC and +{q2} μC they repel each other and come to rest as shown; each thread makes an angle of {th}° with the vertical. What is the mass of each sphere in grams? (Treat the spheres as point charges; g = 10 m/s², sin 37° = 0.6, cos 37° = 0.8, sin 45° = cos 45° ≈ 0.71, k = 9·10<sup>9</sup> N·m²/C²)",
+          "Zwei kleine Kugeln K und L gleicher Masse hängen an zwei isolierenden, je {Lc} cm langen Fäden am selben Punkt O. Werden sie mit +{q1} μC und +{q2} μC geladen, stoßen sie sich ab und stellen sich wie abgebildet ein; jeder Faden bildet mit der Senkrechten den Winkel {th}°. Welche Masse in Gramm hat jede Kugel? (Die Kugeln werden als Punktladungen betrachtet; g = 10 m/s², sin 37° = 0,6, cos 37° = 0,8, sin 45° = cos 45° ≈ 0,71, k = 9·10<sup>9</sup> N·m²/C²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(380, 215), a = (v.th * Math.PI) / 180, Lp = 118, px = 190, py = 24, r = 11, lx = px - Lp * Math.sin(a), rx = px + Lp * Math.sin(a), yb = py + Lp * Math.cos(a);
+          s.add(f.sarkac({ px, py, L: Lp, aci: -v.th, r, ad: "+", adL: f.$("Lc") + " cm" }), f.sarkac({ px, py, L: Lp, aci: v.th, r, ad: "+", adAci: f.$("th") + "°" }),
+            f.text(lx - 20, yb, "K", { cls: "b" }), f.text(rx + 20, yb, "L", { cls: "b" }),
+            f.text(lx, yb + 26, "+" + f.$("q1") + " μC", { size: 12 }), f.text(rx, yb + 26, "+" + f.$("q2") + " μC", { size: 12 }), f.text(px, py - 12, "O", { cls: "b" }));
+          return s;
+        },
+        steps: {
+          tr: ["İplerin düşeyle açısı {th}° ve boyları {Lc} cm olduğundan küreler arasındaki uzaklık d = 2·{Lc}·sin {th}° = {dd:2} cm = {=dd/100:3} m'dir.", "Coulomb kuvveti (her iki küre için aynı büyüklükte): F = 9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {q2}·10<sup>−6</sup> / {=dd/100:3}² = {F:4} N.", "Bir küre için denge: T·sin {th}° = F, T·cos {th}° = m·g → m·g = F / tan {th}° = {F:4} / {tn:2} → m = {m} g. (Sık hata: uzaklık olarak ip boyunu almak, tan'ı ters kullanmak.)"],
+          en: ["The threads are {Lc} cm long and make {th}° with the vertical, so the distance between the spheres is d = 2·{Lc}·sin {th}° = {dd:2} cm = {=dd/100:3} m.", "Coulomb force (same magnitude on both spheres): F = 9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {q2}·10<sup>−6</sup> / {=dd/100:3}² = {F:4} N.", "Equilibrium of one sphere: T·sin {th}° = F, T·cos {th}° = m·g → m·g = F / tan {th}° = {F:4} / {tn:2} → m = {m} g. (Common mistakes: using the thread length as the distance, inverting tan.)"],
+          de: ["Die Fäden sind {Lc} cm lang und bilden {th}° mit der Senkrechten; der Abstand der Kugeln ist d = 2·{Lc}·sin {th}° = {dd:2} cm = {=dd/100:3} m.", "Coulomb-Kraft (auf beide Kugeln gleich groß): F = 9·10<sup>9</sup> · {q1}·10<sup>−6</sup> · {q2}·10<sup>−6</sup> / {=dd/100:3}² = {F:4} N.", "Gleichgewicht einer Kugel: T·sin {th}° = F, T·cos {th}° = m·g → m·g = F / tan {th}° = {F:4} / {tn:2} → m = {m} g. (Häufige Fehler: die Fadenlänge als Abstand nehmen, tan verkehrt herum verwenden.)"],
+        },
+      },
+      {
+        vars: {
+          m: { values: [20, 25, 30, 40, 50, 60, 80, 100] },
+          d: { values: [10, 12, 15, 20, 24, 25, 30, 40] },
+          qK: { values: [1, 2, 3, 4, 5, 6] }, qL: { values: [1, 2, 3, 4, 5, 6] },
+          sg: { values: [0, 1] }, p: { values: [0, 1] },    // p: 0 → aynı işaret (itme), 1 → zıt işaret (çekme)
+          lsg: "if(p == 0, sg, 1 - sg)",
+          W: "m / 100",                                      // N
+          F: "90 * qK * qL / (d * d)",
+          T: "if(p == 0, W - F, W + F)",
+          d1: "if(p == 0, W + F, W - F)",                    // kuvvetin yönünü ters almak
+          d2: "W",                                           // elektriksel kuvveti yok saymak
+          d3: "F",                                           // yalnız elektriksel kuvvet
+          d4: "if(p == 0, W - 2 * F, W + 2 * F)",
+        },
+        where: [exact("T", 3), "F >= 0.02", "F <= 0.45 * W", ...distinct(["T", "d1", "d2", "d3", "d4"], 3)],
+        answer: "T", decimals: 3, unit: "N", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Yalıtkan bir ipin ucuna asılmış, kütlesi {m} g olan L küresi, tam altında yalıtkan bir ayak üzerine sabitlenmiş K küresinin merkezinden {d} cm yukarıdadır. Kürelerin yükleri q<sub>K</sub> = {if:sg == 0|+|−}{qK} μC ve q<sub>L</sub> = {if:lsg == 0|+|−}{qL} μC'dir ve L küresi durmaktadır. İpteki gerilme kuvveti kaç N'dur? (Küreler noktasal yük gibi düşünülecektir; g = 10 m/s², k = 9·10<sup>9</sup> N·m²/C²)",
+          "A sphere L of mass {m} g hangs from an insulating thread. Directly below it, a sphere K fixed on an insulating stand has its centre {d} cm below L's centre. The charges are q<sub>K</sub> = {if:sg == 0|+|−}{qK} μC and q<sub>L</sub> = {if:lsg == 0|+|−}{qL} μC, and L is at rest. What is the tension in the thread, in N? (Treat the spheres as point charges; g = 10 m/s², k = 9·10<sup>9</sup> N·m²/C²)",
+          "Eine Kugel L der Masse {m} g hängt an einem isolierenden Faden. Genau darunter befindet sich, auf einem isolierenden Ständer befestigt, die Kugel K, deren Mittelpunkt {d} cm unter dem Mittelpunkt von L liegt. Die Ladungen sind q<sub>K</sub> = {if:sg == 0|+|−}{qK} μC und q<sub>L</sub> = {if:lsg == 0|+|−}{qL} μC; L ruht. Wie groß ist die Fadenkraft in N? (Die Kugeln werden als Punktladungen betrachtet; g = 10 m/s², k = 9·10<sup>9</sup> N·m²/C²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 230), sc = 3.2, cx = 120, yL = 62, yK = yL + v.d * sc, rr = 12, base = 214;
+          s.add(f.tavan(cx - 45, cx + 45, 18), f.line(cx, 18, cx, yL - rr), f.yuk(cx, yL, v.lsg ? "−" : "+", { r: rr, size: 13 }), f.yuk(cx, yK, v.sg ? "−" : "+", { r: rr, size: 13 }),
+            f.line(cx, yK + rr, cx, base), f.rect(cx - 22, base, 44, 8, "obj"), f.dimV(cx + 62, yL, yK, f.$("d") + " cm", false),
+            f.text(cx - 22, yL, "L", { cls: "b", a: "end" }), f.text(cx - 22, yL + 18, (v.lsg ? "−" : "+") + f.n(v.qL) + " μC", { a: "end", size: 12 }),
+            f.text(cx - 22, yK, "K", { cls: "b", a: "end" }), f.text(cx - 22, yK + 18, (v.sg ? "−" : "+") + f.n(v.qK) + " μC", { a: "end", size: 12 }),
+            f.text(cx - 22, yL - 20, "m = " + f.$("m") + " g", { a: "end", size: 12 }));
+          return s;
+        },
+        steps: {
+          tr: ["L küresine etki eden kuvvetler: ağırlık m·g = {W:3} N (aşağı), ip gerilmesi T (yukarı) ve K'nin Coulomb kuvveti F. Coulomb: F = 9·10<sup>9</sup> · {qK}·10<sup>−6</sup> · {qL}·10<sup>−6</sup> / {=d/100:2}² = {F:3} N.", "{if:p == 0|Yükler aynı işaretli: K, L'yi yukarı iter. Denge: T + F = m·g → T = m·g − F.|Yükler zıt işaretli: K, L'yi aşağı çeker. Denge: T = m·g + F.}", "T = {W:3} {if:p == 0|−|+} {F:3} = {T:3} N. (Sık hata: kuvvetin yönünü ters almak, elektriksel kuvveti hesaba katmamak.)"],
+          en: ["Forces on L: weight m·g = {W:3} N (down), thread tension T (up) and the Coulomb force F from K. Coulomb: F = 9·10<sup>9</sup> · {qK}·10<sup>−6</sup> · {qL}·10<sup>−6</sup> / {=d/100:2}² = {F:3} N.", "{if:p == 0|Charges of the same sign: K pushes L up. Equilibrium: T + F = m·g → T = m·g − F.|Charges of opposite sign: K pulls L down. Equilibrium: T = m·g + F.}", "T = {W:3} {if:p == 0|−|+} {F:3} = {T:3} N. (Common mistakes: taking the force the wrong way round, leaving out the electric force.)"],
+          de: ["Kräfte auf L: Gewichtskraft m·g = {W:3} N (nach unten), Fadenkraft T (nach oben) und die Coulomb-Kraft F von K. Coulomb: F = 9·10<sup>9</sup> · {qK}·10<sup>−6</sup> · {qL}·10<sup>−6</sup> / {=d/100:2}² = {F:3} N.", "{if:p == 0|Gleichnamige Ladungen: K drückt L nach oben. Gleichgewicht: T + F = m·g → T = m·g − F.|Ungleichnamige Ladungen: K zieht L nach unten. Gleichgewicht: T = m·g + F.}", "T = {W:3} {if:p == 0|−|+} {F:3} = {T:3} N. (Häufige Fehler: die Kraftrichtung vertauschen, die elektrische Kraft weglassen.)"],
+        },
+      },
+      {
+        vars: {
+          s: { min: 1, max: 6 },
+          tK: "pick(s, 37, 53, 45, 37, 45, 53)", tL: "pick(s, 53, 37, 37, 45, 53, 45)",
+          nK: "pick(s, 0.75, 4 / 3, 1, 0.75, 1, 4 / 3)", nL: "pick(s, 4 / 3, 0.75, 0.75, 1, 4 / 3, 1)",
+          mK: { values: [8, 9, 10, 12, 15, 16, 18, 20, 24, 25, 27, 30, 32, 36, 40, 45, 48, 50] },
+          qK: { values: [2, 4, 6, 8] }, qL: { values: [2, 4, 6, 8] },
+          mL: "mK * nK / nL",
+          d1: "mK * nL / nK",                 // tan oranını ters almak
+          d2: "mK * tK / tL",                 // açı oranını doğrudan almak
+          d3: "mK * qK / qL",                 // yük oranını kullanmak
+          d4: "mK",                           // kütleleri eşit sanmak
+        },
+        where: ["abs(mL - round(mL)) < 0.000001", "mL >= 5", "mL <= 120", "mL != mK", ...distinct(["mL", "d1", "d2", "d3", "d4"], 0)],
+        answer: "mL", decimals: 0, unit: "g", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Aynı O noktasından farklı boydaki yalıtkan iplerle asılan K ve L küreleri, yükleri q<sub>K</sub> = +{qK} μC ve q<sub>L</sub> = +{qL} μC iken aynı yatay düzlemde dengede kalmaktadır. İplerin düşeyle yaptığı açılar K için {tK}°, L için {tL}°'dir. K küresinin kütlesi {mK} g olduğuna göre L küresinin kütlesi kaç gramdır? (g = 10 m/s², sin 37° = cos 53° = 0,6, sin 53° = cos 37° = 0,8)",
+          "Spheres K and L hang from the same point O on insulating threads of different lengths and rest in the same horizontal plane while carrying q<sub>K</sub> = +{qK} μC and q<sub>L</sub> = +{qL} μC. The threads make angles of {tK}° (K) and {tL}° (L) with the vertical. If the mass of K is {mK} g, what is the mass of L in grams? (g = 10 m/s², sin 37° = cos 53° = 0.6, sin 53° = cos 37° = 0.8)",
+          "Die Kugeln K und L hängen an isolierenden Fäden unterschiedlicher Länge am selben Punkt O und ruhen in derselben waagerechten Ebene, während sie die Ladungen q<sub>K</sub> = +{qK} μC und q<sub>L</sub> = +{qL} μC tragen. Die Fäden bilden mit der Senkrechten die Winkel {tK}° (K) und {tL}° (L). Die Masse von K beträgt {mK} g. Welche Masse in Gramm hat L? (g = 10 m/s², sin 37° = cos 53° = 0,6, sin 53° = cos 37° = 0,8)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(400, 230), px = 200, py = 24, H = 110, r = 11, aK = (v.tK * Math.PI) / 180, aL = (v.tL * Math.PI) / 180, LK = H / Math.cos(aK), LL = H / Math.cos(aL), yb = py + H;
+          const xK = px - LK * Math.sin(aK), xL = px + LL * Math.sin(aL);
+          s.add(f.sarkac({ px, py, L: LK, aci: -v.tK, r, ad: "K", adAci: f.$("tK") + "°", tavanW: 60 }), f.sarkac({ px, py, L: LL, aci: v.tL, r, ad: "L", adAci: f.$("tL") + "°", tavanW: 60 }),
+            f.dashed(xK + r, yb, xL - r, yb), f.text(xK, yb + 28, "+" + f.$("qK") + " μC", { size: 12 }), f.text(xL, yb + 28, "+" + f.$("qL") + " μC", { size: 12 }),
+            f.text(xK, yb + 46, "m = " + f.$("mK") + " g", { size: 12 }), f.text(xL, yb + 46, "m = ?", { size: 12 }), f.text(px, py - 12, "O", { cls: "b" }));
+          return s;
+        },
+        steps: {
+          tr: ["Küreler aynı yatay düzlemde olduğundan aralarındaki kuvvet yataydır. Etki–tepki yasası: K'nin L'ye ve L'nin K'ye uyguladığı kuvvetler eşit büyüklüktedir (yükler farklı olsa da). Bu kuvvete F diyelim.", "Her küre için: T·sin θ = F ve T·cos θ = m·g → F = m·g·tan θ. İki küre için F aynı: m<sub>K</sub>·tan {tK}° = m<sub>L</sub>·tan {tL}°.", "m<sub>L</sub> = {mK} · {nK:3} / {nL:3} = {mL} g. (Sık hata: yükü fazla olan küre ağırdır sanmak; tan oranını ters almak; açıların doğrudan oranını almak.)"],
+          en: ["Since the spheres are in the same horizontal plane, the force between them is horizontal. By Newton's third law the forces K and L exert on each other have equal magnitude (even though the charges differ). Call it F.", "For each sphere: T·sin θ = F and T·cos θ = m·g → F = m·g·tan θ. F is the same for both: m<sub>K</sub>·tan {tK}° = m<sub>L</sub>·tan {tL}°.", "m<sub>L</sub> = {mK} · {nK:3} / {nL:3} = {mL} g. (Common mistakes: thinking the more strongly charged sphere is heavier; inverting the tan ratio; using the ratio of the angles directly.)"],
+          de: ["Da die Kugeln in derselben waagerechten Ebene liegen, ist die Kraft zwischen ihnen waagerecht. Nach dem dritten Newtonschen Gesetz sind die Kräfte von K auf L und von L auf K betragsgleich (auch bei verschiedenen Ladungen). Sie heiße F.", "Für jede Kugel: T·sin θ = F und T·cos θ = m·g → F = m·g·tan θ. F ist für beide gleich: m<sub>K</sub>·tan {tK}° = m<sub>L</sub>·tan {tL}°.", "m<sub>L</sub> = {mK} · {nK:3} / {nL:3} = {mL} g. (Häufige Fehler: die stärker geladene Kugel für schwerer halten; das tan-Verhältnis umkehren; das Winkelverhältnis direkt nehmen.)"],
+        },
+      },
+      {
+        vars: {
+          qK: { min: 1, max: 9 }, qL: { min: 1, max: 9 },
+          sg: { values: [0, 1] }, att: { values: [0, 1] }, lsg: "if(att == 0, sg, 1 - sg)",
+          d: { values: [10, 12, 15, 18, 20, 24, 25, 30, 36, 40, 45, 50, 60] },
+          ang: { values: [37, 53] },
+          tn: "if(ang == 37, 0.75, 4 / 3)", sn: "if(ang == 37, 0.6, 0.8)", cs: "if(ang == 37, 0.8, 0.6)",
+          F: "90 * qK * qL / d^2",
+          m: "100 * F / tn",
+          d1: "m * d * d / (9000 * qK * tn)",       // tan ters kullanıldı
+          d2: "m * sn * d * d / (9000 * qK)",       // tan yerine sin
+          d3: "qL / 10",                            // g unutuldu
+          d4: "qK * qL",                            // q<sub>K</sub>'ye bölmek yerine çarpmak
+        },
+        where: ["abs(m - round(m)) < 0.000001", "m >= 5", "m <= 60", ...distinct(["qL", "d1", "d2", "d3", "d4"], 1)],
+        answer: "qL", decimals: 0, unit: "μC", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Kütlesi {m} g olan, iletken boyayla kaplanmış pinpon topu (L) yalıtkan bir ipe asılmıştır. Yalıtkan bir ayak üzerine sabitlenmiş, q<sub>K</sub> = {if:sg == 0|+|−}{qK} μC yüklü K küresi yaklaştırıldığında top, K ile aynı yatay düzlemde dengeye geliyor; ip düşeyle {ang}° açı yapıyor. Kürelerin merkezleri arasındaki uzaklık {d} cm ve kürelerin yükleri {if:att == 0|aynı|zıt} işaretli olduğuna göre L topunun yükünün büyüklüğü kaç μC'dir? (Küreler noktasal yük gibi düşünülecektir; g = 10 m/s², sin 37° = 0,6, cos 37° = 0,8, k = 9·10<sup>9</sup> N·m²/C²)",
+          "A table-tennis ball L of mass {m} g, coated with conducting paint, hangs from an insulating thread. When a sphere K of charge q<sub>K</sub> = {if:sg == 0|+|−}{qK} μC, fixed on an insulating stand, is brought near, the ball comes to rest at the same height as K; the thread makes an angle of {ang}° with the vertical. The distance between the centres is {d} cm and the charges have {if:att == 0|the same|opposite} signs. What is the magnitude of the charge on L in μC? (Treat the spheres as point charges; g = 10 m/s², sin 37° = 0.6, cos 37° = 0.8, k = 9·10<sup>9</sup> N·m²/C²)",
+          "Ein mit Leitlack überzogener Tischtennisball L der Masse {m} g hängt an einem isolierenden Faden. Nähert man ihm eine auf einem isolierenden Ständer befestigte Kugel K mit der Ladung q<sub>K</sub> = {if:sg == 0|+|−}{qK} μC, stellt sich der Ball in gleicher Höhe wie K ein; der Faden bildet mit der Senkrechten den Winkel {ang}°. Der Abstand der Mittelpunkte beträgt {d} cm, die Ladungen haben {if:att == 0|gleiche|entgegengesetzte} Vorzeichen. Wie groß ist der Betrag der Ladung von L in μC? (Die Kugeln werden als Punktladungen betrachtet; g = 10 m/s², sin 37° = 0,6, cos 37° = 0,8, k = 9·10<sup>9</sup> N·m²/C²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(400, 240), rep = v.att === 0, px = rep ? 190 : 110, py = 22, Lp = 118, rad = 12, a = (v.ang * Math.PI) / 180, sa = Math.sin(a), ca = Math.cos(a);
+          const lx = px + Lp * sa, ly = py + Lp * ca, kx = rep ? lx - 130 : lx + 130, u = 44, Fo = u * v.tn, To = u / v.cs;
+          s.add(f.sarkac({ px, py, L: Lp, aci: v.ang, r: rad, ad: v.lsg ? "−" : "+", adAci: f.$("ang") + "°", tavanW: 50 }),
+            f.line(kx, ly + rad, kx, 200), f.rect(kx - 22, 200, 44, 8, "obj"), f.yuk(kx, ly, v.sg ? "−" : "+", { r: rad, size: 13 }), f.text(kx, ly - 26, "K", { cls: "b" }),
+            f.text(lx - 20, ly + 18, "L", { cls: "b" }),
+            f.arrow(lx + rad, ly, lx + rad + Fo, ly, "acc"), f.arrow(lx, ly + rad, lx, ly + rad + u, "acc"), f.arrow(lx - rad * sa, ly - rad * ca, lx - rad * sa - To * sa, ly - rad * ca - To * ca, "acc"),
+            f.text(lx + rad + Fo / 2, ly - 12, "F", { cls: "b", halo: true }), f.text(lx + 14, ly + rad + u / 2, "mg", { cls: "b", halo: true, a: "start" }),
+            f.text(lx - rad * sa - (To / 2) * sa + 14, ly - rad * ca - (To / 2) * ca - 8, "T", { cls: "b", halo: true }),
+            f.dimH(Math.min(kx, lx), Math.max(kx, lx), 186, f.$("d") + " cm", false));
+          return s;
+        },
+        steps: {
+          tr: ["L topuna etki eden kuvvetler: ağırlık m·g, ip gerilmesi T ve yatay Coulomb kuvveti F. Denge: T·sin {ang}° = F, T·cos {ang}° = m·g → F = m·g·tan {ang}°.", "F = {=m/1000*10:3} · {tn:3} = {=m/1000*10*tn:4} N. Coulomb: F = k·q<sub>K</sub>·q<sub>L</sub> / d² → q<sub>L</sub> = F·d² / (k·q<sub>K</sub>) (d = {=d/100:2} m).", "q<sub>L</sub> = {=m/1000*10*tn:4} · {=d/100:2}² / (9·10<sup>9</sup> · {qK}·10<sup>−6</sup>) = {qL} μC. (Sık hata: tan yerine sin, tan'ı ters kullanmak, q<sub>K</sub> ile bölmek yerine çarpmak.)"],
+          en: ["Forces on ball L: weight m·g, thread tension T and the horizontal Coulomb force F. Equilibrium: T·sin {ang}° = F, T·cos {ang}° = m·g → F = m·g·tan {ang}°.", "F = {=m/1000*10:3} · {tn:3} = {=m/1000*10*tn:4} N. Coulomb: F = k·q<sub>K</sub>·q<sub>L</sub> / d² → q<sub>L</sub> = F·d² / (k·q<sub>K</sub>) (d = {=d/100:2} m).", "q<sub>L</sub> = {=m/1000*10*tn:4} · {=d/100:2}² / (9·10<sup>9</sup> · {qK}·10<sup>−6</sup>) = {qL} μC. (Common mistakes: sin instead of tan, inverting tan, multiplying by q<sub>K</sub> instead of dividing.)"],
+          de: ["Kräfte auf den Ball L: Gewichtskraft m·g, Fadenkraft T und die waagerechte Coulomb-Kraft F. Gleichgewicht: T·sin {ang}° = F, T·cos {ang}° = m·g → F = m·g·tan {ang}°.", "F = {=m/1000*10:3} · {tn:3} = {=m/1000*10*tn:4} N. Coulomb: F = k·q<sub>K</sub>·q<sub>L</sub> / d² → q<sub>L</sub> = F·d² / (k·q<sub>K</sub>) (d = {=d/100:2} m).", "q<sub>L</sub> = {=m/1000*10*tn:4} · {=d/100:2}² / (9·10<sup>9</sup> · {qK}·10<sup>−6</sup>) = {qL} μC. (Häufige Fehler: sin statt tan, tan verkehrt herum, mit q<sub>K</sub> multiplizieren statt dividieren.)"],
+        },
+      },
+    ],
   });
 
   // ---------- 3) Elektroskop: etkiyle yükleme ve topraklama (yargı) ----------
