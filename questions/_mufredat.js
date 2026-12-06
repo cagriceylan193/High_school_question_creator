@@ -605,4 +605,18 @@ QB.curriculum({
   "fiz11-kuvvet-newton-temel": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz11-tork-denge-iki-adim": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz10-manyetizma-iki-tel-oran": 11,  // FİZ.11.2.5 (düz akım telinin manyetik alanı; sınıf alanı 10 = TYT bankası)
+  // --- questions/fizik-hareket-aile8.js (iskelet) ---
+  "fiz11-hareket-vt-egim": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-hareket-vt-alan": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-hareket-vt-uc-evre": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "yazili-hareket-vt-yon-degistirme": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-hareket-kalkis-konum": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-hareket-kalkis-yetisme": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-hareket-kalkis-onde-arac": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "yazili-hareket-kalkis-polis": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  // --- questions/fizik-vektor-aile8.js (iskelet) ---
+  "fiz11-vektor-bilesenlere-ayirma": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-vektor-bileske-ters": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-vektor-fark-birim": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "yazili-vektor-uc-kuvvet-bileske": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
 });
