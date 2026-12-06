@@ -215,4 +215,148 @@
       ],
     });
   }
+
+  // ---------- Aile "manyetizma-bobin" (kolay): uzun bobinin ortasındaki alan B = μ₀·n·I ----------
+  { // blok kapsamı
+    const bob = (f, o) => {
+      const s = f.svg(300, 150);
+      s.add(f.bobin(60, 38, 180, 52, 8, { akim: 1, cekirdek: !!o.cek }), f.text(150, 20, o.ust, { halo: true }), f.dimH(60, 240, 130, o.alt, true));
+      if (o.sol) s.add(f.text(150, 108, o.sol, { halo: true }));
+      return s;
+    };
+    QB.add({
+      id: "fiz10-manyetizma-bobin-alan-kolay", subject: "fizik", topic: "manyetizma", grade: 10, level: 1,
+      aile: "manyetizma-bobin",
+      unit: "mT", decimals: 2,
+      steps: X((w) => [
+        w("Birim uzunluktaki sarım sayısı: n = {n} sarım/m.", "Turns per unit length: n = {n} turns/m.", "Windungen pro Längeneinheit: n = {n} Windungen/m."),
+        w("Uzun bobinin içinde B = μ₀·n·I = 4π·10⁻⁷ · {n} · {IA} T = {Bm:2} {if:kurgu == 5|μT|mT}.", "Inside a long coil B = μ₀·n·I = 4π·10⁻⁷ · {n} · {IA} T = {Bm:2} {if:kurgu == 5|μT|mT}.", "Im Inneren einer langen Spule gilt B = μ₀·n·I = 4π·10⁻⁷ · {n} · {IA} T = {Bm:2} {if:kurgu == 5|μT|mT}."),
+        w("(Sık hatalar: uzunluğu cm olarak bırakmak; n yerine N kullanmak; μ₀'ı 2π·10⁻⁷ almak.)", "(Common mistakes: leaving the length in cm; using N instead of n; taking μ₀ as 2π·10⁻⁷.)", "(Häufige Fehler: die Länge in cm lassen; N statt n verwenden; μ₀ als 2π·10⁻⁷ nehmen.)"),
+      ]),
+      scenarios: [
+        { // k1 laboratuvar bobini
+          vars: { N: { values: [200, 400, 500, 800, 1000] }, L: { values: [20, 25, 40, 50] }, I: { values: [1, 2, 3, 4, 5] }, n: "100 * N / L", IA: "I", Bm: "0.04 * pi * N * I / L" },
+          unit: "mT", answer: "Bm", distractors: ["Bm / 100", "Bm / 2", "Bm * 2", "Bm / pi"],
+          figure: (v, f) => bob(f, { ust: "N = " + v.N + " sarım", alt: "L = " + v.L + " cm", sol: "I = " + v.I + " A" }),
+          text: X((w) => w("Bir fizik laboratuvarında, uzunluğu L = {L} cm olan ve üzerine N = {N} sarım yalıtkan tel sarılmış uzun bir bobinden I = {I} A akım geçiriliyor. Bobinin içindeki, orta bölgedeki manyetik alanın büyüklüğü kaç mT'dir? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "A long coil in a physics lab, of length L = {L} cm, carries I = {I} A through N = {N} turns of insulated wire. What is the magnitude of the magnetic field in the middle region inside the coil, in mT? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Durch eine lange Spule im Physiklabor der Länge L = {L} cm mit N = {N} Windungen isolierten Drahtes fließt I = {I} A. Wie groß ist in mT das Magnetfeld im mittleren Bereich im Inneren der Spule? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+        },
+        { // k2 sarım yoğunluğu cm başına verilir
+          vars: { nc: { values: [10, 20, 25, 40, 50] }, I: { values: [0.5, 1, 1.5, 2, 3] }, n: "100 * nc", IA: "I", Bm: "0.04 * pi * nc * I" },
+          unit: "mT", answer: "Bm", distractors: ["Bm / 100", "Bm / 2", "Bm * 2", "Bm * 100"],
+          figure: (v, f) => bob(f, { ust: "her cm'de " + v.nc + " sarım", alt: "uzun bobin", sol: "I = " + f.n(v.I) + " A", cek: false }),
+          text: X((w) => w("Bir öğrenci, karton boruya her santimetrede {nc} sarım olacak biçimde tek katman tel sarıyor ve bobinden I = {I} A akım geçiriyor. Bobin çok uzun kabul edilirse içindeki manyetik alanın büyüklüğü kaç mT'dir? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "A student winds a single layer of wire on a cardboard tube with {nc} turns per centimetre and sends I = {I} A through it. Treating the coil as very long, what is the magnitude of the magnetic field inside it, in mT? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Eine Schülerin wickelt eine einlagige Drahtwicklung mit {nc} Windungen pro Zentimeter auf ein Papprohr und schickt I = {I} A hindurch. Wie groß ist in mT das Magnetfeld im Inneren, wenn die Spule als sehr lang gilt? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+        },
+        { // k3 röle bobini, mA
+          vars: { N: { values: [1000, 1500, 2000, 3000] }, L: { values: [2, 3, 4, 5] }, I: { values: [20, 40, 50, 100] }, n: "100 * N / L", IA: "I / 1000", Bm: "0.04 * pi * N * (I / 1000) / L" },
+          unit: "mT", answer: "Bm", distractors: ["Bm * 1000", "Bm / 100", "Bm / 2", "Bm * 2"],
+          figure: (v, f) => bob(f, { ust: "röle: N = " + v.N, alt: "L = " + v.L + " cm", sol: "I = " + v.I + " mA", cek: false }),
+          text: X((w) => w("Bir rölenin bobininde N = {N} sarım tel, L = {L} cm'lik bir uzunluğa düzgün sarılmıştır. Röle çalışırken bobinden I = {I} mA akım geçiyor. Bobinin ortasındaki manyetik alanı uzun bobin yaklaşımıyla hesaplayınız (demir çekirdeğin etkisi dikkate alınmayacak); alan kaç mT'dir? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "The coil of a relay has N = {N} turns of wire wound uniformly over a length L = {L} cm. While the relay operates the coil carries I = {I} mA. Using the long-coil approximation (ignore the effect of the iron core), what is the magnetic field at the middle of the coil, in mT? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Die Spule eines Relais hat N = {N} Windungen, gleichmäßig auf einer Länge L = {L} cm gewickelt. Im Betrieb führt sie I = {I} mA. Wie groß ist in mT das Magnetfeld in der Spulenmitte nach der Näherung für lange Spulen (Eisenkern bleibt unberücksichtigt)? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+        },
+        { // k4 elektromıknatıs (vinç)
+          vars: { N: { values: [2000, 4000, 5000] }, L: { values: [40, 50, 80] }, I: { values: [5, 8, 10] }, n: "100 * N / L", IA: "I", Bm: "0.04 * pi * N * I / L" },
+          unit: "mT", answer: "Bm", distractors: ["Bm / 1000", "Bm * 4", "Bm / 100", "Bm * 2"],
+          figure: (v, f) => bob(f, { ust: "vinç elektromıknatısı: N = " + v.N, alt: "L = " + v.L + " cm", sol: "I = " + v.I + " A" }),
+          text: X((w) => w("Bir hurdalık vincinin elektromıknatısının sargısı, L = {L} cm uzunluğa sarılmış N = {N} sarımdan oluşuyor. Sargıdan I = {I} A akım geçerken hava çekirdekli kabul edilen sargının içindeki manyetik alan kaç mT olur? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "The winding of a scrapyard crane's electromagnet has N = {N} turns over a length L = {L} cm. With I = {I} A in the winding, what is the magnetic field inside the winding, treated as an air-core coil, in mT? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Die Wicklung des Elektromagneten eines Schrottplatzkrans hat N = {N} Windungen auf einer Länge L = {L} cm. Wie groß ist in mT das Magnetfeld im Inneren der als luftgefüllt betrachteten Wicklung bei I = {I} A? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+        },
+        { // k5 ince bobin, μT, pusula karşılaştırması
+          vars: { N: { values: [100, 200, 250, 400] }, L: { values: [10, 20, 25, 40] }, I: { values: [0.05, 0.1, 0.2, 0.25] }, n: "100 * N / L", IA: "I", Bm: "40 * pi * N * I / L" },
+          unit: "μT", decimals: 1, answer: "Bm", distractors: ["Bm / 1000", "Bm * 1000", "Bm / 2", "Bm / 100"],
+          figure: (v, f) => bob(f, { ust: "N = " + v.N + " sarım", alt: "L = " + v.L + " cm", sol: "I = " + (v.I * 1000) + " mA" }),
+          text: X((w) => w("Dünya'nın manyetik alanıyla karşılaştırma deneyinde bir öğrenci, L = {L} cm uzunluğunda uzun bir boruya N = {N} sarım tel sarıyor ve bobinden I = {I} A akım geçiriyor. Bobinin içindeki manyetik alan kaç μT'dir? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "In an experiment comparing a coil's field with Earth's, a student winds N = {N} turns of wire on a long tube of length L = {L} cm and passes I = {I} A through the coil. What is the magnetic field inside the coil, in μT? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "In einem Versuch zum Vergleich mit dem Erdfeld wickelt eine Schülerin N = {N} Windungen Draht auf ein langes Rohr der Länge L = {L} cm und schickt I = {I} A durch die Spule. Wie groß ist in μT das Magnetfeld im Inneren der Spule? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+        },
+      ],
+    });
+  }
+
+  // ---------- Aile "manyetizma-bobin" (zor): iki adım — sarım sayısını/akımı/uzunluğu önce bul, sonra B = μ₀·n·I ----------
+  { // blok kapsamı
+    const bob2 = (f, o) => {
+      const s = f.svg(300, o.h || 150);
+      s.add(f.bobin(60, 38, 180, 52, 8, { akim: o.akim === undefined ? 1 : o.akim }), f.text(150, 20, o.ust, { halo: true }), f.dimH(60, 240, 130, o.alt, true));
+      if (o.sol) s.add(f.text(150, 108, o.sol, { halo: true }));
+      return s;
+    };
+    const U = "{if:kurgu == 5|μT|mT}";
+    QB.add({
+      id: "fiz10-manyetizma-bobin-alan-zor", subject: "fizik", topic: "manyetizma", grade: 10, level: 3,
+      aile: "manyetizma-bobin",
+      unit: "mT", decimals: 2,
+      scenarios: [
+        { // k1 kare çerçeveli bobin: tel boyundan sarım sayısı
+          vars: { N: { values: [200, 300, 400, 500] }, a: { values: [4, 5, 10] }, L: { values: [25, 40, 50] }, I: { values: [1, 2, 3] }, ell: "N * a * 0.04", Bm: "0.04 * pi * N * I / L" },
+          where: ex("ell", 2),
+          answer: "Bm", distractors: ["Bm * 4", "Bm * 2", "Bm / 4", "Bm / 100"],
+          figure: (v, f) => bob2(f, { ust: "tel boyu ℓ = " + v.ell + " m, kare kenarı a = " + v.a + " cm", alt: "L = " + v.L + " cm", sol: "I = " + v.I + " A" }),
+          text: X((w) => w("Kenar uzunluğu a = {a} cm olan kare biçimli bir kalıba, toplam ℓ = {ell} m uzunluğunda ince yalıtkan tel, aralıksız tek sıra hâlinde sarılarak L = {L} cm uzunluğunda bir bobin yapılıyor. Bobinden I = {I} A akım geçirildiğinde bobinin içindeki orta bölgede manyetik alan kaç mT olur? (Bobin uzun kabul edilecek; μ₀ = 4π·10⁻⁷ T·m/A)",
+            "A total length ℓ = {ell} m of thin insulated wire is wound in a single row on a square former of side a = {a} cm, giving a coil of length L = {L} cm. When the coil carries I = {I} A, what is the magnetic field in the middle region inside it, in mT? (Treat the coil as long; μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Insgesamt ℓ = {ell} m dünner isolierter Draht werden einlagig auf einen quadratischen Wickelkörper der Seitenlänge a = {a} cm gewickelt, sodass eine Spule der Länge L = {L} cm entsteht. Wie groß ist in mT das Magnetfeld im mittleren Bereich im Inneren, wenn die Spule I = {I} A führt? (Die Spule gilt als lang; μ₀ = 4π·10⁻⁷ T·m/A)")),
+          steps: X((w) => [
+            w("Bir sarımın tel uzunluğu 4a = {=4*a} cm = {=a/25:2} m; sarım sayısı N = ℓ / (4a) = {ell} / {=a/25:2} = {N}.", "One turn uses 4a = {=4*a} cm = {=a/25:2} m of wire; the number of turns is N = ℓ / (4a) = {ell} / {=a/25:2} = {N}.", "Eine Windung braucht 4a = {=4*a} cm = {=a/25:2} m Draht; die Windungszahl ist N = ℓ / (4a) = {ell} / {=a/25:2} = {N}."),
+            w("B = μ₀·N·I / L = 4π·10⁻⁷ · {N} · {I} / {=L/100:2} T = {Bm:2} mT.", "B = μ₀·N·I / L = 4π·10⁻⁷ · {N} · {I} / {=L/100:2} T = {Bm:2} mT.", "B = μ₀·N·I / L = 4π·10⁻⁷ · {N} · {I} / {=L/100:2} T = {Bm:2} mT."),
+          ]),
+        },
+        { // k2 tel kalınlığından sarım yoğunluğu (sıkı tek katman)
+          vars: { d: { values: [0.5, 0.8, 1, 2] }, L: { values: [10, 20, 30, 40] }, I: { values: [0.5, 1, 1.5, 2] }, N: "L * 10 / d", Bm: "0.4 * pi * I / d" },
+          where: "abs(N - round(N)) < 0.000001",
+          answer: "Bm", distractors: ["Bm / 1000", "Bm * 2", "Bm / 2", "Bm / 100"],
+          figure: (v, f) => bob2(f, { ust: "tel çapı d = " + f.n(v.d) + " mm, sıkı tek sıra", alt: "L = " + v.L + " cm", sol: "I = " + f.n(v.I) + " A" }),
+          text: X((w) => w("Çapı d = {d} mm olan yalıtkan bakır tel, bir boruya aralıksız ve tek sıra hâlinde sarılarak L = {L} cm uzunluğunda bir bobin yapılıyor. Bobinden I = {I} A akım geçirildiğinde bobinin içindeki manyetik alanın büyüklüğü kaç mT olur? (Bobin uzun kabul edilecek; μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Insulated copper wire of diameter d = {d} mm is wound closely in a single row on a tube to make a coil of length L = {L} cm. When the coil carries I = {I} A, what is the magnitude of the magnetic field inside it, in mT? (Treat the coil as long; μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Isolierter Kupferdraht mit dem Durchmesser d = {d} mm wird dicht und einlagig auf ein Rohr gewickelt, sodass eine Spule der Länge L = {L} cm entsteht. Wie groß ist in mT das Magnetfeld im Inneren, wenn die Spule I = {I} A führt? (Die Spule gilt als lang; μ₀ = 4π·10⁻⁷ T·m/A)")),
+          steps: X((w) => [
+            w("Her sarım tel çapı kadar yer kaplar: N = L / d = {=L*10} mm / {d} mm = {N}; sarım yoğunluğu n = 1 / d = {=1000/d} sarım/m.", "Each turn takes up one wire diameter: N = L / d = {=L*10} mm / {d} mm = {N}; turn density n = 1 / d = {=1000/d} turns/m.", "Jede Windung belegt einen Drahtdurchmesser: N = L / d = {=L*10} mm / {d} mm = {N}; Windungsdichte n = 1 / d = {=1000/d} Windungen/m."),
+            w("B = μ₀·n·I = 4π·10⁻⁷ · {=1000/d} · {I} T = {Bm:2} mT.", "B = μ₀·n·I = 4π·10⁻⁷ · {=1000/d} · {I} T = {Bm:2} mT.", "B = μ₀·n·I = 4π·10⁻⁷ · {=1000/d} · {I} T = {Bm:2} mT."),
+          ]),
+        },
+        { // k3 pil + bobin direnci: önce akım
+          vars: { eps: { values: [6, 9, 12, 24] }, R: { values: [3, 4, 6, 8, 12, 15] }, N: { values: [500, 1000, 1500, 2000] }, L: { values: [20, 25, 40, 50] }, I: "eps / R", Bm: "0.04 * pi * N * I / L" },
+          where: ["I >= 0.4", "I <= 5"],
+          answer: "Bm", distractors: ["Bm * R", "Bm / R", "Bm * R * R", "Bm / 100"],
+          figure: (v, f) => bob2(f, { ust: "ε = " + v.eps + " V, bobin direnci R = " + v.R + " Ω", alt: "L = " + v.L + " cm, N = " + v.N, sol: "" }),
+          text: X((w) => w("Elektromotor kuvveti ε = {eps} V olan ve iç direnci önemsenmeyen bir pil, N = {N} sarımlı, L = {L} cm uzunluğundaki bir bobine bağlanmıştır. Bobinin (telinin) direnci R = {R} Ω'dur. Devre tamamlandığında bobinin içindeki orta bölgede manyetik alan kaç mT olur? (Bobin uzun kabul edilecek; μ₀ = 4π·10⁻⁷ T·m/A)",
+            "A cell of emf ε = {eps} V with negligible internal resistance is connected to a coil of N = {N} turns and length L = {L} cm. The resistance of the coil's wire is R = {R} Ω. Once the circuit is closed, what is the magnetic field in the middle region inside the coil, in mT? (Treat the coil as long; μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Eine Zelle mit der EMK ε = {eps} V und vernachlässigbarem Innenwiderstand ist an eine Spule mit N = {N} Windungen und der Länge L = {L} cm angeschlossen. Der Widerstand des Spulendrahtes beträgt R = {R} Ω. Wie groß ist in mT das Magnetfeld im mittleren Bereich im Inneren der Spule bei geschlossenem Stromkreis? (Die Spule gilt als lang; μ₀ = 4π·10⁻⁷ T·m/A)")),
+          steps: X((w) => [
+            w("Ohm yasası: I = ε / R = {eps} / {R} = {I:2} A.", "Ohm's law: I = ε / R = {eps} / {R} = {I:2} A.", "Ohmsches Gesetz: I = ε / R = {eps} / {R} = {I:2} A."),
+            w("B = μ₀·N·I / L = 4π·10⁻⁷ · {N} · {I:2} / {=L/100:2} T = {Bm:2} mT.", "B = μ₀·N·I / L = 4π·10⁻⁷ · {N} · {I:2} / {=L/100:2} T = {Bm:2} mT.", "B = μ₀·N·I / L = 4π·10⁻⁷ · {N} · {I:2} / {=L/100:2} T = {Bm:2} mT."),
+          ]),
+        },
+        { // k4 yay bobin (slinky) gerilir: önce sarım sayısı, sonra yeni alan
+          vars: { B1: { values: [2, 4, 5, 8, 10, 12] }, L1: { values: [20, 30, 40] }, L2: { values: [10, 15, 60, 80] }, I1: { values: [1, 2, 3] }, I2: { values: [2, 3, 4, 6] }, Bm: "B1 * I2 * L1 / (I1 * L2)", N: "B1 * 0.001 * (L1 / 100) / (4e-7 * pi * I1)" },
+          where: [ex("Bm", 2), "I1 != I2", "Bm >= 0.3", "Bm <= 60"],
+          answer: "Bm", distractors: ["B1 * I2 / I1", "B1 * L1 / L2", "B1 * I1 * L2 / (I2 * L1)", "B1 * I2 * L2 / (I1 * L1)"],
+          figure: (v, f) => { const s = f.svg(300, 215), M = Math.max(v.L1, v.L2), w1 = (200 * v.L1) / M, w2 = (200 * v.L2) / M; s.add(f.bobin(50, 34, w1, 34, 8, { akim: 1, uclar: 12 }), f.text(150, 14, "önce: I = " + v.I1 + " A, B = " + v.B1 + " mT", { halo: true }), f.dimH(50, 50 + w1, 90, "L = " + v.L1 + " cm", true), f.bobin(50, 140, w2, 34, 8, { akim: 1, uclar: 12 }), f.text(150, 124, "sonra: I = " + v.I2 + " A", { halo: true }), f.dimH(50, 50 + w2, 196, "L′ = " + v.L2 + " cm", true)); return s; },
+          text: X((w) => w("Yay biçimli bir bobinin uzunluğu L = {L1} cm iken, bobinden I = {I1} A akım geçerken içindeki manyetik alan B = {B1} mT ölçülüyor. Bobin sarımlar birbirine değmeden ve sarım sayısı değişmeden gerilerek (ya da sıkıştırılarak) L′ = {L2} cm uzunluğa getiriliyor ve akım I′ = {I2} A yapılıyor. Bobinin içindeki yeni manyetik alan kaç mT olur? (Bobin her iki durumda da uzun kabul edilecek.)",
+            "A spring-shaped coil of length L = {L1} cm carrying I = {I1} A has a measured internal magnetic field B = {B1} mT. The coil is stretched (or compressed) to a length L′ = {L2} cm with no change in the number of turns and the current is changed to I′ = {I2} A. What is the new magnetic field inside the coil, in mT? (Treat the coil as long in both cases.)",
+            "Bei einer federförmigen Spule der Länge L = {L1} cm mit I = {I1} A wird im Inneren B = {B1} mT gemessen. Die Spule wird ohne Änderung der Windungszahl auf die Länge L′ = {L2} cm gedehnt (oder gestaucht), und der Strom wird auf I′ = {I2} A geändert. Wie groß ist das neue Magnetfeld im Inneren in mT? (Die Spule gilt in beiden Fällen als lang.)")),
+          steps: X((w) => [
+            w("İlk durumdan sarım sayısı: N = B·L / (μ₀·I) = {B1}·10⁻³ · {=L1/100:2} / (4π·10⁻⁷ · {I1}) = {=N:0}.", "Number of turns from the first state: N = B·L / (μ₀·I) = {B1}·10⁻³ · {=L1/100:2} / (4π·10⁻⁷ · {I1}) = {=N:0}.", "Windungszahl aus dem ersten Zustand: N = B·L / (μ₀·I) = {B1}·10⁻³ · {=L1/100:2} / (4π·10⁻⁷ · {I1}) = {=N:0}."),
+            w("Yeni durumda B′ = μ₀·N·I′ / L′ = 4π·10⁻⁷ · {=N:0} · {I2} / {=L2/100:2} T = {Bm:2} mT. (Oran yoluyla: B′ = B·(I′/I)·(L/L′).)", "In the new state B′ = μ₀·N·I′ / L′ = 4π·10⁻⁷ · {=N:0} · {I2} / {=L2/100:2} T = {Bm:2} mT. (By ratios: B′ = B·(I′/I)·(L/L′).)", "Im neuen Zustand B′ = μ₀·N·I′ / L′ = 4π·10⁻⁷ · {=N:0} · {I2} / {=L2/100:2} T = {Bm:2} mT. (Über Verhältnisse: B′ = B·(I′/I)·(L/L′).)"),
+          ]),
+        },
+        { // k5 aynı boruya zıt yönde iki kat sarım
+          vars: { N1: { values: [800, 1000, 1200, 1500] }, N2: { values: [200, 300, 400, 500, 600] }, L: { values: [25, 40, 50] }, I: { values: [1, 2, 3] }, Bm: "0.04 * pi * (N1 - N2) * I / L" },
+          answer: "Bm", distractors: ["0.04 * pi * (N1 + N2) * I / L", "0.04 * pi * N1 * I / L", "0.04 * pi * N2 * I / L", "Bm / 100"],
+          figure: (v, f) => { const s = f.svg(300, 160); s.add(f.bobin(60, 50, 180, 28, 8, { akim: 1 }), f.bobin(60, 30, 180, 68, 8, { akim: 0, uclar: 0 }), f.text(150, 14, "iç kat N₁ = " + v.N1 + ", dış kat N₂ = " + v.N2 + " (zıt yönlü)", { halo: true }), f.text(150, 116, "I = " + v.I + " A (iki kat seri)", { halo: true }), f.dimH(60, 240, 142, "L = " + v.L + " cm", true)); return s; },
+          text: X((w) => w("L = {L} cm uzunluğundaki bir boruya önce N₁ = {N1} sarımlık bir kat tel sarılıyor; sonra bunun üzerine, ters yönde N₂ = {N2} sarımlık ikinci bir kat tel sarılıyor. İki kat seri bağlanıp devreden I = {I} A akım geçirilirken akımın yönü ikinci katta birinci kata göre ters dolaştığına göre borunun içindeki manyetik alan kaç mT olur? (Her iki kat da boru boyunca düzgün dağılmış kabul edilecek; μ₀ = 4π·10⁻⁷ T·m/A)",
+            "On a tube of length L = {L} cm a first layer of N₁ = {N1} turns is wound; over it a second layer of N₂ = {N2} turns is wound in the opposite sense. The two layers are connected in series and carry I = {I} A, so the current circulates opposite to the first layer in the second one. What is the magnetic field inside the tube, in mT? (Both layers are uniformly distributed along the tube; μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Auf ein Rohr der Länge L = {L} cm wird zuerst eine Lage mit N₁ = {N1} Windungen gewickelt; darüber folgt im Gegensinn eine zweite Lage mit N₂ = {N2} Windungen. Beide Lagen sind in Reihe geschaltet und führen I = {I} A, wobei der Strom in der zweiten Lage gegenläufig zur ersten fließt. Wie groß ist in mT das Magnetfeld im Rohr? (Beide Lagen sind gleichmäßig über das Rohr verteilt; μ₀ = 4π·10⁻⁷ T·m/A)")),
+          steps: X((w) => [
+            w("Her kat kendi alanını oluşturur: B₁ = μ₀·N₁·I / L = {=0.04*pi*N1*I/L:2} mT, B₂ = μ₀·N₂·I / L = {=0.04*pi*N2*I/L:2} mT; akım zıt dolaştığından alanlar zıt yönlüdür.", "Each layer makes its own field: B₁ = μ₀·N₁·I / L = {=0.04*pi*N1*I/L:2} mT, B₂ = μ₀·N₂·I / L = {=0.04*pi*N2*I/L:2} mT; the currents circulate oppositely, so the fields are opposed.", "Jede Lage erzeugt ihr eigenes Feld: B₁ = μ₀·N₁·I / L = {=0.04*pi*N1*I/L:2} mT, B₂ = μ₀·N₂·I / L = {=0.04*pi*N2*I/L:2} mT; die Ströme laufen gegensinnig, die Felder sind also entgegengesetzt."),
+            w("B = B₁ − B₂ = μ₀·(N₁ − N₂)·I / L = {Bm:2} mT.", "B = B₁ − B₂ = μ₀·(N₁ − N₂)·I / L = {Bm:2} mT.", "B = B₁ − B₂ = μ₀·(N₁ − N₂)·I / L = {Bm:2} mT."),
+          ]),
+        },
+      ],
+    });
+  }
 })();

@@ -47,4 +47,34 @@ S["fiz10-manyetizma-duz-tel-yazili"] = {
   },
 };
 
+// bobin: halkaların toplamı (her halkanın eksendeki alanı), z = a·sinh(t) değişimiyle Simpson; a = bobin boyunun 1/2000'i
+function bobinMerkez(n, I, L) {   // n sarım/m, I A, L m → T
+  const a = L / 2000, T = Math.asinh(L / 2 / a), M = 2000, h = (2 * T) / M; let sum = 0;
+  for (let i = 0; i <= M; i++) { const t = -T + i * h, w = i === 0 || i === M ? 1 : i % 2 ? 4 : 2; sum += w / Math.cosh(t) ** 2; }
+  return (MU0 * I * n / 2) * (sum * h) / 3;   // ∫ n dz·μ0·I·a²/(2(a²+z²)^{3/2}) = μ0·I·n/2 ∫ sech² t dt
+}
+S["fiz10-manyetizma-bobin-alan-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 2) return bobinMerkez(s.nc * 100, s.I, 1) * 1e3;
+  const I = k === 3 ? s.I / 1000 : s.I;
+  const B = bobinMerkez(s.N / (s.L / 100), I, s.L / 100);
+  return k === 5 ? B * 1e6 : B * 1e3;
+};
+
+S["fiz10-manyetizma-bobin-alan-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const N = s.ell / (4 * s.a / 100); return bobinMerkez(N / (s.L / 100), s.I, s.L / 100) * 1e3; }   // tel boyu → sarım sayısı (kare çevresi)
+  if (k === 2) { const N = (s.L / 100) / (s.d / 1000); return bobinMerkez(N / (s.L / 100), s.I, s.L / 100) * 1e3; } // sıkı sarım: N = L/d
+  if (k === 3) { const I = s.eps / s.R; return bobinMerkez(s.N / (s.L / 100), I, s.L / 100) * 1e3; }              // Ohm → akım
+  if (k === 4) {   // ilk durumdan N'yi geri çöz (sayısal arama), sonra yeni durumda alanı hesapla
+    let lo = 1, hi = 1e7;
+    for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (bobinMerkez(m / (s.L1 / 100), s.I1, s.L1 / 100) * 1e3 < s.B1) lo = m; else hi = m; }
+    const N = (lo + hi) / 2;
+    return bobinMerkez(N / (s.L2 / 100), s.I2, s.L2 / 100) * 1e3;
+  }
+  // k5: iki katın alanı ayrı ayrı, zıt işaretli toplam
+  const n1 = s.N1 / (s.L / 100), n2 = s.N2 / (s.L / 100);
+  return Math.abs(bobinMerkez(n1, s.I, s.L / 100) - bobinMerkez(n2, s.I, s.L / 100)) * 1e3;
+};
+
 module.exports = S;
