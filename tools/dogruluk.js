@@ -2276,9 +2276,20 @@ const SOLVERS = {
     },
   },
   // --- fizik bilimi ve ölçme, çeşitlendirme (fizik-bilim-gel.js): SI dönüşümleri, tablolar ---
-  "fiz9-bilim-yagmur-cati-litre": (s) => s.a * s.b * (s.h / 1000) * 1000,       // m³ → L
+  "fiz9-bilim-yagmur-cati-litre": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 3) return ((s.V / 1000) / (s.a * s.b)) * 1000;                      // h = V / A (m) → mm
+    if (k === 4) return (s.a * s.b + s.c * s.d) * (s.h / 1000) * 1000;            // iki çatı, m³ → L
+    if (k === 5) return s.a * s.b * (s.h / 1000);                                 // m³
+    return s.a * s.b * (s.h / 1000) * 1000;                                       // m³ → L
+  },
   "fiz9-bilim-dereceli-silindir-tas": (s) => {
     const M = [0, 10, 10, 20, 20, 50, 50, 100, 100][s.c], n = [0, 5, 2, 4, 5, 5, 2, 4, 5][s.c];
+    const k = s.kurgu || 1, V = (j) => (j * M) / n;             // j bölmedeki okuma (mL)
+    if (k === 2) return (V(s.j2) - V(s.j1)) / s.nb;              // bilyelerden biri
+    if (k === 3) return V(s.j1) - V(s.j2);                       // çekilen su
+    if (k === 4) return V(s.j2) - V(s.j1);                       // yağ katmanı
+    if (k === 5) return s.m / (V(s.j2) - V(s.j1));               // özkütle
     return (s.dj * M) / n;                                                     // yükselen bölme sayısı × bölme değeri
   },
   "fiz9-bilim-nicelik-birim-yargi": {
@@ -2815,6 +2826,10 @@ const SOLVERS = {
   } },
   // --- fizik bilimi ve ölçme, 3. tur (fizik-bilim-gel3.js): aralık uçları, toPrecision, boyut vektörleri ---
   "fiz9-bilim-damlayan-musluk-litre": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 3) { const damla = (s.C * Math.pow(100, 3)) / s.vd; return (damla * s.t) / (24 * 60 * 60); }   // bidon dolana dek geçen gün
+    if (k === 4) { const damla = (s.Vs * Math.pow(10, 3)) / s.vd; return damla / s.n; }                      // 1 mL = 10³ mm³; dakika
+    if (k === 5) { const damla = s.N * 24 * 60 * s.gun; return (damla * (s.m / 100)) / 1000; }              // mL → L
     const n = (s.gun * 24 * 60 * 60) / s.t, mm3 = n * s.vd;
     return mm3 / Math.pow(100, 3);                                              // 1 L = 1 dm³ = (100 mm)³
   },

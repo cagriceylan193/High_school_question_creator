@@ -49,11 +49,96 @@
       "The flat roof of a village house has a horizontal projection of {a} m × {b} m. The rainwater running off the roof is collected in a tank. The weather service reports {h} mm of rainfall overnight (rainfall is the thickness of the layer of water that would collect on a flat surface). If all the water from the roof flows into the tank, how many litres of water are collected? (1 m³ = 1000 L)",
       "Das flache Dach eines Dorfhauses hat eine waagerechte Grundfläche von {a} m × {b} m. Das vom Dach ablaufende Regenwasser wird in einem Tank gesammelt. Der Wetterdienst meldet {h} mm Niederschlag in einer Nacht (die Niederschlagsmenge ist die Dicke der Wasserschicht, die sich auf einer ebenen Fläche sammeln würde). Wie viele Liter Wasser sammeln sich im Tank, wenn das ganze Wasser vom Dach hineinfließt? (1 m³ = 1000 L)",
     ),
+    // Kurgular: çatıdan toplanan yağmur (özgün), havuzdan buharlaşan su, depodaki suya göre yağış (ters), iki çatıdan toplama, tarlaya düşen yağış (m³)
+    scenarios: [
+      {},
+      { vars: { a: { values: [6, 8, 10, 12, 15] }, b: { values: [4, 5, 6, 8] }, h: { values: [3, 4, 5, 6, 8, 10] },
+          L: "a * b * h", d1: "L * 10", d2: "L / 10", d3: "L / 1000", d4: "2 * (a + b) * h" },
+        where: [...distinct(["L", "d1", "d2", "d3", "d4"], 1)],
+        text: T(
+          "Bir otelin açık havuzunun yüzeyi {a} m × {b} m boyutlarındadır. Sıcak bir hafta boyunca havuzun su seviyesi buharlaşma yüzünden toplam {h} mm düşüyor (havuza su eklenmiyor ve kimse havuzu kullanmıyor). Bu hafta havuzdan buharlaşan su kaç litredir? (1 m³ = 1000 L)",
+          "The surface of an open-air hotel pool measures {a} m × {b} m. During a hot week the water level drops by a total of {h} mm because of evaporation (no water is added and nobody uses the pool). How many litres of water evaporate from the pool that week? (1 m³ = 1000 L)",
+          "Die Oberfläche eines Freibadbeckens eines Hotels misst {a} m × {b} m. In einer heißen Woche sinkt der Wasserspiegel durch Verdunstung um insgesamt {h} mm (es wird kein Wasser nachgefüllt, und niemand benutzt das Becken). Wie viele Liter Wasser verdunsten in dieser Woche aus dem Becken? (1 m³ = 1000 L)"),
+        steps: { tr: ["Havuz yüzeyi: A = {a} · {b} = {=a*b} m². Seviye düşüşü: h = {h} mm = {=h/1000} m.", "Buharlaşan hacim: V = A · h = {=a*b} · {=h/1000} = {=L/1000} m³.", "1 m³ = 1000 L olduğundan V = {L} L. (Kısa yol: 1 m²'de 1 mm'lik su tabakası 1 L eder → {=a*b} · {h} = {L} L.)"],
+          en: ["Pool surface: A = {a} · {b} = {=a*b} m². Level drop: h = {h} mm = {=h/1000} m.", "Evaporated volume: V = A · h = {=a*b} · {=h/1000} = {=L/1000} m³.", "Since 1 m³ = 1000 L, V = {L} L. (Shortcut: a 1 mm layer on 1 m² is 1 L → {=a*b} · {h} = {L} L.)"],
+          de: ["Beckenfläche: A = {a} · {b} = {=a*b} m². Absenkung: h = {h} mm = {=h/1000} m.", "Verdunstetes Volumen: V = A · h = {=a*b} · {=h/1000} = {=L/1000} m³.", "Wegen 1 m³ = 1000 L ist V = {L} L. (Kurzweg: eine 1 mm dicke Schicht auf 1 m² sind 1 L → {=a*b} · {h} = {L} L.)"] } },
+      { vars: { a: { values: [6, 8, 10, 12, 15] }, b: { values: [5, 6, 8, 10] }, h: { values: [4, 6, 8, 12, 15, 18, 25] },
+          V: "a * b * h", d1: "V / (a + b)", d2: "V / 1000", d3: "V / (a * b) / 10", d4: "V * 10 / (a * b)" },
+        where: [...distinct(["h", "d1", "d2", "d3", "d4"], 1)],
+        answer: "h", decimals: 0, unit: "mm", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Yatay izdüşümü {a} m × {b} m olan düz bir okul çatısından akan yağmur suyu bir depoda toplanıyor. Bir yağmurdan sonra depoda {V} L su birikmiş olduğuna göre bu yağmurda yağış kaç mm düşmüştür? (Çatıya düşen suyun tamamı depoya akıyor; 1 m³ = 1000 L)",
+          "Rainwater running off a flat school roof with a horizontal projection of {a} m × {b} m is collected in a tank. After a rainfall the tank holds {V} L of water. How many mm of rain fell? (All the water falling on the roof flows into the tank; 1 m³ = 1000 L)",
+          "Das von einem flachen Schuldach mit einer waagerechten Grundfläche von {a} m × {b} m ablaufende Regenwasser wird in einem Tank gesammelt. Nach einem Regen befinden sich {V} L Wasser im Tank. Wie viele mm Niederschlag sind gefallen? (Das ganze auf das Dach fallende Wasser fließt in den Tank; 1 m³ = 1000 L)"),
+        steps: { tr: ["Çatı alanı: A = {a} · {b} = {=a*b} m². Depodaki su: {V} L = {=V/1000} m³ (1 m³ = 1000 L).", "Yağış (su tabakasının kalınlığı): h = V / A = {=V/1000} / {=a*b} = {=h/1000} m = {h} mm.", "(Kısa yol: 1 m²'ye düşen 1 mm yağış 1 L eder → h = {V} / {=a*b} = {h} mm.)"],
+          en: ["Roof area: A = {a} · {b} = {=a*b} m². Water in the tank: {V} L = {=V/1000} m³ (1 m³ = 1000 L).", "Rainfall (thickness of the water layer): h = V / A = {=V/1000} / {=a*b} = {=h/1000} m = {h} mm.", "(Shortcut: 1 mm of rain on 1 m² is 1 L → h = {V} / {=a*b} = {h} mm.)"],
+          de: ["Dachfläche: A = {a} · {b} = {=a*b} m². Wasser im Tank: {V} L = {=V/1000} m³ (1 m³ = 1000 L).", "Niederschlag (Dicke der Wasserschicht): h = V / A = {=V/1000} / {=a*b} = {=h/1000} m = {h} mm.", "(Kurzweg: 1 mm Regen auf 1 m² sind 1 L → h = {V} / {=a*b} = {h} mm.)"] } },
+      { vars: { a: { values: [6, 8, 10, 12] }, b: { values: [5, 6, 8] }, c: { values: [3, 4, 5] }, d: { values: [4, 5, 6] }, h: { values: [4, 6, 8, 12, 15, 20] },
+          L: "(a * b + c * d) * h", d1: "a * b * h", d2: "(a * b + c * d) * h / 10", d3: "(a + b + c + d) * h", d4: "(a * b + c * d) * h * 10" },
+        where: [...distinct(["L", "d1", "d2", "d3", "d4"], 1)],
+        text: T(
+          "Bir çiftlikte düz damlı bir ahırın yatay izdüşümü {a} m × {b} m, düz damlı bir depo odasınınki ise {c} m × {d} m'dir. İki damdan akan yağmur suyu aynı kuyuda toplanıyor. Bir gecede {h} mm yağış düştüğüne göre kuyuya kaç litre su dolar? (Dam suyunun tamamı kuyuya akıyor; 1 m³ = 1000 L)",
+          "On a farm, the flat roof of a barn has a horizontal projection of {a} m × {b} m and the flat roof of a storeroom {c} m × {d} m. The rainwater from both roofs is collected in the same well. If {h} mm of rain falls overnight, how many litres of water flow into the well? (All the roof water flows into the well; 1 m³ = 1000 L)",
+          "Auf einem Bauernhof hat das flache Dach einer Scheune eine waagerechte Grundfläche von {a} m × {b} m, das flache Dach eines Lagerraums {c} m × {d} m. Das Regenwasser beider Dächer wird im selben Brunnen gesammelt. Wie viele Liter Wasser fließen in den Brunnen, wenn in einer Nacht {h} mm Regen fallen? (Das ganze Dachwasser fließt in den Brunnen; 1 m³ = 1000 L)"),
+        steps: { tr: ["Toplam dam alanı: A = {a} · {b} + {c} · {d} = {=a*b} + {=c*d} = {=a*b+c*d} m². Yağış: h = {h} mm.", "1 m²'ye düşen 1 mm yağış 1 L su eder (1 mm = 0,001 m → 0,001 m³ = 1 L).", "V = {=a*b+c*d} · {h} = {L} L. (Sık hatalar: yalnız bir damı almak; alan yerine çevre; mm → m dönüşümünü yanlış yapmak.)"],
+          en: ["Total roof area: A = {a} · {b} + {c} · {d} = {=a*b} + {=c*d} = {=a*b+c*d} m². Rainfall: h = {h} mm.", "1 mm of rain on 1 m² gives 1 L of water (1 mm = 0.001 m → 0.001 m³ = 1 L).", "V = {=a*b+c*d} · {h} = {L} L. (Common mistakes: counting only one roof; using the perimeter; converting mm to m wrongly.)"],
+          de: ["Gesamte Dachfläche: A = {a} · {b} + {c} · {d} = {=a*b} + {=c*d} = {=a*b+c*d} m². Niederschlag: h = {h} mm.", "1 mm Regen auf 1 m² ergibt 1 L Wasser (1 mm = 0,001 m → 0,001 m³ = 1 L).", "V = {=a*b+c*d} · {h} = {L} L. (Häufige Fehler: nur ein Dach zählen; den Umfang nehmen; mm falsch in m umrechnen.)"] } },
+      { vars: { a: { values: [40, 50, 60, 80, 100] }, b: { values: [30, 40, 50] }, h: { values: [5, 10, 20, 25] },
+          L: "a * b * h / 1000", d1: "a * b * h", d2: "a * b * h / 100", d3: "a * b * h / 10000", d4: "2 * (a + b) * h / 1000" },
+        where: [...distinct(["L", "d1", "d2", "d3", "d4"], 1)],
+        answer: "L", decimals: 0, unit: "m³", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Dikdörtgen biçimli bir buğday tarlasının boyutları {a} m × {b} m'dir. Bir sağanakta tarlaya {h} mm yağış düşüyor (yağış miktarı, düz bir yüzeyde biriken su tabakasının kalınlığıdır). Tarlaya düşen yağmur suyunun hacmi kaç m³'tür?",
+          "A rectangular wheat field measures {a} m × {b} m. A downpour drops {h} mm of rain on the field (rainfall is the thickness of the layer of water that would collect on a flat surface). What is the volume of the rainwater that fell on the field, in m³?",
+          "Ein rechteckiges Weizenfeld misst {a} m × {b} m. Bei einem Schauer fallen {h} mm Regen auf das Feld (die Niederschlagsmenge ist die Dicke der Wasserschicht, die sich auf einer ebenen Fläche sammeln würde). Wie groß ist das Volumen des auf das Feld gefallenen Regenwassers in m³?"),
+        steps: { tr: ["Tarlanın alanı: A = {a} · {b} = {=a*b} m². Yağış: h = {h} mm = {=h/1000} m.", "Su hacmi: V = A · h = {=a*b} · {=h/1000} = {L} m³.", "(Sık hatalar: mm'yi m'ye 100 ya da 10 000 ile çevirmek; alan yerine çevre kullanmak; sonucu litre sanmak.)"],
+          en: ["Area of the field: A = {a} · {b} = {=a*b} m². Rainfall: h = {h} mm = {=h/1000} m.", "Volume of water: V = A · h = {=a*b} · {=h/1000} = {L} m³.", "(Common mistakes: converting mm to m with 100 or 10 000; using the perimeter instead of the area; taking the result as litres.)"],
+          de: ["Fläche des Feldes: A = {a} · {b} = {=a*b} m². Niederschlag: h = {h} mm = {=h/1000} m.", "Wasservolumen: V = A · h = {=a*b} · {=h/1000} = {L} m³.", "(Häufige Fehler: mm mit 100 oder 10 000 in m umrechnen; den Umfang statt der Fläche nehmen; das Ergebnis für Liter halten.)"] } },
+    ],
   });
 
   // ---------- 2) Dereceli silindirle taşın hacmi (şekilli, ölçme) ----------
   // Bölme değeri = iki numaralı çizgi arası / aradaki bölme sayısı. Yanılgılar: her küçük bölmeyi 1 mL saymak,
   // çizgi sayısına bölmek, son okumayı taşın hacmi sanmak, bir bölme kaydırarak okumak.
+  // Dereceli silindir kurgu şekilleri (kurgu 2-5): mod 1 bilyeler, 2 su çekilir, 3 yağ katmanı, 4 metal blok
+  const dsCiz = (v, f, mod) => {
+    const s = f.svg(300, 236);
+    const yb = 200, H = 160, N = 5 * v.n, dy = H / N, w = 56;
+    const cyl = (x0, j, cap, extra) => {
+      const yl = yb - j * dy;
+      if (!(mod === 3 && extra === "yag")) s.add(f.rect(x0, yl, w, yb - yl, "liq"), f.line(x0, yl, x0 + w, yl, "liq-edge"));
+      s.add(f.polyline([[x0, yb - H - 12], [x0, yb + 6], [x0 + w, yb + 6], [x0 + w, yb - H - 12]]));
+      for (let i = 0; i <= N; i++) {
+        const y = yb - i * dy, major = i % v.n === 0;
+        s.add(f.line(x0, y, x0 + (major ? 16 : 8), y, "thin"));
+        if (major) s.add(f.text(x0 - 5, y, f.n((i / v.n) * v.M), { a: "end", size: 10, cls: "mut" }));
+      }
+      s.add(f.text(x0 + w / 2, yb + 20, cap, { size: 11 }), f.text(x0 + w + 4, yb - H - 12, "mL", { a: "start", size: 10, cls: "mut" }));
+    };
+    const x1 = 58, x2 = 196;
+    if (mod === 3) { // 1. durum: yalnız su; 2. durum: suyun üstünde yağ katmanı
+      cyl(x1, v.j1, f.t({ tr: "yalnız su", en: "water only", de: "nur Wasser" }));
+      const xx = x2, yw = yb - v.j1 * dy, yo = yb - v.j2 * dy;
+      s.add(f.rect(xx, yw, w, yb - yw, "liq"), f.rect(xx, yo, w, yw - yo, "obj"), f.line(xx, yo, xx + w, yo, "liq-edge"), f.line(xx, yw, xx + w, yw, "dash"), f.text(xx + w / 2, (yw + yo) / 2 + 3, f.t({ tr: "yağ", en: "oil", de: "Öl" }), { size: 10, cls: "mut" }));
+      cyl(x2, 0, f.t({ tr: "su + yağ", en: "water + oil", de: "Wasser + Öl" }), "yag");
+      return s;
+    }
+    cyl(x1, v.j1, f.t({ tr: "1. durum", en: "Case 1", de: "Fall 1" }));
+    cyl(x2, v.j2, f.t({ tr: "2. durum", en: "Case 2", de: "Fall 2" }));
+    const yl2 = yb - v.j2 * dy;
+    if (mod === 1) { // bilyeler dipte
+      for (let i = 0; i < v.nb; i++) s.add(f.circle(x2 + 12 + i * (v.nb > 3 ? 10 : 14) , yb - 5, 5, "obj"));
+      s.add(f.text(x2 + w + 4, yb - 20, f.t({ tr: v.nb + " bilye", en: v.nb + " marbles", de: v.nb + " Murmeln" }), { a: "start", size: 10, cls: "mut", halo: true }));
+    } else if (mod === 2) { // su çekildi: eski seviye kesikli, ok aşağı
+      const yl1 = yb - v.j1 * dy;
+      s.add(f.line(x2, yl1, x2 + w, yl1, "dash"), f.arrow(x2 + w / 2, yl1 + 2, x2 + w / 2, yl2 - 2, "ln", 6));
+      s.add(f.text(x2 + w / 2, yl1 - 7, f.t({ tr: "çekilen su", en: "drawn off", de: "entnommen" }), { size: 10, cls: "mut", halo: true }));
+    } else if (mod === 4) { // ipe asılı metal blok
+      s.add(f.line(x2 + 28, yb - H - 24, x2 + 28, yb - 24, "thin"), f.rect(x2 + 16, yb - 24, 24, 22, "obj"));
+      s.add(f.text(x2 + w + 4, yb - 14, f.t({ tr: "metal blok", en: "metal block", de: "Metallblock" }), { a: "start", size: 10, cls: "mut", halo: true }));
+    }
+    return s;
+  };
   add({
     id: "fiz9-bilim-dereceli-silindir-tas", level: 2,
     vars: {
@@ -96,6 +181,70 @@
       cyl(196, v.j2, true, f.t({ tr: "2. durum", en: "Case 2", de: "Fall 2" }));
       return s;
     },
+    // Kurgular: düzensiz taş (özgün), bilyelerden birinin hacmi, çekilen su hacmi, yağ katmanı hacmi, metal bloğun özkütlesi
+    scenarios: [
+      {},
+      { figure: (v, f) => dsCiz(v, f, 1),
+        vars: { c: { min: 1, max: 8 },
+        M: "pick(c, 10, 10, 20, 20, 50, 50, 100, 100)", n: "pick(c, 5, 2, 4, 5, 5, 2, 4, 5)", u: "M / n",
+          j1: { min: 3, max: 14 }, dj: { min: 2, max: 8 }, j2: "j1 + dj", nb: { values: [2, 3, 4, 5] },
+          V1: "j1 * u", V2: "j2 * u", Vt: "V2 - V1", Vb: "Vt / nb",
+          d1: "Vt", d2: "V2 / nb", d3: "Vb + u", d4: "dj / nb" },
+        where: ["j1 >= n", "j2 <= 5 * n - 1", "round(Vt * 10) % round(nb * 10) == 0", ...distinct(["Vb", "d1", "d2", "d3", "d4"], 1)],
+        answer: "Vb", decimals: 1, unit: "cm³", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir öğrenci, birbirinin aynı {nb} küçük cam bilyenin hacmini bulmak istiyor. Dereceli silindire bir miktar su koyuyor (1. durum), sonra bilyelerin hepsini suya bırakıyor (2. durum). Silindirin ölçeği ve su seviyeleri şekildeki gibidir. Buna göre bilyelerden birinin hacmi kaç cm³'tür? (1 mL = 1 cm³)",
+          "A student wants to find the volume of {nb} identical small glass marbles. She puts some water into a measuring cylinder (case 1), then drops all the marbles into the water (case 2). The scale of the cylinder and the water levels are shown in the figure. What is the volume of one marble, in cm³? (1 mL = 1 cm³)",
+          "Eine Schülerin möchte das Volumen von {nb} gleichen kleinen Glasmurmeln bestimmen. Sie füllt etwas Wasser in einen Messzylinder (Fall 1) und lässt dann alle Murmeln ins Wasser fallen (Fall 2). Die Skala des Zylinders und die Wasserstände sind abgebildet. Wie groß ist das Volumen einer Murmel in cm³? (1 mL = 1 cm³)"),
+        steps: { tr: ["Bölme değeri: iki numaralı çizgi arası {M} mL, arada {n} bölme var → her bölme {u} mL.", "V<sub>1</sub> = {j1} · {u} = {V1} mL; V<sub>2</sub> = {j2} · {u} = {V2} mL.", "Bilyelerin toplam hacmi V<sub>2</sub> − V<sub>1</sub> = {Vt} mL = {Vt} cm³; bir bilye: {Vt} / {nb} = {Vb:1} cm³."],
+          en: ["Scale division: {M} mL between numbered lines with {n} divisions → each division is {u} mL.", "V<sub>1</sub> = {j1} · {u} = {V1} mL; V<sub>2</sub> = {j2} · {u} = {V2} mL.", "Total volume of the marbles V<sub>2</sub> − V<sub>1</sub> = {Vt} mL = {Vt} cm³; one marble: {Vt} / {nb} = {Vb:1} cm³."],
+          de: ["Skalenteilung: {M} mL zwischen nummerierten Strichen mit {n} Teilen → ein Teil ist {u} mL.", "V<sub>1</sub> = {j1} · {u} = {V1} mL; V<sub>2</sub> = {j2} · {u} = {V2} mL.", "Gesamtvolumen der Murmeln V<sub>2</sub> − V<sub>1</sub> = {Vt} mL = {Vt} cm³; eine Murmel: {Vt} / {nb} = {Vb:1} cm³."] } },
+      { figure: (v, f) => dsCiz(v, f, 2),
+        vars: { c: { min: 1, max: 8 },
+        M: "pick(c, 10, 10, 20, 20, 50, 50, 100, 100)", n: "pick(c, 5, 2, 4, 5, 5, 2, 4, 5)", u: "M / n",
+          j1: { min: 8, max: 24 }, dj: { min: 2, max: 8 }, j2: "j1 - dj",
+          V1: "j1 * u", V2: "j2 * u", Vt: "V1 - V2",
+          d1: "V2", d2: "dj", d3: "Vt + u", d4: "V1" },
+        where: ["j1 <= 5 * n - 1", "j2 >= n", ...distinct(["Vt", "d1", "d2", "d3", "d4"], 0)],
+        answer: "Vt", decimals: 0, unit: "mL", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir kimya laboratuvarında dereceli silindirdeki suyun bir kısmı pipetle çekiliyor. Çekilmeden önceki (1. durum) ve çekildikten sonraki (2. durum) su seviyeleri şekilde gösterilmiştir. Buna göre pipetle çekilen suyun hacmi kaç mL'dir?",
+          "In a chemistry lab, some of the water in a measuring cylinder is drawn off with a pipette. The water levels before (case 1) and after (case 2) drawing are shown in the figure. What is the volume of water drawn off, in mL?",
+          "In einem Chemielabor wird ein Teil des Wassers in einem Messzylinder mit einer Pipette entnommen. Die Wasserstände vor (Fall 1) und nach (Fall 2) der Entnahme sind abgebildet. Wie groß ist das Volumen des entnommenen Wassers in mL?"),
+        steps: { tr: ["Bölme değeri: iki numaralı çizgi arası {M} mL, arada {n} bölme var → her bölme {u} mL.", "1. durum: {j1} bölme → {V1} mL. 2. durum: {j2} bölme → {V2} mL.", "Çekilen su: {V1} − {V2} = {Vt} mL. (Sık hatalar: son okumayı hacim sanmak; her bölmeyi 1 mL saymak.)"],
+          en: ["Scale division: {M} mL between numbered lines with {n} divisions → each division is {u} mL.", "Case 1: {j1} divisions → {V1} mL. Case 2: {j2} divisions → {V2} mL.", "Water drawn off: {V1} − {V2} = {Vt} mL. (Common mistakes: taking the last reading as the volume; counting each division as 1 mL.)"],
+          de: ["Skalenteilung: {M} mL zwischen nummerierten Strichen mit {n} Teilen → ein Teil ist {u} mL.", "Fall 1: {j1} Teile → {V1} mL. Fall 2: {j2} Teile → {V2} mL.", "Entnommenes Wasser: {V1} − {V2} = {Vt} mL. (Häufige Fehler: den letzten Wert als Volumen nehmen; jeden Teil als 1 mL zählen.)"] } },
+      { figure: (v, f) => dsCiz(v, f, 3),
+        vars: { c: { min: 1, max: 8 },
+        M: "pick(c, 10, 10, 20, 20, 50, 50, 100, 100)", n: "pick(c, 5, 2, 4, 5, 5, 2, 4, 5)", u: "M / n",
+          j1: { min: 3, max: 14 }, dj: { min: 2, max: 8 }, j2: "j1 + dj",
+          V1: "j1 * u", V2: "j2 * u", Vt: "V2 - V1",
+          d1: "V2", d2: "dj", d3: "Vt + u", d4: "V1" },
+        where: ["j1 >= n", "j2 <= 5 * n - 1", ...distinct(["Vt", "d1", "d2", "d3", "d4"], 0)],
+        answer: "Vt", decimals: 0, unit: "cm³", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir öğrenci, dereceli silindirdeki suyun üzerine yağ ekliyor. Yağ suyla karışmadan su üzerinde bir katman oluşturuyor. Yağ eklenmeden önceki ve sonraki seviyeler şekilde gösterilmiştir. Buna göre eklenen yağın hacmi kaç cm³'tür? (1 mL = 1 cm³)",
+          "A student adds oil onto the water in a measuring cylinder. The oil does not mix with the water but forms a layer on top of it. The levels before and after adding the oil are shown in the figure. What is the volume of the oil added, in cm³? (1 mL = 1 cm³)",
+          "Eine Schülerin gibt Öl auf das Wasser in einem Messzylinder. Das Öl vermischt sich nicht mit dem Wasser, sondern bildet darüber eine Schicht. Die Stände vor und nach der Ölzugabe sind abgebildet. Wie groß ist das Volumen des zugegebenen Öls in cm³? (1 mL = 1 cm³)"),
+        steps: { tr: ["Bölme değeri: iki numaralı çizgi arası {M} mL, arada {n} bölme var → her bölme {u} mL.", "Su: {j1} bölme → {V1} mL. Su + yağ: {j2} bölme → {V2} mL.", "Yağın hacmi: {V2} − {V1} = {Vt} mL = {Vt} cm³. (Sık hata: toplam okumayı yağın hacmi sanmak.)"],
+          en: ["Scale division: {M} mL between numbered lines with {n} divisions → each division is {u} mL.", "Water: {j1} divisions → {V1} mL. Water + oil: {j2} divisions → {V2} mL.", "Volume of oil: {V2} − {V1} = {Vt} mL = {Vt} cm³. (Common mistake: taking the total reading as the oil volume.)"],
+          de: ["Skalenteilung: {M} mL zwischen nummerierten Strichen mit {n} Teilen → ein Teil ist {u} mL.", "Wasser: {j1} Teile → {V1} mL. Wasser + Öl: {j2} Teile → {V2} mL.", "Ölvolumen: {V2} − {V1} = {Vt} mL = {Vt} cm³. (Häufiger Fehler: den Gesamtwert als Ölvolumen nehmen.)"] } },
+      { figure: (v, f) => dsCiz(v, f, 4),
+        vars: { c: { min: 1, max: 8 },
+        M: "pick(c, 10, 10, 20, 20, 50, 50, 100, 100)", n: "pick(c, 5, 2, 4, 5, 5, 2, 4, 5)", u: "M / n",
+          j1: { min: 3, max: 14 }, dj: { min: 2, max: 8 }, j2: "j1 + dj", r: { min: 1, max: 4 }, rho: "pick(r, 2.5, 2.7, 7.8, 8.9)",
+          V1: "j1 * u", V2: "j2 * u", Vt: "V2 - V1", m: "Vt * rho",
+          d1: "m / V2", d2: "Vt / m", d3: "m / (Vt + u)", d4: "m * Vt / 100" },
+        where: ["j1 >= n", "j2 <= 5 * n - 1", ...distinct(["rho", "d1", "d2", "d3", "d4"], 1)],
+        answer: "rho", decimals: 1, unit: "g/cm³", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir öğrenci, kütlesi {m} g olan metal bir bloğun özkütlesini bulmak istiyor. Dereceli silindire su koyup (1. durum) bloğu ipe bağlayarak suya tamamen batırıyor (2. durum). Silindirin ölçeği ve su seviyeleri şekildeki gibidir. Buna göre bloğun özkütlesi kaç g/cm³'tür? (1 mL = 1 cm³)",
+          "A student wants to find the density of a metal block of mass {m} g. She puts water into a measuring cylinder (case 1) and lowers the block, tied to a thread, completely into the water (case 2). The scale of the cylinder and the water levels are shown in the figure. What is the density of the block, in g/cm³? (1 mL = 1 cm³)",
+          "Eine Schülerin möchte die Dichte eines Metallblocks der Masse {m} g bestimmen. Sie füllt Wasser in einen Messzylinder (Fall 1) und taucht den an einem Faden hängenden Block vollständig ein (Fall 2). Die Skala des Zylinders und die Wasserstände sind abgebildet. Wie groß ist die Dichte des Blocks in g/cm³? (1 mL = 1 cm³)"),
+        steps: { tr: ["Bölme değeri: iki numaralı çizgi arası {M} mL, arada {n} bölme var → her bölme {u} mL.", "V<sub>1</sub> = {V1} mL, V<sub>2</sub> = {V2} mL → bloğun hacmi {Vt} mL = {Vt} cm³.", "Özkütle = kütle / hacim = {m} / {Vt} = {rho:1} g/cm³. (Sık hata: son okumayı bloğun hacmi sanmak: {m} / {V2}.)"],
+          en: ["Scale division: {M} mL between numbered lines with {n} divisions → each division is {u} mL.", "V<sub>1</sub> = {V1} mL, V<sub>2</sub> = {V2} mL → the block's volume is {Vt} mL = {Vt} cm³.", "Density = mass / volume = {m} / {Vt} = {rho:1} g/cm³. (Common mistake: taking the last reading as the block's volume: {m} / {V2}.)"],
+          de: ["Skalenteilung: {M} mL zwischen nummerierten Strichen mit {n} Teilen → ein Teil ist {u} mL.", "V<sub>1</sub> = {V1} mL, V<sub>2</sub> = {V2} mL → Volumen des Blocks {Vt} mL = {Vt} cm³.", "Dichte = Masse / Volumen = {m} / {Vt} = {rho:1} g/cm³. (Häufiger Fehler: den letzten Wert als Blockvolumen nehmen: {m} / {V2}.)"] } },
+    ],
   });
 
   // ---------- 3) Temel/türetilmiş, skaler/vektörel, SI birimi (yargı, FİZ.9.2.1–9.2.2) ----------

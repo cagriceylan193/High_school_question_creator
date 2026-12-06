@@ -48,6 +48,47 @@
       "A faulty tap in a house drips one drop every {t} seconds. The volume of one drop is measured to be about {vd} mm³. If the tap is not repaired for {gun} days, how many litres of water are wasted? (1 L = 1 dm³)",
       "Ein defekter Wasserhahn in einer Wohnung tropft alle {t} Sekunden einmal. Das Volumen eines Tropfens wird zu etwa {vd} mm³ gemessen. Wie viele Liter Wasser gehen verloren, wenn der Hahn {gun} Tage lang nicht repariert wird? (1 L = 1 dm³)",
     ),
+    // Kurgular: bozuk musluk (özgün), mağara sarkıtı damlası, bidonun dolma süresi (gün), serum seti (dk), damla sayımı + mL ölçümü
+    scenarios: [
+      {},
+      { text: T(
+        "Turistik bir mağarada tavandan sarkan bir sarkıttan her {t} saniyede bir damla su düşüyor. Bir damlanın hacmi yaklaşık {vd} mm³ olarak ölçülüyor. Damlama {gun} gün boyunca aynı hızla sürerse sarkıtın altındaki küçük göle kaç litre su eklenir? (1 L = 1 dm³)",
+        "In a show cave, one drop of water falls from a stalactite on the ceiling every {t} seconds. The volume of one drop is measured to be about {vd} mm³. If the dripping continues at the same rate for {gun} days, how many litres of water are added to the small pool below the stalactite? (1 L = 1 dm³)",
+        "In einer Schauhöhle fällt von einem Stalaktiten an der Decke alle {t} Sekunden ein Wassertropfen. Das Volumen eines Tropfens wird zu etwa {vd} mm³ gemessen. Wie viele Liter Wasser kommen in den kleinen See unter dem Stalaktiten hinzu, wenn das Tropfen {gun} Tage lang gleich schnell weitergeht? (1 L = 1 dm³)") },
+      { vars: { vd: { values: [40, 50, 60, 80] }, t: { values: [2, 3, 4, 5] }, C: { values: [5, 10, 20] },
+          g: "C * 1000000 * t / (vd * 86400)", d1: "g * 24", d2: "g * 1000", d3: "g / t", d4: "g * t" },
+        where: ["g >= 2", ...distinct(["g", "d1", "d2", "d3", "d4"], 1)],
+        answer: "g", decimals: 1, unit: { tr: "gün", en: "days", de: "Tage" }, distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir lavabonun musluğu her {t} saniyede bir damla akıtıyor ve bir damlanın hacmi yaklaşık {vd} mm³'tür. Musluğun altına boş bir {C} L'lik bidon konuyor. Damlama aynı hızla sürerse bidon kaç günde dolar? (1 L = 1 dm³)",
+          "A basin tap drips one drop every {t} seconds, and the volume of one drop is about {vd} mm³. An empty {C} L container is placed under the tap. If the dripping continues at the same rate, after how many days does the container fill up? (1 L = 1 dm³)",
+          "Ein Waschbecken-Hahn tropft alle {t} Sekunden einmal, und ein Tropfen hat etwa {vd} mm³. Unter den Hahn wird ein leerer {C}-L-Kanister gestellt. Nach wie vielen Tagen ist der Kanister voll, wenn das Tropfen gleich schnell weitergeht? (1 L = 1 dm³)"),
+        steps: { tr: ["Bidonun hacmi: {C} L = {C} dm³ = {=C*1000000} mm³ (1 dm³ = 10⁶ mm³).", "Dolması için gereken damla sayısı: {=C*1000000} / {vd} = {=C*1000000/vd} damla; her damla {t} s sürer → {=C*1000000/vd*t} s.", "1 gün = 86 400 s olduğundan süre = {=C*1000000/vd*t} / 86400 = {g:1} gün."],
+          en: ["Container volume: {C} L = {C} dm³ = {=C*1000000} mm³ (1 dm³ = 10⁶ mm³).", "Drops needed: {=C*1000000} / {vd} = {=C*1000000/vd} drops; each takes {t} s → {=C*1000000/vd*t} s.", "Since 1 day = 86 400 s, time = {=C*1000000/vd*t} / 86400 = {g:1} days."],
+          de: ["Kanistervolumen: {C} L = {C} dm³ = {=C*1000000} mm³ (1 dm³ = 10⁶ mm³).", "Nötige Tropfenzahl: {=C*1000000} / {vd} = {=C*1000000/vd} Tropfen; jeder dauert {t} s → {=C*1000000/vd*t} s.", "Mit 1 Tag = 86 400 s ergibt sich die Zeit {=C*1000000/vd*t} / 86400 = {g:1} Tage."] } },
+      { vars: { Vs: { values: [100, 250, 500] }, n: { values: [20, 25, 40, 50] }, vd: { values: [50] },
+          g: "Vs * 1000 / (n * vd)", d1: "g / 60", d2: "Vs / n", d3: "g * 60", d4: "Vs * 1000000 / (n * vd)" },
+        where: [...distinct(["g", "d1", "d2", "d3", "d4"], 1)],
+        answer: "g", decimals: 0, unit: { tr: "dk", en: "min", de: "min" }, distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir hastanede damar yoluyla verilen {Vs} mL'lik bir serumun akış hızı, damlalıktan dakikada {n} damla düşecek biçimde ayarlanıyor. Bir damlanın hacmi {vd} mm³ olduğuna göre serum kaç dakikada biter? (1 mL = 1 cm³ = 1000 mm³)",
+          "In a hospital, the flow of a {Vs} mL drip is set so that {n} drops per minute fall from the drip chamber. If one drop has a volume of {vd} mm³, in how many minutes is the drip finished? (1 mL = 1 cm³ = 1000 mm³)",
+          "In einem Krankenhaus wird der Durchfluss einer {Vs}-mL-Infusion so eingestellt, dass pro Minute {n} Tropfen aus der Tropfkammer fallen. Ein Tropfen hat {vd} mm³. Nach wie vielen Minuten ist die Infusion beendet? (1 mL = 1 cm³ = 1000 mm³)"),
+        steps: { tr: ["Serumun hacmi: {Vs} mL = {=Vs*1000} mm³.", "Dakikada akan hacim: {n} · {vd} = {=n*vd} mm³.", "Süre = {=Vs*1000} / {=n*vd} = {g} dk."],
+          en: ["Volume of the infusion: {Vs} mL = {=Vs*1000} mm³.", "Volume per minute: {n} · {vd} = {=n*vd} mm³.", "Time = {=Vs*1000} / {=n*vd} = {g} min."],
+          de: ["Volumen der Infusion: {Vs} mL = {=Vs*1000} mm³.", "Volumen pro Minute: {n} · {vd} = {=n*vd} mm³.", "Zeit = {=Vs*1000} / {=n*vd} = {g} min."] } },
+      { vars: { N: { values: [20, 30, 40, 45, 60] }, m: { values: [4, 5, 6] }, gun: { values: [2, 7, 30] },
+          g: "N * 1440 * gun * (m / 100) / 1000", d1: "g * 1000", d2: "g / 24", d3: "N * 1440 * gun * m / 1000", d4: "g * 24" },
+        where: [...distinct(["g", "d1", "d2", "d3", "d4"], 2)],
+        answer: "g", decimals: 2, unit: "L", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir öğrenci, evdeki musluğun dakikada {N} damla akıttığını sayıyor. Ardından damlalar bir ölçü kabında toplanıyor ve 100 damlanın hacminin {m} mL olduğu görülüyor. Musluk {gun} gün boyunca aynı hızla damlarsa kaç litre su boşa akar? (1 gün = 1440 dk, 1 L = 1000 mL)",
+          "A student counts that a tap at home drips {N} drops per minute. The drops are then collected in a measuring vessel, and 100 drops are found to have a volume of {m} mL. If the tap keeps dripping at the same rate for {gun} days, how many litres of water are wasted? (1 day = 1440 min, 1 L = 1000 mL)",
+          "Eine Schülerin zählt, dass ein Wasserhahn zu Hause {N} Tropfen pro Minute abgibt. Die Tropfen werden in einem Messgefäß gesammelt; 100 Tropfen haben ein Volumen von {m} mL. Wie viele Liter Wasser gehen verloren, wenn der Hahn {gun} Tage lang gleich schnell weitertropft? (1 Tag = 1440 min, 1 L = 1000 mL)"),
+        steps: { tr: ["Bir damlanın hacmi: {m} mL / 100 = {=m/100} mL.", "Toplam damla: {N} · 1440 · {gun} = {=N*1440*gun} damla.", "Toplam hacim: {=N*1440*gun} · {=m/100} = {=N*1440*gun*m/100} mL = {g:2} L."],
+          en: ["Volume of one drop: {m} mL / 100 = {=m/100} mL.", "Total drops: {N} · 1440 · {gun} = {=N*1440*gun} drops.", "Total volume: {=N*1440*gun} · {=m/100} = {=N*1440*gun*m/100} mL = {g:2} L."],
+          de: ["Volumen eines Tropfens: {m} mL / 100 = {=m/100} mL.", "Gesamtzahl der Tropfen: {N} · 1440 · {gun} = {=N*1440*gun} Tropfen.", "Gesamtvolumen: {=N*1440*gun} · {=m/100} = {=N*1440*gun*m/100} mL = {g:2} L."] } },
+    ],
   });
 
   // ---------- 2) Ölçme belirsizliği: alanın en büyük ve en küçük değeri (çok adımlı, zor) ----------
