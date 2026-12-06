@@ -94,7 +94,23 @@
     },
     // Kurgular: iki yük (özgün), L'de net kuvvet sıfır (ters soru), dört yük, L kaydırılınca, M'deki kuvvetten K'nin yükü
     scenarios: [
-      {},
+      {
+        // yük simgelerinin içindeki işaret doğru çizgisine binmesin: doğru yalnız simgeler arasında çizilir
+        figure: (v, f) => {
+          const s = f.svg(360, 130);
+          const x0 = 40, sc = 280 / (v.a + v.b);
+          const xs = [x0, x0 + v.a * sc, x0 + (v.a + v.b) * sc];
+          const sign = (q) => (q > 0 ? "+" : "") + f.n(q) + " μC";
+          s.add(f.line(14, 52, xs[0] - 13, 52, "thin"), f.line(xs[0] + 13, 52, xs[1] - 13, 52, "thin"), f.line(xs[1] + 13, 52, xs[2] - 13, 52, "thin"), f.line(xs[2] + 13, 52, 346, 52, "thin"));
+          [["K", v.qK], ["L", v.qL], ["M", v.qM]].forEach(([n, q], i) => {
+            const target = (v.pos === 0 && i === 1) || (v.pos === 1 && i === 2);
+            s.add(f.yuk(xs[i], 52, q, { r: 13, size: 14 }),
+              f.text(xs[i], 22, n, { cls: target ? "acc b" : "b" }), f.text(xs[i], 80, sign(q), { size: 12 }));
+          });
+          s.add(f.dimH(xs[0], xs[1], 110, f.$("a") + " cm", true), f.dimH(xs[1], xs[2], 110, f.$("b") + " cm", true));
+          return s;
+        },
+      },
       { vars: { qK: { values: [-6, -4, -3, -2, 2, 3, 4, 6] }, qL: { values: [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5] }, a: { values: [10, 20, 30] }, b: { values: [10, 20, 30] },
           qM: "qK * b ^ 2 / a ^ 2", d1: "qK * b / a", d2: "qK * a / b", d3: "qK * a ^ 2 / b ^ 2", d4: "-qK * b ^ 2 / a ^ 2" },
         where: ["qM == round(qM)", "abs(qM) <= 40", "a != b", ...distinct(["qM", "d1", "d2", "d3", "d4"], 1), "d1 == round(d1)", "d2 == round(d2)", "d3 == round(d3)"],
