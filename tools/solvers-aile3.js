@@ -140,4 +140,19 @@ S["fiz11-enerji-is-enerji-temel"] = (s) => {
   let W = 0; for (let i = 0; i < n; i++) W += s.F * Math.cos(Math.PI / 3) * (s.x / n); return W;
 };
 
+S["fiz11-kuvvet-newton-temel"] = (s) => {
+  // bağımsız: ivmeyi, hız artışı ölçülerek bulunur (F_net kuvveti 1 s uygulanıp Δv ölçülür: a = Δv/Δt)
+  const k = s.kurgu, dt = 1e-3, n = 1000;
+  const olc = (Fnet, m) => { let v = 0; for (let i = 0; i < n; i++) v += (Fnet / m) * dt; return v / (n * dt); }; // Δv/Δt
+  if (k === 1) return olc(s.F, s.m);
+  if (k === 2) return olc(s.F - s.f, s.m);
+  if (k === 3) { // eğik düzlemde ağırlığın düzleme paralel bileşeni: açı arcsin(h/L) ile
+    const m = 3, ang = Math.asin(s.h / s.L); return olc(m * 10 * Math.sin(ang), m);
+  }
+  if (k === 4) { // baskül tepkisi: asansör çerçevesinde N yaklaşık, ivmeli sistemde kuvvet dengesi N = m·(g + a): ivme a'yı üretmek için net kuvvet m·a
+    const net = s.m * s.a; return net + s.m * 10; // taşıma + ağırlık
+  }
+  return olc(s.F, s.m1 + s.m2);
+};
+
 module.exports = S;

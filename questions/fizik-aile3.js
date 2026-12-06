@@ -817,4 +817,96 @@
     });
   }
 
+
+    // ---------- Aile "kuvvet-newton-temel" (11 | kuvvet, kolay): Newton'un ikinci yasası, doğrudan ----------
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    // yatay sahne: nes(f, yz) nesneyi çizer; o: {zemin, F (etiket), f (sürtünme etiketi), ek (sol üst)}
+    const yatay = (f, o) => {
+      const s = f.svg(320, 130), yz = 100;
+      s.add(f.zemin(o.zemin || "plain", 20, 300, yz), o.nes(f, yz));
+      if (o.F) s.add(f.arrow(190, yz - 20, 250, yz - 20, "acc", 9), f.text(220, yz - 32, o.F, { halo: true }));
+      if (o.f) s.add(f.arrow(110, yz - 14, 62, yz - 14, "acc", 8), f.text(86, yz - 26, o.f, { halo: true }));
+      if (o.ek) s.add(f.text(30, 24, o.ek, { a: "start", cls: "mut", halo: true }));
+      return s;
+    };
+    QB.add({
+      id: "fiz11-kuvvet-newton-temel", subject: "fizik", topic: "kuvvet", grade: 11, level: 1,
+      aile: "kuvvet-newton-temel",
+      unit: "m/s²",
+      scenarios: [
+        { // k1 sürtünmesiz: a = F/m
+          vars: { m: { values: [2, 4, 5, 10] }, F: { values: [10, 20, 30, 50, 60] } },
+          answer: "F / m", decimals: 1, unit: "m/s²",
+          distractors: ["F * m", "m / F", "F - m", "F / (10 * m)"],
+          figure: (v, f) => yatay(f, { zemin: "buz", nes: (f, yz) => f.nesne("sled", 110, yz - 30, 64, 30, "m"), F: "F = " + f.$("F") + " N", ek: "m = " + f.$("m") + " kg" }),
+          text: X((w) => w("Sürtünmesiz buz yüzeyindeki {m} kg kütleli bir kızağa yatay doğrultuda sabit {F} N büyüklüğünde bir kuvvet uygulanıyor. Kızağın ivmesi kaç m/s²'dir?",
+            "A constant horizontal force of {F} N acts on a sled of mass {m} kg on frictionless ice. What is the acceleration of the sled, in m/s²?",
+            "Auf einen Schlitten der Masse {m} kg auf reibungsfreiem Eis wirkt eine konstante waagerechte Kraft von {F} N. Wie groß ist die Beschleunigung des Schlittens in m/s²?")),
+          steps: X((w) => [
+            w("Newton'un ikinci yasası: F_net = m·a.", "Newton's second law: F_net = m·a.", "Zweites Newtonsches Gesetz: F_net = m·a."),
+            w("a = F / m = {F} / {m} = {=F/m:1} m/s².", "a = F / m = {F} / {m} = {=F/m:1} m/s².", "a = F / m = {F} / {m} = {=F/m:1} m/s².")]),
+        },
+        { // k2 sürtünmeli: a = (F − f)/m
+          vars: { m: { values: [2, 4, 5, 10] }, F: { values: [30, 40, 50, 60] }, f: { values: [10, 15, 20] } },
+          answer: "(F - f) / m", decimals: 1, unit: "m/s²",
+          distractors: ["F / m", "(F + f) / m", "F - f", "(F - f) * m"],
+          figure: (v, f) => yatay(f, { nes: (f, yz) => f.nesne("crate", 110, yz - 34, 64, 34, "m"), F: "F = " + f.$("F") + " N", f: "f = " + f.$("f") + " N", ek: "m = " + f.$("m") + " kg" }),
+          text: X((w) => w("Yatay zeminde duran {m} kg kütleli bir sandık yatay {F} N'luk kuvvetle itiliyor; zemin sandığa harekete zıt yönde {f} N sürtünme kuvveti uyguluyor. Sandığın ivmesi kaç m/s²'dir?",
+            "A crate of mass {m} kg on a horizontal floor is pushed with a horizontal force of {F} N while the floor exerts a friction force of {f} N opposite to the motion. What is the acceleration of the crate, in m/s²?",
+            "Eine Kiste der Masse {m} kg auf waagerechtem Boden wird mit einer waagerechten Kraft von {F} N geschoben, während der Boden eine Reibungskraft von {f} N entgegen der Bewegung ausübt. Wie groß ist die Beschleunigung der Kiste in m/s²?")),
+          steps: X((w) => [
+            w("Net kuvvet itme kuvveti ile sürtünme kuvvetinin farkıdır: F_net = F − f = {=F-f:0} N.", "The net force is the push minus friction: F_net = F − f = {=F-f:0} N.", "Die Nettokraft ist Schubkraft minus Reibung: F_net = F − f = {=F-f:0} N."),
+            w("a = F_net / m = {=F-f:0} / {m} = {=(F-f)/m:1} m/s².", "a = F_net / m = {=F-f:0} / {m} = {=(F-f)/m:1} m/s².", "a = F_net / m = {=F-f:0} / {m} = {=(F-f)/m:1} m/s².")]),
+        },
+        { // k3 sürtünmesiz eğik düzlem: a = g·h/L
+          vars: { h: { values: [1, 2, 3, 4] }, L: { values: [5, 10] } },
+          where: "h < L / 2 + 0.5",
+          answer: "10 * h / L", decimals: 1, unit: "m/s²",
+          distractors: ["10 * L / h", "10", "10 * h", "5 * h / L"],
+          figure: (v, f) => {
+            const s = f.svg(320, 140), o = { x: 40, yb: 120, L: 230, aci: Math.asin(v.h / v.L) * 180 / Math.PI, aciEt: "", blok: { s: 0.5, et: "m" }, zemin: false };
+            s.add(f.egikDuzlem(o), f.text(250, 70, "h = " + f.$("h") + " m", { a: "start", halo: true }), f.text(120, 90, "L = " + f.$("L") + " m", { a: "end", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Sürtünmesiz eğik bir düzlemin uzunluğu {L} m, yüksekliği {h} m'dir. Düzlemin üzerinde serbest bırakılan bir blok, düzlem boyunca kaç m/s² ivmeyle aşağı kayar? (g = 10 m/s²)",
+            "A frictionless inclined plane is {L} m long and {h} m high. With what acceleration, in m/s², does a block released on it slide down along the plane? (g = 10 m/s²)",
+            "Eine reibungsfreie schiefe Ebene ist {L} m lang und {h} m hoch. Mit welcher Beschleunigung in m/s² gleitet ein darauf losgelassener Block die Ebene hinab? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Düzlem boyunca net kuvvet m·g·sinα; sin α = h/L olduğundan a = g·h / L.", "The net force along the plane is m·g·sinα; since sin α = h/L, a = g·h / L.", "Die Nettokraft längs der Ebene ist m·g·sinα; mit sin α = h/L folgt a = g·h / L."),
+            w("a = 10 · {h} / {L} = {=10*h/L:1} m/s².", "a = 10 · {h} / {L} = {=10*h/L:1} m/s².", "a = 10 · {h} / {L} = {=10*h/L:1} m/s².")]),
+        },
+        { // k4 asansörde tartı: N = m(g + a)
+          vars: { m: { values: [50, 60, 70, 80] }, a: { values: [1, 2, 3] } },
+          answer: "m * (10 + a)", decimals: 0, unit: "N",
+          distractors: ["m * (10 - a)", "m * a", "10 * m", "m * (10 + a) / 2"],
+          figure: (v, f) => {
+            const s = f.svg(320, 140);
+            s.add(f.rect(120, 20, 80, 100, "ln", 1), f.kisi(160, 118, 56, 1), f.arrow(220, 100, 220, 40, "acc", 9), f.text(230, 70, "a = " + f.$("a") + " m/s²", { a: "start", halo: true }), f.text(160, 14, "m = " + f.$("m") + " kg", { halo: true }), f.rect(140, 118, 40, 4, "obj", 1));
+            return s;
+          },
+          text: X((w) => w("Kütlesi {m} kg olan bir kişi, yukarı yönde {a} m/s² ivmeyle hızlanan bir asansörde bulunan bir baskül üzerinde duruyor. Baskül kişiye kaç N'luk tepki kuvveti uygular? (g = 10 m/s²)",
+            "A person of mass {m} kg stands on a scale in an elevator that accelerates upward at {a} m/s². How large is the normal force, in N, that the scale exerts on the person? (g = 10 m/s²)",
+            "Eine Person der Masse {m} kg steht auf einer Waage in einem Aufzug, der mit {a} m/s² nach oben beschleunigt. Wie groß ist die Kraft in N, die die Waage auf die Person ausübt? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Yukarıyı pozitif alırsak: N − m·g = m·a.", "Taking upward as positive: N − m·g = m·a.", "Mit „oben“ als positiv: N − m·g = m·a."),
+            w("N = m·(g + a) = {m} · (10 + {a}) = {=m*(10+a):0} N.", "N = m·(g + a) = {m} · (10 + {a}) = {=m*(10+a):0} N.", "N = m·(g + a) = {m} · (10 + {a}) = {=m*(10+a):0} N.")]),
+        },
+        { // k5 bitişik iki kütle: ortak ivme
+          vars: { m1: { values: [2, 3, 4] }, m2: { values: [6, 8] }, F: { values: [20, 30, 40, 50] } },
+          where: "abs(10 * F / (m1 + m2) - round(10 * F / (m1 + m2))) < 0.000001",
+          answer: "F / (m1 + m2)", decimals: 1, unit: "m/s²",
+          distractors: ["F / m1", "F / m2", "F * (m1 + m2)", "F / (m1 * m2)"],
+          figure: (v, f) => yatay(f, { zemin: "buz", nes: (f, yz) => f.nesne("block", 70, yz - 30, 56, 30, "m₁") + f.nesne("block", 126, yz - 30, 56, 30, "m₂"), F: "F = " + f.$("F") + " N", ek: "m₁ = " + f.$("m1") + " kg, m₂ = " + f.$("m2") + " kg" }),
+          text: X((w) => w("Sürtünmesiz yatay düzlemde birbirine değen {m1} kg ve {m2} kg kütleli iki blok, {m1} kg'lık bloğa uygulanan yatay {F} N'luk kuvvetle birlikte hareket ediyor. Blokların ortak ivmesi kaç m/s²'dir?",
+            "Two blocks of masses {m1} kg and {m2} kg touch each other on a frictionless horizontal surface and move together under a horizontal force of {F} N applied to the {m1} kg block. What is their common acceleration, in m/s²?",
+            "Zwei sich berührende Blöcke der Massen {m1} kg und {m2} kg bewegen sich auf einer reibungsfreien waagerechten Fläche gemeinsam unter einer waagerechten Kraft von {F} N, die auf den {m1}-kg-Block wirkt. Wie groß ist ihre gemeinsame Beschleunigung in m/s²?")),
+          steps: X((w) => [
+            w("İki blok birlikte hareket eder: F = (m₁ + m₂)·a.", "The two blocks move together: F = (m₁ + m₂)·a.", "Beide Blöcke bewegen sich gemeinsam: F = (m₁ + m₂)·a."),
+            w("a = {F} / ({m1} + {m2}) = {=F/(m1+m2):1} m/s².", "a = {F} / ({m1} + {m2}) = {=F/(m1+m2):1} m/s².", "a = {F} / ({m1} + {m2}) = {=F/(m1+m2):1} m/s².")]),
+        },
+      ],
+    });
+  }
+
 })();
