@@ -86,6 +86,85 @@
       "{if:k == 1|A cook notices that the brine (salt water) prepared for pickles is too salty.|{if:k == 2|A student notices that the salt water prepared for a floating-egg experiment is too dense.|A fisherman wants to dilute the salt water prepared for storing fish.}} The container holds {V1} cm³ of salt water of density {dT} g/cm³. To lower its density to {dH} g/cm³, pure water (ρ<sub>water</sub> = 1 g/cm³) is added. How many cm³ of water must be added? (The total volume does not change on mixing; the mixture is uniform.)",
       "{if:k == 1|Ein Koch bemerkt, dass die Salzlake für eingelegtes Gemüse zu salzig ist.|{if:k == 2|Eine Schülerin bemerkt, dass das Salzwasser für einen Versuch mit einem schwimmenden Ei zu dicht ist.|Ein Fischer möchte das Salzwasser verdünnen, in dem er Fische aufbewahrt.}} Im Gefäß sind {V1} cm³ Salzwasser der Dichte {dT} g/cm³. Um die Dichte auf {dH} g/cm³ zu senken, wird reines Wasser (ρ<sub>Wasser</sub> = 1 g/cm³) zugegeben. Wie viele cm³ Wasser müssen zugegeben werden? (Beim Mischen ändert sich das Gesamtvolumen nicht; die Mischung ist homogen.)",
     ),
+    scenarios: [
+      {},
+      { // 2: yumurta deneyi — eklenen sudan sonra özkütle
+        vars: {
+          V1: { values: [200, 250, 300, 400, 500, 600, 800, 1000] }, Vw: { values: [100, 150, 200, 250, 300, 400, 500] }, dT: { values: [1.1, 1.12, 1.15, 1.18, 1.2, 1.24] },
+          dH: "(dT * V1 + Vw) / (V1 + Vw)",
+          e1: "(dT + 1) / 2", e2: "(dT * V1 + Vw) / V1", e3: "(dT * V1 + Vw) / Vw", e4: "dT * V1 / (V1 + Vw)",
+        },
+        where: [isInt("dH * 1000"), "dH > 1.0", ...distinct(["dH", "e1", "e2", "e3", "e4"], 3)],
+        answer: "dH", decimals: 3, unit: "g/cm³", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Bir öğrenci, yumurtanın yüzmesini incelemek için özkütlesi {dT} g/cm³ olan {V1} cm³ tuzlu suya {Vw} cm³ saf su (d = 1 g/cm³) ekleyip karıştırıyor. Karışımın özkütlesi kaç g/cm³ olur? (Sıvılar karışınca toplam hacim değişmez.)",
+          "To study how an egg floats, a student adds {Vw} cm³ of pure water (ρ = 1 g/cm³) to {V1} cm³ of salt water of density {dT} g/cm³ and stirs. What is the density of the mixture in g/cm³? (The total volume does not change on mixing.)",
+          "Um das Schwimmen eines Eies zu untersuchen, gibt eine Schülerin {Vw} cm³ reines Wasser (ρ = 1 g/cm³) zu {V1} cm³ Salzwasser der Dichte {dT} g/cm³ und rührt um. Wie groß ist die Dichte der Mischung in g/cm³? (Beim Mischen ändert sich das Gesamtvolumen nicht.)",
+        ),
+        steps: {
+          tr: ["Tuzlu suyun kütlesi {dT} · {V1} = {=dT*V1:1} g; eklenen suyun kütlesi {Vw} g.", "Toplam kütle {=dT*V1+Vw:1} g, toplam hacim {=V1+Vw} cm³.", "d = {=dT*V1+Vw:1} / {=V1+Vw} = {dH:3} g/cm³. (Özkütleleri ortalamak, {e1:3}, yanlıştır; hacimler eşit değildir.)"],
+          en: ["Mass of the salt water {dT} · {V1} = {=dT*V1:1} g; mass of the added water {Vw} g.", "Total mass {=dT*V1+Vw:1} g, total volume {=V1+Vw} cm³.", "ρ = {=dT*V1+Vw:1} / {=V1+Vw} = {dH:3} g/cm³. (Averaging the densities, {e1:3}, is wrong; the volumes are not equal.)"],
+          de: ["Masse des Salzwassers {dT} · {V1} = {=dT*V1:1} g; Masse des zugegebenen Wassers {Vw} g.", "Gesamtmasse {=dT*V1+Vw:1} g, Gesamtvolumen {=V1+Vw} cm³.", "ρ = {=dT*V1+Vw:1} / {=V1+Vw} = {dH:3} g/cm³. (Die Dichten zu mitteln, {e1:3}, ist falsch; die Volumina sind nicht gleich.)"],
+        },
+      },
+      { // 3: tuz ekleme — çözünürken hacim değişmez
+        vars: {
+          V1: { values: [500, 800, 1000, 1500, 2000] }, dT: { values: [1.02, 1.04, 1.05, 1.06, 1.08] }, dH: { values: [1.1, 1.12, 1.14, 1.15, 1.18, 1.2] },
+          ms: "V1 * (dH - dT)",
+          e1: "V1 * (dH - dT) / dH", e2: "V1 * (dH - 1)", e3: "V1 * (dH - dT) / (dH - 1)", e4: "V1 * (dH - dT) * dT",
+        },
+        where: ["dH > dT + 0.03", isInt("ms"), ...distinct(["ms", "e1", "e2", "e3", "e4"], 0)],
+        answer: "ms", decimals: 0, unit: "g", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Bir öğrenci, yumurtayı yüzdürmek için özkütlesi {dT} g/cm³ olan {V1} cm³ tuzlu suyun özkütlesini {dH} g/cm³'e çıkarmak istiyor. Bunun için kaba kaç g tuz eklemelidir? (Tuz çözünürken toplam hacim değişmez kabul edilir.)",
+          "To make an egg float, a student wants to raise the density of {V1} cm³ of salt water of density {dT} g/cm³ to {dH} g/cm³. How many grams of salt must be added? (The total volume is taken as unchanged when the salt dissolves.)",
+          "Damit ein Ei schwimmt, will eine Schülerin die Dichte von {V1} cm³ Salzwasser der Dichte {dT} g/cm³ auf {dH} g/cm³ erhöhen. Wie viel Gramm Salz müssen zugegeben werden? (Beim Lösen des Salzes bleibt das Gesamtvolumen unverändert.)",
+        ),
+        steps: {
+          tr: ["Hacim değişmez: V = {V1} cm³. Hedef kütle d<sub>H</sub> · V = {dH} · {V1} = {=dH*V1:1} g.", "Başlangıç kütlesi {dT} · {V1} = {=dT*V1:1} g.", "Eklenecek tuz = {=dH*V1:1} − {=dT*V1:1} = {ms:0} g."],
+          en: ["The volume does not change: V = {V1} cm³. Target mass ρ<sub>H</sub> · V = {dH} · {V1} = {=dH*V1:1} g.", "Initial mass {dT} · {V1} = {=dT*V1:1} g.", "Salt to add = {=dH*V1:1} − {=dT*V1:1} = {ms:0} g."],
+          de: ["Das Volumen bleibt gleich: V = {V1} cm³. Zielmasse ρ<sub>H</sub> · V = {dH} · {V1} = {=dH*V1:1} g.", "Anfangsmasse {dT} · {V1} = {=dT*V1:1} g.", "Zuzugebendes Salz = {=dH*V1:1} − {=dT*V1:1} = {ms:0} g."],
+        },
+      },
+      { // 4: buharlaştırma ile yoğunlaştırma
+        vars: {
+          V1: { values: [500, 800, 1000, 1500, 2000] }, dT: { values: [1.02, 1.04, 1.05, 1.06, 1.08] }, dH: { values: [1.1, 1.12, 1.15, 1.2, 1.25] },
+          Ve: "V1 * (dH - dT) / (dH - 1)", Vf: "V1 - Ve",
+          e1: "V1 * (dH - dT)", e2: "V1 * (dH - dT) / dH", e3: "Vf", e4: "V1 * (dH - dT) / dT",
+        },
+        where: ["dH > dT + 0.03", isInt("Ve"), "Ve >= 50", ...distinct(["Ve", "e1", "e2", "e3", "e4"], 0)],
+        answer: "Ve", decimals: 0, unit: "cm³", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Bir tuzlada özkütlesi {dT} g/cm³ olan {V1} cm³ deniz suyu güneşte bekletilerek özkütlesi {dH} g/cm³ olana kadar buharlaştırılıyor (tuz buharlaşmaz, d<sub>su</sub> = 1 g/cm³; çözünmüş tuzun hacmi ihmal edilir). Kaç cm³ su buharlaşmıştır?",
+          "In a saltern, {V1} cm³ of sea water of density {dT} g/cm³ is left in the sun until its density reaches {dH} g/cm³ (the salt does not evaporate, ρ<sub>water</sub> = 1 g/cm³; the volume of the dissolved salt is neglected). How many cm³ of water have evaporated?",
+          "In einer Saline wird {V1} cm³ Meerwasser der Dichte {dT} g/cm³ in der Sonne gelassen, bis seine Dichte {dH} g/cm³ erreicht (das Salz verdunstet nicht, ρ<sub>Wasser</sub> = 1 g/cm³; das Volumen des gelösten Salzes wird vernachlässigt). Wie viel cm³ Wasser sind verdunstet?",
+        ),
+        steps: {
+          tr: ["Tuz kütlesi değişmez: tuz = {dT}·{V1} − {V1} = {=(dT-1)*V1:1} g (sudan arta kalan).", "Son hacim V<sub>f</sub> için {dH}·V<sub>f</sub> − V<sub>f</sub> = {=(dT-1)*V1:1} → V<sub>f</sub> = {=(dT-1)*V1:1} / {=dH-1:2} = {Vf:0} cm³.", "Buharlaşan su = {V1} − {Vf:0} = {Ve:0} cm³."],
+          en: ["The mass of salt does not change: salt = {dT}·{V1} − {V1} = {=(dT-1)*V1:1} g (what exceeds the water).", "For the final volume V<sub>f</sub>: {dH}·V<sub>f</sub> − V<sub>f</sub> = {=(dT-1)*V1:1} → V<sub>f</sub> = {=(dT-1)*V1:1} / {=dH-1:2} = {Vf:0} cm³.", "Evaporated water = {V1} − {Vf:0} = {Ve:0} cm³."],
+          de: ["Die Salzmasse bleibt gleich: Salz = {dT}·{V1} − {V1} = {=(dT-1)*V1:1} g (der Überschuss gegenüber Wasser).", "Für das Endvolumen V<sub>f</sub>: {dH}·V<sub>f</sub> − V<sub>f</sub> = {=(dT-1)*V1:1} → V<sub>f</sub> = {=(dT-1)*V1:1} / {=dH-1:2} = {Vf:0} cm³.", "Verdunstetes Wasser = {V1} − {Vf:0} = {Ve:0} cm³."],
+        },
+      },
+      { // 5: iki tuzlu suyu karıştırma
+        vars: {
+          V1: { values: [200, 300, 400, 500, 600, 800] }, dT: { values: [1.12, 1.16, 1.2, 1.24] }, dB: { values: [1, 1.02, 1.04, 1.06] }, dH: { values: [1.06, 1.08, 1.1, 1.12, 1.14] },
+          Vb: "V1 * (dT - dH) / (dH - dB)",
+          e1: "V1 * (dH - dB) / (dT - dH)", e2: "V1 * (dT - dH)", e3: "V1 * (dT - dH) / dH", e4: "V1 * (dT - dB) / (dH - dB)",
+        },
+        where: ["dB < dH - 0.01", "dH < dT - 0.01", isInt("Vb"), "Vb >= 50", "Vb <= 2000", ...distinct(["Vb", "e1", "e2", "e3", "e4"], 0)],
+        answer: "Vb", decimals: 0, unit: "cm³", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Bir turşucu, özkütlesi {dT} g/cm³ olan {V1} cm³ salamurayı, özkütlesi {dB} g/cm³ olan daha seyrek tuzlu suyla karıştırarak özkütlesi {dH} g/cm³ olan salamura elde etmek istiyor. Seyrek tuzlu sudan kaç cm³ kullanmalıdır? (Toplam hacim değişmez.)",
+          "A pickle maker wants to mix {V1} cm³ of brine of density {dT} g/cm³ with weaker salt water of density {dB} g/cm³ to obtain brine of density {dH} g/cm³. How many cm³ of the weaker salt water must be used? (The total volume does not change.)",
+          "Ein Gemüsekonservierer will {V1} cm³ Salzlake der Dichte {dT} g/cm³ mit schwächerem Salzwasser der Dichte {dB} g/cm³ mischen, um Lake der Dichte {dH} g/cm³ zu erhalten. Wie viel cm³ des schwächeren Salzwassers muss er verwenden? (Das Gesamtvolumen ändert sich nicht.)",
+        ),
+        steps: {
+          tr: ["Kütle korunur: {dT}·{V1} + {dB}·V = {dH}·({V1} + V).", "{=dT*V1:1} − {=dH*V1:1} = V·({dH} − {dB}) → {=V1*(dT-dH):1} = V · {=dH-dB:2}.", "V = {=V1*(dT-dH):1} / {=dH-dB:2} = {Vb:0} cm³."],
+          en: ["Mass is conserved: {dT}·{V1} + {dB}·V = {dH}·({V1} + V).", "{=dT*V1:1} − {=dH*V1:1} = V·({dH} − {dB}) → {=V1*(dT-dH):1} = V · {=dH-dB:2}.", "V = {=V1*(dT-dH):1} / {=dH-dB:2} = {Vb:0} cm³."],
+          de: ["Die Masse bleibt erhalten: {dT}·{V1} + {dB}·V = {dH}·({V1} + V).", "{=dT*V1:1} − {=dH*V1:1} = V·({dH} − {dB}) → {=V1*(dT-dH):1} = V · {=dH-dB:2}.", "V = {=V1*(dT-dH):1} / {=dH-dB:2} = {Vb:0} cm³."],
+        },
+      },
+    ],
   });
 
   // ---------- 2) Alkol–su karışımında hacim azalması (çok adımlı) ----------
@@ -216,6 +295,85 @@
       "To measure the density of sand grains, a student pours {m} g of dry sand into an empty measuring cylinder; the top of the sand reaches the {Vk} cm³ mark. She then slowly pours {Vs} cm³ of water into the cylinder. The water fills all the gaps between the grains and rises above the sand, and the water level reaches the {Vt} cm³ mark (no air bubbles remain, and the grains do not absorb water). What is the density of the sand grains in g/cm³?",
       "Um die Dichte von Sandkörnern zu messen, schüttet eine Schülerin {m} g trockenen Sand in einen leeren Messzylinder; die Oberfläche des Sandes erreicht die Marke {Vk} cm³. Dann gießt sie langsam {Vs} cm³ Wasser hinein. Das Wasser füllt alle Lücken zwischen den Körnern, steigt über den Sand, und der Wasserspiegel erreicht die Marke {Vt} cm³ (es bleiben keine Luftblasen, die Körner saugen kein Wasser auf). Wie groß ist die Dichte der Sandkörner in g/cm³?",
     ),
+    scenarios: [
+      {},
+      { // 2: toprak örneği — gözeneklilik yüzdesi
+        vars: {
+          Vk: { values: [60, 80, 100, 120, 140, 160] }, p: { values: [0.3, 0.35, 0.4, 0.45] }, Vs: { values: [40, 50, 60, 70, 80, 90, 100, 120] },
+          Vg: "Vk * (1 - p)", Vt: "Vg + Vs", pc: "100 * p",
+          e1: "100 * Vs / Vk", e2: "100 * (Vt - Vk) / Vk", e3: "100 * Vs / Vt", e4: "100 * Vg / Vk",
+        },
+        where: [isInt("Vg"), "Vs >= p * Vk + 10", ...distinct(["pc", "e1", "e2", "e3", "e4"], 0)],
+        answer: "pc", decimals: 0, unit: "%", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Bir ziraat laboratuvarında kuru toprak örneği boş bir dereceli silindire dökülüyor; toprağın üst yüzeyi {Vk} cm³ çizgisine geliyor. Üzerine yavaşça {Vs} cm³ su dökülüyor; su toprak taneleri arasındaki boşlukların tamamını doldurup toprağın üstüne çıkıyor ve su seviyesi {Vt} cm³ oluyor (tanelerde hava kabarcığı kalmıyor, taneler su emmiyor değil). Toprak örneğinin hacminin yüzde kaçı boşluktur?",
+          "In an agricultural laboratory a dry soil sample is poured into an empty measuring cylinder; the top of the soil reaches the {Vk} cm³ mark. Then {Vs} cm³ of water is poured in slowly; the water fills all the gaps between the grains and rises above the soil, and the water level reaches {Vt} cm³ (no air bubbles remain, and the grains do not absorb water). What percentage of the volume of the soil sample is void space?",
+          "In einem Agrarlabor wird trockene Bodenprobe in einen leeren Messzylinder geschüttet; die Oberfläche erreicht die Marke {Vk} cm³. Dann werden langsam {Vs} cm³ Wasser zugegeben; das Wasser füllt alle Lücken zwischen den Körnern und steigt über den Boden, der Wasserspiegel erreicht {Vt} cm³ (keine Luftblasen, die Körner saugen kein Wasser auf). Wie viel Prozent des Volumens der Bodenprobe sind Hohlraum?",
+        ),
+        steps: {
+          tr: ["Boşluklara giren su = dökülen su − toprağın üstüne çıkan su: {Vs} − ({Vt} − {Vk}) = {=Vs-(Vt-Vk):0} cm³.", "Bu hacim boşluk hacmidir; toprak örneğinin hacmi {Vk} cm³.", "Boşluk oranı = {=Vs-(Vt-Vk):0} / {Vk} · 100 = %{pc:0}."],
+          en: ["Water that entered the gaps = water poured − water that stands above the soil: {Vs} − ({Vt} − {Vk}) = {=Vs-(Vt-Vk):0} cm³.", "This is the void volume; the soil sample occupies {Vk} cm³.", "Void fraction = {=Vs-(Vt-Vk):0} / {Vk} · 100 = {pc:0}%."],
+          de: ["In die Lücken gelangtes Wasser = zugegossenes Wasser − Wasser über dem Boden: {Vs} − ({Vt} − {Vk}) = {=Vs-(Vt-Vk):0} cm³.", "Das ist das Hohlraumvolumen; die Bodenprobe nimmt {Vk} cm³ ein.", "Hohlraumanteil = {=Vs-(Vt-Vk):0} / {Vk} · 100 = {pc:0} %."],
+        },
+      },
+      { // 3: nemli çakıl — kütle farkından boşluk
+        vars: {
+          Vk: { values: [60, 80, 100, 120, 140, 160] }, p: { values: [0.3, 0.35, 0.4, 0.45] }, dg: { values: [2.5, 2.6, 2.65, 2.7, 2.8] },
+          Vg: "Vk * (1 - p)", m: "dg * Vg", w: "Vk * p", M: "m + w",
+          e1: "m / Vk", e2: "M / Vk", e3: "M / (Vk - w)", e4: "m / w",
+        },
+        where: [isInt("Vg"), isInt("m * 10"), ...distinct(["dg", "e1", "e2", "e3", "e4"], 2)],
+        answer: "dg", decimals: 2, unit: "g/cm³", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Bir inşaat laboratuvarında dereceli bir kaba kuru çakıl dökülüyor; çakılın üst yüzeyi {Vk} cm³ çizgisine geliyor ve çakılın kütlesi {m:1} g ölçülüyor. Çakıl tanelerinin arasındaki boşluklar suyla tamamen doldurulup fazla su alındığında (taneler su emmiyor) çakılın kütlesi {M:1} g oluyor. Çakıl tanelerinin özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³)",
+          "In a construction laboratory dry gravel is poured into a graduated container; its top reaches the {Vk} cm³ mark and the gravel's mass is measured as {m:1} g. When the gaps between the pebbles are completely filled with water and the excess water is removed (the pebbles do not absorb water), the mass becomes {M:1} g. What is the density of the pebbles in g/cm³? (ρ<sub>water</sub> = 1 g/cm³)",
+          "In einem Baulabor wird trockener Kies in ein Messgefäß geschüttet; die Oberfläche erreicht die Marke {Vk} cm³ und die Masse des Kieses beträgt {m:1} g. Werden die Lücken zwischen den Kieseln vollständig mit Wasser gefüllt und überschüssiges Wasser entfernt (die Kiesel saugen kein Wasser auf), beträgt die Masse {M:1} g. Wie groß ist die Dichte der Kiesel in g/cm³? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        ),
+        steps: {
+          tr: ["Boşluklardaki suyun kütlesi {M:1} − {m:1} = {w:0} g; d<sub>su</sub> = 1 g/cm³ olduğundan boşluk hacmi {w:0} cm³.", "Tanelerin hacmi {Vk} − {w:0} = {Vg:0} cm³.", "d = {m:1} / {Vg:0} = {dg:2} g/cm³. (Dökme özkütle {m:1} / {Vk} = {e1:2} g/cm³ taneciklerin özkütlesi değildir.)"],
+          en: ["Mass of water in the gaps {M:1} − {m:1} = {w:0} g; with ρ<sub>water</sub> = 1 g/cm³ the void volume is {w:0} cm³.", "Volume of the pebbles {Vk} − {w:0} = {Vg:0} cm³.", "ρ = {m:1} / {Vg:0} = {dg:2} g/cm³. (The bulk density {m:1} / {Vk} = {e1:2} g/cm³ is not the density of the pebbles.)"],
+          de: ["Masse des Wassers in den Lücken {M:1} − {m:1} = {w:0} g; mit ρ<sub>Wasser</sub> = 1 g/cm³ ist das Hohlraumvolumen {w:0} cm³.", "Volumen der Kiesel {Vk} − {w:0} = {Vg:0} cm³.", "ρ = {m:1} / {Vg:0} = {dg:2} g/cm³. (Die Schüttdichte {m:1} / {Vk} = {e1:2} g/cm³ ist nicht die Dichte der Kiesel.)"],
+        },
+      },
+      { // 4: cam bilyeler — su eklenince seviye
+        vars: {
+          Vk: { values: [100, 150, 200, 250] }, p: { values: [0.35, 0.4] }, dg: { values: [2.5] }, Vs: { values: [80, 100, 120, 150, 200] },
+          Vg: "Vk * (1 - p)", m: "dg * Vg", Vt: "Vs + Vg",
+          e1: "Vk + Vs", e2: "Vs + m", e3: "Vk + Vs - Vg", e4: "Vs",
+        },
+        where: [isInt("Vg"), isInt("m * 10"), "Vs >= p * Vk + 10", ...distinct(["Vt", "e1", "e2", "e3", "e4"], 0)],
+        answer: "Vt", decimals: 0, unit: "cm³", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Bir kavanozdaki kuru cam bilyeler (d = {dg} g/cm³) dereceli bir silindire dökülüyor; bilyelerin üst yüzeyi {Vk} cm³ çizgisine geliyor ve toplam kütleleri {m:0} g oluyor. Silindire yavaşça {Vs} cm³ su dökülüyor; su bilyeler arasındaki boşlukları doldurup bilyelerin üstüne çıkıyor. Su seviyesi kaç cm³ çizgisinde olur?",
+          "Dry glass marbles (ρ = {dg} g/cm³) from a jar are poured into a measuring cylinder; their top surface reaches the {Vk} cm³ mark and their total mass is {m:0} g. {Vs} cm³ of water is poured in slowly; it fills the gaps between the marbles and rises above them. At which mark does the water level stand, in cm³?",
+          "Trockene Glasmurmeln (ρ = {dg} g/cm³) aus einem Glas werden in einen Messzylinder geschüttet; ihre Oberfläche erreicht die Marke {Vk} cm³, ihre Gesamtmasse beträgt {m:0} g. Dann werden langsam {Vs} cm³ Wasser zugegeben; es füllt die Lücken zwischen den Murmeln und steigt darüber. Bei welcher Marke steht der Wasserspiegel in cm³?",
+        ),
+        steps: {
+          tr: ["Bilyelerin gerçek hacmi {m:0} / {dg} = {Vg:0} cm³; aralarındaki boşluk {Vk} − {Vg:0} = {=Vk-Vg:0} cm³.", "Su önce boşlukları doldurur, geri kalanı bilyelerin üstünde durur.", "Son seviye = bilye hacmi + su hacmi = {Vg:0} + {Vs} = {Vt:0} cm³. ({Vk} + {Vs} = {e1:0} cm³ olamaz: boşluklar hacim eklemez.)"],
+          en: ["True volume of the marbles {m:0} / {dg} = {Vg:0} cm³; the gaps between them {Vk} − {Vg:0} = {=Vk-Vg:0} cm³.", "The water fills the gaps first; the rest stands above the marbles.", "Final level = marbles + water = {Vg:0} + {Vs} = {Vt:0} cm³. ({Vk} + {Vs} = {e1:0} cm³ is impossible: the gaps add no volume.)"],
+          de: ["Wahres Volumen der Murmeln {m:0} / {dg} = {Vg:0} cm³; die Lücken dazwischen {Vk} − {Vg:0} = {=Vk-Vg:0} cm³.", "Das Wasser füllt zuerst die Lücken; der Rest steht über den Murmeln.", "Endstand = Murmeln + Wasser = {Vg:0} + {Vs} = {Vt:0} cm³. ({Vk} + {Vs} = {e1:0} cm³ ist unmöglich: die Lücken fügen kein Volumen hinzu.)"],
+        },
+      },
+      { // 5: deniz kumu — boşlukları doldurmak için gereken su
+        vars: {
+          Vk: { values: [100, 150, 200, 250, 300, 400] }, dg: { values: [2.5, 2.6, 2.65, 2.7, 2.8] }, p: { values: [0.3, 0.35, 0.4, 0.45] },
+          Vg: "Vk * (1 - p)", m: "dg * Vg", W: "Vk - m / dg",
+          e1: "m / dg", e2: "Vk - m / 2", e3: "Vk * (1 - 1 / dg)", e4: "Vk - m / (dg + 1)",
+        },
+        where: [isInt("Vg"), isInt("m * 10"), ...distinct(["W", "e1", "e2", "e3", "e4"], 0)],
+        answer: "W", decimals: 0, unit: "cm³", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Bir kum havuzundaki kuru deniz kumundan alınan örnek bir kaba doldurulduğunda {Vk} cm³ hacim kaplıyor ve kütlesi {m:1} g oluyor. Kum tanelerinin özkütlesi {dg} g/cm³ ise örneğin tane araları boşluklarını tamamen doldurmak için kaç cm³ su gerekir?",
+          "A sample of dry sea sand from a sandpit fills a container to a volume of {Vk} cm³ and has a mass of {m:1} g. If the density of the sand grains is {dg} g/cm³, how many cm³ of water are needed to fill the gaps between the grains completely?",
+          "Eine Probe trockenen Meeressandes aus einer Sandgrube füllt ein Gefäß auf {Vk} cm³ und hat die Masse {m:1} g. Wie viel cm³ Wasser sind nötig, um die Lücken zwischen den Körnern vollständig zu füllen, wenn die Dichte der Sandkörner {dg} g/cm³ beträgt?",
+        ),
+        steps: {
+          tr: ["Tanelerin gerçek hacmi V<sub>g</sub> = m / d = {m:1} / {dg} = {Vg:0} cm³.", "Boşluk hacmi = örneğin hacmi − tanelerin hacmi = {Vk} − {Vg:0} = {W:0} cm³.", "Gereken su {W:0} cm³'tür. (Kütlenin yarısını hacimden çıkarmak, {e2:0}, anlamsızdır.)"],
+          en: ["True volume of the grains V<sub>g</sub> = m / ρ = {m:1} / {dg} = {Vg:0} cm³.", "Void volume = volume of the sample − volume of the grains = {Vk} − {Vg:0} = {W:0} cm³.", "The water needed is {W:0} cm³. (Subtracting half the mass from the volume, {e2:0}, is meaningless.)"],
+          de: ["Wahres Volumen der Körner V<sub>g</sub> = m / ρ = {m:1} / {dg} = {Vg:0} cm³.", "Hohlraumvolumen = Probenvolumen − Kornvolumen = {Vk} − {Vg:0} = {W:0} cm³.", "Nötig sind {W:0} cm³ Wasser. (Die halbe Masse vom Volumen abzuziehen, {e2:0}, ist sinnlos.)"],
+        },
+      },
+    ],
   });
 
   // ---------- 4) İki sıvının kütle–hacim grafiği: karışımın özkütlesi (grafikli, çok adımlı) ----------

@@ -2232,6 +2232,12 @@ const SOLVERS = {
   "yazili-madde-tasirma-ozkutle": { parts: { 0: (s) => s.m / s.V, 2: (s) => s.M / (s.m / s.V) } },
   // --- madde ve özellikleri, 3. tur (fizik-madde-gel3.js): ikiye bölme, gözenek hacmi, grafik noktaları, kap kap hesap ---
   "fiz9-madde-salamura-su-ekleme": (s) => {
+    // kurgu 2: su eklenince özkütle; 3: eklenecek tuz (hacim sabit); 4: buharlaşan su; 5: seyrek tuzlu su hacmi
+    const k = s.kurgu || 1;
+    if (k === 2) return (s.dT * s.V1 + s.Vw) / (s.V1 + s.Vw);
+    if (k === 3) return s.dH * s.V1 - s.dT * s.V1;
+    if (k === 4) { const salt = (s.dT - 1) * s.V1; return s.V1 - salt / (s.dH - 1); }
+    if (k === 5) { let lo = 0, hi = 1e6; for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; const d = (s.dT * s.V1 + s.dB * mid) / (s.V1 + mid); if (d > s.dH) lo = mid; else hi = mid; } return (lo + hi) / 2; }
     const dens = (w) => (s.dT * s.V1 + w) / (s.V1 + w);            // w cm³ su eklenince özkütle (azalan)
     let lo = 0, hi = 1e5;
     for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (dens(mid) > s.dH) lo = mid; else hi = mid; }
@@ -2248,6 +2254,12 @@ const SOLVERS = {
     return (s.ma + mW) / (vAlc + s.Vs - shrink);
   },
   "fiz9-madde-kum-tanecik-ozkutle": (s) => {
+    // kurgu 2: gözeneklilik %; 3: nemli çakıl (kütle farkı → boşluk); 4: cam bilye son seviye; 5: boşluğu dolduracak su
+    const k = s.kurgu || 1;
+    if (k === 2) return (100 * (s.Vs - (s.Vt - s.Vk))) / s.Vk;
+    if (k === 3) return s.m / (s.Vk - (s.M - s.m));
+    if (k === 4) { const Vg = s.m / s.dg; return s.Vs + Vg; }
+    if (k === 5) return s.Vk - s.m / s.dg;
     const above = s.Vt - s.Vk, inPores = s.Vs - above;             // kumun üstündeki ve boşluklardaki su
     return s.m / (s.Vk - inPores);
   },
