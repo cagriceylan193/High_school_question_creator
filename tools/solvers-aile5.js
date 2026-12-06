@@ -96,4 +96,49 @@ const acikRod = (s) => {
 };
 S["fiz11-tork-cubuk-ip-acik"] = { parts: { 0: (s) => acikRod(s).T, 1: (s) => acikRod(s).H, 2: (s) => acikRod(s).V } };
 
+// ======================== momentum ========================
+// İki cisimli merkezî çarpışma: bağıl hızdan indirgenmiş kütleyle impuls (e = 0 yapışma, e = 1 esnek)
+function imp(m1, u1, m2, u2, e) {
+  const mu = m1 * m2 / (m1 + m2), J = (1 + e) * mu * (u1 - u2);
+  return [u1 - J / m1, u2 + J / m2];
+}
+// itişme: sinüs darbeli eşit-zıt iç kuvvet; 1. cismin hızı v1 olacak biçimde genlik ikili aramayla bulunur → [a, b]
+function push(m1, m2, v1) {
+  const n = 4000, dt = 0.02 / n;
+  const run = (A) => { let a = 0, b = 0; for (let i = 0; i < n; i++) { const F = A * Math.sin(Math.PI * (i + 0.5) / n); a += F / m1 * dt; b += F / m2 * dt; } return [a, b]; };
+  let lo = 0, hi = 1e7;
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (run(mid)[0] < v1) lo = mid; else hi = mid; }
+  return run((lo + hi) / 2);
+}
+// yapışma kurguları: ikinci cismin işaretli hızı (kurgu 1, 3, 5 zıt yön)
+const zitK = (k) => k === 1 || k === 3 || k === 5;
+S["fiz12-momentum-yapisma-hareketli-kolay"] = (s) => imp(s.m1, s.v1, s.m2, zitK(s.kurgu) ? -s.v2 : s.v2, 0)[0];
+const zitA = (k) => k === 1 || k === 3;
+const yapAcik = (s) => { const u = zitA(s.kurgu) ? -s.v2 : s.v2, [a, b] = imp(s.m1, s.v1, s.m2, u, 0); return { u, a, b }; };
+S["fiz12-momentum-yapisma-hareketli-acik"] = { parts: {
+  0: (s) => yapAcik(s).a,
+  1: (s) => { const { u } = yapAcik(s); return s.m1 * s.v1 + s.m2 * u; },
+  2: (s) => { const { u, a, b } = yapAcik(s); return 0.5 * s.m1 * s.v1 ** 2 + 0.5 * s.m2 * u ** 2 - 0.5 * s.m1 * a ** 2 - 0.5 * s.m2 * b ** 2; },
+} };
+S["fiz12-momentum-itisme-kolay"] = (s) => push(s.m1, s.m2, s.v1)[1];
+S["fiz12-momentum-itisme-acik"] = { parts: {
+  0: (s) => push(s.m1, s.m2, s.v1)[1],
+  1: (s) => { const [a] = push(s.m1, s.m2, s.v1); return s.m1 * a; },
+  2: (s) => { const [a, b] = push(s.m1, s.m2, s.v1); return 0.5 * s.m1 * a * a + 0.5 * s.m2 * b * b; },
+} };
+S["fiz12-momentum-esnek-bilye-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return imp(s.m, s.v1, s.m, 0, 1)[1];
+  if (k === 2) return Math.abs(imp(s.m, s.v1, s.m, -s.v2, 1)[0]);
+  if (k === 3) return imp(s.m, s.v1, s.m, s.v2, 1)[1];
+  if (k === 4) { const b = imp(s.m, s.v1, s.m, 0, 1)[1]; return 0.5 * s.m * b * b; }
+  const [a, b] = imp(s.m, s.v1, s.m, -s.v2, 1); return b - a;
+};
+const esAcik = (s) => { const m1 = 2 * s.m2, [a, b] = imp(m1, s.v, s.m2, 0, 1); return { m1, a, b }; };
+S["fiz12-momentum-esnek-bilye-acik"] = { parts: {
+  0: (s) => esAcik(s).a,
+  1: (s) => esAcik(s).b,
+  2: (s) => { const { m1, a, b } = esAcik(s); return 0.5 * m1 * a * a + 0.5 * s.m2 * b * b; },
+} };
+
 module.exports = S;
