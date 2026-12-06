@@ -527,6 +527,18 @@
   });
 
   // ---------- 5) Yazılı: fotoselli kapı (MEB yazılı biçimi) ----------
+  // Fotoselli kapı kurgularının ortak "yeni ışık elektron sökebilir mi" maddesi (cik: 1 evet, 2 hayır); wd: W'nin ondalık basamağı
+  const fkSecim = (tr, en, de, wd) => ({
+    kind: "select", points: 2,
+    text: T(tr, en, de),
+    options: [T("Evet, sökülür", "Yes, they are ejected", "Ja, sie werden herausgelöst"), T("Hayır, sökülmez", "No, they are not ejected", "Nein, sie werden nicht herausgelöst")],
+    answer: "cik",
+    solution: T(
+      `E = 1240 / {lam2} ≈ {E2:2} eV; bu değer W = {W:${wd}} eV'tan {if:cik == 1|büyüktür: elektron sökülür.|küçüktür: ışık ne kadar güçlü olursa olsun elektron sökülmez.}`,
+      `E = 1240 / {lam2} ≈ {E2:2} eV; this is {if:cik == 1|greater than W = {W:${wd}} eV: electrons are ejected.|less than W = {W:${wd}} eV: no electrons are ejected, however intense the light is.}`,
+      `E = 1240 / {lam2} ≈ {E2:2} eV; das ist {if:cik == 1|größer als W = {W:${wd}} eV: Elektronen werden herausgelöst.|kleiner als W = {W:${wd}} eV: Es werden keine Elektronen herausgelöst, egal wie intensiv das Licht ist.}`),
+  });
+
   QB.add({
     id: "yazili-modern-fotoselli-kapi",
     subject: "fizik", topic: "modern", grade: 12, level: 2,
@@ -599,6 +611,143 @@
           { points: 1, text: T("Elektron sökmek için daha büyük frekanslı ışık gerektiğini belirtir.", "States that light of a higher frequency is needed.", "Gibt an, dass Licht höherer Frequenz nötig ist.") },
         ],
       },
+    ],
+    // Kurgular: 1 ana (mağaza kapısı: E, E_k, foton sayısı); 2 müze hırsız alarmı (durdurma gerilimi, verimli fotosel akımı);
+    // 3 sokak lambası fotoseli (eşik dalga boyundan W, elektron sürati); 4 konveyör ürün sayacı (ölçülen V₀'dan W ve eşik dalga boyu);
+    // 5 UV alev dedektörü (µW düzeyinde güç, saniyedeki foton sayısı).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: müze hırsız alarmı
+        vars: {
+          lam: { values: [248, 310, 400] }, E: "1240 / lam", W: { min: 2.1, max: 2.9, step: 0.1 }, V0: "E - W",
+          P: { values: [1, 2, 4, 5, 8] }, q: { values: [1, 2, 4, 5] }, I: "10 * P * q / E",
+          lam2: { values: [413, 496, 620, 700] }, E2: "1240 / lam2", cik: "if(E2 > W, 1, 2)",
+        },
+        where: ["abs(E2 - W) >= 0.15", "V0 >= 0.2"],
+        text: T(
+          "Bir müzenin hırsız alarm sisteminde, salonun bir köşesindeki lazerden çıkan ışık karşı duvardaki fotosele düşmektedir. Işık demeti kesilince fotoselden geçen akım düşer ve alarm çalar. Lazerin gücü {P} mW, dalga boyu {lam} nm'dir; fotoselin katodundaki metalin bağlanma enerjisi {W} eV'tur. Fotosele gelen her 100 fotonun {q} tanesi bir elektron sökmekte ve sökülen elektronların tümü anoda ulaşmaktadır. (h·c = 1240 eV·nm, 1 eV = 1,6·10<sup>−19</sup> J)",
+          "In the burglar alarm of a museum, light from a laser in a corner of the hall falls on a photocell on the opposite wall. When the beam is blocked, the current through the photocell drops and the alarm sounds. The laser has a power of {P} mW and a wavelength of {lam} nm; the metal of the photocell's cathode has a work function of {W} eV. Of every 100 photons reaching the photocell, {q} eject an electron, and all ejected electrons reach the anode. (h·c = 1240 eV·nm, 1 eV = 1.6·10<sup>−19</sup> J)",
+          "Bei der Alarmanlage eines Museums fällt Licht eines Lasers in einer Ecke des Saals auf eine Fotozelle an der gegenüberliegenden Wand. Wird der Strahl unterbrochen, sinkt der Strom durch die Fotozelle und der Alarm ertönt. Der Laser hat {P} mW Leistung und {lam} nm Wellenlänge; das Kathodenmetall der Fotozelle hat die Austrittsarbeit {W} eV. Von je 100 an der Fotozelle ankommenden Photonen löst {q} ein Elektron aus, und alle herausgelösten Elektronen erreichen die Anode. (h·c = 1240 eV·nm, 1 eV = 1,6·10<sup>−19</sup> J)"),
+        parts: [
+          { kind: "number", points: 2, unit: "eV", answer: "E", decimals: 1,
+            text: T("Lazerin yaydığı bir fotonun enerjisi kaç eV'tur?", "What is the energy of one photon of the laser, in eV?", "Welche Energie in eV hat ein Photon des Lasers?"),
+            solution: T("E = h·c / λ = 1240 / {lam} = {E:1} eV", "E = h·c / λ = 1240 / {lam} = {E:1} eV", "E = h·c / λ = 1240 / {lam} = {E:1} eV") },
+          { kind: "number", points: 2, unit: "V", answer: "V0", decimals: 1,
+            text: T("Sökülen elektronları durduran gerilim (durdurma gerilimi) kaç V'tur?", "What is the stopping voltage of the ejected electrons, in V?", "Wie groß ist die Gegenspannung, die die herausgelösten Elektronen stoppt, in V?"),
+            partial: [{ points: 1, text: T("En büyük kinetik enerjiyi E − W ile bulur.", "Finds the maximum kinetic energy as E − W.", "Bestimmt die maximale kinetische Energie als E − W.") }],
+            solution: T("E<sub>k,maks</sub> = E − W = {E:1} − {W} = {V0:1} eV; e·V<sub>0</sub> = E<sub>k,maks</sub> → V<sub>0</sub> = {V0:1} V", "E<sub>k,max</sub> = E − W = {E:1} − {W} = {V0:1} eV; e·V<sub>0</sub> = E<sub>k,max</sub> → V<sub>0</sub> = {V0:1} V", "E<sub>kin,max</sub> = E − W = {E:1} − {W} = {V0:1} eV; e·U<sub>0</sub> = E<sub>kin,max</sub> → U<sub>0</sub> = {V0:1} V") },
+          { kind: "number", points: 2, unit: "µA", answer: "I", decimals: 1,
+            text: T("Fotoselden geçen akım kaç µA'dır?", "What current flows through the photocell, in µA?", "Welcher Strom in µA fließt durch die Fotozelle?"),
+            partial: [{ points: 1, text: T("Saniyede gelen foton sayısını P / E ile bulur.", "Finds the number of photons per second as P / E.", "Bestimmt die Photonenzahl pro Sekunde als P / E.") }],
+            solution: T("Saniyede gelen foton: N = P / E = {P}·10<sup>−3</sup> / ({=E*1.6:3}·10<sup>−19</sup>) = {=P*10/(E*1.6):2}·10<sup>15</sup>. Elektron sayısı N·{q}/100; I = (N·{q}/100)·e = {I:1} µA", "Photons per second: N = P / E = {P}·10<sup>−3</sup> / ({=E*1.6:3}·10<sup>−19</sup>) = {=P*10/(E*1.6):2}·10<sup>15</sup>. Electrons: N·{q}/100; I = (N·{q}/100)·e = {I:1} µA", "Photonen pro Sekunde: N = P / E = {P}·10<sup>−3</sup> / ({=E*1.6:3}·10<sup>−19</sup>) = {=P*10/(E*1.6):2}·10<sup>15</sup>. Elektronen: N·{q}/100; I = (N·{q}/100)·e = {I:1} µA") },
+          fkSecim("Lazer, dalga boyu {lam2} nm olan bir lazerle değiştirilirse fotoselde elektron sökülür mü?", "If the laser is replaced by one of wavelength {lam2} nm, are electrons ejected in the photocell?", "Werden in der Fotozelle Elektronen herausgelöst, wenn der Laser durch einen mit {lam2} nm Wellenlänge ersetzt wird?", 1),
+          { kind: "text",
+            text: T("Bir teknisyen “Lazerin gücünü yarıya indirirsek fotosel elektron çıkarmayı bırakır ve alarm yanlışlıkla çalar.” diyor. Bu fotoselin katodu için (W = {W} eV) bu görüşü değerlendiriniz.", "A technician says: “If we halve the laser's power, the photocell stops ejecting electrons and the alarm goes off by mistake.” Evaluate this claim for this cathode (W = {W} eV).", "Ein Techniker sagt: „Halbieren wir die Laserleistung, löst die Fotozelle keine Elektronen mehr aus und der Alarm geht fälschlich los.“ Beurteile diese Aussage für diese Kathode (W = {W} eV)."),
+            model: T("Katılmam. Foton enerjisi E = {E:1} eV, bağlanma enerjisi {W} eV'tan büyüktür; her foton elektron sökebilecek enerjiye sahiptir. Güç yarıya inince saniyedeki foton sayısı yarıya düşer, sökülen elektron sayısı da yarıya iner: akım {=I/2:1} µA olur, sıfır olmaz. Elektronların en büyük kinetik enerjisi ({V0:1} eV) değişmez, çünkü bu yalnız fotonun enerjisine ve W'ya bağlıdır.", "I disagree. The photon energy E = {E:1} eV exceeds the work function of {W} eV, so every photon can eject an electron. Halving the power halves the number of photons per second and so the number of ejected electrons: the current becomes {=I/2:1} µA, not zero. The maximum kinetic energy ({V0:1} eV) stays the same because it depends only on the photon energy and W.", "Ich stimme nicht zu. Die Photonenenergie E = {E:1} eV liegt über der Austrittsarbeit von {W} eV, jedes Photon kann also ein Elektron auslösen. Halbe Leistung heißt halb so viele Photonen pro Sekunde und damit halb so viele Elektronen: der Strom beträgt {=I/2:1} µA, nicht null. Die maximale kinetische Energie ({V0:1} eV) bleibt gleich, weil sie nur von der Photonenenergie und W abhängt."),
+            rubric: [
+              { points: 1, text: T("E > W olduğunu göstererek elektron sökülmeye devam ettiğini belirtir.", "Shows E > W, so electrons are still ejected.", "Zeigt E > W, also werden weiterhin Elektronen herausgelöst.") },
+              { points: 2, text: T("Gücün yalnız foton sayısını, dolayısıyla akımı yarıya düşürdüğünü açıklar.", "Explains that the power only halves the number of photons and hence the current.", "Erklärt, dass die Leistung nur die Photonenzahl und damit den Strom halbiert.") },
+              { points: 1, text: T("En büyük kinetik enerjinin değişmediğini söyler.", "States that the maximum kinetic energy does not change.", "Sagt, dass die maximale kinetische Energie unverändert bleibt.") },
+            ] },
+        ] },
+      { // 3: sokak lambası fotoseli
+        vars: {
+          lam0: { values: [550, 620, 700, 775] }, W: "1240 / lam0", lam: { values: [400, 450, 496] }, E: "1240 / lam", K: "E - W",
+          v: "10 * sqrt(3.2 * K / 9.1)",
+          lam2: { values: [450, 589, 650, 700, 800, 900] }, E2: "1240 / lam2", cik: "if(E2 > W, 1, 2)",
+        },
+        where: ["abs(lam2 - lam0) >= 40", "lam2 != lam"],
+        text: T(
+          "Bir sokak lambasının otomatik açma sisteminde gün ışığı fotosele düşmektedir. Gün ışığı yeterliyken fotoselden akım geçer ve lamba söner; akım kesilince lamba yanar. Fotoselin katodundaki metalin eşik dalga boyu {lam0} nm'dir. Gün ışığının mavi bileşeninin dalga boyu {lam} nm alınacaktır. (h·c = 1240 eV·nm, m<sub>e</sub> = 9,1·10⁻³¹ kg, 1 eV = 1,6·10<sup>−19</sup> J)",
+          "In the automatic switch-on system of a street lamp, daylight falls on a photocell. While there is enough daylight a current flows through the photocell and the lamp is off; when the current stops, the lamp turns on. The threshold wavelength of the metal of the photocell's cathode is {lam0} nm. Take the wavelength of the blue component of daylight as {lam} nm. (h·c = 1240 eV·nm, m<sub>e</sub> = 9.1·10⁻³¹ kg, 1 eV = 1.6·10<sup>−19</sup> J)",
+          "Beim automatischen Einschalten einer Straßenlampe fällt Tageslicht auf eine Fotozelle. Bei genug Tageslicht fließt ein Strom durch die Fotozelle und die Lampe ist aus; fließt kein Strom mehr, geht die Lampe an. Die Grenzwellenlänge des Kathodenmetalls der Fotozelle beträgt {lam0} nm. Die Wellenlänge des blauen Anteils des Tageslichts sei {lam} nm. (h·c = 1240 eV·nm, m<sub>e</sub> = 9,1·10⁻³¹ kg, 1 eV = 1,6·10<sup>−19</sup> J)"),
+        parts: [
+          { kind: "number", points: 2, unit: "eV", answer: "W", decimals: 2,
+            text: T("Katottaki metalin bağlanma enerjisi kaç eV'tur?", "What is the work function of the cathode metal, in eV?", "Wie groß ist die Austrittsarbeit des Kathodenmetalls in eV?"),
+            solution: T("W = h·c / λ<sub>0</sub> = 1240 / {lam0} = {W:2} eV", "W = h·c / λ<sub>0</sub> = 1240 / {lam0} = {W:2} eV", "W = h·c / λ<sub>0</sub> = 1240 / {lam0} = {W:2} eV") },
+          { kind: "number", points: 2, unit: "eV", answer: "K", decimals: 2,
+            text: T("Mavi ışıkla sökülen elektronların kinetik enerjisi en fazla kaç eV'tur?", "What is the maximum kinetic energy of the electrons ejected by the blue light, in eV?", "Wie groß ist die maximale kinetische Energie der vom blauen Licht herausgelösten Elektronen in eV?"),
+            partial: [{ points: 1, text: T("Mavi ışığın foton enerjisini 1240 / λ ile bulur.", "Finds the photon energy of the blue light as 1240 / λ.", "Bestimmt die Photonenenergie des blauen Lichts als 1240 / λ.") }],
+            solution: T("E = 1240 / {lam} = {E:2} eV; E<sub>k,maks</sub> = E − W = {E:2} − {W:2} = {K:2} eV", "E = 1240 / {lam} = {E:2} eV; E<sub>k,max</sub> = E − W = {E:2} − {W:2} = {K:2} eV", "E = 1240 / {lam} = {E:2} eV; E<sub>kin,max</sub> = E − W = {E:2} − {W:2} = {K:2} eV") },
+          { kind: "number", points: 2, unit: "× 10⁵ m/s", answer: "v", decimals: 2,
+            text: T("Bu elektronların en büyük sürati kaç ×10⁵ m/s'dir?", "What is the maximum speed of these electrons, in ×10⁵ m/s?", "Welche maximale Geschwindigkeit in ×10⁵ m/s haben diese Elektronen?"),
+            partial: [{ points: 1, text: T("Kinetik enerjiyi joule cinsine çevirir.", "Converts the kinetic energy to joules.", "Rechnet die kinetische Energie in Joule um.") }],
+            solution: T("E<sub>k</sub> = {K:2}·1,6·10<sup>−19</sup> J; v = √(2·E<sub>k</sub> / m<sub>e</sub>) = √(2·{=K*1.6:3}·10<sup>−19</sup> / 9,1·10<sup>−31</sup>) ≈ {v:2}·10<sup>5</sup> m/s", "E<sub>k</sub> = {K:2}·1.6·10<sup>−19</sup> J; v = √(2·E<sub>k</sub> / m<sub>e</sub>) = √(2·{=K*1.6:3}·10<sup>−19</sup> / 9.1·10<sup>−31</sup>) ≈ {v:2}·10<sup>5</sup> m/s", "E<sub>kin</sub> = {K:2}·1,6·10<sup>−19</sup> J; v = √(2·E<sub>kin</sub> / m<sub>e</sub>) = √(2·{=K*1.6:3}·10<sup>−19</sup> / 9,1·10<sup>−31</sup>) ≈ {v:2}·10<sup>5</sup> m/s") },
+          fkSecim("Akşam saatlerinde dalga boyu {lam2} nm olan ışık yayan bir yan sokak lambasının ışığı fotosele düşerse fotoselde elektron sökülür mü?", "If the light of a side-street lamp emitting light of wavelength {lam2} nm falls on the photocell in the evening, are electrons ejected?", "Werden in der Fotozelle Elektronen herausgelöst, wenn abends das Licht einer Nebenstraßenlampe mit {lam2} nm Wellenlänge auf sie fällt?", 2),
+          { kind: "text",
+            text: T("Bir öğrenci “Gün ışığı daha parlak olursa fotoselden çıkan elektronların hızı da artar.” diyor. Bu görüşü değerlendiriniz.", "A student says: “If the daylight is brighter, the speed of the electrons leaving the photocell also increases.” Evaluate this claim.", "Ein Schüler sagt: „Ist das Tageslicht heller, wird auch die Geschwindigkeit der aus der Fotozelle austretenden Elektronen größer.“ Beurteile diese Aussage."),
+            model: T("Katılmam. Elektronların en büyük kinetik enerjisi E − W ile belirlenir; bu yalnız ışığın dalga boyuna (foton enerjisine) ve metale bağlıdır. Parlaklık (şiddet) yalnız saniyedeki foton sayısını artırır; böylece daha çok elektron sökülür ve akım büyür, ancak elektronların en büyük hızı ({v:2}·10⁵ m/s) değişmez. Hızı artırmak için dalga boyu daha küçük ışık gerekir.", "I disagree. The maximum kinetic energy of the electrons is set by E − W, which depends only on the wavelength (photon energy) of the light and on the metal. Brightness (intensity) only increases the number of photons per second, so more electrons are ejected and the current grows, but the maximum speed of the electrons ({v:2}·10⁵ m/s) does not change. Light of a shorter wavelength is needed to raise the speed.", "Ich stimme nicht zu. Die maximale kinetische Energie der Elektronen wird von E − W bestimmt, das nur von der Wellenlänge (Photonenenergie) des Lichts und vom Metall abhängt. Helligkeit (Intensität) erhöht nur die Zahl der Photonen pro Sekunde, es werden also mehr Elektronen herausgelöst und der Strom wächst, doch die maximale Geschwindigkeit ({v:2}·10⁵ m/s) bleibt gleich. Für eine höhere Geschwindigkeit braucht man Licht kürzerer Wellenlänge."),
+            rubric: [
+              { points: 1, text: T("En büyük kinetik enerjinin E − W ile belirlendiğini yazar.", "Writes that the maximum kinetic energy is set by E − W.", "Schreibt, dass die maximale kinetische Energie von E − W bestimmt wird.") },
+              { points: 2, text: T("Şiddetin yalnız elektron sayısını (akımı) artırdığını, hızı değiştirmediğini açıklar.", "Explains that intensity only raises the number of electrons (the current) and does not change the speed.", "Erklärt, dass die Intensität nur die Elektronenzahl (den Strom) erhöht und die Geschwindigkeit nicht ändert.") },
+              { points: 1, text: T("Hızı artırmak için daha küçük dalga boyu gerektiğini belirtir.", "States that a shorter wavelength is needed to raise the speed.", "Gibt an, dass eine kürzere Wellenlänge nötig ist.") },
+            ] },
+        ] },
+      { // 4: konveyör ürün sayacı, ölçülen durdurma gerilimi
+        vars: {
+          lam: { values: [248, 310, 400] }, E: "1240 / lam", V0: { values: [0.4, 0.6, 0.8, 1, 1.2, 1.5] }, W: "E - V0", z: "1240 / W",
+          lam2: { values: [310, 413, 496, 620, 700] }, E2: "1240 / lam2", cik: "if(E2 > W, 1, 2)",
+        },
+        where: ["W >= 1.6", "W <= 4.5", "abs(E2 - W) >= 0.15", "lam2 != lam"],
+        text: T(
+          "Bir fabrikada konveyör bandındaki ürünleri sayan sistemde, bandın bir yanındaki ışık kaynağı karşı yandaki fotosele ışık gönderir. Ürün ışığı kesince fotoselin akımı kesilir ve sayaç bir artar. Denemede ışığın dalga boyu {lam} nm iken fotoselin durdurma gerilimi voltmetreyle {V0} V ölçülüyor. (h·c = 1240 eV·nm)",
+          "In a factory system that counts products on a conveyor belt, a light source on one side of the belt sends light to a photocell on the other side. When a product blocks the light, the photocell current stops and the counter goes up by one. In a trial, with light of wavelength {lam} nm, the stopping voltage of the photocell is measured with a voltmeter as {V0} V. (h·c = 1240 eV·nm)",
+          "In einer Fabrik zählt ein System die Produkte auf einem Förderband: Eine Lichtquelle auf der einen Seite sendet Licht zu einer Fotozelle auf der anderen Seite. Unterbricht ein Produkt das Licht, fällt der Fotostrom aus und der Zähler steigt um eins. Bei einem Versuch mit Licht der Wellenlänge {lam} nm wird die Gegenspannung der Fotozelle mit einem Voltmeter zu {V0} V gemessen. (h·c = 1240 eV·nm)"),
+        parts: [
+          { kind: "number", points: 2, unit: "eV", answer: "E", decimals: 1,
+            text: T("Işığın bir fotonunun enerjisi kaç eV'tur?", "What is the energy of one photon of the light, in eV?", "Welche Energie in eV hat ein Photon des Lichts?"),
+            solution: T("E = h·c / λ = 1240 / {lam} = {E:1} eV", "E = h·c / λ = 1240 / {lam} = {E:1} eV", "E = h·c / λ = 1240 / {lam} = {E:1} eV") },
+          { kind: "number", points: 2, unit: "eV", answer: "W", decimals: 1,
+            text: T("Katodun bağlanma enerjisi kaç eV'tur?", "What is the work function of the cathode, in eV?", "Wie groß ist die Austrittsarbeit der Kathode in eV?"),
+            partial: [{ points: 1, text: T("e·V<sub>0</sub> = E<sub>k,maks</sub> eşitliğini yazar.", "Writes e·V<sub>0</sub> = E<sub>k,max</sub>.", "Schreibt e·U<sub>0</sub> = E<sub>kin,max</sub>.") }],
+            solution: T("E<sub>k,maks</sub> = e·V<sub>0</sub> = {V0} eV; W = E − E<sub>k,maks</sub> = {E:1} − {V0} = {W:1} eV", "E<sub>k,max</sub> = e·V<sub>0</sub> = {V0} eV; W = E − E<sub>k,max</sub> = {E:1} − {V0} = {W:1} eV", "E<sub>kin,max</sub> = e·U<sub>0</sub> = {V0} eV; W = E − E<sub>kin,max</sub> = {E:1} − {V0} = {W:1} eV") },
+          { kind: "number", points: 2, unit: "nm", answer: "z", decimals: 0,
+            text: T("Katot metalinin eşik dalga boyu kaç nm'dir?", "What is the threshold wavelength of the cathode metal, in nm?", "Wie groß ist die Grenzwellenlänge des Kathodenmetalls in nm?"),
+            partial: [{ points: 1, text: T("Eşikte foton enerjisinin W'ya eşit olduğunu (h·c / λ<sub>0</sub> = W) yazar.", "Writes that at threshold the photon energy equals W (h·c / λ<sub>0</sub> = W).", "Schreibt, dass an der Grenze die Photonenenergie gleich W ist (h·c / λ<sub>0</sub> = W).") }],
+            solution: T("λ<sub>0</sub> = h·c / W = 1240 / {W:1} ≈ {z:0} nm", "λ<sub>0</sub> = h·c / W = 1240 / {W:1} ≈ {z:0} nm", "λ<sub>0</sub> = h·c / W = 1240 / {W:1} ≈ {z:0} nm") },
+          fkSecim("Işık kaynağı, dalga boyu {lam2} nm olan bir kaynakla değiştirilirse fotoselde elektron sökülür mü?", "If the light source is replaced by one of wavelength {lam2} nm, are electrons ejected in the photocell?", "Werden in der Fotozelle Elektronen herausgelöst, wenn die Lichtquelle durch eine mit {lam2} nm Wellenlänge ersetzt wird?", 1),
+          { kind: "text",
+            text: T("Bir usta “Durdurma gerilimini iki katına çıkarmak için kaynağın gücünü iki katına çıkarmak yeterlidir.” diyor. Bu görüşü değerlendiriniz.", "A foreman says: “To double the stopping voltage it is enough to double the power of the source.” Evaluate this claim.", "Ein Vorarbeiter sagt: „Um die Gegenspannung zu verdoppeln, genügt es, die Leistung der Quelle zu verdoppeln.“ Beurteile diese Aussage."),
+            model: T("Katılmam. Durdurma gerilimi e·V<sub>0</sub> = E − W ile belirlenir; yalnız foton enerjisine (dalga boyuna) ve metale bağlıdır. Güç iki katına çıkınca saniyedeki foton sayısı iki katına çıkar, akım büyür; ancak her fotonun enerjisi aynı kaldığından V<sub>0</sub> = {V0} V değişmez. V<sub>0</sub>'ı büyütmek için ışığın dalga boyu küçültülmelidir.", "I disagree. The stopping voltage is set by e·V<sub>0</sub> = E − W, which depends only on the photon energy (wavelength) and on the metal. Doubling the power doubles the number of photons per second and so the current, but each photon keeps its energy, so V<sub>0</sub> = {V0} V does not change. To raise V<sub>0</sub> the wavelength must be made shorter.", "Ich stimme nicht zu. Die Gegenspannung wird durch e·U<sub>0</sub> = E − W bestimmt und hängt nur von der Photonenenergie (Wellenlänge) und vom Metall ab. Doppelte Leistung verdoppelt die Photonenzahl pro Sekunde und damit den Strom, doch jedes Photon behält seine Energie, also bleibt U<sub>0</sub> = {V0} V gleich. Um U<sub>0</sub> zu erhöhen, muss die Wellenlänge verkürzt werden."),
+            rubric: [
+              { points: 1, text: T("Durdurma gerilimini e·V<sub>0</sub> = E − W ile ilişkilendirir.", "Relates the stopping voltage to e·V<sub>0</sub> = E − W.", "Verknüpft die Gegenspannung mit e·U<sub>0</sub> = E − W.") },
+              { points: 2, text: T("Gücün yalnız foton sayısını (akımı) artırdığını, V<sub>0</sub>'ı değiştirmediğini açıklar.", "Explains that the power only raises the number of photons (the current) and does not change V<sub>0</sub>.", "Erklärt, dass die Leistung nur die Photonenzahl (den Strom) erhöht und U<sub>0</sub> nicht ändert.") },
+              { points: 1, text: T("V<sub>0</sub>'ı artırmak için dalga boyunun küçültülmesi gerektiğini belirtir.", "States that the wavelength must be shortened to raise V<sub>0</sub>.", "Gibt an, dass die Wellenlänge verkürzt werden muss, um U<sub>0</sub> zu erhöhen.") },
+            ] },
+        ] },
+      { // 5: UV alev dedektörü
+        vars: {
+          lam: { values: [200, 248, 310] }, E: "1240 / lam", W: { min: 3.4, max: 4.6, step: 0.1 }, K: "E - W",
+          P: { values: [20, 50, 100, 200] }, N: "6.25 * P / E",
+          lam2: { values: [248, 310, 400, 496, 589] }, E2: "1240 / lam2", cik: "if(E2 > W, 1, 2)",
+        },
+        where: ["K >= 0.2", "abs(E2 - W) >= 0.15", "lam2 != lam"],
+        text: T(
+          "Bir kazan dairesindeki alev dedektöründe, alevin yaydığı morötesi ışık fotosele düşer. Fotoselde akım oluşunca alevin yandığı anlaşılır. Fotoselin katodundaki metalin bağlanma enerjisi {W} eV'tur. Alevden gelen morötesi ışığın dalga boyu {lam} nm, fotosele ulaşan gücü {P} µW'tır. (h·c = 1240 eV·nm, 1 eV = 1,6·10<sup>−19</sup> J)",
+          "In the flame detector of a boiler room, the ultraviolet light emitted by the flame falls on a photocell. A current in the photocell shows that the flame is burning. The metal of the photocell's cathode has a work function of {W} eV. The ultraviolet light from the flame has a wavelength of {lam} nm and a power of {P} µW reaching the photocell. (h·c = 1240 eV·nm, 1 eV = 1.6·10<sup>−19</sup> J)",
+          "Im Flammenmelder eines Heizraums fällt das ultraviolette Licht der Flamme auf eine Fotozelle. Ein Strom in der Fotozelle zeigt, dass die Flamme brennt. Das Kathodenmetall der Fotozelle hat die Austrittsarbeit {W} eV. Das ultraviolette Licht der Flamme hat die Wellenlänge {lam} nm und erreicht die Fotozelle mit einer Leistung von {P} µW. (h·c = 1240 eV·nm, 1 eV = 1,6·10<sup>−19</sup> J)"),
+        parts: [
+          { kind: "number", points: 2, unit: "eV", answer: "E", decimals: 1,
+            text: T("Morötesi ışığın bir fotonunun enerjisi kaç eV'tur?", "What is the energy of one photon of the ultraviolet light, in eV?", "Welche Energie in eV hat ein Photon des ultravioletten Lichts?"),
+            solution: T("E = h·c / λ = 1240 / {lam} = {E:1} eV", "E = h·c / λ = 1240 / {lam} = {E:1} eV", "E = h·c / λ = 1240 / {lam} = {E:1} eV") },
+          { kind: "number", points: 2, unit: "eV", answer: "K", decimals: 1,
+            text: T("Katottan sökülen elektronların kinetik enerjisi en fazla kaç eV'tur?", "What is the maximum kinetic energy of the electrons ejected from the cathode, in eV?", "Wie groß ist die maximale kinetische Energie der aus der Kathode gelösten Elektronen in eV?"),
+            partial: [{ points: 1, text: T("Einstein bağıntısını yazar: E = W + E<sub>k,maks</sub>.", "Writes Einstein's equation: E = W + E<sub>k,max</sub>.", "Schreibt die Einstein-Gleichung: E = W + E<sub>kin,max</sub>.") }],
+            solution: T("E<sub>k,maks</sub> = E − W = {E:1} − {W} = {K:1} eV", "E<sub>k,max</sub> = E − W = {E:1} − {W} = {K:1} eV", "E<sub>kin,max</sub> = E − W = {E:1} − {W} = {K:1} eV") },
+          { kind: "number", points: 2, unit: "× 10¹²", answer: "N", decimals: 1,
+            text: T("Fotosele saniyede kaç foton ulaşır? (Cevabı 10¹² cinsinden yazınız.)", "How many photons reach the photocell per second? (Give the answer in units of 10¹².)", "Wie viele Photonen erreichen die Fotozelle pro Sekunde? (Antwort in Einheiten von 10¹².)"),
+            partial: [{ points: 1, text: T("Foton enerjisini joule cinsine çevirir.", "Converts the photon energy to joules.", "Rechnet die Photonenenergie in Joule um.") }],
+            solution: T("Bir fotonun enerjisi {E:1} · 1,6·10<sup>−19</sup> = {=E*1.6:3}·10<sup>−19</sup> J. N = P / E = {P}·10<sup>−6</sup> / ({=E*1.6:3}·10<sup>−19</sup>) ≈ {N:1}·10<sup>12</sup> foton/s", "Energy of one photon: {E:1} · 1.6·10<sup>−19</sup> = {=E*1.6:3}·10<sup>−19</sup> J. N = P / E = {P}·10<sup>−6</sup> / ({=E*1.6:3}·10<sup>−19</sup>) ≈ {N:1}·10<sup>12</sup> photons/s", "Energie eines Photons: {E:1} · 1,6·10<sup>−19</sup> = {=E*1.6:3}·10<sup>−19</sup> J. N = P / E = {P}·10<sup>−6</sup> / ({=E*1.6:3}·10<sup>−19</sup>) ≈ {N:1}·10<sup>12</sup> Photonen/s") },
+          fkSecim("Kazan dairesinde dalga boyu {lam2} nm olan ışık yayan bir lambanın ışığı fotosele düşerse fotoselde elektron sökülür mü?", "If the light of a lamp emitting light of wavelength {lam2} nm in the boiler room falls on the photocell, are electrons ejected?", "Werden in der Fotozelle Elektronen herausgelöst, wenn das Licht einer Lampe mit {lam2} nm Wellenlänge im Heizraum auf sie fällt?", 1),
+          { kind: "text",
+            text: T("Bir mühendis “Dedektör görünür ışıkta da çalışsın diye fotoselin anot gerilimini artıralım.” diyor. Bu fotoselin katodu için (W = {W} eV) bu görüşü değerlendiriniz. (Görünür ışığın en büyük foton enerjisi yaklaşık 3,1 eV'tur.)", "An engineer says: “To make the detector work in visible light too, let us raise the anode voltage of the photocell.” Evaluate this claim for this cathode (W = {W} eV). (The largest photon energy of visible light is about 3.1 eV.)", "Ein Ingenieur sagt: „Damit der Melder auch bei sichtbarem Licht arbeitet, erhöhen wir die Anodenspannung der Fotozelle.“ Beurteile diese Aussage für diese Kathode (W = {W} eV). (Die größte Photonenenergie sichtbaren Lichts beträgt etwa 3,1 eV.)"),
+            model: T("Katılmam. Elektronun sökülmesi için tek bir fotonun enerjisi W'dan büyük olmalıdır. Görünür ışığın fotonu en çok yaklaşık 3,1 eV'tur ve bu, {W} eV'tan küçüktür; yani görünür ışıkta hiç elektron sökülmez. Anot gerilimi yalnız sökülmüş elektronları anoda çeker, elektron sökülmesini sağlamaz. Dedektörün görünür ışıkta çalışması için bağlanma enerjisi daha küçük bir katot metali gerekir.", "I disagree. For an electron to be ejected the energy of a single photon must exceed W. A photon of visible light has at most about 3.1 eV, which is less than {W} eV, so no electrons are ejected in visible light. The anode voltage only pulls already ejected electrons to the anode; it does not make electrons leave the metal. For the detector to work in visible light a cathode metal with a smaller work function is needed.", "Ich stimme nicht zu. Damit ein Elektron herausgelöst wird, muss die Energie eines einzelnen Photons größer als W sein. Ein Photon sichtbaren Lichts hat höchstens etwa 3,1 eV, weniger als {W} eV, also werden im sichtbaren Licht keine Elektronen herausgelöst. Die Anodenspannung zieht nur bereits herausgelöste Elektronen zur Anode; sie lässt keine Elektronen aus dem Metall austreten. Damit der Melder im sichtbaren Licht arbeitet, braucht man ein Kathodenmetall mit kleinerer Austrittsarbeit."),
+            rubric: [
+              { points: 1, text: T("Görünür ışığın foton enerjisini (≤ 3,1 eV) W ile karşılaştırır.", "Compares the photon energy of visible light (≤ 3.1 eV) with W.", "Vergleicht die Photonenenergie sichtbaren Lichts (≤ 3,1 eV) mit W.") },
+              { points: 2, text: T("Anot geriliminin elektron sökmediğini, yalnız sökülenleri topladığını açıklar.", "Explains that the anode voltage does not eject electrons, it only collects the ejected ones.", "Erklärt, dass die Anodenspannung keine Elektronen auslöst, sondern nur die herausgelösten sammelt.") },
+              { points: 1, text: T("Daha küçük bağlanma enerjili bir katot önerir.", "Suggests a cathode with a smaller work function.", "Schlägt eine Kathode mit kleinerer Austrittsarbeit vor.") },
+            ] },
+        ] },
     ],
   });
 

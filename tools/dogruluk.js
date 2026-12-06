@@ -2485,11 +2485,19 @@ const SOLVERS = {
       return { K: V(s.lK, s.WK), L: V(s.lL, s.WL), M: V(s.lM, s.WM) };
     },
   },
-  "yazili-modern-fotoselli-kapi": { parts: {
-    0: (s) => 1240 / s.lam,
-    1: (s) => 1240 / s.lam - s.W,
-    2: (s) => (s.P * 1e-3) / ((1240 / s.lam) * 1.6e-19) / 1e15,
-  } },
+  "yazili-modern-fotoselli-kapi": { parts: (() => {
+    const e = 1.6e-19, E = (l) => 1240 / l;
+    const ana = { 0: (s) => E(s.lam), 1: (s) => E(s.lam) - s.W, 2: (s) => (s.P * 1e-3) / (E(s.lam) * e) / 1e15 };
+    // kurgu 2 alarm: V0 = E − W; I = (P/E)·(q/100)·e (µA) · 3 sokak lambası: W = hc/λ₀, E_k, v = √(2E_k/m) (×10⁵ m/s)
+    // kurgu 4 konveyör: E; W = E − eV₀; λ₀ = hc/W · 5 UV dedektör: E; E_k; N = P(µW)/E (×10¹²)
+    const k2 = { 0: (s) => E(s.lam), 1: (s) => E(s.lam) - s.W, 2: (s) => ((s.P * 1e-3) / (E(s.lam) * e)) * (s.q / 100) * e * 1e6 };
+    const k3 = { 0: (s) => E(s.lam0), 1: (s) => E(s.lam) - E(s.lam0), 2: (s) => Math.sqrt((2 * (E(s.lam) - E(s.lam0)) * e) / 9.1e-31) / 1e5 };
+    const k4 = { 0: (s) => E(s.lam), 1: (s) => E(s.lam) - s.V0, 2: (s) => 1240 / (E(s.lam) - s.V0) };
+    const k5 = { 0: (s) => E(s.lam), 1: (s) => E(s.lam) - s.W, 2: (s) => (s.P * 1e-6) / (E(s.lam) * e) / 1e12 };
+    const tbl = [ana, k2, k3, k4, k5], out = {};
+    for (let i = 0; i < 3; i++) out[i] = (s) => tbl[(s.kurgu || 1) - 1][i](s);
+    return out;
+  })() },
   // --- tork ve denge, çeşitlendirme (fizik-tork-gel.js): vektörel tork (r × F), şerit tümleme, 2×2 denge ---
   "fiz12-tork-menteseli-cubuk-egik-ip": (s) => {
     // menteşe orijinde, çubuk +x boyunca; ip uçtan duvara (yukarı-geri): yön (−cosθ, sinθ). z-torkların toplamı = 0
