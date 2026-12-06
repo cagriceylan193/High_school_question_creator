@@ -583,4 +583,93 @@
     });
   }
 
+  // ---------- Aile "dalga-atma" (12 | dalga, kolay): ip/yay üzerinde atma, uçtan yansıma, gidiş–dönüş süresi ----------
+  {
+    // ip sahnesi: L (toplam ip, m), xm (atmanın ucundan konumu, m — soldan), uc: "sabit" | "serbest", A (px), yon, ek etiketler
+    const ipSahne = (f, o) => {
+      const s = f.svg(340, 160), x1 = 20, x2 = 300, y = 70, px = (m) => x1 + (x2 - x1) * m / o.L;
+      s.add(f.ipAtmasi({ x1, x2, y, uc: o.uc, denge: true, atmalar: [{ x: px(o.xm), A: o.A || 30, s: 14, yon: o.yon != null ? o.yon : 1, et: o.vEt }] }));
+      if (o.dim) s.add(f.dimH(px(o.dim[0]), px(o.dim[1]), y + ((o.A || 30) < 0 ? 84 : 52), o.dim[2], false, true));
+      if (o.Lt) s.add(f.dimH(x1, x2, y + 76, o.Lt, false, true));
+      if (o.not) s.add(f.text(o.nx || (o.xm / o.L > 0.5 ? 55 : 265), o.ny || 18, o.not, { cls: "mut", halo: true }));
+      return s;
+    };
+    QB.add({
+      id: "fiz12-dalga-atma-gidis-donus", subject: "fizik", topic: "dalga", grade: 12, level: 1,
+      aile: "dalga-atma",
+      unit: "s", decimals: 1,
+      scenarios: [
+        { // k1 sabit uç (duvar): atma ortadan, aynı noktaya dönüş süresi
+          vars: { d: { values: [3, 4, 6, 8, 10] }, v: { values: [2, 4, 5] }, L: { values: [12, 14, 16] } },
+          answer: "2 * d / v", decimals: 1, unit: "s",
+          distractors: ["d / v", "d * v", "2 * d * v", "4 * d / v"],
+          figure: (v, f) => ipSahne(f, { L: v.L, xm: v.L - v.d, uc: "sabit", vEt: "v = " + f.n(v.v) + " m/s", dim: [v.L - v.d, v.L, "d = " + f.n(v.d) + " m"], not: "sabit uç" }),
+          text: X((w) => w("Bir ucu duvara sabitlenmiş gergin halat üzerinde, şekildeki atma duvara doğru {v} m/s süratle ilerliyor; atmanın duvara uzaklığı {d} m'dir. Atma duvardan yansıyıp başlangıçtaki konumuna döndüğünde kaç s geçmiş olur? (Atmanın sürati ip boyunca değişmez.)",
+            "On a taut rope fixed to a wall at one end, the pulse in the figure moves towards the wall at {v} m/s; its distance from the wall is {d} m. How many seconds have passed when the pulse has reflected from the wall and returned to its starting position? (The speed of the pulse does not change along the rope.)",
+            "Auf einem straffen Seil, das an einem Ende an einer Wand befestigt ist, bewegt sich der abgebildete Puls mit {v} m/s auf die Wand zu; sein Abstand von der Wand beträgt {d} m. Wie viele Sekunden sind vergangen, wenn der Puls an der Wand reflektiert wurde und zu seiner Ausgangsposition zurückgekehrt ist? (Die Geschwindigkeit des Pulses ändert sich entlang des Seils nicht.)")),
+          steps: X((w) => [
+            w("Atma duvara {d} m gider, yansır ve {d} m geri gelir (yansımada sürat değişmez, yalnız yön tersine döner ve atma ters çevrilir): toplam yol 2d = {=2*d:0} m.", "The pulse travels {d} m to the wall, reflects and travels {d} m back (speed is unchanged on reflection; only the direction reverses and the pulse is inverted): total path 2d = {=2*d:0} m.", "Der Puls läuft {d} m zur Wand, wird reflektiert und läuft {d} m zurück (die Geschwindigkeit bleibt bei der Reflexion gleich; nur die Richtung kehrt sich um und der Puls wird umgekehrt): Gesamtweg 2d = {=2*d:0} m."),
+            w("t = 2d / v = {=2*d:0} / {v} = {=2*d/v:1} s.", "t = 2d / v = {=2*d:0} / {v} = {=2*d/v:1} s.", "t = 2d / v = {=2*d:0} / {v} = {=2*d/v:1} s."),
+          ]),
+        },
+        { // k2 serbest uç: yay (slinky)
+          vars: { d: { values: [1.5, 2, 3, 4.5] }, v: { values: [1, 1.5, 2, 3] }, L: { values: [6, 8] } },
+          where: "abs(2 * d / v * 10 - round(2 * d / v * 10)) < 0.000001",
+          answer: "2 * d / v", decimals: 1, unit: "s",
+          distractors: ["d / v", "d * v", "2 * d * v", "d / (2 * v)"],
+          figure: (v, f) => ipSahne(f, { L: v.L, xm: v.L - v.d, uc: "serbest", A: -30, vEt: "v = " + f.n(v.v) + " m/s", dim: [v.L - v.d, v.L, "d = " + f.n(v.d) + " m"], not: "serbest uç" }),
+          text: X((w) => w("Bir ucu ince bir çubuk üzerinde serbestçe kayabilen halkaya bağlı gergin bir yay üzerinde, şekildeki atma serbest uca doğru {v} m/s süratle ilerliyor; atmanın serbest uca uzaklığı {d} m'dir. Atma serbest uçtan yansıyıp başlangıçtaki konumuna döndüğünde kaç s geçmiş olur?",
+            "On a taut spring whose end is tied to a ring that slides freely on a thin rod, the pulse in the figure moves towards the free end at {v} m/s; its distance from the free end is {d} m. How many seconds have passed when the pulse has reflected from the free end and returned to its starting position?",
+            "Auf einer gespannten Feder, deren Ende an einem Ring befestigt ist, der frei auf einer dünnen Stange gleiten kann, bewegt sich der abgebildete Puls mit {v} m/s auf das freie Ende zu; sein Abstand vom freien Ende beträgt {d} m. Wie viele Sekunden sind vergangen, wenn der Puls am freien Ende reflektiert wurde und zu seiner Ausgangsposition zurückgekehrt ist?")),
+          steps: X((w) => [
+            w("Serbest uçta atma ters dönmeden yansır; sürat yine {v} m/s kalır. Gidiş–dönüş yolu 2d = {=2*d:1} m.", "At a free end the pulse reflects without inversion; the speed stays {v} m/s. Round-trip path 2d = {=2*d:1} m.", "Am freien Ende wird der Puls ohne Umkehrung reflektiert; die Geschwindigkeit bleibt {v} m/s. Hin- und Rückweg 2d = {=2*d:1} m."),
+            w("t = 2d / v = {=2*d:1} / {v} = {=2*d/v:1} s.", "t = 2d / v = {=2*d:1} / {v} = {=2*d/v:1} s.", "t = 2d / v = {=2*d:1} / {v} = {=2*d/v:1} s."),
+          ]),
+        },
+        { // k3 yansımadan sonra konum: ucun ne kadar uzağında
+          vars: { d: { values: [2, 3, 4, 5] }, v: { values: [2, 4, 5] }, t: { values: [2, 3, 4, 5] }, L: { values: [12] }, x: "v * t - d" },
+          where: ["x > 0", "x < L", "x * 10 == round(x * 10)"],
+          answer: "v * t - d", decimals: 1, unit: "m",
+          distractors: ["v * t + d", "v * t", "v * t / 2", "(v * t - d) / 2"],
+          figure: (v, f) => ipSahne(f, { L: v.L, xm: v.L - v.d, uc: "sabit", vEt: "v = " + f.n(v.v) + " m/s", dim: [v.L - v.d, v.L, "d = " + f.n(v.d) + " m"], not: "t = 0 anı" }),
+          text: X((w) => w("Bir ucu duvara sabitlenmiş gergin bir ip üzerindeki atma, t = 0 anında duvara {d} m uzaklıktadır ve duvara doğru {v} m/s süratle ilerlemektedir. Atma yansıdıktan sonra, t = {t} s anında duvardan kaç m uzaktadır? (Atma henüz ipin öteki ucuna ulaşmamıştır.)",
+            "At t = 0 a pulse on a taut rope fixed to a wall at one end is {d} m from the wall and moves towards the wall at {v} m/s. After reflecting, how far from the wall is the pulse at t = {t} s, in m? (The pulse has not yet reached the other end of the rope.)",
+            "Ein Puls auf einem straffen Seil, das an einem Ende an einer Wand befestigt ist, ist zur Zeit t = 0 {d} m von der Wand entfernt und bewegt sich mit {v} m/s auf die Wand zu. Wie weit ist der Puls nach der Reflexion zur Zeit t = {t} s von der Wand entfernt, in m? (Der Puls hat das andere Ende des Seils noch nicht erreicht.)")),
+          steps: X((w) => [
+            w("{t} s'de atmanın aldığı toplam yol: v·t = {v} · {t} = {=v*t:0} m. İlk {d} m'si duvara varmak için kullanılır.", "Total path travelled in {t} s: v·t = {v} · {t} = {=v*t:0} m. The first {d} m are used to reach the wall.", "Gesamtweg in {t} s: v·t = {v} · {t} = {=v*t:0} m. Die ersten {d} m werden gebraucht, um die Wand zu erreichen."),
+            w("Kalan yol yansımadan sonra duvardan uzaklaşmak için kullanılır: x = v·t − d = {=v*t:0} − {d} = {=v*t-d:1} m.", "The remaining path is spent moving away from the wall after reflection: x = v·t − d = {=v*t:0} − {d} = {=v*t-d:1} m.", "Der restliche Weg führt nach der Reflexion von der Wand weg: x = v·t − d = {=v*t:0} − {d} = {=v*t-d:1} m."),
+          ]),
+        },
+        { // k4 elle sallanan ucundan gönderilen atma, öteki uçta duvar: kaynağa dönüş
+          vars: { L: { values: [6, 8, 10, 12] }, v: { values: [2, 4, 5, 6] } },
+          where: "abs(2 * L / v * 10 - round(2 * L / v * 10)) < 0.000001",
+          answer: "2 * L / v", decimals: 1, unit: "s",
+          distractors: ["L / v", "L * v", "4 * L / v", "2 * L * v"],
+          figure: (v, f) => ipSahne(f, { L: v.L, xm: 0.1 * v.L, uc: "sabit", vEt: "v = " + f.n(v.v) + " m/s", Lt: "L = " + f.n(v.L) + " m", not: "el", nx: 26, ny: 104 }),
+          text: X((w) => w("Bir çocuk, {L} m uzunluğundaki gergin bir ipin bir ucunu elle bir kez çırparak ipte bir atma oluşturuyor; atma {v} m/s süratle ilerliyor. İpin öteki ucu duvara sabitlenmiştir. Atma duvardan yansıyıp çocuğun eline geri döndüğünde, atmanın oluşmasından itibaren kaç s geçmiştir?",
+            "A child makes a pulse by flicking one end of a taut rope {L} m long once; the pulse travels at {v} m/s. The other end of the rope is fixed to a wall. How many seconds after the pulse is created does it return to the child's hand after reflecting from the wall?",
+            "Ein Kind erzeugt einen Puls auf einem {L} m langen straffen Seil, indem es ein Ende einmal mit der Hand ruckt; der Puls läuft mit {v} m/s. Das andere Ende des Seils ist an einer Wand befestigt. Wie viele Sekunden nach der Entstehung kehrt der Puls nach der Reflexion an der Wand zur Hand des Kindes zurück?")),
+          steps: X((w) => [
+            w("Atma ipin uzunluğu kadar gider ve aynı yolu geri döner: toplam yol 2L = {=2*L:0} m.", "The pulse travels the length of the rope and the same distance back: total path 2L = {=2*L:0} m.", "Der Puls läuft die Seillänge hin und denselben Weg zurück: Gesamtweg 2L = {=2*L:0} m."),
+            w("t = 2L / v = {=2*L:0} / {v} = {=2*L/v:1} s.", "t = 2L / v = {=2*L:0} / {v} = {=2*L/v:1} s.", "t = 2L / v = {=2*L:0} / {v} = {=2*L/v:1} s."),
+          ]),
+        },
+        { // k5 sürat cm/s: ince yay
+          vars: { L: { values: [2, 3, 4, 6] }, vc: { values: [40, 50, 60, 80, 120] } },
+          where: "abs(2 * L / (vc / 100) * 10 - round(2 * L / (vc / 100) * 10)) < 0.000001",
+          answer: "2 * L / (vc / 100)", decimals: 1, unit: "s",
+          distractors: ["2 * L / vc", "L / (vc / 100)", "2 * L * vc / 100", "4 * L / (vc / 100)"],
+          figure: (v, f) => ipSahne(f, { L: v.L, xm: 0.1 * v.L, uc: "sabit", vEt: "v = " + f.n(v.vc) + " cm/s", Lt: "L = " + f.n(v.L) + " m", not: "yumuşak yay" }),
+          text: X((w) => w("Boyu {L} m olan yumuşak bir yayın bir ucundan gönderilen bir atma, yay boyunca {vc} cm/s süratle ilerliyor ve yayın duvara sabit öteki ucundan yansıyıp başladığı uca geri dönüyor. Atmanın gidiş–dönüşü kaç s sürer?",
+            "A pulse sent from one end of a soft spring {L} m long travels along it at {vc} cm/s, reflects from the other end, which is fixed to a wall, and returns to the end where it started. How many seconds does the round trip take?",
+            "Ein Puls, der an einem Ende einer {L} m langen weichen Feder gesendet wird, läuft mit {vc} cm/s an ihr entlang, wird am anderen, an der Wand befestigten Ende reflektiert und kehrt zum Ausgangsende zurück. Wie viele Sekunden dauert der Hin- und Rückweg?")),
+          steps: X((w) => [
+            w("Sürati SI'ya çevir: v = {vc} cm/s = {=vc/100:2} m/s. Gidiş–dönüş yolu 2L = {=2*L:0} m.", "Convert the speed to SI: v = {vc} cm/s = {=vc/100:2} m/s. Round-trip path 2L = {=2*L:0} m.", "Geschwindigkeit in SI umrechnen: v = {vc} cm/s = {=vc/100:2} m/s. Hin- und Rückweg 2L = {=2*L:0} m."),
+            w("t = 2L / v = {=2*L:0} / {=vc/100:2} = {=2*L/(vc/100):1} s.", "t = 2L / v = {=2*L:0} / {=vc/100:2} = {=2*L/(vc/100):1} s.", "t = 2L / v = {=2*L:0} / {=vc/100:2} = {=2*L/(vc/100):1} s."),
+          ]),
+        },
+      ],
+    });
+  }
+
 })();

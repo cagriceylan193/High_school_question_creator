@@ -81,5 +81,23 @@ S["fiz11-enerji-egik-yukselme-is"] = (s) => {
   return k === 5 ? E / 1000 : E;
 };
 
+// ipte atma: zaman adımlı konum benzetimi; uçta yansıma (ip uzunluğu L, ucun konumu L)
+const atmaSim = (x0, v, L, durma) => { // durma(x, t) true olunca zamanı döndürür
+  const dt = 1e-4; let x = x0, dir = 1, t = 0;
+  for (let i = 0; i < 4e6; i++) { x += dir * v * dt; t += dt; if (x >= L) { x = 2 * L - x; dir = -1; } if (durma(x, t, dir)) return { x, t }; if (x < 0) { x = -x; dir = 1; } }
+  return { x, t };
+};
+S["fiz12-dalga-atma-gidis-donus"] = (s) => {
+  const k = s.kurgu;
+  if (k === 3) { // t anında atmanın uca uzaklığı (ucu x = L alıp x0 = L − d; t'ye kadar yürüt)
+    const L = s.L; const r = atmaSim(L - s.d, s.v, L, (x, t) => t >= s.t - 1e-9); return L - r.x;
+  }
+  if (k === 4) { const r = atmaSim(0, s.v, s.L, (x, t, dir) => dir === -1 && x <= 0); return r.t; }
+  if (k === 5) { const v = s.vc / 100; const r = atmaSim(0, v, s.L, (x, t, dir) => dir === -1 && x <= 0); return r.t; }
+  const L = k === 2 ? 20 : s.L; // k1, k2: yansıyıp başlangıç konumuna dönüş
+  const x0 = L - s.d; const r = atmaSim(x0, s.v, L, (x, t, dir) => dir === -1 && x <= x0 + 1e-9);
+  return r.t;
+};
+
 
 module.exports = S;
