@@ -452,10 +452,6 @@
     ],
     // yanılgı: merceğin yarısı kapatılırsa görüntünün de yarısı kaybolur
     lures: [["if(not (if(s1, u > f, u < f)) and not (if(s2, u < 2 * f, u > 2 * f)) and s3 == 0, 1, if(s1, u > f, u < f))", "if(s2, u < 2 * f, u > 2 * f)", "s3"]],
-    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
-    v1: {
-      lures: [["if(s1, u > f, u < f)", "if(s2, u < 2 * f, u > 2 * f)", "s3"]],
-    },
     text: T(
       "Odak uzaklığı {f} cm olan ince kenarlı (yakınsak) bir merceğin asal ekseni üzerine, mercekten {u} cm uzağa, asal eksene dik duran küçük bir cisim konuyor. Buna göre,",
       "A small object standing perpendicular to the principal axis is placed on the principal axis of a thin converging lens of focal length {f} cm, {u} cm from the lens.",
