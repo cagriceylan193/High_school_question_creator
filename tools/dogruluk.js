@@ -4613,10 +4613,8 @@ const SOLVERS = {
     return (s.q === 1 ? yol : Math.abs(pos[3] - pos[0])) / s.t;
   },
 };
-// Soru aileleri 1 (K6): bağımsız benzetimler ayrı dosyada
-Object.assign(SOLVERS, require("./solvers-aile1.js"));
-// Soru aileleri 2 (K7 parti 1)
-Object.assign(SOLVERS, require("./solvers-aile2.js"));
+// Bağımsız benzetimler ayrı dosyalarda: tools/solvers-*.js (aile1, aile2, tools/iskelet.js'in açtıkları...) hepsi otomatik yüklenir
+for (const f of require("fs").readdirSync(__dirname).filter((x) => /^solvers-.+\.js$/.test(x)).sort()) Object.assign(SOLVERS, require("./" + f));
 
 function run(QB, opts = {}) {
   const N = opts.samples || 200;

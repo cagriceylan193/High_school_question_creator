@@ -10,23 +10,11 @@
 // tools/dogruluk.js, tools/solvers-aile2.js içindeki bağımsız benzetimle yeniden hesaplar. g = 10 m/s², π = 3 (BHH).
 (function () {
   "use strict";
-  const tr3 = (a) => a, en3 = (a, b) => b, de3 = (a, b, c) => c;
-  // X(w => ...): w(tr, en, de) ile üç dilli metin (ya da dizi) üretir
-  const X = (fn) => ({ tr: fn(tr3, "tr"), en: fn(en3, "en"), de: fn(de3, "de") });
-  const add = (topic, grade, t) => QB.add({ subject: "fizik", topic, grade, ...t });
-  const FC = (f, tr, en, de) => f.t({ tr, en, de });
+  const { X, FC, add, yatayFig } = QB.ORTAK; // ortak yardımcılar: questions/_ortak.js
 
   // =============== AİLE: bhh-yay-sarkac-temel (12 | bhh, kolay) ===============
   const A_BHH = "bhh-yay-sarkac-temel";
   const bhh = (t) => add("bhh", 12, { aile: A_BHH, level: 1, ...t });
-  // yatay yay + kütle (genlik varsa hayalet kütle ve A ölçüsü)
-  function yatayFig(f, o) {
-    const s = f.svg(340, 122);
-    s.add(f.yatayYay({ xW: 24, yZ: 84, xc: o.A ? 200 : 160, bw: 46, bh: 28, tur: o.tur, ad: o.ad, zemin: o.zemin || "plain", xEnd: 322, xO: 160, adO: "x = 0", A: o.A ? 40 : 0, adA: o.adA || "A" }));
-    if (o.k) s.add(f.text(92, 48, o.k, { halo: true }));
-    return s;
-  }
-
   // ---------- 1) Periyot: doğrudan formül ----------
   bhh({
     id: "fiz12-bhh-periyot-yay-sarkac-temel", unit: "s", decimals: 1,
