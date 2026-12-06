@@ -1,7 +1,7 @@
 
 
 === SAYIM (tools/kurgu-say.js ile üretilir; elle düzenlemeyin) ===
-Tarih: 2026-12-05  ·  Toplam kalıp: 497  ·  5+ kurgulu: 311/497  ·  Toplam kurgu: 1755
+Tarih: 2026-12-06  ·  Toplam kalıp: 497  ·  5+ kurgulu: 373/497  ·  Toplam kurgu: 2003
 
 Konu özeti (5+ kurgulu / kalıp):
   atis                   14/15
@@ -12,7 +12,7 @@ Konu özeti (5+ kurgulu / kalıp):
   cembersel              18/18
   dalga                  21/27
   elektrik               20/22
-  elektrikalan           0/23
+  elektrikalan           20/23
   elektrostatik          5/20
   enerji                 21/29
   hareket                27/34
@@ -21,8 +21,8 @@ Konu özeti (5+ kurgulu / kalıp):
   kutlecekim             12/14
   kuvvet                 26/30
   madde                  1/20
-  manyetizma             4/26
-  modern                 1/21
+  manyetizma             26/26
+  modern                 21/21
   momentum               17/20
   optik                  22/26
   tork                   15/20
@@ -182,28 +182,28 @@ yazili-elektrik-isitici-tel-olcer-tablosu          10      10    elektrik       
 yazili-elektrik-mutfak-sigorta-topraklama          10      10    elektrik          3       yazili      5  ✓
 yazili-elektrik-powerbank-yuk-elektron             10      10    elektrik          2       yazili      1
 fiz-potansiyel-es-potansiyel-yargi                 -       11    elektrikalan      2       statements  1
-fiz-potansiyel-iki-yuk-tasima-is                   -       11    elektrikalan      3       mc          1
-fiz-potansiyel-itilen-kure-surat                   -       11    elektrikalan      3       mc          1
-fiz-potansiyel-kareli-iki-yuk-siralama             -       11    elektrikalan      3       order       1
-fiz-potansiyel-kure-vr-grafik-is                   -       11    elektrikalan      2       mc          1
-fiz-sigac-karma-enerji-siralama                    -       11    elektrikalan      3       order       1
-fiz-sigac-levha-baglanti-degisim                   -       11    elektrikalan      3       changes     1
-fiz-sigac-seri-paralel-yuk                         -       11    elektrikalan      2       mc          1
-fiz11-ealan-levha-proton-sapma                     -       11    elektrikalan      3       mc          1
-fiz11-paralel-levha                                -       11    elektrikalan      1       mc          1
-fiz11-potansiyel-is                                -       11    elektrikalan      2       mc          1
-fiz11-sigac-enerji                                 -       11    elektrikalan      2       mc          1
-fiz11-coulomb-oran                                 11      11    elektrikalan      2       mc          1
-fiz11-ealan-dik-ortay-bileske                      11      11    elektrikalan      3       mc          1
-fiz11-ealan-dogru-uzeri-siralama                   11      11    elektrikalan      3       order       1
+fiz-potansiyel-iki-yuk-tasima-is                   -       11    elektrikalan      3       mc          5  ✓
+fiz-potansiyel-itilen-kure-surat                   -       11    elektrikalan      3       mc          5  ✓
+fiz-potansiyel-kareli-iki-yuk-siralama             -       11    elektrikalan      3       order       5  ✓
+fiz-potansiyel-kure-vr-grafik-is                   -       11    elektrikalan      2       mc          5  ✓
+fiz-sigac-karma-enerji-siralama                    -       11    elektrikalan      3       order       5  ✓
+fiz-sigac-levha-baglanti-degisim                   -       11    elektrikalan      3       changes     5  ✓
+fiz-sigac-seri-paralel-yuk                         -       11    elektrikalan      2       mc          5  ✓
+fiz11-ealan-levha-proton-sapma                     -       11    elektrikalan      3       mc          5  ✓
+fiz11-paralel-levha                                -       11    elektrikalan      1       mc          5  ✓
+fiz11-potansiyel-is                                -       11    elektrikalan      2       mc          5  ✓
+fiz11-sigac-enerji                                 -       11    elektrikalan      2       mc          5  ✓
+fiz11-coulomb-oran                                 11      11    elektrikalan      2       mc          5  ✓
+fiz11-ealan-dik-ortay-bileske                      11      11    elektrikalan      3       mc          5  ✓
+fiz11-ealan-dogru-uzeri-siralama                   11      11    elektrikalan      3       order       5  ✓
 fiz11-ealan-iletken-kabuk-faraday-yargi            11      11    elektrikalan      2       statements  1
-fiz11-ealan-kare-kose-merkez-bileske               11      11    elektrikalan      2       mc          1
-fiz11-ealan-parcacik-surat-enerji-siralama         11      11    elektrikalan      3       order       1
-fiz11-ealan-proton-yavaslama-cikis-surati          11      11    elektrikalan      3       mc          1
+fiz11-ealan-kare-kose-merkez-bileske               11      11    elektrikalan      2       mc          5  ✓
+fiz11-ealan-parcacik-surat-enerji-siralama         11      11    elektrikalan      3       order       5  ✓
+fiz11-ealan-proton-yavaslama-cikis-surati          11      11    elektrikalan      3       mc          5  ✓
 fiz11-ealan-sifir-nokta-yargi                      11      11    elektrikalan      2       statements  1
-fiz11-elektrik-alan                                11      11    elektrikalan      2       mc          1
-yazili-ealan-elektrostatik-toz-filtresi            11      11    elektrikalan      3       yazili      1
-yazili-ealan-yag-damlasi                           11      11    elektrikalan      3       yazili      1
+fiz11-elektrik-alan                                11      11    elektrikalan      2       mc          5  ✓
+yazili-ealan-elektrostatik-toz-filtresi            11      11    elektrikalan      3       yazili      5  ✓
+yazili-ealan-yag-damlasi                           11      11    elektrikalan      3       yazili      5  ✓
 fiz-elektrostatik-dokunma                          -       10    elektrostatik     2       mc          1
 fiz10-elektroskop-topraklama-yargi                 -       10    elektrostatik     2       statements  1
 fiz10-elektrostatik-ardisik-dokunma                -       10    elektrostatik     2       mc          1
@@ -395,53 +395,53 @@ fiz9-madde-kum-tanecik-ozkutle                     -       9     madde          
 fiz9-madde-salamura-su-ekleme                      -       9     madde             3       mc          1
 yazili-madde-beton-kup-dayaniklilik                -       9     madde             3       yazili      1
 yazili-madde-tasirma-ozkutle                       -       9     madde             2       yazili      1
-fiz-manyetik-iki-parcacik-yaricap-periyot-yargi    -       11    manyetizma        3       statements  1
-fiz-manyetik-tel-halka-merkez-bileske              -       11    manyetizma        3       mc          1
-fiz-ozinduksiyon-it-grafik-emk                     -       11    manyetizma        2       mc          1
+fiz-manyetik-iki-parcacik-yaricap-periyot-yargi    -       11    manyetizma        3       statements  5  ✓
+fiz-manyetik-tel-halka-merkez-bileske              -       11    manyetizma        3       mc          5  ✓
+fiz-ozinduksiyon-it-grafik-emk                     -       11    manyetizma        2       mc          5  ✓
 fiz10-manyetizma-pusula-sapma-cografi-yon          -       10    manyetizma        2       mc          5  ✓
-fiz11-ac-rlc-frekans-reaktans-degisim              -       11    manyetizma        3       changes     1
-yazili-ac-rlc-empedans-rezonans                    -       11    manyetizma        3       yazili      1
+fiz11-ac-rlc-frekans-reaktans-degisim              -       11    manyetizma        3       changes     5  ✓
+yazili-ac-rlc-empedans-rezonans                    -       11    manyetizma        3       yazili      5  ✓
 fiz10-kavram-manyetizma                            11      10    manyetizma        1       kavram      5  ✓
 fiz10-manyetizma-bobin-kutup-pusula-yargi          11      10    manyetizma        2       statements  5  ✓
-fiz10-manyetizma-duz-tel-pusula-yargi              11      10    manyetizma        2       statements  1
+fiz10-manyetizma-duz-tel-pusula-yargi              11      10    manyetizma        2       statements  5  ✓
 fiz10-manyetizma-uc-miknatis-kutup-yargi           11      10    manyetizma        2       statements  5  ✓
-fiz11-ac-akim-grafik-ortalama-guc                  11      11    manyetizma        2       mc          1
-fiz11-induksiyon                                   11      11    manyetizma        3       mc          1
-fiz11-induksiyon-cerceve-alana-giris-yuk           11      11    manyetizma        3       mc          1
-fiz11-induksiyon-faraday                           11      11    manyetizma        2       mc          1
-fiz11-manyetik-alan-tel                            11      11    manyetizma        1       mc          1
-fiz11-manyetik-alfa-proton-yaricap                 11      11    manyetizma        3       mc          1
-fiz11-manyetik-kuvvet                              11      11    manyetizma        1       mc          1
-fiz11-manyetik-makara-degisiklik-degisim           11      11    manyetizma        2       changes     1
-fiz11-manyetizma-faraday-lenz-yargi                11      11    manyetizma        3       statements  1
-fiz11-manyetizma-iki-tel-bileske-alan              11      11    manyetizma        2       mc          1
-fiz11-manyetizma-makara-icinde-tel-kuvvet          11      11    manyetizma        3       mc          1
-fiz11-manyetizma-tel-kuvvet-siralama               11      11    manyetizma        2       order       1
-fiz11-paralel-tel-yargi                            11      11    manyetizma        2       statements  1
-fiz11-transformator                                11      11    manyetizma        1       mc          1
-fiz11-transformator-akim                           11      11    manyetizma        3       mc          1
-yazili-manyetizma-iletim-hatti-transformator       11      11    manyetizma        3       yazili      1
-fiz12-compton-sacilan-dalgaboyu                    -       12    modern            2       mc          1
-fiz12-de-broglie                                   -       12    modern            2       mc          1
-fiz12-de-broglie-parcacik-siralama                 -       12    modern            3       order       1
-fiz12-gorelilik-boy-kisalmasi                      -       12    modern            2       mc          1
-fiz12-gorelilik-enerji-momentum-yargi              -       12    modern            3       statements  1
-fiz12-x-isini-tupu-en-kisa-dalgaboyu               -       12    modern            2       mc          1
-fiz12-zaman-genislemesi                            -       12    modern            2       mc          1
-fiz12-durdurma-gerilimi                            12      12    modern            2       mc          1
-fiz12-esik-dalga-boyu                              12      12    modern            1       mc          1
-fiz12-fotoelektrik                                 12      12    modern            2       mc          1
-fiz12-fotoelektrik-grafik-yargi                    12      12    modern            3       statements  1
-fiz12-foton-enerji                                 12      12    modern            1       mc          1
-fiz12-foton-enerji-siralama                        12      12    modern            2       order       1
-fiz12-foton-sayisi                                 12      12    modern            3       mc          1
+fiz11-ac-akim-grafik-ortalama-guc                  11      11    manyetizma        2       mc          5  ✓
+fiz11-induksiyon                                   11      11    manyetizma        3       mc          5  ✓
+fiz11-induksiyon-cerceve-alana-giris-yuk           11      11    manyetizma        3       mc          5  ✓
+fiz11-induksiyon-faraday                           11      11    manyetizma        2       mc          5  ✓
+fiz11-manyetik-alan-tel                            11      11    manyetizma        1       mc          5  ✓
+fiz11-manyetik-alfa-proton-yaricap                 11      11    manyetizma        3       mc          5  ✓
+fiz11-manyetik-kuvvet                              11      11    manyetizma        1       mc          5  ✓
+fiz11-manyetik-makara-degisiklik-degisim           11      11    manyetizma        2       changes     5  ✓
+fiz11-manyetizma-faraday-lenz-yargi                11      11    manyetizma        3       statements  5  ✓
+fiz11-manyetizma-iki-tel-bileske-alan              11      11    manyetizma        2       mc          5  ✓
+fiz11-manyetizma-makara-icinde-tel-kuvvet          11      11    manyetizma        3       mc          5  ✓
+fiz11-manyetizma-tel-kuvvet-siralama               11      11    manyetizma        2       order       5  ✓
+fiz11-paralel-tel-yargi                            11      11    manyetizma        2       statements  5  ✓
+fiz11-transformator                                11      11    manyetizma        1       mc          5  ✓
+fiz11-transformator-akim                           11      11    manyetizma        3       mc          5  ✓
+yazili-manyetizma-iletim-hatti-transformator       11      11    manyetizma        3       yazili      5  ✓
+fiz12-compton-sacilan-dalgaboyu                    -       12    modern            2       mc          5  ✓
+fiz12-de-broglie                                   -       12    modern            2       mc          5  ✓
+fiz12-de-broglie-parcacik-siralama                 -       12    modern            3       order       5  ✓
+fiz12-gorelilik-boy-kisalmasi                      -       12    modern            2       mc          5  ✓
+fiz12-gorelilik-enerji-momentum-yargi              -       12    modern            3       statements  5  ✓
+fiz12-x-isini-tupu-en-kisa-dalgaboyu               -       12    modern            2       mc          5  ✓
+fiz12-zaman-genislemesi                            -       12    modern            2       mc          5  ✓
+fiz12-durdurma-gerilimi                            12      12    modern            2       mc          5  ✓
+fiz12-esik-dalga-boyu                              12      12    modern            1       mc          5  ✓
+fiz12-fotoelektrik                                 12      12    modern            2       mc          5  ✓
+fiz12-fotoelektrik-grafik-yargi                    12      12    modern            3       statements  5  ✓
+fiz12-foton-enerji                                 12      12    modern            1       mc          5  ✓
+fiz12-foton-enerji-siralama                        12      12    modern            2       order       5  ✓
+fiz12-foton-sayisi                                 12      12    modern            3       mc          5  ✓
 fiz12-kavram-modern                                12      12    modern            2       kavram      7  ✓
-fiz12-modern-dalgaboyu-durdurma-gerilimi           12      12    modern            3       mc          1
-fiz12-modern-durdurma-gerilimi-siralama            12      12    modern            2       order       1
-fiz12-modern-fotoelektrik-siddet-esik-yargi        12      12    modern            2       statements  1
-fiz12-modern-fotosel-iv-grafik-dalgaboyu           12      12    modern            3       mc          1
-fiz12-siyah-cisim-wien-yildiz-siralama             12      12    modern            2       order       1
-yazili-modern-fotoselli-kapi                       12      12    modern            2       yazili      1
+fiz12-modern-dalgaboyu-durdurma-gerilimi           12      12    modern            3       mc          5  ✓
+fiz12-modern-durdurma-gerilimi-siralama            12      12    modern            2       order       5  ✓
+fiz12-modern-fotoelektrik-siddet-esik-yargi        12      12    modern            2       statements  5  ✓
+fiz12-modern-fotosel-iv-grafik-dalgaboyu           12      12    modern            3       mc          5  ✓
+fiz12-siyah-cisim-wien-yildiz-siralama             12      12    modern            2       order       5  ✓
+yazili-modern-fotoselli-kapi                       12      12    modern            2       yazili      5  ✓
 fiz11-itme-ft-grafik-son-hiz                       12      11    momentum          2       mc          5  ✓
 fiz11-itme-kuvvet                                  12      11    momentum          3       mc          5  ✓
 fiz11-momentum-dik-carpisma-yargi                  12      11    momentum          3       statements  5  ✓

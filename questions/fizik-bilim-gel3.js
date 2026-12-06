@@ -73,6 +73,26 @@
       "A carpenter measures the sides of a rectangular table top with a tape measure and records the long side as a = {a} ± {da} cm and the short side as b = {b} ± {db} cm. Taking the measurement uncertainties into account, what is the difference, in cm², between the largest and the smallest possible value of the area of the table top?",
       "Ein Tischler misst die Seiten einer rechteckigen Tischplatte mit einem Maßband und notiert die lange Seite mit a = {a} ± {da} cm und die kurze Seite mit b = {b} ± {db} cm. Wie groß ist unter Berücksichtigung der Messunsicherheiten der Unterschied zwischen dem größtmöglichen und dem kleinstmöglichen Wert der Fläche der Tischplatte in cm²?",
     ),
+    // Kurgular: masa tablası (şerit metre), pencere camı (cam ustası), okul panosu (cetvel), güneş paneli (lazer metre), tuval (terzi metresi)
+    scenarios: [
+      {},
+      { text: T(
+        "Bir cam ustası, dikdörtgen biçimli bir pencere camının kenarlarını çelik metreyle ölçüyor ve sonuçları uzun kenar a = {a} ± {da} cm, kısa kenar b = {b} ± {db} cm olarak kaydediyor. Ölçüm belirsizlikleri dikkate alındığında, camın alanının alabileceği en büyük değer ile en küçük değer arasındaki fark kaç cm² olur?",
+        "A glazier measures the sides of a rectangular window pane with a steel tape and records the long side as a = {a} ± {da} cm and the short side as b = {b} ± {db} cm. Taking the measurement uncertainties into account, what is the difference, in cm², between the largest and the smallest possible value of the area of the pane?",
+        "Ein Glaser misst die Seiten einer rechteckigen Fensterscheibe mit einem Stahlbandmaß und notiert die lange Seite mit a = {a} ± {da} cm und die kurze Seite mit b = {b} ± {db} cm. Wie groß ist unter Berücksichtigung der Messunsicherheiten der Unterschied zwischen dem größtmöglichen und dem kleinstmöglichen Wert der Fläche der Scheibe in cm²?") },
+      { text: T(
+        "Bir öğrenci, sınıfa asılacak dikdörtgen biçimli mantar panonun kenarlarını 30 cm'lik bir cetvelle parça parça ölçüp birleştiriyor ve uzun kenarı a = {a} ± {da} cm, kısa kenarı b = {b} ± {db} cm buluyor. Ölçüm belirsizlikleri dikkate alındığında, panonun alanının alabileceği en büyük değer ile en küçük değer arasındaki fark kaç cm² olur?",
+        "A student measures the sides of a rectangular cork board to be hung in the classroom piece by piece with a 30 cm ruler and finds the long side a = {a} ± {da} cm and the short side b = {b} ± {db} cm. Taking the measurement uncertainties into account, what is the difference, in cm², between the largest and the smallest possible value of the area of the board?",
+        "Ein Schüler misst die Seiten einer rechteckigen Korkwand für das Klassenzimmer stückweise mit einem 30-cm-Lineal und erhält die lange Seite a = {a} ± {da} cm und die kurze Seite b = {b} ± {db} cm. Wie groß ist unter Berücksichtigung der Messunsicherheiten der Unterschied zwischen dem größtmöglichen und dem kleinstmöglichen Wert der Fläche der Wand in cm²?") },
+      { text: T(
+        "Bir teknisyen, çatıya takılacak dikdörtgen biçimli bir güneş panelinin boyutlarını lazerli uzaklık ölçerle ölçüyor ve uzun kenarı a = {a} ± {da} cm, kısa kenarı b = {b} ± {db} cm olarak yazıyor. Ölçüm belirsizlikleri dikkate alındığında, panelin alanının alabileceği en büyük değer ile en küçük değer arasındaki fark kaç cm² olur?",
+        "A technician measures the dimensions of a rectangular solar panel to be fitted on a roof with a laser distance meter and writes the long side as a = {a} ± {da} cm and the short side as b = {b} ± {db} cm. Taking the measurement uncertainties into account, what is the difference, in cm², between the largest and the smallest possible value of the area of the panel?",
+        "Ein Techniker misst die Abmessungen eines rechteckigen Solarmoduls für das Dach mit einem Laser-Entfernungsmesser und notiert die lange Seite mit a = {a} ± {da} cm und die kurze Seite mit b = {b} ± {db} cm. Wie groß ist unter Berücksichtigung der Messunsicherheiten der Unterschied zwischen dem größtmöglichen und dem kleinstmöglichen Wert der Fläche des Moduls in cm²?") },
+      { text: T(
+        "Bir ressam, tuvalini hazırlamak için dikdörtgen biçimli bir kumaş parçasının kenarlarını terzi metresiyle ölçüyor ve uzun kenarı a = {a} ± {da} cm, kısa kenarı b = {b} ± {db} cm olarak not ediyor. Ölçüm belirsizlikleri dikkate alındığında, kumaşın alanının alabileceği en büyük değer ile en küçük değer arasındaki fark kaç cm² olur?",
+        "To prepare a canvas, a painter measures the sides of a rectangular piece of cloth with a dressmaker's tape and notes the long side as a = {a} ± {da} cm and the short side as b = {b} ± {db} cm. Taking the measurement uncertainties into account, what is the difference, in cm², between the largest and the smallest possible value of the area of the cloth?",
+        "Zur Vorbereitung einer Leinwand misst eine Malerin die Seiten eines rechteckigen Stoffstücks mit einem Schneidermaß und notiert die lange Seite mit a = {a} ± {da} cm und die kurze Seite mit b = {b} ± {db} cm. Wie groß ist unter Berücksichtigung der Messunsicherheiten der Unterschied zwischen dem größtmöglichen und dem kleinstmöglichen Wert der Fläche des Stoffs in cm²?") },
+    ],
   });
 
   // ---------- 3) Anlamlı basamak: ortalama sürat (çok adımlı) ----------
@@ -105,11 +125,101 @@
       "A student wants to find the average speed of a remote-controlled toy car. She measures the distance between two marks in a corridor with a laser distance meter as x = {x} m and the time the car takes to cover it with a stopwatch as t = {t} s. Written according to the rules for significant figures, what is the average speed in m/s?",
       "Eine Schülerin möchte das mittlere Tempo ihres ferngesteuerten Spielzeugautos bestimmen. Den Abstand zwischen zwei Markierungen im Flur misst sie mit einem Laser-Entfernungsmesser zu x = {x} m, die Zeit, die das Auto dafür braucht, mit einer Stoppuhr zu t = {t} s. Welches mittlere Tempo in m/s ergibt sich, wenn man nach den Regeln für signifikante Stellen rundet?",
     ),
+    // Kurgular: oyuncak araba (koridor), drone (açık alan), kızak (kar yamacı), bisiklet (pist), atlet (spor salonu)
+    scenarios: [
+      {},
+      { text: T(
+        "Bir drone, açık bir alanda iki direk arasında düz uçuyor. Direkler arasındaki uzaklık şerit metreyle x = {x} m, uçuşun süresi ise elle çalıştırılan bir kronometreyle t = {t} s ölçülüyor. Drone'un ortalama sürati, anlamlı basamak kurallarına uygun biçimde yazılırsa kaç m/s olur?",
+        "A drone flies in a straight line between two poles in an open field. The distance between the poles is measured with a tape measure as x = {x} m and the flight time with a hand-operated stopwatch as t = {t} s. Written according to the rules for significant figures, what is the average speed of the drone in m/s?",
+        "Eine Drohne fliegt auf einem freien Feld geradeaus zwischen zwei Masten. Der Abstand der Masten wird mit einem Maßband zu x = {x} m, die Flugzeit mit einer von Hand bedienten Stoppuhr zu t = {t} s gemessen. Welches mittlere Tempo der Drohne in m/s ergibt sich, wenn man nach den Regeln für signifikante Stellen rundet?") },
+      { text: T(
+        "Karlı bir yamaçta kızağıyla inen bir çocuğun hareketi inceleniyor. Yamaçtaki iki bayrak arasındaki uzaklık x = {x} m olarak ölçülmüş, çocuğun bu uzaklığı kat etme süresi bir cep telefonu kronometresiyle t = {t} s okunmuştur. Çocuğun ortalama sürati, anlamlı basamak kurallarına uygun biçimde yazılırsa kaç m/s olur?",
+        "A child sliding down a snowy slope on a sled is studied. The distance between two flags on the slope is measured as x = {x} m, and the time the child takes to cover it is read from a phone stopwatch as t = {t} s. Written according to the rules for significant figures, what is the child's average speed in m/s?",
+        "Ein Kind, das auf einem verschneiten Hang mit dem Schlitten fährt, wird untersucht. Der Abstand zwischen zwei Fähnchen am Hang beträgt x = {x} m, die Zeit für diese Strecke wird mit der Handy-Stoppuhr zu t = {t} s abgelesen. Welches mittlere Tempo des Kindes in m/s ergibt sich, wenn man nach den Regeln für signifikante Stellen rundet?") },
+      { text: T(
+        "Bir bisikletçi, velodromun düz kısmında hızlanma antrenmanı yapıyor. Pistin düz kısmındaki iki çizgi arasındaki uzaklık x = {x} m, bisikletçinin bu uzaklığı geçme süresi ise fotoselli bir sayaçla t = {t} s olarak ölçülüyor. Bisikletçinin ortalama sürati, anlamlı basamak kurallarına uygun biçimde yazılırsa kaç m/s olur?",
+        "A cyclist is doing acceleration training on the straight part of a velodrome. The distance between two lines on the straight is x = {x} m, and the time the cyclist takes to cover it is measured with a photocell timer as t = {t} s. Written according to the rules for significant figures, what is the cyclist's average speed in m/s?",
+        "Eine Radfahrerin trainiert auf der Geraden einer Radrennbahn das Beschleunigen. Der Abstand zweier Linien auf der Geraden beträgt x = {x} m, die Zeit für diese Strecke wird mit einer Lichtschranke zu t = {t} s gemessen. Welches mittlere Tempo der Radfahrerin in m/s ergibt sich, wenn man nach den Regeln für signifikante Stellen rundet?") },
+      { text: T(
+        "Bir atlet, spor salonunda 400 m'lik koşunun ısınma bölümünde iki koni arasını koşuyor. Konilerin arasındaki uzaklık lazerli uzaklık ölçerle x = {x} m, atletin bu uzaklığı koşma süresi ise antrenörün kronometresiyle t = {t} s ölçülüyor. Atletin ortalama sürati, anlamlı basamak kurallarına uygun biçimde yazılırsa kaç m/s olur?",
+        "During the warm-up for a 400 m race, an athlete runs between two cones in a sports hall. The distance between the cones is measured with a laser distance meter as x = {x} m, and the time the athlete takes is measured with the coach's stopwatch as t = {t} s. Written according to the rules for significant figures, what is the athlete's average speed in m/s?",
+        "Beim Aufwärmen für einen 400-m-Lauf läuft eine Athletin in der Sporthalle zwischen zwei Hütchen. Der Abstand der Hütchen wird mit einem Laser-Entfernungsmesser zu x = {x} m, ihre Laufzeit mit der Stoppuhr des Trainers zu t = {t} s gemessen. Welches mittlere Tempo der Athletin in m/s ergibt sich, wenn man nach den Regeln für signifikante Stellen rundet?") },
+    ],
   });
 
   // ---------- 4) Kumpas (verniyer) okuma (şekilli, zor) ----------
   // Ana cetvel mm bölmeli; verniyerde N bölme (N − 1) mm'yi kaplar → duyarlık 1/N mm.
   // Okuma = (verniyer sıfırının solundaki mm çizgisi) + (çakışan verniyer çizgisinin sırası) · (1/N) mm.
+  // Kumpas/verniyer şekli: ikon=0 özgün şekil; ikon>0 üstte ölçülen nesnenin küçük çizimiyle (kurgu 2-5)
+  const kvCiz = (v, f, ikon) => {
+    const oy = ikon ? 46 : 0;
+    const s = f.svg(330, 176 + oy);
+    const px = 7, x0 = 22, W0 = (v.c0 - 1) * 10;
+    const X = (mm) => x0 + (mm - W0) * px;
+    const yTop = 34 + oy, yJ = 82 + oy, yBot = 128 + oy;
+    if (ikon) {
+      const cy = 24, h = ["cap", "ic", "somun", "derinlik"][ikon - 1];
+      if (h === "cap") { // madeni para: yandan görünüş yerine önden daire, çap oku
+        s.add(f.circle(60, cy, 17, "obj"), f.dimH(43, 77, cy + 26, "d", true, true));
+        s.add(f.text(104, cy + 4, f.t({ tr: "madeni para", en: "coin", de: "Münze" }), { size: 11, cls: "mut", a: "start" }));
+      } else if (h === "ic") { // boru kesiti
+        s.add(f.circle(60, cy, 17, "obj"), f.circle(60, cy, 11, "dot"), f.dimH(49, 71, cy + 26, "d", true, true));
+        s.add(f.text(104, cy + 4, f.t({ tr: "boru kesiti", en: "pipe section", de: "Rohrquerschnitt" }), { size: 11, cls: "mut", a: "start" }));
+      } else if (h === "somun") { // altıgen somun, ağız genişliği
+        const R = 18, P = [0, 1, 2, 3, 4, 5].map((i) => [60 + R * Math.cos(Math.PI / 6 + i * Math.PI / 3), cy + R * Math.sin(Math.PI / 6 + i * Math.PI / 3)]);
+        s.add(f.poly(P, "obj"), f.circle(60, cy, 7, "dot"), f.dimH(60 - R * Math.cos(Math.PI / 6), 60 + R * Math.cos(Math.PI / 6), cy + 28, "s", true, true));
+        s.add(f.text(104, cy + 4, f.t({ tr: "altıgen somun", en: "hex nut", de: "Sechskantmutter" }), { size: 11, cls: "mut", a: "start" }));
+      } else { // kutu kesiti: iç derinlik
+        s.add(f.polyline([[46, cy - 18], [46, cy + 18], [74, cy + 18], [74, cy - 18]], "ln"), f.polyline([[52, cy - 18], [52, cy + 12], [68, cy + 12], [68, cy - 18]], "ln"), f.dimV(88, cy - 18, cy + 12, "h", false, true));
+        s.add(f.text(118, cy + 4, f.t({ tr: "kutu kesiti", en: "box section", de: "Schachtel" }), { size: 11, cls: "mut", a: "start" }));
+      }
+    }
+    // ana cetvel
+    s.add(f.rect(x0 - 8, yTop, 40 * px + 16, yJ - yTop, "obj"));
+    for (let i = 0; i <= 40; i++) {
+      const mm = W0 + i, len = mm % 10 === 0 ? 20 : mm % 5 === 0 ? 13 : 8;
+      s.add(f.line(X(mm), yJ, X(mm), yJ - len, "ln"));
+      if (mm % 10 === 0) s.add(f.text(X(mm), yTop + 11, String(mm / 10), { size: 11 }));
+    }
+    s.add(f.text(X(W0 + 40) + 14, yTop + 11, "cm", { a: "start", size: 10, cls: "mut" }));
+    s.add(f.text(x0 + 140, yTop - 14, f.t({ tr: "ana cetvel", en: "main scale", de: "Hauptskala" }), { size: 11, cls: "mut" }));
+    // verniyer
+    const xR = X(v.R), dv = ((v.N - 1) / v.N) * px, xE = xR + v.N * dv;
+    s.add(f.rect(xR - 14, yJ, xE - xR + 28, yBot - yJ, "obj"));
+    const lab = v.N === 10 ? 5 : 10;
+    for (let j = 0; j <= v.N; j++) {
+      const x = xR + j * dv, big = j % lab === 0, mid = v.N === 20 && j % 5 === 0;
+      s.add(f.line(x, yJ, x, yJ + (big ? 18 : mid ? 13 : 9), "ln"));
+      if (big) s.add(f.text(x, yJ + 28, String(j / (v.N / 10)), { size: 10 }));
+    }
+    const xk = xR + v.k * dv;
+    s.add(f.poly([[xk, yBot + 3], [xk - 5, yBot + 13], [xk + 5, yBot + 13]], "head"));
+    s.add(f.text((xR + xE) / 2, yBot + 26, f.t({ tr: "verniyer", en: "vernier", de: "Nonius" }), { size: 11, cls: "mut" }));
+    return s;
+  };
+  const kvSteps = (cap) => ({
+    tr: [
+      "Duyarlık: {N} verniyer bölmesi {=N-1} mm'yi kapladığından bir verniyer bölmesi {=N-1}/{N} mm'dir; ana cetvelin 1 mm'lik bölmesinden 1/{N} = {=1/N} mm kısadır.",
+      "Ana cetvel okuması: verniyerin sıfır çizgisinin solundaki son mm çizgisi {M} mm ({=M/10} cm).",
+      "Verniyer okuması: ok ile gösterilen {k}. çizgi çakışıyor → {k} · {=1/N} = {=k/N} mm.",
+      cap.tr + " = {M} + {=k/N} = {R:2} mm.",
+      "(Sık hatalar: verniyeri okumamak; çakışan çizginin ana cetveldeki değerini okumak; sıfır çizgisinin sağındaki mm çizgisini almak; duyarlığı yanlış almak.)",
+    ],
+    en: [
+      "Least count: {N} vernier divisions span {=N-1} mm, so one vernier division is {=N-1}/{N} mm, i.e. 1/{N} = {=1/N} mm shorter than a 1 mm division of the main scale.",
+      "Main-scale reading: the last mm line to the left of the vernier zero is {M} mm ({=M/10} cm).",
+      "Vernier reading: line number {k} (arrow) lines up → {k} · {=1/N} = {=k/N} mm.",
+      cap.en + " = {M} + {=k/N} = {R:2} mm.",
+      "(Common mistakes: ignoring the vernier; reading the main-scale value at the coinciding line; taking the mm line to the right of the zero; using the wrong least count.)",
+    ],
+    de: [
+      "Ablesegenauigkeit: {N} Noniusteile überdecken {=N-1} mm, ein Noniusteil ist also {=N-1}/{N} mm lang, d. h. 1/{N} = {=1/N} mm kürzer als ein 1-mm-Teil der Hauptskala.",
+      "Hauptskala: Der letzte mm-Strich links vom Nonius-Nullstrich liegt bei {M} mm ({=M/10} cm).",
+      "Nonius: Strich Nr. {k} (Pfeil) stimmt überein → {k} · {=1/N} = {=k/N} mm.",
+      cap.de + " = {M} + {=k/N} = {R:2} mm.",
+      "(Häufige Fehler: den Nonius nicht ablesen; den Hauptskalenwert am übereinstimmenden Strich ablesen; den mm-Strich rechts vom Nullstrich nehmen; die Ablesegenauigkeit falsch ansetzen.)",
+    ],
+  });
   add({
     id: "fiz9-bilim-kumpas-verniyer-okuma", level: 3,
     vars: {
@@ -160,6 +270,26 @@
       s.add(f.text((xR + xE) / 2, yBot + 26, f.t({ tr: "verniyer", en: "vernier", de: "Nonius" }), { size: 11, cls: "mut" }));
       return s;
     },
+    // Kurgular: silindir çapı (özgün), madeni para çapı, boru iç çapı, somun ağız genişliği, kutu iç derinliği
+    scenarios: [
+      {},
+      { figure: (v, f) => kvCiz(v, f, 1), steps: kvSteps({tr:"Çap",en:"Diameter",de:"Durchmesser"}), text: T(
+        "Bir koleksiyoncu, madeni bir paranın çapını verniyerli kumpasla okuyor. Sürgüdeki verniyerde {N} eşit bölme var ve bölmeler birlikte {=N-1} mm uzunluğunda. Ana cetvel milimetre bölmeli, üzerindeki rakamlar ise cm'dir. Okla gösterilen verniyer çizgisi, ana cetvelin bir çizgisiyle çakışıyor. Paranın çapı kaç mm'dir?",
+        "A collector reads the diameter of a coin with a vernier caliper. The vernier on the slider has {N} equal divisions and together they are {=N-1} mm long. The main scale is divided in mm and its numbers are in cm. The vernier line marked by the arrow coincides with a line of the main scale. What is the diameter of the coin in mm?",
+        "Ein Sammler liest den Durchmesser einer Münze mit einem Messschieber ab. Der Nonius am Schieber hat {N} gleiche Teile, zusammen {=N-1} mm lang. Die Hauptskala ist in mm geteilt, ihre Zahlen sind in cm. Der mit dem Pfeil markierte Noniusstrich deckt sich mit einem Strich der Hauptskala. Wie groß ist der Durchmesser der Münze in mm?") },
+      { figure: (v, f) => kvCiz(v, f, 2), steps: kvSteps({tr:"İç çap",en:"Inner diameter",de:"Innendurchmesser"}), text: T(
+        "Bir tesisatçı, kumpasın iç ölçüm çenelerini plastik bir borunun içine yerleştirip çeneleri boru duvarlarına değdirir. Kumpasın ana cetveli 1 mm'lik bölmelidir (rakamlar cm'dir); verniyer {N} bölmeli ve {=N-1} mm uzunluktadır. Şekilde, ana cetvelin bir çizgisiyle çakışan verniyer çizgisi okla belirtilmiştir. Borunun iç çapı kaç mm'dir?",
+        "A plumber places the inside jaws of a caliper into a plastic pipe and opens them until they touch the pipe walls. The main scale has 1 mm divisions (numbers in cm); the vernier has {N} divisions and is {=N-1} mm long. In the figure, the vernier line that coincides with a line of the main scale is marked by an arrow. What is the inner diameter of the pipe in mm?",
+        "Ein Installateur setzt die Innenschenkel eines Messschiebers in ein Kunststoffrohr und spreizt sie, bis sie die Rohrwände berühren. Die Hauptskala hat 1-mm-Teile (Zahlen in cm); der Nonius hat {N} Teile und ist {=N-1} mm lang. In der Abbildung ist der Noniusstrich, der sich mit einem Strich der Hauptskala deckt, mit einem Pfeil markiert. Wie groß ist der Innendurchmesser des Rohrs in mm?") },
+      { figure: (v, f) => kvCiz(v, f, 3), steps: kvSteps({tr:"Ağız genişliği",en:"Width across flats",de:"Schlüsselweite"}), text: T(
+        "Bir somunun karşılıklı iki yüzü arasındaki uzaklığı (anahtar ağzı) bulmak için tamirci somunu kumpasın çeneleri arasına sıkıştırıyor. Verniyer ölçeğinin {N} bölmesi toplam {=N-1} mm tutuyor; ana ölçekte her bölme 1 mm, rakamlar cm cinsinden. Okla işaretli verniyer çizgisi ana ölçeğin bir çizgisiyle bir hizada. Somunun ağız genişliği kaç mm'dir?",
+        "To find the distance between two opposite faces of a nut (the spanner size), a mechanic clamps the nut between the jaws of a caliper. The {N} divisions of the vernier scale add up to {=N-1} mm; each main-scale division is 1 mm and the numbers are in cm. The vernier line marked by the arrow is in line with a line of the main scale. What is the width across flats of the nut in mm?",
+        "Um den Abstand zweier gegenüberliegender Flächen einer Mutter (die Schlüsselweite) zu bestimmen, klemmt ein Mechaniker die Mutter zwischen die Schenkel eines Messschiebers. Die {N} Teile der Noniusskala ergeben zusammen {=N-1} mm; jeder Teil der Hauptskala ist 1 mm, die Zahlen sind in cm. Der mit dem Pfeil markierte Noniusstrich liegt auf einer Linie mit einem Strich der Hauptskala. Wie groß ist die Schlüsselweite der Mutter in mm?") },
+      { figure: (v, f) => kvCiz(v, f, 4), steps: kvSteps({tr:"İç derinlik",en:"Inner depth",de:"Innentiefe"}), text: T(
+        "Üstü açık küçük bir metal kutunun ne kadar derin olduğunu öğrenmek isteyen bir teknisyen, kumpasın ucundaki ince derinlik çubuğunu kutunun tabanına kadar indiriyor. Ana cetvel mm bölmeli (rakamlar cm), verniyer ise {N} bölmeli ve {=N-1} mm uzunluğunda. Ok, ana cetvelle tam çakışan verniyer çizgisini gösteriyor. Kutunun iç derinliği kaç mm'dir?",
+        "A technician who wants to know how deep a small open metal box is lowers the thin depth rod at the end of the caliper down to the bottom of the box. The main scale is in mm (numbers in cm), and the vernier has {N} divisions and is {=N-1} mm long. The arrow shows the vernier line that coincides exactly with the main scale. What is the inner depth of the box in mm?",
+        "Um zu erfahren, wie tief eine kleine offene Metallschachtel ist, senkt ein Techniker die dünne Tiefenmessstange am Ende des Messschiebers bis auf den Boden. Die Hauptskala ist in mm geteilt (Zahlen in cm), der Nonius hat {N} Teile und ist {=N-1} mm lang. Der Pfeil zeigt den Noniusstrich, der sich genau mit der Hauptskala deckt. Wie groß ist die Innentiefe der Schachtel in mm?") },
+    ],
   });
 
   // ---------- 5) Kap + tel kütlesi–uzunluk grafiği: telin 1 m'sinin kütlesi (grafikli, zor) ----------
@@ -385,6 +515,32 @@
   for (const X of ["K", "L", "M"]) for (let i = 0; i < 4; i++) ev[X + (i + 1)] = `g0 + (o${X} + w${X} * pick(p${X}, ${E[i].join(", ")})) / 10`;
   const notInt = [];
   for (const X of ["K", "L", "M"]) for (let i = 0; i < 4; i++) notInt.push(`(o${X} + w${X} * pick(p${X}, ${E[i].join(", ")})) % 10 != 0`);
+  // Kesinlik/doğruluk kurguları için ortak değişkenler ve birimli çözüm adımları (kurgu 2-5: mm, °C, s, mL)
+  const kdMeas = (X) => `{${X}1}; {${X}2}; {${X}3}; {${X}4}`;
+  const kdVars = (g0v) => ({
+    q: { values: [1, 2] }, g0: { values: g0v },
+    wK: { min: 1, max: 6 }, wL: { min: 1, max: 6 }, wM: { min: 1, max: 6 },
+    oK: { min: -9, max: 9 }, oL: { min: -9, max: 9 }, oM: { min: -9, max: 9 },
+    pK: { min: 1, max: 6 }, pL: { min: 1, max: 6 }, pM: { min: 1, max: 6 },
+    ...ev,
+  });
+  const kdSteps = (u) => ({
+    tr: [
+      `Kesinlik, ölçümlerin birbirine ne kadar yakın olduğudur (en büyük − en küçük farkı küçükse kesinlik yüksektir). Doğruluk, ölçümlerin ortalamasının gerçek değere ({g0} ${u}) ne kadar yakın olduğudur.`,
+      ...["K", "L", "M"].map((X) => `${X}: ${kdMeas(X)} → fark {=2*w${X}/10} ${u}, ortalama {=g0+o${X}/10} ${u} (gerçek değerden {=abs(o${X})/10} ${u} sapma).`),
+      "{if:q == 1|Kesinlik: farkı en küçük olan en kesindir.|Doğruluk: ortalaması gerçek değere en yakın olan en doğrudur.} (Sık hata: kesinlik ile doğruluğu karıştırmak.)",
+    ],
+    en: [
+      `Precision is how close the measurements are to each other (a small difference largest − smallest means high precision). Accuracy is how close the mean of the measurements is to the true value ({g0} ${u}).`,
+      ...["K", "L", "M"].map((X) => `${X}: ${kdMeas(X)} → spread {=2*w${X}/10} ${u}, mean {=g0+o${X}/10} ${u} (off by {=abs(o${X})/10} ${u}).`),
+      "{if:q == 1|Precision: the smallest spread is the most precise.|Accuracy: the mean closest to the true value is the most accurate.} (Common mistake: confusing precision and accuracy.)",
+    ],
+    de: [
+      `Präzision bedeutet, wie nah die Messwerte beieinander liegen (kleiner Unterschied größter − kleinster Wert = hohe Präzision). Richtigkeit bedeutet, wie nah der Mittelwert am wahren Wert ({g0} ${u}) liegt.`,
+      ...["K", "L", "M"].map((X) => `${X}: ${kdMeas(X)} → Spannweite {=2*w${X}/10} ${u}, Mittelwert {=g0+o${X}/10} ${u} (Abweichung {=abs(o${X})/10} ${u}).`),
+      "{if:q == 1|Präzision: die kleinste Spannweite ist am präzisesten.|Richtigkeit: der Mittelwert, der dem wahren Wert am nächsten liegt, ist am richtigsten.} (Häufiger Fehler: Präzision und Richtigkeit verwechseln.)",
+    ],
+  });
   add({
     id: "fiz9-bilim-kesinlik-dogruluk-siralama", level: 2,
     vars: {
@@ -406,6 +562,26 @@
       "A reference mass of exactly {g0} g is weighed four times by each of three students using different balances. The results in grams are: student K: {K1}; {K2}; {K3}; {K4} — student L: {L1}; {L2}; {L3}; {L4} — student M: {M1}; {M2}; {M3}; {M4}. How do the students' measurements rank by {if:q == 1|precision|accuracy}, from highest to lowest?",
       "Ein Wägestück von genau {g0} g wird von drei Schülern mit verschiedenen Waagen je viermal gewogen. Die Ergebnisse in Gramm: Schüler K: {K1}; {K2}; {K3}; {K4} — Schüler L: {L1}; {L2}; {L3}; {L4} — Schüler M: {M1}; {M2}; {M3}; {M4}. Wie lautet die Reihenfolge der Messungen nach ihrer {if:q == 1|Präzision|Richtigkeit}, von der höchsten zur niedrigsten?",
     ),
+    // Kurgular: ayar kütlesi (teraziler), ayar çubuğu uzunluğu (kumpas/cetvel), kalibrasyon fırını (termometreler), saat (kronometreler), balon joje (hacim)
+    scenarios: [
+      {},
+      { vars: kdVars([20, 30, 40, 50, 80]), steps: kdSteps("mm"), text: T(
+        "Uzunluğu tam olarak {g0} mm olan bir ayar çubuğu, üç öğrenci tarafından farklı ölçü aletleriyle dörder kez ölçülüyor. Ölçüm sonuçları milimetre cinsinden şöyledir: K öğrencisi: {K1}; {K2}; {K3}; {K4} — L öğrencisi: {L1}; {L2}; {L3}; {L4} — M öğrencisi: {M1}; {M2}; {M3}; {M4}. Buna göre öğrencilerin ölçümlerinin {if:q == 1|kesinliklerinin|doğruluklarının} büyükten küçüğe doğru sıralanışı nasıldır?",
+        "A gauge bar of length exactly {g0} mm is measured four times by each of three students using different instruments. The results in millimetres are: student K: {K1}; {K2}; {K3}; {K4} — student L: {L1}; {L2}; {L3}; {L4} — student M: {M1}; {M2}; {M3}; {M4}. How do the students' measurements rank by {if:q == 1|precision|accuracy}, from highest to lowest?",
+        "Ein Endmaß der Länge genau {g0} mm wird von drei Schülern mit verschiedenen Messgeräten je viermal gemessen. Die Ergebnisse in Millimetern: Schüler K: {K1}; {K2}; {K3}; {K4} — Schüler L: {L1}; {L2}; {L3}; {L4} — Schüler M: {M1}; {M2}; {M3}; {M4}. Wie lautet die Reihenfolge der Messungen nach ihrer {if:q == 1|Präzision|Richtigkeit}, von der höchsten zur niedrigsten?") },
+      { vars: kdVars([100, 150, 200, 250, 300]), steps: kdSteps("°C"), text: T(
+        "Sıcaklığı tam olarak {g0} °C olan bir kalibrasyon fırınının içi, üç teknisyen tarafından farklı termometrelerle dörder kez ölçülüyor. Ölçüm sonuçları °C cinsinden şöyledir: K teknisyeni: {K1}; {K2}; {K3}; {K4} — L teknisyeni: {L1}; {L2}; {L3}; {L4} — M teknisyeni: {M1}; {M2}; {M3}; {M4}. Buna göre teknisyenlerin ölçümlerinin {if:q == 1|kesinliklerinin|doğruluklarının} büyükten küçüğe doğru sıralanışı nasıldır?",
+        "The inside of a calibration furnace at exactly {g0} °C is measured four times by each of three technicians using different thermometers. The results in °C are: technician K: {K1}; {K2}; {K3}; {K4} — technician L: {L1}; {L2}; {L3}; {L4} — technician M: {M1}; {M2}; {M3}; {M4}. How do the technicians' measurements rank by {if:q == 1|precision|accuracy}, from highest to lowest?",
+        "Das Innere eines Kalibrierofens mit genau {g0} °C wird von drei Technikern mit verschiedenen Thermometern je viermal gemessen. Die Ergebnisse in °C: Techniker K: {K1}; {K2}; {K3}; {K4} — Techniker L: {L1}; {L2}; {L3}; {L4} — Techniker M: {M1}; {M2}; {M3}; {M4}. Wie lautet die Reihenfolge der Messungen nach ihrer {if:q == 1|Präzision|Richtigkeit}, von der höchsten zur niedrigsten?") },
+      { vars: kdVars([30, 60, 120, 180, 300]), steps: kdSteps("s"), text: T(
+        "Bir atom saatinin gösterdiği, süresi tam olarak {g0} s olan bir zaman aralığı, üç öğrenci tarafından farklı kronometrelerle dörder kez ölçülüyor. Ölçüm sonuçları saniye cinsinden şöyledir: K öğrencisi: {K1}; {K2}; {K3}; {K4} — L öğrencisi: {L1}; {L2}; {L3}; {L4} — M öğrencisi: {M1}; {M2}; {M3}; {M4}. Buna göre öğrencilerin ölçümlerinin {if:q == 1|kesinliklerinin|doğruluklarının} büyükten küçüğe doğru sıralanışı nasıldır?",
+        "A time interval of exactly {g0} s, signalled by an atomic clock, is timed four times by each of three students with different stopwatches. The results in seconds are: student K: {K1}; {K2}; {K3}; {K4} — student L: {L1}; {L2}; {L3}; {L4} — student M: {M1}; {M2}; {M3}; {M4}. How do the students' measurements rank by {if:q == 1|precision|accuracy}, from highest to lowest?",
+        "Ein von einer Atomuhr angezeigtes Zeitintervall von genau {g0} s wird von drei Schülern mit verschiedenen Stoppuhren je viermal gestoppt. Die Ergebnisse in Sekunden: Schüler K: {K1}; {K2}; {K3}; {K4} — Schüler L: {L1}; {L2}; {L3}; {L4} — Schüler M: {M1}; {M2}; {M3}; {M4}. Wie lautet die Reihenfolge der Messungen nach ihrer {if:q == 1|Präzision|Richtigkeit}, von der höchsten zur niedrigsten?") },
+      { vars: kdVars([50, 100, 200, 250, 500]), steps: kdSteps("mL"), text: T(
+        "Hacmi tam olarak {g0} mL olan bir balon joje, üç laboratuvar çalışanı tarafından suyla doldurulup farklı dereceli kaplarla dörder kez ölçülüyor. Ölçüm sonuçları mL cinsinden şöyledir: K çalışanı: {K1}; {K2}; {K3}; {K4} — L çalışanı: {L1}; {L2}; {L3}; {L4} — M çalışanı: {M1}; {M2}; {M3}; {M4}. Buna göre çalışanların ölçümlerinin {if:q == 1|kesinliklerinin|doğruluklarının} büyükten küçüğe doğru sıralanışı nasıldır?",
+        "A volumetric flask of exactly {g0} mL is filled with water and measured four times by each of three lab workers using different graduated vessels. The results in mL are: worker K: {K1}; {K2}; {K3}; {K4} — worker L: {L1}; {L2}; {L3}; {L4} — worker M: {M1}; {M2}; {M3}; {M4}. How do the workers' measurements rank by {if:q == 1|precision|accuracy}, from highest to lowest?",
+        "Ein Messkolben von genau {g0} mL wird mit Wasser gefüllt und von drei Laborkräften mit verschiedenen Messgefäßen je viermal gemessen. Die Ergebnisse in mL: Laborkraft K: {K1}; {K2}; {K3}; {K4} — Laborkraft L: {L1}; {L2}; {L3}; {L4} — Laborkraft M: {M1}; {M2}; {M3}; {M4}. Wie lautet die Reihenfolge der Messungen nach ihrer {if:q == 1|Präzision|Richtigkeit}, von der höchsten zur niedrigsten?") },
+    ],
   });
 
   // ---------- 9) SI birimine çevirince sayısal değer (artar / azalır / değişmez, FİZ.9.2.1) ----------
