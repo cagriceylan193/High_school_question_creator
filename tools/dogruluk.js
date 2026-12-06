@@ -2032,8 +2032,13 @@ const SOLVERS = {
   },
   "fiz10-kure-ardisik-yaricap-siralama": {
     order: (s) => {
-      const r = { K: s.rK, L: s.rL, M: s.rM }, q = { K: s.qK, L: s.qL, M: s.qM };
+      const k = s.kurgu || 1;
+      const r = { K: s.rK, L: s.rL, M: s.rM, N: s.rN }, q = { K: s.qK, L: s.qL, M: s.qM, N: s.qN };
       const touch = (x, y) => { const tot = q[x] + q[y]; q[x] = (tot * r[x]) / (r[x] + r[y]); q[y] = tot - q[x]; };
+      if (k === 2) { touch("K", "L"); const g = s.seq === 0 ? "L" : "K"; q[g] = 0; touch(g, "M"); delete q.N; return q; } // topraklanan küre boşalır
+      if (k === 4) { touch("K", "L"); if (s.seq === 0) { touch("L", "M"); touch("K", "M"); } else { touch("K", "M"); touch("L", "M"); } delete q.N; return q; }
+      if (k === 5) { touch("K", "L"); touch("L", "M"); touch("M", "N"); return q; }
+      delete q.N;
       touch("K", "L"); touch(s.seq === 0 ? "L" : "K", "M");
       return q;
     },

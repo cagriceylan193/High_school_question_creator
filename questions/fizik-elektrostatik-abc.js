@@ -507,6 +507,27 @@
   // "yalnız ilk dokunmayı hesaba katmak" yanılgılarının sıralamalarıyla aynı olmasın.
   const differs = (ref) => "(" + pairs.map(([i, j]) => `${cmp(fk[i], fk[j])} != ${cmp(ref[i], ref[j])}`).join(" or ") + ")";
   const gap = pairs.map(([i, j]) => `abs(${fk[i]} - ${fk[j]}) < 0.000001 or abs(${fk[i]} - ${fk[j]}) >= 1`);
+  // n öğeli (3–4) sıralamalar için: ikili karşılaştırma koşulları
+  const prs = (n) => { const o = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) o.push([i, j]); return o; };
+  const gapN = (f) => prs(f.length).map(([i, j]) => `abs(${f[i]} - ${f[j]}) < 0.000001 or abs(${f[i]} - ${f[j]}) >= 1`);
+  const differsN = (f, ref) => "(" + prs(f.length).map(([i, j]) => `${cmp(f[i], f[j])} != ${cmp(ref[i], ref[j])}`).join(" or ") + ")";
+  // Yalıtkan ayaklı kürelerin yan yana şekli: ad üstte, r ve q altta; tel (kürelerin üstünden), topraklı küre (sol yandan zemine)
+  const kureSira = (v, f, o) => {
+    const n = o.ad.length, W = n === 4 ? 440 : 360, H = 226, cy = 92, base = 168, s = f.svg(W, H);
+    const Rs = o.ad.map((a) => 8 + 7 * v["r" + a]), Rm = Math.max(...Rs), ytel = cy - Rm - 8;
+    const xs = o.ad.map((a, i) => (W / (n + 1)) * (i + 1) + (n === 3 ? 0 : 0));
+    o.ad.forEach((a, i) => {
+      const x = xs[i], R = Rs[i], q = v["q" + a], tel = o.tel;
+      s.add(f.yukluKure(x, cy, R, "", { ayak: base - cy - R }),
+        f.text(x, (tel ? ytel : cy - R) - 12, a, { cls: "b" }),
+        f.text(x, base + 26, "r = " + f.n(v["r" + a]) + " cm", { size: 11 }),
+        f.text(x, base + 41, "q = " + f.n(q) + " μC", { size: 11 }));
+      if (tel) s.add(f.line(x, cy - R, x, ytel, "thin"));
+      if (o.top === i) s.add(f.polyline([[x - R, cy], [x - R - 16, cy], [x - R - 16, base]], "thin"), f.ground(x - R - 26, x - R - 6, base));
+    });
+    if (o.tel) s.add(f.line(xs[0], ytel, xs[n - 1], ytel, "thin"));
+    return s;
+  };
   add({
     id: "fiz10-kure-ardisik-yaricap-siralama", grade: 11, level: 3,
     vars: {
@@ -546,6 +567,193 @@
       });
       return s;
     },
+    // Kurgular: iki dokunma (özgün), araya topraklama, zıt işaretli yükler, üç dokunma, dört küre zinciri
+    scenarios: [
+      { figure: (v, f) => kureSira(v, f, { ad: ["K", "L", "M"] }) },
+      {
+        vars: {
+          rK: { values: [1, 2, 3, 4] }, rL: { values: [1, 2, 3, 4] }, rM: { values: [1, 2, 3, 4] },
+          qK: { values: [0, 12, 24, 36, 48, 60] }, qL: { values: [0, 12, 24, 36, 48, 60] }, qM: { values: [12, 24, 36, 48, 60] },
+          seq: { values: [0, 1] },                     // 0 → L topraklanıp M ile dokunur, 1 → K topraklanıp M ile dokunur
+          S1: "qK + qL",
+          k1: "S1 * rK / (rK + rL)", l1: "S1 * rL / (rK + rL)",
+          fK: "if(seq == 0, k1, qM * rK / (rK + rM))",
+          fL: "if(seq == 0, qM * rL / (rL + rM), l1)",
+          fM: "if(seq == 0, qM * rM / (rL + rM), qM * rM / (rK + rM))",
+          // yanılgı 2: topraklamayı yok saymak (yükler topraklanan küreden M'ye de geçer)
+          uK: "if(seq == 0, k1, (k1 + qM) * rK / (rK + rM))",
+          uL: "if(seq == 0, (l1 + qM) * rL / (rL + rM), l1)",
+          uM: "if(seq == 0, (l1 + qM) * rM / (rL + rM), (k1 + qM) * rM / (rK + rM))",
+          // yanılgı 3: özdeş küre gibi yarı yarıya paylaşma
+          hK: "if(seq == 0, S1 / 2, qM / 2)", hL: "if(seq == 0, qM / 2, S1 / 2)", hM: "qM / 2",
+        },
+        where: ["S1 > 0", "not (rK == rL and rL == rM)", ...gap, differs(rk), differs(hk), differs(["uK", "uL", "uM"])],
+        lures: [{ K: "rK", L: "rL", M: "rM" }, { K: "uK", L: "uL", M: "uM" }, { K: "hK", L: "hL", M: "hM" }],
+        text: T(
+          "Yalıtkan ayaklı K, L ve M iletken kürelerinin yarıçapları ve yükleri şekilde gösterilmiştir (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC). K ile L dokundurulup ayrılıyor. Ardından {if:seq == 0|L|K} küresi parmakla topraklanıp bağlantı kesiliyor; sonra {if:seq == 0|L|K} ile M dokundurulup ayrılıyor. Son durumda q<sub>K</sub>, q<sub>L</sub> ve q<sub>M</sub> arasındaki ilişki nedir?",
+          "The radii and charges of the conducting spheres K, L and M on insulating stands are given in the figure (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC). First K and L are touched together and separated. Then sphere {if:seq == 0|L|K} is touched with a finger, which is taken away, and right after that {if:seq == 0|L|K} and M are touched together and separated. What is the relation between the final charges q<sub>K</sub>, q<sub>L</sub> and q<sub>M</sub>? (Apart from the contacts, the spheres are far from each other and from other objects.)",
+          "Die Radien und Ladungen der leitenden Kugeln K, L und M auf isolierenden Ständern sind in der Abbildung angegeben (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC). Zuerst werden K und L in Kontakt gebracht und getrennt. Dann wird die Kugel {if:seq == 0|L|K} mit dem Finger berührt, der Finger weggenommen, und gleich danach werden {if:seq == 0|L|K} und M in Kontakt gebracht und getrennt. Welche Beziehung gilt zwischen den Endladungen q<sub>K</sub>, q<sub>L</sub> und q<sub>M</sub>? (Außer bei den Berührungen sind die Kugeln weit voneinander und von anderen Körpern entfernt.)",
+        ),
+        figure: (v, f) => kureSira(v, f, { ad: ["K", "L", "M"], top: v.seq === 0 ? 1 : 0 }),
+        steps: {
+          tr: [
+            "Dokunan iletken küreler toplam yükü yarıçaplarıyla orantılı paylaşır. Parmakla topraklanan küre yükünü toprağa verir (yükü sıfırlanır).",
+            "1. dokunma (K–L): toplam {S1} μC → q<sub>K</sub> = {S1} · {rK} / {=rK+rL} = {k1:2} μC, q<sub>L</sub> = {S1} · {rL} / {=rK+rL} = {l1:2} μC.",
+            "{if:seq == 0|L topraklanınca q<sub>L</sub> = 0 olur; L–M dokunmasında toplam yalnız q<sub>M</sub> = {qM} μC'dir: q<sub>L</sub> = {qM} · {rL} / {=rL+rM} = {fL:2} μC, q<sub>M</sub> = {qM} · {rM} / {=rL+rM} = {fM:2} μC. K'nin yükü {fK:2} μC kalır.|K topraklanınca q<sub>K</sub> = 0 olur; K–M dokunmasında toplam yalnız q<sub>M</sub> = {qM} μC'dir: q<sub>K</sub> = {qM} · {rK} / {=rK+rM} = {fK:2} μC, q<sub>M</sub> = {qM} · {rM} / {=rK+rM} = {fM:2} μC. L'nin yükü {fL:2} μC kalır.}",
+            "Son yükler: q<sub>K</sub> = {fK:2} μC, q<sub>L</sub> = {fL:2} μC, q<sub>M</sub> = {fM:2} μC. (Sık hata: topraklamayı yok saymak ya da yükü yarı yarıya paylaştırmak.)",
+          ],
+          en: [
+            "Conducting spheres in contact share the total charge in proportion to their radii. A sphere touched with a finger gives its charge to the earth (its charge becomes zero).",
+            "1st contact (K–L): total {S1} μC → q<sub>K</sub> = {S1} · {rK} / {=rK+rL} = {k1:2} μC, q<sub>L</sub> = {S1} · {rL} / {=rK+rL} = {l1:2} μC.",
+            "{if:seq == 0|When L is earthed, q<sub>L</sub> = 0; in the L–M contact the total is only q<sub>M</sub> = {qM} μC: q<sub>L</sub> = {qM} · {rL} / {=rL+rM} = {fL:2} μC, q<sub>M</sub> = {qM} · {rM} / {=rL+rM} = {fM:2} μC. K keeps {fK:2} μC.|When K is earthed, q<sub>K</sub> = 0; in the K–M contact the total is only q<sub>M</sub> = {qM} μC: q<sub>K</sub> = {qM} · {rK} / {=rK+rM} = {fK:2} μC, q<sub>M</sub> = {qM} · {rM} / {=rK+rM} = {fM:2} μC. L keeps {fL:2} μC.}",
+            "Final charges: q<sub>K</sub> = {fK:2} μC, q<sub>L</sub> = {fL:2} μC, q<sub>M</sub> = {fM:2} μC. (Common mistakes: ignoring the earthing; sharing the charge equally.)",
+          ],
+          de: [
+            "Sich berührende leitende Kugeln teilen die Gesamtladung im Verhältnis ihrer Radien. Eine mit dem Finger berührte Kugel gibt ihre Ladung an die Erde ab (ihre Ladung wird null).",
+            "1. Berührung (K–L): gesamt {S1} μC → q<sub>K</sub> = {S1} · {rK} / {=rK+rL} = {k1:2} μC, q<sub>L</sub> = {S1} · {rL} / {=rK+rL} = {l1:2} μC.",
+            "{if:seq == 0|Wird L geerdet, ist q<sub>L</sub> = 0; bei der Berührung L–M ist die Gesamtladung nur q<sub>M</sub> = {qM} μC: q<sub>L</sub> = {qM} · {rL} / {=rL+rM} = {fL:2} μC, q<sub>M</sub> = {qM} · {rM} / {=rL+rM} = {fM:2} μC. K behält {fK:2} μC.|Wird K geerdet, ist q<sub>K</sub> = 0; bei der Berührung K–M ist die Gesamtladung nur q<sub>M</sub> = {qM} μC: q<sub>K</sub> = {qM} · {rK} / {=rK+rM} = {fK:2} μC, q<sub>M</sub> = {qM} · {rM} / {=rK+rM} = {fM:2} μC. L behält {fL:2} μC.}",
+            "Endladungen: q<sub>K</sub> = {fK:2} μC, q<sub>L</sub> = {fL:2} μC, q<sub>M</sub> = {fM:2} μC. (Häufige Fehler: die Erdung ignorieren; die Ladung gleichmäßig teilen.)",
+          ],
+        },
+      },
+      {
+        vars: {
+          rK: { values: [1, 2, 3, 4] }, rL: { values: [1, 2, 3, 4] }, rM: { values: [1, 2, 3, 4] },
+          qK: { values: [-60, -48, -36, -24, -12, 12, 24, 36, 48, 60] }, qL: { values: [-60, -48, -36, -24, -12, 12, 24, 36, 48, 60] }, qM: { values: [-60, -48, -36, -24, -12, 0, 12, 24, 36, 48, 60] },
+          seq: { values: [0, 1] },                     // ikinci dokunma: 0 → L ile M, 1 → K ile M
+          S1: "qK + qL",
+          k1: "S1 * rK / (rK + rL)", l1: "S1 * rL / (rK + rL)",
+          S2: "if(seq == 0, l1, k1) + qM",
+          fK: "if(seq == 0, k1, S2 * rK / (rK + rM))",
+          fL: "if(seq == 0, S2 * rL / (rL + rM), l1)",
+          fM: "if(seq == 0, S2 * rM / (rL + rM), S2 * rM / (rK + rM))",
+          // yanılgı 2: işaretleri yok saymak (yalnız büyüklükler toplanır)
+          A1: "abs(qK) + abs(qL)", ak: "A1 * rK / (rK + rL)", al: "A1 * rL / (rK + rL)", A2: "if(seq == 0, al, ak) + abs(qM)",
+          uK: "if(seq == 0, ak, A2 * rK / (rK + rM))", uL: "if(seq == 0, A2 * rL / (rL + rM), al)", uM: "if(seq == 0, A2 * rM / (rL + rM), A2 * rM / (rK + rM))",
+          // yanılgı 3: özdeş küre gibi yarı yarıya paylaşma
+          hK: "if(seq == 0, S1 / 2, (S1 / 2 + qM) / 2)", hL: "if(seq == 0, (S1 / 2 + qM) / 2, S1 / 2)", hM: "(S1 / 2 + qM) / 2",
+        },
+        where: ["qK * qL < 0", "S1 != 0", "not (rK == rL and rL == rM)", ...gap, differs(rk), differs(hk), differs(["uK", "uL", "uM"])],
+        lures: [{ K: "rK", L: "rL", M: "rM" }, { K: "uK", L: "uL", M: "uM" }, { K: "hK", L: "hL", M: "hM" }],
+        text: T(
+          "Şekilde yarıçapları ve işaretli yükleri verilen K, L ve M iletken küreleri yalıtkan ayaklar üzerinde durmaktadır (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC). Önce K ile L birbirine dokundurulup ayrılıyor; ardından {if:seq == 0|L ile M|K ile M} dokundurulup ayrılıyor. Yükler işaretleriyle karşılaştırılırsa (negatif yük, pozitif yükten küçük sayılır) son durumda q<sub>K</sub>, q<sub>L</sub> ve q<sub>M</sub> arasındaki ilişki nedir?",
+          "The radii and charges of the conducting spheres K, L and M on insulating stands are given in the figure (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC). First K and L are touched together and separated; then {if:seq == 0|L and M|K and M} are touched together and separated. If the final charges are compared with their signs (a negative charge counts as smaller than a positive one), what is the relation between q<sub>K</sub>, q<sub>L</sub> and q<sub>M</sub>? (Apart from the contacts, the spheres are far from each other and from other objects.)",
+          "Die Radien und Ladungen der leitenden Kugeln K, L und M auf isolierenden Ständern sind in der Abbildung angegeben (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC). Zuerst werden K und L in Kontakt gebracht und getrennt, danach {if:seq == 0|L und M|K und M}. Vergleicht man die Endladungen mit Vorzeichen (eine negative Ladung gilt als kleiner als eine positive), welche Beziehung gilt dann zwischen q<sub>K</sub>, q<sub>L</sub> und q<sub>M</sub>? (Außer bei den Berührungen sind die Kugeln weit voneinander und von anderen Körpern entfernt.)",
+        ),
+        figure: (v, f) => kureSira(v, f, { ad: ["K", "L", "M"] }),
+        steps: {
+          tr: [
+            "Dokunan iletken küreler toplam yükü (işaretiyle) yarıçaplarıyla orantılı paylaşır; zıt işaretli yükler önce birbirini götürür. Toplam yük her dokunmada korunur.",
+            "1. dokunma (K–L): toplam {qK} + ({qL}) = {S1} μC → q<sub>K</sub> = {S1} · {rK} / {=rK+rL} = {k1:2} μC, q<sub>L</sub> = {S1} · {rL} / {=rK+rL} = {l1:2} μC.",
+            "{if:seq == 0|2. dokunma (L–M): toplam {l1:2} + ({qM}) = {S2:2} μC → q<sub>L</sub> = {fL:2} μC, q<sub>M</sub> = {fM:2} μC. K'nin yükü {fK:2} μC kalır.|2. dokunma (K–M): toplam {k1:2} + ({qM}) = {S2:2} μC → q<sub>K</sub> = {fK:2} μC, q<sub>M</sub> = {fM:2} μC. L'nin yükü {fL:2} μC kalır.}",
+            "Son yükler (işaretli): q<sub>K</sub> = {fK:2} μC, q<sub>L</sub> = {fL:2} μC, q<sub>M</sub> = {fM:2} μC. Sıralama bu cebirsel değerlere göredir. (Sık hata: işaretleri yok saymak; yarı yarıya paylaşmak.)",
+          ],
+          en: [
+            "Conducting spheres in contact share the total charge (with sign) in proportion to their radii; opposite charges first cancel. The total charge is conserved at every contact.",
+            "1st contact (K–L): total {qK} + ({qL}) = {S1} μC → q<sub>K</sub> = {S1} · {rK} / {=rK+rL} = {k1:2} μC, q<sub>L</sub> = {S1} · {rL} / {=rK+rL} = {l1:2} μC.",
+            "{if:seq == 0|2nd contact (L–M): total {l1:2} + ({qM}) = {S2:2} μC → q<sub>L</sub> = {fL:2} μC, q<sub>M</sub> = {fM:2} μC. K keeps {fK:2} μC.|2nd contact (K–M): total {k1:2} + ({qM}) = {S2:2} μC → q<sub>K</sub> = {fK:2} μC, q<sub>M</sub> = {fM:2} μC. L keeps {fL:2} μC.}",
+            "Final charges (signed): q<sub>K</sub> = {fK:2} μC, q<sub>L</sub> = {fL:2} μC, q<sub>M</sub> = {fM:2} μC. The order refers to these algebraic values. (Common mistakes: ignoring the signs; sharing equally.)",
+          ],
+          de: [
+            "Sich berührende leitende Kugeln teilen die Gesamtladung (mit Vorzeichen) im Verhältnis ihrer Radien; entgegengesetzte Ladungen heben sich zuerst auf. Die Gesamtladung bleibt bei jeder Berührung erhalten.",
+            "1. Berührung (K–L): gesamt {qK} + ({qL}) = {S1} μC → q<sub>K</sub> = {S1} · {rK} / {=rK+rL} = {k1:2} μC, q<sub>L</sub> = {S1} · {rL} / {=rK+rL} = {l1:2} μC.",
+            "{if:seq == 0|2. Berührung (L–M): gesamt {l1:2} + ({qM}) = {S2:2} μC → q<sub>L</sub> = {fL:2} μC, q<sub>M</sub> = {fM:2} μC. K behält {fK:2} μC.|2. Berührung (K–M): gesamt {k1:2} + ({qM}) = {S2:2} μC → q<sub>K</sub> = {fK:2} μC, q<sub>M</sub> = {fM:2} μC. L behält {fL:2} μC.}",
+            "Endladungen (mit Vorzeichen): q<sub>K</sub> = {fK:2} μC, q<sub>L</sub> = {fL:2} μC, q<sub>M</sub> = {fM:2} μC. Die Reihenfolge bezieht sich auf diese algebraischen Werte. (Häufige Fehler: Vorzeichen ignorieren; gleichmäßig teilen.)",
+          ],
+        },
+      },
+      {
+        vars: {
+          rK: { values: [1, 2, 3, 4] }, rL: { values: [1, 2, 3, 4] }, rM: { values: [1, 2, 3, 4] },
+          qK: { values: [0, 12, 24, 36, 48, 60] }, qL: { values: [0, 12, 24, 36, 48, 60] }, qM: { values: [0, 12, 24, 36, 48, 60] },
+          seq: { values: [0, 1] },                     // 0 → K–L, L–M, K–M ; 1 → K–L, K–M, L–M
+          S1: "qK + qL", k1: "S1 * rK / (rK + rL)", l1: "S1 * rL / (rK + rL)",
+          l2: "(l1 + qM) * rL / (rL + rM)", k2: "(k1 + qM) * rK / (rK + rM)",
+          m2: "if(seq == 0, l1 + qM - l2, k1 + qM - k2)",
+          S3: "if(seq == 0, k1 + m2, l1 + m2)",
+          fK: "if(seq == 0, S3 * rK / (rK + rM), k2)",
+          fL: "if(seq == 0, l2, S3 * rL / (rL + rM))",
+          fM: "if(seq == 0, S3 - fK, S3 - fL)",
+          // yanılgı 2: son dokunmayı hesaba katmamak
+          uK: "if(seq == 0, k1, k2)", uL: "if(seq == 0, l2, l1)", uM: "m2",
+          // yanılgı 3: özdeş küre gibi yarı yarıya paylaşma
+          h1: "S1 / 2", h2: "(h1 + qM) / 2", h3: "(h1 + h2) / 2",
+          hK: "if(seq == 0, h3, h2)", hL: "if(seq == 0, h2, h3)", hM: "if(seq == 0, h3, h3)",
+        },
+        where: ["S1 > 0", "not (rK == rL and rL == rM)", ...gap, differs(rk), differs(hk), differs(["uK", "uL", "uM"])],
+        lures: [{ K: "rK", L: "rL", M: "rM" }, { K: "uK", L: "uL", M: "uM" }, { K: "hK", L: "hL", M: "hM" }],
+        text: T(
+          "Bir deneyde yalıtkan ayaklar üzerine yerleştirilen K, L ve M iletken kürelerinin yarıçapları ve yükleri şekilde verilmiştir (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC). Küreler üç kez ikişerli dokundurulup her seferinde ayrılıyor: K–L, ardından {if:seq == 0|L–M, en son K–M|K–M, en son L–M}. Üç dokunmanın sonunda q<sub>K</sub>, q<sub>L</sub> ve q<sub>M</sub> arasındaki ilişki nedir?",
+          "The radii and charges of the conducting spheres K, L and M on insulating stands are given in the figure (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC). The spheres are touched together in pairs three times in a row and separated each time: first K and L, then {if:seq == 0|L and M, finally K and M|K and M, finally L and M}. What is the relation between the final charges q<sub>K</sub>, q<sub>L</sub> and q<sub>M</sub>? (Apart from the contacts, the spheres are far from each other and from other objects.)",
+          "Die Radien und Ladungen der leitenden Kugeln K, L und M auf isolierenden Ständern sind in der Abbildung angegeben (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC). Die Kugeln werden dreimal nacheinander paarweise in Kontakt gebracht und jeweils getrennt: zuerst K und L, dann {if:seq == 0|L und M, zuletzt K und M|K und M, zuletzt L und M}. Welche Beziehung gilt zwischen den Endladungen q<sub>K</sub>, q<sub>L</sub> und q<sub>M</sub>? (Außer bei den Berührungen sind die Kugeln weit voneinander und von anderen Körpern entfernt.)",
+        ),
+        figure: (v, f) => kureSira(v, f, { ad: ["K", "L", "M"] }),
+        steps: {
+          tr: [
+            "Dokunan iletken küreler toplam yükü yarıçaplarıyla orantılı paylaşır; son dokunduğu küreyle paylaştığı yükü korur.",
+            "1. dokunma (K–L): toplam {S1} μC → q<sub>K</sub> = {k1:2} μC, q<sub>L</sub> = {l1:2} μC.",
+            "{if:seq == 0|2. dokunma (L–M): toplam {l1:2} + {qM} = {=l1+qM:2} μC → q<sub>L</sub> = {l2:2} μC, q<sub>M</sub> = {m2:2} μC. 3. dokunma (K–M): toplam {k1:2} + {m2:2} = {S3:2} μC → q<sub>K</sub> = {fK:2} μC, q<sub>M</sub> = {fM:2} μC. L'nin yükü {fL:2} μC kalır.|2. dokunma (K–M): toplam {k1:2} + {qM} = {=k1+qM:2} μC → q<sub>K</sub> = {k2:2} μC, q<sub>M</sub> = {m2:2} μC. 3. dokunma (L–M): toplam {l1:2} + {m2:2} = {S3:2} μC → q<sub>L</sub> = {fL:2} μC, q<sub>M</sub> = {fM:2} μC. K'nin yükü {fK:2} μC kalır.}",
+            "Son yükler: q<sub>K</sub> = {fK:2} μC, q<sub>L</sub> = {fL:2} μC, q<sub>M</sub> = {fM:2} μC. (Sık hata: son dokunmayı hesaba katmamak; yarı yarıya paylaşmak.)",
+          ],
+          en: [
+            "Conducting spheres in contact share the total charge in proportion to their radii; each keeps what it got in its last contact.",
+            "1st contact (K–L): total {S1} μC → q<sub>K</sub> = {k1:2} μC, q<sub>L</sub> = {l1:2} μC.",
+            "{if:seq == 0|2nd contact (L–M): total {l1:2} + {qM} = {=l1+qM:2} μC → q<sub>L</sub> = {l2:2} μC, q<sub>M</sub> = {m2:2} μC. 3rd contact (K–M): total {k1:2} + {m2:2} = {S3:2} μC → q<sub>K</sub> = {fK:2} μC, q<sub>M</sub> = {fM:2} μC. L keeps {fL:2} μC.|2nd contact (K–M): total {k1:2} + {qM} = {=k1+qM:2} μC → q<sub>K</sub> = {k2:2} μC, q<sub>M</sub> = {m2:2} μC. 3rd contact (L–M): total {l1:2} + {m2:2} = {S3:2} μC → q<sub>L</sub> = {fL:2} μC, q<sub>M</sub> = {fM:2} μC. K keeps {fK:2} μC.}",
+            "Final charges: q<sub>K</sub> = {fK:2} μC, q<sub>L</sub> = {fL:2} μC, q<sub>M</sub> = {fM:2} μC. (Common mistakes: leaving out the last contact; sharing equally.)",
+          ],
+          de: [
+            "Sich berührende leitende Kugeln teilen die Gesamtladung im Verhältnis ihrer Radien; jede behält, was sie bei ihrer letzten Berührung erhalten hat.",
+            "1. Berührung (K–L): gesamt {S1} μC → q<sub>K</sub> = {k1:2} μC, q<sub>L</sub> = {l1:2} μC.",
+            "{if:seq == 0|2. Berührung (L–M): gesamt {l1:2} + {qM} = {=l1+qM:2} μC → q<sub>L</sub> = {l2:2} μC, q<sub>M</sub> = {m2:2} μC. 3. Berührung (K–M): gesamt {k1:2} + {m2:2} = {S3:2} μC → q<sub>K</sub> = {fK:2} μC, q<sub>M</sub> = {fM:2} μC. L behält {fL:2} μC.|2. Berührung (K–M): gesamt {k1:2} + {qM} = {=k1+qM:2} μC → q<sub>K</sub> = {k2:2} μC, q<sub>M</sub> = {m2:2} μC. 3. Berührung (L–M): gesamt {l1:2} + {m2:2} = {S3:2} μC → q<sub>L</sub> = {fL:2} μC, q<sub>M</sub> = {fM:2} μC. K behält {fK:2} μC.}",
+            "Endladungen: q<sub>K</sub> = {fK:2} μC, q<sub>L</sub> = {fL:2} μC, q<sub>M</sub> = {fM:2} μC. (Häufige Fehler: die letzte Berührung weglassen; gleichmäßig teilen.)",
+          ],
+        },
+      },
+      {
+        vars: {
+          rK: { values: [1, 2, 3, 4] }, rL: { values: [1, 2, 3, 4] }, rM: { values: [1, 2, 3, 4] }, rN: { values: [1, 2, 3, 4] },
+          qK: { values: [0, 12, 24, 36, 48, 60] }, qL: { values: [0, 12, 24, 36, 48, 60] }, qM: { values: [0, 12, 24, 36, 48, 60] }, qN: { values: [0, 12, 24, 36, 48, 60] },
+          S1: "qK + qL", k1: "S1 * rK / (rK + rL)", l1: "S1 * rL / (rK + rL)",
+          S2: "l1 + qM", l2: "S2 * rL / (rL + rM)", m2: "S2 - l2",
+          S3: "m2 + qN", m3: "S3 * rM / (rM + rN)", n3: "S3 - m3",
+          fK: "k1", fL: "l2", fM: "m3", fN: "n3",
+          // yanılgı 2: son dokunmayı hesaba katmamak (N yükünü korur)
+          uK: "k1", uL: "l2", uM: "m2", uN: "qN",
+          // yanılgı 3: özdeş küre gibi yarı yarıya paylaşma
+          h1: "S1 / 2", h2: "(h1 + qM) / 2", h3: "(h2 + qN) / 2",
+          hK: "h1", hL: "h2", hM: "h3", hN: "h3",
+        },
+        where: ["S1 > 0", "not (rK == rL and rL == rM and rM == rN)", ...gapN(["fK", "fL", "fM", "fN"]), differsN(["fK", "fL", "fM", "fN"], ["rK", "rL", "rM", "rN"]), differsN(["fK", "fL", "fM", "fN"], ["hK", "hL", "hM", "hN"]), differsN(["fK", "fL", "fM", "fN"], ["uK", "uL", "uM", "uN"])],
+        items: { K: "fK", L: "fL", M: "fM", N: "fN" },
+        lures: [{ K: "rK", L: "rL", M: "rM", N: "rN" }, { K: "uK", L: "uL", M: "uM", N: "uN" }, { K: "hK", L: "hL", M: "hM", N: "hN" }],
+        text: T(
+          "Yalıtkan ayaklar üzerinde sıralanmış dört iletken küre (K, L, M ve N) şekilde gösterilmiştir (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC; r<sub>N</sub> = {rN} cm, q<sub>N</sub> = {qN} μC). Komşu küreler zincirleme dokundurulup her seferinde ayrılıyor: önce K–L, sonra L–M, en son M–N. Sonunda q<sub>K</sub>, q<sub>L</sub>, q<sub>M</sub> ve q<sub>N</sub> arasındaki ilişki nedir?",
+          "The radii and charges of the conducting spheres K, L, M and N on insulating stands are given in the figure (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC; r<sub>N</sub> = {rN} cm, q<sub>N</sub> = {qN} μC). In turn K and L, then L and M, finally M and N are touched together and separated each time. What is the relation between the final charges q<sub>K</sub>, q<sub>L</sub>, q<sub>M</sub> and q<sub>N</sub>? (Apart from the contacts, the spheres are far from each other and from other objects.)",
+          "Die Radien und Ladungen der leitenden Kugeln K, L, M und N auf isolierenden Ständern sind in der Abbildung angegeben (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC; r<sub>N</sub> = {rN} cm, q<sub>N</sub> = {qN} μC). Nacheinander werden zuerst K und L, dann L und M, zuletzt M und N in Kontakt gebracht und jeweils getrennt. Welche Beziehung gilt zwischen den Endladungen q<sub>K</sub>, q<sub>L</sub>, q<sub>M</sub> und q<sub>N</sub>? (Außer bei den Berührungen sind die Kugeln weit voneinander und von anderen Körpern entfernt.)",
+        ),
+        figure: (v, f) => kureSira(v, f, { ad: ["K", "L", "M", "N"] }),
+        steps: {
+          tr: [
+            "Dokunan iletken küreler toplam yükü yarıçaplarıyla orantılı paylaşır; her küre en son dokunduğu andaki payı taşır.",
+            "1. dokunma (K–L): toplam {S1} μC → q<sub>K</sub> = {k1:2} μC (K'nin son yükü), q<sub>L</sub> = {l1:2} μC.",
+            "2. dokunma (L–M): toplam {l1:2} + {qM} = {S2:2} μC → q<sub>L</sub> = {l2:2} μC (L'nin son yükü), q<sub>M</sub> = {m2:2} μC.",
+            "3. dokunma (M–N): toplam {m2:2} + {qN} = {S3:2} μC → q<sub>M</sub> = {m3:2} μC, q<sub>N</sub> = {n3:2} μC. Son yükler: q<sub>K</sub> = {fK:2}, q<sub>L</sub> = {fL:2}, q<sub>M</sub> = {fM:2}, q<sub>N</sub> = {fN:2} μC. (Sık hata: son dokunmayı hesaba katmamak; yarı yarıya paylaşmak.)",
+          ],
+          en: [
+            "Conducting spheres in contact share the total charge in proportion to their radii; each sphere carries the share from its last contact.",
+            "1st contact (K–L): total {S1} μC → q<sub>K</sub> = {k1:2} μC (final for K), q<sub>L</sub> = {l1:2} μC.",
+            "2nd contact (L–M): total {l1:2} + {qM} = {S2:2} μC → q<sub>L</sub> = {l2:2} μC (final for L), q<sub>M</sub> = {m2:2} μC.",
+            "3rd contact (M–N): total {m2:2} + {qN} = {S3:2} μC → q<sub>M</sub> = {m3:2} μC, q<sub>N</sub> = {n3:2} μC. Final charges: q<sub>K</sub> = {fK:2}, q<sub>L</sub> = {fL:2}, q<sub>M</sub> = {fM:2}, q<sub>N</sub> = {fN:2} μC. (Common mistakes: leaving out the last contact; sharing equally.)",
+          ],
+          de: [
+            "Sich berührende leitende Kugeln teilen die Gesamtladung im Verhältnis ihrer Radien; jede Kugel trägt den Anteil aus ihrer letzten Berührung.",
+            "1. Berührung (K–L): gesamt {S1} μC → q<sub>K</sub> = {k1:2} μC (Endwert von K), q<sub>L</sub> = {l1:2} μC.",
+            "2. Berührung (L–M): gesamt {l1:2} + {qM} = {S2:2} μC → q<sub>L</sub> = {l2:2} μC (Endwert von L), q<sub>M</sub> = {m2:2} μC.",
+            "3. Berührung (M–N): gesamt {m2:2} + {qN} = {S3:2} μC → q<sub>M</sub> = {m3:2} μC, q<sub>N</sub> = {n3:2} μC. Endladungen: q<sub>K</sub> = {fK:2}, q<sub>L</sub> = {fL:2}, q<sub>M</sub> = {fM:2}, q<sub>N</sub> = {fN:2} μC. (Häufige Fehler: die letzte Berührung weglassen; gleichmäßig teilen.)",
+          ],
+        },
+      },
+    ],
   });
 
   // ---------- 5) Yazılı: iki özdeş kürede dokunmadan önce ve sonra Coulomb kuvveti ----------
