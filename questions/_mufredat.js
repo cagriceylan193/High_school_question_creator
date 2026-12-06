@@ -584,4 +584,8 @@ QB.curriculum({
   "fiz12-dalga-girisim-yol-farki-lambda": 12,          // FİZ.12 girişim
   "fiz9-basinc-kati-ust-uste-devirme": 9,             // FİZ.9 katı basıncı
   "fiz9-basinc-sivi-katmanli-kap": 9,                 // FİZ.9 sıvı basıncı
+  "fiz9-vektor-uc-kuvvet-bileske": 9,                // FİZ.9 vektörler
+  "fiz9-vektor-ardisik-yer-degistirme": 9,
+  "fiz10-kaldirma-dinamometre-sivida": 10,
+  "fiz10-kaldirma-yuzen-batan-hacim": 10,
 });

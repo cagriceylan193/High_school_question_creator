@@ -181,7 +181,7 @@
         answer: "A * wv * wv / 100", unit: "m/s²", decimals: 2,
         distractors: ["A * wv / 100", "A * wv * wv", "A * wv", "A / (wv * wv)"],
         figure: (v, f) => yatayFig(f, { tur: "cart", ad: "m", A: true, adA: "A = " + f.$("A") + " cm", k: "ω = " + f.$("wv") + " rad/s" }),
-        text: X((w) => w("Sürtünmesiz yatay düzlemde yaya bağlı araba, genliği {A} cm ve açısal frekansı {wv} rad/s olan basit harmonik hareket yapıyor. Arabanın ivmesinin büyüklüğü en çok kaç m/s² olur?",
+        text: X((w) => w("Sürtünmesiz yatay düzlemde yaya bağlı araba, genliği {A} cm ve açısal frekansı {wv} rad/s olan basit harmonik hareket yapıyor. Cismin ivmesinin büyüklüğü en çok kaç m/s² olur?",
           "A cart attached to a spring on a frictionless horizontal surface performs simple harmonic motion with an amplitude of {A} cm and an angular frequency of {wv} rad/s. What is the largest magnitude of the cart's acceleration, in m/s²?",
           "Ein Wagen an einer Feder führt auf einer reibungsfreien waagerechten Fläche eine harmonische Schwingung mit {A} cm Amplitude und {wv} rad/s Kreisfrequenz aus. Wie groß ist der größte Betrag seiner Beschleunigung in m/s²?")),
         steps: X((w) => [
@@ -535,6 +535,459 @@
         steps: X((w) => [
           w("Tabandaki sıvı basıncı: P = ρ·g·h = 1000 · 10 · {=h/100:2} = {=100*h:0} Pa.", "Liquid pressure at the base: P = ρ·g·h = 1000 · 10 · {=h/100:2} = {=100*h:0} Pa.", "Flüssigkeitsdruck am Boden: P = ρ·g·h = 1000 · 10 · {=h/100:2} = {=100*h:0} Pa."),
           w("Taban alanı A = {L}·{W} = {=L*W:0} cm² = {=L*W/10000:3} m²; F = P·A = {=100*h:0} · {=L*W/10000:3} = {=h*L*W/100:0} N.", "Base area A = {L}·{W} = {=L*W:0} cm² = {=L*W/10000:3} m²; F = P·A = {=100*h:0} · {=L*W/10000:3} = {=h*L*W/100:0} N.", "Grundfläche A = {L}·{W} = {=L*W:0} cm² = {=L*W/10000:3} m²; F = P·A = {=100*h:0} · {=L*W/10000:3} = {=h*L*W/100:0} N."),
+        ]),
+      },
+    ],
+  });
+
+  // =============== AİLE: vektor-iki-adim (9 | vektor, zor) ===============
+  const A_VEK = "vektor-iki-adim";
+  const vektor = (t) => add("vektor", 9, { aile: A_VEK, level: 3, ...t });
+  const kareEt = (f, q, b) => FC(f, "1 kare = ", "1 square = ", "1 Kästchen = ") + f.$(q) + " " + b;
+  // ortak başlangıç noktalı kuvvetler (kare ızgara): vec = [ad, dx, dy]
+  function kuvIz(f, vec, olcek) {
+    const c = 22, s = f.svg(12 * c + 24, 9 * c + 30);
+    s.add(f.vektorIzgara({ x: 12, y: 8, cols: 12, rows: 9, c, olcek, vektorler: vec.map(([ad, dx, dy]) => [ad, 6, 5, dx, dy]) }));
+    return s;
+  }
+  const V4 = [-4, -3, -2, -1, 1, 2, 3, 4];
+  const PYT5 = "rx * rx + ry * ry == 25";
+  const V5 = [-5, -4, -3, 0, 3, 4, 5];
+
+  // ---------- 7) Üç kuvvetin bileşkesi ve türevleri ----------
+  vektor({
+    id: "fiz9-vektor-uc-kuvvet-bileske", unit: "N", decimals: 0,
+    scenarios: [
+      { // k1 halka, üç kuvvet, bileşke büyüklüğü
+        vars: { q: { values: [2, 3, 4, 5] }, rx: { values: V5 }, ry: { values: V5 }, kx: { values: V4 }, ky: { values: V4 }, lx: { values: V4 }, ly: { values: V4 }, mx: "rx - kx - lx", my: "ry - ky - ly" },
+        where: [PYT5, "abs(mx) <= 5 and abs(my) <= 4 and mx * mx + my * my > 0"],
+        answer: "5 * q",
+        distractors: ["7 * q", "25 * q", "q * sqrt(kx * kx + ky * ky) + q * sqrt(lx * lx + ly * ly) + q * sqrt(mx * mx + my * my)", "q * sqrt((kx + lx) * (kx + lx) + (ky + ly) * (ky + ly))", "12 * q"],
+        figure: (v, f) => kuvIz(f, [["K", v.kx, v.ky], ["L", v.lx, v.ly], ["M", v.mx, v.my]], kareEt(f, "q", "N")),
+        text: X((w) => w("Düzlemde duran bir halkaya şekildeki K, L ve M kuvvetleri aynı anda etki ediyor. Zemindeki her karenin kenarı {q} N'luk kuvveti temsil ettiğine göre bu üç kuvvetin bileşkesinin büyüklüğü kaç N'dur?",
+          "The forces K, L and M shown act on a ring lying in a plane at the same time. If the side of each square on the grid represents a force of {q} N, what is the magnitude of the resultant of these three forces, in N?",
+          "Die gezeigten Kräfte K, L und M wirken gleichzeitig auf einen Ring in einer Ebene. Stellt die Seite jedes Kästchens eine Kraft von {q} N dar, wie groß ist der Betrag der Resultierenden der drei Kräfte in N?")),
+        steps: X((w) => [
+          w("Kuvvetleri yatay ve düşey bileşenlerine ayır (kare sayısı): yatay: ({kx}) + ({lx}) + ({mx}) = {=rx:0}; düşey: ({ky}) + ({ly}) + ({my}) = {=ry:0}.",
+            "Split the forces into horizontal and vertical components (in squares): horizontal: ({kx}) + ({lx}) + ({mx}) = {=rx:0}; vertical: ({ky}) + ({ly}) + ({my}) = {=ry:0}.",
+            "Zerlege die Kräfte in waagerechte und senkrechte Komponenten (in Kästchen): waagerecht: ({kx}) + ({lx}) + ({mx}) = {=rx:0}; senkrecht: ({ky}) + ({ly}) + ({my}) = {=ry:0}."),
+          w("Bileşke = √({=rx:0}² + {=ry:0}²) = {=sqrt(rx*rx+ry*ry):0} kare; her kare {q} N olduğundan R = {=5*q:0} N.",
+            "Resultant = √({=rx:0}² + {=ry:0}²) = {=sqrt(rx*rx+ry*ry):0} squares; each square is {q} N, so R = {=5*q:0} N.",
+            "Resultierende = √({=rx:0}² + {=ry:0}²) = {=sqrt(rx*rx+ry*ry):0} Kästchen; jedes Kästchen ist {q} N, also R = {=5*q:0} N."),
+        ]),
+      },
+      { // k2 denge: K ve L biliniyor, dengeleyici M'nin büyüklüğü
+        vars: { q: { values: [2, 3, 4, 5] }, rx: { values: V5 }, ry: { values: V5 }, kx: { values: V4 }, ky: { values: V4 }, lx: "rx - kx", ly: "ry - ky" },
+        where: [PYT5, "abs(lx) <= 5 and abs(ly) <= 4 and lx * lx + ly * ly > 0"],
+        answer: "5 * q",
+        distractors: ["7 * q", "q * (sqrt(kx * kx + ky * ky) + sqrt(lx * lx + ly * ly))", "25 * q", "q * sqrt(kx * kx + ky * ky)", "12 * q"],
+        figure: (v, f) => kuvIz(f, [["K", v.kx, v.ky], ["L", v.lx, v.ly]], kareEt(f, "q", "N")),
+        text: X((w) => w("Düz bir masada hareketsiz duran küçük bir plakaya şekildeki K ve L kuvvetleri etki ediyor. Plakanın dengede kalması için uygulanacak üçüncü kuvvetin büyüklüğü kaç N olmalıdır? (Her karenin kenarı {q} N'luk kuvveti gösterir.)",
+          "The forces K and L shown act on a small plate that is at rest on a flat table. What must be the magnitude of a third force so that the plate stays in equilibrium, in N? (The side of each square stands for a force of {q} N.)",
+          "Die gezeigten Kräfte K und L wirken auf ein kleines Plättchen, das auf einem ebenen Tisch ruht. Wie groß muss eine dritte Kraft sein, damit das Plättchen im Gleichgewicht bleibt, in N? (Die Seite jedes Kästchens steht für eine Kraft von {q} N.)")),
+        steps: X((w) => [
+          w("Dengede toplam kuvvet sıfırdır; üçüncü kuvvet, K ile L'nin bileşkesine eşit büyüklükte ve ters yönlüdür.",
+            "In equilibrium the net force is zero; the third force equals the resultant of K and L in magnitude and points the opposite way.",
+            "Im Gleichgewicht ist die Gesamtkraft null; die dritte Kraft ist so groß wie die Resultierende von K und L und zeigt entgegengesetzt."),
+          w("K + L: yatay ({kx}) + ({lx}) = {=rx:0}, düşey ({ky}) + ({ly}) = {=ry:0} kare. Büyüklük = √({=rx:0}² + {=ry:0}²) = {=sqrt(rx*rx+ry*ry):0} kare = {=5*q:0} N.",
+            "K + L: horizontal ({kx}) + ({lx}) = {=rx:0}, vertical ({ky}) + ({ly}) = {=ry:0} squares. Magnitude = √({=rx:0}² + {=ry:0}²) = {=sqrt(rx*rx+ry*ry):0} squares = {=5*q:0} N.",
+            "K + L: waagerecht ({kx}) + ({lx}) = {=rx:0}, senkrecht ({ky}) + ({ly}) = {=ry:0} Kästchen. Betrag = √({=rx:0}² + {=ry:0}²) = {=sqrt(rx*rx+ry*ry):0} Kästchen = {=5*q:0} N."),
+        ]),
+      },
+      { // k3 ivme: kütle verilir
+        vars: { q: { values: [2, 4, 6, 8, 10] }, m: { values: [1, 2, 4, 5, 10] }, rx: { values: V5 }, ry: { values: V5 }, kx: { values: V4 }, ky: { values: V4 }, lx: { values: V4 }, ly: { values: V4 }, mx: "rx - kx - lx", my: "ry - ky - ly" },
+        where: [PYT5, "abs(mx) <= 5 and abs(my) <= 4 and mx * mx + my * my > 0"],
+        answer: "5 * q / m", unit: "m/s²", decimals: 1,
+        distractors: ["5 * q * m", "7 * q / m", "q / m", "25 * q / m", "5 * q"],
+        figure: (v, f) => kuvIz(f, [["F₁", v.kx, v.ky], ["F₂", v.lx, v.ly], ["F₃", v.mx, v.my]], kareEt(f, "q", "N")),
+        text: X((w) => w("Sürtünmesiz yatay düzlemde duran {m} kg kütleli bir cisme, üstten görünüşü verilen F₁, F₂ ve F₃ kuvvetleri aynı anda uygulanıyor (her karenin kenarı {q} N). Cismin ivmesinin büyüklüğü kaç m/s² olur?",
+          "Three forces F₁, F₂ and F₃ (top view shown; each square side is {q} N) are applied at the same time to a {m} kg body on a frictionless horizontal plane. What is the magnitude of the body's acceleration, in m/s²?",
+          "Auf einen {m} kg schweren Körper auf einer reibungsfreien waagerechten Ebene wirken gleichzeitig die Kräfte F₁, F₂ und F₃ (Draufsicht; jede Kästchenseite entspricht {q} N). Wie groß ist der Betrag der Beschleunigung des Körpers in m/s²?")),
+        steps: X((w) => [
+          w("Önce net kuvvet: yatay ({kx}) + ({lx}) + ({mx}) = {=rx:0}, düşey ({ky}) + ({ly}) + ({my}) = {=ry:0} kare; F_net = √({=rx:0}² + {=ry:0}²) · {q} = {=5*q:0} N.",
+            "First the net force: horizontal ({kx}) + ({lx}) + ({mx}) = {=rx:0}, vertical ({ky}) + ({ly}) + ({my}) = {=ry:0} squares; F_net = √({=rx:0}² + {=ry:0}²) · {q} = {=5*q:0} N.",
+            "Zuerst die Gesamtkraft: waagerecht ({kx}) + ({lx}) + ({mx}) = {=rx:0}, senkrecht ({ky}) + ({ly}) + ({my}) = {=ry:0} Kästchen; F_ges = √({=rx:0}² + {=ry:0}²) · {q} = {=5*q:0} N."),
+          w("Newton'ın ikinci yasası: a = F_net / m = {=5*q:0} / {m} = {=5*q/m:1} m/s².",
+            "Newton's second law: a = F_net / m = {=5*q:0} / {m} = {=5*q/m:1} m/s².",
+            "Zweites Newtonsches Gesetz: a = F_net / m = {=5*q:0} / {m} = {=5*q/m:1} m/s²."),
+        ]),
+      },
+      { // k4 dik iki çekme + sürtünme: net kuvvet
+        vars: { u: { values: [2, 3, 4, 5, 6] }, sw: { values: [3, 4] }, a: "sw * u", b: "(7 - sw) * u", fs: { values: [2, 3, 4, 5, 6, 8] } },
+        where: "fs < 5 * u",
+        answer: "5 * u - fs",
+        distractors: ["7 * u - fs", "5 * u + fs", "7 * u", "5 * u", "4 * u - fs"],
+        figure: (v, f) => {
+          const s = f.svg(300, 190), cx = 130, cy = 130, k = 8;
+          s.add(f.zemin("plain", 10, 290, 178), f.box(cx - 30, cy - 16, 60, 32, FC(f, "kızak", "sled", "Schlitten")),
+            f.vektorOk(cx + 30, cy, cx + 30 + v.a * k, cy, v.a + " N", { off: -10 }), f.vektorOk(cx, cy - 16, cx, cy - 16 - v.b * k, v.b + " N", { off: 14 }),
+            f.vektorOk(cx - 30, cy + 6, cx - 30 - v.fs * k * 0.9, cy + 6, "", { cls: "ln" }), f.text(cx - 30 - v.fs * k * 0.45, cy + 28, "f = " + v.fs + " N", { cls: "b" }));
+          return s;
+        },
+        text: X((w) => w("Düz zeminde duran bir kızağı iki çocuk birbirine dik doğrultularda {a} N ve {b} N'luk kuvvetlerle çekiyor. Zemin kızağa, hareket yönüne zıt {fs} N'luk sürtünme kuvveti uyguluyor. Kızağa etki eden net kuvvetin büyüklüğü kaç N'dur?",
+          "Two children pull a sled on level ground with forces of {a} N and {b} N in perpendicular directions. The ground exerts a friction force of {fs} N on the sled, opposite to its motion. What is the magnitude of the net force on the sled, in N?",
+          "Zwei Kinder ziehen einen Schlitten auf ebenem Boden mit Kräften von {a} N und {b} N in zueinander senkrechten Richtungen. Der Boden übt eine Reibungskraft von {fs} N entgegen der Bewegungsrichtung aus. Wie groß ist der Betrag der Gesamtkraft auf den Schlitten in N?")),
+        steps: X((w) => [
+          w("Dik iki kuvvetin bileşkesi: R = √({a}² + {b}²) = {=sqrt(a*a+b*b):0} N.",
+            "The resultant of the two perpendicular forces: R = √({a}² + {b}²) = {=sqrt(a*a+b*b):0} N.",
+            "Resultierende der beiden senkrechten Kräfte: R = √({a}² + {b}²) = {=sqrt(a*a+b*b):0} N."),
+          w("Sürtünme bu bileşkeye zıt yönde olduğundan F_net = {=5*u:0} − {fs} = {=5*u-fs:0} N.",
+            "Friction points opposite to this resultant, so F_net = {=5*u:0} − {fs} = {=5*u-fs:0} N.",
+            "Die Reibung wirkt der Resultierenden entgegen, also F_ges = {=5*u:0} − {fs} = {=5*u-fs:0} N."),
+        ]),
+      },
+      { // k5 bir kuvvet ters çevrilirse
+        vars: { u: { values: [2, 3, 4, 5] }, x: { values: [1, 2] }, a: "x * u", c: "(4 - x) * u", b: "3 * u" },
+        answer: "5 * u",
+        distractors: ["sqrt((c - a) * (c - a) + b * b)", "a + b + c", "a + c", "3 * u", "sqrt(a * a + b * b) + c"],
+        figure: (v, f) => {
+          const s = f.svg(340, 180), cx = 170, cy = 150, k = 8;
+          s.add(f.vektorOk(cx, cy, cx + v.a * k, cy, "", { nokta: 3.5 }), f.text(cx + v.a * k + 5, cy, "K = " + v.a + " N", { a: "start", cls: "b" }),
+            f.vektorOk(cx, cy, cx, cy - v.b * k, "", { nokta: 0 }), f.text(cx + 6, cy - v.b * k - 7, "L = " + v.b + " N", { a: "start", cls: "b" }),
+            f.vektorOk(cx, cy, cx - v.c * k, cy, "", { nokta: 0 }), f.text(cx - v.c * k - 5, cy, "M = " + v.c + " N", { a: "end", cls: "b" }));
+          return s;
+        },
+        text: X((w) => w("Bir noktasal cisme aynı düzlemde K = {a} N (sağa), L = {b} N (yukarı) ve M = {c} N (sola) kuvvetleri etki ediyor. M kuvvetinin yönü ters çevrilip (sağa doğru) büyüklüğü değiştirilmeden uygulanırsa üç kuvvetin bileşkesinin büyüklüğü kaç N olur?",
+          "Forces K = {a} N (right), L = {b} N (up) and M = {c} N (left) act on a point-like body in the same plane. If the direction of M is reversed (to the right) with its magnitude unchanged, what is the magnitude of the resultant of the three forces, in N?",
+          "Auf einen punktförmigen Körper wirken in derselben Ebene die Kräfte K = {a} N (nach rechts), L = {b} N (nach oben) und M = {c} N (nach links). Wird die Richtung von M umgekehrt (nach rechts), ohne den Betrag zu ändern, wie groß ist dann der Betrag der Resultierenden der drei Kräfte in N?")),
+        steps: X((w) => [
+          w("M ters çevrilince üç kuvvetten K ve M aynı yöne (sağa) bakar: yatay bileşke = {a} + {c} = {=a+c:0} N; düşey bileşke = {b} N.",
+            "After reversing M, K and M both point right: horizontal component = {a} + {c} = {=a+c:0} N; vertical component = {b} N.",
+            "Nach dem Umkehren zeigen K und M beide nach rechts: waagerechte Komponente = {a} + {c} = {=a+c:0} N; senkrechte Komponente = {b} N."),
+          w("R = √({=a+c:0}² + {b}²) = {=sqrt((a+c)*(a+c)+b*b):0} N.",
+            "R = √({=a+c:0}² + {b}²) = {=sqrt((a+c)*(a+c)+b*b):0} N.",
+            "R = √({=a+c:0}² + {b}²) = {=sqrt((a+c)*(a+c)+b*b):0} N."),
+        ]),
+      },
+    ],
+  });
+
+  // ---------- 8) Ardışık yer değiştirmeler ----------
+  // legs = [[dx, dy], …] (kare); A'dan başlar, B'de biter; fark: A–B kesikli çizgi
+  function zincirFig(f, legs, olcek, fark, ek) {
+    let x = 0, y = 0, mnx = 0, mxx = 0, mny = 0, mxy = 0;
+    for (const [dx, dy] of legs) { x += dx; y += dy; mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mny = Math.min(mny, y); mxy = Math.max(mxy, y); }
+    const c = 24, cols = mxx - mnx + 2, rows = mxy - mny + 2, gx = 12, gy = 10, i0 = 1 - mnx, j0 = 1 + mxy;
+    let ci = i0, cj = j0; const vec = [];
+    legs.forEach(([dx, dy], k) => { vec.push([String(k + 1), ci, cj, dx, dy]); ci += dx; cj -= dy; });
+    const s = f.svg(Math.max(cols * c + 24, 150), rows * c + 36);
+    s.add(f.vektorIzgara({ x: gx, y: gy, cols, rows, c, olcek, vektorler: vec }));
+    const ax = gx + i0 * c, ay = gy + j0 * c, bx = gx + ci * c, by = gy + cj * c;
+    if (fark) s.add(f.dashed(ax, ay, bx, by));
+    s.add(f.text(ax - 9, ay + 11, "A", { cls: "b", halo: true }), f.text(bx + 9, by - 9, "B", { cls: "b", halo: true }));
+    if (ek) s.add(f.text(gx, gy + rows * c + 14, ek, { a: "start", cls: "mut" }));
+    return s;
+  }
+  const PYT2 = "abs(sqrt(n1 * n1 + n2 * n2) - round(sqrt(n1 * n1 + n2 * n2))) < 0.000001";
+  vektor({
+    id: "fiz9-vektor-ardisik-yer-degistirme", unit: "m", decimals: 0,
+    scenarios: [
+      { // k1 dron: doğu + kuzey
+        vars: { n1: { values: [3, 4, 6, 8] }, n2: { values: [3, 4, 6, 8] }, s: { values: [10, 20, 50] } },
+        where: PYT2,
+        answer: "s * sqrt(n1 * n1 + n2 * n2)",
+        distractors: ["s * (n1 + n2)", "s * abs(n1 - n2)", "s * (n1 * n1 + n2 * n2)", "s * (n1 + n2) / 2", "s * sqrt(n1 * n1 + n2 * n2) / 2"],
+        figure: (v, f) => zincirFig(f, [[v.n1, 0], [0, v.n2]], kareEt(f, "s", "m"), false),
+        text: X((w) => w("Bir dron A noktasından kalkıp şekildeki gibi önce doğuya, sonra kuzeye giderek B noktasına iniyor. Zemindeki her karenin kenarı {s} m olduğuna göre dronun yer değiştirmesinin büyüklüğü kaç m'dir?",
+          "A drone takes off from point A, flies first east and then north as shown, and lands at point B. If the side of each square on the ground is {s} m, what is the magnitude of the drone's displacement, in m?",
+          "Eine Drohne startet an Punkt A, fliegt wie gezeigt zuerst nach Osten und dann nach Norden und landet an Punkt B. Ist die Seite jedes Kästchens am Boden {s} m, wie groß ist der Betrag der Verschiebung der Drohne in m?")),
+        steps: X((w) => [
+          w("Yer değiştirme, başlangıçtan son konuma çizilen vektördür: doğuya {n1} kare, kuzeye {n2} kare gidilmiş ve iki doğrultu birbirine diktir.",
+            "Displacement is the vector from the start to the end point: {n1} squares east and {n2} squares north, and the two directions are perpendicular.",
+            "Die Verschiebung ist der Vektor vom Start- zum Endpunkt: {n1} Kästchen nach Osten und {n2} nach Norden; die beiden Richtungen stehen senkrecht."),
+          w("Uzunluk = √({n1}² + {n2}²) = {=sqrt(n1*n1+n2*n2):0} kare; her kare {s} m olduğundan yer değiştirme {=s*sqrt(n1*n1+n2*n2):0} m.",
+            "Length = √({n1}² + {n2}²) = {=sqrt(n1*n1+n2*n2):0} squares; each square is {s} m, so the displacement is {=s*sqrt(n1*n1+n2*n2):0} m.",
+            "Länge = √({n1}² + {n2}²) = {=sqrt(n1*n1+n2*n2):0} Kästchen; jedes Kästchen ist {s} m, die Verschiebung beträgt also {=s*sqrt(n1*n1+n2*n2):0} m."),
+        ]),
+      },
+      { // k2 yol − yer değiştirme farkı
+        vars: { n1: { values: [3, 4, 6, 8] }, n2: { values: [3, 4, 6, 8] }, s: { values: [10, 20, 50] } },
+        where: PYT2,
+        answer: "s * (n1 + n2 - sqrt(n1 * n1 + n2 * n2))",
+        distractors: ["s * (n1 + n2)", "s * sqrt(n1 * n1 + n2 * n2)", "s * (n1 + n2 + sqrt(n1 * n1 + n2 * n2))", "s * abs(n1 - n2)", "s * (n1 + n2 - sqrt(n1 * n1 + n2 * n2)) / 2"],
+        figure: (v, f) => zincirFig(f, [[0, v.n2], [v.n1, 0]], kareEt(f, "s", "m"), true),
+        text: X((w) => w("Bir koşucu, şekildeki iki düz parkuru izleyerek A noktasından B noktasına gidiyor (karenin kenarı {s} m). Koşucunun aldığı yol, yer değiştirmesinin büyüklüğünden kaç m fazladır?",
+          "A runner goes from point A to point B along the two straight stretches shown (square side {s} m). By how many metres is the distance the runner covers greater than the magnitude of the displacement?",
+          "Eine Läuferin läuft auf den beiden gezeigten geraden Strecken von Punkt A nach Punkt B (Kästchenseite {s} m). Um wie viele Meter ist der zurückgelegte Weg größer als der Betrag der Verschiebung?")),
+        steps: X((w) => [
+          w("Alınan yol, iki parkurun uzunlukları toplamıdır: ({n1} + {n2}) · {s} = {=s*(n1+n2):0} m.",
+            "The distance covered is the sum of the two stretches: ({n1} + {n2}) · {s} = {=s*(n1+n2):0} m.",
+            "Der zurückgelegte Weg ist die Summe beider Strecken: ({n1} + {n2}) · {s} = {=s*(n1+n2):0} m."),
+          w("Yer değiştirme A–B doğru parçasıdır: √({n1}² + {n2}²) · {s} = {=s*sqrt(n1*n1+n2*n2):0} m. Fark = {=s*(n1+n2):0} − {=s*sqrt(n1*n1+n2*n2):0} = {=s*(n1+n2-sqrt(n1*n1+n2*n2)):0} m.",
+            "The displacement is the segment AB: √({n1}² + {n2}²) · {s} = {=s*sqrt(n1*n1+n2*n2):0} m. Difference = {=s*(n1+n2):0} − {=s*sqrt(n1*n1+n2*n2):0} = {=s*(n1+n2-sqrt(n1*n1+n2*n2)):0} m.",
+            "Die Verschiebung ist die Strecke AB: √({n1}² + {n2}²) · {s} = {=s*sqrt(n1*n1+n2*n2):0} m. Unterschied = {=s*(n1+n2):0} − {=s*sqrt(n1*n1+n2*n2):0} = {=s*(n1+n2-sqrt(n1*n1+n2*n2)):0} m."),
+        ]),
+      },
+      { // k3 üç parkur: doğu, kuzey, batı
+        vars: { n1: { values: [4, 5, 6, 7, 8] }, n3: { values: [1, 2, 3, 4] }, n2: { values: [3, 4, 5, 6, 8, 12] }, s: { values: [10, 20, 50] } },
+        where: ["n1 > n3", "abs(sqrt((n1 - n3) * (n1 - n3) + n2 * n2) - round(sqrt((n1 - n3) * (n1 - n3) + n2 * n2))) < 0.000001"],
+        answer: "s * sqrt((n1 - n3) * (n1 - n3) + n2 * n2)",
+        distractors: ["s * (n1 + n2 + n3)", "s * sqrt((n1 + n3) * (n1 + n3) + n2 * n2)", "s * sqrt(n1 * n1 + n2 * n2)", "s * (n1 - n3 + n2)", "s * n2"],
+        figure: (v, f) => zincirFig(f, [[v.n1, 0], [0, v.n2], [-v.n3, 0]], kareEt(f, "s", "m"), false),
+        text: X((w) => w("Bir kuş, A noktasından çıkıp şekildeki üç düz parçadan geçerek (doğu, kuzey, batı) B noktasına konuyor. Karenin kenarı {s} m ise kuşun yer değiştirmesinin büyüklüğü kaç m'dir?",
+          "A bird leaves point A and lands at point B after the three straight legs shown (east, north, west). If the side of a square is {s} m, what is the magnitude of the bird's displacement, in m?",
+          "Ein Vogel startet an Punkt A und landet nach den drei gezeigten geraden Abschnitten (Osten, Norden, Westen) an Punkt B. Ist die Kästchenseite {s} m, wie groß ist der Betrag der Verschiebung des Vogels in m?")),
+        steps: X((w) => [
+          w("Doğu–batı doğrultusunda net yer değiştirme: {n1} − {n3} = {=n1-n3:0} kare (doğuya); kuzey–güney doğrultusunda: {n2} kare.",
+            "Net displacement along east–west: {n1} − {n3} = {=n1-n3:0} squares (east); along north–south: {n2} squares.",
+            "Netto-Verschiebung in Ost-West-Richtung: {n1} − {n3} = {=n1-n3:0} Kästchen (nach Osten); in Nord-Süd-Richtung: {n2} Kästchen."),
+          w("Uzunluk = √({=n1-n3:0}² + {n2}²) = {=sqrt((n1-n3)*(n1-n3)+n2*n2):0} kare = {=s*sqrt((n1-n3)*(n1-n3)+n2*n2):0} m.",
+            "Length = √({=n1-n3:0}² + {n2}²) = {=sqrt((n1-n3)*(n1-n3)+n2*n2):0} squares = {=s*sqrt((n1-n3)*(n1-n3)+n2*n2):0} m.",
+            "Länge = √({=n1-n3:0}² + {n2}²) = {=sqrt((n1-n3)*(n1-n3)+n2*n2):0} Kästchen = {=s*sqrt((n1-n3)*(n1-n3)+n2*n2):0} m."),
+        ]),
+      },
+      { // k4 ortalama hızın büyüklüğü
+        vars: { n1: { values: [3, 4, 6, 8] }, n2: { values: [3, 4, 6, 8] }, s: { values: [10, 20, 50] }, t: { values: [10, 20, 25, 40, 50] } },
+        where: [PYT2, "abs(s * sqrt(n1 * n1 + n2 * n2) * 10 / t - round(s * sqrt(n1 * n1 + n2 * n2) * 10 / t)) < 0.000001"],
+        answer: "s * sqrt(n1 * n1 + n2 * n2) / t", unit: "m/s", decimals: 1,
+        distractors: ["s * (n1 + n2) / t", "s * sqrt(n1 * n1 + n2 * n2) * t", "s * n1 / t", "sqrt(n1 * n1 + n2 * n2) / t", "s * (n1 + n2) / (2 * t)"],
+        figure: (v, f) => zincirFig(f, [[v.n1, 0], [0, -v.n2]], kareEt(f, "s", "m"), false, "t = " + f.$("t") + " s"),
+        text: X((w) => w("Bir robot, şekildeki iki düz parkuru (önce doğuya, sonra güneye) izleyerek A noktasından B noktasına toplam {t} s'de ulaşıyor (karenin kenarı {s} m). Robotun A'dan B'ye ortalama hızının büyüklüğü kaç m/s'dir?",
+          "A robot travels from point A to point B along the two straight stretches shown (first east, then south) in a total of {t} s (square side {s} m). What is the magnitude of the robot's average velocity from A to B, in m/s?",
+          "Ein Roboter fährt auf den beiden gezeigten geraden Strecken (erst nach Osten, dann nach Süden) in insgesamt {t} s von Punkt A nach Punkt B (Kästchenseite {s} m). Wie groß ist der Betrag der mittleren Geschwindigkeit des Roboters von A nach B in m/s?")),
+        steps: X((w) => [
+          w("Ortalama hız = yer değiştirme / süre. Yer değiştirme: √({n1}² + {n2}²) · {s} = {=s*sqrt(n1*n1+n2*n2):0} m.",
+            "Average velocity = displacement / time. Displacement: √({n1}² + {n2}²) · {s} = {=s*sqrt(n1*n1+n2*n2):0} m.",
+            "Mittlere Geschwindigkeit = Verschiebung / Zeit. Verschiebung: √({n1}² + {n2}²) · {s} = {=s*sqrt(n1*n1+n2*n2):0} m."),
+          w("v = {=s*sqrt(n1*n1+n2*n2):0} / {t} = {=s*sqrt(n1*n1+n2*n2)/t:1} m/s. (Yol {=s*(n1+n2):0} m'dir; yol / süre ortalama sürati verir, hızı değil.)",
+            "v = {=s*sqrt(n1*n1+n2*n2):0} / {t} = {=s*sqrt(n1*n1+n2*n2)/t:1} m/s. (The path length is {=s*(n1+n2):0} m; path / time gives the average speed, not the velocity.)",
+            "v = {=s*sqrt(n1*n1+n2*n2):0} / {t} = {=s*sqrt(n1*n1+n2*n2)/t:1} m/s. (Der Weg ist {=s*(n1+n2):0} m; Weg / Zeit ergibt die mittlere Bahngeschwindigkeit, nicht die Geschwindigkeit.)"),
+        ]),
+      },
+      { // k5 ters: ikinci parçanın uzunluğu
+        vars: { u: { values: [2, 3, 4, 5, 6] }, sw: { values: [3, 4] }, x: "sw * u", y: "(7 - sw) * u", D: "5 * u" },
+        answer: "y",
+        distractors: ["D - x", "D + x", "sqrt(D * D + x * x)", "7 * u", "D"],
+        figure: (v, f) => {
+          const s = f.svg(300, 170), px = 30 * v.sw, py = 30 * (7 - v.sw), ax = 40, ay = 140;
+          s.add(f.polyline([[ax, ay], [ax + px, ay], [ax + px, ay - py]], "ln"), f.dashed(ax, ay, ax + px, ay - py), f.dot(ax, ay, 3), f.dot(ax + px, ay - py, 3),
+            f.text(ax - 9, ay + 4, "A", { cls: "b", halo: true }), f.text(ax + px + 10, ay - py - 6, "B", { cls: "b", halo: true }),
+            f.dimH(ax, ax + px, ay + 14, v.x + " m", true), f.dimV(ax + px + 14, ay - py, ay, "?", false),
+            f.text(ax + px / 2 - 8, ay - py / 2 - 8, v.D + " m", { halo: true, cls: "b", a: "end" }));
+          return s;
+        },
+        text: X((w) => w("Bir bisikletçi A noktasından doğuya {x} m gittikten sonra yön değiştirip kuzeye doğru ilerleyerek B noktasına varıyor. A ile B arasındaki doğrusal uzaklık {D} m olduğuna göre bisikletçi kuzeye doğru kaç m gitmiştir?",
+          "A cyclist rides {x} m east from point A, then turns and rides north to reach point B. The straight-line distance between A and B is {D} m. How far did the cyclist ride north, in m?",
+          "Ein Radfahrer fährt von Punkt A aus {x} m nach Osten, biegt dann ab und fährt nach Norden bis Punkt B. Die Luftlinie zwischen A und B beträgt {D} m. Wie weit ist er nach Norden gefahren, in m?")),
+        steps: X((w) => [
+          w("Doğu ve kuzey doğrultuları diktir; A–B uzaklığı yer değiştirmenin büyüklüğüdür ve dik üçgenin hipotenüsüdür: {D}² = {x}² + y².",
+            "East and north are perpendicular; the distance A–B is the magnitude of the displacement and the hypotenuse of a right triangle: {D}² = {x}² + y².",
+            "Ost und Nord stehen senkrecht; der Abstand A–B ist der Betrag der Verschiebung und die Hypotenuse eines rechtwinkligen Dreiecks: {D}² = {x}² + y²."),
+          w("y² = {=D*D:0} − {=x*x:0} = {=D*D-x*x:0} → y = {=y:0} m.",
+            "y² = {=D*D:0} − {=x*x:0} = {=D*D-x*x:0} → y = {=y:0} m.",
+            "y² = {=D*D:0} − {=x*x:0} = {=D*D-x*x:0} → y = {=y:0} m."),
+        ]),
+      },
+    ],
+  });
+
+  // =============== AİLE: kaldirma-temel (10 | kaldirma, kolay) ===============
+  const A_KAL = "kaldirma-temel";
+  const kaldirma = (t) => add("kaldirma", 10, { aile: A_KAL, level: 1, ...t });
+  // Havada ve sıvıda dinamometre: o = {havada, sivida (okuma yazıları), kind, cls}
+  function dinPano(f, o) {
+    const s = f.svg(340, 184);
+    s.add(f.dinamometre(70, 4, o.havada, { uz: 50 }), f.cisimSekli(70, 131, 34, 34, o.kind),
+      f.text(70, 176, FC(f, "havada", "in air", "in Luft"), { cls: "mut" }),
+      f.kapSivi(190, 76, 120, 88, 66, { kind: "beher", cls: o.cls || "liq" }), f.dinamometre(250, 4, o.sivida, { uz: 50 }), f.cisimSekli(250, 131, 34, 34, o.kind),
+      f.text(250, 176, FC(f, "sıvıda", "in the liquid", "in der Flüssigkeit"), { cls: "mut" }));
+    return s;
+  }
+  // tamamen batmış cisim + hacim etiketi
+  function batikFig(f, o) {
+    const s = f.svg(300, 170);
+    s.add(f.kapSivi(70, 20, 160, 130, 96, { kind: o.kap || "beher", cls: o.cls || "liq" }), f.cisimSekli(150, 112, 44, 40, o.kind), f.text(150, 160, o.et, { cls: "b" }));
+    return s;
+  }
+  const dFl = ["d * V / 10", "d * V", "d * V / 1000", "2 * d * V / 100", "d * V / 50"];
+
+  // ---------- 9) Dinamometre ve sıvı: temel ilişkiler ----------
+  kaldirma({
+    id: "fiz10-kaldirma-dinamometre-sivida", unit: "N", decimals: 0,
+    scenarios: [
+      { // k1 G ve sıvıdaki okumadan kaldırma kuvveti
+        vars: { G: { values: [4, 5, 6, 8, 10, 12] }, F: { values: [1, 2, 3, 4, 5, 6, 7] } },
+        where: "G > F + 1",
+        answer: "G - F",
+        distractors: ["G + F", "F", "G", "2 * (G - F)", "G * F"],
+        figure: (v, f) => dinPano(f, { havada: v.G + " N", sivida: v.F + " N", kind: "tas" }),
+        text: X((w) => w("Bir taş dinamometreye asıldığında dinamometre havada {G} N gösteriyor. Taş dinamometreye asılı hâlde suya tamamen daldırıldığında dinamometre {F} N gösteriyor. Suyun taşa uyguladığı kaldırma kuvveti kaç N'dur?",
+          "A stone hung on a spring scale reads {G} N in air. When the stone, still hanging from the scale, is completely immersed in water, the scale reads {F} N. What is the buoyant force the water exerts on the stone, in N?",
+          "Ein an einen Kraftmesser gehängter Stein zeigt in Luft {G} N an. Wird der Stein am Kraftmesser vollständig in Wasser getaucht, zeigt dieser {F} N an. Wie groß ist die Auftriebskraft, die das Wasser auf den Stein ausübt, in N?")),
+        steps: X((w) => [
+          w("Havadaki okuma cismin ağırlığıdır: G = {G} N. Sıvıdaki okuma, ağırlıktan kaldırma kuvvetinin çıkarılmasıyla bulunur: F = G − F_k.",
+            "The reading in air is the weight: G = {G} N. The reading in the liquid is the weight minus the buoyant force: F = G − F_b.",
+            "Die Anzeige in Luft ist das Gewicht: G = {G} N. Die Anzeige in der Flüssigkeit ist Gewicht minus Auftrieb: F = G − F_A."),
+          w("F_k = G − F = {G} − {F} = {=G-F:0} N.", "F_b = G − F = {G} − {F} = {=G-F:0} N.", "F_A = G − F = {G} − {F} = {=G-F:0} N."),
+        ]),
+      },
+      { // k2 ters: yer değiştiren sıvının ağırlığı verilmiş, dinamometre okuması
+        vars: { G: { values: [6, 8, 9, 10, 12, 15] }, wv: { values: [1, 2, 3, 4] } },
+        where: "G > 2 * wv",
+        answer: "G - wv",
+        distractors: ["G + wv", "wv", "G", "G - 2 * wv", "2 * G - wv"],
+        figure: (v, f) => dinPano(f, { havada: v.G + " N", sivida: "?", kind: "blok", cls: "liq2" }),
+        text: X((w) => w("Havada {G} N gelen bir metal blok, dinamometreye asılı hâlde yağa tamamen daldırılınca taşırma kabından {wv} N ağırlığında yağ taşıyor. Blok yağdayken dinamometre kaç N gösterir?",
+          "A metal block that weighs {G} N in air is completely immersed in oil while hanging from a spring scale, and {wv} N worth of oil overflows from an overflow can. What does the scale read while the block is in the oil, in N?",
+          "Ein Metallblock, der in Luft {G} N wiegt, wird am Kraftmesser vollständig in Öl getaucht; aus einem Überlaufgefäß fließen Öl mit einem Gewicht von {wv} N über. Was zeigt der Kraftmesser an, solange der Block im Öl hängt, in N?")),
+        steps: X((w) => [
+          w("Archimedes ilkesine göre kaldırma kuvveti, taşan (yer değiştiren) sıvının ağırlığına eşittir: F_k = {wv} N.",
+            "By Archimedes' principle the buoyant force equals the weight of the displaced (overflowed) liquid: F_b = {wv} N.",
+            "Nach dem Archimedischen Prinzip ist der Auftrieb gleich dem Gewicht der verdrängten (übergelaufenen) Flüssigkeit: F_A = {wv} N."),
+          w("Dinamometre okuması = G − F_k = {G} − {wv} = {=G-wv:0} N.", "Scale reading = G − F_b = {G} − {wv} = {=G-wv:0} N.", "Anzeige = G − F_A = {G} − {wv} = {=G-wv:0} N."),
+        ]),
+      },
+      { // k3 hacim ve özkütleden kaldırma kuvveti
+        vars: { d: { values: [0.8, 1, 1.2] }, V: { values: [50, 100, 150, 200, 250, 300, 400] } },
+        where: "abs(d * V / 10 - round(d * V / 10)) < 0.000001",
+        answer: "d * V / 100", decimals: 1,
+        distractors: dFl,
+        figure: (v, f) => batikFig(f, { kind: "kure", et: "V = " + f.$("V") + " cm³", cls: v.d < 1 ? "liq2" : "liq" }),
+        text: X((w) => w("Hacmi {V} cm³ olan bir demir küre, özkütlesi {d} g/cm³ olan bir sıvıya tamamen daldırılıp bırakılıyor ve dibe batıyor. Sıvının küreye uyguladığı kaldırma kuvveti kaç N'dur? (g = 10 m/s²)",
+          "An iron sphere of volume {V} cm³ is completely immersed in a liquid of density {d} g/cm³ and released; it sinks to the bottom. What is the buoyant force the liquid exerts on the sphere, in N? (g = 10 m/s²)",
+          "Eine Eisenkugel mit {V} cm³ Volumen wird vollständig in eine Flüssigkeit der Dichte {d} g/cm³ getaucht und losgelassen; sie sinkt auf den Boden. Wie groß ist die Auftriebskraft der Flüssigkeit auf die Kugel, in N? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Cisim tamamen battığından yer değiştiren sıvının hacmi cismin hacmine eşittir. Birimler: {d} g/cm³ = {=d*1000:0} kg/m³, {V} cm³ = {=V/1000000:6} m³.",
+            "Since the object is completely immersed, the displaced liquid has the object's volume. Units: {d} g/cm³ = {=d*1000:0} kg/m³, {V} cm³ = {=V/1000000:6} m³.",
+            "Da der Körper vollständig eintaucht, hat die verdrängte Flüssigkeit sein Volumen. Einheiten: {d} g/cm³ = {=d*1000:0} kg/m³, {V} cm³ = {=V/1000000:6} m³."),
+          w("F_k = d · V · g = {=d*1000:0} · {=V/1000000:6} · 10 = {=d*V/100:1} N.", "F_b = d · V · g = {=d*1000:0} · {=V/1000000:6} · 10 = {=d*V/100:1} N.", "F_A = d · V · g = {=d*1000:0} · {=V/1000000:6} · 10 = {=d*V/100:1} N."),
+        ]),
+      },
+      { // k4 ters: kaldırma kuvvetinden hacim
+        vars: { d: { values: [0.8, 1.2, 1.5] }, Fk: { values: [0.6, 0.8, 1.2, 1.5, 1.6, 2, 2.4, 3, 3.6, 4, 5] } },
+        where: "abs(100 * Fk / d - round(100 * Fk / d)) < 0.000001",
+        answer: "100 * Fk / d", unit: "cm³", decimals: 0,
+        distractors: ["100 * Fk * d", "Fk / d", "10 * Fk / d", "1000 * Fk / d", "Fk * d"],
+        figure: (v, f) => {
+          const s = f.svg(340, 170);
+          s.add(f.kapSivi(70, 20, 160, 130, 96, { kind: "akvaryum", cls: v.d < 1 ? "liq2" : "liq3" }), f.cisimSekli(150, 114, 40, 40, "silindir", { et: "?" }),
+            f.kuvvetOku(250, 132, 96, "F_k = " + f.$("Fk") + " N"));
+          return s;
+        },
+        text: X((w) => w("Tamamen batmış hâlde duran bir silindire, özkütlesi {d} g/cm³ olan bir sıvı {Fk} N'luk kaldırma kuvveti uyguluyor. Silindirin hacmi kaç cm³'tür? (g = 10 m/s²)",
+          "A liquid of density {d} g/cm³ exerts a buoyant force of {Fk} N on a cylinder that rests completely submerged. What is the volume of the cylinder, in cm³? (g = 10 m/s²)",
+          "Eine Flüssigkeit der Dichte {d} g/cm³ übt auf einen vollständig eingetauchten Zylinder eine Auftriebskraft von {Fk} N aus. Wie groß ist das Volumen des Zylinders, in cm³? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("F_k = d · V · g bağıntısında V çözülür: V = F_k / (d · g). {d} g/cm³ = {=d*1000:0} kg/m³.",
+            "Solve F_b = d · V · g for V: V = F_b / (d · g). {d} g/cm³ = {=d*1000:0} kg/m³.",
+            "F_A = d · V · g nach V aufgelöst: V = F_A / (d · g). {d} g/cm³ = {=d*1000:0} kg/m³."),
+          w("V = {Fk} / ({=d*1000:0} · 10) = {=Fk/(d*10000):6} m³ = {=100*Fk/d:0} cm³.", "V = {Fk} / ({=d*1000:0} · 10) = {=Fk/(d*10000):6} m³ = {=100*Fk/d:0} cm³.", "V = {Fk} / ({=d*1000:0} · 10) = {=Fk/(d*10000):6} m³ = {=100*Fk/d:0} cm³."),
+        ]),
+      },
+      { // k5 ters: iki okumadan sıvının özkütlesi
+        vars: { d: { values: [0.8, 1, 1.2, 1.5] }, V: { values: [100, 150, 200, 250, 300, 400] }, G: { values: [4, 5, 6, 8, 10] }, F: "round((G - d * V / 100) * 10) / 10" },
+        where: ["abs(d * V / 10 - round(d * V / 10)) < 0.000001", "F >= 0.5"],
+        answer: "100 * (G - F) / V", unit: "g/cm³", decimals: 1,
+        distractors: ["100 * (G + F) / V", "100 * G / V", "(G - F) / V", "10 * (G - F) / V", "1000 * (G - F) / V"],
+        figure: (v, f) => dinPano(f, { havada: v.G + " N", sivida: v.F + " N", kind: "silindir", cls: "liq3" }),
+        text: X((w) => w("Hacmi {V} cm³ olan bir cisim dinamometreye asılınca havada {G} N, bilinmeyen bir sıvıya tamamen daldırılınca {F} N gösteriyor. Sıvının özkütlesi kaç g/cm³'tür? (g = 10 m/s²)",
+          "A body of volume {V} cm³ hung from a spring scale reads {G} N in air and {F} N when completely immersed in an unknown liquid. What is the density of the liquid, in g/cm³? (g = 10 m/s²)",
+          "Ein Körper mit {V} cm³ Volumen am Kraftmesser zeigt in Luft {G} N und, vollständig in eine unbekannte Flüssigkeit getaucht, {F} N an. Wie groß ist die Dichte der Flüssigkeit, in g/cm³? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Kaldırma kuvveti: F_k = G − F = {G} − {F} = {=G-F:1} N.", "Buoyant force: F_b = G − F = {G} − {F} = {=G-F:1} N.", "Auftrieb: F_A = G − F = {G} − {F} = {=G-F:1} N."),
+          w("d = F_k / (V · g) = {=G-F:1} / ({=V/1000000:6} · 10) = {=(G-F)*100000/V:0} kg/m³ = {=100*(G-F)/V:1} g/cm³.",
+            "d = F_b / (V · g) = {=G-F:1} / ({=V/1000000:6} · 10) = {=(G-F)*100000/V:0} kg/m³ = {=100*(G-F)/V:1} g/cm³.",
+            "d = F_A / (V · g) = {=G-F:1} / ({=V/1000000:6} · 10) = {=(G-F)*100000/V:0} kg/m³ = {=100*(G-F)/V:1} g/cm³."),
+        ]),
+      },
+    ],
+  });
+
+  // yüzen cisim: p = batan oran (0–1); o = {kind, cls, et (cisim yazısı), alt (alt yazı), dim (batan derinlik etiketi)}
+  function yuzFig(f, p, o) {
+    const s = f.svg(300, 170), top = 60, bh = 44, cy = top + p * bh - bh / 2;
+    s.add(f.kapSivi(40, 20, 180, 120, 80, { kind: "beher", cls: o.cls || "liq" }), f.cisimSekli(130, cy, 76, bh, o.kind, { et: o.et }));
+    if (o.dim) s.add(f.dimV(238, top, top + p * bh, o.dim, false));
+    if (o.alt) s.add(f.text(130, 158, o.alt, { cls: "b" }));
+    return s;
+  }
+  // ---------- 10) Yüzen cisim: batan hacim, oran, derinlik ----------
+  kaldirma({
+    id: "fiz10-kaldirma-yuzen-batan-hacim", unit: "cm³", decimals: 0,
+    scenarios: [
+      { // k1 kütleden batan hacim
+        vars: { m: { values: [60, 120, 180, 240, 300] }, d: { values: [0.8, 1.2, 1.5] } },
+        where: "abs(m / d - round(m / d)) < 0.000001",
+        answer: "m / d",
+        distractors: ["m * d", "m", "m / (d * d)", "10 * m / d", "m / (10 * d)"],
+        figure: (v, f) => yuzFig(f, 0.55, { kind: "tahta", cls: v.d < 1 ? "liq2" : "liq", alt: "m = " + f.$("m") + " g" }),
+        text: X((w) => w("Kütlesi {m} g olan bir tahta blok, özkütlesi {d} g/cm³ olan bir sıvıda yüzüyor. Bloğun sıvı içinde kalan (batan) kısmının hacmi kaç cm³'tür?",
+          "A wooden block of mass {m} g floats in a liquid of density {d} g/cm³. What is the volume of the part of the block that is below the liquid surface, in cm³?",
+          "Ein Holzblock der Masse {m} g schwimmt in einer Flüssigkeit der Dichte {d} g/cm³. Wie groß ist das Volumen des eingetauchten Teils des Blocks in cm³?")),
+        steps: X((w) => [
+          w("Yüzen cisimde kaldırma kuvveti ağırlığa eşittir: d_sıvı · V_batan · g = m · g.",
+            "For a floating object the buoyant force equals the weight: d_liquid · V_sub · g = m · g.",
+            "Bei einem schwimmenden Körper ist der Auftrieb gleich dem Gewicht: d_Flüssigkeit · V_eingetaucht · g = m · g."),
+          w("V_batan = m / d = {m} / {d} = {=m/d:0} cm³.", "V_sub = m / d = {m} / {d} = {=m/d:0} cm³.", "V_eingetaucht = m / d = {m} / {d} = {=m/d:0} cm³."),
+        ]),
+      },
+      { // k2 özkütlelerden batan yüzde
+        vars: { dc: { values: [0.4, 0.5, 0.6, 0.75, 0.8] }, ds: { values: [0.8, 1, 1.2, 1.5] } },
+        where: ["dc < ds", "abs(100 * dc / ds - round(100 * dc / ds)) < 0.000001", "abs(100 * dc / ds - 50) > 0.001"],
+        answer: "100 * dc / ds", unit: "%", decimals: 0,
+        distractors: ["100 * ds / dc", "100 - 100 * dc / ds", "10 * dc / ds", "100 * dc * ds", "dc / ds"],
+        figure: (v, f) => yuzFig(f, v.dc / v.ds, { kind: "blok", cls: v.ds < 1 ? "liq2" : "liq", et: "d = " + f.$("dc"), alt: FC(f, "sıvı: d = ", "liquid: d = ", "Flüssigkeit: d = ") + f.$("ds") }),
+        text: X((w) => w("Özkütlesi {dc} g/cm³ olan homojen bir cisim, özkütlesi {ds} g/cm³ olan bir sıvıda yüzüyor. Cismin hacminin yüzde kaçı sıvının içindedir?",
+          "A homogeneous object of density {dc} g/cm³ floats in a liquid of density {ds} g/cm³. What percentage of the object's volume is below the liquid surface?",
+          "Ein homogener Körper der Dichte {dc} g/cm³ schwimmt in einer Flüssigkeit der Dichte {ds} g/cm³. Wie viel Prozent seines Volumens befinden sich unter der Flüssigkeitsoberfläche?")),
+        steps: X((w) => [
+          w("Yüzme koşulu: d_cisim · V · g = d_sıvı · V_batan · g → V_batan / V = d_cisim / d_sıvı.",
+            "Floating condition: d_object · V · g = d_liquid · V_sub · g → V_sub / V = d_object / d_liquid.",
+            "Schwimmbedingung: d_Körper · V · g = d_Flüssigkeit · V_eingetaucht · g → V_eingetaucht / V = d_Körper / d_Flüssigkeit."),
+          w("Oran = {dc} / {ds} = {=dc/ds:2} → %{=100*dc/ds:0}.", "Ratio = {dc} / {ds} = {=dc/ds:2} → {=100*dc/ds:0} %.", "Verhältnis = {dc} / {ds} = {=dc/ds:2} → {=100*dc/ds:0} %."),
+        ]),
+      },
+      { // k3 prizma: batan derinlik
+        vars: { h: { values: [10, 15, 20, 25, 30, 40] }, dc: { values: [0.4, 0.6, 0.75, 0.8] }, ds: { values: [0.8, 1, 1.2, 1.5] } },
+        where: ["dc < ds", "abs(h * dc / ds * 10 - round(h * dc / ds * 10)) < 0.000001", "abs(100 * dc / ds - 50) > 0.001"],
+        answer: "h * dc / ds", unit: "cm", decimals: 1,
+        distractors: ["h * ds / dc", "h - h * dc / ds", "h * dc", "h * dc * ds", "h / 2"],
+        figure: (v, f) => yuzFig(f, v.dc / v.ds, { kind: "tahta", cls: v.ds < 1 ? "liq2" : "liq", dim: "?", alt: "h = " + f.$("h") + " cm" }),
+        text: X((w) => w("Yüksekliği {h} cm olan, düzgün kesitli (prizma biçimli) ve özkütlesi {dc} g/cm³ olan bir blok, özkütlesi {ds} g/cm³ olan bir sıvıda dik biçimde yüzüyor. Bloğun sıvı içindeki yüksekliği kaç cm'dir?",
+          "A uniform prism-shaped block of height {h} cm and density {dc} g/cm³ floats upright in a liquid of density {ds} g/cm³. What is the height of the block below the liquid surface, in cm?",
+          "Ein gleichmäßiger prismenförmiger Block der Höhe {h} cm und der Dichte {dc} g/cm³ schwimmt aufrecht in einer Flüssigkeit der Dichte {ds} g/cm³. Wie groß ist die Höhe des Blocks unterhalb der Flüssigkeitsoberfläche, in cm?")),
+        steps: X((w) => [
+          w("Kesit alanı A olsun. Ağırlık = kaldırma: d_cisim · A · h = d_sıvı · A · x. A sadeleşir, x = h · d_cisim / d_sıvı.",
+            "Let the cross-section be A. Weight = buoyancy: d_object · A · h = d_liquid · A · x. A cancels, x = h · d_object / d_liquid.",
+            "Der Querschnitt sei A. Gewicht = Auftrieb: d_Körper · A · h = d_Flüssigkeit · A · x. A kürzt sich, x = h · d_Körper / d_Flüssigkeit."),
+          w("x = {h} · {dc} / {ds} = {=h*dc/ds:1} cm.", "x = {h} · {dc} / {ds} = {=h*dc/ds:1} cm.", "x = {h} · {dc} / {ds} = {=h*dc/ds:1} cm."),
+        ]),
+      },
+      { // k4 sal/tekne: yük eklenince ek batma
+        vars: { mm: { values: [100, 200, 300, 400, 500, 600] }, A: { values: [2, 4, 5, 10] } },
+        answer: "mm / (10 * A)", unit: "cm", decimals: 1,
+        distractors: ["mm / A", "mm / (100 * A)", "mm / (1000 * A)", "mm / (5 * A)", "mm * A / 10"],
+        figure: (v, f) => {
+          const s = f.svg(340, 150);
+          s.add(f.su(5, 335, 80), f.gemiSekli(50, 54, 190, 36, { yuk: 2 }), f.dashed(20, 80, 290, 80), f.dimV(270, 80, 94, "Δh = ?", false, true));
+          return s;
+        },
+        text: X((w) => w("Tabanı {A} m² olan, yan yüzleri dik bir yüzer iskele su üzerinde duruyor. İskeleye {mm} kg kütleli yük konulunca iskele denge konumunda ne kadar daha batar? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²; sonucu cm cinsinden bulunuz.)",
+          "A floating dock with vertical sides and a bottom area of {A} m² rests on water. When a load of mass {mm} kg is placed on it, how much deeper does the dock sink at equilibrium? (d<sub>water</sub> = 1000 kg/m³, g = 10 m/s²; give the result in cm.)",
+          "Ein schwimmender Steg mit senkrechten Seitenwänden und {A} m² Grundfläche liegt auf dem Wasser. Legt man eine Last der Masse {mm} kg darauf, wie viel tiefer taucht der Steg im Gleichgewicht ein? (d<sub>Wasser</sub> = 1000 kg/m³, g = 10 m/s²; Ergebnis in cm.)")),
+        steps: X((w) => [
+          w("Ek yük, ek kaldırma kuvveti gerektirir: ΔF_k = m·g = {mm} · 10 = {=mm*10:0} N. Ek batan hacim ΔV = A · Δh olur.",
+            "The extra load needs an extra buoyant force: ΔF_b = m·g = {mm} · 10 = {=mm*10:0} N. The extra submerged volume is ΔV = A · Δh.",
+            "Die Zusatzlast braucht zusätzlichen Auftrieb: ΔF_A = m·g = {mm} · 10 = {=mm*10:0} N. Das zusätzliche Tauchvolumen ist ΔV = A · Δh."),
+          w("1000 · 10 · {A} · Δh = {=mm*10:0} → Δh = {=mm/(1000*A):4} m = {=mm/(10*A):1} cm.",
+            "1000 · 10 · {A} · Δh = {=mm*10:0} → Δh = {=mm/(1000*A):4} m = {=mm/(10*A):1} cm.",
+            "1000 · 10 · {A} · Δh = {=mm*10:0} → Δh = {=mm/(1000*A):4} m = {=mm/(10*A):1} cm."),
+        ]),
+      },
+      { // k5 ters: batan orandan cismin özkütlesi
+        vars: { p: { values: [40, 60, 75, 80] }, ds: { values: [0.8, 1.2, 1.5] } },
+        where: "abs(ds * p / 10 - round(ds * p / 10)) < 0.000001",
+        answer: "ds * p / 100", unit: "g/cm³", decimals: 1,
+        distractors: ["ds * (100 - p) / 100", "ds * p", "ds / p", "100 * ds / p", "ds * p / 10"],
+        figure: (v, f) => yuzFig(f, v.p / 100, { kind: "kutuk", cls: v.ds < 1 ? "liq2" : "liq", alt: "%" + f.$("p") }),
+        text: X((w) => w("Homojen bir tahta kütük, özkütlesi {ds} g/cm³ olan bir sıvıda hacmi yüzde {p} oranında sıvı içinde kalacak biçimde yüzüyor. Kütüğün özkütlesi kaç g/cm³'tür?",
+          "A homogeneous log floats in a liquid of density {ds} g/cm³ with {p} % of its volume below the surface. What is the density of the log, in g/cm³?",
+          "Ein homogener Holzstamm schwimmt in einer Flüssigkeit der Dichte {ds} g/cm³ so, dass {p} % seines Volumens eingetaucht sind. Wie groß ist die Dichte des Stammes in g/cm³?")),
+        steps: X((w) => [
+          w("Yüzme koşulundan d_cisim · V = d_sıvı · V_batan, yani d_cisim = d_sıvı · (V_batan / V).",
+            "From the floating condition d_object · V = d_liquid · V_sub, so d_object = d_liquid · (V_sub / V).",
+            "Aus der Schwimmbedingung d_Körper · V = d_Flüssigkeit · V_eingetaucht folgt d_Körper = d_Flüssigkeit · (V_eingetaucht / V)."),
+          w("d_cisim = {ds} · {=p/100:2} = {=ds*p/100:2} g/cm³.", "d_object = {ds} · {=p/100:2} = {=ds*p/100:2} g/cm³.", "d_Körper = {ds} · {=p/100:2} = {=ds*p/100:2} g/cm³."),
         ]),
       },
     ],

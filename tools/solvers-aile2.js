@@ -75,4 +75,46 @@ S["fiz9-basinc-sivi-katmanli-kap"] = (s) => {
   if (k === 4) { const P = (s.m * G) / cm2m2(s.A2); return P * cm2m2(s.A1); }  // Pascal: küçük pistondaki kuvvet
   const P = rho(1) * G * cm(s.h); return P * cm2m2(s.L * s.W);
 };
+
+// ---- Vektör: bileşenleri toplar, hypot ile büyüklük (kare birimi → N, m) ----
+const topla = (vs) => vs.reduce((a, v) => [a[0] + v[0], a[1] + v[1]], [0, 0]);
+const buyukluk = (v) => Math.hypot(v[0], v[1]);
+S["fiz9-vektor-uc-kuvvet-bileske"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return s.q * buyukluk(topla([[s.kx, s.ky], [s.lx, s.ly], [s.rx - s.kx - s.lx, s.ry - s.ky - s.ly]]));
+  if (k === 2) return s.q * buyukluk(topla([[s.kx, s.ky], [s.rx - s.kx, s.ry - s.ky]]));       // dengeleyici = -(K+L)
+  if (k === 3) return (s.q * buyukluk(topla([[s.kx, s.ky], [s.lx, s.ly], [s.rx - s.kx - s.lx, s.ry - s.ky - s.ly]]))) / s.m;
+  if (k === 4) { const R = buyukluk([s.sw * s.u, (7 - s.sw) * s.u]); return R - s.fs; }
+  { const R = buyukluk(topla([[s.x * s.u, 0], [0, 3 * s.u], [(4 - s.x) * s.u, 0]])); return R; }
+};
+S["fiz9-vektor-ardisik-yer-degistirme"] = (s) => {
+  const k = s.kurgu;
+  const yol = (legs, sc) => legs.reduce((a, l) => a + Math.hypot(l[0], l[1]), 0) * sc;
+  const yd = (legs, sc) => buyukluk(topla(legs)) * sc;
+  if (k === 1) return yd([[s.n1, 0], [0, s.n2]], s.s);
+  if (k === 2) return yol([[0, s.n2], [s.n1, 0]], s.s) - yd([[0, s.n2], [s.n1, 0]], s.s);
+  if (k === 3) return yd([[s.n1, 0], [0, s.n2], [-s.n3, 0]], s.s);
+  if (k === 4) return yd([[s.n1, 0], [0, s.n2]], s.s) / s.t;
+  { const D = 5 * s.u, x = s.sw * s.u; return Math.sqrt(D * D - x * x); }
+};
+
+// ---- Kaldırma: dinamometre okuması dengesi ve yer değiştiren sıvının ağırlığı (SI) ----
+S["fiz10-kaldirma-dinamometre-sivida"] = (s) => {
+  const k = s.kurgu, lit = (cm3) => cm3 * 1e-6;
+  if (k === 1) return s.G - s.F;                                      // F + F_k = G (kuvvet dengesi)
+  if (k === 2) return s.G - s.wv;                                     // okuma = G - taşan ağırlık
+  if (k === 3) return (s.d * 1000) * lit(s.V) * G;                    // ρ·V·g
+  if (k === 4) return (s.Fk / ((s.d * 1000) * G)) / 1e-6;             // V = F/(ρ g), cm³
+  const Fk = s.G - s.F;                                               // G - F
+  return (Fk / (lit(s.V) * G)) / 1000;                                // g/cm³
+};
+S["fiz10-kaldirma-yuzen-batan-hacim"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return (s.m * 1e-3) / (s.d * 1000) / 1e-6;                  // m/ρ → cm³
+  if (k === 2) return 100 * (s.dc * 1000 * G) / (s.ds * 1000 * G);          // ağırlık = kaldırma (aynı V)
+  if (k === 3) { const A = 1, H = s.h / 100; return ((s.dc * 1000 * G * A * H) / (s.ds * 1000 * G * A)) * 100; }
+  if (k === 4) { const dF = s.mm * G, A = s.A; return (dF / (1000 * G * A)) * 100; }
+  return (s.ds * 1000 * G * s.p) / 100 / (G * 1000);                         // ρc·V·g = ρs·(p/100)·V·g
+};
+
 module.exports = S;
