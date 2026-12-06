@@ -99,5 +99,17 @@ S["fiz12-dalga-atma-gidis-donus"] = (s) => {
   return r.t;
 };
 
+// ip dalgası: v, momentum akısı argümanından (T = μ·v²) ikili aramayla bulunur; sonra yol/zaman
+const ipHiz = (T, mu) => { let lo = 0, hi = 1e5; for (let i = 0; i < 200; i++) { const v = (lo + hi) / 2; if (mu * v * v < T) lo = v; else hi = v; } return (lo + hi) / 2; };
+S["fiz12-dalga-atma-gerilme-hiz-sure"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return s.L / ipHiz(s.M * 10, s.mu);
+  if (k === 2) return 1000 * (s.L + s.L) / ipHiz(s.T, s.mug / 1000);
+  const bis = (g, lo, hi) => { const sl = Math.sign(g(lo)); for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (Math.sign(g(m)) === sl) lo = m; else hi = m; } return (lo + hi) / 2; };
+  if (k === 3) return bis((mu) => s.t * ipHiz(s.T, mu) - s.L, 1e-4, 10);   // sürat t·v(μ) = L olacak μ'yü ara (v μ arttıkça azalır → işaret)
+  if (k === 4) return bis((M) => s.L - s.t * ipHiz(M * 10, s.mu), 1e-4, 1000); // süre için gereken M
+  return s.L / ipHiz(s.n * s.M * 10, s.mu);
+};
+
 
 module.exports = S;

@@ -613,8 +613,8 @@ QB.curriculum({
   "fiz11-enerji-yay-purus-rampa": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz11-enerji-egik-yukselme-is": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz12-dalga-atma-gidis-donus": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz12-dalga-atma-gerilme-hiz-sure": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz12-dalga-atma-yazili": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz12-dalga-atma-gerilme-hiz-sure": 0,  // ip dalgası hızı v = √(T/μ) Maarif programında yok (AYT)
+  "fiz12-dalga-atma-yazili": 0,  // ip dalgası hızı v = √(T/μ) Maarif programında yok (AYT)
   "fiz12-dalga-legen-hiz-dalgaboyu": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz12-dalga-legen-kirilma-hiz": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz12-dalga-legen-yazili": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz

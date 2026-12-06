@@ -672,4 +672,99 @@
     });
   }
 
+  // ---------- Aile "dalga-atma" (12 | dalga, zor): gerilme ve doğrusal yoğunluktan atma sürati (v = √(T/μ)), sonra süre (iki adım) ----------
+  {
+    // sol ucu duvara bağlı ip; sağ ucu makaradan geçip M kütlesini taşır (asılı: true) ya da sağ ucu sabit; atma ortada
+    const ipGerilme = (f, o) => {
+      const s = f.svg(340, 170), y = 56;
+      s.add(f.duvar(19, y - 28, y + 28, -1));
+      if (o.asili) {
+        s.add(f.ipAtmasi({ x1: 20, x2: 250, y, uc: "", denge: true, atmalar: [{ x: 80, A: 24, s: 14, yon: 1, et: o.vEt }] }));
+        s.add(f.circle(258, y + 8, 8), f.line(250, y, 258, y, "ln thick"), f.line(266, y + 8, 266, 112), f.nesne("weight", 252, 112, 28, 26, "M"));
+      } else {
+        s.add(f.ipAtmasi({ x1: 20, x2: 300, y, uc: o.uc || "sabit", denge: true, atmalar: [{ x: 80, A: 24, s: 14, yon: 1, et: o.vEt }] }));
+      }
+      s.add(f.dimH(20, o.asili ? 250 : 300, 148, o.Lt, false, true));
+      if (o.ek) s.add(f.text(o.ekx || 170, o.eky || 118, o.ek, { cls: "mut", halo: true }));
+      return s;
+    };
+    QB.add({
+      id: "fiz12-dalga-atma-gerilme-hiz-sure", subject: "fizik", topic: "dalga", grade: 12, level: 3,
+      aile: "dalga-atma",
+      unit: "s", decimals: 2,
+      scenarios: [
+        { // k1 asılı kütle: T = M·g, v = √(T/μ), t = L / v
+          vars: { M: { values: [2, 4, 5, 8] }, mu: { values: [0.05, 0.1, 0.2, 0.25] }, L: { values: [5, 10, 12, 15, 20] }, vv: "sqrt(M * 10 / mu)", t: "L / sqrt(M * 10 / mu)" },
+          where: ["abs(vv - round(vv)) < 0.000001", "abs(t * 100 - round(t * 100)) < 0.000001"],
+          answer: "L / sqrt(M * 10 / mu)", decimals: 2, unit: "s",
+          distractors: ["L / (M * 10 / mu)", "L / sqrt(M / mu)", "L * sqrt(M * 10 / mu)", "L / sqrt(M * 10 * mu)"],
+          figure: (v, f) => ipGerilme(f, { asili: true, Lt: "L = " + f.n(v.L) + " m", ek: "μ = " + f.n(v.mu) + " kg/m, M = " + f.n(v.M) + " kg", ekx: 130, eky: 100 }),
+          text: X((w) => w("Bir ucu duvara bağlı, diğer ucu makaradan geçip {M} kg kütleli bir cismi taşıyan {L} m uzunluğundaki gergin bir ipin doğrusal kütle yoğunluğu {mu} kg/m'dir. İpte oluşturulan bir atma, ipin makara ucundan duvara kadar olan {L} m'lik kısmı kaç s'de alır? (g = 10 m/s²; makara ve sürtünme önemsiz, v = √(T/μ))",
+            "A taut rope {L} m long, tied to a wall at one end and carrying a mass of {M} kg over a pulley at the other end, has a linear mass density of {mu} kg/m. How many seconds does a pulse on the rope need to travel the {L} m between the pulley end and the wall? (g = 10 m/s²; ignore the pulley and friction, v = √(T/μ))",
+            "Ein straffes Seil von {L} m Länge, das an einem Ende an einer Wand befestigt ist und am anderen Ende über eine Rolle eine Masse von {M} kg trägt, hat eine lineare Massendichte von {mu} kg/m. Wie viele Sekunden braucht ein Puls auf dem Seil für die {L} m zwischen dem Rollenende und der Wand? (g = 10 m/s²; Rolle und Reibung vernachlässigbar, v = √(T/μ))")),
+          steps: X((w) => [
+            w("1. adım: İpteki gerilme asılı cismin ağırlığına eşittir: T = M·g = {M} · 10 = {=M*10:0} N. Atma sürati v = √(T/μ) = √({=M*10:0} / {mu}) = {=sqrt(M*10/mu):0} m/s.", "Step 1: the tension equals the weight of the hanging mass: T = M·g = {M} · 10 = {=M*10:0} N. Pulse speed v = √(T/μ) = √({=M*10:0} / {mu}) = {=sqrt(M*10/mu):0} m/s.", "Schritt 1: Die Seilkraft ist gleich der Gewichtskraft der hängenden Masse: T = M·g = {M} · 10 = {=M*10:0} N. Pulsgeschwindigkeit v = √(T/μ) = √({=M*10:0} / {mu}) = {=sqrt(M*10/mu):0} m/s."),
+            w("2. adım: t = L / v = {L} / {=sqrt(M*10/mu):0} = {=L/sqrt(M*10/mu):2} s.", "Step 2: t = L / v = {L} / {=sqrt(M*10/mu):0} = {=L/sqrt(M*10/mu):2} s.", "Schritt 2: t = L / v = {L} / {=sqrt(M*10/mu):0} = {=L/sqrt(M*10/mu):2} s."),
+          ]),
+        },
+        { // k2 gitar teli: μ g/m, gidiş-dönüş süresi ms
+          vars: { T: { values: [40, 90, 160, 250, 360] }, mug: { values: [0.4, 0.9, 1, 2.5, 4] }, L: { values: [0.6, 0.65, 0.7] }, vv: "sqrt(T / (mug / 1000))", t: "2 * L / sqrt(T / (mug / 1000)) * 1000" },
+          where: ["abs(vv - round(vv)) < 0.000001", "abs(t * 100 - round(t * 100)) < 0.000001"],
+          answer: "2 * L / sqrt(T / (mug / 1000)) * 1000", decimals: 2, unit: "ms",
+          distractors: ["L / sqrt(T / (mug / 1000)) * 1000", "2 * L / sqrt(T / mug) * 1000", "2 * L / (T / (mug / 1000)) * 1000", "2 * L * sqrt(T / (mug / 1000))"],
+          figure: (v, f) => ipGerilme(f, { uc: "sabit", Lt: "L = " + f.n(v.L) + " m", ek: "T = " + f.n(v.T) + " N, μ = " + f.n(v.mug) + " g/m", ekx: 170, eky: 118 }),
+          text: X((w) => w("Bir gitarın {L} m uzunluğundaki teli {T} N kuvvetle gerilmiştir ve telin doğrusal kütle yoğunluğu {mug} g/m'dir. Telin bir ucunda oluşturulan bir atma, öteki uçtan (sabit uç) yansıyıp başladığı uca dönene kadar kaç ms geçer? (v = √(T/μ))",
+            "A guitar string {L} m long is stretched with a force of {T} N, and its linear mass density is {mug} g/m. A pulse created at one end of the string reflects from the other (fixed) end and returns to where it started. How many milliseconds does this take? (v = √(T/μ))",
+            "Eine {L} m lange Gitarrensaite ist mit einer Kraft von {T} N gespannt, ihre lineare Massendichte beträgt {mug} g/m. Ein an einem Ende der Saite erzeugter Puls wird am anderen (festen) Ende reflektiert und kehrt zum Ausgangspunkt zurück. Wie viele Millisekunden dauert das? (v = √(T/μ))")),
+          steps: X((w) => [
+            w("1. adım: μ = {mug} g/m = {=mug/1000:4} kg/m. v = √(T/μ) = √({T} / {=mug/1000:4}) = {=sqrt(T/(mug/1000)):0} m/s.", "Step 1: μ = {mug} g/m = {=mug/1000:4} kg/m. v = √(T/μ) = √({T} / {=mug/1000:4}) = {=sqrt(T/(mug/1000)):0} m/s.", "Schritt 1: μ = {mug} g/m = {=mug/1000:4} kg/m. v = √(T/μ) = √({T} / {=mug/1000:4}) = {=sqrt(T/(mug/1000)):0} m/s."),
+            w("2. adım: Gidiş–dönüş yolu 2L = {=2*L:2} m; t = 2L / v = {=2*L:2} / {=sqrt(T/(mug/1000)):0} = {=2*L/sqrt(T/(mug/1000))*1000:2} ms.", "Step 2: round-trip path 2L = {=2*L:2} m; t = 2L / v = {=2*L:2} / {=sqrt(T/(mug/1000)):0} = {=2*L/sqrt(T/(mug/1000))*1000:2} ms.", "Schritt 2: Hin- und Rückweg 2L = {=2*L:2} m; t = 2L / v = {=2*L:2} / {=sqrt(T/(mug/1000)):0} = {=2*L/sqrt(T/(mug/1000))*1000:2} ms."),
+          ]),
+        },
+        { // k3 ters: ölçülen süreden doğrusal yoğunluk
+          vars: { T: { values: [40, 100, 160, 250] }, v: { values: [10, 20, 40, 50] }, L: { values: [8, 10, 20, 40] }, t: "L / v", mu: "T / (v * v)" },
+          where: ["abs(mu * 100 - round(mu * 100)) < 0.000001", "abs(t * 100 - round(t * 100)) < 0.000001", "mu >= 0.05", "mu <= 0.5"],
+          answer: "T / ((L / t) * (L / t))", decimals: 2, unit: "kg/m",
+          distractors: ["T / (L / t)", "T * (L / t) * (L / t)", "T / (L / t) / 2", "T * t * t / L"],
+          figure: (v, f) => ipGerilme(f, { uc: "sabit", Lt: "L = " + f.n(v.L) + " m", ek: "T = " + f.n(v.T) + " N", ekx: 170, eky: 118 }),
+          text: X((w) => w("Bir ucu sabit, gergin bir halatın boyu {L} m'dir ve {T} N kuvvetle gerilmiştir. Halatın serbest ucunda oluşturulan bir atmanın sabit uca ulaşması {t} s sürüyor. Halatın doğrusal kütle yoğunluğu kaç kg/m'dir? (v = √(T/μ))",
+            "A taut rope {L} m long, fixed at one end, is stretched with a force of {T} N. A pulse created at the free end takes {t} s to reach the fixed end. What is the linear mass density of the rope, in kg/m? (v = √(T/μ))",
+            "Ein straffes Seil von {L} m Länge, an einem Ende befestigt, ist mit einer Kraft von {T} N gespannt. Ein am freien Ende erzeugter Puls braucht {t} s bis zum festen Ende. Wie groß ist die lineare Massendichte des Seils in kg/m? (v = √(T/μ))")),
+          steps: X((w) => [
+            w("1. adım: Atmanın sürati v = L / t = {L} / {t} = {=L/t:0} m/s.", "Step 1: speed of the pulse v = L / t = {L} / {t} = {=L/t:0} m/s.", "Schritt 1: Geschwindigkeit des Pulses v = L / t = {L} / {t} = {=L/t:0} m/s."),
+            w("2. adım: v = √(T/μ) → μ = T / v² = {T} / {=(L/t)*(L/t):0} = {=T/((L/t)*(L/t)):2} kg/m.", "Step 2: v = √(T/μ) → μ = T / v² = {T} / {=(L/t)*(L/t):0} = {=T/((L/t)*(L/t)):2} kg/m.", "Schritt 2: v = √(T/μ) → μ = T / v² = {T} / {=(L/t)*(L/t):0} = {=T/((L/t)*(L/t)):2} kg/m."),
+          ]),
+        },
+        { // k4 ters: gereken asılı kütle
+          vars: { mu: { values: [0.1, 0.2, 0.25, 0.5] }, v: { values: [10, 20, 30, 40] }, L: { values: [10, 15, 20, 30, 40] }, t: "L / v", M: "mu * v * v / 10" },
+          where: ["abs(M * 10 - round(M * 10)) < 0.000001", "abs(t * 100 - round(t * 100)) < 0.000001", "M >= 1", "M <= 40"],
+          answer: "mu * (L / t) * (L / t) / 10", decimals: 1, unit: "kg",
+          distractors: ["mu * (L / t) / 10", "mu * (L / t) * (L / t)", "mu * (L / t) * (L / t) / 20", "(L / t) * (L / t) / (mu * 10)"],
+          figure: (v, f) => ipGerilme(f, { asili: true, Lt: "L = " + f.n(v.L) + " m", ek: "μ = " + f.n(v.mu) + " kg/m, M = ?", ekx: 130, eky: 100 }),
+          text: X((w) => w("Bir ucu duvara bağlı, diğer ucu makaradan geçip bir M kütlesini taşıyan, doğrusal kütle yoğunluğu {mu} kg/m olan {L} m'lik bir iple deney yapılıyor. İpteki bir atmanın makara ucundan duvara {t} s'de ulaşması isteniyor. Asılacak M kütlesi kaç kg olmalıdır? (g = 10 m/s²; v = √(T/μ))",
+            "In an experiment a {L} m rope with a linear mass density of {mu} kg/m is tied to a wall at one end and carries a mass M over a pulley at the other end. A pulse on the rope should reach the wall from the pulley end in {t} s. What must the hanging mass M be, in kg? (g = 10 m/s²; v = √(T/μ))",
+            "In einem Versuch ist ein {L} m langes Seil mit einer linearen Massendichte von {mu} kg/m an einem Ende an einer Wand befestigt und trägt am anderen Ende über eine Rolle eine Masse M. Ein Puls auf dem Seil soll vom Rollenende in {t} s die Wand erreichen. Wie groß muss die hängende Masse M sein, in kg? (g = 10 m/s²; v = √(T/μ))")),
+          steps: X((w) => [
+            w("1. adım: Gereken sürat v = L / t = {L} / {t} = {=L/t:0} m/s. Gerilme T = μ·v² = {mu} · {=(L/t)*(L/t):0} = {=mu*(L/t)*(L/t):1} N.", "Step 1: required speed v = L / t = {L} / {t} = {=L/t:0} m/s. Tension T = μ·v² = {mu} · {=(L/t)*(L/t):0} = {=mu*(L/t)*(L/t):1} N.", "Schritt 1: Erforderliche Geschwindigkeit v = L / t = {L} / {t} = {=L/t:0} m/s. Seilkraft T = μ·v² = {mu} · {=(L/t)*(L/t):0} = {=mu*(L/t)*(L/t):1} N."),
+            w("2. adım: Gerilme asılı cismin ağırlığıdır: T = M·g → M = {=mu*(L/t)*(L/t):1} / 10 = {=mu*(L/t)*(L/t)/10:1} kg.", "Step 2: the tension is the weight of the hanging mass: T = M·g → M = {=mu*(L/t)*(L/t):1} / 10 = {=mu*(L/t)*(L/t)/10:1} kg.", "Schritt 2: Die Seilkraft ist die Gewichtskraft der hängenden Masse: T = M·g → M = {=mu*(L/t)*(L/t):1} / 10 = {=mu*(L/t)*(L/t)/10:1} kg."),
+          ]),
+        },
+        { // k5 durum değişimi: gerilme n kat → yeni süre
+          vars: { M: { values: [2, 4, 5, 8] }, mu: { values: [0.05, 0.1, 0.2, 0.25] }, L: { values: [10, 12, 16, 20, 24] }, n: { values: [4, 9] }, vv: "sqrt(M * 10 / mu)", t2: "L / sqrt(n * M * 10 / mu)" },
+          where: ["abs(vv - round(vv)) < 0.000001", "abs(t2 * 100 - round(t2 * 100)) < 0.000001"],
+          answer: "L / sqrt(n * M * 10 / mu)", decimals: 2, unit: "s",
+          distractors: ["L / sqrt(M * 10 / mu)", "L / (n * sqrt(M * 10 / mu))", "n * L / sqrt(M * 10 / mu)", "L / sqrt(M * 10 / mu) / 2"],
+          figure: (v, f) => ipGerilme(f, { asili: true, Lt: "L = " + f.n(v.L) + " m", ek: "μ = " + f.n(v.mu) + " kg/m, M = " + f.n(v.M) + " kg → " + f.n(v.n * v.M) + " kg", ekx: 130, eky: 100 }),
+          text: X((w) => w("Bir ucu duvara bağlı, diğer ucu makaradan geçip {M} kg kütleli bir cismi taşıyan {L} m'lik bir ipin doğrusal kütle yoğunluğu {mu} kg/m'dir. Asılı cisim, kütlesi {=n*M:0} kg olan başka bir cisimle değiştirilirse ipteki bir atmanın makara ucundan duvara ulaşma süresi kaç s olur? (g = 10 m/s²; v = √(T/μ))",
+            "A rope {L} m long, tied to a wall at one end and carrying a mass of {M} kg over a pulley at the other end, has a linear mass density of {mu} kg/m. If the hanging mass is replaced by another one of mass {=n*M:0} kg, how many seconds does a pulse on the rope need to go from the pulley end to the wall? (g = 10 m/s²; v = √(T/μ))",
+            "Ein {L} m langes Seil, das an einem Ende an einer Wand befestigt ist und am anderen Ende über eine Rolle eine Masse von {M} kg trägt, hat eine lineare Massendichte von {mu} kg/m. Wird die hängende Masse durch eine andere von {=n*M:0} kg ersetzt, wie viele Sekunden braucht ein Puls auf dem Seil vom Rollenende zur Wand? (g = 10 m/s²; v = √(T/μ))")),
+          steps: X((w) => [
+            w("1. adım: Yeni gerilme T′ = M′·g = {=n*M:0} · 10 = {=n*M*10:0} N; v′ = √(T′/μ) = √({=n*M*10:0} / {mu}) = {=sqrt(n*M*10/mu):0} m/s.", "Step 1: new tension T′ = M′·g = {=n*M:0} · 10 = {=n*M*10:0} N; v′ = √(T′/μ) = √({=n*M*10:0} / {mu}) = {=sqrt(n*M*10/mu):0} m/s.", "Schritt 1: Neue Seilkraft T′ = M′·g = {=n*M:0} · 10 = {=n*M*10:0} N; v′ = √(T′/μ) = √({=n*M*10:0} / {mu}) = {=sqrt(n*M*10/mu):0} m/s."),
+            w("2. adım: t′ = L / v′ = {L} / {=sqrt(n*M*10/mu):0} = {=L/sqrt(n*M*10/mu):2} s (kütle {n} katına çıkınca sürat √{n} = {=sqrt(n):0} katına çıkar).", "Step 2: t′ = L / v′ = {L} / {=sqrt(n*M*10/mu):0} = {=L/sqrt(n*M*10/mu):2} s (when the mass becomes {n} times larger, the speed becomes √{n} = {=sqrt(n):0} times larger).", "Schritt 2: t′ = L / v′ = {L} / {=sqrt(n*M*10/mu):0} = {=L/sqrt(n*M*10/mu):2} s (wird die Masse {n}-mal größer, wird die Geschwindigkeit √{n} = {=sqrt(n):0}-mal größer)."),
+          ]),
+        },
+      ],
+    });
+  }
+
 })();
