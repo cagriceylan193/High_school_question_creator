@@ -1049,7 +1049,8 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       await page.goto(BASE + "sorular.html?ad=Ali&kod=YAZILI-KISMI&n=3&sinif=11&bicim=acik");
       await page.waitForSelector("#exam:not([hidden])");
       const plan = await page.evaluate(() => {
-        const items = QB.buildExam({ student: "Ali", code: "YAZILI-KISMI", count: 3, formats: ["acik"], group: "11" });
+        const sv = (JSON.parse(localStorage.getItem("qb-exam") || "{}") || {}).sv; // sayfanın içerik sürümüyle aynı sınav
+        const items = QB.buildExam({ student: "Ali", code: "YAZILI-KISMI", count: 3, formats: ["acik"], group: "11", ver: sv });
         let k = 0;
         const resp = items.map((inst) => ({
           p: inst.parts.map((p) => {
