@@ -183,6 +183,114 @@
       }));
       return s;
     },
+    scenarios: [
+      {},
+      { // 2: ters — kabın kütlesi (kesişim okunmuyor)
+        vars: {
+          m0: { values: [40, 50, 60, 80, 100, 120] }, d: { values: [0.6, 0.7, 0.8, 0.9, 1.2, 1.25, 1.4, 1.5] },
+          V1: { values: [20, 40, 50] }, V2: { values: [80, 100, 120, 150, 200] }, m1: "m0 + d * V1", m2: "m0 + d * V2",
+          e1: "m1", e2: "m2 - m1", e3: "m1 - V1", e4: "m2 - d * V1",
+        },
+        where: [isInt("m1"), isInt("m2"), "V2 >= 2 * V1", "m1 - m0 >= 0.1 * m2", "e3 > 0", ...distinct(["m0", "e1", "e2", "e3", "e4"], 0)],
+        answer: "m0", decimals: 0, unit: "g", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Terazinin üzerindeki boş bir deney kabına bir sıvı azar azar dökülüyor; kaptaki sıvının hacmi ile terazinin gösterdiği toplam kütle (kap + sıvı) kaydediliyor. Çizilen toplam kütle–hacim grafiği şekildeki gibidir. Buna göre boş kabın kütlesi kaç g'dır?",
+          "A liquid is poured little by little into an empty lab vessel standing on a balance; the volume of liquid in the vessel and the total mass shown (vessel + liquid) are recorded. The graph of total mass against volume is shown. What is the mass of the empty vessel, in g?",
+          "In ein leeres Laborgefäß auf einer Waage wird nach und nach eine Flüssigkeit gegossen; Flüssigkeitsvolumen und angezeigte Gesamtmasse (Gefäß + Flüssigkeit) werden notiert. Das Diagramm der Gesamtmasse über dem Volumen ist abgebildet. Wie groß ist die Masse des leeren Gefäßes in g?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 210);
+          s.add(f.graph({ x: 60, y: 28, w: 184, h: 140, xmax: v.V2 * 1.12, ymax: v.m2 * 1.15, xticks: [v.V1, v.V2], yticks: [v.m1, v.m2], fx: (x) => f.n(x), fy: (y) => f.n(y), xLabel: "V (cm³)", yLabel: "m (g)", pts: [[0, v.m0], [v.V1, v.m1], [v.V2, v.m2]] }));
+          return s;
+        },
+        steps: {
+          tr: ["Doğrunun eğimi sıvının özkütlesidir: d = ({m2} − {m1}) / ({V2} − {V1}) = {d:2} g/cm³.", "V = {V1} cm³ sıvının kütlesi {d:2} · {V1} = {=d*V1:1} g; toplam {m1} g olduğundan kap {m1} − {=d*V1:1} = {m0} g.", "(Grafiğin düşey eksenle kesiştiği nokta kabın kütlesidir.)"],
+          en: ["The slope of the line is the density of the liquid: ρ = ({m2} − {m1}) / ({V2} − {V1}) = {d:2} g/cm³.", "The liquid at V = {V1} cm³ has a mass of {d:2} · {V1} = {=d*V1:1} g; the total is {m1} g, so the vessel has {m1} − {=d*V1:1} = {m0} g.", "(The point where the graph meets the vertical axis is the mass of the vessel.)"],
+          de: ["Die Steigung der Geraden ist die Dichte der Flüssigkeit: ρ = ({m2} − {m1}) / ({V2} − {V1}) = {d:2} g/cm³.", "Die Flüssigkeit bei V = {V1} cm³ hat die Masse {d:2} · {V1} = {=d*V1:1} g; die Gesamtmasse ist {m1} g, das Gefäß hat also {m1} − {=d*V1:1} = {m0} g.", "(Der Schnittpunkt des Graphen mit der senkrechten Achse ist die Masse des Gefäßes.)"],
+        },
+      },
+      { // 3: ekstrapolasyon — kap daha çok sıvıyla dolunca terazi
+        vars: {
+          m0: { values: [40, 50, 60, 80, 100, 120] }, d: { values: [0.6, 0.7, 0.8, 0.9, 1.2, 1.25, 1.4, 1.5] },
+          V1: { values: [20, 40, 50] }, V2: { values: [80, 100, 120, 150, 200] }, V3: { values: [250, 300, 400, 500] },
+          m1: "m0 + d * V1", m2: "m0 + d * V2", m3: "m0 + d * V3",
+          e1: "d * V3", e2: "m2 * V3 / V2", e3: "m2 + V3 - V2", e4: "m0 + m2 - m1 + V3 - V2",
+        },
+        where: [isInt("m1"), isInt("m2"), isInt("m3 * 10"), "V2 >= 2 * V1", "V3 <= 2.5 * V2", "m3 <= 2.2 * m2", "m2 - m1 >= 0.08 * m3", "m1 - m0 >= 0.1 * m3", "m1 - m0 >= 0.1 * m2", ...distinct(["m3", "e1", "e2", "e3", "e4"], 1)],
+        answer: "m3", decimals: 1, unit: "g", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Terazinin üzerindeki boş bir ölçü kabına bir sıvı azar azar dökülüyor ve toplam kütle (kap + sıvı) kaydediliyor; elde edilen kütle–hacim grafiği şekildeki gibidir. Kaptaki sıvı hacmi {V3} cm³'e çıkarılırsa terazi kaç g gösterir? (Kabın taşmadığı varsayılır.)",
+          "A liquid is poured little by little into an empty measuring jug standing on a balance and the total mass (jug + liquid) is recorded; the mass–volume graph is shown. If the volume of liquid in the jug is increased to {V3} cm³, what does the balance read, in g? (Assume the jug does not overflow.)",
+          "In einen leeren Messbecher auf einer Waage wird nach und nach Flüssigkeit gegossen und die Gesamtmasse (Becher + Flüssigkeit) notiert; das Masse-Volumen-Diagramm ist abgebildet. Was zeigt die Waage in g, wenn das Flüssigkeitsvolumen im Becher auf {V3} cm³ steigt? (Der Becher läuft nicht über.)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 210);
+          s.add(f.graph({ x: 60, y: 28, w: 184, h: 140, xmax: v.V3 * 1.1, ymax: v.m3 * 1.1, xticks: [v.V1, v.V2, v.V3], yticks: [v.m0, v.m1, v.m2], fx: (x) => f.n(x), fy: (y) => f.n(y), xLabel: "V (cm³)", yLabel: "m (g)", pts: [[0, v.m0], [v.V1, v.m1], [v.V2, v.m2]] }));
+          const X = (t) => 60 + (t / (v.V3 * 1.1)) * 184, Y = (m) => 168 - (m / (v.m3 * 1.1)) * 140;
+          s.add(f.dashed(X(v.V2), Y(v.m2), X(v.V3), Y(v.m3)), f.dashed(X(v.V3), Y(v.m3), X(v.V3), 168), f.dot(X(v.V3), Y(v.m3)), f.text(X(v.V3) - 8, Y(v.m3) - 8, "?", { cls: "b", a: "end", halo: true }));
+          return s;
+        },
+        steps: {
+          tr: ["Eğim d = ({m2} − {m1}) / ({V2} − {V1}) = {d:2} g/cm³; kabın kütlesi grafikte {m0} g.", "{V3} cm³ sıvının kütlesi {d:2} · {V3} = {=d*V3:1} g.", "Terazi: {m0} + {=d*V3:1} = {m3:1} g. (Orantı kurmak, {e2:1} g, yanlıştır: grafik başlangıçtan geçmez.)"],
+          en: ["Slope ρ = ({m2} − {m1}) / ({V2} − {V1}) = {d:2} g/cm³; the mass of the jug is {m0} g on the graph.", "{V3} cm³ of liquid has a mass of {d:2} · {V3} = {=d*V3:1} g.", "Balance: {m0} + {=d*V3:1} = {m3:1} g. (Using proportion, {e2:1} g, is wrong: the graph does not pass through the origin.)"],
+          de: ["Steigung ρ = ({m2} − {m1}) / ({V2} − {V1}) = {d:2} g/cm³; die Masse des Bechers ist im Diagramm {m0} g.", "{V3} cm³ Flüssigkeit haben die Masse {d:2} · {V3} = {=d*V3:1} g.", "Waage: {m0} + {=d*V3:1} = {m3:1} g. (Ein Dreisatz, {e2:1} g, ist falsch: das Diagramm geht nicht durch den Ursprung.)"],
+        },
+      },
+      { // 4: aynı kap, iki sıvı — iki doğru
+        vars: {
+          m0: { values: [40, 50, 60, 80, 100] }, dX: { values: [1.2, 1.25, 1.4, 1.5, 1.6] }, dY: { values: [0.6, 0.7, 0.75, 0.8, 0.9] },
+          V0: { values: [40, 50, 80, 100] }, Vq: { values: [120, 150, 200, 250] },
+          mX: "m0 + dX * V0", mY: "m0 + dY * V0", M: "m0 + dY * Vq",
+          e1: "m0 + dX * Vq", e2: "dY * Vq", e3: "mY * Vq / V0", e4: "m0 + (mX - m0) * Vq / V0 - 0",
+        },
+        where: [isInt("mX"), isInt("mY"), isInt("M * 10"), "mX - mY >= 0.12 * mX", ...distinct(["M", "e1", "e2", "e3"], 1)],
+        answer: "M", decimals: 1, unit: "g", distractors: ["e1", "e2", "e3"],
+        text: T(
+          "Aynı boş ölçü kabı, önce X sıvısı sonra Y sıvısıyla azar azar dolduruluyor ve her seferinde terazide toplam kütle (kap + sıvı) kaydediliyor. Her iki sıvı için çizilen kütle–hacim grafikleri şekildeki gibidir. Kap Y sıvısıyla {Vq} cm³'e kadar doldurulursa terazi kaç g gösterir?",
+          "The same empty measuring jug is filled little by little first with liquid X and then with liquid Y, and the total mass (jug + liquid) on the balance is recorded each time. The mass–volume graphs for both liquids are shown. What does the balance read, in g, when the jug is filled with liquid Y up to {Vq} cm³?",
+          "Derselbe leere Messbecher wird nacheinander mit der Flüssigkeit X und dann mit der Flüssigkeit Y nach und nach gefüllt, und jedes Mal wird die Gesamtmasse (Becher + Flüssigkeit) notiert. Die Masse-Volumen-Diagramme beider Flüssigkeiten sind abgebildet. Was zeigt die Waage in g, wenn der Becher mit Flüssigkeit Y bis {Vq} cm³ gefüllt ist?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 210), g = { x: 60, y: 28, w: 184, h: 140 }, xmax = v.V0 * 1.3, ymax = v.mX * 1.2;
+          const X = (t) => g.x + (t / xmax) * g.w, Y = (m) => g.y + g.h - (m / ymax) * g.h;
+          s.add(f.graph({ ...g, xmax, ymax, xticks: [v.V0], yticks: [v.m0, v.mY, v.mX], fx: (x) => f.n(x), fy: (y) => f.n(y), xLabel: "V (cm³)", yLabel: "m (g)", pts: [[0, v.m0], [v.V0 * 1.2, v.m0 + v.dX * v.V0 * 1.2]] }),
+            f.polyline([[X(0), Y(v.m0)], [X(v.V0 * 1.2), Y(v.m0 + v.dY * v.V0 * 1.2)]], "plot"), f.dot(X(v.V0), Y(v.mX)), f.dot(X(v.V0), Y(v.mY)),
+            f.text(X(v.V0 * 1.2) + 6, Y(v.m0 + v.dX * v.V0 * 1.2) - 2, "X", { a: "start", halo: true }), f.text(X(v.V0 * 1.2) + 6, Y(v.m0 + v.dY * v.V0 * 1.2) - 2, "Y", { a: "start", halo: true }));
+          return s;
+        },
+        steps: {
+          tr: ["Kap kütlesi grafikte {m0} g. Y için {V0} cm³'te toplam {mY} g → sıvı {=mY-m0} g; d<sub>Y</sub> = {=mY-m0} / {V0} = {dY:2} g/cm³.", "{Vq} cm³ Y sıvısının kütlesi {dY:2} · {Vq} = {=dY*Vq:1} g.", "Terazi: {m0} + {=dY*Vq:1} = {M:1} g."],
+          en: ["The jug's mass is {m0} g on the graph. For Y the total at {V0} cm³ is {mY} g → liquid {=mY-m0} g; ρ<sub>Y</sub> = {=mY-m0} / {V0} = {dY:2} g/cm³.", "{Vq} cm³ of Y has a mass of {dY:2} · {Vq} = {=dY*Vq:1} g.", "Balance: {m0} + {=dY*Vq:1} = {M:1} g."],
+          de: ["Die Masse des Bechers ist im Diagramm {m0} g. Für Y beträgt die Gesamtmasse bei {V0} cm³ {mY} g → Flüssigkeit {=mY-m0} g; ρ<sub>Y</sub> = {=mY-m0} / {V0} = {dY:2} g/cm³.", "{Vq} cm³ Y haben die Masse {dY:2} · {Vq} = {=dY*Vq:1} g.", "Waage: {m0} + {=dY*Vq:1} = {M:1} g."],
+        },
+      },
+      { // 5: iki karışmayan sıvı art arda — eğim değişir
+        vars: {
+          m0: { values: [40, 50, 60, 80, 100] }, dX: { values: [0.6, 0.7, 0.8, 0.9, 1] }, dY: { values: [1.2, 1.25, 1.4, 1.5, 1.6] },
+          V1: { values: [40, 50, 60, 80] }, V2: { values: [100, 120, 150, 160] },
+          m1: "m0 + dX * V1", m2: "m1 + dY * (V2 - V1)",
+          e1: "m2 / V2", e2: "(m2 - m0) / V2", e3: "(m2 - m1) / V2", e4: "dX",
+        },
+        where: [isInt("m1"), isInt("m2"), "V2 >= V1 + 40", ...distinct(["dY", "e1", "e2", "e3", "e4"], 2)],
+        answer: "dY", decimals: 2, unit: "g/cm³", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Terazinin üzerindeki boş bir ölçü kabına önce X sıvısı, ardından X ile karışmayan Y sıvısı azar azar ekleniyor; kaptaki toplam sıvı hacmi ile terazinin gösterdiği toplam kütle (kap + sıvılar) kaydediliyor. Grafik şekildeki gibidir. Buna göre Y sıvısının özkütlesi kaç g/cm³'tür?",
+          "First liquid X and then an immiscible liquid Y are added little by little to an empty measuring jug on a balance; the total volume of liquid in the jug and the total mass shown (jug + liquids) are recorded. The graph is shown. What is the density of liquid Y, in g/cm³?",
+          "In einen leeren Messbecher auf einer Waage werden zuerst die Flüssigkeit X und dann die nicht mischbare Flüssigkeit Y nach und nach gegeben; das gesamte Flüssigkeitsvolumen im Becher und die angezeigte Gesamtmasse (Becher + Flüssigkeiten) werden notiert. Das Diagramm ist abgebildet. Wie groß ist die Dichte der Flüssigkeit Y in g/cm³?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 210);
+          s.add(f.graph({ x: 60, y: 28, w: 184, h: 140, xmax: v.V2 * 1.12, ymax: v.m2 * 1.15, xticks: [v.V1, v.V2], yticks: [v.m0, v.m1, v.m2], fx: (x) => f.n(x), fy: (y) => f.n(y), xLabel: "V (cm³)", yLabel: "m (g)", pts: [[0, v.m0], [v.V1, v.m1], [v.V2, v.m2]] }));
+          s.add(f.text(60 + 184 * (v.V1 / (v.V2 * 1.12)) / 2, 158, "X", { cls: "b" }), f.text(60 + 184 * ((v.V1 + v.V2) / 2 / (v.V2 * 1.12)), 158, "Y", { cls: "b" }));
+          return s;
+        },
+        steps: {
+          tr: ["İlk bölümde yalnız X vardır ({V1} cm³ ve {=m1-m0} g); eğim kırıldıktan sonra Y eklenir.", "Y'nin hacmi {V2} − {V1} = {=V2-V1} cm³, kütlesi {m2} − {m1} = {=m2-m1} g.", "d<sub>Y</sub> = {=m2-m1} / {=V2-V1} = {dY:2} g/cm³. (Son noktadan tek başına {e1:2} bulmak yanlıştır: kap ve X de dahildir.)"],
+          en: ["In the first part only X is present ({V1} cm³ and {=m1-m0} g); Y is added after the slope changes.", "Volume of Y {V2} − {V1} = {=V2-V1} cm³, mass {m2} − {m1} = {=m2-m1} g.", "ρ<sub>Y</sub> = {=m2-m1} / {=V2-V1} = {dY:2} g/cm³. (Using the last point alone gives {e1:2}, which is wrong: it includes the jug and X.)"],
+          de: ["Im ersten Teil ist nur X vorhanden ({V1} cm³ und {=m1-m0} g); Y kommt nach dem Knick hinzu.", "Volumen von Y {V2} − {V1} = {=V2-V1} cm³, Masse {m2} − {m1} = {=m2-m1} g.", "ρ<sub>Y</sub> = {=m2-m1} / {=V2-V1} = {dY:2} g/cm³. (Der letzte Punkt allein ergibt {e1:2}, was falsch ist: er enthält Becher und X.)"],
+        },
+      },
+    ],
   });
 
   // ---------- 3) Dayanıklılık, kılcallık, yüzey gerilimi (yargı) ----------

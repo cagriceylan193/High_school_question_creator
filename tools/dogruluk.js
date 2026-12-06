@@ -2190,6 +2190,12 @@ const SOLVERS = {
     return (B[0] * A[1][1] - A[0][1] * B[1]) / D;
   },
   "fiz9-madde-kap-sivi-grafik-ozkutle": (s) => {
+    // kurgu 2: kabın kütlesi (kesişim); 3: V3'te toplam kütle; 4: iki sıvı, aynı kap; 5: ikinci sıvının eğimi (kırılma)
+    const k = s.kurgu || 1;
+    if (k === 2) { const sl = (s.m2 - s.m1) / (s.V2 - s.V1); return s.m1 - sl * s.V1; }
+    if (k === 3) { const sl = (s.m2 - s.m1) / (s.V2 - s.V1); return s.m1 + sl * (s.V3 - s.V1); }
+    if (k === 4) { const slY = (s.mY - s.m0) / s.V0; return s.mY + slY * (s.Vq - s.V0); }
+    if (k === 5) return (s.m2 - s.m1) / (s.V2 - s.V1);
     const P = [[0, s.m0], [s.V1, s.m1], [s.V2, s.m2]], n = P.length;   // en küçük kareler eğimi
     const mx = P.reduce((a, p) => a + p[0], 0) / n, my = P.reduce((a, p) => a + p[1], 0) / n;
     return P.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / P.reduce((a, p) => a + (p[0] - mx) ** 2, 0);
