@@ -71,5 +71,15 @@ S["fiz11-enerji-yay-purus-rampa"] = (s) => {
   return k === 5 ? h / Math.sin(Math.PI / 6) : h;
 };
 
+S["fiz11-enerji-egik-yukselme-is"] = (s) => {
+  // bağımsız: eğik düzlem üçgeninin kenar oranlarından (30-60-90: 1/√3/2, 37-53-90: 3/4/5) yükseklik; sonra m·g·h
+  const k = s.kurgu;
+  if (k === 3) { const h = s.x * 3 / 4; return s.m * 10 * h; }            // taban x, yükseklik 3x/4 (3-4 kenarı)
+  if (k === 2) { const hip = s.L; const h = hip * 3 / 5; return s.m * 10 * h; }   // hipotenüs 5, karşı 3
+  const h = s.L / 2;                                                         // 30°: hipotenüs 2, karşı 1
+  const E = s.m * 10 * h;
+  return k === 5 ? E / 1000 : E;
+};
+
 
 module.exports = S;

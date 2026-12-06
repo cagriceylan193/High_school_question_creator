@@ -492,4 +492,95 @@
     });
   }
 
+  // ---------- Aile "enerji-egik" (11 | enerji, kolay): eğik düzlemde yükselme/alçalma ve potansiyel enerji değişimi ----------
+  {
+    // eğik düzlem sahnesi: aci (°), blok etiketi, kenar etiketi (L / taban), yön (1 çıkış, -1 iniş: blok tepede), ek yazılar
+    const egik = (f, aci, tur, o) => {
+      const s = f.svg(340, 180), yb = 150, a = (aci * Math.PI) / 180, Lp = Math.round(110 / Math.tan(a)), x0 = 40;
+      const d = { x: x0, yb, L: Lp, aci, aciEt: aci + "°", zemin: true };
+      s.add(f.egikDuzlem(d));
+      // nesne yüzeye oturur ve eğimle döner
+      const sn = o.s != null ? o.s : 0.35, [px, py] = f.egikNokta(d, sn), W = 36, H = 26;
+      s.add(`<g transform="rotate(${-aci} ${px.toFixed(1)} ${py.toFixed(1)})">${f.nesne(tur, px - W / 2, py - H, W, H, "")}</g>`);
+      const nx = -Math.sin(a), ny = -Math.cos(a), ux = Math.cos(a), uy = -Math.sin(a), up = o.ok > 0 ? 1 : -1;
+      const ax = px + nx * 36 - up * ux * 16, ay = py + ny * 36 - up * uy * 16;
+      s.add(f.arrow(ax, ay, ax + up * ux * 34, ay + up * uy * 34, "acc", 7));
+      (Array.isArray(o.yan) ? o.yan : o.yan ? [o.yan] : []).forEach((t, i, A) => s.add(f.text(x0 + 0.68 * Lp, yb - 14 - 16 * (A.length - 1 - i), t, { cls: "mut", halo: true })));
+      if (o.taban) s.add(f.dimH(x0, x0 + Lp, yb + 24, o.taban, false, true));
+      return s;
+    };
+    QB.add({
+      id: "fiz11-enerji-egik-yukselme-is", subject: "fizik", topic: "enerji", grade: 11, level: 1,
+      aile: "enerji-egik",
+      unit: "J", decimals: 0,
+      scenarios: [
+        { // k1 sandık, 30°, yol boyunca L
+          vars: { m: { values: [20, 30, 40, 50] }, L: { values: [2, 3, 4, 5] } },
+          answer: "m * 10 * L * 0.5", decimals: 0, unit: "J",
+          distractors: ["m * 10 * L", "m * L * 0.5", "m * 10 * L * 0.87", "m * 10 * L * 2"],
+          figure: (v, f) => egik(f, 30, "crate", { yan: ["m = " + f.n(v.m) + " kg", "L = " + f.n(v.L) + " m"], ok: 1 }),
+          text: X((w) => w("Bir depo işçisi, {m} kg kütleli bir sandığı yatayla 30° açı yapan sürtünmesiz bir eğik düzlem boyunca {L} m yukarı, sabit süratle çekiyor. Sandığın yer çekimi potansiyel enerjisi kaç J artar? (g = 10 m/s², sin 30° = 0,5)",
+            "A warehouse worker pulls a crate of mass {m} kg {L} m up a frictionless incline at 30° to the horizontal at constant speed. By how many joules does the gravitational potential energy of the crate increase? (g = 10 m/s², sin 30° = 0.5)",
+            "Ein Lagerarbeiter zieht eine Kiste der Masse {m} kg mit konstanter Geschwindigkeit {L} m an einer reibungsfreien schiefen Ebene mit 30° zur Waagerechten hinauf. Um wie viel Joule nimmt die Lageenergie der Kiste zu? (g = 10 m/s², sin 30° = 0,5)")),
+          steps: X((w) => [
+            w("Yükselme: yolun düşey bileşeni h = L·sin 30° = {L} · 0,5 = {=L*0.5:1} m.", "Rise: the vertical component of the path is h = L·sin 30° = {L} · 0.5 = {=L*0.5:1} m.", "Anstieg: Die senkrechte Komponente des Wegs ist h = L·sin 30° = {L} · 0,5 = {=L*0.5:1} m."),
+            w("ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=L*0.5:1} = {=m*10*L*0.5:0} J.", "ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=L*0.5:1} = {=m*10*L*0.5:0} J.", "ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=L*0.5:1} = {=m*10*L*0.5:0} J."),
+          ]),
+        },
+        { // k2 37°, 3-4-5
+          vars: { m: { values: [10, 20, 25, 50] }, L: { values: [5, 10, 15, 20] } },
+          answer: "m * 10 * L * 0.6", decimals: 0, unit: "J",
+          distractors: ["m * 10 * L", "m * 10 * L * 0.8", "m * L * 0.6", "m * 10 * L * 0.75"],
+          figure: (v, f) => egik(f, 37, "wagon", { yan: ["m = " + f.n(v.m) + " kg", "L = " + f.n(v.L) + " m"], ok: 1 }),
+          text: X((w) => w("Bir kamyonun kasasına yük taşımak için kullanılan rampa, yatayla 37° açı yapmaktadır. {m} kg kütleli bir yükü rampa boyunca {L} m yukarı çıkaran bir işçi, yükün potansiyel enerjisini kaç J artırmış olur? (g = 10 m/s², sin 37° = 0,6, cos 37° = 0,8)",
+            "A ramp used to load a truck makes an angle of 37° with the horizontal. By how many joules does a worker raise the potential energy of a load of mass {m} kg when moving it {L} m up along the ramp? (g = 10 m/s², sin 37° = 0.6, cos 37° = 0.8)",
+            "Eine Rampe zum Beladen eines Lkw schließt mit der Waagerechten einen Winkel von 37° ein. Um wie viel Joule erhöht ein Arbeiter die Lageenergie einer Last der Masse {m} kg, wenn er sie {L} m an der Rampe hinaufschiebt? (g = 10 m/s², sin 37° = 0,6, cos 37° = 0,8)")),
+          steps: X((w) => [
+            w("Düşey yükseklik: h = L·sin 37° = {L} · 0,6 = {=L*0.6:1} m (cos 37° burada gerekmez).", "Vertical height: h = L·sin 37° = {L} · 0.6 = {=L*0.6:1} m (cos 37° is not needed here).", "Senkrechte Höhe: h = L·sin 37° = {L} · 0,6 = {=L*0.6:1} m (cos 37° wird hier nicht gebraucht)."),
+            w("ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=L*0.6:1} = {=m*10*L*0.6:0} J.", "ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=L*0.6:1} = {=m*10*L*0.6:0} J.", "ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=L*0.6:1} = {=m*10*L*0.6:0} J."),
+          ]),
+        },
+        { // k3 taban uzunluğu verilmiş (tan 37° = 0,75)
+          vars: { m: { values: [10, 20, 40] }, x: { values: [4, 8, 12, 16] } },
+          answer: "m * 10 * x * 0.75", decimals: 0, unit: "J",
+          distractors: ["m * 10 * x", "m * 10 * x * 0.6", "m * 10 * x * 1.25", "m * 10 * x * 0.8"],
+          figure: (v, f) => egik(f, 37, "parcel", { yan: "m = " + f.n(v.m) + " kg", taban: "x = " + f.n(v.x) + " m", ok: 1 }),
+          text: X((w) => w("Bir bahçede yatayla 37° açı yapan sürtünmesiz bir yamaç vardır. {m} kg kütleli bir kutu, yamacın tabanından başlayarak yatayda {x} m ilerleyecek şekilde yamaçta yukarı çıkarılıyor. Kutunun potansiyel enerjisi kaç J artar? (g = 10 m/s², tan 37° = 0,75)",
+            "A garden has a frictionless slope at 37° to the horizontal. A box of mass {m} kg is moved up the slope starting at its foot so that it advances {x} m horizontally. By how many joules does the potential energy of the box increase? (g = 10 m/s², tan 37° = 0.75)",
+            "In einem Garten gibt es einen reibungsfreien Hang mit 37° zur Waagerechten. Ein Karton der Masse {m} kg wird vom Hangfuß aus so den Hang hinaufbewegt, dass er waagerecht {x} m vorankommt. Um wie viel Joule nimmt die Lageenergie des Kartons zu? (g = 10 m/s², tan 37° = 0,75)")),
+          steps: X((w) => [
+            w("Yatayda {x} m ilerlerken yükselme: h = x·tan 37° = {x} · 0,75 = {=x*0.75:1} m.", "Rise for {x} m of horizontal advance: h = x·tan 37° = {x} · 0.75 = {=x*0.75:1} m.", "Anstieg bei {x} m waagerechtem Vorankommen: h = x·tan 37° = {x} · 0,75 = {=x*0.75:1} m."),
+            w("ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=x*0.75:1} = {=m*10*x*0.75:0} J.", "ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=x*0.75:1} = {=m*10*x*0.75:0} J.", "ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=x*0.75:1} = {=m*10*x*0.75:0} J."),
+          ]),
+        },
+        { // k4 iniş: potansiyel enerji azalması
+          vars: { m: { values: [30, 40, 50] }, L: { values: [6, 8, 10, 12] } },
+          answer: "m * 10 * L * 0.5", decimals: 0, unit: "J",
+          distractors: ["m * 10 * L", "m * L * 0.5", "m * 10 * L * 0.87", "m * 10 * L * 0.25"],
+          figure: (v, f) => egik(f, 30, "sled", { s: 0.78, yan: ["m = " + f.n(v.m) + " kg", "L = " + f.n(v.L) + " m"], ok: -1 }),
+          text: X((w) => w("Kütlesi {m} kg olan bir çocuk, yatayla 30° açı yapan kar yamacında kızağıyla yamaç boyunca {L} m aşağı kayıyor. Bu sırada çocuğun yer çekimi potansiyel enerjisi kaç J azalır? (g = 10 m/s², sin 30° = 0,5)",
+            "A child of mass {m} kg slides {L} m down a snowy slope at 30° to the horizontal on a sled. By how many joules does the child's gravitational potential energy decrease? (g = 10 m/s², sin 30° = 0.5)",
+            "Ein Kind der Masse {m} kg rutscht mit dem Schlitten {L} m an einem verschneiten Hang mit 30° zur Waagerechten hinab. Um wie viel Joule nimmt die Lageenergie des Kindes ab? (g = 10 m/s², sin 30° = 0,5)")),
+          steps: X((w) => [
+            w("Alçalma: h = L·sin 30° = {L} · 0,5 = {=L*0.5:1} m.", "Drop: h = L·sin 30° = {L} · 0.5 = {=L*0.5:1} m.", "Abstieg: h = L·sin 30° = {L} · 0,5 = {=L*0.5:1} m."),
+            w("|ΔE<sub>p</sub>| = m·g·h = {m} · 10 · {=L*0.5:1} = {=m*10*L*0.5:0} J.", "|ΔE<sub>p</sub>| = m·g·h = {m} · 10 · {=L*0.5:1} = {=m*10*L*0.5:0} J.", "|ΔE<sub>p</sub>| = m·g·h = {m} · 10 · {=L*0.5:1} = {=m*10*L*0.5:0} J."),
+          ]),
+        },
+        { // k5 motosiklet, 30°, kJ
+          vars: { m: { values: [200, 240, 300, 400] }, L: { values: [3, 4, 5, 6] } },
+          answer: "m * 10 * L * 0.5 / 1000", decimals: 1, unit: "kJ",
+          distractors: ["m * 10 * L / 1000", "m * 10 * L * 0.5", "m * L * 0.5 / 1000", "m * 10 * L * 0.87 / 1000"],
+          figure: (v, f) => egik(f, 30, "cart", { yan: ["m = " + f.n(v.m) + " kg", "L = " + f.n(v.L) + " m"], ok: 1 }),
+          text: X((w) => w("Toplam kütlesi {m} kg olan bir motosiklet, bir nakliye aracına yatayla 30° açı yapan bir rampadan, rampa boyunca {L} m yol alarak çıkarılıyor. Motosikletin yer çekimi potansiyel enerjisi kaç kJ artar? (g = 10 m/s², sin 30° = 0,5)",
+            "A motorcycle of total mass {m} kg is driven onto a transport vehicle up a ramp at 30° to the horizontal, travelling {L} m along the ramp. By how many kJ does the motorcycle's gravitational potential energy increase? (g = 10 m/s², sin 30° = 0.5)",
+            "Ein Motorrad mit einer Gesamtmasse von {m} kg wird über eine Rampe mit 30° zur Waagerechten auf ein Transportfahrzeug gefahren und legt dabei {L} m längs der Rampe zurück. Um wie viel kJ nimmt die Lageenergie des Motorrads zu? (g = 10 m/s², sin 30° = 0,5)")),
+          steps: X((w) => [
+            w("Yükselme: h = L·sin 30° = {L} · 0,5 = {=L*0.5:1} m.", "Rise: h = L·sin 30° = {L} · 0.5 = {=L*0.5:1} m.", "Anstieg: h = L·sin 30° = {L} · 0,5 = {=L*0.5:1} m."),
+            w("ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=L*0.5:1} = {=m*10*L*0.5:0} J = {=m*10*L*0.5/1000:1} kJ.", "ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=L*0.5:1} = {=m*10*L*0.5:0} J = {=m*10*L*0.5/1000:1} kJ.", "ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=L*0.5:1} = {=m*10*L*0.5:0} J = {=m*10*L*0.5/1000:1} kJ."),
+          ]),
+        },
+      ],
+    });
+  }
+
 })();
