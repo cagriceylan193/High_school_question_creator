@@ -22,7 +22,7 @@
       unit: "m/s",
       scenarios: [
         { // k1 hızlanan araç: v = v0 + a t
-          vars: { v0: { values: [10, 15, 20, 25] }, a: { values: [2, 3, 4, 5] }, t: { values: [3, 5, 6, 8] } },
+          vars: { v0: { values: [10, 15, 20] }, a: { values: [1, 2, 3] }, t: { values: [3, 4, 5] } },
           answer: "v0 + a * t", decimals: 0, unit: "m/s",
           distractors: ["a * t", "v0 + a + t", "v0 + a * t / 2", "v0 * a * t"],
           figure: (v, f) => yol(f, { nes: (f, yz) => f.car(70, yz - 24, 70, "m"), v0: "v₀ = " + f.$("v0") + " m/s", a: "a = " + f.$("a") + " m/s²", t: "t = " + f.$("t") + " s" }),
@@ -35,7 +35,7 @@
           ]),
         },
         { // k2 yavaşlayan bisikletçi: v = v0 − a t
-          vars: { v0: { values: [12, 14, 16, 18] }, a: { values: [1, 2, 3] }, t: { values: [2, 3, 4] } },
+          vars: { v0: { values: [14, 16, 18] }, a: { values: [1, 2, 3] }, t: { values: [2, 3, 4] } },
           answer: "v0 - a * t", decimals: 0, unit: "m/s",
           distractors: ["v0 + a * t", "a * t", "v0 - a", "v0 - a * t / 2"],
           figure: (v, f) => yol(f, { nes: (f, yz) => f.simgeBuyuk("bike", 90, yz - 20, 1.4), v0: "v₀ = " + f.$("v0") + " m/s", a: "a = " + f.$("a") + " m/s²", xa: 40, t: "t = " + f.$("t") + " s" }),
@@ -48,7 +48,7 @@
           ]),
         },
         { // k3 buzda durgun kızak: v = a t
-          vars: { a: { values: [0.5, 1, 1.5, 2] }, t: { values: [4, 6, 8, 10] } },
+          vars: { a: { values: [0.5, 1, 1.5, 2] }, t: { values: [2, 4, 6] } },
           where: "abs(a * t - round(a * t)) < 0.000001",
           answer: "a * t", decimals: 0, unit: "m/s",
           distractors: ["a * t * t", "a / t", "a + t", "2 * a * t"],
@@ -76,7 +76,7 @@
           ]),
         },
         { // k5 düşey: yukarı hızlanan dron (net ivme verilmiş)
-          vars: { v0: { values: [1, 2, 3, 4] }, a: { values: [1, 2, 3] }, t: { values: [2, 3, 4, 5] } },
+          vars: { v0: { values: [1, 2, 3] }, a: { values: [1, 2] }, t: { values: [2, 3] } },
           answer: "v0 + a * t", decimals: 0, unit: "m/s",
           distractors: ["a * t", "v0 + (a + 10) * t", "v0 + a", "v0 + a * t / 2"],
           figure: (v, f) => {
@@ -172,14 +172,14 @@
           ]),
         },
         { // k5 uçak pisti: ilk hız (ters-ters)
-          vars: { v: { values: [40, 50, 60, 70] }, a: { values: [2, 3, 4, 5] }, x: { values: [200, 250, 300, 400, 450, 500] } },
+          vars: { v: { values: [20, 25, 30, 35] }, a: { values: [1, 2, 3, 4] }, x: { values: [40, 50, 60, 75, 80, 100, 120, 150] } },
           where: "v * v - 2 * a * x > 0 and abs(sqrt(v * v - 2 * a * x) - round(sqrt(v * v - 2 * a * x))) < 0.000001",
           answer: "sqrt(v * v - 2 * a * x)", decimals: 0, unit: "m/s",
           distractors: ["sqrt(v * v + 2 * a * x)", "v - a * x / v", "sqrt(v * v - a * x)", "v - 2 * a * x / v"],
-          figure: (v, f) => yol(f, { nes: (f, yz) => f.simgeBuyuk("crate", 90, yz - 20, 1.4), v0: "v₀ = ?", v: "v = " + f.$("v") + " m/s", x: "x = " + f.$("x") + " m" }),
-          text: X((w) => w("Bir yük kasası, rampa çıkışında kayarak sabit {a} m/s² ivmeyle hızlanıyor ve {x} m sonra {v} m/s hıza ulaşıyor. Kasanın bu yolun başındaki hızı kaç m/s idi?",
-            "A crate slides along a track and accelerates at a constant {a} m/s²; after {x} m its speed is {v} m/s. What was its speed at the start of this stretch, in m/s?",
-            "Eine Kiste gleitet auf einer Bahn und beschleunigt mit konstanten {a} m/s²; nach {x} m beträgt ihre Geschwindigkeit {v} m/s. Wie groß war ihre Geschwindigkeit am Anfang dieser Strecke in m/s?")),
+          figure: (v, f) => yol(f, { nes: (f, yz) => f.car(70, yz - 24, 70, "m"), v0: "v₀ = ?", v: "v = " + f.$("v") + " m/s", x: "x = " + f.$("x") + " m" }),
+          text: X((w) => w("Bir otomobil, otoyol giriş rampasında sabit {a} m/s² ivmeyle hızlanıyor ve {x} m sonra {v} m/s hıza ulaşıyor. Otomobilin rampanın başındaki hızı kaç m/s idi?",
+            "A car accelerates at a constant {a} m/s² along a motorway slip road; after {x} m its speed is {v} m/s. What was its speed at the start of the slip road, in m/s?",
+            "Ein Auto beschleunigt auf einer Autobahnauffahrt mit konstanten {a} m/s²; nach {x} m beträgt seine Geschwindigkeit {v} m/s. Wie groß war seine Geschwindigkeit am Anfang der Auffahrt in m/s?")),
           steps: X((w) => [
             w("v² = v₀² + 2·a·x olduğundan v₀ = √(v² − 2·a·x).", "From v² = v₀² + 2·a·x we get v₀ = √(v² − 2·a·x).", "Aus v² = v₀² + 2·a·x folgt v₀ = √(v² − 2·a·x)."),
             w("v₀ = √({v}² − 2 · {a} · {x}) = {=sqrt(v*v-2*a*x):0} m/s.", "v₀ = √({v}² − 2 · {a} · {x}) = {=sqrt(v*v-2*a*x):0} m/s.", "v₀ = √({v}² − 2 · {a} · {x}) = {=sqrt(v*v-2*a*x):0} m/s."),
@@ -205,7 +205,7 @@
       unit: "m",
       scenarios: [
         { // k1 durgun araç: hızlan t1, sabit hız t2 → toplam yol
-          vars: { a: { values: [2, 3, 4, 6] }, t1: { values: [4, 5, 6, 8, 10] }, t2: { values: [3, 5, 10, 15] } },
+          vars: { a: { values: [1, 2, 3] }, t1: { values: [4, 5, 6, 8, 10] }, t2: { values: [3, 5, 10, 15] } },
           where: "abs(a * t1 * t1 / 2 - round(a * t1 * t1 / 2)) < 0.000001",
           answer: "a * t1 * t1 / 2 + a * t1 * t2", decimals: 0, unit: "m",
           distractors: ["a * (t1 + t2) * (t1 + t2) / 2", "a * t1 * t1 + a * t1 * t2", "a * t1 * t1 / 2 + a * t2", "a * t1 * t2"],
@@ -220,7 +220,7 @@
           ]),
         },
         { // k2 hızlan + frenle (durana dek)
-          vars: { a1: { values: [2, 3, 4] }, a2: { values: [4, 6, 8] }, t1: { values: [4, 6, 8, 10] } },
+          vars: { a1: { values: [1, 2] }, a2: { values: [2, 4] }, t1: { values: [4, 6, 8, 10] } },
           where: "abs(a1 * a1 * t1 * t1 / (2 * a1) + a1 * a1 * t1 * t1 / (2 * a2) - round(a1 * a1 * t1 * t1 / (2 * a1) + a1 * a1 * t1 * t1 / (2 * a2))) < 0.000001",
           answer: "a1 * t1 * t1 / 2 + a1 * a1 * t1 * t1 / (2 * a2)", decimals: 0, unit: "m",
           distractors: ["a1 * t1 * t1 / 2", "a1 * a1 * t1 * t1 / (2 * a2)", "a1 * t1 * t1 / 2 + a2 * t1 * t1 / 2", "a1 * t1 * t1 / 2 + a1 * t1 * t1 / (2 * a2)"],
@@ -254,7 +254,7 @@
           ]),
         },
         { // k4 hızlanma sonra frenleme (durmadan): v0 → a1 t1 → a2 t2, toplam yol
-          vars: { v0: { values: [10, 15, 20] }, a1: { values: [2, 4] }, t1: { values: [5, 10] }, a2: { values: [2, 3, 4] }, t2: { values: [4, 5, 6] } },
+          vars: { v0: { values: [10, 15, 20] }, a1: { values: [1, 2] }, t1: { values: [4, 5] }, a2: { values: [2, 3, 4] }, t2: { values: [4, 5, 6] } },
           where: "v0 + a1 * t1 - a2 * t2 > 0 and abs(a2 * t2 * t2 / 2 - round(a2 * t2 * t2 / 2)) < 0.000001",
           answer: "v0 * t1 + a1 * t1 * t1 / 2 + (v0 + a1 * t1) * t2 - a2 * t2 * t2 / 2", decimals: 0, unit: "m",
           distractors: ["v0 * t1 + a1 * t1 * t1 / 2 + (v0 + a1 * t1) * t2 + a2 * t2 * t2 / 2", "(v0 + a1 * t1 - a2 * t2) * (t1 + t2)", "v0 * (t1 + t2) + (a1 * t1 * t1 - a2 * t2 * t2) / 2", "v0 * t1 + a1 * t1 * t1 / 2 + (v0 + a1 * t1) * t2"],
@@ -306,38 +306,38 @@
       unit: "m",
       scenarios: [
         { // k1 en yüksek nokta
-          vars: { v0: { values: [10, 20, 30, 40] } },
+          vars: { v0: { values: [10, 20, 30] } },
           answer: "v0 * v0 / 20", decimals: 0, unit: "m",
           distractors: ["v0 * v0 / 10", "v0 / 10", "v0 * v0 / 40", "5 * v0"],
           figure: (v, f) => dik(f, { obj: "top", v0: "v₀ = " + f.$("v0") + " m/s", q: "h = ?" }),
-          text: X((w) => w("Yerden düşey yukarı doğru {v0} m/s hızla fırlatılan bir top en çok kaç m yüksekliğe çıkar? (Hava direnci önemsiz, g = 10 m/s²)",
-            "A ball is thrown vertically upward from the ground at {v0} m/s. What is the maximum height it reaches, in m? (Ignore air resistance, g = 10 m/s²)",
-            "Ein Ball wird vom Boden mit {v0} m/s senkrecht nach oben geworfen. Welche maximale Höhe in m erreicht er? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          text: X((w) => w("Bir futbolcu, yerdeki topa vurarak topu düşey yukarı doğru {v0} m/s hızla yolluyor. Top en çok kaç m yüksekliğe çıkar? (Hava direnci önemsiz, g = 10 m/s²)",
+            "A footballer kicks a ball on the ground so that it leaves vertically upward at {v0} m/s. What maximum height does the ball reach, in m? (Ignore air resistance, g = 10 m/s²)",
+            "Ein Fußballer schießt einen Ball vom Boden so, dass er mit {v0} m/s senkrecht nach oben wegfliegt. Welche maximale Höhe in m erreicht der Ball? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
           steps: X((w) => [
             w("En yüksek noktada hız sıfırdır: 0 = v₀² − 2·g·h.", "At the highest point the speed is zero: 0 = v₀² − 2·g·h.", "Am höchsten Punkt ist die Geschwindigkeit null: 0 = v₀² − 2·g·h."),
             w("h = v₀² / (2·g) = {v0}² / 20 = {=v0*v0/20:0} m.", "h = v₀² / (2·g) = {v0}² / 20 = {=v0*v0/20:0} m.", "h = v₀² / (2·g) = {v0}² / 20 = {=v0*v0/20:0} m."),
           ]),
         },
         { // k2 çıkış süresi (ok)
-          vars: { v0: { values: [10, 20, 30, 40, 50] } },
-          answer: "v0 / 10", decimals: 0, unit: "s",
+          vars: { v0: { values: [10, 15, 20, 25, 30] } },
+          answer: "v0 / 10", decimals: 1, unit: "s",
           distractors: ["v0 / 20", "v0 / 5", "v0 * v0 / 20", "10 * v0"],
-          figure: (v, f) => dik(f, { obj: "ball", v0: "v₀ = " + f.$("v0") + " m/s", g: "g = 10 m/s²" }),
-          text: X((w) => w("Bir çocuk yerden düşey yukarı doğru {v0} m/s hızla bir top atıyor. Top atıldıktan kaç s sonra en yüksek noktaya ulaşır? (Hava direnci önemsiz, g = 10 m/s²)",
-            "A child throws a ball vertically upward from the ground at {v0} m/s. How many seconds after the throw does the ball reach its highest point? (Ignore air resistance, g = 10 m/s²)",
-            "Ein Kind wirft einen Ball vom Boden mit {v0} m/s senkrecht nach oben. Wie viele Sekunden nach dem Wurf erreicht der Ball seinen höchsten Punkt? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          figure: (v, f) => dik(f, { obj: "stone", v0: "v₀ = " + f.$("v0") + " m/s", g: "g = 10 m/s²" }),
+          text: X((w) => w("Bir çocuk, sapanıyla bir taşı yerden düşey yukarı doğru {v0} m/s hızla fırlatıyor. Taş, fırlatıldıktan kaç s sonra en yüksek noktaya ulaşır? (Hava direnci önemsiz, g = 10 m/s²)",
+            "A child launches a stone vertically upward from the ground with a slingshot at {v0} m/s. How many seconds after the launch does the stone reach its highest point? (Ignore air resistance, g = 10 m/s²)",
+            "Ein Kind schleudert mit einer Zwille einen Stein vom Boden mit {v0} m/s senkrecht nach oben. Wie viele Sekunden nach dem Abschuss erreicht der Stein seinen höchsten Punkt? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
           steps: X((w) => [
             w("Tepe noktasında v = 0: 0 = v₀ − g·t.", "At the top v = 0: 0 = v₀ − g·t.", "Am höchsten Punkt gilt v = 0: 0 = v₀ − g·t."),
             w("t = v₀ / g = {v0} / 10 = {=v0/10:0} s.", "t = v₀ / g = {v0} / 10 = {=v0/10:0} s.", "t = v₀ / g = {v0} / 10 = {=v0/10:0} s.")]),
         },
         { // k3 t anında hız
-          vars: { v0: { values: [40, 50, 60] }, t: { values: [1, 2, 3] } },
+          vars: { v0: { values: [25, 30, 35] }, t: { values: [1, 2] } },
           answer: "v0 - 10 * t", decimals: 0, unit: "m/s",
           distractors: ["v0 + 10 * t", "v0 - 5 * t", "v0 - t", "(v0 - 10 * t) * 2"],
-          figure: (v, f) => dik(f, { obj: "stone", v0: "v₀ = " + f.$("v0") + " m/s", g: "t = " + f.$("t") + " s" }),
-          text: X((w) => w("Bir taş yerden düşey yukarı doğru {v0} m/s hızla atılıyor. Atıştan {t} s sonra taşın hızının büyüklüğü kaç m/s'dir? (Taş hâlâ yükseliyor; hava direnci önemsiz, g = 10 m/s²)",
-            "A stone is thrown vertically upward from the ground at {v0} m/s. What is the magnitude of its velocity {t} s after the throw, in m/s? (The stone is still rising; ignore air resistance, g = 10 m/s²)",
-            "Ein Stein wird vom Boden mit {v0} m/s senkrecht nach oben geworfen. Wie groß ist der Betrag seiner Geschwindigkeit {t} s nach dem Wurf in m/s? (Der Stein steigt noch; Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          figure: (v, f) => dik(f, { obj: "ball", v0: "v₀ = " + f.$("v0") + " m/s", g: "t = " + f.$("t") + " s" }),
+          text: X((w) => w("Bir tenis oyuncusu, topu raketle yerden düşey yukarı doğru {v0} m/s hızla yolluyor. Vuruştan {t} s sonra topun hızının büyüklüğü kaç m/s'dir? (Top hâlâ yükseliyor; hava direnci önemsiz, g = 10 m/s²)",
+            "A tennis player hits a ball vertically upward from the ground at {v0} m/s. What is the magnitude of the ball's velocity {t} s after the hit, in m/s? (The ball is still rising; ignore air resistance, g = 10 m/s²)",
+            "Eine Tennisspielerin schlägt einen Ball vom Boden mit {v0} m/s senkrecht nach oben. Wie groß ist der Betrag der Ballgeschwindigkeit {t} s nach dem Schlag in m/s? (Der Ball steigt noch; Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
           steps: X((w) => [
             w("Yukarı yönü pozitif alırsak v = v₀ − g·t.", "Taking upward as positive, v = v₀ − g·t.", "Mit „oben“ als positiv gilt v = v₀ − g·t."),
             w("v = {v0} − 10 · {t} = {=v0-10*t:0} m/s.", "v = {v0} − 10 · {t} = {=v0-10*t:0} m/s.", "v = {v0} − 10 · {t} = {=v0-10*t:0} m/s.")]),
@@ -359,9 +359,9 @@
           answer: "v0 / 5", decimals: 0, unit: "s",
           distractors: ["v0 / 10", "v0 / 20", "v0 * v0 / 20", "v0 / 2.5"],
           figure: (v, f) => dik(f, { obj: "crate", v0: "v₀ = " + f.$("v0") + " m/s", g: "g = 10 m/s²" }),
-          text: X((w) => w("Düz zeminden düşey yukarı doğru {v0} m/s hızla fırlatılan bir cisim, yere geri düşene kadar toplam kaç s havada kalır? (Hava direnci önemsiz, g = 10 m/s²)",
-            "An object is launched vertically upward from level ground at {v0} m/s. For how many seconds in total is it in the air before it lands again? (Ignore air resistance, g = 10 m/s²)",
-            "Ein Gegenstand wird von ebenem Boden mit {v0} m/s senkrecht nach oben geworfen. Wie viele Sekunden insgesamt ist er in der Luft, bis er wieder landet? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          text: X((w) => w("Bir fırlatma düzeneği, düz zeminden bir koliyi düşey yukarı doğru {v0} m/s hızla yolluyor. Koli yere geri düşene kadar toplam kaç s havada kalır? (Hava direnci önemsiz, g = 10 m/s²)",
+            "A launcher sends a parcel vertically upward from level ground at {v0} m/s. For how many seconds in total is the parcel in the air before it lands again? (Ignore air resistance, g = 10 m/s²)",
+            "Eine Abschussvorrichtung schleudert ein Paket vom ebenen Boden mit {v0} m/s senkrecht nach oben. Wie viele Sekunden insgesamt ist das Paket in der Luft, bis es wieder landet? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
           steps: X((w) => [
             w("Çıkış ve iniş süreleri eşittir; çıkış süresi v₀/g = {=v0/10:1} s.", "Rise and fall take equal times; the rise time is v₀/g = {=v0/10:1} s.", "Aufstieg und Fall dauern gleich lang; die Steigzeit beträgt v₀/g = {=v0/10:1} s."),
             w("Toplam süre = 2·v₀/g = {=v0/5:0} s.", "Total time = 2·v₀/g = {=v0/5:0} s.", "Gesamtzeit = 2·v₀/g = {=v0/5:0} s.")]),
@@ -390,7 +390,7 @@
       unit: "m/s",
       scenarios: [
         { // k1 çıkılan yükseklik biliniyor → ilk hız
-          vars: { h: { values: [5, 20, 45, 80, 125] } },
+          vars: { h: { values: [5, 20, 45] } },
           answer: "sqrt(20 * h)", decimals: 0, unit: "m/s",
           distractors: ["sqrt(10 * h)", "10 * h", "h / 5", "sqrt(40 * h)"],
           figure: (v, f) => dik(f, { obj: "top", v0: "v₀ = ?", q: "h = " + f.$("h") + " m" }),
@@ -402,7 +402,7 @@
             w("v₀ = √(20 · {h}) = {=sqrt(20*h):0} m/s.", "v₀ = √(20 · {h}) = {=sqrt(20*h):0} m/s.", "v₀ = √(20 · {h}) = {=sqrt(20*h):0} m/s.")]),
         },
         { // k2 havada kalma süresi → ilk hız
-          vars: { T: { values: [2, 4, 6, 8] } },
+          vars: { T: { values: [2, 4, 6] } },
           answer: "5 * T", decimals: 0, unit: "m/s",
           distractors: ["10 * T", "2.5 * T", "T / 5", "5 * T * T"],
           figure: (v, f) => dik(f, { obj: "ball", v0: "v₀ = ?", g: "T = " + f.$("T") + " s" }),
@@ -415,7 +415,7 @@
         },
         { // k3 belirli yükseklikteki hız → ilk hız
           vars: { u: { values: [10, 20, 30] }, y: { values: [15, 25, 35, 40, 60, 80] } },
-          where: "abs(sqrt(u * u + 20 * y) - round(sqrt(u * u + 20 * y))) < 0.000001",
+          where: "u * u + 20 * y <= 1225 and abs(sqrt(u * u + 20 * y) - round(sqrt(u * u + 20 * y))) < 0.000001",
           answer: "sqrt(u * u + 20 * y)", decimals: 0, unit: "m/s",
           distractors: ["u + sqrt(20 * y)", "sqrt(u * u + 10 * y)", "u + 2 * y", "sqrt(u * u + 40 * y)"],
           figure: (v, f) => dik(f, { obj: "stone", v0: "v₀ = ?", q: "y = " + f.$("y") + " m", g: "u = " + f.$("u") + " m/s" }),
@@ -439,7 +439,7 @@
             w("v₀ = √(3,2 · {h}) = {=sqrt(3.2*h):0} m/s.", "v₀ = √(3.2 · {h}) = {=sqrt(3.2*h):0} m/s.", "v₀ = √(3,2 · {h}) = {=sqrt(3.2*h):0} m/s.")]),
         },
         { // k5 çıkış süresi → yükseklik
-          vars: { t: { values: [1, 2, 3, 4, 5, 6] } },
+          vars: { t: { values: [1, 2, 3] } },
           answer: "5 * t * t", decimals: 0, unit: "m",
           distractors: ["10 * t * t", "5 * t", "10 * t", "2.5 * t * t"],
           figure: (v, f) => dik(f, { obj: "stone", v0: "v₀ = ?", q: "h = ?", g: "t = " + f.$("t") + " s" }),
@@ -468,13 +468,22 @@
       if (o.ek) s.add(f.text(300, 20, o.ek, { a: "end", cls: "mut", halo: true }));
       return s;
     };
+    // iki cisim sahnesi (yerdeki A yukarı, yukarıdaki B): o: {vA, vB (etiket), H, ek, bAsagi (B aşağı atılıyor)}
+    const cift = (f, o) => {
+      const s = f.svg(320, 150), yz = 134;
+      s.add(f.zemin("plain", 20, 300, yz), f.top(130, yz - 10, 8, "A"), f.arrow(150, yz - 10, 150, 60, "acc", 9), f.text(160, 112, o.vA, { a: "start", halo: true }),
+        f.top(130, 26, 8, "B"), f.arrow(150, 28, 150, o.bAsagi ? 62 : 50, "acc", 8), f.text(160, 38, o.vB, { a: "start", halo: true }),
+        f.arrow(240, 80, 240, 30, "acc", 7), f.arrow(240, 80, 240, yz - 4, "acc", 7), f.text(248, 84, o.H, { a: "start", halo: true }), f.dashed(140, 26, 240, 26));
+      if (o.ek) s.add(f.text(300, 14, o.ek, { a: "end", cls: "mut", halo: true }));
+      return s;
+    };
     QB.add({
       id: "fiz11-hareket-yukari-atis-iki-adim", subject: "fizik", topic: "hareket", grade: 11, level: 3,
       aile: "hareket-yukari-atis",
       unit: "s",
       scenarios: [
         { // k1 tepeden yukarı atış → yere düşme süresi
-          vars: { v0: { values: [10, 20, 30] }, t: { values: [3, 4, 5, 6, 7] } },
+          vars: { v0: { values: [10, 20] }, t: { values: [3, 4, 5] } },
           where: "5 * t * t - v0 * t > 0",
           answer: "t", decimals: 0, unit: "s",
           distractors: ["v0 / 10", "t - v0 / 10", "t + v0 / 10", "sqrt((5 * t * t - v0 * t) / 5)"],
@@ -483,11 +492,11 @@
             "A stone is thrown vertically upward at {v0} m/s from the top of a tower {=5*t*t-v0*t:0} m above the ground. How many seconds after the throw does it hit the ground at the foot of the tower? (Ignore air resistance, g = 10 m/s²)",
             "Von der Spitze eines {=5*t*t-v0*t:0} m hohen Turms wird ein Stein mit {v0} m/s senkrecht nach oben geworfen. Wie viele Sekunden nach dem Wurf schlägt er am Fuß des Turms auf dem Boden auf? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
           steps: X((w) => [
-            w("Yukarı pozitif, başlangıç noktası kule tepesi: yer değiştirme −H. −H = v₀·t − 5·t².", "Upward positive, origin at the tower top: displacement −H. −H = v₀·t − 5·t².", "Oben positiv, Ursprung an der Turmspitze: Verschiebung −H. −H = v₀·t − 5·t²."),
-            w("5·t² − {v0}·t − {=5*t*t-v0*t:0} = 0 denkleminin pozitif kökü t = {t} s (5·{t}² − {v0}·{t} = {=5*t*t-v0*t:0} sağlanır).", "The positive root of 5·t² − {v0}·t − {=5*t*t-v0*t:0} = 0 is t = {t} s (5·{t}² − {v0}·{t} = {=5*t*t-v0*t:0} holds).", "Die positive Lösung von 5·t² − {v0}·t − {=5*t*t-v0*t:0} = 0 ist t = {t} s (5·{t}² − {v0}·{t} = {=5*t*t-v0*t:0} stimmt).")]),
+            w("1. adım, çıkış evresi: t_çık = v₀/g = {=v0/10:0} s, çıkılan yükseklik v₀²/(2g) = {=v0*v0/20:0} m. Tepe noktasının yerden yüksekliği H + {=v0*v0/20:0} = {=5*t*t-v0*t+v0*v0/20:0} m.", "Step 1, rising phase: t_up = v₀/g = {=v0/10:0} s, rise v₀²/(2g) = {=v0*v0/20:0} m. The peak is H + {=v0*v0/20:0} = {=5*t*t-v0*t+v0*v0/20:0} m above the ground.", "Schritt 1, Steigphase: t_auf = v₀/g = {=v0/10:0} s, Steighöhe v₀²/(2g) = {=v0*v0/20:0} m. Der Gipfel liegt H + {=v0*v0/20:0} = {=5*t*t-v0*t+v0*v0/20:0} m über dem Boden."),
+            w("2. adım, serbest düşme: t_düş = √(2·{=5*t*t-v0*t+v0*v0/20:0}/10) = {=t-v0/10:0} s. Toplam t = {=v0/10:0} + {=t-v0/10:0} = {t} s.", "Step 2, free fall: t_down = √(2·{=5*t*t-v0*t+v0*v0/20:0}/10) = {=t-v0/10:0} s. Total t = {=v0/10:0} + {=t-v0/10:0} = {t} s.", "Schritt 2, freier Fall: t_ab = √(2·{=5*t*t-v0*t+v0*v0/20:0}/10) = {=t-v0/10:0} s. Gesamt t = {=v0/10:0} + {=t-v0/10:0} = {t} s.")]),
         },
         { // k2 yere çarpma hızı
-          vars: { v0: { values: [10, 20, 30] }, t: { values: [3, 4, 5, 6, 7] } },
+          vars: { v0: { values: [10, 20] }, t: { values: [3, 4, 5] } },
           where: "5 * t * t - v0 * t > 0",
           answer: "10 * t - v0", decimals: 0, unit: "m/s",
           distractors: ["v0 + 10 * t", "10 * t", "sqrt(20 * (5 * t * t - v0 * t))", "v0"],
@@ -500,7 +509,7 @@
             w("v² = {v0}² + 20 · {=5*t*t-v0*t:0} = {=v0*v0+20*(5*t*t-v0*t):0}, v = {=10*t-v0:0} m/s.", "v² = {v0}² + 20 · {=5*t*t-v0*t:0} = {=v0*v0+20*(5*t*t-v0*t):0}, v = {=10*t-v0:0} m/s.", "v² = {v0}² + 20 · {=5*t*t-v0*t:0} = {=v0*v0+20*(5*t*t-v0*t):0}, v = {=10*t-v0:0} m/s.")]),
         },
         { // k3 toplam süre verilmiş → yükseklik
-          vars: { v0: { values: [10, 20, 30] }, t: { values: [5, 6, 7, 8] } },
+          vars: { v0: { values: [10, 20] }, t: { values: [3, 4, 5] } },
           where: "5 * t * t - v0 * t > 0",
           answer: "5 * t * t - v0 * t", decimals: 0, unit: "m",
           distractors: ["5 * t * t + v0 * t", "5 * t * t", "v0 * t", "5 * t * t - v0 * t / 2"],
@@ -509,34 +518,34 @@
             "A stone thrown vertically upward at {v0} m/s from the top of a tower hits the ground at the tower's foot {t} s after being thrown. How tall is the tower, in m? (Ignore air resistance, g = 10 m/s²)",
             "Ein Stein, der von der Spitze eines Turms mit {v0} m/s senkrecht nach oben geworfen wird, schlägt {t} s nach dem Wurf am Fuß des Turms auf. Wie hoch ist der Turm in m? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
           steps: X((w) => [
-            w("Yer değiştirme −H = v₀·t − ½·g·t², buradan H = ½·g·t² − v₀·t.", "Displacement −H = v₀·t − ½·g·t², so H = ½·g·t² − v₀·t.", "Verschiebung −H = v₀·t − ½·g·t², also H = ½·g·t² − v₀·t."),
-            w("H = 5 · {t}² − {v0} · {t} = {=5*t*t:0} − {=v0*t:0} = {=5*t*t-v0*t:0} m.", "H = 5 · {t}² − {v0} · {t} = {=5*t*t:0} − {=v0*t:0} = {=5*t*t-v0*t:0} m.", "H = 5 · {t}² − {v0} · {t} = {=5*t*t:0} − {=v0*t:0} = {=5*t*t-v0*t:0} m.")]),
+            w("1. adım, çıkış: t_çık = v₀/g = {=v0/10:0} s; tepe noktası, fırlatma noktasının v₀²/(2g) = {=v0*v0/20:0} m üstündedir. Düşme süresi t_düş = t − t_çık = {=t-v0/10:0} s.", "Step 1, rise: t_up = v₀/g = {=v0/10:0} s; the peak is v₀²/(2g) = {=v0*v0/20:0} m above the launch point. Fall time t_down = t − t_up = {=t-v0/10:0} s.", "Schritt 1, Aufstieg: t_auf = v₀/g = {=v0/10:0} s; der Gipfel liegt v₀²/(2g) = {=v0*v0/20:0} m über dem Abwurfpunkt. Fallzeit t_ab = t − t_auf = {=t-v0/10:0} s."),
+            w("2. adım, düşüş: tepeden yere yükseklik ½·g·t_düş² = 5 · {=t-v0/10:0}² = {=5*(t-v0/10)*(t-v0/10):0} m; kule yüksekliği H = {=5*(t-v0/10)*(t-v0/10):0} − {=v0*v0/20:0} = {=5*t*t-v0*t:0} m.", "Step 2, fall: the drop from the peak is ½·g·t_down² = 5 · {=t-v0/10:0}² = {=5*(t-v0/10)*(t-v0/10):0} m; tower height H = {=5*(t-v0/10)*(t-v0/10):0} − {=v0*v0/20:0} = {=5*t*t-v0*t:0} m.", "Schritt 2, Fall: die Fallhöhe vom Gipfel ist ½·g·t_ab² = 5 · {=t-v0/10:0}² = {=5*(t-v0/10)*(t-v0/10):0} m; Turmhöhe H = {=5*(t-v0/10)*(t-v0/10):0} − {=v0*v0/20:0} = {=5*t*t-v0*t:0} m.")]),
         },
-        { // k4 iki cisim: yerden yukarı atılan + yukarıdan bırakılan → karşılaşma süresi
+        { // k4 iki cisim: yerden yukarı atılan A + yukarıdan serbest bırakılan B → karşılaşma süresi
           vars: { v0: { values: [20, 25, 30, 40] }, H: { values: [10, 20, 30, 40, 50, 60] } },
           where: "H < v0 * v0 / 5 and abs(10 * H / v0 - round(10 * H / v0)) < 0.000001",
           answer: "H / v0", decimals: 1, unit: "s",
           distractors: ["sqrt(H / 5)", "H / (2 * v0)", "H / 10", "v0 / 10"],
-          figure: (v, f) => kule(f, { v0: "A: v₀ = " + f.$("v0") + " m/s", H: "H = " + v.H + " m", ek: "t = ?", alt: f.top(270, 120, 8, "A") + f.top(270, 60, 8, "B") }),
-          text: X((w) => w("Aynı düşey doğru üzerinde, yerden {H} m yukarıdaki B cismi serbest bırakılırken, aynı anda yerden A cismi düşey yukarı doğru {v0} m/s hızla fırlatılıyor. İki cisim fırlatma anından kaç s sonra aynı yükseklikte olur? (Hava direnci önemsiz, g = 10 m/s²)",
+          figure: (v, f) => cift(f, { vA: "A: v₀ = " + f.$("v0") + " m/s", vB: "B: v₀ = 0", H: "H = " + v.H + " m", ek: "t = ?" }),
+          text: X((w) => w("Aynı düşey doğru üzerinde, yerden {H} m yukarıdaki B cismi serbest bırakılırken, aynı anda yerdeki A cismi düşey yukarı doğru {v0} m/s hızla fırlatılıyor. İki cisim fırlatma anından kaç s sonra aynı yükseklikte olur? (Hava direnci önemsiz, g = 10 m/s²)",
             "On the same vertical line, body B is released from rest {H} m above the ground while, at the same instant, body A is thrown vertically upward from the ground at {v0} m/s. How many seconds after that instant are the two bodies at the same height? (Ignore air resistance, g = 10 m/s²)",
             "Auf derselben senkrechten Geraden wird Körper B aus {H} m Höhe losgelassen, während im selben Augenblick Körper A vom Boden mit {v0} m/s senkrecht nach oben geworfen wird. Wie viele Sekunden danach befinden sich beide in gleicher Höhe? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
           steps: X((w) => [
-            w("Konumlar: y_A = v₀·t − 5·t², y_B = H − 5·t². Eşitlenince yerçekimi terimleri sadeleşir: v₀·t = H.", "Positions: y_A = v₀·t − 5·t², y_B = H − 5·t². Setting them equal, the gravity terms cancel: v₀·t = H.", "Orte: y_A = v₀·t − 5·t², y_B = H − 5·t². Gleichsetzen: Die Schwerkraftterme heben sich auf: v₀·t = H."),
-            w("t = H / v₀ = {H} / {v0} = {=H/v0:1} s.", "t = H / v₀ = {H} / {v0} = {=H/v0:1} s.", "t = H / v₀ = {H} / {v0} = {=H/v0:1} s.")]),
+            w("Konumlar (yerden): y_A = v₀·t − 5·t², y_B = H − 5·t².", "Positions (above ground): y_A = v₀·t − 5·t², y_B = H − 5·t².", "Orte (über dem Boden): y_A = v₀·t − 5·t², y_B = H − 5·t²."),
+            w("y_A = y_B yerçekimi terimlerini götürür: v₀·t = H ⇒ t = {H} / {v0} = {=H/v0:1} s.", "y_A = y_B cancels the gravity terms: v₀·t = H ⇒ t = {H} / {v0} = {=H/v0:1} s.", "y_A = y_B hebt die Schwerkraftterme auf: v₀·t = H ⇒ t = {H} / {v0} = {=H/v0:1} s.")]),
         },
-        { // k5 iki cisim: karşılaşma yüksekliği
-          vars: { v0: { values: [20, 25, 30, 40] }, H: { values: [10, 20, 30, 40, 50, 60] } },
-          where: "H < v0 * v0 / 5 and abs(10 * (H - 5 * H * H / (v0 * v0)) - round(10 * (H - 5 * H * H / (v0 * v0)))) < 0.000001",
-          answer: "H - 5 * H * H / (v0 * v0)", decimals: 1, unit: "m",
-          distractors: ["H / 2", "H - 2.5 * H * H / (v0 * v0)", "5 * H * H / (v0 * v0)", "H + 5 * H * H / (v0 * v0)"],
-          figure: (v, f) => kule(f, { v0: "A: v₀ = " + f.$("v0") + " m/s", H: "H = " + v.H + " m", ek: "y = ?", alt: f.top(270, 120, 8, "A") + f.top(270, 60, 8, "B") }),
-          text: X((w) => w("Aynı düşey doğru üzerinde, yerden {H} m yukarıdaki B cismi serbest bırakılırken, aynı anda yerden A cismi düşey yukarı doğru {v0} m/s hızla fırlatılıyor. Cisimler karşılaştıklarında yerden kaç m yüksekte olurlar? (Hava direnci önemsiz, g = 10 m/s²)",
-            "On the same vertical line, body B is released from rest {H} m above the ground while, at the same instant, body A is thrown vertically upward from the ground at {v0} m/s. How high above the ground are the bodies when they meet, in m? (Ignore air resistance, g = 10 m/s²)",
-            "Auf derselben senkrechten Geraden wird Körper B aus {H} m Höhe losgelassen, während im selben Augenblick Körper A vom Boden mit {v0} m/s senkrecht nach oben geworfen wird. In welcher Höhe über dem Boden treffen sich die Körper, in m? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        { // k5 iki cisim: B aşağı doğru u hızıyla atılıyor → karşılaşma yüksekliği
+          vars: { v0: { values: [20, 30, 40] }, u: { values: [10, 20] }, H: { values: [40, 60, 80, 100] } },
+          where: "5 * H < v0 * (v0 + u) and abs(10 * (v0 * H / (v0 + u) - 5 * H * H / ((v0 + u) * (v0 + u))) - round(10 * (v0 * H / (v0 + u) - 5 * H * H / ((v0 + u) * (v0 + u))))) < 0.000001",
+          answer: "v0 * H / (v0 + u) - 5 * H * H / ((v0 + u) * (v0 + u))", decimals: 1, unit: "m",
+          distractors: ["H / 2", "H - v0 * H / (v0 + u)", "v0 * H / (v0 + u)", "H * u / (v0 + u)"],
+          figure: (v, f) => cift(f, { vA: "A: v₀ = " + f.$("v0") + " m/s", vB: "B: u = " + f.$("u") + " m/s", H: "H = " + v.H + " m", ek: "y = ?", bAsagi: true }),
+          text: X((w) => w("Aynı düşey doğru üzerinde, yerden {H} m yukarıdan B cismi aşağı doğru {u} m/s hızla atılırken, aynı anda yerdeki A cismi yukarı doğru {v0} m/s hızla fırlatılıyor. Cisimler karşılaştıklarında yerden kaç m yüksekte olurlar? (Hava direnci önemsiz, g = 10 m/s²)",
+            "On the same vertical line, body B is thrown downward at {u} m/s from {H} m above the ground while, at the same instant, body A is thrown upward from the ground at {v0} m/s. How high above the ground are the bodies when they meet, in m? (Ignore air resistance, g = 10 m/s²)",
+            "Auf derselben senkrechten Geraden wird Körper B aus {H} m Höhe mit {u} m/s nach unten geworfen, während im selben Augenblick Körper A vom Boden mit {v0} m/s nach oben geworfen wird. In welcher Höhe über dem Boden treffen sich die Körper, in m? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
           steps: X((w) => [
-            w("Karşılaşma süresi v₀·t = H ⇒ t = H/v₀ = {=H/v0:2} s.", "Meeting time: v₀·t = H ⇒ t = H/v₀ = {=H/v0:2} s.", "Treffzeit: v₀·t = H ⇒ t = H/v₀ = {=H/v0:2} s."),
-            w("Yükseklik: y = H − 5·t² = {H} − 5 · {=H/v0:2}² = {=H-5*H*H/(v0*v0):1} m.", "Height: y = H − 5·t² = {H} − 5 · {=H/v0:2}² = {=H-5*H*H/(v0*v0):1} m.", "Höhe: y = H − 5·t² = {H} − 5 · {=H/v0:2}² = {=H-5*H*H/(v0*v0):1} m.")]),
+            w("1. adım: y_A = v₀·t − 5·t², y_B = H − u·t − 5·t²; eşitlenince v₀·t = H − u·t ⇒ t = H / (v₀ + u) = {H} / ({v0} + {u}) = {=H/(v0+u):2} s.", "Step 1: y_A = v₀·t − 5·t², y_B = H − u·t − 5·t²; equating gives v₀·t = H − u·t ⇒ t = H / (v₀ + u) = {H} / ({v0} + {u}) = {=H/(v0+u):2} s.", "Schritt 1: y_A = v₀·t − 5·t², y_B = H − u·t − 5·t²; Gleichsetzen ergibt v₀·t = H − u·t ⇒ t = H / (v₀ + u) = {H} / ({v0} + {u}) = {=H/(v0+u):2} s."),
+            w("2. adım: y = v₀·t − 5·t² = {v0} · {=H/(v0+u):2} − 5 · {=H/(v0+u):2}² = {=v0*H/(v0+u)-5*H*H/((v0+u)*(v0+u)):1} m.", "Step 2: y = v₀·t − 5·t² = {v0} · {=H/(v0+u):2} − 5 · {=H/(v0+u):2}² = {=v0*H/(v0+u)-5*H*H/((v0+u)*(v0+u)):1} m.", "Schritt 2: y = v₀·t − 5·t² = {v0} · {=H/(v0+u):2} − 5 · {=H/(v0+u):2}² = {=v0*H/(v0+u)-5*H*H/((v0+u)*(v0+u)):1} m.")]),
         },
       ],
     });
@@ -587,7 +596,7 @@
             w("h = 5 · {t}² = {=5*t*t:0} m.", "h = 5 · {t}² = {=5*t*t:0} m.", "h = 5 · {t}² = {=5*t*t:0} m.")]),
         },
         { // k3 yere çarpma hızı
-          vars: { h: { values: [5, 20, 45, 80, 125] } },
+          vars: { h: { values: [5, 20, 45] } },
           answer: "sqrt(20 * h)", decimals: 0, unit: "m/s",
           distractors: ["sqrt(10 * h)", "10 * h", "h / 5", "sqrt(40 * h)"],
           figure: (v, f) => dus(f, { obj: "crate", H: "h = " + f.$("h") + " m", q: "v = ?" }),
@@ -599,8 +608,8 @@
             w("v = √(20 · {h}) = {=sqrt(20*h):0} m/s.", "v = √(20 · {h}) = {=sqrt(20*h):0} m/s.", "v = √(20 · {h}) = {=sqrt(20*h):0} m/s.")]),
         },
         { // k4 Ay'da düşme hızı (g = 1,6)
-          vars: { t: { values: [5, 10, 15, 20, 25] } },
-          answer: "1.6 * t", decimals: 0, unit: "m/s",
+          vars: { t: { values: [2, 3, 4, 5, 6] } },
+          answer: "1.6 * t", decimals: 1, unit: "m/s",
           distractors: ["10 * t", "0.8 * t", "1.6 * t * t", "t / 1.6"],
           figure: (v, f) => dus(f, { obj: "ball", H: "t = " + f.$("t") + " s", q: "v = ?", g: "g = " + FC(f, "1,6", "1.6", "1,6") + " m/s²" }),
           text: X((w) => w("Ay yüzeyinde bir astronot elindeki çekici serbest bırakıyor. Çekiç, {t} s sonra kaç m/s hıza ulaşır? (Ay'da hava yoktur; g_Ay = 1,6 m/s²)",
@@ -611,7 +620,7 @@
             w("v = 1,6 · {t} = {=1.6*t:0} m/s.", "v = 1.6 · {t} = {=1.6*t:0} m/s.", "v = 1,6 · {t} = {=1.6*t:0} m/s.")]),
         },
         { // k5 düşme süresi
-          vars: { h: { values: [5, 20, 45, 80, 125] } },
+          vars: { h: { values: [5, 20, 45] } },
           answer: "sqrt(h / 5)", decimals: 0, unit: "s",
           distractors: ["sqrt(h / 10)", "sqrt(h)", "h / 10", "sqrt(2 * h)"],
           figure: (v, f) => dus(f, { obj: "top", H: "h = " + f.$("h") + " m", q: "t = ?" }),
@@ -644,7 +653,7 @@
       unit: "N",
       scenarios: [
         { // k1 iki yük arası kuvvet
-          vars: { q1: { values: [2, 3, 4, 5, 10] }, q2: { values: [2, 3, 6, 8] }, r: { values: [10, 20, 30, 40] } },
+          vars: { q1: { values: [2, 3, 4, 5] }, q2: { values: [2, 3, 4, 6] }, r: { values: [10, 20, 30, 40] } },
           where: "q1 != q2 and abs(90 * q1 * q2 / (r * r) * 10 - round(90 * q1 * q2 / (r * r) * 10)) < 0.000001",
           answer: "90 * q1 * q2 / (r * r)", decimals: 1, unit: "N",
           distractors: ["90 * (q1 + q2) / r", "90 * q1 * q2 / r", "90 * q1 * q2 / (r * r * r)", "9 * q1 * q2 / (r * r)"],
@@ -910,98 +919,98 @@
   }
 
 
-    // ---------- Aile "tork-denge" (11 | tork, zor): ağırlıklı çubuk, iki adım (tork dengesi + kuvvet dengesi) ----------
-  // g = 10 m/s². Çubuk türdeş: ağırlığı ortasında. Önce uygun noktaya göre tork, sonra gerekirse kuvvet dengesi.
+    // ---------- Aile "tork-denge" (11 | tork, zor): ağırlıklı çubuk/tahta, her kurguda iki adım (tork dengesi + kuvvet dengesi ya da bileşen) ----------
+  // g = 10 m/s². Türdeş çubuğun ağırlığı ortasında. 1. adım: uygun noktaya göre tork, 2. adım: kuvvet dengesi / bileşenden gerilme.
   { // blok kapsamı
     const { X } = QB.ORTAK;
-    // çubuk sahnesi: o: {x0, x1, yb (çubuk üst y), mesnet: [px konumları] (üçgen mesnet), yuk: {px, et}, ip: px (tavana dikey ip), et: [[x, y, metin]…], duvar: true}
+    // çubuk sahnesi: o: {x0, x1, y, mesnet: [px], duvar, ip: [px] (tavana dikey ip), yukler: [{px, et, asili}], kisi: {px, et}, rope: [xa, ya] (eğik ip, serbest uçtan (xa, ya)'ya), et: [[x, y, metin, seçenek]], dim: [x1, x2, y, metin]}
     const cubuk = (f, o) => {
       const s = f.svg(320, 158), y = o.y || 78, x0 = o.x0 || 50, x1 = o.x1 || 270;
-      s.add(f.zemin("plain", 20, 300, 134));
+      if (!o.zeminYok) s.add(f.zemin("plain", 20, 300, 134));
       s.add(f.rect(x0, y, x1 - x0, 8, "obj", 1));
       (o.mesnet || []).forEach((px) => s.add(f.path(`M ${px} ${y + 8} L ${px - 9} 134 L ${px + 9} 134 Z`, "ln")));
-      if (o.duvar) s.add(f.duvar(x0, 30, 134, -1));
-      if (o.ip) s.add(f.line(x1, y, x1, 30, "ln"), f.tavan(x1 - 30, x1 + 30, 30));
-      if (o.yuk && o.yuk.asili) s.add(f.line(o.yuk.px, y + 8, o.yuk.px, y + 26, "ln"), f.nesne("weight", o.yuk.px - 12, y + 26, 24, 20, ""), f.text(o.yuk.px + 18, y + 40, o.yuk.et, { a: "start", halo: true }));
-      else if (o.yuk) s.add(f.box(o.yuk.px - 14, y - 26, 28, 26, "m"), f.text(o.yuk.px, y - 34, o.yuk.et, { halo: true }));
+      if (o.duvar) s.add(f.duvar(x0, 20, 134, -1));
+      if (o.ip) { s.add(f.tavan(x0 - 10, x1 + 10, 24)); o.ip.forEach((px) => s.add(f.line(px, y, px, 24, "ln"))); }
+      if (o.rope) s.add(f.line(x1, y, o.rope[0], o.rope[1], "ln"));
+      (o.yukler || []).forEach((u) => {
+        if (u.asili) s.add(f.line(u.px, y + 8, u.px, y + 26, "ln"), f.nesne("weight", u.px - 12, y + 26, 24, 20, ""), f.text(u.px + 16, y + 42, u.et, { a: "start", halo: true }));
+        else s.add(f.box(u.px - 14, y - 26, 28, 26, "m"), f.text(u.px, y - 34, u.et, { halo: true }));
+      });
       if (o.kisi) s.add(f.kisi(o.kisi.px, y, 44, 1), f.text(o.kisi.px + 30, y - 30, o.kisi.et, { a: "start", halo: true }));
       (o.et || []).forEach((e) => s.add(f.text(e[0], e[1], e[2], Object.assign({ halo: true }, e[3] || {}))));
       if (o.dim) s.add(f.dimH(o.dim[0], o.dim[1], o.dim[2], o.dim[3], false, true));
       return s;
     };
-    const px = (v, d) => 50 + 220 * d / v.L; // yük konumu (px), çubuk 50–270
+    const px = (L, d, x0 = 50, x1 = 270) => x0 + (x1 - x0) * d / L; // çubuk üzerinde konum (px)
     QB.add({
       id: "fiz11-tork-denge-iki-adim", subject: "fizik", topic: "tork", grade: 11, level: 3,
       aile: "tork-denge",
       unit: "N",
       scenarios: [
-        { // k1 iki mesnet: sağ mesnet tepkisi
-          vars: { M: { values: [40, 60, 80] }, L: { values: [4, 5, 8] }, m: { values: [20, 30, 50] }, d: { values: [1, 2, 3] } },
-          where: "abs(10 * (M / 2 + m * d / L) - round(10 * (M / 2 + m * d / L))) < 0.000001",
-          answer: "10 * (M / 2 + m * d / L)", decimals: 0, unit: "N",
-          distractors: ["10 * (M + m) / 2", "10 * (M / 2 + m)", "10 * (M + m * d / L)", "10 * (M / 2 + m * (L - d) / L)"],
-          figure: (v, f) => cubuk(f, { mesnet: [50, 270], yuk: { px: px(v, v.d), et: "m = " + v.m + " kg" }, et: [[50, 148, "A", { a: "middle" }], [270, 148, "B", { a: "middle" }], [160, 102, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, 270, 22, "L = " + v.L + " m"] }),
-          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki bir tahta köprü, iki ucundan A ve B mesnetleriyle desteklenmiştir. Köprünün A ucundan {d} m uzaklıkta {m} kg kütleli bir sandık duruyor. B mesnedinin köprüye uyguladığı tepki kuvveti kaç N'dur? (g = 10 m/s²)",
-            "A uniform plank bridge of mass {M} kg and length {L} m rests on supports A and B at its two ends. A crate of mass {m} kg sits {d} m from end A. What is the reaction force of support B on the bridge, in N? (g = 10 m/s²)",
-            "Eine homogene Brettbrücke der Masse {M} kg und Länge {L} m liegt an ihren Enden auf den Lagern A und B. Eine Kiste der Masse {m} kg steht {d} m vom Ende A entfernt. Wie groß ist die Lagerkraft von B auf die Brücke in N? (g = 10 m/s²)")),
-          steps: X((w) => [
-            w("A noktasına göre tork dengesi: N_B·L = M·g·(L/2) + m·g·d.", "Torque balance about A: N_B·L = M·g·(L/2) + m·g·d.", "Drehmomentgleichgewicht um A: N_B·L = M·g·(L/2) + m·g·d."),
-            w("N_B = 10 · ({M}/2 + {m}·{d}/{L}) = {=10*(M/2+m*d/L):0} N.", "N_B = 10 · ({M}/2 + {m}·{d}/{L}) = {=10*(M/2+m*d/L):0} N.", "N_B = 10 · ({M}/2 + {m}·{d}/{L}) = {=10*(M/2+m*d/L):0} N.")]),
-        },
-        { // k2 sol mesnet tepkisi (tork + kuvvet dengesi)
+        { // k1 tahta köprü + sandık: A mesnedi tepkisi (önce B'ye göre ya da A'ya göre tork, sonra kuvvet dengesi)
           vars: { M: { values: [40, 60, 80] }, L: { values: [4, 5, 8] }, m: { values: [20, 30, 50] }, d: { values: [1, 2, 3] } },
           where: "abs(10 * (M / 2 + m * (L - d) / L) - round(10 * (M / 2 + m * (L - d) / L))) < 0.000001",
           answer: "10 * (M / 2 + m * (L - d) / L)", decimals: 0, unit: "N",
           distractors: ["10 * (M / 2 + m * d / L)", "10 * (M + m) / 2", "10 * (M + m * (L - d) / L)", "10 * (M / 2 + m)"],
-          figure: (v, f) => cubuk(f, { mesnet: [50, 270], yuk: { px: px(v, v.d), et: "m = " + v.m + " kg" }, et: [[50, 148, "A", { a: "middle" }], [270, 148, "B", { a: "middle" }], [160, 102, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, px(v, v.d), 22, "d = " + v.d + " m"] }),
-          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki bir tahta, iki ucundan A ve B mesnetleriyle desteklenmiştir. Tahtanın üzerinde A ucundan {d} m uzaklıkta {m} kg kütleli bir yük durmaktadır. A mesnedinin tahtaya uyguladığı tepki kuvveti kaç N'dur? (g = 10 m/s²)",
-            "A uniform plank of mass {M} kg and length {L} m rests on supports A and B at its two ends. A load of mass {m} kg sits on the plank {d} m from end A. What is the reaction force of support A on the plank, in N? (g = 10 m/s²)",
-            "Ein homogenes Brett der Masse {M} kg und Länge {L} m liegt an seinen Enden auf den Lagern A und B. Eine Last der Masse {m} kg steht {d} m vom Ende A entfernt auf dem Brett. Wie groß ist die Lagerkraft von A auf das Brett in N? (g = 10 m/s²)")),
+          figure: (v, f) => cubuk(f, { mesnet: [50, 270], yukler: [{ px: px(v.L, v.d), et: "m = " + v.m + " kg" }], et: [[50, 148, "A", { a: "middle" }], [270, 148, "B", { a: "middle" }], [160, 102, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, px(v.L, v.d), 22, "d = " + v.d + " m"] }),
+          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki bir tahta köprü, iki ucundan A ve B mesnetleriyle desteklenmiştir. Köprünün üzerinde A ucundan {d} m uzaklıkta {m} kg kütleli bir sandık durmaktadır. A mesnedinin köprüye uyguladığı tepki kuvveti kaç N'dur? (g = 10 m/s²)",
+            "A uniform plank bridge of mass {M} kg and length {L} m rests on supports A and B at its two ends. A crate of mass {m} kg sits on the bridge {d} m from end A. What is the reaction force of support A on the bridge, in N? (g = 10 m/s²)",
+            "Eine homogene Brettbrücke der Masse {M} kg und Länge {L} m liegt an ihren Enden auf den Lagern A und B. Eine Kiste der Masse {m} kg steht {d} m vom Ende A entfernt auf der Brücke. Wie groß ist die Lagerkraft von A auf die Brücke in N? (g = 10 m/s²)")),
           steps: X((w) => [
-            w("B'ye göre tork dengesi: N_A·L = M·g·(L/2) + m·g·(L − d).", "Torque balance about B: N_A·L = M·g·(L/2) + m·g·(L − d).", "Drehmomentgleichgewicht um B: N_A·L = M·g·(L/2) + m·g·(L − d)."),
-            w("N_A = 10 · ({M}/2 + {m}·({L} − {d})/{L}) = {=10*(M/2+m*(L-d)/L):0} N. (Kontrol: N_A + N_B = (M + m)·g.)", "N_A = 10 · ({M}/2 + {m}·({L} − {d})/{L}) = {=10*(M/2+m*(L-d)/L):0} N. (Check: N_A + N_B = (M + m)·g.)", "N_A = 10 · ({M}/2 + {m}·({L} − {d})/{L}) = {=10*(M/2+m*(L-d)/L):0} N. (Kontrolle: N_A + N_B = (M + m)·g.)")]),
+            w("1. adım, A'ya göre tork dengesi: N_B·L = M·g·L/2 + m·g·d ⇒ N_B = {=10*(M/2+m*d/L):0} N.", "Step 1, torque about A: N_B·L = M·g·L/2 + m·g·d ⇒ N_B = {=10*(M/2+m*d/L):0} N.", "Schritt 1, Drehmoment um A: N_B·L = M·g·L/2 + m·g·d ⇒ N_B = {=10*(M/2+m*d/L):0} N."),
+            w("2. adım, kuvvet dengesi: N_A = (M + m)·g − N_B = {=10*(M+m):0} − {=10*(M/2+m*d/L):0} = {=10*(M/2+m*(L-d)/L):0} N.", "Step 2, force balance: N_A = (M + m)·g − N_B = {=10*(M+m):0} − {=10*(M/2+m*d/L):0} = {=10*(M/2+m*(L-d)/L):0} N.", "Schritt 2, Kräftegleichgewicht: N_A = (M + m)·g − N_B = {=10*(M+m):0} − {=10*(M/2+m*d/L):0} = {=10*(M/2+m*(L-d)/L):0} N.")]),
         },
-        { // k3 ters: B tepkisi verilmiş → yükün konumu
-          vars: { M: { values: [40, 60, 80] }, L: { values: [4, 5, 8] }, m: { values: [20, 40, 50] }, d: { values: [1, 2, 3] } },
-          where: "2 * d != L and abs(10 * (M / 2 + m * d / L) - round(10 * (M / 2 + m * d / L))) < 0.000001",
-          answer: "d", decimals: 0, unit: "m",
-          distractors: ["L - d", "d / 2", "2 * d", "L / 2"],
-          figure: (v, f) => cubuk(f, { mesnet: [50, 270], yuk: { px: px(v, v.d), et: "m = " + v.m + " kg" }, et: [[50, 148, "A", { a: "middle" }], [270, 148, "B", { a: "middle" }], [160, 102, "M = " + v.M + " kg", { cls: "mut" }], [195, 122, "N_B = " + (10 * (v.M / 2 + v.m * v.d / v.L)) + " N", { a: "start" }]], dim: [50, px(v, v.d), 22, "d = ?"] }),
-          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki bir tahta A ve B uç mesnetleri üzerinde durmaktadır. Tahtanın üzerine {m} kg kütleli bir yük konulduğunda B mesnedinin tahtaya uyguladığı tepki kuvveti {=10*(M/2+m*d/L):0} N oluyor. Yük, A ucundan kaç m uzaktadır? (g = 10 m/s²)",
-            "A uniform plank of mass {M} kg and length {L} m rests on end supports A and B. When a load of mass {m} kg is placed on it, support B pushes on the plank with {=10*(M/2+m*d/L):0} N. How far from end A is the load, in m? (g = 10 m/s²)",
-            "Ein homogenes Brett der Masse {M} kg und Länge {L} m liegt auf den Endlagern A und B. Wird eine Last der Masse {m} kg daraufgelegt, drückt das Lager B mit {=10*(M/2+m*d/L):0} N auf das Brett. Wie weit vom Ende A entfernt liegt die Last, in m? (g = 10 m/s²)")),
+        { // k2 iki ipten asılı çubuk, iki yük: sol ipin gerilmesi
+          vars: { M: { values: [20, 40, 60] }, L: { values: [4, 8] }, m1: { values: [10, 20, 30] }, m2: { values: [10, 20] }, d1: { values: [1, 2] }, d2: { values: [3, 5, 6] } },
+          where: "d1 < d2 and d2 < L and 4 * (d2 - d1) >= L and abs(10 * (M + m1 + m2) - 10 * (M / 2 + (m1 * d1 + m2 * d2) / L) - round(10 * (M + m1 + m2) - 10 * (M / 2 + (m1 * d1 + m2 * d2) / L))) < 0.000001",
+          answer: "10 * (M + m1 + m2) - 10 * (M / 2 + (m1 * d1 + m2 * d2) / L)", decimals: 0, unit: "N",
+          distractors: ["10 * (M + m1 + m2) / 2", "10 * (M / 2 + (m1 * d1 + m2 * d2) / L)", "10 * (M / 2 + m1 + m2)", "10 * (M + m1 + m2) - 10 * (M / 2 + (m1 * (L - d1) + m2 * (L - d2)) / L)"],
+          figure: (v, f) => cubuk(f, { y: 70, ip: [50, 270], yukler: [{ px: px(v.L, v.d1), et: v.m1 + " kg", asili: true }, { px: px(v.L, v.d2), et: v.m2 + " kg", asili: true }], et: [[50, 16, "T_A", { a: "middle" }], [270, 16, "T_B", { a: "middle" }], [160, 62, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, 270, 46, "L = " + v.L + " m"] }),
+          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki yatay bir çubuk, iki ucundan tavana bağlı düşey iplerle asılıdır. Çubuğa sol ucundan {d1} m ve {d2} m uzaklıklarda sırasıyla {m1} kg ve {m2} kg kütleli iki yük asılıyor. Sol uçtaki ipin gerilme kuvveti T_A kaç N'dur? (g = 10 m/s²)",
+            "A uniform horizontal rod of mass {M} kg and length {L} m hangs from the ceiling by two vertical ropes at its ends. Loads of {m1} kg and {m2} kg hang from the rod at {d1} m and {d2} m from its left end. What is the tension T_A in the rope at the left end, in N? (g = 10 m/s²)",
+            "Ein homogener waagerechter Stab der Masse {M} kg und Länge {L} m hängt an zwei senkrechten Seilen an seinen Enden von der Decke. Im Abstand {d1} m und {d2} m vom linken Ende hängen Lasten von {m1} kg und {m2} kg. Wie groß ist die Seilkraft T_A am linken Ende in N? (g = 10 m/s²)")),
           steps: X((w) => [
-            w("A'ya göre tork dengesi: N_B·L = M·g·L/2 + m·g·d, buradan d = (N_B·L/g − M·L/2) / m.", "Torque about A: N_B·L = M·g·L/2 + m·g·d, so d = (N_B·L/g − M·L/2) / m.", "Drehmoment um A: N_B·L = M·g·L/2 + m·g·d, also d = (N_B·L/g − M·L/2) / m."),
-            w("d = ({=10*(M/2+m*d/L):0}·{L}/10 − {M}·{L}/2) / {m} = {d} m.", "d = ({=10*(M/2+m*d/L):0}·{L}/10 − {M}·{L}/2) / {m} = {d} m.", "d = ({=10*(M/2+m*d/L):0}·{L}/10 − {M}·{L}/2) / {m} = {d} m.")]),
+            w("1. adım, sol uca göre tork: T_B·L = M·g·L/2 + m₁·g·d₁ + m₂·g·d₂ ⇒ T_B = {=10*(M/2+(m1*d1+m2*d2)/L):0} N.", "Step 1, torque about the left end: T_B·L = M·g·L/2 + m₁·g·d₁ + m₂·g·d₂ ⇒ T_B = {=10*(M/2+(m1*d1+m2*d2)/L):0} N.", "Schritt 1, Drehmoment um das linke Ende: T_B·L = M·g·L/2 + m₁·g·d₁ + m₂·g·d₂ ⇒ T_B = {=10*(M/2+(m1*d1+m2*d2)/L):0} N."),
+            w("2. adım, kuvvet dengesi: T_A = (M + m₁ + m₂)·g − T_B = {=10*(M+m1+m2):0} − {=10*(M/2+(m1*d1+m2*d2)/L):0} = {=10*(M+m1+m2)-10*(M/2+(m1*d1+m2*d2)/L):0} N.", "Step 2, force balance: T_A = (M + m₁ + m₂)·g − T_B = {=10*(M+m1+m2):0} − {=10*(M/2+(m1*d1+m2*d2)/L):0} = {=10*(M+m1+m2)-10*(M/2+(m1*d1+m2*d2)/L):0} N.", "Schritt 2, Kräftegleichgewicht: T_A = (M + m₁ + m₂)·g − T_B = {=10*(M+m1+m2):0} − {=10*(M/2+(m1*d1+m2*d2)/L):0} = {=10*(M+m1+m2)-10*(M/2+(m1*d1+m2*d2)/L):0} N.")]),
         },
-        { // k4 tahterevalli benzeri: çubuğun kendi ağırlığı, dengede olan mesnet dışta
-          vars: { M: { values: [30, 40, 60, 80] }, L: { values: [4, 6, 8] }, p: { values: [0.5, 1, 1.5] } },
-          where: "p < L / 2 and abs(M * (L / 2 - p) / p - round(M * (L / 2 - p) / p)) < 0.000001",
-          answer: "M * (L / 2 - p) / p", decimals: 0, unit: "kg",
-          distractors: ["M * (L - p) / p", "M * p / (L / 2 - p)", "M", "M * (L / 2 - p)"],
-          figure: (v, f) => {
-            const q = 50 + 220 * v.p / v.L;
-            return cubuk(f, { mesnet: [q], kisi: { px: 62, et: "m = ?" }, et: [[q, 148, "O", { a: "middle" }], [200, 102, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, q, 22, "p = " + v.p + " m"] });
-          },
-          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki bir tahta, sol ucundan {p} m uzaktaki bir O destek noktası üzerinde yatay dengededir. Tahtanın sol ucuna oturan çocuğun kütlesi kaç kg'dır? (Destek noktası dışında başka kuvvet yoktur.)",
-            "A uniform plank of mass {M} kg and length {L} m balances horizontally on a support O that lies {p} m from its left end. What is the mass of the child sitting at the left end of the plank, in kg? (No forces other than at the support.)",
-            "Ein homogenes Brett der Masse {M} kg und Länge {L} m ist waagerecht im Gleichgewicht auf einer Stütze O, die {p} m vom linken Ende entfernt liegt. Welche Masse hat das Kind am linken Ende des Bretts in kg? (Keine weiteren Kräfte außer an der Stütze.)")),
+        { // k3 dalış tahtası: iki mesnet (A aşağı çeken bağlantı, B destek), uçta atlayıcı; B'nin kuvveti
+          vars: { M: { values: [20, 30, 40] }, L: { values: [3, 4, 5] }, a: { values: [0.5, 1] }, m: { values: [50, 60, 70] } },
+          where: "a < L / 2 and abs(10 * (M * (L / 2 - a) + m * (L - a)) / a - round(10 * (M * (L / 2 - a) + m * (L - a)) / a)) < 0.000001",
+          answer: "10 * (M * (L / 2 - a) + m * (L - a)) / a + 10 * (M + m)", decimals: 0, unit: "N",
+          distractors: ["10 * (M + m)", "10 * (M * (L / 2 - a) + m * (L - a)) / a", "10 * (M * (L / 2 - a) + m * (L - a)) / a - 10 * (M + m)", "10 * (M * L / 2 + m * L) / a + 10 * (M + m)"],
+          figure: (v, f) => { const q = px(v.L, v.a); return cubuk(f, { mesnet: [q], kisi: { px: 262, et: "" }, et: [[200, 60, "m = " + v.m + " kg", { a: "end" }], [50, 112, "A", { a: "middle" }], [q, 148, "B", { a: "middle" }], [160, 102, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, q, 22, "a = " + v.a + " m"] }).add(f.arrow(50, 54, 50, 76, "acc", 7)); },
+          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki bir dalış tahtasının sol ucu (A) zemine sabit bir bağlantıyla bağlıdır ve tahta, A'dan {a} m uzaktaki B noktasında bir desteğe dayanır. Kütlesi {m} kg olan bir atlayıcı tahtanın serbest ucunda durduğunda, bağlantı tahtayı aşağı doğru çekmektedir. Destek (B) tahtaya kaç N'luk kuvvet uygular? (g = 10 m/s²)",
+            "The left end (A) of a uniform diving board of mass {M} kg and length {L} m is fixed to the ground by a tie-down, and the board rests on a support at B, {a} m from A. A diver of mass {m} kg stands at the free end, and the tie-down pulls the board downward. What force does the support at B exert on the board, in N? (g = 10 m/s²)",
+            "Das linke Ende (A) eines homogenen Sprungbretts der Masse {M} kg und Länge {L} m ist durch eine Verankerung am Boden befestigt, und das Brett liegt in B, {a} m von A entfernt, auf einer Stütze auf. Steht ein Springer der Masse {m} kg am freien Ende, zieht die Verankerung das Brett nach unten. Welche Kraft übt die Stütze in B auf das Brett aus, in N? (g = 10 m/s²)")),
           steps: X((w) => [
-            w("Tahtanın ağırlığı ortasında etkir; O'ya göre tork dengesi: m·g·p = M·g·(L/2 − p).", "The plank's weight acts at its centre; torque about O: m·g·p = M·g·(L/2 − p).", "Das Gewicht des Bretts greift in der Mitte an; Drehmoment um O: m·g·p = M·g·(L/2 − p)."),
-            w("m = M·(L/2 − p) / p = {M}·({L}/2 − {p}) / {p} = {=M*(L/2-p)/p:0} kg.", "m = M·(L/2 − p) / p = {M}·({L}/2 − {p}) / {p} = {=M*(L/2-p)/p:0} kg.", "m = M·(L/2 − p) / p = {M}·({L}/2 − {p}) / {p} = {=M*(L/2-p)/p:0} kg.")]),
+            w("1. adım, B'ye göre tork dengesi: F_A·a = M·g·(L/2 − a) + m·g·(L − a) ⇒ F_A = {=10*(M*(L/2-a)+m*(L-a))/a:0} N (aşağı).", "Step 1, torque about B: F_A·a = M·g·(L/2 − a) + m·g·(L − a) ⇒ F_A = {=10*(M*(L/2-a)+m*(L-a))/a:0} N (downward).", "Schritt 1, Drehmoment um B: F_A·a = M·g·(L/2 − a) + m·g·(L − a) ⇒ F_A = {=10*(M*(L/2-a)+m*(L-a))/a:0} N (abwärts)."),
+            w("2. adım, kuvvet dengesi: N_B = F_A + (M + m)·g = {=10*(M*(L/2-a)+m*(L-a))/a:0} + {=10*(M+m):0} = {=10*(M*(L/2-a)+m*(L-a))/a+10*(M+m):0} N.", "Step 2, force balance: N_B = F_A + (M + m)·g = {=10*(M*(L/2-a)+m*(L-a))/a:0} + {=10*(M+m):0} = {=10*(M*(L/2-a)+m*(L-a))/a+10*(M+m):0} N.", "Schritt 2, Kräftegleichgewicht: N_B = F_A + (M + m)·g = {=10*(M*(L/2-a)+m*(L-a))/a:0} + {=10*(M+m):0} = {=10*(M*(L/2-a)+m*(L-a))/a+10*(M+m):0} N.")]),
         },
-        { // k5 menteşeli çubuk, ucundan düşey ip: gerilme
-          vars: { M: { values: [40, 60, 80] }, L: { values: [4, 5, 8] }, m: { values: [20, 30, 50] }, d: { values: [1, 2, 3] } },
-          where: "abs(10 * (M / 2 + m * d / L) - round(10 * (M / 2 + m * d / L))) < 0.000001",
-          answer: "10 * (M / 2 + m * d / L)", decimals: 0, unit: "N",
-          distractors: ["10 * (M + m) / 2", "10 * (M / 2 + m)", "10 * (M + m * d / L)", "10 * (M / 2 + m * (L - d) / L)"],
-          figure: (v, f) => cubuk(f, { y: 62, duvar: true, ip: true, yuk: { px: px(v, v.d), et: "m = " + v.m + " kg", asili: true }, et: [[44, 58, "O", { a: "end" }], [262, 22, "T", { a: "end" }], [200, 52, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, 270, 14, "L = " + v.L + " m"] }),
-          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki yatay bir çubuk, bir ucundan duvardaki O menteşesine bağlı, diğer ucundan ise tavana bağlı düşey bir iple tutulmaktadır. Çubuğa menteşeden {d} m uzaklıkta {m} kg'lık bir yük asılıyor. İpteki gerilme kuvveti kaç N'dur? (g = 10 m/s²)",
-            "A uniform horizontal rod of mass {M} kg and length {L} m is attached to a hinge O on a wall at one end and held by a vertical rope tied to the ceiling at the other end. A {m} kg load hangs from the rod {d} m from the hinge. What is the tension in the rope, in N? (g = 10 m/s²)",
-            "Ein homogener waagerechter Stab der Masse {M} kg und Länge {L} m ist an einem Ende an einem Scharnier O in der Wand befestigt und am anderen Ende durch ein senkrechtes Seil an der Decke gehalten. Im Abstand {d} m vom Scharnier hängt eine Last von {m} kg am Stab. Wie groß ist die Seilkraft in N? (g = 10 m/s²)")),
+        { // k4 tahterevalli: çocuğun kütlesi (tork) → destek kuvveti (kuvvet dengesi); çocuk 20–60 kg
+          vars: { M: { values: [20, 30, 40, 45, 60] }, L: { values: [4, 5, 6, 8] }, p: { values: [0.8, 1, 1.2, 1.5, 2, 2.4] } },
+          where: "p < L / 2 and abs(M * (L / 2 - p) / p - round(M * (L / 2 - p) / p)) < 0.000001 and M * (L / 2 - p) / p >= 20 and M * (L / 2 - p) / p <= 60 and M * (L / 2 - p) / p != M",
+          answer: "5 * M * L / p", decimals: 0, unit: "N",
+          distractors: ["10 * M", "10 * M * (L / 2 - p) / p", "5 * M * L / (L - p)", "10 * (M + L)"],
+          figure: (v, f) => { const q = px(v.L, v.p); return cubuk(f, { mesnet: [q], kisi: { px: 62, et: "m = ?" }, et: [[q, 148, "O", { a: "middle" }], [200, 102, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, q, 22, "p = " + v.p + " m"] }); },
+          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki bir tahta, sol ucundan {p} m uzaktaki O destek noktası üzerinde yatay dengededir. Tahtanın sol ucuna oturmuş bir çocuk vardır ve tahtaya başka bir cisim konmamıştır. O desteğinin tahtaya uyguladığı kuvvet kaç N'dur? (g = 10 m/s²)",
+            "A uniform plank of mass {M} kg and length {L} m balances horizontally on a support O that lies {p} m from its left end. A child sits at the left end and nothing else is on the plank. What force does the support O exert on the plank, in N? (g = 10 m/s²)",
+            "Ein homogenes Brett der Masse {M} kg und Länge {L} m ist waagerecht im Gleichgewicht auf einer Stütze O, die {p} m vom linken Ende entfernt liegt. Am linken Ende sitzt ein Kind, sonst liegt nichts auf dem Brett. Welche Kraft übt die Stütze O auf das Brett aus, in N? (g = 10 m/s²)")),
           steps: X((w) => [
-            w("Menteşe O'ya göre tork dengesi (menteşe kuvvetinin torku sıfır): T·L = M·g·(L/2) + m·g·d.", "Torque about the hinge O (the hinge force has no torque): T·L = M·g·(L/2) + m·g·d.", "Drehmoment um das Scharnier O (die Scharnierkraft hat kein Drehmoment): T·L = M·g·(L/2) + m·g·d."),
-            w("T = 10 · ({M}/2 + {m}·{d}/{L}) = {=10*(M/2+m*d/L):0} N.", "T = 10 · ({M}/2 + {m}·{d}/{L}) = {=10*(M/2+m*d/L):0} N.", "T = 10 · ({M}/2 + {m}·{d}/{L}) = {=10*(M/2+m*d/L):0} N.")]),
+            w("1. adım, O'ya göre tork: m·g·p = M·g·(L/2 − p) ⇒ m = M·(L/2 − p)/p = {=M*(L/2-p)/p:0} kg (çocuğun kütlesi).", "Step 1, torque about O: m·g·p = M·g·(L/2 − p) ⇒ m = M·(L/2 − p)/p = {=M*(L/2-p)/p:0} kg (the child's mass).", "Schritt 1, Drehmoment um O: m·g·p = M·g·(L/2 − p) ⇒ m = M·(L/2 − p)/p = {=M*(L/2-p)/p:0} kg (Masse des Kindes)."),
+            w("2. adım, kuvvet dengesi: N = (M + m)·g = ({M} + {=M*(L/2-p)/p:0}) · 10 = {=5*M*L/p:0} N.", "Step 2, force balance: N = (M + m)·g = ({M} + {=M*(L/2-p)/p:0}) · 10 = {=5*M*L/p:0} N.", "Schritt 2, Kräftegleichgewicht: N = (M + m)·g = ({M} + {=M*(L/2-p)/p:0}) · 10 = {=5*M*L/p:0} N.")]),
+        },
+        { // k5 duvara menteşeli çubuk, serbest uçtan yatayla 30° eğik ip: ipteki gerilme (bileşen → gerilme)
+          vars: { M: { values: [20, 40, 60] }, L: { values: [4, 5, 6] }, m: { values: [10, 20, 30] }, d: { values: [1, 2, 3] } },
+          where: "d < L and abs(20 * (M / 2 + m * d / L) - round(20 * (M / 2 + m * d / L))) < 0.000001",
+          answer: "20 * (M / 2 + m * d / L)", decimals: 0, unit: "N",
+          distractors: ["10 * (M / 2 + m * d / L)", "10 * (M + m)", "20 * (M + m * d / L)", "10 * (M / 2 + m * d / L) * 1.73"],
+          figure: (v, f) => cubuk(f, { x1: 190, y: 93, zeminYok: true, duvar: true, rope: [50, 12], yukler: [{ px: px(v.L, v.d, 50, 190), et: "m = " + v.m + " kg", asili: true }], et: [[44, 88, "O", { a: "end" }], [150, 82, "30°", { cls: "mut" }], [120, 118, "M = " + v.M + " kg", { cls: "mut" }]] }),
+          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki yatay bir çubuğun bir ucu duvardaki O menteşesine bağlıdır; serbest ucu, çubukla 30° açı yapan ve duvara bağlı bir iple tutulmaktadır. Çubuğa menteşeden {d} m uzaklıkta {m} kg kütleli bir yük asılıyor. İpteki gerilme kuvveti kaç N'dur? (g = 10 m/s², sin 30° = 0,5)",
+            "A uniform horizontal rod of mass {M} kg and length {L} m is attached to a hinge O on a wall at one end; its free end is held by a rope tied to the wall that makes 30° with the rod. A load of mass {m} kg hangs from the rod {d} m from the hinge. What is the tension in the rope, in N? (g = 10 m/s², sin 30° = 0.5)",
+            "Ein homogener waagerechter Stab der Masse {M} kg und Länge {L} m ist an einem Ende an einem Scharnier O in der Wand befestigt; sein freies Ende wird von einem an der Wand befestigten Seil gehalten, das mit dem Stab 30° einschließt. Im Abstand {d} m vom Scharnier hängt eine Last der Masse {m} kg am Stab. Wie groß ist die Seilkraft in N? (g = 10 m/s², sin 30° = 0,5)")),
+          steps: X((w) => [
+            w("1. adım, O'ya göre tork: ipin düşey bileşeni T_y·L = M·g·L/2 + m·g·d ⇒ T_y = {=10*(M/2+m*d/L):0} N.", "Step 1, torque about O: the rope's vertical component T_y·L = M·g·L/2 + m·g·d ⇒ T_y = {=10*(M/2+m*d/L):0} N.", "Schritt 1, Drehmoment um O: vertikale Seilkomponente T_y·L = M·g·L/2 + m·g·d ⇒ T_y = {=10*(M/2+m*d/L):0} N."),
+            w("2. adım: T_y = T·sin 30° olduğundan T = T_y / 0,5 = {=20*(M/2+m*d/L):0} N.", "Step 2: since T_y = T·sin 30°, T = T_y / 0.5 = {=20*(M/2+m*d/L):0} N.", "Schritt 2: wegen T_y = T·sin 30° ist T = T_y / 0,5 = {=20*(M/2+m*d/L):0} N.")]),
         },
       ],
     });
@@ -1094,5 +1103,4 @@
       ],
     });
   }
-
 })();

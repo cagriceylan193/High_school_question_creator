@@ -97,7 +97,7 @@ S["fiz11-hareket-yukari-atis-iki-adim"] = (s) => {
   if (k === 1) return dus(H, s.v0).t;
   if (k === 2) return dus(H, s.v0).v;
   if (k === 3) { let lo = 0, hi = 1000; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (dus(m, s.v0).t < s.t) lo = m; else hi = m; } return (lo + hi) / 2; }
-  let yA = 0, vA = s.v0, yB = s.H, vB = 0, t = 0;
+  let yA = 0, vA = s.v0, yB = s.H, vB = k === 5 ? -s.u : 0, t = 0;
   while (yA < yB) { yA += (vA - g * dt / 2) * dt; vA -= g * dt; yB += (vB - g * dt / 2) * dt; vB -= g * dt; t += dt; }
   return k === 4 ? t : (yA + yB) / 2;
 };
@@ -156,25 +156,25 @@ S["fiz11-kuvvet-newton-temel"] = (s) => {
 };
 
 S["fiz11-tork-denge-iki-adim"] = (s) => {
-  // bağımsız: iki doğrusal denklemi (kuvvet + tork dengesi) Cramer yöntemiyle çözer; k3/k4 ters sorular ikili aramayla
+  // bağımsız: iki bilinmeyenli statik sistemi (kuvvet + tork) Cramer ile çözer; çubuk ağırlığı ortada, g = 10
   const g = 10, k = s.kurgu;
-  // mesnet tepkileri: NA + NB = W, NB·L = Στ(A'ya göre) → 2x2 sistem
-  const tepki = (M, m, L, d) => {
-    const W = (M + m) * g, tA = M * g * L / 2 + m * g * d; // A'ya göre ağırlık torku
-    // [1 1; 0 L][NA; NB] = [W; tA]
-    const NB = tA / L, NA = W - NB; return { NA, NB };
+  // dikey mesnet kuvvetleri (xa, xb konumlarında, yukarı +): Fa+Fb = ΣW ; Fa·xa + Fb·xb = Σ W·x
+  const coz = (xa, xb, yukler) => {
+    const W = yukler.reduce((t, y) => t + y[0] * g, 0), T = yukler.reduce((t, y) => t + y[0] * g * y[1], 0);
+    const det = xb - xa; // [1 1; xa xb]
+    return { Fa: (W * xb - T) / det, Fb: (T - W * xa) / det };
   };
-  if (k === 1 || k === 5) return tepki(s.M, s.m, s.L, s.d).NB;
-  if (k === 2) return tepki(s.M, s.m, s.L, s.d).NA;
-  if (k === 3) { // NB(d) artan: ikili arama (NB hedefi şablon metnindeki değerle aynı kurulur)
-    const hedef = tepki(s.M, s.m, s.L, s.d).NB; let lo = 0, hi = s.L;
-    for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (tepki(s.M, s.m, s.L, mid).NB < hedef) lo = mid; else hi = mid; }
-    return (lo + hi) / 2;
+  if (k === 1) return coz(0, s.L, [[s.M, s.L / 2], [s.m, s.d]]).Fa;
+  if (k === 2) return coz(0, s.L, [[s.M, s.L / 2], [s.m1, s.d1], [s.m2, s.d2]]).Fa;
+  if (k === 3) return coz(0, s.a, [[s.M, s.L / 2], [s.m, s.L]]).Fb; // Fa negatif (aşağı çeker), Fb destek
+  if (k === 4) { // çocuğun kütlesini tork sıfırlanana dek bul, sonra destek kuvveti
+    let lo = 0, hi = 1e4; const net = (m) => m * g * s.p - s.M * g * (s.L / 2 - s.p);
+    for (let i = 0; i < 80; i++) { const mid = (lo + hi) / 2; if (net(mid) < 0) lo = mid; else hi = mid; }
+    const m = (lo + hi) / 2; return (s.M + m) * g;
   }
-  // k4: m'yi bul: O'ya göre net tork sıfır olsun (m'in ikili araması)
-  const net = (m) => m * g * s.p - s.M * g * (s.L / 2 - s.p); let lo = 0, hi = 1e4;
-  for (let i = 0; i < 80; i++) { const mid = (lo + hi) / 2; if (net(mid) < 0) lo = mid; else hi = mid; }
-  return (lo + hi) / 2;
+  // k5: eğik ip: O'ya göre tork: T·sin30°·L = Σ W·x
+  const T = (s.M * g * s.L / 2 + s.m * g * s.d) / (Math.sin(Math.PI / 6) * s.L);
+  return T;
 };
 
 S["fiz10-manyetizma-iki-tel-oran"] = (s) => {
