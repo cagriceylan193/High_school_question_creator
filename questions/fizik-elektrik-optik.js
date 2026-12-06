@@ -20,24 +20,15 @@
     return s;
   }
 
-  // R1 seri, (R2 ∥ R3); withSwitch → R3 kolunda açık S anahtarı
+  // R1 seri, (R2 ∥ R3); withSwitch → R3 kolunda açık S anahtarı (çizim: f.karisikDevre)
   function mixedCircuit(v, f, withSwitch) {
-    const s = f.svg(340, 210);
-    s.add(
-      f.resistor(30, 40, 170, 40, ohm(f, "R_1", "R1")),
-      f.resistor(170, 40, 290, 40, ohm(f, "R_2", "R2")),
-      f.line(170, 40, 170, 110), f.line(290, 40, 290, 170), f.line(30, 40, 30, 170),
-      f.dot(170, 40), f.dot(290, 110),
-      f.battery(30, 170, 290, 170, f.$("V") + " V"),
-    );
-    if (withSwitch) {
-      const state = withSwitch === "closed"
-        ? f.t({ tr: "S (kapalı)", en: "S (closed)", de: "S (geschlossen)" })
-        : f.t({ tr: "S (açık)", en: "S (open)", de: "S (offen)" });
-      s.add(withSwitch === "closed" ? f.switchClosed(170, 110, 215, state) : f.switchOpen(170, 110, 215, state));
-      s.add(f.resistor(215, 110, 290, 110, ohm(f, "R_3", "R3")));
-    } else s.add(f.resistor(170, 110, 290, 110, ohm(f, "R_3", "R3")));
-    return s;
+    const state = !withSwitch ? "" : withSwitch === "closed"
+      ? f.t({ tr: "S (kapalı)", en: "S (closed)", de: "S (geschlossen)" })
+      : f.t({ tr: "S (açık)", en: "S (open)", de: "S (offen)" });
+    return f.karisikDevre({
+      R1: ohm(f, "R_1", "R1"), R2: ohm(f, "R_2", "R2"), R3: ohm(f, "R_3", "R3"), V: f.$("V") + " V",
+      anahtar: withSwitch, anahtarEt: state,
+    });
   }
 
   // --- Elektrostatik ---------------------------------------------------------------

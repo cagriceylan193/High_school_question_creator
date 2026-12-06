@@ -12,18 +12,6 @@
   const tLabel = (f) => f.t({ tr: "t (dk)", en: "t (min)", de: "t (min)" });
   const TLabel = (f) => f.t({ tr: "Sıcaklık (°C)", en: "Temperature (°C)", de: "Temperatur (°C)" });
 
-  // İki maddenin grafiği aynı eksende: K vurgu renginde (plot), L koyu kalın çizgi (track).
-  function twoGraphs(f, o, ptsK, ptsL) {
-    const ymin = o.ymin ?? 0;
-    const X = (t) => o.x + (t / o.xmax) * o.w;
-    const Y = (v) => o.y + o.h - ((v - ymin) / (o.ymax - ymin)) * o.h;
-    // Gösterge (lejant) çizim alanının sağında: eğrilerle çakışmaz.
-    const lx = o.x + o.w + 28, ly = o.y + 6;
-    return f.graph({ ...o, pts: ptsK }) +
-      f.polyline(ptsL.map(([t, v]) => [X(t), Y(v)]), "track") +
-      f.line(lx, ly, lx + 20, ly, "plot") + f.text(lx + 26, ly, "K", { cls: "acc b", a: "start" }) +
-      f.line(lx, ly + 20, lx + 20, ly + 20, "track") + f.text(lx + 26, ly + 20, "L", { cls: "b", a: "start" });
-  }
   const uniq = (xs) => [...new Set(xs)];
 
   // ---------- 1) Eğimden öz ısı oranı (iki sıvı, özdeş ısıtıcılar) ----------
@@ -56,7 +44,7 @@
     figure: (v, f) => {
       const s = f.svg(350, 220);
       const TK = v.T0 + v.dK, TL = v.T0 + v.dL;
-      s.add(twoGraphs(f, {
+      s.add(f.ikiGrafik({
         x: 60, y: 28, w: 200, h: 150, xmax: Math.max(v.tK, v.tL) + 1, ymin: 0, ymax: Math.max(TK, TL) + 10,
         xticks: uniq([v.tK, v.tL]), yticks: uniq([v.T0, TK, TL]),
         fx: (x) => f.n(x), fy: (y) => f.n(y),
@@ -284,7 +272,7 @@
       const s = f.svg(350, 220);
       const ptsK = [[0, v.T0], [v.tK1, v.TeK], [v.tK2, v.TeK], [v.tK2 + 2, v.TfK]];
       const ptsL = [[0, v.T0], [v.tL1, v.TeL], [v.tL2, v.TeL], [v.tL2 + 2, v.TfL]];
-      s.add(twoGraphs(f, {
+      s.add(f.ikiGrafik({
         x: 60, y: 28, w: 220, h: 150, xmax: Math.max(v.tK2, v.tL2) + 3, ymin: 0, ymax: Math.max(v.TfK, v.TfL) + 10,
         xticks: uniq([v.tK1, v.tK2, v.tK2 + 2, v.tL1, v.tL2, v.tL2 + 2]), yticks: uniq([v.T0, v.TeK, v.TeL, v.TfK, v.TfL]),
         fx: (x) => f.n(x), fy: (y) => f.n(y),

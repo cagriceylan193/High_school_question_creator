@@ -26,12 +26,6 @@
   const chain = (k, xs) => xs.length === 2 ? `{if:${k} == 1|${xs[0]}|${xs[1]}}` : `{if:${k} == 1|${xs[0]}|{if:${k} == 2|${xs[1]}|${xs[2]}}}`;
   const chainT = (k, tr, en, de) => T(chain(k, tr), chain(k, en), chain(k, de));
   const nest = (k, xs, i = 1) => (i === xs.length ? xs[i - 1] : `{if:${k} == ${i}|${xs[i - 1]}|${nest(k, xs, i + 1)}}`);
-  // Dereceli silindir sahnesi (kurgu şekilleri): cyls = [{x, kat, cisim, okuma, M (terazi yazısı)}]; ortak ölçek 0..max cm³
-  const silSahne = (f, W, max, cyls, w = 60) => {
-    const s = f.svg(W, 238), h = 170, base = 22 + h;
-    for (const c of cyls) s.add(f.olcuSilindiri(c.x, base, w, h, { max, adim: max <= 100 ? 20 : 50, ince: max <= 60 ? 5 : 10, kat: c.kat, cisim: c.cisim, okuma: c.okuma }), c.M !== undefined ? f.terazi(c.x, base, w, c.M) : "");
-    return s;
-  };
 
   // ---------- 1) Altın alaşımı heykelcik: altının kütlesi (iki bilinmeyen, çok adımlı) ----------
   add({
@@ -92,7 +86,7 @@
         ),
         figure: (v, f) => {
           const max = 100, ad = f.t({ tr: "su", en: "water", de: "Wasser" });
-          return silSahne(f, 300, max, [{ x: 50, kat: [{ v: v.i, cls: "liq", et: ad }], okuma: [{ v: v.i, et: f.n(v.i) + " cm³" }] }, { x: 190, kat: [{ v: v.i, cls: "liq", et: ad }], cisim: { v: v.V, kind: "blok", et: "" }, okuma: [{ v: v.s, et: f.n(v.s) + " cm³" }] }], 50);
+          return f.silindirSahne(300, max, [{ x: 50, kat: [{ v: v.i, cls: "liq", et: ad }], okuma: [{ v: v.i, et: f.n(v.i) + " cm³" }] }, { x: 190, kat: [{ v: v.i, cls: "liq", et: ad }], cisim: { v: v.V, kind: "blok", et: "" }, okuma: [{ v: v.s, et: f.n(v.s) + " cm³" }] }], 50);
         },
         steps: {
           tr: ["Anahtarın hacmi seviye artışıdır: V = {s} − {i} = {V} cm³.", "8,9·V<sub>1</sub> + 7,1·V<sub>2</sub> = {m:1} ve V<sub>1</sub> + V<sub>2</sub> = {V}: 8,9·{V} − 1,8·V<sub>2</sub> = {m:1}.", "V<sub>2</sub> = ({=8.9*V:1} − {m:1}) / 1,8 = {V2} cm³."],
@@ -522,7 +516,7 @@
           "Eine Schülerin gießt die Flüssigkeiten X ({if:p == 3|Wasser, ρ = 1 g/cm³|Glycerin, ρ = 1,26 g/cm³}) und Y ({if:p == 1|Wasser, ρ = 1 g/cm³|Ethanol, ρ = 0,8 g/cm³}) in den abgebildeten Volumina in drei Messzylinder und mischt sie zu den Mischungen K, L und M. Wie verhalten sich die Dichten d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub> der Mischungen? (Das Gesamtvolumen gilt als unverändert.)",
         ),
         figure: (v, f) => {
-          const s = silSahne(f, 340, 100, ["K", "L", "M"].map((n, i) => ({ x: 36 + i * 106, kat: [{ v: v["x" + n], cls: "liq", et: "X" }, { v: v["y" + n], cls: "liq2", et: "Y" }], okuma: [{ v: v["x" + n], et: f.n(v["x" + n]), dy: 8 }, { v: v["x" + n] + v["y" + n], et: f.n(v["x" + n] + v["y" + n]), dy: -8 }] })), 36);
+          const s = f.silindirSahne(340, 100, ["K", "L", "M"].map((n, i) => ({ x: 36 + i * 106, kat: [{ v: v["x" + n], cls: "liq", et: "X" }, { v: v["y" + n], cls: "liq2", et: "Y" }], okuma: [{ v: v["x" + n], et: f.n(v["x" + n]), dy: 8 }, { v: v["x" + n] + v["y" + n], et: f.n(v["x" + n] + v["y" + n]), dy: -8 }] })), 36);
           ["K", "L", "M"].forEach((n, i) => s.add(f.text(36 + i * 106 + 18, 214, n, { cls: "b" })));
           return s;
         },

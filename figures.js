@@ -1200,4 +1200,85 @@
     return F.rect(x - 28, yTaban, w + 56, 10, "obj", 2) + F.rect(x - 18, yTaban + 10, w + 36, 22, "obj", 3) + F.text(x + w / 2, yTaban + 21, et, { size: 12 });
   }
   Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi });
+
+  // --- Soru dosyalarından taşınan ortak sahneler (2+ kalıpta kullanılanlar; SVG bayt bayt eski çizimle aynı) ---
+  // Aşağıdaki sahneler f üzerinden çağrılır (this = f: dil, f.$ ve v2 halo ayarı geçerli kalır).
+  const kendi = (self) => (self && self.svg ? self : root.QB_FIG);
+  // ikiGrafik(o, ptsK, ptsL): iki eğri aynı eksende (graph çerçevesi o ile, f.graph seçenekleri); K vurgu renginde (plot), L koyu kalın (track); sağda K/L göstergesi.
+  //   ptsK/ptsL: [[x, y], …] veri koordinatı (o.xmax, o.ymax, o.ymin ölçeği). Dize döndürür (s.add içine).
+  function ikiGrafik(o, ptsK, ptsL) {
+    const F = kendi(this), ymin = o.ymin ?? 0;
+    const X = (t) => o.x + (t / o.xmax) * o.w;
+    const Y = (v) => o.y + o.h - ((v - ymin) / (o.ymax - ymin)) * o.h;
+    const lx = o.x + o.w + 28, ly = o.y + 6;
+    return F.graph({ ...o, pts: ptsK }) +
+      F.polyline(ptsL.map(([t, v]) => [X(t), Y(v)]), "track") +
+      F.line(lx, ly, lx + 20, ly, "plot") + F.text(lx + 26, ly, "K", { cls: "acc b", a: "start" }) +
+      F.line(lx, ly + 20, lx + 20, ly + 20, "track") + F.text(lx + 26, ly + 20, "L", { cls: "b", a: "start" });
+  }
+  // ikiArac(o): yolda iki araç (K solda, L sağda) + aralarındaki uzaklık. o: {ayniYon (true: ikisi de sağa; false: karşılıklı), vK, vL (hız yazıları), d (uzaklık yazısı)}. SVG nesnesi döndürür.
+  function ikiArac(o) {
+    const F = kendi(this), s = F.svg(360, 132);
+    s.add(F.line(10, 90, 350, 90, "thin"));
+    s.add(F.car(30, 88, 46, "K"), F.arrow(80, 50, 120, 50, "acc"), F.text(100, 36, o.vK, { cls: "mut" }));
+    if (o.ayniYon) s.add(F.car(270, 88, 46, "L"), F.arrow(320, 50, 352, 50, "acc"), F.text(330, 36, o.vL, { cls: "mut" }));
+    else s.add(F.car(280, 88, 46, "L"), F.arrow(276, 50, 236, 50, "acc"), F.text(256, 36, o.vL, { cls: "mut" }));
+    s.add(F.dimH(53, o.ayniYon ? 293 : 303, 108, o.d, true));
+    return s;
+  }
+  // karisikDevre(o): R1 seri, (R2 ∥ R3) devresi; üreteç altta. o: {R1, R2, R3, V (hazır etiket yazıları, ör. "R_1 = 10 Ω", "12 V"), anahtar ("open" | "closed" | boş: R3 kolunda anahtar yok), anahtarEt (S etiketi)}. SVG nesnesi döndürür.
+  function karisikDevre(o) {
+    const F = kendi(this), s = F.svg(340, 210);
+    s.add(
+      F.resistor(30, 40, 170, 40, o.R1),
+      F.resistor(170, 40, 290, 40, o.R2),
+      F.line(170, 40, 170, 110), F.line(290, 40, 290, 170), F.line(30, 40, 30, 170),
+      F.dot(170, 40), F.dot(290, 110),
+      F.battery(30, 170, 290, 170, o.V),
+    );
+    if (o.anahtar) {
+      s.add(o.anahtar === "closed" ? F.switchClosed(170, 110, 215, o.anahtarEt) : F.switchOpen(170, 110, 215, o.anahtarEt));
+      s.add(F.resistor(215, 110, 290, 110, o.R3));
+    } else s.add(F.resistor(170, 110, 290, 110, o.R3));
+    return s;
+  }
+  // sayiDogrusuSahne(o): zemin + zeminde hareketli (ilk noktada) + metre ölçekli sayı doğrusu; noktalar iki sıra etiketli (yakın noktalar farklı satıra).
+  //   o: {kind (f.nesne türü), zem (f.zemin türü), ow, oh (nesne boyu), pts: [{x (m, −30…30), n (ad)}, …]}. SVG nesnesi döndürür (300×190).
+  function sayiDogrusuSahne(o) {
+    const F = kendi(this), pts = o.pts, ow = o.ow, oh = o.oh;
+    const s = F.svg(300, 190), gy = 84, ay = 116, X = (x) => 150 + x * 4.6;
+    s.add(F.zemin(o.zem, 8, 292, gy), F.nesne(o.kind, X(pts[0].x) - ow / 2, gy - oh, ow, oh, ""));
+    s.add(F.line(8, ay, 292, ay));
+    for (let t = -30; t <= 30; t += 10) s.add(F.line(X(t), ay - 3, X(t), ay + 3, "thin"), F.text(X(t), ay - 8, String(t).replace("-", "−"), { cls: "mut", size: 9 }));
+    const rows = [];
+    pts.forEach((p, i) => {
+      let r = 0;
+      while (r < 3 && rows.some((q, j) => q === r && Math.abs(X(pts[j].x) - X(p.x)) < 46)) r++;
+      rows.push(r);
+    });
+    pts.forEach((p, i) => {
+      const ty = ay + 26 + 14 * rows[i];
+      s.add(F.line(X(p.x), ay, X(p.x), ty - 10, "thin"), F.dot(X(p.x), ay, 3.5), F.text(X(p.x), ty, p.n + ": " + String(p.x).replace("-", "−"), { size: 11, cls: "b", halo: true }));
+    });
+    s.add(F.text(292, ay + 14, "m", { a: "end", cls: "mut", size: 10 }));
+    return s;
+  }
+  // silindirSahne(W, max, cyls, w = 60): yan yana dereceli silindirler (olcuSilindiri) + isteğe bağlı terazi; ortak ölçek 0..max cm³, yükseklik 238.
+  //   cyls: [{x, kat, cisim, okuma, M (terazi yazısı)}] (kat/cisim/okuma için olcuSilindiri'ne bak). SVG nesnesi döndürür.
+  function silindirSahne(W, max, cyls, w = 60) {
+    const F = kendi(this), s = F.svg(W, 238), h = 170, base = 22 + h;
+    for (const c of cyls) s.add(F.olcuSilindiri(c.x, base, w, h, { max, adim: max <= 100 ? 20 : 50, ince: max <= 60 ? 5 : 10, kat: c.kat, cisim: c.cisim, okuma: c.okuma }), c.M !== undefined ? F.terazi(c.x, base, w, c.M) : "");
+    return s;
+  }
+  // dusayAtis(o): düşey atış sahnesi (zeminde kişi, tepede cisim + yukarı hız oku). o: {obj ("top" | f.simgeBuyuk adı), v0 (hız etiketi), q (yükseklik etiketi: kesikli üst çizgi + iki ölçü oku; boşsa yok), g (sağ üstte soluk etiket)}. SVG nesnesi döndürür (320×140).
+  function dusayAtis(o) {
+    const F = kendi(this), s = F.svg(320, 140), yz = 124;
+    s.add(F.zemin("plain", 20, 300, yz), F.kisi(80, yz, 54, 1));
+    s.add(o.obj === "top" ? F.top(170, 96, 8, "") : F.simgeBuyuk(o.obj, 170, 90, 1),
+      F.arrow(170, 78, 170, 34, "acc", 9), F.text(180, 62, o.v0, { a: "start", halo: true }));
+    if (o.q) s.add(F.dashed(158, 24, 262, 24), F.arrow(250, 70, 250, 28, "acc", 8), F.arrow(250, 80, 250, yz - 4, "acc", 8), F.text(244, 76, o.q, { a: "end", halo: true }));
+    if (o.g) s.add(F.text(300, 20, o.g, { a: "end", cls: "mut", halo: true }));
+    return s;
+  }
+  Object.assign(root.QB_FIG, { ikiGrafik, ikiArac, karisikDevre, sayiDogrusuSahne, silindirSahne, dusayAtis });
 })(typeof globalThis !== "undefined" ? globalThis : this);

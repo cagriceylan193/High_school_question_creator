@@ -10,16 +10,8 @@
     v: { tr: "Hız (m/s)", en: "Velocity (m/s)", de: "Geschwindigkeit (m/s)" },
   };
 
-  // Yol üzerinde iki araç ve aradaki uzaklık
-  function twoCars(v, f, sameDir) {
-    const s = f.svg(360, 132);
-    s.add(f.line(10, 90, 350, 90, "thin"));
-    s.add(f.car(30, 88, 46, "K"), f.arrow(80, 50, 120, 50, "acc"), f.text(100, 36, f.$("vK") + " m/s", { cls: "mut" }));
-    if (sameDir) s.add(f.car(270, 88, 46, "L"), f.arrow(320, 50, 352, 50, "acc"), f.text(330, 36, f.$("vL") + " m/s", { cls: "mut" }));
-    else s.add(f.car(280, 88, 46, "L"), f.arrow(276, 50, 236, 50, "acc"), f.text(256, 36, f.$("vL") + " m/s", { cls: "mut" }));
-    s.add(f.dimH(53, sameDir ? 293 : 303, 108, f.$("d") + " m", true));
-    return s;
-  }
+  // Yol üzerinde iki araç ve aradaki uzaklık (çizim: f.ikiArac)
+  const twoCars = (v, f, sameDir) => f.ikiArac({ ayniYon: sameDir, vK: f.$("vK") + " m/s", vL: f.$("vL") + " m/s", d: f.$("d") + " m" });
 
   const START = { tr: "Başlangıç", en: "Start", de: "Start" };
   const TRAIN = { tr: "Tren", en: "Train", de: "Zug" };

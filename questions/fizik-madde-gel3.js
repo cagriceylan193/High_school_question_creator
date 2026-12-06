@@ -29,12 +29,6 @@
   const chain = (k, xs) => xs.length === 2 ? `{if:${k} == 1|${xs[0]}|${xs[1]}}` : `{if:${k} == 1|${xs[0]}|{if:${k} == 2|${xs[1]}|${xs[2]}}}`;
   const chainT = (k, tr, en, de) => T(chain(k, tr), chain(k, en), chain(k, de));
   const nest = (k, xs, i = 1) => (i === xs.length ? xs[i - 1] : `{if:${k} == ${i}|${xs[i - 1]}|${nest(k, xs, i + 1)}}`);
-  // Dereceli silindir sahnesi (kurgu şekilleri): cyls = [{x, kat, cisim, okuma, M (terazi yazısı)}]; ortak ölçek 0..max cm³
-  const silSahne = (f, W, max, cyls, w = 60) => {
-    const s = f.svg(W, 238), h = 170, base = 22 + h;
-    for (const c of cyls) s.add(f.olcuSilindiri(c.x, base, w, h, { max, adim: max <= 100 ? 20 : 50, ince: max <= 60 ? 5 : 10, kat: c.kat, cisim: c.cisim, okuma: c.okuma }), c.M !== undefined ? f.terazi(c.x, base, w, c.M) : "");
-    return s;
-  };
   // Kütle–hacim grafiği (kurgu şekilleri): lines = [{d, V, m, et}] ortak ölçek; her doğru (0,0)'dan (V, m) noktasından geçer; ucunda ad etiketi
   const grafikSahne = (f, lines, ek) => {
     const s = f.svg(330, 210), g = { x: 60, y: 28, w: 190, h: 140 };
@@ -592,7 +586,7 @@
         ),
         figure: (v, f) => {
           const C = Math.ceil((v.V2 + 10) / 50) * 50;
-          return silSahne(f, 300, C, [{ x: 100, M: "? g", kat: [{ v: v.V1, cls: "liq", et: f.t({ tr: v.b === 1 ? "su" : "gliserin", en: v.b === 1 ? "water" : "glycerine", de: v.b === 1 ? "Wasser" : "Glycerin" }) }, { v: v.Vo, cls: "liq2", et: f.t({ tr: v.y === 1 ? "zeytinyağı" : "gazyağı", en: v.y === 1 ? "olive oil" : "paraffin", de: v.y === 1 ? "Olivenöl" : "Petroleum" }) }], okuma: [{ v: v.V1, et: f.$("V1") + " cm³" }, { v: v.V2, et: f.$("V2") + " cm³" }] }]);
+          return f.silindirSahne(300, C, [{ x: 100, M: "? g", kat: [{ v: v.V1, cls: "liq", et: f.t({ tr: v.b === 1 ? "su" : "gliserin", en: v.b === 1 ? "water" : "glycerine", de: v.b === 1 ? "Wasser" : "Glycerin" }) }, { v: v.Vo, cls: "liq2", et: f.t({ tr: v.y === 1 ? "zeytinyağı" : "gazyağı", en: v.y === 1 ? "olive oil" : "paraffin", de: v.y === 1 ? "Olivenöl" : "Petroleum" }) }], okuma: [{ v: v.V1, et: f.$("V1") + " cm³" }, { v: v.V2, et: f.$("V2") + " cm³" }] }]);
         },
         steps: {
           tr: ["Alttaki sıvının kütlesi {dB} · {V1} = {=dB*V1} g; üstteki sıvının hacmi {V2} − {V1} = {Vo} cm³, kütlesi {dY} · {Vo} = {=dY*Vo} g.", "Terazi silindirin de kütlesini ölçer: M = {m0} + {=dB*V1} + {=dY*Vo} = {M:1} g.", "(Yalnız sıvıların kütlesi {=dB*V1+dY*Vo:1} g'dır; silindir {m0} g ayrıca eklenir.)"],
@@ -616,7 +610,7 @@
         ),
         figure: (v, f) => {
           const C = Math.ceil((v.V3 + 10) / 50) * 50;
-          return silSahne(f, 300, C, [{ x: 100, M: f.$("M") + " g", kat: [{ v: v.VH, cls: "liq3" }, { v: v.Vw, cls: "liq", et: f.t({ tr: "su", en: "water", de: "Wasser" }) }, { v: v.Vy, cls: "liq2", et: "Y" }], okuma: [{ v: v.VH, et: f.$("VH") + " cm³" }, { v: v.V2, et: f.$("V2") + " cm³" }, { v: v.V3, et: f.$("V3") + " cm³" }] }]);
+          return f.silindirSahne(300, C, [{ x: 100, M: f.$("M") + " g", kat: [{ v: v.VH, cls: "liq3" }, { v: v.Vw, cls: "liq", et: f.t({ tr: "su", en: "water", de: "Wasser" }) }, { v: v.Vy, cls: "liq2", et: "Y" }], okuma: [{ v: v.VH, et: f.$("VH") + " cm³" }, { v: v.V2, et: f.$("V2") + " cm³" }, { v: v.V3, et: f.$("V3") + " cm³" }] }]);
         },
         steps: {
           tr: ["Katman hacimleri: cıva {VH} cm³, su {V2} − {VH} = {Vw} cm³, Y {V3} − {V2} = {Vy} cm³.", "Kütleler: cıva 13,6 · {VH} = {=13.6*VH} g, su {Vw} g. Sıvıların kütlesi {M} − {m0} = {=M-m0} g olduğundan m<sub>Y</sub> = {=M-m0} − {=13.6*VH} − {Vw} = {=M-m0-13.6*VH-Vw} g.", "d<sub>Y</sub> = {=M-m0-13.6*VH-Vw} / {Vy} = {d:2} g/cm³."],
@@ -640,7 +634,7 @@
         ),
         figure: (v, f) => {
           const C = Math.ceil((v.V3 + 10) / 50) * 50, ad = f.t({ tr: "su", en: "water", de: "Wasser" }), yg = f.t({ tr: "yağ", en: "oil", de: "Öl" });
-          return silSahne(f, 340, C, [
+          return f.silindirSahne(340, C, [
             { x: 44, kat: [{ v: v.V1, cls: "liq", et: ad }, { v: v.Vy, cls: "liq2", et: yg }], okuma: [{ v: v.V2, et: f.$("V2") + " cm³" }] },
             { x: 220, kat: [{ v: v.V1, cls: "liq", et: ad }, { v: v.Vy, cls: "liq2", et: yg }], cisim: { v: v.Vb, kind: "kure" }, okuma: [{ v: v.V3, et: f.$("V3") + " cm³" }] },
           ]);
@@ -667,7 +661,7 @@
         ),
         figure: (v, f) => {
           const C = Math.ceil((v.V2 + 10) / 50) * 50;
-          return silSahne(f, 340, C, [
+          return f.silindirSahne(340, C, [
             { x: 44, M: f.$("M1") + " g", kat: [{ v: v.V1, cls: "liq", et: f.t({ tr: "su", en: "water", de: "Wasser" }) }], okuma: [{ v: v.V1, et: f.$("V1") + " cm³" }] },
             { x: 220, M: f.$("M2") + " g", kat: [{ v: v.V1, cls: "liq", et: f.t({ tr: "su", en: "water", de: "Wasser" }) }, { v: v.Vo, cls: "liq2", et: "Y" }], okuma: [{ v: v.V2, et: f.$("V2") + " cm³" }] },
           ]);
@@ -1113,7 +1107,7 @@
         ),
         figure: (v, f) => {
           const max = 100, ad = f.t({ tr: "su", en: "water", de: "Wasser" });
-          const s = silSahne(f, 340, max, ["K", "L", "M"].map((n, i) => ({ x: 36 + i * 106, kat: [{ v: v["i" + n], cls: "liq", et: ad }], cisim: { v: v["v" + n], kind: "tas" }, okuma: [{ v: v["i" + n], et: f.n(v["i" + n]), dy: 8 }, { v: v["s" + n], et: f.n(v["s" + n]), dy: -8 }] })), 36);
+          const s = f.silindirSahne(340, max, ["K", "L", "M"].map((n, i) => ({ x: 36 + i * 106, kat: [{ v: v["i" + n], cls: "liq", et: ad }], cisim: { v: v["v" + n], kind: "tas" }, okuma: [{ v: v["i" + n], et: f.n(v["i" + n]), dy: 8 }, { v: v["s" + n], et: f.n(v["s" + n]), dy: -8 }] })), 36);
           ["K", "L", "M"].forEach((n, i) => s.add(f.text(36 + i * 106 + 18, 214, n + ": " + f.n(v["m" + n]) + " g", { cls: "b" })));
           return s;
         },
