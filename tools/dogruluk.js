@@ -2858,7 +2858,15 @@ const SOLVERS = {
     // verniyer sıfırı R'de; j. çizgi R + j·(N−1)/N mm'de. k. çizgi bir mm çizgisiyle çakışıyor → R = (M + k) − k·(N−1)/N
     return s.M + s.k - (s.k * (s.N - 1)) / s.N;
   },
-  "fiz9-bilim-tel-kutle-grafik-egim": (s) => ((s.m1 - s.m0) / (s.Lx / 100)),  // g / m
+  "fiz9-bilim-tel-kutle-grafik-egim": (s) => {
+    // iki grafik noktasından eğim; kurguya göre: 1 g/m, 2 özkütle (g/cm³), 3 100 m kablo (kg), 4 kitap kütlesi (g), 5 3 m telle toplam kütle (g)
+    const k = s.kurgu || 1, eg = (s.m1 - s.m0) / s.Lx;
+    if (k === 2) return eg;
+    if (k === 3) return eg * 100;
+    if (k === 4) return ((s.m1 - s.m0) / s.nx) * 1000;
+    if (k === 5) return s.m0 + eg * 300;
+    return (s.m1 - s.m0) / (s.Lx / 100);  // g / m
+  },
   "fiz9-bilim-boyut-analizi-yargi": {
     statements: (s) => {
       // boyut vektörü [m, kg, s, A]
