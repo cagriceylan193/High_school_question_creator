@@ -1014,4 +1014,78 @@
     });
   }
 
+  // ---------- Aile "dalga-legen" (12 | dalga, açık uçlu): dalga leğeninde kırılma — sürat, dalga boyu ve açıklama, çok maddeli yazılı ----------
+  {
+    const kir = (f, v, ad1, ad2) => {
+      const s = f.svg(340, 170), l1 = 38;
+      s.add(f.suDalgaLegeni({ x: 20, y: 18, w: 300, h: 110, xb: 170, lam1: l1, lam2: Math.round(l1 * v.s2 / v.s1 * 10) / 10, aci1: v.th1, aci2: v.th2, et1: f.t(ad1), et2: f.t(ad2), normal: true, ok: true, adAci1: "θ₁", adAci2: "θ₂" }));
+      s.add(f.text(170, 156, "f = " + f.n(v.f) + " Hz, λ₁ = " + f.n(v.l1) + " cm, θ₁ = " + f.n(v.th1) + "°, θ₂ = " + f.n(v.th2) + "°", { cls: "mut", halo: true }));
+      return s;
+    };
+    const V = (F, L) => ({ f: { values: F }, l1: { values: L }, th1: { values: [37, 53] }, th2: { values: [30, 37] }, s1: "if(th1 == 53, 0.8, 0.6)", s2: "if(th2 == 37, 0.6, 0.5)" });
+    const WH = ["th2 < th1", "abs(f * l1 * s2 / s1 * 10 - round(f * l1 * s2 / s1 * 10)) < 0.000001", "abs(l1 * s2 / s1 * 10 - round(l1 * s2 / s1 * 10)) < 0.000001"];
+    QB.add({
+      id: "fiz12-dalga-legen-yazili", subject: "fizik", topic: "dalga", grade: 12, level: 2,
+      aile: "dalga-legen",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "cm/s", answer: "f * l1", decimals: 0,
+          text: L3("Derin bölgedeki dalgaların sürati kaç cm/s'dir?", "What is the speed of the waves in the deep region, in cm/s?", "Wie groß ist die Geschwindigkeit der Wellen im tiefen Bereich, in cm/s?"),
+          solution: L3("v₁ = f·λ₁ = {f} · {l1} = {=f*l1:0} cm/s.", "v₁ = f·λ₁ = {f} · {l1} = {=f*l1:0} cm/s.", "v₁ = f·λ₁ = {f} · {l1} = {=f*l1:0} cm/s.") },
+        { kind: "number", points: 3, unit: "cm/s", answer: "f * l1 * s2 / s1", decimals: 1,
+          partial: [{ points: 1, text: L3("Kırılma yasasını yazar: sin θ₁ / sin θ₂ = v₁ / v₂.", "Writes the law of refraction: sin θ₁ / sin θ₂ = v₁ / v₂.", "Schreibt das Brechungsgesetz: sin θ₁ / sin θ₂ = v₁ / v₂.") }],
+          text: L3("Sığ bölgedeki dalgaların sürati kaç cm/s'dir? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)", "What is the speed of the waves in the shallow region, in cm/s? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)", "Wie groß ist die Geschwindigkeit der Wellen im flachen Bereich, in cm/s? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)"),
+          solution: L3("v₂ = v₁·sin θ₂ / sin θ₁ = {=f*l1:0} · {s2} / {s1} = {=f*l1*s2/s1:1} cm/s.", "v₂ = v₁·sin θ₂ / sin θ₁ = {=f*l1:0} · {s2} / {s1} = {=f*l1*s2/s1:1} cm/s.", "v₂ = v₁·sin θ₂ / sin θ₁ = {=f*l1:0} · {s2} / {s1} = {=f*l1*s2/s1:1} cm/s.") },
+        { kind: "number", points: 2, unit: "cm", answer: "l1 * s2 / s1", decimals: 1,
+          text: L3("Sığ bölgedeki dalga boyu kaç cm'dir?", "What is the wavelength in the shallow region, in cm?", "Wie groß ist die Wellenlänge im flachen Bereich, in cm?"),
+          solution: L3("Frekans değişmez: λ₂ = v₂ / f = {=f*l1*s2/s1:1} / {f} = {=l1*s2/s1:1} cm.", "The frequency does not change: λ₂ = v₂ / f = {=f*l1*s2/s1:1} / {f} = {=l1*s2/s1:1} cm.", "Die Frequenz ändert sich nicht: λ₂ = v₂ / f = {=f*l1*s2/s1:1} / {f} = {=l1*s2/s1:1} cm.") },
+        { kind: "text", points: 3,
+          text: L3("Dalgalar derin bölgeden sığ bölgeye geçerken frekansın neden değişmediğini, sürat ve dalga boyunun neden azaldığını ve dalga yönünün normale göre nasıl değiştiğini açıklayınız.", "Explain why the frequency does not change when the waves pass from the deep to the shallow region, why the speed and wavelength decrease, and how the direction of the waves changes relative to the normal.", "Erkläre, warum sich die Frequenz beim Übergang der Wellen vom tiefen in den flachen Bereich nicht ändert, warum Geschwindigkeit und Wellenlänge abnehmen und wie sich die Richtung der Wellen bezüglich der Normalen ändert."),
+          model: L3("Frekansı dalgaları üreten kaynak belirler ({f} Hz); sınırdaki her nokta gelen dalgayla aynı sıklıkta titreşir, bu yüzden ortam değişince frekans değişmez. Sığ suda dalga sürati azalır (v₁ = {=f*l1:0} cm/s → v₂ = {=f*l1*s2/s1:1} cm/s); λ = v / f olduğundan frekans sabitken dalga boyu da aynı oranda küçülür ({l1} cm → {=l1*s2/s1:1} cm). Dalga cepheleri sınırda yavaşlayan kısımda geride kaldığından yayılma doğrultusu normale yaklaşır (θ₂ = {th2}° < θ₁ = {th1}°).", "The source producing the waves sets the frequency ({f} Hz); every point on the boundary vibrates at the same rate as the incoming wave, so the frequency does not change with the medium. In shallow water the wave speed decreases (v₁ = {=f*l1:0} cm/s → v₂ = {=f*l1*s2/s1:1} cm/s); since λ = v / f, with constant frequency the wavelength shrinks in the same ratio ({l1} cm → {=l1*s2/s1:1} cm). The parts of the wave fronts that enter the slower region first lag behind, so the direction of propagation bends towards the normal (θ₂ = {th2}° < θ₁ = {th1}°).", "Die Frequenz wird von der Quelle bestimmt ({f} Hz); jeder Punkt der Grenzfläche schwingt im Takt der ankommenden Welle, daher ändert sich die Frequenz beim Mediumwechsel nicht. In flachem Wasser nimmt die Wellengeschwindigkeit ab (v₁ = {=f*l1:0} cm/s → v₂ = {=f*l1*s2/s1:1} cm/s); wegen λ = v / f schrumpft die Wellenlänge bei konstanter Frequenz im selben Verhältnis ({l1} cm → {=l1*s2/s1:1} cm). Die Teile der Wellenfronten, die zuerst in den langsameren Bereich eintreten, bleiben zurück, sodass die Ausbreitungsrichtung zur Normalen hin gebrochen wird (θ₂ = {th2}° < θ₁ = {th1}°)."),
+          rubric: [
+            { points: 1, text: L3("Frekansın kaynağa bağlı olduğunu ve değişmediğini belirtir.", "States that the frequency depends on the source and does not change.", "Gibt an, dass die Frequenz von der Quelle abhängt und sich nicht ändert.") },
+            { points: 1, text: L3("Sığ suda sürat azaldığından λ = v / f ile dalga boyunun da azaldığını söyler.", "Says that the speed decreases in shallow water and, by λ = v / f, the wavelength decreases too.", "Sagt, dass die Geschwindigkeit in flachem Wasser abnimmt und nach λ = v / f auch die Wellenlänge abnimmt.") },
+            { points: 1, text: L3("Dalganın normale yaklaşacak biçimde kırıldığını belirtir (θ₂ < θ₁).", "States that the wave is refracted towards the normal (θ₂ < θ₁).", "Gibt an, dass die Welle zur Normalen hin gebrochen wird (θ₂ < θ₁).") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 laboratuvar leğeni
+          vars: V([4, 5, 8, 10], [2, 3, 4, 5, 6]), where: WH,
+          figure: (v, f) => kir(f, v, { tr: "derin", en: "deep", de: "tief" }, { tr: "sığ", en: "shallow", de: "flach" }),
+          text: X((w) => w("Bir dalga leğeninde frekansı {f} Hz olan bir kaynak, derin bölgede dalga boyu {l1} cm olan düzlem su dalgaları üretiyor. Dalgalar derin–sığ bölge sınırına normalle {th1}° açı yaparak geliyor ve sığ bölgede normalle {th2}° açı yapacak biçimde kırılıyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "In a ripple tank a source of frequency {f} Hz produces plane water waves with a wavelength of {l1} cm in the deep region. The waves strike the deep–shallow boundary at an angle of {th1}° to the normal and are refracted in the shallow region so that they make an angle of {th2}° with the normal. Answer the following questions.",
+            "In einer Wellenwanne erzeugt eine Quelle der Frequenz {f} Hz im tiefen Bereich ebene Wasserwellen mit einer Wellenlänge von {l1} cm. Die Wellen treffen unter einem Winkel von {th1}° zur Normalen auf die Grenze zwischen tiefem und flachem Bereich und werden im flachen Bereich so gebrochen, dass sie einen Winkel von {th2}° mit der Normalen bilden. Beantworte die folgenden Fragen.")),
+        },
+        { // k2 limanın dalgakıranı / sığlık
+          vars: V([2, 4, 5, 8], [3, 4, 5, 6]), where: WH,
+          figure: (v, f) => kir(f, v, { tr: "açık deniz", en: "open sea", de: "offene See" }, { tr: "sığlık", en: "shoal", de: "Untiefe" }),
+          text: X((w) => w("Bir liman modelinde, açık deniz bölgesinde dalga boyu {l1} cm olan ve {f} Hz frekansla üretilen düzlem dalgalar sığlık bölgesine normalle {th1}° açıyla giriyor ve sığlıkta normalle {th2}° açı yapacak biçimde kırılıyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "In a harbour model, plane waves produced at a frequency of {f} Hz with a wavelength of {l1} cm in the open-sea region enter the shoal region at an angle of {th1}° to the normal and are refracted in the shoal so that they make an angle of {th2}° with the normal. Answer the following questions.",
+            "In einem Hafenmodell treten ebene Wellen, die mit einer Frequenz von {f} Hz erzeugt werden und im Bereich der offenen See eine Wellenlänge von {l1} cm haben, unter einem Winkel von {th1}° zur Normalen in den Untiefenbereich ein und werden dort so gebrochen, dass sie einen Winkel von {th2}° mit der Normalen bilden. Beantworte die folgenden Fragen.")),
+        },
+        { // k3 cam levha
+          vars: V([5, 6, 8, 10], [2, 3, 4, 5]), where: WH,
+          figure: (v, f) => kir(f, v, { tr: "açık su", en: "open water", de: "offenes Wasser" }, { tr: "levha üstü", en: "over plate", de: "über Platte" }),
+          text: X((w) => w("Bir dalga leğeninde suyun içine konulan cam bir levha, levhanın üstündeki bölgeyi sığ yapıyor. Frekansı {f} Hz olan düzlem dalgaların açık sudaki dalga boyu {l1} cm'dir; dalgalar levhaya normalle {th1}° açıyla geliyor ve levhanın üstünde normalle {th2}° açı yapıyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "A glass plate placed in the water of a ripple tank makes the region above the plate shallow. Plane waves of frequency {f} Hz have a wavelength of {l1} cm in the open water; the waves approach the plate at an angle of {th1}° to the normal and make an angle of {th2}° with the normal above the plate. Answer the following questions.",
+            "Eine in das Wasser einer Wellenwanne gelegte Glasplatte macht den Bereich über der Platte flach. Ebene Wellen der Frequenz {f} Hz haben im offenen Wasser eine Wellenlänge von {l1} cm; die Wellen treffen unter einem Winkel von {th1}° zur Normalen auf die Platte und bilden über der Platte einen Winkel von {th2}° mit der Normalen. Beantworte die folgenden Fragen.")),
+        },
+        { // k4 nehir ağzı / kum şeridi
+          vars: V([2, 4, 5, 10], [2, 4, 5, 6]), where: WH,
+          figure: (v, f) => kir(f, v, { tr: "derin nehir", en: "deep river", de: "tiefer Fluss" }, { tr: "kum şeridi", en: "sand strip", de: "Sandstreifen" }),
+          text: X((w) => w("Bir nehir modelinde, derin kısımda dalga boyu {l1} cm olan ve {f} Hz frekansla üretilen düzlem su dalgaları, kum şeridine normalle {th1}° açıyla çarpıyor ve şeritte normalle {th2}° açı yapacak biçimde kırılıyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "In a river model, plane water waves produced at a frequency of {f} Hz with a wavelength of {l1} cm in the deep part strike the sand strip at an angle of {th1}° to the normal and are refracted on the strip so that they make an angle of {th2}° with the normal. Answer the following questions.",
+            "In einem Flussmodell treffen ebene Wasserwellen, die mit einer Frequenz von {f} Hz erzeugt werden und im tiefen Teil eine Wellenlänge von {l1} cm haben, unter einem Winkel von {th1}° zur Normalen auf den Sandstreifen und werden dort so gebrochen, dass sie einen Winkel von {th2}° mit der Normalen bilden. Beantworte die folgenden Fragen.")),
+        },
+        { // k5 havuz basamağı
+          vars: V([4, 5, 6, 8, 10], [2, 3, 4, 6]), where: WH,
+          figure: (v, f) => kir(f, v, { tr: "derin havuz", en: "deep pool", de: "tiefes Becken" }, { tr: "basamak", en: "step", de: "Stufe" }),
+          text: X((w) => w("Bir deney havuzunun tabanında bir basamak vardır; basamağın üstünde su sığdır. Havuzun derin kısmında frekansı {f} Hz olan düzlem dalgaların dalga boyu {l1} cm'dir. Dalgalar basamağa normalle {th1}° açıyla geliyor ve basamağın üstünde normalle {th2}° açı yapacak biçimde kırılıyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "There is a step on the bottom of a test pool; the water above the step is shallow. In the deep part of the pool plane waves of frequency {f} Hz have a wavelength of {l1} cm. The waves approach the step at an angle of {th1}° to the normal and are refracted above the step so that they make an angle of {th2}° with the normal. Answer the following questions.",
+            "Am Boden eines Versuchsbeckens gibt es eine Stufe; über der Stufe ist das Wasser flach. Im tiefen Teil des Beckens haben ebene Wellen der Frequenz {f} Hz eine Wellenlänge von {l1} cm. Die Wellen treffen unter einem Winkel von {th1}° zur Normalen auf die Stufe und werden über der Stufe so gebrochen, dass sie einen Winkel von {th2}° mit der Normalen bilden. Beantworte die folgenden Fragen.")),
+        },
+      ],
+    });
+  }
+
 })();

@@ -142,5 +142,17 @@ S["fiz12-dalga-legen-kirilma-hiz"] = (s) => {
   const g = 981; const v1 = Math.sqrt(g * s.h1), v2 = v1 * r; return (v2 * v2) / g;
 };
 
+S["fiz12-dalga-legen-yazili"] = {
+  parts: (() => {
+    const sn = (th) => (th === 30 ? 1 / 2 : th === 37 ? 3 / 5 : 4 / 5);   // dik üçgen kenar oranları
+    const u = (s) => (s.f * s.l1) / sn(s.th1);                             // sınır boyunca cephe izi hızı (Huygens)
+    return {
+      0: (s) => s.l1 / (1 / s.f),
+      1: (s) => u(s) * sn(s.th2),
+      2: (s) => (u(s) * sn(s.th2)) / s.f,
+    };
+  })(),
+};
+
 
 module.exports = S;
