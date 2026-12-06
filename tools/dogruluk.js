@@ -641,7 +641,14 @@ const SOLVERS = {
     if (k === 5) return s.B * s.I * s.L * Math.sin((30 * Math.PI) / 180);    // alanla 30° açı
     return s.B * s.I * s.L;
   },
-  "fiz-elektrostatik-dokunma": (s) => ((s.qK + s.qL) / 2 + s.qM) / 2,
+  "fiz-elektrostatik-dokunma": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return 2 * s.q - s.qK;                                       // tel: (qK + qL)/2 = q → qL
+    if (k === 3) return (((s.qA + s.qB) / 2 + s.qC) / 2 + s.qD) / 2;          // dört küre zinciri
+    if (k === 4) return s.qK / 4;                                             // nötr kürelerle: K→L: /2, K→M: /4 (M'nin yükü)
+    if (k === 5) return (s.qK + s.qL + s.qM) / 3;                             // üçü aynı anda
+    return ((s.qK + s.qL) / 2 + s.qM) / 2;
+  },
   "fiz-elektrik-karisik": (s) => {
     // düğüm gerilimi yöntemi (KB_NODAL); kurguya göre istenen büyüklük
     const k = s.kurgu || 1;
@@ -1007,8 +1014,24 @@ const SOLVERS = {
     if (s.kurgu === 5) return A * w * Math.sin(w * t);
     return Math.sqrt((s.k * (A * A - X * X)) / s.m);
   },
-  "fiz10-elektrostatik-kure-yaricap": (s) => { const Q = s.qK + s.qL, qKn = (Q * s.rK) / (s.rK + s.rL); return Q - qKn; },
-  "fiz10-elektrostatik-ardisik-dokunma": (s) => { let q = s.q; for (let i = 0; i < s.n; i++) q = (q + 0) / 2; return q; },
+  "fiz10-elektrostatik-kure-yaricap": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return s.qK - s.qK * s.rK / (s.rK + s.rL);                                            // yüksüz L: Q'dan K'nin payı çıkarılır
+    if (k === 3) { // K'nin son yükü verilmiş: V eşitliğinden rL, ikiye bölmeyle (q_K' = Q·rK/(rK+rL) azalan)
+      const Q = s.qK + s.qL; let lo = 1e-6, hi = 1e6; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if ((Q * s.rK) / (s.rK + m) > s.qKs === Q > 0) lo = m; else hi = m; } return (lo + hi) / 2;
+    }
+    if (k === 4) { const S = s.rK + s.rL + s.rM, qs = [s.rK, s.rL, s.rM].map((r) => (s.qK * r) / S); return qs[2]; } // potansiyel eşitliği: q_i / r_i sabit
+    if (k === 5) { const q1 = s.rK, q2 = s.rL; return (q1 / (s.rK * s.rK)) / (q2 / (s.rL * s.rL)); }     // q ∝ r ⇒ σ ∝ 1/r
+    const Q = s.qK + s.qL, qKn = (Q * s.rK) / (s.rK + s.rL); return Q - qKn;
+  },
+  "fiz10-elektrostatik-ardisik-dokunma": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) { let q = s.qs; for (let i = 0; i < s.n; i++) q *= 2; return q; }                  // ters: her dokunmada yarı → geriye ikiyle çarp
+    if (k === 3) { let q = s.q, ver = 0; for (let i = 0; i < s.n; i++) { q /= 2; ver += q; } return ver; } // nötr kürelere geçen toplam
+    if (k === 4) { let q = s.q; for (let i = 0; i < s.n; i++) q /= 2; return q; }                  // zincir: son küre
+    if (k === 5) return s.q / (s.n + 1);                                                            // hepsi aynı anda
+    let q = s.q; for (let i = 0; i < s.n; i++) q = (q + 0) / 2; return q;
+  },
   "fiz11-coulomb-denge-noktasi": (s) => {
     let lo = 1e-9, hi = s.d - 1e-9; const f = (x) => s.q1 / (x * x) - s.q2 / ((s.d - x) * (s.d - x));
     for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (f(mid) > 0) lo = mid; else hi = mid; }
