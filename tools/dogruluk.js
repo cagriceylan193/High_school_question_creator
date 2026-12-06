@@ -2454,6 +2454,12 @@ const SOLVERS = {
   },
   "fiz12-modern-fotoelektrik-siddet-esik-yargi": {
     statements: (s) => {
+      const kg = s.kurgu || 1, Ef = (l) => 1240 / l;
+      // kurgu 2 durdurma gerilimi (V = E_k/e), doyma akımı ∝ N, dalga boyu · 3 W = hc/λ₀ · 4 W = E − e·V₀ · 5 E < W: elektron yok (süre/şiddet etkisiz)
+      if (kg === 2) { const V = (l) => Ef(l) - s.W, shownV = s.s1 ? Math.round(V(s.lam) * 10) / 10 : Math.round(Ef(s.lam) * 10) / 10; return [Math.abs(shownV - V(s.lam)) < 0.051 && Math.abs(V(s.lam) - Ef(s.lam)) > 0.1, s.s2 === 1, V(s.lam2) > V(s.lam)]; }
+      if (kg === 3) { const W = Ef(s.lam0), shownW = s.s1 ? Math.round(W * 100) / 100 : Math.round(Ef(s.lam) * 100) / 100; return [Math.abs(shownW - W) < 0.0051, s.s2 === 1, Ef(s.lam2) > W]; }
+      if (kg === 4) { const W = Ef(s.lam) - s.V0, shownW = s.s1 ? Math.round(W * 10) / 10 : Math.round((Ef(s.lam) + s.V0) * 10) / 10; return [Math.abs(shownW - W) < 0.051, s.s2 === 1, Ef(s.lam) > s.W2]; }
+      if (kg === 5) return [s.s1 === 1, s.s2 === 1, Ef(s.lam2) > s.W];
       const E = 1240 / s.lam, Kmax = E - s.W, shown = s.s1 ? Math.round(Kmax * 10) / 10 : Math.round(E * 10) / 10;
       const Kafter = E - s.W;      // şiddet foton enerjisini değiştirmez
       return [Math.abs(shown - Kmax) < 0.051 && Math.abs(Kmax - E) > 0.1, s.s2 ? Math.abs(Kafter - Kmax) < 1e-12 : Math.abs(Kafter - s.k * Kmax) < 1e-12, 1240 / s.lam2 > s.W];

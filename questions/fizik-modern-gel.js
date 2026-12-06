@@ -209,6 +209,102 @@
       "Light of wavelength {lam} nm falls on a metal surface with a work function of {W} eV, and electrons are ejected. Therefore (h·c = 1240 eV·nm),",
       "Licht der Wellenlänge {lam} nm fällt auf eine Metalloberfläche mit der Austrittsarbeit {W} eV, und es werden Elektronen herausgelöst. Damit gilt (h·c = 1240 eV·nm):",
     ),
+    // Kurgular: 1 ana (E_k,maks, şiddet, başka dalga boyu); 2 fotosel: durdurma gerilimi, doyma akımı, dalga boyu değişimi;
+    // 3 eşik dalga boyu verilmiş yüzey; 4 ölçülen durdurma gerilimi ve başka metal; 5 foton enerjisi yetersiz (elektron sökülmüyor).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: fotosel, durdurma gerilimi ve doyma akımı
+        vars: {
+          lam: { values: [310, 400, 496] }, E: "1240 / lam", W: { min: 1.8, max: 4.6, step: 0.1 }, K: "E - W",
+          k: { values: [2, 3, 4] }, lam2: { values: [200, 248, 310, 400, 496, 620] }, E2: "1240 / lam2",
+          s1: { values: [0, 1] }, s2: { values: [0, 1] },
+        },
+        where: ["K >= 0.3", "lam2 != lam", "E2 - W >= 0.2"],
+        statements: [
+          { text: T("Durdurma gerilimi {if:s1|{K:1}|{E:1}} V'tur.", "The stopping voltage is {if:s1|{K:1}|{E:1}} V.", "Die Gegenspannung beträgt {if:s1|{K:1}|{E:1}} V."), truth: "s1" },
+          { text: T("Işığın şiddeti {k} katına çıkarılırsa doyma akımı {if:s2|{k} katına çıkar|değişmez}.", "If the intensity of the light is increased {k}-fold, the saturation current {if:s2|becomes {k} times as large|does not change}.", "Wird die Lichtintensität ver-{k}-facht, {if:s2|wird der Sättigungsstrom {k}-mal so groß|ändert sich der Sättigungsstrom nicht}."), truth: "s2" },
+          { text: T("Işığın dalga boyu {lam2} nm yapılırsa durdurma gerilimi artar.", "If the wavelength of the light is changed to {lam2} nm, the stopping voltage increases.", "Wird die Wellenlänge des Lichts auf {lam2} nm geändert, nimmt die Gegenspannung zu."), truth: "lam2 < lam" },
+        ],
+        // yanılgılar: durdurma gerilimi foton enerjisine (V cinsinden) eşit sanılır; şiddet akımı değiştirmez / dalga boyu ile gerilim doğru orantılı sanılır
+        lures: [["1 - s1", "s2", "lam2 < lam"], ["s1", "1 - s2", "lam2 > lam"]],
+        text: T(
+          "Katodunun bağlanma enerjisi {W} eV olan bir fotosele dalga boyu {lam} nm olan ışık düşürülüyor ve devrede fotoelektrik akım oluşuyor. Buna göre (h·c = 1240 eV·nm; yüzeyden çıkan her foton bir elektron söker, elektronların tümü anota ulaşır),",
+          "Light of wavelength {lam} nm falls on a photocell whose cathode has a work function of {W} eV, and a photoelectric current flows in the circuit. Therefore (h·c = 1240 eV·nm; every photon ejects one electron and all electrons reach the anode),",
+          "Licht der Wellenlänge {lam} nm fällt auf eine Fotozelle, deren Kathode die Austrittsarbeit {W} eV hat, und im Stromkreis fließt ein Fotostrom. Damit gilt (h·c = 1240 eV·nm; jedes Photon löst ein Elektron aus, alle Elektronen erreichen die Anode):"),
+        steps: {
+          tr: ["E = 1240 / {lam} = {E:2} eV; E<sub>k,maks</sub> = E − W = {K:1} eV; e·V<sub>0</sub> = E<sub>k,maks</sub> → V<sub>0</sub> = {K:1} V → I {if:s1|doğru|yanlış (bağlanma enerjisi çıkarılmamış)}.", "Şiddet artınca birim zamanda gelen foton, dolayısıyla sökülen elektron sayısı artar; doyma akımı şiddetle orantılı artar → II {if:s2|doğru|yanlış (akım değişmez sanılmış)}.", "Dalga boyu {lam2} nm → E<sub>2</sub> = {E2:2} eV, W = {W} eV'tan büyüktür. Foton enerjisi {if:lam2 < lam|artar|azalır} ({E:2} → {E2:2} eV), durdurma gerilimi {if:lam2 < lam|artar → III doğru.|azalır → III yanlış.}"],
+          en: ["E = 1240 / {lam} = {E:2} eV; E<sub>k,max</sub> = E − W = {K:1} eV; e·V<sub>0</sub> = E<sub>k,max</sub> → V<sub>0</sub> = {K:1} V → I is {if:s1|true|false (the work function was not subtracted)}.", "A higher intensity means more photons, hence more ejected electrons, per second; the saturation current grows in proportion → II is {if:s2|true|false (the current was assumed unchanged)}.", "Wavelength {lam2} nm → E<sub>2</sub> = {E2:2} eV, which exceeds W = {W} eV. The photon energy {if:lam2 < lam|increases|decreases} ({E:2} → {E2:2} eV), so the stopping voltage {if:lam2 < lam|increases → III is true.|decreases → III is false.}"],
+          de: ["E = 1240 / {lam} = {E:2} eV; E<sub>kin,max</sub> = E − W = {K:1} eV; e·U<sub>0</sub> = E<sub>kin,max</sub> → U<sub>0</sub> = {K:1} V → I ist {if:s1|richtig|falsch (die Austrittsarbeit wurde nicht abgezogen)}.", "Höhere Intensität bedeutet mehr Photonen und damit mehr herausgelöste Elektronen pro Sekunde; der Sättigungsstrom wächst proportional → II ist {if:s2|richtig|falsch (der Strom bleibe gleich)}.", "Wellenlänge {lam2} nm → E<sub>2</sub> = {E2:2} eV, größer als W = {W} eV. Die Photonenenergie {if:lam2 < lam|steigt|sinkt} ({E:2} → {E2:2} eV), die Gegenspannung {if:lam2 < lam|steigt → III ist richtig.|sinkt → III ist falsch.}"],
+        } },
+      { // 3: eşik dalga boyu verilmiş yüzey
+        vars: {
+          lam0: { values: [310, 400, 496, 620, 775] }, W: "1240 / lam0", lam: { values: [200, 248, 310, 400] }, E: "1240 / lam", K: "E - W",
+          lam2: { values: [200, 248, 310, 400, 496, 620, 775, 1000] },
+          s1: { values: [0, 1] }, s2: { values: [0, 1] },
+        },
+        where: ["K >= 0.3", "lam2 != lam0"],
+        statements: [
+          { text: T("Yüzeyin bağlanma enerjisi {if:s1|{W:2}|{E:2}} eV'tur.", "The work function of the surface is {if:s1|{W:2}|{E:2}} eV.", "Die Austrittsarbeit der Oberfläche beträgt {if:s1|{W:2}|{E:2}} eV."), truth: "s1" },
+          { text: T("Lazer yerine dalga boyu tam {lam0} nm olan ışık kullanılsaydı fotoelektronlar {if:s2|kinetik enerjisiz (E<sub>k</sub> = 0) çıkardı|{W:2} eV kinetik enerjiyle çıkardı}.", "If light of exactly {lam0} nm were used instead of the laser, the photoelectrons would leave {if:s2|with no kinetic energy (E<sub>k</sub> = 0)|with a kinetic energy of {W:2} eV}.", "Würde statt des Lasers Licht von genau {lam0} nm verwendet, träten die Photoelektronen {if:s2|ohne kinetische Energie (E<sub>kin</sub> = 0)|mit einer kinetischen Energie von {W:2} eV} aus."), truth: "s2" },
+          { text: T("Levhayı {lam2} nm dalga boylu ışıkla aydınlatmak da fotoelektron oluşturur.", "Illuminating the plate with light of {lam2} nm wavelength also produces photoelectrons.", "Auch eine Beleuchtung der Platte mit Licht der Wellenlänge {lam2} nm erzeugt Photoelektronen."), truth: "lam2 < lam0" },
+        ],
+        // yanılgılar: bağlanma enerjisi = gelen foton enerjisi; eşik dalga boyundan büyük dalga boyları da elektron sökerek sanılır
+        lures: [["1 - s1", "s2", "lam2 < lam0"], ["s1", "1 - s2", "lam2 > lam0"]],
+        text: T(
+          "Bir laboratuvarda eşik dalga boyu {lam0} nm olarak belirlenen bir metal levha, dalga boyu {lam} nm olan bir lazerle aydınlatılıyor ve levhadan fotoelektronlar çıkıyor. Buna göre (h·c = 1240 eV·nm),",
+          "In a laboratory a metal plate whose threshold wavelength has been determined as {lam0} nm is illuminated with a laser of wavelength {lam} nm, and photoelectrons leave the plate. Therefore (h·c = 1240 eV·nm),",
+          "In einem Labor wird eine Metallplatte, deren Grenzwellenlänge zu {lam0} nm bestimmt wurde, mit einem Laser der Wellenlänge {lam} nm beleuchtet, und es treten Photoelektronen aus. Damit gilt (h·c = 1240 eV·nm):"),
+        steps: {
+          tr: ["W = 1240 / λ<sub>0</sub> = 1240 / {lam0} = {W:2} eV; gelen foton E = 1240 / {lam} = {E:2} eV → I {if:s1|doğru|yanlış ({E:2} eV fotonun enerjisidir, bağlanma enerjisi değildir)}.", "Eşik dalga boyundaki ışığın fotonu elektronu ancak yüzeyden koparır: E<sub>k,maks</sub> = W − W = 0 → II {if:s2|doğru|yanlış (W kadar kinetik enerji kalmaz)}.", "Elektron sökülmesi için λ ≤ λ<sub>0</sub> olmalıdır: {lam2} {if:lam2 < lam0|<|>} {lam0} → III {if:lam2 < lam0|doğru|yanlış} (dalga boyu eşikten büyükse foton enerjisi W'dan küçüktür)."],
+          en: ["W = 1240 / λ<sub>0</sub> = 1240 / {lam0} = {W:2} eV; the incident photon has E = 1240 / {lam} = {E:2} eV → I is {if:s1|true|false ({E:2} eV is the photon energy, not the work function)}.", "A photon at the threshold wavelength only just frees the electron: E<sub>k,max</sub> = W − W = 0 → II is {if:s2|true|false (no kinetic energy of W remains)}.", "Ejection needs λ ≤ λ<sub>0</sub>: {lam2} {if:lam2 < lam0|<|>} {lam0} → III is {if:lam2 < lam0|true|false} (above the threshold wavelength the photon energy is less than W)."],
+          de: ["W = 1240 / λ<sub>0</sub> = 1240 / {lam0} = {W:2} eV; das einfallende Photon hat E = 1240 / {lam} = {E:2} eV → I ist {if:s1|richtig|falsch ({E:2} eV ist die Photonenenergie, nicht die Austrittsarbeit)}.", "Ein Photon bei der Grenzwellenlänge befreit das Elektron gerade eben: E<sub>kin,max</sub> = W − W = 0 → II ist {if:s2|richtig|falsch (es bleibt keine kinetische Energie von W übrig)}.", "Zum Herauslösen muss λ ≤ λ<sub>0</sub> sein: {lam2} {if:lam2 < lam0|<|>} {lam0} → III ist {if:lam2 < lam0|richtig|falsch} (oberhalb der Grenzwellenlänge ist die Photonenenergie kleiner als W)."],
+        } },
+      { // 4: ölçülen durdurma gerilimi
+        vars: {
+          lam: { values: [200, 248, 310, 400] }, E: "1240 / lam", V0: { min: 0.4, max: 2, step: 0.2 }, W: "E - V0", W2: { min: 1.8, max: 5, step: 0.1 },
+          s1: { values: [0, 1] }, s2: { values: [0, 1] },
+        },
+        where: ["W >= 1.6", "abs(E - W2) >= 0.2"],
+        statements: [
+          { text: T("Katodun bağlanma enerjisi {if:s1|{W:1}|{=E+V0:1}} eV'tur.", "The work function of the cathode is {if:s1|{W:1}|{=E+V0:1}} eV.", "Die Austrittsarbeit der Kathode beträgt {if:s1|{W:1}|{=E+V0:1}} eV."), truth: "s1" },
+          { text: T("Işığın şiddeti artırılırsa durdurma gerilimi {if:s2|değişmez|artar}.", "If the intensity of the light is increased, the stopping voltage {if:s2|does not change|increases}.", "Wird die Lichtintensität erhöht, {if:s2|ändert sich die Gegenspannung nicht|nimmt die Gegenspannung zu}."), truth: "s2" },
+          { text: T("Aynı ışık, bağlanma enerjisi {W2} eV olan başka bir metale düşürülürse elektron sökülür.", "If the same light falls on another metal with a work function of {W2} eV, electrons are ejected.", "Fällt dasselbe Licht auf ein anderes Metall mit der Austrittsarbeit {W2} eV, werden Elektronen herausgelöst."), truth: "E > W2" },
+        ],
+        // yanılgılar: W = E + V₀; şiddet gerilimi artırır / bağlanma enerjisi büyük olan metal daha kolay elektron verir
+        lures: [["1 - s1", "s2", "E > W2"], ["s1", "1 - s2", "E < W2"]],
+        text: T(
+          "Bir fotoselin katoduna dalga boyu {lam} nm olan ışık düşürülüyor ve fotoelektrik akımı sıfırlayan durdurma gerilimi {V0} V olarak ölçülüyor. Buna göre (h·c = 1240 eV·nm),",
+          "Light of wavelength {lam} nm falls on the cathode of a photocell, and the stopping voltage that brings the photocurrent to zero is measured as {V0} V. Therefore (h·c = 1240 eV·nm),",
+          "Licht der Wellenlänge {lam} nm fällt auf die Kathode einer Fotozelle, und die Gegenspannung, die den Fotostrom auf null bringt, wird zu {V0} V gemessen. Damit gilt (h·c = 1240 eV·nm):"),
+        steps: {
+          tr: ["Foton enerjisi E = 1240 / {lam} = {E:2} eV; e·V<sub>0</sub> = E<sub>k,maks</sub> = {V0} eV. W = E − E<sub>k,maks</sub> = {E:2} − {V0} = {W:1} eV → I {if:s1|doğru|yanlış (W = E + V<sub>0</sub> yazılmış)}.", "Şiddet yalnız foton sayısını değiştirir; her fotonun enerjisi ve E<sub>k,maks</sub> aynı kalır, durdurma gerilimi değişmez → II {if:s2|doğru|yanlış}.", "Başka metal için W<sub>2</sub> = {W2} eV; foton enerjisi {E:2} eV, {if:E > W2|W<sub>2</sub>'den büyüktür: elektron sökülür → III doğru.|W<sub>2</sub>'den küçüktür: elektron sökülmez → III yanlış.}"],
+          en: ["Photon energy E = 1240 / {lam} = {E:2} eV; e·V<sub>0</sub> = E<sub>k,max</sub> = {V0} eV. W = E − E<sub>k,max</sub> = {E:2} − {V0} = {W:1} eV → I is {if:s1|true|false (W = E + V<sub>0</sub> was used)}.", "The intensity changes only the number of photons; the energy of each photon and E<sub>k,max</sub> stay the same, so the stopping voltage does not change → II is {if:s2|true|false}.", "For the other metal W<sub>2</sub> = {W2} eV; the photon energy {E:2} eV is {if:E > W2|greater than W<sub>2</sub>: electrons are ejected → III is true.|less than W<sub>2</sub>: no electrons are ejected → III is false.}"],
+          de: ["Photonenenergie E = 1240 / {lam} = {E:2} eV; e·U<sub>0</sub> = E<sub>kin,max</sub> = {V0} eV. W = E − E<sub>kin,max</sub> = {E:2} − {V0} = {W:1} eV → I ist {if:s1|richtig|falsch (es wurde W = E + U<sub>0</sub> verwendet)}.", "Die Intensität ändert nur die Photonenzahl; Photonenenergie und E<sub>kin,max</sub> bleiben gleich, die Gegenspannung ändert sich nicht → II ist {if:s2|richtig|falsch}.", "Beim anderen Metall ist W<sub>2</sub> = {W2} eV; die Photonenenergie {E:2} eV ist {if:E > W2|größer als W<sub>2</sub>: Elektronen werden herausgelöst → III ist richtig.|kleiner als W<sub>2</sub>: Es werden keine Elektronen herausgelöst → III ist falsch.}"],
+        } },
+      { // 5: foton enerjisi bağlanma enerjisinden küçük, elektron sökülmüyor
+        vars: {
+          lam: { values: [496, 620, 775, 1000] }, E: "1240 / lam", W: { min: 1.8, max: 4.6, step: 0.1 },
+          k: { values: [2, 3, 5, 10] }, lam2: { values: [200, 248, 310, 400, 496, 620] }, E2: "1240 / lam2",
+          s1: { values: [0, 1] }, s2: { values: [0, 1] },
+        },
+        where: ["W - E >= 0.2", "lam2 != lam", "abs(E2 - W) >= 0.2"],
+        statements: [
+          { text: T("Işığın şiddeti {k} katına çıkarılırsa {if:s1|yine elektron sökülmez|elektron sökülmeye başlar}.", "If the intensity of the light is increased {k}-fold, {if:s1|still no electrons are ejected|electrons start to be ejected}.", "Wird die Lichtintensität ver-{k}-facht, {if:s1|werden weiterhin keine Elektronen herausgelöst|beginnen Elektronen herausgelöst zu werden}."), truth: "s1" },
+          { text: T("Işık yüzeye daha uzun süre düşürülürse {if:s2|yine elektron sökülmez|elektronlar enerji biriktirerek sökülür}.", "If the light falls on the surface for a longer time, {if:s2|still no electrons are ejected|electrons are ejected after they build up energy}.", "Fällt das Licht länger auf die Oberfläche, {if:s2|werden weiterhin keine Elektronen herausgelöst|werden Elektronen herausgelöst, nachdem sie Energie angesammelt haben}."), truth: "s2" },
+          { text: T("Lazer {lam2} nm dalga boylu bir lazerle değiştirilirse devreden akım geçer.", "If the laser is replaced by one of wavelength {lam2} nm, a current flows in the circuit.", "Wird der Laser durch einen mit der Wellenlänge {lam2} nm ersetzt, fließt ein Strom im Stromkreis."), truth: "E2 > W" },
+        ],
+        // yanılgılar: yeterince şiddetli ya da uzun süre ışık eninde sonunda elektron sökerek sanılır
+        lures: [["1 - s1", "1 - s2", "E2 > W"], ["1 - s1", "s2", "lam2 > lam"]],
+        text: T(
+          "Bir fotosel katodunun bağlanma enerjisi {W} eV'tur. Katot, {lam} nm dalga boylu bir diyot lazerle aydınlatılıyor ve devreden hiç akım geçmiyor. Buna göre (h·c = 1240 eV·nm),",
+          "The cathode of a photocell has a work function of {W} eV. It is illuminated with a diode laser of wavelength {lam} nm, and no current at all flows in the circuit. Therefore (h·c = 1240 eV·nm),",
+          "Die Kathode einer Fotozelle hat die Austrittsarbeit {W} eV. Sie wird mit einem Diodenlaser der Wellenlänge {lam} nm beleuchtet, und im Stromkreis fließt überhaupt kein Strom. Damit gilt (h·c = 1240 eV·nm):"),
+        steps: {
+          tr: ["Foton enerjisi E = 1240 / {lam} = {E:2} eV, W = {W} eV'tan küçüktür; bir elektron yalnız bir fotonun enerjisini alır, bu yetmez.", "Şiddet artınca yalnız foton sayısı artar, her fotonun enerjisi değişmez → I {if:s1|doğru|yanlış}. Süre uzayınca da fotonların enerjisi birikmez → II {if:s2|doğru|yanlış (enerji birikmesi olmaz)}.", "Dalga boyu {lam2} nm → E<sub>2</sub> = {E2:2} eV, W = {W} eV'tan {if:E2 > W|büyüktür: elektron sökülür → III doğru.|küçüktür: elektron sökülmez → III yanlış.}"],
+          en: ["The photon energy E = 1240 / {lam} = {E:2} eV is less than W = {W} eV; an electron absorbs the energy of only one photon, and this is not enough.", "A higher intensity only means more photons; the energy of each photon stays the same → I is {if:s1|true|false}. A longer time does not let the photon energies add up → II is {if:s2|true|false (energy is not stored up)}.", "Wavelength {lam2} nm → E<sub>2</sub> = {E2:2} eV, which is {if:E2 > W|greater than W = {W} eV: electrons are ejected → III is true.|less than W = {W} eV: no electrons are ejected → III is false.}"],
+          de: ["Die Photonenenergie E = 1240 / {lam} = {E:2} eV ist kleiner als W = {W} eV; ein Elektron nimmt die Energie nur eines Photons auf, das reicht nicht.", "Höhere Intensität bedeutet nur mehr Photonen; die Energie jedes Photons bleibt gleich → I ist {if:s1|richtig|falsch}. Auch mit längerer Zeit addieren sich die Photonenenergien nicht → II ist {if:s2|richtig|falsch (Energie wird nicht angesammelt)}.", "Wellenlänge {lam2} nm → E<sub>2</sub> = {E2:2} eV, das ist {if:E2 > W|größer als W = {W} eV: Elektronen werden herausgelöst → III ist richtig.|kleiner als W = {W} eV: Es werden keine Elektronen herausgelöst → III ist falsch.}"],
+        } },
+    ],
   });
 
   // ---------- 4) Üç deneyde durdurma gerilimi sıralaması (yanılgılı) ----------
