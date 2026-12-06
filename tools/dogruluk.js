@@ -2120,6 +2120,34 @@ const SOLVERS = {
   },
   "fiz10-elektroskop-topraklama-yargi": {
     statements: (s) => {
+      const k = s.kurgu || 1;
+      if (k === 2) { // yüklü elektroskop topraklanır: fazla yük gider → yüksüz; bağlantı sürerken çubuk yapraklarda etki yapmaz
+        const flowIn = s.r === 0;                      // (+) elektroskop elektron alır
+        const I = s.a1 === 0 ? flowIn : s.a1 === 1 ? !flowIn : false;
+        return [I, s.a2 === 2, s.o === 0 ? s.a3 === 0 : s.a3 === 1];
+      }
+      if (k === 3) { // yalıtkan ayaklı küre: çubuk etkisi + toprak
+        const rod = s.r === 0 ? +1 : -1, flowIn = rod > 0, q = s.o === 1 ? 0 : -rod;
+        const I = s.a1 === 0 ? flowIn : s.a1 === 1 ? !flowIn : false;
+        const II = s.a2 === 0 ? q > 0 : s.a2 === 1 ? q < 0 : q === 0;
+        const zr = s.z === 0 ? +1 : -1, attract = q === 0 || q * zr < 0;
+        return [I, II, (s.a3 === 1) === attract];
+      }
+      if (k === 4) { // paratoner: topraklıysa tamamı bulutun tersi yüklenir, değilse yalnız ayrışır
+        const cl = s.b === 0 ? +1 : -1, grounded = s.h === 0;
+        const flow = grounded ? (cl > 0 ? 0 : 1) : 2;  // 0 topraktan içeri, 1 dışarı, 2 yok
+        const tot = grounded ? -cl : 0;
+        const II = s.a2 === 0 ? tot > 0 : s.a2 === 1 ? tot < 0 : tot === 0;
+        const endSign = s.t3 === 0 ? -cl : grounded ? -cl : +cl; // uç: zıt; alt uç: topraklıysa zıt, değilse aynı
+        return [s.a1 === flow, II, (s.i3 === 0) === (endSign === -cl)];
+      }
+      if (k === 5) { // tanker: metal zincir boşaltır, plastik kemer boşaltmaz
+        const qs = s.q === 0 ? +1 : -1, metal = s.z === 0;
+        const flow = metal ? (qs > 0 ? 0 : 1) : 2;
+        const tot = metal ? 0 : qs;
+        const II = s.a2 === 0 ? tot > 0 : s.a2 === 1 ? tot < 0 : tot === 0;
+        return [s.a1 === flow, II, s.a3 === (metal ? 0 : 2)];
+      }
       const rod = s.r === 0 ? +1 : -1;                 // çubuğun işareti
       const flowIn = rod > 0;                          // (+) çubuk elektron çeker: topraktan içeri akar
       const final = s.o === 0 ? -rod : 0;              // önce parmak çekilirse çubuğa zıt yük kalır
@@ -3148,6 +3176,28 @@ const SOLVERS = {
   },
   "fiz10-elektrostatik-etki-iki-kure-yargi": {
     statements: (s) => {
+      const k = s.kurgu || 1, rodS = s.r ? 1 : -1;
+      if (k === 2) { // K–L–M dizisi: yakın uç −çubuk, uzak uç +çubuk, orta nötr
+        const qK = s.yk === 0 ? -rodS : rodS, qM = -qK;
+        const kSgn = s.a1 === 0 ? qK > 0 : s.a1 === 1 ? qK < 0 : qK === 0;
+        return [kSgn, s.s2 === 1, s.s3 === 1];             // L yüksüz; K = −M; toplam 0; yarıya inme / aynı işaretli yüklenme doğru
+      }
+      if (k === 3) { // topraklama: net yük −çubuk; küreler aynı işaretli, toplam ≠ 0, yeniden dokununca yük korunur
+        const net = -rodS;
+        return [(s.p1 === 1) === (net < 0), s.s2 === 1, s.s3 === 1];
+      }
+      if (k === 4) { // iletim: küreler çubukla aynı işaretli, eşit
+        const II = s.s2 === 1;
+        const III = s.v3 === 0 ? s.s3 === 1 : (s.a3 === 0) === (rodS < 0); // elektron yönü: (−) çubuk → küre
+        return [(s.p1 === 1) === (rodS > 0), II, III];
+      }
+      if (k === 5) { // sıra: cisim önce çekilirse sistem yüksüz
+        const qK = s.o === 0 ? -rodS : 0;
+        const I = (s.p1 === 1) === (rodS < 0);           // yakın küre −çubuk işaretli yük toplar
+        const II = s.a2 === 0 ? qK > 0 : s.a2 === 1 ? qK < 0 : qK === 0;
+        const III = s.a3 === (s.o === 0 ? 0 : 2);        // zıt yüklü → çekim; yüksüz → kuvvet yok
+        return [I, II, III];
+      }
       const rod = s.r ? 1 : -1, near = s.yk ? "L" : "K";
       const qK = near === "K" ? -rod : rod, qL = -qK;    // eşit büyüklükte zıt yükler
       // II: v2 = 0 büyüklükler eşit, 1 toplam sıfır, 2 elektron fazlası/eksiği eşit ; III: her biçimde yeniden dokununca yük (qK + qL)/2

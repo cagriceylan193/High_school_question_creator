@@ -255,6 +255,249 @@
       "A {if:r == 0|glass rod charged positively (+) by rubbing with silk|ebonite rod charged negatively (−) by rubbing with wool} is brought near the knob of an uncharged electroscope without touching it. Without moving the rod, {if:g == 0|the knob is touched with a finger (the electroscope is earthed through the human body)|the knob is connected to the earth with a conducting wire}. Then {if:o == 0|first {if:g == 0|the finger is taken away|the wire is disconnected from the knob} and after that the rod is removed|first the rod is removed and after that {if:g == 0|the finger is taken away|the wire is disconnected from the knob}}.",
       "Einem ungeladenen Elektroskop wird {if:r == 0|ein durch Reiben mit Seide positiv (+) geladener Glasstab|ein durch Reiben mit Wolle negativ (−) geladener Hartgummistab} genähert, ohne den Knopf zu berühren. Ohne den Stab zu bewegen, {if:g == 0|berührt man den Knopf mit dem Finger (das Elektroskop wird über den Körper geerdet)|verbindet man den Knopf über einen leitenden Draht mit der Erde}. Danach {if:o == 0|wird zuerst {if:g == 0|der Finger weggenommen|der Draht vom Knopf gelöst} und anschließend der Stab entfernt|wird zuerst der Stab entfernt und anschließend {if:g == 0|der Finger weggenommen|der Draht vom Knopf gelöst}}.",
     ),
+    // Kurgular: etkiyle yükleme (özgün), yüklü elektroskobun topraklanması, yalıtkan ayaklı iletken küre, paratoner (topraklı/yalıtılmış), akaryakıt tankeri (metal zincir/plastik kemer)
+    scenarios: [
+      {},
+      {
+        vars: {
+          r: { values: [0, 1] },        // elektroskobun yükü: 0 → (+), 1 → (−)
+          g: { values: [0, 1] },        // 0 → parmakla, 1 → iletken telle topraklama
+          o: { values: [0, 1] },        // III: 0 → bağlantı sürerken, 1 → bağlantı kesildikten sonra çubuk yaklaştırılır
+          z: { values: [0, 1] },        // çubuk: 0 → (+) cam, 1 → (−) ebonit
+          c1: { values: [0, 1] }, w1: { values: [0, 1] }, c2: { values: [0, 1] }, w2: { values: [0, 1] }, a3: { values: [0, 1] },
+          a1: "if(c1 == 1, r, if(w1 == 0, 1 - r, 2))",   // 0 → topraktan elektroskoba elektron, 1 → tersi, 2 → proton
+          a2: "if(c2 == 1, 2, w2)",                      // bağlantı kesilince: 2 → yüksüz, 0/1 → (+)/(−)
+        },
+        statements: [
+          {
+            text: T(
+              "{if:g == 0|Parmak topuza dokunduğu|Topuz toprağa bağlandığı} anda {if:a1 == 0|topraktan elektroskoba elektron geçer|{if:a1 == 1|elektroskoptan toprağa elektron geçer|elektroskoptan toprağa proton geçer}}.",
+              "At the moment {if:g == 0|the finger touches the knob|the knob is connected to the earth}, {if:a1 == 0|electrons flow from the earth to the electroscope|{if:a1 == 1|electrons flow from the electroscope to the earth|protons flow from the electroscope to the earth}}.",
+              "In dem Moment, in dem {if:g == 0|der Finger den Knopf berührt|der Knopf mit der Erde verbunden wird}, {if:a1 == 0|fließen Elektronen von der Erde zum Elektroskop|{if:a1 == 1|fließen Elektronen vom Elektroskop zur Erde|fließen Protonen vom Elektroskop zur Erde}}.",
+            ),
+            truth: "(a1 == 0 and r == 0) or (a1 == 1 and r == 1)",
+          },
+          {
+            text: T(
+              "Bağlantı kesildiğinde elektroskop {if:a2 == 0|pozitif (+) yüklü kalır|{if:a2 == 1|negatif (−) yüklü kalır|yüksüzdür}}.",
+              "When the connection is broken, the electroscope {if:a2 == 0|stays positively (+) charged|{if:a2 == 1|stays negatively (−) charged|is uncharged}}.",
+              "Wird die Verbindung getrennt, {if:a2 == 0|bleibt das Elektroskop positiv (+) geladen|{if:a2 == 1|bleibt das Elektroskop negativ (−) geladen|ist das Elektroskop ungeladen}}.",
+            ),
+            truth: "a2 == 2",
+          },
+          {
+            text: T(
+              "Bağlantı {if:o == 0|sürerken|kesildikten sonra} topuza dokundurulmadan {if:z == 0|(+) yüklü bir cam çubuk|(−) yüklü bir ebonit çubuk} yaklaştırılırsa yapraklar {if:a3 == 1|açılır|kapalı kalır}.",
+              "If {if:z == 0|a (+) glass rod|a (−) ebonite rod} is brought near the knob without touching it {if:o == 0|while the connection is still there|after the connection has been broken}, the leaves {if:a3 == 1|spread apart|stay closed}.",
+              "Wird {if:z == 0|ein (+) geladener Glasstab|ein (−) geladener Hartgummistab} dem Knopf {if:o == 0|bei bestehender Verbindung|nach dem Trennen der Verbindung} genähert, ohne ihn zu berühren, {if:a3 == 1|spreizen sich die Blättchen|bleiben die Blättchen geschlossen}.",
+            ),
+            truth: "(o == 0 and a3 == 0) or (o == 1 and a3 == 1)",
+          },
+        ],
+        text: T(
+          "Yaprakları açık olan ve {if:r == 0|pozitif (+)|negatif (−)} yüklü bir elektroskobun topuzuna {if:g == 0|parmakla dokunuluyor (elektroskop insan vücudu üzerinden topraklanıyor)|iletken bir telin ucu bağlanıyor, telin öbür ucu toprağa gömülü metal bir levhaya bağlıdır}. Yapraklar kapandıktan sonra parmak (tel) topuzdan ayrılıyor. Buna göre,",
+          "The leaves of an electroscope that is {if:r == 0|positively (+)|negatively (−)} charged are spread apart. {if:g == 0|The knob is touched with a finger (the electroscope is earthed through the human body)|A conducting wire is connected to the knob; its other end is connected to a metal plate buried in the ground}. After the leaves have closed, the finger (wire) is taken away from the knob. Accordingly,",
+          "Die Blättchen eines {if:r == 0|positiv (+)|negativ (−)} geladenen Elektroskops sind gespreizt. {if:g == 0|Der Knopf wird mit dem Finger berührt (das Elektroskop wird über den Körper geerdet)|An den Knopf wird ein leitender Draht angeschlossen, dessen anderes Ende mit einer in der Erde vergrabenen Metallplatte verbunden ist}. Nachdem sich die Blättchen geschlossen haben, wird der Finger (der Draht) vom Knopf entfernt. Demnach gilt:",
+        ),
+        steps: {
+          tr: [
+            "Yüklü elektroskop topraklanınca fazla yük toprağa akar. {if:r == 0|(+) yüklü elektroskopta elektron eksiği vardır: elektronlar topraktan elektroskoba geçer|(−) yüklü elektroskopta elektron fazlası vardır: elektronlar elektroskoptan toprağa geçer}. Katılarda yer değiştiren elektrondur, proton değil. → I yargısının doğru biçimi: elektron {if:r == 0|topraktan elektroskoba|elektroskoptan toprağa} geçer.",
+            "Yük nötrlenince yapraklar kapanır. Bağlantı bundan sonra kesildiğinde elektroskopta artık fazla ya da eksik yük kalmadığından elektroskop yüksüzdür (II yargısının doğrusu: yüksüzdür).",
+            "{if:o == 0|Bağlantı sürerken yüklü çubuk yaklaşırsa elektroskop topraklı olduğundan etkiyle ayrışan yük toprağa gider/topraktan gelir; elektroskop yüksüz kalır ve yapraklar kapalıdır.|Bağlantı kesilmiş, yüksüz ve yalıtılmış elektroskopa yüklü çubuk yaklaşınca etki ile elektriklenme olur: topuz ve yapraklar zıt işaret kazanır, aynı işaretli yapraklar birbirini iter ve açılır (çubuğun işareti önemsizdir).}",
+          ],
+          en: [
+            "When a charged electroscope is earthed, the excess charge flows to the earth. {if:r == 0|The (+) electroscope lacks electrons: electrons flow from the earth to the electroscope|The (−) electroscope has excess electrons: electrons flow from the electroscope to the earth}. In solids the moving charges are electrons, not protons. → Correct form of statement I: electrons flow {if:r == 0|from the earth to the electroscope|from the electroscope to the earth}.",
+            "When the charge is neutralised, the leaves close. When the connection is then broken, there is no excess or shortage of charge left, so the electroscope is uncharged (correct form of statement II: it is uncharged).",
+            "{if:o == 0|If a charged rod is brought near while the connection is there, the electroscope is earthed, so the charge separated by induction flows to or from the earth; the electroscope stays uncharged and the leaves stay closed.|If a charged rod is brought near the uncharged, insulated electroscope (connection broken), induction occurs: knob and leaves get opposite signs, the like-charged leaves repel and spread apart (the sign of the rod does not matter).}",
+          ],
+          de: [
+            "Wird ein geladenes Elektroskop geerdet, fließt die überschüssige Ladung zur Erde. {if:r == 0|Das (+) Elektroskop hat Elektronenmangel: Elektronen fließen von der Erde zum Elektroskop|Das (−) Elektroskop hat Elektronenüberschuss: Elektronen fließen vom Elektroskop zur Erde}. In Festkörpern bewegen sich Elektronen, keine Protonen. → Richtige Form von Aussage I: Elektronen fließen {if:r == 0|von der Erde zum Elektroskop|vom Elektroskop zur Erde}.",
+            "Ist die Ladung ausgeglichen, schließen sich die Blättchen. Trennt man danach die Verbindung, bleibt weder Überschuss noch Mangel; das Elektroskop ist ungeladen (richtige Form von Aussage II: ungeladen).",
+            "{if:o == 0|Nähert man bei bestehender Verbindung einen geladenen Stab, ist das Elektroskop geerdet: Die durch Influenz getrennte Ladung fließt zur oder von der Erde; das Elektroskop bleibt ungeladen, die Blättchen bleiben geschlossen.|Nähert man einen geladenen Stab dem ungeladenen, isolierten Elektroskop (Verbindung getrennt), tritt Influenz auf: Knopf und Blättchen erhalten entgegengesetzte Vorzeichen, die gleichnamig geladenen Blättchen stoßen sich ab und spreizen sich (das Vorzeichen des Stabes ist unwichtig).}",
+          ],
+        },
+      },
+      {
+        vars: {
+          r: { values: [0, 1] },        // çubuk: 0 → (+), 1 → (−)
+          o: { values: [0, 1] },        // 0 → önce tel ayrılır sonra çubuk uzaklaşır, 1 → önce çubuk uzaklaşır
+          g: { values: [0, 1] },        // 0 → su borusuna bağlı tel, 1 → ucu toprağa gömülü metal çubuk
+          z: { values: [0, 1] },        // sonradan yaklaştırılan çubuk: 0 → (+), 1 → (−)
+          c1: { values: [0, 1] }, w1: { values: [0, 1] }, c2: { values: [0, 1] }, w2: { values: [0, 1] }, a3: { values: [0, 1] },
+          a1: "if(c1 == 1, r, if(w1 == 0, 1 - r, 2))",
+          fin: "if(o == 1, 2, if(r == 0, 1, 0))",
+          a2: "if(c2 == 1, fin, if(fin == 0, 1 + w2, if(fin == 1, 2 * w2, w2)))",
+        },
+        statements: [
+          {
+            text: T(
+              "Küre toprağa bağlandığı anda {if:a1 == 0|topraktan küreye elektron geçer|{if:a1 == 1|küreden toprağa elektron geçer|topraktan küreye proton geçer}}.",
+              "At the moment the sphere is connected to the earth, {if:a1 == 0|electrons flow from the earth to the sphere|{if:a1 == 1|electrons flow from the sphere to the earth|protons flow from the earth to the sphere}}.",
+              "In dem Moment, in dem die Kugel mit der Erde verbunden wird, {if:a1 == 0|fließen Elektronen von der Erde zur Kugel|{if:a1 == 1|fließen Elektronen von der Kugel zur Erde|fließen Protonen von der Erde zur Kugel}}.",
+            ),
+            truth: "(a1 == 0 and r == 0) or (a1 == 1 and r == 1)",
+          },
+          {
+            text: T(
+              "Son durumda küre {if:a2 == 0|pozitif (+) yüklüdür|{if:a2 == 1|negatif (−) yüklüdür|yüksüzdür}}.",
+              "Finally the sphere is {if:a2 == 0|positively (+) charged|{if:a2 == 1|negatively (−) charged|uncharged}}.",
+              "Am Ende ist die Kugel {if:a2 == 0|positiv (+) geladen|{if:a2 == 1|negativ (−) geladen|ungeladen}}.",
+            ),
+            truth: "a2 == fin",
+          },
+          {
+            text: T(
+              "Son durumda küreye {if:z == 0|(+) yüklü bir cam çubuk|(−) yüklü bir ebonit çubuk} yaklaştırılırsa küre çubuğu {if:a3 == 1|çeker|iter}.",
+              "In the final state, if {if:z == 0|a (+) glass rod|a (−) ebonite rod} is brought near the sphere, the sphere {if:a3 == 1|attracts|repels} the rod.",
+              "Nähert man der Kugel im Endzustand {if:z == 0|einen (+) geladenen Glasstab|einen (−) geladenen Hartgummistab}, {if:a3 == 1|zieht die Kugel den Stab an|stößt die Kugel den Stab ab}.",
+            ),
+            truth: "(a3 == 1) == (fin == 2 or fin != z)",
+          },
+        ],
+        text: T(
+          "Yalıtkan ayaklı, yüksüz bir iletken kürenin yanına, küreye dokundurulmadan {if:r == 0|ipek kumaşa sürtülmüş (+) yüklü bir cam çubuk|yünlü kumaşa sürtülmüş (−) yüklü bir ebonit çubuk} getiriliyor. Çubuk yerinden oynatılmadan küre, {if:g == 0|bir su borusuna bağlı iletken telle|ucu toprağa gömülü bir metal çubuğa bağlı telle} toprağa bağlanıyor. Ardından {if:o == 0|önce tel küreden ayrılıyor, sonra çubuk uzaklaştırılıyor|önce çubuk uzaklaştırılıyor, sonra tel küreden ayrılıyor}. Buna göre,",
+          "Next to an uncharged conducting sphere on an insulating stand, {if:r == 0|a (+) glass rod charged by rubbing with silk|a (−) ebonite rod charged by rubbing with wool} is brought without touching the sphere. Without moving the rod, the sphere is connected to the earth {if:g == 0|with a conducting wire attached to a water pipe|with a wire attached to a metal rod buried in the ground}. Then {if:o == 0|first the wire is disconnected from the sphere and after that the rod is removed|first the rod is removed and after that the wire is disconnected from the sphere}. Accordingly,",
+          "Neben eine ungeladene leitende Kugel auf einem Isolierfuß wird, ohne die Kugel zu berühren, {if:r == 0|ein mit Seide geriebener, (+) geladener Glasstab|ein mit Wolle geriebener, (−) geladener Hartgummistab} gebracht. Ohne den Stab zu bewegen, wird die Kugel {if:g == 0|mit einem leitenden Draht an einem Wasserrohr|mit einem Draht an einem in der Erde steckenden Metallstab} geerdet. Danach {if:o == 0|wird zuerst der Draht von der Kugel gelöst und anschließend der Stab entfernt|wird zuerst der Stab entfernt und anschließend der Draht von der Kugel gelöst}. Demnach gilt:",
+        ),
+        steps: {
+          tr: [
+            "Çubuk yaklaşınca küre etki ile kutuplanır: {if:r == 0|(+) çubuğa bakan yüzde elektron birikir, uzak yüz (+) olur|(−) çubuğa bakan yüzde elektron azalır (+), uzak yüz (−) olur}. Toprak bağlantısıyla uzak yüzdeki yük toprağa gider: elektron {if:r == 0|topraktan küreye|küreden toprağa} geçer (proton geçmez).",
+            "{if:o == 0|Tel çubuk yakındayken ayrılırsa küre çubuğa zıt, {if:r == 0|(−)|(+)} yüklü kalır; çubuk uzaklaşınca bu yük kürenin her yerine dağılır.|Çubuk önce uzaklaşırsa elektronlar tel üzerinden geri döner; tel ayrıldığında küre yüksüzdür.}",
+            "Son durumda küre {if:o == 0|{if:r == 0|(−)|(+)} yüklüdür: aynı işaretli çubuğu iter, zıt işaretli çubuğu çeker|yüksüzdür: yüksüz iletken, yüklü çubuğu işareti ne olursa olsun etki ile elektriklenerek çeker}.",
+          ],
+          en: [
+            "When the rod comes near, the sphere is polarised by induction: {if:r == 0|electrons gather on the face towards the (+) rod, the far face becomes (+)|the face towards the (−) rod loses electrons (+), the far face becomes (−)}. Through the earth connection the charge on the far face leaves: electrons flow {if:r == 0|from the earth to the sphere|from the sphere to the earth} (protons do not move).",
+            "{if:o == 0|If the wire is disconnected while the rod is near, the sphere stays charged opposite to the rod, {if:r == 0|(−)|(+)}; when the rod is removed this charge spreads over the whole sphere.|If the rod is removed first, the electrons flow back through the wire; when the wire is disconnected the sphere is uncharged.}",
+            "In the final state the sphere is {if:o == 0|{if:r == 0|(−)|(+)} charged: it repels a rod of the same sign and attracts a rod of the opposite sign|uncharged: an uncharged conductor attracts a charged rod of either sign by induction}.",
+          ],
+          de: [
+            "Beim Nähern des Stabes wird die Kugel durch Influenz polarisiert: {if:r == 0|Elektronen sammeln sich auf der dem (+) Stab zugewandten Seite, die abgewandte Seite wird (+)|die dem (−) Stab zugewandte Seite verliert Elektronen (+), die abgewandte Seite wird (−)}. Über die Erdverbindung verlässt die Ladung der abgewandten Seite die Kugel: Elektronen fließen {if:r == 0|von der Erde zur Kugel|von der Kugel zur Erde} (Protonen bewegen sich nicht).",
+            "{if:o == 0|Wird der Draht gelöst, solange der Stab nah ist, bleibt die Kugel entgegengesetzt zum Stab, {if:r == 0|(−)|(+)}, geladen; nach dem Entfernen des Stabes verteilt sich diese Ladung über die ganze Kugel.|Wird zuerst der Stab entfernt, fließen die Elektronen über den Draht zurück; nach dem Lösen des Drahtes ist die Kugel ungeladen.}",
+            "Im Endzustand ist die Kugel {if:o == 0|{if:r == 0|(−)|(+)} geladen: Sie stößt einen gleichnamig geladenen Stab ab und zieht einen ungleichnamig geladenen an|ungeladen: Ein ungeladener Leiter zieht einen geladenen Stab durch Influenz an, gleich welchen Vorzeichens}.",
+          ],
+        },
+      },
+      {
+        vars: {
+          b: { values: [0, 1] },        // bulut: 0 → (+), 1 → (−)
+          h: { values: [0, 1] },        // 0 → topraklama teli bağlı, 1 → tel kopuk (paratoner yalıtılmış)
+          t3: { values: [0, 1] },       // III: 0 → sivri uç, 1 → alt uç
+          i3: { values: [0, 1] },       // 0 → bulutla zıt işaretli, 1 → bulutla aynı işaretli
+          c1: { values: [0, 1] }, w1: { values: [0, 1] }, c2: { values: [0, 1] }, w2: { values: [0, 1] },
+          a1: "if(c1 == 1, if(h == 1, 2, b), if(h == 1, w1, if(w1 == 0, 1 - b, 2)))",      // 0 → topraktan paratonere, 1 → paratonerden toprağa, 2 → geçiş yok
+          fin: "if(h == 1, 2, 1 - b)",                                                       // paratonerin toplam yükü: 0 → (+), 1 → (−), 2 → sıfır
+          a2: "if(c2 == 1, fin, if(fin == 0, 1 + w2, if(fin == 1, 2 * w2, w2)))",
+        },
+        statements: [
+          {
+            text: T(
+              "Bulut yaklaşırken paratoner ile toprak arasında {if:a1 == 0|topraktan paratonere elektron geçer|{if:a1 == 1|paratonerden toprağa elektron geçer|elektron geçişi olmaz}}.",
+              "While the cloud approaches, {if:a1 == 0|electrons flow from the earth to the lightning rod|{if:a1 == 1|electrons flow from the lightning rod to the earth|no electrons flow between the lightning rod and the earth}}.",
+              "Während sich die Wolke nähert, {if:a1 == 0|fließen Elektronen von der Erde zum Blitzableiter|{if:a1 == 1|fließen Elektronen vom Blitzableiter zur Erde|fließen zwischen Blitzableiter und Erde keine Elektronen}}.",
+            ),
+            truth: "(h == 0 and a1 == 0 and b == 0) or (h == 0 and a1 == 1 and b == 1) or (h == 1 and a1 == 2)",
+          },
+          {
+            text: T(
+              "Bulut yakınken paratonerin toplam yükü {if:a2 == 0|pozitiftir (+)|{if:a2 == 1|negatiftir (−)|sıfırdır}}.",
+              "While the cloud is near, the total charge of the lightning rod is {if:a2 == 0|positive (+)|{if:a2 == 1|negative (−)|zero}}.",
+              "Solange die Wolke nah ist, ist die Gesamtladung des Blitzableiters {if:a2 == 0|positiv (+)|{if:a2 == 1|negativ (−)|null}}.",
+            ),
+            truth: "a2 == fin",
+          },
+          {
+            text: T(
+              "Bulut yakınken paratonerin {if:t3 == 0|sivri ucu|toprağa bakan alt ucu} bulutla {if:i3 == 0|zıt|aynı} işaretlidir.",
+              "While the cloud is near, the {if:t3 == 0|pointed tip|lower end facing the ground} of the lightning rod has a sign {if:i3 == 0|opposite to|the same as} that of the cloud.",
+              "Solange die Wolke nah ist, hat {if:t3 == 0|die Spitze|das zum Boden zeigende untere Ende} des Blitzableiters {if:i3 == 0|das entgegengesetzte|dasselbe} Vorzeichen wie die Wolke.",
+            ),
+            truth: "(t3 == 0 and i3 == 0) or (t3 == 1 and ((h == 0 and i3 == 0) or (h == 1 and i3 == 1)))",
+          },
+        ],
+        text: T(
+          "Bir binanın çatısındaki metal paratoner, {if:h == 0|iletken bir telle toprağa bağlıdır|topraklama teli kopmuş olduğundan yer ile iletken bağlantısı yoktur}. Paratonerin üzerine {if:b == 0|pozitif (+)|negatif (−)} yüklü bir fırtına bulutu yaklaşıyor. Buna göre,",
+          "The metal lightning rod on the roof of a building {if:h == 0|is connected to the ground by a conducting wire|has no conducting connection to the ground because its earthing wire is broken}. A {if:b == 0|positively (+)|negatively (−)} charged storm cloud approaches the rod. Accordingly,",
+          "Der Blitzableiter aus Metall auf dem Dach eines Gebäudes {if:h == 0|ist über einen leitenden Draht mit der Erde verbunden|hat keine leitende Verbindung zur Erde, weil sein Erdungsdraht gerissen ist}. Eine {if:b == 0|positiv (+)|negativ (−)} geladene Gewitterwolke nähert sich dem Blitzableiter. Demnach gilt:",
+        ),
+        steps: {
+          tr: [
+            "Bulut yaklaşınca paratonerde etki ile elektriklenme olur: {if:b == 0|(+) bulut elektronları çeker; sivri uç (−) olur|(−) bulut elektronları iter; sivri uç (+) olur}. Sivri uç her durumda bulutla zıt işaretlidir.",
+            "{if:h == 0|Paratoner topraklı olduğundan {if:b == 0|topraktan paratonere elektron geçer|paratonerden toprağa elektron geçer}; paratonerin tamamı {if:b == 0|(−)|(+)} yüklenir, toplam yükü sıfırdan farklıdır. Alt uç da bulutla zıt işaretlidir.|Paratoner yalıtılmış olduğundan toprakla elektron alışverişi olmaz; yük yalnız paratonerin içinde ayrışır: toplam yük sıfırdır, sivri uç bulutla zıt, alt uç bulutla aynı işaretlidir.}",
+            "Yargılar bu sonuçlarla karşılaştırılır: I (elektron geçişi {if:h == 0|var, yönü {if:b == 0|topraktan paratonere|paratonerden toprağa}|yok}), II (toplam yük {if:h == 0|{if:b == 0|(−)|(+)}|sıfır}), III (uç: zıt; alt uç: {if:h == 0|zıt|aynı}).",
+          ],
+          en: [
+            "When the cloud approaches, the lightning rod is charged by induction: {if:b == 0|the (+) cloud attracts electrons; the tip becomes (−)|the (−) cloud repels electrons; the tip becomes (+)}. The tip always has a sign opposite to the cloud.",
+            "{if:h == 0|Since the rod is earthed, {if:b == 0|electrons flow from the earth to the rod|electrons flow from the rod to the earth}; the whole rod becomes {if:b == 0|(−)|(+)}, so its total charge is not zero. The lower end is also opposite to the cloud.|Since the rod is insulated, no electrons are exchanged with the earth; the charge only separates inside the rod: the total charge is zero, the tip is opposite to the cloud and the lower end has the same sign as the cloud.}",
+            "Compare the statements: I (electron flow {if:h == 0|exists, direction {if:b == 0|earth → rod|rod → earth}|does not exist}), II (total charge {if:h == 0|{if:b == 0|(−)|(+)}|zero}), III (tip: opposite; lower end: {if:h == 0|opposite|same}).",
+          ],
+          de: [
+            "Nähert sich die Wolke, wird der Blitzableiter durch Influenz geladen: {if:b == 0|Die (+) Wolke zieht Elektronen an; die Spitze wird (−)|Die (−) Wolke stößt Elektronen ab; die Spitze wird (+)}. Die Spitze hat stets das der Wolke entgegengesetzte Vorzeichen.",
+            "{if:h == 0|Da der Blitzableiter geerdet ist, {if:b == 0|fließen Elektronen von der Erde zum Blitzableiter|fließen Elektronen vom Blitzableiter zur Erde}; der ganze Blitzableiter wird {if:b == 0|(−)|(+)}, seine Gesamtladung ist nicht null. Auch das untere Ende ist der Wolke entgegengesetzt.|Da der Blitzableiter isoliert ist, werden keine Elektronen mit der Erde ausgetauscht; die Ladung trennt sich nur im Inneren: Die Gesamtladung ist null, die Spitze ist der Wolke entgegengesetzt, das untere Ende hat dasselbe Vorzeichen wie die Wolke.}",
+            "Vergleich der Aussagen: I (Elektronenfluss {if:h == 0|vorhanden, Richtung {if:b == 0|Erde → Blitzableiter|Blitzableiter → Erde}|nicht vorhanden}), II (Gesamtladung {if:h == 0|{if:b == 0|(−)|(+)}|null}), III (Spitze: entgegengesetzt; unteres Ende: {if:h == 0|entgegengesetzt|gleich}).",
+          ],
+        },
+      },
+      {
+        vars: {
+          q: { values: [0, 1] },        // tanker: 0 → (+), 1 → (−)
+          z: { values: [0, 1] },        // 0 → metal zincir, 1 → plastik kemer
+          c1: { values: [0, 1] }, w1: { values: [0, 1] }, c2: { values: [0, 1] }, w2: { values: [0, 1] }, c3: { values: [0, 1] }, w3: { values: [0, 1] },
+          a1: "if(c1 == 1, if(z == 1, 2, q), if(z == 1, w1, if(w1 == 0, 1 - q, 2)))",   // 0 → topraktan tankere, 1 → tankerden toprağa, 2 → geçiş yok
+          fin: "if(z == 0, 2, q)",                                                         // bir süre sonra tankerin yükü: 0 → (+), 1 → (−), 2 → sıfır
+          a2: "if(c2 == 1, fin, if(fin == 0, 1 + w2, if(fin == 1, 2 * w2, w2)))",
+          f3: "if(z == 0, 0, 2)",                                                          // yükün büyüklüğü: 0 → azalır, 2 → değişmez
+          a3: "if(c3 == 1, f3, if(f3 == 0, 1 + w3, w3))",                                  // 1 → artar
+        },
+        statements: [
+          {
+            text: T(
+              "Tanker ile toprak arasında {if:a1 == 0|topraktan tankere elektron geçer|{if:a1 == 1|tankerden toprağa elektron geçer|elektron geçişi olmaz}}.",
+              "Between the tanker and the ground, {if:a1 == 0|electrons flow from the ground to the tanker|{if:a1 == 1|electrons flow from the tanker to the ground|no electrons flow}}.",
+              "Zwischen Tankwagen und Boden {if:a1 == 0|fließen Elektronen vom Boden zum Tankwagen|{if:a1 == 1|fließen Elektronen vom Tankwagen zum Boden|fließen keine Elektronen}}.",
+            ),
+            truth: "(z == 0 and a1 == 0 and q == 0) or (z == 0 and a1 == 1 and q == 1) or (z == 1 and a1 == 2)",
+          },
+          {
+            text: T(
+              "Yeterince beklenirse tankerin yükü {if:a2 == 0|pozitif (+) kalır|{if:a2 == 1|negatif (−) kalır|sıfır olur}}.",
+              "After waiting long enough, the charge of the tanker {if:a2 == 0|stays positive (+)|{if:a2 == 1|stays negative (−)|becomes zero}}.",
+              "Wartet man lange genug, {if:a2 == 0|bleibt die Ladung des Tankwagens positiv (+)|{if:a2 == 1|bleibt die Ladung des Tankwagens negativ (−)|wird die Ladung des Tankwagens null}}.",
+            ),
+            truth: "a2 == fin",
+          },
+          {
+            text: T(
+              "Tankerin yükünün büyüklüğü zamanla {if:a3 == 0|azalır|{if:a3 == 1|artar|değişmez}}.",
+              "The magnitude of the charge of the tanker {if:a3 == 0|decreases|{if:a3 == 1|increases|does not change}} with time.",
+              "Der Betrag der Ladung des Tankwagens {if:a3 == 0|nimmt mit der Zeit ab|{if:a3 == 1|nimmt mit der Zeit zu|ändert sich mit der Zeit nicht}}.",
+            ),
+            truth: "a3 == f3",
+          },
+        ],
+        text: T(
+          "Yakıt dolumu sırasında sürtünmeyle {if:q == 0|pozitif (+)|negatif (−)} yüklenen, lastikleri yalıtkan bir akaryakıt tankeri, {if:z == 0|metal bir zincirle|plastik bir kemerle} yere bağlanıyor. Zincir (kemer) tankerin gövdesine ve yerdeki topraklama çubuğuna değiyor. Buna göre,",
+          "A fuel tanker whose tyres are insulating has become {if:q == 0|positively (+)|negatively (−)} charged by friction while being filled. It is connected to the ground {if:z == 0|by a metal chain|by a plastic strap}. The chain (strap) touches the body of the tanker and an earthing rod in the ground. Accordingly,",
+          "Ein Tankwagen mit isolierenden Reifen hat sich beim Befüllen durch Reibung {if:q == 0|positiv (+)|negativ (−)} aufgeladen. Er wird {if:z == 0|mit einer Metallkette|mit einem Kunststoffband} mit dem Boden verbunden. Die Kette (das Band) berührt die Karosserie des Tankwagens und einen Erdungsstab im Boden. Demnach gilt:",
+        ),
+        steps: {
+          tr: [
+            "Metal zincir iletkendir, plastik kemer yalıtkandır. {if:z == 0|Zincir tankeri toprağa bağlar: yükler toprağa akar. {if:q == 0|(+) yüklü tankerde elektron eksiği vardır: topraktan tankere elektron geçer|(−) yüklü tankerde elektron fazlası vardır: tankerden toprağa elektron geçer}.|Plastik kemer yalıtkandır: tanker ile toprak arasında elektron geçişi olmaz.}",
+            "{if:z == 0|Elektron geçişi tanker nötrlenene kadar sürer: tankerin yükü sıfır olur ve yükün büyüklüğü zamanla azalır.|Yük gidemediğinden tankerin yükü ({if:q == 0|+|−}) aynen kalır, büyüklüğü değişmez.}",
+            "Yargılar bu sonuçlarla karşılaştırılır. (Tüm katılarda yer değiştiren yük elektrondur; proton geçmez.)",
+          ],
+          en: [
+            "A metal chain is a conductor, a plastic strap is an insulator. {if:z == 0|The chain connects the tanker to the ground: charge flows to the ground. {if:q == 0|The (+) tanker lacks electrons: electrons flow from the ground to the tanker|The (−) tanker has excess electrons: electrons flow from the tanker to the ground}.|The plastic strap insulates: no electrons flow between the tanker and the ground.}",
+            "{if:z == 0|The flow continues until the tanker is neutral: its charge becomes zero and the magnitude of the charge decreases with time.|Since the charge cannot leave, the tanker keeps its ({if:q == 0|+|−}) charge and its magnitude does not change.}",
+            "Compare the statements with these results. (In solids the moving charges are electrons; protons do not move.)",
+          ],
+          de: [
+            "Eine Metallkette leitet, ein Kunststoffband isoliert. {if:z == 0|Die Kette verbindet den Tankwagen mit dem Boden: Ladung fließt zum Boden. {if:q == 0|Der (+) Tankwagen hat Elektronenmangel: Elektronen fließen vom Boden zum Tankwagen|Der (−) Tankwagen hat Elektronenüberschuss: Elektronen fließen vom Tankwagen zum Boden}.|Das Kunststoffband isoliert: Zwischen Tankwagen und Boden fließen keine Elektronen.}",
+            "{if:z == 0|Der Fluss dauert an, bis der Tankwagen neutral ist: Seine Ladung wird null, der Betrag der Ladung nimmt mit der Zeit ab.|Da die Ladung nicht abfließen kann, behält der Tankwagen seine ({if:q == 0|+|−}) Ladung; ihr Betrag ändert sich nicht.}",
+            "Die Aussagen werden mit diesen Ergebnissen verglichen. (In Festkörpern bewegen sich Elektronen, keine Protonen.)",
+          ],
+        },
+      },
+    ],
   });
 
   // ---------- 4) Farklı yarıçaplı kürelerin ardışık dokundurulması (sıralama) ----------
