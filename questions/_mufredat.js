@@ -605,4 +605,15 @@ QB.curriculum({
   "fiz11-kuvvet-newton-temel": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz11-tork-denge-iki-adim": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz10-manyetizma-iki-tel-oran": 11,  // FİZ.11.2.5 (düz akım telinin manyetik alanı; sınıf alanı 10 = TYT bankası)
+  // --- questions/fizik-aile6.js (Muzaffer-A8: 9. sınıf basınç ve kaldırma, aile-6) ---
+  "fiz9-basinc-kati-dogrudan": 9,         // FİZ.9.3.1 katı basıncı
+  "fiz9-basinc-kati-dayanim-ters": 9,     // FİZ.9.3.1 katı basıncı (dayanım sınırı)
+  "fiz9-basinc-kati-kesme-degisim": 9,    // FİZ.9.3.1 katı basıncı (yüzey/kütle değişimi)
+  "fiz9-basinc-u-boru-karismayan": 9,     // FİZ.9.3.2 durgun sıvılarda basınç (U borusu)
+  "fiz9-basinc-hidrolik-iki-adim": 9,     // FİZ.9.3.3 Pascal ilkesi ve hidrolik sistemler
+  "fiz9-kaldirma-dogrudan-batan": 9,      // FİZ.9.3.5 kaldırma kuvveti
+  "fiz9-kaldirma-dinamometre-ozkutle": 9, // FİZ.9.3.5 kaldırma kuvveti, dinamometre
+  "fiz9-kaldirma-karismayan-askida": 9,   // FİZ.9.3.5 yüzme-batma koşulları
+  "fiz9-kaldirma-gemi-yuk-seviye": 9,     // FİZ.9.3.5 yüzme koşulu, gemiler
+  "fiz9-kaldirma-tasan-seviye-degisim": 9, // FİZ.9.3.5 yüzme koşulu, seviye değişimi
 });
