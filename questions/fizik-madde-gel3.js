@@ -582,6 +582,128 @@
       ]));
       return s;
     },
+    scenarios: [
+      {},
+      { // 2: taşırma kabı — taşan su hacmi = cismin hacmi
+        vars: {
+          vK: { values: [4, 5, 6, 8, 10, 12, 15, 20] }, vL: { values: [4, 5, 6, 8, 10, 12, 15, 20] }, vM: { values: [4, 5, 6, 8, 10, 12, 15, 20] },
+          dK: { values: [2.5, 2.7, 4, 5, 7.5, 8, 9, 11] }, dL: { values: [2.5, 2.7, 4, 5, 7.5, 8, 9, 11] }, dM: { values: [2.5, 2.7, 4, 5, 7.5, 8, 9, 11] }, mK: "dK * vK", mL: "dL * vL", mM: "dM * vM",
+        },
+        where: [isInt("mK * 10"), isInt("mL * 10"), isInt("mM * 10"), differs((x) => `d${x}`, (x) => `m${x}`), differs((x) => `d${x}`, (x) => `v${x}`), differs((x) => `d${x}`, (x) => `m${x} - v${x}`)],
+        items: { K: "dK", L: "dL", M: "dM" },
+        lures: [{ K: "mK", L: "mL", M: "mM" }, { K: "vK", L: "vL", M: "vM" }, { K: "mK - vK", L: "mL - vL", M: "mM - vM" }],
+        symbol: "d",
+        text: T(
+          "Bir öğretmen, tamamen suyla dolu taşırma kabına sırasıyla K, L ve M taş örneklerini ayrı ayrı bırakıyor; örnekler tamamen batıyor ve su emmiyor. Tartıda ölçülen kütleler ile her seferinde taşan suyun hacmi tablodaki gibidir. Buna göre örneklerin özkütleleri d<sub>K</sub>, d<sub>L</sub> ve d<sub>M</sub> arasındaki ilişki nedir?",
+          "A teacher drops stone samples K, L and M one at a time into an overflow can filled to the brim with water; each sample sinks completely and absorbs no water. The masses on the balance and the volume of water that overflows each time are given in the table. How are the densities d<sub>K</sub>, d<sub>L</sub> and d<sub>M</sub> of the samples related?",
+          "Eine Lehrerin lässt die Gesteinsproben K, L und M nacheinander in ein randvoll mit Wasser gefülltes Überlaufgefäß fallen; jede Probe sinkt vollständig ein und saugt kein Wasser auf. Die Massen auf der Waage und das jeweils überlaufende Wasservolumen stehen in der Tabelle. Wie verhalten sich die Dichten d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub> der Proben?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 92);
+          s.add(f.table(6, 6, f.dimHalo ? [168, 58, 58, 58] : [146, 64, 64, 64], 26, [
+            [f.t({ tr: "Örnek", en: "Sample", de: "Probe" }), "K", "L", "M"],
+            [f.t({ tr: "Kütle (g)", en: "Mass (g)", de: "Masse (g)" }), f.n(v.mK), f.n(v.mL), f.n(v.mM)],
+            [f.t({ tr: "Taşan su (cm³)", en: "Overflow (cm³)", de: "Überlauf (cm³)" }), f.n(v.vK), f.n(v.vL), f.n(v.vM)],
+          ]));
+          return s;
+        },
+        steps: {
+          tr: ["Taşan suyun hacmi örneğin hacmine eşittir: V<sub>K</sub> = {vK}, V<sub>L</sub> = {vL}, V<sub>M</sub> = {vM} cm³.", "d = m / V: d<sub>K</sub> = {mK} / {vK} = {dK}, d<sub>L</sub> = {mL} / {vL} = {dL}, d<sub>M</sub> = {mM} / {vM} = {dM} g/cm³.", "Sıralama bu üç değerin karşılaştırılmasıdır. (Yalnız kütleye ya da yalnız hacme bakmak yanıltır.)"],
+          en: ["The volume of the overflowed water equals the volume of the sample: V<sub>K</sub> = {vK}, V<sub>L</sub> = {vL}, V<sub>M</sub> = {vM} cm³.", "ρ = m / V: ρ<sub>K</sub> = {mK} / {vK} = {dK}, ρ<sub>L</sub> = {mL} / {vL} = {dL}, ρ<sub>M</sub> = {mM} / {vM} = {dM} g/cm³.", "The order follows from comparing these three values. (Looking only at mass or only at volume misleads.)"],
+          de: ["Das Volumen des übergelaufenen Wassers ist gleich dem Probenvolumen: V<sub>K</sub> = {vK}, V<sub>L</sub> = {vL}, V<sub>M</sub> = {vM} cm³.", "ρ = m / V: ρ<sub>K</sub> = {mK} / {vK} = {dK}, ρ<sub>L</sub> = {mL} / {vL} = {dL}, ρ<sub>M</sub> = {mM} / {vM} = {dM} g/cm³.", "Die Reihenfolge ergibt sich aus dem Vergleich dieser drei Werte. (Nur Masse oder nur Volumen zu betrachten täuscht.)"],
+        },
+      },
+      { // 3: dinamometre — havada ve suda ağırlık; kaldırma kuvveti hacmi verir
+        vars: {
+          vK: { values: [20, 25, 30, 40, 50, 60] }, vL: { values: [20, 25, 30, 40, 50, 60] }, vM: { values: [20, 25, 30, 40, 50, 60] },
+          dK: { values: [2.5, 2.7, 4, 5, 7.5, 8, 9, 11] }, dL: { values: [2.5, 2.7, 4, 5, 7.5, 8, 9, 11] }, dM: { values: [2.5, 2.7, 4, 5, 7.5, 8, 9, 11] }, aK: "dK * vK / 100", aL: "dL * vL / 100", aM: "dM * vM / 100",
+          bK: "(dK - 1) * vK / 100", bL: "(dL - 1) * vL / 100", bM: "(dM - 1) * vM / 100",
+          fK: "aK - bK", fL: "aL - bL", fM: "aM - bM",
+        },
+        where: [isInt("dK * vK"), isInt("dL * vL"), isInt("dM * vM"), differs((x) => `d${x}`, (x) => `a${x}`), differs((x) => `d${x}`, (x) => `b${x}`), differs((x) => `d${x}`, (x) => `f${x}`)],
+        items: { K: "dK", L: "dL", M: "dM" },
+        lures: [{ K: "aK", L: "aL", M: "aM" }, { K: "bK", L: "bL", M: "bM" }, { K: "fK", L: "fL", M: "fM" }],
+        symbol: "d",
+        text: T(
+          "Bir öğrenci, K, L ve M metal parçalarını dinamometreye asıp önce havada, sonra tamamen suya daldırarak ağırlıklarını okuyor; sonuçlar tablodaki gibidir. Buna göre parçaların özkütleleri d<sub>K</sub>, d<sub>L</sub> ve d<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s², d<sub>su</sub> = 1 g/cm³)",
+          "A student hangs metal pieces K, L and M from a spring balance and reads their weights first in air and then fully immersed in water; the results are in the table. How are the densities d<sub>K</sub>, d<sub>L</sub> and d<sub>M</sub> of the pieces related? (g = 10 m/s², ρ<sub>water</sub> = 1 g/cm³)",
+          "Ein Schüler hängt die Metallstücke K, L und M an einen Kraftmesser und liest ihr Gewicht zuerst in Luft und dann ganz in Wasser getaucht ab; die Ergebnisse stehen in der Tabelle. Wie verhalten sich die Dichten d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub> der Stücke? (g = 10 m/s², ρ<sub>Wasser</sub> = 1 g/cm³)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 92);
+          s.add(f.table(6, 6, f.dimHalo ? [168, 58, 58, 58] : [146, 64, 64, 64], 26, [
+            [f.t({ tr: "Parça", en: "Piece", de: "Stück" }), "K", "L", "M"],
+            [f.t({ tr: "Havada (N)", en: "In air (N)", de: "In Luft (N)" }), f.n(v.aK), f.n(v.aL), f.n(v.aM)],
+            [f.t({ tr: "Suda (N)", en: "In water (N)", de: "In Wasser (N)" }), f.n(v.bK), f.n(v.bL), f.n(v.bM)],
+          ]));
+          return s;
+        },
+        steps: {
+          tr: ["Kaldırma kuvveti F = havadaki − sudaki ağırlık: F<sub>K</sub> = {=aK-bK} N, F<sub>L</sub> = {=aL-bL} N, F<sub>M</sub> = {=aM-bM} N. F = d<sub>su</sub> · V · g olduğundan F, hacimle orantılıdır.", "Özkütle d = G / (g·V) ve F = d<sub>su</sub>·g·V olduğundan d / d<sub>su</sub> = G<sub>hava</sub> / F: d<sub>K</sub> = {aK} / {=aK-bK} = {dK}, d<sub>L</sub> = {aL} / {=aL-bL} = {dL}, d<sub>M</sub> = {aM} / {=aM-bM} = {dM} g/cm³.", "Sıralama bu değerlerin karşılaştırılmasıdır; yalnız ağırlığa ya da yalnız kaldırma kuvvetine bakmak yanıltır."],
+          en: ["Buoyant force F = weight in air − weight in water: F<sub>K</sub> = {=aK-bK} N, F<sub>L</sub> = {=aL-bL} N, F<sub>M</sub> = {=aM-bM} N. Since F = ρ<sub>water</sub> · V · g, F is proportional to the volume.", "Because ρ = G / (g·V) and F = ρ<sub>water</sub>·g·V, ρ / ρ<sub>water</sub> = G<sub>air</sub> / F: ρ<sub>K</sub> = {aK} / {=aK-bK} = {dK}, ρ<sub>L</sub> = {aL} / {=aL-bL} = {dL}, ρ<sub>M</sub> = {aM} / {=aM-bM} = {dM} g/cm³.", "The order follows from these values; looking only at the weight or only at the buoyant force misleads."],
+          de: ["Auftriebskraft F = Gewicht in Luft − Gewicht in Wasser: F<sub>K</sub> = {=aK-bK} N, F<sub>L</sub> = {=aL-bL} N, F<sub>M</sub> = {=aM-bM} N. Da F = ρ<sub>Wasser</sub> · V · g, ist F dem Volumen proportional.", "Wegen ρ = G / (g·V) und F = ρ<sub>Wasser</sub>·g·V gilt ρ / ρ<sub>Wasser</sub> = G<sub>Luft</sub> / F: ρ<sub>K</sub> = {aK} / {=aK-bK} = {dK}, ρ<sub>L</sub> = {aL} / {=aL-bL} = {dL}, ρ<sub>M</sub> = {aM} / {=aM-bM} = {dM} g/cm³.", "Die Reihenfolge ergibt sich aus diesen Werten; nur auf das Gewicht oder nur auf die Auftriebskraft zu achten täuscht."],
+        },
+      },
+      { // 4: kuyumcu — üç silindirde batırılan parça; kütle terazi altında
+        vars: {
+          iK: { values: [30, 40, 50, 60] }, iL: { values: [30, 40, 50, 60] }, iM: { values: [30, 40, 50, 60] },
+          vK: { values: [4, 5, 6, 8, 10, 12, 15, 20] }, vL: { values: [4, 5, 6, 8, 10, 12, 15, 20] }, vM: { values: [4, 5, 6, 8, 10, 12, 15, 20] },
+          dK: { values: [2.5, 2.7, 4, 5, 7.5, 8, 9, 11] }, dL: { values: [2.5, 2.7, 4, 5, 7.5, 8, 9, 11] }, dM: { values: [2.5, 2.7, 4, 5, 7.5, 8, 9, 11] }, mK: "dK * vK", mL: "dL * vL", mM: "dM * vM", sK: "iK + vK", sL: "iL + vL", sM: "iM + vM",
+        },
+        where: [isInt("mK * 10"), isInt("mL * 10"), isInt("mM * 10"), differs((x) => `d${x}`, (x) => `m${x}`), differs((x) => `d${x}`, (x) => `s${x}`), differs((x) => `d${x}`, (x) => `v${x}`)],
+        items: { K: "dK", L: "dL", M: "dM" },
+        lures: [{ K: "mK", L: "mL", M: "mM" }, { K: "sK", L: "sL", M: "sM" }, { K: "vK", L: "vL", M: "vM" }],
+        symbol: "d",
+        text: T(
+          "Bir mineral koleksiyoncusu, kütleleri şekilde yazılı K, L ve M kristallerini içinde su bulunan üç dereceli silindire ayrı ayrı bırakıyor; kristaller tamamen batıyor ve su emmiyor. Silindirlerdeki su seviyesinin kristal bırakılmadan önceki ve sonraki hâli şekilde gösterilmiştir. Buna göre kristallerin özkütleleri d<sub>K</sub>, d<sub>L</sub> ve d<sub>M</sub> arasındaki ilişki nedir?",
+          "A mineral collector drops crystals K, L and M, whose masses are written in the figure, one into each of three measuring cylinders containing water; the crystals sink completely and absorb no water. The water levels before and after the crystal is added are shown. How are the densities d<sub>K</sub>, d<sub>L</sub> and d<sub>M</sub> of the crystals related?",
+          "Ein Mineraliensammler legt die Kristalle K, L und M, deren Massen in der Abbildung stehen, je in einen von drei Messzylindern mit Wasser; die Kristalle sinken vollständig ein und saugen kein Wasser auf. Die Wasserstände vor und nach dem Hineinlegen sind abgebildet. Wie verhalten sich die Dichten d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub> der Kristalle?",
+        ),
+        figure: (v, f) => {
+          const max = 100, ad = f.t({ tr: "su", en: "water", de: "Wasser" });
+          const s = silSahne(f, 340, max, ["K", "L", "M"].map((n, i) => ({ x: 36 + i * 106, kat: [{ v: v["i" + n], cls: "liq", et: ad }], cisim: { v: v["v" + n], kind: "tas" }, okuma: [{ v: v["i" + n], et: f.n(v["i" + n]), dy: 8 }, { v: v["s" + n], et: f.n(v["s" + n]), dy: -8 }] })), 36);
+          ["K", "L", "M"].forEach((n, i) => s.add(f.text(36 + i * 106 + 18, 214, n + ": " + f.n(v["m" + n]) + " g", { cls: "b" })));
+          return s;
+        },
+        steps: {
+          tr: ["Kristal tamamen battığı için hacmi seviye artışıdır: V<sub>K</sub> = {sK} − {iK} = {vK}, V<sub>L</sub> = {sL} − {iL} = {vL}, V<sub>M</sub> = {sM} − {iM} = {vM} cm³.", "d = m / V: d<sub>K</sub> = {mK} / {vK} = {dK}, d<sub>L</sub> = {mL} / {vL} = {dL}, d<sub>M</sub> = {mM} / {vM} = {dM} g/cm³.", "(Son okuma ya da kütle tek başına özkütleyi belirlemez.)"],
+          en: ["The crystals sink completely, so each volume is the rise of the level: V<sub>K</sub> = {sK} − {iK} = {vK}, V<sub>L</sub> = {sL} − {iL} = {vL}, V<sub>M</sub> = {sM} − {iM} = {vM} cm³.", "ρ = m / V: ρ<sub>K</sub> = {mK} / {vK} = {dK}, ρ<sub>L</sub> = {mL} / {vL} = {dL}, ρ<sub>M</sub> = {mM} / {vM} = {dM} g/cm³.", "(Neither the final reading nor the mass alone determines the density.)"],
+          de: ["Die Kristalle sinken vollständig, also ist jedes Volumen der Anstieg des Spiegels: V<sub>K</sub> = {sK} − {iK} = {vK}, V<sub>L</sub> = {sL} − {iL} = {vL}, V<sub>M</sub> = {sM} − {iM} = {vM} cm³.", "ρ = m / V: ρ<sub>K</sub> = {mK} / {vK} = {dK}, ρ<sub>L</sub> = {mL} / {vL} = {dL}, ρ<sub>M</sub> = {mM} / {vM} = {dM} g/cm³.", "(Weder der Endstand noch die Masse allein bestimmt die Dichte.)"],
+        },
+      },
+      { // 5: dikdörtgen prizmalar — kenar uzunluklarından hacim
+        vars: {
+          aK: { values: [2, 3, 4, 5] }, bK: { values: [2, 3, 4] }, cK: { values: [2, 3, 5] },
+          aL: { values: [2, 3, 4, 5] }, bL: { values: [2, 3, 4] }, cL: { values: [2, 3, 5] },
+          aM: { values: [2, 3, 4, 5] }, bM: { values: [2, 3, 4] }, cM: { values: [2, 3, 5] },
+          dK: { values: [2.5, 2.7, 4, 5, 7.5, 8, 9, 11] }, dL: { values: [2.5, 2.7, 4, 5, 7.5, 8, 9, 11] }, dM: { values: [2.5, 2.7, 4, 5, 7.5, 8, 9, 11] }, vK: "aK * bK * cK", vL: "aL * bL * cL", vM: "aM * bM * cM", mK: "dK * vK", mL: "dL * vL", mM: "dM * vM",
+        },
+        where: [isInt("mK * 10"), isInt("mL * 10"), isInt("mM * 10"), "vK != vL", "vL != vM", "vK != vM", differs((x) => `d${x}`, (x) => `m${x}`), differs((x) => `d${x}`, (x) => `v${x}`)],
+        items: { K: "dK", L: "dL", M: "dM" },
+        lures: [{ K: "mK", L: "mL", M: "mM" }, { K: "vK", L: "vL", M: "vM" }, { K: "mK + vK", L: "mL + vL", M: "mM + vM" }],
+        symbol: "d",
+        text: T(
+          "Bir atölyede düzgün dikdörtgen prizma biçimli K, L ve M metal blokları işleniyor. Blokların kenar uzunlukları ve kütleleri şekilde verilmiştir. Buna göre blokların özkütleleri d<sub>K</sub>, d<sub>L</sub> ve d<sub>M</sub> arasındaki ilişki nedir?",
+          "In a workshop, metal blocks K, L and M shaped like rectangular prisms are machined. Their edge lengths and masses are given in the figure. How are the densities d<sub>K</sub>, d<sub>L</sub> and d<sub>M</sub> of the blocks related?",
+          "In einer Werkstatt werden die quaderförmigen Metallblöcke K, L und M gefertigt. Ihre Kantenlängen und Massen stehen in der Abbildung. Wie verhalten sich die Dichten d<sub>K</sub>, d<sub>L</sub> und d<sub>M</sub> der Blöcke?",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 150), u = 11;
+          ["K", "L", "M"].forEach((n, i) => {
+            const a = v["a" + n], b = v["b" + n], c = v["c" + n], x = 14 + i * 112;
+            s.add(f.prizma(x, 96, a * u, b * u, { dz: c * u * 0.55, et: n }),
+              f.text(x + Math.max((a * u) / 2, 32), 112, f.n(a) + " × " + f.n(b) + " × " + f.n(c) + " cm", { cls: "mut", size: 11 }),
+              f.text(x + Math.max((a * u) / 2, 32), 128, "m = " + f.n(v["m" + n]) + " g", { cls: "b" }));
+          });
+          return s;
+        },
+        steps: {
+          tr: ["Hacimler V = a · b · c: V<sub>K</sub> = {vK}, V<sub>L</sub> = {vL}, V<sub>M</sub> = {vM} cm³.", "d = m / V: d<sub>K</sub> = {mK} / {vK} = {dK}, d<sub>L</sub> = {mL} / {vL} = {dL}, d<sub>M</sub> = {mM} / {vM} = {dM} g/cm³.", "(Büyük blok daha yoğun olmak zorunda değildir.)"],
+          en: ["Volumes V = a · b · c: V<sub>K</sub> = {vK}, V<sub>L</sub> = {vL}, V<sub>M</sub> = {vM} cm³.", "ρ = m / V: ρ<sub>K</sub> = {mK} / {vK} = {dK}, ρ<sub>L</sub> = {mL} / {vL} = {dL}, ρ<sub>M</sub> = {mM} / {vM} = {dM} g/cm³.", "(A larger block is not necessarily denser.)"],
+          de: ["Volumina V = a · b · c: V<sub>K</sub> = {vK}, V<sub>L</sub> = {vL}, V<sub>M</sub> = {vM} cm³.", "ρ = m / V: ρ<sub>K</sub> = {mK} / {vK} = {dK}, ρ<sub>L</sub> = {mL} / {vL} = {dL}, ρ<sub>M</sub> = {mM} / {vM} = {dM} g/cm³.", "(Ein größerer Block ist nicht zwingend dichter.)"],
+        },
+      },
+    ],
   });
 
   // ---------- 9) Karışıma sıvı ekleme / karışımdan dökme (artar / azalır / değişmez) ----------

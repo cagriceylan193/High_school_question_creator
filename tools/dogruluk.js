@@ -2264,7 +2264,14 @@ const SOLVERS = {
     },
   },
   "fiz9-madde-dereceli-silindir-siralama": {
-    order: (s) => ({ K: s.mK / (s.sK - s.iK), L: s.mL / (s.sL - s.iL), M: s.mM / (s.sM - s.iM) }),
+    // kurgu 2: taşan su hacmi (vK); 3: dinamometre (G / (G − G') = d / d_su); 4: silindir okumaları; 5: kenar uzunluklarından hacim
+    order: (s) => {
+      const k = s.kurgu || 1;
+      if (k === 2) return { K: s.mK / s.vK, L: s.mL / s.vL, M: s.mM / s.vM };
+      if (k === 3) return { K: s.aK / (s.aK - s.bK), L: s.aL / (s.aL - s.bL), M: s.aM / (s.aM - s.bM) };
+      if (k === 5) return { K: s.mK / (s.aK * s.bK * s.cK), L: s.mL / (s.aL * s.bL * s.cL), M: s.mM / (s.aM * s.bM * s.cM) };
+      return { K: s.mK / (s.sK - s.iK), L: s.mL / (s.sL - s.iL), M: s.mM / (s.sM - s.iM) };
+    },
   },
   "fiz9-madde-karisim-ekleme-degisim": {
     changes: (s) => {

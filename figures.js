@@ -1157,7 +1157,7 @@
   }
   // olcuSilindiri(x, yTaban, w, h, o): dereceli silindir; ölçek 0..o.max cm³ (h piksel yüksek), alttan üste katmanlar.
   //   o.kat: [{v (cm³), cls ("liq" su, "liq2" yağ, "liq3" koyu sıvı), et (katman adı)}]; o.cisim: {v (cm³), kind ("kure"|"blok"|…), et} tabana oturan batık cisim
-  //   (hacmi ilk katmanın üstüne eklenir); o.adim: sayı etiketi aralığı (50); o.ince: ince çizgi aralığı (10); o.okuma: [{v, et}] sağda seviye çizgisi + etiket.
+  //   (hacmi ilk katmanın üstüne eklenir); o.adim: sayı etiketi aralığı (50); o.ince: ince çizgi aralığı (10); o.okuma: [{v, et, dy}] sağda seviye çizgisi + etiket (dy: etiketi dikey kaydır).
   function olcuSilindiri(x, yTaban, w, h, o = {}) {
     const F = root.QB_FIG, max = o.max || 100, k = h / max, adim = o.adim || 50, ince = o.ince || 10, cv = o.cisim ? o.cisim.v : 0;
     let g = "", y = yTaban;
@@ -1174,7 +1174,7 @@
     g += F.polyline([[x, yTaban - h - 6], [x, yTaban], [x + w, yTaban], [x + w, yTaban - h - 6]], "ln");
     for (let q = ince; q <= max; q += ince) g += F.line(x, yTaban - q * k, x + (q % adim ? 7 : 12), yTaban - q * k, "thin");
     for (let q = adim; q <= max; q += adim) g += F.text(x - 5, yTaban - q * k, String(q), { cls: "mut", a: "end", size: 11 });
-    for (const m of o.okuma || []) g += F.line(x + w, yTaban - m.v * k, x + w + 12, yTaban - m.v * k, "thin") + F.text(x + w + 25, yTaban - m.v * k, m.et, { a: "start", cls: "mut", halo: true });
+    for (const m of o.okuma || []) g += F.line(x + w, yTaban - m.v * k, x + w + 12, yTaban - m.v * k, "thin") + F.text(x + w + 25, yTaban - m.v * k + (m.dy || 0), m.et, { a: "start", cls: "mut", halo: true });
     return g;
   }
   // terazi(x, yTaban, w, et): silindirin/kabın altındaki hassas terazi; yTaban kabın taban çizgisi, et ekran yazısı (örn. "420 g").
