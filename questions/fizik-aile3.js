@@ -720,4 +720,101 @@
     });
   }
 
+
+    // ---------- Aile "enerji-is-temel" (11 | enerji, kolay): iş, kinetik/potansiyel/yay enerjisi, doğrudan ----------
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    // yatay sahne: nes(f, yz) nesneyi çizer; o: {zemin, F (etiket), x (etiket), v (etiket), aci (çekme açısı etiketi)}
+    const yatay = (f, o) => {
+      const s = f.svg(320, 130), yz = 100;
+      s.add(f.zemin(o.zemin || "plain", 20, 300, yz), o.nes(f, yz));
+      if (o.F) s.add(f.arrow(o.xF || 150, o.yF || yz - 18, (o.xF || 150) + 56, o.yF || yz - 18, "acc", 9), f.text((o.xF || 150) + 28, (o.yF || yz - 18) - 12, o.F, { halo: true }));
+      if (o.x) s.add(f.dimH(o.x1 || 80, o.x2 || 260, 34, o.x, false, true));
+      if (o.v) s.add(f.text(40, 62, o.v, { a: "start", cls: "mut", halo: true }));
+      return s;
+    };
+    QB.add({
+      id: "fiz11-enerji-is-enerji-temel", subject: "fizik", topic: "enerji", grade: 11, level: 1,
+      aile: "enerji-is-temel",
+      unit: "J",
+      scenarios: [
+        { // k1 net kuvvetin işi → hız (iş–enerji teoremi)
+          vars: { m: { values: [2, 4, 5, 10] }, F: { values: [10, 20, 25, 50] }, x: { values: [5, 10, 20, 25, 40] } },
+          where: "abs(sqrt(2 * F * x / m) - round(sqrt(2 * F * x / m))) < 0.000001",
+          answer: "sqrt(2 * F * x / m)", decimals: 0, unit: "m/s",
+          distractors: ["F * x / m", "sqrt(F * x / m)", "2 * F * x / m", "sqrt(F * x * m / 2)"],
+          figure: (v, f) => yatay(f, { zemin: "buz", nes: (f, yz) => f.nesne("sled", 70, yz - 30, 64, 30, "m"), F: "F = " + f.$("F") + " N", xF: 140, x: "x = " + f.$("x") + " m", x1: 70, x2: 260, v: "v₀ = 0, m = " + f.$("m") + " kg" }),
+          text: X((w) => w("Sürtünmesiz buz yüzeyinde durmakta olan {m} kg kütleli bir kızağa yatay doğrultuda sabit {F} N büyüklüğünde bir kuvvet uygulanıyor. Kızak kuvvetin etkisiyle {x} m yol aldığında hızı kaç m/s olur?",
+            "A sled of mass {m} kg is at rest on frictionless ice. A constant horizontal force of {F} N acts on it. What is its speed after it has moved {x} m, in m/s?",
+            "Ein Schlitten der Masse {m} kg ruht auf reibungsfreiem Eis. Eine konstante waagerechte Kraft von {F} N wirkt auf ihn. Wie groß ist seine Geschwindigkeit nach {x} m Weg in m/s?")),
+          steps: X((w) => [
+            w("İş–enerji teoremi: F·x = ½·m·v² (ilk kinetik enerji sıfır).", "Work–energy theorem: F·x = ½·m·v² (initial kinetic energy is zero).", "Arbeits-Energie-Satz: F·x = ½·m·v² (Anfangsenergie null)."),
+            w("v = √(2·F·x / m) = √(2 · {F} · {x} / {m}) = {=sqrt(2*F*x/m):0} m/s.", "v = √(2·F·x / m) = √(2 · {F} · {x} / {m}) = {=sqrt(2*F*x/m):0} m/s.", "v = √(2·F·x / m) = √(2 · {F} · {x} / {m}) = {=sqrt(2*F*x/m):0} m/s.")]),
+        },
+        { // k2 yerçekimi potansiyel enerjisi
+          vars: { m: { values: [2, 5, 10, 20] }, h: { values: [3, 5, 10, 20] } },
+          answer: "10 * m * h", decimals: 0, unit: "J",
+          distractors: ["m * h", "5 * m * h", "m * h / 10", "20 * m * h"],
+          figure: (v, f) => {
+            const s = f.svg(320, 130), yz = 108;
+            s.add(f.zemin("plain", 20, 300, yz), f.line(150, 34, 150, yz, "ln"), f.dashed(60, 34, 150, 34), f.nesne("weight", 138, 34, 24, 18, ""), f.dimH(60, 60, 34, ""));
+            s.add(f.arrow(80, 36, 80, yz - 2, "acc", 8), f.arrow(80, yz - 2, 80, 36, "acc", 8), f.text(74, 72, "h = " + f.$("h") + " m", { a: "end", halo: true }), f.text(176, 40, "m = " + f.$("m") + " kg", { a: "start", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir vinç, {m} kg kütleli bir yükü yerden {h} m yüksekliğe kaldırıp orada tutuyor. Yükün yere göre yerçekimi potansiyel enerjisi kaç J'dür? (g = 10 m/s²)",
+            "A crane lifts a load of mass {m} kg to a height of {h} m above the ground and holds it there. What is the gravitational potential energy of the load relative to the ground, in J? (g = 10 m/s²)",
+            "Ein Kran hebt eine Last der Masse {m} kg auf {h} m Höhe über dem Boden und hält sie dort. Wie groß ist die potentielle Energie der Last bezogen auf den Boden in J? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Yerçekimi potansiyel enerjisi E_p = m·g·h.", "Gravitational potential energy E_p = m·g·h.", "Potentielle Energie E_p = m·g·h."),
+            w("E_p = {m} · 10 · {h} = {=10*m*h:0} J.", "E_p = {m} · 10 · {h} = {=10*m*h:0} J.", "E_p = {m} · 10 · {h} = {=10*m*h:0} J.")]),
+        },
+        { // k3 kinetik enerji
+          vars: { m: { values: [2, 4, 10, 20] }, v: { values: [3, 4, 5, 6] } },
+          answer: "m * v * v / 2", decimals: 0, unit: "J",
+          distractors: ["m * v * v", "m * v / 2", "m * v", "m * v * v / 4"],
+          figure: (v, f) => yatay(f, { nes: (f, yz) => f.nesne("crate", 130, yz - 34, 60, 34, "m"), F: "v = " + f.$("v") + " m/s", xF: 210, yF: 76, v: "m = " + f.$("m") + " kg" }),
+          text: X((w) => w("Bir taşıma bandı üzerindeki {m} kg kütleli bir koli {v} m/s hızla ilerliyor. Kolinin kinetik enerjisi kaç J'dür?",
+            "A parcel of mass {m} kg rides on a conveyor belt at {v} m/s. What is its kinetic energy, in J?",
+            "Ein Paket der Masse {m} kg wird auf einem Förderband mit {v} m/s befördert. Wie groß ist seine kinetische Energie in J?")),
+          steps: X((w) => [
+            w("Kinetik enerji E_k = ½·m·v².", "Kinetic energy E_k = ½·m·v².", "Kinetische Energie E_k = ½·m·v²."),
+            w("E_k = ½ · {m} · {v}² = {=m*v*v/2:0} J.", "E_k = ½ · {m} · {v}² = {=m*v*v/2:0} J.", "E_k = ½ · {m} · {v}² = {=m*v*v/2:0} J.")]),
+        },
+        { // k4 yay potansiyel enerjisi
+          vars: { k: { values: [100, 200, 400, 500] }, x: { values: [10, 20, 30] } },
+          answer: "k * x * x / 20000", decimals: 2, unit: "J",
+          distractors: ["k * x / 100", "k * x * x / 2", "k * x * x / 10000", "k * x / 200"],
+          figure: (v, f) => {
+            const s = f.svg(320, 110);
+            s.add(f.duvar(40, 20, 80, -1), f.yayCiz(40, 50, 190, 50, 9, 8), f.box(190, 35, 40, 30, "m"), f.dimH(190, 250, 22, "x = " + f.$("x") + " cm", false, true), f.zemin("plain", 20, 300, 80), f.text(110, 94, "k = " + f.$("k") + " N/m", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Yay sabiti {k} N/m olan bir yay, sürtünmesiz yatay düzlemde denge konumundan {x} cm sıkıştırılıyor. Yayda depolanan potansiyel enerji kaç J'dür?",
+            "A spring with spring constant {k} N/m on a frictionless horizontal surface is compressed {x} cm from its equilibrium position. How much potential energy, in J, is stored in the spring?",
+            "Eine Feder mit der Federkonstante {k} N/m wird auf einer reibungsfreien waagerechten Fläche um {x} cm aus der Gleichgewichtslage gestaucht. Wie viel potentielle Energie in J ist in der Feder gespeichert?")),
+          steps: X((w) => [
+            w("Yay enerjisi E = ½·k·x²; x = {x} cm = {=x/100:2} m.", "Spring energy E = ½·k·x²; x = {x} cm = {=x/100:2} m.", "Federenergie E = ½·k·x²; x = {x} cm = {=x/100:2} m."),
+            w("E = ½ · {k} · {=x/100:2}² = {=k*x*x/20000:2} J.", "E = ½ · {k} · {=x/100:2}² = {=k*x*x/20000:2} J.", "E = ½ · {k} · {=x/100:2}² = {=k*x*x/20000:2} J.")]),
+        },
+        { // k5 açılı kuvvetin işi
+          vars: { F: { values: [20, 40, 50, 100] }, x: { values: [4, 5, 10, 20] } },
+          answer: "F * x / 2", decimals: 0, unit: "J",
+          distractors: ["F * x", "F * x / 4", "F * x * 2", "F * x / 3"],
+          figure: (v, f) => {
+            const s = f.svg(320, 130), yz = 100;
+            s.add(f.zemin("plain", 20, 300, yz), f.nesne("crate", 110, yz - 34, 60, 34, "m"), f.arrow(170, yz - 20, 230, yz - 54, "acc", 9), f.text(238, yz - 56, "F = " + f.$("F") + " N", { a: "start", halo: true }),
+              f.line(170, yz - 20, 240, yz - 20, "dash"), f.text(206, yz - 8, "60°", { cls: "mut", halo: true }), f.dimH(110, 250, 30, "x = " + f.$("x") + " m", false, true));
+            return s;
+          },
+          text: X((w) => w("Bir kasa, yatayla 60° açı yapan ve büyüklüğü {F} N olan sabit bir kuvvetle çekilerek yatay zeminde {x} m yer değiştiriyor. Bu kuvvetin kasa üzerinde yaptığı iş kaç J'dür? (cos 60° = 0,5)",
+            "A crate is pulled along a horizontal floor by a constant force of {F} N directed 60° above the horizontal, and is displaced {x} m. How much work does this force do on the crate, in J? (cos 60° = 0.5)",
+            "Eine Kiste wird mit einer konstanten Kraft von {F} N, die 60° über der Waagerechten wirkt, über einen waagerechten Boden gezogen und um {x} m verschoben. Welche Arbeit verrichtet diese Kraft an der Kiste in J? (cos 60° = 0,5)")),
+          steps: X((w) => [
+            w("İş yer değiştirme doğrultusundaki bileşenle hesaplanır: W = F·x·cos 60°.", "Work uses the component along the displacement: W = F·x·cos 60°.", "Die Arbeit nutzt die Komponente in Verschiebungsrichtung: W = F·x·cos 60°."),
+            w("W = {F} · {x} · 0,5 = {=F*x/2:0} J.", "W = {F} · {x} · 0.5 = {=F*x/2:0} J.", "W = {F} · {x} · 0,5 = {=F*x/2:0} J.")]),
+        },
+      ],
+    });
+  }
+
 })();

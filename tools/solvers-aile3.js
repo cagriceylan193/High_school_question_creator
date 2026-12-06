@@ -127,4 +127,17 @@ S["fiz11-elektrostatik-coulomb-temel"] = (s) => {
   return s.q * u * s.E * 1e3 * 1e3; // mN
 };
 
+S["fiz11-enerji-is-enerji-temel"] = (s) => {
+  // bağımsız: işi küçük yol adımlarıyla toplayarak hesapla (kuvvetin yol integrali), sonra enerjiye çevir
+  const k = s.kurgu, n = 20000;
+  if (k === 1) { // iş–enerji: W = Σ F dx = ½ m v²  ⇒  v
+    let W = 0; for (let i = 0; i < n; i++) W += s.F * (s.x / n);
+    return Math.sqrt(2 * W / s.m);
+  }
+  if (k === 2) { let E = 0; for (let i = 0; i < n; i++) E += s.m * 10 * (s.h / n); return E; } // yüksek h'ye adım adım kaldırma işi
+  if (k === 3) { let E = 0; for (let i = 0; i < n; i++) E += s.m * (s.v / n) * ((i + 0.5) * s.v / n) / (s.v / n) * (s.v / n); return E; } // ∫ m·u du
+  if (k === 4) { let E = 0; const dx = s.x / 100 / n; for (let i = 0; i < n; i++) E += s.k * ((i + 0.5) * dx) * dx; return E; } // ∫ k·x dx
+  let W = 0; for (let i = 0; i < n; i++) W += s.F * Math.cos(Math.PI / 3) * (s.x / n); return W;
+};
+
 module.exports = S;
