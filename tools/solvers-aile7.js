@@ -111,5 +111,13 @@ S["fiz12-dalga-atma-gerilme-hiz-sure"] = (s) => {
   return s.L / ipHiz(s.n * s.M * 10, s.mu);
 };
 
+S["fiz12-dalga-atma-yazili"] = {
+  parts: {
+    0: (s) => ipHiz(s.T, s.mu),
+    1: (s) => atmaSim(0, ipHiz(s.T, s.mu), s.L, (x, t, dir) => dir === -1 && x <= 0).t,
+    2: (s) => atmaSim(0, ipHiz(s.T, s.mu), s.L, (x, t, dir) => dir === -1 && x <= s.L / 2).t,
+  },
+};
+
 
 module.exports = S;

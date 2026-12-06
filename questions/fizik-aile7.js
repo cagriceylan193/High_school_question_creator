@@ -767,4 +767,77 @@
     });
   }
 
+  // ---------- Aile "dalga-atma" (12 | dalga, açık uçlu): ip atması — sürat, gidiş–dönüş, yansıma, çok maddeli yazılı ----------
+  {
+    const ipSahne9 = (f, o) => { // sol uçta atma oluşturan kaynak, sağ uç sabit ya da serbest
+      const s = f.svg(340, 150), x1 = 20, x2 = 300, y = 62;
+      s.add(f.ipAtmasi({ x1, x2, y, uc: o.uc, denge: true, atmalar: [{ x: 70, A: 24, s: 14, yon: 1, et: o.vEt }] }));
+      s.add(f.dimH(x1, x2, y + 60, "L = " + o.L + " m", false, true), f.text(o.ekx || 170, y + 34, o.ek, { cls: "mut", halo: true }));
+      return s;
+    };
+    const W = (T, mu, L) => ({ T: { values: T }, mu: { values: mu }, L: { values: L }, vv: "sqrt(T / mu)", ucs: { values: [1] } });
+    const WH = ["abs(vv - round(vv)) < 0.000001", "abs(2 * L / vv * 100 - round(2 * L / vv * 100)) < 0.000001", "abs(1.5 * L / vv * 100 - round(1.5 * L / vv * 100)) < 0.000001"];
+    QB.add({
+      id: "fiz12-dalga-atma-yazili", subject: "fizik", topic: "dalga", grade: 12, level: 2,
+      aile: "dalga-atma",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "m/s", answer: "sqrt(T / mu)", decimals: 0,
+          text: L3("İpteki atmanın sürati kaç m/s'dir? (v = √(T/μ))", "What is the speed of the pulse on the rope, in m/s? (v = √(T/μ))", "Wie groß ist die Geschwindigkeit des Pulses auf dem Seil in m/s? (v = √(T/μ))"),
+          solution: L3("v = √(T/μ) = √({T} / {mu}) = {=sqrt(T/mu):0} m/s.", "v = √(T/μ) = √({T} / {mu}) = {=sqrt(T/mu):0} m/s.", "v = √(T/μ) = √({T} / {mu}) = {=sqrt(T/mu):0} m/s.") },
+        { kind: "number", points: 2, unit: "s", answer: "2 * L / sqrt(T / mu)", decimals: 2,
+          text: L3("Atma karşı uca ulaşıp yansıdıktan sonra başlangıç ucuna dönene kadar kaç s geçer?", "How many seconds pass until the pulse, after reaching the far end and reflecting, returns to the end where it started?", "Wie viele Sekunden vergehen, bis der Puls nach Erreichen des anderen Endes und Reflexion zum Ausgangsende zurückkehrt?"),
+          solution: L3("Gidiş–dönüş yolu 2L = {=2*L:1} m; t = 2L / v = {=2*L:1} / {=sqrt(T/mu):0} = {=2*L/sqrt(T/mu):2} s.", "Round-trip path 2L = {=2*L:1} m; t = 2L / v = {=2*L:1} / {=sqrt(T/mu):0} = {=2*L/sqrt(T/mu):2} s.", "Hin- und Rückweg 2L = {=2*L:1} m; t = 2L / v = {=2*L:1} / {=sqrt(T/mu):0} = {=2*L/sqrt(T/mu):2} s.") },
+        { kind: "number", points: 3, unit: "s", answer: "1.5 * L / sqrt(T / mu)", decimals: 2,
+          partial: [{ points: 1, text: L3("Atmanın aldığı toplam yolu L + L/2 = 1,5·L olarak yazar.", "Writes the total path of the pulse as L + L/2 = 1.5·L.", "Schreibt den Gesamtweg des Pulses als L + L/2 = 1,5·L.") }],
+          text: L3("Yansıyan atma, ipin tam ortasından (başlangıç ucundan L/2 uzaklıkta) geçerken, atmanın oluşmasından itibaren kaç s geçmiştir?", "How many seconds after the pulse was created is the reflected pulse passing the exact middle of the rope (L/2 from the starting end)?", "Wie viele Sekunden nach der Entstehung des Pulses passiert der reflektierte Puls die genaue Mitte des Seils (L/2 vom Ausgangsende)?"),
+          solution: L3("Atma önce L kadar gidip yansır, sonra başlangıç ucuna doğru L/2 yol daha alır: toplam {=1.5*L:2} m; t = {=1.5*L:2} / {=sqrt(T/mu):0} = {=1.5*L/sqrt(T/mu):2} s.", "The pulse first travels L, reflects, and then covers L/2 more towards the starting end: total {=1.5*L:2} m; t = {=1.5*L:2} / {=sqrt(T/mu):0} = {=1.5*L/sqrt(T/mu):2} s.", "Der Puls läuft zuerst L, wird reflektiert und legt dann noch L/2 zum Ausgangsende zurück: insgesamt {=1.5*L:2} m; t = {=1.5*L:2} / {=sqrt(T/mu):0} = {=1.5*L/sqrt(T/mu):2} s.") },
+        { kind: "text", points: 3,
+          text: L3("Atma karşı uçtan yansırken biçiminin (üst tarafa mı alt tarafa mı döndüğünün) nasıl değiştiğini, uç türüne dayanarak açıklayınız.", "Explain, based on the type of the far end, how the shape of the pulse (whether it points up or down) changes on reflection.", "Erkläre anhand der Art des anderen Endes, wie sich die Form des Pulses (ob er nach oben oder unten zeigt) bei der Reflexion ändert."),
+          model: L3("{if:ucs|Uç sabit olduğu için ip uçta yukarı hareket edemez; uç, ipe gelen atmaya zıt yönde bir kuvvet uygular ve atma ters (genliği aynı, yönü zıt) yansır.|Uç serbest olduğu için ip uçta serbestçe hareket eder; atma ters dönmeden, aynı yönde ve aynı genlikle yansır.} Her iki durumda da sürat ({=sqrt(T/mu):0} m/s) ve genlik değişmez.", "{if:ucs|Because the end is fixed, the rope cannot move at the end; the end exerts a force on the rope opposite to the incoming pulse, and the pulse is reflected inverted (same amplitude, opposite side).|Because the end is free, the rope can move freely at the end; the pulse is reflected without inversion, on the same side and with the same amplitude.} In both cases the speed ({=sqrt(T/mu):0} m/s) and the amplitude do not change.", "{if:ucs|Weil das Ende fest ist, kann sich das Seil am Ende nicht bewegen; das Ende übt eine der ankommenden Störung entgegengesetzte Kraft aus, und der Puls wird umgekehrt reflektiert (gleiche Amplitude, andere Seite).|Weil das Ende frei ist, kann sich das Seil am Ende frei bewegen; der Puls wird ohne Umkehrung, auf derselben Seite und mit gleicher Amplitude reflektiert.} In beiden Fällen ändern sich Geschwindigkeit ({=sqrt(T/mu):0} m/s) und Amplitude nicht."),
+          rubric: [
+            { points: 2, text: L3("Uç türüne göre yansımanın ters (sabit uç) ya da aynı yönde (serbest uç) olduğunu doğru belirtir.", "States correctly that the reflection is inverted (fixed end) or on the same side (free end), according to the end type.", "Gibt je nach Endtyp richtig an, dass die Reflexion umgekehrt (festes Ende) oder auf derselben Seite (freies Ende) erfolgt.") },
+            { points: 1, text: L3("Yansımada sürat ve genliğin değişmediğini söyler.", "Says that speed and amplitude do not change on reflection.", "Sagt, dass sich Geschwindigkeit und Amplitude bei der Reflexion nicht ändern.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 halat, sabit uç (duvar)
+          vars: W([64, 100, 144, 225], [0.25, 0.4, 0.5, 1], [8, 10, 12, 16, 20]), where: WH,
+          figure: (v, f) => ipSahne9(f, { uc: "sabit", L: f.n(v.L), vEt: "v", ek: f.t({ tr: "halat", en: "rope", de: "Seil" }) + ": T = " + f.n(v.T) + " N, μ = " + f.n(v.mu) + " kg/m" }),
+          text: X((w) => w("Okul bahçesinde bir ucu duvara sabitlenmiş {L} m uzunluğundaki bir halat {T} N kuvvetle gerilmiştir; halatın doğrusal kütle yoğunluğu {mu} kg/m'dir. Bir öğrenci halatın serbest ucunu bir kez çırparak sağa doğru ilerleyen bir atma oluşturuyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "In a school yard a rope {L} m long, fixed to a wall at one end, is stretched with a force of {T} N; its linear mass density is {mu} kg/m. A student flicks the free end once and creates a pulse travelling to the right. Answer the following questions.",
+            "Auf einem Schulhof ist ein {L} m langes Seil, das an einem Ende an einer Wand befestigt ist, mit {T} N gespannt; seine lineare Massendichte beträgt {mu} kg/m. Eine Schülerin ruckt das freie Ende einmal und erzeugt einen nach rechts laufenden Puls. Beantworte die folgenden Fragen.")),
+        },
+        { // k2 yay, serbest uç → ucs = 0
+          vars: Object.assign(W([4, 9, 16, 36], [0.25, 0.5, 1], [3, 4, 6, 8]), { ucs: { values: [0] } }), where: WH,
+          figure: (v, f) => ipSahne9(f, { uc: "serbest", L: f.n(v.L), vEt: "v", ek: f.t({ tr: "yay", en: "spring", de: "Feder" }) + ": T = " + f.n(v.T) + " N, μ = " + f.n(v.mu) + " kg/m" }),
+          text: X((w) => w("Bir fizik laboratuvarında, {L} m uzunluğundaki gergin bir yayın bir ucu, ince bir çubuk üzerinde sürtünmesiz kayabilen bir halkaya bağlanmıştır (serbest uç). Yay {T} N kuvvetle gerilmiş, doğrusal kütle yoğunluğu {mu} kg/m'dir. Öteki uçta elle bir kez itilerek yayda sağa doğru ilerleyen bir atma oluşturuluyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "In a physics lab one end of a taut spring {L} m long is tied to a ring that slides without friction on a thin rod (free end). The spring is stretched with a force of {T} N and has a linear mass density of {mu} kg/m. By pushing the other end once by hand, a pulse travelling to the right is created in the spring. Answer the following questions.",
+            "In einem Physiklabor ist ein Ende einer {L} m langen gespannten Feder an einem Ring befestigt, der reibungsfrei auf einer dünnen Stange gleitet (freies Ende). Die Feder ist mit {T} N gespannt und hat eine lineare Massendichte von {mu} kg/m. Durch einmaliges Anstoßen des anderen Endes mit der Hand entsteht in der Feder ein nach rechts laufender Puls. Beantworte die folgenden Fragen.")),
+        },
+        { // k3 çelik tel (sabit uç): küçük T büyük μ
+          vars: W([200, 450, 800, 1250], [0.5, 2, 8, 12.5], [4, 5, 6, 10]), where: WH,
+          figure: (v, f) => ipSahne9(f, { uc: "sabit", L: f.n(v.L), vEt: "v", ek: f.t({ tr: "çelik halat", en: "steel cable", de: "Stahlseil" }) + ": T = " + f.n(v.T) + " N, μ = " + f.n(v.mu) + " kg/m" }),
+          text: X((w) => w("İki direk arasına bağlanmış {L} m uzunluğundaki bir çelik halat {T} N kuvvetle gerilmiştir ve doğrusal kütle yoğunluğu {mu} kg/m'dir. Halatın bir ucuna çekiçle vurulunca halatta öteki (direğe sabit) uca doğru ilerleyen bir atma oluşuyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "A steel cable {L} m long stretched between two posts is under a tension of {T} N and has a linear mass density of {mu} kg/m. Striking one end of the cable with a hammer creates a pulse travelling towards the other end (fixed to the post). Answer the following questions.",
+            "Ein {L} m langes Stahlseil zwischen zwei Pfosten steht unter einer Spannung von {T} N und hat eine lineare Massendichte von {mu} kg/m. Ein Hammerschlag auf ein Ende erzeugt einen Puls, der zum anderen (am Pfosten befestigten) Ende läuft. Beantworte die folgenden Fragen.")),
+        },
+        { // k4 ince ip, serbest uç (halka)
+          vars: Object.assign(W([9, 16, 25, 49], [0.01, 0.04, 0.09, 0.16], [2, 3, 4, 6]), { ucs: { values: [0] } }), where: WH,
+          figure: (v, f) => ipSahne9(f, { uc: "serbest", L: f.n(v.L), vEt: "v", ek: f.t({ tr: "ince ip", en: "thin string", de: "dünne Schnur" }) + ": T = " + f.n(v.T) + " N, μ = " + f.n(v.mu) + " kg/m" }),
+          text: X((w) => w("Bir deney düzeneğinde, {L} m uzunluğundaki ince bir ipin sağ ucu dikey bir çubukta serbestçe kayabilen bir halkaya bağlıdır; ip {T} N kuvvetle gerilmiştir ve doğrusal kütle yoğunluğu {mu} kg/m'dir. Sol uçtan bir kez sallanan bir motor, ipte sağa doğru ilerleyen bir atma oluşturuyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "In an experiment the right end of a thin string {L} m long is tied to a ring that slides freely on a vertical rod; the string is stretched with a force of {T} N and has a linear mass density of {mu} kg/m. A motor shaking the left end once creates a pulse travelling to the right along the string. Answer the following questions.",
+            "In einem Versuch ist das rechte Ende einer {L} m langen dünnen Schnur an einem Ring befestigt, der frei auf einer senkrechten Stange gleitet; die Schnur ist mit {T} N gespannt und hat eine lineare Massendichte von {mu} kg/m. Ein Motor, der das linke Ende einmal schüttelt, erzeugt einen nach rechts laufenden Puls. Beantworte die folgenden Fragen.")),
+        },
+        { // k5 tırmanma/halat köprü korkuluğu: sabit uç, orta gerilim
+          vars: W([36, 81, 144, 324], [0.04, 0.09, 0.16, 0.36], [3, 4, 6, 8]), where: WH,
+          figure: (v, f) => ipSahne9(f, { uc: "sabit", L: f.n(v.L), vEt: "v", ek: f.t({ tr: "tel", en: "wire", de: "Draht" }) + ": T = " + f.n(v.T) + " N, μ = " + f.n(v.mu) + " kg/m" }),
+          text: X((w) => w("Bir sirk gösterisinde {L} m uzunluğundaki bir tel, bir ucu direğe sabit olacak biçimde {T} N kuvvetle gerilmiştir; telin doğrusal kütle yoğunluğu {mu} kg/m'dir. Akrobat telin öteki ucunu bir kez çekip bırakınca tel boyunca direğe doğru ilerleyen bir atma oluşuyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "In a circus show a wire {L} m long is stretched with a force of {T} N so that one end is fixed to a pole; the wire has a linear mass density of {mu} kg/m. When the acrobat pulls and releases the other end once, a pulse travelling along the wire towards the pole is created. Answer the following questions.",
+            "In einer Zirkusvorstellung ist ein {L} m langer Draht mit {T} N so gespannt, dass ein Ende an einem Mast befestigt ist; der Draht hat eine lineare Massendichte von {mu} kg/m. Wenn der Akrobat das andere Ende einmal anzieht und loslässt, entsteht ein Puls, der längs des Drahtes zum Mast läuft. Beantworte die folgenden Fragen.")),
+        },
+      ],
+    });
+  }
+
 })();
