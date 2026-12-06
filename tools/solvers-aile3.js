@@ -102,4 +102,14 @@ S["fiz11-hareket-yukari-atis-iki-adim"] = (s) => {
   return k === 4 ? t : (yA + yB) / 2;
 };
 
+S["fiz11-hareket-serbest-dusme-temel"] = (s) => {
+  // bağımsız: serbest düşmeyi zaman adımlarıyla benzet (g = 10; k4'te 1,6)
+  const dt = 1e-4, k = s.kurgu, g = k === 4 ? 1.6 : 10;
+  if (k === 1 || k === 4) { let v = 0; for (let i = 0, n = Math.round(s.t / dt); i < n; i++) v += g * dt; return v; }
+  if (k === 2) { let y = 0, v = 0; for (let i = 0, n = Math.round(s.t / dt); i < n; i++) { y += (v + g * dt / 2) * dt; v += g * dt; } return y; }
+  let y = 0, v = 0, t = 0; // yol h'ye ulaşana dek
+  while (y < s.h) { y += (v + g * dt / 2) * dt; v += g * dt; t += dt; }
+  return k === 3 ? v : t;
+};
+
 module.exports = S;

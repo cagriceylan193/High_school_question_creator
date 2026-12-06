@@ -542,4 +542,88 @@
     });
   }
 
+
+    // ---------- Aile "hareket-serbest-dusme" (11 | hareket, kolay): serbest düşmede doğrudan hesap ----------
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    // serbest düşme sahnesi: o: {obj ("top" | simge adı), H (etiket), q (soru etiketi), g (etiket)}
+    const dus = (f, o) => {
+      const s = f.svg(320, 150), yz = 134;
+      s.add(f.zemin("plain", 20, 300, yz), f.kule(90, 30, yz), f.line(90, 30, 150, 30, "ln thick"),
+        o.obj === "top" ? f.top(150, 20, 8, "") : f.simgeBuyuk(o.obj, 150, 16, 0.8),
+        f.arrow(150, 40, 150, yz - 6, "acc", 9));
+      if (o.H) s.add(f.text(158, 84, o.H, { a: "start", halo: true }));
+      if (o.q) s.add(f.text(158, 104, o.q, { a: "start", halo: true }));
+      if (o.g) s.add(f.text(300, 20, o.g, { a: "end", cls: "mut", halo: true }));
+      return s;
+    };
+    QB.add({
+      id: "fiz11-hareket-serbest-dusme-temel", subject: "fizik", topic: "hareket", grade: 11, level: 1,
+      aile: "hareket-serbest-dusme",
+      unit: "m/s",
+      scenarios: [
+        { // k1 düşme hızı v = g t
+          vars: { t: { values: [2, 3, 4, 5, 6] } },
+          answer: "10 * t", decimals: 0, unit: "m/s",
+          distractors: ["5 * t", "10 * t * t", "10 / t", "t * t"],
+          figure: (v, f) => dus(f, { obj: "top", H: "t = " + f.$("t") + " s", q: "v = ?" }),
+          text: X((w) => w("Bir kulenin tepesinden serbest bırakılan bir top, {t} s sonra henüz yere çarpmadan kaç m/s hıza ulaşır? (Hava direnci önemsiz, g = 10 m/s²)",
+            "A ball is released from rest at the top of a tower. What speed, in m/s, does it have {t} s later, before reaching the ground? (Ignore air resistance, g = 10 m/s²)",
+            "Ein Ball wird oben auf einem Turm losgelassen. Welche Geschwindigkeit in m/s hat er {t} s später, noch vor dem Aufprall? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("İlk hız sıfır olduğundan v = g·t.", "The initial speed is zero, so v = g·t.", "Die Anfangsgeschwindigkeit ist null, also v = g·t."),
+            w("v = 10 · {t} = {=10*t:0} m/s.", "v = 10 · {t} = {=10*t:0} m/s.", "v = 10 · {t} = {=10*t:0} m/s.")]),
+        },
+        { // k2 düşme yolu h = 5 t²
+          vars: { t: { values: [2, 3, 4, 5] } },
+          answer: "5 * t * t", decimals: 0, unit: "m",
+          distractors: ["10 * t * t", "5 * t", "t * t", "2.5 * t * t"],
+          figure: (v, f) => dus(f, { obj: "stone", H: "t = " + f.$("t") + " s", q: "h = ?" }),
+          text: X((w) => w("Bir köprü korkuluğundan serbest bırakılan taş, suya {t} s sonra çarpıyor. Köprü, su yüzeyinden kaç m yüksektedir? (Hava direnci önemsiz, g = 10 m/s²)",
+            "A stone is dropped from a bridge railing and hits the water {t} s later. How high above the water surface is the bridge, in m? (Ignore air resistance, g = 10 m/s²)",
+            "Ein Stein wird von einem Brückengeländer fallen gelassen und trifft nach {t} s auf das Wasser. Wie hoch über der Wasseroberfläche liegt die Brücke in m? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("İlk hız sıfır: h = ½·g·t².", "Initial speed zero: h = ½·g·t².", "Anfangsgeschwindigkeit null: h = ½·g·t²."),
+            w("h = 5 · {t}² = {=5*t*t:0} m.", "h = 5 · {t}² = {=5*t*t:0} m.", "h = 5 · {t}² = {=5*t*t:0} m.")]),
+        },
+        { // k3 yere çarpma hızı
+          vars: { h: { values: [5, 20, 45, 80, 125] } },
+          answer: "sqrt(20 * h)", decimals: 0, unit: "m/s",
+          distractors: ["sqrt(10 * h)", "10 * h", "h / 5", "sqrt(40 * h)"],
+          figure: (v, f) => dus(f, { obj: "crate", H: "h = " + f.$("h") + " m", q: "v = ?" }),
+          text: X((w) => w("{h} m yükseklikteki bir platformdan serbest bırakılan bir kasa yere çarptığı anda kaç m/s hızla düşüyordur? (Hava direnci önemsiz, g = 10 m/s²)",
+            "A crate is released from rest on a platform {h} m above the ground. How fast, in m/s, is it moving when it hits the ground? (Ignore air resistance, g = 10 m/s²)",
+            "Eine Kiste wird auf einer {h} m hohen Plattform losgelassen. Mit welcher Geschwindigkeit in m/s trifft sie auf den Boden? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("v² = 2·g·h olduğundan v = √(2·g·h).", "From v² = 2·g·h, v = √(2·g·h).", "Aus v² = 2·g·h folgt v = √(2·g·h)."),
+            w("v = √(20 · {h}) = {=sqrt(20*h):0} m/s.", "v = √(20 · {h}) = {=sqrt(20*h):0} m/s.", "v = √(20 · {h}) = {=sqrt(20*h):0} m/s.")]),
+        },
+        { // k4 Ay'da düşme hızı (g = 1,6)
+          vars: { t: { values: [5, 10, 15, 20, 25] } },
+          answer: "1.6 * t", decimals: 0, unit: "m/s",
+          distractors: ["10 * t", "0.8 * t", "1.6 * t * t", "t / 1.6"],
+          figure: (v, f) => dus(f, { obj: "ball", H: "t = " + f.$("t") + " s", q: "v = ?", g: "g = " + FC(f, "1,6", "1.6", "1,6") + " m/s²" }),
+          text: X((w) => w("Ay yüzeyinde bir astronot elindeki çekici serbest bırakıyor. Çekiç, {t} s sonra kaç m/s hıza ulaşır? (Ay'da hava yoktur; g_Ay = 1,6 m/s²)",
+            "On the Moon an astronaut releases a hammer from rest. What speed does the hammer reach after {t} s, in m/s? (There is no air on the Moon; g_Moon = 1.6 m/s²)",
+            "Auf dem Mond lässt eine Astronautin einen Hammer los. Welche Geschwindigkeit in m/s erreicht er nach {t} s? (Keine Luft; g_Mond = 1,6 m/s²)")),
+          steps: X((w) => [
+            w("Ay'daki çekim ivmesiyle v = g_Ay·t.", "With the Moon's acceleration, v = g_Moon·t.", "Mit der Mondbeschleunigung gilt v = g_Mond·t."),
+            w("v = 1,6 · {t} = {=1.6*t:0} m/s.", "v = 1.6 · {t} = {=1.6*t:0} m/s.", "v = 1,6 · {t} = {=1.6*t:0} m/s.")]),
+        },
+        { // k5 düşme süresi
+          vars: { h: { values: [5, 20, 45, 80, 125] } },
+          answer: "sqrt(h / 5)", decimals: 0, unit: "s",
+          distractors: ["sqrt(h / 10)", "sqrt(h)", "h / 10", "sqrt(2 * h)"],
+          figure: (v, f) => dus(f, { obj: "top", H: "h = " + f.$("h") + " m", q: "t = ?" }),
+          text: X((w) => w("{h} m yükseklikteki bir pencereden serbest bırakılan bir top yere kaç s sonra çarpar? (Hava direnci önemsiz, g = 10 m/s²)",
+            "A ball is dropped from a window {h} m above the ground. After how many seconds does it hit the ground? (Ignore air resistance, g = 10 m/s²)",
+            "Ein Ball wird aus einem {h} m hohen Fenster fallen gelassen. Nach wie vielen Sekunden trifft er auf den Boden? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("h = ½·g·t² olduğundan t = √(2·h / g).", "From h = ½·g·t², t = √(2·h / g).", "Aus h = ½·g·t² folgt t = √(2·h / g)."),
+            w("t = √(2 · {h} / 10) = {=sqrt(h/5):0} s.", "t = √(2 · {h} / 10) = {=sqrt(h/5):0} s.", "t = √(2 · {h} / 10) = {=sqrt(h/5):0} s.")]),
+        },
+      ],
+    });
+  }
+
 })();
