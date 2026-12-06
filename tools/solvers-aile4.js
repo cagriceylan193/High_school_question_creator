@@ -125,4 +125,13 @@ S["fiz9-kuvvet-vagon-zinciri-zor"] = (s) => {
   }
 };
 
+S["fiz9-kuvvet-vagon-zinciri-yazili"] = {
+  parts: {
+    0: (s) => zincir([s.m1, s.m2, s.m3], s.F, [0, 0, 0]).a,
+    1: (s) => zincir([s.m1, s.m2, s.m3], s.F, [0, 0, 0]).T1,
+    2: (s) => zincir([s.m1, s.m2, s.m3], s.F, [0, 0, 0]).T2,
+    4: (s) => zincir([s.m1, s.m2, 0], s.F, [0, 0, 0]).a,   // 3. cisim kopunca: kütlesi sıfır olarak sistemden çıkar
+  },
+};
+
 module.exports = S;

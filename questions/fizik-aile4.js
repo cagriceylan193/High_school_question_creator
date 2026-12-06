@@ -580,4 +580,88 @@
       ],
     });
   }
+
+  // ---------- Aile "kuvvet-vagon" (açık uçlu / yazılı): ortak ivme, iki bağlantı gerilmesi, kopma sonrası ivme ----------
+  { // blok kapsamı
+    const zin = (f, o) => {   // o: {draw(f, x, y, w, ad), et:[...], F, zemin: "plain"|"su"|"yok"}
+      const s = f.svg(300, 100), w = 62, y = 80, xs = [176, 96, 16];
+      if (o.zemin === "su") s.add(f.su(6, 294, y)); else if (o.zemin !== "yok") s.add(f.zemin("plain", 6, 294, y));
+      xs.forEach((x, i) => s.add(o.draw(f, x, y, w, o.et[i])));
+      s.add(f.line(xs[2] + w, y - 18, xs[1], y - 18, "thin"), f.line(xs[1] + w, y - 18, xs[0], y - 18, "thin"), f.arrow(xs[0] + w, y - 18, 292, y - 18, "acc"), f.text(262, y - 48, o.F, { halo: true }));
+      return s;
+    };
+    const cisim = (tur) => (f, x, y, w, ad) => f.nesne(tur, x, y - 36, w, 36, ad);
+    const tekneci = (f, x, y, w, ad) => f.tekne(x + w / 2, y - 4, ad, w);
+    const kutu = (f, x, y, w, ad) => f.box(x, y - 36, w, 30, ad);
+    const wh = [ex("a", 2), ex("T1", 2), ex("T2", 2), ex("a2", 2), "a >= 0.05"];
+    const mk = (m1, m2, m3, F) => ({ m1: { values: m1 }, m2: { values: m2 }, m3: { values: m3 }, F: { values: F }, M: "m1 + m2 + m3", a: "F / M", T1: "(m2 + m3) * F / M", T2: "m3 * F / M", a2: "F / (m1 + m2)" });
+    QB.add({
+      id: "fiz9-kuvvet-vagon-zinciri-yazili", subject: "fizik", topic: "kuvvet", grade: 9, level: 2,
+      aile: "kuvvet-vagon",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "m/s²", answer: "a", decimals: 2,
+          text: L3("Üç cismin ortak ivmesi kaç m/s²'dir?", "What is the common acceleration of the three bodies, in m/s²?", "Wie groß ist die gemeinsame Beschleunigung der drei Körper in m/s²?"),
+          solution: L3("Üçü aynı ivmeyle hareket eder: a = F / (m₁ + m₂ + m₃) = {F} / {M} = {a:2} m/s².", "All three move with the same acceleration: a = F / (m₁ + m₂ + m₃) = {F} / {M} = {a:2} m/s².", "Alle drei bewegen sich mit derselben Beschleunigung: a = F / (m₁ + m₂ + m₃) = {F} / {M} = {a:2} m/s².") },
+        { kind: "number", points: 2, unit: "N", answer: "T1", decimals: 2,
+          text: L3("1. ve 2. cismi bağlayan halattaki gerilme kuvveti T₁ kaçtır?", "What is the tension T₁ in the rope joining bodies 1 and 2?", "Wie groß ist die Seilkraft T₁ zwischen Körper 1 und 2?"),
+          partial: [{ points: 1, text: L3("Halatın, kendisinin arkasındaki iki cismi (m₂ + m₃) çektiğini belirtir.", "States that the rope pulls the two bodies behind it (m₂ + m₃).", "Stellt fest, dass das Seil die beiden Körper dahinter (m₂ + m₃) zieht.") }],
+          solution: L3("T₁ arkadaki iki cismi çeker: T₁ = (m₂ + m₃)·a = ({m2} + {m3}) · {a:2} = {T1:2}.", "T₁ pulls the two bodies behind it: T₁ = (m₂ + m₃)·a = ({m2} + {m3}) · {a:2} = {T1:2}.", "T₁ zieht die zwei Körper dahinter: T₁ = (m₂ + m₃)·a = ({m2} + {m3}) · {a:2} = {T1:2}.") },
+        { kind: "number", points: 2, unit: "N", answer: "T2", decimals: 2,
+          text: L3("2. ve 3. cismi bağlayan halattaki gerilme kuvveti T₂ kaçtır?", "What is the tension T₂ in the rope joining bodies 2 and 3?", "Wie groß ist die Seilkraft T₂ zwischen Körper 2 und 3?"),
+          solution: L3("T₂ yalnız son cismi çeker: T₂ = m₃·a = {m3} · {a:2} = {T2:2}.", "T₂ pulls only the last body: T₂ = m₃·a = {m3} · {a:2} = {T2:2}.", "T₂ zieht nur den letzten Körper: T₂ = m₃·a = {m3} · {a:2} = {T2:2}.") },
+        { kind: "select", points: 1,
+          text: L3("Hangi halat daha büyük gerilmeye maruz kalır ve neden?", "Which rope carries the larger tension, and why?", "Welches Seil trägt die größere Zugkraft, und warum?"),
+          options: [L3("1–2 arasındaki; çünkü arkasında daha fazla kütle çekiliyor", "The one between 1 and 2; more mass is pulled behind it", "Das zwischen 1 und 2; dahinter wird mehr Masse gezogen"), L3("2–3 arasındaki; çünkü son cisme daha yakın", "The one between 2 and 3; it is closer to the last body", "Das zwischen 2 und 3; es liegt näher am letzten Körper"), L3("İkisi de eşit; çünkü ivme aynı", "Both are equal; the acceleration is the same", "Beide gleich; die Beschleunigung ist dieselbe")],
+          answer: "1",
+          solution: L3("T₁ = (m₂ + m₃)·a, T₂ = m₃·a; ivme ortak olduğundan arkasında daha çok kütle çeken halat (T₁ = {T1:2}) daha büyük gerilmeye maruzdur (T₂ = {T2:2}).", "T₁ = (m₂ + m₃)·a and T₂ = m₃·a; with a common acceleration the rope that pulls more mass (T₁ = {T1:2}) carries the larger tension (T₂ = {T2:2}).", "T₁ = (m₂ + m₃)·a und T₂ = m₃·a; bei gemeinsamer Beschleunigung trägt das Seil, das mehr Masse zieht (T₁ = {T1:2}), die größere Kraft (T₂ = {T2:2}).") },
+        { kind: "number", points: 3, unit: "m/s²", answer: "a2", decimals: 2,
+          text: L3("2. ve 3. cismi bağlayan halat kopuyor, F aynı kalıyor. Kopmadan hemen sonra 1. ve 2. cismin ortak ivmesi kaç m/s² olur?", "The rope joining bodies 2 and 3 breaks while F stays the same. Just after it breaks, what is the common acceleration of bodies 1 and 2, in m/s²?", "Das Seil zwischen Körper 2 und 3 reißt, F bleibt gleich. Wie groß ist unmittelbar danach die gemeinsame Beschleunigung von Körper 1 und 2 in m/s²?"),
+          partial: [{ points: 1, text: L3("Artık yalnız m₁ + m₂ kütlesinin hareket ettiğini belirtir.", "States that only the mass m₁ + m₂ is accelerated now.", "Stellt fest, dass nun nur die Masse m₁ + m₂ beschleunigt wird.") }],
+          solution: L3("Halat koptuktan sonra F yalnız m₁ + m₂ kütlesini hızlandırır: a′ = F / (m₁ + m₂) = {F} / ({m1} + {m2}) = {a2:2} m/s² (önceki ivmeden büyüktür).", "After the rope breaks F accelerates only m₁ + m₂: a′ = F / (m₁ + m₂) = {F} / ({m1} + {m2}) = {a2:2} m/s² (larger than before).", "Nach dem Reißen beschleunigt F nur m₁ + m₂: a′ = F / (m₁ + m₂) = {F} / ({m1} + {m2}) = {a2:2} m/s² (größer als vorher).") },
+      ],
+      scenarios: [
+        { // k1 römorkör + iki mavna, ton / kN
+          vars: mk([20, 30, 40], [30, 40, 60], [20, 30, 50], [30, 40, 60, 80, 100]), where: wh,
+          parts: [{}, { unit: "kN" }, { unit: "kN" }, {}, {}],
+          figure: (v, f) => zin(f, { draw: tekneci, et: ["römorkör", "mavna 1", "mavna 2"], F: "F = " + v.F + " kN", zemin: "su" }),
+          text: X((w) => w("Sakin bir limanda, kütlesi m₁ = {m1} ton olan bir römorkör, kütleleri m₂ = {m2} ton ve m₃ = {m3} ton olan iki mavnayı art arda halatlarla çekiyor (şekil). Römorkörün pervanelerinin sağladığı ileri doğru kuvvet F = {F} kN'dur. Suyun direnci ve halatların kütlesi ihmal edilecektir. Halatlar sürekli gergindir. (Bu soruda kuvvetler kN, kütleler ton cinsindendir: kN / ton = m/s².)",
+            "In a calm harbour a tug of mass m₁ = {m1} t tows two barges of masses m₂ = {m2} t and m₃ = {m3} t one behind the other with ropes (figure). The forward force from the tug's propellers is F = {F} kN. Water resistance and the mass of the ropes are neglected, and the ropes stay taut. (In this question forces are in kN and masses in tonnes: kN / t = m/s².)",
+            "In einem ruhigen Hafen schleppt ein Schlepper der Masse m₁ = {m1} t zwei Lastkähne der Massen m₂ = {m2} t und m₃ = {m3} t hintereinander an Seilen (Abbildung). Die Vortriebskraft der Schlepperschrauben beträgt F = {F} kN. Wasserwiderstand und Seilmasse werden vernachlässigt, die Seile bleiben gespannt. (In dieser Aufgabe sind Kräfte in kN und Massen in t angegeben: kN / t = m/s².)")),
+        },
+        { // k2 laboratuvar hava rayı, kg / N
+          vars: mk([0.4, 0.5, 0.6], [0.2, 0.3, 0.4], [0.2, 0.3], [0.3, 0.45, 0.6, 0.9, 1.2]), where: wh,
+          parts: [{}, { unit: "N" }, { unit: "N" }, {}, {}],
+          figure: (v, f) => zin(f, { draw: cisim("cart"), et: ["A1", "A2", "A3"], F: "F = " + f.n(v.F) + " N", zemin: "plain" }),
+          text: X((w) => w("Bir fizik laboratuvarındaki sürtünmesiz hava rayında, kütleleri m₁ = {m1} kg, m₂ = {m2} kg ve m₃ = {m3} kg olan A1, A2 ve A3 arabaları ince iplerle art arda bağlanmıştır (şekil). A1 arabasına, bir ağırlık düzeneğinden gelen yatay ve sabit F = {F} N'luk kuvvet uygulanıyor. İpler hafif ve uzamazdır.",
+            "On a frictionless air track in a physics lab, carts A1, A2 and A3 of masses m₁ = {m1} kg, m₂ = {m2} kg and m₃ = {m3} kg are tied one behind another by thin threads (figure). A horizontal constant force F = {F} N from a falling-weight arrangement acts on cart A1. The threads are light and inextensible.",
+            "Auf einer reibungsfreien Luftkissenbahn im Physiklabor sind die Wagen A1, A2 und A3 mit den Massen m₁ = {m1} kg, m₂ = {m2} kg und m₃ = {m3} kg durch dünne Fäden hintereinander verbunden (Abbildung). Auf Wagen A1 wirkt die waagerechte konstante Kraft F = {F} N einer Fallgewichtsanordnung. Die Fäden sind leicht und undehnbar.")),
+        },
+        { // k3 yük treni, ton / kN
+          vars: mk([60, 80, 100], [40, 60, 80], [40, 60, 80], [60, 80, 100, 120, 160]), where: wh,
+          parts: [{}, { unit: "kN" }, { unit: "kN" }, {}, {}],
+          figure: (v, f) => zin(f, { draw: cisim("wagon"), et: ["lok", "vagon 1", "vagon 2"], F: "F = " + v.F + " kN", zemin: "plain" }),
+          text: X((w) => w("Düz bir rayda, kütlesi m₁ = {m1} ton olan lokomotif, kütleleri m₂ = {m2} ton ve m₃ = {m3} ton olan iki yük vagonunu kavramalarla çekiyor (şekil). Lokomotifin raya uyguladığı ileri doğru itme kuvveti F = {F} kN'dur; raydaki sürtünme ihmal edilecektir. (Bu soruda kuvvetler kN, kütleler ton cinsindendir: kN / ton = m/s².)",
+            "On a straight track a locomotive of mass m₁ = {m1} t pulls two freight wagons of masses m₂ = {m2} t and m₃ = {m3} t through couplings (figure). The locomotive's forward drive force on the rail is F = {F} kN; friction on the track is neglected. (In this question forces are in kN and masses in tonnes: kN / t = m/s².)",
+            "Auf einem geraden Gleis zieht eine Lokomotive der Masse m₁ = {m1} t über Kupplungen zwei Güterwagen der Massen m₂ = {m2} t und m₃ = {m3} t (Abbildung). Die Vortriebskraft der Lok auf die Schiene beträgt F = {F} kN; die Reibung auf dem Gleis wird vernachlässigt. (In dieser Aufgabe sind Kräfte in kN und Massen in t angegeben: kN / t = m/s².)")),
+        },
+        { // k4 otomobil + karavan + tekne römorku, kg / N (düz yol, sürtünme ihmal)
+          vars: mk([1000, 1200, 1500], [800, 1000, 1200], [800, 1000], [1800, 2400, 3000, 3600, 4800]), where: wh,
+          parts: [{}, { unit: "N" }, { unit: "N" }, {}, {}],
+          figure: (v, f) => zin(f, { draw: cisim("cart"), et: ["otomobil", "karavan", "tekne"], F: "F = " + v.F + " N", zemin: "plain" }),
+          text: X((w) => w("Düz ve yatay bir yolda kütlesi m₁ = {m1} kg olan bir otomobil, arkasına çeki demiriyle bağlı kütlesi m₂ = {m2} kg olan bir karavanı ve onun arkasındaki m₃ = {m3} kg kütleli tekne römorkunu çekiyor (şekil). Otomobilin tekerleklerinin yola uyguladığı ileri doğru kuvvet F = {F} N'dur. Yol ve hava direnci toplam olarak ihmal edilecektir.",
+            "On a straight level road a car of mass m₁ = {m1} kg tows a caravan of mass m₂ = {m2} kg through a tow bar, and behind it a boat trailer of mass m₃ = {m3} kg (figure). The forward force of the car's wheels on the road is F = {F} N. Road and air resistance are neglected altogether.",
+            "Auf einer geraden ebenen Straße zieht ein Pkw der Masse m₁ = {m1} kg über eine Zugstange einen Wohnwagen der Masse m₂ = {m2} kg und dahinter einen Bootsanhänger der Masse m₃ = {m3} kg (Abbildung). Die Vortriebskraft der Pkw-Räder auf die Straße beträgt F = {F} N. Straßen- und Luftwiderstand werden insgesamt vernachlässigt.")),
+        },
+        { // k5 yörüngede uzay çekicisi + iki kargo modülü, ton / kN
+          vars: mk([10, 15, 20], [5, 10, 15], [5, 10, 20], [6, 9, 12, 15, 20]), where: wh,
+          parts: [{}, { unit: "kN" }, { unit: "kN" }, {}, {}],
+          figure: (v, f) => zin(f, { draw: kutu, et: ["çekici", "modül 1", "modül 2"], F: "F = " + v.F + " kN", zemin: "yok" }),
+          text: X((w) => w("Uzay boşluğunda, kütlesi m₁ = {m1} ton olan bir uzay çekicisi, kütleleri m₂ = {m2} ton ve m₃ = {m3} ton olan iki kargo modülünü art arda kablolarla sürüklüyor (şekil). Çekicinin motorlarının sabit itme kuvveti F = {F} kN'dur; başka hiçbir kuvvet etkimemektedir. (Bu soruda kuvvetler kN, kütleler ton cinsindendir: kN / ton = m/s².)",
+            "In open space a space tug of mass m₁ = {m1} t drags two cargo modules of masses m₂ = {m2} t and m₃ = {m3} t one behind the other on cables (figure). The tug's engines give a constant thrust F = {F} kN; no other force acts. (In this question forces are in kN and masses in tonnes: kN / t = m/s².)",
+            "Im freien Weltraum schleppt ein Raumschlepper der Masse m₁ = {m1} t zwei Frachtmodule der Massen m₂ = {m2} t und m₃ = {m3} t hintereinander an Kabeln (Abbildung). Die Triebwerke des Schleppers liefern den konstanten Schub F = {F} kN; sonst wirkt keine Kraft. (In dieser Aufgabe sind Kräfte in kN und Massen in t angegeben: kN / t = m/s².)")),
+        },
+      ],
+    });
+  }
 })();
