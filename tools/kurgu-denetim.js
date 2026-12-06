@@ -367,7 +367,7 @@ async function cizimDenetimi() {
         await page.locator("#c svg").first().screenshot({ path: path.join(pngDir, name) });
         png.push(name);
       }
-      if (opt.rest.includes("--png-hepsi")) { // bulgusuz olanlar dahil: her kurgunun tohum 0 / tr şekli
+      if (opt.rest.includes("--png-hepsi") || opt.rest.includes("--hepsi")) { // bulgusuz olanlar dahil: her kurgunun tohum 0 / tr şekli
         for (const [svgText, us] of figs) for (const u of us) {
           if (u.seed !== 0 || u.lang !== "tr") continue;
           const name = `${u.id}-k${u.kurgu}-t0-tr.png`;

@@ -1302,6 +1302,47 @@
       "A car's speedometer shows {v} km/h. What is this speed in m/s?",
       "Der Tacho eines Autos zeigt {v} km/h. Wie groß ist diese Geschwindigkeit in m/s?",
     ),
+    // Kurgular: hız göstergesi km/sa → m/s; m/s → km/sa (buz pateni); km/sa ve süreden yol; dakikada metreden km/sa; iki sürati karşılaştırma
+    scenarios: [
+      {},
+      { vars: { v: { values: [5, 8, 10, 12, 15, 20, 25] }, ms: "v * 3.6" },
+        answer: "ms", decimals: 1, unit: { tr: "km/sa", en: "km/h", de: "km/h" },
+        distractors: ["v / 3.6", "v * 36", "v * 6", "v * 60"],
+        text: T("Bir buz patencisi, düz bir pistte {v} m/s sürate ulaşıyor. Patencinin bu sürati kaç km/sa'dir?",
+          "An ice skater reaches a speed of {v} m/s on a straight track. What is this speed in km/h?",
+          "Eine Eisläuferin erreicht auf einer geraden Bahn eine Geschwindigkeit von {v} m/s. Wie groß ist diese Geschwindigkeit in km/h?"),
+        steps: { tr: ["1 m = 1/1000 km ve 1 s = 1/3600 sa olduğundan 1 m/s = 3600 / 1000 km/sa = 3,6 km/sa.", "{v} m/s = {v} · 3,6 km/sa = {ms} km/sa.", "(Kontrol: km/sa değeri m/s değerinden her zaman büyüktür.)"],
+          en: ["1 m = 1/1000 km and 1 s = 1/3600 h, so 1 m/s = 3600 / 1000 km/h = 3.6 km/h.", "{v} m/s = {v} · 3.6 km/h = {ms} km/h.", "(Check: the value in km/h is always larger than in m/s.)"],
+          de: ["1 m = 1/1000 km und 1 s = 1/3600 h, also 1 m/s = 3600 / 1000 km/h = 3,6 km/h.", "{v} m/s = {v} · 3,6 km/h = {ms} km/h.", "(Kontrolle: Der Wert in km/h ist immer größer als in m/s.)"] } },
+      { vars: { v: { values: [18, 36, 54, 72, 90, 108] }, t: { values: [5, 10, 20, 30, 40] }, ms: "v / 3.6 * t" },
+        answer: "ms", decimals: 0, unit: "m",
+        distractors: ["v * t", "v * 3.6 * t", "v / 3.6", "v / 36 * t"],
+        text: T("Bir tren, düz bir rayda {v} km/sa sabit süratle gidiyor. Tren, bir tünelin önündeki iki işaret arasından {t} s'de geçtiğine göre bu iki işaret arasındaki uzaklık kaç m'dir?",
+          "A train runs at a constant {v} km/h on a straight track. If it takes {t} s to pass between two signs in front of a tunnel, what is the distance between the two signs in m?",
+          "Ein Zug fährt mit konstant {v} km/h auf gerader Strecke. Wenn er für die Strecke zwischen zwei Schildern vor einem Tunnel {t} s braucht, wie groß ist dann der Abstand der beiden Schilder in m?"),
+        steps: { tr: ["Süratı m/s'ye çevirelim: {v} km/sa = {v} / 3,6 = {=v/3.6} m/s.", "Sabit süratte yol = sürat · süre = {=v/3.6} · {t} = {ms} m.", "(Sık hata: km/sa değerini çevirmeden süre ile çarpmak.)"],
+          en: ["Convert the speed to m/s: {v} km/h = {v} / 3.6 = {=v/3.6} m/s.", "At constant speed, distance = speed · time = {=v/3.6} · {t} = {ms} m.", "(Common mistake: multiplying the km/h value by the time without converting.)"],
+          de: ["Umrechnung des Tempos in m/s: {v} km/h = {v} / 3,6 = {=v/3.6} m/s.", "Bei konstantem Tempo gilt Strecke = Tempo · Zeit = {=v/3.6} · {t} = {ms} m.", "(Häufiger Fehler: den km/h-Wert ohne Umrechnung mit der Zeit multiplizieren.)"] } },
+      { vars: { d: { values: [100, 150, 200, 250, 300] }, ms: "d * 60 / 1000" },
+        answer: "ms", decimals: 1, unit: { tr: "km/sa", en: "km/h", de: "km/h" },
+        distractors: ["d / 1000", "d * 60", "d / 60", "d * 3.6"],
+        text: T("Bir koşucu, parkta düzenli bir tempoyla koşarak her dakikada {d} m yol alıyor. Koşucunun sürati kaç km/sa'dir?",
+          "A runner jogs at a steady pace in a park and covers {d} m every minute. What is the runner's speed in km/h?",
+          "Ein Läufer joggt in einem Park in gleichmäßigem Tempo und legt jede Minute {d} m zurück. Wie groß ist sein Tempo in km/h?"),
+        steps: { tr: ["1 dakikada {d} m = {=d/1000} km gidiliyor.", "1 sa = 60 dk olduğundan bir saatte {=d/1000} · 60 = {ms} km gidilir.", "Sürat = {ms} km/sa. (Sık hata: dakikayı saate çevirmeyi unutmak.)"],
+          en: ["The runner covers {d} m = {=d/1000} km in 1 minute.", "Since 1 h = 60 min, in one hour the runner covers {=d/1000} · 60 = {ms} km.", "Speed = {ms} km/h. (Common mistake: forgetting to convert minutes to hours.)"],
+          de: ["In 1 Minute werden {d} m = {=d/1000} km zurückgelegt.", "Wegen 1 h = 60 min sind es in einer Stunde {=d/1000} · 60 = {ms} km.", "Tempo = {ms} km/h. (Häufiger Fehler: Minuten nicht in Stunden umrechnen.)"] } },
+      { vars: { v: { values: [36, 72, 108, 144] }, u: { values: [2, 4, 5, 10] }, ms: "v / 3.6 / u" },
+        where: ["v / 3.6 != u"],
+        answer: "ms", decimals: 2, unit: { tr: "kat", en: "times", de: "mal" },
+        distractors: ["v / u", "v * 3.6 / u", "u / (v / 3.6)", "v / 36 / u"],
+        text: T("Bir otoyolda bir otomobil {v} km/sa, aynı yolda koşan bir geyik ise {u} m/s süratle gidiyor. Otomobilin sürati geyiğin süratinin kaç katıdır?",
+          "On a motorway a car travels at {v} km/h, while a deer running alongside moves at {u} m/s. How many times the deer's speed is the car's speed?",
+          "Auf einer Autobahn fährt ein Auto mit {v} km/h, ein daneben laufender Hirsch bewegt sich mit {u} m/s. Das Wievielfache des Tempos des Hirsches ist das Tempo des Autos?"),
+        steps: { tr: ["Süratleri aynı birime getirelim: otomobil {v} km/sa = {v} / 3,6 = {=v/3.6} m/s.", "Oran = {=v/3.6} / {u} = {ms}.", "(Sık hata: km/sa ile m/s değerlerini doğrudan oranlamak: {=v/u}.)"],
+          en: ["Put the speeds in the same unit: the car's {v} km/h = {v} / 3.6 = {=v/3.6} m/s.", "Ratio = {=v/3.6} / {u} = {ms}.", "(Common mistake: dividing the km/h value directly by the m/s value: {=v/u}.)"],
+          de: ["Beide Tempi in dieselbe Einheit: {v} km/h des Autos = {v} / 3,6 = {=v/3.6} m/s.", "Verhältnis = {=v/3.6} / {u} = {ms}.", "(Häufiger Fehler: den km/h-Wert direkt durch den m/s-Wert teilen: {=v/u}.)"] } },
+    ],
   });
 
   add({
@@ -1858,6 +1899,8 @@
   const withTrig = (t) => ({ tr: t.tr + " " + TRIG.tr, en: t.en + " " + TRIG.en, de: t.de + " " + TRIG.de });
 
   // ---------- manyetizma ----------
+const dstTel = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${10 ** k} * (${a})) != round(${10 ** k} * (${b}))`));
+
   add({
     id: "fiz11-manyetik-alan-tel", topic: "manyetizma", grade: 11, level: 1,
     vars: { I: { values: [2, 4, 5, 10, 20] }, d: { values: [2, 4, 5, 10] }, B: "20 * I / d" },
@@ -1868,6 +1911,49 @@
       "A current of {I} A flows through a very long straight wire. What is the magnitude of the magnetic field in μT at a point {d} cm from the wire? (B = 2·10⁻⁷ · I / d, with d in metres)",
       "Durch einen sehr langen geraden Draht fließt ein Strom von {I} A. Wie groß ist die magnetische Flussdichte in μT in einem Punkt im Abstand {d} cm vom Draht? (B = 2·10⁻⁷ · I / d, d in Metern)",
     ),
+    scenarios: [
+      {}, // 1: ana kalıp
+      { text: T(
+        "Elektrikli bir ısıtıcının uzun ve düz bir besleme kablosundan {I} A akım geçiyor. Kablodan {d} cm uzaktaki bir noktada akımın oluşturduğu manyetik alanın büyüklüğü kaç μT olur? (B = 2·10⁻⁷ · I / d; d metre cinsinden)",
+        "A current of {I} A flows through the long straight supply cable of an electric heater. What is the magnitude of the magnetic field in μT that the current produces at a point {d} cm from the cable? (B = 2·10⁻⁷ · I / d, with d in metres)",
+        "Durch das lange gerade Zuleitungskabel eines Heizgeräts fließt ein Strom von {I} A. Wie groß ist die magnetische Flussdichte in μT, die der Strom in einem Punkt im Abstand {d} cm vom Kabel erzeugt? (B = 2·10⁻⁷ · I / d, d in Metern)") },
+      { where: [...dstTel(["I", "B * d / 2", "B * d / 200", "B * d * 20", "B / (20 * d)"], 1)],
+        answer: "I", decimals: 1, unit: "A",
+        distractors: ["B * d / 2", "B * d / 200", "B * d * 20", "B / (20 * d)"],
+        text: T(
+          "Bir öğrenci, düşey duran uzun ve düz bir iletkenden {d} cm uzaktaki bir noktada manyetik alanı {B} μT ölçüyor. Buna göre iletkenden geçen akım kaç A'dir? (B = 2·10⁻⁷ · I / d; d metre cinsinden)",
+          "A student measures a magnetic field of {B} μT at a point {d} cm from a long vertical straight conductor. What current in A flows through the conductor? (B = 2·10⁻⁷ · I / d, with d in metres)",
+          "Eine Schülerin misst in einem Punkt im Abstand {d} cm von einem langen senkrechten geraden Leiter eine Flussdichte von {B} μT. Welcher Strom in A fließt durch den Leiter? (B = 2·10⁻⁷ · I / d, d in Metern)"),
+        steps: {
+          tr: ["Düz telin alanı B = 2·10⁻⁷ · I / d bağıntısından akım I = B·d / (2·10⁻⁷) bulunur.", "B = {B} μT = {=B/1000000} T, d = {d} cm = {=d/100} m.", "I = {=B/1000000} · {=d/100} / (2·10⁻⁷) = {I} A. (Sık hata: μT ya da cm'yi çevirmemek.)"],
+          en: ["From B = 2·10⁻⁷ · I / d the current is I = B·d / (2·10⁻⁷).", "B = {B} μT = {=B/1000000} T, d = {d} cm = {=d/100} m.", "I = {=B/1000000} · {=d/100} / (2·10⁻⁷) = {I} A. (Common mistake: not converting μT or cm.)"],
+          de: ["Aus B = 2·10⁻⁷ · I / d folgt I = B·d / (2·10⁻⁷).", "B = {B} μT = {=B/1000000} T, d = {d} cm = {=d/100} m.", "I = {=B/1000000} · {=d/100} / (2·10⁻⁷) = {I} A. (Häufiger Fehler: μT oder cm nicht umrechnen.)"],
+        } },
+      { where: [...dstTel(["20 * I / B", "20 * I * B", "I / (20 * B)", "2 * I / B", "200 * I / B"], 1)],
+        answer: "20 * I / B", decimals: 1, unit: "cm",
+        distractors: ["20 * I * B", "I / (20 * B)", "2 * I / B", "200 * I / B"],
+        text: T(
+          "Çok uzun, düz bir telden {I} A akım geçmektedir. Telden kaç cm uzaktaki bir noktada akımın oluşturduğu manyetik alanın büyüklüğü {B} μT olur? (B = 2·10⁻⁷ · I / d; d metre cinsinden)",
+          "A current of {I} A flows through a very long straight wire. At what distance from the wire, in cm, is the magnitude of the magnetic field produced by the current {B} μT? (B = 2·10⁻⁷ · I / d, with d in metres)",
+          "Durch einen sehr langen geraden Draht fließt ein Strom von {I} A. In welchem Abstand vom Draht in cm beträgt die vom Strom erzeugte magnetische Flussdichte {B} μT? (B = 2·10⁻⁷ · I / d, d in Metern)"),
+        steps: {
+          tr: ["B = 2·10⁻⁷ · I / d bağıntısından uzaklık d = 2·10⁻⁷ · I / B bulunur.", "I = {I} A, B = {B} μT = {=B/1000000} T.", "d = 2·10⁻⁷ · {I} / {=B/1000000} = {=20*I/B/100} m = {=20*I/B} cm. (Sık hata: μT'yi tesla'ya çevirmemek.)"],
+          en: ["From B = 2·10⁻⁷ · I / d the distance is d = 2·10⁻⁷ · I / B.", "I = {I} A, B = {B} μT = {=B/1000000} T.", "d = 2·10⁻⁷ · {I} / {=B/1000000} = {=20*I/B/100} m = {=20*I/B} cm. (Common mistake: not converting μT to tesla.)"],
+          de: ["Aus B = 2·10⁻⁷ · I / d folgt d = 2·10⁻⁷ · I / B.", "I = {I} A, B = {B} μT = {=B/1000000} T.", "d = 2·10⁻⁷ · {I} / {=B/1000000} = {=20*I/B/100} m = {=20*I/B} cm. (Häufiger Fehler: μT nicht in Tesla umrechnen.)"],
+        } },
+      { where: [...dstTel(["10 * I / d", "20 * I / d", "40 * I / d", "5 * I / d", "30 * I / d"], 2)],
+        answer: "10 * I / d", decimals: 2, unit: "μT",
+        distractors: ["20 * I / d", "40 * I / d", "5 * I / d", "30 * I / d"],
+        text: T(
+          "Bir elektrik hattının uzun ve düz bir telinden {I} A akım geçiyor. Telden {d} cm ve {=2*d} cm uzaklıktaki iki noktada akımın oluşturduğu manyetik alan büyüklükleri arasındaki fark kaç μT'dır? (B = 2·10⁻⁷ · I / d; d metre cinsinden)",
+          "A current of {I} A flows through a long straight wire of a power line. By how many μT do the magnitudes of the magnetic field produced by the current differ at two points {d} cm and {=2*d} cm from the wire? (B = 2·10⁻⁷ · I / d, with d in metres)",
+          "Durch einen langen geraden Draht einer Stromleitung fließt ein Strom von {I} A. Um wie viele μT unterscheiden sich die vom Strom erzeugten Flussdichten in zwei Punkten im Abstand {d} cm und {=2*d} cm vom Draht? (B = 2·10⁻⁷ · I / d, d in Metern)"),
+        steps: {
+          tr: ["Her noktada B = 2·10⁻⁷ · I / d: yakın noktada B<sub>1</sub> = {=20*I/d} μT.", "Uzaklık iki katına çıktığından B<sub>2</sub> = B<sub>1</sub> / 2 = {=10*I/d} μT (alan uzaklıkla ters orantılıdır).", "Fark = {=20*I/d} − {=10*I/d} = {=10*I/d} μT. (Sık hata: yalnız bir noktadaki alanı vermek.)"],
+          en: ["At each point B = 2·10⁻⁷ · I / d: at the nearer point B<sub>1</sub> = {=20*I/d} μT.", "The distance is doubled, so B<sub>2</sub> = B<sub>1</sub> / 2 = {=10*I/d} μT (the field is inversely proportional to distance).", "Difference = {=20*I/d} − {=10*I/d} = {=10*I/d} μT. (Common mistake: giving the field at just one point.)"],
+          de: ["In jedem Punkt gilt B = 2·10⁻⁷ · I / d: im näheren Punkt B<sub>1</sub> = {=20*I/d} μT.", "Der Abstand verdoppelt sich, also B<sub>2</sub> = B<sub>1</sub> / 2 = {=10*I/d} μT (das Feld ist umgekehrt proportional zum Abstand).", "Differenz = {=20*I/d} − {=10*I/d} = {=10*I/d} μT. (Häufiger Fehler: nur das Feld an einem Punkt angeben.)"],
+        } },
+    ],
   });
 
   add({
@@ -1880,6 +1966,57 @@
       "A proton and an alpha particle (m<sub>α</sub> = 4·m<sub>p</sub>, q<sub>α</sub> = 2·q<sub>p</sub>) enter a uniform magnetic field perpendicular to the field lines {if:c == 1|with the same speed|{if:c == 2|with the same momentum|with the same kinetic energy}}. The proton moves on a circle of radius {r} cm. What is the radius of the alpha particle's circle in cm?",
       "Ein Proton und ein Alphateilchen (m<sub>α</sub> = 4·m<sub>p</sub>, q<sub>α</sub> = 2·q<sub>p</sub>) treten {if:c == 1|mit gleicher Geschwindigkeit|{if:c == 2|mit gleichem Impuls|mit gleicher kinetischer Energie}} senkrecht zu den Feldlinien in ein homogenes Magnetfeld ein. Das Proton beschreibt einen Kreis mit dem Radius {r} cm. Welchen Radius in cm hat die Kreisbahn des Alphateilchens?",
     ),
+    scenarios: [
+      {}, // 1: ana kalıp
+      { vars: { r: { values: [12, 24, 36, 60] }, c: { values: [2, 3, 4] }, ra: "r / c" },
+        answer: "ra", unit: "cm",
+        distractors: ["r * c", "r", "r / (c * c)", "r * c * c"],
+        text: T(
+          "Bir proton, düzgün bir manyetik alana alan çizgilerine dik olarak giriyor ve yarıçapı {r} cm olan bir çember çiziyor. Aynı proton, aynı süratle manyetik alanın büyüklüğü {c} katına çıkarıldığında alana dik olarak yeniden giriyor. Protonun yeni yörüngesinin yarıçapı kaç cm olur?",
+          "A proton enters a uniform magnetic field perpendicular to the field lines and moves on a circle of radius {r} cm. The magnitude of the field is then increased {c} times and the same proton enters it again, perpendicular to the lines and at the same speed. What is the radius of its new circular path, in cm?",
+          "Ein Proton tritt senkrecht zu den Feldlinien in ein homogenes Magnetfeld ein und beschreibt einen Kreis mit dem Radius {r} cm. Das Feld wird auf das {c}-fache erhöht, und dasselbe Proton tritt mit gleicher Geschwindigkeit wieder senkrecht zu den Feldlinien ein. Welchen Radius in cm hat seine neue Kreisbahn?"),
+        steps: {
+          tr: ["Yörünge yarıçapı r = m·υ / (q·B) olduğundan, m, q ve υ değişmediğinde r ∝ 1 / B'dir.", "B, {c} katına çıktığından yarıçap {c} kat küçülür.", "r' = {r} / {c} = {ra} cm. (Sık hata: yarıçapı B ile doğru orantılı sanmak.)"],
+          en: ["The radius is r = m·υ / (q·B), so for fixed m, q and υ, r ∝ 1 / B.", "B is multiplied by {c}, so the radius becomes {c} times smaller.", "r' = {r} / {c} = {ra} cm. (Common mistake: thinking the radius is proportional to B.)"],
+          de: ["Der Radius ist r = m·υ / (q·B); bei festem m, q und υ gilt also r ∝ 1 / B.", "B wird mit {c} multipliziert, der Radius wird also {c}-mal kleiner.", "r' = {r} / {c} = {ra} cm. (Häufiger Fehler: den Radius proportional zu B annehmen.)"],
+        } },
+      { vars: { r: { values: [2, 4, 6, 8, 10, 12] }, c: { values: [2, 3, 4] }, ra: "r * c" },
+        answer: "ra", unit: "cm",
+        distractors: ["r / c", "r", "r * c * c", "r / (c * c)"],
+        text: T(
+          "Bir siklotronda yarıçapı {r} cm olan çembersel yörüngede dönen bir protonun sürati, alanın büyüklüğü değişmeden {c} katına çıkarılıyor ve proton yine alan çizgilerine dik olarak alana giriyor. Protonun yeni yörüngesinin yarıçapı kaç cm olur?",
+          "In a cyclotron a proton moves on a circular path of radius {r} cm. Its speed is increased {c} times while the field strength is kept the same, and the proton again enters the field perpendicular to the field lines. What is the radius of its new path, in cm?",
+          "In einem Zyklotron läuft ein Proton auf einer Kreisbahn mit dem Radius {r} cm. Seine Geschwindigkeit wird auf das {c}-fache erhöht, die Feldstärke bleibt gleich, und das Proton tritt wieder senkrecht zu den Feldlinien ein. Welchen Radius in cm hat seine neue Bahn?"),
+        steps: {
+          tr: ["r = m·υ / (q·B) olduğundan B, m ve q sabitken r ∝ υ'dir.", "Sürat {c} katına çıktığından yarıçap da {c} katına çıkar.", "r' = {r} · {c} = {ra} cm. (Sık hata: yarıçapı sürat karesiyle orantılı sanmak.)"],
+          en: ["Since r = m·υ / (q·B), for constant B, m and q we have r ∝ υ.", "The speed is multiplied by {c}, so the radius is multiplied by {c} too.", "r' = {r} · {c} = {ra} cm. (Common mistake: taking the radius proportional to the square of the speed.)"],
+          de: ["Wegen r = m·υ / (q·B) gilt bei konstantem B, m und q: r ∝ υ.", "Die Geschwindigkeit wird mit {c} multipliziert, also auch der Radius.", "r' = {r} · {c} = {ra} cm. (Häufiger Fehler: den Radius proportional zum Quadrat der Geschwindigkeit annehmen.)"],
+        } },
+      { vars: { r: { values: [2, 4, 6, 8, 10, 12] }, c: { values: [1, 2, 3] }, ra: "r * pick(c, 8, 0.5, 2)" },
+        answer: "ra", unit: "cm",
+        distractors: ["r * pick(c, 4, 1, 4)", "r * pick(c, 16, 2, 1)", "r * pick(c, 2, 0.25, 0.5)", "r * pick(c, 1, 4, 8)"],
+        text: T(
+          "Bir proton ve bir oksijen iyonu (O<sup>2+</sup>; m = 16·m<sub>p</sub>, q = 2·q<sub>p</sub>) {if:c == 1|aynı süratle|{if:c == 2|aynı momentumla|aynı kinetik enerjiyle}} bir kütle spektrometresinin düzgün manyetik alanına, alan çizgilerine dik olarak giriyor. Protonun çizdiği çembersel yörüngenin yarıçapı {r} cm olduğuna göre iyonun yörünge yarıçapı kaç cm olur?",
+          "A proton and an oxygen ion (O<sup>2+</sup>; m = 16·m<sub>p</sub>, q = 2·q<sub>p</sub>) enter the uniform magnetic field of a mass spectrometer perpendicular to the field lines {if:c == 1|with the same speed|{if:c == 2|with the same momentum|with the same kinetic energy}}. The proton moves on a circle of radius {r} cm. What is the radius of the ion's circular path, in cm?",
+          "Ein Proton und ein Sauerstoffion (O<sup>2+</sup>; m = 16·m<sub>p</sub>, q = 2·q<sub>p</sub>) treten {if:c == 1|mit gleicher Geschwindigkeit|{if:c == 2|mit gleichem Impuls|mit gleicher kinetischer Energie}} senkrecht zu den Feldlinien in das homogene Magnetfeld eines Massenspektrometers ein. Das Proton beschreibt einen Kreis mit dem Radius {r} cm. Welchen Radius in cm hat die Kreisbahn des Ions?"),
+        steps: {
+          tr: ["r = m·υ / (q·B) = p / (q·B) ve p = √(2mE<sub>k</sub>) olduğundan: aynı süratte r ∝ m/q, aynı momentumda r ∝ 1/q, aynı kinetik enerjide r ∝ √m / q.", "Oksijen iyonu için m = 16, q = 2 (proton: m = 1, q = 1): {if:c == 1|m/q oranı 8 kat|{if:c == 2|1/q oranı 0,5 kat|√m/q oranı 2 kat}} .", "r' = {r} · {=pick(c, 8, 0.5, 2)} = {ra} cm."],
+          en: ["r = m·υ / (q·B) = p / (q·B) and p = √(2mE<sub>k</sub>), so: same speed r ∝ m/q, same momentum r ∝ 1/q, same kinetic energy r ∝ √m / q.", "For the oxygen ion m = 16, q = 2 (proton: m = 1, q = 1): {if:c == 1|the ratio m/q is 8 times|{if:c == 2|the ratio 1/q is 0.5 times|the ratio √m/q is 2 times}}.", "r' = {r} · {=pick(c, 8, 0.5, 2)} = {ra} cm."],
+          de: ["r = m·υ / (q·B) = p / (q·B) und p = √(2mE<sub>k</sub>), also: gleiche Geschwindigkeit r ∝ m/q, gleicher Impuls r ∝ 1/q, gleiche kinetische Energie r ∝ √m / q.", "Für das Sauerstoffion gilt m = 16, q = 2 (Proton: m = 1, q = 1): {if:c == 1|das Verhältnis m/q ist 8-mal so groß|{if:c == 2|das Verhältnis 1/q ist 0,5-mal so groß|das Verhältnis √m/q ist 2-mal so groß}}.", "r' = {r} · {=pick(c, 8, 0.5, 2)} = {ra} cm."],
+        } },
+      { vars: { r: { values: [4, 8, 12, 16, 20] }, c: { values: [1, 2, 3] }, ra: "r * pick(c, 4, 1, 2)" },
+        answer: "ra", unit: "cm",
+        distractors: ["r * pick(c, 2, 2, 4)", "r * pick(c, 8, 4, 1)", "r * pick(c, 1, 0.5, 0.5)", "r * pick(c, 0.5, 8, 8)"],
+        text: T(
+          "Bir proton ve bir helyum iyonu (He<sup>+</sup>; m = 4·m<sub>p</sub>, q = q<sub>p</sub>) {if:c == 1|aynı süratle|{if:c == 2|aynı momentumla|aynı kinetik enerjiyle}} düzgün bir manyetik alana, alan çizgilerine dik olarak giriyor. Protonun çizdiği çembersel yörüngenin yarıçapı {r} cm olduğuna göre He<sup>+</sup> iyonunun yörünge yarıçapı kaç cm olur?",
+          "A proton and a helium ion (He<sup>+</sup>; m = 4·m<sub>p</sub>, q = q<sub>p</sub>) enter a uniform magnetic field perpendicular to the field lines {if:c == 1|with the same speed|{if:c == 2|with the same momentum|with the same kinetic energy}}. The proton moves on a circle of radius {r} cm. What is the radius of the He<sup>+</sup> ion's circular path, in cm?",
+          "Ein Proton und ein Heliumion (He<sup>+</sup>; m = 4·m<sub>p</sub>, q = q<sub>p</sub>) treten {if:c == 1|mit gleicher Geschwindigkeit|{if:c == 2|mit gleichem Impuls|mit gleicher kinetischer Energie}} senkrecht zu den Feldlinien in ein homogenes Magnetfeld ein. Das Proton beschreibt einen Kreis mit dem Radius {r} cm. Welchen Radius in cm hat die Kreisbahn des He<sup>+</sup>-Ions?"),
+        steps: {
+          tr: ["r = m·υ / (q·B) = p / (q·B) ve p = √(2mE<sub>k</sub>) olduğundan: aynı süratte r ∝ m/q, aynı momentumda r ∝ 1/q, aynı kinetik enerjide r ∝ √m / q.", "He<sup>+</sup> için m = 4, q = 1 (proton: m = 1, q = 1): {if:c == 1|m/q oranı 4 kat|{if:c == 2|1/q oranı değişmez (1 kat)|√m/q oranı 2 kat}}.", "r' = {r} · {=pick(c, 4, 1, 2)} = {ra} cm."],
+          en: ["r = m·υ / (q·B) = p / (q·B) and p = √(2mE<sub>k</sub>), so: same speed r ∝ m/q, same momentum r ∝ 1/q, same kinetic energy r ∝ √m / q.", "For He<sup>+</sup> m = 4, q = 1 (proton: m = 1, q = 1): {if:c == 1|the ratio m/q is 4 times|{if:c == 2|the ratio 1/q is unchanged (1 times)|the ratio √m/q is 2 times}}.", "r' = {r} · {=pick(c, 4, 1, 2)} = {ra} cm."],
+          de: ["r = m·υ / (q·B) = p / (q·B) und p = √(2mE<sub>k</sub>), also: gleiche Geschwindigkeit r ∝ m/q, gleicher Impuls r ∝ 1/q, gleiche kinetische Energie r ∝ √m / q.", "Für He<sup>+</sup> gilt m = 4, q = 1 (Proton: m = 1, q = 1): {if:c == 1|das Verhältnis m/q ist 4-mal so groß|{if:c == 2|das Verhältnis 1/q bleibt gleich (1-mal)|das Verhältnis √m/q ist 2-mal so groß}}.", "r' = {r} · {=pick(c, 4, 1, 2)} = {ra} cm."],
+        } },
+    ],
   });
 
   add({
@@ -1899,7 +2036,122 @@
       "Two very long parallel wires K and L carry currents of {IK} A and {IL} A in {if:same|the same direction|opposite directions}.",
       "Durch die sehr langen parallelen Drähte K und L fließen Ströme von {IK} A und {IL} A in {if:same|gleicher|entgegengesetzter} Richtung.",
     ),
+    // Kurgular: yargılar; ana (yön, kuvvet eşitliği, akım), uzaklık/alan/kuvvet sayıları, üç eşit aralıklı tel, orta nokta, telin yanındaki çerçeve.
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: uzaklık, alan ve birim boy kuvveti sayıları
+        vars: { d: { values: [5, 10, 20] }, IK: { values: [2, 4, 6] }, IL: { values: [3, 5, 8] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: "s1 + s2 + s3 >= 1",
+        statements: [
+          { text: T(
+          "Teller arasındaki uzaklık yarıya indirilirse tellerin birbirine uyguladığı kuvvet {if:s1|iki katına|dört katına} çıkar.",
+          "If the distance between the wires is halved, the force between them becomes {if:s1|twice|four times} as large.",
+          "Halbiert man den Abstand der Drähte, wird die Kraft zwischen ihnen {if:s1|doppelt|viermal} so groß."), truth: "s1" },
+          { text: T(
+          "K telinin L telinin bulunduğu yerde oluşturduğu manyetik alanın büyüklüğü {if:s2|{=20*IK/d:1}|{=20*IL/d:1}} μT'dır.",
+          "The magnitude of the magnetic field that wire K produces at the position of wire L is {if:s2|{=20*IK/d:1}|{=20*IL/d:1}} μT.",
+          "Der Betrag des Magnetfeldes, das Draht K am Ort von Draht L erzeugt, beträgt {if:s2|{=20*IK/d:1}|{=20*IL/d:1}} μT."), truth: "s2" },
+          { text: T(
+          "Tellerin birer metrelik bölümleri arasındaki karşılıklı kuvvet {if:s3|{=20*IK*IL/d:1}|{=40*IK*IL/d:1}} μN'dur.",
+          "The mutual force between one-metre lengths of the wires is {if:s3|{=20*IK*IL/d:1}|{=40*IK*IL/d:1}} μN.",
+          "Die gegenseitige Kraft zwischen einem Meter langen Drahtstücken beträgt {if:s3|{=20*IK*IL/d:1}|{=40*IK*IL/d:1}} μN."), truth: "s3" },
+        ],
+        text: T(
+          "Birbirine paralel, çok uzun K ve L tellerinden aynı yönde sırasıyla {IK} A ve {IL} A akımlar geçiyor; teller arası uzaklık {d} cm'dir. (Düz telin alanı B = 2·10<sup>−7</sup>·I / d) Buna göre,",
+          "Two very long parallel wires K and L carry currents of {IK} A and {IL} A in the same direction; the wires are {d} cm apart. (Field of a straight wire B = 2·10<sup>−7</sup>·I / d) Accordingly,",
+          "Durch die sehr langen parallelen Drähte K und L fließen gleichgerichtete Ströme von {IK} A und {IL} A; der Drahtabstand beträgt {d} cm. (Feld eines geraden Drahtes B = 2·10<sup>−7</sup>·I / d) Demnach gilt:"),
+        steps: {
+          tr: ["Kuvvet F ∝ 1 / d; uzaklık yarıya inince kuvvet iki katına çıkar → I. yargı {if:s1|doğru|yanlış}.", "K'nin L'deki alanı B = 2·10<sup>−7</sup> · {IK} / {=d/100} = {=20*IK/d:1} μT (L'nin akımı kendi alanını L'de oluşturmaz) → II. yargı {if:s2|doğru|yanlış}.", "Birim boydaki kuvvet F = 2·10<sup>−7</sup> · {IK} · {IL} / {=d/100} = {=20*IK*IL/d:1} μN → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["The force F ∝ 1 / d; halving the distance doubles the force → statement I is {if:s1|true|false}.", "The field of K at L is B = 2·10<sup>−7</sup> · {IK} / {=d/100} = {=20*IK/d:1} μT (L's own current does not produce a field at L) → statement II is {if:s2|true|false}.", "Force per metre F = 2·10<sup>−7</sup> · {IK} · {IL} / {=d/100} = {=20*IK*IL/d:1} μN → statement III is {if:s3|true|false}."],
+          de: ["Die Kraft F ∝ 1 / d; halber Abstand verdoppelt die Kraft → Aussage I ist {if:s1|richtig|falsch}.", "Das Feld von K bei L ist B = 2·10<sup>−7</sup> · {IK} / {=d/100} = {=20*IK/d:1} μT (der eigene Strom von L erzeugt bei L kein Feld) → Aussage II ist {if:s2|richtig|falsch}.", "Kraft pro Meter F = 2·10<sup>−7</sup> · {IK} · {IL} / {=d/100} = {=20*IK*IL/d:1} μN → Aussage III ist {if:s3|richtig|falsch}."],
+        },
+      },
+      { // 3: üç eşit aralıklı tel, aynı yönlü akımlar
+        vars: { d: { values: [10, 20, 25] }, I: { values: [2, 4, 5, 6] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: "s1 + s2 + s3 >= 1",
+        statements: [
+          { text: T(
+          "L teline etki eden net kuvvet {if:s1|sıfırdır|K telinin bulunduğu yöndedir}.",
+          "The net force on wire L {if:s1|is zero|points towards wire K}.",
+          "Die Nettokraft auf Draht L {if:s1|ist null|zeigt in Richtung von Draht K}."), truth: "s1" },
+          { text: T(
+          "M telinin K teline uyguladığı kuvvet, L telinin K teline uyguladığı kuvvetin {if:s2|yarısı kadardır|iki katıdır}.",
+          "The force of wire M on wire K is {if:s2|half|twice} the force of wire L on wire K.",
+          "Die Kraft von Draht M auf Draht K ist {if:s2|halb so groß wie|doppelt so groß wie} die Kraft von Draht L auf Draht K."), truth: "s2" },
+          { text: T(
+          "K telinin birer metrelik bölümüne etki eden net kuvvet {if:s3|{=30*I*I/d:1}|{=20*I*I/d:1}} μN'dur.",
+          "The net force on a one-metre length of wire K is {if:s3|{=30*I*I/d:1}|{=20*I*I/d:1}} μN.",
+          "Die Nettokraft auf ein ein Meter langes Stück von Draht K beträgt {if:s3|{=30*I*I/d:1}|{=20*I*I/d:1}} μN."), truth: "s3" },
+        ],
+        text: T(
+          "Birbirine paralel, çok uzun, aynı düzlemde ve eşit aralıklarla yan yana duran K, L ve M tellerinin her birinden aynı yönde {I} A akım geçiyor; komşu teller arası uzaklık {d} cm'dir. (Düz telin alanı B = 2·10<sup>−7</sup>·I / d) Buna göre,",
+          "Three very long parallel wires K, L and M lie side by side in one plane at equal spacings; each carries {I} A in the same direction and neighbouring wires are {d} cm apart. (Field of a straight wire B = 2·10<sup>−7</sup>·I / d) Accordingly,",
+          "Drei sehr lange parallele Drähte K, L und M liegen in einer Ebene mit gleichen Abständen nebeneinander; jeder führt {I} A in gleicher Richtung, benachbarte Drähte sind {d} cm voneinander entfernt. (Feld eines geraden Drahtes B = 2·10<sup>−7</sup>·I / d) Demnach gilt:"),
+        steps: {
+          tr: ["Aynı yönlü akımlar çeker. L'ye K ve M eşit büyüklükte, zıt yönde kuvvet uygular → net kuvvet sıfır → I. yargı {if:s1|doğru|yanlış}.", "F ∝ 1 / d; M, K'ye L'nin iki katı uzaktadır → kuvveti yarısı kadardır → II. yargı {if:s2|doğru|yanlış}.", "K'ye L: 2·10<sup>−7</sup> · {I}² / {=d/100} = {=20*I*I/d:1} μN, M: {=10*I*I/d:1} μN; ikisi de L tarafına çeker → toplam {=30*I*I/d:1} μN → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["Parallel currents attract. K and M pull on L with equal magnitude in opposite directions → net force zero → statement I is {if:s1|true|false}.", "F ∝ 1 / d; M is twice as far from K as L is → its force is half → statement II is {if:s2|true|false}.", "On K, L gives 2·10<sup>−7</sup> · {I}² / {=d/100} = {=20*I*I/d:1} μN, M gives {=10*I*I/d:1} μN; both pull towards L's side → total {=30*I*I/d:1} μN → statement III is {if:s3|true|false}."],
+          de: ["Gleichgerichtete Ströme ziehen sich an. K und M ziehen an L gleich stark in entgegengesetzter Richtung → Nettokraft null → Aussage I ist {if:s1|richtig|falsch}.", "F ∝ 1 / d; M ist doppelt so weit von K entfernt wie L → ihre Kraft ist halb so groß → Aussage II ist {if:s2|richtig|falsch}.", "Auf K wirkt von L 2·10<sup>−7</sup> · {I}² / {=d/100} = {=20*I*I/d:1} μN, von M {=10*I*I/d:1} μN; beide ziehen zur Seite von L → insgesamt {=30*I*I/d:1} μN → Aussage III ist {if:s3|richtig|falsch}."],
+        },
+      },
+      { // 4: iki telin tam ortasındaki nokta
+        vars: { same: { values: [0, 1] }, I: { values: [2, 4, 5, 6, 8] }, d: { values: [10, 20, 40] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: "if(s1 == same, 1, 0) + s2 + s3 >= 1",
+        statements: [
+          { text: T(
+          "Tellerin tam ortasındaki M noktasında bileşke manyetik alan {if:s1|sıfırdır|sıfırdan farklıdır}.",
+          "At the midpoint M between the wires the resultant magnetic field {if:s1|is zero|is not zero}.",
+          "Im Mittelpunkt M zwischen den Drähten {if:s1|ist die resultierende Flussdichte null|ist die resultierende Flussdichte nicht null}."), truth: "s1 == same" },
+          { text: T(
+          "Teller arasındaki uzaklık artırılırsa tellerin birbirine uyguladığı kuvvet {if:s2|azalır|artar}.",
+          "If the distance between the wires is increased, the force they exert on each other {if:s2|decreases|increases}.",
+          "Vergrößert man den Abstand der Drähte, {if:s2|wird die Kraft zwischen ihnen kleiner|wird die Kraft zwischen ihnen größer}."), truth: "s2" },
+          { text: T(
+          "Her bir telin M noktasında oluşturduğu manyetik alanın büyüklüğü {if:s3|{=40*I/d:1}|{=20*I/d:1}} μT'dır.",
+          "The magnitude of the field each wire produces at M is {if:s3|{=40*I/d:1}|{=20*I/d:1}} μT.",
+          "Der Betrag des Feldes, das jeder Draht in M erzeugt, beträgt {if:s3|{=40*I/d:1}|{=20*I/d:1}} μT."), truth: "s3" },
+        ],
+        text: T(
+          "Birbirine paralel, çok uzun K ve L tellerinden {if:same|aynı|zıt} yönlü ve eşit {I} A akımlar geçiyor; teller arası uzaklık {d} cm'dir. M noktası, tellerden geçen doğru üzerinde tellerin tam ortasındadır. (Düz telin alanı B = 2·10<sup>−7</sup>·I / d) Buna göre,",
+          "Two very long parallel wires K and L carry equal currents of {I} A in {if:same|the same direction|opposite directions}; they are {d} cm apart. Point M lies on the line through the wires, exactly halfway between them. (Field of a straight wire B = 2·10<sup>−7</sup>·I / d) Accordingly,",
+          "Durch die sehr langen parallelen Drähte K und L fließen gleich große Ströme von {I} A in {if:same|gleicher|entgegengesetzter} Richtung; ihr Abstand beträgt {d} cm. Der Punkt M liegt auf der Verbindungsgeraden genau in der Mitte zwischen den Drähten. (Feld eines geraden Drahtes B = 2·10<sup>−7</sup>·I / d) Demnach gilt:"),
+        steps: {
+          tr: ["M'de iki telin alanı {if:same|zıt yönlü ve eşit büyüklükte → bileşke sıfır|aynı yönlü → bileşke sıfırdan farklı (iki katı)}. I. yargı {if:s1 == same|doğru|yanlış}.", "F ∝ 1 / d; uzaklık artınca kuvvet azalır → II. yargı {if:s2|doğru|yanlış}.", "Her tel M'ye {=d/2} cm uzaktadır: B = 2·10<sup>−7</sup> · {I} / {=d/200} = {=40*I/d:1} μT → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["At M the two fields are {if:same|opposite and equal → resultant zero|in the same direction → resultant non-zero (twice one field)}. Statement I is {if:s1 == same|true|false}.", "F ∝ 1 / d; a larger distance means a smaller force → statement II is {if:s2|true|false}.", "Each wire is {=d/2} cm from M: B = 2·10<sup>−7</sup> · {I} / {=d/200} = {=40*I/d:1} μT → statement III is {if:s3|true|false}."],
+          de: ["In M sind die beiden Felder {if:same|entgegengesetzt und gleich groß → Resultierende null|gleichgerichtet → Resultierende ungleich null (doppelt so groß)}. Aussage I ist {if:s1 == same|richtig|falsch}.", "F ∝ 1 / d; ein größerer Abstand bedeutet eine kleinere Kraft → Aussage II ist {if:s2|richtig|falsch}.", "Jeder Draht ist {=d/2} cm von M entfernt: B = 2·10<sup>−7</sup> · {I} / {=d/200} = {=40*I/d:1} μT → Aussage III ist {if:s3|richtig|falsch}."],
+        },
+      },
+      { // 5: telin yanındaki dikdörtgen çerçeve
+        vars: { near: { values: [0, 1] }, I1: { values: [5, 10, 20] }, I2: { values: [2, 4, 5] }, l: { values: [10, 20, 30] }, d1: { values: [2, 4, 5, 10] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: "if(s1 == near, 1, 0) + s2 + s3 >= 1",
+        statements: [
+          { text: T(
+          "Çerçeve, tele doğru {if:s1|çekilir|itilir}.",
+          "The frame is {if:s1|pulled towards|pushed away from} the wire.",
+          "Der Rahmen wird {if:s1|zum Draht hingezogen|vom Draht abgestoßen}."), truth: "s1 == near" },
+          { text: T(
+          "Çerçevenin tele yakın kenarına etki eden kuvvet, uzak kenarına etki eden kuvvetten {if:s2|büyüktür|küçüktür}.",
+          "The force on the side of the frame nearer to the wire is {if:s2|greater|smaller} than the force on the far side.",
+          "Die Kraft auf die dem Draht nähere Seite des Rahmens ist {if:s2|größer|kleiner} als die auf die ferne Seite."), truth: "s2" },
+          { text: T(
+          "Çerçeveye etki eden net kuvvetin büyüklüğü {if:s3|{=0.1*I1*I2*l/d1:2}|{=0.2*I1*I2*l/d1:2}} μN'dur.",
+          "The magnitude of the net force on the frame is {if:s3|{=0.1*I1*I2*l/d1:2}|{=0.2*I1*I2*l/d1:2}} μN.",
+          "Der Betrag der Nettokraft auf den Rahmen beträgt {if:s3|{=0.1*I1*I2*l/d1:2}|{=0.2*I1*I2*l/d1:2}} μN."), truth: "s3" },
+        ],
+        text: T(
+          "Uzun, düz bir telden {I1} A akım geçiyor. Telle aynı düzlemde duran dikdörtgen çerçevenin tele paralel kenarları {l} cm uzunluğundadır; yakın kenar telden {d1} cm, uzak kenar {=2*d1} cm uzaklıktadır. Çerçeveden {I2} A akım geçiyor ve yakın kenardaki akım telin akımıyla {if:near|aynı|zıt} yönlüdür. (Tele dik kenarlara etki eden kuvvetler birbirini dengeler. Düz telin alanı B = 2·10<sup>−7</sup>·I / d) Buna göre,",
+          "A current of {I1} A flows through a long straight wire. A rectangular frame in the same plane has sides parallel to the wire that are {l} cm long; the near side is {d1} cm from the wire and the far side {=2*d1} cm. The frame carries {I2} A and the current in the near side is in the {if:near|same|opposite} direction as the current in the wire. (The forces on the sides perpendicular to the wire cancel. Field of a straight wire B = 2·10<sup>−7</sup>·I / d) Accordingly,",
+          "Durch einen langen geraden Draht fließen {I1} A. Ein rechteckiger Rahmen in derselben Ebene hat zum Draht parallele Seiten von {l} cm Länge; die nahe Seite ist {d1} cm, die ferne {=2*d1} cm vom Draht entfernt. Der Rahmen führt {I2} A, und der Strom in der nahen Seite fließt {if:near|in derselben|in der entgegengesetzten} Richtung wie der im Draht. (Die Kräfte auf die zum Draht senkrechten Seiten heben sich auf. Feld eines geraden Drahtes B = 2·10<sup>−7</sup>·I / d) Demnach gilt:"),
+        steps: {
+          tr: ["Yakın kenar telle {if:near|aynı|zıt} yönlü akım taşıdığından {if:near|çekilir|itilir}; yakın kenardaki kuvvet daha büyük olduğundan çerçeve de {if:near|çekilir|itilir} → I. yargı {if:s1 == near|doğru|yanlış}.", "F ∝ 1 / d; yakın kenar daha yakın olduğundan kuvveti daha büyüktür → II. yargı {if:s2|doğru|yanlış}.", "Yakın kenar: 2·10<sup>−7</sup> · {I1} · {I2} · {=l/100} / {=d1/100} = {=0.2*I1*I2*l/d1:2} μN; uzak kenar bunun yarısı; net = {=0.1*I1*I2*l/d1:2} μN → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["The near side carries current in the {if:near|same|opposite} direction as the wire, so it is {if:near|attracted|repelled}; its force is larger, so the frame is {if:near|attracted|repelled} → statement I is {if:s1 == near|true|false}.", "F ∝ 1 / d; the near side is closer, so its force is larger → statement II is {if:s2|true|false}.", "Near side: 2·10<sup>−7</sup> · {I1} · {I2} · {=l/100} / {=d1/100} = {=0.2*I1*I2*l/d1:2} μN; the far side gives half of it; net = {=0.1*I1*I2*l/d1:2} μN → statement III is {if:s3|true|false}."],
+          de: ["Die nahe Seite führt Strom in {if:near|derselben|entgegengesetzter} Richtung wie der Draht und wird {if:near|angezogen|abgestoßen}; ihre Kraft ist größer, also wird der Rahmen {if:near|angezogen|abgestoßen} → Aussage I ist {if:s1 == near|richtig|falsch}.", "F ∝ 1 / d; die nahe Seite ist näher, ihre Kraft ist also größer → Aussage II ist {if:s2|richtig|falsch}.", "Nahe Seite: 2·10<sup>−7</sup> · {I1} · {I2} · {=l/100} / {=d1/100} = {=0.2*I1*I2*l/d1:2} μN; die ferne Seite liefert die Hälfte; netto = {=0.1*I1*I2*l/d1:2} μN → Aussage III ist {if:s3|richtig|falsch}."],
+        },
+      },
+    ],
   });
+
+const dstFar = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${10 ** k} * (${a})) != round(${10 ** k} * (${b}))`));
+  const FARV = { N: { values: [50, 100, 200] }, A: { values: [0.02, 0.05, 0.1] }, B1: { values: [0.2, 0.4] }, B2: { values: [0.6, 0.8, 1] }, dt: { values: [0.1, 0.2, 0.5] }, e: "N * A * (B2 - B1) / dt" };
 
   add({
     id: "fiz11-induksiyon-faraday", topic: "manyetizma", grade: 11, level: 2,
@@ -1914,7 +2166,56 @@
       "A coil with {N} turns, each of area {A} m², sits in a uniform magnetic field with its plane perpendicular to the field lines. The field is increased uniformly from {B1} T to {B2} T in {dt} s. What is the magnitude of the induced emf in the coil in V?",
       "Eine Spule mit {N} Windungen der Fläche {A} m² befindet sich so in einem homogenen Magnetfeld, dass die Feldlinien senkrecht durch ihre Fläche gehen. Das Feld wird in {dt} s gleichmäßig von {B1} T auf {B2} T erhöht. Wie groß ist die induzierte Spannung in V?",
     ),
+    scenarios: [
+      {}, // 1: ana kalıp
+      { text: T(
+        "Bir indüksiyon ocağının bobini {N} sarımlıdır ve her sarımın alanı {A} m²'dir. Bobinin yüzeyi, ocağın oluşturduğu düzgün manyetik alanın çizgilerine diktir. Alan {dt} s içinde düzgün olarak {B1} T değerinden {B2} T değerine çıkıyor. Bobinde oluşan indüksiyon emk'sinin büyüklüğü kaç V olur?",
+        "The coil of an induction hob has {N} turns, each of area {A} m², and its plane is perpendicular to the lines of the uniform magnetic field the hob produces. The field rises uniformly from {B1} T to {B2} T in {dt} s. What is the magnitude of the induced emf in the coil, in V?",
+        "Die Spule eines Induktionsherds hat {N} Windungen der Fläche {A} m² und steht senkrecht zu den Linien des vom Herd erzeugten homogenen Magnetfeldes. Das Feld steigt in {dt} s gleichmäßig von {B1} T auf {B2} T. Wie groß ist die in der Spule induzierte Spannung in V?") },
+      { vars: Object.assign({}, FARV, { R: { values: [10, 20, 40, 50] }, I: "e / R" }),
+        where: [...dstFar(["I", "e", "e * R", "A * (B2 - B1) / (dt * R)", "N * A * B2 / (dt * R)"], 2), "abs(I * 100 - round(I * 100)) < 0.000001"],
+        answer: "I", decimals: 2, unit: "A",
+        distractors: ["e", "e * R", "A * (B2 - B1) / (dt * R)", "N * A * B2 / (dt * R)"],
+        text: T(
+          "Bir deney bobini {N} sarımlıdır ve her sarımının alanı {A} m²'dir; uçları {R} Ω'luk bir dirençle birleştirilmiştir. Bobinin yüzeyi düzgün bir manyetik alanın çizgilerine dik tutulmuştur ve alan {dt} s içinde düzgün olarak {B1} T değerinden {B2} T değerine çıkarılmaktadır. Bu sürede dirençten geçen akım kaç A'dir? (Bobinin kendi direnci önemsiz)",
+          "A test coil has {N} turns, each of area {A} m², and its ends are joined by a {R} Ω resistor. The coil's plane is held perpendicular to the lines of a uniform magnetic field, and the field is increased uniformly from {B1} T to {B2} T in {dt} s. What current flows through the resistor during this time, in A? (The coil's own resistance is negligible)",
+          "Eine Versuchsspule hat {N} Windungen der Fläche {A} m²; ihre Enden sind über einen Widerstand von {R} Ω verbunden. Die Spulenfläche steht senkrecht zu den Linien eines homogenen Magnetfeldes, das in {dt} s gleichmäßig von {B1} T auf {B2} T erhöht wird. Welcher Strom in A fließt in dieser Zeit durch den Widerstand? (Der Eigenwiderstand der Spule ist vernachlässigbar)"),
+        steps: {
+          tr: ["Önce indüksiyon emk'sı: ε = N·A·ΔB / Δt = {N} · {A} · ({B2} − {B1}) / {dt} = {e:2} V.", "Bobinin direnci önemsiz olduğundan akım I = ε / R.", "I = {e:2} / {R} = {I:2} A. (Sık hata: emk'yı akım sanmak.)"],
+          en: ["First the induced emf: ε = N·A·ΔB / Δt = {N} · {A} · ({B2} − {B1}) / {dt} = {e:2} V.", "The coil's resistance is negligible, so I = ε / R.", "I = {e:2} / {R} = {I:2} A. (Common mistake: taking the emf for the current.)"],
+          de: ["Zuerst die induzierte Spannung: ε = N·A·ΔB / Δt = {N} · {A} · ({B2} − {B1}) / {dt} = {e:2} V.", "Der Spulenwiderstand ist vernachlässigbar, also I = ε / R.", "I = {e:2} / {R} = {I:2} A. (Häufiger Fehler: die Spannung mit dem Strom verwechseln.)"],
+        } },
+      { vars: FARV,
+        where: [...dstFar(["N", "e * dt / (A * B2)", "e / (A * (B2 - B1))", "e * dt * (B2 - B1) / A", "2 * e * dt / (A * (B2 - B1))"], 0), "abs(e * 100 - round(e * 100)) < 0.000001"],
+        answer: "N", decimals: 0, unit: "",
+        distractors: ["e * dt / (A * B2)", "e / (A * (B2 - B1))", "e * dt * (B2 - B1) / A", "2 * e * dt / (A * (B2 - B1))"],
+        text: T(
+          "Yüzeyi düzgün bir manyetik alanın çizgilerine dik olan bir bobinin her sarımının alanı {A} m²'dir. Alan {dt} s içinde düzgün olarak {B1} T değerinden {B2} T değerine çıkarıldığında bobinde büyüklüğü {e} V olan bir indüksiyon emk'sı oluşuyor. Buna göre bobinin sarım sayısı kaçtır?",
+          "Each turn of a coil whose plane is perpendicular to the lines of a uniform magnetic field has an area of {A} m². When the field is increased uniformly from {B1} T to {B2} T in {dt} s, an induced emf of magnitude {e} V appears in the coil. How many turns does the coil have?",
+          "Jede Windung einer Spule, deren Fläche senkrecht zu den Linien eines homogenen Magnetfeldes steht, hat die Fläche {A} m². Wird das Feld in {dt} s gleichmäßig von {B1} T auf {B2} T erhöht, entsteht in der Spule eine induzierte Spannung vom Betrag {e} V. Wie viele Windungen hat die Spule?"),
+        steps: {
+          tr: ["ε = N·A·ΔB / Δt bağıntısından N = ε·Δt / (A·ΔB) bulunur.", "ΔB = {B2} − {B1} = {=B2-B1:1} T, Δt = {dt} s, ε = {e} V.", "N = {e} · {dt} / ({A} · {=B2-B1:1}) = {N}. (Sık hata: ΔB yerine B<sub>2</sub>'yi kullanmak.)"],
+          en: ["From ε = N·A·ΔB / Δt, N = ε·Δt / (A·ΔB).", "ΔB = {B2} − {B1} = {=B2-B1:1} T, Δt = {dt} s, ε = {e} V.", "N = {e} · {dt} / ({A} · {=B2-B1:1}) = {N}. (Common mistake: using B<sub>2</sub> instead of ΔB.)"],
+          de: ["Aus ε = N·A·ΔB / Δt folgt N = ε·Δt / (A·ΔB).", "ΔB = {B2} − {B1} = {=B2-B1:1} T, Δt = {dt} s, ε = {e} V.", "N = {e} · {dt} / ({A} · {=B2-B1:1}) = {N}. (Häufiger Fehler: B<sub>2</sub> statt ΔB verwenden.)"],
+        } },
+      { vars: { N: { values: [50, 100, 200] }, A: { values: [0.02, 0.05, 0.1] }, B: { values: [0.2, 0.4, 0.5, 0.8] }, dt: { values: [0.1, 0.2, 0.5] }, e2: "N * A * B / dt" },
+        where: [...dstFar(["e2", "N * A * B * dt", "A * B / dt", "N * A * B / (2 * dt)", "N * B / dt"], 2)],
+        answer: "e2", decimals: 2, unit: "V",
+        distractors: ["N * A * B * dt", "A * B / dt", "N * A * B / (2 * dt)", "N * B / dt"],
+        text: T(
+          "Küçük bir jeneratörün {N} sarımlı bobininin her sarımının alanı {A} m²'dir. Bobin, başlangıçta yüzeyi {B} T'lık düzgün manyetik alana dik olacak biçimde duruyor; {dt} s içinde yüzeyi alanla paralel olana kadar düzgün olarak döndürülüyor. Bu sürede bobinde oluşan ortalama indüksiyon emk'sının büyüklüğü kaç V'tur?",
+          "The {N}-turn coil of a small generator has an area of {A} m² per turn. It starts with its plane perpendicular to a uniform magnetic field of {B} T and is turned steadily in {dt} s until its plane is parallel to the field. What is the magnitude of the average induced emf in the coil during this time, in V?",
+          "Die Spule eines kleinen Generators hat {N} Windungen mit je {A} m² Fläche. Sie steht zunächst mit ihrer Fläche senkrecht zu einem homogenen Feld von {B} T und wird in {dt} s gleichmäßig gedreht, bis ihre Fläche parallel zum Feld liegt. Wie groß ist die mittlere induzierte Spannung in der Spule in dieser Zeit in V?"),
+        steps: {
+          tr: ["Başlangıçta akı Φ<sub>1</sub> = N·B·A, alan çizgileri yüzeye paralel olunca akı Φ<sub>2</sub> = 0: |ΔΦ| = N·B·A.", "N = {N}, A = {A} m², B = {B} T, Δt = {dt} s.", "ε = N·B·A / Δt = {N} · {B} · {A} / {dt} = {e2:2} V. (Sık hata: yüzey alana paralelken akıyı maksimum sanmak.)"],
+          en: ["Initially the flux is Φ<sub>1</sub> = N·B·A; once the field lines are parallel to the plane the flux is Φ<sub>2</sub> = 0, so |ΔΦ| = N·B·A.", "N = {N}, A = {A} m², B = {B} T, Δt = {dt} s.", "ε = N·B·A / Δt = {N} · {B} · {A} / {dt} = {e2:2} V. (Common mistake: thinking the flux is maximal when the plane is parallel to the field.)"],
+          de: ["Anfangs ist der Fluss Φ<sub>1</sub> = N·B·A; liegen die Feldlinien parallel zur Fläche, ist Φ<sub>2</sub> = 0, also |ΔΦ| = N·B·A.", "N = {N}, A = {A} m², B = {B} T, Δt = {dt} s.", "ε = N·B·A / Δt = {N} · {B} · {A} / {dt} = {e2:2} V. (Häufiger Fehler: den Fluss bei zum Feld paralleler Fläche für maximal halten.)"],
+        } },
+    ],
   });
+
+const dstTa = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${10 ** k} * (${a})) != round(${10 ** k} * (${b}))`));
+  const TAV = { s: { min: 1, max: 4 }, Vs: "pick(s, 12, 24, 60, 120)", Vp: 240, Np: { values: [400, 800, 1200] }, Ns: "Np * Vs / Vp", R: { values: [5, 10, 20, 40] }, Ip: "Vs * Vs / (R * Vp)" };
 
   add({
     id: "fiz11-transformator-akim", topic: "manyetizma", grade: 11, level: 3,
@@ -1930,6 +2231,49 @@
       "An ideal transformer has {Np} turns on the primary and {Ns} turns on the secondary coil. The primary is connected to a {Vp} V (rms) mains supply and the secondary to a heater of resistance {R} Ω. What is the rms current in the primary coil in A?",
       "Ein idealer Transformator hat {Np} Windungen auf der Primär- und {Ns} Windungen auf der Sekundärspule. Die Primärspule liegt an {Vp} V (Effektivwert), an die Sekundärspule ist ein Heizgerät mit {R} Ω angeschlossen. Wie groß ist der effektive Strom in der Primärspule in A?",
     ),
+    scenarios: [
+      {}, // 1: ana kalıp
+      { text: T(
+        "Bir sahne aydınlatmasında, {Np} sarımlı primer ve {Ns} sarımlı sekonder bobine sahip ideal bir transformatör kullanılıyor. {Vp} V etkin gerilimli prizden beslenen bu transformatörün çıkışına toplam direnci {R} Ω olan bir lamba grubu takılmıştır. Prizden çekilen etkin akım kaç A'dir?",
+        "Stage lighting uses an ideal transformer with a {Np}-turn primary and an {Ns}-turn secondary. It is fed from a {Vp} V (rms) socket and its output drives a bank of lamps of total resistance {R} Ω. What rms current does the transformer draw from the socket, in A?",
+        "Eine Bühnenbeleuchtung nutzt einen idealen Transformator mit {Np} Primär- und {Ns} Sekundärwindungen. Er wird aus einer Steckdose mit {Vp} V (Effektivwert) gespeist und versorgt eine Lampengruppe mit dem Gesamtwiderstand {R} Ω. Welchen effektiven Strom nimmt der Transformator aus der Steckdose auf, in A?") },
+      { vars: TAV, where: ["Ip >= 0.05", ...dstTa(["Vs / R", "Ip", "Vs / (2 * R)", "Vp / R", "Vs * Vp / R"], 3)],
+        answer: "Vs / R", decimals: 3, unit: "A",
+        distractors: ["Ip", "Vs / (2 * R)", "Vp / R", "Vs * Vp / R"],
+        text: T(
+          "İdeal bir transformatörün primer bobininde {Np}, sekonder bobininde {Ns} sarım vardır. Primer bobin {Vp} V etkin gerilimli şebekeye bağlandığında, sekonder uçlarına bağlı {R} Ω'luk bir direnç üzerinden geçen etkin akım kaç A olur?",
+          "An ideal transformer has {Np} turns on the primary and {Ns} turns on the secondary coil. When the primary is connected to a {Vp} V (rms) supply, what rms current flows through a {R} Ω resistor connected across the secondary, in A?",
+          "Ein idealer Transformator hat {Np} Windungen auf der Primär- und {Ns} Windungen auf der Sekundärspule. Liegt die Primärspule an {Vp} V (Effektivwert), welcher effektive Strom in A fließt durch einen an die Sekundärspule angeschlossenen Widerstand von {R} Ω?"),
+        steps: {
+          tr: ["Sekonder gerilim: V<sub>s</sub> = V<sub>p</sub>·N<sub>s</sub> / N<sub>p</sub> = {Vp} · {Ns} / {Np} = {Vs} V.", "Sekonder devre yalnız {R} Ω'luk dirençten oluştuğundan Ohm yasası uygulanır.", "I<sub>s</sub> = V<sub>s</sub> / R = {Vs} / {R} = {=Vs/R:3} A. (Sık hata: primer akımı ile karıştırmak.)"],
+          en: ["Secondary voltage: V<sub>s</sub> = V<sub>p</sub>·N<sub>s</sub> / N<sub>p</sub> = {Vp} · {Ns} / {Np} = {Vs} V.", "The secondary circuit is just the {R} Ω resistor, so Ohm's law applies.", "I<sub>s</sub> = V<sub>s</sub> / R = {Vs} / {R} = {=Vs/R:3} A. (Common mistake: confusing it with the primary current.)"],
+          de: ["Sekundärspannung: U<sub>s</sub> = U<sub>p</sub>·N<sub>s</sub> / N<sub>p</sub> = {Vp} · {Ns} / {Np} = {Vs} V.", "Der Sekundärkreis besteht nur aus dem Widerstand {R} Ω; es gilt das Ohmsche Gesetz.", "I<sub>s</sub> = U<sub>s</sub> / R = {Vs} / {R} = {=Vs/R:3} A. (Häufiger Fehler: mit dem Primärstrom verwechseln.)"],
+        } },
+      { vars: TAV, where: ["Ip >= 0.05", ...dstTa(["Vs * Vs / R", "Vs * Vs / (R * 2)", "Vs / R", "Vp * Vp / R", "Vs * Vs * Ns / (R * Np)"], 1)],
+        answer: "Vs * Vs / R", decimals: 1, unit: "W",
+        distractors: ["Vs * Vs / (R * 2)", "Vs / R", "Vp * Vp / R", "Vs * Vs * Ns / (R * Np)"],
+        text: T(
+          "İdeal bir transformatörün primer bobininde {Np}, sekonder bobininde {Ns} sarım vardır. Primer bobin {Vp} V etkin gerilimli şebekeye, sekonder uçları ise {R} Ω dirençli bir ısıtıcıya bağlanıyor. Isıtıcının harcadığı ortalama güç kaç W'tır?",
+          "An ideal transformer has {Np} turns on the primary and {Ns} turns on the secondary coil. The primary is connected to a {Vp} V (rms) supply and the secondary to a heater of resistance {R} Ω. What is the average power dissipated in the heater, in W?",
+          "Ein idealer Transformator hat {Np} Windungen auf der Primär- und {Ns} Windungen auf der Sekundärspule. Die Primärspule liegt an {Vp} V (Effektivwert), an der Sekundärspule hängt ein Heizgerät mit {R} Ω. Welche mittlere Leistung in W wird im Heizgerät umgesetzt?"),
+        steps: {
+          tr: ["Sekonder gerilim: V<sub>s</sub> = {Vp} · {Ns} / {Np} = {Vs} V (etkin).", "Isıtıcıda harcanan ortalama güç P = V<sub>s</sub>² / R.", "P = {Vs}² / {R} = {=Vs*Vs/R:1} W. (İdeal transformatörde bu güç şebekeden çekilen güce eşittir.)"],
+          en: ["Secondary voltage: V<sub>s</sub> = {Vp} · {Ns} / {Np} = {Vs} V (rms).", "The average power dissipated in the heater is P = V<sub>s</sub>² / R.", "P = {Vs}² / {R} = {=Vs*Vs/R:1} W. (In an ideal transformer this equals the power drawn from the mains.)"],
+          de: ["Sekundärspannung: U<sub>s</sub> = {Vp} · {Ns} / {Np} = {Vs} V (Effektivwert).", "Die im Heizgerät umgesetzte mittlere Leistung ist P = U<sub>s</sub>² / R.", "P = {Vs}² / {R} = {=Vs*Vs/R:1} W. (Im idealen Transformator ist das die aus dem Netz entnommene Leistung.)"],
+        } },
+      { vars: Object.assign({}, TAV, { Rq: "R" }), where: ["Ip >= 0.05", "abs(Ip * 1000 - round(Ip * 1000)) < 0.000001", ...dstTa(["R", "Vs / Ip", "Vs * Vs / Ip", "Vp / Ip", "Vs * Vs / (Ip * Vp) / 2"], 0)],
+        answer: "R", decimals: 0, unit: "Ω",
+        distractors: ["Vs / Ip", "Vs * Vs / Ip", "Vp / Ip", "Vs * Vs / (Ip * Vp) / 2"],
+        text: T(
+          "İdeal bir transformatörün primer bobininde {Np}, sekonder bobininde {Ns} sarım vardır. Primer bobin {Vp} V etkin gerilimli şebekeye bağlandığında şebekeden {Ip} A etkin akım çekiliyor. Sekonder bobinin uçlarına bağlı yük omik bir dirençtir. Bu direncin değeri kaç Ω'dur?",
+          "An ideal transformer has {Np} turns on the primary and {Ns} turns on the secondary coil. When the primary is connected to a {Vp} V (rms) supply, an rms current of {Ip} A is drawn from it. The load across the secondary is an ohmic resistor. What is the value of this resistance, in Ω?",
+          "Ein idealer Transformator hat {Np} Windungen auf der Primär- und {Ns} Windungen auf der Sekundärspule. An {Vp} V (Effektivwert) wird dem Netz ein effektiver Strom von {Ip} A entnommen. Die Last an der Sekundärspule ist ein ohmscher Widerstand. Wie groß ist dieser Widerstand in Ω?"),
+        steps: {
+          tr: ["Sekonder gerilim: V<sub>s</sub> = {Vp} · {Ns} / {Np} = {Vs} V.", "İdeal transformatörde güç korunur: V<sub>p</sub>·I<sub>p</sub> = V<sub>s</sub>² / R → R = V<sub>s</sub>² / (V<sub>p</sub>·I<sub>p</sub>).", "R = {Vs}² / ({Vp} · {Ip}) = {R} Ω. (Sık hata: Ohm yasasında primer akımını sekonder gerilimle birlikte kullanmak.)"],
+          en: ["Secondary voltage: V<sub>s</sub> = {Vp} · {Ns} / {Np} = {Vs} V.", "Power is conserved in an ideal transformer: V<sub>p</sub>·I<sub>p</sub> = V<sub>s</sub>² / R → R = V<sub>s</sub>² / (V<sub>p</sub>·I<sub>p</sub>).", "R = {Vs}² / ({Vp} · {Ip}) = {R} Ω. (Common mistake: using the primary current together with the secondary voltage in Ohm's law.)"],
+          de: ["Sekundärspannung: U<sub>s</sub> = {Vp} · {Ns} / {Np} = {Vs} V.", "Im idealen Transformator bleibt die Leistung erhalten: U<sub>p</sub>·I<sub>p</sub> = U<sub>s</sub>² / R → R = U<sub>s</sub>² / (U<sub>p</sub>·I<sub>p</sub>).", "R = {Vs}² / ({Vp} · {Ip}) = {R} Ω. (Häufiger Fehler: den Primärstrom mit der Sekundärspannung im Ohmschen Gesetz verwenden.)"],
+        } },
+    ],
   });
 
   // ---------- kaldırma kuvveti ----------
@@ -2428,6 +2772,64 @@
       "The work function of a metal is {W0} eV. What is the longest wavelength of light, in nm, that can eject photoelectrons from it? (h·c = 1240 eV·nm)",
       "Die Austrittsarbeit eines Metalls beträgt {W0} eV. Wie groß ist die größte Wellenlänge in nm, bei der noch Photoelektronen ausgelöst werden? (h·c = 1240 eV·nm)",
     ),
+    // Kurgular: 1 ana (W → eşik dalga boyu); 2 ters soru (λ → en büyük W); 3 eşik frekansından eşik dalga boyu;
+    // 4 iki metalin eşik dalga boyu oranı; 5 eşik dalga boyundan bağlanma enerjisi (joule).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: dalga boyundan en büyük bağlanma enerjisi
+        vars: { lam: { values: [248, 310, 400, 496, 620] }, W0: "1240 / lam" },
+        answer: "W0", decimals: 1, unit: "eV",
+        distractors: ["1240 * lam", "620 / lam", "2480 / lam", "12400 / lam", "lam / 1240"],
+        text: T(
+          "Dalga boyu {lam} nm olan ışık bir metal yüzeye düşürüldüğünde yüzeyden fotoelektron sökülebilmesi için metalin bağlanma enerjisi en fazla kaç eV olabilir? (h·c = 1240 eV·nm)",
+          "Light of wavelength {lam} nm falls on a metal surface. What is the greatest work function, in eV, that the metal can have if photoelectrons are to be ejected? (h·c = 1240 eV·nm)",
+          "Licht der Wellenlänge {lam} nm fällt auf eine Metalloberfläche. Welche größte Austrittsarbeit in eV darf das Metall haben, damit Photoelektronen ausgelöst werden? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Elektron sökülebilmesi için foton enerjisi bağlanma enerjisinden küçük olmamalıdır: E ≥ W.", "Fotonun enerjisi E = 1240 / {lam} = {W0:1} eV.", "Bu nedenle W en fazla {W0:1} eV olabilir. (Sık hata: dalga boyunu doğrudan enerji sanmak.)"],
+          en: ["For electrons to be ejected the photon energy must not be smaller than the work function: E ≥ W.", "The photon energy is E = 1240 / {lam} = {W0:1} eV.", "So W can be at most {W0:1} eV. (Common mistake: taking the wavelength as the energy directly.)"],
+          de: ["Damit Elektronen ausgelöst werden, darf die Photonenenergie nicht kleiner als die Austrittsarbeit sein: E ≥ W.", "Die Photonenenergie ist E = 1240 / {lam} = {W0:1} eV.", "W darf also höchstens {W0:1} eV betragen. (Häufiger Fehler: die Wellenlänge direkt als Energie nehmen.)"],
+        } },
+      { // 3: eşik frekansından eşik dalga boyu
+        vars: { f0: { values: [5, 6, 7.5, 10, 12] }, lam: "3000 / f0" },
+        answer: "lam", unit: "nm",
+        distractors: ["3 * f0", "300 / f0", "30000 / f0", "1240 / f0", "3000 * f0"],
+        text: T(
+          "Bir metalin eşik frekansı {f0}·10¹⁴ Hz'dir. Bu metalden fotoelektron koparabilecek ışığın dalga boyu en fazla kaç nm olabilir? (c = 3·10⁸ m/s)",
+          "The threshold frequency of a metal is {f0}·10¹⁴ Hz. What is the longest wavelength of light, in nm, that can eject photoelectrons from this metal? (c = 3·10⁸ m/s)",
+          "Die Grenzfrequenz eines Metalls beträgt {f0}·10¹⁴ Hz. Welche größte Wellenlänge in nm kann Licht haben, das aus diesem Metall Photoelektronen auslöst? (c = 3·10⁸ m/s)"),
+        steps: {
+          tr: ["Eşik dalga boyu ile eşik frekansı c = λ<sub>0</sub>·f<sub>0</sub> bağıntısıyla bağlıdır.", "λ<sub>0</sub> = c / f<sub>0</sub> = 3·10⁸ / ({f0}·10¹⁴) m = {=3000/f0:0}·10⁻⁹ m.", "λ<sub>0</sub> = {lam:0} nm. (Sık hata: m'yi nm'ye çevirirken 10'un kuvvetini şaşırmak.)"],
+          en: ["The threshold wavelength and frequency are related by c = λ<sub>0</sub>·f<sub>0</sub>.", "λ<sub>0</sub> = c / f<sub>0</sub> = 3·10⁸ / ({f0}·10¹⁴) m = {=3000/f0:0}·10⁻⁹ m.", "λ<sub>0</sub> = {lam:0} nm. (Common mistake: a wrong power of ten when converting m to nm.)"],
+          de: ["Grenzwellenlänge und Grenzfrequenz hängen über c = λ<sub>0</sub>·f<sub>0</sub> zusammen.", "λ<sub>0</sub> = c / f<sub>0</sub> = 3·10⁸ / ({f0}·10¹⁴) m = {=3000/f0:0}·10⁻⁹ m.", "λ<sub>0</sub> = {lam:0} nm. (Häufiger Fehler: eine falsche Zehnerpotenz bei der Umrechnung von m in nm.)"],
+        } },
+      { // 4: iki metalin eşik dalga boyu oranı
+        vars: { lK: { values: [240, 360, 480, 600, 720, 840] }, k: { values: [2, 3, 4] }, lL: "lK / k" },
+        where: [],
+        answer: "lL", unit: "nm",
+        distractors: ["lK * k", "lK / (k * k)", "lK - k", "lK / (k + 1)", "lK * (k - 1) / k"],
+        text: T(
+          "K metalinin eşik dalga boyu {lK} nm'dir. L metalinin bağlanma enerjisi K metalinin bağlanma enerjisinin {k} katı olduğuna göre L metalinin eşik dalga boyu kaç nm'dir?",
+          "The threshold wavelength of metal K is {lK} nm. The work function of metal L is {k} times that of metal K. What is the threshold wavelength of metal L, in nm?",
+          "Die Grenzwellenlänge von Metall K beträgt {lK} nm. Die Austrittsarbeit von Metall L ist das {k}-fache der von Metall K. Welche Grenzwellenlänge in nm hat Metall L?"),
+        steps: {
+          tr: ["Eşik dalga boyu λ<sub>0</sub> = h·c / W olduğundan λ<sub>0</sub> ∝ 1 / W.", "W<sub>L</sub> = {k}·W<sub>K</sub> olduğundan λ<sub>L</sub> = λ<sub>K</sub> / {k}.", "λ<sub>L</sub> = {lK} / {k} = {lL:0} nm. (Sık hata: dalga boyunu bağlanma enerjisiyle doğru orantılı sanmak.)"],
+          en: ["The threshold wavelength is λ<sub>0</sub> = h·c / W, so λ<sub>0</sub> ∝ 1 / W.", "Since W<sub>L</sub> = {k}·W<sub>K</sub>, λ<sub>L</sub> = λ<sub>K</sub> / {k}.", "λ<sub>L</sub> = {lK} / {k} = {lL:0} nm. (Common mistake: taking the wavelength proportional to the work function.)"],
+          de: ["Die Grenzwellenlänge ist λ<sub>0</sub> = h·c / W, also λ<sub>0</sub> ∝ 1 / W.", "Wegen W<sub>L</sub> = {k}·W<sub>K</sub> ist λ<sub>L</sub> = λ<sub>K</sub> / {k}.", "λ<sub>L</sub> = {lK} / {k} = {lL:0} nm. (Häufiger Fehler: die Wellenlänge proportional zur Austrittsarbeit ansetzen.)"],
+        } },
+      { // 5: eşik dalga boyundan bağlanma enerjisi (joule)
+        vars: { lam: { values: [248, 310, 400, 496, 620] }, WJ: "1240 / lam * 1.6" },
+        answer: "WJ", decimals: 2, unit: "× 10⁻¹⁹ J",
+        distractors: ["1240 / lam", "1240 / lam / 1.6", "1240 / lam * 16", "620 / lam * 1.6", "2480 / lam * 1.6"],
+        text: T(
+          "Bir fotoselin katodunu oluşturan metalin eşik dalga boyu {lam} nm'dir. Bu metalin bağlanma enerjisi kaç × 10⁻¹⁹ J'dür? (h·c = 1240 eV·nm; 1 eV = 1,6·10⁻¹⁹ J)",
+          "The metal forming the cathode of a photocell has a threshold wavelength of {lam} nm. What is the work function of this metal, in × 10⁻¹⁹ J? (h·c = 1240 eV·nm; 1 eV = 1.6·10⁻¹⁹ J)",
+          "Das Kathodenmetall einer Fotozelle hat die Grenzwellenlänge {lam} nm. Welche Austrittsarbeit in × 10⁻¹⁹ J hat dieses Metall? (h·c = 1240 eV·nm; 1 eV = 1,6·10⁻¹⁹ J)"),
+        steps: {
+          tr: ["Eşikte foton enerjisi bağlanma enerjisine eşittir: W = h·c / λ<sub>0</sub> = 1240 / {lam} = {=1240/lam:2} eV.", "1 eV = 1,6·10⁻¹⁹ J olduğundan 1,6 ile çarpılır.", "W = {=1240/lam:2} · 1,6·10⁻¹⁹ = {WJ:2}·10⁻¹⁹ J."],
+          en: ["At threshold the photon energy equals the work function: W = h·c / λ<sub>0</sub> = 1240 / {lam} = {=1240/lam:2} eV.", "Since 1 eV = 1.6·10⁻¹⁹ J, multiply by 1.6.", "W = {=1240/lam:2} · 1.6·10⁻¹⁹ = {WJ:2}·10⁻¹⁹ J."],
+          de: ["An der Schwelle ist die Photonenenergie gleich der Austrittsarbeit: W = h·c / λ<sub>0</sub> = 1240 / {lam} = {=1240/lam:2} eV.", "Wegen 1 eV = 1,6·10⁻¹⁹ J multipliziert man mit 1,6.", "W = {=1240/lam:2} · 1,6·10⁻¹⁹ = {WJ:2}·10⁻¹⁹ J."],
+        } },
+    ],
   });
 
   add({
@@ -2441,6 +2843,67 @@
       "Light of wavelength {lam} nm falls on a metal with a work function of {W0} eV. What is the smallest voltage (stopping voltage) in V needed to stop all emitted photoelectrons? (h·c = 1240 eV·nm)",
       "Licht der Wellenlänge {lam} nm fällt auf ein Metall mit der Austrittsarbeit {W0} eV. Wie groß ist die kleinste Spannung (Gegenspannung) in V, die alle Photoelektronen abbremst? (h·c = 1240 eV·nm)",
     ),
+    // Kurgular: 1 ana (λ ve W → V₀); 2 ters soru (V₀ ve W → λ); 3 ışık şiddeti artınca V₀ (değişmez);
+    // 4 frekanstan V₀ (h = 4,14·10⁻¹⁵ eV·s); 5 hızlandırıcı gerilimle anoda varan elektronun kinetik enerjisi.
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: V₀ ve W → λ
+        vars: { lam: { values: [200, 310, 400, 496] }, W0: { values: [1.9, 2.1, 2.3] }, Vd: "1240 / lam - W0" },
+        where: [],
+        answer: "lam", unit: "nm",
+        distractors: ["1240 / Vd", "1240 / (Vd + 2 * W0)", "1240 / (Vd + W0 + 1)", "1240 * (Vd + W0)", "2 * 1240 / (Vd + W0)", "1240 / (Vd + W0) / 2"],
+        text: T(
+          "Bağlanma enerjisi {W0} eV olan bir metal yüzeye tek renkli ışık düşürüldüğünde sökülen fotoelektronların durdurma gerilimi {Vd:1} V olarak ölçülüyor. Işığın dalga boyu kaç nm'dir? (h·c = 1240 eV·nm)",
+          "When monochromatic light falls on a metal surface with a work function of {W0} eV, the stopping voltage of the ejected photoelectrons is measured as {Vd:1} V. What is the wavelength of the light, in nm? (h·c = 1240 eV·nm)",
+          "Fällt monochromatisches Licht auf eine Metalloberfläche mit der Austrittsarbeit {W0} eV, wird für die herausgelösten Photoelektronen eine Gegenspannung von {Vd:1} V gemessen. Welche Wellenlänge in nm hat das Licht? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Durdurma gerilimi, en büyük kinetik enerjiyi verir: E<sub>k,maks</sub> = e·V<sub>0</sub> = {Vd:1} eV.", "Foton enerjisi E = W + E<sub>k,maks</sub> = {W0} + {Vd:1} = {=W0+Vd:1} eV.", "λ = h·c / E = 1240 / {=W0+Vd:1} = {lam:0} nm. (Sık hata: yalnız durdurma gerilimini foton enerjisi sanmak.)"],
+          en: ["The stopping voltage gives the maximum kinetic energy: E<sub>k,max</sub> = e·V<sub>0</sub> = {Vd:1} eV.", "Photon energy E = W + E<sub>k,max</sub> = {W0} + {Vd:1} = {=W0+Vd:1} eV.", "λ = h·c / E = 1240 / {=W0+Vd:1} = {lam:0} nm. (Common mistake: taking the stopping voltage alone as the photon energy.)"],
+          de: ["Die Gegenspannung liefert die maximale kinetische Energie: E<sub>k,max</sub> = e·V<sub>0</sub> = {Vd:1} eV.", "Photonenenergie E = W + E<sub>k,max</sub> = {W0} + {Vd:1} = {=W0+Vd:1} eV.", "λ = h·c / E = 1240 / {=W0+Vd:1} = {lam:0} nm. (Häufiger Fehler: die Gegenspannung allein als Photonenenergie nehmen.)"],
+        } },
+      { // 3: ışık şiddeti artırılırsa durdurma gerilimi
+        vars: { lam: { values: [200, 248, 310, 400] }, W0: { values: [1.8, 2, 2.2, 2.5] }, k: { values: [2, 3, 4, 5] }, Vd: "1240 / lam - W0" },
+        where: "Vd > 0.3",
+        answer: "Vd", decimals: 1, unit: "V",
+        distractors: ["k * Vd", "Vd / k", "Vd + k", "k * Vd + W0", "Vd + W0"],
+        text: T(
+          "Bağlanma enerjisi {W0} eV olan bir metal yüzeye dalga boyu {lam} nm olan ışık düşürülüyor. Işık kaynağının gücü {k} katına çıkarılır, dalga boyu değişmezse sökülen elektronların durdurma gerilimi kaç V olur? (h·c = 1240 eV·nm)",
+          "Light of wavelength {lam} nm falls on a metal surface with a work function of {W0} eV. If the power of the light source is increased {k} times while the wavelength stays the same, what is the stopping voltage of the ejected electrons, in V? (h·c = 1240 eV·nm)",
+          "Licht der Wellenlänge {lam} nm fällt auf eine Metalloberfläche mit der Austrittsarbeit {W0} eV. Wie groß ist die Gegenspannung der herausgelösten Elektronen in V, wenn die Leistung der Lichtquelle auf das {k}-fache erhöht wird und die Wellenlänge gleich bleibt? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Işığın gücü (şiddeti) yalnız birim zamanda gelen foton sayısını değiştirir; bir fotonun enerjisi 1240 / {lam} = {=1240/lam:2} eV olarak aynı kalır.", "E<sub>k,maks</sub> = E − W = {=1240/lam:2} − {W0} = {Vd:1} eV değişmez; durdurma gerilimi de değişmez.", "V<sub>0</sub> = {Vd:1} V. (Sık hata: durdurma geriliminin ışık şiddetiyle arttığını sanmak; artan şey fotoakımdır.)"],
+          en: ["The power (intensity) of the light only changes the number of photons arriving per second; the energy of one photon stays 1240 / {lam} = {=1240/lam:2} eV.", "E<sub>k,max</sub> = E − W = {=1240/lam:2} − {W0} = {Vd:1} eV does not change, so neither does the stopping voltage.", "V<sub>0</sub> = {Vd:1} V. (Common mistake: thinking the stopping voltage grows with intensity; what grows is the photocurrent.)"],
+          de: ["Die Leistung (Intensität) des Lichts ändert nur die Zahl der pro Sekunde ankommenden Photonen; die Energie eines Photons bleibt 1240 / {lam} = {=1240/lam:2} eV.", "E<sub>k,max</sub> = E − W = {=1240/lam:2} − {W0} = {Vd:1} eV ändert sich nicht, also auch nicht die Gegenspannung.", "V<sub>0</sub> = {Vd:1} V. (Häufiger Fehler: zu glauben, die Gegenspannung wachse mit der Intensität; es wächst der Fotostrom.)"],
+        } },
+      { // 4: frekanstan durdurma gerilimi
+        vars: { f: { values: [6, 7.5, 9, 10, 12] }, W0: { values: [1.9, 2.1, 2.3, 2.5] }, Vd: "4.14 * f / 10 - W0" },
+        where: "Vd > 0.2",
+        answer: "Vd", decimals: 3, unit: "V",
+        distractors: ["4.14 * f / 10 + W0", "4.14 * f / 10", "4.14 * f - W0", "4.14 * f / 100 + W0", "3 * W0 - 4.14 * f / 10"],
+        text: T(
+          "Bağlanma enerjisi {W0} eV olan bir metal yüzeye frekansı {f}·10¹⁴ Hz olan ışık düşürülüyor. Sökülen fotoelektronların durdurma gerilimi kaç V'tur? (h = 4,14·10⁻¹⁵ eV·s)",
+          "Light of frequency {f}·10¹⁴ Hz falls on a metal surface with a work function of {W0} eV. What is the stopping voltage of the ejected photoelectrons, in V? (h = 4.14·10⁻¹⁵ eV·s)",
+          "Licht der Frequenz {f}·10¹⁴ Hz fällt auf eine Metalloberfläche mit der Austrittsarbeit {W0} eV. Wie groß ist die Gegenspannung der herausgelösten Photoelektronen in V? (h = 4,14·10⁻¹⁵ eV·s)"),
+        steps: {
+          tr: ["Fotonun enerjisi E = h·f = 4,14·10⁻¹⁵ · {f}·10¹⁴ = {=4.14*f/10:3} eV.", "E<sub>k,maks</sub> = E − W = {=4.14*f/10:3} − {W0} = {Vd:3} eV.", "e·V<sub>0</sub> = E<sub>k,maks</sub> olduğundan V<sub>0</sub> = {Vd:3} V."],
+          en: ["The photon energy is E = h·f = 4.14·10⁻¹⁵ · {f}·10¹⁴ = {=4.14*f/10:3} eV.", "E<sub>k,max</sub> = E − W = {=4.14*f/10:3} − {W0} = {Vd:3} eV.", "Since e·V<sub>0</sub> = E<sub>k,max</sub>, V<sub>0</sub> = {Vd:3} V."],
+          de: ["Die Photonenenergie ist E = h·f = 4,14·10⁻¹⁵ · {f}·10¹⁴ = {=4.14*f/10:3} eV.", "E<sub>k,max</sub> = E − W = {=4.14*f/10:3} − {W0} = {Vd:3} eV.", "Wegen e·V<sub>0</sub> = E<sub>k,max</sub> ist V<sub>0</sub> = {Vd:3} V."],
+        } },
+      { // 5: hızlandırıcı gerilimle anoda varan elektron
+        vars: { lam: { values: [200, 248, 310, 400] }, W0: { values: [1.8, 2, 2.2, 2.5] }, Va: { values: [2, 5, 10, 20] }, Ek: "1240 / lam - W0", Ea: "Ek + Va" },
+        where: "Ek > 0.3",
+        answer: "Ea", decimals: 1, unit: "eV",
+        distractors: ["abs(Ek - Va)", "Va", "Ek", "1240 / lam + Va", "Ek * Va"],
+        text: T(
+          "Bir fotoselin katoduna dalga boyu {lam} nm olan ışık düşürülüyor; katodun bağlanma enerjisi {W0} eV'tur. Anot, katoda göre {Va} V yüksek gerilime bağlanarak elektronlar hızlandırılıyor. Katottan en büyük kinetik enerjiyle çıkan bir fotoelektron anoda çarptığında kinetik enerjisi kaç eV olur? (h·c = 1240 eV·nm)",
+          "Light of wavelength {lam} nm falls on the cathode of a photocell whose work function is {W0} eV. The anode is connected {Va} V above the cathode, so the electrons are accelerated. What is the kinetic energy, in eV, of a photoelectron that left the cathode with the greatest kinetic energy when it hits the anode? (h·c = 1240 eV·nm)",
+          "Licht der Wellenlänge {lam} nm fällt auf die Kathode einer Fotozelle mit der Austrittsarbeit {W0} eV. Die Anode liegt {Va} V über der Kathode, die Elektronen werden also beschleunigt. Welche kinetische Energie in eV hat ein Photoelektron, das die Kathode mit der größten kinetischen Energie verlassen hat, beim Auftreffen auf die Anode? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Katottan çıkarken en büyük kinetik enerji: E<sub>k,maks</sub> = 1240 / {lam} − {W0} = {Ek:1} eV.", "Hızlandırıcı gerilim elektrona e·V = {Va} eV ek enerji kazandırır.", "Anotta: E<sub>k</sub> = {Ek:1} + {Va} = {Ea:1} eV. (Sık hata: gerilimi durdurma gerilimi gibi çıkarmak.)"],
+          en: ["Greatest kinetic energy on leaving the cathode: E<sub>k,max</sub> = 1240 / {lam} − {W0} = {Ek:1} eV.", "The accelerating voltage gives the electron an extra e·V = {Va} eV.", "At the anode: E<sub>k</sub> = {Ek:1} + {Va} = {Ea:1} eV. (Common mistake: subtracting the voltage as if it were a stopping voltage.)"],
+          de: ["Größte kinetische Energie beim Verlassen der Kathode: E<sub>k,max</sub> = 1240 / {lam} − {W0} = {Ek:1} eV.", "Die Beschleunigungsspannung gibt dem Elektron zusätzlich e·V = {Va} eV.", "An der Anode: E<sub>k</sub> = {Ek:1} + {Va} = {Ea:1} eV. (Häufiger Fehler: die Spannung wie eine Gegenspannung abziehen.)"],
+        } },
+    ],
   });
 
   add({
@@ -2460,6 +2923,92 @@
       "Graphs of the maximum kinetic energy of photoelectrons against the frequency of the incident light are drawn for metals K and L. The threshold frequencies where the lines cross the frequency axis are {fK}·10¹⁴ Hz for K and {fL}·10¹⁴ Hz for L.",
       "Für die Metalle K und L wird die maximale kinetische Energie der Photoelektronen gegen die Frequenz des Lichts aufgetragen. Die Grenzfrequenzen, bei denen die Geraden die Frequenzachse schneiden, sind {fK}·10¹⁴ Hz für K und {fL}·10¹⁴ Hz für L.",
     ),
+    // Kurgular: 1 ana (E_k–f grafikleri, iki metal); 2 durdurma gerilimi–frekans grafikleri; 3 tek metal, frekans katlama ve şiddet;
+    // 4 eşik frekansları verilen üç metal levha; 5 bağlanma enerjisi ve iki dalga boyu (h·c = 1240 eV·nm).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: V0–f grafikleri
+        vars: {
+          fK: { values: [4, 5, 6, 7] }, fL: { values: [4, 5, 6, 7] }, f: { values: [8, 9, 10, 11] },
+          s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+        },
+        where: ["fK != fL", "s1 + if(s2, if(fK < fL, 1, 0), if(fL < fK, 1, 0)) + if(s3, if(fK > fL, 1, 0), if(fL > fK, 1, 0)) >= 1"],
+        statements: [
+          { text: T("K ve L doğrularının eğimleri {if:s1|eşittir (h/e)|birbirinden farklıdır}.", "The slopes of the lines for K and L are {if:s1|equal (h/e)|different}.", "Die Geraden für K und L haben {if:s1|die gleiche Steigung (h/e)|verschiedene Steigungen}."), truth: "s1" },
+          { text: T("Frekansı {f}·10¹⁴ Hz olan ışık iki metale de düşürülürse durdurma gerilimi {if:s2|K|L} metalinde diğerininkinden büyük olur.", "If light of frequency {f}·10¹⁴ Hz falls on both metals, the stopping voltage is larger for metal {if:s2|K|L} than for the other.", "Fällt Licht der Frequenz {f}·10¹⁴ Hz auf beide Metalle, ist die Gegenspannung bei Metall {if:s2|K|L} größer als beim anderen."), truth: "if(s2, fK < fL, fL < fK)" },
+          { text: T("{if:s3|K|L} doğrusunun uzantısının gerilim eksenini kestiği noktanın mutlak değeri diğerininkinden büyüktür.", "The absolute value of the point where the extension of the line for {if:s3|K|L} crosses the voltage axis is larger than for the other line.", "Der Betrag des Punktes, an dem die Verlängerung der Geraden für {if:s3|K|L} die Spannungsachse schneidet, ist größer als bei der anderen Geraden."), truth: "if(s3, fK > fL, fL > fK)" },
+        ],
+        text: T(
+          "Bir öğrenci, katotları K ve L metalinden yapılmış iki fotoselde ışığın frekansını değiştirerek durdurma gerilimini ölçüyor ve ölçümleri gerilim–frekans doğruları olarak çiziyor. Doğruların frekans eksenini kestiği noktalar K'de {fK}·10¹⁴ Hz, L'de {fL}·10¹⁴ Hz'dir. Buna göre,",
+          "A student measures the stopping voltage of two photocells with cathodes of metal K and metal L while changing the frequency of the light, and draws the results as voltage–frequency lines. The lines cross the frequency axis at {fK}·10¹⁴ Hz for K and {fL}·10¹⁴ Hz for L. Therefore,",
+          "Eine Schülerin misst bei zwei Fotozellen mit Kathoden aus Metall K und Metall L die Gegenspannung bei wechselnder Lichtfrequenz und zeichnet die Messwerte als Spannungs-Frequenz-Geraden. Die Geraden schneiden die Frequenzachse bei {fK}·10¹⁴ Hz (K) und {fL}·10¹⁴ Hz (L). Damit gilt:"),
+        steps: {
+          tr: ["e·V<sub>0</sub> = h·f − h·f<sub>0</sub> → V<sub>0</sub> = (h/e)·f − (h/e)·f<sub>0</sub>. Doğruların eğimi h/e'dir ve her metalde aynıdır → I. yargı {if:s1|doğru|yanlış}.", "Frekansı {f}·10¹⁴ Hz olan ışıkta V<sub>0</sub> = (h/e)·(f − f<sub>0</sub>); eşik frekansı küçük olan metalin durdurma gerilimi büyüktür (K: {fK}, L: {fL}) → II. yargı {if:s2|{if:fK < fL|doğru|yanlış}|{if:fL < fK|doğru|yanlış}}.", "Doğrunun gerilim eksenini kestiği nokta −h·f<sub>0</sub>/e = −W/e'dir; eşik frekansı büyük olanın mutlak değeri büyüktür (K: {fK}, L: {fL}) → III. yargı {if:s3|{if:fK > fL|doğru|yanlış}|{if:fL > fK|doğru|yanlış}}."],
+          en: ["e·V<sub>0</sub> = h·f − h·f<sub>0</sub> → V<sub>0</sub> = (h/e)·f − (h/e)·f<sub>0</sub>. The slope is h/e, the same for every metal → statement I is {if:s1|true|false}.", "For light of frequency {f}·10¹⁴ Hz, V<sub>0</sub> = (h/e)·(f − f<sub>0</sub>); the metal with the smaller threshold frequency has the larger stopping voltage (K: {fK}, L: {fL}) → statement II is {if:s2|{if:fK < fL|true|false}|{if:fL < fK|true|false}}.", "The line crosses the voltage axis at −h·f<sub>0</sub>/e = −W/e; the metal with the larger threshold frequency has the larger absolute value (K: {fK}, L: {fL}) → statement III is {if:s3|{if:fK > fL|true|false}|{if:fL > fK|true|false}}."],
+          de: ["e·U<sub>0</sub> = h·f − h·f<sub>0</sub> → U<sub>0</sub> = (h/e)·f − (h/e)·f<sub>0</sub>. Die Steigung ist h/e, für alle Metalle gleich → Aussage I ist {if:s1|richtig|falsch}.", "Bei Licht der Frequenz {f}·10¹⁴ Hz gilt U<sub>0</sub> = (h/e)·(f − f<sub>0</sub>); das Metall mit der kleineren Grenzfrequenz hat die größere Gegenspannung (K: {fK}, L: {fL}) → Aussage II ist {if:s2|{if:fK < fL|richtig|falsch}|{if:fL < fK|richtig|falsch}}.", "Die Gerade schneidet die Spannungsachse bei −h·f<sub>0</sub>/e = −W/e; beim Metall mit der größeren Grenzfrequenz ist der Betrag größer (K: {fK}, L: {fL}) → Aussage III ist {if:s3|{if:fK > fL|richtig|falsch}|{if:fL > fK|richtig|falsch}}."],
+        } },
+      { // 3: tek metal, frekans iki katına çıkarılır, şiddet artırılır
+        vars: {
+          f0: { values: [4, 5, 6, 7] }, f1: { values: [8, 9, 10, 11] }, fa: { values: [3, 4, 5, 6, 7, 8, 9, 10] },
+          s1: { values: [0, 1] }, s2: { values: [0, 1] },
+        },
+        where: ["fa != f0", "s1 + s2 + if(fa > f0, 1, 0) >= 1"],
+        statements: [
+          { text: T("Işığın frekansı {f1}·10¹⁴ Hz'den {=2*f1}·10¹⁴ Hz'e çıkarılırsa sökülen elektronların en büyük kinetik enerjisi {if:s1|iki katından fazla artar|tam iki katına çıkar}.", "If the frequency of the light is raised from {f1}·10¹⁴ Hz to {=2*f1}·10¹⁴ Hz, the maximum kinetic energy of the ejected electrons {if:s1|more than doubles|exactly doubles}.", "Wird die Lichtfrequenz von {f1}·10¹⁴ Hz auf {=2*f1}·10¹⁴ Hz erhöht, {if:s1|mehr als verdoppelt sich|verdoppelt sich genau} die maximale kinetische Energie der herausgelösten Elektronen."), truth: "s1" },
+          { text: T("Işığın şiddeti artırılırsa sökülen elektronların en büyük kinetik enerjisi {if:s2|değişmez|artar}.", "If the intensity of the light is increased, the maximum kinetic energy of the ejected electrons {if:s2|does not change|increases}.", "Wird die Lichtintensität erhöht, {if:s2|ändert sich die maximale kinetische Energie der Elektronen nicht|nimmt die maximale kinetische Energie der Elektronen zu}."), truth: "s2" },
+          { text: T("Frekansı {fa}·10¹⁴ Hz olan ışık aynı metalden elektron koparır.", "Light of frequency {fa}·10¹⁴ Hz ejects electrons from the same metal.", "Licht der Frequenz {fa}·10¹⁴ Hz löst aus demselben Metall Elektronen heraus."), truth: "fa > f0" },
+        ],
+        text: T(
+          "Eşik frekansı {f0}·10¹⁴ Hz olan bir metal levhaya frekansı {f1}·10¹⁴ Hz olan ışık düşürülüyor ve levhadan elektron sökülüyor. Buna göre,",
+          "Light of frequency {f1}·10¹⁴ Hz falls on a metal plate with a threshold frequency of {f0}·10¹⁴ Hz, and electrons are ejected from the plate. Therefore,",
+          "Licht der Frequenz {f1}·10¹⁴ Hz fällt auf eine Metallplatte mit der Grenzfrequenz {f0}·10¹⁴ Hz, und es werden Elektronen herausgelöst. Damit gilt:"),
+        steps: {
+          tr: ["E<sub>k,maks</sub> = h·(f − f<sub>0</sub>): f = {f1} için h·{=f1-f0}, f = {=2*f1} için h·{=2*f1-f0} (·10¹⁴ Hz). Oran {=(2*f1-f0)/(f1-f0):2} {if:s1|> 2: iki katından fazladır|≠ 2: tam iki kat değildir} → I. yargı {if:s1|doğru|yanlış}. (Frekans iki katına çıkar, E<sub>k</sub> değil.)", "Şiddet yalnız birim zamandaki foton sayısını değiştirir, her fotonun enerjisini değil; en büyük kinetik enerji değişmez → II. yargı {if:s2|doğru|yanlış}.", "Elektron sökülmesi için f > f<sub>0</sub> olmalıdır: {fa} {if:fa > f0|>|<} {f0} → III. yargı {if:fa > f0|doğru|yanlış}."],
+          en: ["E<sub>k,max</sub> = h·(f − f<sub>0</sub>): for f = {f1} it is h·{=f1-f0}, for f = {=2*f1} it is h·{=2*f1-f0} (·10¹⁴ Hz). The ratio is {=(2*f1-f0)/(f1-f0):2}, {if:s1|more than 2|not exactly 2} → statement I is {if:s1|true|false}. (The frequency doubles, not E<sub>k</sub>.)", "The intensity changes only the number of photons per second, not the energy of each photon; the maximum kinetic energy does not change → statement II is {if:s2|true|false}.", "Electrons are ejected only if f > f<sub>0</sub>: {fa} {if:fa > f0|>|<} {f0} → statement III is {if:fa > f0|true|false}."],
+          de: ["E<sub>kin,max</sub> = h·(f − f<sub>0</sub>): bei f = {f1} ist es h·{=f1-f0}, bei f = {=2*f1} h·{=2*f1-f0} (·10¹⁴ Hz). Das Verhältnis ist {=(2*f1-f0)/(f1-f0):2}, {if:s1|mehr als 2|nicht genau 2} → Aussage I ist {if:s1|richtig|falsch}. (Die Frequenz verdoppelt sich, nicht E<sub>kin</sub>.)", "Die Intensität ändert nur die Photonenzahl pro Sekunde, nicht die Energie jedes Photons; die maximale kinetische Energie bleibt gleich → Aussage II ist {if:s2|richtig|falsch}.", "Elektronen werden nur herausgelöst, wenn f > f<sub>0</sub>: {fa} {if:fa > f0|>|<} {f0} → Aussage III ist {if:fa > f0|richtig|falsch}."],
+        } },
+      { // 4: eşik frekansları verilen üç metal levha
+        vars: {
+          fK: { values: [3, 4, 5, 6, 7, 8] }, fL: { values: [3, 4, 5, 6, 7, 8] }, fM: { values: [3, 4, 5, 6, 7, 8] }, f: { values: [9, 10, 11] }, g: { values: [3, 4, 5, 6, 7, 8] },
+          s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+        },
+        where: ["fK != fL", "fL != fM", "fK != fM", "g != fK", "g != fM", "if(s2, if(fK < fM, 1, 0), if(fM < fK, 1, 0)) + if(s3, if(g < fK, 1, 0), if(g < fM, 1, 0)) >= 1"],
+        statements: [
+          { text: T("{if:s1|K|L} levhasından elektron sökülür.", "Electrons are ejected from plate {if:s1|K|L}.", "Aus Platte {if:s1|K|L} werden Elektronen herausgelöst."), truth: "if(s1, f > fK, f > fL)" },
+          { text: T("{if:s2|K|M} levhasından sökülen elektronların en büyük kinetik enerjisi diğer levhadakinden büyüktür (K ve M levhalarının karşılaştırması).", "The maximum kinetic energy of the electrons ejected from plate {if:s2|K|M} is larger than that of the other plate (comparing plates K and M).", "Die maximale kinetische Energie der aus Platte {if:s2|K|M} herausgelösten Elektronen ist größer als bei der anderen Platte (Vergleich der Platten K und M)."), truth: "if(s2, fK < fM, fM < fK)" },
+          { text: T("Işığın frekansı {g}·10¹⁴ Hz'e düşürülürse {if:s3|K|M} levhasından elektron sökülmesi durur.", "If the frequency of the light is lowered to {g}·10¹⁴ Hz, electron ejection from plate {if:s3|K|M} stops.", "Wird die Lichtfrequenz auf {g}·10¹⁴ Hz gesenkt, hört das Herauslösen von Elektronen aus Platte {if:s3|K|M} auf."), truth: "if(s3, g < fK, g < fM)" },
+        ],
+        text: T(
+          "Eşik frekansları K için {fK}·10¹⁴ Hz, L için {fL}·10¹⁴ Hz, M için {fM}·10¹⁴ Hz olan üç metal levhaya frekansı {f}·10¹⁴ Hz olan ışık düşürülüyor. Buna göre,",
+          "Light of frequency {f}·10¹⁴ Hz falls on three metal plates with threshold frequencies of {fK}·10¹⁴ Hz (K), {fL}·10¹⁴ Hz (L) and {fM}·10¹⁴ Hz (M). Therefore,",
+          "Licht der Frequenz {f}·10¹⁴ Hz fällt auf drei Metallplatten mit den Grenzfrequenzen {fK}·10¹⁴ Hz (K), {fL}·10¹⁴ Hz (L) und {fM}·10¹⁴ Hz (M). Damit gilt:"),
+        steps: {
+          tr: ["Işığın frekansı {f}·10¹⁴ Hz, üç levhanın eşik frekansından da büyüktür (K: {fK}, L: {fL}, M: {fM}); her levhadan elektron sökülür → I. yargı {if:s1|{if:f > fK|doğru|yanlış}|{if:f > fL|doğru|yanlış}}.", "E<sub>k,maks</sub> = h·(f − f<sub>0</sub>) olduğundan eşik frekansı küçük olan levhadan sökülen elektronların enerjisi büyüktür (K: {fK}, M: {fM}) → II. yargı {if:s2|{if:fK < fM|doğru|yanlış}|{if:fM < fK|doğru|yanlış}}.", "Elektron sökülmesinin durması için frekans eşik frekansının altına inmelidir: {g} {if:s3|{if:g < fK|<|≥} {fK} (K)|{if:g < fM|<|≥} {fM} (M)} → III. yargı {if:s3|{if:g < fK|doğru|yanlış}|{if:g < fM|doğru|yanlış}}."],
+          en: ["The frequency {f}·10¹⁴ Hz exceeds the threshold frequency of all three plates (K: {fK}, L: {fL}, M: {fM}); electrons are ejected from every plate → statement I is {if:s1|{if:f > fK|true|false}|{if:f > fL|true|false}}.", "E<sub>k,max</sub> = h·(f − f<sub>0</sub>), so the plate with the smaller threshold frequency gives the more energetic electrons (K: {fK}, M: {fM}) → statement II is {if:s2|{if:fK < fM|true|false}|{if:fM < fK|true|false}}.", "Ejection stops only if the frequency falls below the threshold: {g} {if:s3|{if:g < fK|<|≥} {fK} (K)|{if:g < fM|<|≥} {fM} (M)} → statement III is {if:s3|{if:g < fK|true|false}|{if:g < fM|true|false}}."],
+          de: ["Die Frequenz {f}·10¹⁴ Hz liegt über der Grenzfrequenz aller drei Platten (K: {fK}, L: {fL}, M: {fM}); aus jeder Platte werden Elektronen herausgelöst → Aussage I ist {if:s1|{if:f > fK|richtig|falsch}|{if:f > fL|richtig|falsch}}.", "E<sub>kin,max</sub> = h·(f − f<sub>0</sub>); die Platte mit der kleineren Grenzfrequenz liefert energiereichere Elektronen (K: {fK}, M: {fM}) → Aussage II ist {if:s2|{if:fK < fM|richtig|falsch}|{if:fM < fK|richtig|falsch}}.", "Das Herauslösen hört nur auf, wenn die Frequenz unter die Grenzfrequenz sinkt: {g} {if:s3|{if:g < fK|<|≥} {fK} (K)|{if:g < fM|<|≥} {fM} (M)} → Aussage III ist {if:s3|{if:g < fK|richtig|falsch}|{if:g < fM|richtig|falsch}}."],
+        } },
+      { // 5: bağlanma enerjisi ve iki dalga boyu
+        vars: {
+          W: { min: 1.8, max: 4.2, step: 0.1 }, lam1: { values: [248, 310, 400, 496, 620] }, lam2: { values: [248, 310, 400, 496, 620] },
+          E1: "1240 / lam1", E2: "1240 / lam2",
+          s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+        },
+        where: ["lam1 != lam2", "abs(E1 - W) >= 0.2", "abs(E2 - W) >= 0.2", "if(s1, if(E1 > W, 1, 0), if(E1 < W, 1, 0)) + if(s2, if(E2 > W, 1, 0), if(E2 < W, 1, 0)) >= 1"],
+        statements: [
+          { text: T("Dalga boyu {lam1} nm olan ışık katottan elektron {if:s1|koparır|koparamaz}.", "Light of wavelength {lam1} nm {if:s1|ejects|cannot eject} electrons from the cathode.", "Licht der Wellenlänge {lam1} nm {if:s1|löst Elektronen aus der Kathode heraus|kann keine Elektronen aus der Kathode herauslösen}."), truth: "if(s1, E1 > W, E1 < W)" },
+          { text: T("Dalga boyu {lam2} nm olan ışık katottan elektron {if:s2|koparır|koparamaz}.", "Light of wavelength {lam2} nm {if:s2|ejects|cannot eject} electrons from the cathode.", "Licht der Wellenlänge {lam2} nm {if:s2|löst Elektronen aus der Kathode heraus|kann keine Elektronen aus der Kathode herauslösen}."), truth: "if(s2, E2 > W, E2 < W)" },
+          { text: T("Dalga boyu {if:s3|{lam1}|{lam2}} nm olan ışığın fotonlarının enerjisi diğerininkinden büyüktür.", "The photons of the light of wavelength {if:s3|{lam1}|{lam2}} nm have more energy than those of the other light.", "Die Photonen des Lichts der Wellenlänge {if:s3|{lam1}|{lam2}} nm haben mehr Energie als die des anderen Lichts."), truth: "if(s3, lam1 < lam2, lam2 < lam1)" },
+        ],
+        text: T(
+          "Bağlanma enerjisi {W} eV olan bir fotosel katoduna dalga boyları {lam1} nm ve {lam2} nm olan iki ışık sırayla düşürülüyor. (h·c = 1240 eV·nm) Buna göre,",
+          "Two lights of wavelengths {lam1} nm and {lam2} nm fall in turn on a photocell cathode with a work function of {W} eV. (h·c = 1240 eV·nm) Therefore,",
+          "Zwei Lichter der Wellenlängen {lam1} nm und {lam2} nm fallen nacheinander auf eine Fotozellenkathode mit der Austrittsarbeit {W} eV. (h·c = 1240 eV·nm) Damit gilt:"),
+        steps: {
+          tr: ["Foton enerjileri: {lam1} nm → {E1:2} eV, {lam2} nm → {E2:2} eV; bağlanma enerjisi W = {W} eV.", "Elektron sökülmesi için E > W gerekir: {lam1} nm ışık için {E1:2} {if:E1 > W|>|<} {W} → I. yargı {if:s1|{if:E1 > W|doğru|yanlış}|{if:E1 < W|doğru|yanlış}}; {lam2} nm ışık için {E2:2} {if:E2 > W|>|<} {W} → II. yargı {if:s2|{if:E2 > W|doğru|yanlış}|{if:E2 < W|doğru|yanlış}}.", "Foton enerjisi dalga boyuyla ters orantılıdır (E = 1240 / λ): dalga boyu küçük olanın fotonu daha enerjiklidir → III. yargı {if:s3|{if:lam1 < lam2|doğru|yanlış}|{if:lam2 < lam1|doğru|yanlış}}."],
+          en: ["Photon energies: {lam1} nm → {E1:2} eV, {lam2} nm → {E2:2} eV; work function W = {W} eV.", "Ejection requires E > W: for the {lam1} nm light {E1:2} {if:E1 > W|>|<} {W} → statement I is {if:s1|{if:E1 > W|true|false}|{if:E1 < W|true|false}}; for the {lam2} nm light {E2:2} {if:E2 > W|>|<} {W} → statement II is {if:s2|{if:E2 > W|true|false}|{if:E2 < W|true|false}}.", "Photon energy is inversely proportional to wavelength (E = 1240 / λ): the shorter wavelength has the more energetic photons → statement III is {if:s3|{if:lam1 < lam2|true|false}|{if:lam2 < lam1|true|false}}."],
+          de: ["Photonenenergien: {lam1} nm → {E1:2} eV, {lam2} nm → {E2:2} eV; Austrittsarbeit W = {W} eV.", "Zum Herauslösen ist E > W nötig: beim Licht mit {lam1} nm gilt {E1:2} {if:E1 > W|>|<} {W} → Aussage I ist {if:s1|{if:E1 > W|richtig|falsch}|{if:E1 < W|richtig|falsch}}; beim Licht mit {lam2} nm gilt {E2:2} {if:E2 > W|>|<} {W} → Aussage II ist {if:s2|{if:E2 > W|richtig|falsch}|{if:E2 < W|richtig|falsch}}.", "Die Photonenenergie ist umgekehrt proportional zur Wellenlänge (E = 1240 / λ): die kürzere Wellenlänge hat die energiereicheren Photonen → Aussage III ist {if:s3|{if:lam1 < lam2|richtig|falsch}|{if:lam2 < lam1|richtig|falsch}}."],
+        } },
+    ],
   });
 
   add({
@@ -2472,6 +3021,67 @@
       "A laser with a power of {P} mW emits light of wavelength {lam} nm. How many photons, in units of 10¹⁵, does it emit per second? (h·c = 1240 eV·nm, 1 eV = 1.6·10⁻¹⁹ J)",
       "Ein Laser mit der Leistung {P} mW sendet Licht der Wellenlänge {lam} nm aus. Wie viele Photonen, in Einheiten von 10¹⁵, sendet er pro Sekunde aus? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)",
     ),
+    // Kurgular: 1 ana (P ve λ → saniyedeki foton sayısı); 2 ters soru (foton sayısı → güç); 3 göze giren yıldız ışığı;
+    // 4 lazer atımındaki foton sayısı; 5 LED ampulün ışık gücü ve verimi.
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: foton sayısından güç
+        vars: { N: { values: [5, 10, 20, 25] }, lam: { values: [620, 496, 310] }, E: "1240 / lam", P: "N * E * 0.16" },
+        where: [],
+        answer: "P", decimals: 2, unit: "mW",
+        distractors: ["N * E * 1.6", "N * E / 1.6", "N * 0.16 / E", "N * E * 0.016", "N * E"],
+        text: T(
+          "Dalga boyu {lam} nm olan ışık yayan bir lazer, bir saniyede {N}·10¹⁵ foton yayıyor. Lazerin gücü kaç mW'tır? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)",
+          "A laser emitting light of wavelength {lam} nm emits {N}·10¹⁵ photons per second. What is the power of the laser, in mW? (h·c = 1240 eV·nm, 1 eV = 1.6·10⁻¹⁹ J)",
+          "Ein Laser, der Licht der Wellenlänge {lam} nm aussendet, sendet pro Sekunde {N}·10¹⁵ Photonen aus. Welche Leistung in mW hat der Laser? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)"),
+        steps: {
+          tr: ["Bir fotonun enerjisi E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Güç = (saniyedeki foton sayısı) · (bir fotonun enerjisi): P = {N}·10¹⁵ · {=E*1.6:2}·10⁻¹⁹ J/s.", "P = {=N*E*1.6/10000:5} W = {P:2} mW. (Sık hata: W ile mW'yi karıştırmak.)"],
+          en: ["The energy of one photon is E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Power = (photons per second) · (energy of one photon): P = {N}·10¹⁵ · {=E*1.6:2}·10⁻¹⁹ J/s.", "P = {=N*E*1.6/10000:5} W = {P:2} mW. (Common mistake: mixing up W and mW.)"],
+          de: ["Die Energie eines Photons ist E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Leistung = (Photonen pro Sekunde) · (Energie eines Photons): P = {N}·10¹⁵ · {=E*1.6:2}·10⁻¹⁹ J/s.", "P = {=N*E*1.6/10000:5} W = {P:2} mW. (Häufiger Fehler: W und mW verwechseln.)"],
+        } },
+      { // 3: göze giren yıldız ışığı
+        vars: { P: { values: [1.6, 3.2, 6.4, 8, 16] }, lam: { values: [310, 496, 620] }, E: "1240 / lam", N: "P * 100 / (E * 1.6)" },
+        where: [],
+        answer: "N", decimals: 0, unit: { tr: "foton/s", en: "photons/s", de: "Photonen/s" },
+        distractors: ["P * 10 / (E * 1.6)", "P * 1000 / (E * 1.6)", "P * 100 / E", "P * 100 * E / 1.6", "P * 100 / (E * 16)"],
+        text: T(
+          "Uzak bir yıldızdan gelen {lam} nm dalga boylu ışığın bir gözbebeğine giren gücü {P}·10⁻¹⁷ W'tır. Göze bir saniyede kaç foton girer? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)",
+          "The power of light of wavelength {lam} nm from a distant star entering the pupil of an eye is {P}·10⁻¹⁷ W. How many photons enter the eye per second? (h·c = 1240 eV·nm, 1 eV = 1.6·10⁻¹⁹ J)",
+          "Die Leistung von Licht der Wellenlänge {lam} nm eines fernen Sterns, die in die Pupille eines Auges gelangt, beträgt {P}·10⁻¹⁷ W. Wie viele Photonen gelangen pro Sekunde ins Auge? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)"),
+        steps: {
+          tr: ["Bir fotonun enerjisi E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Saniyedeki foton sayısı N = P / E = {P}·10⁻¹⁷ / ({=E*1.6:2}·10⁻¹⁹).", "N = {N:0} foton/s. (Sık hata: 10'un kuvvetlerini yanlış bölmek.)"],
+          en: ["The energy of one photon is E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Photons per second N = P / E = {P}·10⁻¹⁷ / ({=E*1.6:2}·10⁻¹⁹).", "N = {N:0} photons/s. (Common mistake: dividing the powers of ten incorrectly.)"],
+          de: ["Die Energie eines Photons ist E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Photonen pro Sekunde N = P / E = {P}·10⁻¹⁷ / ({=E*1.6:2}·10⁻¹⁹).", "N = {N:0} Photonen/s. (Häufiger Fehler: die Zehnerpotenzen falsch dividieren.)"],
+        } },
+      { // 4: lazer atımı
+        vars: { Ep: { values: [1.6, 3.2, 4.8, 8] }, lam: { values: [310, 496, 620] }, E: "1240 / lam", N: "Ep / (E * 1.6) * 10" },
+        where: [],
+        answer: "N", decimals: 2, unit: "× 10¹⁵",
+        distractors: ["Ep / (E * 1.6) * 100", "Ep / (E * 1.6) * 10000", "Ep / (E * 1.6)", "Ep * E / 1.6 * 10", "Ep / (E * 16) * 10"],
+        text: T(
+          "Bir lazer, dalga boyu {lam} nm olan ve enerjisi {Ep} mJ olan kısa bir ışık atımı gönderiyor. Bu atımdaki foton sayısı kaç × 10¹⁵'tir? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)",
+          "A laser sends a short light pulse of wavelength {lam} nm and energy {Ep} mJ. How many photons, in units of 10¹⁵, are in this pulse? (h·c = 1240 eV·nm, 1 eV = 1.6·10⁻¹⁹ J)",
+          "Ein Laser sendet einen kurzen Lichtpuls der Wellenlänge {lam} nm und der Energie {Ep} mJ aus. Wie viele Photonen, in Einheiten von 10¹⁵, enthält dieser Puls? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)"),
+        steps: {
+          tr: ["Bir fotonun enerjisi E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Atımın enerjisi {Ep} mJ = {Ep}·10⁻³ J olduğundan foton sayısı N = {Ep}·10⁻³ / ({=E*1.6:2}·10⁻¹⁹).", "N = {N:2}·10¹⁵. (Sık hata: mJ'yi J'e çevirmeyi unutmak.)"],
+          en: ["The energy of one photon is E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "The pulse energy is {Ep} mJ = {Ep}·10⁻³ J, so N = {Ep}·10⁻³ / ({=E*1.6:2}·10⁻¹⁹).", "N = {N:2}·10¹⁵. (Common mistake: forgetting to convert mJ to J.)"],
+          de: ["Die Energie eines Photons ist E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "Die Pulsenergie ist {Ep} mJ = {Ep}·10⁻³ J, also N = {Ep}·10⁻³ / ({=E*1.6:2}·10⁻¹⁹).", "N = {N:2}·10¹⁵. (Häufiger Fehler: die Umrechnung von mJ in J vergessen.)"],
+        } },
+      { // 5: LED ampulün saniyedeki foton sayısı (verim)
+        vars: { Pe: { values: [5, 10, 20] }, eta: { values: [20, 25, 40, 50] }, lam: { values: [496, 620] }, E: "1240 / lam", Pl: "Pe * eta / 100", N: "Pl / (E * 1.6) * 10" },
+        where: "Pl <= 5",
+        answer: "N", decimals: 3, unit: "× 10¹⁸",
+        distractors: ["Pe / (E * 1.6) * 10", "Pl / (E * 1.6)", "Pl / (E * 1.6) * 100", "Pl * E / 1.6 * 10", "Pl / E * 10"],
+        text: T(
+          "Elektriksel gücü {Pe} W olan bir LED ampul, harcadığı gücün yüzde {eta} kadarını dalga boyu {lam} nm olan ışığa dönüştürüyor. Ampul bir saniyede kaç × 10¹⁸ foton yayar? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)",
+          "An LED bulb with an electrical power of {Pe} W converts {eta}% of the power it uses into light of wavelength {lam} nm. How many photons, in units of 10¹⁸, does the bulb emit per second? (h·c = 1240 eV·nm, 1 eV = 1.6·10⁻¹⁹ J)",
+          "Eine LED-Lampe mit der elektrischen Leistung {Pe} W wandelt {eta} % der aufgenommenen Leistung in Licht der Wellenlänge {lam} nm um. Wie viele Photonen, in Einheiten von 10¹⁸, sendet die Lampe pro Sekunde aus? (h·c = 1240 eV·nm, 1 eV = 1,6·10⁻¹⁹ J)"),
+        steps: {
+          tr: ["Işık gücü: P = {Pe} · {eta} / 100 = {Pl:2} W.", "Bir fotonun enerjisi E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "N = P / E = {Pl:2} / ({=E*1.6:2}·10⁻¹⁹) = {N:3}·10¹⁸ foton/s. (Sık hata: elektriksel gücün tümünü ışık gücü sanmak.)"],
+          en: ["Light power: P = {Pe} · {eta} / 100 = {Pl:2} W.", "The energy of one photon is E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "N = P / E = {Pl:2} / ({=E*1.6:2}·10⁻¹⁹) = {N:3}·10¹⁸ photons/s. (Common mistake: taking all of the electrical power as light power.)"],
+          de: ["Lichtleistung: P = {Pe} · {eta} / 100 = {Pl:2} W.", "Die Energie eines Photons ist E = 1240 / {lam} = {E:2} eV = {=E*1.6:2}·10⁻¹⁹ J.", "N = P / E = {Pl:2} / ({=E*1.6:2}·10⁻¹⁹) = {N:3}·10¹⁸ Photonen/s. (Häufiger Fehler: die gesamte elektrische Leistung als Lichtleistung nehmen.)"],
+        } },
+    ],
   });
 
   add({
@@ -2484,6 +3094,82 @@
       "For the photons of three light sources: the wavelength of K is {lK} nm, the energy of one photon of L is {EL} eV, and the frequency of M is {fM}·10¹⁴ Hz. How are the photon energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> related? (h·c = 1240 eV·nm, c = 3·10⁸ m/s)",
       "Für die Photonen dreier Lichtquellen gilt: Die Wellenlänge von K beträgt {lK} nm, ein Photon von L hat die Energie {EL} eV, die Frequenz von M ist {fM}·10¹⁴ Hz. Wie verhalten sich die Photonenenergien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub>? (h·c = 1240 eV·nm, c = 3·10⁸ m/s)",
     ),
+    // Kurgular: 1 ana (dalga boyu, enerji, frekans karışık → E); 2 üç lazerin dalga boyundan E; 3 eşit güçte saniyedeki foton sayısı;
+    // 4 farklı güç ve dalga boyunda foton sayısı; 5 farklı ortamlarda ölçülen dalga boyundan E (frekans ortamla değişmez).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: üç lazerin foton enerjileri
+        vars: { lK: { values: [400, 450, 500, 550, 600, 650, 700, 750] }, lL: { values: [400, 450, 500, 550, 600, 650, 700, 750] }, lM: { values: [400, 450, 500, 550, 600, 650, 700, 750] } },
+        where: ["lK != lL", "lL != lM", "lK != lM"],
+        items: { K: "1240 / lK", L: "1240 / lL", M: "1240 / lM" },
+        // yanılgı: dalga boyu uzun olan fotonun enerjisi büyüktür
+        lures: [{ K: "lK", L: "lL", M: "lM" }],
+        symbol: "E",
+        text: T(
+          "Bir laboratuvarda dalga boyları vakumda {lK} nm, {lL} nm ve {lM} nm olan K, L ve M lazerleri kullanılıyor. Bu lazerlerin bir fotonunun enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir? (h·c = 1240 eV·nm)",
+          "A laboratory uses lasers K, L and M whose wavelengths in vacuum are {lK} nm, {lL} nm and {lM} nm. How are the energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of one photon of these lasers related? (h·c = 1240 eV·nm)",
+          "In einem Labor werden die Laser K, L und M mit den Vakuumwellenlängen {lK} nm, {lL} nm und {lM} nm verwendet. Wie verhalten sich die Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> eines Photons dieser Laser zueinander? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Foton enerjisi E = h·c / λ olduğundan E ∝ 1 / λ.", "Enerjiler (eV): K: {=1240/lK:2}, L: {=1240/lL:2}, M: {=1240/lM:2}.", "Dalga boyu küçük olanın fotonu daha enerjiklidir. (Sık hata: sıralamayı dalga boyuyla aynı yönde yapmak.)"],
+          en: ["Photon energy E = h·c / λ, so E ∝ 1 / λ.", "Energies (eV): K: {=1240/lK:2}, L: {=1240/lL:2}, M: {=1240/lM:2}.", "The photon with the shorter wavelength is more energetic. (Common mistake: ordering in the same direction as the wavelengths.)"],
+          de: ["Photonenenergie E = h·c / λ, also E ∝ 1 / λ.", "Energien (eV): K: {=1240/lK:2}, L: {=1240/lL:2}, M: {=1240/lM:2}.", "Das Photon mit der kürzeren Wellenlänge ist energiereicher. (Häufiger Fehler: in derselben Richtung wie die Wellenlängen ordnen.)"],
+        } },
+      { // 3: eşit güçte saniyedeki foton sayısı
+        vars: { lK: { values: [400, 450, 500, 550, 600, 650, 700, 750] }, lL: { values: [400, 450, 500, 550, 600, 650, 700, 750] }, lM: { values: [400, 450, 500, 550, 600, 650, 700, 750] } },
+        where: ["lK != lL", "lL != lM", "lK != lM"],
+        items: { K: "lK", L: "lL", M: "lM" },
+        // yanılgı: foton enerjisi büyük olan (dalga boyu kısa) kaynak daha çok foton yayar
+        lures: [{ K: "1 / lK", L: "1 / lL", M: "1 / lM" }],
+        symbol: "N",
+        text: T(
+          "Güçleri eşit olan üç ışık kaynağından K'nin dalga boyu {lK} nm, L'nin {lL} nm, M'nin {lM} nm'dir. Kaynakların bir saniyede yaydığı foton sayıları N<sub>K</sub>, N<sub>L</sub> ve N<sub>M</sub> arasındaki ilişki nedir?",
+          "Three light sources of equal power have wavelengths of {lK} nm (K), {lL} nm (L) and {lM} nm (M). How are the numbers of photons N<sub>K</sub>, N<sub>L</sub> and N<sub>M</sub> they emit per second related?",
+          "Drei Lichtquellen gleicher Leistung haben die Wellenlängen {lK} nm (K), {lL} nm (L) und {lM} nm (M). Wie verhalten sich die Photonenzahlen N<sub>K</sub>, N<sub>L</sub> und N<sub>M</sub>, die sie pro Sekunde aussenden?"),
+        steps: {
+          tr: ["Güç P = N·E ve E = h·c / λ olduğundan N = P·λ / (h·c).", "P eşit olduğundan N ∝ λ: dalga boyu büyük olan kaynak saniyede daha çok foton yayar.", "N<sub>K</sub> : N<sub>L</sub> : N<sub>M</sub> = {lK} : {lL} : {lM}. (Sık hata: enerjisi büyük fotonu çok sayıda sanmak.)"],
+          en: ["Power P = N·E and E = h·c / λ, so N = P·λ / (h·c).", "With equal P, N ∝ λ: the source with the longer wavelength emits more photons per second.", "N<sub>K</sub> : N<sub>L</sub> : N<sub>M</sub> = {lK} : {lL} : {lM}. (Common mistake: thinking the more energetic photons are more numerous.)"],
+          de: ["Leistung P = N·E und E = h·c / λ, also N = P·λ / (h·c).", "Bei gleichem P gilt N ∝ λ: Die Quelle mit der größeren Wellenlänge sendet pro Sekunde mehr Photonen aus.", "N<sub>K</sub> : N<sub>L</sub> : N<sub>M</sub> = {lK} : {lL} : {lM}. (Häufiger Fehler: die energiereicheren Photonen für zahlreicher halten.)"],
+        } },
+      { // 4: farklı güç ve dalga boyu
+        vars: {
+          PK: { values: [1, 2, 3, 5, 10] }, PL: { values: [1, 2, 3, 5, 10] }, PM: { values: [1, 2, 3, 5, 10] },
+          lK: { values: [400, 500, 600, 700] }, lL: { values: [400, 500, 600, 700] }, lM: { values: [400, 500, 600, 700] },
+        },
+        where: ["PK * lK != PL * lL", "PL * lL != PM * lM", "PK * lK != PM * lM"],
+        items: { K: "PK * lK", L: "PL * lL", M: "PM * lM" },
+        // yanılgılar: yalnız güce bakmak; foton enerjisi büyük olan çok foton yayar sanmak
+        lures: [{ K: "PK", L: "PL", M: "PM" }, { K: "PK / lK", L: "PL / lL", M: "PM / lM" }],
+        symbol: "N",
+        text: T(
+          "Üç lazer işaretleyiciden K, L ve M'nin güçleri sırasıyla {PK} mW, {PL} mW, {PM} mW; ışıklarının dalga boyları {lK} nm, {lL} nm, {lM} nm'dir. Lazerlerin bir saniyede yaydığı foton sayıları N<sub>K</sub>, N<sub>L</sub> ve N<sub>M</sub> arasındaki ilişki nedir?",
+          "Three laser pointers K, L and M have powers of {PK} mW, {PL} mW, {PM} mW and wavelengths of {lK} nm, {lL} nm, {lM} nm. How are the numbers of photons N<sub>K</sub>, N<sub>L</sub> and N<sub>M</sub> they emit per second related?",
+          "Drei Laserpointer K, L und M haben die Leistungen {PK} mW, {PL} mW, {PM} mW und die Wellenlängen {lK} nm, {lL} nm, {lM} nm. Wie verhalten sich die Photonenzahlen N<sub>K</sub>, N<sub>L</sub> und N<sub>M</sub>, die sie pro Sekunde aussenden?"),
+        steps: {
+          tr: ["N = P / E = P·λ / (h·c) olduğundan N ∝ P·λ.", "P·λ çarpımları (mW·nm): K: {=PK*lK:0}, L: {=PL*lL:0}, M: {=PM*lM:0}.", "Çarpımı büyük olan saniyede daha çok foton yayar. (Sık hata: yalnız güce ya da yalnız dalga boyuna bakmak.)"],
+          en: ["N = P / E = P·λ / (h·c), so N ∝ P·λ.", "The products P·λ (mW·nm): K: {=PK*lK:0}, L: {=PL*lL:0}, M: {=PM*lM:0}.", "The larger the product, the more photons per second. (Common mistake: looking only at the power or only at the wavelength.)"],
+          de: ["N = P / E = P·λ / (h·c), also N ∝ P·λ.", "Die Produkte P·λ (mW·nm): K: {=PK*lK:0}, L: {=PL*lL:0}, M: {=PM*lM:0}.", "Je größer das Produkt, desto mehr Photonen pro Sekunde. (Häufiger Fehler: nur auf die Leistung oder nur auf die Wellenlänge achten.)"],
+        } },
+      { // 5: farklı ortamlarda ölçülen dalga boyu
+        vars: {
+          lK: { values: [400, 450, 500, 600] }, lL: { values: [300, 350, 400, 450] }, lM: { values: [300, 350, 400, 450] },
+          nL: { values: [1.33, 1.5] }, nM: { values: [1.33, 1.5, 2] },
+          eK: "1240 / lK", eL: "1240 / (nL * lL)", eM: "1240 / (nM * lM)",
+        },
+        where: ["abs(eK - eL) > 0.02", "abs(eL - eM) > 0.02", "abs(eK - eM) > 0.02"],
+        items: { K: "eK", L: "eL", M: "eM" },
+        // yanılgı: ortamdaki dalga boyunu vakum dalga boyu sanmak (E ∝ 1/λ)
+        lures: [{ K: "1 / lK", L: "1 / lL", M: "1 / lM" }],
+        symbol: "E",
+        text: T(
+          "K ışığının dalga boyu vakumda {lK} nm'dir. L ışığının dalga boyu kırılma indisi {nL} olan suda {lL} nm, M ışığının dalga boyu kırılma indisi {nM} olan bir cam levhada {lM} nm ölçülüyor. Üç ışığın birer fotonunun enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir? (h·c = 1240 eV·nm; ışığın frekansı ortam değişince değişmez.)",
+          "The wavelength of light K in vacuum is {lK} nm. The wavelength of light L is measured as {lL} nm in water of refractive index {nL}, and that of light M as {lM} nm in a glass plate of refractive index {nM}. How are the energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of one photon of the three lights related? (h·c = 1240 eV·nm; the frequency of light does not change with the medium.)",
+          "Die Wellenlänge von Licht K im Vakuum beträgt {lK} nm. Die Wellenlänge von Licht L wird in Wasser mit der Brechzahl {nL} zu {lL} nm gemessen, die von Licht M in einer Glasplatte mit der Brechzahl {nM} zu {lM} nm. Wie verhalten sich die Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> je eines Photons der drei Lichter? (h·c = 1240 eV·nm; die Frequenz des Lichts ändert sich beim Medienwechsel nicht.)"),
+        steps: {
+          tr: ["Foton enerjisi E = h·f ve frekans ortamla değişmez; ortamdaki dalga boyu λ' = λ<sub>vakum</sub> / n olduğundan λ<sub>vakum</sub> = n·λ'.", "Vakum dalga boyları: K: {lK} nm, L: {nL}·{lL} = {=nL*lL:0} nm, M: {nM}·{lM} = {=nM*lM:0} nm.", "E = 1240 / λ<sub>vakum</sub>: K: {eK:2}, L: {eL:2}, M: {eM:2} eV. (Sık hata: ortamdaki dalga boyunu doğrudan kullanmak.)"],
+          en: ["Photon energy E = h·f and the frequency does not change with the medium; since λ' = λ<sub>vacuum</sub> / n, λ<sub>vacuum</sub> = n·λ'.", "Vacuum wavelengths: K: {lK} nm, L: {nL}·{lL} = {=nL*lL:0} nm, M: {nM}·{lM} = {=nM*lM:0} nm.", "E = 1240 / λ<sub>vacuum</sub>: K: {eK:2}, L: {eL:2}, M: {eM:2} eV. (Common mistake: using the wavelength in the medium directly.)"],
+          de: ["Photonenenergie E = h·f, und die Frequenz ändert sich mit dem Medium nicht; wegen λ' = λ<sub>Vakuum</sub> / n ist λ<sub>Vakuum</sub> = n·λ'.", "Vakuumwellenlängen: K: {lK} nm, L: {nL}·{lL} = {=nL*lL:0} nm, M: {nM}·{lM} = {=nM*lM:0} nm.", "E = 1240 / λ<sub>Vakuum</sub>: K: {eK:2}, L: {eL:2}, M: {eM:2} eV. (Häufiger Fehler: die Wellenlänge im Medium direkt verwenden.)"],
+        } },
+    ],
   });
 
   // ---------- tork ----------

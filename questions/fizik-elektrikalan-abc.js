@@ -28,6 +28,37 @@
   // ---------- 1) Şekilli: eşit büyüklükte iki yükün dik ortay üzerindeki bileşke alanı ----------
   // A(−a, 0) ve B(+a, 0) noktalarında |q| büyüklüğünde yükler; P(0, h). Aynı işaretli yüklerde yatay
   // bileşenler, zıt işaretlilerde düşey bileşenler birbirini götürür.
+  // Dik ortay şekli: yalıtkan ayaklar, tavandan sarkan yükler, deneme yükü (sonda) ve çerçeve kurguya göre eklenir.
+  const DIK_FIG = (o) => (v, f) => {
+    const s = f.svg(400, 225);
+    const S = 120 / Math.max(v.a, v.h);
+    const ox = 170, oy = 150, ax = ox - v.a * S, bx = ox + v.a * S, py = oy - v.h * S;
+    const qs = (sg) => (sg > 0 ? "+" : "−") + f.n(v.q) + " μC";
+    const xr = bx + 36;
+    const g = o.eski ? 0 : 12;   // eski: çizgiler yükün içinden geçer (v1 şekli); yeni: yük dairesinde durur
+    const kes = (x1, y1, x2, y2) => { const d = Math.hypot(x2 - x1, y2 - y1); return [x1 + ((x2 - x1) * g) / d, y1 + ((y2 - y1) * g) / d]; };
+    const [ax1, ay1] = kes(ax, oy, ox, py), [bx1, by1] = kes(bx, oy, ox, py);
+    const pr = o.sonda ? 8 : 0;   // sonda dairesinde çizgiler durur
+    const ucu = (x1, y1) => { const d = Math.hypot(ox - x1, py - y1); return [ox - ((ox - x1) * pr) / d, py - ((py - y1) * pr) / d]; };
+    const [pa, pb, pc] = [ucu(ax1, ay1), ucu(bx1, by1), ucu(ox, oy)];
+    if (o.kutu) s.add(f.rect(4, 4, 392, 217, "ghost", 8), f.text(392, 14, o.kutu, { cls: "mut", a: "end" }));
+    if (o.tavan) s.add(f.tavan(ax - 30, bx + 30, 10), f.line(ax, 10, ax, oy - 12), f.line(bx, 10, bx, oy - 12));
+    if (o.ayak) for (const x of [ax, bx]) s.add(f.line(x, oy + 12, x, oy + 26, "ln thick"), f.line(x - 10, oy + 26, x + 10, oy + 26));
+    const ch = (x, sg) => f.yuk(x, oy, sg, { yaziCls: "b", et: qs(sg), etDy: o.ayak ? 40 : 24 });
+    s.add(
+      f.line(ax + g, oy, bx - g, oy, "thin"),
+      f.dashed(ax1, ay1, pa[0], pa[1]), f.dashed(bx1, by1, pb[0], pb[1]), f.dashed(ox, oy, pc[0], pc[1]),
+      f.dot(ox, oy), f.text(ox, oy + 14, "O"),
+      o.sonda ? f.yuk(ox, py, "+", { r: 8, size: 10 }) + f.text(ox, py - 19, "P  (q₀)", { cls: "b" }) : f.dot(ox, py, 3.5) + f.text(ox, py - 13, "P", { cls: "b" }),
+      ch(ax, v.sA), f.text(ax - 20, oy - 16, "A"),
+      ch(bx, v.sA * v.sg), f.text(bx + 20, oy - 16, "B"),
+      f.dimH(ax, ox, oy + 52, f.$("a") + " cm", true),
+      f.line(ox + 4, py, xr + 4, py, "thin"),
+      f.dimV(xr, py, oy, f.$("h") + " cm"),
+    );
+    return s;
+  };
+
   add({
     id: "fiz11-ealan-dik-ortay-bileske", level: 3,
     vars: {
@@ -53,25 +84,27 @@
       "Point charges q<sub>A</sub> = {if:sA > 0|+|−}{q} μC and q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC are fixed at points A and B shown in the figure. O is the midpoint of AB; |AO| = |OB| = {a} cm, and point P lies |OP| = {h} cm from O, perpendicular to AB. What is the magnitude of the resultant electric field at P, in kN/C? " + K_DATA,
       "In den Punkten A und B der Abbildung sind die Punktladungen q<sub>A</sub> = {if:sA > 0|+|−}{q} μC und q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC fest angebracht. O ist der Mittelpunkt von AB; |AO| = |OB| = {a} cm, und der Punkt P liegt senkrecht zu AB im Abstand |OP| = {h} cm von O. Wie groß ist der Betrag des resultierenden elektrischen Feldes in P, in kN/C? " + K_DATA,
     ),
-    figure: (v, f) => {
-      const s = f.svg(400, 225);
-      const S = 120 / Math.max(v.a, v.h);
-      const ox = 170, oy = 150, ax = ox - v.a * S, bx = ox + v.a * S, py = oy - v.h * S;
-      const qs = (sg) => (sg > 0 ? "+" : "−") + f.n(v.q) + " μC";
-      const xr = bx + 36;
-      s.add(
-        f.line(ax, oy, bx, oy, "thin"),
-        f.dashed(ax, oy, ox, py), f.dashed(bx, oy, ox, py), f.dashed(ox, oy, ox, py),
-        f.dot(ox, oy), f.text(ox, oy + 14, "O"),
-        f.dot(ox, py, 3.5), f.text(ox, py - 13, "P", { cls: "b" }),
-        charge(f, ax, oy, v.sA, qs(v.sA)), f.text(ax - 20, oy - 16, "A"),
-        charge(f, bx, oy, v.sA * v.sg, qs(v.sA * v.sg)), f.text(bx + 20, oy - 16, "B"),
-        f.dimH(ax, ox, oy + 52, f.$("a") + " cm", true),
-        f.line(ox + 4, py, xr + 4, py, "thin"),
-        f.dimV(xr, py, oy, f.$("h") + " cm"),
-      );
-      return s;
-    },
+    figure: DIK_FIG({ eski: true }),
+    // Kurgular: şekildeki yükler; yalıtkan ayaklı küreler (masa), deneme yüklü sonda, tavandan sarkan toplar, cam levha üstünde sonda
+    scenarios: [
+      { figure: DIK_FIG({}) },
+      { figure: DIK_FIG({ ayak: true, kutu: "masa" }), text: T(
+        "Bir masanın üzerinde, yalıtkan ayaklar üzerindeki iki küçük küre A ve B noktalarına yerleştirilmiş ve q<sub>A</sub> = {if:sA > 0|+|−}{q} μC, q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC yükleriyle yüklenmiştir (şekil). " + "O noktası AB doğru parçasının orta noktasıdır; |AO| = |OB| = {a} cm, P noktası O'dan AB'ye dik doğrultuda |OP| = {h} cm uzaklıktadır. P noktasındaki bileşke elektrik alanın büyüklüğü kaç kN/C'dir? " + K_DATA,
+        "On a table, two small spheres on insulating stands are placed at points A and B and carry charges q<sub>A</sub> = {if:sA > 0|+|−}{q} μC and q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC (see figure). " + "O is the midpoint of AB; |AO| = |OB| = {a} cm, and point P lies |OP| = {h} cm from O, perpendicular to AB. What is the magnitude of the resultant electric field at P, in kN/C? " + K_DATA,
+        "Auf einem Tisch stehen zwei kleine Kugeln auf Isolierfüßen in den Punkten A und B mit den Ladungen q<sub>A</sub> = {if:sA > 0|+|−}{q} μC und q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC (siehe Abbildung). " + "O ist der Mittelpunkt von AB; |AO| = |OB| = {a} cm, und der Punkt P liegt senkrecht zu AB im Abstand |OP| = {h} cm von O. Wie groß ist der Betrag des resultierenden elektrischen Feldes in P, in kN/C? " + K_DATA) },
+      { figure: DIK_FIG({ sonda: true }), text: T(
+        "Bir elektrik alan sondası, şekildeki A ve B noktalarında sabitlenmiş q<sub>A</sub> = {if:sA > 0|+|−}{q} μC ve q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC yüklerinin alanını P noktasında ölçecektir. " + "Sondanın ucu, AB doğru parçasının orta noktası O'dan dik doğrultuda |OP| = {h} cm yukarıdadır ve |AO| = |OB| = {a} cm'dir. Sondanın P noktasında göstermesi gereken alan büyüklüğü kaç kN/C olur? " + K_DATA,
+        "An electric-field probe is to measure at point P the field of the charges q<sub>A</sub> = {if:sA > 0|+|−}{q} μC at A and q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC at B, fixed as shown. " + "The probe tip is |OP| = {h} cm above the midpoint O of AB, perpendicular to it, and |AO| = |OB| = {a} cm. What field magnitude should the probe show at P, in kN/C? " + K_DATA,
+        "Eine Feldsonde soll im Punkt P das Feld der wie abgebildet in A und B befestigten Ladungen q<sub>A</sub> = {if:sA > 0|+|−}{q} μC und q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC messen. " + "Die Sondenspitze liegt senkrecht über dem Mittelpunkt O von AB im Abstand |OP| = {h} cm, und es gilt |AO| = |OB| = {a} cm. Welchen Feldbetrag muss die Sonde in P anzeigen, in kN/C? " + K_DATA) },
+      { figure: DIK_FIG({ tavan: true }), text: T(
+        "Tavana yalıtkan iplerle asılı iki küçük top, şekildeki A ve B noktalarında durmaktadır ve yükleri q<sub>A</sub> = {if:sA > 0|+|−}{q} μC, q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC'dir (ipler yalnızca topları tutar, alanı etkilemez). " + "O noktası AB doğru parçasının orta noktasıdır; |AO| = |OB| = {a} cm, P noktası O'dan AB'ye dik doğrultuda |OP| = {h} cm uzaklıktadır. P noktasındaki bileşke elektrik alanın büyüklüğü kaç kN/C'dir? " + K_DATA,
+        "Two small balls hanging from the ceiling on insulating strings hang at points A and B as shown, with charges q<sub>A</sub> = {if:sA > 0|+|−}{q} μC and q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC (the strings only hold the balls and do not affect the field). " + "O is the midpoint of AB; |AO| = |OB| = {a} cm, and point P lies |OP| = {h} cm from O, perpendicular to AB. What is the magnitude of the resultant electric field at P, in kN/C? " + K_DATA,
+        "Zwei kleine Kugeln hängen an Isolierfäden von der Decke in den Punkten A und B wie abgebildet und tragen die Ladungen q<sub>A</sub> = {if:sA > 0|+|−}{q} μC und q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC (die Fäden halten die Kugeln nur und beeinflussen das Feld nicht). " + "O ist der Mittelpunkt von AB; |AO| = |OB| = {a} cm, und der Punkt P liegt senkrecht zu AB im Abstand |OP| = {h} cm von O. Wie groß ist der Betrag des resultierenden elektrischen Feldes in P, in kN/C? " + K_DATA) },
+      { figure: DIK_FIG({ sonda: true, ayak: true, kutu: "cam levha" }), text: T(
+        "Bir cam levhanın üzerinde, yalıtkan ayaklarla tutulan iki küçük yük şekildeki A ve B noktalarındadır: q<sub>A</sub> = {if:sA > 0|+|−}{q} μC ve q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC. Levha üzerindeki P noktasına küçük bir deneme yükü (q<sub>0</sub>) konulacaktır. " + "O noktası AB doğru parçasının orta noktasıdır; |AO| = |OB| = {a} cm, P noktası O'dan AB'ye dik doğrultuda |OP| = {h} cm uzaklıktadır. P noktasındaki bileşke elektrik alanın büyüklüğü kaç kN/C'dir? " + K_DATA,
+        "On a glass plate, two small charges held by insulating stands are at points A and B as shown: q<sub>A</sub> = {if:sA > 0|+|−}{q} μC and q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC. A small test charge (q<sub>0</sub>) will be placed at point P on the plate. " + "O is the midpoint of AB; |AO| = |OB| = {a} cm, and point P lies |OP| = {h} cm from O, perpendicular to AB. What is the magnitude of the resultant electric field at P, in kN/C? " + K_DATA,
+        "Auf einer Glasplatte befinden sich zwei von Isolierfüßen gehaltene kleine Ladungen wie abgebildet in A und B: q<sub>A</sub> = {if:sA > 0|+|−}{q} μC und q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC. Im Punkt P auf der Platte soll eine kleine Probeladung (q<sub>0</sub>) platziert werden. " + "O ist der Mittelpunkt von AB; |AO| = |OB| = {a} cm, und der Punkt P liegt senkrecht zu AB im Abstand |OP| = {h} cm von O. Wie groß ist der Betrag des resultierenden elektrischen Feldes in P, in kN/C? " + K_DATA) },
+    ],
   });
 
   // ---------- 2) Çok adımlı: paralel levhalar arasında saparak giden proton (AYT) ----------
@@ -100,6 +133,26 @@
       "Two parallel conducting plates {L} cm long are {d} cm apart, with a potential difference of {V} V between them. A proton enters exactly midway between the plates, moving parallel to them at {v0}·10<sup>5</sup> m/s. By how many millimetres has it been deflected from its original line when it leaves the region between the plates? (Take the proton's charge-to-mass ratio as q/m = 1·10<sup>8</sup> C/kg; the field is uniform and exists only between the plates; gravity is negligible.)",
       "Zwei parallele leitende Platten der Länge {L} cm haben den Abstand {d} cm; zwischen ihnen liegt eine Spannung von {V} V. Ein Proton tritt genau in der Mitte zwischen den Platten parallel zu ihnen mit {v0}·10<sup>5</sup> m/s ein. Um wie viele Millimeter ist es beim Verlassen des Plattenbereichs von seiner ursprünglichen Bahnlinie abgelenkt? (Spezifische Ladung des Protons q/m = 1·10<sup>8</sup> C/kg; das Feld ist homogen und nur zwischen den Platten vorhanden; die Schwerkraft ist vernachlässigbar.)",
     ),
+    // Kurgular: iletken levhalar, doğrusal hızlandırıcı çıkışı, proton tedavisi tarama levhaları, kütle spektrometresi girişi, iyon ışını kesici
+    scenarios: [
+      {},
+      { text: T(
+        "Bir doğrusal hızlandırıcının çıkışındaki, boyları {L} cm olan iki paralel iletken sapma levhası arasında {d} cm uzaklık vardır ve levhalara {V} V'luk gerilim uygulanmıştır. Proton demetinden bir proton, levhaların tam ortasından levhalara paralel olarak {v0}·10<sup>5</sup> m/s büyüklüğündeki hızla giriyor. Protonun levhaların arasından çıktığı anda giriş doğrultusundan kaç mm sapmış olur? (q/m = 1·10<sup>8</sup> C/kg; alan yalnız levhalar arasında ve düzgündür; yer çekimi önemsizdir.)",
+        "At the exit of a linear accelerator, two parallel conducting deflection plates {L} cm long are {d} cm apart with {V} V across them. A proton from the beam enters exactly midway between the plates, parallel to them, at {v0}·10<sup>5</sup> m/s. By how many millimetres is it deflected from its original line when it leaves the plates? (q/m = 1·10<sup>8</sup> C/kg; the field is uniform and exists only between the plates; gravity is negligible.)",
+        "Am Ausgang eines Linearbeschleunigers liegen zwei parallele leitende Ablenkplatten der Länge {L} cm im Abstand {d} cm mit einer Spannung von {V} V dazwischen. Ein Proton des Strahls tritt genau in der Mitte zwischen den Platten parallel zu ihnen mit {v0}·10<sup>5</sup> m/s ein. Um wie viele Millimeter ist es beim Verlassen der Platten von seiner ursprünglichen Bahnlinie abgelenkt? (q/m = 1·10<sup>8</sup> C/kg; das Feld ist homogen und nur zwischen den Platten vorhanden; Schwerkraft vernachlässigbar.)") },
+      { text: T(
+        "Bir proton tedavisi cihazının tarama sisteminde ışını yan yana kaydıran iki paralel iletken levhanın boyu {L} cm, aralarındaki uzaklık {d} cm'dir ve levhalara {V} V'luk gerilim uygulanmıştır. Bir proton, levhaların tam ortasından, levhalara paralel ve {v0}·10<sup>5</sup> m/s hızla giriyor. Levhalardan çıkarken protonun ilk doğrultusundan sapması kaç mm olur? (q/m = 1·10<sup>8</sup> C/kg; alan yalnız levhalar arasında ve düzgündür; yer çekimi önemsizdir.)",
+        "In the scanning system of a proton-therapy machine, two parallel conducting plates that sweep the beam sideways are {L} cm long and {d} cm apart, with {V} V across them. A proton enters midway between the plates, parallel to them, at {v0}·10<sup>5</sup> m/s. By how many millimetres is it displaced from its original line on leaving the plates? (q/m = 1·10<sup>8</sup> C/kg; the field is uniform and exists only between the plates; gravity is negligible.)",
+        "Im Scansystem einer Protonentherapieanlage sind zwei parallele leitende Platten, die den Strahl seitlich verschieben, {L} cm lang und {d} cm voneinander entfernt; zwischen ihnen liegen {V} V. Ein Proton tritt in der Mitte zwischen den Platten parallel zu ihnen mit {v0}·10<sup>5</sup> m/s ein. Um wie viele Millimeter ist es beim Verlassen der Platten von seiner ursprünglichen Linie verschoben? (q/m = 1·10<sup>8</sup> C/kg; das Feld ist homogen und nur zwischen den Platten vorhanden; Schwerkraft vernachlässigbar.)") },
+      { text: T(
+        "Bir kütle spektrometresinin giriş bölümünde, boyları {L} cm olan iki paralel iletken levha {d} cm aralıkla yerleştirilmiştir ve aralarına {V} V uygulanmıştır. H<sup>+</sup> iyonları (protonlar) levhaların tam ortasından, levhalara paralel olarak {v0}·10<sup>5</sup> m/s hızla giriyor. Bir H<sup>+</sup> iyonu levhalar arasından çıktığında giriş doğrultusundan kaç mm sapmıştır? (q/m = 1·10<sup>8</sup> C/kg; alan yalnız levhalar arasında ve düzgündür; yer çekimi önemsizdir.)",
+        "At the entrance of a mass spectrometer, two parallel conducting plates {L} cm long are mounted {d} cm apart with {V} V across them. H<sup>+</sup> ions (protons) enter exactly midway between the plates, parallel to them, at {v0}·10<sup>5</sup> m/s. By how many millimetres is an H<sup>+</sup> ion deflected from its original line when it leaves the plates? (q/m = 1·10<sup>8</sup> C/kg; the field is uniform and exists only between the plates; gravity is negligible.)",
+        "Am Eingang eines Massenspektrometers sind zwei parallele leitende Platten der Länge {L} cm im Abstand {d} cm angebracht, dazwischen liegen {V} V. H<sup>+</sup>-Ionen (Protonen) treten genau in der Mitte zwischen den Platten parallel zu ihnen mit {v0}·10<sup>5</sup> m/s ein. Um wie viele Millimeter ist ein H<sup>+</sup>-Ion beim Verlassen der Platten von seiner ursprünglichen Linie abgelenkt? (q/m = 1·10<sup>8</sup> C/kg; das Feld ist homogen und nur zwischen den Platten vorhanden; Schwerkraft vernachlässigbar.)") },
+      { text: T(
+        "Bir iyon ışını kesicide (ışın çevirici) birbirine paralel, boyları {L} cm olan iki iletken levha {d} cm aralıkla konmuş ve levhalara {V} V'luk gerilim uygulanmıştır. Işının protonlarından biri, levhaların tam ortasından levhalara paralel, {v0}·10<sup>5</sup> m/s hızla giriyor. Proton levhalar arasından çıktığı anda ilk doğrultusundan ne kadar sapmıştır (mm)? (q/m = 1·10<sup>8</sup> C/kg; alan yalnız levhalar arasında ve düzgündür; yer çekimi önemsizdir.)",
+        "In an ion-beam chopper, two parallel conducting plates {L} cm long are placed {d} cm apart with {V} V across them. One of the beam's protons enters exactly midway between the plates, parallel to them, at {v0}·10<sup>5</sup> m/s. How far (in mm) has it been deflected from its original line when it leaves the plates? (q/m = 1·10<sup>8</sup> C/kg; the field is uniform and exists only between the plates; gravity is negligible.)",
+        "In einem Ionenstrahl-Chopper sind zwei parallele leitende Platten der Länge {L} cm im Abstand {d} cm angeordnet, dazwischen liegen {V} V. Eines der Protonen des Strahls tritt genau in der Mitte zwischen den Platten parallel zu ihnen mit {v0}·10<sup>5</sup> m/s ein. Wie weit (in mm) ist es beim Verlassen der Platten von seiner ursprünglichen Linie abgelenkt? (q/m = 1·10<sup>8</sup> C/kg; das Feld ist homogen und nur zwischen den Platten vorhanden; Schwerkraft vernachlässigbar.)") },
+    ],
   });
 
   // ---------- 3) Yargı: iki noktasal yükün sıfır alan noktası ve orta noktadaki alan ----------
@@ -131,12 +184,27 @@
       const kx = 90, lx = 270, y = 55;
       const lab = (sg, m) => (sg > 0 ? "+" : "−") + f.n(m) + " μC";
       s.add(
-        f.line(30, y, 330, y, "thin"),
+        f.line(30, y, kx - 12, y, "thin"), f.line(kx + 12, y, lx - 12, y, "thin"), f.line(lx + 12, y, 330, y, "thin"),
         charge(f, kx, y, v.s1, lab(v.s1, v.m1)), f.text(kx, y - 24, "K", { cls: "b" }),
         charge(f, lx, y, v.s2, lab(v.s2, v.m2)), f.text(lx, y - 24, "L", { cls: "b" }),
         f.dimH(kx, lx, y + 52, f.$("d") + " cm", true),
       );
       return s;
+    },
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      figure: (v, f) => {
+        const s = f.svg(360, 130);
+        const kx = 90, lx = 270, y = 55;
+        const lab = (sg, m) => (sg > 0 ? "+" : "−") + f.n(m) + " μC";
+        s.add(
+          f.line(30, y, 330, y, "thin"),
+          charge(f, kx, y, v.s1, lab(v.s1, v.m1)), f.text(kx, y - 24, "K", { cls: "b" }),
+          charge(f, lx, y, v.s2, lab(v.s2, v.m2)), f.text(lx, y - 24, "L", { cls: "b" }),
+          f.dimH(kx, lx, y + 52, f.$("d") + " cm", true),
+        );
+        return s;
+      },
     },
   });
 
@@ -145,6 +213,28 @@
   // E(x) = Q₁·x/|x|³ + Q₂·(x − 4)/|x − 4|³.  'where': büyüklükler belirgin farklı; yanılgı sıralaması
   // (aynı işaret: her yerde toplamak, zıt işaret: her yerde çıkarmak) doğru sıralamadan farklı;
   // aynı/zıt işaret yarı yarıya (op); alanı sıfır olan nokta seyrek (z).
+  // Doğru üzerinde iki yük + K, L, M: ray, ayaklar, sayılı cetvel, kare sonda işaretleri ve çerçeve kurguya göre değişir.
+  const DOGRU_FIG = (o) => (v, f) => {
+    const s = f.svg(400, o.cetvel ? 150 : 130);
+    const X = (x) => 30 + (x + 3) * 34, y = 58;
+    const lab = (sg, m) => (sg > 0 ? "+" : "−") + (m === 1 ? "" : f.n(m)) + "q";
+    const g = o.eski ? 0 : 12;
+    if (o.kutu) s.add(f.rect(4, 4, 392, (o.cetvel ? 150 : 130) - 8, "ghost", 8), f.text(392, 15, o.kutu, { cls: "mut", a: "end" }));
+    if (o.ray) s.add(f.rect(14, y - 7, 372, 14, "ghost", 4));
+    if (g) { let x0 = 14; for (const c of [X(0), X(4)]) { s.add(f.line(x0, y, c - g, y)); x0 = c + g; } s.add(f.line(x0, y, 386, y)); }
+    else s.add(f.line(14, y, 386, y));
+    for (let x = -3; x <= 7; x++) if (x !== 0 && x !== 4) s.add(f.line(X(x), y - 5, X(x), y + 5));
+    if (o.ayak) for (const x of [0, 4]) s.add(f.line(X(x), y + 12, X(x), y + 24, "ln thick"), f.line(X(x) - 9, y + 24, X(x) + 9, y + 24));
+    s.add(
+      f.yuk(X(0), y, v.s1, { yaziCls: "b", et: lab(v.s1, v.m1), etDy: o.ayak ? 42 : 24 }), f.text(X(0), y - 22, "q_1", { cls: "mut" }),
+      f.yuk(X(4), y, v.s2, { yaziCls: "b", et: lab(v.s2, v.m2), etDy: o.ayak ? 42 : 24 }), f.text(X(4), y - 22, "q_2", { cls: "mut" }),
+    );
+    for (const [k, x] of [["K", v.xK], ["L", v.xL], ["M", v.xM]]) s.add(o.sonda ? f.rect(X(x) - 4, y - 4, 8, 8, "dot") : f.dot(X(x), y, 4), f.text(X(x), y - 18, k, { cls: "b" }));
+    if (o.cetvel) for (let x = -3; x <= 7; x++) s.add(f.text(X(x), y + 31, String(x).replace("-", "−"), { cls: "mut", size: 10 }));
+    s.add(f.dimH(X(-3), X(-2), y + (o.cetvel ? 56 : 44), "d", true));
+    return s;
+  };
+
   add({
     id: "fiz11-ealan-dogru-uzeri-siralama", level: 3,
     vars: {
@@ -180,20 +270,27 @@
       "The line in the figure is divided into equal intervals of length d. Charges q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q and q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q are fixed on the line. How are the magnitudes E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of the resultant electric field produced by the two charges at points K, L and M on the line related?",
       "Die Gerade in der Abbildung ist in gleiche Abschnitte der Länge d eingeteilt. Auf ihr sind die Ladungen q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q und q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q fest angebracht. Wie verhalten sich die Beträge E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> des resultierenden elektrischen Feldes der beiden Ladungen in den Punkten K, L und M auf der Geraden?",
     ),
-    figure: (v, f) => {
-      const s = f.svg(400, 130);
-      const X = (x) => 30 + (x + 3) * 34, y = 58;
-      const lab = (sg, m) => (sg > 0 ? "+" : "−") + (m === 1 ? "" : f.n(m)) + "q";
-      s.add(f.line(14, y, 386, y));
-      for (let x = -3; x <= 7; x++) if (x !== 0 && x !== 4) s.add(f.line(X(x), y - 5, X(x), y + 5));
-      s.add(
-        charge(f, X(0), y, v.s1, lab(v.s1, v.m1)), f.text(X(0), y - 22, "q_1", { cls: "mut" }),
-        charge(f, X(4), y, v.s2, lab(v.s2, v.m2)), f.text(X(4), y - 22, "q_2", { cls: "mut" }),
-      );
-      for (const [k, x] of [["K", v.xK], ["L", v.xL], ["M", v.xM]]) s.add(f.dot(X(x), y, 4), f.text(X(x), y - 18, k, { cls: "b" }));
-      s.add(f.dimH(X(-3), X(-2), y + 44, "d", true));
-      return s;
-    },
+    figure: DOGRU_FIG({ eski: true }),
+    // Kurgular: doğru üzerinde yükler; yalıtkan ray, ayaklı küreler + cetvel, kare sondalar, cam levha çerçevesi
+    scenarios: [
+      { figure: DOGRU_FIG({}) },
+      { figure: DOGRU_FIG({ ray: true }), text: T(
+        "Yalıtkan bir rayın aralıkları d olan eşit bölmelere ayrılmış şeklini gösteren çizimde, ray üzerine yerleştirilmiş küçük iletken toplardan ikisi, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q ve q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q yükleriyle yüklenmiş ve sabitlenmiştir. K, L ve M noktalarındaki bileşke elektrik alanların büyüklükleri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+        "In the drawing of an insulating rail divided into equal intervals of length d, two small conducting balls placed on the rail are charged with q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q and q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q and fixed in place. How are the magnitudes E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of the resultant electric field at points K, L and M related?",
+        "In der Zeichnung einer Isolierschiene, die in gleiche Abschnitte der Länge d eingeteilt ist, sind zwei kleine leitende Kugeln auf der Schiene mit q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q und q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q geladen und festgesetzt. Wie verhalten sich die Beträge E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> des resultierenden elektrischen Feldes in den Punkten K, L und M?") },
+      { figure: DOGRU_FIG({ ayak: true, cetvel: true }), text: T(
+        "Bir cetvelin aralıkları d olan bölmelerine göre, yalıtkan ayaklar üzerindeki iki küçük küre q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q ve q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q yükleriyle yüklenmiştir; bölmeler çizimde 0'dan başlayarak sayılmıştır. K, L ve M noktalarındaki bileşke elektrik alanların büyüklükleri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+        "Along a ruler with divisions of length d, two small spheres on insulating stands carry charges q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q and q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q; the divisions are numbered in the drawing. How are the magnitudes E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of the resultant electric field at points K, L and M related?",
+        "Entlang eines Lineals mit Teilstrichen im Abstand d tragen zwei kleine Kugeln auf Isolierfüßen die Ladungen q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q und q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q; die Teilstriche sind in der Zeichnung nummeriert. Wie verhalten sich die Beträge E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> des resultierenden elektrischen Feldes in den Punkten K, L und M?") },
+      { figure: DOGRU_FIG({ sonda: true }), text: T(
+        "Aralıkları d olan bir doğru boyunca iki yük, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q ve q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q, sabitlenmiştir. Bir sensör sırasıyla K, L ve M kare işaretleriyle gösterilen noktalara götürülüp alan ölçecektir. K, L ve M noktalarındaki bileşke elektrik alanların büyüklükleri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+        "Two charges, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q and q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q, are fixed along a line with intervals of length d. A sensor will be taken in turn to the points shown by the square markers K, L and M to measure the field. How are the magnitudes E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of the resultant electric field at points K, L and M related?",
+        "Zwei Ladungen, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q und q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q, sind entlang einer Geraden mit Abschnitten der Länge d befestigt. Ein Sensor wird nacheinander zu den durch die quadratischen Marken K, L und M gezeigten Punkten gebracht, um das Feld zu messen. Wie verhalten sich die Beträge E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> des resultierenden elektrischen Feldes in den Punkten K, L und M?") },
+      { figure: DOGRU_FIG({ kutu: "cam levha", ray: true, ayak: true }), text: T(
+        "Bir cam levhanın üzerine aralıkları d olan bir doğru çizilmiş ve doğru üzerine, yalıtkan ayaklı iki yük q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q ve q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q konulmuştur. K, L ve M noktalarındaki bileşke elektrik alanların büyüklükleri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
+        "A line with intervals of length d is drawn on a glass plate, and two charges on insulating stands, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q and q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q, are placed on it. How are the magnitudes E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of the resultant electric field at points K, L and M related?",
+        "Auf einer Glasplatte ist eine Gerade mit Abschnitten der Länge d gezeichnet, und darauf stehen zwei Ladungen auf Isolierfüßen, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q und q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q. Wie verhalten sich die Beträge E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> des resultierenden elektrischen Feldes in den Punkten K, L und M?") },
+    ],
   });
 
   // ---------- 5) Yazılı: düzgün elektrik alanda asılı kalan yağ damlası ----------
@@ -264,6 +361,26 @@
           { points: 1, text: T("Net kuvvetin yönünü Newton'un 2. yasasıyla hareketle ilişkilendirir.", "Links the direction of the net force to the motion using Newton's second law.", "Verknüpft die Richtung der resultierenden Kraft mit der Bewegung (zweites newtonsches Gesetz).") },
         ],
       },
+    ],
+    // Kurgular: yağ damlası deneyi, silikon yağı damlası (Millikan düzeneği), sis odasında su damlacığı, sprey ile verilen gliserin damlası, mürekkep damlası
+    scenarios: [
+      {},
+      { text: T(
+        "Millikan tipi bir düzenekte yatay iki levhanın arasına, düşey doğrultuda {if:u|yukarı|aşağı} bakan ve büyüklüğü {E4}·10<sup>4</sup> N/C olan düzgün alan uygulanıyor. Mikroskop altında izlenen küçük bir silikon yağı damlasının kütlesi {mm}·10⁻¹⁵ kg'dır ve damla alanda duruyor, yani ne yükseliyor ne alçalıyor. (g = 10 m/s², e = 1,6·10<sup>−19</sup> C; kaldırma ve sürtünme yok sayılır.) Soruları yanıtlayınız.",
+        "In a Millikan-type set-up a uniform field of {E4}·10<sup>4</sup> N/C pointing {if:u|upwards|downwards} is applied between two horizontal plates. A small silicone-oil drop watched under the microscope has a mass of {mm}·10⁻¹⁵ kg and stays where it is, neither rising nor sinking. (g = 10 m/s², e = 1.6·10<sup>−19</sup> C; buoyancy and friction are ignored.) Answer the questions.",
+        "In einer Anordnung nach Millikan wird zwischen zwei waagerechten Platten ein homogenes Feld von {E4}·10<sup>4</sup> N/C angelegt, das senkrecht nach {if:u|oben|unten} zeigt. Ein unter dem Mikroskop beobachtetes kleines Silikonöltröpfchen hat die Masse {mm}·10⁻¹⁵ kg und bleibt an seinem Platz, es steigt nicht und sinkt nicht. (g = 10 m/s², e = 1,6·10<sup>−19</sup> C; Auftrieb und Reibung werden vernachlässigt.) Beantworte die Fragen.") },
+      { text: T(
+        "Bir sis odasının tabanındaki iki yatay levha, aralarında {if:u|yukarı|aşağı} yönlü, {E4}·10<sup>4</sup> N/C şiddetinde düzgün bir düşey alan oluşturur. Odada yoğuşan yüklü bir su damlacığı, {mm}·10⁻¹⁵ kg kütlesiyle bu alanda havada dengede kalır. (Yer çekimi ivmesi 10 m/s², elektron yükü 1,6·10<sup>−19</sup> C; hava kaldırması ve sürtünmesi önemsizdir.) Soruları cevaplayınız.",
+        "Two horizontal plates at the bottom of a cloud chamber produce a uniform vertical field of {E4}·10<sup>4</sup> N/C pointing {if:u|upwards|downwards} between them. A charged water droplet condensing in the chamber, with a mass of {mm}·10⁻¹⁵ kg, stays in equilibrium in the air in this field. (Gravitational acceleration 10 m/s², elementary charge 1.6·10<sup>−19</sup> C; air buoyancy and friction are negligible.) Answer the questions.",
+        "Zwei waagerechte Platten am Boden einer Nebelkammer erzeugen zwischen sich ein homogenes senkrechtes Feld von {E4}·10<sup>4</sup> N/C, das nach {if:u|oben|unten} zeigt. Ein in der Kammer kondensiertes geladenes Wassertröpfchen mit der Masse {mm}·10⁻¹⁵ kg bleibt in diesem Feld in der Luft im Gleichgewicht. (Fallbeschleunigung 10 m/s², Elementarladung 1,6·10<sup>−19</sup> C; Luftauftrieb und Reibung sind vernachlässigbar.) Beantworte die Fragen.") },
+      { text: T(
+        "Kapalı bir hücrede düşey, {if:u|yukarı|aşağı} yönlü ve {E4}·10<sup>4</sup> N/C büyüklüğünde bir elektrik alan vardır. Hücreye bir spreyle püskürtülen gliserin damlacıklarından biri, {mm}·10⁻¹⁵ kg kütlesiyle bu alanda hiç hareket etmeden asılı kalır. (g = 10 m/s², e = 1,6·10<sup>−19</sup> C; hava kaldırması ve direnci ihmal edilir.) Aşağıdaki soruları çözünüz.",
+        "A closed cell contains a vertical electric field of {E4}·10<sup>4</sup> N/C pointing {if:u|upwards|downwards}. One of the glycerine droplets sprayed into the cell, with a mass of {mm}·10⁻¹⁵ kg, hangs in this field without moving at all. (g = 10 m/s², e = 1.6·10<sup>−19</sup> C; air buoyancy and drag are neglected.) Solve the following questions.",
+        "In einer geschlossenen Zelle herrscht ein senkrechtes elektrisches Feld von {E4}·10<sup>4</sup> N/C, das nach {if:u|oben|unten} zeigt. Eines der in die Zelle gesprühten Glyzerintröpfchen mit der Masse {mm}·10⁻¹⁵ kg schwebt in diesem Feld, ohne sich zu bewegen. (g = 10 m/s², e = 1,6·10<sup>−19</sup> C; Luftauftrieb und Widerstand werden vernachlässigt.) Löse die folgenden Aufgaben.") },
+      { text: T(
+        "Bir mürekkep püskürtme laboratuvarında yatay iki levha arasında {if:u|yukarı|aşağı} doğru, {E4}·10<sup>4</sup> N/C'lik düşey düzgün alan kurulmuştur. Tabancadan çıkan ve {mm}·10⁻¹⁵ kg kütleli olan yüklü mürekkep damlası bu alanda havada kıpırdamadan durur. (g = 10 m/s², e = 1,6·10<sup>−19</sup> C; kaldırma ve sürtünme önemsizdir.) Soruları cevaplayınız.",
+        "In an inkjet laboratory a vertical uniform field of {E4}·10<sup>4</sup> N/C pointing {if:u|upwards|downwards} is set up between two horizontal plates. A charged ink drop leaving the gun, of mass {mm}·10⁻¹⁵ kg, stays motionless in the air in this field. (g = 10 m/s², e = 1.6·10<sup>−19</sup> C; buoyancy and friction are negligible.) Answer the questions.",
+        "In einem Tintenstrahl-Labor ist zwischen zwei waagerechten Platten ein senkrechtes homogenes Feld von {E4}·10<sup>4</sup> N/C aufgebaut, das nach {if:u|oben|unten} zeigt. Ein aus der Pistole kommendes geladenes Tintentröpfchen der Masse {mm}·10⁻¹⁵ kg verharrt in diesem Feld regungslos in der Luft. (g = 10 m/s², e = 1,6·10<sup>−19</sup> C; Auftrieb und Reibung sind vernachlässigbar.) Beantworte die Fragen.") },
     ],
   });
 

@@ -1150,6 +1150,12 @@
 
   // ===================== 11. sınıf: Elektrik ve manyetizma =====================
 
+  // Coulomb oranı: kurgular kuvveti N yerine nesneye uygun birimde (mN, μN, pN) sorar; çözüm adımları birime göre kurulur.
+  const COU = (u) => ({
+    tr: ["Coulomb yasası: F = k · q₁ · q₂ / r². Kuvvet yüklerin çarpımıyla doğru, uzaklığın karesiyle ters orantılıdır.", "Yükler {a} ve {b} katına çıkınca kuvvet {a} · {b} = {=a*b} katına çıkar.", "Uzaklık {n} katına çıkınca kuvvet {n}² = {=n*n} katına iner.", "F' = {F} · {=a*b} / {=n*n} = {F2} " + u + "."],
+    en: ["Coulomb's law: F = k · q₁ · q₂ / r². The force is proportional to the product of the charges and inversely proportional to the square of the distance.", "Multiplying the charges by {a} and {b} multiplies the force by {a} · {b} = {=a*b}.", "Multiplying the distance by {n} divides the force by {n}² = {=n*n}.", "F' = {F} · {=a*b} / {=n*n} = {F2} " + u + "."],
+    de: ["Coulomb-Gesetz: F = k · q₁ · q₂ / r². Die Kraft ist proportional zum Produkt der Ladungen und umgekehrt proportional zum Quadrat des Abstands.", "Faktoren {a} und {b} bei den Ladungen vervielfachen die Kraft mit {a} · {b} = {=a*b}.", "Der {n}-fache Abstand teilt die Kraft durch {n}² = {=n*n}.", "F' = {F} · {=a*b} / {=n*n} = {F2} " + u + "."],
+  });
   add({
     id: "fiz11-coulomb-oran", topic: "elektrikalan", grade: 11, level: 2,
     vars: { F: { values: [8, 12, 16, 24, 36, 48] }, a: { values: [2, 3] }, b: { values: [2, 4] }, n: { values: [2, 3, 4] }, F2: "F * a * b / (n * n)" },
@@ -1160,6 +1166,26 @@
       "Aralarında r uzaklığı bulunan q<sub>1</sub> ve q<sub>2</sub> noktasal yükleri birbirine {F} N büyüklüğünde elektriksel kuvvet uyguluyor. q<sub>1</sub> yükü {a} katına, q<sub>2</sub> yükü {b} katına ve aradaki uzaklık {n} katına çıkarılırsa yükler arasındaki kuvvetin büyüklüğü kaç N olur?",
       "Point charges q<sub>1</sub> and q<sub>2</sub> a distance r apart exert an electric force of {F} N on each other. If q<sub>1</sub> is multiplied by {a}, q<sub>2</sub> by {b} and the distance by {n}, what is the new force in newtons?",
       "Zwei Punktladungen q<sub>1</sub> und q<sub>2</sub> im Abstand r üben aufeinander eine Kraft von {F} N aus. Wie groß ist die Kraft in Newton, wenn q<sub>1</sub> mit {a}, q<sub>2</sub> mit {b} und der Abstand mit {n} multipliziert werden?"),
+    // Kurgular: noktasal yükler, asılı mantar toplar (mN), Coulomb burulma terazisi (μN), iyon tuzağı (nN), boya damlacıkları (μN)
+    scenarios: [
+      {},
+      { unit: "mN", steps: COU("mN"), text: T(
+        "Bir fizik laboratuvarında yalıtkan ipliklerle asılmış, yüklü iki küçük mantar top (q<sub>1</sub> ve q<sub>2</sub>) birbirini {F} mN büyüklüğünde bir kuvvetle itiyor. Öğretmen toplardan birinin yükünü {a} katına, ötekinin yükünü {b} katına çıkarıp toplar arasındaki uzaklığı {n} katına açıyor. Toplar arasındaki itme kuvveti kaç mN olur?",
+        "In a physics lab, two small charged cork balls (q<sub>1</sub> and q<sub>2</sub>) hanging from insulating threads repel each other with a force of {F} mN. The teacher multiplies one ball's charge by {a}, the other's by {b} and moves the balls apart to {n} times the distance. What is the repulsive force now, in mN?",
+        "In einem Physiklabor stoßen sich zwei an Isolierfäden hängende, geladene kleine Korkkugeln (q<sub>1</sub> und q<sub>2</sub>) mit einer Kraft von {F} mN ab. Die Lehrkraft vervielfacht die Ladung der einen Kugel mit {a}, die der anderen mit {b} und vergrößert den Abstand auf das {n}-Fache. Wie groß ist die Abstoßungskraft jetzt in mN?") },
+      { unit: "μN", steps: COU("μN"), text: T(
+        "Coulomb'un burulma terazisi benzeri bir düzenekte, çubuğun ucundaki q<sub>1</sub> yüklü küre ile sabit q<sub>2</sub> yüklü küre birbirini {F} μN büyüklüğünde çekiyor. Deneyde q<sub>1</sub> yükü {a} katına, q<sub>2</sub> yükü {b} katına çıkarılıp küreler arasındaki uzaklık {n} katına çıkarılırsa çekim kuvveti kaç μN olur?",
+        "In a torsion-balance set-up like Coulomb's, the sphere of charge q<sub>1</sub> at the end of the rod and the fixed sphere of charge q<sub>2</sub> attract each other with a force of {F} μN. If q<sub>1</sub> is multiplied by {a}, q<sub>2</sub> by {b} and the distance between the spheres by {n}, what is the attractive force in μN?",
+        "In einer Drehwaage wie der von Coulomb ziehen sich die Kugel mit der Ladung q<sub>1</sub> am Stabende und die feste Kugel mit der Ladung q<sub>2</sub> mit {F} μN an. Wird q<sub>1</sub> mit {a}, q<sub>2</sub> mit {b} und der Abstand der Kugeln mit {n} multipliziert, wie groß ist die Anziehungskraft in μN?") },
+      { unit: "nN", steps: COU("nN"), text: T(
+        "Bir iyon tuzağında aralarında r uzaklığı bulunan iki iyon (q<sub>1</sub> ve q<sub>2</sub>) birbirini {F} nN büyüklüğünde bir kuvvetle itiyor. Lazerle birinci iyonun yükü {a} katına, ikincinin yükü {b} katına çıkarılıyor (yeni elektronlar koparılıyor) ve tuzağın elektrotları iyonlar arasındaki uzaklığı {n} katına çıkarıyor. İyonların birbirine uyguladığı kuvvet kaç nN olur?",
+        "In an ion trap, two ions (q<sub>1</sub> and q<sub>2</sub>) a distance r apart repel each other with a force of {F} nN. A laser multiplies the charge of the first ion by {a} and that of the second by {b} (more electrons are knocked off), and the trap electrodes increase the distance between the ions to {n} times its value. What is the force between the ions now, in nN?",
+        "In einer Ionenfalle stoßen sich zwei Ionen (q<sub>1</sub> und q<sub>2</sub>) im Abstand r mit {F} nN ab. Ein Laser vervielfacht die Ladung des ersten Ions mit {a} und die des zweiten mit {b} (weitere Elektronen werden abgelöst), und die Elektroden der Falle vergrößern den Abstand auf das {n}-Fache. Wie groß ist die Kraft zwischen den Ionen jetzt in nN?") },
+      { unit: "μN", steps: COU("μN"), text: T(
+        "Bir elektrostatik boya tabancasından çıkan, zıt yüklü iki damlacık (q<sub>1</sub> ve q<sub>2</sub>) birbirini {F} μN büyüklüğünde bir kuvvetle çekiyor. Damlacıklar havada ilerlerken birinci damlacık yük kazanarak yükünü {a} katına, ikincisi yükünü {b} katına çıkarıyor; aynı sırada aralarındaki uzaklık {n} katına çıkıyor. Damlacıklar arasındaki kuvvet kaç μN olur?",
+        "Two oppositely charged droplets (q<sub>1</sub> and q<sub>2</sub>) leaving an electrostatic paint gun attract each other with a force of {F} μN. While flying, the first droplet gains charge and multiplies its charge by {a}, the second multiplies its charge by {b}; at the same time the distance between them becomes {n} times as large. What is the force between the droplets, in μN?",
+        "Zwei entgegengesetzt geladene Tröpfchen (q<sub>1</sub> und q<sub>2</sub>) aus einer elektrostatischen Lackierpistole ziehen sich mit {F} μN an. Im Flug vervielfacht das erste Tröpfchen seine Ladung mit {a}, das zweite mit {b}; gleichzeitig wird der Abstand {n}-mal so groß. Wie groß ist die Kraft zwischen den Tröpfchen in μN?") },
+    ],
   });
 
   add({
@@ -1172,6 +1198,26 @@
       "{q} μC'lük noktasal bir yükün kendisinden {r} m uzaktaki bir noktada oluşturduğu elektrik alanın büyüklüğü kaç N/C'dir? (k = 9·10<sup>9</sup> N·m²/C²)",
       "What is the magnitude of the electric field produced by a {q} μC point charge at a distance of {r} m, in N/C? (k = 9·10<sup>9</sup> N·m²/C²)",
       "Wie groß ist der Betrag des elektrischen Feldes einer Punktladung von {q} μC im Abstand {r} m, in N/C? (k = 9·10<sup>9</sup> N·m²/C²)"),
+    // Kurgular: noktasal yük, yalıtkan ayaklı küre + alan ölçer, tavandan asılı yüklü top, bilim merkezi kubbesi, deneme yükü
+    scenarios: [
+      {},
+      { text: T(
+        "Bir gösteri deneyinde yalıtkan ayak üzerine oturtulmuş küçük bir metal küre {q} μC yükle yükleniyor. Öğrenci, elektrik alan ölçerinin algılayıcısını kürenin merkezinden {r} m uzağa tutuyor; küre bu uzaklıktan noktasal yük gibi davranıyor. Ölçerin göstermesi gereken alan büyüklüğü kaç N/C'dir? (k = 9·10<sup>9</sup> N·m²/C²)",
+        "In a demonstration, a small metal sphere on an insulating stand is charged with {q} μC. A student holds the probe of an electric field meter {r} m from the sphere's centre; from that distance the sphere acts as a point charge. What field magnitude should the meter read, in N/C? (k = 9·10<sup>9</sup> N·m²/C²)",
+        "In einem Demonstrationsversuch wird eine kleine Metallkugel auf einem Isolierfuß mit {q} μC geladen. Ein Schüler hält die Sonde eines Feldmessgeräts {r} m vom Kugelmittelpunkt entfernt; aus dieser Entfernung wirkt die Kugel wie eine Punktladung. Welchen Feldbetrag muss das Gerät anzeigen, in N/C? (k = 9·10<sup>9</sup> N·m²/C²)") },
+      { text: T(
+        "Yalıtkan bir iple tavandan sarkıtılmış küçük bir metal top {q} μC yükle yüklenmiştir. Topun tam altında, merkezinden {r} m aşağıdaki bir noktaya yerleştirilen küçük bir kâğıt parçasının bulunduğu yerde elektrik alanın büyüklüğü kaç N/C'dir? (Top noktasal yük sayılır; k = 9·10<sup>9</sup> N·m²/C²)",
+        "A small metal ball hanging from the ceiling on an insulating string carries a charge of {q} μC. What is the magnitude of the electric field where a small scrap of paper lies, {r} m directly below the centre of the ball, in N/C? (Treat the ball as a point charge; k = 9·10<sup>9</sup> N·m²/C²)",
+        "Eine kleine Metallkugel, die an einem Isolierfaden von der Decke hängt, trägt die Ladung {q} μC. Wie groß ist der Betrag des elektrischen Feldes dort, wo ein kleines Papierstück {r} m senkrecht unter dem Kugelmittelpunkt liegt, in N/C? (Kugel als Punktladung; k = 9·10<sup>9</sup> N·m²/C²)") },
+      { text: T(
+        "Bir bilim merkezinde yüklü küçük bir Van de Graaff kubbesinin yükü {q} μC'tur. Merkezden {r} m uzakta durup elektrometre sondasını kubbeye doğru tutan görevli, o noktadaki elektrik alanın büyüklüğünü hesaplıyor. Sonuç kaç N/C'dir? (Kubbe noktasal yük sayılır; k = 9·10<sup>9</sup> N·m²/C²)",
+        "At a science centre the charge of a small Van de Graaff dome is {q} μC. A guide stands {r} m from its centre holding an electrometer probe towards the dome and calculates the field there. What is the magnitude in N/C? (Treat the dome as a point charge; k = 9·10<sup>9</sup> N·m²/C²)",
+        "In einem Wissenschaftszentrum trägt eine kleine Van-de-Graaff-Kuppel die Ladung {q} μC. Eine Betreuerin steht {r} m vom Mittelpunkt entfernt und berechnet das Feld an dieser Stelle. Wie groß ist sein Betrag in N/C? (Kuppel als Punktladung; k = 9·10<sup>9</sup> N·m²/C²)") },
+      { text: T(
+        "Bir deneme yükü, {q} μC'lük bir yükün {r} m yakınına getiriliyor. Deneme yükü kaldırılsa bile o noktada var olan elektrik alanın büyüklüğü kaç N/C'dir? (Yük noktasal sayılır; k = 9·10<sup>9</sup> N·m²/C²)",
+        "A test charge is brought {r} m from a {q} μC charge. What is the magnitude of the electric field that exists at that point even if the test charge is removed, in N/C? (Treat the charge as a point charge; k = 9·10<sup>9</sup> N·m²/C²)",
+        "Eine Probeladung wird {r} m an eine Ladung von {q} μC herangebracht. Wie groß ist der Betrag des elektrischen Feldes, das an dieser Stelle auch ohne die Probeladung vorhanden ist, in N/C? (Punktladung; k = 9·10<sup>9</sup> N·m²/C²)") },
+    ],
   });
 
   add({
@@ -1184,6 +1230,26 @@
       "Bir elektrik alanda A noktasının potansiyeli {VA} V, B noktasının potansiyeli {VB} V'tur. +{q} μC'lük yük A'dan B'ye götürülürken elektriksel kuvvetin yaptığı iş kaç μJ'dür?",
       "In an electric field, point A is at {VA} V and point B at {VB} V. How much work in μJ does the electric force do when a +{q} μC charge moves from A to B?",
       "In einem elektrischen Feld hat Punkt A das Potenzial {VA} V und Punkt B {VB} V. Welche Arbeit in μJ verrichtet die elektrische Kraft, wenn eine Ladung von +{q} μC von A nach B gebracht wird?"),
+    // Kurgular: elektrik alan, iki levha arasında yağ damlası, tarama elektrodu (iyon), yüklü kürenin çevresinde deneme yükü, bulut–yer modeli
+    scenarios: [
+      {},
+      { text: T(
+        "Bir fizik deneyinde iki levha arasındaki alanda, levhalara yakın A noktasının potansiyeli {VA} V, B noktasının potansiyeli {VB} V ölçülüyor. Bir öğrenci, +{q} μC yüklü küçük bir metal topu yalıtkan bir sapla A'dan B'ye getiriyor. Bu sırada elektriksel kuvvetin topa yaptığı iş kaç μJ'dür?",
+        "In an experiment, the potential at point A near one plate in the field between two plates is measured as {VA} V and at point B as {VB} V. A student carries a small metal ball of charge +{q} μC from A to B on an insulating handle. How much work in μJ does the electric force do on the ball?",
+        "In einem Versuch misst man im Feld zwischen zwei Platten am Punkt A, nahe einer Platte, das Potenzial {VA} V und am Punkt B {VB} V. Ein Schüler trägt eine kleine Metallkugel der Ladung +{q} μC an einem Isoliergriff von A nach B. Welche Arbeit in μJ verrichtet die elektrische Kraft dabei an der Kugel?") },
+      { text: T(
+        "Bir elektron mikroskobunun iyon kaynağında A noktasının potansiyeli {VA} V, B noktasınınki {VB} V'tur. +{q} μC'lük toplam yük taşıyan bir iyon demeti A'dan B'ye gidiyor. Elektriksel kuvvetin demete yaptığı iş kaç μJ'dür?",
+        "In the ion source of an electron microscope, point A is at {VA} V and point B at {VB} V. An ion beam carrying a total charge of +{q} μC travels from A to B. How much work in μJ does the electric force do on the beam?",
+        "In der Ionenquelle eines Elektronenmikroskops liegt Punkt A auf {VA} V und Punkt B auf {VB} V. Ein Ionenstrahl mit der Gesamtladung +{q} μC läuft von A nach B. Welche Arbeit in μJ verrichtet die elektrische Kraft am Strahl?") },
+      { text: T(
+        "Yüklü büyük bir metal kürenin çevresinde A noktasının potansiyeli {VA} V, B noktasının potansiyeli {VB} V'tur. Bir öğrenci +{q} μC'lük küçük deneme yükünü A'dan B'ye taşıyor. Alan, deneme yükü üzerine kaç μJ iş yapar? (Negatif sonuç, işin dışarıdan yapılması gerektiğini gösterir.)",
+        "Around a large charged metal sphere, point A is at {VA} V and point B at {VB} V. A student moves a small +{q} μC test charge from A to B. How much work in μJ does the field do on the test charge? (A negative result means the work must be done externally.)",
+        "Um eine große geladene Metallkugel liegt Punkt A auf {VA} V und Punkt B auf {VB} V. Ein Schüler bringt eine kleine Probeladung von +{q} μC von A nach B. Welche Arbeit in μJ verrichtet das Feld an der Probeladung? (Ein negatives Ergebnis bedeutet, dass die Arbeit von außen verrichtet werden muss.)") },
+      { text: T(
+        "Bir bulut–yer modelinde bulutun altındaki hava sütununda A noktasının potansiyeli {VA} V, B noktasının potansiyeli {VB} V olarak alınıyor (gerçek değerlere kıyasla çok küçük, ölçekli bir model). Bu iki nokta arasında +{q} μC'lük bir yük A'dan B'ye taşınıyor. Elektriksel kuvvetin yaptığı iş kaç μJ'dür?",
+        "In a cloud-to-ground model, point A in the air column beneath the cloud is taken to be at {VA} V and point B at {VB} V (a scaled-down model, far smaller than real values). A +{q} μC charge is moved from A to B. How much work in μJ does the electric force do?",
+        "In einem Wolke-Erde-Modell liegt Punkt A in der Luftsäule unter der Wolke auf {VA} V und Punkt B auf {VB} V (ein verkleinertes Modell, weit unter den echten Werten). Eine Ladung von +{q} μC wird von A nach B gebracht. Welche Arbeit in μJ verrichtet die elektrische Kraft?") },
+    ],
   });
 
   add({
@@ -1195,6 +1261,26 @@
       "Sığası {C} μF olan bir sığaç (kondansatör), {V} V'luk bir üretece bağlanarak tamamen yükleniyor. Sığaçta depolanan enerji kaç μJ'dür?",
       "A {C} μF capacitor is fully charged by connecting it to a {V} V source. How much energy is stored in it, in μJ?",
       "Ein Kondensator mit der Kapazität {C} μF wird an einer Spannungsquelle von {V} V vollständig geladen. Wie viel Energie in μJ ist darin gespeichert?"),
+    // Kurgular: sığaç + üreteç, fotoğraf flaşı, güç kaynağı sığacı, robot LED boşalması, dokunmatik ekran
+    scenarios: [
+      {},
+      { text: T(
+        "Bir fotoğraf makinesinin flaş devresinde sığası {C} μF olan bir sığaç, {V} V'luk bir kaynakla tamamen dolduruluyor. Flaş patladığında sığaçtaki enerjinin tamamı boşalıyorsa açığa çıkan enerji kaç μJ'dür?",
+        "In a camera flash circuit, a {C} μF capacitor is charged fully from a {V} V supply. If the flash discharges all the stored energy, how much energy is released, in μJ?",
+        "In der Blitzschaltung einer Kamera wird ein Kondensator mit {C} μF an einer {V}-V-Quelle vollständig geladen. Wie viel Energie in μJ wird frei, wenn der Blitz die gesamte gespeicherte Energie entlädt?") },
+      { text: T(
+        "Bir öğrenci, bilgisayar güç kaynağından söktüğü {C} μF'lık bir sığacı {V} V'luk bir pille tam olarak yükleyip gerilimini multimetreyle kontrol ediyor. Sığaçta depolanan elektriksel potansiyel enerji kaç μJ'dür?",
+        "A student takes a {C} μF capacitor from a computer power supply and charges it fully with a {V} V battery and checks its voltage with a multimeter. How much electric potential energy is stored in the capacitor, in μJ?",
+        "Eine Schülerin nimmt einen {C}-μF-Kondensator aus einem Computernetzteil, lädt ihn mit einer {V}-V-Batterie vollständig auf und prüft seine Spannung mit einem Multimeter. Wie viel elektrische potenzielle Energie in μJ ist im Kondensator gespeichert?") },
+      { text: T(
+        "Bir robot yarışmasında takım, {C} μF'lık bir sığacı {V} V'luk bataryaya bağlayarak tamamen şarj ediyor ve sığacı bir LED üzerinden boşaltıyor. LED'e aktarılabilecek en fazla enerji kaç μJ'dür? (Kayıplar yok sayılır.)",
+        "In a robot contest, a team charges a {C} μF capacitor completely from a {V} V battery and discharges it through an LED. What is the maximum energy that can be delivered to the LED, in μJ? (Ignore losses.)",
+        "Bei einem Roboterwettbewerb lädt ein Team einen {C}-μF-Kondensator an einer {V}-V-Batterie vollständig auf und entlädt ihn über eine LED. Wie viel Energie in μJ kann höchstens an die LED abgegeben werden? (Verluste werden vernachlässigt.)") },
+      { text: T(
+        "Dokunmatik bir ekranın algılama devresinde sığası {C} μF olan bir sığaç, {V} V'luk bir gerilimle sürekli dolup boşalıyor. Her dolumda sığaçta depolanan enerji kaç μJ'dür?",
+        "In the sensing circuit of a touch screen, a {C} μF capacitor repeatedly charges and discharges with a {V} V supply. How much energy is stored in the capacitor each time it is fully charged, in μJ?",
+        "In der Sensorschaltung eines Touchscreens wird ein Kondensator mit {C} μF mit {V} V immer wieder geladen und entladen. Wie viel Energie in μJ ist bei jeder vollständigen Ladung im Kondensator gespeichert?") },
+    ],
   });
 
   add({
@@ -1206,6 +1292,52 @@
       "Büyüklüğü {B} T olan düzgün bir manyetik alana dik olarak yerleştirilmiş {L} m uzunluğundaki düz bir telden {I} A akım geçiyor. Tele etki eden manyetik kuvvetin büyüklüğü kaç N'dir?",
       "A straight wire {L} m long, perpendicular to a uniform magnetic field of {B} T, carries a current of {I} A. What is the magnitude of the magnetic force on the wire, in newtons?",
       "Ein gerader Draht der Länge {L} m liegt senkrecht in einem homogenen Magnetfeld von {B} T und führt einen Strom von {I} A. Wie groß ist der Betrag der magnetischen Kraft auf den Draht in Newton?"),
+    scenarios: [
+      {}, // 1: ana kalıp
+      { text: T(
+        "Bir elektrik motorunda büyüklüğü {B} T olan düzgün manyetik alana dik yerleştirilmiş {L} m uzunluğundaki bir rotor telinden {I} A akım geçiyor. Tele etki eden manyetik kuvvetin büyüklüğü kaç N'dir?",
+        "In an electric motor a rotor wire {L} m long, perpendicular to a uniform magnetic field of {B} T, carries a current of {I} A. What is the magnitude of the magnetic force on the wire, in newtons?",
+        "In einem Elektromotor liegt ein {L} m langer Rotordraht senkrecht in einem homogenen Magnetfeld von {B} T und führt einen Strom von {I} A. Wie groß ist der Betrag der magnetischen Kraft auf den Draht in Newton?") },
+      { vars: { B: { values: [0.2, 0.4, 0.5, 0.8] }, I: { values: [2, 4, 5, 10] }, L: { values: [0.5, 1, 2] }, F: "B * I * L" },
+        answer: "I", unit: "A", decimals: 1,
+        where: ["F * 10 == round(F * 10)", "abs(F * 10 - round(F * 10)) < 0.000001"],
+        distractors: ["F * B * L", "F / B", "F / L", "F * L / B"],
+        text: T(
+          "Bir hoparlörün {L} m uzunluğundaki bobin teli, büyüklüğü {B} T olan düzgün radyal manyetik alana dik yerleştirilmiştir. Tele etki eden manyetik kuvvet {F} N olduğuna göre telden geçen akım kaç A'dir?",
+          "The {L} m long voice-coil wire of a loudspeaker lies perpendicular to a uniform radial magnetic field of {B} T. If the magnetic force on the wire is {F} N, what current flows through the wire, in A?",
+          "Der {L} m lange Schwingspulendraht eines Lautsprechers liegt senkrecht in einem radialen Magnetfeld von {B} T. Die magnetische Kraft auf den Draht beträgt {F} N. Welcher Strom in A fließt durch den Draht?"),
+        steps: {
+          tr: ["Dik telde F = B·I·L olduğundan akım I = F / (B·L) bulunur.", "F = {F} N, B = {B} T, L = {L} m.", "I = {F} / ({B} · {L}) = {I} A. (Sık hata: L'yi paydaya yazmayı unutmak.)"],
+          en: ["For a perpendicular wire F = B·I·L, so I = F / (B·L).", "F = {F} N, B = {B} T, L = {L} m.", "I = {F} / ({B} · {L}) = {I} A. (Common mistake: forgetting L in the denominator.)"],
+          de: ["Für einen senkrechten Draht gilt F = B·I·L, also I = F / (B·L).", "F = {F} N, B = {B} T, L = {L} m.", "I = {F} / ({B} · {L}) = {I} A. (Häufiger Fehler: L im Nenner vergessen.)"],
+        } },
+      { vars: { B: { values: [0.2, 0.4, 0.5, 0.8] }, I: { values: [2, 4, 5, 10] }, L: { values: [0.5, 1, 2] }, F: "B * I * L" },
+        answer: "B", unit: "T", decimals: 1,
+        where: ["abs(F * 10 - round(F * 10)) < 0.000001"],
+        distractors: ["F * I * L", "F / I", "F * L / I", "F * I / L"],
+        text: T(
+          "Bir akım terazisi deneyinde {L} m uzunluğundaki yatay bir telden {I} A akım geçirildiğinde, tel düzgün bir manyetik alana dik olduğundan {F} N'luk bir kuvvet ölçülüyor. Buna göre manyetik alanın büyüklüğü kaç T'dır?",
+          "In a current-balance experiment a {I} A current flows through a horizontal wire {L} m long; the wire is perpendicular to a uniform magnetic field and a force of {F} N is measured. What is the magnitude of the magnetic field, in T?",
+          "In einem Stromwaagen-Versuch fließen {I} A durch einen waagerechten, {L} m langen Draht, der senkrecht zu einem homogenen Magnetfeld liegt; gemessen wird eine Kraft von {F} N. Wie groß ist das Magnetfeld in T?"),
+        steps: {
+          tr: ["Dik telde F = B·I·L olduğundan B = F / (I·L) bulunur.", "F = {F} N, I = {I} A, L = {L} m.", "B = {F} / ({I} · {L}) = {B} T. (Sık hata: L'yi katmamak.)"],
+          en: ["For a perpendicular wire F = B·I·L, so B = F / (I·L).", "F = {F} N, I = {I} A, L = {L} m.", "B = {F} / ({I} · {L}) = {B} T. (Common mistake: leaving out L.)"],
+          de: ["Für einen senkrechten Draht gilt F = B·I·L, also B = F / (I·L).", "F = {F} N, I = {I} A, L = {L} m.", "B = {F} / ({I} · {L}) = {B} T. (Häufiger Fehler: L weglassen.)"],
+        } },
+      { vars: { B: { values: [0.2, 0.4, 0.5, 0.8] }, I: { values: [2, 4, 5, 10] }, L: { values: [0.5, 1, 2] }, Fa: "B * I * L / 2" },
+        answer: "Fa", unit: "N", decimals: 2,
+        where: ["abs(Fa * 100 - round(Fa * 100)) < 0.000001"],
+        distractors: ["B * I * L", "B * I * L * 0.87", "B * I * L / 4", "2 * B * I * L"],
+        text: T(
+          "Bir rayda yatan {L} m uzunluğundaki iletken çubuktan {I} A akım geçiyor. Büyüklüğü {B} T olan düzgün manyetik alanın çizgileri çubukla 30° açı yaptığına göre çubuğa etki eden manyetik kuvvetin büyüklüğü kaç N'dir? (sin 30° = 0,5)",
+          "A current of {I} A flows through a conducting rod {L} m long lying on a rail. The lines of the uniform magnetic field of {B} T make an angle of 30° with the rod. What is the magnitude of the magnetic force on the rod, in newtons? (sin 30° = 0.5)",
+          "Durch einen {L} m langen, auf einer Schiene liegenden Leiterstab fließt ein Strom von {I} A. Die Feldlinien des homogenen Magnetfeldes von {B} T bilden mit dem Stab einen Winkel von 30°. Wie groß ist die magnetische Kraft auf den Stab in Newton? (sin 30° = 0,5)"),
+        steps: {
+          tr: ["Alan çizgileri tele dik değilse F = B·I·L·sinθ kullanılır; θ, tel ile alan çizgileri arasındaki açıdır.", "θ = 30° → sin 30° = 0,5; B = {B} T, I = {I} A, L = {L} m.", "F = {B} · {I} · {L} · 0,5 = {Fa:2} N. (Sık hata: sinθ'yı hiç katmamak ya da cos kullanmak.)"],
+          en: ["If the field lines are not perpendicular to the wire, F = B·I·L·sinθ, where θ is the angle between the wire and the field lines.", "θ = 30° → sin 30° = 0.5; B = {B} T, I = {I} A, L = {L} m.", "F = {B} · {I} · {L} · 0.5 = {Fa:2} N. (Common mistake: leaving out sinθ or using cosine.)"],
+          de: ["Stehen die Feldlinien nicht senkrecht zum Draht, gilt F = B·I·L·sinθ; θ ist der Winkel zwischen Draht und Feldlinien.", "θ = 30° → sin 30° = 0,5; B = {B} T, I = {I} A, L = {L} m.", "F = {B} · {I} · {L} · 0,5 = {Fa:2} N. (Häufiger Fehler: sinθ weglassen oder den Kosinus nehmen.)"],
+        } },
+    ],
   });
 
   add({
@@ -1218,6 +1350,50 @@
       "Büyüklüğü {B} T olan düzgün manyetik alana dik konumdaki raylar üzerinde, {L} m uzunluğundaki iletken bir çubuk {v} m/s sabit hızla kaydırılıyor. Rayların uçları {R} Ω'luk bir dirençle birleştirildiğine göre devreden geçen akım kaç A'dir? (Çubuğun ve rayların direnci önemsiz)",
       "A conducting rod {L} m long slides at a constant {v} m/s on rails perpendicular to a uniform magnetic field of {B} T. The rails are connected by a {R} Ω resistor. What current flows in the circuit, in amperes? (Rod and rails have negligible resistance)",
       "Ein leitender Stab der Länge {L} m gleitet mit konstant {v} m/s auf Schienen senkrecht zu einem homogenen Magnetfeld von {B} T. Die Schienen sind über einen Widerstand von {R} Ω verbunden. Welcher Strom in Ampere fließt? (Widerstand von Stab und Schienen vernachlässigbar)"),
+    scenarios: [
+      {}, // 1: ana kalıp
+      { text: T(
+        "Elektromanyetik indüksiyon demosunda, {B} T'lık düzgün alana dik uzanan iki paralel rayın arasına {R} Ω'luk bir lamba bağlanmıştır. Raylar üzerinde duran {L} m boyundaki metal çubuk {v} m/s'lik sabit sürate sahip olacak biçimde itildiğinde lambadan geçen akım kaç A olur? (Çubuk ve raylar ideal iletken)",
+        "In an induction demonstration a lamp of {R} Ω is connected between two parallel rails lying in a uniform field of {B} T, perpendicular to it. A metal bar {L} m long resting on the rails is pushed so that it moves at a steady {v} m/s. What current flows through the lamp, in amperes? (Bar and rails are ideal conductors)",
+        "In einem Induktionsversuch ist zwischen zwei parallelen Schienen, die senkrecht in einem homogenen Feld von {B} T liegen, eine Lampe mit {R} Ω angeschlossen. Ein {L} m langer Metallstab auf den Schienen wird so geschoben, dass er sich mit gleichbleibenden {v} m/s bewegt. Welcher Strom in Ampere fließt durch die Lampe? (Stab und Schienen sind ideale Leiter)") },
+      { answer: "B * L * v", unit: "V", decimals: 2,
+        where: ["abs(B * L * v * 100 - round(B * L * v * 100)) < 0.000001", "B * L * v != B * L * v / R"],
+        distractors: ["B * L * v / R", "B * v / L", "B * L / v", "2 * B * L * v"],
+        text: T(
+          "Büyüklüğü {B} T olan düzgün manyetik alana dik konumdaki iki ray üzerinde, {L} m uzunluğundaki iletken bir çubuk {v} m/s sabit hızla kaydırılıyor. Çubuğun uçları arasında oluşan indüksiyon emk'sı kaç V'tur?",
+          "A conducting rod {L} m long slides at a constant {v} m/s on two rails perpendicular to a uniform magnetic field of {B} T. What is the induced emf between the ends of the rod, in volts?",
+          "Ein {L} m langer Leiterstab gleitet mit konstant {v} m/s auf zwei Schienen senkrecht zu einem homogenen Magnetfeld von {B} T. Wie groß ist die induzierte Spannung zwischen den Stabenden in Volt?"),
+        steps: {
+          tr: ["Alana dik hareket eden çubukta hareket emk'sı ε = B·L·v ile bulunur; direnç emk'yı etkilemez.", "B = {B} T, L = {L} m, v = {v} m/s.", "ε = {B} · {L} · {v} = {=B*L*v:2} V. (Sık hata: emk'yı dirence bölüp akımı vermek.)"],
+          en: ["For a rod moving perpendicular to the field the motional emf is ε = B·L·v; the resistance does not affect the emf.", "B = {B} T, L = {L} m, v = {v} m/s.", "ε = {B} · {L} · {v} = {=B*L*v:2} V. (Common mistake: dividing by a resistance and giving a current.)"],
+          de: ["Für einen senkrecht zum Feld bewegten Stab gilt für die Bewegungsspannung ε = B·L·v; ein Widerstand beeinflusst sie nicht.", "B = {B} T, L = {L} m, v = {v} m/s.", "ε = {B} · {L} · {v} = {=B*L*v:2} V. (Häufiger Fehler: durch einen Widerstand teilen und einen Strom angeben.)"],
+        } },
+      { vars: { B: { values: [0.2, 0.5, 1] }, L: { values: [0.5, 1, 2] }, v: { values: [2, 4, 5, 10] }, R: { values: [1, 2, 4, 5] }, I: "B * L * v / R" },
+        answer: "v", unit: "m/s", decimals: 1,
+        where: ["abs(I * 100 - round(I * 100)) < 0.000001"],
+        distractors: ["I * R", "I * R * L / B", "I / (B * L * R)", "I * R / L"],
+        text: T(
+          "Büyüklüğü {B} T olan düzgün manyetik alana dik konumdaki raylar üzerinde {L} m uzunluğundaki iletken bir çubuk sabit hızla kaydırılıyor. Rayların uçları {R} Ω'luk bir dirençle birleştirilmiştir ve devreden {I} A akım geçmektedir. Buna göre çubuğun sürati kaç m/s'dir? (Çubuğun ve rayların direnci önemsiz)",
+          "A conducting rod {L} m long slides at constant speed on rails perpendicular to a uniform magnetic field of {B} T. The rails are joined by a {R} Ω resistor and a current of {I} A flows in the circuit. What is the speed of the rod, in m/s? (Rod and rails have negligible resistance)",
+          "Ein {L} m langer Leiterstab gleitet mit konstanter Geschwindigkeit auf Schienen senkrecht zu einem homogenen Magnetfeld von {B} T. Die Schienen sind über einen Widerstand von {R} Ω verbunden und im Kreis fließen {I} A. Wie groß ist die Geschwindigkeit des Stabes in m/s? (Widerstand von Stab und Schienen vernachlässigbar)"),
+        steps: {
+          tr: ["Emk ε = B·L·v ve akım I = ε / R olduğundan v = I·R / (B·L) bulunur.", "I = {I} A, R = {R} Ω → ε = I·R = {=I*R} V.", "v = {=I*R} / ({B} · {L}) = {v} m/s. (Sık hata: B·L çarpımına bölmeyi unutmak.)"],
+          en: ["The emf is ε = B·L·v and the current I = ε / R, so v = I·R / (B·L).", "I = {I} A, R = {R} Ω → ε = I·R = {=I*R} V.", "v = {=I*R} / ({B} · {L}) = {v} m/s. (Common mistake: forgetting to divide by B·L.)"],
+          de: ["Die Spannung ist ε = B·L·v und der Strom I = ε / R, also v = I·R / (B·L).", "I = {I} A, R = {R} Ω → ε = I·R = {=I*R} V.", "v = {=I*R} / ({B} · {L}) = {v} m/s. (Häufiger Fehler: nicht durch B·L teilen.)"],
+        } },
+      { answer: "B * I * L", unit: "N", decimals: 3,
+        where: ["abs(I * 100 - round(I * 100)) < 0.000001", "abs(B * I * L * 1000 - round(B * I * L * 1000)) < 0.000001"],
+        distractors: ["B * I", "I * L", "B * L * v", "2 * B * I * L"],
+        text: T(
+          "Büyüklüğü {B} T olan düzgün manyetik alana dik konumdaki raylar üzerinde, {L} m uzunluğundaki iletken bir çubuk {v} m/s sabit hızla çekiliyor. Rayların uçları {R} Ω'luk bir dirençle birleştirilmiştir (çubuk ve raylarda direnç ve sürtünme önemsiz). Çubuğu sabit hızla çekmek için uygulanması gereken kuvvet kaç N'dir?",
+          "A conducting rod {L} m long is pulled at a constant {v} m/s along rails perpendicular to a uniform magnetic field of {B} T. The rails are joined by a {R} Ω resistor (rod and rails have negligible resistance and friction). What force must be applied to pull the rod at constant speed, in newtons?",
+          "Ein {L} m langer Leiterstab wird mit konstant {v} m/s auf Schienen senkrecht zu einem homogenen Magnetfeld von {B} T gezogen. Die Schienen sind über einen Widerstand von {R} Ω verbunden (Widerstand und Reibung von Stab und Schienen vernachlässigbar). Welche Kraft in Newton ist nötig, um den Stab mit konstanter Geschwindigkeit zu ziehen?"),
+        steps: {
+          tr: ["Sabit hızda uygulanan kuvvet, çubuğa etki eden manyetik kuvveti dengeler: F = B·I·L.", "Önce akım: I = B·L·v / R = {B} · {L} · {v} / {R} = {I} A.", "F = {B} · {I} · {L} = {=B*I*L:3} N. (Sık hata: emk'yı kuvvet sanmak.)"],
+          en: ["At constant speed the applied force balances the magnetic force on the rod: F = B·I·L.", "First the current: I = B·L·v / R = {B} · {L} · {v} / {R} = {I} A.", "F = {B} · {I} · {L} = {=B*I*L:3} N. (Common mistake: taking the emf for the force.)"],
+          de: ["Bei konstanter Geschwindigkeit hält die aufgebrachte Kraft der magnetischen Kraft auf den Stab das Gleichgewicht: F = B·I·L.", "Zuerst der Strom: I = B·L·v / R = {B} · {L} · {v} / {R} = {I} A.", "F = {B} · {I} · {L} = {=B*I*L:3} N. (Häufiger Fehler: die Spannung mit der Kraft verwechseln.)"],
+        } },
+    ],
   });
 
   // ===================== 12. sınıf (yalnız AYT) =====================
@@ -1504,6 +1680,67 @@
       "Bağlanma enerjisi (eşik enerjisi) {W0} eV olan bir metal yüzeye, enerjisi {Ef} eV olan fotonlar düşürülüyor. Sökülen elektronları durdurmak için gereken kesme (durdurma) potansiyeli kaç V'tur?",
       "Photons of energy {Ef} eV fall on a metal surface whose work function is {W0} eV. What stopping potential, in volts, is needed to stop the emitted electrons?",
       "Photonen mit der Energie {Ef} eV treffen auf eine Metalloberfläche mit der Austrittsarbeit {W0} eV. Welche Gegenspannung in Volt ist nötig, um die herausgelösten Elektronen abzubremsen?"),
+    // Kurgular: 1 ana (E ve W₀ → durdurma potansiyeli); 2 ters soru (V₀ ve W₀ → foton enerjisi); 3 en büyük sürat;
+    // 4 eşik frekansı; 5 fotoakım (kuantum verimi).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: durdurma potansiyelinden foton enerjisi
+        vars: { Vd: { values: [0.5, 1, 1.5, 2, 3] }, W0: { values: [2, 2.3, 2.5, 3, 4.3] }, Ef: "Vd + W0" },
+        where: [],
+        answer: "Ef", decimals: 1, unit: "eV",
+        distractors: ["Vd + W0 / 2", "Vd", "W0", "Vd * W0", "(Vd + W0) / 2"],
+        text: T(
+          "Bağlanma enerjisi {W0} eV olan bir metal yüzeye tek renkli ışık düşürüldüğünde sökülen elektronların kesme (durdurma) potansiyeli {Vd} V olarak ölçülüyor. Işığın bir fotonunun enerjisi kaç eV'tur?",
+          "When monochromatic light falls on a metal surface with a work function of {W0} eV, the stopping potential of the ejected electrons is measured as {Vd} V. What is the energy of one photon of the light, in eV?",
+          "Fällt monochromatisches Licht auf eine Metalloberfläche mit der Austrittsarbeit {W0} eV, wird für die herausgelösten Elektronen eine Gegenspannung von {Vd} V gemessen. Welche Energie in eV hat ein Photon des Lichts?"),
+        steps: {
+          tr: ["Kesme potansiyeli, elektronların en büyük kinetik enerjisini verir: E<sub>k,maks</sub> = e·V<sub>0</sub> = {Vd} eV.", "Einstein bağıntısı: E = W + E<sub>k,maks</sub>.", "E = {W0} + {Vd} = {Ef:1} eV. (Sık hata: bağlanma enerjisini çıkarmak.)"],
+          en: ["The stopping potential gives the maximum kinetic energy of the electrons: E<sub>k,max</sub> = e·V<sub>0</sub> = {Vd} eV.", "Einstein's equation: E = W + E<sub>k,max</sub>.", "E = {W0} + {Vd} = {Ef:1} eV. (Common mistake: subtracting the work function.)"],
+          de: ["Die Gegenspannung liefert die maximale kinetische Energie der Elektronen: E<sub>k,max</sub> = e·V<sub>0</sub> = {Vd} eV.", "Einstein-Gleichung: E = W + E<sub>k,max</sub>.", "E = {W0} + {Vd} = {Ef:1} eV. (Häufiger Fehler: die Austrittsarbeit abziehen.)"],
+        } },
+      { // 3: en büyük sürat
+        vars: { Ef: { values: [3, 3.5, 4, 5, 6, 8] }, W0: { values: [2.1, 2.3, 2.5, 3, 3.5] }, Ek: "Ef - W0", v: "sqrt(2 * Ek * 1.6 / 9.1 * 1000000000000) / 100000" },
+        where: "Ef > W0 + 0.4",
+        answer: "v", decimals: 2, unit: "× 10⁵ m/s",
+        distractors: ["sqrt(Ek * 1.6 / 9.1 * 1000000000000) / 100000", "2 * sqrt(2 * Ek * 1.6 / 9.1 * 1000000000000) / 100000", "Ek * 1.6 / 9.1 * 100000", "sqrt(2 * Ef * 1.6 / 9.1 * 1000000000000) / 100000", "sqrt(2 * Ek * 1.6 / 9.1 * 10000000000) / 100000"],
+        text: T(
+          "Bağlanma enerjisi {W0} eV olan bir metal yüzeye enerjisi {Ef} eV olan fotonlar düşürülüyor. Sökülen elektronların sahip olabileceği en büyük sürat kaç × 10⁵ m/s'dir? (m<sub>e</sub> = 9,1·10⁻³¹ kg; 1 eV = 1,6·10⁻¹⁹ J)",
+          "Photons of energy {Ef} eV fall on a metal surface with a work function of {W0} eV. What is the greatest speed the ejected electrons can have, in × 10⁵ m/s? (m<sub>e</sub> = 9.1·10⁻³¹ kg; 1 eV = 1.6·10⁻¹⁹ J)",
+          "Photonen der Energie {Ef} eV treffen auf eine Metalloberfläche mit der Austrittsarbeit {W0} eV. Welche größte Geschwindigkeit in × 10⁵ m/s können die herausgelösten Elektronen haben? (m<sub>e</sub> = 9,1·10⁻³¹ kg; 1 eV = 1,6·10⁻¹⁹ J)"),
+        steps: {
+          tr: ["En büyük kinetik enerji: E<sub>k,maks</sub> = E − W = {Ef} − {W0} = {Ek:1} eV = {=Ek*1.6:2}·10⁻¹⁹ J.", "E<sub>k,maks</sub> = ½·m<sub>e</sub>·υ² olduğundan υ = √(2·E<sub>k,maks</sub> / m<sub>e</sub>).", "υ = √(2 · {=Ek*1.6:2}·10⁻¹⁹ / 9,1·10⁻³¹) = {v:2}·10⁵ m/s. (Sık hata: ½ çarpanını unutmak.)"],
+          en: ["Maximum kinetic energy: E<sub>k,max</sub> = E − W = {Ef} − {W0} = {Ek:1} eV = {=Ek*1.6:2}·10⁻¹⁹ J.", "Since E<sub>k,max</sub> = ½·m<sub>e</sub>·υ², υ = √(2·E<sub>k,max</sub> / m<sub>e</sub>).", "υ = √(2 · {=Ek*1.6:2}·10⁻¹⁹ / 9.1·10⁻³¹) = {v:2}·10⁵ m/s. (Common mistake: forgetting the factor ½.)"],
+          de: ["Maximale kinetische Energie: E<sub>k,max</sub> = E − W = {Ef} − {W0} = {Ek:1} eV = {=Ek*1.6:2}·10⁻¹⁹ J.", "Wegen E<sub>k,max</sub> = ½·m<sub>e</sub>·υ² ist υ = √(2·E<sub>k,max</sub> / m<sub>e</sub>).", "υ = √(2 · {=Ek*1.6:2}·10⁻¹⁹ / 9,1·10⁻³¹) = {v:2}·10⁵ m/s. (Häufiger Fehler: den Faktor ½ vergessen.)"],
+        } },
+      { // 4: eşik frekansı
+        vars: { W0: { values: [1.656, 2.07, 2.484, 3.312, 4.14] }, f0: "W0 / 4.14 * 10" },
+        where: [],
+        answer: "f0", decimals: 1, unit: "× 10¹⁴ Hz",
+        distractors: ["W0 * 4.14 / 10", "W0 / 4.14", "W0 * 4.14", "W0 / 4.14 * 100", "W0 / 6.63 * 10"],
+        text: T(
+          "Bağlanma enerjisi {W0} eV olan bir metalden fotoelektron sökebilecek ışığın en küçük frekansı (eşik frekansı) kaç × 10¹⁴ Hz'dir? (h = 4,14·10⁻¹⁵ eV·s)",
+          "What is the lowest frequency of light (threshold frequency), in × 10¹⁴ Hz, that can eject photoelectrons from a metal with a work function of {W0} eV? (h = 4.14·10⁻¹⁵ eV·s)",
+          "Welche kleinste Frequenz (Grenzfrequenz) in × 10¹⁴ Hz muss Licht haben, um aus einem Metall mit der Austrittsarbeit {W0} eV Photoelektronen auszulösen? (h = 4,14·10⁻¹⁵ eV·s)"),
+        steps: {
+          tr: ["Eşikte foton enerjisi bağlanma enerjisine eşittir: h·f<sub>0</sub> = W.", "f<sub>0</sub> = W / h = {W0} / (4,14·10⁻¹⁵) Hz.", "f<sub>0</sub> = {f0:1}·10¹⁴ Hz. (Sık hata: W ile h'yi çarpmak.)"],
+          en: ["At threshold the photon energy equals the work function: h·f<sub>0</sub> = W.", "f<sub>0</sub> = W / h = {W0} / (4.14·10⁻¹⁵) Hz.", "f<sub>0</sub> = {f0:1}·10¹⁴ Hz. (Common mistake: multiplying W by h.)"],
+          de: ["An der Schwelle ist die Photonenenergie gleich der Austrittsarbeit: h·f<sub>0</sub> = W.", "f<sub>0</sub> = W / h = {W0} / (4,14·10⁻¹⁵) Hz.", "f<sub>0</sub> = {f0:1}·10¹⁴ Hz. (Häufiger Fehler: W mit h multiplizieren.)"],
+        } },
+      { // 5: fotoakım
+        vars: { P: { values: [1, 2, 4, 5] }, lam: { values: [400, 496, 620] }, eta: { values: [1, 2, 5, 10] }, E: "1240 / lam", I: "eta / 100 * P / E * 1000" },
+        where: [],
+        answer: "I", decimals: 2, unit: "μA",
+        distractors: ["eta / 100 * P / E", "eta * P / E * 1000", "P / E * 1000", "eta / 100 * P * E * 1000", "eta / 100 * P / E * 10"],
+        text: T(
+          "Bir fotosele gücü {P} mW ve dalga boyu {lam} nm olan ışık düşüyor. Düşen her 100 fotondan {eta} tanesi bir fotoelektron söküyor ve sökülen elektronların tümü anota ulaşıyor. Devreden geçen fotoakım kaç μA'dir? (h·c = 1240 eV·nm; e = 1,6·10⁻¹⁹ C)",
+          "Light of power {P} mW and wavelength {lam} nm falls on a photocell. Of every 100 photons that arrive, {eta} eject a photoelectron, and all the ejected electrons reach the anode. What is the photocurrent through the circuit, in μA? (h·c = 1240 eV·nm; e = 1.6·10⁻¹⁹ C)",
+          "Licht der Leistung {P} mW und der Wellenlänge {lam} nm fällt auf eine Fotozelle. Von je 100 ankommenden Photonen löst {eta} eines ein Photoelektron aus, und alle ausgelösten Elektronen erreichen die Anode. Wie groß ist der Fotostrom im Stromkreis in μA? (h·c = 1240 eV·nm; e = 1,6·10⁻¹⁹ C)"),
+        steps: {
+          tr: ["Bir fotonun enerjisi E = 1240 / {lam} = {E:2} eV. Saniyede gelen foton sayısı N = P / E = {P}·10⁻³ / ({E:2}·1,6·10⁻¹⁹).", "Elektron sayısı = N · {eta} / 100; akım I = (elektron sayısı)·e.", "e sadeleşir: I = ({eta} / 100) · {P}·10⁻³ W / {E:2} V = {I:2}·10⁻⁶ A = {I:2} μA."],
+          en: ["The energy of one photon is E = 1240 / {lam} = {E:2} eV. The number of photons per second is N = P / E = {P}·10⁻³ / ({E:2}·1.6·10⁻¹⁹).", "Number of electrons = N · {eta} / 100; current I = (number of electrons)·e.", "e cancels: I = ({eta} / 100) · {P}·10⁻³ W / {E:2} V = {I:2}·10⁻⁶ A = {I:2} μA."],
+          de: ["Die Energie eines Photons ist E = 1240 / {lam} = {E:2} eV. Die Photonenzahl pro Sekunde ist N = P / E = {P}·10⁻³ / ({E:2}·1,6·10⁻¹⁹).", "Zahl der Elektronen = N · {eta} / 100; Stromstärke I = (Zahl der Elektronen)·e.", "e kürzt sich: I = ({eta} / 100) · {P}·10⁻³ W / {E:2} V = {I:2}·10⁻⁶ A = {I:2} μA."],
+        } },
+    ],
   });
 
   add({
@@ -1515,6 +1752,64 @@
       "Dalga boyu {lam} nm olan bir fotonun enerjisi kaç eV'tur? (h·c = 1240 eV·nm)",
       "What is the energy, in eV, of a photon with a wavelength of {lam} nm? (h·c = 1240 eV·nm)",
       "Welche Energie in eV hat ein Photon mit der Wellenlänge {lam} nm? (h·c = 1240 eV·nm)"),
+    // Kurgular: 1 ana (λ → E, eV); 2 ters soru (E → λ); 3 frekanstan enerji (h = 4,14·10⁻¹⁵ eV·s); 4 enerjiyi joule cinsinden;
+    // 5 iki ışığın foton enerjisi oranı.
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: enerjiden dalga boyu
+        vars: { E: { values: [1.55, 2, 2.48, 3.1, 4.96] }, lam: "1240 / E" },
+        answer: "lam", unit: "nm",
+        distractors: ["1240 * E", "620 / E", "2480 / E", "12400 / E", "E / 1240"],
+        text: T(
+          "Bir LED'in yaydığı ışığın bir fotonunun enerjisi {E} eV'tur. Bu ışığın dalga boyu kaç nm'dir? (h·c = 1240 eV·nm)",
+          "One photon of the light emitted by an LED has an energy of {E} eV. What is the wavelength of this light, in nm? (h·c = 1240 eV·nm)",
+          "Ein Photon des von einer LED ausgesandten Lichts hat die Energie {E} eV. Welche Wellenlänge in nm hat dieses Licht? (h·c = 1240 eV·nm)"),
+        steps: {
+          tr: ["Foton enerjisi E = h·c / λ olduğundan λ = h·c / E.", "λ = 1240 / {E} eV·nm / eV.", "λ = {lam:0} nm. (Sık hata: enerji ile dalga boyunu doğru orantılı sanmak.)"],
+          en: ["Photon energy E = h·c / λ, so λ = h·c / E.", "λ = 1240 / {E} eV·nm / eV.", "λ = {lam:0} nm. (Common mistake: taking energy and wavelength as directly proportional.)"],
+          de: ["Photonenenergie E = h·c / λ, also λ = h·c / E.", "λ = 1240 / {E} eV·nm / eV.", "λ = {lam:0} nm. (Häufiger Fehler: Energie und Wellenlänge als direkt proportional ansehen.)"],
+        } },
+      { // 3: frekanstan enerji
+        vars: { f: { values: [4, 5, 6, 7.5, 9] }, E: "4.14e-15 * f * 1e14" },
+        answer: "E", decimals: 2, unit: "eV",
+        distractors: ["4.14 * f", "4.14e-15 * f", "f / 4.14", "6.63 * f / 10", "4.14 * f / 100"],
+        text: T(
+          "Frekansı {f}·10¹⁴ Hz olan bir ışığın bir fotonunun enerjisi kaç eV'tur? (h = 4,14·10⁻¹⁵ eV·s)",
+          "What is the energy, in eV, of one photon of light with a frequency of {f}·10¹⁴ Hz? (h = 4.14·10⁻¹⁵ eV·s)",
+          "Welche Energie in eV hat ein Photon von Licht der Frequenz {f}·10¹⁴ Hz? (h = 4,14·10⁻¹⁵ eV·s)"),
+        steps: {
+          tr: ["Foton enerjisi E = h·f.", "E = 4,14·10⁻¹⁵ eV·s · {f}·10¹⁴ s⁻¹ = 4,14·{f}·10⁻¹ eV.", "E = {E:2} eV. (Sık hata: 10'un kuvvetlerini yanlış toplamak.)"],
+          en: ["Photon energy E = h·f.", "E = 4.14·10⁻¹⁵ eV·s · {f}·10¹⁴ s⁻¹ = 4.14·{f}·10⁻¹ eV.", "E = {E:2} eV. (Common mistake: adding the powers of ten incorrectly.)"],
+          de: ["Photonenenergie E = h·f.", "E = 4,14·10⁻¹⁵ eV·s · {f}·10¹⁴ s⁻¹ = 4,14·{f}·10⁻¹ eV.", "E = {E:2} eV. (Häufiger Fehler: die Zehnerpotenzen falsch addieren.)"],
+        } },
+      { // 4: joule cinsinden
+        vars: { lam: { values: [248, 310, 400, 496, 620, 775] }, EJ: "1240 / lam * 1.6" },
+        answer: "EJ", decimals: 2, unit: "× 10⁻¹⁹ J",
+        distractors: ["1240 / lam", "1240 / lam / 1.6", "1240 / lam * 16", "1240 / lam * 1.6 / 10", "620 / lam * 1.6"],
+        text: T(
+          "Bir lazer işaretleyicinin ışığının dalga boyu {lam} nm'dir. Bu ışığın bir fotonunun enerjisi kaç × 10⁻¹⁹ J'dür? (h·c = 1240 eV·nm; 1 eV = 1,6·10⁻¹⁹ J)",
+          "The light of a laser pointer has a wavelength of {lam} nm. What is the energy of one photon of this light, in × 10⁻¹⁹ J? (h·c = 1240 eV·nm; 1 eV = 1.6·10⁻¹⁹ J)",
+          "Das Licht eines Laserpointers hat die Wellenlänge {lam} nm. Welche Energie in × 10⁻¹⁹ J hat ein Photon dieses Lichts? (h·c = 1240 eV·nm; 1 eV = 1,6·10⁻¹⁹ J)"),
+        steps: {
+          tr: ["Önce eV cinsinden: E = 1240 / {lam} = {=1240/lam:2} eV.", "1 eV = 1,6·10⁻¹⁹ J olduğundan joule'e çevirmek için 1,6 ile çarpılır.", "E = {=1240/lam:2} · 1,6·10⁻¹⁹ = {EJ:2}·10⁻¹⁹ J."],
+          en: ["First in eV: E = 1240 / {lam} = {=1240/lam:2} eV.", "Since 1 eV = 1.6·10⁻¹⁹ J, multiply by 1.6 to convert to joules.", "E = {=1240/lam:2} · 1.6·10⁻¹⁹ = {EJ:2}·10⁻¹⁹ J."],
+          de: ["Zuerst in eV: E = 1240 / {lam} = {=1240/lam:2} eV.", "Wegen 1 eV = 1,6·10⁻¹⁹ J multipliziert man zur Umrechnung in Joule mit 1,6.", "E = {=1240/lam:2} · 1,6·10⁻¹⁹ = {EJ:2}·10⁻¹⁹ J."],
+        } },
+      { // 5: iki ışığın foton enerjisi oranı
+        vars: { lb: { values: [400, 450, 480] }, lk: { values: [600, 720, 750] }, r: "lk / lb" },
+        where: "lk > lb",
+        answer: "r", decimals: 2, unit: "",
+        distractors: ["lb / lk", "(lk / lb) ^ 2", "lk - lb", "lk / lb - 1", "lk * lb / 100000"],
+        text: T(
+          "Bir ışık demetinin mavi bileşeninin dalga boyu {lb} nm, kırmızı bileşeninin dalga boyu {lk} nm'dir. Mavi ışığın bir fotonunun enerjisi, kırmızı ışığın bir fotonunun enerjisinin kaç katıdır?",
+          "The blue component of a light beam has a wavelength of {lb} nm and the red component has a wavelength of {lk} nm. How many times the energy of one red photon is the energy of one blue photon?",
+          "Die blaue Komponente eines Lichtbündels hat die Wellenlänge {lb} nm, die rote Komponente {lk} nm. Das Wievielfache der Energie eines roten Photons hat ein blaues Photon?"),
+        steps: {
+          tr: ["Foton enerjisi E = h·c / λ olduğundan E ∝ 1 / λ.", "E<sub>mavi</sub> / E<sub>kırmızı</sub> = λ<sub>kırmızı</sub> / λ<sub>mavi</sub> = {lk} / {lb}.", "Oran = {r:2}. (Sık hata: oranı ters yazmak.)"],
+          en: ["Photon energy E = h·c / λ, so E ∝ 1 / λ.", "E<sub>blue</sub> / E<sub>red</sub> = λ<sub>red</sub> / λ<sub>blue</sub> = {lk} / {lb}.", "Ratio = {r:2}. (Common mistake: writing the ratio upside down.)"],
+          de: ["Photonenenergie E = h·c / λ, also E ∝ 1 / λ.", "E<sub>blau</sub> / E<sub>rot</sub> = λ<sub>rot</sub> / λ<sub>blau</sub> = {lk} / {lb}.", "Verhältnis = {r:2}. (Häufiger Fehler: das Verhältnis umgekehrt schreiben.)"],
+        } },
+    ],
   });
 
   // ===================== Adım adım çözümler =====================

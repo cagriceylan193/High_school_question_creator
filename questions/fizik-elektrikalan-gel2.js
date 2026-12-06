@@ -45,11 +45,66 @@
       "A proton enters a region {L} cm wide containing a uniform electric field of magnitude {E} N/C. It moves parallel to the field lines but opposite to the field, with a speed of {v0} km/s. What is its speed, in km/s, as it leaves the region at the other side? (Proton: m = 1.6·10⁻²⁷ kg, q = +1.6·10<sup>−19</sup> C; gravity is neglected.)",
       "Ein Proton tritt mit {v0} km/s in einen {L} cm breiten Bereich mit einem homogenen elektrischen Feld der Stärke {E} N/C ein. Es bewegt sich parallel zu den Feldlinien, aber entgegen der Feldrichtung. Wie groß ist seine Geschwindigkeit in km/s, wenn es den Bereich auf der anderen Seite verlässt? (Proton: m = 1,6·10⁻²⁷ kg, q = +1,6·10<sup>−19</sup> C; die Schwerkraft wird vernachlässigt.)",
     ),
+    // Kurgular: alan bölgesi, doğrusal hızlandırıcıda yavaşlatıcı aralık, proton tedavi cihazı, kütle spektrometresi ön seçicisi, iyon kaynağı çıkışı
+    scenarios: [
+      {},
+      { text: T(
+        "Bir doğrusal hızlandırıcıda protonlar, {L} cm uzunluğundaki bir elektrot aralığına alanla zıt yönde ve alan çizgilerine paralel {v0} km/s süratle giriyor; aralıktaki düzgün alanın büyüklüğü {E} N/C'dir. Proton aralığın öbür ucunda çıkarken sürati kaç km/s olur? (Proton için m = 1,6·10⁻²⁷ kg, q = +1,6·10<sup>−19</sup> C; yer çekimi ihmal ediliyor.)",
+        "In a linear accelerator, protons enter a {L} cm electrode gap moving parallel to the field lines but opposite to the field, at {v0} km/s; the uniform field in the gap has magnitude {E} N/C. What is a proton's speed, in km/s, as it leaves at the other end? (Proton: m = 1.6·10⁻²⁷ kg, q = +1.6·10<sup>−19</sup> C; gravity is neglected.)",
+        "In einem Linearbeschleuniger treten Protonen mit {v0} km/s parallel zu den Feldlinien, aber entgegen der Feldrichtung in eine {L} cm lange Elektrodenlücke ein; das homogene Feld dort hat den Betrag {E} N/C. Wie groß ist die Geschwindigkeit eines Protons in km/s, wenn es die Lücke am anderen Ende verlässt? (Proton: m = 1,6·10⁻²⁷ kg, q = +1,6·10<sup>−19</sup> C; Schwerkraft vernachlässigt.)") },
+      { text: T(
+        "Bir kanser tedavisi cihazında proton demeti, ışın doğrultusuna paralel ve ışınla zıt yönlü, büyüklüğü {E} N/C olan düzgün alanlı {L} cm genişliğindeki bir yavaşlatıcı bölgeden geçiriliyor. Protonlar bölgeye {v0} km/s süratle giriyor. Bölgeden çıktıklarındaki sürat kaç km/s olur? (Proton için m = 1,6·10⁻²⁷ kg, q = +1,6·10<sup>−19</sup> C; yer çekimi ihmal ediliyor.)",
+        "In a cancer-therapy machine, a proton beam passes through a {L} cm wide decelerating region whose uniform field of magnitude {E} N/C points opposite to the beam direction. The protons enter at {v0} km/s. What is their speed, in km/s, on leaving the region? (Proton: m = 1.6·10⁻²⁷ kg, q = +1.6·10<sup>−19</sup> C; gravity is neglected.)",
+        "In einem Gerät zur Krebstherapie läuft ein Protonenstrahl durch einen {L} cm breiten Bremsbereich, dessen homogenes Feld vom Betrag {E} N/C der Strahlrichtung entgegengerichtet ist. Die Protonen treten mit {v0} km/s ein. Wie groß ist ihre Geschwindigkeit in km/s beim Verlassen des Bereichs? (Proton: m = 1,6·10⁻²⁷ kg, q = +1,6·10<sup>−19</sup> C; Schwerkraft vernachlässigt.)") },
+      { text: T(
+        "Bir kütle spektrometresinin ön seçicisinde yüklü parçacıklar, alan çizgilerine paralel ve alanın tersi yönde ilerleyerek {L} cm uzunluğundaki, büyüklüğü {E} N/C olan düzgün alan bölgesine giriyor. Giriş sürati {v0} km/s olan bir H<sup>+</sup> iyonu (proton) bölgeden çıkarken kaç km/s süratle hareket eder? (m = 1,6·10⁻²⁷ kg, q = +1,6·10<sup>−19</sup> C; yer çekimi ihmal ediliyor.)",
+        "In the pre-selector of a mass spectrometer, charged particles travel parallel to the field lines but opposite to the field into a {L} cm long region of uniform field of magnitude {E} N/C. An H<sup>+</sup> ion (a proton) entering at {v0} km/s leaves the region at what speed, in km/s? (m = 1.6·10⁻²⁷ kg, q = +1.6·10<sup>−19</sup> C; gravity is neglected.)",
+        "Im Vorselektor eines Massenspektrometers laufen geladene Teilchen parallel zu den Feldlinien, aber entgegen der Feldrichtung, in einen {L} cm langen Bereich mit homogenem Feld vom Betrag {E} N/C. Mit welcher Geschwindigkeit in km/s verlässt ein H<sup>+</sup>-Ion (Proton), das mit {v0} km/s eintritt, den Bereich? (m = 1,6·10⁻²⁷ kg, q = +1,6·10<sup>−19</sup> C; Schwerkraft vernachlässigt.)") },
+      { text: T(
+        "Bir iyon kaynağından çıkan protonlar, kaynağın hemen önündeki {L} cm kalınlığındaki bir gözenekli levha (ızgara) bölgesine giriyor. Bölgede, protonların hareketine zıt yönde büyüklüğü {E} N/C olan düzgün bir alan vardır ve protonlar bölgeye {v0} km/s süratle giriyor. Protonlar ızgaradan çıktığında sürati kaç km/s olur? (m = 1,6·10⁻²⁷ kg, q = +1,6·10<sup>−19</sup> C; yer çekimi ihmal ediliyor.)",
+        "Protons leaving an ion source enter a {L} cm thick grid region just in front of the source. In this region there is a uniform field of magnitude {E} N/C pointing opposite to the protons' motion, and the protons enter at {v0} km/s. What is their speed, in km/s, on leaving the grid? (m = 1.6·10⁻²⁷ kg, q = +1.6·10<sup>−19</sup> C; gravity is neglected.)",
+        "Aus einer Ionenquelle austretende Protonen laufen in einen {L} cm dicken Gitterbereich direkt vor der Quelle. Dort herrscht ein homogenes Feld vom Betrag {E} N/C entgegen der Bewegungsrichtung der Protonen; sie treten mit {v0} km/s ein. Wie groß ist ihre Geschwindigkeit in km/s beim Verlassen des Gitters? (m = 1,6·10⁻²⁷ kg, q = +1,6·10<sup>−19</sup> C; Schwerkraft vernachlässigt.)") },
+    ],
   });
 
   // ---------- 2) Karenin köşelerindeki dört yük: merkezdeki bileşke alan (şekilli) ----------
   // r² = a²/2 ; köşegen boyunca E = k·(q_A − q_C)/r² (A→C yönü), diğer köşegen k·(q_B − q_D)/r² ; dik → Pisagor.
   // q nC, a cm: k·q/r² = 1,8·10⁵·q/a² N/C
+  // Karenin köşelerinde yükler: yük daireleri, alan sondası, çerçeve ve ek ölçü çizgisi kurguya göre değişir.
+  const KARE_FIG = (o) => (v, f) => {
+    const s = f.svg(o.dimV ? 372 : 320, 250);
+    const x0 = 90, y0 = 40, w = 150;
+    const lab = (q) => (q > 0 ? "+" : "−") + f.n(Math.abs(q)) + " nC";
+    const P = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + w], [x0, y0 + w]], g = 11;
+    const cx = x0 + w / 2, cy = y0 + w / 2;
+    if (o.kutu) s.add(f.rect(4, 6, o.dimV ? 364 : 312, 240, "ghost", 8), f.text(160, 18, o.kutu, { cls: "mut" }));
+    if (o.kure) {
+      for (let i = 0; i < 4; i++) {
+        const [ax, ay] = P[i], [bx, by] = P[(i + 1) % 4], d = Math.hypot(bx - ax, by - ay);
+        const ux = (bx - ax) / d, uy = (by - ay) / d;
+        s.add(f.line(ax + ux * g, ay + uy * g, bx - ux * g, by - uy * g, "thin"));
+      }
+      const dg = (g / Math.SQRT2) * Math.SQRT2 * 0.98, e = g / Math.SQRT2;
+      s.add(f.dashed(x0 + e, y0 + e, x0 + w - e, y0 + w - e), f.dashed(x0 + w - e, y0 + e, x0 + e, y0 + w - e));
+      [v.qA, v.qB, v.qC, v.qD].forEach((q, i) => s.add(f.yuk(P[i][0], P[i][1], q, { r: g, yaziCls: "b" })));
+    } else {
+      s.add(
+        f.rect(x0, y0, w, w, "thin"),
+        f.dashed(x0, y0, x0 + w, y0 + w), f.dashed(x0 + w, y0, x0, y0 + w),
+        f.dot(x0, y0, 5), f.dot(x0 + w, y0, 5), f.dot(x0 + w, y0 + w, 5), f.dot(x0, y0 + w, 5));
+    }
+    s.add(
+      f.text(x0 - 10 - (o.kure ? 6 : 0), y0 - 14 - (o.kure ? 6 : 0), "A: " + lab(v.qA), { a: "end", cls: "b" }),
+      f.text(x0 + w + 10 + (o.kure ? 6 : 0), y0 - 14 - (o.kure ? 6 : 0), "B: " + lab(v.qB), { a: "start", cls: "b" }),
+      f.text(x0 + w + 10 + (o.kure ? 6 : 0), y0 + w + 14 + (o.kure ? 6 : 0), "C: " + lab(v.qC), { a: "start", cls: "b" }),
+      f.text(x0 - 10 - (o.kure ? 6 : 0), y0 + w + 14 + (o.kure ? 6 : 0), "D: " + lab(v.qD), { a: "end", cls: "b" }),
+      o.sonda ? f.rect(cx - 5, cy - 5, 10, 10, "obj") + f.text(cx + 16, cy, "O (sonda)", { a: "start", halo: true }) : f.dot(cx, cy, 3) + f.text(cx + 14, cy, "O"),
+      f.dimH(x0, x0 + w, y0 + w + 30, f.$("a") + " cm", true),
+    );
+    if (o.dimV) s.add(f.dimV(x0 + w + 70, y0, y0 + w, f.$("a") + " cm"));
+    return s;
+  };
+
   add({
     id: "fiz11-ealan-kare-kose-merkez-bileske", level: 2,
     vars: {
@@ -74,23 +129,27 @@
       "The point charges shown are fixed at the corners A, B, C and D of a square of side {a} cm. What is the magnitude of the resultant electric field, in N/C, at the point O where the diagonals intersect? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
       "An den Ecken A, B, C und D eines Quadrats mit der Seitenlänge {a} cm sind die gezeigten Punktladungen befestigt. Wie groß ist die resultierende elektrische Feldstärke in N/C im Diagonalenschnittpunkt O? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
     ),
-    figure: (v, f) => {
-      const s = f.svg(320, 250);
-      const x0 = 90, y0 = 40, w = 150;
-      const lab = (q) => (q > 0 ? "+" : "−") + f.n(Math.abs(q)) + " nC";
-      s.add(
-        f.rect(x0, y0, w, w, "thin"),
-        f.dashed(x0, y0, x0 + w, y0 + w), f.dashed(x0 + w, y0, x0, y0 + w),
-        f.dot(x0, y0, 5), f.dot(x0 + w, y0, 5), f.dot(x0 + w, y0 + w, 5), f.dot(x0, y0 + w, 5),
-        f.text(x0 - 10, y0 - 14, "A: " + lab(v.qA), { a: "end", cls: "b" }),
-        f.text(x0 + w + 10, y0 - 14, "B: " + lab(v.qB), { a: "start", cls: "b" }),
-        f.text(x0 + w + 10, y0 + w + 14, "C: " + lab(v.qC), { a: "start", cls: "b" }),
-        f.text(x0 - 10, y0 + w + 14, "D: " + lab(v.qD), { a: "end", cls: "b" }),
-        f.dot(x0 + w / 2, y0 + w / 2, 3), f.text(x0 + w / 2 + 14, y0 + w / 2, "O"),
-        f.dimH(x0, x0 + w, y0 + w + 30, f.$("a") + " cm", true),
-      );
-      return s;
-    },
+    figure: KARE_FIG({ eski: true }),
+    // Kurgular: karenin köşelerinde yükler; yalıtkan ayaklı küreler (masa), alan sondası, kare tahta, cam levha + ek ölçü
+    scenarios: [
+      { figure: KARE_FIG({}) },
+      { figure: KARE_FIG({ kure: true, kutu: "masa" }), text: T(
+        "Bir masanın üzerinde, kenarı {a} cm olan bir karenin A, B, C ve D köşelerine yalıtkan ayaklı küçük küreler yerleştirilmiş ve şekildeki yüklerle yüklenmiştir. Karenin köşegenlerinin kesiştiği O noktasındaki bileşke elektrik alanın büyüklüğü kaç N/C'dir? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
+        "On a table, small spheres on insulating stands are placed at the corners A, B, C and D of a square of side {a} cm and carry the charges shown. What is the magnitude of the resultant electric field, in N/C, at the point O where the diagonals of the square intersect? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
+        "Auf einem Tisch stehen an den Ecken A, B, C und D eines Quadrats mit der Seitenlänge {a} cm kleine Kugeln auf Isolierfüßen mit den gezeigten Ladungen. Wie groß ist die resultierende elektrische Feldstärke in N/C im Diagonalenschnittpunkt O des Quadrats? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)") },
+      { figure: KARE_FIG({ sonda: true }), text: T(
+        "Kenarı {a} cm olan bir karenin köşelerine şekildeki noktasal yükler sabitlenmiştir. Karenin merkezine, köşegenlerin kesiştiği O noktasına bir elektrik alan sondası yerleştirilecektir. Karenin köşegenlerinin kesiştiği O noktasındaki bileşke elektrik alanın büyüklüğü kaç N/C'dir? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
+        "The point charges shown are fixed at the corners of a square of side {a} cm. An electric-field probe is to be placed at the centre of the square, the point O where the diagonals intersect. What is the magnitude of the resultant electric field, in N/C, at the point O where the diagonals of the square intersect? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
+        "An den Ecken eines Quadrats mit der Seitenlänge {a} cm sind die gezeigten Punktladungen befestigt. Im Mittelpunkt O, dem Schnittpunkt der Diagonalen, soll eine Feldsonde platziert werden. Wie groß ist die resultierende elektrische Feldstärke in N/C im Diagonalenschnittpunkt O des Quadrats? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)") },
+      { figure: KARE_FIG({ kure: true, kutu: "kare tahta", dimV: true }), text: T(
+        "Kenarı {a} cm olan kare bir tahtanın köşelerine A, B, C ve D raptiyeleriyle yüklü küçük toplar tutturulmuştur; yükleri şekilde gösterilmiştir. Karenin köşegenlerinin kesiştiği O noktasındaki bileşke elektrik alanın büyüklüğü kaç N/C'dir? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
+        "Charged small balls are attached with pins to the corners A, B, C and D of a square board of side {a} cm; their charges are shown in the figure. What is the magnitude of the resultant electric field, in N/C, at the point O where the diagonals of the square intersect? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
+        "An den Ecken A, B, C und D eines quadratischen Brettes mit der Seitenlänge {a} cm sind geladene kleine Kugeln mit Nadeln befestigt; ihre Ladungen sind in der Abbildung angegeben. Wie groß ist die resultierende elektrische Feldstärke in N/C im Diagonalenschnittpunkt O des Quadrats? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)") },
+      { figure: KARE_FIG({ sonda: true, dimV: true, kutu: "cam levha" }), text: T(
+        "Kenarı {a} cm olan kare biçimli bir cam levhanın köşelerinde A, B, C ve D noktalarında yalıtkan tutucularla sabitlenmiş küçük yükler vardır (şekil). Levhanın tam ortasındaki O noktasına küçük bir sonda konulmuştur. Karenin köşegenlerinin kesiştiği O noktasındaki bileşke elektrik alanın büyüklüğü kaç N/C'dir? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
+        "At the corners A, B, C and D of a square glass plate of side {a} cm there are small charges held by insulating clamps (figure). A small probe is placed at point O in the exact middle of the plate. What is the magnitude of the resultant electric field, in N/C, at the point O where the diagonals of the square intersect? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
+        "An den Ecken A, B, C und D einer quadratischen Glasplatte mit der Seitenlänge {a} cm befinden sich kleine, mit Isolierklemmen gehaltene Ladungen (Abbildung). Im Mittelpunkt O der Platte liegt eine kleine Sonde. Wie groß ist die resultierende elektrische Feldstärke in N/C im Diagonalenschnittpunkt O des Quadrats? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)") },
+    ],
   });
 
   // ---------- 3) Yüklü iletken küresel kabuk: iç ve dış alan, Faraday kafesi (yanılgılı) ----------
@@ -150,6 +209,26 @@
       "Positively charged particles K, L and M have charges {if:qK == 1||{qK}}q, {if:qL == 1||{qL}}q, {if:qM == 1||{qM}}q and masses {if:mK == 1||{mK}}m, {if:mL == 1||{mL}}m, {if:mM == 1||{mM}}m. They are released from rest in the same uniform electric field. {if:s|When each has moved the same distance along the field, how are their kinetic energies E<sub>K</sub>, E<sub>L</sub>, E<sub>M</sub> related?|How are their speeds υ<sub>K</sub>, υ<sub>L</sub>, υ<sub>M</sub> related after the same time?} (Gravity and the interaction between the particles are neglected.)",
       "Die positiv geladenen Teilchen K, L und M haben die Ladungen {if:qK == 1||{qK}}q, {if:qL == 1||{qL}}q, {if:qM == 1||{qM}}q und die Massen {if:mK == 1||{mK}}m, {if:mL == 1||{mL}}m, {if:mM == 1||{mM}}m. Sie werden im selben homogenen elektrischen Feld aus der Ruhe losgelassen. {if:s|Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub>, E<sub>M</sub>, wenn jedes Teilchen dieselbe Strecke in Feldrichtung zurückgelegt hat?|Wie verhalten sich ihre Geschwindigkeiten υ<sub>K</sub>, υ<sub>L</sub>, υ<sub>M</sub> nach derselben Zeit?} (Schwerkraft und Wechselwirkung der Teilchen werden vernachlässigt.)",
     ),
+    // Kurgular: alandaki parçacıklar, toz tutucudaki zerreler, iyon motoru, mürekkep damlacıkları, lazer yazıcı toner taneleri
+    scenarios: [
+      {},
+      { text: T(
+        "Bir toz tutucuda pozitif yüklenmiş K, L ve M toz zerrelerinin yükleri sırasıyla {if:qK == 1||{qK}}q, {if:qL == 1||{qL}}q, {if:qM == 1||{qM}}q; kütleleri ise {if:mK == 1||{mK}}m, {if:mL == 1||{mL}}m, {if:mM == 1||{mM}}m'dir. Zerreler, levhalar arasındaki düzgün alanda durgun hâlden serbest bırakılıyor. {if:s|Her biri alan doğrultusunda eşit uzunlukta yol aldığı anda kinetik enerjileri E<sub>K</sub>, E<sub>L</sub>, E<sub>M</sub> arasındaki ilişki nedir?|Serbest bırakıldıktan eşit süre sonra süratleri υ<sub>K</sub>, υ<sub>L</sub>, υ<sub>M</sub> arasındaki ilişki nedir?} (Yer çekimi, hava direnci ve zerrelerin birbirine etkisi ihmal ediliyor.)",
+        "In a dust precipitator, positively charged dust particles K, L and M have charges {if:qK == 1||{qK}}q, {if:qL == 1||{qL}}q, {if:qM == 1||{qM}}q and masses {if:mK == 1||{mK}}m, {if:mL == 1||{mL}}m, {if:mM == 1||{mM}}m. They are released from rest in the uniform field between the plates. {if:s|When each has moved the same distance along the field, how are their kinetic energies E<sub>K</sub>, E<sub>L</sub>, E<sub>M</sub> related?|How are their speeds υ<sub>K</sub>, υ<sub>L</sub>, υ<sub>M</sub> related after the same time?} (Gravity, air resistance and the interaction between the particles are neglected.)",
+        "In einem Staubfilter haben die positiv geladenen Staubteilchen K, L und M die Ladungen {if:qK == 1||{qK}}q, {if:qL == 1||{qL}}q, {if:qM == 1||{qM}}q und die Massen {if:mK == 1||{mK}}m, {if:mL == 1||{mL}}m, {if:mM == 1||{mM}}m. Sie werden im homogenen Feld zwischen den Platten aus der Ruhe losgelassen. {if:s|Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub>, E<sub>M</sub>, wenn jedes Teilchen dieselbe Strecke in Feldrichtung zurückgelegt hat?|Wie verhalten sich ihre Geschwindigkeiten υ<sub>K</sub>, υ<sub>L</sub>, υ<sub>M</sub> nach derselben Zeit?} (Schwerkraft, Luftwiderstand und Wechselwirkung der Teilchen werden vernachlässigt.)") },
+      { text: T(
+        "Bir iyon motorunun hızlandırma bölgesinde pozitif yüklü K, L ve M iyonlarının yükleri sırasıyla {if:qK == 1||{qK}}q, {if:qL == 1||{qL}}q, {if:qM == 1||{qM}}q; kütleleri ise {if:mK == 1||{mK}}m, {if:mL == 1||{mL}}m, {if:mM == 1||{mM}}m'dir. İyonlar aynı düzgün elektrik alanda durgun hâlden hızlandırılıyor. {if:s|Her biri alan doğrultusunda eşit uzunlukta yol aldığı anda kinetik enerjileri E<sub>K</sub>, E<sub>L</sub>, E<sub>M</sub> arasındaki ilişki nedir?|Hızlanmaya başladıktan eşit süre sonra süratleri υ<sub>K</sub>, υ<sub>L</sub>, υ<sub>M</sub> arasındaki ilişki nedir?} (İyonların birbirine etkisi ihmal ediliyor.)",
+        "In the acceleration region of an ion thruster, positive ions K, L and M have charges {if:qK == 1||{qK}}q, {if:qL == 1||{qL}}q, {if:qM == 1||{qM}}q and masses {if:mK == 1||{mK}}m, {if:mL == 1||{mL}}m, {if:mM == 1||{mM}}m. They are accelerated from rest in the same uniform electric field. {if:s|When each has moved the same distance along the field, how are their kinetic energies E<sub>K</sub>, E<sub>L</sub>, E<sub>M</sub> related?|How are their speeds υ<sub>K</sub>, υ<sub>L</sub>, υ<sub>M</sub> related after the same time of acceleration?} (The interaction between the ions is neglected.)",
+        "Im Beschleunigungsbereich eines Ionentriebwerks haben die positiven Ionen K, L und M die Ladungen {if:qK == 1||{qK}}q, {if:qL == 1||{qL}}q, {if:qM == 1||{qM}}q und die Massen {if:mK == 1||{mK}}m, {if:mL == 1||{mL}}m, {if:mM == 1||{mM}}m. Sie werden im selben homogenen elektrischen Feld aus der Ruhe beschleunigt. {if:s|Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub>, E<sub>M</sub>, wenn jedes Ion dieselbe Strecke in Feldrichtung zurückgelegt hat?|Wie verhalten sich ihre Geschwindigkeiten υ<sub>K</sub>, υ<sub>L</sub>, υ<sub>M</sub> nach derselben Beschleunigungszeit?} (Die Wechselwirkung der Ionen wird vernachlässigt.)") },
+      { text: T(
+        "Mürekkep püskürtmeli bir yazıcıda pozitif yüklenen K, L ve M mürekkep damlacıklarının yükleri sırasıyla {if:qK == 1||{qK}}q, {if:qL == 1||{qL}}q, {if:qM == 1||{qM}}q; kütleleri ise {if:mK == 1||{mK}}m, {if:mL == 1||{mL}}m, {if:mM == 1||{mM}}m'dir. Damlacıklar, sapma levhalarının arasındaki düzgün alana, alan doğrultusunda durgun hâlden bırakılıyor. {if:s|Her biri alan doğrultusunda eşit uzunlukta yol aldığı anda kinetik enerjileri E<sub>K</sub>, E<sub>L</sub>, E<sub>M</sub> arasındaki ilişki nedir?|Bırakıldıktan eşit süre sonra süratleri υ<sub>K</sub>, υ<sub>L</sub>, υ<sub>M</sub> arasındaki ilişki nedir?} (Yer çekimi, hava direnci ve damlacıkların birbirine etkisi ihmal ediliyor.)",
+        "In an inkjet printer, positively charged ink droplets K, L and M have charges {if:qK == 1||{qK}}q, {if:qL == 1||{qL}}q, {if:qM == 1||{qM}}q and masses {if:mK == 1||{mK}}m, {if:mL == 1||{mL}}m, {if:mM == 1||{mM}}m. The droplets are released from rest, along the field direction, in the uniform field between the deflection plates. {if:s|When each has moved the same distance along the field, how are their kinetic energies E<sub>K</sub>, E<sub>L</sub>, E<sub>M</sub> related?|How are their speeds υ<sub>K</sub>, υ<sub>L</sub>, υ<sub>M</sub> related after the same time?} (Gravity, air resistance and the interaction between the droplets are neglected.)",
+        "In einem Tintenstrahldrucker haben die positiv geladenen Tintentröpfchen K, L und M die Ladungen {if:qK == 1||{qK}}q, {if:qL == 1||{qL}}q, {if:qM == 1||{qM}}q und die Massen {if:mK == 1||{mK}}m, {if:mL == 1||{mL}}m, {if:mM == 1||{mM}}m. Sie werden im homogenen Feld zwischen den Ablenkplatten in Feldrichtung aus der Ruhe losgelassen. {if:s|Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub>, E<sub>M</sub>, wenn jedes Tröpfchen dieselbe Strecke in Feldrichtung zurückgelegt hat?|Wie verhalten sich ihre Geschwindigkeiten υ<sub>K</sub>, υ<sub>L</sub>, υ<sub>M</sub> nach derselben Zeit?} (Schwerkraft, Luftwiderstand und Wechselwirkung der Tröpfchen werden vernachlässigt.)") },
+      { text: T(
+        "Bir fotokopi makinesinin tambur bölgesinde pozitif yüklenmiş K, L ve M toner tanelerinin yükleri sırasıyla {if:qK == 1||{qK}}q, {if:qL == 1||{qL}}q, {if:qM == 1||{qM}}q; kütleleri ise {if:mK == 1||{mK}}m, {if:mL == 1||{mL}}m, {if:mM == 1||{mM}}m'dir. Taneler, tambur ile kâğıt arasındaki düzgün elektrik alanda durgun hâlden serbest bırakılıyor. {if:s|Her biri alan doğrultusunda eşit uzunlukta yol aldığı anda kinetik enerjileri E<sub>K</sub>, E<sub>L</sub>, E<sub>M</sub> arasındaki ilişki nedir?|Serbest bırakıldıktan eşit süre sonra süratleri υ<sub>K</sub>, υ<sub>L</sub>, υ<sub>M</sub> arasındaki ilişki nedir?} (Yer çekimi ve tanelerin birbirine etkisi ihmal ediliyor.)",
+        "In the drum region of a photocopier, positively charged toner grains K, L and M have charges {if:qK == 1||{qK}}q, {if:qL == 1||{qL}}q, {if:qM == 1||{qM}}q and masses {if:mK == 1||{mK}}m, {if:mL == 1||{mL}}m, {if:mM == 1||{mM}}m. The grains are released from rest in the uniform electric field between the drum and the paper. {if:s|When each has moved the same distance along the field, how are their kinetic energies E<sub>K</sub>, E<sub>L</sub>, E<sub>M</sub> related?|How are their speeds υ<sub>K</sub>, υ<sub>L</sub>, υ<sub>M</sub> related after the same time?} (Gravity and the interaction between the grains are neglected.)",
+        "Im Trommelbereich eines Fotokopierers haben die positiv geladenen Tonerkörner K, L und M die Ladungen {if:qK == 1||{qK}}q, {if:qL == 1||{qL}}q, {if:qM == 1||{qM}}q und die Massen {if:mK == 1||{mK}}m, {if:mL == 1||{mL}}m, {if:mM == 1||{mM}}m. Sie werden im homogenen elektrischen Feld zwischen Trommel und Papier aus der Ruhe losgelassen. {if:s|Wie verhalten sich ihre kinetischen Energien E<sub>K</sub>, E<sub>L</sub>, E<sub>M</sub>, wenn jedes Korn dieselbe Strecke in Feldrichtung zurückgelegt hat?|Wie verhalten sich ihre Geschwindigkeiten υ<sub>K</sub>, υ<sub>L</sub>, υ<sub>M</sub> nach derselben Zeit?} (Schwerkraft und Wechselwirkung der Körner werden vernachlässigt.)") },
+    ],
   });
 
   // ---------- 5) Yazılı: bacadaki elektrostatik toz filtresi (MEB yazılı biçimi) ----------
@@ -248,6 +327,26 @@
           { points: 1, text: T("Levha uzunluğunun h = υ·t ile azaldığı sonucuna varır.", "Concludes via h = υ·t that the plate length can be smaller.", "Folgert über h = υ·t, dass die Platten kürzer sein können.") },
         ],
       },
+    ],
+    // Kurgular: fabrika bacası filtresi, evde hava temizleyici, ameliyathane hava filtresi, çimento fabrikası, boya kabini
+    scenarios: [
+      {},
+      { text: T(
+        "Evde kullanılan bir hava temizleyicinin içinde dikey iki metal plaka yan yana durur; aralarındaki {D} cm'lik boşlukta yatay yönde {En}·10<sup>4</sup> N/C'lik düzgün bir alan vardır. Fan, havayı yukarı doğru {vg} m/s hızla üfler ve bu akımla taşınan, kütlesi {mn}·10⁻¹² kg, yükü {if:neg|−|+}{qn}·10<sup>−16</sup> C olan bir polen tanesi plakaların tam ortasından alana girer. Polenin yatay hızı başlangıçta sıfırdır; ağırlığı ve yatay hava sürtünmesi yok sayılır (sade model). Soruları yanıtlayınız.",
+        "Inside a home air purifier two vertical metal plates stand side by side; in the {D} cm gap between them there is a uniform horizontal field of {En}·10<sup>4</sup> N/C. A fan blows air upwards at {vg} m/s, and a pollen grain carried by this stream, of mass {mn}·10⁻¹² kg and charge {if:neg|−|+}{qn}·10<sup>−16</sup> C, enters the field exactly midway between the plates. The pollen's horizontal velocity is initially zero; its weight and horizontal air friction are ignored (simple model). Answer the questions.",
+        "In einem Haushalts-Luftreiniger stehen zwei senkrechte Metallplatten nebeneinander; im {D} cm breiten Spalt dazwischen herrscht ein homogenes waagerechtes Feld von {En}·10<sup>4</sup> N/C. Ein Ventilator bläst die Luft mit {vg} m/s nach oben, und ein von diesem Strom getragenes Pollenkorn mit der Masse {mn}·10⁻¹² kg und der Ladung {if:neg|−|+}{qn}·10<sup>−16</sup> C tritt genau in der Mitte zwischen den Platten in das Feld ein. Die waagerechte Geschwindigkeit des Pollens ist anfangs null; sein Gewicht und die waagerechte Luftreibung bleiben unberücksichtigt (einfaches Modell). Beantworte die Fragen.") },
+      { text: T(
+        "Bir ameliyathanenin havalandırma kanalında, {D} cm aralıklı dikey iki iletken levha, yatay doğrultuda {En}·10<sup>4</sup> N/C büyüklüğünde düzgün bir elektrik alan kurar. Kanaldaki temiz hava akımı yukarı yönde {vg} m/s sabit hızla ilerler. Bakteri taşıyan, kütlesi {mn}·10⁻¹² kg ve yükü {if:neg|−|+}{qn}·10<sup>−16</sup> C olan bir toz parçacığı, levhaların orta hizasından alana yetişir ve yatayda durgun başlar. Çekim kuvveti ile akışa dik direnç göz ardı edilecektir (basit model). Aşağıdakileri cevaplayınız.",
+        "In the ventilation duct of an operating theatre, two vertical conducting plates {D} cm apart set up a uniform horizontal electric field of {En}·10<sup>4</sup> N/C. The clean air stream in the duct moves upwards at a constant {vg} m/s. A dust particle carrying bacteria, of mass {mn}·10⁻¹² kg and charge {if:neg|−|+}{qn}·10<sup>−16</sup> C, reaches the field along the mid-line between the plates and starts at rest horizontally. Gravity and the drag across the flow are ignored (simple model). Answer the following.",
+        "Im Lüftungskanal eines Operationssaals erzeugen zwei senkrechte leitende Platten im Abstand {D} cm ein homogenes waagerechtes elektrisches Feld von {En}·10<sup>4</sup> N/C. Der saubere Luftstrom im Kanal bewegt sich mit konstant {vg} m/s nach oben. Ein Bakterien tragendes Staubteilchen mit der Masse {mn}·10⁻¹² kg und der Ladung {if:neg|−|+}{qn}·10<sup>−16</sup> C erreicht das Feld auf der Mittellinie zwischen den Platten und startet waagerecht in Ruhe. Die Schwerkraft und der Widerstand quer zur Strömung werden nicht berücksichtigt (einfaches Modell). Beantworte Folgendes.") },
+      { text: T(
+        "Bir çimento fabrikasında fırın gazları bacadan çıkmadan önce elektrostatik filtreye girer. Filtrede dikey duran iki metal levhanın arası {D} cm'dir ve levhalar arasında yatay, {En}·10<sup>4</sup> N/C şiddetinde düzgün bir alan bulunur. Gaz akımıyla birlikte düşey olarak {vg} m/s hızla yükselen, {mn}·10⁻¹² kg kütleli ve {if:neg|−|+}{qn}·10<sup>−16</sup> C yüklü bir çimento tozu parçacığı levhaların tam ortasından alana girer; yatayda ilk hızı yoktur. Yer çekimi ve yatay sürtünme önemsizdir (sadeleştirilmiş model). Sorulara cevap veriniz.",
+        "In a cement factory, kiln gases pass through an electrostatic filter before leaving the chimney. In the filter, two vertical metal plates are {D} cm apart and there is a uniform horizontal field of {En}·10<sup>4</sup> N/C between them. A cement-dust particle of mass {mn}·10⁻¹² kg and charge {if:neg|−|+}{qn}·10<sup>−16</sup> C, rising vertically with the gas stream at {vg} m/s, enters the field exactly midway between the plates with no initial horizontal velocity. Gravity and horizontal friction are negligible (simplified model). Answer the questions.",
+        "In einem Zementwerk durchlaufen die Ofengase vor dem Schornstein einen elektrostatischen Filter. Im Filter stehen zwei senkrechte Metallplatten {D} cm auseinander, und zwischen ihnen herrscht ein homogenes waagerechtes Feld von {En}·10<sup>4</sup> N/C. Ein Zementstaubteilchen der Masse {mn}·10⁻¹² kg und der Ladung {if:neg|−|+}{qn}·10<sup>−16</sup> C, das mit dem Gasstrom mit {vg} m/s senkrecht aufsteigt, tritt genau in der Mitte zwischen den Platten ohne waagerechte Anfangsgeschwindigkeit in das Feld ein. Schwerkraft und waagerechte Reibung sind vernachlässigbar (vereinfachtes Modell). Beantworte die Fragen.") },
+      { text: T(
+        "Bir otomobil boya kabininin egzoz bölümünde, yatay doğrultuda {En}·10<sup>4</sup> N/C'lik düzgün alan oluşturan iki dikey levha {D} cm ara ile yerleştirilmiştir. Kabinin egzoz havası yukarı doğru {vg} m/s sabit hızla akar. Havadaki, {mn}·10⁻¹² kg kütleli ve {if:neg|−|+}{qn}·10<sup>−16</sup> C yüklü bir boya sisi parçacığı levhalar arasına tam orta noktadan girer; yatay doğrultudaki ilk hızı sıfırdır. Ağırlık ve yatay hava direnci hesaba katılmaz (basit model). Aşağıdaki soruları çözünüz.",
+        "In the exhaust section of a car paint booth, two vertical plates {D} cm apart create a uniform horizontal field of {En}·10<sup>4</sup> N/C. The booth's exhaust air flows upwards at a constant {vg} m/s. A paint-mist particle in the air, of mass {mn}·10⁻¹² kg and charge {if:neg|−|+}{qn}·10<sup>−16</sup> C, enters between the plates exactly at the midpoint; its initial horizontal velocity is zero. Weight and horizontal air resistance are not taken into account (simple model). Solve the following questions.",
+        "Im Abluftbereich einer Autolackierkabine stehen zwei senkrechte Platten im Abstand {D} cm und erzeugen ein homogenes waagerechtes Feld von {En}·10<sup>4</sup> N/C. Die Abluft der Kabine strömt mit konstant {vg} m/s nach oben. Ein Farbnebelteilchen in der Luft mit der Masse {mn}·10⁻¹² kg und der Ladung {if:neg|−|+}{qn}·10<sup>−16</sup> C tritt genau in der Mitte zwischen die Platten ein; seine waagerechte Anfangsgeschwindigkeit ist null. Gewicht und waagerechter Luftwiderstand werden nicht berücksichtigt (einfaches Modell). Löse die folgenden Aufgaben.") },
     ],
   });
 

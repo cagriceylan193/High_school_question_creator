@@ -100,6 +100,8 @@
 
   // ===================== YENİ HESAP KALIPLARI =====================
 
+const dstTr = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${10 ** k} * (${a})) != round(${10 ** k} * (${b}))`));
+
   add({
     id: "fiz11-transformator", topic: "manyetizma", grade: 11, level: 1,
     vars: { Np: { values: [100, 200, 400, 500, 1000] }, Ns: { values: [50, 100, 200, 1000, 2000] }, Vp: { values: [12, 24, 110, 220] }, Vs: "Vp * Ns / Np" },
@@ -110,6 +112,50 @@
       "İdeal bir transformatörün birincil bobininde {Np}, ikincil bobininde {Ns} sarım vardır. Birincil bobine {Vp} V'luk alternatif gerilim uygulanırsa ikincil bobinin uçları arasındaki gerilim kaç V olur?",
       "An ideal transformer has {Np} turns on the primary and {Ns} turns on the secondary. If {Vp} V AC is applied to the primary, what is the secondary voltage in volts?",
       "Ein idealer Transformator hat {Np} Windungen auf der Primär- und {Ns} auf der Sekundärseite. Welche Sekundärspannung in Volt ergibt sich bei {Vp} V Wechselspannung primär?"),
+    scenarios: [
+      {}, // 1: ana kalıp
+      { text: T(
+        "Bir laboratuvardaki ideal deney transformatörünün birincil bobininde {Np}, ikincil bobininde {Ns} sarım vardır. Birincil bobine {Vp} V'luk alternatif gerilim uygulandığında ikincil bobinin uçlarına bağlanan voltmetre kaç V gösterir?",
+        "The primary coil of an ideal laboratory transformer has {Np} turns and the secondary has {Ns} turns. When {Vp} V AC is applied to the primary, what does a voltmeter connected across the secondary read, in volts?",
+        "Die Primärspule eines idealen Labortransformators hat {Np} Windungen, die Sekundärspule {Ns} Windungen. Welche Spannung in Volt zeigt ein an die Sekundärspule angeschlossenes Voltmeter, wenn primär {Vp} V Wechselspannung anliegt?") },
+      { where: ["Np != Ns", "abs(Vs * 10 - round(Vs * 10)) < 0.000001", ...dstTr(["Ns", "Np * Vp / Vs", "Vs * Vp / Np", "Np + Vs - Vp", "2 * Ns"], 0)],
+        answer: "Ns", decimals: 0, unit: "",
+        distractors: ["Np * Vp / Vs", "Vs * Vp / Np", "Np + Vs - Vp", "2 * Ns"],
+        text: T(
+          "Primer bobininde {Np} sarım bulunan ideal bir transformatörün primer bobinine {Vp} V'luk alternatif gerilim uygulandığında sekonder bobininin uçları arasında {Vs} V ölçülüyor. Buna göre sekonder bobininin sarım sayısı kaçtır?",
+          "An ideal transformer has {Np} turns on its primary coil. When {Vp} V AC is applied to the primary, {Vs} V is measured across the secondary coil. How many turns does the secondary coil have?",
+          "Ein idealer Transformator hat auf der Primärspule {Np} Windungen. Liegen primär {Vp} V Wechselspannung an, misst man an der Sekundärspule {Vs} V. Wie viele Windungen hat die Sekundärspule?"),
+        steps: {
+          tr: ["İdeal transformatörde V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> olduğundan N<sub>s</sub> = N<sub>p</sub>·V<sub>s</sub> / V<sub>p</sub>.", "N<sub>p</sub> = {Np}, V<sub>p</sub> = {Vp} V, V<sub>s</sub> = {Vs} V.", "N<sub>s</sub> = {Np} · {Vs} / {Vp} = {Ns}. (Sık hata: oranı ters yazmak.)"],
+          en: ["In an ideal transformer V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub>, so N<sub>s</sub> = N<sub>p</sub>·V<sub>s</sub> / V<sub>p</sub>.", "N<sub>p</sub> = {Np}, V<sub>p</sub> = {Vp} V, V<sub>s</sub> = {Vs} V.", "N<sub>s</sub> = {Np} · {Vs} / {Vp} = {Ns}. (Common mistake: inverting the ratio.)"],
+          de: ["Im idealen Transformator gilt U<sub>s</sub> / U<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub>, also N<sub>s</sub> = N<sub>p</sub>·U<sub>s</sub> / U<sub>p</sub>.", "N<sub>p</sub> = {Np}, U<sub>p</sub> = {Vp} V, U<sub>s</sub> = {Vs} V.", "N<sub>s</sub> = {Np} · {Vs} / {Vp} = {Ns}. (Häufiger Fehler: das Verhältnis umkehren.)"],
+        } },
+      { where: ["Np != Ns", "abs(Vs * 10 - round(Vs * 10)) < 0.000001", ...dstTr(["Np", "Ns * Vs / Vp", "Vp * Vs / Ns", "Ns + Vp - Vs", "2 * Np"], 0)],
+        answer: "Np", decimals: 0, unit: "",
+        distractors: ["Ns * Vs / Vp", "Vp * Vs / Ns", "Ns + Vp - Vs", "2 * Np"],
+        text: T(
+          "Bir zil adaptöründeki ideal transformatörün sekonder bobininde {Ns} sarım vardır. Primer bobine {Vp} V'luk şebeke gerilimi uygulandığında sekonder uçları arasında {Vs} V ölçüldüğüne göre primer bobinin sarım sayısı kaçtır?",
+          "The ideal transformer in a doorbell adaptor has {Ns} turns on its secondary coil. When the {Vp} V mains voltage is applied to the primary, {Vs} V is measured across the secondary. How many turns does the primary coil have?",
+          "Der ideale Transformator in einem Klingelnetzteil hat auf der Sekundärspule {Ns} Windungen. Liegt primär die Netzspannung {Vp} V an, misst man sekundär {Vs} V. Wie viele Windungen hat die Primärspule?"),
+        steps: {
+          tr: ["V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> bağıntısından N<sub>p</sub> = N<sub>s</sub>·V<sub>p</sub> / V<sub>s</sub> bulunur.", "N<sub>s</sub> = {Ns}, V<sub>p</sub> = {Vp} V, V<sub>s</sub> = {Vs} V.", "N<sub>p</sub> = {Ns} · {Vp} / {Vs} = {Np}. (Sık hata: gerilim oranını ters almak.)"],
+          en: ["From V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> we get N<sub>p</sub> = N<sub>s</sub>·V<sub>p</sub> / V<sub>s</sub>.", "N<sub>s</sub> = {Ns}, V<sub>p</sub> = {Vp} V, V<sub>s</sub> = {Vs} V.", "N<sub>p</sub> = {Ns} · {Vp} / {Vs} = {Np}. (Common mistake: inverting the voltage ratio.)"],
+          de: ["Aus U<sub>s</sub> / U<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> folgt N<sub>p</sub> = N<sub>s</sub>·U<sub>p</sub> / U<sub>s</sub>.", "N<sub>s</sub> = {Ns}, U<sub>p</sub> = {Vp} V, U<sub>s</sub> = {Vs} V.", "N<sub>p</sub> = {Ns} · {Vp} / {Vs} = {Np}. (Häufiger Fehler: das Spannungsverhältnis umkehren.)"],
+        } },
+      { vars: { Np: { values: [500, 1000, 2000] }, N1: { values: [50, 100, 200] }, N2: { values: [400, 500, 1000] }, Vp: { values: [12, 24, 110, 220] }, Vt: "Vp * (N2 - N1) / Np" },
+        where: ["abs(Vt * 10 - round(Vt * 10)) < 0.000001", ...dstTr(["Vt", "Vp * N2 / Np", "Vp * N1 / Np", "Vp * (N2 + N1) / Np", "Vp * Np / (N2 - N1)"], 1)],
+        answer: "Vt", decimals: 1, unit: "V",
+        distractors: ["Vp * N2 / Np", "Vp * N1 / Np", "Vp * (N2 + N1) / Np", "Vp * Np / (N2 - N1)"],
+        text: T(
+          "Primer bobininde {Np} sarım bulunan ideal bir transformatörün sekonder bobininden iki ara uç çıkarılmıştır: birinci uç sekonderin başlangıcından {N1}, ikinci uç ise {N2} sarım sonra alınmıştır. Primere {Vp} V'luk alternatif gerilim uygulandığında bu iki ara uç arasındaki gerilim kaç V olur?",
+          "Two taps are brought out of the secondary coil of an ideal transformer whose primary has {Np} turns: the first tap after {N1} turns from the start of the secondary and the second after {N2} turns. When {Vp} V AC is applied to the primary, what is the voltage between these two taps, in V?",
+          "Aus der Sekundärspule eines idealen Transformators, dessen Primärspule {Np} Windungen hat, sind zwei Anzapfungen herausgeführt: die erste nach {N1} Windungen vom Beginn der Sekundärspule, die zweite nach {N2} Windungen. Liegen primär {Vp} V Wechselspannung an, wie groß ist die Spannung zwischen diesen beiden Anzapfungen in V?"),
+        steps: {
+          tr: ["Her sarım başına düşen gerilim primerdeki ile aynıdır: V<sub>p</sub> / N<sub>p</sub> = {Vp} / {Np} V.", "İki uç arasında N<sub>2</sub> − N<sub>1</sub> = {N2} − {N1} = {=N2-N1} sarım vardır.", "V = {Vp} · {=N2-N1} / {Np} = {Vt:1} V. (Sık hata: uçlardan yalnız birinin sarım sayısını almak.)"],
+          en: ["The voltage per turn is the same as in the primary: V<sub>p</sub> / N<sub>p</sub> = {Vp} / {Np} V.", "Between the two taps there are N<sub>2</sub> − N<sub>1</sub> = {N2} − {N1} = {=N2-N1} turns.", "V = {Vp} · {=N2-N1} / {Np} = {Vt:1} V. (Common mistake: using the turns of only one tap.)"],
+          de: ["Die Spannung pro Windung ist wie in der Primärspule: U<sub>p</sub> / N<sub>p</sub> = {Vp} / {Np} V.", "Zwischen den beiden Anzapfungen liegen N<sub>2</sub> − N<sub>1</sub> = {N2} − {N1} = {=N2-N1} Windungen.", "U = {Vp} · {=N2-N1} / {Np} = {Vt:1} V. (Häufiger Fehler: nur die Windungszahl einer Anzapfung verwenden.)"],
+        } },
+    ],
   });
 
   add({
@@ -265,6 +311,67 @@
       "Bir parçacığın de Broglie dalga boyu {lam} pm'dir. Parçacığın kütlesi {k} katına ve hızı {n} katına çıkarılırsa (göreli olmayan durumda) de Broglie dalga boyu kaç pm olur?",
       "A particle's de Broglie wavelength is {lam} pm. If its mass is multiplied by {k} and its speed by {n} (non-relativistic), what is its new de Broglie wavelength in pm?",
       "Die De-Broglie-Wellenlänge eines Teilchens beträgt {lam} pm. Wie groß ist sie in pm, wenn die Masse mit {k} und die Geschwindigkeit mit {n} multipliziert wird (nichtrelativistisch)?"),
+    // Kurgular: 1 ana (kütle ve hız katları); 2 elektron mikroskobu (kinetik enerji katı); 3 gerilimle hızlandırılan elektron (SI sabitleri);
+    // 4 foton momentumu p = h/λ; 5 aynı hız ya da aynı kinetik enerjiyle proton ve alfa dalga boyu oranı.
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: kinetik enerji katı
+        vars: { lam: { values: [12, 24, 36, 48, 60, 72] }, k: { values: [4, 9, 16, 25] }, L2: "lam / sqrt(k)" },
+        where: "abs(L2 * 10 - round(L2 * 10)) < 0.000001",
+        answer: "L2", unit: "pm",
+        distractors: ["lam / k", "lam * sqrt(k)", "lam * k", "lam / (k * k)", "lam / (2 * k)"],
+        text: T(
+          "Bir elektron mikroskobunda hızlandırılan elektronların de Broglie dalga boyu {lam} pm'dir. Elektronların kinetik enerjisi {k} katına çıkarılırsa (göreli olmayan durumda) de Broglie dalga boyu kaç pm olur?",
+          "The de Broglie wavelength of the electrons accelerated in an electron microscope is {lam} pm. If the kinetic energy of the electrons is multiplied by {k} (non-relativistic), what is their de Broglie wavelength in pm?",
+          "Die De-Broglie-Wellenlänge der in einem Elektronenmikroskop beschleunigten Elektronen beträgt {lam} pm. Wie groß ist sie in pm, wenn die kinetische Energie der Elektronen mit {k} multipliziert wird (nichtrelativistisch)?"),
+        steps: {
+          tr: ["λ = h / p ve p = √(2·m·E<sub>k</sub>) olduğundan λ ∝ 1 / √E<sub>k</sub> (kütle sabit).", "E<sub>k</sub> {k} katına çıkarsa p, √{k} = {=sqrt(k):0} katına çıkar; dalga boyu o kadar küçülür.", "λ' = {lam} / {=sqrt(k):0} = {L2:1} pm. (Sık hata: λ'yı enerjiyle doğru ya da ters orantılı sanmak.)"],
+          en: ["λ = h / p and p = √(2·m·E<sub>k</sub>), so λ ∝ 1 / √E<sub>k</sub> (mass constant).", "If E<sub>k</sub> is multiplied by {k}, p is multiplied by √{k} = {=sqrt(k):0}; the wavelength shrinks by that factor.", "λ' = {lam} / {=sqrt(k):0} = {L2:1} pm. (Common mistake: taking λ directly or inversely proportional to the energy.)"],
+          de: ["λ = h / p und p = √(2·m·E<sub>k</sub>), also λ ∝ 1 / √E<sub>k</sub> (Masse konstant).", "Wird E<sub>k</sub> mit {k} multipliziert, so wird p mit √{k} = {=sqrt(k):0} multipliziert; die Wellenlänge sinkt um diesen Faktor.", "λ' = {lam} / {=sqrt(k):0} = {L2:1} pm. (Häufiger Fehler: λ direkt oder umgekehrt proportional zur Energie ansetzen.)"],
+        } },
+      { // 3: gerilimle hızlandırılan elektron
+        vars: { V: { values: [25, 100, 150, 400, 900, 1600] }, L2: "1226.5 / sqrt(V)" },
+        where: [],
+        answer: "L2", decimals: 1, unit: "pm",
+        distractors: ["1226.5 / V", "1226.5 / sqrt(2 * V)", "2 * 1226.5 / sqrt(V)", "1226.5 / (2 * sqrt(V))", "12265 / sqrt(V)"],
+        text: T(
+          "Bir elektron tabancasında durgun hâlden {V} V'luk gerilimle hızlandırılan elektronun de Broglie dalga boyu kaç pm'dir? (Göreli olmayan durum; h = 6,626·10⁻³⁴ J·s, m<sub>e</sub> = 9,109·10⁻³¹ kg, e = 1,602·10⁻¹⁹ C)",
+          "What is the de Broglie wavelength, in pm, of an electron accelerated from rest through {V} V in an electron gun? (Non-relativistic; h = 6.626·10⁻³⁴ J·s, m<sub>e</sub> = 9.109·10⁻³¹ kg, e = 1.602·10⁻¹⁹ C)",
+          "Welche De-Broglie-Wellenlänge in pm hat ein Elektron, das in einer Elektronenkanone aus der Ruhe mit {V} V beschleunigt wurde? (Nichtrelativistisch; h = 6,626·10⁻³⁴ J·s, m<sub>e</sub> = 9,109·10⁻³¹ kg, e = 1,602·10⁻¹⁹ C)"),
+        steps: {
+          tr: ["Gerilimle kazanılan kinetik enerji e·V = p² / (2·m<sub>e</sub>) olduğundan p = √(2·m<sub>e</sub>·e·V).", "λ = h / p = h / √(2·m<sub>e</sub>·e·V) = 1226,5 / √V pm (sabitler yerine konunca).", "λ = 1226,5 / √{V} = {L2:1} pm."],
+          en: ["The kinetic energy gained is e·V = p² / (2·m<sub>e</sub>), so p = √(2·m<sub>e</sub>·e·V).", "λ = h / p = h / √(2·m<sub>e</sub>·e·V) = 1226.5 / √V pm (after inserting the constants).", "λ = 1226.5 / √{V} = {L2:1} pm."],
+          de: ["Die gewonnene kinetische Energie ist e·V = p² / (2·m<sub>e</sub>), also p = √(2·m<sub>e</sub>·e·V).", "λ = h / p = h / √(2·m<sub>e</sub>·e·V) = 1226,5 / √V pm (nach Einsetzen der Konstanten).", "λ = 1226,5 / √{V} = {L2:1} pm."],
+        } },
+      { // 4: foton momentumu
+        vars: { lam: { values: [200, 300, 400, 500, 600, 750] }, p: "6630 / lam" },
+        where: [],
+        answer: "p", decimals: 3, unit: "× 10⁻²⁸ kg·m/s",
+        distractors: ["6630 / lam / 2", "6630 / lam * 3", "6630 / lam / 10", "6630 / lam * 10", "6630 * lam / 1000"],
+        text: T(
+          "Bir lazer işaretleyicinin ışığının dalga boyu {lam} nm'dir. Bu ışığın bir fotonunun momentumunun büyüklüğü kaç × 10⁻²⁸ kg·m/s'dir? (h = 6,63·10⁻³⁴ J·s)",
+          "The light of a laser pointer has a wavelength of {lam} nm. What is the magnitude of the momentum of one photon of this light, in × 10⁻²⁸ kg·m/s? (h = 6.63·10⁻³⁴ J·s)",
+          "Das Licht eines Laserpointers hat die Wellenlänge {lam} nm. Wie groß ist der Impulsbetrag eines Photons dieses Lichts in × 10⁻²⁸ kg·m/s? (h = 6,63·10⁻³⁴ J·s)"),
+        steps: {
+          tr: ["Fotonun momentumu p = h / λ'dır.", "λ = {lam} nm = {lam}·10⁻⁹ m olduğundan p = 6,63·10⁻³⁴ / ({lam}·10⁻⁹).", "p = {p:3}·10⁻²⁸ kg·m/s. (Sık hata: nm'yi metreye çevirirken 10'un kuvvetini yanlış yazmak.)"],
+          en: ["The momentum of a photon is p = h / λ.", "With λ = {lam} nm = {lam}·10⁻⁹ m: p = 6.63·10⁻³⁴ / ({lam}·10⁻⁹).", "p = {p:3}·10⁻²⁸ kg·m/s. (Common mistake: a wrong power of ten when converting nm to m.)"],
+          de: ["Der Impuls eines Photons ist p = h / λ.", "Mit λ = {lam} nm = {lam}·10⁻⁹ m: p = 6,63·10⁻³⁴ / ({lam}·10⁻⁹).", "p = {p:3}·10⁻²⁸ kg·m/s. (Häufiger Fehler: falsche Zehnerpotenz bei der Umrechnung von nm in m.)"],
+        } },
+      { // 5: proton ve alfa, aynı hız / aynı kinetik enerji
+        vars: { c: { values: [1, 2] }, lam: { values: [8, 12, 16, 20, 24, 32, 40] }, L2: "lam / pick(c, 4, 2)" },
+        where: [],
+        answer: "L2", unit: "fm",
+        distractors: ["lam * pick(c, 4, 2)", "lam / pick(c, 2, 4)", "lam / pick(c, 16, 4)", "lam", "lam / 8"],
+        text: T(
+          "Bir hızlandırıcıda protonun de Broglie dalga boyu {lam} fm'dir. Alfa parçacığı (m<sub>α</sub> = 4·m<sub>p</sub>) protonla {if:c == 1|aynı süratle|aynı kinetik enerjiyle} hareket ediyorsa alfa parçacığının de Broglie dalga boyu kaç fm'dir? (Göreli olmayan durum)",
+          "In an accelerator the de Broglie wavelength of a proton is {lam} fm. If an alpha particle (m<sub>α</sub> = 4·m<sub>p</sub>) moves {if:c == 1|with the same speed|with the same kinetic energy} as the proton, what is the alpha particle's de Broglie wavelength in fm? (Non-relativistic)",
+          "In einem Beschleuniger beträgt die De-Broglie-Wellenlänge eines Protons {lam} fm. Bewegt sich ein Alphateilchen (m<sub>α</sub> = 4·m<sub>p</sub>) {if:c == 1|mit gleicher Geschwindigkeit|mit gleicher kinetischer Energie} wie das Proton, welche De-Broglie-Wellenlänge in fm hat es? (Nichtrelativistisch)"),
+        steps: {
+          tr: ["λ = h / p. {if:c == 1|Aynı süratte p = m·υ olduğundan λ ∝ 1 / m.|Aynı kinetik enerjide p = √(2·m·E<sub>k</sub>) olduğundan λ ∝ 1 / √m.}", "m<sub>α</sub> = 4·m<sub>p</sub> olduğundan dalga boyu {if:c == 1|4|√4 = 2} kat küçülür.", "λ<sub>α</sub> = {lam} / {=pick(c, 4, 2)} = {L2:1} fm."],
+          en: ["λ = h / p. {if:c == 1|At the same speed p = m·υ, so λ ∝ 1 / m.|At the same kinetic energy p = √(2·m·E<sub>k</sub>), so λ ∝ 1 / √m.}", "Since m<sub>α</sub> = 4·m<sub>p</sub>, the wavelength becomes {if:c == 1|4|√4 = 2} times smaller.", "λ<sub>α</sub> = {lam} / {=pick(c, 4, 2)} = {L2:1} fm."],
+          de: ["λ = h / p. {if:c == 1|Bei gleicher Geschwindigkeit ist p = m·υ, also λ ∝ 1 / m.|Bei gleicher kinetischer Energie ist p = √(2·m·E<sub>k</sub>), also λ ∝ 1 / √m.}", "Wegen m<sub>α</sub> = 4·m<sub>p</sub> wird die Wellenlänge {if:c == 1|4|√4 = 2}-mal kleiner.", "λ<sub>α</sub> = {lam} / {=pick(c, 4, 2)} = {L2:1} fm."],
+        } },
+    ],
   });
 
   add({
@@ -277,6 +384,70 @@
       "Işık hızının {b} katı (v = {b}c) sabit hızla giden bir uzay aracındaki saate göre yolculuk {t0} yıl sürüyor. Dünya'daki bir gözlemciye göre bu yolculuk kaç yıl sürer? (Özel görelilik)",
       "A spacecraft travels at a constant {b}c. By the clock on board the journey takes {t0} years. How long does it take for an observer on Earth, in years? (Special relativity)",
       "Ein Raumschiff fliegt mit konstant {b}c. Nach der Bordzeit dauert die Reise {t0} Jahre. Wie lange dauert sie für einen Beobachter auf der Erde, in Jahren? (Spezielle Relativitätstheorie)"),
+    // Kurgular (aynı model: Δt = γ·Δt₀): 1 ana (yolculuk süresi), 2 müonun ömrü, 3 ters soru (hız), 4 yıldıza yolculukta yolcunun süresi,
+    // 5 ikizlerin yaş farkı.
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: müon ömrü
+        vars: { s: { values: [1, 2] }, b: "pick(s, 0.6, 0.8)", g: "pick(s, 1.25, 5 / 3)", t: "2.2 * g", d1: "2.2", d2: "2.2 / g", d3: "2.2 * b", d4: "2.2 * (1 + b)", d5: "2.2 * g * g" },
+        where: [],
+        answer: "t", decimals: 2, unit: "μs",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Durgun hâlde ortalama ömrü 2,2 μs olan müonlar, bir hızlandırıcıda ışık hızının {b} katı ({b}c) süratle hareket ediyor. Laboratuvardaki gözlemciye göre müonların ortalama ömrü kaç μs'dir? (Özel görelilik)",
+          "Muons with a mean lifetime of 2.2 μs at rest move at {b}c in an accelerator. What is the mean lifetime of the muons for an observer in the laboratory, in μs? (Special relativity)",
+          "Myonen mit einer mittleren Lebensdauer von 2,2 μs in Ruhe bewegen sich in einem Beschleuniger mit {b}c. Wie groß ist die mittlere Lebensdauer der Myonen für einen Beobachter im Labor, in μs? (Spezielle Relativitätstheorie)"),
+        steps: {
+          tr: ["Durgun hâldeki (özzaman) ömür Δt<sub>0</sub> = 2,2 μs'dir; laboratuvardaki gözlemci için hareket eden saat yavaşlar: Δt = γ·Δt<sub>0</sub>.", "γ = 1 / √(1 − {b}²) = {g:3}.", "Δt = {g:3} · 2,2 = {t:2} μs. (Sık hata: ömrü kısaltmak, Δt<sub>0</sub> / γ.)"],
+          en: ["The lifetime at rest (proper time) is Δt<sub>0</sub> = 2.2 μs; for the laboratory observer the moving clock runs slow: Δt = γ·Δt<sub>0</sub>.", "γ = 1 / √(1 − {b}²) = {g:3}.", "Δt = {g:3} · 2.2 = {t:2} μs. (Common mistake: shortening the lifetime, Δt<sub>0</sub> / γ.)"],
+          de: ["Die Lebensdauer in Ruhe (Eigenzeit) ist Δt<sub>0</sub> = 2,2 μs; für den Laborbeobachter geht die bewegte Uhr langsamer: Δt = γ·Δt<sub>0</sub>.", "γ = 1 / √(1 − {b}²) = {g:3}.", "Δt = {g:3} · 2,2 = {t:2} μs. (Häufiger Fehler: die Lebensdauer verkürzen, Δt<sub>0</sub> / γ.)"],
+        } },
+      { // 3: ters soru, hız
+        vars: {
+          j: { values: [1, 2, 3] }, n: { values: [1, 2, 3] }, a: "pick(j, 3, 4, 7)", c: "pick(j, 5, 5, 25)", t0: "n * a", t: "n * c",
+          b: "pick(j, 0.8, 0.6, 0.96)", d1: "t0 / t", d2: "1 - t0 / t", d3: "sqrt(1 - t0 / t)", d4: "1 - (t0 / t) * (t0 / t)", d5: "t / t0 - 1",
+        },
+        where: [],
+        answer: "b", decimals: 2, unit: "c",
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Sabit süratle giden bir uzay aracındaki saate göre yolculuk {t0} yıl sürüyor; Dünya'daki bir gözlemci aynı yolculuğun {t} yıl sürdüğünü ölçüyor. Aracın Dünya'ya göre sürati ışık hızının kaç katıdır? (Özel görelilik)",
+          "By the clock on a spacecraft travelling at constant speed the journey takes {t0} years; an observer on Earth measures the same journey as lasting {t} years. How many times the speed of light is the speed of the craft relative to the Earth? (Special relativity)",
+          "Nach der Uhr eines mit konstanter Geschwindigkeit fliegenden Raumschiffs dauert die Reise {t0} Jahre; ein Beobachter auf der Erde misst für dieselbe Reise {t} Jahre. Das Wievielfache der Lichtgeschwindigkeit ist die Geschwindigkeit des Raumschiffs relativ zur Erde? (Spezielle Relativitätstheorie)"),
+        steps: {
+          tr: ["Zaman genişlemesi: Δt = γ·Δt<sub>0</sub>, buradan γ = {t} / {t0} = {=t/t0:3}.", "1 − β² = 1 / γ² = {=(t0/t)*(t0/t):4} ve β² = {=1-(t0/t)*(t0/t):4}.", "β = υ / c = {b:2}. (Sık hata: Δt<sub>0</sub> / Δt = {=t0/t:2} değerini hız sanmak.)"],
+          en: ["Time dilation: Δt = γ·Δt<sub>0</sub>, so γ = {t} / {t0} = {=t/t0:3}.", "1 − β² = 1 / γ² = {=(t0/t)*(t0/t):4} and β² = {=1-(t0/t)*(t0/t):4}.", "β = υ / c = {b:2}. (Common mistake: taking Δt<sub>0</sub> / Δt = {=t0/t:2} as the speed.)"],
+          de: ["Zeitdilatation: Δt = γ·Δt<sub>0</sub>, also γ = {t} / {t0} = {=t/t0:3}.", "1 − β² = 1 / γ² = {=(t0/t)*(t0/t):4} und β² = {=1-(t0/t)*(t0/t):4}.", "β = υ / c = {b:2}. (Häufiger Fehler: Δt<sub>0</sub> / Δt = {=t0/t:2} als Geschwindigkeit nehmen.)"],
+        } },
+      { // 4: yıldıza yolculukta yolcunun geçirdiği süre
+        vars: { s: { values: [1, 2] }, b: "pick(s, 0.6, 0.8)", g: "pick(s, 1.25, 5 / 3)", D: { values: [12, 24, 36, 48, 60] }, t: "D / b", t0: "t / g", d1: "D / b", d2: "D / b * g", d3: "D * b", d4: "D / b * b", d5: "D / (b * g * g)" },
+        where: [],
+        answer: "t0", decimals: 1, unit: { tr: "yıl", en: "years", de: "Jahre" },
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "Dünya'dan ölçülen uzaklığı {D} ışık yılı olan bir yıldıza, Dünya'ya göre sabit {b}c süratle giden bir uzay aracıyla yolculuk yapılıyor. Araçtaki yolcunun saatine göre yolculuk kaç yıl sürer? (Özel görelilik)",
+          "A spacecraft travels at a constant {b}c relative to the Earth to a star whose distance, measured from the Earth, is {D} light-years. How long does the journey take by the clock of a passenger on board, in years? (Special relativity)",
+          "Ein Raumschiff fliegt mit konstant {b}c relativ zur Erde zu einem Stern, dessen von der Erde aus gemessene Entfernung {D} Lichtjahre beträgt. Wie lange dauert die Reise nach der Uhr eines Passagiers an Bord, in Jahren? (Spezielle Relativitätstheorie)"),
+        steps: {
+          tr: ["Dünya'daki gözlemciye göre yolculuk süresi: Δt = D / υ = {D} / {b} = {t:1} yıl.", "Bu süre Dünya'nın saatinde geçen süredir; araçtaki saat yavaş gider: Δt<sub>0</sub> = Δt / γ, γ = {g:3}.", "Δt<sub>0</sub> = {t:1} / {g:3} = {t0:1} yıl. (Sık hata: Dünya'nın süresini cevap olarak vermek.)"],
+          en: ["Journey time for the observer on Earth: Δt = D / υ = {D} / {b} = {t:1} years.", "This is the time on the Earth's clock; the clock on board runs slow: Δt<sub>0</sub> = Δt / γ, γ = {g:3}.", "Δt<sub>0</sub> = {t:1} / {g:3} = {t0:1} years. (Common mistake: giving the Earth's time as the answer.)"],
+          de: ["Reisedauer für den Beobachter auf der Erde: Δt = D / υ = {D} / {b} = {t:1} Jahre.", "Das ist die Zeit der Erduhr; die Bordluhr geht langsamer: Δt<sub>0</sub> = Δt / γ, γ = {g:3}.", "Δt<sub>0</sub> = {t:1} / {g:3} = {t0:1} Jahre. (Häufiger Fehler: die Zeit der Erde als Antwort angeben.)"],
+        } },
+      { // 5: ikizlerin yaş farkı
+        vars: { s: { values: [1, 2] }, b: "pick(s, 0.6, 0.8)", g: "pick(s, 1.25, 5 / 3)", t0: { values: [12, 24, 36, 48, 60] }, dt: "t0 * (g - 1)", d1: "t0 * g", d2: "t0 / g", d3: "t0 * b", d4: "t0 * (1 - 1 / g)", d5: "t0 * (g - 1) * 2" },
+        where: [],
+        answer: "dt", decimals: 1, unit: { tr: "yıl", en: "years", de: "Jahre" },
+        distractors: ["d1", "d2", "d3", "d4", "d5"],
+        text: T(
+          "İkizlerden biri Dünya'da kalıyor, diğeri ışık hızının {b} katı ({b}c) sabit süratle giden bir uzay aracıyla yolculuğa çıkıp kendi saatine göre {t0} yıl sonra Dünya'ya dönüyor (hızlanma ve dönüş evreleri önemsenmiyor). Dönüşte Dünya'daki ikiz, yolcu ikizden kaç yıl daha yaşlıdır? (Özel görelilik)",
+          "One of a pair of twins stays on Earth; the other travels in a spacecraft at a constant {b}c and returns to Earth after {t0} years by their own clock (acceleration and turn-around phases are neglected). On the return, how many years older is the twin on Earth than the travelling twin? (Special relativity)",
+          "Von Zwillingen bleibt einer auf der Erde, der andere fliegt mit einem Raumschiff mit konstant {b}c und kehrt nach seiner eigenen Uhr nach {t0} Jahren zur Erde zurück (Beschleunigungs- und Wendephasen werden vernachlässigt). Um wie viele Jahre ist der Zwilling auf der Erde bei der Rückkehr älter als der reisende Zwilling? (Spezielle Relativitätstheorie)"),
+        steps: {
+          tr: ["Yolcu ikizin saatinde geçen süre özzamandır: Δt<sub>0</sub> = {t0} yıl. Dünya'daki ikiz için Δt = γ·Δt<sub>0</sub> ve γ = {g:3}.", "Δt = {g:3} · {t0} = {=t0*g:1} yıl.", "Yaş farkı = Δt − Δt<sub>0</sub> = {=t0*g:1} − {t0} = {dt:1} yıl."],
+          en: ["The time on the travelling twin's clock is the proper time: Δt<sub>0</sub> = {t0} years. For the twin on Earth Δt = γ·Δt<sub>0</sub> with γ = {g:3}.", "Δt = {g:3} · {t0} = {=t0*g:1} years.", "Age difference = Δt − Δt<sub>0</sub> = {=t0*g:1} − {t0} = {dt:1} years."],
+          de: ["Die Zeit auf der Uhr des reisenden Zwillings ist die Eigenzeit: Δt<sub>0</sub> = {t0} Jahre. Für den Zwilling auf der Erde gilt Δt = γ·Δt<sub>0</sub> mit γ = {g:3}.", "Δt = {g:3} · {t0} = {=t0*g:1} Jahre.", "Altersunterschied = Δt − Δt<sub>0</sub> = {=t0*g:1} − {t0} = {dt:1} Jahre."],
+        } },
+    ],
   });
 
   add({
@@ -420,6 +591,26 @@
       "Aralarında {d} m uzaklık bulunan, birbirine paralel iki iletken levha arasına {V} V'luk potansiyel farkı uygulanıyor. Levhalar arasındaki düzgün elektrik alanın büyüklüğü kaç V/m'dir?",
       "Two parallel conducting plates {d} m apart have a potential difference of {V} V. What is the magnitude of the uniform electric field between them, in V/m?",
       "Zwischen zwei parallelen leitenden Platten im Abstand {d} m liegt eine Spannung von {V} V. Wie groß ist das homogene elektrische Feld in V/m?"),
+    // Kurgular: levhalar, yağ damlası deneyi, toz tutucu (filtre), katot ışınları tüpü sapma plakaları, havada kıvılcım (kuru hava)
+    scenarios: [
+      {},
+      { text: T(
+        "Bir yağ damlası deneyinde, aralarında {d} m uzaklık bulunan yatay iki metal levhaya {V} V'luk gerilim uygulanıyor. Levhalar arasında asılı kalan damlanın bulunduğu yerdeki düzgün elektrik alanın büyüklüğü kaç V/m'dir?",
+        "In an oil-drop experiment, a voltage of {V} V is applied to two horizontal metal plates {d} m apart. What is the magnitude of the uniform electric field at the place where the drop hangs between the plates, in V/m?",
+        "Bei einem Öltröpfchenversuch liegt an zwei waagerechten Metallplatten im Abstand {d} m eine Spannung von {V} V. Wie groß ist das homogene elektrische Feld dort, wo das Tröpfchen zwischen den Platten schwebt, in V/m?") },
+      { text: T(
+        "Bir fabrika bacasındaki toz tutucuda aralarında {d} m uzaklık bulunan düşey iki metal levhaya {V} V'luk gerilim uygulanıyor. Levhaların arasından geçen toz zerreleri hangi büyüklükte düzgün bir alan içindedir? (V/m cinsinden)",
+        "In a dust precipitator in a factory chimney, a voltage of {V} V is applied across two vertical metal plates {d} m apart. What is the magnitude of the uniform field the dust particles pass through, in V/m?",
+        "In einem Staubfilter im Fabrikschornstein liegt an zwei senkrechten Metallplatten im Abstand {d} m eine Spannung von {V} V. Wie groß ist das homogene Feld, durch das die Staubteilchen laufen, in V/m?") },
+      { text: T(
+        "Eski bir osiloskop tüpünde elektron demetini düşey olarak saptıran, aralarında {d} m uzaklık bulunan iki sapma plakasına {V} V'luk gerilim uygulanıyor. Plakalar arasındaki düzgün alanın büyüklüğü kaç V/m'dir?",
+        "In an old oscilloscope tube, a voltage of {V} V is applied to the two deflection plates, {d} m apart, that deflect the electron beam vertically. What is the magnitude of the uniform field between the plates, in V/m?",
+        "In einer alten Oszilloskopröhre liegt an den beiden Ablenkplatten im Abstand {d} m, die den Elektronenstrahl senkrecht ablenken, eine Spannung von {V} V. Wie groß ist das homogene Feld zwischen den Platten, in V/m?") },
+      { text: T(
+        "Bir öğrenci, aralarında {d} m uzaklık bulunan iki yalıtkan saplı metal levhayı {V} V'luk bir yüksek gerilim kaynağına bağlıyor ve levhaların arasına küçük bir kâğıt parçası bırakıyor. Kâğıdın bulunduğu yerde levhalar arasındaki düzgün alanın büyüklüğü kaç V/m'dir?",
+        "A student connects two metal plates on insulating handles, {d} m apart, to a {V} V high-voltage supply and places a small scrap of paper between them. What is the magnitude of the uniform field between the plates where the paper lies, in V/m?",
+        "Eine Schülerin schließt zwei Metallplatten auf Isoliergriffen im Abstand {d} m an eine {V}-V-Hochspannungsquelle an und legt ein kleines Papierstück dazwischen. Wie groß ist das homogene Feld zwischen den Platten an der Stelle des Papiers, in V/m?") },
+    ],
   });
 
   QB.solve({
