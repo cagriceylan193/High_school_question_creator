@@ -77,4 +77,32 @@ S["fiz10-manyetizma-bobin-alan-zor"] = (s) => {
   return Math.abs(bobinMerkez(n1, s.I, s.L / 100) - bobinMerkez(n2, s.I, s.L / 100)) * 1e3;
 };
 
+S["fiz10-manyetizma-bobin-yazili"] = {
+  parts: {
+    0: (s) => s.N / (s.L / 100),
+    1: (s) => bobinMerkez(s.N / (s.L / 100), s.I, s.L / 100) * 1e3,
+    3: (s) => {   // L' = L/q, aynı B için akım: ikili aramayla
+      const B0 = bobinMerkez(s.N / (s.L / 100), s.I, s.L / 100), Ls = s.L / s.q / 100;
+      let lo = 0, hi = 1e3; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (bobinMerkez(s.N / Ls, m, Ls) < B0) lo = m; else hi = m; }
+      return (lo + hi) / 2;
+    },
+  },
+};
+
+// tel kuvveti: I·dl × B parçalarının vektörel toplamı (tel x ekseni boyunca, B z yönünde)
+function telKuvvet(I, L, B) {
+  const n = 1000, dl = [L / n, 0, 0], Bv = [0, 0, B]; let F = [0, 0, 0];
+  for (let i = 0; i < n; i++) { const c = cross(dl, Bv); F = F.map((x, j) => x + I * c[j]); }
+  return norm(F);
+}
+S["fiz10-manyetizma-tel-kuvvet-kolay"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return telKuvvet(s.IA, s.L / 100, s.BT) * 1e3;
+    case 2: return telKuvvet(s.IA, s.ell, s.BT);
+    case 3: return telKuvvet(s.IA, s.d / 100, s.BT);
+    case 4: return telKuvvet(s.IA, s.L / 100, s.Bm / 1000) * 1e3;
+    default: return telKuvvet(s.IA, s.L, s.Bu * 1e-6);
+  }
+};
+
 module.exports = S;

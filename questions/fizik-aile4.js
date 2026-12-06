@@ -359,4 +359,140 @@
       ],
     });
   }
+
+  // ---------- Aile "manyetizma-bobin" (açık uçlu / yazılı): sarım yoğunluğu, alan, kutup, kısaltılan bobinde akım ----------
+  { // blok kapsamı
+    const bobY = (f, v, ad, dek) => {
+      const s = f.svg(300, 150);
+      s.add(f.bobin(60, 40, 180, 50, 8, { akim: v.sg === 0 ? 1 : -1 }), f.text(150, 18, ad + ": N = " + v.N + " sarım", { halo: true }), f.text(40, 66, "X", { cls: "b", halo: true }), f.text(260, 66, "Y", { cls: "b", halo: true }), f.text(150, 108, "I = " + f.n(v.I) + " A", { halo: true }), f.dimH(60, 240, 134, "L = " + v.L + " cm", true));
+      if (dek) s.add(dek(f));
+      return s;
+    };
+    const wh = ["abs(n - round(n)) < 0.000001", "abs(100 * I2 - round(100 * I2)) < 0.000001"];
+    const gen = (N, L, I, q) => ({ N: { values: N }, L: { values: L }, I: { values: I }, q: { values: q }, sg: { values: [0, 1] }, n: "100 * N / L", Bm: "0.04 * pi * N * I / L", I2: "I / q" });
+    QB.add({
+      id: "fiz10-manyetizma-bobin-yazili", subject: "fizik", topic: "manyetizma", grade: 10, level: 2,
+      aile: "manyetizma-bobin",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "sarım/m", answer: "n", decimals: 0,
+          text: L3("Bobinin birim uzunluğundaki sarım sayısı (sarım yoğunluğu) n kaç sarım/m'dir?", "What is the number of turns per unit length n of the coil, in turns/m?", "Wie groß ist die Windungszahl pro Längeneinheit n der Spule in Windungen/m?"),
+          solution: L3("n = N / L = {N} / {=L/100:2} m = {n} sarım/m.", "n = N / L = {N} / {=L/100:2} m = {n} turns/m.", "n = N / L = {N} / {=L/100:2} m = {n} Windungen/m.") },
+        { kind: "number", points: 3, unit: "mT", answer: "Bm", decimals: 2,
+          text: L3("Bobinin içindeki orta bölgede manyetik alanın büyüklüğü kaç mT'dir?", "What is the magnitude of the magnetic field in the middle region inside the coil, in mT?", "Wie groß ist in mT der Betrag des Magnetfeldes im mittleren Bereich im Inneren der Spule?"),
+          partial: [{ points: 1, text: L3("B = μ₀·n·I bağıntısını yazar.", "Writes B = μ₀·n·I.", "Schreibt B = μ₀·n·I auf.") }],
+          solution: L3("B = μ₀·n·I = 4π·10⁻⁷ · {n} · {=I:2} T = {Bm:2} mT.", "B = μ₀·n·I = 4π·10⁻⁷ · {n} · {=I:2} T = {Bm:2} mT.", "B = μ₀·n·I = 4π·10⁻⁷ · {n} · {=I:2} T = {Bm:2} mT.") },
+        { kind: "select", points: 1,
+          text: L3("Şekilde ön yüzdeki tellerde akımın yönü oklarla gösterilmiştir. Bobinin X ucu hangi kutup gibi davranır?", "The arrows in the figure show the direction of the current in the front wires. Which pole does end X of the coil behave as?", "Die Pfeile in der Abbildung zeigen die Stromrichtung in den vorderen Windungen. Wie verhält sich das Ende X der Spule?"),
+          options: [L3("N kutbu", "N pole", "Nordpol"), L3("S kutbu", "S pole", "Südpol")],
+          answer: "if(sg == 0, 1, 2)",
+          solution: L3("Sağ el kuralı: dört parmak akımın dolandığı yönü gösterirse başparmak bobinin içindeki alan yönünü, yani N ucunu gösterir. Ön tellerde akım {if:sg == 0|aşağıdan yukarı|yukarıdan aşağı} olduğundan alan {if:sg == 0|sola (X ucuna)|sağa (Y ucuna)} doğrudur; X ucu {if:sg == 0|N|S} kutbu gibi davranır.", "Right-hand rule: if the fingers curl in the direction of the current, the thumb gives the field inside the coil, i.e. the N end. The current in the front wires runs {if:sg == 0|upwards|downwards}, so the field points {if:sg == 0|to the left (towards X)|to the right (towards Y)}; X behaves as the {if:sg == 0|N|S} pole.", "Rechte-Hand-Regel: Zeigen die Finger in Stromrichtung, zeigt der Daumen die Feldrichtung im Inneren, also den Nordpol. Der Strom in den vorderen Windungen läuft {if:sg == 0|aufwärts|abwärts}, das Feld zeigt also {if:sg == 0|nach links (zu X)|nach rechts (zu Y)}; X verhält sich wie der {if:sg == 0|Nord|Süd}pol.") },
+        { kind: "number", points: 3, unit: "A", answer: "I2", decimals: 2,
+          text: L3("Sarım sayısı değişmeden bobin L′ = L / {q} uzunluğuna sıkıştırılıyor. Bobinin içindeki alanın büyüklüğü ilk değerinde kalacaksa akım kaç A olmalıdır?", "Without changing the number of turns, the coil is compressed to a length L′ = L / {q}. What current, in A, keeps the field inside the coil at its original value?", "Ohne die Windungszahl zu ändern, wird die Spule auf die Länge L′ = L / {q} gestaucht. Welche Stromstärke in A hält das Feld im Inneren auf dem ursprünglichen Wert?"),
+          partial: [{ points: 1, text: L3("Sarım yoğunluğunun {q} katına çıktığını belirtir.", "States that the turn density becomes {q} times larger.", "Stellt fest, dass die Windungsdichte {q}-mal größer wird.") }],
+          solution: L3("n′ = N / L′ = {q}·n olur. B = μ₀·n′·I′ = μ₀·n·I ⇒ I′ = I / {q} = {=I:2} / {q} = {I2:2} A.", "n′ = N / L′ = {q}·n. B = μ₀·n′·I′ = μ₀·n·I ⇒ I′ = I / {q} = {=I:2} / {q} = {I2:2} A.", "n′ = N / L′ = {q}·n. B = μ₀·n′·I′ = μ₀·n·I ⇒ I′ = I / {q} = {=I:2} / {q} = {I2:2} A.") },
+      ],
+      scenarios: [
+        { // k1 laboratuvar bobini
+          vars: gen([400, 500, 800, 1000], [20, 25, 40, 50], [1, 2, 3, 4], [2, 4, 5]),
+          where: wh,
+          figure: (v, f) => bobY(f, v, "laboratuvar bobini"),
+          text: X((w) => w("Bir fizik laboratuvarında, uzunluğu L = {L} cm olan uzun bir makaraya N = {N} sarım yalıtkan tel sarılmıştır. Makaradan I = {I} A akım geçmektedir; ön yüzdeki tellerde akımın yönü şekilde oklarla verilmiştir. Bobinin sol ucu X, sağ ucu Y ile adlandırılmıştır. (μ₀ = 4π·10⁻⁷ T·m/A; bobin uzun kabul edilecek.)",
+            "In a physics lab N = {N} turns of insulated wire are wound on a long former of length L = {L} cm. The coil carries I = {I} A; the arrows in the figure show the current in the front wires. The left end of the coil is called X and the right end Y. (μ₀ = 4π·10⁻⁷ T·m/A; treat the coil as long.)",
+            "In einem Physiklabor sind N = {N} Windungen isolierten Drahtes auf einen langen Wickelkörper der Länge L = {L} cm gewickelt. Die Spule führt I = {I} A; die Pfeile in der Abbildung zeigen den Strom in den vorderen Windungen. Das linke Ende heißt X, das rechte Y. (μ₀ = 4π·10⁻⁷ T·m/A; die Spule gilt als lang.)")),
+        },
+        { // k2 röle bobini
+          vars: gen([1000, 1500, 2000, 3000], [2, 3, 4, 5], [0.1, 0.2, 0.5], [2, 4, 5]),
+          where: wh,
+          figure: (v, f) => bobY(f, v, "röle bobini"),
+          text: X((w) => w("Bir rölenin bobininde N = {N} sarım tel, L = {L} cm'lik bir uzunluğa düzgün sarılmıştır. Röle çalışırken bobinden I = {I} A akım geçer; ön yüzdeki tellerde akımın yönü şekilde oklarla verilmiştir. Sol uç X, sağ uç Y ile adlandırılmıştır. (μ₀ = 4π·10⁻⁷ T·m/A; demir çekirdeğin etkisi ve uç etkileri dikkate alınmayacak.)",
+            "The coil of a relay has N = {N} turns of wire wound evenly over a length L = {L} cm. While the relay operates the coil carries I = {I} A; the arrows in the figure show the current in the front wires. The left end is called X and the right end Y. (μ₀ = 4π·10⁻⁷ T·m/A; ignore the iron core and end effects.)",
+            "Die Spule eines Relais hat N = {N} Windungen, gleichmäßig auf einer Länge L = {L} cm gewickelt. Im Betrieb führt sie I = {I} A; die Pfeile in der Abbildung zeigen den Strom in den vorderen Windungen. Das linke Ende heißt X, das rechte Y. (μ₀ = 4π·10⁻⁷ T·m/A; Eisenkern und Randeffekte bleiben unberücksichtigt.)")),
+        },
+        { // k3 vinç elektromıknatısı
+          vars: gen([2000, 4000, 5000], [40, 50, 80], [5, 8, 10], [2, 4, 5]),
+          where: wh,
+          figure: (v, f) => bobY(f, v, "vinç elektromıknatısı"),
+          text: X((w) => w("Bir hurdalık vincinin elektromıknatısının sargısı, L = {L} cm uzunluğa sarılmış N = {N} sarımdan oluşur. Sargıdan I = {I} A akım geçer; ön yüzdeki tellerde akımın yönü şekilde oklarla verilmiştir. Sargının sol ucu X, sağ ucu Y ile adlandırılmıştır. (μ₀ = 4π·10⁻⁷ T·m/A; sargı hava çekirdekli ve uzun kabul edilecek.)",
+            "The winding of a scrapyard crane's electromagnet consists of N = {N} turns over a length L = {L} cm. It carries I = {I} A; the arrows in the figure show the current in the front wires. The left end of the winding is called X and the right end Y. (μ₀ = 4π·10⁻⁷ T·m/A; treat the winding as air-cored and long.)",
+            "Die Wicklung des Elektromagneten eines Schrottplatzkrans besteht aus N = {N} Windungen auf einer Länge L = {L} cm. Sie führt I = {I} A; die Pfeile in der Abbildung zeigen den Strom in den vorderen Windungen. Das linke Ende der Wicklung heißt X, das rechte Y. (μ₀ = 4π·10⁻⁷ T·m/A; die Wicklung gilt als luftgefüllt und lang.)")),
+        },
+        { // k4 kapı kilidi solenoidi
+          vars: gen([600, 800, 1200, 1500], [3, 4, 5, 6], [0.25, 0.5, 1, 2], [2, 4, 5]),
+          where: wh,
+          figure: (v, f) => bobY(f, v, "kilit solenoidi"),
+          text: X((w) => w("Bir kapı kilidinin solenoidinde N = {N} sarım tel, L = {L} cm'lik bir uzunluğa sarılmıştır. Kilit açılırken solenoidden I = {I} A akım geçer; ön yüzdeki tellerde akımın yönü şekilde oklarla verilmiştir. Sol uç X, sağ uç Y ile adlandırılmıştır. (μ₀ = 4π·10⁻⁷ T·m/A; uç etkileri ve çekirdek dikkate alınmayacak.)",
+            "The solenoid of a door lock has N = {N} turns of wire over a length L = {L} cm. While the lock opens it carries I = {I} A; the arrows in the figure show the current in the front wires. The left end is called X and the right end Y. (μ₀ = 4π·10⁻⁷ T·m/A; ignore end effects and the core.)",
+            "Der Solenoid eines Türschlosses hat N = {N} Windungen auf einer Länge L = {L} cm. Beim Öffnen führt er I = {I} A; die Pfeile in der Abbildung zeigen den Strom in den vorderen Windungen. Das linke Ende heißt X, das rechte Y. (μ₀ = 4π·10⁻⁷ T·m/A; Randeffekte und Kern bleiben unberücksichtigt.)")),
+        },
+        { // k5 öğrenci bobini (karton boru, pil)
+          vars: gen([200, 300, 400, 600], [10, 15, 20, 30], [0.5, 1, 1.5, 2], [2, 4, 5]),
+          where: wh,
+          figure: (v, f) => bobY(f, v, "karton boru bobini"),
+          text: X((w) => w("Bir öğrenci, uzunluğu L = {L} cm olan bir karton boruya N = {N} sarım bakır tel sarıp uçlarını bir pile bağlıyor; bobinden I = {I} A akım geçiyor. Ön yüzdeki tellerde akımın yönü şekilde oklarla verilmiştir. Bobinin sol ucu X, sağ ucu Y ile adlandırılmıştır. (μ₀ = 4π·10⁻⁷ T·m/A; bobin uzun kabul edilecek.)",
+            "A student winds N = {N} turns of copper wire on a cardboard tube of length L = {L} cm and connects its ends to a cell; the coil carries I = {I} A. The arrows in the figure show the current in the front wires. The left end of the coil is called X and the right end Y. (μ₀ = 4π·10⁻⁷ T·m/A; treat the coil as long.)",
+            "Eine Schülerin wickelt N = {N} Windungen Kupferdraht auf ein Papprohr der Länge L = {L} cm und schließt die Enden an eine Zelle an; die Spule führt I = {I} A. Die Pfeile in der Abbildung zeigen den Strom in den vorderen Windungen. Das linke Ende der Spule heißt X, das rechte Y. (μ₀ = 4π·10⁻⁷ T·m/A; die Spule gilt als lang.)")),
+        },
+      ],
+    });
+  }
+
+  // ---------- Aile "manyetizma-tel-kuvvet" (kolay): alana dik telin kuvveti F = B·I·L ----------
+  { // blok kapsamı
+        QB.add({
+      id: "fiz10-manyetizma-tel-kuvvet-kolay", subject: "fizik", topic: "manyetizma", grade: 10, level: 1,
+      aile: "manyetizma-tel-kuvvet",
+      unit: "N", decimals: 2,
+      steps: X((w) => [
+        w("SI birimleri: B = {BT} T, I = {IA} A, L = {Lm} m. (Akım alana diktir, sin90° = 1.)", "SI units: B = {BT} T, I = {IA} A, L = {Lm} m. (The current is perpendicular to the field, sin90° = 1.)", "SI-Einheiten: B = {BT} T, I = {IA} A, L = {Lm} m. (Der Strom steht senkrecht zum Feld, sin90° = 1.)"),
+        w("F = B·I·L = {BT} · {IA} · {Lm} = {=BT*IA*Lm:4} N = {F:2} {if:kurgu == 1|mN|{if:kurgu == 4|mN|N}}.", "F = B·I·L = {BT} · {IA} · {Lm} = {=BT*IA*Lm:4} N = {F:2} {if:kurgu == 1|mN|{if:kurgu == 4|mN|N}}.", "F = B·I·L = {BT} · {IA} · {Lm} = {=BT*IA*Lm:4} N = {F:2} {if:kurgu == 1|mN|{if:kurgu == 4|mN|N}}."),
+      ]),
+      scenarios: [
+        { // k1 kutuplar arasında bakır çubuk, mN
+          vars: { BT: { values: [0.05, 0.1, 0.2, 0.4] }, IA: { values: [2, 4, 5, 10] }, L: { values: [5, 8, 10, 20] }, Lm: "L / 100", F: "1000 * BT * IA * Lm" },
+          unit: "mN", answer: "F", distractors: ["F / 10", "F * 10", "F / 100", "F / 1000"],
+          figure: (v, f) => { const s = f.svg(300, 150); s.add(f.rect(70, 24, 160, 88, "ghost"), f.alanDik(86, 230, 40, 110, 60), f.akimTeli(30, 70, 270, 70, { et: "", off: -14 }), f.text(150, 12, "B = " + f.n(v.BT) + " T (kâğıda dik, içeri)", { halo: true }), f.text(50, 56, "I = " + v.IA + " A", { halo: true }), f.dimH(70, 230, 128, "L = " + v.L + " cm", true)); return s; },
+          text: X((w) => w("Bir mıknatısın kutupları arasındaki düzgün manyetik alan (B = {BT} T) kâğıt düzlemine diktir ve alan yalnızca L = {L} cm'lik bölgede vardır. Alana dik, yatay bir bakır çubuktan I = {IA} A akım geçiyor (şekil). Çubuğun alan içindeki L uzunluğuna etki eden manyetik kuvvetin büyüklüğü kaç mN'dir?",
+            "The uniform magnetic field between the poles of a magnet (B = {BT} T) is perpendicular to the page and exists only over a region of width L = {L} cm. A horizontal copper rod perpendicular to the field carries I = {IA} A (figure). What is the magnitude of the magnetic force on the length L of the rod inside the field, in mN?",
+            "Das homogene Magnetfeld zwischen den Polen eines Magneten (B = {BT} T) steht senkrecht zur Blattebene und besteht nur über einen Bereich der Breite L = {L} cm. Ein waagerechter Kupferstab senkrecht zum Feld führt I = {IA} A (Abbildung). Wie groß ist in mN die magnetische Kraft auf die Länge L des Stabes im Feld?")),
+        },
+        { // k2 hoparlör ses bobini: toplam tel boyu
+          vars: { BT: { values: [0.5, 0.8, 1, 1.2] }, IA: { values: [0.5, 1, 1.5, 2] }, ell: { values: [10, 12, 15, 20] }, Lm: "ell", F: "BT * IA * Lm" },
+          where: ex("F", 2),
+          unit: "N", answer: "F", distractors: ["F / 10", "F * 10", "F / 100", "F / 2"],
+          figure: (v, f) => { const s = f.svg(300, 150); s.add(f.rect(40, 24, 220, 100, "ghost"), f.alanDik(60, 260, 40, 110, 68), f.bobin(100, 52, 100, 44, 6, { akim: 1, uclar: 0 }), f.text(150, 138, "ses bobini: B = " + f.n(v.BT) + " T, I = " + f.n(v.IA) + " A", { halo: true })); return s; },
+          text: X((w) => w("Bir hoparlörün ses bobinindeki telin alan içinde kalan toplam uzunluğu ℓ = {ell} m'dir. Tel, her noktasında kendisine dik olan B = {BT} T'lık manyetik alan içindedir ve telden I = {IA} A akım geçmektedir. Bobine etki eden toplam manyetik kuvvetin büyüklüğü kaç N'dur?",
+            "The wire of a loudspeaker voice coil has a total length ℓ = {ell} m inside the field. At every point the wire is perpendicular to the magnetic field of B = {BT} T and carries I = {IA} A. What is the magnitude of the total magnetic force on the coil, in N?",
+            "Der Draht der Schwingspule eines Lautsprechers hat im Feld eine Gesamtlänge ℓ = {ell} m. An jeder Stelle steht er senkrecht zum Magnetfeld B = {BT} T und führt I = {IA} A. Wie groß ist die gesamte magnetische Kraft auf die Spule in N?")),
+        },
+        { // k3 ray üzerindeki çubuk
+          vars: { BT: { values: [0.1, 0.2, 0.5] }, IA: { values: [5, 10, 20] }, d: { values: [10, 20, 25, 30] }, Lm: "d / 100", F: "BT * IA * Lm" },
+          where: ex("F", 2),
+          unit: "N", answer: "F", distractors: ["F * 100", "F / 100", "F * 10", "F / 10"],
+          figure: (v, f) => { const s = f.svg(330, 160); s.add(f.rect(70, 24, 180, 100, "ghost"), f.alanDik(92, 250, 58, 100, 32), f.line(70, 40, 250, 40, "ln thick"), f.line(70, 108, 250, 108, "ln thick"), f.line(140, 40, 140, 108, "ln thick"), f.arrow(172, 98, 172, 50, "acc"), f.text(262, 74, "I = " + v.IA + " A", { a: "start", halo: true }), f.dimV(52, 40, 108, "d = " + v.d + " cm", true), f.text(160, 140, "B = " + f.n(v.BT) + " T (içeri)", { halo: true })); return s; },
+          text: X((w) => w("Birbirine paralel, yatay ve aralarındaki uzaklık d = {d} cm olan iki iletken ray üzerine dik duran bir bakır çubuktan I = {IA} A akım geçiyor. Raylar ve çubuk, düzleme dik, B = {BT} T'lık düzgün bir manyetik alan içindedir (şekil). Çubuğa etki eden manyetik kuvvetin büyüklüğü kaç N'dur?",
+            "A copper rod lying across two parallel horizontal conducting rails, d = {d} cm apart, carries I = {IA} A. The rails and rod are in a uniform magnetic field of B = {BT} T perpendicular to their plane (figure). What is the magnitude of the magnetic force on the rod, in N?",
+            "Ein Kupferstab liegt quer über zwei parallelen waagerechten Leiterschienen im Abstand d = {d} cm und führt I = {IA} A. Schienen und Stab befinden sich in einem homogenen Magnetfeld von B = {BT} T senkrecht zu ihrer Ebene (Abbildung). Wie groß ist die magnetische Kraft auf den Stab in N?")),
+        },
+        { // k4 akım terazisi
+          vars: { Bm: { values: [50, 100, 200] }, IA: { values: [0.5, 1, 2, 3] }, L: { values: [2, 4, 5] }, BT: "Bm / 1000", Lm: "L / 100", F: "1000 * BT * IA * Lm" },
+          where: ex("F", 2),
+          unit: "mN", answer: "F", distractors: ["F / 10", "F * 10", "F / 1000", "F * 1000"],
+          figure: (v, f) => { const s = f.svg(300, 165); s.add(f.rect(40, 66, 220, 68, "ghost"), f.alanDik(52, 260, 76, 130, 44), f.polyline([[100, 16], [100, 98], [200, 98], [200, 16]], "ln thick"), f.arrow(128, 90, 172, 90, "acc"), f.text(150, 54, "I = " + f.n(v.IA) + " A", { halo: true }), f.dimH(100, 200, 148, "L = " + v.L + " cm", true), f.text(236, 150, "B = " + v.Bm + " mT", { halo: true })); return s; },
+          text: X((w) => w("Bir akım terazisinde, dikdörtgen biçimli bir tel çerçevenin alt kenarı (uzunluğu L = {L} cm) kâğıt düzlemine dik B = {Bm} mT'lık düzgün bir manyetik alanın içindedir; çerçevenin diğer kenarları alanın dışındadır (şekil). Çerçeveden I = {IA} A akım geçerken alt kenara etki eden manyetik kuvvetin büyüklüğü kaç mN'dur?",
+            "In a current balance the lower side (length L = {L} cm) of a rectangular wire frame lies in a uniform magnetic field of B = {Bm} mT perpendicular to the page, while the other sides are outside the field (figure). With I = {IA} A in the frame, what is the magnitude of the magnetic force on the lower side, in mN?",
+            "In einer Stromwaage liegt die untere Seite (Länge L = {L} cm) eines rechteckigen Drahtrahmens in einem homogenen Magnetfeld von B = {Bm} mT senkrecht zur Blattebene; die übrigen Seiten liegen außerhalb des Feldes (Abbildung). Wie groß ist in mN die magnetische Kraft auf die untere Seite bei I = {IA} A im Rahmen?")),
+        },
+        { // k5 Dünya alanında uzun havai tel, μT
+          vars: { Bu: { values: [30, 40, 50, 60] }, IA: { values: [100, 200, 500] }, L: { values: [50, 100, 200] }, BT: "Bu / 1000000", Lm: "L", F: "BT * IA * Lm" },
+          where: ex("F", 2),
+          unit: "N", answer: "F", distractors: ["F * 1000", "F / 1000", "F * 1000000", "F / 10"],
+          figure: (v, f) => { const s = f.svg(300, 165); s.add(f.alanDik(60, 250, 22, 130, 100), f.kule(40, 70, 132), f.kule(260, 70, 132), f.line(40, 76, 260, 76, "ln thick"), f.arrow(120, 90, 180, 90, "acc"), f.text(150, 50, "I = " + v.IA + " A", { halo: true }), f.ground(20, 280, 132), f.dimH(40, 260, 150, "L = " + v.L + " m", true), f.text(150, 106, "B = " + v.Bu + " μT (dik, içeri)", { halo: true })); return s; },
+          text: X((w) => w("İki direk arasında yatay olarak gerilmiş, L = {L} m uzunluğunda bir iletkenden I = {IA} A akım geçiyor. İletkenin bulunduğu yerde Dünya'nın manyetik alanı B = {Bu} μT'dır ve iletkene diktir (şekil). İletkene etki eden manyetik kuvvetin büyüklüğü kaç N'dur?",
+            "A conductor of length L = {L} m stretched horizontally between two poles carries I = {IA} A. At its location Earth's magnetic field is B = {Bu} μT, perpendicular to the conductor (figure). What is the magnitude of the magnetic force on the conductor, in N?",
+            "Ein waagerecht zwischen zwei Masten gespannter Leiter der Länge L = {L} m führt I = {IA} A. Am Ort des Leiters beträgt das Erdmagnetfeld B = {Bu} μT, senkrecht zum Leiter (Abbildung). Wie groß ist die magnetische Kraft auf den Leiter in N?")),
+        },
+      ],
+    });
+  }
 })();
