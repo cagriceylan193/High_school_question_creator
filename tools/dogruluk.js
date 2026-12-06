@@ -2229,7 +2229,26 @@ const SOLVERS = {
       return { K: d(s.xK, s.yK), L: d(s.xL, s.yL), M: d(s.xM, s.yM) };
     },
   },
-  "yazili-madde-tasirma-ozkutle": { parts: { 0: (s) => s.m / s.V, 2: (s) => s.M / (s.m / s.V) } },
+  "yazili-madde-tasirma-ozkutle": {
+    // kurgu 2: içi boş demir küre (0: ortalama özkütle, 2: boşluk); 3: yüzen tahta (0: özkütle, 1: taşan su = m, 2: batan %); 4: Cu + L birlikte (0: V_K, 1: d_L); 5: zeytinyağı (0: V, 1: d)
+    parts: {
+      0: (s) => { const k = s.kurgu || 1;
+        if (k === 2) return s.mm / s.V;
+        if (k === 3) return s.m / (s.a * s.b * s.c);
+        if (k === 4) return s.mK / 8.9;
+        if (k === 5) return s.mt / 0.92;
+        return s.m / s.V; },
+      1: (s) => { const k = s.kurgu || 1;
+        if (k === 3) return s.m / 1;                                          // yüzen: taşan su kütlesi = m, d_su = 1
+        if (k === 4) return s.mL / (s.Vt - s.mK / 8.9);
+        if (k === 5) return s.m / (s.mt / 0.92); return undefined; },
+      2: (s) => { const k = s.kurgu || 1;
+        if (k === 2) return s.V - s.mm / 7.9;
+        if (k === 3) return (100 * (s.m / 1)) / (s.a * s.b * s.c);
+        if (k === 4 || k === 5) return undefined;                              // seçmeli madde: çözücüde yok
+        return s.M / (s.m / s.V); },
+    },
+  },
   // --- madde ve özellikleri, 3. tur (fizik-madde-gel3.js): ikiye bölme, gözenek hacmi, grafik noktaları, kap kap hesap ---
   "fiz9-madde-salamura-su-ekleme": (s) => {
     // kurgu 2: su eklenince özkütle; 3: eklenecek tuz (hacim sabit); 4: buharlaşan su; 5: seyrek tuzlu su hacmi
@@ -4227,6 +4246,7 @@ function run(QB, opts = {}) {
       } else if (solver && solver.parts && kind === "yazili") {
         for (const [j, f] of Object.entries(solver.parts)) {
           const p = inst.parts[j], want = f(inst.scope);
+          if (want === undefined && p && p.kind === "select") continue;   // seçmeli madde: bağımsız hesap yok
           if (!p || p.kind !== "number" || !close(p.answer, want, p.d + 1)) err(`${tpl.id}: ${Number(j) + 1}. madde bağımsız hesap ${want}, şablonun cevabı ${p && p.answer}`);
         }
         if (i === 0) solved++;
