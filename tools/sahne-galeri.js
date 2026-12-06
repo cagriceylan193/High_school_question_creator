@@ -48,6 +48,7 @@ const ORNEK = [
   ["ampermetre", "Devre", 80, 60, `f.ampermetre(40, 30, { cls: "b" })`],
   ["voltmetre", "Devre", 80, 60, `f.voltmetre(40, 30, { cls: "b" })`],
   ["kondansator", "Devre", 160, 70, `f.kondansator(20, 140, 45, "C")`],
+  ["karisikDevre", "Devre", 0, 0, `f.karisikDevre({ R1: "R_1 = 4 Ω", R2: "R_2 = 6 Ω", R3: "R_3 = 3 Ω", V: "12 V", anahtar: "open", anahtarEt: "S (açık)" })`],
   ["diyot", "Devre", 160, 60, `f.line(20, 30, 60, 30) + f.diyot(60, 30) + f.line(84, 30, 140, 30)`],
   ["reosta", "Devre", 200, 80, `f.reosta(20, 180, 35, "R")`],
   ["devreTel", "Devre", 240, 150, `f.devreTel([[70, 120], [40, 120], [40, 30], [200, 30], [200, 120], [110, 120]], [[120, 30], [120, 120]]) + f.battery(70, 120, 110, 120) + f.ampul(160, 30) + f.line(120, 30, 120, 120)`],
@@ -75,6 +76,36 @@ const ORNEK = [
   ["makara", "Mekanik", 160, 140, `f.tavan(40, 120, 12) + f.line(80, 12, 80, 40) + f.makara(80, 52, 18) + f.line(62, 52, 62, 120) + f.line(98, 52, 98, 95) + f.box(50, 110, 24, 20, "m")`],
   ["egikDuzlem", "Mekanik", 280, 150, `f.egikDuzlem({ x: 30, yb: 130, L: 220, aci: 30, zemin: true, aciEt: "30°", blok: { s: 0.55, et: "m" } })`],
   ["egikNokta", "Mekanik", 280, 150, `(() => { const o = { x: 30, yb: 130, L: 220, aci: 25, yon: -1 }; const [x, y] = f.egikNokta(o, 0.8); return f.egikDuzlem(o) + f.dot(x, y, 4) + f.text(x + 10, y - 10, "K", { a: "start" }); })()`],
+  // Tork
+  ["kaldirac", "Tork", 340, 230, `f.kaldirac({ cx: 170, y: 90, sol: 130, sag: 110, ad: "O", yukler: [{ a: -110, tur: "kisi", et: "40 kg" }, { a: 90, tur: "kutu", et: "60 kg" }], kol: [{ a: -110, et: "d₁ = 2 m" }, { a: 90, et: "d₂ = ?" }] })`],
+  ["kaldirac", "Tork", 340, 230, `f.kaldirac({ cx: 170, y: 90, sol: 140, sag: 120, aci: -8, ad: "O", yukler: [{ a: -120, tur: "asili", et: "m₁" }], oklar: [{ a: 110, yon: -1, boy: 40, et: "F" }], kol: [{ a: -120, et: "30 cm" }, { a: 110, et: "60 cm" }] })`],
+  ["elArabasi", "Tork", 340, 190, `f.elArabasi({ x: 250, yz: 150, yuk: "80 kg", F: "F = ?", ad: "O", d1: "0,4 m", d2: "1,2 m" })`],
+  ["cubukIp", "Tork", 340, 190, `f.cubukIp({ xw: 40, y: 110, L: 220, ip: [40, 30], ad: "O", ipEt: "T", aciEt: "30°", yukler: [{ a: 150, et: "m = 10 kg" }] })`],
+  // Momentum
+  ["arabaDizisi", "Momentum", 340, 110, `f.arabaDizisi({ x1: 14, x2: 326, yz: 90, araclar: [{ x: 80, tur: "cart", w: 50, h: 26, et: "2m", v: "3v", yon: 1 }, { x: 230, tur: "ball", r: 11, et: "m", v: "v = 0", yon: 0 }] })`],
+  ["onceSonra", "Momentum", 0, 0, `f.onceSonra({ W: 340, once: [{ x: 80, tur: "cart", w: 50, h: 26, et: "2m", v: "3v", yon: 1 }, { x: 230, tur: "cart", w: 50, h: 26, et: "m", v: "v", yon: -1 }], sonra: [{ x: 150, tur: "cart", w: 50, h: 26, et: "2m", v: "?", yon: 1 }, { x: 200, tur: "cart", w: 50, h: 26, et: "m", v: "?", yon: 1 }] })`],
+  ["onceSonra", "Momentum", 0, 0, `f.onceSonra({ W: 340, once: [{ x: 70, tur: "ball", r: 12, et: "3m", v: "4 m/s", yon: 1 }, { x: 200, tur: "ball", r: 8, et: "m", v: "v = 0", yon: 0 }], sonra: [{ x: 120, tur: "ball", r: 12, et: "3m", v: "v₁", yon: 1 }, { x: 260, tur: "ball", r: 8, et: "m", v: "v₂", yon: 1 }], etOnce: "Çarpışmadan önce", etSonra: "Çarpışmadan sonra" })`],
+  // Dalga
+  ["ipAtmasi", "Dalga", 340, 130, `f.ipAtmasi({ x1: 20, x2: 300, y: 70, uc: "sabit", denge: true, atmalar: [{ x: 100, A: 34, s: 16, yon: 1, et: "v" }] })`],
+  ["ipAtmasi", "Dalga", 340, 130, `f.ipAtmasi({ x1: 20, x2: 300, y: 70, uc: "serbest", denge: true, atmalar: [{ x: 90, A: 30, s: 14, yon: 1 }, { x: 130, A: -30, s: 14, yon: -1 }] })`],
+  ["suDalgaLegeni", "Dalga", 340, 170, `f.suDalgaLegeni({ x: 20, y: 34, w: 300, h: 110, xb: 170, lam1: 30, lam2: 16, et1: "derin", et2: "sığ", lamEt1: "λ₁", lamEt2: "λ₂", ok: true })`],
+  ["suDalgaLegeni", "Dalga", 340, 170, `f.suDalgaLegeni({ x: 20, y: 20, w: 300, h: 130, xb: 170, lam1: 34, lam2: 20, aci1: 35, et1: "derin", et2: "sığ", normal: true, ok: true, adAci1: "θ₁", adAci2: "θ₂" })`],
+  ["girisimKaynak", "Dalga", 340, 220, `f.girisimKaynak({ x: 10, y: 10, w: 320, h: 200, s1: [130, 30], s2: [210, 30], lam: 26, n: 5, cizgi: true, ad1: "S₁", ad2: "S₂", P: [190, 150, "P"] })`],
+  // Enerji ve atış
+  ["kaykayYolu", "Enerji ve atış", 340, 190, `f.kaykayYolu({ x0: 20, x1: 320, yb: 150, h: 110, profil: "vadi", nesne: [{ x: 60, tur: "top", et: "A" }, { x: 170, tur: "top", et: "B" }], seviye: [{ y: 40, x1: 20, x2: 60 }, { y: 150, x1: 20, x2: 60 }], olcu: [{ x: 36, y1: 40, y2: 150, et: "h" }] })`],
+  ["kaykayYolu", "Enerji ve atış", 340, 190, `f.kaykayYolu({ x0: 20, x1: 320, yb: 150, h: 100, profil: "rampa", rw: 150, nesne: [{ x: 50, tur: "kaykay", et: "m" }], olcu: [{ x: 30, y1: 50, y2: 150, et: "h = 5 m" }] })`],
+  ["profilY", "Enerji ve atış", 340, 190, `(() => { const o = { x0: 20, x1: 320, yb: 160, h: 90, profil: "cember" }; return f.kaykayYolu(o) + f.dot(120, f.profilY(o, 120), 4) + f.text(132, f.profilY(o, 120) - 8, "B", { halo: true }); })()`],
+  ["yayAtici", "Enerji ve atış", 340, 190, `f.yayAtici({ xW: 20, yz: 140, xb: 56, bw: 40, bh: 28, tur: "wood", ad: "m", x2: 320, xDoga: 76, xEt: "x = 10 cm", purus: [110, 190], purusEt: "sürtünmeli", rampa: { x: 210, L: 100, aci: 30, et: "h" } })`],
+  ["atisYorungesi", "Enerji ve atış", 340, 200, `f.atisYorungesi({ x0: 70, yb: 160, R: 200, aci: 45, vek: [{ t: 0, tur: "bilesen", et: "v₀", etx: "v₀ₓ", ety: "v₀ᵧ" }, { t: 0.5, tur: "v", et: "v" }], olcuR: "R", olcuH: "H", adAci: "θ" })`],
+  ["atisYorungesi", "Enerji ve atış", 340, 200, `f.atisYorungesi({ x0: 96, yb: 170, R: 200, aci: 0, h0: 100, vek: [{ t: 0.5, tur: "bilesen", et: "v", etx: "vₓ", ety: "vᵧ" }], olcuR: "x = ?", olcuH0: "h = 80 m" })`],
+  ["dusayAtis", "Enerji ve atış", 0, 0, `f.dusayAtis({ obj: "top", v0: "v₀ = 20 m/s", q: "h = ?", g: "g = 10 m/s²" })`],
+  // Hareket
+  ["bagil", "Hareket", 360, 230, `f.bagil({ x1: 10, x2: 350, y0: 70, araclar: [{ x: 40, serit: 0, et: "K", v: "20 m/s", yon: 1 }, { x: 200, serit: 1, et: "L", v: "30 m/s", yon: -1 }], gozlemci: { x: 300, et: "gözlemci" }, olcu: [{ xa: 63, xb: 223, serit: 1, et: "d = 120 m" }] })`],
+  ["ikiArac", "Hareket", 0, 0, `f.ikiArac({ ayniYon: true, vK: "20 m/s", vL: "15 m/s", d: "100 m" })`],
+  ["sayiDogrusuSahne", "Hareket", 0, 0, `f.sayiDogrusuSahne({ kind: "cart", zem: "beton", ow: 30, oh: 20, pts: [{ x: -10, n: "K" }, { x: 20, n: "L" }, { x: 5, n: "M" }] })`],
+  // Basınç
+  ["kapSekilleri", "Basınç", 360, 190, `f.kapSekilleri({ x: 30, yb: 150, h: 110, kaplar: [{ sekil: "silindir", et: "K" }, { sekil: "koni", et: "L" }, { sekil: "ters", et: "M" }, { sekil: "boyun", et: "N" }], seviye: true, seviyeEt: "h", derinlik: { et: "h" } })`],
+  ["silindirSahne", "Basınç", 0, 0, `f.silindirSahne(320, 100, [{ x: 50, kat: [{ v: 40, cls: "liq", et: "su" }], okuma: [{ v: 40, et: "40 cm³" }] }, { x: 215, kat: [{ v: 40, cls: "liq" }], cisim: { v: 20, kind: "kure" }, M: "? g" }])`],
   // BHH
   ["yayCiz", "BHH", 220, 50, `f.yayCiz(10, 25, 210, 25)`],
   ["yatayYay", "BHH", 330, 110, `f.yatayYay({ xW: 24, yZ: 84, xc: 200, bw: 46, bh: 28, tur: "cart", ad: "m", zemin: "plain", xEnd: 322, xO: 160, adO: "x = 0", A: 40, adA: "A" })`],
@@ -96,6 +127,7 @@ const ORNEK = [
   ["mercekSekli", "Akışkan ve optik", 0, 0, `f.mercekSekli({ f: 10, u: 25, nesne: "mum", perde: true })`],
   ["kureselAynaSekli", "Akışkan ve optik", 0, 0, `f.kureselAynaSekli({ f: 10, u: 25, uV: "25", fEt: "f = 10 cm", ho: 16 })`],
   // Isı
+  ["ikiGrafik", "Isı", 300, 190, `f.ikiGrafik({ x: 50, y: 20, w: 170, h: 130, xmax: 10, ymax: 60, xticks: [5, 10], yticks: [20, 40], fx: f.n, fy: f.n, xLabel: "t (dk)", yLabel: "T (°C)" }, [[0, 20], [10, 60]], [[0, 20], [10, 40]])`],
   ["termometre", "Isı", 60, 140, `f.termometre(30, 10, 100, 0.6, "T")`],
   ["buzKup", "Isı", 60, 50, `f.buzKup(20, 20)`],
   ["buhar", "Isı", 60, 50, `f.buhar(30, 45)`],
@@ -135,8 +167,8 @@ const ORNEK = [
   ["vektorOk", "Vektör", 200, 110, `f.grid(10, 10, 9, 4, 20) + f.vektorOk(30, 90, 130, 30, "K") + f.vektorOk(130, 30, 190, 30, "L")`],
   ["vektorIzgara", "Vektör", 360, 170, `f.vektorIzgara({ x: 10, y: 10, cols: 16, rows: 6, c: 20, vektorler: [["K", 1, 5, 3, 4], ["L", 6, 2, 4, 0], ["M", 12, 1, 2, -3]], olcek: "1 kare = 2 N", eksen: true })`],
   // Atom ve modern fizik
-  ["enerjiDuzeyleri", "Atom ve modern", 300, 200, `f.enerjiDuzeyleri({ x: 80, y: 15, w: 140, h: 165, duzeyler: [[-13.6, "n = 1"], [-3.4, "n = 2"], [-1.51, "n = 3"], [0, "n = ∞"]], gecisler: [[2, 0, "12,09 eV"], [1, 0], [0, 1]] })`],
-  ["fotoelektrik", "Atom ve modern", 260, 160, `f.fotoelektrik({ x: 70, y: 30, devre: true, et: { katot: "K", anot: "A", isik: "ışık" } })`],
+  ["enerjiDuzeyleri", "Atom ve modern", 300, 200, `f.enerjiDuzeyleri({ x: 80, y: 15, w: 140, h: 165, duzeyler: [[-13.6, "n = 1"], [-3.4, "n = 2"], [-1.51, "n = 3"], [0, "n = ∞"]], gecisler: [[2, 0, "12,09 eV"], [1, 0, "10,2 eV"], [0, 1, "10,2 eV"]], etDik: true })`],
+  ["fotoelektrik", "Atom ve modern", 260, 160, `f.fotoelektrik({ x: 70, y: 30, devre: true, etAlt: true, et: { katot: "K", anot: "A", isik: "ışık" } })`],
   ["atomModeli", "Atom ve modern", 200, 160, `f.atomModeli(100, 85, { n: 3, cekirdek: "+", elektron: [[1, 30], [2, 150], [3, 280]], et: "Bohr modeli" })`],
 ];
 

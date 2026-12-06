@@ -1063,9 +1063,12 @@
   }
 
   // --- Atom ve modern fizik ----------------------------------------------------
+  // dikMetin(x, y, s, size): 90° döndürülmüş (aşağıdan yukarı) halo'lu yazı; x,y yazının merkezi. (transform önce yazılır: v2 klampMetin dokunmaz.)
+  const dikMetin = (x, y, s, size = 11) => `<text transform="rotate(-90 ${r(x)} ${r(y)})" x="${r(x)}" y="${r(y)}" text-anchor="middle" dominant-baseline="central" class="halo" font-size="${size}">${label(s)}</text>`;
   // enerjiDuzeyleri(o): yatay enerji düzeyleri (ölçekli) + geçiş okları.
   //   o: {x, y (üst), w, h, duzeyler: [[E, et], …] (E sayı, et sağdaki ad ör. "n = 2"), Emin, Emax (ölçek; varsayılan min/max E),
   //       gecisler: [[i, j, et?], …] (i → j düzey indisi; aşağı = yayınma, yukarı = soğurma), birim = "eV", fmt (E biçimi; varsayılan this.n)}
+  //   etDik: true → geçiş etiketleri 90° döndürülmüş, okun soluna (yan oklarla çakışmaz); varsayılan: okun sağında düz yazı.
   function enerjiDuzeyleri(o) {
     const fmt = o.fmt || (this && this.n) || String, D = o.duzeyler, Es = D.map((d) => d[0]);
     const lo = o.Emin != null ? o.Emin : Math.min(...Es), hi = o.Emax != null ? o.Emax : Math.max(...Es);
@@ -1078,12 +1081,13 @@
     const G = o.gecisler || [];
     G.forEach(([i, j, et], k) => {
       const x = o.x + (o.w * (k + 1)) / (G.length + 1), y1 = Y(D[i][0]), y2 = Y(D[j][0]);
-      g += arrow(x, y1, x, y2, "acc", 8) + (et ? text(x + 5, (y1 + y2) / 2, et, { a: "start", halo: true, size: 11 }) : "");
+      g += arrow(x, y1, x, y2, "acc", 8) + (et ? (o.etDik ? dikMetin(x - 7, (y1 + y2) / 2, et, 11) : text(x + 5, (y1 + y2) / 2, et, { a: "start", halo: true, size: 11 })) : "");
     });
     return g;
   }
   // fotoelektrik(o): fotosel — vakum tüpü, solda katot (ışık alan levha), sağda anot; gelen ışık dalgalı oklarla, sökülen elektronlar.
   //   o: {x, y (tüp sol üst), w = 150, h = 80, isik = 3 (gelen ışık oku sayısı; 0 yok), elektron = 2, et: {katot, anot, isik} (etiketler), devre (true: alttan pil + ampermetre)}
+  //   etAlt: true → K/A etiketleri tüpün altında, elektrot hizasında (varsayılan: tüp kenarının içinde, tüpe değer).
   function fotoelektrik(o) {
     const w = o.w || 150, h = o.h || 80, x = o.x, y = o.y, xk = x + 22, xa = x + w - 22, ym = y + h / 2, et = o.et || {};
     let g = rect(x, y, w, h, "ghost", h / 2) + line(xk, y + 14, xk, y + h - 14, "ln thick") + line(xa, y + 18, xa, y + h - 18, "ln thick");
@@ -1104,8 +1108,13 @@
       const yb = y + h + 30, m = (xk + xa) / 2;
       g += polyline([[xk, y + h - 14], [xk, yb], [m - 40, yb]]) + battery(m - 40, yb, m - 4, yb) + line(m - 4, yb, m + 14, yb) + ampermetre(m + 26, yb) + polyline([[m + 38, yb], [xa, yb], [xa, y + h - 18]]);
     }
-    if (et.katot) g += text(xk - 6, y + h - 8, et.katot, { cls: "mut", a: "end" });
-    if (et.anot) g += text(xa + 6, y + h - 10, et.anot, { cls: "mut", a: "start" });
+    if (o.etAlt) {
+      if (et.katot) g += text(xk - 8, y + h + 12, et.katot, { cls: "mut", a: "end" });
+      if (et.anot) g += text(xa + 8, y + h + 12, et.anot, { cls: "mut", a: "start" });
+    } else {
+      if (et.katot) g += text(xk - 6, y + h - 8, et.katot, { cls: "mut", a: "end" });
+      if (et.anot) g += text(xa + 6, y + h - 10, et.anot, { cls: "mut", a: "start" });
+    }
     if (et.isik && n) g += text(xk - 52, ym - 54, et.isik, { cls: "mut", a: "start" });
     return g;
   }
@@ -1281,4 +1290,347 @@
     return s;
   }
   Object.assign(root.QB_FIG, { ikiGrafik, ikiArac, karisikDevre, sayiDogrusuSahne, silindirSahne, dusayAtis });
+
+  // --- Yeni sahneler (K13): tork, momentum, dalga, enerji, atış, basınç, bağıl hareket. Hepsi SVG parça metni döndürür (s.add içine);
+  //   boyutları çağıran seçer. Etiketler halo'lu; konumlar px (SVG y aşağı). ---
+  // kaldirac(o): dayanak üzerinde (tahterevalli/kaldıraç/terazi) çubuk + yükler + kuvvet okları + isteğe bağlı kol uzunluğu ölçüleri.
+  //   o: {cx, y (dayanak noktasının üstündeki çubuk ekseni y), sol, sag (dayanaktan uç uzaklıkları px), aci (°, + → sağ uç yukarı), th = 8 (çubuk kalınlığı),
+  //       dayanak: "ucgen" (varsayılan; altında zemin çizgisi) | "yok", ad (dayanak etiketi, örn. "O"), zemin (false: zemin çizgisi yok),
+  //       yukler: [{a (dayanaktan çubuk boyunca px; − sol), tur: "kutu" | "top" | "kisi" | "asili", et, w = 28, h = 24}],
+  //       oklar: [{a, yon: 1 (aşağı) | −1 (yukarı), boy = 36, et}] (çubuğa uygulanan kuvvet),
+  //       kol: [{a, et}] (zemin altında dayanaktan o noktaya yatay uzaklık ölçüsü; satırlar otomatik alt alta)}
+  function kaldirac(o) {
+    const F = kendi(this), th = o.th || 8, a = ((o.aci || 0) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const B = (u) => [o.cx + u * ca, o.y - u * sa], nx = sa * (th / 2), ny = ca * (th / 2);
+    const yz = o.y + th / 2 + 34;
+    let g = "";
+    if (o.dayanak !== "yok") {
+      g += F.poly([[o.cx, o.y + th / 2], [o.cx - 15, yz], [o.cx + 15, yz]], "obj");
+      if (o.zemin !== false) g += F.ground(o.cx - o.sol - 14, o.cx + o.sag + 14, yz);
+      if (o.ad) g += F.text(o.cx, yz + 16, o.ad, { cls: "b", halo: true });
+    }
+    const [lx, ly] = B(-o.sol), [rx, ry] = B(o.sag);
+    g += F.poly([[lx - nx, ly - ny], [rx - nx, ry - ny], [rx + nx, ry + ny], [lx + nx, ly + ny]], "obj") + F.dot(o.cx, o.y, 2.5);
+    for (const u of o.yukler || []) {
+      const [x, y] = B(u.a), yb = y - ny - 0.5, tur = u.tur || "kutu", h = u.h || 24, w = u.w || (tur === "kutu" && u.et ? Math.max(28, 8 * String(u.et).length + 12) : 28);
+      if (tur === "kutu") g += F.rect(x - w / 2, yb - h, w, h, "obj") + (u.et ? F.text(x, yb - h / 2, u.et, { halo: true }) : "");
+      else if (tur === "top") g += F.circle(x, yb - h / 2, h / 2) + (u.et ? F.text(x, yb - h - 10, u.et, { halo: true }) : "");
+      else if (tur === "kisi") g += F.kisi(x, yb, h * 1.8, u.a < 0 ? 1 : -1) + (u.et ? F.text(x, yb - h * 1.8 - 10, u.et, { halo: true }) : "");
+      else g += F.line(x, y + ny, x, y + ny + 14) + F.nesne("weight", x - w / 2, y + ny + 14, w, h, "") + (u.et ? F.text(x + w / 2 + 6, y + ny + 14 + h / 2, u.et, { a: "start", halo: true }) : "");
+    }
+    for (const k of o.oklar || []) {
+      const [x, y] = B(k.a), L = k.boy || 36;
+      if ((k.yon || 1) > 0) g += F.arrow(x, y - ny - L - 2, x, y - ny - 1, "acc", 8) + (k.et ? F.text(x + 6, y - ny - L - 6, k.et, { a: "start", cls: "b", halo: true }) : "");
+      else g += F.arrow(x, y + ny + L + 2, x, y + ny + 1, "acc", 8) + (k.et ? F.text(x + 6, y + ny + L + 8, k.et, { a: "start", cls: "b", halo: true }) : "");
+    }
+    (o.kol || []).forEach((k, i) => {
+      const x = B(k.a)[0], yy = yz + 36 + 20 * i;
+      g += F.dashed(x, (o.yukler || []).some((u) => u.a === k.a && u.tur === "asili") ? B(k.a)[1] + ny + 38 : B(k.a)[1] + ny, x, yy);
+      g += x < o.cx ? F.dimH(x, o.cx, yy, k.et, false, true) : F.dimH(o.cx, x, yy, k.et, false, true);
+    });
+    return g;
+  }
+  // elArabasi(o): el arabası (yandan, ön tekerlek sağda) — tork/kaldıraç: dayanak = tekerlek ekseni.
+  //   o: {x (ön tekerlek merkezi), yz (zemin y), yuk (yük etiketi; yük tepside kutu), F (el kuvveti etiketi; yukarı ok), ad (eksen etiketi, örn. "O"),
+  //       d1, d2 (ölçü etiketleri: eksenden yükün ağırlık merkezine ve ele yatay uzaklık; yukarıda iki ölçü satırı)}.  Tekerlekten ele ≈ 118 px, yük merkezi ≈ 34 px.
+  function elArabasi(o) {
+    const F = kendi(this), x = o.x, yz = o.yz, r = 13, y0 = yz - r, xe = x - 118, ye = y0 - 30, xg = x - 34;
+    let g = F.circle(x, y0, r) + F.dot(x, y0, 2.5) +
+      F.poly([[x - 66, y0 - 34], [x + 8, y0 - 34], [x - 2, y0 - 10], [x - 56, y0 - 10]], "obj") +
+      F.line(x - 56, y0 - 14, xe, ye) + F.line(x - 50, y0 - 10, x - 62, yz) + F.line(x - 70, yz, x - 54, yz) + F.line(x - 2, y0 - 12, x, y0 - 4);
+    g += F.ground(x - 140, x + 30, yz);
+    g += F.rect(xg - 18, y0 - 34 - 24, 36, 24, "obj") + (o.yuk ? F.text(xg, y0 - 34 - 12, o.yuk, { halo: true }) : "");
+    if (o.F) g += F.arrow(xe, ye + 2, xe, ye - 38, "acc", 8) + F.text(xe + 6, ye - 40, o.F, { a: "start", cls: "b", halo: true });
+    if (o.ad) g += F.text(x + 16, y0 + 6, o.ad, { a: "start", cls: "b", halo: true });
+    if (o.d1) g += F.dashed(xg, y0 - 60, xg, y0 - 74) + F.dimH(xg, x, y0 - 74, o.d1, false, true);
+    if (o.d2) g += F.dashed(xe, ye - 4, xe, y0 - 96) + F.dashed(x, y0 - 70, x, y0 - 96) + F.dimH(xe, x, y0 - 96, o.d2, false, true);
+    return g;
+  }
+  // cubukIp(o): duvara menteşeli yatay çubuk + serbest uçtan duvara/tavana giden eğik ip + asılı yükler. Etiketler ip ve çubuktan uzakta durur.
+  //   o: {xw (duvar x), y (çubuk ekseni y), L (çubuk px, sağa), ip: [xa, ya] (ipin duvardaki bağlandığı nokta, çubuğun üstünde), ipEt (gerilme etiketi, ipin üst yanında),
+  //       aciEt (ip–çubuk açısı etiketi, uçta yay + açıortayında), ad (menteşe etiketi), yukler: [{a (duvardan px), et}] (asılı yük; etiket sağda),
+  //       duvar (false: duvar çizilmez), th = 8}
+  function cubukIp(o) {
+    const F = kendi(this), th = o.th || 8, xe = o.xw + o.L, [xa, ya] = o.ip;
+    let g = o.duvar === false ? "" : F.duvar(o.xw, ya - 6, o.y + 46, -1);
+    g += F.rect(o.xw, o.y - th / 2, o.L, th, "obj", 1) + F.line(xe, o.y - th / 2, xa, ya) + F.dot(o.xw, o.y, 2.5);
+    if (o.ad) g += F.text(o.xw - 8, o.y + 2, o.ad, { a: "end", cls: "b", halo: true });
+    for (const u of o.yukler || []) {
+      const x = o.xw + u.a;
+      g += F.line(x, o.y + th / 2, x, o.y + th / 2 + 14) + F.nesne("weight", x - 12, o.y + th / 2 + 14, 24, 20, "") + (u.et ? F.text(x + 18, o.y + th / 2 + 28, u.et, { a: "start", halo: true }) : "");
+    }
+    const ang = Math.atan2(o.y - th / 2 - ya, xe - xa);
+    if (o.aciEt) {
+      const R = 30, a0 = Math.PI, a1 = Math.PI + ang;
+      g += F.path(`M ${r(xe - R)} ${r(o.y - th / 2)} A ${R} ${R} 0 0 1 ${r(xe - R * Math.cos(ang))} ${r(o.y - th / 2 - R * Math.sin(ang))}`, "thin") +
+        F.text(xe - (R + 20) * Math.cos(ang / 2), o.y - th / 2 - (R + 20) * Math.sin(ang / 2) + 2, o.aciEt, { cls: "mut", halo: true });
+    }
+    if (o.ipEt) g += F.text((xe + xa) / 2 + 14, (o.y + ya) / 2 - 12, o.ipEt, { a: "start", cls: "b", halo: true });
+    return g;
+  }
+  // arabaDizisi(o): zeminde yan yana cisimler (araba/bilye/blok…) + her birinin hız oku ve kütle/hız etiketi (momentum, çarpışma).
+  //   o: {x1, x2, yz (zemin y), zemin (f.zemin türü, "plain"), araclar: [{x (merkez), tur: "cart" | "block" | "puck" | "sled" | "ball", w = 46, h = 24, r (ball yarıçapı, 9),
+  //       et (cisim içi yazı, örn. "2m"), v (hız etiketi; boşsa yazılmaz), yon: 1 | −1 | 0 (ok yönü; 0 ok yok), ok = 34 (ok boyu px), cls (dolgu)}]}
+  function arabaDizisi(o) {
+    const F = kendi(this), yz = o.yz;
+    let g = F.zemin(o.zemin || "plain", o.x1, o.x2, yz);
+    for (const c of o.araclar) {
+      const w = c.w || 46, h = c.h || 24, top = c.tur === "ball" ? yz - 2 * (c.r || 9) : yz - h;
+      if (c.tur === "ball") g += F.circle(c.x, yz - (c.r || 9), c.r || 9, c.cls || "obj") + (c.et ? F.text(c.x, yz - (c.r || 9), c.et, { size: 10, halo: true }) : "");
+      else if (c.tur === "block") g += F.rect(c.x - w / 2, yz - h, w, h, c.cls || "obj") + (c.et ? F.text(c.x, yz - h / 2, c.et, { halo: true }) : "");
+      else g += F.nesne(c.tur || "cart", c.x - w / 2, yz - h, w, h, c.et || "");
+      const L = c.ok || 34, ya = top - 14;
+      if (c.yon) g += F.arrow(c.x - c.yon * L / 2, ya, c.x + c.yon * L / 2, ya, "acc", 8);
+      if (c.v) g += F.text(c.x, ya - 11, c.v, { cls: c.yon ? "b" : "mut", halo: true });
+    }
+    return g;
+  }
+  // onceSonra(o): "önce" ve "sonra" iki panel alt alta (momentum); her panel arabaDizisi seçenekleriyle. SVG nesnesi döndürür.
+  //   o: {W = 340, ph = 96 (panel yüksekliği), yz = 78 (panel içi zemin y), x1 = 14, x2 = W − 14, once: [araclar], sonra: [araclar], zemin, etOnce = "Önce", etSonra = "Sonra"}
+  function onceSonra(o) {
+    const F = kendi(this), W = o.W || 340, ph = o.ph || 96, yz = o.yz || 78, s = F.svg(W, 2 * ph);
+    const pan = (araclar) => arabaDizisi.call(F, { x1: o.x1 || 14, x2: o.x2 || W - 14, yz, zemin: o.zemin, araclar });
+    s.add(pan(o.once), `<g transform="translate(0 ${ph})">${pan(o.sonra)}</g>`, F.dashed(6, ph, W - 6, ph),
+      F.text(8, 10, o.etOnce || "Önce", { a: "start", cls: "b", halo: true }), F.text(8, ph + 10, o.etSonra || "Sonra", { a: "start", cls: "b", halo: true }));
+    return s;
+  }
+  // ipAtmasi(o): gergin ip/yay üzerinde atmalar (Gauss biçimli, üst üste binerse toplanır) + sağ uç (sabit duvar / serbest halka) + yön okları.
+  //   o: {x1, x2, y (denge çizgisi), uc: "sabit" | "serbest" | "" (sağ uç), atmalar: [{x (merkez), A (px; + yukarı), s = 14 (genişlik), yon: 1 | −1 | 0 (yayılma oku), et}], denge (true: kesikli denge çizgisi)}
+  function ipAtmasi(o) {
+    const F = kendi(this), pts = [];
+    for (let x = o.x1; x <= o.x2 + 0.01; x += 2) {
+      let d = 0;
+      for (const a of o.atmalar || []) d += a.A * Math.exp(-(((x - a.x) / (a.s || 14)) ** 2));
+      pts.push([x, o.y - d]);
+    }
+    let g = o.denge ? F.dashed(o.x1, o.y, o.x2, o.y) : "";
+    g += F.polyline(pts, "ln thick");
+    if (o.uc === "sabit") g += F.duvar(o.x2 + 1, o.y - 30, o.y + 30, 1);
+    else if (o.uc === "serbest") g += F.line(o.x2 + 4, o.y - 30, o.x2 + 4, o.y + 30, "ln thick") + F.circle(o.x2 + 4, o.y, 4, "obj");
+    for (const a of o.atmalar || []) {
+      const up = a.A >= 0, ya = up ? o.y - Math.abs(a.A) - 12 : o.y + Math.abs(a.A) + 12;
+      if (a.yon) g += F.arrow(a.x - a.yon * 14, ya, a.x + a.yon * 14, ya, "acc", 7);
+      if (a.et) g += F.text(a.x, ya + (up ? -10 : 10), a.et, { cls: "mut", halo: true });
+    }
+    return g;
+  }
+  // dalgaKirpma(P, w, x0, x1, y0, y1): P noktasından w yönündeki doğrunun dikdörtgenle kesişen parçası [[x,y],[x,y]] ya da null (ince dalga sahneleri için)
+  function dalgaKirpma(P, w, x0, x1, y0, y1) {
+    let lo = -1e4, hi = 1e4;
+    for (const [p, d, a, b] of [[P[0], w[0], x0, x1], [P[1], w[1], y0, y1]]) {
+      if (Math.abs(d) < 1e-9) { if (p < a || p > b) return null; continue; }
+      const t1 = (a - p) / d, t2 = (b - p) / d;
+      lo = Math.max(lo, Math.min(t1, t2)); hi = Math.min(hi, Math.max(t1, t2));
+    }
+    return lo < hi ? [[P[0] + lo * w[0], P[1] + lo * w[1]], [P[0] + hi * w[0], P[1] + hi * w[1]]] : null;
+  }
+  // suDalgaLegeni(o): dalga leğeni üstten görünüş — soldaki derin, sağdaki sığ bölge; düzlem dalga cepheleri sınırda kırılır (λ ve doğrultu değişir).
+  //   o: {x, y, w, h (leğen), xb (derin/sığ sınırı, x), lam1, lam2 (dalga boyu px; lam2 < lam1 → sığ), aci1 (gelme açısı °, normale göre; 0 = dik), aci2 (kırılma açısı °; verilmezse sin oranından),
+  //       et1, et2 (bölge adları), lamEt1, lamEt2 (aci = 0'da komşu iki cephe arasına dalga boyu ölçüsü), adAci1, adAci2 (açı etiketleri), normal (true: sınırda kesikli normal), ok (true: yayılma okları)}
+  function suDalgaLegeni(o) {
+    const F = kendi(this), a1 = ((o.aci1 || 0) * Math.PI) / 180;
+    const a2 = o.aci2 != null ? (o.aci2 * Math.PI) / 180 : Math.asin(Math.min(1, Math.sin(a1) * o.lam2 / o.lam1));
+    const x1 = o.x + o.w, y1 = o.y + o.h, yo = o.y + o.h / 2;
+    let g = F.rect(o.x, o.y, o.xb - o.x, o.h, "liq") + F.rect(o.xb, o.y, x1 - o.xb, o.h, "thead") + F.rect(o.x, o.y, o.w, o.h, "ghost") + F.line(o.xb, o.y, o.xb, y1, "dash");
+    const fronts = [];
+    if (Math.abs(a1) < 1e-6) {
+      for (let x = o.xb - o.lam1 / 2; x > o.x + 4; x -= o.lam1) fronts.push([[x, o.y + 2], [x, y1 - 2]]);
+      for (let x = o.xb + o.lam2 / 2; x < x1 - 4; x += o.lam2) fronts.push([[x, o.y + 2], [x, y1 - 2]]);
+    } else {
+      const p = o.lam1 / Math.sin(a1);
+      for (let k = -40; k <= 40; k++) {
+        const B = [o.xb, yo + k * p + p / 2];
+        const s1 = dalgaKirpma(B, [-Math.sin(a1), Math.cos(a1)], o.x + 2, o.xb, o.y + 2, y1 - 2), s2 = dalgaKirpma(B, [-Math.sin(a2), Math.cos(a2)], o.xb, x1 - 2, o.y + 2, y1 - 2);
+        if (s1) fronts.push(s1); if (s2) fronts.push(s2);
+      }
+    }
+    for (const [A, B] of fronts) g += F.line(A[0], A[1], B[0], B[1], "acc");
+    if (o.normal) g += F.dashed(o.xb - 44, yo, o.xb + 44, yo);
+    if (o.ok) {
+      const L = 34;
+      g += F.arrow(o.x + 16, yo, o.x + 16 + L * Math.cos(a1), yo + L * Math.sin(a1), "ln", 8) + F.arrow(o.xb + 20, yo, o.xb + 20 + L * Math.cos(a2), yo + L * Math.sin(a2), "ln", 8);
+    }
+    if (o.et1) g += F.text(o.x + 8, y1 - 10, o.et1, { a: "start", cls: "mut", halo: true });
+    if (o.et2) g += F.text(x1 - 8, y1 - 10, o.et2, { a: "end", cls: "mut", halo: true });
+    if (Math.abs(a1) < 1e-6) {
+      if (o.lamEt1) g += F.dimH(o.xb - o.lam1 * 1.5, o.xb - o.lam1 * 0.5, o.y - 10, o.lamEt1, false, true);
+      if (o.lamEt2) g += F.dimH(o.xb + o.lam2 * 0.5, o.xb + o.lam2 * 1.5, o.y - 10, o.lamEt2, false, true);
+    } else {
+      if (o.adAci1) g += F.text(o.xb - 56, yo - 12, o.adAci1, { cls: "mut", halo: true });
+      if (o.adAci2) g += F.text(o.xb + 56, yo - 12, o.adAci2, { cls: "mut", halo: true });
+    }
+    return g;
+  }
+  // girisimKaynak(o): iki noktasal kaynağın dairesel dalgaları (ince halkalar) + girişim çizgileri: yapıcı (düz mavi, yol farkı kλ) ve yıkıcı (kesikli, (k+½)λ). İsteğe bağlı P noktası ve S₁P, S₂P çizgileri.
+  //   o: {x, y, w, h (alan), s1: [x, y], s2: [x, y], lam (dalga boyu px), n (halka sayısı, 5), cizgi (true: yapıcı/yıkıcı çizgiler), P: [x, y, ad] (inceleme noktası), ad1, ad2 (kaynak etiketleri, "S_1"/"S_2")}
+  function girisimKaynak(o) {
+    const F = kendi(this), [ax, ay] = o.s1, [bx, by] = o.s2, d = Math.hypot(bx - ax, by - ay), ex = (bx - ax) / d, ey = (by - ay) / d, px = -ey, py = ex, mx = (ax + bx) / 2, my = (ay + by) / 2;
+    const ic = (x, y) => x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h;
+    const kes = (pts, cls) => { let run = [], s = ""; for (const p of pts) { if (ic(p[0], p[1])) run.push(p); else { if (run.length > 1) s += F.polyline(run, cls); run = []; } } return s + (run.length > 1 ? F.polyline(run, cls) : ""); };
+    let g = F.rect(o.x, o.y, o.w, o.h, "ghost");
+    for (const [cx, cy] of [o.s1, o.s2]) for (let k = 1; k <= (o.n || 5); k++) {
+      const pts = []; for (let i = 0; i <= 120; i++) { const t = (2 * Math.PI * i) / 120; pts.push([cx + k * o.lam * Math.cos(t), cy + k * o.lam * Math.sin(t)]); }
+      g += kes(pts, "thin");
+    }
+    if (o.cizgi) {
+      const hip = (m, cls) => {
+        const a = m / 2, b2 = d * d / 4 - a * a; if (b2 < 0) return "";
+        const b = Math.sqrt(b2); let s = "";
+        for (const sg of m === 0 ? [0] : [-1, 1]) {
+          const pts = []; for (let u = -4; u <= 4; u += 0.05) { const xx = m === 0 ? 0 : sg * a * Math.cosh(u), yy = m === 0 ? u * 60 : b * Math.sinh(u); pts.push([mx + xx * ex + yy * px, my + xx * ey + yy * py]); }
+          s += kes(pts, cls);
+        }
+        return s;
+      };
+      for (let k = 0; k * o.lam < d; k++) g += hip(k * o.lam, "acc");
+      for (let k = 0; (k + 0.5) * o.lam < d; k++) g += hip((k + 0.5) * o.lam, "dash");
+    }
+    g += F.circle(ax, ay, 4, "obj") + F.circle(bx, by, 4, "obj");
+    if (o.ad1) g += F.text(ax - 9, ay, o.ad1, { a: "end", cls: "b", halo: true });
+    if (o.ad2) g += F.text(bx - 9, by, o.ad2, { a: "end", cls: "b", halo: true });
+    if (o.P) {
+      g += F.line(ax, ay, o.P[0], o.P[1], "dash") + F.line(bx, by, o.P[0], o.P[1], "dash") + F.dot(o.P[0], o.P[1], 3.5) + F.text(o.P[0] + 8, o.P[1] + 2, o.P[2] || "P", { a: "start", cls: "b", halo: true });
+    }
+    return g;
+  }
+  // profilNokta(o): yol profilinin sık örneklenmiş noktaları [[x, y], …]. o: {x0, x1, yb (taban y), h (yükseklik px), profil: "vadi" (U, uçlar h kadar yüksek) | "tepe" (orta tepe) | "rampa" (soldan rw genişliğinde iniş, sonra düz) |
+  //   "cember" (soldan çeyrek çember, yarıçap h, sonra düz) | "ozel" (o.pts: [[x, y], …] kontrol noktaları, Catmull-Rom yumuşatma), rw (rampa genişliği)}
+  function profilNokta(o) {
+    const p = [], n = 160, xm = (o.x0 + o.x1) / 2, hw = (o.x1 - o.x0) / 2;
+    if (o.profil === "ozel") {
+      const P = o.pts;
+      for (let i = 0; i < P.length - 1; i++) {
+        const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)];
+        for (let t = 0; t < 1; t += 0.05) {
+          const t2 = t * t, t3 = t2 * t, q = (k) => 0.5 * (2 * b[k] + (-a[k] + c[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (-a[k] + 3 * b[k] - 3 * c[k] + d[k]) * t3);
+          p.push([q(0), q(1)]);
+        }
+      }
+      p.push(P[P.length - 1]);
+      return p;
+    }
+    for (let i = 0; i <= n; i++) {
+      const x = o.x0 + ((o.x1 - o.x0) * i) / n, u = (x - xm) / hw;
+      let y;
+      if (o.profil === "tepe") y = o.yb - o.h * Math.exp(-((u * 1.9) ** 2));
+      else if (o.profil === "rampa") { const rw = o.rw || 100; y = x < o.x0 + rw ? o.yb - o.h * (1 - (x - o.x0) / rw) : o.yb; }
+      else if (o.profil === "cember") { const R = o.h, dx = x - o.x0; y = dx < R ? o.yb - R + Math.sqrt(Math.max(0, R * R - (R - dx) * (R - dx))) : o.yb; }
+      else y = o.yb - o.h * u * u;
+      p.push([x, y]);
+    }
+    return p;
+  }
+  // profilY(o, x): profilNokta(o)'nun x'teki yüksekliği (y px) — cisim/seviye yerleştirmek için.
+  function profilY(o, x) {
+    const p = profilNokta(o);
+    for (let i = 1; i < p.length; i++) if (x <= p[i][0] || i === p.length - 1) { const [xa, ya] = p[i - 1], [xb, yb] = p[i]; return xb === xa ? yb : ya + ((yb - ya) * (x - xa)) / (xb - xa); }
+    return p[0][1];
+  }
+  // kaykayYolu(o): eğri/rampa yolu (kaykay pisti, çukur, tepe, çeyrek çember) + yol üzerinde cisimler + seviye çizgileri/yükseklik ölçüleri (enerji korunumu).
+  //   o: profilNokta seçenekleri + {nesne: [{x, tur: "top" | "kaykay" | "kisi", et, r = 7}] (yüzeye oturur), seviye: [{y (px), x1, x2, et}] (kesikli yatay çizgi, etiket sağ uçta),
+  //       olcu: [{x, y1, y2, et}] (düşey ölçü; y1 üst, y2 alt), dolgu (false: altı boş)}
+  function kaykayYolu(o) {
+    const F = kendi(this), p = profilNokta(o);
+    let g = o.dolgu === false ? "" : F.poly([...p, [o.x1, o.yb + 8], [o.x0, o.yb + 8]], "thead");
+    g += F.polyline(p, "track") + F.ground(o.x0 - 4, o.x1 + 4, o.yb + 8);
+    for (const s of o.seviye || []) g += F.dashed(s.x1, s.y, s.x2, s.y) + (s.et ? F.text(s.x2 + 4, s.y, s.et, { a: "start", cls: "mut", halo: true }) : "");
+    for (const m of o.olcu || []) g += F.dimV(m.x, m.y1, m.y2, m.et, false, true);
+    for (const c of o.nesne || []) {
+      const y = profilY(o, c.x), rr = c.r || 7, tur = c.tur || "top";
+      if (tur === "kaykay") { const ang = (Math.atan2(profilY(o, c.x + 3) - profilY(o, c.x - 3), 6) * 180) / Math.PI; g += `<g transform="rotate(${r(ang)} ${r(c.x)} ${r(y)})">${F.nesne("skate", c.x - 20, y - 24, 40, 24, "")}</g>` + (c.et ? F.text(c.x, y - 40, c.et, { halo: true }) : ""); }
+      else if (tur === "kisi") g += F.kisi(c.x, y, 34, 1) + (c.et ? F.text(c.x, y - 44, c.et, { halo: true }) : "");
+      else g += F.circle(c.x, y - rr - 1, rr) + (c.et ? F.text(c.x, y - 2 * rr - 10, c.et, { halo: true }) : "");
+    }
+    return g;
+  }
+  // yayAtici(o): duvara dayalı sıkıştırılmış yay + kütle + düz zemin (+ isteğe bağlı pürüzlü bölge ve sağda rampa). Enerji: yayın enerjisi → hız/yükseklik.
+  //   o: {xW (duvar), yz (zemin y), xb (kütlenin sol kenarı, yay sıkışıkken), bw = 40, bh = 28, tur (f.nesne türü, "block"), ad (kütle etiketi), x2 (zemin sağ ucu),
+  //       xDoga (yayın doğal boyundaki kütle sol kenarı: kesikli çizgi + sıkışma ölçüsü), xEt (sıkışma yazısı, örn. "x = 0,2 m"), purus: [xa, xb] (sürtünmeli bölge) , purusEt,
+  //       rampa: {x (rampa dibi), L (taban px), aci (°), et (yükseklik etiketi)}}
+  function yayAtici(o) {
+    const F = kendi(this), bw = o.bw || 40, bh = o.bh || 28, ym = o.yz - bh / 2;
+    let g = F.zemin("plain", o.xW, o.x2, o.yz) + F.duvar(o.xW, o.yz - bh - 16, o.yz, -1) + F.yayCiz(o.xW, ym, o.xb, ym, o.n || 8, 7);
+    g += F.nesne(o.tur || "crate", o.xb, o.yz - bh, bw, bh, o.ad || "");
+    if (o.xDoga != null) {
+      g += F.dashed(o.xDoga, o.yz - bh - 20, o.xDoga, o.yz);
+      if (o.xEt) g += F.dimH(o.xb, o.xDoga, o.yz - bh - 20, o.xEt, false, true);
+    }
+    if (o.purus) {
+      for (let x = o.purus[0] + 3; x < o.purus[1]; x += 6) g += F.line(x, o.yz, x - 4, o.yz + 5, "ln");
+      g += F.line(o.purus[0], o.yz + 2, o.purus[1], o.yz + 2, "ln thick") + (o.purusEt ? F.text((o.purus[0] + o.purus[1]) / 2, o.yz + 18, o.purusEt, { cls: "mut", halo: true }) : "");
+    }
+    if (o.rampa) {
+      const q = o.rampa, H = q.L * Math.tan((q.aci * Math.PI) / 180);
+      g += F.egikDuzlem({ x: q.x, yb: o.yz, L: q.L, aci: q.aci, aciEt: "" });
+      if (q.et) g += F.dimV(q.x + q.L + 12, o.yz - H, o.yz, q.et, false, true);
+    }
+    return g;
+  }
+  // atisYorungesi(o): atış yörüngesi (parabol) + zemin; istenen noktalarda hız vektörü ve bileşenleri; menzil / yükseklik ölçüleri. Ölçekli: yörünge R (menzil) ve aci'dan çizilir.
+  //   o: {x0, yb (zemin y), R (menzil px), aci (° ; 0 = yatay atış), h0 (başlangıç yüksekliği px; kule/uçurum), vek: [{t (0..1 yatay konum), tur: "v" | "bilesen" (v + vx + vy), et (v etiketi), etx, ety}],
+  //       K = 40 (vx oku px; vy oku eğimle orantılı), nokta: [{t, et}], olcuR (menzil etiketi), olcuH (başlangıçtan tepe noktasına yükseklik etiketi), olcuH0 (kule yüksekliği etiketi), adAci (açı etiketi)}
+  function atisYorungesi(o) {
+    const F = kendi(this), h0 = o.h0 || 0, ys = o.yb - h0, ta = Math.tan(((o.aci || 0) * Math.PI) / 180), c = h0 + o.R * ta, K = o.K || 40;
+    const Y = (u) => ys - o.R * ta * u + c * u * u, X = (u) => o.x0 + o.R * u, S = (u) => (-o.R * ta + 2 * c * u) / o.R;
+    let g = F.zemin("plain", o.x0 - 40, o.x0 + o.R + 40, o.yb);
+    if (h0 > 0) g += F.rect(o.x0 - 34, ys, 34, h0, "obj");
+    const pts = []; for (let i = 0; i <= 80; i++) pts.push([X(i / 80), Y(i / 80)]);
+    g += F.polyline(pts, "plot") + F.dot(o.x0, ys, 3.5);
+    for (const n of o.nokta || []) g += F.dot(X(n.t), Y(n.t), 3.5) + (n.et ? F.text(X(n.t) + 9, Y(n.t) - 9, n.et, { a: "start", halo: true }) : "");
+    for (const v of o.vek || []) {
+      const x = X(v.t), y = Y(v.t), s = S(v.t);
+      g += F.dot(x, y, 3);
+      if (v.tur === "bilesen") {
+        g += F.arrow(x, y, x + K, y, "ln", 7) + (v.etx ? F.text(x + K + 4, y + (s > 0 ? 0 : 10), v.etx, { a: "start", cls: "mut", halo: true }) : "");
+        if (Math.abs(s) > 0.02) g += F.arrow(x, y, x, y + K * s, "ln", 7) + (v.ety ? F.text(x - 6, y + (K * s) / 2, v.ety, { a: "end", cls: "mut", halo: true }) : "");
+      }
+      g += F.arrow(x, y, x + K, y + K * s, "acc", 8) + (v.et ? F.text(x + K + 5, y + K * s + (s > 0 ? 8 : -8), v.et, { a: "start", cls: "b", halo: true }) : "");
+    }
+    if (o.olcuR) g += F.dimH(o.x0, o.x0 + o.R, o.yb + 20, o.olcuR, true, true);
+    if (o.olcuH0 && h0 > 0) g += F.dimV(o.x0 - 46, ys, o.yb, o.olcuH0, true, true);
+    if (o.olcuH && ta > 0) { const yt = Y(0.5 * (o.R * ta) / c); g += F.dashed(o.x0 - 30, yt, X(0.5 * (o.R * ta) / c), yt) + F.dimV(o.x0 - 30, yt, ys, o.olcuH, true, true); }
+    if (o.adAci && ta > 0) g += F.path(`M ${r(o.x0 + 30)} ${r(ys)} A 30 30 0 0 0 ${r(o.x0 + 30 * Math.cos(Math.atan(ta)))} ${r(ys - 30 * Math.sin(Math.atan(ta)))}`, "thin") + F.text(o.x0 + 48, ys - 8, o.adAci, { a: "start", cls: "mut", halo: true });
+    return g;
+  }
+  // bagil(o): iki şeritli yolda araçlar, yaya/gözlemci ve hız okları (bağıl hareket, iki araç). Şerit 0 üstte, şerit 1 altta.
+  //   o: {x1, x2, y0 (üst şerit tekerlek tabanı y), araclar: [{x (sol kenar), serit: 0 | 1, tur: "car" (varsayılan; f.car) | "bus", et (araç adı), v (hız etiketi), yon: 1 | −1, w = 46}],
+  //       gozlemci: {x, et} (yol kenarında duran kişi), olcu: [{xa, xb, serit (0|1: ölçü satırı o şeridin altında), et}]}
+  function bagil(o) {
+    const F = kendi(this), y1 = o.y0 + 72;
+    let g = F.line(o.x1, o.y0 - 34, o.x2, o.y0 - 34, "thin") + F.line(o.x1, y1 + 8, o.x2, y1 + 8, "thin") + F.dashed(o.x1, (o.y0 + y1) / 2 - 10, o.x2, (o.y0 + y1) / 2 - 10);
+    for (const c of o.araclar) {
+      const yb = c.serit ? y1 : o.y0, w = c.w || 46, L = 34, ya = yb - (c.tur !== "bus" && c.et ? 50 : 38);
+      g += c.tur === "bus" ? F.rect(c.x, yb - 26, w, 22, "obj", 3) + F.circle(c.x + w * 0.22, yb - 2, 5) + F.circle(c.x + w * 0.78, yb - 2, 5) + (c.et ? F.text(c.x + w / 2, yb - 15, c.et, { halo: true }) : "") : F.car(c.x, yb, w, c.et);
+      if (c.yon) g += F.arrow(c.x + w / 2 - c.yon * L / 2, ya, c.x + w / 2 + c.yon * L / 2, ya, "acc", 8);
+      if (c.v) g += F.text(c.x + w / 2, ya - 10, c.v, { cls: "b", halo: true });
+    }
+    if (o.gozlemci) g += F.kisi(o.gozlemci.x, y1 + 8 + 38, 36, 1) + F.line(o.gozlemci.x - 14, y1 + 8 + 38, o.gozlemci.x + 14, y1 + 8 + 38, "thin") + (o.gozlemci.et ? F.text(o.gozlemci.x + 26, y1 + 8 + 24, o.gozlemci.et, { a: "start", halo: true }) : "");
+    for (const m of o.olcu || []) g += F.dimH(m.xa, m.xb, (m.serit ? y1 : o.y0) + 14, m.et, true, true);
+    return g;
+  }
+  // kapSekilleri(o): taban alanı aynı/farklı, şekli farklı kaplar yan yana, aynı sıvı seviyesi (hidrostatik basınç: P yalnız h ve ρ'ya bağlı).
+  //   o: {x (ilk kabın sol kenarı), yb (taban y), h (kap yüksekliği px), kaplar: [{sekil: "silindir" | "koni" (üst dar) | "ters" (üst geniş) | "boyun" (dar boyunlu), w (taban genişliği px, 60), et (altta ad)}],
+  //       bosluk = 26, sv = 0.8 (sıvı seviyesi, kap yüksekliğinin oranı), cls = "liq", seviye (true: ortak kesikli seviye çizgisi + seviyeEt), seviyeEt, derinlik: {et} (soldaki kabın seviyeden tabanına dimV)}
+  function kapSekilleri(o) {
+    const F = kendi(this), sv = o.sv != null ? o.sv : 0.8, gap = o.bosluk || 26, cls = o.cls || "liq";
+    const SH = { silindir: [[0, 0], [0, 1]], koni: [[0, 0], [0.3, 1]], ters: [[0.3, 0], [0, 1]], boyun: [[0, 0], [0, 0.45], [0.325, 0.6], [0.325, 1]] };
+    let g = "", x = o.x, xEnd = 0;
+    for (const k of o.kaplar) {
+      const w = k.w || 60, L = SH[k.sekil || "silindir"], P = (q) => [x + q[0] * w, o.yb - q[1] * o.h], M = (q) => [x + (1 - q[0]) * w, o.yb - q[1] * o.h];
+      const cut = [];
+      for (let i = 0; i < L.length; i++) {
+        if (L[i][1] <= sv) cut.push(L[i]);
+        if (i + 1 < L.length && L[i][1] < sv && L[i + 1][1] > sv) { const t = (sv - L[i][1]) / (L[i + 1][1] - L[i][1]); cut.push([L[i][0] + t * (L[i + 1][0] - L[i][0]), sv]); }
+      }
+      g += F.poly([...cut.map(P), ...cut.slice().reverse().map(M)], cls) + F.line(...P(cut[cut.length - 1]), ...M(cut[cut.length - 1]), "liq-edge");
+      g += F.polyline([...L.slice().reverse().map(P), ...L.map(M)], "ln thick");
+      if (k.et) g += F.text(x + w / 2, o.yb + 16, k.et, { cls: "mut", halo: true });
+      xEnd = x + w; x += w + gap;
+    }
+    const ys = o.yb - sv * o.h;
+    if (o.seviye) g += F.dashed(o.x - 10, ys, xEnd + 10, ys) + (o.seviyeEt ? F.text(xEnd + 14, ys, o.seviyeEt, { a: "start", cls: "mut", halo: true }) : "");
+    if (o.derinlik) g += F.dimV(o.x - 12, ys, o.yb, o.derinlik.et, true, true);
+    return g + F.ground(o.x - 18, xEnd + 18, o.yb);
+  }
+  Object.assign(root.QB_FIG, { kaldirac, elArabasi, cubukIp, arabaDizisi, onceSonra, ipAtmasi, suDalgaLegeni, girisimKaynak, profilY, kaykayYolu, yayAtici, atisYorungesi, bagil, kapSekilleri });
 })(typeof globalThis !== "undefined" ? globalThis : this);
