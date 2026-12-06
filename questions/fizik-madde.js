@@ -7,6 +7,13 @@
   const T = (tr, en, de) => ({ tr, en, de });
   // Kapta sıvı + kap etiketleri
   const L = (f, x, y, s, o) => f.text(x, y, s, o);
+  const isInt = (x) => `abs((${x}) - round(${x})) < 0.000001`;
+  const distinct = (exprs, k) => {
+    const q = Math.pow(10, k), out = [];
+    for (let i = 0; i < exprs.length; i++)
+      for (let j = i + 1; j < exprs.length; j++) out.push(`round(${q} * (${exprs[i]})) != round(${q} * (${exprs[j]}))`);
+    return out;
+  };
 
   // --- Madde ve özellikleri ----------------------------------------------------
 
@@ -45,6 +52,135 @@
       );
       return s;
     },
+    scenarios: [
+      {},
+      { // 2: ters soru — karışımın özkütlesi verilmiş, Y'nin özkütlesi isteniyor
+        vars: {
+          d1: { values: [0.8, 1, 1.2, 1.5] }, d2: { values: [1.2, 1.5, 2, 2.5] },
+          V1: { min: 100, max: 400, step: 100 }, V2: { min: 100, max: 400, step: 100 },
+          dk: "(d1 * V1 + d2 * V2) / (V1 + V2)",
+        },
+        where: ["d1 != d2", isInt("dk * 100"), "V1 != V2", ...distinct(["d2", "2 * dk - d1", "dk + d1", "(dk * (V1 + V2) - d1) / V2 + 0.3"], 2)],
+        answer: "d2", decimals: 1, unit: "g/cm³",
+        distractors: ["2 * dk - d1", "dk + d1", "(dk * (V1 + V2) - d1) / V2 + 0.3", "dk * (V1 + V2) / V2"],
+        text: {
+          tr: "Özkütlesi {d1} g/cm³ olan X sıvısından {V1} cm³ ile Y sıvısından {V2} cm³ karıştırılarak türdeş bir karışım hazırlanıyor. Karışımın özkütlesi {dk} g/cm³ ölçüldüğüne göre Y sıvısının özkütlesi kaç g/cm³'tür? (Sıvılar karışınca toplam hacim değişmiyor.)",
+          en: "A uniform mixture is made from {V1} cm³ of liquid X (density {d1} g/cm³) and {V2} cm³ of liquid Y. The density of the mixture is measured as {dk} g/cm³. What is the density of liquid Y in g/cm³? (The total volume does not change on mixing.)",
+          de: "Aus {V1} cm³ der Flüssigkeit X (Dichte {d1} g/cm³) und {V2} cm³ der Flüssigkeit Y wird eine homogene Mischung hergestellt. Für die Mischung werden {dk} g/cm³ gemessen. Wie groß ist die Dichte der Flüssigkeit Y in g/cm³? (Beim Mischen ändert sich das Gesamtvolumen nicht.)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 150), k = 0.1, H = 90, y = 20;
+          s.add(
+            f.vessel(20, y, 70, H, v.V1 * k, "liq"), L(f, 55, 128, "X · " + f.n(v.d1) + " g/cm³"), L(f, 55, 144, f.$("V1") + " cm³", { cls: "mut" }),
+            L(f, 112, y + H / 2, "+", { size: 20 }),
+            f.vessel(135, y, 70, H, v.V2 * k, "liq2"), L(f, 170, 128, "Y · ?"), L(f, 170, 144, f.$("V2") + " cm³", { cls: "mut" }),
+            f.arrow(215, y + H / 2, 245, y + H / 2),
+            f.vessel(255, y, 70, H, (v.V1 + v.V2) * k, "liq3"), L(f, 290, 128, f.n(v.dk) + " g/cm³"),
+          );
+          return s;
+        },
+        steps: {
+          tr: ["Toplam hacim V = {V1} + {V2} = {=V1+V2} cm³; karışımın kütlesi m = d<sub>k</sub> · V = {dk} · {=V1+V2} = {=dk*(V1+V2)} g.", "X'in kütlesi m<sub>1</sub> = {d1} · {V1} = {=d1*V1} g. Y'nin kütlesi m<sub>2</sub> = {=dk*(V1+V2)} − {=d1*V1} = {=dk*(V1+V2)-d1*V1} g.", "d<sub>2</sub> = m<sub>2</sub> / V<sub>2</sub> = {=dk*(V1+V2)-d1*V1} / {V2} = {d2} g/cm³.", "(Sık hata: özkütleleri hacimlerden bağımsız ortalamak: 2 · {dk} − {d1}.)"],
+          en: ["Total volume V = {V1} + {V2} = {=V1+V2} cm³; mass of the mixture m = ρ<sub>mix</sub> · V = {dk} · {=V1+V2} = {=dk*(V1+V2)} g.", "Mass of X: m<sub>1</sub> = {d1} · {V1} = {=d1*V1} g. Mass of Y: m<sub>2</sub> = {=dk*(V1+V2)} − {=d1*V1} = {=dk*(V1+V2)-d1*V1} g.", "ρ<sub>2</sub> = m<sub>2</sub> / V<sub>2</sub> = {=dk*(V1+V2)-d1*V1} / {V2} = {d2} g/cm³.", "(Common mistake: averaging the densities regardless of volumes: 2 · {dk} − {d1}.)"],
+          de: ["Gesamtvolumen V = {V1} + {V2} = {=V1+V2} cm³; Masse der Mischung m = ρ<sub>Misch</sub> · V = {dk} · {=V1+V2} = {=dk*(V1+V2)} g.", "Masse von X: m<sub>1</sub> = {d1} · {V1} = {=d1*V1} g. Masse von Y: m<sub>2</sub> = {=dk*(V1+V2)} − {=d1*V1} = {=dk*(V1+V2)-d1*V1} g.", "ρ<sub>2</sub> = m<sub>2</sub> / V<sub>2</sub> = {=dk*(V1+V2)-d1*V1} / {V2} = {d2} g/cm³.", "(Häufiger Fehler: die Dichten unabhängig von den Volumina mitteln: 2 · {dk} − {d1}.)"],
+        },
+      },
+      { // 3: üç sıvının karışımı
+        vars: {
+          d1: { values: [0.8, 0.9] }, d2: { values: [1, 1.1] }, d3: { values: [1.2, 1.3, 1.5] },
+          V1: { min: 100, max: 400, step: 100 }, V2: { min: 100, max: 400, step: 100 }, V3: { min: 100, max: 400, step: 100 },
+          dk: "(d1 * V1 + d2 * V2 + d3 * V3) / (V1 + V2 + V3)",
+        },
+        where: [isInt("dk * 1000"), "V1 + V2 + V3 <= 900", ...distinct(["dk", "(d1 + d2 + d3) / 3", "(d1 * V1 + d3 * V3) / (V1 + V3)", "(d1 * V3 + d2 * V2 + d3 * V1) / (V1 + V2 + V3)", "3 / (1 / d1 + 1 / d2 + 1 / d3)"], 3)],
+        answer: "dk", decimals: 3, unit: "g/cm³",
+        distractors: ["(d1 + d2 + d3) / 3", "(d1 * V1 + d3 * V3) / (V1 + V3)", "(d1 * V3 + d2 * V2 + d3 * V1) / (V1 + V2 + V3)", "3 / (1 / d1 + 1 / d2 + 1 / d3)"],
+        text: {
+          tr: "Özkütleleri sırasıyla {d1}, {d2} ve {d3} g/cm³ olan X, Y ve Z sıvılarından sırasıyla {V1} cm³, {V2} cm³ ve {V3} cm³ alınarak şekildeki gibi türdeş bir karışım hazırlanıyor. Karışımın özkütlesi kaç g/cm³'tür? (Sıvılar karışınca toplam hacim değişmiyor.)",
+          en: "Uniform mixture is prepared as shown from {V1} cm³ of liquid X (density {d1} g/cm³), {V2} cm³ of liquid Y (density {d2} g/cm³) and {V3} cm³ of liquid Z (density {d3} g/cm³). What is the density of the mixture in g/cm³? (The total volume does not change on mixing.)",
+          de: "Wie abgebildet wird eine homogene Mischung aus {V1} cm³ der Flüssigkeit X (Dichte {d1} g/cm³), {V2} cm³ der Flüssigkeit Y (Dichte {d2} g/cm³) und {V3} cm³ der Flüssigkeit Z (Dichte {d3} g/cm³) hergestellt. Wie groß ist die Dichte der Mischung in g/cm³? (Beim Mischen ändert sich das Gesamtvolumen nicht.)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(400, 150), k = 0.09, H = 90, y = 20;
+          s.add(
+            f.vessel(10, y, 60, H, v.V1 * k, "liq"), L(f, 40, 128, "X"), L(f, 40, 144, f.$("V1") + " cm³", { cls: "mut" }),
+            L(f, 80, y + H / 2, "+", { size: 18 }),
+            f.vessel(90, y, 60, H, v.V2 * k, "liq2"), L(f, 120, 128, "Y"), L(f, 120, 144, f.$("V2") + " cm³", { cls: "mut" }),
+            L(f, 160, y + H / 2, "+", { size: 18 }),
+            f.vessel(170, y, 60, H, v.V3 * k, "liq3"), L(f, 200, 128, "Z"), L(f, 200, 144, f.$("V3") + " cm³", { cls: "mut" }),
+            f.arrow(240, y + H / 2, 275, y + H / 2),
+            f.vessel(290, y, 70, H, (v.V1 + v.V2 + v.V3) * k, "liq"), L(f, 325, 128, "X + Y + Z"),
+          );
+          return s;
+        },
+        steps: {
+          tr: ["Her sıvının kütlesi m = d · V: m<sub>X</sub> = {=d1*V1} g, m<sub>Y</sub> = {=d2*V2} g, m<sub>Z</sub> = {=d3*V3} g.", "Toplam kütle {=d1*V1+d2*V2+d3*V3} g; toplam hacim {=V1+V2+V3} cm³ (karışınca değişmez).", "d<sub>k</sub> = {=d1*V1+d2*V2+d3*V3} / {=V1+V2+V3} = {dk:3} g/cm³.", "(Sık hata: üç özkütlenin aritmetik ortalaması: {=(d1+d2+d3)/3:3}.)"],
+          en: ["Mass of each liquid m = ρ · V: m<sub>X</sub> = {=d1*V1} g, m<sub>Y</sub> = {=d2*V2} g, m<sub>Z</sub> = {=d3*V3} g.", "Total mass {=d1*V1+d2*V2+d3*V3} g; total volume {=V1+V2+V3} cm³ (unchanged on mixing).", "ρ<sub>mix</sub> = {=d1*V1+d2*V2+d3*V3} / {=V1+V2+V3} = {dk:3} g/cm³.", "(Common mistake: the arithmetic mean of the three densities: {=(d1+d2+d3)/3:3}.)"],
+          de: ["Masse jeder Flüssigkeit m = ρ · V: m<sub>X</sub> = {=d1*V1} g, m<sub>Y</sub> = {=d2*V2} g, m<sub>Z</sub> = {=d3*V3} g.", "Gesamtmasse {=d1*V1+d2*V2+d3*V3} g; Gesamtvolumen {=V1+V2+V3} cm³ (ändert sich beim Mischen nicht).", "ρ<sub>Misch</sub> = {=d1*V1+d2*V2+d3*V3} / {=V1+V2+V3} = {dk:3} g/cm³.", "(Häufiger Fehler: das arithmetische Mittel der drei Dichten: {=(d1+d2+d3)/3:3}.)"],
+        },
+      },
+      { // 4: X'ten kütle, Y'den hacim verilmiş
+        vars: {
+          d1: { values: [0.8, 1.2, 1.5, 2] }, d2: { values: [1, 1.5, 1.8, 2.5] },
+          V1: { values: [100, 200, 250, 300, 400] }, V2: { min: 100, max: 400, step: 100 },
+          m1: "d1 * V1", dk: "(m1 + d2 * V2) / (V1 + V2)",
+        },
+        where: ["d1 != d2", isInt("dk * 100"), ...distinct(["dk", "(d1 + d2) / 2", "(m1 + d2 * V2) / (m1 + V2)", "(m1 + d2 * V2) / V2"], 2)],
+        answer: "dk", decimals: 2, unit: "g/cm³",
+        distractors: ["(d1 + d2) / 2", "(m1 + d2 * V2) / (m1 + V2)", "(m1 + d2 * V2) / V2", "d1 * d2 / (d1 + d2)"],
+        text: {
+          tr: "Bir laborant, özkütlesi {d1} g/cm³ olan X sıvısından terazide {m1} g tartıyor; özkütlesi {d2} g/cm³ olan Y sıvısından ise dereceli silindirle {V2} cm³ ölçüyor. İki sıvıyı aynı kapta birleştirip karıştırınca oluşan karışımın özkütlesi kaç g/cm³ olur? (Toplam hacim karışınca değişmiyor.)",
+          en: "A lab technician weighs {m1} g of liquid X (density {d1} g/cm³) on a balance and measures {V2} cm³ of liquid Y (density {d2} g/cm³) with a measuring cylinder. The two liquids are combined and stirred in one container. What is the density of the resulting mixture in g/cm³? (The total volume does not change on mixing.)",
+          de: "Eine Laborantin wiegt {m1} g der Flüssigkeit X (Dichte {d1} g/cm³) auf einer Waage ab und misst {V2} cm³ der Flüssigkeit Y (Dichte {d2} g/cm³) mit einem Messzylinder. Beide Flüssigkeiten werden in einem Gefäß vereinigt und gerührt. Wie groß ist die Dichte der entstandenen Mischung in g/cm³? (Beim Mischen ändert sich das Gesamtvolumen nicht.)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 150), k = 0.1, H = 90, y = 20;
+          s.add(
+            f.vessel(20, y, 70, H, v.V1 * k, "liq"), L(f, 55, 128, "X"), L(f, 55, 144, f.$("m1") + " g", { cls: "mut" }),
+            L(f, 112, y + H / 2, "+", { size: 20 }),
+            f.vessel(135, y, 70, H, v.V2 * k, "liq2"), L(f, 170, 128, "Y"), L(f, 170, 144, f.$("V2") + " cm³", { cls: "mut" }),
+            f.arrow(215, y + H / 2, 245, y + H / 2),
+            f.vessel(255, y, 70, H, (v.V1 + v.V2) * k, "liq3"), L(f, 290, 128, "X + Y"),
+          );
+          return s;
+        },
+        steps: {
+          tr: ["X'in hacmi V<sub>1</sub> = m<sub>1</sub> / d<sub>1</sub> = {m1} / {d1} = {V1} cm³; Y'nin kütlesi m<sub>2</sub> = {d2} · {V2} = {=d2*V2} g.", "Toplam kütle {=m1+d2*V2} g, toplam hacim {V1} + {V2} = {=V1+V2} cm³.", "d<sub>k</sub> = {=m1+d2*V2} / {=V1+V2} = {dk} g/cm³.", "(Sık hata: kütleyi hacim gibi toplamak: {m1} + {V2}.)"],
+          en: ["Volume of X: V<sub>1</sub> = m<sub>1</sub> / ρ<sub>1</sub> = {m1} / {d1} = {V1} cm³; mass of Y: m<sub>2</sub> = {d2} · {V2} = {=d2*V2} g.", "Total mass {=m1+d2*V2} g, total volume {V1} + {V2} = {=V1+V2} cm³.", "ρ<sub>mix</sub> = {=m1+d2*V2} / {=V1+V2} = {dk} g/cm³.", "(Common mistake: adding a mass to a volume: {m1} + {V2}.)"],
+          de: ["Volumen von X: V<sub>1</sub> = m<sub>1</sub> / ρ<sub>1</sub> = {m1} / {d1} = {V1} cm³; Masse von Y: m<sub>2</sub> = {d2} · {V2} = {=d2*V2} g.", "Gesamtmasse {=m1+d2*V2} g, Gesamtvolumen {V1} + {V2} = {=V1+V2} cm³.", "ρ<sub>Misch</sub> = {=m1+d2*V2} / {=V1+V2} = {dk} g/cm³.", "(Häufiger Fehler: eine Masse zu einem Volumen addieren: {m1} + {V2}.)"],
+        },
+      },
+      { // 5: karışıma su katılıyor (seyreltme)
+        vars: {
+          d1: { values: [1.2, 1.5, 1.8, 2] },
+          V1: { values: [100, 200, 300, 400] }, Vw: { values: [100, 200, 300, 400, 500] },
+          dk: "(d1 * V1 + Vw) / (V1 + Vw)",
+        },
+        where: [isInt("dk * 100"), "Vw != V1", ...distinct(["dk", "(d1 + 1) / 2", "(d1 * V1 + Vw) / V1", "d1 * V1 / (V1 + Vw)"], 2)],
+        answer: "dk", decimals: 2, unit: "g/cm³",
+        distractors: ["(d1 + 1) / 2", "(d1 * V1 + Vw) / V1", "d1 * V1 / (V1 + Vw)", "dk + 0.2"],
+        text: {
+          tr: "Özkütlesi {d1} g/cm³ olan X sıvısından {V1} cm³ alınıp üzerine {Vw} cm³ saf su (d = 1 g/cm³) ekleniyor ve iyice karıştırılıyor. Oluşan türdeş karışımın özkütlesi kaç g/cm³'tür? (X sıvısı su ile karışabilir; toplam hacim değişmiyor.)",
+          en: "{V1} cm³ of liquid X (density {d1} g/cm³) is taken, {Vw} cm³ of pure water (ρ = 1 g/cm³) is added and the whole is stirred well. What is the density of the resulting uniform mixture in g/cm³? (X is miscible with water; the total volume does not change.)",
+          de: "Von der Flüssigkeit X (Dichte {d1} g/cm³) werden {V1} cm³ genommen, {Vw} cm³ reines Wasser (ρ = 1 g/cm³) werden zugegeben und gut gerührt. Wie groß ist die Dichte der entstandenen homogenen Mischung in g/cm³? (X ist mit Wasser mischbar; das Gesamtvolumen ändert sich nicht.)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 150), k = 0.1, H = 90, y = 20;
+          s.add(
+            f.vessel(20, y, 70, H, v.V1 * k, "liq2"), L(f, 55, 128, "X"), L(f, 55, 144, f.$("V1") + " cm³", { cls: "mut" }),
+            L(f, 112, y + H / 2, "+", { size: 20 }),
+            f.vessel(135, y, 70, H, v.Vw * k, "liq"), L(f, 170, 128, f.t({ tr: "su", en: "water", de: "Wasser" })), L(f, 170, 144, f.$("Vw") + " cm³", { cls: "mut" }),
+            f.arrow(215, y + H / 2, 245, y + H / 2),
+            f.vessel(255, y, 70, H, (v.V1 + v.Vw) * k, "liq3"), L(f, 290, 128, f.t({ tr: "karışım", en: "mixture", de: "Mischung" })),
+          );
+          return s;
+        },
+        steps: {
+          tr: ["Suyun kütlesi 1 · {Vw} = {Vw} g; X'in kütlesi {d1} · {V1} = {=d1*V1} g.", "Toplam kütle {=d1*V1+Vw} g, toplam hacim {V1} + {Vw} = {=V1+Vw} cm³.", "d<sub>k</sub> = {=d1*V1+Vw} / {=V1+Vw} = {dk} g/cm³. Karışımın özkütlesi {d1} ile 1 arasındadır ✓."],
+          en: ["Mass of the water 1 · {Vw} = {Vw} g; mass of X {d1} · {V1} = {=d1*V1} g.", "Total mass {=d1*V1+Vw} g, total volume {V1} + {Vw} = {=V1+Vw} cm³.", "ρ<sub>mix</sub> = {=d1*V1+Vw} / {=V1+Vw} = {dk} g/cm³. The density lies between {d1} and 1 ✓."],
+          de: ["Masse des Wassers 1 · {Vw} = {Vw} g; Masse von X {d1} · {V1} = {=d1*V1} g.", "Gesamtmasse {=d1*V1+Vw} g, Gesamtvolumen {V1} + {Vw} = {=V1+Vw} cm³.", "ρ<sub>Misch</sub> = {=d1*V1+Vw} / {=V1+Vw} = {dk} g/cm³. Die Dichte liegt zwischen {d1} und 1 ✓."],
+        },
+      },
+    ],
   });
 
   QB.add({
@@ -68,6 +204,73 @@
       en: "<b>Equal masses</b> of two liquids with densities {d1} g/cm³ and {d2} g/cm³ are mixed into a uniform mixture. What is the density of the mixture in g/cm³? (The total volume does not change on mixing.)",
       de: "Von zwei Flüssigkeiten mit den Dichten {d1} g/cm³ und {d2} g/cm³ werden <b>gleiche Massen</b> zu einer homogenen Mischung vermischt. Wie groß ist die Dichte der Mischung in g/cm³? (Das Gesamtvolumen ändert sich beim Mischen nicht.)",
     },
+    scenarios: [
+      {},
+      { // 2: üç sıvıdan eşit kütle
+        vars: { d1: { values: [1, 2, 3] }, d2: { values: [2, 3, 4, 6] }, d3: { values: [3, 4, 6, 8, 12] }, dk: "3 / (1 / d1 + 1 / d2 + 1 / d3)" },
+        where: ["d1 < d2", "d2 < d3", isInt("dk * 100"), ...distinct(["dk", "(d1 + d2 + d3) / 3", "2 / (1 / d1 + 1 / d3)", "d1 * d2 * d3 / (d1 * d2 + d2 * d3 + d1 * d3)", "3 / (d1 + d2 + d3)"], 2)],
+        answer: "dk", decimals: 2, unit: "g/cm³",
+        distractors: ["(d1 + d2 + d3) / 3", "2 / (1 / d1 + 1 / d3)", "d1 * d2 * d3 / (d1 * d2 + d2 * d3 + d1 * d3)", "3 / (d1 + d2 + d3)"],
+        text: {
+          tr: "Bir öğrenci, aynı kapta karışabilen X, Y ve Z sıvılarının her birinden terazide aynı kütleyi (<b>eşit kütle</b>) tartıp kaba boşaltıyor. Sıvıların özkütleleri sırasıyla {d1}, {d2} ve {d3} g/cm³'tür. Kaptaki türdeş karışımın özkütlesi kaç g/cm³ olur? (Toplam hacim karışınca değişmiyor.)",
+          en: "A student weighs the same mass (<b>equal masses</b>) of each of the miscible liquids X, Y and Z on a balance and pours them all into one container. Their densities are {d1}, {d2} and {d3} g/cm³ respectively. What is the density of the uniform mixture in the container, in g/cm³? (The total volume does not change on mixing.)",
+          de: "Eine Schülerin wiegt von den mischbaren Flüssigkeiten X, Y und Z jeweils dieselbe Masse (<b>gleiche Massen</b>) ab und gießt alles in ein Gefäß. Ihre Dichten betragen {d1}, {d2} bzw. {d3} g/cm³. Wie groß ist die Dichte der homogenen Mischung im Gefäß in g/cm³? (Das Gesamtvolumen ändert sich beim Mischen nicht.)",
+        },
+        steps: {
+          tr: ["Her sıvıdan m kütlesi alınsın: toplam kütle 3m. Hacimler V<sub>i</sub> = m / d<sub>i</sub>.", "Toplam hacim V = m · (1/{d1} + 1/{d2} + 1/{d3}) = m · {=1/d1+1/d2+1/d3:3}.", "d<sub>k</sub> = 3m / V = 3 / {=1/d1+1/d2+1/d3:3} = {dk:2} g/cm³.", "(Sık hata: eşit kütlede özkütlelerin aritmetik ortalaması alınır: {=(d1+d2+d3)/3:2}.)"],
+          en: ["Take a mass m of each liquid: total mass 3m. The volumes are V<sub>i</sub> = m / ρ<sub>i</sub>.", "Total volume V = m · (1/{d1} + 1/{d2} + 1/{d3}) = m · {=1/d1+1/d2+1/d3:3}.", "ρ<sub>mix</sub> = 3m / V = 3 / {=1/d1+1/d2+1/d3:3} = {dk:2} g/cm³.", "(Common mistake: taking the arithmetic mean of the densities for equal masses: {=(d1+d2+d3)/3:2}.)"],
+          de: ["Von jeder Flüssigkeit werde die Masse m genommen: Gesamtmasse 3m. Die Volumina sind V<sub>i</sub> = m / ρ<sub>i</sub>.", "Gesamtvolumen V = m · (1/{d1} + 1/{d2} + 1/{d3}) = m · {=1/d1+1/d2+1/d3:3}.", "ρ<sub>Misch</sub> = 3m / V = 3 / {=1/d1+1/d2+1/d3:3} = {dk:2} g/cm³.", "(Häufiger Fehler: bei gleichen Massen das arithmetische Mittel der Dichten bilden: {=(d1+d2+d3)/3:2}.)"],
+        },
+      },
+      { // 3: kütle oranı n : 1
+        vars: { d1: { values: [0.8, 1, 1.2, 1.5] }, d2: { values: [1, 1.5, 2, 2.5, 3] }, n: { values: [2, 3] }, dk: "(n + 1) / (n / d1 + 1 / d2)" },
+        where: ["d1 != d2", isInt("dk * 100"), ...distinct(["dk", "(d1 + d2) / 2", "(n * d1 + d2) / (n + 1)", "(n + 1) / (1 / d1 + n / d2)", "2 / (1 / d1 + 1 / d2)"], 2)],
+        answer: "dk", decimals: 2, unit: "g/cm³",
+        distractors: ["(d1 + d2) / 2", "(n * d1 + d2) / (n + 1)", "(n + 1) / (1 / d1 + n / d2)", "2 / (1 / d1 + 1 / d2)"],
+        text: {
+          tr: "Özkütlesi {d1} g/cm³ olan X sıvısının kütlesi, özkütlesi {d2} g/cm³ olan Y sıvısının kütlesinin {n} katıdır. İki sıvı karıştırılarak türdeş bir karışım hazırlanıyor. Karışımın özkütlesi kaç g/cm³'tür? (Sıvılar karışınca toplam hacim değişmiyor.)",
+          en: "The mass of liquid X (density {d1} g/cm³) is {n} times the mass of liquid Y (density {d2} g/cm³). The two liquids are mixed into a uniform mixture. What is the density of the mixture in g/cm³? (The total volume does not change on mixing.)",
+          de: "Die Masse der Flüssigkeit X (Dichte {d1} g/cm³) ist {n}-mal so groß wie die Masse der Flüssigkeit Y (Dichte {d2} g/cm³). Beide werden zu einer homogenen Mischung vermischt. Wie groß ist die Dichte der Mischung in g/cm³? (Beim Mischen ändert sich das Gesamtvolumen nicht.)",
+        },
+        steps: {
+          tr: ["Y'nin kütlesi m olsun; X'inki {n}m. Toplam kütle {=n+1}m.", "Hacimler: V<sub>X</sub> = {n}m / {d1}, V<sub>Y</sub> = m / {d2}; toplam V = m · ({n}/{d1} + 1/{d2}) = m · {=n/d1+1/d2:3}.", "d<sub>k</sub> = {=n+1}m / V = {=n+1} / {=n/d1+1/d2:3} = {dk:2} g/cm³.", "(Sık hata: kütle oranını hacim oranı sanıp d = ({n}·{d1} + {d2}) / {=n+1} yazmak.)"],
+          en: ["Let the mass of Y be m; that of X is {n}m. Total mass {=n+1}m.", "Volumes: V<sub>X</sub> = {n}m / {d1}, V<sub>Y</sub> = m / {d2}; total V = m · ({n}/{d1} + 1/{d2}) = m · {=n/d1+1/d2:3}.", "ρ<sub>mix</sub> = {=n+1}m / V = {=n+1} / {=n/d1+1/d2:3} = {dk:2} g/cm³.", "(Common mistake: treating the mass ratio as a volume ratio and writing ρ = ({n}·{d1} + {d2}) / {=n+1}.)"],
+          de: ["Die Masse von Y sei m; die von X ist {n}m. Gesamtmasse {=n+1}m.", "Volumina: V<sub>X</sub> = {n}m / {d1}, V<sub>Y</sub> = m / {d2}; Gesamtvolumen V = m · ({n}/{d1} + 1/{d2}) = m · {=n/d1+1/d2:3}.", "ρ<sub>Misch</sub> = {=n+1}m / V = {=n+1} / {=n/d1+1/d2:3} = {dk:2} g/cm³.", "(Häufiger Fehler: das Massenverhältnis als Volumenverhältnis behandeln: ρ = ({n}·{d1} + {d2}) / {=n+1}.)"],
+        },
+      },
+      { // 4: ters soru — eşit kütle karışımın özkütlesi verilmiş, Y'nin özkütlesi isteniyor
+        vars: { d1: { values: [1, 1.5, 2, 3, 4] }, d2: { values: [2, 3, 4, 6, 8] }, dk: "2 * d1 * d2 / (d1 + d2)" },
+        where: ["d1 < d2", isInt("dk * 10"), ...distinct(["d2", "2 * dk - d1", "dk + d1", "d1 * dk / (d1 + dk)", "dk * d1 / (2 * dk - d1)"], 2)],
+        answer: "d2", decimals: 1, unit: "g/cm³",
+        distractors: ["2 * dk - d1", "dk + d1", "d1 * dk / (d1 + dk)", "dk * d1 / (2 * dk - d1)"],
+        text: {
+          tr: "Özkütlesi {d1} g/cm³ olan X sıvısı ile özkütlesi bilinmeyen Y sıvısından <b>eşit kütlelerde</b> alınıp karıştırılıyor. Türdeş karışımın özkütlesi {dk} g/cm³ ölçüldüğüne göre Y sıvısının özkütlesi kaç g/cm³'tür? (Sıvılar karışınca toplam hacim değişmiyor.)",
+          en: "Equal masses of liquid X (density {d1} g/cm³) and of liquid Y, whose density is unknown, are mixed. The uniform mixture has a measured density of {dk} g/cm³. What is the density of liquid Y in g/cm³? (The total volume does not change on mixing.)",
+          de: "Von der Flüssigkeit X (Dichte {d1} g/cm³) und der Flüssigkeit Y mit unbekannter Dichte werden <b>gleiche Massen</b> gemischt. Für die homogene Mischung werden {dk} g/cm³ gemessen. Wie groß ist die Dichte der Flüssigkeit Y in g/cm³? (Beim Mischen ändert sich das Gesamtvolumen nicht.)",
+        },
+        steps: {
+          tr: ["Her sıvıdan m alınsın: toplam kütle 2m, toplam hacim m/{d1} + m/d<sub>2</sub>.", "d<sub>k</sub> = 2m / (m/{d1} + m/d<sub>2</sub>) → 2/{dk} = 1/{d1} + 1/d<sub>2</sub>.", "1/d<sub>2</sub> = {=2/dk:3} − {=1/d1:3} = {=2/dk-1/d1:3} → d<sub>2</sub> = {d2} g/cm³.", "Sağlama: 2 · {d1} · {d2} / ({d1} + {d2}) = {dk} ✓."],
+          en: ["Take a mass m of each liquid: total mass 2m, total volume m/{d1} + m/ρ<sub>2</sub>.", "ρ<sub>mix</sub> = 2m / (m/{d1} + m/ρ<sub>2</sub>) → 2/{dk} = 1/{d1} + 1/ρ<sub>2</sub>.", "1/ρ<sub>2</sub> = {=2/dk:3} − {=1/d1:3} = {=2/dk-1/d1:3} → ρ<sub>2</sub> = {d2} g/cm³.", "Check: 2 · {d1} · {d2} / ({d1} + {d2}) = {dk} ✓."],
+          de: ["Von jeder Flüssigkeit werde die Masse m genommen: Gesamtmasse 2m, Gesamtvolumen m/{d1} + m/ρ<sub>2</sub>.", "ρ<sub>Misch</sub> = 2m / (m/{d1} + m/ρ<sub>2</sub>) → 2/{dk} = 1/{d1} + 1/ρ<sub>2</sub>.", "1/ρ<sub>2</sub> = {=2/dk:3} − {=1/d1:3} = {=2/dk-1/d1:3} → ρ<sub>2</sub> = {d2} g/cm³.", "Probe: 2 · {d1} · {d2} / ({d1} + {d2}) = {dk} ✓."],
+        },
+      },
+      { // 5: eşit kütlede iki metalden alaşım (gerçek metal çiftleri)
+        vars: { p: { values: [1, 2, 3, 4] }, d1: "pick(p, 8.9, 8.9, 11.3, 19.3)", d2: "pick(p, 7.1, 7.3, 7.3, 10.5)", dk: "2 * d1 * d2 / (d1 + d2)" },
+        where: [...distinct(["dk", "(d1 + d2) / 2", "sqrt(d1 * d2)", "d1 * d2 / (d1 + d2)", "dk + 0.3"], 2)],
+        answer: "dk", decimals: 2, unit: "g/cm³",
+        distractors: ["(d1 + d2) / 2", "sqrt(d1 * d2)", "d1 * d2 / (d1 + d2)", "dk + 0.3"],
+        text: {
+          tr: "Bir atölyede {if:p == 1|bakır (8,9 g/cm³) ile çinko (7,1 g/cm³)|{if:p == 2|bakır (8,9 g/cm³) ile kalay (7,3 g/cm³)|{if:p == 3|kurşun (11,3 g/cm³) ile kalay (7,3 g/cm³)|altın (19,3 g/cm³) ile gümüş (10,5 g/cm³)}}} <b>eşit kütlelerde</b> eritilip karıştırılarak türdeş bir alaşım elde ediliyor. Alaşımın özkütlesi yaklaşık kaç g/cm³'tür? (Karışınca toplam hacim değişmediği kabul ediliyor.)",
+          en: "In a workshop, {if:p == 1|copper (8.9 g/cm³) and zinc (7.1 g/cm³)|{if:p == 2|copper (8.9 g/cm³) and tin (7.3 g/cm³)|{if:p == 3|lead (11.3 g/cm³) and tin (7.3 g/cm³)|gold (19.3 g/cm³) and silver (10.5 g/cm³)}}} are melted in <b>equal masses</b> and mixed into a uniform alloy. What is the density of the alloy, approximately, in g/cm³? (The total volume is assumed not to change on mixing.)",
+          de: "In einer Werkstatt werden {if:p == 1|Kupfer (8,9 g/cm³) und Zink (7,1 g/cm³)|{if:p == 2|Kupfer (8,9 g/cm³) und Zinn (7,3 g/cm³)|{if:p == 3|Blei (11,3 g/cm³) und Zinn (7,3 g/cm³)|Gold (19,3 g/cm³) und Silber (10,5 g/cm³)}}} in <b>gleichen Massen</b> geschmolzen und zu einer homogenen Legierung vermischt. Wie groß ist die Dichte der Legierung ungefähr in g/cm³? (Es wird angenommen, dass sich das Gesamtvolumen beim Mischen nicht ändert.)",
+        },
+        steps: {
+          tr: ["Her metalden m kütlesi alınsın: toplam kütle 2m. Hacimler m/{d1} ve m/{d2}.", "d<sub>k</sub> = 2m / (m/{d1} + m/{d2}) = 2 / ({=1/d1:4} + {=1/d2:4}) = 2 / {=1/d1+1/d2:4}.", "d<sub>k</sub> ≈ {dk:2} g/cm³; iki özkütle arasında ve ortalamadan ({=(d1+d2)/2:2}) biraz küçüktür ✓."],
+          en: ["Take a mass m of each metal: total mass 2m. The volumes are m/{d1} and m/{d2}.", "ρ<sub>alloy</sub> = 2m / (m/{d1} + m/{d2}) = 2 / ({=1/d1:4} + {=1/d2:4}) = 2 / {=1/d1+1/d2:4}.", "ρ<sub>alloy</sub> ≈ {dk:2} g/cm³; it lies between the two densities and slightly below their average ({=(d1+d2)/2:2}) ✓."],
+          de: ["Von jedem Metall werde die Masse m genommen: Gesamtmasse 2m. Die Volumina sind m/{d1} und m/{d2}.", "ρ<sub>Legierung</sub> = 2m / (m/{d1} + m/{d2}) = 2 / ({=1/d1:4} + {=1/d2:4}) = 2 / {=1/d1+1/d2:4}.", "ρ<sub>Legierung</sub> ≈ {dk:2} g/cm³; sie liegt zwischen den beiden Dichten und etwas unter ihrem Mittelwert ({=(d1+d2)/2:2}) ✓."],
+        },
+      },
+    ],
   });
 
   QB.add({
@@ -113,6 +316,122 @@
       s.add(f.line(10, base, 352, base, "thin"));
       return s;
     },
+    scenarios: [
+      {},
+      { // 2: bilyeler (yarıçap + kütle)
+        vars: {
+          rK: { values: [1, 2, 3] }, rL: { values: [1, 2, 3] }, rM: { values: [1, 2, 3] },
+          mK: { values: [10, 20, 30, 40, 60, 80, 100, 150, 200, 300] }, mL: { values: [10, 20, 30, 40, 60, 80, 100, 150, 200, 300] }, mM: { values: [10, 20, 30, 40, 60, 80, 100, 150, 200, 300] },
+          dK: "mK / (4.18879 * rK^3)", dL: "mL / (4.18879 * rL^3)", dM: "mM / (4.18879 * rM^3)",
+        },
+        where: [...distinct(["mK / rK^3", "mL / rL^3", "mM / rM^3"], 4), "dK >= 0.7", "dL >= 0.7", "dM >= 0.7", "dK <= 22", "dL <= 22", "dM <= 22"],
+        text: {
+          tr: "İçi dolu K, L, M bilyelerinin yarıçapları şekildeki gibi sırasıyla {rK} cm, {rL} cm, {rM} cm; kütleleri ise {mK} g, {mL} g ve {mM} g'dır. Bilyelerin özkütleleri d<sub>K</sub>, d<sub>L</sub>, d<sub>M</sub> arasındaki ilişki nedir? (Kürenin hacmi V = (4/3)πr³)",
+          en: "The solid balls K, L, M have radii {rK} cm, {rL} cm and {rM} cm as shown, and masses {mK} g, {mL} g and {mM} g. How do their densities d<sub>K</sub>, d<sub>L</sub>, d<sub>M</sub> compare? (Volume of a sphere V = (4/3)πr³)",
+          de: "Die massiven Kugeln K, L, M haben wie abgebildet die Radien {rK} cm, {rL} cm und {rM} cm sowie die Massen {mK} g, {mL} g und {mM} g. Wie verhalten sich ihre Dichten d<sub>K</sub>, d<sub>L</sub>, d<sub>M</sub> zueinander? (Kugelvolumen V = (4/3)πr³)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(360, 150), u = 15, cy = 66;
+          [["K", v.rK, v.mK, 60], ["L", v.rL, v.mL, 180], ["M", v.rM, v.mM, 300]].forEach(([n, r, m, cx]) => {
+            s.add(f.circle(cx, cy, r * u, "obj"), f.text(cx, cy, n), f.text(cx, 124, "r = " + f.n(r) + " cm", { cls: "mut" }), f.text(cx, 140, f.n(m) + " g", { cls: "mut" }));
+          });
+          return s;
+        },
+        steps: {
+          tr: ["Küre için V = (4/3)πr³ ve d = m / V. Üç bilyede de (4/3)π ortaktır; karşılaştırma için m / r³ yeter ama özkütleleri bulalım.", "d<sub>K</sub> = {mK} / ((4/3)π·{rK}³) ≈ {dK:2}, d<sub>L</sub> = {mL} / ((4/3)π·{rL}³) ≈ {dL:2}, d<sub>M</sub> = {mM} / ((4/3)π·{rM}³) ≈ {dM:2} g/cm³.", "Büyükten küçüğe karşılaştırılır. (Sık hata: yarıçapı değil kütleyi karşılaştırmak ya da hacmi r² ile bulmak.)"],
+          en: ["For a sphere V = (4/3)πr³ and ρ = m / V. The factor (4/3)π is common to all three, so m / r³ alone would decide, but let us find the densities.", "ρ<sub>K</sub> = {mK} / ((4/3)π·{rK}³) ≈ {dK:2}, ρ<sub>L</sub> = {mL} / ((4/3)π·{rL}³) ≈ {dL:2}, ρ<sub>M</sub> = {mM} / ((4/3)π·{rM}³) ≈ {dM:2} g/cm³.", "Compare them from largest to smallest. (Common mistake: comparing masses instead, or using r² for the volume.)"],
+          de: ["Für eine Kugel gilt V = (4/3)πr³ und ρ = m / V. Der Faktor (4/3)π ist allen gemeinsam, m / r³ würde genügen, wir berechnen aber die Dichten.", "ρ<sub>K</sub> = {mK} / ((4/3)π·{rK}³) ≈ {dK:2}, ρ<sub>L</sub> = {mL} / ((4/3)π·{rL}³) ≈ {dL:2}, ρ<sub>M</sub> = {mM} / ((4/3)π·{rM}³) ≈ {dM:2} g/cm³.", "Vergleiche sie vom größten zum kleinsten. (Häufiger Fehler: stattdessen die Massen vergleichen oder r² für das Volumen verwenden.)"],
+        },
+      },
+      { // 3: dikdörtgen prizmalar (üç ayrı kenar)
+        vars: {
+          xK: { values: [1, 2, 3, 4] }, yK: { values: [1, 2, 3] }, zK: { values: [1, 2, 3] },
+          xL: { values: [1, 2, 3, 4] }, yL: { values: [1, 2, 3] }, zL: { values: [1, 2, 3] },
+          xM: { values: [1, 2, 3, 4] }, yM: { values: [1, 2, 3] }, zM: { values: [1, 2, 3] },
+          dK: { values: [0.9, 2.7, 7.8, 8.9, 11.3] }, dL: { values: [0.9, 2.7, 7.8, 8.9, 11.3] }, dM: { values: [0.9, 2.7, 7.8, 8.9, 11.3] },
+          VK: "xK * yK * zK", VL: "xL * yL * zL", VM: "xM * yM * zM",
+          mK: "dK * VK", mL: "dL * VL", mM: "dM * VM",
+        },
+        where: ["!(dK == dL and dL == dM)", "!(VK == VL and VL == VM)", "!(mK > mL and mL > mM and dK > dL and dL > dM)", "VK != VL or dK != dL"],
+        text: {
+          tr: "Türdeş K, L, M dikdörtgenler prizmalarının ayrıt uzunlukları şekilde verilmiştir; kütleleri sırasıyla {mK} g, {mL} g ve {mM} g'dır. Prizmaların özkütleleri d<sub>K</sub>, d<sub>L</sub>, d<sub>M</sub> arasındaki ilişki nedir?",
+          en: "The edge lengths of the uniform rectangular blocks K, L, M are given in the figure; their masses are {mK} g, {mL} g and {mM} g. How do their densities d<sub>K</sub>, d<sub>L</sub>, d<sub>M</sub> compare?",
+          de: "Die Kantenlängen der homogenen Quader K, L, M sind in der Abbildung angegeben; ihre Massen betragen {mK} g, {mL} g und {mM} g. Wie verhalten sich ihre Dichten d<sub>K</sub>, d<sub>L</sub>, d<sub>M</sub> zueinander?",
+        },
+        figure: (v, f) => {
+          const s = f.svg(360, 160), base = 108, u = 14;
+          [["K", v.xK, v.yK, v.zK, v.mK, 14], ["L", v.xL, v.yL, v.zL, v.mL, 129], ["M", v.xM, v.yM, v.zM, v.mM, 244]].forEach(([n, a, b, c, m, x]) => {
+            s.add(f.prizma(x, base, a * u, b * u, { dz: c * u * 0.5, et: n }),
+              f.text(x + (a * u + c * u * 0.5) / 2, base + 14, f.n(a) + " × " + f.n(b) + " × " + f.n(c) + " cm", { cls: "mut" }),
+              f.text(x + (a * u + c * u * 0.5) / 2, base + 30, f.n(m) + " g", { cls: "mut" }));
+          });
+          s.add(f.line(8, base, 352, base, "thin"));
+          return s;
+        },
+        steps: {
+          tr: ["Prizmanın hacmi üç ayrıtın çarpımıdır: V<sub>K</sub> = {xK}·{yK}·{zK} = {VK} cm³, V<sub>L</sub> = {xL}·{yL}·{zL} = {VL} cm³, V<sub>M</sub> = {xM}·{yM}·{zM} = {VM} cm³.", "d = m / V: d<sub>K</sub> = {mK} / {VK} = {dK} g/cm³, d<sub>L</sub> = {mL} / {VL} = {dL} g/cm³, d<sub>M</sub> = {mM} / {VM} = {dM} g/cm³.", "Bu değerler karşılaştırılır. (Sık hata: kütlesi ya da hacmi büyük olanı daha yoğun saymak.)"],
+          en: ["The volume of a block is the product of the three edges: V<sub>K</sub> = {xK}·{yK}·{zK} = {VK} cm³, V<sub>L</sub> = {xL}·{yL}·{zL} = {VL} cm³, V<sub>M</sub> = {xM}·{yM}·{zM} = {VM} cm³.", "ρ = m / V: ρ<sub>K</sub> = {mK} / {VK} = {dK} g/cm³, ρ<sub>L</sub> = {mL} / {VL} = {dL} g/cm³, ρ<sub>M</sub> = {mM} / {VM} = {dM} g/cm³.", "Compare these values. (Common mistake: calling the block with the larger mass or volume the denser one.)"],
+          de: ["Das Volumen eines Quaders ist das Produkt der drei Kanten: V<sub>K</sub> = {xK}·{yK}·{zK} = {VK} cm³, V<sub>L</sub> = {xL}·{yL}·{zL} = {VL} cm³, V<sub>M</sub> = {xM}·{yM}·{zM} = {VM} cm³.", "ρ = m / V: ρ<sub>K</sub> = {mK} / {VK} = {dK} g/cm³, ρ<sub>L</sub> = {mL} / {VL} = {dL} g/cm³, ρ<sub>M</sub> = {mM} / {VM} = {dM} g/cm³.", "Vergleiche diese Werte. (Häufiger Fehler: den Quader mit größerer Masse oder größerem Volumen für den dichteren halten.)"],
+        },
+      },
+      { // 4: silindirler (yarıçap + yükseklik)
+        vars: {
+          rK: { values: [1, 2, 3] }, rL: { values: [1, 2, 3] }, rM: { values: [1, 2, 3] },
+          hK: { values: [2, 3, 4, 6] }, hL: { values: [2, 3, 4, 6] }, hM: { values: [2, 3, 4, 6] },
+          mK: { values: [20, 30, 40, 60, 80, 100, 150, 200, 300, 400, 600] }, mL: { values: [20, 30, 40, 60, 80, 100, 150, 200, 300, 400, 600] }, mM: { values: [20, 30, 40, 60, 80, 100, 150, 200, 300, 400, 600] },
+          dK: "mK / (3.14159 * rK^2 * hK)", dL: "mL / (3.14159 * rL^2 * hL)", dM: "mM / (3.14159 * rM^2 * hM)",
+        },
+        where: [...distinct(["mK / (rK^2 * hK)", "mL / (rL^2 * hL)", "mM / (rM^2 * hM)"], 4), "dK >= 0.7", "dL >= 0.7", "dM >= 0.7", "dK <= 22", "dL <= 22", "dM <= 22"],
+        text: {
+          tr: "Türdeş K, L, M silindirlerinin taban yarıçapları ve yükseklikleri şekilde verilmiştir; kütleleri sırasıyla {mK} g, {mL} g ve {mM} g'dır. Silindirlerin özkütleleri d<sub>K</sub>, d<sub>L</sub>, d<sub>M</sub> arasındaki ilişki nedir? (Silindirin hacmi V = πr²h)",
+          en: "The base radii and heights of the uniform cylinders K, L, M are given in the figure; their masses are {mK} g, {mL} g and {mM} g. How do their densities d<sub>K</sub>, d<sub>L</sub>, d<sub>M</sub> compare? (Volume of a cylinder V = πr²h)",
+          de: "Grundkreisradien und Höhen der homogenen Zylinder K, L, M sind in der Abbildung angegeben; ihre Massen betragen {mK} g, {mL} g und {mM} g. Wie verhalten sich ihre Dichten d<sub>K</sub>, d<sub>L</sub>, d<sub>M</sub> zueinander? (Zylindervolumen V = πr²h)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(360, 160), base = 100, u = 12;
+          [["K", v.rK, v.hK, v.mK, 60], ["L", v.rL, v.hL, v.mL, 180], ["M", v.rM, v.hM, v.mM, 300]].forEach(([n, r, h, m, cx]) => {
+            s.add(f.cisimSekli(cx, base - (h * u) / 2, 2 * r * u, h * u, "silindir", { et: n }),
+              f.text(cx, base + 14, "r = " + f.n(r) + " cm, h = " + f.n(h) + " cm", { cls: "mut" }), f.text(cx, base + 30, f.n(m) + " g", { cls: "mut" }));
+          });
+          s.add(f.line(8, base, 352, base, "thin"));
+          return s;
+        },
+        steps: {
+          tr: ["V = πr²h: V<sub>K</sub> = π·{rK}²·{hK} ≈ {=3.14159*rK^2*hK:1} cm³, V<sub>L</sub> = π·{rL}²·{hL} ≈ {=3.14159*rL^2*hL:1} cm³, V<sub>M</sub> = π·{rM}²·{hM} ≈ {=3.14159*rM^2*hM:1} cm³.", "d = m / V: d<sub>K</sub> ≈ {dK:2}, d<sub>L</sub> ≈ {dL:2}, d<sub>M</sub> ≈ {dM:2} g/cm³.", "(Sık hata: yarıçapın karesini unutup V = π·r·h almak.)"],
+          en: ["V = πr²h: V<sub>K</sub> = π·{rK}²·{hK} ≈ {=3.14159*rK^2*hK:1} cm³, V<sub>L</sub> = π·{rL}²·{hL} ≈ {=3.14159*rL^2*hL:1} cm³, V<sub>M</sub> = π·{rM}²·{hM} ≈ {=3.14159*rM^2*hM:1} cm³.", "ρ = m / V: ρ<sub>K</sub> ≈ {dK:2}, ρ<sub>L</sub> ≈ {dL:2}, ρ<sub>M</sub> ≈ {dM:2} g/cm³.", "(Common mistake: forgetting to square the radius and using V = π·r·h.)"],
+          de: ["V = πr²h: V<sub>K</sub> = π·{rK}²·{hK} ≈ {=3.14159*rK^2*hK:1} cm³, V<sub>L</sub> = π·{rL}²·{hL} ≈ {=3.14159*rL^2*hL:1} cm³, V<sub>M</sub> = π·{rM}²·{hM} ≈ {=3.14159*rM^2*hM:1} cm³.", "ρ = m / V: ρ<sub>K</sub> ≈ {dK:2}, ρ<sub>L</sub> ≈ {dL:2}, ρ<sub>M</sub> ≈ {dM:2} g/cm³.", "(Häufiger Fehler: den Radius nicht quadrieren und V = π·r·h rechnen.)"],
+        },
+      },
+      { // 5: içi boşluklu küpler — madde özkütlesi
+        vars: {
+          aK: { values: [3, 4, 5] }, aL: { values: [3, 4, 5] }, aM: { values: [3, 4, 5] },
+          eK: { values: [0, 1, 2] }, eL: { values: [0, 1, 2] }, eM: { values: [0, 1, 2] },
+          dK: { values: [2.7, 7.8, 8.9, 11.3] }, dL: { values: [2.7, 7.8, 8.9, 11.3] }, dM: { values: [2.7, 7.8, 8.9, 11.3] },
+          mK: "dK * (aK^3 - eK^3)", mL: "dL * (aL^3 - eL^3)", mM: "dM * (aM^3 - eM^3)",
+        },
+        where: ["!(dK == dL and dL == dM)", "!(eK == eL and eL == eM)", "!(aK == aL and aL == aM)", "!(mK > mL and mL > mM and dK > dL and dL > dM)", "eK + eL + eM >= 2"],
+        text: {
+          tr: "K, L, M küpleri aynı cins olmayan metallerden yapılmıştır; her birinin içinde küp biçiminde bir boşluk vardır (boşluk kenarı 0 ise küp içi doludur). Küplerin dış kenarları, boşluk kenarları ve kütleleri şekildeki gibidir. Metallerin özkütleleri d<sub>K</sub>, d<sub>L</sub>, d<sub>M</sub> arasındaki ilişki nedir? (Özkütle, yalnızca metalin kapladığı hacme göre bulunur.)",
+          en: "Cubes K, L, M are made of different metals; each has a cube-shaped cavity inside (if the cavity edge is 0, the cube is solid). Their outer edges, cavity edges and masses are as shown. How do the densities d<sub>K</sub>, d<sub>L</sub>, d<sub>M</sub> of the metals compare? (Density is found from the volume the metal itself occupies.)",
+          de: "Die Würfel K, L, M bestehen aus verschiedenen Metallen; jeder hat innen einen würfelförmigen Hohlraum (bei Hohlraumkante 0 ist der Würfel massiv). Außenkanten, Hohlraumkanten und Massen sind wie abgebildet. Wie verhalten sich die Dichten d<sub>K</sub>, d<sub>L</sub>, d<sub>M</sub> der Metalle zueinander? (Die Dichte bezieht sich nur auf das Volumen, das das Metall selbst einnimmt.)",
+        },
+        figure: (v, f) => {
+          const s = f.svg(360, 186), base = 124, u = 14;
+          [["K", v.aK, v.eK, v.mK, 18], ["L", v.aL, v.eL, v.mL, 133], ["M", v.aM, v.eM, v.mM, 248]].forEach(([n, a, e, m, x]) => {
+            const w = a * u;
+            s.add(f.prizma(x, base, w, w, { bos: e * u }), f.text(x + w / 2, base - w - 14 - w * 0.3, n, { cls: "b" }),
+              f.text(x + (w * 1.3) / 2, base + 14, "a = " + f.n(a) + " cm", { cls: "mut" }), f.text(x + (w * 1.3) / 2, base + 30, f.t({ tr: "boşluk ", en: "cavity ", de: "Hohlraum " }) + f.n(e) + " cm", { cls: "mut" }), f.text(x + (w * 1.3) / 2, base + 46, f.n(m) + " g", { cls: "mut" }));
+          });
+          s.add(f.line(8, base, 352, base, "thin"));
+          return s;
+        },
+        steps: {
+          tr: ["Metalin hacmi = dış hacim − boşluk hacmi: V = a³ − e³. V<sub>K</sub> = {aK}³ − {eK}³ = {=aK^3-eK^3} cm³, V<sub>L</sub> = {aL}³ − {eL}³ = {=aL^3-eL^3} cm³, V<sub>M</sub> = {aM}³ − {eM}³ = {=aM^3-eM^3} cm³.", "d = m / V: d<sub>K</sub> = {mK} / {=aK^3-eK^3} = {dK} g/cm³, d<sub>L</sub> = {mL} / {=aL^3-eL^3} = {dL} g/cm³, d<sub>M</sub> = {mM} / {=aM^3-eM^3} = {dM} g/cm³.", "(Sık hata: boşluğu hesaba katmadan m / a³ ile bölmek; bu, cismin ortalama özkütlesidir, metalin özkütlesi değil.)"],
+          en: ["Volume of the metal = outer volume − cavity volume: V = a³ − e³. V<sub>K</sub> = {aK}³ − {eK}³ = {=aK^3-eK^3} cm³, V<sub>L</sub> = {aL}³ − {eL}³ = {=aL^3-eL^3} cm³, V<sub>M</sub> = {aM}³ − {eM}³ = {=aM^3-eM^3} cm³.", "ρ = m / V: ρ<sub>K</sub> = {mK} / {=aK^3-eK^3} = {dK} g/cm³, ρ<sub>L</sub> = {mL} / {=aL^3-eL^3} = {dL} g/cm³, ρ<sub>M</sub> = {mM} / {=aM^3-eM^3} = {dM} g/cm³.", "(Common mistake: dividing by a³ without the cavity; that gives the average density of the body, not the density of the metal.)"],
+          de: ["Volumen des Metalls = Außenvolumen − Hohlraumvolumen: V = a³ − e³. V<sub>K</sub> = {aK}³ − {eK}³ = {=aK^3-eK^3} cm³, V<sub>L</sub> = {aL}³ − {eL}³ = {=aL^3-eL^3} cm³, V<sub>M</sub> = {aM}³ − {eM}³ = {=aM^3-eM^3} cm³.", "ρ = m / V: ρ<sub>K</sub> = {mK} / {=aK^3-eK^3} = {dK} g/cm³, ρ<sub>L</sub> = {mL} / {=aL^3-eL^3} = {dL} g/cm³, ρ<sub>M</sub> = {mM} / {=aM^3-eM^3} = {dM} g/cm³.", "(Häufiger Fehler: ohne Hohlraum durch a³ teilen; das ergibt die mittlere Dichte des Körpers, nicht die Dichte des Metalls.)"],
+        },
+      },
+    ],
   });
 
   // --- Basınç ------------------------------------------------------------------

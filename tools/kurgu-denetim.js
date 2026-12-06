@@ -7,7 +7,7 @@
 //      aralığıyla karşılaştırılır (en az 12 tohum, yalnız metin; eşleşmeyen kurgu sessiz geçer).
 //   3. Kurgu farklılığı: aynı kalıbın kurgu metinleri (sayısız) kelime 3-gram Jaccard > 0,6 → UYARI; şekilli kalıpta iki kurgunun
 //      sayısız SVG'si aynıysa → "kurguya özel şekil yok" BULGU.
-// Kullanım: node tools/kurgu-denetim.js --id a,b* | --konu x | --dosya questions/y.js [--ornek N=3] [--sessiz] [--katı] [--png <klasör>]
+// Kullanım: node tools/kurgu-denetim.js --id a,b* | --konu x | --dosya questions/y.js [--ornek N=3] [--sessiz] [--katı] [--png <klasör> [--png-hepsi]]
 // Çıkış kodu: bulgu varsa 1 (uyarı çıkış kodunu etkilemez).  Seçim yoksa tüm kalıplar (yavaş; seçim ver).
 "use strict";
 const fs = require("fs");
@@ -366,6 +366,17 @@ async function cizimDenetimi() {
         await page.evaluate((s) => { document.getElementById("c").innerHTML = s; }, o.svg);
         await page.locator("#c svg").first().screenshot({ path: path.join(pngDir, name) });
         png.push(name);
+      }
+      if (opt.rest.includes("--png-hepsi")) { // bulgusuz olanlar dahil: her kurgunun tohum 0 / tr şekli
+        for (const [svgText, us] of figs) for (const u of us) {
+          if (u.seed !== 0 || u.lang !== "tr") continue;
+          const name = `${u.id}-k${u.kurgu}-t0-tr.png`;
+          if (done.has(name)) continue;
+          done.add(name);
+          await page.evaluate((x) => { document.getElementById("c").innerHTML = x; }, svgText);
+          await page.locator("#c svg").first().screenshot({ path: path.join(pngDir, name) });
+          png.push(name);
+        }
       }
       await page.evaluate(() => { document.getElementById("c").innerHTML = ""; });
     }

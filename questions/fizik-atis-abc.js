@@ -30,7 +30,7 @@
     for (let i = 1; i <= N; i++) {
       nums += f.text(x0 + (i - 0.5) * sw, y0 + i * sh - 9, String(i), { cls: "mut" });
       if (o.su) deco += f.rect(x0 + (i - 1) * sw + 1, y0 + i * sh - 5, sw - 2, 5, "liq");
-      if (o.koltuk) deco += f.rect(x0 + (i - 1) * sw + 20, y0 + i * sh - 12, 12, 10, "thin", 2);
+      if (o.koltuk) deco += f.rect(x0 + (i - 1) * sw + 25, y0 + i * sh - 12, 10, 10, "thin", 2);
     }
     const nesne = o.kup ? f.rect(x0 - 16, y0 - 12, 14, 10, "obj", 2) : f.circle(x0 - 7, y0 - 7, o.r || 6);
     s.add(

@@ -346,11 +346,12 @@
           "Ein Radfahrer auf gerader Straße beginnt zu bremsen. Ab Bremsbeginn wird der Fahrradtacho jede Sekunde abgelesen und in die Tabelle eingetragen. Beantworte die folgenden Fragen.",
         ),
         figure: (v, f) => {
-          const s = f.svg(400, 82);
+          const s = f.svg(400, 106);
           s.add(f.table(10, 8, [120, 65, 65, 65, 65], 32, [
             [f.t({ tr: "Zaman (s)", en: "Time (s)", de: "Zeit (s)" }), "0", "1", "2", "3"],
             [f.t({ tr: "Hız (m/s)", en: "Speed (m/s)", de: "Geschw. (m/s)" }), f.n(v.v0), f.n(v.v0 - v.a), f.n(v.v0 - 2 * v.a), f.n(v.v0 - 3 * v.a)],
           ]));
+          s.add(f.text(10, 96, f.t({ tr: "Bisiklet hız ölçeri: frenleme anından itibaren", en: "Bike computer, read from the start of braking", de: "Fahrradtacho, ab Bremsbeginn" }), { cls: "mut", size: 11, a: "start" }));
           return s;
         },
         parts: [
@@ -443,11 +444,12 @@
           "Ein Sprinter startet aus dem Startblock aus der Ruhe. Die Geschwindigkeit wird vom Trainer jede Sekunde gemessen (Tabelle). Beantworte die folgenden Fragen.",
         ),
         figure: (v, f) => {
-          const s = f.svg(400, 82);
+          const s = f.svg(400, 106);
           s.add(f.table(10, 8, [120, 65, 65, 65, 65], 32, [
             [f.t({ tr: "Zaman (s)", en: "Time (s)", de: "Zeit (s)" }), "0", "1", "2", "3"],
             [f.t({ tr: "Hız (m/s)", en: "Speed (m/s)", de: "Geschw. (m/s)" }), "0", f.n(3 * v.u), f.n(5 * v.u), f.n(6 * v.u)],
           ]));
+          s.add(f.text(10, 96, f.t({ tr: "Hız tabancası ölçümü: çıkış bloklarından", en: "Speed-gun readings from the starting blocks", de: "Radarpistole: Start aus dem Block" }), { cls: "mut", size: 11, a: "start" }));
           return s;
         },
         parts: [
@@ -493,11 +495,12 @@
           "Auf einem Planeten ohne nennenswerte Atmosphäre wirft eine Astronautin einen Ball senkrecht nach oben. Die Geschwindigkeit (nach oben +) wird jede Sekunde gemessen (Tabelle). Beantworte die folgenden Fragen.",
         ),
         figure: (v, f) => {
-          const s = f.svg(400, 82);
+          const s = f.svg(400, 106);
           s.add(f.table(10, 8, [120, 65, 65, 65, 65], 32, [
             [f.t({ tr: "Zaman (s)", en: "Time (s)", de: "Zeit (s)" }), "0", "1", "2", "3"],
             [f.t({ tr: "Hız (m/s)", en: "Velocity (m/s)", de: "Geschw. (m/s)" }), f.n(v.v0), f.n(v.v0 - v.g), f.n(v.v0 - 2 * v.g), f.n(v.v0 - 3 * v.g)],
           ]));
+          s.add(f.text(10, 96, f.t({ tr: "Yukarı yön (+); atmosfersiz gezegen", en: "Upwards is positive; planet without atmosphere", de: "Aufwärts positiv; Planet ohne Atmosphäre" }), { cls: "mut", size: 11, a: "start" }));
           return s;
         },
         parts: [
@@ -575,11 +578,11 @@
           "Eine U-Bahn fährt aus dem Stand aus einer Station ab, beschleunigt in den ersten {t1} s gleichmäßig auf {v1} m/s und fährt dann bis t = {t2} s mit dieser Geschwindigkeit auf gerader Strecke. Das Geschwindigkeit-Zeit-Diagramm ist abgebildet. Beantworte die folgenden Fragen.",
         ),
         figure: (v, f) => {
-          const s = f.svg(340, 200);
+          const s = f.svg(360, 200);
           s.add(f.graph({
             x: 50, y: 30, w: 240, h: 130, xmax: v.t2 * 1.1, ymax: v.v1 * 1.3,
             xticks: [v.t1, v.t2], yticks: [v.v1], fx: (x) => f.n(x), fy: (y) => f.n(y),
-            xLabel: "t (s)", yLabel: f.t({ tr: "Hız (m/s)", en: "Velocity (m/s)", de: "Geschwindigkeit (m/s)" }),
+            xLabel: "t (s)", xLabelDx: 28, yLabel: f.t({ tr: "Hız (m/s)", en: "Velocity (m/s)", de: "Geschwindigkeit (m/s)" }),
             pts: [[0, 0], [v.t1, v.v1], [v.t2, v.v1]],
           }));
           return s;
@@ -910,7 +913,7 @@
           const Y = (x) => 20 + 160 * x / v.x4;
           s.add(f.rect(60, 14, 22, 176, "obj", 2));
           [0, v.x1, v.x2, v.x3, v.x4].forEach((x, i) => s.add(f.circle(120, Y(x), 5, x ? "ghost" : "obj"), f.dashed(82, Y(x), 114, Y(x)), f.text(i % 2 ? 196 : 136, Y(x) + 4, f.n(x, 2) + " cm", { cls: "mut", size: 10, a: "start" })));
-          s.add(f.text(71, 10, "cm", { cls: "mut", size: 9 }));
+          s.add(f.text(71, 6, "cm", { cls: "mut", size: 9 }));
           return s;
         },
         parts: [

@@ -401,7 +401,7 @@
         en: ["Experiment", "Mass (g)", "Volume (cm³)", "Liquid", "d_{liquid} (g/cm³)", "In air (N)", "In liquid (N)"],
         de: ["Versuch", "Masse (g)", "Volumen (cm³)", "Flüssigkeit", "d_{Fl} (g/cm³)", "In Luft (N)", "Eingetaucht (N)"] });
       const col = (key, fmt) => ROW.map((n) => fmt(v[key + n]));
-      s.add(f.table(4, 4, [136, 66, 66, 66], 26, [
+      s.add(f.table(4, 4, f.dimHalo ? [112, 74, 74, 74] : [136, 66, 66, 66], 26, [
         [H[0], ...ROW],
         [H[1], ...col("m", f.n)], [H[2], ...col("V", f.n)],
         [H[3], ...col("i", (i) => L[i])], [H[4], ...col("d", f.n)],

@@ -47,7 +47,9 @@
         f.line(x - 22, top - 20, x - 22, top - 25, "thin"), f.line(x + 22, top - 20, x + 22, top - 25, "thin"),
         f.dashed(x, top, x, g0),
       );
-      for (const [n, h] of [["K", v.H], ["L", v.hL], ["M", v.hM]]) s.add(f.dot(x, Y(h), 3.5), f.text(x - 10, Y(h), n, { a: "end" }), f.text(x + 10, Y(h), f.n(h) + " m", { cls: "mut", a: "start" }));
+      { const pt = [["K", v.H], ["L", v.hL], ["M", v.hM]], ly = pt.map(([, h]) => Y(h));   // L ve M etiketleri birbirine yakınsa ayrılır
+        const gap = Math.abs(ly[1] - ly[2]); if (f.dimHalo && gap < 14) { const lo = ly[1] < ly[2] ? 1 : 2, hi = 3 - lo; ly[lo] -= (14 - gap) / 2; ly[hi] += (14 - gap) / 2; }
+        pt.forEach(([n, h], i) => s.add(f.dot(x, Y(h), 3.5), f.text(x - 10, ly[i], n, { a: "end" }), f.text(x + 10, ly[i], f.n(h) + " m", { cls: "mut", a: "start" }))); }
       s.add(f.table(140, 30, [56, 50, 62, 62], 30, [
         [f.t({ tr: "Nokta", en: "Point", de: "Punkt" }), "h (m)", "E_P (J)", "E_K (J)"],
         ["K", f.n(v.H), "?", "0"],

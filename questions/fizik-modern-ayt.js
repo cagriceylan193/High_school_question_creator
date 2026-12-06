@@ -75,11 +75,15 @@
       s.add(f.arrow(x0, y0, x0 + W + 14, y0), f.arrow(x0, y0, x0, 14));
       s.add(f.text(x0 + 4, 12, f.t({ tr: "Şiddet", en: "Intensity", de: "Intensität" }), { a: "start" }), f.text(x0 + W + 14, y0 + 14, "λ (nm)", { a: "end" }));
       const order = ["K", "L", "M"].slice().sort((p, q) => v["l" + p] - v["l" + q]);
+      const curve = (n) => { const lp = v["l" + n], h = v["h" + n], pts = []; for (let l = 60; l <= lmax; l += 20) pts.push([X(l), Y((h * B(l / lp)) / B1)]); return pts; };
+      const all = order.map(curve);
+      const far = (cx, cy, skip) => all.every((pts, k) => k === skip || pts.every(([px, py]) => Math.hypot(px - cx, py - cy) > 9));   // etiket komşu eğrilerden uzak seçilir
       order.forEach((n, i) => {
-        const lp = v["l" + n], h = v["h" + n], pts = [];
-        for (let l = 60; l <= lmax; l += 20) pts.push([X(l), Y((h * B(l / lp)) / B1)]);
+        const lp = v["l" + n], h = v["h" + n], pts = all[i];
         const close = i > 0 && X(lp) - X(v["l" + order[i - 1]]) < 40 && i % 2 === 1;
-        s.add(f.polyline(pts, "plot"), f.dashed(X(lp), Y(h), X(lp), y0), f.text(X(lp), y0 + (close ? 24 : 12), String(lp), { cls: "mut", size: 11 }), f.text(X(lp) + 6, Y(h) - 8, n, { cls: "b", a: "start" }));
+        const C = f.dimHalo ? [[-4, -14, "end"], [6, -14, "start"], [0, -22, "middle"], [-12, -6, "end"], [12, -6, "start"]] : [[6, -8, "start"]];
+        const [dx, dy, an] = C.find(([dx, dy, a]) => far(X(lp) + dx + (a === "start" ? 4 : a === "end" ? -4 : 0), Y(h) + dy - 4, i)) || C[0];
+        s.add(f.polyline(pts, "plot"), f.dashed(X(lp), Y(h), X(lp), y0), f.text(X(lp), y0 + (close ? 24 : 12), String(lp), { cls: "mut", size: 11 }), f.text(X(lp) + dx, Y(h) + dy, n, { cls: "b", a: an, halo: !!f.dimHalo }));
       });
       return s;
     },

@@ -338,9 +338,9 @@
       {}, // 1: yük çeken makara (ana şablon)
       { // 2: inşaat
         text: T(
-          "Bir inşaatta tek bir hareketli makarayla {G} N'luk bir kova harç sabit hızla yukarı çekiliyor. Makara sisteminin verimi %{eta} olduğuna göre ipe uygulanan kuvvet kaç N'dir?",
-          "On a building site a bucket of mortar weighing {G} N is pulled up at constant speed with a single movable pulley. The efficiency of the pulley system is {eta}%. What force is applied to the rope, in N?",
-          "Auf einer Baustelle wird ein Eimer Mörtel mit {G} N Gewichtskraft mit einer einzigen losen Rolle mit konstanter Geschwindigkeit nach oben gezogen. Der Wirkungsgrad des Rollensystems beträgt {eta} %. Welche Kraft wirkt auf das Seil, in N?",
+          "İnşaat işçisi, {G} N'luk bir kova harcı tek hareketli makara kullanarak üst kata sabit hızla çıkarıyor. Düzeneğin %{eta} verimle çalıştığı bilindiğine göre işçinin ipi çekerken uyguladığı kuvvet kaç N'dir?",
+          "A construction worker raises a {G} N bucket of mortar to the upper floor at constant speed using one movable pulley. Knowing the set-up works at {eta}% efficiency, what force does the worker apply while pulling the rope, in N?",
+          "Ein Bauarbeiter hebt einen Eimer Mörtel mit {G} N Gewichtskraft mit einer einzigen losen Rolle gleichmäßig ins Obergeschoss. Die Anordnung arbeitet mit einem Wirkungsgrad von {eta} %. Mit welcher Kraft zieht der Arbeiter am Seil, in N?",
         ),
       },
       { // 3: kuyu

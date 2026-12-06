@@ -108,6 +108,9 @@ const ORNEK = [
   ["isiSahne", "Isı", 0, 0, `f.isiSahne({ kap: "beher", kapO: { sivi: 0.6, etiket: "200 g" }, kaynak: "ocak", xmax: 10, ymax: 100, xticks: [4, 10], yticks: [20, 80], fx: f.n, fy: f.n, xLabel: "t (dk)", yLabel: "T (°C)", curves: [{ pts: [[0, 20], [4, 80], [10, 80]] }] })`],
   ["isiIkili", "Isı", 0, 0, `f.isiIkili({ kap: "beher", kaynak: "ocak", etK: "K", etL: "L", xmax: 10, ymax: 100, xticks: [10], yticks: [20, 80], fx: f.n, fy: f.n, xLabel: "t", yLabel: "T", curves: [{ pts: [[0, 20], [10, 80]], label: "K", at: [8, 70] }, { pts: [[0, 20], [10, 50]], cls: "ln", label: "L", at: [8, 45] }] })`],
   // Kaldırma
+  ["prizma", "Madde", 200, 110, `f.prizma(20, 90, 50, 50, { et: "K" }) + f.prizma(100, 90, 60, 30, { et: "L", bos: 14, dz: 14 })`],
+  ["olcuSilindiri", "Madde", 220, 230, `f.olcuSilindiri(60, 200, 56, 170, { max: 100, kat: [{ v: 40, cls: "liq", et: "su" }, { v: 30, cls: "liq2", et: "yağ" }], cisim: { v: 10, kind: "kure" }, okuma: [{ v: 80, et: "80" }] })`],
+  ["terazi", "Madde", 220, 90, `f.vessel(60, 10, 70, 40, 25) + f.terazi(60, 50, 70, "250 g")`],
   ["kapSivi", "Kaldırma", 340, 150, `f.kapSivi(10, 20, 100, 120, 80, { kind: "beher" }) + f.kapSivi(120, 20, 100, 120, 60, { kind: "akvaryum", cls: "liq2", cls2: "liq", lh2: 30 }) + f.kapSivi(230, 20, 100, 120, 90, { kind: "kova" })`],
   ["cisimSekli", "Kaldırma", 340, 60, `["blok", "kure", "tahta", "buz", "tas", "silindir", "mantar"].map((k, i) => f.cisimSekli(25 + i * 48, 30, 36, 36, k)).join("")`],
   ["dinamometre", "Kaldırma", 100, 110, `f.dinamometre(50, 10, "12 N")`],

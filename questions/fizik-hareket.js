@@ -51,11 +51,11 @@
       de: "Das Ort-Zeit-Diagramm eines Autos, das sich mit konstanter Geschwindigkeit auf einer geraden Straße bewegt, ist abgebildet. Wie groß ist die Geschwindigkeit des Autos in m/s?",
     },
     figure: (v, f) => {
-      const s = f.svg(320, 210);
+      const s = f.svg(f.dimHalo ? 345 : 320, 210);
       s.add(f.graph({
         x: 50, y: 30, w: 220, h: 140, xmax: v.t * 1.2, ymax: v.x1 * 1.15,
         xticks: [v.t], yticks: [v.x0, v.x1], fx: (x) => f.n(x), fy: (y) => f.n(y),
-        xLabel: f.t(T.t), yLabel: f.t(T.x), pts: [[0, v.x0], [v.t, v.x1]],
+        xLabel: f.t(T.t), ...(f.dimHalo ? { xLabelDx: 28 } : {}), yLabel: f.t(T.x), pts: [[0, v.x0], [v.t, v.x1]],
       }));
       return s;
     },
@@ -177,7 +177,7 @@
         figure: (v, f) => {
           const s = f.svg(340, 110);
           const X = (m) => 170 + m * 1.4;
-          s.add(f.arrow(16, 80, 330, 80), f.text(330, 66, "x (m)", { cls: "mut", size: 10, a: "end" }));
+          s.add(f.arrow(16, 80, 330, 80), f.text(16, 66, "x (m)", { cls: "mut", size: 10, a: "start" }));
           for (const m of [-100, -50, 0, 50, 100]) s.add(f.line(X(m), 76, X(m), 84), f.text(X(m), 96, f.n(m), { cls: "mut", size: 10 }));
           for (const [m, lab, cls] of [[v.x0, "t = 0", "obj"], [v.x1, "t = " + f.$("t") + " s", "ghost"]]) s.add(f.rect(X(m) - 16, 54, 32, 18, cls, 3), f.dot(X(m), 80, 3), f.text(X(m), 40, lab + " (" + f.n(m) + " m)", { cls: "mut", size: 10 }));
           s.add(f.text(36, 18, f.t({ tr: "Doğu (+) →", en: "East (+) →", de: "Osten (+) →" }), { cls: "mut", size: 10, a: "start" }));
@@ -219,11 +219,11 @@
       de: "Das Geschwindigkeit-Zeit-Diagramm eines Autos auf einer geraden Straße ist abgebildet. Wie groß ist seine Verschiebung in Metern zwischen 0 und {t3} s?",
     },
     figure: (v, f) => {
-      const s = f.svg(340, 210);
+      const s = f.svg(f.dimHalo ? 360 : 340, 210);
       s.add(f.graph({
         x: 50, y: 30, w: 240, h: 140, xmax: v.t3 + 1, ymax: v.v1 * 1.2,
         xticks: [v.t1, v.t2, v.t3], yticks: [v.v0, v.v1].filter((y) => y), fx: (x) => f.n(x), fy: (y) => f.n(y),
-        xLabel: f.t(T.t), yLabel: f.t(T.v), pts: [[0, v.v0], [v.t1, v.v1], [v.t2, v.v1], [v.t3, 0]],
+        xLabel: f.t(T.t), ...(f.dimHalo ? { xLabelDx: 28 } : {}), yLabel: f.t(T.v), pts: [[0, v.v0], [v.t1, v.v1], [v.t2, v.v1], [v.t3, 0]],
       }));
       return s;
     },
@@ -405,11 +405,11 @@
       de: "Das Geschwindigkeit-Zeit-Diagramm eines Autos auf einer geraden Straße ist abgebildet. Wie groß ist der Betrag seiner <b>Durchschnittsgeschwindigkeit</b> zwischen 0 und {t2} s in m/s?",
     },
     figure: (v, f) => {
-      const s = f.svg(340, 230);
+      const s = f.svg(f.dimHalo ? 360 : 340, 230);
       s.add(f.graph({
         x: 50, y: 30, w: 240, h: 160, xmax: v.t2 + 1, ymin: -v.v2 * 1.4, ymax: v.v1 * 1.3,
         xticks: [v.t1, v.t2], yticks: [v.v1, -v.v2], fx: (x) => f.n(x), fy: (y) => f.n(y),
-        xLabel: f.t(T.t), yLabel: f.t(T.v), pts: [[0, v.v1], [v.t1, v.v1], [v.t1, -v.v2], [v.t2, -v.v2]],
+        xLabel: f.t(T.t), ...(f.dimHalo ? { xLabelDx: 28 } : {}), yLabel: f.t(T.v), pts: [[0, v.v1], [v.t1, v.v1], [v.t1, -v.v2], [v.t2, -v.v2]],
       }));
       return s;
     },    // Kurgular: net yer değiştirme / toplam süre; geri dönülen bir bölüm hep var.
@@ -677,7 +677,7 @@
           const s = f.svg(260, 200);
           s.add(f.rect(60, 14, 120, 170, "thin"), f.line(120, 14, 120, 184, "dash"), f.ground(30, 220, 184));
           s.add(f.rect(72, 160, 36, 22, "obj", 2), f.text(90, 171, "K"), f.arrow(90, 154, 90, 120, "acc"), f.text(56, 136, f.$("vK") + " m/s", { cls: "mut", a: "end" }));
-          s.add(f.rect(132, 16, 36, 22, "obj", 2), f.text(150, 27, "L"), f.arrow(150, 44, 150, 78, "acc"), f.text(144, 62, f.$("vL") + " m/s", { cls: "mut", a: "end" }));
+          s.add(f.rect(132, 16, 36, 22, "obj", 2), f.text(150, 27, "L"), f.arrow(150, 44, 150, 78, "acc"), f.text(150, 90, f.$("vL") + " m/s", { cls: "mut" }));
           s.add(f.dimV(206, 14, 184, f.$("d") + " m", false));
           return s;
         },
@@ -704,9 +704,9 @@
         figure: (v, f) => {
           const s = f.svg(320, 180);
           s.add(f.circle(110, 92, 66, "ln"), f.circle(110, 92, 48, "ln"), f.line(110, 18, 110, 50, "ln thick"));
-          s.add(f.dot(104, 34, 4), f.text(92, 34, "K", { a: "end" }), f.dot(116, 34, 4), f.text(128, 34, "L", { a: "start" }));
+          s.add(f.dot(104, 34, 4), f.text(98, 12, "K", { a: "end" }), f.dot(116, 34, 4), f.text(122, 12, "L", { a: "start" }));
           s.add(f.path("M 140 24 A 70 70 0 0 1 172 44", "acc"), f.arrow(168, 40, 175, 47, "acc", 8), f.path("M 80 24 A 70 70 0 0 0 48 44", "acc"), f.arrow(52, 40, 45, 47, "acc", 8));
-          s.add(f.text(110, 92, f.t({ tr: "Çevre", en: "Circumference", de: "Umfang" }) + " = " + f.$("d") + " m", { size: 11 }));
+          s.add(f.text(110, 171, f.t({ tr: "Çevre", en: "Circumference", de: "Umfang" }) + " = " + f.$("d") + " m", { size: 11 }));
           s.add(f.text(200, 70, "K: " + f.$("vK") + " m/s", { a: "start" }), f.text(200, 96, "L: " + f.$("vL") + " m/s", { a: "start" }));
           return s;
         },
@@ -830,12 +830,12 @@
           "Auf einer kreisförmigen Radrennbahn mit {C} m Umfang starten die Radfahrer K und L gleichzeitig am selben Punkt in dieselbe Richtung mit den konstanten Geschwindigkeiten {vK} m/s bzw. {vL} m/s. Wie viele Meter hat K zurückgelegt, wenn er L zum ersten Mal von hinten einholt (eine Runde Vorsprung)?",
         ),
         figure: (v, f) => {
-          const s = f.svg(340, 192);
+          const s = f.svg(340, 196);
           s.add(f.circle(120, 102, 72, "ln"), f.circle(120, 102, 52, "ln"));
-          s.add(f.line(120, 24, 120, 56, "ln thick"), f.text(120, 12, f.t(START), { size: 11 }));
-          s.add(f.dot(112, 37, 4), f.dot(112, 48, 4), f.text(100, 37, "K", { a: "end" }), f.text(100, 49, "L", { a: "end" }));
+          s.add(f.line(120, 24, 120, 56, "ln thick"), f.text(132, 12, f.t(START), { size: 11, a: "start" }));
+          s.add(f.dot(112, 37, 4), f.dot(112, 48, 4), f.text(104, 12, "K, L", { a: "end" }));
           s.add(f.path("M 150 32 A 74 74 0 0 1 188 58", "acc"), f.arrow(184, 53, 190, 61, "acc", 8));
-          s.add(f.text(120, 102, f.t({ tr: "Çevre", en: "Circumference", de: "Umfang" }) + " = " + f.$("C") + " m", { size: 11 }));
+          s.add(f.text(120, 182, f.t({ tr: "Çevre", en: "Circumference", de: "Umfang" }) + " = " + f.$("C") + " m", { size: 11 }));
           s.add(f.text(220, 82, "K: " + f.$("vK") + " m/s", { a: "start" }), f.text(220, 108, "L: " + f.$("vL") + " m/s", { a: "start" }));
           return s;
         },
@@ -1364,20 +1364,48 @@
       en: "A motor with an efficiency of {eta}% lifts a {m} kg load at constant speed through a height of {h} m in {t} seconds. How much power in watts does the motor consume? (g = 10 m/s²)",
       de: "Ein Motor mit einem Wirkungsgrad von {eta} % hebt eine Last von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit {h} m hoch. Welche Leistung in Watt nimmt der Motor auf? (g = 10 m/s²)",
     },
-    // Kurgular: aynı model (P_giriş = m·g·h/(η·t)); farklı makine ve yük.
+    // Kurgular: aynı model (P_giriş = m·g·h/(η·t)); farklı bilinen/istenen (yararlı güç, verim, kayıp güç, harcanan enerji).
     scenarios: [
-      {}, // 1: ana şablon
-      { // 2: asansör motoru
-        text: { tr: "Verimi %{eta} olan bir asansör motoru, {m} kg kütleli bir kabini {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun harcadığı güç kaç W'tır? (g = 10 m/s²)", en: "A lift motor with an efficiency of {eta}% raises a {m} kg cabin by {h} m at constant speed in {t} seconds. What power does the motor consume, in W? (g = 10 m/s²)", de: "Ein Aufzugmotor mit einem Wirkungsgrad von {eta} % hebt eine Kabine von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit um {h} m an. Welche Leistung nimmt der Motor auf, in W? (g = 10 m/s²)" },
+      {}, // 1: motor, harcanan güç (ana şablon)
+      { // 2: asansör motoru — yararlı güç
+        answer: "m * 10 * h / t", decimals: 0, unit: "W",
+        distractors: ["Pin", "m * 10 * h", "m * 10 * h / t * eta", "Pin * eta / 100"],
+        text: { tr: "Bir asansör motoru %{eta} verimle çalışırken {m} kg kütleli kabini {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun kabini kaldırmak için kullandığı yararlı güç kaç W'tır? (g = 10 m/s²)", en: "An elevator motor working with an efficiency of {eta}% raises a {m} kg cabin through {h} m at constant speed in {t} seconds. What useful power does the motor use to lift the cabin, in W? (g = 10 m/s²)", de: "Ein Aufzugmotor mit einem Wirkungsgrad von {eta} % hebt eine Kabine von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit {h} m hoch. Welche Nutzleistung setzt der Motor zum Heben der Kabine ein, in W? (g = 10 m/s²)" },
+        steps: {
+          tr: ["Yararlı güç, yükün potansiyel enerji artışının süreye oranıdır; verim bu değeri değiştirmez.", "P<sub>y</sub> = m·g·h / t = {m} · 10 · {h} / {t} = {=m*10*h/t} W."],
+          en: ["The useful power is the gain in potential energy divided by the time; the efficiency does not change it.", "P<sub>u</sub> = m·g·h / t = {m} · 10 · {h} / {t} = {=m*10*h/t} W."],
+          de: ["Die Nutzleistung ist der Zuwachs der potenziellen Energie geteilt durch die Zeit; der Wirkungsgrad ändert sie nicht.", "P<sub>n</sub> = m·g·h / t = {m} · 10 · {h} / {t} = {=m*10*h/t} W."],
+        },
       },
-      { // 3: su pompası
-        text: { tr: "Verimi %{eta} olan bir pompa motoru, {m} kg kütleli suyu {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun harcadığı güç kaç W'tır? (g = 10 m/s²)", en: "A pump motor with an efficiency of {eta}% raises {m} kg of water by {h} m at constant speed in {t} seconds. What power does the motor consume, in W? (g = 10 m/s²)", de: "Ein Pumpenmotor mit einem Wirkungsgrad von {eta} % hebt {m} kg Wasser in {t} Sekunden mit konstanter Geschwindigkeit um {h} m an. Welche Leistung nimmt der Motor auf, in W? (g = 10 m/s²)" },
+      { // 3: pompa — verim bilinmiyor
+        answer: "eta", decimals: 0, unit: "%",
+        distractors: ["100 - eta", "100 * Pin / (m * 10 * h / t)", "eta / 2", "m * 10 * h / t"],
+        text: { tr: "Bir pompa motoru {m} kg kütleli suyu {t} saniyede sabit hızla {h} m yükseğe çıkarıyor ve bu sırada {Pin} W güç harcıyor. Motorun verimi yüzde kaçtır? (g = 10 m/s²)", en: "A pump motor raises {m} kg of water through {h} m at constant speed in {t} seconds while consuming {Pin} W. What is the efficiency of the motor, in percent? (g = 10 m/s²)", de: "Ein Pumpenmotor hebt {m} kg Wasser in {t} Sekunden mit konstanter Geschwindigkeit {h} m hoch und nimmt dabei {Pin} W auf. Wie groß ist der Wirkungsgrad des Motors in Prozent? (g = 10 m/s²)" },
+        steps: {
+          tr: ["Verim = yararlı güç / harcanan güç; yararlı güç P<sub>y</sub> = m·g·h / t = {=m*10*h/t} W.", "η = {=m*10*h/t} / {Pin} = %{eta}."],
+          en: ["Efficiency = useful power / consumed power; the useful power is P<sub>u</sub> = m·g·h / t = {=m*10*h/t} W.", "η = {=m*10*h/t} / {Pin} = {eta} %."],
+          de: ["Wirkungsgrad = Nutzleistung / aufgenommene Leistung; die Nutzleistung ist P<sub>n</sub> = m·g·h / t = {=m*10*h/t} W.", "η = {=m*10*h/t} / {Pin} = {eta} %."],
+        },
       },
-      { // 4: inşaat vinci
-        text: { tr: "Verimi %{eta} olan bir elektrik motoru, {m} kg kütleli bir tuğla paletini {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun harcadığı güç kaç W'tır? (g = 10 m/s²)", en: "An electric motor with an efficiency of {eta}% raises a {m} kg pallet of bricks by {h} m at constant speed in {t} seconds. What power does the motor consume, in W? (g = 10 m/s²)", de: "Ein Elektromotor mit einem Wirkungsgrad von {eta} % hebt eine Palette Ziegel von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit um {h} m an. Welche Leistung nimmt der Motor auf, in W? (g = 10 m/s²)" },
+      { // 4: tuğla paleti — ısıya dönüşen güç
+        answer: "Pin - m * 10 * h / t", decimals: 0, unit: "W",
+        distractors: ["Pin", "m * 10 * h / t", "Pin * eta / 100", "Pin + m * 10 * h / t"],
+        text: { tr: "Verimi %{eta} olan bir elektrik motoru {m} kg kütleli bir tuğla paletini {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun harcadığı gücün ısı olarak ve başka biçimlerde kaybolan kısmı kaç W'tır? (g = 10 m/s²)", en: "An electric motor with an efficiency of {eta}% raises a {m} kg pallet of bricks through {h} m at constant speed in {t} seconds. How much of the power the motor consumes is lost as heat and other forms, in W? (g = 10 m/s²)", de: "Ein Elektromotor mit einem Wirkungsgrad von {eta} % hebt eine Palette Ziegel von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit {h} m hoch. Wie viel der aufgenommenen Leistung geht als Wärme und in anderer Form verloren, in W? (g = 10 m/s²)" },
+        steps: {
+          tr: ["Harcanan güç P = m·g·h / (t·η) = {Pin} W; yararlı güç m·g·h / t = {=m*10*h/t} W.", "Kayıp güç = {Pin} − {=m*10*h/t} = {=Pin-m*10*h/t} W."],
+          en: ["Consumed power P = m·g·h / (t·η) = {Pin} W; useful power m·g·h / t = {=m*10*h/t} W.", "Lost power = {Pin} − {=m*10*h/t} = {=Pin-m*10*h/t} W."],
+          de: ["Aufgenommene Leistung P = m·g·h / (t·η) = {Pin} W; Nutzleistung m·g·h / t = {=m*10*h/t} W.", "Verlustleistung = {Pin} − {=m*10*h/t} = {=Pin-m*10*h/t} W."],
+        },
       },
-      { // 5: kayak teleferiği
-        text: { tr: "Verimi %{eta} olan bir teleferik motoru, {m} kg kütleli bir kabini {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Motorun harcadığı güç kaç W'tır? (g = 10 m/s²)", en: "A cable-car motor with an efficiency of {eta}% raises a {m} kg cabin by {h} m at constant speed in {t} seconds. What power does the motor consume, in W? (g = 10 m/s²)", de: "Ein Seilbahnmotor mit einem Wirkungsgrad von {eta} % hebt eine Kabine von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit um {h} m an. Welche Leistung nimmt der Motor auf, in W? (g = 10 m/s²)" },
+      { // 5: teleferik — motorun harcadığı enerji
+        answer: "Pin * t / 1000", decimals: 1, unit: "kJ",
+        distractors: ["m * 10 * h / 1000", "Pin * t", "Pin / (t * 1000)", "m * 10 * h * t / 1000"],
+        text: { tr: "Bir teleferik motoru %{eta} verimle çalışıyor ve {m} kg kütleli kabini {t} saniyede sabit hızla {h} m yükseğe çıkarıyor. Bu sürede motorun harcadığı toplam enerji kaç kJ'dür? (g = 10 m/s²)", en: "A cable-car motor works with an efficiency of {eta}% and lifts a {m} kg cabin through {h} m at constant speed in {t} seconds. How much total energy does the motor consume in this time, in kJ? (g = 10 m/s²)", de: "Ein Seilbahnmotor arbeitet mit einem Wirkungsgrad von {eta} % und hebt eine Kabine von {m} kg in {t} Sekunden mit konstanter Geschwindigkeit {h} m hoch. Wie viel Energie nimmt der Motor in dieser Zeit insgesamt auf, in kJ? (g = 10 m/s²)" },
+        steps: {
+          tr: ["Yararlı iş m·g·h = {=m*10*h} J; harcanan enerji E = yararlı iş / η.", "E = {=m*10*h} / {=eta/100} = {=m*10*h*100/eta} J = {=Pin*t/1000:1} kJ."],
+          en: ["Useful work m·g·h = {=m*10*h} J; consumed energy E = useful work / η.", "E = {=m*10*h} / {=eta/100} = {=m*10*h*100/eta} J = {=Pin*t/1000:1} kJ."],
+          de: ["Nutzarbeit m·g·h = {=m*10*h} J; aufgenommene Energie E = Nutzarbeit / η.", "E = {=m*10*h} / {=eta/100} = {=m*10*h*100/eta} J = {=Pin*t/1000:1} kJ."],
+        },
       },
     ],
   });
@@ -1435,19 +1463,53 @@
       {}, // 1: ana şablon
       { // 2: lunapark treni
         figure: raySekil({ kind: "wagon", cls: "ln thick", ad: { tr: "lunapark treni rayı", en: "roller-coaster track", de: "Achterbahnschiene" } }),
-        text: { tr: "Sürtünmesi önemsenmeyen bir lunapark treni rayının K noktasından serbest bırakılan vagon, L, M ve N noktalarından geçiyor. K, L, M, N noktalarının yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Vagonun L, M, N noktalarındaki kinetik enerjileri E<sub>L</sub>, E<sub>M</sub>, E<sub>N</sub> arasındaki ilişki nedir?", en: "A car released from point K of a theme-park coaster track, whose friction is negligible, passes points L, M and N. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m respectively. How are the car's kinetic energies E<sub>L</sub>, E<sub>M</sub> and E<sub>N</sub> at points L, M and N related?", de: "Ein Wagen, der am Punkt K einer reibungsfreien Achterbahnstrecke losgelassen wird, passiert die Punkte L, M und N. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m bzw. {hN} m. Wie verhalten sich die kinetischen Energien E<sub>L</sub>, E<sub>M</sub> und E<sub>N</sub> des Wagens an den Punkten L, M und N?" },
+        items: { L: "sqrt(hK - hL)", M: "sqrt(hK - hM)", N: "sqrt(hK - hN)" },
+        lures: [{ L: "hL", M: "hM", N: "hN" }],
+        symbol: "v",
+        text: { tr: "Sürtünmesi önemsenmeyen bir lunapark rayında vagon, K noktasında durgun hâlden harekete başlıyor. K, L, M ve N noktalarının yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Vagonun L, M ve N noktalarından geçerkenki süratleri v<sub>L</sub>, v<sub>M</sub> ve v<sub>N</sub> arasındaki ilişki nedir?", en: "On a frictionless amusement-park track a car starts from rest at point K. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m. How are the speeds v<sub>L</sub>, v<sub>M</sub> and v<sub>N</sub> of the car as it passes L, M and N related?", de: "Auf einer reibungsfreien Fahrgeschäftbahn startet ein Wagen im Punkt K aus der Ruhe. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m und {hN} m. Wie verhalten sich die Geschwindigkeiten v<sub>L</sub>, v<sub>M</sub> und v<sub>N</sub> des Wagens beim Durchfahren von L, M und N?" },
+        steps: {
+          tr: ["Mekanik enerji korunur: ½·v² = g·(h<sub>K</sub> − h) → v = √(2·g·(h<sub>K</sub> − h)).", "v<sub>L</sub> ∝ √{=hK-hL}, v<sub>M</sub> ∝ √{=hK-hM}, v<sub>N</sub> ∝ √{=hK-hN}: yükseklik farkı büyük olan nokta daha büyük süratlidir."],
+          en: ["Mechanical energy is conserved: ½·v² = g·(h<sub>K</sub> − h) → v = √(2·g·(h<sub>K</sub> − h)).", "v<sub>L</sub> ∝ √{=hK-hL}, v<sub>M</sub> ∝ √{=hK-hM}, v<sub>N</sub> ∝ √{=hK-hN}: the point with the larger drop has the greater speed."],
+          de: ["Die mechanische Energie bleibt erhalten: ½·v² = g·(h<sub>K</sub> − h) → v = √(2·g·(h<sub>K</sub> − h)).", "v<sub>L</sub> ∝ √{=hK-hL}, v<sub>M</sub> ∝ √{=hK-hM}, v<sub>N</sub> ∝ √{=hK-hN}: der Punkt mit dem größeren Höhenunterschied hat die größere Geschwindigkeit."],
+        },
       },
       { // 3: bilye oluğu
         figure: raySekil({ kind: "marble", groove: true, ad: { tr: "bilye oluğu", en: "marble run", de: "Kugelbahn" } }),
-        text: { tr: "Sürtünmesi önemsenmeyen bir bilye oluğunun K noktasından serbest bırakılan bilye, L, M ve N noktalarından geçiyor. K, L, M, N noktalarının yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Bilyenin L, M, N noktalarındaki kinetik enerjileri E<sub>L</sub>, E<sub>M</sub>, E<sub>N</sub> arasındaki ilişki nedir?", en: "A marble released from point K of a marble run, whose friction is negligible, passes points L, M and N. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m respectively. How are the marble's kinetic energies E<sub>L</sub>, E<sub>M</sub> and E<sub>N</sub> at points L, M and N related?", de: "Eine Kugel, die am Punkt K einer reibungsfreien Kugelbahn losgelassen wird, passiert die Punkte L, M und N. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m bzw. {hN} m. Wie verhalten sich die kinetischen Energien E<sub>L</sub>, E<sub>M</sub> und E<sub>N</sub> der Kugel an den Punkten L, M und N?" },
+        items: { L: "hL", M: "hM", N: "hN" },
+        lures: [{ L: "hK - hL", M: "hK - hM", N: "hK - hN" }],
+        symbol: "E<sub>p</sub>",
+        text: { tr: "Sürtünmesiz bir bilye oluğunda bilye, K noktasından serbest bırakılıyor ve L, M, N noktalarından geçiyor. K, L, M ve N'nin yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Bilyenin bu noktalardaki yerçekimi potansiyel enerjileri (yer seviyesine göre) E<sub>p,L</sub>, E<sub>p,M</sub> ve E<sub>p,N</sub> arasındaki ilişki nedir?", en: "A marble is released at point K of a frictionless marble run and passes L, M and N. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m. How are the gravitational potential energies (relative to ground level) E<sub>p,L</sub>, E<sub>p,M</sub> and E<sub>p,N</sub> of the marble at these points related?", de: "Eine Murmel wird im Punkt K einer reibungsfreien Murmelbahn losgelassen und durchläuft L, M und N. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m und {hN} m. Wie verhalten sich die Gravitationspotenzialenergien (bezogen auf den Boden) E<sub>p,L</sub>, E<sub>p,M</sub> und E<sub>p,N</sub> der Murmel an diesen Punkten?" },
+        steps: {
+          tr: ["Yerçekimi potansiyel enerjisi E<sub>p</sub> = m·g·h yalnız yüksekliğe bağlıdır (yer seviyesi h = 0).", "Yükseklikler {hL} m, {hM} m, {hN} m; E<sub>p</sub> sıralaması yükseklik sıralamasıyla aynıdır (eşit yükseklik eşit enerji)."],
+          en: ["The gravitational potential energy E<sub>p</sub> = m·g·h depends only on the height (ground level h = 0).", "Heights {hL} m, {hM} m, {hN} m; the order of E<sub>p</sub> is the order of the heights (equal heights, equal energies)."],
+          de: ["Die Gravitationspotenzialenergie E<sub>p</sub> = m·g·h hängt nur von der Höhe ab (Bodenniveau h = 0).", "Höhen {hL} m, {hM} m, {hN} m; die Reihenfolge von E<sub>p</sub> entspricht der der Höhen (gleiche Höhen, gleiche Energien)."],
+        },
       },
       { // 4: kaykay parkı
         figure: raySekil({ kind: "skate", ad: { tr: "kaykay parkı", en: "skate park", de: "Skatepark" } }),
-        text: { tr: "Sürtünmesi önemsenmeyen bir kaykay parkı yolunun K noktasından ilk hızsız harekete başlayan kaykayacı, L, M ve N noktalarından geçiyor. K, L, M, N noktalarının yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Kaykayacının L, M, N noktalarındaki kinetik enerjileri E<sub>L</sub>, E<sub>M</sub>, E<sub>N</sub> arasındaki ilişki nedir?", en: "A skateboarder starting from rest at point K of a skatepark track, whose friction is negligible, passes points L, M and N. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m respectively. How are the skateboarder's kinetic energies E<sub>L</sub>, E<sub>M</sub> and E<sub>N</sub> at points L, M and N related?", de: "Ein Skateboarder, der am Punkt K einer reibungsfreien Skatepark-Bahn aus der Ruhe startet, passiert die Punkte L, M und N. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m bzw. {hN} m. Wie verhalten sich die kinetischen Energien E<sub>L</sub>, E<sub>M</sub> und E<sub>N</sub> des Skateboarders an den Punkten L, M und N?" },
+        vars: { hK: { values: [5, 6] }, hL: { min: 1, max: 4 }, hM: { min: 1, max: 4 }, hN: { min: 1, max: 4 } },
+        items: { L: "(hK - hL) / hL", M: "(hK - hM) / hM", N: "(hK - hN) / hN" },
+        lures: [{ L: "hL", M: "hM", N: "hN" }],
+        symbol: "E<sub>k</sub> / E<sub>p</sub>",
+        text: { tr: "Sürtünmesiz bir kaykay parkı yolunda kaykayacı K noktasından ilk hızsız harekete başlıyor. K, L, M ve N noktalarının yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Kaykayacının L, M ve N noktalarından geçerken kinetik enerjisinin potansiyel enerjisine oranı E<sub>k</sub>/E<sub>p</sub> hangi sıralamayı izler? (Potansiyel enerji yer seviyesine göre alınır.)", en: "On a frictionless skate-park track a skater starts from rest at point K. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m. In what order are the ratios E<sub>k</sub>/E<sub>p</sub> of the skater's kinetic to potential energy at L, M and N? (Potential energy is measured from ground level.)", de: "Auf einer reibungsfreien Skatepark-Bahn startet eine Skaterin im Punkt K aus der Ruhe. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m und {hN} m. In welcher Reihenfolge stehen die Verhältnisse E<sub>k</sub>/E<sub>p</sub> von kinetischer zu potenzieller Energie in L, M und N? (Die potenzielle Energie wird auf den Boden bezogen.)" },
+        steps: {
+          tr: ["E<sub>k</sub> = m·g·(h<sub>K</sub> − h) ve E<sub>p</sub> = m·g·h olduğundan E<sub>k</sub>/E<sub>p</sub> = (h<sub>K</sub> − h) / h.", "L: ({hK} − {hL}) / {hL} = {=(hK-hL)/hL:2}, M: ({hK} − {hM}) / {hM} = {=(hK-hM)/hM:2}, N: ({hK} − {hN}) / {hN} = {=(hK-hN)/hN:2}. Alçak noktada oran büyüktür."],
+          en: ["E<sub>k</sub> = m·g·(h<sub>K</sub> − h) and E<sub>p</sub> = m·g·h, so E<sub>k</sub>/E<sub>p</sub> = (h<sub>K</sub> − h) / h.", "L: ({hK} − {hL}) / {hL} = {=(hK-hL)/hL:2}, M: ({hK} − {hM}) / {hM} = {=(hK-hM)/hM:2}, N: ({hK} − {hN}) / {hN} = {=(hK-hN)/hN:2}. The ratio is larger at lower points."],
+          de: ["E<sub>k</sub> = m·g·(h<sub>K</sub> − h) und E<sub>p</sub> = m·g·h, also E<sub>k</sub>/E<sub>p</sub> = (h<sub>K</sub> − h) / h.", "L: ({hK} − {hL}) / {hL} = {=(hK-hL)/hL:2}, M: ({hK} − {hM}) / {hM} = {=(hK-hM)/hM:2}, N: ({hK} − {hN}) / {hN} = {=(hK-hN)/hN:2}. Je tiefer der Punkt, desto größer das Verhältnis."],
+        },
       },
       { // 5: kızak pisti
         figure: raySekil({ kind: "sled", ice: true, ad: { tr: "bobsley pisti", en: "bobsled run", de: "Bobbahn" } }),
-        text: { tr: "Sürtünmesi önemsenmeyen bir bobsley pistinin K noktasından serbest bırakılan kızak, L, M ve N noktalarından geçiyor. K, L, M, N noktalarının yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Kızağın L, M, N noktalarındaki kinetik enerjileri E<sub>L</sub>, E<sub>M</sub>, E<sub>N</sub> arasındaki ilişki nedir?", en: "A bobsleigh released from point K of a frictionless bobsleigh run passes points L, M and N. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m respectively. How are the bobsleigh's kinetic energies E<sub>L</sub>, E<sub>M</sub> and E<sub>N</sub> at points L, M and N related?", de: "Ein Bob, der am Punkt K einer reibungsfreien Bobbahn losgelassen wird, passiert die Punkte L, M und N. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m bzw. {hN} m. Wie verhalten sich die kinetischen Energien E<sub>L</sub>, E<sub>M</sub> und E<sub>N</sub> des Bobs an den Punkten L, M und N?" },
+        vars: { hK: { values: [5, 6] }, hL: { min: 0, max: 4 }, hM: { min: 0, max: 4 }, hN: { min: 0, max: 4 }, u0: { values: [2, 4, 6] } },
+        items: { L: "u0 * u0 + 20 * (hK - hL)", M: "u0 * u0 + 20 * (hK - hM)", N: "u0 * u0 + 20 * (hK - hN)" },
+        lures: [{ L: "hL", M: "hM", N: "hN" }],
+        symbol: "v²",
+        text: { tr: "Sürtünmesiz bir bobsley pistinde kızak, K noktasından {u0} m/s ilk süratle geçiyor. K, L, M ve N noktalarının yerden yükseklikleri sırasıyla {hK} m, {hL} m, {hM} m ve {hN} m'dir. Kızağın L, M ve N noktalarından geçerken süratlerinin kareleri v<sub>L</sub>², v<sub>M</sub>² ve v<sub>N</sub>² arasındaki ilişki nedir? (g = 10 m/s²)", en: "On a frictionless bobsleigh track a sled passes point K with an initial speed of {u0} m/s. The heights of K, L, M and N above the ground are {hK} m, {hL} m, {hM} m and {hN} m. How are the squares of the sled's speeds v<sub>L</sub>², v<sub>M</sub>² and v<sub>N</sub>² at L, M and N related? (g = 10 m/s²)", de: "Auf einer reibungsfreien Bobbahn fährt ein Schlitten mit der Anfangsgeschwindigkeit {u0} m/s durch Punkt K. Die Höhen von K, L, M und N über dem Boden betragen {hK} m, {hL} m, {hM} m und {hN} m. Wie verhalten sich die Quadrate der Geschwindigkeiten v<sub>L</sub>², v<sub>M</sub>² und v<sub>N</sub>² des Schlittens in L, M und N? (g = 10 m/s²)" },
+        steps: {
+          tr: ["Enerji korunumu: ½·v² = ½·u₀² + g·(h<sub>K</sub> − h) → v² = u₀² + 2·g·(h<sub>K</sub> − h).", "v<sub>L</sub>² = {=u0*u0+20*(hK-hL)}, v<sub>M</sub>² = {=u0*u0+20*(hK-hM)}, v<sub>N</sub>² = {=u0*u0+20*(hK-hN)} (m²/s²): ilk sürat ortak terimdir, sıralamayı yükseklik farkı belirler."],
+          en: ["Energy conservation: ½·v² = ½·u₀² + g·(h<sub>K</sub> − h) → v² = u₀² + 2·g·(h<sub>K</sub> − h).", "v<sub>L</sub>² = {=u0*u0+20*(hK-hL)}, v<sub>M</sub>² = {=u0*u0+20*(hK-hM)}, v<sub>N</sub>² = {=u0*u0+20*(hK-hN)} (m²/s²): the initial speed is a common term, the drop decides the order."],
+          de: ["Energieerhaltung: ½·v² = ½·u₀² + g·(h<sub>K</sub> − h) → v² = u₀² + 2·g·(h<sub>K</sub> − h).", "v<sub>L</sub>² = {=u0*u0+20*(hK-hL)}, v<sub>M</sub>² = {=u0*u0+20*(hK-hM)}, v<sub>N</sub>² = {=u0*u0+20*(hK-hN)} (m²/s²): die Anfangsgeschwindigkeit ist ein gemeinsamer Term, der Höhenunterschied bestimmt die Reihenfolge."],
+        },
       },
     ],
   });

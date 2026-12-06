@@ -267,7 +267,7 @@
           de: "In der abgebildeten Schaltung liegen R<sub>1</sub> = {R1} Ω und R<sub>2</sub> = {R2} Ω in Reihe sowie R<sub>3</sub> = {R3} Ω und R<sub>4</sub> = {R4} Ω in Reihe; beide Zweige sind parallel an eine Spannungsquelle mit {V} V angeschlossen. Was zeigt ein ideales Voltmeter zwischen den Punkten K und L in Volt an? (Der Innenwiderstand ist vernachlässigbar.)",
         },
         figure: (v, f) => {
-          const s = f.svg(320, 230);
+          const s = f.svg(320, 238);
           s.add(f.resistor(40, 50, 160, 50, "R_1 = " + f.$("R1") + " Ω"), f.resistor(160, 50, 280, 50, "R_2 = " + f.$("R2") + " Ω"));
           s.add(f.resistor(40, 150, 160, 150, "R_3 = " + f.$("R3") + " Ω"), f.resistor(160, 150, 280, 150, "R_4 = " + f.$("R4") + " Ω"));
           s.add(f.line(40, 50, 40, 200), f.line(280, 50, 280, 200), f.dot(40, 150), f.dot(280, 150), f.battery(40, 200, 280, 200, f.$("V") + " V"));
@@ -442,7 +442,7 @@
           de: "Die Lampen L<sub>1</sub> und L<sub>2</sub> liegen in Reihe an {V} V; der Schalter S ist parallel zu L<sub>2</sub> geschaltet und in der Abbildung {if:closed|geschlossen|offen}. Wie ändert sich jede der folgenden Größen, wenn S {if:closed|geöffnet|geschlossen} wird? (Konstante Lampenwiderstände, ideale Quelle.)",
         },
         figure: (v, f) => {
-          const s = f.svg(320, 200);
+          const s = f.svg(320, 208);
           const lamp = (x, y, n) => f.ampul(x, y, 13) + f.text(x, y + 26, n);
           s.add(f.line(40, 90, 87, 90), lamp(100, 90, "L_1"), f.line(113, 90, 187, 90), lamp(200, 90, "L_2"), f.line(213, 90, 280, 90));
           s.add(f.dot(160, 90), f.dot(240, 90), f.line(160, 90, 160, 40), f.line(240, 90, 240, 40));
@@ -471,7 +471,7 @@
           de: "Eine Lampe ist mit einem Schiebewiderstand in Reihe an {V} V angeschlossen. Der Schieber wird so verschoben, dass der wirksame Widerstand von {Ra} Ω auf {Rb} Ω {if:up|steigt|sinkt}. Wie ändert sich jede der folgenden Größen? (Konstanter Lampenwiderstand, ideale Quelle.)",
         },
         figure: (v, f) => {
-          const s = f.svg(320, 180);
+          const s = f.svg(320, 188);
           s.add(f.line(40, 60, 95, 60), f.ampul(110, 60, 15), f.line(125, 60, 170, 60));
           s.add(f.resistor(170, 60, 280, 60, ""), f.arrow(195, 90, 255, 32), f.arrow(v.up ? 200 : 250, 104, v.up ? 250 : 200, 104, "acc"), f.text(225, 122, f.t({ tr: "sürgü", en: "slider", de: "Schieber" }), { cls: "mut" }));
           s.add(f.line(40, 60, 40, 150), f.line(280, 60, 280, 150), f.battery(40, 150, 280, 150, f.$("V") + " V"));
@@ -498,7 +498,7 @@
           de: "An eine Quelle mit {V} V sind {na} gleiche Lampen in Reihe angeschlossen. Wie ändert sich jede der folgenden Größen, wenn {if:add|eine weitere Lampe in Reihe ergänzt wird|eine Lampe herausgenommen und die Lücke überbrückt wird}? (Konstante Lampenwiderstände, ideale Quelle.)",
         },
         figure: (v, f) => {
-          const s = f.svg(340, 170);
+          const s = f.svg(340, 178);
           const N = v.na, w = 240 / N;
           s.add(f.line(40, 60, 40, 140), f.line(300, 60, 300, 140), f.battery(40, 140, 300, 140, f.$("V") + " V"));
           for (let i = 0; i < N; i++) { const x = 50 + w * (i + 0.5); s.add(f.line(i ? 50 + w * i : 40, 60, x - 12, 60), f.ampul(x, 60, 12), f.line(x + 12, 60, i === N - 1 ? 300 : 50 + w * (i + 1), 60)); }
@@ -577,7 +577,7 @@
           de: "{n} gleiche Lampen mit je {R} Ω sind in Reihe an eine Quelle mit {V} V angeschlossen (Innenwiderstand vernachlässigbar).",
         },
         figure: (v, f) => {
-          const s = f.svg(340, 160);
+          const s = f.svg(340, 175);
           const w = 240 / v.n;
           s.add(f.line(40, 50, 40, 130), f.line(300, 50, 300, 130), f.battery(40, 130, 300, 130, f.$("V") + " V"));
           for (let i = 0; i < v.n; i++) { const x = 50 + w * (i + 0.5); s.add(f.line(i ? 50 + w * i : 40, 50, x - 11, 50), f.ampul(x, 50, 11, 7), f.line(x + 11, 50, i === v.n - 1 ? 300 : 50 + w * (i + 1), 50)); }
@@ -604,7 +604,7 @@
           de: "Ein Widerstand R<sub>1</sub> = {R1} Ω und ein unbekannter Widerstand R<sub>2</sub> liegen in Reihe an {V} V. Ein ideales Voltmeter an R<sub>1</sub> zeigt {V1} V (Innenwiderstand vernachlässigbar).",
         },
         figure: (v, f) => {
-          const s = f.svg(320, 200);
+          const s = f.svg(320, 215);
           s.add(f.resistor(40, 80, 160, 80, "R_1 = " + f.$("R1") + " Ω"), f.resistor(160, 80, 280, 80, "R_2"));
           s.add(f.line(40, 80, 40, 170), f.line(280, 80, 280, 170), f.battery(40, 170, 280, 170, f.$("V") + " V"));
           s.add(f.line(60, 80, 60, 30), f.line(140, 80, 140, 30), f.line(60, 30, 88, 30), f.line(112, 30, 140, 30), f.voltmetre(100, 30), f.dot(60, 80), f.dot(140, 80), f.text(100, 8, f.$("V1") + " V", { cls: "mut" }));
@@ -630,7 +630,7 @@
           de: "Eine LED ist mit einem Schutzwiderstand von {R} Ω in Reihe an {V} V angeschlossen. Solange sie leuchtet, bleibt die Spannung an der LED konstant bei {VL} V (ideale Quelle).",
         },
         figure: (v, f) => {
-          const s = f.svg(320, 180);
+          const s = f.svg(320, 195);
           s.add(f.resistor(40, 50, 160, 50, f.$("R") + " Ω"), f.line(160, 50, 200, 50), f.diyot(200, 50), f.line(224, 50, 280, 50));
           s.add(f.arrow(214, 30, 228, 16, "thin", 6), f.arrow(222, 34, 236, 20, "thin", 6), f.text(212, 80, "LED · " + f.$("VL") + " V", { cls: "mut" }));
           s.add(f.line(40, 50, 40, 150), f.line(280, 50, 280, 150), f.battery(40, 150, 280, 150, f.$("V") + " V"));
@@ -715,9 +715,9 @@
           de: "Die Drähte K, L und M haben gleiche Querschnittsflächen. Die Tabelle nennt das Material, seinen spezifischen Widerstand und die Drahtlänge. Wie verhalten sich die Widerstände R<sub>K</sub>, R<sub>L</sub>, R<sub>M</sub> zueinander?",
         },
         figure: (v, f) => {
-          const s = f.svg(370, 150);
+          const s = f.svg(380, 150);
           const nm = [{ tr: "bakır", en: "copper", de: "Kupfer" }, { tr: "alüminyum", en: "aluminium", de: "Aluminium" }, { tr: "demir", en: "iron", de: "Eisen" }];
-          s.add(f.table(8, 8, [50, 110, 120, 70], 32, [
+          s.add(f.table(8, 8, [50, 110, 110, 100], 32, [
             [f.t({ tr: "Tel", en: "Wire", de: "Draht" }), f.t({ tr: "Madde", en: "Material", de: "Material" }), "ρ (10⁻⁸ Ω·m)", f.t({ tr: "Boy (m)", en: "Length (m)", de: "Länge (m)" })],
             ["K", f.t(nm[v.mK - 1]), f.n(v.rK), f.n(v.lK)], ["L", f.t(nm[v.mL - 1]), f.n(v.rL), f.n(v.lL)], ["M", f.t(nm[v.mM - 1]), f.n(v.rM), f.n(v.lM)],
           ]));
@@ -741,11 +741,11 @@
           de: "Drei gleiche Drahtstücke mit dem Widerstand R werden durch die Vorgänge in der Tabelle zu den Drähten K, L und M. Beim Ziehen bleibt das Volumen des Drahtes gleich. Wie verhalten sich die Widerstände R<sub>K</sub>, R<sub>L</sub>, R<sub>M</sub> zueinander?",
         },
         figure: (v, f) => {
-          const s = f.svg(380, 118);
+          const s = f.svg(460, 118);
           const op = (o) => o === 1 ? f.t({ tr: "boyu " + v.a + " katına çıkacak şekilde çekiliyor", en: "stretched to " + v.a + " times its length", de: "auf die " + v.a + "-fache Länge gezogen" })
             : o === 2 ? f.t({ tr: v.n + " eşit parçaya katlanıp yan yana birleştiriliyor", en: "folded into " + v.n + " equal strands joined side by side", de: "in " + v.n + " gleiche Stränge gefaltet und nebeneinander verbunden" })
             : f.t({ tr: "boyunun " + (v.c === 2 ? "yarısı" : "dörtte biri") + " kesilip alınıyor", en: "a piece 1/" + v.c + " of its length is cut off and used", de: "ein Stück von 1/" + v.c + " der Länge wird abgeschnitten" });
-          s.add(f.table(6, 6, [44, 320], 34, [["K", op(v.oK)], ["L", op(v.oL)], ["M", op(v.oM)]]));
+          s.add(f.table(6, 6, [44, 400], 34, [["K", op(v.oK)], ["L", op(v.oL)], ["M", op(v.oM)]]));
           return s;
         },
         steps: {
@@ -1151,7 +1151,7 @@
           const rt = (v.th * Math.PI) / 180;
           s.add(f.line(cx - 110 * Math.cos(rt), cy + 110 * Math.sin(rt), cx + 110 * Math.cos(rt), cy - 110 * Math.sin(rt), "ghost"));
           s.add(f.arrow(cx - r * Math.sin(ri), cy - r * Math.cos(ri), cx, cy, "acc"), f.arrow(cx, cy, cx + r * Math.sin(ri), cy - r * Math.cos(ri), "ln"));
-          s.add(f.text(cx - 18, cy - 60, f.$("i") + "°", { cls: "mut" }), f.text(cx + 112, cy - 16, f.$("th") + "°", { a: "start", cls: "mut" }));
+          s.add(f.dimHalo ? f.text(cx - 62 * Math.sin(ri) - 14 * Math.cos(ri) + 4, cy - 62 * Math.cos(ri) + 14 * Math.sin(ri) + 4, f.$("i") + "°", { cls: "mut", a: "end" }) : f.text(cx - 18, cy - 60, f.$("i") + "°", { cls: "mut" }), f.text(cx + 112, cy - 16, f.$("th") + "°", { a: "start", cls: "mut" }));
           return s;
         },
         steps: {

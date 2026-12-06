@@ -241,7 +241,7 @@
     s += text(X(0) - 6, Y(0) + (ymin < 0 ? 0 : 10), "0", { cls: "mut", a: "end" });
     s += arrow(X(0), Y(ymin) + 4, X(0), o.y - 14) + arrow(X(0) - 4, Y(0), X(o.xmax) + 18, Y(0));
     if (o.yLabel) s += text(X(0) + 6, o.y - 14, o.yLabel, { a: "start" });
-    if (o.xLabel) s += text(X(o.xmax) + 22, Y(0), o.xLabel, { a: "start" });
+    if (o.xLabel) s += text(X(o.xmax) + (o.xLabelDx ?? 22), Y(0), o.xLabel, { a: "start" });
     s += polyline(o.pts.map(([t, v]) => [X(t), Y(v)]), "plot");
     return s;
   }
@@ -462,7 +462,7 @@
     if (mod === "ray") {
       const ho = o.ho || 16, xo = Vx - o.u * k, m = -v / o.u, xi = Vx - v * k, yi = Ay - m * ho;
       const tip = [xo, Ay - ho], P1 = [mx(ho), Ay - ho], real = v > 0;
-      s.add(f.arrow(xo, Ay, xo, Ay - ho, "ln", 6), f.text(Math.max(xo, 70), Ay + 32, o.nesneEt || f.t({ tr: "cisim", en: "object", de: "Gegenstand" }), { size: 11, cls: "mut", halo: true }));
+      s.add(f.arrow(xo, Ay, xo, Ay - ho, "ln", 6), f.text(Math.max(xo, 70), (real && !o.perde && yi > Ay && Math.abs(xi - Math.max(xo, 70)) < 70) ? Ay - ho - 10 : Ay + 32, o.nesneEt || f.t({ tr: "cisim", en: "object", de: "Gegenstand" }), { size: 11, cls: "mut", halo: true }));
       if (o.bos) {
         if (o.fEt) s.add(f.text(12, 16, o.fEt, { a: "start", cls: "mut" }));
         const xf = convex ? Vx + F * k : Vx - F * k;
@@ -1149,4 +1149,44 @@
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
     simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, ampul, kondansator, olcuAleti, ampermetre, voltmetre, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, isiIkili, kapSivi, cisimSekli, dinamometre, kuvvetOku, tasmaKabi, balonSekli, gemiSekli, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
   };
+  // --- Madde sahneleri (özkütle, kılcallık) ---
+  // prizma(x, yTaban, w, h, o): perspektifli dikdörtgen prizma; ön yüz sol-alt köşesi (x, yTaban), ön yüz w×h, derinlik o.dz (varsayılan 0,3·w).
+  //   o.et: ön yüze yazı, o.cls: dolgu sınıfı ("obj"), o.bos: iç boşluk kenarı (piksel; ön yüzde kesikli kare).
+  function prizma(x, yTaban, w, h, o = {}) {
+    const F = root.QB_FIG, dz = o.dz !== undefined ? o.dz : w * 0.3, cls = o.cls || "obj", yT = yTaban - h;
+    let g = F.poly([[x, yT], [x + dz, yT - dz], [x + w + dz, yT - dz], [x + w, yT]], cls) +
+      F.poly([[x + w, yT], [x + w + dz, yT - dz], [x + w + dz, yTaban - dz], [x + w, yTaban]], cls) +
+      F.rect(x, yT, w, h, cls);
+    if (o.bos) g += F.rect(x + (w - o.bos) / 2, yT + (h - o.bos) / 2, o.bos, o.bos, "ghost");
+    if (o.et) g += F.text(x + w / 2, yT + h / 2, o.et, o.etOpt || {});
+    return g;
+  }
+  // olcuSilindiri(x, yTaban, w, h, o): dereceli silindir; ölçek 0..o.max cm³ (h piksel yüksek), alttan üste katmanlar.
+  //   o.kat: [{v (cm³), cls ("liq" su, "liq2" yağ, "liq3" koyu sıvı), et (katman adı)}]; o.cisim: {v (cm³), kind ("kure"|"blok"|…), et} tabana oturan batık cisim
+  //   (hacmi ilk katmanın üstüne eklenir); o.adim: sayı etiketi aralığı (50); o.ince: ince çizgi aralığı (10); o.okuma: [{v, et, dy}] sağda seviye çizgisi + etiket (dy: etiketi dikey kaydır).
+  function olcuSilindiri(x, yTaban, w, h, o = {}) {
+    const F = root.QB_FIG, max = o.max || 100, k = h / max, adim = o.adim || 50, ince = o.ince || 10, cv = o.cisim ? o.cisim.v : 0;
+    let g = "", y = yTaban;
+    (o.kat || []).forEach((c, i) => {
+      const hh = (c.v + (i === 0 ? cv : 0)) * k;
+      y -= hh;
+      g += F.rect(x, y, w, hh, c.cls || "liq");
+      if (c.et && hh >= 15) g += F.text(x + w / 2, y + hh / 2 - (i === 0 && o.cisim ? hh / 4 : 0), c.et, { size: 11, halo: true });
+    });
+    if (o.cisim) {
+      const r = Math.max(6, Math.min(w * 0.3, cv * k / 2));
+      g += F.cisimSekli(x + w / 2, yTaban - r, 2 * r, 2 * r, o.cisim.kind || "kure", { et: o.cisim.et });
+    }
+    g += F.polyline([[x, yTaban - h - 6], [x, yTaban], [x + w, yTaban], [x + w, yTaban - h - 6]], "ln");
+    for (let q = ince; q <= max; q += ince) g += F.line(x, yTaban - q * k, x + (q % adim ? 7 : 12), yTaban - q * k, "thin");
+    for (let q = adim; q <= max; q += adim) g += F.text(x - 5, yTaban - q * k, String(q), { cls: "mut", a: "end", size: 11 });
+    for (const m of o.okuma || []) g += F.line(x + w, yTaban - m.v * k, x + w + 12, yTaban - m.v * k, "thin") + F.text(x + w + 25, yTaban - m.v * k + (m.dy || 0), m.et, { a: "start", cls: "mut", halo: true });
+    return g;
+  }
+  // terazi(x, yTaban, w, et): silindirin/kabın altındaki hassas terazi; yTaban kabın taban çizgisi, et ekran yazısı (örn. "420 g").
+  function terazi(x, yTaban, w, et) {
+    const F = root.QB_FIG;
+    return F.rect(x - 28, yTaban, w + 56, 10, "obj", 2) + F.rect(x - 18, yTaban + 10, w + 36, 22, "obj", 3) + F.text(x + w / 2, yTaban + 21, et, { size: 12 });
+  }
+  Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi });
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -322,33 +322,33 @@
       { // 2: su parkı
         figure: kaydirakSekil({ mark: "ring", su: true }),
         text: T(
-          "Bir su parkındaki sürtünmesi önemsenmeyen ve biçimleri farklı üç kaydırağın tepesinden K, L ve M cisimleri ilk hızsız bırakılıyor. Cisimlerin kütleleri, bırakıldıkları noktaların yerden yükseklikleri ve kaydırakların uzunlukları (ℓ) şekilde verilmiştir; üç kaydırak da yer seviyesinde bitmektedir (g = 10 m/s²). Hava direnci önemsenmediğine göre,",
-          "K, L and M are released from rest at the tops of three frictionless slides of different shapes in a water park. The masses, the heights from which they are released and the lengths (ℓ) of the slides are given in the figure; all three slides end at ground level (g = 10 m/s²). Ignoring air resistance,",
-          "In einem Wasserpark werden die Körper K, L und M an den Spitzen dreier reibungsfreier Rutschen unterschiedlicher Form aus der Ruhe losgelassen. Massen, Starthöhen und Längen (ℓ) der Rutschen sind in der Abbildung angegeben; alle drei Rutschen enden auf Bodenhöhe (g = 10 m/s²). Bei Vernachlässigung des Luftwiderstands gilt:",
+          "Su parkında K, L ve M cisimleri, sürtünmesi yok sayılan, farklı biçimli üç kaydırağın en üst noktalarından ilk hızsız kayıp gidiyor. Şekilde cisimlerin kütleleri, yerden yükseklikleri ve kaydırak uzunlukları (ℓ) görülüyor; kaydıraklar yerde son buluyor (g = 10 m/s²). Hava direnci yoktur. Bu duruma göre,",
+          "At a water park K, L and M slide away from rest from the highest points of three differently shaped slides whose friction is ignored. The figure shows the masses, heights above the ground and slide lengths (ℓ); the slides end at ground level (g = 10 m/s²). There is no air resistance. For this situation,",
+          "Im Wasserpark gleiten K, L und M aus der Ruhe von den höchsten Punkten dreier verschieden geformter Rutschen, deren Reibung vernachlässigt wird. Die Abbildung zeigt Massen, Höhen über dem Boden und Rutschenlängen (ℓ); die Rutschen enden auf Bodenhöhe (g = 10 m/s²). Es gibt keinen Luftwiderstand. Für diese Situation gilt:",
         ),
       },
       { // 3: kar kayağı
         figure: kaydirakSekil({ mark: "sled", zem: "kar" }),
         text: T(
-          "Bir kayak merkezindeki sürtünmesi önemsenmeyen ve biçimleri farklı üç kar yamacının tepesinden K, L ve M cisimleri ilk hızsız bırakılıyor. Cisimlerin kütleleri, bırakıldıkları noktaların yerden yükseklikleri ve yamaçların uzunlukları (ℓ) şekilde verilmiştir; üç yamaç da yer seviyesinde bitmektedir (g = 10 m/s²). Hava direnci önemsenmediğine göre,",
-          "K, L and M are released from rest at the tops of three frictionless snow slopes of different shapes at a ski resort. The masses, the heights from which they are released and the lengths (ℓ) of the slopes are given in the figure; all three slopes end at ground level (g = 10 m/s²). Ignoring air resistance,",
-          "In einem Skigebiet werden die Körper K, L und M an den Spitzen dreier reibungsfreier Schneehänge unterschiedlicher Form aus der Ruhe losgelassen. Massen, Starthöhen und Längen (ℓ) der Hänge sind in der Abbildung angegeben; alle drei Hänge enden auf Bodenhöhe (g = 10 m/s²). Bei Vernachlässigung des Luftwiderstands gilt:",
+          "Bir kayak merkezinde, üç farklı kar yamacı sürtünmesiz kabul ediliyor. Yamaçların zirvelerinden K, L ve M kızakları durgun hâlden harekete geçiyor. Kızakların kütleleri, zirve yükseklikleri ve yamaç boyları (ℓ) şekilde verilmiştir; yamaçlar vadi tabanında bitiyor (g = 10 m/s²; hava direnci yok). Bu durumda,",
+          "At a ski resort three different snow slopes are taken as frictionless. Sleds K, L and M start from rest at the summits of the slopes. The masses, summit heights and slope lengths (ℓ) are given in the figure; the slopes end at the valley floor (g = 10 m/s²; no air resistance). In this case,",
+          "In einem Skigebiet gelten drei verschiedene Schneehänge als reibungsfrei. Die Schlitten K, L und M starten aus der Ruhe an den Gipfeln der Hänge. Massen, Gipfelhöhen und Hanglängen (ℓ) stehen in der Abbildung; die Hänge enden am Talboden (g = 10 m/s²; kein Luftwiderstand). In diesem Fall gilt:",
         ),
       },
       { // 4: fen merkezi
         figure: kaydirakSekil({ mark: "cart" }),
         text: T(
-          "Bir bilim merkezindeki sürtünmesi önemsenmeyen ve biçimleri farklı üç deney rampasının tepesinden K, L ve M cisimleri ilk hızsız bırakılıyor. Cisimlerin kütleleri, bırakıldıkları noktaların yerden yükseklikleri ve rampaların uzunlukları (ℓ) şekilde verilmiştir; üç rampa da yer seviyesinde bitmektedir (g = 10 m/s²). Hava direnci önemsenmediğine göre,",
-          "K, L and M are released from rest at the tops of three frictionless experimental ramps of different shapes in a science centre. The masses, the heights from which they are released and the lengths (ℓ) of the ramps are given in the figure; all three ramps end at ground level (g = 10 m/s²). Ignoring air resistance,",
-          "In einem Science Center werden die Körper K, L und M an den Spitzen dreier reibungsfreier Versuchsrampen unterschiedlicher Form aus der Ruhe losgelassen. Massen, Starthöhen und Längen (ℓ) der Rampen sind in der Abbildung angegeben; alle drei Rampen enden auf Bodenhöhe (g = 10 m/s²). Bei Vernachlässigung des Luftwiderstands gilt:",
+          "Bilim merkezindeki deney düzeneğinde üç rampa var; sürtünme ihmal ediliyor ve rampaların biçimleri birbirinden farklı. K, L ve M cisimleri rampaların üst uçlarında dururken serbest bırakılıyor. Şekil, kütleleri, bırakma yüksekliklerini ve rampa uzunluklarını (ℓ) veriyor; rampalar masa düzeyinde bitiyor (g = 10 m/s²; hava direnci önemsiz). Buna göre,",
+          "The science-centre set-up has three ramps of different shapes with friction neglected. Objects K, L and M are released from rest at the upper ends of the ramps. The figure gives the masses, release heights and ramp lengths (ℓ); the ramps end at table level (g = 10 m/s²; air resistance negligible). Therefore,",
+          "Im Versuchsaufbau des Science Centers gibt es drei verschieden geformte Rampen, deren Reibung vernachlässigt wird. Die Körper K, L und M werden an den oberen Enden der Rampen aus der Ruhe losgelassen. Die Abbildung gibt Massen, Starthöhen und Rampenlängen (ℓ) an; die Rampen enden auf Tischhöhe (g = 10 m/s²; Luftwiderstand vernachlässigbar). Damit gilt:",
         ),
       },
       { // 5: fabrika oluğu
         figure: kaydirakSekil({ mark: "box", kalin: true }),
         text: T(
-          "Bir fabrikadaki sürtünmesi önemsenmeyen ve biçimleri farklı üç yükleme oluğunun tepesinden K, L ve M paketleri ilk hızsız bırakılıyor. Paketlerin kütleleri, bırakıldıkları noktaların yerden yükseklikleri ve oluk uzunlukları (ℓ) şekilde verilmiştir; üç oluk da yer seviyesinde bitmektedir (g = 10 m/s²). Hava direnci önemsenmediğine göre,",
-          "Packages K, L and M are released from rest at the tops of three frictionless loading chutes of different shapes in a factory. The masses, the heights from which they are released and the lengths (ℓ) of the chutes are given in the figure; all three chutes end at ground level (g = 10 m/s²). Ignoring air resistance,",
-          "In einer Fabrik werden die Pakete K, L und M an den Spitzen dreier reibungsfreier Verladerutschen unterschiedlicher Form aus der Ruhe losgelassen. Massen, Starthöhen und Längen (ℓ) der Rutschen sind in der Abbildung angegeben; alle drei Rutschen enden auf Bodenhöhe (g = 10 m/s²). Bei Vernachlässigung des Luftwiderstands gilt:",
+          "Bir fabrikada paketler, sürtünmesiz üç yükleme oluğundan sevk ediliyor: K, L ve M paketleri oluklar boyunca yukarıdan ilk hızsız bırakılıyor ve oluklar yükleme platformunda bitiyor. Oluk biçimleri farklıdır; paketlerin kütleleri, bırakma yükseklikleri ve oluk uzunlukları (ℓ) şekildedir (g = 10 m/s²; hava direnci yok). Buna göre,",
+          "In a factory parcels are dispatched down three frictionless loading chutes: parcels K, L and M are released from rest at the top of the chutes, which end at the loading platform. The chutes have different shapes; the parcel masses, release heights and chute lengths (ℓ) are in the figure (g = 10 m/s²; no air resistance). Therefore,",
+          "In einer Fabrik werden Pakete über drei reibungsfreie Ladeschurren befördert: Die Pakete K, L und M werden oben aus der Ruhe losgelassen, die Schurren enden an der Laderampe. Die Schurren sind verschieden geformt; Massen, Starthöhen und Schurrenlängen (ℓ) stehen in der Abbildung (g = 10 m/s²; kein Luftwiderstand). Damit gilt:",
         ),
       },
     ],
@@ -422,35 +422,86 @@
       {}, // 1: ana şablon
       { // 2: balkondan atılan nesneler
         figure: atisSekil({ kind: "block", bina: true, ad: { tr: "bina", en: "building", de: "Gebäude" }, col: { tr: "Cisim", en: "Object", de: "Körper" } }),
+        items: { K: "mK * qK", L: "mL * qL", M: "mM * qM" },
+        lures: [{ K: "qK", L: "qL", M: "qM" }, { K: "mK", L: "mL", M: "mM" }, { K: "hK", L: "hL", M: "hM" }],
+        symbol: "E",
+        where: [
+          differs((x) => `m${x} * q${x}`, (x) => `q${x}`),
+          differs((x) => `m${x} * q${x}`, (x) => `m${x}`),
+          differs((x) => `m${x} * q${x}`, (x) => `h${x}`),
+        ],
         text: T(
-          "K, L ve M cisimleri bir binanın farklı katlarından, farklı süratlerle ve tablodaki yönlerde atılıyor. Cisimlerin kütleleri, atıldıkları yükseklikler, atış süratleri ve atış yönleri (↑ düşey yukarı, → yatay, ↓ düşey aşağı) tabloda verilmiştir. Hava direnci önemsenmediğine göre cisimlerin yere çarptıkları andaki süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
-          "Objects K, L and M are thrown from different floors of a building, at different speeds and in the directions shown in the table. The masses, launch heights, launch speeds and launch directions (↑ vertically up, → horizontal, ↓ vertically down) are given in the table. Ignoring air resistance, how are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> with which the objects hit the ground related? (g = 10 m/s²)",
-          "Die Körper K, L und M werden aus verschiedenen Stockwerken eines Gebäudes mit unterschiedlichen Geschwindigkeiten und in den in der Tabelle angegebenen Richtungen geworfen. Massen, Abwurfhöhen, Abwurfgeschwindigkeiten und Abwurfrichtungen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten) stehen in der Tabelle. Wie verhalten sich die Geschwindigkeiten v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub>, mit denen die Körper auf dem Boden aufprallen, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)",
+          "K, L ve M cisimleri bir binanın farklı katlarından, tablodaki kütle, yükseklik, atış sürati ve yönle atılıyor (↑ düşey yukarı, → yatay, ↓ düşey aşağı). Hava direnci önemsenmediğine göre cisimlerin yere çarptıkları andaki kinetik enerjileri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
+          "Objects K, L and M are thrown from different floors of a building with the mass, height, launch speed and direction given in the table (↑ vertically up, → horizontal, ↓ vertically down). Ignoring air resistance, how are the kinetic energies E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of the objects as they hit the ground related? (g = 10 m/s²)",
+          "Die Körper K, L und M werden aus verschiedenen Stockwerken eines Gebäudes mit den in der Tabelle angegebenen Werten für Masse, Höhe, Abwurfgeschwindigkeit und Richtung geworfen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten). Wie verhalten sich die kinetischen Energien E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> der Körper beim Aufprall auf den Boden, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)",
         ),
+        steps: {
+          tr: ["Yön önemsizdir: v² = u² + 2·g·h. Kinetik enerji E = ½·m·v² olduğundan kütle de sıralamayı etkiler.", "E<sub>K</sub> = ½ · {mK} · {qK} = {=0.5*EK} J, E<sub>L</sub> = ½ · {mL} · {qL} = {=0.5*EL} J, E<sub>M</sub> = ½ · {mM} · {qM} = {=0.5*EM} J."],
+          en: ["Direction does not matter: v² = u² + 2·g·h. Since E = ½·m·v², the mass also affects the order.", "E<sub>K</sub> = ½ · {mK} · {qK} = {=0.5*EK} J, E<sub>L</sub> = ½ · {mL} · {qL} = {=0.5*EL} J, E<sub>M</sub> = ½ · {mM} · {qM} = {=0.5*EM} J."],
+          de: ["Die Richtung spielt keine Rolle: v² = u² + 2·g·h. Wegen E = ½·m·v² beeinflusst auch die Masse die Reihenfolge.", "E<sub>K</sub> = ½ · {mK} · {qK} = {=0.5*EK} J, E<sub>L</sub> = ½ · {mL} · {qL} = {=0.5*EL} J, E<sub>M</sub> = ½ · {mM} · {qM} = {=0.5*EM} J."],
+        },
       },
       { // 3: spor atışları
         figure: atisSekil({ kind: "shot", zem: "cimen", ad: { tr: "atletizm sahası", en: "athletics field", de: "Leichtathletikplatz" }, col: { tr: "Gülle", en: "Shot", de: "Kugel" } }),
+        items: { K: "mK * hK", L: "mL * hL", M: "mM * hM" },
+        lures: [{ K: "hK", L: "hL", M: "hM" }, { K: "mK", L: "mL", M: "mM" }, { K: "qK", L: "qL", M: "qM" }],
+        symbol: "W",
+        where: [
+          differs((x) => `m${x} * h${x}`, (x) => `h${x}`),
+          differs((x) => `m${x} * h${x}`, (x) => `m${x}`),
+          differs((x) => `m${x} * h${x}`, (x) => `q${x}`),
+        ],
         text: T(
-          "K, L ve M gülleleri bir atletizm sahasında farklı yüksekliklerden, farklı süratlerle ve tablodaki yönlerde atılıyor. Güllelerin kütleleri, atıldıkları yükseklikler, atış süratleri ve atış yönleri (↑ düşey yukarı, → yatay, ↓ düşey aşağı) tabloda verilmiştir. Hava direnci önemsenmediğine göre güllelerin yere çarptıkları andaki süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
-          "Shot puts K, L and M are thrown on an athletics field from different heights, at different speeds and in the directions shown in the table. The masses, launch heights, launch speeds and launch directions (↑ vertically up, → horizontal, ↓ vertically down) are given in the table. Ignoring air resistance, how are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> with which the shots hit the ground related? (g = 10 m/s²)",
-          "Die Kugeln K, L und M werden auf einem Leichtathletikplatz aus unterschiedlichen Höhen, mit unterschiedlichen Geschwindigkeiten und in den in der Tabelle angegebenen Richtungen gestoßen. Massen, Abstoßhöhen, Abstoßgeschwindigkeiten und Abstoßrichtungen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten) stehen in der Tabelle. Wie verhalten sich die Geschwindigkeiten v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub>, mit denen die Kugeln auf dem Boden aufprallen, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)",
+          "K, L ve M gülleleri bir atletizm sahasında, tabloda verilen kütle, yükseklik, atış sürati ve yönle atılıyor (↑ düşey yukarı, → yatay, ↓ düşey aşağı). Güllelerin atıldıkları yerden yere inene kadar ağırlık kuvvetinin yaptığı işler W<sub>K</sub>, W<sub>L</sub> ve W<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²; hava direnci önemsizdir)",
+          "Shot puts K, L and M are thrown on an athletics field with the mass, height, launch speed and direction given in the table (↑ vertically up, → horizontal, ↓ vertically down). How are the works W<sub>K</sub>, W<sub>L</sub> and W<sub>M</sub> done by the weight force from the launch point to the ground related? (g = 10 m/s²; ignore air resistance)",
+          "Die Kugeln K, L und M werden auf einem Leichtathletikplatz mit den in der Tabelle angegebenen Werten für Masse, Höhe, Abstoßgeschwindigkeit und Richtung gestoßen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten). Wie verhalten sich die Arbeiten W<sub>K</sub>, W<sub>L</sub> und W<sub>M</sub> der Gewichtskraft vom Abstoßpunkt bis zum Boden? (g = 10 m/s²; Luftwiderstand vernachlässigbar)",
         ),
+        steps: {
+          tr: ["Ağırlık kuvveti korunumlu bir kuvvettir: iş yalnız yükseklik farkına bağlıdır, atış süratine ve yönüne bağlı değildir: W = m·g·h.", "W<sub>K</sub> = {mK} · 10 · {hK} = {=mK*10*hK} J, W<sub>L</sub> = {mL} · 10 · {hL} = {=mL*10*hL} J, W<sub>M</sub> = {mM} · 10 · {hM} = {=mM*10*hM} J."],
+          en: ["The weight is a conservative force: the work depends only on the height difference, not on launch speed or direction: W = m·g·h.", "W<sub>K</sub> = {mK} · 10 · {hK} = {=mK*10*hK} J, W<sub>L</sub> = {mL} · 10 · {hL} = {=mL*10*hL} J, W<sub>M</sub> = {mM} · 10 · {hM} = {=mM*10*hM} J."],
+          de: ["Die Gewichtskraft ist konservativ: die Arbeit hängt nur vom Höhenunterschied ab, nicht von Abwurfgeschwindigkeit oder -richtung: W = m·g·h.", "W<sub>K</sub> = {mK} · 10 · {hK} = {=mK*10*hK} J, W<sub>L</sub> = {mL} · 10 · {hL} = {=mL*10*hL} J, W<sub>M</sub> = {mM} · 10 · {hM} = {=mM*10*hM} J."],
+        },
       },
       { // 4: çocuklar parkı topları
         figure: atisSekil({ kind: "ball", zem: "cimen", ad: { tr: "oyun parkı", en: "playground", de: "Spielplatz" } }),
+        items: { K: "sqrt(qK) - uK", L: "sqrt(qL) - uL", M: "sqrt(qM) - uM" },
+        lures: [{ K: "qK", L: "qL", M: "qM" }, { K: "hK", L: "hL", M: "hM" }],
+        symbol: "Δv",
+        where: [
+          differs((x) => `sqrt(q${x}) - u${x}`, (x) => `q${x}`),
+          differs((x) => `sqrt(q${x}) - u${x}`, (x) => `h${x}`),
+        ],
         text: T(
-          "K, L ve M topları bir oyun parkında farklı yüksekliklerden, farklı süratlerle ve tablodaki yönlerde atılıyor. Topların kütleleri, atıldıkları yükseklikler, atış süratleri ve atış yönleri (↑ düşey yukarı, → yatay, ↓ düşey aşağı) tabloda verilmiştir. Hava direnci önemsenmediğine göre topların yere çarptıkları andaki süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
-          "Balls K, L and M are thrown in a playground from different heights, at different speeds and in the directions shown in the table. The masses, launch heights, launch speeds and launch directions (↑ vertically up, → horizontal, ↓ vertically down) are given in the table. Ignoring air resistance, how are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> with which the balls hit the ground related? (g = 10 m/s²)",
-          "Die Bälle K, L und M werden auf einem Spielplatz aus unterschiedlichen Höhen, mit unterschiedlichen Geschwindigkeiten und in den in der Tabelle angegebenen Richtungen geworfen. Massen, Abwurfhöhen, Abwurfgeschwindigkeiten und Abwurfrichtungen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten) stehen in der Tabelle. Wie verhalten sich die Geschwindigkeiten v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub>, mit denen die Bälle auf dem Boden aufprallen, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)",
+          "K, L ve M topları bir oyun parkında, tablodaki kütle, yükseklik, atış sürati ve yönle atılıyor (↑ düşey yukarı, → yatay, ↓ düşey aşağı). Hava direnci önemsenmediğine göre her topun yere çarpma sürati ile atış sürati arasındaki fark Δv<sub>K</sub>, Δv<sub>L</sub> ve Δv<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
+          "Balls K, L and M are thrown in a playground with the mass, height, launch speed and direction given in the table (↑ vertically up, → horizontal, ↓ vertically down). Ignoring air resistance, how are the differences Δv<sub>K</sub>, Δv<sub>L</sub> and Δv<sub>M</sub> between each ball's ground-impact speed and its launch speed related? (g = 10 m/s²)",
+          "Die Bälle K, L und M werden auf einem Spielplatz mit den in der Tabelle angegebenen Werten für Masse, Höhe, Abwurfgeschwindigkeit und Richtung geworfen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten). Wie verhalten sich die Unterschiede Δv<sub>K</sub>, Δv<sub>L</sub> und Δv<sub>M</sub> zwischen Aufprallgeschwindigkeit und Abwurfgeschwindigkeit, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)",
         ),
+        steps: {
+          tr: ["Çarpma sürati v = √(u² + 2·g·h); Δv = v − u. Kütle ve yön önemsizdir.", "Δv<sub>K</sub> = √{qK} − {uK} = {=sqrt(qK)-uK:2} m/s, Δv<sub>L</sub> = √{qL} − {uL} = {=sqrt(qL)-uL:2} m/s, Δv<sub>M</sub> = √{qM} − {uM} = {=sqrt(qM)-uM:2} m/s."],
+          en: ["Impact speed v = √(u² + 2·g·h); Δv = v − u. Mass and direction do not matter.", "Δv<sub>K</sub> = √{qK} − {uK} = {=sqrt(qK)-uK:2} m/s, Δv<sub>L</sub> = √{qL} − {uL} = {=sqrt(qL)-uL:2} m/s, Δv<sub>M</sub> = √{qM} − {uM} = {=sqrt(qM)-uM:2} m/s."],
+          de: ["Aufprall: v = √(u² + 2·g·h); Δv = v − u. Masse und Richtung spielen keine Rolle.", "Δv<sub>K</sub> = √{qK} − {uK} = {=sqrt(qK)-uK:2} m/s, Δv<sub>L</sub> = √{qL} − {uL} = {=sqrt(qL)-uL:2} m/s, Δv<sub>M</sub> = √{qM} − {uM} = {=sqrt(qM)-uM:2} m/s."],
+        },
       },
       { // 5: dağ yamacı taşları
         figure: atisSekil({ kind: "rock", dag: true, ad: { tr: "dağ yamacı", en: "mountain slope", de: "Berghang" }, col: { tr: "Taş", en: "Stone", de: "Stein" } }),
+        items: { K: "mK * sqrt(qK)", L: "mL * sqrt(qL)", M: "mM * sqrt(qM)" },
+        lures: [{ K: "sqrt(qK)", L: "sqrt(qL)", M: "sqrt(qM)" }, { K: "mK", L: "mL", M: "mM" }, { K: "EK", L: "EL", M: "EM" }],
+        symbol: "p",
+        where: [
+          differs((x) => `m${x} * sqrt(q${x})`, (x) => `sqrt(q${x})`),
+          differs((x) => `m${x} * sqrt(q${x})`, (x) => `m${x}`),
+          differs((x) => `m${x} * sqrt(q${x})`, (x) => `E${x}`),
+        ],
         text: T(
-          "K, L ve M taşları bir dağ yamacının farklı noktalarından, farklı süratlerle ve tablodaki yönlerde atılıyor. Taşların kütleleri, atıldıkları yükseklikler (vadi tabanına göre), atış süratleri ve atış yönleri (↑ düşey yukarı, → yatay, ↓ düşey aşağı) tabloda verilmiştir. Hava direnci önemsenmediğine göre taşların yere çarptıkları andaki süratleri v<sub>K</sub>, v<sub>L</sub> ve v<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
-          "Stones K, L and M are thrown from different points on a mountainside, at different speeds and in the directions shown in the table. The masses, launch heights (above the valley floor), launch speeds and launch directions (↑ vertically up, → horizontal, ↓ vertically down) are given in the table. Ignoring air resistance, how are the speeds v<sub>K</sub>, v<sub>L</sub> and v<sub>M</sub> with which the stones hit the ground related? (g = 10 m/s²)",
-          "Die Steine K, L und M werden von verschiedenen Punkten eines Berghangs mit unterschiedlichen Geschwindigkeiten und in den in der Tabelle angegebenen Richtungen geworfen. Massen, Abwurfhöhen (über dem Talboden), Abwurfgeschwindigkeiten und Abwurfrichtungen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten) stehen in der Tabelle. Wie verhalten sich die Geschwindigkeiten v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub>, mit denen die Steine auf dem Boden aufprallen, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)",
+          "K, L ve M taşları bir dağ yamacından, tabloda verilen kütle, yükseklik (vadi tabanına göre), atış sürati ve yönle atılıyor (↑ düşey yukarı, → yatay, ↓ düşey aşağı). Hava direnci önemsenmediğine göre taşların vadi tabanına çarptıkları andaki momentumlarının büyüklükleri p<sub>K</sub>, p<sub>L</sub> ve p<sub>M</sub> arasındaki ilişki nedir? (g = 10 m/s²)",
+          "Stones K, L and M are thrown from a mountainside with the mass, height (above the valley floor), launch speed and direction given in the table (↑ vertically up, → horizontal, ↓ vertically down). Ignoring air resistance, how are the magnitudes p<sub>K</sub>, p<sub>L</sub> and p<sub>M</sub> of the stones' momenta as they hit the valley floor related? (g = 10 m/s²)",
+          "Die Steine K, L und M werden von einem Berghang mit den in der Tabelle angegebenen Werten für Masse, Höhe (über dem Talboden), Abwurfgeschwindigkeit und Richtung geworfen (↑ senkrecht nach oben, → waagerecht, ↓ senkrecht nach unten). Wie verhalten sich die Beträge p<sub>K</sub>, p<sub>L</sub> und p<sub>M</sub> der Impulse der Steine beim Aufprall auf den Talboden, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)",
         ),
+        steps: {
+          tr: ["Çarpma sürati v = √(u² + 2·g·h) yönden bağımsızdır; momentum büyüklüğü p = m·v.", "p<sub>K</sub> = {mK} · √{qK} = {=mK*sqrt(qK):2}, p<sub>L</sub> = {mL} · √{qL} = {=mL*sqrt(qL):2}, p<sub>M</sub> = {mM} · √{qM} = {=mM*sqrt(qM):2} kg·m/s."],
+          en: ["The impact speed v = √(u² + 2·g·h) is independent of direction; the momentum magnitude is p = m·v.", "p<sub>K</sub> = {mK} · √{qK} = {=mK*sqrt(qK):2}, p<sub>L</sub> = {mL} · √{qL} = {=mL*sqrt(qL):2}, p<sub>M</sub> = {mM} · √{qM} = {=mM*sqrt(qM):2} kg·m/s."],
+          de: ["Die Aufprallgeschwindigkeit v = √(u² + 2·g·h) hängt nicht von der Richtung ab; der Impulsbetrag ist p = m·v.", "p<sub>K</sub> = {mK} · √{qK} = {=mK*sqrt(qK):2}, p<sub>L</sub> = {mL} · √{qL} = {=mL*sqrt(qL):2}, p<sub>M</sub> = {mM} · √{qM} = {=mM*sqrt(qM):2} kg·m/s."],
+        },
       },
     ],
   });
@@ -534,33 +585,85 @@
     // Kurgular: aynı model (P = F·v, E_batarya/P süre, menzil); farklı kullanıcı ve ortam. Sorular ortak ('scooter').
     scenarios: [
       {}, // 1: ana şablon
-      { // 2: kurye
+      { // 2: e-bisiklet
         text: T(
-          "Bir kurye, elektrikli scooter'ıyla düz ve yatay bir caddede sabit {v} m/s ({vk} km/sa) süratle ilerlerken motoru scooter'a sürekli {P} W güç aktarıyor. Scooter'ın bataryasında depolanan kullanılabilir enerji {E} Wh'dir. (Motor ve bataryadaki kayıpları önemsemeyiniz; 1 Wh = 3600 J.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A courier rides an electric scooter along a straight, level street at a constant speed of {v} m/s ({vk} km/h) while the motor continuously delivers {P} W to the scooter. The usable energy stored in the scooter's battery is {E} Wh. (Ignore losses in the motor and battery; 1 Wh = 3600 J.) Answer the following questions.",
-          "Ein Kurier fährt mit einem E-Scooter auf einer geraden, ebenen Straße mit der konstanten Geschwindigkeit {v} m/s ({vk} km/h), während der Motor dem Scooter ständig {P} W zuführt. Die nutzbare, in der Batterie gespeicherte Energie beträgt {E} Wh. (Verluste in Motor und Batterie vernachlässigen; 1 Wh = 3600 J.) Beantworte die folgenden Fragen.",
+          "Bataryasında {E} Wh kullanılabilir enerji bulunan bir e-bisiklet, düz ve yatay bir bisiklet yolunda sabit {v} m/s ({vk} km/sa) süratle gidiyor. Bu sırada motor e-bisiklete sürekli {P} W güç aktarıyor. (Motor ve bataryadaki kayıplar ihmal edilecektir.)",
+          "An e-bike whose battery holds {E} Wh of usable energy travels along a straight, level cycle path at a constant {v} m/s ({vk} km/h). All the while the motor delivers a steady {P} W to the e-bike. (Neglect losses in the motor and battery.)",
+          "Ein E-Bike, dessen Akku {E} Wh nutzbare Energie enthält, fährt auf einem geraden, ebenen Radweg mit konstant {v} m/s ({vk} km/h). Dabei führt der Motor dem E-Bike ständig {P} W zu. (Verluste in Motor und Akku sind zu vernachlässigen.)"
         ),
+        parts: [{ text: T(
+            "E-bisikletin hareketine karşı koyan toplam direnç kuvveti (sürtünme ve hava direnci) kaç N'dir?",
+            "What is the total resistive force (friction and air resistance) opposing the motion of the e-bike, in N?",
+            "Wie groß ist die gesamte bremsende Kraft (Reibung und Luftwiderstand) auf das E-Bike in N?") }, { text: T(
+            "Batarya tam doluyken e-bisiklet bu süratle en çok kaç km yol alabilir?",
+            "With a fully charged battery, how many kilometres at most can the e-bike travel at this speed?",
+            "Wie viele Kilometer kann das E-Bike mit vollem Akku bei dieser Geschwindigkeit höchstens fahren?") }, { text: T(
+            "E-bisiklet, motor yine {P} W güç aktarırken bir yokuşu sabit süratle çıkıyor. Yokuştaki sürati, düz yoldaki {v} m/s sürate göre nasıldır? (Direnç kuvveti değişmiyor.)",
+            "The e-bike climbs a slope at constant speed while the motor still delivers {P} W. How does its speed on the slope compare with the {v} m/s on the level road? (The resistive force does not change.)",
+            "Das E-Bike fährt mit konstanter Geschwindigkeit einen Hang hinauf, während der Motor weiterhin {P} W abgibt. Wie ist die Geschwindigkeit am Hang im Vergleich zu den {v} m/s auf ebener Strecke? (Die bremsende Kraft ändert sich nicht.)") }, { text: T(
+            "Yokuş çıkarken motorun aktardığı enerjinin nerelere gittiğini açıklayınız. Aynı bataryayla yokuşlu bir yolda e-bisiklet için alınan yolun neden düz yoldakinden kısa olacağını iş ve enerji kavramlarıyla gerekçelendiriniz.",
+            "Explain where the motor's energy goes while climbing the slope. Using work and energy, justify why the e-bike covers a shorter distance on a hilly road than on a level road with the same battery.",
+            "Erkläre, wohin die Motorenergie beim Hinauffahren geht. Begründe mit Arbeit und Energie, warum das E-Bike mit demselben Akku auf hügeliger Strecke weniger weit kommt als auf ebener Strecke.") }],
       },
-      { // 3: üniversite kampüsü
+      { // 3: golf aracı
         text: T(
-          "Bir üniversite öğrencisi, kampüste elektrikli scooter'ıyla düz ve yatay bir yolda sabit {v} m/s ({vk} km/sa) süratle ilerlerken motoru scooter'a sürekli {P} W güç aktarıyor. Scooter'ın bataryasında depolanan kullanılabilir enerji {E} Wh'dir. (Motor ve bataryadaki kayıpları önemsemeyiniz; 1 Wh = 3600 J.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A university student rides an electric scooter on a straight, level campus road at a constant speed of {v} m/s ({vk} km/h) while the motor continuously delivers {P} W to the scooter. The usable energy stored in the scooter's battery is {E} Wh. (Ignore losses in the motor and battery; 1 Wh = 3600 J.) Answer the following questions.",
-          "Eine Studentin fährt auf dem Campus mit einem E-Scooter auf einer geraden, ebenen Straße mit der konstanten Geschwindigkeit {v} m/s ({vk} km/h), während der Motor dem Scooter ständig {P} W zuführt. Die nutzbare, in der Batterie gespeicherte Energie beträgt {E} Wh. (Verluste in Motor und Batterie vernachlässigen; 1 Wh = 3600 J.) Beantworte die folgenden Fragen.",
+          "Bir golf sahasında, motoru sürekli {P} W güç veren elektrikli bir golf aracı düz ve yatay patikada sabit {v} m/s ({vk} km/sa) hızla ilerliyor. Aracın bataryasındaki kullanılabilir enerji {E} Wh'dir. Motor ve bataryadaki kayıpları önemsemeyiniz.",
+          "On a golf course, an electric golf cart whose motor delivers a steady {P} W moves along a straight, level path at a constant {v} m/s ({vk} km/h). The usable energy in the cart's battery is {E} Wh. Ignore losses in the motor and battery.",
+          "Auf einem Golfplatz fährt ein Elektro-Golfwagen, dessen Motor ständig {P} W abgibt, auf einem geraden, ebenen Weg mit konstant {v} m/s ({vk} km/h). Die nutzbare Energie im Akku des Wagens beträgt {E} Wh. Verluste in Motor und Akku sind zu vernachlässigen."
         ),
+        parts: [{ text: T(
+            "Golf aracının hareketine karşı koyan toplam direnç kuvveti (sürtünme ve hava direnci) kaç N'dir?",
+            "What is the total resistive force (friction and air resistance) opposing the motion of the golf cart, in N?",
+            "Wie groß ist die gesamte bremsende Kraft (Reibung und Luftwiderstand) auf den Golfwagen in N?") }, { text: T(
+            "Batarya tam doluyken golf aracı bu süratle en çok kaç km yol alabilir?",
+            "With a fully charged battery, how many kilometres at most can the golf cart travel at this speed?",
+            "Wie viele Kilometer kann der Golfwagen mit vollem Akku bei dieser Geschwindigkeit höchstens fahren?") }, { text: T(
+            "Golf aracı, motor yine {P} W güç aktarırken bir yokuşu sabit süratle çıkıyor. Yokuştaki sürati, düz yoldaki {v} m/s sürate göre nasıldır? (Direnç kuvveti değişmiyor.)",
+            "The golf cart climbs a slope at constant speed while the motor still delivers {P} W. How does its speed on the slope compare with the {v} m/s on the level road? (The resistive force does not change.)",
+            "Der Golfwagen fährt mit konstanter Geschwindigkeit einen Hang hinauf, während der Motor weiterhin {P} W abgibt. Wie ist die Geschwindigkeit am Hang im Vergleich zu den {v} m/s auf ebener Strecke? (Die bremsende Kraft ändert sich nicht.)") }, { text: T(
+            "Yokuş çıkarken motorun aktardığı enerjinin nerelere gittiğini açıklayınız. Aynı bataryayla yokuşlu bir yolda golf aracı için alınan yolun neden düz yoldakinden kısa olacağını iş ve enerji kavramlarıyla gerekçelendiriniz.",
+            "Explain where the motor's energy goes while climbing the slope. Using work and energy, justify why the golf cart covers a shorter distance on a hilly road than on a level road with the same battery.",
+            "Erkläre, wohin die Motorenergie beim Hinauffahren geht. Begründe mit Arbeit und Energie, warum der Golfwagen mit demselben Akku auf hügeliger Strecke weniger weit kommt als auf ebener Strecke.") }],
       },
-      { // 4: turist
+      { // 4: tuk-tuk
         text: T(
-          "Bir turist, sahil yolunda kiraladığı elektrikli scooter'ıyla düz ve yatay bir yolda sabit {v} m/s ({vk} km/sa) süratle ilerlerken motoru scooter'a sürekli {P} W güç aktarıyor. Scooter'ın bataryasında depolanan kullanılabilir enerji {E} Wh'dir. (Motor ve bataryadaki kayıpları önemsemeyiniz; 1 Wh = 3600 J.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A tourist rides a rented electric scooter on a straight, level seafront road at a constant speed of {v} m/s ({vk} km/h) while the motor continuously delivers {P} W to the scooter. The usable energy stored in the scooter's battery is {E} Wh. (Ignore losses in the motor and battery; 1 Wh = 3600 J.) Answer the following questions.",
-          "Ein Tourist fährt mit einem gemieteten E-Scooter auf einer geraden, ebenen Uferstraße mit der konstanten Geschwindigkeit {v} m/s ({vk} km/h), während der Motor dem Scooter ständig {P} W zuführt. Die nutzbare, in der Batterie gespeicherte Energie beträgt {E} Wh. (Verluste in Motor und Batterie vernachlässigen; 1 Wh = 3600 J.) Beantworte die folgenden Fragen.",
+          "Bir tatil beldesinde elektrikli bir tuk-tuk, motorundan aldığı {P} W sabit güçle düz ve yatay sahil yolunda {v} m/s ({vk} km/sa) sabit süratle gidiyor. Şoför bataryanın {E} Wh'lik kullanılabilir enerjisi bitene kadar aynı süratle gitmeyi planlıyor. Kayıplar ihmal edilecektir.",
+          "In a holiday resort an electric tuk-tuk drives along a straight, level coastal road at a steady {v} m/s ({vk} km/h) with a constant {P} W from its motor. The driver plans to keep this speed until the battery's {E} Wh of usable energy is used up. Neglect losses.",
+          "In einem Ferienort fährt ein elektrisches Tuk-Tuk mit konstanten {P} W vom Motor auf einer geraden, ebenen Küstenstraße gleichmäßig mit {v} m/s ({vk} km/h). Der Fahrer will diese Geschwindigkeit halten, bis die {E} Wh nutzbare Energie des Akkus verbraucht sind. Verluste sind zu vernachlässigen."
         ),
+        parts: [{ text: T(
+            "Tuk-tuk'un hareketine karşı koyan toplam direnç kuvveti (sürtünme ve hava direnci) kaç N'dir?",
+            "What is the total resistive force (friction and air resistance) opposing the motion of the tuk-tuk, in N?",
+            "Wie groß ist die gesamte bremsende Kraft (Reibung und Luftwiderstand) auf das Tuk-Tuk in N?") }, { text: T(
+            "Batarya tam doluyken tuk-tuk bu süratle en çok kaç km yol alabilir?",
+            "With a fully charged battery, how many kilometres at most can the tuk-tuk travel at this speed?",
+            "Wie viele Kilometer kann das Tuk-Tuk mit vollem Akku bei dieser Geschwindigkeit höchstens fahren?") }, { text: T(
+            "Tuk-tuk, motor yine {P} W güç aktarırken bir yokuşu sabit süratle çıkıyor. Yokuştaki sürati, düz yoldaki {v} m/s sürate göre nasıldır? (Direnç kuvveti değişmiyor.)",
+            "The tuk-tuk climbs a slope at constant speed while the motor still delivers {P} W. How does its speed on the slope compare with the {v} m/s on the level road? (The resistive force does not change.)",
+            "Das Tuk-Tuk fährt mit konstanter Geschwindigkeit einen Hang hinauf, während der Motor weiterhin {P} W abgibt. Wie ist die Geschwindigkeit am Hang im Vergleich zu den {v} m/s auf ebener Strecke? (Die bremsende Kraft ändert sich nicht.)") }, { text: T(
+            "Yokuş çıkarken motorun aktardığı enerjinin nerelere gittiğini açıklayınız. Aynı bataryayla yokuşlu bir yolda tuk-tuk için alınan yolun neden düz yoldakinden kısa olacağını iş ve enerji kavramlarıyla gerekçelendiriniz.",
+            "Explain where the motor's energy goes while climbing the slope. Using work and energy, justify why the tuk-tuk covers a shorter distance on a hilly road than on a level road with the same battery.",
+            "Erkläre, wohin die Motorenergie beim Hinauffahren geht. Begründe mit Arbeit und Energie, warum das Tuk-Tuk mit demselben Akku auf hügeliger Strecke weniger weit kommt als auf ebener Strecke.") }],
       },
-      { // 5: postacı
+      { // 5: kargo scooter'ı
         text: T(
-          "Bir postacı, elektrikli scooter'ıyla düz ve yatay bir mahalle yolunda sabit {v} m/s ({vk} km/sa) süratle ilerlerken motoru scooter'a sürekli {P} W güç aktarıyor. Scooter'ın bataryasında depolanan kullanılabilir enerji {E} Wh'dir. (Motor ve bataryadaki kayıpları önemsemeyiniz; 1 Wh = 3600 J.) Buna göre aşağıdaki soruları cevaplayınız.",
-          "A postal worker rides an electric scooter on a straight, level neighbourhood road at a constant speed of {v} m/s ({vk} km/h) while the motor continuously delivers {P} W to the scooter. The usable energy stored in the scooter's battery is {E} Wh. (Ignore losses in the motor and battery; 1 Wh = 3600 J.) Answer the following questions.",
-          "Ein Postbote fährt mit einem E-Scooter auf einer geraden, ebenen Wohnstraße mit der konstanten Geschwindigkeit {v} m/s ({vk} km/h), während der Motor dem Scooter ständig {P} W zuführt. Die nutzbare, in der Batterie gespeicherte Energie beträgt {E} Wh. (Verluste in Motor und Batterie vernachlässigen; 1 Wh = 3600 J.) Beantworte die folgenden Fragen.",
+          "Bir depoda yük taşıyan elektrikli kargo scooter'ı, düz ve yatay koridorda sabit {v} m/s ({vk} km/sa) süratle ilerliyor; motoru bu sırada sürekli {P} W güç harcıyor. Tam dolu bataryasının kullanılabilir enerjisi {E} Wh olarak verilmiştir. Motor ve bataryadaki kayıplar yoktur.",
+          "An electric cargo scooter carrying loads in a warehouse moves along a straight, level aisle at a constant {v} m/s ({vk} km/h); its motor uses a steady {P} W meanwhile. The usable energy of its fully charged battery is given as {E} Wh. There are no losses in the motor or battery.",
+          "Ein elektrischer Cargo-Scooter transportiert in einem Lager Lasten und fährt in einem geraden, ebenen Gang mit konstant {v} m/s ({vk} km/h); sein Motor nimmt dabei ständig {P} W auf. Die nutzbare Energie des vollen Akkus ist mit {E} Wh angegeben. Es gibt keine Verluste in Motor und Akku."
         ),
+        parts: [{ text: T(
+            "Kargo scooter'ının hareketine karşı koyan toplam direnç kuvveti (sürtünme ve hava direnci) kaç N'dir?",
+            "What is the total resistive force (friction and air resistance) opposing the motion of the cargo scooter, in N?",
+            "Wie groß ist die gesamte bremsende Kraft (Reibung und Luftwiderstand) auf den Cargo-Scooter in N?") }, { text: T(
+            "Batarya tam doluyken kargo scooter'ı bu süratle en çok kaç km yol alabilir?",
+            "With a fully charged battery, how many kilometres at most can the cargo scooter travel at this speed?",
+            "Wie viele Kilometer kann der Cargo-Scooter mit vollem Akku bei dieser Geschwindigkeit höchstens fahren?") }, { text: T(
+            "Kargo scooter'ı, motor yine {P} W güç aktarırken bir yokuşu sabit süratle çıkıyor. Yokuştaki sürati, düz yoldaki {v} m/s sürate göre nasıldır? (Direnç kuvveti değişmiyor.)",
+            "The cargo scooter climbs a slope at constant speed while the motor still delivers {P} W. How does its speed on the slope compare with the {v} m/s on the level road? (The resistive force does not change.)",
+            "Der Cargo-Scooter fährt mit konstanter Geschwindigkeit einen Hang hinauf, während der Motor weiterhin {P} W abgibt. Wie ist die Geschwindigkeit am Hang im Vergleich zu den {v} m/s auf ebener Strecke? (Die bremsende Kraft ändert sich nicht.)") }, { text: T(
+            "Yokuş çıkarken motorun aktardığı enerjinin nerelere gittiğini açıklayınız. Aynı bataryayla yokuşlu bir yolda kargo scooter'ı için alınan yolun neden düz yoldakinden kısa olacağını iş ve enerji kavramlarıyla gerekçelendiriniz.",
+            "Explain where the motor's energy goes while climbing the slope. Using work and energy, justify why the cargo scooter covers a shorter distance on a hilly road than on a level road with the same battery.",
+            "Erkläre, wohin die Motorenergie beim Hinauffahren geht. Begründe mit Arbeit und Energie, warum der Cargo-Scooter mit demselben Akku auf hügeliger Strecke weniger weit kommt als auf ebener Strecke.") }],
       },
     ],
   });

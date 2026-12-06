@@ -56,9 +56,9 @@
       "Ein Lagerroboter bewegt sich auf einer geraden Schiene. Die Zahlen in der Abbildung geben die Orte der Punkte auf der Schiene in Metern bezogen auf den Punkt 0 an; die Richtung nach rechts ist positiv (+). Der Roboter startet in K, fährt zuerst nach L, dann nach M und schließlich nach N, wo er anhält. {if:q == 1|Welchen Gesamtweg in Metern legt der Roboter von K bis N zurück?|Wie groß ist die Verschiebung (Ortsänderung) des Roboters von K bis N in Metern? (Gib die Richtung durch das Vorzeichen an.)}",
     ),
     figure: (v, f) => {
-      const s = f.svg(340, 150);
+      const w2 = !!f.dimHalo, s = f.svg(w2 ? 380 : 340, 150);
       const y0 = 104, u = 18, x0 = 170, X = (p) => x0 + p * u;
-      s.add(f.arrow(X(-8.8), y0, X(8.9), y0), f.text(X(8.9) + 4, y0 - 12, "x (m)", { a: "end", size: 11 }));
+      s.add(f.arrow(X(-8.8), y0, X(8.9), y0), w2 ? f.text(X(8.9) + 6, y0, "x (m)", { a: "start", size: 11 }) : f.text(X(8.9) + 4, y0 - 12, "x (m)", { a: "end", size: 11 }));
       for (let p = -8; p <= 8; p++) {
         s.add(f.line(X(p), y0 - (p % 2 === 0 ? 5 : 3), X(p), y0 + (p % 2 === 0 ? 5 : 3), p % 2 === 0 ? "ln" : "thin"));
         if (p % 2 === 0) s.add(f.text(X(p), y0 + 15, f.n(p), { cls: "mut", size: 10 }));
@@ -222,9 +222,9 @@
       "Drei Fahrradkuriere (K, L und M) legen je eine Liefertour in zwei Etappen zurück. In der Tabelle sind x<sub>1</sub>, x<sub>2</sub> die Längen der Etappen und v<sub>1</sub>, v<sub>2</sub> die konstanten Tempos darauf (die Zeit bei der Übergabe wird vernachlässigt). Wie verhalten sich die Durchschnittsgeschwindigkeiten v<sub>K</sub>, v<sub>L</sub> und v<sub>M</sub> über die ganze Tour?",
     ),
     figure: (v, f) => {
-      const s = f.svg(340, 136);
+      const s = f.svg(340, 136), w2 = !!f.dimHalo;
       const kmh = f.t({ tr: "km/sa", en: "km/h", de: "km/h" });
-      s.add(f.table(4, 8, [58, 68, 70, 68, 70], 30, [
+      s.add(f.table(4, 8, w2 ? [50, 64, 74, 64, 84] : [58, 68, 70, 68, 70], 30, [
         [f.t({ tr: "Kurye", en: "Courier", de: "Kurier" }), "x_1 (km)", "v_1 (" + kmh + ")", "x_2 (km)", "v_2 (" + kmh + ")"],
         ["K", f.n(v.d1K), f.n(v.v1K), f.n(v.d2K), f.n(v.v2K)],
         ["L", f.n(v.d1L), f.n(v.v1L), f.n(v.d2L), f.n(v.v2L)],
@@ -266,7 +266,7 @@
       }
       s.add(f.arrow(ax + 80, Y(v.f0), ax + 80, Y(v.f1), "acc"), f.arrow(ax + 130, Y(v.f1), ax + 130, Y(v.f2), "acc"));
       s.add(f.dot(ax + 80, Y(v.f0), 3), f.dashed(ax + 80, Y(v.f1), ax + 130, Y(v.f1)));
-      s.add(f.text(ax + 72, (Y(v.f0) + Y(v.f1)) / 2, "1", { a: "end", cls: "mut", size: 10 }), f.text(ax + 138, (Y(v.f1) + Y(v.f2)) / 2, "2", { a: "start", cls: "mut", size: 10 }));
+      s.add(f.text(ax + 72, (Y(v.f0) + Y(v.f1)) / 2, "1", { a: "end", cls: "mut", size: 10, halo: !!f.dimHalo }), f.text(ax + 138, (Y(v.f1) + Y(v.f2)) / 2, "2", { a: "start", cls: "mut", size: 10, halo: !!f.dimHalo }));
       return s;
     },
     parts: [

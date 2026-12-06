@@ -48,36 +48,68 @@
       "A child of mass {m} kg stands on a toy wagon of mass {M} kg moving at {v0} m/s on a straight frictionless track. The child jumps off horizontally, opposite to the direction of motion, at {u} m/s relative to the ground. Later the wagon hits another wagon of mass {M2} kg at rest on the track; the two couple and move together. What is their common speed, in m/s?",
       "Auf einem Spielzeugwagen (Masse {M} kg), der auf einer geraden, reibungsfreien Schiene mit {v0} m/s fährt, steht ein Kind mit der Masse {m} kg. Das Kind springt entgegen der Fahrtrichtung waagerecht mit {u} m/s relativ zum Boden ab. Später stößt der Wagen auf einen ruhenden Wagen mit {M2} kg; beide kuppeln und fahren gemeinsam weiter. Wie groß ist ihre gemeinsame Geschwindigkeit in m/s?",
     ),
-    // Kurgular: aynı model (atlayan kişi ile vagon: momentum korunumu, sonra kenetlenme); farklı vagon ve kişi.
+    // Kurgular: aynı model (atlamada ve kenetlenmede momentum korunumu); farklı bilinen/istenen (ara hız, ileri atlama, atlama sürati, ikinci vagonun kütlesi).
     scenarios: [
-      {}, // 1: oyuncak vagon ve çocuk (ana şablon)
-      { // 2: maden arabası
+      {}, // 1: oyuncak vagon ve çocuk, ortak sürat (ana şablon)
+      { // 2: maden vagonu — yalnız atlamadan sonra vagonun sürati
+        answer: "v1", decimals: 2, unit: "m/s",
+        distractors: ["((M + m) * v0 - m * u) / M", "v0", "(M + m) * v0 / M", "p / (M + m)", "m * u / M"],
         text: T(
-          "Sürtünmesiz düz bir rayda {v0} m/s süratle giden {M} kg kütleli bir maden vagonunda {m} kg kütleli bir işçi durmaktadır. İşçi, vagonun hareket yönüne zıt yönde, yere göre {u} m/s yatay süratle vagondan atlıyor. Bir süre sonra vagon, rayda durmakta olan {M2} kg kütleli başka bir vagona çarpıyor ve iki vagon kenetlenerek birlikte hareket ediyor. Kenetlenen vagonların ortak sürati kaç m/s'dir?",
-          "A worker of mass {m} kg stands on a {M} kg mine wagon moving at {v0} m/s on a straight frictionless track. The worker jumps off the wagon opposite to its direction of motion with a horizontal speed of {u} m/s relative to the ground. Some time later the wagon hits another wagon of mass {M2} kg standing still on the track and the two wagons couple and move together. What is the common speed of the coupled wagons, in m/s?",
-          "Ein Arbeiter der Masse {m} kg steht auf einem Grubenwagen der Masse {M} kg, der mit {v0} m/s auf einem geraden reibungsfreien Gleis fährt. Der Arbeiter springt entgegen der Fahrtrichtung mit einer waagerechten Geschwindigkeit von {u} m/s relativ zum Boden vom Wagen. Einige Zeit später stößt der Wagen gegen einen anderen, ruhenden Wagen der Masse {M2} kg und beide Wagen koppeln und bewegen sich gemeinsam. Wie groß ist die gemeinsame Geschwindigkeit der gekoppelten Wagen in m/s?",
+          "Bir maden ocağında raydaki {M} kg kütleli vagon, içindeki {m} kg kütleli işçiyle birlikte sürtünmesiz rayda {v0} m/s süratle ilerlemektedir. İşçi vagonun hareket yönünün tersine, yere göre {u} m/s süratle yatay olarak dışarı atlıyor. İşçi atladıktan hemen sonra vagonun yere göre sürati kaç m/s olur?",
+          "In a mine a wagon of mass {M} kg carrying a worker of mass {m} kg moves at {v0} m/s on a frictionless track. The worker jumps out horizontally, opposite to the direction of motion, at {u} m/s relative to the ground. What is the speed of the wagon relative to the ground just after the worker jumps?",
+          "In einem Bergwerk fährt ein Wagen der Masse {M} kg mit einem Arbeiter von {m} kg reibungsfrei mit {v0} m/s. Der Arbeiter springt entgegen der Fahrtrichtung waagerecht mit {u} m/s relativ zum Boden ab. Wie groß ist die Geschwindigkeit des Wagens relativ zum Boden unmittelbar nach dem Absprung?",
         ),
+        steps: {
+          tr: ["Atlamada momentum korunur (hareket yönü +): ({M} + {m}) · {v0} = {M} · υ + {m} · (−{u}).", "υ = ({=(M+m)*v0} + {=m*u}) / {M} = {v1:2} m/s (işçinin geriye atlaması vagonu hızlandırır)."],
+          en: ["In the jump momentum is conserved (direction of motion +): ({M} + {m}) · {v0} = {M} · υ + {m} · (−{u}).", "υ = ({=(M+m)*v0} + {=m*u}) / {M} = {v1:2} m/s (the worker jumping backwards speeds the wagon up)."],
+          de: ["Beim Absprung bleibt der Impuls erhalten (Fahrtrichtung +): ({M} + {m}) · {v0} = {M} · υ + {m} · (−{u}).", "υ = ({=(M+m)*v0} + {=m*u}) / {M} = {v1:2} m/s (der rückwärts abspringende Arbeiter beschleunigt den Wagen)."],
+        },
       },
-      { // 3: hava rayı arabası ve öğrenci (kütle taşıyan)
+      { // 3: yük vagonu — hamal ileri yönde atlıyor
+        vars: { M: { values: [40, 50, 60, 80, 100] }, m: { values: [20, 25, 30, 40, 50] }, v0: { values: [3, 4, 5, 6] }, u: { values: [1, 2, 3, 4] }, M2: { values: [20, 30, 40, 50, 60, 80, 100] }, p: "(M + m) * v0 + m * u", w: "((M + m) * v0 - m * u) / M", f: "M * w / (M + M2)", g1: "p / (M + M2)", g2: "w", g3: "M * w / (M + m + M2)", g4: "(M + m) * v0 / (M + M2)" },
+        where: [exact("w", 2), exact("f", 2), "w > 0", ...distinct(["f", "g1", "g2", "g3", "g4"], 2)],
+        answer: "f", decimals: 2, unit: "m/s",
+        distractors: ["g1", "g2", "g3", "g4"],
         text: T(
-          "Sürtünmesiz düz bir rayda {v0} m/s süratle giden {M} kg kütleli bir yük vagonunda {m} kg kütleli bir hamal durmaktadır. Hamal, vagonun hareket yönüne zıt yönde, yere göre {u} m/s yatay süratle vagondan atlıyor. Bir süre sonra vagon, rayda durmakta olan {M2} kg kütleli başka bir vagona çarpıyor ve iki vagon kenetlenerek birlikte hareket ediyor. Kenetlenen vagonların ortak sürati kaç m/s'dir?",
-          "A porter of mass {m} kg stands on a {M} kg freight wagon moving at {v0} m/s on a straight frictionless track. The porter jumps off the wagon opposite to its direction of motion with a horizontal speed of {u} m/s relative to the ground. Some time later the wagon hits another wagon of mass {M2} kg standing still on the track and the two wagons couple and move together. What is the common speed of the coupled wagons, in m/s?",
-          "Ein Gepäckträger der Masse {m} kg steht auf einem Güterwagen der Masse {M} kg, der mit {v0} m/s auf einem geraden reibungsfreien Gleis fährt. Der Gepäckträger springt entgegen der Fahrtrichtung mit einer waagerechten Geschwindigkeit von {u} m/s relativ zum Boden vom Wagen. Einige Zeit später stößt der Wagen gegen einen anderen, ruhenden Wagen der Masse {M2} kg und beide Wagen koppeln und bewegen sich gemeinsam. Wie groß ist die gemeinsame Geschwindigkeit der gekoppelten Wagen in m/s?",
+          "Rayda {v0} m/s süratle giden {M} kg kütleli yük vagonunda {m} kg kütleli bir hamal bulunuyor. Hamal, vagonla aynı yönde ileri doğru, yere göre {u} m/s süratle yatay olarak atlıyor. Ardından vagon, rayda durmakta olan {M2} kg kütleli boş bir vagona çarpıp ona kenetleniyor (sürtünme yok). Kenetlenen vagonların ortak sürati kaç m/s'dir?",
+          "A porter of mass {m} kg stands in a freight wagon of mass {M} kg moving at {v0} m/s. The porter jumps forward, in the direction of motion, horizontally at {u} m/s relative to the ground. The wagon then hits an empty wagon of mass {M2} kg at rest and couples to it (no friction). What is the common speed of the coupled wagons, in m/s?",
+          "In einem Güterwagen der Masse {M} kg, der mit {v0} m/s fährt, steht ein Träger von {m} kg. Er springt in Fahrtrichtung waagerecht mit {u} m/s relativ zum Boden nach vorn ab. Danach stößt der Wagen auf einen ruhenden leeren Wagen von {M2} kg und kuppelt an (keine Reibung). Wie groß ist die gemeinsame Geschwindigkeit der gekuppelten Wagen in m/s?",
         ),
+        steps: {
+          tr: ["Atlamada momentum korunur (hareket yönü +): ({M} + {m}) · {v0} = {M} · υ<sub>1</sub> + {m} · {u} → υ<sub>1</sub> = ({=(M+m)*v0} − {=m*u}) / {M} = {w:2} m/s.", "Kenetlenmede: {M} · {w:2} = ({M} + {M2}) · υ → υ = {=M*w:2} / {=M+M2} = {f:2} m/s."],
+          en: ["In the jump momentum is conserved (direction of motion +): ({M} + {m}) · {v0} = {M} · υ<sub>1</sub> + {m} · {u} → υ<sub>1</sub> = ({=(M+m)*v0} − {=m*u}) / {M} = {w:2} m/s.", "Coupling: {M} · {w:2} = ({M} + {M2}) · υ → υ = {=M*w:2} / {=M+M2} = {f:2} m/s."],
+          de: ["Beim Absprung bleibt der Impuls erhalten (Fahrtrichtung +): ({M} + {m}) · {v0} = {M} · υ<sub>1</sub> + {m} · {u} → υ<sub>1</sub> = ({=(M+m)*v0} − {=m*u}) / {M} = {w:2} m/s.", "Kuppeln: {M} · {w:2} = ({M} + {M2}) · υ → υ = {=M*w:2} / {=M+M2} = {f:2} m/s."],
+        },
       },
-      { // 4: eğlence parkı treni
+      { // 4: minyatür tren — ortak sürat verilmiş, atlama sürati sorulur
+        vars: { M: { values: [40, 50, 60, 80, 100] }, m: { values: [20, 25, 30, 40, 50] }, v0: { values: [2, 3, 4, 5] }, u: { values: [1, 2, 3, 4, 5, 6] }, M2: { values: [20, 30, 40, 50, 60, 80, 100] }, p: "(M + m) * v0 + m * u", v1: "p / M", v: "p / (M + M2)" },
+        where: [exact("v1", 2), exact("v", 2)],
+        answer: "u", decimals: 0, unit: "m/s",
+        distractors: ["((M + M2) * v + (M + m) * v0) / m", "(M + M2) * v / m", "((M + M2) * v - M * v0) / m", "((M + M2) * v - (M + m) * v0) / (M + m)"],
         text: T(
-          "Sürtünmesiz düz bir rayda {v0} m/s süratle giden {M} kg kütleli bir minyatür tren vagonunda {m} kg kütleli bir görevli durmaktadır. Görevli, vagonun hareket yönüne zıt yönde, yere göre {u} m/s yatay süratle vagondan atlıyor. Bir süre sonra vagon, rayda durmakta olan {M2} kg kütleli başka bir vagona çarpıyor ve iki vagon kenetlenerek birlikte hareket ediyor. Kenetlenen vagonların ortak sürati kaç m/s'dir?",
-          "An attendant of mass {m} kg stands on a {M} kg miniature-train wagon moving at {v0} m/s on a straight frictionless track. The attendant jumps off the wagon opposite to its direction of motion with a horizontal speed of {u} m/s relative to the ground. Some time later the wagon hits another wagon of mass {M2} kg standing still on the track and the two wagons couple and move together. What is the common speed of the coupled wagons, in m/s?",
-          "Ein Mitarbeiter der Masse {m} kg steht auf einem Miniaturzugwagen der Masse {M} kg, der mit {v0} m/s auf einem geraden reibungsfreien Gleis fährt. Der Mitarbeiter springt entgegen der Fahrtrichtung mit einer waagerechten Geschwindigkeit von {u} m/s relativ zum Boden vom Wagen. Einige Zeit später stößt der Wagen gegen einen anderen, ruhenden Wagen der Masse {M2} kg und beide Wagen koppeln und bewegen sich gemeinsam. Wie groß ist die gemeinsame Geschwindigkeit der gekoppelten Wagen in m/s?",
+          "Sürtünmesiz düz bir rayda {v0} m/s süratle giden {M} kg kütleli minyatür tren vagonunda {m} kg kütleli bir görevli vardır. Görevli vagonun hareket yönüne zıt yönde yatay olarak atlıyor; sonra vagon, durmakta olan {M2} kg kütleli bir vagona çarpıp kenetleniyor ve ikisi birlikte {v:2} m/s süratle gidiyor. Görevli yere göre kaç m/s süratle atlamıştır?",
+          "A staff member of mass {m} kg stands in a miniature-train wagon of mass {M} kg moving at {v0} m/s on a frictionless straight track. The staff member jumps horizontally opposite to the direction of motion; the wagon then hits a wagon of mass {M2} kg at rest and couples to it, and the two move on together at {v:2} m/s. At what speed relative to the ground did the staff member jump, in m/s?",
+          "Im Wagen einer Miniaturbahn der Masse {M} kg, der mit {v0} m/s auf geradem, reibungsfreiem Gleis fährt, steht ein Mitarbeiter von {m} kg. Er springt waagerecht entgegen der Fahrtrichtung ab; danach stößt der Wagen auf einen ruhenden Wagen von {M2} kg, kuppelt an, und beide fahren gemeinsam mit {v:2} m/s weiter. Mit welcher Geschwindigkeit relativ zum Boden ist der Mitarbeiter abgesprungen, in m/s?",
         ),
+        steps: {
+          tr: ["Toplam momentum (vagon + görevli) kenetlenmeden sonra ({M} + {M2}) · {v:2} değerine eşittir: atlama ve kenetlenme sırasında momentum korunur.", "Atlamadan sonra vagonun momentumu M · υ<sub>1</sub> = ({M} + {M2}) · {v:2} = {=(M+M2)*v:2} kg·m/s olmalıdır (kenetlenmede momentum korunur).", "Atlamada: ({M} + {m}) · {v0} = {=(M+M2)*v:2} − {m} · u → {m} · u = {=(M+M2)*v:2} − {=(M+m)*v0} → u = {u} m/s."],
+          en: ["The total momentum (wagon + staff member) equals ({M} + {M2}) · {v:2} after coupling: momentum is conserved in the jump and the coupling.", "After the jump the cart's momentum must be M · υ<sub>1</sub> = ({M} + {M2}) · {v:2} = {=(M+M2)*v:2} kg·m/s (momentum is conserved in coupling).", "In the jump: ({M} + {m}) · {v0} = {=(M+M2)*v:2} − {m} · u → {m} · u = {=(M+M2)*v:2} − {=(M+m)*v0} → u = {u} m/s."],
+          de: ["Der Gesamtimpuls (Wagen + Mitarbeiter) ist nach dem Kuppeln gleich ({M} + {M2}) · {v:2}: beim Absprung und beim Kuppeln bleibt der Impuls erhalten.", "Nach dem Absprung muss der Impuls des Wagens M · υ<sub>1</sub> = ({M} + {M2}) · {v:2} = {=(M+M2)*v:2} kg·m/s betragen (beim Kuppeln bleibt der Impuls erhalten).", "Beim Absprung: ({M} + {m}) · {v0} = {=(M+M2)*v:2} − {m} · u → {m} · u = {=(M+M2)*v:2} − {=(M+m)*v0} → u = {u} m/s."],
+        },
       },
-      { // 5: laboratuvar arabası ve öğrenci
+      { // 5: laboratuvar arabası — ikinci vagonun kütlesi sorulur
+        answer: "M2", decimals: 0, unit: "kg",
+        distractors: ["p / v", "p / v + M", "p / v - m", "(M + m) * v0 / v", "M * v1 / v + M"],
         text: T(
-          "Sürtünmesiz düz bir rayda {v0} m/s süratle giden {M} kg kütleli bir laboratuvar arabasında {m} kg kütleli bir öğrenci durmaktadır. Öğrenci, arabanın hareket yönüne zıt yönde, yere göre {u} m/s yatay süratle arabadan atlıyor. Bir süre sonra araba, rayda durmakta olan {M2} kg kütleli başka bir vagona çarpıyor ve iki araç kenetlenerek birlikte hareket ediyor. Kenetlenen araçların ortak sürati kaç m/s'dir?",
-          "A student of mass {m} kg stands on a {M} kg lab trolley moving at {v0} m/s on a straight frictionless track. The student jumps off the trolley opposite to its direction of motion with a horizontal speed of {u} m/s relative to the ground. Some time later the trolley hits another wagon of mass {M2} kg standing still on the track and the two vehicles couple and move together. What is the common speed of the coupled vehicles, in m/s?",
-          "Eine Schülerin der Masse {m} kg steht auf einem Laborwagen der Masse {M} kg, der mit {v0} m/s auf einem geraden reibungsfreien Gleis fährt. Die Schülerin springt entgegen der Fahrtrichtung mit einer waagerechten Geschwindigkeit von {u} m/s relativ zum Boden vom Wagen. Einige Zeit später stößt der Wagen gegen einen anderen, ruhenden Wagen der Masse {M2} kg und beide Fahrzeuge koppeln und bewegen sich gemeinsam. Wie groß ist die gemeinsame Geschwindigkeit der gekoppelten Fahrzeuge in m/s?",
+          "Laboratuvardaki sürtünmesiz rayda {v0} m/s süratle giden {M} kg kütleli arabada {m} kg kütleli bir öğrenci durmaktadır. Öğrenci, arabanın hareket yönünün tersine, yere göre {u} m/s süratle yatay olarak atlıyor. Araba, rayda duran ve kütlesi bilinmeyen başka bir arabaya çarpıp kenetleniyor; birlikte {v:2} m/s süratle hareket ediyorlar. Duran arabanın kütlesi kaç kg'dır?",
+          "A student of mass {m} kg stands in a lab cart of mass {M} kg moving at {v0} m/s on a frictionless track. The student jumps horizontally, opposite to the direction of motion, at {u} m/s relative to the ground. The cart then hits another cart of unknown mass standing on the track and couples to it; together they move at {v:2} m/s. What is the mass of the cart that was standing still, in kg?",
+          "Ein Schüler von {m} kg steht auf einem Laborwagen der Masse {M} kg, der mit {v0} m/s reibungsfrei fährt. Der Schüler springt entgegen der Fahrtrichtung waagerecht mit {u} m/s relativ zum Boden ab. Der Wagen stößt dann auf einen ruhenden Wagen unbekannter Masse und kuppelt an; gemeinsam fahren sie mit {v:2} m/s weiter. Welche Masse hat der ruhende Wagen in kg?",
         ),
+        steps: {
+          tr: ["Atlamada: υ<sub>1</sub> = ({=(M+m)*v0} + {=m*u}) / {M} = {v1:2} m/s; wagon momentumu {M} · {v1:2} = {p} kg·m/s olur.", "Kenetlenmede: {p} = ({M} + M<sub>2</sub>) · {v:2} → M<sub>2</sub> = {p} / {v:2} − {M} = {M2} kg."],
+          en: ["In the jump: υ<sub>1</sub> = ({=(M+m)*v0} + {=m*u}) / {M} = {v1:2} m/s; the cart's momentum is {M} · {v1:2} = {p} kg·m/s.", "Coupling: {p} = ({M} + M<sub>2</sub>) · {v:2} → M<sub>2</sub> = {p} / {v:2} − {M} = {M2} kg."],
+          de: ["Beim Absprung: υ<sub>1</sub> = ({=(M+m)*v0} + {=m*u}) / {M} = {v1:2} m/s; der Impuls des Wagens beträgt {M} · {v1:2} = {p} kg·m/s.", "Kuppeln: {p} = ({M} + M<sub>2</sub>) · {v:2} → M<sub>2</sub> = {p} / {v:2} − {M} = {M2} kg."],
+        },
       },
     ],
   });
@@ -207,33 +239,77 @@
       lures: [["s1", "1 - s2", "if(s3, mK > mL, mK < mL)"], ["1 - s1", "s2", "if(s3, mK < mL, mK > mL)"]],
     },
     scenarios: [
-      {}, // 1: yaylı arabalar (ana şablon)
-      { // 2: hava rayı arabaları
+      {}, // 1: yayla ayrılan arabalar (ana şablon)
+      { // 2: hava rayı — toplam momentum, depolanan enerji, L'nin momentumu
+        vars: { mK: { values: [1, 2, 3, 4, 5, 6] }, mL: { values: [1, 2, 3, 4, 5, 6] }, vK: { values: [1, 2, 3, 4, 5, 6] }, vL: "mK * vK / mL", vLw: "mL * vK / mK", EK: "0.5 * mK * vK * vK", EL: "0.5 * mL * vL * vL", s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: ["mK != mL", exact("vL", 2), exact("vLw", 2), "vL <= 12", "vLw <= 12", exact("EK + EL", 2), exact("EK", 2), exact("EL", 2)],
+        lures: [["1 - s1", "s2", "s3"], ["s1", "1 - s2", "1 - s3"]],
+        statements: [
+          { text: T("Yay açılırken iki arabadan oluşan sistemin toplam momentumu {if:s1|sıfırdır|{=mK*vK} kg·m/s'dir}.", "While the spring expands the total momentum of the two carts is {if:s1|zero|{=mK*vK} kg·m/s}.", "Während sich die Feder entspannt, ist der Gesamtimpuls der beiden Wagen {if:s1|null|{=mK*vK} kg·m/s}."),
+            truth: "s1" },
+          { text: T("Yayda depolanan esneklik enerjisi {if:s2|{=EK+EL} J|{=EK} J}'dür.", "The elastic energy stored in the spring is {if:s2|{=EK+EL} J|{=EK} J}.", "Die in der Feder gespeicherte Spannenergie beträgt {if:s2|{=EK+EL} J|{=EK} J}."),
+            truth: "s2" },
+          { text: T("L arabasının momentumunun büyüklüğü {if:s3|{=mK*vK}|{=mL*vK}} kg·m/s'dir.", "The magnitude of cart L's momentum is {if:s3|{=mK*vK}|{=mL*vK}} kg·m/s.", "Der Betrag des Impulses von Wagen L beträgt {if:s3|{=mK*vK}|{=mL*vK}} kg·m/s."),
+            truth: "s3" },
+        ],
         text: T(
-          "Sürtünmesiz yatay bir hava rayında, aralarına sıkıştırılmış hafif bir yay konmuş ve bir iple birbirine bağlanmış {mK} kg kütleli K ve {mL} kg kütleli L arabaları durmaktadır. İp yakılınca yay arabaları iterek birbirinden ayırıyor; yaydan ayrıldıktan sonra K arabası {vK} m/s süratle sola gidiyor. Buna göre,",
-          "Carts K ({mK} kg) and L ({mL} kg) are at rest on a frictionless horizontal air track, tied together by a string with a light compressed spring between them. When the string is burnt, the spring pushes the carts apart; after leaving the spring, cart K moves to the left at {vK} m/s. Therefore,",
-          "Die Wagen K ({mK} kg) und L ({mL} kg) ruhen auf einer reibungsfreien waagerechten Luftkissenbahn; sie sind durch einen Faden verbunden, zwischen ihnen ist eine leichte Feder zusammengedrückt. Wird der Faden durchgebrannt, drückt die Feder die Wagen auseinander; danach fährt K mit {vK} m/s nach links. Damit gilt:",
+          "Hava rayında, sürtünmesiz biçimde, {mK} kg kütleli K ve {mL} kg kütleli L kızakları arasında sıkıştırılmış bir yayla durmaktadır. Kızaklar bir mandalla tutuluyor; mandal çekilince yay açılıyor ve K kızağı yaydan ayrıldıktan sonra {vK} m/s süratle sola gidiyor. Yay hafiftir. Buna göre,",
+          "On a frictionless air track sleds K ({mK} kg) and L ({mL} kg) rest with a compressed spring between them, held by a catch. When the catch is released the spring expands and, after leaving the spring, K moves left at {vK} m/s. The spring is light. Therefore,",
+          "Auf einer reibungsfreien Luftkissenbahn ruhen die Gleiter K ({mK} kg) und L ({mL} kg) mit einer dazwischen gespannten Feder, von einer Sperre gehalten. Nach dem Lösen der Sperre entspannt sich die Feder, und K fährt nach dem Verlassen der Feder mit {vK} m/s nach links. Die Feder ist leicht. Damit gilt:",
         ),
       },
-      { // 3: buzda iki yük arabası
+      { // 3: buz pisti — kinetik enerjiler
+        vars: { mK: { values: [1, 2, 3, 4, 5, 6] }, mL: { values: [1, 2, 3, 4, 5, 6] }, vK: { values: [1, 2, 3, 4, 5, 6] }, vL: "mK * vK / mL", vLw: "mL * vK / mK", EK: "0.5 * mK * vK * vK", EL: "0.5 * mL * vL * vL", s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: ["mK != mL", exact("vL", 2), exact("vLw", 2), "vL <= 12", "vLw <= 12", exact("EK", 2), exact("EL", 2), "0.5 * mL * vK * vK == round(100 * 0.5 * mL * vK * vK) / 100"],
+        lures: [["1 - s1", "s2", "s3"], ["s1", "1 - s2", "1 - s3"]],
+        statements: [
+          { text: T("K yük arabasının kinetik enerjisi {if:s1|{=EK} J|{=2*EK} J}'dür.", "The kinetic energy of freight car K is {if:s1|{=EK} J|{=2*EK} J}.", "Die kinetische Energie des Güterwagens K beträgt {if:s1|{=EK} J|{=2*EK} J}."),
+            truth: "s1" },
+          { text: T("L yük arabasının kinetik enerjisi {if:s2|{=EL} J|{=0.5*mL*vK*vK} J}'dür.", "The kinetic energy of freight car L is {if:s2|{=EL} J|{=0.5*mL*vK*vK} J}.", "Die kinetische Energie des Güterwagens L beträgt {if:s2|{=EL} J|{=0.5*mL*vK*vK} J}."),
+            truth: "s2" },
+          { text: T("İki arabanın kinetik enerjileri toplamı, yalnız K'nin kinetik enerjisinden {if:s3|büyüktür|küçüktür}.", "The sum of the kinetic energies of the two cars is {if:s3|greater|smaller} than the kinetic energy of K alone.", "Die Summe der kinetischen Energien beider Wagen ist {if:s3|größer|kleiner} als die kinetische Energie von K allein."),
+            truth: "s3" },
+        ],
         text: T(
-          "Buz pistinde, aralarına sıkıştırılmış hafif bir yay konmuş ve bir telle birbirine bağlanmış {mK} kg kütleli K ve {mL} kg kütleli L yük arabaları durmaktadır. Tel kesilince yay arabaları iterek birbirinden ayırıyor; yaydan ayrıldıktan sonra K arabası {vK} m/s süratle sola gidiyor. (Buzla sürtünme önemsizdir.) Buna göre,",
-          "Freight carts K ({mK} kg) and L ({mL} kg) are at rest on an ice rink, tied together by a wire with a light compressed spring between them. When the wire is cut, the spring pushes the carts apart; after leaving the spring, cart K moves to the left at {vK} m/s. (Friction with the ice is negligible.) Therefore,",
-          "Die Lastwagen K ({mK} kg) und L ({mL} kg) ruhen auf einer Eisfläche; sie sind durch einen Draht verbunden, zwischen ihnen ist eine leichte Feder zusammengedrückt. Wird der Draht durchtrennt, drückt die Feder die Wagen auseinander; danach fährt K mit {vK} m/s nach links. (Die Reibung mit dem Eis ist vernachlässigbar.) Damit gilt:",
+          "Buz pistinde, sürtünmesiz sayılabilecek bir yüzeyde, {mK} kg kütleli K ve {mL} kg kütleli L yük arabaları bir telle bağlanmış, aralarında sıkıştırılmış hafif bir yay bulunmaktadır. Tel kesilince yay arabaları iter; yaydan ayrılınca K arabası {vK} m/s süratle sola gider. Buna göre aşağıdaki yargılardan hangileri doğrudur?",
+          "On an ice rink, on a surface that can be treated as frictionless, freight cars K ({mK} kg) and L ({mL} kg) are tied together by a wire with a light compressed spring between them. When the wire is cut the spring pushes the cars apart; after leaving the spring, K moves left at {vK} m/s. Which of the following statements are correct?",
+          "Auf einer Eisfläche, die als reibungsfrei gelten kann, sind die Güterwagen K ({mK} kg) und L ({mL} kg) durch einen Draht verbunden, dazwischen sitzt eine leichte gespannte Feder. Wird der Draht durchtrennt, stößt die Feder die Wagen auseinander; nach dem Verlassen der Feder fährt K mit {vK} m/s nach links. Welche der folgenden Aussagen sind richtig?",
         ),
       },
-      { // 4: laboratuvar arabaları, kıskaç
+      { // 4: laboratuvar rayı — itme, kütle merkezi, süratlerin oranı
+        vars: { mK: { values: [1, 2, 3, 4, 5, 6] }, mL: { values: [1, 2, 3, 4, 5, 6] }, vK: { values: [1, 2, 3, 4, 5, 6] }, vL: "mK * vK / mL", vLw: "mL * vK / mK", EK: "0.5 * mK * vK * vK", EL: "0.5 * mL * vL * vL", s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: ["mK != mL", exact("vL", 2), exact("vLw", 2), "vL <= 12", "vLw <= 12"],
+        lures: [["1 - s1", "s2", "s3"], ["s1", "1 - s2", "1 - s3"]],
+        statements: [
+          { text: T("Yayın K arabasına uyguladığı itmenin büyüklüğü {if:s1|{=mK*vK}|{=mK*vK/2}} N·s'dir.", "The magnitude of the impulse the spring gives to cart K is {if:s1|{=mK*vK}|{=mK*vK/2}} N·s.", "Der Betrag des Kraftstoßes der Feder auf Wagen K beträgt {if:s1|{=mK*vK}|{=mK*vK/2}} N·s."),
+            truth: "s1" },
+          { text: T("Yay açılırken iki arabanın kütle merkezi {if:s2|hareketsiz kalır|K'nin gittiği yönde ilerler}.", "While the spring expands the centre of mass of the two carts {if:s2|stays at rest|moves in the direction of K}.", "Während sich die Feder entspannt, {if:s2|bleibt der Schwerpunkt der beiden Wagen in Ruhe|bewegt sich der Schwerpunkt in Richtung von K}."),
+            truth: "s2" },
+          { text: T("L arabasının süratinin K'ninkine oranı {if:s3|{mK}/{mL}|{mL}/{mK}}'dir.", "The ratio of the speed of cart L to that of cart K is {if:s3|{mK}/{mL}|{mL}/{mK}}.", "Das Verhältnis der Geschwindigkeit von Wagen L zu der von Wagen K beträgt {if:s3|{mK}/{mL}|{mL}/{mK}}."),
+            truth: "s3" },
+        ],
         text: T(
-          "Sürtünmesiz yatay bir laboratuvar rayında, bir mandalla sıkıştırılmış hafif bir yayın iki ucuna dayanan {mK} kg kütleli K ve {mL} kg kütleli L arabaları durmaktadır. Mandal çekilince yay arabaları iterek birbirinden ayırıyor; yaydan ayrıldıktan sonra K arabası {vK} m/s süratle sola gidiyor. Buna göre,",
-          "Carts K ({mK} kg) and L ({mL} kg) rest against the two ends of a light spring held compressed by a catch on a frictionless horizontal lab track. When the catch is released, the spring pushes the carts apart; after leaving the spring, cart K moves to the left at {vK} m/s. Therefore,",
-          "Die Wagen K ({mK} kg) und L ({mL} kg) liegen an den beiden Enden einer leichten Feder, die durch eine Klinke auf einer reibungsfreien waagerechten Laborschiene zusammengedrückt gehalten wird. Wird die Klinke gelöst, drückt die Feder die Wagen auseinander; danach fährt K mit {vK} m/s nach links. Damit gilt:",
+          "Sürtünmesiz yatay bir laboratuvar rayında, bir mandalla sıkıştırılmış hafif bir yayın iki ucuna dayanan {mK} kg kütleli K ve {mL} kg kütleli L arabaları durmaktadır. Mandal açılınca yay arabaları ayırır ve K arabası yaydan çıktıktan sonra sola {vK} m/s süratle gider. Bu durumda,",
+          "On a frictionless horizontal laboratory track carts K ({mK} kg) and L ({mL} kg) rest against the two ends of a light spring compressed by a catch. When the catch is opened the spring separates the carts and K leaves it moving left at {vK} m/s. In this situation,",
+          "Auf einer reibungsfreien waagerechten Laborbahn ruhen die Wagen K ({mK} kg) und L ({mL} kg) an den beiden Enden einer leichten Feder, die durch eine Sperre gespannt ist. Öffnet man die Sperre, trennt die Feder die Wagen, und K fährt nach dem Verlassen der Feder mit {vK} m/s nach links. In dieser Situation gilt:",
         ),
       },
-      { // 5: oyuncak arabalar
+      { // 5: masa — göreli sürat, etki–tepki, hız oranı
+        vars: { mK: { values: [1, 2, 3, 4, 5, 6] }, mL: { values: [1, 2, 3, 4, 5, 6] }, vK: { values: [1, 2, 3, 4, 5, 6] }, vL: "mK * vK / mL", vLw: "mL * vK / mK", EK: "0.5 * mK * vK * vK", EL: "0.5 * mL * vL * vL", s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] } },
+        where: ["mK != mL", exact("vL", 2), exact("vLw", 2), "vL <= 12", "vLw <= 12", "abs(vL - vK) > 0.001"],
+        lures: [["1 - s1", "s2", "s3"], ["s1", "1 - s2", "1 - s3"]],
+        statements: [
+          { text: T("İki araba birbirinden {if:s1|{=vK+vL}|{=abs(vL-vK)}} m/s'lik bağıl süratle uzaklaşır.", "The two cars move apart with a relative speed of {if:s1|{=vK+vL}|{=abs(vL-vK)}} m/s.", "Die beiden Wagen entfernen sich mit einer Relativgeschwindigkeit von {if:s1|{=vK+vL}|{=abs(vL-vK)}} m/s voneinander."),
+            truth: "s1" },
+          { text: T("Yay, arabaların her birine {if:s2|aynı büyüklükte|farklı büyüklükte} bir kuvvet uygular.", "The spring exerts a force of {if:s2|the same|a different} magnitude on each of the cars.", "Die Feder übt auf jeden der Wagen eine Kraft {if:s2|gleichen|unterschiedlichen} Betrags aus."),
+            truth: "s2" },
+          { text: T("Kütlesi {if:s3|daha küçük olan|daha büyük olan} araba daha büyük süratle gider.", "The car with the {if:s3|smaller|larger} mass moves with the greater speed.", "Der Wagen mit der {if:s3|kleineren|größeren} Masse fährt mit der größeren Geschwindigkeit."),
+            truth: "s3" },
+        ],
         text: T(
-          "Sürtünmesiz yatay bir masada, aralarına sıkıştırılmış hafif bir yay konmuş ve bir ipliğe bağlanmış {mK} kg kütleli K ve {mL} kg kütleli L oyuncak arabaları durmaktadır. İplik yakılınca yay arabaları iterek birbirinden ayırıyor; yaydan ayrıldıktan sonra K arabası {vK} m/s süratle sola gidiyor. Buna göre,",
-          "Toy carts K ({mK} kg) and L ({mL} kg) are at rest on a frictionless horizontal table, tied together by a thread with a light compressed spring between them. When the thread is burnt, the spring pushes the carts apart; after leaving the spring, cart K moves to the left at {vK} m/s. Therefore,",
-          "Die Spielzeugwagen K ({mK} kg) und L ({mL} kg) ruhen auf einem reibungsfreien waagerechten Tisch; sie sind durch einen Faden verbunden, zwischen ihnen ist eine leichte Feder zusammengedrückt. Wird der Faden durchgebrannt, drückt die Feder die Wagen auseinander; danach fährt K mit {vK} m/s nach links. Damit gilt:",
+          "Sürtünmesiz yatay bir masada, ipliğe bağlanmış ve arası sıkıştırılmış hafif bir yayla ayrılan {mK} kg kütleli K ve {mL} kg kütleli L oyuncak arabaları durmaktadır. İplik yakılınca arabalar ayrılıyor ve yaydan ayrıldıktan sonra K arabası {vK} m/s süratle sola gidiyor. Buna göre,",
+          "On a frictionless horizontal table toy cars K ({mK} kg) and L ({mL} kg) rest tied by a thread with a light compressed spring between them. When the thread is burnt the cars separate and, after leaving the spring, K moves left at {vK} m/s. Therefore,",
+          "Auf einem reibungsfreien waagerechten Tisch ruhen die Spielzeugautos K ({mK} kg) und L ({mL} kg), durch einen Faden zusammengehalten, mit einer leichten gespannten Feder dazwischen. Wird der Faden verbrannt, trennen sich die Autos, und K fährt nach dem Verlassen der Feder mit {vK} m/s nach links. Damit gilt:",
         ),
       },
     ],
@@ -315,9 +391,9 @@
       { // 5: bir çocuk bahçesi / kum
         figure: sekmeSekil({ kind: "ball", surf: "cimen" }),
         text: T(
-          "Bir oyun parkında K, L ve M topları yere dik olarak çarpıyor. Topların kütleleri, yere çarpma süratleri ve yerden geri sekme süratleri tablodaki gibidir (sekme sürati 0 olan top yere yapışıyor). Yerin toplara uyguladığı itmelerin büyüklükleri I<sub>K</sub>, I<sub>L</sub> ve I<sub>M</sub> arasındaki ilişki nedir? (Çarpışma süresince ağırlığın etkisi ihmal ediliyor.)",
-          "In a playground, balls K, L and M hit the ground vertically. Their masses, impact speeds and rebound speeds are given in the table (a ball with rebound speed 0 sticks to the ground). How are the magnitudes I<sub>K</sub>, I<sub>L</sub> and I<sub>M</sub> of the impulses the ground exerts on the balls related? (The effect of weight during the collision is neglected.)",
-          "Auf einem Spielplatz treffen die Bälle K, L und M senkrecht auf den Boden. Massen, Aufprall- und Rückprallgeschwindigkeiten stehen in der Tabelle (ein Ball mit Rückprallgeschwindigkeit 0 bleibt am Boden haften). Wie verhalten sich die Beträge I<sub>K</sub>, I<sub>L</sub> und I<sub>M</sub> der Kraftstöße des Bodens auf die Bälle? (Das Gewicht während des Stoßes wird vernachlässigt.)",
+          "Oyun parkındaki sert zemine üç top, K, L ve M, düşey olarak çarpıyor; kütle, çarpma sürati ve geri sekme sürati tabloda verilmiştir (sekme sürati 0 ise top zemine yapışmıştır). Zemin her topa bir itme uyguluyor. Bu itmelerin büyüklükleri I<sub>K</sub>, I<sub>L</sub> ve I<sub>M</sub> nasıl sıralanır? (Çarpışma anında ağırlık ihmal edilir.)",
+          "Three balls K, L and M strike the hard playground surface vertically; mass, impact speed and rebound speed are in the table (rebound speed 0 means the ball sticks). The ground gives each ball an impulse. How do the magnitudes I<sub>K</sub>, I<sub>L</sub> and I<sub>M</sub> of these impulses compare? (Weight during the collision is neglected.)",
+          "Drei Bälle K, L und M prallen senkrecht auf den harten Spielplatzboden; Masse, Aufprall- und Rückprallgeschwindigkeit stehen in der Tabelle (Rückprall 0 heißt: der Ball bleibt haften). Der Boden übt auf jeden Ball einen Kraftstoß aus. Wie verhalten sich die Beträge I<sub>K</sub>, I<sub>L</sub> und I<sub>M</sub> dieser Kraftstöße? (Das Gewicht beim Stoß wird vernachlässigt.)",
         ),
       },
     ],
@@ -388,36 +464,94 @@
         ],
       },
     ],
-    // Kurgular: aynı model (F_ort = Δp/Δt, uzun durma süresi = küçük kuvvet); farklı araç ve test düzeneği. Sorular ortak.
+    // Kurgular: aynı model (F_ort = Δp/Δt); farklı bilinen/istenen (kuvvetten hıza, ivme ve g katı, enerji ve yol, kuvvet sınırı ve gereken süre). Son iki madde (seçim, açıklama) ortak.
     scenarios: [
       {}, // 1: otomobil çarpışma testi (ana şablon)
-      { // 2: elektrikli otomobil, beton duvar
-        text: T(
-          "Bir elektrikli otomobil çarpışma testinde {v} m/s süratle giden otomobil beton bir duvara çarpıp duruyor. Sürücü koltuğundaki {m} kg kütleli test mankeni, emniyet kemeri ve hava yastığı sayesinde {t2} s içinde duruyor. Hava yastığı olmasaydı manken başını ve göğsünü direksiyona çarparak {t1} s içinde duracaktı. Mankenin çarpışmadan önceki sürati otomobilinkine eşittir. Buna göre aşağıdaki soruları cevaplayınız.",
-          "In an electric-car crash test, the car moving at {v} m/s hits a concrete wall and stops. The {m} kg test dummy in the driver's seat is stopped within {t2} s by the seat belt and the airbag. Without the airbag the dummy would hit the steering wheel and stop within {t1} s. Before the crash the dummy moves with the speed of the car. Answer the following questions.",
-          "Bei einem Crashtest eines Elektroautos prallt das mit {v} m/s fahrende Auto gegen eine Betonwand und kommt zum Stehen. Der Dummy ({m} kg) auf dem Fahrersitz wird durch Gurt und Airbag innerhalb von {t2} s abgebremst. Ohne Airbag würde er gegen das Lenkrad prallen und innerhalb von {t1} s stehen bleiben. Vor dem Aufprall hat der Dummy die Geschwindigkeit des Autos. Beantworte die folgenden Fragen.",
-        ),
+      { // 2: elektrikli otomobil, beton duvar — ortalama kuvvetten başlayıp hıza
+        vars: { m: { values: [50, 60, 70, 75, 80] }, v: { values: [10, 12, 15, 16, 20] }, t2: { values: [0.1, 0.12, 0.15, 0.2, 0.25] }, t1: { values: [0.01, 0.012, 0.015, 0.02] }, p: "m * v", F2: "p / t2", F1: "p / t1", n: "t2 / t1", d2: "v * t2 / 2", d1: "v * t1 / 2", a2: "v / t2", a1: "v / t1", g2: "a2 / 10", E: "0.5 * m * v * v" },
+        where: [exact("F2", 0), exact("F1", 0), exact("n", 1), exact("d2", 2), exact("a2", 1)],
+        text: T("Bir elektrikli otomobil çarpışma testinde beton duvara çarpıp duruyor. Sürücü koltuğundaki {m} kg kütleli manken, emniyet kemeri ve hava yastığıyla {t2} s içinde durdurulurken ona ortalama {F2} N kuvvet etki ediyor. Manken çarpışmadan önce otomobille aynı süratle gidiyordu. Aşağıdaki soruları cevaplayınız.", "An electric car is crash-tested against a concrete wall and stops. The {m} kg dummy in the driver's seat is stopped within {t2} s by the belt and airbag with an average force of {F2} N. Before the crash the dummy moved with the same speed as the car. Answer the following questions.", "Ein Elektroauto wird im Crashtest gegen eine Betonwand gefahren und bleibt stehen. Der Dummy ({m} kg) auf dem Fahrersitz wird von Gurt und Airbag innerhalb von {t2} s mit einer mittleren Kraft von {F2} N abgebremst. Vor dem Aufprall bewegte er sich so schnell wie das Auto. Beantworte die folgenden Fragen."),
+        parts: [
+          { answer: "p", decimals: 0, unit: "kg·m/s",
+            text: T("Mankenin momentumundaki değişimin büyüklüğü kaç kg·m/s'dir?", "What is the magnitude of the change in the dummy's momentum, in kg·m/s?", "Wie groß ist der Betrag der Impulsänderung des Dummys in kg·m/s?"),
+            partial: [{ points: 1, text: T("İtme–momentum ilişkisini F·Δt = Δp olarak yazar.", "Writes the impulse–momentum relation F·Δt = Δp.", "Schreibt den Zusammenhang F·Δt = Δp.") }],
+            solution: T("F·Δt = Δp → Δp = {F2} · {t2} = {p} kg·m/s", "F·Δt = Δp → Δp = {F2} · {t2} = {p} kg·m/s", "F·Δt = Δp → Δp = {F2} · {t2} = {p} kg·m/s") },
+          { answer: "v", decimals: 0, unit: "m/s",
+            text: T("Otomobilin çarpışmadan önceki sürati kaç m/s'dir?", "What was the speed of the car before the crash, in m/s?", "Wie schnell war das Auto vor dem Aufprall in m/s?"),
+            solution: T("Δp = m·υ → υ = {p} / {m} = {v} m/s", "Δp = m·υ → υ = {p} / {m} = {v} m/s", "Δp = m·υ → υ = {p} / {m} = {v} m/s") },
+          { answer: "d2", decimals: 2, unit: "m",
+            text: T("Manken durana kadar ortalama süratle ne kadar yol alır (kaç m)?", "How far does the dummy travel while stopping, taking the average speed, in m?", "Welche Strecke legt der Dummy beim Abbremsen mit der mittleren Geschwindigkeit zurück, in m?"),
+            solution: T("Ortalama sürat {v} / 2 m/s olduğundan yol = ({v} / 2) · {t2} = {d2:2} m", "The average speed is {v} / 2 m/s, so the distance = ({v} / 2) · {t2} = {d2:2} m", "Die mittlere Geschwindigkeit beträgt {v} / 2 m/s, also Strecke = ({v} / 2) · {t2} = {d2:2} m") },
+          { answer: "a2", decimals: 1, unit: "m/s²",
+            text: T("Mankenin ortalama ivmesinin büyüklüğü kaç m/s²'dir?", "What is the magnitude of the dummy's average acceleration, in m/s²?", "Wie groß ist der Betrag der mittleren Beschleunigung des Dummys in m/s²?"),
+            solution: T("a = Δυ / Δt = {v} / {t2} = {a2:1} m/s²", "a = Δυ / Δt = {v} / {t2} = {a2:1} m/s²", "a = Δυ / Δt = {v} / {t2} = {a2:1} m/s²") },
+          {},
+          {},
+        ],
       },
-      { // 3: yan hava yastığı/ön koltuk yolcu
-        text: T(
-          "Bir otomobil üreticisinin test pistinde {v} m/s süratle giden bir otomobil, deformasyona uğrayan bir bariyere çarpıp duruyor. Ön yolcu koltuğundaki {m} kg kütleli test mankeni, emniyet kemeri ve hava yastığı sayesinde {t2} s içinde duruyor. Hava yastığı olmasaydı manken başını ve göğsünü torpidoya çarparak {t1} s içinde duracaktı. Mankenin çarpışmadan önceki sürati otomobilinkine eşittir. Buna göre aşağıdaki soruları cevaplayınız.",
-          "On a car maker's test track, a car moving at {v} m/s hits a deformable barrier and stops. The {m} kg test dummy in the front passenger seat is stopped within {t2} s by the seat belt and the airbag. Without the airbag the dummy would hit the dashboard with head and chest and stop within {t1} s. Before the crash the dummy moves with the speed of the car. Answer the following questions.",
-          "Auf der Teststrecke eines Autoherstellers prallt ein mit {v} m/s fahrendes Auto gegen eine deformierbare Barriere und kommt zum Stehen. Der Dummy ({m} kg) auf dem Beifahrersitz wird durch Gurt und Airbag innerhalb von {t2} s abgebremst. Ohne Airbag würde er mit Kopf und Brust gegen das Armaturenbrett prallen und innerhalb von {t1} s stehen bleiben. Vor dem Aufprall hat der Dummy die Geschwindigkeit des Autos. Beantworte die folgenden Fragen.",
-        ),
+      { // 3: üretici test pisti — ivme ve g katı
+        vars: { m: { values: [50, 60, 70, 75, 80] }, v: { values: [10, 12, 15, 16, 20] }, t2: { values: [0.1, 0.12, 0.15, 0.2, 0.25] }, t1: { values: [0.01, 0.012, 0.015, 0.02] }, p: "m * v", F2: "p / t2", F1: "p / t1", n: "t2 / t1", d2: "v * t2 / 2", d1: "v * t1 / 2", a2: "v / t2", a1: "v / t1", g2: "a2 / 10", E: "0.5 * m * v * v" },
+        where: [exact("F2", 0), exact("F1", 0), exact("n", 1), exact("a2", 1), exact("a1", 1), exact("g2", 2)],
+        text: T("Bir otomobil üreticisinin test pistinde {v} m/s süratle giden otomobil, ezilen bir bariyere çarpıp duruyor. Sürücü koltuğundaki {m} kg kütleli mankenin hava yastığıyla durma süresi {t2} s, hava yastığı olmasaydı {t1} s olacaktı. İvmeler g = 10 m/s² ile karşılaştırılacaktır. Aşağıdaki soruları cevaplayınız.", "On a manufacturer's test track a car moving at {v} m/s hits a crushable barrier and stops. The {m} kg dummy in the driver's seat stops in {t2} s with the airbag and would have stopped in {t1} s without it. The accelerations are to be compared with g = 10 m/s². Answer the following questions.", "Auf der Teststrecke eines Herstellers prallt ein Auto mit {v} m/s gegen eine Knautschbarriere und bleibt stehen. Der Dummy ({m} kg) auf dem Fahrersitz kommt mit Airbag in {t2} s zum Stehen, ohne Airbag wären es {t1} s gewesen. Die Beschleunigungen sollen mit g = 10 m/s² verglichen werden. Beantworte die folgenden Fragen."),
+        parts: [
+          { answer: "a2", decimals: 1, unit: "m/s²",
+            text: T("Hava yastığı varken mankenin ortalama ivmesinin büyüklüğü kaç m/s²'dir?", "With the airbag, what is the magnitude of the dummy's average acceleration, in m/s²?", "Wie groß ist der Betrag der mittleren Beschleunigung des Dummys mit Airbag in m/s²?"),
+            solution: T("a = Δυ / Δt = {v} / {t2} = {a2:1} m/s²", "a = Δυ / Δt = {v} / {t2} = {a2:1} m/s²", "a = Δυ / Δt = {v} / {t2} = {a2:1} m/s²") },
+          { answer: "a1", decimals: 1, unit: "m/s²",
+            text: T("Hava yastığı olmasaydı ortalama ivmenin büyüklüğü kaç m/s² olurdu?", "Without the airbag, what would the magnitude of the average acceleration be, in m/s²?", "Wie groß wäre der Betrag der mittleren Beschleunigung ohne Airbag in m/s²?"),
+            solution: T("a = {v} / {t1} = {a1:1} m/s²", "a = {v} / {t1} = {a1:1} m/s²", "a = {v} / {t1} = {a1:1} m/s²") },
+          { answer: "g2", decimals: 2, unit: "",
+            text: T("Hava yastığıyla ortalama ivme, yer çekimi ivmesinin (g = 10 m/s²) kaç katıdır?", "With the airbag, the average acceleration is how many times g = 10 m/s²?", "Das Wievielfache von g = 10 m/s² ist die mittlere Beschleunigung mit Airbag?"),
+            solution: T("{a2:1} / 10 = {g2:2} katı", "{a2:1} / 10 = {g2:2} times g", "{a2:1} / 10 = {g2:2}-faches von g") },
+          { answer: "n", decimals: 1, unit: "",
+            text: T("Hava yastığı ivmeyi kaç kat azaltır?", "By what factor does the airbag reduce the acceleration?", "Um welchen Faktor verringert der Airbag die Beschleunigung?"),
+            solution: T("{a1:1} / {a2:1} = {t2} / {t1} = {n}", "{a1:1} / {a2:1} = {t2} / {t1} = {n}", "{a1:1} / {a2:1} = {t2} / {t1} = {n}") },
+          {},
+          {},
+        ],
       },
-      { // 4: tüketici test kuruluşu
-        text: T(
-          "Bir tüketici test kuruluşunda {v} m/s süratle giden bir otomobil sabit bir çelik bariyere çarpıp duruyor. Arka koltuktaki {m} kg kütleli test mankeni, emniyet kemeri ve hava yastığı sayesinde {t2} s içinde duruyor. Hava yastığı olmasaydı manken başını ve göğsünü ön koltuğun arkalığına çarparak {t1} s içinde duracaktı. Mankenin çarpışmadan önceki sürati otomobilinkine eşittir. Buna göre aşağıdaki soruları cevaplayınız.",
-          "At a consumer testing organisation a car moving at {v} m/s hits a fixed steel barrier and stops. The {m} kg test dummy on the rear seat is stopped within {t2} s by the seat belt and the airbag. Without the airbag the dummy would hit the back of the front seat with head and chest and stop within {t1} s. Before the crash the dummy moves with the speed of the car. Answer the following questions.",
-          "Bei einer Verbrauchertestorganisation prallt ein mit {v} m/s fahrendes Auto gegen eine feste Stahlbarriere und kommt zum Stehen. Der Dummy ({m} kg) auf dem Rücksitz wird durch Gurt und Airbag innerhalb von {t2} s abgebremst. Ohne Airbag würde er mit Kopf und Brust gegen die Rückenlehne des Vordersitzes prallen und innerhalb von {t1} s stehen bleiben. Vor dem Aufprall hat der Dummy die Geschwindigkeit des Autos. Beantworte die folgenden Fragen.",
-        ),
+      { // 4: tüketici test kuruluşu — enerji ve yol
+        vars: { m: { values: [50, 60, 70, 75, 80] }, v: { values: [10, 12, 15, 16, 20] }, t2: { values: [0.1, 0.12, 0.15, 0.2, 0.25] }, t1: { values: [0.01, 0.012, 0.015, 0.02] }, p: "m * v", F2: "p / t2", F1: "p / t1", n: "t2 / t1", d2: "v * t2 / 2", d1: "v * t1 / 2", a2: "v / t2", a1: "v / t1", g2: "a2 / 10", E: "0.5 * m * v * v" },
+        where: [exact("F2", 0), exact("F1", 0), exact("n", 1), exact("d2", 2), exact("d1", 2), exact("E", 0)],
+        text: T("Bir tüketici test kuruluşunda {v} m/s süratle giden otomobil, sabit çelik bariyere çarpıp duruyor. Sürücü koltuğundaki {m} kg kütleli manken hava yastığıyla {t2} s, hava yastığı olmasaydı {t1} s içinde duruyor. Durma sırasında sürat düzgün azalmaktadır. Aşağıdaki soruları cevaplayınız.", "At a consumer test organisation a car moving at {v} m/s hits a fixed steel barrier and stops. The {m} kg dummy in the driver's seat stops in {t2} s with the airbag and in {t1} s without it. During stopping the speed decreases uniformly. Answer the following questions.", "Bei einer Verbraucherschutz-Prüfstelle prallt ein Auto mit {v} m/s gegen eine feste Stahlbarriere und bleibt stehen. Der Dummy ({m} kg) auf dem Fahrersitz kommt mit Airbag in {t2} s, ohne Airbag in {t1} s zum Stehen. Beim Abbremsen nimmt die Geschwindigkeit gleichmäßig ab. Beantworte die folgenden Fragen."),
+        parts: [
+          { answer: "E", decimals: 0, unit: "J",
+            text: T("Mankenin çarpışmadan önceki kinetik enerjisi kaç J'dür?", "What was the dummy's kinetic energy before the crash, in J?", "Wie groß war die kinetische Energie des Dummys vor dem Aufprall in J?"),
+            solution: T("K = ½ · m · υ² = ½ · {m} · {v}² = {E} J", "K = ½ · m · υ² = ½ · {m} · {v}² = {E} J", "K = ½ · m · υ² = ½ · {m} · {v}² = {E} J") },
+          { answer: "d2", decimals: 2, unit: "m",
+            text: T("Hava yastığıyla manken durana kadar kaç m yol alır?", "With the airbag, how far does the dummy travel before stopping, in m?", "Welche Strecke legt der Dummy mit Airbag bis zum Stillstand zurück, in m?"),
+            solution: T("Düzgün yavaşlayan harekette ortalama sürat {v} / 2: yol = ({v} / 2) · {t2} = {d2:2} m", "For uniform deceleration the average speed is {v} / 2: distance = ({v} / 2) · {t2} = {d2:2} m", "Bei gleichmäßiger Verzögerung ist die mittlere Geschwindigkeit {v} / 2: Strecke = ({v} / 2) · {t2} = {d2:2} m") },
+          { answer: "d1", decimals: 2, unit: "m",
+            text: T("Hava yastığı olmasaydı manken durana kadar kaç m yol alırdı?", "Without the airbag, how far would the dummy travel before stopping, in m?", "Welche Strecke hätte der Dummy ohne Airbag bis zum Stillstand zurückgelegt, in m?"),
+            solution: T("yol = ({v} / 2) · {t1} = {d1:2} m", "distance = ({v} / 2) · {t1} = {d1:2} m", "Strecke = ({v} / 2) · {t1} = {d1:2} m") },
+          { answer: "F2", decimals: 0, unit: "N",
+            text: T("İş–enerji teoremini kullanarak hava yastığıyla mankene etki eden ortalama kuvveti kaç N bulursunuz?", "Using the work–energy theorem, what average force on the dummy do you find with the airbag, in N?", "Welche mittlere Kraft auf den Dummy ergibt sich mit Airbag nach dem Arbeits-Energie-Satz, in N?"),
+            solution: T("F · d = K → F = {E} / {d2:2} = {F2} N (itme–momentumla bulunan değerle aynı)", "F · d = K → F = {E} / {d2:2} = {F2} N (the same as from impulse–momentum)", "F · d = K → F = {E} / {d2:2} = {F2} N (gleich wie nach Impuls–Kraftstoß)") },
+          {},
+          {},
+        ],
       },
-      { // 5: kızılay/eğitim, taksi
-        text: T(
-          "Bir sürücü eğitim merkezinin gösteri testinde {v} m/s süratle giden bir otomobil, sabit bir beton blok bariyere çarpıp duruyor. Sürücü koltuğundaki {m} kg kütleli test mankeni, emniyet kemeri ve hava yastığı sayesinde {t2} s içinde duruyor. Hava yastığı olmasaydı manken başını ve göğsünü direksiyona çarparak {t1} s içinde duracaktı. Mankenin çarpışmadan önceki sürati otomobilinkine eşittir. Buna göre aşağıdaki soruları cevaplayınız.",
-          "In a demonstration test at a driver-training centre, a car moving at {v} m/s hits a fixed concrete-block barrier and stops. The {m} kg test dummy in the driver's seat is stopped within {t2} s by the seat belt and the airbag. Without the airbag the dummy would hit the steering wheel and stop within {t1} s. Before the crash the dummy moves with the speed of the car. Answer the following questions.",
-          "Bei einer Vorführung in einem Fahrsicherheitszentrum prallt ein mit {v} m/s fahrendes Auto gegen eine feste Betonblock-Barriere und kommt zum Stehen. Der Dummy ({m} kg) auf dem Fahrersitz wird durch Gurt und Airbag innerhalb von {t2} s abgebremst. Ohne Airbag würde er gegen das Lenkrad prallen und innerhalb von {t1} s stehen bleiben. Vor dem Aufprall hat der Dummy die Geschwindigkeit des Autos. Beantworte die folgenden Fragen.",
-        ),
+      { // 5: sürücü eğitim merkezi — kuvvet sınırı ve gereken süre
+        vars: { m: { values: [50, 60, 70, 75, 80] }, v: { values: [10, 12, 15, 16, 20] }, t2: { values: [0.1, 0.12, 0.15, 0.2, 0.25] }, t1: { values: [0.01, 0.012, 0.015, 0.02] }, p: "m * v", F2: "p / t2", F1: "p / t1", n: "t2 / t1", d2: "v * t2 / 2", d1: "v * t1 / 2", a2: "v / t2", a1: "v / t1", g2: "a2 / 10", E: "0.5 * m * v * v", Fm: { values: [2500, 3000, 4000, 5000] }, tr: "p / Fm", rt: "tr / t1" },
+        where: [exact("F2", 0), exact("F1", 0), exact("n", 1), exact("tr", 2), exact("rt", 1), "tr > t2 * 0.5"],
+        text: T("Bir sürücü eğitim merkezinin gösteri testinde {v} m/s süratle giden otomobil beton blok bariyere çarpıp duruyor. Sürücü koltuğundaki {m} kg kütleli mankenin üzerindeki ortalama kuvvetin güvenlik sınırı olan {Fm} N'u aşmaması isteniyor. Hava yastığıyla manken {t2} s, hava yastığı olmadan {t1} s içinde durmaktadır. Aşağıdaki soruları cevaplayınız.", "In a demonstration at a driver-training centre a car moving at {v} m/s hits a concrete-block barrier and stops. The average force on the {m} kg dummy in the driver's seat is not to exceed the safety limit of {Fm} N. With the airbag the dummy stops in {t2} s, without it in {t1} s. Answer the following questions.", "Bei einer Vorführung in einem Fahrsicherheitszentrum prallt ein Auto mit {v} m/s gegen eine Betonblock-Barriere und bleibt stehen. Die mittlere Kraft auf den Dummy ({m} kg) auf dem Fahrersitz soll die Sicherheitsgrenze von {Fm} N nicht überschreiten. Mit Airbag kommt der Dummy in {t2} s zum Stehen, ohne Airbag in {t1} s. Beantworte die folgenden Fragen."),
+        parts: [
+          { answer: "p", decimals: 0, unit: "kg·m/s",
+            text: T("Mankenin momentumundaki değişimin büyüklüğü kaç kg·m/s'dir?", "What is the magnitude of the change in the dummy's momentum, in kg·m/s?", "Wie groß ist der Betrag der Impulsänderung des Dummys in kg·m/s?"),
+            solution: T("Δp = m·υ = {m} · {v} = {p} kg·m/s", "Δp = m·υ = {m} · {v} = {p} kg·m/s", "Δp = m·υ = {m} · {v} = {p} kg·m/s") },
+          { answer: "tr", decimals: 2, unit: "s",
+            text: T("Ortalama kuvvet {Fm} N'u aşmasın diye mankenin en az kaç s içinde durması gerekir?", "For the average force not to exceed {Fm} N, in at least how many seconds must the dummy stop?", "In mindestens wie vielen Sekunden muss der Dummy zum Stehen kommen, damit die mittlere Kraft {Fm} N nicht überschreitet?"),
+            partial: [{ points: 1, text: T("İtme–momentum ilişkisini F·Δt = Δp olarak yazar.", "Writes the impulse–momentum relation F·Δt = Δp.", "Schreibt den Zusammenhang F·Δt = Δp.") }],
+            solution: T("F·Δt = Δp → Δt = {p} / {Fm} = {tr:2} s", "F·Δt = Δp → Δt = {p} / {Fm} = {tr:2} s", "F·Δt = Δp → Δt = {p} / {Fm} = {tr:2} s") },
+          { answer: "rt", decimals: 1, unit: "",
+            text: T("Gereken en kısa durma süresi, hava yastığı olmadan geçen süreden kaç kat uzundur?", "The shortest allowed stopping time is how many times the stopping time without the airbag?", "Das Wievielfache der Bremszeit ohne Airbag ist die geforderte kürzeste Bremszeit?"),
+            solution: T("{tr:2} / {t1} = {rt:1}", "{tr:2} / {t1} = {rt:1}", "{tr:2} / {t1} = {rt:1}") },
+          { answer: "F2", decimals: 0, unit: "N",
+            text: T("Hava yastığıyla ({t2} s) mankene etki eden ortalama kuvvet kaç N'dur?", "With the airbag ({t2} s), what is the average force on the dummy, in N?", "Wie groß ist die mittlere Kraft auf den Dummy mit Airbag ({t2} s) in N?"),
+            solution: T("F = {p} / {t2} = {F2} N", "F = {p} / {t2} = {F2} N", "F = {p} / {t2} = {F2} N") },
+          {},
+          {},
+        ],
       },
     ],
   });

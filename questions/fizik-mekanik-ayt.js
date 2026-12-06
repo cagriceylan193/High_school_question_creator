@@ -50,7 +50,7 @@
       const s = f.svg(320, 130);
       const yg = 100, w = (m) => 34 + 8 * m, h = (m) => 26 + 6 * m;
       let x = 70;
-      s.add(f.ground(10, 310, yg), f.arrow(16, yg - 22, x - 2, yg - 22, "acc", 9), f.text(30, yg - 38, "F = " + f.n(v.F) + " N", { cls: "mut", a: "start" }));
+      s.add(f.ground(10, 310, yg), f.arrow(16, yg - 22, x - 2, yg - 22, "acc", 9), f.text(f.dimHalo ? 10 : 30, yg - 38, "F = " + f.n(v.F) + " N", { cls: "mut", a: "start" }));
       [["1", v.m1], ["2", v.m2], ["3", v.m3]].forEach(([n, m]) => {
         s.add(f.box(x, yg - h(m), w(m), h(m), m + " kg"), f.text(x + w(m) / 2, yg + 14, n, { cls: "b" }));
         x += w(m);
@@ -132,8 +132,8 @@
       const pts = [];
       for (let i = 0; i <= 60; i++) { const t = (v.t * i) / 60, x = v.v0 * v.cs * t, y = v.v0 * v.sn * t - 5 * t * t; pts.push([x0 + x * k, yg - y * ky]); }
       s.add(f.ground(10, xw, yg), f.line(xw, yg, xw, 14, "ln thick"), f.polyline(pts, "dash"));
-      s.add(f.arrow(x0, yg, x0 + 42 * v.cs, yg - 42 * v.sn, "acc", 8), f.text(x0 + 40, yg - 12, v.th + "°", { cls: "mut", a: "start" }));
-      s.add(f.text(x0 + 46 * v.cs, yg - 52 * v.sn - 6, f.n(v.v0) + " m/s", { cls: "mut", a: "start" }));
+      s.add(f.arrow(x0, yg, x0 + 42 * v.cs, yg - 42 * v.sn, "acc", 8), f.text(f.dimHalo ? x0 - 5 : x0 + 40, f.dimHalo ? yg - 8 : yg - 12, v.th + "°", { cls: "mut", a: f.dimHalo ? "end" : "start" }));
+      s.add(f.dimHalo ? f.text(x0 - 6, yg - 64, f.n(v.v0) + " m/s", { cls: "mut", a: "start" }) : f.text(x0 + 46 * v.cs, yg - 52 * v.sn - 6, f.n(v.v0) + " m/s", { cls: "mut", a: "start" }));
       s.add(f.dimH(x0, xw, yg + 12, f.n(v.d) + " m", true), f.text(xw + 8, yg - v.h * ky, "?", { cls: "b", a: "start" }));
       return s;
     },

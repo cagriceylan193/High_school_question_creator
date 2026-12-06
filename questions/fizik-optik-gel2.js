@@ -178,7 +178,8 @@
 
   // ---------- 2) İki düzlem ayna arasında ışın yolu (şekilli) ----------
   // İki ayna şekli; alLabel verilirse α yerine o yazılır (α sorulan kurgular için)
-  const mirrorsFig = (alLabel) => (v, f) => {
+  // v1 (ad6e2be) şekli: ana kalıp için korunur
+  const mirrorsFigV1 = (alLabel) => (v, f) => {
     const rad = Math.PI / 180, a = v.al * rad, t = v.th * rad, b = (180 - v.al - v.th) * rad;
     // matematik koordinatları (y yukarı), OP1 = 1
     const OP2 = Math.sin(t) / Math.sin(b);
@@ -218,6 +219,46 @@
     );
     return s;
   };
+  const mirrorsFig = (alLabel) => (v, f) => {
+    const rad = Math.PI / 180, a = v.al * rad, t = v.th * rad, b = (180 - v.al - v.th) * rad;
+    // matematik koordinatları (y yukarı), OP1 = 1
+    const OP2 = Math.sin(t) / Math.sin(b);
+    const P1 = [1, 0], P2 = [OP2 * Math.cos(a), OP2 * Math.sin(a)];
+    const S = [1 + 0.85 * Math.cos(t), 0.85 * Math.sin(t)];
+    const oa = 2 * a - Math.PI + t;                 // M2'den yansıyan ışının yönü
+    const E = [P2[0] + 0.55 * Math.cos(oa), P2[1] + 0.55 * Math.sin(oa)];
+    const L2 = OP2 + 0.35, M2e = [L2 * Math.cos(a), L2 * Math.sin(a)];
+    const M1e = [Math.max(1.4, S[0] + 0.15), 0];
+    const pts = [[0, 0], P1, P2, S, E, M2e, M1e];
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const W = 330, H = 220, sc = Math.min((W - 70) / (x1 - x0), (H - 60) / (y1 - y0));
+    const X = (p) => 35 + (p[0] - x0) * sc, Y = (p) => H - 30 - (p[1] - y0) * sc;
+    const ln = (p, q, c) => f.line(X(p), Y(p), X(q), Y(q), c);
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    const arr = (p, q) => f.arrow(X(p), Y(p), X(mid(p, q)), Y(mid(p, q)), "acc", 8) + ln(mid(p, q), q, "acc");
+    // α: O'da küçük yay; etiket açıortayda, M1'den yansıyan ışına (O'ya uzaklığı sc·sinθ) yetecek kadar yer yoksa
+    // açının dışına (M1'in altına) alınır
+    const alphaMark = () => {
+      const ox = X([0, 0]), oy = Y([0, 0]), room = sc * Math.sin(t), ra = Math.min(16, room * 0.45);
+      const arc = f.path(`M${ox + ra},${oy} A${ra},${ra} 0 0 0 ${ox + ra * Math.cos(a)},${oy - ra * Math.sin(a)}`, "thin");
+      const rl = ra + 16;
+      if (room - rl >= 20 && rl * Math.sin(a / 2) >= 14) return arc + f.text(ox + rl * Math.cos(a / 2), oy - rl * Math.sin(a / 2) + 4, alLabel || f.$("al") + "°");
+      return arc + f.text(ox + 4, oy + 30, alLabel || "α = " + f.$("al") + "°", { a: "start" });
+    };
+    const s = f.svg(W, H + 16);
+    s.add(
+      ln([0, 0], M1e, "mirror"), ln([0, 0], M2e, "mirror"),
+      arr(S, P1), arr(P1, P2), arr(P2, E),
+      f.dot(X([0, 0]), Y([0, 0]), 3),
+      f.text(X([0, 0]) - 6, Y([0, 0]) + 14, "O", { cls: "b" }),
+      f.text(X(M1e) - 4, Y(M1e) + 16, "M_1", { a: "end" }),
+      (() => { const sg = Math.sin(oa - a) < 0 ? 1 : -1, nx = -Math.sin(a) * sg, ny = Math.cos(a) * sg, lx = X(M2e) + 14 * nx + 8 * Math.cos(a), ly = Y(M2e) - 14 * ny - 8 * Math.sin(a); return f.text(lx, ly + 4, "M_2", { a: nx >= 0 ? "start" : "end" }); })(),
+      alphaMark(),
+      f.text(X(P1) + 30 * Math.cos(t / 2), Y(P1) - Math.max(30 * Math.sin(t / 2), 15) + 4, f.$("th") + "°", { a: "start" }),
+    );
+    return s;
+  };
   // Aynalar O'da α açısıyla birleşir. Işın M1'e θ açısıyla (ayna yüzeyiyle) gelir ve aynı açıyla yansır.
   // O–P1–P2 üçgeninde iç açılar α, θ ve β = 180 − α − θ; ışın M2'ye β açısıyla gelir, β açısıyla yansır.
   add({
@@ -240,6 +281,7 @@
       "Die ebenen Spiegel M<sub>1</sub> und M<sub>2</sub> treffen sich im Punkt O und schließen einen Winkel von {al}° ein. Ein Lichtstrahl trifft wie abgebildet unter einem Winkel von {th}° zur Spiegelfläche auf M<sub>1</sub>; nach der Reflexion trifft er auf M<sub>2</sub>. Welchen Winkel in Grad bildet der Strahl nach der Reflexion an M<sub>2</sub> mit der Fläche von M<sub>2</sub>?",
     ),
     figure: mirrorsFig(),
+    v1: { figure: mirrorsFigV1() },
     // Kurgular: iki düzlem aynada yansıma geometrisi; lazer gösterisinde aynalar arası açı, geri dönen ışın, M1'e paralel gelen ışın, M1'e paralel çıkan ışın.
     scenarios: [
       {}, // 1: M2'den yansıyan ışının M2 ile yaptığı açı (ana şablon)
@@ -410,6 +452,10 @@
     ],
     // yanılgı: merceğin yarısı kapatılırsa görüntünün de yarısı kaybolur
     lures: [["if(not (if(s1, u > f, u < f)) and not (if(s2, u < 2 * f, u > 2 * f)) and s3 == 0, 1, if(s1, u > f, u < f))", "if(s2, u < 2 * f, u > 2 * f)", "s3"]],
+    // İçerik sürümü v1 (eski bağlantılar): ana kalıbın 4 Aralık 2026'daki hâli (tools/uyum.js)
+    v1: {
+      lures: [["if(s1, u > f, u < f)", "if(s2, u < 2 * f, u > 2 * f)", "s3"]],
+    },
     text: T(
       "Odak uzaklığı {f} cm olan ince kenarlı (yakınsak) bir merceğin asal ekseni üzerine, mercekten {u} cm uzağa, asal eksene dik duran küçük bir cisim konuyor. Buna göre,",
       "A small object standing perpendicular to the principal axis is placed on the principal axis of a thin converging lens of focal length {f} cm, {u} cm from the lens.",
