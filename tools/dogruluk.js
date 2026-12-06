@@ -2294,6 +2294,18 @@ const SOLVERS = {
   },
   "fiz9-bilim-nicelik-birim-yargi": {
     statements: (s) => {
+      if ((s.kurgu || 1) > 1) {
+        // kurgu 2-5: büyüklük adlarından (SI temel büyüklük kümesi, vektör kümesi) bağımsız karar
+        const TEMEL = new Set(["Uzunluk", "Kütle", "Zaman", "Elektrik akımı", "Sıcaklık", "Madde miktarı", "Işık şiddeti"]);
+        const VEKTOR = new Set(["Kuvvet", "Momentum", "Yer değiştirme", "İvme", "Hız", "Ağırlık", "Elektrik alan şiddeti", "Manyetik alan şiddeti", "Elektriksel kuvvet"]);
+        const N = {
+          2: { q1: ["Uzunluk", "Kuvvet", "Zaman", "Enerji", "Hız", "Kütle", "Basınç", "Güç"], q2: ["Kuvvet", "Güç", "Momentum", "Sürat", "Yer değiştirme", "Zaman", "İvme", "İş"] },
+          3: { q1: ["Elektrik akımı", "Elektrik yükü", "Gerilim", "Direnç", "Kütle", "Güç", "Sığa", "Madde miktarı"], q2: ["Elektrik alan şiddeti", "Elektrik akımı", "Gerilim", "Manyetik alan şiddeti", "Elektrik yükü", "Elektriksel güç", "Elektriksel kuvvet", "Direnç"] },
+          4: { q1: ["Sıcaklık", "Isı", "Özısı", "Madde miktarı", "Hacim", "Özkütle", "Kütle", "Basınç"], q2: ["Isı", "Sıcaklık", "Özkütle", "Hacim", "Basınç", "Ağırlık", "Kuvvet", "Kütle"] },
+          5: { q1: ["Işık şiddeti", "Frekans", "Hız", "Zaman", "Uzunluk", "Güç", "Aydınlanma şiddeti", "Sıcaklık"], q2: ["Hız", "Frekans", "Güç", "Yer değiştirme", "Zaman", "Işık şiddeti", "İvme", "Enerji"] },
+        }[s.kurgu];
+        return [(s.s1 === 1) === TEMEL.has(N.q1[s.q1 - 1]), (s.s2 === 1) === VEKTOR.has(N.q2[s.q2 - 1]), s.s3 === 1];
+      }
       const base = [true, false, true, true, false, false, true, false];         // kütle, ağırlık, sıcaklık, ışık şiddeti, yük, hız, madde miktarı, hacim
       const vec = [true, false, false, false, true, false, true, false];         // yer değiştirme, sürat, basınç, akım, ivme, enerji, ağırlık, yol
       return [base[s.q1 - 1] === (s.s1 === 1), vec[s.q2 - 1] === (s.s2 === 1), s.s3 === 1];

@@ -268,6 +268,60 @@
   };
   const U3 = { ok: ["K", "kg", "N", "Pa", "J", "W", "s", "m"], bad: ["°C", "g", "kg", "atm", "cal", "J", "min", "cm"] };
   const U3tr = { ok: U3.ok, bad: ["°C", "g", "kg", "atm", "cal", "J", "dk", "cm"] };
+  // Nicelik/birim yargısı kurguları (kurgu 2-5): mekanik, elektrik, ısı ve madde, ışık ve dalga büyüklükleri.
+  // q1: [tr, en, de, temel mi (tB), yanılgılı karar (lB)]; q2: [tr, en, de, vektörel mi (tV), yanılgılı karar (lV)];
+  // q3: [tr, en, de, SI birimi, yanlış birim (tr), yanlış birim (en/de), yanılgı yaygın mı (mU)]
+  const nbTema = (th, tx) => {
+    const col = (a, i) => a.map((r) => r[i]);
+    const pk = (a, i) => `pick(%, ${a.map((r) => (r[i] ? 1 : 0)).join(", ")})`;
+    const okU = col(th.q3, 3), badTr = col(th.q3, 4), badEn = col(th.q3, 5);
+    const Q = (a, l) => col(a, l);
+    return {
+      vars: {
+        q1: { min: 1, max: 8 }, q2: { min: 1, max: 8 }, q3: { min: 1, max: 8 },
+        s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+        tB: pk(th.q1, 3).replace("%", "q1"), lB: pk(th.q1, 4).replace("%", "q1"),
+        tV: pk(th.q2, 3).replace("%", "q2"), lV: pk(th.q2, 4).replace("%", "q2"),
+        mU: pk(th.q3, 6).replace("%", "q3"),
+        t1: "s1 == tB", t2: "s2 == tV", t3: "s3",
+        y1: "s1 == lB", y2: "s2 == lV", y3: "if(mU, 1 - s3, s3)",
+      },
+      statements: [
+        { text: T(flat("q1", Q(th.q1, 0)) + " {if:s1|temel|türetilmiş} bir büyüklüktür.", flat("q1", Q(th.q1, 1)) + " is a {if:s1|base|derived} quantity.", flat("q1", Q(th.q1, 2)) + " ist eine {if:s1|Basisgröße|abgeleitete Größe}."), truth: "t1" },
+        { text: T(flat("q2", Q(th.q2, 0)) + " {if:s2|vektörel|skaler} bir büyüklüktür.", flat("q2", Q(th.q2, 1)) + " is a {if:s2|vector|scalar} quantity.", flat("q2", Q(th.q2, 2)) + " ist eine {if:s2|vektorielle|skalare} Größe."), truth: "t2" },
+        { text: T(flat("q3", Q(th.q3, 0)) + " büyüklüğü SI birim sisteminde " + flat("q3", okU.map((u, i) => `{if:s3|${u}|${badTr[i]}}`)) + " birimiyle ifade edilir.",
+            "In the SI system, " + flat("q3", Q(th.q3, 1)) + " is expressed in the unit " + flat("q3", okU.map((u, i) => `{if:s3|${u}|${badEn[i]}}`)) + ".",
+            "Im SI-Einheitensystem wird " + flat("q3", Q(th.q3, 2)) + " in der Einheit " + flat("q3", okU.map((u, i) => `{if:s3|${u}|${badEn[i]}}`)) + " angegeben."), truth: "t3" },
+      ],
+      text: tx,
+      steps: {
+        tr: ["SI'da 7 temel büyüklük vardır: uzunluk, kütle, zaman, elektrik akımı, sıcaklık, madde miktarı ve ışık şiddeti. Diğerleri bunlardan türetilir.",
+          "I. " + flat("q1", Q(th.q1, 0)) + " {if:tB|temel|türetilmiş} bir büyüklüktür → I. yargı {if:t1|doğru|yanlış}.",
+          "II. Yönü olan ve vektörlerle toplanan büyüklükler vektöreldir; yönü olmayanlar ya da vektör kuralıyla toplanmayanlar skalerdir. " + flat("q2", Q(th.q2, 0)) + " {if:tV|vektörel|skaler} bir büyüklüktür → II. yargı {if:t2|doğru|yanlış}.",
+          "III. SI birim sisteminde " + flat("q3", Q(th.q3, 0).map((x) => x.toLocaleLowerCase("tr"))) + " birimi: " + flat("q3", okU) + "{if:s3||; yargıdaki " + flat("q3", badTr) + " SI birimi değildir}" + " → III. yargı {if:t3|doğru|yanlış}."],
+        en: ["The SI has 7 base quantities: length, mass, time, electric current, temperature, amount of substance and luminous intensity. All others are derived from them.",
+          "I. " + flat("q1", Q(th.q1, 1)) + " is a {if:tB|base|derived} quantity → statement I is {if:t1|true|false}.",
+          "II. Quantities with a direction that add like vectors are vector quantities; those without a direction, or that do not add like vectors, are scalars. " + flat("q2", Q(th.q2, 1)) + " is a {if:tV|vector|scalar} quantity → statement II is {if:t2|true|false}.",
+          "III. The SI unit of " + flat("q3", Q(th.q3, 1)) + " is " + flat("q3", okU) + "{if:s3||; the unit " + flat("q3", badEn) + " in the statement is not an SI unit}" + " → statement III is {if:t3|true|false}."],
+        de: ["Das SI hat 7 Basisgrößen: Länge, Masse, Zeit, elektrische Stromstärke, Temperatur, Stoffmenge und Lichtstärke. Alle anderen sind daraus abgeleitet.",
+          "I. " + flat("q1", Q(th.q1, 2)) + " ist eine {if:tB|Basisgröße|abgeleitete Größe} → Aussage I ist {if:t1|richtig|falsch}.",
+          "II. Größen mit Richtung, die sich wie Vektoren addieren, sind vektoriell; Größen ohne Richtung oder ohne Vektoraddition sind skalar. " + flat("q2", Q(th.q2, 2)) + " ist {if:tV|vektoriell|skalar} → Aussage II ist {if:t2|richtig|falsch}.",
+          "III. Die SI-Einheit von " + flat("q3", Q(th.q3, 2)) + " ist " + flat("q3", okU) + "{if:s3||; die Einheit " + flat("q3", badEn) + " in der Aussage ist keine SI-Einheit}" + " → Aussage III ist {if:t3|richtig|falsch}."],
+      },
+    };
+  };
+  const NB_MEK = { q1: [["Uzunluk", "Length", "Die Länge", 1, 1], ["Kuvvet", "Force", "Die Kraft", 0, 1], ["Zaman", "Time", "Die Zeit", 1, 1], ["Enerji", "Energy", "Die Energie", 0, 1], ["Hız", "Velocity", "Die Geschwindigkeit", 0, 1], ["Kütle", "Mass", "Die Masse", 1, 0], ["Basınç", "Pressure", "Der Druck", 0, 1], ["Güç", "Power", "Die Leistung", 0, 0]],
+    q2: [["Kuvvet", "Force", "Die Kraft", 1, 1], ["Güç", "Power", "Die Leistung", 0, 1], ["Momentum", "Momentum", "Der Impuls", 1, 0], ["Sürat", "Speed", "Das Tempo", 0, 1], ["Yer değiştirme", "Displacement", "Die Verschiebung", 1, 1], ["Zaman", "Time", "Die Zeit", 0, 0], ["İvme", "Acceleration", "Die Beschleunigung", 1, 0], ["İş", "Work", "Die Arbeit", 0, 1]],
+    q3: [["Kuvvet", "force", "die Kraft", "N", "kg", "kg", 0], ["Basınç", "pressure", "der Druck", "Pa", "atm", "atm", 1], ["Enerji", "energy", "die Energie", "J", "cal", "cal", 1], ["Güç", "power", "die Leistung", "W", "J", "J", 0], ["Kütle", "mass", "die Masse", "kg", "g", "g", 1], ["Hız", "velocity", "die Geschwindigkeit", "m/s", "km/sa", "km/h", 1], ["Uzunluk", "length", "die Länge", "m", "cm", "cm", 1], ["Zaman", "time", "die Zeit", "s", "dk", "min", 0]] };
+  const NB_ELK = { q1: [["Elektrik akımı", "Electric current", "Die elektrische Stromstärke", 1, 0], ["Elektrik yükü", "Electric charge", "Die elektrische Ladung", 0, 1], ["Gerilim", "Voltage", "Die Spannung", 0, 1], ["Direnç", "Resistance", "Der Widerstand", 0, 1], ["Kütle", "Mass", "Die Masse", 1, 0], ["Güç", "Power", "Die Leistung", 0, 1], ["Sığa", "Capacitance", "Die Kapazität", 0, 1], ["Madde miktarı", "Amount of substance", "Die Stoffmenge", 1, 0]],
+    q2: [["Elektrik alan şiddeti", "Electric field strength", "Die elektrische Feldstärke", 1, 0], ["Elektrik akımı", "Electric current", "Die elektrische Stromstärke", 0, 1], ["Gerilim", "Voltage", "Die Spannung", 0, 1], ["Manyetik alan şiddeti", "Magnetic field strength", "Die magnetische Flussdichte", 1, 0], ["Elektrik yükü", "Electric charge", "Die elektrische Ladung", 0, 1], ["Elektriksel güç", "Electric power", "Die elektrische Leistung", 0, 1], ["Elektriksel kuvvet", "Electric force", "Die elektrische Kraft", 1, 0], ["Direnç", "Resistance", "Der Widerstand", 0, 1]],
+    q3: [["Elektrik akımı", "electric current", "die Stromstärke", "A", "mA", "mA", 1], ["Elektrik yükü", "electric charge", "die elektrische Ladung", "C", "mAh", "mAh", 1], ["Gerilim", "voltage", "die Spannung", "V", "mV", "mV", 0], ["Direnç", "resistance", "der Widerstand", "Ω", "kΩ", "kΩ", 0], ["Güç", "power", "die Leistung", "W", "kW", "kW", 1], ["Enerji", "energy", "die Energie", "J", "kWh", "kWh", 1], ["Sığa", "capacitance", "die Kapazität", "F", "μF", "μF", 0], ["Frekans", "frequency", "die Frequenz", "Hz", "kHz", "kHz", 0]] };
+  const NB_ISI = { q1: [["Sıcaklık", "Temperature", "Die Temperatur", 1, 0], ["Isı", "Heat", "Die Wärme", 0, 1], ["Özısı", "Specific heat capacity", "Die spezifische Wärmekapazität", 0, 1], ["Madde miktarı", "Amount of substance", "Die Stoffmenge", 1, 0], ["Hacim", "Volume", "Das Volumen", 0, 1], ["Özkütle", "Density", "Die Dichte", 0, 1], ["Kütle", "Mass", "Die Masse", 1, 0], ["Basınç", "Pressure", "Der Druck", 0, 1]],
+    q2: [["Isı", "Heat", "Die Wärme", 0, 1], ["Sıcaklık", "Temperature", "Die Temperatur", 0, 1], ["Özkütle", "Density", "Die Dichte", 0, 1], ["Hacim", "Volume", "Das Volumen", 0, 1], ["Basınç", "Pressure", "Der Druck", 0, 1], ["Ağırlık", "Weight", "Die Gewichtskraft", 1, 0], ["Kuvvet", "Force", "Die Kraft", 1, 0], ["Kütle", "Mass", "Die Masse", 0, 1]],
+    q3: [["Sıcaklık", "temperature", "die Temperatur", "K", "°C", "°C", 1], ["Isı", "heat", "die Wärme", "J", "cal", "cal", 1], ["Madde miktarı", "amount of substance", "die Stoffmenge", "mol", "g", "g", 1], ["Kütle", "mass", "die Masse", "kg", "ton", "t", 1], ["Hacim", "volume", "das Volumen", "m³", "L", "L", 1], ["Özkütle", "density", "die Dichte", "kg/m³", "g/cm³", "g/cm³", 1], ["Basınç", "pressure", "der Druck", "Pa", "atm", "atm", 1], ["Isıl güç", "thermal power", "die Wärmeleistung", "W", "J", "J", 0]] };
+  const NB_DALGA = { q1: [["Işık şiddeti", "Luminous intensity", "Die Lichtstärke", 1, 0], ["Frekans", "Frequency", "Die Frequenz", 0, 1], ["Hız", "Velocity", "Die Geschwindigkeit", 0, 1], ["Zaman", "Time", "Die Zeit", 1, 0], ["Uzunluk", "Length", "Die Länge", 1, 0], ["Güç", "Power", "Die Leistung", 0, 1], ["Aydınlanma şiddeti", "Illuminance", "Die Beleuchtungsstärke", 0, 1], ["Sıcaklık", "Temperature", "Die Temperatur", 1, 0]],
+    q2: [["Hız", "Velocity", "Die Geschwindigkeit", 1, 0], ["Frekans", "Frequency", "Die Frequenz", 0, 1], ["Güç", "Power", "Die Leistung", 0, 1], ["Yer değiştirme", "Displacement", "Die Verschiebung", 1, 0], ["Zaman", "Time", "Die Zeit", 0, 0], ["Işık şiddeti", "Luminous intensity", "Die Lichtstärke", 0, 1], ["İvme", "Acceleration", "Die Beschleunigung", 1, 0], ["Enerji", "Energy", "Die Energie", 0, 1]],
+    q3: [["Işık şiddeti", "luminous intensity", "die Lichtstärke", "cd", "lm", "lm", 1], ["Frekans", "frequency", "die Frequenz", "Hz", "dev/dk", "rpm", 1], ["Zaman", "time", "die Zeit", "s", "sa", "h", 1], ["Uzunluk", "length", "die Länge", "m", "inç", "inch", 1], ["Güç", "power", "die Leistung", "W", "beygir gücü", "hp", 1], ["Hız", "velocity", "die Geschwindigkeit", "m/s", "km/sa", "km/h", 1], ["Dalga boyu", "wavelength", "die Wellenlänge", "m", "nm", "nm", 0], ["Enerji", "energy", "die Energie", "J", "eV", "eV", 0]] };
   add({
     id: "fiz9-bilim-nicelik-birim-yargi", level: 3,
     vars: {
@@ -288,6 +342,14 @@
     ],
     lures: [["y1", "y2", "y3"]],
     text: T("SI birim sistemi ve fiziksel büyüklüklerle ilgili,", "Concerning the SI system and physical quantities, consider the following statements.", "Zum SI-Einheitensystem und zu physikalischen Größen:"),
+    // Kurgular: genel büyüklükler (özgün), mekanik, elektrik, ısı ve madde, ışık ve dalga çalışma kâğıdı
+    scenarios: [
+      {},
+      nbTema(NB_MEK, T("Bir fizik öğretmeninin mekanik büyüklüklerle ilgili hazırladığı çalışma kâğıdında şu yargılar yer alıyor:", "A physics teacher's worksheet on mechanical quantities contains the following statements:", "Auf dem Arbeitsblatt einer Physiklehrerin zu mechanischen Größen stehen die folgenden Aussagen:")),
+      nbTema(NB_ELK, T("Elektrik büyüklükleri konusunu çalışan bir öğrencinin özet kartında şu yargılar yazıyor:", "The summary card of a student revising electrical quantities contains the following statements:", "Auf der Zusammenfassungskarte einer Schülerin, die elektrische Größen wiederholt, stehen die folgenden Aussagen:")),
+      nbTema(NB_ISI, T("Isı ve madde konusuyla ilgili bir deney föyünün sonunda şu yargılar veriliyor:", "At the end of a worksheet on heat and matter, the following statements are given:", "Am Ende eines Versuchsblatts zu Wärme und Materie stehen die folgenden Aussagen:")),
+      nbTema(NB_DALGA, T("Işık ve dalgalar ünitesi için hazırlanan bir tekrar testinde şu yargılar yer alıyor:", "A revision test for the unit on light and waves contains the following statements:", "In einem Wiederholungstest zur Einheit Licht und Wellen stehen die folgenden Aussagen:")),
+    ],
   });
 
   // ---------- 4) Farklı birimlerle verilen değerlerin sıralanması (FİZ.9.2.1) ----------
