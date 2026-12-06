@@ -951,7 +951,7 @@
         distractors: ["mm / A", "mm / (100 * A)", "mm / (1000 * A)", "mm / (5 * A)", "mm * A / 10"],
         figure: (v, f) => {
           const s = f.svg(340, 150);
-          s.add(f.su(5, 335, 80), f.gemiSekli(50, 54, 190, 36, { yuk: 2 }), f.dashed(20, 80, 290, 80), f.dimV(270, 80, 94, "Δh = ?", false, true));
+          s.add(f.su(5, 335, 80), f.gemiSekli(50, 54, 190, 36, { yuk: 2 }), f.dashed(20, 80, 290, 80), f.dimV(270, 80, 94, "", false), f.text(280, 98, "Δh = ?", { a: "start", halo: true }));
           return s;
         },
         text: X((w) => w("Tabanı {A} m² olan, yan yüzleri dik bir yüzer iskele su üzerinde duruyor. İskeleye {mm} kg kütleli yük konulunca iskele denge konumunda ne kadar daha batar? (d<sub>su</sub> = 1000 kg/m³, g = 10 m/s²; sonucu cm cinsinden bulunuz.)",

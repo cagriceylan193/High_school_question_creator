@@ -227,11 +227,12 @@
       },
       { // 4: areometre ile ölçülen özkütleden hacim kaybı
         vars: {
-          ma: { values: [40, 80, 120, 160, 200, 240] }, Vs: { values: [50, 100, 150, 200, 250] }, dk: { values: [0.88, 0.9, 0.92, 0.94, 0.95, 0.96] },
-          V0: "ma / 0.8 + Vs", M: "ma + Vs", Vk: "M / dk", dV: "V0 - Vk",
-          e1: "V0 - M", e2: "Vk - M", e3: "V0 - ma / dk", e4: "Vk - V0 + 2 * dV + 1",
+          ma: { values: [40, 80, 120, 160, 200, 240] }, Vs: { values: [50, 100, 150, 200, 250] }, c: { values: [2, 2.5, 3, 3.5, 4] },
+          // gerçekçi büzülme %2–4: areometre okuması 3 basamak (ölçülen özkütle büzülme oranından türer)
+          V0: "ma / 0.8 + Vs", M: "ma + Vs", dk: "round(1000 * M / (V0 * (1 - c / 100))) / 1000", Vk: "M / dk", dV: "V0 - Vk",
+          e1: "V0 - M", e2: "Vk - ma / 0.8", e3: "V0 - ma / dk", e4: "Vk - V0 + 2 * dV + 1",
         },
-        where: [isInt("Vk * 10"), "dV > 0", ...distinct(["dV", "e1", "e2", "e3", "e4"], 1)],
+        where: ["dV > 0", ...distinct(["dV", "e1", "e2", "e3", "e4"], 1)],
         answer: "dV", decimals: 1, unit: "cm³", distractors: ["e1", "e2", "e3", "e4"],
         text: T(
           "Bir öğrenci {ma} g etil alkolü (d = 0,8 g/cm³) {Vs} cm³ suyla (d = 1 g/cm³) karıştırıyor ve karışımın özkütlesini areometreyle {dk} g/cm³ ölçüyor. Karışımın hacmi, alkol ve suyun ayrı hacimleri toplamından kaç cm³ azalmıştır?",
@@ -586,7 +587,7 @@
         ),
         figure: (v, f) => {
           const C = Math.ceil((v.V2 + 10) / 50) * 50;
-          return f.silindirSahne(300, C, [{ x: 100, M: "? g", kat: [{ v: v.V1, cls: "liq", et: f.t({ tr: v.b === 1 ? "su" : "gliserin", en: v.b === 1 ? "water" : "glycerine", de: v.b === 1 ? "Wasser" : "Glycerin" }) }, { v: v.Vo, cls: "liq2", et: f.t({ tr: v.y === 1 ? "zeytinyağı" : "gazyağı", en: v.y === 1 ? "olive oil" : "paraffin", de: v.y === 1 ? "Olivenöl" : "Petroleum" }) }], okuma: [{ v: v.V1, et: f.$("V1") + " cm³" }, { v: v.V2, et: f.$("V2") + " cm³" }] }]);
+          return f.silindirSahne(300, C, [{ x: 100, M: "? g", kat: [{ v: v.V1, cls: "liq", et: f.t({ tr: v.b === 1 ? "su" : "gliserin", en: v.b === 1 ? "water" : "glycerine", de: v.b === 1 ? "Wasser" : "Glycerin" }) }, { v: v.Vo, cls: "liq2", et: f.t({ tr: v.y === 1 ? "zeytinyağı" : "gazyağı", en: v.y === 1 ? "olive oil" : "paraffin", de: v.y === 1 ? "Olivenöl" : "Petroleum" }) }], okuma: [{ v: v.V1, et: f.$("V1") + " cm³" }, { v: v.V2, et: f.$("V2") + " cm³" }] }], 86);
         },
         steps: {
           tr: ["Alttaki sıvının kütlesi {dB} · {V1} = {=dB*V1} g; üstteki sıvının hacmi {V2} − {V1} = {Vo} cm³, kütlesi {dY} · {Vo} = {=dY*Vo} g.", "Terazi silindirin de kütlesini ölçer: M = {m0} + {=dB*V1} + {=dY*Vo} = {M:1} g.", "(Yalnız sıvıların kütlesi {=dB*V1+dY*Vo:1} g'dır; silindir {m0} g ayrıca eklenir.)"],
@@ -610,7 +611,7 @@
         ),
         figure: (v, f) => {
           const C = Math.ceil((v.V3 + 10) / 50) * 50;
-          return f.silindirSahne(300, C, [{ x: 100, M: f.$("M") + " g", kat: [{ v: v.VH, cls: "liq3" }, { v: v.Vw, cls: "liq", et: f.t({ tr: "su", en: "water", de: "Wasser" }) }, { v: v.Vy, cls: "liq2", et: "Y" }], okuma: [{ v: v.VH, et: f.$("VH") + " cm³" }, { v: v.V2, et: f.$("V2") + " cm³" }, { v: v.V3, et: f.$("V3") + " cm³" }] }]);
+          return f.silindirSahne(300, C, [{ x: 100, M: f.$("M") + " g", kat: [{ v: v.VH, cls: "liq3", et: f.t({ tr: "cıva", en: "mercury", de: "Quecksilber" }) }, { v: v.Vw, cls: "liq", et: f.t({ tr: "su", en: "water", de: "Wasser" }) }, { v: v.Vy, cls: "liq2", et: "Y" }], okuma: [{ v: v.VH, et: f.$("VH") + " cm³" }, { v: v.V2, et: f.$("V2") + " cm³" }, { v: v.V3, et: f.$("V3") + " cm³" }] }]);
         },
         steps: {
           tr: ["Katman hacimleri: cıva {VH} cm³, su {V2} − {VH} = {Vw} cm³, Y {V3} − {V2} = {Vy} cm³.", "Kütleler: cıva 13,6 · {VH} = {=13.6*VH} g, su {Vw} g. Sıvıların kütlesi {M} − {m0} = {=M-m0} g olduğundan m<sub>Y</sub> = {=M-m0} − {=13.6*VH} − {Vw} = {=M-m0-13.6*VH-Vw} g.", "d<sub>Y</sub> = {=M-m0-13.6*VH-Vw} / {Vy} = {d:2} g/cm³."],
