@@ -2938,8 +2938,22 @@ const SOLVERS = {
     },
   },
   "yazili-coulomb-burulma-terazisi-tablo": { parts: {
-    1: (s) => (9e9 * (s.q * 1e-9) ** 2) / ((s.kk * s.r0) / 100) ** 2 * 1000,
-    2: (s) => Math.sqrt(((s.F0 / 1000) * (s.r0 / 100) ** 2) / 9e9) * 1e9,
+    1: (s) => {
+      const k = s.kurgu || 1, Fm = (q1, q2, r) => (9e9 * q1 * 1e-9 * q2 * 1e-9) / (r / 100) ** 2 * 1000; // mN
+      if (k === 2) return Fm(s.q1, s.kk * s.qb, s.r);                                  // yükü kk katı → kuvvet kk katı
+      if (k === 3) return s.m0 - Fm(s.q, s.q, s.kk * s.r0) / 10;                         // terazi okuması (g): Δm = F / g
+      if (k === 4) return Fm(s.q, s.q, s.kk * s.r0) / s.c;                               // burulma açısı (°) = F / kalibrasyon
+      if (k === 5) return Fm(s.q, s.q, s.w * s.r0);                                      // doğru değer
+      return Fm(s.q, s.q, s.kk * s.r0);
+    },
+    2: (s) => {
+      const k = s.kurgu || 1, q = (F, r, qo) => (qo ? F / (9e9 * qo * 1e-9) * (r / 100) ** 2 * 1e9 : Math.sqrt((F * (r / 100) ** 2) / 9e9) * 1e9);
+      if (k === 2) return q((9e9 * s.q1 * 1e-9 * s.qb * 1e-9) / (s.r / 100) ** 2, s.r, s.qb);       // q1 = F·r² / (k·q2)
+      if (k === 3) return q((9e9 * (s.q * 1e-9) ** 2) / (s.r0 / 100) ** 2, s.r0);                      // F = Δm·g
+      if (k === 4) return q((s.t1 * s.c) / 1000, s.r0);               // F = θ·c (mN → N)
+      if (k === 5) return q((9e9 * (s.q * 1e-9) ** 2) / (s.r0 / 100) ** 2, s.r0);
+      return Math.sqrt(((s.F0 / 1000) * (s.r0 / 100) ** 2) / 9e9) * 1e9;
+    },
   } },
   // --- itme ve momentum, 2. tur (fizik-momentum-gel2.js): vektörel momentum, sayısal türev ---
   "fiz12-momentum-vagondan-atlama-kenetlenme": (s) => {

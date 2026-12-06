@@ -767,6 +767,268 @@
         ],
       },
     ],
+    // Kurgular: uzaklık tablosu (özgün), yük tablosu (bir kürenin yükü değişir), elektronik terazi okuması, burulma terazisi açı skalası, hatalı ölçümü bulma
+    scenarios: [
+      {},
+      {
+        vars: {
+          q1: { values: [10, 20, 30, 40, 50, 60] }, qb: { values: [10, 20, 30] }, r: { values: [3, 4, 5, 6, 8, 10] }, kk: { values: [4, 5] },
+          F0: "0.09 * q1 * qb / (r * r)", F2: "2 * F0", F3: "3 * F0", Fk: "kk * F0",
+        },
+        where: [exact("F0", 2), "F0 >= 0.2", "F3 <= 500"],
+        text: T(
+          "Bir öğrenci, aralarındaki uzaklığı {r} cm'de sabit tutarak iki küçük iletken küre arasındaki elektriksel kuvveti ölçüyor. Birinci kürenin yükü hep aynıdır; ikinci kürenin yükü her ölçümde değiştirilir. Ölçüm sonuçları tablodaki gibidir. Buna göre aşağıdaki soruları cevaplayınız. (k = 9·10<sup>9</sup> N·m²/C²)",
+          "A student measures the electric force between two small conducting spheres while keeping the distance between them fixed at {r} cm. The charge of the first sphere is always the same; the charge of the second sphere is changed for each measurement. The results are given in the table. Answer the following questions. (k = 9·10<sup>9</sup> N·m²/C²)",
+          "Eine Schülerin misst die elektrische Kraft zwischen zwei kleinen leitenden Kugeln bei festem Abstand von {r} cm. Die Ladung der ersten Kugel bleibt gleich; die Ladung der zweiten wird bei jeder Messung geändert. Die Ergebnisse stehen in der Tabelle. Beantworte die folgenden Fragen. (k = 9·10<sup>9</sup> N·m²/C²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 80);
+          s.add(f.table(20, 10, [100, 70, 70, 70], 28, [
+            ["q₂ (nC)", f.n(v.qb), f.n(2 * v.qb), f.n(3 * v.qb)],
+            ["F (mN)", f.n(v.F0, 2), f.n(v.F2, 2), f.n(v.F3, 2)],
+          ]));
+          return s;
+        },
+        parts: [
+          {
+            kind: "select", points: 1,
+            text: T("Tablodaki verilere göre kuvvet (F) ile ikinci kürenin yükü (q<sub>2</sub>) arasındaki ilişki hangisidir?", "According to the data, which relation holds between the force F and the charge q<sub>2</sub> of the second sphere?", "Welche Beziehung zwischen der Kraft F und der Ladung q<sub>2</sub> der zweiten Kugel folgt aus den Daten?"),
+            options: ["F ∝ q₂", "F ∝ q₂²", "F ∝ 1/q₂"],
+            answer: "1",
+            solution: T("q<sub>2</sub> 2 katına çıkınca F {F0:2} → {F2:2} (2 katı), 3 katına çıkınca {F3:2} (3 katı) olur: F / q<sub>2</sub> sabittir → F ∝ q<sub>2</sub>.", "When q<sub>2</sub> doubles F goes {F0:2} → {F2:2} (twice); when it triples F is {F3:2} (three times): F / q<sub>2</sub> is constant → F ∝ q<sub>2</sub>.", "Verdoppelt sich q<sub>2</sub>, steigt F von {F0:2} auf {F2:2} (das Doppelte); bei dreifachem q<sub>2</sub> ist F = {F3:2} (das Dreifache): F / q<sub>2</sub> ist konstant → F ∝ q<sub>2</sub>."),
+          },
+          {
+            kind: "number", points: 2, unit: "mN", answer: "Fk", decimals: 2,
+            text: T("İkinci kürenin yükü {=kk*qb} nC yapılsaydı ölçülen kuvvet kaç mN olurdu?", "What force, in mN, would be measured if the charge of the second sphere were {=kk*qb} nC?", "Welche Kraft in mN würde man messen, wenn die Ladung der zweiten Kugel {=kk*qb} nC betrüge?"),
+            solution: T("Yük {kk} katına çıkınca kuvvet de {kk} katına çıkar: F = {kk} · {F0:2} = {Fk:2} mN", "Charge × {kk} → force × {kk}: F = {kk} · {F0:2} = {Fk:2} mN", "Ladung × {kk} → Kraft × {kk}: F = {kk} · {F0:2} = {Fk:2} mN"),
+          },
+          {
+            kind: "number", points: 3, unit: "nC", answer: "q1", decimals: 0,
+            text: T("Birinci kürenin yükü kaç nC'dir?", "What is the charge of the first sphere, in nC?", "Wie groß ist die Ladung der ersten Kugel in nC?"),
+            partial: [
+              { points: 1, text: T("F = k·q<sub>1</sub>·q<sub>2</sub> / r² bağıntısını yazar.", "Writes F = k·q<sub>1</sub>·q<sub>2</sub> / r².", "Schreibt F = k·q<sub>1</sub>·q<sub>2</sub> / r².") },
+              { points: 1, text: T("Birimleri (mN → N, cm → m, nC → C) doğru çevirir.", "Converts the units (mN → N, cm → m, nC → C) correctly.", "Rechnet die Einheiten (mN → N, cm → m, nC → C) richtig um.") },
+            ],
+            solution: T("q<sub>1</sub> = F·r² / (k·q<sub>2</sub>) = {=F0/1000:5} · {=r/100}² / (9·10<sup>9</sup> · {qb}·10<sup>−9</sup>) = {q1}·10<sup>−9</sup> C = {q1} nC", "q<sub>1</sub> = F·r² / (k·q<sub>2</sub>) = {=F0/1000:5} · {=r/100}² / (9·10<sup>9</sup> · {qb}·10<sup>−9</sup>) = {q1}·10<sup>−9</sup> C = {q1} nC", "q<sub>1</sub> = F·r² / (k·q<sub>2</sub>) = {=F0/1000:5} · {=r/100}² / (9·10<sup>9</sup> · {qb}·10<sup>−9</sup>) = {q1}·10<sup>−9</sup> C = {q1} nC"),
+          },
+          {
+            kind: "select", points: 1,
+            text: T("Birinci kürenin yükü 2 katına, aralarındaki uzaklık da 2 katına çıkarılırsa kuvvet nasıl değişir?", "If the charge of the first sphere and the distance are both doubled, how does the force change?", "Wie ändert sich die Kraft, wenn die Ladung der ersten Kugel und der Abstand verdoppelt werden?"),
+            change: { before: "F0", after: "0.09 * (2 * q1) * qb / ((2 * r) ^ 2)" },
+            solution: T("F' = k·(2q<sub>1</sub>)·q<sub>2</sub> / (2r)² = 2kq<sub>1</sub>q<sub>2</sub> / 4r² = F / 2 → azalır (yarısı olur).", "F' = k·(2q<sub>1</sub>)·q<sub>2</sub> / (2r)² = 2kq<sub>1</sub>q<sub>2</sub> / 4r² = F / 2 → it decreases (halves).", "F' = k·(2q<sub>1</sub>)·q<sub>2</sub> / (2r)² = 2kq<sub>1</sub>q<sub>2</sub> / 4r² = F / 2 → sie nimmt ab (halbiert sich)."),
+          },
+          {
+            kind: "text",
+            text: T("Tablodaki verilerden F ∝ q<sub>2</sub> sonucuna nasıl ulaştığınızı açıklayınız. Kuvvet ile yük arasındaki bu ilişki, uzaklıkla olan ilişkiden nasıl ayrılır?", "Explain how you reached F ∝ q<sub>2</sub> from the data. How does this relation differ from the relation between force and distance?", "Erkläre, wie du aus den Daten auf F ∝ q<sub>2</sub> geschlossen hast. Wie unterscheidet sich diese Beziehung von der zwischen Kraft und Abstand?"),
+            model: T(
+              "Her ölçümde F / q<sub>2</sub> oranı aynıdır: {F0:2} / {qb} = {F2:2} / {=2*qb} = {F3:2} / {=3*qb} = {=F0/qb:4}. Yük 2 katına çıkınca kuvvet 2 katına, 3 katına çıkınca 3 katına çıkıyor: kuvvet yükle doğru orantılıdır (tümevarım). Uzaklıkta ise yük artınca kuvvet azalır: F ∝ 1/r²; yani yükle doğru orantı, uzaklığın karesiyle ters orantı vardır. Yalnız bir değişken (q<sub>2</sub>) değiştirilip öbürleri sabit tutulduğu için sonuç güvenilirdir.",
+              "The ratio F / q<sub>2</sub> is the same in every measurement: {F0:2} / {qb} = {F2:2} / {=2*qb} = {F3:2} / {=3*qb} = {=F0/qb:4}. Doubling the charge doubles the force and tripling it triples the force: force is directly proportional to the charge (induction). With distance, by contrast, the force decreases as the distance grows: F ∝ 1/r²; so it is directly proportional to the charge and inversely proportional to the square of the distance. Only one variable (q<sub>2</sub>) was changed while the others were kept constant, so the result is reliable.",
+              "Das Verhältnis F / q<sub>2</sub> ist bei jeder Messung gleich: {F0:2} / {qb} = {F2:2} / {=2*qb} = {F3:2} / {=3*qb} = {=F0/qb:4}. Verdoppelt man die Ladung, verdoppelt sich die Kraft, bei dreifacher Ladung verdreifacht sie sich: Die Kraft ist proportional zur Ladung (Induktion). Beim Abstand nimmt die Kraft dagegen mit wachsendem Abstand ab: F ∝ 1/r²; sie ist also direkt proportional zur Ladung und umgekehrt proportional zum Quadrat des Abstands. Es wurde nur eine Größe (q<sub>2</sub>) verändert, die anderen blieben konstant; deshalb ist das Ergebnis zuverlässig.",
+            ),
+            rubric: [
+              { points: 1, text: T("F / q<sub>2</sub> oranının sabit kaldığını ya da 2 kat → 2 kat, 3 kat → 3 kat örüntüsünü gösterir.", "Shows that F / q<sub>2</sub> is constant or the pattern ×2 → ×2, ×3 → ×3.", "Zeigt, dass F / q<sub>2</sub> konstant ist, oder das Muster ×2 → ×2, ×3 → ×3.") },
+              { points: 1, text: T("Sonucu F ∝ q<sub>2</sub> (doğru orantı) olarak genelleştirir.", "Generalises the result as F ∝ q<sub>2</sub> (direct proportion).", "Verallgemeinert das Ergebnis zu F ∝ q<sub>2</sub> (direkte Proportionalität).") },
+              { points: 1, text: T("Uzaklıkla ilişkinin farklı (ters kare) olduğunu belirtir ya da yalnız bir değişkenin değiştirildiğini gerekçelendirir.", "States that the relation with distance is different (inverse square) or justifies that only one variable was changed.", "Nennt, dass die Beziehung zum Abstand anders ist (umgekehrt quadratisch), oder begründet, dass nur eine Größe verändert wurde.") },
+            ],
+          },
+        ],
+      },
+      {
+        vars: {
+          q: { values: [20, 30, 40, 50, 60, 80] }, r0: { values: [2, 3, 4, 5, 6, 8, 10] }, kk: { values: [4, 5] }, m0: { values: [40, 50, 60, 80, 100, 120] },
+          F0: "0.09 * q * q / (r0 * r0)",
+          D1: "F0 / 10", D2: "F0 / 40", D3: "F0 / 90",
+          m1: "m0 - D1", m2: "m0 - D2", m3: "m0 - D3", mk: "m0 - F0 / (10 * kk * kk)",
+        },
+        where: [exact("D1", 3), exact("D2", 3), exact("D3", 3), exact("mk", 3), "F0 >= 0.5", "F0 <= 60"],
+        text: T(
+          "Bir öğrenci, elektronik terazinin kefesine yerleştirilmiş iletken bir kürenin tam üstüne, yalıtkan bir tutacakla başka bir iletken küre tutuyor. İki kürenin yükü eşit ve aynı işaretlidir; yükler ölçümler boyunca değişmiyor. Kefedeki küre yüksüzken terazi {m0} g gösteriyor. Merkezler arasındaki uzaklık r değiştirilerek terazi okumaları tablodaki gibi bulunuyor. Buna göre aşağıdaki soruları cevaplayınız. (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²)",
+          "A student holds a second conducting sphere on an insulating handle directly above a conducting sphere placed on the pan of an electronic balance. The two spheres have equal charges of the same sign; the charges do not change during the measurements. With the lower sphere uncharged the balance reads {m0} g. The distance r between the centres is varied and the balance readings are given in the table. Answer the following questions. (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²)",
+          "Eine Schülerin hält mit einem isolierenden Griff eine zweite leitende Kugel genau über eine leitende Kugel, die auf der Schale einer elektronischen Waage liegt. Beide Kugeln tragen gleich große, gleichnamige Ladungen; die Ladungen ändern sich während der Messungen nicht. Bei ungeladener unterer Kugel zeigt die Waage {m0} g. Der Abstand r der Mittelpunkte wird verändert; die Anzeigen der Waage stehen in der Tabelle. Beantworte die folgenden Fragen. (k = 9·10<sup>9</sup> N·m²/C²; g = 10 m/s²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 80);
+          s.add(f.table(20, 10, [100, 70, 70, 70], 28, [
+            ["r (cm)", f.n(v.r0), f.n(2 * v.r0), f.n(3 * v.r0)],
+            [f.t({ tr: "Okuma (g)", en: "Reading (g)", de: "Anzeige (g)" }), f.n(v.m1, 3), f.n(v.m2, 3), f.n(v.m3, 3)],
+          ]));
+          return s;
+        },
+        parts: [
+          {
+            kind: "select", points: 1,
+            text: T("Terazi okumasındaki azalma, kürelerin birbirine uyguladığı itme kuvvetinin ağırlık cinsinden ölçüsüdür. Tablodaki verilere göre kuvvet (F) ile uzaklık (r) arasındaki ilişki hangisidir?", "The decrease in the balance reading measures the repulsive force between the spheres in terms of weight. According to the data, which relation holds between the force F and the distance r?", "Die Abnahme der Waagenanzeige misst die Abstoßung der Kugeln als Gewichtskraft. Welche Beziehung zwischen der Kraft F und dem Abstand r folgt aus den Daten?"),
+            options: ["F ∝ 1/r", "F ∝ 1/r²", "F ∝ r"],
+            answer: "2",
+            solution: T("Azalma Δm = {m0} − okuma: {D1:3} g, {D2:3} g, {D3:3} g. r 2 katına çıkınca Δm ¼'üne, 3 katına çıkınca 1/9'una iner → F ∝ 1/r².", "The decrease Δm = {m0} − reading: {D1:3} g, {D2:3} g, {D3:3} g. When r doubles Δm falls to ¼, when it triples to 1/9 → F ∝ 1/r².", "Die Abnahme Δm = {m0} − Anzeige: {D1:3} g, {D2:3} g, {D3:3} g. Bei doppeltem r sinkt Δm auf ¼, bei dreifachem auf 1/9 → F ∝ 1/r²."),
+          },
+          {
+            kind: "number", points: 2, unit: "g", answer: "mk", decimals: 3,
+            text: T("Uzaklık {=kk*r0} cm yapılsaydı terazi kaç g gösterirdi?", "What would the balance read, in g, at a distance of {=kk*r0} cm?", "Was würde die Waage beim Abstand {=kk*r0} cm in g anzeigen?"),
+            solution: T("Uzaklık {kk} katına çıkınca azalma {=kk*kk} kat küçülür: Δm = {D1:3} / {=kk*kk} = {=D1/(kk*kk):4} g → okuma = {m0} − {=D1/(kk*kk):4} = {mk:3} g", "Distance × {kk} → the decrease ÷ {=kk*kk}: Δm = {D1:3} / {=kk*kk} = {=D1/(kk*kk):4} g → reading = {m0} − {=D1/(kk*kk):4} = {mk:3} g", "Abstand × {kk} → die Abnahme ÷ {=kk*kk}: Δm = {D1:3} / {=kk*kk} = {=D1/(kk*kk):4} g → Anzeige = {m0} − {=D1/(kk*kk):4} = {mk:3} g"),
+          },
+          {
+            kind: "number", points: 3, unit: "nC", answer: "q", decimals: 0,
+            text: T("r = {r0} cm iken kürelerin her birinin yükü kaç nC'dir?", "What is the charge of each sphere, in nC, at r = {r0} cm?", "Wie groß ist die Ladung jeder Kugel in nC bei r = {r0} cm?"),
+            partial: [
+              { points: 1, text: T("Elektriksel kuvveti F = Δm·g olarak bulur.", "Finds the electric force as F = Δm·g.", "Bestimmt die elektrische Kraft als F = Δm·g.") },
+              { points: 1, text: T("Birimleri (g → kg, cm → m) doğru çevirir.", "Converts the units (g → kg, cm → m) correctly.", "Rechnet die Einheiten (g → kg, cm → m) richtig um.") },
+            ],
+            solution: T("F = Δm·g = {=D1/1000:5} kg · 10 = {=D1/100:5} N. F = k·q² / r² → q² = F·r² / k = {=D1/100:5} · {=r0/100}² / (9·10<sup>9</sup>) = {=q*q}·10<sup>−18</sup> C² → q = {q} nC", "F = Δm·g = {=D1/1000:5} kg · 10 = {=D1/100:5} N. F = k·q² / r² → q² = F·r² / k = {=D1/100:5} · {=r0/100}² / (9·10<sup>9</sup>) = {=q*q}·10<sup>−18</sup> C² → q = {q} nC", "F = Δm·g = {=D1/1000:5} kg · 10 = {=D1/100:5} N. F = k·q² / r² → q² = F·r² / k = {=D1/100:5} · {=r0/100}² / (9·10<sup>9</sup>) = {=q*q}·10<sup>−18</sup> C² → q = {q} nC"),
+          },
+          {
+            kind: "select", points: 1,
+            text: T("Üstteki kürenin yükü 2 katına çıkarılırsa (alttakinin yükü ve uzaklık aynı kalır) terazinin okuması nasıl değişir?", "If the charge of the upper sphere is doubled (the lower charge and the distance unchanged), how does the balance reading change?", "Wie ändert sich die Waagenanzeige, wenn die Ladung der oberen Kugel verdoppelt wird (untere Ladung und Abstand unverändert)?"),
+            change: { before: "m1", after: "m0 - 2 * D1" },
+            solution: T("Kuvvet 2 katına çıkar, itme yukarı olduğundan azalma da 2 katına çıkar: okuma {m0} − {=2*D1:3} = {=m0-2*D1:3} g → azalır.", "The force doubles; since it pushes upward, the decrease also doubles: reading {m0} − {=2*D1:3} = {=m0-2*D1:3} g → it decreases.", "Die Kraft verdoppelt sich; da sie nach oben wirkt, verdoppelt sich auch die Abnahme: Anzeige {m0} − {=2*D1:3} = {=m0-2*D1:3} g → sie nimmt ab."),
+          },
+          {
+            kind: "text",
+            text: T("Terazi okumasının neden yüksüz durumdakinden küçük olduğunu açıklayınız ve tablodaki verilerden F ∝ 1/r² sonucuna nasıl ulaştığınızı yazınız.", "Explain why the balance reading is smaller than in the uncharged state and describe how you reach F ∝ 1/r² from the table.", "Erkläre, warum die Waagenanzeige kleiner ist als im ungeladenen Zustand, und beschreibe, wie du aus der Tabelle auf F ∝ 1/r² schließt."),
+            model: T(
+              "Üstteki küre alttakini yukarı doğru iter; itme kuvveti kefeye binen kuvveti azaltır, bu yüzden terazi daha az kütle gösterir (okuma {m0} g'dan küçüktür). Kuvvetin ağırlık karşılığı Δm = {m0} − okuma: {D1:3} g, {D2:3} g, {D3:3} g. Δm·r² çarpımı sabittir ({=D1*r0*r0:3} = {=D2*4*r0*r0:3} = {=D3*9*r0*r0:3}): uzaklık 2 katına çıkınca kuvvet ¼'üne, 3 katına çıkınca 1/9'una iner; bu örüntüden F ∝ 1/r² genellemesi yapılır.",
+              "The upper sphere pushes the lower one upward; the repulsion reduces the force on the pan, so the balance shows less mass (a reading below {m0} g). The weight equivalent of the force is Δm = {m0} − reading: {D1:3} g, {D2:3} g, {D3:3} g. The product Δm·r² is constant ({=D1*r0*r0:3} = {=D2*4*r0*r0:3} = {=D3*9*r0*r0:3}): doubling the distance gives a quarter of the force, tripling gives a ninth; from this pattern we generalise F ∝ 1/r².",
+              "Die obere Kugel drückt die untere nach oben; die Abstoßung verringert die Kraft auf die Schale, daher zeigt die Waage weniger Masse an (Anzeige unter {m0} g). Das Gewichtsäquivalent der Kraft ist Δm = {m0} − Anzeige: {D1:3} g, {D2:3} g, {D3:3} g. Das Produkt Δm·r² ist konstant ({=D1*r0*r0:3} = {=D2*4*r0*r0:3} = {=D3*9*r0*r0:3}): Doppelter Abstand ergibt ein Viertel der Kraft, dreifacher ein Neuntel; daraus verallgemeinert man F ∝ 1/r².",
+            ),
+            rubric: [
+              { points: 1, text: T("Elektriksel itmenin kefeye binen kuvveti azalttığını açıklar.", "Explains that the electric repulsion reduces the force on the pan.", "Erklärt, dass die elektrische Abstoßung die Kraft auf die Schale verringert.") },
+              { points: 1, text: T("Okuma azalmasından (Δm) yararlanarak Δm·r² sabitliğini ya da 2 kat → ¼, 3 kat → 1/9 örüntüsünü gösterir.", "Uses the decrease Δm to show that Δm·r² is constant or the pattern ×2 → ¼, ×3 → 1/9.", "Zeigt anhand der Abnahme Δm, dass Δm·r² konstant ist oder das Muster ×2 → ¼, ×3 → 1/9.") },
+              { points: 1, text: T("Sonucu F ∝ 1/r² olarak genelleştirir.", "Generalises the result as F ∝ 1/r².", "Verallgemeinert das Ergebnis zu F ∝ 1/r².") },
+            ],
+          },
+        ],
+      },
+      {
+        vars: {
+          q: { values: [10, 20, 30, 40, 50, 60, 80] }, r0: { values: [2, 3, 4, 5, 6, 8, 10] }, kk: { values: [4, 5] }, c: { values: [0.5, 1, 2] },
+          F0: "0.09 * q * q / (r0 * r0)",
+          t1: "F0 / c", t2: "F0 / (4 * c)", t3: "F0 / (9 * c)", tk: "F0 / (kk * kk * c)",
+        },
+        where: [exact("t1", 2), exact("t2", 2), exact("t3", 2), exact("tk", 2), "F0 >= 0.3", "F0 <= 60"],
+        text: T(
+          "Coulomb'un burulma terazisine benzer bir düzenekte, yükleri eşit ve aynı işaretli iki küçük iletken küre arasındaki itme kuvveti, terazinin iğnesinin dönme açısından okunur. Terazi önceden ayarlanmıştır: iğne 1° döndüğünde kürelere {c} mN'luk kuvvet uygulanmış olur. Kürelerin yükleri ölçümler boyunca değişmiyor; farklı uzaklıklarda okunan açılar tablodaki gibidir. Buna göre aşağıdaki soruları cevaplayınız. (k = 9·10<sup>9</sup> N·m²/C²)",
+          "In an apparatus similar to Coulomb's torsion balance, the repulsion between two small conducting spheres with equal charges of the same sign is read from the angle through which the pointer turns. The balance has been calibrated: when the pointer turns through 1° the force applied to the spheres is {c} mN. The charges do not change during the measurements; the angles read at different distances are given in the table. Answer the following questions. (k = 9·10<sup>9</sup> N·m²/C²)",
+          "In einer Anordnung ähnlich der Coulombschen Drehwaage wird die Abstoßung zwischen zwei kleinen leitenden Kugeln mit gleich großen, gleichnamigen Ladungen am Drehwinkel des Zeigers abgelesen. Die Waage ist kalibriert: Dreht sich der Zeiger um 1°, entspricht das einer Kraft von {c} mN auf die Kugeln. Die Ladungen ändern sich während der Messungen nicht; die bei verschiedenen Abständen abgelesenen Winkel stehen in der Tabelle. Beantworte die folgenden Fragen. (k = 9·10<sup>9</sup> N·m²/C²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(340, 80);
+          s.add(f.table(20, 10, [100, 70, 70, 70], 28, [
+            ["r (cm)", f.n(v.r0), f.n(2 * v.r0), f.n(3 * v.r0)],
+            [f.t({ tr: "Açı (°)", en: "Angle (°)", de: "Winkel (°)" }), f.n(v.t1, 2), f.n(v.t2, 2), f.n(v.t3, 2)],
+          ]));
+          return s;
+        },
+        parts: [
+          {
+            kind: "select", points: 1,
+            text: T("Okunan açı kuvvetle orantılıdır. Tablodaki verilere göre kuvvet (F) ile uzaklık (r) arasındaki ilişki hangisidir?", "The angle read is proportional to the force. According to the data, which relation holds between the force F and the distance r?", "Der abgelesene Winkel ist der Kraft proportional. Welche Beziehung zwischen der Kraft F und dem Abstand r folgt aus den Daten?"),
+            options: ["F ∝ 1/r", "F ∝ 1/r²", "F ∝ r"],
+            answer: "2",
+            solution: T("r 2 katına çıkınca açı {t1:2}° → {t2:2}° (¼'üne), 3 katına çıkınca {t3:2}° (1/9'una) iner; kuvvet açıyla orantılı olduğundan F·r² sabittir → F ∝ 1/r².", "When r doubles the angle goes {t1:2}° → {t2:2}° (to ¼), when it triples to {t3:2}° (to 1/9); since the force is proportional to the angle, F·r² is constant → F ∝ 1/r².", "Verdoppelt sich r, sinkt der Winkel von {t1:2}° auf {t2:2}° (auf ¼), bei dreifachem r auf {t3:2}° (auf 1/9); da die Kraft dem Winkel proportional ist, ist F·r² konstant → F ∝ 1/r²."),
+          },
+          {
+            kind: "number", points: 2, unit: "°", answer: "tk", decimals: 2,
+            text: T("Uzaklık {=kk*r0} cm yapılsaydı iğne kaç derece dönerdi?", "Through what angle, in degrees, would the pointer turn at a distance of {=kk*r0} cm?", "Um welchen Winkel in Grad würde sich der Zeiger beim Abstand {=kk*r0} cm drehen?"),
+            solution: T("Uzaklık {kk} katına çıkınca kuvvet, dolayısıyla açı {=kk*kk} kat küçülür: θ = {t1:2} / {=kk*kk} = {tk:2}°", "Distance × {kk} → force and angle ÷ {=kk*kk}: θ = {t1:2} / {=kk*kk} = {tk:2}°", "Abstand × {kk} → Kraft und Winkel ÷ {=kk*kk}: θ = {t1:2} / {=kk*kk} = {tk:2}°"),
+          },
+          {
+            kind: "number", points: 3, unit: "nC", answer: "q", decimals: 0,
+            text: T("r = {r0} cm iken kürelerin her birinin yükü kaç nC'dir?", "What is the charge of each sphere, in nC, at r = {r0} cm?", "Wie groß ist die Ladung jeder Kugel in nC bei r = {r0} cm?"),
+            partial: [
+              { points: 1, text: T("Açıyı kuvvete çevirir: F = θ·{c} mN.", "Converts the angle to force: F = θ·{c} mN.", "Rechnet den Winkel in Kraft um: F = θ·{c} mN.") },
+              { points: 1, text: T("Birimleri (mN → N, cm → m) doğru çevirir.", "Converts the units (mN → N, cm → m) correctly.", "Rechnet die Einheiten (mN → N, cm → m) richtig um.") },
+            ],
+            solution: T("F = {t1:2} · {c} = {F0:2} mN = {=F0/1000:5} N. q² = F·r² / k = {=F0/1000:5} · {=r0/100}² / (9·10<sup>9</sup>) = {=q*q}·10<sup>−18</sup> C² → q = {q} nC", "F = {t1:2} · {c} = {F0:2} mN = {=F0/1000:5} N. q² = F·r² / k = {=F0/1000:5} · {=r0/100}² / (9·10<sup>9</sup>) = {=q*q}·10<sup>−18</sup> C² → q = {q} nC", "F = {t1:2} · {c} = {F0:2} mN = {=F0/1000:5} N. q² = F·r² / k = {=F0/1000:5} · {=r0/100}² / (9·10<sup>9</sup>) = {=q*q}·10<sup>−18</sup> C² → q = {q} nC"),
+          },
+          {
+            kind: "select", points: 1,
+            text: T("Kürelerin ikisinin de yükü 2 katına çıkarılırsa (uzaklık aynı kalır) iğnenin dönme açısı nasıl değişir?", "If both charges are doubled (distance unchanged), how does the angle of the pointer change?", "Wie ändert sich der Drehwinkel des Zeigers, wenn beide Ladungen verdoppelt werden (Abstand unverändert)?"),
+            change: { before: "t1", after: "4 * t1" },
+            solution: T("F ∝ q<sub>1</sub>·q<sub>2</sub> olduğundan kuvvet 4 katına çıkar; açı kuvvetle orantılı olduğundan {t1:2}° → {=4*t1:2}° (artar).", "Since F ∝ q<sub>1</sub>·q<sub>2</sub> the force becomes 4 times as large; the angle is proportional to the force: {t1:2}° → {=4*t1:2}° (it increases).", "Da F ∝ q<sub>1</sub>·q<sub>2</sub>, wird die Kraft 4-mal so groß; der Winkel ist der Kraft proportional: {t1:2}° → {=4*t1:2}° (er nimmt zu)."),
+          },
+          {
+            kind: "text",
+            text: T("Bu düzenekte kuvvetin doğrudan ölçülmesi yerine neden açı okunduğunu ve tablodan F ∝ 1/r² sonucuna nasıl ulaştığınızı açıklayınız.", "Explain why an angle is read in this apparatus instead of measuring the force directly, and how you reach F ∝ 1/r² from the table.", "Erkläre, warum in dieser Anordnung ein Winkel abgelesen statt die Kraft direkt gemessen wird, und wie du aus der Tabelle auf F ∝ 1/r² schließt."),
+            model: T(
+              "Bu kuvvetler çok küçüktür ({F0:2} mN gibi) ve doğrudan ölçülemez; burulma teli küçük kuvveti ölçülebilir bir dönme açısına çevirir ve açı kuvvetle orantılıdır (kalibrasyon: 1° = {c} mN). Tablodaki açılar {t1:2}°, {t2:2}°, {t3:2}°: θ·r² çarpımı sabittir ({=t1*r0*r0:2} = {=t2*4*r0*r0:2} = {=t3*9*r0*r0:2}). Uzaklık 2 katına çıkınca kuvvet ¼'üne, 3 katına çıkınca 1/9'una iner; F ∝ 1/r² genellemesi yapılır.",
+              "These forces are very small (e.g. {F0:2} mN) and cannot be measured directly; the torsion wire turns a small force into a measurable angle that is proportional to the force (calibration: 1° = {c} mN). The angles in the table are {t1:2}°, {t2:2}°, {t3:2}°: the product θ·r² is constant ({=t1*r0*r0:2} = {=t2*4*r0*r0:2} = {=t3*9*r0*r0:2}). Doubling the distance gives a quarter of the force, tripling gives a ninth; we generalise F ∝ 1/r².",
+              "Diese Kräfte sind sehr klein (z. B. {F0:2} mN) und nicht direkt messbar; der Torsionsdraht wandelt die kleine Kraft in einen messbaren Drehwinkel um, der der Kraft proportional ist (Kalibrierung: 1° = {c} mN). Die Winkel in der Tabelle sind {t1:2}°, {t2:2}°, {t3:2}°: Das Produkt θ·r² ist konstant ({=t1*r0*r0:2} = {=t2*4*r0*r0:2} = {=t3*9*r0*r0:2}). Doppelter Abstand ergibt ein Viertel der Kraft, dreifacher ein Neuntel; wir verallgemeinern F ∝ 1/r².",
+            ),
+            rubric: [
+              { points: 1, text: T("Kuvvetin çok küçük olduğunu ve burulmanın bunu ölçülebilir açıya çevirdiğini belirtir.", "States that the force is very small and the torsion converts it into a measurable angle.", "Nennt, dass die Kraft sehr klein ist und die Torsion sie in einen messbaren Winkel umwandelt.") },
+              { points: 1, text: T("θ·r² çarpımının sabit kaldığını ya da 2 kat → ¼, 3 kat → 1/9 örüntüsünü gösterir.", "Shows that θ·r² is constant or the pattern ×2 → ¼, ×3 → 1/9.", "Zeigt, dass θ·r² konstant ist, oder das Muster ×2 → ¼, ×3 → 1/9.") },
+              { points: 1, text: T("Sonucu F ∝ 1/r² olarak genelleştirir.", "Generalises the result as F ∝ 1/r².", "Verallgemeinert das Ergebnis zu F ∝ 1/r².") },
+            ],
+          },
+        ],
+      },
+      {
+        vars: {
+          q: { values: [20, 40, 60, 80, 100] }, r0: { values: [2, 3, 4, 5, 10] }, w: { values: [2, 3, 4] }, fe: { values: [0.5, 2, 3] },   // w: hatalı ölçümün uzaklık katı
+          F0: "0.09 * q * q / (r0 * r0)",
+          Fc: "F0 / (w * w)",
+          Fw: "fe * Fc",
+          F2: "if(w == 2, Fw, F0 / 4)", F3: "if(w == 3, Fw, F0 / 9)", F4: "if(w == 4, Fw, F0 / 16)",
+        },
+        where: [exact("F0", 2), exact("F0 / 4", 2), exact("F0 / 9", 2), exact("F0 / 16", 2), exact("Fw", 2), "F0 >= 0.5", "F0 <= 300", "Fw <= 500"],
+        text: T(
+          "Bir öğrenci, yükleri eşit ve aynı işaretli iki küçük iletken küre arasındaki elektriksel kuvveti burulma terazisine benzer bir düzenekte dört farklı uzaklıkta ölçüyor. Kürelerin yükleri ölçümler boyunca değişmiyor. Öğrenci tabloyu doldururken ölçümlerden birini yanlış kaydetmiştir. Buna göre aşağıdaki soruları cevaplayınız. (k = 9·10<sup>9</sup> N·m²/C²)",
+          "A student measures the electric force between two small conducting spheres with equal charges of the same sign at four different distances in an apparatus similar to a torsion balance. The charges do not change during the measurements. While filling in the table the student recorded one of the measurements wrongly. Answer the following questions. (k = 9·10<sup>9</sup> N·m²/C²)",
+          "Eine Schülerin misst in einer Anordnung ähnlich einer Drehwaage die elektrische Kraft zwischen zwei kleinen leitenden Kugeln mit gleich großen, gleichnamigen Ladungen bei vier verschiedenen Abständen. Die Ladungen ändern sich während der Messungen nicht. Beim Ausfüllen der Tabelle hat die Schülerin eine der Messungen falsch notiert. Beantworte die folgenden Fragen. (k = 9·10<sup>9</sup> N·m²/C²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(380, 80);
+          s.add(f.table(20, 10, [100, 65, 65, 65, 65], 28, [
+            ["r (cm)", f.n(v.r0), f.n(2 * v.r0), f.n(3 * v.r0), f.n(4 * v.r0)],
+            ["F (mN)", f.n(v.F0, 2), f.n(v.F2, 2), f.n(v.F3, 2), f.n(v.F4, 2)],
+          ]));
+          return s;
+        },
+        parts: [
+          {
+            kind: "select", points: 1,
+            text: T("Hangi uzaklıktaki ölçüm yanlış kaydedilmiştir? (İlk ölçüm doğrudur ve F ∝ 1/r² geçerlidir.)", "Which distance has the wrongly recorded measurement? (The first measurement is correct and F ∝ 1/r² holds.)", "Bei welchem Abstand wurde die Messung falsch notiert? (Die erste Messung ist richtig und F ∝ 1/r² gilt.)"),
+            options: ["2r₀", "3r₀", "4r₀"],
+            answer: "w - 1",
+            solution: T("F·r² çarpımına bakılır: ilk ölçümde {=F0*r0*r0:2}. {w}r₀ uzaklığında F·r² = {=Fw*w*w*r0*r0:2} bulunur, öbürlerinde {=F0*r0*r0:2} — tutarsız olan {w}r₀ ölçümüdür.", "Look at F·r²: the first measurement gives {=F0*r0*r0:2}. At {w}r₀ one finds F·r² = {=Fw*w*w*r0*r0:2}, while the others give {=F0*r0*r0:2} — the {w}r₀ measurement is the inconsistent one.", "Man betrachtet F·r²: Die erste Messung ergibt {=F0*r0*r0:2}. Bei {w}r₀ findet man F·r² = {=Fw*w*w*r0*r0:2}, bei den anderen {=F0*r0*r0:2} — die Messung bei {w}r₀ ist die unstimmige."),
+          },
+          {
+            kind: "number", points: 2, unit: "mN", answer: "Fc", decimals: 2,
+            text: T("Yanlış kaydedilen ölçümün doğru değeri kaç mN olmalıdır?", "What should the correct value of the wrongly recorded measurement be, in mN?", "Welchen Wert in mN müsste die falsch notierte Messung richtig haben?"),
+            solution: T("Uzaklık {w} katı olduğundan F = {F0:2} / {=w*w} = {Fc:2} mN olmalıdır (tabloda {Fw:2} mN yazılmıştır).", "Since the distance is {w} times the first one, F should be {F0:2} / {=w*w} = {Fc:2} mN (the table says {Fw:2} mN).", "Da der Abstand das {w}-Fache beträgt, müsste F = {F0:2} / {=w*w} = {Fc:2} mN sein (in der Tabelle steht {Fw:2} mN)."),
+          },
+          {
+            kind: "number", points: 3, unit: "nC", answer: "q", decimals: 0,
+            text: T("İlk ölçüme göre kürelerin her birinin yükü kaç nC'dir?", "From the first measurement, what is the charge of each sphere, in nC?", "Wie groß ist die Ladung jeder Kugel in nC nach der ersten Messung?"),
+            partial: [
+              { points: 1, text: T("F = k·q² / r² bağıntısını yazar.", "Writes F = k·q² / r².", "Schreibt F = k·q² / r².") },
+              { points: 1, text: T("Birimleri (mN → N, cm → m) doğru çevirir.", "Converts the units (mN → N, cm → m) correctly.", "Rechnet die Einheiten (mN → N, cm → m) richtig um.") },
+            ],
+            solution: T("q² = F·r² / k = {=F0/1000:5} · {=r0/100}² / (9·10<sup>9</sup>) = {=q*q}·10<sup>−18</sup> C² → q = {q} nC", "q² = F·r² / k = {=F0/1000:5} · {=r0/100}² / (9·10<sup>9</sup>) = {=q*q}·10<sup>−18</sup> C² → q = {q} nC", "q² = F·r² / k = {=F0/1000:5} · {=r0/100}² / (9·10<sup>9</sup>) = {=q*q}·10<sup>−18</sup> C² → q = {q} nC"),
+          },
+          {
+            kind: "select", points: 1,
+            text: T("Kürelerin arasındaki uzaklık yarıya indirilirse (yükler aynı) kuvvet nasıl değişir?", "If the distance between the spheres is halved (charges unchanged), how does the force change?", "Wie ändert sich die Kraft, wenn der Abstand der Kugeln halbiert wird (Ladungen unverändert)?"),
+            change: { before: "F0", after: "0.09 * q * q / ((r0 / 2) ^ 2)" },
+            solution: T("F ∝ 1/r² olduğundan uzaklık yarıya inince kuvvet 4 katına çıkar → artar.", "Since F ∝ 1/r², halving the distance makes the force 4 times as large → it increases.", "Da F ∝ 1/r², vervierfacht sich die Kraft beim Halbieren des Abstands → sie nimmt zu."),
+          },
+          {
+            kind: "text",
+            text: T("Hatalı ölçümü nasıl belirlediğinizi açıklayınız. Hatanın olası nedeni ne olabilir ve bu nedenle aynı uzaklıkta ölçüm nasıl güvenilir hâle getirilir?", "Explain how you identified the faulty measurement. What could be a possible cause of the error and how can the measurement at this distance be made reliable?", "Erkläre, wie du die fehlerhafte Messung erkannt hast. Was könnte die Fehlerursache sein und wie lässt sich die Messung bei diesem Abstand zuverlässig machen?"),
+            model: T(
+              "F·r² çarpımı doğru ölçümlerde sabit olmalıdır ({=F0*r0*r0:2}); {w}r₀ uzaklığındaki ölçümde bu çarpım {=Fw*w*w*r0*r0:2} çıktığı için ölçüm tutarsızdır. Olası nedenler: değeri tabloya yanlış aktarmak, okuma hatası ya da yüklerin ölçüm sırasında sızması. Aynı uzaklıkta ölçümü birkaç kez tekrarlayıp ortalamasını almak, kürelerin yükünü ölçümler arasında yeniden kontrol etmek sonucu güvenilir kılar.",
+              "The product F·r² should be constant for correct measurements ({=F0*r0*r0:2}); at {w}r₀ it comes out as {=Fw*w*w*r0*r0:2}, so that measurement is inconsistent. Possible causes: copying the value wrongly into the table, a reading error or charge leaking away during the measurement. Repeating the measurement at the same distance several times and averaging, and re-checking the charge of the spheres between measurements, makes the result reliable.",
+              "Das Produkt F·r² müsste bei richtigen Messungen konstant sein ({=F0*r0*r0:2}); bei {w}r₀ ergibt es {=Fw*w*w*r0*r0:2}, die Messung ist also unstimmig. Mögliche Ursachen: falsch in die Tabelle übertragen, Ablesefehler oder Ladungsverlust während der Messung. Die Messung beim selben Abstand mehrmals zu wiederholen und zu mitteln sowie die Ladung der Kugeln zwischen den Messungen zu prüfen, macht das Ergebnis zuverlässig.",
+            ),
+            rubric: [
+              { points: 1, text: T("F·r² çarpımını karşılaştırarak ya da 1/r² örüntüsünden sapmayı göstererek hatalı ölçümü belirler.", "Identifies the faulty measurement by comparing F·r² or by showing the deviation from the 1/r² pattern.", "Erkennt die fehlerhafte Messung durch Vergleich von F·r² oder durch die Abweichung vom 1/r²-Muster.") },
+              { points: 1, text: T("Olası bir hata kaynağı belirtir (kayıt/okuma hatası, yük sızması).", "Names a possible source of error (recording/reading error, charge leakage).", "Nennt eine mögliche Fehlerquelle (Notier-/Ablesefehler, Ladungsverlust).") },
+              { points: 1, text: T("Ölçümü tekrarlama/ortalama alma gibi güvenilirlik önlemi önerir.", "Suggests a reliability measure such as repeating the measurement and averaging.", "Schlägt eine Maßnahme zur Zuverlässigkeit vor, z. B. Wiederholen und Mitteln.") },
+            ],
+          },
+        ],
+      },
+    ],
   });
 
   QB.solve({
