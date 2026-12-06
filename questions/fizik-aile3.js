@@ -922,8 +922,9 @@
       (o.mesnet || []).forEach((px) => s.add(f.path(`M ${px} ${y + 8} L ${px - 9} 134 L ${px + 9} 134 Z`, "ln")));
       if (o.duvar) s.add(f.duvar(x0, 30, 134, -1));
       if (o.ip) s.add(f.line(x1, y, x1, 30, "ln"), f.tavan(x1 - 30, x1 + 30, 30));
-      if (o.yuk) s.add(f.nesne("weight", o.yuk.px - 11, y - 30, 22, 20, ""), f.line(o.yuk.px, y - 10, o.yuk.px, y, "ln"), f.text(o.yuk.px, y - 36, o.yuk.et, { halo: true }));
-      if (o.kisi) s.add(f.kisi(o.kisi.px, y, 44, 1), f.text(o.kisi.px, y - 50, o.kisi.et, { halo: true }));
+      if (o.yuk && o.yuk.asili) s.add(f.line(o.yuk.px, y + 8, o.yuk.px, y + 26, "ln"), f.nesne("weight", o.yuk.px - 12, y + 26, 24, 20, ""), f.text(o.yuk.px + 18, y + 40, o.yuk.et, { a: "start", halo: true }));
+      else if (o.yuk) s.add(f.box(o.yuk.px - 14, y - 26, 28, 26, "m"), f.text(o.yuk.px, y - 34, o.yuk.et, { halo: true }));
+      if (o.kisi) s.add(f.kisi(o.kisi.px, y, 44, 1), f.text(o.kisi.px + 30, y - 30, o.kisi.et, { a: "start", halo: true }));
       (o.et || []).forEach((e) => s.add(f.text(e[0], e[1], e[2], Object.assign({ halo: true }, e[3] || {}))));
       if (o.dim) s.add(f.dimH(o.dim[0], o.dim[1], o.dim[2], o.dim[3], false, true));
       return s;
@@ -939,7 +940,7 @@
           where: "abs(10 * (M / 2 + m * d / L) - round(10 * (M / 2 + m * d / L))) < 0.000001",
           answer: "10 * (M / 2 + m * d / L)", decimals: 0, unit: "N",
           distractors: ["10 * (M + m) / 2", "10 * (M / 2 + m)", "10 * (M + m * d / L)", "10 * (M / 2 + m * (L - d) / L)"],
-          figure: (v, f) => cubuk(f, { mesnet: [50, 270], yuk: { px: px(v, v.d), et: "m = " + v.m + " kg" }, et: [[50, 148, "A", { a: "middle" }], [270, 148, "B", { a: "middle" }], [160, 70, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, 270, 22, "L = " + v.L + " m"] }),
+          figure: (v, f) => cubuk(f, { mesnet: [50, 270], yuk: { px: px(v, v.d), et: "m = " + v.m + " kg" }, et: [[50, 148, "A", { a: "middle" }], [270, 148, "B", { a: "middle" }], [160, 102, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, 270, 22, "L = " + v.L + " m"] }),
           text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki bir tahta köprü, iki ucundan A ve B mesnetleriyle desteklenmiştir. Köprünün A ucundan {d} m uzaklıkta {m} kg kütleli bir sandık duruyor. B mesnedinin köprüye uyguladığı tepki kuvveti kaç N'dur? (g = 10 m/s²)",
             "A uniform plank bridge of mass {M} kg and length {L} m rests on supports A and B at its two ends. A crate of mass {m} kg sits {d} m from end A. What is the reaction force of support B on the bridge, in N? (g = 10 m/s²)",
             "Eine homogene Brettbrücke der Masse {M} kg und Länge {L} m liegt an ihren Enden auf den Lagern A und B. Eine Kiste der Masse {m} kg steht {d} m vom Ende A entfernt. Wie groß ist die Lagerkraft von B auf die Brücke in N? (g = 10 m/s²)")),
@@ -952,7 +953,7 @@
           where: "abs(10 * (M / 2 + m * (L - d) / L) - round(10 * (M / 2 + m * (L - d) / L))) < 0.000001",
           answer: "10 * (M / 2 + m * (L - d) / L)", decimals: 0, unit: "N",
           distractors: ["10 * (M / 2 + m * d / L)", "10 * (M + m) / 2", "10 * (M + m * (L - d) / L)", "10 * (M / 2 + m)"],
-          figure: (v, f) => cubuk(f, { mesnet: [50, 270], yuk: { px: px(v, v.d), et: "m = " + v.m + " kg" }, et: [[50, 148, "A", { a: "middle" }], [270, 148, "B", { a: "middle" }], [160, 70, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, px(v, v.d), 22, "d = " + v.d + " m"] }),
+          figure: (v, f) => cubuk(f, { mesnet: [50, 270], yuk: { px: px(v, v.d), et: "m = " + v.m + " kg" }, et: [[50, 148, "A", { a: "middle" }], [270, 148, "B", { a: "middle" }], [160, 102, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, px(v, v.d), 22, "d = " + v.d + " m"] }),
           text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki bir tahta, iki ucundan A ve B mesnetleriyle desteklenmiştir. Tahtanın üzerinde A ucundan {d} m uzaklıkta {m} kg kütleli bir yük durmaktadır. A mesnedinin tahtaya uyguladığı tepki kuvveti kaç N'dur? (g = 10 m/s²)",
             "A uniform plank of mass {M} kg and length {L} m rests on supports A and B at its two ends. A load of mass {m} kg sits on the plank {d} m from end A. What is the reaction force of support A on the plank, in N? (g = 10 m/s²)",
             "Ein homogenes Brett der Masse {M} kg und Länge {L} m liegt an seinen Enden auf den Lagern A und B. Eine Last der Masse {m} kg steht {d} m vom Ende A entfernt auf dem Brett. Wie groß ist die Lagerkraft von A auf das Brett in N? (g = 10 m/s²)")),
@@ -965,7 +966,7 @@
           where: "2 * d != L and abs(10 * (M / 2 + m * d / L) - round(10 * (M / 2 + m * d / L))) < 0.000001",
           answer: "d", decimals: 0, unit: "m",
           distractors: ["L - d", "d / 2", "2 * d", "L / 2"],
-          figure: (v, f) => cubuk(f, { mesnet: [50, 270], yuk: { px: px(v, v.d), et: "m = " + v.m + " kg" }, et: [[50, 148, "A", { a: "middle" }], [270, 148, "B", { a: "middle" }], [160, 70, "M = " + v.M + " kg", { cls: "mut" }], [270, 118, "N_B = " + (10 * (v.M / 2 + v.m * v.d / v.L)) + " N", { a: "start" }]], dim: [50, px(v, v.d), 22, "d = ?"] }),
+          figure: (v, f) => cubuk(f, { mesnet: [50, 270], yuk: { px: px(v, v.d), et: "m = " + v.m + " kg" }, et: [[50, 148, "A", { a: "middle" }], [270, 148, "B", { a: "middle" }], [160, 102, "M = " + v.M + " kg", { cls: "mut" }], [195, 122, "N_B = " + (10 * (v.M / 2 + v.m * v.d / v.L)) + " N", { a: "start" }]], dim: [50, px(v, v.d), 22, "d = ?"] }),
           text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki bir tahta A ve B uç mesnetleri üzerinde durmaktadır. Tahtanın üzerine {m} kg kütleli bir yük konulduğunda B mesnedinin tahtaya uyguladığı tepki kuvveti {=10*(M/2+m*d/L):0} N oluyor. Yük, A ucundan kaç m uzaktadır? (g = 10 m/s²)",
             "A uniform plank of mass {M} kg and length {L} m rests on end supports A and B. When a load of mass {m} kg is placed on it, support B pushes on the plank with {=10*(M/2+m*d/L):0} N. How far from end A is the load, in m? (g = 10 m/s²)",
             "Ein homogenes Brett der Masse {M} kg und Länge {L} m liegt auf den Endlagern A und B. Wird eine Last der Masse {m} kg daraufgelegt, drückt das Lager B mit {=10*(M/2+m*d/L):0} N auf das Brett. Wie weit vom Ende A entfernt liegt die Last, in m? (g = 10 m/s²)")),
@@ -980,7 +981,7 @@
           distractors: ["M * (L - p) / p", "M * p / (L / 2 - p)", "M", "M * (L / 2 - p)"],
           figure: (v, f) => {
             const q = 50 + 220 * v.p / v.L;
-            return cubuk(f, { mesnet: [q], kisi: { px: 62, et: "m = ?" }, et: [[q, 148, "O", { a: "middle" }], [200, 70, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, q, 22, "p = " + v.p + " m"] });
+            return cubuk(f, { mesnet: [q], kisi: { px: 62, et: "m = ?" }, et: [[q, 148, "O", { a: "middle" }], [200, 102, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, q, 22, "p = " + v.p + " m"] });
           },
           text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki bir tahta, sol ucundan {p} m uzaktaki bir O destek noktası üzerinde yatay dengededir. Tahtanın sol ucuna oturan çocuğun kütlesi kaç kg'dır? (Destek noktası dışında başka kuvvet yoktur.)",
             "A uniform plank of mass {M} kg and length {L} m balances horizontally on a support O that lies {p} m from its left end. What is the mass of the child sitting at the left end of the plank, in kg? (No forces other than at the support.)",
@@ -994,7 +995,7 @@
           where: "abs(10 * (M / 2 + m * d / L) - round(10 * (M / 2 + m * d / L))) < 0.000001",
           answer: "10 * (M / 2 + m * d / L)", decimals: 0, unit: "N",
           distractors: ["10 * (M + m) / 2", "10 * (M / 2 + m)", "10 * (M + m * d / L)", "10 * (M / 2 + m * (L - d) / L)"],
-          figure: (v, f) => cubuk(f, { duvar: true, ip: true, yuk: { px: px(v, v.d), et: "m = " + v.m + " kg" }, et: [[44, 58, "O", { a: "end" }], [262, 22, "T", { a: "end" }], [160, 70, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, 270, 14, "L = " + v.L + " m"] }),
+          figure: (v, f) => cubuk(f, { y: 62, duvar: true, ip: true, yuk: { px: px(v, v.d), et: "m = " + v.m + " kg", asili: true }, et: [[44, 58, "O", { a: "end" }], [262, 22, "T", { a: "end" }], [200, 52, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, 270, 14, "L = " + v.L + " m"] }),
           text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki yatay bir çubuk, bir ucundan duvardaki O menteşesine bağlı, diğer ucundan ise tavana bağlı düşey bir iple tutulmaktadır. Çubuğa menteşeden {d} m uzaklıkta {m} kg'lık bir yük asılıyor. İpteki gerilme kuvveti kaç N'dur? (g = 10 m/s²)",
             "A uniform horizontal rod of mass {M} kg and length {L} m is attached to a hinge O on a wall at one end and held by a vertical rope tied to the ceiling at the other end. A {m} kg load hangs from the rod {d} m from the hinge. What is the tension in the rope, in N? (g = 10 m/s²)",
             "Ein homogener waagerechter Stab der Masse {M} kg und Länge {L} m ist an einem Ende an einem Scharnier O in der Wand befestigt und am anderen Ende durch ein senkrechtes Seil an der Decke gehalten. Im Abstand {d} m vom Scharnier hängt eine Last von {m} kg am Stab. Wie groß ist die Seilkraft in N? (g = 10 m/s²)")),
