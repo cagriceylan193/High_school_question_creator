@@ -15,5 +15,23 @@ S["fiz11-enerji-kaykay-hiz"] = (s) => {
   return dusHiz(s.h, s.v0);
 };
 
+// pürüzlü yatay bölge (ivme −μg): d yol sonunda kalan hız (kinematikle; durursa 0)
+const purusSon = (v, mu, d) => { const a = mu * 10, ts = v / a; if (v * ts - 0.5 * a * ts * ts <= d) return 0; let lo = 0, hi = ts; for (let i = 0; i < 200; i++) { const t = (lo + hi) / 2; if (v * t - 0.5 * a * t * t < d) lo = t; else hi = t; } return v - a * ((lo + hi) / 2); };
+const purusDur = (v, mu) => { const a = mu * 10, t = v / a; return v * t - 0.5 * a * t * t; };
+const yukselme = (v) => { const t = v / 10; return v * t - 5 * t * t; };
+
+S["fiz11-enerji-kaykay-purus-iki-evre"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return purusSon(dusHiz(s.h, 0), s.mu, s.d);
+  if (k === 2) return purusDur(dusHiz(s.R, 0), s.mu);
+  if (k === 3) return yukselme(purusSon(dusHiz(s.hA, 0), s.mu, s.d));
+  if (k === 4) { // μ'yü ikili aramayla bul: dipten hız v, μ ile x kadar yolda durma
+    const v = dusHiz(s.h, 0); let lo = 1e-4, hi = 5;
+    for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (purusDur(v, m) > s.x) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  return purusSon(dusHiz(s.h, s.v0), s.mu, s.d);
+};
+
 
 module.exports = S;
