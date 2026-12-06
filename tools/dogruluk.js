@@ -2212,6 +2212,12 @@ const SOLVERS = {
     return (lo + hi) / 2;
   },
   "fiz9-madde-alkol-su-hacim-azalmasi": (s) => {
+    // kurgu 2: ters (% azalma); 3: hacimler + ölçülen son hacimden özkütle; 4: areometre özkütlesinden hacim kaybı; 5: katılan su hacmi
+    const k = s.kurgu || 1;
+    if (k === 2) { const V0 = s.ma / 0.8 + s.Vs; return (100 * (V0 - s.Vk)) / V0; }
+    if (k === 3) return (0.8 * s.Va + s.Vw) / s.Vk;
+    if (k === 4) return (s.ma / 0.8 + s.Vs) - (s.ma + s.Vs) / s.dk;
+    if (k === 5) return s.Vk / (1 - s.c / 100) - s.Va;
     const vAlc = s.ma / 0.8, mW = s.Vs * 1, shrink = (vAlc + s.Vs) * (s.c / 100);
     return (s.ma + mW) / (vAlc + s.Vs - shrink);
   },

@@ -78,6 +78,85 @@
       "When ethyl alcohol and water are mixed, the small water molecules fit into the gaps between the alcohol molecules, so the volume of the mixture is slightly less than the sum of the volumes mixed. A student mixes {ma} g of ethyl alcohol with {Vs} cm³ of water and measures that the volume of the mixture is {c}% less than the sum of the separate volumes of alcohol and water. What, approximately, is the density of the mixture in g/cm³? (ρ<sub>alcohol</sub> = 0.8 g/cm³, ρ<sub>water</sub> = 1 g/cm³)",
       "Mischt man Ethanol und Wasser, lagern sich die kleinen Wassermoleküle in die Lücken zwischen den Alkoholmolekülen ein; das Volumen der Mischung ist daher etwas kleiner als die Summe der gemischten Volumina. Eine Schülerin mischt {ma} g Ethanol mit {Vs} cm³ Wasser und misst, dass das Volumen der Mischung um {c} % kleiner ist als die Summe der Einzelvolumina von Alkohol und Wasser. Wie groß ist die Dichte der Mischung ungefähr in g/cm³? (ρ<sub>Alkohol</sub> = 0,8 g/cm³, ρ<sub>Wasser</sub> = 1 g/cm³)",
     ),
+    scenarios: [
+      {},
+      { // 2: ters — ölçülen karışım hacminden yüzde azalma
+        vars: {
+          ma: { values: [40, 60, 80, 100, 120, 160, 200, 240] }, Vs: { values: [50, 60, 80, 100, 120, 150, 200, 250] },
+          c: { values: [2, 2.5, 3, 3.5, 4] },
+          Va: "ma / 0.8", V0: "Va + Vs", Vk: "V0 * (1 - c / 100)",
+          e1: "100 * (V0 - Vk) / Vk", e2: "V0 - Vk", e3: "100 * (V0 - Vk) / Vs", e4: "100 * Vk / V0",
+        },
+        where: [isInt("Vk * 10"), ...distinct(["c", "e1", "e2", "e3", "e4"], 1)],
+        answer: "c", decimals: 1, unit: "%", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Bir laboratuvarda {ma} g etil alkol (d = 0,8 g/cm³) ile {Vs} cm³ su aynı beherde karıştırılıyor. Karışım dereceli silindire aktarıldığında hacmi {Vk:1} cm³ okunuyor. Buna göre karışımın hacmi, alkol ve suyun ayrı hacimleri toplamından yüzde kaç azalmıştır? (d<sub>su</sub> = 1 g/cm³)",
+          "In a laboratory, {ma} g of ethyl alcohol (ρ = 0.8 g/cm³) is mixed with {Vs} cm³ of water in a beaker. Poured into a graduated cylinder, the mixture reads {Vk:1} cm³. By what percentage is the volume of the mixture smaller than the sum of the separate volumes of alcohol and water? (ρ<sub>water</sub> = 1 g/cm³)",
+          "In einem Labor werden {ma} g Ethanol (ρ = 0,8 g/cm³) und {Vs} cm³ Wasser in einem Becherglas gemischt. Im Messzylinder liest man für die Mischung {Vk:1} cm³ ab. Um wie viel Prozent ist das Volumen der Mischung kleiner als die Summe der Einzelvolumina von Alkohol und Wasser? (ρ<sub>Wasser</sub> = 1 g/cm³)",
+        ),
+        steps: {
+          tr: ["Alkolün hacmi {ma} / 0,8 = {Va:0} cm³; hacimler toplamı {Va:0} + {Vs} = {V0:0} cm³.", "Azalma {V0:0} − {Vk:1} = {e2:1} cm³.", "Yüzde azalma = {e2:1} / {V0:0} · 100 = %{c:1}. (Payda ayrı hacimler toplamıdır; {Vk:1} değil.)"],
+          en: ["Alcohol volume {ma} / 0.8 = {Va:0} cm³; sum of volumes {Va:0} + {Vs} = {V0:0} cm³.", "Decrease {V0:0} − {Vk:1} = {e2:1} cm³.", "Percentage decrease = {e2:1} / {V0:0} · 100 = {c:1}%. (The denominator is the sum of the separate volumes, not {Vk:1}.)"],
+          de: ["Alkoholvolumen {ma} / 0,8 = {Va:0} cm³; Summe der Volumina {Va:0} + {Vs} = {V0:0} cm³.", "Abnahme {V0:0} − {Vk:1} = {e2:1} cm³.", "Prozentuale Abnahme = {e2:1} / {V0:0} · 100 = {c:1} %. (Bezugsgröße ist die Summe der Einzelvolumina, nicht {Vk:1}.)"],
+        },
+      },
+      { // 3: dezenfektan — hacimler ve ölçülen son hacimden özkütle
+        vars: {
+          Va: { values: [100, 150, 200, 250, 300, 400] }, Vw: { values: [100, 150, 200, 250, 300] }, c: { values: [2, 2.5, 3, 3.5, 4] },
+          V0: "Va + Vw", Vk: "V0 * (1 - c / 100)", M: "0.8 * Va + Vw", dk: "M / Vk",
+          e1: "M / V0", e2: "(0.8 + 1) / 2", e3: "(Va + Vw) / Vk", e4: "(Va + 0.8 * Vw) / Vk",
+        },
+        where: [isInt("Vk * 10"), "Va != Vw", ...distinct(["dk", "e1", "e2", "e3", "e4"], 3)],
+        answer: "dk", decimals: 3, unit: "g/cm³", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Bir eczacı el dezenfektanı hazırlamak için {Va} cm³ etil alkol (d = 0,8 g/cm³) ile {Vw} cm³ saf su (d = 1 g/cm³) karıştırıyor. Dereceli kapta karışımın hacmini {Vk:1} cm³ okuyor. Karışımın özkütlesi yaklaşık kaç g/cm³'tür?",
+          "A pharmacist prepares a hand sanitiser by mixing {Va} cm³ of ethyl alcohol (ρ = 0.8 g/cm³) with {Vw} cm³ of pure water (ρ = 1 g/cm³). In a graduated vessel the mixture reads {Vk:1} cm³. What, approximately, is the density of the mixture in g/cm³?",
+          "Eine Apothekerin stellt ein Händedesinfektionsmittel her und mischt {Va} cm³ Ethanol (ρ = 0,8 g/cm³) mit {Vw} cm³ reinem Wasser (ρ = 1 g/cm³). Im Messgefäß liest sie für die Mischung {Vk:1} cm³ ab. Wie groß ist die Dichte der Mischung ungefähr in g/cm³?",
+        ),
+        steps: {
+          tr: ["Alkolün kütlesi 0,8 · {Va} = {=0.8*Va} g; suyun kütlesi {Vw} g; toplam kütle {M:1} g.", "Hacim toplamı {V0} cm³ değil, ölçülen {Vk:1} cm³ alınır (karışınca hacim azalır).", "d = {M:1} / {Vk:1} ≈ {dk:3} g/cm³. ({V0} cm³ kullanılsaydı {e1:3} bulunurdu.)"],
+          en: ["Mass of alcohol 0.8 · {Va} = {=0.8*Va} g; mass of water {Vw} g; total mass {M:1} g.", "Use the measured {Vk:1} cm³, not the sum {V0} cm³ (the volume shrinks on mixing).", "ρ = {M:1} / {Vk:1} ≈ {dk:3} g/cm³. (Using {V0} cm³ would give {e1:3}.)"],
+          de: ["Masse des Alkohols 0,8 · {Va} = {=0.8*Va} g; Masse des Wassers {Vw} g; Gesamtmasse {M:1} g.", "Man nimmt das gemessene Volumen {Vk:1} cm³, nicht die Summe {V0} cm³ (das Volumen schrumpft beim Mischen).", "ρ = {M:1} / {Vk:1} ≈ {dk:3} g/cm³. (Mit {V0} cm³ ergäbe sich {e1:3}.)"],
+        },
+      },
+      { // 4: areometre ile ölçülen özkütleden hacim kaybı
+        vars: {
+          ma: { values: [40, 80, 120, 160, 200, 240] }, Vs: { values: [50, 100, 150, 200, 250] }, dk: { values: [0.88, 0.9, 0.92, 0.94, 0.95, 0.96] },
+          V0: "ma / 0.8 + Vs", M: "ma + Vs", Vk: "M / dk", dV: "V0 - Vk",
+          e1: "V0 - M", e2: "Vk - M", e3: "V0 - ma / dk", e4: "Vk - V0 + 2 * dV + 1",
+        },
+        where: [isInt("Vk * 10"), "dV > 0", ...distinct(["dV", "e1", "e2", "e3", "e4"], 1)],
+        answer: "dV", decimals: 1, unit: "cm³", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Bir öğrenci {ma} g etil alkolü (d = 0,8 g/cm³) {Vs} cm³ suyla (d = 1 g/cm³) karıştırıyor ve karışımın özkütlesini areometreyle {dk} g/cm³ ölçüyor. Karışımın hacmi, alkol ve suyun ayrı hacimleri toplamından kaç cm³ azalmıştır?",
+          "A student mixes {ma} g of ethyl alcohol (ρ = 0.8 g/cm³) with {Vs} cm³ of water (ρ = 1 g/cm³) and measures the density of the mixture with a hydrometer as {dk} g/cm³. By how many cm³ is the volume of the mixture smaller than the sum of the separate volumes of alcohol and water?",
+          "Eine Schülerin mischt {ma} g Ethanol (ρ = 0,8 g/cm³) mit {Vs} cm³ Wasser (ρ = 1 g/cm³) und misst die Dichte der Mischung mit einem Aräometer: {dk} g/cm³. Um wie viel cm³ ist das Volumen der Mischung kleiner als die Summe der Einzelvolumina von Alkohol und Wasser?",
+        ),
+        steps: {
+          tr: ["Ayrı hacimler: {ma} / 0,8 + {Vs} = {V0:0} cm³. Toplam kütle {M} g.", "Karışımın gerçek hacmi V = m / d = {M} / {dk} = {Vk:1} cm³.", "Azalma = {V0:0} − {Vk:1} = {dV:1} cm³."],
+          en: ["Separate volumes: {ma} / 0.8 + {Vs} = {V0:0} cm³. Total mass {M} g.", "Actual volume of the mixture V = m / ρ = {M} / {dk} = {Vk:1} cm³.", "Decrease = {V0:0} − {Vk:1} = {dV:1} cm³."],
+          de: ["Einzelvolumina: {ma} / 0,8 + {Vs} = {V0:0} cm³. Gesamtmasse {M} g.", "Tatsächliches Volumen der Mischung V = m / ρ = {M} / {dk} = {Vk:1} cm³.", "Abnahme = {V0:0} − {Vk:1} = {dV:1} cm³."],
+        },
+      },
+      { // 5: silecek suyu — katılması gereken su hacmi
+        vars: {
+          Va: { values: [100, 150, 200, 250, 300] }, Vs: { values: [50, 100, 150, 200, 250, 300] }, c: { values: [2, 2.5, 4, 5] },
+          V0: "Va + Vs", Vk: "V0 * (1 - c / 100)", e1: "Vk - Va", e2: "V0 / (1 - c / 100) - Va", e3: "Vk", e4: "Vs * (1 - c / 100)",
+        },
+        where: [isInt("Vk * 10"), "Va != Vs", "Vk > Va", ...distinct(["Vs", "e1", "e2", "e3", "e4"], 1)],
+        answer: "Vs", decimals: 0, unit: "cm³", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Bir sürücü, {Va} cm³ etil alkole su katarak cam suyu hazırlıyor. Karışım ölçü kabında {Vk:1} cm³ okunuyor ve karışımın hacminin, alkol ile eklenen suyun ayrı hacimleri toplamından %{c} daha az olduğu biliniyor. Alkole kaç cm³ su katılmıştır?",
+          "A driver prepares windscreen-washer fluid by adding water to {Va} cm³ of ethyl alcohol. The mixture reads {Vk:1} cm³ in a measuring jug, and its volume is known to be {c}% less than the sum of the separate volumes of the alcohol and the added water. How many cm³ of water were added?",
+          "Ein Fahrer stellt Scheibenwischwasser her, indem er {Va} cm³ Ethanol Wasser zusetzt. Die Mischung zeigt im Messbecher {Vk:1} cm³; ihr Volumen ist bekanntlich um {c} % kleiner als die Summe der Einzelvolumina von Alkohol und zugegebenem Wasser. Wie viel cm³ Wasser wurden zugegeben?",
+        ),
+        steps: {
+          tr: ["Ayrı hacimler toplamı V<sub>0</sub>: V<sub>0</sub> · (1 − {=c/100}) = {Vk:1} → V<sub>0</sub> = {=Vk/(1-c/100)} cm³.", "Su hacmi = V<sub>0</sub> − alkol = {=Vk/(1-c/100)} − {Va} = {Vs} cm³.", "(Ölçülen {Vk:1} cm³'ten alkol çıkarılsaydı yanlış {e1:1} bulunurdu.)"],
+          en: ["Sum of separate volumes V<sub>0</sub>: V<sub>0</sub> · (1 − {=c/100}) = {Vk:1} → V<sub>0</sub> = {=Vk/(1-c/100)} cm³.", "Water volume = V<sub>0</sub> − alcohol = {=Vk/(1-c/100)} − {Va} = {Vs} cm³.", "(Subtracting the alcohol from the measured {Vk:1} cm³ would wrongly give {e1:1}.)"],
+          de: ["Summe der Einzelvolumina V<sub>0</sub>: V<sub>0</sub> · (1 − {=c/100}) = {Vk:1} → V<sub>0</sub> = {=Vk/(1-c/100)} cm³.", "Wasservolumen = V<sub>0</sub> − Alkohol = {=Vk/(1-c/100)} − {Va} = {Vs} cm³.", "(Zöge man den Alkohol vom gemessenen Wert {Vk:1} cm³ ab, erhielte man fälschlich {e1:1}.)"],
+        },
+      },
+    ],
   });
 
   // ---------- 3) Dereceli silindirde ıslak kum: tanecik özkütlesi (çok adımlı) ----------
