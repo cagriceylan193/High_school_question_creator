@@ -4,6 +4,8 @@
 (function () {
   "use strict";
 
+  const T = (tr, en, de) => ({ tr, en, de });
+
   const ohm = (f, name, key) => `${name} = ${f.$(key)} Ω`;
 
   // Seri devre: R1 ve R2 üstte, üreteç altta
@@ -70,6 +72,83 @@
       });
       return s;
     },
+    // Kurgular: üç küre ardışık (özgün), iki küre tel ile (ters soru), dört küre zincir, nötr kürelerle bölüşme (nC), üç küre aynı anda
+    scenarios: [
+      {},
+      { vars: { qK: { min: -8, max: 16, step: 4 }, q: { values: [-4, -2, 2, 4, 6, 8] }, qL: "2 * q - qK", d1: "q - qK", d2: "q + qK", d3: "2 * q + qK", d4: "(q + qK) / 2" },
+        where: ["qL != qK", "qL >= -16", "qL <= 24", "qL != d1", "qL != d2", "qL != d3", "qL != d4", "d1 != d2", "d1 != d3", "d1 != d4", "d2 != d3", "d2 != d4", "d3 != d4", "d4 == round(d4)"],
+        answer: "qL", unit: "μC", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Yalıtkan ayaklar üzerindeki özdeş K ve L iletken küreleri bir iletken telle birleştirilip bir süre sonra tel çıkarılıyor. K'nin ilk yükü {qK} μC, tel çıkarıldıktan sonra iki kürenin her birinin yükü {q} μC olduğuna göre L'nin ilk yükü kaç μC'dir?",
+          "Identical conducting spheres K and L on insulating stands are joined by a conducting wire, and after a while the wire is removed. K initially carried {qK} μC, and after the wire is removed each sphere carries {q} μC. What was the initial charge of L in μC?",
+          "Die gleichen leitenden Kugeln K und L auf isolierenden Ständern werden mit einem leitenden Draht verbunden; nach einer Weile wird der Draht entfernt. K trug anfangs {qK} μC, nach dem Entfernen des Drahtes trägt jede Kugel {q} μC. Welche Anfangsladung in μC hatte L?"),
+        figure: (v, f) => {
+          const s = f.svg(340, 178), sg = (x) => (x > 0 ? "+" : x < 0 ? "−" : ""), sign = (x) => (x > 0 ? "+" : "") + f.n(x);
+          s.add(f.yukluKure(80, 60, 34, sg(v.qK), { et: "K", ayak: 28 }), f.yukluKure(260, 60, 34, "", { et: "L", ayak: 28 }),
+            f.line(114, 60, 226, 60, "ln thick"), f.text(170, 44, f.t({ tr: "iletken tel", en: "conducting wire", de: "Leitungsdraht" }), { size: 11, cls: "mut" }),
+            f.text(80, 138, sign(v.qK) + " μC"), f.text(260, 138, "?"),
+            f.text(170, 164, f.t({ tr: "tel çıkarılınca her biri: ", en: "afterwards each: ", de: "danach je: " }) + sign(v.q) + " μC", { size: 12 }));
+          return s;
+        },
+        steps: { tr: ["Özdeş iletken küreler tel ile birleşince toplam yük eşit paylaşılır; yük korunur: qK + qL = 2q.", "{qK} + qL = 2 · {q} = {=2*q} → qL = {=2*q} − ({qK}) = {qL} μC.", "Kontrol: ({qK} + {qL}) / 2 = {=(qK+qL)/2} = {q} μC ✓."],
+          en: ["When identical conducting spheres are joined by a wire the total charge is shared equally; charge is conserved: qK + qL = 2q.", "{qK} + qL = 2 · {q} = {=2*q} → qL = {=2*q} − ({qK}) = {qL} μC.", "Check: ({qK} + {qL}) / 2 = {=(qK+qL)/2} = {q} μC ✓."],
+          de: ["Werden gleiche leitende Kugeln mit einem Draht verbunden, teilt sich die Gesamtladung gleichmäßig auf; die Ladung bleibt erhalten: qK + qL = 2q.", "{qK} + qL = 2 · {q} = {=2*q} → qL = {=2*q} − ({qK}) = {qL} μC.", "Kontrolle: ({qK} + {qL}) / 2 = {=(qK+qL)/2} = {q} μC ✓."] } },
+      { vars: { qA: { min: -16, max: 32, step: 8 }, qB: { min: -16, max: 32, step: 8 }, qC: { min: -16, max: 32, step: 8 }, qD: { min: -16, max: 32, step: 8 },
+          ab: "(qA + qB) / 2", bc: "(ab + qC) / 2", q: "(bc + qD) / 2", d1: "(qA + qB + qC + qD) / 4", d2: "bc", d3: "(qC + qD) / 2", d4: "qD" },
+        where: ["qA != qB", "bc == round(bc)", "q == round(q)", "q != d1", "q != d2", "q != d3", "q != d4", "d1 != d2", "d1 != d3", "d1 != d4", "d2 != d3", "d2 != d4", "d3 != d4", "d1 == round(d1)"],
+        answer: "q", unit: "μC", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Yalıtkan ayaklar üzerindeki özdeş A, B, C, D iletken kürelerinin yükleri sırasıyla {qA} μC, {qB} μC, {qC} μC ve {qD} μC'dir. Önce A ile B, sonra B ile C, en son C ile D birbirine dokundurulup ayrılıyor. Son durumda D küresinin yükü kaç μC olur?",
+          "The identical conducting spheres A, B, C and D on insulating stands carry charges of {qA} μC, {qB} μC, {qC} μC and {qD} μC respectively. First A and B are touched together and separated, then B and C, and finally C and D. What is the final charge on sphere D in μC?",
+          "Die gleichen leitenden Kugeln A, B, C und D auf isolierenden Ständern tragen die Ladungen {qA} μC, {qB} μC, {qC} μC und {qD} μC. Zuerst werden A und B in Kontakt gebracht und getrennt, dann B und C, zuletzt C und D. Welche Ladung in μC trägt die Kugel D am Ende?"),
+        figure: (v, f) => {
+          const s = f.svg(340, 150), sg = (x) => (x > 0 ? "+" : x < 0 ? "−" : ""), sign = (x) => (x > 0 ? "+" : "") + f.n(x);
+          [["A", v.qA, 45], ["B", v.qB, 135], ["C", v.qC, 225], ["D", v.qD, 315]].forEach(([n, q, x]) => s.add(f.yukluKure(x, 50, 22, sg(q), { et: n, ayak: 24, n: 6 }), f.text(x, 124, sign(q) + " μC", { size: 12 })));
+          [["1", 90], ["2", 180], ["3", 270]].forEach(([k, x]) => s.add(f.text(x, 50, k, { cls: "acc", size: 13 })));
+          s.add(f.text(170, 142, f.t({ tr: "temas sırası: 1 → 2 → 3", en: "order of contact: 1 → 2 → 3", de: "Reihenfolge der Berührung: 1 → 2 → 3" }), { size: 11, cls: "mut" }));
+          return s;
+        },
+        steps: { tr: ["Özdeş iletken küreler dokununca toplam yük eşit paylaşılır. A–B: ({qA} + {qB}) / 2 = {ab} μC (B'nin yükü {ab} μC olur).", "B–C: ({ab} + {qC}) / 2 = {bc} μC (C'nin yükü {bc} μC olur).", "C–D: ({bc} + {qD}) / 2 = {q} μC.", "Son durumda D'nin yükü {q} μC'dir. (Dört yükün ortalaması olan {=(qA+qB+qC+qD)/4} μC, zincir sırası önemli olduğu için doğru değildir.)"],
+          en: ["When identical conducting spheres touch, the total charge is shared equally. A–B: ({qA} + {qB}) / 2 = {ab} μC (B now has {ab} μC).", "B–C: ({ab} + {qC}) / 2 = {bc} μC (C now has {bc} μC).", "C–D: ({bc} + {qD}) / 2 = {q} μC.", "D finally carries {q} μC. (The mean of all four charges, {=(qA+qB+qC+qD)/4} μC, is wrong because the order of the chain matters.)"],
+          de: ["Berühren sich gleiche leitende Kugeln, teilt sich die Gesamtladung gleichmäßig auf. A–B: ({qA} + {qB}) / 2 = {ab} μC (B hat nun {ab} μC).", "B–C: ({ab} + {qC}) / 2 = {bc} μC (C hat nun {bc} μC).", "C–D: ({bc} + {qD}) / 2 = {q} μC.", "D trägt am Ende {q} μC. (Der Mittelwert aller vier Ladungen, {=(qA+qB+qC+qD)/4} μC, ist falsch, weil die Reihenfolge der Kette zählt.)"] } },
+      { vars: { qK: { values: [-192, -144, -96, -48, 48, 96, 144, 192] }, q: "qK / 4", d1: "qK / 8", d2: "qK / 2", d3: "qK / 3", d4: "qK / 6" },
+        where: [],
+        answer: "q", unit: "nC", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Yalıtkan sapı olan, {qK} nC yüklü K iletken küresi, nötr ve özdeş L, M, N kürelerine sırasıyla dokundurulup her seferinde ayrılıyor. Buna göre M küresinin son yükü kaç nC'dir?",
+          "A conducting sphere K with an insulating handle carries {qK} nC. It is touched in turn to the neutral, identical spheres L, M and N, and separated each time. What is the final charge on sphere M in nC?",
+          "Eine leitende Kugel K mit isolierendem Griff trägt {qK} nC. Sie wird nacheinander an die ungeladenen, gleichen Kugeln L, M und N gehalten und jedes Mal getrennt. Welche Ladung in nC trägt die Kugel M am Ende?"),
+        figure: (v, f) => {
+          const s = f.svg(340, 190), sg = (x) => (x > 0 ? "+" : "−");
+          s.add(f.arrow(150, 66, 96, 108, "thin"), f.arrow(170, 70, 170, 104, "thin"), f.arrow(190, 66, 244, 108, "thin"),
+            f.yukluKure(170, 40, 28, sg(v.qK), { n: 8 }), f.text(224, 28, "K: " + (v.qK > 0 ? "+" : "") + f.n(v.qK) + " nC", { a: "start", size: 12 }),
+            f.yukluKure(70, 130, 20, "", { ayak: 12 }), f.yukluKure(170, 130, 20, "", { ayak: 12 }), f.yukluKure(270, 130, 20, "", { ayak: 12 }),
+            f.text(70, 130, "L"), f.text(170, 130, "M"), f.text(270, 130, "N"),
+            f.text(118, 76, "1", { cls: "acc", size: 13 }), f.text(182, 88, "2", { cls: "acc", size: 13 }), f.text(222, 76, "3", { cls: "acc", size: 13 }),
+            f.text(170, 180, f.t({ tr: "L, M, N nötr; temas sırası 1 → 2 → 3", en: "L, M, N neutral; order of contact 1 → 2 → 3", de: "L, M, N ungeladen; Reihenfolge 1 → 2 → 3" }), { size: 11, cls: "mut" }));
+          return s;
+        },
+        steps: { tr: ["K ile L dokununca özdeş küreler yükü eşit paylaşır: her biri {qK} / 2 = {=qK/2} nC. (K'de {=qK/2} nC kalır.)", "K ile M dokununca: {=qK/2} / 2 = {q} nC. M'nin yükü {q} nC olur; K'de de {q} nC kalır.", "Son olarak K ile N dokunur; M'ye dokunulmadığı için M'nin yükü değişmez.", "M'nin son yükü {q} nC'dir. (N'nin yükü {=qK/8} nC olur.)"],
+          en: ["When K touches L, identical spheres share the charge equally: each gets {qK} / 2 = {=qK/2} nC. (K keeps {=qK/2} nC.)", "When K touches M: {=qK/2} / 2 = {q} nC. M gets {q} nC and K keeps {q} nC.", "Finally K touches N; M is not touched again, so its charge does not change.", "The final charge of M is {q} nC. (N gets {=qK/8} nC.)"],
+          de: ["Berührt K die Kugel L, teilen gleiche Kugeln die Ladung gleichmäßig: jede hat {qK} / 2 = {=qK/2} nC. (K behält {=qK/2} nC.)", "Berührt K die Kugel M: {=qK/2} / 2 = {q} nC. M erhält {q} nC, K behält {q} nC.", "Zuletzt berührt K die Kugel N; M wird nicht mehr berührt, ihre Ladung ändert sich nicht.", "M trägt am Ende {q} nC. (N erhält {=qK/8} nC.)"] } },
+      { vars: { qK: { min: -12, max: 20, step: 4 }, qL: { min: -12, max: 20, step: 4 }, qM: { min: -12, max: 20, step: 4 }, q: "(qK + qL + qM) / 3", d1: "((qK + qL) / 2 + qM) / 2", d2: "qK + qL + qM", d3: "(qK + qL + qM) / 2", d4: "(qK + qL) / 2" },
+        where: ["q == round(q)", "qK != qL", "qK != qM", "qL != qM", "q != d1", "q != d2", "q != d3", "q != d4", "d1 != d2", "d1 != d3", "d1 != d4", "d2 != d3", "d2 != d4", "d3 != d4", "d1 == round(d1)", "d3 == round(d3)", "d4 == round(d4)"],
+        answer: "q", unit: "μC", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Yalıtkan ayaklar üzerindeki özdeş K, L, M iletken kürelerinin yükleri sırasıyla {qK} μC, {qL} μC ve {qM} μC'dir. Küreler üçü aynı anda birbirine değecek biçimde bir araya getirilip sonra ayrılıyor. Ayrıldıktan sonra her bir kürenin yükü kaç μC olur?",
+          "The identical conducting spheres K, L and M on insulating stands carry charges of {qK} μC, {qL} μC and {qM} μC. The three spheres are brought together so that all touch each other at once, and are then separated. What is the charge on each sphere afterwards, in μC?",
+          "Die gleichen leitenden Kugeln K, L und M auf isolierenden Ständern tragen die Ladungen {qK} μC, {qL} μC und {qM} μC. Die drei Kugeln werden so zusammengebracht, dass sich alle gleichzeitig berühren, und danach getrennt. Welche Ladung in μC trägt jede Kugel danach?"),
+        figure: (v, f) => {
+          const s = f.svg(340, 160), sg = (x) => (x > 0 ? "+" : x < 0 ? "−" : ""), sign = (x) => (x > 0 ? "+" : "") + f.n(x);
+          s.add(f.yukluKure(129, 46, 24, sg(v.qK), { n: 6 }), f.yukluKure(177, 46, 24, sg(v.qL), { n: 6 }), f.yukluKure(153, 88, 24, sg(v.qM), { n: 6 }),
+            f.text(97, 46, "K: " + sign(v.qK) + " μC", { a: "end", size: 12 }), f.text(209, 46, "L: " + sign(v.qL) + " μC", { a: "start", size: 12 }), f.text(153, 128, "M: " + sign(v.qM) + " μC", { size: 12 }),
+            f.text(153, 148, f.t({ tr: "üçü aynı anda temas", en: "all three touch at once", de: "alle drei berühren sich gleichzeitig" }), { size: 11, cls: "mut" }));
+          return s;
+        },
+        steps: { tr: ["Üç özdeş iletken küre aynı anda temas edince toplam yük üçe eşit bölüşülür; yük korunur.", "Toplam yük: {qK} + {qL} + {qM} = {=qK+qL+qM} μC.", "Her bir kürenin yükü: {=qK+qL+qM} / 3 = {q} μC.", "(İkişer ikişer ardışık dokunma bu sonucu vermezdi: ardışık ortalama {d1} μC bulunurdu.)"],
+          en: ["When three identical conducting spheres touch at once, the total charge is divided equally among them; charge is conserved.", "Total charge: {qK} + {qL} + {qM} = {=qK+qL+qM} μC.", "Charge on each sphere: {=qK+qL+qM} / 3 = {q} μC.", "(Touching them pair by pair in sequence would not give this: the sequential average would be {d1} μC.)"],
+          de: ["Berühren sich drei gleiche leitende Kugeln gleichzeitig, teilt sich die Gesamtladung gleichmäßig auf drei auf; die Ladung bleibt erhalten.", "Gesamtladung: {qK} + {qL} + {qM} = {=qK+qL+qM} μC.", "Ladung jeder Kugel: {=qK+qL+qM} / 3 = {q} μC.", "(Paarweise nacheinander ergäbe sich ein anderer Wert: der sequentielle Mittelwert wäre {d1} μC.)"] } },
+    ],
   });
 
   // --- Elektrik akımı ----------------------------------------------------------------

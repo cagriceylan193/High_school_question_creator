@@ -665,6 +665,17 @@
     if (o.adL) g += uzaklik(o.px, o.py, bx, by, o.adL, a >= 0 ? -16 : 16);
     return g;
   }
+  // salincak(o): çubuklu tavan çerçevesinden iki halatla sarkan oturaklı salıncak (yandan görünüş). o: {cx, yT (tavan y), L (halat px), w (oturak genişliği, 36),
+  //   aci (derece, düşeyle; verilirse salıncak o kadar döner, düşey kesikli çizgi kalır), ad (oturak etiketi), tavanW (tavan yarı genişliği)}
+  function salincak(o) {
+    const w = o.w || 36, W = o.tavanW || 46, ys = o.yT + o.L;
+    let g = tavan(o.cx - W, o.cx + W, o.yT);
+    if (o.aci) g += line(o.cx, o.yT, o.cx, ys + 14, "dash");
+    let body = line(o.cx - w / 2, o.yT, o.cx - w / 2, ys) + line(o.cx + w / 2, o.yT, o.cx + w / 2, ys) + rect(o.cx - w / 2 - 4, ys, w + 8, 6, "obj", 2);
+    if (o.ad) body += text(o.cx, ys + 20, o.ad, { cls: "b", halo: true });
+    g += o.aci ? `<g transform="rotate(${-o.aci} ${r(o.cx)} ${r(o.yT)})">${body}</g>` : body;
+    return g + dot(o.cx - w / 2, o.yT, 2.5) + dot(o.cx + w / 2, o.yT, 2.5);
+  }
   // salinimGrafik(o): konum/hız/ivme–zaman eğrisi. o: {x, y, w, h (çizim kutusu), tur: "x" (cos) | "v" (−sin) | "a" (−cos) | "sin", n (periyot sayısı),
   //   yT: [[normalize değer (−1..1), etiket]], xT: [[periyot kesri, etiket, 'l'|'r' (etiketin eğriden uzak tarafı; boşsa ortada)]], yEt, xEt, nokta: [[periyot kesri, etiket, 'u'|'d']]}
   function salinimGrafik(o) {
@@ -1141,7 +1152,7 @@
 
   root.QB_FIG = {
     insan, kosucu, tekne, su, dron, top, bayrak, ekran, bulut, kule,
-    olcekIzgara, askiIpi, makara, yayCiz, duvar, tavan, yatayYay, duseyYay, sarkac, salinimGrafik,
+    olcekIzgara, askiIpi, makara, yayCiz, duvar, tavan, yatayYay, duseyYay, sarkac, salincak, salinimGrafik,
     gezegen, uydu, yorunge, yorungeOdak, uzaklik, yuzeyYukseklik, kuvvetCifti,
     uTube, mercekSekli, kureselAynaSekli, hidrolikSekli,
     yuk, yukluKure, yukluCubuk, elektroskop, diyot, reosta, devreTel, miknatis, dikTel, akimTeli, bobin, pusula, alanDik,

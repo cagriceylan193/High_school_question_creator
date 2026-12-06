@@ -1141,5 +1141,80 @@
         ],
       },
     ],
+    // Kurgular: 1 basit sarkaç (10 salınım), 2 düşey yaylı kütle (20 titreşim), 3 park salıncağı (5 gidiş-geliş), 4 sarkaçta frekans (ters soru), 5 hava rayında yaylı araba (15 gidiş-geliş)
+    scenarios: (() => {
+      const T3 = (tr, en, de) => ({ tr, en, de });
+      const mk = (N, Tv, sahne, hdr, ctx, q0, why, extra) => {
+        const part0 = Object.assign({ text: q0 }, extra || {});
+        return {
+          vars: {
+            N: { values: [N] }, T: { values: Tv }, e1: { values: [-0.3, -0.2, -0.1] }, e2: { values: [0.1, 0.2, 0.3] }, e3: "-(e1 + e2)",
+            f: "1 / T", s1: "N * T + e1", s2: "N * T + e2", s3: "N * T + e3",
+          },
+          text: ctx,
+          figure: (v, f) => {
+            const s = f.svg(360, 186);
+            s.add(sahne(v, f));
+            s.add(f.table(10, 108, [140, 70, 70, 70], 32, [
+              [f.t({ tr: "Ölçüm", en: "Trial", de: "Messung" }), "1", "2", "3"],
+              [f.t(hdr(v)), f.n(v.s1, 1), f.n(v.s2, 1), f.n(v.s3, 1)],
+            ]));
+            return s;
+          },
+          parts: [part0, {
+            text: why,
+            model: T3("Kronometreyi başlatıp durdururken tepki süresinden kaynaklanan bir hata oluşur ve bu hata her ölçümde yaklaşık aynı büyüklüktedir. Toplam süre salınım sayısına ({N}) bölününce bu hata periyoda yalnızca {N} kat küçülerek yansır; böylece bağıl hata küçülür ve sonuç daha güvenilir olur.",
+              "Starting and stopping the stopwatch introduces a reaction-time error of roughly the same size in every measurement. When the total time is divided by the number of oscillations ({N}), this error affects the period only {N} times less, so the relative error is smaller and the result more reliable.",
+              "Beim Starten und Stoppen der Stoppuhr entsteht durch die Reaktionszeit ein Fehler, der bei jeder Messung etwa gleich groß ist. Wird die Gesamtzeit durch die Schwingungszahl ({N}) geteilt, wirkt sich dieser Fehler nur {N}-mal schwächer auf die Periodendauer aus; der relative Fehler wird kleiner und das Ergebnis zuverlässiger."),
+            rubric: [
+              { points: 1, text: T3("Kronometreyle ölçümde tepki süresinden kaynaklanan bir hata olduğunu belirtir.", "States that timing with a stopwatch has a reaction-time error.", "Gibt an, dass beim Messen mit der Stoppuhr ein Reaktionszeitfehler entsteht.") },
+              { points: 1, text: T3("Toplam süre salınım sayısına bölününce bu hatanın periyot üzerindeki etkisinin küçüldüğünü açıklar.", "Explains that dividing the total time by the number of oscillations makes this error's effect on the period smaller.", "Erklärt, dass sich der Fehler durch Teilen der Gesamtzeit durch die Schwingungszahl weniger auf die Periodendauer auswirkt.") },
+            ],
+          }, {}],
+        };
+      };
+      const sol0 = (T) => T3("Üç ölçümün ortalaması: ({s1:1} + {s2:1} + {s3:1}) / 3 = {=(s1+s2+s3)/3:2} s. Bu süre {N} salınıma aittir; periyot T = {=(s1+s2+s3)/3:2} / {N} = {T:2} s." + T.tr,
+        "Mean of the three trials: ({s1:1} + {s2:1} + {s3:1}) / 3 = {=(s1+s2+s3)/3:2} s. This is for {N} oscillations, so the period is T = {=(s1+s2+s3)/3:2} / {N} = {T:2} s." + T.en,
+        "Mittelwert der drei Messungen: ({s1:1} + {s2:1} + {s3:1}) / 3 = {=(s1+s2+s3)/3:2} s. Das gilt für {N} Schwingungen, also T = {=(s1+s2+s3)/3:2} / {N} = {T:2} s." + T.de);
+      const none = { tr: "", en: "", de: "" };
+      return [
+        {},
+        mk(20, [0.4, 0.5, 0.6, 0.8, 1], (v, f) => f.duseyYay({ cx: 180, yT: 6, yc: 66, bw: 34, bh: 30, tur: "weight", ad: "m", yO: 66 }),
+          () => ({ tr: "20 titreşim (s)", en: "20 oscillations (s)", de: "20 Schwingungen (s)" }),
+          T3("Bir öğrenci, düşey bir yaya asılı kütlenin periyodunu bulmak için kütlenin <b>{N} tam titreşiminin</b> süresini kronometreyle üç kez ölçüyor. Ölçümler tablodaki gibidir.",
+            "To find the period of a mass hanging on a vertical spring, a student uses a stopwatch to time <b>{N} complete oscillations</b> of the mass three times. The measurements are shown in the table.",
+            "Um die Periodendauer einer an einer senkrechten Feder hängenden Masse zu bestimmen, misst eine Schülerin dreimal mit der Stoppuhr die Zeit für <b>{N} vollständige Schwingungen</b> der Masse. Die Messwerte stehen in der Tabelle."),
+          T3("Ölçümlere göre kütlenin titreşim periyodu kaç saniyedir?", "Based on the measurements, what is the oscillation period of the mass in seconds?", "Wie groß ist nach den Messungen die Schwingungsdauer der Masse in Sekunden?"),
+          T3("Öğrenci neden tek bir titreşim yerine {N} titreşimin süresini ölçmüştür?", "Why did the student time {N} oscillations instead of a single oscillation?", "Warum hat die Schülerin die Zeit für {N} Schwingungen statt für eine einzige gemessen?"),
+          { solution: sol0(none) }),
+        mk(5, [2.4, 2.8, 3.2, 3.6, 4], (v, f) => f.salincak({ cx: 180, yT: 8, L: 62, w: 40, aci: 14, ad: "" }),
+          () => ({ tr: "5 gidiş-geliş (s)", en: "5 round trips (s)", de: "5 Schwingungen (s)" }),
+          T3("Bir öğrenci, parktaki bir salıncağın periyodunu bulmak için salıncağın <b>{N} tam gidiş-gelişinin</b> süresini kronometreyle üç kez ölçüyor. Ölçümler tablodaki gibidir.",
+            "To find the period of a playground swing, a student uses a stopwatch to time <b>{N} complete back-and-forth swings</b> three times. The measurements are shown in the table.",
+            "Um die Periodendauer einer Spielplatzschaukel zu bestimmen, misst eine Schülerin dreimal mit der Stoppuhr die Zeit für <b>{N} vollständige Hin- und Herschwingungen</b>. Die Messwerte stehen in der Tabelle."),
+          T3("Ölçümlere göre salıncağın periyodu kaç saniyedir?", "Based on the measurements, what is the period of the swing in seconds?", "Wie groß ist nach den Messungen die Periodendauer der Schaukel in Sekunden?"),
+          T3("Öğrenci neden tek bir gidiş-geliş yerine {N} gidiş-gelişin süresini ölçmüştür?", "Why did the student time {N} back-and-forth swings instead of a single one?", "Warum hat die Schülerin die Zeit für {N} Hin- und Herschwingungen statt für eine einzige gemessen?"),
+          { solution: sol0(none) }),
+        mk(10, [1.25, 1.6, 2, 2.5, 4], (v, f) => f.sarkac({ px: 180, py: 6, L: 78, aci: 14, r: 8, ad: "m", iki: true }),
+          () => ({ tr: "10 salınım (s)", en: "10 swings (s)", de: "10 Schwingungen (s)" }),
+          T3("Fizik laboratuvarında ince bir ipe bağlı çelik bir bilye tavandan sallanıyor. Öğrenci bilyenin frekansını hesaplamak için <b>{N} tam gidiş-gelişin</b> süresini üç ayrı denemede kronometreyle kaydediyor. Kayıtlar tablodaki gibidir.",
+            "In a physics lab a steel ball on a thin string swings from the ceiling. To work out the frequency of the ball, a student records the time for <b>{N} complete swings</b> in three separate trials with a stopwatch. The records are shown in the table.",
+            "Im Physiklabor schwingt eine Stahlkugel an einem dünnen Faden von der Decke. Um die Frequenz der Kugel zu bestimmen, stoppt ein Schüler in drei getrennten Versuchen die Zeit für <b>{N} vollständige Schwingungen</b>. Die Aufzeichnungen stehen in der Tabelle."),
+          T3("Ölçümlere göre sarkacın frekansı kaç hertzdir?", "Based on the measurements, what is the frequency of the pendulum in hertz?", "Wie groß ist nach den Messungen die Frequenz des Pendels in Hertz?"),
+          T3("Öğrenci, süreyi tek bir gidiş-gelişte değil de {N} gidiş-gelişte ölçmeyi neden seçmiştir?", "Why did the student choose to time {N} swings rather than just one?", "Warum hat der Schüler die Zeit für {N} Schwingungen statt für nur eine gemessen?"),
+          { answer: "f", decimals: 3, unit: "Hz",
+            solution: T3("Üç ölçümün ortalaması: ({s1:1} + {s2:1} + {s3:1}) / 3 = {=(s1+s2+s3)/3:2} s. Bu süre {N} salınıma aittir; periyot T = {=(s1+s2+s3)/3:2} / {N} = {T:2} s. Frekans f = 1 / T = 1 / {T:2} = {f:3} Hz.",
+              "Mean of the three trials: ({s1:1} + {s2:1} + {s3:1}) / 3 = {=(s1+s2+s3)/3:2} s. This is for {N} swings, so the period is T = {=(s1+s2+s3)/3:2} / {N} = {T:2} s. Frequency f = 1 / T = 1 / {T:2} = {f:3} Hz.",
+              "Mittelwert der drei Messungen: ({s1:1} + {s2:1} + {s3:1}) / 3 = {=(s1+s2+s3)/3:2} s. Das gilt für {N} Schwingungen, also T = {=(s1+s2+s3)/3:2} / {N} = {T:2} s. Frequenz f = 1 / T = 1 / {T:2} = {f:3} Hz.") }),
+        mk(15, [0.6, 0.8, 1, 1.2, 1.5], (v, f) => f.yatayYay({ xW: 24, yZ: 90, xc: 200, bw: 46, bh: 28, tur: "cart", ad: "m", zemin: "plain", xEnd: 340, xO: 200, adO: "" }),
+          () => ({ tr: "15 gidiş-geliş (s)", en: "15 round trips (s)", de: "15 Schwingungen (s)" }),
+          T3("Bir öğrenci, hava rayı üzerinde yaya bağlı bir arabanın periyodunu bulmak için arabanın <b>{N} tam gidiş-gelişinin</b> süresini kronometreyle üç kez ölçüyor. Ölçümler tablodaki gibidir.",
+            "To find the period of a cart attached to a spring on an air track, a student uses a stopwatch to time <b>{N} complete back-and-forth motions</b> of the cart three times. The measurements are shown in the table.",
+            "Um die Periodendauer eines an einer Feder befestigten Wagens auf einer Luftkissenbahn zu bestimmen, misst eine Schülerin dreimal mit der Stoppuhr die Zeit für <b>{N} vollständige Hin- und Herbewegungen</b> des Wagens. Die Messwerte stehen in der Tabelle."),
+          T3("Ölçümlere göre arabanın periyodu kaç saniyedir?", "Based on the measurements, what is the period of the cart in seconds?", "Wie groß ist nach den Messungen die Periodendauer des Wagens in Sekunden?"),
+          T3("Öğrenci neden tek bir gidiş-geliş yerine {N} gidiş-gelişin süresini ölçmüştür?", "Why did the student time {N} back-and-forth motions instead of a single one?", "Warum hat die Schülerin die Zeit für {N} Hin- und Herbewegungen statt für eine einzige gemessen?"),
+          { solution: sol0(none) }),
+      ];
+    })(),
   });
 })();

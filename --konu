@@ -1,14 +1,14 @@
 
 
 === SAYIM (tools/kurgu-say.js ile üretilir; elle düzenlemeyin) ===
-Tarih: 2026-12-06  ·  Toplam kalıp: 497  ·  5+ kurgulu: 373/497  ·  Toplam kurgu: 2003
+Tarih: 2026-12-06  ·  Toplam kalıp: 497  ·  5+ kurgulu: 390/497  ·  Toplam kurgu: 2071
 
 Konu özeti (5+ kurgulu / kalıp):
   atis                   14/15
   atom                   1/13
   basinc                 15/19
   bhh                    14/14
-  bilim                  7/24
+  bilim                  24/24
   cembersel              18/18
   dalga                  21/27
   elektrik               20/22
@@ -90,29 +90,29 @@ fiz12-bhh-yay-sarkac-periyot-siralama              -       12    bhh            
 fiz12-sarkac                                       -       12    bhh               2       mc          5  ✓
 fiz12-sarkac-gezegen                               -       12    bhh               2       mc          5  ✓
 yazili-bhh-dusey-yay-ay                            -       12    bhh               3       yazili      5  ✓
-fiz9-bilim-anlamli-basamak-surat                   -       9     bilim             2       mc          1
-fiz9-bilim-belirsizlik-alan-araligi                -       9     bilim             3       mc          1
-fiz9-bilim-kesinlik-dogruluk-siralama              -       9     bilim             2       order       1
-fiz9-bilim-kumpas-verniyer-okuma                   -       9     bilim             3       mc          1
-fiz9-bilim-birim-donusum                           9       9     bilim             1       mc          1
-fiz9-bilim-birim-donusum-siralama                  9       9     bilim             1       order       1
-fiz9-bilim-boyut-analizi-yargi                     9       9     bilim             3       statements  1
-fiz9-bilim-damlayan-musluk-litre                   9       9     bilim             2       mc          1
-fiz9-bilim-dereceli-silindir-tas                   9       9     bilim             2       mc          1
-fiz9-bilim-gozlem-cikarim-hipotez-yargi            9       9     bilim             2       statements  1
+fiz9-bilim-anlamli-basamak-surat                   -       9     bilim             2       mc          5  ✓
+fiz9-bilim-belirsizlik-alan-araligi                -       9     bilim             3       mc          5  ✓
+fiz9-bilim-kesinlik-dogruluk-siralama              -       9     bilim             2       order       5  ✓
+fiz9-bilim-kumpas-verniyer-okuma                   -       9     bilim             3       mc          5  ✓
+fiz9-bilim-birim-donusum                           9       9     bilim             1       mc          5  ✓
+fiz9-bilim-birim-donusum-siralama                  9       9     bilim             1       order       5  ✓
+fiz9-bilim-boyut-analizi-yargi                     9       9     bilim             3       statements  5  ✓
+fiz9-bilim-damlayan-musluk-litre                   9       9     bilim             2       mc          5  ✓
+fiz9-bilim-dereceli-silindir-tas                   9       9     bilim             2       mc          5  ✓
+fiz9-bilim-gozlem-cikarim-hipotez-yargi            9       9     bilim             2       statements  5  ✓
 fiz9-bilim-insani-katki-yargi                      9       9     bilim             1       statements  5  ✓
 fiz9-bilim-kurum-calisma-alani-yargi               9       9     bilim             1       statements  5  ✓
-fiz9-bilim-nicelik-birim-yargi                     9       9     bilim             3       statements  1
-fiz9-bilim-si-cevirme-sayi-degisim                 9       9     bilim             1       changes     1
+fiz9-bilim-nicelik-birim-yargi                     9       9     bilim             3       statements  5  ✓
+fiz9-bilim-si-cevirme-sayi-degisim                 9       9     bilim             1       changes     5  ✓
 fiz9-bilim-teknoloji-alt-dal-yargi                 9       9     bilim             1       statements  5  ✓
-fiz9-bilim-tel-kutle-grafik-egim                   9       9     bilim             3       mc          1
-fiz9-bilim-yagmur-cati-litre                       9       9     bilim             2       mc          1
+fiz9-bilim-tel-kutle-grafik-egim                   9       9     bilim             3       mc          5  ✓
+fiz9-bilim-yagmur-cati-litre                       9       9     bilim             2       mc          5  ✓
 fiz9-kavram-bilim-yontem                           9       9     bilim             1       kavram      5  ✓
 fiz9-kavram-buyuklukler                            9       9     bilim             1       kavram      5  ✓
 fiz9-kavram-olcum-hata                             9       9     bilim             2       kavram      5  ✓
-maarif-bilim-sarkac                                9       9     bilim             2       yazili      1
-yazili-bilim-akvaryum-boyut-analizi                9       9     bilim             3       yazili      1
-yazili-bilim-degisken-alt-dal                      9       9     bilim             3       yazili      1
+maarif-bilim-sarkac                                9       9     bilim             2       yazili      5  ✓
+yazili-bilim-akvaryum-boyut-analizi                9       9     bilim             3       yazili      5  ✓
+yazili-bilim-degisken-alt-dal                      9       9     bilim             3       yazili      5  ✓
 yazili-bilim-meteoroloji-staj-olcum                9       9     bilim             2       yazili      5  ✓
 fiz11-cembersel-cizgisel-hiz                       11      12    cembersel         1       mc          5  ✓
 fiz11-cembersel-dunya-enlem-yargi                  11      12    cembersel         2       statements  5  ✓

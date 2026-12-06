@@ -763,6 +763,8 @@
 (function () {
   "use strict";
   const T = (tr, en, de) => ({ tr, en, de });
+  // Çeldirici ve cevabın ikişer ikişer farklı olması için where koşulları (eps: en küçük fark)
+  const farkli = (a, eps = 0.05) => a.flatMap((x, i) => a.slice(i + 1).map((y) => `abs(${x} - ${y}) > ${eps}`));
   const add = (t) => QB.add({ subject: "fizik", ...t });
   const V = (q, right, wrong, why) => ({ q, right, wrong, why });
   const TRIG = T("(sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)", "(sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)", "(sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)");
@@ -1210,6 +1212,71 @@
       "Conducting sphere K with radius {rK} cm carries a charge of {qK} μC, and conducting sphere L with radius {rL} cm carries {qL} μC. The spheres are brought into contact and then separated. What is the charge on L afterwards, in μC? (The spheres are far from other objects.)",
       "Die leitende Kugel K mit dem Radius {rK} cm trägt die Ladung {qK} μC, die leitende Kugel L mit dem Radius {rL} cm die Ladung {qL} μC. Die Kugeln werden berührt und wieder getrennt. Welche Ladung in μC trägt L danach? (Die Kugeln sind weit von anderen Körpern entfernt.)",
     ),
+    // Kurgular: iki küre (özgün), yüksüz küçük küre, ters soru (yarıçap), üç küre aynı anda, tel ile bağlı kürelerde yük yoğunluğu oranı
+    scenarios: [
+      {},
+      { vars: { qK: { values: [24, 30, 36, 48, 60, -24, -36] }, rK: { values: [4, 5, 6, 8, 10] }, rL: { values: [1, 2, 3] }, q2: "qK * rL / (rK + rL)" },
+        where: ["rK > rL", "q2 != qK", "q2 != qK / 2", "q2 != qK * rK / (rK + rL)", "qK * rK / (rK + rL) != qK / 2"],
+        answer: "q2", decimals: 1, unit: "μC", distractors: ["qK / 2", "qK * rK / (rK + rL)", "qK", "qK * rL / rK"],
+        text: T(
+          "Yarıçapı {rK} cm olan, yalıtkan ayaklı iletken K küresi {qK} μC yüklüdür. Yarıçapı {rL} cm olan yüksüz, iletken L küresi K'ye dokundurulup uzaklaştırılıyor. L küresinin yükü kaç μC olur? (Küreler çevredeki cisimlerden uzaktadır.)",
+          "A conducting sphere K of radius {rK} cm on an insulating stand carries {qK} μC. An uncharged conducting sphere L of radius {rL} cm is touched to K and then moved away. What is the charge on L in μC? (The spheres are far from other objects.)",
+          "Eine leitende Kugel K mit dem Radius {rK} cm auf einem isolierenden Ständer trägt {qK} μC. Eine ungeladene leitende Kugel L mit dem Radius {rL} cm wird an K gehalten und dann entfernt. Welche Ladung in μC trägt L? (Die Kugeln sind weit von anderen Körpern entfernt.)"),
+        figure: (v, f) => {
+          const s = f.svg(340, 190), k = 5, RK = k * v.rK, RL = k * v.rL, cy = 64, sg = (x) => (x > 0 ? "+" : "−"), nn = (R) => (R < 14 ? 1 : R < 24 ? 3 : 6), x1 = 20 + RK, x2 = 250;
+          s.add(f.yukluKure(x1, cy, RK, sg(v.qK), { ayak: 24, n: nn(RK) }), f.yukluKure(x2, cy, RL, "", { ayak: 24 }),
+            f.text(x1, cy + RK + 44, "K: " + v.rK + " cm", { size: 12 }), f.text(x1, cy + RK + 62, (v.qK > 0 ? "+" : "") + f.n(v.qK) + " μC", { size: 12 }),
+            f.text(x2, cy + RK + 44, "L: " + v.rL + " cm", { size: 12 }), f.text(x2, cy + RK + 62, f.t({ tr: "yüksüz", en: "uncharged", de: "ungeladen" }), { size: 12 }));
+          return s;
+        },
+        steps: { tr: ["Dokunan iletken küreler aynı potansiyele gelir: q<sub>K</sub>' / r<sub>K</sub> = q<sub>L</sub>' / r<sub>L</sub>, yani yük yarıçapla orantılı paylaşılır. Toplam yük {qK} μC korunur.", "q<sub>L</sub>' = {qK} · {rL} / ({rK} + {rL}) = {q2:1} μC.", "(Sık hata: yarıçapları farklı kürelerde yükü eşit paylaştırmak; sonuç {=qK/2} μC çıkardı.)"],
+          en: ["Touching conducting spheres reach the same potential: q<sub>K</sub>' / r<sub>K</sub> = q<sub>L</sub>' / r<sub>L</sub>, so the charge is shared in proportion to the radii. The total of {qK} μC is conserved.", "q<sub>L</sub>' = {qK} · {rL} / ({rK} + {rL}) = {q2:1} μC.", "(Common mistake: sharing equally although the radii differ; that would give {=qK/2} μC.)"],
+          de: ["Sich berührende leitende Kugeln erreichen dasselbe Potential: q<sub>K</sub>' / r<sub>K</sub> = q<sub>L</sub>' / r<sub>L</sub>, die Ladung verteilt sich also im Verhältnis der Radien. Die Gesamtladung von {qK} μC bleibt erhalten.", "q<sub>L</sub>' = {qK} · {rL} / ({rK} + {rL}) = {q2:1} μC.", "(Häufiger Fehler: gleich aufteilen trotz verschiedener Radien; das ergäbe {=qK/2} μC.)"] } },
+      { vars: { qK: { values: [12, 18, 24, 30, -12, -18] }, qL: { values: [-6, 0, 6, 12, -18] }, rK: { min: 1, max: 4 }, rL: { min: 1, max: 4 }, qKs: "(qK + qL) * rK / (rK + rL)" },
+        where: ["rK != rL", "qK + qL != 0", "qKs != 0", "qK + qL != qKs", "qKs * rK != (qK + qL) * rL"],
+        answer: "rL", decimals: 1, unit: "cm", distractors: ["rK + rL", "rK * rK / rL", "rK + 1", "rL + 1"],
+        text: T(
+          "Yarıçapı {rK} cm olan iletken K küresi {qK} μC, yarıçapı bilinmeyen iletken L küresi {qL} μC yüklüdür. Küreler dokundurulup ayrıldıktan sonra K'nin yükü {qKs} μC olarak ölçülüyor. L küresinin yarıçapı kaç cm'dir? (Küreler çevredeki cisimlerden uzaktadır.)",
+          "A conducting sphere K of radius {rK} cm carries {qK} μC and a conducting sphere L of unknown radius carries {qL} μC. After the spheres are touched and separated, K is measured to carry {qKs} μC. What is the radius of L in cm? (The spheres are far from other objects.)",
+          "Eine leitende Kugel K mit dem Radius {rK} cm trägt {qK} μC, eine leitende Kugel L mit unbekanntem Radius trägt {qL} μC. Nach Berühren und Trennen misst man auf K die Ladung {qKs} μC. Welchen Radius in cm hat L? (Die Kugeln sind weit von anderen Körpern entfernt.)"),
+        steps: { tr: ["Toplam yük korunur: Q = {qK} + ({qL}) = {=qK+qL} μC. Dokunduktan sonra yük yarıçapla orantılıdır: q<sub>K</sub>' / Q = r<sub>K</sub> / (r<sub>K</sub> + r<sub>L</sub>).", "{qKs} / {=qK+qL} = {rK} / ({rK} + r<sub>L</sub>) → {rK} + r<sub>L</sub> = {rK} · {=qK+qL} / {qKs} = {=rK*(qK+qL)/qKs:1}.", "r<sub>L</sub> = {=rK*(qK+qL)/qKs:1} − {rK} = {rL:1} cm."],
+          en: ["Total charge is conserved: Q = {qK} + ({qL}) = {=qK+qL} μC. After contact the charge is proportional to the radius: q<sub>K</sub>' / Q = r<sub>K</sub> / (r<sub>K</sub> + r<sub>L</sub>).", "{qKs} / {=qK+qL} = {rK} / ({rK} + r<sub>L</sub>) → {rK} + r<sub>L</sub> = {rK} · {=qK+qL} / {qKs} = {=rK*(qK+qL)/qKs:1}.", "r<sub>L</sub> = {=rK*(qK+qL)/qKs:1} − {rK} = {rL:1} cm."],
+          de: ["Die Gesamtladung bleibt erhalten: Q = {qK} + ({qL}) = {=qK+qL} μC. Nach dem Kontakt ist die Ladung proportional zum Radius: q<sub>K</sub>' / Q = r<sub>K</sub> / (r<sub>K</sub> + r<sub>L</sub>).", "{qKs} / {=qK+qL} = {rK} / ({rK} + r<sub>L</sub>) → {rK} + r<sub>L</sub> = {rK} · {=qK+qL} / {qKs} = {=rK*(qK+qL)/qKs:1}.", "r<sub>L</sub> = {=rK*(qK+qL)/qKs:1} − {rK} = {rL:1} cm."] } },
+      { vars: { qK: { values: [24, 36, 48, 60, -24, -36] }, rK: { values: [1, 2, 3] }, rL: { values: [2, 3, 4] }, rM: { values: [3, 4, 5, 6] }, qM: "qK * rM / (rK + rL + rM)" },
+        where: ["rK != rL", "rL != rM", "rK != rM", "qM == round(qM)", "qM != qK / 3", "qM != qK / 2"],
+        answer: "qM", decimals: 1, unit: "μC", distractors: ["qK / 3", "qK * rK / (rK + rL + rM)", "qK / 2", "qK * rM / (rL + rM)"],
+        text: T(
+          "Yarıçapları sırasıyla {rK} cm, {rL} cm ve {rM} cm olan iletken K, L, M küreleri yalıtkan ayaklar üzerindedir; yalnız K küresi {qK} μC yüklüdür. Üç küre aynı anda birbirine değecek biçimde bir araya getirilip ayrılıyor. M küresinin yükü kaç μC olur? (Küreler çevredeki cisimlerden uzaktadır.)",
+          "The conducting spheres K, L and M, of radii {rK} cm, {rL} cm and {rM} cm, stand on insulating stands; only K is charged, with {qK} μC. The three spheres are brought together so that all touch at once and are then separated. What is the charge on M in μC? (The spheres are far from other objects.)",
+          "Die leitenden Kugeln K, L und M mit den Radien {rK} cm, {rL} cm und {rM} cm stehen auf isolierenden Ständern; nur K ist mit {qK} μC geladen. Die drei Kugeln werden so zusammengebracht, dass sich alle gleichzeitig berühren, und danach getrennt. Welche Ladung in μC trägt M? (Die Kugeln sind weit von anderen Körpern entfernt.)"),
+        figure: (v, f) => {
+          const s = f.svg(340, 172), k = 9, cy = 62, g = 28, nn = (R) => (R < 14 ? 1 : R < 24 ? 3 : 6), xs = [26 + k * v.rK, 0, 0];
+          xs[1] = xs[0] + k * v.rK + k * v.rL + g; xs[2] = xs[1] + k * v.rL + k * v.rM + g;
+          [["K", v.rK, xs[0]], ["L", v.rL, xs[1]], ["M", v.rM, xs[2]]].forEach(([n, r, x]) => s.add(f.yukluKure(x, cy, k * r, n === "K" && k * r >= 14 ? (v.qK > 0 ? "+" : "−") : "", { n: nn(k * r) }), f.text(x, cy + k * v.rM + 16, n + ": " + r + " cm", { size: 12 })));
+          s.add(f.text(170, 160, f.t({ tr: "yalnız K yüklü: ", en: "only K charged: ", de: "nur K geladen: " }) + (v.qK > 0 ? "+" : "") + f.n(v.qK) + " μC", { size: 12 }));
+          return s;
+        },
+        steps: { tr: ["Aynı anda temas eden iletkenlerin potansiyeli eşittir; yük yarıçapla orantılı bölüşülür. Toplam yük {qK} μC, yarıçaplar toplamı {rK} + {rL} + {rM} = {=rK+rL+rM} cm.", "q<sub>M</sub> = {qK} · {rM} / {=rK+rL+rM} = {qM:1} μC.", "(Kontrol: q<sub>K</sub> = {=qK*rK/(rK+rL+rM):1}, q<sub>L</sub> = {=qK*rL/(rK+rL+rM):1} μC; toplam {qK} μC ✓.)"],
+          en: ["Conductors touching at once reach the same potential; the charge is shared in proportion to the radii. Total charge {qK} μC, sum of radii {rK} + {rL} + {rM} = {=rK+rL+rM} cm.", "q<sub>M</sub> = {qK} · {rM} / {=rK+rL+rM} = {qM:1} μC.", "(Check: q<sub>K</sub> = {=qK*rK/(rK+rL+rM):1}, q<sub>L</sub> = {=qK*rL/(rK+rL+rM):1} μC; total {qK} μC ✓.)"],
+          de: ["Sich gleichzeitig berührende Leiter haben dasselbe Potential; die Ladung verteilt sich im Verhältnis der Radien. Gesamtladung {qK} μC, Summe der Radien {rK} + {rL} + {rM} = {=rK+rL+rM} cm.", "q<sub>M</sub> = {qK} · {rM} / {=rK+rL+rM} = {qM:1} μC.", "(Kontrolle: q<sub>K</sub> = {=qK*rK/(rK+rL+rM):1}, q<sub>L</sub> = {=qK*rL/(rK+rL+rM):1} μC; Summe {qK} μC ✓.)"] } },
+      { vars: { rK: { values: [1, 2, 3, 4] }, rL: { values: [1, 2, 3, 4, 6, 8] }, o: "rL / rK" },
+        where: ["rK != rL", "o != 1", "o != rK / rL", "o != (rL / rK) ^ 2", "o != (rK / rL) ^ 2", "(rK / rL) ^ 2 != rK / rL"],
+        answer: "o", decimals: 2, distractors: ["rK / rL", "(rL / rK) ^ 2", "(rK / rL) ^ 2", "1"],
+        text: T(
+          "Yarıçapları {rK} cm ve {rL} cm olan iki iletken küre, uzun ve ince bir iletken telle birbirine bağlanmıştır; sistem yüklenmiştir ve çevredeki cisimlerden uzaktadır. Dengeye gelindiğinde K küresinin yüzeyindeki yük yoğunluğunun (σ = q / 4πr²) L küresinin yüzeyindeki yük yoğunluğuna oranı σ<sub>K</sub> / σ<sub>L</sub> kaçtır? (Telin yükü önemsizdir.)",
+          "Two conducting spheres of radii {rK} cm and {rL} cm are joined by a long thin conducting wire; the system is charged and far from other objects. In equilibrium, what is the ratio σ<sub>K</sub> / σ<sub>L</sub> of the surface charge density of K (σ = q / 4πr²) to that of L? (The charge on the wire is negligible.)",
+          "Zwei leitende Kugeln mit den Radien {rK} cm und {rL} cm sind durch einen langen dünnen leitenden Draht verbunden; das System ist geladen und weit von anderen Körpern entfernt. Wie groß ist im Gleichgewicht das Verhältnis σ<sub>K</sub> / σ<sub>L</sub> der Flächenladungsdichte von K (σ = q / 4πr²) zu der von L? (Die Ladung auf dem Draht ist vernachlässigbar.)"),
+        figure: (v, f) => {
+          const s = f.svg(340, 150), k = 6, cy = 52, nn = (R) => (R < 14 ? 1 : R < 24 ? 3 : 6), x1 = 30 + k * v.rK, x2 = 310 - k * v.rL;
+          s.add(f.line(x1 + k * v.rK, cy, x2 - k * v.rL, cy, "ln thick"), f.yukluKure(x1, cy, k * v.rK, k * v.rK >= 14 ? "+" : "", { n: nn(k * v.rK) }), f.yukluKure(x2, cy, k * v.rL, k * v.rL >= 14 ? "+" : "", { n: nn(k * v.rL) }),
+            f.text(x1, cy + 8 * k + 16, "K: " + v.rK + " cm", { size: 12 }), f.text(x2, cy + 8 * k + 16, "L: " + v.rL + " cm", { size: 12 }),
+            f.text(170, cy - 14, f.t({ tr: "iletken tel", en: "wire", de: "Draht" }), { size: 11, cls: "mut" }));
+          return s;
+        },
+        steps: { tr: ["Tel ile bağlı iletkenler aynı potansiyeldedir: k·q<sub>K</sub> / r<sub>K</sub> = k·q<sub>L</sub> / r<sub>L</sub> → q yarıçapla orantılıdır.", "σ = q / 4πr² ∝ r / r² = 1 / r. Bu yüzden σ<sub>K</sub> / σ<sub>L</sub> = r<sub>L</sub> / r<sub>K</sub>.", "σ<sub>K</sub> / σ<sub>L</sub> = {rL} / {rK} = {o:2}. Küçük küre yüzeyinde yük yoğunluğu daha büyüktür (sivri uçlarda yoğunluk büyük)."],
+          en: ["Conductors joined by a wire are at the same potential: k·q<sub>K</sub> / r<sub>K</sub> = k·q<sub>L</sub> / r<sub>L</sub> → q is proportional to the radius.", "σ = q / 4πr² ∝ r / r² = 1 / r. Hence σ<sub>K</sub> / σ<sub>L</sub> = r<sub>L</sub> / r<sub>K</sub>.", "σ<sub>K</sub> / σ<sub>L</sub> = {rL} / {rK} = {o:2}. The smaller sphere has the larger surface charge density (as at sharp points)."],
+          de: ["Durch einen Draht verbundene Leiter haben dasselbe Potential: k·q<sub>K</sub> / r<sub>K</sub> = k·q<sub>L</sub> / r<sub>L</sub> → q ist proportional zum Radius.", "σ = q / 4πr² ∝ r / r² = 1 / r. Also gilt σ<sub>K</sub> / σ<sub>L</sub> = r<sub>L</sub> / r<sub>K</sub>.", "σ<sub>K</sub> / σ<sub>L</sub> = {rL} / {rK} = {o:2}. Die kleinere Kugel hat die größere Flächenladungsdichte (wie an Spitzen)."] } },
+    ],
   });
 
   add({
@@ -1222,6 +1289,50 @@
       "A conducting sphere K with charge {q} μC is touched, one after another, to {n} identical uncharged conducting spheres and separated each time. What is the final charge on K in μC?",
       "Eine leitende Kugel K mit der Ladung {q} μC wird nacheinander einzeln mit {n} gleichen, ungeladenen leitenden Kugeln berührt und jeweils wieder getrennt. Welche Ladung in μC trägt K am Ende?",
     ),
+    // Kurgular: K ardışık nötr kürelere (özgün), ters soru, nötr kürelerdeki toplam yük, zincir (her küre bir sonrakine), hepsi aynı anda (nC)
+    scenarios: [
+      {},
+      { vars: { qs: { values: [2, 3, 4, 5, -2, -3, -4] }, n: { values: [3, 4] }, q: "qs * (2 ^ n)" },
+        where: [],
+        answer: "q", unit: "μC", distractors: ["qs * (n + 1)", "qs * n", "qs * 2 * n", "qs * (2 ^ n - 1)"],
+        text: T(
+          "Yüklü bir iletken K küresi, kendisiyle özdeş ve yüksüz {n} iletken küreye sırayla tek tek dokundurulup her seferinde ayrılıyor. Son durumda K küresinin yükü {qs} μC olduğuna göre K'nin ilk yükü kaç μC'dir?",
+          "A charged conducting sphere K is touched, one after another, to {n} identical uncharged conducting spheres and separated each time. The final charge on K is {qs} μC. What was the initial charge of K in μC?",
+          "Eine geladene leitende Kugel K wird nacheinander einzeln mit {n} gleichen, ungeladenen leitenden Kugeln berührt und jeweils wieder getrennt. Am Ende trägt K {qs} μC. Welche Anfangsladung in μC hatte K?"),
+        steps: { tr: ["Yüksüz özdeş küreye dokunan K, her seferinde yükünün yarısını verir: {n} dokunuştan sonra q' = q / 2<sup>{n}</sup>.", "Ters çözülür: q = q' · 2<sup>{n}</sup> = {qs} · {=2^n}.", "q = {q} μC. Kontrol: {q} / {=2^n} = {qs} μC ✓."],
+          en: ["Each time K touches an uncharged identical sphere it gives away half of its charge: after {n} contacts q' = q / 2<sup>{n}</sup>.", "Solving backwards: q = q' · 2<sup>{n}</sup> = {qs} · {=2^n}.", "q = {q} μC. Check: {q} / {=2^n} = {qs} μC ✓."],
+          de: ["Bei jeder Berührung mit einer ungeladenen gleichen Kugel gibt K die Hälfte seiner Ladung ab: nach {n} Berührungen gilt q' = q / 2<sup>{n}</sup>.", "Rückwärts gerechnet: q = q' · 2<sup>{n}</sup> = {qs} · {=2^n}.", "q = {q} μC. Kontrolle: {q} / {=2^n} = {qs} μC ✓."] } },
+      { vars: { q: { values: [64, 96, 128, -64, -96, -128] }, n: { values: [2, 3, 4] }, qs: "q - q / (2 ^ n)" },
+        where: [],
+        answer: "qs", unit: "μC", distractors: ["q / (2 ^ n)", "q / (n + 1)", "q * n / (n + 1)", "q / 2"],
+        text: T(
+          "Yükü {q} μC olan iletken bir K küresi, kendisiyle özdeş ve yüksüz {n} iletken küreye sırayla tek tek dokundurulup her seferinde ayrılıyor. Son durumda bu {n} yüksüz kürenin toplam yükü kaç μC olur?",
+          "A conducting sphere K with charge {q} μC is touched, one after another, to {n} identical uncharged conducting spheres and separated each time. What is the total charge on these {n} spheres at the end, in μC?",
+          "Eine leitende Kugel K mit der Ladung {q} μC wird nacheinander einzeln mit {n} gleichen, ungeladenen leitenden Kugeln berührt und jeweils getrennt. Welche Gesamtladung in μC tragen diese {n} Kugeln am Ende?"),
+        steps: { tr: ["Yüksüz özdeş küreye dokunan K her seferinde yükünün yarısını verir: {n} dokunuştan sonra K'de q / 2<sup>{n}</sup> = {=q/2^n:2} μC kalır.", "Yük korunur: toplam yük {q} μC olduğundan diğer {n} kürede toplam q − q / 2<sup>{n}</sup> bulunur.", "{q} − {=q/2^n:2} = {qs} μC."],
+          en: ["Each time K touches an uncharged identical sphere it gives away half of its charge: after {n} contacts K keeps q / 2<sup>{n}</sup> = {=q/2^n:2} μC.", "Charge is conserved: the total is {q} μC, so the other {n} spheres together hold q − q / 2<sup>{n}</sup>.", "{q} − {=q/2^n:2} = {qs} μC."],
+          de: ["Bei jeder Berührung mit einer ungeladenen gleichen Kugel gibt K die Hälfte seiner Ladung ab: nach {n} Berührungen behält K q / 2<sup>{n}</sup> = {=q/2^n:2} μC.", "Die Ladung bleibt erhalten: Die Gesamtladung ist {q} μC, also tragen die anderen {n} Kugeln zusammen q − q / 2<sup>{n}</sup>.", "{q} − {=q/2^n:2} = {qs} μC."] } },
+      { vars: { q: { values: [64, 96, 128, -64, -96, -128] }, n: { values: [4, 5] }, qs: "q / (2 ^ n)" },
+        where: [],
+        answer: "qs", unit: "μC", distractors: ["q / n", "q / (n + 1)", "q / (2 ^ (n - 1))", "q / 2"],
+        text: T(
+          "Yalıtkan ayaklar üzerinde özdeş, iletken K, L₁, L₂, … küreleri sıra sıra dizilmiştir; yalnız K'nin yükü vardır: {q} μC. K ile L₁, sonra L₁ ile L₂, sonra L₂ ile L₃ … dokundurulup her seferinde ayrılıyor. Son sırada {n}. küre olan L<sub>{n}</sub> ile dokunma yapıldıktan sonra L<sub>{n}</sub>'nin yükü kaç μC olur?",
+          "Identical conducting spheres K, L₁, L₂, … stand in a row on insulating stands; only K is charged: {q} μC. K is touched to L₁, then L₁ to L₂, then L₂ to L₃ and so on, separating each time. The last contact is made with the {n}th sphere L<sub>{n}</sub>. What is the charge on L<sub>{n}</sub> afterwards, in μC?",
+          "Gleiche leitende Kugeln K, L₁, L₂, … stehen in einer Reihe auf isolierenden Ständern; nur K ist geladen: {q} μC. K wird mit L₁ berührt, dann L₁ mit L₂, dann L₂ mit L₃ usw., jeweils mit Trennung. Der letzte Kontakt erfolgt mit der {n}. Kugel L<sub>{n}</sub>. Welche Ladung in μC trägt L<sub>{n}</sub> danach?"),
+        steps: { tr: ["Her dokunmada ikisinin ortak yükü eşit paylaşılır; bu sefer paylaşılan yük bir sonraki küreye taşınır.", "K–L₁: q / 2 = {=q/2} μC. L₁–L₂: {=q/2} / 2 = {=q/4} μC. Her adımda yük yarıya iner.", "{n} dokunuştan sonra L<sub>{n}</sub>'nin yükü q / 2<sup>{n}</sup> = {q} / {=2^n} = {qs} μC."],
+          en: ["At every contact the shared charge is split equally; this time the shared charge is carried on to the next sphere.", "K–L₁: q / 2 = {=q/2} μC. L₁–L₂: {=q/2} / 2 = {=q/4} μC. The charge is halved at every step.", "After {n} contacts the charge on L<sub>{n}</sub> is q / 2<sup>{n}</sup> = {q} / {=2^n} = {qs} μC."],
+          de: ["Bei jeder Berührung wird die gemeinsame Ladung gleichmäßig geteilt; diesmal wird sie zur nächsten Kugel weitergetragen.", "K–L₁: q / 2 = {=q/2} μC. L₁–L₂: {=q/2} / 2 = {=q/4} μC. Die Ladung halbiert sich in jedem Schritt.", "Nach {n} Berührungen trägt L<sub>{n}</sub> die Ladung q / 2<sup>{n}</sup> = {q} / {=2^n} = {qs} μC."] } },
+      { vars: { q: { values: [60, 120, 180, -60, -120, -180] }, n: { values: [2, 3, 4] }, qs: "q / (n + 1)" },
+        where: [],
+        answer: "qs", unit: "nC", distractors: ["q / (2 ^ n)", "q / n", "q / (2 * n)", "q / 2"],
+        text: T(
+          "Yükü {q} nC olan iletken bir K küresi, kendisiyle özdeş ve yüksüz {n} iletken küre ile aynı anda birbirine değecek biçimde bir araya getirilip ayrılıyor. Ayrıldıktan sonra her bir kürenin yükü kaç nC olur?",
+          "A conducting sphere K with charge {q} nC is brought together with {n} identical uncharged conducting spheres so that all of them touch at once, and then they are separated. What is the charge on each sphere afterwards, in nC?",
+          "Eine leitende Kugel K mit der Ladung {q} nC wird mit {n} gleichen, ungeladenen leitenden Kugeln so zusammengebracht, dass sich alle gleichzeitig berühren, und danach getrennt. Welche Ladung in nC trägt jede Kugel danach?"),
+        steps: { tr: ["Aynı anda temas eden özdeş iletkenlerde toplam yük kürelere eşit bölüşülür; yük korunur.", "Küre sayısı: 1 + {n} = {=n+1}; toplam yük {q} nC.", "Her birinin yükü: {q} / {=n+1} = {qs} nC. (Tek tek dokundurulsaydı K'de yalnız {=q/2^n:2} nC kalırdı.)"],
+          en: ["When identical conductors touch all at once, the total charge is divided equally among them; charge is conserved.", "Number of spheres: 1 + {n} = {=n+1}; total charge {q} nC.", "Charge on each: {q} / {=n+1} = {qs} nC. (If they were touched one by one, K would keep only {=q/2^n:2} nC.)"],
+          de: ["Berühren sich gleiche Leiter gleichzeitig, teilt sich die Gesamtladung gleichmäßig auf; die Ladung bleibt erhalten.", "Anzahl der Kugeln: 1 + {n} = {=n+1}; Gesamtladung {q} nC.", "Ladung jeder Kugel: {q} / {=n+1} = {qs} nC. (Bei einzelner Berührung behielte K nur {=q/2^n:2} nC.)"] } },
+    ],
   });
 
   add({
@@ -1237,6 +1348,54 @@
       "Point charges K (+{q1} μC) and L (+{q2} μC) are fixed {d} cm apart. A third charged object is placed on the segment between K and L. How far from K, in cm, must it be placed so that the net electric force on it is zero?",
       "Die Punktladungen K (+{q1} μC) und L (+{q2} μC) sind im Abstand {d} cm fest angebracht. Ein dritter geladener Körper wird auf die Strecke zwischen K und L gebracht. In welchem Abstand von K in cm muss er liegen, damit die resultierende elektrische Kraft auf ihn null ist?",
     ),
+    // Kurgular: ara nokta (özgün), ters soru (yük), zıt işaretli yüklerde dış nokta, üç yükün de dengesi, elektrik alanın sıfır olduğu nokta (nC)
+    scenarios: [
+      {},
+      { vars: { s: { min: 1, max: 6 }, q1: "pick(s, 1, 4, 1, 4, 9, 9)", q2: "pick(s, 4, 1, 9, 9, 4, 1)", d: { values: [60, 120] }, x: "d * sqrt(q1) / (sqrt(q1) + sqrt(q2))",
+          d1: "q1 * (d - x) / x", d2: "q1 * x / (d - x)", d3: "q1 * (x / (d - x)) ^ 2", d4: "q1 * d / x" },
+        where: farkli(["q2", "d1", "d2", "d3", "d4"], 0.02),
+        answer: "q2", decimals: 2, unit: "μC", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Aralarında {d} cm uzaklık bulunan noktasal K (+{q1} μC) ve L cisimleri sabitlenmiştir; ikisi de pozitif yüklüdür. K ile L arasındaki doğru parçası üzerinde, K'ye {x} cm uzaklıktaki noktaya konan küçük bir yüke etki eden net elektriksel kuvvet sıfırdır. L cisminin yükü kaç μC'dir?",
+          "Point objects K (+{q1} μC) and L are fixed {d} cm apart; both are positively charged. A small charge placed on the segment between them, {x} cm from K, feels zero net electric force. What is the charge of L in μC?",
+          "Die Punktkörper K (+{q1} μC) und L sind im Abstand {d} cm befestigt; beide sind positiv geladen. Eine kleine Ladung auf der Strecke zwischen ihnen, {x} cm von K entfernt, erfährt keine resultierende elektrische Kraft. Welche Ladung in μC hat L?"),
+        steps: { tr: ["Kuvvetin sıfır olduğu noktada iki kuvvet eşit büyüklüktedir: k·q<sub>K</sub>·q / x² = k·q<sub>L</sub>·q / (d − x)². Test yükü sadeleşir.", "q<sub>L</sub> = q<sub>K</sub> · ((d − x) / x)² = {q1} · (({d} − {x}) / {x})² = {q1} · {=((d-x)/x)^2:2}.", "q<sub>L</sub> = {q2} μC. (Sık hata: uzaklık oranının karesini almamak.)"],
+          en: ["At the zero-force point the two forces are equal in magnitude: k·q<sub>K</sub>·q / x² = k·q<sub>L</sub>·q / (d − x)². The test charge cancels.", "q<sub>L</sub> = q<sub>K</sub> · ((d − x) / x)² = {q1} · (({d} − {x}) / {x})² = {q1} · {=((d-x)/x)^2:2}.", "q<sub>L</sub> = {q2} μC. (Common mistake: forgetting to square the distance ratio.)"],
+          de: ["Am Punkt ohne Kraft sind die beiden Kräfte betragsgleich: k·q<sub>K</sub>·q / x² = k·q<sub>L</sub>·q / (d − x)². Die Probeladung kürzt sich.", "q<sub>L</sub> = q<sub>K</sub> · ((d − x) / x)² = {q1} · (({d} − {x}) / {x})² = {q1} · {=((d-x)/x)^2:2}.", "q<sub>L</sub> = {q2} μC. (Häufiger Fehler: das Abstandsverhältnis nicht quadrieren.)"] } },
+      { vars: { s: { min: 1, max: 6 }, qb: "pick(s, 4, 9, 9, 16, 16, 25)", qs: "pick(s, 1, 1, 4, 9, 1, 9)", d: { values: [30, 60] }, x: "d * sqrt(qs) / (sqrt(qb) - sqrt(qs))",
+          d1: "d * sqrt(qs) / (sqrt(qb) + sqrt(qs))", d2: "d * qs / (qb - qs)", d3: "d / 2", d4: "d * qs / (qb + qs)" },
+        where: farkli(["x", "d1", "d2", "d3", "d4"], 0.1),
+        answer: "x", decimals: 1, unit: "cm", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Noktasal K (+{qb} μC) ve L (−{qs} μC) cisimleri aralarında {d} cm uzaklık olacak biçimde sabitlenmiştir. K ile L'yi birleştiren doğrunun L tarafındaki uzantısı üzerine yüklü üçüncü bir cisim konuyor. Bu cisme etki eden net elektriksel kuvvetin sıfır olması için cisim L'den kaç cm uzağa konmalıdır?",
+          "Point objects K (+{qb} μC) and L (−{qs} μC) are fixed {d} cm apart. A third charged object is placed on the extension of the line KL beyond L. How far from L, in cm, must it be placed so that the net electric force on it is zero?",
+          "Die Punktkörper K (+{qb} μC) und L (−{qs} μC) sind im Abstand {d} cm befestigt. Ein dritter geladener Körper wird auf der Verlängerung der Geraden KL hinter L angebracht. In welchem Abstand von L in cm muss er liegen, damit die resultierende elektrische Kraft auf ihn null ist?"),
+        steps: { tr: ["Zıt işaretli yüklerin arasında kuvvetler aynı yönlüdür; sıfır nokta dışarıda, küçük yükün (L) yanındadır. Cisim L'den x uzaktadır: K'ye uzaklığı {d} + x.", "k·{qb} / ({d} + x)² = k·{qs} / x² → x / ({d} + x) = √({qs} / {qb}) = {=sqrt(qs/qb):2}.", "x = {d} · √{qs} / (√{qb} − √{qs}) = {x:1} cm."],
+          en: ["Between opposite charges the forces point the same way; the zero point lies outside, next to the smaller charge (L). Let the object be x from L, so {d} + x from K.", "k·{qb} / ({d} + x)² = k·{qs} / x² → x / ({d} + x) = √({qs} / {qb}) = {=sqrt(qs/qb):2}.", "x = {d} · √{qs} / (√{qb} − √{qs}) = {x:1} cm."],
+          de: ["Zwischen ungleichnamigen Ladungen zeigen die Kräfte in dieselbe Richtung; der Nullpunkt liegt außerhalb, neben der kleineren Ladung (L). Der Körper sei x von L entfernt, also {d} + x von K.", "k·{qb} / ({d} + x)² = k·{qs} / x² → x / ({d} + x) = √({qs} / {qb}) = {=sqrt(qs/qb):2}.", "x = {d} · √{qs} / (√{qb} − √{qs}) = {x:1} cm."] } },
+      { vars: { s: { min: 1, max: 6 }, q1: "pick(s, 1, 4, 9, 4, 9, 16)", q2: "pick(s, 4, 9, 16, 4, 9, 16)", d: { values: [20, 30, 40, 60] }, q3: "q1 * q2 / (sqrt(q1) + sqrt(q2)) ^ 2",
+          d1: "q1 * q2 / (q1 + q2)", d2: "(q1 + q2) / 2", d3: "sqrt(q1 * q2)", d4: "q1 * q2 / (sqrt(q1) + sqrt(q2))" },
+        where: farkli(["q3", "d1", "d2", "d3", "d4"], 0.02),
+        answer: "q3", decimals: 2, unit: "μC", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Aynı doğru üzerinde, aralarında {d} cm uzaklık bulunan K (+{q1} μC) ve L (+{q2} μC) noktasal yükleri serbesttir. İkisinin arasına üçüncü bir M yükü, her üç yük de dengede kalacak biçimde yerleştiriliyor. M yükünün büyüklüğü kaç μC'dir? (Yerçekimi ve sürtünme önemsizdir.)",
+          "The point charges K (+{q1} μC) and L (+{q2} μC) are free and lie on one line {d} cm apart. A third charge M is placed between them so that all three charges are in equilibrium. What is the magnitude of M in μC? (Gravity and friction are negligible.)",
+          "Die Punktladungen K (+{q1} μC) und L (+{q2} μC) sind frei beweglich und liegen im Abstand {d} cm auf einer Geraden. Zwischen ihnen wird eine dritte Ladung M so platziert, dass alle drei Ladungen im Gleichgewicht sind. Wie groß ist die Ladung M in μC? (Schwerkraft und Reibung sind vernachlässigbar.)"),
+        steps: { tr: ["M'nin dengede olması için K ve L'nin M'ye uyguladığı kuvvetler eşit olmalıdır: M, K'dan x = {d} · √{q1} / (√{q1} + √{q2}) = {=d*sqrt(q1)/(sqrt(q1)+sqrt(q2)):2} cm uzaktadır.", "K'nin dengesi için L'nin itmesi M'nin çekmesine eşit olmalıdır (M zıt işaretlidir): k·{q1}·{q2} / {d}² = k·{q1}·q<sub>M</sub> / x².", "q<sub>M</sub> = {q2} · (x / {d})² = {q2} · {=(sqrt(q1)/(sqrt(q1)+sqrt(q2)))^2:3} = {q3:2} μC. M negatif işaretlidir; sonuç d'den bağımsızdır."],
+          en: ["For M to be in equilibrium the forces from K and L on it must be equal: M is x = {d} · √{q1} / (√{q1} + √{q2}) = {=d*sqrt(q1)/(sqrt(q1)+sqrt(q2)):2} cm from K.", "For K to be in equilibrium, L's repulsion must equal M's attraction (M has the opposite sign): k·{q1}·{q2} / {d}² = k·{q1}·q<sub>M</sub> / x².", "q<sub>M</sub> = {q2} · (x / {d})² = {q2} · {=(sqrt(q1)/(sqrt(q1)+sqrt(q2)))^2:3} = {q3:2} μC. M is negative; the result does not depend on d."],
+          de: ["Damit M im Gleichgewicht ist, müssen die Kräfte von K und L auf M gleich sein: M liegt x = {d} · √{q1} / (√{q1} + √{q2}) = {=d*sqrt(q1)/(sqrt(q1)+sqrt(q2)):2} cm von K entfernt.", "Damit K im Gleichgewicht ist, muss die Abstoßung durch L gleich der Anziehung durch M sein (M hat das entgegengesetzte Vorzeichen): k·{q1}·{q2} / {d}² = k·{q1}·q<sub>M</sub> / x².", "q<sub>M</sub> = {q2} · (x / {d})² = {q2} · {=(sqrt(q1)/(sqrt(q1)+sqrt(q2)))^2:3} = {q3:2} μC. M ist negativ; das Ergebnis hängt nicht von d ab."] } },
+      { vars: { s: { min: 1, max: 6 }, q1: "pick(s, 1, 4, 1, 4, 9, 9)", q2: "pick(s, 4, 1, 9, 9, 4, 1)", d: { values: [20, 30, 40, 60] }, x: "d * sqrt(q1) / (sqrt(q1) + sqrt(q2))",
+          d1: "d * q1 / (q1 + q2)", d2: "d / 2", d3: "d * sqrt(q2) / (sqrt(q1) + sqrt(q2))", d4: "d * q2 / (q1 + q2)" },
+        where: farkli(["x", "d1", "d2", "d3", "d4"], 0.1),
+        answer: "x", decimals: 1, unit: "cm",  distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Yalıtkan bir zeminde aralarında {d} cm uzaklık bulunan K (+{q1} nC) ve L (+{q2} nC) noktasal yükleri sabitlenmiştir. K ile L'yi birleştiren doğru parçası üzerinde, bileşke elektrik alanın sıfır olduğu nokta K'dan kaç cm uzaktadır?",
+          "Point charges K (+{q1} nC) and L (+{q2} nC) are fixed on an insulating floor {d} cm apart. On the segment joining K and L, how far from K, in cm, is the point where the resultant electric field is zero?",
+          "Die Punktladungen K (+{q1} nC) und L (+{q2} nC) sind im Abstand {d} cm auf einem isolierenden Boden befestigt. Wie weit von K entfernt (in cm) liegt auf der Verbindungsstrecke KL der Punkt, an dem das resultierende elektrische Feld null ist?"),
+        steps: { tr: ["İki aynı işaretli yükün arasında alan vektörleri zıt yönlüdür; E = k·q / r² olduğundan bileşke alan büyüklükler eşit olunca sıfırdır.", "k·{q1} / x² = k·{q2} / ({d} − x)² → x / ({d} − x) = √({q1} / {q2}) = {=sqrt(q1/q2):2}.", "x = {d} · √{q1} / (√{q1} + √{q2}) = {x:1} cm. Nokta küçük yüke daha yakındır."],
+          en: ["Between two charges of the same sign the field vectors point in opposite directions; with E = k·q / r² the resultant field vanishes where the magnitudes are equal.", "k·{q1} / x² = k·{q2} / ({d} − x)² → x / ({d} − x) = √({q1} / {q2}) = {=sqrt(q1/q2):2}.", "x = {d} · √{q1} / (√{q1} + √{q2}) = {x:1} cm. The point is closer to the smaller charge."],
+          de: ["Zwischen zwei gleichnamigen Ladungen zeigen die Feldvektoren in entgegengesetzte Richtungen; mit E = k·q / r² verschwindet das Gesamtfeld, wo die Beträge gleich sind.", "k·{q1} / x² = k·{q2} / ({d} − x)² → x / ({d} − x) = √({q1} / {q2}) = {=sqrt(q1/q2):2}.", "x = {d} · √{q1} / (√{q1} + √{q2}) = {x:1} cm. Der Punkt liegt näher an der kleineren Ladung."] } },
+    ],
   });
 
   add({

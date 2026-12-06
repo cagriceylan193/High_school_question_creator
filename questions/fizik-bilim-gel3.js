@@ -369,6 +369,132 @@
       }));
       return s;
     },
+    // Kurgular: 1 bakır tel (g/m), 2 sıvı + ölçü kabı (özkütle), 3 kablo makarası (kg, 100 m), 4 çanta + kitaplar (g/kitap), 5 bakır tel, grafiğin ötesine okuma
+    scenarios: [
+      {},
+      {
+        vars: {
+          m0: { values: [40, 50, 60, 80, 100] }, rho: { values: [0.7, 0.8, 0.9, 1.2, 1.3, 1.5, 1.8] }, Lx: { values: [50, 100, 150, 200, 250] },
+          m1: "m0 + rho * Lx", A: "rho", d1: "m1 / Lx", d2: "Lx / (m1 - m0)", d3: "rho * 10", d4: "m0 / Lx",
+        },
+        where: ["abs(rho * Lx - round(rho * Lx)) < 0.000001", "rho * Lx >= 0.4 * m0", ...distinct(["A", "d1", "d2", "d3", "d4"], 2)],
+        answer: "A", decimals: 2, unit: "g/cm³", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir öğrenci, boş bir ölçü kabına farklı hacimlerde aynı sıvıdan koyarak kabı her seferinde tartıyor. Kap + sıvı toplam kütlesinin (m) sıvı hacmine (V) bağlı grafiği şekildeki gibidir. Buna göre bu sıvının özkütlesi kaç g/cm³'tür?",
+          "A student pours different volumes of the same liquid into an empty measuring container and weighs it each time. The graph shows the total mass of container + liquid (m) against the liquid volume (V). What is the density of this liquid in g/cm³?",
+          "Ein Schüler füllt verschiedene Volumen derselben Flüssigkeit in ein leeres Messgefäß und wiegt es jedes Mal. Das Diagramm zeigt die Gesamtmasse von Gefäß + Flüssigkeit (m) in Abhängigkeit vom Flüssigkeitsvolumen (V). Wie groß ist die Dichte dieser Flüssigkeit in g/cm³?"),
+        figure: (v, f) => {
+          const s = f.svg(330, 210), xmax = v.Lx * 1.3, ytop = v.m0 + v.rho * xmax;
+          s.add(f.graph({ x: 50, y: 30, w: 200, h: 140, xmax, ymin: 0, ymax: ytop * 1.12, xticks: [v.Lx], yticks: [v.m0, v.m1],
+            fx: (t) => f.n(t), fy: (y) => f.n(y), xLabel: "V (cm³)", yLabel: "m (g)", pts: [[0, v.m0], [xmax, ytop]] }));
+          return s;
+        },
+        steps: {
+          tr: ["V = 0'da grafiğin değeri boş kabın kütlesidir: {m0} g. Bu kütle sıvıya ait değildir.",
+            "Eğim = Δm / ΔV = ({m1} − {m0}) g / {Lx} cm³ = {rho} g/cm³. Özkütle ρ = m / V olduğundan eğim sıvının özkütlesidir.",
+            "(Sık hatalar: kabın kütlesini çıkarmadan m / V almak: {m1} / {Lx} = {=m1/Lx:2}; oranı ters yazmak; birimi yanlış dönüştürmek.)"],
+          en: ["The value of the graph at V = 0 is the mass of the empty container: {m0} g. It does not belong to the liquid.",
+            "Slope = Δm / ΔV = ({m1} − {m0}) g / {Lx} cm³ = {rho} g/cm³. Since density ρ = m / V, the slope is the density of the liquid.",
+            "(Common mistakes: taking m / V without removing the container: {m1} / {Lx} = {=m1/Lx:2}; inverting the ratio; converting the unit wrongly.)"],
+          de: ["Der Wert bei V = 0 ist die Masse des leeren Gefäßes: {m0} g. Er gehört nicht zur Flüssigkeit.",
+            "Steigung = Δm / ΔV = ({m1} − {m0}) g / {Lx} cm³ = {rho} g/cm³. Wegen ρ = m / V ist die Steigung die Dichte der Flüssigkeit.",
+            "(Häufige Fehler: m / V ohne Abzug des Gefäßes: {m1} / {Lx} = {=m1/Lx:2}; den Quotienten umkehren; die Einheit falsch umrechnen.)"],
+        },
+      },
+      {
+        vars: {
+          m0: { values: [8, 10, 12, 15, 20] }, lam: { values: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5] }, Lx: { values: [50, 100, 150, 200, 250] },
+          m1: "m0 + lam * Lx", A: "lam * 100", d1: "lam", d2: "m1 / Lx * 100", d3: "lam * 10", d4: "lam * 1000",
+        },
+        where: ["abs(10 * lam * Lx - round(10 * lam * Lx)) < 0.000001", "lam * Lx >= 0.25 * m0", ...distinct(["A", "d1", "d2", "d3", "d4"], 2)],
+        answer: "A", decimals: 2, unit: "kg",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir elektrik firması, aynı makaraya sarılı bakır kablodan farklı uzunluklarda açıp makarayla birlikte tartıyor. Makara + açılan kablo toplam kütlesinin (m) kablo uzunluğuna (L) bağlı grafiği şekildeki gibidir. Buna göre bu kablonun 100 metresinin kütlesi kaç kg'dır?",
+          "An electrical company unwinds different lengths of copper cable from the same drum and weighs the drum together with the unwound cable. The graph shows the total mass of drum + unwound cable (m) against the cable length (L). What is the mass of 100 metres of this cable in kg?",
+          "Eine Elektrofirma wickelt verschiedene Längen Kupferkabel von derselben Trommel ab und wiegt die Trommel samt abgewickeltem Kabel. Das Diagramm zeigt die Gesamtmasse von Trommel + abgewickeltem Kabel (m) in Abhängigkeit von der Kabellänge (L). Wie groß ist die Masse von 100 Metern dieses Kabels in kg?"),
+        figure: (v, f) => {
+          const s = f.svg(330, 210), xmax = v.Lx * 1.3, ytop = v.m0 + v.lam * xmax;
+          s.add(f.graph({ x: 50, y: 30, w: 200, h: 140, xmax, ymin: 0, ymax: ytop * 1.12, xticks: [v.Lx], yticks: [v.m0, v.m1],
+            fx: (t) => f.n(t), fy: (y) => f.n(y), xLabel: "L (m)", yLabel: "m (kg)", pts: [[0, v.m0], [xmax, ytop]] }));
+          return s;
+        },
+        steps: {
+          tr: ["L = 0'da grafiğin değeri makaranın kütlesidir: {m0} kg. Kablo kütlesine dahil edilmez.",
+            "Eğim = Δm / ΔL = ({m1} − {m0}) kg / {Lx} m = {lam} kg/m. Bu, 1 m kablonun kütlesidir.",
+            "100 m kablonun kütlesi {lam} · 100 = {A:2} kg. (Sık hatalar: 1 m'nin kütlesini cevap sanmak ({lam}); makarayı çıkarmadan m / L almak: {m1} / {Lx} · 100 = {=m1/Lx*100:2}; çarpanı 10 ya da 1000 almak.)"],
+          en: ["The value of the graph at L = 0 is the mass of the drum: {m0} kg. It does not belong to the cable.",
+            "Slope = Δm / ΔL = ({m1} − {m0}) kg / {Lx} m = {lam} kg/m. This is the mass of 1 m of cable.",
+            "The mass of 100 m of cable is {lam} · 100 = {A:2} kg. (Common mistakes: giving the mass of 1 m ({lam}); taking m / L without removing the drum: {m1} / {Lx} · 100 = {=m1/Lx*100:2}; multiplying by 10 or 1000.)"],
+          de: ["Der Wert bei L = 0 ist die Masse der Trommel: {m0} kg. Sie gehört nicht zum Kabel.",
+            "Steigung = Δm / ΔL = ({m1} − {m0}) kg / {Lx} m = {lam} kg/m. Das ist die Masse von 1 m Kabel.",
+            "Die Masse von 100 m Kabel ist {lam} · 100 = {A:2} kg. (Häufige Fehler: die Masse von 1 m angeben ({lam}); m / L ohne Abzug der Trommel: {m1} / {Lx} · 100 = {=m1/Lx*100:2}; mit 10 oder 1000 multiplizieren.)"],
+        },
+      },
+      {
+        vars: {
+          m0: { values: [0.8, 1, 1.2, 1.5, 2] }, kb: { values: [0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8] }, nx: { values: [4, 5, 6, 8, 10] },
+          m1: "m0 + kb * nx", A: "kb * 1000", d1: "kb", d2: "m1 / nx * 1000", d3: "kb * 100", d4: "m1 * 1000",
+        },
+        where: ["abs(100 * kb * nx - round(100 * kb * nx)) < 0.000001", "kb * nx >= 0.8 * m0", ...distinct(["A", "d1", "d2", "d3", "d4"], 2)],
+        answer: "A", decimals: 0, unit: "g",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir öğrenci, aynı kitaplardan farklı sayıda alıp boş bir okul çantasına koyarak çantayı her seferinde tartıyor. Çanta + kitaplar toplam kütlesinin (m) kitap sayısına (n) bağlı grafiği şekildeki gibidir. Kitapların hepsi birbirinin aynıysa bir kitabın kütlesi kaç g'dır?",
+          "A student puts different numbers of identical books into an empty school bag and weighs the bag each time. The graph shows the total mass of bag + books (m) against the number of books (n). What is the mass of one book in g?",
+          "Eine Schülerin legt verschieden viele gleiche Bücher in eine leere Schultasche und wiegt die Tasche jedes Mal. Das Diagramm zeigt die Gesamtmasse von Tasche + Büchern (m) in Abhängigkeit von der Buchanzahl (n). Wie groß ist die Masse eines Buches in g?"),
+        figure: (v, f) => {
+          const s = f.svg(330, 210), xmax = v.nx * 1.3, ytop = v.m0 + v.kb * xmax;
+          s.add(f.graph({ x: 50, y: 30, w: 200, h: 140, xmax, ymin: 0, ymax: ytop * 1.12, xticks: [v.nx], yticks: [v.m0, v.m1],
+            fx: (t) => f.n(t), fy: (y) => f.n(y), xLabel: "n", yLabel: "m (kg)", pts: [[0, v.m0], [xmax, ytop]] }));
+          return s;
+        },
+        steps: {
+          tr: ["n = 0'da grafiğin değeri boş çantanın kütlesidir: {m0} kg.",
+            "Eğim = Δm / Δn = ({m1} − {m0}) kg / {nx} = {kb} kg/kitap. Bu bir kitabın kütlesidir.",
+            "1 kg = 1000 g olduğundan {kb} · 1000 = {A} g. (Sık hatalar: kg'ı g'a çevirmemek ({kb}); çantayı çıkarmadan m / n: {m1} / {nx} · 1000 = {=m1/nx*1000:0} g; 100 ile çarpmak.)"],
+          en: ["The value of the graph at n = 0 is the mass of the empty bag: {m0} kg.",
+            "Slope = Δm / Δn = ({m1} − {m0}) kg / {nx} = {kb} kg/book. This is the mass of one book.",
+            "Since 1 kg = 1000 g, {kb} · 1000 = {A} g. (Common mistakes: not converting kg to g ({kb}); m / n without removing the bag: {m1} / {nx} · 1000 = {=m1/nx*1000:0} g; multiplying by 100.)"],
+          de: ["Der Wert bei n = 0 ist die Masse der leeren Tasche: {m0} kg.",
+            "Steigung = Δm / Δn = ({m1} − {m0}) kg / {nx} = {kb} kg/Buch. Das ist die Masse eines Buches.",
+            "Wegen 1 kg = 1000 g ist {kb} · 1000 = {A} g. (Häufige Fehler: kg nicht in g umrechnen ({kb}); m / n ohne Abzug der Tasche: {m1} / {nx} · 1000 = {=m1/nx*1000:0} g; mit 100 multiplizieren.)"],
+        },
+      },
+      {
+        vars: {
+          m0: { values: [20, 24, 25, 30, 36, 40, 45, 50] }, lam: { values: [0.04, 0.05, 0.06, 0.08, 0.1, 0.12, 0.15, 0.2] }, Lx: { values: [50, 80, 100, 120, 150, 200] },
+          m1: "m0 + lam * Lx", A: "m0 + lam * 300", d1: "lam * 300", d2: "m0 + lam * 3", d3: "m1 * 300 / Lx", d4: "m0 + lam * 30",
+        },
+        where: ["abs(lam * Lx - round(lam * Lx)) < 0.000001", "lam * Lx >= 0.25 * m0", ...distinct(["A", "d1", "d2", "d3", "d4"], 2)],
+        answer: "A", decimals: 2, unit: "g",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir öğrenci, aynı makaradan kesilmiş farklı uzunluklardaki bakır tel parçalarını, her seferinde aynı boş kabın içine koyarak tartıyor. Kap + tel toplam kütlesinin (m) tel uzunluğuna (L) bağlı grafiği şekildeki gibidir. Aynı kabın içine 3 m uzunluğunda tel konursa kap + tel toplam kütlesi kaç g olur?",
+          "A student cuts pieces of different lengths from the same reel of copper wire and weighs each piece inside the same empty container. The graph shows the total mass of container + wire (m) against the wire length (L). If a 3 m piece of wire is put in the same container, what is the total mass of container + wire in g?",
+          "Ein Schüler schneidet von derselben Rolle Kupferdraht Stücke verschiedener Länge ab und wiegt jedes Stück im selben leeren Behälter. Das Diagramm zeigt die Gesamtmasse von Behälter + Draht (m) in Abhängigkeit von der Drahtlänge (L). Wie groß ist die Gesamtmasse von Behälter + Draht, wenn ein 3 m langes Drahtstück in denselben Behälter gelegt wird (in g)?"),
+        figure: (v, f) => {
+          const s = f.svg(330, 210), xmax = v.Lx * 1.5, ytop = v.m0 + v.lam * xmax;
+          s.add(f.graph({ x: 50, y: 30, w: 200, h: 140, xmax, ymin: 0, ymax: ytop * 1.12, xticks: [v.Lx], yticks: [v.m0, v.m1],
+            fx: (t) => f.n(t), fy: (y) => f.n(y), xLabel: "L (cm)", yLabel: "m (g)", pts: [[0, v.m0], [v.Lx, v.m1]] }));
+          // grafiğin ötesi: kesikli uzantı (grafik kutusu x 50–250, y 30–170)
+          const ymax = ytop * 1.12, px = (L) => 50 + 200 * (L / xmax), py = (m) => 30 + 140 * (1 - m / ymax);
+          s.add(f.line(px(v.Lx), py(v.m1), px(xmax), py(ytop), "dash"));
+          return s;
+        },
+        steps: {
+          tr: ["Grafiğin L = 0'daki değeri kabın kütlesidir: {m0} g. Eğim = ({m1} − {m0}) / {Lx} = {lam} g/cm.",
+            "3 m = 300 cm olduğundan telin kütlesi {lam} · 300 = {=lam*300:2} g. Bu değer grafiğin uzandığı aralığın dışındadır; doğru uzatılarak okunur.",
+            "Toplam kütle = kap + tel = {m0} + {=lam*300:2} = {A:2} g. (Sık hatalar: kabı eklememek ({=lam*300:2}); 3 m'yi 3 cm ya da 30 cm almak; m1 değerini orantılı büyütmek: {m1} · 300 / {Lx} = {=m1*300/Lx:2}.)"],
+          en: ["The value of the graph at L = 0 is the mass of the container: {m0} g. Slope = ({m1} − {m0}) / {Lx} = {lam} g/cm.",
+            "Since 3 m = 300 cm, the mass of the wire is {lam} · 300 = {=lam*300:2} g. This lies beyond the plotted range, so it is read by extending the line.",
+            "Total mass = container + wire = {m0} + {=lam*300:2} = {A:2} g. (Common mistakes: forgetting the container ({=lam*300:2}); using 3 cm or 30 cm for 3 m; scaling the whole m1 proportionally: {m1} · 300 / {Lx} = {=m1*300/Lx:2}.)"],
+          de: ["Der Wert bei L = 0 ist die Masse des Behälters: {m0} g. Steigung = ({m1} − {m0}) / {Lx} = {lam} g/cm.",
+            "Wegen 3 m = 300 cm hat der Draht die Masse {lam} · 300 = {=lam*300:2} g. Das liegt außerhalb des gezeichneten Bereichs und wird durch Verlängern der Geraden abgelesen.",
+            "Gesamtmasse = Behälter + Draht = {m0} + {=lam*300:2} = {A:2} g. (Häufige Fehler: den Behälter vergessen ({=lam*300:2}); 3 cm oder 30 cm statt 3 m verwenden; m1 insgesamt proportional skalieren: {m1} · 300 / {Lx} = {=m1*300/Lx:2}.)"],
+        },
+      },
+    ],
   });
 
   // ---------- 6) Boyut analizi ve SI temel birimleri (yargı, zor, FİZ.9.2.1) ----------
@@ -900,6 +1026,77 @@
           { points: 1, text: T("Sağ tarafın biriminin zaman birimi olmadığını birimleri yazarak gösterir.", "Shows, by writing the units, that the right-hand side does not have a unit of time.", "Zeigt durch Angabe der Einheiten, dass die rechte Seite keine Zeiteinheit hat.") },
           { points: 1, text: T("Doğru bağıntıyı t = V / q olarak yazar ve birimini dk olarak gösterir.", "Writes the correct relation t = V / q and shows that its unit is minutes.", "Schreibt die richtige Beziehung t = V / q und zeigt, dass ihre Einheit Minuten ist.") },
           { points: 1, text: T("Boyut analizinin yalnız yanlış bağıntıyı ayıklayabileceğini, sayısal katsayıları gösteremeyeceğini belirtir.", "States that dimensional analysis can only rule out wrong relations and cannot reveal numerical factors.", "Gibt an, dass eine Dimensionsanalyse nur falsche Beziehungen ausschließen und keine Zahlenfaktoren liefern kann.") },
+        ],
+      },
+    ],
+    // Kurgular: 1 akvaryum, 2 küvet, 3 süs havuzu (kenardan d cm aşağıya kadar), 4 yüzme havuzu (m ölçülü), 5 su deposu (iki musluk)
+    scenarios: [
+      {},
+      {
+        vars: { a: { values: [150, 160, 170, 180] }, b: { values: [65, 70, 75, 80] }, h: { values: [40, 45, 50, 55] }, q: { values: [8, 10, 12, 15, 20] }, wf: { values: [1, 2] },
+          V: "a * b * h / 1000", Vm: "a * b * h / 1000000", tt: "V / q", wr: "if(wf == 1, V * q, q / V)" },
+        text: T(
+          "Bir öğrenci, evlerindeki dikdörtgenler prizması biçimli küveti musluktan ağzına kadar doldurmak istiyor. Küvetin iç ölçülerini şerit metreyle ölçerek uzunluğunu {a} cm, genişliğini {b} cm ve derinliğini {h} cm buluyor. Musluktan her dakika {q} L su akıyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "A student wants to fill the rectangular-box-shaped bathtub at home to the brim from the tap. Measuring its inside dimensions with a tape measure, she finds a length of {a} cm, a width of {b} cm and a depth of {h} cm. The tap delivers {q} L of water per minute. Answer the following questions.",
+          "Eine Schülerin will die quaderförmige Badewanne zu Hause bis zum Rand aus dem Wasserhahn füllen. Mit einem Maßband misst sie die Innenmaße: Länge {a} cm, Breite {b} cm, Tiefe {h} cm. Aus dem Hahn fließen pro Minute {q} L Wasser. Beantworte die folgenden Fragen."),
+        parts: [
+          { text: T("Küvetin iç hacmi kaç litredir? (1 L = 1 dm³ = 1000 cm³)", "What is the inside volume of the bathtub in litres? (1 L = 1 dm³ = 1000 cm³)", "Wie groß ist das Innenvolumen der Badewanne in Litern? (1 L = 1 dm³ = 1000 cm³)") },
+          { text: T("Küvetin iç hacmini SI birimi olan m³ cinsinden yazınız.", "Write the inside volume of the bathtub in the SI unit m³.", "Gib das Innenvolumen der Badewanne in der SI-Einheit m³ an.") },
+          { text: T("Küvet kaç dakikada dolar?", "How many minutes does it take to fill the bathtub?", "Wie viele Minuten dauert es, die Badewanne zu füllen?") }, {}, {},
+        ],
+      },
+      {
+        vars: { a: { values: [100, 120, 150, 200] }, b: { values: [60, 80, 100] }, h: { values: [50, 60, 80] }, d: { values: [5, 10, 15] }, q: { values: [10, 15, 20, 25, 30] }, wf: { values: [1, 2] },
+          V: "a * b * (h - d) / 1000", Vm: "a * b * (h - d) / 1000000", tt: "V / q", wr: "if(wf == 1, V * q, q / V)" },
+        where: ["b < a", "h <= a"],
+        text: T(
+          "Bir öğrenci, bahçedeki dikdörtgenler prizması biçimli süs havuzunu hortumla dolduracaktır. Havuzun iç ölçülerini şerit metreyle ölçerek uzunluğunu {a} cm, genişliğini {b} cm ve derinliğini {h} cm buluyor. Su seviyesinin havuzun üst kenarından {d} cm aşağıda kalmasını istiyor. Hortumdan her dakika {q} L su akıyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "A student is going to fill the rectangular-box-shaped ornamental pond in the garden with a hose. Measuring its inside dimensions with a tape measure, she finds a length of {a} cm, a width of {b} cm and a depth of {h} cm. She wants the water level to stay {d} cm below the top edge of the pond. The hose delivers {q} L of water per minute. Answer the following questions.",
+          "Eine Schülerin will den quaderförmigen Gartenteich mit einem Schlauch füllen. Mit einem Maßband misst sie die Innenmaße: Länge {a} cm, Breite {b} cm, Tiefe {h} cm. Der Wasserspiegel soll {d} cm unter dem oberen Rand bleiben. Aus dem Schlauch fließen pro Minute {q} L Wasser. Beantworte die folgenden Fragen."),
+        parts: [
+          { text: T("Havuza doldurulacak suyun hacmi kaç litredir? (1 L = 1 dm³ = 1000 cm³)", "What is the volume of water to be filled into the pond in litres? (1 L = 1 dm³ = 1000 cm³)", "Wie groß ist das Volumen des einzufüllenden Wassers in Litern? (1 L = 1 dm³ = 1000 cm³)"),
+            solution: T("Su derinliği {h} − {d} = {=h-d} cm. V = {a} · {b} · {=h-d} = {=a*b*(h-d)} cm³. 1 L = 1000 cm³ olduğundan V = {=a*b*(h-d)} / 1000 = {V:2} L.",
+              "Water depth {h} − {d} = {=h-d} cm. V = {a} · {b} · {=h-d} = {=a*b*(h-d)} cm³. Since 1 L = 1000 cm³, V = {=a*b*(h-d)} / 1000 = {V:2} L.",
+              "Wassertiefe {h} − {d} = {=h-d} cm. V = {a} · {b} · {=h-d} = {=a*b*(h-d)} cm³. Wegen 1 L = 1000 cm³ ist V = {=a*b*(h-d)} / 1000 = {V:2} L.") },
+          { text: T("Havuza doldurulacak suyun hacmini SI birimi olan m³ cinsinden yazınız.", "Write the volume of water to be filled into the pond in the SI unit m³.", "Gib das Volumen des einzufüllenden Wassers in der SI-Einheit m³ an.") },
+          { text: T("Havuz hedeflenen seviyeye kadar kaç dakikada dolar?", "How many minutes does it take to fill the pond up to the intended level?", "Wie viele Minuten dauert es, den Teich bis zum vorgesehenen Wasserstand zu füllen?") }, {}, {},
+        ],
+      },
+      {
+        vars: { a: { values: [8, 10, 12, 15] }, b: { values: [4, 5, 6] }, h: { values: [1.2, 1.5, 1.8, 2] }, q: { values: [200, 250, 300, 400, 500] }, wf: { values: [1, 2] },
+          V: "a * b * h * 1000", Vm: "a * b * h", tt: "V / q", wr: "if(wf == 1, V * q, q / V)" },
+        where: ["b < a"],
+        text: T(
+          "Bir belediye, dikdörtgenler prizması biçimli açık yüzme havuzunu ağzına kadar dolduracaktır. Havuzun iç ölçüleri uzunluk {a} m, genişlik {b} m ve derinlik {h} m'dir. Havuza bağlı pompa her dakika {q} L su basmaktadır. Buna göre aşağıdaki soruları cevaplayınız.",
+          "A municipality is going to fill a rectangular-box-shaped open swimming pool to the brim. The inside dimensions of the pool are length {a} m, width {b} m and depth {h} m. The pump connected to the pool delivers {q} L of water per minute. Answer the following questions.",
+          "Eine Gemeinde will ein quaderförmiges Freibad-Becken bis zum Rand füllen. Die Innenmaße des Beckens sind Länge {a} m, Breite {b} m und Tiefe {h} m. Die angeschlossene Pumpe fördert pro Minute {q} L Wasser. Beantworte die folgenden Fragen."),
+        parts: [
+          { decimals: 0, text: T("Havuzun iç hacmi kaç litredir? (1 m³ = 1000 L)", "What is the inside volume of the pool in litres? (1 m³ = 1000 L)", "Wie groß ist das Innenvolumen des Beckens in Litern? (1 m³ = 1000 L)"),
+            partial: [{ points: 1, text: T("Hacmi m³ cinsinden doğru bulur.", "Finds the volume in m³ correctly.", "Bestimmt das Volumen in m³ richtig.") }],
+            solution: T("V = {a} · {b} · {h} = {Vm:2} m³. 1 m³ = 1000 L olduğundan V = {Vm:2} · 1000 = {V:0} L.", "V = {a} · {b} · {h} = {Vm:2} m³. Since 1 m³ = 1000 L, V = {Vm:2} · 1000 = {V:0} L.", "V = {a} · {b} · {h} = {Vm:2} m³. Wegen 1 m³ = 1000 L ist V = {Vm:2} · 1000 = {V:0} L.") },
+          { decimals: 2, text: T("Havuzun iç hacmini SI birimi olan m³ cinsinden yazınız.", "Write the inside volume of the pool in the SI unit m³.", "Gib das Innenvolumen des Beckens in der SI-Einheit m³ an."),
+            partial: [{ points: 1, text: T("Uzunluk, genişlik ve derinliği çarpar.", "Multiplies length, width and depth.", "Multipliziert Länge, Breite und Tiefe.") }],
+            solution: T("Ölçüler zaten SI birimi olan metre cinsindendir: V = {a} · {b} · {h} = {Vm:2} m³ ({V:0} L ile aynı hacimdir).", "The dimensions are already in the SI unit metre: V = {a} · {b} · {h} = {Vm:2} m³ (the same volume as {V:0} L).", "Die Maße sind schon in der SI-Einheit Meter: V = {a} · {b} · {h} = {Vm:2} m³ (dasselbe Volumen wie {V:0} L).") },
+          { text: T("Havuz kaç dakikada dolar?", "How many minutes does it take to fill the pool?", "Wie viele Minuten dauert es, das Becken zu füllen?") }, {}, {},
+        ],
+      },
+      {
+        vars: { a: { values: [100, 120, 150, 200] }, b: { values: [60, 80, 100] }, h: { values: [80, 100, 120, 150] }, q1: { values: [4, 5, 6, 8, 10] }, q2: { values: [3, 4, 5, 6, 8] }, wf: { values: [1, 2] },
+          q: "q1 + q2", V: "a * b * h / 1000", Vm: "a * b * h / 1000000", tt: "V / q", wr: "if(wf == 1, V * q, q / V)" },
+        where: ["b < a", "h <= a", "q1 != q2"],
+        text: T(
+          "Okulun bahçesindeki dikdörtgenler prizması biçimli su deposu, aynı anda açılan iki musluktan doldurulacaktır. Deponun iç ölçüleri uzunluk {a} cm, genişlik {b} cm ve yükseklik {h} cm'dir. Musluklardan biri her dakika {q1} L, öteki {q2} L su akıtmaktadır. Depo ağzına kadar dolduruluyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          "The rectangular-box-shaped water tank in the school garden is to be filled from two taps opened at the same time. The inside dimensions of the tank are length {a} cm, width {b} cm and height {h} cm. One tap delivers {q1} L of water per minute and the other {q2} L. The tank is filled to the brim. Answer the following questions.",
+          "Der quaderförmige Wassertank im Schulgarten soll aus zwei gleichzeitig geöffneten Hähnen gefüllt werden. Die Innenmaße des Tanks sind Länge {a} cm, Breite {b} cm und Höhe {h} cm. Ein Hahn liefert pro Minute {q1} L Wasser, der andere {q2} L. Der Tank wird bis zum Rand gefüllt. Beantworte die folgenden Fragen."),
+        parts: [
+          { text: T("Deponun iç hacmi kaç litredir? (1 L = 1 dm³ = 1000 cm³)", "What is the inside volume of the tank in litres? (1 L = 1 dm³ = 1000 cm³)", "Wie groß ist das Innenvolumen des Tanks in Litern? (1 L = 1 dm³ = 1000 cm³)") },
+          { text: T("Deponun iç hacmini SI birimi olan m³ cinsinden yazınız.", "Write the inside volume of the tank in the SI unit m³.", "Gib das Innenvolumen des Tanks in der SI-Einheit m³ an.") },
+          { text: T("İki musluk birlikte açıkken depo kaç dakikada dolar?", "With both taps open together, how many minutes does it take to fill the tank?", "Wie viele Minuten dauert es, den Tank mit beiden Hähnen gleichzeitig zu füllen?"),
+            partial: [{ points: 1, text: T("Toplam debiyi q₁ + q₂ olarak bulur.", "Finds the total flow rate as q₁ + q₂.", "Bestimmt den Gesamtvolumenstrom als q₁ + q₂.") }],
+            solution: T("Toplam debi q = {q1} + {q2} = {q} L/dk. t = V / q = {V:2} L / ({q} L/dk) ≈ {tt:1} dk.", "Total flow rate q = {q1} + {q2} = {q} L/min. t = V / q = {V:2} L / ({q} L/min) ≈ {tt:1} min.", "Gesamtvolumenstrom q = {q1} + {q2} = {q} L/min. t = V / q = {V:2} L / ({q} L/min) ≈ {tt:1} min.") },
+          { text: T("Öğrencinin arkadaşı dolma süresini {if:wf == 1|t = V · q|t = q / V} bağıntısıyla hesaplamayı öneriyor (V: hacim, L; q: iki musluktan birlikte akan toplam debi, L/dk). Bu bağıntının sağ tarafının birimi nedir?",
+              "The student's friend suggests calculating the filling time with {if:wf == 1|t = V · q|t = q / V} (V: volume in L; q: total flow rate of both taps together in L/min). What is the unit of the right-hand side of this relation?",
+              "Ein Freund der Schülerin schlägt vor, die Füllzeit mit {if:wf == 1|t = V · q|t = q / V} zu berechnen (V: Volumen in L; q: Gesamtvolumenstrom beider Hähne zusammen in L/min). Welche Einheit hat die rechte Seite dieser Beziehung?") }, {},
         ],
       },
     ],

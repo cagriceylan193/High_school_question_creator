@@ -119,7 +119,7 @@
     if (mod === 3) { // 1. durum: yalnız su; 2. durum: suyun üstünde yağ katmanı
       cyl(x1, v.j1, f.t({ tr: "yalnız su", en: "water only", de: "nur Wasser" }));
       const xx = x2, yw = yb - v.j1 * dy, yo = yb - v.j2 * dy;
-      s.add(f.rect(xx, yw, w, yb - yw, "liq"), f.rect(xx, yo, w, yw - yo, "obj"), f.line(xx, yo, xx + w, yo, "liq-edge"), f.line(xx, yw, xx + w, yw, "dash"), f.text(xx + w / 2, (yw + yo) / 2 + 3, f.t({ tr: "yağ", en: "oil", de: "Öl" }), { size: 10, cls: "mut" }));
+      s.add(f.rect(xx, yw, w, yb - yw, "liq"), f.rect(xx, yo, w, yw - yo, "obj"), f.line(xx, yo, xx + w, yo, "liq-edge"), f.line(xx, yw, xx + w, yw, "dash"), f.text(xx + w + 4, (yw + yo) / 2, f.t({ tr: "yağ", en: "oil", de: "Öl" }), { a: "start", size: 10, cls: "mut", halo: true }));
       cyl(x2, 0, f.t({ tr: "su + yağ", en: "water + oil", de: "Wasser + Öl" }), "yag");
       return s;
     }
@@ -436,26 +436,44 @@
       tr: ["Bir öğrenci grubu, metal bir çubuğun ısıtıldığında ne kadar uzadığını araştırıyor. Aynı boydaki çubukları farklı miktarlarda ısıtıp her birinin uzama miktarını ölçüyorlar.",
         "Bir öğrenci grubu, ince kenarlı bir mercekle bir mumun perdede net görüntüsünü elde ediyor. Mumun merceğe uzaklığını değiştirip her seferinde net görüntünün merceğe uzaklığını ölçüyorlar; hep aynı merceği kullanıyorlar.",
         "Bir öğrenci grubu, bir demir çivi üzerine sardıkları telden akım geçirerek elektromıknatıs yapıyor. Telin sarım sayısını değiştirip mıknatısın çekebildiği ataç sayısını sayıyorlar; devreden geçen akımı sabit tutuyorlar.",
-        "Bir öğrenci grubu, bir oyuncak arabayı farklı yüksekliklerdeki bir rampadan bırakıyor ve arabanın rampadan sonra yatay zeminde aldığı yolu ölçüyor; hep aynı arabayı kullanıyorlar."],
+        "Bir öğrenci grubu, bir oyuncak arabayı farklı yüksekliklerdeki bir rampadan bırakıyor ve arabanın rampadan sonra yatay zeminde aldığı yolu ölçüyor; hep aynı arabayı kullanıyorlar.",
+        "Bir öğrenci grubu, Geiger–Müller sayacıyla bir radyoaktif kaynaktan gelen ışımayı ölçüyor. Kaynakla sayaç arasındaki uzaklığı değiştirip her seferinde dakikadaki sayım sayısını kaydediyorlar; hep aynı kaynağı kullanıyorlar.",
+        "Bir öğrenci grubu, bir kaptaki aynı miktarda suyu ısıtıcıyla farklı sürelerde ısıtıyor ve her seferinde suyun sıcaklık artışını ölçüyor.",
+        "Bir öğrenci grubu, ışık ışınını cam bir levhaya farklı açılarla gönderiyor ve her seferinde kırılan ışının normalle yaptığı açıyı ölçüyor; hep aynı levhayı kullanıyorlar.",
+        "Bir öğrenci grubu, bir direncin uçlarına farklı gerilimler uyguluyor ve her seferinde devreden geçen akımı ölçüyor; hep aynı direnci kullanıyorlar."],
       en: ["A group of students investigates how much a metal rod expands when heated. They heat rods of the same length by different amounts and measure the expansion of each.",
         "A group of students uses a thin convex lens to form a sharp image of a candle on a screen. They change the distance of the candle from the lens and each time measure the distance of the sharp image from the lens; they always use the same lens.",
         "A group of students makes an electromagnet by passing a current through wire wound around an iron nail. They change the number of turns and count how many paper clips the magnet can pick up; they keep the current in the circuit constant.",
-        "A group of students releases a toy car from a ramp at different heights and measures the distance the car travels on the level floor after the ramp; they always use the same car."],
+        "A group of students releases a toy car from a ramp at different heights and measures the distance the car travels on the level floor after the ramp; they always use the same car.",
+        "A group of students measures the radiation from a radioactive source with a Geiger–Müller counter. They change the distance between the source and the counter and record the counts per minute each time; they always use the same source.",
+        "A group of students heats the same amount of water in a container with a heater for different lengths of time and measures the temperature rise of the water each time.",
+        "A group of students sends a light ray onto a glass slab at different angles and measures the angle the refracted ray makes with the normal each time; they always use the same slab.",
+        "A group of students applies different voltages across a resistor and measures the current in the circuit each time; they always use the same resistor."],
       de: ["Eine Schülergruppe untersucht, wie stark sich ein Metallstab beim Erwärmen ausdehnt. Sie erwärmt gleich lange Stäbe unterschiedlich stark und misst jeweils die Verlängerung.",
         "Eine Schülergruppe erzeugt mit einer dünnen Sammellinse ein scharfes Bild einer Kerze auf einem Schirm. Sie ändert den Abstand der Kerze von der Linse und misst jedes Mal den Abstand des scharfen Bildes von der Linse; sie verwendet stets dieselbe Linse.",
         "Eine Schülergruppe baut einen Elektromagneten, indem sie Strom durch einen um einen Eisennagel gewickelten Draht schickt. Sie ändert die Windungszahl und zählt, wie viele Büroklammern der Magnet anhebt; die Stromstärke hält sie konstant.",
-        "Eine Schülergruppe lässt ein Spielzeugauto von einer Rampe aus verschiedenen Höhen los und misst die Strecke, die das Auto danach auf dem waagerechten Boden zurücklegt; sie verwendet stets dasselbe Auto."],
+        "Eine Schülergruppe lässt ein Spielzeugauto von einer Rampe aus verschiedenen Höhen los und misst die Strecke, die das Auto danach auf dem waagerechten Boden zurücklegt; sie verwendet stets dasselbe Auto.",
+        "Eine Schülergruppe misst mit einem Geiger-Müller-Zähler die Strahlung einer radioaktiven Quelle. Sie ändert den Abstand zwischen Quelle und Zähler und notiert jedes Mal die Impulse pro Minute; sie verwendet stets dieselbe Quelle.",
+        "Eine Schülergruppe erhitzt dieselbe Wassermenge in einem Gefäß mit einem Heizgerät unterschiedlich lange und misst jedes Mal die Temperaturerhöhung des Wassers.",
+        "Eine Schülergruppe schickt einen Lichtstrahl unter verschiedenen Winkeln auf eine Glasplatte und misst jedes Mal den Winkel des gebrochenen Strahls zum Lot; sie verwendet stets dieselbe Platte.",
+        "Eine Schülergruppe legt verschiedene Spannungen an einen Widerstand an und misst jedes Mal die Stromstärke im Stromkreis; sie verwendet stets denselben Widerstand."],
     },
     // [bağımsız, bağımlı, kontrol] değişkenlerinin adları
     v: {
       tr: [["çubuğun sıcaklık artışı", "çubuğun uzama miktarı", "çubuğun ilk boyu"], ["mumun merceğe uzaklığı", "net görüntünün merceğe uzaklığı", "kullanılan mercek"],
-        ["telin sarım sayısı", "çekilen ataç sayısı", "devreden geçen akım"], ["rampanın yüksekliği", "arabanın zeminde aldığı yol", "arabanın kütlesi"]],
+        ["telin sarım sayısı", "çekilen ataç sayısı", "devreden geçen akım"], ["rampanın yüksekliği", "arabanın zeminde aldığı yol", "arabanın kütlesi"],
+        ["kaynakla sayaç arasındaki uzaklık", "dakikadaki sayım sayısı", "kullanılan kaynak"], ["ısıtma süresi", "suyun sıcaklık artışı", "suyun miktarı"],
+        ["gelme açısı", "kırılma açısı", "kullanılan cam levha"], ["direncin uçlarındaki gerilim", "devreden geçen akım", "kullanılan direnç"]],
       en: [["the temperature rise of the rod", "the expansion of the rod", "the initial length of the rod"], ["the distance of the candle from the lens", "the distance of the sharp image from the lens", "the lens used"],
-        ["the number of turns", "the number of paper clips picked up", "the current in the circuit"], ["the height of the ramp", "the distance the car travels on the floor", "the mass of the car"]],
+        ["the number of turns", "the number of paper clips picked up", "the current in the circuit"], ["the height of the ramp", "the distance the car travels on the floor", "the mass of the car"],
+        ["the distance between source and counter", "the counts per minute", "the source used"], ["the heating time", "the temperature rise of the water", "the amount of water"],
+        ["the angle of incidence", "the angle of refraction", "the glass slab used"], ["the voltage across the resistor", "the current in the circuit", "the resistor used"]],
       de: [["die Temperaturerhöhung des Stabes", "die Verlängerung des Stabes", "die Anfangslänge des Stabes"], ["der Abstand der Kerze von der Linse", "der Abstand des scharfen Bildes von der Linse", "die verwendete Linse"],
-        ["die Windungszahl", "die Anzahl der angehobenen Büroklammern", "die Stromstärke im Stromkreis"], ["die Höhe der Rampe", "die auf dem Boden zurückgelegte Strecke", "die Masse des Autos"]],
+        ["die Windungszahl", "die Anzahl der angehobenen Büroklammern", "die Stromstärke im Stromkreis"], ["die Höhe der Rampe", "die auf dem Boden zurückgelegte Strecke", "die Masse des Autos"],
+        ["der Abstand zwischen Quelle und Zähler", "die Impulse pro Minute", "die verwendete Quelle"], ["die Heizdauer", "die Temperaturerhöhung des Wassers", "die Wassermenge"],
+        ["der Einfallswinkel", "der Brechungswinkel", "die verwendete Glasplatte"], ["die Spannung am Widerstand", "die Stromstärke im Stromkreis", "der verwendete Widerstand"]],
     },
-    unit: { tr: ["mm", "cm", "ataç", "cm"], en: ["mm", "cm", "clips", "cm"], de: ["mm", "cm", "Klammern", "cm"] },
+    unit: { tr: ["mm", "cm", "ataç", "cm", "sayım/dk", "°C", "°", "mA"], en: ["mm", "cm", "clips", "cm", "counts/min", "°C", "°", "mA"], de: ["mm", "cm", "Klammern", "cm", "Impulse/min", "°C", "°", "mA"] },
   };
   const vname = (lang, w) => SC.v[lang].map((row, i) => `{if:sc == ${i + 1}|{if:${w} == 1|${row[0]}|{if:${w} == 2|${row[1]}|${row[2]}}}|}`).join("");
   const scT = (key) => T(flat("sc", SC[key].tr), flat("sc", SC[key].en), flat("sc", SC[key].de));
@@ -528,6 +546,29 @@
           { points: 1, text: T("Kontrol değişkeni sabit tutulmazsa sonucun nedeninin ayırt edilemeyeceğini açıklar.", "Explains that without a fixed control variable the cause of the result cannot be identified.", "Erklärt, dass ohne konstante Kontrollvariable die Ursache des Ergebnisses nicht zuzuordnen ist.") },
         ],
       },
+    ],
+    // Kurgular: 1 = ana (sc 1–4: çubuk, mercek, elektromıknatıs, rampa); 2–5 = Geiger sayacı, ısıtıcı, cam levha, direnç (sc 5–8)
+    scenarios: [
+      {},
+      ...[[5, "240, 360, 480", 10, 5], [6, "12.4, 18.6, 24.2", 0.2, 2], [7, "19, 28, 35", 1, 3], [8, "120, 240, 360", 2, 4]].map(([k, bv, stv, brv]) => ({
+        text: T(SC.ctx.tr[k - 1] + " Her ayar için ölçümü üç kez tekrarlıyorlar. Bir ayarda ölçtükleri değerler {r1}, {r2} ve {r3} " + SC.unit.tr[k - 1] + " oluyor. Buna göre aşağıdaki soruları cevaplayınız.",
+          SC.ctx.en[k - 1] + " They repeat each measurement three times. At one setting their readings are {r1}, {r2} and {r3} " + SC.unit.en[k - 1] + ". Answer the following questions.",
+          SC.ctx.de[k - 1] + " Jede Messung wird dreimal wiederholt. Bei einer Einstellung erhalten sie {r1}, {r2} und {r3} " + SC.unit.de[k - 1] + ". Beantworte die folgenden Fragen."),
+        vars: {
+          sc: { values: [k] }, w1: { min: 1, max: 3 }, w2: { min: 1, max: 3 }, bi: { min: 1, max: 3 },
+          b: `pick(bi, ${bv})`, st: String(stv),
+          e1: { min: -2, max: 2 }, e2: { min: -2, max: 2 }, e3: { min: -2, max: 2 },
+          r1: "b + e1 * st", r2: "b + e2 * st", r3: "b + e3 * st", avg: "(r1 + r2 + r3) / 3", br: String(brv),
+        },
+        parts: [{}, {}, {}, {
+          solution: [
+            T("Gamma ışıması ve radyoaktif bozunma nükleer fiziğin konusudur.", "Gamma radiation and radioactive decay are the subject of nuclear physics.", "Gammastrahlung und radioaktiver Zerfall sind Thema der Kernphysik."),
+            T("Suyun ısıtılması ve sıcaklığının artması ısı ve sıcaklıkla ilgilidir: termodinamik.", "Heating water and the rise of its temperature concern heat and temperature: thermodynamics.", "Das Erwärmen von Wasser und der Temperaturanstieg betreffen Wärme und Temperatur: Thermodynamik."),
+            T("Işığın cam levhada kırılması optiğin konusudur.", "The refraction of light in a glass slab is the subject of optics.", "Die Brechung des Lichts in einer Glasplatte ist Thema der Optik."),
+            T("Bir direnç üzerindeki gerilim ve akım ilişkisi elektromanyetizmanın (elektrik) konusudur.", "The relation between voltage and current for a resistor belongs to electromagnetism (electricity).", "Der Zusammenhang von Spannung und Stromstärke am Widerstand gehört zum Elektromagnetismus (Elektrizität)."),
+          ][k - 5],
+        }, {}],
+      })),
     ],
   });
 
