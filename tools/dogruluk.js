@@ -4108,7 +4108,14 @@ const SOLVERS = {
     return k === 2 ? hc / Ep - s.lam : hc / Ep;
   },
   "fiz12-siyah-cisim-wien-yildiz-siralama": {
-    order: (s) => ({ K: 2.898e-3 / (s.lK * 1e-9), L: 2.898e-3 / (s.lL * 1e-9), M: 2.898e-3 / (s.lM * 1e-9) }),
+    order: (s) => {
+      // Wien: T = b / λmax (b = 2,898·10⁻³ m·K). kurgu 2 λ µm cinsinden · 3 sıcaklık °C → λmax · 4 ana ile aynı model · 5 soğuma: zaman, sıcaklık düştükçe artar
+      const b = 2.898e-3, k = s.kurgu || 1, T = (l, unit) => b / (l * unit);
+      if (k === 2) return { K: T(s.lK, 1e-6), L: T(s.lL, 1e-6), M: T(s.lM, 1e-6) };
+      if (k === 3) return { K: b / (s.tK + 273.15), L: b / (s.tL + 273.15), M: b / (s.tM + 273.15) };   // λmax (m)
+      if (k === 5) return { K: -T(s.lK, 1e-9), L: -T(s.lL, 1e-9), M: -T(s.lM, 1e-9) };
+      return { K: T(s.lK, 1e-9), L: T(s.lL, 1e-9), M: T(s.lM, 1e-9) };
+    },
   },
   "fiz12-gorelilik-boy-kisalmasi": (s) => {
     // Lorentz: L = L₀·√(1 − β²); kurgu 2 uzaklık · 3 hızı bul (L/L₀ → β) · 4 yüzde kısalma · 5 kare levhanın alanı

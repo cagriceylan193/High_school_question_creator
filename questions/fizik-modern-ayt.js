@@ -124,6 +124,43 @@
   // ---------- 2) Siyah cisim ışıması: yıldızların sıcaklık sıralaması (grafikli) ----------
   // Wien: λ_max·T = sabit. Eğrilerin yüksekliği yıldızın büyüklüğüne/uzaklığına bağlı (gözlenen şiddet).
   const LP = [300, 400, 500, 600, 750, 900];
+  // Wien eğrileri (Planck biçimi, tepe λp'de; yükseklik h): curves [{ n, lp, h }], eksen 0..lmax nm; kurgulara özel çizim
+  function wienEgri(f, curves, lmax, o = {}) {
+    const s = f.svg(330, 206);
+    const x0 = 40, y0 = 170, W = 260, H = 140, X = (l) => x0 + (l / lmax) * W, Y = (i) => y0 - i * H;
+    const B = (x) => Math.pow(x, -5) / (Math.exp(4.965 / x) - 1), B1 = B(1);
+    s.add(f.arrow(x0, y0, x0 + W + 14, y0), f.arrow(x0, y0, x0, 14));
+    s.add(f.text(x0 + 4, 12, f.t({ tr: "Şiddet", en: "Intensity", de: "Intensität" }), { a: "start" }), f.text(x0 + W + 14, y0 + 14, "λ (nm)", { a: "end" }));
+    const order = curves.slice().sort((p, q) => p.lp - q.lp);
+    order.forEach((c, i) => {
+      const pts = [];
+      for (let l = lmax / 24; l <= lmax; l += lmax / 70) pts.push([X(l), Y((c.h * B(l / c.lp)) / B1)]);
+      const close = i > 0 && X(c.lp) - X(order[i - 1].lp) < 40 && i % 2 === 1;
+      s.add(f.polyline(pts, "plot"), f.dashed(X(c.lp), Y(c.h), X(c.lp), y0), f.text(X(c.lp), y0 + (close ? 24 : 12), String(c.lp), { cls: "mut", size: 11 }), f.text(X(c.lp) + 6, Y(c.h) - 8, c.n, { cls: "b", a: "start", halo: true }));
+    });
+    return s;
+  }
+  // Yalnız en şiddetli dalga boyları işaretli eksen (0..1000 nm, görünür bölge bandı)
+  function wienEksen(f, lps) {
+    const s = f.svg(330, 142);
+    const x0 = 20, W = 280, y0 = 78, X = (l) => x0 + (l / 1000) * W;
+    s.add(f.rect(X(380), y0 - 30, X(750) - X(380), 30, "thead"), f.arrow(x0, y0, x0 + W + 14, y0), f.text(x0, y0 + 14, "λ (nm)", { a: "start" }));
+    const order = ["K", "L", "M"].slice().sort((a, b) => lps[a] - lps[b]);
+    order.forEach((n, i) => {
+      const close = i > 0 && X(lps[n]) - X(lps[order[i - 1]]) < 34 && i % 2 === 1;
+      s.add(f.arrow(X(lps[n]), 30, X(lps[n]), y0), f.text(X(lps[n]), 20, n, { cls: "b" }), f.text(X(lps[n]), y0 + (close ? 30 : 14), String(lps[n]), { cls: "mut", size: 11 }));
+    });
+    s.add(f.text(X(565), 126, f.t({ tr: "görünür bölge", en: "visible region", de: "sichtbarer Bereich" }), { cls: "mut", size: 11 }));
+    return s;
+  }
+  // Üç satırlı veri tablosu (K, L, M): sütunlar [[başlık, (X) => hücre], …]
+  function wienTablo(f, v, cols) {
+    const s = f.svg(300, 110);
+    const rows = [[f.t({ tr: "Parça", en: "Piece", de: "Teil" }), ...cols.map((c) => c[0])]];
+    for (const n of ["K", "L", "M"]) rows.push([n, ...cols.map((c) => c[1](n))]);
+    s.add(f.table(20, 6, [64, 112, 94].slice(0, cols.length + 1), 24, rows));
+    return s;
+  }
   QB.add({
     id: "fiz12-siyah-cisim-wien-yildiz-siralama",
     subject: "fizik", topic: "modern", grade: 12, level: 2,
@@ -159,6 +196,95 @@
       });
       return s;
     },
+    // Kurgular: 1 ana (yıldız tayfı eğrileri); 2 fırında ısıtılan parçalar (λmax tablosu, alan yanıltıcı);
+    // 3 sıcaklığı °C verilen teller (tepe dalga boyu sıralaması); 4 yalnız tepe dalga boyları işaretli tayf ekseni;
+    // 5 soğuyan metal parça (ölçüm zamanı sırası).
+    scenarios: [
+      { // 1: ana kalıp (şekil yeni yardımcıyla; v1 eski şekli korur)
+        figure: (v, f) => wienEgri(f, ["K", "L", "M"].map((n) => ({ n, lp: v["l" + n], h: v["h" + n] })), 1400),
+      },
+      { // 2: fırındaki seramik parçalar, tepe dalga boyu tablosu
+        vars: {
+          pK: { min: 1, max: 6 }, pL: { min: 1, max: 6 }, pM: { min: 1, max: 6 },
+          lK: "pick(pK, 1, 1.2, 1.5, 1.9, 2.4, 2.9)", lL: "pick(pL, 1, 1.2, 1.5, 1.9, 2.4, 2.9)", lM: "pick(pM, 1, 1.2, 1.5, 1.9, 2.4, 2.9)",
+          aK: { values: [20, 40, 60, 80, 100] }, aL: { values: [20, 40, 60, 80, 100] }, aM: { values: [20, 40, 60, 80, 100] },
+        },
+        where: ["pK != pL", "pL != pM", "pK != pM", "aK != aL", "aL != aM", "aK != aM"],
+        items: { K: "1 / lK", L: "1 / lL", M: "1 / lM" },
+        // yanılgılar: tepe dalga boyu uzun olan sıcaktır; yüzey alanı büyük olan sıcaktır
+        lures: [{ K: "lK", L: "lL", M: "lM" }, { K: "aK", L: "aL", M: "aM" }],
+        symbol: "T",
+        text: T(
+          "Bir seramik fırında ısıtılan K, L ve M parçalarının yaydığı ışımanın şiddetinin en büyük olduğu dalga boyları ile yüzey alanları tabloda verilmiştir. Parçalar siyah cisim gibi ışıdığına göre sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir?",
+          "The wavelengths at which the radiation of pieces K, L and M heated in a ceramic kiln is most intense, and their surface areas, are given in the table. The pieces radiate like black bodies. How are their temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> related?",
+          "Die Wellenlängen, bei denen die Strahlung der in einem Keramikofen erhitzten Teile K, L und M am stärksten ist, sowie ihre Oberflächen stehen in der Tabelle. Die Teile strahlen wie schwarze Körper. Wie verhalten sich ihre Temperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub>?"),
+        figure: (v, f) => wienTablo(f, v, [["λ<sub>max</sub> (µm)".replace(/<\/?sub>/g, ""), (X) => f.n(v["l" + X], 1)], [f.t({ tr: "Alan (cm²)", en: "Area (cm²)", de: "Fläche (cm²)" }), (X) => String(v["a" + X])]]),
+        steps: {
+          tr: ["Wien yasası: λ<sub>max</sub>·T = 2898 µm·K → T = 2898 / λ<sub>max</sub>.", "Sıcaklıklar (K): K: {=2898/lK:0}, L: {=2898/lL:0}, M: {=2898/lM:0}.", "Tepe dalga boyu küçük olan parça daha sıcaktır; yüzey alanı sıcaklığı belirlemez. (Sık yanılgılar: tepe dalga boyu uzun olanı ya da alanı büyük olanı sıcak sanmak.)"],
+          en: ["Wien's law: λ<sub>max</sub>·T = 2898 µm·K → T = 2898 / λ<sub>max</sub>.", "Temperatures (K): K: {=2898/lK:0}, L: {=2898/lL:0}, M: {=2898/lM:0}.", "The piece with the shorter peak wavelength is hotter; the surface area does not set the temperature. (Common misconceptions: thinking that the longer peak wavelength, or the larger area, means the hotter piece.)"],
+          de: ["Wiensches Gesetz: λ<sub>max</sub>·T = 2898 µm·K → T = 2898 / λ<sub>max</sub>.", "Temperaturen (K): K: {=2898/lK:0}, L: {=2898/lL:0}, M: {=2898/lM:0}.", "Das Teil mit der kürzeren Maximumwellenlänge ist heißer; die Oberfläche bestimmt die Temperatur nicht. (Häufige Irrtümer: die längere Maximumwellenlänge oder die größere Fläche bedeute das heißere Teil.)"],
+        } },
+      { // 3: sıcaklığı °C verilen tungsten teller; tepe dalga boyu sıralanır
+        vars: {
+          pK: { min: 1, max: 6 }, pL: { min: 1, max: 6 }, pM: { min: 1, max: 6 },
+          tK: "pick(pK, 1227, 1527, 1827, 2127, 2427, 2727)", tL: "pick(pL, 1227, 1527, 1827, 2127, 2427, 2727)", tM: "pick(pM, 1227, 1527, 1827, 2127, 2427, 2727)",
+        },
+        where: ["pK != pL", "pL != pM", "pK != pM"],
+        items: { K: "1 / (tK + 273)", L: "1 / (tL + 273)", M: "1 / (tM + 273)" },
+        // yanılgı: sıcak olanın tepe dalga boyu uzundur
+        lures: [{ K: "tK", L: "tL", M: "tM" }],
+        symbol: "λ",
+        text: T(
+          "Üç ayrı ampulün tungsten flamanları K, L ve M, tabloda verilen sıcaklıklarda ışıyor. Flamanlar siyah cisim gibi kabul edilirse ışımalarının şiddetinin en büyük olduğu dalga boyları λ<sub>K</sub>, λ<sub>L</sub> ve λ<sub>M</sub> arasındaki ilişki nedir?",
+          "The tungsten filaments K, L and M of three lamps glow at the temperatures given in the table. Treating the filaments as black bodies, how are the wavelengths λ<sub>K</sub>, λ<sub>L</sub> and λ<sub>M</sub> at which their radiation is most intense related?",
+          "Die Wolframwendeln K, L und M dreier Lampen glühen bei den in der Tabelle angegebenen Temperaturen. Wie verhalten sich die Wellenlängen λ<sub>K</sub>, λ<sub>L</sub> und λ<sub>M</sub> der stärksten Strahlung, wenn man die Wendeln als schwarze Körper betrachtet?"),
+        figure: (v, f) => wienTablo(f, v, [[f.t({ tr: "Sıcaklık (°C)", en: "Temp. (°C)", de: "Temp. (°C)" }), (X) => String(v["t" + X])]]),
+        steps: {
+          tr: ["Wien yasası Kelvin cinsinden yazılır: T = θ + 273. Sıcaklıklar (K): K: {=tK+273:0}, L: {=tL+273:0}, M: {=tM+273:0}.", "λ<sub>max</sub> = 2898 / T (µm): K: {=2898/(tK+273):2}, L: {=2898/(tL+273):2}, M: {=2898/(tM+273):2}.", "Sıcaklık arttıkça tepe dalga boyu küçülür; sıralama sıcaklığın tersinedir. (Sık hata: sıcak olana büyük dalga boyu vermek.)"],
+          en: ["Wien's law uses kelvin: T = θ + 273. Temperatures (K): K: {=tK+273:0}, L: {=tL+273:0}, M: {=tM+273:0}.", "λ<sub>max</sub> = 2898 / T (µm): K: {=2898/(tK+273):2}, L: {=2898/(tL+273):2}, M: {=2898/(tM+273):2}.", "The hotter the filament, the shorter the peak wavelength; the ranking is the reverse of the temperatures. (Common mistake: giving the hotter filament the longer wavelength.)"],
+          de: ["Das Wiensche Gesetz verwendet Kelvin: T = θ + 273. Temperaturen (K): K: {=tK+273:0}, L: {=tL+273:0}, M: {=tM+273:0}.", "λ<sub>max</sub> = 2898 / T (µm): K: {=2898/(tK+273):2}, L: {=2898/(tL+273):2}, M: {=2898/(tM+273):2}.", "Je heißer die Wendel, desto kürzer die Maximumwellenlänge; die Reihenfolge ist umgekehrt zu den Temperaturen. (Häufiger Fehler: der heißeren Wendel die größere Wellenlänge zuordnen.)"],
+        } },
+      { // 4: tayf ekseninde yalnız tepe dalga boyları işaretli
+        vars: {
+          pK: { min: 1, max: 6 }, pL: { min: 1, max: 6 }, pM: { min: 1, max: 6 },
+          lK: `pick(pK, ${LP.join(", ")})`, lL: `pick(pL, ${LP.join(", ")})`, lM: `pick(pM, ${LP.join(", ")})`,
+        },
+        where: ["pK != pL", "pL != pM", "pK != pM"],
+        items: { K: "1 / lK", L: "1 / lL", M: "1 / lM" },
+        // yanılgılar: tepe dalga boyu büyük olan sıcaktır; harf sırası (K en sıcak)
+        lures: [{ K: "lK", L: "lL", M: "lM" }, { K: "3", L: "2", M: "1" }],
+        symbol: "T",
+        text: T(
+          "Bir spektrometre, K, L ve M yıldızlarının ışığının şiddetinin en büyük olduğu dalga boylarını şekildeki gibi ölçüyor (görünür bölge işaretlenmiştir). Yıldızlar siyah cisim gibi ışıdığına göre yüzey sıcaklıkları T<sub>K</sub>, T<sub>L</sub> ve T<sub>M</sub> arasındaki ilişki nedir?",
+          "A spectrometer measures the wavelengths at which the light of stars K, L and M is most intense, as shown (the visible region is marked). The stars radiate like black bodies. How are their surface temperatures T<sub>K</sub>, T<sub>L</sub> and T<sub>M</sub> related?",
+          "Ein Spektrometer misst die Wellenlängen, bei denen das Licht der Sterne K, L und M am stärksten ist (der sichtbare Bereich ist markiert). Die Sterne strahlen wie schwarze Körper. Wie verhalten sich ihre Oberflächentemperaturen T<sub>K</sub>, T<sub>L</sub> und T<sub>M</sub>?"),
+        figure: (v, f) => wienEksen(f, { K: v.lK, L: v.lL, M: v.lM }),
+        steps: {
+          tr: ["Şekilden tepe dalga boyları: λ<sub>K</sub> = {lK} nm, λ<sub>L</sub> = {lL} nm, λ<sub>M</sub> = {lM} nm.", "Wien yasası: T = 2898·10³ nm·K / λ<sub>max</sub> → T (K): K: {=2898000/lK:0}, L: {=2898000/lL:0}, M: {=2898000/lM:0}.", "Tepe dalga boyu küçük olan yıldız daha sıcaktır; görünür bölgeye düşmesi tek başına sıcaklığı belirlemez. (Sık hata: dalga boyu büyük olana büyük sıcaklık vermek.)"],
+          en: ["Peak wavelengths from the figure: λ<sub>K</sub> = {lK} nm, λ<sub>L</sub> = {lL} nm, λ<sub>M</sub> = {lM} nm.", "Wien's law: T = 2898·10³ nm·K / λ<sub>max</sub> → T (K): K: {=2898000/lK:0}, L: {=2898000/lL:0}, M: {=2898000/lM:0}.", "The star with the shorter peak wavelength is hotter; lying in the visible region alone does not fix the temperature. (Common mistake: giving the larger temperature to the longer wavelength.)"],
+          de: ["Maximumwellenlängen aus der Abbildung: λ<sub>K</sub> = {lK} nm, λ<sub>L</sub> = {lL} nm, λ<sub>M</sub> = {lM} nm.", "Wiensches Gesetz: T = 2898·10³ nm·K / λ<sub>max</sub> → T (K): K: {=2898000/lK:0}, L: {=2898000/lL:0}, M: {=2898000/lM:0}.", "Der Stern mit der kürzeren Maximumwellenlänge ist heißer; allein im sichtbaren Bereich zu liegen legt die Temperatur nicht fest. (Häufiger Fehler: der größeren Wellenlänge die größere Temperatur zuordnen.)"],
+        } },
+      { // 5: soğuyan demir parça, üç ölçümün zaman sırası
+        vars: {
+          pK: { min: 1, max: 5 }, pL: { min: 1, max: 5 }, pM: { min: 1, max: 5 },
+          lK: "pick(pK, 900, 1050, 1200, 1350, 1500)", lL: "pick(pL, 900, 1050, 1200, 1350, 1500)", lM: "pick(pM, 900, 1050, 1200, 1350, 1500)",
+        },
+        where: ["pK != pL", "pL != pM", "pK != pM"],
+        items: { K: "lK", L: "lL", M: "lM" },
+        // yanılgı: tepe dalga boyu küçük olan ölçüm sonra yapılmıştır
+        lures: [{ K: "1 / lK", L: "1 / lL", M: "1 / lM" }],
+        symbol: "t",
+        text: T(
+          "Fırından çıkarılan demir bir parça havada soğurken ışıması üç ayrı anda ölçülüyor ve K, L, M eğrileri elde ediliyor (eğriler tepe değerlerine göre ölçeklenmiştir). Parça siyah cisim gibi ışıdığına göre K, L ve M ölçümlerinin yapıldığı t<sub>K</sub>, t<sub>L</sub> ve t<sub>M</sub> anları arasındaki ilişki nedir?",
+          "An iron piece taken out of a furnace cools in air while its radiation is measured at three moments, giving curves K, L and M (the curves are scaled to their peak values). The piece radiates like a black body. How are the moments t<sub>K</sub>, t<sub>L</sub> and t<sub>M</sub> of the measurements K, L and M related?",
+          "Ein aus dem Ofen genommenes Eisenstück kühlt an der Luft ab, während seine Strahlung zu drei Zeitpunkten gemessen wird; es ergeben sich die Kurven K, L und M (auf ihre Maxima normiert). Das Stück strahlt wie ein schwarzer Körper. Wie verhalten sich die Zeitpunkte t<sub>K</sub>, t<sub>L</sub> und t<sub>M</sub> der Messungen K, L und M?"),
+        figure: (v, f) => wienEgri(f, ["K", "L", "M"].map((n) => ({ n, lp: v["l" + n], h: 0.9 })), 1800),
+        steps: {
+          tr: ["Parça soğudukça sıcaklığı sürekli azalır. Wien yasasına göre T = 2898·10³ / λ<sub>max</sub>: tepe dalga boyları λ<sub>K</sub> = {lK} nm, λ<sub>L</sub> = {lL} nm, λ<sub>M</sub> = {lM} nm.", "Sıcaklıklar (K): K: {=2898000/lK:0}, L: {=2898000/lL:0}, M: {=2898000/lM:0}.", "Sıcaklığı en düşük (tepe dalga boyu en uzun) olan ölçüm en geç yapılmıştır. (Sık hata: tepe dalga boyu kısa olan ölçümü daha geç sanmak.)"],
+          en: ["As the piece cools its temperature keeps falling. By Wien's law T = 2898·10³ / λ<sub>max</sub>: peak wavelengths λ<sub>K</sub> = {lK} nm, λ<sub>L</sub> = {lL} nm, λ<sub>M</sub> = {lM} nm.", "Temperatures (K): K: {=2898000/lK:0}, L: {=2898000/lL:0}, M: {=2898000/lM:0}.", "The measurement with the lowest temperature (longest peak wavelength) was taken last. (Common mistake: thinking the measurement with the shorter peak wavelength came later.)"],
+          de: ["Beim Abkühlen sinkt die Temperatur des Stücks ständig. Nach Wien gilt T = 2898·10³ / λ<sub>max</sub>: Maximumwellenlängen λ<sub>K</sub> = {lK} nm, λ<sub>L</sub> = {lL} nm, λ<sub>M</sub> = {lM} nm.", "Temperaturen (K): K: {=2898000/lK:0}, L: {=2898000/lL:0}, M: {=2898000/lM:0}.", "Die Messung mit der niedrigsten Temperatur (längste Maximumwellenlänge) erfolgte zuletzt. (Häufiger Fehler: die Messung mit der kürzeren Maximumwellenlänge für die spätere halten.)"],
+        } },
+    ],
   });
 
   // ---------- 3) Uzay aracının boyunun kısalması ----------
