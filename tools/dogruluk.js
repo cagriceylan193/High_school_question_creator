@@ -2276,6 +2276,18 @@ const SOLVERS = {
   },
   "fiz9-madde-kilcal-menisk-yargi": {
     statements: (s) => {
+      const k = s.kurgu || 1;
+      if (k === 2) {                                                   // Jurin: h ∝ 1 / çap
+        const h = (d) => 1 / d, oran = h(0.5) / h(1), d = [s.dK, s.dL, s.dM];
+        const t1 = s.s1 === 1 ? Math.abs(oran - 2) < 1e-9 : Math.abs(oran - 0.5) < 1e-9;
+        return [t1, s.q - 1 === d.indexOf(Math.min(...d)), s.s3 === 1];
+      }
+      if (k === 3) {                                                   // yüzey biçiminden ıslatma; çukur sayısı
+        const r = [s.rK, s.rL, s.rM], cnt = r.reduce((a, b) => a + b, 0);
+        return [(s.s1 === 1) === (r[s.q1 - 1] === 1), (s.s2 === 1) === (r[s.q2 - 1] === 1), (s.s3 === 1) === (cnt === 2)];
+      }
+      if (k === 4) return [(s.s1 === 1) === (s.hi === 1), s.s2 === 1, s.s3 === 1];   // h ∝ γ: seviyesi yüksek olanın gerilimi büyük
+      if (k === 5) return [(s.s1 === 1) === (s.m === 1), s.s2 === 1, s.s3 === 1];    // parafin kaplı boruda seviye düşer
       const wets = (r) => r === 1;                                   // yükselen sıvı camı ıslatır, yüzeyi çukur
       return [(s.s1 === 1) === wets(s.rK), (s.s2 === 1) === wets(s.rL), s.s3 === 1];
     },

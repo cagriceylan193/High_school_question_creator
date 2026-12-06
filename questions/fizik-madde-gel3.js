@@ -49,6 +49,19 @@
     return s;
   };
   const WHITE = (x, y, w, h) => `<rect x="${Math.round(x * 10) / 10}" y="${Math.round(y * 10) / 10}" width="${Math.round(w * 10) / 10}" height="${Math.round(h * 10) / 10}" fill="#ffffff" stroke="none"/>`;
+  // Kılcal boru sahnesi (kurgu şekilleri): items = [{r (1 çukur/yükselir, 0 tümsek/alçalır), rise (px, + yukarı / − aşağı), tw (boru kalınlığı px), cls, name}]
+  const kilcalSahne = (f, items) => {
+    const s = f.svg(340, 180), n = items.length, dw = n === 3 ? 100 : 130, gap = n === 3 ? 6 : 40, yTop = 96, H = 62, lv = 116;
+    items.forEach((it, i) => {
+      const x0 = 8 + i * (dw + gap), cx = x0 + dw / 2, tw = it.tw || 10, bot = lv + 26, top = lv - it.rise, r = it.r, a = tw / 2;
+      s.add(f.vessel(x0, yTop, dw, H, yTop + H - lv, it.cls || "liq"), WHITE(cx - a, 18, tw, bot - 18),
+        f.rect(cx - a, r ? top + 5 : top, tw, bot - (r ? top + 5 : top), it.cls || "liq"),
+        r ? f.path(`M${cx - a},${top} L${cx - a},${top + 5} L${cx + a},${top + 5} L${cx + a},${top} Q${cx},${top + 10} ${cx - a},${top} Z`, it.cls || "liq") : f.path(`M${cx - a},${top} Q${cx},${top - 10} ${cx + a},${top} Z`, it.cls || "liq"),
+        f.path(r ? `M${cx - a},${top} Q${cx},${top + 10} ${cx + a},${top}` : `M${cx - a},${top} Q${cx},${top - 10} ${cx + a},${top}`, "ln"),
+        f.line(cx - a, 18, cx - a, bot), f.line(cx + a, 18, cx + a, bot), f.dashed(x0 + 8, lv, cx - a - 6, lv), f.text(cx, yTop + H + 12, it.name));
+    });
+    return s;
+  };
 
   // ---------- 1) Salamuraya eklenecek su (çok adımlı) ----------
   // Kütle korunumu: dT·V1 + 1·Vw = dH·(V1 + Vw) → Vw = V1·(dT − dH) / (dH − 1)
@@ -592,6 +605,90 @@
       dish(190, v.rL, "liq2", f.t({ tr: "L sıvısı", en: "liquid L", de: "Flüssigkeit L" }));
       return s;
     },
+    scenarios: [
+      {},
+      { // 2: üç farklı çaplı cam boru (Jurin: h ∝ 1/çap)
+        vars: {
+          dK: { values: [1, 2, 3] }, dL: { values: [1, 2, 3] }, dM: { values: [1, 2, 3] }, q: { values: [1, 2, 3] }, thin: "if(dK < dL and dK < dM, 1, if(dL < dM, 2, 3))",
+          s1: { values: [0, 1] }, s3: { values: [0, 1] },
+        },
+        where: ["dK != dL", "dL != dM", "dK != dM"],
+        statements: [
+          { text: T("Bir kılcal borunun iç çapı yarıya indirilirse içinde yükselen suyun yüksekliği {if:s1|2 katına çıkar|yarıya iner}.",
+            "If the inner diameter of a capillary tube is halved, the height to which water rises in it {if:s1|doubles|is halved}.",
+            "Wird der Innendurchmesser einer Kapillare halbiert, {if:s1|verdoppelt sich die Steighöhe des Wassers darin|halbiert sich die Steighöhe des Wassers darin}."), truth: "s1" },
+          { text: T("Suyun en çok yükseldiği boru {if:q == 1|K|{if:q == 2|L|M}} borusudur.",
+            "The tube in which the water rises highest is tube {if:q == 1|K|{if:q == 2|L|M}}.",
+            "Die Röhre, in der das Wasser am höchsten steigt, ist Röhre {if:q == 1|K|{if:q == 2|L|M}}."), truth: "q == thin" },
+          { text: T("Suyun yüzey gerilimi azalırsa aynı borudaki yükselme {if:s3|azalır|artar}.",
+            "If the surface tension of the water decreases, the rise in the same tube {if:s3|decreases|increases}.",
+            "Nimmt die Oberflächenspannung des Wassers ab, {if:s3|nimmt die Steighöhe in derselben Röhre ab|nimmt die Steighöhe in derselben Röhre zu}."), truth: "s3" },
+        ],
+        lures: [["if(s1 * (q == thin) * s3 == 1, 1, 1 - s1)", "if(s1 * (q == thin) * s3 == 1, 1, 1 - (q == thin))", "1 - s3"]],
+        text: T("Aynı suya daldırılmış, iç çapları farklı K, L ve M cam kılcal boruları şekildeki gibidir. Buna göre,", "Glass capillary tubes K, L and M of different inner diameters are dipped into the same water as shown. Consider the following statements.", "Die Glaskapillaren K, L und M mit verschiedenen Innendurchmessern tauchen wie abgebildet in dasselbe Wasser. Betrachte die folgenden Aussagen."),
+        figure: (v, f) => kilcalSahne(f, ["K", "L", "M"].map((n) => ({ r: 1, tw: 5 + 3 * v["d" + n], rise: 72 / v["d" + n] - 4, name: f.t({ tr: n + " borusu", en: "tube " + n, de: "Röhre " + n }) }))),
+        steps: {
+          tr: ["Kılcal yükselme h ∝ 1 / çap'tır: çap yarıya inince yükselme 2 katına çıkar → I. yargı {if:s1|doğru|yanlış}.", "Şekilde en ince boru {if:thin == 1|K|{if:thin == 2|L|M}}'dir ve su orada en çok yükselir → II. yargı {if:q == thin|doğru|yanlış}.", "h ∝ γ: yüzey gerilimi azalırsa yükselme azalır → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["Capillary rise h ∝ 1 / diameter: halving the diameter doubles the rise → statement I is {if:s1|true|false}.", "In the figure the narrowest tube is {if:thin == 1|K|{if:thin == 2|L|M}} and the water rises highest there → statement II is {if:q == thin|true|false}.", "h ∝ γ: if the surface tension decreases the rise decreases → statement III is {if:s3|true|false}."],
+          de: ["Kapillare Steighöhe h ∝ 1 / Durchmesser: halber Durchmesser verdoppelt die Steighöhe → Aussage I ist {if:s1|richtig|falsch}.", "In der Abbildung ist die engste Röhre {if:thin == 1|K|{if:thin == 2|L|M}}, dort steigt das Wasser am höchsten → Aussage II ist {if:q == thin|richtig|falsch}.", "h ∝ γ: sinkt die Oberflächenspannung, sinkt die Steighöhe → Aussage III ist {if:s3|richtig|falsch}."],
+        },
+      },
+      { // 3: üç sıvı — su, cıva, benzeri; yüzey biçimi
+        vars: {
+          rK: { values: [0, 1] }, rL: { values: [0, 1] }, rM: { values: [0, 1] }, cnt: "rK + rL + rM",
+          q1: { values: [1, 2, 3] }, s1: { values: [0, 1] }, q2: { values: [1, 2, 3] }, s2: { values: [0, 1] }, s3: { values: [0, 1] },
+          r1: "pick(q1, rK, rL, rM)", r2: "pick(q2, rK, rL, rM)", t1: "if(s1 == r1, 1, 0)", t2: "if(s2 == r2, 1, 0)", t3: "if(cnt == 2, s3, 1 - s3)",
+        },
+        where: ["cnt >= 1", "cnt <= 2", "q1 != q2"],
+        statements: [
+          { text: T("{if:q1 == 1|K|{if:q1 == 2|L|M}} sıvısı camı {if:s1|ıslatır|ıslatmaz}.", "Liquid {if:q1 == 1|K|{if:q1 == 2|L|M}} {if:s1|wets|does not wet} glass.", "Flüssigkeit {if:q1 == 1|K|{if:q1 == 2|L|M}} {if:s1|benetzt|benetzt nicht} das Glas."), truth: "t1" },
+          { text: T("{if:q2 == 1|K|{if:q2 == 2|L|M}} sıvısında kohezyon, sıvı–cam adezyonundan {if:s2|küçüktür|büyüktür}.", "In liquid {if:q2 == 1|K|{if:q2 == 2|L|M}} the cohesion is {if:s2|smaller|greater} than the liquid–glass adhesion.", "In Flüssigkeit {if:q2 == 1|K|{if:q2 == 2|L|M}} ist die Kohäsion {if:s2|kleiner|größer} als die Adhäsion Flüssigkeit–Glas."), truth: "t2" },
+          { text: T("Üç sıvıdan {if:s3|ikisinin|yalnız birinin} serbest yüzeyi çukurdur (iç bükey).", "Of the three liquids, {if:s3|two have|only one has} a concave free surface.", "Von den drei Flüssigkeiten hat {if:s3|zwei|nur eine} eine nach innen gewölbte (konkave) Oberfläche."), truth: "t3" },
+        ],
+        lures: [["if(t1 * t2 * t3 == 1, 1, 1 - t1)", "if(t1 * t2 * t3 == 1, 1, 1 - t2)", "1 - t3"]],
+        text: T("Aynı sıcaklıktaki K, L ve M sıvılarının kaplarına aynı çaplı ince cam borular daldırılıyor. Sıvı seviyeleri ve yüzey biçimleri şekildeki gibidir. Buna göre,", "Narrow glass tubes of the same diameter are dipped into dishes of liquids K, L and M at the same temperature. The levels and surface shapes are as shown. Consider the following statements.", "In Schalen der Flüssigkeiten K, L und M gleicher Temperatur werden gleich dünne Glasrohre getaucht. Stände und Oberflächenformen sind abgebildet. Betrachte die folgenden Aussagen."),
+        figure: (v, f) => kilcalSahne(f, [["K", v.rK, "liq"], ["L", v.rL, "liq2"], ["M", v.rM, "liq3"]].map(([n, r, cls]) => ({ r, cls, tw: 8, rise: r ? 42 : -14, name: f.t({ tr: n + " sıvısı", en: "liquid " + n, de: "Flüssigkeit " + n }) }))),
+        steps: {
+          tr: ["Borudaki seviye kaptakinden yüksek, yüzey çukursa sıvı camı ıslatır (adezyon > kohezyon); seviye düşük, yüzey tümsekse ıslatmaz (kohezyon > adezyon).", "Şekilde çukur yüzeyli sıvı sayısı: {cnt}. I. yargı {if:t1|doğru|yanlış}; II. yargı {if:t2|doğru|yanlış}.", "III. yargı {if:t3|doğru|yanlış}."],
+          en: ["If the level in the tube is higher than in the dish and the surface is concave, the liquid wets the glass (adhesion > cohesion); if it is lower and the surface convex, it does not (cohesion > adhesion).", "Number of liquids with a concave surface in the figure: {cnt}. Statement I is {if:t1|true|false}; statement II is {if:t2|true|false}.", "Statement III is {if:t3|true|false}."],
+          de: ["Steht der Spiegel im Rohr höher als in der Schale und ist die Oberfläche konkav, benetzt die Flüssigkeit das Glas (Adhäsion > Kohäsion); steht er tiefer und ist sie konvex, nicht (Kohäsion > Adhäsion).", "Anzahl der Flüssigkeiten mit konkaver Oberfläche in der Abbildung: {cnt}. Aussage I ist {if:t1|richtig|falsch}; Aussage II ist {if:t2|richtig|falsch}.", "Aussage III ist {if:t3|richtig|falsch}."],
+        },
+      },
+      { // 4: su ve sabunlu su — yüzey gerilimi karşılaştırması
+        where: [],
+        vars: { hi: { values: [1, 2] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] }, t1: "if(hi == 1, s1, 1 - s1)" },
+        statements: [
+          { text: T("K sıvısının yüzey gerilimi L sıvısınınkinden {if:s1|büyüktür|küçüktür}.", "The surface tension of liquid K is {if:s1|greater|smaller} than that of liquid L.", "Die Oberflächenspannung der Flüssigkeit K ist {if:s1|größer|kleiner} als die der Flüssigkeit L."), truth: "t1" },
+          { text: T("L'ye deterjan eklenirse L borusundaki seviye {if:s2|düşer|yükselir}.", "If detergent is added to L, the level in tube L {if:s2|falls|rises}.", "Gibt man Spülmittel zu L, {if:s2|sinkt|steigt} der Stand in Röhre L."), truth: "s2" },
+          { text: T("Sıvı sütununun ağırlığı, yüzey gerilimi kuvvetinin düşey bileşeniyle {if:s3|dengelenir|dengelenmez}.", "The weight of the liquid column {if:s3|is balanced by|is not balanced by} the vertical component of the surface-tension force.", "Das Gewicht der Flüssigkeitssäule {if:s3|wird durch die senkrechte Komponente der Oberflächenspannungskraft ausgeglichen|wird nicht durch die senkrechte Komponente der Oberflächenspannungskraft ausgeglichen}."), truth: "s3" },
+        ],
+        lures: [["if(t1 * s2 * s3 == 1, 1, 1 - t1)", "if(t1 * s2 * s3 == 1, 1, 1 - s2)", "1 - s3"]],
+        text: T("Aynı sıcaklıkta, aynı çaplı cam kılcal borular K ve L sıvılarına daldırılıyor; sıvı seviyeleri şekildeki gibidir (iki sıvının özkütlesi ve adezyonu aynı kabul edilir). Buna göre,", "Glass capillary tubes of the same diameter are dipped into liquids K and L at the same temperature; the levels are as shown (the two liquids are taken to have the same density and adhesion). Consider the following statements.", "Gleich dicke Glaskapillaren tauchen bei gleicher Temperatur in die Flüssigkeiten K und L; die Stände sind abgebildet (beide Flüssigkeiten gelten als gleich dicht und gleich adhäsiv). Betrachte die folgenden Aussagen."),
+        figure: (v, f) => kilcalSahne(f, [{ r: 1, tw: 9, rise: v.hi === 1 ? 58 : 30, name: f.t({ tr: "K sıvısı", en: "liquid K", de: "Flüssigkeit K" }) }, { r: 1, tw: 9, rise: v.hi === 1 ? 30 : 58, cls: "liq2", name: f.t({ tr: "L sıvısı", en: "liquid L", de: "Flüssigkeit L" }) }]),
+        steps: {
+          tr: ["Aynı çap ve özkütlede yükselme h ∝ γ'dır: seviyesi yüksek olan sıvının yüzey gerilimi büyüktür. Şekilde {if:hi == 1|K|L} daha yüksek → I. yargı {if:t1|doğru|yanlış}.", "Deterjan yüzey gerilimini azaltır, seviye düşer → II. yargı {if:s2|doğru|yanlış}.", "Denge: ağırlık = γ · çevre · cos θ → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["For the same diameter and density the rise h ∝ γ: the liquid with the higher level has the greater surface tension. In the figure {if:hi == 1|K|L} is higher → statement I is {if:t1|true|false}.", "Detergent lowers the surface tension, the level falls → statement II is {if:s2|true|false}.", "Equilibrium: weight = γ · circumference · cos θ → statement III is {if:s3|true|false}."],
+          de: ["Bei gleichem Durchmesser und gleicher Dichte gilt h ∝ γ: die Flüssigkeit mit dem höheren Stand hat die größere Oberflächenspannung. In der Abbildung ist {if:hi == 1|K|L} höher → Aussage I ist {if:t1|richtig|falsch}.", "Spülmittel senkt die Oberflächenspannung, der Stand sinkt → Aussage II ist {if:s2|richtig|falsch}.", "Gleichgewicht: Gewicht = γ · Umfang · cos θ → Aussage III ist {if:s3|richtig|falsch}."],
+        },
+      },
+      { // 5: cam ve parafin kaplı boru — aynı su
+        where: [],
+        vars: { m: { values: [1, 2] }, s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] }, t1: "if(m == 1, s1, 1 - s1)" },
+        statements: [
+          { text: T("Parafin kaplı boru, {if:s1|K|L} borusudur.", "The paraffin-coated tube is tube {if:s1|K|L}.", "Die paraffinbeschichtete Röhre ist Röhre {if:s1|K|L}."), truth: "t1" },
+          { text: T("Parafin kaplı borudaki su seviyesi, kaptaki seviyeden {if:s2|düşüktür|yüksektir}.", "The water level in the paraffin-coated tube is {if:s2|lower|higher} than the level in the dish.", "Der Wasserstand in der paraffinbeschichteten Röhre liegt {if:s2|tiefer|höher} als der in der Schale."), truth: "s2" },
+          { text: T("Parafin kaplı boruda su ile boru arasındaki adezyon, su kohezyonundan {if:s3|küçüktür|büyüktür}.", "In the paraffin-coated tube the adhesion between water and tube is {if:s3|smaller|greater} than the cohesion of water.", "In der paraffinbeschichteten Röhre ist die Adhäsion zwischen Wasser und Röhre {if:s3|kleiner|größer} als die Kohäsion des Wassers."), truth: "s3" },
+        ],
+        lures: [["if(t1 * s2 * s3 == 1, 1, 1 - t1)", "if(t1 * s2 * s3 == 1, 1, 1 - s2)", "1 - s3"]],
+        text: T("Bir laborant, iç yüzeylerinden biri parafinle kaplanmış iki özdeş cam kılcal boruyu aynı su kabına daldırıyor. Su seviyeleri ve su yüzeylerinin biçimi şekilde gösterilmiştir. Bu durumda,", "A lab technician dips two identical glass capillary tubes, one of them coated inside with paraffin, into the same dish of water. The water levels and the shapes of the water surfaces are shown. Under these conditions, consider the statements.", "Eine Laborantin taucht zwei gleiche Glaskapillaren, von denen eine innen mit Paraffin beschichtet ist, in dieselbe Wasserschale. Wasserstände und Oberflächenformen sind dargestellt. Beurteile unter diesen Bedingungen die Aussagen."),
+        figure: (v, f) => kilcalSahne(f, [{ r: v.m === 1 ? 0 : 1, tw: 9, rise: v.m === 1 ? -14 : 46, name: "K" }, { r: v.m === 1 ? 1 : 0, tw: 9, rise: v.m === 1 ? 46 : -14, name: "L" }]),
+        steps: {
+          tr: ["Temiz camda su yükselir, yüzey çukurdur; parafin suyu ıslatmaz: seviye alçalır, yüzey tümsektir. Şekilde {if:m == 1|K|L} alçalıyor → parafin kaplı olan {if:m == 1|K|L}. I. yargı {if:t1|doğru|yanlış}.", "Parafin kaplı boruda seviye kaptakinden düşüktür → II. yargı {if:s2|doğru|yanlış}.", "Parafinde adezyon < kohezyon → III. yargı {if:s3|doğru|yanlış}."],
+          en: ["On clean glass the water rises and the surface is concave; paraffin is not wetted: the level falls and the surface is convex. In the figure {if:m == 1|K|L} falls → the coated tube is {if:m == 1|K|L}. Statement I is {if:t1|true|false}.", "In the coated tube the level is lower than in the dish → statement II is {if:s2|true|false}.", "On paraffin adhesion < cohesion → statement III is {if:s3|true|false}."],
+          de: ["Auf sauberem Glas steigt das Wasser, die Oberfläche ist konkav; Paraffin wird nicht benetzt: der Stand sinkt, die Oberfläche ist konvex. In der Abbildung sinkt {if:m == 1|K|L} → die beschichtete Röhre ist {if:m == 1|K|L}. Aussage I ist {if:t1|richtig|falsch}.", "In der beschichteten Röhre liegt der Stand tiefer als in der Schale → Aussage II ist {if:s2|richtig|falsch}.", "Bei Paraffin gilt Adhäsion < Kohäsion → Aussage III ist {if:s3|richtig|falsch}."],
+        },
+      },
+    ],
   });
 
   // ---------- 7) Suyun donması ve hal değişimi (yargı) ----------
