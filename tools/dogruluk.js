@@ -3850,8 +3850,8 @@ function run(QB, opts = {}) {
       if (m) err(`${tpl.id} (tr): değişkenden sonra ek kullanılmış: "${m[0]}" (ek sayıya göre değişir; cümleyi eksiz kurun)`);
     }
     // kavram soruları: doğru seçenek yanlışlar arasında olmamalı, yanlışlar birbirinden farklı olmalı
-    if (kind === "kavram") tpl.bank.forEach((b, vi) => {
-      for (const l of QB.LANGS) {
+    if (kind === "kavram") tpl.bank.forEach((b0, vi) => {
+      for (const b of [b0, QB.bankVariant(b0, 2)]) for (const l of QB.LANGS) {
         const r = QB.localized(b.right, l).trim(), w = b.wrong.map((x) => QB.localized(x, l).trim());
         if (w.includes(r)) err(`${tpl.id} (${l}): ${vi + 1}. varyantta doğru seçenek yanlışlar arasında da var`);
         if (new Set(w).size !== w.length) err(`${tpl.id} (${l}): ${vi + 1}. varyantta aynı yanlış seçenek iki kez var`);

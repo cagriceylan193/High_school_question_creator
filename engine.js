@@ -510,6 +510,13 @@
     const f = ver === 1 && FROZEN[1] && FROZEN[1].bank[tpl.id];
     return f ? Math.min(f, tpl.bank.length) : tpl.bank.length;
   }
+  // Kavram seçeneğinin v2 görünümü: doğru/yanlış seçenek nesnesinde 'v2: {tr,en,de}' varsa v2'de o metin gösterilir
+  // (uzunluk dengesi gibi yalnız v2'ye özel düzeltmeler); v1'de seçenek aynen kalır (dondurulmuş içerik).
+  function bankVariant(b, ver) {
+    if (verArg(ver) === 1) return b;
+    const m = (x) => (x && x.v2) || x;
+    return Object.assign({}, b, { right: m(b.right), wrong: b.wrong.map(m) });
+  }
   function inVersion(tpl, ver) {
     const f = FROZEN[ver];
     return !(f && f.ids) || f.ids.has(tpl.id);
@@ -622,7 +629,7 @@
 
       if (type === "kavram") {
         const vi0 = Math.floor(rng() * nBank), vi = forcedVariant ?? vi0;
-        const b = tpl.bank[vi];
+        const b = bankVariant(tpl.bank[vi], ver);
         const n = CONFIG.choiceCount ?? 5;
         const wrong = shuffle(b.wrong.slice(), rng).slice(0, n - 1);
         const choices = shuffle([{ t: b.right, correct: true }, ...wrong.map((t) => ({ t, correct: false }))], rng);
@@ -1678,6 +1685,7 @@
     codeLabel,
     v1Tpl,
     bankLen,
+    bankVariant,
     inVersion,
     render,
     renderParts,
