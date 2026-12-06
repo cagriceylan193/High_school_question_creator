@@ -513,7 +513,7 @@
   const differsN = (f, ref) => "(" + prs(f.length).map(([i, j]) => `${cmp(f[i], f[j])} != ${cmp(ref[i], ref[j])}`).join(" or ") + ")";
   // Yalıtkan ayaklı kürelerin yan yana şekli: ad üstte, r ve q altta; tel (kürelerin üstünden), topraklı küre (sol yandan zemine)
   const kureSira = (v, f, o) => {
-    const n = o.ad.length, W = n === 4 ? 440 : 360, H = 226, cy = 92, base = 168, s = f.svg(W, H);
+    const n = o.ad.length, W = n === 4 ? 440 : 360, H = o.sira ? 244 : 226, cy = 92, base = 168, s = f.svg(W, H);
     const Rs = o.ad.map((a) => 8 + 7 * v["r" + a]), Rm = Math.max(...Rs), ytel = cy - Rm - 8;
     const xs = o.ad.map((a, i) => (W / (n + 1)) * (i + 1) + (n === 3 ? 0 : 0));
     o.ad.forEach((a, i) => {
@@ -523,6 +523,11 @@
         f.text(x, base + 26, "r = " + f.n(v["r" + a]) + " cm", { size: 11 }),
         f.text(x, base + 41, "q = " + f.n(q) + " μC", { size: 11 }));
       if (tel) s.add(f.line(x, cy - R, x, ytel, "thin"));
+      if (o.isaret) s.add(f.text(x, cy, q > 0 ? "+" : q < 0 ? "−" : "", { size: 18, cls: "b" }));
+      if (o.sira) { // hangi dokunmalarda yer aldığı (1., 2., …)
+        const no = o.sira.map((pr, j) => (pr.includes(i) ? j + 1 : 0)).filter(Boolean).join(", ");
+        s.add(f.text(x, base + 56, f.t({ tr: "dokunma: ", en: "contact: ", de: "Kontakt: " }) + (no || "–"), { size: 11, cls: "mut" }));
+      }
       if (o.top === i) s.add(f.polyline([[x - R, cy], [x - R - 16, cy], [x - R - 16, base]], "thin"), f.ground(x - R - 26, x - R - 6, base));
     });
     if (o.tel) s.add(f.line(xs[0], ytel, xs[n - 1], ytel, "thin"));
@@ -569,7 +574,7 @@
     },
     // Kurgular: iki dokunma (özgün), araya topraklama, zıt işaretli yükler, üç dokunma, dört küre zinciri
     scenarios: [
-      { figure: (v, f) => kureSira(v, f, { ad: ["K", "L", "M"] }) },
+      { figure: (v, f) => kureSira(v, f, { ad: ["K", "L", "M"], sira: [[0, 1], v.seq === 0 ? [1, 2] : [0, 2]] }) },
       {
         vars: {
           rK: { values: [1, 2, 3, 4] }, rL: { values: [1, 2, 3, 4] }, rM: { values: [1, 2, 3, 4] },
@@ -640,7 +645,7 @@
           "The radii and charges of the conducting spheres K, L and M on insulating stands are given in the figure (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC). First K and L are touched together and separated; then {if:seq == 0|L and M|K and M} are touched together and separated. If the final charges are compared with their signs (a negative charge counts as smaller than a positive one), what is the relation between q<sub>K</sub>, q<sub>L</sub> and q<sub>M</sub>? (Apart from the contacts, the spheres are far from each other and from other objects.)",
           "Die Radien und Ladungen der leitenden Kugeln K, L und M auf isolierenden Ständern sind in der Abbildung angegeben (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC). Zuerst werden K und L in Kontakt gebracht und getrennt, danach {if:seq == 0|L und M|K und M}. Vergleicht man die Endladungen mit Vorzeichen (eine negative Ladung gilt als kleiner als eine positive), welche Beziehung gilt dann zwischen q<sub>K</sub>, q<sub>L</sub> und q<sub>M</sub>? (Außer bei den Berührungen sind die Kugeln weit voneinander und von anderen Körpern entfernt.)",
         ),
-        figure: (v, f) => kureSira(v, f, { ad: ["K", "L", "M"] }),
+        figure: (v, f) => kureSira(v, f, { ad: ["K", "L", "M"], isaret: true, sira: [[0, 1], v.seq === 0 ? [1, 2] : [0, 2]] }),
         steps: {
           tr: [
             "Dokunan iletken küreler toplam yükü (işaretiyle) yarıçaplarıyla orantılı paylaşır; zıt işaretli yükler önce birbirini götürür. Toplam yük her dokunmada korunur.",
@@ -687,7 +692,7 @@
           "The radii and charges of the conducting spheres K, L and M on insulating stands are given in the figure (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC). The spheres are touched together in pairs three times in a row and separated each time: first K and L, then {if:seq == 0|L and M, finally K and M|K and M, finally L and M}. What is the relation between the final charges q<sub>K</sub>, q<sub>L</sub> and q<sub>M</sub>? (Apart from the contacts, the spheres are far from each other and from other objects.)",
           "Die Radien und Ladungen der leitenden Kugeln K, L und M auf isolierenden Ständern sind in der Abbildung angegeben (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC). Die Kugeln werden dreimal nacheinander paarweise in Kontakt gebracht und jeweils getrennt: zuerst K und L, dann {if:seq == 0|L und M, zuletzt K und M|K und M, zuletzt L und M}. Welche Beziehung gilt zwischen den Endladungen q<sub>K</sub>, q<sub>L</sub> und q<sub>M</sub>? (Außer bei den Berührungen sind die Kugeln weit voneinander und von anderen Körpern entfernt.)",
         ),
-        figure: (v, f) => kureSira(v, f, { ad: ["K", "L", "M"] }),
+        figure: (v, f) => kureSira(v, f, { ad: ["K", "L", "M"], sira: v.seq === 0 ? [[0, 1], [1, 2], [0, 2]] : [[0, 1], [0, 2], [1, 2]] }),
         steps: {
           tr: [
             "Dokunan iletken küreler toplam yükü yarıçaplarıyla orantılı paylaşır; son dokunduğu küreyle paylaştığı yükü korur.",
@@ -731,7 +736,7 @@
           "The radii and charges of the conducting spheres K, L, M and N on insulating stands are given in the figure (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC; r<sub>N</sub> = {rN} cm, q<sub>N</sub> = {qN} μC). In turn K and L, then L and M, finally M and N are touched together and separated each time. What is the relation between the final charges q<sub>K</sub>, q<sub>L</sub>, q<sub>M</sub> and q<sub>N</sub>? (Apart from the contacts, the spheres are far from each other and from other objects.)",
           "Die Radien und Ladungen der leitenden Kugeln K, L, M und N auf isolierenden Ständern sind in der Abbildung angegeben (r<sub>K</sub> = {rK} cm, q<sub>K</sub> = {qK} μC; r<sub>L</sub> = {rL} cm, q<sub>L</sub> = {qL} μC; r<sub>M</sub> = {rM} cm, q<sub>M</sub> = {qM} μC; r<sub>N</sub> = {rN} cm, q<sub>N</sub> = {qN} μC). Nacheinander werden zuerst K und L, dann L und M, zuletzt M und N in Kontakt gebracht und jeweils getrennt. Welche Beziehung gilt zwischen den Endladungen q<sub>K</sub>, q<sub>L</sub>, q<sub>M</sub> und q<sub>N</sub>? (Außer bei den Berührungen sind die Kugeln weit voneinander und von anderen Körpern entfernt.)",
         ),
-        figure: (v, f) => kureSira(v, f, { ad: ["K", "L", "M", "N"] }),
+        figure: (v, f) => kureSira(v, f, { ad: ["K", "L", "M", "N"], sira: [[0, 1], [1, 2], [2, 3]] }),
         steps: {
           tr: [
             "Dokunan iletken küreler toplam yükü yarıçaplarıyla orantılı paylaşır; her küre en son dokunduğu andaki payı taşır.",
