@@ -177,4 +177,26 @@ S["fiz11-tork-denge-iki-adim"] = (s) => {
   return (lo + hi) / 2;
 };
 
+S["fiz10-manyetizma-iki-tel-oran"] = (s) => {
+  // bağımsız: tel koordinatlarında alan VEKTÖRLERİ toplanır (B = n·B₀·d/r, yön: akım ⊙ için saat yönünün tersi), kapalı form kullanılmaz
+  const k = s.kurgu;
+  const alan = (tel, px, py, dRef = 1) => { // tel: {x, y, n, isaret (+1 dışarı, −1 içeri)}; d = 1 birim; B₀ = 1
+    let bx = 0, by = 0;
+    for (const t of tel) { const dx = px - t.x, dy = py - t.y, r2 = dx * dx + dy * dy; const c = t.isaret * t.n * dRef / r2; bx += -dy * c; by += dx * c; }
+    return Math.hypot(bx, by);
+  };
+  if (k === 1) return alan([{ x: -1, y: 0, n: s.n1, isaret: 1 }, { x: 1, y: 0, n: s.n2, isaret: 1 }], 0, 0);
+  if (k === 2) return alan([{ x: -1, y: 0, n: s.n1, isaret: 1 }, { x: 1, y: 0, n: s.n2, isaret: -1 }], 0, 0);
+  if (k === 3) return alan([{ x: 0, y: 0, n: s.n1, isaret: 1 }, { x: 1, y: 0, n: s.n2, isaret: -1 }], -1, 0);
+  if (k === 4) return alan([{ x: -1, y: 0, n: s.n1, isaret: 1 }, { x: 1, y: 0, n: s.n2, isaret: 1 }], 0, 1, Math.SQRT2); // P orta dikmede; problemin d'si = tellerden P'ye uzaklık = √2 birim
+  // k5: sıfır noktasını ikili aramayla bul (cm cinsinden tel 1'den x)
+  let lo = 0, hi = s.D;
+  for (let i = 0; i < 80; i++) {
+    const x = (lo + hi) / 2;
+    // net alan tel1 yönünde (+) pozitif: tel1 alanı n1/x, tel2 alanı n2/(D−x), zıt yönde
+    if (s.n1 / x - s.n2 / (s.D - x) > 0) lo = x; else hi = x;
+  }
+  return (lo + hi) / 2;
+};
+
 module.exports = S;

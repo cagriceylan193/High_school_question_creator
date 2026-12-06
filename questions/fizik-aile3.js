@@ -1007,4 +1007,92 @@
     });
   }
 
+
+    // ---------- Aile "manyetizma-iki-tel" (10 | manyetizma, zor): iki paralel dik telin bileşke alanı, B₀ birimiyle ----------
+  // I akımlı telin d uzaklıktaki alanı B₀ (B ∝ I/r). n katı akım n·I, uzaklık oranı r/d: B = n·B₀·(d/r). Alan vektörleri tele dik, tel–nokta doğrusuna dik.
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    // iki tel sahnesi: o: {tel: [[x, y, dışarı(bool), etiket]…], P: [x, y], dim: [x1, x2, y, etiket], ek: [[x,y,metin]…]}
+    const iki = (f, o) => {
+      const s = f.svg(320, 150);
+      o.tel.forEach((t) => s.add(f.dikTel(t[0], t[1], t[2]), f.text(t[0], t[1] - 22, t[3], { halo: true })));
+      s.add(f.dot(o.P[0], o.P[1], 4), f.text(o.P[0] + 12, o.P[1] + 14, "P", { halo: true }));
+      if (o.dim) s.add(f.dimH(o.dim[0], o.dim[1], o.dim[2], o.dim[3], false, true));
+      (o.ek || []).forEach((e) => s.add(f.text(e[0], e[1], e[2], { a: e[3] || "middle", cls: "mut", halo: true })));
+      if (o.dik) s.add(f.dashed(o.tel[0][0], o.tel[0][1], o.P[0], o.P[1]), f.dashed(o.tel[1][0], o.tel[1][1], o.P[0], o.P[1]));
+      return s;
+    };
+    const taban = (f) => f.text(160, 146, "B₀: I akımlı telin d uzaklıktaki alanı", { cls: "mut", halo: true });
+    QB.add({
+      id: "fiz10-manyetizma-iki-tel-oran", subject: "fizik", topic: "manyetizma", grade: 10, level: 3,
+      aile: "manyetizma-iki-tel",
+      unit: "B₀",
+      scenarios: [
+        { // k1 aynı yönlü akımlar, ortadaki nokta
+          vars: { n1: { values: [2, 3, 4, 5] }, n2: { values: [1, 2, 3] } },
+          where: "n1 != n2",
+          answer: "abs(n1 - n2)", decimals: 0, unit: "B₀",
+          distractors: ["n1 + n2", "n1 * n2", "abs(n1 - n2) / 2", "n1"],
+          figure: (v, f) => iki(f, { tel: [[100, 84, true, v.n1 + "I"], [220, 84, true, v.n2 + "I"]], P: [160, 84], dim: [100, 220, 28, "2d"], ek: [] }).add(taban(f)),
+          text: X((w) => w("I akımı taşıyan sonsuz uzun düz bir telin, kendisinden d uzaklıktaki noktada oluşturduğu manyetik alanın büyüklüğü B₀'dır. Sayfaya dik, birbirine paralel iki uzun telden biri {n1}·I, diğeri {n2}·I akımı taşımaktadır; akımların ikisi de sayfadan dışarı doğrudur. Teller arası uzaklık 2d olduğuna göre tellerin tam ortasındaki P noktasında bileşke manyetik alanın büyüklüğü kaç B₀ olur?",
+            "The magnetic field of an infinitely long straight wire carrying current I has magnitude B₀ at a distance d from the wire. Two long parallel wires perpendicular to the page carry {n1}·I and {n2}·I, both currents pointing out of the page. The wires are 2d apart. What is the magnitude of the net magnetic field at the point P midway between them, in units of B₀?",
+            "Das Magnetfeld eines unendlich langen geraden Drahtes mit Strom I hat im Abstand d vom Draht den Betrag B₀. Zwei lange parallele Drähte senkrecht zur Blattebene führen {n1}·I und {n2}·I, beide Ströme zeigen aus der Blattebene heraus. Die Drähte sind 2d voneinander entfernt. Wie groß ist der Betrag des Gesamtfeldes im Punkt P genau in der Mitte, in Einheiten von B₀?")),
+          steps: X((w) => [
+            w("Ortada her telin uzaklığı d; alan büyüklükleri B₁ = {n1}·B₀ ve B₂ = {n2}·B₀. Aynı yönlü akımların alanları P'de zıt yönlüdür.", "At the midpoint each wire is a distance d away: B₁ = {n1}·B₀ and B₂ = {n2}·B₀. Fields of parallel currents point in opposite directions at P.", "In der Mitte ist jeder Draht d entfernt: B₁ = {n1}·B₀ und B₂ = {n2}·B₀. Die Felder gleichgerichteter Ströme zeigen in P entgegengesetzt."),
+            w("B = |B₁ − B₂| = |{n1} − {n2}|·B₀ = {=abs(n1-n2):0} B₀.", "B = |B₁ − B₂| = |{n1} − {n2}|·B₀ = {=abs(n1-n2):0} B₀.", "B = |B₁ − B₂| = |{n1} − {n2}|·B₀ = {=abs(n1-n2):0} B₀.")]),
+        },
+        { // k2 zıt yönlü akımlar, ortadaki nokta
+          vars: { n1: { values: [2, 3, 4, 5] }, n2: { values: [1, 2, 3] } },
+          answer: "n1 + n2", decimals: 0, unit: "B₀",
+          distractors: ["abs(n1 - n2)", "n1 * n2", "(n1 + n2) / 2", "n1 + n2 + 1"],
+          figure: (v, f) => iki(f, { tel: [[100, 84, true, v.n1 + "I"], [220, 84, false, v.n2 + "I"]], P: [160, 84], dim: [100, 220, 28, "2d"] }).add(taban(f)),
+          text: X((w) => w("I akımı taşıyan sonsuz uzun düz bir telin, kendisinden d uzaklıktaki noktada oluşturduğu manyetik alanın büyüklüğü B₀'dır. Sayfaya dik iki paralel uzun telden birinde {n1}·I akımı sayfadan dışarı, ötekinde {n2}·I akımı sayfadan içeri doğrudur. Teller arası uzaklık 2d olduğuna göre tellerin tam ortasındaki P noktasında bileşke manyetik alanın büyüklüğü kaç B₀ olur?",
+            "The magnetic field of a long straight wire carrying current I has magnitude B₀ at distance d. Two long parallel wires perpendicular to the page carry {n1}·I out of the page and {n2}·I into the page. The wires are 2d apart. What is the magnitude of the net magnetic field at the point P midway between them, in units of B₀?",
+            "Das Magnetfeld eines langen geraden Drahtes mit Strom I hat im Abstand d den Betrag B₀. Zwei lange parallele Drähte senkrecht zur Blattebene führen {n1}·I aus der Ebene heraus und {n2}·I in die Ebene hinein. Die Drähte sind 2d voneinander entfernt. Wie groß ist das Gesamtfeld im Punkt P genau in der Mitte, in Einheiten von B₀?")),
+          steps: X((w) => [
+            w("Zıt yönlü akımların alanları, iki telin arasındaki noktada aynı yönlüdür; her telin uzaklığı d.", "Fields of opposite currents point the same way between the wires; each wire is a distance d away.", "Die Felder entgegengesetzter Ströme zeigen zwischen den Drähten in dieselbe Richtung; jeder Draht ist d entfernt."),
+            w("B = B₁ + B₂ = ({n1} + {n2})·B₀ = {=n1+n2:0} B₀.", "B = B₁ + B₂ = ({n1} + {n2})·B₀ = {=n1+n2:0} B₀.", "B = B₁ + B₂ = ({n1} + {n2})·B₀ = {=n1+n2:0} B₀.")]),
+        },
+        { // k3 telin dışında nokta, zıt yönlü: uzaklıklar d ve 2d
+          vars: { n1: { values: [2, 3, 4, 5] }, n2: { values: [2, 4, 6, 8] } },
+          where: "2 * n1 != n2",
+          answer: "abs(n1 - n2 / 2)", decimals: 1, unit: "B₀",
+          distractors: ["n1 + n2 / 2", "abs(n1 - n2)", "abs(n1 - n2 / 4)", "abs(n1 - 2 * n2)"],
+          figure: (v, f) => iki(f, { tel: [[150, 84, true, v.n1 + "I"], [250, 84, false, v.n2 + "I"]], P: [50, 84], dim: [50, 150, 120, "d"] }).add(f.dimH(150, 250, 120, "d", false, true)).add(taban(f)),
+          text: X((w) => w("I akımlı sonsuz uzun düz telin d uzaklıktaki alanı B₀'dır. Sayfaya dik, paralel iki telden biri {n1}·I akımı sayfadan dışarı, diğeri {n2}·I akımı sayfadan içeri taşımaktadır. Teller arası uzaklık d'dir; P noktası, tellerin bulunduğu doğru üzerinde, {n1}·I akımlı telden d kadar dışarıdadır (diğer telden 2d uzaklıkta). P'deki bileşke alanın büyüklüğü kaç B₀'dır?",
+            "The field of a long straight wire with current I is B₀ at distance d. Two parallel wires perpendicular to the page carry {n1}·I out of the page and {n2}·I into the page. The wires are d apart; the point P lies on the line through the wires, a distance d beyond the {n1}·I wire (so 2d from the other wire). What is the magnitude of the net field at P, in units of B₀?",
+            "Das Feld eines langen geraden Drahtes mit Strom I ist im Abstand d gleich B₀. Zwei parallele Drähte senkrecht zur Blattebene führen {n1}·I aus der Ebene heraus und {n2}·I in die Ebene hinein. Die Drähte sind d voneinander entfernt; der Punkt P liegt auf der Verbindungsgeraden, d hinter dem {n1}·I-Draht (also 2d vom anderen Draht). Wie groß ist das Gesamtfeld in P in Einheiten von B₀?")),
+          steps: X((w) => [
+            w("P'de B₁ = {n1}·B₀ (uzaklık d) ve B₂ = {n2}·B₀/2 (uzaklık 2d). Zıt yönlü akımların alanları tellerin aynı tarafında zıt yönlüdür.", "At P, B₁ = {n1}·B₀ (distance d) and B₂ = {n2}·B₀/2 (distance 2d). Fields of opposite currents oppose each other on the same side of the wires.", "In P ist B₁ = {n1}·B₀ (Abstand d) und B₂ = {n2}·B₀/2 (Abstand 2d). Die Felder entgegengesetzter Ströme sind auf derselben Seite der Drähte entgegengesetzt."),
+            w("B = |B₁ − B₂| = |{n1} − {n2}/2|·B₀ = {=abs(n1-n2/2):1} B₀.", "B = |B₁ − B₂| = |{n1} − {n2}/2|·B₀ = {=abs(n1-n2/2):1} B₀.", "B = |B₁ − B₂| = |{n1} − {n2}/2|·B₀ = {=abs(n1-n2/2):1} B₀.")]),
+        },
+        { // k4 dik üçgen: P her telden d uzaklıkta, alanlar birbirine dik
+          vars: { s: { min: 1, max: 5 }, n1: "pick(s, 3, 6, 5, 8, 9)", n2: "pick(s, 4, 8, 12, 15, 12)" },
+          answer: "sqrt(n1 * n1 + n2 * n2)", decimals: 0, unit: "B₀",
+          distractors: ["n1 + n2", "abs(n1 - n2)", "sqrt(n1 * n1 + n2 * n2) / 2", "n1 * n2 / 2"],
+          figure: (v, f) => iki(f, { tel: [[100, 62, true, v.n1 + "I"], [220, 62, true, v.n2 + "I"]], P: [160, 124], dik: true, ek: [[116, 100, "d", "middle"], [206, 100, "d", "middle"]] }).add(f.dimH(100, 220, 26, "√2·d", false, true)),
+          text: X((w) => w("I akımlı sonsuz uzun düz telin d uzaklıktaki alanı B₀'dır. Sayfaya dik iki paralel telden biri {n1}·I, diğeri {n2}·I akımı taşıyor (ikisi de sayfadan dışarı). P noktası her iki telden de d uzaklıktadır ve tellerle P bir ikizkenar dik üçgenin köşeleridir (dik açı P'de). P'deki bileşke manyetik alanın büyüklüğü kaç B₀'dır?",
+            "The field of a long straight wire with current I is B₀ at distance d. Two parallel wires perpendicular to the page carry {n1}·I and {n2}·I, both out of the page. The point P is a distance d from each wire, and the two wires and P form an isosceles right triangle (right angle at P). What is the magnitude of the net magnetic field at P, in units of B₀?",
+            "Das Feld eines langen geraden Drahtes mit Strom I ist im Abstand d gleich B₀. Zwei parallele Drähte senkrecht zur Blattebene führen {n1}·I und {n2}·I, beide aus der Ebene heraus. Der Punkt P ist von jedem Draht d entfernt; die beiden Drähte und P bilden ein gleichschenkliges rechtwinkliges Dreieck (rechter Winkel bei P). Wie groß ist das Gesamtfeld in P in Einheiten von B₀?")),
+          steps: X((w) => [
+            w("B₁ = {n1}·B₀ ve B₂ = {n2}·B₀. Her alan, telden P'ye çizilen doğruya diktir; doğrular birbirine dik olduğundan alanlar da birbirine diktir.", "B₁ = {n1}·B₀ and B₂ = {n2}·B₀. Each field is perpendicular to the line from its wire to P; since these lines are perpendicular, the fields are too.", "B₁ = {n1}·B₀ und B₂ = {n2}·B₀. Jedes Feld steht senkrecht auf der Linie vom Draht zu P; da diese Linien senkrecht zueinander stehen, sind es auch die Felder."),
+            w("B = √(B₁² + B₂²) = √({n1}² + {n2}²)·B₀ = {=sqrt(n1*n1+n2*n2):0} B₀.", "B = √(B₁² + B₂²) = √({n1}² + {n2}²)·B₀ = {=sqrt(n1*n1+n2*n2):0} B₀.", "B = √(B₁² + B₂²) = √({n1}² + {n2}²)·B₀ = {=sqrt(n1*n1+n2*n2):0} B₀.")]),
+        },
+        { // k5 ters: aynı yönlü akımlar, alanın sıfır olduğu nokta
+          vars: { n1: { values: [1, 2, 3] }, n2: { values: [2, 4, 5] }, D: { values: [30, 40, 60, 90] } },
+          where: "n1 != n2 and abs(D * n1 / (n1 + n2) - round(D * n1 / (n1 + n2))) < 0.000001",
+          answer: "D * n1 / (n1 + n2)", decimals: 0, unit: "cm",
+          distractors: ["D * n2 / (n1 + n2)", "D / 2", "D * n1 / n2", "D * sqrt(n1) / (sqrt(n1) + sqrt(n2))"],
+          figure: (v, f) => iki(f, { tel: [[80, 84, true, v.n1 + "I"], [240, 84, true, v.n2 + "I"]], P: [160, 84], dim: [80, 240, 28, "D = " + v.D + " cm"], ek: [[120, 120, "x = ?", "middle"]] }).add(f.dimH(80, 160, 108, "", true, true)),
+          text: X((w) => w("Sayfaya dik, aralarında {D} cm bulunan iki uzun paralel telden birinde {n1}·I, ötekinde {n2}·I akımı vardır; akımların ikisi de sayfadan dışarı doğrudur. İki tel arasında bileşke manyetik alanın sıfır olduğu P noktası, {n1}·I akımlı telden kaç cm uzaktadır?",
+            "Two long parallel wires perpendicular to the page are {D} cm apart and carry {n1}·I and {n2}·I, both out of the page. How far from the {n1}·I wire, in cm, is the point P between the wires where the net magnetic field is zero?",
+            "Zwei lange parallele Drähte senkrecht zur Blattebene sind {D} cm voneinander entfernt und führen {n1}·I und {n2}·I, beide aus der Ebene heraus. Wie weit vom {n1}·I-Draht entfernt, in cm, liegt der Punkt P zwischen den Drähten, an dem das Gesamtfeld null ist?")),
+          steps: X((w) => [
+            w("Arada alanlar zıt yönlüdür; B ∝ I/r: {n1}/x = {n2}/(D − x).", "Between the wires the fields oppose; B ∝ I/r: {n1}/x = {n2}/(D − x).", "Zwischen den Drähten sind die Felder entgegengesetzt; B ∝ I/r: {n1}/x = {n2}/(D − x)."),
+            w("{n1}·(D − x) = {n2}·x ⇒ x = D·{n1} / ({n1} + {n2}) = {=D*n1/(n1+n2):0} cm.", "{n1}·(D − x) = {n2}·x ⇒ x = D·{n1} / ({n1} + {n2}) = {=D*n1/(n1+n2):0} cm.", "{n1}·(D − x) = {n2}·x ⇒ x = D·{n1} / ({n1} + {n2}) = {=D*n1/(n1+n2):0} cm.")]),
+        },
+      ],
+    });
+  }
+
 })();
