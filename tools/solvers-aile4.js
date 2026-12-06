@@ -32,4 +32,19 @@ S["fiz10-manyetizma-duz-tel-dunya-alani-zor"] = (s) => {
   return (lo + hi) / 2;
 };
 
+// yazılı: telin alanı (Biot–Savart integrali) ve iki telin ortasındaki bileşke (3B vektör toplamı)
+S["fiz10-manyetizma-duz-tel-yazili"] = {
+  parts: {
+    0: (s) => biot(s.I, s.r1 / 100) * 1e6,
+    1: (s) => biot(s.I, (s.kk * s.r1) / 100) * 1e6,
+    3: (s) => {
+      const z = [0, 0, 1], xA = -s.d / 200, xB = s.d / 200, P = 0;      // m
+      const yonA = s.sg === 0 ? 1 : -1, yonB = -yonA;
+      const bA = telVekt(s.I, Math.abs(P - xA), z.map((c) => c * yonA), [Math.sign(P - xA), 0, 0]);
+      const bB = telVekt(s.I2, Math.abs(P - xB), z.map((c) => c * yonB), [Math.sign(P - xB), 0, 0]);
+      return norm([bA[0] + bB[0], bA[1] + bB[1], bA[2] + bB[2]]);
+    },
+  },
+};
+
 module.exports = S;

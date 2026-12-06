@@ -138,4 +138,81 @@
       ],
     });
   }
+
+  // ---------- Aile "manyetizma-duz-tel" (açık uçlu / yazılı): tek telin alanı, uzaklık oranı, zıt yönlü iki telin ortası ----------
+  { // blok kapsamı
+    const ikili = (f, v, ad, dek) => {
+      const s = f.svg(300, 150);
+      if (dek) s.add(dek(f));
+      s.add(f.dikTel(70, 62, v.sg === 0), f.dikTel(230, 62, v.sg === 1), f.text(70, 34, ad[0] + ": I = " + v.I + " A", { halo: true }), f.text(230, 34, ad[1] + ": I = " + v.I2 + " A", { halo: true }),
+        f.dot(150, 62, 4), f.text(150, 38, "P", { halo: true }), f.dashed(82, 62, 144, 62), f.dashed(156, 62, 218, 62), f.dimH(70, 230, 122, "d = " + v.d + " cm", true));
+      return s;
+    };
+    const ex2 = ["B1", "B2", "Bm"].map((n) => ex(n));
+    const yon = (t) => L3("Yukarı (↑)", "Upwards (↑)", "Nach oben (↑)");
+    QB.add({
+      id: "fiz10-manyetizma-duz-tel-yazili", subject: "fizik", topic: "manyetizma", grade: 10, level: 2,
+      aile: "manyetizma-duz-tel",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "μT", answer: "B1", decimals: 2,
+          text: L3("A iletkeninden r = {r1} cm uzaktaki bir noktada yalnız A'nın oluşturduğu manyetik alan kaç μT'dir? (μ₀ = 4π·10⁻⁷ T·m/A)", "What is the magnetic field, in μT, produced by conductor A alone at a point r = {r1} cm from it? (μ₀ = 4π·10⁻⁷ T·m/A)", "Wie groß ist in μT das Magnetfeld, das allein der Leiter A in einem Punkt r = {r1} cm von ihm erzeugt? (μ₀ = 4π·10⁻⁷ T·m/A)"),
+          solution: L3("B = μ₀·I / (2π·r) = 2·10⁻⁷ · {I} / {=r1/100:2} = {B1:2}·10⁻⁶ T = {B1:2} μT.", "B = μ₀·I / (2π·r) = 2·10⁻⁷ · {I} / {=r1/100:2} = {B1:2}·10⁻⁶ T = {B1:2} μT.", "B = μ₀·I / (2π·r) = 2·10⁻⁷ · {I} / {=r1/100:2} = {B1:2}·10⁻⁶ T = {B1:2} μT.") },
+        { kind: "number", points: 2, unit: "μT", answer: "B2", decimals: 2,
+          text: L3("A iletkeninin, kendisinden {=kk*r1} cm uzaktaki bir noktada oluşturduğu alan kaç μT'dir? (Önceki maddenin sonucunu kullanabilirsiniz.)", "What field, in μT, does conductor A produce at a point {=kk*r1} cm from it? (You may use the result of the previous part.)", "Welches Feld in μT erzeugt der Leiter A in einem Punkt {=kk*r1} cm von ihm? (Das Ergebnis des vorigen Teils darf benutzt werden.)"),
+          solution: L3("B ∝ 1/r: uzaklık {kk} katına çıktığı için alan {kk} kat azalır: B′ = {B1:2} / {kk} = {B2:2} μT.", "B ∝ 1/r: the distance is {kk} times larger, so the field is {kk} times smaller: B′ = {B1:2} / {kk} = {B2:2} μT.", "B ∝ 1/r: Der Abstand ist {kk}-mal größer, also ist das Feld {kk}-mal kleiner: B′ = {B1:2} / {kk} = {B2:2} μT.") },
+        { kind: "select", points: 1,
+          text: L3("A ve B iletkenlerinin tam ortasındaki P noktasında bileşke manyetik alan kâğıt düzleminde hangi yöndedir?", "In which direction does the resultant magnetic field point at the point P midway between conductors A and B?", "In welche Richtung zeigt das resultierende Magnetfeld im Punkt P in der Mitte zwischen den Leitern A und B?"),
+          options: [L3("Yukarı (↑)", "Upwards (↑)", "Nach oben (↑)"), L3("Aşağı (↓)", "Downwards (↓)", "Nach unten (↓)"), L3("Sola (←)", "To the left (←)", "Nach links (←)"), L3("Sağa (→)", "To the right (→)", "Nach rechts (→)")],
+          answer: "if(sg == 0, 1, 2)",
+          solution: L3("Sağ el kuralı: sayfadan dışarı akım alan çizgilerini saat yönünün tersine, içeri akım saat yönünde döndürür. Zıt yönlü akımların alanları iki telin arasında aynı yönlüdür; P'de her ikisi de {if:sg == 0|yukarı|aşağı} doğrudur.", "Right-hand rule: a current out of the page makes counter-clockwise field lines, a current into the page clockwise ones. Opposite currents give fields in the same direction between the wires; at P both point {if:sg == 0|upwards|downwards}.", "Rechte-Hand-Regel: Ein Strom aus der Ebene heraus erzeugt Feldlinien gegen den Uhrzeigersinn, ein Strom in die Ebene hinein im Uhrzeigersinn. Entgegengesetzte Ströme erzeugen zwischen den Drähten gleichgerichtete Felder; in P zeigen beide {if:sg == 0|nach oben|nach unten}.") },
+        { kind: "number", points: 3, unit: "μT", answer: "Bm", decimals: 2,
+          text: L3("P noktasındaki bileşke manyetik alanın büyüklüğü kaç μT'dir?", "What is the magnitude of the resultant magnetic field at P, in μT?", "Wie groß ist der Betrag des resultierenden Magnetfeldes in P in μT?"),
+          partial: [{ points: 1, text: L3("P'nin her iletkene uzaklığını d/2 = {=d/2} cm olarak alır.", "Takes the distance from P to each conductor as d/2 = {=d/2} cm.", "Nimmt den Abstand von P zu jedem Leiter als d/2 = {=d/2} cm.") }],
+          solution: L3("Her iletkenin P'ye uzaklığı d/2 = {=d/2} cm = {=d/200:3} m. B<sub>A</sub> = 2·10⁻⁷ · {I} / {=d/200:3} = {=40*I/d:2} μT, B<sub>B</sub> = 2·10⁻⁷ · {I2} / {=d/200:3} = {=40*I2/d:2} μT. Alanlar aynı yönlü olduğundan B = B<sub>A</sub> + B<sub>B</sub> = {Bm:2} μT.", "Each conductor is d/2 = {=d/2} cm = {=d/200:3} m from P. B<sub>A</sub> = 2·10⁻⁷ · {I} / {=d/200:3} = {=40*I/d:2} μT, B<sub>B</sub> = 2·10⁻⁷ · {I2} / {=d/200:3} = {=40*I2/d:2} μT. The fields point the same way, so B = B<sub>A</sub> + B<sub>B</sub> = {Bm:2} μT.", "Jeder Leiter ist d/2 = {=d/2} cm = {=d/200:3} m von P entfernt. B<sub>A</sub> = 2·10⁻⁷ · {I} / {=d/200:3} = {=40*I/d:2} μT, B<sub>B</sub> = 2·10⁻⁷ · {I2} / {=d/200:3} = {=40*I2/d:2} μT. Die Felder sind gleichgerichtet, also B = B<sub>A</sub> + B<sub>B</sub> = {Bm:2} μT.") },
+      ],
+      scenarios: [
+        { // k1 laboratuvar: iki bakır çubuk
+          vars: { I: { values: [4, 5, 6, 8, 10] }, I2: { values: [3, 4, 5, 6, 8] }, r1: { values: [2, 4, 5, 10] }, kk: { values: [2, 4, 5] }, d: { values: [8, 10, 20, 25] }, sg: { values: [0, 1] }, B1: "20 * I / r1", B2: "B1 / kk", Bm: "40 * (I + I2) / d" },
+          where: ex2,
+          figure: (v, f) => ikili(f, v, ["A", "B"], (f) => f.ground(20, 280, 98)),
+          text: X((w) => w("Bir fizik laboratuvarında, aralarında d = {d} cm bulunan iki uzun ve paralel bakır çubuk kâğıt düzlemine dik olarak tutuluyor. A çubuğundan {if:sg == 0|sayfadan dışarı|sayfadan içeri} doğru I = {I} A, B çubuğundan {if:sg == 0|sayfadan içeri|sayfadan dışarı} doğru I = {I2} A akım geçiyor. P noktası iki çubuğun tam ortasındadır (şekil). Çubuklar çok uzun kabul edilecek.",
+            "In a physics lab two long parallel copper rods, d = {d} cm apart, are held perpendicular to the page. Rod A carries I = {I} A {if:sg == 0|out of the page|into the page} and rod B carries I = {I2} A {if:sg == 0|into the page|out of the page}. The point P is midway between the rods (figure). Treat the rods as very long.",
+            "In einem Physiklabor werden zwei lange, parallele Kupferstäbe im Abstand d = {d} cm senkrecht zur Blattebene gehalten. Stab A führt I = {I} A {if:sg == 0|aus der Ebene heraus|in die Ebene hinein}, Stab B führt I = {I2} A {if:sg == 0|in die Ebene hinein|aus der Ebene heraus}. Der Punkt P liegt genau in der Mitte zwischen den Stäben (Abbildung). Die Stäbe gelten als sehr lang.")),
+        },
+        { // k2 elektrik kablosu: gidiş–dönüş telleri
+          vars: { I: { values: [6, 10, 13, 16] }, I2: "I", r1: { values: [1, 2, 4, 5] }, kk: { values: [2, 4, 5] }, d: { values: [2, 4, 5, 8] }, sg: { values: [0, 1] }, B1: "20 * I / r1", B2: "B1 / kk", Bm: "40 * (I + I2) / d" },
+          where: ex2,
+          figure: (v, f) => ikili(f, v, ["A", "B"], (f) => f.rect(44, 48, 212, 30, "ghost", 15) + f.text(150, 100, "kablo", { cls: "mut" })),
+          text: X((w) => w("Bir elektrikli ısıtıcıyı besleyen kablonun gidiş (A) ve dönüş (B) damarları, birbirinden d = {d} cm uzaklıkta paralel olarak döşenmiştir (şekil; teller kâğıt düzlemine diktir). Isıtıcı çalışırken A damarından {if:sg == 0|sayfadan dışarı|sayfadan içeri} doğru I = {I} A, B damarından aynı büyüklükte, ters yönde akım geçer. P noktası iki damarın tam ortasındadır. Damarlar çok uzun ve ince kabul edilecek.",
+            "The outgoing (A) and return (B) cores of the cable supplying an electric heater run in parallel, d = {d} cm apart (figure; the wires are perpendicular to the page). While the heater is on, core A carries I = {I} A {if:sg == 0|out of the page|into the page} and core B carries the same current in the opposite direction. The point P is midway between the cores. Treat the cores as very long and thin.",
+            "Hin- (A) und Rückleiter (B) des Kabels eines Elektroheizgeräts verlaufen parallel im Abstand d = {d} cm (Abbildung; die Drähte stehen senkrecht zur Blattebene). Bei laufendem Gerät führt der Leiter A I = {I} A {if:sg == 0|aus der Ebene heraus|in die Ebene hinein}, der Leiter B den gleichen Strom in entgegengesetzter Richtung. Der Punkt P liegt genau in der Mitte zwischen den Leitern. Die Leiter gelten als sehr lang und dünn.")),
+        },
+        { // k3 pano içi bakır baralar
+          vars: { I: { values: [100, 150, 200, 250] }, I2: { values: [100, 150, 200, 250] }, r1: { values: [4, 5, 10, 20] }, kk: { values: [2, 4, 5] }, d: { values: [5, 8, 10, 16] }, sg: { values: [0, 1] }, B1: "20 * I / r1", B2: "B1 / kk", Bm: "40 * (I + I2) / d" },
+          where: ex2,
+          figure: (v, f) => ikili(f, v, ["A", "B"], (f) => f.rect(12, 22, 276, 90, "ghost") + f.text(280, 100, "pano", { a: "end", cls: "mut" })),
+          text: X((w) => w("Bir elektrik panosunda aralarında d = {d} cm uzaklık bulunan iki uzun bakır bara paralel döşenmiştir (şekil; baralar kâğıt düzlemine diktir). A barasından {if:sg == 0|sayfadan dışarı|sayfadan içeri} doğru I = {I} A, B barasından {if:sg == 0|sayfadan içeri|sayfadan dışarı} doğru I = {I2} A akım geçmektedir. P noktası iki baranın tam ortasındadır; baralar ince ve çok uzun kabul edilecek.",
+            "Two long copper busbars, d = {d} cm apart, run in parallel inside a switchboard (figure; the busbars are perpendicular to the page). Busbar A carries I = {I} A {if:sg == 0|out of the page|into the page}, busbar B carries I = {I2} A {if:sg == 0|into the page|out of the page}. The point P is midway between the busbars; treat them as thin and very long.",
+            "In einem Schaltschrank verlaufen zwei lange Kupferschienen im Abstand d = {d} cm parallel (Abbildung; die Schienen stehen senkrecht zur Blattebene). Schiene A führt I = {I} A {if:sg == 0|aus der Ebene heraus|in die Ebene hinein}, Schiene B führt I = {I2} A {if:sg == 0|in die Ebene hinein|aus der Ebene heraus}. Der Punkt P liegt genau in der Mitte zwischen den Schienen; sie gelten als dünn und sehr lang.")),
+        },
+        { // k4 hoparlör kabloları
+          vars: { I: { values: [1, 2, 3, 4] }, I2: "I", r1: { values: [1, 2, 4, 5] }, kk: { values: [2, 4, 5] }, d: { values: [1, 2, 4, 5] }, sg: { values: [0, 1] }, B1: "20 * I / r1", B2: "B1 / kk", Bm: "40 * (I + I2) / d" },
+          where: ex2,
+          figure: (v, f) => ikili(f, v, ["A", "B"], (f) => f.box(236, 90, 54, 20, "hoparlör")),
+          text: X((w) => w("Bir hoparlöre giden iki paralel kablo iletkeni (A ve B), birbirinden d = {d} cm uzaktadır (şekil; iletkenler kâğıt düzlemine diktir). Hoparlörün sinyal akımının bir anında A'dan {if:sg == 0|sayfadan dışarı|sayfadan içeri} doğru I = {I} A, B'den aynı büyüklükte ve ters yönde akım geçer. P noktası iki iletkenin tam ortasındadır. İletkenler uzun ve ince kabul edilecek.",
+            "Two parallel cable conductors (A and B) leading to a loudspeaker are d = {d} cm apart (figure; the conductors are perpendicular to the page). At one instant of the signal, A carries I = {I} A {if:sg == 0|out of the page|into the page} and B carries the same current in the opposite direction. The point P is midway between the conductors. Treat the conductors as long and thin.",
+            "Zwei parallele Kabelleiter (A und B) zu einem Lautsprecher haben den Abstand d = {d} cm (Abbildung; die Leiter stehen senkrecht zur Blattebene). In einem Augenblick des Signals führt A I = {I} A {if:sg == 0|aus der Ebene heraus|in die Ebene hinein}, B den gleichen Strom in entgegengesetzter Richtung. Der Punkt P liegt genau in der Mitte zwischen den Leitern. Die Leiter gelten als lang und dünn.")),
+        },
+        { // k5 kaynak makinesi kabloları
+          vars: { I: { values: [100, 120, 160, 200] }, I2: "I", r1: { values: [5, 8, 10, 20] }, kk: { values: [2, 4, 5] }, d: { values: [10, 16, 20, 25] }, sg: { values: [0, 1] }, B1: "20 * I / r1", B2: "B1 / kk", Bm: "40 * (I + I2) / d" },
+          where: ex2,
+          figure: (v, f) => ikili(f, v, ["A", "B"], (f) => f.box(8, 90, 56, 20, "kaynak")),
+          text: X((w) => w("Bir kaynak makinesinin yan yana paralel serilmiş iki kablosunda (A ve B) kaynak sırasında I = {I} A'lik akım, A'da {if:sg == 0|sayfadan dışarı|sayfadan içeri} doğru, B'de ters yönde geçer; kablolar arasındaki uzaklık d = {d} cm'dir (şekil; kablolar kâğıt düzlemine diktir). P noktası iki kablonun tam ortasındadır. Kablolar çok uzun ve ince kabul edilecek.",
+            "During welding a current I = {I} A flows through two parallel cables (A and B) of a welding machine, in A {if:sg == 0|out of the page|into the page} and in B in the opposite direction; the cables are d = {d} cm apart (figure; the cables are perpendicular to the page). The point P is midway between the cables. Treat the cables as very long and thin.",
+            "Beim Schweißen fließt ein Strom I = {I} A durch zwei parallel verlegte Kabel (A und B) eines Schweißgeräts, in A {if:sg == 0|aus der Ebene heraus|in die Ebene hinein}, in B in Gegenrichtung; die Kabel haben den Abstand d = {d} cm (Abbildung; die Kabel stehen senkrecht zur Blattebene). Der Punkt P liegt genau in der Mitte zwischen den Kabeln. Die Kabel gelten als sehr lang und dünn.")),
+        },
+      ],
+    });
+  }
 })();
