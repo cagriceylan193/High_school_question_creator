@@ -127,6 +127,35 @@
 
   // ---------- 2) Fotosel akım–gerilim grafiği: ikinci ışığın dalga boyu (şekilli, zor) ----------
   // Aynı katot: W = E_K − e·V_K ; E_L = W + e·V_L ; λ_L = 1240 / E_L. Doyma akımları (çizimde farklı yükseklik) yalnız ışık şiddetini gösterir.
+  // Fotosel akım–gerilim grafiği (ters gerilim solda): curves [{ n, V0, I0 }]; o: { names (eğri adı), ival (doyma akımı değeri, µA), v0 (durdurma gerilimi etiketi) }
+  function ivCiz(f, curves, o = {}) {
+    const s = f.svg(340, 200);
+    const ox = 190, oy = 160, vmax = Math.max(...curves.map((c) => c.V0)), sx = 140 / vmax / 1.1, sy = 110 / 6.5;
+    const crv = (V0, I0) => {
+      const p = [];
+      for (let i = 0; i <= 40; i++) {
+        const V = -V0 + ((V0 + 3) * i) / 40, I = I0 * Math.min(1, Math.pow((V + V0) / (V0 + 1), 0.7));
+        p.push([ox + (V < 0 ? V * sx : V * 40), oy - I * sy]);
+      }
+      return p;
+    };
+    s.add(f.arrow(20, oy, 330, oy), f.arrow(ox, oy + 6, ox, 20), f.text(326, oy + 14, "V", { a: "end" }), f.text(ox + 6, 22, o.ylab || "I", { a: "start" }));
+    curves.forEach((c, i) => {
+      s.add(f.polyline(crv(c.V0, c.I0), i ? "track" : "plot"));
+      const lab = (c.n || "") + (c.n && o.ival ? " = " : "") + (o.ival ? f.n(c.I0, 1) : "");
+      if (lab) s.add(f.text(326, oy - c.I0 * sy - 10, lab, { cls: "b", a: "end", halo: true }));
+    });
+    const seen = [];
+    if (o.v0) curves.forEach((c) => {
+      if (seen.includes(c.V0)) return;
+      seen.push(c.V0);
+      const row = seen.length - 1;
+      s.add(f.text(ox - c.V0 * sx, oy + 14 + 14 * row, "−" + f.n(c.V0, 1), { cls: "mut", halo: true }));
+      if (row) s.add(f.dashed(ox - c.V0 * sx, oy, ox - c.V0 * sx, oy + 20));
+    });
+    return s;
+  }
+
   add({
     id: "fiz12-modern-fotosel-iv-grafik-dalgaboyu", level: 3,
     vars: {
@@ -173,6 +202,88 @@
       );
       return s;
     },
+    // Kurgular: 1 ana (iki ışık, aynı katot: λ_L); 2 aynı V₀'lı iki ışık, doyma akımından güç; 3 aynı ışık, iki katot: B'nin eşik dalga boyu;
+    // 4 tek eğri: elektronların en büyük sürati; 5 doyma akımından saniyedeki foton sayısı (verimli katot).
+    scenarios: [
+      {}, // 1: ana kalıp
+      { // 2: aynı durdurma gerilimi, farklı doyma akımı → güç oranı
+        vars: {
+          V0: { values: [0.6, 0.8, 1, 1.2, 1.5, 2] }, IK: { values: [2, 3, 4, 5, 6] }, IL: { values: [2, 3, 4, 5, 6] }, q: { values: [1, 2, 3] },
+          PK: "q * IK", PL: "q * IL",
+          d1: "PK", d2: "PK * IK / IL", d3: "PK + IL - IK", d4: "PK * IL",
+        },
+        where: ["IK != IL", ...distinct(["PL", "d1", "d2", "d3", "d4"], 0), exact("d2", 0), exact("d3", 0)],
+        answer: "PL", decimals: 0, unit: "mW",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir fotoselin katoduna K ve L ışıkları sırayla düşürülüyor ve her biri için fotoelektrik akımın anot–katot gerilimine göre grafiği çiziliyor (şekil; akım µA cinsindendir). K ışığının gücü {PK} mW'tır. Her iki ışıkta da gelen fotonların aynı yüzdesi elektron söküyorsa L ışığının gücü kaç mW'tır?",
+          "Lights K and then L fall on the cathode of a photocell, and for each the photoelectric current is plotted against the anode–cathode voltage (figure; the current is in µA). The power of light K is {PK} mW. If the same percentage of the arriving photons ejects an electron in both lights, what is the power of light L, in mW?",
+          "Auf die Kathode einer Fotozelle fällt erst Licht K, dann Licht L; für beide wird der Fotostrom in Abhängigkeit von der Spannung zwischen Anode und Kathode aufgetragen (Abbildung; Strom in µA). Licht K hat die Leistung {PK} mW. Wenn bei beiden Lichtern derselbe Prozentsatz der ankommenden Photonen ein Elektron auslöst, welche Leistung in mW hat Licht L?"),
+        figure: (v, f) => ivCiz(f, [{ n: "K", V0: v.V0, I0: v.IK }, { n: "L", V0: v.V0, I0: v.IL }], { v0: true, ival: true, ylab: "I (µA)" }),
+        steps: {
+          tr: ["Grafikte iki ışığın durdurma gerilimleri aynıdır (−{V0} V): E<sub>k,maks</sub> aynı, dolayısıyla foton enerjisi ve dalga boyu aynıdır.", "Doyma akımı sökülen elektron sayısıyla, o da gelen foton sayısıyla orantılıdır (verim aynı): N ∝ I → N<sub>L</sub> / N<sub>K</sub> = {IL} / {IK}.", "Fotonların enerjisi aynı olduğundan P = N·E ∝ N: P<sub>L</sub> = P<sub>K</sub>·I<sub>L</sub> / I<sub>K</sub> = {PK}·{IL} / {IK} = {PL} mW."],
+          en: ["In the graph both lights have the same stopping voltage (−{V0} V): the same E<sub>k,max</sub>, so the photon energy and wavelength are the same.", "The saturation current is proportional to the number of ejected electrons, which is proportional to the number of arriving photons (same efficiency): N ∝ I → N<sub>L</sub> / N<sub>K</sub> = {IL} / {IK}.", "With equal photon energies P = N·E ∝ N: P<sub>L</sub> = P<sub>K</sub>·I<sub>L</sub> / I<sub>K</sub> = {PK}·{IL} / {IK} = {PL} mW."],
+          de: ["Im Diagramm haben beide Lichter dieselbe Gegenspannung (−{V0} V): gleiche E<sub>kin,max</sub>, also gleiche Photonenenergie und Wellenlänge.", "Der Sättigungsstrom ist proportional zur Zahl der herausgelösten Elektronen und damit zur Zahl der ankommenden Photonen (gleiche Effizienz): N ∝ I → N<sub>L</sub> / N<sub>K</sub> = {IL} / {IK}.", "Bei gleicher Photonenenergie gilt P = N·E ∝ N: P<sub>L</sub> = P<sub>K</sub>·I<sub>L</sub> / I<sub>K</sub> = {PK}·{IL} / {IK} = {PL} mW."],
+        } },
+      { // 3: aynı ışık, iki farklı katot: eşik dalga boyu
+        vars: {
+          lam: { values: [200, 248, 310, 400] }, E: "1240 / lam",
+          WA: { values: [1.6, 2, 2.5, 3.1, 4] }, WB: { values: [1.6, 2, 2.5, 3.1, 4] },
+          VA: "E - WA", VB: "E - WB", IA: { values: [2, 3, 4, 5, 6] }, IB: { values: [2, 3, 4, 5, 6] },
+          z: "1240 / WB", d1: "1240 / VB", d2: "1240 / (E + VB)", d3: "lam * VA / VB", d4: "1240 / WA",
+        },
+        where: ["VA >= 0.3", "VB >= 0.3", "abs(VA - VB) >= 0.3", "IA != IB", ...distinct(["z", "d1", "d2", "d3", "d4"], 0)],
+        answer: "z", decimals: 0, unit: "nm",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Dalga boyu {lam} nm olan aynı ışık, katotları A ve B metallerinden yapılmış iki fotosele sırayla düşürülüyor ve fotoelektrik akımın anot–katot gerilimine göre grafikleri çiziliyor (şekil). Grafiğe göre B metalinin eşik dalga boyu kaç nm'dir? (h·c = 1240 eV·nm)",
+          "The same light of wavelength {lam} nm falls in turn on two photocells whose cathodes are made of metals A and B, and the photoelectric current is plotted against the anode–cathode voltage for each (figure). According to the graph, what is the threshold wavelength of metal B, in nm? (h·c = 1240 eV·nm)",
+          "Dasselbe Licht der Wellenlänge {lam} nm fällt nacheinander auf zwei Fotozellen, deren Kathoden aus den Metallen A und B bestehen; für beide wird der Fotostrom in Abhängigkeit von der Spannung zwischen Anode und Kathode aufgetragen (Abbildung). Welche Grenzwellenlänge in nm hat Metall B laut Diagramm? (h·c = 1240 eV·nm)"),
+        figure: (v, f) => ivCiz(f, [{ n: "A", V0: v.VA, I0: v.IA }, { n: "B", V0: v.VB, I0: v.IB }], { names: true, v0: true }),
+        steps: {
+          tr: ["Işığın foton enerjisi E = 1240 / {lam} = {E:2} eV. B için grafikteki durdurma gerilimi V<sub>B</sub> = {VB:1} V; e·V<sub>B</sub> = {VB:1} eV.", "W<sub>B</sub> = E − e·V<sub>B</sub> = {E:2} − {VB:1} = {WB} eV. (A eğrisi başka bir metalin eğrisidir; doyma akımları yalnız foton sayısıyla ilgilidir.)", "Eşik dalga boyu λ<sub>0</sub> = 1240 / W<sub>B</sub> = 1240 / {WB} = {z} nm."],
+          en: ["The photon energy of the light is E = 1240 / {lam} = {E:2} eV. For B the graph gives the stopping voltage V<sub>B</sub> = {VB:1} V; e·V<sub>B</sub> = {VB:1} eV.", "W<sub>B</sub> = E − e·V<sub>B</sub> = {E:2} − {VB:1} = {WB} eV. (Curve A belongs to another metal; the saturation currents only reflect the number of photons.)", "Threshold wavelength λ<sub>0</sub> = 1240 / W<sub>B</sub> = 1240 / {WB} = {z} nm."],
+          de: ["Die Photonenenergie des Lichts ist E = 1240 / {lam} = {E:2} eV. Für B liest man die Gegenspannung U<sub>B</sub> = {VB:1} V ab; e·U<sub>B</sub> = {VB:1} eV.", "W<sub>B</sub> = E − e·U<sub>B</sub> = {E:2} − {VB:1} = {WB} eV. (Kurve A gehört zu einem anderen Metall; die Sättigungsströme zeigen nur die Photonenzahl.)", "Grenzwellenlänge λ<sub>0</sub> = 1240 / W<sub>B</sub> = 1240 / {WB} = {z} nm."],
+        } },
+      { // 4: tek eğri: en büyük sürat
+        vars: {
+          V0: { values: [0.5, 1, 1.5, 2, 2.5, 3] }, I0: { values: [3, 4, 5, 6] },
+          v: "10 * sqrt(3.2 * V0 / 9.1)",
+          d1: "10 * sqrt(1.6 * V0 / 9.1)", d2: "10 * 3.2 * V0 / 9.1", d3: "100 * sqrt(3.2 * V0 / 9.1)", d4: "5 * sqrt(3.2 * V0 / 9.1)",
+        },
+        where: [...distinct(["v", "d1", "d2", "d3", "d4"], 2)],
+        answer: "v", decimals: 2, unit: "×10⁵ m/s",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir fotoselin katoduna ışık düşürülüyor ve fotoelektrik akımın anot–katot gerilimine göre grafiği şekildeki gibi elde ediliyor. Katottan kopan elektronların en büyük sürati kaç ×10⁵ m/s'dir? (m<sub>e</sub> = 9,1·10⁻³¹ kg, e = 1,6·10<sup>−19</sup> C; elektronlar ışık hızına göre çok yavaştır)",
+          "Light falls on the cathode of a photocell, and the photoelectric current is plotted against the anode–cathode voltage as shown. What is the maximum speed of the electrons ejected from the cathode, in ×10⁵ m/s? (m<sub>e</sub> = 9.1·10⁻³¹ kg, e = 1.6·10<sup>−19</sup> C; the electrons are much slower than light)",
+          "Licht fällt auf die Kathode einer Fotozelle, und der Fotostrom wird wie abgebildet gegen die Spannung zwischen Anode und Kathode aufgetragen. Welche maximale Geschwindigkeit in ×10⁵ m/s haben die aus der Kathode herausgelösten Elektronen? (m<sub>e</sub> = 9,1·10⁻³¹ kg, e = 1,6·10<sup>−19</sup> C; die Elektronen sind viel langsamer als das Licht)"),
+        figure: (v, f) => ivCiz(f, [{ n: "", V0: v.V0, I0: v.I0 }], { v0: true }),
+        steps: {
+          tr: ["Akımın sıfır olduğu ters gerilim durdurma gerilimidir: V<sub>0</sub> = {V0} V; e·V<sub>0</sub> = E<sub>k,maks</sub> = {V0}·1,6·10<sup>−19</sup> J.", "½·m·v² = e·V<sub>0</sub> → v = √(2·e·V<sub>0</sub> / m) = √(2·1,6·10<sup>−19</sup>·{V0} / 9,1·10<sup>−31</sup>)", "v ≈ {v:2}·10<sup>5</sup> m/s. (Doyma akımının büyüklüğü sürati etkilemez.)"],
+          en: ["The reverse voltage at which the current is zero is the stopping voltage: V<sub>0</sub> = {V0} V; e·V<sub>0</sub> = E<sub>k,max</sub> = {V0}·1.6·10<sup>−19</sup> J.", "½·m·v² = e·V<sub>0</sub> → v = √(2·e·V<sub>0</sub> / m) = √(2·1.6·10<sup>−19</sup>·{V0} / 9.1·10<sup>−31</sup>)", "v ≈ {v:2}·10<sup>5</sup> m/s. (The size of the saturation current does not affect the speed.)"],
+          de: ["Die Gegenspannung, bei der der Strom null wird, ist die Bremsspannung: U<sub>0</sub> = {V0} V; e·U<sub>0</sub> = E<sub>kin,max</sub> = {V0}·1,6·10<sup>−19</sup> J.", "½·m·v² = e·U<sub>0</sub> → v = √(2·e·U<sub>0</sub> / m) = √(2·1,6·10<sup>−19</sup>·{V0} / 9,1·10<sup>−31</sup>)", "v ≈ {v:2}·10<sup>5</sup> m/s. (Die Größe des Sättigungsstroms beeinflusst die Geschwindigkeit nicht.)"],
+        } },
+      { // 5: doyma akımından saniyedeki foton sayısı
+        vars: {
+          V0: { values: [0.8, 1.2, 1.6, 2] }, Is: { values: [1.6, 3.2, 4.8, 6.4, 8] }, q: { values: [2, 5, 10] },
+          N: "Is * 6.25 / q",
+          d1: "Is * 6.25", d2: "Is * 6.25 * q", d3: "Is * 10 / q", d4: "Is * 6.25 / q / 10",
+        },
+        where: [...distinct(["N", "d1", "d2", "d3", "d4"], 1)],
+        answer: "N", decimals: 1, unit: "×10¹⁴ s⁻¹",
+        distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir fotoselin katoduna sürekli ışık düşürülüyor ve fotoelektrik akımın anot–katot gerilimine göre grafiği şekildeki gibi elde ediliyor (akım µA cinsindendir). Katoda gelen her 100 fotonun {q} tanesi bir elektron söküyor ve yeterince büyük gerilimde sökülen elektronların tümü anoda ulaşıyor. Katoda saniyede kaç ×10¹⁴ foton düşmektedir? (e = 1,6·10<sup>−19</sup> C)",
+          "Light falls continuously on the cathode of a photocell, and the photoelectric current is plotted against the anode–cathode voltage as shown (the current is in µA). Of every 100 photons arriving at the cathode, {q} eject an electron, and at a large enough voltage all ejected electrons reach the anode. How many ×10¹⁴ photons fall on the cathode per second? (e = 1.6·10<sup>−19</sup> C)",
+          "Licht fällt dauerhaft auf die Kathode einer Fotozelle, und der Fotostrom wird wie abgebildet gegen die Spannung zwischen Anode und Kathode aufgetragen (Strom in µA). Von je 100 an der Kathode ankommenden Photonen löst {q} ein Elektron aus, und bei ausreichender Spannung erreichen alle herausgelösten Elektronen die Anode. Wie viele ×10¹⁴ Photonen fallen pro Sekunde auf die Kathode? (e = 1,6·10<sup>−19</sup> C)"),
+        figure: (v, f) => ivCiz(f, [{ n: "", V0: v.V0, I0: v.Is }], { n: "", ival: true, ylab: "I (µA)" }),
+        steps: {
+          tr: ["Yeterince büyük gerilimde akım doyar: I<sub>doy</sub> = {Is:1} µA = {Is:1}·10<sup>−6</sup> A.", "Saniyede anoda ulaşan elektron sayısı N<sub>e</sub> = I / e = {Is:1}·10<sup>−6</sup> / 1,6·10<sup>−19</sup> = {=Is*6.25:2}·10<sup>12</sup> s<sup>−1</sup>.", "Her 100 fotonun {q} tanesi elektron söktüğüne göre foton sayısı N = N<sub>e</sub>·100 / {q} = {N:1}·10<sup>14</sup> s<sup>−1</sup>."],
+          en: ["At a large enough voltage the current saturates: I<sub>sat</sub> = {Is:1} µA = {Is:1}·10<sup>−6</sup> A.", "The number of electrons reaching the anode per second is N<sub>e</sub> = I / e = {Is:1}·10<sup>−6</sup> / 1.6·10<sup>−19</sup> = {=Is*6.25:2}·10<sup>12</sup> s<sup>−1</sup>.", "Since {q} of every 100 photons eject an electron, the photon number is N = N<sub>e</sub>·100 / {q} = {N:1}·10<sup>14</sup> s<sup>−1</sup>."],
+          de: ["Bei ausreichender Spannung sättigt der Strom: I<sub>Sätt</sub> = {Is:1} µA = {Is:1}·10<sup>−6</sup> A.", "Die Zahl der pro Sekunde an der Anode ankommenden Elektronen ist N<sub>e</sub> = I / e = {Is:1}·10<sup>−6</sup> / 1,6·10<sup>−19</sup> = {=Is*6.25:2}·10<sup>12</sup> s<sup>−1</sup>.", "Da {q} von je 100 Photonen ein Elektron auslösen, ist die Photonenzahl N = N<sub>e</sub>·100 / {q} = {N:1}·10<sup>14</sup> s<sup>−1</sup>."],
+        } },
+    ],
   });
 
   // ---------- 3) Şiddet, enerji ve eşik yargıları (yanılgılı) ----------

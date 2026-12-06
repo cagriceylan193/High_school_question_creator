@@ -2449,6 +2449,12 @@ const SOLVERS = {
     return Ef(s.lam2) - W;
   },
   "fiz12-modern-fotosel-iv-grafik-dalgaboyu": (s) => {
+    // kurgu 2 güç ∝ doyma akımı (aynı foton enerjisi) · 3 B'nin eşik dalga boyu · 4 en büyük sürat (×10⁵ m/s) · 5 saniyedeki foton sayısı (×10¹⁴)
+    const kg = s.kurgu || 1, e = 1.6e-19;
+    if (kg === 2) { const eta = 0.02, Eph = (2 + s.V0) * e, Nk = (s.IK * 1e-6) / (e * eta), Nl = (s.IL * 1e-6) / (e * eta); return (s.PK / (Nk * Eph)) * Nl * Eph; }
+    if (kg === 3) return 1240 / (1240 / s.lam - s.VB);
+    if (kg === 4) return Math.sqrt((2 * e * s.V0) / 9.1e-31) / 1e5;
+    if (kg === 5) return ((s.Is * 1e-6) / e / (s.q / 100)) / 1e14;
     const W = 1240 / s.lK - s.VK;
     return 1240 / (W + s.VL);
   },
