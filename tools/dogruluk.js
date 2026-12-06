@@ -2367,10 +2367,26 @@ const SOLVERS = {
     },
   },
   "yazili-madde-beton-kup-dayaniklilik": {
+    // kurgu 2: kare kesitli kolonlar (boy h, hL); 3: ters (D oranı → kenar); 4: küreler (π = 3); 5: tahta bloklar (kütleden kenar)
     parts: {
-      0: (s) => s.mK / s.a ** 3,
-      1: (s) => (s.mK / s.a ** 3) * (s.k * s.a) ** 3,
-      2: (s) => ((s.a ** 2) / (s.a ** 3)) / (((s.k * s.a) ** 2) / ((s.k * s.a) ** 3)),
+      0: (s) => { const k = s.kurgu || 1;
+        if (k === 2) return (s.mK * 1000) / (s.a * s.a * s.h);
+        if (k === 3) return s.a * s.k;                                                  // D_K / D_L = b / a = k
+        if (k === 4) return s.m / ((4 * 3 * s.r ** 3) / 3);
+        if (k === 5) return s.mK / s.a ** 3;
+        return s.mK / s.a ** 3; },
+      1: (s) => { const k = s.kurgu || 1;
+        if (k === 2) { const d = (s.mK * 1000) / (s.a * s.a * s.h); return (d * s.a * s.a * s.hL) / 1000; }
+        if (k === 3) return (s.a * s.k / s.a) ** 3;                                       // hacim oranı
+        if (k === 4) { const d = s.m / ((4 * 3 * s.r ** 3) / 3); return d * ((4 * 3 * s.rL ** 3) / 3); }
+        if (k === 5) return s.a * Math.cbrt(s.mL / s.mK);                                  // kütle oranı = hacim oranı
+        return (s.mK / s.a ** 3) * (s.k * s.a) ** 3; },
+      2: (s) => { const k = s.kurgu || 1;
+        if (k === 2) { const A = s.a * s.a; return (A / (A * s.h)) / (A / (A * s.hL)); }
+        if (k === 3) return s.mK * (s.a * s.k / s.a) ** 3;
+        if (k === 4) { const D = (r) => (3 * r * r) / ((4 * 3 * r ** 3) / 3); return D(s.r) / D(s.rL); }   // πr² / (4πr³/3)
+        if (k === 5) { const b = s.a * Math.cbrt(s.mL / s.mK); return b / s.a; }
+        return ((s.a ** 2) / (s.a ** 3)) / (((s.k * s.a) ** 2) / ((s.k * s.a) ** 3)); },
     },
   },
   // --- fizik bilimi ve ölçme, çeşitlendirme (fizik-bilim-gel.js): SI dönüşümleri, tablolar ---
