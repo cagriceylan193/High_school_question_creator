@@ -2177,6 +2177,13 @@ const SOLVERS = {
   },
   // --- madde ve özellikleri, çeşitlendirme (fizik-madde-gel.js): Cramer, regresyon eğimi, kurallardan doğruluk ---
   "fiz9-madde-heykelcik-altin-kutlesi": (s) => {
+    // kurgu 2: bronz (Cu 8,9 + Sn 7,3), kalay kütlesi; 3: pirinç (Cu + Zn 7,1), çinko hacmi (seviye artışı); 4: Pb 11,3 + Sn 7,3, kurşun kütle %; 5: taç (Au 19,3 + Ag 10,5), dinamometre
+    const k = s.kurgu || 1;
+    const solve2 = (d1, d2, m, V) => { const V1 = (m - d2 * V) / (d1 - d2); return [V1, V - V1]; };       // d1·V1 + d2·V2 = m, V1 + V2 = V
+    if (k === 2) { const [, V2] = solve2(8.9, 7.3, s.m, s.V1 + s.V2); return 7.3 * V2; }
+    if (k === 3) { const V = s.s - s.i; return solve2(8.9, 7.1, s.m, V)[1]; }
+    if (k === 4) { const [V1] = solve2(11.3, 7.3, s.m, s.V1 + s.V2); return (100 * 11.3 * V1) / s.m; }
+    if (k === 5) { const m = s.G * 100, V = (s.G - s.Gs) * 100; return 19.3 * solve2(19.3, 10.5, m, V)[0]; }   // F = G − G' = ρ_su V g → V (cm³) = ΔG · 100
     const dX = [0, 9, 10.5, 12][s.p];
     const m = 19 * s.VA + dX * s.VC, V = s.VA + s.VC;            // ölçülen kütle ve taşan hacim
     const A = [[1, 1], [1 / 19, 1 / dX]], B = [m, V], D = A[0][0] * A[1][1] - A[0][1] * A[1][0];

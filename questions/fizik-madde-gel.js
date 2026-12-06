@@ -25,6 +25,13 @@
     .map(([p, q]) => `${sgn(`${a(p)} - ${a(q)}`)} != ${sgn(`${b(p)} - ${b(q)}`)}`).join(" or ");
   const chain = (k, xs) => xs.length === 2 ? `{if:${k} == 1|${xs[0]}|${xs[1]}}` : `{if:${k} == 1|${xs[0]}|{if:${k} == 2|${xs[1]}|${xs[2]}}}`;
   const chainT = (k, tr, en, de) => T(chain(k, tr), chain(k, en), chain(k, de));
+  const nest = (k, xs, i = 1) => (i === xs.length ? xs[i - 1] : `{if:${k} == ${i}|${xs[i - 1]}|${nest(k, xs, i + 1)}}`);
+  // Dereceli silindir sahnesi (kurgu şekilleri): cyls = [{x, kat, cisim, okuma, M (terazi yazısı)}]; ortak ölçek 0..max cm³
+  const silSahne = (f, W, max, cyls, w = 60) => {
+    const s = f.svg(W, 238), h = 170, base = 22 + h;
+    for (const c of cyls) s.add(f.olcuSilindiri(c.x, base, w, h, { max, adim: max <= 100 ? 20 : 50, ince: max <= 60 ? 5 : 10, kat: c.kat, cisim: c.cisim, okuma: c.okuma }), c.M !== undefined ? f.terazi(c.x, base, w, c.M) : "");
+    return s;
+  };
 
   // ---------- 1) Altın alaşımı heykelcik: altının kütlesi (iki bilinmeyen, çok adımlı) ----------
   add({
@@ -49,6 +56,99 @@
       "A jeweller examines a small figurine made of gold and {if:p == 1|copper|{if:p == 2|silver|palladium}}. The figurine has a mass of {m} g. When it is dropped into an overflow can filled to the brim with water, {V} cm³ of water overflows. What is the mass of gold in the figurine, in g? (ρ<sub>gold</sub> = 19 g/cm³, ρ<sub>{if:p == 1|copper|{if:p == 2|silver|palladium}}</sub> = {dP} g/cm³; the total volume does not change when the metals are combined.)",
       "Ein Juwelier untersucht eine kleine Figur aus Gold und {if:p == 1|Kupfer|{if:p == 2|Silber|Palladium}}. Die Figur hat die Masse {m} g. Wird sie in ein randvoll mit Wasser gefülltes Überlaufgefäß gelegt, laufen {V} cm³ Wasser über. Wie viel Gramm Gold enthält die Figur? (ρ<sub>Gold</sub> = 19 g/cm³, ρ<sub>{if:p == 1|Kupfer|{if:p == 2|Silber|Palladium}}</sub> = {dP} g/cm³; beim Verbinden der Metalle ändert sich das Gesamtvolumen nicht.)",
     ),
+    scenarios: [
+      {},
+      { // 2: bronz madalya — taşırma kabı; kalay kütlesi
+        vars: {
+          V1: { values: [10, 15, 20, 25, 30] }, V2: { values: [2, 3, 4, 5, 6] },
+          m: "8.9 * V1 + 7.3 * V2", V: "V1 + V2", mB: "7.3 * V2",
+          e1: "8.9 * V2", e2: "m * V2 / V", e3: "8.9 * V - m", e4: "m / 2",
+        },
+        where: [isInt("m * 10"), ...distinct(["mB", "e1", "e2", "e3", "e4"], 1)],
+        answer: "mB", decimals: 1, unit: "g", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Bir madalya bakır ve kalaydan yapılmış bronz bir alaşımdır. Madalyanın kütlesi {m:1} g'dır. Ağzına kadar suyla dolu bir taşırma kabına bırakıldığında kaptan {V} cm³ su taşıyor. Madalyadaki kalayın kütlesi kaç g'dır? (d<sub>bakır</sub> = 8,9 g/cm³, d<sub>kalay</sub> = 7,3 g/cm³; alaşımda toplam hacim değişmez.)",
+          "A medal is a bronze alloy of copper and tin. Its mass is {m:1} g. When it is dropped into an overflow can filled to the brim with water, {V} cm³ of water overflows. What is the mass of tin in the medal, in g? (ρ<sub>copper</sub> = 8.9 g/cm³, ρ<sub>tin</sub> = 7.3 g/cm³; the total volume does not change in the alloy.)",
+          "Eine Medaille ist eine Bronzelegierung aus Kupfer und Zinn. Ihre Masse beträgt {m:1} g. Wird sie in ein randvoll mit Wasser gefülltes Überlaufgefäß gelegt, laufen {V} cm³ Wasser über. Wie viel Gramm Zinn enthält die Medaille? (ρ<sub>Kupfer</sub> = 8,9 g/cm³, ρ<sub>Zinn</sub> = 7,3 g/cm³; in der Legierung ändert sich das Gesamtvolumen nicht.)",
+        ),
+        steps: {
+          tr: ["Bakırın hacmi V<sub>1</sub>, kalayın hacmi V<sub>2</sub> olsun: V<sub>1</sub> + V<sub>2</sub> = {V} ve 8,9·V<sub>1</sub> + 7,3·V<sub>2</sub> = {m:1}.", "V<sub>1</sub> = {V} − V<sub>2</sub> yazılırsa 8,9·{V} − 1,6·V<sub>2</sub> = {m:1} → V<sub>2</sub> = ({=8.9*V:1} − {m:1}) / 1,6 = {V2} cm³.", "Kalayın kütlesi 7,3 · {V2} = {mB:1} g."],
+          en: ["Let the copper volume be V<sub>1</sub> and the tin volume V<sub>2</sub>: V<sub>1</sub> + V<sub>2</sub> = {V} and 8.9·V<sub>1</sub> + 7.3·V<sub>2</sub> = {m:1}.", "Substituting V<sub>1</sub> = {V} − V<sub>2</sub>: 8.9·{V} − 1.6·V<sub>2</sub> = {m:1} → V<sub>2</sub> = ({=8.9*V:1} − {m:1}) / 1.6 = {V2} cm³.", "Mass of tin 7.3 · {V2} = {mB:1} g."],
+          de: ["Kupfervolumen V<sub>1</sub>, Zinnvolumen V<sub>2</sub>: V<sub>1</sub> + V<sub>2</sub> = {V} und 8,9·V<sub>1</sub> + 7,3·V<sub>2</sub> = {m:1}.", "Mit V<sub>1</sub> = {V} − V<sub>2</sub>: 8,9·{V} − 1,6·V<sub>2</sub> = {m:1} → V<sub>2</sub> = ({=8.9*V:1} − {m:1}) / 1,6 = {V2} cm³.", "Masse des Zinns 7,3 · {V2} = {mB:1} g."],
+        },
+      },
+      { // 3: pirinç anahtar — dereceli silindirde seviye artışı; çinkonun hacmi
+        vars: {
+          V1: { values: [10, 20, 30, 40] }, V2: { values: [5, 10, 15, 20] }, i: { values: [40, 50, 60] },
+          m: "8.9 * V1 + 7.1 * V2", V: "V1 + V2", s: "i + V",
+          e1: "V - m / 8.9", e2: "m / 7.1 - V", e3: "V1", e4: "V / 4",
+        },
+        where: [isInt("m * 10"), "s <= 100", ...distinct(["V2", "e1", "e2", "e3", "e4"], 1)],
+        answer: "V2", decimals: 0, unit: "cm³", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Bir pirinç anahtar bakır ve çinkodan oluşan bir alaşımdır. Anahtarın kütlesi {m:1} g'dır. İçinde {i} cm³ su bulunan dereceli silindire bırakıldığında anahtar tamamen batıyor ve su seviyesi {s} cm³'e çıkıyor. Anahtardaki çinkonun hacmi kaç cm³'tür? (d<sub>bakır</sub> = 8,9 g/cm³, d<sub>çinko</sub> = 7,1 g/cm³; alaşımda toplam hacim değişmez.)",
+          "A brass key is an alloy of copper and zinc. Its mass is {m:1} g. When it is dropped into a measuring cylinder containing {i} cm³ of water it sinks completely and the water level rises to {s} cm³. What is the volume of zinc in the key, in cm³? (ρ<sub>copper</sub> = 8.9 g/cm³, ρ<sub>zinc</sub> = 7.1 g/cm³; the total volume does not change in the alloy.)",
+          "Ein Messingschlüssel ist eine Legierung aus Kupfer und Zink. Seine Masse beträgt {m:1} g. Legt man ihn in einen Messzylinder mit {i} cm³ Wasser, sinkt er vollständig ein und der Wasserstand steigt auf {s} cm³. Wie groß ist das Volumen des Zinks im Schlüssel in cm³? (ρ<sub>Kupfer</sub> = 8,9 g/cm³, ρ<sub>Zink</sub> = 7,1 g/cm³; in der Legierung ändert sich das Gesamtvolumen nicht.)",
+        ),
+        figure: (v, f) => {
+          const max = 100, ad = f.t({ tr: "su", en: "water", de: "Wasser" });
+          return silSahne(f, 300, max, [{ x: 50, kat: [{ v: v.i, cls: "liq", et: ad }], okuma: [{ v: v.i, et: f.n(v.i) + " cm³" }] }, { x: 190, kat: [{ v: v.i, cls: "liq", et: ad }], cisim: { v: v.V, kind: "blok", et: "" }, okuma: [{ v: v.s, et: f.n(v.s) + " cm³" }] }], 50);
+        },
+        steps: {
+          tr: ["Anahtarın hacmi seviye artışıdır: V = {s} − {i} = {V} cm³.", "8,9·V<sub>1</sub> + 7,1·V<sub>2</sub> = {m:1} ve V<sub>1</sub> + V<sub>2</sub> = {V}: 8,9·{V} − 1,8·V<sub>2</sub> = {m:1}.", "V<sub>2</sub> = ({=8.9*V:1} − {m:1}) / 1,8 = {V2} cm³."],
+          en: ["The key's volume is the rise of the level: V = {s} − {i} = {V} cm³.", "8.9·V<sub>1</sub> + 7.1·V<sub>2</sub> = {m:1} and V<sub>1</sub> + V<sub>2</sub> = {V}: 8.9·{V} − 1.8·V<sub>2</sub> = {m:1}.", "V<sub>2</sub> = ({=8.9*V:1} − {m:1}) / 1.8 = {V2} cm³."],
+          de: ["Das Volumen des Schlüssels ist der Anstieg des Wasserstands: V = {s} − {i} = {V} cm³.", "8,9·V<sub>1</sub> + 7,1·V<sub>2</sub> = {m:1} und V<sub>1</sub> + V<sub>2</sub> = {V}: 8,9·{V} − 1,8·V<sub>2</sub> = {m:1}.", "V<sub>2</sub> = ({=8.9*V:1} − {m:1}) / 1,8 = {V2} cm³."],
+        },
+      },
+      { // 4: kurşun–kalay lehim külçesi — kurşunun kütle yüzdesi
+        vars: {
+          V1: { values: [5, 10, 15, 20] }, V2: { values: [10, 15, 20, 25, 30] },
+          m: "11.3 * V1 + 7.3 * V2", V: "V1 + V2", pb: "100 * 11.3 * V1 / m",
+          e1: "100 * V1 / V", e2: "100 * 11.3 / (11.3 + 7.3)", e3: "100 - pb", e4: "100 * (11.3 * V - m) / (11.3 * V)",
+        },
+        where: [isInt("m * 10"), ...distinct(["pb", "e1", "e2", "e3", "e4"], 1)],
+        answer: "pb", decimals: 1, unit: "%", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Bir elektrik atölyesindeki lehim külçesi kurşun ve kalaydan oluşan bir alaşımdır. Külçenin kütlesi {m:1} g'dır; ağzına kadar suyla dolu bir taşırma kabına bırakıldığında {V} cm³ su taşıyor. Külçenin kütlece yüzde kaçı kurşundur? (d<sub>kurşun</sub> = 11,3 g/cm³, d<sub>kalay</sub> = 7,3 g/cm³; alaşımda toplam hacim değişmez.)",
+          "A solder ingot in an electrical workshop is an alloy of lead and tin. The ingot has a mass of {m:1} g; dropped into an overflow can filled to the brim with water it makes {V} cm³ of water overflow. What percentage of the ingot's mass is lead? (ρ<sub>lead</sub> = 11.3 g/cm³, ρ<sub>tin</sub> = 7.3 g/cm³; the total volume does not change in the alloy.)",
+          "Ein Lötbarren in einer Elektrowerkstatt ist eine Legierung aus Blei und Zinn. Der Barren hat die Masse {m:1} g; in ein randvoll mit Wasser gefülltes Überlaufgefäß gelegt, lässt er {V} cm³ Wasser überlaufen. Wie viel Prozent der Masse des Barrens ist Blei? (ρ<sub>Blei</sub> = 11,3 g/cm³, ρ<sub>Zinn</sub> = 7,3 g/cm³; in der Legierung ändert sich das Gesamtvolumen nicht.)",
+        ),
+        steps: {
+          tr: ["V<sub>1</sub> + V<sub>2</sub> = {V} ve 11,3·V<sub>1</sub> + 7,3·V<sub>2</sub> = {m:1}: 7,3·{V} + 4·V<sub>1</sub> = {m:1} → V<sub>1</sub> = ({m:1} − {=7.3*V:1}) / 4 = {V1} cm³.", "Kurşunun kütlesi 11,3 · {V1} = {=11.3*V1:1} g.", "Kütlece yüzde = {=11.3*V1:1} / {m:1} · 100 = %{pb:1}. (Hacimce yüzde %{e1:1} olurdu; yoğunlukları farklı olduğundan kütlece yüzde farklıdır.)"],
+          en: ["V<sub>1</sub> + V<sub>2</sub> = {V} and 11.3·V<sub>1</sub> + 7.3·V<sub>2</sub> = {m:1}: 7.3·{V} + 4·V<sub>1</sub> = {m:1} → V<sub>1</sub> = ({m:1} − {=7.3*V:1}) / 4 = {V1} cm³.", "Mass of lead 11.3 · {V1} = {=11.3*V1:1} g.", "Percentage by mass = {=11.3*V1:1} / {m:1} · 100 = {pb:1}%. (By volume it would be {e1:1}%; the densities differ, so the percentage by mass differs.)"],
+          de: ["V<sub>1</sub> + V<sub>2</sub> = {V} und 11,3·V<sub>1</sub> + 7,3·V<sub>2</sub> = {m:1}: 7,3·{V} + 4·V<sub>1</sub> = {m:1} → V<sub>1</sub> = ({m:1} − {=7.3*V:1}) / 4 = {V1} cm³.", "Masse des Bleis 11,3 · {V1} = {=11.3*V1:1} g.", "Massenanteil = {=11.3*V1:1} / {m:1} · 100 = {pb:1} %. (Volumenanteil wäre {e1:1} %; die Dichten unterscheiden sich, daher auch die Anteile.)"],
+        },
+      },
+      { // 5: Arşimet'in tacı — dinamometre, havada ve suda; altının kütlesi
+        vars: {
+          V1: { values: [10, 15, 20, 25, 30] }, V2: { values: [5, 10, 15, 20] },
+          m: "19.3 * V1 + 10.5 * V2", V: "V1 + V2", mA: "19.3 * V1", G: "m / 100", Gs: "G - V / 100",
+          e1: "V1", e2: "m * V1 / V", e3: "m - 10.5 * V", e4: "m / 2",
+        },
+        where: [isInt("m"), isInt("mA"), ...distinct(["mA", "e1", "e2", "e3", "e4"], 0)],
+        answer: "mA", decimals: 0, unit: "g", distractors: ["e1", "e2", "e3", "e4"],
+        text: T(
+          "Eski bir kral tacının altın ve gümüş karışımı olduğundan şüphelenilmektedir. Dinamometreyle ölçüldüğünde taç havada {G:2} N, tamamen suya daldırıldığında {Gs:2} N çekiyor. Tacın içindeki altının kütlesi kaç g'dır? (g = 10 m/s², d<sub>su</sub> = 1 g/cm³, d<sub>altın</sub> = 19,3 g/cm³, d<sub>gümüş</sub> = 10,5 g/cm³; alaşımda toplam hacim değişmez.)",
+          "An old royal crown is suspected of being a mixture of gold and silver. On a spring balance the crown reads {G:2} N in air and {Gs:2} N fully immersed in water. What is the mass of gold in the crown, in g? (g = 10 m/s², ρ<sub>water</sub> = 1 g/cm³, ρ<sub>gold</sub> = 19.3 g/cm³, ρ<sub>silver</sub> = 10.5 g/cm³; the total volume does not change in the alloy.)",
+          "Eine alte Königskrone steht im Verdacht, eine Mischung aus Gold und Silber zu sein. Am Kraftmesser zeigt die Krone in Luft {G:2} N und ganz in Wasser getaucht {Gs:2} N. Wie viel Gramm Gold enthält die Krone? (g = 10 m/s², ρ<sub>Wasser</sub> = 1 g/cm³, ρ<sub>Gold</sub> = 19,3 g/cm³, ρ<sub>Silber</sub> = 10,5 g/cm³; in der Legierung ändert sich das Gesamtvolumen nicht.)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(300, 196), taç = f.t({ tr: "taç", en: "crown", de: "Krone" });
+          s.add(
+            f.dinamometre(70, 10, f.n(v.G) + " N", { uz: 26 }), f.cisimSekli(70, 112, 36, 28, "blok", { et: taç }),
+            f.text(70, 170, f.t({ tr: "havada", en: "in air", de: "in Luft" }), { cls: "mut" }),
+            f.kapSivi(172, 74, 106, 110, 84, { kind: "beher" }), f.dinamometre(225, 10, f.n(v.Gs) + " N", { uz: 26 }), f.cisimSekli(225, 112, 36, 28, "blok", { et: taç }),
+            f.text(225, 194, f.t({ tr: "suda", en: "in water", de: "in Wasser" }), { cls: "mut" }),
+          );
+          return s;
+        },
+        steps: {
+          tr: ["Kütle m = G / g = {G:2} / 10 = {=G/10:3} kg = {m} g. Kaldırma kuvveti F = {G:2} − {Gs:2} = {=G-Gs:2} N = d<sub>su</sub> · V · g → V = {V} cm³.", "m<sub>A</sub> + m<sub>G</sub> = {m} ve m<sub>A</sub>/19,3 + m<sub>G</sub>/10,5 = {V}: V<sub>A</sub> + V<sub>G</sub> = {V}, 19,3·V<sub>A</sub> + 10,5·V<sub>G</sub> = {m}.", "8,8·V<sub>A</sub> = {m} − 10,5·{V} = {=m-10.5*V:1} → V<sub>A</sub> = {V1} cm³; m<sub>A</sub> = 19,3 · {V1} = {mA} g."],
+          en: ["Mass m = G / g = {G:2} / 10 = {=G/10:3} kg = {m} g. Buoyant force F = {G:2} − {Gs:2} = {=G-Gs:2} N = ρ<sub>water</sub> · V · g → V = {V} cm³.", "V<sub>A</sub> + V<sub>S</sub> = {V} and 19.3·V<sub>A</sub> + 10.5·V<sub>S</sub> = {m}.", "8.8·V<sub>A</sub> = {m} − 10.5·{V} = {=m-10.5*V:1} → V<sub>A</sub> = {V1} cm³; m<sub>A</sub> = 19.3 · {V1} = {mA} g."],
+          de: ["Masse m = G / g = {G:2} / 10 = {=G/10:3} kg = {m} g. Auftrieb F = {G:2} − {Gs:2} = {=G-Gs:2} N = ρ<sub>Wasser</sub> · V · g → V = {V} cm³.", "V<sub>G</sub> + V<sub>S</sub> = {V} und 19,3·V<sub>G</sub> + 10,5·V<sub>S</sub> = {m}.", "8,8·V<sub>G</sub> = {m} − 10,5·{V} = {=m-10.5*V:1} → V<sub>G</sub> = {V1} cm³; m<sub>G</sub> = 19,3 · {V1} = {mA} g."],
+        },
+      },
+    ],
   });
 
   // ---------- 2) Kap + sıvı: toplam kütle–hacim grafiğinden özkütle (şekilli) ----------
