@@ -2310,6 +2310,25 @@ const SOLVERS = {
   },
   "fiz9-madde-karisim-ekleme-degisim": {
     changes: (s) => {
+      const k = s.kurgu || 1;
+      if (k === 2) {                                                   // buharlaşma: tuz sabit, su azalır
+        const M0 = s.mT + s.Vs, V1 = s.Vs - s.ev, M1 = s.mT + V1;
+        return [[s.mT, s.mT], [M0 / s.Vs, M1 / V1], [s.mT / M0, s.mT / M1]];
+      }
+      if (k === 3) {                                                   // alaşım
+        const dA = [8.9, 8.9, 11.3][s.p - 1], dB = [7.1, 7.3, 7.3][s.p - 1], T0 = s.VA + s.VB;
+        let A = s.VA, B = s.VB;
+        if (s.c === 1) A += s.a; else if (s.c === 2) B += s.a; else { const keep = (T0 - s.a) / T0; A *= keep; B *= keep; }
+        return [[dA * s.VA + dB * s.VB, dA * A + dB * B], [(dA * s.VA + dB * s.VB) / T0, (dA * A + dB * B) / (A + B)], [s.VA / T0, A / (A + B)]];
+      }
+      if (k === 4) {                                                   // şerbet
+        const ms1 = s.c === 1 ? s.ms + s.a : s.ms, Vw1 = s.c === 2 ? s.Vw + s.a : s.Vw;
+        return [[s.ms + s.Vw, ms1 + Vw1], [(s.ms + s.Vw) / s.Vw, (ms1 + Vw1) / Vw1], [s.Vw / (s.ms + s.Vw), Vw1 / (ms1 + Vw1)]];
+      }
+      if (k === 5) {                                                   // ısıtma: hacim %e artar
+        const M0 = s.dX * s.VX + s.dY * s.VY, V0 = s.VX + s.VY, V1 = V0 * (1 + s.e / 100);
+        return [[M0, M0], [M0 / V0, M0 / V1], [(s.dX * s.VX) / M0, (s.dX * s.VX) / M0]];
+      }
       let x = s.VX, y = s.VY;
       const st0 = [s.dX * x + s.dY * y, (s.dX * x + s.dY * y) / (x + y), x / (x + y)];
       if (s.c === 1) x += s.a; else if (s.c === 2) y += s.a; else if (s.c === 3) { x += s.aX; y += s.aY; }

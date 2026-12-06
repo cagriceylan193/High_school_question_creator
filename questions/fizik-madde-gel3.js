@@ -929,6 +929,92 @@
       "A container holds a uniform mixture made from {VX} cm³ of liquid X (density {dX} g/cm³) and {VY} cm³ of liquid Y (density {dY} g/cm³). {if:c == 1|Another {a} cm³ of liquid X is added.|{if:c == 2|{a} cm³ of liquid Y is added.|{if:c == 3|{aX} cm³ of liquid X and {aY} cm³ of liquid Y are added together.|{a} cm³ of the mixture is poured into another container.}}} Once the mixture in the container is uniform again, how have its mass, its density and the volume fraction of X changed compared with the start? (The total volume does not change on mixing.)",
       "Ein Gefäß enthält eine homogene Mischung aus {VX} cm³ der Flüssigkeit X (Dichte {dX} g/cm³) und {VY} cm³ der Flüssigkeit Y (Dichte {dY} g/cm³). {if:c == 1|Es werden weitere {a} cm³ der Flüssigkeit X hinzugefügt.|{if:c == 2|Es werden {a} cm³ der Flüssigkeit Y hinzugefügt.|{if:c == 3|Es werden {aX} cm³ der Flüssigkeit X und {aY} cm³ der Flüssigkeit Y zusammen hinzugefügt.|Von der Mischung werden {a} cm³ in ein anderes Gefäß gegossen.}}} Wie haben sich Masse, Dichte und Volumenanteil von X der Mischung im Gefäß gegenüber dem Anfang geändert, sobald sie wieder homogen ist? (Beim Mischen ändert sich das Gesamtvolumen nicht.)",
     ),
+    scenarios: [
+      {},
+      { // 2: tuzlu su buharlaşır
+        vars: { mT: { values: [50, 100, 150, 200] }, Vs: { values: [400, 500, 600, 800] }, ev: { values: [100, 150, 200, 250] }, M0: "mT + Vs", V1: "Vs - ev", M1: "mT + V1" },
+        where: ["ev <= Vs - 200"],
+        changes: [
+          { label: T("Tuzun kütlesi", "Mass of the salt", "Masse des Salzes"), before: "mT", after: "mT" },
+          { label: T("Tuzlu suyun özkütlesi", "Density of the salt water", "Dichte des Salzwassers"), before: "M0 / Vs", after: "M1 / V1" },
+          { label: T("Tuzun kütlece oranı", "Mass fraction of the salt", "Massenanteil des Salzes"), before: "mT / M0", after: "mT / M1" },
+        ],
+        text: T(
+          "Bir tuzlada, {mT} g tuzun {Vs} cm³ suda çözünmesiyle oluşan tuzlu su ({Vs} cm³ kabul edilir) güneşte bekletiliyor ve {ev} cm³ su buharlaşıyor (tuz buharlaşmıyor, d<sub>su</sub> = 1 g/cm³). Buna göre başlangıca göre tuzun kütlesi, tuzlu suyun özkütlesi ve tuzun kütlece oranı nasıl değişir?",
+          "In a saltern, salt water formed by dissolving {mT} g of salt in {Vs} cm³ of water (taken as {Vs} cm³) is left in the sun and {ev} cm³ of water evaporates (the salt does not evaporate, ρ<sub>water</sub> = 1 g/cm³). How do the mass of the salt, the density of the salt water and the mass fraction of the salt change compared with the start?",
+          "In einer Saline wird Salzwasser, das durch Lösen von {mT} g Salz in {Vs} cm³ Wasser entstand (als {Vs} cm³ angenommen), in der Sonne gelassen und {ev} cm³ Wasser verdunsten (das Salz verdunstet nicht, ρ<sub>Wasser</sub> = 1 g/cm³). Wie ändern sich Salzmasse, Dichte des Salzwassers und Massenanteil des Salzes gegenüber dem Anfang?",
+        ),
+        steps: {
+          tr: ["Tuz buharlaşmaz: kütlesi {mT} g kalır (değişmez).", "Kütle {M0} g → {M1} g, hacim {Vs} → {V1} cm³; özkütle {=M0/Vs:3} → {=M1/V1:3} g/cm³ (artar).", "Tuzun kütlece oranı {=mT/M0:3} → {=mT/M1:3} (artar)."],
+          en: ["Salt does not evaporate: its mass stays {mT} g (unchanged).", "Mass {M0} g → {M1} g, volume {Vs} → {V1} cm³; density {=M0/Vs:3} → {=M1/V1:3} g/cm³ (increases).", "Mass fraction of salt {=mT/M0:3} → {=mT/M1:3} (increases)."],
+          de: ["Salz verdunstet nicht: seine Masse bleibt {mT} g (unverändert).", "Masse {M0} g → {M1} g, Volumen {Vs} → {V1} cm³; Dichte {=M0/Vs:3} → {=M1/V1:3} g/cm³ (nimmt zu).", "Massenanteil des Salzes {=mT/M0:3} → {=mT/M1:3} (nimmt zu)."],
+        },
+      },
+      { // 3: alaşıma bileşen eklenir / parça kesilir
+        vars: {
+          p: { values: [1, 2, 3] }, dA: "pick(p, 8.9, 8.9, 11.3)", dB: "pick(p, 7.1, 7.3, 7.3)",
+          c: { values: [1, 2, 3] }, VA: { values: [20, 30, 40, 50] }, VB: { values: [20, 30, 40, 50] }, a: { values: [10, 20, 30] },
+          VA1: "if(c == 1, VA + a, if(c == 3, VA * (1 - a / (VA + VB)), VA))", VB1: "if(c == 2, VB + a, if(c == 3, VB * (1 - a / (VA + VB)), VB))",
+          M0: "dA * VA + dB * VB", M1: "dA * VA1 + dB * VB1",
+        },
+        where: ["a < VA + VB"],
+        changes: [
+          { label: T("Alaşımın kütlesi", "Mass of the alloy", "Masse der Legierung"), before: "M0", after: "M1" },
+          { label: T("Alaşımın özkütlesi", "Density of the alloy", "Dichte der Legierung"), before: "M0 / (VA + VB)", after: "M1 / (VA1 + VB1)" },
+          { label: T("Yoğun metalin hacim oranı", "Volume fraction of the denser metal", "Volumenanteil des dichteren Metalls"), before: "VA / (VA + VB)", after: "VA1 / (VA1 + VB1)" },
+        ],
+        text: T(
+          "Bir dökümhanede {VA} cm³ {if:p == 3|kurşun (d = 11,3 g/cm³)|bakır (d = 8,9 g/cm³)} ile {VB} cm³ {if:p == 1|çinko (d = 7,1 g/cm³)|kalay (d = 7,3 g/cm³)} eritilerek alaşım hazırlanmıştır (toplam hacim değişmez). {if:c == 1|Eriyiğe {a} cm³ daha yoğun metal ekleniyor.|{if:c == 2|Eriyiğe {a} cm³ daha az yoğun metal ekleniyor.|Eriyikten {a} cm³ alaşım kalıba dökülüp ayrılıyor.}} Buna göre alaşımın kütlesi, özkütlesi ve yoğun metalin hacim oranı başlangıca göre nasıl değişir?",
+          "In a foundry an alloy is made by melting {VA} cm³ of {if:p == 3|lead (ρ = 11.3 g/cm³)|copper (ρ = 8.9 g/cm³)} with {VB} cm³ of {if:p == 1|zinc (ρ = 7.1 g/cm³)|tin (ρ = 7.3 g/cm³)} (the total volume does not change). {if:c == 1|Another {a} cm³ of the denser metal is added to the melt.|{if:c == 2|Another {a} cm³ of the less dense metal is added to the melt.|{a} cm³ of the alloy is poured into a mould and set aside.}} How do the mass of the alloy, its density and the volume fraction of the denser metal change compared with the start?",
+          "In einer Gießerei wird eine Legierung aus {VA} cm³ {if:p == 3|Blei (ρ = 11,3 g/cm³)|Kupfer (ρ = 8,9 g/cm³)} und {VB} cm³ {if:p == 1|Zink (ρ = 7,1 g/cm³)|Zinn (ρ = 7,3 g/cm³)} erschmolzen (das Gesamtvolumen ändert sich nicht). {if:c == 1|Der Schmelze werden weitere {a} cm³ des dichteren Metalls zugegeben.|{if:c == 2|Der Schmelze werden weitere {a} cm³ des weniger dichten Metalls zugegeben.|{a} cm³ der Legierung werden in eine Form gegossen und entnommen.}} Wie ändern sich Masse, Dichte und Volumenanteil des dichteren Metalls gegenüber dem Anfang?",
+        ),
+        steps: {
+          tr: ["Başta: kütle {=dA*VA:1} + {=dB*VB:1} = {M0:1} g, hacim {=VA+VB} cm³, özkütle {=M0/(VA+VB):3} g/cm³.", "Sonra: yoğun metal {VA1:1} cm³, diğeri {VB1:1} cm³ → kütle {M1:1} g, özkütle {=M1/(VA1+VB1):3} g/cm³.", "Yoğun metalin hacim oranı {=VA/(VA+VB):3} → {=VA1/(VA1+VB1):3}. {if:c == 3|Ayrılan parça aynı bileşimdedir: kütle azalır, özkütle ve oran değişmez.|Özkütle, yoğun metalin oranıyla birlikte değişir.}"],
+          en: ["At the start: mass {=dA*VA:1} + {=dB*VB:1} = {M0:1} g, volume {=VA+VB} cm³, density {=M0/(VA+VB):3} g/cm³.", "Afterwards: denser metal {VA1:1} cm³, the other {VB1:1} cm³ → mass {M1:1} g, density {=M1/(VA1+VB1):3} g/cm³.", "Volume fraction of the denser metal {=VA/(VA+VB):3} → {=VA1/(VA1+VB1):3}. {if:c == 3|The part taken away has the same composition: the mass decreases, density and fraction do not change.|The density changes together with the fraction of the denser metal.}"],
+          de: ["Am Anfang: Masse {=dA*VA:1} + {=dB*VB:1} = {M0:1} g, Volumen {=VA+VB} cm³, Dichte {=M0/(VA+VB):3} g/cm³.", "Danach: dichteres Metall {VA1:1} cm³, das andere {VB1:1} cm³ → Masse {M1:1} g, Dichte {=M1/(VA1+VB1):3} g/cm³.", "Volumenanteil des dichteren Metalls {=VA/(VA+VB):3} → {=VA1/(VA1+VB1):3}. {if:c == 3|Das entnommene Stück hat dieselbe Zusammensetzung: die Masse nimmt ab, Dichte und Anteil bleiben gleich.|Die Dichte ändert sich mit dem Anteil des dichteren Metalls.}"],
+        },
+      },
+      { // 4: şerbet — şeker ya da su eklenir
+        vars: { Vw: { values: [200, 300, 400, 500] }, ms: { values: [100, 150, 200, 250] }, a: { values: [50, 100, 150] }, c: { values: [1, 2] },
+          ms1: "if(c == 1, ms + a, ms)", Vw1: "if(c == 2, Vw + a, Vw)", M0: "ms + Vw", M1: "ms1 + Vw1" },
+        where: [],
+        changes: [
+          { label: T("Şerbetin kütlesi", "Mass of the syrup", "Masse des Sirups"), before: "M0", after: "M1" },
+          { label: T("Şerbetin özkütlesi", "Density of the syrup", "Dichte des Sirups"), before: "M0 / Vw", after: "M1 / Vw1" },
+          { label: T("Suyun kütlece oranı", "Mass fraction of water", "Massenanteil des Wassers"), before: "Vw / M0", after: "Vw1 / M1" },
+        ],
+        text: T(
+          "Bir pastanede {Vw} cm³ suya {ms} g şeker katılarak şerbet hazırlanıyor (şeker tamamen çözünür ve hacim su hacmine eşit kabul edilir; d<sub>su</sub> = 1 g/cm³). {if:c == 1|Şerbete {a} g daha şeker ekleniyor ve karıştırılıyor.|Şerbete {a} cm³ su ekleniyor ve karıştırılıyor.} Buna göre şerbetin kütlesi, özkütlesi ve suyun kütlece oranı başlangıca göre nasıl değişir?",
+          "In a pastry shop a syrup is made by adding {ms} g of sugar to {Vw} cm³ of water (the sugar dissolves completely and the volume is taken as the volume of the water; ρ<sub>water</sub> = 1 g/cm³). {if:c == 1|Another {a} g of sugar is added and stirred in.|Another {a} cm³ of water is added and stirred in.} How do the mass of the syrup, its density and the mass fraction of water change compared with the start?",
+          "In einer Konditorei wird ein Sirup hergestellt, indem {ms} g Zucker zu {Vw} cm³ Wasser gegeben werden (der Zucker löst sich vollständig, das Volumen wird gleich dem Wasservolumen gesetzt; ρ<sub>Wasser</sub> = 1 g/cm³). {if:c == 1|Weitere {a} g Zucker werden zugegeben und eingerührt.|Weitere {a} cm³ Wasser werden zugegeben und eingerührt.} Wie ändern sich Masse, Dichte und Massenanteil des Wassers des Sirups gegenüber dem Anfang?",
+        ),
+        steps: {
+          tr: ["Başta: kütle {ms} + {Vw} = {M0} g, hacim {Vw} cm³, özkütle {=M0/Vw:3} g/cm³.", "Sonra: kütle {M1} g, hacim {Vw1} cm³, özkütle {=M1/Vw1:3} g/cm³.", "Suyun kütlece oranı {=Vw/M0:3} → {=Vw1/M1:3}. {if:c == 1|Şeker eklenince kütle ve özkütle artar, suyun oranı azalır.|Su eklenince kütle artar, özkütle ve şekerin oranı azalır; suyun oranı artar.}"],
+          en: ["At the start: mass {ms} + {Vw} = {M0} g, volume {Vw} cm³, density {=M0/Vw:3} g/cm³.", "Afterwards: mass {M1} g, volume {Vw1} cm³, density {=M1/Vw1:3} g/cm³.", "Mass fraction of water {=Vw/M0:3} → {=Vw1/M1:3}. {if:c == 1|Adding sugar increases the mass and the density and decreases the fraction of water.|Adding water increases the mass, lowers the density and raises the fraction of water.}"],
+          de: ["Am Anfang: Masse {ms} + {Vw} = {M0} g, Volumen {Vw} cm³, Dichte {=M0/Vw:3} g/cm³.", "Danach: Masse {M1} g, Volumen {Vw1} cm³, Dichte {=M1/Vw1:3} g/cm³.", "Massenanteil des Wassers {=Vw/M0:3} → {=Vw1/M1:3}. {if:c == 1|Zucker erhöht Masse und Dichte und senkt den Wasseranteil.|Wasser erhöht die Masse, senkt die Dichte und erhöht den Wasseranteil.}"],
+        },
+      },
+      { // 5: karışım ısıtılır — hacim genleşir, kütle sabit
+        vars: { dX: { values: [0.8, 1, 1.2, 1.5] }, dY: { values: [0.8, 1, 1.2, 1.5] }, VX: { values: [100, 200, 300] }, VY: { values: [100, 200, 300] }, e: { values: [1, 2, 3] },
+          M0: "dX * VX + dY * VY", V0: "VX + VY", V1: "V0 * (1 + e / 100)" },
+        where: ["dX != dY"],
+        changes: [
+          { label: T("Karışımın kütlesi", "Mass of the mixture", "Masse der Mischung"), before: "M0", after: "M0" },
+          { label: T("Karışımın özkütlesi", "Density of the mixture", "Dichte der Mischung"), before: "M0 / V0", after: "M0 / V1" },
+          { label: T("X'in kütlece oranı", "Mass fraction of X", "Massenanteil von X"), before: "dX * VX / M0", after: "dX * VX / M0" },
+        ],
+        text: T(
+          "Bir laboratuvarda özkütlesi {dX} g/cm³ olan X sıvısından {VX} cm³ ile özkütlesi {dY} g/cm³ olan Y sıvısından {VY} cm³ karıştırılarak türdeş bir karışım hazırlanıyor ve sıcaklığı yükseltilince karışımın hacmi %{e} artıyor (sıvı buharlaşmıyor ve kaptan taşmıyor). Buna göre karışımın kütlesi, özkütlesi ve X'in kütlece oranı başlangıca göre nasıl değişir?",
+          "In a laboratory a uniform mixture is made from {VX} cm³ of liquid X (density {dX} g/cm³) and {VY} cm³ of liquid Y (density {dY} g/cm³); when its temperature is raised, the volume of the mixture grows by {e}% (nothing evaporates or overflows). How do the mass of the mixture, its density and the mass fraction of X change compared with the start?",
+          "In einem Labor wird aus {VX} cm³ der Flüssigkeit X (Dichte {dX} g/cm³) und {VY} cm³ der Flüssigkeit Y (Dichte {dY} g/cm³) eine homogene Mischung hergestellt; beim Erwärmen nimmt ihr Volumen um {e} % zu (nichts verdampft oder läuft über). Wie ändern sich Masse, Dichte und Massenanteil von X der Mischung gegenüber dem Anfang?",
+        ),
+        steps: {
+          tr: ["Kütle korunur: {M0:1} g (değişmez).", "Hacim {V0} → {V1:2} cm³ arttığı için özkütle {=M0/V0:3} → {=M0/V1:3} g/cm³ (azalır).", "X'in kütlesi de toplam kütle de değişmediğinden X'in kütlece oranı {=dX*VX/M0:3} olarak kalır (değişmez)."],
+          en: ["Mass is conserved: {M0:1} g (unchanged).", "The volume rises {V0} → {V1:2} cm³, so the density falls {=M0/V0:3} → {=M0/V1:3} g/cm³ (decreases).", "Neither the mass of X nor the total mass changes, so the mass fraction of X stays {=dX*VX/M0:3} (unchanged)."],
+          de: ["Die Masse bleibt erhalten: {M0:1} g (unverändert).", "Das Volumen steigt {V0} → {V1:2} cm³, die Dichte sinkt {=M0/V0:3} → {=M0/V1:3} g/cm³ (nimmt ab).", "Weder die Masse von X noch die Gesamtmasse ändert sich, der Massenanteil von X bleibt {=dX*VX/M0:3} (unverändert)."],
+        },
+      },
+    ],
   });
 
   // ---------- 10) Yazılı: beton küp numunelerde özkütle, kütle ve dayanıklılık (kısmi puanlı) ----------
