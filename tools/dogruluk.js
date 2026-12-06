@@ -2255,6 +2255,19 @@ const SOLVERS = {
   },
   "fiz9-madde-donma-hacim-yargi": {
     statements: (s) => {
+      if (s.kurgu === 2) {                                             // yüzen buz: batan hacim = m / d_su; erirken seviye sabit
+        const claimSub = s.s1 === 1 ? s.m : s.m * 0.9;
+        return [Math.abs(claimSub - s.m / 1) < 1e-9, s.s2 === 1, s.s3 === 1];
+      }
+      if (s.kurgu === 3) {                                             // kapalı kavanoz: buz hacmi m / 0.9 > iç hacim → çatlar
+        const cracks = s.m / 0.9 > s.Vsh;
+        return [(s.s1 === 1) === cracks, s.s2 === 1, s.s3 === 1];
+      }
+      if (s.kurgu === 4) {                                             // parafin büzülür: V·(1−c) ve özkütle artar
+        const claim = s.s1 === 1 ? s.V * (1 - s.c / 100) : s.V * (1 + s.c / 100);
+        return [Math.abs(claim - s.V * (1 - s.c / 100)) < 1e-9, s.s2 === 1, s.s3 === 1];
+      }
+      if (s.kurgu === 5) return [s.s1 === 1, s.s2 === 1, s.s3 === 1];
       const Vice = s.m / 0.9, inc = Vice - s.m;
       const t1 = s.a1 === 1 ? Math.abs((s.s1 ? Vice : s.m * 0.9) - Vice) < 1e-9
         : s.a1 === 2 ? (inc > 0) === (s.s1 === 1)
