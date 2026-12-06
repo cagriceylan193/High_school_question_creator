@@ -1020,7 +1020,14 @@ const SOLVERS = {
       return [(s.s1 ? "elektron" : "proton") === moving, s.s2 ? qComb === -qCloth : qComb === qCloth, s.s3 === 1];
     },
   },
-  "fiz9-bilim-birim-donusum": (s) => (s.v * 1000) / 3600,
+  "fiz9-bilim-birim-donusum": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return (s.v * 3600) / 1000;                 // m/s → km/sa
+    if (k === 3) return ((s.v * 1000) / 3600) * s.t;         // km/sa → m/s, sonra yol
+    if (k === 4) return (s.d / 1000) * 60;                   // m/dk → km/sa
+    if (k === 5) return ((s.v * 1000) / 3600) / s.u;         // iki sürat oranı
+    return (s.v * 1000) / 3600;
+  },
   // vektörler: bileşenlerle toplama/çıkarma (kurguya göre fiziksel anlam), 2×2 denge sistemi Cramer ile
   "fiz9-vektor-bileske-aci": (s) => {
     const r = (s.th * Math.PI) / 180, k = s.kurgu || 1;
@@ -2283,7 +2290,7 @@ const SOLVERS = {
   },
   "fiz9-bilim-birim-donusum-siralama": {
     order: (s) => {
-      const F = { 1: [1000, 1, 0.01], 2: [1000, 1, 0.001], 3: [3600, 60, 1] }[s.kd];
+      const F = { 1: [1000, 1, 0.01], 2: [1000, 1, 0.001], 3: [3600, 60, 1], 4: [1000, 1, 0.001], 5: [1000, 1, 0.001], 6: [1000, 1, 100], 7: [1, 1000, 0.001] }[s.kd];
       return { K: s.nK * F[s.uK - 1], L: s.nL * F[s.uL - 1], M: s.nM * F[s.uM - 1] };
     },
   },
@@ -2830,6 +2837,27 @@ const SOLVERS = {
       // boyut vektörü [m, kg, s, A]
       const D = (m, kg, t, A = 0) => [m, kg, t, A], eq = (u, v) => u.every((x, i) => x === v[i]);
       const mul = (u, v) => u.map((x, i) => x + v[i]), div = (u, v) => u.map((x, i) => x - v[i]);
+      if ((s.kurgu || 1) > 1) {
+        // kurgu 2-5: temaya özgü büyüklük/bağıntı tabloları (boyut vektörüyle, birim metninden bağımsız)
+        const pw = (u, n) => u.map((x) => x * n);
+        const L = D(1, 0, 0), M = D(0, 1, 0), Tm = D(0, 0, 1), V = div(L, Tm), Acc = div(V, Tm), F = mul(M, Acc), En = mul(F, L), P = div(En, Tm);
+        const I = D(0, 0, 0, 1), q = mul(I, Tm), Vo = div(P, I), Rr = div(Vo, I), C = div(q, Vo), inv = (u) => u.map((x) => -x);
+        const Om = inv(Tm), Imom = mul(M, mul(L, L)), Lm = mul(Imom, Om), Area = mul(L, L), Vol = mul(Area, L), Rho = div(M, Vol), Pr = div(F, Area);
+        const Qv = div(Vol, Tm), Fk = div(F, L), G = div(mul(F, mul(L, L)), mul(M, M)), k = div(F, L);
+        const TH = {
+          2: { q: [q, Vo, Rr, P, En, C], bad: [D(0, 0, -1, 1), D(2, 1, -2, -1), D(2, 1, -3, -1), En, P, D(-2, -1, 3, 2)],
+            rel: [[q, mul(I, Tm)], [Vo, mul(I, Rr)], [P, mul(Vo, I)], [En, mul(P, Tm)], [P, div(mul(Vo, Vo), Rr)], [En, mul(Vo, I)], [q, div(I, Tm)], [En, mul(C, mul(Vo, Vo))]] },
+          3: { q: [mul(M, V), mul(F, L), Om, Lm, Imom, Acc], bad: [F, F, V, En, mul(M, L), V],
+            rel: [[Lm, mul(M, mul(V, L))], [mul(F, L), div(Lm, Tm)], [F, div(mul(M, mul(V, V)), L)], [Acc, mul(pw(Om, 2), L)], [En, mul(Imom, pw(Om, 2))], [F, div(mul(M, V), L)], [mul(F, L), div(F, L)], [mul(M, V), mul(Imom, Om)]] },
+          4: { q: [Pr, Rho, Qv, div(M, Tm), Fk, mul(Rho, Acc)], bad: [F, div(M, Area), mul(Vol, Tm), mul(M, Tm), F, div(Rho, Tm)],
+            rel: [[Pr, mul(Rho, mul(Acc, L))], [F, mul(Pr, Area)], [Qv, mul(Area, V)], [div(M, Tm), mul(Rho, Qv)], [Pr, mul(Rho, mul(V, V))], [F, mul(mul(Rho, Vol), Acc)], [Pr, mul(F, Area)], [Qv, div(Area, V)]] },
+          5: { q: [inv(Tm), k, G, mul(Acc, L), Acc, Tm], bad: [Tm, F, D(2, -1, -2), Acc, mul(Acc, L), inv(Tm)],
+            rel: [[F, mul(k, L)], [V, mul(inv(Tm), L)], [En, mul(k, mul(L, L))], [En, div(mul(G, mul(M, M)), L)], [Acc, div(mul(G, M), mul(L, L))], [V, div(L, inv(Tm))], [F, div(mul(G, mul(M, M)), L)], [En, mul(k, L)]] },
+        }[s.kurgu];
+        const shown = s.s1 ? TH.q[s.q1 - 1] : TH.bad[s.q1 - 1];
+        const rl = TH.rel[s.q2 - 1];
+        return [eq(shown, TH.q[s.q1 - 1]), eq(rl[0], rl[1]), [false, true, true, true, false][s.q3 - 1]];
+      }
       const L = D(1, 0, 0), M = D(0, 1, 0), Tm = D(0, 0, 1), V = div(L, Tm), Acc = div(V, Tm), F = mul(M, Acc), En = mul(F, L), P = div(En, Tm);
       const qty = [En, P, div(F, mul(L, L)), V, div(M, mul(L, mul(L, L))), Acc, F, D(0, 0, 1, 1), D(0, 0, -1)];
       const bad = [D(1, 1, -2), D(2, 1, -2), D(1, 1, -2), D(1, 0, 1), D(-2, 1, 0), D(1, 0, -1), D(2, 1, -2), D(0, 0, -1, 1), D(0, 0, 1)];

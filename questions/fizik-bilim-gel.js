@@ -143,6 +143,27 @@
 
   // ---------- 4) Farklı birimlerle verilen değerlerin sıralanması (FİZ.9.2.1) ----------
   // Yanılgılar: yalnız sayılara bakmak; yalnız birimin büyüklüğüne bakmak.
+  // Birim dönüşümü sıralaması kurguları (kd 4-7): hacim, enerji, basınç, güç; birim üçlüsü ve SI'ya çarpanlar
+  const bdU = (key, u) => `{if:${key} == 1|${u[0]}|{if:${key} == 2|${u[1]}|${u[2]}}}`;
+  const bdVars = (f) => ({
+    p: { min: 1, max: 6 },
+    uK: "pick(p, 1, 1, 2, 2, 3, 3)", uL: "pick(p, 2, 3, 1, 3, 1, 2)", uM: "pick(p, 3, 2, 3, 1, 2, 1)",
+    fK: `pick(uK, ${f})`, fL: `pick(uL, ${f})`, fM: `pick(uM, ${f})`,
+    vK: { values: [1200, 1500, 1800, 2400, 2700, 3000, 3600, 4500, 5400] },
+    vL: { values: [1200, 1500, 1800, 2400, 2700, 3000, 3600, 4500, 5400] },
+    vM: { values: [1200, 1500, 1800, 2400, 2700, 3000, 3600, 4500, 5400] },
+    nK: "vK / fK", nL: "vL / fL", nM: "vM / fM", kd: { values: [4] },
+  });
+  const bdVals = (u) => `K = {nK} ${bdU("uK", u)}, L = {nL} ${bdU("uL", u)}, M = {nM} ${bdU("uM", u)}`;
+  const bdSteps = (base, rel) => ({
+    tr: [`Karşılaştırmak için hepsini aynı birime çevir (${base}: ${rel}).`, `K = {vK} ${base.split(" ")[0]}, L = {vL} ${base.split(" ")[0]}, M = {vM} ${base.split(" ")[0]}.`, "Sıralama bu değerlere göre yapılır. (Sık hatalar: yalnız yazılan sayılara ya da yalnız birimin büyüklüğüne bakmak.)"],
+    en: [`To compare, convert all to the same unit (${base}: ${rel}).`, `K = {vK} ${base.split(" ")[0]}, L = {vL} ${base.split(" ")[0]}, M = {vM} ${base.split(" ")[0]}.`, "Order by these values. (Common mistakes: looking only at the written numbers or only at the size of the unit.)"],
+    de: [`Zum Vergleich alles in dieselbe Einheit umrechnen (${base}: ${rel}).`, `K = {vK} ${base.split(" ")[0]}, L = {vL} ${base.split(" ")[0]}, M = {vM} ${base.split(" ")[0]}.`, "Nach diesen Werten ordnen. (Häufige Fehler: nur auf die geschriebenen Zahlen oder nur auf die Größe der Einheit achten.)"],
+  });
+  const bdSc = (kd, f, u, base, rel, tr, en, de) => ({
+    vars: Object.assign(bdVars(f), { kd: { values: [kd] } }), steps: bdSteps(base, rel),
+    text: T(tr.replace("%V", bdVals(u)), en.replace("%V", bdVals(u)), de.replace("%V", bdVals(u))),
+  });
   add({
     id: "fiz9-bilim-birim-donusum-siralama", level: 1,
     vars: {
@@ -175,6 +196,26 @@
         "Eine Schülerin hat folgende {if:kd == 1|Längen|}{if:kd == 2|Massen|}{if:kd == 3|Zeitspannen|} in verschiedenen Einheiten notiert: " + vals(false) + ". Wie verhalten sich diese Werte der Größe nach?",
       );
     })(),
+    // Kurgular: uzunluk/kütle/süre (özgün), hacim (su deposu), enerji (pil), basınç (hava durumu), güç (cihazlar)
+    scenarios: [
+      {},
+      bdSc(4, "1000, 1, 0.001", ["m³", "L", "mL"], "L", "1 m³ = 1000 L, 1 mL = 0,001 L",
+        "Bir su dağıtım şirketinin kayıtlarında üç deponun hacimleri farklı birimlerle yazılmıştır: %V. Bu hacimler arasındaki büyüklük ilişkisi nedir?",
+        "A water company's records list the volumes of three tanks in different units: %V. How are these volumes related in size?",
+        "In den Unterlagen eines Wasserversorgers sind die Volumen dreier Tanks in verschiedenen Einheiten angegeben: %V. Wie verhalten sich diese Volumen der Größe nach?"),
+      bdSc(5, "1000, 1, 0.001", ["kJ", "J", "mJ"], "J", "1 kJ = 1000 J, 1 mJ = 0,001 J",
+        "Bir fizik laboratuvarında üç deneyde ölçülen enerjiler farklı birimlerle kaydedilmiştir: %V. Bu enerjiler arasındaki büyüklük ilişkisi nedir?",
+        "In a physics laboratory the energies measured in three experiments were recorded in different units: %V. How are these energies related in size?",
+        "In einem Physiklabor wurden die in drei Versuchen gemessenen Energien in verschiedenen Einheiten festgehalten: %V. Wie verhalten sich diese Energien der Größe nach?"),
+      bdSc(6, "1000, 1, 100", ["kPa", "Pa", "hPa"], "Pa", "1 kPa = 1000 Pa, 1 hPa = 100 Pa",
+        "Üç hava durumu istasyonu, aynı gün ölçtüğü basınçları farklı birimlerle yayımlamıştır: %V. Bu basınçlar arasındaki büyüklük ilişkisi nedir?",
+        "Three weather stations published the pressures they measured on the same day in different units: %V. How are these pressures related in size?",
+        "Drei Wetterstationen haben die am selben Tag gemessenen Drücke in verschiedenen Einheiten veröffentlicht: %V. Wie verhalten sich diese Drücke der Größe nach?"),
+      bdSc(7, "1, 1000, 0.001", ["W", "kW", "mW"], "W", "1 kW = 1000 W, 1 mW = 0,001 W",
+        "Bir elektronik mağazasında üç cihazın gücü etiketlerinde farklı birimlerle yazılıdır: %V. Bu güçler arasındaki büyüklük ilişkisi nedir?",
+        "In an electronics shop the power of three devices is written on the labels in different units: %V. How are these powers related in size?",
+        "In einem Elektronikgeschäft ist die Leistung dreier Geräte auf den Etiketten in verschiedenen Einheiten angegeben: %V. Wie verhalten sich diese Leistungen der Größe nach?"),
+    ],
   });
 
   // ---------- 5) Yazılı: bilimsel araştırmada değişkenler ve fiziğin alt dalları (FİZ.9.1.2) ----------

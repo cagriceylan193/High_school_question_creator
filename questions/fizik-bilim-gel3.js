@@ -396,6 +396,117 @@
       "v = x / t → m/s", "ρ = m / V → kg/m³", "a = Δv / Δt → (m/s) / s = m/s²", "F = m · a → kg · m/s² = kg·m/s²", "q = I · t → A·s", "f = 1 / T → 1/s"],
   };
   BQwhy.de = BQwhy.en;
+  // Boyut analizi kurguları (kurgu 2-5): elektrik, dönme, akışkan, kütle çekimi/yay temaları. Her tema kendi büyüklük (I) ve bağıntı (II) tablosunu taşır;
+  // III. yargı ortak (B3). tools/dogruluk.js boyut vektörleriyle bağımsız çözer.
+  const iT = (x) => `<i>${x}</i>`;
+  const byTema = (th) => ({
+    vars: {
+      q1: { min: 1, max: 6 }, s1: { values: [0, 1] }, q2: { min: 1, max: 8 }, q3: { min: 1, max: 5 },
+      t1: "s1", y1: "1",
+      t2: `pick(q2, ${th.rel.map((r) => (r.ok ? 1 : 0)).join(", ")})`,
+      cf: `pick(q2, ${th.rel.map((r) => (r.cf ? 1 : 0)).join(", ")})`,
+      y2: "if(cf, 0, t2)",
+      t3: "pick(q3, 0, 1, 1, 1, 0)", f3: "pick(q3, 1, 1, 1, 0, 1)", y3: "if(f3, 1 - t3, t3)",
+    },
+    text: th.text,
+    statements: [
+      { text: T(flat("q1", th.q.tr) + " büyüklüğünün SI temel birimleri cinsinden birimi " + flat("q1", th.q.ok.map((u, i) => `{if:s1|${u}|${th.q.bad[i]}}`)) + " olur.",
+          "In SI base units, the unit of " + flat("q1", th.q.en) + " is " + flat("q1", th.q.ok.map((u, i) => `{if:s1|${u}|${th.q.bad[i]}}`)) + ".",
+          "In SI-Basiseinheiten hat " + flat("q1", th.q.de) + " die Einheit " + flat("q1", th.q.ok.map((u, i) => `{if:s1|${u}|${th.q.bad[i]}}`)) + "."), truth: "t1" },
+      { text: T(flat("q2", th.rel.map((r) => r.eq)) + " bağıntısı boyut (birim) bakımından tutarlıdır.", "The relation " + flat("q2", th.rel.map((r) => r.eq)) + " is dimensionally consistent.", "Die Beziehung " + flat("q2", th.rel.map((r) => r.eq)) + " ist dimensionsmäßig (in den Einheiten) stimmig."), truth: "t2" },
+      {},
+    ],
+    steps: {
+      tr: [
+        "I. " + flat("q1", th.q.why) + ". Yargıdaki ifade {if:s1|bununla aynıdır → I doğru|bundan farklıdır → I yanlış}.",
+        "II. Sol taraf: " + flat("q2", th.rel.map((r) => r.l)) + "; sağ taraf: " + flat("q2", th.rel.map((r) => r.r)) + " → bağıntı {if:t2|boyutça tutarlıdır → II doğru|boyutça tutarsızdır → II yanlış}. (½, 2 ve 2π gibi sayıların birimi yoktur.)",
+        "III. " + flat("q3", B3why.tr),
+      ],
+      en: [
+        "I. " + flat("q1", th.q.why) + ". The expression in the statement {if:s1|is the same → I is true|is different → I is false}.",
+        "II. Left side: " + flat("q2", th.rel.map((r) => r.l)) + "; right side: " + flat("q2", th.rel.map((r) => r.r)) + " → the relation is {if:t2|dimensionally consistent → II is true|dimensionally inconsistent → II is false}. (Numbers such as ½, 2 and 2π have no unit.)",
+        "III. " + flat("q3", B3why.en),
+      ],
+      de: [
+        "I. " + flat("q1", th.q.why) + ". Der Ausdruck in der Aussage {if:s1|stimmt damit überein → I ist richtig|weicht davon ab → I ist falsch}.",
+        "II. Linke Seite: " + flat("q2", th.rel.map((r) => r.l)) + "; rechte Seite: " + flat("q2", th.rel.map((r) => r.r)) + " → die Beziehung ist {if:t2|dimensionsmäßig stimmig → II ist richtig|dimensionsmäßig nicht stimmig → II ist falsch}. (Zahlen wie ½, 2 und 2π haben keine Einheit.)",
+        "III. " + flat("q3", B3why.de),
+      ],
+    },
+  });
+  const R = (eq, l, r, ok, cf) => ({ eq, l, r, ok, cf });
+  const TH_ELEKTRIK = {
+    text: T("Elektrik akımı <i>I</i>, gerilim <i>V</i>, direnç <i>R</i>, güç <i>P</i>, enerji <i>E</i>, elektrik yükü <i>q</i>, sığa <i>C</i> ve zaman <i>t</i> olmak üzere, <i>P</i> = <i>E</i> / <i>t</i>, <i>V</i> = <i>P</i> / <i>I</i>, <i>R</i> = <i>V</i> / <i>I</i>, <i>q</i> = <i>I</i> · <i>t</i> ve <i>C</i> = <i>q</i> / <i>V</i> olduğu bilinmektedir. Bir öğrenci elektrik formüllerinin birimlerini ve boyutlarını denetlerken,",
+      "With electric current <i>I</i>, voltage <i>V</i>, resistance <i>R</i>, power <i>P</i>, energy <i>E</i>, electric charge <i>q</i>, capacitance <i>C</i> and time <i>t</i>, it is known that <i>P</i> = <i>E</i> / <i>t</i>, <i>V</i> = <i>P</i> / <i>I</i>, <i>R</i> = <i>V</i> / <i>I</i>, <i>q</i> = <i>I</i> · <i>t</i> and <i>C</i> = <i>q</i> / <i>V</i>. A student checks the units and dimensions of electrical formulas, considering the following statements:",
+      "Mit der Stromstärke <i>I</i>, der Spannung <i>V</i>, dem Widerstand <i>R</i>, der Leistung <i>P</i>, der Energie <i>E</i>, der Ladung <i>q</i>, der Kapazität <i>C</i> und der Zeit <i>t</i> gilt <i>P</i> = <i>E</i> / <i>t</i>, <i>V</i> = <i>P</i> / <i>I</i>, <i>R</i> = <i>V</i> / <i>I</i>, <i>q</i> = <i>I</i> · <i>t</i> und <i>C</i> = <i>q</i> / <i>V</i>. Eine Schülerin prüft die Einheiten und Dimensionen elektrischer Formeln:"),
+    q: { tr: ["Elektrik yükü", "Gerilim", "Direnç", "Güç", "Enerji", "Sığa"], en: ["electric charge", "voltage", "resistance", "power", "energy", "capacitance"], de: ["die elektrische Ladung", "die Spannung", "der Widerstand", "die Leistung", "die Energie", "die Kapazität"],
+      ok: ["A·s", "kg·m²/(A·s³)", "kg·m²/(A²·s³)", "kg·m²/s³", "kg·m²/s²", "A²·s⁴/(kg·m²)"],
+      bad: ["A/s", "kg·m²/(A·s²)", "kg·m²/(A·s³)", "kg·m²/s²", "kg·m²/s³", "A·s³/(kg·m²)"],
+      why: ["q = I · t → A·s", "V = P / I → (kg·m²/s³) / A = kg·m²/(A·s³)", "R = V / I → (kg·m²/(A·s³)) / A = kg·m²/(A²·s³)", "P = E / t → (kg·m²/s²) / s = kg·m²/s³", "E = P · t → (kg·m²/s³) · s = kg·m²/s²", "C = q / V → (A·s) / (kg·m²/(A·s³)) = A²·s⁴/(kg·m²)"] },
+    rel: [
+      R("<i>q</i> = <i>I</i> · <i>t</i>", "A·s", "A · s = A·s", 1, 0),
+      R("<i>V</i> = <i>I</i> · <i>R</i>", "kg·m²/(A·s³)", "A · kg·m²/(A²·s³) = kg·m²/(A·s³)", 1, 0),
+      R("<i>P</i> = <i>V</i> · <i>I</i>", "kg·m²/s³", "kg·m²/(A·s³) · A = kg·m²/s³", 1, 0),
+      R("<i>E</i> = <i>P</i> · <i>t</i>", "kg·m²/s²", "kg·m²/s³ · s = kg·m²/s²", 1, 0),
+      R("<i>P</i> = <i>V</i><sup>2</sup> / <i>R</i>", "kg·m²/s³", "(kg·m²/(A·s³))² / (kg·m²/(A²·s³)) = kg·m²/s³", 1, 0),
+      R("<i>E</i> = <i>V</i> · <i>I</i>", "kg·m²/s²", "kg·m²/(A·s³) · A = kg·m²/s³", 0, 0),
+      R("<i>q</i> = <i>I</i> / <i>t</i>", "A·s", "A / s = A/s", 0, 0),
+      R("<i>E</i> = ½ · <i>C</i> · <i>V</i><sup>2</sup>", "kg·m²/s²", "A²·s⁴/(kg·m²) · (kg·m²/(A·s³))² = kg·m²/s²", 1, 1),
+    ] };
+  const TH_DONME = {
+    text: T("Kütle <i>m</i>, hız <i>v</i>, yarıçap <i>r</i>, kuvvet <i>F</i>, zaman <i>t</i>, açısal hız <i>ω</i>, eylemsizlik momenti <i>I</i>, enerji <i>E</i> ve ivme <i>a</i> olmak üzere, <i>p</i> = <i>m</i> · <i>v</i>, <i>τ</i> = <i>F</i> · <i>r</i>, <i>ω</i> = <i>v</i> / <i>r</i>, <i>L</i> = <i>I</i> · <i>ω</i> ve <i>I</i> = <i>m</i> · <i>r</i><sup>2</sup> olduğu bilinmektedir. Dönen cisimlerle ilgili bu büyüklüklerin birimleri ve boyut analiziyle ilgili,",
+      "With mass <i>m</i>, velocity <i>v</i>, radius <i>r</i>, force <i>F</i>, time <i>t</i>, angular velocity <i>ω</i>, moment of inertia <i>I</i>, energy <i>E</i> and acceleration <i>a</i>, it is known that <i>p</i> = <i>m</i> · <i>v</i>, <i>τ</i> = <i>F</i> · <i>r</i>, <i>ω</i> = <i>v</i> / <i>r</i>, <i>L</i> = <i>I</i> · <i>ω</i> and <i>I</i> = <i>m</i> · <i>r</i><sup>2</sup>. Consider the following statements about the units and dimensional analysis of these quantities for rotating bodies:",
+      "Mit der Masse <i>m</i>, der Geschwindigkeit <i>v</i>, dem Radius <i>r</i>, der Kraft <i>F</i>, der Zeit <i>t</i>, der Winkelgeschwindigkeit <i>ω</i>, dem Trägheitsmoment <i>I</i>, der Energie <i>E</i> und der Beschleunigung <i>a</i> gilt <i>p</i> = <i>m</i> · <i>v</i>, <i>τ</i> = <i>F</i> · <i>r</i>, <i>ω</i> = <i>v</i> / <i>r</i>, <i>L</i> = <i>I</i> · <i>ω</i> und <i>I</i> = <i>m</i> · <i>r</i><sup>2</sup>. Zu den Einheiten und der Dimensionsanalyse dieser Größen bei drehenden Körpern gilt:"),
+    q: { tr: ["Momentum", "Tork", "Açısal hız", "Açısal momentum", "Eylemsizlik momenti", "Merkezcil ivme"], en: ["momentum", "torque", "angular velocity", "angular momentum", "moment of inertia", "centripetal acceleration"], de: ["der Impuls", "das Drehmoment", "die Winkelgeschwindigkeit", "der Drehimpuls", "das Trägheitsmoment", "die Zentripetalbeschleunigung"],
+      ok: ["kg·m/s", "kg·m²/s²", "1/s", "kg·m²/s", "kg·m²", "m/s²"],
+      bad: ["kg·m/s²", "kg·m/s²", "m/s", "kg·m²/s²", "kg·m", "m/s"],
+      why: ["p = m · v → kg · m/s", "τ = F · r → (kg·m/s²) · m = kg·m²/s²", "ω = v / r → (m/s) / m = 1/s", "L = I · ω → kg·m² · (1/s) = kg·m²/s", "I = m · r² → kg · m² = kg·m²", "a = v² / r → (m²/s²) / m = m/s²"] },
+    rel: [
+      R("<i>L</i> = <i>m</i> · <i>v</i> · <i>r</i>", "kg·m²/s", "kg · (m/s) · m = kg·m²/s", 1, 0),
+      R("<i>τ</i> = <i>L</i> / <i>t</i>", "kg·m²/s²", "(kg·m²/s) / s = kg·m²/s²", 1, 0),
+      R("<i>F</i> = <i>m</i> · <i>v</i><sup>2</sup> / <i>r</i>", "kg·m/s²", "kg · (m²/s²) / m = kg·m/s²", 1, 0),
+      R("<i>a</i> = <i>ω</i><sup>2</sup> · <i>r</i>", "m/s²", "(1/s²) · m = m/s²", 1, 0),
+      R("<i>E</i> = ½ · <i>I</i> · <i>ω</i><sup>2</sup>", "kg·m²/s²", "kg·m² · (1/s²) = kg·m²/s²", 1, 1),
+      R("<i>F</i> = <i>m</i> · <i>v</i> / <i>r</i>", "kg·m/s²", "kg · (m/s) / m = kg/s", 0, 0),
+      R("<i>τ</i> = <i>F</i> / <i>r</i>", "kg·m²/s²", "(kg·m/s²) / m = kg/s²", 0, 0),
+      R("<i>p</i> = <i>I</i> · <i>ω</i>", "kg·m/s", "kg·m² · (1/s) = kg·m²/s", 0, 0),
+    ] };
+  const TH_AKISKAN = {
+    text: T("Kuvvet <i>F</i>, kesit alanı <i>A</i>, kütle <i>m</i>, hacim <i>V</i>, zaman <i>t</i>, özkütle <i>ρ</i>, akış hızı <i>v</i>, yerçekimi ivmesi <i>g</i> ve derinlik <i>h</i> olmak üzere, basınç <i>p</i> = <i>F</i> / <i>A</i>, özkütle <i>ρ</i> = <i>m</i> / <i>V</i>, hacimsel debi <i>Q</i> = <i>V</i> / <i>t</i>, kütlesel debi <i>ṁ</i> = <i>m</i> / <i>t</i> ve yüzey gerilimi <i>γ</i> = <i>F</i> / <i>ℓ</i> (<i>ℓ</i>: uzunluk) olduğu bilinmektedir. Akışkanlarla ilgili bu büyüklüklerin birimleri ve boyut analiziyle ilgili,",
+      "With force <i>F</i>, cross-sectional area <i>A</i>, mass <i>m</i>, volume <i>V</i>, time <i>t</i>, density <i>ρ</i>, flow speed <i>v</i>, gravitational acceleration <i>g</i> and depth <i>h</i>, it is known that pressure <i>p</i> = <i>F</i> / <i>A</i>, density <i>ρ</i> = <i>m</i> / <i>V</i>, volume flow rate <i>Q</i> = <i>V</i> / <i>t</i>, mass flow rate <i>ṁ</i> = <i>m</i> / <i>t</i> and surface tension <i>γ</i> = <i>F</i> / <i>ℓ</i> (<i>ℓ</i>: length). Consider the following statements about the units and dimensional analysis of these fluid quantities:",
+      "Mit der Kraft <i>F</i>, der Querschnittsfläche <i>A</i>, der Masse <i>m</i>, dem Volumen <i>V</i>, der Zeit <i>t</i>, der Dichte <i>ρ</i>, der Strömungsgeschwindigkeit <i>v</i>, der Fallbeschleunigung <i>g</i> und der Tiefe <i>h</i> gilt: Druck <i>p</i> = <i>F</i> / <i>A</i>, Dichte <i>ρ</i> = <i>m</i> / <i>V</i>, Volumenstrom <i>Q</i> = <i>V</i> / <i>t</i>, Massenstrom <i>ṁ</i> = <i>m</i> / <i>t</i> und Oberflächenspannung <i>γ</i> = <i>F</i> / <i>ℓ</i> (<i>ℓ</i>: Länge). Zu den Einheiten und der Dimensionsanalyse dieser Strömungsgrößen gilt:"),
+    q: { tr: ["Basınç", "Özkütle", "Hacimsel debi", "Kütlesel debi", "Yüzey gerilimi", "Birim hacmin ağırlığı (<i>ρ</i> · <i>g</i>)"], en: ["pressure", "density", "volume flow rate", "mass flow rate", "surface tension", "weight per unit volume (<i>ρ</i> · <i>g</i>)"], de: ["der Druck", "die Dichte", "der Volumenstrom", "der Massenstrom", "die Oberflächenspannung", "das Gewicht je Volumen (<i>ρ</i> · <i>g</i>)"],
+      ok: ["kg/(m·s²)", "kg/m³", "m³/s", "kg/s", "kg/s²", "kg/(m²·s²)"],
+      bad: ["kg·m/s²", "kg/m²", "m³·s", "kg·s", "kg·m/s²", "kg/(m³·s²)"],
+      why: ["p = F / A → (kg·m/s²) / m² = kg/(m·s²)", "ρ = m / V → kg/m³", "Q = V / t → m³/s", "ṁ = m / t → kg/s", "γ = F / ℓ → (kg·m/s²) / m = kg/s²", "ρ · g → (kg/m³) · (m/s²) = kg/(m²·s²)"] },
+    rel: [
+      R("<i>p</i> = <i>ρ</i> · <i>g</i> · <i>h</i>", "kg/(m·s²)", "(kg/m³) · (m/s²) · m = kg/(m·s²)", 1, 0),
+      R("<i>F</i> = <i>p</i> · <i>A</i>", "kg·m/s²", "kg/(m·s²) · m² = kg·m/s²", 1, 0),
+      R("<i>Q</i> = <i>A</i> · <i>v</i>", "m³/s", "m² · (m/s) = m³/s", 1, 0),
+      R("<i>ṁ</i> = <i>ρ</i> · <i>Q</i>", "kg/s", "(kg/m³) · (m³/s) = kg/s", 1, 0),
+      R("<i>p</i> = ½ · <i>ρ</i> · <i>v</i><sup>2</sup>", "kg/(m·s²)", "(kg/m³) · (m²/s²) = kg/(m·s²)", 1, 1),
+      R("<i>F</i> = <i>ρ</i> · <i>V</i> · <i>g</i>", "kg·m/s²", "(kg/m³) · m³ · (m/s²) = kg·m/s²", 1, 0),
+      R("<i>p</i> = <i>F</i> · <i>A</i>", "kg/(m·s²)", "(kg·m/s²) · m² = kg·m³/s²", 0, 0),
+      R("<i>Q</i> = <i>A</i> / <i>v</i>", "m³/s", "m² / (m/s) = m·s", 0, 0),
+    ] };
+  const TH_CEKIM = {
+    text: T("Periyot <i>T</i>, frekans <i>f</i>, kuvvet <i>F</i>, yay uzanımı <i>x</i>, uzaklık <i>r</i>, kütleler <i>m</i><sub>1</sub>, <i>m</i><sub>2</sub>, dalga boyu <i>λ</i> ve hız <i>v</i> olmak üzere, <i>f</i> = 1 / <i>T</i>, yay sabiti <i>k</i> = <i>F</i> / <i>x</i> ve kütle çekim kuvveti <i>F</i> = <i>G</i> · <i>m</i><sub>1</sub> · <i>m</i><sub>2</sub> / <i>r</i><sup>2</sup> (<i>G</i>: kütle çekim sabiti) olduğu bilinmektedir. Titreşim ve kütle çekimiyle ilgili bu büyüklüklerin birimleri ve boyut analiziyle ilgili,",
+      "With period <i>T</i>, frequency <i>f</i>, force <i>F</i>, spring extension <i>x</i>, distance <i>r</i>, masses <i>m</i><sub>1</sub>, <i>m</i><sub>2</sub>, wavelength <i>λ</i> and speed <i>v</i>, it is known that <i>f</i> = 1 / <i>T</i>, the spring constant <i>k</i> = <i>F</i> / <i>x</i> and the gravitational force <i>F</i> = <i>G</i> · <i>m</i><sub>1</sub> · <i>m</i><sub>2</sub> / <i>r</i><sup>2</sup> (<i>G</i>: gravitational constant). Consider the following statements about the units and dimensional analysis of these quantities in oscillations and gravitation:",
+      "Mit der Periodendauer <i>T</i>, der Frequenz <i>f</i>, der Kraft <i>F</i>, der Federdehnung <i>x</i>, dem Abstand <i>r</i>, den Massen <i>m</i><sub>1</sub>, <i>m</i><sub>2</sub>, der Wellenlänge <i>λ</i> und der Geschwindigkeit <i>v</i> gilt <i>f</i> = 1 / <i>T</i>, die Federkonstante <i>k</i> = <i>F</i> / <i>x</i> und die Gravitationskraft <i>F</i> = <i>G</i> · <i>m</i><sub>1</sub> · <i>m</i><sub>2</sub> / <i>r</i><sup>2</sup> (<i>G</i>: Gravitationskonstante). Zu den Einheiten und der Dimensionsanalyse dieser Größen bei Schwingungen und Gravitation gilt:"),
+    q: { tr: ["Frekans", "Yay sabiti", "Kütle çekim sabiti <i>G</i>", "Kütle çekim potansiyeli (<i>G</i> · <i>M</i> / <i>r</i>)", "Kütle çekim alan şiddeti (<i>G</i> · <i>M</i> / <i>r</i><sup>2</sup>)", "Periyot"], en: ["frequency", "spring constant", "gravitational constant <i>G</i>", "gravitational potential (<i>G</i> · <i>M</i> / <i>r</i>)", "gravitational field strength (<i>G</i> · <i>M</i> / <i>r</i><sup>2</sup>)", "period"], de: ["die Frequenz", "die Federkonstante", "die Gravitationskonstante <i>G</i>", "das Gravitationspotential (<i>G</i> · <i>M</i> / <i>r</i>)", "die Gravitationsfeldstärke (<i>G</i> · <i>M</i> / <i>r</i><sup>2</sup>)", "die Periodendauer"],
+      ok: ["1/s", "kg/s²", "m³/(kg·s²)", "m²/s²", "m/s²", "s"],
+      bad: ["s", "kg·m/s²", "m²/(kg·s²)", "m/s²", "m²/s²", "1/s"],
+      why: ["f = 1 / T → 1/s", "k = F / x → (kg·m/s²) / m = kg/s²", "G = F · r² / (m₁ · m₂) → (kg·m/s²) · m² / kg² = m³/(kg·s²)", "G · M / r → (m³/(kg·s²)) · kg / m = m²/s²", "G · M / r² → (m³/(kg·s²)) · kg / m² = m/s²", "T = 1 / f → 1 / (1/s) = s"] },
+    rel: [
+      R("<i>F</i> = <i>k</i> · <i>x</i>", "kg·m/s²", "(kg/s²) · m = kg·m/s²", 1, 0),
+      R("<i>v</i> = <i>f</i> · <i>λ</i>", "m/s", "(1/s) · m = m/s", 1, 0),
+      R("<i>E</i> = ½ · <i>k</i> · <i>x</i><sup>2</sup>", "kg·m²/s²", "(kg/s²) · m² = kg·m²/s²", 1, 1),
+      R("<i>E</i> = <i>G</i> · <i>m</i><sub>1</sub> · <i>m</i><sub>2</sub> / <i>r</i>", "kg·m²/s²", "(m³/(kg·s²)) · kg² / m = kg·m²/s²", 1, 0),
+      R("<i>g</i> = <i>G</i> · <i>M</i> / <i>r</i><sup>2</sup>", "m/s²", "(m³/(kg·s²)) · kg / m² = m/s²", 1, 0),
+      R("<i>v</i> = <i>λ</i> / <i>f</i>", "m/s", "m / (1/s) = m·s", 0, 0),
+      R("<i>F</i> = <i>G</i> · <i>m</i><sub>1</sub> · <i>m</i><sub>2</sub> / <i>r</i>", "kg·m/s²", "(m³/(kg·s²)) · kg² / m = kg·m²/s²", 0, 0),
+      R("<i>E</i> = <i>k</i> · <i>x</i>", "kg·m²/s²", "(kg/s²) · m = kg·m/s²", 0, 0),
+    ] };
   add({
     id: "fiz9-bilim-boyut-analizi-yargi", level: 3,
     vars: {
@@ -423,6 +534,11 @@
       "It is known that force = mass × acceleration, energy = force × distance, power = energy / time, pressure = force / area, density = mass / volume and electric charge = current × time. With <i>x</i>: distance, <i>v</i>: velocity, <i>a</i>: acceleration, <i>t</i>: time, <i>m</i>: mass, <i>F</i>: force, <i>E</i>: energy, <i>P</i>: power, consider the following statements about units and dimensional analysis.",
       "Es gilt: Kraft = Masse × Beschleunigung, Energie = Kraft × Weg, Leistung = Energie / Zeit, Druck = Kraft / Fläche, Dichte = Masse / Volumen und elektrische Ladung = Stromstärke × Zeit. Mit <i>x</i>: Weg, <i>v</i>: Geschwindigkeit, <i>a</i>: Beschleunigung, <i>t</i>: Zeit, <i>m</i>: Masse, <i>F</i>: Kraft, <i>E</i>: Energie, <i>P</i>: Leistung gilt zu Einheiten und Dimensionsanalyse:",
     ),
+    // Kurgular: SI birimleri/mekanik (özgün), elektrik, dönme hareketi, akışkanlar, titreşim ve kütle çekimi
+    scenarios: [
+      {},
+      byTema(TH_ELEKTRIK), byTema(TH_DONME), byTema(TH_AKISKAN), byTema(TH_CEKIM),
+    ],
   });
 
   // ---------- 7) Gözlem, çıkarım, hipotez (yargı, FİZ.9.1.1) ----------
