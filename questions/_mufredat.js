@@ -640,4 +640,5 @@ QB.curriculum({
   "yazili-kuvvet-egik-denge-tutma": 11,  // FİZ.11.1.4–5 eğik düzlemde denge ve ivme (açık uçlu)
   "fiz9-madde-kutle-geometri-kolay": 0,  // Özkütle ve hacimden kütle: Maarif fizik programında yok (TYT)
   "yazili-madde-kutle-geometri-bilesik": 0,  // Özkütle, hacim ve kütle (açık uçlu): Maarif fizik programında yok (TYT)
+  "fiz9-madde-silindir-cisim-kolay": 0,  // Özkütle, hacim ölçme: Maarif fizik programında yok (TYT)
 });

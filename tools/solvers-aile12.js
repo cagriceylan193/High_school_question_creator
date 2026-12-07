@@ -97,5 +97,15 @@ S["yazili-madde-kutle-geometri-bilesik"] = (() => {
   };
   return { parts: { 0: (s) => hacim(s), 1: (s) => s.d * hacim(s), 2: (s) => (s.d * hacim(s)) / 2 } };
 })();
+S["fiz9-madde-silindir-cisim-kolay"] = (s) => {
+  // bağımsız: hacim farkı, kabın kesit alanıyla çarpılan seviye farkından (V = A·Δh) bulunur; özkütle kütle/hacim
+  const k = s.kurgu, A = 5; // dereceli silindirin kesit alanı 5 cm² varsayılır (sonuç alandan bağımsız)
+  const hacim = (Va, Vb) => A * ((Vb / A) - (Va / A)); // seviye (cm) farkı × kesit
+  if (k === 1) return s.m / hacim(s.V1, s.V1 + s.dV);
+  if (k === 2) return (s.N * s.m) / hacim(s.V1, s.V1 + s.dV);
+  if (k === 3) return s.m / hacim(0, s.V);
+  if (k === 4) return s.m2 / hacim(s.V1 + s.dV1, s.V1 + s.dV1 + s.dV2);
+  return s.m / (s.A * ((s.h1 + s.dh) - s.h1));
+};
 
 module.exports = S;

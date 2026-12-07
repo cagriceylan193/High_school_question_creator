@@ -805,4 +805,103 @@
     });
   }
 
+  // ---------- Aile "madde-silindir-cisim" (9 | madde, kolay): batırılan cismin hacmi ve özkütlesi ----------
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    const NICE = (e) => "abs((" + e + ") * 10 - round((" + e + ") * 10)) < 0.000001 and (" + e + ") >= 1.5 and (" + e + ") <= 9";
+    // önce / sonra dereceli silindir çifti: o.cisim {kind, et}, o.V1, o.dV
+    const ciftSilindir = (f, v, o) => {
+      const s = f.svg(320, 150), h = 100, w = 44, yb = 128;
+      s.add(f.olcuSilindiri(40, yb, w, h, { max: 100, kat: [{ v: v.V1, cls: o.cls || "liq" }] }), f.olcuSilindiri(190, yb, w, h, { max: 100, kat: [{ v: v.V1, cls: o.cls || "liq" }], cisim: { v: v.dV, kind: o.kind, et: o.et } }),
+        f.text(62, 142, "V₁ = " + f.$("V1") + " mL", { halo: true }), f.text(212, 142, "V₂ = " + f.$("V2") + " mL", { halo: true }), f.arrow(110, 70, 170, 70, "ln", 9));
+      return s;
+    };
+    QB.add({
+      id: "fiz9-madde-silindir-cisim-kolay", subject: "fizik", topic: "madde", grade: 9, level: 1,
+      aile: "madde-silindir-cisim",
+      unit: "g/cm³", decimals: 1,
+      scenarios: [
+        { // k1 taş: d = m / (V2 − V1)
+          vars: { V1: { values: [40, 50, 60] }, dV: { values: [20, 25, 30, 40] }, m: { values: [60, 75, 90, 100, 120, 150, 180, 200] }, V2: "V1 + dV" },
+          where: [NICE("m / dV"), "V1 + dV <= 100"],
+          answer: "m / dV", decimals: 1, unit: "g/cm³",
+          distractors: ["m / V2", "m / V1", "m * dV", "dV / m"],
+          figure: (v, f) => { const s = ciftSilindir(f, v, { kind: "tas" }); s.add(f.text(212, 14, "m = " + f.$("m") + " g", { halo: true })); return s; },
+          text: X((w) => w("Bir dereceli silindirde {V1} mL su vardır. İçine kütlesi {m} g olan bir taş atılıp tamamen suya batırıldığında su seviyesi {V2} mL'ye çıkıyor. Taşın özkütlesi kaç g/cm³'tür? (1 mL = 1 cm³)",
+            "A graduated cylinder contains {V1} mL of water. When a stone of mass {m} g is dropped in and completely submerged, the water level rises to {V2} mL. What is the density of the stone, in g/cm³? (1 mL = 1 cm³)",
+            "Ein Messzylinder enthält {V1} mL Wasser. Wird ein Stein der Masse {m} g hineingeworfen und vollständig untergetaucht, steigt der Wasserspiegel auf {V2} mL. Wie groß ist die Dichte des Steins in g/cm³? (1 mL = 1 cm³)")),
+          steps: X((w) => [
+            w("Taşın hacmi, suyun seviye artışına eşittir: V = {V2} − {V1} = {dV} cm³.", "The volume of the stone equals the rise of the water level: V = {V2} − {V1} = {dV} cm³.", "Das Volumen des Steins entspricht dem Anstieg des Wasserspiegels: V = {V2} − {V1} = {dV} cm³."),
+            w("d = m / V = {m} / {dV} = {=m/dV:1} g/cm³.", "d = m / V = {m} / {dV} = {=m/dV:1} g/cm³.", "d = m / V = {m} / {dV} = {=m/dV:1} g/cm³.")]),
+        },
+        { // k2 N özdeş bilye
+          vars: { V1: { values: [40, 50, 60] }, dV: { values: [8, 10, 20, 25] }, N: { values: [4, 5, 10] }, m: { values: [5, 10] }, V2: "V1 + dV" },
+          where: [NICE("N * m / dV"), "V1 + dV <= 100"],
+          answer: "N * m / dV", decimals: 1, unit: "g/cm³",
+          distractors: ["m / dV", "N * m / V2", "N * m * dV", "dV / (N * m)"],
+          figure: (v, f) => { const s = ciftSilindir(f, v, { kind: "kure", cls: "liq" }); s.add(f.text(212, 14, f.$("N") + " × " + f.$("m") + " g", { halo: true })); return s; },
+          text: X((w) => w("Bir dereceli silindirde {V1} mL su vardır. Kütlesi {m} g olan {N} özdeş cam bilye silindire atılıp tamamen suya batırılınca su seviyesi {V2} mL oluyor. Camın özkütlesi kaç g/cm³'tür? (1 mL = 1 cm³)",
+            "A graduated cylinder contains {V1} mL of water. {N} identical glass marbles of mass {m} g each are dropped in and completely submerged, and the water level becomes {V2} mL. What is the density of the glass, in g/cm³? (1 mL = 1 cm³)",
+            "Ein Messzylinder enthält {V1} mL Wasser. {N} gleiche Glasmurmeln von je {m} g werden hineingeworfen und vollständig untergetaucht; der Wasserspiegel steigt auf {V2} mL. Wie groß ist die Dichte des Glases in g/cm³? (1 mL = 1 cm³)")),
+          steps: X((w) => [
+            w("Bilyelerin toplam hacmi V = {V2} − {V1} = {dV} cm³; toplam kütle M = {N} · {m} = {=N*m:0} g.", "The total volume of the marbles is V = {V2} − {V1} = {dV} cm³; the total mass is M = {N} · {m} = {=N*m:0} g.", "Das Gesamtvolumen der Murmeln ist V = {V2} − {V1} = {dV} cm³; die Gesamtmasse ist M = {N} · {m} = {=N*m:0} g."),
+            w("d = M / V = {=N*m:0} / {dV} = {=N*m/dV:1} g/cm³.", "d = M / V = {=N*m:0} / {dV} = {=N*m/dV:1} g/cm³.", "d = M / V = {=N*m:0} / {dV} = {=N*m/dV:1} g/cm³.")]),
+        },
+        { // k3 taşırma kabı + ölçü silindiri
+          vars: { m: { values: [90, 120, 150, 180, 240] }, V: { values: [20, 30, 40, 50, 60] } },
+          where: NICE("m / V"),
+          answer: "m / V", decimals: 1, unit: "g/cm³",
+          distractors: ["m * V", "V / m", "m + V", "m / (2 * V)"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150);
+            s.add(f.tasmaKabi(30, 30, 90, 96, { damla: true }), f.cisimSekli(75, 100, 36, 28, "tas", {}), f.olcuSilindiri(190, 128, 44, 100, { max: 100, kat: [{ v: v.V, cls: "liq" }], okuma: [{ v: v.V, et: "V = " + f.$("V") + " mL" }] }), f.text(26, 14, "m = " + f.$("m") + " g", { a: "start", cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Ağzına kadar su dolu bir taşırma kabına kütlesi {m} g olan bir cisim bırakılıp tamamen suya batırılıyor. Kaptan taşan su bir dereceli silindirde toplandığında {V} mL okunuyor. Cismin özkütlesi kaç g/cm³'tür? (1 mL = 1 cm³)",
+            "An object of mass {m} g is placed in an overflow can filled to the brim with water and fully submerged. The water that spills over is collected in a graduated cylinder and reads {V} mL. What is the density of the object, in g/cm³? (1 mL = 1 cm³)",
+            "Ein Körper der Masse {m} g wird in ein randvolles Überlaufgefäß gelegt und vollständig untergetaucht. Das übergelaufene Wasser wird in einem Messzylinder aufgefangen und zeigt {V} mL an. Wie groß ist die Dichte des Körpers in g/cm³? (1 mL = 1 cm³)")),
+          steps: X((w) => [
+            w("Taşan suyun hacmi, batan cismin hacmine eşittir: V = {V} cm³.", "The volume of the spilled water equals the volume of the submerged object: V = {V} cm³.", "Das Volumen des übergelaufenen Wassers entspricht dem Volumen des untergetauchten Körpers: V = {V} cm³."),
+            w("d = m / V = {m} / {V} = {=m/V:1} g/cm³.", "d = m / V = {m} / {V} = {=m/V:1} g/cm³.", "d = m / V = {m} / {V} = {=m/V:1} g/cm³.")]),
+        },
+        { // k4 iki aşamalı: K sonra L
+          vars: { V1: { values: [30, 40, 50] }, dV1: { values: [10, 15, 20] }, dV2: { values: [10, 15, 20, 25] }, m2: { values: [30, 45, 60, 80, 100, 150] }, V2: "V1 + dV1", V3: "V1 + dV1 + dV2" },
+          where: [NICE("m2 / dV2"), "V3 <= 100"],
+          answer: "m2 / dV2", decimals: 1, unit: "g/cm³",
+          distractors: ["m2 / dV1", "m2 / V3", "m2 / (dV1 + dV2)", "dV2 / m2"],
+          figure: (v, f) => {
+            const s = f.svg(320, 156), h = 100, w = 40, yb = 126, xs = [30, 118, 206];
+            s.add(f.olcuSilindiri(xs[0], yb, w, h, { max: 100, kat: [{ v: v.V1, cls: "liq" }] }), f.olcuSilindiri(xs[1], yb, w, h, { max: 100, kat: [{ v: v.V1, cls: "liq" }], cisim: { v: v.dV1, kind: "tas", et: "K" } }),
+              f.olcuSilindiri(xs[2], yb, w, h, { max: 100, kat: [{ v: v.V1, cls: "liq" }], cisim: { v: v.dV1 + v.dV2, kind: "tas", et: "K+L" } }),
+              f.text(xs[0] + 20, 142, "V₁ = " + f.$("V1") + " mL", { halo: true }), f.text(xs[1] + 20, 142, "V₂ = " + f.$("V2") + " mL", { halo: true }), f.text(xs[2] + 20, 142, "V₃ = " + f.$("V3") + " mL", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir dereceli silindirde {V1} mL su vardır. Önce K cismi atılıp tamamen batırılınca su seviyesi {V2} mL'ye, ardından kütlesi {m2} g olan L cismi de atılıp tamamen batırılınca {V3} mL'ye çıkıyor. L cisminin özkütlesi kaç g/cm³'tür? (1 mL = 1 cm³)",
+            "A graduated cylinder contains {V1} mL of water. When object K is dropped in and fully submerged, the level rises to {V2} mL; when object L of mass {m2} g is then also dropped in and fully submerged, it rises to {V3} mL. What is the density of object L, in g/cm³? (1 mL = 1 cm³)",
+            "Ein Messzylinder enthält {V1} mL Wasser. Wird zuerst Körper K hineingeworfen und vollständig untergetaucht, steigt der Spiegel auf {V2} mL; wird danach auch Körper L der Masse {m2} g untergetaucht, steigt er auf {V3} mL. Wie groß ist die Dichte von Körper L in g/cm³? (1 mL = 1 cm³)")),
+          steps: X((w) => [
+            w("L cisminin hacmi yalnızca ikinci seviye artışıdır: V_L = {V3} − {V2} = {dV2} cm³ (K'nin etkisi daha önce okundu).", "The volume of L is only the second rise: V_L = {V3} − {V2} = {dV2} cm³ (the effect of K was already read).", "Das Volumen von L ist nur der zweite Anstieg: V_L = {V3} − {V2} = {dV2} cm³ (der Einfluss von K wurde schon abgelesen)."),
+            w("d = m / V = {m2} / {dV2} = {=m2/dV2:1} g/cm³.", "d = m / V = {m2} / {dV2} = {=m2/dV2:1} g/cm³.", "d = m / V = {m2} / {dV2} = {=m2/dV2:1} g/cm³.")]),
+        },
+        { // k5 dikdörtgen cam kap: V = A·Δh
+          vars: { A: { values: [40, 50, 100] }, h1: { values: [10, 12, 15] }, dh: { values: [2, 3, 4, 5] }, m: { values: [150, 200, 250, 300, 400, 500, 600, 750, 900] }, h2: "h1 + dh" },
+          where: NICE("m / (A * dh)"),
+          answer: "m / (A * dh)", decimals: 1, unit: "g/cm³",
+          distractors: ["m / A", "m / (A * h2)", "m / dh", "m * A * dh"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150), px = 3.4, yb = 118, w = 24 + v.A * 0.66, x2 = 24 + w + 90, ko = (cx, hh, cis) => f.kapSivi(cx, yb - 80, w, 80, hh * px, { kind: "akvaryum" }) + (cis ? f.cisimSekli(cx + w / 2, yb - 12, Math.min(38, w * 0.6), 22, "tas", {}) : "");
+            s.add(ko(24, v.h1, false), ko(x2, v.h2, true), f.arrow(24 + w + 14, 60, x2 - 14, 60, "ln", 9), f.text(24 + w / 2, 134, "h₁ = " + f.$("h1") + " cm", { halo: true }), f.text(x2 + w / 2, 134, "h₂ = " + f.$("h2") + " cm", { halo: true }), f.text(26, 14, "A = " + f.$("A") + " cm²", { a: "start", cls: "mut", halo: true }), f.text(140, 14, "m = " + f.$("m") + " g", { a: "start", cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Taban alanı {A} cm² olan dikdörtgen prizma biçimli bir cam kapta su yüksekliği {h1} cm'dir. Kütlesi {m} g olan bir metal parça kaba bırakılıp tamamen suya batırılınca su yüksekliği {h2} cm oluyor (su taşmıyor). Metal parçanın özkütlesi kaç g/cm³'tür?",
+            "A rectangular glass tank with a base area of {A} cm² holds water to a height of {h1} cm. A metal piece of mass {m} g is dropped in and fully submerged, and the water height becomes {h2} cm (no water spills). What is the density of the metal piece, in g/cm³?",
+            "In einem quaderförmigen Glasbecken mit der Grundfläche {A} cm² steht das Wasser {h1} cm hoch. Ein Metallstück der Masse {m} g wird hineingelegt und vollständig untergetaucht; die Wasserhöhe beträgt dann {h2} cm (kein Wasser läuft über). Wie groß ist die Dichte des Metallstücks in g/cm³?")),
+          steps: X((w) => [
+            w("Cismin hacmi = taban alanı × yükseklik artışı: V = {A} · ({h2} − {h1}) = {=A*dh:0} cm³.", "Volume of the object = base area × rise in height: V = {A} · ({h2} − {h1}) = {=A*dh:0} cm³.", "Volumen des Körpers = Grundfläche × Höhenanstieg: V = {A} · ({h2} − {h1}) = {=A*dh:0} cm³."),
+            w("d = m / V = {m} / {=A*dh:0} = {=m/(A*dh):1} g/cm³.", "d = m / V = {m} / {=A*dh:0} = {=m/(A*dh):1} g/cm³.", "d = m / V = {m} / {=A*dh:0} = {=m/(A*dh):1} g/cm³.")]),
+        },
+      ],
+    });
+  }
+
 })();
