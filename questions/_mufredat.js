@@ -641,4 +641,5 @@ QB.curriculum({
   // --- questions/fizik-momentum-aile11.js (iskelet) ---
   "fiz11-momentum-akis-kolay": 12,  // FİZ.12.1.3 itme–momentum (Maarif 12): sürekli akışın uyguladığı kuvvet
   "fiz11-momentum-akis-orta": 12,  // FİZ.12.1.3 itme–momentum (Maarif 12): sürekli akış, ters sorular
+  "fiz11-momentum-sistem-kolay": 12,  // FİZ.12.1.4 momentumun korunumu (Maarif 12): sistemin toplam momentumu ve kütle merkezi hızı
 });

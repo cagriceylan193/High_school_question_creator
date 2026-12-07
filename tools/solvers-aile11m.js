@@ -27,4 +27,16 @@ S["fiz11-momentum-akis-orta"] = (s) => {
   let t = 0, kalan = s.M / 1000; while (kalan > 1e-9) { kalan -= md * 0.001; t += 0.001; } return Math.round(t * 1000) / 1000;
 };
 
+// bağımsız çözüm: momentum bileşenleri vektör olarak toplanır (x: sağ/doğu, y: yukarı/kuzey); kütle merkezi konumunun zaman türevi
+S["fiz11-momentum-sistem-kolay"] = (s) => {
+  const k = s.kurgu, topla = (list) => list.reduce((a, c) => [a[0] + c.m * c.vx, a[1] + c.m * c.vy], [0, 0]);
+  if (k === 1) return Math.hypot(...topla([{ m: s.m1, vx: s.v1, vy: 0 }, { m: s.m2, vx: -s.v2, vy: 0 }]));
+  if (k === 2) {   // kütle merkezi konumunu iki anda hesaplayıp türev al
+    const xcm = (t) => (s.m1 * (s.v1 * t) + s.m2 * (50 + s.v2 * t)) / (s.m1 + s.m2); return (xcm(2) - xcm(1)) / 1;
+  }
+  if (k === 3) return Math.hypot(...topla([{ m: s.m1, vx: s.v1, vy: 0 }, { m: s.m2, vx: 0, vy: s.v2 }]));
+  if (k === 4) return Math.hypot(...topla([{ m: s.m1, vx: s.v1, vy: 0 }, { m: s.m2, vx: -s.v2, vy: 0 }, { m: s.m3, vx: -s.v3, vy: 0 }]));
+  return Math.hypot(...topla([{ m: s.M, vx: s.v, vy: 0 }, { m: s.m, vx: s.v + s.u, vy: 0 }]));
+};
+
 module.exports = S;
