@@ -685,9 +685,9 @@ QB.curriculum({
   "fiz12-bhh-yatay-yay-enerji-acik": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-xt-denklem-acik": 0,  // BHH Maarif'te yok (AYT)
   // --- questions/fizik-aile13-modern.js (iskelet) ---
-  "fiz12-modern-iki-metal-acik": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz12-modern-foton-akim-acik": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz12-modern-kara-cisim-wien-acik": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-modern-iki-metal-acik": 12,  // FİZ.12.4.2
+  "fiz12-modern-foton-akim-acik": 12,  // FİZ.12.4.2
+  "fiz12-modern-kara-cisim-wien-acik": 12,  // FİZ.12.4.1 Planck / kara cisim ışıması
   // --- questions/fizik-aile13-atom.js (iskelet) ---
   "fiz12-atom-hidrojen-bohr-acik": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz12-atom-yari-omur-acik": 0,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
