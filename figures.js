@@ -1575,12 +1575,12 @@
   }
   // atisYorungesi(o): atış yörüngesi (parabol) + zemin; istenen noktalarda hız vektörü ve bileşenleri; menzil / yükseklik ölçüleri. Ölçekli: yörünge R (menzil) ve aci'dan çizilir.
   //   o: {x0, yb (zemin y), R (menzil px), aci (° ; 0 = yatay atış), h0 (başlangıç yüksekliği px; kule/uçurum), vek: [{t (0..1 yatay konum), tur: "v" | "bilesen" (v + vx + vy), et (v etiketi), etx, ety}],
-  //       K = 40 (vx oku px; vy oku eğimle orantılı), nokta: [{t, et}], olcuR (menzil etiketi), olcuH (başlangıçtan tepe noktasına yükseklik etiketi), olcuH0 (kule yüksekliği etiketi), adAci (açı etiketi)}
+  //       K = 40 (vx oku px; vy oku eğimle orantılı), nokta: [{t, et}], olcuR (menzil etiketi), olcuH (başlangıçtan tepe noktasına yükseklik etiketi), olcuH0 (kule yüksekliği etiketi), adAci (açı etiketi), masa (true: kule yerine ayaklı masa çizer; varsayılan false)}
   function atisYorungesi(o) {
     const F = kendi(this), h0 = o.h0 || 0, ys = o.yb - h0, ta = Math.tan(((o.aci || 0) * Math.PI) / 180), c = h0 + o.R * ta, K = o.K || 40;
     const Y = (u) => ys - o.R * ta * u + c * u * u, X = (u) => o.x0 + o.R * u, S = (u) => (-o.R * ta + 2 * c * u) / o.R;
     let g = F.zemin("plain", o.x0 - 40, o.x0 + o.R + 40, o.yb);
-    if (h0 > 0) g += F.rect(o.x0 - 34, ys, 34, h0, "obj");
+    if (h0 > 0) g += o.masa ? F.rect(o.x0 - 40, ys, 40, Math.min(5, h0 / 3), "obj") + F.line(o.x0 - 36, ys + Math.min(5, h0 / 3), o.x0 - 36, o.yb, "ln thick") + F.line(o.x0 - 4, ys + Math.min(5, h0 / 3), o.x0 - 4, o.yb, "ln thick") : F.rect(o.x0 - 34, ys, 34, h0, "obj");
     const pts = []; for (let i = 0; i <= 80; i++) pts.push([X(i / 80), Y(i / 80)]);
     g += F.polyline(pts, "plot") + F.dot(o.x0, ys, 3.5);
     for (const n of o.nokta || []) g += F.dot(X(n.t), Y(n.t), 3.5) + (n.et ? F.text(X(n.t) + 9, Y(n.t) - 9, n.et, { a: "start", halo: true }) : "");
