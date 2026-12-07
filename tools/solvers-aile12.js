@@ -126,5 +126,17 @@ S["fiz9-madde-kap-sivi-kutle-kolay"] = (s) => {
   if (k === 4) return s.M1 + s.mt;
   return s.M1 - topla(s.dV, s.d);
 };
+S["yazili-madde-silindir-cisim-ozkutle"] = (() => {
+  // bağımsız: hacim, seviye farkı × kesit alanı ile bulunur; ikinci cisim için sıvı + 2 cisim toplamı seviyeden okunur
+  const durum = (s) => {
+    if (s.kurgu === 5) { const A = 3 * s.r * s.r; return { A, V1: A * s.h1, dV: A * ((s.h1 + s.dh) - s.h1), m: s.d * 3 * s.r * s.r * s.dh }; }
+    const A = 5; return { A, V1: s.V1, dV: A * (((s.V1 + s.dV) / A) - (s.V1 / A)), m: s.kurgu === 4 ? s.d * s.dV : Math.round(s.d * s.dV) };
+  };
+  return { parts: {
+    0: (s) => durum(s).dV,
+    1: (s) => { const d = durum(s); return d.m / d.dV; },
+    2: (s) => { const d = durum(s); const h = d.V1 / d.A + 2 * d.dV / d.A; return h * d.A; }, // seviye iki cisimle h kadar → toplam hacim = h·A
+  } };
+})();
 
 module.exports = S;

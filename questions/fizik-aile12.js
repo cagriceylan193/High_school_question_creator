@@ -1086,4 +1086,86 @@
     });
   }
 
+  // ---------- Aile "madde-silindir-cisim" (9 | madde, açık uçlu): hacim ölçme, özkütle, ikinci cisim ----------
+  { // blok kapsamı
+    const { X, L3, FC } = QB.ORTAK;
+    // önce/sonra dereceli silindir: o {max, adim, ince, cls, kind, et, birim, xs}
+    const cift = (f, v, o) => {
+      const s = f.svg(320, 150), h = 100, w = 44, yb = 128, mx = o.max || 100, k = h / mx, a = { max: mx, adim: o.adim || 50, ince: o.ince || 10 };
+      s.add(f.olcuSilindiri(40, yb, w, h, Object.assign({ kat: [{ v: v.V1, cls: o.cls || "liq" }] }, a)), f.olcuSilindiri(190, yb, w, h, Object.assign({ kat: [{ v: v.V1, cls: o.cls || "liq" }], cisim: { v: v.dV, kind: o.kind, et: o.et } }, a)),
+        f.text(62, 142, "V₁ = " + f.$("V1") + " mL", { halo: true }), f.text(212, 142, "V₂ = " + f.$("V2") + " mL", { halo: true }), f.arrow(110, 70, 170, 70, "ln", 9));
+      return s;
+    };
+    QB.add({
+      id: "yazili-madde-silindir-cisim-ozkutle", subject: "fizik", topic: "madde", grade: 9, level: 2,
+      aile: "madde-silindir-cisim",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "cm³", answer: "dV", decimals: 0,
+          text: L3("Cismin hacmi kaç cm³'tür?", "What is the volume of the object, in cm³?", "Wie groß ist das Volumen des Körpers in cm³?"),
+          solution: L3("Hacim, su seviyesindeki artışa eşittir: V = {dV} cm³.", "The volume equals the rise of the water level: V = {dV} cm³.", "Das Volumen entspricht dem Anstieg des Wasserspiegels: V = {dV} cm³.") },
+        { kind: "number", points: 3, unit: "g/cm³", answer: "m / dV", decimals: 1,
+          text: L3("Cismin özkütlesi kaç g/cm³'tür?", "What is the density of the object, in g/cm³?", "Wie groß ist die Dichte des Körpers in g/cm³?"),
+          solution: L3("d = m / V = {m} / {dV} = {=m/dV:1} g/cm³.", "d = m / V = {m} / {dV} = {=m/dV:1} g/cm³.", "d = m / V = {m} / {dV} = {=m/dV:1} g/cm³.") },
+        { kind: "number", points: 3, unit: "cm³", answer: "V1 + 2 * dV", decimals: 0,
+          text: L3("Aynı özellikte ikinci bir cisim de aynı kaba atılıp tamamen batırılırsa sıvı ile iki cismin toplam hacmi kaç cm³ olur? (Sıvı taşmıyor.)", "If a second identical object is also dropped in and fully submerged, what is the total volume of liquid and the two objects, in cm³? (No liquid spills.)", "Wird ein zweiter gleicher Körper ebenfalls hineingegeben und vollständig untergetaucht, wie groß ist dann das Gesamtvolumen von Flüssigkeit und beiden Körpern in cm³? (Es läuft nichts über.)"),
+          solution: L3("Her cisim {dV} cm³ ekler: V_toplam = {V1} + 2 · {dV} = {=V1+2*dV:0} cm³.", "Each object adds {dV} cm³: V_total = {V1} + 2 · {dV} = {=V1+2*dV:0} cm³.", "Jeder Körper fügt {dV} cm³ hinzu: V_gesamt = {V1} + 2 · {dV} = {=V1+2*dV:0} cm³.") },
+        { kind: "text",
+          text: L3("Hacim ölçümünde cismin tamamen sıvıya batmış olması neden gereklidir? Batmayan (yüzen) bir cismin hacmi bu yöntemle neden doğrudan bulunamaz?", "Why must the object be completely submerged in the liquid for this volume measurement? Why can the volume of a floating object not be found directly in this way?", "Warum muss der Körper bei dieser Volumenmessung vollständig in der Flüssigkeit untergetaucht sein? Warum lässt sich das Volumen eines schwimmenden Körpers so nicht direkt bestimmen?"),
+          model: L3("Seviye artışı, yalnızca sıvıya batan hacim kadar sıvıyı yer değiştirir. Cisim tamamen batmışsa yer değiştiren sıvının hacmi cismin hacmine eşittir ({dV} cm³). Yüzen cismin yalnızca bir kısmı sıvıdadır; seviye artışı cismin sadece batan kısmının hacmini gösterir, tamamının değil.", "The rise in level equals only the volume of liquid displaced by the submerged part. If the object is fully submerged, the displaced volume equals the volume of the object ({dV} cm³). A floating object is only partly in the liquid, so the rise shows only the volume of its submerged part, not of the whole object.", "Der Anstieg entspricht nur dem Volumen der Flüssigkeit, die vom eingetauchten Teil verdrängt wird. Ist der Körper vollständig untergetaucht, entspricht das verdrängte Volumen dem Körpervolumen ({dV} cm³). Ein schwimmender Körper ist nur teilweise eingetaucht, der Anstieg zeigt also nur das Volumen des eingetauchten Teils, nicht des ganzen Körpers."),
+          rubric: [
+            { points: 1, text: L3("Seviye artışının yer değiştiren sıvının hacmi olduğunu belirtir.", "States that the rise in level is the volume of displaced liquid.", "Gibt an, dass der Anstieg das Volumen der verdrängten Flüssigkeit ist.") },
+            { points: 1, text: L3("Tam batan cisimde yer değiştiren hacmin cismin hacmine eşit olduğunu söyler.", "Says that for a fully submerged object the displaced volume equals its volume.", "Sagt, dass bei vollständig eingetauchtem Körper das verdrängte Volumen seinem Volumen entspricht.") },
+            { points: 1, text: L3("Yüzen cisimde yalnızca batan kısmın hacminin ölçüleceğini açıklar.", "Explains that for a floating object only the volume of the submerged part is measured.", "Erklärt, dass bei einem schwimmenden Körper nur das Volumen des eingetauchten Teils gemessen wird.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 tel makarası, su
+          vars: { V1: { values: [40, 50] }, dV: { values: [10, 20, 30] }, d: { values: [7.8, 8.9] }, m: "round(d * dV)", V2: "V1 + dV" },
+          figure: (v, f) => cift(f, v, { kind: "silindir" }),
+          text: X((w) => w("Bir dereceli silindirde {V1} mL su vardır. Kütlesi {m} g olan ince bir metal tel makarası silindire atılıp tamamen suya batırılınca su seviyesi {V2} mL'ye çıkıyor (1 mL = 1 cm³).",
+            "A graduated cylinder contains {V1} mL of water. A thin coil of metal wire of mass {m} g is dropped in and fully submerged, and the water level rises to {V2} mL (1 mL = 1 cm³).",
+            "Ein Messzylinder enthält {V1} mL Wasser. Eine Rolle dünnen Metalldrahts der Masse {m} g wird hineingegeben und vollständig untergetaucht; der Wasserspiegel steigt auf {V2} mL (1 mL = 1 cm³).")),
+        },
+        { // k2 zeytinyağı içinde
+          vars: { V1: { values: [40, 50, 60] }, dV: { values: [10, 20, 30] }, d: { values: [2.7, 7.8] }, m: "round(d * dV)", V2: "V1 + dV" },
+          figure: (v, f) => cift(f, v, { kind: "kure", cls: "liq2" }),
+          text: X((w) => w("Bir dereceli silindirde {V1} mL zeytinyağı vardır. Yağda çözünmeyen, kütlesi {m} g olan bir metal bilye silindire bırakılıp tamamen yağa batırılınca yağ seviyesi {V2} mL'ye çıkıyor (1 mL = 1 cm³).",
+            "A graduated cylinder contains {V1} mL of olive oil. A metal ball of mass {m} g that does not dissolve in oil is dropped in and fully submerged, and the oil level rises to {V2} mL (1 mL = 1 cm³).",
+            "Ein Messzylinder enthält {V1} mL Olivenöl. Eine im Öl unlösliche Metallkugel der Masse {m} g wird hineingegeben und vollständig untergetaucht; der Ölspiegel steigt auf {V2} mL (1 mL = 1 cm³).")),
+        },
+        { // k3 iple asılı cisim
+          vars: { V1: { values: [40, 50, 60] }, dV: { values: [10, 20, 30] }, d: { values: [2.7, 7.8, 8.9] }, m: "round(d * dV)", V2: "V1 + dV" },
+          figure: (v, f) => {
+            const s = f.svg(320, 150), h = 100, w = 44, yb = 128, k = h / 100;
+            s.add(f.olcuSilindiri(40, yb, w, h, { max: 100, kat: [{ v: v.V1, cls: "liq" }] }), f.olcuSilindiri(190, yb, w, h, { max: 100, kat: [{ v: v.V2, cls: "liq" }] }),
+              f.line(212, 12, 212, yb - v.V1 * k - 8), f.cisimSekli(212, yb - v.V1 * k - 8 + 12, 22, 24, "blok", {}), f.text(62, 142, "V₁ = " + f.$("V1") + " mL", { halo: true }), f.text(212, 142, "V₂ = " + f.$("V2") + " mL", { halo: true }), f.arrow(110, 70, 170, 70, "ln", 9));
+            return s;
+          },
+          text: X((w) => w("Bir dereceli silindirde {V1} mL su vardır. Kütlesi {m} g olan bir metal blok ince bir iple asılıp tabana değmeden tamamen suya daldırılınca su seviyesi {V2} mL'ye çıkıyor (1 mL = 1 cm³).",
+            "A graduated cylinder contains {V1} mL of water. A metal block of mass {m} g is hung from a thin string and lowered completely into the water without touching the bottom, and the water level rises to {V2} mL (1 mL = 1 cm³).",
+            "Ein Messzylinder enthält {V1} mL Wasser. Ein Metallblock der Masse {m} g wird an einem dünnen Faden aufgehängt und vollständig, ohne den Boden zu berühren, ins Wasser getaucht; der Wasserspiegel steigt auf {V2} mL (1 mL = 1 cm³).")),
+        },
+        { // k4 küçük hassas silindir (20 mL)
+          vars: { V1: { values: [8, 10] }, dV: { values: [2, 3, 4] }, d: { values: [5, 8] }, m: "d * dV", V2: "V1 + dV" },
+          figure: (v, f) => cift(f, v, { kind: "silindir", max: 20, adim: 5, ince: 1 }),
+          text: X((w) => w("Hassas bir laboratuvar silindirinde {V1} mL su vardır. Kütlesi {m} g olan küçük bir metal cıvata silindire bırakılıp tamamen suya batırılınca su seviyesi {V2} mL'ye çıkıyor (1 mL = 1 cm³).",
+            "A precision laboratory cylinder contains {V1} mL of water. A small metal bolt of mass {m} g is dropped in and fully submerged, and the water level rises to {V2} mL (1 mL = 1 cm³).",
+            "Ein Präzisions-Laborzylinder enthält {V1} mL Wasser. Eine kleine Metallschraube der Masse {m} g wird hineingegeben und vollständig untergetaucht; der Wasserspiegel steigt auf {V2} mL (1 mL = 1 cm³).")),
+        },
+        { // k5 yuvarlak kavanoz: V = 3 r² Δh
+          vars: { r: { values: [4, 6] }, h1: { values: [8, 10, 12] }, dh: { values: [1, 2, 3] }, d: { values: [2.5, 5, 7.5] }, dV: "3 * r * r * dh", V1: "3 * r * r * h1", m: "d * dV", h2: "h1 + dh" },
+          figure: (v, f) => {
+            const s = f.svg(320, 150), w = 10 * v.r, px = 5.4, yb = 118, ko = (x, hh, cis) => f.kapSivi(x, yb - 90, w, 90, hh * px, { kind: "beher" }) + (cis ? f.cisimSekli(x + w / 2, yb - 12, Math.min(34, w * 0.6), 22, "blok", {}) : "");
+            s.add(ko(30, v.h1, false), ko(190, v.h2, true), f.arrow(30 + w + 12, 60, 190 - 12, 60, "ln", 9), f.text(30 + w / 2, 134, "h₁ = " + f.$("h1") + " cm", { halo: true }), f.text(190 + w / 2, 134, "h₂ = " + f.$("h2") + " cm", { halo: true }), f.text(26, 12, "r = " + f.$("r") + " cm", { a: "start", cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Yarıçapı {r} cm olan silindir biçimli bir kavanozda su yüksekliği {h1} cm'dir. Kütlesi {m} g olan bir metal parça kavanoza bırakılıp tamamen suya batırılınca su yüksekliği {h2} cm oluyor ve su taşmıyor (π = 3; 1 mL = 1 cm³). Su hacmi V₁ = π·r²·h₁ olarak alınacaktır.",
+            "A cylindrical jar of radius {r} cm holds water to a height of {h1} cm. A metal piece of mass {m} g is dropped in and fully submerged, and the water height becomes {h2} cm without spilling (π = 3; 1 mL = 1 cm³). Take the water volume as V₁ = π·r²·h₁.",
+            "In einem zylindrischen Glas mit dem Radius {r} cm steht das Wasser {h1} cm hoch. Ein Metallstück der Masse {m} g wird hineingegeben und vollständig untergetaucht; die Wasserhöhe beträgt dann {h2} cm, ohne dass etwas überläuft (π = 3; 1 mL = 1 cm³). Das Wasservolumen ist als V₁ = π·r²·h₁ zu nehmen.")),
+        },
+      ],
+    });
+  }
+
 })();
