@@ -758,7 +758,7 @@ QB.curriculum({
   "fiz12-cembersel-merkezcil-ivme-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
   "fiz12-cembersel-eksen-orani-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
   // --- questions/fizik-aile15-tork.js (iskelet) ---
-  "fiz12-tork-kutle-merkezi-kolay": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz12-tork-donme-dinamigi-kolay": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz12-tork-acisal-momentum-kolay": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-tork-kutle-merkezi-kolay": 12,  // FİZ.12.1.2 kütle merkezi
+  "fiz12-tork-donme-dinamigi-kolay": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  "fiz12-tork-acisal-momentum-kolay": 12,  // FİZ.12.1.6 açısal momentum
 });
