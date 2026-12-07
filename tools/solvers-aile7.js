@@ -9,7 +9,8 @@ const dusHiz = (d, v0) => { let lo = 0, hi = 100; for (let i = 0; i < 200; i++) 
 S["fiz11-enerji-kaykay-hiz"] = (s) => {
   // bağımsız: enerji formülü yerine kinematik — d kadar alçalma süresini bul, v = v0 + g·t
   const k = s.kurgu;
-  if (k === 1 || k === 4) return dusHiz(s.h, 0);
+  if (k === 1) return dusHiz(s.h, 0);
+  if (k === 4) return dusHiz(s.L - s.L * Math.cos(Math.PI / 3), 0); // salıncak: bırakma ile en alt nokta arasındaki düşey alçalma
   if (k === 2) return dusHiz(s.R, 0);
   if (k === 3) return dusHiz(s.hA - s.hB, 0);
   return dusHiz(s.h, s.v0);
@@ -78,9 +79,9 @@ S["fiz11-enerji-yay-purus-rampa"] = (s) => {
 S["fiz11-enerji-egik-yukselme-is"] = (s) => {
   // bağımsız: eğik düzlem üçgeninin kenar oranlarından (30-60-90: 1/√3/2, 37-53-90: 3/4/5) yükseklik; sonra m·g·h
   const k = s.kurgu;
-  if (k === 3) { const h = s.x * 3 / 4; return s.m * 10 * h; }            // taban x, yükseklik 3x/4 (3-4 kenarı)
+  if (k === 3) return s.m * 10 * s.L * Math.sin(Math.atan2(3, 4));          // yalnız rampa yolu yükselir; 37° = 3-4-5 üçgeni
   if (k === 2) { const m = s.F / (10 * 3 / 5); return m * 10 * (s.L * 3 / 5); } // sabit hız: F = m·g·(3/5) ile kütle bulunur; yükselme 3L/5
-  if (k === 5) return s.m * 10 * s.h / 1000;                                // kasa yüksekliği h doğrudan
+  if (k === 5) return s.m * 10 * (s.L1 * Math.sin(Math.PI / 6) + s.L2 * Math.sin(Math.atan2(3, 4))) / 1000; // iki rampanın yükselmeleri toplanır
   const h = s.L / 2;                                                         // 30°: hipotenüs 2, karşı 1
   return s.m * 10 * h;
 };

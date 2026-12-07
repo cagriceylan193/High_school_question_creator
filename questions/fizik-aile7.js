@@ -72,22 +72,21 @@
             w("v = √(2·g·Δh) = √(2 · 10 · {d}) = {=sqrt(20*d):0} m/s.", "v = √(2·g·Δh) = √(2 · 10 · {d}) = {=sqrt(20*d):0} m/s.", "v = √(2·g·Δh) = √(2 · 10 · {d}) = {=sqrt(20*d):0} m/s."),
           ]),
         },
-        { // k4 kayak pisti (özel profil)
-          vars: { h: { values: [5, 7.2, 12.8, 20] } },
-          answer: "sqrt(20 * h)", decimals: 0, unit: "m/s",
-          distractors: ["sqrt(10 * h)", "10 * h", "20 * h", "sqrt(20 * h) * 2"],
+        { // k4 zincirli salıncak: düşeyle 60° açıdan bırakılan çocuk, yükseklik geometriden bulunur (h = L − L·cos60°)
+          vars: { L: { values: [2.5, 3.6, 4.9, 6.4] } },
+          answer: "sqrt(10 * L)", decimals: 0, unit: "m/s",
+          distractors: ["sqrt(20 * L)", "sqrt(5 * L)", "5 * L", "sqrt(10 * L) * 2"],
           figure: (v, f) => {
-            const s = f.svg(340, 170), hp = hpx(v.h, 5, 112), yb = 150;
-            const o = { x0: 20, x1: 320, yb, h: hp, profil: "ozel", pts: [[20, yb - hp], [70, yb - hp * 0.82], [120, yb - hp * 0.4], [165, yb - 6], [200, yb], [320, yb]] };
-            o.nesne = [{ x: 30, tur: "kisi", et: f.t({ tr: "kayakçı", en: "skier", de: "Skifahrer" }) }]; o.seviye = [{ y: yb - hp, x1: 36, x2: 212 }]; o.olcu = [{ x: 212, y1: yb - hp, y2: yb, et: "" }];
-            s.add(f.kaykayYolu(o), f.text(204, yb - hp - 9, "h = " + f.n(v.h) + " m", { a: "end", cls: "mut", halo: true })); return s;
+            const s = f.svg(340, 170);
+            s.add(f.sarkac({ px: 120, py: 12, L: 116, aci: 60, r: 10, ad: "m", adL: "L = " + f.$("L") + " m", adAci: "60°" }), f.circle(120, 128, 10, "ghost"), f.text(120, 154, "v = ?", { cls: "b", halo: true }));
+            return s;
           },
-          text: X((w) => w("Bir kayak pistinin başlangıç noktası, düz bölgeden {h} m yüksektedir. Kar ile kayak arasındaki sürtünmeyi ve hava direncini önemsemeyin. Başlangıçta durgun olan kayakçı pistten kayarak düz bölgeye indiğinde sürati kaç m/s olur? (g = 10 m/s²)",
-            "The start of a ski run is {h} m above the flat section. Ignore friction between snow and skis and air resistance. A skier who starts at rest and slides down onto the flat section has what speed there, in m/s? (g = 10 m/s²)",
-            "Der Start einer Skipiste liegt {h} m über dem ebenen Abschnitt. Reibung zwischen Schnee und Ski sowie Luftwiderstand sind zu vernachlässigen. Welche Geschwindigkeit hat ein Skifahrer, der aus der Ruhe startet, wenn er den ebenen Abschnitt erreicht, in m/s? (g = 10 m/s²)")),
+          text: X((w) => w("Zinciri {L} m uzunluğunda olan bir salıncakta oturan çocuk, zincirler düşeyle 60° açı yapacak biçimde çekilip durgun hâlde bırakılıyor. Sürtünmeyi ve hava direncini önemsemeyin. Çocuk en alt noktadan geçerken sürati kaç m/s olur? (g = 10 m/s², cos 60° = 0,5)",
+            "A child sits on a swing with chains {L} m long; the chains are pulled back to make an angle of 60° with the vertical and the child is released from rest. Ignore friction and air resistance. What is the child's speed when passing the lowest point, in m/s? (g = 10 m/s², cos 60° = 0.5)",
+            "Ein Kind sitzt auf einer Schaukel mit {L} m langen Ketten; die Ketten werden so zurückgezogen, dass sie den Winkel 60° mit der Senkrechten bilden, und das Kind wird aus der Ruhe losgelassen. Reibung und Luftwiderstand sind zu vernachlässigen. Welche Geschwindigkeit hat das Kind beim Durchgang durch den tiefsten Punkt, in m/s? (g = 10 m/s², cos 60° = 0,5)")),
           steps: X((w) => [
-            w("Sürtünme ve hava direnci yok: mekanik enerji korunur, m·g·h = ½·m·v² (pistin biçimi önemli değildir).", "No friction or air drag: mechanical energy is conserved, m·g·h = ½·m·v² (the shape of the run does not matter).", "Keine Reibung und kein Luftwiderstand: Die mechanische Energie bleibt erhalten, m·g·h = ½·m·v² (die Form der Piste spielt keine Rolle)."),
-            w("v = √(2·g·h) = √(2 · 10 · {h}) = {=sqrt(20*h):0} m/s.", "v = √(2·g·h) = √(2 · 10 · {h}) = {=sqrt(20*h):0} m/s.", "v = √(2·g·h) = √(2 · 10 · {h}) = {=sqrt(20*h):0} m/s."),
+            w("En alt noktaya göre yükseklik: h = L − L·cos 60° = {L} − {L} · 0,5 = {=L/2:2} m.", "Height above the lowest point: h = L − L·cos 60° = {L} − {L} · 0.5 = {=L/2:2} m.", "Höhe über dem tiefsten Punkt: h = L − L·cos 60° = {L} − {L} · 0,5 = {=L/2:2} m."),
+            w("Mekanik enerji korunur: m·g·h = ½·m·v² → v = √(2·g·h) = √(2 · 10 · {=L/2:2}) = {=sqrt(10*L):0} m/s.", "Mechanical energy is conserved: m·g·h = ½·m·v² → v = √(2·g·h) = √(2 · 10 · {=L/2:2}) = {=sqrt(10*L):0} m/s.", "Die mechanische Energie bleibt erhalten: m·g·h = ½·m·v² → v = √(2·g·h) = √(2 · 10 · {=L/2:2}) = {=sqrt(10*L):0} m/s.")
           ]),
         },
         { // k5 tepe: ilk hızla başlayan kaykay
@@ -521,6 +520,25 @@
       if (o.taban) s.add(f.dimH(x0, x0 + Lp, yb + 24, o.taban, false, true));
       return s;
     };
+    // önce düz yol, sonra eğik düzlem: aci (°), x (düz yol m), L (rampa m), m (kg)
+    const duzRampa = (f, aci, o) => {
+      const s = f.svg(340, 180), yb = 150, x0 = 24, xf = x0 + 9 * o.x, a = (aci * Math.PI) / 180, Lp = Math.round(105 / Math.tan(a));
+      const d = { x: xf, yb, L: Lp, aci, aciEt: aci + "°", zemin: true };
+      s.add(f.zemin("plain", x0 - 10, xf, yb), f.egikDuzlem(d), f.nesne("parcel", x0 + 6, yb - 26, 36, 26, ""), f.arrow(x0 + 4, yb - 40, x0 + 40, yb - 40, "acc", 7),
+        f.dimH(x0, xf, yb + 24, "x = " + f.n(o.x) + " m", false, true), f.text(xf + 0.64 * Lp, yb - 32, "m = " + f.n(o.m) + " kg", { cls: "mut", halo: true }), f.text(xf + 0.64 * Lp, yb - 16, "L = " + f.n(o.L) + " m", { cls: "mut", halo: true }));
+      return s;
+    };
+    // iki ardışık rampa (otopark): L1 (30°), araya düz geçiş, L2 (37°); yükseklikler ölçekli (5 px / m yol)
+    const ikiRampa = (f, o) => {
+      const s = f.svg(340, 190), yb = 166, k = 5, x0 = 76, a1 = Math.PI / 6, a2 = (37 * Math.PI) / 180;
+      const h1 = o.L1 * Math.sin(a1) * k, h2 = o.L2 * Math.sin(a2) * k, x1 = x0 + o.L1 * Math.cos(a1) * k, x2 = x1 + 40, x3 = x2 + o.L2 * Math.cos(a2) * k, y1 = yb - h1, y2 = yb - h1 - h2;
+      const arc = (cx, cy, ang, et) => f.path(`M ${cx + 22} ${cy} A 22 22 0 0 0 ${(cx + 22 * Math.cos(ang)).toFixed(1)} ${(cy - 22 * Math.sin(ang)).toFixed(1)}`, "thin") + f.text(cx + 30 + 6 * Math.cos(ang), cy - 6, et, { cls: "mut", a: "start", halo: true });
+      s.add(f.zemin("plain", 10, x3 + 12, yb), f.poly([[x0, yb], [x1, y1], [x2, y1], [x3, y2], [x3, yb]], "obj"), f.car(14, yb - 1, 46), f.text(37, yb + 14, "m = " + f.n(o.m) + " kg", { cls: "mut", halo: true }),
+        f.dashed(x2, y1, x2 + 34, y1), arc(x0, yb, a1, "30°"), arc(x2, y1, a2, "37°"),
+        f.text((x0 + x1) / 2 - 6, (yb + y1) / 2 - 10, "L₁ = " + f.n(o.L1) + " m", { a: "end", cls: "mut", halo: true }),
+        f.text((x2 + x3) / 2 - 6, (y1 + y2) / 2 - 10, "L₂ = " + f.n(o.L2) + " m", { a: "end", cls: "mut", halo: true }));
+      return s;
+    };
     QB.add({
       id: "fiz11-enerji-egik-yukselme-is", subject: "fizik", topic: "enerji", grade: 11, level: 1,
       aile: "enerji-egik",
@@ -552,17 +570,17 @@
             w("ΔE<sub>p</sub> = W = F·L = {F} · {L} = {=F*L:0} J.", "ΔE<sub>p</sub> = W = F·L = {F} · {L} = {=F*L:0} J.", "ΔE<sub>p</sub> = W = F·L = {F} · {L} = {=F*L:0} J."),
           ]),
         },
-        { // k3 taban uzunluğu verilmiş (tan 37° = 0,75)
-          vars: { m: { values: [10, 20, 40] }, x: { values: [4, 8, 12, 16] } },
-          answer: "m * 10 * x * 0.75", decimals: 0, unit: "J",
-          distractors: ["m * 10 * x", "m * 10 * x * 0.6", "m * 10 * x * 1.25", "m * 10 * x * 0.8"],
-          figure: (v, f) => egik(f, 37, "parcel", { yan: "m = " + f.n(v.m) + " kg", taban: "x = " + f.n(v.x) + " m", ok: 1 }),
-          text: X((w) => w("Bir bahçede yatayla 37° açı yapan sürtünmesiz bir yamaç vardır. {m} kg kütleli bir kutu, yamacın tabanından başlayarak yatayda {x} m ilerleyecek şekilde yamaçta yukarı çıkarılıyor. Kutunun potansiyel enerjisi kaç J artar? (g = 10 m/s², tan 37° = 0,75)",
-            "A garden has a frictionless slope at 37° to the horizontal. A box of mass {m} kg is moved up the slope starting at its foot so that it advances {x} m horizontally. By how many joules does the potential energy of the box increase? (g = 10 m/s², tan 37° = 0.75)",
-            "In einem Garten gibt es einen reibungsfreien Hang mit 37° zur Waagerechten. Ein Karton der Masse {m} kg wird vom Hangfuß aus so den Hang hinaufbewegt, dass er waagerecht {x} m vorankommt. Um wie viel Joule nimmt die Lageenergie des Kartons zu? (g = 10 m/s², tan 37° = 0,75)")),
+        { // k3 önce düz yol, sonra rampa: yalnız rampadaki yükselme enerjiyi değiştirir
+          vars: { m: { values: [10, 20, 30, 40] }, x: { values: [4, 6, 8] }, L: { values: [5, 10, 15, 20] } },
+          answer: "m * 10 * L * 0.6", decimals: 0, unit: "J",
+          distractors: ["m * 10 * (x + L) * 0.6", "m * 10 * (x + L)", "m * 10 * L", "m * 10 * L * 0.8"],
+          figure: (v, f) => duzRampa(f, 37, { m: v.m, x: v.x, L: v.L }),
+          text: X((w) => w("{m} kg kütleli bir kutu, sürtünmesiz bir yolda önce yatay zeminde {x} m, sonra yatayla 37° açı yapan bir rampada rampa boyunca {L} m olmak üzere sabit süratle çekiliyor. Kutunun yer çekimi potansiyel enerjisi toplam kaç J artar? (g = 10 m/s², sin 37° = 0,6, cos 37° = 0,8)",
+            "A box of mass {m} kg is pulled at constant speed along a frictionless path: first {x} m on level ground, then {L} m along a ramp that makes an angle of 37° with the horizontal. By how many joules does the gravitational potential energy of the box increase in total? (g = 10 m/s², sin 37° = 0.6, cos 37° = 0.8)",
+            "Eine Kiste der Masse {m} kg wird mit konstanter Geschwindigkeit auf einem reibungsfreien Weg gezogen: zuerst {x} m auf ebenem Boden, dann {L} m entlang einer Rampe, die den Winkel 37° mit der Waagerechten bildet. Um wie viel Joule nimmt die Lageenergie der Kiste insgesamt zu? (g = 10 m/s², sin 37° = 0,6, cos 37° = 0,8)")),
           steps: X((w) => [
-            w("Yatayda {x} m ilerlerken yükselme: h = x·tan 37° = {x} · 0,75 = {=x*0.75:1} m.", "Rise for {x} m of horizontal advance: h = x·tan 37° = {x} · 0.75 = {=x*0.75:1} m.", "Anstieg bei {x} m waagerechtem Vorankommen: h = x·tan 37° = {x} · 0,75 = {=x*0.75:1} m."),
-            w("ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=x*0.75:1} = {=m*10*x*0.75:0} J.", "ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=x*0.75:1} = {=m*10*x*0.75:0} J.", "ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=x*0.75:1} = {=m*10*x*0.75:0} J."),
+            w("Yatay yolda yükseklik değişmez, potansiyel enerji artmaz. Yalnız rampada yükselme olur: h = L·sin 37° = {L} · 0,6 = {=L*0.6:1} m.", "On level ground the height does not change, so the potential energy does not increase. The rise happens only on the ramp: h = L·sin 37° = {L} · 0.6 = {=L*0.6:1} m.", "Auf ebenem Boden ändert sich die Höhe nicht, die Lageenergie nimmt dort nicht zu. Nur auf der Rampe steigt die Kiste: h = L·sin 37° = {L} · 0,6 = {=L*0.6:1} m."),
+            w("ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=L*0.6:1} = {=m*10*L*0.6:0} J.", "ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=L*0.6:1} = {=m*10*L*0.6:0} J.", "ΔE<sub>p</sub> = m·g·h = {m} · 10 · {=L*0.6:1} = {=m*10*L*0.6:0} J."),
           ]),
         },
         { // k4 iniş: potansiyel enerji azalması
@@ -578,17 +596,18 @@
             w("|ΔE<sub>p</sub>| = m·g·h = {m} · 10 · {=L*0.5:1} = {=m*10*L*0.5:0} J.", "|ΔE<sub>p</sub>| = m·g·h = {m} · 10 · {=L*0.5:1} = {=m*10*L*0.5:0} J.", "|ΔE<sub>p</sub>| = m·g·h = {m} · 10 · {=L*0.5:1} = {=m*10*L*0.5:0} J."),
           ]),
         },
-        { // k5 motosiklet, nakliye aracı kasası: yükseklik h verilir (rampa boyu L = 2h bilgi amaçlı): ΔEp = m·g·h
-          vars: { m: { values: [200, 250, 300, 400] }, h: { values: [0.8, 1, 1.2, 1.5] }, L: "2 * h" },
-          answer: "m * 10 * h / 1000", decimals: 2, unit: "kJ",
-          distractors: ["m * 10 * L / 1000", "m * 10 * h", "m * h / 1000", "m * 10 * h * 0.87 / 1000"],
-          figure: (v, f) => egik(f, 30, "cart", { yan: ["m = " + f.n(v.m) + " kg", "L = " + f.n(2 * v.h) + " m", "h = " + f.n(v.h) + " m"], ok: 1 }),
-          text: X((w) => w("Toplam kütlesi {m} kg olan bir motosiklet, yatayla 30° açı yapan {L} m uzunluğundaki bir rampadan, zeminden {h} m yükseklikteki nakliye aracının kasasına çıkarılıyor. Motosikletin yer çekimi potansiyel enerjisi kaç kJ artar? (g = 10 m/s²)",
-            "A motorcycle of total mass {m} kg is driven up a {L} m long ramp at 30° to the horizontal onto the bed of a transport vehicle {h} m above the ground. By how many kJ does the motorcycle's gravitational potential energy increase? (g = 10 m/s²)",
-            "Ein Motorrad mit einer Gesamtmasse von {m} kg wird über eine {L} m lange Rampe mit 30° zur Waagerechten auf die Ladefläche eines Transportfahrzeugs gefahren, die {h} m über dem Boden liegt. Um wie viel kJ nimmt die Lageenergie des Motorrads zu? (g = 10 m/s²)")),
+        { // k5 otopark: 30° ve 37° iki ardışık rampa, yükselmeler toplanır
+          vars: { m: { values: [800, 1000, 1200, 1500] }, L1: { values: [10, 20] }, L2: { values: [10, 15, 20] } },
+          where: ["m * 10 * (L1 * 0.5 + L2 * 0.6) / 1000 == round(m * 10 * (L1 * 0.5 + L2 * 0.6) / 1000)"],
+          answer: "m * 10 * (L1 * 0.5 + L2 * 0.6) / 1000", decimals: 0, unit: "kJ",
+          distractors: ["m * 10 * (L1 + L2) / 1000", "m * 10 * L2 * 0.6 / 1000", "m * 10 * L1 * 0.5 / 1000", "m * 10 * (L1 * 0.5 + L2 * 0.8) / 1000", "m * 10 * (L1 * 0.87 + L2 * 0.6) / 1000"],
+          figure: (v, f) => ikiRampa(f, { m: v.m, L1: v.L1, L2: v.L2 }),
+          text: X((w) => w("Toplam kütlesi {m} kg olan bir otomobil, çok katlı bir otoparkta önce yatayla 30° açı yapan {L1} m uzunluğundaki rampadan çıkıyor; kısa bir düz geçişten sonra yatayla 37° açı yapan {L2} m uzunluğundaki ikinci rampadan çıkıyor. Otomobilin yer çekimi potansiyel enerjisi toplam kaç kJ artar? (g = 10 m/s², sin 30° = 0,5, sin 37° = 0,6)",
+            "A car of total mass {m} kg in a multi-storey car park first drives up a {L1} m long ramp at 30° to the horizontal; after a short level stretch it drives up a second {L2} m long ramp at 37° to the horizontal. By how many kJ does the car's gravitational potential energy increase in total? (g = 10 m/s², sin 30° = 0.5, sin 37° = 0.6)",
+            "Ein Auto mit einer Gesamtmasse von {m} kg fährt in einem Parkhaus zuerst eine {L1} m lange Rampe mit 30° zur Waagerechten hinauf; nach einem kurzen ebenen Stück fährt es eine zweite, {L2} m lange Rampe mit 37° zur Waagerechten hinauf. Um wie viel kJ nimmt die Lageenergie des Autos insgesamt zu? (g = 10 m/s², sin 30° = 0,5, sin 37° = 0,6)")),
           steps: X((w) => [
-            w("Potansiyel enerji yalnız yükseklik farkına bağlıdır; rampa boyu ve açı gerekmez. Yükselme h = {h} m (kasa yüksekliği).", "Potential energy depends only on the height difference; the ramp length and angle are not needed. The rise is h = {h} m (height of the bed).", "Die Lageenergie hängt nur vom Höhenunterschied ab; Rampenlänge und Winkel werden nicht gebraucht. Der Anstieg ist h = {h} m (Höhe der Ladefläche)."),
-            w("ΔE<sub>p</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h:0} J = {=m*10*h/1000:2} kJ.", "ΔE<sub>p</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h:0} J = {=m*10*h/1000:2} kJ.", "ΔE<sub>p</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h:0} J = {=m*10*h/1000:2} kJ."),
+            w("Her rampadaki yükselme ayrı bulunur: h₁ = L₁·sin 30° = {L1} · 0,5 = {=L1*0.5:1} m; h₂ = L₂·sin 37° = {L2} · 0,6 = {=L2*0.6:1} m. Düz geçişte yükselme yoktur.", "The rise on each ramp is found separately: h₁ = L₁·sin 30° = {L1} · 0.5 = {=L1*0.5:1} m; h₂ = L₂·sin 37° = {L2} · 0.6 = {=L2*0.6:1} m. There is no rise on the level stretch.", "Der Anstieg auf jeder Rampe wird getrennt bestimmt: h₁ = L₁·sin 30° = {L1} · 0,5 = {=L1*0.5:1} m; h₂ = L₂·sin 37° = {L2} · 0,6 = {=L2*0.6:1} m. Auf dem ebenen Stück gibt es keinen Anstieg."),
+            w("ΔE<sub>p</sub> = m·g·(h₁ + h₂) = {m} · 10 · {=L1*0.5+L2*0.6:1} = {=m*10*(L1*0.5+L2*0.6):0} J = {=m*10*(L1*0.5+L2*0.6)/1000:0} kJ.", "ΔE<sub>p</sub> = m·g·(h₁ + h₂) = {m} · 10 · {=L1*0.5+L2*0.6:1} = {=m*10*(L1*0.5+L2*0.6):0} J = {=m*10*(L1*0.5+L2*0.6)/1000:0} kJ.", "ΔE<sub>p</sub> = m·g·(h₁ + h₂) = {m} · 10 · {=L1*0.5+L2*0.6:1} = {=m*10*(L1*0.5+L2*0.6):0} J = {=m*10*(L1*0.5+L2*0.6)/1000:0} kJ."),
           ]),
         },
       ],
