@@ -120,13 +120,15 @@ S["fiz9-basinc-yaz-sivi-derinlik"] = {
   },
 };
 
-S["fiz9-basinc-yaz-hidrolik-is"] = {
-  parts: {
-    0: (s) => s.F1 / (s.A1 * 1e-4) * (s.A1 * s.r * 1e-4),                                           // basınç × büyük alan
-    1: (s) => { const V = (s.A1 * 1e-4) * (s.s1 / 100); return V / (s.A1 * s.r * 1e-4) * 100; },   // hacim korunumu, cm
-    2: (s) => { const P = s.F1 / (s.A1 * 1e-4), V = (s.A1 * 1e-4) * (s.s1 / 100); const x = V / (s.A1 * s.r * 1e-4); return P * (s.A1 * s.r * 1e-4) * x; }, // W₂ = F₂·x (= W₁)
-  },
-};
+S["fiz9-basinc-yaz-hidrolik-is"] = (() => {
+  // F₁ ve s₁ kurguya göre bulunur; sonra basınç × alan, hacim korunumu ve iş SI birimleriyle hesaplanır
+  const girdi = (s) => ({ F1: s.kurgu === 3 ? s.Fp * s.n : s.kurgu === 4 ? s.m1 * g : s.F1, s1: s.kurgu === 5 ? s.n * s.s : s.s1 });
+  return { parts: {
+    0: (s) => { const { F1 } = girdi(s); return F1 / (s.A1 * 1e-4) * (s.A1 * s.r * 1e-4); },
+    1: (s) => { const { s1 } = girdi(s); const V = (s.A1 * 1e-4) * (s1 / 100); return V / (s.A1 * s.r * 1e-4) * 100; },
+    2: (s) => { const { F1, s1 } = girdi(s); const P = F1 / (s.A1 * 1e-4), V = (s.A1 * 1e-4) * (s1 / 100), x = V / (s.A1 * s.r * 1e-4); return P * (s.A1 * s.r * 1e-4) * x; },
+  } };
+})();
 
 S["fiz9-kaldirma-yaz-yuzen-blok"] = {
   parts: {

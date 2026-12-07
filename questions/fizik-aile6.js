@@ -1073,19 +1073,42 @@
     });
   }
 
-  // ---------- 9 | basınç, açık uçlu, zor — aile "hidrolik-sistem": Pascal ilkesi, hacim korunumu, iş ----------
+  // ---------- 9 | basınç, açık uçlu, zor — aile "hidrolik-sistem": F₁ elde edilişi (doğrudan, kol, kütle, çok basış) + Pascal + hacim korunumu + iş ----------
   {
-    const { X, L3 } = QB.ORTAK;
+    const { X, L3, FC } = QB.ORTAK;
+    // ortak U gövde (sol dar, sağ geniş silindir) + kurguya özel donanım; etiketler tüp duvarlarından uzakta
+    const hidFig = (mod) => (v, f) => {
+      const s = f.svg(340, 184), base = 150, A1 = "A₁ = " + f.$("A1") + " cm²", A2 = "A₂ = " + v.A1 * v.r + " cm²";
+      s.add(f.rect(40, 90, 40, base - 90, "liq"), f.rect(170, 100, 120, base - 100, "liq"), f.rect(40, base - 25, 250, 25, "liq"),
+        f.polyline([[40, 66], [40, base], [290, base], [290, 78]]), f.polyline([[80, 66], [80, base - 25], [170, base - 25], [170, 78]]),
+        f.rect(38, 82, 44, 8, "obj"), f.rect(168, 92, 124, 8, "obj"), f.text(60, base + 15, A1, { size: 11, cls: "mut" }), f.text(230, base + 15, A2, { size: 11, cls: "mut" }));
+      if (mod === "dogrudan") {        // araç krikosu: doğrudan kuvvet, yük
+        s.add(f.rect(190, 52, 80, 40, "obj", 4), f.text(230, 72, FC(f, "araç", "car", "Auto"), { halo: true }), f.arrow(60, 24, 60, 80, "acc"), f.text(94, 30, "F₁ = " + f.$("F1") + " N", { a: "start", halo: true }), f.text(94, 50, "s₁ = " + f.$("s1") + " cm", { a: "start", cls: "mut", halo: true }));
+      } else if (mod === "pres") {     // balya presi: üstte sabit plaka
+        s.add(f.rect(186, 52, 92, 40, "obj", 3), f.text(232, 72, FC(f, "balya", "bale", "Ballen"), { halo: true }), f.rect(176, 30, 112, 10, "obj"), f.line(182, 40, 182, 92, "ln thick"), f.line(282, 40, 282, 92, "ln thick"),
+          f.arrow(60, 24, 60, 80, "acc"), f.text(94, 30, "F₁ = " + f.$("F1") + " N", { a: "start", halo: true }), f.text(94, 50, "s₁ = " + f.$("s1") + " cm", { a: "start", cls: "mut", halo: true }));
+      } else if (mod === "kol") {      // pedal kolu: kuvvet kolun ucunda, kol oranı n
+        s.add(f.line(14, 30, 60, 82, "ln thick"), f.dot(14, 30, 3), f.arrow(2, 70, 22, 46, "acc", 6), f.text(94, 30, "Fp = " + f.$("Fp") + " N", { a: "start", halo: true }), f.text(94, 50, FC(f, "kol oranı: " + v.n, "lever ratio: " + v.n, "Hebelverhältnis: " + v.n), { a: "start", cls: "mut", halo: true }),
+          f.rect(196, 48, 70, 44, "obj", 4), f.circle(231, 70, 16, "ghost"), f.text(231, 34, FC(f, "tekerlek diski", "wheel disc", "Radscheibe"), { size: 10, cls: "mut", halo: true }));
+      } else if (mod === "kutle") {    // küçük pistona konan kütle
+        s.add(f.rect(46, 44, 28, 38, "obj", 3), f.text(60, 63, "m₁", { halo: true }), f.text(94, 40, "m₁ = " + f.$("m1") + " kg", { a: "start", halo: true }), f.text(94, 58, "s₁ = " + f.$("s1") + " cm", { a: "start", cls: "mut", halo: true }),
+          f.rect(196, 44, 72, 48, "obj", 4), f.text(232, 68, FC(f, "yük", "load", "Last"), { halo: true }));
+      } else {                          // ayak pompası: n basış
+        s.add(f.line(12, 26, 62, 74, "ln thick"), f.dot(12, 26, 3), f.text(94, 30, f.$("n") + " " + FC(f, "basış", "strokes", "Hübe"), { a: "start", halo: true }), f.text(94, 50, FC(f, "her basış " + v.s + " cm", "each stroke " + v.s + " cm", "je Hub " + v.s + " cm"), { a: "start", cls: "mut", halo: true }),
+          f.rect(200, 62, 64, 30, "obj", 6), f.rect(212, 40, 40, 22, "obj", 4), f.text(232, 32, FC(f, "koltuk + kişi", "chair + person", "Stuhl + Person"), { size: 10, cls: "mut", halo: true }));
+      }
+      return s;
+    };
     QB.add({
       id: "fiz9-basinc-yaz-hidrolik-is", subject: "fizik", topic: "basinc", grade: 9, level: 3,
       aile: "hidrolik-sistem",
       type: "yazili",
       parts: [
         { kind: "number", points: 2, unit: "N", answer: "F2", decimals: 0,
-          text: L3("Büyük pistonun uyguladığı kuvvet F₂ kaç N'dur?", "What force F₂ does the large piston exert, in N?", "Welche Kraft F₂ übt der große Kolben aus, in N?"),
+          text: L3("Küçük pistona iletilen kuvvet F₁ = {F1} N ise büyük pistonun uyguladığı kuvvet F₂ kaç N'dur?", "If the force on the small piston is F₁ = {F1} N, what force F₂ does the large piston exert, in N?", "Beträgt die Kraft auf den kleinen Kolben F₁ = {F1} N, welche Kraft F₂ übt dann der große Kolben aus, in N?"),
           solution: L3("A₂ / A₁ = {=A1*r:0} / {A1} = {r:0}. Pascal ilkesi: F₁ / A₁ = F₂ / A₂ ⇒ F₂ = F₁ · A₂ / A₁ = {F1} · {r:0} = {F2:0} N.", "A₂ / A₁ = {=A1*r:0} / {A1} = {r:0}. Pascal's principle: F₁ / A₁ = F₂ / A₂ ⇒ F₂ = F₁ · A₂ / A₁ = {F1} · {r:0} = {F2:0} N.", "A₂ / A₁ = {=A1*r:0} / {A1} = {r:0}. Pascal-Prinzip: F₁ / A₁ = F₂ / A₂ ⇒ F₂ = F₁ · A₂ / A₁ = {F1} · {r:0} = {F2:0} N.") },
         { kind: "number", points: 2, unit: "cm", answer: "x", decimals: 1,
-          text: L3("Küçük piston s₁ = {s1} cm aşağı itilirse büyük piston kaç cm yükselir? (Sıvı sıkıştırılamaz, sızıntı yoktur.)", "If the small piston is pushed down s₁ = {s1} cm, by how many cm does the large piston rise? (The liquid is incompressible and there are no leaks.)", "Wird der kleine Kolben um s₁ = {s1} cm nach unten gedrückt, um wie viele cm steigt der große Kolben? (Die Flüssigkeit ist inkompressibel, es gibt keine Lecks.)"),
+          text: L3("Küçük piston toplam s₁ = {s1} cm aşağı itilirse büyük piston kaç cm yükselir? (Sıvı sıkıştırılamaz, sızıntı yoktur.)", "If the small piston is pushed down a total of s₁ = {s1} cm, by how many cm does the large piston rise? (The liquid is incompressible and there are no leaks.)", "Wird der kleine Kolben insgesamt um s₁ = {s1} cm nach unten gedrückt, um wie viele cm steigt der große Kolben? (Die Flüssigkeit ist inkompressibel, es gibt keine Lecks.)"),
           solution: L3("Hacim korunur: A₁ · s₁ = A₂ · x ⇒ x = s₁ · A₁ / A₂ = {s1} / {r:0} = {x:1} cm.", "Volume is conserved: A₁ · s₁ = A₂ · x ⇒ x = s₁ · A₁ / A₂ = {s1} / {r:0} = {x:1} cm.", "Das Volumen bleibt erhalten: A₁ · s₁ = A₂ · x ⇒ x = s₁ · A₁ / A₂ = {s1} / {r:0} = {x:1} cm.") },
         { kind: "number", points: 3, unit: "J", answer: "W", decimals: 1,
           text: L3("Küçük pistona uygulanan kuvvetin yaptığı iş kaç J'dür? Büyük pistonun yaptığı iş ile karşılaştırıp yorumlayın.", "How much work, in J, does the force on the small piston do? Compare it with the work done on the large piston and comment.", "Welche Arbeit in J verrichtet die Kraft am kleinen Kolben? Vergleichen Sie sie mit der Arbeit am großen Kolben und kommentieren Sie."),
@@ -1093,45 +1116,45 @@
           solution: L3("W₁ = F₁ · s₁ = {F1} · {=s1/100:2} = {W:1} J. Büyük pistonun işi: W₂ = F₂ · x = {F2:0} · {=x/100:3} = {=F2*x/100:1} J. İki iş eşittir: hidrolik düzenek kuvveti kazandırır, ama iş kazancı sağlamaz (enerji korunur).", "W₁ = F₁ · s₁ = {F1} · {=s1/100:2} = {W:1} J. Work on the large piston: W₂ = F₂ · x = {F2:0} · {=x/100:3} = {=F2*x/100:1} J. The two are equal: a hydraulic system multiplies force but gives no gain in work (energy is conserved).", "W₁ = F₁ · s₁ = {F1} · {=s1/100:2} = {W:1} J. Arbeit am großen Kolben: W₂ = F₂ · x = {F2:0} · {=x/100:3} = {=F2*x/100:1} J. Beide sind gleich: Die Anlage vervielfacht die Kraft, aber nicht die Arbeit (Energieerhaltung).") },
       ],
       scenarios: [
-        { // k1 araç krikosu
+        { // k1 araç krikosu: F₁ doğrudan
           vars: { F1: { values: [100, 150, 200, 250] }, A1: { values: [2, 4, 5] }, r: { values: [20, 25, 40] }, s1: { values: [20, 25, 40, 50] }, F2: "F1 * r", x: "s1 / r", W: "F1 * s1 / 100" },
           where: [isInt("x", 1), isInt("W", 1), "x >= 0.5"],
-          figure: (v, f) => f.hidrolikSekli({ mod: "yuk", a1: "A₁ = " + v.A1 + " cm²", a2: "A₂ = " + v.A1 * v.r + " cm²", f1: "F₁ = " + v.F1 + " N", d1: "s₁ = " + v.s1 + " cm" }),
-          text: X((w) => w("Bir oto lastikçisindeki hidrolik krikonun küçük pistonunun alanı {A1} cm², büyük pistonunun alanı {=A1*r:0} cm²'dir. Usta küçük pistona F₁ = {F1} N'luk kuvvet uyguluyor (şekil).",
-            "In a tyre shop's hydraulic jack the small piston has an area of {A1} cm² and the large piston {=A1*r:0} cm². The mechanic applies a force F₁ = {F1} N to the small piston (figure).",
-            "Beim hydraulischen Wagenheber einer Reifenwerkstatt hat der kleine Kolben {A1} cm² und der große Kolben {=A1*r:0} cm² Fläche. Der Mechaniker übt auf den kleinen Kolben eine Kraft F₁ = {F1} N aus (Abbildung).")),
+          figure: hidFig("dogrudan"),
+          text: X((w) => w("Bir oto lastikçisindeki hidrolik krikonun küçük pistonunun alanı {A1} cm², büyük pistonunun alanı {=A1*r:0} cm²'dir. Usta küçük pistona doğrudan F₁ = {F1} N'luk kuvvet uyguluyor ve küçük piston {s1} cm iniyor (şekil).",
+            "In a tyre shop's hydraulic jack the small piston has an area of {A1} cm² and the large piston {=A1*r:0} cm². The mechanic applies a force F₁ = {F1} N directly to the small piston, which moves down {s1} cm (figure).",
+            "Beim hydraulischen Wagenheber einer Reifenwerkstatt hat der kleine Kolben {A1} cm² und der große Kolben {=A1*r:0} cm² Fläche. Der Mechaniker übt direkt F₁ = {F1} N auf den kleinen Kolben aus, der sich {s1} cm nach unten bewegt (Abbildung).")),
         },
-        { // k2 pres
+        { // k2 balya presi: sıkıştırma
           vars: { F1: { values: [200, 300, 400, 500] }, A1: { values: [4, 5, 10] }, r: { values: [10, 20, 25, 50] }, s1: { values: [10, 20, 25, 50] }, F2: "F1 * r", x: "s1 / r", W: "F1 * s1 / 100" },
           where: [isInt("x", 1), isInt("W", 1), "x >= 0.4"],
-          figure: (v, f) => f.hidrolikSekli({ mod: "pres", a1: "A₁ = " + v.A1 + " cm²", a2: "A₂ = " + v.A1 * v.r + " cm²", f1: "F₁ = " + v.F1 + " N" }),
-          text: X((w) => w("Bir geri dönüşüm tesisindeki hidrolik balya presinin küçük pistonunun alanı {A1} cm², büyük pistonunun alanı {=A1*r:0} cm²'dir. Küçük pistona F₁ = {F1} N'luk kuvvet uygulanıyor ve balya büyük pistonla sıkıştırılıyor (şekil).",
-            "In a recycling plant's hydraulic baler the small piston has an area of {A1} cm² and the large piston {=A1*r:0} cm². A force F₁ = {F1} N acts on the small piston and the bale is compressed by the large piston (figure).",
-            "Bei der hydraulischen Ballenpresse einer Recyclinganlage hat der kleine Kolben {A1} cm² und der große Kolben {=A1*r:0} cm² Fläche. Auf den kleinen Kolben wirkt F₁ = {F1} N, der Ballen wird vom großen Kolben gepresst (Abbildung).")),
+          figure: hidFig("pres"),
+          text: X((w) => w("Bir geri dönüşüm tesisindeki hidrolik balya presinin küçük pistonunun alanı {A1} cm², büyük pistonunun alanı {=A1*r:0} cm²'dir. Küçük pistona F₁ = {F1} N'luk kuvvet uygulanıyor ve küçük piston {s1} cm iniyor; balya, büyük piston ile sabit üst plaka arasında sıkışıyor (şekil).",
+            "In a recycling plant's hydraulic baler the small piston has an area of {A1} cm² and the large piston {=A1*r:0} cm². A force F₁ = {F1} N acts on the small piston, which moves down {s1} cm; the bale is squeezed between the large piston and a fixed upper plate (figure).",
+            "Bei der hydraulischen Ballenpresse einer Recyclinganlage hat der kleine Kolben {A1} cm² und der große Kolben {=A1*r:0} cm² Fläche. Auf den kleinen Kolben wirkt F₁ = {F1} N, er bewegt sich {s1} cm nach unten; der Ballen wird zwischen dem großen Kolben und einer festen Deckplatte gepresst (Abbildung).")),
         },
-        { // k3 fren
-          vars: { F1: { values: [200, 300, 400, 500] }, A1: { values: [2, 4, 5] }, r: { values: [4, 5, 10] }, s1: { values: [10, 15, 20, 30] }, F2: "F1 * r", x: "s1 / r", W: "F1 * s1 / 100" },
+        { // k3 pedal kolu: F₁ = Fp · n
+          vars: { Fp: { values: [40, 50, 60, 80, 100] }, n: { values: [3, 4, 5] }, F1: "Fp * n", A1: { values: [2, 4, 5] }, r: { values: [4, 5, 10] }, s1: { values: [10, 15, 20, 30] }, F2: "F1 * r", x: "s1 / r", W: "F1 * s1 / 100" },
           where: [isInt("x", 1), isInt("W", 1), "x >= 1"],
-          figure: (v, f) => f.hidrolikSekli({ mod: "fren", a1: "A₁ = " + v.A1 + " cm²", a2: "A₂ = " + v.A1 * v.r + " cm²", f1: "F₁ = " + v.F1 + " N" }),
-          text: X((w) => w("Bir kamyonun hidrolik fren sisteminde ana silindirin pistonunun alanı {A1} cm², tekerlek silindirinin pistonunun alanı {=A1*r:0} cm²'dir. Ana silindir pistonuna F₁ = {F1} N'luk kuvvet iletiliyor ve tekerlek pistonu balatayı diske bastırıyor (şekil).",
-            "In a lorry's hydraulic brake the master-cylinder piston has an area of {A1} cm² and the wheel-cylinder piston {=A1*r:0} cm². A force F₁ = {F1} N is transmitted to the master piston and the wheel piston presses the pad onto the disc (figure).",
-            "In der Hydraulikbremse eines Lkw hat der Geberkolben {A1} cm² und der Radkolben {=A1*r:0} cm² Fläche. Auf den Geberkolben wirkt F₁ = {F1} N, der Radkolben drückt den Belag auf die Scheibe (Abbildung).")),
+          figure: hidFig("kol"),
+          text: X((w) => w("Bir kamyonun hidrolik fren sisteminde pedal kolu, sürücünün pedala uyguladığı F<sub>p</sub> = {Fp} N'luk kuvveti {n} katına çıkararak ana silindirin küçük pistonuna iletir (F₁ = {Fp} · {n} = {F1} N). Ana silindir pistonunun alanı {A1} cm², tekerlek silindirinin pistonunun alanı {=A1*r:0} cm²'dir; ana piston {s1} cm iner (şekil).",
+            "In a lorry's hydraulic brake the pedal lever multiplies the force F<sub>p</sub> = {Fp} N applied by the driver by {n} and passes it to the small piston of the master cylinder (F₁ = {Fp} · {n} = {F1} N). The master piston has an area of {A1} cm², the wheel-cylinder piston {=A1*r:0} cm²; the master piston moves down {s1} cm (figure).",
+            "Bei der Hydraulikbremse eines Lkw vervielfacht der Pedalhebel die vom Fahrer aufgebrachte Kraft F<sub>p</sub> = {Fp} N um das {n}-fache und gibt sie an den kleinen Kolben des Geberzylinders weiter (F₁ = {Fp} · {n} = {F1} N). Der Geberkolben hat {A1} cm², der Radkolben {=A1*r:0} cm² Fläche; der Geberkolben bewegt sich {s1} cm nach unten (Abbildung).")),
         },
-        { // k4 araç kaldırma platformu
-          vars: { F1: { values: [200, 300, 400] }, A1: { values: [4, 5, 10] }, r: { values: [25, 40, 50] }, s1: { values: [40, 50, 80, 100] }, F2: "F1 * r", x: "s1 / r", W: "F1 * s1 / 100" },
+        { // k4 küçük pistona konan kütle: F₁ = m₁·g
+          vars: { m1: { values: [20, 30, 40, 50] }, F1: "10 * m1", A1: { values: [4, 5, 10] }, r: { values: [25, 40, 50] }, s1: { values: [40, 50, 80, 100] }, F2: "F1 * r", x: "s1 / r", W: "F1 * s1 / 100" },
           where: [isInt("x", 1), isInt("W", 1), "x >= 0.8"],
-          figure: (v, f) => (() => { const s = f.hidrolikSekli({ mod: "yuk", a1: "A₁ = " + v.A1 + " cm²", a2: "A₂ = " + v.A1 * v.r + " cm²", f1: "F₁ = " + v.F1 + " N", d1: "s₁ = " + v.s1 + " cm" }); s.add(f.circle(196, 80, 5, "obj"), f.circle(248, 80, 5, "obj")); return s; })(),
-          text: X((w) => w("Bir tamirhanede otomobili kaldıran hidrolik platformun küçük pistonunun alanı {A1} cm², büyük pistonunun alanı {=A1*r:0} cm²'dir. Pedala bağlı küçük pistona F₁ = {F1} N'luk kuvvet uygulanıyor (şekil).",
-            "A garage's hydraulic car platform has a small piston of area {A1} cm² and a large piston of area {=A1*r:0} cm². A force F₁ = {F1} N is applied to the small piston through a pedal (figure).",
-            "Die hydraulische Hebebühne einer Autowerkstatt hat einen kleinen Kolben mit {A1} cm² und einen großen Kolben mit {=A1*r:0} cm² Fläche. Über ein Pedal wirkt auf den kleinen Kolben F₁ = {F1} N (Abbildung).")),
+          figure: hidFig("kutle"),
+          text: X((w) => w("Bir tamirhanedeki hidrolik platformun küçük pistonunun alanı {A1} cm², büyük pistonunun alanı {=A1*r:0} cm²'dir. Küçük pistonun üzerine kütlesi {m1} kg olan bir ağırlık konuyor (g = 10 N/kg); ağırlık yavaşça {s1} cm iniyor ve büyük pistonun üzerindeki yükü kaldırıyor (şekil).",
+            "The small piston of a garage's hydraulic platform has an area of {A1} cm² and the large piston {=A1*r:0} cm². A weight of mass {m1} kg is placed on the small piston (g = 10 N/kg); it slowly descends {s1} cm and lifts the load on the large piston (figure).",
+            "Der kleine Kolben einer hydraulischen Hebebühne hat {A1} cm², der große Kolben {=A1*r:0} cm² Fläche. Auf den kleinen Kolben wird ein Gewicht von {m1} kg gelegt (g = 10 N/kg); es sinkt langsam {s1} cm ab und hebt die Last auf dem großen Kolben (Abbildung).")),
         },
-        { // k5 berber/diş hekimi koltuğu
-          vars: { F1: { values: [50, 75, 100, 150] }, A1: { values: [2, 4, 5] }, r: { values: [10, 20, 25] }, s1: { values: [20, 30, 40, 50] }, F2: "F1 * r", x: "s1 / r", W: "F1 * s1 / 100" },
+        { // k5 ayak pompası: n basış, s1 = n·s
+          vars: { F1: { values: [50, 75, 100, 150] }, n: { values: [10, 15, 20, 25] }, s: { values: [2, 4, 5] }, s1: "n * s", A1: { values: [2, 4, 5] }, r: { values: [10, 20, 25] }, F2: "F1 * r", x: "s1 / r", W: "F1 * s1 / 100" },
           where: [isInt("x", 1), isInt("W", 1), "x >= 0.8"],
-          figure: (v, f) => (() => { const s = f.hidrolikSekli({ mod: "yuk", a1: "A₁ = " + v.A1 + " cm²", a2: "A₂ = " + v.A1 * v.r + " cm²", f1: "F₁ = " + v.F1 + " N", d1: "s₁ = " + v.s1 + " cm" }); s.add(f.rect(200, 22, 44, 18, "obj", 5), f.line(222, 40, 222, 44, "ln")); return s; })(),
-          text: X((w) => w("Bir berber koltuğunu yükselten hidrolik düzeneğin küçük pistonunun alanı {A1} cm², büyük pistonunun alanı {=A1*r:0} cm²'dir. Berber ayak pompasıyla küçük pistona F₁ = {F1} N'luk kuvvet uyguluyor (şekil).",
-            "A barber's chair is raised by a hydraulic system whose small piston has an area of {A1} cm² and whose large piston has {=A1*r:0} cm². The barber applies a force F₁ = {F1} N to the small piston with a foot pump (figure).",
-            "Ein Friseurstuhl wird von einer Hydraulik angehoben, deren kleiner Kolben {A1} cm² und deren großer Kolben {=A1*r:0} cm² Fläche hat. Der Friseur übt mit der Fußpumpe auf den kleinen Kolben F₁ = {F1} N aus (Abbildung).")),
+          figure: hidFig("pompa"),
+          text: X((w) => w("Bir berber koltuğunu yükselten hidrolik düzeneğin küçük pistonunun alanı {A1} cm², büyük pistonunun alanı {=A1*r:0} cm²'dir. Berber ayak pompasıyla küçük pistona her basışta F₁ = {F1} N'luk kuvvet uyguluyor; küçük piston her basışta {s} cm iniyor ve koltuk {n} kez pompalanarak yükseltiliyor (şekil).",
+            "A barber's chair is raised by a hydraulic system whose small piston has an area of {A1} cm² and whose large piston has {=A1*r:0} cm². With a foot pump the barber applies F₁ = {F1} N to the small piston on every stroke; the small piston moves down {s} cm per stroke and the chair is raised by {n} strokes (figure).",
+            "Ein Friseurstuhl wird von einer Hydraulik angehoben, deren kleiner Kolben {A1} cm² und deren großer Kolben {=A1*r:0} cm² Fläche hat. Mit der Fußpumpe übt der Friseur bei jedem Hub F₁ = {F1} N auf den kleinen Kolben aus; der kleine Kolben bewegt sich je Hub {s} cm nach unten, der Stuhl wird mit {n} Hüben angehoben (Abbildung).")),
         },
       ],
     });
