@@ -425,6 +425,74 @@
     });
   }
 
+
+  // ---------- B3) AÇIK UÇLU: etkiyle ayırma, elektron yönü, dokunma ----------
+  {
+    const NOTR = (f) => FC(f, "nötr", "neutral", "neutral");
+    QB.add({
+      id: "yazili-etki-ayirma-yuk-dagilimi", subject: "fizik", topic: "elektrostatik", grade: 10, level: 2,
+      aile: AILE_B, type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "μC", answer: "uq", decimals: 0,
+          text: L3("Yükü ölçülmeyen kürenin, çubuk uzaklaştırıldıktan sonraki yükü kaç μC'tur? (İşaretiyle yazınız.)", "After the rod has been removed, what is the charge of the sphere that was not measured, in μC? (Give the sign.)", "Wie groß ist die Ladung der nicht gemessenen Kugel nach dem Entfernen des Stabes in μC? (Mit Vorzeichen angeben.)"),
+          solution: L3("Çubuk yakınken K ve L birlikte yüksüz sistemdi; ayrılınca toplam yük hâlâ sıfırdır. Ölçülen küre {meas} μC ise ötekinin yükü {uq} μC'tur.", "While the rod was near, K and L together formed an uncharged system; after separation the total charge is still zero. If the measured sphere has {meas} μC, the other has {uq} μC.", "Solange der Stab nahe war, bildeten K und L ein ungeladenes System; nach dem Trennen ist die Gesamtladung weiterhin null. Hat die gemessene Kugel {meas} μC, so hat die andere {uq} μC.") },
+        { kind: "select", points: 1,
+          text: L3("Çubuk yaklaştırıldığında, küreler henüz birbirine değerken elektronlar nasıl hareket eder?", "When the rod is brought near, while the spheres still touch, how do the electrons move?", "Wie bewegen sich die Elektronen, wenn der Stab genähert wird und sich die Kugeln noch berühren?"),
+          options: [L3("K'dan L'ye doğru", "From K towards L", "Von K zu L"), L3("L'den K'ye doğru", "From L towards K", "Von L zu K"), L3("Elektronlar hareket etmez", "The electrons do not move", "Die Elektronen bewegen sich nicht")],
+          answer: "d",
+          solution: L3("Çubuk {if:rp|pozitif|negatif} yüklü ve {if:yn|L'ye|K'ye} yakın: elektronları {if:rp|kendine çeker|iter}. Bu yüzden elektronlar {if:d == 1|K'dan L'ye|L'den K'ye} geçer; çubuğa yakın uç {if:rp|negatif|pozitif} olur.", "The rod is {if:rp|positively|negatively} charged and near {if:yn|L|K}: it {if:rp|attracts|repels} electrons. So electrons move {if:d == 1|from K to L|from L to K}; the end near the rod becomes {if:rp|negative|positive}.", "Der Stab ist {if:rp|positiv|negativ} geladen und nahe bei {if:yn|L|K}: Er {if:rp|zieht Elektronen an|stößt Elektronen ab}. Daher wandern Elektronen {if:d == 1|von K zu L|von L zu K}; das Ende nahe dem Stab wird {if:rp|negativ|positiv}.") },
+        { kind: "number", points: 2, unit: "μC", answer: "fin", decimals: 0,
+          text: L3("Ölçülen küre, şekildeki M küresiyle dokundurulup ayrılırsa M küresinin son yükü kaç μC olur? (İşaretiyle yazınız.)", "If the measured sphere is touched to sphere M in the figure and separated, what is the final charge of M, in μC? (Give the sign.)", "Wird die gemessene Kugel mit der Kugel M der Abbildung in Kontakt gebracht und getrennt, wie groß ist dann die Endladung von M in μC? (Mit Vorzeichen angeben.)"),
+          solution: L3("Dokunmada toplam yük eşit paylaşılır: M = ({meas} + {mq}) / 2 = {fin} μC.", "On touching, the total charge is shared equally: M = ({meas} + {mq}) / 2 = {fin} μC.", "Beim Kontakt wird die Gesamtladung gleichmäßig verteilt: M = ({meas} + {mq}) / 2 = {fin} μC.") },
+        { kind: "text", points: 3,
+          text: L3("Küreler, çubuk yerindeyken ayrılmasaydı ve çubuk uzaklaştırılsaydı K ve L'nin yükleri ne olurdu? Nedenini açıklayınız.", "What would the charges of K and L have been if the spheres had not been separated and the rod had simply been removed? Explain why.", "Wie groß wären die Ladungen von K und L gewesen, wenn die Kugeln nicht getrennt und der Stab einfach entfernt worden wäre? Begründe."),
+          model: L3("Küreler birbirine değdiği sürece tek bir iletken gibi davranır. Çubuk uzaklaştırılınca elektronlar karşılıklı itme ve çekme kuvvetleriyle yeniden dağılır, yük ayrışması ortadan kalkar; K ve L yeniden yüksüz olur. Yük ancak çubuk yerindeyken küreler ayrılırsa ayrı ayrı kalır: ayrılan kürelerde kalan fazla ya da eksik elektronlar çubuk gitse de geri dönemez.", "As long as the spheres touch they behave as one conductor. When the rod is removed the electrons redistribute themselves through mutual repulsion and attraction, the charge separation disappears and K and L are uncharged again. The charges stay only if the spheres are separated while the rod is in place: the excess or missing electrons on the separated spheres cannot return even after the rod has gone.", "Solange sich die Kugeln berühren, verhalten sie sich wie ein einziger Leiter. Wird der Stab entfernt, verteilen sich die Elektronen durch gegenseitige Abstoßung und Anziehung neu, die Ladungstrennung verschwindet und K und L sind wieder ungeladen. Die Ladungen bleiben nur, wenn die Kugeln bei anwesendem Stab getrennt werden: Der Elektronenüberschuss bzw. -mangel auf den getrennten Kugeln kann auch nach Entfernen des Stabes nicht zurück."),
+          rubric: [
+            { points: 1, text: L3("K ve L'nin yeniden yüksüz (0) olacağını belirtir.", "States that K and L would be uncharged (0) again.", "Gibt an, dass K und L wieder ungeladen (0) wären.") },
+            { points: 1, text: L3("Dokunan kürelerin tek bir iletken gibi davrandığını ve elektronların yeniden dağıldığını söyler.", "Says that touching spheres act as one conductor and the electrons redistribute.", "Sagt, dass sich berührende Kugeln wie ein Leiter wirken und sich die Elektronen neu verteilen.") },
+            { points: 1, text: L3("Yükün kalıcı olması için kürelerin çubuk yerindeyken ayrılması gerektiğini açıklar.", "Explains that the spheres must be separated while the rod is in place for the charge to stay.", "Erklärt, dass die Kugeln bei anwesendem Stab getrennt werden müssen, damit die Ladung bleibt.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 (+) çubuk K'ye yakın; ölçülen K = −c; M = +m
+          vars: { c: { values: [4, 8, 12] }, m: { values: [16, 20, 24, 28] }, meas: "-c", uq: "c", mq: "m", fin: "(m - c) / 2", d: 2, rp: 1, yn: 0 },
+          figure: (v, f) => etkiFig(f, { rod: 1, sol: true, extras: [{ q: "+", lab: lab(f, "m", 1), et: "M" }] }),
+          text: X((w) => w("Bir laboratuvarda, birbirine değen yüksüz özdeş iletken K ve L küreleri yalıtkan ayaklar üzerinde duruyor. Pozitif (+) yüklü bir çubuk, değdirilmeden K'ye yaklaştırılıyor. Çubuk yerindeyken küreler ayrılıyor ve çubuk uzaklaştırılıyor. K küresinin yükü −{c} μC ölçülüyor. Yanda +{m} μC yüklü özdeş M küresi vardır.",
+            "In a laboratory, the uncharged identical conducting spheres K and L touch each other on insulating stands. A positively (+) charged rod is brought near K without touching. With the rod in place the spheres are separated and the rod is removed. The charge of K is measured as −{c} μC. Next to them is an identical sphere M carrying +{m} μC.",
+            "In einem Labor stehen die sich berührenden ungeladenen gleichen leitenden Kugeln K und L auf isolierenden Ständern. Ein positiv (+) geladener Stab wird K genähert, ohne sie zu berühren. Bei ruhendem Stab werden die Kugeln getrennt und der Stab wird entfernt. Die Ladung von K wird zu −{c} μC gemessen. Daneben steht eine gleiche Kugel M mit +{m} μC.")),
+        },
+        { // k2 (−) çubuk K'ye yakın; ölçülen K = +c; M = −m
+          vars: { c: { values: [4, 8, 12] }, m: { values: [16, 20, 24, 28] }, meas: "c", uq: "-c", mq: "-m", fin: "(c - m) / 2", d: 1, rp: 0, yn: 0 },
+          figure: (v, f) => etkiFig(f, { rod: -1, sol: true, extras: [{ q: "−", lab: lab(f, "m", -1), et: "M" }] }),
+          text: X((w) => w("Plastik bir tarakla sürtülerek negatif (−) yüklenen bir çubuk, yüksüz özdeş iletken K ve L kürelerinden K'ye değmeden yaklaştırılıyor (K ve L birbirine değiyor, ayakları yalıtkan). Çubuk yerindeyken K ile L ayrılıyor, sonra çubuk uzaklaştırılıyor. K'nin yükü +{c} μC ölçülüyor. Yakındaki özdeş M küresinin yükü −{m} μC'tur.",
+            "A rod charged negatively (−) by rubbing with a plastic comb is brought near K of the uncharged identical conducting spheres K and L without touching (K and L touch, insulating feet). With the rod in place K and L are separated, then the rod is removed. The charge of K is measured as +{c} μC. The identical sphere M nearby carries −{m} μC.",
+            "Ein durch Reiben mit einem Plastikkamm negativ (−) geladener Stab wird der Kugel K der ungeladenen gleichen leitenden Kugeln K und L genähert, ohne sie zu berühren (K und L berühren sich, isolierende Füße). Bei ruhendem Stab werden K und L getrennt, dann wird der Stab entfernt. Die Ladung von K wird zu +{c} μC gemessen. Die gleiche Kugel M in der Nähe trägt −{m} μC.")),
+        },
+        { // k3 (+) çubuk L'ye yakın (sağ); ölçülen L = −c; M nötr
+          vars: { c: { values: [8, 12, 16, 20, 24] }, meas: "-c", uq: "c", mq: 0, fin: "-c / 2", d: 1, rp: 1, yn: 1 },
+          figure: (v, f) => etkiFig(f, { rod: 1, sol: false, extras: [{ q: "", lab: NOTR(f), et: "M" }] }),
+          text: X((w) => w("İpek kumaşa sürtülerek pozitif (+) yüklenmiş bir cam çubuk, birbirine değen yüksüz özdeş iletken K ve L kürelerine sağ taraftan, L'ye değmeden yaklaştırılıyor. Çubuk yerindeyken küreler ayrılıyor ve çubuk uzaklaştırılıyor. Bir elektrometre L'nin yükünü −{c} μC gösteriyor. Sol taraftaki özdeş M küresi yüksüzdür.",
+            "A glass rod charged positively (+) by rubbing with silk is brought near the touching, uncharged identical conducting spheres K and L from the right, near L but not touching. With the rod in place the spheres are separated and the rod is removed. An electrometer shows the charge of L as −{c} μC. The identical sphere M on the left is uncharged.",
+            "Ein mit Seide positiv (+) geriebener Glasstab wird den sich berührenden ungeladenen gleichen leitenden Kugeln K und L von rechts genähert, nahe an L, ohne sie zu berühren. Bei ruhendem Stab werden die Kugeln getrennt und der Stab wird entfernt. Ein Elektrometer zeigt die Ladung von L als −{c} μC. Die gleiche Kugel M links ist ungeladen.")),
+        },
+        { // k4 (−) çubuk L'ye yakın (sağ); ölçülen L = +c; M = +m
+          vars: { c: { values: [4, 8, 12] }, m: { values: [8, 12, 16, 20] }, meas: "c", uq: "-c", mq: "m", fin: "(c + m) / 2", d: 2, rp: 0, yn: 1 },
+          figure: (v, f) => etkiFig(f, { rod: -1, sol: false, extras: [{ q: "+", lab: lab(f, "m", 1), et: "M" }] }),
+          text: X((w) => w("Şekildeki yüksüz özdeş iletken K ve L küreleri yalıtkan ayaklar üzerinde birbirine değmektedir. Negatif (−) yüklü bir ebonit çubuk sağ taraftan L'ye değmeden yaklaştırılıyor; çubuk yerindeyken küreler ayrılıyor, çubuk çekiliyor. L'nin yükü +{c} μC ölçülüyor. Sol yanda +{m} μC yüklü özdeş bir M küresi bulunuyor.",
+            "The uncharged identical conducting spheres K and L in the figure touch each other on insulating stands. A negatively (−) charged ebonite rod is brought near L from the right without touching; with the rod in place the spheres are separated and the rod is withdrawn. The charge of L is measured as +{c} μC. On the left there is an identical sphere M with +{m} μC.",
+            "Die ungeladenen gleichen leitenden Kugeln K und L der Abbildung berühren sich auf isolierenden Ständern. Ein negativ (−) geladener Hartgummistab wird L von rechts genähert, ohne sie zu berühren; bei ruhendem Stab werden die Kugeln getrennt und der Stab wird zurückgezogen. Die Ladung von L wird zu +{c} μC gemessen. Links steht eine gleiche Kugel M mit +{m} μC.")),
+        },
+        { // k5 (+) çubuk K'ye yakın; ölçülen K = −c; M = −m
+          vars: { c: { values: [4, 8, 12] }, m: { values: [8, 12, 16, 20] }, meas: "-c", uq: "c", mq: "-m", fin: "-(c + m) / 2", d: 2, rp: 1, yn: 0 },
+          figure: (v, f) => etkiFig(f, { rod: 1, sol: true, extras: [{ q: "−", lab: lab(f, "m", -1), et: "M" }] }),
+          text: X((w) => w("Bir öğrenci, yalıtkan ayaklı yüksüz özdeş iletken K ve L kürelerini birbirine değdiriyor ve kâğıt havluya sürtülmüş pozitif (+) bir çubuğu K'ye değdirmeden yaklaştırıyor. Çubuk yerindeyken K ile L ayrılıp çubuk uzaklaştırılıyor; K'de −{c} μC ölçülüyor. Masada, −{m} μC yüklü özdeş bir M küresi de durmaktadır.",
+            "A student brings the uncharged identical conducting spheres K and L (insulating feet) into contact and holds a positive (+) rod rubbed with a paper towel near K without touching. With the rod in place K and L are separated and the rod is removed; −{c} μC is measured on K. On the table there is also an identical sphere M with −{m} μC.",
+            "Eine Schülerin bringt die ungeladenen gleichen leitenden Kugeln K und L (isolierende Füße) in Kontakt und hält einen mit einem Papiertuch geriebenen positiven (+) Stab nahe an K, ohne sie zu berühren. Bei ruhendem Stab werden K und L getrennt und der Stab wird entfernt; an K werden −{c} μC gemessen. Auf dem Tisch steht außerdem eine gleiche Kugel M mit −{m} μC.")),
+        },
+      ],
+    });
+  }
+
   // __SON__
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

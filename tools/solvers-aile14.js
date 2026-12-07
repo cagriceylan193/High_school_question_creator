@@ -67,5 +67,21 @@ S["fiz10-etki-ayirma-iki-asamali"] = (s) => {
   return mak({ ...etki("K", -s.c), M: s.m, N: 0 }).T("K", "M").T("L", "N").T("M", "N").y.M;
 };
 
+S["yazili-etki-ayirma-yuk-dagilimi"] = (() => {
+  // bağımsız: etki benzetimi (ölçülen küre c, ötekinin yükü −c) + dokunma durum makinesi
+  const durum = (s) => {
+    const k = s.kurgu;
+    if (k === 1) return { olc: "K", c: -s.c, M: s.m };
+    if (k === 2) return { olc: "K", c: s.c, M: -s.m };
+    if (k === 3) return { olc: "L", c: -s.c, M: 0 };
+    if (k === 4) return { olc: "L", c: s.c, M: s.m };
+    return { olc: "K", c: -s.c, M: -s.m };
+  };
+  return { parts: {
+    0: (s) => { const d = durum(s); return etki(d.olc, d.c)[d.olc === "K" ? "L" : "K"]; },
+    2: (s) => { const d = durum(s); return mak({ ...etki(d.olc, d.c), M: d.M }).T(d.olc, "M").y.M; },
+  } };
+})();
+
 // __SOLVERS__
 module.exports = S;
