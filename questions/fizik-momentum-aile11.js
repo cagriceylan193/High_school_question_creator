@@ -195,6 +195,28 @@
   }
 
 
+  // ---------- sistem şekilleri (M3 ve M4 ortak): etiketler çağırandan gelir; ok boyu hızla orantılı ----------
+  const okB = (v) => 18 + 8 * v;
+  const sisFig = {
+    ray: (f, e1, v1, l1, e2, v2, l2) => { const s = f.svg(340, 112);
+      s.add(f.arabaDizisi({ x1: 14, x2: 326, yz: 92, araclar: [{ x: 90, tur: "cart", w: 54, h: 28, et: e1, v: v1, yon: 1, ok: l1 }, { x: 250, tur: "cart", w: 54, h: 28, et: e2, v: v2, yon: -1, ok: l2 }] }));
+      return s; },
+    kizak: (f, e1, v1, l1, e2, v2, l2) => { const s = f.svg(340, 112);
+      s.add(f.arabaDizisi({ x1: 14, x2: 326, yz: 92, zemin: "buz", araclar: [{ x: 100, tur: "sled", w: 56, h: 30, et: e1, v: v1, yon: 1, ok: l1 }, { x: 238, tur: "sled", w: 56, h: 30, et: e2, v: v2, yon: 1, ok: l2 }] }));
+      return s; },
+    paten: (f, m1, v1, l1, m2, v2, l2) => { const s = f.svg(340, 190);
+      s.add(f.zemin("buz", 14, 326, 170), f.insan(70, 150, m1), f.arrow(96, 128, 96 + l1 * 2.2, 128, "acc", 8), f.text(104 + l1, 114, v1, { a: "start", halo: true, size: 12 }),
+        f.insan(236, 150, m2), f.arrow(262, 108, 262, 108 - l2 * 1.1, "acc", 8), f.text(270, 108 - l2 * 0.55, v2, { a: "start", halo: true, size: 12 }), f.text(14, 14, f.t({ tr: "sağ: doğu · yukarı: kuzey", en: "right: east · up: north", de: "rechts: Ost · oben: Nord" }), { a: "start", cls: "mut", halo: true, size: 11 }));
+      return s; },
+    disk: (f, list) => { const s = f.svg(340, 112);
+      s.add(f.arabaDizisi({ x1: 14, x2: 326, yz: 92, araclar: list.map((d, i) => ({ x: 50 + 120 * i, tur: "block", w: 50, h: 26, et: d[0], v: d[1], yon: d[2], ok: d[3] })) }));
+      return s; },
+    kayik: (f, mEt, vEt, lv, MEt, uEt, lu) => { const s = f.svg(340, 150);
+      s.add(f.su(14, 326, 122), f.tekne(150, 122, "", 110), f.insan(168, 110, mEt), f.arrow(228, 100, 228 + lv * 1.6, 100, "acc", 8), f.text(232 + lv * 0.8, 86, vEt, { halo: true, size: 12 }), f.text(150, 140, MEt, { cls: "mut", halo: true, size: 12 }),
+        f.arrow(200, 42, 200 + lu * 1.6, 42, "acc", 8), f.text(200, 24, uEt, { a: "start", halo: true, size: 11 }));
+      return s; },
+  };
+
   // ---------- ISKELET fiz11-momentum-sistem-kolay (tools/iskelet.js, 2026-12-07): sistemin toplam momentumu ve kütle merkezi hızı ----------
   { // blok kapsamı
     const { X, FC } = QB.ORTAK;
@@ -211,9 +233,7 @@
           where: "m1 * v1 != m2 * v2 and v1 != v2 and m1 != m2",
           answer: "abs(m1 * v1 - m2 * v2)", decimals: 2, unit: "kg·m/s",
           distractors: ["m1 * v1 + m2 * v2", "(m1 + m2) * abs(v1 - v2)", "abs(m1 * v1 - m2 * v2) / (m1 + m2)", "abs(m1 - m2) * abs(v1 - v2)"],
-          figure: (v, f) => { const s = f.svg(340, 112);
-            s.add(f.arabaDizisi({ x1: 14, x2: 326, yz: 92, araclar: [{ x: 90, tur: "cart", w: 54, h: 28, et: mv(f, v.m1), v: "v₁ = " + f.n(v.v1) + " m/s", yon: 1, ok: ok(v.v1) }, { x: 250, tur: "cart", w: 54, h: 28, et: mv(f, v.m2), v: "v₂ = " + f.n(v.v2) + " m/s", yon: -1, ok: ok(v.v2) }] }));
-            return s; },
+          figure: (v, f) => sisFig.ray(f, mv(f, v.m1), "v₁ = " + f.n(v.v1) + " m/s", ok(v.v1), mv(f, v.m2), "v₂ = " + f.n(v.v2) + " m/s", ok(v.v2)),
           text: X((w) => w("Sürtünmesi önemsiz bir hava rayında kütlesi {m1} kg olan bir araba sağa doğru {v1} m/s, kütlesi {m2} kg olan ikinci bir araba ise sola doğru {v2} m/s hızla birbirine yaklaşıyor. İki arabadan oluşan sistemin çarpışmadan önceki toplam momentumunun büyüklüğü kaç kg·m/s'dir?",
             "On a nearly frictionless air track, a cart of mass {m1} kg moves to the right at {v1} m/s while a second cart of mass {m2} kg moves to the left at {v2} m/s, so that they approach each other. What is the magnitude of the total momentum of the two-cart system before the collision, in kg·m/s?",
             "Auf einer nahezu reibungsfreien Luftkissenbahn bewegt sich ein Wagen der Masse {m1} kg mit {v1} m/s nach rechts, ein zweiter Wagen der Masse {m2} kg mit {v2} m/s nach links, sodass sie sich annähern. Wie groß ist der Betrag des Gesamtimpulses des Zwei-Wagen-Systems vor dem Stoß in kg·m/s?")),
@@ -226,9 +246,7 @@
           where: "m1 != m2 and v1 != v2 and " + tam("(m1 * v1 + m2 * v2) / (m1 + m2)", 10),
           answer: "(m1 * v1 + m2 * v2) / (m1 + m2)", decimals: 1, unit: "m/s",
           distractors: ["(v1 + v2) / 2", "(m1 * v2 + m2 * v1) / (m1 + m2)", "abs(m1 * v1 - m2 * v2) / (m1 + m2)", "m1 * v1 + m2 * v2"],
-          figure: (v, f) => { const s = f.svg(340, 112);
-            s.add(f.arabaDizisi({ x1: 14, x2: 326, yz: 92, zemin: "buz", araclar: [{ x: 100, tur: "sled", w: 56, h: 30, et: f.n(v.m1) + " kg", v: f.n(v.v1) + " m/s", yon: 1, ok: ok(v.v1) }, { x: 238, tur: "sled", w: 56, h: 30, et: f.n(v.m2) + " kg", v: f.n(v.v2) + " m/s", yon: 1, ok: ok(v.v2) }] }));
-            return s; },
+          figure: (v, f) => sisFig.kizak(f, f.n(v.m1) + " kg", f.n(v.v1) + " m/s", ok(v.v1), f.n(v.m2) + " kg", f.n(v.v2) + " m/s", ok(v.v2)),
           text: X((w) => w("Sürtünmesiz bir buz pistinde, içindeki sporcuyla birlikte kütlesi {m1} kg olan bir kızak {v1} m/s, aynı doğrultuda ve aynı yönde giden, kütlesi {m2} kg olan ikinci bir kızak ise {v2} m/s hızla ilerliyor. İki kızaktan oluşan sistemin kütle merkezinin hızı kaç m/s'dir?",
             "On a frictionless ice rink, a sled of total mass {m1} kg (including the athlete) moves at {v1} m/s, and a second sled of mass {m2} kg moves at {v2} m/s along the same line in the same direction. What is the velocity of the centre of mass of the two-sled system, in m/s?",
             "Auf einer reibungsfreien Eisfläche fährt ein Schlitten mit einer Gesamtmasse von {m1} kg (samt Sportler) mit {v1} m/s, ein zweiter Schlitten der Masse {m2} kg auf derselben Geraden in gleicher Richtung mit {v2} m/s. Wie groß ist die Geschwindigkeit des Massenmittelpunkts des Zwei-Schlitten-Systems in m/s?")),
@@ -241,10 +259,7 @@
           where: "abs(m1 - round(m1)) < 0.000001 and abs(m2 - round(m2)) < 0.000001 and m1 >= 30 and m1 <= 120 and m2 >= 30 and m2 <= 120",
           answer: "5 * u", decimals: 0, unit: "kg·m/s",
           distractors: ["7 * u", "u", "5 * u / 2", "12 * u"],
-          figure: (v, f) => { const s = f.svg(340, 190);
-            s.add(f.zemin("buz", 14, 326, 170), f.insan(70, 150, f.n(v.m1) + " kg"), f.arrow(96, 128, 96 + ok(v.v1) * 2.2, 128, "acc", 8), f.text(104 + ok(v.v1), 114, f.n(v.v1) + " m/s", { a: "start", halo: true, size: 12 }),
-              f.insan(236, 150, f.n(v.m2) + " kg"), f.arrow(262, 108, 262, 108 - ok(v.v2) * 1.1, "acc", 8), f.text(270, 108 - ok(v.v2) * 0.55, f.n(v.v2) + " m/s", { a: "start", halo: true, size: 12 }), f.text(14, 14, FC(f, "sağ: doğu · yukarı: kuzey", "right: east · up: north", "rechts: Ost · oben: Nord"), { a: "start", cls: "mut", halo: true, size: 11 }));
-            return s; },
+          figure: (v, f) => sisFig.paten(f, f.n(v.m1) + " kg", f.n(v.v1) + " m/s", ok(v.v1), f.n(v.m2) + " kg", f.n(v.v2) + " m/s", ok(v.v2)),
           text: X((w) => w("Sürtünmesiz bir buz pistinde kütlesi {m1} kg olan bir patenci doğuya doğru {v1} m/s, kütlesi {m2} kg olan başka bir patenci ise kuzeye doğru {v2} m/s hızla kayıyor. İki patenciden oluşan sistemin toplam momentumunun büyüklüğü kaç kg·m/s'dir?",
             "On a frictionless ice rink a skater of mass {m1} kg glides east at {v1} m/s while another skater of mass {m2} kg glides north at {v2} m/s. What is the magnitude of the total momentum of the two-skater system, in kg·m/s?",
             "Auf einer reibungsfreien Eisfläche gleitet ein Schlittschuhläufer der Masse {m1} kg mit {v1} m/s nach Osten, ein anderer der Masse {m2} kg mit {v2} m/s nach Norden. Wie groß ist der Betrag des Gesamtimpulses des Systems aus beiden Läufern in kg·m/s?")),
@@ -257,9 +272,7 @@
           where: "m1 * v1 != m2 * v2 + m3 * v3 and m1 != m2 and m2 != m3",
           answer: "abs(m1 * v1 - m2 * v2 - m3 * v3)", decimals: 2, unit: "kg·m/s",
           distractors: ["m1 * v1 + m2 * v2 + m3 * v3", "abs(m1 * v1 - m2 * v2 + m3 * v3)", "abs(m1 * v1 - m2 * v2 - m3 * v3) / (m1 + m2 + m3)", "abs(m1 * v1 - m2 * v2)"],
-          figure: (v, f) => { const s = f.svg(340, 112);
-            s.add(f.arabaDizisi({ x1: 14, x2: 326, yz: 92, zemin: "plain", araclar: [{ x: 50, tur: "block", w: 50, h: 26, et: f.n(v.m1) + " kg", v: f.n(v.v1) + " m/s", yon: 1, ok: ok(v.v1) * 0.8 }, { x: 170, tur: "block", w: 50, h: 26, et: f.n(v.m2) + " kg", v: f.n(v.v2) + " m/s", yon: -1, ok: ok(v.v2) * 0.8 }, { x: 290, tur: "block", w: 50, h: 26, et: f.n(v.m3) + " kg", v: f.n(v.v3) + " m/s", yon: -1, ok: ok(v.v3) * 0.8 }] }));
-            return s; },
+          figure: (v, f) => sisFig.disk(f, [[f.n(v.m1) + " kg", f.n(v.v1) + " m/s", 1, ok(v.v1) * 0.8], [f.n(v.m2) + " kg", f.n(v.v2) + " m/s", -1, ok(v.v2) * 0.8], [f.n(v.m3) + " kg", f.n(v.v3) + " m/s", -1, ok(v.v3) * 0.8]]),
           text: X((w) => w("Sürtünmesi önemsiz bir hava masasında aynı doğru üzerinde üç disk vardır: kütlesi {m1} kg olan hava masası diski sağa doğru {v1} m/s, kütlesi {m2} kg olan disk sola doğru {v2} m/s, kütlesi {m3} kg olan disk de sola doğru {v3} m/s hızla kayıyor. Üç diskten oluşan sistemin toplam momentumunun büyüklüğü kaç kg·m/s'dir?",
             "On a nearly frictionless air table three discs lie on the same line: the air-table disc of mass {m1} kg slides to the right at {v1} m/s, the disc of mass {m2} kg slides to the left at {v2} m/s, and the disc of mass {m3} kg slides to the left at {v3} m/s. What is the magnitude of the total momentum of the three-disc system, in kg·m/s?",
             "Auf einem nahezu reibungsfreien Lufttisch liegen drei Scheiben auf einer Geraden: die Lufttisch-Scheibe der Masse {m1} kg gleitet mit {v1} m/s nach rechts, die Scheibe der Masse {m2} kg mit {v2} m/s nach links und die Scheibe der Masse {m3} kg mit {v3} m/s nach links. Wie groß ist der Betrag des Gesamtimpulses des Drei-Scheiben-Systems in kg·m/s?")),
@@ -271,16 +284,92 @@
           vars: { M: { values: [100, 150, 200, 300] }, m: { values: [50, 60, 70, 80] }, v: { values: [1, 2, 3] }, u: { values: [1, 2] } },
           answer: "(M + m) * v + m * u", decimals: 0, unit: "kg·m/s",
           distractors: ["M * v + m * u", "(M + m) * v", "(M + m) * v - m * u", "(M + m) * u"],
-          figure: (v, f) => { const s = f.svg(340, 150);
-            s.add(f.su(14, 326, 122), f.tekne(150, 122, "", 110), f.insan(168, 110, f.n(v.m) + " kg"), f.arrow(228, 100, 228 + ok(v.v) * 1.6, 100, "acc", 8), f.text(232 + ok(v.v) * 0.8, 86, FC(f, "kayık: ", "boat: ", "Boot: ") + f.n(v.v) + " m/s", { halo: true, size: 12 }), f.text(150, 140, FC(f, "kayık (yüksüz) ", "boat (empty) ", "Boot (leer) ") + f.n(v.M) + " kg", { cls: "mut", halo: true, size: 12 }),
-              f.arrow(200, 42, 200 + ok(v.u) * 1.6, 42, "acc", 8), f.text(200, 24, FC(f, "kişi, kayığa göre ", "person, relative to boat ", "Person, relativ zum Boot ") + f.n(v.u) + " m/s", { a: "start", halo: true, size: 11 }));
-            return s; },
+          figure: (v, f) => sisFig.kayik(f, f.n(v.m) + " kg", f.t({ tr: "kayık: ", en: "boat: ", de: "Boot: " }) + f.n(v.v) + " m/s", ok(v.v), f.t({ tr: "kayık (yüksüz) ", en: "boat (empty) ", de: "Boot (leer) " }) + f.n(v.M) + " kg", f.t({ tr: "kişi, kayığa göre ", en: "person, relative to boat ", de: "Person, relativ zum Boot " }) + f.n(v.u) + " m/s", ok(v.u)),
           text: X((w) => w("Kütlesi {M} kg olan bir kayık, durgun suda yere göre {v} m/s hızla ilerliyor. Kayığın içindeki kütlesi {m} kg olan bir kişi, kayığa göre {u} m/s hızla kayığın gittiği yönde yürüyor. Kayık ve kişiden oluşan sistemin yere göre toplam momentumu kaç kg·m/s'dir? (Su direnci ihmal edilecek.)",
             "A boat of mass {M} kg moves at {v} m/s relative to the ground on still water. A person of mass {m} kg on board walks at {u} m/s relative to the boat in the direction the boat is heading. What is the total momentum of the boat–person system relative to the ground, in kg·m/s? (Neglect water resistance.)",
             "Ein Boot der Masse {M} kg fährt auf ruhigem Wasser mit {v} m/s relativ zum Boden. Eine Person der Masse {m} kg an Bord geht mit {u} m/s relativ zum Boot in Fahrtrichtung. Wie groß ist der Gesamtimpuls des Systems aus Boot und Person relativ zum Boden in kg·m/s? (Wasserwiderstand vernachlässigen.)")),
           steps: X((w) => [
             w("Kişinin yere göre hızı: v + u = {v} + {u} = {=v+u:0} m/s; kayığın hızı {v} m/s.", "The person's velocity relative to the ground: v + u = {v} + {u} = {=v+u:0} m/s; the boat moves at {v} m/s.", "Geschwindigkeit der Person relativ zum Boden: v + u = {v} + {u} = {=v+u:0} m/s; das Boot fährt mit {v} m/s."),
             w("p = M·v + m·(v + u) = {M}·{v} + {m}·{=v+u:0} = {=(M+m)*v+m*u:0} kg·m/s.", "p = M·v + m·(v + u) = {M}·{v} + {m}·{=v+u:0} = {=(M+m)*v+m*u:0} kg·m/s.", "p = M·v + m·(v + u) = {M}·{v} + {m}·{=v+u:0} = {=(M+m)*v+m*u:0} kg·m/s.")]),
+        },
+      ],
+    });
+  }
+
+
+  // ---------- ISKELET fiz11-momentum-sistem-orta (tools/iskelet.js, 2026-12-07): sistem momentumu, ters sorular ----------
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    const tam = (e, d) => "abs(" + d + " * (" + e + ") - round(" + d + " * (" + e + "))) < 0.000001";
+    const ok = (v) => 18 + 8 * v;
+    QB.add({
+      id: "fiz11-momentum-sistem-orta", subject: "fizik", topic: "momentum", grade: 11, level: 2,
+      aile: "momentum-sistem",
+      unit: "",
+      scenarios: [
+        { // k1 hava rayı: toplam momentumdan ikinci arabanın kütlesi
+          vars: { m1: { values: [0.5, 1, 1.5, 2] }, m2: { values: [0.5, 1, 1.5, 2] }, v1: { values: [2, 3, 4] }, v2: { values: [1, 1.5, 2] }, P: "m1 * v1 - m2 * v2" },
+          where: "P > 0 and m1 != m2 and v1 != v2",
+          answer: "m2", decimals: 1, unit: "kg",
+          distractors: ["(m1 * v1 + P) / v2", "P / v2", "m1 * v1 / v2", "(m1 * v1 - P) / (v1 + v2)"],
+          figure: (v, f) => sisFig.ray(f, f.n(v.m1) + " kg", "v₁ = " + f.n(v.v1) + " m/s", ok(v.v1), "m₂ = ?", "v₂ = " + f.n(v.v2) + " m/s", ok(v.v2)),
+          text: X((w) => w("Sürtünmesi önemsiz bir hava rayında kütlesi {m1} kg olan bir araba sağa doğru {v1} m/s, kütlesi bilinmeyen ikinci bir araba ise sola doğru {v2} m/s hızla birbirine yaklaşıyor. İki arabadan oluşan sistemin toplam momentumu sağa doğru {=m1*v1-m2*v2:2} kg·m/s olduğuna göre ikinci arabanın kütlesi kaç kg'dır?",
+            "On a nearly frictionless air track, a cart of mass {m1} kg moves to the right at {v1} m/s while a second cart of unknown mass moves to the left at {v2} m/s, so that they approach each other. The total momentum of the system is {=m1*v1-m2*v2:2} kg·m/s to the right. What is the mass of the second cart, in kg?",
+            "Auf einer nahezu reibungsfreien Luftkissenbahn bewegt sich ein Wagen der Masse {m1} kg mit {v1} m/s nach rechts, ein zweiter Wagen unbekannter Masse mit {v2} m/s nach links, sodass sie sich annähern. Der Gesamtimpuls des Systems beträgt {=m1*v1-m2*v2:2} kg·m/s nach rechts. Wie groß ist die Masse des zweiten Wagens in kg?")),
+          steps: X((w) => [
+            w("Sağ yönü + alalım: P = m₁v₁ − m₂v₂ ⇒ m₂ = (m₁v₁ − P) / v₂.", "Take right as +: P = m₁v₁ − m₂v₂ ⇒ m₂ = (m₁v₁ − P) / v₂.", "Rechts sei +: P = m₁v₁ − m₂v₂ ⇒ m₂ = (m₁v₁ − P) / v₂."),
+            w("m₂ = ({m1}·{v1} − {=m1*v1-m2*v2:2}) / {v2} = {=m1*v1-(m1*v1-m2*v2):2} / {v2} = {m2} kg.", "m₂ = ({m1}·{v1} − {=m1*v1-m2*v2:2}) / {v2} = {=m1*v1-(m1*v1-m2*v2):2} / {v2} = {m2} kg.", "m₂ = ({m1}·{v1} − {=m1*v1-m2*v2:2}) / {v2} = {=m1*v1-(m1*v1-m2*v2):2} / {v2} = {m2} kg.")]),
+        },
+        { // k2 buz kızakları: kütle merkezi hızından ikinci kızağın hızı
+          vars: { m1: { values: [60, 70, 80, 90, 100] }, m2: { values: [40, 50, 60, 80] }, v1: { values: [3, 4, 5, 6] }, v2: { values: [1, 2, 3] } },
+          where: "m1 != m2 and v1 != v2 and m1 * v1 != m2 * v2 and " + tam("(m1 * v1 + m2 * v2) / (m1 + m2)", 10),
+          answer: "v2", decimals: 0, unit: "m/s",
+          distractors: ["(m1 + m2) * (m1 * v1 + m2 * v2) / (m1 + m2) / m2", "m1 * v1 / m2", "(m1 * v1 + m2 * v2) / (m1 + m2)", "abs(2 * (m1 * v1 + m2 * v2) / (m1 + m2) - v1)"],
+          figure: (v, f) => sisFig.kizak(f, f.n(v.m1) + " kg", f.n(v.v1) + " m/s", ok(v.v1), f.n(v.m2) + " kg", "v₂ = ?", 40),
+          text: X((w) => w("Sürtünmesiz bir buz pistinde, içindeki sporcuyla birlikte kütlesi {m1} kg olan bir kızak {v1} m/s hızla gidiyor. Aynı doğrultuda ve aynı yönde ilerleyen, kütlesi {m2} kg olan ikinci kızağın hızı bilinmiyor. İki kızaktan oluşan sistemin kütle merkezinin hızı {=(m1*v1+m2*v2)/(m1+m2):1} m/s olduğuna göre ikinci kızağın hızı kaç m/s'dir?",
+            "On a frictionless ice rink, a sled of total mass {m1} kg (including the athlete) moves at {v1} m/s. A second sled of mass {m2} kg moves along the same line in the same direction with an unknown speed. The centre of mass of the two-sled system moves at {=(m1*v1+m2*v2)/(m1+m2):1} m/s. What is the speed of the second sled, in m/s?",
+            "Auf einer reibungsfreien Eisfläche fährt ein Schlitten mit einer Gesamtmasse von {m1} kg (samt Sportler) mit {v1} m/s. Ein zweiter Schlitten der Masse {m2} kg fährt auf derselben Geraden in gleicher Richtung mit unbekannter Geschwindigkeit. Der Massenmittelpunkt des Zwei-Schlitten-Systems bewegt sich mit {=(m1*v1+m2*v2)/(m1+m2):1} m/s. Wie groß ist die Geschwindigkeit des zweiten Schlittens in m/s?")),
+          steps: X((w) => [
+            w("v_km = (m₁v₁ + m₂v₂) / (m₁ + m₂) ⇒ m₂v₂ = v_km·(m₁ + m₂) − m₁v₁.", "v_cm = (m₁v₁ + m₂v₂) / (m₁ + m₂) ⇒ m₂v₂ = v_cm·(m₁ + m₂) − m₁v₁.", "v_cm = (m₁v₁ + m₂v₂) / (m₁ + m₂) ⇒ m₂v₂ = v_cm·(m₁ + m₂) − m₁v₁."),
+            w("m₂v₂ = {=(m1*v1+m2*v2)/(m1+m2):1}·{=m1+m2:0} − {m1}·{v1} = {=m2*v2:0} ⇒ v₂ = {=m2*v2:0} / {m2} = {v2} m/s.", "m₂v₂ = {=(m1*v1+m2*v2)/(m1+m2):1}·{=m1+m2:0} − {m1}·{v1} = {=m2*v2:0} ⇒ v₂ = {=m2*v2:0} / {m2} = {v2} m/s.", "m₂v₂ = {=(m1*v1+m2*v2)/(m1+m2):1}·{=m1+m2:0} − {m1}·{v1} = {=m2*v2:0} ⇒ v₂ = {=m2*v2:0} / {m2} = {v2} m/s.")]),
+        },
+        { // k3 dik yönlü patenciler: büyüklükten ikinci patencinin hızı
+          vars: { u: { values: [40, 80, 120] }, v1: { values: [2, 3, 4] }, v2: { values: [2, 4] }, m1: "3 * u / v1", m2: "4 * u / v2" },
+          where: "abs(m1 - round(m1)) < 0.000001 and abs(m2 - round(m2)) < 0.000001 and m1 >= 30 and m1 <= 120 and m2 >= 30 and m2 <= 120",
+          answer: "v2", decimals: 0, unit: "m/s",
+          distractors: ["(5 * u - 3 * u) / m2", "5 * u / m2", "(5 * u + 3 * u) / m2", "sqrt(m2)"],
+          figure: (v, f) => sisFig.paten(f, f.n(v.m1) + " kg", f.n(v.v1) + " m/s", ok(v.v1), f.n(v.m2) + " kg", "v₂ = ?", ok(v.v2)),
+          text: X((w) => w("Sürtünmesiz bir buz pistinde kütlesi {m1} kg olan bir patenci doğuya doğru {v1} m/s hızla, kütlesi {m2} kg olan başka bir patenci ise kuzeye doğru bilinmeyen bir hızla kayıyor. İki patenciden oluşan sistemin toplam momentumunun büyüklüğü {=5*u:0} kg·m/s olduğuna göre ikinci patencinin hızı kaç m/s'dir?",
+            "On a frictionless ice rink a skater of mass {m1} kg glides east at {v1} m/s while another skater of mass {m2} kg glides north at an unknown speed. The total momentum of the two-skater system has a magnitude of {=5*u:0} kg·m/s. What is the speed of the second skater, in m/s?",
+            "Auf einer reibungsfreien Eisfläche gleitet ein Schlittschuhläufer der Masse {m1} kg mit {v1} m/s nach Osten, ein anderer der Masse {m2} kg mit unbekannter Geschwindigkeit nach Norden. Der Gesamtimpuls des Systems hat den Betrag {=5*u:0} kg·m/s. Wie groß ist die Geschwindigkeit des zweiten Läufers in m/s?")),
+          steps: X((w) => [
+            w("Momentumlar dik: P² = p₁² + p₂² ⇒ p₂ = √(P² − p₁²); p₁ = {m1}·{v1} = {=3*u:0} kg·m/s.", "The momenta are perpendicular: P² = p₁² + p₂² ⇒ p₂ = √(P² − p₁²); p₁ = {m1}·{v1} = {=3*u:0} kg·m/s.", "Die Impulse stehen senkrecht: P² = p₁² + p₂² ⇒ p₂ = √(P² − p₁²); p₁ = {m1}·{v1} = {=3*u:0} kg·m/s."),
+            w("p₂ = √({=5*u:0}² − {=3*u:0}²) = {=4*u:0} kg·m/s ⇒ v₂ = p₂ / m₂ = {=4*u:0} / {m2} = {v2} m/s.", "p₂ = √({=5*u:0}² − {=3*u:0}²) = {=4*u:0} kg·m/s ⇒ v₂ = p₂ / m₂ = {=4*u:0} / {m2} = {v2} m/s.", "p₂ = √({=5*u:0}² − {=3*u:0}²) = {=4*u:0} kg·m/s ⇒ v₂ = p₂ / m₂ = {=4*u:0} / {m2} = {v2} m/s.")]),
+        },
+        { // k4 üç disk, toplam momentum sıfır
+          vars: { m1: { values: [0.2, 0.4, 0.5, 0.8] }, m2: { values: [0.2, 0.4, 0.5, 0.8] }, m3: { values: [0.2, 0.4, 0.5, 0.8] }, v1: { values: [2, 3, 4] }, v2: { values: [1, 2] }, v3: { values: [1, 1.5, 2, 2.5] } },
+          where: "m1 * v1 == m2 * v2 + m3 * v3 and m1 != m2 and m2 != m3 and m1 != m3",
+          answer: "v3", decimals: 1, unit: "m/s",
+          distractors: ["(m1 * v1 + m2 * v2) / m3", "m1 * v1 / m3", "(m1 * v1 - m2 * v2) / (m3 + m2)", "m2 * v2 / m3"],
+          figure: (v, f) => sisFig.disk(f, [[f.n(v.m1) + " kg", f.n(v.v1) + " m/s", 1, ok(v.v1) * 0.8], [f.n(v.m2) + " kg", f.n(v.v2) + " m/s", -1, ok(v.v2) * 0.8], [f.n(v.m3) + " kg", "v₃ = ?", -1, 34]]),
+          text: X((w) => w("Sürtünmesi önemsiz bir hava masasında aynı doğru üzerinde üç disk vardır: kütlesi {m1} kg olan disk sağa doğru {v1} m/s, kütlesi {m2} kg olan disk sola doğru {v2} m/s hızla kayıyor; kütlesi {m3} kg olan üçüncü disk de sola doğru bilinmeyen bir hızla kayıyor. Üç diskten oluşan sistemin toplam momentumu sıfır olduğuna göre üçüncü diskin hızı kaç m/s'dir?",
+            "On a nearly frictionless air table three discs lie on the same line: the disc of mass {m1} kg slides to the right at {v1} m/s and the disc of mass {m2} kg slides to the left at {v2} m/s; the third disc, of mass {m3} kg, slides to the left at an unknown speed. The total momentum of the three discs is zero. What is the speed of the third disc, in m/s?",
+            "Auf einem nahezu reibungsfreien Lufttisch liegen drei Scheiben auf einer Geraden: die Scheibe der Masse {m1} kg gleitet mit {v1} m/s nach rechts und die Scheibe der Masse {m2} kg mit {v2} m/s nach links; die dritte Scheibe der Masse {m3} kg gleitet mit unbekannter Geschwindigkeit nach links. Der Gesamtimpuls der drei Scheiben ist null. Wie groß ist die Geschwindigkeit der dritten Scheibe in m/s?")),
+          steps: X((w) => [
+            w("Toplam momentum sıfır (sağ +): m₁v₁ − m₂v₂ − m₃v₃ = 0 ⇒ v₃ = (m₁v₁ − m₂v₂) / m₃.", "Total momentum is zero (right +): m₁v₁ − m₂v₂ − m₃v₃ = 0 ⇒ v₃ = (m₁v₁ − m₂v₂) / m₃.", "Gesamtimpuls null (rechts +): m₁v₁ − m₂v₂ − m₃v₃ = 0 ⇒ v₃ = (m₁v₁ − m₂v₂) / m₃."),
+            w("v₃ = ({m1}·{v1} − {m2}·{v2}) / {m3} = {=m1*v1-m2*v2:2} / {m3} = {v3} m/s.", "v₃ = ({m1}·{v1} − {m2}·{v2}) / {m3} = {=m1*v1-m2*v2:2} / {m3} = {v3} m/s.", "v₃ = ({m1}·{v1} − {m2}·{v2}) / {m3} = {=m1*v1-m2*v2:2} / {m3} = {v3} m/s.")]),
+        },
+        { // k5 kayık: toplam momentumdan kişinin kayığa göre hızı
+          vars: { M: { values: [100, 150, 200, 300] }, m: { values: [50, 60, 70, 80] }, v: { values: [1, 2, 3] }, u: { values: [1, 2, 3] } },
+          answer: "u", decimals: 0, unit: "m/s",
+          distractors: ["u + v", "((M + m) * v + m * u) / m", "u * m / M", "abs(u - v) + 1"],
+          figure: (v, f) => sisFig.kayik(f, f.n(v.m) + " kg", f.t({ tr: "kayık: ", en: "boat: ", de: "Boot: " }) + f.n(v.v) + " m/s", ok(v.v), f.t({ tr: "kayık (yüksüz) ", en: "boat (empty) ", de: "Boot (leer) " }) + f.n(v.M) + " kg", f.t({ tr: "kişi, kayığa göre ", en: "person, relative to boat ", de: "Person, relativ zum Boot " }) + "?", 30),
+          text: X((w) => w("Kütlesi {M} kg olan bir kayık, durgun suda yere göre {v} m/s hızla ilerliyor. Kayığın içindeki kütlesi {m} kg olan bir kişi, kayığın gittiği yönde yürüyor. Kayık ve kişiden oluşan sistemin yere göre toplam momentumu {=(M+m)*v+m*u:0} kg·m/s olduğuna göre kişinin kayığa göre hızı kaç m/s'dir? (Su direnci ihmal edilecek.)",
+            "A boat of mass {M} kg moves at {v} m/s relative to the ground on still water. A person of mass {m} kg on board walks in the direction the boat is heading. The total momentum of the boat–person system relative to the ground is {=(M+m)*v+m*u:0} kg·m/s. What is the person's speed relative to the boat, in m/s? (Neglect water resistance.)",
+            "Ein Boot der Masse {M} kg fährt auf ruhigem Wasser mit {v} m/s relativ zum Boden. Eine Person der Masse {m} kg an Bord geht in Fahrtrichtung. Der Gesamtimpuls des Systems aus Boot und Person relativ zum Boden beträgt {=(M+m)*v+m*u:0} kg·m/s. Wie groß ist die Geschwindigkeit der Person relativ zum Boot in m/s? (Wasserwiderstand vernachlässigen.)")),
+          steps: X((w) => [
+            w("Kişinin yere göre hızı v + u: P = M·v + m·(v + u) ⇒ u = (P − (M + m)·v) / m.", "The person's ground velocity is v + u: P = M·v + m·(v + u) ⇒ u = (P − (M + m)·v) / m.", "Die Bodengeschwindigkeit der Person ist v + u: P = M·v + m·(v + u) ⇒ u = (P − (M + m)·v) / m."),
+            w("u = ({=(M+m)*v+m*u:0} − {=M+m:0}·{v}) / {m} = {=m*u:0} / {m} = {u} m/s.", "u = ({=(M+m)*v+m*u:0} − {=M+m:0}·{v}) / {m} = {=m*u:0} / {m} = {u} m/s.", "u = ({=(M+m)*v+m*u:0} − {=M+m:0}·{v}) / {m} = {=m*u:0} / {m} = {u} m/s.")]),
         },
       ],
     });

@@ -39,4 +39,14 @@ S["fiz11-momentum-sistem-kolay"] = (s) => {
   return Math.hypot(...topla([{ m: s.M, vx: s.v, vy: 0 }, { m: s.m, vx: s.v + s.u, vy: 0 }]));
 };
 
+// bağımsız çözüm: bilinmeyeni deneme/ikiye bölmeyle bul (verilen toplam momentum ya da kütle merkezi hızı korunur)
+S["fiz11-momentum-sistem-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const P = s.m1 * s.v1 - s.m2 * s.v2; let lo = 0, hi = 100; for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2; if (s.m1 * s.v1 - m * s.v2 > P) lo = m; else hi = m; } return lo; }
+  if (k === 2) { const vcm = (s.m1 * s.v1 + s.m2 * s.v2) / (s.m1 + s.m2); let lo = 0, hi = 100; for (let i = 0; i < 300; i++) { const v = (lo + hi) / 2; if ((s.m1 * s.v1 + s.m2 * v) / (s.m1 + s.m2) < vcm) lo = v; else hi = v; } return lo; }
+  if (k === 3) { const P = Math.hypot(s.m1 * s.v1, s.m2 * s.v2); let lo = 0, hi = 100; for (let i = 0; i < 300; i++) { const v = (lo + hi) / 2; if (Math.hypot(s.m1 * s.v1, s.m2 * v) < P) lo = v; else hi = v; } return lo; }
+  if (k === 4) { let lo = 0, hi = 100; for (let i = 0; i < 300; i++) { const v = (lo + hi) / 2; if (s.m1 * s.v1 - s.m2 * s.v2 - s.m3 * v > 0) lo = v; else hi = v; } return lo; }
+  const P = (s.M + s.m) * s.v + s.m * s.u; let lo = 0, hi = 100; for (let i = 0; i < 300; i++) { const u = (lo + hi) / 2; if (s.M * s.v + s.m * (s.v + u) < P) lo = u; else hi = u; } return lo;
+};
+
 module.exports = S;
