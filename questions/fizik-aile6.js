@@ -784,7 +784,7 @@
         { // k4 yüzer iskele: kaç kişi çıktı
           vars: { A: { values: [10, 20, 30, 40, 50] }, dh: { values: [8, 10, 12, 16, 20] }, m: { values: [60, 80] }, n: "10 * A * dh / m", d1: "A * dh / m", d2: "100 * A * dh / m", d3: "5 * A * dh / m", d4: "m / (10 * A * dh)" },
           where: [isInt("n"), "n <= 100", "n >= 5", ...dist(["n", "d1", "d2", "d3", "d4"], 1)],
-          answer: "n", decimals: 0, unit: "kişi", distractors: ["d1", "d2", "d3", "d4"],
+          answer: "n", decimals: 0, unit: { tr: "kişi", en: "people", de: "Personen" }, distractors: ["d1", "d2", "d3", "d4"],
           figure: (v, f) => {
             const s = f.svg(340, 176), yw1 = 84, yw0 = yw1 + 10;
             s.add(f.rect(12, yw1, 316, 140 - yw1, "liq"), f.line(12, yw1, 328, yw1, "liq-edge"), f.rect(50, 58, 200, 40, "obj"), f.kisi(90, 58, 34, 1), f.kisi(130, 58, 34, 1), f.kisi(170, 58, 34, 1), f.kisi(210, 58, 34, 1),

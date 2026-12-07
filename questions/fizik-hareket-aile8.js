@@ -413,7 +413,7 @@
           where: ["t < v0 / a", "x == round(x)"],
           answer: "x", decimals: 0, unit: "m",
           distractors: ["v0 * t + a * t * t / 2", "v0 * t", "v0 * t - a * t * t", "a * t * t / 2"],
-          figure: (v, f) => kol(f, { ikon: "car", v0: "v₀ = " + f.$("v0") + " m/s", a: "a = " + f.$("a") + " m/s² (fren)", t: "t = " + f.$("t") + " s", xa: 150 }),
+          figure: (v, f) => kol(f, { ikon: "car", v0: "v₀ = " + f.$("v0") + " m/s", a: "a = " + f.$("a") + " m/s² " + FC(f, "(fren)", "(braking)", "(Bremsen)"), t: "t = " + f.$("t") + " s", xa: 150 }),
           text: X((w) => w("{v0} m/s hızla giden bir otomobil, sürücünün frene basmasıyla hareket yönüne zıt yönde sabit {a} m/s² ivmeyle yavaşlıyor. Frene basıldıktan {t} s içinde (araç henüz durmadan) otomobil kaç m yol alır?",
             "A car travelling at {v0} m/s slows down when the driver brakes, with a constant acceleration of {a} m/s² opposite to its motion. How far does the car travel in the {t} s after braking begins (before it has stopped), in m?",
             "Ein Auto mit {v0} m/s wird durch Bremsen des Fahrers mit konstanter Beschleunigung {a} m/s² entgegen der Bewegung langsamer. Welche Strecke legt es in den {t} s nach Beginn des Bremsens zurück (noch bevor es steht), in m?")),
@@ -527,7 +527,7 @@
     const ortak = { d: "a * t * t / 2 - v * t" };
     const vv = { a: { values: [1, 2, 3, 4] }, v: { values: [8, 10, 12, 15, 20] }, t: { values: [6, 8, 10, 12, 15, 20] }, ...ortak };
     const wh = ["d > 0", "d == round(d)", "d <= 300", "a * t <= 40"];
-    const fgr = (eK, eL, tK, tL, soru) => (v, f) => onde(f, { eK: FC(f, ...eK), eL: FC(f, ...eL), tK, tL, a: soru === "a" ? "a = ?" : "a = " + v.a + " m/s²", v: "v = " + v.v + " m/s", d: v.d, dEt: soru === "d" ? "d = ?" : "d = " + v.d + " m" });
+    const fgr = (eK, eL, tK, tL, soru) => (v, f) => onde(f, { eK: FC(f, ...eK), eL: FC(f, ...eL), tK, tL, a: soru === "a" ? "a = ?" : "a = " + f.$("a") + " m/s²", v: "v = " + f.$("v") + " m/s", d: v.d, dEt: soru === "d" ? "d = ?" : "d = " + f.$("d") + " m" });
     QB.add({
       id: "fiz11-hareket-kalkis-onde-arac", subject: "fizik", topic: "hareket", grade: 11, level: 3,
       aile: "hareket-kalkis",
@@ -610,7 +610,7 @@
     const ortak = { d: "a * t * t / 2 - v * t", te: "v / a" };
     const vv = { a: { values: [1, 2, 3, 4] }, v: { values: [8, 10, 12, 15, 20] }, t: { values: [6, 8, 10, 12, 15, 20] }, ...ortak };
     const wh = { where: ["d > 0", "d == round(d)", "d <= 300", "a * t <= 40", "te == round(te * 2) / 2"] };
-    const fgr = (eK, eL, tK, tL) => (v, f) => onde(f, { eK: FC(f, ...eK), eL: FC(f, ...eL), tK, tL, a: "a = " + v.a + " m/s²", v: "v = " + v.v + " m/s", d: v.d, dEt: "d = " + v.d + " m" });
+    const fgr = (eK, eL, tK, tL) => (v, f) => onde(f, { eK: FC(f, ...eK), eL: FC(f, ...eL), tK, tL, a: "a = " + f.$("a") + " m/s²", v: "v = " + f.$("v") + " m/s", d: v.d, dEt: "d = " + f.$("d") + " m" });
     QB.add({
       id: "yazili-hareket-kalkis-polis", subject: "fizik", topic: "hareket", grade: 11, level: 3,
       aile: "hareket-kalkis",
