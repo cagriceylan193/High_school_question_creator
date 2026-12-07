@@ -19,7 +19,7 @@
     const figs = {
       1: (v, f) => { // hafif çubuk üzerinde iki kütle (80 px/m)
         const s = f.svg(340, 150), k = 100, x1 = 170 - v.d * k / 2, x2 = 170 + v.d * k / 2, r = (m) => 6 + 3 * Math.sqrt(m);
-        s.add(f.line(x1, 80, x2, 80, "ln thick"), f.circle(x1, 80 - r(v.m1), r(v.m1)), f.circle(x2, 80 - r(v.m2), r(v.m2)), f.text(x1, 80 - 2 * r(v.m1) - 10, "m₁ = " + f.n(v.m1) + " kg", { halo: true }), f.text(x2, 80 - 2 * r(v.m2) - 10, "m₂ = " + f.n(v.m2) + " kg", { halo: true }),
+        s.add(f.line(x1, 80, x2, 80, "ln thick"), f.circle(x1, 80, r(v.m1)), f.circle(x2, 80, r(v.m2)), f.text(x1, 80 - r(v.m1) - 10, "m₁ = " + f.n(v.m1) + " kg", { halo: true }), f.text(x2, 80 - r(v.m2) - 10, "m₂ = " + f.n(v.m2) + " kg", { halo: true }),
           f.dimH(x1, x2, 112, "d = " + f.n(v.d) + " m", false, true), olcekYok(f, 144, "(kütle boyutları ölçekli değil)", "(mass sizes not to scale)", "(Massegrößen nicht maßstäblich)"));
         return s;
       },
@@ -41,10 +41,12 @@
           f.dimH(x1, x2, 142, "d = " + f.n(v.d) + " m", false, true), olcekYok(f, 164, "(kişi boyları ölçekli değil)", "(heights of the people not to scale)", "(Körpergrößen nicht maßstäblich)"));
         return s;
       },
-      5: (v, f) => { // iki atomlu molekül (ölçekli değil: atom yarıçapları)
-        const s = f.svg(340, 160), k = 300, x1 = 170 - v.d * k / 2, x2 = 170 + v.d * k / 2, ra = (m) => 4.4 + 0.55 * m;
-        s.add(f.line(x1, 66, x2, 66, "thin"), f.circle(x1, 66, ra(v.m1)), f.circle(x2, 66, ra(v.m2)), f.text(x1, 66 - ra(v.m1) - 12, FC(f, "C atomu: ", "C atom: ", "C-Atom: ") + f.n(v.m1) + " u", { halo: true, size: 12 }), f.text(x2, 66 + ra(v.m2) + 18, FC(f, "O atomu: ", "O atom: ", "O-Atom: ") + f.n(v.m2) + " u", { halo: true, size: 12 }),
-          f.dimH(x1, x2, 128, "d = " + f.n(v.d) + " nm", false, true), olcekYok(f, 152, "(atom boyutları ölçekli değil)", "(atom sizes not to scale)", "(Atomgrößen nicht maßstäblich)"));
+      5: (v, f) => { // iki atomlu molekül (atom boyutları ölçekli değil; uzaklık ölçekli)
+        const s = f.svg(340, 176), k = 300, x1 = 170 - v.d * k / 2, x2 = 170 + v.d * k / 2, ra = (m) => 4.4 + 0.55 * m;
+        s.add(f.line(x1 + ra(v.m1), 66, x2 - ra(v.m2), 66, "thin"), f.circle(x1, 66, ra(v.m1)), f.circle(x2, 66, ra(v.m2)), f.text(x1, 70, "C", { cls: "b", size: 12 }), f.text(x2, 70, "O", { cls: "b", size: 12 }),
+          f.text(x1 - 26, 36, FC(f, "karbon: ", "carbon: ", "Kohlenstoff: ") + f.n(v.m1) + " u", { halo: true, size: 12, a: "end" }), f.text(x2 + 26, 36, FC(f, "oksijen: ", "oxygen: ", "Sauerstoff: ") + f.n(v.m2) + " u", { halo: true, size: 12, a: "start" }),
+          f.line(x1 - 22, 40, x1 - 6, 58, "thin"), f.line(x2 + 22, 40, x2 + 6, 58, "thin"),
+          f.dimH(x1, x2, 120, "d = " + f.n(v.d) + " nm", false, true), olcekYok(f, 160, "(atom boyutları ölçekli değil)", "(atom sizes not to scale)", "(Atomgrößen nicht maßstäblich)"));
         return s;
       },
     };

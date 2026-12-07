@@ -180,7 +180,7 @@
       1: (v, f) => { // atlıkarınca: iki at, ölçekli (11 px/m)
         const s = f.svg(340, 220), cx = 170, cy = 100, k = 11, r1 = v.r1 * k, r2 = v.r2 * k, Rm = Math.max(r1, r2) + 16, c = 0.707;
         s.add(f.circle(cx, cy, Rm), f.circle(cx, cy, 3, "dot"), f.line(cx, cy, cx + r1, cy, "dash"), f.circle(cx + r1, cy, 6), f.text(cx + r1 / 2, cy + 16, "r₁ = " + f.n(v.r1) + " m", { halo: true, size: 11 }), f.arrow(cx + r1, cy - 8, cx + r1, cy - 40, "acc", 7), f.text(cx + r1 - 6, cy - 44, vEt1(f, v, "m/s"), { halo: true, a: "end", size: 11 }),
-          f.line(cx, cy, cx - r2 * c, cy + r2 * c, "dash"), f.circle(cx - r2 * c, cy + r2 * c, 6), f.text(cx - r2 * c - 10, cy + r2 * c + 14, "r₂ = " + f.n(v.r2) + " m", { halo: true, size: 11, a: "end" }), dik(f, 210));
+          f.line(cx, cy, cx - r2 * c, cy + r2 * c, "dash"), f.circle(cx - r2 * c, cy + r2 * c, 6), f.text(cx - r2 * c * 0.5 + 8, cy + r2 * c * 0.5 + 28, "r₂ = " + f.n(v.r2) + " m", { halo: true, size: 11, a: "start" }), dik(f, 210));
         return s;
       },
       2: (v, f) => { // CD: iki nokta aynı çap üzerinde (1300 px/m)
@@ -197,7 +197,7 @@
       },
       4: (v, f) => { // çömlekçi çarkı: r₁ sağda, r₂ solda (6 px/cm)
         const s = f.svg(340, 220), cx = 170, cy = 100, k = 6, r1 = v.r1 * k, r2 = v.r2 * k;
-        s.add(f.circle(cx, cy, 84), f.circle(cx, cy, Math.max(r1, r2) + 6, "ghost"), f.circle(cx, cy, 3, "dot"), f.line(cx - r2, cy, cx + r1, cy, "dash"), f.circle(cx + r1, cy, 4, "dot"), f.circle(cx - r2, cy, 4, "dot"), f.dimH(cx, cx + r1, cy - 22, "r₁ = " + f.n(v.r1) + " cm", false, true), f.dimH(cx - r2, cx, cy + 24, "r₂ = " + f.n(v.r2) + " cm", false, true),
+        s.add(f.circle(cx, cy, 84), f.circle(cx, cy, 3, "dot"), f.line(cx - r2, cy, cx + r1, cy, "dash"), f.circle(cx + r1, cy, 4, "dot"), f.circle(cx - r2, cy, 4, "dot"), f.dimH(cx, cx + r1, cy - 22, "r₁ = " + f.n(v.r1) + " cm", false, true), f.dimH(cx - r2, cx, cy + 24, "r₂ = " + f.n(v.r2) + " cm", false, true),
           f.arrow(cx + r1, cy + 6, cx + r1, cy + 34, "acc", 7), f.text(cx + r1 - 4, cy + 50, vEt1(f, v, "cm/s"), { halo: true, a: "end", size: 11 }), dik(f, 208));
         return s;
       },
