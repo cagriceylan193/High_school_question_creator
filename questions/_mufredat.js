@@ -681,9 +681,9 @@ QB.curriculum({
   "fiz12-tork-makara-ip-acik": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
   "fiz12-tork-acisal-momentum-acik": 12,  // FİZ.12.1.6 açısal momentumun korunumu
   // --- questions/fizik-aile13-bhh.js (iskelet) ---
-  "fiz12-bhh-sarkac-acik": 0,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz12-bhh-yatay-yay-enerji-acik": 0,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz12-bhh-xt-denklem-acik": 0,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-bhh-sarkac-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-yatay-yay-enerji-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-xt-denklem-acik": 0,  // BHH Maarif'te yok (AYT)
   // --- questions/fizik-aile13-modern.js (iskelet) ---
   "fiz12-modern-iki-metal-acik": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz12-modern-foton-akim-acik": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
