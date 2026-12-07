@@ -414,4 +414,110 @@
     });
   }
 
+
+  // ---------- ISKELET fiz11-coulomb-ivme-kolay (tools/iskelet.js, 2026-12-07): serbest kalan yüklü cismin ilk ivmesi ----------
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    const tam1 = (e) => "abs(10 * (" + e + ") - round(10 * (" + e + "))) < 0.000001";
+    const FN = "{=90*q1*q2/(r*r):2} N";
+    QB.add({
+      id: "fiz11-coulomb-ivme-kolay", subject: "fizik", topic: "elektrostatik", grade: 11, level: 1,
+      aile: "coulomb-ivme",
+      unit: "m/s²",
+      scenarios: [
+        { // k1 hava rayında iki araba, ikisi de serbest: hafif arabanın ivmesi
+          vars: { q1: { values: [2, 3, 4, 5] }, q2: { values: [2, 3, 4, 6] }, r: { values: [20, 30, 40, 60] }, m1: { values: [100, 150, 200, 300, 400] }, m2: { values: [250, 500, 600, 800] } },
+          where: "q1 != q2 and m1 < m2 and 90000 * q1 * q2 / (r * r * m1) <= 40 and " + tam1("90000 * q1 * q2 / (r * r * m1)"),
+          answer: "90000 * q1 * q2 / (r * r * m1)", decimals: 1, unit: "m/s²",
+          distractors: ["90000 * q1 * q2 / (r * r * m2)", "90000 * q1 * q2 / (r * r * (m1 + m2))", "90 * q1 * q2 / (r * r * m1)", "90000 * q1 * q2 / (r * m1)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 130), yz = 100, d = 80 + (48 * (v.r - 20)) / 40, x1 = 170 - d / 2, x2 = 170 + d / 2;
+            s.add(f.zemin("plain", 14, 326, yz), f.nesne("cart", x1 - 25, yz - 28, 50, 28, f.n(v.m1) + " g"), f.nesne("cart", x2 - 25, yz - 28, 50, 28, f.n(v.m2) + " g"), f.text(x1, yz - 44, "+" + f.n(v.q1) + " μC", { halo: true, size: 12 }), f.text(x2, yz - 44, "+" + f.n(v.q2) + " μC", { halo: true, size: 12 }),
+              f.dimH(x1, x2, 22, "r = " + f.n(v.r) + " cm", false, true), f.arrow(x1 - 28, yz - 14, x1 - 50, yz - 14, "acc", 7), f.text(x1 - 54, yz - 14, "a₁ = ?", { a: "end", halo: true, size: 12 }), f.arrow(x2 + 28, yz - 14, x2 + 50, yz - 14, "acc", 7));
+            return s;
+          },
+          text: X((w) => w("Sürtünmesi önemsiz bir hava rayında, kütleleri {m1} g ve {m2} g olan iki küçük araba, sırasıyla +{q1} μC ve +{q2} μC yüklüdür. Arabalar merkezleri arası r = {r} cm olacak biçimde tutulup aynı anda serbest bırakılıyor. Hafif arabanın serbest bırakıldığı andaki ivmesinin büyüklüğü kaç m/s²'dir? (k = 9·10⁹ N·m²/C²; arabalar noktasal yük gibi davranır)",
+            "On a nearly frictionless air track, two small carts of masses {m1} g and {m2} g carry +{q1} μC and +{q2} μC respectively. The carts are held with their centres r = {r} cm apart and released at the same time. What is the magnitude of the acceleration of the lighter cart at the moment of release, in m/s²? (k = 9·10⁹ N·m²/C²; the carts behave like point charges)",
+            "Auf einer nahezu reibungsfreien Luftkissenbahn tragen zwei kleine Wagen der Massen {m1} g und {m2} g die Ladungen +{q1} μC bzw. +{q2} μC. Die Wagen werden mit r = {r} cm Abstand der Mittelpunkte festgehalten und gleichzeitig losgelassen. Wie groß ist der Betrag der Beschleunigung des leichteren Wagens im Moment des Loslassens in m/s²? (k = 9·10⁹ N·m²/C²; die Wagen verhalten sich wie Punktladungen)")),
+          steps: X((w) => [
+            w("İki araba birbirine eşit büyüklükte (etki–tepki) kuvvet uygular: F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = " + FN + ".", "The carts exert forces of equal magnitude on each other (action–reaction): F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = " + FN + ".", "Die Wagen üben betragsgleiche Kräfte aufeinander aus (actio = reactio): F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = " + FN + "."),
+            w("Hafif arabanın ivmesi a = F / m = " + FN.replace(" N", "") + " / {=m1/1000:3} = {=90000*q1*q2/(r*r*m1):1} m/s².", "Acceleration of the lighter cart: a = F / m = " + FN.replace(" N", "") + " / {=m1/1000:3} = {=90000*q1*q2/(r*r*m1):1} m/s².", "Beschleunigung des leichteren Wagens: a = F / m = " + FN.replace(" N", "") + " / {=m1/1000:3} = {=90000*q1*q2/(r*r*m1):1} m/s².")]),
+        },
+        { // k2 düşey sürtünmesiz cam tüp: alttaki sabit yük, üstteki serbest cisim — ağırlık da var
+          vars: { q1: { values: [2, 3, 4, 5] }, q2: { values: [3, 4, 6, 8] }, r: { values: [10, 20, 30] }, m: { values: [20, 40, 60, 80, 100] } },
+          where: "90000 * q1 * q2 / (r * r * m) > 10 and 90000 * q1 * q2 / (r * r * m) - 10 <= 40 and " + tam1("90000 * q1 * q2 / (r * r * m) - 10") + " and q1 != q2",
+          answer: "90000 * q1 * q2 / (r * r * m) - 10", decimals: 1, unit: "m/s²",
+          distractors: ["90000 * q1 * q2 / (r * r * m)", "90000 * q1 * q2 / (r * r * m) + 10", "(90000 * q1 * q2 / (r * r * m) - 10) / 2", "(90000 * q1 * q2 / (r * r * m) - 10) * 2"],
+          figure: (v, f) => {
+            const s = f.svg(340, 232), cx = 110, yb = 206, ym = yb - 14 - 36 - (110 * (v.r - 10)) / 20;
+            s.add(f.line(cx - 22, 10, cx - 22, yb + 8), f.line(cx + 22, 10, cx + 22, yb + 8), f.ground(cx - 40, cx + 40, yb + 8), f.yuk(cx, yb - 12, "+", { r: 12 }), f.text(cx + 34, yb - 12, "+" + f.n(v.q2) + " μC", { a: "start", halo: true, size: 12 }),
+              f.yuk(cx, ym, "+", { r: 9, size: 12 }), f.text(cx + 34, ym - 14, "+" + f.n(v.q1) + " μC", { a: "start", halo: true, size: 12 }), f.text(cx + 34, ym + 2, f.n(v.m) + " g", { a: "start", halo: true, size: 12 }),
+              f.dimV(cx + 100, ym, yb - 12, "r = " + f.n(v.r) + " cm", false, true), f.arrow(cx - 56, ym + 14, cx - 56, ym - 22, "acc", 7), f.text(cx - 62, ym - 4, "a = ?", { a: "end", halo: true, size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Düşey duran, yalıtkan ve sürtünmesiz bir cam borunun tabanına +{q2} μC yüklü bir küre sabitlenmiştir. Kütlesi {m} g ve yükü +{q1} μC olan küçük bir cisim, tabandaki yükün merkezinden r = {r} cm yukarıda tutulup serbest bırakılıyor. Cismin serbest bırakıldığı andaki ivmesinin büyüklüğü kaç m/s²'dir? (k = 9·10⁹ N·m²/C²; g = 10 m/s²; yükler noktasal kabul edilecek)",
+            "A charged sphere of +{q2} μC is fixed at the bottom of a vertical, insulating, frictionless glass tube. A small object of mass {m} g and charge +{q1} μC is held r = {r} cm above the centre of the bottom charge and released. What is the magnitude of its acceleration at the moment of release, in m/s²? (k = 9·10⁹ N·m²/C²; g = 10 m/s²; treat the charges as points)",
+            "Am Boden eines senkrecht stehenden, isolierenden, reibungsfreien Glasrohrs ist eine Kugel mit +{q2} μC befestigt. Ein kleiner Körper der Masse {m} g und der Ladung +{q1} μC wird r = {r} cm über dem Mittelpunkt der unteren Ladung festgehalten und losgelassen. Wie groß ist der Betrag seiner Beschleunigung im Moment des Loslassens in m/s²? (k = 9·10⁹ N·m²/C²; g = 10 m/s²; Ladungen als Punkte behandeln)")),
+          steps: X((w) => [
+            w("Cisme yukarı Coulomb itmesi, aşağı ağırlığı etki eder: F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = " + FN + "; mg = {=m/1000*10:3} N.", "The Coulomb repulsion acts upwards and the weight downwards: F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = " + FN + "; mg = {=m/1000*10:3} N.", "Die Coulomb-Abstoßung wirkt nach oben, die Gewichtskraft nach unten: F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = " + FN + "; mg = {=m/1000*10:3} N."),
+            w("a = (F − mg) / m = ({=90*q1*q2/(r*r):2} − {=m/1000*10:3}) / {=m/1000:3} = {=90000*q1*q2/(r*r*m)-10:1} m/s² (yukarı).", "a = (F − mg) / m = ({=90*q1*q2/(r*r):2} − {=m/1000*10:3}) / {=m/1000:3} = {=90000*q1*q2/(r*r*m)-10:1} m/s² (upwards).", "a = (F − mg) / m = ({=90*q1*q2/(r*r):2} − {=m/1000*10:3}) / {=m/1000:3} = {=90000*q1*q2/(r*r*m)-10:1} m/s² (nach oben).")]),
+        },
+        { // k3 yağ damlası: büyük yalıtkan ayaklı küre sabit, minik damla serbest (nC, mg)
+          vars: { Q: { values: [20, 40, 60, 80] }, q: { values: [10, 20, 30] }, r: { values: [10, 20, 30] }, m: { values: [2, 3, 5, 6] } },
+          where: "90 * Q * q / (r * r * m) <= 200 and 90 * Q * q / (r * r * m) >= 5 and " + tam1("90 * Q * q / (r * r * m)"),
+          answer: "90 * Q * q / (r * r * m)", decimals: 1, unit: "m/s²",
+          distractors: ["90 * Q * q / (r * m)", "9 * Q * q / (r * r * m)", "90 * (Q + q) / (r * r * m)", "900 * Q * q / (r * r * m)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 132), cy = 54, d = 90 + (130 * (v.r - 10)) / 20, x1 = 56, x2 = x1 + d;
+            s.add(f.yukluKure(x1, cy, 30, "+", { ayak: 26, et: f.n(v.Q) + " nC" }), f.yuk(x2, cy, "+", { r: 7, size: 10 }), f.text(x2, cy - 18, f.n(v.q) + " nC", { halo: true, size: 12 }), f.text(x2, cy + 22, f.n(v.m) + " mg", { halo: true, size: 12 }),
+              f.dimH(x1, x2, 120, "r = " + f.n(v.r) + " cm", false, true), f.arrow(x2 + 12, cy, x2 + 44, cy, "acc", 7), f.text(x2 + 52, cy, "a = ?", { a: "start", halo: true, size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Yalıtkan ayağı üzerinde duran büyük bir iletken kürenin yükü +{Q} nC'dur ve küre sabittir. Kütlesi {m} mg, yükü +{q} nC olan minik bir boya damlası, kürenin merkezinden r = {r} cm uzakta tutulup serbest bırakılıyor. Yerçekimi ve hava direnci ihmal edildiğine göre damlanın serbest bırakıldığı andaki ivmesinin büyüklüğü kaç m/s²'dir? (k = 9·10⁹ N·m²/C²; yükler noktasal kabul edilecek)",
+            "A large conducting sphere of charge +{Q} nC stands on an insulating stand and is fixed. A tiny paint droplet of mass {m} mg and charge +{q} nC is held r = {r} cm from the centre of the sphere and released. Neglecting gravity and air resistance, what is the magnitude of the droplet's acceleration at the moment of release, in m/s²? (k = 9·10⁹ N·m²/C²; treat the charges as points)",
+            "Eine große leitende Kugel der Ladung +{Q} nC steht auf einem isolierenden Ständer und ist fest. Ein winziger Farbtropfen der Masse {m} mg und der Ladung +{q} nC wird r = {r} cm vom Mittelpunkt der Kugel entfernt festgehalten und losgelassen. Wie groß ist der Betrag der Beschleunigung des Tropfens im Moment des Loslassens in m/s², wenn Schwerkraft und Luftwiderstand vernachlässigt werden? (k = 9·10⁹ N·m²/C²; Ladungen als Punkte behandeln)")),
+          steps: X((w) => [
+            w("Damlaya yalnız Coulomb itmesi etki eder: F = 9·10⁹ · {Q}·10⁻⁹ · {q}·10⁻⁹ / ({r}·10⁻²)² = {=90*Q*q/(r*r)*1e-6:6} N.", "Only the Coulomb repulsion acts on the droplet: F = 9·10⁹ · {Q}·10⁻⁹ · {q}·10⁻⁹ / ({r}·10⁻²)² = {=90*Q*q/(r*r)*1e-6:6} N.", "Auf den Tropfen wirkt nur die Coulomb-Abstoßung: F = 9·10⁹ · {Q}·10⁻⁹ · {q}·10⁻⁹ / ({r}·10⁻²)² = {=90*Q*q/(r*r)*1e-6:6} N."),
+            w("a = F / m = {=90*Q*q/(r*r)*1e-6:6} / ({m}·10⁻⁶) = {=90*Q*q/(r*r*m):1} m/s².", "a = F / m = {=90*Q*q/(r*r)*1e-6:6} / ({m}·10⁻⁶) = {=90*Q*q/(r*r*m):1} m/s².", "a = F / m = {=90*Q*q/(r*r)*1e-6:6} / ({m}·10⁻⁶) = {=90*Q*q/(r*r*m):1} m/s².")]),
+        },
+        { // k4 kaba yatay zemin: kinetik sürtünmeyle
+          vars: { q1: { values: [2, 3, 4, 5] }, q2: { values: [3, 4, 6, 8] }, r: { values: [20, 30, 40] }, m: { values: [100, 200, 300, 400] }, mu: { values: [0.1, 0.2, 0.3, 0.4] } },
+          where: "90000 * q1 * q2 / (r * r * m) > 10 * mu and q1 != q2 and " + tam1("90000 * q1 * q2 / (r * r * m) - 10 * mu") + " and 90000 * q1 * q2 / (r * r * m) - 10 * mu <= 40",
+          answer: "90000 * q1 * q2 / (r * r * m) - 10 * mu", decimals: 1, unit: "m/s²",
+          distractors: ["90000 * q1 * q2 / (r * r * m)", "90000 * q1 * q2 / (r * r * m) + 10 * mu", "90000 * q1 * q2 / (r * r * m) * (1 - mu)", "90000 * q1 * q2 / (r * r * m) - mu"],
+          figure: (v, f) => {
+            const s = f.svg(340, 130), yz = 98, d = 90 + (90 * (v.r - 20)) / 20, x1 = 54, x2 = x1 + d;
+            s.add(f.zemin("beton", 14, 326, yz), f.yuk(x1, yz - 12, "+", { r: 12 }), f.line(x1, yz - 24 + 24, x1, yz), f.text(x1, yz - 36, "+" + f.n(v.q2) + " μC", { halo: true, size: 12 }), f.nesne("block", x2 - 22, yz - 26, 44, 26, f.n(v.m) + " g"), f.text(x2, yz - 42, "+" + f.n(v.q1) + " μC", { halo: true, size: 12 }),
+              f.dimH(x1, x2, 20, "r = " + f.n(v.r) + " cm", false, true), f.arrow(x2 + 26, yz - 13, x2 + 62, yz - 13, "acc", 7), f.text(x2 + 36, yz - 34, "a = ?", { a: "start", halo: true, size: 12 }), f.text(250, yz + 22, "μ = " + f.n(v.mu), { halo: true, size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Yatay bir zeminde, kinetik sürtünme katsayısı μ = {mu} olan kütlesi {m} g ve yükü +{q1} μC olan bir blok duruyor. Zemine sabitlenmiş +{q2} μC'luk noktasal bir yük, blokun merkezinden r = {r} cm uzakta bulunuyor. Blok serbest bırakıldığı anda kaymaya başlıyor. Bu andaki ivmesinin büyüklüğü kaç m/s²'dir? (k = 9·10⁹ N·m²/C²; g = 10 m/s²; blok noktasal yük gibi davranır)",
+            "A block of mass {m} g and charge +{q1} μC rests on a horizontal floor whose coefficient of kinetic friction is μ = {mu}. A point charge of +{q2} μC fixed to the floor is r = {r} cm from the centre of the block. When released, the block starts to slide. What is the magnitude of its acceleration at that moment, in m/s²? (k = 9·10⁹ N·m²/C²; g = 10 m/s²; the block behaves like a point charge)",
+            "Auf einem waagerechten Boden mit der Gleitreibungszahl μ = {mu} liegt ein Klotz der Masse {m} g und der Ladung +{q1} μC. Eine am Boden befestigte Punktladung von +{q2} μC ist r = {r} cm vom Mittelpunkt des Klotzes entfernt. Beim Loslassen beginnt der Klotz zu gleiten. Wie groß ist der Betrag seiner Beschleunigung in diesem Moment in m/s²? (k = 9·10⁹ N·m²/C²; g = 10 m/s²; der Klotz verhält sich wie eine Punktladung)")),
+          steps: X((w) => [
+            w("Blok kayarken yatayda Coulomb itmesi F ve ters yönde kinetik sürtünme f = μ·m·g etki eder: F = " + FN + ", f = {mu}·{=m/1000:3}·10 = {=mu*m/1000*10:3} N.", "While the block slides, the Coulomb repulsion F acts horizontally and kinetic friction f = μ·m·g acts against it: F = " + FN + ", f = {mu}·{=m/1000:3}·10 = {=mu*m/1000*10:3} N.", "Gleitet der Klotz, wirkt waagerecht die Coulomb-Abstoßung F und entgegengesetzt die Gleitreibung f = μ·m·g: F = " + FN + ", f = {mu}·{=m/1000:3}·10 = {=mu*m/1000*10:3} N."),
+            w("a = (F − f) / m = ({=90*q1*q2/(r*r):2} − {=mu*m/1000*10:3}) / {=m/1000:3} = {=90000*q1*q2/(r*r*m)-10*mu:1} m/s².", "a = (F − f) / m = ({=90*q1*q2/(r*r):2} − {=mu*m/1000*10:3}) / {=m/1000:3} = {=90000*q1*q2/(r*r*m)-10*mu:1} m/s².", "a = (F − f) / m = ({=90*q1*q2/(r*r):2} − {=mu*m/1000*10:3}) / {=m/1000:3} = {=90000*q1*q2/(r*r*m)-10*mu:1} m/s².")]),
+        },
+        { // k5 iki sabit yük arasında serbest cisim (r ve 2r)
+          vars: { q: { values: [2, 3, 4, 5] }, Q1: { values: [4, 6, 8, 12] }, Q2: { values: [4, 8, 12, 16] }, r: { values: [10, 20, 30] }, m: { values: [50, 100, 200, 400] } },
+          where: "Q1 > Q2 / 4 and 90000 * q * (Q1 - Q2 / 4) / (r * r * m) <= 60 and " + tam1("90000 * q * (Q1 - Q2 / 4) / (r * r * m)"),
+          answer: "90000 * q * (Q1 - Q2 / 4) / (r * r * m)", decimals: 1, unit: "m/s²",
+          distractors: ["90000 * q * Q1 / (r * r * m)", "90000 * q * (Q1 + Q2 / 4) / (r * r * m)", "90000 * q * (Q1 + Q2) / (r * r * m)", "9000 * q * (Q1 - Q2 / 4) / (r * r * m)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 134), yz = 100, px = 40 + (30 * (v.r - 10)) / 20, xa = 28, xb = xa + px, xc = xb + 2 * px;
+            s.add(f.zemin("plain", 10, 332, yz), f.yuk(xa, yz - 12, "+", { r: 12 }), f.text(xa, yz - 36, "+" + f.n(v.Q1) + " μC", { halo: true, size: 12 }), f.yuk(xc, yz - 12, "+", { r: 12 }), f.text(xc, yz - 36, "+" + f.n(v.Q2) + " μC", { halo: true, size: 12 }),
+              f.nesne("block", xb - 20, yz - 24, 40, 24, f.n(v.m) + " g"), f.text(xb, yz - 40, "+" + f.n(v.q) + " μC", { halo: true, size: 12 }), f.dimH(xa, xb, 20, "r", false, true), f.dimH(xb, xc, 44, "2r = " + f.n(2 * v.r) + " cm", false, true), f.text(xb, yz + 20, "a = ?", { halo: true, size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Sürtünmesiz yatay bir zeminde aynı doğru üzerinde, +{Q1} μC ve +{Q2} μC'luk iki noktasal yük sabitlenmiştir. Kütlesi {m} g ve yükü +{q} μC olan küçük bir cisim, bu yükler arasında, +{Q1} μC'luk yükten r = {r} cm, +{Q2} μC'luk yükten 2r uzaklıkta tutulup serbest bırakılıyor. Cismin serbest bırakıldığı andaki ivmesinin büyüklüğü kaç m/s²'dir? (k = 9·10⁹ N·m²/C²; cisim noktasal yük gibi davranır)",
+            "Two point charges of +{Q1} μC and +{Q2} μC are fixed on the same line on a frictionless horizontal floor. A small object of mass {m} g and charge +{q} μC is held between them, at a distance r = {r} cm from the +{Q1} μC charge and 2r from the +{Q2} μC charge, and released. What is the magnitude of its acceleration at the moment of release, in m/s²? (k = 9·10⁹ N·m²/C²; the object behaves like a point charge)",
+            "Auf einem reibungsfreien waagerechten Boden sind auf einer Geraden zwei Punktladungen von +{Q1} μC und +{Q2} μC befestigt. Ein kleiner Körper der Masse {m} g und der Ladung +{q} μC wird zwischen ihnen im Abstand r = {r} cm von der Ladung +{Q1} μC und 2r von der Ladung +{Q2} μC festgehalten und losgelassen. Wie groß ist der Betrag seiner Beschleunigung im Moment des Loslassens in m/s²? (k = 9·10⁹ N·m²/C²; der Körper verhält sich wie eine Punktladung)")),
+          steps: X((w) => [
+            w("Cismi iki yük zıt yönlerde iter: F₁ = 90·{q}·{Q1} / {r}² = {=90*q*Q1/(r*r):2} N (+{Q2} μC'a doğru), F₂ = 90·{q}·{Q2} / (2·{r})² = {=90*q*Q2/(4*r*r):2} N (+{Q1} μC'a doğru).", "The two charges push the object in opposite directions: F₁ = 90·{q}·{Q1} / {r}² = {=90*q*Q1/(r*r):2} N (towards the +{Q2} μC charge), F₂ = 90·{q}·{Q2} / (2·{r})² = {=90*q*Q2/(4*r*r):2} N (towards the +{Q1} μC charge).", "Die beiden Ladungen drücken den Körper in entgegengesetzte Richtungen: F₁ = 90·{q}·{Q1} / {r}² = {=90*q*Q1/(r*r):2} N (zur Ladung +{Q2} μC hin), F₂ = 90·{q}·{Q2} / (2·{r})² = {=90*q*Q2/(4*r*r):2} N (zur Ladung +{Q1} μC hin)."),
+            w("a = (F₁ − F₂) / m = ({=90*q*Q1/(r*r):2} − {=90*q*Q2/(4*r*r):2}) / {=m/1000:3} = {=90000*q*(Q1-Q2/4)/(r*r*m):1} m/s².", "a = (F₁ − F₂) / m = ({=90*q*Q1/(r*r):2} − {=90*q*Q2/(4*r*r):2}) / {=m/1000:3} = {=90000*q*(Q1-Q2/4)/(r*r*m):1} m/s².", "a = (F₁ − F₂) / m = ({=90*q*Q1/(r*r):2} − {=90*q*Q2/(4*r*r):2}) / {=m/1000:3} = {=90000*q*(Q1-Q2/4)/(r*r*m):1} m/s².")]),
+        },
+      ],
+    });
+  }
+
 })();

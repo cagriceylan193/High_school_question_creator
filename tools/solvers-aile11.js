@@ -54,4 +54,16 @@ S["fiz11-coulomb-yay-orta"] = (s) => {
   let lo = 0, hi = 1e3; for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2; if (F2 + kul(s.q1, m, 2 * s.r * cm) < Fy) lo = m; else hi = m; } return lo;
 };
 
+// bağımsız çözüm: Newton'un ikinci yasası SI birimlerinde; kuvvetler vektör bileşenleri (tek eksen) olarak toplanır
+S["fiz11-coulomb-ivme-kolay"] = (s) => {
+  const k = s.kurgu, Kc = 9e9, mu0 = 1e-6, nn = 1e-9, cm = 0.01, g = 10;
+  const kul = (qa, qb, d) => (Kc * qa * qb) / (d * d);
+  if (k === 1) return kul(s.q1 * mu0, s.q2 * mu0, s.r * cm) / (s.m1 / 1000);
+  if (k === 2) return (kul(s.q1 * mu0, s.q2 * mu0, s.r * cm) - (s.m / 1000) * g) / (s.m / 1000);
+  if (k === 3) return kul(s.Q * nn, s.q * nn, s.r * cm) / (s.m * 1e-6);
+  if (k === 4) { const m = s.m / 1000, F = kul(s.q1 * mu0, s.q2 * mu0, s.r * cm), fr = s.mu * m * g; return (F - fr) / m; }
+  const m = s.m / 1000, Fr = [kul(s.q * mu0, s.Q1 * mu0, s.r * cm), -kul(s.q * mu0, s.Q2 * mu0, 2 * s.r * cm)];   // + : Q2'ye doğru
+  return Math.abs(Fr[0] + Fr[1]) / m;
+};
+
 module.exports = S;
