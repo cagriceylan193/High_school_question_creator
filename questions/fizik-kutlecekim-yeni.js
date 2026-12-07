@@ -211,6 +211,7 @@
     items.forEach((it) => s.add(f.gezegen(x0 + it.x * sc, y - (it.y || 0) * sc, rr(it.m), it.ad, { ic: false })));
     return rr;
   }
+  const dd = (n) => (n === 1 ? "d" : n + " d");
   function ucCisim(f, o) {
     const s = f.svg(340, o.iki ? 176 : 120), sc = o.sc, x0 = o.x0 || 40;
     const rows = o.iki ? [[44, o.items, o.dims], [124, o.items2, o.dims2 || o.dims]] : [[72, o.items, o.dims]];
@@ -232,7 +233,7 @@
         where: [...DW("abs(1 - b / (a * c * c))", ["1 + b / (a * c * c)", "b / (a * c * c)", "abs(1 - b / (a * c))", "abs(1 - b / a)"]), "abs(1 - b / (a * c * c)) > 0.05"],
         answer: "abs(1 - b / (a * c * c))",
         distractors: ["1 + b / (a * c * c)", "b / (a * c * c)", "abs(1 - b / (a * c))", "abs(1 - b / a)"],
-        figure: (v, f) => ucCisim(f, { sc: 230 / (1 + v.c), items: [{ x: 0, m: v.a, ad: "", et: "K  " + f.$("a") + " m" }, { x: 1, m: 1, ad: "", et: "L  m" }, { x: 1 + v.c, m: v.b, ad: "", et: "M  " + f.$("b") + " m" }], dims: [[0, 1, "d"], [1, 1 + v.c, f.$("c") + " d"]] }),
+        figure: (v, f) => ucCisim(f, { sc: 230 / (1 + v.c), items: [{ x: 0, m: v.a, ad: "", et: "K  " + f.$("a") + " m" }, { x: 1, m: 1, ad: "", et: "L  m" }, { x: 1 + v.c, m: v.b, ad: "", et: "M  " + f.$("b") + " m" }], dims: [[0, 1, "d"], [1, 1 + v.c, dd(v.c)]] }),
         text: X((w) => w("Aynı doğru üzerinde duran K, L ve M küresel asteroitlerinin kütleleri sırasıyla {a}m, m ve {b}m'dir (m bir kütle birimidir). L asteroiti, K ile M'nin arasındadır; K–L uzaklığı d, L–M uzaklığı {c}d'dir. K'nin L'ye uyguladığı çekim kuvvetinin büyüklüğü F olduğuna göre L'ye etkiyen net çekim kuvveti kaç F'dir?",
           "The spherical asteroids K, L and M lie on a straight line and have masses {a}m, m and {b}m (m is a mass unit). L is between K and M; the K–L distance is d and the L–M distance is {c}d. K pulls on L with a force of magnitude F. What is the net gravitational force on L, in units of F?",
           "Die kugelförmigen Asteroiden K, L und M liegen auf einer Geraden und haben die Massen {a}m, m und {b}m (m ist eine Masseneinheit). L liegt zwischen K und M; der Abstand K–L ist d, der Abstand L–M ist {c}d. K zieht L mit der Kraft vom Betrag F an. Wie groß ist die resultierende Gravitationskraft auf L, in Einheiten von F?")),
@@ -246,7 +247,7 @@
         where: DW("1 + b / (a * c * c)", ["abs(1 - b / (a * c * c))", "b / (a * c * c)", "1 + b / (a * c)", "1 + b / a"]),
         answer: "1 + b / (a * c * c)",
         distractors: ["abs(1 - b / (a * c * c))", "b / (a * c * c)", "1 + b / (a * c)", "1 + b / a"],
-        figure: (v, f) => ucCisim(f, { sc: 230 / v.c, items: [{ x: 0, m: 1, ad: "", et: "L  m" }, { x: 1, m: v.a, ad: "", et: "K  " + f.$("a") + " m" }, { x: v.c, m: v.b, ad: "", et: "M  " + f.$("b") + " m" }], dims: [[0, 1, "d"], [0, v.c, f.$("c") + " d", 22]] }),
+        figure: (v, f) => ucCisim(f, { sc: 230 / v.c, items: [{ x: 0, m: 1, ad: "", et: "L  m" }, { x: 1, m: v.a, ad: "", et: "K  " + f.$("a") + " m" }, { x: v.c, m: v.b, ad: "", et: "M  " + f.$("b") + " m" }], dims: [[0, 1, "d"], [0, v.c, dd(v.c), 22]] }),
         text: X((w) => w("Bir gezegen sisteminin dışında, aynı doğru üzerinde sırayla L, K ve M cisimleri bulunuyor; kütleleri L için m, K için {a}m, M için {b}m'dir. L–K uzaklığı d, L–M uzaklığı {c}d'dir (K, L ile M arasındadır). K'nin L'ye uyguladığı çekim kuvveti F olduğuna göre L'ye etkiyen net çekim kuvveti kaç F'dir?",
           "Outside a planetary system the bodies L, K and M lie on a straight line in this order, with masses m for L, {a}m for K and {b}m for M. The L–K distance is d and the L–M distance is {c}d (K is between L and M). K pulls on L with a force F. What is the net gravitational force on L, in units of F?",
           "Außerhalb eines Planetensystems liegen die Körper L, K und M in dieser Reihenfolge auf einer Geraden; die Massen betragen m für L, {a}m für K und {b}m für M. Der Abstand L–K ist d, der Abstand L–M ist {c}d (K liegt zwischen L und M). K zieht L mit der Kraft F an. Wie groß ist die resultierende Gravitationskraft auf L, in Einheiten von F?")),
@@ -264,7 +265,7 @@
           const s = f.svg(340, 200), sc = v.c > 1 ? 56 : 108, Lx = 70, Ly = 134, rr = (m) => Math.min(15, Math.max(5, 7.5 * Math.cbrt(m)), sc * 0.34);
           s.add(f.gezegen(Lx, Ly, rr(1), "", { ic: false }), f.gezegen(Lx + sc, Ly, rr(v.a), "", {}), f.gezegen(Lx, Ly - v.c * sc, rr(v.b), "", {}),
             f.text(Lx - rr(1) - 5, Ly + 14, "L  m", { cls: "mut", halo: true, a: "end" }), f.text(Lx + sc, Ly + 27, "K  " + f.$("a") + " m", { cls: "mut", halo: true }), f.text(Lx + rr(v.b) + 6, Ly - v.c * sc, "M  " + f.$("b") + " m", { cls: "mut", halo: true, a: "start" }),
-            f.dimH(Lx, Lx + sc, Ly + 46, "d", true), f.dimV(Lx - 36, Ly - v.c * sc, Ly, f.$("c") + " d", true),
+            f.dimH(Lx, Lx + sc, Ly + 46, "d", true), f.dimV(Lx - 36, Ly - v.c * sc, Ly, dd(v.c), true),
             f.arrow(Lx + rr(1) + 3, Ly, Lx + rr(1) + 3 + Math.max(16, sc * 0.36), Ly, "acc", 8), f.text(Lx + rr(1) + 3 + Math.max(16, sc * 0.36) / 2, Ly - 11, "F", { cls: "b", halo: true }));
           return s;
         },
@@ -284,7 +285,7 @@
         figure: (v, f) => ucCisim(f, { iki: true, sc: 230 / (1 + v.c * v.n), tag1: FC(f, "ilk", "initial", "Anfang"), tag2: FC(f, "son", "final", "Ende"),
           items: [{ x: 0, m: v.a, ad: "", et: "K  " + f.$("a") + " m" }, { x: 1, m: 1, ad: "", et: "L  m" }, { x: 1 + v.c, m: v.b, ad: "", et: "M  " + f.$("b") + " m" }],
           items2: [{ x: 0, m: v.a, ad: "", et: "K  " + f.$("a") + " m" }, { x: 1, m: 1, ad: "", et: "L  m" }, { x: 1 + v.c * v.n, m: v.b, ad: "", et: "M  " + f.$("b") + " m" }],
-          dims: [[0, 1, "d"], [1, 1 + v.c, f.$("c") + " d"]], dims2: [[0, 1, "d"], [1, 1 + v.c * v.n, (v.c * v.n) + " d"]] }),
+          dims: [[0, 1, "d"], [1, 1 + v.c, dd(v.c)]], dims2: [[0, 1, "d"], [1, 1 + v.c * v.n, dd(v.c * v.n)]] }),
         text: X((w) => w("Aynı doğru üzerinde bulunan K, L ve M cisimlerinin kütleleri sırasıyla {a}m, m ve {b}m'dir; L, K ile M'nin arasındadır. Başlangıçta K–L uzaklığı d, L–M uzaklığı {c}d iken K'nin L'ye uyguladığı çekim kuvveti F'dir. K ve L yerlerinde kalırken M, L'den uzaklaştırılıyor ve L–M uzaklığı başlangıçtaki değerinin {n} katına çıkıyor. Bu durumda L'ye etkiyen net çekim kuvveti kaç F olur?",
           "The bodies K, L and M lie on a straight line with masses {a}m, m and {b}m; L is between K and M. Initially the K–L distance is d and the L–M distance is {c}d, and K pulls on L with a force F. With K and L fixed, M is moved away from L until the L–M distance is {n} times its initial value. What is the net gravitational force on L then, in units of F?",
           "Die Körper K, L und M liegen auf einer Geraden mit den Massen {a}m, m und {b}m; L liegt zwischen K und M. Anfangs ist der Abstand K–L gleich d, der Abstand L–M gleich {c}d, und K zieht L mit der Kraft F an. K und L bleiben fest, M wird von L entfernt, bis der Abstand L–M das {n}-Fache des Anfangswerts beträgt. Wie groß ist die resultierende Gravitationskraft auf L dann, in Einheiten von F?")),

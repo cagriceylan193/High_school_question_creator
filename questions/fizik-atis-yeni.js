@@ -384,7 +384,9 @@
     const fig = f.svg(340, 184), yb = 138, Rs = s * Rm, h0s = s * h0, ta = Math.tan(ang * Math.PI / 180), c = h0s + Rs * ta, u = o.t / T;
     const sl = Math.abs((-Rs * ta + 2 * c * u) / Rs), yp = yb - h0s - Rs * ta * u + c * u * u;
     const K = Math.max(16, Math.min(34, (yb + 28 - yp) / Math.max(sl, 0.05)));
-    fig.add(f.atisYorungesi({ x0: 56, yb, R: Rs, aci: ang, h0: h0s, K, vek: [{ t: u, tur: "bilesen", et: "v", etx: "vₓ", ety: "vᵧ" }] }),
+    const sg = (-Rs * ta + 2 * c * u) / Rs, tipX = 56 + Rs * u + K, tipY = yp + K * sg;
+    fig.add(f.atisYorungesi({ x0: 56, yb, R: Rs, aci: ang, h0: h0s, K, masa: o.masa, vek: [{ t: u, tur: "bilesen", etx: "vₓ", ety: "vᵧ" }] }),
+      ((tipY > yb + 10 || (sg >= 0 && sg < 0.9)) ? f.text(tipX + 9, tipY > yb + 10 ? tipY + 3 : Math.min(tipY + 3, yb - 9), "v", { a: "start", cls: "b", halo: true }) : f.text(tipX - K / 2 + 15 * (K * sg) / Math.hypot(K, K * sg), yp + K * sg / 2 - 15 * K / Math.hypot(K, K * sg) + 5, "v", { a: "middle", cls: "b", halo: true })),
       f.text(330, 14, o.et, { a: "end", cls: "b", halo: true }));
     if (o.g10 === false) fig.add(f.text(330, 32, "g = " + o.gEt, { a: "end", cls: "mut", halo: true }));
     return fig;
@@ -525,8 +527,8 @@
         text: X((w) => w("Ay yüzeyinde 80 m yüksekliğindeki bir tepenin kenarından bir astronot taşı yatay doğrultuda {vx} m/s süratle fırlatıyor. Atıldıktan t = {t} s sonraki hareketini (g = {g} m/s², atmosfer yok) inceleyerek aşağıdaki soruları cevaplayınız.", "On the Moon an astronaut throws a stone horizontally at {vx} m/s from the edge of an 80 m high hill. Examine its motion at t = {t} s after the throw (g = {g} m/s², no atmosphere) and answer the following questions.", "Auf dem Mond wirft ein Astronaut von der Kante eines 80 m hohen Hügels einen Stein mit {vx} m/s waagerecht. Untersuche seine Bewegung zur Zeit t = {t} s nach dem Wurf (g = {g} m/s², keine Atmosphäre) und beantworte die folgenden Fragen.")),
       },
       { // k5 masa kenarından yuvarlanan bilye
-        vars: { vx: { values: [1, 2, 3] }, vy0: { values: [0] }, g: { values: [10] }, t: { values: [0.2, 0.3, 0.4] } },
-        figure: (v, f) => hizFig(f, { vx: v.vx, vy0: 0, g: 10, T: 0.5, t: v.t, h0: 1.25, et: "t = " + f.$("t") + " s" }),
+        vars: { vx: { values: [2, 3, 4] }, vy0: { values: [0] }, g: { values: [10] }, t: { values: [0.2, 0.3, 0.4] } },
+        figure: (v, f) => hizFig(f, { vx: v.vx, vy0: 0, g: 10, T: 0.5, t: v.t, h0: 1.25, masa: true, et: "t = " + f.$("t") + " s" }),
         text: X((w) => w("1,25 m yüksekliğindeki bir masanın kenarından bir bilye, masa yüzeyinde {vx} m/s süratle yuvarlanarak yatay biçimde havaya çıkıyor. Bilyenin masadan ayrıldıktan t = {t} s sonraki hareketini (g = {g} m/s², hava direnci yok; bilye henüz yere çarpmamıştır) inceleyerek aşağıdaki soruları cevaplayınız.", "A marble rolls off the edge of a 1.25 m high table at {vx} m/s and leaves it horizontally. Examine its motion at t = {t} s after it leaves the table (g = {g} m/s², no air resistance; the marble has not yet hit the floor) and answer the following questions.", "Eine Murmel rollt mit {vx} m/s über die Kante eines 1,25 m hohen Tisches und verlässt ihn waagerecht. Untersuche ihre Bewegung zur Zeit t = {t} s nach dem Verlassen des Tisches (g = {g} m/s², kein Luftwiderstand; die Murmel ist noch nicht am Boden) und beantworte die folgenden Fragen.")),
       },
     ],
