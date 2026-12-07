@@ -22,5 +22,14 @@ S["fiz10-kure-dokunma-sonra-topraklama"] = (s) => {
   return mak({ K: s.a, L: s.b, M: s.c }).G("L").T("K", "L").y.K;
 };
 
+S["fiz10-kure-topraklama-uc-adim"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return mak({ K: s.a, L: s.b, M: s.c }).T("K", "L").G("K").T("L", "M").y.M;
+  if (k === 2) return mak({ K: -s.a, L: s.b, M: -s.c }).T("K", "L").G("L").T("K", "M").y.K;
+  if (k === 3) return mak({ K: s.a, L: -s.b, M: s.c }).G("L").T("L", "K").T("L", "M").y.M;
+  if (k === 4) return mak({ K: s.a, L: s.b, M: 0 }).T("K", "L").T("L", "M").G("L").T("L", "K").y.L;
+  return mak({ K: s.a, L: 0, M: s.c }).T("K", "L").G("L").T("L", "M").T("K", "M").y.K;
+};
+
 // __SOLVERS__
 module.exports = S;

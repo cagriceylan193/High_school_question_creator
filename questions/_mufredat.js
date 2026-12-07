@@ -730,5 +730,6 @@ QB.curriculum({
   "fiz9-madde-kap-sivi-kutle-kolay": 0,  // Özkütle ve kütle (terazi): Maarif fizik programında yok (TYT)
   "yazili-madde-silindir-cisim-ozkutle": 0,  // Özkütle, hacim ölçme (açık uçlu): Maarif fizik programında yok (TYT)
   // --- questions/fizik-aile14.js (iskelet) ---
-  "fiz10-kure-dokunma-sonra-topraklama": 0,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz10-kure-dokunma-sonra-topraklama": 0,  // elektriklenme Maarif programında yok (TYT)
+  "fiz10-kure-topraklama-uc-adim": 0,  // elektriklenme Maarif programında yok (TYT)
 });

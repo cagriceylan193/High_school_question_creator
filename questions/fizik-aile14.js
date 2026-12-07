@@ -100,6 +100,91 @@
       ],
     });
   }
+
+  // ---------- A2) ZOR: üç küre, dokunma ve topraklama dizisi ----------
+  {
+    const ucFig = (f, a, b, c) => kureFig(f, [{ x: 60, q: a[0], et: "K", lab: a[1] }, { x: 170, q: b[0], et: "L", lab: b[1] }, { x: 280, q: c[0], et: "M", lab: c[1] }]);
+    QB.add({
+      id: "fiz10-kure-topraklama-uc-adim", subject: "fizik", topic: "elektrostatik", grade: 10, level: 3,
+      aile: AILE_A, unit: "μC",
+      scenarios: [
+        { // k1 (+,+,+): T(K,L), G(K), T(L,M) → M
+          vars: { a: { values: [8, 12, 16, 20] }, b: { values: [4, 8, 12, 16] }, c: { values: [4, 8, 12, 16, 20] } },
+          answer: "(a + b + 2 * c) / 4",
+          distractors: ["(a + b + c) / 3", "(a + b) / 4", "(a + b + c) / 2", "c / 2", "(a + b + c) / 4"],
+          figure: (v, f) => ucFig(f, ["+", lab(f, "a", 1)], ["+", lab(f, "b", 1)], ["+", lab(f, "c", 1)]),
+          text: X((w) => w("Yalıtkan ayaklı özdeş iletken K, L ve M kürelerinin başlangıç yükleri şekilde verilmiştir. Sırasıyla şu işlemler yapılıyor: (1) K ile L dokundurulup ayrılıyor, (2) K küresi topraklanıp toprak bağlantısı kesiliyor, (3) L ile M dokundurulup ayrılıyor. Buna göre M küresinin son yükü kaç μC'tur?",
+            "The initial charges of the identical conducting spheres K, L and M on insulating stands are given in the figure. The following steps are carried out in order: (1) K and L are touched and separated, (2) sphere K is earthed and the earth connection is removed, (3) L and M are touched and separated. What is the final charge of sphere M, in μC?",
+            "Die Anfangsladungen der gleichen leitenden Kugeln K, L und M auf isolierenden Ständern sind in der Abbildung angegeben. Nacheinander geschieht: (1) K und L werden in Kontakt gebracht und getrennt, (2) die Kugel K wird geerdet und die Erdverbindung entfernt, (3) L und M werden in Kontakt gebracht und getrennt. Wie groß ist die Endladung der Kugel M in μC?")),
+          steps: X((w) => [
+            w("(1) K–L: toplam {=a+b} μC eşit paylaşılır; K = L = {=(a+b)/2} μC.", "(1) K–L: the total {=a+b} μC is shared equally; K = L = {=(a+b)/2} μC.", "(1) K–L: Die Summe {=a+b} μC wird gleichmäßig verteilt; K = L = {=(a+b)/2} μC."),
+            w("(2) K topraklanınca yükü boşalır (K = 0); L yine {=(a+b)/2} μC.", "(2) Earthing empties K (K = 0); L still has {=(a+b)/2} μC.", "(2) Die Erdung entlädt K (K = 0); L hat weiterhin {=(a+b)/2} μC."),
+            w("(3) L–M: toplam {=(a+b)/2} + {c} = {=(a+b)/2+c} μC eşit paylaşılır; M = {=((a+b)/2+c)/2} μC.", "(3) L–M: the total {=(a+b)/2} + {c} = {=(a+b)/2+c} μC is shared equally; M = {=((a+b)/2+c)/2} μC.", "(3) L–M: Die Summe {=(a+b)/2} + {c} = {=(a+b)/2+c} μC wird gleichmäßig verteilt; M = {=((a+b)/2+c)/2} μC."),
+          ]),
+        },
+        { // k2 (−,+,−): T(K,L), G(L), T(K,M) → K
+          vars: { a: { values: [4, 8, 12] }, b: { values: [16, 20, 24, 28] }, c: { values: [4, 8] } },
+          where: "b - a - 2 * c > 0",
+          answer: "(b - a - 2 * c) / 4",
+          distractors: ["(b - a) / 4", "(b - a - c) / 2", "(b - a - c) / 4", "(b - a) / 2", "(b + a - 2 * c) / 4"],
+          figure: (v, f) => ucFig(f, ["−", lab(f, "a", -1)], ["+", lab(f, "b", 1)], ["−", lab(f, "c", -1)]),
+          text: X((w) => w("Bir deneyde, yalıtkan ayaklar üzerindeki üç özdeş iletken kürenin yükleri şekildeki gibidir. Önce K ve L küreleri değdirilip birbirinden uzaklaştırılıyor. Daha sonra L küresine topraklanmış bir tel değdirilip tel geri çekiliyor. En son K küresi M küresiyle temas ettirilip ayrılıyor. K küresinin yükü sonunda kaç μC olur?",
+            "In an experiment, three identical conducting spheres on insulating stands carry the charges shown in the figure. First K and L are brought into contact and moved apart. Then an earthed wire touches sphere L and is withdrawn. Finally sphere K is put in contact with sphere M and separated. How many μC does sphere K carry at the end?",
+            "Bei einem Versuch tragen drei gleiche leitende Kugeln auf isolierenden Ständern die Ladungen aus der Abbildung. Zuerst werden K und L in Kontakt gebracht und wieder getrennt. Dann berührt ein geerdeter Draht die Kugel L und wird zurückgezogen. Zuletzt wird die Kugel K mit der Kugel M in Kontakt gebracht und getrennt. Wie viele μC trägt die Kugel K am Ende?")),
+          steps: X((w) => [
+            w("(1) K–L: toplam −{a} + {b} = {=b-a} μC eşit paylaşılır; K = L = {=(b-a)/2} μC.", "(1) K–L: the total −{a} + {b} = {=b-a} μC is shared equally; K = L = {=(b-a)/2} μC.", "(1) K–L: Die Summe −{a} + {b} = {=b-a} μC wird gleichmäßig verteilt; K = L = {=(b-a)/2} μC."),
+            w("(2) L topraklanınca L = 0 olur; K yine {=(b-a)/2} μC.", "(2) Earthing L makes L = 0; K still has {=(b-a)/2} μC.", "(2) Durch die Erdung wird L = 0; K hat weiterhin {=(b-a)/2} μC."),
+            w("(3) K–M: toplam {=(b-a)/2} + (−{c}) = {=(b-a)/2-c} μC eşit paylaşılır; K = {=((b-a)/2-c)/2} μC.", "(3) K–M: the total {=(b-a)/2} + (−{c}) = {=(b-a)/2-c} μC is shared equally; K = {=((b-a)/2-c)/2} μC.", "(3) K–M: Die Summe {=(b-a)/2} + (−{c}) = {=(b-a)/2-c} μC wird gleichmäßig verteilt; K = {=((b-a)/2-c)/2} μC."),
+          ]),
+        },
+        { // k3 (+,−,+): G(L), T(L,K), T(L,M) → M
+          vars: { a: { values: [8, 12, 16, 20, 24] }, b: { values: [4, 8, 12] }, c: { values: [4, 8, 12, 16] } },
+          answer: "(a + 2 * c) / 4",
+          distractors: ["(a + c) / 2", "(a + c) / 4", "(a - b + c) / 3", "(a + 2 * c - b) / 4", "(a + b + c) / 3"],
+          figure: (v, f) => ucFig(f, ["+", lab(f, "a", 1)], ["−", lab(f, "b", -1)], ["+", lab(f, "c", 1)]),
+          text: X((w) => w("Şekildeki özdeş iletken K, L ve M küreleri yalıtkan ayaklıdır. L küresi bir kez topraklanıp toprak bağlantısı kaldırılıyor. Bundan sonra L küresi önce K'ye, ardından M'ye dokundurulup her seferinde ayrılıyor. Yük hesabında M küresinin son yükü kaç μC bulunur?",
+            "The identical conducting spheres K, L and M in the figure stand on insulating supports. Sphere L is earthed once and the earth connection is then removed. After that, L is touched first to K and then to M, and separated each time. What final charge does sphere M carry, in μC?",
+            "Die gleichen leitenden Kugeln K, L und M in der Abbildung stehen auf isolierenden Stützen. Die Kugel L wird einmal geerdet und die Erdverbindung danach entfernt. Anschließend wird L zuerst mit K und dann mit M in Kontakt gebracht und jedes Mal getrennt. Welche Endladung trägt die Kugel M in μC?")),
+          steps: X((w) => [
+            w("(1) L topraklanınca L = 0 olur; başlangıçtaki −{b} μC sonucu etkilemez.", "(1) Earthing makes L = 0; the initial −{b} μC does not matter.", "(1) Durch die Erdung wird L = 0; die anfänglichen −{b} μC spielen keine Rolle."),
+            w("(2) L–K: toplam {a} μC eşit paylaşılır; K = L = {=a/2} μC.", "(2) L–K: the total {a} μC is shared equally; K = L = {=a/2} μC.", "(2) L–K: Die Summe {a} μC wird gleichmäßig verteilt; K = L = {=a/2} μC."),
+            w("(3) L–M: toplam {=a/2} + {c} = {=a/2+c} μC eşit paylaşılır; M = {=(a/2+c)/2} μC.", "(3) L–M: the total {=a/2} + {c} = {=a/2+c} μC is shared equally; M = {=(a/2+c)/2} μC.", "(3) L–M: Die Summe {=a/2} + {c} = {=a/2+c} μC wird gleichmäßig verteilt; M = {=(a/2+c)/2} μC."),
+          ]),
+        },
+        { // k4 (+,+,nötr): T(K,L), T(L,M), G(L), T(L,K) → L
+          vars: { a: { values: [8, 12, 16, 20, 24] }, b: { values: [4, 8, 12, 16] } },
+          answer: "(a + b) / 4",
+          distractors: ["(a + b) / 2", "(a + b) / 3", "(a + b) / 8", "a / 4", "(a + b) / 6"],
+          figure: (v, f) => ucFig(f, ["+", lab(f, "a", 1)], ["+", lab(f, "b", 1)], ["", lab(f, "", 0)]),
+          text: X((w) => w("M küresi yüksüz olan şekildeki özdeş iletken küreler yalıtkan ayaklıdır. Sırayla: K–L temas ettirilip ayrılıyor; L–M temas ettirilip ayrılıyor; L küresi topraklanıp bağlantı kesiliyor; son olarak L, bir kez daha K ile temas ettirilip ayrılıyor. Bu işlemlerin sonunda L küresinde kaç μC yük kalır?",
+            "The identical conducting spheres in the figure stand on insulating supports; sphere M is uncharged. In order: K and L touch and separate; L and M touch and separate; sphere L is earthed and the connection removed; finally L touches K once more and they separate. How many μC remain on sphere L at the end?",
+            "Die gleichen leitenden Kugeln in der Abbildung stehen auf isolierenden Stützen; die Kugel M ist ungeladen. Der Reihe nach: K und L berühren sich und werden getrennt; L und M berühren sich und werden getrennt; die Kugel L wird geerdet und die Verbindung entfernt; zuletzt berührt L die Kugel K noch einmal und beide werden getrennt. Wie viele μC bleiben am Ende auf der Kugel L?")),
+          steps: X((w) => [
+            w("(1) K–L: toplam {=a+b} μC eşit paylaşılır; K = L = {=(a+b)/2} μC.", "(1) K–L: the total {=a+b} μC is shared equally; K = L = {=(a+b)/2} μC.", "(1) K–L: Die Summe {=a+b} μC wird gleichmäßig verteilt; K = L = {=(a+b)/2} μC."),
+            w("(2) L–M: {=(a+b)/2} μC ile yüksüz M paylaşır; L = M = {=(a+b)/4} μC.", "(2) L–M: {=(a+b)/2} μC is shared with the uncharged M; L = M = {=(a+b)/4} μC.", "(2) L–M: {=(a+b)/2} μC werden mit der ungeladenen M geteilt; L = M = {=(a+b)/4} μC."),
+            w("(3) L topraklanınca L = 0; K hâlâ {=(a+b)/2} μC.", "(3) Earthing makes L = 0; K still has {=(a+b)/2} μC.", "(3) Durch die Erdung wird L = 0; K hat weiterhin {=(a+b)/2} μC."),
+            w("(4) L–K: toplam {=(a+b)/2} μC eşit paylaşılır; L = {=(a+b)/4} μC.", "(4) L–K: the total {=(a+b)/2} μC is shared equally; L = {=(a+b)/4} μC.", "(4) L–K: Die Summe {=(a+b)/2} μC wird gleichmäßig verteilt; L = {=(a+b)/4} μC."),
+          ]),
+        },
+        { // k5 (+,nötr,+): T(K,L), G(L), T(L,M), T(K,M) → K
+          vars: { a: { values: [8, 12, 16, 20, 24] }, c: { values: [4, 8, 12, 16, 20] } },
+          answer: "(a + c) / 4",
+          distractors: ["(a + c) / 2", "(a + c) / 3", "(a + c) / 8", "a / 4", "c / 4"],
+          figure: (v, f) => ucFig(f, ["+", lab(f, "a", 1)], ["", lab(f, "", 0)], ["+", lab(f, "c", 1)]),
+          text: X((w) => w("Yüksüz L küresi ile yüklü K ve M küreleri (özdeş, iletken, yalıtkan ayaklı) şekilde görülüyor. Yük aktarımı şöyle yapılıyor: K, L'ye değdirilip çekiliyor; L topraklanıp tekrar yalıtılıyor; L, M'ye değdirilip çekiliyor; en sonunda K ile M değdirilip ayrılıyor. K küresinin son yükü kaç μC'tur?",
+            "The figure shows an uncharged sphere L and charged spheres K and M (identical, conducting, on insulating stands). Charge is moved as follows: K touches L and is withdrawn; L is earthed and insulated again; L touches M and is withdrawn; finally K and M touch and separate. What is the final charge of sphere K, in μC?",
+            "Die Abbildung zeigt die ungeladene Kugel L und die geladenen Kugeln K und M (gleich, leitend, auf isolierenden Ständern). Die Ladung wird so verschoben: K berührt L und wird zurückgezogen; L wird geerdet und wieder isoliert; L berührt M und wird zurückgezogen; zuletzt berühren sich K und M und werden getrennt. Wie groß ist die Endladung der Kugel K in μC?")),
+          steps: X((w) => [
+            w("(1) K–L: {a} μC yüksüz L ile paylaşılır; K = L = {=a/2} μC.", "(1) K–L: {a} μC is shared with the uncharged L; K = L = {=a/2} μC.", "(1) K–L: {a} μC werden mit der ungeladenen L geteilt; K = L = {=a/2} μC."),
+            w("(2) L topraklanınca L = 0; K hâlâ {=a/2} μC.", "(2) Earthing makes L = 0; K still has {=a/2} μC.", "(2) Durch die Erdung wird L = 0; K hat weiterhin {=a/2} μC."),
+            w("(3) L–M: {c} μC ile 0 paylaşılır; L = M = {=c/2} μC.", "(3) L–M: {c} μC is shared with 0; L = M = {=c/2} μC.", "(3) L–M: {c} μC werden mit 0 geteilt; L = M = {=c/2} μC."),
+            w("(4) K–M: toplam {=a/2} + {=c/2} = {=(a+c)/2} μC eşit paylaşılır; K = {=(a+c)/4} μC.", "(4) K–M: the total {=a/2} + {=c/2} = {=(a+c)/2} μC is shared equally; K = {=(a+c)/4} μC.", "(4) K–M: Die Summe {=a/2} + {=c/2} = {=(a+c)/2} μC wird gleichmäßig verteilt; K = {=(a+c)/4} μC."),
+          ]),
+        },
+      ],
+    });
+  }
+
   // __SON__
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
