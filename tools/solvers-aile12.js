@@ -75,5 +75,15 @@ S["yazili-kuvvet-egik-denge-tutma"] = (() => {
     2: (s) => { const a = aci(s); let v = 0; const dt = 1e-3, F = s.m * g * Math.sin(a); for (let i = 0; i < 1000; i++) v += (F / s.m) * dt; return v / (1000 * dt); },
   } };
 })();
+S["fiz9-madde-kutle-geometri-kolay"] = (s) => {
+  // bağımsız: hacim birim hücrelerin (voxel) sayılmasıyla bulunur; kütle her hücrenin kütlelerinin toplamıdır
+  const k = s.kurgu;
+  const say = (nx, ny, nz) => { let n = 0; for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) for (let l = 0; l < nz; l++) n++; return n; };
+  if (k === 1) return s.d * say(s.a, s.a, s.a);
+  if (k === 2) return s.d * say(s.a, s.b, s.c);
+  if (k === 3) { let V = 0; for (let i = 0; i < s.h; i++) V += 3 * s.r * s.r; return s.d * V; } // h tane 1 cm'lik daire dilimi
+  if (k === 4) return (s.d * say(s.a, s.b, s.t)) / 1000;
+  let m = 0; for (let i = 0; i < s.c; i++) m += s.d * say(s.a, s.b, 1); return m; // her 1 m'lik katman
+};
 
 module.exports = S;

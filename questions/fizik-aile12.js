@@ -627,4 +627,93 @@
     });
   }
 
+  // ---------- Aile "madde-geometri-kutle" (9 | madde, kolay): geometrik cisimden hacim, m = d·V ----------
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    // prizma sahnesi: ölçek px/cm; ön yüz w×h, derinlik dz; etiketler a (genişlik), c (yükseklik), b (derinlik)
+    const prizmaSahne = (f, o) => {
+      const s = f.svg(320, 142), yb = 100, x = o.x != null ? o.x : 90, w = o.w, h = o.h, dz = o.dz;
+      s.add(f.prizma(x, yb, w, h, { dz, et: o.et }), f.dimH(x, x + w, yb + 12, o.a, true, true));
+      if (o.c) s.add(h > 20 ? f.dimV(x - 8, yb - h, yb, "", true, true) : "", f.text(h > 20 ? x - 16 : x - 6, yb - h / 2 - (h > 20 ? 0 : 5), o.c, { a: "end", halo: true }));
+      if (o.b) s.add(f.text(x + w + dz + 6, yb - h - dz / 2, o.b, { a: "start", halo: true }));
+      if (o.dd) s.add(f.text(26, 18, o.dd, { a: "start", cls: "mut", halo: true }));
+      return s;
+    };
+    QB.add({
+      id: "fiz9-madde-kutle-geometri-kolay", subject: "fizik", topic: "madde", grade: 9, level: 1,
+      aile: "madde-geometri-kutle",
+      unit: "g", decimals: 1,
+      scenarios: [
+        { // k1 küp
+          vars: { a: { values: [2, 3, 4, 5] }, d: { values: [2.7, 7.8, 8.9] } },
+          answer: "d * a * a * a", decimals: 1, unit: "g",
+          distractors: ["d * a * a", "d * a", "a * a * a / d", "6 * d * a * a"],
+          figure: (v, f) => { const p = 13 * v.a; return prizmaSahne(f, { w: p, h: p, dz: p * 0.3, a: "a = " + f.$("a") + " cm", dd: "d = " + f.$("d") + " g/cm³" }); },
+          text: X((w) => w("Özkütlesi {d} g/cm³ olan homojen bir metalden yapılmış, kenar uzunluğu {a} cm olan küp biçimli dolu bir blok vardır. Bloğun kütlesi kaç g'dır?",
+            "A solid cube-shaped block with an edge length of {a} cm is made of a homogeneous metal of density {d} g/cm³. What is the mass of the block, in g?",
+            "Ein massiver würfelförmiger Block mit der Kantenlänge {a} cm besteht aus einem homogenen Metall der Dichte {d} g/cm³. Wie groß ist die Masse des Blocks in g?")),
+          steps: X((w) => [
+            w("Küpün hacmi V = a³ = {a}³ = {=a*a*a:0} cm³.", "The volume of the cube is V = a³ = {a}³ = {=a*a*a:0} cm³.", "Das Volumen des Würfels ist V = a³ = {a}³ = {=a*a*a:0} cm³."),
+            w("m = d·V = {d} · {=a*a*a:0} = {=d*a*a*a:1} g.", "m = d·V = {d} · {=a*a*a:0} = {=d*a*a*a:1} g.", "m = d·V = {d} · {=a*a*a:0} = {=d*a*a*a:1} g.")]),
+        },
+        { // k2 tuğla
+          vars: { a: { values: [20, 24] }, b: { values: [10, 12] }, c: { values: [5, 6] }, d: { values: [1.5, 1.8, 2] } },
+          answer: "d * a * b * c", decimals: 0, unit: "g",
+          distractors: ["d * (a + b + c)", "d * a * b", "a * b * c / d", "2 * d * (a * b + b * c + a * c)"],
+          figure: (v, f) => prizmaSahne(f, { x: 70, w: v.a * 4, h: v.c * 4, dz: v.b * 2.2, a: "a = " + f.$("a") + " cm", c: "c = " + f.$("c") + " cm", b: "b = " + f.$("b") + " cm", dd: "d = " + f.$("d") + " g/cm³" }),
+          text: X((w) => w("Boyutları {a} cm × {b} cm × {c} cm olan dolu bir tuğlanın özkütlesi {d} g/cm³'tür. Tuğlanın kütlesi kaç g'dır?",
+            "A solid brick measuring {a} cm × {b} cm × {c} cm has a density of {d} g/cm³. What is the mass of the brick, in g?",
+            "Ein massiver Ziegel mit den Maßen {a} cm × {b} cm × {c} cm hat eine Dichte von {d} g/cm³. Wie groß ist die Masse des Ziegels in g?")),
+          steps: X((w) => [
+            w("Dikdörtgen prizmanın hacmi V = a·b·c = {a} · {b} · {c} = {=a*b*c:0} cm³.", "The volume of the rectangular block is V = a·b·c = {a} · {b} · {c} = {=a*b*c:0} cm³.", "Das Volumen des Quaders ist V = a·b·c = {a} · {b} · {c} = {=a*b*c:0} cm³."),
+            w("m = d·V = {d} · {=a*b*c:0} = {=d*a*b*c:0} g.", "m = d·V = {d} · {=a*b*c:0} = {=d*a*b*c:0} g.", "m = d·V = {d} · {=a*b*c:0} = {=d*a*b*c:0} g.")]),
+        },
+        { // k3 silindir (π = 3)
+          vars: { r: { values: [2, 3, 4] }, h: { values: [5, 10] }, d: { values: [7.8, 8.9] } },
+          answer: "d * 3 * r * r * h", decimals: 0, unit: "g",
+          distractors: ["d * 3 * r * h", "d * 3 * r * r", "d * r * r * h", "d * 3 * 2 * r * h"],
+          figure: (v, f) => {
+            const s = f.svg(320, 142), pw = 8 * 2 * v.r, ph = 7 * v.h, cx = 150, yb = 104;
+            s.add(f.cisimSekli(cx, yb - ph / 2, pw, ph, "silindir", {}), f.line(cx, yb - 6, cx + pw / 2, yb - 6, "thin"), f.text(cx + pw / 2 + 6, yb - 6, "r = " + f.$("r") + " cm", { a: "start", halo: true }), f.dimV(cx - pw / 2 - 8, yb - ph, yb, "", true, true), f.text(cx - pw / 2 - 16, yb - ph / 2, "h = " + f.$("h") + " cm", { a: "end", halo: true }), f.text(26, 18, "d = " + f.$("d") + " g/cm³", { a: "start", cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Yarıçapı {r} cm, boyu {h} cm olan dolu silindir biçimli bir metal çubuğun özkütlesi {d} g/cm³'tür. Çubuğun kütlesi kaç g'dır? (π = 3)",
+            "A solid cylindrical metal rod of radius {r} cm and length {h} cm has a density of {d} g/cm³. What is the mass of the rod, in g? (π = 3)",
+            "Ein massiver zylindrischer Metallstab mit dem Radius {r} cm und der Länge {h} cm hat eine Dichte von {d} g/cm³. Wie groß ist die Masse des Stabes in g? (π = 3)")),
+          steps: X((w) => [
+            w("Silindirin hacmi V = π·r²·h = 3 · {r}² · {h} = {=3*r*r*h:0} cm³.", "The volume of the cylinder is V = π·r²·h = 3 · {r}² · {h} = {=3*r*r*h:0} cm³.", "Das Volumen des Zylinders ist V = π·r²·h = 3 · {r}² · {h} = {=3*r*r*h:0} cm³."),
+            w("m = d·V = {d} · {=3*r*r*h:0} = {=d*3*r*r*h:0} g.", "m = d·V = {d} · {=3*r*r*h:0} = {=d*3*r*r*h:0} g.", "m = d·V = {d} · {=3*r*r*h:0} = {=d*3*r*r*h:0} g.")]),
+        },
+        { // k4 ahşap levha, kg'a çevirme
+          vars: { a: { values: [40, 50] }, b: { values: [20, 30] }, t: { values: [2, 3] }, d: { values: [0.5, 0.6, 0.8] } },
+          answer: "d * a * b * t / 1000", decimals: 1, unit: "kg",
+          distractors: ["d * a * b * t", "d * a * b * t / 100", "d * a * b / 1000", "d * (a * b + a * t + b * t) / 1000"],
+          figure: (v, f) => prizmaSahne(f, { x: 60, w: v.a * 2.6, h: Math.max(5, v.t * 3), dz: v.b * 1.6, a: "a = " + f.$("a") + " cm", b: "b = " + f.$("b") + " cm", c: "t = " + f.$("t") + " cm", dd: "d = " + f.$("d") + " g/cm³" }),
+          text: X((w) => w("Uzunluğu {a} cm, genişliği {b} cm ve kalınlığı {t} cm olan dikdörtgen biçimli dolu bir ahşap levhanın özkütlesi {d} g/cm³'tür. Levhanın kütlesi kaç kg'dır?",
+            "A solid rectangular wooden board is {a} cm long, {b} cm wide and {t} cm thick, with a density of {d} g/cm³. What is the mass of the board, in kg?",
+            "Ein massives rechteckiges Holzbrett ist {a} cm lang, {b} cm breit und {t} cm dick und hat eine Dichte von {d} g/cm³. Wie groß ist die Masse des Brettes in kg?")),
+          steps: X((w) => [
+            w("V = a·b·t = {a} · {b} · {t} = {=a*b*t:0} cm³.", "V = a·b·t = {a} · {b} · {t} = {=a*b*t:0} cm³.", "V = a·b·t = {a} · {b} · {t} = {=a*b*t:0} cm³."),
+            w("m = d·V = {d} · {=a*b*t:0} = {=d*a*b*t:0} g = {=d*a*b*t/1000:1} kg.", "m = d·V = {d} · {=a*b*t:0} = {=d*a*b*t:0} g = {=d*a*b*t/1000:1} kg.", "m = d·V = {d} · {=a*b*t:0} = {=d*a*b*t:0} g = {=d*a*b*t/1000:1} kg.")]),
+        },
+        { // k5 sıvı tankı, SI (kg/m³, m³)
+          vars: { a: { values: [2, 3, 4] }, b: { values: [1, 2, 3] }, c: { values: [1, 2] }, d: { values: [800, 900, 1000] } },
+          answer: "d * a * b * c", decimals: 0, unit: "kg",
+          distractors: ["d * a * b", "d * a * b * c / 1000", "d * (a + b + c)", "a * b * c / d"],
+          figure: (v, f) => {
+            const s = f.svg(320, 142), yb = 104, w = v.a * 26, h = v.c * 24, dz = v.b * 9, x = 70;
+            s.add(f.prizma(x, yb, w, h, { dz, cls: "liq" }), f.dimH(x, x + w, yb + 12, "a = " + f.$("a") + " m", true, true), f.dimV(x - 8, yb - h, yb, "", true, true), f.text(x - 16, yb - h / 2, "c = " + f.$("c") + " m", { a: "end", halo: true }), f.text(x + w + dz + 6, yb - h - dz / 2, "b = " + f.$("b") + " m", { a: "start", halo: true }), f.text(26, 18, "d = " + f.$("d") + " kg/m³", { a: "start", cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("İç boyutları {a} m × {b} m × {c} m olan dikdörtgen prizma biçimli bir tank, özkütlesi {d} kg/m³ olan bir sıvıyla tamamen doludur. Tanktaki sıvının kütlesi kaç kg'dır?",
+            "A rectangular tank with inner dimensions {a} m × {b} m × {c} m is completely filled with a liquid of density {d} kg/m³. What is the mass of the liquid in the tank, in kg?",
+            "Ein quaderförmiger Tank mit den Innenmaßen {a} m × {b} m × {c} m ist vollständig mit einer Flüssigkeit der Dichte {d} kg/m³ gefüllt. Wie groß ist die Masse der Flüssigkeit im Tank in kg?")),
+          steps: X((w) => [
+            w("Tank tam dolu: V = a·b·c = {a} · {b} · {c} = {=a*b*c:0} m³.", "The tank is full: V = a·b·c = {a} · {b} · {c} = {=a*b*c:0} m³.", "Der Tank ist voll: V = a·b·c = {a} · {b} · {c} = {=a*b*c:0} m³."),
+            w("Özkütle kg/m³ olduğundan hacim m³ alınır: m = d·V = {d} · {=a*b*c:0} = {=d*a*b*c:0} kg.", "The density is in kg/m³, so the volume is taken in m³: m = d·V = {d} · {=a*b*c:0} = {=d*a*b*c:0} kg.", "Die Dichte ist in kg/m³ angegeben, also wird das Volumen in m³ genommen: m = d·V = {d} · {=a*b*c:0} = {=d*a*b*c:0} kg.")]),
+        },
+      ],
+    });
+  }
+
 })();

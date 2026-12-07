@@ -638,4 +638,5 @@ QB.curriculum({
   "fiz11-kuvvet-hiz-zaman-kolay": 11,  // FİZ.11.1.4–5 Newton'un ikinci yasası: net kuvvet, ivme, hız ve yol
   "fiz11-kuvvet-egik-denge-kolay": 11,  // FİZ.11.1.4–5 eğik düzlemde denge, ağırlığın bileşenleri
   "yazili-kuvvet-egik-denge-tutma": 11,  // FİZ.11.1.4–5 eğik düzlemde denge ve ivme (açık uçlu)
+  "fiz9-madde-kutle-geometri-kolay": 0,  // Özkütle ve hacimden kütle: Maarif fizik programında yok (TYT)
 });
