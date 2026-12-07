@@ -111,8 +111,13 @@ S["fiz12-dalga-atma-gerilme-hiz-sure"] = (s) => {
   if (k === 2) return 1000 * (s.L + s.L) / ipHiz(s.T, s.mug / 1000);
   const bis = (g, lo, hi) => { const sl = Math.sign(g(lo)); for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (Math.sign(g(m)) === sl) lo = m; else hi = m; } return (lo + hi) / 2; };
   if (k === 3) return bis((mu) => s.t * ipHiz(s.T, mu) - s.L, 1e-4, 10);   // sürat t·v(μ) = L olacak μ'yü ara (v μ arttıkça azalır → işaret)
-  if (k === 4) return bis((M) => s.L - s.t * ipHiz(M * 10, s.mu), 1e-4, 1000); // süre için gereken M
-  return s.L / ipHiz(s.n * s.M * 10, s.mu);
+  if (k === 4) { // bileşik ip: atma konum adımlarıyla ilerler, bulunduğu parçanın yerel yoğunluğuna göre hız (aynı T)
+    const dt = 1e-5, Lt = s.L1 + s.L2; let x = 0, tt = 0;
+    while (x < Lt) { x += ipHiz(s.T, x < s.L1 ? s.mu1 : s.mu2) * dt; tt += dt; }
+    return tt;
+  }
+  // k5: eğik düzlemde 37° (3-4-5 üçgeni) blok dengede → T = M·g·(3/5); t = L/v
+  return s.L / ipHiz(s.M * 10 * 3 / 5, s.mu);
 };
 
 S["fiz12-dalga-atma-yazili"] = {
