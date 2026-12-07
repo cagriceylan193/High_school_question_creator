@@ -63,4 +63,25 @@ const par = (i) => (s) => {
   return [sim(r.v0y, s.g).tmax, r.v0y, r.hP, r.ymax][i];
 };
 S["yazili-atis-iki-gecis"] = { parts: { 0: par(0), 1: par(1), 2: par(2), 3: par(3) } };
+// t anındaki hız bileşenleri: vₓ sabit, düşey hız zaman adımlarıyla (dv = −g·dt) toplanır
+function hizlar(vy0, vx, g, t) { const n = Math.round(t / 1e-4), h = t / n; let vy = vy0; for (let i = 0; i < n; i++) vy -= g * h; return { vx, vy }; }
+S["fiz11-atis-hiz-yonu-tan"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const r = hizlar(0, s.v0, 10, s.t); return Math.abs(r.vy) / r.vx; }
+  if (k === 2) { const r = hizlar(s.vy0, s.vx, 10, s.t); return Math.abs(r.vy) / r.vx; }
+  if (k === 3) { const r = hizlar(-s.vyd, s.vx, 10, s.t); return Math.abs(r.vy) / r.vx; }
+  if (k === 4) { // yere varış anı: yüksekliği zaman adımlarıyla azalt, y = 0 olunca hızlara bak
+    let y = s.h, vy = 0, dt = 1e-5; while (y > 0) { y += vy * dt - 0.5 * 10 * dt * dt; vy -= 10 * dt; }
+    return Math.abs(vy) / s.v0;
+  }
+  const r = hizlar(0, s.v0, 1.6, s.t); return Math.abs(r.vy) / r.vx;
+};
+S["yazili-atis-hiz-yonu"] = {
+  parts: {
+    0: (s) => hizlar(s.vy0, s.vx, s.g, s.t).vx,
+    1: (s) => Math.abs(hizlar(s.vy0, s.vx, s.g, s.t).vy),
+    2: (s) => { const r = hizlar(s.vy0, s.vx, s.g, s.t); return Math.hypot(r.vx, r.vy); },
+    3: (s) => { const r = hizlar(s.vy0, s.vx, s.g, s.t); return Math.abs(r.vy) / r.vx; },
+  },
+};
 module.exports = S;

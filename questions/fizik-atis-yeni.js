@@ -375,4 +375,161 @@
     ],
   });
 
+  // ---------- Aile "atis-hiz-yonu" (11 | atis): t anındaki hız vektörünün yönü (tan θ = |vᵧ|/vₓ), farklı atış türlerinde ----------
+  // Model: vₓ sabit, vᵧ(t) = v₀ᵧ − g·t (yukarı +); yatay atışta v₀ᵧ = 0, aşağı atışta v₀ᵧ < 0.
+  // hızı vektörlü yörünge şeması (ölçekli): o: {vx, vy0 (yukarı +), g, T (yere varış süresi), t (an), h0 (kule yüksekliği m; atış noktasının yerden yüksekliği), et (an etiketi)}
+  function hizFig(f, o) {
+    const vy0 = o.vy0, T = o.T, g = o.g, h0 = o.h0 || 0, Rm = o.vx * T, peak = vy0 > 0 ? vy0 * vy0 / (2 * g) : 0;
+    const s = Math.min(210 / Rm, 92 / Math.max(h0 + peak, 1e-9)), ang = Math.atan2(vy0, o.vx) * 180 / Math.PI;
+    const fig = f.svg(340, 184), yb = 138, Rs = s * Rm, h0s = s * h0, ta = Math.tan(ang * Math.PI / 180), c = h0s + Rs * ta, u = o.t / T;
+    const sl = Math.abs((-Rs * ta + 2 * c * u) / Rs), yp = yb - h0s - Rs * ta * u + c * u * u;
+    const K = Math.max(16, Math.min(34, (yb + 28 - yp) / Math.max(sl, 0.05)));
+    fig.add(f.atisYorungesi({ x0: 56, yb, R: Rs, aci: ang, h0: h0s, K, vek: [{ t: u, tur: "bilesen", et: "v", etx: "vₓ", ety: "vᵧ" }] }),
+      f.text(330, 14, o.et, { a: "end", cls: "b", halo: true }));
+    if (o.g10 === false) fig.add(f.text(330, 32, "g = " + o.gEt, { a: "end", cls: "mut", halo: true }));
+    return fig;
+  }
+  const tn = (a, b) => `abs(${a}) / ${b}`;
+  QB.add({
+    id: "fiz11-atis-hiz-yonu-tan", subject: "fizik", topic: "atis", grade: 11, level: 1,
+    aile: "atis-hiz-yonu",
+    unit: "", decimals: 2,
+    scenarios: [
+      { // k1 yatay atış: kayalıktan taş, t anında
+        vars: { hh: { values: [45, 80, 125] }, v0: { values: [10, 20, 40] }, t: { values: [1, 2, 3, 4] } },
+        where: [...DW("10 * t / v0", ["v0 / (10 * t)", "t / v0", "10 * t * v0", "10 * t / (v0 + 10 * t)"]), "5 * t * t < hh"],
+        answer: "10 * t / v0",
+        distractors: ["v0 / (10 * t)", "t / v0", "10 * t * v0", "10 * t / (v0 + 10 * t)"],
+        figure: (v, f) => hizFig(f, { vx: v.v0, vy0: 0, g: 10, T: Math.sqrt(v.hh / 5), t: v.t, h0: v.hh, et: "t = " + f.$("t") + " s" }),
+        text: X((w) => w("{hh} m yüksekliğindeki bir kayalığın ucundan yatay doğrultuda {v0} m/s süratle atılan bir taşın, atıldıktan {t} s sonraki hız vektörünün yatayla yaptığı açının tanjantı kaçtır? (g = 10 m/s²; hava direnci önemsizdir; taş bu sürede henüz yere çarpmamıştır.)",
+          "A stone is thrown horizontally at {v0} m/s from the edge of a {hh} m high cliff. What is the tangent of the angle that its velocity vector makes with the horizontal {t} s after the throw? (g = 10 m/s²; ignore air resistance; the stone has not yet hit the ground.)",
+          "Ein Stein wird von der Kante einer {hh} m hohen Klippe mit {v0} m/s waagerecht geworfen. Wie groß ist der Tangens des Winkels, den sein Geschwindigkeitsvektor {t} s nach dem Wurf mit der Waagerechten bildet? (g = 10 m/s²; Luftwiderstand vernachlässigen; der Stein ist noch nicht am Boden.)")),
+        steps: X((w) => [
+          w("Yatay hız sabit: vₓ = {v0} m/s. Düşey hız serbest düşme gibi: vᵧ = g·t = 10 · {t} = {=10*t} m/s.", "The horizontal velocity is constant: vₓ = {v0} m/s. The vertical velocity is that of free fall: vᵧ = g·t = 10 · {t} = {=10*t} m/s.", "Die horizontale Geschwindigkeit ist konstant: vₓ = {v0} m/s. Die vertikale ist die des freien Falls: vᵧ = g·t = 10 · {t} = {=10*t} m/s."),
+          w("tan θ = vᵧ / vₓ = {=10*t} / {v0} = {=10*t/v0:2}.", "tan θ = vᵧ / vₓ = {=10*t} / {v0} = {=10*t/v0:2}.", "tan θ = vᵧ / vₓ = {=10*t} / {v0} = {=10*t/v0:2}."),
+        ]),
+      },
+      { // k2 eğik atış: yerden, yükselirken ya da alçalırken
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", vx: "pick(s, 40, 30)", vy0: "pick(s, 30, 40)", t: { values: [1, 2, 5, 6, 7] } },
+        where: [...DW("abs(vy0 - 10 * t) / vx", ["abs(vy0 - 10 * t) / vy0", "vy0 / vx", "(vy0 + 10 * t) / vx", "abs(vy0 - 10 * t) / 50"]), "abs(vy0 - 10 * t) > 0", "t < 2 * vy0 / 10"],
+        answer: "abs(vy0 - 10 * t) / vx",
+        distractors: ["abs(vy0 - 10 * t) / vy0", "vy0 / vx", "(vy0 + 10 * t) / vx", "abs(vy0 - 10 * t) / 50"],
+        figure: (v, f) => hizFig(f, { vx: v.vx, vy0: v.vy0, g: 10, T: 2 * v.vy0 / 10, t: v.t, et: "t = " + f.$("t") + " s" }),
+        text: X((w) => w("Yerden yatayla {ang}° açı yapacak biçimde 50 m/s süratle atılan bir topun, atıldıktan {t} s sonraki hız vektörünün yatayla yaptığı (dar) açının tanjantı kaçtır? (g = 10 m/s²; sin 37° = 0,6, sin 53° = 0,8; hava direnci önemsizdir; top bu sürede henüz yere düşmemiştir.)",
+          "A ball is thrown from the ground at 50 m/s at {ang}° above the horizontal. What is the tangent of the (acute) angle that its velocity vector makes with the horizontal {t} s after the throw? (g = 10 m/s²; sin 37° = 0.6, sin 53° = 0.8; ignore air resistance; the ball has not yet landed.)",
+          "Ein Ball wird vom Boden mit 50 m/s unter {ang}° zur Waagerechten geworfen. Wie groß ist der Tangens des (spitzen) Winkels, den sein Geschwindigkeitsvektor {t} s nach dem Wurf mit der Waagerechten bildet? (g = 10 m/s²; sin 37° = 0,6, sin 53° = 0,8; Luftwiderstand vernachlässigen; der Ball ist noch nicht gelandet.)")),
+        steps: X((w) => [
+          w("Bileşenler: vₓ = {vx} m/s (sabit), v₀ᵧ = {vy0} m/s. t anında vᵧ = v₀ᵧ − g·t = {vy0} − 10 · {t} = {=vy0-10*t} m/s.", "Components: vₓ = {vx} m/s (constant), v₀ᵧ = {vy0} m/s. At time t: vᵧ = v₀ᵧ − g·t = {vy0} − 10 · {t} = {=vy0-10*t} m/s.", "Komponenten: vₓ = {vx} m/s (konstant), v₀ᵧ = {vy0} m/s. Zur Zeit t: vᵧ = v₀ᵧ − g·t = {vy0} − 10 · {t} = {=vy0-10*t} m/s."),
+          w("Açının tanjantı büyüklüklerin oranıdır: tan θ = |vᵧ| / vₓ = {=abs(vy0-10*t)} / {vx} = {=abs(vy0-10*t)/vx:2}.", "The tangent is the ratio of the magnitudes: tan θ = |vᵧ| / vₓ = {=abs(vy0-10*t)} / {vx} = {=abs(vy0-10*t)/vx:2}.", "Der Tangens ist das Verhältnis der Beträge: tan θ = |vᵧ| / vₓ = {=abs(vy0-10*t)} / {vx} = {=abs(vy0-10*t)/vx:2}."),
+        ]),
+      },
+      { // k3 kuleden aşağı doğru atış
+        vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", vx: "pick(s, 40, 30)", vyd: "pick(s, 30, 40)", T: { values: [2, 3, 4] }, t: { values: [1, 2, 3] }, hh: "vyd * T + 5 * T * T" },
+        where: [...DW("(vyd + 10 * t) / vx", ["vyd / vx", "10 * t / vx", "(vyd + 10 * t) / 50", "abs(vyd - 10 * t) / vx"]), "t < T"],
+        answer: "(vyd + 10 * t) / vx",
+        distractors: ["vyd / vx", "10 * t / vx", "(vyd + 10 * t) / 50", "abs(vyd - 10 * t) / vx"],
+        figure: (v, f) => hizFig(f, { vx: v.vx, vy0: -v.vyd, g: 10, T: v.T, t: v.t, h0: v.hh, et: "t = " + f.$("t") + " s" }),
+        text: X((w) => w("{hh} m yüksekliğindeki bir kulenin tepesinden bir taş, yatayın {ang}° altında aşağı doğru 50 m/s süratle atılıyor. Taşın atıldıktan {t} s sonraki hız vektörünün yatayla yaptığı açının tanjantı kaçtır? (g = 10 m/s²; sin 37° = 0,6, sin 53° = 0,8; hava direnci önemsizdir; taş bu sürede henüz yere çarpmamıştır.)",
+          "A stone is thrown from the top of a {hh} m high tower downwards at {ang}° below the horizontal at 50 m/s. What is the tangent of the angle that its velocity vector makes with the horizontal {t} s after the throw? (g = 10 m/s²; sin 37° = 0.6, sin 53° = 0.8; ignore air resistance; the stone has not yet hit the ground.)",
+          "Von der Spitze eines {hh} m hohen Turms wird ein Stein mit 50 m/s unter {ang}° unter der Waagerechten nach unten geworfen. Wie groß ist der Tangens des Winkels, den sein Geschwindigkeitsvektor {t} s nach dem Wurf mit der Waagerechten bildet? (g = 10 m/s²; sin 37° = 0,6, sin 53° = 0,8; Luftwiderstand vernachlässigen; der Stein ist noch nicht am Boden.)")),
+        steps: X((w) => [
+          w("Bileşenler: vₓ = {vx} m/s (sabit), ilk düşey hız aşağı yönde {vyd} m/s. Düşey hız aşağı doğru artar: vᵧ = {vyd} + 10 · {t} = {=vyd+10*t} m/s.", "Components: vₓ = {vx} m/s (constant), initial vertical velocity {vyd} m/s downwards. The downward vertical velocity grows: vᵧ = {vyd} + 10 · {t} = {=vyd+10*t} m/s.", "Komponenten: vₓ = {vx} m/s (konstant), vertikale Anfangsgeschwindigkeit {vyd} m/s nach unten. Die nach unten gerichtete vertikale Geschwindigkeit wächst: vᵧ = {vyd} + 10 · {t} = {=vyd+10*t} m/s."),
+          w("tan θ = vᵧ / vₓ = {=vyd+10*t} / {vx} = {=(vyd+10*t)/vx:2}.", "tan θ = vᵧ / vₓ = {=vyd+10*t} / {vx} = {=(vyd+10*t)/vx:2}.", "tan θ = vᵧ / vₓ = {=vyd+10*t} / {vx} = {=(vyd+10*t)/vx:2}."),
+        ]),
+      },
+      { // k4 baraj savağı: yere çarpma anı (yükseklikten)
+        vars: { h: { values: [20, 45, 80] }, v0: { values: [10, 20, 30, 40] } },
+        where: DW("sqrt(20 * h) / v0", ["v0 / sqrt(20 * h)", "sqrt(10 * h) / v0", "h / v0", "2 * sqrt(20 * h) / v0"]),
+        answer: "sqrt(20 * h) / v0",
+        distractors: ["v0 / sqrt(20 * h)", "sqrt(10 * h) / v0", "h / v0", "2 * sqrt(20 * h) / v0"],
+        figure: (v, f) => hizFig(f, { vx: v.v0, vy0: 0, g: 10, T: Math.sqrt(v.h / 5), t: Math.sqrt(v.h / 5) * 0.93, h0: v.h, et: FC(f, "yere çarpma anı", "moment of impact", "Aufprallmoment") }),
+        text: X((w) => w("Bir barajın savağından {v0} m/s süratle yatay olarak fışkıran su, savağın {h} m altındaki yatay zemine çarpıyor. Suyun zemine çarptığı andaki hız vektörünün yatayla yaptığı açının tanjantı kaçtır? (g = 10 m/s²; hava direnci önemsizdir.)",
+          "Water shoots horizontally at {v0} m/s from a dam's spillway and hits level ground {h} m below the spillway. What is the tangent of the angle that the water's velocity vector makes with the horizontal at the moment it hits the ground? (g = 10 m/s²; ignore air resistance.)",
+          "Wasser schießt mit {v0} m/s waagerecht aus dem Überlauf einer Staumauer und trifft auf ebenen Boden {h} m unterhalb des Überlaufs. Wie groß ist der Tangens des Winkels, den der Geschwindigkeitsvektor des Wassers im Moment des Aufpralls mit der Waagerechten bildet? (g = 10 m/s²; Luftwiderstand vernachlässigen.)")),
+        steps: X((w) => [
+          w("Düşme süresi: h = ½·g·t² → t = √(2h / g) = √({=2*h/10:2}) = {=sqrt(h/5):2} s; çarpmada vᵧ = g·t = {=10*sqrt(h/5):2} m/s.", "Fall time: h = ½·g·t² → t = √(2h / g) = √({=2*h/10:2}) = {=sqrt(h/5):2} s; at impact vᵧ = g·t = {=10*sqrt(h/5):2} m/s.", "Fallzeit: h = ½·g·t² → t = √(2h / g) = √({=2*h/10:2}) = {=sqrt(h/5):2} s; beim Aufprall vᵧ = g·t = {=10*sqrt(h/5):2} m/s."),
+          w("tan θ = vᵧ / vₓ = {=sqrt(20*h):2} / {v0} = {=sqrt(20*h)/v0:2}.", "tan θ = vᵧ / vₓ = {=sqrt(20*h):2} / {v0} = {=sqrt(20*h)/v0:2}.", "tan θ = vᵧ / vₓ = {=sqrt(20*h):2} / {v0} = {=sqrt(20*h)/v0:2}."),
+        ]),
+      },
+      { // k5 Ay yüzeyi: yatay atış, g = 1,6
+        vars: { v0: { values: [8, 16] }, t: { values: [2.5, 5, 7.5] }, hh: { values: [80] } },
+        where: DW("1.6 * t / v0", ["10 * t / v0", "v0 / (1.6 * t)", "1.6 * t * v0", "t / v0"]),
+        answer: "1.6 * t / v0",
+        distractors: ["10 * t / v0", "v0 / (1.6 * t)", "1.6 * t * v0", "t / v0"],
+        figure: (v, f) => hizFig(f, { vx: v.v0, vy0: 0, g: 1.6, T: 10, t: v.t, h0: v.hh, et: "t = " + f.$("t") + " s", g10: false, gEt: "1,6 m/s²" }),
+        text: X((w) => w("Ay yüzeyinde (g ≈ 1,6 m/s²), {hh} m yüksekliğindeki bir tepenin kenarından bir astronot, küçük bir taşı yatay doğrultuda {v0} m/s süratle fırlatıyor. Taşın atıldıktan {t} s sonraki hız vektörünün yatayla yaptığı açının tanjantı kaçtır? (Atmosfer yoktur; taş bu sürede henüz yere çarpmamıştır.)",
+          "On the Moon's surface (g ≈ 1.6 m/s²) an astronaut throws a small stone horizontally at {v0} m/s from the edge of a {hh} m high hill. What is the tangent of the angle that the stone's velocity vector makes with the horizontal {t} s after the throw? (No atmosphere; the stone has not yet hit the ground.)",
+          "Auf der Mondoberfläche (g ≈ 1,6 m/s²) wirft ein Astronaut von der Kante eines {hh} m hohen Hügels einen kleinen Stein mit {v0} m/s waagerecht. Wie groß ist der Tangens des Winkels, den der Geschwindigkeitsvektor des Steins {t} s nach dem Wurf mit der Waagerechten bildet? (Keine Atmosphäre; der Stein ist noch nicht am Boden.)")),
+        steps: X((w) => [
+          w("Ay'daki çekim ivmesiyle: vᵧ = g·t = 1,6 · {t} = {=1.6*t:2} m/s; yatay hız sabit: vₓ = {v0} m/s.", "With the lunar gravitational acceleration: vᵧ = g·t = 1.6 · {t} = {=1.6*t:2} m/s; the horizontal velocity is constant: vₓ = {v0} m/s.", "Mit der Mondfallbeschleunigung: vᵧ = g·t = 1,6 · {t} = {=1.6*t:2} m/s; die horizontale Geschwindigkeit ist konstant: vₓ = {v0} m/s."),
+          w("tan θ = {=1.6*t:2} / {v0} = {=1.6*t/v0:2}.", "tan θ = {=1.6*t:2} / {v0} = {=1.6*t/v0:2}.", "tan θ = {=1.6*t:2} / {v0} = {=1.6*t/v0:2}."),
+        ]),
+      },
+    ],
+  });
+
+  // ---------- açık uçlu: t anındaki hız bileşenleri, sürat, yön ve gerekçe ----------
+  QB.add({
+    id: "yazili-atis-hiz-yonu", subject: "fizik", topic: "atis", grade: 11, level: 2,
+    aile: "atis-hiz-yonu", type: "yazili", skills: ["hesap", "gerekce"],
+    parts: [
+      { kind: "number", points: 2, unit: "m/s", answer: "vx", decimals: 2,
+        text: L3("t anında hız vektörünün yatay bileşeninin büyüklüğü kaç m/s'dir?", "What is the magnitude of the horizontal component of the velocity vector at time t, in m/s?", "Wie groß ist der Betrag der horizontalen Komponente des Geschwindigkeitsvektors zur Zeit t, in m/s?"),
+        partial: [{ points: 1, text: L3("Yatay doğrultuda ivme olmadığını (hava direnci yok) belirtir.", "States that there is no horizontal acceleration (no air resistance).", "Stellt fest, dass es keine horizontale Beschleunigung gibt (kein Luftwiderstand).") }],
+        solution: L3("Yatayda net kuvvet yoktur; vₓ sabittir: vₓ = {vx} m/s", "There is no net horizontal force; vₓ is constant: vₓ = {vx} m/s", "Horizontal wirkt keine Nettokraft; vₓ ist konstant: vₓ = {vx} m/s") },
+      { kind: "number", points: 2, unit: "m/s", answer: "abs(vy0 - g * t)", decimals: 2,
+        text: L3("t anında hız vektörünün düşey bileşeninin büyüklüğü kaç m/s'dir?", "What is the magnitude of the vertical component of the velocity vector at time t, in m/s?", "Wie groß ist der Betrag der vertikalen Komponente des Geschwindigkeitsvektors zur Zeit t, in m/s?"),
+        partial: [{ points: 1, text: L3("vᵧ = v₀ᵧ − g·t bağıntısını (yönlere dikkat ederek) yazar.", "Writes vᵧ = v₀ᵧ − g·t (taking care of the directions).", "Schreibt vᵧ = v₀ᵧ − g·t (unter Beachtung der Richtungen).") }],
+        solution: L3("vᵧ = v₀ᵧ − g·t = {vy0} − {g}·{t} = {=vy0-g*t:2} m/s (işaret yönü gösterir) → büyüklük {=abs(vy0-g*t):2} m/s", "vᵧ = v₀ᵧ − g·t = {vy0} − {g}·{t} = {=vy0-g*t:2} m/s (the sign gives the direction) → magnitude {=abs(vy0-g*t):2} m/s", "vᵧ = v₀ᵧ − g·t = {vy0} − {g}·{t} = {=vy0-g*t:2} m/s (das Vorzeichen gibt die Richtung an) → Betrag {=abs(vy0-g*t):2} m/s") },
+      { kind: "number", points: 2, unit: "m/s", answer: "sqrt(vx * vx + (vy0 - g * t) ^ 2)", decimals: 2,
+        text: L3("t anında cismin sürati kaç m/s'dir?", "What is the speed of the object at time t, in m/s?", "Wie groß ist die Geschwindigkeit des Körpers zur Zeit t, in m/s?"),
+        partial: [{ points: 1, text: L3("v = √(vₓ² + vᵧ²) bağıntısını yazar.", "Writes v = √(vₓ² + vᵧ²).", "Schreibt v = √(vₓ² + vᵧ²).") }],
+        solution: L3("v = √(vₓ² + vᵧ²) = √({vx}² + {=abs(vy0-g*t):2}²) = {=sqrt(vx*vx+(vy0-g*t)^2):2} m/s", "v = √(vₓ² + vᵧ²) = √({vx}² + {=abs(vy0-g*t):2}²) = {=sqrt(vx*vx+(vy0-g*t)^2):2} m/s", "v = √(vₓ² + vᵧ²) = √({vx}² + {=abs(vy0-g*t):2}²) = {=sqrt(vx*vx+(vy0-g*t)^2):2} m/s") },
+      { kind: "number", points: 2, unit: "", answer: "abs(vy0 - g * t) / vx", decimals: 2,
+        text: L3("t anında hız vektörünün yatayla yaptığı (dar) açının tanjantı kaçtır?", "What is the tangent of the (acute) angle that the velocity vector makes with the horizontal at time t?", "Wie groß ist der Tangens des (spitzen) Winkels, den der Geschwindigkeitsvektor zur Zeit t mit der Waagerechten bildet?"),
+        partial: [{ points: 1, text: L3("tan θ = |vᵧ| / vₓ bağıntısını yazar.", "Writes tan θ = |vᵧ| / vₓ.", "Schreibt tan θ = |vᵧ| / vₓ.") }],
+        solution: L3("tan θ = |vᵧ| / vₓ = {=abs(vy0-g*t):2} / {vx} = {=abs(vy0-g*t)/vx:2}", "tan θ = |vᵧ| / vₓ = {=abs(vy0-g*t):2} / {vx} = {=abs(vy0-g*t)/vx:2}", "tan θ = |vᵧ| / vₓ = {=abs(vy0-g*t):2} / {vx} = {=abs(vy0-g*t)/vx:2}") },
+      { kind: "select", points: 1,
+        text: L3("Cisim 1 s daha uçsaydı (yere çarpmadan), hız vektörünün yatayla yaptığı açının tanjantı nasıl değişirdi?", "If the object flew one second longer (without hitting the ground), how would the tangent of the angle between the velocity vector and the horizontal change?", "Wie würde sich der Tangens des Winkels zwischen Geschwindigkeitsvektor und Waagerechter ändern, wenn der Körper (ohne Aufprall) eine Sekunde länger flöge?"),
+        change: { before: "abs(vy0 - g * t) / vx", after: "abs(vy0 - g * (t + 1)) / vx" },
+        solution: L3("Yatay hız sabit kalırken düşey hızın büyüklüğü artmaya devam eder (alçalan cisimde); bu yüzden tan θ artar.", "While the horizontal velocity stays constant, the magnitude of the vertical velocity keeps growing (for a descending object), so tan θ increases.", "Während die horizontale Geschwindigkeit konstant bleibt, wächst der Betrag der vertikalen Geschwindigkeit weiter (beim fallenden Körper); deshalb nimmt tan θ zu.") },
+      { kind: "text",
+        text: L3("Bir arkadaşınız “Cisim aşağı doğru hızlandıkça yatay hızı da artar; bu yüzden hız vektörü giderek daha dik olur.” diyor. Bu görüşün doğru ve yanlış yanlarını, 1. ve 2. maddelerdeki sonuçlarınızı kullanarak açıklayınız.", "A classmate says: “As the object speeds up downwards, its horizontal velocity increases too, which is why the velocity vector gets steeper.” Explain which parts of this are right and which are wrong, using your results from parts 1 and 2.", "Ein Mitschüler sagt: „Während der Körper nach unten schneller wird, nimmt auch seine horizontale Geschwindigkeit zu, deshalb wird der Geschwindigkeitsvektor immer steiler.“ Erkläre mit deinen Ergebnissen aus den Teilen 1 und 2, was daran richtig und was falsch ist."),
+        model: L3("Vektörün giderek dikleşmesi doğrudur, ama gerekçe yanlıştır. Yatay hız artmaz: hava direnci yokken yatayda kuvvet olmadığından vₓ = {vx} m/s sabit kalır. Dikleşme düşey bileşenin büyüklüğünün aşağı yönde artmasından gelir (t anında {=abs(vy0-g*t):2} m/s). Oran |vᵧ| / vₓ büyüdüğü için tan θ = {=abs(vy0-g*t)/vx:2} değeri artar; sürat ise √(vₓ² + vᵧ²) = {=sqrt(vx*vx+(vy0-g*t)^2):2} m/s olarak artar.", "The vector does get steeper, but the reason is wrong. The horizontal velocity does not increase: with no air resistance there is no horizontal force, so vₓ = {vx} m/s stays constant. The steepening comes from the magnitude of the vertical component growing downwards ({=abs(vy0-g*t):2} m/s at time t). Because the ratio |vᵧ| / vₓ grows, tan θ = {=abs(vy0-g*t)/vx:2} increases; the speed √(vₓ² + vᵧ²) = {=sqrt(vx*vx+(vy0-g*t)^2):2} m/s increases as well.", "Der Vektor wird zwar steiler, aber die Begründung ist falsch. Die horizontale Geschwindigkeit nimmt nicht zu: ohne Luftwiderstand gibt es keine horizontale Kraft, vₓ = {vx} m/s bleibt konstant. Das Steilerwerden kommt vom Wachsen des Betrags der vertikalen Komponente nach unten ({=abs(vy0-g*t):2} m/s zur Zeit t). Da das Verhältnis |vᵧ| / vₓ wächst, nimmt tan θ = {=abs(vy0-g*t)/vx:2} zu; auch der Betrag √(vₓ² + vᵧ²) = {=sqrt(vx*vx+(vy0-g*t)^2):2} m/s wächst."),
+        rubric: [
+          { points: 1, text: L3("Dikleşmenin doğru, yatay hızın artması gerekçesinin yanlış olduğunu belirtir.", "States that the steepening is right but the claim of increasing horizontal velocity is wrong.", "Stellt fest, dass das Steilerwerden stimmt, die Behauptung einer zunehmenden Horizontalgeschwindigkeit aber falsch ist.") },
+          { points: 1, text: L3("Yatay hızın sabit kaldığını (yatayda kuvvet yok) gerekçelendirir.", "Justifies that the horizontal velocity stays constant (no horizontal force).", "Begründet, dass die horizontale Geschwindigkeit konstant bleibt (keine horizontale Kraft).") },
+          { points: 1, text: L3("Dikleşmeyi düşey bileşenin artmasıyla (tan θ = |vᵧ| / vₓ) açıklar.", "Explains the steepening by the growing vertical component (tan θ = |vᵧ| / vₓ).", "Erklärt das Steilerwerden durch die wachsende vertikale Komponente (tan θ = |vᵧ| / vₓ).") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 kayalıktan taş
+        vars: { vx: { values: [10, 20, 30] }, vy0: { values: [0] }, g: { values: [10] }, t: { values: [2, 3] }, hh: { values: [80, 125] } },
+        figure: (v, f) => hizFig(f, { vx: v.vx, vy0: 0, g: 10, T: Math.sqrt(v.hh / 5), t: v.t, h0: v.hh, et: "t = " + f.$("t") + " s" }),
+        text: X((w) => w("{hh} m yüksekliğindeki bir kayalığın ucundan yatay doğrultuda {vx} m/s süratle bir taş atılıyor. Atıldıktan t = {t} s sonraki hareketi (g = {g} m/s², hava direnci yok) inceleyerek aşağıdaki soruları cevaplayınız.", "A stone is thrown horizontally at {vx} m/s from the edge of a {hh} m high cliff. Examine its motion at t = {t} s after the throw (g = {g} m/s², no air resistance) and answer the following questions.", "Von der Kante einer {hh} m hohen Klippe wird ein Stein mit {vx} m/s waagerecht geworfen. Untersuche seine Bewegung zur Zeit t = {t} s nach dem Wurf (g = {g} m/s², kein Luftwiderstand) und beantworte die folgenden Fragen.")),
+      },
+      { // k2 eğik atış, tepeden sonra
+        vars: { vx: { values: [40] }, vy0: { values: [30] }, g: { values: [10] }, t: { values: [5, 6] } },
+        figure: (v, f) => hizFig(f, { vx: 40, vy0: 30, g: 10, T: 6, t: v.t, et: "t = " + f.$("t") + " s" }),
+        text: X((w) => w("Yerden yatayla 37° açıyla 50 m/s süratle bir top atılıyor (vₓ = {vx} m/s, v₀ᵧ = {vy0} m/s). Topun tepe noktasını geçtikten sonra, atıldıktan t = {t} s sonraki hareketini (g = {g} m/s², hava direnci yok) inceleyerek aşağıdaki soruları cevaplayınız.", "A ball is thrown from the ground at 50 m/s at 37° above the horizontal (vₓ = {vx} m/s, v₀ᵧ = {vy0} m/s). Examine its motion at t = {t} s after the throw, after it has passed the top (g = {g} m/s², no air resistance), and answer the following questions.", "Ein Ball wird vom Boden mit 50 m/s unter 37° zur Waagerechten geworfen (vₓ = {vx} m/s, v₀ᵧ = {vy0} m/s). Untersuche seine Bewegung zur Zeit t = {t} s nach dem Wurf, nachdem er den Scheitel passiert hat (g = {g} m/s², kein Luftwiderstand), und beantworte die folgenden Fragen.")),
+      },
+      { // k3 kuleden aşağı atış
+        vars: { vx: { values: [30, 40] }, vy0: { values: [-30, -40] }, g: { values: [10] }, t: { values: [1, 2] } },
+        where: "(vx == 40 and vy0 == -30) or (vx == 30 and vy0 == -40)",
+        figure: (v, f) => hizFig(f, { vx: v.vx, vy0: v.vy0, g: 10, T: 3, t: v.t, h0: -v.vy0 * 3 + 45, et: "t = " + f.$("t") + " s" }),
+        text: X((w) => w("Bir kulenin tepesinden bir taş, yatayın altında aşağı doğru 50 m/s süratle atılıyor (vₓ = {vx} m/s, düşey bileşen aşağı yönde {=abs(vy0)} m/s). Atıldıktan t = {t} s sonraki hareketini (g = {g} m/s², hava direnci yok; taş henüz yere çarpmamıştır) inceleyerek aşağıdaki soruları cevaplayınız.", "A stone is thrown from the top of a tower downwards at 50 m/s below the horizontal (vₓ = {vx} m/s, vertical component {=abs(vy0)} m/s downwards). Examine its motion at t = {t} s after the throw (g = {g} m/s², no air resistance; the stone has not yet hit the ground) and answer the following questions.", "Von der Spitze eines Turms wird ein Stein mit 50 m/s unter der Waagerechten nach unten geworfen (vₓ = {vx} m/s, vertikale Komponente {=abs(vy0)} m/s nach unten). Untersuche seine Bewegung zur Zeit t = {t} s nach dem Wurf (g = {g} m/s², kein Luftwiderstand; der Stein ist noch nicht am Boden) und beantworte die folgenden Fragen.")),
+      },
+      { // k4 Ay yatay atışı
+        vars: { vx: { values: [8, 16] }, vy0: { values: [0] }, g: { values: [1.6] }, t: { values: [5, 7.5] } },
+        figure: (v, f) => hizFig(f, { vx: v.vx, vy0: 0, g: 1.6, T: 10, t: v.t, h0: 80, et: "t = " + f.$("t") + " s", g10: false, gEt: "1,6 m/s²" }),
+        text: X((w) => w("Ay yüzeyinde 80 m yüksekliğindeki bir tepenin kenarından bir astronot taşı yatay doğrultuda {vx} m/s süratle fırlatıyor. Atıldıktan t = {t} s sonraki hareketini (g = {g} m/s², atmosfer yok) inceleyerek aşağıdaki soruları cevaplayınız.", "On the Moon an astronaut throws a stone horizontally at {vx} m/s from the edge of an 80 m high hill. Examine its motion at t = {t} s after the throw (g = {g} m/s², no atmosphere) and answer the following questions.", "Auf dem Mond wirft ein Astronaut von der Kante eines 80 m hohen Hügels einen Stein mit {vx} m/s waagerecht. Untersuche seine Bewegung zur Zeit t = {t} s nach dem Wurf (g = {g} m/s², keine Atmosphäre) und beantworte die folgenden Fragen.")),
+      },
+      { // k5 uçaktan bırakılan yardım paketi
+        vars: { vx: { values: [60, 80, 100] }, vy0: { values: [0] }, g: { values: [10] }, t: { values: [4, 6, 8] } },
+        figure: (v, f) => hizFig(f, { vx: v.vx, vy0: 0, g: 10, T: 10, t: v.t, h0: 500, et: "t = " + f.$("t") + " s" }),
+        text: X((w) => w("500 m yükseklikte yatay doğrultuda {vx} m/s sabit hızla uçan bir yardım uçağından bir paket bırakılıyor. Paketin bırakıldıktan t = {t} s sonraki hareketini (g = {g} m/s², hava direnci yok; paket henüz yere ulaşmamıştır) yer gözlemcisine göre inceleyerek aşağıdaki soruları cevaplayınız.", "A package is released from a relief aircraft flying horizontally at a constant {vx} m/s at a height of 500 m. Examine its motion relative to an observer on the ground at t = {t} s after release (g = {g} m/s², no air resistance; the package has not reached the ground yet) and answer the following questions.", "Aus einem in 500 m Höhe mit konstant {vx} m/s waagerecht fliegenden Hilfsflugzeug wird ein Paket abgeworfen. Untersuche seine Bewegung relativ zu einem Beobachter am Boden zur Zeit t = {t} s nach dem Abwurf (g = {g} m/s², kein Luftwiderstand; das Paket hat den Boden noch nicht erreicht) und beantworte die folgenden Fragen.")),
+      },
+    ],
+  });
+
 })();

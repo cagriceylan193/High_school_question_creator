@@ -643,4 +643,6 @@ QB.curriculum({
   "fiz11-atis-iki-gecis-ilk-hiz": 11,  // FİZ.11.1.3 atışlar
   "fiz11-atis-iki-gecis-yukseklik": 11,  // FİZ.11.1.3 atışlar
   "yazili-atis-iki-gecis": 11,  // FİZ.11.1.3 atışlar
+  "fiz11-atis-hiz-yonu-tan": 11,  // FİZ.11.1.3 atışlar
+  "yazili-atis-hiz-yonu": 11,  // FİZ.11.1.3 atışlar
 });
