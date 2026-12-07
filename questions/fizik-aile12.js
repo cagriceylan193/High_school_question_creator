@@ -198,4 +198,102 @@
     });
   }
 
+  // ---------- Aile "kuvvet-etki-tepki" (11 | kuvvet, kolay): Newton'un 3. yasası, kuvvet çiftinin eşitliği ----------
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    QB.add({
+      id: "fiz11-kuvvet-etki-tepki-ivme-kolay", subject: "fizik", topic: "kuvvet", grade: 11, level: 1,
+      aile: "kuvvet-etki-tepki",
+      unit: "N", decimals: 1,
+      scenarios: [
+        { // k1 iki patenci birbirini itiyor: a2 = m1·a1 / m2
+          vars: { m1: { values: [40, 50, 60, 80] }, m2: { values: [50, 60, 80] }, a1: { values: [1, 1.5, 2, 3] } },
+          where: "m1 != m2 and abs(m1 * a1 / m2 * 10 - round(m1 * a1 / m2 * 10)) < 0.000001",
+          answer: "m1 * a1 / m2", decimals: 1, unit: "m/s²",
+          distractors: ["m2 * a1 / m1", "a1", "m1 * a1", "(m1 + m2) * a1 / m2"],
+          figure: (v, f) => {
+            const s = f.svg(320, 138), h1 = 28 + v.m1 * 0.45, h2 = 28 + v.m2 * 0.45, x1 = 120, x2 = x1 + 0.35 * (h1 + h2), a2 = v.m1 * v.a1 / v.m2;
+            s.add(f.zemin("buz", 20, 300, 104), f.kisi(x1, 104, h1, 1), f.kisi(x2, 104, h2, -1), f.text(x1, 128, "m₁ = " + f.$("m1") + " kg", { halo: true }), f.text(x2 + 40, 128, "m₂ = " + f.$("m2") + " kg", { halo: true }),
+              f.arrow(x1 - 8, 30, x1 - 8 - 16 * v.a1, 30, "acc", 9), f.text(x1 - 6, 14, "a₁ = " + f.$("a1") + " m/s²", { a: "end", halo: true }), f.arrow(x2 + 8, 30, x2 + 8 + 16 * a2, 30, "acc", 9), f.text(x2 + 6, 14, "a₂ = ?", { a: "start", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Sürtünmesiz buz pistinde yan yana duran m₁ = {m1} kg ve m₂ = {m2} kg kütleli iki patenci, birbirlerini iterek ayrılıyor. İtme sırasında birinci patencinin ivmesi {a1} m/s² büyüklüğündedir. İkinci patencinin ivmesi kaç m/s²'dir?",
+            "Two skaters of masses m₁ = {m1} kg and m₂ = {m2} kg stand side by side on a frictionless ice rink and push each other apart. During the push the first skater's acceleration has a magnitude of {a1} m/s². What is the acceleration of the second skater, in m/s²?",
+            "Zwei Eisläufer mit den Massen m₁ = {m1} kg und m₂ = {m2} kg stehen nebeneinander auf einer reibungsfreien Eisbahn und stoßen sich voneinander ab. Beim Abstoßen hat der erste Eisläufer eine Beschleunigung vom Betrag {a1} m/s². Wie groß ist die Beschleunigung des zweiten Eisläufers in m/s²?")),
+          steps: X((w) => [
+            w("Etki-tepki: iki patenci birbirine eşit büyüklükte, zıt yönlü kuvvet uygular: m₁·a₁ = m₂·a₂.", "Action–reaction: the skaters exert forces of equal magnitude and opposite direction on each other: m₁·a₁ = m₂·a₂.", "Actio–Reactio: die Eisläufer üben betragsgleiche, entgegengesetzte Kräfte aufeinander aus: m₁·a₁ = m₂·a₂."),
+            w("a₂ = m₁·a₁ / m₂ = {m1} · {a1} / {m2} = {=m1*a1/m2:1} m/s².", "a₂ = m₁·a₁ / m₂ = {m1} · {a1} / {m2} = {=m1*a1/m2:1} m/s².", "a₂ = m₁·a₁ / m₂ = {m1} · {a1} / {m2} = {=m1*a1/m2:1} m/s².")]),
+        },
+        { // k2 yayla bağlı iki araba bırakılıyor
+          vars: { m1: { values: [1, 2, 3] }, m2: { values: [2, 4, 6] }, a1: { values: [2, 4, 6] } },
+          where: "m1 != m2 and abs(m1 * a1 / m2 * 10 - round(m1 * a1 / m2 * 10)) < 0.000001",
+          answer: "m1 * a1 / m2", decimals: 1, unit: "m/s²",
+          distractors: ["m2 * a1 / m1", "a1", "m1 * a1", "(m1 + m2) * a1 / m1"],
+          figure: (v, f) => {
+            const s = f.svg(320, 130), w1 = 34 + v.m1 * 10, w2 = 34 + v.m2 * 10, xm = 160, a2 = v.m1 * v.a1 / v.m2;
+            s.add(f.zemin("plain", 20, 300, 100), f.nesne("cart", xm - 14 - w1, 66, w1, 34, "m₁"), f.nesne("cart", xm + 14, 66, w2, 34, "m₂"), f.yayCiz(xm - 14, 84, xm + 14, 84, 4, 6),
+              f.arrow(xm - 14 - w1 / 2, 46, xm - 14 - w1 / 2 - 14 * v.a1, 46, "acc", 9), f.text(xm - 14 - w1 / 2 - 14 * v.a1, 30, "a₁ = " + f.$("a1") + " m/s²", { a: "start", halo: true }),
+              f.arrow(xm + 14 + w2 / 2, 46, xm + 14 + w2 / 2 + 14 * a2, 46, "acc", 9), f.text(xm + 14 + w2 / 2 + 14 * a2, 30, "a₂ = ?", { a: "end", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Sürtünmesiz bir rayda duran m₁ = {m1} kg ve m₂ = {m2} kg kütleli iki araba arasına sıkıştırılmış hafif bir yay konulmuştur. Arabalar serbest bırakıldığında yay uzanırken birinci arabanın ivmesi {a1} m/s² büyüklüğünde oluyor. İkinci arabanın ivmesi kaç m/s²'dir?",
+            "A light compressed spring is placed between two carts of masses m₁ = {m1} kg and m₂ = {m2} kg at rest on a frictionless track. When the carts are released and the spring extends, the first cart accelerates with a magnitude of {a1} m/s². What is the acceleration of the second cart, in m/s²?",
+            "Zwischen zwei ruhenden Wagen der Massen m₁ = {m1} kg und m₂ = {m2} kg auf einer reibungsfreien Schiene sitzt eine leichte, zusammengedrückte Feder. Beim Loslassen und Entspannen der Feder beschleunigt der erste Wagen mit dem Betrag {a1} m/s². Wie groß ist die Beschleunigung des zweiten Wagens in m/s²?")),
+          steps: X((w) => [
+            w("Yay iki arabaya aynı büyüklükte, zıt yönlü kuvvet uygular (etki-tepki): m₁·a₁ = m₂·a₂.", "The spring pushes the two carts with forces of equal magnitude in opposite directions (action–reaction): m₁·a₁ = m₂·a₂.", "Die Feder drückt beide Wagen mit betragsgleichen, entgegengesetzten Kräften (Actio–Reactio): m₁·a₁ = m₂·a₂."),
+            w("a₂ = m₁·a₁ / m₂ = {m1} · {a1} / {m2} = {=m1*a1/m2:1} m/s².", "a₂ = m₁·a₁ / m₂ = {m1} · {a1} / {m2} = {=m1*a1/m2:1} m/s².", "a₂ = m₁·a₁ / m₂ = {m1} · {a1} / {m2} = {=m1*a1/m2:1} m/s².")]),
+        },
+        { // k3 astronot duvarı iterken: duvara uyguladığı kuvvet = m·a
+          vars: { m: { values: [70, 80, 90] }, a: { values: [1, 1.5, 2, 2.5] } },
+          answer: "m * a", decimals: 0, unit: "N",
+          distractors: ["m * a * 2", "m * 10", "m / a", "m * (a + 10)"],
+          figure: (v, f) => {
+            const s = f.svg(320, 130);
+            s.add(f.duvar(70, 14, 116, -1), f.kisi(70 + 0.35 * (30 + v.m * 0.4) + 3, 112, 30 + v.m * 0.4, -1), f.arrow(150, 60, 220, 60, "acc", 9), f.text(185, 46, "a = " + f.$("a") + " m/s²", { halo: true }), f.text(240, 100, "m = " + f.$("m") + " kg", { a: "start", cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Uzay istasyonunun içinde yüzen {m} kg kütleli bir astronot, ayaklarıyla istasyonun duvarını iterek duvardan uzaklaşıyor ve itme sırasında {a} m/s² büyüklüğünde ivme kazanıyor. Astronotun duvara uyguladığı kuvvetin büyüklüğü kaç N'dur?",
+            "An astronaut of mass {m} kg floating inside a space station pushes off the station wall with her feet and gains an acceleration of {a} m/s² during the push. What is the magnitude of the force the astronaut exerts on the wall, in N?",
+            "Eine Astronautin der Masse {m} kg schwebt in einer Raumstation und stößt sich mit den Füßen von der Wand ab; beim Abstoßen erfährt sie eine Beschleunigung von {a} m/s². Wie groß ist die Kraft, die sie auf die Wand ausübt, in N?")),
+          steps: X((w) => [
+            w("Duvarın astronota uyguladığı kuvvet F = m·a = {m} · {a} = {=m*a:0} N.", "The force of the wall on the astronaut is F = m·a = {m} · {a} = {=m*a:0} N.", "Die Kraft der Wand auf die Astronautin ist F = m·a = {m} · {a} = {=m*a:0} N."),
+            w("Etki-tepki kuvvetleri eşit büyüklüktedir: astronotun duvara uyguladığı kuvvet de {=m*a:0} N'dur.", "Action and reaction forces have equal magnitude: the astronaut pushes on the wall with {=m*a:0} N as well.", "Actio und Reactio sind betragsgleich: die Astronautin drückt ebenfalls mit {=m*a:0} N auf die Wand.")]),
+        },
+        { // k4 dinamometrenin iki ucundan çekme
+          vars: { F: { values: [30, 40, 50, 60] } },
+          answer: "F", decimals: 0, unit: "N",
+          distractors: ["2 * F", "F / 2", "F + 20", "3 * F / 2"],
+          figure: (v, f) => {
+            const s = f.svg(320, 130), yr = 100 - 0.68 * 56;
+            s.add(f.zemin("plain", 20, 300, 100), f.kisi(50, 100, 56, 1), f.kisi(270, 100, 56, -1), f.line(70, yr, 105, yr), f.rect(105, yr - 10, 110, 20, "obj", 4), f.text(160, yr, FC(f, "dinamometre", "spring scale", "Federwaage"), { size: 10 }), f.line(215, yr, 250, yr),
+              f.arrow(100, 38, 60, 38, "acc", 8), f.text(80, 26, "F = " + f.$("F") + " N", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Yatay bir dinamometrenin bir ucunu bir öğrenci sola doğru {F} N'luk kuvvetle çekiyor; dinamometrenin diğer ucunu ise karşıdaki öğrenci sağa doğru çekiyor ve sistem durgun kalıyor. Dinamometrenin gösterdiği değer kaç N'dur?",
+            "One student pulls one end of a horizontal spring scale to the left with a force of {F} N; the student opposite pulls the other end to the right, and the system stays at rest. What does the spring scale read, in N?",
+            "Eine Schülerin zieht am einen Ende einer waagerechten Federwaage mit einer Kraft von {F} N nach links; der Schüler gegenüber zieht am anderen Ende nach rechts, und das System bleibt in Ruhe. Was zeigt die Federwaage in N an?")),
+          steps: X((w) => [
+            w("Dinamometre durgun: uçlarındaki iki çekme kuvveti eşit ve zıt yönlüdür (F₁ = F₂ = {F} N).", "The scale is at rest: the two pulls on its ends are equal and opposite (F₁ = F₂ = {F} N).", "Die Federwaage ruht: die beiden Zugkräfte an den Enden sind gleich groß und entgegengesetzt (F₁ = F₂ = {F} N)."),
+            w("Dinamometre yalnız bir ucundaki kuvveti gösterir: okuma {F} N (iki kuvvetin toplamı değil).", "A spring scale shows the force at one end only: the reading is {F} N (not the sum of the two forces).", "Eine Federwaage zeigt nur die Kraft an einem Ende: die Anzeige beträgt {F} N (nicht die Summe beider Kräfte).")]),
+        },
+        { // k5 Dünya–elma çifti
+          vars: { m: { values: [0.2, 0.3, 0.4, 0.5] } },
+          answer: "m * 10", decimals: 1, unit: "N",
+          distractors: ["m", "m / 10", "m * 10 + 10", "m * 100"],
+          figure: (v, f) => {
+            const s = f.svg(320, 130), r = 6 + v.m * 16;
+            s.add(f.circle(160, 250, 160), f.top(160, 36, r, ""), f.arrow(160, 36 + r + 4, 160, 76, "ln", 8), f.text(184, 36, "m = " + f.$("m") + " kg", { a: "start", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Ağacından kopup serbest düşen {m} kg kütleli bir elmayı Dünya aşağı doğru çekiyor. Elmanın Dünya'ya uyguladığı çekim kuvvetinin büyüklüğü kaç N'dur? (g = 10 m/s²)",
+            "An apple of mass {m} kg breaks off its tree and falls freely; the Earth pulls it downward. What is the magnitude of the gravitational force the apple exerts on the Earth, in N? (g = 10 m/s²)",
+            "Ein Apfel der Masse {m} kg löst sich vom Baum und fällt frei; die Erde zieht ihn nach unten. Wie groß ist die Gravitationskraft, die der Apfel auf die Erde ausübt, in N? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Dünya'nın elmaya uyguladığı kuvvet elmanın ağırlığıdır: W = m·g = {m} · 10 = {=m*10:1} N.", "The Earth's force on the apple is its weight: W = m·g = {m} · 10 = {=m*10:1} N.", "Die Kraft der Erde auf den Apfel ist seine Gewichtskraft: W = m·g = {m} · 10 = {=m*10:1} N."),
+            w("Etki-tepki: elma da Dünya'yı aynı büyüklükte, zıt yönlü bir kuvvetle çeker: {=m*10:1} N.", "Action–reaction: the apple pulls the Earth with a force of the same magnitude in the opposite direction: {=m*10:1} N.", "Actio–Reactio: der Apfel zieht die Erde mit einer gleich großen, entgegengesetzten Kraft: {=m*10:1} N.")]),
+        },
+      ],
+    });
+  }
+
 })();

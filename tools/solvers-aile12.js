@@ -31,5 +31,14 @@ S["yazili-kuvvet-surtunme-ivme"] = (() => {
     2: (s) => { const d = durum(s); let v = 0; const dt = 1e-3; for (let i = 0; i < 1000; i++) v += ((d.Fs - s.mu * d.N) / d.mt) * dt; return v / (1000 * dt); },
   } };
 })();
+S["fiz11-kuvvet-etki-tepki-ivme-kolay"] = (s) => {
+  // bağımsız: momentum değişimi (Δp/Δt) ile; iki cisim için zıt itme, toplam momentum sıfır kalır
+  const k = s.kurgu, t = 2; // kuvvet çifti t saniye etkir
+  if (k === 1 || k === 2) { const v1 = s.a1 * t, p1 = s.m1 * v1; return (p1 / s.m2) / t; } // m2·v2 = m1·v1 → a2 = v2 / t
+  if (k === 3) { const v = s.a * t; return (s.m * v) / t; } // F = Δp/Δt (duvarın astronota kuvveti), tepki aynı büyüklükte
+  if (k === 4) { const sol = s.F, sag = s.F; return (sol + sag) / 2; } // kütlesiz dinamometre: iki uçtaki kuvvet eşit, okuma tek uç
+  const hiz = Math.sqrt(2 * 10 * 5); // 5 m düşen elma: momentum kazancı m·v, düşme süresi v/g → ortalama kuvvet
+  return (s.m * hiz) / (hiz / 10);
+};
 
 module.exports = S;
