@@ -124,4 +124,32 @@ S["fiz10-hareket-galilei-saniye-yolu"] = (s) => {
 // n. saniyedeki yol D olacak şekilde ivmeyi bul
 function ivmeBul2(n, D) { let lo = 0, hi = 100; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (konumlar(m, n, 2e-3) - konumlar(m, n - 1, 2e-3) < D) lo = m; else hi = m; } return (lo + hi) / 2; }
 
+// ---- hareket-xt-parabol: konum-zaman parabolünü benzetimle kur (başlangıç koşulları + a), sonra sorulanı oku ----
+// x(t): x0, v0, a ile 1 ms adımlı integral
+function xDeger(x0, v0, a, t) { let x = x0, v = v0; const dt = 1e-3, n = Math.round(t / dt); for (let i = 0; i < n; i++) { x += (v + 0.5 * a * dt) * dt; v += a * dt; } return x; }
+function arama(g, hedef, lo, hi) { const artan = g(hi) > g(lo); for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if ((g(m) < hedef) === artan) lo = m; else hi = m; } return (lo + hi) / 2; }
+S["fiz10-hareket-xt-parabol-ivme"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return arama((a) => xDeger(0, 0, a, s.t), s.Xv, 0, 50);                     // grafikteki noktaya uyan ivme
+  if (k === 2) return arama((a) => xDeger(s.x0, 0, a, s.t), s.Xv, 0, 50);
+  if (k === 3) return arama((a) => -xDeger(s.x0, 0, -a, s.t), -s.Xv, 0, 50);                // x azalan yönde
+  if (k === 4) return arama((a) => { // durmaya t0'da: v0 = a·t0 ile başlayıp t0'da x = Xv
+    return xDeger(0, a * s.t0, -a, s.t0); }, s.Xv, 0, 50);
+  // k5: tablo: (x0, X1, X2) üç noktaya uyan (v0, a) çifti: v0'ı X1'den, a'yı X2'den ara
+  let best = null;
+  for (let a = 0.25; a <= 8; a += 0.25) for (let v0 = 0.25; v0 <= 8; v0 += 0.25) {
+    const e = Math.abs(xDeger(s.x0, v0, a, s.T) - s.X1) + Math.abs(xDeger(s.x0, v0, a, 2 * s.T) - s.X2);
+    if (!best || e < best.e) best = { e, a };
+  }
+  return best.a;
+};
+S["fiz10-hareket-xt-parabol-durma"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const a = arama((a) => xDeger(0, a * s.t0, -a, s.t0), s.Xv, 0, 50); return Math.abs(a * s.t0 - a * s.t1); }   // t1'deki hız büyüklüğü
+  if (k === 2) { const a = arama((a) => xDeger(0, a * s.t0, -a, s.t0), s.Xv, 0, 50); return xDeger(0, a * s.t0, -a, s.t0 + s.tau); }
+  if (k === 3) { const a = arama((a) => xDeger(s.x0, 0, a, s.t1), s.X1, 0, 50); return xDeger(s.x0, 0, a, s.t2); }
+  if (k === 4) { const a = arama((a) => xDeger(0, 0, a, s.t1), s.X1, 0, 50); return (xDeger(0, 0, a, s.t2) - xDeger(0, 0, a, s.t1)) / (s.t2 - s.t1); }
+  const a = arama((a) => xDeger(0, a * s.t0, -a, s.t1), s.X1, 0, 50); return xDeger(0, a * s.t0, -a, s.t0);   // durma konumu
+};
+
 module.exports = S;

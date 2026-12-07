@@ -760,4 +760,163 @@
       ],
     });
   }
+  // ===== Aile: hareket-xt-parabol (sabit ivmeli hareketin konum–zaman grafiği: parabol) — kolay + zor =====
+  {
+    const { X } = QB.ORTAK;
+    const ab = (a) => a.map((e) => "abs(" + e + ")");
+    const ok = (e) => "abs(10 * (" + e + ") - round(10 * (" + e + "))) < 0.000001";
+    const fmt = (f) => (t) => f.n(t, Number.isInteger(t) ? 0 : 1);
+    // x(t) = x0 + v0·t + ½·a·t² grafiği; o: {x0, v0, a, tmax, tx, ty (eksen işaretleri), nok: [{t, et, dy}] (eğri üstünde işaretli noktalar)}
+    const xtGraf = (f, o) => {
+      const N = 48, pts = []; let mn = 0, mx = 0;
+      for (let i = 0; i <= N; i++) { const t = (o.tmax * i) / N, x = o.x0 + o.v0 * t + 0.5 * o.a * t * t; pts.push([t, x]); mn = Math.min(mn, x); mx = Math.max(mx, x); }
+      const pad = (mx - mn) * 0.1, ymin = mn < 0 ? mn - pad : 0, ymax = mx + pad, gx = 58, gy = 30, gw = 200, gh = 96, s = f.svg(320, 150);
+      s.add(f.graph({ x: gx, y: gy, w: gw, h: gh, xmax: o.tmax, ymin, ymax, xticks: o.tx || [], yticks: o.ty || [], xLabel: "t (s)", yLabel: "x (m)", pts, fx: fmt(f), fy: fmt(f) }));
+      const Xp = (t) => gx + (t / o.tmax) * gw, Yp = (x) => gy + gh - ((x - ymin) / (ymax - ymin)) * gh;
+      (o.nok || []).forEach((p) => { const x = o.x0 + o.v0 * p.t + 0.5 * o.a * p.t * p.t; s.add(f.dot(Xp(p.t), Yp(x), 3.5)); if (p.et) s.add(f.text(Xp(p.t) + (p.dx === undefined ? 8 : p.dx), Yp(x) + (p.dy === undefined ? -12 : p.dy), p.et, { a: "start", halo: true })); });
+      return s;
+    };
+
+    // ---------- KOLAY: grafikten ivmenin büyüklüğü ----------
+    QB.add({
+      id: "fiz10-hareket-xt-parabol-ivme", subject: "fizik", topic: "hareket", grade: 10, level: 1,
+      aile: "hareket-xt-parabol", unit: "m/s²", decimals: 1,
+      scenarios: [
+        { // k1 durgun başlangıç, x0 = 0
+          vars: { t: { values: [3, 4, 5, 6] }, a: { values: [1, 1.5, 2, 2.5, 3, 4] }, Xv: "a * t * t / 2" },
+          where: ok("Xv"),
+          answer: "a",
+          distractors: ab(["Xv / t", "2 * Xv / t", "Xv / (t * t)", "2 * Xv * t"]),
+          figure: (v, f) => xtGraf(f, { x0: 0, v0: 0, a: v.a, tmax: 1.4 * v.t, tx: [v.t], ty: [v.Xv], nok: [{ t: v.t }] }),
+          text: X((w) => w("Düz bir yolda durgun hâlden harekete geçen bir bisikletlinin sabit ivmeli hareketine ait konum–zaman grafiği şekilde verilmiştir. Grafikteki işaretli nokta t = {t} s ve x = {=Xv:1} m değerlerine karşılık geldiğine göre bisikletlinin ivmesi kaç m/s²'dir?",
+            "The position–time graph of a cyclist who starts from rest on a straight road with constant acceleration is shown. The marked point corresponds to t = {t} s and x = {=Xv:1} m. What is the cyclist's acceleration, in m/s²?",
+            "Das Orts-Zeit-Diagramm einer Radfahrerin, die auf gerader Straße aus der Ruhe mit konstanter Beschleunigung startet, ist dargestellt. Der markierte Punkt entspricht t = {t} s und x = {=Xv:1} m. Wie groß ist die Beschleunigung der Radfahrerin in m/s²?")),
+          steps: X((w) => [
+            w("Başlangıçta durgun ve x₀ = 0 olduğundan x = ½·a·t² (grafik, tepesi başlangıçta olan bir paraboldür).", "The cyclist starts at rest with x₀ = 0, so x = ½·a·t² (the graph is a parabola with its vertex at the start).", "Die Radfahrerin startet in Ruhe mit x₀ = 0, also x = ½·a·t² (der Graph ist eine Parabel mit Scheitel am Start)."),
+            w("a = 2x/t² = 2·{=Xv:1}/{t}² = {a} m/s².", "a = 2x/t² = 2·{=Xv:1}/{t}² = {a} m/s².", "a = 2x/t² = 2·{=Xv:1}/{t}² = {a} m/s².")]),
+        },
+        { // k2 başlangıç konumu negatif (referansın gerisinde), durgun
+          vars: { x0: { values: [-10, -20, -30] }, t: { values: [4, 5, 6] }, a: { values: [1, 1.5, 2, 2.5, 3, 4] }, Xv: "x0 + a * t * t / 2" },
+          where: ok("Xv") + " and Xv > -0.35 * x0",
+          answer: "a",
+          distractors: ab(["2 * Xv / (t * t)", "2 * (Xv + x0) / (t * t)", "(Xv - x0) / (t * t)", "(Xv - x0) / t"]),
+          figure: (v, f) => xtGraf(f, { x0: v.x0, v0: 0, a: v.a, tmax: 1.3 * v.t, tx: [v.t], ty: [v.x0, v.Xv], nok: [{ t: 0 }, { t: v.t }] }),
+          text: X((w) => w("Bir deney arabası, yol üzerindeki sıfır noktasının {=-x0:0} m gerisinden durgun hâlde harekete geçiyor ve sabit ivmeyle sıfır noktasına doğru hızlanıyor. Konum–zaman grafiğinde arabanın t = {t} s'deki konumu x = {=Xv:1} m okunuyor. Arabanın ivmesi kaç m/s²'dir?",
+            "A lab cart starts from rest {=-x0:0} m behind the zero mark on a track and accelerates uniformly toward it. On the position–time graph the cart's position at t = {t} s reads x = {=Xv:1} m. What is the cart's acceleration, in m/s²?",
+            "Ein Laborwagen startet aus der Ruhe {=-x0:0} m hinter der Nullmarke einer Bahn und beschleunigt gleichmäßig auf sie zu. Im Orts-Zeit-Diagramm wird bei t = {t} s die Position x = {=Xv:1} m abgelesen. Wie groß ist die Beschleunigung des Wagens in m/s²?")),
+          steps: X((w) => [
+            w("Başlangıç konumu x₀ = {x0} m ve v₀ = 0: x = x₀ + ½·a·t².", "Initial position x₀ = {x0} m and v₀ = 0: x = x₀ + ½·a·t².", "Anfangsposition x₀ = {x0} m und v₀ = 0: x = x₀ + ½·a·t²."),
+            w("a = 2·(x − x₀)/t² = 2·({=Xv:1} − ({x0}))/{t}² = {a} m/s².", "a = 2·(x − x₀)/t² = 2·({=Xv:1} − ({x0}))/{t}² = {a} m/s².", "a = 2·(x − x₀)/t² = 2·({=Xv:1} − ({x0}))/{t}² = {a} m/s².")]),
+        },
+        { // k3 ters yönde hızlanma: x azalıyor
+          vars: { x0: { values: [40, 60, 80] }, t: { values: [4, 5, 6] }, a: { values: [1, 1.5, 2, 3] }, Xv: "x0 - a * t * t / 2" },
+          where: "Xv > 0.25 * x0 and " + ok("Xv"),
+          answer: "a",
+          distractors: ab(["2 * Xv / (t * t)", "(x0 - Xv) / (t * t)", "2 * (x0 + Xv) / (t * t)", "(x0 - Xv) / t"]),
+          figure: (v, f) => xtGraf(f, { x0: v.x0, v0: 0, a: -v.a, tmax: 1.3 * v.t, tx: [v.t], ty: [v.x0, v.Xv], nok: [{ t: 0 }, { t: v.t }] }),
+          text: X((w) => w("Düz bir rayda x = {x0} m konumunda durgun olan bir yük vagonu, başlangıç noktasına doğru (x azalacak biçimde) sabit ivmeyle harekete geçiyor. Konum–zaman grafiğinde vagonun t = {t} s'deki konumu x = {=Xv:1} m okunuyor. Vagonun ivmesinin büyüklüğü kaç m/s²'dir?",
+            "A freight wagon at rest at x = {x0} m on a straight track starts moving toward the origin (x decreasing) with constant acceleration. On the position–time graph its position at t = {t} s reads x = {=Xv:1} m. What is the magnitude of the wagon's acceleration, in m/s²?",
+            "Ein Güterwagen, der auf gerader Schiene bei x = {x0} m ruht, setzt sich mit konstanter Beschleunigung zum Ursprung hin (x nimmt ab) in Bewegung. Im Orts-Zeit-Diagramm wird bei t = {t} s die Position x = {=Xv:1} m abgelesen. Wie groß ist der Betrag der Beschleunigung des Wagens in m/s²?")),
+          steps: X((w) => [
+            w("Konum azalıyor: x = x₀ − ½·a·t² (v₀ = 0, ivme x'in azalma yönünde).", "The position decreases: x = x₀ − ½·a·t² (v₀ = 0, acceleration in the direction of decreasing x).", "Die Position nimmt ab: x = x₀ − ½·a·t² (v₀ = 0, Beschleunigung in Richtung abnehmendes x)."),
+            w("a = 2·(x₀ − x)/t² = 2·({x0} − {=Xv:1})/{t}² = {a} m/s².", "a = 2·(x₀ − x)/t² = 2·({x0} − {=Xv:1})/{t}² = {a} m/s².", "a = 2·(x₀ − x)/t² = 2·({x0} − {=Xv:1})/{t}² = {a} m/s².")]),
+        },
+        { // k4 yavaşlayan: grafikte tepe noktası (durma), x(0) = 0
+          vars: { t0: { values: [4, 5, 6, 8] }, a: { values: [1, 1.5, 2, 2.5, 3, 4] }, Xv: "a * t0 * t0 / 2" },
+          where: ok("Xv"),
+          answer: "a",
+          distractors: ab(["Xv / t0", "Xv / (t0 * t0)", "2 * Xv / t0", "Xv / (2 * t0)"]),
+          figure: (v, f) => xtGraf(f, { x0: 0, v0: v.a * v.t0, a: -v.a, tmax: 1.1 * v.t0, tx: [v.t0], ty: [v.Xv], nok: [{ t: v.t0, dx: -8, dy: -14, et: "v = 0" }] }),
+          text: X((w) => w("Frene basan bir otomobilin hareketi t = 0 anından itibaren (x = 0) konum–zaman grafiğinde şekildeki gibidir. Otomobil sabit ivmeyle yavaşlayarak t = {t0} s'de duruyor; grafiğin tepe noktasındaki konum x = {=Xv:1} m'dir. Otomobilin ivmesinin büyüklüğü kaç m/s²'dir?",
+            "The motion of a braking car from t = 0 (x = 0) is shown on the position–time graph. The car slows with constant deceleration and stops at t = {t0} s; the position at the vertex of the graph is x = {=Xv:1} m. What is the magnitude of the car's acceleration, in m/s²?",
+            "Die Bewegung eines bremsenden Autos ab t = 0 (x = 0) ist im Orts-Zeit-Diagramm dargestellt. Das Auto verzögert gleichmäßig und steht bei t = {t0} s; die Position im Scheitel des Graphen ist x = {=Xv:1} m. Wie groß ist der Betrag der Beschleunigung des Autos in m/s²?")),
+          steps: X((w) => [
+            w("Tepe noktasında hız sıfırdır. Durma anından geriye bakınca hareket, durgun hâlden hızlanma gibidir: x_durma = ½·a·t₀².", "At the vertex the velocity is zero. Looking back from the stopping instant, the motion is like speeding up from rest: x_stop = ½·a·t₀².", "Im Scheitel ist die Geschwindigkeit null. Vom Stillstand rückwärts betrachtet ist die Bewegung wie ein Anfahren aus der Ruhe: x_Stopp = ½·a·t₀²."),
+            w("a = 2·x/t₀² = 2·{=Xv:1}/{t0}² = {a} m/s².", "a = 2·x/t₀² = 2·{=Xv:1}/{t0}² = {a} m/s².", "a = 2·x/t₀² = 2·{=Xv:1}/{t0}² = {a} m/s².")]),
+        },
+        { // k5 tablo: ardışık eşit aralıklarda konum, v₀ bilinmiyor → ikinci fark
+          vars: { T: { values: [1, 2, 3] }, a: { values: [1, 1.5, 2, 2.5, 3, 4] }, x0: { values: [0, 5, 10] }, v0: { values: [1, 2, 3] }, X1: "x0 + v0 * T + a * T * T / 2", X2: "x0 + 2 * v0 * T + 2 * a * T * T" },
+          where: ok("X1") + " and " + ok("X2"),
+          answer: "a",
+          distractors: ab(["(X2 - x0) / (2 * T * T)", "2 * (X1 - x0) / (T * T)", "(X2 - X1) / (T * T)", "(X2 - X1) / T"]),
+          figure: (v, f) => { const s = f.svg(320, 92); s.add(f.table(10, 8, [96, 66, 66, 66], 36, [["t (s)", "0", f.n(v.T, 0), f.n(2 * v.T, 0)], ["x (m)", f.n(v.x0, 0), f.n(v.X1, 1), f.n(v.X2, 1)]])); return s; },
+          text: X((w) => w("Bir koşu bandı üzerinde sabit ivmeyle hızlanan bir deney robotunun konumu, eşit zaman aralıklarıyla ölçülerek tabloya yazılmıştır. Robotun t = 0 anındaki hızı bilinmemektedir. Robotun ivmesi kaç m/s²'dir?",
+            "The position of a test robot accelerating uniformly on a track is measured at equal time intervals and listed in the table. Its velocity at t = 0 is not known. What is the robot's acceleration, in m/s²?",
+            "Die Position eines Testroboters, der auf einer Bahn gleichmäßig beschleunigt, wurde in gleichen Zeitabständen gemessen und in die Tabelle eingetragen. Seine Geschwindigkeit bei t = 0 ist nicht bekannt. Wie groß ist die Beschleunigung des Roboters in m/s²?")),
+          steps: X((w) => [
+            w("Eşit aralıklı üç konum için x₂ − 2·x₁ + x₀ = a·T² (başlangıç hızı yok olur).", "For three equally spaced positions x₂ − 2·x₁ + x₀ = a·T² (the initial velocity cancels).", "Für drei gleich beabstandete Positionen gilt x₂ − 2·x₁ + x₀ = a·T² (die Anfangsgeschwindigkeit fällt heraus)."),
+            w("a = ({=X2:1} − 2·{=X1:1} + {x0})/{T}² = {a} m/s².", "a = ({=X2:1} − 2·{=X1:1} + {x0})/{T}² = {a} m/s².", "a = ({=X2:1} − 2·{=X1:1} + {x0})/{T}² = {a} m/s².")]),
+        },
+      ],
+    });
+
+    // ---------- ZOR: grafikten iki adımda hız / konum ----------
+    QB.add({
+      id: "fiz10-hareket-xt-parabol-durma", subject: "fizik", topic: "hareket", grade: 10, level: 3,
+      aile: "hareket-xt-parabol", decimals: 1, unit: "m",
+      scenarios: [
+        { // z1 fren: tepe verilmiş, t1 anındaki hız
+          vars: { t0: { values: [4, 5, 6, 8] }, a: { values: [1, 2, 3, 4, 5] }, t1: { values: [1, 2, 3] }, Xv: "a * t0 * t0 / 2" },
+          where: "t0 != 2 * t1",
+          answer: "a * (t0 - t1)", unit: "m/s",
+          distractors: ab(["a * t0", "Xv / t0", "a * t1", "a * (t0 + t1)"]),
+          figure: (v, f) => xtGraf(f, { x0: 0, v0: v.a * v.t0, a: -v.a, tmax: 1.1 * v.t0, tx: [v.t1, v.t0], ty: [v.Xv], nok: [{ t: v.t0, dx: -8, dy: -14, et: "v = 0" }] }),
+          text: X((w) => w("Düz bir yolda frene basan bir otomobil sabit ivmeyle yavaşlayarak t = {t0} s'de duruyor. Otomobilin konum–zaman grafiğinin tepe noktasındaki konum x = {=Xv:1} m'dir (t = 0 anında x = 0). Otomobilin t = {t1} s anındaki hızının büyüklüğü kaç m/s'dir?",
+            "A car braking on a straight road slows with constant deceleration and stops at t = {t0} s. The position at the vertex of its position–time graph is x = {=Xv:1} m (x = 0 at t = 0). What is the magnitude of the car's velocity at t = {t1} s, in m/s?",
+            "Ein auf gerader Straße bremsendes Auto verzögert gleichmäßig und steht bei t = {t0} s. Die Position im Scheitel seines Orts-Zeit-Diagramms ist x = {=Xv:1} m (x = 0 bei t = 0). Wie groß ist der Betrag der Geschwindigkeit des Autos bei t = {t1} s in m/s?")),
+          steps: X((w) => [
+            w("Durma anından geriye: x = ½·a·t₀² ⇒ a = 2·{=Xv:1}/{t0}² = {a} m/s².", "Back from the stopping instant: x = ½·a·t₀² ⇒ a = 2·{=Xv:1}/{t0}² = {a} m/s².", "Vom Stillstand rückwärts: x = ½·a·t₀² ⇒ a = 2·{=Xv:1}/{t0}² = {a} m/s²."),
+            w("t = {t1} s'de durmaya {=t0-t1:0} s vardır: v = a·(t₀ − t) = {a}·{=t0-t1:0} = {=a*(t0-t1):1} m/s.", "At t = {t1} s there are {=t0-t1:0} s left until it stops: v = a·(t₀ − t) = {a}·{=t0-t1:0} = {=a*(t0-t1):1} m/s.", "Bei t = {t1} s fehlen noch {=t0-t1:0} s bis zum Stillstand: v = a·(t₀ − t) = {a}·{=t0-t1:0} = {=a*(t0-t1):1} m/s.")]),
+        },
+        { // z2 eğik düzlemde yukarı çıkıp geri dönen kızak: t0'da tepe; T anındaki konum
+          vars: { t0: { values: [4, 6, 8] }, a: { values: [1, 2, 3] }, tau: { values: [1, 2, 3] }, Xv: "a * t0 * t0 / 2" },
+          answer: "a * (t0 * t0 - tau * tau) / 2", unit: "m",
+          distractors: ab(["Xv", "Xv + a * tau * tau / 2", "a * (t0 - tau) * (t0 - tau) / 2", "Xv - a * tau"]),
+          figure: (v, f) => xtGraf(f, { x0: 0, v0: v.a * v.t0, a: -v.a, tmax: v.t0 + 2 * v.tau + 1, tx: [v.t0, v.t0 + v.tau], ty: [v.Xv], nok: [{ t: v.t0, dx: -8, dy: -14, et: "v = 0" }] }),
+          text: X((w) => w("Sürtünmesiz bir eğik düzlemin alt ucundan yukarı doğru fırlatılan bir kızak, düzlem boyunca sabit ivmeyle yavaşlıyor, t = {t0} s'de en üst noktaya (x = {=Xv:1} m) ulaşıyor ve aynı ivmeyle geri kayıyor (t = 0 anında x = 0). Kızağın t = {=t0+tau:0} s anındaki konumu kaç m'dir?",
+            "A sled launched up from the bottom of a frictionless incline slows with constant acceleration along the plane, reaches its highest point (x = {=Xv:1} m) at t = {t0} s and then slides back with the same acceleration (x = 0 at t = 0). What is the sled's position at t = {=t0+tau:0} s, in m?",
+            "Ein vom unteren Ende einer reibungsfreien schiefen Ebene hinaufgeschossener Schlitten wird längs der Ebene mit konstanter Beschleunigung langsamer, erreicht bei t = {t0} s den höchsten Punkt (x = {=Xv:1} m) und gleitet mit derselben Beschleunigung zurück (x = 0 bei t = 0). Welche Position hat der Schlitten bei t = {=t0+tau:0} s in m?")),
+          steps: X((w) => [
+            w("Tepe noktası: x_tepe = ½·a·t₀² ⇒ a = 2·{=Xv:1}/{t0}² = {a} m/s² (ivme gidişte ve dönüşte aynıdır).", "At the vertex: x_top = ½·a·t₀² ⇒ a = 2·{=Xv:1}/{t0}² = {a} m/s² (the acceleration is the same going up and coming back).", "Im Scheitel: x_oben = ½·a·t₀² ⇒ a = 2·{=Xv:1}/{t0}² = {a} m/s² (die Beschleunigung ist beim Hinauf- und Hinabgleiten gleich)."),
+            w("Tepeden sonra {tau} s geri kayar: x = x_tepe − ½·a·τ² = {=Xv:1} − ½·{a}·{tau}² = {=a*(t0*t0-tau*tau)/2:1} m.", "It slides back for {tau} s after the top: x = x_top − ½·a·τ² = {=Xv:1} − ½·{a}·{tau}² = {=a*(t0*t0-tau*tau)/2:1} m.", "Nach dem höchsten Punkt gleitet er {tau} s zurück: x = x_oben − ½·a·τ² = {=Xv:1} − ½·{a}·{tau}² = {=a*(t0*t0-tau*tau)/2:1} m.")]),
+        },
+        { // z3 durgun, x0 ≠ 0: t1'deki konumdan t2'deki konum
+          vars: { x0: { values: [10, 20, 30] }, a: { values: [1, 2, 3, 4] }, t1: { values: [2, 3, 4] }, t2: { values: [5, 6, 8] }, X1: "x0 + a * t1 * t1 / 2" },
+          answer: "x0 + a * t2 * t2 / 2", unit: "m",
+          distractors: ab(["x0 + (X1 - x0) * t2 / t1", "X1 * t2 * t2 / (t1 * t1)", "X1 + a * (t2 - t1)", "(X1 - x0) * t2 * t2 / (t1 * t1)"]),
+          figure: (v, f) => xtGraf(f, { x0: v.x0, v0: 0, a: v.a, tmax: 1.15 * v.t2, tx: [v.t1, v.t2], ty: [v.x0], nok: [{ t: 0 }, { t: v.t1, et: f.n(v.X1, 1) + " m", dx: 8, dy: 14 }, { t: v.t2, et: "x = ?", dx: -52, dy: -4 }] }),
+          text: X((w) => w("Bir metro, istasyon çıkışındaki x = {x0} m işaretinde durgun hâlden harekete geçiyor ve sabit ivmeyle hızlanıyor. Metronun konum–zaman grafiğinde t = {t1} s'deki konum x = {=X1:1} m okunuyor. Metro t = {t2} s anında hangi konumdadır (m)?",
+            "A metro train starts from rest at the x = {x0} m mark at the station exit and accelerates uniformly. On its position–time graph the position at t = {t1} s reads x = {=X1:1} m. At what position (in m) is the train at t = {t2} s?",
+            "Eine U-Bahn startet aus der Ruhe an der Marke x = {x0} m am Bahnhofsausgang und beschleunigt gleichmäßig. Im Orts-Zeit-Diagramm wird bei t = {t1} s die Position x = {=X1:1} m abgelesen. An welcher Position (in m) befindet sich die Bahn bei t = {t2} s?")),
+          steps: X((w) => [
+            w("x = x₀ + ½·a·t² ⇒ a = 2·(x − x₀)/t² = 2·({=X1:1} − {x0})/{t1}² = {a} m/s².", "x = x₀ + ½·a·t² ⇒ a = 2·(x − x₀)/t² = 2·({=X1:1} − {x0})/{t1}² = {a} m/s².", "x = x₀ + ½·a·t² ⇒ a = 2·(x − x₀)/t² = 2·({=X1:1} − {x0})/{t1}² = {a} m/s²."),
+            w("x({t2}) = {x0} + ½·{a}·{t2}² = {=x0+a*t2*t2/2:1} m.", "x({t2}) = {x0} + ½·{a}·{t2}² = {=x0+a*t2*t2/2:1} m.", "x({t2}) = {x0} + ½·{a}·{t2}² = {=x0+a*t2*t2/2:1} m.")]),
+        },
+        { // z4 durgun başlayan: t1'deki konumdan t1–t2 arası ortalama hız
+          vars: { a: { values: [1, 2, 3, 4] }, t1: { values: [2, 3, 4] }, t2: { values: [5, 6] }, X1: "a * t1 * t1 / 2" },
+          answer: "a * (t1 + t2) / 2", unit: "m/s",
+          distractors: ab(["a * t2", "a * t2 / 2", "a * t1", "a * t2 * t2 / 2 - X1"]),
+          figure: (v, f) => xtGraf(f, { x0: 0, v0: 0, a: v.a, tmax: 1.15 * v.t2, tx: [v.t1, v.t2], ty: [v.X1], nok: [{ t: v.t1 }, { t: v.t2 }] }),
+          text: X((w) => w("Durgun hâlden harekete geçen bir motosikletin sabit ivmeli hareketine ait konum–zaman grafiğinde (x = 0 noktasından başlıyor) t = {t1} s'deki konum x = {=X1:1} m okunuyor. Motosikletin t = {t1} s ile t = {t2} s arasındaki ortalama hızı kaç m/s'dir?",
+            "On the position–time graph of a motorcycle that starts from rest at x = 0 and accelerates uniformly, the position at t = {t1} s reads x = {=X1:1} m. What is the motorcycle's average velocity between t = {t1} s and t = {t2} s, in m/s?",
+            "Im Orts-Zeit-Diagramm eines Motorrads, das bei x = 0 aus der Ruhe gleichmäßig beschleunigt, wird bei t = {t1} s die Position x = {=X1:1} m abgelesen. Wie groß ist die mittlere Geschwindigkeit des Motorrads zwischen t = {t1} s und t = {t2} s in m/s?")),
+          steps: X((w) => [
+            w("a = 2x/t² = 2·{=X1:1}/{t1}² = {a} m/s²; x({t2}) = ½·{a}·{t2}² = {=a*t2*t2/2:1} m.", "a = 2x/t² = 2·{=X1:1}/{t1}² = {a} m/s²; x({t2}) = ½·{a}·{t2}² = {=a*t2*t2/2:1} m.", "a = 2x/t² = 2·{=X1:1}/{t1}² = {a} m/s²; x({t2}) = ½·{a}·{t2}² = {=a*t2*t2/2:1} m."),
+            w("v_ort = Δx/Δt = ({=a*t2*t2/2:1} − {=X1:1})/({t2} − {t1}) = {=a*(t1+t2)/2:1} m/s.", "v_avg = Δx/Δt = ({=a*t2*t2/2:1} − {=X1:1})/({t2} − {t1}) = {=a*(t1+t2)/2:1} m/s.", "v_mittel = Δx/Δt = ({=a*t2*t2/2:1} − {=X1:1})/({t2} − {t1}) = {=a*(t1+t2)/2:1} m/s.")]),
+        },
+        { // z5 yavaşlayan: t1'deki konum ve durma anı verilmiş, durma konumu sorulur
+          vars: { a: { values: [1, 2, 3, 4] }, t0: { values: [4, 5, 6, 8] }, t1: { values: [1, 2, 3] }, X1: "a * t1 * (t0 - t1 / 2)" },
+          answer: "a * t0 * t0 / 2", unit: "m",
+          distractors: ab(["X1 * t0 / t1", "X1 * t0 * t0 / (t1 * t1)", "2 * X1", "a * t0 * t0"]),
+          figure: (v, f) => xtGraf(f, { x0: 0, v0: v.a * v.t0, a: -v.a, tmax: 1.1 * v.t0, tx: [v.t1, v.t0], ty: [v.X1], nok: [{ t: v.t1 }, { t: v.t0, et: "x = ?  (v = 0)", dx: -86, dy: -14 }] }),
+          text: X((w) => w("Düz bir yokuşu çıkan bir kamyonet sabit ivmeyle yavaşlayarak t = {t0} s'de duruyor. Konum–zaman grafiğinde (t = 0 anında x = 0) t = {t1} s'de konum x = {=X1:1} m okunuyor. Kamyonetin durduğu andaki konum kaç m'dir?",
+            "A pickup climbing a straight hill slows with constant deceleration and stops at t = {t0} s. On the position–time graph (x = 0 at t = 0) the position at t = {t1} s reads x = {=X1:1} m. What is the position at which the pickup stops, in m?",
+            "Ein Kleintransporter, der einen geraden Hang hinauffährt, verzögert gleichmäßig und steht bei t = {t0} s. Im Orts-Zeit-Diagramm (x = 0 bei t = 0) wird bei t = {t1} s die Position x = {=X1:1} m abgelesen. In welcher Position (in m) kommt der Transporter zum Stehen?")),
+          steps: X((w) => [
+            w("Durma anı t₀ = {t0} s olduğundan v₀ = a·t₀ ve x = a·t₀·t − ½·a·t². t = {t1} s için: {=X1:1} = a·({=t0*t1:0} − {=t1*t1/2:1}) ⇒ a = {a} m/s².", "The stopping instant is t₀ = {t0} s, so v₀ = a·t₀ and x = a·t₀·t − ½·a·t². For t = {t1} s: {=X1:1} = a·({=t0*t1:0} − {=t1*t1/2:1}) ⇒ a = {a} m/s².", "Der Stillstand liegt bei t₀ = {t0} s, also v₀ = a·t₀ und x = a·t₀·t − ½·a·t². Für t = {t1} s: {=X1:1} = a·({=t0*t1:0} − {=t1*t1/2:1}) ⇒ a = {a} m/s²."),
+            w("Durma konumu: x = ½·a·t₀² = ½·{a}·{t0}² = {=a*t0*t0/2:1} m.", "Stopping position: x = ½·a·t₀² = ½·{a}·{t0}² = {=a*t0*t0/2:1} m.", "Position beim Stillstand: x = ½·a·t₀² = ½·{a}·{t0}² = {=a*t0*t0/2:1} m.")]),
+        },
+      ],
+    });
+  }
 })();
