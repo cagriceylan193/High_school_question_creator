@@ -729,4 +729,20 @@ QB.curriculum({
   "fiz9-madde-buz-su-hacim-kolay": 0,  // Hal değişiminde özkütle ve hacim: Maarif fizik programında yok (TYT)
   "fiz9-madde-kap-sivi-kutle-kolay": 0,  // Özkütle ve kütle (terazi): Maarif fizik programında yok (TYT)
   "yazili-madde-silindir-cisim-ozkutle": 0,  // Özkütle, hacim ölçme (açık uçlu): Maarif fizik programında yok (TYT)
+  // --- questions/fizik-aile13-tork.js (iskelet) ---
+  "fiz12-tork-kutle-merkezi-acik": 12,  // FİZ.12.1.2 kütle merkezi
+  "fiz12-tork-makara-ip-acik": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  "fiz12-tork-acisal-momentum-acik": 12,  // FİZ.12.1.6 açısal momentumun korunumu
+  // --- questions/fizik-aile13-bhh.js (iskelet) ---
+  "fiz12-bhh-sarkac-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-yatay-yay-enerji-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-xt-denklem-acik": 0,  // BHH Maarif'te yok (AYT)
+  // --- questions/fizik-aile13-modern.js (iskelet) ---
+  "fiz12-modern-iki-metal-acik": 12,  // FİZ.12.4.2
+  "fiz12-modern-foton-akim-acik": 12,  // FİZ.12.4.2
+  "fiz12-modern-kara-cisim-wien-acik": 12,  // FİZ.12.4.1 Planck / kara cisim ışıması
+  // --- questions/fizik-aile13-atom.js (iskelet) ---
+  "fiz12-atom-hidrojen-bohr-acik": 12,  // FİZ.12.4.7 Bohr atom modeli (hidrojenimsi, h·c)
+  "fiz12-atom-yari-omur-acik": 0,  // Yarı ömür Maarif 12.sınıfta yok (AYT; fiz12-yari-omur ile aynı)
+  "fiz12-atom-fisyon-fuzyon-acik": 12,  // FİZ.12.4.8 Nükleer enerji (kütle kusuru, fisyon/füzyon)
 });
