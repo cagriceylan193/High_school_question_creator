@@ -616,6 +616,19 @@ QB.curriculum({
   "fiz9-kaldirma-karismayan-askida": 9,   // FİZ.9.3.5 yüzme-batma koşulları
   "fiz9-kaldirma-gemi-yuk-seviye": 9,     // FİZ.9.3.5 yüzme koşulu, gemiler
   "fiz9-kaldirma-tasan-seviye-degisim": 9, // FİZ.9.3.5 yüzme koşulu, seviye değişimi
+  // --- questions/fizik-aile7.js (iskelet) ---
+  "fiz11-enerji-kaykay-hiz": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-enerji-kaykay-purus-iki-evre": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-enerji-kaykay-yazili": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-enerji-yay-hiz": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-enerji-yay-purus-rampa": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-enerji-egik-yukselme-is": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz12-dalga-atma-gidis-donus": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz12-dalga-atma-gerilme-hiz-sure": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler (ip/yay dalgası hızı; fiz10-dalga-ip-* ve yazili-dalga-ip ile aynı sınıf)
+  "fiz12-dalga-atma-yazili": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler (ip/yay dalgası hızı)
+  "fiz12-dalga-legen-hiz-dalgaboyu": 10,  // FİZ.10.4.5 su dalgalarında kırılma (derinlik); diğer leğen kalıplarıyla tutarlı
+  "fiz12-dalga-legen-kirilma-hiz": 10,  // FİZ.10.4.5
+  "fiz12-dalga-legen-yazili": 10,  // FİZ.10.4.5
   // --- questions/fizik-tork-aile5.js (iskelet) ---
   "fiz11-tork-el-arabasi-kolay": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz11-tork-el-arabasi-zor": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz

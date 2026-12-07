@@ -1426,7 +1426,8 @@
   }
   // suDalgaLegeni(o): dalga leğeni üstten görünüş — soldaki derin, sağdaki sığ bölge; düzlem dalga cepheleri sınırda kırılır (λ ve doğrultu değişir).
   //   o: {x, y, w, h (leğen), xb (derin/sığ sınırı, x), lam1, lam2 (dalga boyu px; lam2 < lam1 → sığ), aci1 (gelme açısı °, normale göre; 0 = dik), aci2 (kırılma açısı °; verilmezse sin oranından),
-  //       et1, et2 (bölge adları), lamEt1, lamEt2 (aci = 0'da komşu iki cephe arasına dalga boyu ölçüsü), adAci1, adAci2 (açı etiketleri), normal (true: sınırda kesikli normal), ok (true: yayılma okları)}
+  //       et1, et2 (bölge adları), lamEt1, lamEt2 (aci = 0'da komşu iki cephe arasına dalga boyu ölçüsü), adAci1, adAci2 (açı etiketleri), normal (true: sınırda kesikli normal), ok (true: yayılma okları),
+  //       okKalin (true: oklar kalın ve büyük başlı; sığ bölgede kontrast), etKutu (true: bölge adları leğenin altına yazılır, dalga çizgilerine binmez)}
   function suDalgaLegeni(o) {
     const F = kendi(this), a1 = ((o.aci1 || 0) * Math.PI) / 180;
     const a2 = o.aci2 != null ? (o.aci2 * Math.PI) / 180 : Math.asin(Math.min(1, Math.sin(a1) * o.lam2 / o.lam1));
@@ -1448,10 +1449,16 @@
     if (o.normal) g += F.dashed(o.xb - 44, yo, o.xb + 44, yo);
     if (o.ok) {
       const L = 34;
-      g += F.arrow(o.x + 16, yo, o.x + 16 + L * Math.cos(a1), yo + L * Math.sin(a1), "ln", 8) + F.arrow(o.xb + 20, yo, o.xb + 20 + L * Math.cos(a2), yo + L * Math.sin(a2), "ln", 8);
+      const oc = o.okKalin ? "ln thick" : "ln", oh = o.okKalin ? 11 : 8;
+      g += F.arrow(o.x + 16, yo, o.x + 16 + L * Math.cos(a1), yo + L * Math.sin(a1), oc, oh) + F.arrow(o.xb + 20, yo, o.xb + 20 + L * Math.cos(a2), yo + L * Math.sin(a2), oc, oh);
     }
-    if (o.et1) g += F.text(o.x + 8, y1 - 10, o.et1, { a: "start", cls: "mut", halo: true });
-    if (o.et2) g += F.text(x1 - 8, y1 - 10, o.et2, { a: "end", cls: "mut", halo: true });
+    if (o.etKutu) { // bölge adları leğenin altında (dalga çizgilerine binmez)
+      if (o.et1) g += F.text(o.x + 4, y1 + 14, o.et1, { a: "start", cls: "mut", halo: true });
+      if (o.et2) g += F.text(x1 - 4, y1 + 14, o.et2, { a: "end", cls: "mut", halo: true });
+    } else {
+      if (o.et1) g += F.text(o.x + 8, y1 - 10, o.et1, { a: "start", cls: "mut", halo: true });
+      if (o.et2) g += F.text(x1 - 8, y1 - 10, o.et2, { a: "end", cls: "mut", halo: true });
+    }
     if (Math.abs(a1) < 1e-6) {
       if (o.lamEt1) g += F.dimH(o.xb - o.lam1 * 1.5, o.xb - o.lam1 * 0.5, o.y - 10, o.lamEt1, false, true);
       if (o.lamEt2) g += F.dimH(o.xb + o.lam2 * 0.5, o.xb + o.lam2 * 1.5, o.y - 10, o.lamEt2, false, true);
