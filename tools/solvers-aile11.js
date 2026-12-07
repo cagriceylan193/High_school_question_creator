@@ -66,4 +66,15 @@ S["fiz11-coulomb-ivme-kolay"] = (s) => {
   return Math.abs(Fr[0] + Fr[1]) / m;
 };
 
+// bağımsız çözüm: koordinatlarla vektör toplamı (Coulomb kuvvetleri bileşen bileşen), kuvvet = k·Q·q·(r_test − r_j)/|r|³
+S["fiz11-coulomb-kose-orta"] = (s) => {
+  const k = s.kurgu, Kc = 9e9, mu = 1e-6;
+  const net = (test, list) => { let fx = 0, fy = 0; for (const c of list) { const dx = test.x - c.x, dy = test.y - c.y, d = Math.hypot(dx, dy), t = (Kc * test.q * c.q * mu * mu) / (d * d * d); fx += dx * t; fy += dy * t; } return Math.hypot(fx, fy); };
+  if (k === 1) { const a = s.a / 100; return net({ x: 0, y: 0, q: s.Q }, [{ x: a, y: 0, q: s.q }, { x: a, y: a, q: s.q }, { x: 0, y: a, q: s.q }]); }
+  if (k === 2) { const a = s.a / 100, ang = Math.PI / 3; return net({ x: 0, y: 0, q: s.Q }, [{ x: a, y: 0, q: s.qB }, { x: a * Math.cos(ang), y: a * Math.sin(ang), q: s.qC }]); }
+  if (k === 3) { const a = s.a / 100, h = a / 2; return net({ x: 0, y: 0, q: s.Q }, [{ x: -h, y: -h, q: s.q }, { x: h, y: -h, q: s.q }, { x: h, y: h, q: -s.q }, { x: -h, y: h, q: -s.q }]); }
+  if (k === 4) { const u = s.s / 100; return net({ x: 0, y: 0, q: s.Q }, [{ x: 3 * u, y: 0, q: s.q }, { x: 3 * u, y: 4 * u, q: s.q }, { x: 0, y: 4 * u, q: s.q }]); }
+  const a = s.a / 100; return net({ x: 0, y: 0, q: s.Q }, [{ x: a, y: 0, q: s.q }, { x: a, y: a, q: -s.q }, { x: 0, y: a, q: s.q }]);
+};
+
 module.exports = S;

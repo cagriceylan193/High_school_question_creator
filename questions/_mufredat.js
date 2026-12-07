@@ -637,4 +637,5 @@ QB.curriculum({
   "fiz11-coulomb-yay-kolay": 11,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz11-coulomb-yay-orta": 11,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz11-coulomb-ivme-kolay": 11,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-coulomb-kose-orta": 11,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
 });

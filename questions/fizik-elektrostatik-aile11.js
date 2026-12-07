@@ -520,4 +520,110 @@
     });
   }
 
+
+  // köşe düzeni şekli: o.pts [{x, y, q (işaret), et, test}], o.kenar [[i, j]], o.mid (merkez yazıları), o.dim [i, j, metin] (altta ölçü), o.ok (test yükünün dizini): net kuvvetin yönü oku (F = ?)
+  const koseFig = (f, o) => {
+    const s = f.svg(340, o.h || 200), t = o.pts[o.ok], n = o.pts.length, cx = o.pts.reduce((a, p) => a + p.x, 0) / n, cy = o.pts.reduce((a, p) => a + p.y, 0) / n;
+    for (const [i, j] of o.kenar) { const a = o.pts[i], b = o.pts[j], d = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / d, uy = (b.y - a.y) / d; s.add(f.line(a.x + ux * 13, a.y + uy * 13, b.x - ux * 13, b.y - uy * 13, "thin")); }
+    o.pts.forEach((p, i) => {
+      const r = p.test ? 13 : 11, orta = Math.abs(p.x - cx) < 1;
+      s.add(f.yuk(p.x, p.y, p.q > 0 ? "+" : "−", { r }));
+      if (!p.et) return;
+      if (orta && i !== o.ok) s.add(f.text(p.x, p.y + (p.y < cy ? -(r + 12) : r + 12), p.et, { halo: true, size: 12 }));
+      else if (orta) s.add(f.text(p.x + r + 5, p.y - 4, p.et, { a: "start", halo: true, size: 12 }));
+      else s.add(f.text(p.x + (p.x < cx ? -(r + 5) : r + 5), p.y + (p.y > cy ? -14 : 0), p.et, { a: p.x < cx ? "end" : "start", halo: true, size: 12 }));
+    });
+    (o.mid || []).forEach((m, i, arr) => s.add(f.text(cx, cy + (i - (arr.length - 1) / 2) * 16 + (o.midDy || 0), m, { halo: true, size: 12, cls: "mut" })));
+    if (o.dim) { const a = o.pts[o.dim[0]], b = o.pts[o.dim[1]]; s.add(f.dimH(a.x, b.x, Math.max(...o.pts.map((p) => p.y)) + 40, o.dim[2], true, true)); }
+    // net kuvvet yönü (yalnız yön; büyüklük yazılmaz)
+    let fx = 0, fy = 0;
+    o.pts.forEach((p, i) => { if (i === o.ok) return; const dx = t.x - p.x, dy = t.y - p.y, d = Math.hypot(dx, dy), k = (t.q * p.q) / (d * d * d); fx += dx * k; fy += dy * k; });
+    const m = Math.hypot(fx, fy) || 1, ux = fx / m, uy = fy / m, x0 = t.x + ux * 16, y0 = t.y + uy * 16, L = o.ykOk || 34;
+    s.add(f.arrow(x0, y0, x0 + ux * L, y0 + uy * L, "acc", 8));
+    if (o.yanEt) s.add(f.text(x0 + ux * L / 2 + 8, y0 + uy * L / 2, "F = ?", { a: "start", halo: true, size: 12 }));
+    else s.add(f.text(x0 + ux * L + (ux >= 0 ? 6 : -6), y0 + uy * L + (uy >= 0 ? 10 : -10), "F = ?", { a: ux >= 0 ? "start" : "end", halo: true, size: 12 }));
+    return s;
+  };
+
+  // ---------- ISKELET fiz11-coulomb-kose-orta (tools/iskelet.js, 2026-12-07): köşelerdeki yüklerin test yüküne net kuvveti ----------
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    const f0 = "90 * Q * q / (a * a)";
+    QB.add({
+      id: "fiz11-coulomb-kose-orta", subject: "fizik", topic: "elektrostatik", grade: 11, level: 2,
+      aile: "coulomb-kose",
+      unit: "N",
+      scenarios: [
+        { // k1 kare, üç köşede aynı işaretli yük: köşegen dahil
+          vars: { Q: { values: [2, 3, 4, 5] }, q: { values: [2, 3, 4, 6] }, a: { values: [10, 20, 30, 40] } },
+          where: "Q != q",
+          answer: f0 + " * (sqrt(2) + 0.5)", decimals: 2, unit: "N",
+          distractors: [f0 + " * sqrt(2)", f0 + " * 2.5", f0 + " * (sqrt(2) + 1)", f0 + " * (sqrt(2) + 0.25)"],
+          figure: (v, f) => { const e = 44 + (50 * (v.a - 10)) / 30, x0 = 120, y0 = 30;
+            return koseFig(f, { pts: [{ x: x0, y: y0 + e, q: 1, test: true, et: "+" + f.n(v.Q) + " μC (A)" }, { x: x0 + e, y: y0 + e, q: 1, et: "+" + f.n(v.q) + " μC (B)" }, { x: x0 + e, y: y0, q: 1, et: "+" + f.n(v.q) + " μC (C)" }, { x: x0, y: y0, q: 1, et: "+" + f.n(v.q) + " μC (D)" }], kenar: [[0, 1], [1, 2], [2, 3], [3, 0]], mid: ["a = " + f.n(v.a) + " cm"], ok: 0, h: 190 }); },
+          text: X((w) => w("Kenar uzunluğu a = {a} cm olan ABCD karesinin B, C ve D köşelerine +{q} μC'luk üç noktasal yük, A köşesine ise +{Q} μC'luk bir noktasal yük sabitlenmiştir. A köşesindeki yüke etki eden net elektriksel kuvvetin büyüklüğü kaç N'dur? (k = 9·10⁹ N·m²/C²; √2 ≈ 1,41)",
+            "Three point charges of +{q} μC are fixed at corners B, C and D of a square ABCD of side a = {a} cm, and a point charge of +{Q} μC is fixed at corner A. What is the magnitude of the net electric force on the charge at A, in N? (k = 9·10⁹ N·m²/C²; √2 ≈ 1.41)",
+            "Auf den Ecken B, C und D eines Quadrats ABCD der Seitenlänge a = {a} cm sind drei Punktladungen von je +{q} μC befestigt, auf der Ecke A eine Punktladung von +{Q} μC. Wie groß ist der Betrag der elektrischen Gesamtkraft auf die Ladung in A in N? (k = 9·10⁹ N·m²/C²; √2 ≈ 1,41)")),
+          steps: X((w) => [
+            w("B ve D'deki yükler a uzaklıkta, birbirine dik: F₁ = 90·{Q}·{q} / {a}² = {=90*Q*q/(a*a):2} N (her biri). Bileşkeleri √2·F₁ = {=sqrt(2)*90*Q*q/(a*a):2} N, köşegen doğrultusunda.", "The charges at B and D are a distance a away, at right angles: F₁ = 90·{Q}·{q} / {a}² = {=90*Q*q/(a*a):2} N each. Their resultant is √2·F₁ = {=sqrt(2)*90*Q*q/(a*a):2} N along the diagonal.", "Die Ladungen in B und D sind a entfernt und stehen senkrecht zueinander: F₁ = 90·{Q}·{q} / {a}² = {=90*Q*q/(a*a):2} N je Ladung. Ihre Resultierende ist √2·F₁ = {=sqrt(2)*90*Q*q/(a*a):2} N längs der Diagonale."),
+            w("C köşesi √2·a uzaklıktadır: F₂ = F₁ / 2 = {=45*Q*q/(a*a):2} N ve aynı köşegen doğrultusunda, aynı yöndedir. F = √2·F₁ + F₂ = {=90*Q*q/(a*a)*(sqrt(2)+0.5):2} N.", "Corner C is √2·a away: F₂ = F₁ / 2 = {=45*Q*q/(a*a):2} N, along the same diagonal and in the same direction. F = √2·F₁ + F₂ = {=90*Q*q/(a*a)*(sqrt(2)+0.5):2} N.", "Die Ecke C ist √2·a entfernt: F₂ = F₁ / 2 = {=45*Q*q/(a*a):2} N, längs derselben Diagonale und in gleicher Richtung. F = √2·F₁ + F₂ = {=90*Q*q/(a*a)*(sqrt(2)+0.5):2} N.")]),
+        },
+        { // k2 eşkenar üçgen, iki farklı yük (60°)
+          vars: { Q: { values: [2, 3, 4, 5] }, pr: { values: [0, 1, 2, 3] }, u: { values: [1, 2] }, a: { values: [10, 20, 30] }, qB: "if(pr == 0, 3, if(pr == 1, 5, if(pr == 2, 7, 8))) * u", qC: "if(pr == 0, 5, if(pr == 1, 3, if(pr == 2, 8, 7))) * u", wm: "if(pr < 2, 7, 13) * u" },
+          where: "abs(100 * 90 * Q * wm / (a * a) - round(100 * 90 * Q * wm / (a * a))) < 0.000001",
+          answer: "90 * Q * wm / (a * a)", decimals: 2, unit: "N",
+          distractors: ["90 * Q * (qB + qC) / (a * a)", "90 * Q * sqrt(qB * qB + qC * qC) / (a * a)", "90 * Q * abs(qB - qC) / (a * a)", "90 * Q * sqrt(qB * qB + qC * qC - qB * qC) / (a * a)"],
+          figure: (v, f) => { const e = 70 + (40 * (v.a - 10)) / 20, xa = 110, ya = 140, xb = xa + e, xc = xa + e / 2, yc = ya - (e * Math.sqrt(3)) / 2;
+            return koseFig(f, { pts: [{ x: xa, y: ya, q: 1, test: true, et: "+" + f.n(v.Q) + " μC (A)" }, { x: xb, y: ya, q: 1, et: "+" + f.n(v.qB) + " μC (B)" }, { x: xc, y: yc, q: 1, et: "+" + f.n(v.qC) + " μC (C)" }], kenar: [[0, 1], [1, 2], [2, 0]], dim: [0, 1, "a = " + f.n(v.a) + " cm"], ok: 0, h: 230 }); },
+          text: X((w) => w("Kenar uzunluğu a = {a} cm olan ABC eşkenar üçgeninin köşelerine A'ya +{Q} μC, B'ye +{qB} μC, C'ye +{qC} μC'luk noktasal yükler sabitlenmiştir. A köşesindeki yüke etki eden net elektriksel kuvvetin büyüklüğü kaç N'dur? (k = 9·10⁹ N·m²/C²)",
+            "Point charges of +{Q} μC at A, +{qB} μC at B and +{qC} μC at C are fixed at the corners of an equilateral triangle ABC of side a = {a} cm. What is the magnitude of the net electric force on the charge at A, in N? (k = 9·10⁹ N·m²/C²)",
+            "Auf den Ecken eines gleichseitigen Dreiecks ABC der Seitenlänge a = {a} cm sind Punktladungen befestigt: +{Q} μC in A, +{qB} μC in B und +{qC} μC in C. Wie groß ist der Betrag der elektrischen Gesamtkraft auf die Ladung in A in N? (k = 9·10⁹ N·m²/C²)")),
+          steps: X((w) => [
+            w("Kuvvetler A'dan itme yönünde ve aralarındaki açı 60°: F_B = 90·{Q}·{qB} / {a}² = {=90*Q*qB/(a*a):2} N, F_C = 90·{Q}·{qC} / {a}² = {=90*Q*qC/(a*a):2} N.", "Both forces are repulsions and the angle between them is 60°: F_B = 90·{Q}·{qB} / {a}² = {=90*Q*qB/(a*a):2} N, F_C = 90·{Q}·{qC} / {a}² = {=90*Q*qC/(a*a):2} N.", "Beide Kräfte sind abstoßend, der Winkel zwischen ihnen beträgt 60°: F_B = 90·{Q}·{qB} / {a}² = {=90*Q*qB/(a*a):2} N, F_C = 90·{Q}·{qC} / {a}² = {=90*Q*qC/(a*a):2} N."),
+            w("F = √(F_B² + F_C² + 2·F_B·F_C·cos 60°) = √({=90*Q*qB/(a*a):2}² + {=90*Q*qC/(a*a):2}² + {=90*Q*qB/(a*a):2}·{=90*Q*qC/(a*a):2}) = {=90*Q*wm/(a*a):2} N.", "F = √(F_B² + F_C² + 2·F_B·F_C·cos 60°) = √({=90*Q*qB/(a*a):2}² + {=90*Q*qC/(a*a):2}² + {=90*Q*qB/(a*a):2}·{=90*Q*qC/(a*a):2}) = {=90*Q*wm/(a*a):2} N.", "F = √(F_B² + F_C² + 2·F_B·F_C·cos 60°) = √({=90*Q*qB/(a*a):2}² + {=90*Q*qC/(a*a):2}² + {=90*Q*qB/(a*a):2}·{=90*Q*qC/(a*a):2}) = {=90*Q*wm/(a*a):2} N.")]),
+        },
+        { // k3 karenin merkezindeki yük, ardışık köşelerde +,+,−,−
+          vars: { Q: { values: [1, 2, 3, 4] }, q: { values: [2, 3, 4, 5] }, a: { values: [10, 20, 30, 40] } },
+          answer: "90 * Q * q / (a * a) * 4 * sqrt(2)", decimals: 2, unit: "N",
+          distractors: ["90 * Q * q / (a * a) * 8", "90 * Q * q / (a * a) * 2 * sqrt(2)", "90 * Q * q / (a * a) * 4", "90 * Q * q / (a * a) * 2"],
+          figure: (v, f) => { const e = 110 + (20 * (v.a - 10)) / 30, x0 = 106, y0 = 50;
+            return koseFig(f, { pts: [{ x: x0, y: y0 + e, q: 1, et: "+" + f.n(v.q) + " μC (A)" }, { x: x0 + e, y: y0 + e, q: 1, et: "+" + f.n(v.q) + " μC (B)" }, { x: x0 + e, y: y0, q: -1, et: "−" + f.n(v.q) + " μC (C)" }, { x: x0, y: y0, q: -1, et: "−" + f.n(v.q) + " μC (D)" }, { x: x0 + e / 2, y: y0 + e / 2, q: 1, test: true, et: "+" + f.n(v.Q) + " μC" }], kenar: [[0, 1], [1, 2], [2, 3], [3, 0]], dim: [0, 1, "a = " + f.n(v.a) + " cm"], ok: 4, ykOk: 28, yanEt: true, h: 250 }); },
+          text: X((w) => w("Kenar uzunluğu a = {a} cm olan ABCD karesinin köşelerine A ve B'ye +{q} μC, C ve D'ye −{q} μC'luk noktasal yükler sabitlenmiştir. Karenin merkezine +{Q} μC'luk bir noktasal yük konuluyor. Merkezdeki yüke etki eden net elektriksel kuvvetin büyüklüğü kaç N'dur? (k = 9·10⁹ N·m²/C²; √2 ≈ 1,41)",
+            "Point charges of +{q} μC at A and B and −{q} μC at C and D are fixed at the corners of a square ABCD of side a = {a} cm. A point charge of +{Q} μC is placed at the centre of the square. What is the magnitude of the net electric force on the central charge, in N? (k = 9·10⁹ N·m²/C²; √2 ≈ 1.41)",
+            "Auf den Ecken eines Quadrats ABCD der Seitenlänge a = {a} cm sind Punktladungen befestigt: +{q} μC in A und B, −{q} μC in C und D. In den Mittelpunkt des Quadrats wird eine Punktladung von +{Q} μC gesetzt. Wie groß ist der Betrag der elektrischen Gesamtkraft auf die mittlere Ladung in N? (k = 9·10⁹ N·m²/C²; √2 ≈ 1,41)")),
+          steps: X((w) => [
+            w("Merkez her köşeye a/√2 uzaklıktadır: F = k·Q·q / (a²/2) = 2·90·{Q}·{q} / {a}² = {=180*Q*q/(a*a):2} N (her köşe için aynı büyüklük).", "The centre is a/√2 from every corner: F = k·Q·q / (a²/2) = 2·90·{Q}·{q} / {a}² = {=180*Q*q/(a*a):2} N (same magnitude for each corner).", "Der Mittelpunkt ist von jeder Ecke a/√2 entfernt: F = k·Q·q / (a²/2) = 2·90·{Q}·{q} / {a}² = {=180*Q*q/(a*a):2} N (für jede Ecke gleich groß)."),
+            w("A, B'deki (+) yükler iter; C, D'deki (−) yükler çeker. Dört kuvvetin C–D tarafına bakan bileşenleri toplanır (yatay bileşenler birbirini götürür): her biri F/√2, toplam 4·F/√2 = 2√2·F = {=90*Q*q/(a*a)*4*sqrt(2):2} N.", "The (+) charges at A and B repel and the (−) charges at C and D attract. The components of the four forces towards the C–D side add (the horizontal components cancel): each is F/√2, in total 4·F/√2 = 2√2·F = {=90*Q*q/(a*a)*4*sqrt(2):2} N.", "Die (+)-Ladungen in A und B stoßen ab, die (−)-Ladungen in C und D ziehen an. Die zur Seite C–D zeigenden Komponenten der vier Kräfte addieren sich (die waagerechten heben sich auf): jede ist F/√2, insgesamt 4·F/√2 = 2√2·F = {=90*Q*q/(a*a)*4*sqrt(2):2} N.")]),
+        },
+        { // k4 dikdörtgen 3a × 4a, üç köşe
+          vars: { Q: { values: [2, 3, 4, 5] }, q: { values: [2, 3, 4, 6] }, s: { values: [5, 10] } },
+          answer: "90 * Q * q / (s * s) * sqrt((1 / 9 + 0.6 / 25) ^ 2 + (1 / 16 + 0.8 / 25) ^ 2)", decimals: 2, unit: "N",
+          distractors: ["90 * Q * q / (s * s) * (1 / 9 + 1 / 16 + 1 / 25)", "90 * Q * q / (s * s) * sqrt((1 / 9) ^ 2 + (1 / 16) ^ 2)", "90 * Q * q / (s * s) * sqrt((1 / 9 + 1 / 25) ^ 2 + (1 / 16 + 1 / 25) ^ 2)", "90 * Q * q / (s * s) * sqrt((1 / 9 + 0.8 / 25) ^ 2 + (1 / 16 + 0.6 / 25) ^ 2)"],
+          figure: (v, f) => { const e = 18 + 8 * (v.s / 5), x0 = 120, y0 = 24;
+            return koseFig(f, { pts: [{ x: x0, y: y0 + 4 * e, q: 1, test: true, et: "+" + f.n(v.Q) + " μC (A)" }, { x: x0 + 3 * e, y: y0 + 4 * e, q: 1, et: "+" + f.n(v.q) + " μC (B)" }, { x: x0 + 3 * e, y: y0, q: 1, et: "+" + f.n(v.q) + " μC (C)" }, { x: x0, y: y0, q: 1, et: "+" + f.n(v.q) + " μC (D)" }], kenar: [[0, 1], [1, 2], [2, 3], [3, 0]], mid: ["AB = " + f.n(3 * v.s) + " cm", "AD = " + f.n(4 * v.s) + " cm"], ok: 0, h: 210 }); },
+          text: X((w) => w("ABCD dikdörtgeninin kenarları AB = {=3*s:0} cm ve AD = {=4*s:0} cm'dir. B, C ve D köşelerine +{q} μC'luk üç noktasal yük, A köşesine +{Q} μC'luk bir noktasal yük sabitlenmiştir. A köşesindeki yüke etki eden net elektriksel kuvvetin büyüklüğü kaç N'dur? (k = 9·10⁹ N·m²/C²)",
+            "The sides of a rectangle ABCD are AB = {=3*s:0} cm and AD = {=4*s:0} cm. Three point charges of +{q} μC are fixed at corners B, C and D, and a point charge of +{Q} μC at corner A. What is the magnitude of the net electric force on the charge at A, in N? (k = 9·10⁹ N·m²/C²)",
+            "Die Seiten eines Rechtecks ABCD sind AB = {=3*s:0} cm und AD = {=4*s:0} cm. Auf den Ecken B, C und D sind drei Punktladungen von je +{q} μC befestigt, auf der Ecke A eine Punktladung von +{Q} μC. Wie groß ist der Betrag der elektrischen Gesamtkraft auf die Ladung in A in N? (k = 9·10⁹ N·m²/C²)")),
+          steps: X((w) => [
+            w("Köşegen AC = 5s uzunluğundadır (3-4-5). Kuvvetler: F_B = 90·{Q}·{q} / ({=3*s:0})² = {=90*Q*q/(9*s*s):2} N (AB boyunca), F_D = 90·{Q}·{q} / ({=4*s:0})² = {=90*Q*q/(16*s*s):2} N (AD boyunca), F_C = 90·{Q}·{q} / ({=5*s:0})² = {=90*Q*q/(25*s*s):2} N (AC boyunca).", "The diagonal AC has length 5s (3-4-5). Forces: F_B = 90·{Q}·{q} / ({=3*s:0})² = {=90*Q*q/(9*s*s):2} N (along AB), F_D = 90·{Q}·{q} / ({=4*s:0})² = {=90*Q*q/(16*s*s):2} N (along AD), F_C = 90·{Q}·{q} / ({=5*s:0})² = {=90*Q*q/(25*s*s):2} N (along AC).", "Die Diagonale AC ist 5s lang (3-4-5). Kräfte: F_B = 90·{Q}·{q} / ({=3*s:0})² = {=90*Q*q/(9*s*s):2} N (längs AB), F_D = 90·{Q}·{q} / ({=4*s:0})² = {=90*Q*q/(16*s*s):2} N (längs AD), F_C = 90·{Q}·{q} / ({=5*s:0})² = {=90*Q*q/(25*s*s):2} N (längs AC)."),
+            w("Bileşenler: F_x = F_B + 0,6·F_C = {=90*Q*q/(s*s)*(1/9+0.6/25):2} N, F_y = F_D + 0,8·F_C = {=90*Q*q/(s*s)*(1/16+0.8/25):2} N; F = √(F_x² + F_y²) = {=90*Q*q/(s*s)*sqrt((1/9+0.6/25)^2+(1/16+0.8/25)^2):2} N.", "Components: F_x = F_B + 0.6·F_C = {=90*Q*q/(s*s)*(1/9+0.6/25):2} N, F_y = F_D + 0.8·F_C = {=90*Q*q/(s*s)*(1/16+0.8/25):2} N; F = √(F_x² + F_y²) = {=90*Q*q/(s*s)*sqrt((1/9+0.6/25)^2+(1/16+0.8/25)^2):2} N.", "Komponenten: F_x = F_B + 0,6·F_C = {=90*Q*q/(s*s)*(1/9+0.6/25):2} N, F_y = F_D + 0,8·F_C = {=90*Q*q/(s*s)*(1/16+0.8/25):2} N; F = √(F_x² + F_y²) = {=90*Q*q/(s*s)*sqrt((1/9+0.6/25)^2+(1/16+0.8/25)^2):2} N.")]),
+        },
+        { // k5 kare, B ve D (+), C (−): çekim ile itme yarışır
+          vars: { Q: { values: [2, 3, 4, 5] }, q: { values: [2, 3, 4, 6] }, a: { values: [10, 20, 30, 40] } },
+          where: "Q != q",
+          answer: f0 + " * (sqrt(2) - 0.5)", decimals: 2, unit: "N",
+          distractors: [f0 + " * (sqrt(2) + 0.5)", f0 + " * sqrt(2)", f0 + " * (sqrt(2) - 1)", f0 + " * (sqrt(2) - 0.25)"],
+          figure: (v, f) => { const e = 44 + (50 * (v.a - 10)) / 30, x0 = 120, y0 = 30;
+            return koseFig(f, { pts: [{ x: x0, y: y0 + e, q: 1, test: true, et: "+" + f.n(v.Q) + " μC (A)" }, { x: x0 + e, y: y0 + e, q: 1, et: "+" + f.n(v.q) + " μC (B)" }, { x: x0 + e, y: y0, q: -1, et: "−" + f.n(v.q) + " μC (C)" }, { x: x0, y: y0, q: 1, et: "+" + f.n(v.q) + " μC (D)" }], kenar: [[0, 1], [1, 2], [2, 3], [3, 0]], mid: ["a = " + f.n(v.a) + " cm"], ok: 0, h: 190 }); },
+          text: X((w) => w("Kenar uzunluğu a = {a} cm olan ABCD karesinin köşelerine B ve D'ye +{q} μC, C'ye −{q} μC'luk noktasal yükler, A'ya ise +{Q} μC'luk bir noktasal yük sabitlenmiştir. A köşesindeki yüke etki eden net elektriksel kuvvetin büyüklüğü kaç N'dur? (k = 9·10⁹ N·m²/C²; √2 ≈ 1,41)",
+            "Point charges of +{q} μC at B and D and −{q} μC at C are fixed at the corners of a square ABCD of side a = {a} cm, and a point charge of +{Q} μC is fixed at A. What is the magnitude of the net electric force on the charge at A, in N? (k = 9·10⁹ N·m²/C²; √2 ≈ 1.41)",
+            "Auf den Ecken eines Quadrats ABCD der Seitenlänge a = {a} cm sind Punktladungen befestigt: +{q} μC in B und D, −{q} μC in C; auf der Ecke A sitzt eine Punktladung von +{Q} μC. Wie groß ist der Betrag der elektrischen Gesamtkraft auf die Ladung in A in N? (k = 9·10⁹ N·m²/C²; √2 ≈ 1,41)")),
+          steps: X((w) => [
+            w("B ve D'nin itmeleri birbirine dik: F₁ = 90·{Q}·{q} / {a}² = {=90*Q*q/(a*a):2} N (her biri); bileşkeleri √2·F₁ = {=sqrt(2)*90*Q*q/(a*a):2} N, köşegen boyunca C'den uzağa doğrudur.", "The repulsions from B and D are at right angles: F₁ = 90·{Q}·{q} / {a}² = {=90*Q*q/(a*a):2} N each; their resultant √2·F₁ = {=sqrt(2)*90*Q*q/(a*a):2} N points along the diagonal, away from C.", "Die Abstoßungen von B und D stehen senkrecht zueinander: F₁ = 90·{Q}·{q} / {a}² = {=90*Q*q/(a*a):2} N je Ladung; ihre Resultierende √2·F₁ = {=sqrt(2)*90*Q*q/(a*a):2} N zeigt längs der Diagonale von C weg."),
+            w("C'deki (−) yük A'yı çeker (√2·a uzaklıkta): F₂ = F₁ / 2 = {=45*Q*q/(a*a):2} N ve C'ye doğrudur, yani bileşkeye zıttır. F = √2·F₁ − F₂ = {=90*Q*q/(a*a)*(sqrt(2)-0.5):2} N.", "The (−) charge at C attracts A (at distance √2·a): F₂ = F₁ / 2 = {=45*Q*q/(a*a):2} N towards C, i.e. opposite to the resultant. F = √2·F₁ − F₂ = {=90*Q*q/(a*a)*(sqrt(2)-0.5):2} N.", "Die (−)-Ladung in C zieht A an (Abstand √2·a): F₂ = F₁ / 2 = {=45*Q*q/(a*a):2} N zu C hin, also der Resultierenden entgegengesetzt. F = √2·F₁ − F₂ = {=90*Q*q/(a*a)*(sqrt(2)-0.5):2} N.")]),
+        },
+      ],
+    });
+  }
+
 })();
