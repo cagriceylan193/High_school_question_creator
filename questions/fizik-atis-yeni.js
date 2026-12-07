@@ -3,6 +3,7 @@
 // tools/dogruluk.js bağımsız çözümle (tools/solvers-atis-yeni.js) yeniden hesaplar.
 (function () {
   "use strict";
+  const T0 = QB.templates.length;
   const { X, FC, L3 } = QB.ORTAK;
 
   // ---------- Aile "atis-iki-gecis" (11 | atis): aynı yatay seviyeden iki kez geçen cisim — çıkış/iniş simetrisi ----------
@@ -534,4 +535,6 @@
     ],
   });
 
+  // çeldiricide cevapla aynı işaretli olmayan değer (0, ters işaret) çıkmasın (engine.js buildChoices)
+  QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

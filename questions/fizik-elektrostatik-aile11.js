@@ -3,6 +3,7 @@
 // tools/dogruluk.js bağımsız çözümle (tools/solvers-aile11.js) yeniden hesaplar.
 (function () {
   "use strict";
+  const T0 = QB.templates.length;
 
   // ---------- ortak yardımcılar (Coulomb ailesi: atomik ölçek, yay, ivme, kare) ----------
   const W = (w, s) => w(s, s, s);                          // dilden bağımsız (formül) adım
@@ -626,4 +627,6 @@
     });
   }
 
+  // çeldiricide cevapla aynı işaretli olmayan değer (0, ters işaret) çıkmasın (engine.js buildChoices)
+  QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

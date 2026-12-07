@@ -3,6 +3,7 @@
 // tools/dogruluk.js bağımsız çözümle (tools/solvers-aile11m.js) yeniden hesaplar.
 (function () {
   "use strict";
+  const T0 = QB.templates.length;
 
   // ---------- sürekli akış şekilleri (M1 ve M2 ortak): etiketler çağıran kalıptan gelir ----------
   const akFig = {
@@ -464,4 +465,6 @@
     });
   }
 
+  // çeldiricide cevapla aynı işaretli olmayan değer (0, ters işaret) çıkmasın (engine.js buildChoices)
+  QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

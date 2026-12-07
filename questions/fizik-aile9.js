@@ -3,6 +3,7 @@
 // tools/dogruluk.js bağımsız çözümle (tools/solvers-aile9.js) yeniden hesaplar.
 (function () {
   "use strict";
+  const T0 = QB.templates.length;
 
   // ===== Aile: elektrikalan-iki-yuk (iki noktasal yükün P'deki net alanı) — kolay + orta =====
   {
@@ -1089,4 +1090,6 @@
       ],
     });
   }
+  // çeldiricide cevapla aynı işaretli olmayan değer (0, ters işaret) çıkmasın (engine.js buildChoices)
+  QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
