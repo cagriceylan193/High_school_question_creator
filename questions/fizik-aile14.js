@@ -898,11 +898,11 @@
             "In zwei gleichen Gefäßen enthält A {mA} kg Wasser und B {mB} kg Olivenöl (c<sub>Wasser</sub> = 4,2 kJ/kg·°C, c<sub>Öl</sub> = 2,0 kJ/kg·°C). In jedes kommt ein Tauchsieder gleicher Leistung ({P} W), und beide laufen {tA} Sekunden. Wärmeverluste und der Wärmeaustausch der Gefäße sind vernachlässigbar.")),
         },
         { // k2 su – su, kütleler farklı
-          vars: { P: sec([350, 700, 1050, 1400, 2100]), tA: sec([60, 120, 180, 240, 300]), tB: "tA", mA: sec([0.5, 1, 2, 3]), mB: sec([0.5, 1, 2, 3]), cA: 4.2, cB: 4.2, ...turet },
-          where: [...SAYI, "mA != mB"],
-          text: X((w) => w("Bir okulun kantininde iki ayrı termos çaydanlıkta A'da {mA} kg, B'de {mB} kg su bulunuyor; ikisinde de başlangıç sıcaklığı aynıdır (c<sub>su</sub> = 4,2 kJ/kg·°C). Her çaydanlığın ısıtıcısı {P} W gücündedir ve ikisi de {tA} saniye çalıştırılıyor. Isı kaybı önemsizdir.",
-            "In a school canteen two separate thermal kettles hold {mA} kg (A) and {mB} kg (B) of water at the same initial temperature (c<sub>water</sub> = 4.2 kJ/kg·°C). The heater of each kettle has a power of {P} W and both run for {tA} seconds. Heat loss is negligible.",
-            "In einer Schulkantine enthalten zwei getrennte Thermo-Wasserkocher {mA} kg (A) bzw. {mB} kg (B) Wasser mit gleicher Anfangstemperatur (c<sub>Wasser</sub> = 4,2 kJ/kg·°C). Die Heizung jedes Kochers hat {P} W Leistung und beide laufen {tA} Sekunden. Wärmeverluste sind vernachlässigbar.")),
+          vars: { P: sec([350, 700, 1050, 1400, 2100]), tA: sec([60, 120, 180, 240, 300]), tB: sec([60, 120, 180, 240, 300]), mA: sec([0.5, 1, 2, 3]), mB: sec([0.5, 1, 2, 3]), cA: 4.2, cB: 4.2, ...turet },
+          where: [...SAYI, "tA != tB"],
+          text: X((w) => w("Bir okulun kantininde iki ayrı termos çaydanlıkta A'da {mA} kg, B'de {mB} kg su bulunuyor; ikisinde de başlangıç sıcaklığı aynıdır (c<sub>su</sub> = 4,2 kJ/kg·°C). Her çaydanlığın ısıtıcısı {P} W gücündedir ve A'nınki {tA}, B'ninki {tB} saniye çalıştırılıyor. Isı kaybı önemsizdir.",
+            "In a school canteen two separate thermal kettles hold {mA} kg (A) and {mB} kg (B) of water at the same initial temperature (c<sub>water</sub> = 4.2 kJ/kg·°C). The heater of each kettle has a power of {P} W and A's runs for {tA} seconds and B's for {tB} seconds. Heat loss is negligible.",
+            "In einer Schulkantine enthalten zwei getrennte Thermo-Wasserkocher {mA} kg (A) bzw. {mB} kg (B) Wasser mit gleicher Anfangstemperatur (c<sub>Wasser</sub> = 4,2 kJ/kg·°C). Die Heizung jedes Kochers hat {P} W Leistung und bei A läuft sie {tA} Sekunden, bei B {tB} Sekunden. Wärmeverluste sind vernachlässigbar.")),
         },
         { // k3 alüminyum – demir blok
           vars: { P: sec([90, 180, 270, 360, 450, 900]), tA: sec([60, 120, 180, 240, 300]), tB: "tA", mA: sec([0.25, 0.5, 1]), mB: sec([0.25, 0.5, 1]), cA: 0.9, cB: 0.45, ...turet },
@@ -912,11 +912,11 @@
             "In einer Metallwerkstatt besteht Block A aus {mA} kg Aluminium (c = 0,9 kJ/kg·°C) und Block B aus {mB} kg Eisen (c = 0,45 kJ/kg·°C). An jedem Block ist eine elektrische Heizplatte von {P} W befestigt, und beide laufen {tA} Sekunden. Die gesamte Wärme der Platten geht in die Blöcke.")),
         },
         { // k4 etil alkol – su (eczane / laboratuvar)
-          vars: { P: sec([350, 700, 1050, 1400, 2100]), tA: sec([60, 120, 180, 240, 300]), tB: "tA", mA: sec([0.5, 1, 2]), mB: sec([0.5, 1, 2]), cA: 2.4, cB: 4.2, ...turet },
-          where: SAYI,
-          text: X((w) => w("Bir kimya laboratuvarında A kabında {mA} kg etil alkol (c = 2,4 kJ/kg·°C), B kabında {mB} kg su (c = 4,2 kJ/kg·°C) bulunuyor; ikisi de oda sıcaklığındadır. Her kabı, {P} W'lık bir ısıtıcı {tA} saniye boyunca ısıtıyor. Kapların ısı alışverişi ve ısı kaybı önemsizdir.",
-            "In a chemistry lab, container A holds {mA} kg of ethyl alcohol (c = 2.4 kJ/kg·°C) and container B holds {mB} kg of water (c = 4.2 kJ/kg·°C), both at room temperature. A heater of {P} W heats each container for {tA} seconds. Heat exchange of the containers and heat loss are negligible.",
-            "In einem Chemielabor enthält Gefäß A {mA} kg Ethanol (c = 2,4 kJ/kg·°C) und Gefäß B {mB} kg Wasser (c = 4,2 kJ/kg·°C), beide bei Raumtemperatur. Eine Heizung von {P} W erhitzt jedes Gefäß {tA} Sekunden lang. Der Wärmeaustausch der Gefäße und Wärmeverluste sind vernachlässigbar.")),
+          vars: { P: sec([350, 700, 1050, 1400, 2100]), tA: sec([60, 120, 180, 240, 300]), tB: sec([60, 120, 180, 240, 300]), mA: sec([0.5, 1, 2]), mB: sec([0.5, 1, 2]), cA: 2.4, cB: 4.2, ...turet },
+          where: [...SAYI, "tA != tB"],
+          text: X((w) => w("Bir kimya laboratuvarında A kabında {mA} kg etil alkol (c = 2,4 kJ/kg·°C), B kabında {mB} kg su (c = 4,2 kJ/kg·°C) bulunuyor; ikisi de oda sıcaklığındadır. {P} W'lık bir ısıtıcı A kabını {tA}, B kabını {tB} saniye boyunca ısıtıyor. Kapların ısı alışverişi ve ısı kaybı önemsizdir.",
+            "In a chemistry lab, container A holds {mA} kg of ethyl alcohol (c = 2.4 kJ/kg·°C) and container B holds {mB} kg of water (c = 4.2 kJ/kg·°C), both at room temperature. A heater of {P} W heats container A for {tA} seconds and container B for {tB} seconds. Heat exchange of the containers and heat loss are negligible.",
+            "In einem Chemielabor enthält Gefäß A {mA} kg Ethanol (c = 2,4 kJ/kg·°C) und Gefäß B {mB} kg Wasser (c = 4,2 kJ/kg·°C), beide bei Raumtemperatur. Eine Heizung von {P} W erhitzt Gefäß A {tA} Sekunden und Gefäß B {tB} Sekunden lang. Der Wärmeaustausch der Gefäße und Wärmeverluste sind vernachlässigbar.")),
         },
         { // k5 demir blok – su, ısıtma süreleri farklı
           vars: { P: sec([210, 420, 630, 840, 1050, 1470]), tA: sec([60, 120, 180, 240, 300]), tB: sec([60, 120, 180, 240, 300]), mA: sec([0.5, 1, 2]), mB: sec([0.5, 1, 2]), cA: 0.45, cB: 4.2, ...turet },
