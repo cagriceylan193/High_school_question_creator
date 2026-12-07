@@ -28,10 +28,12 @@ const alan = (pts) => {
 
 // ---- fiz11-hareket-vt-egim: eğim = v(t)'nin sayısal türevi (merkezi fark) ----
 S["fiz11-hareket-vt-egim"] = (s) => {
-  const k = s.kurgu;
-  const pts = k === 3 ? [[0, 0], [s.T, s.v2]] : k === 5 ? [[0, s.v1], [s.T0, s.v1], [s.T0 + s.T, s.v2]] : [[0, s.v1], [s.T, s.v2]];
-  const V = ara(pts), tm = k === 5 ? s.T0 + s.T / 2 : s.T / 2, h = 0.01;
-  return Math.abs((V(tm + h) - V(tm - h)) / (2 * h));
+  const k = s.kurgu, h = 0.01;
+  const egim = (pts, tm) => { const V = ara(pts); return (V(tm + h) - V(tm - h)) / (2 * h); };
+  if (k === 3) return egim([[0, 0], [s.T, s.vB]], s.T / 2) - egim([[0, 0], [s.T, s.vA]], s.T / 2); // iki doğrunun eğim farkı
+  if (k === 4) return egim([[0, s.v0], [10, s.v0 + s.a * 10]], 5); // doğru v0 ve a ile kurulur, eğim sayısal türevden
+  const pts = k === 5 ? [[0, s.v1], [s.T0, s.v1], [s.T0 + s.T, s.v2]] : [[0, s.v1], [s.T, s.v2]];
+  return Math.abs(egim(pts, k === 5 ? s.T0 + s.T / 2 : s.T / 2));
 };
 
 // ---- fiz11-hareket-vt-alan: ters sorular, alan = yer değiştirme; bilinmeyen ikili aramayla ----
