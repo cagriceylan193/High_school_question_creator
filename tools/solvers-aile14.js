@@ -83,5 +83,24 @@ S["yazili-etki-ayirma-yuk-dagilimi"] = (() => {
   } };
 })();
 
+// elektron sayacı benzetimi: yük nC değil, tam sayı elektron fazlası/eksiği (birim 10¹⁰ elektron); yük = −(elektron fazlası)
+const el = (fazla) => {
+  const y = { ...fazla };           // y[x] > 0: x'te fazla elektron (negatif yük)
+  return {
+    y,
+    T(...adlar) { const t = adlar.reduce((a, x) => a + y[x], 0) / adlar.length; adlar.forEach((x) => { y[x] = t; }); return this; },
+    G(a) { y[a] = 0; return this; },
+  };
+};
+S["fiz10-kure-dokunma-elektron-gecisi"] = (s) => {
+  const k = s.kurgu;
+  // geçen elektron = başlangıç fazlası − son fazla (K'dan çıkan)
+  if (k === 1) { const b = { K: s.a, L: 0 }; const m = el(b).T("K", "L"); return b.K - m.y.K; }
+  if (k === 2) { const b = { K: s.a, L: -s.b }; const m = el(b).T("K", "L"); return b.K - m.y.K; }
+  if (k === 3) { const b = { K: -s.a, L: 0 }; const m = el(b).T("K", "L"); return m.y.K - b.K; } // K elektron eksiği: K'ya gelen elektron
+  if (k === 4) { const b = { K: s.a }; const m = el(b).G("K"); return b.K - m.y.K; }
+  const b = { K: s.a, L: 0, M: 0 }; const m = el(b).T("K", "L", "M"); return b.K - m.y.K;
+};
+
 // __SOLVERS__
 module.exports = S;

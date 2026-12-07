@@ -493,6 +493,87 @@
     });
   }
 
+
+  // ======================= AİLE C: dokunma/topraklamada geçen elektron sayısı =======================
+  const AILE_C = "elektron-gecisi";
+  const labn = (f, ad, sg) => (sg === 0 ? FC(f, "nötr", "neutral", "neutral") : (sg > 0 ? "+" : "−") + f.$(ad) + " nC");
+  const BIRIM_E = L3("×10<sup>10</sup> elektron", "×10<sup>10</sup> electrons", "×10<sup>10</sup> Elektronen");
+  const E_NOT = X((w) => w("(Temel yük e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C.)", "(Elementary charge e = 1.6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C.)", "(Elementarladung e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C.)"));
+  // ---------- C1) KOLAY: bir dokunma / topraklama ile geçen elektron sayısı ----------
+  {
+    QB.add({
+      id: "fiz10-kure-dokunma-elektron-gecisi", subject: "fizik", topic: "elektrostatik", grade: 10, level: 1,
+      aile: AILE_C, unit: BIRIM_E,
+      scenarios: [
+        { // k1 K (−), L nötr: dokunma
+          vars: { a: { values: [4, 8, 12, 16, 20] }, qa: "round(16 * a) / 10" },
+          answer: "a / 2",
+          distractors: ["a", "a / 4", "2 * a", "3 * a / 2", "a / 2 + 1"],
+          figure: (v, f) => kureFig(f, [{ x: 90, q: "−", et: "K", lab: labn(f, "qa", -1) }, { x: 250, q: "", et: "L", lab: labn(f, "", 0) }]),
+          text: X((w) => w("Yalıtkan ayaklı özdeş iletken K ve L kürelerinden K, −{qa} nC yüklüdür; L yüksüzdür. Küreler dokundurulup ayrılıyor. Buna göre dokunma sırasında K'dan L'ye geçen elektron sayısı kaç ×10<sup>10</sup>'dur? (e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)",
+            "Of the identical conducting spheres K and L on insulating stands, K carries −{qa} nC and L is uncharged. The spheres are touched and separated. How many electrons, in units of 10<sup>10</sup>, pass from K to L during the contact? (e = 1.6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)",
+            "Von den gleichen leitenden Kugeln K und L auf isolierenden Ständern trägt K −{qa} nC, L ist ungeladen. Die Kugeln werden in Kontakt gebracht und getrennt. Wie viele Elektronen, in Einheiten von 10<sup>10</sup>, gehen beim Kontakt von K auf L über? (e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)")),
+          steps: X((w) => [
+            w("Dokunmada yük eşit paylaşılır: K'nin yükü −{qa} nC'tan −{=qa/2:1} nC'a iner; L'ye −{=qa/2:1} nC'luk yük, yani elektron geçer.", "Charge is shared equally on contact: K goes from −{qa} nC to −{=qa/2:1} nC; a charge of −{=qa/2:1} nC, i.e. electrons, passes to L.", "Beim Kontakt wird die Ladung gleichmäßig verteilt: K geht von −{qa} nC auf −{=qa/2:1} nC; eine Ladung von −{=qa/2:1} nC, also Elektronen, geht auf L über."),
+            w("N = Q / e = {=qa/2:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=a/2}·10<sup>10</sup> elektron.", "N = Q / e = {=qa/2:1}·10<sup>−9</sup> / (1.6·10<sup>−19</sup>) = {=a/2}·10<sup>10</sup> electrons.", "N = Q / e = {=qa/2:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=a/2}·10<sup>10</sup> Elektronen."),
+          ]),
+        },
+        { // k2 K (−), L (+)
+          vars: { a: { values: [4, 6, 8, 10, 12] }, b: { values: [2, 4, 6, 8] }, qa: "round(16 * a) / 10", qb: "round(16 * b) / 10" },
+          answer: "(a + b) / 2",
+          distractors: ["a + b", "abs(a - b) / 2", "(a + b) / 4", "a / 2", "b / 2"],
+          figure: (v, f) => kureFig(f, [{ x: 90, q: "−", et: "K", lab: labn(f, "qa", -1) }, { x: 250, q: "+", et: "L", lab: labn(f, "qb", 1) }]),
+          text: X((w) => w("Yalıtkan ayaklı özdeş iletken K ve L kürelerinin yükleri −{qa} nC ve +{qb} nC'tur. Küreler birbirine dokundurulup ayrılıyor. Buna göre dokunma sırasında K'dan L'ye geçen elektron sayısı kaç ×10<sup>10</sup>'dur? (e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)",
+            "The identical conducting spheres K and L on insulating stands carry −{qa} nC and +{qb} nC. They are touched together and separated. How many electrons, in units of 10<sup>10</sup>, pass from K to L during the contact? (e = 1.6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)",
+            "Die gleichen leitenden Kugeln K und L auf isolierenden Ständern tragen −{qa} nC und +{qb} nC. Sie werden in Kontakt gebracht und getrennt. Wie viele Elektronen, in Einheiten von 10<sup>10</sup>, gehen beim Kontakt von K auf L über? (e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)")),
+          steps: X((w) => [
+            w("Son yük: (−{qa} + {qb}) / 2 = {=(qb-qa)/2:1} nC. L, +{qb} nC'tan {=(qb-qa)/2:1} nC'a gelir: yükü {=(qa+qb)/2:1} nC azalır; bu kadar negatif yük (elektron) L'ye geçmiştir.", "Final charge: (−{qa} + {qb}) / 2 = {=(qb-qa)/2:1} nC. L goes from +{qb} nC to {=(qb-qa)/2:1} nC: it loses {=(qa+qb)/2:1} nC, i.e. that much negative charge (electrons) has moved onto L.", "Endladung: (−{qa} + {qb}) / 2 = {=(qb-qa)/2:1} nC. L geht von +{qb} nC auf {=(qb-qa)/2:1} nC: Sie verliert {=(qa+qb)/2:1} nC, also ist so viel negative Ladung (Elektronen) auf L übergegangen."),
+            w("N = {=(qa+qb)/2:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=(a+b)/2}·10<sup>10</sup> elektron.", "N = {=(qa+qb)/2:1}·10<sup>−9</sup> / (1.6·10<sup>−19</sup>) = {=(a+b)/2}·10<sup>10</sup> electrons.", "N = {=(qa+qb)/2:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=(a+b)/2}·10<sup>10</sup> Elektronen."),
+          ]),
+        },
+        { // k3 K (+), L nötr: elektronlar L'den K'ye
+          vars: { a: { values: [4, 8, 12, 16, 20] }, qa: "round(16 * a) / 10" },
+          answer: "a / 2",
+          distractors: ["a", "a / 4", "2 * a", "3 * a / 2", "a / 2 + 1"],
+          figure: (v, f) => kureFig(f, [{ x: 90, q: "+", et: "K", lab: labn(f, "qa", 1) }, { x: 250, q: "", et: "L", lab: labn(f, "", 0) }]),
+          text: X((w) => w("Şekildeki özdeş iletken ve yalıtkan ayaklı K küresi +{qa} nC yüklü, L küresi yüksüzdür. Küreler birbirine dokundurulup ayrılınca elektronlar bir küreden ötekine geçiyor. Buna göre L'den K'ye geçen elektron sayısı kaç ×10<sup>10</sup>'dur? (e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)",
+            "In the figure, the identical conducting sphere K on an insulating stand carries +{qa} nC and sphere L is uncharged. When the spheres are touched and separated, electrons move from one to the other. How many electrons, in units of 10<sup>10</sup>, pass from L to K? (e = 1.6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)",
+            "In der Abbildung trägt die gleiche leitende Kugel K auf einem isolierenden Ständer +{qa} nC, die Kugel L ist ungeladen. Beim Kontakt und anschließenden Trennen wandern Elektronen von einer Kugel zur anderen. Wie viele Elektronen, in Einheiten von 10<sup>10</sup>, gehen von L auf K über? (e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)")),
+          steps: X((w) => [
+            w("K'nin yükü pozitif (elektron eksiği var); yük eşit paylaşılınca K'nin yükü +{qa} nC'tan +{=qa/2:1} nC'a iner, yani K'ye {=qa/2:1} nC'luk negatif yük (elektron) gelir.", "K is positive (electron deficit); when the charge is shared equally K goes from +{qa} nC to +{=qa/2:1} nC, so {=qa/2:1} nC of negative charge (electrons) arrives on K.", "K ist positiv (Elektronenmangel); bei gleichmäßiger Verteilung geht K von +{qa} nC auf +{=qa/2:1} nC, also kommt {=qa/2:1} nC negative Ladung (Elektronen) auf K an."),
+            w("N = {=qa/2:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=a/2}·10<sup>10</sup> elektron (L'den K'ye).", "N = {=qa/2:1}·10<sup>−9</sup> / (1.6·10<sup>−19</sup>) = {=a/2}·10<sup>10</sup> electrons (from L to K).", "N = {=qa/2:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=a/2}·10<sup>10</sup> Elektronen (von L zu K)."),
+          ]),
+        },
+        { // k4 K (−) topraklanır
+          vars: { a: { values: [3, 4, 5, 6, 8, 10] }, qa: "round(16 * a) / 10" },
+          answer: "a",
+          distractors: ["a / 2", "2 * a", "a + 1", "a - 1", "a / 4"],
+          figure: (v, f) => kureFig(f, [{ x: 170, q: "−", et: "K", lab: labn(f, "qa", -1) }], { zemin: 0 }),
+          text: X((w) => w("Yalıtkan ayaklı iletken K küresi −{qa} nC yüklüdür. K küresi iletken bir telle topraklanıyor ve tamamen boşalıyor. Buna göre K'dan toprağa geçen elektron sayısı kaç ×10<sup>10</sup>'dur? (e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)",
+            "The conducting sphere K on an insulating stand carries −{qa} nC. K is earthed with a conducting wire and discharges completely. How many electrons, in units of 10<sup>10</sup>, pass from K to the earth? (e = 1.6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)",
+            "Die leitende Kugel K auf einem isolierenden Ständer trägt −{qa} nC. K wird mit einem leitenden Draht geerdet und entlädt sich vollständig. Wie viele Elektronen, in Einheiten von 10<sup>10</sup>, fließen von K zur Erde? (e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)")),
+          steps: X((w) => [
+            w("K negatif yüklü: fazla elektronları toprağa geçer ve yükü 0 olur; geçen yük {qa} nC'tur.", "K is negative: its excess electrons flow to the earth and its charge becomes 0; the charge that passes is {qa} nC.", "K ist negativ: Ihre überschüssigen Elektronen fließen zur Erde und ihre Ladung wird 0; die abgeflossene Ladung beträgt {qa} nC."),
+            w("N = {qa}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=a}·10<sup>10</sup> elektron.", "N = {qa}·10<sup>−9</sup> / (1.6·10<sup>−19</sup>) = {=a}·10<sup>10</sup> electrons.", "N = {qa}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=a}·10<sup>10</sup> Elektronen."),
+          ]),
+        },
+        { // k5 K (−) iki yüksüz küre ile aynı anda
+          vars: { a: { values: [3, 6, 9, 12, 15] }, qa: "round(16 * a) / 10" },
+          answer: "2 * a / 3",
+          distractors: ["a / 3", "a / 2", "a", "3 * a / 2", "a / 4"],
+          figure: (v, f) => kureFig(f, [{ x: 60, q: "−", et: "K", lab: labn(f, "qa", -1) }, { x: 170, q: "", et: "L", lab: labn(f, "", 0) }, { x: 280, q: "", et: "M", lab: labn(f, "", 0) }], { birlikte: true }),
+          text: X((w) => w("Yalıtkan ayaklı özdeş iletken K, L ve M kürelerinden K, −{qa} nC yüklüdür; L ve M yüksüzdür. Üç küre aynı anda birbirine dokunacak biçimde bir araya getirilip ayrılıyor. Buna göre K'dan L ve M'ye toplam kaç ×10<sup>10</sup> elektron geçer? (e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)",
+            "Of the identical conducting spheres K, L and M on insulating stands, K carries −{qa} nC; L and M are uncharged. The three spheres are brought together so that they all touch at the same time and then separated. How many electrons in total, in units of 10<sup>10</sup>, pass from K to L and M? (e = 1.6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)",
+            "Von den gleichen leitenden Kugeln K, L und M auf isolierenden Ständern trägt K −{qa} nC; L und M sind ungeladen. Die drei Kugeln werden so zusammengebracht, dass sie sich gleichzeitig berühren, und dann getrennt. Wie viele Elektronen, in Einheiten von 10<sup>10</sup>, gehen insgesamt von K auf L und M über? (e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)")),
+          steps: X((w) => [
+            w("Üç özdeş küre arasında yük eşit paylaşılır: her biri −{qa} / 3 = −{=qa/3:1} nC olur.", "The charge is shared equally among the three identical spheres: each gets −{qa} / 3 = −{=qa/3:1} nC.", "Die Ladung verteilt sich gleichmäßig auf die drei gleichen Kugeln: Jede erhält −{qa} / 3 = −{=qa/3:1} nC."),
+            w("K'dan çıkan yük {qa} − {=qa/3:1} = {=2*qa/3:1} nC; N = {=2*qa/3:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=2*a/3}·10<sup>10</sup> elektron.", "The charge leaving K is {qa} − {=qa/3:1} = {=2*qa/3:1} nC; N = {=2*qa/3:1}·10<sup>−9</sup> / (1.6·10<sup>−19</sup>) = {=2*a/3}·10<sup>10</sup> electrons.", "Die von K abgeflossene Ladung beträgt {qa} − {=qa/3:1} = {=2*qa/3:1} nC; N = {=2*qa/3:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=2*a/3}·10<sup>10</sup> Elektronen."),
+          ]),
+        },
+      ],
+    });
+  }
+
   // __SON__
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
