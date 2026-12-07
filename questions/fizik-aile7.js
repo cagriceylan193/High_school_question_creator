@@ -54,12 +54,13 @@
           answer: "sqrt(20 * d)", decimals: 0, unit: "m/s",
           distractors: ["sqrt(20 * hA)", "sqrt(10 * d)", "20 * d", "sqrt(20 * hB)"],
           figure: (v, f) => {
-            const s = f.svg(340, 170), o = { x0: 20, x1: 320, yb: 150, h: 120, profil: "vadi" }, pa = hpx(v.hA, 5, 118), pb = hpx(v.hB, 5, 118) + 0;
-            const xa = vadiX(o, pa, -1), xb = vadiX(o, Math.max(pb, 1), 1);
-            o.nesne = [{ x: xa + 6, tur: "top", et: "A" }, { x: xb - 6, tur: "top", et: "B" }];
-            o.seviye = [{ y: 150 - pa, x1: xa, x2: 168 }, { y: 150 - pb, x1: 264, x2: xb }];
-            s.add(f.kaykayYolu(o), f.dimV(168, 150 - pa, 150, "h_A = " + f.n(v.hA) + " m", false, true));
-            if (v.hB > 0) s.add(f.dimV(264, 150 - pb, 150, "h_B = " + f.n(v.hB) + " m", false, true));
+            const s = f.svg(340, 170), o = { x0: 20, x1: 320, yb: 150, h: 120, profil: "vadi" }, pa = hpx(v.hA, 5, 118), pb = hpx(v.hB, 5, 118), rr = 5;
+            // top yüzeye oturur: merkezi seviye çizgisinde olsun diye yüzey yüksekliği (ölçek: 5 px/m) rr + 1 px aşağıda aranır
+            const xa = vadiX(o, pa - rr - 1, -1), xb = vadiX(o, pb - rr - 1, 1);
+            o.nesne = [{ x: xa, tur: "top", r: rr, et: "A" }, { x: xb, tur: "top", r: rr, et: "B" }];
+            o.seviye = [{ y: 150 - pa, x1: xa, x2: 168 }, { y: 150 - pb, x1: xb, x2: 264 }];
+            s.add(f.kaykayYolu(o), f.dimV(168, 150 - pa, 150, "", false, true), f.text(160, 150 - pa - 13, "h_A = " + f.n(v.hA) + " m", { a: "end", cls: "mut", halo: true }));
+            s.add(f.dimV(264, 150 - pb, 150, "h_B = " + f.n(v.hB) + " m", false, true));
             return s;
           },
           text: X((w) => w("Şekildeki sürtünmesiz vadi biçimli pistte, tabandan {hA} m yüksekteki A noktasında durgun hâlde bırakılan hız treni arabası, tabandan {hB} m yüksekteki B noktasından geçiyor. Arabanın B noktasındaki sürati kaç m/s'dir? (g = 10 m/s²)",
