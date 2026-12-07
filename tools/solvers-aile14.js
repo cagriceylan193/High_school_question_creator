@@ -47,5 +47,16 @@ S["yazili-kure-topraklama-dokunma-dizisi"] = (() => {
   } };
 })();
 
+// etkiyle ayrılma benzetimi: çubuk yakın uçta zıt işaretli yük ayırır; sistem toplamı 0, ölçülen küre c ile verilir
+const etki = (olculen, c) => ({ [olculen]: c, [olculen === "K" ? "L" : "K"]: -c });
+S["fiz10-etki-ayrilan-kure-dokunma"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const y = { ...etki("K", -s.c), M: 0 }; return mak(y).T("L", "M").y.M; }
+  if (k === 2) { const y = { ...etki("K", s.c), M: 0 }; return mak(y).T("L", "M").y.M; }
+  if (k === 3) { const y = { ...etki("L", -s.c), M: 0 }; return mak(y).T("K", "M").y.M; }
+  if (k === 4) { const y = { ...etki("K", -s.c), M: s.m }; return mak(y).T("L", "M").y.L; }
+  const y = { ...etki("L", s.c), M: s.m }; return mak(y).T("K", "M").y.K;
+};
+
 // __SOLVERS__
 module.exports = S;
