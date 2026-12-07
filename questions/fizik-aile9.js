@@ -931,20 +931,21 @@
     const ok = (e) => "abs(10 * (" + e + ") - round(10 * (" + e + "))) < 0.000001";
     // Ölçekli sahne: items [{k, x (m), w (m), et, yon}], dims [[xa, xb, etiket, seviye]], span (m)
     const uzun = (f, o) => {
-      const x0 = 22, W = 276, px = W / o.span, yg = 82, Xp = (m) => x0 + m * px, s = f.svg(320, 138);
+      const x0 = 22, W = 276, px = W / o.span, yg = o.iki ? 66 : 82, yg2 = 124, Xp = (m) => x0 + m * px, s = f.svg(320, o.iki ? 162 : 138);
       s.add(f.line(8, yg, 312, yg));
-      o.items.forEach((it) => {
-        const x = Xp(it.x), w = it.w * px;
-        if (it.k === "tren") s.add(f.nesne("wagon", x, yg - 30, w, 26, ""));
-        else if (it.k === "kamyon") s.add(w < 40 ? f.rect(x, yg - 17, w, 12, "obj", 2) + f.rect(x + w * 0.72, yg - 24, w * 0.28, 7, "obj", 1) + f.circle(x + w * 0.2, yg - 2.5, 2.5) + f.circle(x + w * 0.8, yg - 2.5, 2.5) : f.car(x, yg - 4, w));
-        else if (it.k === "oto") s.add(f.rect(x, yg - 13, w, 10, "obj", 2), f.circle(x + w * 0.22, yg - 2.5, 2.5), f.circle(x + w * 0.78, yg - 2.5, 2.5));
-        else if (it.k === "kopru") s.add(f.line(x, yg - 8, x + w, yg - 8, "ln thick"), f.line(x, yg - 8, x, yg), f.line(x + w, yg - 8, x + w, yg));
-        else if (it.k === "tunel") s.add(f.tavan(x, x + w, yg - 40), f.line(x, yg - 40, x, yg), f.line(x + w, yg - 40, x + w, yg));
-        else if (it.k === "direk") s.add(f.line(x, yg, x, yg - 46, "ln thick"));
-        if (it.et) s.add(f.text(x + w / 2, it.ey === undefined ? yg - 58 : it.ey, it.et, { halo: true }));
-        if (it.yon) s.add(f.arrow(it.yon > 0 ? x + w / 2 - 12 : x + w / 2 + 12, it.ay === undefined ? yg - 46 : it.ay, it.yon > 0 ? x + w / 2 + 14 : x + w / 2 - 14, it.ay === undefined ? yg - 46 : it.ay, "acc", 7));
+      if (o.iki) s.add(f.line(8, yg2, 312, yg2));
+      o.items.forEach((it0) => {
+        const x = Xp(it0.x), w = it0.w * px, yr = it0.hat ? yg2 : yg, it = it0;
+        if (it.k === "tren") s.add(f.nesne("wagon", x, yr - 30, w, 26, ""));
+        else if (it.k === "kamyon") s.add(w < 40 ? f.rect(x, yr - 17, w, 12, "obj", 2) + f.rect(x + w * 0.72, yr - 24, w * 0.28, 7, "obj", 1) + f.circle(x + w * 0.2, yr - 2.5, 2.5) + f.circle(x + w * 0.8, yr - 2.5, 2.5) : f.car(x, yr - 4, w));
+        else if (it.k === "oto") s.add(f.rect(x, yr - 13, w, 10, "obj", 2), f.circle(x + w * 0.22, yr - 2.5, 2.5), f.circle(x + w * 0.78, yr - 2.5, 2.5));
+        else if (it.k === "kopru") s.add(f.line(x, yr - 8, x + w, yr - 8, "ln thick"), f.line(x, yr - 8, x, yr), f.line(x + w, yr - 8, x + w, yr));
+        else if (it.k === "tunel") s.add(f.tavan(x, x + w, yr - 40), f.line(x, yr - 40, x, yr), f.line(x + w, yr - 40, x + w, yr));
+        else if (it.k === "direk") s.add(f.line(x, yr, x, yr - 46, "ln thick"));
+        if (it.et) s.add(f.text(x + w / 2, it.ey === undefined ? yr - 58 : it.ey, it.et, { halo: true }));
+        if (it.yon) s.add(f.arrow(it.yon > 0 ? x + w / 2 - 12 : x + w / 2 + 12, it.ay === undefined ? yr - 46 : it.ay, it.yon > 0 ? x + w / 2 + 14 : x + w / 2 - 14, it.ay === undefined ? yr - 46 : it.ay, "acc", 7));
       });
-      (o.dims || []).forEach(([a, b, l, lv]) => s.add(f.dimH(Xp(a), Xp(b), yg + 22 + (lv || 0) * 22, l, false, true)));
+      (o.dims || []).forEach(([a, b, l, lv]) => s.add(f.dimH(Xp(a), Xp(b), (o.iki ? yg2 : yg) + 22 + (lv || 0) * 22, l, false, true)));
       return s;
     };
 
@@ -984,7 +985,7 @@
           where: "v1 != v2 and " + ok("(L1 + L2) / (v1 + v2)"),
           answer: "(L1 + L2) / (v1 + v2)",
           distractors: ab(["(L1 + L2) / abs(v1 - v2)", "(L1 + L2) / v1", "L1 / (v1 + v2)", "(L1 + L2) / (2 * (v1 + v2))"]),
-          figure: (v, f) => uzun(f, { span: v.L1 + v.L2, items: [{ k: "tren", x: 0, w: v.L1, et: f.$("v1") + " m/s", yon: 1, ey: 24, ay: 12 }, { k: "tren", x: v.L1, w: v.L2, et: f.$("v2") + " m/s", yon: -1, ey: 24, ay: 12 }], dims: [[0, v.L1, f.$("L1") + " m"], [v.L1, v.L1 + v.L2, f.$("L2") + " m"]] }),
+          figure: (v, f) => uzun(f, { span: v.L1 + v.L2, iki: true, items: [{ k: "tren", x: 0, w: v.L1, et: f.$("v1") + " m/s", yon: 1, ey: 14, ay: 28 }, { k: "tren", x: v.L1, w: v.L2, hat: 1, et: f.$("v2") + " m/s", yon: -1, ey: 78, ay: 90 }], dims: [[0, v.L1, f.$("L1") + " m"], [v.L1, v.L1 + v.L2, f.$("L2") + " m"]] }),
           text: X((w) => w("Çift hatlı bir demiryolunda uzunluğu {L1} m olan bir tren {v1} m/s, uzunluğu {L2} m olan başka bir tren ise ters yönde {v2} m/s sabit hızla gidiyor. Trenlerin ön uçları yan yana geldiği andan arka uçları da yan yana geçip ayrıldığı ana kadar kaç s geçer?",
             "On a double-track railway a {L1} m long train moves at {v1} m/s and another {L2} m long train moves in the opposite direction at {v2} m/s, both at constant speed. How many seconds pass from the moment the fronts of the trains are level until their rears have passed each other?",
             "Auf einer zweigleisigen Strecke fährt ein {L1} m langer Zug mit {v1} m/s und ein {L2} m langer Zug in Gegenrichtung mit {v2} m/s, beide mit konstanter Geschwindigkeit. Wie viele Sekunden vergehen von dem Moment, in dem die Zugspitzen nebeneinander sind, bis die Zugenden aneinander vorbei sind?")),
@@ -1057,7 +1058,7 @@
           where: "v1 != v2 and " + ok("(L1 + L2) / (v1 + v2)"),
           answer: "L2",
           distractors: ab(["(v1 + v2) * t", "(v1 - v2) * t - L1", "v2 * t", "(v1 + v2) * t + L1"]),
-          figure: (v, f) => uzun(f, { span: v.L1 + v.L2, items: [{ k: "tren", x: 0, w: v.L1, et: f.$("v1") + " m/s", yon: 1, ey: 24, ay: 12 }, { k: "tren", x: v.L1, w: v.L2, et: f.$("v2") + " m/s", yon: -1, ey: 24, ay: 12 }], dims: [[0, v.L1, f.$("L1") + " m"], [v.L1, v.L1 + v.L2, "L₂ = ?"]] }),
+          figure: (v, f) => uzun(f, { span: v.L1 + v.L2, iki: true, items: [{ k: "tren", x: 0, w: v.L1, et: f.$("v1") + " m/s", yon: 1, ey: 14, ay: 28 }, { k: "tren", x: v.L1, w: v.L2, hat: 1, et: f.$("v2") + " m/s", yon: -1, ey: 78, ay: 90 }], dims: [[0, v.L1, f.$("L1") + " m"], [v.L1, v.L1 + v.L2, "L₂ = ?"]] }),
           text: X((w) => w("Çift hatlı bir demiryolunda uzunluğu {L1} m olan bir tren {v1} m/s hızla, uzunluğu bilinmeyen başka bir tren ise ters yönde {v2} m/s hızla sabit hızlarla gidiyor. Trenlerin ön uçları yan yana geldiği andan arka uçları da birbirini geçip ayrıldığı ana kadar {=t:1} s geçtiğine göre ikinci trenin uzunluğu kaç m'dir?",
             "On a double-track railway a {L1} m long train moves at {v1} m/s and another train of unknown length moves in the opposite direction at {v2} m/s, both at constant speed. If {=t:1} s pass from the moment their fronts are level until their rears have passed each other, how long is the second train, in m?",
             "Auf einer zweigleisigen Strecke fährt ein {L1} m langer Zug mit {v1} m/s und ein Zug unbekannter Länge in Gegenrichtung mit {v2} m/s, beide mit konstanter Geschwindigkeit. Vergehen von dem Moment, in dem die Spitzen nebeneinander sind, bis die Enden aneinander vorbei sind, {=t:1} s, wie lang ist dann der zweite Zug in m?")),
