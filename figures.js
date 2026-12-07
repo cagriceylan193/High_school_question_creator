@@ -1220,6 +1220,96 @@
   }
   Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi });
 
+  // --- Basınç sahneleri (K14 parti 13): vantuz, kapaklı kap, pistonlu silindir ---
+  // vantuz(x, y, w, o): düşey yüzeye (x'te; taramalı duvar solda) yapışmış vantuz — yarım küre kap (yükseklik w), sağda sap ve halka.
+  //   o: {kanca = 26 (sap uzunluğu), duvar (duvarın yarı boyu), ic (kabın içine yazı), kuvvet: {et, L = 40 (halkadan sağa çekme oku)}}
+  function vantuz(x, y, w, o = {}) {
+    const F = root.QB_FIG, k = o.kanca ?? 26, hw = o.duvar ?? Math.max(46, w);
+    let g = F.line(x, y - hw, x, y + hw, "ln thick");
+    for (let q = -hw + 6; q < hw; q += 10) g += F.line(x, y + q, x - 7, y + q + 7, "thin");
+    g += F.path(`M${x} ${y - w / 2} C${x + w * 0.85} ${y - w / 2} ${x + w * 0.85} ${y + w / 2} ${x} ${y + w / 2} Z`, "obj");
+    const sx = x + w * 0.64;
+    g += F.line(sx, y, sx + k, y) + F.circle(sx + k + 4, y, 4, "obj");
+    if (o.ic) g += F.text(x + w * 0.3, y, o.ic, { size: 11 });
+    if (o.kuvvet) {
+      const L = o.kuvvet.L ?? 40;
+      g += F.arrow(sx + k + 10, y, sx + k + 10 + L, y, "acc") + F.text(sx + k + 10 + L / 2, y - 12, o.kuvvet.et, { cls: "b", size: 12 });
+    }
+    return g;
+  }
+
+  // kapakliKap(x, y, w, h, o): kapakla kapalı kap/oda; kapağın dışında ve içinde basınç okları (ok boyu basınçla orantılı çizilir).
+  //   o: {kapak: "ust" | "sag", kavanoz (yuvarlak kavanoz), pencere (kapak yan yüzün ortasında kısa cam), dis: {et, L}, ic: {et, L}, n = 3 (ok sayısı), ad (kapak etiketi)}
+  function kapakliKap(x, y, w, h, o = {}) {
+    const F = root.QB_FIG, n = o.n ?? 3, top = (o.kapak || "ust") === "ust";
+    let g = F.rect(x + 1, y + 1, w - 2, h - 2, "thead");
+    if (top) {
+      g += o.kavanoz ? F.path(`M${x} ${y} L${x} ${y + h - 12} Q${x} ${y + h} ${x + 12} ${y + h} L${x + w - 12} ${y + h} Q${x + w} ${y + h} ${x + w} ${y + h - 12} L${x + w} ${y}`, "ln thick") + F.rect(x + w * 0.1, y - 9, w * 0.8, 9, "obj", 2)
+        : F.polyline([[x, y], [x, y + h], [x + w, y + h], [x + w, y]], "ln thick") + F.rect(x - 4, y - 7, w + 8, 7, "obj");
+      const ly = o.kavanoz ? y - 9 : y - 7, a0 = o.kavanoz ? x + w * 0.1 : x, a1 = o.kavanoz ? x + w * 0.9 : x + w;
+      for (let i = 0; i < n; i++) {
+        const ax = a0 + (a1 - a0) * (i + 1) / (n + 1);
+        if (o.dis) g += F.arrow(ax, ly - 3 - o.dis.L, ax, ly - 3, "acc", 7);
+        if (o.ic) g += F.arrow(ax, y + 3 + o.ic.L, ax, y + 3, "acc", 7);
+      }
+      if (o.dis) g += F.text(x + w + 12, ly - 3 - o.dis.L / 2, o.dis.et, { a: "start", cls: "b", size: 12 });
+      if (o.ic) g += F.text(x + w / 2, y + h - 12, o.ic.et, { cls: "b", size: 12 });
+      if (o.ad) g += F.text(x - 16, ly + 3, o.ad, { a: "end", halo: true });
+    } else {
+      const y0 = o.pencere ? y + h * 0.25 : y, y1 = o.pencere ? y + h * 0.75 : y + h;
+      g += F.polyline([[x + w, y], [x, y], [x, y + h], [x + w, y + h]], "ln thick");
+      if (o.pencere) g += F.line(x + w, y, x + w, y0, "ln thick") + F.line(x + w, y1, x + w, y + h, "ln thick");
+      g += F.rect(x + w - 3, y0, 7, y1 - y0, "obj");
+      for (let i = 0; i < n; i++) {
+        const ay = y0 + (y1 - y0) * (i + 1) / (n + 1);
+        if (o.dis) g += F.arrow(x + w + 7 + o.dis.L, ay, x + w + 7, ay, "acc", 7);
+        if (o.ic) g += F.arrow(x + w - 7 - o.ic.L, ay, x + w - 7, ay, "acc", 7);
+      }
+      if (o.dis) g += F.text(x + w + 16, y0 - 12, o.dis.et, { a: "start", cls: "b", size: 12 });
+      if (o.ic) g += F.text(x + w * 0.4, y + h / 2, o.ic.et, { cls: "b", size: 12 });
+      if (o.ad) g += F.text(x + w + 14, y1 + 12, o.ad, { a: "start", halo: true });
+    }
+    return g;
+  }
+
+  // pistonKap(x, y, w, h, o): silindir + hareketli piston + kapalı gaz. o.yon: "dik" (ağzı yukarı, gaz altta) | "ters" (ağzı aşağı, gaz üstte; piston gazın altında) | "yatay" (ağzı sağda, gaz solda).
+  //   o: {gaz = 0.55 (gaz uzunluğunun silindir uzunluğuna oranı), yuk: {et, h = 26} (dik: pistonun üstünde; ters: pistonun altında asılı kutu), su: px (dik: pistonun üstündeki su sütunu),
+  //       yay: {et} (yatay: pistonla sağdaki duvar arasında yay), et (gazın içine yazı), kuvvet: {et, L} (yatay: pistonu iten ok yerine el kuvveti; sağdan sola ok)}
+  function pistonKap(x, y, w, h, o = {}) {
+    const F = root.QB_FIG, yon = o.yon || "dik", gz = o.gaz ?? 0.55;
+    let g = "";
+    if (yon === "dik") {
+      const py = y + h - gz * h - 8;
+      g += F.rect(x + 1, py + 8, w - 2, y + h - py - 8, "thead");
+      if (o.su) g += F.rect(x + 1, py - o.su, w - 2, o.su, "liq") + F.line(x + 1, py - o.su, x + w - 1, py - o.su, "liq-edge");
+      g += F.polyline([[x, y], [x, y + h], [x + w, y + h], [x + w, y]], "ln thick") + F.rect(x + 2, py, w - 4, 8, "obj");
+      if (o.yuk) g += F.box(x + w * 0.2, py - (o.yuk.h ?? 26), w * 0.6, o.yuk.h ?? 26, o.yuk.et);
+      if (o.et) g += F.text(x + w / 2, py + 8 + (y + h - py - 8) / 2, o.et, { cls: "b", size: 12 });
+    } else if (yon === "ters") {
+      const py = y + gz * h;
+      g += F.rect(x + 1, y + 1, w - 2, py - y - 1, "thead");
+      g += F.polyline([[x, y + h], [x, y], [x + w, y], [x + w, y + h]], "ln thick") + F.rect(x + 2, py, w - 4, 8, "obj");
+      if (o.yuk) g += F.line(x + w / 2, py + 8, x + w / 2, py + 14) + F.box(x + w * 0.2, py + 14, w * 0.6, o.yuk.h ?? 26, o.yuk.et);
+      if (o.et) g += F.text(x + w / 2, y + (py - y) / 2, o.et, { cls: "b", size: 12 });
+    } else {
+      const px = x + gz * w, xw = x + w + 54, ym = y + h / 2;
+      g += F.rect(x + 1, y + 1, px - x - 1, h - 2, "thead");
+      g += F.polyline([[x + w, y], [x, y], [x, y + h], [x + w, y + h]], "ln thick") + F.rect(px, y + 2, 8, h - 4, "obj");
+      if (o.yay) {
+        const a = px + 8, b = xw, m = 9, pts = [[a, ym]];
+        for (let i = 0; i < m; i++) pts.push([a + (b - a) * (i + 0.5) / m, ym + (i % 2 ? 7 : -7)]);
+        pts.push([b, ym]);
+        g += F.polyline(pts, "ln") + F.line(xw, y - 8, xw, y + h + 8, "ln thick");
+        for (let q = -8; q < h + 8; q += 10) g += F.line(xw, y + q, xw + 7, y + q + 7, "thin");
+        if (o.yay.et) g += F.text((a + b) / 2, y + h + 18, o.yay.et, { cls: "b", size: 12 });
+      }
+      if (o.kuvvet) g += F.arrow(px + 8 + (o.kuvvet.L ?? 40), ym, px + 8, ym, "acc") + F.text(px + 8 + (o.kuvvet.L ?? 40) / 2, ym - 14, o.kuvvet.et, { cls: "b", size: 12 });
+      if (o.et) g += F.text(x + (px - x) / 2, ym, o.et, { cls: "b", size: 12 });
+    }
+    return g;
+  }
+  Object.assign(root.QB_FIG, { vantuz, kapakliKap, pistonKap });
+
   // --- Soru dosyalarından taşınan ortak sahneler (2+ kalıpta kullanılanlar; SVG bayt bayt eski çizimle aynı) ---
   // Aşağıdaki sahneler f üzerinden çağrılır (this = f: dil, f.$ ve v2 halo ayarı geçerli kalır).
   const kendi = (self) => (self && self.svg ? self : root.QB_FIG);

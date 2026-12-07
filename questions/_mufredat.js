@@ -774,4 +774,18 @@ QB.curriculum({
   "fiz12-tork-kutle-merkezi-kolay": 12,  // FİZ.12.1.2 kütle merkezi
   "fiz12-tork-donme-dinamigi-kolay": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
   "fiz12-tork-acisal-momentum-kolay": 12,  // FİZ.12.1.6 açısal momentum
+  // --- questions/fizik-aile16-kaldirma.js (iskelet) ---
+  "fiz10-kaldirma-terazi-okuma": 9,  // FİZ.9.3.5 kaldırma kuvvetinin kap tabanına/terazi okumasına yansıması
+  "yazili-kaldirma-terazi-dinamometre": 9,  // FİZ.9.3.5 kaldırma kuvveti, dinamometre ve terazi okuması
+  "fiz10-kaldirma-tasirma-olcum": 9,  // FİZ.9.3.5 taşırma kabı, yer değiştiren sıvı (Arşimet ilkesi)
+  "yazili-kaldirma-tasirma-yuzer-batar": 9,  // FİZ.9.3.5 yüzen, askıda kalan ve batan cisim; taşan sıvı
+  "fiz10-kaldirma-seviye-yukselmesi": 9,  // FİZ.9.3.5 yer değiştiren sıvı hacmi ve kaptaki seviye
+  "yazili-kaldirma-seviye-basinc": 9,  // FİZ.9.3.6 sıvı seviyesi, basınç ve kaldırma kuvveti
+  // --- questions/fizik-aile16-basinc.js (iskelet) ---
+  "fiz10-basinc-atmosfer-kuvvet": 9,  // FİZ.9.3.4 açık hava basıncının yüzeye uyguladığı kuvvet
+  "yazili-basinc-atmosfer-net-kuvvet": 9,  // FİZ.9.3.4 yüzeyin iki yanındaki basınç farkı ve net kuvvet
+  "fiz10-basinc-piston-gaz": 9,  // FİZ.9.3.4 pistonla kapatılmış gazın basıncı
+  "yazili-basinc-piston-gaz-denge": 9,  // FİZ.9.3.4 pistonlu kapta gaz basıncı ve denge
+  "fiz10-basinc-derinlik-grafik": 9,  // FİZ.9.3.2 basınç–derinlik grafiği
+  "yazili-basinc-derinlik-grafik-sivilar": 9,  // FİZ.9.3.2 iki sıvının basınç–derinlik grafiği
 });
