@@ -142,4 +142,121 @@
     });
   }
 
+
+  // ---------- fiz12-tork-makara-ip-acik: ip + kütleli makara (I·α = τ), beş farklı düzenek ----------
+  { // aile tork-donme-dinamigi
+    const { X, FC, L3 } = QB.ORTAK;
+    const ex = (e, k) => `abs(round(${10 ** k} * (${e})) - ${10 ** k} * (${e})) < 0.000001`;
+    const kgE = (f, m) => f.n(m) + " kg";
+    // asılı kütle: x ekseni, y0 üst; h kadar aşağıda hayalet + ölçü (ph px/m)
+    const asili = (f, x, y0, h, ph, et, tur) => f.nesne(tur || "weight", x - 14, y0, 28, 26, "") + f.text(x + 22, y0 + 13, et, { a: "start", halo: true }) +
+      f.rect(x - 14, y0 + h * ph, 28, 26, "ghost", 2) + f.dimV(x - 34, y0 + 26, y0 + 26 + h * ph, "h = " + f.n(h) + " m", true, true);
+    // makara/disk: merkez (cx, cy), yarıçap R·px; etiket sağ-üstte
+    const mak = (f, cx, cy, Rp, ring, et, sol) => f.circle(cx, cy, Rp) + (ring ? f.circle(cx, cy, Rp - 5, "thin") : "") + f.dot(cx, cy, 2.5) + (et ? (sol ? f.text(cx - Rp - 8, cy, et, { a: "end", halo: true }) : f.text(cx, cy - Rp - 10, et, { halo: true })) : "");
+    const Rl = (f, cx, cy, Rp, v) => f.line(cx, cy, cx + Rp * 0.7, cy - Rp * 0.7, "thin") + f.text(cx + Rp * 0.35 + 6, cy + 11, "R = " + f.n(v.R) + " m", { a: "start", cls: "mut", halo: true });
+    const figs = {
+      1: (v, f) => { // kuyu çıkrığı
+        const s = f.svg(340, 250), Rp = v.R * 130, cx = 150, cy = 40, xr = cx + Rp;
+        s.add(mak(f, cx, cy, Rp, false, FC(f, "çıkrık: " + f.n(v.M) + " kg", "windlass: " + f.n(v.M) + " kg", "Winde: " + f.n(v.M) + " kg"), true), f.line(xr, cy, xr, 70),
+          asili(f, xr, 70, v.h, 12, kgE(f, v.m2), "bucket"));
+        return s;
+      },
+      2: (v, f) => { // masada blok + asılı kütle
+        const s = f.svg(340, 230), Rp = v.R * 130, px = 250, tt = 90, cy = tt - 15 + Rp;
+        s.add(f.rect(20, tt, 230, 14, "obj"), f.line(40, tt + 14, 40, tt + 70), f.line(165, tt + 14, 165, tt + 70),
+          f.nesne("wood", 110, tt - 30, 52, 30, ""), f.text(136, tt - 44, kgE(f, v.m1), { halo: true }),
+          f.line(162, tt - 15, px, tt - 15, "thin"), mak(f, px, cy, Rp, false, FC(f, "disk: " + f.n(v.M) + " kg", "disc: " + f.n(v.M) + " kg", "Scheibe: " + f.n(v.M) + " kg")),
+          f.line(px + Rp, cy, px + Rp, 130), asili(f, px + Rp, 130, v.h, 40, kgE(f, v.m2)));
+        return s;
+      },
+      3: (v, f) => { // Atwood (R: 200 px/m)
+        const s = f.svg(340, 250), Rp = v.R * 200, cx = 170, cy = 40;
+        s.add(f.line(cx, cy - Rp - 6, cx, 10, "thin"), f.line(cx - 30, 10, cx + 30, 10, "ln thick"), mak(f, cx, cy, Rp, false, ""),
+          f.text(cx + Rp + 10, cy - 4, FC(f, "disk: " + f.n(v.M) + " kg", "disc: " + f.n(v.M) + " kg", "Scheibe: " + f.n(v.M) + " kg"), { a: "start", halo: true }),
+          f.line(cx - Rp, cy, cx - Rp, 100), f.nesne("weight", cx - Rp - 12, 100, 24, 26, ""), f.text(cx - Rp - 18, 113, kgE(f, v.m1), { a: "end", halo: true }),
+          f.line(cx + Rp, cy, cx + Rp, 100), f.nesne("weight", cx + Rp - 12, 100, 24, 26, "") + f.text(cx + Rp + 18, 113, kgE(f, v.m2), { a: "start", halo: true }) +
+          f.rect(cx + Rp - 12, 100 + v.h * 40, 24, 26, "ghost", 2) + f.dimV(cx + Rp + 40, 126, 126 + v.h * 40, "h = " + f.n(v.h) + " m", false, true));
+        return s;
+      },
+      4: (v, f) => { // eğik düzlemde blok + asılı kütle (θ = 30°)
+        const s = f.svg(340, 250), Rp = v.R * 130, t30 = Math.tan(Math.PI / 6), x0 = 20, xv = 200, yb = 150, yv = yb - (xv - x0) * t30;
+        const nx = -0.5, ny = -Math.sqrt(3) / 2, sx = xv - 6, sy = yb - (sx - x0) * t30, cx = sx - 4 * nx, cy = sy - 4 * ny;
+        const bx = 100, by = yb - (bx - x0) * t30, ang = -30;
+        s.add(f.poly([[x0, yb], [xv, yb], [xv, yv]]), f.ground(x0 - 6, xv + 6, yb),
+          `<g transform="rotate(${ang} ${bx} ${by})">` + f.nesne("wood", bx - 26, by - 26, 52, 26, "") + `</g>`, f.text(bx - 30, by - 44, kgE(f, v.m1), { halo: true }),
+          f.line(bx + 22, by - 29, cx - Rp * 0.5, cy - Rp * 0.866, "thin"), mak(f, cx, cy, Rp, false, ""), f.text(cx + Rp + 6, cy - 14, FC(f, "disk: " + f.n(v.M) + " kg", "disc: " + f.n(v.M) + " kg", "Scheibe: " + f.n(v.M) + " kg"), { a: "start", halo: true }),
+          f.line(cx + Rp, cy, cx + Rp, 90), asili(f, cx + Rp, 90, v.h, 30, kgE(f, v.m2)),
+          f.path(`M${x0 + 38} ${yb} A38 38 0 0 0 ${x0 + 38 * Math.cos(Math.PI / 6)} ${yb - 38 * 0.5}`, "thin"), f.text(x0 + 58, yb - 7, "30°", { halo: true }));
+        return s;
+      },
+      5: (v, f) => { // halka biçimli kasnak (bisiklet jantı)
+        const s = f.svg(340, 250), Rp = v.R * 130, cx = 150, cy = 50, xr = cx + Rp;
+        s.add(mak(f, cx, cy, Rp, true, FC(f, "jant: " + f.n(v.M) + " kg", "rim: " + f.n(v.M) + " kg", "Felge: " + f.n(v.M) + " kg"), true),
+          f.line(xr, cy, xr, 90), asili(f, xr, 90, v.h, 25, kgE(f, v.m2)));
+        return s;
+      },
+    };
+    const OR = "(m2 - m1 * sn) * 10 / (m1 + m2 + c * M)"; // yalnız vars için; çözücü bağımsızdır
+    const base = { a: OR, T: "m2 * (10 - a)", om: "sqrt(2 * a * h) / R" };
+    QB.add({
+      id: "fiz12-tork-makara-ip-acik", subject: "fizik", topic: "tork", grade: 12, level: 3,
+      aile: "tork-donme-dinamigi", outcome: "FİZ.12.1.5",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 3, unit: "m/s²", answer: "a", decimals: 2,
+          text: L3("Sistem serbest bırakılıyor. Asılı cismin ivmesi kaç m/s²'dir? (g = 10 m/s²)", "The system is released. What is the acceleration of the hanging body, in m/s²? (g = 10 m/s²)", "Das System wird losgelassen. Wie groß ist die Beschleunigung des hängenden Körpers, in m/s²? (g = 10 m/s²)"),
+          partial: [{ points: 1, text: L3("Her cisim için ΣF = m·a ve makara için τ = I·α yazar.", "Writes ΣF = m·a for each body and τ = I·α for the pulley.", "Schreibt ΣF = m·a für jeden Körper und τ = I·α für die Rolle.") }, { points: 1, text: L3("a = α·R bağını kullanır.", "Uses a = α·R.", "Nutzt a = α·R.") }],
+          solution: L3("Newton: asılı cisim m₂·g − T₂ = m₂·a; {if:m1 > 0|diğer cisim için bağlı kuvvet denklemi yazılır; |}makara: (T₂ − T₁)·R = I·a/R, I = {if:c == 1|M·R²|M·R²/2}. Hepsi toplanınca a = ({m2} − {m1}·{sn}) · 10 / ({m1} + {m2} + {=c*M:1}) = {a:2} m/s².", "Newton: hanging body m₂·g − T₂ = m₂·a; {if:m1 > 0|the other body gives its own force equation; |}pulley: (T₂ − T₁)·R = I·a/R, I = {if:c == 1|M·R²|M·R²/2}. Adding them gives a = ({m2} − {m1}·{sn}) · 10 / ({m1} + {m2} + {=c*M:1}) = {a:2} m/s².", "Newton: hängender Körper m₂·g − T₂ = m₂·a; {if:m1 > 0|der andere Körper liefert seine eigene Kraftgleichung; |}Rolle: (T₂ − T₁)·R = I·a/R, I = {if:c == 1|M·R²|M·R²/2}. Zusammen: a = ({m2} − {m1}·{sn}) · 10 / ({m1} + {m2} + {=c*M:1}) = {a:2} m/s².") },
+        { kind: "number", points: 2, unit: "N", answer: "T", decimals: 1,
+          text: L3("Asılı cismi taşıyan ipteki gerilme kuvveti kaç N'dur?", "What is the tension in the rope that carries the hanging body, in N?", "Wie groß ist die Seilkraft in dem Seil, das den hängenden Körper trägt, in N?"),
+          solution: L3("T₂ = m₂·(g − a) = {m2} · (10 − {a:2}) = {T:1} N. (Makaranın kütlesi olduğu için bu değer m₂·g'ye eşit değildir.)", "T₂ = m₂·(g − a) = {m2} · (10 − {a:2}) = {T:1} N. (Because the pulley has mass, this is not equal to m₂·g.)", "T₂ = m₂·(g − a) = {m2} · (10 − {a:2}) = {T:1} N. (Weil die Rolle eine Masse hat, ist das nicht m₂·g.)") },
+        { kind: "number", points: 2, unit: "rad/s", answer: "om", decimals: 1,
+          text: L3("Asılı cisim h kadar alçaldığında makaranın açısal hızı kaç rad/s'dir? (İp kaymıyor.)", "When the hanging body has descended by h, what is the angular speed of the pulley, in rad/s? (The rope does not slip.)", "Wie groß ist die Winkelgeschwindigkeit der Rolle, nachdem der hängende Körper um h gesunken ist, in rad/s? (Das Seil rutscht nicht.)"),
+          partial: [{ points: 1, text: L3("v² = 2·a·h ile hızı bulur (ya da enerji korunumunu yazar).", "Finds the speed from v² = 2·a·h (or writes energy conservation).", "Bestimmt die Geschwindigkeit aus v² = 2·a·h (oder schreibt den Energieerhaltungssatz).") }],
+          solution: L3("v = √(2·a·h) = √(2 · {a:2} · {h}) = {=sqrt(2*a*h):2} m/s; ω = v / R = {=sqrt(2*a*h):2} / {R} = {om:1} rad/s.", "v = √(2·a·h) = √(2 · {a:2} · {h}) = {=sqrt(2*a*h):2} m/s; ω = v / R = {=sqrt(2*a*h):2} / {R} = {om:1} rad/s.", "v = √(2·a·h) = √(2 · {a:2} · {h}) = {=sqrt(2*a*h):2} m/s; ω = v / R = {=sqrt(2*a*h):2} / {R} = {om:1} rad/s.") },
+        { kind: "text", points: 2,
+          text: L3("Bir öğrenci “Makara dönse de ip her yerde aynı gerilmeyi taşır; makaranın kütlesi ivmeyi etkilemez.” diyor. Bulduğunuz sonuçları kullanarak bu görüşü değerlendiriniz.", "A student says: “Even if the pulley rotates, the rope carries the same tension everywhere; the pulley's mass does not affect the acceleration.” Evaluate this claim using your results.", "Ein Schüler sagt: „Auch wenn sich die Rolle dreht, trägt das Seil überall dieselbe Kraft; die Masse der Rolle beeinflusst die Beschleunigung nicht.“ Beurteile diese Aussage mit deinen Ergebnissen."),
+          model: L3("Katılmam. Makara dönebilmesi için net bir torka ihtiyaç duyar; bu yüzden makaranın iki yanındaki gerilmeler eşit olamaz (bu düzenekte ip gerilmesi m₂·g'den küçüktür: T = {T:1} N, m₂·g = {=m2*10:0} N). Makaranın kütlesi (eylemsizlik momenti) sistemin “dönme eylemsizliğini” artırır: kütlesiz makarada ivme {=(m2-m1*sn)*10/(m1+m2):2} m/s² olurdu, oysa gerçek ivme {a:2} m/s²'dir.", "I disagree. To start rotating, the pulley needs a net torque, so the tensions on its two sides cannot be equal (here the tension is smaller than m₂·g: T = {T:1} N, m₂·g = {=m2*10:0} N). The pulley's mass (moment of inertia) adds rotational inertia: with a massless pulley the acceleration would be {=(m2-m1*sn)*10/(m1+m2):2} m/s², but it really is {a:2} m/s².", "Ich stimme nicht zu. Damit sich die Rolle zu drehen beginnt, braucht sie ein resultierendes Drehmoment; die Seilkräfte auf beiden Seiten können also nicht gleich sein (hier ist die Seilkraft kleiner als m₂·g: T = {T:1} N, m₂·g = {=m2*10:0} N). Die Masse der Rolle (Trägheitsmoment) erhöht die Drehträgheit: Bei masseloser Rolle wäre die Beschleunigung {=(m2-m1*sn)*10/(m1+m2):2} m/s², tatsächlich beträgt sie {a:2} m/s²."),
+          rubric: [{ points: 1, text: L3("Dönen makarada iki yanın gerilmelerinin farklı olduğunu (net tork) belirtir.", "States that the tensions on the two sides of a rotating pulley differ (net torque).", "Gibt an, dass sich die Seilkräfte beidseits einer drehenden Rolle unterscheiden (Netto-Drehmoment).") }, { points: 1, text: L3("Makara kütlesinin ivmeyi azalttığını, kütlesiz durumun ivmesiyle ({=(m2-m1*sn)*10/(m1+m2):2} m/s²) karşılaştırarak gösterir.", "Shows that the pulley's mass reduces the acceleration by comparing with the massless value ({=(m2-m1*sn)*10/(m1+m2):2} m/s²).", "Zeigt durch Vergleich mit dem Wert ohne Rollenmasse ({=(m2-m1*sn)*10/(m1+m2):2} m/s²), dass die Rollenmasse die Beschleunigung verringert.") }] },
+      ],
+      scenarios: [
+        { // k1: kuyu çıkrığı, disk (c = 1/2), tek kova
+          vars: { m1: "0", sn: "0", c: "0.5", m2: { values: [4, 5, 6, 8, 10] }, M: { values: [4, 8, 10, 12, 16, 20] }, R: { values: [0.15, 0.2, 0.25] }, h: { values: [4, 5, 6, 8, 9, 10] }, ...base },
+          where: [ex("a", 2), ex("T", 1)], figure: figs[1],
+          text: X((w) => w("Bir kuyu çıkrığı, ağırlığı önemsiz bir iple çıkrığın silindirine sarılmıştır; çıkrık, {M} kg kütleli ve {R} m yarıçaplı homojen bir disk (I = MR²/2) gibi alınacaktır ve sürtünmesiz yatay eksen etrafında döner. İpin ucundaki {m2} kg kütleli boş kova serbest bırakılıyor ve ip kaymadan açılıyor. Aşağıdaki soruları cevaplayınız.",
+            "A well windlass has a weightless rope wound on its drum; treat the windlass as a uniform disc (I = MR²/2) of mass {M} kg and radius {R} m rotating about a frictionless horizontal axle. An empty bucket of mass {m2} kg at the end of the rope is released and the rope unwinds without slipping. Answer the questions below.",
+            "Eine Brunnenwinde hat ein masseloses Seil auf ihrer Trommel; die Winde wird als homogene Scheibe (I = MR²/2) der Masse {M} kg und des Radius {R} m angesehen, die sich um eine reibungsfreie waagerechte Achse dreht. Ein leerer Eimer der Masse {m2} kg am Seilende wird losgelassen, das Seil wickelt sich ohne Rutschen ab. Beantworte die folgenden Fragen.")),
+        },
+        { // k2: masada sürtünmesiz blok + asılı kütle, disk makara
+          vars: { m1: { values: [2, 3, 4, 6] }, sn: "0", c: "0.5", m2: { values: [2, 3, 4, 5] }, M: { values: [2, 4, 6, 8] }, R: { values: [0.05, 0.1, 0.15] }, h: { values: [0.5, 0.8, 1, 1.2, 1.5] }, ...base },
+          where: [ex("a", 2), ex("T", 1)], figure: figs[2],
+          text: X((w) => w("Sürtünmesiz yatay bir masanın üzerindeki {m1} kg kütleli blok, hafif bir iple masanın kenarındaki makaradan geçip ucundaki {m2} kg kütleli cisme bağlanmıştır. Makara, {M} kg kütleli ve {R} m yarıçaplı homojen bir disktir (I = MR²/2); ip makarada kaymaz. Sistem serbest bırakılıyor. Aşağıdaki soruları cevaplayınız.",
+            "A {m1} kg block on a frictionless horizontal table is tied by a light rope over a pulley at the table's edge to a {m2} kg body. The pulley is a uniform disc of mass {M} kg and radius {R} m (I = MR²/2); the rope does not slip on it. The system is released. Answer the questions below.",
+            "Ein {m1} kg schwerer Block auf einem reibungsfreien waagerechten Tisch ist mit einem leichten Seil über eine Rolle am Tischrand mit einem {m2} kg schweren Körper verbunden. Die Rolle ist eine homogene Scheibe der Masse {M} kg und des Radius {R} m (I = MR²/2); das Seil rutscht nicht. Das System wird losgelassen. Beantworte die folgenden Fragen.")),
+        },
+        { // k3: Atwood makinesi, kütleli disk makara
+          vars: { m1: { values: [1, 2, 3, 4] }, sn: "0", c: "0.5", m2: { values: [3, 4, 5, 6, 8] }, M: { values: [2, 4, 6, 8] }, R: { values: [0.1, 0.15, 0.2] }, h: { values: [0.6, 0.8, 1, 1.5, 2] }, ...base },
+          where: ["m2 > m1 + 1", ex("a", 2), ex("T", 1)], figure: figs[3],
+          text: X((w) => w("Bir Atwood düzeneğinde ip, tavandan asılı homojen bir disk makaradan (kütlesi {M} kg, yarıçapı {R} m, I = MR²/2) geçer; ipin uçlarında {m1} kg ve {m2} kg kütleli iki cisim vardır. İp makarada kaymaz ve cisimler serbest bırakılıyor; ağır cisim h kadar iniyor. Aşağıdaki soruları cevaplayınız (asılı cisim = {m2} kg'lık cisim).",
+            "In an Atwood machine the rope runs over a uniform disc pulley hung from the ceiling (mass {M} kg, radius {R} m, I = MR²/2); bodies of {m1} kg and {m2} kg hang from its ends. The rope does not slip and the bodies are released; the heavier body descends by h. Answer the questions below (the hanging body is the {m2} kg one).",
+            "Bei einer Atwoodschen Fallmaschine läuft das Seil über eine an der Decke aufgehängte homogene Scheibenrolle (Masse {M} kg, Radius {R} m, I = MR²/2); an den Enden hängen Körper von {m1} kg und {m2} kg. Das Seil rutscht nicht, die Körper werden losgelassen; der schwerere sinkt um h. Beantworte die folgenden Fragen (der hängende Körper ist der {m2}-kg-Körper).")),
+        },
+        { // k4: eğik düzlemde blok (θ = 30°) + asılı kütle, disk makara
+          vars: { m1: { values: [2, 3, 4, 6, 8] }, sn: "0.5", c: "0.5", m2: { values: [3, 4, 5, 6, 8] }, M: { values: [2, 4, 6, 8] }, R: { values: [0.05, 0.1, 0.15] }, h: { values: [0.5, 0.8, 1, 1.5, 2] }, ...base },
+          where: ["m2 > 0.5 * m1", ex("a", 2), ex("T", 1)], figure: figs[4],
+          text: X((w) => w("Sürtünmesiz, 30° eğimli bir düzlemin üzerindeki {m1} kg kütleli blok, düzleme paralel bir iple tepedeki makaradan geçip düşey sarkan {m2} kg kütleli cisme bağlanmıştır. Makara, {M} kg kütleli ve {R} m yarıçaplı homojen bir disktir (I = MR²/2); ip kaymaz. Sistem serbest bırakılıyor ve asılı cisim h kadar iniyor. Aşağıdaki soruları cevaplayınız.",
+            "A {m1} kg block on a frictionless 30° incline is tied by a rope parallel to the incline over a pulley at the top to a body of {m2} kg hanging vertically. The pulley is a uniform disc of mass {M} kg and radius {R} m (I = MR²/2); the rope does not slip. The system is released and the hanging body descends by h. Answer the questions below.",
+            "Ein {m1} kg schwerer Block auf einer reibungsfreien schiefen Ebene (30°) ist über ein zur Ebene paralleles Seil und eine Rolle an der Spitze mit einem senkrecht hängenden Körper von {m2} kg verbunden. Die Rolle ist eine homogene Scheibe der Masse {M} kg und des Radius {R} m (I = MR²/2); das Seil rutscht nicht. Das System wird losgelassen, der hängende Körper sinkt um h. Beantworte die folgenden Fragen.")),
+        },
+        { // k5: halka biçimli jant (c = 1), tek asılı kütle
+          vars: { m1: "0", sn: "0", c: "1", m2: { values: [2, 3, 4, 5] }, M: { values: [1, 2, 3, 4, 6] }, R: { values: [0.2, 0.25, 0.3] }, h: { values: [1, 1.5, 2, 2.5, 3] }, ...base },
+          where: [ex("a", 2), ex("T", 1)], figure: figs[5],
+          text: X((w) => w("Bir bisiklet jantı (kütlesi {M} kg olan, kütlesi tamamen çevrede toplanmış ince halka; yarıçap {R} m, I = MR²) sürtünmesiz yatay bir eksene takılıdır. Jantın çevresine sarılı hafif ipin ucuna {m2} kg kütleli bir cisim asılıyor ve serbest bırakılıyor; ip kaymadan açılır. Aşağıdaki soruları cevaplayınız.",
+            "A bicycle rim (an thin ring with all its mass of {M} kg on the circumference; radius {R} m, I = MR²) is mounted on a frictionless horizontal axle. A body of {m2} kg is hung on a light rope wound around the rim and released; the rope unwinds without slipping. Answer the questions below.",
+            "Eine Fahrradfelge (ein dünner Ring der Masse {M} kg, die ganz am Umfang sitzt; Radius {R} m, I = MR²) ist auf einer reibungsfreien waagerechten Achse montiert. An einem leichten, um die Felge gewickelten Seil hängt ein Körper von {m2} kg; er wird losgelassen, das Seil wickelt sich ohne Rutschen ab. Beantworte die folgenden Fragen.")),
+        },
+      ],
+    });
+  }
+
 })();

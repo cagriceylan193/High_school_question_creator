@@ -677,5 +677,6 @@ QB.curriculum({
   "fiz9-kaldirma-yaz-terazi-okuma": 9,  // FİZ.9.3.5 kaldırma kuvveti (açık uçlu)
   "fiz9-kaldirma-yaz-batirma-kuvveti": 9,  // FİZ.9.3.5 kaldırma kuvveti (açık uçlu)
   // --- questions/fizik-aile13-tork.js (iskelet) ---
-  "fiz12-tork-kutle-merkezi-acik": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-tork-kutle-merkezi-acik": 12,  // FİZ.12.1.2 kütle merkezi
+  "fiz12-tork-makara-ip-acik": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
 });
