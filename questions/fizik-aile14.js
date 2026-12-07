@@ -185,6 +185,68 @@
     });
   }
 
+
+  // ---------- A3) AÇIK UÇLU: dokunma, topraklama, elektron yönü ----------
+  {
+    const ucFig = (f, a, b, c) => kureFig(f, [{ x: 60, q: a[0], et: "K", lab: a[1] }, { x: 170, q: b[0], et: "L", lab: b[1] }, { x: 280, q: c[0], et: "M", lab: c[1] }]);
+    const SIRA = X((w) => w("(1) K ile L dokundurulup ayrılıyor; (2) L küresi topraklanıp toprak bağlantısı kesiliyor; (3) L ile M dokundurulup ayrılıyor.",
+      "(1) K and L are touched and separated; (2) sphere L is earthed and the earth connection is removed; (3) L and M are touched and separated.",
+      "(1) K und L werden in Kontakt gebracht und getrennt; (2) die Kugel L wird geerdet und die Erdverbindung entfernt; (3) L und M werden in Kontakt gebracht und getrennt."));
+    const sec = (tr, en, de) => L3(tr, en, de);
+    QB.add({
+      id: "yazili-kure-topraklama-dokunma-dizisi", subject: "fizik", topic: "elektrostatik", grade: 10, level: 3,
+      aile: AILE_A, type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "μC", answer: "h", decimals: 0,
+          text: L3("(1) işleminden sonra K ve L kürelerinin her birinin yükü kaç μC'tur? (İşaretiyle yazınız.)", "After step (1), what is the charge of each of the spheres K and L, in μC? (Give the sign.)", "Wie groß ist nach Schritt (1) die Ladung jeder der Kugeln K und L in μC? (Mit Vorzeichen angeben.)"),
+          solution: L3("Dokunmada toplam yük korunur ve özdeş kürelerde eşit paylaşılır: her biri {h} μC olur.", "On touching, the total charge is conserved and shared equally between identical spheres: each gets {h} μC.", "Beim Kontakt bleibt die Gesamtladung erhalten und wird auf gleiche Kugeln gleichmäßig verteilt: jede erhält {h} μC.") },
+        { kind: "select", points: 1,
+          text: L3("(2) işleminde L küresi topraklandığı anda elektronların hareketi için hangisi doğrudur?", "Which statement about the motion of electrons is correct at the moment L is earthed in step (2)?", "Welche Aussage über die Bewegung der Elektronen ist richtig, wenn L in Schritt (2) geerdet wird?"),
+          options: [sec("Elektronlar L'den toprağa geçer.", "Electrons flow from L to the earth.", "Elektronen fließen von L zur Erde."), sec("Elektronlar topraktan L'ye geçer.", "Electrons flow from the earth to L.", "Elektronen fließen von der Erde zu L."), sec("Elektron akışı olmaz.", "No electrons flow.", "Es fließen keine Elektronen.")],
+          answer: "d",
+          solution: L3("L, (1) sonunda {if:d == 1|negatif yüklüdür (elektron fazlası var); fazla elektronlar toprağa geçer|pozitif yüklüdür (elektron eksiği var); toprak L'ye elektron verir}.", "After (1), L is {if:d == 1|negatively charged (excess electrons); the excess electrons flow to the earth|positively charged (electron deficit); the earth supplies electrons to L}.", "Nach (1) ist L {if:d == 1|negativ geladen (Elektronenüberschuss); die überschüssigen Elektronen fließen zur Erde ab|positiv geladen (Elektronenmangel); die Erde liefert Elektronen an L}.") },
+        { kind: "number", points: 2, unit: "μC", answer: "mf", decimals: 0,
+          text: L3("(3) işleminden sonra M küresinin yükü kaç μC'tur? (İşaretiyle yazınız.)", "After step (3), what is the charge of sphere M, in μC? (Give the sign.)", "Wie groß ist nach Schritt (3) die Ladung der Kugel M in μC? (Mit Vorzeichen angeben.)"),
+          solution: L3("(2)'de topraklanan L'nin yükü 0 olmuştur. M, {mq} μC'luk yükünü 0 yüklü L ile eşit paylaşır: M = {mq} / 2 = {mf} μC.", "Earthed in (2), L has charge 0. M shares its {mq} μC equally with the uncharged L: M = {mq} / 2 = {mf} μC.", "Die in (2) geerdete L hat die Ladung 0. M teilt ihre {mq} μC gleichmäßig mit der ungeladenen L: M = {mq} / 2 = {mf} μC.") },
+        { kind: "text", points: 3,
+          text: L3("L küresinin topraklanması K küresinin yükünü değiştirir mi? Yük korunumu ve K'nin durumunu dikkate alarak açıklayınız; ayrıca K'nin son yükünü yazınız.", "Does earthing L change the charge of K? Explain, using conservation of charge and K's situation, and state K's final charge.", "Ändert die Erdung von L die Ladung von K? Erkläre mit Ladungserhaltung und der Lage von K und gib die Endladung von K an."),
+          model: L3("K, (1)'den sonra L'den ayrılmıştır ve toprakla ya da L ile bir bağlantısı yoktur; bu yüzden L'den toprağa ya da topraktan L'ye geçen elektronlar K'nin yükünü etkilemez. K'nin yükü (1)'deki değerinde, {h} μC olarak kalır. Yük korunumu yalnız birbiriyle iletken bağlantısı kuran cisimler için geçerlidir: L, toprakla bir sistem oluşturur.", "After (1), K is separated from L and has no connection to the earth or to L, so electrons flowing between L and the earth do not affect K's charge. K keeps its value from (1), {h} μC. Conservation of charge applies to bodies that are connected by a conductor: L and the earth form one system.", "Nach (1) ist K von L getrennt und weder mit der Erde noch mit L verbunden; Elektronen, die zwischen L und der Erde fließen, ändern die Ladung von K also nicht. K behält den Wert aus (1), {h} μC. Die Ladungserhaltung gilt für Körper, die leitend verbunden sind: L bildet mit der Erde ein System."),
+          rubric: [
+            { points: 1, text: L3("K'nin yükünün değişmediğini belirtir.", "States that K's charge does not change.", "Gibt an, dass sich die Ladung von K nicht ändert.") },
+            { points: 1, text: L3("Nedenini K'nin L'den ayrılmış, topraklanmamış olmasıyla açıklar.", "Explains the reason: K is separated from L and not earthed.", "Begründet: K ist von L getrennt und nicht geerdet.") },
+            { points: 1, text: L3("K'nin son yükünü (1)'deki değer olarak doğru yazar.", "Gives K's final charge correctly as the value from (1).", "Gibt die Endladung von K richtig als den Wert aus (1) an.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 (+,+,+)
+          vars: { a: { values: [8, 12, 16, 20] }, b: { values: [4, 8, 12, 16] }, c: { values: [8, 12, 16, 20] }, h: "(a + b) / 2", d: 2, mq: "c", mf: "c / 2" },
+          figure: (v, f) => ucFig(f, ["+", lab(f, "a", 1)], ["+", lab(f, "b", 1)], ["+", lab(f, "c", 1)]),
+          text: X((w) => w("Bir lisans laboratuvarında yalıtkan ayaklı özdeş iletken K, L ve M kürelerinin başlangıç yükleri şekilde verilmiştir. Öğrenci şu işlemleri sırayla yapıyor: ", "In an undergraduate lab, the initial charges of three identical conducting spheres K, L and M on insulating stands are given in the figure. A student carries out these steps in order: ", "In einem Praktikum sind die Anfangsladungen dreier gleicher leitender Kugeln K, L und M auf isolierenden Ständern in der Abbildung angegeben. Eine Studentin führt der Reihe nach aus: ") + SIRA[w("tr", "en", "de")]),
+        },
+        { // k2 (−,−,−)
+          vars: { a: { values: [8, 12, 16, 20] }, b: { values: [4, 8, 12, 16] }, c: { values: [8, 12, 16, 20] }, h: "-(a + b) / 2", d: 1, mq: "-c", mf: "-c / 2" },
+          figure: (v, f) => ucFig(f, ["−", lab(f, "a", -1)], ["−", lab(f, "b", -1)], ["−", lab(f, "c", -1)]),
+          text: X((w) => w("Plastik bir tarakla elektriklenen üç özdeş iletken küre (K, L, M) yalıtkan ayaklar üzerinde duruyor; yükleri şekilde verilmiştir. Şu işlemler sırayla uygulanıyor: ", "Three identical conducting spheres (K, L, M) charged by rubbing with a plastic comb stand on insulating supports; their charges are given in the figure. These steps are applied in order: ", "Drei gleiche leitende Kugeln (K, L, M), die mit einem Plastikkamm aufgeladen wurden, stehen auf isolierenden Stützen; ihre Ladungen sind in der Abbildung angegeben. Der Reihe nach werden folgende Schritte ausgeführt: ") + SIRA[w("tr", "en", "de")]),
+        },
+        { // k3 (+,−,+), a > b
+          vars: { a: { values: [16, 20, 24, 28] }, b: { values: [4, 8, 12] }, c: { values: [8, 12, 16, 20] }, h: "(a - b) / 2", d: 2, mq: "c", mf: "c / 2" },
+          figure: (v, f) => ucFig(f, ["+", lab(f, "a", 1)], ["−", lab(f, "b", -1)], ["+", lab(f, "c", 1)]),
+          text: X((w) => w("Şekildeki özdeş iletken K, L ve M küreleri yalıtkan ayaklar üzerindedir; L küresi, K'ye göre daha az yüklü ve zıt işaretlidir. İşlem sırası: ", "The identical conducting spheres K, L and M in the figure stand on insulating supports; L is less strongly charged than K and of opposite sign. The sequence is: ", "Die gleichen leitenden Kugeln K, L und M in der Abbildung stehen auf isolierenden Stützen; L ist schwächer geladen als K und hat das entgegengesetzte Vorzeichen. Die Reihenfolge ist: ") + SIRA[w("tr", "en", "de")]),
+        },
+        { // k4 (+,−,−), b > a
+          vars: { a: { values: [4, 8, 12] }, b: { values: [16, 20, 24, 28] }, c: { values: [8, 12, 16, 20] }, h: "(a - b) / 2", d: 1, mq: "-c", mf: "-c / 2" },
+          figure: (v, f) => ucFig(f, ["+", lab(f, "a", 1)], ["−", lab(f, "b", -1)], ["−", lab(f, "c", -1)]),
+          text: X((w) => w("Bir fizik öğretmeni, yalıtkan ayaklı özdeş iletken üç küreyi (K, L, M) şekildeki yüklerle hazırlıyor. L küresinin yükü, K'ninkinden büyük ve zıt işaretlidir. Öğretmen şu işlemleri yapıyor: ", "A physics teacher prepares three identical conducting spheres (K, L, M) on insulating stands with the charges shown. The charge on L is larger than on K and of opposite sign. The teacher does the following: ", "Ein Physiklehrer bereitet drei gleiche leitende Kugeln (K, L, M) auf isolierenden Ständern mit den gezeigten Ladungen vor. Die Ladung von L ist größer als die von K und hat das entgegengesetzte Vorzeichen. Der Lehrer führt aus: ") + SIRA[w("tr", "en", "de")]),
+        },
+        { // k5 (−,+,+), b > a
+          vars: { a: { values: [4, 8, 12] }, b: { values: [16, 20, 24, 28] }, c: { values: [8, 12, 16, 20] }, h: "(b - a) / 2", d: 2, mq: "c", mf: "c / 2" },
+          figure: (v, f) => ucFig(f, ["−", lab(f, "a", -1)], ["+", lab(f, "b", 1)], ["+", lab(f, "c", 1)]),
+          text: X((w) => w("Bir elektrostatik deneyinde K küresi negatif, L ve M küreleri pozitif yüklenmiştir (özdeş iletken küreler, yalıtkan ayaklar; yükler şekilde). Deney şu sırayla yürütülüyor: ", "In an electrostatics experiment sphere K is charged negatively and spheres L and M positively (identical conducting spheres on insulating stands; charges in the figure). The experiment proceeds as follows: ", "Bei einem Elektrostatikversuch ist die Kugel K negativ und sind die Kugeln L und M positiv geladen (gleiche leitende Kugeln auf isolierenden Ständern; Ladungen in der Abbildung). Der Versuch verläuft so: ") + SIRA[w("tr", "en", "de")]),
+        },
+      ],
+    });
+  }
+
   // __SON__
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

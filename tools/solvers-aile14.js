@@ -31,5 +31,21 @@ S["fiz10-kure-topraklama-uc-adim"] = (s) => {
   return mak({ K: s.a, L: 0, M: s.c }).T("K", "L").G("L").T("L", "M").T("K", "M").y.K;
 };
 
+S["yazili-kure-topraklama-dokunma-dizisi"] = (() => {
+  // bağımsız: küre durum makinesi + elektron akış yönü yükün işaretinden (L'nin topraklanmadan önceki yükü)
+  const yuk = (s) => {
+    const k = s.kurgu;
+    if (k === 1) return { K: s.a, L: s.b, M: s.c };
+    if (k === 2) return { K: -s.a, L: -s.b, M: -s.c };
+    if (k === 3) return { K: s.a, L: -s.b, M: s.c };
+    if (k === 4) return { K: s.a, L: -s.b, M: -s.c };
+    return { K: -s.a, L: s.b, M: s.c };
+  };
+  return { parts: {
+    0: (s) => mak(yuk(s)).T("K", "L").y.L,
+    2: (s) => mak(yuk(s)).T("K", "L").G("L").T("L", "M").y.M,
+  } };
+})();
+
 // __SOLVERS__
 module.exports = S;
