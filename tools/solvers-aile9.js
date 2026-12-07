@@ -64,4 +64,28 @@ S["fiz11-elektrostatik-alan-denge-siddet"] = (s) => {
   return F / q / 1e3;                                                                                // kN/C
 };
 
+// ---- elektrostatik-alan-ivme: Newton II'yi zaman adımlarıyla (Euler) benzet; ivme = hız artışı / süre ----
+const GRV = 10;
+// kurguya göre net kuvvet (N): ileri/yukarı yön pozitif
+function netF(s, E) {
+  const k = s.kurgu, qE = (k === 3 ? s.q * 1e-9 : s.q * 1e-6) * E * 1e3, m = (k === 3 ? s.m * 1e-6 : s.m * 1e-3);
+  if (k === 1 || k === 3) return qE;
+  if (k === 2) return qE - m * GRV;
+  if (k === 4) return qE - s.mu * m * GRV;
+  return qE - m * GRV * (s.th === 30 ? 0.5 : 0.6);
+}
+const kutle = (s) => (s.kurgu === 3 ? s.m * 1e-6 : s.m * 1e-3);
+function ivmeBenzet(s, E) { // 1 s'lik hareketi 1e-4 s adımlarla ilerlet, hız/süre
+  const dt = 1e-4, a0 = netF(s, E) / kutle(s); let v = 0;
+  for (let i = 0; i < 1e4; i++) v += a0 * dt;
+  return v / 1;
+}
+S["fiz11-elektrostatik-alan-ivme-kuvvet"] = (s) => Math.abs(ivmeBenzet(s, s.E));
+S["fiz11-elektrostatik-alan-ivme-siddet"] = (s) => {
+  // verilen ivme s.A için E'yi ikili aramayla bul (ivme E ile artar)
+  let lo = 0, hi = 1e4;
+  for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (ivmeBenzet(s, m) < s.A) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+};
+
 module.exports = S;

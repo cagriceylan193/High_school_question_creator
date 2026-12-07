@@ -388,4 +388,202 @@
       ],
     });
   }
+  // ===== Aile: elektrostatik-alan-ivme (düzgün elektrik alanda yüklü cismin ivmesi) — kolay + orta =====
+  {
+    const { X } = QB.ORTAK;
+    const ok = (e) => "abs(10 * (" + e + ") - round(10 * (" + e + "))) < 0.000001";
+    const ab = (a) => a.map((e) => "abs(" + e + ")");
+    const SN = "if(th == 30, 0.5, 0.6)";
+    const yE = (f, x1, x2, ys) => ys.map((y, i) => f.arrow(x1, y, x2, y, "acc", 7) + (i === 0 ? f.text((x1 + x2) / 2, y - 10, "E", { halo: true }) : "")).join("");
+    const lab2 = (f, x, y, a, b, anchor) => f.text(x, y, a, { a: anchor || "start" }) + (b ? f.text(x, y + 18, b, { a: anchor || "start" }) : "");
+    // k1: sürtünmesiz yüzeyde yüklü küçük blok
+    const fg1 = (v, f) => {
+      const s = f.svg(320, 130);
+      s.add(yE(f, 24, 100, [26, 52]), f.zemin("plain", 16, 304, 108), f.nesne("block", 150, 72, 50, 36, "+"), f.text(175, 60, "m = " + f.$("m") + " g, q = " + f.$("q") + " μC", { halo: true }), f.text(160, 124, f.t({ tr: "sürtünmesiz", en: "frictionless", de: "reibungsfrei" }), { cls: "mut" }));
+      return s;
+    };
+    // k2: düşey, yukarı yönlü alanda serbest bırakılan yüklü top
+    const fg2 = (v, f) => {
+      const s = f.svg(320, 150);
+      s.add(f.ground(40, 280, 134), f.arrow(70, 126, 70, 24, "acc", 8), f.arrow(96, 126, 96, 24, "acc", 8), f.text(112, 76, "E", { halo: true, a: "start" }));
+      s.add(f.top(190, 123, 10), f.text(190, 123, "+", { halo: true }), f.text(206, 100, "m = " + f.$("m") + " g", { a: "start" }), f.text(206, 78, "q = " + f.$("q") + " μC", { a: "start" }));
+      return s;
+    };
+    // k3: yatay iki levha arasına paralel giren yüklü toz parçacığı (yörünge eğrisi)
+    const fg3 = (v, f) => {
+      const s = f.svg(320, 150), pts = [];
+      for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push([60 + 190 * t, 78 - 34 * t * t]); }
+      s.add(f.line(50, 26, 270, 26, "ln thick"), f.line(50, 112, 270, 112, "ln thick"));
+      for (let x = 70; x <= 250; x += 36) s.add(f.text(x, 16, "−", { cls: "mut" }), f.text(x, 124, "+", { cls: "mut" }));
+      s.add(f.arrow(14, 78, 56, 78, "ln", 8), f.curve(pts, "plot"), f.dot(60, 78, 4));
+      s.add(f.arrow(272, 100, 272, 44, "acc", 7), f.text(284, 72, "E", { halo: true, a: "start" }));
+      s.add(f.text(160, 140, "m = " + f.$("m") + " mg, q = " + f.$("q") + " nC", { cls: "mut" }));
+      return s;
+    };
+    // k4: kumlu zeminde (sürtünmeli) yüklü araba
+    const fg4 = (v, f) => {
+      const s = f.svg(320, 130);
+      s.add(yE(f, 24, 100, [26, 52]), f.zemin("hali", 16, 304, 108), f.nesne("sled", 150, 72, 56, 36, "+"), f.text(178, 60, "m = " + f.$("m") + " g, q = " + f.$("q") + " μC", { halo: true }), f.text(232, 92, "μ = " + f.$("mu"), { a: "start", halo: true }));
+      return s;
+    };
+    // k5: sürtünmesiz eğik düzlem, alan eğim boyunca yukarı
+    const fg5 = (v, f) => {
+      const a = (v.th * Math.PI) / 180, h = 90, L = h / Math.tan(a), x0 = 110, yb = 126, s = f.svg(320, 150);
+      const o = { x: x0, yb, L, aci: v.th, yon: 1, zemin: true, aciEt: v.th + "°", blok: { s: 0.5, w: 34, h: 22, et: "+" } };
+      s.add(f.egikDuzlem(o));
+      const ux = Math.cos(a), uy = -Math.sin(a), nx = -Math.sin(a), ny = -Math.cos(a);
+      [28, 52].forEach((d, i) => { const [px, py] = f.egikNokta(o, 0.16 + 0.0 * i); s.add(f.arrow(px + nx * d, py + ny * d, px + nx * d + ux * 58, py + ny * d + uy * 58, "acc", 7)); });
+      const [px, py] = f.egikNokta(o, 0.16);
+      s.add(f.text(px + nx * 64 + ux * 14, py + ny * 64 + uy * 14, "E", { halo: true }));
+      s.add(f.text(16, 24, "m = " + f.$("m") + " g", { a: "start" }), f.text(16, 44, "q = " + f.$("q") + " μC", { a: "start" }));
+      return s;
+    };
+    const gfu = "(g = 10 m/s²)";
+
+    // ---------- KOLAY: ivmenin büyüklüğü ----------
+    QB.add({
+      id: "fiz11-elektrostatik-alan-ivme-kuvvet", subject: "fizik", topic: "elektrostatik", grade: 11, level: 1,
+      aile: "elektrostatik-alan-ivme", unit: "m/s²", decimals: 1,
+      scenarios: [
+        { // k1 sürtünmesiz ray: a = qE/m
+          vars: { q: { values: [2, 3, 4, 5] }, E: { values: [2, 4, 5, 10] }, m: { values: [5, 10, 20, 25, 40] } },
+          where: ok("q * E / m"),
+          answer: "q * E / m",
+          distractors: ab(["q * E", "q * E * m", "q * E / (10 * m)", "q * E / m * 10"]),
+          figure: fg1,
+          text: X((w) => w("Sürtünmesiz yatay bir yüzeyde duran, kütlesi {m} g ve yükü +{q} μC olan küçük bir blok, yüzeye paralel ve şiddeti {E} kN/C olan düzgün bir elektrik alanda serbest bırakılıyor. Bloğun ivmesinin büyüklüğü kaç m/s²'dir?",
+            "A small block of mass {m} g and charge +{q} μC rests on a frictionless horizontal surface and is released in a uniform electric field of {E} kN/C parallel to the surface. What is the magnitude of the block's acceleration, in m/s²?",
+            "Ein kleiner Block der Masse {m} g und der Ladung +{q} μC liegt auf einer reibungsfreien waagerechten Fläche und wird in einem homogenen elektrischen Feld der Stärke {E} kN/C parallel zur Fläche losgelassen. Wie groß ist der Betrag der Beschleunigung des Blocks in m/s²?")),
+          steps: X((w) => [
+            w("Bloğa yatayda yalnızca elektriksel kuvvet etki eder: F = q·E = {q}·10⁻⁶ · {E}·10³ = {=q*E:0}·10⁻³ N = {=q*E:0} mN.", "Horizontally only the electric force acts on the block: F = q·E = {q}·10⁻⁶ · {E}·10³ = {=q*E:0}·10⁻³ N = {=q*E:0} mN.", "Waagerecht wirkt nur die elektrische Kraft: F = q·E = {q}·10⁻⁶ · {E}·10³ = {=q*E:0}·10⁻³ N = {=q*E:0} mN."),
+            w("a = F/m = {=q*E:0}·10⁻³ / ({m}·10⁻³) = {=q*E/m:1} m/s².", "a = F/m = {=q*E:0}·10⁻³ / ({m}·10⁻³) = {=q*E/m:1} m/s².", "a = F/m = {=q*E:0}·10⁻³ / ({m}·10⁻³) = {=q*E/m:1} m/s².")]),
+        },
+        { // k2 düşey, yukarı alan: a = qE/m − g
+          vars: { q: { values: [5, 8, 10, 20] }, E: { values: [2, 4, 5, 8, 10] }, m: { values: [2, 4, 5, 10] } },
+          where: "q * E > 10 * m and " + ok("(q * E - 10 * m) / m"),
+          answer: "(q * E - 10 * m) / m",
+          distractors: ab(["q * E / m", "(q * E + 10 * m) / m", "abs(10 - q * E / m)", "q * E - 10 * m"]),
+          figure: fg2,
+          text: X((w) => w("Kütlesi {m} g ve yükü +{q} μC olan küçük bir top, düşey ve yukarı yönlü, şiddeti {E} kN/C olan düzgün bir elektrik alanda serbest bırakılıyor. Topun ivmesinin büyüklüğü kaç m/s²'dir? " + gfu,
+            "A small ball of mass {m} g and charge +{q} μC is released in a vertical, upward uniform electric field of {E} kN/C. What is the magnitude of the ball's acceleration, in m/s²? " + gfu,
+            "Eine kleine Kugel der Masse {m} g und der Ladung +{q} μC wird in einem senkrechten, nach oben gerichteten homogenen elektrischen Feld der Stärke {E} kN/C losgelassen. Wie groß ist der Betrag der Beschleunigung der Kugel in m/s²? " + gfu)),
+          steps: X((w) => [
+            w("Yukarı: F = q·E = {=q*E:0} mN. Aşağı: ağırlık m·g = {=10*m:0} mN. Net kuvvet yukarıdır (F > m·g).", "Up: F = q·E = {=q*E:0} mN. Down: weight m·g = {=10*m:0} mN. The net force is upward (F > m·g).", "Nach oben: F = q·E = {=q*E:0} mN. Nach unten: Gewicht m·g = {=10*m:0} mN. Die Gesamtkraft zeigt nach oben (F > m·g)."),
+            w("a = (F − m·g)/m = ({=q*E:0} − {=10*m:0})·10⁻³ / ({m}·10⁻³) = {=(q*E-10*m)/m:1} m/s².", "a = (F − m·g)/m = ({=q*E:0} − {=10*m:0})·10⁻³ / ({m}·10⁻³) = {=(q*E-10*m)/m:1} m/s².", "a = (F − m·g)/m = ({=q*E:0} − {=10*m:0})·10⁻³ / ({m}·10⁻³) = {=(q*E-10*m)/m:1} m/s².")]),
+        },
+        { // k3 levhalar arası parçacık: ağırlık önemsiz, a = qE/m
+          vars: { q: { values: [20, 40, 50, 100] }, E: { values: [2, 4, 5, 8, 10] }, m: { values: [1, 2, 4, 5] } },
+          where: ok("q * E / m"),
+          answer: "q * E / m", decimals: 0,
+          distractors: ab(["q * E", "q * E / (1000 * m)", "q * E / m / 10", "q * E / m * 10"]),
+          figure: fg3,
+          text: X((w) => w("Yatay ve paralel iki levha arasında şiddeti {E} kN/C olan düzgün bir elektrik alan vardır. Kütlesi {m} mg ve yükü +{q} nC olan bir toz parçacığı levhalara paralel doğrultuda bu bölgeye giriyor ve üstteki levhaya doğru sapıyor. Parçacığa etki eden ağırlık ihmal edildiğine göre sapma yönündeki ivmenin büyüklüğü kaç m/s²'dir?",
+            "A uniform electric field of {E} kN/C exists between two horizontal parallel plates. A dust particle of mass {m} mg and charge +{q} nC enters the region parallel to the plates and is deflected toward the upper plate. Neglecting its weight, what is the magnitude of the acceleration in the direction of deflection, in m/s²?",
+            "Zwischen zwei waagerechten parallelen Platten herrscht ein homogenes elektrisches Feld der Stärke {E} kN/C. Ein Staubteilchen der Masse {m} mg und der Ladung +{q} nC tritt parallel zu den Platten in den Bereich ein und wird zur oberen Platte abgelenkt. Wie groß ist der Betrag der Beschleunigung in Ablenkrichtung in m/s², wenn man das Gewicht vernachlässigt?")),
+          steps: X((w) => [
+            w("Ağırlık ihmal edildiğinden alan doğrultusunda yalnızca elektriksel kuvvet vardır: F = q·E = {q}·10⁻⁹ · {E}·10³ = {=q*E:0}·10⁻⁶ N.", "With the weight neglected, only the electric force acts along the field: F = q·E = {q}·10⁻⁹ · {E}·10³ = {=q*E:0}·10⁻⁶ N.", "Bei vernachlässigtem Gewicht wirkt in Feldrichtung nur die elektrische Kraft: F = q·E = {q}·10⁻⁹ · {E}·10³ = {=q*E:0}·10⁻⁶ N."),
+            w("a = F/m = {=q*E:0}·10⁻⁶ / ({m}·10⁻⁶) = {=q*E/m:0} m/s².", "a = F/m = {=q*E:0}·10⁻⁶ / ({m}·10⁻⁶) = {=q*E/m:0} m/s².", "a = F/m = {=q*E:0}·10⁻⁶ / ({m}·10⁻⁶) = {=q*E/m:0} m/s².")]),
+        },
+        { // k4 sürtünmeli zemin: a = (qE − μ·m·g)/m
+          vars: { q: { values: [10, 20, 25, 40] }, E: { values: [2, 4, 5, 8, 10] }, m: { values: [10, 20, 25, 40] }, mu: { values: [0.1, 0.2, 0.25, 0.4] } },
+          where: "q * E > 10 * mu * m and " + ok("(q * E - 10 * mu * m) / m"),
+          answer: "(q * E - 10 * mu * m) / m",
+          distractors: ab(["q * E / m", "(q * E + 10 * mu * m) / m", "q * E - 10 * mu * m", "(q * E - 10 * m) / m"]),
+          figure: fg4,
+          text: X((w) => w("Yatay bir kum zemin üzerinde duran, kütlesi {m} g ve yükü +{q} μC olan küçük bir kızak, yatay ve şiddeti {E} kN/C olan düzgün bir elektrik alanda hızlanıyor. Kızak ile zemin arasındaki kinetik sürtünme katsayısı {mu} olduğuna göre kızağın ivmesinin büyüklüğü kaç m/s²'dir? " + gfu,
+            "A small sled of mass {m} g and charge +{q} μC on a horizontal sandy floor accelerates in a horizontal uniform electric field of {E} kN/C. The coefficient of kinetic friction between sled and floor is {mu}. What is the magnitude of the sled's acceleration, in m/s²? " + gfu,
+            "Ein kleiner Schlitten der Masse {m} g und der Ladung +{q} μC beschleunigt auf einem waagerechten Sandboden in einem waagerechten homogenen elektrischen Feld der Stärke {E} kN/C. Die Gleitreibungszahl zwischen Schlitten und Boden beträgt {mu}. Wie groß ist der Betrag der Beschleunigung in m/s²? " + gfu)),
+          steps: X((w) => [
+            w("Yatayda elektriksel kuvvet F = q·E = {=q*E:0} mN ileri, kinetik sürtünme f = μ·m·g = {=10*mu*m:1} mN geri yöndedir.", "Horizontally the electric force F = q·E = {=q*E:0} mN acts forward and the kinetic friction f = μ·m·g = {=10*mu*m:1} mN acts backward.", "Waagerecht wirkt die elektrische Kraft F = q·E = {=q*E:0} mN vorwärts und die Gleitreibung f = μ·m·g = {=10*mu*m:1} mN rückwärts."),
+            w("a = (F − f)/m = ({=q*E:0} − {=10*mu*m:1})·10⁻³ / ({m}·10⁻³) = {=(q*E-10*mu*m)/m:1} m/s².", "a = (F − f)/m = ({=q*E:0} − {=10*mu*m:1})·10⁻³ / ({m}·10⁻³) = {=(q*E-10*mu*m)/m:1} m/s².", "a = (F − f)/m = ({=q*E:0} − {=10*mu*m:1})·10⁻³ / ({m}·10⁻³) = {=(q*E-10*mu*m)/m:1} m/s².")]),
+        },
+        { // k5 sürtünmesiz eğik düzlem, alan eğim boyunca yukarı: a = qE/m − g·sinθ
+          vars: { q: { values: [10, 20, 25, 40] }, E: { values: [2, 4, 5, 8, 10] }, m: { values: [10, 20, 25, 40] }, th: { values: [30, 37] } },
+          where: "q * E > 10 * m * (" + SN + ") and " + ok("(q * E - 10 * m * (" + SN + ")) / m"),
+          answer: "(q * E - 10 * m * (" + SN + ")) / m",
+          distractors: ab(["q * E / m", "(q * E + 10 * m * (" + SN + ")) / m", "q * E / m - 10", "q * E - 10 * m * (" + SN + ")"]),
+          figure: fg5,
+          text: X((w) => w("Sürtünmesiz, yalıtkan ve {th}° eğimli bir eğik düzlemin üzerinde duran, kütlesi {m} g ve yükü +{q} μC olan blok, eğim doğrultusunda yukarı yönlü ve şiddeti {E} kN/C olan düzgün bir elektrik alanda serbest bırakılıyor. Bloğun ivmesinin büyüklüğü kaç m/s²'dir? (g = 10 m/s²; sin30° = 0,5; sin37° = 0,6)",
+            "A block of mass {m} g and charge +{q} μC rests on a frictionless insulating incline of {th}° and is released in a uniform electric field of {E} kN/C directed up along the slope. What is the magnitude of the block's acceleration, in m/s²? (g = 10 m/s²; sin30° = 0.5; sin37° = 0.6)",
+            "Ein Block der Masse {m} g und der Ladung +{q} μC liegt auf einer reibungsfreien, isolierenden schiefen Ebene mit {th}° Neigung und wird in einem homogenen elektrischen Feld der Stärke {E} kN/C losgelassen, das den Hang hinaufzeigt. Wie groß ist der Betrag der Beschleunigung des Blocks in m/s²? (g = 10 m/s²; sin30° = 0,5; sin37° = 0,6)")),
+          steps: X((w) => [
+            w("Eğim boyunca yukarı: F = q·E = {=q*E:0} mN. Aşağı: m·g·sinθ = {=10*m*(" + SN + "):1} mN.", "Up the slope: F = q·E = {=q*E:0} mN. Down the slope: m·g·sinθ = {=10*m*(" + SN + "):1} mN.", "Den Hang hinauf: F = q·E = {=q*E:0} mN. Den Hang hinab: m·g·sinθ = {=10*m*(" + SN + "):1} mN."),
+            w("a = (F − m·g·sinθ)/m = ({=q*E:0} − {=10*m*(" + SN + "):1})·10⁻³ / ({m}·10⁻³) = {=(q*E-10*m*(" + SN + "))/m:1} m/s².", "a = (F − m·g·sinθ)/m = ({=q*E:0} − {=10*m*(" + SN + "):1})·10⁻³ / ({m}·10⁻³) = {=(q*E-10*m*(" + SN + "))/m:1} m/s².", "a = (F − m·g·sinθ)/m = ({=q*E:0} − {=10*m*(" + SN + "):1})·10⁻³ / ({m}·10⁻³) = {=(q*E-10*m*(" + SN + "))/m:1} m/s².")]),
+        },
+      ],
+    });
+
+    // ---------- ORTA: ters soru, elektrik alan şiddeti (kN/C) ----------
+    QB.add({
+      id: "fiz11-elektrostatik-alan-ivme-siddet", subject: "fizik", topic: "elektrostatik", grade: 11, level: 2,
+      aile: "elektrostatik-alan-ivme", unit: "kN/C", decimals: 1,
+      scenarios: [
+        { // k1 sürtünmesiz ray: E = m·a/q
+          vars: { q: { values: [2, 3, 4, 5] }, E: { values: [2, 4, 5, 10] }, m: { values: [5, 10, 20, 25, 40] }, A: "q * E / m" },
+          where: ok("q * E / m"),
+          answer: "E",
+          distractors: ab(["m * A * q", "m * A / (1000 * q)", "A * q / m", "m * A / (10 * q)"]),
+          figure: (v, f) => fg1(v, f),
+          text: X((w) => w("Sürtünmesiz yatay bir yüzeyde duran, kütlesi {m} g ve yükü +{q} μC olan küçük bir blok, yüzeye paralel düzgün bir elektrik alanda serbest bırakılınca {=A:1} m/s² ivmeyle hareket ediyor. Elektrik alanın şiddeti kaç kN/C'dur?",
+            "A small block of mass {m} g and charge +{q} μC on a frictionless horizontal surface is released in a uniform electric field parallel to the surface and accelerates at {=A:1} m/s². What is the strength of the field, in kN/C?",
+            "Ein kleiner Block der Masse {m} g und der Ladung +{q} μC auf einer reibungsfreien waagerechten Fläche wird in einem homogenen elektrischen Feld parallel zur Fläche losgelassen und beschleunigt mit {=A:1} m/s². Wie groß ist die Feldstärke in kN/C?")),
+          steps: X((w) => [
+            w("F = m·a = {m}·10⁻³ · {=A:1} = {=m*A:1}·10⁻³ N ve F = q·E.", "F = m·a = {m}·10⁻³ · {=A:1} = {=m*A:1}·10⁻³ N and F = q·E.", "F = m·a = {m}·10⁻³ · {=A:1} = {=m*A:1}·10⁻³ N und F = q·E."),
+            w("E = F/q = {=m*A:1}·10⁻³ / ({q}·10⁻⁶) = {E}·10³ N/C = {E} kN/C.", "E = F/q = {=m*A:1}·10⁻³ / ({q}·10⁻⁶) = {E}·10³ N/C = {E} kN/C.", "E = F/q = {=m*A:1}·10⁻³ / ({q}·10⁻⁶) = {E}·10³ N/C = {E} kN/C.")]),
+        },
+        { // k2 düşey alan: E = m(a + g)/q
+          vars: { q: { values: [5, 8, 10, 20] }, E: { values: [2, 4, 5, 8, 10] }, m: { values: [2, 4, 5, 10] }, A: "(q * E - 10 * m) / m" },
+          where: "q * E > 10 * m and " + ok("(q * E - 10 * m) / m"),
+          answer: "E",
+          distractors: ab(["m * A / q", "m * (A - 10) / q", "m * (A + 10) * q", "m * (A + 10) / (10 * q)"]),
+          figure: (v, f) => fg2(v, f),
+          text: X((w) => w("Kütlesi {m} g ve yükü +{q} μC olan küçük bir top, düşey ve yukarı yönlü düzgün bir elektrik alanda serbest bırakılınca yukarı doğru {=A:1} m/s² ivmeyle hareket ediyor. Elektrik alanın şiddeti kaç kN/C'dur? " + gfu,
+            "A small ball of mass {m} g and charge +{q} μC is released in a vertical, upward uniform electric field and accelerates upward at {=A:1} m/s². What is the strength of the field, in kN/C? " + gfu,
+            "Eine kleine Kugel der Masse {m} g und der Ladung +{q} μC wird in einem senkrechten, nach oben gerichteten homogenen elektrischen Feld losgelassen und beschleunigt mit {=A:1} m/s² nach oben. Wie groß ist die Feldstärke in kN/C? " + gfu)),
+          steps: X((w) => [
+            w("Yukarı yönde: q·E − m·g = m·a ⇒ q·E = m·(a + g) = {m}·10⁻³ · ({=A:1} + 10) = {=m*(A+10):1}·10⁻³ N.", "Upward: q·E − m·g = m·a ⇒ q·E = m·(a + g) = {m}·10⁻³ · ({=A:1} + 10) = {=m*(A+10):1}·10⁻³ N.", "Nach oben: q·E − m·g = m·a ⇒ q·E = m·(a + g) = {m}·10⁻³ · ({=A:1} + 10) = {=m*(A+10):1}·10⁻³ N."),
+            w("E = {=m*(A+10):1}·10⁻³ / ({q}·10⁻⁶) = {E}·10³ N/C = {E} kN/C.", "E = {=m*(A+10):1}·10⁻³ / ({q}·10⁻⁶) = {E}·10³ N/C = {E} kN/C.", "E = {=m*(A+10):1}·10⁻³ / ({q}·10⁻⁶) = {E}·10³ N/C = {E} kN/C.")]),
+        },
+        { // k3 levhalar arası: E = m·a/q
+          vars: { q: { values: [20, 40, 50, 100] }, E: { values: [2, 4, 5, 8, 10] }, m: { values: [1, 2, 4, 5] }, A: "q * E / m" },
+          where: ok("q * E / m"),
+          answer: "E",
+          distractors: ab(["m * A * q", "m * A / (1000 * q)", "m * A / (10 * q)", "A * q / m"]),
+          figure: (v, f) => fg3(v, f),
+          text: X((w) => w("Yatay ve paralel iki levha arasındaki düzgün elektrik alana, kütlesi {m} mg ve yükü +{q} nC olan bir toz parçacığı levhalara paralel giriyor ve alan doğrultusunda {=A:0} m/s² ivmeyle sapıyor. Ağırlık ihmal edildiğine göre levhalar arasındaki elektrik alanın şiddeti kaç kN/C'dur?",
+            "A dust particle of mass {m} mg and charge +{q} nC enters the uniform field between two horizontal parallel plates parallel to them and is deflected along the field with an acceleration of {=A:0} m/s². Neglecting its weight, what is the strength of the field between the plates, in kN/C?",
+            "Ein Staubteilchen der Masse {m} mg und der Ladung +{q} nC tritt parallel in das homogene Feld zwischen zwei waagerechten parallelen Platten ein und wird in Feldrichtung mit {=A:0} m/s² beschleunigt. Wie groß ist die Feldstärke zwischen den Platten in kN/C, wenn man das Gewicht vernachlässigt?")),
+          steps: X((w) => [
+            w("Ağırlık ihmal: q·E = m·a = {m}·10⁻⁶ · {=A:0} = {=m*A:0}·10⁻⁶ N.", "Weight neglected: q·E = m·a = {m}·10⁻⁶ · {=A:0} = {=m*A:0}·10⁻⁶ N.", "Gewicht vernachlässigt: q·E = m·a = {m}·10⁻⁶ · {=A:0} = {=m*A:0}·10⁻⁶ N."),
+            w("E = {=m*A:0}·10⁻⁶ / ({q}·10⁻⁹) = {E}·10³ N/C = {E} kN/C.", "E = {=m*A:0}·10⁻⁶ / ({q}·10⁻⁹) = {E}·10³ N/C = {E} kN/C.", "E = {=m*A:0}·10⁻⁶ / ({q}·10⁻⁹) = {E}·10³ N/C = {E} kN/C.")]),
+        },
+        { // k4 sürtünmeli zemin: E = m(a + μg)/q
+          vars: { q: { values: [10, 20, 25, 40] }, E: { values: [2, 4, 5, 8, 10] }, m: { values: [10, 20, 25, 40] }, mu: { values: [0.1, 0.2, 0.25, 0.4] }, A: "(q * E - 10 * mu * m) / m" },
+          where: "q * E > 10 * mu * m and " + ok("(q * E - 10 * mu * m) / m"),
+          answer: "E",
+          distractors: ab(["m * A / q", "m * (A - 10 * mu) / q", "m * (A + 10) / q", "m * (A + mu) / q"]),
+          figure: (v, f) => fg4(v, f),
+          text: X((w) => w("Yatay bir kum zemin üzerindeki, kütlesi {m} g ve yükü +{q} μC olan küçük bir kızak, yatay bir düzgün elektrik alanda {=A:1} m/s² ivmeyle hızlanıyor. Kızak ile zemin arasındaki kinetik sürtünme katsayısı {mu} olduğuna göre elektrik alanın şiddeti kaç kN/C'dur? " + gfu,
+            "A small sled of mass {m} g and charge +{q} μC on a horizontal sandy floor accelerates at {=A:1} m/s² in a horizontal uniform electric field. The coefficient of kinetic friction is {mu}. What is the strength of the field, in kN/C? " + gfu,
+            "Ein kleiner Schlitten der Masse {m} g und der Ladung +{q} μC auf einem waagerechten Sandboden beschleunigt in einem waagerechten homogenen elektrischen Feld mit {=A:1} m/s². Die Gleitreibungszahl beträgt {mu}. Wie groß ist die Feldstärke in kN/C? " + gfu)),
+          steps: X((w) => [
+            w("q·E − μ·m·g = m·a ⇒ q·E = m·(a + μ·g) = {m}·10⁻³ · ({=A:1} + {=10*mu:1}) = {=m*(A+10*mu):1}·10⁻³ N.", "q·E − μ·m·g = m·a ⇒ q·E = m·(a + μ·g) = {m}·10⁻³ · ({=A:1} + {=10*mu:1}) = {=m*(A+10*mu):1}·10⁻³ N.", "q·E − μ·m·g = m·a ⇒ q·E = m·(a + μ·g) = {m}·10⁻³ · ({=A:1} + {=10*mu:1}) = {=m*(A+10*mu):1}·10⁻³ N."),
+            w("E = {=m*(A+10*mu):1}·10⁻³ / ({q}·10⁻⁶) = {E}·10³ N/C = {E} kN/C.", "E = {=m*(A+10*mu):1}·10⁻³ / ({q}·10⁻⁶) = {E}·10³ N/C = {E} kN/C.", "E = {=m*(A+10*mu):1}·10⁻³ / ({q}·10⁻⁶) = {E}·10³ N/C = {E} kN/C.")]),
+        },
+        { // k5 eğik düzlem: E = m(a + g·sinθ)/q
+          vars: { q: { values: [10, 20, 25, 40] }, E: { values: [2, 4, 5, 8, 10] }, m: { values: [10, 20, 25, 40] }, th: { values: [30, 37] }, A: "(q * E - 10 * m * (" + SN + ")) / m" },
+          where: "q * E > 10 * m * (" + SN + ") and " + ok("(q * E - 10 * m * (" + SN + ")) / m"),
+          answer: "E",
+          distractors: ab(["m * A / q", "m * (A - 10 * (" + SN + ")) / q", "m * (A + 10) / q", "m * (A + 10 * (1 - (" + SN + "))) / q"]),
+          figure: (v, f) => fg5(v, f),
+          text: X((w) => w("Sürtünmesiz, yalıtkan ve {th}° eğimli bir eğik düzlemin üzerindeki kütlesi {m} g ve yükü +{q} μC olan blok, eğim doğrultusunda yukarı yönlü düzgün bir elektrik alanda serbest bırakılınca eğim boyunca yukarı doğru {=A:1} m/s² ivmeyle hareket ediyor. Elektrik alanın şiddeti kaç kN/C'dur? (g = 10 m/s²; sin30° = 0,5; sin37° = 0,6)",
+            "A block of mass {m} g and charge +{q} μC on a frictionless insulating incline of {th}° is released in a uniform electric field directed up along the slope and accelerates up the slope at {=A:1} m/s². What is the strength of the field, in kN/C? (g = 10 m/s²; sin30° = 0.5; sin37° = 0.6)",
+            "Ein Block der Masse {m} g und der Ladung +{q} μC auf einer reibungsfreien, isolierenden schiefen Ebene mit {th}° Neigung wird in einem homogenen elektrischen Feld losgelassen, das den Hang hinaufzeigt, und beschleunigt mit {=A:1} m/s² den Hang hinauf. Wie groß ist die Feldstärke in kN/C? (g = 10 m/s²; sin30° = 0,5; sin37° = 0,6)")),
+          steps: X((w) => [
+            w("Eğim boyunca: q·E − m·g·sinθ = m·a ⇒ q·E = m·(a + g·sinθ) = {m}·10⁻³ · ({=A:1} + {=10*(" + SN + "):1}) = {=m*(A+10*(" + SN + ")):1}·10⁻³ N.", "Along the slope: q·E − m·g·sinθ = m·a ⇒ q·E = m·(a + g·sinθ) = {m}·10⁻³ · ({=A:1} + {=10*(" + SN + "):1}) = {=m*(A+10*(" + SN + ")):1}·10⁻³ N.", "Längs des Hangs: q·E − m·g·sinθ = m·a ⇒ q·E = m·(a + g·sinθ) = {m}·10⁻³ · ({=A:1} + {=10*(" + SN + "):1}) = {=m*(A+10*(" + SN + ")):1}·10⁻³ N."),
+            w("E = {=m*(A+10*(" + SN + ")):1}·10⁻³ / ({q}·10⁻⁶) = {E}·10³ N/C = {E} kN/C.", "E = {=m*(A+10*(" + SN + ")):1}·10⁻³ / ({q}·10⁻⁶) = {E}·10³ N/C = {E} kN/C.", "E = {=m*(A+10*(" + SN + ")):1}·10⁻³ / ({q}·10⁻⁶) = {E}·10³ N/C = {E} kN/C.")]),
+        },
+      ],
+    });
+  }
 })();
