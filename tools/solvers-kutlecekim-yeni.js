@@ -48,4 +48,36 @@ S["yazili-kc-cekim-kuvveti"] = {
     2: (s) => { const r0 = s.R * 10 ** s.x3, hedef = Fk(s.A * 10 ** s.x1, s.B * 10 ** s.x2, r0); return kokR((r) => Fk(s.h * s.A * 10 ** s.x1, s.B * 10 ** s.x2, r), hedef, r0 / 100, r0 * 100) / r0; },
   },
 };
+
+// Kepler 2: günberiden başlayan eliptik yörüngeyi RK4 ile benzet (rp = 1; GM, vis-viva ile n = r_a/r_p ve v_p'den); günötede sürat, r_min, r_max
+function yorunge(n, vp) {
+  const GM = vp * vp / (2 - 2 / (1 + n));
+  let x = 1, y = 0, vx = 0, vy = vp, rmin = 1, rmax = 1, sonY = 0;
+  const acc = (px, py) => { const r = Math.hypot(px, py), k = -GM / (r * r * r); return [k * px, k * py]; };
+  for (let i = 0; i < 4e6; i++) {
+    const r = Math.hypot(x, y), dt = 2e-3 * Math.sqrt(r * r * r / GM);
+    const a1 = acc(x, y), k2x = x + 0.5 * dt * vx, k2y = y + 0.5 * dt * vy, a2 = acc(k2x, k2y);
+    const v2x = vx + 0.5 * dt * a1[0], v2y = vy + 0.5 * dt * a1[1], k3x = x + 0.5 * dt * v2x, k3y = y + 0.5 * dt * v2y, a3 = acc(k3x, k3y);
+    const v3x = vx + 0.5 * dt * a2[0], v3y = vy + 0.5 * dt * a2[1], k4x = x + dt * v3x, k4y = y + dt * v3y, a4 = acc(k4x, k4y);
+    const v4x = vx + dt * a3[0], v4y = vy + dt * a3[1];
+    const nx = x + dt / 6 * (vx + 2 * v2x + 2 * v3x + v4x), ny = y + dt / 6 * (vy + 2 * v2y + 2 * v3y + v4y);
+    const nvx = vx + dt / 6 * (a1[0] + 2 * a2[0] + 2 * a3[0] + a4[0]), nvy = vy + dt / 6 * (a1[1] + 2 * a2[1] + 2 * a3[1] + a4[1]);
+    if (sonY > 0 && ny <= 0 && nx < 0) { const f = y / (y - ny); const sx = vx + f * (nvx - vx), sy = vy + f * (nvy - vy); return { va: Math.hypot(sx, sy), rmin, rmax: Math.max(rmax, Math.hypot(x + f * (nx - x), 0)) }; }
+    x = nx; y = ny; vx = nvx; vy = nvy; sonY = y > 0 ? 1 : sonY;
+    const rr = Math.hypot(x, y); if (rr > rmax) rmax = rr; if (rr < rmin) rmin = rr;
+  }
+  return { va: NaN };
+}
+S["fiz12-kc-kepler-hiz-oran"] = (s) => {
+  const k = s.kurgu;
+  const n = k === 3 ? 69 / 46 : k === 4 ? 50 / 30 : k === 5 ? 4 : s.n;
+  return yorunge(n, s.vp).va;
+};
+S["yazili-kc-kepler-hiz"] = {
+  parts: {
+    0: (s) => yorunge(s.n, s.vp).va,
+    1: (s) => (s.vp / yorunge(s.n, s.vp).va) ** 2,
+    2: (s) => { const o = yorunge(s.n, s.vp); return (o.rmin + o.rmax) / 2; },
+  },
+};
 module.exports = S;

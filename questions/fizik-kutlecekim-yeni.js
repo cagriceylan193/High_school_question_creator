@@ -373,4 +373,154 @@
     ],
   });
 
+  // ---------- Aile "kc-kepler-hiz" (12 | kutlecekim): Kepler'in 2. yasası — günberi/günöte hızı ve uzaklığı (açısal momentum korunumu) ----------
+  // Model: r_p·v_p = r_a·v_a (alan hızı sabit), r_a = n·r_p. Şekil: odağı Güneş/gezegen olan elips, günberi sağda, ölçekli (e = (n−1)/(n+1)).
+  function elipsFig(f, o) {
+    const n = o.n, e = (n - 1) / (n + 1), a = Math.min(100, 66 / Math.sqrt(1 - e * e)), b = a * Math.sqrt(1 - e * e), cx = 170, fx = cx + a * e, fy = 26 + b;
+    const y = f.yorungeOdak(fx, fy, a, e), rp = a * (1 - e), ra = a * (1 + e), yd = fy + b + 16, Rg = o.Rf ? rp * o.Rf : (o.R || 6);
+    const s = f.svg(340, Math.round(yd + 56));
+    s.add(y.svg, f.gezegen(fx, fy, Rg, "", { yildiz: !!o.yildiz }), f.dot(fx + rp, fy, 4), f.dot(fx - ra, fy, 4),
+      f.text(fx + rp + 9, fy - 9, "v_p", { a: "start", cls: "b", halo: true }), f.text(fx + rp + 9, fy + 9, o.vP, { a: "start", cls: "b", halo: true }),
+      f.text(fx - ra - 9, fy - 9, "v_a", { a: "end", cls: "b", halo: true }), f.text(fx - ra - 9, fy + 9, "= ?", { a: "end", cls: "b", halo: true }),
+      f.dimH(fx, fx + rp, yd, o.dP || "r_p", false, true), f.dimH(fx - ra, fx, yd + 22, o.dA || "r_a", true, true));
+    return s;
+  }
+  const kVars = (pairs) => ({ p: { min: 1, max: pairs.length }, n: "pick(p, " + pairs.map((x) => x[0]).join(", ") + ")", vp: "pick(p, " + pairs.map((x) => x[1]).join(", ") + ")" });
+  QB.add({
+    id: "fiz12-kc-kepler-hiz-oran", subject: "fizik", topic: "kutlecekim", grade: 12, level: 1,
+    aile: "kc-kepler-hiz",
+    unit: "km/s", decimals: 2,
+    scenarios: [
+      { // k1 Güneş çevresinde kuyruklu yıldız
+        vars: { n: { values: [5, 10, 20, 25, 50] }, vp: { values: [40, 50, 60] } },
+        where: DW("vp / n", ["vp * n", "vp", "vp / (n * n)", "vp / (n + 1)"]),
+        answer: "vp / n",
+        distractors: ["vp * n", "vp", "vp / (n * n)", "vp / (n + 1)"],
+        figure: (v, f) => elipsFig(f, { n: v.n, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: "r_p", dA: f.$("n") + " r_p" }),
+        text: X((w) => w("Güneş çevresinde elips biçimli bir yörüngede dolanan bir kuyruklu yıldız, Güneş'e en yakın noktadan (günberi) {vp} km/s süratle geçiyor. Güneş'e en uzak noktadaki (günöte) uzaklığı, günberideki uzaklığının {n} katı olduğuna göre kuyruklu yıldızın günötedeki sürati kaç km/s'dir?",
+          "A comet moves on an elliptical orbit around the Sun and passes the point nearest the Sun (perihelion) at {vp} km/s. Its distance at the farthest point (aphelion) is {n} times its perihelion distance. What is the comet's speed at aphelion, in km/s?",
+          "Ein Komet bewegt sich auf einer Ellipsenbahn um die Sonne und passiert den sonnennächsten Punkt (Perihel) mit {vp} km/s. Sein Abstand im sonnenfernsten Punkt (Aphel) ist das {n}-Fache des Periheldistanz. Wie groß ist die Geschwindigkeit des Kometen im Aphel, in km/s?")),
+        steps: X((w) => [
+          w("Kepler'in 2. yasası: yarıçap vektörü eşit sürelerde eşit alanlar tarar; bu, günberi ve günötede r·v çarpımının eşit olması demektir: r_p·v_p = r_a·v_a.", "Kepler's second law: the radius vector sweeps equal areas in equal times, which means r·v is the same at perihelion and aphelion: r_p·v_p = r_a·v_a.", "Zweites Keplersches Gesetz: Der Fahrstrahl überstreicht in gleichen Zeiten gleiche Flächen, d. h. r·v ist im Perihel und im Aphel gleich: r_p·v_p = r_a·v_a."),
+          w("v_a = v_p · r_p / r_a = {vp} / {n} = {=vp/n:2} km/s.", "v_a = v_p · r_p / r_a = {vp} / {n} = {=vp/n:2} km/s.", "v_a = v_p · r_p / r_a = {vp} / {n} = {=vp/n:2} km/s."),
+        ]),
+      },
+      { // k2 Dünya çevresinde Molniya tipi haberleşme uydusu (n ile yerberi hızı tutarlı)
+        vars: kVars([[2, 8.7], [3, 9.3], [4, 9.5], [5, 9.7], [6, 9.9]]),
+        where: DW("vp / n", ["vp * n", "vp", "vp / (n * n)", "vp / (n + 1)"]),
+        answer: "vp / n",
+        distractors: ["vp * n", "vp", "vp / (n * n)", "vp / (n + 1)"],
+        figure: (v, f) => elipsFig(f, { n: v.n, Rf: 6371 / 7000, vP: "= " + f.$("vp") + " km/s", dP: "7000 km", dA: (7 * v.n * 1000) + " km" }),
+        text: X((w) => w("Bir haberleşme uydusu, Dünya merkezine en yakın noktada (yerberi) merkezden 7000 km uzaklıkta {vp} km/s süratle geçerken, en uzak noktada (yeröte) Dünya'nın merkezine uzaklığı {=7*n*1000} km olan elips biçimli bir yörüngede dolanıyor. Uydunun yeröte noktasındaki sürati kaç km/s'dir?",
+          "A communications satellite moves on an elliptical orbit: at its nearest point (perigee), 7000 km from the Earth's centre, it passes at {vp} km/s, and at its farthest point (apogee) it is {=7*n*1000} km from the Earth's centre. What is the satellite's speed at apogee, in km/s?",
+          "Ein Nachrichtensatellit bewegt sich auf einer Ellipsenbahn: im erdnächsten Punkt (Perigäum), 7000 km vom Erdmittelpunkt, hat er {vp} km/s, im erdfernsten Punkt (Apogäum) ist er {=7*n*1000} km vom Erdmittelpunkt entfernt. Wie groß ist die Geschwindigkeit des Satelliten im Apogäum, in km/s?")),
+        steps: X((w) => [
+          w("Dünya'nın çekimi merkezcil olduğundan açısal momentum korunur: r_p·v_p = r_a·v_a.", "The Earth's pull is central, so angular momentum is conserved: r_p·v_p = r_a·v_a.", "Die Anziehung der Erde ist eine Zentralkraft, der Drehimpuls bleibt erhalten: r_p·v_p = r_a·v_a."),
+          w("v_a = {vp} · 7000 / {=7*n*1000} = {vp} / {n} = {=vp/n:2} km/s.", "v_a = {vp} · 7000 / {=7*n*1000} = {vp} / {n} = {=vp/n:2} km/s.", "v_a = {vp} · 7000 / {=7*n*1000} = {vp} / {n} = {=vp/n:2} km/s."),
+        ]),
+      },
+      { // k3 Merkür (iki uzaklık verilir)
+        vars: { vp: { values: [57, 60, 63] } },
+        where: DW("vp * 46 / 69", ["vp * 69 / 46", "vp", "vp * 46 * 46 / (69 * 69)", "vp * 23 / 69"]),
+        answer: "vp * 46 / 69",
+        distractors: ["vp * 69 / 46", "vp", "vp * 46 * 46 / (69 * 69)", "vp * 23 / 69"],
+        figure: (v, f) => elipsFig(f, { n: 1.5, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: "46 · 10⁶ km", dA: "69 · 10⁶ km" }),
+        text: X((w) => w("Merkür, Güneş'e en yakın olduğu günberi noktasında Güneş'ten 46 milyon km uzaklıkta ve {vp} km/s süratle hareket eder; Güneş'ten en uzak olduğu günöte noktasında uzaklığı 69 milyon km'dir. Merkür'ün günötedeki sürati kaç km/s'dir?",
+          "At perihelion, its nearest point to the Sun, Mercury is 46 million km from the Sun and moves at {vp} km/s; at aphelion, its farthest point, it is 69 million km away. What is Mercury's speed at aphelion, in km/s?",
+          "Im Perihel, seinem sonnennächsten Punkt, ist Merkur 46 Millionen km von der Sonne entfernt und bewegt sich mit {vp} km/s; im Aphel, seinem sonnenfernsten Punkt, ist er 69 Millionen km entfernt. Wie groß ist die Geschwindigkeit von Merkur im Aphel, in km/s?")),
+        steps: X((w) => [
+          w("Kepler'in 2. yasası (alan hızı sabit): r_p·v_p = r_a·v_a.", "Kepler's second law (constant areal velocity): r_p·v_p = r_a·v_a.", "Zweites Keplersches Gesetz (konstante Flächengeschwindigkeit): r_p·v_p = r_a·v_a."),
+          w("v_a = {vp} · 46 / 69 = {=vp*46/69:2} km/s.", "v_a = {vp} · 46 / 69 = {=vp*46/69:2} km/s.", "v_a = {vp} · 46 / 69 = {=vp*46/69:2} km/s."),
+        ]),
+      },
+      { // k4 Plüton: Güneş'e uzaklık AB cinsinden
+        vars: { vp: { values: [5, 6.5, 7.5] } },
+        where: DW("vp * 30 / 50", ["vp * 50 / 30", "vp", "vp * 900 / 2500", "vp * 20 / 50"]),
+        answer: "vp * 30 / 50",
+        distractors: ["vp * 50 / 30", "vp", "vp * 900 / 2500", "vp * 20 / 50"],
+        figure: (v, f) => elipsFig(f, { n: 5 / 3, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: "30 AB", dA: "50 AB" }),
+        text: X((w) => w("Cüce gezegen Plüton'un Güneş çevresindeki yörüngesinde günberideki uzaklığı yaklaşık 30 AB, günötedeki uzaklığı yaklaşık 50 AB'dir (1 AB = Dünya–Güneş uzaklığı). Plüton günberide yaklaşık {vp} km/s süratle hareket ettiğine göre günötedeki sürati kaç km/s'dir?",
+          "In its orbit around the Sun the dwarf planet Pluto is about 30 AU from the Sun at perihelion and about 50 AU at aphelion (1 AU = Earth–Sun distance). If Pluto moves at about {vp} km/s at perihelion, what is its speed at aphelion, in km/s?",
+          "Auf seiner Bahn um die Sonne ist der Zwergplanet Pluto im Perihel etwa 30 AE und im Aphel etwa 50 AE von der Sonne entfernt (1 AE = Abstand Erde–Sonne). Bewegt sich Pluto im Perihel mit etwa {vp} km/s, wie groß ist seine Geschwindigkeit im Aphel, in km/s?")),
+        steps: X((w) => [
+          w("Açısal momentum korunumu: r_p·v_p = r_a·v_a; uzaklıkları aynı birimde (AB) kullanmak yeterlidir.", "Conservation of angular momentum: r_p·v_p = r_a·v_a; it is enough to use the distances in the same unit (AU).", "Drehimpulserhaltung: r_p·v_p = r_a·v_a; es genügt, die Abstände in derselben Einheit (AE) zu verwenden."),
+          w("v_a = {vp} · 30 / 50 = {=vp*30/50:2} km/s.", "v_a = {vp} · 30 / 50 = {=vp*30/50:2} km/s.", "v_a = {vp} · 30 / 50 = {=vp*30/50:2} km/s."),
+        ]),
+      },
+      { // k5 Dünya'ya yakın geçen asteroit
+        vars: { vp: { values: [48, 52, 56] } },
+        where: DW("vp / 4", ["vp * 4", "vp", "vp / 16", "vp / 5"]),
+        answer: "vp / 4",
+        distractors: ["vp * 4", "vp", "vp / 16", "vp / 5"],
+        figure: (v, f) => elipsFig(f, { n: 4, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: "0,5 AB", dA: "2 AB" }),
+        text: X((w) => w("Güneş çevresinde dolanan bir asteroitin yörüngesinde Güneş'e en yakın noktası 0,5 AB, en uzak noktası 2 AB uzaklıktadır. Asteroit en yakın noktadan {vp} km/s süratle geçtiğine göre en uzak noktadaki sürati kaç km/s'dir?",
+          "An asteroid orbiting the Sun has a nearest point of 0.5 AU and a farthest point of 2 AU from the Sun. If it passes the nearest point at {vp} km/s, what is its speed at the farthest point, in km/s?",
+          "Ein Asteroid, der die Sonne umkreist, hat seinen sonnennächsten Punkt bei 0,5 AE und seinen sonnenfernsten Punkt bei 2 AE. Passiert er den sonnennächsten Punkt mit {vp} km/s, wie groß ist seine Geschwindigkeit im sonnenfernsten Punkt, in km/s?")),
+        steps: X((w) => [
+          w("r_a / r_p = 2 / 0,5 = 4; alan hızı sabit olduğundan hız uzaklıkla ters orantılıdır.", "r_a / r_p = 2 / 0.5 = 4; the areal velocity is constant, so the speed is inversely proportional to the distance.", "r_a / r_p = 2 / 0,5 = 4; die Flächengeschwindigkeit ist konstant, die Geschwindigkeit ist also umgekehrt proportional zum Abstand."),
+          w("v_a = {vp} / 4 = {=vp/4:2} km/s.", "v_a = {vp} / 4 = {=vp/4:2} km/s.", "v_a = {vp} / 4 = {=vp/4:2} km/s."),
+        ]),
+      },
+    ],
+  });
+
+  // ---------- açık uçlu: Kepler'in 2. yasası — hız, kinetik enerji oranı, yarı büyük eksen, gerekçe ----------
+  QB.add({
+    id: "yazili-kc-kepler-hiz", subject: "fizik", topic: "kutlecekim", grade: 12, level: 2,
+    aile: "kc-kepler-hiz", type: "yazili", skills: ["hesap", "gerekce"],
+    parts: [
+      { kind: "number", points: 3, unit: "km/s", answer: "vp / n", decimals: 2,
+        text: L3("Cismin günöte (en uzak nokta) noktasındaki sürati kaç km/s'dir?", "What is the object's speed at its farthest point (aphelion/apogee), in km/s?", "Wie groß ist die Geschwindigkeit des Körpers im fernsten Punkt (Aphel/Apogäum), in km/s?"),
+        partial: [{ points: 1, text: L3("Alan hızının (açısal momentumun) sabit olduğunu belirtir.", "States that the areal velocity (angular momentum) is constant.", "Stellt fest, dass die Flächengeschwindigkeit (der Drehimpuls) konstant ist.") }, { points: 1, text: L3("r_p·v_p = r_a·v_a bağıntısını yazar.", "Writes r_p·v_p = r_a·v_a.", "Schreibt r_p·v_p = r_a·v_a.") }],
+        solution: L3("r_p·v_p = r_a·v_a → v_a = v_p·r_p / r_a = {vp} / {n:2} = {=vp/n:2} km/s", "r_p·v_p = r_a·v_a → v_a = v_p·r_p / r_a = {vp} / {n:2} = {=vp/n:2} km/s", "r_p·v_p = r_a·v_a → v_a = v_p·r_p / r_a = {vp} / {n:2} = {=vp/n:2} km/s") },
+      { kind: "number", points: 2, unit: "", answer: "n * n", decimals: 2,
+        text: L3("Günberideki kinetik enerjinin günötedeki kinetik enerjiye oranı E_p / E_a kaçtır?", "What is the ratio E_p / E_a of the kinetic energy at the nearest point to that at the farthest point?", "Wie groß ist das Verhältnis E_p / E_a der kinetischen Energie im nächsten Punkt zu der im fernsten Punkt?"),
+        partial: [{ points: 1, text: L3("E ∝ v² ilişkisini kullanır.", "Uses E ∝ v².", "Verwendet E ∝ v².") }],
+        solution: L3("E_p / E_a = (v_p / v_a)² = {n:2}² = {=n*n:2}", "E_p / E_a = (v_p / v_a)² = {n:2}² = {=n*n:2}", "E_p / E_a = (v_p / v_a)² = {n:2}² = {=n*n:2}") },
+      { kind: "number", points: 2, unit: "", answer: "(1 + n) / 2", decimals: 2,
+        text: L3("Yörüngenin yarı büyük ekseni a, günberi uzaklığı r_p'nin kaç katıdır?", "How many times the perihelion/perigee distance r_p is the semi-major axis a of the orbit?", "Das Wievielfache des Periheldistanz r_p ist die große Halbachse a der Bahn?"),
+        partial: [{ points: 1, text: L3("2a = r_p + r_a ilişkisini yazar.", "Writes 2a = r_p + r_a.", "Schreibt 2a = r_p + r_a.") }],
+        solution: L3("2a = r_p + r_a = r_p·(1 + {n:2}) → a = {=(1+n)/2:2}·r_p", "2a = r_p + r_a = r_p·(1 + {n:2}) → a = {=(1+n)/2:2}·r_p", "2a = r_p + r_a = r_p·(1 + {n:2}) → a = {=(1+n)/2:2}·r_p") },
+      { kind: "select", points: 1,
+        text: L3("Cisim günöteden günberiye doğru ilerlerken sürati nasıl değişir?", "How does the object's speed change as it moves from aphelion/apogee towards perihelion/perigee?", "Wie ändert sich die Geschwindigkeit des Körpers auf dem Weg vom fernsten zum nächsten Punkt?"),
+        change: { before: "vp / n", after: "vp" },
+        solution: L3("Alan hızı sabit olduğundan merkeze yaklaşırken hız artar: v_p = {vp} km/s > v_a.", "The areal velocity is constant, so the speed increases as the object approaches the centre: v_p = {vp} km/s > v_a.", "Die Flächengeschwindigkeit ist konstant, die Geschwindigkeit nimmt bei der Annäherung an das Zentrum zu: v_p = {vp} km/s > v_a.") },
+      { kind: "text",
+        text: L3("Bir öğrenci “Bir cisim merkezi cisme yaklaştıkça yavaşlar; çünkü çekim kuvveti artar ve cismi geri tutar.” diyor. Bu görüşe katılıp katılmadığınızı, bu sorudaki sonuçlarınızı ve Kepler'in 2. yasasını kullanarak gerekçesiyle açıklayınız.", "A student says: “An object slows down as it approaches the central body, because the pull gets stronger and holds it back.” Explain whether you agree, using your results in this problem and Kepler's second law.", "Ein Schüler sagt: „Ein Körper wird langsamer, wenn er sich dem Zentralkörper nähert, weil die Anziehung stärker wird und ihn zurückhält.“ Erkläre mit deinen Ergebnissen aus dieser Aufgabe und dem zweiten Keplerschen Gesetz, ob du zustimmst."),
+        model: L3("Katılmam. Yaklaşırken çekim kuvvetinin yörünge doğrultusundaki bileşeni cismi hızlandırır; Kepler'in 2. yasasına göre yarıçap vektörü eşit sürede eşit alan taradığından merkeze yakınken cisim daha hızlı gitmelidir. Bu soruda günberide sürat {vp} km/s, günötede ise yalnızca {=vp/n:2} km/s'dir; yani yakın noktada hız daha büyüktür. Açısal momentum korunduğu için r küçüldükçe v artar.", "I disagree. On the way in, the component of the pull along the orbit speeds the object up; by Kepler's second law the radius vector sweeps equal areas in equal times, so the object must move faster when it is closer. Here the speed is {vp} km/s at the nearest point but only {=vp/n:2} km/s at the farthest point. Because angular momentum is conserved, v grows as r shrinks.", "Ich stimme nicht zu. Beim Annähern beschleunigt die Komponente der Anziehung entlang der Bahn den Körper; nach dem zweiten Keplerschen Gesetz überstreicht der Fahrstrahl in gleichen Zeiten gleiche Flächen, also muss der Körper in der Nähe schneller sein. Hier beträgt die Geschwindigkeit {vp} km/s im nächsten Punkt, aber nur {=vp/n:2} km/s im fernsten Punkt. Da der Drehimpuls erhalten bleibt, wächst v, wenn r abnimmt."),
+        rubric: [
+          { points: 1, text: L3("Görüşe katılmadığını belirtir (yaklaşırken hız artar).", "Disagrees and states that the speed increases on approach.", "Widerspricht und gibt an, dass die Geschwindigkeit bei der Annäherung zunimmt.") },
+          { points: 1, text: L3("Kepler'in 2. yasasını / açısal momentum korunumunu gerekçe gösterir.", "Gives Kepler's second law / conservation of angular momentum as the reason.", "Nennt das zweite Keplersche Gesetz / die Drehimpulserhaltung als Begründung.") },
+          { points: 1, text: L3("Kendi sayılarını karşılaştırır ({vp} km/s ile {=vp/n:2} km/s).", "Compares his/her own numbers ({vp} km/s versus {=vp/n:2} km/s).", "Vergleicht die eigenen Zahlen ({vp} km/s gegenüber {=vp/n:2} km/s).") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 kuyruklu yıldız
+        vars: { n: { values: [5, 10, 20, 25, 50] }, vp: { values: [40, 50, 60] } },
+        figure: (v, f) => elipsFig(f, { n: v.n, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: "r_p", dA: f.$("n") + " r_p" }),
+        text: X((w) => w("Güneş çevresinde elips biçimli bir yörüngede dolanan bir kuyruklu yıldız, Güneş'e en yakın noktadan (günberi) {vp} km/s süratle geçiyor. Güneş'e en uzak noktasındaki (günöte) uzaklığı, günberi uzaklığının {n} katıdır. Aşağıdaki soruları cevaplayınız.", "A comet moves on an elliptical orbit around the Sun and passes the point nearest the Sun (perihelion) at {vp} km/s. Its distance at the farthest point (aphelion) is {n} times the perihelion distance. Answer the following questions.", "Ein Komet bewegt sich auf einer Ellipsenbahn um die Sonne und passiert den sonnennächsten Punkt (Perihel) mit {vp} km/s. Sein Abstand im sonnenfernsten Punkt (Aphel) ist das {n}-Fache des Periheldistanz. Beantworte die folgenden Fragen.")),
+      },
+      { // k2 Molniya tipi uydu
+        vars: kVars([[2, 8.7], [3, 9.3], [4, 9.5], [5, 9.7], [6, 9.9]]),
+        figure: (v, f) => elipsFig(f, { n: v.n, Rf: 6371 / 7000, vP: "= " + f.$("vp") + " km/s", dP: "7000 km", dA: (7 * v.n * 1000) + " km" }),
+        text: X((w) => w("Bir haberleşme uydusu, Dünya merkezine uzaklığı 7000 km olan yerberi noktasında {vp} km/s süratle geçiyor; yeröte noktasında Dünya merkezine uzaklığı {=7*n*1000} km'dir. Aşağıdaki soruları cevaplayınız.", "A communications satellite passes its perigee, 7000 km from the Earth's centre, at {vp} km/s; at apogee it is {=7*n*1000} km from the Earth's centre. Answer the following questions.", "Ein Nachrichtensatellit passiert sein Perigäum, 7000 km vom Erdmittelpunkt entfernt, mit {vp} km/s; im Apogäum ist er {=7*n*1000} km vom Erdmittelpunkt entfernt. Beantworte die folgenden Fragen.")),
+      },
+      { // k3 Merkür
+        vars: { n: { values: [1.5] }, vp: { values: [57, 60, 63] } },
+        figure: (v, f) => elipsFig(f, { n: 1.5, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: "46 · 10⁶ km", dA: "69 · 10⁶ km" }),
+        text: X((w) => w("Merkür, Güneş'e en yakın olduğu günberi noktasında Güneş'ten 46 milyon km uzaklıkta ve {vp} km/s süratle hareket eder; en uzak olduğu günöte noktasında uzaklığı 69 milyon km'dir. Aşağıdaki soruları cevaplayınız.", "At perihelion Mercury is 46 million km from the Sun and moves at {vp} km/s; at aphelion it is 69 million km away. Answer the following questions.", "Im Perihel ist Merkur 46 Millionen km von der Sonne entfernt und bewegt sich mit {vp} km/s; im Aphel ist er 69 Millionen km entfernt. Beantworte die folgenden Fragen.")),
+      },
+      { // k4 Plüton
+        vars: { n: "5 / 3", vp: { values: [5, 6.5, 7.5] } },
+        figure: (v, f) => elipsFig(f, { n: 5 / 3, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: "30 AB", dA: "50 AB" }),
+        text: X((w) => w("Cüce gezegen Plüton'un Güneş çevresindeki yörüngesinde günberideki uzaklığı yaklaşık 30 AB, günötedeki uzaklığı yaklaşık 50 AB'dir (1 AB = Dünya–Güneş uzaklığı). Plüton günberide yaklaşık {vp} km/s süratle hareket etmektedir. Aşağıdaki soruları cevaplayınız.", "In its orbit around the Sun the dwarf planet Pluto is about 30 AU from the Sun at perihelion and about 50 AU at aphelion (1 AU = Earth–Sun distance). At perihelion Pluto moves at about {vp} km/s. Answer the following questions.", "Auf seiner Bahn um die Sonne ist der Zwergplanet Pluto im Perihel etwa 30 AE und im Aphel etwa 50 AE von der Sonne entfernt (1 AE = Abstand Erde–Sonne). Im Perihel bewegt sich Pluto mit etwa {vp} km/s. Beantworte die folgenden Fragen.")),
+      },
+      { // k5 asteroit
+        vars: { n: { values: [4] }, vp: { values: [48, 52, 56] } },
+        figure: (v, f) => elipsFig(f, { n: 4, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: "0,5 AB", dA: "2 AB" }),
+        text: X((w) => w("Güneş çevresinde dolanan bir asteroitin yörüngesinde Güneş'e en yakın noktası 0,5 AB, en uzak noktası 2 AB uzaklıktadır. Asteroit en yakın noktadan {vp} km/s süratle geçmektedir. Aşağıdaki soruları cevaplayınız.", "An asteroid orbiting the Sun has a nearest point of 0.5 AU and a farthest point of 2 AU from the Sun. It passes the nearest point at {vp} km/s. Answer the following questions.", "Ein Asteroid, der die Sonne umkreist, hat seinen sonnennächsten Punkt bei 0,5 AE und seinen sonnenfernsten Punkt bei 2 AE. Er passiert den sonnennächsten Punkt mit {vp} km/s. Beantworte die folgenden Fragen.")),
+      },
+    ],
+  });
+
 })();

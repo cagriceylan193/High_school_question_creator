@@ -636,6 +636,8 @@ QB.curriculum({
   "fiz12-kc-cift-uzaklik": 0,  // kütle çekim Maarif programında yok (AYT)
   "fiz12-kc-uc-cisim-net": 0,  // kütle çekim Maarif programında yok (AYT)
   "yazili-kc-cekim-kuvveti": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kc-kepler-hiz-oran": 0,  // kütle çekim Maarif programında yok (AYT)
+  "yazili-kc-kepler-hiz": 0,  // kütle çekim Maarif programında yok (AYT)
   // --- questions/fizik-atis-yeni.js (iskelet) ---
   "fiz11-atis-iki-gecis-tepe-zamani": 11,  // FİZ.11.1.3 atışlar
   "fiz11-atis-iki-gecis-ilk-hiz": 11,  // FİZ.11.1.3 atışlar
