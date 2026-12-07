@@ -152,4 +152,37 @@ S["fiz10-hareket-xt-parabol-durma"] = (s) => {
   const a = arama((a) => xDeger(0, a * s.t0, -a, s.t1), s.X1, 0, 50); return xDeger(0, a * s.t0, -a, s.t0);   // durma konumu
 };
 
+// ---- hareket-uzun-cisim: ön ve arka uçların konumunu zaman adımlarıyla izle; olayları (giriş/çıkış anları) yakala ----
+// bir cismin (ön uç x_ön, uzunluk L, sabit hız v) bir aralığı [a, b] ile ilişkisi: "tam geçiş" = ön uç a'ya girdiğinden arka uç b'yi terk edene dek
+function gecisSuresi(L, v, a, b) { // a: nesnenin ilk temas konumu, b: son temas konumu (ön uç koordinatları)
+  const dt = 1e-3; let x = a - 1e9 * 0, t = 0; // ön uç a'da iken başla
+  x = a; // ön uç a'da (arka uç a - L'de)
+  while (x - L < b) { x += v * dt; t += dt; }
+  return t;
+}
+function tamIcerde(L, v, d) { // arka uç 0'a girdiğinde (ön uç L) başla, ön uç d'ye ulaşınca bitir
+  const dt = 1e-3; let x = L, t = 0;
+  while (x < d) { x += v * dt; t += dt; }
+  return t;
+}
+S["fiz10-hareket-uzun-cisim-gecis"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return gecisSuresi(s.L, s.v, 0, s.d);            // köprü: ön uç 0'dan, arka uç d'den ayrılana dek
+  if (k === 2) return gecisSuresi(s.L, s.v, 0, 0);              // nokta bariyer
+  if (k === 3) return gecisSuresi(s.L1 + s.L2, s.v1 + s.v2, 0, 0);   // göreli hızda toplam boyu geçme (bir nokta gibi)
+  if (k === 4) return tamIcerde(s.L, s.v, s.d);
+  return gecisSuresi(s.n * s.l + (s.n - 1) * s.g, s.v, 0, 0);   // konvoy bir nokta gözlemciyi geçer
+};
+S["fiz10-hareket-uzun-cisim-tunel"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const v = s.L / gecisSuresi(s.L, 1, 0, 0); // v: boyu t1'de aldığına göre
+    // t1 = L/v ⇒ v = L/t1; t2'de geçilen toplam yol v*t2; tünel = yol - L
+    const t1 = s.t1, t2 = s.t2, vv = s.L / t1; let x = 0, t = 0; const dt = 1e-3; while (t < t2 - 1e-9) { x += vv * dt; t += dt; } void v; return x - s.L; }
+  if (k === 2) { const vv = (s.L + s.d) / s.t; return gecisSuresi(s.L, vv, 0, 0); }
+  if (k === 3) { const vr = s.v1 + s.v2; let yol = 0, t = 0; const dt = 1e-3; while (t < s.t - 1e-9) { yol += vr * dt; t += dt; } return yol - s.L1; }
+  if (k === 4) { // v: iki sürenin toplamından; L: farkından
+    const vv = (2 * s.d) / (s.tt + s.ti); let yol = 0, t = 0; const dt = 1e-3; while (t < s.tt - 1e-9) { yol += vv * dt; t += dt; } return yol - s.d; }
+  const L = s.n * s.l + (s.n - 1) * s.g, vv = L / s.t; return gecisSuresi(L, vv, 0, s.d);
+};
+
 module.exports = S;

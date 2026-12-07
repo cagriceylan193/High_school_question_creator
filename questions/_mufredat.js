@@ -642,4 +642,6 @@ QB.curriculum({
   "fiz10-hareket-galilei-saniye-yolu": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-xt-parabol-ivme": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-xt-parabol-durma": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  "fiz10-hareket-uzun-cisim-gecis": 10,  // FİZ.10.1.1 sabit hızlı hareket
+  "fiz10-hareket-uzun-cisim-tunel": 10,  // FİZ.10.1.1 sabit hızlı hareket
 });

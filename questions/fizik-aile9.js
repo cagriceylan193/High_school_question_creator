@@ -919,4 +919,174 @@
       ],
     });
   }
+  // ===== Aile: hareket-uzun-cisim (uzunluğu olan cismin direği / köprüyü / tüneli geçmesi) — kolay + zor =====
+  {
+    const { X } = QB.ORTAK;
+    const ab = (a) => a.map((e) => "abs(" + e + ")");
+    const ok = (e) => "abs(10 * (" + e + ") - round(10 * (" + e + "))) < 0.000001";
+    // Ölçekli sahne: items [{k, x (m), w (m), et, yon}], dims [[xa, xb, etiket, seviye]], span (m)
+    const uzun = (f, o) => {
+      const x0 = 22, W = 276, px = W / o.span, yg = 82, Xp = (m) => x0 + m * px, s = f.svg(320, 138);
+      s.add(f.line(8, yg, 312, yg));
+      o.items.forEach((it) => {
+        const x = Xp(it.x), w = it.w * px;
+        if (it.k === "tren") s.add(f.nesne("wagon", x, yg - 30, w, 26, ""));
+        else if (it.k === "kamyon") s.add(w < 40 ? f.rect(x, yg - 17, w, 12, "obj", 2) + f.rect(x + w * 0.72, yg - 24, w * 0.28, 7, "obj", 1) + f.circle(x + w * 0.2, yg - 2.5, 2.5) + f.circle(x + w * 0.8, yg - 2.5, 2.5) : f.car(x, yg - 4, w));
+        else if (it.k === "oto") s.add(f.rect(x, yg - 13, w, 10, "obj", 2), f.circle(x + w * 0.22, yg - 2.5, 2.5), f.circle(x + w * 0.78, yg - 2.5, 2.5));
+        else if (it.k === "kopru") s.add(f.line(x, yg - 8, x + w, yg - 8, "ln thick"), f.line(x, yg - 8, x, yg), f.line(x + w, yg - 8, x + w, yg));
+        else if (it.k === "tunel") s.add(f.tavan(x, x + w, yg - 40), f.line(x, yg - 40, x, yg), f.line(x + w, yg - 40, x + w, yg));
+        else if (it.k === "direk") s.add(f.line(x, yg, x, yg - 46, "ln thick"));
+        if (it.et) s.add(f.text(x + w / 2, it.ey === undefined ? yg - 58 : it.ey, it.et, { halo: true }));
+        if (it.yon) s.add(f.arrow(it.yon > 0 ? x + w / 2 - 12 : x + w / 2 + 12, it.ay === undefined ? yg - 46 : it.ay, it.yon > 0 ? x + w / 2 + 14 : x + w / 2 - 14, it.ay === undefined ? yg - 46 : it.ay, "acc", 7));
+      });
+      (o.dims || []).forEach(([a, b, l, lv]) => s.add(f.dimH(Xp(a), Xp(b), yg + 22 + (lv || 0) * 22, l, false, true)));
+      return s;
+    };
+
+    // ---------- KOLAY: geçiş süresi ----------
+    QB.add({
+      id: "fiz10-hareket-uzun-cisim-gecis", subject: "fizik", topic: "hareket", grade: 10, level: 1,
+      aile: "hareket-uzun-cisim", unit: "s", decimals: 1,
+      scenarios: [
+        { // k1 tren köprüyü baştan sona geçer: (L + d)/v
+          vars: { L: { values: [100, 150, 200] }, d: { values: [200, 300, 400, 500] }, v: { values: [20, 25, 30] } },
+          where: ok("(L + d) / v"),
+          answer: "(L + d) / v",
+          distractors: ab(["d / v", "L / v", "(d - L) / v", "(L + d) / (2 * v)"]),
+          figure: (v, f) => uzun(f, { span: v.L + v.d + 20, items: [{ k: "tren", x: 0, w: v.L, et: f.$("v") + " m/s", yon: 1, ey: 26, ay: 14 }, { k: "kopru", x: v.L + 20, w: v.d }], dims: [[0, v.L, f.$("L") + " m"], [v.L + 20, v.L + 20 + v.d, f.$("d") + " m"]] }),
+          text: X((w) => w("Uzunluğu {L} m olan bir tren, {v} m/s sabit hızla giderek uzunluğu {d} m olan bir köprüyü geçiyor. Trenin ön ucu köprüye girdiği andan arka ucu köprüden çıktığı ana kadar geçen süre kaç s'dir?",
+            "A {L} m long train travels at a constant {v} m/s across a bridge {d} m long. How long, in s, is it from the moment the front of the train enters the bridge until the rear of the train leaves it?",
+            "Ein {L} m langer Zug fährt mit konstant {v} m/s über eine {d} m lange Brücke. Wie viele Sekunden vergehen vom Einfahren der Zugspitze auf die Brücke bis zum Verlassen der Brücke durch das Zugende?")),
+          steps: X((w) => [
+            w("Ön uç köprüye girdiğinde arka uç köprünün başında kalır. Arka uç köprüden çıkana kadar tren, köprü ile kendi boyunun toplamı kadar yol alır: x = {L} + {d} = {=L+d:0} m.", "When the front enters the bridge the rear is at the start of the bridge. Until the rear leaves, the train covers the bridge length plus its own length: x = {L} + {d} = {=L+d:0} m.", "Wenn die Spitze auf die Brücke fährt, befindet sich das Zugende am Brückenanfang. Bis das Zugende die Brücke verlässt, legt der Zug Brückenlänge plus eigene Länge zurück: x = {L} + {d} = {=L+d:0} m."),
+            w("t = x/v = {=L+d:0}/{v} = {=(L+d)/v:1} s.", "t = x/v = {=L+d:0}/{v} = {=(L+d)/v:1} s.", "t = x/v = {=L+d:0}/{v} = {=(L+d)/v:1} s.")]),
+        },
+        { // k2 tır, sabit radar kapısının önünden geçer: L/v
+          vars: { L: { values: [12, 15, 18, 20] }, v: { values: [10, 12, 15, 20, 25] } },
+          where: ok("L / v"),
+          answer: "L / v",
+          distractors: ab(["L * v", "v / L", "2 * L / v", "L / (2 * v)"]),
+          figure: (v, f) => uzun(f, { span: 3 * v.L, items: [{ k: "kamyon", x: 0.2 * v.L, w: v.L, et: f.t({ tr: "tır", en: "truck", de: "Lkw" }) + ", " + f.$("v") + " m/s", yon: 1, ey: 24, ay: 12 }, { k: "direk", x: 1.7 * v.L, w: 0, et: f.t({ tr: "radar kapısı", en: "radar gate", de: "Radarschranke" }), ey: 20 }], dims: [[0.2 * v.L, 1.2 * v.L, f.$("L") + " m"]] }),
+          text: X((w) => w("Uzunluğu {L} m olan bir tır, {v} m/s sabit hızla giden bir yolda, yol kenarındaki bir ışık bariyerli radar kapısının önünden geçiyor. Kapı, tırın ön ucu önünden geçtiği andan arka ucu geçip bittiği ana kadar kaç s boyunca kesintiye uğrar?",
+            "A {L} m long truck drives at a constant {v} m/s past a light-barrier radar gate at the roadside. For how many seconds is the beam interrupted, from the moment the front of the truck passes until the rear has passed?",
+            "Ein {L} m langer Lkw fährt mit konstant {v} m/s an einer Lichtschranken-Radarschranke am Straßenrand vorbei. Wie viele Sekunden ist der Strahl unterbrochen, vom Vorbeifahren der Fahrzeugfront bis zum Vorbeifahren des Hecks?")),
+          steps: X((w) => [
+            w("Bariyer bir noktadır: ön uç geçtiğinde arka uç, tırın kendi boyu kadar geridedir. Kesinti, tırın kendi boyunu almasıyla biter: x = {L} m.", "The beam is a point: when the front passes, the rear is one truck length behind. The interruption ends once the truck has covered its own length: x = {L} m.", "Die Schranke ist ein Punkt: Wenn die Front vorbeifährt, ist das Heck eine Fahrzeuglänge zurück. Die Unterbrechung endet, nachdem der Lkw seine eigene Länge zurückgelegt hat: x = {L} m."),
+            w("t = x/v = {L}/{v} = {=L/v:1} s.", "t = x/v = {L}/{v} = {=L/v:1} s.", "t = x/v = {L}/{v} = {=L/v:1} s.")]),
+        },
+        { // k3 karşılıklı iki tren: (L1 + L2)/(v1 + v2)
+          vars: { L1: { values: [100, 150, 200] }, L2: { values: [100, 150, 200, 250] }, v1: { values: [15, 20, 25] }, v2: { values: [15, 20, 25, 30] } },
+          where: "v1 != v2 and " + ok("(L1 + L2) / (v1 + v2)"),
+          answer: "(L1 + L2) / (v1 + v2)",
+          distractors: ab(["(L1 + L2) / abs(v1 - v2)", "(L1 + L2) / v1", "L1 / (v1 + v2)", "(L1 + L2) / (2 * (v1 + v2))"]),
+          figure: (v, f) => uzun(f, { span: v.L1 + v.L2, items: [{ k: "tren", x: 0, w: v.L1, et: f.$("v1") + " m/s", yon: 1, ey: 24, ay: 12 }, { k: "tren", x: v.L1, w: v.L2, et: f.$("v2") + " m/s", yon: -1, ey: 24, ay: 12 }], dims: [[0, v.L1, f.$("L1") + " m"], [v.L1, v.L1 + v.L2, f.$("L2") + " m"]] }),
+          text: X((w) => w("Çift hatlı bir demiryolunda uzunluğu {L1} m olan bir tren {v1} m/s, uzunluğu {L2} m olan başka bir tren ise ters yönde {v2} m/s sabit hızla gidiyor. Trenlerin ön uçları yan yana geldiği andan arka uçları da yan yana geçip ayrıldığı ana kadar kaç s geçer?",
+            "On a double-track railway a {L1} m long train moves at {v1} m/s and another {L2} m long train moves in the opposite direction at {v2} m/s, both at constant speed. How many seconds pass from the moment the fronts of the trains are level until their rears have passed each other?",
+            "Auf einer zweigleisigen Strecke fährt ein {L1} m langer Zug mit {v1} m/s und ein {L2} m langer Zug in Gegenrichtung mit {v2} m/s, beide mit konstanter Geschwindigkeit. Wie viele Sekunden vergehen von dem Moment, in dem die Zugspitzen nebeneinander sind, bis die Zugenden aneinander vorbei sind?")),
+          steps: X((w) => [
+            w("Karşılıklı gelen trenlerin birbirine yaklaşma hızı hızların toplamıdır: {v1} + {v2} = {=v1+v2:0} m/s. Birbirini geçmeleri için toplam {L1} + {L2} = {=L1+L2:0} m'lik göreli yol gerekir.", "Trains approaching each other close the gap at the sum of their speeds: {v1} + {v2} = {=v1+v2:0} m/s. To pass each other they need a relative distance of {L1} + {L2} = {=L1+L2:0} m.", "Entgegenkommende Züge nähern sich mit der Summe ihrer Geschwindigkeiten: {v1} + {v2} = {=v1+v2:0} m/s. Zum Aneinandervorbeifahren ist ein Relativweg von {L1} + {L2} = {=L1+L2:0} m nötig."),
+            w("t = {=L1+L2:0}/{=v1+v2:0} = {=(L1+L2)/(v1+v2):1} s.", "t = {=L1+L2:0}/{=v1+v2:0} = {=(L1+L2)/(v1+v2):1} s.", "t = {=L1+L2:0}/{=v1+v2:0} = {=(L1+L2)/(v1+v2):1} s.")]),
+        },
+        { // k4 tünelde tamamen içinde kalma: (d − L)/v
+          vars: { L: { values: [100, 150, 200] }, d: { values: [400, 500, 600, 800] }, v: { values: [20, 25, 30] } },
+          where: ok("(d - L) / v"),
+          answer: "(d - L) / v",
+          distractors: ab(["(d + L) / v", "d / v", "L / v", "(d - L) / (2 * v)"]),
+          figure: (v, f) => uzun(f, { span: v.d + 40, items: [{ k: "tunel", x: 20, w: v.d, et: "" }, { k: "tren", x: 20, w: v.L, et: f.$("v") + " m/s", yon: 1, ey: 20, ay: 8 }], dims: [[20, 20 + v.L, f.$("L") + " m"], [20, 20 + v.d, f.$("d") + " m", 1]] }),
+          text: X((w) => w("Uzunluğu {L} m olan bir tren, {v} m/s sabit hızla uzunluğu {d} m olan bir tünelden geçiyor. Trenin tamamı tünelin içinde kaldığı sürenin başı, arka ucunun tünele girdiği andır, sonu ise ön ucunun tünelden çıktığı andır. Trenin tamamen tünel içinde kaldığı süre kaç s'dir?",
+            "A {L} m long train passes through a tunnel {d} m long at a constant {v} m/s. The train is completely inside the tunnel from the moment its rear enters until the moment its front leaves. For how many seconds is the train completely inside the tunnel?",
+            "Ein {L} m langer Zug fährt mit konstant {v} m/s durch einen {d} m langen Tunnel. Der Zug ist vollständig im Tunnel vom Moment, in dem sein Ende einfährt, bis zum Moment, in dem seine Spitze ausfährt. Wie viele Sekunden befindet sich der Zug vollständig im Tunnel?")),
+          steps: X((w) => [
+            w("Arka uç tünele girdiğinde ön uç, tünelin başından {L} m ileridedir. Ön uç tünelden çıkana kadar tren {d} − {L} = {=d-L:0} m yol alır.", "When the rear enters the tunnel the front is {L} m inside. Until the front leaves, the train covers {d} − {L} = {=d-L:0} m.", "Wenn das Ende einfährt, ist die Spitze {L} m im Tunnel. Bis die Spitze ausfährt, legt der Zug {d} − {L} = {=d-L:0} m zurück."),
+            w("t = {=d-L:0}/{v} = {=(d-L)/v:1} s.", "t = {=d-L:0}/{v} = {=(d-L)/v:1} s.", "t = {=d-L:0}/{v} = {=(d-L)/v:1} s.")]),
+        },
+        { // k5 otomobil konvoyu bir gözlemciyi geçer: (n·ℓ + (n − 1)·g)/v
+          vars: { n: { values: [3, 4] }, l: { values: [4, 5, 6] }, g: { values: [20, 25, 30] }, v: { values: [10, 15, 20] } },
+          where: ok("(n * l + (n - 1) * g) / v"),
+          answer: "(n * l + (n - 1) * g) / v",
+          distractors: ab(["n * l / v", "(n * l + n * g) / v", "(n - 1) * g / v", "(n * l + (n - 1) * g) / (2 * v)"]),
+          figure: (v, f) => { const T = v.n * v.l + (v.n - 1) * v.g, it = []; for (let i = 0; i < v.n; i++) it.push({ k: "oto", x: i * (v.l + v.g), w: v.l, et: i === 0 ? f.$("v") + " m/s" : "", yon: i === 0 ? 1 : 0, ey: 26, ay: 14 }); it.push({ k: "direk", x: T + 12, w: 0, et: f.t({ tr: "gözlemci", en: "observer", de: "Beobachter" }), ey: 22 }); return uzun(f, { span: T + 14, items: it, dims: [[v.l + v.g, 2 * v.l + v.g, f.$("l") + " m"], [v.l, v.l + v.g, f.$("g") + " m", 1]] }); },
+          text: X((w) => w("Her biri {l} m uzunluğunda olan {n} otomobil, ardışık araçlar arasında {g} m boşluk bırakarak {v} m/s sabit hızla art arda gidiyor. Yol kenarında duran bir gözlemci, ilk otomobilin ön ucu önünden geçtiği andan son otomobilin arka ucu önünden geçtiği ana kadar kaç s boyunca konvoyun önünden geçtiğini görür?",
+            "{n} cars, each {l} m long, drive in a line at a constant {v} m/s with a {g} m gap between successive cars. An observer standing at the roadside sees the convoy pass for how many seconds, from the front of the first car passing until the rear of the last car has passed?",
+            "{n} Autos von je {l} m Länge fahren hintereinander mit konstant {v} m/s und {g} m Abstand zwischen aufeinanderfolgenden Wagen. Ein Beobachter am Straßenrand sieht die Kolonne wie viele Sekunden lang vorbeiziehen, vom Vorbeifahren der Front des ersten Autos bis zum Vorbeifahren des Hecks des letzten?")),
+          steps: X((w) => [
+            w("Konvoyun toplam boyu: {n}·{l} + ({n} − 1)·{g} = {=n*l+(n-1)*g:0} m. Gözlemci bir noktadır; konvoy bu uzunluğu kat edince geçiş biter.", "Total length of the convoy: {n}·{l} + ({n} − 1)·{g} = {=n*l+(n-1)*g:0} m. The observer is a point; the pass ends once the convoy has covered this length.", "Gesamtlänge der Kolonne: {n}·{l} + ({n} − 1)·{g} = {=n*l+(n-1)*g:0} m. Der Beobachter ist ein Punkt; das Vorbeiziehen endet, sobald die Kolonne diese Länge zurückgelegt hat."),
+            w("t = {=n*l+(n-1)*g:0}/{v} = {=(n*l+(n-1)*g)/v:1} s.", "t = {=n*l+(n-1)*g:0}/{v} = {=(n*l+(n-1)*g)/v:1} s.", "t = {=n*l+(n-1)*g:0}/{v} = {=(n*l+(n-1)*g)/v:1} s.")]),
+        },
+      ],
+    });
+
+    // ---------- ZOR: iki ayrı geçiş olayından bilinmeyen uzunluk / süre ----------
+    QB.add({
+      id: "fiz10-hareket-uzun-cisim-tunel", subject: "fizik", topic: "hareket", grade: 10, level: 3,
+      aile: "hareket-uzun-cisim", decimals: 1, unit: "m",
+      scenarios: [
+        { // z1 tren direği t1'de, tüneli t2'de geçer: tünel uzunluğu
+          vars: { L: { values: [100, 150, 200] }, v: { values: [20, 25, 30] }, d: { values: [300, 400, 500, 600] }, t1: "L / v", t2: "(L + d) / v" },
+          where: ok("L / v") + " and " + ok("(L + d) / v"),
+          answer: "d",
+          distractors: ab(["v * t2", "v * t2 + L", "v * t1", "d + L"]),
+          figure: (v, f) => uzun(f, { span: v.L + v.d + 70, items: [{ k: "tren", x: 0, w: v.L, et: "", yon: 1, ay: 8 }, { k: "direk", x: v.L + 12, w: 0, et: f.t({ tr: "sensör", en: "sensor", de: "Sensor" }), ey: 26 }, { k: "tunel", x: v.L + 50, w: v.d }], dims: [[0, v.L, f.$("L") + " m"], [v.L + 50, v.L + 50 + v.d, "d = ?"]] }),
+          text: X((w) => w("Uzunluğu {L} m olan bir tren sabit hızla gidiyor. Yol kenarındaki bir sensör, trenin ön ucunun önünden geçişinden arka ucunun geçişine kadar {=t1:1} s ölçüyor. Aynı hızla giden tren daha sonra bir tünelden geçiyor; ön ucunun tünele girişinden arka ucunun tünelden çıkışına kadar {=t2:1} s geçiyor. Tünelin uzunluğu kaç m'dir?",
+            "A {L} m long train runs at constant speed. A roadside sensor measures {=t1:1} s from the front of the train passing it until the rear has passed. Later the train, at the same speed, passes through a tunnel; {=t2:1} s elapse from its front entering to its rear leaving the tunnel. How long is the tunnel, in m?",
+            "Ein {L} m langer Zug fährt mit konstanter Geschwindigkeit. Ein Sensor am Gleis misst {=t1:1} s vom Vorbeifahren der Zugspitze bis zum Vorbeifahren des Zugendes. Später fährt der Zug mit gleicher Geschwindigkeit durch einen Tunnel; vom Einfahren der Spitze bis zum Ausfahren des Endes vergehen {=t2:1} s. Wie lang ist der Tunnel in m?")),
+          steps: X((w) => [
+            w("Sensör bir noktadır: tren kendi boyunu {=t1:1} s'de alır ⇒ v = {L}/{=t1:1} = {v} m/s.", "The sensor is a point: the train covers its own length in {=t1:1} s ⇒ v = {L}/{=t1:1} = {v} m/s.", "Der Sensor ist ein Punkt: Der Zug legt seine Länge in {=t1:1} s zurück ⇒ v = {L}/{=t1:1} = {v} m/s."),
+            w("Tünelde yol = v·t₂ = {v}·{=t2:1} = {=v*t2:0} m = tünel + tren boyu ⇒ d = {=v*t2:0} − {L} = {d} m.", "Distance in the tunnel = v·t₂ = {v}·{=t2:1} = {=v*t2:0} m = tunnel + train length ⇒ d = {=v*t2:0} − {L} = {d} m.", "Weg im Tunnel = v·t₂ = {v}·{=t2:1} = {=v*t2:0} m = Tunnel + Zuglänge ⇒ d = {=v*t2:0} − {L} = {d} m.")]),
+        },
+        { // z2 tır köprüyü t sürede geçer: radar kapısındaki kesinti süresi
+          vars: { L: { values: [12, 15, 18, 20] }, v: { values: [10, 12, 15, 20] }, d: { values: [60, 90, 120, 150] }, t: "(L + d) / v", tp: "L / v" },
+          where: ok("(L + d) / v") + " and " + ok("L / v"),
+          answer: "L / v", unit: "s",
+          distractors: ab(["t", "t / 2", "L * t / d", "d / v"]),
+          figure: (v, f) => uzun(f, { span: v.L + v.d + 30, items: [{ k: "kamyon", x: 0, w: v.L, et: f.t({ tr: "tır", en: "truck", de: "Lkw" }), yon: 1, ey: 44, ay: 14 }, { k: "kopru", x: v.L + 14, w: v.d }], dims: [[0, v.L, f.$("L") + " m"], [v.L + 14, v.L + 14 + v.d, f.$("d") + " m"]] }),
+          text: X((w) => w("Uzunluğu {L} m olan bir tır, sabit hızla giderek uzunluğu {d} m olan bir köprüyü geçiyor; ön ucunun köprüye girişinden arka ucunun köprüden çıkışına kadar {=t:1} s geçiyor. Aynı hızla giden tır, yol kenarındaki bir ışık bariyerinin önünden kaç s'de tamamen geçer?",
+            "A {L} m long truck crosses a bridge {d} m long at constant speed; {=t:1} s elapse from its front entering to its rear leaving the bridge. At the same speed, how many seconds does the truck take to pass a roadside light barrier completely?",
+            "Ein {L} m langer Lkw überquert mit konstanter Geschwindigkeit eine {d} m lange Brücke; vom Auffahren der Front bis zum Verlassen der Brücke durch das Heck vergehen {=t:1} s. Wie viele Sekunden braucht der Lkw bei gleicher Geschwindigkeit, um eine Lichtschranke am Straßenrand vollständig zu passieren?")),
+          steps: X((w) => [
+            w("Köprüde alınan yol {L} + {d} = {=L+d:0} m ⇒ v = {=L+d:0}/{=t:1} = {v} m/s.", "Distance on the bridge {L} + {d} = {=L+d:0} m ⇒ v = {=L+d:0}/{=t:1} = {v} m/s.", "Weg auf der Brücke {L} + {d} = {=L+d:0} m ⇒ v = {=L+d:0}/{=t:1} = {v} m/s."),
+            w("Bariyer bir noktadır: tır kendi boyunu alır ⇒ t = {L}/{v} = {=L/v:1} s.", "The barrier is a point: the truck covers its own length ⇒ t = {L}/{v} = {=L/v:1} s.", "Die Schranke ist ein Punkt: Der Lkw legt seine eigene Länge zurück ⇒ t = {L}/{v} = {=L/v:1} s.")]),
+        },
+        { // z3 karşılıklı trenler: bilinmeyen ikinci tren uzunluğu
+          vars: { L1: { values: [100, 150, 200] }, L2: { values: [100, 150, 200, 250] }, v1: { values: [15, 20, 25] }, v2: { values: [15, 20, 25, 30] }, t: "(L1 + L2) / (v1 + v2)" },
+          where: "v1 != v2 and " + ok("(L1 + L2) / (v1 + v2)"),
+          answer: "L2",
+          distractors: ab(["(v1 + v2) * t", "(v1 - v2) * t - L1", "v2 * t", "(v1 + v2) * t + L1"]),
+          figure: (v, f) => uzun(f, { span: v.L1 + v.L2, items: [{ k: "tren", x: 0, w: v.L1, et: f.$("v1") + " m/s", yon: 1, ey: 24, ay: 12 }, { k: "tren", x: v.L1, w: v.L2, et: f.$("v2") + " m/s", yon: -1, ey: 24, ay: 12 }], dims: [[0, v.L1, f.$("L1") + " m"], [v.L1, v.L1 + v.L2, "L₂ = ?"]] }),
+          text: X((w) => w("Çift hatlı bir demiryolunda uzunluğu {L1} m olan bir tren {v1} m/s hızla, uzunluğu bilinmeyen başka bir tren ise ters yönde {v2} m/s hızla sabit hızlarla gidiyor. Trenlerin ön uçları yan yana geldiği andan arka uçları da birbirini geçip ayrıldığı ana kadar {=t:1} s geçtiğine göre ikinci trenin uzunluğu kaç m'dir?",
+            "On a double-track railway a {L1} m long train moves at {v1} m/s and another train of unknown length moves in the opposite direction at {v2} m/s, both at constant speed. If {=t:1} s pass from the moment their fronts are level until their rears have passed each other, how long is the second train, in m?",
+            "Auf einer zweigleisigen Strecke fährt ein {L1} m langer Zug mit {v1} m/s und ein Zug unbekannter Länge in Gegenrichtung mit {v2} m/s, beide mit konstanter Geschwindigkeit. Vergehen von dem Moment, in dem die Spitzen nebeneinander sind, bis die Enden aneinander vorbei sind, {=t:1} s, wie lang ist dann der zweite Zug in m?")),
+          steps: X((w) => [
+            w("Göreli (yaklaşma) hız: {v1} + {v2} = {=v1+v2:0} m/s. {=t:1} s'de birbirlerine göre alınan yol: {=v1+v2:0}·{=t:1} = {=L1+L2:0} m.", "Relative (closing) speed: {v1} + {v2} = {=v1+v2:0} m/s. Relative distance in {=t:1} s: {=v1+v2:0}·{=t:1} = {=L1+L2:0} m.", "Relative (Annäherungs-)Geschwindigkeit: {v1} + {v2} = {=v1+v2:0} m/s. Relativweg in {=t:1} s: {=v1+v2:0}·{=t:1} = {=L1+L2:0} m."),
+            w("Bu yol iki trenin boylarının toplamıdır: L₂ = {=L1+L2:0} − {L1} = {L2} m.", "This distance is the sum of the two lengths: L₂ = {=L1+L2:0} − {L1} = {L2} m.", "Dieser Weg ist die Summe beider Zuglängen: L₂ = {=L1+L2:0} − {L1} = {L2} m.")]),
+        },
+        { // z4 tünel: tamamen içinde kalma ve toplam geçiş süresinden tren boyu
+          vars: { L: { values: [100, 150, 200] }, v: { values: [20, 25, 30] }, d: { values: [400, 500, 600, 800] }, tt: "(d + L) / v", ti: "(d - L) / v" },
+          where: ok("(d + L) / v") + " and " + ok("(d - L) / v"),
+          answer: "L",
+          distractors: ab(["v * ti", "v * tt", "d - v * ti", "v * (tt - ti)"]),
+          figure: (v, f) => uzun(f, { span: v.d + 40, items: [{ k: "tunel", x: 20, w: v.d }, { k: "tren", x: 20, w: v.L, et: f.$("v") + " m/s", yon: 1, ey: 20, ay: 8 }], dims: [[20, 20 + v.L, "L = ?"], [20, 20 + v.d, f.$("d") + " m", 1]] }),
+          text: X((w) => w("{d} m uzunluğundaki bir tünelden sabit hızla geçen bir trenin ön ucunun tünele girişinden arka ucunun tünelden çıkışına kadar geçen süre {=tt:1} s, trenin tamamen tünel içinde kaldığı süre ise {=ti:1} s'dir. Trenin uzunluğu kaç m'dir?",
+            "A train passes at constant speed through a tunnel {d} m long. {=tt:1} s elapse from its front entering to its rear leaving the tunnel, and the train is completely inside the tunnel for {=ti:1} s. How long is the train, in m?",
+            "Ein Zug fährt mit konstanter Geschwindigkeit durch einen {d} m langen Tunnel. Vom Einfahren der Spitze bis zum Ausfahren des Endes vergehen {=tt:1} s, und der Zug ist {=ti:1} s lang vollständig im Tunnel. Wie lang ist der Zug in m?")),
+          steps: X((w) => [
+            w("Toplam geçişte yol d + L, tamamen içeride kalmada d − L'dir. İkisi toplanırsa 2d = v·(t_toplam + t_iç) ⇒ v = 2·{d}/({=tt:1} + {=ti:1}) = {v} m/s.", "In the full pass the distance is d + L, while fully inside it is d − L. Adding the two gives 2d = v·(t_total + t_in) ⇒ v = 2·{d}/({=tt:1} + {=ti:1}) = {v} m/s.", "Beim gesamten Durchfahren ist der Weg d + L, vollständig im Tunnel d − L. Addiert ergibt 2d = v·(t_gesamt + t_innen) ⇒ v = 2·{d}/({=tt:1} + {=ti:1}) = {v} m/s."),
+            w("Çıkarılırsa 2L = v·(t_toplam − t_iç) ⇒ L = {v}·({=tt:1} − {=ti:1})/2 = {L} m.", "Subtracting gives 2L = v·(t_total − t_in) ⇒ L = {v}·({=tt:1} − {=ti:1})/2 = {L} m.", "Subtrahiert ergibt 2L = v·(t_gesamt − t_innen) ⇒ L = {v}·({=tt:1} − {=ti:1})/2 = {L} m.")]),
+        },
+        { // z5 konvoy gözlemciyi t sürede geçer: köprüyü geçiş süresi
+          vars: { n: { values: [3, 4] }, l: { values: [4, 5, 6] }, g: { values: [20, 25, 30] }, v: { values: [10, 15, 20] }, d: { values: [60, 90, 120, 150] }, t: "(n * l + (n - 1) * g) / v", T: "(n * l + (n - 1) * g + d) / v" },
+          where: ok("(n * l + (n - 1) * g) / v") + " and " + ok("(n * l + (n - 1) * g + d) / v"),
+          answer: "(n * l + (n - 1) * g + d) / v", unit: "s",
+          distractors: ab(["(n * l + d) / v", "t + d / v + g / v", "d / v", "t * 2"]),
+          figure: (v, f) => { const Tt = v.n * v.l + (v.n - 1) * v.g, it = []; for (let i = 0; i < v.n; i++) it.push({ k: "oto", x: i * (v.l + v.g), w: v.l, et: i === 0 ? f.$("v") + " m/s" : "", yon: i === 0 ? 1 : 0, ey: 26, ay: 14 }); it.push({ k: "kopru", x: Tt + 14, w: v.d }); return uzun(f, { span: Tt + 14 + v.d, items: it, dims: [[0, Tt, f.n(Tt, 0) + " m"], [Tt + 14, Tt + 14 + v.d, f.$("d") + " m"]] }); },
+          text: X((w) => w("Her biri {l} m uzunluğunda olan {n} otomobil, ardışık araçlar arasında {g} m boşluk bırakarak sabit hızla art arda gidiyor. Konvoy, yol kenarındaki bir gözlemcinin önünden ilk aracın ön ucundan son aracın arka ucuna kadar {=t:1} s'de geçiyor. Aynı hızla giden konvoy uzunluğu {d} m olan bir köprüyü, ilk aracın ön ucunun köprüye girişinden son aracın arka ucunun köprüden çıkışına kadar kaç s'de geçer?",
+            "{n} cars, each {l} m long, drive in a line at constant speed with a {g} m gap between successive cars. The convoy passes a roadside observer in {=t:1} s, from the front of the first car to the rear of the last. At the same speed, how many seconds does the convoy need to cross a bridge {d} m long, from the front of the first car entering to the rear of the last car leaving?",
+            "{n} Autos von je {l} m Länge fahren mit konstanter Geschwindigkeit und {g} m Abstand hintereinander. Die Kolonne zieht in {=t:1} s an einem Beobachter am Straßenrand vorbei, von der Front des ersten bis zum Heck des letzten Wagens. Wie viele Sekunden braucht die Kolonne bei gleicher Geschwindigkeit für die Überquerung einer {d} m langen Brücke, von der Auffahrt der Front des ersten bis zum Verlassen durch das Heck des letzten Wagens?")),
+          steps: X((w) => [
+            w("Konvoy boyu: {n}·{l} + ({n} − 1)·{g} = {=n*l+(n-1)*g:0} m; gözlemciyi {=t:1} s'de geçtiğine göre v = {=n*l+(n-1)*g:0}/{=t:1} = {v} m/s.", "Convoy length: {n}·{l} + ({n} − 1)·{g} = {=n*l+(n-1)*g:0} m; it passes the observer in {=t:1} s, so v = {=n*l+(n-1)*g:0}/{=t:1} = {v} m/s.", "Länge der Kolonne: {n}·{l} + ({n} − 1)·{g} = {=n*l+(n-1)*g:0} m; sie braucht {=t:1} s am Beobachter vorbei, also v = {=n*l+(n-1)*g:0}/{=t:1} = {v} m/s."),
+            w("Köprüde toplam yol {=n*l+(n-1)*g:0} + {d} = {=n*l+(n-1)*g+d:0} m ⇒ t = {=n*l+(n-1)*g+d:0}/{v} = {=T:1} s.", "Total distance on the bridge {=n*l+(n-1)*g:0} + {d} = {=n*l+(n-1)*g+d:0} m ⇒ t = {=n*l+(n-1)*g+d:0}/{v} = {=T:1} s.", "Gesamtweg auf der Brücke {=n*l+(n-1)*g:0} + {d} = {=n*l+(n-1)*g+d:0} m ⇒ t = {=n*l+(n-1)*g+d:0}/{v} = {=T:1} s.")]),
+        },
+      ],
+    });
+  }
 })();
