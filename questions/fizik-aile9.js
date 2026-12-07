@@ -616,7 +616,7 @@
       (o.dims || []).forEach(([xa, xb, l]) => {
         const [ax, ay] = f.egikNokta(g, 1 - xa / xmax), [bx2, by2] = f.egikNokta(g, 1 - xb / xmax), ox = 16 * Math.sin(a), oy = -16 * Math.cos(a), tk = 4;
         s.add(f.line(ax + ox, ay + oy, bx2 + ox, by2 + oy, "thin"), f.line(ax + ox - tk * Math.sin(a), ay + oy + tk * Math.cos(a), ax + ox + tk * Math.sin(a), ay + oy - tk * Math.cos(a), "thin"), f.line(bx2 + ox - tk * Math.sin(a), by2 + oy + tk * Math.cos(a), bx2 + ox + tk * Math.sin(a), by2 + oy - tk * Math.cos(a), "thin"),
-          f.text((ax + bx2) / 2 + ox + 2, (ay + by2) / 2 + oy - 18, l, { halo: true }));
+          f.text((ax + bx2) / 2 + ox - 8, (ay + by2) / 2 + oy - 18, l, { a: "start", halo: true }));
       });
       return s;
     };
@@ -841,7 +841,7 @@
         },
         { // k5 tablo: ardışık eşit aralıklarda konum, v₀ bilinmiyor → ikinci fark
           vars: { T: { values: [1, 2, 3] }, a: { values: [1, 1.5, 2, 2.5, 3, 4] }, x0: { values: [0, 5, 10] }, v0: { values: [1, 2, 3] }, X1: "x0 + v0 * T + a * T * T / 2", X2: "x0 + 2 * v0 * T + 2 * a * T * T" },
-          where: ok("X1") + " and " + ok("X2"),
+          where: ok("X1") + " and " + ok("X2") + " and a != T and a != 2 * T and a != x0 and a != X1 and a != X2",
           answer: "a",
           distractors: ab(["(X2 - x0) / (2 * T * T)", "2 * (X1 - x0) / (T * T)", "(X2 - X1) / (T * T)", "(X2 - X1) / T"]),
           figure: (v, f) => { const s = f.svg(320, 92); s.add(f.table(10, 8, [96, 66, 66, 66], 36, [["t (s)", "0", f.n(v.T, 0), f.n(2 * v.T, 0)], ["x (m)", f.n(v.x0, 0), f.n(v.X1, 1), f.n(v.X2, 1)]])); return s; },
