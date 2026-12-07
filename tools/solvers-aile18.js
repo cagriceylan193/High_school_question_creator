@@ -77,13 +77,20 @@ S["fiz11-enerji-batma-zor"] = (s) => {
 };
 
 S["fiz11-tork-iki-destek-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // Tepkiler B'ye göre tork + kuvvet dengesinden bulunur (A'ya göre yazılan şablon formülünden farklı eksen): N_A = [M g (b − L/2) + m g (b − x)]/(b − a), N_B = (M + m) g − N_A.
+  // Yük kütlesi, hesaplanan N_B hedef değere (s.NB) eşit olana dek ikiye bölmeyle aranır.
+  const g = 10;
+  const NB = (m) => { const NA = (s.M * g * (s.b - s.L / 2) + m * g * (s.b - s.x)) / (s.b - s.a); return (s.M + m) * g - NA; };
+  let lo = 0, hi = 1e6;
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (NB(mid) < s.NB) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
 };
 
 S["fiz11-tork-iki-destek-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // Her iki konumda B'ye göre tork + kuvvet dengesiyle N_B ayrı ayrı hesaplanır, fark alınır.
+  const g = 10;
+  const NB = (x) => { const NA = (s.M * g * (s.b - s.L / 2) + s.mk * g * (s.b - x)) / (s.b - s.a); return (s.M + s.mk) * g - NA; };
+  return NB(s.x2) - NB(s.x1);
 };
 
 S["fiz11-tork-agir-cubuk-orta"] = (s) => {
