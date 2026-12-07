@@ -25,8 +25,18 @@
     vek.forEach(([ad, i, j, dx, dy], k) => {
       const X1 = x0 + i * c, Y1 = y0 + j * c, d = dir[k], n = [-d[1], d[0]]; // vektorOk'un normali
       const yan = dir.reduce((t, e, m) => (m === k ? t : t + n[0] * e[0] + n[1] * e[1]), 0); // diğerleri bu yanda mı?
+      if (!o.ek && vek.length > 1) { // ortak başlangıçlı vektörler: ad okun ucunda (belirsizlik olmasın)
+        s.add(f.vektorOk(X1, Y1, X1 + dx * c, Y1 - dy * c, "", {}), f.text(X1 + dx * c + d[0] * 11, Y1 - dy * c + d[1] * 11 + 4, ad, { cls: "b", halo: true }));
+        return;
+      }
       s.add(f.vektorOk(X1, Y1, X1 + dx * c, Y1 - dy * c, ad, { off: dy === 0 ? -15 : yan > 0 ? -15 : 15 }));
     });
+    if (o.ek) { // bilinmeyen vektör: kesikli çizgi + "ad = ?" etiketi (ek: [ad, i, j, dx, dy], i/j ortak başlangıca göre kare cinsinden uç noktaları)
+      const [ad, ax, ay, ex, ey] = o.ek, X1 = x0 + c, Y1 = y0 + rows * c, P1 = [X1 + ax * c, Y1 - ay * c], P2 = [X1 + ex * c, Y1 - ey * c];
+      const L = Math.hypot(P2[0] - P1[0], P2[1] - P1[1]) || 1; let n = [(P2[1] - P1[1]) / L, -(P2[0] - P1[0]) / L];
+      if (n[0] * ((P1[0] + P2[0]) / 2 - X1) + n[1] * ((P1[1] + P2[1]) / 2 - Y1) < 0) n = [-n[0], -n[1]]; // orijinden uzak yana
+      s.add(f.dashed(P1[0], P1[1], P2[0], P2[1]), f.text((P1[0] + P2[0]) / 2 + n[0] * 24, (P1[1] + P2[1]) / 2 + n[1] * 14 + 4, ad, { cls: "b", halo: true }));
+    }
     s.add(f.arrow(x0 + 4, yb + 14, x0 + 4 + 2 * c, yb + 14, "ln", 7), f.text(x0 + 10 + 2 * c, yb + 14, "+x", { cls: "mut", a: "start" }),
       f.text(x0 + cols * c, yb + 14, o.olcek, { cls: "mut", a: "end" }));
     if (o.ikon) s.add(ik(f, o.ikon, 300, 40), f.text(300, 66, o.ad, { cls: "mut", size: 10 }));
@@ -192,10 +202,10 @@
           vars: { ...tr(T4), ax: pk(T4, 0), ay: pk(T4, 1), bx: pk(T4, 2), by: pk(T4, 3), u: { values: [1, 2, 3] }, rx: "ax + bx", ry: "ay + by" },
           answer: "u * sqrt(bx * bx + by * by)", decimals: 0, unit: "N",
           distractors: ["u * (bx + by)", "u * sqrt(rx * rx + ry * ry)", "u * sqrt(ax * ax + ay * ay)", "u * (rx + ry - ax - ay) / 2", "u * bx * by / 2"],
-          figure: (v, f) => izg(f, { vek: [["A", v.ax, v.ay], ["R", v.rx, v.ry]], olcek: "1 kare = " + v.u + " N", ikon: "dron", ad: FC(f, "dron", "drone", "Drohne") }),
-          text: X((w) => w("Bir drona A ve B kuvvetleri uygulanıyor. Kareli zeminde A kuvveti ile bu iki kuvvetin bileşkesi R şekildeki gibi gösterilmiştir. B kuvvetinin büyüklüğü kaç N'dur?",
-            "Forces A and B act on a drone. On the square grid, force A and the resultant R of the two forces are drawn as shown. What is the magnitude of force B, in N?",
-            "Auf eine Drohne wirken die Kräfte A und B. Im Karogitter sind die Kraft A und die Resultierende R der beiden Kräfte wie abgebildet gezeichnet. Wie groß ist der Betrag der Kraft B in N?")),
+          figure: (v, f) => izg(f, { vek: [["A", v.ax, v.ay], ["R", v.rx, v.ry]], ek: ["B = ?", v.ax, v.ay, v.rx, v.ry], olcek: "1 kare = " + v.u + " N", ikon: "dron", ad: FC(f, "dron", "drone", "Drohne") }),
+          text: X((w) => w("Bir drona A ve B kuvvetleri uygulanıyor. Kareli zeminde A kuvveti ile bu iki kuvvetin bileşkesi R şekildeki gibi gösterilmiştir; B kuvveti kesikli çizgiyle ve \"?\" ile işaretlidir. B kuvvetinin büyüklüğü kaç N'dur?",
+            "Forces A and B act on a drone. On the square grid, force A and the resultant R of the two forces are drawn as shown; force B is marked by a dashed line and \"?\". What is the magnitude of force B, in N?",
+            "Auf eine Drohne wirken die Kräfte A und B. Im Karogitter sind die Kraft A und die Resultierende R der beiden Kräfte wie abgebildet gezeichnet; die Kraft B ist gestrichelt und mit \"?\" markiert. Wie groß ist der Betrag der Kraft B in N?")),
           steps: X((w) => [
             w("R = A + B → B = R − A. Bileşenler (kare): B = ({=rx} − {ax}, {=ry} − {ay}) = ({bx}, {by}).", "R = A + B → B = R − A. Components (squares): B = ({=rx} − {ax}, {=ry} − {ay}) = ({bx}, {by}).", "R = A + B → B = R − A. Komponenten (Kästchen): B = ({=rx} − {ax}, {=ry} − {ay}) = ({bx}, {by})."),
             w("|B| = {u} · √({bx}² + {by}²) = {=u*sqrt(bx*bx+by*by):0} N.", "|B| = {u} · √({bx}² + {by}²) = {=u*sqrt(bx*bx+by*by):0} N.", "|B| = {u} · √({bx}² + {by}²) = {=u*sqrt(bx*bx+by*by):0} N."),
