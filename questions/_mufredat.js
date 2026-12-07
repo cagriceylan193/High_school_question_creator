@@ -738,4 +738,5 @@ QB.curriculum({
   "yazili-etki-ayirma-yuk-dagilimi": 0,  // etki ile elektriklenme Maarif programında yok (TYT)
   "fiz10-kure-dokunma-elektron-gecisi": 0,  // elektriklenme Maarif programında yok (TYT)
   "fiz10-kure-elektron-gecisi-iki-adim": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-kure-elektron-sayisi-dokunma-topraklama": 0,  // elektriklenme Maarif programında yok (TYT)
 });

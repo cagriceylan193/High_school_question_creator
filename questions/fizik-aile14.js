@@ -657,6 +657,68 @@
     });
   }
 
+
+  // ---------- C3) AÇIK UÇLU: dokunma + topraklama, elektron sayısı ve yönü ----------
+  {
+    const E = (w) => w("(e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)", "(e = 1.6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)", "(e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)");
+    const iki = (f, a, b) => kureFig(f, [{ x: 90, q: a[0], et: "K", lab: a[1] }, { x: 250, q: b[0], et: "L", lab: b[1] }], { zemin: 0 });
+    QB.add({
+      id: "yazili-kure-elektron-sayisi-dokunma-topraklama", subject: "fizik", topic: "elektrostatik", grade: 10, level: 3,
+      aile: AILE_C, type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: BIRIM_E, answer: "n1", decimals: 0,
+          text: L3("(1) işleminde K ile L arasında geçen elektron sayısı kaç ×10<sup>10</sup>'dur? (e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)", "In step (1), how many electrons, in units of 10<sup>10</sup>, pass between K and L? (e = 1.6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)", "Wie viele Elektronen, in Einheiten von 10<sup>10</sup>, gehen in Schritt (1) zwischen K und L über? (e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)"),
+          solution: L3("Dokunmadan sonra her küre toplam yükün yarısını alır: son yük {ff} nC. K'nin yükü {qk} nC'tan {ff} nC'a değiştiği için geçen yük {gq} nC; N = {gq}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {n1}·10<sup>10</sup>.", "After the touch each sphere gets half of the total: the final charge is {ff} nC. K's charge changes from {qk} nC to {ff} nC, so the charge that passes is {gq} nC; N = {gq}·10<sup>−9</sup> / (1.6·10<sup>−19</sup>) = {n1}·10<sup>10</sup>.", "Nach dem Kontakt erhält jede Kugel die Hälfte der Summe: Die Endladung beträgt {ff} nC. Die Ladung von K ändert sich von {qk} nC auf {ff} nC, die übergegangene Ladung beträgt also {gq} nC; N = {gq}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {n1}·10<sup>10</sup>.") },
+        { kind: "select", points: 1,
+          text: L3("(1) işleminde elektronlar hangi yönde geçer?", "In step (1), in which direction do the electrons pass?", "In welche Richtung gehen die Elektronen in Schritt (1) über?"),
+          options: [L3("K'dan L'ye", "From K to L", "Von K zu L"), L3("L'den K'ye", "From L to K", "Von L zu K"), L3("Elektron geçişi olmaz", "No electrons pass", "Es gehen keine Elektronen über")],
+          answer: "d",
+          solution: L3("Elektronlar, elektron fazlası olan (daha negatif) küreden elektron eksiği olan (daha pozitif) küreye geçer: {if:d == 1|K'dan L'ye|L'den K'ye}.", "Electrons pass from the sphere with more electrons (more negative) to the sphere with fewer electrons (more positive): {if:d == 1|from K to L|from L to K}.", "Elektronen gehen von der Kugel mit mehr Elektronen (negativer) zur Kugel mit weniger Elektronen (positiver) über: {if:d == 1|von K zu L|von L zu K}.") },
+        { kind: "number", points: 2, unit: BIRIM_E, answer: "n2", decimals: 0,
+          text: L3("(2) işleminde K topraklandığında K ile toprak arasında geçen elektron sayısı kaç ×10<sup>10</sup>'dur?", "When K is earthed in step (2), how many electrons, in units of 10<sup>10</sup>, pass between K and the earth?", "Wie viele Elektronen, in Einheiten von 10<sup>10</sup>, gehen beim Erden von K in Schritt (2) zwischen K und der Erde über?"),
+          solution: L3("K'nin yükü {ff} nC'tan 0'a gider; geçen yük {gf} nC, N = {gf}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {n2}·10<sup>10</sup>.", "K's charge goes from {ff} nC to 0; the charge that passes is {gf} nC, N = {gf}·10<sup>−9</sup> / (1.6·10<sup>−19</sup>) = {n2}·10<sup>10</sup>.", "Die Ladung von K geht von {ff} nC auf 0; die übergegangene Ladung beträgt {gf} nC, N = {gf}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {n2}·10<sup>10</sup>.") },
+        { kind: "text", points: 3,
+          text: L3("(2) işleminde elektronların K ile toprak arasında hangi yönde geçtiğini ve neden geçtiğini açıklayınız. İşlemden sonra L küresinin yükü değişir mi?", "Explain in which direction the electrons pass between K and the earth in step (2) and why. Does the charge of sphere L change afterwards?", "Erkläre, in welche Richtung die Elektronen in Schritt (2) zwischen K und der Erde fließen und warum. Ändert sich danach die Ladung der Kugel L?"),
+          model: L3("K, (1)'den sonra {if:sg|elektron fazlası olan, yani negatif yüklü bir küredir; fazla elektronlar birbirini ittiği için toprağa geçer ve K'nin yükü sıfırlanır|elektron eksiği olan, yani pozitif yüklü bir küredir; toprak elektron verir, K'nin elektron eksiği kapanır ve yükü sıfırlanır}. Toprak çok büyük bir iletken gibi davranarak yük alıp verebilir. L küresi K'dan ayrı olduğu için topraklama onun yükünü değiştirmez; L, (1)'deki yükünü korur.", "After (1), K is {if:sg|a sphere with surplus electrons, i.e. negative; the surplus electrons repel one another and flow to the earth, and K's charge becomes zero|a sphere with an electron deficit, i.e. positive; the earth supplies electrons, K's deficit is filled and its charge becomes zero}. The earth acts like a very large conductor that can take or give charge. L is separate from K, so earthing does not change its charge; L keeps its charge from (1).", "Nach (1) ist K {if:sg|eine Kugel mit Elektronenüberschuss, also negativ; die überschüssigen Elektronen stoßen sich ab und fließen zur Erde, K wird ungeladen|eine Kugel mit Elektronenmangel, also positiv; die Erde liefert Elektronen, der Mangel von K wird aufgefüllt und K wird ungeladen}. Die Erde wirkt wie ein sehr großer Leiter, der Ladung aufnehmen und abgeben kann. L ist von K getrennt, die Erdung ändert ihre Ladung also nicht; L behält die Ladung aus (1)."),
+          rubric: [
+            { points: 1, text: L3("Elektron yönünü K'nin yük işaretine göre doğru belirler (negatifse toprağa, pozitifse topraktan).", "Gives the electron direction correctly from the sign of K's charge (to the earth if negative, from the earth if positive).", "Bestimmt die Elektronenrichtung richtig aus dem Vorzeichen der Ladung von K (negativ: zur Erde, positiv: von der Erde).") },
+            { points: 1, text: L3("Geçişin nedenini (fazla elektronların itmesi / eksik elektronların çekmesi, K'nin yüksüz hâle gelmesi) açıklar.", "Explains the reason (surplus electrons repel / deficit attracts, K becomes uncharged).", "Erklärt den Grund (Überschuss stößt ab / Mangel zieht an, K wird ungeladen).") },
+            { points: 1, text: L3("L'nin yükünün değişmediğini belirtir.", "States that L's charge does not change.", "Gibt an, dass sich die Ladung von L nicht ändert.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 K −a, L +b (a > b)
+          vars: { a: { values: [8, 12, 16, 20] }, b: { values: [2, 4, 6] }, qa: "round(16 * a) / 10", qb: "round(16 * b) / 10", qk: "-qa", ff: "-(qa - qb) / 2", gq: "(qa + qb) / 2", gf: "(qa - qb) / 2", n1: "(a + b) / 2", n2: "(a - b) / 2", d: 1, sg: 1 },
+          where: "a > b",
+          figure: (v, f) => iki(f, ["−", labn(f, "qa", -1)], ["+", labn(f, "qb", 1)]),
+          text: X((w) => w("Bir deneyde yalıtkan ayaklı özdeş iletken K ve L kürelerinin yükleri şekilde verilmiştir. (1) K ile L dokundurulup ayrılıyor; (2) K küresi şekildeki gibi topraklanıp toprak bağlantısı kesiliyor. ", "In an experiment the charges of the identical conducting spheres K and L on insulating stands are given in the figure. (1) K and L are touched and separated; (2) sphere K is earthed as shown and the earth connection is removed. ", "Bei einem Versuch sind die Ladungen der gleichen leitenden Kugeln K und L auf isolierenden Ständern in der Abbildung angegeben. (1) K und L werden in Kontakt gebracht und getrennt; (2) die Kugel K wird wie gezeigt geerdet und die Erdverbindung entfernt. ") + E(w)),
+        },
+        { // k2 K +a, L −b (a > b)
+          vars: { a: { values: [8, 12, 16, 20] }, b: { values: [2, 4, 6] }, qa: "round(16 * a) / 10", qb: "round(16 * b) / 10", qk: "qa", ff: "(qa - qb) / 2", gq: "(qa + qb) / 2", gf: "(qa - qb) / 2", n1: "(a + b) / 2", n2: "(a - b) / 2", d: 2, sg: 0 },
+          where: "a > b",
+          figure: (v, f) => iki(f, ["+", labn(f, "qa", 1)], ["−", labn(f, "qb", -1)]),
+          text: X((w) => w("Pozitif yüklü K küresi ile negatif yüklü L küresi (özdeş, iletken, yalıtkan ayaklı) şekilde görülüyor. Sırasıyla: (1) K ile L dokundurulup ayrılıyor; (2) K küresi topraklanıp bağlantı kesiliyor. ", "The positively charged sphere K and the negatively charged sphere L (identical, conducting, on insulating stands) are shown in the figure. In order: (1) K and L are touched and separated; (2) sphere K is earthed and the connection is removed. ", "Die positiv geladene Kugel K und die negativ geladene Kugel L (gleich, leitend, auf isolierenden Ständern) sind in der Abbildung zu sehen. Der Reihe nach: (1) K und L werden in Kontakt gebracht und getrennt; (2) die Kugel K wird geerdet und die Verbindung entfernt. ") + E(w)),
+        },
+        { // k3 K −a, L −b (a > b)
+          vars: { a: { values: [8, 12, 16, 20] }, b: { values: [2, 4, 6] }, qa: "round(16 * a) / 10", qb: "round(16 * b) / 10", qk: "-qa", ff: "-(qa + qb) / 2", gq: "(qa - qb) / 2", gf: "(qa + qb) / 2", n1: "(a - b) / 2", n2: "(a + b) / 2", d: 1, sg: 1 },
+          where: "a > b",
+          figure: (v, f) => iki(f, ["−", labn(f, "qa", -1)], ["−", labn(f, "qb", -1)]),
+          text: X((w) => w("Yalıtkan ayaklı özdeş iletken K ve L kürelerinin ikisi de negatif yüklüdür (şekil). Bir öğrenci önce K ile L'yi dokundurup ayırıyor, sonra K küresini topraklayıp toprak bağlantısını kesiyor. ", "Both of the identical conducting spheres K and L on insulating stands are negatively charged (figure). A student first touches K and L and separates them, then earths sphere K and removes the earth connection. ", "Die gleichen leitenden Kugeln K und L auf isolierenden Ständern sind beide negativ geladen (Abbildung). Eine Schülerin berührt zuerst K mit L und trennt sie, dann erdet sie die Kugel K und entfernt die Erdverbindung. ") + E(w)),
+        },
+        { // k4 K +a, L +b (b > a)
+          vars: { a: { values: [4, 6, 8, 10] }, b: { values: [12, 16, 20, 24] }, qa: "round(16 * a) / 10", qb: "round(16 * b) / 10", qk: "qa", ff: "(qa + qb) / 2", gq: "(qb - qa) / 2", gf: "(qa + qb) / 2", n1: "(b - a) / 2", n2: "(a + b) / 2", d: 1, sg: 0 },
+          figure: (v, f) => iki(f, ["+", labn(f, "qa", 1)], ["+", labn(f, "qb", 1)]),
+          text: X((w) => w("Şekildeki özdeş iletken K ve L küreleri yalıtkan ayaklıdır ve ikisi de pozitif yüklüdür; L, K'dan daha fazla yüklüdür. İşlemler: (1) K ile L dokundurulup ayrılıyor; (2) K küresi topraklanıp bağlantı kesiliyor. ", "The identical conducting spheres K and L in the figure stand on insulating stands and are both positively charged; L carries more charge than K. Steps: (1) K and L are touched and separated; (2) sphere K is earthed and the connection is removed. ", "Die gleichen leitenden Kugeln K und L in der Abbildung stehen auf isolierenden Ständern und sind beide positiv geladen; L trägt mehr Ladung als K. Schritte: (1) K und L werden in Kontakt gebracht und getrennt; (2) die Kugel K wird geerdet und die Verbindung entfernt. ") + E(w)),
+        },
+        { // k5 K nötr, L −b
+          vars: { b: { values: [8, 12, 16, 20, 24] }, qb: "round(16 * b) / 10", qk: "0", ff: "-qb / 2", gq: "qb / 2", gf: "qb / 2", n1: "b / 2", n2: "b / 2", d: 2, sg: 1 },
+          figure: (v, f) => iki(f, ["", labn(f, "", 0)], ["−", labn(f, "qb", -1)]),
+          text: X((w) => w("Yüksüz K küresi ile −{qb} nC yüklü L küresi (özdeş, iletken, yalıtkan ayaklı) şekilde görülüyor. Önce K ile L dokundurulup ayrılıyor (1); sonra K küresi topraklanıp toprak bağlantısı kesiliyor (2). ", "The uncharged sphere K and the sphere L with −{qb} nC (identical, conducting, on insulating stands) are shown in the figure. First K and L are touched and separated (1); then sphere K is earthed and the earth connection is removed (2). ", "Die ungeladene Kugel K und die Kugel L mit −{qb} nC (gleich, leitend, auf isolierenden Ständern) sind in der Abbildung zu sehen. Zuerst werden K und L in Kontakt gebracht und getrennt (1); dann wird die Kugel K geerdet und die Erdverbindung entfernt (2). ") + E(w)),
+        },
+      ],
+    });
+  }
+
   // __SON__
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

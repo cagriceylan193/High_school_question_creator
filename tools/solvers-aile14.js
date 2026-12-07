@@ -112,5 +112,21 @@ S["fiz10-kure-elektron-gecisi-iki-adim"] = (s) => {
   const m = el({ K: s.a, L: 0, M: 0 }).T("K", "L").T("K", "M"); return m.y.M;
 };
 
+S["yazili-kure-elektron-sayisi-dokunma-topraklama"] = (() => {
+  // bağımsız: tam sayı elektron fazlası (negatif yük = elektron fazlası); geçişler adım adım sayılır
+  const bas = (s) => {
+    const k = s.kurgu;
+    if (k === 1) return { K: s.a, L: -s.b };
+    if (k === 2) return { K: -s.a, L: s.b };
+    if (k === 3) return { K: s.a, L: s.b };
+    if (k === 4) return { K: -s.a, L: -s.b };
+    return { K: 0, L: s.b };
+  };
+  return { parts: {
+    0: (s) => { const b = bas(s), m = el(b).T("K", "L"); return Math.abs(b.K - m.y.K); },
+    2: (s) => { const m = el(bas(s)).T("K", "L"), once = m.y.K; m.G("K"); return Math.abs(m.y.K - once); },
+  } };
+})();
+
 // __SOLVERS__
 module.exports = S;
