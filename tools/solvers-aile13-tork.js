@@ -77,4 +77,34 @@ S["fiz12-tork-acisal-momentum-acik"] = {
   },
 };
 
+// ---- fiz12-tork-devrilme-kayma-acik ----
+// Her kurguda parametre (ivme, hız, kuvvet, açı, açısal hız) artırılır; "ikili arama" ile kayma ve devrilme koşullarının
+// ilk bozulduğu değer bulunur. Kayma: gerekli sürtünme > μ·N. Devrilme: yer tepkisinin etki noktası taban dışına çıkar.
+function ikiliAra(bozuldu, hi) {
+  let lo = 0;
+  for (let i = 0; i < 100; i++) { const mid = (lo + hi) / 2; if (bozuldu(mid)) hi = mid; else lo = mid; }
+  return (lo + hi) / 2;
+}
+const G13 = 10;
+function esikler(s) {
+  const k = s.kurgu;
+  if (k === 1) { // a (m/s²): N = m·g, gerekli f = m·a; tepki noktası arka kenardan x = b/2 − a·H/(2g)
+    return [ikiliAra((a) => a > s.mu * G13, 100), ikiliAra((a) => s.b / 2 - a * s.H / (2 * G13) < 0, 100)];
+  }
+  if (k === 2) { // v (m/s) → km/h: gerekli f = v²/r (kütle başına); tepki noktası dış tekerlekten x = t/2 − (v²/r)·hc/g
+    const f = (v) => v * v / s.r;
+    return [3.6 * ikiliAra((v) => f(v) > s.mu * G13, 200), 3.6 * ikiliAra((v) => s.t / 2 - f(v) * s.hc / G13 < 0, 200)];
+  }
+  if (k === 3) { // F (N): ön alt kenara göre tork → N'nin kenardan uzaklığı x = (m·g·b/2 − F·y) / (m·g)
+    return [ikiliAra((F) => F > s.mu * s.m * G13, 1e5), ikiliAra((F) => (s.m * G13 * s.b / 2 - F * s.y) / (s.m * G13) < 0, 1e5)];
+  }
+  if (k === 4) { // θ (derece): kayma tanθ > μ; devrilme: ağırlık merkezinin alt kenardan yatay uzaklığı (b/2)cosθ − (h/2)sinθ < 0
+    const r = (d) => d * Math.PI / 180;
+    return [ikiliAra((d) => Math.sin(r(d)) > s.mu * Math.cos(r(d)), 89.999), ikiliAra((d) => s.b / 2 * Math.cos(r(d)) - s.h / 2 * Math.sin(r(d)) < 0, 89.999)];
+  }
+  // k5: ω (rad/s): gerekli f = ω²·r; devrilme: x = b/2 − ω²·r·h/(2g)
+  return [ikiliAra((w) => w * w * s.r > s.mu * G13, 100), ikiliAra((w) => s.b / 2 - w * w * s.r * s.h / (2 * G13) < 0, 100)];
+}
+S["fiz12-tork-devrilme-kayma-acik"] = { parts: { 0: (s) => esikler(s)[0], 1: (s) => esikler(s)[1] } };
+
 module.exports = S;

@@ -692,4 +692,5 @@ QB.curriculum({
   "fiz12-atom-hidrojen-bohr-acik": 12,  // FİZ.12.4.7 Bohr atom modeli (hidrojenimsi, h·c)
   "fiz12-atom-yari-omur-acik": 0,  // Yarı ömür Maarif 12.sınıfta yok (AYT; fiz12-yari-omur ile aynı)
   "fiz12-atom-fisyon-fuzyon-acik": 12,  // FİZ.12.4.8 Nükleer enerji (kütle kusuru, fisyon/füzyon)
+  "fiz12-tork-devrilme-kayma-acik": 12,  // FİZ.12.1.2 denge (devrilme/kayma)
 });

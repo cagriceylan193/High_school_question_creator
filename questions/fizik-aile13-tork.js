@@ -407,6 +407,142 @@
             "Ein reibungsfreies Spielplatz-Karussell gilt als homogene Scheibe (I = ½MR²) der Masse {M} kg und des Radius {R} m und dreht sich mit ω₁ = {w1} rad/s. Ein draußen ruhendes Kind der Masse {m} kg steigt genau auf den Rand (Abstand R von der Achse) und bleibt dort ohne Rutschen; das Kind gilt als Massenpunkt. Beantworte die folgenden Fragen.")),
           parts: [{ solution: L3("I₁ = ½·M·R² = ½·{M}·{R}² = {I1:1} kg·m²; L = I₁·ω₁ = {I1:1} · {w1} = {L:1} kg·m²/s (çocuğun açısal momentumu sıfır).", "I₁ = ½·M·R² = ½·{M}·{R}² = {I1:1} kg·m²; L = I₁·ω₁ = {I1:1} · {w1} = {L:1} kg·m²/s (the child's angular momentum is zero).", "I₁ = ½·M·R² = ½·{M}·{R}² = {I1:1} kg·m²; L = I₁·ω₁ = {I1:1} · {w1} = {L:1} kg·m²/s (der Drehimpuls des Kindes ist null).") },
             { solution: L3("I₂ = ½·M·R² + m·R² = {I1:1} + {m}·{R}² = {I2:1} kg·m²; ω₂ = L / I₂ = {L:1} / {I2:1} = {w2:2} rad/s.", "I₂ = ½·M·R² + m·R² = {I1:1} + {m}·{R}² = {I2:1} kg·m²; ω₂ = L / I₂ = {L:1} / {I2:1} = {w2:2} rad/s.", "I₂ = ½·M·R² + m·R² = {I1:1} + {m}·{R}² = {I2:1} kg·m²; ω₂ = L / I₂ = {L:1} / {I2:1} = {w2:2} rad/s.") }, {}, {}],
+
+        },
+      ],
+    });
+  }
+
+  // ---------- fiz12-tork-devrilme-kayma-acik: önce kayar mı, devrilir mi? (beş farklı düzenek) ----------
+  { // aile tork-devrilme-kayma
+    const { X, FC, L3 } = QB.ORTAK;
+    const mu = (f, v) => "μ = " + f.n(v.mu);
+    // k1: kamyon kasasında kutu (b taban, H yükseklik; 70 px/m)
+    const fig1 = (v, f) => {
+      const s = f.svg(340, 170), k = 50, x0 = 80, yb = 120, bw = v.b * k, bh = v.H * k;
+      s.add(f.rect(30, yb, 280, 10, "obj"), f.nesne("wardrobe", x0, yb - bh, bw, bh, ""),
+        f.circle(70, yb + 22, 12), f.circle(250, yb + 22, 12),
+        f.arrow(190, yb - 40, 250, yb - 40, "acc"), f.text(220, yb - 54, "a", { cls: "b", halo: true }),
+        f.dimH(x0, x0 + bw, yb + 46, "b = " + f.n(v.b) + " m", false, true), f.dimV(x0 + bw + 22, yb - bh, yb, "H = " + f.n(v.H) + " m", false, true),
+        f.text(300, yb - 14, mu(f, v), { a: "end", halo: true }));
+      return s;
+    };
+    // k2: arkadan görünüş, araç gövdesi (iz genişliği t, kütle merkezi yüksekliği hc; 70 px/m)
+    const fig2 = (v, f) => {
+      const s = f.svg(340, 190), k = 70, cx = 150, yb = 130, tw = v.t * k, hc = v.hc * k;
+      s.add(f.ground(30, 310, yb + 14), f.line(30, yb + 14, 310, yb + 14),
+        f.rect(cx - tw / 2 - 8, yb - hc * 1.55, tw + 16, hc * 1.35, "obj", 6), f.circle(cx - tw / 2, yb + 4, 10), f.circle(cx + tw / 2, yb + 4, 10),
+        f.dot(cx, yb - hc, 4), f.text(cx + 14, yb - hc - 2, FC(f, "KM", "CM", "SP"), { a: "start", cls: "b", halo: true }),
+        f.dimV(cx - tw / 2 - 30, yb - hc, yb + 14, "hc = " + f.n(v.hc) + " m", true, true), f.dimH(cx - tw / 2, cx + tw / 2, yb + 42, "t = " + f.n(v.t) + " m", false, true),
+        f.arrow(cx + tw / 2 + 40, yb - 30, cx + tw / 2 + 90, yb - 30, "acc"), f.text(cx + tw / 2 + 66, yb - 44, FC(f, "virajın merkezi", "centre of bend", "Kurvenmittelpunkt"), { cls: "mut", halo: true }));
+      return s;
+    };
+    // k3: yatay yerde dolap; F itme kuvveti y yüksekliğinde (70 px/m)
+    const fig3 = (v, f) => {
+      const s = f.svg(340, 200), k = 70, x0 = 150, yb = 150, bw = v.b * k * 1.0, bh = 1.9 * k;
+      s.add(f.ground(30, 310, yb), f.nesne("wardrobe", x0, yb - bh, bw, bh, ""),
+        f.arrow(x0 - 60, yb - v.y * k, x0 - 2, yb - v.y * k, "acc"), f.text(x0 - 62, yb - v.y * k - 12, "F", { cls: "b", a: "end", halo: true }),
+        f.dimV(x0 - 80, yb - v.y * k, yb, "y = " + f.n(v.y) + " m", true, true), f.dimH(x0, x0 + bw, yb + 32, "b = " + f.n(v.b) + " m", false, true),
+        f.text(x0 + bw + 12, yb - bh / 2, mu(f, v), { a: "start", halo: true }));
+      return s;
+    };
+    // k4: kamyon damperinin rampası (kasa b × h; 60 px/m); rampa açısı çizimde sabit 25°, θ yalnız etiket
+    const fig4 = (v, f) => {
+      const s = f.svg(340, 190), k = 60, x0 = 40, yb = 160, L = 260, ang = 25 * Math.PI / 180, xt = x0 + L * Math.cos(ang), yt = yb - L * Math.sin(ang);
+      const bx = 150, by = yb - (bx - x0) * Math.tan(ang), bw = v.b * k, bh = v.h * k;
+      s.add(f.poly([[x0, yb], [xt, yb], [xt, yt]]), f.ground(x0 - 6, xt + 6, yb),
+        `<g transform="rotate(${-25} ${bx} ${by})">` + f.nesne("wardrobe", bx, by - bh, bw, bh, "") + `</g>`,
+        f.path(`M${x0 + 44} ${yb} A44 44 0 0 0 ${x0 + 44 * Math.cos(ang)} ${yb - 44 * Math.sin(ang)}`, "thin"), f.text(x0 + 66, yb - 8, "θ", { cls: "b", halo: true }),
+        f.text(20, 20, mu(f, v) + ", b = " + f.n(v.b) + " m, h = " + f.n(v.h) + " m", { a: "start", halo: true }));
+      return s;
+    };
+    // k5: dönen düz platform; eksenden r uzaklıkta kutu (b taban, h yükseklik; 18 px/m yarıçap, 50 px/m kutu)
+    const fig5 = (v, f) => {
+      const s = f.svg(340, 160), x0 = 40, yb = 110, bx = x0 + v.r * 30, kb = 50;
+      s.add(f.rect(x0 - 20, yb, 270, 8, "obj"), f.line(x0, yb - 70, x0, yb, "dash"), f.dimH(x0, bx + v.b * kb / 2, yb + 30, "r = " + f.n(v.r) + " m", false, true),
+        f.nesne("wardrobe", bx, yb - v.h * kb, v.b * kb, v.h * kb, ""),
+        f.path(`M${x0 - 22} ${yb - 60} A22 8 0 0 1 ${x0 + 22} ${yb - 60}`, "acc"), f.text(x0 + 30, yb - 70, "ω", { cls: "b", halo: true }),
+        f.dimH(bx, bx + v.b * kb, yb - v.h * kb - 14, "b = " + f.n(v.b) + " m", false, true), f.dimV(bx + v.b * kb + 22, yb - v.h * kb, yb, "h = " + f.n(v.h) + " m", false, true),
+        f.text(bx + v.b * kb + 16, yb + 26, mu(f, v), { a: "start", halo: true }));
+      return s;
+    };
+    const kimOnce = L3("Hangisi önce olur?", "Which happens first?", "Was geschieht zuerst?");
+    const sec = [L3("Önce kayar", "It slides first", "Es rutscht zuerst"), L3("Önce devrilir", "It tips first", "Es kippt zuerst")];
+    QB.add({
+      id: "fiz12-tork-devrilme-kayma-acik", subject: "fizik", topic: "tork", grade: 12, level: 2,
+      aile: "tork-devrilme-kayma", outcome: "FİZ.12.1.2",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "", answer: "S", decimals: 1, text: L3("Kayma için kritik değer kaçtır?", "What is the critical value for sliding?", "Wie groß ist der kritische Wert für das Rutschen?"), solution: L3("Kayma sınırı: sürtünme kuvveti en büyük değerine (μ·N) ulaşır.", "Sliding limit: friction reaches its maximum value (μ·N).", "Rutschgrenze: Die Reibungskraft erreicht ihren Höchstwert (μ·N).") },
+        { kind: "number", points: 3, unit: "", answer: "D", decimals: 1, text: L3("Devrilme için kritik değer kaçtır?", "What is the critical value for tipping?", "Wie groß ist der kritische Wert für das Kippen?"), solution: L3("Devrilme sınırı: yer tepkisi dönme kenarına kayar.", "Tipping limit: the normal force moves to the tipping edge.", "Kippgrenze: Die Normalkraft wandert an die Kippkante."),
+          partial: [{ points: 1, text: L3("Devrilme sınırında yer tepkisinin etki çizgisinin dönme (devrilme) kenarından geçtiğini belirtir.", "States that at the tipping limit the line of action of the ground's normal force passes through the tipping edge.", "Gibt an, dass an der Kippgrenze die Wirkungslinie der Normalkraft durch die Kippkante geht.") }] },
+        { kind: "select", points: 1, answer: "ik", text: kimOnce, options: sec,
+          solution: L3("Kayma eşiği {S:1}, devrilme eşiği {D:1}; {if:ik == 1|kayma eşiği daha küçük olduğundan önce kayar.|devrilme eşiği daha küçük olduğundan önce devrilir.}", "The sliding threshold is {S:1}, the tipping threshold {D:1}; {if:ik == 1|the sliding threshold is smaller, so it slides first.|the tipping threshold is smaller, so it tips first.}", "Die Rutschgrenze ist {S:1}, die Kippgrenze {D:1}; {if:ik == 1|die Rutschgrenze ist kleiner, also rutscht es zuerst.|die Kippgrenze ist kleiner, also kippt es zuerst.}") },
+        { kind: "text", points: 2,
+          text: L3("Bir arkadaşınız “Cisim kayma eşiğine ulaşmadan yan devrilemez, çünkü sürtünme kuvveti onu tutar.” diyor. Bulduğunuz sonuçlarla bu görüşü değerlendiriniz.", "A classmate says: “The body cannot tip before it reaches the sliding limit, because friction holds it.” Evaluate this claim using your results.", "Ein Mitschüler sagt: „Der Körper kann nicht kippen, bevor die Rutschgrenze erreicht ist, weil die Reibung ihn hält.“ Beurteile diese Aussage mit deinen Ergebnissen."),
+          model: L3("Katılmıyorum. Sürtünme yalnız kaymayı engeller; devrilme ise ağırlık ile yer tepkisinin torklarına bağlıdır. Burada kayma eşiği {S:1}, devrilme eşiği {D:1} olduğundan cisim {if:ik == 1|önce kayar; devrilmesi için kaymanın engellenmesi (ör. bir engele takılması) gerekir.|önce devrilir; sürtünme kuvveti henüz sınırına ulaşmamıştır ama torklar dengesi bozulmuştur.} Taban genişliği artırılırsa ya da ağırlık merkezi alçaltılırsa devrilme eşiği büyür.", "I disagree. Friction only prevents sliding; tipping depends on the torques of the weight and the ground's normal force. Here the sliding threshold is {S:1} and the tipping threshold {D:1}, so the body {if:ik == 1|slides first; to make it tip, something has to stop the slide.|tips first, although friction has not yet reached its limit: the balance of torques is already lost.} A wider base or a lower centre of mass raises the tipping threshold.", "Ich stimme nicht zu. Reibung verhindert nur das Rutschen; das Kippen hängt von den Drehmomenten der Gewichtskraft und der Normalkraft ab. Hier beträgt die Rutschgrenze {S:1} und die Kippgrenze {D:1}, also {if:ik == 1|rutscht der Körper zuerst; zum Kippen müsste das Rutschen aufgehalten werden.|kippt der Körper zuerst, obwohl die Reibung ihre Grenze noch nicht erreicht hat: Das Momentengleichgewicht ist bereits verloren.} Eine breitere Basis oder ein tieferer Schwerpunkt erhöht die Kippgrenze."),
+          rubric: [{ points: 1, text: L3("Sürtünmenin yalnız kaymayı engellediğini, devrilmenin tork dengesine bağlı olduğunu belirtir.", "States that friction only prevents sliding and tipping depends on the torque balance.", "Gibt an, dass Reibung nur das Rutschen verhindert und das Kippen vom Momentengleichgewicht abhängt.") }, { points: 1, text: L3("İki eşiği ({S:1} ve {D:1}) karşılaştırarak sonucu gerekçelendirir.", "Justifies the result by comparing the two thresholds ({S:1} and {D:1}).", "Begründet das Ergebnis durch Vergleich der beiden Grenzen ({S:1} und {D:1}).") }] },
+      ],
+      scenarios: [
+        { // k1: ivmelenen kamyonun kasasında kutu → kritik ivme (m/s²)
+          vars: { mu: { values: [0.3, 0.4, 0.5, 0.6] }, b: { values: [0.6, 0.8, 1, 1.2] }, H: { values: [0.6, 0.8, 1, 1.4, 1.8] }, S: "mu * 10", D: "10 * b / H", ik: "if(S < D, 1, 2)" },
+          where: ["abs(S - D) > 0.6"], figure: fig1,
+          text: X((w) => w("Düz yolda sabit ivmeyle hızlanan bir kamyonun kasasında, kasaya bağlanmamış, tabanı kasa boyunca b = {b} m, yüksekliği H = {H} m olan homojen bir kutu durmaktadır; kutu ile kasa arasındaki sürtünme katsayısı μ = {mu} olarak verilmiştir. Kamyonun ivmesi yavaş yavaş artırılıyor. Aşağıdaki soruları cevaplayınız. (g = 10 m/s²)",
+            "A homogeneous box with base length b = {b} m (along the truck bed) and height H = {H} m stands loose on the bed of a truck accelerating on a level road; the coefficient of friction between box and bed is μ = {mu}. The truck's acceleration is increased slowly. Answer the questions below. (g = 10 m/s²)",
+            "Auf der Ladefläche eines auf ebener Straße beschleunigenden Lastwagens steht lose ein homogener Kasten mit der Grundfläche b = {b} m (in Fahrtrichtung) und der Höhe H = {H} m; der Reibungskoeffizient zwischen Kasten und Ladefläche ist μ = {mu}. Die Beschleunigung wird langsam gesteigert. Beantworte die folgenden Fragen. (g = 10 m/s²)")),
+          parts: [
+            { unit: "m/s²", text: L3("Kutunun kasa üzerinde kaymaya başladığı en küçük ivme kaç m/s²'dir?", "What is the smallest acceleration at which the box starts to slide on the bed, in m/s²?", "Bei welcher kleinsten Beschleunigung beginnt der Kasten auf der Ladefläche zu rutschen, in m/s²?"),
+              solution: L3("Kayma sınırında sürtünme f = μ·m·g = m·a ⇒ a = μ·g = {mu} · 10 = {S:1} m/s².", "At the sliding limit friction f = μ·m·g = m·a ⇒ a = μ·g = {mu} · 10 = {S:1} m/s².", "An der Rutschgrenze gilt f = μ·m·g = m·a ⇒ a = μ·g = {mu} · 10 = {S:1} m/s².") },
+            { unit: "m/s²", text: L3("Kutunun (kaymadan) arka alt kenarı etrafında devrilmeye başladığı en küçük ivme kaç m/s²'dir?", "What is the smallest acceleration at which the box (not sliding) starts to tip about its rear bottom edge, in m/s²?", "Bei welcher kleinsten Beschleunigung beginnt der Kasten (ohne zu rutschen) um seine hintere untere Kante zu kippen, in m/s²?"),
+              solution: L3("Devrilme sınırında yer tepkisi arka kenardadır; bu kenara göre tork: m·a·(H/2) = m·g·(b/2) ⇒ a = g·b/H = 10 · {b} / {H} = {D:1} m/s².", "At the tipping limit the normal force acts at the rear edge; torque about this edge: m·a·(H/2) = m·g·(b/2) ⇒ a = g·b/H = 10 · {b} / {H} = {D:1} m/s².", "An der Kippgrenze greift die Normalkraft an der hinteren Kante an; Moment um diese Kante: m·a·(H/2) = m·g·(b/2) ⇒ a = g·b/H = 10 · {b} / {H} = {D:1} m/s².") }, {}, {}],
+        },
+        { // k2: virajda araç → kritik hız (km/h)
+          vars: { mu: { values: [0.5, 0.6, 0.7, 0.8] }, r: { values: [50, 80, 100, 150] }, t: { values: [1.4, 1.6, 1.8, 2] }, hc: { values: [0.55, 0.65, 0.8, 1.2, 1.5] }, S: "sqrt(mu * 10 * r) * 3.6", D: "sqrt(10 * r * t / (2 * hc)) * 3.6", ik: "if(S < D, 1, 2)" },
+          where: ["abs(S - D) > 6", "t / (2 * hc) <= 1.6"], figure: fig2,
+          text: X((w) => w("Yatay (eğimsiz) bir yolda yarıçapı r = {r} m olan bir virajı dönen aracın iz genişliği (iki tekerleğin orta çizgileri arası) t = {t} m, kütle merkezinin yerden yüksekliği hc = {hc} m'dir; lastik–yol sürtünme katsayısı μ = {mu} olarak verilmiştir. Araç sabit büyüklükte bir hızla viraja giriyor ve hızı yavaş yavaş artırıyor. Aşağıdaki soruları cevaplayınız. (g = 10 m/s²; devrilme dış tekerlek hattı etrafında olur.)",
+            "A vehicle takes a level (unbanked) bend of radius r = {r} m; its track width (between the centrelines of the two wheels) is t = {t} m and its centre of mass is hc = {hc} m above the road; the tyre–road coefficient of friction is μ = {mu}. The vehicle enters at constant speed and increases it slowly. Answer the questions below. (g = 10 m/s²; tipping occurs about the outer wheel line.)",
+            "Ein Fahrzeug durchfährt eine ebene (nicht überhöhte) Kurve mit dem Radius r = {r} m; seine Spurweite (zwischen den Mittellinien der beiden Räder) beträgt t = {t} m, sein Schwerpunkt liegt hc = {hc} m über der Straße; der Reibungskoeffizient Reifen–Straße ist μ = {mu}. Das Fahrzeug fährt mit konstantem Tempo ein und wird langsam schneller. Beantworte die folgenden Fragen. (g = 10 m/s²; das Kippen erfolgt um die äußere Radlinie.)")),
+          parts: [
+            { unit: "km/h", decimals: 0, text: L3("Aracın yolda kaymaya başladığı en küçük hız kaç km/h'tır?", "What is the smallest speed at which the vehicle starts to skid, in km/h?", "Bei welcher kleinsten Geschwindigkeit beginnt das Fahrzeug zu rutschen, in km/h?"),
+              solution: L3("Merkezcil kuvveti sürtünme sağlar: μ·m·g = m·v²/r ⇒ v = √(μ·g·r) = √({mu} · 10 · {r}) = {=sqrt(mu*10*r):1} m/s = {S:0} km/h.", "Friction provides the centripetal force: μ·m·g = m·v²/r ⇒ v = √(μ·g·r) = √({mu} · 10 · {r}) = {=sqrt(mu*10*r):1} m/s = {S:0} km/h.", "Die Reibung liefert die Zentripetalkraft: μ·m·g = m·v²/r ⇒ v = √(μ·g·r) = √({mu} · 10 · {r}) = {=sqrt(mu*10*r):1} m/s = {S:0} km/h.") },
+            { unit: "km/h", decimals: 0, text: L3("Aracın (kaymadan) dış tekerlekler etrafında devrilmeye başladığı en küçük hız kaç km/h'tır?", "What is the smallest speed at which the vehicle (not skidding) starts to tip about its outer wheels, in km/h?", "Bei welcher kleinsten Geschwindigkeit beginnt das Fahrzeug (ohne zu rutschen) um die äußeren Räder zu kippen, in km/h?"),
+              solution: L3("Dış tekerlek hattına göre tork: m·(v²/r)·hc = m·g·(t/2) ⇒ v = √(g·r·t / (2·hc)) = √(10 · {r} · {t} / (2 · {hc})) = {=sqrt(10*r*t/(2*hc)):1} m/s = {D:0} km/h.", "Torque about the outer wheel line: m·(v²/r)·hc = m·g·(t/2) ⇒ v = √(g·r·t / (2·hc)) = √(10 · {r} · {t} / (2 · {hc})) = {=sqrt(10*r*t/(2*hc)):1} m/s = {D:0} km/h.", "Moment um die äußere Radlinie: m·(v²/r)·hc = m·g·(t/2) ⇒ v = √(g·r·t / (2·hc)) = √(10 · {r} · {t} / (2 · {hc})) = {=sqrt(10*r*t/(2*hc)):1} m/s = {D:0} km/h.") }, {}, {}],
+        },
+        { // k3: yerde itilen dolap → kritik itme kuvveti (N)
+          vars: { m: { values: [40, 60, 80, 100] }, mu: { values: [0.3, 0.4, 0.5] }, b: { values: [0.4, 0.5, 0.6] }, y: { values: [0.8, 1, 1.2, 1.4, 1.6] }, S: "mu * m * 10", D: "m * 10 * b / (2 * y)", ik: "if(S < D, 1, 2)" },
+          where: ["abs(S - D) > 0.1 * S"], figure: fig3,
+          text: X((w) => w("Düz zeminde duran {m} kg kütleli homojen bir dolap, zemine yaklaşık {b} m derinliğinde bir tabanla oturmaktadır (itme doğrultusunda); dolap ile zemin arasındaki sürtünme katsayısı μ = {mu} olarak verilmiştir. Bir kişi dolabı zeminden y = {y} m yükseklikte, yatay bir F kuvvetiyle itiyor ve F'yi yavaş yavaş artırıyor. Aşağıdaki soruları cevaplayınız. (g = 10 m/s²)",
+            "A homogeneous wardrobe of mass {m} kg stands on a level floor on a base {b} m deep (in the pushing direction); the coefficient of friction between wardrobe and floor is μ = {mu}. A person pushes it with a horizontal force F at a height y = {y} m above the floor and increases F slowly. Answer the questions below. (g = 10 m/s²)",
+            "Ein homogener Schrank der Masse {m} kg steht mit einer in Schubrichtung {b} m tiefen Grundfläche auf ebenem Boden; der Reibungskoeffizient zwischen Schrank und Boden beträgt μ = {mu}. Eine Person schiebt ihn in der Höhe y = {y} m über dem Boden mit einer waagerechten Kraft F und steigert F langsam. Beantworte die folgenden Fragen. (g = 10 m/s²)")),
+          parts: [
+            { unit: "N", decimals: 0, text: L3("Dolabın kaymaya başlaması için gereken en küçük F kuvveti kaç N'dur?", "What is the smallest force F needed for the wardrobe to start sliding, in N?", "Welche kleinste Kraft F ist nötig, damit der Schrank zu rutschen beginnt, in N?"),
+              solution: L3("Kayma sınırı: F = μ·m·g = {mu} · {m} · 10 = {S:0} N.", "Sliding limit: F = μ·m·g = {mu} · {m} · 10 = {S:0} N.", "Rutschgrenze: F = μ·m·g = {mu} · {m} · 10 = {S:0} N.") },
+            { unit: "N", decimals: 0, text: L3("Dolabın (kaymadan) ön alt kenarı etrafında devrilmeye başlaması için gereken en küçük F kuvveti kaç N'dur?", "What is the smallest force F needed for the wardrobe (without sliding) to start tipping about its front bottom edge, in N?", "Welche kleinste Kraft F ist nötig, damit der Schrank (ohne zu rutschen) um seine vordere untere Kante zu kippen beginnt, in N?"),
+              solution: L3("Devrilme kenarına göre tork: F·y = m·g·(b/2) ⇒ F = {m} · 10 · {b} / (2 · {y}) = {D:0} N.", "Torque about the tipping edge: F·y = m·g·(b/2) ⇒ F = {m} · 10 · {b} / (2 · {y}) = {D:0} N.", "Moment um die Kippkante: F·y = m·g·(b/2) ⇒ F = {m} · 10 · {b} / (2 · {y}) = {D:0} N.") }, {}, {}],
+        },
+        { // k4: damper rampası → kritik rampa açısı (°)
+          vars: { mu: { values: [0.4, 0.5, 0.6, 0.8, 1] }, b: { values: [0.4, 0.5, 0.6, 0.8] }, h: { values: [0.5, 0.8, 1, 1.2] }, S: "atan(mu)", D: "atan(b / h)", ik: "if(S < D, 1, 2)" },
+          where: ["abs(S - D) > 4"], figure: fig4,
+          text: X((w) => w("Bir kamyonun damperinde, kasanın yüzeyine dik olarak duran homojen dikdörtgen bir beton blok vardır; bloğun yüzeye oturan tabanı b = {b} m, yüksekliği h = {h} m'dir ve yüzey ile blok arasındaki sürtünme katsayısı μ = {mu} olarak verilmiştir. Damper yavaşça yükseltilerek yüzeyin yatayla yaptığı θ açısı büyütülüyor. Aşağıdaki soruları cevaplayınız.",
+            "A homogeneous rectangular concrete block stands on the tipping body of a truck; the base resting on the surface is b = {b} m long, the block is h = {h} m high and the coefficient of friction between block and surface is μ = {mu}. The body is raised slowly so that the angle θ of the surface with the horizontal grows. Answer the questions below.",
+            "Auf der Kippmulde eines Lastwagens steht ein homogener rechteckiger Betonblock; seine aufliegende Grundkante ist b = {b} m lang, die Höhe beträgt h = {h} m, der Reibungskoeffizient zwischen Block und Fläche ist μ = {mu}. Die Mulde wird langsam angehoben, sodass der Winkel θ der Fläche zur Waagerechten wächst. Beantworte die folgenden Fragen.")),
+          parts: [
+            { unit: "°", decimals: 1, text: L3("Bloğun kaymaya başladığı en küçük θ açısı kaç derecedir?", "At what smallest angle θ does the block start to slide, in degrees?", "Bei welchem kleinsten Winkel θ beginnt der Block zu rutschen, in Grad?"),
+              solution: L3("Kayma sınırı: m·g·sinθ = μ·m·g·cosθ ⇒ tanθ = μ = {mu} ⇒ θ = {S:1}°.", "Sliding limit: m·g·sinθ = μ·m·g·cosθ ⇒ tanθ = μ = {mu} ⇒ θ = {S:1}°.", "Rutschgrenze: m·g·sinθ = μ·m·g·cosθ ⇒ tanθ = μ = {mu} ⇒ θ = {S:1}°.") },
+            { unit: "°", decimals: 1, text: L3("Bloğun (kaymadan) alt kenarı etrafında devrilmeye başladığı en küçük θ açısı kaç derecedir?", "At what smallest angle θ does the block (without sliding) start to tip about its lower edge, in degrees?", "Bei welchem kleinsten Winkel θ beginnt der Block (ohne zu rutschen) um seine untere Kante zu kippen, in Grad?"),
+              solution: L3("Ağırlığın etki çizgisi devrilme kenarından geçtiğinde: tanθ = (b/2) / (h/2) = b/h = {=b/h:2} ⇒ θ = {D:1}°.", "When the line of action of the weight passes through the tipping edge: tanθ = (b/2) / (h/2) = b/h = {=b/h:2} ⇒ θ = {D:1}°.", "Wenn die Wirkungslinie der Gewichtskraft durch die Kippkante geht: tanθ = (b/2) / (h/2) = b/h = {=b/h:2} ⇒ θ = {D:1}°.") }, {}, {}],
+        },
+        { // k5: dönen platform → kritik açısal hız (rad/s)
+          vars: { mu: { values: [0.3, 0.4, 0.5, 0.6] }, r: { values: [2, 3, 4, 5] }, b: { values: [0.4, 0.5, 0.6] }, h: { values: [0.5, 0.8, 1, 1.2] }, S: "sqrt(mu * 10 / r)", D: "sqrt(10 * b / (h * r))", ik: "if(S < D, 1, 2)" },
+          where: ["abs(S - D) > 0.1"], figure: fig5,
+          text: X((w) => w("Düz bir yatay platform, düşey bir eksen etrafında açısal hızı yavaş yavaş artırılarak döndürülüyor. Eksenden r = {r} m uzaklıktaki bir noktaya, taban boyutu (yarıçap doğrultusunda) b = {b} m ve yüksekliği h = {h} m olan homojen bir kutu konmuştur; kutu ile platform arasındaki sürtünme katsayısı μ = {mu} olarak verilmiştir. Aşağıdaki soruları cevaplayınız. (g = 10 m/s²; platformla birlikte dönen çerçevede merkezkaç etkisi kullanılabilir.)",
+            "A flat horizontal platform is rotated about a vertical axis with slowly increasing angular speed. A homogeneous box with base size (in the radial direction) b = {b} m and height h = {h} m is placed at a distance r = {r} m from the axis; the coefficient of friction between box and platform is μ = {mu}. Answer the questions below. (g = 10 m/s²; the centrifugal effect may be used in the frame rotating with the platform.)",
+            "Eine ebene waagerechte Plattform wird um eine senkrechte Achse mit langsam wachsender Winkelgeschwindigkeit gedreht. In r = {r} m Abstand von der Achse steht ein homogener Kasten mit der Grundmaß (in radialer Richtung) b = {b} m und der Höhe h = {h} m; der Reibungskoeffizient zwischen Kasten und Plattform ist μ = {mu}. Beantworte die folgenden Fragen. (g = 10 m/s²; im mitrotierenden Bezugssystem darf die Zentrifugalwirkung verwendet werden.)")),
+          parts: [
+            { unit: "rad/s", decimals: 2, text: L3("Kutunun platform üzerinde kaymaya başladığı en küçük açısal hız kaç rad/s'dir?", "At what smallest angular speed does the box start to slide on the platform, in rad/s?", "Bei welcher kleinsten Winkelgeschwindigkeit beginnt der Kasten auf der Plattform zu rutschen, in rad/s?"),
+              solution: L3("Merkezcil kuvvet sürtünmedir: μ·m·g = m·ω²·r ⇒ ω = √(μ·g / r) = √({mu} · 10 / {r}) = {S:2} rad/s.", "Friction supplies the centripetal force: μ·m·g = m·ω²·r ⇒ ω = √(μ·g / r) = √({mu} · 10 / {r}) = {S:2} rad/s.", "Die Reibung liefert die Zentripetalkraft: μ·m·g = m·ω²·r ⇒ ω = √(μ·g / r) = √({mu} · 10 / {r}) = {S:2} rad/s.") },
+            { unit: "rad/s", decimals: 2, text: L3("Kutunun (kaymadan) dış alt kenarı etrafında devrilmeye başladığı en küçük açısal hız kaç rad/s'dir?", "At what smallest angular speed does the box (without sliding) start to tip about its outer bottom edge, in rad/s?", "Bei welcher kleinsten Winkelgeschwindigkeit beginnt der Kasten (ohne zu rutschen) um seine äußere untere Kante zu kippen, in rad/s?"),
+              solution: L3("Dış kenara göre tork: m·ω²·r·(h/2) = m·g·(b/2) ⇒ ω = √(g·b / (h·r)) = √(10 · {b} / ({h} · {r})) = {D:2} rad/s.", "Torque about the outer edge: m·ω²·r·(h/2) = m·g·(b/2) ⇒ ω = √(g·b / (h·r)) = √(10 · {b} / ({h} · {r})) = {D:2} rad/s.", "Moment um die äußere Kante: m·ω²·r·(h/2) = m·g·(b/2) ⇒ ω = √(g·b / (h·r)) = √(10 · {b} / ({h} · {r})) = {D:2} rad/s.") }, {}, {}],
         },
       ],
     });
