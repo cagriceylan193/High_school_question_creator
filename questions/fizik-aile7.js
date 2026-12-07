@@ -846,8 +846,8 @@
     // dalga leğeni sahnesi (dik gelme): r = λ₂/λ₁ oranı ölçekli; ad1/ad2 bölge adları; ek: alt yazı
     const legen = (f, r, ad1, ad2, ek) => {
       const s = f.svg(340, 170), l1 = 36;
-      s.add(f.suDalgaLegeni({ x: 20, y: 28, w: 300, h: 100, xb: 170, lam1: l1, lam2: Math.round(l1 * r * 10) / 10, et1: f.t(ad1), et2: f.t(ad2), lamEt1: "λ₁", lamEt2: "λ₂", ok: true }));
-      s.add(f.text(170, 158, ek, { cls: "mut", halo: true }));
+      s.add(f.suDalgaLegeni({ x: 20, y: 28, w: 300, h: 100, xb: 170, lam1: l1, lam2: Math.round(l1 * r * 10) / 10, et1: f.t(ad1), et2: f.t(ad2), lamEt1: "λ₁", lamEt2: "λ₂", ok: true, okKalin: true, etKutu: true }));
+      s.add(f.text(170, 162, ek, { cls: "mut", halo: true }));
       return s;
     };
     QB.add({
@@ -934,7 +934,7 @@
     // eğik gelen dalga leğeni; s1, s2 = sin θ₁, sin θ₂ (ölçekli çizim), ad: bölge adları, ek: bilinenler/bilinmeyenler
     const kirilma = (f, th1, th2, s1, s2, ad1, ad2, ek, a1, a2) => {
       const s = f.svg(340, 170), l1 = 38;
-      s.add(f.suDalgaLegeni({ x: 20, y: 18, w: 300, h: 110, xb: 170, lam1: l1, lam2: Math.round(l1 * s2 / s1 * 10) / 10, aci1: th1, aci2: th2, et1: f.t(ad1), et2: f.t(ad2), normal: true, ok: true, adAci1: a1, adAci2: a2 }));
+      s.add(f.suDalgaLegeni({ x: 20, y: 18, w: 300, h: 110, xb: 170, lam1: l1, lam2: Math.round(l1 * s2 / s1 * 10) / 10, aci1: th1, aci2: th2, et1: f.t(ad1), et2: f.t(ad2), normal: true, ok: true, okKalin: true, adAci1: a1, adAci2: a2 }));
       s.add(f.text(170, 156, ek, { cls: "mut", halo: true }));
       return s;
     };
@@ -1019,7 +1019,7 @@
   {
     const kir = (f, v, ad1, ad2) => {
       const s = f.svg(340, 170), l1 = 38;
-      s.add(f.suDalgaLegeni({ x: 20, y: 18, w: 300, h: 110, xb: 170, lam1: l1, lam2: Math.round(l1 * v.s2 / v.s1 * 10) / 10, aci1: v.th1, aci2: v.th2, et1: f.t(ad1), et2: f.t(ad2), normal: true, ok: true, adAci1: "θ₁", adAci2: "θ₂" }));
+      s.add(f.suDalgaLegeni({ x: 20, y: 18, w: 300, h: 110, xb: 170, lam1: l1, lam2: Math.round(l1 * v.s2 / v.s1 * 10) / 10, aci1: v.th1, aci2: v.th2, et1: f.t(ad1), et2: f.t(ad2), normal: true, ok: true, okKalin: true, adAci1: "θ₁", adAci2: "θ₂" }));
       s.add(f.text(170, 156, "f = " + f.n(v.f) + " Hz, λ₁ = " + f.n(v.l1) + " cm, θ₁ = " + f.n(v.th1) + "°, θ₂ = " + f.n(v.th2) + "°", { cls: "mut", halo: true }));
       return s;
     };
