@@ -676,4 +676,17 @@ QB.curriculum({
   "fiz9-kaldirma-yaz-yuzen-blok": 9,  // FİZ.9.3.5 kaldırma kuvveti (açık uçlu)
   "fiz9-kaldirma-yaz-terazi-okuma": 9,  // FİZ.9.3.5 kaldırma kuvveti (açık uçlu)
   "fiz9-kaldirma-yaz-batirma-kuvveti": 9,  // FİZ.9.3.5 kaldırma kuvveti (açık uçlu)
+  // --- questions/fizik-aile9.js (iskelet) ---
+  "fiz11-elektrikalan-iki-yuk-net": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-iki-yuk-ters": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-denge-kuvvet": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-denge-siddet": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-ivme-kuvvet": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-ivme-siddet": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz10-hareket-galilei-yol": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  "fiz10-hareket-galilei-saniye-yolu": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  "fiz10-hareket-xt-parabol-ivme": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  "fiz10-hareket-xt-parabol-durma": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  "fiz10-hareket-uzun-cisim-gecis": 10,  // FİZ.10.1.1 sabit hızlı hareket
+  "fiz10-hareket-uzun-cisim-tunel": 10,  // FİZ.10.1.1 sabit hızlı hareket
 });
