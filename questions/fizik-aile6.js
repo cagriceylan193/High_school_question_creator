@@ -927,13 +927,13 @@
     const blokFig = (mod) => (v, f) => {
       const s = f.svg(320, 184), iki = mod === "iki" || mod === "ikiyuk", k = (iki ? 72 : 130) / v.a, w = v.a * k, h = Math.max(3, v.c * k), dz = v.b * k * 0.4, x0 = iki ? 24 : 48, yG = 128;
       s.add(f.zemin("plain", 14, 306, yG), f.prizma(x0, yG, w, h, { dz }));
-      if (iki) s.add(f.text(160, 180, "a = " + f.$("a") + ", b = " + f.$("b") + ", c = " + f.$("c") + " cm;  m = " + f.$("m") + " kg", { cls: "mut" }));
+      if (iki) { const sep = FC(f, ", ", ", ", " · "); s.add(f.text(160, 180, "a = " + f.$("a") + " cm" + sep + "b = " + f.$("b") + " cm" + sep + "c = " + f.$("c") + " cm; m = " + f.$("m") + " kg", { cls: "mut" })); }
       else s.add(f.text(x0 + w + dz + 6, yG - 8, "c = " + f.$("c") + " cm", { a: "start", cls: "mut" }), f.text(x0 + w + dz + 6, yG - h - dz - 6, "b = " + f.$("b") + " cm", { a: "start", cls: "mut" }),
         f.dimH(x0, x0 + w, yG + 12, "a = " + f.$("a") + " cm", true), f.text(160, 180, "m = " + f.$("m") + " kg", { cls: "mut" }));
       if (mod === "yuk" || mod === "ikiyuk") {
         const wt = w * 0.42, ht = Math.max(16, wt * 0.45), dt = dz * 0.42;
         const xt = x0 + dz * 0.45 + 14, yt = yG - h - dz * 0.35;
-        s.add(f.prizma(xt, yt, wt, ht, { dz: dt }), f.text(xt + (wt + dt) / 2, yt - ht - dt - 6, "m₂ = " + f.$("m2") + " kg", { halo: true }));
+        s.add(f.prizma(xt, yt, wt, ht, { dz: dt }), f.text(xt + (wt + dt) / 2, yt - ht - dt - 11, "m₂ = " + f.$("m2") + " kg", { halo: true }));
       } else if (mod === "kuvvet") {
         const cx = x0 + w / 2 + dz / 2, cy = yG - h - dz / 2;
         s.add(f.arrow(cx, cy - 40, cx, cy, "acc"), f.text(cx + 8, cy - 44, "F = " + f.$("Fe") + " N", { a: "start", halo: true }));
