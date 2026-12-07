@@ -103,9 +103,14 @@ S["fiz11-hareket-kalkis-onde-arac"] = (s) => {
   if (k === 2) return yakala(s.a, s.v, s.d).vK;
   if (k === 3) return yakala(s.a, s.v, s.d).x;
   if (k === 4) return yakala(s.a, s.v, s.v * s.T0).x; // araç T0 s önce geçmiş: aradaki açıklık v·T0
-  return bisAz((a) => yakala(a, s.v, s.d).t, s.t, 0.01, 20);
+  // k5: iki araç da durgun kalkar; yetişme anına dek ikisini birlikte benzet, o andaki hız farkını ölç (d, t şablondan kullanılmaz)
+  const dt = 1e-4, d0 = s.d; let xK = 0, xL = d0, uK = 0, uL = 0;
+  for (let i = 0; i < 1e6 && xK < xL; i++) { xK += (uK + s.aK * dt / 2) * dt; uK += s.aK * dt; xL += (uL + s.aL * dt / 2) * dt; uL += s.aL * dt; }
+  return uK - uL;
 };
-S["yazili-hareket-kalkis-polis"] = { parts: { 0: (s) => yakala(s.a, s.v, s.d).t, 1: (s) => yakala(s.a, s.v, s.d).vK, 2: (s) => yakala(s.a, s.v, s.d).x } };
+// k3, k4: sabit hızlı araç T0 s önce geçmiş; kalkış anındaki açıklık v·T0 (d'yi şablondan değil T0'dan al)
+const polisD = (s) => (s.kurgu === 3 || s.kurgu === 4 ? s.v * s.T0 : s.d);
+S["yazili-hareket-kalkis-polis"] = { parts: { 0: (s) => yakala(s.a, s.v, polisD(s)).t, 1: (s) => yakala(s.a, s.v, polisD(s)).vK, 2: (s) => yakala(s.a, s.v, polisD(s)).x } };
 
 // ---- vektör aile 8: kutupsal gösterimle (büyüklük, açı) toplama; şablonların bileşen formüllerinden bağımsız ----
 const kutup = (x, y) => ({ r: Math.hypot(x, y), a: Math.atan2(y, x) });
