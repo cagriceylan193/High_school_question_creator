@@ -375,4 +375,93 @@
     });
   }
 
+
+  // ---------- ISKELET fiz11-momentum-kinetik-kolay (tools/iskelet.js, 2026-12-07): momentum ve kinetik enerji ilişkisi ----------
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    const tam = (e, d) => "abs(" + d + " * (" + e + ") - round(" + d + " * (" + e + "))) < 0.000001";
+    const BIL = (m) => 9 + 2.5 * Math.sqrt(m);                      // bilye yarıçapı kütleyle (ölçekli)
+    QB.add({
+      id: "fiz11-momentum-kinetik-kolay", subject: "fizik", topic: "momentum", grade: 11, level: 1,
+      aile: "momentum-kinetik",
+      unit: "",
+      scenarios: [
+        { // k1 kinetik enerji ve kütleden momentum (hava rayı arabası)
+          vars: { p: { values: [2, 4, 6, 8, 10, 12] }, m: { values: [0.5, 1, 2, 4] }, K: "p * p / (2 * m)" },
+          where: tam("K", 10),
+          answer: "p", decimals: 0, unit: "kg·m/s",
+          distractors: ["m * K", "sqrt(m * K)", "2 * m * K", "K / m"],
+          figure: (v, f) => { const s = f.svg(340, 112);
+            s.add(f.arabaDizisi({ x1: 14, x2: 326, yz: 92, araclar: [{ x: 170, tur: "cart", w: 60, h: 30, et: f.n(v.m) + " kg", v: "K = " + f.n(v.K) + " J", yon: 1, ok: 40 }] }));
+            return s; },
+          text: X((w) => w("Sürtünmesi önemsiz bir hava rayında hareket eden, kütlesi {m} kg olan bir arabanın kinetik enerjisi {K} J'dür. Arabanın momentumunun büyüklüğü kaç kg·m/s'dir?",
+            "A cart of mass {m} kg moving on a nearly frictionless air track has a kinetic energy of {K} J. What is the magnitude of the cart's momentum, in kg·m/s?",
+            "Ein Wagen der Masse {m} kg, der sich auf einer nahezu reibungsfreien Luftkissenbahn bewegt, hat eine kinetische Energie von {K} J. Wie groß ist der Betrag des Impulses des Wagens in kg·m/s?")),
+          steps: X((w) => [
+            w("K = p² / (2m) ilişkisinden p = √(2·m·K).", "From K = p² / (2m) we get p = √(2·m·K).", "Aus K = p² / (2m) folgt p = √(2·m·K)."),
+            w("p = √(2·{m}·{K}) = √{=2*m*K:1} = {p} kg·m/s.", "p = √(2·{m}·{K}) = √{=2*m*K:1} = {p} kg·m/s.", "p = √(2·{m}·{K}) = √{=2*m*K:1} = {p} kg·m/s.")]),
+        },
+        { // k2 aynı kinetik enerji, kütleler farklı: momentum
+          vars: { m1: { values: [0.5, 1, 2, 4] }, f: { values: [2, 3, 4] }, p1: { values: [2, 3, 4, 6] }, m2: "f * f * m1" },
+          answer: "f * p1", decimals: 0, unit: "kg·m/s",
+          distractors: ["f * f * p1", "p1 / f", "(f + 1) * p1", "sqrt(f) * p1"],
+          figure: (v, f) => { const s = f.svg(340, 120), y = 96, w1 = 34 + 9 * Math.sqrt(v.m1), w2 = 34 + 9 * Math.sqrt(v.m2), h1 = 22 + 5 * Math.sqrt(v.m1), h2 = 22 + 5 * Math.sqrt(v.m2);
+            s.add(f.zemin("plain", 14, 326, y), f.rect(60, y - h1, w1, h1, "obj", 2), f.text(60 + w1 / 2, y - h1 / 2 + 4, f.n(v.m1) + " kg", { size: 11, halo: true }), f.arrow(60 + w1 + 6, y - h1 / 2, 60 + w1 + 40, y - h1 / 2, "acc", 7), f.text(95, 22, "p₁ = " + f.n(v.p1) + " kg·m/s", { halo: true, size: 12 }),
+              f.rect(220, y - h2, w2, h2, "obj", 2), f.text(220 + w2 / 2, y - h2 / 2 + 4, f.n(v.m2) + " kg", { size: 11, halo: true }), f.arrow(220 + w2 + 6, y - h2 / 2, 220 + w2 + 40, y - h2 / 2, "acc", 7), f.text(255, 22, "p₂ = ?", { halo: true, size: 12 }), f.text(170, 54, FC(f, "aynı K", "same K", "gleiches K"), { cls: "mut", halo: true, size: 12 }));
+            return s; },
+          text: X((w) => w("Kütleleri {m1} kg ve {m2} kg olan iki metal blok, sürtünmesiz bir yüzeyde aynı kinetik enerjiyle hareket ediyor. Hafif bloğun momentumunun büyüklüğü {p1} kg·m/s olduğuna göre ağır bloğun momentumunun büyüklüğü kaç kg·m/s'dir?",
+            "Two metal blocks of masses {m1} kg and {m2} kg move on a frictionless surface with the same kinetic energy. The lighter block has a momentum of magnitude {p1} kg·m/s. What is the magnitude of the momentum of the heavier block, in kg·m/s?",
+            "Zwei Metallblöcke der Massen {m1} kg und {m2} kg bewegen sich auf einer reibungsfreien Fläche mit der gleichen kinetischen Energie. Der leichtere Block hat einen Impuls vom Betrag {p1} kg·m/s. Wie groß ist der Betrag des Impulses des schwereren Blocks in kg·m/s?")),
+          steps: X((w) => [
+            w("Aynı K için p = √(2mK) ∝ √m: p₂ / p₁ = √(m₂ / m₁) = √({m2} / {m1}) = {f}.", "For the same K, p = √(2mK) ∝ √m: p₂ / p₁ = √(m₂ / m₁) = √({m2} / {m1}) = {f}.", "Bei gleichem K gilt p = √(2mK) ∝ √m: p₂ / p₁ = √(m₂ / m₁) = √({m2} / {m1}) = {f}."),
+            w("p₂ = {f} · {p1} = {=f*p1:0} kg·m/s.", "p₂ = {f} · {p1} = {=f*p1:0} kg·m/s.", "p₂ = {f} · {p1} = {=f*p1:0} kg·m/s.")]),
+        },
+        { // k3 aynı momentum, kütleler farklı: kinetik enerji
+          vars: { K1: { values: [20, 30, 40, 60, 80] }, m1: { values: [1, 2, 3, 4] }, f: { values: [2, 3, 4] }, m2: "f * m1" },
+          answer: "K1 / f", decimals: 1, unit: "J",
+          distractors: ["K1 * f", "K1 / (f * f)", "K1 * f * f", "K1"],
+          figure: (v, f) => { const s = f.svg(340, 120);
+            s.add(f.arabaDizisi({ x1: 14, x2: 326, yz: 96, zemin: "buz", araclar: [{ x: 90, tur: "sled", w: 46 + 6 * v.m1, h: 28, et: f.n(v.m1) + " kg", v: "K₁ = " + f.n(v.K1) + " J", yon: 1, ok: 36 }, { x: 250, tur: "sled", w: 46 + 6 * v.m2, h: 28, et: f.n(v.m2) + " kg", v: "K₂ = ?", yon: 1, ok: 36 }] }), f.text(170, 16, FC(f, "aynı p", "same p", "gleiches p"), { cls: "mut", halo: true, size: 12 }));
+            return s; },
+          text: X((w) => w("Kütleleri {m1} kg ve {m2} kg olan iki kızak, sürtünmesiz bir buz pistinde aynı büyüklükte momentumla kayıyor. Hafif kızağın kinetik enerjisi {K1} J olduğuna göre ağır kızağın kinetik enerjisi kaç J'dür?",
+            "Two sleds of masses {m1} kg and {m2} kg glide on a frictionless ice rink with momenta of the same magnitude. The lighter sled has a kinetic energy of {K1} J. What is the kinetic energy of the heavier sled, in J?",
+            "Zwei Schlitten der Massen {m1} kg und {m2} kg gleiten auf einer reibungsfreien Eisfläche mit Impulsen gleichen Betrags. Der leichtere Schlitten hat eine kinetische Energie von {K1} J. Wie groß ist die kinetische Energie des schwereren Schlittens in J?")),
+          steps: X((w) => [
+            w("Aynı p için K = p² / (2m) ∝ 1/m: K₂ / K₁ = m₁ / m₂ = {m1} / {m2}.", "For the same p, K = p² / (2m) ∝ 1/m: K₂ / K₁ = m₁ / m₂ = {m1} / {m2}.", "Bei gleichem p gilt K = p² / (2m) ∝ 1/m: K₂ / K₁ = m₁ / m₂ = {m1} / {m2}."),
+            w("K₂ = {K1} · {m1} / {m2} = {=K1/f:1} J.", "K₂ = {K1} · {m1} / {m2} = {=K1/f:1} J.", "K₂ = {K1} · {m1} / {m2} = {=K1/f:1} J.")]),
+        },
+        { // k4 otomobil: momentum ve kütleden kinetik enerji (kJ)
+          vars: { p: { values: [20000, 30000, 40000] }, m: { values: [1000, 1250, 1600, 2000] } },
+          where: "p / m <= 35 and " + tam("p * p / (2 * m) / 1000", 10),
+          answer: "p * p / (2 * m) / 1000", decimals: 1, unit: "kJ",
+          distractors: ["p * p / m / 1000", "p * p / (2 * m)", "p * p / (4 * m) / 1000", "p * m / 2000"],
+          figure: (v, f) => { const s = f.svg(340, 112), y = 92;
+            s.add(f.zemin("plain", 14, 326, y), f.car(120, y - 4, 70, ""), f.arrow(204, y - 20, 262, y - 20, "acc", 8), f.text(160, 20, f.n(v.m) + " kg", { halo: true, size: 12 }), f.text(240, 36, "p = " + f.n(v.p) + " N·s", { halo: true, size: 12 }));
+            return s; },
+          text: X((w) => w("Düz bir yolda giden, kütlesi {m} kg olan bir otomobilin momentumunun büyüklüğü {p} N·s'dir. Otomobilin kinetik enerjisi kaç kJ'dür?",
+            "A car of mass {m} kg travelling along a straight road has a momentum of magnitude {p} N·s. What is its kinetic energy, in kJ?",
+            "Ein Auto der Masse {m} kg fährt auf einer geraden Straße und hat einen Impuls vom Betrag {p} N·s. Wie groß ist seine kinetische Energie in kJ?")),
+          steps: X((w) => [
+            w("K = p² / (2m) (v = p / m = {=p/m:1} m/s).", "K = p² / (2m) (v = p / m = {=p/m:1} m/s).", "K = p² / (2m) (v = p / m = {=p/m:1} m/s)."),
+            w("K = {p}² / (2·{m}) = {=p*p/(2*m):0} J = {=p*p/(2*m)/1000:1} kJ.", "K = {p}² / (2·{m}) = {=p*p/(2*m):0} J = {=p*p/(2*m)/1000:1} kJ.", "K = {p}² / (2·{m}) = {=p*p/(2*m):0} J = {=p*p/(2*m)/1000:1} kJ.")]),
+        },
+        { // k5 aynı kütle, momentum oranı: kinetik enerji
+          vars: { K1: { values: [2, 4, 5, 8, 10] }, f: { values: [2, 3] }, m: { values: [1, 2, 4] } },
+          answer: "K1 * f * f", decimals: 0, unit: "J",
+          distractors: ["K1 * f", "K1 / f", "K1 * f * f * f", "K1 * f * f / 2"],
+          figure: (v, f) => { const s = f.svg(340, 120), y = 96, w = 34 + 9 * Math.sqrt(v.m), h = 22 + 5 * Math.sqrt(v.m);
+            s.add(f.zemin("plain", 14, 326, y), f.rect(50, y - h, w, h, "obj", 2), f.text(50 + w / 2, y - h / 2 + 4, f.n(v.m) + " kg", { size: 11, halo: true }), f.arrow(50 + w + 6, y - h / 2, 50 + w + 36, y - h / 2, "acc", 7), f.text(85, 22, "p₁, K₁ = " + f.n(v.K1) + " J", { halo: true, size: 12 }),
+              f.rect(200, y - h, w, h, "obj", 2), f.text(200 + w / 2, y - h / 2 + 4, f.n(v.m) + " kg", { size: 11, halo: true }), f.arrow(200 + w + 6, y - h / 2, 200 + w + 6 + 30 * v.f, y - h / 2, "acc", 7), f.text(245, 22, "p₂ = " + f.n(v.f) + "·p₁, K₂ = ?", { halo: true, size: 12 }));
+            return s; },
+          text: X((w) => w("Kütleleri eşit ({m} kg) iki özdeş blok, sürtünmesiz bir zeminde kayıyor. Birinci bloğun kinetik enerjisi {K1} J'dür. İkinci bloğun momentumunun büyüklüğü birinci bloğunkinin {f} katı olduğuna göre ikinci bloğun kinetik enerjisi kaç J'dür?",
+            "Two identical blocks of equal mass ({m} kg) slide on a frictionless floor. The first block has a kinetic energy of {K1} J. The magnitude of the second block's momentum is {f} times that of the first. What is the kinetic energy of the second block, in J?",
+            "Zwei gleiche Blöcke gleicher Masse ({m} kg) gleiten auf einem reibungsfreien Boden. Der erste Block hat eine kinetische Energie von {K1} J. Der Betrag des Impulses des zweiten Blocks ist das {f}-Fache von dem des ersten. Wie groß ist die kinetische Energie des zweiten Blocks in J?")),
+          steps: X((w) => [
+            w("Kütle aynıysa K = p² / (2m) ∝ p²: p₂ = {f}·p₁ ⇒ K₂ / K₁ = {f}² = {=f*f:0}.", "For equal masses K = p² / (2m) ∝ p²: p₂ = {f}·p₁ ⇒ K₂ / K₁ = {f}² = {=f*f:0}.", "Bei gleicher Masse gilt K = p² / (2m) ∝ p²: p₂ = {f}·p₁ ⇒ K₂ / K₁ = {f}² = {=f*f:0}."),
+            w("K₂ = {=f*f:0} · {K1} = {=K1*f*f:0} J.", "K₂ = {=f*f:0} · {K1} = {=K1*f*f:0} J.", "K₂ = {=f*f:0} · {K1} = {=K1*f*f:0} J.")]),
+        },
+      ],
+    });
+  }
+
 })();

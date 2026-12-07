@@ -643,4 +643,5 @@ QB.curriculum({
   "fiz11-momentum-akis-orta": 12,  // FİZ.12.1.3 itme–momentum (Maarif 12): sürekli akış, ters sorular
   "fiz11-momentum-sistem-kolay": 12,  // FİZ.12.1.4 momentumun korunumu (Maarif 12): sistemin toplam momentumu ve kütle merkezi hızı
   "fiz11-momentum-sistem-orta": 12,  // FİZ.12.1.4 momentumun korunumu (Maarif 12): toplam momentum / kütle merkezi, ters sorular
+  "fiz11-momentum-kinetik-kolay": 12,  // FİZ.12.1.3 momentum ile kinetik enerji ilişkisi (Maarif 12)
 });

@@ -49,4 +49,16 @@ S["fiz11-momentum-sistem-orta"] = (s) => {
   const P = (s.M + s.m) * s.v + s.m * s.u; let lo = 0, hi = 100; for (let i = 0; i < 300; i++) { const u = (lo + hi) / 2; if (s.M * s.v + s.m * (s.v + u) < P) lo = u; else hi = u; } return lo;
 };
 
+// bağımsız çözüm: kütle ve hız üzerinden (K = ½mv², p = mv) hızlar sayısal bulunarak; ikiye bölme ile hız çözülür
+S["fiz11-momentum-kinetik-kolay"] = (s) => {
+  const k = s.kurgu, KE = (m, v) => 0.5 * m * v * v, P = (m, v) => m * v;
+  const hizdanK = (m, K) => { let lo = 0, hi = 1e6; for (let i = 0; i < 300; i++) { const v = (lo + hi) / 2; if (KE(m, v) < K) lo = v; else hi = v; } return lo; };
+  const hizdanP = (m, p) => p / m;
+  if (k === 1) { const K = s.p * s.p / (2 * s.m); return P(s.m, hizdanK(s.m, K)); }
+  if (k === 2) { const m2 = s.f * s.f * s.m1, v1 = hizdanP(s.m1, s.p1), K = KE(s.m1, v1); return P(m2, hizdanK(m2, K)); }
+  if (k === 3) { const m2 = s.f * s.m1, v1 = Math.sqrt(2 * s.K1 / s.m1), p = P(s.m1, v1); return KE(m2, p / m2); }
+  if (k === 4) { const v = s.p / s.m; return KE(s.m, v) / 1000; }
+  const v1 = Math.sqrt(2 * s.K1 / s.m); return KE(s.m, s.f * v1);
+};
+
 module.exports = S;
