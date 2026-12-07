@@ -42,15 +42,16 @@
   }
   // gezegen merkezli iki yörünge: K (yarıçap r) solda, L (yarıçap n·r, kütle a·m) sağda; et2: L yörünge yarıçapı etiketi
   function ikiYorunge(f, o) {
-    const n = o.n, a = o.a || 1, r1 = Math.min(40, 62 / n), r2 = r1 * n, s = f.svg(340, 190), cx = 170, cy = 104, Rp = 8;
+    const n = o.olcekYok ? 2.5 : o.n, a = o.a || 1, r1 = Math.min(40, 62 / n), r2 = r1 * n, s = f.svg(340, 190), cx = 170, cy = 104, Rp = (o.M || "M").length > 2 ? 8 : 11;
     const sK = 4, sL = 4 * Math.cbrt(a), uz = (o.M || "M").length > 2;
     s.add(f.yorunge(cx, cy, r1), f.yorunge(cx, cy, r2), f.gezegen(cx, cy, Rp, uz ? "" : (o.M || "M")),
-      f.line(cx, cy, cx - r1 + sK, cy, "dash"), f.line(cx, cy, cx + r2 - sL, cy, "dash"),
+      f.line(cx - Rp, cy, cx - r1 + sK, cy, "dash"), f.line(cx + Rp, cy, cx + r2 - sL, cy, "dash"),
       f.gezegen(cx - r1, cy, sK, "", {}), f.gezegen(cx + r2, cy, sL, "", {}),
       // etiketler yörüngelerin dışında (üst köşeler), ince çizgiyle uydulara bağlı
       f.text(8, 18, o.adK || "K", { cls: "b", halo: true, a: "start" }), f.line(20, 25, cx - r1 - 1, cy - sK - 1, "thin"),
       f.text(332, 18, o.adL || "L", { cls: "b", halo: true, a: "end" }), f.line(320, 25, cx + r2 + sL * 0.7, cy - sL * 0.7, "thin"));
-    if (uz) s.add(f.text(cx, cy + r2 + 16, o.M, { cls: "b", halo: true }));
+    if (uz) s.add(f.text(cx, cy + Rp + 12, o.M, { cls: "b", halo: true }));
+    if (o.olcekYok) s.add(f.text(332, 182, FC(f, "x ölçekli değil", "x not to scale", "x nicht maßstäblich"), { a: "end", cls: "mut", halo: true }));
     return s;
   }
 
@@ -182,7 +183,7 @@
         where: ["abs(r1 / sqrt(k) - round(r1 / sqrt(k))) < 0.000001", ...DW("r1 / sqrt(k)", ["r1 / k", "r1 * sqrt(k)", "r1 / (k - 1)", "r1 * (1 - 1 / sqrt(k))"]).slice(1)],
         answer: "r1 / sqrt(k)", unit: "km", decimals: 0,
         distractors: ["r1 / k", "r1 * sqrt(k)", "r1 / (k - 1)", "r1 * (1 - 1 / sqrt(k))"],
-        figure: (v, f) => ikiYorunge(f, { n: Math.sqrt(v.k), M: "Mars", adK: FC(f, "son: x = ?", "final: x = ?", "Ende: x = ?"), adL: FC(f, "ilk: r₁ = ", "initial: r₁ = ", "Anfang: r₁ = ") + f.$("r1") + " km" }),
+        figure: (v, f) => ikiYorunge(f, { n: Math.sqrt(v.k), M: "Mars", olcekYok: true, adK: FC(f, "son: x = ?", "final: x = ?", "Ende: x = ?"), adL: FC(f, "ilk: r₁ = ", "initial: r₁ = ", "Anfang: r₁ = ") + f.$("r1") + " km" }),
         text: X((w) => w("Mars'ın çevresinde dairesel yörüngede dolanan bir uydunun gezegen merkezine uzaklığı {r1} km iken Mars'ın uyduya uyguladığı çekim kuvveti F'dir. Uydu daha alçak bir yörüngeye indirilince bu kuvvet {k} F oluyor (uydunun kütlesi değişmemiştir). Yeni yörünge yarıçapı kaç km'dir?",
           "A satellite orbits Mars on a circular orbit {r1} km from the planet's centre, where Mars pulls on it with a force F. After it is lowered to a smaller orbit the force is {k} F (the satellite's mass is unchanged). What is the new orbital radius, in km?",
           "Ein Satellit umkreist den Mars auf einer Kreisbahn im Abstand {r1} km vom Mittelpunkt des Planeten; der Mars zieht ihn mit der Kraft F an. Nachdem er auf eine kleinere Bahn abgesenkt wurde, beträgt die Kraft {k} F (die Masse des Satelliten ist unverändert). Wie groß ist der neue Bahnradius in km?")),
@@ -196,7 +197,7 @@
         where: DW("sqrt(a / c)", ["a / c", "sqrt(a * c)", "a * c", "1 / sqrt(a / c)"]),
         answer: "sqrt(a / c)",
         distractors: ["a / c", "sqrt(a * c)", "a * c", "1 / sqrt(a / c)"],
-        figure: (v, f) => ikiYorunge(f, { n: Math.sqrt(v.a / v.c), a: v.a, adK: "K (m), r", adL: "L (" + f.$("a") + " m), x = ?" }),
+        figure: (v, f) => ikiYorunge(f, { n: Math.sqrt(v.a / v.c), a: v.a, olcekYok: true, adK: "K (m), r", adL: "L (" + f.$("a") + " m), x = ?" }),
         text: X((w) => w("Aynı gezegenin çevresinde K ve L uyduları dairesel yörüngelerde dolanıyor. L'nin kütlesi K'nin kütlesinin {a} katıdır ve gezegenin L'ye uyguladığı çekim kuvveti, K'ye uyguladığı çekim kuvvetinin {c} katıdır. L'nin yörünge yarıçapı K'ninkinin kaç katıdır?",
           "Satellites K and L orbit the same planet on circular orbits. The mass of L is {a} times that of K, and the planet pulls on L with {c} times the force it exerts on K. How many times the orbital radius of K is the orbital radius of L?",
           "Die Satelliten K und L umkreisen denselben Planeten auf Kreisbahnen. Die Masse von L ist das {a}-Fache der Masse von K, und der Planet zieht L mit dem {c}-Fachen der Kraft an, mit der er K anzieht. Das Wievielfache des Bahnradius von K ist der Bahnradius von L?")),
