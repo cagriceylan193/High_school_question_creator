@@ -574,6 +574,89 @@
     });
   }
 
+
+  // ---------- C2) ZOR: iki adımda geçen elektron sayısı ----------
+  {
+    const E = (w) => w("(e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)", "(e = 1.6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)", "(e = 1,6·10<sup>−19</sup> C; 1 nC = 10<sup>−9</sup> C)");
+    QB.add({
+      id: "fiz10-kure-elektron-gecisi-iki-adim", subject: "fizik", topic: "elektrostatik", grade: 10, level: 3,
+      aile: AILE_C, unit: BIRIM_E,
+      scenarios: [
+        { // k1 K (−a), L (+b), M nötr: K–L, sonra L–M; L'den M'ye geçen elektron
+          vars: { a: { values: [8, 12, 16, 20] }, b: { values: [4, 8, 12] }, qa: "round(16 * a) / 10", qb: "round(16 * b) / 10" },
+          where: "a > b",
+          answer: "(a - b) / 4",
+          distractors: ["(a - b) / 2", "(a + b) / 4", "(a - b) / 8", "a / 4", "b / 4"],
+          figure: (v, f) => kureFig(f, [{ x: 60, q: "−", et: "K", lab: labn(f, "qa", -1) }, { x: 170, q: "+", et: "L", lab: labn(f, "qb", 1) }, { x: 280, q: "", et: "M", lab: labn(f, "", 0) }]),
+          text: X((w) => w("Yalıtkan ayaklı özdeş iletken K, L ve M kürelerinin yükleri şekilde verilmiştir. Önce K ile L dokundurulup ayrılıyor, ardından L ile M dokundurulup ayrılıyor. Buna göre ikinci dokunmada L'den M'ye geçen elektron sayısı kaç ×10<sup>10</sup>'dur? " + E(w),
+            "The charges of the identical conducting spheres K, L and M on insulating stands are given in the figure. First K and L are touched and separated, then L and M are touched and separated. How many electrons, in units of 10<sup>10</sup>, pass from L to M in the second contact? " + E(w),
+            "Die Ladungen der gleichen leitenden Kugeln K, L und M auf isolierenden Ständern sind in der Abbildung angegeben. Zuerst werden K und L in Kontakt gebracht und getrennt, dann L und M. Wie viele Elektronen, in Einheiten von 10<sup>10</sup>, gehen im zweiten Kontakt von L auf M über? " + E(w))),
+          steps: X((w) => [
+            w("K–L: toplam −{qa} + {qb} = −{=(qa-qb):1} nC eşit paylaşılır; K = L = −{=(qa-qb)/2:1} nC.", "K–L: the total −{qa} + {qb} = −{=(qa-qb):1} nC is shared equally; K = L = −{=(qa-qb)/2:1} nC.", "K–L: Die Summe −{qa} + {qb} = −{=(qa-qb):1} nC wird gleichmäßig verteilt; K = L = −{=(qa-qb)/2:1} nC."),
+            w("L–M: −{=(qa-qb)/2:1} nC yüksüz M ile paylaşılır; M = −{=(qa-qb)/4:1} nC. L'den M'ye geçen yük {=(qa-qb)/4:1} nC'tur.", "L–M: the −{=(qa-qb)/2:1} nC is shared with the uncharged M; M = −{=(qa-qb)/4:1} nC. The charge passing from L to M is {=(qa-qb)/4:1} nC.", "L–M: Die −{=(qa-qb)/2:1} nC werden mit der ungeladenen M geteilt; M = −{=(qa-qb)/4:1} nC. Von L nach M fließt eine Ladung von {=(qa-qb)/4:1} nC."),
+            w("N = {=(qa-qb)/4:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=(a-b)/4}·10<sup>10</sup> elektron.", "N = {=(qa-qb)/4:1}·10<sup>−9</sup> / (1.6·10<sup>−19</sup>) = {=(a-b)/4}·10<sup>10</sup> electrons.", "N = {=(qa-qb)/4:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=(a-b)/4}·10<sup>10</sup> Elektronen."),
+          ]),
+        },
+        { // k2 K (+a), L (−b): dokunma, sonra K topraklanır; topraktan K'ye geçen elektron
+          vars: { a: { values: [8, 12, 16, 20, 24] }, b: { values: [2, 4, 6, 8] }, qa: "round(16 * a) / 10", qb: "round(16 * b) / 10" },
+          answer: "(a - b) / 2",
+          distractors: ["(a + b) / 2", "a - b", "(a - b) / 4", "a / 2", "b / 2"],
+          figure: (v, f) => kureFig(f, [{ x: 90, q: "+", et: "K", lab: labn(f, "qa", 1) }, { x: 250, q: "−", et: "L", lab: labn(f, "qb", -1) }], { zemin: 0 }),
+          text: X((w) => w("Yalıtkan ayaklı özdeş iletken K ve L kürelerinin yükleri +{qa} nC ve −{qb} nC'tur. Küreler dokundurulup ayrılıyor; ardından K küresi, şekildeki gibi topraklanıp tamamen boşalıyor. Buna göre topraktan K'ye geçen elektron sayısı kaç ×10<sup>10</sup>'dur? " + E(w),
+            "The identical conducting spheres K and L on insulating stands carry +{qa} nC and −{qb} nC. They are touched and separated; then K is earthed as shown and discharges completely. How many electrons, in units of 10<sup>10</sup>, pass from the earth to K? " + E(w),
+            "Die gleichen leitenden Kugeln K und L auf isolierenden Ständern tragen +{qa} nC und −{qb} nC. Sie werden in Kontakt gebracht und getrennt; danach wird K wie gezeigt geerdet und entlädt sich vollständig. Wie viele Elektronen, in Einheiten von 10<sup>10</sup>, gehen von der Erde auf K über? " + E(w))),
+          steps: X((w) => [
+            w("K–L: toplam {qa} − {qb} = {=qa-qb:1} nC eşit paylaşılır; K = L = +{=(qa-qb)/2:1} nC.", "K–L: the total {qa} − {qb} = {=qa-qb:1} nC is shared equally; K = L = +{=(qa-qb)/2:1} nC.", "K–L: Die Summe {qa} − {qb} = {=qa-qb:1} nC wird gleichmäßig verteilt; K = L = +{=(qa-qb)/2:1} nC."),
+            w("K pozitif (elektron eksiği): topraklanınca topraktan K'ye {=(qa-qb)/2:1} nC'luk negatif yük (elektron) gelir.", "K is positive (electron deficit): when earthed, {=(qa-qb)/2:1} nC of negative charge (electrons) flows from the earth to K.", "K ist positiv (Elektronenmangel): Beim Erden fließt eine negative Ladung von {=(qa-qb)/2:1} nC (Elektronen) von der Erde auf K."),
+            w("N = {=(qa-qb)/2:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=(a-b)/2}·10<sup>10</sup> elektron.", "N = {=(qa-qb)/2:1}·10<sup>−9</sup> / (1.6·10<sup>−19</sup>) = {=(a-b)/2}·10<sup>10</sup> electrons.", "N = {=(qa-qb)/2:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=(a-b)/2}·10<sup>10</sup> Elektronen."),
+          ]),
+        },
+        { // k3 K (−a), L (−b), M (+c): K–L, sonra L–M; M'ye gelen elektron
+          vars: { a: { values: [4, 8, 12] }, b: { values: [4, 8, 12] }, c: { values: [4, 8, 12, 16] }, qa: "round(16 * a) / 10", qb: "round(16 * b) / 10", qc: "round(16 * c) / 10" },
+          answer: "(2 * c + a + b) / 4",
+          distractors: ["(c + a + b) / 4", "(2 * c + a + b) / 2", "(2 * c + a + b) / 8", "(c + a) / 2", "(a + b) / 4"],
+          figure: (v, f) => kureFig(f, [{ x: 60, q: "−", et: "K", lab: labn(f, "qa", -1) }, { x: 170, q: "−", et: "L", lab: labn(f, "qb", -1) }, { x: 280, q: "+", et: "M", lab: labn(f, "qc", 1) }]),
+          text: X((w) => w("Şekilde yükleri verilen özdeş iletken ve yalıtkan ayaklı K, L, M kürelerinden önce K ile L, sonra L ile M birer kez dokundurulup ayrılıyor. Buna göre ikinci dokunmada M'ye geçen toplam elektron sayısı kaç ×10<sup>10</sup>'dur? " + E(w),
+            "Of the identical conducting spheres K, L and M on insulating stands with the charges shown, first K and L and then L and M are touched once each and separated. How many electrons in total, in units of 10<sup>10</sup>, pass onto M in the second contact? " + E(w),
+            "Von den gleichen leitenden Kugeln K, L und M auf isolierenden Ständern mit den gezeigten Ladungen werden zuerst K und L, dann L und M je einmal in Kontakt gebracht und getrennt. Wie viele Elektronen, in Einheiten von 10<sup>10</sup>, gehen im zweiten Kontakt insgesamt auf M über? " + E(w))),
+          steps: X((w) => [
+            w("K–L: toplam −{qa} − {qb} = −{=qa+qb:1} nC eşit paylaşılır; L = −{=(qa+qb)/2:1} nC.", "K–L: the total −{qa} − {qb} = −{=qa+qb:1} nC is shared equally; L = −{=(qa+qb)/2:1} nC.", "K–L: Die Summe −{qa} − {qb} = −{=qa+qb:1} nC wird gleichmäßig verteilt; L = −{=(qa+qb)/2:1} nC."),
+            w("L–M: toplam −{=(qa+qb)/2:1} + {qc} = {=qc-(qa+qb)/2:1} nC eşit paylaşılır; M'nin son yükü {=(qc-(qa+qb)/2)/2:1} nC olur.", "L–M: the total −{=(qa+qb)/2:1} + {qc} = {=qc-(qa+qb)/2:1} nC is shared equally; the final charge of M is {=(qc-(qa+qb)/2)/2:1} nC.", "L–M: Die Summe −{=(qa+qb)/2:1} + {qc} = {=qc-(qa+qb)/2:1} nC wird gleichmäßig verteilt; die Endladung von M beträgt {=(qc-(qa+qb)/2)/2:1} nC."),
+            w("M'nin yükü +{qc} nC'tan {=(qc-(qa+qb)/2)/2:1} nC'a iner: M'ye {=qc-(qc-(qa+qb)/2)/2:1} nC'luk negatif yük (elektron) geçer. N = {=qc-(qc-(qa+qb)/2)/2:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=(2*c+a+b)/4}·10<sup>10</sup> elektron.", "M goes from +{qc} nC to {=(qc-(qa+qb)/2)/2:1} nC: {=qc-(qc-(qa+qb)/2)/2:1} nC of negative charge (electrons) moves onto M. N = {=qc-(qc-(qa+qb)/2)/2:1}·10<sup>−9</sup> / (1.6·10<sup>−19</sup>) = {=(2*c+a+b)/4}·10<sup>10</sup> electrons.", "M geht von +{qc} nC auf {=(qc-(qa+qb)/2)/2:1} nC: Es gehen {=qc-(qc-(qa+qb)/2)/2:1} nC negative Ladung (Elektronen) auf M über. N = {=qc-(qc-(qa+qb)/2)/2:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=(2*c+a+b)/4}·10<sup>10</sup> Elektronen."),
+          ]),
+        },
+        { // k4 K (−a), L (+b): K topraklanır, sonra K–L; K'dan çıkan toplam elektron
+          vars: { a: { values: [4, 6, 8, 10, 12] }, b: { values: [4, 8, 12] }, qa: "round(16 * a) / 10", qb: "round(16 * b) / 10" },
+          answer: "a + b / 2",
+          distractors: ["a", "a + b", "a - b / 2", "a / 2 + b / 2", "b / 2"],
+          figure: (v, f) => kureFig(f, [{ x: 90, q: "−", et: "K", lab: labn(f, "qa", -1) }, { x: 250, q: "+", et: "L", lab: labn(f, "qb", 1) }], { zemin: 0 }),
+          text: X((w) => w("Yalıtkan ayaklı özdeş iletken K ve L kürelerinin yükleri −{qa} nC ve +{qb} nC'tur. Önce K küresi şekildeki gibi topraklanıp bağlantı kesiliyor, sonra K ile L dokundurulup ayrılıyor. Buna göre bu iki işlemde K'dan çıkan toplam elektron sayısı kaç ×10<sup>10</sup>'dur? " + E(w),
+            "The identical conducting spheres K and L on insulating stands carry −{qa} nC and +{qb} nC. First K is earthed as shown and the connection is removed, then K and L are touched and separated. How many electrons in total, in units of 10<sup>10</sup>, leave K in these two steps? " + E(w),
+            "Die gleichen leitenden Kugeln K und L auf isolierenden Ständern tragen −{qa} nC und +{qb} nC. Zuerst wird K wie gezeigt geerdet und die Verbindung entfernt, dann werden K und L in Kontakt gebracht und getrennt. Wie viele Elektronen, in Einheiten von 10<sup>10</sup>, verlassen K in diesen beiden Schritten insgesamt? " + E(w))),
+          steps: X((w) => [
+            w("Topraklanınca K'nin −{qa} nC'luk fazlası toprağa gider: K = 0; ilk adımda K'dan {qa} nC'luk yük çıkar.", "When earthed, K's −{qa} nC surplus flows to the earth: K = 0; in the first step a charge of {qa} nC leaves K.", "Beim Erden fließt der Überschuss von −{qa} nC von K zur Erde: K = 0; im ersten Schritt verlässt eine Ladung von {qa} nC die Kugel K."),
+            w("K (0) ile L (+{qb} nC) dokunur: her biri +{=qb/2:1} nC olur; K'nin yükü 0'dan +{=qb/2:1} nC'a çıktığı için K'dan {=qb/2:1} nC'luk negatif yük (elektron) L'ye geçer.", "K (0) touches L (+{qb} nC): each gets +{=qb/2:1} nC; since K's charge rises from 0 to +{=qb/2:1} nC, {=qb/2:1} nC of negative charge (electrons) moves from K to L.", "K (0) berührt L (+{qb} nC): Jede erhält +{=qb/2:1} nC; da die Ladung von K von 0 auf +{=qb/2:1} nC steigt, wandern {=qb/2:1} nC negative Ladung (Elektronen) von K zu L."),
+            w("Toplam yük {=qa+qb/2:1} nC; N = {=qa+qb/2:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=a+b/2}·10<sup>10</sup> elektron.", "Total charge {=qa+qb/2:1} nC; N = {=qa+qb/2:1}·10<sup>−9</sup> / (1.6·10<sup>−19</sup>) = {=a+b/2}·10<sup>10</sup> electrons.", "Gesamtladung {=qa+qb/2:1} nC; N = {=qa+qb/2:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=a+b/2}·10<sup>10</sup> Elektronen."),
+          ]),
+        },
+        { // k5 K (−a), L, M nötr: K–L, sonra K–M; M'nin son elektron fazlası
+          vars: { a: { values: [8, 12, 16, 20, 24] }, qa: "round(16 * a) / 10" },
+          answer: "a / 4",
+          distractors: ["a / 2", "a / 8", "a / 4 + 1", "3 * a / 4", "a"],
+          figure: (v, f) => kureFig(f, [{ x: 60, q: "−", et: "K", lab: labn(f, "qa", -1) }, { x: 170, q: "", et: "L", lab: labn(f, "", 0) }, { x: 280, q: "", et: "M", lab: labn(f, "", 0) }]),
+          text: X((w) => w("Yalıtkan ayaklı özdeş iletken K, L ve M kürelerinden yalnız K, −{qa} nC yüklüdür. K önce L ile, sonra M ile dokundurulup her seferinde ayrılıyor. Buna göre M küresinde son durumda kaç ×10<sup>10</sup> fazla elektron bulunur? " + E(w),
+            "Of the identical conducting spheres K, L and M on insulating stands only K is charged, with −{qa} nC. K is touched first to L and then to M, separating each time. How many surplus electrons, in units of 10<sup>10</sup>, are on sphere M in the end? " + E(w),
+            "Von den gleichen leitenden Kugeln K, L und M auf isolierenden Ständern ist nur K geladen, mit −{qa} nC. K wird zuerst mit L und dann mit M in Kontakt gebracht und jedes Mal getrennt. Wie viele überschüssige Elektronen, in Einheiten von 10<sup>10</sup>, befinden sich am Ende auf der Kugel M? " + E(w))),
+          steps: X((w) => [
+            w("K–L: −{qa} nC eşit paylaşılır; K = L = −{=qa/2:1} nC.", "K–L: the −{qa} nC is shared equally; K = L = −{=qa/2:1} nC.", "K–L: Die −{qa} nC werden gleichmäßig verteilt; K = L = −{=qa/2:1} nC."),
+            w("K–M: K'nin −{=qa/2:1} nC'ı yüksüz M ile paylaşılır; M = −{=qa/4:1} nC.", "K–M: K's −{=qa/2:1} nC is shared with the uncharged M; M = −{=qa/4:1} nC.", "K–M: Die −{=qa/2:1} nC von K werden mit der ungeladenen M geteilt; M = −{=qa/4:1} nC."),
+            w("Fazla elektron sayısı N = {=qa/4:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=a/4}·10<sup>10</sup>.", "Surplus electrons N = {=qa/4:1}·10<sup>−9</sup> / (1.6·10<sup>−19</sup>) = {=a/4}·10<sup>10</sup>.", "Überschüssige Elektronen N = {=qa/4:1}·10<sup>−9</sup> / (1,6·10<sup>−19</sup>) = {=a/4}·10<sup>10</sup>."),
+          ]),
+        },
+      ],
+    });
+  }
+
   // __SON__
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

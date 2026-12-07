@@ -102,5 +102,15 @@ S["fiz10-kure-dokunma-elektron-gecisi"] = (s) => {
   const b = { K: s.a, L: 0, M: 0 }; const m = el(b).T("K", "L", "M"); return b.K - m.y.K;
 };
 
+S["fiz10-kure-elektron-gecisi-iki-adim"] = (s) => {
+  // bağımsız: tam sayı elektron fazlası (negatif = elektron eksiği); geçişler adım adım sayılır
+  const k = s.kurgu;
+  if (k === 1) { const m = el({ K: s.a, L: -s.b, M: 0 }).T("K", "L"); const L1 = m.y.L; m.T("L", "M"); return L1 - m.y.L; }
+  if (k === 2) { const m = el({ K: -s.a, L: s.b }).T("K", "L"); const once = m.y.K; m.G("K"); return m.y.K - once; } // K elektron eksiği; toprak verir → fark = gelen elektron (negatif eksikten 0'a)
+  if (k === 3) { const m = el({ K: s.a, L: s.b, M: -s.c }).T("K", "L"); const M0 = m.y.M; m.T("L", "M"); return m.y.M - M0; }
+  if (k === 4) { const m = el({ K: s.a, L: -s.b }); const e0 = m.y.K; m.G("K"); const e1 = m.y.K; m.T("K", "L"); return (e0 - e1) + (e1 - m.y.K); }
+  const m = el({ K: s.a, L: 0, M: 0 }).T("K", "L").T("K", "M"); return m.y.M;
+};
+
 // __SOLVERS__
 module.exports = S;
