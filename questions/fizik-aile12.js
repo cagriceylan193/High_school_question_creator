@@ -397,4 +397,120 @@
     });
   }
 
+  // ---------- Aile "kuvvet-egik-denge" (11 | kuvvet, kolay): sürtünmesiz/dengede eğik düzlem, sin α = h/L ----------
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    const rad = (x) => x * 180 / Math.PI;
+    const etk = (f, s, satirlar) => satirlar.forEach((t, i) => s.add(f.text(26, 18 + 18 * i, t, { a: "start", cls: "mut", halo: true })));
+    // eğik yüzeyin yanına (normal doğrultuda, açıya göre uzaklaşarak) etiket: yon 1 → sol-üst, -1 → sağ-üst
+    const yanEt = (f, o, s, et) => {
+      const a = o.aci * Math.PI / 180, yon = o.yon || 1, [px, py] = f.egikNokta(o, s), d = 14 + 32 * Math.sin(a);
+      return f.text(px - yon * d * Math.sin(a), py - d * Math.cos(a), et, { halo: true });
+    };
+    QB.add({
+      id: "fiz11-kuvvet-egik-denge-kolay", subject: "fizik", topic: "kuvvet", grade: 11, level: 1,
+      aile: "kuvvet-egik-denge",
+      unit: "N", decimals: 1,
+      scenarios: [
+        { // k1 ip ile tutulan blok: T = m·g·h/L
+          vars: { m: { values: [5, 10, 15, 20] }, L: { values: [5, 10] }, h: { values: [3, 4, 5, 6, 8] } },
+          where: "h < L",
+          answer: "10 * m * h / L", decimals: 1, unit: "N",
+          distractors: ["10 * m * L / h", "10 * m", "10 * m * h", "m * h / L"],
+          figure: (v, f) => {
+            const px = 15, a = Math.asin(v.h / v.L), o = { x: 40, yb: 156, L: px * v.L * Math.cos(a), aci: rad(a), blok: { s: 0.3, et: "m", w: 26, h: 20 }, zemin: false };
+            const s = f.svg(320, 172), [bx, by] = f.egikNokta(o, 0.3), [tx, ty] = f.egikNokta(o, 1), ca = Math.cos(a), sa = Math.sin(a);
+            s.add(f.egikDuzlem(o), f.line(bx + 13 * ca - 10 * sa, by - 13 * sa - 10 * ca, tx - 10 * sa, ty - 10 * ca, "thin"), f.circle(tx - 10 * sa, ty - 10 * ca, 3), f.dimV(tx + 14, 156, ty, "h = " + f.$("h") + " m", false, true), yanEt(f, o, 0.68, "L = " + f.$("L") + " m"));
+            etk(f, s, ["m = " + f.$("m") + " kg"]);
+            return s;
+          },
+          text: X((w) => w("Sürtünmesiz, {L} m uzunluğunda ve {h} m yüksekliğinde bir rampada duran {m} kg kütleli bir blok, rampaya paralel bir ip ile rampanın tepesindeki bir çiviye bağlanarak kaymadan tutuluyor. İpteki gerilme kuvveti kaç N'dur? (g = 10 m/s²)",
+            "A block of mass {m} kg rests on a frictionless ramp {L} m long and {h} m high, held in place by a rope parallel to the ramp tied to a peg at the top. What is the tension in the rope, in N? (g = 10 m/s²)",
+            "Ein Block der Masse {m} kg liegt auf einer reibungsfreien Rampe von {L} m Länge und {h} m Höhe und wird von einem zur Rampe parallelen Seil gehalten, das an einem Pflock an der Spitze befestigt ist. Wie groß ist die Seilkraft in N? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Blok durgun: ipteki gerilme, ağırlığın düzleme paralel bileşenine eşittir: T = m·g·sin α.", "The block is at rest: the tension equals the component of the weight along the ramp: T = m·g·sin α.", "Der Block ruht: die Seilkraft ist gleich der Hangabtriebskraft: T = m·g·sin α."),
+            w("sin α = h / L = {h} / {L}; T = {m} · 10 · {h} / {L} = {=10*m*h/L:1} N.", "sin α = h / L = {h} / {L}; T = {m} · 10 · {h} / {L} = {=10*m*h/L:1} N.", "sin α = h / L = {h} / {L}; T = {m} · 10 · {h} / {L} = {=10*m*h/L:1} N.")]),
+        },
+        { // k2 makaradan asılı kütle: m2 = m1·h/L
+          vars: { m1: { values: [10, 20, 30, 40] }, L: { values: [5, 10] }, h: { values: [3, 4, 5, 6, 8] } },
+          where: "h < L",
+          answer: "m1 * h / L", decimals: 1, unit: "kg",
+          distractors: ["m1", "m1 * L / h", "m1 * h", "m1 * (L - h) / L"],
+          figure: (v, f) => {
+            const px = 15, a = Math.asin(v.h / v.L), o = { x: 30, yb: 150, L: px * v.L * Math.cos(a), aci: rad(a), blok: { s: 0.3, et: "m₁", w: 26 + v.m1 * 0.4, h: 22 }, zemin: false };
+            const s = f.svg(320, 172), [tx, ty] = f.egikNokta(o, 1), [bx, by] = f.egikNokta(o, 0.3), ca = Math.cos(a), sa = Math.sin(a), cx = tx + 2, cy = ty - 8, wl = 26 + v.m1 * 0.4;
+            s.add(f.egikDuzlem(o), f.line(bx + wl / 2 * ca - 11 * sa, by - wl / 2 * sa - 11 * ca, cx - 2, cy + 1, "thin"), f.circle(cx, cy, 6), f.line(cx + 6, cy, cx + 6, 112), f.nesne("weight", cx - 8, 112, 28, 26, "m₂"),
+              f.dimV(tx + 50, 150, ty, "h = " + f.$("h") + " m", false, true), yanEt(f, o, 0.68, "L = " + f.$("L") + " m"));
+            etk(f, s, ["m₁ = " + f.$("m1") + " kg"]);
+            return s;
+          },
+          text: X((w) => w("Sürtünmesiz, {L} m uzunluğunda ve {h} m yüksekliğinde bir rampada duran {m1} kg kütleli bir blok, rampanın tepesindeki sürtünmesiz bir makaradan geçen hafif bir iple, rampanın dışında asılı duran m₂ kütlesine bağlanıyor. Sistem dengede kaldığına göre asılı kütle kaç kg'dır? (g = 10 m/s²)",
+            "A block of mass {m1} kg rests on a frictionless ramp {L} m long and {h} m high. A light rope over a frictionless pulley at the top of the ramp connects it to a mass m₂ hanging beside the ramp. The system stays in equilibrium; what is the hanging mass, in kg? (g = 10 m/s²)",
+            "Ein Block der Masse {m1} kg liegt auf einer reibungsfreien Rampe von {L} m Länge und {h} m Höhe. Ein leichtes Seil über eine reibungsfreie Rolle an der Spitze verbindet ihn mit einer neben der Rampe hängenden Masse m₂. Das System bleibt im Gleichgewicht; wie groß ist die hängende Masse in kg? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Denge: asılı kütlenin ağırlığı ip gerilmesine, o da bloğun düzleme paralel ağırlık bileşenine eşittir: m₂·g = m₁·g·sin α.", "Equilibrium: the weight of the hanging mass equals the tension, which equals the component of the block's weight along the ramp: m₂·g = m₁·g·sin α.", "Gleichgewicht: die Gewichtskraft der hängenden Masse gleicht der Seilkraft, diese der Hangabtriebskraft des Blocks: m₂·g = m₁·g·sin α."),
+            w("m₂ = m₁·h / L = {m1} · {h} / {L} = {=m1*h/L:1} kg.", "m₂ = m₁·h / L = {m1} · {h} / {L} = {=m1*h/L:1} kg.", "m₂ = m₁·h / L = {m1} · {h} / {L} = {=m1*h/L:1} kg.")]),
+        },
+        { // k3 yamaçta kaymadan duran kişi: statik sürtünme = m·g·sinα
+          vars: { m: { values: [50, 60, 70, 80] }, L: { values: [5, 10] }, h: { values: [3, 4, 5, 6] } },
+          where: "h < L",
+          answer: "10 * m * h / L", decimals: 0, unit: "N",
+          distractors: ["10 * m", "10 * m * L / h", "m * h / L", "10 * m * sqrt(L * L - h * h) / L"],
+          figure: (v, f) => {
+            const px = 15, a = Math.asin(v.h / v.L), o = { x: 40, yb: 156, L: px * v.L * Math.cos(a), aci: rad(a), zemin: false };
+            const s = f.svg(320, 172), [bx, by] = f.egikNokta(o, 0.3), [tx, ty] = f.egikNokta(o, 1);
+            s.add(f.egikDuzlem(o), f.kisi(bx, by, 40 + v.m * 0.2, 1), f.dimV(tx + 14, 156, ty, "h = " + f.$("h") + " m", false, true), yanEt(f, o, 0.76, "L = " + f.$("L") + " m"));
+            etk(f, s, ["m = " + f.$("m") + " kg"]);
+            return s;
+          },
+          text: X((w) => w("Kar tutmuş {L} m uzunluğunda ve {h} m yüksekliğinde bir yamaçta duran {m} kg kütleli bir kişi, ayakkabılarının tutunması sayesinde kaymadan duruyor. Yamacın kişiye uyguladığı sürtünme kuvveti kaç N'dur? (g = 10 m/s²)",
+            "A person of mass {m} kg stands on a snow-covered slope {L} m long and {h} m high and does not slip because the shoes grip the surface. What is the friction force the slope exerts on the person, in N? (g = 10 m/s²)",
+            "Eine Person der Masse {m} kg steht auf einem verschneiten Hang von {L} m Länge und {h} m Höhe und rutscht nicht, weil die Schuhe haften. Wie groß ist die Reibungskraft, die der Hang auf die Person ausübt, in N? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Kişi durgun: yamaç boyunca sürtünme kuvveti, ağırlığın yamaca paralel bileşenini dengeler: f = m·g·sin α.", "The person is at rest: friction along the slope balances the component of the weight parallel to the slope: f = m·g·sin α.", "Die Person ruht: die Reibungskraft entlang des Hangs gleicht die Hangabtriebskraft aus: f = m·g·sin α."),
+            w("f = {m} · 10 · {h} / {L} = {=10*m*h/L:0} N.", "f = {m} · 10 · {h} / {L} = {=10*m*h/L:0} N.", "f = {m} · 10 · {h} / {L} = {=10*m*h/L:0} N.")]),
+        },
+        { // k4 yatay itme ile dengede tutulan varil: F = m·g·h/b
+          vars: { m: { values: [20, 30, 40] }, h: { values: [3, 6] }, b: { values: [4, 8] } },
+          answer: "10 * m * h / b", decimals: 1, unit: "N",
+          distractors: ["10 * m", "10 * m * b / h", "10 * m * h / sqrt(h * h + b * b)", "10 * m * b / sqrt(h * h + b * b)"],
+          figure: (v, f) => {
+            const px = 18, a = Math.atan2(v.h, v.b), o = { x: 80, yb: 134, L: px * v.b, aci: rad(a), blok: { s: 0.45, et: "m", w: 30, h: 26 }, zemin: false };
+            const s = f.svg(320, 172), [bx, by] = f.egikNokta(o, 0.45), xr = o.x + o.L;
+            s.add(f.egikDuzlem(o), f.arrow(bx - 62, by - 12, bx - 20, by - 12, "acc", 9), f.text(bx - 62, by - 24, "F", { halo: true }), f.dimH(o.x, xr, 150, "b = " + f.$("b") + " m", true, true), f.dimV(xr + 12, 134, 134 - px * v.h, "h = " + f.$("h") + " m", false, true));
+            etk(f, s, ["m = " + f.$("m") + " kg"]);
+            return s;
+          },
+          text: X((w) => w("Sürtünmesiz bir rampanın tabanı {b} m, yüksekliği {h} m'dir. Rampanın üzerindeki {m} kg kütleli bir varil, rampaya paralel değil yatay doğrultuda uygulanan bir F kuvvetiyle kaymadan dengede tutuluyor. F kaç N'dur? (g = 10 m/s²)",
+            "The base of a frictionless ramp is {b} m and its height is {h} m. A barrel of mass {m} kg on the ramp is held in equilibrium by a force F applied horizontally, not parallel to the ramp. What is F, in N? (g = 10 m/s²)",
+            "Die Grundlinie einer reibungsfreien Rampe beträgt {b} m, ihre Höhe {h} m. Ein Fass der Masse {m} kg auf der Rampe wird durch eine waagerecht, nicht parallel zur Rampe wirkende Kraft F im Gleichgewicht gehalten. Wie groß ist F in N? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Rampa boyunca denge: F·cos α = m·g·sin α, yani F = m·g·tan α.", "Equilibrium along the ramp: F·cos α = m·g·sin α, so F = m·g·tan α.", "Gleichgewicht entlang der Rampe: F·cos α = m·g·sin α, also F = m·g·tan α."),
+            w("tan α = h / b = {h} / {b}; F = {m} · 10 · {h} / {b} = {=10*m*h/b:1} N.", "tan α = h / b = {h} / {b}; F = {m} · 10 · {h} / {b} = {=10*m*h/b:1} N.", "tan α = h / b = {h} / {b}; F = {m} · 10 · {h} / {b} = {=10*m*h/b:1} N.")]),
+        },
+        { // k5 çatı: iki eğik düzlem, aynı yükseklik: m2 = m1·L2/L1
+          vars: { m1: { values: [10, 20, 30] }, L1: { values: [5, 8, 10] }, L2: { values: [10, 12, 15] } },
+          where: "L1 != L2 and abs(m1 * L2 / L1 * 10 - round(m1 * L2 / L1 * 10)) < 0.000001",
+          answer: "m1 * L2 / L1", decimals: 1, unit: "kg",
+          distractors: ["m1 * L1 / L2", "m1", "m1 * L2", "m1 + L2 - L1"],
+          figure: (v, f) => {
+            const px = 13, h = 4, b1 = Math.sqrt(v.L1 * v.L1 - h * h) * px, b2 = Math.sqrt(v.L2 * v.L2 - h * h) * px, yb = 140, x0 = 20;
+            const o1 = { x: x0, yb, L: b1, aci: rad(Math.asin(h / v.L1)), aciEt: "", blok: { s: 0.28, et: "m₁", w: 24 + v.m1 * 0.3, h: 20 }, zemin: false }, o2 = { x: x0 + b1, yb, L: b2, yon: -1, aci: rad(Math.asin(h / v.L2)), aciEt: "", blok: { s: 0.28, et: "m₂", w: 26, h: 20 }, zemin: false };
+            const s = f.svg(340, 160), [tx, ty] = f.egikNokta(o1, 1), [p1x, p1y] = f.egikNokta(o1, 0.28), [p2x, p2y] = f.egikNokta(o2, 0.28);
+            s.add(f.egikDuzlem(o1), f.egikDuzlem(o2), f.circle(tx, ty - 6, 5), f.line(p1x + 6, p1y - 14, tx - 4, ty - 8, "thin"), f.line(p2x - 6, p2y - 14, tx + 4, ty - 8, "thin"),
+              yanEt(f, o1, 0.64, "L₁ = " + f.$("L1") + " m"), yanEt(f, o2, 0.64, "L₂ = " + f.$("L2") + " m"));
+            etk(f, s, ["m₁ = " + f.$("m1") + " kg"]);
+            return s;
+          },
+          text: X((w) => w("Tepeleri aynı yükseklikte olan, sürtünmesiz iki eğik düzlem çatı gibi yan yana durmaktadır; düzlemlerin yüzey uzunlukları L₁ = {L1} m ve L₂ = {L2} m'dir. Tepedeki sürtünmesiz makaradan geçen hafif bir ip, birinci düzlemdeki {m1} kg kütleli bloğu ikinci düzlemdeki m₂ kütleli bloğa bağlıyor ve sistem dengede kalıyor. m₂ kaç kg'dır?",
+            "Two frictionless inclined planes whose tops are at the same height stand side by side like a roof; their surface lengths are L₁ = {L1} m and L₂ = {L2} m. A light rope over a frictionless pulley at the top joins a block of mass {m1} kg on the first plane to a block of mass m₂ on the second plane, and the system stays in equilibrium. What is m₂, in kg?",
+            "Zwei reibungsfreie schiefe Ebenen mit gleich hoher Spitze stehen wie ein Dach nebeneinander; ihre Längen betragen L₁ = {L1} m und L₂ = {L2} m. Ein leichtes Seil über eine reibungsfreie Rolle an der Spitze verbindet einen Block der Masse {m1} kg auf der ersten Ebene mit einem Block der Masse m₂ auf der zweiten Ebene, und das System bleibt im Gleichgewicht. Wie groß ist m₂ in kg?")),
+          steps: X((w) => [
+            w("Her blok için ip gerilmesi, düzlem boyunca ağırlık bileşenine eşittir; sin α = h / L olduğundan m₁·g·h / L₁ = m₂·g·h / L₂ (h ortak).", "For each block the rope tension equals the weight component along its plane; with sin α = h / L: m₁·g·h / L₁ = m₂·g·h / L₂ (h is common).", "Für jeden Block ist die Seilkraft gleich der Hangabtriebskraft; mit sin α = h / L: m₁·g·h / L₁ = m₂·g·h / L₂ (h gemeinsam)."),
+            w("m₂ = m₁·L₂ / L₁ = {m1} · {L2} / {L1} = {=m1*L2/L1:1} kg.", "m₂ = m₁·L₂ / L₁ = {m1} · {L2} / {L1} = {=m1*L2/L1:1} kg.", "m₂ = m₁·L₂ / L₁ = {m1} · {L2} / {L1} = {=m1*L2/L1:1} kg.")]),
+        },
+      ],
+    });
+  }
+
 })();

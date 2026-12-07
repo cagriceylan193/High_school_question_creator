@@ -51,5 +51,19 @@ S["fiz11-kuvvet-hiz-zaman-kolay"] = (s) => {
   const ang = s.al === 30 ? Math.PI / 6 : Math.atan2(s.al === 37 ? 3 : 4, s.al === 37 ? 4 : 3);
   return entegre(g * Math.sin(ang), s.t);
 };
+S["fiz11-kuvvet-egik-denge-kolay"] = (s) => {
+  // bağımsız: ağırlık vektörünü eğik yüzeyin birim vektörüne izdüşürür; k4'te 2×2 denge sistemini Cramer ile çözer
+  const g = 10, k = s.kurgu;
+  const kuvvet = (m, a) => { const u = [Math.cos(a), Math.sin(a)], W = [0, -m * g]; return -(W[0] * u[0] + W[1] * u[1]); }; // yüzey boyunca aşağı çeken bileşen
+  if (k === 1) return kuvvet(s.m, Math.asin(s.h / s.L));
+  if (k === 2) return kuvvet(s.m1, Math.asin(s.h / s.L)) / g;
+  if (k === 3) return kuvvet(s.m, Math.asin(s.h / s.L));
+  if (k === 4) {
+    const a = Math.atan2(s.h, s.b), W = s.m * g; // bilinmeyenler F (yatay), N (dik): ΣFx = 0, ΣFy = 0
+    // x: F − N·sin a = 0 ; y: N·cos a − W = 0   → [1 −sin a; 0 cos a][F N] = [0 W]
+    const det = Math.cos(a), N = W / det, F = (0 * Math.cos(a) + Math.sin(a) * W) / det; return N > 0 ? F : NaN;
+  }
+  const T = kuvvet(s.m1, Math.asin(4 / s.L1)) , sin2 = 4 / s.L2; return T / (g * sin2); // h = 4 m varsayımı (sonuçtan bağımsız)
+};
 
 module.exports = S;
