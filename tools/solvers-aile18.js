@@ -65,13 +65,15 @@ S["fiz11-enerji-dusey-yay-zor"] = (s) => {
 };
 
 S["fiz11-enerji-batma-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // Kinematik yol (enerji kullanılmadan): batma evresinin yavaşlaması a = (F − m·g)/m; d yolunda durması için çarpma hızı v² = 2·a·d; serbest düşme: h = v²/(2·g).
+  const g = 10, a = (s.F - s.m * g) / s.m, v2 = 2 * a * s.dm;
+  return v2 / (2 * g);
 };
 
 S["fiz11-enerji-batma-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // Kinematik yol (enerji kullanılmadan): düşme ivmesi a₁ = (m·g − f)/m → v² = 2·a₁·h; batmada yavaşlama a₂ = v²/(2·d); Newton: F − m·g = m·a₂.
+  const g = 10, a1 = (s.m * g - s.f) / s.m, v2 = 2 * a1 * s.h, a2 = v2 / (2 * s.dm);
+  return s.m * (g + a2);
 };
 
 S["fiz11-tork-iki-destek-orta"] = (s) => {
