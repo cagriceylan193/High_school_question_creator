@@ -703,4 +703,17 @@ QB.curriculum({
   "yazili-atis-iki-gecis": 11,  // FİZ.11.1.3 atışlar
   "fiz11-atis-hiz-yonu-tan": 11,  // FİZ.11.1.3 atışlar
   "yazili-atis-hiz-yonu": 11,  // FİZ.11.1.3 atışlar
+  // --- questions/fizik-elektrostatik-aile11.js (iskelet) ---
+  "fiz11-coulomb-atomik-kolay": 11,  // FİZ.11.2.1 Coulomb yasası (Maarif 11; elektrik alan/potansiyel değil)
+  "fiz11-coulomb-atomik-orta": 11,  // FİZ.11.2.1 Coulomb yasası (Maarif 11; elektrik alan/potansiyel değil)
+  "fiz11-coulomb-yay-kolay": 11,  // FİZ.11.2.1 Coulomb yasası (Maarif 11; elektrik alan/potansiyel değil)
+  "fiz11-coulomb-yay-orta": 11,  // FİZ.11.2.1 Coulomb yasası (Maarif 11; elektrik alan/potansiyel değil)
+  "fiz11-coulomb-ivme-kolay": 11,  // FİZ.11.2.1 Coulomb yasası (Maarif 11; elektrik alan/potansiyel değil)
+  "fiz11-coulomb-kose-orta": 11,  // FİZ.11.2.1 Coulomb yasası (Maarif 11; elektrik alan/potansiyel değil)
+  // --- questions/fizik-momentum-aile11.js (iskelet) ---
+  "fiz11-momentum-akis-kolay": 12,  // FİZ.12.1.3 itme–momentum (Maarif 12): sürekli akışın uyguladığı kuvvet
+  "fiz11-momentum-akis-orta": 12,  // FİZ.12.1.3 itme–momentum (Maarif 12): sürekli akış, ters sorular
+  "fiz11-momentum-sistem-kolay": 12,  // FİZ.12.1.4 momentumun korunumu (Maarif 12): sistemin toplam momentumu ve kütle merkezi hızı
+  "fiz11-momentum-sistem-orta": 12,  // FİZ.12.1.4 momentumun korunumu (Maarif 12): toplam momentum / kütle merkezi, ters sorular
+  "fiz11-momentum-kinetik-kolay": 12,  // FİZ.12.1.3 momentum ile kinetik enerji ilişkisi (Maarif 12)
 });
