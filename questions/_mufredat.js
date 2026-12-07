@@ -640,4 +640,5 @@ QB.curriculum({
   "fiz11-coulomb-kose-orta": 11,  // FİZ.11.2.1 Coulomb yasası (Maarif 11; elektrik alan/potansiyel değil)
   // --- questions/fizik-momentum-aile11.js (iskelet) ---
   "fiz11-momentum-akis-kolay": 12,  // FİZ.12.1.3 itme–momentum (Maarif 12): sürekli akışın uyguladığı kuvvet
+  "fiz11-momentum-akis-orta": 12,  // FİZ.12.1.3 itme–momentum (Maarif 12): sürekli akış, ters sorular
 });
