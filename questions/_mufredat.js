@@ -631,4 +631,14 @@ QB.curriculum({
   "fiz9-kuvvet-vagon-zinciri-yazili": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-iki-evre-zor": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-iki-evre-yazili": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  // --- questions/fizik-kutlecekim-yeni.js (iskelet) ---
+  "fiz12-kc-cift-kuvvet": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kc-cift-uzaklik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kc-uc-cisim-net": 0,  // kütle çekim Maarif programında yok (AYT)
+  "yazili-kc-cekim-kuvveti": 0,  // kütle çekim Maarif programında yok (AYT)
+  // --- questions/fizik-atis-yeni.js (iskelet) ---
+  "fiz11-atis-iki-gecis-tepe-zamani": 11,  // FİZ.11.1.3 atışlar
+  "fiz11-atis-iki-gecis-ilk-hiz": 11,  // FİZ.11.1.3 atışlar
+  "fiz11-atis-iki-gecis-yukseklik": 11,  // FİZ.11.1.3 atışlar
+  "yazili-atis-iki-gecis": 11,  // FİZ.11.1.3 atışlar
 });
