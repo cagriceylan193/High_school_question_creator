@@ -758,4 +758,20 @@ QB.curriculum({
   "yazili-isi-isitici-su-kaynama-buharlasma": 9,  // FİZ.9.4.3
   "yazili-isi-sicak-metal-soguk-su-denge": 9,  // FİZ.9.4.4
   "yazili-isi-ayni-isi-iki-cisim-ic-enerji": 9,  // FİZ.9.4.1
+  // --- questions/fizik-aile15-bhh.js (iskelet) ---
+  "fiz12-bhh-yay-enerji-kolay": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-sarkac-acisal-frekans-kolay": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-xt-denklem-kolay": 0,  // BHH Maarif'te yok (AYT)
+  // --- questions/fizik-aile15-modern.js (iskelet) ---
+  "fiz12-modern-iki-metal-kolay": 12,  // FİZ.12.4.2
+  "fiz12-modern-foton-akim-kolay": 12,  // FİZ.12.4.2
+  "fiz12-modern-wien-kolay": 12,  // FİZ.12.4.1
+  // --- questions/fizik-aile15-cembersel.js (iskelet) ---
+  "fiz12-cembersel-acisal-hiz-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-cembersel-merkezcil-ivme-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-cembersel-eksen-orani-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  // --- questions/fizik-aile15-tork.js (iskelet) ---
+  "fiz12-tork-kutle-merkezi-kolay": 12,  // FİZ.12.1.2 kütle merkezi
+  "fiz12-tork-donme-dinamigi-kolay": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  "fiz12-tork-acisal-momentum-kolay": 12,  // FİZ.12.1.6 açısal momentum
 });
