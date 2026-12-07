@@ -1004,4 +1004,86 @@
     });
   }
 
+  // ---------- Aile "madde-kap-sivi" (9 | madde, kolay): terazi okuması, kap + sıvı (+ cisim) ----------
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    const NICE1 = (e) => "abs((" + e + ") * 10 - round((" + e + ") * 10)) < 0.000001";
+    // o: {lh, lh2, cisim, et (terazi yazısı), ek: [satırlar]}; kap tabanı yb = 104
+    const sahne = (f, o, x0) => {
+      const w = 70, h = 90, yb = 104, x = x0 != null ? x0 : 110;
+      let g = f.kapSivi(x, yb - h, w, h, o.lh, o.lh2 ? { kind: "beher", cls2: "liq2", lh2: o.lh2 } : { kind: "beher", cls: o.cls || "liq" });
+      if (o.cisim) g += f.cisimSekli(x + w / 2, yb - 12, 34, 22, "tas", {});
+      return g + f.terazi(x, yb, w, o.et);
+    };
+    const ek = (f, s, satirlar) => satirlar.forEach((t, i) => s.add(f.text(26, 16 + 17 * i, t, { a: "start", cls: "mut", halo: true })));
+    QB.add({
+      id: "fiz9-madde-kap-sivi-kutle-kolay", subject: "fizik", topic: "madde", grade: 9, level: 1,
+      aile: "madde-kap-sivi",
+      unit: "g", decimals: 0,
+      scenarios: [
+        { // k1 boş kap + sıvı → terazi okuması
+          vars: { mk: { values: [100, 150, 200, 250] }, V: { values: [200, 300, 400, 500] }, d: { values: [0.8, 1, 1.2] } },
+          answer: "mk + d * V", decimals: 0, unit: "g",
+          distractors: ["d * V", "mk + V", "mk * d * V", "mk + V / d"],
+          figure: (v, f) => { const s = f.svg(320, 150); s.add(sahne(f, { lh: v.V * 0.15, et: "? g" })); ek(f, s, [FC(f, "kap", "container", "Gefäß") + " = " + f.$("mk") + " g", "V = " + f.$("V") + " cm³", "d = " + f.$("d") + " g/cm³"]); return s; },
+          text: X((w) => w("Kütlesi {mk} g olan boş bir kaba özkütlesi {d} g/cm³ olan bir sıvıdan {V} cm³ konuluyor ve kap bir teraziye yerleştiriliyor. Terazi kaç g gösterir?",
+            "{V} cm³ of a liquid of density {d} g/cm³ is poured into an empty container of mass {mk} g, and the container is placed on a balance. What does the balance read, in g?",
+            "In ein leeres Gefäß der Masse {mk} g werden {V} cm³ einer Flüssigkeit der Dichte {d} g/cm³ gefüllt, und das Gefäß wird auf eine Waage gestellt. Was zeigt die Waage in g an?")),
+          steps: X((w) => [
+            w("Sıvının kütlesi m = d·V = {d} · {V} = {=d*V:0} g.", "The mass of the liquid is m = d·V = {d} · {V} = {=d*V:0} g.", "Die Masse der Flüssigkeit ist m = d·V = {d} · {V} = {=d*V:0} g."),
+            w("Terazi kap ile sıvının toplamını gösterir: {mk} + {=d*V:0} = {=mk+d*V:0} g.", "The balance shows the container plus the liquid: {mk} + {=d*V:0} = {=mk+d*V:0} g.", "Die Waage zeigt Gefäß plus Flüssigkeit: {mk} + {=d*V:0} = {=mk+d*V:0} g.")]),
+        },
+        { // k2 okumadan hacim
+          vars: { M: { values: [500, 600, 700, 800] }, mk: { values: [100, 150, 200] }, d: { values: [0.8, 1, 1.2] } },
+          where: NICE1("(M - mk) / d"),
+          answer: "(M - mk) / d", decimals: 1, unit: "cm³",
+          distractors: ["M - mk", "(M - mk) * d", "M / d", "(M + mk) / d"],
+          figure: (v, f) => { const s = f.svg(320, 150); s.add(sahne(f, { lh: (v.M - v.mk) / v.d * 0.09, et: f.$("M") + " g" })); ek(f, s, [FC(f, "kap", "container", "Gefäß") + " = " + f.$("mk") + " g", "d = " + f.$("d") + " g/cm³"]); return s; },
+          text: X((w) => w("Kütlesi {mk} g olan bir kap, özkütlesi {d} g/cm³ olan bir sıvıyla kısmen doldurulup teraziye konuyor ve terazi {M} g gösteriyor. Kaptaki sıvının hacmi kaç cm³'tür?",
+            "A container of mass {mk} g is partly filled with a liquid of density {d} g/cm³ and placed on a balance, which reads {M} g. What is the volume of the liquid in the container, in cm³?",
+            "Ein Gefäß der Masse {mk} g wird teilweise mit einer Flüssigkeit der Dichte {d} g/cm³ gefüllt und auf eine Waage gestellt, die {M} g anzeigt. Wie groß ist das Volumen der Flüssigkeit im Gefäß in cm³?")),
+          steps: X((w) => [
+            w("Sıvının kütlesi, okuma ile kabın kütlesi arasındaki farktır: m = {M} − {mk} = {=M-mk:0} g.", "The mass of the liquid is the difference between the reading and the mass of the container: m = {M} − {mk} = {=M-mk:0} g.", "Die Masse der Flüssigkeit ist die Differenz zwischen Anzeige und Gefäßmasse: m = {M} − {mk} = {=M-mk:0} g."),
+            w("V = m / d = {=M-mk:0} / {d} = {=(M-mk)/d:1} cm³.", "V = m / d = {=M-mk:0} / {d} = {=(M-mk)/d:1} cm³.", "V = m / d = {=M-mk:0} / {d} = {=(M-mk)/d:1} cm³.")]),
+        },
+        { // k3 su + yağ katmanları
+          vars: { mk: { values: [100, 150, 200] }, V1: { values: [100, 200, 300] }, V2: { values: [100, 150, 200] } },
+          answer: "mk + V1 + 0.8 * V2", decimals: 0, unit: "g",
+          distractors: ["mk + V1 + V2", "mk + 0.8 * (V1 + V2)", "V1 + 0.8 * V2", "mk + V1 + V2 / 0.8"],
+          figure: (v, f) => { const s = f.svg(320, 150); s.add(sahne(f, { lh: v.V1 * 0.15, lh2: v.V2 * 0.15, et: "? g" })); ek(f, s, [FC(f, "kap", "container", "Gefäß") + " = " + f.$("mk") + " g", FC(f, "su", "water", "Wasser") + " = " + f.$("V1") + " cm³", FC(f, "yağ", "oil", "Öl") + " = " + f.$("V2") + " cm³"]); return s; },
+          text: X((w) => w("Kütlesi {mk} g olan boş bir kaba önce {V1} cm³ su (1 g/cm³), sonra su ile karışmayan {V2} cm³ zeytinyağı (0,8 g/cm³) konuluyor. Kap teraziye konulduğunda terazi kaç g gösterir?",
+            "First {V1} cm³ of water (1 g/cm³) and then {V2} cm³ of olive oil (0.8 g/cm³), which does not mix with water, are poured into an empty container of mass {mk} g. What does the balance read when the container is placed on it, in g?",
+            "In ein leeres Gefäß der Masse {mk} g werden zuerst {V1} cm³ Wasser (1 g/cm³) und dann {V2} cm³ Olivenöl (0,8 g/cm³) gefüllt, das sich nicht mit Wasser mischt. Was zeigt die Waage an, wenn das Gefäß daraufsteht, in g?")),
+          steps: X((w) => [
+            w("Su: m₁ = 1 · {V1} = {V1} g; yağ: m₂ = 0,8 · {V2} = {=0.8*V2:0} g.", "Water: m₁ = 1 · {V1} = {V1} g; oil: m₂ = 0.8 · {V2} = {=0.8*V2:0} g.", "Wasser: m₁ = 1 · {V1} = {V1} g; Öl: m₂ = 0,8 · {V2} = {=0.8*V2:0} g."),
+            w("Terazi: {mk} + {V1} + {=0.8*V2:0} = {=mk+V1+0.8*V2:0} g.", "Balance: {mk} + {V1} + {=0.8*V2:0} = {=mk+V1+0.8*V2:0} g.", "Waage: {mk} + {V1} + {=0.8*V2:0} = {=mk+V1+0.8*V2:0} g.")]),
+        },
+        { // k4 cisim atılıyor (batar, taşmaz): okuma + cisim kütlesi
+          vars: { M1: { values: [400, 500, 600] }, mt: { values: [60, 90, 120, 150] }, Vt: { values: [30, 40, 50] } },
+          answer: "M1 + mt", decimals: 0, unit: "g",
+          distractors: ["M1", "M1 - mt", "M1 + Vt", "M1 + mt - Vt"],
+          figure: (v, f) => { const s = f.svg(320, 150); s.add(sahne(f, { lh: 70, et: f.$("M1") + " g" }, 30), sahne(f, { lh: 70, cisim: true, et: "? g" }, 190), f.arrow(120, 60, 180, 60, "ln", 9)); s.add(f.text(145, 82, FC(f, "taş", "stone", "Stein") + " " + f.$("mt") + " g", { halo: true })); return s; },
+          text: X((w) => w("Su dolu bir kap teraziye konulduğunda terazi {M1} g gösteriyor. Kütlesi {mt} g, hacmi {Vt} cm³ olan bir taş kaba bırakılıp tamamen suya batırılıyor; kaptan su taşmıyor. Terazi şimdi kaç g gösterir?",
+            "A container of water on a balance reads {M1} g. A stone of mass {mt} g and volume {Vt} cm³ is dropped in and fully submerged; no water spills. What does the balance read now, in g?",
+            "Ein Gefäß mit Wasser zeigt auf der Waage {M1} g an. Ein Stein der Masse {mt} g und des Volumens {Vt} cm³ wird hineingelegt und vollständig untergetaucht; es läuft kein Wasser über. Was zeigt die Waage jetzt an, in g?")),
+          steps: X((w) => [
+            w("Su taşmadığından kaptaki su kütlesi değişmez; eklenen tek kütle taşın kütlesidir.", "No water spills, so the mass of the water does not change; the only added mass is that of the stone.", "Da kein Wasser überläuft, bleibt die Wassermasse gleich; hinzu kommt nur die Masse des Steins."),
+            w("Yeni okuma: {M1} + {mt} = {=M1+mt:0} g (taşın hacmi okumayı etkilemez).", "New reading: {M1} + {mt} = {=M1+mt:0} g (the volume of the stone does not affect the reading).", "Neue Anzeige: {M1} + {mt} = {=M1+mt:0} g (das Volumen des Steins beeinflusst die Anzeige nicht).")]),
+        },
+        { // k5 sıvı boşaltılıyor
+          vars: { M1: { values: [500, 600, 700, 800] }, dV: { values: [100, 150, 200, 250] }, d: { values: [0.8, 1, 1.2] } },
+          answer: "M1 - d * dV", decimals: 0, unit: "g",
+          distractors: ["M1 - dV", "M1 + d * dV", "M1 - d", "d * dV"],
+          figure: (v, f) => { const s = f.svg(320, 150); s.add(sahne(f, { lh: 70, et: f.$("M1") + " g" }, 30), sahne(f, { lh: 70 - v.dV * 0.15, et: "? g" }, 190), f.arrow(120, 60, 180, 60, "ln", 9)); s.add(f.text(140, 80, "d = " + f.$("d") + " g/cm³", { halo: true }), f.text(140, 97, "−" + f.$("dV") + " cm³", { halo: true })); return s; },
+          text: X((w) => w("Özkütlesi {d} g/cm³ olan bir sıvıyla dolu bir kap teraziye konulduğunda terazi {M1} g gösteriyor. Kaptan {dV} cm³ sıvı boşaltılırsa terazi kaç g gösterir?",
+            "A container filled with a liquid of density {d} g/cm³ reads {M1} g on a balance. If {dV} cm³ of the liquid is poured out, what does the balance read, in g?",
+            "Ein mit einer Flüssigkeit der Dichte {d} g/cm³ gefülltes Gefäß zeigt auf der Waage {M1} g an. Werden {dV} cm³ der Flüssigkeit ausgegossen, was zeigt die Waage dann an, in g?")),
+          steps: X((w) => [
+            w("Boşaltılan sıvının kütlesi m = d·ΔV = {d} · {dV} = {=d*dV:0} g.", "The mass of the poured-out liquid is m = d·ΔV = {d} · {dV} = {=d*dV:0} g.", "Die Masse der ausgegossenen Flüssigkeit ist m = d·ΔV = {d} · {dV} = {=d*dV:0} g."),
+            w("Yeni okuma: {M1} − {=d*dV:0} = {=M1-d*dV:0} g.", "New reading: {M1} − {=d*dV:0} = {=M1-d*dV:0} g.", "Neue Anzeige: {M1} − {=d*dV:0} = {=M1-d*dV:0} g.")]),
+        },
+      ],
+    });
+  }
+
 })();

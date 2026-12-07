@@ -116,5 +116,15 @@ S["fiz9-madde-buz-su-hacim-kolay"] = (s) => {
   if (k === 4) { const m = ozSu * s.V; return m / ozBuz - m / ozSu; }
   const m = s.m; return m / ozSivi - m / ozBuz;
 };
+S["fiz9-madde-kap-sivi-kutle-kolay"] = (s) => {
+  // bağımsız: terazi okuması, kapta bulunan her cm³ sıvının kütlesinin tek tek toplanmasıyla bulunur
+  const k = s.kurgu;
+  const topla = (V, d) => { let m = 0; for (let i = 0; i < V; i++) m += d; return m; }; // V tam sayı cm³
+  if (k === 1) return s.mk + topla(s.V, s.d);
+  if (k === 2) { const m = s.M - s.mk; let V = 0; while (topla(V + 1, s.d) <= m + 1e-9) V++; const kalan = (m - topla(V, s.d)) / s.d; return V + kalan; } // cm³ cm³ say, kalan kesir
+  if (k === 3) return s.mk + topla(s.V1, 1) + topla(s.V2, 0.8);
+  if (k === 4) return s.M1 + s.mt;
+  return s.M1 - topla(s.dV, s.d);
+};
 
 module.exports = S;

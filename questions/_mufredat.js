@@ -642,4 +642,5 @@ QB.curriculum({
   "yazili-madde-kutle-geometri-bilesik": 0,  // Özkütle, hacim ve kütle (açık uçlu): Maarif fizik programında yok (TYT)
   "fiz9-madde-silindir-cisim-kolay": 0,  // Özkütle, hacim ölçme: Maarif fizik programında yok (TYT)
   "fiz9-madde-buz-su-hacim-kolay": 0,  // Hal değişiminde özkütle ve hacim: Maarif fizik programında yok (TYT)
+  "fiz9-madde-kap-sivi-kutle-kolay": 0,  // Özkütle ve kütle (terazi): Maarif fizik programında yok (TYT)
 });
