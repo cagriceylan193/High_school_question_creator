@@ -43,4 +43,25 @@ S["fiz11-elektrostatik-alan-iki-yuk-ters"] = (s) => {
   return (lo + hi) / 2;
 };
 
+// ---- elektrostatik-alan-denge: kuvvet dengesi bileşenleriyle (sin/cos soruda verilen değerler) ----
+const SC = (th) => (th === 37 ? { s: 0.6, c: 0.8 } : { s: 0.8, c: 0.6 });
+// elektriksel kuvvet (N): kurguya göre denge denklemlerinden
+function Fdenge(s) {
+  const k = s.kurgu, g = 10;
+  if (k === 1) { const { s: sn, c } = SC(s.th), W = (s.m * 1e-3) * g, T = W / c; return T * sn; }      // T·cosθ = W, F = T·sinθ
+  if (k === 2) return s.m * 1e-6 * g;                                                                // F − mg = 0
+  if (k === 3) { const { s: sn, c } = SC(s.th); return (s.m * g * sn) / c; }                          // F·cosθ = m·g·sinθ
+  if (k === 4) return s.mu * s.m * g;                                                                // F = μ·N
+  return s.G - s.T;                                                                                  // T + F = G
+}
+S["fiz11-elektrostatik-alan-denge-kuvvet"] = (s) => {
+  const F = Fdenge(s), k = s.kurgu;
+  return k === 1 ? F * 1e3 : k === 2 ? F * 1e6 : F;      // mN, μN, N, N, N
+};
+S["fiz11-elektrostatik-alan-denge-siddet"] = (s) => {
+  const F = Fdenge(s), k = s.kurgu;
+  const q = k === 1 ? s.q * 1e-6 : k === 2 ? s.q * 1e-9 : s.q * 1e-3;                                // μC, nC, mC, mC, mC
+  return F / q / 1e3;                                                                                // kN/C
+};
+
 module.exports = S;

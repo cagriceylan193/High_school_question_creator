@@ -192,4 +192,200 @@
       ],
     });
   }
+  // ===== Aile: elektrostatik-alan-denge (düzgün elektrik alanda yüklü cisim dengede) — kolay + orta =====
+  {
+    const { X } = QB.ORTAK;
+    const ok = (e) => "abs(10 * (" + e + ") - round(10 * (" + e + "))) < 0.000001";
+    const TAN = "if(th == 37, 0.75, 4 / 3)", SIN = "if(th == 37, 0.6, 0.8)", COS = "if(th == 37, 0.8, 0.6)";
+    const G10 = "(g = 10 m/s²)";
+    // yatay düzgün alan okları (sol → sağ), x1..x2, y listesi
+    const yatayE = (f, x1, x2, ys, et) => ys.map((y, i) => f.arrow(x1, y, x2, y, "acc", 7) + (i === 0 && et ? f.text((x1 + x2) / 2, y - 10, et, { halo: true }) : "")).join("");
+    // k1: ipte asılı yüklü küre, yatay alan
+    const fg1 = (v, f, q) => {
+      const s = f.svg(320, 156);
+      s.add(yatayE(f, 14, 66, [44, 76, 108], "E"), f.sarkac({ px: 190, py: 12, L: 104, aci: v.th, r: 10, ad: "+", adAci: v.th + "°", tavanW: 40 }));
+      const bx = 190 + 104 * Math.sin((v.th * Math.PI) / 180);
+      s.add(f.text(310, 132, "m = " + f.$("m") + " g", { a: "end" }));
+      if (q) s.add(f.text(310, 148, "q = " + f.$("q") + " μC", { a: "end" }));
+      return s;
+    };
+    // k2: yatay iki levha arasında havada asılı yüklü toz zerresi
+    const fg2 = (v, f, q) => {
+      const s = f.svg(320, 132);
+      s.add(f.line(50, 22, 270, 22, "ln thick"), f.line(50, 108, 270, 108, "ln thick"));
+      for (let x = 70; x <= 250; x += 36) s.add(f.text(x, 12, "−", { cls: "mut" }), f.text(x, 120, "+", { cls: "mut" }));
+      s.add(f.arrow(96, 98, 96, 34, "acc", 8), f.text(108, 66, "E", { a: "start", halo: true }));
+      s.add(f.top(190, 65, 6), f.text(206, q ? 57 : 65, "m = " + f.$("m") + " mg", { a: "start" }));
+      if (q) s.add(f.text(206, 75, "q = " + f.$("q") + " nC", { a: "start" }));
+      return s;
+    };
+    // k3: sürtünmesiz eğik düzlemde yüklü blok, yatay alan
+    const fg3 = (v, f, q) => {
+      const h = 96, L = h / Math.tan((v.th * Math.PI) / 180), s = f.svg(320, 152), x0 = 100;
+      s.add(yatayE(f, 14, 66, [34, 62, 90], "E"), f.egikDuzlem({ x: x0, yb: 128, L, aci: v.th, yon: 1, zemin: true, aciEt: v.th + "°", blok: { s: 0.55, w: 36, h: 24, et: "q" } }));
+      s.add(f.text(x0 + L / 2, 143, "m = " + f.$("m") + " kg" + (q ? ", q = " + f.$("q") + " mC" : ""), { cls: "mut" }));
+      return s;
+    };
+    // k4: sürtünmeli yatay zeminde yüklü blok
+    const fg4 = (v, f, q) => {
+      const s = f.svg(320, 130);
+      s.add(yatayE(f, 24, 90, [26, 52], "E"), f.zemin("plain", 20, 300, 106), f.nesne("block", 150, 72, 52, 34, "q"));
+      s.add(f.text(176, 58, "m = " + f.$("m") + " kg" + (q ? ", q = " + f.$("q") + " mC" : ""), { halo: true }), f.text(160, 122, "μ_s = " + f.$("mu"), { cls: "mut" }));
+      return s;
+    };
+    // k5: dinamometrede asılı yüklü cisim: alan yokken / alan varken
+    const fg5 = (v, f, q) => {
+      const s = f.svg(320, 150), yk = (x, oku) => s.add(f.tavan(x - 24, x + 24, 8), f.dinamometre(x, 8, oku, { uz: 18 }), f.top(x, 100, 9), f.text(x, 100, "+", { halo: true }));
+      yk(80, f.$("G") + " N"); yk(240, f.$("T") + " N");
+      s.add(f.text(80, 130, f.t({ tr: "alan yok", en: "no field", de: "kein Feld" }), { cls: "mut" }), f.text(240, 130, f.t({ tr: "alan var", en: "field on", de: "Feld an" }) + (q ? " (q = " + f.$("q") + " mC)" : ""), { cls: "mut" }));
+      for (const x of [270, 288]) s.add(f.arrow(x, 112, x, 52, "acc", 7));
+      s.add(f.text(303, 82, "E", { halo: true, a: "start" }));
+      return s;
+    };
+
+    // ---------- KOLAY: elektriksel kuvvetin büyüklüğü ----------
+    QB.add({
+      id: "fiz11-elektrostatik-alan-denge-kuvvet", subject: "fizik", topic: "elektrostatik", grade: 11, level: 1,
+      aile: "elektrostatik-alan-denge", unit: "N",
+      scenarios: [
+        { // k1 ipte asılı küre, yatay alan: F = m·g·tanθ
+          vars: { m: { values: [3, 6, 9, 12] }, th: { values: [37, 53] } },
+          answer: "10 * m * (" + TAN + ")", decimals: 1, unit: "mN",
+          distractors: ["10 * m * (" + SIN + ")", "10 * m * (" + COS + ")", "10 * m / (" + TAN + ")", "10 * m"],
+          figure: (v, f) => fg1(v, f, false),
+          text: X((w) => w("Kütlesi {m} g olan yüklü küçük bir küre, yalıtkan bir ipin ucunda asılıdır. Yatay doğrultulu düzgün bir elektrik alanda küre, ip düşeyle {th}° açı yapacak biçimde dengededir. Küreye etki eden elektriksel kuvvetin büyüklüğü kaç mN'dur? (g = 10 m/s²; sin37° = 0,6; cos37° = 0,8)",
+            "A small charged sphere of mass {m} g hangs on an insulating string. In a horizontal uniform electric field it is in equilibrium with the string making {th}° with the vertical. What is the magnitude of the electric force on the sphere, in mN? (g = 10 m/s²; sin37° = 0.6; cos37° = 0.8)",
+            "Eine kleine geladene Kugel der Masse {m} g hängt an einem isolierenden Faden. In einem waagerechten homogenen elektrischen Feld ist sie im Gleichgewicht, wobei der Faden {th}° mit der Senkrechten bildet. Wie groß ist der Betrag der elektrischen Kraft auf die Kugel in mN? (g = 10 m/s²; sin37° = 0,6; cos37° = 0,8)")),
+          steps: X((w) => [
+            w("Küreye ağırlık (m·g, aşağı), ip gerilmesi (T) ve yatay elektriksel kuvvet (F) etki eder. Dengede T·cosθ = m·g, T·sinθ = F; bölünürse F = m·g·tanθ.", "Three forces act on the sphere: weight (m·g, down), tension T and the horizontal electric force F. In equilibrium T·cosθ = m·g and T·sinθ = F, so F = m·g·tanθ.", "Auf die Kugel wirken Gewichtskraft (m·g, nach unten), Fadenkraft T und die waagerechte elektrische Kraft F. Im Gleichgewicht gilt T·cosθ = m·g und T·sinθ = F, also F = m·g·tanθ."),
+            w("m·g = {m}·10⁻³·10 = {=m*10:0}·10⁻³ N = {=10*m:0} mN; tan{th}° = {=if(th==37,0.75,1.3333):2}.", "m·g = {m}·10⁻³·10 = {=m*10:0}·10⁻³ N = {=10*m:0} mN; tan{th}° = {=if(th==37,0.75,1.3333):2}.", "m·g = {m}·10⁻³·10 = {=m*10:0}·10⁻³ N = {=10*m:0} mN; tan{th}° = {=if(th==37,0.75,1.3333):2}."),
+            w("F = {=10*m:0}·tan{th}° = {=10*m*(" + TAN + "):1} mN.", "F = {=10*m:0}·tan{th}° = {=10*m*(" + TAN + "):1} mN.", "F = {=10*m:0}·tan{th}° = {=10*m*(" + TAN + "):1} mN.")]),
+        },
+        { // k2 yatay levhalar arasında asılı toz zerresi: F = m·g
+          vars: { m: { values: [2, 3, 4, 5, 8] } },
+          answer: "10 * m", decimals: 0, unit: "μN",
+          distractors: ["m", "m / 10", "100 * m", "1000 * m"],
+          figure: (v, f) => fg2(v, f, false),
+          text: X((w) => w("Yatay ve birbirine paralel iki yüklü levha arasındaki düzgün elektrik alanda, kütlesi {m} mg olan yüklü bir toz zerresi havada durgun hâlde asılı kalıyor. Zerreye etki eden elektriksel kuvvetin büyüklüğü kaç μN'dur? (g = 10 m/s²)",
+            "A charged dust particle of mass {m} mg hangs motionless in the air in the uniform electric field between two horizontal, parallel charged plates. What is the magnitude of the electric force on the particle, in μN? (g = 10 m/s²)",
+            "Ein geladenes Staubteilchen der Masse {m} mg schwebt ruhig im homogenen elektrischen Feld zwischen zwei waagerechten, parallelen geladenen Platten. Wie groß ist der Betrag der elektrischen Kraft auf das Teilchen in μN? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Zerre durgun olduğundan net kuvvet sıfırdır: yukarı yönlü elektriksel kuvvet, aşağı yönlü ağırlığa eşittir.", "The particle is at rest, so the net force is zero: the upward electric force equals the downward weight.", "Das Teilchen ruht, die Gesamtkraft ist null: Die nach oben gerichtete elektrische Kraft ist gleich der Gewichtskraft."),
+            w("F = m·g = {m}·10⁻⁶ kg · 10 m/s² = {=10*m:0}·10⁻⁶ N = {=10*m:0} μN.", "F = m·g = {m}·10⁻⁶ kg · 10 m/s² = {=10*m:0}·10⁻⁶ N = {=10*m:0} μN.", "F = m·g = {m}·10⁻⁶ kg · 10 m/s² = {=10*m:0}·10⁻⁶ N = {=10*m:0} μN.")]),
+        },
+        { // k3 sürtünmesiz eğik düzlem, yatay alan: F·cosθ = m·g·sinθ
+          vars: { m: { values: [0.6, 0.8, 1.2, 1.5, 2.4] }, th: { values: [37, 53] } },
+          where: ok("10 * m * (" + TAN + ")"),
+          answer: "10 * m * (" + TAN + ")", decimals: 1, unit: "N",
+          distractors: ["10 * m * (" + SIN + ")", "10 * m * (" + COS + ")", "10 * m / (" + TAN + ")", "10 * m"],
+          figure: (v, f) => fg3(v, f, false),
+          text: X((w) => w("Sürtünmesiz ve yalıtkan, {th}° eğimli bir eğik düzlemin üzerinde kütlesi {m} kg olan yüklü bir blok, yatay doğrultulu düzgün bir elektrik alan etkisinde durgun kalıyor. Bloğa etki eden elektriksel kuvvetin büyüklüğü kaç N'dur? (g = 10 m/s²; sin37° = 0,6; cos37° = 0,8)",
+            "A charged block of mass {m} kg rests on a frictionless insulating incline of {th}° in a horizontal uniform electric field. What is the magnitude of the electric force on the block, in N? (g = 10 m/s²; sin37° = 0.6; cos37° = 0.8)",
+            "Ein geladener Block der Masse {m} kg ruht auf einer reibungsfreien, isolierenden schiefen Ebene mit {th}° Neigung in einem waagerechten homogenen elektrischen Feld. Wie groß ist der Betrag der elektrischen Kraft auf den Block in N? (g = 10 m/s²; sin37° = 0,6; cos37° = 0,8)")),
+          steps: X((w) => [
+            w("Eğim boyunca denge: elektriksel kuvvetin (yatay) eğim doğrultusundaki bileşeni F·cosθ, ağırlığın bileşeni m·g·sinθ'ya eşittir.", "Equilibrium along the incline: the component of the horizontal electric force along the slope, F·cosθ, equals the weight component m·g·sinθ.", "Gleichgewicht längs der Ebene: Die Hangkomponente der waagerechten elektrischen Kraft, F·cosθ, ist gleich der Hangabtriebskraft m·g·sinθ."),
+            w("F = m·g·tanθ = {=10*m:1} N · tan{th}° = {=10*m*(" + TAN + "):1} N.", "F = m·g·tanθ = {=10*m:1} N · tan{th}° = {=10*m*(" + TAN + "):1} N.", "F = m·g·tanθ = {=10*m:1} N · tan{th}° = {=10*m*(" + TAN + "):1} N.")]),
+        },
+        { // k4 sürtünmeli zemin: kaymak üzere F = μ_s·m·g
+          vars: { m: { values: [1, 2, 4, 5] }, mu: { values: [0.2, 0.25, 0.4, 0.5] } },
+          answer: "10 * m * mu", decimals: 1, unit: "N",
+          distractors: ["m * mu", "10 * m / mu", "10 * m * (1 - mu)", "10 * m"],
+          figure: (v, f) => fg4(v, f, false),
+          text: X((w) => w("Yatay bir zeminde durgun duran kütlesi {m} kg olan yüklü bir blok ile zemin arasındaki statik sürtünme katsayısı {mu} olarak verilmiştir. Yatay doğrultulu düzgün elektrik alanın şiddeti yavaş yavaş artırılıyor; blok tam kaymak üzereyken ona etki eden elektriksel kuvvetin büyüklüğü kaç N'dur? (g = 10 m/s²)",
+            "A charged block of mass {m} kg rests on a horizontal floor; the coefficient of static friction is {mu}. The strength of a horizontal uniform electric field is slowly increased. What is the electric force on the block, in N, at the moment it is about to slide? (g = 10 m/s²)",
+            "Ein geladener Block der Masse {m} kg ruht auf einem waagerechten Boden; die Haftreibungszahl beträgt {mu}. Die Stärke eines waagerechten homogenen elektrischen Feldes wird langsam erhöht. Wie groß ist die elektrische Kraft auf den Block in N, kurz bevor er zu rutschen beginnt? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Kaymak üzere olduğunda elektriksel kuvvet, en büyük statik sürtünme kuvvetine eşittir: F = μ_s·N, N = m·g.", "At the point of sliding the electric force equals the maximum static friction: F = μ_s·N with N = m·g.", "Kurz vor dem Rutschen ist die elektrische Kraft gleich der maximalen Haftreibungskraft: F = μ_s·N mit N = m·g."),
+            w("F = {mu}·{m}·10 = {=10*m*mu:1} N.", "F = {mu}·{m}·10 = {=10*m*mu:1} N.", "F = {mu}·{m}·10 = {=10*m*mu:1} N.")]),
+        },
+        { // k5 dinamometre: alan açılınca okuma azalır, fark elektriksel kuvvet
+          vars: { G: { values: [4, 5, 6, 8] }, T: { values: [1.5, 2, 2.5, 3] } },
+          answer: "G - T", decimals: 1, unit: "N",
+          distractors: ["G + T", "T", "G", "G * T"],
+          figure: (v, f) => fg5(v, f, false),
+          text: X((w) => w("Dinamometreye asılı yüklü bir cisim, elektrik alan yokken dinamometreyi {G} N gösteriyor. Düşey doğrultulu, yukarı yönlü düzgün bir elektrik alan oluşturulunca cisim durgun kalıyor ve dinamometre {T} N gösteriyor. Cisme etki eden elektriksel kuvvetin büyüklüğü kaç N'dur?",
+            "A charged object hangs from a spring balance, which reads {G} N when there is no electric field. When a vertical, upward uniform field is applied the object stays at rest and the balance reads {T} N. What is the magnitude of the electric force on the object, in N?",
+            "Ein geladener Körper hängt an einem Federkraftmesser, der ohne elektrisches Feld {G} N anzeigt. Wird ein senkrechtes, nach oben gerichtetes homogenes Feld eingeschaltet, bleibt der Körper in Ruhe und der Kraftmesser zeigt {T} N. Wie groß ist der Betrag der elektrischen Kraft auf den Körper in N?")),
+          steps: X((w) => [
+            w("Alan yokken dinamometre ağırlığı gösterir: G = {G} N. Alan varken cisim dengede: T + F = G.", "Without a field the balance shows the weight: G = {G} N. With the field the object is in equilibrium: T + F = G.", "Ohne Feld zeigt der Kraftmesser das Gewicht: G = {G} N. Mit Feld herrscht Gleichgewicht: T + F = G."),
+            w("F = G − T = {G} − {T} = {=G-T:1} N.", "F = G − T = {G} − {T} = {=G-T:1} N.", "F = G − T = {G} − {T} = {=G-T:1} N.")]),
+        },
+      ],
+    });
+
+    // ---------- ORTA: ters soru, elektrik alan şiddeti (kN/C) ----------
+    const ab = (a) => a.map((e) => "abs(" + e + ")");
+    QB.add({
+      id: "fiz11-elektrostatik-alan-denge-siddet", subject: "fizik", topic: "elektrostatik", grade: 11, level: 2,
+      aile: "elektrostatik-alan-denge",
+      unit: "kN/C", decimals: 1,
+      scenarios: [
+        { // k1 ipli küre: E = m·g·tanθ / q
+          vars: { m: { values: [3, 6, 9, 12] }, th: { values: [37, 53] }, q: { values: [2, 3, 4, 5, 6] } },
+          where: ok("10 * m * (" + TAN + ") / q"),
+          answer: "10 * m * (" + TAN + ") / q",
+          distractors: ab(["10 * m / q", "10 * m * (" + TAN + ")", "10 * m / (q * (" + TAN + "))", "10 * m * (" + SIN + ") / q"]),
+          figure: (v, f) => fg1(v, f, true),
+          text: X((w) => w("Kütlesi {m} g ve yükü +{q} μC olan küçük bir küre, yalıtkan ipin ucunda asılıdır. Yatay doğrultulu düzgün bir elektrik alanda küre, ip düşeyle {th}° açı yapacak biçimde dengededir. Elektrik alanın şiddeti kaç kN/C'dur? (g = 10 m/s²; sin37° = 0,6; cos37° = 0,8)",
+            "A small sphere of mass {m} g and charge +{q} μC hangs on an insulating string. In a horizontal uniform electric field it is in equilibrium with the string at {th}° to the vertical. What is the strength of the electric field, in kN/C? (g = 10 m/s²; sin37° = 0.6; cos37° = 0.8)",
+            "Eine kleine Kugel der Masse {m} g und der Ladung +{q} μC hängt an einem isolierenden Faden. In einem waagerechten homogenen elektrischen Feld ist sie im Gleichgewicht, wobei der Faden {th}° mit der Senkrechten bildet. Wie groß ist die elektrische Feldstärke in kN/C? (g = 10 m/s²; sin37° = 0,6; cos37° = 0,8)")),
+          steps: X((w) => [
+            w("Dengede F = m·g·tanθ ve F = q·E olduğundan E = m·g·tanθ / q.", "In equilibrium F = m·g·tanθ and F = q·E, so E = m·g·tanθ / q.", "Im Gleichgewicht gilt F = m·g·tanθ und F = q·E, also E = m·g·tanθ / q."),
+            w("F = {=10*m:0} mN · tan{th}° = {=10*m*(" + TAN + "):1} mN; E = {=10*m*(" + TAN + "):1}·10⁻³ / ({q}·10⁻⁶) = {=10*m*(" + TAN + ")/q:1} kN/C.", "F = {=10*m:0} mN · tan{th}° = {=10*m*(" + TAN + "):1} mN; E = {=10*m*(" + TAN + "):1}·10⁻³ / ({q}·10⁻⁶) = {=10*m*(" + TAN + ")/q:1} kN/C.", "F = {=10*m:0} mN · tan{th}° = {=10*m*(" + TAN + "):1} mN; E = {=10*m*(" + TAN + "):1}·10⁻³ / ({q}·10⁻⁶) = {=10*m*(" + TAN + ")/q:1} kN/C.")]),
+        },
+        { // k2 levhalar arası askıda toz: E = m·g/q
+          vars: { m: { values: [2, 3, 4, 5, 8] }, q: { values: [2, 4, 5, 8, 10] } },
+          where: ok("10 * m / q"),
+          answer: "10 * m / q",
+          distractors: ab(["m / q", "10 * m * q", "100 * m / q", "m * q / 10"]),
+          figure: (v, f) => fg2(v, f, true),
+          text: X((w) => w("Yatay ve paralel iki levha arasındaki düzgün elektrik alanda, kütlesi {m} mg ve yükü +{q} nC olan bir toz zerresi havada durgun hâlde asılı kalıyor. Levhalar arasındaki elektrik alanın şiddeti kaç kN/C'dur? (g = 10 m/s²)",
+            "A dust particle of mass {m} mg and charge +{q} nC hangs motionless in the uniform electric field between two horizontal parallel plates. What is the strength of the field, in kN/C? (g = 10 m/s²)",
+            "Ein Staubteilchen der Masse {m} mg und der Ladung +{q} nC schwebt ruhig im homogenen elektrischen Feld zwischen zwei waagerechten parallelen Platten. Wie groß ist die Feldstärke in kN/C? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Dengede q·E = m·g ⇒ E = m·g / q.", "In equilibrium q·E = m·g ⇒ E = m·g / q.", "Im Gleichgewicht q·E = m·g ⇒ E = m·g / q."),
+            w("E = {m}·10⁻⁶·10 / ({q}·10⁻⁹) = {=10*m/q:1}·10³ N/C = {=10*m/q:1} kN/C.", "E = {m}·10⁻⁶·10 / ({q}·10⁻⁹) = {=10*m/q:1}·10³ N/C = {=10*m/q:1} kN/C.", "E = {m}·10⁻⁶·10 / ({q}·10⁻⁹) = {=10*m/q:1}·10³ N/C = {=10*m/q:1} kN/C.")]),
+        },
+        { // k3 eğik düzlem: E = m·g·tanθ / q
+          vars: { m: { values: [0.6, 0.8, 1.2, 1.5, 2.4] }, th: { values: [37, 53] }, q: { values: [2, 3, 4, 5, 6] } },
+          where: ok("10 * m * (" + TAN + ") / q"),
+          answer: "10 * m * (" + TAN + ") / q",
+          distractors: ab(["10 * m * (" + SIN + ") / q", "10 * m / q", "10 * m * (" + TAN + ")", "10 * m / ((" + TAN + ") * q)"]),
+          figure: (v, f) => fg3(v, f, true),
+          text: X((w) => w("Sürtünmesiz ve yalıtkan, {th}° eğimli bir eğik düzlemin üzerindeki kütlesi {m} kg ve yükü +{q} mC olan blok, yatay doğrultulu düzgün bir elektrik alanda durgun kalıyor. Elektrik alanın şiddeti kaç kN/C'dur? (g = 10 m/s²; sin37° = 0,6; cos37° = 0,8)",
+            "A block of mass {m} kg and charge +{q} mC rests on a frictionless insulating incline of {th}° in a horizontal uniform electric field. What is the strength of the field, in kN/C? (g = 10 m/s²; sin37° = 0.6; cos37° = 0.8)",
+            "Ein Block der Masse {m} kg und der Ladung +{q} mC ruht auf einer reibungsfreien, isolierenden schiefen Ebene mit {th}° Neigung in einem waagerechten homogenen elektrischen Feld. Wie groß ist die Feldstärke in kN/C? (g = 10 m/s²; sin37° = 0,6; cos37° = 0,8)")),
+          steps: X((w) => [
+            w("Eğim boyunca denge: q·E·cosθ = m·g·sinθ ⇒ E = m·g·tanθ / q.", "Equilibrium along the slope: q·E·cosθ = m·g·sinθ ⇒ E = m·g·tanθ / q.", "Gleichgewicht längs der Ebene: q·E·cosθ = m·g·sinθ ⇒ E = m·g·tanθ / q."),
+            w("E = {=10*m*(" + TAN + "):1} N / ({q}·10⁻³ C) = {=10*m*(" + TAN + ")/q:1}·10³ N/C = {=10*m*(" + TAN + ")/q:1} kN/C.", "E = {=10*m*(" + TAN + "):1} N / ({q}·10⁻³ C) = {=10*m*(" + TAN + ")/q:1}·10³ N/C = {=10*m*(" + TAN + ")/q:1} kN/C.", "E = {=10*m*(" + TAN + "):1} N / ({q}·10⁻³ C) = {=10*m*(" + TAN + ")/q:1}·10³ N/C = {=10*m*(" + TAN + ")/q:1} kN/C.")]),
+        },
+        { // k4 sürtünmeli zemin, kaymak üzere: E = μ_s·m·g / q
+          vars: { m: { values: [1, 2, 4, 5] }, mu: { values: [0.2, 0.25, 0.4, 0.5] }, q: { values: [2, 4, 5, 8] } },
+          where: ok("10 * m * mu / q"),
+          answer: "10 * m * mu / q",
+          distractors: ab(["m * mu / q", "10 * m / (mu * q)", "10 * m * (1 - mu) / q", "10 * m * mu * q"]),
+          figure: (v, f) => fg4(v, f, true),
+          text: X((w) => w("Yatay bir zeminde duran kütlesi {m} kg ve yükü +{q} mC olan blok ile zemin arasındaki statik sürtünme katsayısı {mu} olarak verilmiştir. Yatay doğrultulu düzgün elektrik alanın şiddeti yavaş yavaş artırılıyor ve blok tam kaymak üzereyken alanın şiddeti kaç kN/C olur? (g = 10 m/s²)",
+            "A block of mass {m} kg and charge +{q} mC rests on a horizontal floor; the coefficient of static friction is {mu}. A horizontal uniform field is slowly strengthened. What is the field strength, in kN/C, when the block is about to slide? (g = 10 m/s²)",
+            "Ein Block der Masse {m} kg und der Ladung +{q} mC ruht auf einem waagerechten Boden; die Haftreibungszahl beträgt {mu}. Ein waagerechtes homogenes Feld wird langsam verstärkt. Wie groß ist die Feldstärke in kN/C, kurz bevor der Block rutscht? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Kaymak üzere: q·E = μ_s·m·g ⇒ E = μ_s·m·g / q.", "At the point of sliding: q·E = μ_s·m·g ⇒ E = μ_s·m·g / q.", "Kurz vor dem Rutschen: q·E = μ_s·m·g ⇒ E = μ_s·m·g / q."),
+            w("E = {mu}·{m}·10 / ({q}·10⁻³) = {=10*m*mu/q:1}·10³ N/C = {=10*m*mu/q:1} kN/C.", "E = {mu}·{m}·10 / ({q}·10⁻³) = {=10*m*mu/q:1}·10³ N/C = {=10*m*mu/q:1} kN/C.", "E = {mu}·{m}·10 / ({q}·10⁻³) = {=10*m*mu/q:1}·10³ N/C = {=10*m*mu/q:1} kN/C.")]),
+        },
+        { // k5 dinamometre: E = (G − T) / q
+          vars: { G: { values: [4, 5, 6, 8] }, T: { values: [1.5, 2, 2.5, 3] }, q: { values: [2, 4, 5, 10] } },
+          where: ok("(G - T) / q"),
+          answer: "(G - T) / q",
+          distractors: ab(["(G + T) / q", "G / q", "T / q", "(G - T) * q"]),
+          figure: (v, f) => fg5(v, f, true),
+          text: X((w) => w("Yükü +{q} mC olan bir cisim dinamometreye asılıdır. Elektrik alan yokken dinamometre {G} N gösterir. Düşey doğrultulu, yukarı yönlü düzgün bir elektrik alan oluşturulunca cisim durgun kalır ve dinamometre {T} N gösterir. Elektrik alanın şiddeti kaç kN/C'dur?",
+            "An object of charge +{q} mC hangs from a spring balance, which reads {G} N with no field. When a vertical, upward uniform field is applied the object stays at rest and the balance reads {T} N. What is the strength of the field, in kN/C?",
+            "Ein Körper der Ladung +{q} mC hängt an einem Federkraftmesser, der ohne Feld {G} N anzeigt. Wird ein senkrechtes, nach oben gerichtetes homogenes Feld eingeschaltet, bleibt der Körper in Ruhe und der Kraftmesser zeigt {T} N. Wie groß ist die Feldstärke in kN/C?")),
+          steps: X((w) => [
+            w("Alan varken denge: T + q·E = G ⇒ E = (G − T) / q.", "With the field on: T + q·E = G ⇒ E = (G − T) / q.", "Mit Feld: T + q·E = G ⇒ E = (G − T) / q."),
+            w("E = ({G} − {T}) / ({q}·10⁻³) = {=(G-T)/q:1}·10³ N/C = {=(G-T)/q:1} kN/C.", "E = ({G} − {T}) / ({q}·10⁻³) = {=(G-T)/q:1}·10³ N/C = {=(G-T)/q:1} kN/C.", "E = ({G} − {T}) / ({q}·10⁻³) = {=(G-T)/q:1}·10³ N/C = {=(G-T)/q:1} kN/C.")]),
+        },
+      ],
+    });
+  }
 })();

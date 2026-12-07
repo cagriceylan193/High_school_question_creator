@@ -634,4 +634,6 @@ QB.curriculum({
   // --- questions/fizik-aile9.js (iskelet) ---
   "fiz11-elektrostatik-alan-iki-yuk-net": 11,  // FİZ.11.2.2 elektrik alan
   "fiz11-elektrostatik-alan-iki-yuk-ters": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrostatik-alan-denge-kuvvet": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrostatik-alan-denge-siddet": 11,  // FİZ.11.2.2 elektrik alan
 });
