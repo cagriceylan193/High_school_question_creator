@@ -631,4 +631,6 @@ QB.curriculum({
   "fiz9-kuvvet-vagon-zinciri-yazili": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-iki-evre-zor": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-iki-evre-yazili": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  // --- questions/fizik-aile12.js (iskelet) ---
+  "fiz11-kuvvet-surtunme-kinetik-kolay": 11,  // FİZ.11.1.6–7 kinetik sürtünme kuvveti f = μN (aile-12)
 });
