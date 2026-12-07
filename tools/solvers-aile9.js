@@ -4,7 +4,7 @@
 "use strict";
 const S = {};
 
-// ---- elektrostatik-alan-iki-yuk: SI vektör toplamı (k = 9·10⁹), yükler [{x, y (m), q (nC, işaretli)}] ----
+// ---- elektrikalan-iki-yuk: SI vektör toplamı (k = 9·10⁹), yükler [{x, y (m), q (nC, işaretli)}] ----
 const K = 9e9;
 const alanVek = (P, yukler) => yukler.reduce((a, c) => {
   const dx = P[0] - c.x, dy = P[1] - c.y, r = Math.hypot(dx, dy), e = (K * c.q * 1e-9) / (r * r);
@@ -21,7 +21,7 @@ function alanDuzenek(s, k) {
 }
 const netBuy = (d, qL) => { const v = alanVek(d.P, d.yuk(qL)); return d.yon ? v[0] * d.yon[0] + v[1] * d.yon[1] : Math.hypot(v[0], v[1]); };
 
-S["fiz11-elektrostatik-alan-iki-yuk-net"] = (s) => {
+S["fiz11-elektrikalan-iki-yuk-net"] = (s) => {
   const k = s.kurgu;
   if (k === 5) { // K: −3m nC (sol), L: +4m nC (üst), P orijin
     const v = alanVek([0, 0], [{ x: -cm(s.r), y: 0, q: -3 * s.m }, { x: 0, y: cm(s.r), q: 4 * s.m }]);
@@ -31,7 +31,7 @@ S["fiz11-elektrostatik-alan-iki-yuk-net"] = (s) => {
   return Math.hypot(v[0], v[1]) / 1e3;
 };
 
-S["fiz11-elektrostatik-alan-iki-yuk-ters"] = (s) => {
+S["fiz11-elektrikalan-iki-yuk-ters"] = (s) => {
   // verilen net alan E (kN/C) için L'nin yükünü ikili aramayla bul (alan qL'ye göre tekdüze artan/azalan; ters yön işaretlenir)
   const k = s.kurgu, d = alanDuzenek(s, k), hedef = s.E * 1e3;
   let lo = 0, hi = 500;
@@ -43,7 +43,7 @@ S["fiz11-elektrostatik-alan-iki-yuk-ters"] = (s) => {
   return (lo + hi) / 2;
 };
 
-// ---- elektrostatik-alan-denge: kuvvet dengesi bileşenleriyle (sin/cos soruda verilen değerler) ----
+// ---- elektrikalan-denge: kuvvet dengesi bileşenleriyle (sin/cos soruda verilen değerler) ----
 const SC = (th) => (th === 37 ? { s: 0.6, c: 0.8 } : { s: 0.8, c: 0.6 });
 // elektriksel kuvvet (N): kurguya göre denge denklemlerinden
 function Fdenge(s) {
@@ -54,17 +54,17 @@ function Fdenge(s) {
   if (k === 4) return s.mu * s.m * g;                                                                // F = μ·N
   return s.G - s.T;                                                                                  // T + F = G
 }
-S["fiz11-elektrostatik-alan-denge-kuvvet"] = (s) => {
+S["fiz11-elektrikalan-denge-kuvvet"] = (s) => {
   const F = Fdenge(s), k = s.kurgu;
   return k === 1 ? F * 1e3 : k === 2 ? F * 1e6 : F;      // mN, μN, N, N, N
 };
-S["fiz11-elektrostatik-alan-denge-siddet"] = (s) => {
+S["fiz11-elektrikalan-denge-siddet"] = (s) => {
   const F = Fdenge(s), k = s.kurgu;
   const q = k === 1 ? s.q * 1e-6 : k === 2 ? s.q * 1e-9 : s.q * 1e-3;                                // μC, nC, mC, mC, mC
   return F / q / 1e3;                                                                                // kN/C
 };
 
-// ---- elektrostatik-alan-ivme: Newton II'yi zaman adımlarıyla (Euler) benzet; ivme = hız artışı / süre ----
+// ---- elektrikalan-ivme: Newton II'yi zaman adımlarıyla (Euler) benzet; ivme = hız artışı / süre ----
 const GRV = 10;
 // kurguya göre net kuvvet (N): ileri/yukarı yön pozitif
 function netF(s, E) {
@@ -80,8 +80,8 @@ function ivmeBenzet(s, E) { // 1 s'lik hareketi 1e-4 s adımlarla ilerlet, hız/
   for (let i = 0; i < 1e4; i++) v += a0 * dt;
   return v / 1;
 }
-S["fiz11-elektrostatik-alan-ivme-kuvvet"] = (s) => Math.abs(ivmeBenzet(s, s.E));
-S["fiz11-elektrostatik-alan-ivme-siddet"] = (s) => {
+S["fiz11-elektrikalan-ivme-kuvvet"] = (s) => Math.abs(ivmeBenzet(s, s.E));
+S["fiz11-elektrikalan-ivme-siddet"] = (s) => {
   // verilen ivme s.A için E'yi ikili aramayla bul (ivme E ile artar)
   let lo = 0, hi = 1e4;
   for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (ivmeBenzet(s, m) < s.A) lo = m; else hi = m; }
@@ -175,9 +175,8 @@ S["fiz10-hareket-uzun-cisim-gecis"] = (s) => {
 };
 S["fiz10-hareket-uzun-cisim-tunel"] = (s) => {
   const k = s.kurgu;
-  if (k === 1) { const v = s.L / gecisSuresi(s.L, 1, 0, 0); // v: boyu t1'de aldığına göre
-    // t1 = L/v ⇒ v = L/t1; t2'de geçilen toplam yol v*t2; tünel = yol - L
-    const t1 = s.t1, t2 = s.t2, vv = s.L / t1; let x = 0, t = 0; const dt = 1e-3; while (t < t2 - 1e-9) { x += vv * dt; t += dt; } void v; return x - s.L; }
+  if (k === 1) { // v = L/t1; t2'de alınan yol - L
+    const vv = s.L / s.t1; let x = 0, t = 0; const dt = 1e-3; while (t < s.t2 - 1e-9) { x += vv * dt; t += dt; } return x - s.L; }
   if (k === 2) { const vv = (s.L + s.d) / s.t; return gecisSuresi(s.L, vv, 0, 0); }
   if (k === 3) { const vr = s.v1 + s.v2; let yol = 0, t = 0; const dt = 1e-3; while (t < s.t - 1e-9) { yol += vr * dt; t += dt; } return yol - s.L1; }
   if (k === 4) { // v: iki sürenin toplamından; L: farkından

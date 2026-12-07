@@ -1,10 +1,10 @@
-// FİZİK · aile-9 (K14 parti 6): 11. sınıf elektrostatik (alan, denge, ivme) + 10. sınıf hareket (Galilei, x-t parabol, uzun cisim)
+// FİZİK · aile-9 (K14 parti 6): 11. sınıf elektrik alan (alan, denge, ivme) + 10. sınıf hareket (Galilei, x-t parabol, uzun cisim)
 // Tüm sorular, metinler ve şekiller bu proje için özgün yazılmıştır. Cevaplar kodla hesaplanır;
 // tools/dogruluk.js bağımsız çözümle (tools/solvers-aile9.js) yeniden hesaplar.
 (function () {
   "use strict";
 
-  // ===== Aile: elektrostatik-alan-iki-yuk (iki noktasal yükün P'deki net alanı) — kolay + orta =====
+  // ===== Aile: elektrikalan-iki-yuk (iki noktasal yükün P'deki net alanı) — kolay + orta =====
   {
     const { X } = QB.ORTAK;
     // E(q nC, r cm) = 90·q/r² kN/C
@@ -39,8 +39,8 @@
 
     // ---------- KOLAY: net alanın büyüklüğü ----------
     QB.add({
-      id: "fiz11-elektrostatik-alan-iki-yuk-net", subject: "fizik", topic: "elektrostatik", grade: 11, level: 1,
-      aile: "elektrostatik-alan-iki-yuk",
+      id: "fiz11-elektrikalan-iki-yuk-net", subject: "fizik", topic: "elektrikalan", grade: 11, level: 1,
+      aile: "elektrikalan-iki-yuk",
       unit: "kN/C", decimals: 1,
       scenarios: [
         { // k1 zıt işaretli iki yükün arasındaki nokta: alanlar aynı yönde, toplanır
@@ -116,8 +116,8 @@
 
     // ---------- ORTA: ters soru, bilinmeyen yükün büyüklüğü ----------
     QB.add({
-      id: "fiz11-elektrostatik-alan-iki-yuk-ters", subject: "fizik", topic: "elektrostatik", grade: 11, level: 2,
-      aile: "elektrostatik-alan-iki-yuk",
+      id: "fiz11-elektrikalan-iki-yuk-ters", subject: "fizik", topic: "elektrikalan", grade: 11, level: 2,
+      aile: "elektrikalan-iki-yuk",
       unit: "nC", decimals: 0,
       scenarios: [
         { // k1 zıt işaretli çiftin arası: toplam alan verilmiş, L'nin yükü
@@ -192,7 +192,7 @@
       ],
     });
   }
-  // ===== Aile: elektrostatik-alan-denge (düzgün elektrik alanda yüklü cisim dengede) — kolay + orta =====
+  // ===== Aile: elektrikalan-denge (düzgün elektrik alanda yüklü cisim dengede) — kolay + orta =====
   {
     const { X } = QB.ORTAK;
     const ok = (e) => "abs(10 * (" + e + ") - round(10 * (" + e + "))) < 0.000001";
@@ -245,8 +245,8 @@
 
     // ---------- KOLAY: elektriksel kuvvetin büyüklüğü ----------
     QB.add({
-      id: "fiz11-elektrostatik-alan-denge-kuvvet", subject: "fizik", topic: "elektrostatik", grade: 11, level: 1,
-      aile: "elektrostatik-alan-denge", unit: "N",
+      id: "fiz11-elektrikalan-denge-kuvvet", subject: "fizik", topic: "elektrikalan", grade: 11, level: 1,
+      aile: "elektrikalan-denge", unit: "N",
       scenarios: [
         { // k1 ipte asılı küre, yatay alan: F = m·g·tanθ
           vars: { m: { values: [3, 6, 9, 12] }, th: { values: [37, 53] } },
@@ -316,8 +316,8 @@
     // ---------- ORTA: ters soru, elektrik alan şiddeti (kN/C) ----------
     const ab = (a) => a.map((e) => "abs(" + e + ")");
     QB.add({
-      id: "fiz11-elektrostatik-alan-denge-siddet", subject: "fizik", topic: "elektrostatik", grade: 11, level: 2,
-      aile: "elektrostatik-alan-denge",
+      id: "fiz11-elektrikalan-denge-siddet", subject: "fizik", topic: "elektrikalan", grade: 11, level: 2,
+      aile: "elektrikalan-denge",
       unit: "kN/C", decimals: 1,
       scenarios: [
         { // k1 ipli küre: E = m·g·tanθ / q
@@ -388,7 +388,7 @@
       ],
     });
   }
-  // ===== Aile: elektrostatik-alan-ivme (düzgün elektrik alanda yüklü cismin ivmesi) — kolay + orta =====
+  // ===== Aile: elektrikalan-ivme (düzgün elektrik alanda yüklü cismin ivmesi) — kolay + orta =====
   {
     const { X } = QB.ORTAK;
     const ok = (e) => "abs(10 * (" + e + ") - round(10 * (" + e + "))) < 0.000001";
@@ -442,8 +442,8 @@
 
     // ---------- KOLAY: ivmenin büyüklüğü ----------
     QB.add({
-      id: "fiz11-elektrostatik-alan-ivme-kuvvet", subject: "fizik", topic: "elektrostatik", grade: 11, level: 1,
-      aile: "elektrostatik-alan-ivme", unit: "m/s²", decimals: 1,
+      id: "fiz11-elektrikalan-ivme-kuvvet", subject: "fizik", topic: "elektrikalan", grade: 11, level: 1,
+      aile: "elektrikalan-ivme", unit: "m/s²", decimals: 1,
       scenarios: [
         { // k1 sürtünmesiz ray: a = qE/m
           vars: { q: { values: [2, 3, 4, 5] }, E: { values: [2, 4, 5, 10] }, m: { values: [5, 10, 20, 25, 40] } },
@@ -515,8 +515,8 @@
 
     // ---------- ORTA: ters soru, elektrik alan şiddeti (kN/C) ----------
     QB.add({
-      id: "fiz11-elektrostatik-alan-ivme-siddet", subject: "fizik", topic: "elektrostatik", grade: 11, level: 2,
-      aile: "elektrostatik-alan-ivme", unit: "kN/C", decimals: 1,
+      id: "fiz11-elektrikalan-ivme-siddet", subject: "fizik", topic: "elektrikalan", grade: 11, level: 2,
+      aile: "elektrikalan-ivme", unit: "kN/C", decimals: 1,
       scenarios: [
         { // k1 sürtünmesiz ray: E = m·a/q
           vars: { q: { values: [2, 3, 4, 5] }, E: { values: [2, 4, 5, 10] }, m: { values: [5, 10, 20, 25, 40] }, A: "q * E / m" },
@@ -1065,7 +1065,7 @@
           where: ok("(d + L) / v") + " and " + ok("(d - L) / v"),
           answer: "L",
           distractors: ab(["v * ti", "v * tt", "d - v * ti", "v * (tt - ti)"]),
-          figure: (v, f) => uzun(f, { span: v.d + 40, items: [{ k: "tunel", x: 20, w: v.d }, { k: "tren", x: 20, w: v.L, et: f.$("v") + " m/s", yon: 1, ey: 20, ay: 8 }], dims: [[20, 20 + v.L, "L = ?"], [20, 20 + v.d, f.$("d") + " m", 1]] }),
+          figure: (v, f) => uzun(f, { span: v.d + 40, items: [{ k: "tunel", x: 20, w: v.d }, { k: "tren", x: 20, w: v.L, yon: 1, ay: 8 }], dims: [[20, 20 + v.L, "L = ?"], [20, 20 + v.d, f.$("d") + " m", 1]] }),
           text: X((w) => w("{d} m uzunluğundaki bir tünelden sabit hızla geçen bir trenin ön ucunun tünele girişinden arka ucunun tünelden çıkışına kadar geçen süre {=tt:1} s, trenin tamamen tünel içinde kaldığı süre ise {=ti:1} s'dir. Trenin uzunluğu kaç m'dir?",
             "A train passes at constant speed through a tunnel {d} m long. {=tt:1} s elapse from its front entering to its rear leaving the tunnel, and the train is completely inside the tunnel for {=ti:1} s. How long is the train, in m?",
             "Ein Zug fährt mit konstanter Geschwindigkeit durch einen {d} m langen Tunnel. Vom Einfahren der Spitze bis zum Ausfahren des Endes vergehen {=tt:1} s, und der Zug ist {=ti:1} s lang vollständig im Tunnel. Wie lang ist der Zug in m?")),
@@ -1078,7 +1078,7 @@
           where: ok("(n * l + (n - 1) * g) / v") + " and " + ok("(n * l + (n - 1) * g + d) / v"),
           answer: "(n * l + (n - 1) * g + d) / v", unit: "s",
           distractors: ab(["(n * l + d) / v", "t + d / v + g / v", "d / v", "t * 2"]),
-          figure: (v, f) => { const Tt = v.n * v.l + (v.n - 1) * v.g, it = []; for (let i = 0; i < v.n; i++) it.push({ k: "oto", x: i * (v.l + v.g), w: v.l, et: i === 0 ? f.$("v") + " m/s" : "", yon: i === 0 ? 1 : 0, ey: 26, ay: 14 }); it.push({ k: "kopru", x: Tt + 14, w: v.d }); return uzun(f, { span: Tt + 14 + v.d, items: it, dims: [[0, Tt, f.n(Tt, 0) + " m"], [Tt + 14, Tt + 14 + v.d, f.$("d") + " m"]] }); },
+          figure: (v, f) => { const it = []; for (let i = 0; i < v.n; i++) it.push({ k: "oto", x: i * 54, w: 22, yon: i === 0 ? 1 : 0, ay: 56 }); const e = v.n * 54 - 32 + 20; it.push({ k: "kopru", x: e, w: 120 }); return uzun(f, { span: e + 130, items: it, dims: [[0, 22, f.$("l") + " m"], [22, 54, f.$("g") + " m", 1], [e, e + 120, f.$("d") + " m"]] }).add(f.text(312, 20, f.t({ tr: "ölçekli değil", en: "not to scale", de: "nicht maßstäblich" }), { a: "end", cls: "mut" })); },
           text: X((w) => w("Her biri {l} m uzunluğunda olan {n} otomobil, ardışık araçlar arasında {g} m boşluk bırakarak sabit hızla art arda gidiyor. Konvoy, yol kenarındaki bir gözlemcinin önünden ilk aracın ön ucundan son aracın arka ucuna kadar {=t:1} s'de geçiyor. Aynı hızla giden konvoy uzunluğu {d} m olan bir köprüyü, ilk aracın ön ucunun köprüye girişinden son aracın arka ucunun köprüden çıkışına kadar kaç s'de geçer?",
             "{n} cars, each {l} m long, drive in a line at constant speed with a {g} m gap between successive cars. The convoy passes a roadside observer in {=t:1} s, from the front of the first car to the rear of the last. At the same speed, how many seconds does the convoy need to cross a bridge {d} m long, from the front of the first car entering to the rear of the last car leaving?",
             "{n} Autos von je {l} m Länge fahren mit konstanter Geschwindigkeit und {g} m Abstand hintereinander. Die Kolonne zieht in {=t:1} s an einem Beobachter am Straßenrand vorbei, von der Front des ersten bis zum Heck des letzten Wagens. Wie viele Sekunden braucht die Kolonne bei gleicher Geschwindigkeit für die Überquerung einer {d} m langen Brücke, von der Auffahrt der Front des ersten bis zum Verlassen durch das Heck des letzten Wagens?")),

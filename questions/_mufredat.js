@@ -632,12 +632,12 @@ QB.curriculum({
   "fiz9-kuvvet-iki-evre-zor": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-iki-evre-yazili": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   // --- questions/fizik-aile9.js (iskelet) ---
-  "fiz11-elektrostatik-alan-iki-yuk-net": 11,  // FİZ.11.2.2 elektrik alan
-  "fiz11-elektrostatik-alan-iki-yuk-ters": 11,  // FİZ.11.2.2 elektrik alan
-  "fiz11-elektrostatik-alan-denge-kuvvet": 11,  // FİZ.11.2.2 elektrik alan
-  "fiz11-elektrostatik-alan-denge-siddet": 11,  // FİZ.11.2.2 elektrik alan
-  "fiz11-elektrostatik-alan-ivme-kuvvet": 11,  // FİZ.11.2.2 elektrik alan
-  "fiz11-elektrostatik-alan-ivme-siddet": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-iki-yuk-net": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-iki-yuk-ters": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-denge-kuvvet": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-denge-siddet": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-ivme-kuvvet": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-ivme-siddet": 11,  // FİZ.11.2.2 elektrik alan
   "fiz10-hareket-galilei-yol": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-galilei-saniye-yolu": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-xt-parabol-ivme": 10,  // FİZ.10.1.2 sabit ivmeli hareket
