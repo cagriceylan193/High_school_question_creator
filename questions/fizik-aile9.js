@@ -613,7 +613,11 @@
         const [px, py] = f.egikNokta(g, 1 - p.x / xmax);
         s.add(f.dot(px, py, 3.5), p.et ? f.text(px + 10 * Math.sin(a) + 4, py - 12 * Math.cos(a) - 6, p.et, { a: "start", halo: true }) : "");
       });
-      const [bx, by] = f.egikNokta(g, 1);
+      (o.dims || []).forEach(([xa, xb, l]) => {
+        const [ax, ay] = f.egikNokta(g, 1 - xa / xmax), [bx2, by2] = f.egikNokta(g, 1 - xb / xmax), ox = 16 * Math.sin(a), oy = -16 * Math.cos(a), tk = 4;
+        s.add(f.line(ax + ox, ay + oy, bx2 + ox, by2 + oy, "thin"), f.line(ax + ox - tk * Math.sin(a), ay + oy + tk * Math.cos(a), ax + ox + tk * Math.sin(a), ay + oy - tk * Math.cos(a), "thin"), f.line(bx2 + ox - tk * Math.sin(a), by2 + oy + tk * Math.cos(a), bx2 + ox + tk * Math.sin(a), by2 + oy - tk * Math.cos(a), "thin"),
+          f.text((ax + bx2) / 2 + ox + 2, (ay + by2) / 2 + oy - 18, l, { halo: true }));
+      });
       return s;
     };
     const hdusey = (f, o) => {
@@ -658,7 +662,7 @@
           vars: { T: { values: [2] }, x1: { values: [1, 1.5, 2, 3] }, n: { values: [2, 3] } },
           answer: "n * n * x1", unit: "m",
           distractors: ab(["n * x1", "(2 * n - 1) * x1", "n * n * n * x1", "n * n * x1 + x1"]),
-          figure: (v, f) => hdusey(f, { kabin: "kabin", pts: [{ x: 0 }, { x: v.x1, et: f.$("T") + " s" }, { x: v.n * v.n * v.x1, et: f.n(v.n * v.T, 0) + " s" }], dims: [[0, v.x1, f.$("x1") + " m"], [0, v.n * v.n * v.x1, "h = ?", 1]] }),
+          figure: (v, f) => hdusey(f, { kabin: f.t({ tr: "kabin", en: "cabin", de: "Kabine" }), pts: [{ x: 0 }, { x: v.x1, et: f.$("T") + " s" }, { x: v.n * v.n * v.x1, et: f.n(v.n * v.T, 0) + " s" }], dims: [[0, v.x1, f.$("x1") + " m"], [0, v.n * v.n * v.x1, "h = ?", 1]] }),
           text: X((w) => w("Yüksek bir binanın asansör kabini zemin katta durgun hâldeyken yukarı doğru sabit ivmeyle hareket ediyor ve ilk {T} s içinde {x1} m yükseliyor. Kabin, hareketin başlamasından {=n*T:0} s sonra zemin kattan kaç m yüksekte olur?",
             "The cabin of a lift in a tall building starts from rest at the ground floor and moves upward with constant acceleration, rising {x1} m in the first {T} s. How high above the ground floor, in m, is the cabin {=n*T:0} s after it starts?",
             "Die Kabine eines Aufzugs in einem Hochhaus fährt aus der Ruhe im Erdgeschoss mit konstanter Beschleunigung nach oben und steigt in den ersten {T} s um {x1} m. Wie hoch über dem Erdgeschoss (in m) ist die Kabine {=n*T:0} s nach dem Start?")),
@@ -714,7 +718,7 @@
           vars: { a: { values: [0.4, 0.8, 1.2, 2] }, n: { values: [3, 4] }, M: { values: [5, 6] }, D: "a * (2 * n - 1) / 2" },
           answer: "a * M * M / 2", unit: "m",
           distractors: ab(["D * M", "D * M * M / n", "D * (2 * M - 1) / (2 * n - 1)", "a * M * M"]),
-          figure: (v, f) => hegik(f, { aci: 12, pts: [{ x: 0, et: "0" }, { x: v.a * (v.n - 1) * (v.n - 1) / 2, et: f.n(v.n - 1, 0) + " s" }, { x: v.a * v.n * v.n / 2, et: f.n(v.n, 0) + " s: " + f.n(v.D, 1) + " m" }, { x: v.a * v.M * v.M / 2, et: f.n(v.M, 0) + " s: x = ?" }] }),
+          figure: (v, f) => hegik(f, { aci: 12, pts: [{ x: 0, et: "0" }, { x: v.a * (v.n - 1) * (v.n - 1) / 2 }, { x: v.a * v.n * v.n / 2 }, { x: v.a * v.M * v.M / 2, et: f.n(v.M, 0) + " s: x = ?" }], dims: [[v.a * (v.n - 1) * (v.n - 1) / 2, v.a * v.n * v.n / 2, f.n(v.D, 1) + " m (t = " + f.n(v.n - 1, 0) + "…" + f.n(v.n, 0) + " s)"]] }),
           text: X((w) => w("Eğimli bir oluğun üst ucundan durgun hâlden bırakılan bir bilye sabit ivmeyle yuvarlanıyor. Bilye hareketin {n}. saniyesinde {=D:1} m yol aldığına göre ilk {M} saniyede oluk boyunca toplam kaç m yol alır?",
             "A marble released from rest at the top of an inclined groove rolls with constant acceleration. If it covers {=D:1} m during the {n}th second of its motion, what total distance, in m, does it cover along the groove in the first {M} seconds?",
             "Eine aus der Ruhe am oberen Ende einer geneigten Rinne losgelassene Kugel rollt mit konstanter Beschleunigung. Legt sie in der {n}. Sekunde ihrer Bewegung {=D:1} m zurück, welche Gesamtstrecke (in m) legt sie in den ersten {M} Sekunden längs der Rinne zurück?")),
@@ -726,7 +730,7 @@
           vars: { a: { values: [0.8, 1, 1.2, 1.6] }, n: { values: [2, 3] }, M: { values: [5, 6] }, D: "a * (2 * n - 1) / 2" },
           answer: "a * (2 * M - 1) / 2", unit: "m",
           distractors: ab(["D * M / n", "a * M * M / 2", "D * M", "D * (M - n) + D"]),
-          figure: (v, f) => hdusey(f, { kabin: "kabin", pts: [{ x: v.a * (v.n - 1) * (v.n - 1) / 2 }, { x: v.a * v.n * v.n / 2 }, { x: v.a * (v.M - 1) * (v.M - 1) / 2, et: f.n(v.M - 1, 0) + " s" }, { x: v.a * v.M * v.M / 2, et: f.n(v.M, 0) + " s" }], dims: [[v.a * (v.n - 1) * (v.n - 1) / 2, v.a * v.n * v.n / 2, f.n(v.D, 1) + " m (" + f.n(v.n, 0) + ". s)"], [v.a * (v.M - 1) * (v.M - 1) / 2, v.a * v.M * v.M / 2, "d = ?"]] }),
+          figure: (v, f) => hdusey(f, { kabin: f.t({ tr: "kabin", en: "cabin", de: "Kabine" }), pts: [{ x: v.a * (v.n - 1) * (v.n - 1) / 2 }, { x: v.a * v.n * v.n / 2 }, { x: v.a * (v.M - 1) * (v.M - 1) / 2, et: f.n(v.M - 1, 0) + " s" }, { x: v.a * v.M * v.M / 2, et: f.n(v.M, 0) + " s" }], dims: [[v.a * (v.n - 1) * (v.n - 1) / 2, v.a * v.n * v.n / 2, f.n(v.D, 1) + " m (t = " + f.n(v.n - 1, 0) + "…" + f.n(v.n, 0) + " s)"], [v.a * (v.M - 1) * (v.M - 1) / 2, v.a * v.M * v.M / 2, "d = ?"]] }),
           text: X((w) => w("Bir asansör kabini durgun hâlden yukarı doğru sabit ivmeyle harekete başlıyor. Kabin hareketin {n}. saniyesinde {=D:1} m yükseldiğine göre {M}. saniyesinde kaç m yükselir?",
             "A lift cabin starts from rest and moves upward with constant acceleration. If it rises {=D:1} m during the {n}th second of its motion, how many metres does it rise during the {M}th second?",
             "Eine Aufzugkabine fährt aus der Ruhe mit konstanter Beschleunigung nach oben. Steigt sie in der {n}. Sekunde der Bewegung um {=D:1} m, um wie viele Meter steigt sie in der {M}. Sekunde?")),
