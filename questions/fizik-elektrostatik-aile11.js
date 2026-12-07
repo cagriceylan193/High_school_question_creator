@@ -209,4 +209,124 @@
     });
   }
 
+
+  // ---------- yay + Coulomb yardımcı şekilleri ----------
+  // yatay zemin: duvar — yay — yüklü cisim (xc) ... sabit yük(ler); o: {xc, ad (cisim yazısı), sg (cisim işareti), yuklar: [{x, sg, et}], dims: [[x1, x2, y, s]], k (yay etiketi)}
+  const yayYatay = (f, o) => {
+    const s = f.svg(340, 128), yZ = 100, rb = 12;
+    s.add(f.zemin("plain", 20, 332, yZ), f.duvar(20, yZ - 56, yZ, -1), f.yayCiz(20, yZ - rb, o.xc - rb, yZ - rb, 9, 7), f.yuk(o.xc, yZ - rb, o.sg, { r: rb }), f.text(o.xc, yZ - 2 * rb - 10, o.ad, { halo: true, size: 12 }));
+    for (const q of o.yuklar) s.add(f.yuk(q.x, yZ - rb, q.sg, { r: rb }), f.text(q.x, yZ - 2 * rb - 10, q.et, { halo: true, size: 12 }));
+    for (const d of o.dims) s.add(f.dimH(d[0], d[1], d[2], d[3], false, true));
+    s.add(f.text((20 + o.xc - rb) / 2, yZ - 2 * rb - 32, o.k, { halo: true, size: 12 }));
+    return s;
+  };
+
+  // düşey: tavan — yay — (−) cisim, altta yere sabit (+) yük; o: {q1, q2 (etiketler), r (cm: 20–60), rEt, k}
+  const yayDusey = (f, o) => {
+    const s = f.svg(340, 236), cx = 100, yc = 74, yg = yc + 62 + (66 * (o.r - 20)) / 40;
+    s.add(f.tavan(cx - 36, cx + 36, 14), f.yayCiz(cx, 14, cx, yc - 12, 10, 7), f.yuk(cx, yc, "−", { r: 12 }), f.text(cx + 22, yc - 14, o.q1, { a: "start", halo: true, size: 12 }),
+      f.text(cx - 14, 44, o.k, { a: "end", halo: true, size: 12 }), f.ground(cx - 70, cx + 70, yg + 12), f.yuk(cx, yg, "+", { r: 12 }), f.text(cx + 22, yg, o.q2, { a: "start", halo: true, size: 12 }),
+      f.dimV(cx + 130, yc, yg, o.rEt, false, true));
+    return s;
+  };
+  // yatay: duvara iki paralel yay — cisim ... sabit yük; o: {q1, q2, r, rEt, k}
+  const yayParalel = (f, o) => {
+    const s = f.svg(340, 134), yZ = 108, xq = 318, px = 70 + (120 * (o.r - 20)) / 40, xc = xq - px, rb = 12;
+    s.add(f.zemin("plain", 20, 332, yZ), f.duvar(20, yZ - 70, yZ, -1), f.yayCiz(20, yZ - 38, xc - rb, yZ - 38, 9, 6), f.yayCiz(20, yZ - 14, xc - rb, yZ - 14, 9, 6), f.line(xc - rb, yZ - 38, xc - rb, yZ - 14),
+      f.yuk(xc, yZ - 26, "+", { r: rb }), f.text(xc, yZ - 50, o.q1, { halo: true, size: 12 }), f.yuk(xq, yZ - rb, "+", { r: rb }), f.text(xq, yZ - 36, o.q2, { halo: true, size: 12 }),
+      f.dimH(xc, xq, 22, o.rEt, false, true), f.text(70, yZ - 56, o.k, { halo: true, size: 12 }));
+    return s;
+  };
+  // yatay: iki yüklü cisim arasında yay (ölçek 4,2 px/cm); o: {q1, q2, r, rEt, L0Et (isteğe bağlı doğal boy etiketi)}
+  const yayArasi = (f, o) => {
+    const s = f.svg(340, 128), yZ = 100, rb = 12, sc = 4.2, x1 = 40, x2 = 40 + sc * o.r;
+    s.add(f.zemin("plain", 20, 332, yZ), f.yuk(x1, yZ - rb, "+", { r: rb }), f.yuk(x2, yZ - rb, "+", { r: rb }), f.yayCiz(x1 + rb, yZ - rb, x2 - rb, yZ - rb, 11, 7),
+      f.text(x1, yZ - 2 * rb - 10, o.q1, { halo: true, size: 12 }), f.text(x2, yZ - 2 * rb - 10, o.q2, { halo: true, size: 12 }), f.dimH(x1, x2, 28, o.rEt, false, true));
+    return s;
+  };
+
+  // ---------- ISKELET fiz11-coulomb-yay-kolay (tools/iskelet.js, 2026-12-07): Coulomb kuvveti ile yay ----------
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    const xCm = "9000 * q1 * q2 / (r * r * ky)";            // sıkışma/uzama (cm)
+    const tamOn = (e) => "abs(10 * (" + e + ") - round(10 * (" + e + "))) < 0.000001";
+    const ST = "{=90*q1*q2/(r*r):2} N";                      // Coulomb kuvveti (çözüm metni)
+    QB.add({
+      id: "fiz11-coulomb-yay-kolay", subject: "fizik", topic: "elektrostatik", grade: 11, level: 1,
+      aile: "coulomb-yay",
+      unit: "cm",
+      scenarios: [
+        { // k1 yatay masada yaya bağlı cisim, sabit yük iter: sıkışma
+          vars: { q1: { values: [2, 3, 4, 5] }, q2: { values: [2, 3, 4, 6] }, r: { values: [20, 30, 40, 60] }, ky: { values: [100, 150, 200, 300, 400] } },
+          where: "q1 + q2 != q1 * q2 and " + xCm + " >= 0.5 and " + xCm + " <= 10 and " + tamOn(xCm),
+          answer: xCm, decimals: 1, unit: "cm",
+          distractors: ["9000 * q1 * q2 / (r * ky)", "90 * q1 * q2 / (r * r * ky)", "9000 * (q1 + q2) / (r * r * ky)", "18000 * q1 * q2 / (r * r * ky)"],
+          figure: (v, f) => { const px = 70 + (120 * (v.r - 20)) / 40, xq = 318, xc = xq - px;
+            return yayYatay(f, { xc, sg: "+", ad: "+" + f.n(v.q1) + " μC", yuklar: [{ x: xq, sg: "+", et: "+" + f.n(v.q2) + " μC" }], dims: [[xc, xq, 24, "r = " + f.n(v.r) + " cm"]], k: "k = " + f.n(v.ky) + " N/m" }); },
+          text: X((w) => w("Sürtünmesiz yatay bir masada, yay sabiti k = {ky} N/m olan bir yayın bir ucu duvara, diğer ucu +{q1} μC yüklü küçük bir cisme bağlıdır. Masaya sabitlenmiş +{q2} μC'luk noktasal bir yük, cisme r = {r} cm uzaklığa getirildiğinde sistem dengede kalıyor. Bu durumda yay kaç cm sıkışmıştır? (k = 9·10⁹ N·m²/C²; cisim noktasal kabul edilecek)",
+            "On a frictionless horizontal table, a spring of spring constant k = {ky} N/m has one end attached to a wall and the other end to a small object carrying +{q1} μC. A point charge of +{q2} μC fixed to the table is brought to a distance r = {r} cm from the object, and the system rests in equilibrium. By how many cm is the spring compressed? (k = 9·10⁹ N·m²/C²; treat the object as a point)",
+            "Auf einem reibungsfreien waagerechten Tisch ist eine Feder mit der Federkonstante k = {ky} N/m mit einem Ende an einer Wand und mit dem anderen an einem kleinen Körper mit +{q1} μC befestigt. Eine auf dem Tisch festgehaltene Punktladung von +{q2} μC wird bis auf den Abstand r = {r} cm an den Körper herangebracht, und das System bleibt in Ruhe. Um wie viele cm ist die Feder gestaucht? (k = 9·10⁹ N·m²/C²; Körper als Punkt behandeln)")),
+          steps: X((w) => [
+            w("Denge: yayın kuvveti Coulomb itme kuvvetine eşittir: k·x = F.", "Equilibrium: the spring force equals the Coulomb repulsion: k·x = F.", "Gleichgewicht: Federkraft = Coulomb-Abstoßung: k·x = F."),
+            w("F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = " + ST + "; x = F / k = {=90*q1*q2/(r*r*ky):3} m = {=9000*q1*q2/(r*r*ky):1} cm.", "F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = " + ST + "; x = F / k = {=90*q1*q2/(r*r*ky):3} m = {=9000*q1*q2/(r*r*ky):1} cm.", "F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = " + ST + "; x = F / k = {=90*q1*q2/(r*r*ky):3} m = {=9000*q1*q2/(r*r*ky):1} cm.")]),
+        },
+        { // k2 düşey: tavandan yay, hafif yüklü cisim, altta zıt yük çeker: uzama
+          vars: { q1: { values: [2, 3, 4, 5] }, q2: { values: [3, 4, 6, 8] }, r: { values: [20, 30, 40, 60] }, ky: { values: [100, 150, 200, 300, 400] } },
+          where: "q1 + q2 != q1 * q2 and " + xCm + " >= 0.5 and " + xCm + " <= 10 and " + tamOn(xCm),
+          answer: xCm, decimals: 1, unit: "cm",
+          distractors: ["9000 * q1 * q2 / (r * ky)", "90 * q1 * q2 / (r * r * ky)", "9000 * (q1 + q2) / (r * r * ky)", "4500 * q1 * q2 / (r * r * ky)"],
+          figure: (v, f) => yayDusey(f, { q1: "−" + f.n(v.q1) + " μC", q2: "+" + f.n(v.q2) + " μC", r: v.r, rEt: "r = " + f.n(v.r) + " cm", k: "k = " + f.n(v.ky) + " N/m" }),
+          text: X((w) => w("Bir yalıtkan yay tavana asılmıştır (k = {ky} N/m). Yayın alt ucuna kütlesi ihmal edilebilecek kadar küçük, −{q1} μC yüklü bir cisim bağlanmıştır. Cismin tam altında, r = {r} cm uzaklıkta yere sabitlenmiş +{q2} μC'luk noktasal bir yük bulunuyor ve sistem dengede duruyor. Yay doğal boyuna göre kaç cm uzamıştır? (k = 9·10⁹ N·m²/C²; yay ve ip yalıtkandır)",
+            "An insulating spring (k = {ky} N/m) hangs from the ceiling. A −{q1} μC object of negligible mass is attached to its lower end. Directly below it, a point charge of +{q2} μC is fixed to the ground at a distance r = {r} cm, and the system is at rest. By how many cm is the spring stretched beyond its natural length? (k = 9·10⁹ N·m²/C²; the spring is an insulator)",
+            "Eine isolierende Feder (k = {ky} N/m) hängt an der Decke. An ihrem unteren Ende ist ein Körper mit −{q1} μC und vernachlässigbarer Masse befestigt. Genau darunter ist im Abstand r = {r} cm eine Punktladung von +{q2} μC am Boden befestigt, und das System ruht. Um wie viele cm ist die Feder gegenüber ihrer Ruhelänge gedehnt? (k = 9·10⁹ N·m²/C²; die Feder ist isolierend)")),
+          steps: X((w) => [
+            w("Zıt yükler birbirini çeker; cismin kütlesi önemsiz olduğundan yayın kuvveti yalnız Coulomb çekimini dengeler: k·x = F.", "Opposite charges attract; as the mass is negligible, the spring force balances only the Coulomb attraction: k·x = F.", "Ungleichnamige Ladungen ziehen sich an; da die Masse vernachlässigbar ist, hält die Federkraft nur der Coulomb-Anziehung das Gleichgewicht: k·x = F."),
+            w("F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = " + ST + "; x = F / k = {=90*q1*q2/(r*r*ky):3} m = {=9000*q1*q2/(r*r*ky):1} cm.", "F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = " + ST + "; x = F / k = {=90*q1*q2/(r*r*ky):3} m = {=9000*q1*q2/(r*r*ky):1} cm.", "F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = " + ST + "; x = F / k = {=90*q1*q2/(r*r*ky):3} m = {=9000*q1*q2/(r*r*ky):1} cm.")]),
+        },
+        { // k3 iki özdeş paralel yay
+          vars: { q1: { values: [2, 3, 4, 5] }, q2: { values: [2, 3, 4, 6] }, r: { values: [20, 30, 40, 60] }, ky: { values: [100, 150, 200, 300, 400] } },
+          where: "q1 + q2 != q1 * q2 and " + tamOn("9000 * q1 * q2 / (r * r * 2 * ky)") + " and 9000 * q1 * q2 / (r * r * 2 * ky) >= 0.5 and 9000 * q1 * q2 / (r * r * 2 * ky) <= 10",
+          answer: "9000 * q1 * q2 / (r * r * 2 * ky)", decimals: 1, unit: "cm",
+          distractors: [xCm, "2 * " + xCm, "9000 * q1 * q2 / (r * 2 * ky)", "9000 * q1 * q2 / (r * r * 4 * ky)"],
+          figure: (v, f) => yayParalel(f, { q1: "+" + f.n(v.q1) + " μC", q2: "+" + f.n(v.q2) + " μC", r: v.r, rEt: "r = " + f.n(v.r) + " cm", k: "k = " + f.n(v.ky) + " N/m" }),
+          text: X((w) => w("Sürtünmesiz yatay bir masada, yay sabitleri k = {ky} N/m olan iki özdeş yay, bir uçları duvara, diğer uçları +{q1} μC yüklü küçük bir cisme birbirine paralel olarak bağlanmıştır. Masaya sabitlenmiş +{q2} μC'luk noktasal bir yük, cisme r = {r} cm uzaklığa getirildiğinde sistem dengede kalıyor. Yaylar kaç cm sıkışmıştır? (k = 9·10⁹ N·m²/C²; cisim noktasal kabul edilecek)",
+            "On a frictionless horizontal table, two identical springs of spring constant k = {ky} N/m each are attached side by side, with one end on a wall and the other on a small object carrying +{q1} μC. A point charge of +{q2} μC fixed to the table is brought to a distance r = {r} cm from the object, and the system rests in equilibrium. By how many cm are the springs compressed? (k = 9·10⁹ N·m²/C²; treat the object as a point)",
+            "Auf einem reibungsfreien waagerechten Tisch sind zwei gleiche Federn mit je der Federkonstante k = {ky} N/m nebeneinander mit einem Ende an einer Wand und mit dem anderen an einem kleinen Körper mit +{q1} μC befestigt. Eine auf dem Tisch festgehaltene Punktladung von +{q2} μC wird bis auf den Abstand r = {r} cm an den Körper herangebracht, und das System ruht. Um wie viele cm sind die Federn gestaucht? (k = 9·10⁹ N·m²/C²; Körper als Punkt behandeln)")),
+          steps: X((w) => [
+            w("Paralel iki yayın toplam yay sabiti 2k = {=2*ky:0} N/m olur. Denge: 2k·x = F.", "Two parallel springs have a total spring constant 2k = {=2*ky:0} N/m. Equilibrium: 2k·x = F.", "Zwei parallele Federn haben die Gesamtfederkonstante 2k = {=2*ky:0} N/m. Gleichgewicht: 2k·x = F."),
+            w("F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = " + ST + "; x = F / 2k = {=90*q1*q2/(r*r*2*ky):3} m = {=9000*q1*q2/(r*r*2*ky):1} cm.", "F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = " + ST + "; x = F / 2k = {=90*q1*q2/(r*r*2*ky):3} m = {=9000*q1*q2/(r*r*2*ky):1} cm.", "F = 9·10⁹ · {q1}·10⁻⁶ · {q2}·10⁻⁶ / ({r}·10⁻²)² = " + ST + "; x = F / 2k = {=90*q1*q2/(r*r*2*ky):3} m = {=9000*q1*q2/(r*r*2*ky):1} cm.")]),
+        },
+        { // k4 yay iki yüklü cismin arasında: yay sabiti
+          vars: { q1: { values: [2, 3, 4, 5] }, q2: { values: [3, 4, 6] }, L0: { values: [10, 15, 20, 30] }, r: { values: [20, 30, 40, 60] } },
+          where: "r > L0 and r != 2 * L0 and abs(9000 * q1 * q2 / (r * r * (r - L0)) - round(9000 * q1 * q2 / (r * r * (r - L0)))) < 0.000001 and 9000 * q1 * q2 / (r * r * (r - L0)) >= 10 and 9000 * q1 * q2 / (r * r * (r - L0)) <= 600",
+          answer: "9000 * q1 * q2 / (r * r * (r - L0))", decimals: 0, unit: "N/m",
+          distractors: ["9000 * q1 * q2 / (r * r * L0)", "9000 * q1 * q2 / (r * r * r)", "90 * q1 * q2 / (r * r * (r - L0))", "9000 * q1 * q2 / (r * r * (r + L0))"],
+          figure: (v, f) => yayArasi(f, { q1: "+" + f.n(v.q1) + " μC", q2: "+" + f.n(v.q2) + " μC", r: v.r, rEt: "r = " + f.n(v.r) + " cm" }),
+          text: X((w) => w("Sürtünmesiz yatay bir masada, yalıtkan bir yayın iki ucuna +{q1} μC ve +{q2} μC yüklü, noktasal kabul edilen iki küçük cisim bağlanmıştır. Yayın doğal boyu {L0} cm'dir. Cisimler serbest bırakıldığında yay uzar ve cisimler, aralarındaki uzaklık r = {r} cm iken durgun kalır. Yayın yay sabiti kaç N/m'dir? (k = 9·10⁹ N·m²/C²)",
+            "On a frictionless horizontal table, two small objects treated as points, charged +{q1} μC and +{q2} μC, are attached to the two ends of an insulating spring whose natural length is {L0} cm. When the objects are released, the spring stretches and the objects come to rest with a separation r = {r} cm. What is the spring constant of the spring, in N/m? (k = 9·10⁹ N·m²/C²)",
+            "Auf einem reibungsfreien waagerechten Tisch sind zwei kleine, als Punkte behandelte Körper mit +{q1} μC und +{q2} μC an den beiden Enden einer isolierenden Feder mit der Ruhelänge {L0} cm befestigt. Werden die Körper losgelassen, dehnt sich die Feder, und die Körper kommen im Abstand r = {r} cm zur Ruhe. Wie groß ist die Federkonstante in N/m? (k = 9·10⁹ N·m²/C²)")),
+          steps: X((w) => [
+            w("Yay, doğal boyundan x = r − L₀ = {=r-L0:0} cm uzamıştır ve bu uzama Coulomb itmesini dengeler: k_yay·x = F.", "The spring is stretched by x = r − L₀ = {=r-L0:0} cm beyond its natural length, and this balances the Coulomb repulsion: k_spring·x = F.", "Die Feder ist um x = r − L₀ = {=r-L0:0} cm gedehnt, und das hält der Coulomb-Abstoßung das Gleichgewicht: k_Feder·x = F."),
+            w("F = " + ST + "; k_yay = F / x = {=90*q1*q2/(r*r):2} / {=(r-L0)/100:2} = {=9000*q1*q2/(r*r*(r-L0)):0} N/m.", "F = " + ST + "; k_spring = F / x = {=90*q1*q2/(r*r):2} / {=(r-L0)/100:2} = {=9000*q1*q2/(r*r*(r-L0)):0} N/m.", "F = " + ST + "; k_Feder = F / x = {=90*q1*q2/(r*r):2} / {=(r-L0)/100:2} = {=9000*q1*q2/(r*r*(r-L0)):0} N/m.")]),
+        },
+        { // k5 yaya bağlı cisim, iki sabit yük aynı tarafta (r ve 2r)
+          vars: { q1: { values: [2, 3, 4, 5] }, q2: { values: [4, 6, 8] }, q3: { values: [4, 8, 12] }, r: { values: [20, 30, 40] }, ky: { values: [100, 150, 200, 300, 400] } },
+          where: tamOn("9000 * q1 * (q2 + q3 / 4) / (r * r * ky)") + " and 9000 * q1 * (q2 + q3 / 4) / (r * r * ky) >= 0.5 and 9000 * q1 * (q2 + q3 / 4) / (r * r * ky) <= 12",
+          answer: "9000 * q1 * (q2 + q3 / 4) / (r * r * ky)", decimals: 1, unit: "cm",
+          distractors: ["9000 * q1 * q2 / (r * r * ky)", "9000 * q1 * (q2 + q3) / (r * r * ky)", "9000 * q1 * (q2 + q3 / 2) / (r * r * ky)", "9000 * q1 * (q2 - q3 / 4) / (r * r * ky)"],
+          figure: (v, f) => {
+            const px = 40 + (30 * (v.r - 20)) / 20, xc = 130;
+            return yayYatay(f, { xc, sg: "+", ad: "+" + f.n(v.q1) + " μC", yuklar: [{ x: xc + px, sg: "+", et: "+" + f.n(v.q2) + " μC" }, { x: xc + 2 * px, sg: "+", et: "+" + f.n(v.q3) + " μC" }], dims: [[xc, xc + px, 24, "r"], [xc, xc + 2 * px, 50, "2r = " + f.n(2 * v.r) + " cm"]], k: "k = " + f.n(v.ky) + " N/m" });
+          },
+          text: X((w) => w("Sürtünmesiz yatay bir masada, yay sabiti k = {ky} N/m olan bir yayın bir ucu duvara, diğer ucu +{q1} μC yüklü küçük bir cisme bağlıdır. Cismin sağında, aynı doğru üzerinde, masaya sabitlenmiş +{q2} μC ve +{q3} μC'luk iki noktasal yük vardır; bunlar cisme sırasıyla r = {r} cm ve 2r uzaklıktadır. Sistem dengede olduğuna göre yay kaç cm sıkışmıştır? (k = 9·10⁹ N·m²/C²; cisim noktasal kabul edilecek)",
+            "On a frictionless horizontal table, a spring of spring constant k = {ky} N/m has one end attached to a wall and the other end to a small object carrying +{q1} μC. To the right of the object, on the same line, two point charges of +{q2} μC and +{q3} μC are fixed to the table, at distances r = {r} cm and 2r from the object, respectively. The system is in equilibrium. By how many cm is the spring compressed? (k = 9·10⁹ N·m²/C²; treat the object as a point)",
+            "Auf einem reibungsfreien waagerechten Tisch ist eine Feder mit der Federkonstante k = {ky} N/m mit einem Ende an einer Wand und mit dem anderen an einem kleinen Körper mit +{q1} μC befestigt. Rechts vom Körper sind auf derselben Geraden zwei Punktladungen von +{q2} μC und +{q3} μC auf dem Tisch festgehalten, und zwar in den Abständen r = {r} cm bzw. 2r vom Körper. Das System ruht. Um wie viele cm ist die Feder gestaucht? (k = 9·10⁹ N·m²/C²; Körper als Punkt behandeln)")),
+          steps: X((w) => [
+            w("Her iki sabit yük cismi sola (yaya doğru) iter; kuvvetler aynı yönde toplanır: F = k_c·q₁·(q₂ / r² + q₃ / (2r)²).", "Both fixed charges push the object to the left (towards the spring), so the forces add: F = k_c·q₁·(q₂ / r² + q₃ / (2r)²).", "Beide festen Ladungen drücken den Körper nach links (zur Feder), die Kräfte addieren sich: F = k_c·q₁·(q₂ / r² + q₃ / (2r)²)."),
+            w("F = 90·{q1}·({q2} + {q3}/4) / {r}² = {=90*q1*(q2+q3/4)/(r*r):2} N; x = F / k = {=90*q1*(q2+q3/4)/(r*r*ky):3} m = {=9000*q1*(q2+q3/4)/(r*r*ky):1} cm.", "F = 90·{q1}·({q2} + {q3}/4) / {r}² = {=90*q1*(q2+q3/4)/(r*r):2} N; x = F / k = {=90*q1*(q2+q3/4)/(r*r*ky):3} m = {=9000*q1*(q2+q3/4)/(r*r*ky):1} cm.", "F = 90·{q1}·({q2} + {q3}/4) / {r}² = {=90*q1*(q2+q3/4)/(r*r):2} N; x = F / k = {=90*q1*(q2+q3/4)/(r*r*ky):3} m = {=9000*q1*(q2+q3/4)/(r*r*ky):1} cm.")]),
+        },
+      ],
+    });
+  }
+
 })();

@@ -29,4 +29,17 @@ S["fiz11-coulomb-atomik-orta"] = (s) => {
   const Fn = s.F1 / Math.pow(s.n, 4); for (let n = 1; n <= 10; n++) if (Math.abs(s.F1 / Math.pow(n * n, 2) - Fn) < 1e-9) return n; return NaN;
 };
 
+// bağımsız çözüm: denge konumu yaydaki kuvvet = Coulomb kuvveti ile ikiye bölme / sayısal toplam (k_c·q/r² doğrudan değil, alan integraliyle değil; vektörel toplam)
+const Kc = 9e9, mc = 1e-6, cmM = 0.01;
+const kul = (qa, qb, d) => (Kc * qa * mc * qb * mc) / (d * d);
+S["fiz11-coulomb-yay-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1 || k === 2) { // x'i ikiye bölmeyle bul: yay kuvveti k·x, Coulomb kuvveti sabit r'de
+    let lo = 0, hi = 1; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (s.ky * m < kul(s.q1, s.q2, s.r * cmM)) lo = m; else hi = m; } return lo / cmM;
+  }
+  if (k === 3) { let lo = 0, hi = 1; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (2 * s.ky * m < kul(s.q1, s.q2, s.r * cmM)) lo = m; else hi = m; } return lo / cmM; }
+  if (k === 4) { const F = kul(s.q1, s.q2, s.r * cmM), x = (s.r - s.L0) * cmM; let lo = 0, hi = 1e6; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (m * x < F) lo = m; else hi = m; } return lo; }
+  const F = kul(s.q1, s.q2, s.r * cmM) + kul(s.q1, s.q3, 2 * s.r * cmM); let lo = 0, hi = 1; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (s.ky * m < F) lo = m; else hi = m; } return lo / cmM;
+};
+
 module.exports = S;
