@@ -9,12 +9,11 @@
   "use strict";
   const T0 = QB.templates.length;
   const { X, FC, L3 } = QB.ORTAK;
-  const { kureFig, KURE_R, KURE_Y } = QB.ORTAK;
+  const { kureFig } = QB.ORTAK;
+  const U = (b) => L3(b, b, b);   // birim: {tr, en, de} nesnesi
 
   // şekil etiketi: işaret + değişken + birim; sg: +1, −1, 0 (nötr)
   const lab = (f, ad, sg) => (sg === 0 ? FC(f, "nötr", "neutral", "neutral") : (sg > 0 ? "+" : "−") + f.$(ad) + " μC");
-  const baslik = (f, s, tr, en, de) => s.add(f.text(170, 14, FC(f, tr, en, de), { cls: "mut" }));
-  const BASL = (f, s) => baslik(f, s, "başlangıç durumu", "initial state", "Anfangszustand");
 
   // etki şekli: K–L birbirine değen yüksüz iletken çift + yüklü çubuk (rod: +1/−1; sol: çubuk soldaki küreye yakın);
   // extras: çiftin yanındaki ek küreler [{q, lab, et}] (çubuğun karşı tarafında dizilir)
@@ -40,7 +39,7 @@
   {
     QB.add({
       id: "fiz10-kure-dokunma-sonra-topraklama", subject: "fizik", topic: "elektrostatik", grade: 10, level: 1,
-      aile: AILE_A, unit: "μC",
+      aile: AILE_A, unit: U("μC"),
       scenarios: [
         { // k1 iki küre (+,+); dokunma, sonra K topraklanır; L sorulur
           vars: { a: { values: [8, 12, 16, 20, 24] }, b: { values: [4, 8, 12, 16] } },
@@ -123,7 +122,7 @@
     const ucFig = (f, a, b, c) => kureFig(f, [{ x: 60, q: a[0], et: "K", lab: a[1] }, { x: 170, q: b[0], et: "L", lab: b[1] }, { x: 280, q: c[0], et: "M", lab: c[1] }]);
     QB.add({
       id: "fiz10-kure-topraklama-uc-adim", subject: "fizik", topic: "elektrostatik", grade: 10, level: 3,
-      aile: AILE_A, unit: "μC",
+      aile: AILE_A, unit: U("μC"),
       scenarios: [
         { // k1 (+,+,+): T(K,L), G(K), T(L,M) → M
           vars: { a: { values: [8, 12, 16, 20] }, b: { values: [4, 8, 12, 16] }, c: { values: [4, 8, 12, 16, 20] } },
@@ -214,7 +213,7 @@
       id: "yazili-kure-topraklama-dokunma-dizisi", subject: "fizik", topic: "elektrostatik", grade: 10, level: 3,
       aile: AILE_A, type: "yazili",
       parts: [
-        { kind: "number", points: 2, unit: "μC", answer: "h", decimals: 0,
+        { kind: "number", points: 2, unit: U("μC"), answer: "h", decimals: 0,
           text: L3("(1) işleminden sonra K ve L kürelerinin her birinin yükü kaç μC'tur? (İşaretiyle yazınız.)", "After step (1), what is the charge of each of the spheres K and L, in μC? (Give the sign.)", "Wie groß ist nach Schritt (1) die Ladung jeder der Kugeln K und L in μC? (Mit Vorzeichen angeben.)"),
           solution: L3("Dokunmada toplam yük korunur ve özdeş kürelerde eşit paylaşılır: her biri {h} μC olur.", "On touching, the total charge is conserved and shared equally between identical spheres: each gets {h} μC.", "Beim Kontakt bleibt die Gesamtladung erhalten und wird auf gleiche Kugeln gleichmäßig verteilt: jede erhält {h} μC.") },
         { kind: "select", points: 1,
@@ -222,7 +221,7 @@
           options: [sec("Elektronlar L'den toprağa geçer.", "Electrons flow from L to the earth.", "Elektronen fließen von L zur Erde."), sec("Elektronlar topraktan L'ye geçer.", "Electrons flow from the earth to L.", "Elektronen fließen von der Erde zu L."), sec("Elektron akışı olmaz.", "No electrons flow.", "Es fließen keine Elektronen.")],
           answer: "d",
           solution: L3("L, (1) sonunda {if:d == 1|negatif yüklüdür (elektron fazlası var); fazla elektronlar toprağa geçer|pozitif yüklüdür (elektron eksiği var); toprak L'ye elektron verir}.", "After (1), L is {if:d == 1|negatively charged (excess electrons); the excess electrons flow to the earth|positively charged (electron deficit); the earth supplies electrons to L}.", "Nach (1) ist L {if:d == 1|negativ geladen (Elektronenüberschuss); die überschüssigen Elektronen fließen zur Erde ab|positiv geladen (Elektronenmangel); die Erde liefert Elektronen an L}.") },
-        { kind: "number", points: 2, unit: "μC", answer: "mf", decimals: 0,
+        { kind: "number", points: 2, unit: U("μC"), answer: "mf", decimals: 0,
           text: L3("(3) işleminden sonra M küresinin yükü kaç μC'tur? (İşaretiyle yazınız.)", "After step (3), what is the charge of sphere M, in μC? (Give the sign.)", "Wie groß ist nach Schritt (3) die Ladung der Kugel M in μC? (Mit Vorzeichen angeben.)"),
           solution: L3("(2)'de topraklanan L'nin yükü 0 olmuştur. M, {mq} μC'luk yükünü 0 yüklü L ile eşit paylaşır: M = {mq} / 2 = {mf} μC.", "Earthed in (2), L has charge 0. M shares its {mq} μC equally with the uncharged L: M = {mq} / 2 = {mf} μC.", "Die in (2) geerdete L hat die Ladung 0. M teilt ihre {mq} μC gleichmäßig mit der ungeladenen L: M = {mq} / 2 = {mf} μC.") },
         { kind: "text", points: 3,
@@ -271,7 +270,7 @@
   {
     QB.add({
       id: "fiz10-etki-ayrilan-kure-dokunma", subject: "fizik", topic: "elektrostatik", grade: 10, level: 1,
-      aile: AILE_B, unit: "μC",
+      aile: AILE_B, unit: U("μC"),
       scenarios: [
         { // k1 (+) çubuk K'ye yakın; K = −c ölçülür; L nötr M ile dokunur
           vars: { c: { values: [8, 12, 16, 20, 24] } },
@@ -349,7 +348,7 @@
     const NOTR = (f) => FC(f, "nötr", "neutral", "neutral");
     QB.add({
       id: "fiz10-etki-ayirma-iki-asamali", subject: "fizik", topic: "elektrostatik", grade: 10, level: 3,
-      aile: AILE_B, unit: "μC",
+      aile: AILE_B, unit: U("μC"),
       scenarios: [
         { // k1 (+) çubuk K'ye yakın; K = −c; K–M dokunma (M = +m), sonra K–L → L
           vars: { c: { values: [4, 8, 12] }, m: { values: [8, 12, 16, 20] } },
@@ -433,7 +432,7 @@
       id: "yazili-etki-ayirma-yuk-dagilimi", subject: "fizik", topic: "elektrostatik", grade: 10, level: 2,
       aile: AILE_B, type: "yazili",
       parts: [
-        { kind: "number", points: 2, unit: "μC", answer: "uq", decimals: 0,
+        { kind: "number", points: 2, unit: U("μC"), answer: "uq", decimals: 0,
           text: L3("Yükü ölçülmeyen kürenin, çubuk uzaklaştırıldıktan sonraki yükü kaç μC'tur? (İşaretiyle yazınız.)", "After the rod has been removed, what is the charge of the sphere that was not measured, in μC? (Give the sign.)", "Wie groß ist die Ladung der nicht gemessenen Kugel nach dem Entfernen des Stabes in μC? (Mit Vorzeichen angeben.)"),
           solution: L3("Çubuk yakınken K ve L birlikte yüksüz sistemdi; ayrılınca toplam yük hâlâ sıfırdır. Ölçülen küre {meas} μC ise ötekinin yükü {uq} μC'tur.", "While the rod was near, K and L together formed an uncharged system; after separation the total charge is still zero. If the measured sphere has {meas} μC, the other has {uq} μC.", "Solange der Stab nahe war, bildeten K und L ein ungeladenes System; nach dem Trennen ist die Gesamtladung weiterhin null. Hat die gemessene Kugel {meas} μC, so hat die andere {uq} μC.") },
         { kind: "select", points: 1,
@@ -441,7 +440,7 @@
           options: [L3("K'dan L'ye doğru", "From K towards L", "Von K zu L"), L3("L'den K'ye doğru", "From L towards K", "Von L zu K"), L3("Elektronlar hareket etmez", "The electrons do not move", "Die Elektronen bewegen sich nicht")],
           answer: "d",
           solution: L3("Çubuk {if:rp|pozitif|negatif} yüklü ve {if:yn|L'ye|K'ye} yakın: elektronları {if:rp|kendine çeker|iter}. Bu yüzden elektronlar {if:d == 1|K'dan L'ye|L'den K'ye} geçer; çubuğa yakın uç {if:rp|negatif|pozitif} olur.", "The rod is {if:rp|positively|negatively} charged and near {if:yn|L|K}: it {if:rp|attracts|repels} electrons. So electrons move {if:d == 1|from K to L|from L to K}; the end near the rod becomes {if:rp|negative|positive}.", "Der Stab ist {if:rp|positiv|negativ} geladen und nahe bei {if:yn|L|K}: Er {if:rp|zieht Elektronen an|stößt Elektronen ab}. Daher wandern Elektronen {if:d == 1|von K zu L|von L zu K}; das Ende nahe dem Stab wird {if:rp|negativ|positiv}.") },
-        { kind: "number", points: 2, unit: "μC", answer: "fin", decimals: 0,
+        { kind: "number", points: 2, unit: U("μC"), answer: "fin", decimals: 0,
           text: L3("Ölçülen küre, şekildeki M küresiyle dokundurulup ayrılırsa M küresinin son yükü kaç μC olur? (İşaretiyle yazınız.)", "If the measured sphere is touched to sphere M in the figure and separated, what is the final charge of M, in μC? (Give the sign.)", "Wird die gemessene Kugel mit der Kugel M der Abbildung in Kontakt gebracht und getrennt, wie groß ist dann die Endladung von M in μC? (Mit Vorzeichen angeben.)"),
           solution: L3("Dokunmada toplam yük eşit paylaşılır: M = ({meas} + {mq}) / 2 = {fin} μC.", "On touching, the total charge is shared equally: M = ({meas} + {mq}) / 2 = {fin} μC.", "Beim Kontakt wird die Gesamtladung gleichmäßig verteilt: M = ({meas} + {mq}) / 2 = {fin} μC.") },
         { kind: "text", points: 3,
@@ -731,14 +730,14 @@
       id: "yazili-isi-isitici-su-kaynama-buharlasma", subject: "fizik", topic: "isi", grade: 9, level: 2,
       outcome: "FİZ.9.4.3", type: "yazili",
       parts: [
-        { kind: "number", points: 2, unit: "kJ", answer: "Q1", decimals: 1,
+        { kind: "number", points: 2, unit: U("kJ"), answer: "Q1", decimals: 1,
           text: T("Su {T0} °C'den kaynama sıcaklığı olan 100 °C'ye çıkarken kaç kJ ısı alır?", "How much heat, in kJ, does the water absorb while warming from {T0} °C to its boiling point of 100 °C?", "Wie viel Wärme in kJ nimmt das Wasser beim Erwärmen von {T0} °C auf den Siedepunkt von 100 °C auf?"),
           partial: [{ points: 1, text: T("Q = m·c·ΔT bağıntısını doğru yazar.", "Writes Q = m·c·ΔT correctly.", "Schreibt Q = m·c·ΔT richtig auf.") }],
           solution: T("Q<sub>1</sub> = m·c·ΔT = {m} · 4,2 · (100 − {T0}) = {Q1:1} kJ.", "Q<sub>1</sub> = m·c·ΔT = {m} · 4.2 · (100 − {T0}) = {Q1:1} kJ.", "Q<sub>1</sub> = m·c·ΔT = {m} · 4,2 · (100 − {T0}) = {Q1:1} kJ.") },
         { kind: "number", points: 2, unit: T("s", "s", "s"), answer: "ts", decimals: 0,
           text: T("Isıtıcı {P} W gücünde çalıştığına göre su kaç saniyede kaynamaya başlar?", "The heater works at a power of {P} W. After how many seconds does the water start to boil?", "Die Heizung arbeitet mit einer Leistung von {P} W. Nach wie vielen Sekunden beginnt das Wasser zu sieden?"),
           solution: T("t = Q / P = {Q1:1} · 1000 / {P} = {ts:0} s.", "t = Q / P = {Q1:1} · 1000 / {P} = {ts:0} s.", "t = Q / P = {Q1:1} · 1000 / {P} = {ts:0} s.") },
-        { kind: "number", points: 3, unit: "g", answer: "mb", decimals: 0,
+        { kind: "number", points: 3, unit: U("g"), answer: "mb", decimals: 0,
           text: T("Su kaynamaya başladıktan sonra ısıtıcı {t2} dakika daha aynı güçle çalışıyor. Bu sürede kaç gram su buharlaşır?", "After the water has started to boil the heater runs for another {t2} minutes at the same power. How many grams of water evaporate in this time?", "Nachdem das Wasser zu sieden begonnen hat, läuft die Heizung noch {t2} Minuten mit derselben Leistung. Wie viel Gramm Wasser verdampfen in dieser Zeit?"),
           partial: [{ points: 1, text: T("Bu sürede verilen ısıyı P·t ile hesaplar.", "Calculates the heat supplied in this time as P·t.", "Berechnet die in dieser Zeit zugeführte Wärme als P·t.") }, { points: 1, text: T("Hâl değişiminde Q = m·L bağıntısını kullanır.", "Uses Q = m·L for the change of state.", "Verwendet Q = m·L für den Phasenübergang.") }],
           solution: T("Q = P·t = {P} · {t2} · 60 = {=P*t2*60:0} J = {=P*t2*60/1000:1} kJ. m = Q / L<sub>b</sub> = {=P*t2*60/1000:1} / 2250 = {=P*t2*60/1000/2250:3} kg = {mb:0} g.", "Q = P·t = {P} · {t2} · 60 = {=P*t2*60:0} J = {=P*t2*60/1000:1} kJ. m = Q / L<sub>v</sub> = {=P*t2*60/1000:1} / 2250 = {=P*t2*60/1000/2250:3} kg = {mb:0} g.", "Q = P·t = {P} · {t2} · 60 = {=P*t2*60:0} J = {=P*t2*60/1000:1} kJ. m = Q / L<sub>v</sub> = {=P*t2*60/1000:1} / 2250 = {=P*t2*60/1000/2250:3} kg = {mb:0} g.") },
@@ -801,15 +800,15 @@
       id: "yazili-isi-sicak-metal-soguk-su-denge", subject: "fizik", topic: "isi", grade: 9, level: 2,
       outcome: "FİZ.9.4.4", type: "yazili",
       parts: [
-        { kind: "number", points: 2, unit: "kJ", answer: "Qs", decimals: 2,
+        { kind: "number", points: 2, unit: U("kJ"), answer: "Qs", decimals: 2,
           text: T("Su, ilk sıcaklığından denge sıcaklığına çıkarken kaç kJ ısı alır?", "How much heat, in kJ, does the water absorb while its temperature rises from its initial value to the equilibrium temperature?", "Wie viel Wärme in kJ nimmt das Wasser auf, während seine Temperatur vom Anfangswert auf die Gleichgewichtstemperatur steigt?"),
           partial: [{ points: 1, text: T("Q = m·c·ΔT bağıntısını suya doğru uygular.", "Applies Q = m·c·ΔT to the water correctly.", "Wendet Q = m·c·ΔT richtig auf das Wasser an.") }],
           solution: T("Q<sub>su</sub> = m·c·ΔT = {ms} · 4,2 · ({Td} − {Ts}) = {Qs:2} kJ.", "Q<sub>water</sub> = m·c·ΔT = {ms} · 4.2 · ({Td} − {Ts}) = {Qs:2} kJ.", "Q<sub>Wasser</sub> = m·c·ΔT = {ms} · 4,2 · ({Td} − {Ts}) = {Qs:2} kJ.") },
-        { kind: "number", points: 3, unit: "kJ/kg·°C", answer: "c", decimals: 2,
+        { kind: "number", points: 3, unit: U("kJ/kg·°C"), answer: "c", decimals: 2,
           text: T("Metal parçanın öz ısısı kaç kJ/kg·°C'dir?", "What is the specific heat of the metal piece, in kJ/kg·°C?", "Wie groß ist die spezifische Wärmekapazität des Metallstücks in kJ/kg·°C?"),
           partial: [{ points: 1, text: T("Metalin verdiği ısının suyun aldığı ısıya eşit olduğunu yazar.", "Writes that the heat given off by the metal equals the heat absorbed by the water.", "Schreibt, dass die vom Metall abgegebene Wärme gleich der vom Wasser aufgenommenen ist.") }],
           solution: T("Isı kaybı yok: Q<sub>metal</sub> = Q<sub>su</sub> = {Qs:2} kJ. c = Q / (m·ΔT) = {Qs:2} / ({mm} · ({Tm} − {Td})) = {c:2} kJ/kg·°C.", "No heat loss: Q<sub>metal</sub> = Q<sub>water</sub> = {Qs:2} kJ. c = Q / (m·ΔT) = {Qs:2} / ({mm} · ({Tm} − {Td})) = {c:2} kJ/kg·°C.", "Keine Wärmeverluste: Q<sub>Metall</sub> = Q<sub>Wasser</sub> = {Qs:2} kJ. c = Q / (m·ΔT) = {Qs:2} / ({mm} · ({Tm} − {Td})) = {c:2} kJ/kg·°C.") },
-        { kind: "number", points: 2, unit: "J/°C", answer: "CJ", decimals: 1,
+        { kind: "number", points: 2, unit: U("J/°C"), answer: "CJ", decimals: 1,
           text: T("Metal parçanın ısı sığası kaç J/°C'dir?", "What is the heat capacity of the metal piece, in J/°C?", "Wie groß ist die Wärmekapazität des Metallstücks in J/°C?"),
           solution: T("C = m·c = {mm} · {c:2} = {=mm*c:3} kJ/°C = {CJ:1} J/°C.", "C = m·c = {mm} · {c:2} = {=mm*c:3} kJ/°C = {CJ:1} J/°C.", "C = m·c = {mm} · {c:2} = {=mm*c:3} kJ/°C = {CJ:1} J/°C.") },
         { kind: "select", points: 1,
@@ -856,6 +855,79 @@
     });
   }
 
-  // __SON__
+
+  // ---------- I3) Aynı ısıtıcıdan ısı alan iki cisim: ısı, sıcaklık, iç enerji ----------
+  {
+    const T = (tr, en, de) => L3(tr, en, de);
+    const sec = (a) => ({ values: a });
+    const SAYI = ["abs(dA - round(dA)) < 0.000001", "abs(dB - round(dB)) < 0.000001", "dA >= 4", "dA <= 60", "dB >= 4", "dB <= 60"];
+    const turet = { QA: "P * tA / 1000", QB: "P * tB / 1000", dA: "QA / (mA * cA)", dB: "QB / (mB * cB)", d: "if(QA == QB, 3, if(QA > QB, 1, 2))" };
+    QB.add({
+      id: "yazili-isi-ayni-isi-iki-cisim-ic-enerji", subject: "fizik", topic: "isi", grade: 9, level: 2,
+      outcome: "FİZ.9.4.1", type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: U("kJ"), answer: "QA", decimals: 1,
+          text: T("Isıtıcı A cismine toplam kaç kJ ısı verir?", "How much heat, in kJ, does the heater give body A in total?", "Wie viel Wärme in kJ gibt die Heizung dem Körper A insgesamt ab?"),
+          solution: T("Q<sub>A</sub> = P·t = {P} · {tA} = {=P*tA:0} J = {QA:1} kJ.", "Q<sub>A</sub> = P·t = {P} · {tA} = {=P*tA:0} J = {QA:1} kJ.", "Q<sub>A</sub> = P·t = {P} · {tA} = {=P*tA:0} J = {QA:1} kJ.") },
+        { kind: "number", points: 2, unit: U("°C"), answer: "dA", decimals: 0,
+          text: T("A cisminin sıcaklığı kaç °C artar?", "By how many °C does the temperature of body A rise?", "Um wie viel °C steigt die Temperatur des Körpers A?"),
+          solution: T("ΔT<sub>A</sub> = Q<sub>A</sub> / (m·c) = {QA:1} / ({mA} · {cA}) = {dA:0} °C.", "ΔT<sub>A</sub> = Q<sub>A</sub> / (m·c) = {QA:1} / ({mA} · {cA}) = {dA:0} °C.", "ΔT<sub>A</sub> = Q<sub>A</sub> / (m·c) = {QA:1} / ({mA} · {cA}) = {dA:0} °C.") },
+        { kind: "number", points: 2, unit: U("°C"), answer: "dB", decimals: 0,
+          text: T("B cisminin sıcaklığı kaç °C artar?", "By how many °C does the temperature of body B rise?", "Um wie viel °C steigt die Temperatur des Körpers B?"),
+          solution: T("Q<sub>B</sub> = {P} · {tB} / 1000 = {QB:1} kJ; ΔT<sub>B</sub> = Q<sub>B</sub> / (m·c) = {QB:1} / ({mB} · {cB}) = {dB:0} °C.", "Q<sub>B</sub> = {P} · {tB} / 1000 = {QB:1} kJ; ΔT<sub>B</sub> = Q<sub>B</sub> / (m·c) = {QB:1} / ({mB} · {cB}) = {dB:0} °C.", "Q<sub>B</sub> = {P} · {tB} / 1000 = {QB:1} kJ; ΔT<sub>B</sub> = Q<sub>B</sub> / (m·c) = {QB:1} / ({mB} · {cB}) = {dB:0} °C.") },
+        { kind: "select", points: 1,
+          text: T("Isıtma sonunda hangi cismin iç enerjisi daha çok artmıştır?", "At the end of the heating, which body has gained more internal energy?", "Welcher Körper hat am Ende des Erwärmens mehr innere Energie gewonnen?"),
+          options: [T("A cisminin", "Body A", "Körper A"), T("B cisminin", "Body B", "Körper B"), T("İkisinin iç enerjisi eşit miktarda artmıştır", "Both have gained the same amount", "Beide haben gleich viel gewonnen")],
+          answer: "d",
+          solution: T("Isı kaybı yok: her cismin iç enerji artışı, aldığı ısıya eşittir (Q<sub>A</sub> = {QA:1} kJ, Q<sub>B</sub> = {QB:1} kJ). {if:d == 3|İkisi de aynı ısıyı aldığı için artışlar eşittir.|Daha fazla ısı alanın iç enerjisi daha çok artar.}", "No heat is lost: the gain in internal energy of each body equals the heat it receives (Q<sub>A</sub> = {QA:1} kJ, Q<sub>B</sub> = {QB:1} kJ). {if:d == 3|Both receive the same heat, so the gains are equal.|The body that receives more heat gains more internal energy.}", "Es geht keine Wärme verloren: Der Zuwachs an innerer Energie jedes Körpers ist gleich der aufgenommenen Wärme (Q<sub>A</sub> = {QA:1} kJ, Q<sub>B</sub> = {QB:1} kJ). {if:d == 3|Beide nehmen dieselbe Wärme auf, die Zuwächse sind also gleich.|Der Körper, der mehr Wärme aufnimmt, gewinnt mehr innere Energie.}") },
+        { kind: "text", points: 3,
+          text: T("Bu deneye göre ısı, sıcaklık ve iç enerji kavramlarının farkını açıklayınız: cisimlerin sıcaklık artışları neden farklı çıkıyor?", "Using this experiment, explain the difference between heat, temperature and internal energy: why do the temperature rises of the bodies differ?", "Erkläre anhand dieses Versuchs den Unterschied zwischen Wärme, Temperatur und innerer Energie: Warum fallen die Temperaturerhöhungen der Körper unterschiedlich aus?"),
+          model: T("Isı, ısıtıcıdan cisimlere aktarılan enerjidir ve joule ile ölçülür; cismin iç enerjisini ısı kadar artırır. Sıcaklık ise taneciklerin ortalama kinetik enerjisinin ölçüsüdür. Sıcaklık artışı ΔT = Q / (m·c) bağıntısına göre alınan ısıya, kütleye ve maddenin öz ısısına bağlıdır. Kütleleri ya da öz ısıları farklı cisimlerin ısı sığaları (m·c) farklı olduğundan, aynı ısıyı alsalar bile sıcaklıkları farklı miktarda artar; iç enerji artışı ise alınan ısıya eşittir.", "Heat is the energy transferred from the heater to the bodies, measured in joules; it raises the internal energy of a body by that amount. Temperature measures the average kinetic energy of the particles. The temperature rise follows ΔT = Q / (m·c) and depends on the heat received, the mass and the specific heat of the material. Bodies with different masses or specific heats have different heat capacities (m·c), so even if they receive the same heat their temperatures rise by different amounts; the gain in internal energy equals the heat received.", "Wärme ist die vom Heizgerät auf die Körper übertragene Energie, gemessen in Joule; sie erhöht die innere Energie eines Körpers um diesen Betrag. Die Temperatur misst die mittlere kinetische Energie der Teilchen. Die Temperaturerhöhung folgt ΔT = Q / (m·c) und hängt von der aufgenommenen Wärme, der Masse und der spezifischen Wärmekapazität des Stoffes ab. Körper mit verschiedenen Massen oder spezifischen Wärmekapazitäten haben verschiedene Wärmekapazitäten (m·c); selbst bei gleicher aufgenommener Wärme steigen ihre Temperaturen daher unterschiedlich; der Zuwachs an innerer Energie ist gleich der aufgenommenen Wärme."),
+          rubric: [
+            { points: 1, text: T("Isının aktarılan enerji, sıcaklığın ortalama kinetik enerjinin ölçüsü olduğunu ayırt eder.", "Distinguishes heat as transferred energy and temperature as a measure of average kinetic energy.", "Unterscheidet Wärme als übertragene Energie und Temperatur als Maß der mittleren kinetischen Energie.") },
+            { points: 1, text: T("ΔT = Q / (m·c) bağıntısıyla sıcaklık artışının kütle ve öz ısıya bağlı olduğunu söyler.", "Says with ΔT = Q / (m·c) that the temperature rise depends on mass and specific heat.", "Sagt mit ΔT = Q / (m·c), dass die Temperaturerhöhung von Masse und spezifischer Wärmekapazität abhängt.") },
+            { points: 1, text: T("İç enerji artışının alınan ısıya eşit olduğunu belirtir.", "States that the gain in internal energy equals the heat received.", "Gibt an, dass der Zuwachs an innerer Energie gleich der aufgenommenen Wärme ist.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 su – zeytinyağı, aynı süre
+          vars: { P: sec([350, 700, 1050, 1400, 2100]), tA: sec([60, 120, 180, 240, 300]), tB: "tA", mA: sec([0.5, 1, 2]), mB: sec([0.5, 1, 2]), cA: 4.2, cB: 2, ...turet },
+          where: SAYI,
+          text: X((w) => w("Özdeş iki kaptan A'da {mA} kg su, B'de {mB} kg zeytinyağı bulunuyor (c<sub>su</sub> = 4,2 kJ/kg·°C, c<sub>yağ</sub> = 2,0 kJ/kg·°C). Her kaba, aynı güçte ({P} W) birer daldırma ısıtıcısı konuyor ve ikisi de {tA} saniye çalıştırılıyor. Isı kaybı ve kapların ısı alışverişi önemsizdir.",
+            "In two identical containers, A holds {mA} kg of water and B holds {mB} kg of olive oil (c<sub>water</sub> = 4.2 kJ/kg·°C, c<sub>oil</sub> = 2.0 kJ/kg·°C). An immersion heater of the same power ({P} W) is put in each, and both run for {tA} seconds. Heat loss and heat exchange of the containers are negligible.",
+            "In zwei gleichen Gefäßen enthält A {mA} kg Wasser und B {mB} kg Olivenöl (c<sub>Wasser</sub> = 4,2 kJ/kg·°C, c<sub>Öl</sub> = 2,0 kJ/kg·°C). In jedes kommt ein Tauchsieder gleicher Leistung ({P} W), und beide laufen {tA} Sekunden. Wärmeverluste und der Wärmeaustausch der Gefäße sind vernachlässigbar.")),
+        },
+        { // k2 su – su, kütleler farklı
+          vars: { P: sec([350, 700, 1050, 1400, 2100]), tA: sec([60, 120, 180, 240, 300]), tB: "tA", mA: sec([0.5, 1, 2, 3]), mB: sec([0.5, 1, 2, 3]), cA: 4.2, cB: 4.2, ...turet },
+          where: [...SAYI, "mA != mB"],
+          text: X((w) => w("Bir okulun kantininde iki ayrı termos çaydanlıkta A'da {mA} kg, B'de {mB} kg su bulunuyor; ikisinde de başlangıç sıcaklığı aynıdır (c<sub>su</sub> = 4,2 kJ/kg·°C). Her çaydanlığın ısıtıcısı {P} W gücündedir ve ikisi de {tA} saniye çalıştırılıyor. Isı kaybı önemsizdir.",
+            "In a school canteen two separate thermal kettles hold {mA} kg (A) and {mB} kg (B) of water at the same initial temperature (c<sub>water</sub> = 4.2 kJ/kg·°C). The heater of each kettle has a power of {P} W and both run for {tA} seconds. Heat loss is negligible.",
+            "In einer Schulkantine enthalten zwei getrennte Thermo-Wasserkocher {mA} kg (A) bzw. {mB} kg (B) Wasser mit gleicher Anfangstemperatur (c<sub>Wasser</sub> = 4,2 kJ/kg·°C). Die Heizung jedes Kochers hat {P} W Leistung und beide laufen {tA} Sekunden. Wärmeverluste sind vernachlässigbar.")),
+        },
+        { // k3 alüminyum – demir blok
+          vars: { P: sec([90, 180, 270, 360, 450, 900]), tA: sec([60, 120, 180, 240, 300]), tB: "tA", mA: sec([0.25, 0.5, 1]), mB: sec([0.25, 0.5, 1]), cA: 0.9, cB: 0.45, ...turet },
+          where: SAYI,
+          text: X((w) => w("Bir metal atölyesinde A bloğu {mA} kg alüminyumdan (c = 0,9 kJ/kg·°C), B bloğu {mB} kg demirden (c = 0,45 kJ/kg·°C) yapılmıştır. Her bloğa {P} W gücünde birer elektrikli ısıtma plakası bağlanıp ikisi de {tA} saniye çalıştırılıyor. Plakaların verdiği ısı tamamen bloklara geçer.",
+            "In a metal workshop block A is made of {mA} kg of aluminium (c = 0.9 kJ/kg·°C) and block B of {mB} kg of iron (c = 0.45 kJ/kg·°C). An electric heating plate of {P} W is attached to each block and both run for {tA} seconds. All the heat from the plates goes into the blocks.",
+            "In einer Metallwerkstatt besteht Block A aus {mA} kg Aluminium (c = 0,9 kJ/kg·°C) und Block B aus {mB} kg Eisen (c = 0,45 kJ/kg·°C). An jedem Block ist eine elektrische Heizplatte von {P} W befestigt, und beide laufen {tA} Sekunden. Die gesamte Wärme der Platten geht in die Blöcke.")),
+        },
+        { // k4 etil alkol – su (eczane / laboratuvar)
+          vars: { P: sec([350, 700, 1050, 1400, 2100]), tA: sec([60, 120, 180, 240, 300]), tB: "tA", mA: sec([0.5, 1, 2]), mB: sec([0.5, 1, 2]), cA: 2.4, cB: 4.2, ...turet },
+          where: SAYI,
+          text: X((w) => w("Bir kimya laboratuvarında A kabında {mA} kg etil alkol (c = 2,4 kJ/kg·°C), B kabında {mB} kg su (c = 4,2 kJ/kg·°C) bulunuyor; ikisi de oda sıcaklığındadır. Her kabı, {P} W'lık bir ısıtıcı {tA} saniye boyunca ısıtıyor. Kapların ısı alışverişi ve ısı kaybı önemsizdir.",
+            "In a chemistry lab, container A holds {mA} kg of ethyl alcohol (c = 2.4 kJ/kg·°C) and container B holds {mB} kg of water (c = 4.2 kJ/kg·°C), both at room temperature. A heater of {P} W heats each container for {tA} seconds. Heat exchange of the containers and heat loss are negligible.",
+            "In einem Chemielabor enthält Gefäß A {mA} kg Ethanol (c = 2,4 kJ/kg·°C) und Gefäß B {mB} kg Wasser (c = 4,2 kJ/kg·°C), beide bei Raumtemperatur. Eine Heizung von {P} W erhitzt jedes Gefäß {tA} Sekunden lang. Der Wärmeaustausch der Gefäße und Wärmeverluste sind vernachlässigbar.")),
+        },
+        { // k5 demir blok – su, ısıtma süreleri farklı
+          vars: { P: sec([210, 420, 630, 840, 1050, 1470]), tA: sec([60, 120, 180, 240, 300]), tB: sec([60, 120, 180, 240, 300]), mA: sec([0.5, 1, 2]), mB: sec([0.5, 1, 2]), cA: 0.45, cB: 4.2, ...turet },
+          where: [...SAYI, "tA != tB"],
+          text: X((w) => w("Bir deney masasında A cismi {mA} kg demir (c = 0,45 kJ/kg·°C), B cismi {mB} kg sudur (c = 4,2 kJ/kg·°C). İkisi de {P} W gücündeki aynı tür ısıtıcılarla ısıtılıyor: A cismi {tA} saniye, B cismi {tB} saniye. Isı kaybı önemsizdir.",
+            "On a lab bench, body A is {mA} kg of iron (c = 0.45 kJ/kg·°C) and body B is {mB} kg of water (c = 4.2 kJ/kg·°C). Both are heated by heaters of the same type with a power of {P} W: body A for {tA} seconds and body B for {tB} seconds. Heat loss is negligible.",
+            "Auf einem Labortisch ist Körper A {mA} kg Eisen (c = 0,45 kJ/kg·°C) und Körper B {mB} kg Wasser (c = 4,2 kJ/kg·°C). Beide werden mit gleichartigen Heizungen von {P} W erhitzt: Körper A {tA} Sekunden, Körper B {tB} Sekunden. Wärmeverluste sind vernachlässigbar.")),
+        },
+      ],
+    });
+  }
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

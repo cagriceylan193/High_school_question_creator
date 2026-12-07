@@ -741,4 +741,5 @@ QB.curriculum({
   "yazili-kure-elektron-sayisi-dokunma-topraklama": 0,  // elektriklenme Maarif programında yok (TYT)
   "yazili-isi-isitici-su-kaynama-buharlasma": 9,  // FİZ.9.4.3
   "yazili-isi-sicak-metal-soguk-su-denge": 9,  // FİZ.9.4.4
+  "yazili-isi-ayni-isi-iki-cisim-ic-enerji": 9,  // FİZ.9.4.1
 });

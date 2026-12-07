@@ -157,5 +157,15 @@ S["yazili-isi-sicak-metal-soguk-su-denge"] = (() => {
   return { parts: { 0: (s) => coz(s).Qsu, 1: (s) => coz(s).c, 2: (s) => coz(s).CJ } };
 })();
 
-// __SOLVERS__
+S["yazili-isi-ayni-isi-iki-cisim-ic-enerji"] = (() => {
+  // bağımsız: her saniye P joule verilir; cismin sıcaklığı Δ(T) = P·dt / (m·c) adımlarıyla toplanır
+  const c = { 1: [4.2, 2.0], 2: [4.2, 4.2], 3: [0.9, 0.45], 4: [2.4, 4.2], 5: [0.45, 4.2] };
+  const sim = (s, m, cc, t) => { let T = 0, E = 0; for (let i = 0; i < t; i++) { E += s.P; T += s.P / (m * cc * 1000); } return { T, E }; };
+  return { parts: {
+    0: (s) => sim(s, s.mA, c[s.kurgu][0], s.tA).E / 1000,
+    1: (s) => sim(s, s.mA, c[s.kurgu][0], s.tA).T,
+    2: (s) => sim(s, s.mB, c[s.kurgu][1], s.tB === undefined ? s.tA : s.tB).T,
+  } };
+})();
+
 module.exports = S;
