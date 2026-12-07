@@ -71,8 +71,8 @@ S["fiz11-enerji-yay-purus-rampa"] = (s) => {
   }
   const v = kaymaYol(yayCikis(s.k, s.x / 100, s.m), s.mu, s.d);
   if (k === 2) return v;
-  const h = yukselme(v);
-  return k === 5 ? h / Math.sin(Math.PI / 6) : h;
+  if (k === 5) return purusDur(v, s.mu);   // sürtünmesiz rampa hızı korur: geri dönüşte pürüzlü yolda v²/(2μg)
+  return yukselme(v);
 };
 
 S["fiz11-enerji-egik-yukselme-is"] = (s) => {
