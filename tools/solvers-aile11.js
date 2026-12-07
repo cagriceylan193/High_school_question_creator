@@ -42,4 +42,16 @@ S["fiz11-coulomb-yay-kolay"] = (s) => {
   const F = kul(s.q1, s.q2, s.r * cmM) + kul(s.q1, s.q3, 2 * s.r * cmM); let lo = 0, hi = 1; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (s.ky * m < F) lo = m; else hi = m; } return lo / cmM;
 };
 
+// bağımsız çözüm: bilinmeyen için ikiye bölme; Coulomb ve yay kuvvetleri SI birimlerinde
+S["fiz11-coulomb-yay-orta"] = (s) => {
+  const k = s.kurgu, Kc = 9e9, mc = 1e-6, cm = 0.01;
+  const kul = (qa, qb, d) => (Kc * qa * mc * qb * mc) / (d * d);
+  if (k === 1) { const x = (9000 * s.q1 * s.q2 / (s.r * s.r * s.ky)) * cm, Fy = s.ky * x; let lo = 0, hi = 1e3; for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2; if (kul(s.q1, m, s.r * cm) < Fy) lo = m; else hi = m; } return lo; }
+  if (k === 2) { const x = (9000 * s.q1 * s.q2 / (s.r * s.r * s.ky)) * cm, Fy = s.ky * x; let lo = 1e-3, hi = 10; for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2; if (kul(s.q1, s.q2, m) > Fy) lo = m; else hi = m; } return lo / cm; }
+  if (k === 3) { const x = (9000 * s.q1 * s.q2 / (s.r * s.r * 2 * s.ky)) * cm, F = kul(s.q1, s.q2, s.r * cm); return F / (2 * x); }
+  if (k === 4) { const F = kul(s.q1, s.q2, s.r * cm), x = F / s.ky; return (s.r * cm - x) / cm; }
+  const x = (9000 * s.q1 * (s.q2 + s.q3 / 4) / (s.r * s.r * s.ky)) * cm, Fy = s.ky * x, F2 = kul(s.q1, s.q2, s.r * cm);
+  let lo = 0, hi = 1e3; for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2; if (F2 + kul(s.q1, m, 2 * s.r * cm) < Fy) lo = m; else hi = m; } return lo;
+};
+
 module.exports = S;
