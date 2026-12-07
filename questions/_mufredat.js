@@ -632,10 +632,10 @@ QB.curriculum({
   "fiz9-kuvvet-iki-evre-zor": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-iki-evre-yazili": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   // --- questions/fizik-elektrostatik-aile11.js (iskelet) ---
-  "fiz11-coulomb-atomik-kolay": 11,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-coulomb-atomik-orta": 11,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-coulomb-yay-kolay": 11,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-coulomb-yay-orta": 11,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-coulomb-ivme-kolay": 11,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-coulomb-kose-orta": 11,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-coulomb-atomik-kolay": 11,  // FİZ.11.2.1 Coulomb yasası (Maarif 11; elektrik alan/potansiyel değil)
+  "fiz11-coulomb-atomik-orta": 11,  // FİZ.11.2.1 Coulomb yasası (Maarif 11; elektrik alan/potansiyel değil)
+  "fiz11-coulomb-yay-kolay": 11,  // FİZ.11.2.1 Coulomb yasası (Maarif 11; elektrik alan/potansiyel değil)
+  "fiz11-coulomb-yay-orta": 11,  // FİZ.11.2.1 Coulomb yasası (Maarif 11; elektrik alan/potansiyel değil)
+  "fiz11-coulomb-ivme-kolay": 11,  // FİZ.11.2.1 Coulomb yasası (Maarif 11; elektrik alan/potansiyel değil)
+  "fiz11-coulomb-kose-orta": 11,  // FİZ.11.2.1 Coulomb yasası (Maarif 11; elektrik alan/potansiyel değil)
 });
