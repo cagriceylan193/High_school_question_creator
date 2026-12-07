@@ -631,4 +631,7 @@ QB.curriculum({
   "fiz9-kuvvet-vagon-zinciri-yazili": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-iki-evre-zor": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-iki-evre-yazili": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  // --- questions/fizik-aile9.js (iskelet) ---
+  "fiz11-elektrostatik-alan-iki-yuk-net": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrostatik-alan-iki-yuk-ters": 11,  // FİZ.11.2.2 elektrik alan
 });
