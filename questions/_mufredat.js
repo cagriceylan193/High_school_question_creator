@@ -746,13 +746,13 @@ QB.curriculum({
   "fiz12-atom-yari-omur-acik": 0,  // Yarı ömür Maarif 12.sınıfta yok (AYT; fiz12-yari-omur ile aynı)
   "fiz12-atom-fisyon-fuzyon-acik": 12,  // FİZ.12.4.8 Nükleer enerji (kütle kusuru, fisyon/füzyon)
   // --- questions/fizik-aile15-bhh.js (iskelet) ---
-  "fiz12-bhh-yay-enerji-kolay": 0,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz12-bhh-sarkac-acisal-frekans-kolay": 0,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz12-bhh-xt-denklem-kolay": 0,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-bhh-yay-enerji-kolay": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-sarkac-acisal-frekans-kolay": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-xt-denklem-kolay": 0,  // BHH Maarif'te yok (AYT)
   // --- questions/fizik-aile15-modern.js (iskelet) ---
-  "fiz12-modern-iki-metal-kolay": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz12-modern-foton-akim-kolay": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz12-modern-wien-kolay": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-modern-iki-metal-kolay": 12,  // FİZ.12.4.2
+  "fiz12-modern-foton-akim-kolay": 12,  // FİZ.12.4.2
+  "fiz12-modern-wien-kolay": 12,  // FİZ.12.4.1
   // --- questions/fizik-aile15-cembersel.js (iskelet) ---
   "fiz12-cembersel-acisal-hiz-kolay": 11,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz12-cembersel-merkezcil-ivme-kolay": 11,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
