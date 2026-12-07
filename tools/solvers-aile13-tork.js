@@ -54,4 +54,27 @@ S["fiz12-tork-makara-ip-acik"] = {
   },
 };
 
+// ---- fiz12-tork-acisal-momentum-acik ----
+// Disk eylemsizlik momenti halka halka toplanır (şablondaki ½MR² kullanılmaz); K farkı L²/2·(1/I₂ − 1/I₁) ile hesaplanır.
+function diskI(M, R) { let I = 0; const n = 4000; for (let i = 0; i < n; i++) { const r = (i + 0.5) * R / n, dm = M * 2 * r * (R / n) / (R * R); I += dm * r * r; } return I; }
+function amSistem(s) {
+  let I1, I2, L, w2, dK;
+  if (s.kurgu === 1) { I1 = s.I1; I2 = s.I2; }
+  else if (s.kurgu === 2) { I1 = s.I0 + 2 * s.m * s.r1 ** 2; I2 = s.I0 + 2 * s.m * s.r2 ** 2; }
+  else if (s.kurgu === 3) { I1 = diskI(s.M1, s.R1); I2 = I1 + diskI(s.M2, s.R2); }
+  else if (s.kurgu === 5) { I1 = diskI(s.M, s.R); I2 = I1 + s.m * s.R * s.R; }
+  if (s.kurgu === 4) { // işaretli toplam: wheel +It·wt → −It·wt, kalanı kişi alır
+    L = s.It * s.wt; w2 = (L - (-s.It * s.wt)) / s.Ik; dK = 0.5 * s.Ik * w2 * w2; return { L, w2, dK };
+  }
+  L = I1 * s.w1; w2 = L / I2; dK = (L * L / 2) * (1 / I2 - 1 / I1);
+  return { L, w2, dK };
+}
+S["fiz12-tork-acisal-momentum-acik"] = {
+  parts: {
+    0: (s) => amSistem(s).L,
+    1: (s) => amSistem(s).w2,
+    2: (s) => amSistem(s).dK,
+  },
+};
+
 module.exports = S;

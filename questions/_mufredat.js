@@ -679,4 +679,17 @@ QB.curriculum({
   // --- questions/fizik-aile13-tork.js (iskelet) ---
   "fiz12-tork-kutle-merkezi-acik": 12,  // FİZ.12.1.2 kütle merkezi
   "fiz12-tork-makara-ip-acik": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  "fiz12-tork-acisal-momentum-acik": 12,  // FİZ.12.1.6 açısal momentumun korunumu
+  // --- questions/fizik-aile13-bhh.js (iskelet) ---
+  "fiz12-bhh-sarkac-acik": 0,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-bhh-yatay-yay-enerji-acik": 0,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-bhh-xt-denklem-acik": 0,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-aile13-modern.js (iskelet) ---
+  "fiz12-modern-iki-metal-acik": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-modern-foton-akim-acik": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-modern-kara-cisim-wien-acik": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-aile13-atom.js (iskelet) ---
+  "fiz12-atom-hidrojen-bohr-acik": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-atom-yari-omur-acik": 0,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-atom-fisyon-fuzyon-acik": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });

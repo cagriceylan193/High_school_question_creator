@@ -259,4 +259,157 @@
     });
   }
 
+  // ---------- fiz12-tork-acisal-momentum-acik: dış tork yok → L = Iω sabit (beş farklı düzenek) ----------
+  { // aile tork-acisal-momentum
+    const { X, FC, L3 } = QB.ORTAK;
+    const ex = (e, k) => `abs(round(${10 ** k} * (${e})) - ${10 ** k} * (${e})) < 0.000001`;
+    // ön görünümde dönüş oku: elips yayı (alt yarı), ters: saat yönü
+    const don = (f, cx, cy, rx, ry, ters) => {
+      const P = (d) => [cx + rx * Math.cos((d * Math.PI) / 180), cy + ry * Math.sin((d * Math.PI) / 180)];
+      const [d0, d1] = ters ? [20, 160] : [160, 20], A = P(d0), B = P(d1), sg = ters ? 1 : -1, a = (d1 * Math.PI) / 180;
+      let tx = sg * -rx * Math.sin(a), ty = sg * ry * Math.cos(a); const n = Math.hypot(tx, ty); tx /= n; ty /= n;
+      const bx = B[0] - 7 * tx, by = B[1] - 7 * ty, nx = -ty * 3.5, ny = tx * 3.5;
+      return f.path(`M${A[0].toFixed(1)} ${A[1].toFixed(1)} A${rx} ${ry} 0 0 ${ters ? 1 : 0} ${B[0].toFixed(1)} ${B[1].toFixed(1)}`, "acc") +
+        f.poly([[B[0], B[1]], [bx + nx, by + ny], [bx - nx, by - ny]], "acc-head");
+    };
+    const gov = (f, cx, yb, arm, kapali) => f.circle(cx, yb - 66, 7) + f.line(cx, yb - 59, cx, yb - 28) + f.line(cx, yb - 28, cx - 6, yb) + f.line(cx, yb - 28, cx + 6, yb) +
+      (kapali ? f.line(cx, yb - 52, cx - 7, yb - 40) + f.line(cx - 7, yb - 40, cx - 3, yb - 52) + f.line(cx, yb - 52, cx + 7, yb - 40) + f.line(cx + 7, yb - 40, cx + 3, yb - 52)
+        : f.line(cx - arm, yb - 52, cx + arm, yb - 52));
+    // k1: patenci (kollar açık / kapalı); kol uzunluğu eylemsizlik momentiyle birlikte büyür
+    const fig1 = (v, f) => {
+      const s = f.svg(340, 160), yb = 112, a1 = 8 + 7 * Math.sqrt(v.I1), a2 = 8 + 7 * Math.sqrt(v.I2);
+      s.add(f.zemin("buz", 10, 330, yb), gov(f, 90, yb, a1, false), don(f, 90, yb - 86, 28, 7, false), f.text(90, 140, "I₁ = " + f.n(v.I1) + " kg·m²", { halo: true }), f.text(90, 20, "ω₁ = " + f.n(v.w1) + " rad/s", { halo: true }),
+        f.arrow(150, 76, 200, 76, "ln", 8), gov(f, 260, yb, a2, true), don(f, 260, yb - 86, 28, 7, false), f.text(260, 140, "I₂ = " + f.n(v.I2) + " kg·m²", { halo: true }), f.text(260, 20, "ω₂ = ?", { halo: true }));
+      return s;
+    };
+    // k2: tabure üzerinde, ellerinde halter; ölçek 60 px/m
+    const fig2 = (v, f) => {
+      const s = f.svg(340, 182), yb = 124, pm = 60, one = (cx, r, et, ters) =>
+        f.rect(cx - 18, yb - 12, 36, 5, "obj", 2) + f.line(cx, yb - 7, cx, yb) + f.line(cx - 12, yb, cx + 12, yb) +
+        f.line(cx, yb - 12, cx, yb - 50) + f.circle(cx, yb - 58, 7) + f.line(cx - r * pm, yb - 44, cx + r * pm, yb - 44) +
+        f.circle(cx - r * pm, yb - 44, 5 + v.m * 0.6, "obj") + f.circle(cx + r * pm, yb - 44, 5 + v.m * 0.6, "obj") +
+        don(f, cx, yb - 80, 26, 6, false) + f.text(cx, 14, et, { halo: true });
+      s.add(one(85, v.r1, "ω₁ = " + f.n(v.w1) + " rad/s"), one(255, v.r2, "ω₂ = ?"), f.arrow(150, 92, 190, 92, "ln", 8),
+        f.dimH(85, 85 + v.r1 * pm, 150, "r₁ = " + f.n(v.r1) + " m", false, true), f.dimH(255, 255 + v.r2 * pm, 150, "r₂ = " + f.n(v.r2) + " m", false, true),
+        f.text(170, 172, FC(f, "her halter: " + f.n(v.m) + " kg; kişi + tabure: I₀ = " + f.n(v.I0) + " kg·m²", "each dumbbell: " + f.n(v.m) + " kg; person + stool: I₀ = " + f.n(v.I0) + " kg·m²", "jede Hantel: " + f.n(v.m) + " kg; Person + Hocker: I₀ = " + f.n(v.I0) + " kg·m²"), { halo: true, cls: "mut" }));
+      return s;
+    };
+    // k3: volan + kavrama diski (yandan görünüş, ortak mil); ölçek 150 px/m
+    const fig3 = (v, f) => {
+      const s = f.svg(340, 170), cy = 80, pm = 150, h1 = v.R1 * pm, h2 = v.R2 * pm;
+      s.add(f.line(20, cy, 320, cy, "dash"), f.rect(90, cy - h1, 16, 2 * h1, "obj", 2), f.rect(240, cy - h2, 10, 2 * h2, "obj", 2), f.line(106, cy, 240, cy, "ln thick"),
+        don(f, 98, cy - h1 - 9, 20, 5, false), f.arrow(232, cy - 16, 150, cy - 16, "ln", 8),
+        f.text(98, 12, FC(f, "volan", "flywheel", "Schwungrad") + " ω₁ = " + f.n(v.w1) + " rad/s", { halo: true }),
+        f.text(98, cy + h1 + 14, "M₁ = " + f.n(v.M1) + " kg, R₁ = " + f.n(v.R1) + " m", { halo: true }),
+        f.text(255, cy - h2 - 14, FC(f, "kavrama diski (durgun)", "clutch disc (at rest)", "Kupplungsscheibe (ruht)"), { halo: true, a: "middle" }),
+        f.text(255, cy + h2 + 30, "M₂ = " + f.n(v.M2) + " kg, R₂ = " + f.n(v.R2) + " m", { halo: true }));
+      return s;
+    };
+    // k4: bisiklet tekeri + tabure: tekerlek ters çevrilir
+    const fig4 = (v, f) => {
+      const s = f.svg(340, 170), yb = 128, one = (cx, ters, et, wet) =>
+        f.rect(cx - 20, yb - 12, 40, 5, "obj", 2) + f.line(cx, yb - 7, cx, yb) + f.line(cx - 14, yb, cx + 14, yb) +
+        f.line(cx, yb - 12, cx, yb - 56) + f.circle(cx, yb - 64, 7) + f.line(cx, yb - 48, cx - 22, yb - 40) + f.line(cx, yb - 48, cx + 22, yb - 40) +
+        f.path(`M${cx - 26} ${yb - 40} A26 7 0 1 0 ${cx + 26} ${yb - 40} A26 7 0 1 0 ${cx - 26} ${yb - 40}`, "ln") +
+        don(f, cx, yb - 40, 26, 7, ters) + f.text(cx, 14, et, { halo: true }) + f.text(cx, yb + 14, wet, { halo: true, cls: "mut" });
+      s.add(one(85, false, "ωₜ = " + f.n(v.wt) + " rad/s", FC(f, "tekerlek: Iₜ = " + f.n(v.It) + " kg·m²", "wheel: Iₜ = " + f.n(v.It) + " kg·m²", "Rad: Iₜ = " + f.n(v.It) + " kg·m²")),
+        one(255, true, FC(f, "tekerlek ters çevrildi", "wheel flipped over", "Rad umgedreht"), FC(f, "kişi + tabure: Iₖ = " + f.n(v.Ik) + " kg·m²", "person + stool: Iₖ = " + f.n(v.Ik) + " kg·m²", "Person + Hocker: Iₖ = " + f.n(v.Ik) + " kg·m²")),
+        f.arrow(150, 92, 190, 92, "ln", 8), f.text(170, 80, "ω = ?", { halo: true }));
+      return s;
+    };
+    // k5: atlıkarınca (üstten görünüş, ölçek 20 px/m) + kenara konan çocuk
+    const fig5 = (v, f) => {
+      const s = f.svg(340, 180), cx = 120, cy = 88, Rp = v.R * 20, P = (d) => [cx + 24 * Math.cos((d * Math.PI) / 180), cy + 24 * Math.sin((d * Math.PI) / 180)], A = P(200), B = P(100);
+      const tx = -Math.sin((100 * Math.PI) / 180), ty = Math.cos((100 * Math.PI) / 180), bx = B[0] - 7 * tx, by = B[1] - 7 * ty;
+      s.add(f.circle(cx, cy, Rp), f.dot(cx, cy, 2.5), f.line(cx, cy, cx, cy + Rp, "thin"), f.text(cx, cy + Rp + 13, "R = " + f.n(v.R) + " m", { halo: true, cls: "mut" }),
+        f.path(`M${A[0].toFixed(1)} ${A[1].toFixed(1)} A24 24 0 1 1 ${B[0].toFixed(1)} ${B[1].toFixed(1)}`, "acc"), f.poly([[B[0], B[1]], [bx - ty * 3.5, by + tx * 3.5], [bx + ty * 3.5, by - tx * 3.5]], "acc-head"),
+        f.text(cx, cy - Rp - 10, "M = " + f.n(v.M) + " kg, ω₁ = " + f.n(v.w1) + " rad/s", { halo: true }),
+        f.circle(cx + Rp + 40, cy, 7), f.arrow(cx + Rp + 30, cy, cx + Rp + 8, cy, "ln", 7),
+        f.text(cx + Rp + 40, cy + 20, FC(f, "çocuk: " + f.n(v.m) + " kg", "child: " + f.n(v.m) + " kg", "Kind: " + f.n(v.m) + " kg"), { halo: true }));
+      return s;
+    };
+    const base = { L: "I1 * w1", w2: "L / I2", dK: "0.5 * I2 * w2 * w2 - 0.5 * I1 * w1 * w1" };
+    QB.add({
+      id: "fiz12-tork-acisal-momentum-acik", subject: "fizik", topic: "tork", grade: 12, level: 2,
+      aile: "tork-acisal-momentum", outcome: "FİZ.12.1.6",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "kg·m²/s", answer: "L", decimals: 1,
+          text: L3("Olaydan önce sistemin toplam açısal momentumu kaç kg·m²/s'dir?", "What is the total angular momentum of the system before the event, in kg·m²/s?", "Wie groß ist der Gesamtdrehimpuls des Systems vor dem Vorgang, in kg·m²/s?"),
+          partial: [{ points: 1, text: L3("L = I·ω bağıntısını yazar.", "Writes L = I·ω.", "Schreibt L = I·ω.") }],
+          solution: L3("L = I₁·ω₁ = {I1:2} · {w1} = {L:1} kg·m²/s.", "L = I₁·ω₁ = {I1:2} · {w1} = {L:1} kg·m²/s.", "L = I₁·ω₁ = {I1:2} · {w1} = {L:1} kg·m²/s.") },
+        { kind: "number", points: 2, unit: "rad/s", answer: "w2", decimals: 2,
+          text: L3("Olaydan sonra sistemin açısal hızı (ω₂) kaç rad/s olur?", "What is the angular speed of the system (ω₂) after the event, in rad/s?", "Wie groß ist die Winkelgeschwindigkeit (ω₂) des Systems nach dem Vorgang, in rad/s?"),
+          partial: [{ points: 1, text: L3("Dış tork olmadığı için L₁ = L₂ yazar.", "Writes L₁ = L₂ because there is no external torque.", "Schreibt L₁ = L₂, weil kein äußeres Drehmoment wirkt.") }],
+          solution: L3("Dış tork yok → L korunur: I₁·ω₁ = I₂·ω₂. ω₂ = L / I₂ = {L:1} / {I2:2} = {w2:2} rad/s.", "No external torque → L is conserved: I₁·ω₁ = I₂·ω₂. ω₂ = L / I₂ = {L:1} / {I2:2} = {w2:2} rad/s.", "Kein äußeres Drehmoment → L bleibt erhalten: I₁·ω₁ = I₂·ω₂. ω₂ = L / I₂ = {L:1} / {I2:2} = {w2:2} rad/s.") },
+        { kind: "number", points: 2, unit: "J", answer: "dK", decimals: 1,
+          text: L3("Sistemin kinetik enerjisi kaç J değişir? (Artış için +, azalış için − işareti kullanınız.)", "By how many joules does the kinetic energy of the system change? (Use + for an increase and − for a decrease.)", "Um wie viel Joule ändert sich die kinetische Energie des Systems? (+ für Zunahme, − für Abnahme.)"),
+          partial: [{ points: 1, text: L3("Dönme kinetik enerjisini K = ½·I·ω² ile hesaplar.", "Uses K = ½·I·ω² for the rotational kinetic energy.", "Verwendet K = ½·I·ω² für die Rotationsenergie.") }],
+          solution: L3("K₁ = ½·{I1:2}·{w1}² = {=0.5*I1*w1*w1:1} J; K₂ = ½·{I2:2}·{w2:2}² = {=0.5*I2*w2*w2:1} J. ΔK = K₂ − K₁ = {dK:1} J.", "K₁ = ½·{I1:2}·{w1}² = {=0.5*I1*w1*w1:1} J; K₂ = ½·{I2:2}·{w2:2}² = {=0.5*I2*w2*w2:1} J. ΔK = K₂ − K₁ = {dK:1} J.", "K₁ = ½·{I1:2}·{w1}² = {=0.5*I1*w1*w1:1} J; K₂ = ½·{I2:2}·{w2:2}² = {=0.5*I2*w2*w2:1} J. ΔK = K₂ − K₁ = {dK:1} J.") },
+        { kind: "text", points: 2,
+          text: L3("Bir öğrenci “Açısal momentum korunduğu için kinetik enerji de korunur.” diyor. Bulduğunuz sonuçları kullanarak bu görüşü değerlendiriniz.", "A student says: “Since angular momentum is conserved, kinetic energy is conserved too.” Evaluate this claim using your results.", "Ein Schüler sagt: „Da der Drehimpuls erhalten bleibt, bleibt auch die kinetische Energie erhalten.“ Beurteile diese Aussage mit deinen Ergebnissen."),
+          model: L3("Katılmam. Açısal momentum L = I·ω sabittir, ama kinetik enerji K = L² / (2I) olduğundan eylemsizlik momenti değişince enerji de değişir. Burada ΔK = {dK:1} J: kinetik enerji {if:dK > 0|arttı; fazla enerji dışarıdan değil, sistemin içindeki işten (kasların ya da itme–çekme kuvvetlerinin yaptığı iş) gelir.|azaldı; kaybolan enerji ısıya (sürtünme, kayma) dönüşür.}",
+            "I disagree. Angular momentum L = I·ω is constant, but since K = L² / (2I) the energy changes whenever I changes. Here ΔK = {dK:1} J: the kinetic energy {if:dK > 0|increased; the extra energy does not come from outside but from work done inside the system (by muscles or by push–pull forces).|decreased; the lost energy became heat (friction, slipping).}",
+            "Ich stimme nicht zu. Der Drehimpuls L = I·ω ist konstant, aber wegen K = L² / (2I) ändert sich die Energie, sobald sich I ändert. Hier ist ΔK = {dK:1} J: Die kinetische Energie {if:dK > 0|nahm zu; die zusätzliche Energie stammt nicht von außen, sondern aus Arbeit im System (Muskeln bzw. Zug- und Druckkräfte).|nahm ab; die verlorene Energie wurde zu Wärme (Reibung, Rutschen).}"),
+          rubric: [{ points: 1, text: L3("L'nin sabit, K = L²/(2I) olduğundan K'nın I ile değiştiğini belirtir.", "States that L is constant but K = L²/(2I) changes with I.", "Gibt an, dass L konstant ist, K = L²/(2I) sich aber mit I ändert.") }, { points: 1, text: L3("Enerji değişiminin kaynağını (iç iş ya da ısıya dönüşüm) açıklar.", "Explains the source of the energy change (internal work or conversion to heat).", "Erklärt die Ursache der Energieänderung (innere Arbeit oder Umwandlung in Wärme).") }] },
+      ],
+      scenarios: [
+        { // k1: patenci kollarını toplar (I doğrudan verilir)
+          vars: { I1: { values: [3, 4, 4.5, 5, 6] }, I2: { values: [1, 1.2, 1.5, 2, 2.5] }, w1: { values: [2, 3, 4, 5, 6] }, ...base },
+          where: ["I1 >= 1.8 * I2", ex("w2", 2), ex("dK", 1), "w2 <= 30"],
+          figure: fig1,
+          text: X((w) => w("Sürtünmesiz buz pistinde bir patenci, kolları yanlara açık hâlde ω₁ = {w1} rad/s ile dönmektedir; bu durumda eylemsizlik momenti I₁ = {I1} kg·m²'dir. Kollarını gövdesine yaklaştırınca eylemsizlik momenti I₂ = {I2} kg·m²'ye düşer. Dış tork yoktur. Aşağıdaki soruları cevaplayınız.",
+            "On frictionless ice a skater spins with arms out at ω₁ = {w1} rad/s; her moment of inertia is I₁ = {I1} kg·m². Drawing her arms in to her body lowers it to I₂ = {I2} kg·m². There is no external torque. Answer the questions below.",
+            "Auf reibungsfreiem Eis dreht sich eine Eisläuferin mit ausgestreckten Armen mit ω₁ = {w1} rad/s; ihr Trägheitsmoment beträgt I₁ = {I1} kg·m². Zieht sie die Arme an den Körper, sinkt es auf I₂ = {I2} kg·m². Es wirkt kein äußeres Drehmoment. Beantworte die folgenden Fragen.")),
+        },
+        { // k2: tabure + halterler; I = I₀ + 2·m·r²
+          vars: { I0: { values: [1.5, 2, 2.5, 3] }, m: { values: [2, 3, 4, 5] }, r1: { values: [0.6, 0.8, 1] }, r2: { values: [0.2, 0.3, 0.4] }, w1: { values: [2, 3, 4] },
+            I1: "I0 + 2 * m * r1 * r1", I2: "I0 + 2 * m * r2 * r2", ...base },
+          where: [ex("w2", 2), ex("dK", 1), "w2 <= 20"],
+          figure: fig2,
+          text: X((w) => w("Sürtünmesiz döner bir tabureye oturan kişi ve tabure birlikte I₀ = {I0} kg·m²'lik (kollar ve halterler hariç) bir eylemsizlik momentine sahiptir. Kişi, her biri {m} kg olan iki halteri kollarını açarak eksenden r₁ = {r1} m uzakta tutarken ω₁ = {w1} rad/s ile dönmektedir; sonra halterleri eksene r₂ = {r2} m uzaklığa çeker. Halterleri nokta kütle sayınız; kolların kütlesi önemsizdir. Aşağıdaki soruları cevaplayınız; I = I₀ + 2·m·r².",
+            "A person on a frictionless rotating stool has, together with the stool, a moment of inertia I₀ = {I0} kg·m² (excluding arms and dumbbells). Holding two {m} kg dumbbells with arms extended, r₁ = {r1} m from the axis, the person turns at ω₁ = {w1} rad/s; then the dumbbells are pulled in to r₂ = {r2} m. Treat the dumbbells as point masses; the arms' mass is negligible. Answer the questions below; I = I₀ + 2·m·r².",
+            "Eine Person auf einem reibungsfrei drehbaren Hocker hat zusammen mit dem Hocker das Trägheitsmoment I₀ = {I0} kg·m² (ohne Arme und Hanteln). Mit zwei Hanteln von je {m} kg in ausgestreckten Armen, r₁ = {r1} m von der Achse, dreht sie sich mit ω₁ = {w1} rad/s; dann zieht sie die Hanteln auf r₂ = {r2} m heran. Die Hanteln gelten als Massenpunkte; die Armmasse ist vernachlässigbar. Beantworte die folgenden Fragen; I = I₀ + 2·m·r².")),
+          parts: [{ solution: L3("I₁ = I₀ + 2·m·r₁² = {I0} + 2·{m}·{r1}² = {I1:2} kg·m²; L = I₁·ω₁ = {I1:2} · {w1} = {L:1} kg·m²/s.", "I₁ = I₀ + 2·m·r₁² = {I0} + 2·{m}·{r1}² = {I1:2} kg·m²; L = I₁·ω₁ = {I1:2} · {w1} = {L:1} kg·m²/s.", "I₁ = I₀ + 2·m·r₁² = {I0} + 2·{m}·{r1}² = {I1:2} kg·m²; L = I₁·ω₁ = {I1:2} · {w1} = {L:1} kg·m²/s.") },
+            { solution: L3("I₂ = I₀ + 2·m·r₂² = {I0} + 2·{m}·{r2}² = {I2:2} kg·m²; L korunur: ω₂ = L / I₂ = {L:1} / {I2:2} = {w2:2} rad/s.", "I₂ = I₀ + 2·m·r₂² = {I0} + 2·{m}·{r2}² = {I2:2} kg·m²; L is conserved: ω₂ = L / I₂ = {L:1} / {I2:2} = {w2:2} rad/s.", "I₂ = I₀ + 2·m·r₂² = {I0} + 2·{m}·{r2}² = {I2:2} kg·m²; L bleibt erhalten: ω₂ = L / I₂ = {L:1} / {I2:2} = {w2:2} rad/s.") }, {}, {}],
+        },
+        { // k3: volan + kavrama diski yapışır; I = ½MR²
+          vars: { M1: { values: [4, 5, 6, 8, 10] }, R1: { values: [0.2, 0.25, 0.3] }, M2: { values: [1, 2, 3, 4] }, R2: { values: [0.1, 0.15, 0.2] }, w1: { values: [40, 50, 60, 80, 100] },
+            I1: "0.5 * M1 * R1 * R1", I2: "I1 + 0.5 * M2 * R2 * R2", ...base },
+          where: ["R2 <= R1", ex("w2", 1), ex("dK", 0)],
+          figure: fig3,
+          text: X((w) => w("Bir motorun volanı, ortak mil üzerinde ω₁ = {w1} rad/s ile dönen {M1} kg kütleli ve {R1} m yarıçaplı homojen bir disktir (I = ½MR²). Aynı milde durgun hâlde bekleyen {M2} kg kütleli ve {R2} m yarıçaplı homojen kavrama diski volana sürülüp yapışıyor ve ikisi birlikte dönüyor. Mil sürtünmesizdir. Aşağıdaki soruları cevaplayınız.",
+            "A motor flywheel is a uniform disc (I = ½MR²) of mass {M1} kg and radius {R1} m turning on a shaft at ω₁ = {w1} rad/s. A uniform clutch disc of mass {M2} kg and radius {R2} m, at rest on the same shaft, is pushed against the flywheel and sticks to it; they rotate together. The shaft is frictionless. Answer the questions below.",
+            "Das Schwungrad eines Motors ist eine homogene Scheibe (I = ½MR²) der Masse {M1} kg und des Radius {R1} m, die sich auf einer Welle mit ω₁ = {w1} rad/s dreht. Eine auf derselben Welle ruhende homogene Kupplungsscheibe der Masse {M2} kg und des Radius {R2} m wird gegen das Schwungrad gedrückt, haftet daran, und beide drehen sich gemeinsam. Die Welle ist reibungsfrei. Beantworte die folgenden Fragen.")),
+          parts: [{ solution: L3("I₁ = ½·M₁·R₁² = ½·{M1}·{R1}² = {I1:3} kg·m²; L = I₁·ω₁ = {L:1} kg·m²/s.", "I₁ = ½·M₁·R₁² = ½·{M1}·{R1}² = {I1:3} kg·m²; L = I₁·ω₁ = {L:1} kg·m²/s.", "I₁ = ½·M₁·R₁² = ½·{M1}·{R1}² = {I1:3} kg·m²; L = I₁·ω₁ = {L:1} kg·m²/s.") },
+            { solution: L3("Birlikte I₂ = I₁ + ½·M₂·R₂² = {I1:3} + ½·{M2}·{R2}² = {I2:3} kg·m². L korunur: ω₂ = {L:1} / {I2:3} = {w2:1} rad/s.", "Together I₂ = I₁ + ½·M₂·R₂² = {I1:3} + ½·{M2}·{R2}² = {I2:3} kg·m². L is conserved: ω₂ = {L:1} / {I2:3} = {w2:1} rad/s.", "Gemeinsam I₂ = I₁ + ½·M₂·R₂² = {I1:3} + ½·{M2}·{R2}² = {I2:3} kg·m². L bleibt erhalten: ω₂ = {L:1} / {I2:3} = {w2:1} rad/s.") },
+            { decimals: 0 }, {}],
+        },
+        { // k4: bisiklet tekeri + tabure; tekerlek ters çevrilir (L vektörel)
+          vars: { It: { values: [0.2, 0.25, 0.3, 0.4] }, wt: { values: [15, 20, 25, 30] }, Ik: { values: [2, 2.5, 3, 4] },
+            I1: "It", L: "It * wt", w1: "wt", I2: "Ik", w2: "2 * It * wt / Ik", dK: "0.5 * Ik * w2 * w2" },
+          where: [ex("w2", 2), ex("dK", 1), "w2 <= 8"],
+          figure: fig4,
+          text: X((w) => w("Sürtünmesiz döner bir tabureye çıkan kişi, düşey eksenli bir bisiklet tekerini (eylemsizlik momenti Iₜ = {It} kg·m²) ωₜ = {wt} rad/s ile döndürerek tutmaktadır; kişi ve tabure başlangıçta durgundur ve birlikte Iₖ = {Ik} kg·m²'lik eylemsizlik momentine sahiptir (tekerlek hariç). Kişi tekerleği ters yöne çevirir (teker aynı hızla öbür yöne dönmeye başlar). Tekerlek ekseni düşey kalır; bu yüzden açısal momentumlar işaretli toplanır. Aşağıdaki soruları cevaplayınız; ω = kişi + tabure açısal hızı.",
+            "A person stands on a frictionless rotating stool holding a bicycle wheel with a vertical axle (moment of inertia Iₜ = {It} kg·m²) spinning at ωₜ = {wt} rad/s; person and stool are at first at rest and together have Iₖ = {Ik} kg·m² (wheel excluded). The person flips the wheel over (it now spins at the same speed in the opposite sense). The wheel's axle stays vertical, so angular momenta add with signs. Answer the questions below; ω = angular speed of person + stool.",
+            "Eine Person steht auf einem reibungsfrei drehbaren Hocker und hält ein Fahrrad­rad mit senkrechter Achse (Trägheitsmoment Iₜ = {It} kg·m²), das mit ωₜ = {wt} rad/s rotiert; Person und Hocker ruhen anfangs und haben zusammen Iₖ = {Ik} kg·m² (ohne Rad). Die Person dreht das Rad um (es rotiert nun mit gleicher Drehzahl in Gegenrichtung). Die Radachse bleibt senkrecht, also addieren sich die Drehimpulse vorzeichenbehaftet. Beantworte die folgenden Fragen; ω = Winkelgeschwindigkeit von Person + Hocker.")),
+          parts: [{ text: L3("Olaydan önce sistemin toplam açısal momentumu kaç kg·m²/s'dir?", "What is the total angular momentum of the system before the event, in kg·m²/s?", "Wie groß ist der Gesamtdrehimpuls des Systems vor dem Vorgang, in kg·m²/s?"), solution: L3("Kişi ve tabure durgun; yalnız tekerlek döner: L = Iₜ·ωₜ = {It} · {wt} = {L:1} kg·m²/s.", "Person and stool are at rest; only the wheel spins: L = Iₜ·ωₜ = {It} · {wt} = {L:1} kg·m²/s.", "Person und Hocker ruhen; nur das Rad dreht sich: L = Iₜ·ωₜ = {It} · {wt} = {L:1} kg·m²/s.") },
+            { text: L3("Tekerlek çevrildikten sonra kişi + tabure kaç rad/s ile döner?", "After the wheel is flipped, how fast do person + stool turn, in rad/s?", "Wie schnell drehen sich Person + Hocker nach dem Umdrehen des Rades, in rad/s?"), solution: L3("L korunur: Iₜ·ωₜ = −Iₜ·ωₜ + Iₖ·ω → ω = 2·Iₜ·ωₜ / Iₖ = 2 · {It} · {wt} / {Ik} = {w2:2} rad/s (tekerlekle ters yönde değil, ilk tekerlek yönünde).", "L is conserved: Iₜ·ωₜ = −Iₜ·ωₜ + Iₖ·ω → ω = 2·Iₜ·ωₜ / Iₖ = 2 · {It} · {wt} / {Ik} = {w2:2} rad/s (in the original sense of the wheel).", "L bleibt erhalten: Iₜ·ωₜ = −Iₜ·ωₜ + Iₖ·ω → ω = 2·Iₜ·ωₜ / Iₖ = 2 · {It} · {wt} / {Ik} = {w2:2} rad/s (im ursprünglichen Drehsinn des Rades).") },
+            { text: L3("Sistemin kinetik enerjisi kaç J değişir? (Tekerleğin kinetik enerjisi aynı kalır.)", "By how many joules does the kinetic energy of the system change? (The wheel's kinetic energy stays the same.)", "Um wie viel Joule ändert sich die kinetische Energie des Systems? (Die kinetische Energie des Rades bleibt gleich.)"), solution: L3("Tekerlek değişmez; kişi + tabure kazanır: ΔK = ½·Iₖ·ω² = ½ · {Ik} · {w2:2}² = {dK:1} J.", "The wheel is unchanged; person + stool gain: ΔK = ½·Iₖ·ω² = ½ · {Ik} · {w2:2}² = {dK:1} J.", "Das Rad bleibt gleich; Person + Hocker gewinnen: ΔK = ½·Iₖ·ω² = ½ · {Ik} · {w2:2}² = {dK:1} J.") }, {}],
+        },
+        { // k5: atlıkarınca (disk) + kenara konan çocuk (nokta kütle)
+          vars: { M: { values: [100, 150, 200, 250, 300] }, R: { values: [1.5, 2, 2.5, 3] }, m: { values: [20, 25, 30, 40, 50] }, w1: { values: [0.8, 1, 1.2, 1.5, 2] },
+            I1: "0.5 * M * R * R", I2: "I1 + m * R * R", ...base },
+          where: [ex("w2", 2), ex("dK", 1)],
+          figure: fig5,
+          text: X((w) => w("Parkta sürtünmesiz bir atlıkarınca, {M} kg kütleli ve {R} m yarıçaplı homojen bir disk (I = ½MR²) gibi alınacaktır ve ω₁ = {w1} rad/s ile dönmektedir. Dışarıda durgun duran {m} kg kütleli bir çocuk, atlıkarıncanın tam kenarına (eksenden R uzaklığa) basarak üzerine çıkar ve çocuk kenara kayma olmadan yerleşir; çocuk nokta kütle sayılacaktır. Aşağıdaki soruları cevaplayınız.",
+            "A frictionless playground merry-go-round is taken as a uniform disc (I = ½MR²) of mass {M} kg and radius {R} m, turning at ω₁ = {w1} rad/s. A child of mass {m} kg, standing at rest outside, steps onto the very rim (distance R from the axis) and settles there without slipping; treat the child as a point mass. Answer the questions below.",
+            "Ein reibungsfreies Spielplatz-Karussell gilt als homogene Scheibe (I = ½MR²) der Masse {M} kg und des Radius {R} m und dreht sich mit ω₁ = {w1} rad/s. Ein draußen ruhendes Kind der Masse {m} kg steigt genau auf den Rand (Abstand R von der Achse) und bleibt dort ohne Rutschen; das Kind gilt als Massenpunkt. Beantworte die folgenden Fragen.")),
+          parts: [{ solution: L3("I₁ = ½·M·R² = ½·{M}·{R}² = {I1:1} kg·m²; L = I₁·ω₁ = {I1:1} · {w1} = {L:1} kg·m²/s (çocuğun açısal momentumu sıfır).", "I₁ = ½·M·R² = ½·{M}·{R}² = {I1:1} kg·m²; L = I₁·ω₁ = {I1:1} · {w1} = {L:1} kg·m²/s (the child's angular momentum is zero).", "I₁ = ½·M·R² = ½·{M}·{R}² = {I1:1} kg·m²; L = I₁·ω₁ = {I1:1} · {w1} = {L:1} kg·m²/s (der Drehimpuls des Kindes ist null).") },
+            { solution: L3("I₂ = ½·M·R² + m·R² = {I1:1} + {m}·{R}² = {I2:1} kg·m²; ω₂ = L / I₂ = {L:1} / {I2:1} = {w2:2} rad/s.", "I₂ = ½·M·R² + m·R² = {I1:1} + {m}·{R}² = {I2:1} kg·m²; ω₂ = L / I₂ = {L:1} / {I2:1} = {w2:2} rad/s.", "I₂ = ½·M·R² + m·R² = {I1:1} + {m}·{R}² = {I2:1} kg·m²; ω₂ = L / I₂ = {L:1} / {I2:1} = {w2:2} rad/s.") }, {}, {}],
+        },
+      ],
+    });
+  }
+
 })();
