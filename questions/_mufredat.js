@@ -745,4 +745,17 @@ QB.curriculum({
   "fiz12-atom-hidrojen-bohr-acik": 12,  // FİZ.12.4.7 Bohr atom modeli (hidrojenimsi, h·c)
   "fiz12-atom-yari-omur-acik": 0,  // Yarı ömür Maarif 12.sınıfta yok (AYT; fiz12-yari-omur ile aynı)
   "fiz12-atom-fisyon-fuzyon-acik": 12,  // FİZ.12.4.8 Nükleer enerji (kütle kusuru, fisyon/füzyon)
+  // --- questions/fizik-aile14.js (iskelet) ---
+  "fiz10-kure-dokunma-sonra-topraklama": 0,  // elektriklenme Maarif programında yok (TYT)
+  "fiz10-kure-topraklama-uc-adim": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-kure-topraklama-dokunma-dizisi": 0,  // elektriklenme Maarif programında yok (TYT)
+  "fiz10-etki-ayrilan-kure-dokunma": 0,  // etki ile elektriklenme Maarif programında yok (TYT)
+  "fiz10-etki-ayirma-iki-asamali": 0,  // etki ile elektriklenme Maarif programında yok (TYT)
+  "yazili-etki-ayirma-yuk-dagilimi": 0,  // etki ile elektriklenme Maarif programında yok (TYT)
+  "fiz10-kure-dokunma-elektron-gecisi": 0,  // elektriklenme Maarif programında yok (TYT)
+  "fiz10-kure-elektron-gecisi-iki-adim": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-kure-elektron-sayisi-dokunma-topraklama": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-isi-isitici-su-kaynama-buharlasma": 9,  // FİZ.9.4.3
+  "yazili-isi-sicak-metal-soguk-su-denge": 9,  // FİZ.9.4.4
+  "yazili-isi-ayni-isi-iki-cisim-ic-enerji": 9,  // FİZ.9.4.1
 });
