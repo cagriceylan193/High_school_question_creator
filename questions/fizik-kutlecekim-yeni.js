@@ -20,7 +20,7 @@
   //   r1, r2 (ilk yarıçaplar px), ad1, ad2, ad1s, ad2s, dEt, dEs, yildiz1, tag1, tag2}
   function ikiSatir(f, o) {
     const a = o.a || 1, b = o.b || 1, n = o.n || 1, rb1 = o.r1 || 8, rb2 = o.r2 || 8;
-    const d0 = n >= 1 ? Math.min(64, 180 / n) : 120, d1 = d0 * n;
+    const d0 = o.olcekYok ? 64 : n >= 1 ? Math.min(64, 180 / n) : 120, d1 = o.olcekYok ? 100 : d0 * n;
     const R = [rb1, rb2, rb1 * Math.cbrt(a), rb2 * Math.cbrt(b)];
     const k = Math.min(1, (d0 - 8) / (R[0] + R[1]), (d1 - 8) / (R[2] + R[3]));
     const Rm = Math.max(...R) * k + (o.yildiz1 ? 6 : 0), x1 = 84;
@@ -28,6 +28,7 @@
     s.add(f.text(8, y1, o.tag1 || "F", { a: "start", cls: "mut", halo: true }), f.text(8, y2, o.tag2 || "F′ = ?", { a: "start", cls: "mut", halo: true }));
     s.add(f.gezegen(x1, y1, R[0] * k, o.ad1, { ic: false, yildiz: o.yildiz1 }), f.gezegen(x1 + d0, y1, R[1] * k, o.ad2, { ic: false }), f.dimH(x1, x1 + d0, y1 - Rm - 10, o.dEt || "d"));
     s.add(f.gezegen(x1, y2, R[2] * k, o.ad1s || o.ad1, { ic: false, yildiz: o.yildiz1 }), f.gezegen(x1 + d1, y2, R[3] * k, o.ad2s || o.ad2, { ic: false }), f.dimH(x1, x1 + d1, y2 - Rm - 10, o.dEs || "d"));
+    if (o.olcekYok) s.add(f.text(332, 11, FC(f, "x ölçekli değil", "x not to scale", "x nicht maßstäblich"), { a: "end", cls: "mut", halo: true }));
     return s;
   }
   // planet + dairesel yörüngede uydu: iki panel (ilk / son), son panelde uydu ∛a kat büyük (yörünge yarıçapı aynı)
@@ -41,13 +42,15 @@
   }
   // gezegen merkezli iki yörünge: K (yarıçap r) solda, L (yarıçap n·r, kütle a·m) sağda; et2: L yörünge yarıçapı etiketi
   function ikiYorunge(f, o) {
-    const n = o.n, a = o.a || 1, r1 = Math.min(40, 84 / n), r2 = r1 * n, s = f.svg(340, 190), cx = 120, cy = 96, Rp = 8;
+    const n = o.n, a = o.a || 1, r1 = Math.min(40, 62 / n), r2 = r1 * n, s = f.svg(340, 190), cx = 170, cy = 104, Rp = 8;
     const sK = 4, sL = 4 * Math.cbrt(a), uz = (o.M || "M").length > 2;
     s.add(f.yorunge(cx, cy, r1), f.yorunge(cx, cy, r2), f.gezegen(cx, cy, Rp, uz ? "" : (o.M || "M")),
       f.line(cx, cy, cx - r1 + sK, cy, "dash"), f.line(cx, cy, cx + r2 - sL, cy, "dash"),
       f.gezegen(cx - r1, cy, sK, "", {}), f.gezegen(cx + r2, cy, sL, "", {}),
-      f.text(cx - r1 - sK - 5, cy, o.adK || "K", { cls: "b", halo: true, a: "end" }), f.text(cx + r2 + sL + 5, cy, o.adL || "L", { cls: "b", halo: true, a: "start" }));
-    if (uz) s.add(f.text(cx, cy + Rp + 12, o.M, { cls: "b", halo: true }));
+      // etiketler yörüngelerin dışında (üst köşeler), ince çizgiyle uydulara bağlı
+      f.text(8, 18, o.adK || "K", { cls: "b", halo: true, a: "start" }), f.line(20, 25, cx - r1 - 1, cy - sK - 1, "thin"),
+      f.text(332, 18, o.adL || "L", { cls: "b", halo: true, a: "end" }), f.line(320, 25, cx + r2 + sL * 0.7, cy - sL * 0.7, "thin"));
+    if (uz) s.add(f.text(cx, cy + r2 + 16, o.M, { cls: "b", halo: true }));
     return s;
   }
 
@@ -138,7 +141,7 @@
         vars: { a: { values: [4, 9, 16, 25] } },
         answer: "sqrt(a)",
         distractors: ["a", "a - 1", "a * a", "1 / sqrt(a)"],
-        figure: (v, f) => ikiSatir(f, { b: v.a, n: Math.sqrt(v.a), ad1: "K", ad2: "L", ad2s: "L′", dEt: "d", dEs: "x = ?", tag1: "F", tag2: "F" }),
+        figure: (v, f) => ikiSatir(f, { b: v.a, n: Math.sqrt(v.a), ad1: "K", ad2: "L", ad2s: "L′", dEt: "d", dEs: "x = ?", olcekYok: true, tag1: "F", tag2: "F" }),
         text: X((w) => w("Uzayda aralarında F büyüklüğünde kütle çekim kuvveti bulunan K ve L küresel asteroitlerinden L, kütlesi {a} katı olan başka bir asteroitle değiştiriliyor. K'nin yeri değiştirilmeden çekim kuvvetinin büyüklüğünün yine F olması için yeni uzaklık, ilk uzaklığın kaç katı olmalıdır?",
           "Two spherical asteroids K and L in space attract each other with a force of magnitude F. L is replaced by another asteroid with {a} times its mass. Without moving K, how many times the original distance must the new distance be for the force to stay F?",
           "Zwei kugelförmige Asteroiden K und L im Weltraum ziehen sich mit der Kraft F an. L wird durch einen anderen Asteroiden mit {a}-facher Masse ersetzt. K bleibt an seinem Platz. Das Wievielfache des ursprünglichen Abstands muss der neue Abstand sein, damit die Kraft F bleibt?")),
@@ -151,7 +154,7 @@
         vars: { k: { values: [4, 9, 16, 25, 100] } },
         answer: "sqrt(k)", unit: { tr: "AB", en: "AU", de: "AE" }, decimals: 0,
         distractors: ["k", "k - 1", "1 / sqrt(k)", "k * k"],
-        figure: (v, f) => ikiSatir(f, { n: Math.sqrt(v.k), r1: 9, r2: 3, ad1: "M", ad2: "m", dEt: f.n(1, 0) + " " + AU(f), dEs: "x = ?", tag1: "F", tag2: "F / " + f.$("k") }),
+        figure: (v, f) => ikiSatir(f, { n: Math.sqrt(v.k), r1: 9, r2: 3, ad1: "M", ad2: "m", dEt: f.n(1, 0) + " " + AU(f), dEs: "x = ?", olcekYok: true, tag1: "F", tag2: "F / " + f.$("k") }),
         text: X((w) => w("Güneş çevresinde Dünya'nın yörüngesinden (Güneş'e 1 AB uzaklıktan) uzaklaşan bir uzay sondasına Güneş'in uyguladığı çekim kuvveti, 1 AB uzaklıktaki değerinin 1/{k} oranına düşüyor. Sonda bu anda Güneş'ten kaç AB uzaktadır? (1 AB, Dünya–Güneş uzaklığıdır.)",
           "A space probe moves away from the Sun, starting at the Earth's distance (1 AU). The Sun's pull on it has dropped to 1/{k} of its value at 1 AU. How many AU from the Sun is the probe now? (1 AU is the Earth–Sun distance.)",
           "Eine Raumsonde entfernt sich von der Sonne, ausgehend vom Erdabstand (1 AE). Die Anziehungskraft der Sonne auf sie ist auf 1/{k} des Werts bei 1 AE gesunken. Wie viele AE ist die Sonde jetzt von der Sonne entfernt? (1 AE ist der Abstand Erde–Sonne.)")),
@@ -165,7 +168,7 @@
         where: DW("sqrt(a * b)", ["a * b", "a + b", "(a + b) / 2", "1 / sqrt(a * b)"]),
         answer: "sqrt(a * b)",
         distractors: ["a * b", "a + b", "(a + b) / 2", "1 / sqrt(a * b)"],
-        figure: (v, f) => ikiSatir(f, { a: v.a, b: v.b, n: Math.sqrt(v.a * v.b), r1: 13, r2: 6, ad1: "M", ad2: "m", ad1s: f.$("a") + " M", ad2s: f.$("b") + " m", dEt: "d", dEs: "x = ?", tag1: "F", tag2: "F" }),
+        figure: (v, f) => ikiSatir(f, { a: v.a, b: v.b, n: Math.sqrt(v.a * v.b), r1: 13, r2: 6, ad1: "M", ad2: "m", ad1s: f.$("a") + " M", ad2s: f.$("b") + " m", dEt: "d", dEs: "x = ?", olcekYok: true, tag1: "F", tag2: "F" }),
         text: X((w) => w("Bir Cavendish düzeneğinde kütleleri M ve m olan iki kurşun küre arasındaki çekim kuvveti F'dir. Büyük küre kütlesi {a} katı olan bir küreyle, küçük küre kütlesi {b} katı olan bir küreyle değiştiriliyor. Çekim kuvveti yine F olacaksa merkezler arası uzaklık ilk uzaklığın kaç katı olmalıdır?",
           "In a Cavendish set-up two lead spheres of masses M and m attract each other with force F. The large sphere is replaced by one of {a} times the mass and the small sphere by one of {b} times the mass. For the force to be F again, how many times the original distance must the centre-to-centre distance be?",
           "In einer Cavendish-Anordnung ziehen sich zwei Bleikugeln mit den Massen M und m mit der Kraft F an. Die große Kugel wird durch eine mit {a}-facher Masse, die kleine durch eine mit {b}-facher Masse ersetzt. Das Wievielfache des ursprünglichen Abstands der Mittelpunkte muss der neue Abstand sein, damit die Kraft wieder F ist?")),
@@ -235,12 +238,12 @@
         where: [...DW("abs(1 - b / (a * c * c))", ["1 + b / (a * c * c)", "b / (a * c * c)", "abs(1 - b / (a * c))", "abs(1 - b / a)"]), "abs(1 - b / (a * c * c)) > 0.05"],
         answer: "abs(1 - b / (a * c * c))",
         distractors: ["1 + b / (a * c * c)", "b / (a * c * c)", "abs(1 - b / (a * c))", "abs(1 - b / a)"],
-        figure: (v, f) => ucCisim(f, { sc: 230 / (1 + v.c), items: [{ x: 0, m: v.a, ad: "", et: "K  " + f.$("a") + " m" }, { x: 1, m: 1, ad: "", et: "L  m" }, { x: 1 + v.c, m: v.b, ad: "", et: "M  " + f.$("b") + " m" }], dims: [[0, 1, "d"], [1, 1 + v.c, dd(v.c)]] }),
-        text: X((w) => w("Aynı doğru üzerinde duran K, L ve M küresel asteroitlerinin kütleleri sırasıyla {a}m, m ve {b}m'dir (m bir kütle birimidir). L asteroiti, K ile M'nin arasındadır; K–L uzaklığı d, L–M uzaklığı {c}d'dir. K'nin L'ye uyguladığı çekim kuvvetinin büyüklüğü F olduğuna göre L'ye etkiyen net çekim kuvveti kaç F'dir?",
-          "The spherical asteroids K, L and M lie on a straight line and have masses {a}m, m and {b}m (m is a mass unit). L is between K and M; the K–L distance is d and the L–M distance is {c}d. K pulls on L with a force of magnitude F. What is the net gravitational force on L, in units of F?",
-          "Die kugelförmigen Asteroiden K, L und M liegen auf einer Geraden und haben die Massen {a}m, m und {b}m (m ist eine Masseneinheit). L liegt zwischen K und M; der Abstand K–L ist d, der Abstand L–M ist {c}d. K zieht L mit der Kraft vom Betrag F an. Wie groß ist die resultierende Gravitationskraft auf L, in Einheiten von F?")),
+        figure: (v, f) => ucCisim(f, { sc: 230 / (1 + v.c), items: [{ x: 0, m: v.a, ad: "", et: "K  " + (v.a === 1 ? "" : f.$("a") + " ") + "m" }, { x: 1, m: 1, ad: "", et: "L  m" }, { x: 1 + v.c, m: v.b, ad: "", et: "M  " + (v.b === 1 ? "" : f.$("b") + " ") + "m" }], dims: [[0, 1, "d"], [1, 1 + v.c, dd(v.c)]] }),
+        text: X((w) => w("Aynı doğru üzerinde duran K, L ve M küresel asteroitlerinin kütleleri sırasıyla {if:a==1|m|{a}m}, m ve {if:b==1|m|{b}m}'dir (m bir kütle birimidir). L asteroiti, K ile M'nin arasındadır; K–L uzaklığı d, L–M uzaklığı {if:c==1|d|{c}d}'dir. K'nin L'ye uyguladığı çekim kuvvetinin büyüklüğü F olduğuna göre L'ye etkiyen net çekim kuvveti kaç F'dir?",
+          "The spherical asteroids K, L and M lie on a straight line and have masses {if:a==1|m|{a}m}, m and {if:b==1|m|{b}m} (m is a mass unit). L is between K and M; the K–L distance is d and the L–M distance is {if:c==1|d|{c}d}. K pulls on L with a force of magnitude F. What is the net gravitational force on L, in units of F?",
+          "Die kugelförmigen Asteroiden K, L und M liegen auf einer Geraden und haben die Massen {if:a==1|m|{a}m}, m und {if:b==1|m|{b}m} (m ist eine Masseneinheit). L liegt zwischen K und M; der Abstand K–L ist d, der Abstand L–M ist {if:c==1|d|{c}d}. K zieht L mit der Kraft vom Betrag F an. Wie groß ist die resultierende Gravitationskraft auf L, in Einheiten von F?")),
         steps: X((w) => [
-          w("M'nin L'ye kuvveti: F_M = G·m·{b}m / ({c}d)². K'ninki F = G·m·{a}m / d² olduğundan F_M = F · {b} / ({a}·{c}²) = {=b/(a*c*c):2} F.", "M's force on L: F_M = G·m·{b}m / ({c}d)². With F = G·m·{a}m / d², F_M = F · {b} / ({a}·{c}²) = {=b/(a*c*c):2} F.", "Kraft von M auf L: F_M = G·m·{b}m / ({c}d)². Mit F = G·m·{a}m / d² gilt F_M = F · {b} / ({a}·{c}²) = {=b/(a*c*c):2} F."),
+          w("M'nin L'ye kuvveti: F_M = G·m·{if:b==1|m|{b}m} / ({if:c==1|d|{c}d})². K'ninki F = G·m·{if:a==1|m|{a}m} / d² olduğundan F_M = F · {b} / ({a}·{c}²) = {=b/(a*c*c):2} F.", "M's force on L: F_M = G·m·{if:b==1|m|{b}m} / ({if:c==1|d|{c}d})². With F = G·m·{if:a==1|m|{a}m} / d², F_M = F · {b} / ({a}·{c}²) = {=b/(a*c*c):2} F.", "Kraft von M auf L: F_M = G·m·{if:b==1|m|{b}m} / ({if:c==1|d|{c}d})². Mit F = G·m·{if:a==1|m|{a}m} / d² gilt F_M = F · {b} / ({a}·{c}²) = {=b/(a*c*c):2} F."),
           w("K ve M, L'yi zıt yönlere çeker; net kuvvet farktır: |F − F_M| = |1 − {=b/(a*c*c):2}| F = {=abs(1-b/(a*c*c)):2} F.", "K and M pull L in opposite directions, so the net force is the difference: |F − F_M| = |1 − {=b/(a*c*c):2}| F = {=abs(1-b/(a*c*c)):2} F.", "K und M ziehen L in entgegengesetzte Richtungen, die resultierende Kraft ist die Differenz: |F − F_M| = |1 − {=b/(a*c*c):2}| F = {=abs(1-b/(a*c*c)):2} F."),
         ]),
       },
@@ -249,10 +252,10 @@
         where: DW("1 + b / (a * c * c)", ["abs(1 - b / (a * c * c))", "b / (a * c * c)", "1 + b / (a * c)", "1 + b / a"]),
         answer: "1 + b / (a * c * c)",
         distractors: ["abs(1 - b / (a * c * c))", "b / (a * c * c)", "1 + b / (a * c)", "1 + b / a"],
-        figure: (v, f) => ucCisim(f, { sc: 230 / v.c, items: [{ x: 0, m: 1, ad: "", et: "L  m" }, { x: 1, m: v.a, ad: "", et: "K  " + f.$("a") + " m" }, { x: v.c, m: v.b, ad: "", et: "M  " + f.$("b") + " m" }], dims: [[0, 1, "d"], [0, v.c, dd(v.c), 22]] }),
-        text: X((w) => w("Bir gezegen sisteminin dışında, aynı doğru üzerinde sırayla L, K ve M cisimleri bulunuyor; kütleleri L için m, K için {a}m, M için {b}m'dir. L–K uzaklığı d, L–M uzaklığı {c}d'dir (K, L ile M arasındadır). K'nin L'ye uyguladığı çekim kuvveti F olduğuna göre L'ye etkiyen net çekim kuvveti kaç F'dir?",
-          "Outside a planetary system the bodies L, K and M lie on a straight line in this order, with masses m for L, {a}m for K and {b}m for M. The L–K distance is d and the L–M distance is {c}d (K is between L and M). K pulls on L with a force F. What is the net gravitational force on L, in units of F?",
-          "Außerhalb eines Planetensystems liegen die Körper L, K und M in dieser Reihenfolge auf einer Geraden; die Massen betragen m für L, {a}m für K und {b}m für M. Der Abstand L–K ist d, der Abstand L–M ist {c}d (K liegt zwischen L und M). K zieht L mit der Kraft F an. Wie groß ist die resultierende Gravitationskraft auf L, in Einheiten von F?")),
+        figure: (v, f) => ucCisim(f, { sc: 230 / v.c, items: [{ x: 0, m: 1, ad: "", et: "L  m" }, { x: 1, m: v.a, ad: "", et: "K  " + (v.a === 1 ? "" : f.$("a") + " ") + "m" }, { x: v.c, m: v.b, ad: "", et: "M  " + (v.b === 1 ? "" : f.$("b") + " ") + "m" }], dims: [[0, 1, "d"], [0, v.c, dd(v.c), 22]] }),
+        text: X((w) => w("Bir gezegen sisteminin dışında, aynı doğru üzerinde sırayla L, K ve M cisimleri bulunuyor; kütleleri L için m, K için {if:a==1|m|{a}m}, M için {if:b==1|m|{b}m}'dir. L–K uzaklığı d, L–M uzaklığı {if:c==1|d|{c}d}'dir (K, L ile M arasındadır). K'nin L'ye uyguladığı çekim kuvveti F olduğuna göre L'ye etkiyen net çekim kuvveti kaç F'dir?",
+          "Outside a planetary system the bodies L, K and M lie on a straight line in this order, with masses m for L, {if:a==1|m|{a}m} for K and {if:b==1|m|{b}m} for M. The L–K distance is d and the L–M distance is {if:c==1|d|{c}d} (K is between L and M). K pulls on L with a force F. What is the net gravitational force on L, in units of F?",
+          "Außerhalb eines Planetensystems liegen die Körper L, K und M in dieser Reihenfolge auf einer Geraden; die Massen betragen m für L, {if:a==1|m|{a}m} für K und {if:b==1|m|{b}m} für M. Der Abstand L–K ist d, der Abstand L–M ist {if:c==1|d|{c}d} (K liegt zwischen L und M). K zieht L mit der Kraft F an. Wie groß ist die resultierende Gravitationskraft auf L, in Einheiten von F?")),
         steps: X((w) => [
           w("M'nin L'ye kuvveti: F_M = F · {b} / ({a}·{c}²) = {=b/(a*c*c):2} F.", "M's force on L: F_M = F · {b} / ({a}·{c}²) = {=b/(a*c*c):2} F.", "Kraft von M auf L: F_M = F · {b} / ({a}·{c}²) = {=b/(a*c*c):2} F."),
           w("K ve M, L'ye göre aynı tarafta olduğundan kuvvetler aynı yönlüdür: F + F_M = {=1+b/(a*c*c):2} F.", "K and M are on the same side of L, so the forces point the same way: F + F_M = {=1+b/(a*c*c):2} F.", "K und M liegen auf derselben Seite von L, die Kräfte zeigen in dieselbe Richtung: F + F_M = {=1+b/(a*c*c):2} F."),
@@ -266,14 +269,14 @@
         figure: (v, f) => {
           const s = f.svg(340, 200), sc = v.c > 1 ? 56 : 108, Lx = 70, Ly = 134, rr = (m) => Math.min(15, Math.max(5, 7.5 * Math.cbrt(m)), sc * 0.34);
           s.add(f.gezegen(Lx, Ly, rr(1), "", { ic: false }), f.gezegen(Lx + sc, Ly, rr(v.a), "", {}), f.gezegen(Lx, Ly - v.c * sc, rr(v.b), "", {}),
-            f.text(Lx - rr(1) - 5, Ly + 14, "L  m", { cls: "mut", halo: true, a: "end" }), f.text(Lx + sc, Ly + 27, "K  " + f.$("a") + " m", { cls: "mut", halo: true }), f.text(Lx + rr(v.b) + 6, Ly - v.c * sc, "M  " + f.$("b") + " m", { cls: "mut", halo: true, a: "start" }),
+            f.text(Lx - rr(1) - 5, Ly + 14, "L  m", { cls: "mut", halo: true, a: "end" }), f.text(Lx + sc, Ly + 27, "K  " + (v.a === 1 ? "" : f.$("a") + " ") + "m", { cls: "mut", halo: true }), f.text(Lx + rr(v.b) + 6, Ly - v.c * sc, "M  " + (v.b === 1 ? "" : f.$("b") + " ") + "m", { cls: "mut", halo: true, a: "start" }),
             f.dimH(Lx, Lx + sc, Ly + 46, "d", true), f.dimV(Lx - 36, Ly - v.c * sc, Ly, dd(v.c), true),
             f.arrow(Lx + rr(1) + 3, Ly, Lx + rr(1) + 3 + Math.max(16, sc * 0.36), Ly, "acc", 8), f.text(Lx + rr(1) + 3 + Math.max(16, sc * 0.36) / 2, Ly - 11, "F", { cls: "b", halo: true }));
           return s;
         },
-        text: X((w) => w("K, L ve M yıldızları, L köşesinde dik açı oluşturacak biçimde yerleşmiştir: L–K uzaklığı d, L–M uzaklığı {c}d'dir. Kütleleri L için m, K için {a}m, M için {b}m'dir. K'nin L'ye uyguladığı çekim kuvvetinin büyüklüğü F olduğuna göre L'ye etkiyen net çekim kuvvetinin büyüklüğü kaç F'dir?",
-          "The stars K, L and M are placed so that they form a right angle at corner L: the L–K distance is d and the L–M distance is {c}d. The masses are m for L, {a}m for K and {b}m for M. K pulls on L with a force of magnitude F. What is the magnitude of the net gravitational force on L, in units of F?",
-          "Die Sterne K, L und M sind so angeordnet, dass sie bei L einen rechten Winkel bilden: der Abstand L–K ist d, der Abstand L–M ist {c}d. Die Massen betragen m für L, {a}m für K und {b}m für M. K zieht L mit der Kraft vom Betrag F an. Wie groß ist der Betrag der resultierenden Gravitationskraft auf L, in Einheiten von F?")),
+        text: X((w) => w("K, L ve M yıldızları, L köşesinde dik açı oluşturacak biçimde yerleşmiştir: L–K uzaklığı d, L–M uzaklığı {if:c==1|d|{c}d}'dir. Kütleleri L için m, K için {if:a==1|m|{a}m}, M için {if:b==1|m|{b}m}'dir. K'nin L'ye uyguladığı çekim kuvvetinin büyüklüğü F olduğuna göre L'ye etkiyen net çekim kuvvetinin büyüklüğü kaç F'dir?",
+          "The stars K, L and M are placed so that they form a right angle at corner L: the L–K distance is d and the L–M distance is {if:c==1|d|{c}d}. The masses are m for L, {if:a==1|m|{a}m} for K and {if:b==1|m|{b}m} for M. K pulls on L with a force of magnitude F. What is the magnitude of the net gravitational force on L, in units of F?",
+          "Die Sterne K, L und M sind so angeordnet, dass sie bei L einen rechten Winkel bilden: der Abstand L–K ist d, der Abstand L–M ist {if:c==1|d|{c}d}. Die Massen betragen m für L, {if:a==1|m|{a}m} für K und {if:b==1|m|{b}m} für M. K zieht L mit der Kraft vom Betrag F an. Wie groß ist der Betrag der resultierenden Gravitationskraft auf L, in Einheiten von F?")),
         steps: X((w) => [
           w("M'nin L'ye kuvveti: F_M = F · {b} / ({a}·{c}²) = {=b/(a*c*c):2} F; F ve F_M birbirine diktir.", "M's force on L: F_M = F · {b} / ({a}·{c}²) = {=b/(a*c*c):2} F; F and F_M are perpendicular.", "Kraft von M auf L: F_M = F · {b} / ({a}·{c}²) = {=b/(a*c*c):2} F; F und F_M stehen senkrecht aufeinander."),
           w("Net kuvvet: √(F² + F_M²) = F·√(1 + {=b/(a*c*c):2}²) = {=sqrt(1+(b/(a*c*c))^2):2} F.", "Net force: √(F² + F_M²) = F·√(1 + {=b/(a*c*c):2}²) = {=sqrt(1+(b/(a*c*c))^2):2} F.", "Resultierende Kraft: √(F² + F_M²) = F·√(1 + {=b/(a*c*c):2}²) = {=sqrt(1+(b/(a*c*c))^2):2} F."),
@@ -285,12 +288,12 @@
         answer: "abs(1 - b / (a * c * c * n * n))",
         distractors: ["abs(1 - b / (a * c * c))", "2 - b / (a * c * c * n * n)", "abs(1 - b / (a * c * n))", "b / (a * c * c * n * n)"],
         figure: (v, f) => ucCisim(f, { iki: true, sc: 230 / (1 + v.c * v.n), tag1: FC(f, "ilk", "initial", "Anfang"), tag2: FC(f, "son", "final", "Ende"),
-          items: [{ x: 0, m: v.a, ad: "", et: "K  " + f.$("a") + " m" }, { x: 1, m: 1, ad: "", et: "L  m" }, { x: 1 + v.c, m: v.b, ad: "", et: "M  " + f.$("b") + " m" }],
-          items2: [{ x: 0, m: v.a, ad: "", et: "K  " + f.$("a") + " m" }, { x: 1, m: 1, ad: "", et: "L  m" }, { x: 1 + v.c * v.n, m: v.b, ad: "", et: "M  " + f.$("b") + " m" }],
+          items: [{ x: 0, m: v.a, ad: "", et: "K  " + (v.a === 1 ? "" : f.$("a") + " ") + "m" }, { x: 1, m: 1, ad: "", et: "L  m" }, { x: 1 + v.c, m: v.b, ad: "", et: "M  " + (v.b === 1 ? "" : f.$("b") + " ") + "m" }],
+          items2: [{ x: 0, m: v.a, ad: "", et: "K  " + (v.a === 1 ? "" : f.$("a") + " ") + "m" }, { x: 1, m: 1, ad: "", et: "L  m" }, { x: 1 + v.c * v.n, m: v.b, ad: "", et: "M  " + (v.b === 1 ? "" : f.$("b") + " ") + "m" }],
           dims: [[0, 1, "d"], [1, 1 + v.c, dd(v.c)]], dims2: [[0, 1, "d"], [1, 1 + v.c * v.n, dd(v.c * v.n)]] }),
-        text: X((w) => w("Aynı doğru üzerinde bulunan K, L ve M cisimlerinin kütleleri sırasıyla {a}m, m ve {b}m'dir; L, K ile M'nin arasındadır. Başlangıçta K–L uzaklığı d, L–M uzaklığı {c}d iken K'nin L'ye uyguladığı çekim kuvveti F'dir. K ve L yerlerinde kalırken M, L'den uzaklaştırılıyor ve L–M uzaklığı başlangıçtaki değerinin {n} katına çıkıyor. Bu durumda L'ye etkiyen net çekim kuvveti kaç F olur?",
-          "The bodies K, L and M lie on a straight line with masses {a}m, m and {b}m; L is between K and M. Initially the K–L distance is d and the L–M distance is {c}d, and K pulls on L with a force F. With K and L fixed, M is moved away from L until the L–M distance is {n} times its initial value. What is the net gravitational force on L then, in units of F?",
-          "Die Körper K, L und M liegen auf einer Geraden mit den Massen {a}m, m und {b}m; L liegt zwischen K und M. Anfangs ist der Abstand K–L gleich d, der Abstand L–M gleich {c}d, und K zieht L mit der Kraft F an. K und L bleiben fest, M wird von L entfernt, bis der Abstand L–M das {n}-Fache des Anfangswerts beträgt. Wie groß ist die resultierende Gravitationskraft auf L dann, in Einheiten von F?")),
+        text: X((w) => w("Aynı doğru üzerinde bulunan K, L ve M cisimlerinin kütleleri sırasıyla {if:a==1|m|{a}m}, m ve {if:b==1|m|{b}m}'dir; L, K ile M'nin arasındadır. Başlangıçta K–L uzaklığı d, L–M uzaklığı {if:c==1|d|{c}d} iken K'nin L'ye uyguladığı çekim kuvveti F'dir. K ve L yerlerinde kalırken M, L'den uzaklaştırılıyor ve L–M uzaklığı başlangıçtaki değerinin {n} katına çıkıyor. Bu durumda L'ye etkiyen net çekim kuvveti kaç F olur?",
+          "The bodies K, L and M lie on a straight line with masses {if:a==1|m|{a}m}, m and {if:b==1|m|{b}m}; L is between K and M. Initially the K–L distance is d and the L–M distance is {if:c==1|d|{c}d}, and K pulls on L with a force F. With K and L fixed, M is moved away from L until the L–M distance is {n} times its initial value. What is the net gravitational force on L then, in units of F?",
+          "Die Körper K, L und M liegen auf einer Geraden mit den Massen {if:a==1|m|{a}m}, m und {if:b==1|m|{b}m}; L liegt zwischen K und M. Anfangs ist der Abstand K–L gleich d, der Abstand L–M gleich {if:c==1|d|{c}d}, und K zieht L mit der Kraft F an. K und L bleiben fest, M wird von L entfernt, bis der Abstand L–M das {n}-Fache des Anfangswerts beträgt. Wie groß ist die resultierende Gravitationskraft auf L dann, in Einheiten von F?")),
         steps: X((w) => [
           w("Son durumda L–M uzaklığı {=c*n}d olur. F_M′ = F · {b} / ({a}·({=c*n})²) = {=b/(a*c*c*n*n):2} F.", "In the final state the L–M distance is {=c*n}d. F_M′ = F · {b} / ({a}·({=c*n})²) = {=b/(a*c*c*n*n):2} F.", "Im Endzustand ist der Abstand L–M gleich {=c*n}d. F_M′ = F · {b} / ({a}·({=c*n})²) = {=b/(a*c*c*n*n):2} F."),
           w("K'nin kuvveti değişmez (F); iki kuvvet zıt yönlü olduğundan net kuvvet |1 − {=b/(a*c*c*n*n):2}| F = {=abs(1-b/(a*c*c*n*n)):2} F.", "K's force is unchanged (F); the two forces are opposite, so the net force is |1 − {=b/(a*c*c*n*n):2}| F = {=abs(1-b/(a*c*c*n*n)):2} F.", "Die Kraft von K bleibt F; die beiden Kräfte sind entgegengesetzt gerichtet, die Nettokraft beträgt |1 − {=b/(a*c*c*n*n):2}| F = {=abs(1-b/(a*c*c*n*n)):2} F."),
