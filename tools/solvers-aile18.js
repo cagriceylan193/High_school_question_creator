@@ -36,13 +36,32 @@ S["fiz11-enerji-sarkac-zor"] = (s) => {
 };
 
 S["fiz11-enerji-dusey-yay-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // yay + kütle hareket denklemi sayısal integre edilir (hız-Verlet; yukarı = +; y = yayın doğal boyuna göre konum). Başlangıç y = −x, v = 0.
+  // Yay k, doğal boydan ayrılma hızından çıkan yükseklik h olacak biçimde ikiye bölmeyle aranır.
+  const g = 10, m = s.m, x = s.x / 100, dt = 2e-5;
+  const yuksel = (k) => {
+    const acc = (y) => (-k * y) / m - g;
+    let y = -x, v = 0, a = acc(y);
+    for (let n = 0; n < 3e6; n++) {
+      const y1 = y + v * dt + 0.5 * a * dt * dt, a1 = acc(y1), v1 = v + 0.5 * (a + a1) * dt;
+      if (y1 >= 0) { const fr = -y / (y1 - y); const vc = v + fr * (v1 - v); return vc * vc / (2 * g); }
+      if (v1 < 0 && y1 < -x - 1e-9) return -1;
+      y = y1; v = v1; a = a1;
+    }
+    return -1;   // yay yeterince güçlü değilse cisim yayı hiç terk etmez
+  };
+  let lo = 1e-3, hi = 1e7;
+  for (let i = 0; i < 80; i++) { const mid = Math.sqrt(lo * hi); if (yuksel(mid) < s.h) lo = mid; else hi = mid; }
+  return Math.sqrt(lo * hi);
 };
 
 S["fiz11-enerji-dusey-yay-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // h yüksekten serbest düşme (adım adım), sonra yay sıkışması; yön aşağı = +; en büyük sıkışma, hız sıfırlanana dek integre edilir.
+  const g = 10, m = s.m, k = s.k, dt = 2e-6;
+  let y = -s.h, v = 0;   // y = levha seviyesine göre konum (aşağı +)
+  while (y < 0) { v += g * dt; y += v * dt; }
+  while (v > 0) { const a = g - k * Math.max(y, 0) / m; v += a * dt; y += v * dt; }
+  return y * 100;
 };
 
 S["fiz11-enerji-batma-orta"] = (s) => {
