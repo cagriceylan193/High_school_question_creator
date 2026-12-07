@@ -107,5 +107,14 @@ S["fiz9-madde-silindir-cisim-kolay"] = (s) => {
   if (k === 4) return s.m2 / hacim(s.V1 + s.dV1, s.V1 + s.dV1 + s.dV2);
   return s.m / (s.A * ((s.h1 + s.dh) - s.h1));
 };
+S["fiz9-madde-buz-su-hacim-kolay"] = (s) => {
+  // bağımsız: kütle korunumu ile; özkütleler kesir olarak (9/10, 3/4) tutulup hacim = kütle / özkütle
+  const k = s.kurgu, ozBuz = 9 / 10, ozSu = 1, ozSivi = 3 / 4;
+  if (k === 1) { const m = ozBuz * s.V; return m / ozSu; }
+  if (k === 2) { const m = ozSu * s.V; return m / ozBuz; }
+  if (k === 3) { let m = 0; for (let i = 0; i < s.a * s.a * s.a; i++) m += ozBuz; return m / ozSu; } // her cm³ buzun kütlesi toplanır
+  if (k === 4) { const m = ozSu * s.V; return m / ozBuz - m / ozSu; }
+  const m = s.m; return m / ozSivi - m / ozBuz;
+};
 
 module.exports = S;

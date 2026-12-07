@@ -904,4 +904,104 @@
     });
   }
 
+  // ---------- Aile "madde-hal-degisimi" (9 | madde, kolay): erime/donma, kütle korunur, hacim değişir ----------
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    // kap + içerik: icerik "su" (liq, lh px) | "buz" (blok) | "yag" (liq2)
+    const kap = (f, x, icerik, o) => {
+      const w = 70, h = 96, yb = 120;
+      let g = f.kapSivi(x, yb - h, w, h, icerik === "buz" ? 0 : o.lh, { kind: "beher", cls: icerik === "yag" ? "liq2" : "liq" });
+      if (icerik === "buz") g += f.cisimSekli(x + w / 2, yb - o.s / 2, o.s, o.s, "buz", {});
+      return g;
+    };
+    QB.add({
+      id: "fiz9-madde-buz-su-hacim-kolay", subject: "fizik", topic: "madde", grade: 9, level: 1,
+      aile: "madde-hal-degisimi",
+      unit: "cm³", decimals: 0,
+      scenarios: [
+        { // k1 buz → su: V_su = 0,9·V
+          vars: { V: { values: [100, 200, 300, 400] } },
+          answer: "0.9 * V", decimals: 0, unit: "cm³",
+          distractors: ["V / 0.9", "V", "0.1 * V", "0.9 * V * 0.9"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150);
+            s.add(kap(f, 30, "buz", { s: 6 * Math.cbrt(v.V) }), kap(f, 200, "su", { lh: v.V * 0.9 * 0.2 }), f.arrow(120, 70, 190, 70, "ln", 9), f.text(65, 140, "V = " + f.$("V") + " cm³", { halo: true }), f.text(235, 140, FC(f, "su", "water", "Wasser"), { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Hacmi {V} cm³ olan bir buz parçası tamamen eriyerek suya dönüşüyor. Buzun özkütlesi 0,9 g/cm³, suyun özkütlesi 1 g/cm³ olduğuna göre oluşan suyun hacmi kaç cm³'tür?",
+            "A piece of ice with a volume of {V} cm³ melts completely into water. If the density of ice is 0.9 g/cm³ and that of water is 1 g/cm³, what is the volume of the water formed, in cm³?",
+            "Ein Eisstück mit einem Volumen von {V} cm³ schmilzt vollständig zu Wasser. Die Dichte von Eis beträgt 0,9 g/cm³, die von Wasser 1 g/cm³. Wie groß ist das Volumen des entstandenen Wassers in cm³?")),
+          steps: X((w) => [
+            w("Eriyince kütle değişmez: m = d_buz · V = 0,9 · {V} = {=0.9*V:0} g.", "Mass does not change on melting: m = d_ice · V = 0.9 · {V} = {=0.9*V:0} g.", "Beim Schmelzen bleibt die Masse gleich: m = d_Eis · V = 0,9 · {V} = {=0.9*V:0} g."),
+            w("Suyun hacmi V = m / d_su = {=0.9*V:0} / 1 = {=0.9*V:0} cm³ (hacim azalır).", "Volume of the water V = m / d_water = {=0.9*V:0} / 1 = {=0.9*V:0} cm³ (the volume decreases).", "Wasservolumen V = m / d_Wasser = {=0.9*V:0} / 1 = {=0.9*V:0} cm³ (das Volumen nimmt ab).")]),
+        },
+        { // k2 su → buz: V_buz = V/0,9
+          vars: { V: { values: [90, 180, 270, 360, 450] } },
+          answer: "V / 0.9", decimals: 0, unit: "cm³",
+          distractors: ["0.9 * V", "V", "0.1 * V", "V / 9"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150);
+            s.add(kap(f, 30, "su", { lh: v.V * 0.2 }), kap(f, 200, "buz", { s: 6 * Math.cbrt(v.V / 0.9) }), f.arrow(120, 70, 190, 70, "ln", 9), f.text(65, 140, "V = " + f.$("V") + " cm³", { halo: true }), f.text(235, 140, FC(f, "buz", "ice", "Eis"), { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Hacmi {V} cm³ olan bir miktar su, bir kapta tamamen donarak buza dönüşüyor (özkütleler: su 1 g/cm³, buz 0,9 g/cm³). Oluşan buzun hacmi kaç cm³'tür?",
+            "{V} cm³ of water freezes completely in a container and turns into ice (densities: water 1 g/cm³, ice 0.9 g/cm³). What is the volume of the ice formed, in cm³?",
+            "{V} cm³ Wasser gefrieren in einem Gefäß vollständig zu Eis (Dichten: Wasser 1 g/cm³, Eis 0,9 g/cm³). Wie groß ist das Volumen des entstandenen Eises in cm³?")),
+          steps: X((w) => [
+            w("Donunca kütle değişmez: m = d_su · V = 1 · {V} = {V} g.", "Mass does not change on freezing: m = d_water · V = 1 · {V} = {V} g.", "Beim Gefrieren bleibt die Masse gleich: m = d_Wasser · V = 1 · {V} = {V} g."),
+            w("Buzun hacmi V = m / d_buz = {V} / 0,9 = {=V/0.9:0} cm³ (hacim artar).", "Volume of the ice V = m / d_ice = {V} / 0.9 = {=V/0.9:0} cm³ (the volume increases).", "Eisvolumen V = m / d_Eis = {V} / 0,9 = {=V/0.9:0} cm³ (das Volumen nimmt zu).")]),
+        },
+        { // k3 buz küpü (kenar a) → su hacmi
+          vars: { a: { values: [4, 5, 6, 8] } },
+          answer: "0.9 * a * a * a", decimals: 1, unit: "cm³",
+          distractors: ["a * a * a", "a * a * a / 0.9", "0.9 * a * a", "0.9 * a"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150), p = 8 * v.a;
+            s.add(f.prizma(40, 120, p, p, { dz: p * 0.3 }), f.dimH(40, 40 + p, 132, "a = " + f.$("a") + " cm", true, true), f.arrow(125, 70, 190, 70, "ln", 9), kap(f, 210, "su", { lh: 0.9 * v.a * v.a * v.a * 0.2 }));
+            return s;
+          },
+          text: X((w) => w("Kenar uzunluğu {a} cm olan küp biçimli bir buz kalıbı odada tamamen eriyor. Buzun özkütlesi 0,9 g/cm³, suyun özkütlesi 1 g/cm³ olduğuna göre erimeden sonra oluşan suyun hacmi kaç cm³'tür?",
+            "A cube-shaped block of ice with an edge length of {a} cm melts completely in a room. If the density of ice is 0.9 g/cm³ and that of water 1 g/cm³, what is the volume of the water after melting, in cm³?",
+            "Ein würfelförmiger Eisblock mit der Kantenlänge {a} cm schmilzt in einem Raum vollständig. Die Dichte von Eis beträgt 0,9 g/cm³, die von Wasser 1 g/cm³. Wie groß ist das Wasservolumen nach dem Schmelzen in cm³?")),
+          steps: X((w) => [
+            w("Buzun hacmi V = a³ = {a}³ = {=a*a*a:0} cm³ ve kütlesi m = 0,9 · {=a*a*a:0} = {=0.9*a*a*a:1} g.", "The ice has volume V = a³ = {a}³ = {=a*a*a:0} cm³ and mass m = 0.9 · {=a*a*a:0} = {=0.9*a*a*a:1} g.", "Das Eis hat das Volumen V = a³ = {a}³ = {=a*a*a:0} cm³ und die Masse m = 0,9 · {=a*a*a:0} = {=0.9*a*a*a:1} g."),
+            w("Kütle korunur; su için V = m / 1 = {=0.9*a*a*a:1} cm³.", "Mass is conserved; for the water V = m / 1 = {=0.9*a*a*a:1} cm³.", "Die Masse bleibt erhalten; für das Wasser gilt V = m / 1 = {=0.9*a*a*a:1} cm³.")]),
+        },
+        { // k4 kapalı şişe: ΔV = V/9
+          vars: { V: { values: [180, 270, 360, 450, 900] } },
+          answer: "V / 9", decimals: 0, unit: "cm³",
+          distractors: ["V / 0.9", "0.1 * V", "0.9 * V", "V / 10"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150), h = 76, bw = 46;
+            const sise = (x, cls, extra) => f.rect(x + 14, 20, bw - 28, 18, "ghost") + f.polyline([[x + 14, 20], [x + 14, 40], [x, 52], [x, 118], [x + bw, 118], [x + bw, 52], [x + bw - 14, 40], [x + bw - 14, 20]], "ln thick") + f.rect(x + 1, 54, bw - 2, 63, cls) + extra;
+            s.add(sise(60, "liq", ""), sise(212, "obj", f.arrow(212 - 4, 85, 212 - 22, 85, "acc", 8) + f.arrow(212 + bw + 4, 85, 212 + bw + 22, 85, "acc", 8)), f.arrow(130, 80, 190, 80, "ln", 9), f.text(83, 138, "V = " + f.$("V") + " cm³", { halo: true }), f.text(235, 138, FC(f, "buz", "ice", "Eis"), { halo: true }));
+            return s;
+          },
+          text: X((w) => w("İçinde {V} cm³ su bulunan, ağzı kapalı ve tamamen dolu bir cam şişe dondurucuda bırakılıyor; su tamamen donuyor (özkütleler: su 1 g/cm³, buz 0,9 g/cm³). Buzun hacmi suyun hacminden kaç cm³ fazladır?",
+            "A tightly capped glass bottle completely filled with {V} cm³ of water is left in a freezer and the water freezes completely (densities: water 1 g/cm³, ice 0.9 g/cm³). By how many cm³ is the volume of the ice larger than that of the water?",
+            "Eine verschlossene, vollständig mit {V} cm³ Wasser gefüllte Glasflasche bleibt im Gefrierfach und das Wasser gefriert vollständig (Dichten: Wasser 1 g/cm³, Eis 0,9 g/cm³). Um wie viel cm³ ist das Eisvolumen größer als das Wasservolumen?")),
+          steps: X((w) => [
+            w("Buzun hacmi V_buz = m / d_buz = {V} / 0,9 = {=V/0.9:0} cm³.", "Volume of the ice V_ice = m / d_ice = {V} / 0.9 = {=V/0.9:0} cm³.", "Eisvolumen V_Eis = m / d_Eis = {V} / 0,9 = {=V/0.9:0} cm³."),
+            w("Artış: ΔV = {=V/0.9:0} − {V} = {=V/9:0} cm³ (şişe bu yüzden çatlayabilir).", "Increase: ΔV = {=V/0.9:0} − {V} = {=V/9:0} cm³ (this is why the bottle can crack).", "Zunahme: ΔV = {=V/0.9:0} − {V} = {=V/9:0} cm³ (darum kann die Flasche platzen).")]),
+        },
+        { // k5 mum: katı 0,9 → sıvı 0,75
+          vars: { m: { values: [90, 135, 180, 270] } },
+          answer: "m / 0.75 - m / 0.9", decimals: 0, unit: "cm³",
+          distractors: ["m / 0.75", "m / 0.9", "m * 0.25", "m / 0.75 + m / 0.9"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150);
+            s.add(f.cisimSekli(65, 120 - 4 * Math.cbrt(v.m / 0.9) * 1.4, 8 * Math.cbrt(v.m / 0.9) * 1.4 * 0.5, 8 * Math.cbrt(v.m / 0.9) * 1.4, "silindir", {}), kap(f, 200, "yag", { lh: v.m / 0.75 * 0.18 }), f.arrow(120, 70, 190, 70, "ln", 9), f.text(65, 140, "m = " + f.$("m") + " g", { halo: true }), f.text(235, 140, FC(f, "sıvı mum", "liquid wax", "flüssiges Wachs"), { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Kütlesi {m} g olan katı bir mum parçası, ısıtılınca tamamen sıvı hâle geçiyor. Katı mumun özkütlesi 0,9 g/cm³, sıvı mumun özkütlesi 0,75 g/cm³ olduğuna göre mumun hacmi erirken kaç cm³ artar?",
+            "A solid piece of wax with a mass of {m} g melts completely when heated. If the density of solid wax is 0.9 g/cm³ and that of liquid wax 0.75 g/cm³, by how many cm³ does the volume of the wax increase when it melts?",
+            "Ein festes Wachsstück der Masse {m} g schmilzt beim Erhitzen vollständig. Die Dichte von festem Wachs beträgt 0,9 g/cm³, die von flüssigem Wachs 0,75 g/cm³. Um wie viel cm³ nimmt das Wachsvolumen beim Schmelzen zu?")),
+          steps: X((w) => [
+            w("Kütle korunur. Katı hacmi V₁ = {m} / 0,9 = {=m/0.9:0} cm³; sıvı hacmi V₂ = {m} / 0,75 = {=m/0.75:0} cm³.", "Mass is conserved. Solid volume V₁ = {m} / 0.9 = {=m/0.9:0} cm³; liquid volume V₂ = {m} / 0.75 = {=m/0.75:0} cm³.", "Die Masse bleibt erhalten. Festes Volumen V₁ = {m} / 0,9 = {=m/0.9:0} cm³; flüssiges Volumen V₂ = {m} / 0,75 = {=m/0.75:0} cm³."),
+            w("Artış: ΔV = V₂ − V₁ = {=m/0.75:0} − {=m/0.9:0} = {=m/0.75-m/0.9:0} cm³.", "Increase: ΔV = V₂ − V₁ = {=m/0.75:0} − {=m/0.9:0} = {=m/0.75-m/0.9:0} cm³.", "Zunahme: ΔV = V₂ − V₁ = {=m/0.75:0} − {=m/0.9:0} = {=m/0.75-m/0.9:0} cm³.")]),
+        },
+      ],
+    });
+  }
+
 })();
