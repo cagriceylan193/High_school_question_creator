@@ -617,32 +617,32 @@ QB.curriculum({
   "fiz9-kaldirma-gemi-yuk-seviye": 9,     // FİZ.9.3.5 yüzme koşulu, gemiler
   "fiz9-kaldirma-tasan-seviye-degisim": 9, // FİZ.9.3.5 yüzme koşulu, seviye değişimi
   // --- questions/fizik-aile7.js (iskelet) ---
-  "fiz11-enerji-kaykay-hiz": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-enerji-kaykay-purus-iki-evre": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-enerji-kaykay-yazili": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-enerji-yay-hiz": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-enerji-yay-purus-rampa": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-enerji-egik-yukselme-is": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz12-dalga-atma-gidis-donus": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-enerji-kaykay-hiz": 10,  // FİZ.10.2.4 mekanik enerjinin korunumu
+  "fiz11-enerji-kaykay-purus-iki-evre": 12,  // FİZ.12.2.4 sürtünmenin işi
+  "fiz11-enerji-kaykay-yazili": 12,  // FİZ.12.2.4 sürtünmenin işi
+  "fiz11-enerji-yay-hiz": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi
+  "fiz11-enerji-yay-purus-rampa": 12,  // FİZ.12.2.3 / 12.2.4 yay ve sürtünmenin işi
+  "fiz11-enerji-egik-yukselme-is": 10,  // FİZ.10.2.2 iş ve enerji
+  "fiz12-dalga-atma-gidis-donus": 10,  // FİZ.10.4.4 ip/yay dalgası
   "fiz12-dalga-atma-gerilme-hiz-sure": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler (ip/yay dalgası hızı; fiz10-dalga-ip-* ve yazili-dalga-ip ile aynı sınıf)
   "fiz12-dalga-atma-yazili": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler (ip/yay dalgası hızı)
   "fiz12-dalga-legen-hiz-dalgaboyu": 10,  // FİZ.10.4.5 su dalgalarında kırılma (derinlik); diğer leğen kalıplarıyla tutarlı
   "fiz12-dalga-legen-kirilma-hiz": 10,  // FİZ.10.4.5
   "fiz12-dalga-legen-yazili": 10,  // FİZ.10.4.5
   // --- questions/fizik-hareket-aile8.js (iskelet) ---
-  "fiz11-hareket-vt-egim": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-hareket-vt-alan": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-hareket-vt-uc-evre": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "yazili-hareket-vt-yon-degistirme": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-hareket-kalkis-konum": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-hareket-kalkis-yetisme": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-hareket-kalkis-onde-arac": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "yazili-hareket-kalkis-polis": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-hareket-vt-egim": 10,  // FİZ.10.1.3 hız-zaman grafiği
+  "fiz11-hareket-vt-alan": 10,  // FİZ.10.1.3 hız-zaman grafiği
+  "fiz11-hareket-vt-uc-evre": 10,  // FİZ.10.1.3 hız-zaman grafiği
+  "yazili-hareket-vt-yon-degistirme": 10,  // FİZ.10.1.3 hız-zaman grafiği
+  "fiz11-hareket-kalkis-konum": 10,  // FİZ.10.1.3 sabit ivmeli hareket
+  "fiz11-hareket-kalkis-yetisme": 10,  // FİZ.10.1.3 sabit ivmeli hareket, yetişme
+  "fiz11-hareket-kalkis-onde-arac": 10,  // FİZ.10.1.3 sabit ivmeli hareket, yetişme
+  "yazili-hareket-kalkis-polis": 10,  // FİZ.10.1.3 sabit ivmeli hareket, yetişme
   // --- questions/fizik-vektor-aile8.js (iskelet) ---
-  "fiz11-vektor-bilesenlere-ayirma": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-vektor-bileske-ters": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-vektor-fark-birim": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "yazili-vektor-uc-kuvvet-bileske": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-vektor-bilesenlere-ayirma": 9,  // FİZ.9.2.4 bileşenlerine ayırma
+  "fiz11-vektor-bileske-ters": 9,  // FİZ.9.2.4 vektörlerin toplanması
+  "fiz11-vektor-fark-birim": 9,  // FİZ.9.2.4 vektörlerin toplanması/farkı
+  "yazili-vektor-uc-kuvvet-bileske": 9,  // FİZ.9.2.4 bileşke ve bileşenler
   // --- questions/fizik-tork-aile5.js (iskelet) ---
   "fiz11-tork-el-arabasi-kolay": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz11-tork-el-arabasi-zor": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
@@ -670,10 +670,10 @@ QB.curriculum({
   "fiz9-kuvvet-iki-evre-zor": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-iki-evre-yazili": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   // --- questions/fizik-aile6.js (iskelet) ---
-  "fiz9-basinc-yaz-prizma-yuzey": 9,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz9-basinc-yaz-sivi-derinlik": 9,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz9-basinc-yaz-hidrolik-is": 9,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz9-kaldirma-yaz-yuzen-blok": 9,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz9-kaldirma-yaz-terazi-okuma": 9,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz9-kaldirma-yaz-batirma-kuvveti": 9,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz9-basinc-yaz-prizma-yuzey": 9,  // FİZ.9.3.2 / 9.3.3 basınç (açık uçlu)
+  "fiz9-basinc-yaz-sivi-derinlik": 9,  // FİZ.9.3.2 / 9.3.3 basınç (açık uçlu)
+  "fiz9-basinc-yaz-hidrolik-is": 9,  // FİZ.9.3.2 / 9.3.3 basınç (açık uçlu)
+  "fiz9-kaldirma-yaz-yuzen-blok": 9,  // FİZ.9.3.5 kaldırma kuvveti (açık uçlu)
+  "fiz9-kaldirma-yaz-terazi-okuma": 9,  // FİZ.9.3.5 kaldırma kuvveti (açık uçlu)
+  "fiz9-kaldirma-yaz-batirma-kuvveti": 9,  // FİZ.9.3.5 kaldırma kuvveti (açık uçlu)
 });

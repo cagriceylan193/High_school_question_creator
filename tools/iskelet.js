@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Kalıp iskeleti üreteci: yeni bir fizik kalıbının yapısını (kalıp nesnesi, N boş kurgu, SOLVERS taslağı,
 // _mufredat.js satırı, gerekirse yeni soru dosyası + 4 HTML script satırı) tek komutla kurar.
-//   node tools/iskelet.js --id <id> --sinif <9-12> --konu <konu> --zorluk <kolay|orta|zor> --tip <mc|statements|order|changes|yazili>
+//   node tools/iskelet.js --id <id> --sinif <9-12> --konu <konu> --zorluk <kolay|orta|zor> --tip <mc|statements|order|changes|yazili> --maarif <0|9-12>
 //        [--aile <ad>] [--dosya questions/<dosya>.js] [--kurgu 5] [--solvers tools/solvers-<ad>.js] [--kuru]
 // --kuru: hiçbir dosyaya yazmaz; üretilecek kodu ve değişecek dosyaları yazdırır.
 // Üretilen iskelet "TODO" içerir; tools/check.js TODO kalmış kalıbı AÇIK HATA sayar (yanlışlıkla canlıya gitmesin).
@@ -19,12 +19,15 @@ const KURU = argv.includes("--kuru");
 const die = (m) => { console.error("HATA: " + m); process.exit(2); };
 
 const id = arg("--id"), sinif = Number(arg("--sinif")), konu = arg("--konu"), zorluk = arg("--zorluk"), tip = arg("--tip");
+const maarifArg = arg("--maarif"), maarif = Number(maarifArg);
 const aile = arg("--aile", ""), nK = Number(arg("--kurgu", 5));
+if (maarifArg === undefined) { console.error("HATA: --maarif <0|9|10|11|12> zorunlu (Maarif programındaki sınıf; --sinif eski programın sınıfıdır, bunu varsayma; programda yoksa 0). _maarif.js FİZ koduna bak."); process.exit(2); }
 if (!id || !sinif || !konu || !zorluk || !tip) {
   console.log("kullanım: node tools/iskelet.js --id <id> --sinif <9-12> --konu <konu> --zorluk <kolay|orta|zor> --tip <mc|statements|order|changes|yazili> [--aile <ad>] [--dosya questions/<dosya>.js] [--kurgu 5] [--solvers tools/solvers-<ad>.js] [--kuru]");
   process.exit(2);
 }
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) die("--id küçük harf, rakam ve tire içermeli (örn. fiz10-kaldirma-ornek)");
+if (![0, 9, 10, 11, 12].includes(maarif)) die("--maarif 0, 9, 10, 11 ya da 12 olmalı");
 if (![9, 10, 11, 12].includes(sinif)) die("--sinif 9, 10, 11 ya da 12 olmalı");
 const LEVEL = { kolay: 1, orta: 2, zor: 3 }[zorluk];
 if (!LEVEL) die("--zorluk kolay, orta ya da zor olmalı");
@@ -164,7 +167,7 @@ if (!dosyaVar) for (const page of ["index.html", "sorular.html", "ogretmen.html"
   const m = oku("questions/_mufredat.js");
   const son = [...m.matchAll(/^\}\);?\s*$/gm)].pop();
   if (!son) die("_mufredat.js sonu bulunamadı");
-  const satir = `  ${q(id)}: ${sinif},  // iskelet ${tarih}: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz\n`;
+  const satir = `  ${q(id)}: ${maarif},  // --maarif elle verildi (${tarih}); _maarif.js ile doğrula, FİZ kodunu buraya yaz\n`;
   const baslik = `  // --- ${dosya} (iskelet) ---\n`;
   const varMi = new RegExp(`^\\s*// --- ${dosya.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\(iskelet\\) ---`, "m").test(m);
   yaz.push(["questions/_mufredat.js", m.slice(0, son.index) + (varMi ? "" : baslik) + satir + m.slice(son.index), "Maarif satırı"]);
