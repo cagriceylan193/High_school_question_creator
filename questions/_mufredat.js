@@ -729,4 +729,6 @@ QB.curriculum({
   "fiz9-madde-buz-su-hacim-kolay": 0,  // Hal değişiminde özkütle ve hacim: Maarif fizik programında yok (TYT)
   "fiz9-madde-kap-sivi-kutle-kolay": 0,  // Özkütle ve kütle (terazi): Maarif fizik programında yok (TYT)
   "yazili-madde-silindir-cisim-ozkutle": 0,  // Özkütle, hacim ölçme (açık uçlu): Maarif fizik programında yok (TYT)
+  // --- questions/fizik-aile14.js (iskelet) ---
+  "fiz10-kure-dokunma-sonra-topraklama": 0,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });
