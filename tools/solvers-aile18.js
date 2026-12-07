@@ -110,13 +110,17 @@ S["fiz11-tork-agir-cubuk-zor"] = (s) => {
 };
 
 S["fiz11-tork-merdiven-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // Duvara değdiği (üst) noktaya göre tork: F·h = N_zemin·b − M·g·b/2, N_zemin = M·g. M, hesaplanan F hedefe eşit olana dek ikiye bölmeyle aranır.
+  const g = 10, F = (M) => (M * g * s.b - M * g * s.b / 2) / s.h;
+  let lo = 0, hi = 1e7;
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (F(mid) < s.F) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
 };
 
 S["fiz11-tork-merdiven-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // Üst temas noktasına göre tork: F·h = N_zemin·b − M·g·b/2 − m·g·(b − s·b), N_zemin = (M + m)·g.
+  const g = 10;
+  return ((s.M + s.P) * g * s.b - s.M * g * s.b / 2 - s.P * g * (s.b - s.s * s.b)) / s.h;
 };
 
 module.exports = S;
