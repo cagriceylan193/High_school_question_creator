@@ -96,7 +96,7 @@
           answer: "F1 / n^4", decimals: 0, unit: "nN",
           distractors: ["F1 / n^2", "F1 / n", "F1 * n^2", "F1 / n^3"],
           figure: (v, f) => {
-            const s = f.svg(340, 200), cx = 105, cy = 100, r1 = 12, rn = r1 * v.n * v.n;
+            const s = f.svg(340, 200), cx = 105, cy = 100, r1 = 10, rn = r1 * v.n * v.n;
             s.add(f.yuk(cx, cy, "+", { r: 7, size: 9 }), f.circle(cx, cy, r1, "thin"), f.circle(cx, cy, rn, "thin"), f.circle(cx + r1, cy, 3, "dot"), f.circle(cx, cy - rn, 3.5, "dot"),
               f.text(cx, cy + r1 + 11, "n = 1", { size: 11, halo: true }), f.text(cx + rn + 8, cy + 4, "n = " + f.n(v.n), { a: "start", size: 11, halo: true }),
               f.text(290, 36, "F₁ = " + f.n(v.F1) + " nN", { halo: true }), f.text(290, 66, "Fₙ = ?", { halo: true }));
@@ -108,6 +108,102 @@
           steps: X((w) => [
             w("Yörünge yarıçapı n² katına çıkar: rₙ = {=n*n:0}·r₁. Coulomb kuvveti F ∝ 1/r² olduğundan kuvvet ({=n*n:0})² = {=n^4:0} kat azalır.", "The orbit radius becomes n² times larger: rₙ = {=n*n:0}·r₁. Since F ∝ 1/r², the force decreases by a factor of ({=n*n:0})² = {=n^4:0}.", "Der Bahnradius wird n²-mal so groß: rₙ = {=n*n:0}·r₁. Wegen F ∝ 1/r² sinkt die Kraft auf das ({=n*n:0})² = {=n^4:0}-Fache."),
             w("Fₙ = {F1} / {=n^4:0} = {=F1/n^4:0} nN.", "Fₙ = {F1} / {=n^4:0} = {=F1/n^4:0} nN.", "Fₙ = {F1} / {=n^4:0} = {=F1/n^4:0} nN.")]),
+        },
+      ],
+    });
+  }
+
+
+  // ---------- ISKELET fiz11-coulomb-atomik-orta (tools/iskelet.js, 2026-12-07): atomik ölçekte ters sorular ----------
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    QB.add({
+      id: "fiz11-coulomb-atomik-orta", subject: "fizik", topic: "elektrostatik", grade: 11, level: 2,
+      aile: "coulomb-atomik",
+      unit: "",
+      scenarios: [
+        { // k1 kuvvetten çekirdek yükü (tek elektronlu iyon)
+          vars: { Z: { values: [2, 3, 4, 5] }, r: { values: [48, 60, 80, 96, 120, 160] } },
+          answer: "Z", decimals: 0, unit: "",
+          distractors: ["Z + 1", "Z - 1", "2 * Z", "2 * Z + 1"],
+          figure: (v, f) => {
+            const s = f.svg(340, 200), cx = 110, cy = 106, R = 46 + (30 * (v.r - 48)) / 112;
+            s.add(f.path(`M ${cx + R * Math.cos(0.4)} ${cy - R * Math.sin(0.4)} A ${R} ${R} 0 1 0 ${cx + R * Math.cos(0.4)} ${cy + R * Math.sin(0.4)}`, "thin"), f.yuk(cx, cy, "+", { r: 16, et: "+Ze", etDy: 28 }), f.yuk(cx + R, cy, "−", { r: 9, size: 12 }), f.text(cx + R + 26, cy, "−e", { halo: true }),
+              f.dimH(cx, cx + R, 14, "r = " + f.n(v.r) + " pm", false, true), f.arrow(cx + R - 6, cy + 22, cx + R - 30, cy + 22, "acc", 7), f.text(cx + R + 40, cy + 24, "F = " + f.n(230400 * v.Z / (v.r * v.r)) + " nN", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Tek elektronlu bir iyonda elektron, çekirdekten r = {r} pm uzaklıktadır ve çekirdek ile elektron arasındaki elektriksel çekim kuvvetinin büyüklüğü {=230400*Z/(r*r):0} nN'dur. Elektronun yükü −e olduğuna göre çekirdeğin yükü +Ze'dir; Z kaçtır? (e = 1,6·10⁻¹⁹ C, k = 9·10⁹ N·m²/C², 1 pm = 10⁻¹² m, 1 nN = 10⁻⁹ N)",
+            "In a one-electron ion the electron is r = {r} pm from the nucleus, and the magnitude of the electric attraction between nucleus and electron is {=230400*Z/(r*r):0} nN. The electron has charge −e, so the nucleus has charge +Ze. What is Z? (e = 1.6·10⁻¹⁹ C, k = 9·10⁹ N·m²/C², 1 pm = 10⁻¹² m, 1 nN = 10⁻⁹ N)",
+            "In einem Ion mit nur einem Elektron ist das Elektron r = {r} pm vom Kern entfernt, und der Betrag der elektrischen Anziehungskraft zwischen Kern und Elektron beträgt {=230400*Z/(r*r):0} nN. Das Elektron hat die Ladung −e, der Kern also +Ze. Wie groß ist Z? (e = 1,6·10⁻¹⁹ C, k = 9·10⁹ N·m²/C², 1 pm = 10⁻¹² m, 1 nN = 10⁻⁹ N)")),
+          steps: X((w) => [
+            w("F = k·(Z·e)·e / r² ⇒ Z = F·r² / (k·e²).", "F = k·(Z·e)·e / r² ⇒ Z = F·r² / (k·e²).", "F = k·(Z·e)·e / r² ⇒ Z = F·r² / (k·e²)."),
+            w("Z = {=230400*Z/(r*r):0}·10⁻⁹ · ({r}·10⁻¹²)² / (9·10⁹ · (1,6·10⁻¹⁹)²) = {Z}.", "Z = {=230400*Z/(r*r):0}·10⁻⁹ · ({r}·10⁻¹²)² / (9·10⁹ · (1.6·10⁻¹⁹)²) = {Z}.", "Z = {=230400*Z/(r*r):0}·10⁻⁹ · ({r}·10⁻¹²)² / (9·10⁹ · (1,6·10⁻¹⁹)²) = {Z}.")]),
+        },
+        { // k2 iyonik kristal: kuvvetten uzaklık
+          vars: { z1: { values: [1, 2, 3] }, z2: { values: [1, 2] }, r: { values: [80, 96, 120, 160, 240] }, F: "230400 * z1 * z2 / (r * r)" },
+          where: "z1 + z2 != z1 * z2 and z1 * z2 > 1",
+          answer: "r", decimals: 0, unit: "pm",
+          distractors: ["230400 * z1 * z2 / F", "sqrt(230400 / F)", "2 * r", "r / 2"],
+          figure: (v, f) => {
+            const s = f.svg(340, 130), y = 72, d = 100, x0 = 120, ra = 14 + 3 * v.z2, rk = 9 + 2 * v.z1;
+            s.add(f.yuk(x0 - d, y, "−", { r: ra - 2, cls: "thin" }), f.yuk(x0, y, "+", { r: rk, et: "+" + f.n(v.z1) + "e", etDy: rk + 14 }), f.yuk(x0 + d, y, "−", { r: ra, et: "−" + f.n(v.z2) + "e", etDy: ra + 14 }), f.yuk(x0 + 2 * d, y, "+", { r: rk - 1, cls: "thin" }),
+              f.dimH(x0, x0 + d, 22, "r = ?", false, true), f.arrow(x0 + rk + 3, y, x0 + rk + 18, y, "acc", 6), f.arrow(x0 + d - ra - 3, y, x0 + d - ra - 18, y, "acc", 6), f.text(x0 + d / 2, y + 48, "F = " + f.n(230400 * v.z1 * v.z2 / (v.r * v.r)) + " nN", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir iyonik kristalde birbirine komşu bir katyonun yükü +{z1}e, bir anyonun yükü −{z2}e'dir (e = 1,6·10⁻¹⁹ C). İyonların birbirine uyguladığı elektriksel çekim kuvvetinin büyüklüğü {=230400*z1*z2/(r*r):0} nN olduğuna göre iyonların merkezleri arasındaki uzaklık kaç pm'dir? (k = 9·10⁹ N·m²/C², 1 pm = 10⁻¹² m, 1 nN = 10⁻⁹ N)",
+            "In an ionic crystal, a cation of charge +{z1}e has an anion of charge −{z2}e as a neighbour (e = 1.6·10⁻¹⁹ C). The ions attract each other with an electric force of {=230400*z1*z2/(r*r):0} nN. What is the distance between the centres of the ions, in pm? (k = 9·10⁹ N·m²/C², 1 pm = 10⁻¹² m, 1 nN = 10⁻⁹ N)",
+            "In einem Ionenkristall liegt ein Kation der Ladung +{z1}e neben einem Anion der Ladung −{z2}e (e = 1,6·10⁻¹⁹ C). Die Ionen ziehen sich mit einer elektrischen Kraft von {=230400*z1*z2/(r*r):0} nN an. Wie groß ist der Abstand der Ionenmittelpunkte in pm? (k = 9·10⁹ N·m²/C², 1 pm = 10⁻¹² m, 1 nN = 10⁻⁹ N)")),
+          steps: X((w) => [
+            w("F = k·(z₁e)(z₂e) / r² ⇒ r = √( k·z₁z₂·e² / F ).", "F = k·(z₁e)(z₂e) / r² ⇒ r = √( k·z₁z₂·e² / F ).", "F = k·(z₁e)(z₂e) / r² ⇒ r = √( k·z₁z₂·e² / F )."),
+            w("r = √( 9·10⁹ · {=z1*z2:0}·(1,6·10⁻¹⁹)² / ({=230400*z1*z2/(r*r):0}·10⁻⁹) ) = {r}·10⁻¹² m = {r} pm.", "r = √( 9·10⁹ · {=z1*z2:0}·(1.6·10⁻¹⁹)² / ({=230400*z1*z2/(r*r):0}·10⁻⁹) ) = {r}·10⁻¹² m = {r} pm.", "r = √( 9·10⁹ · {=z1*z2:0}·(1,6·10⁻¹⁹)² / ({=230400*z1*z2/(r*r):0}·10⁻⁹) ) = {r}·10⁻¹² m = {r} pm.")]),
+        },
+        { // k3 çekirdekte iki proton: kuvvetten uzaklık
+          vars: { r: { values: [1, 1.2, 1.6, 2, 2.4, 3, 3.2, 4, 4.8, 6] }, F: "230.4 / (r * r)" },
+          answer: "r", decimals: 1, unit: "fm",
+          distractors: ["230.4 / F", "2 * r", "r / 2", "sqrt(460.8 / F)"],
+          figure: (v, f) => cift(f, { x1: 70, x2: 230, r1: 12, r2: 12, s1: "+", s2: "+", e1: "p", e2: "p", d: "r = ?", F: "F = " + f.n(230.4 / (v.r * v.r)) + " N", cek: false }),
+          text: X((w) => w("Bir atom çekirdeğinde birbirinden r uzaklıkta bulunan iki protonun yükü +e'dir (e = 1,6·10⁻¹⁹ C). Protonların birbirini itme kuvvetinin büyüklüğü {=230.4/(r*r):1} N olduğuna göre aralarındaki uzaklık kaç fm'dir? (k = 9·10⁹ N·m²/C², 1 fm = 10⁻¹⁵ m)",
+            "Two protons in an atomic nucleus are a distance r apart; each has charge +e (e = 1.6·10⁻¹⁹ C). The repulsive force between the protons has magnitude {=230.4/(r*r):1} N. What is the distance between them, in fm? (k = 9·10⁹ N·m²/C², 1 fm = 10⁻¹⁵ m)",
+            "Zwei Protonen in einem Atomkern sind den Abstand r voneinander entfernt; jedes trägt die Ladung +e (e = 1,6·10⁻¹⁹ C). Die abstoßende Kraft zwischen den Protonen hat den Betrag {=230.4/(r*r):1} N. Wie groß ist ihr Abstand in fm? (k = 9·10⁹ N·m²/C², 1 fm = 10⁻¹⁵ m)")),
+          steps: X((w) => [
+            w("F = k·e·e / r² ⇒ r = e·√(k / F).", "F = k·e·e / r² ⇒ r = e·√(k / F).", "F = k·e·e / r² ⇒ r = e·√(k / F)."),
+            w("r = 1,6·10⁻¹⁹ · √(9·10⁹ / {=230.4/(r*r):1}) = {r}·10⁻¹⁵ m = {r} fm.", "r = 1.6·10⁻¹⁹ · √(9·10⁹ / {=230.4/(r*r):1}) = {r}·10⁻¹⁵ m = {r} fm.", "r = 1,6·10⁻¹⁹ · √(9·10⁹ / {=230.4/(r*r):1}) = {r}·10⁻¹⁵ m = {r} fm.")]),
+        },
+        { // k4 α + hedef: kuvvetten atom numarası
+          vars: { Zt: { values: [8, 10, 16, 20] }, r: { values: [24, 32, 48, 96] } },
+          answer: "Zt", decimals: 0, unit: "",
+          distractors: ["2 * Zt", "Zt / 2", "Zt + 2", "Zt - 2"],
+          figure: (v, f) => {
+            const s = f.svg(340, 124), y = 66, rt = 11 + v.Zt * 0.7, xa = 70, xt = 70 + 100 + (110 * (v.r - 24)) / 72;
+            s.add(f.yuk(xa, y, "+", { r: 12, et: "α", etDy: 24 }), f.yuk(xt, y, "+", { r: rt, et: FC(f, "hedef çekirdek", "target nucleus", "Zielkern"), etDy: rt + 14 }), f.dimH(xa, xt, 18, "r = " + f.n(v.r) + " fm", false, true),
+              f.arrow(xa - 12, y, xa - 44, y, "acc", 7), f.arrow(xt + rt + 3, y, xt + rt + 25, y, "acc", 7), f.text((xa + xt) / 2, y - 22, "F = " + f.n(460.8 * v.Zt / (v.r * v.r)) + " N", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir α parçacığı (yükü +2e), atom numarası bilinmeyen bir hedef atomun çekirdeğine merkezleri arasındaki uzaklık r = {r} fm olacak kadar yaklaşıyor (e = 1,6·10⁻¹⁹ C). İkisi arasındaki itme kuvvetinin büyüklüğü {=460.8*Zt/(r*r):1} N olduğuna göre hedef atomun atom numarası kaçtır? (k = 9·10⁹ N·m²/C², 1 fm = 10⁻¹⁵ m)",
+            "An α particle (charge +2e) approaches the nucleus of a target atom of unknown atomic number until their centres are r = {r} fm apart (e = 1.6·10⁻¹⁹ C). The repulsive force between them has magnitude {=460.8*Zt/(r*r):1} N. What is the atomic number of the target atom? (k = 9·10⁹ N·m²/C², 1 fm = 10⁻¹⁵ m)",
+            "Ein α-Teilchen (Ladung +2e) nähert sich dem Kern eines Zielatoms unbekannter Ordnungszahl, bis ihre Mittelpunkte r = {r} fm voneinander entfernt sind (e = 1,6·10⁻¹⁹ C). Die abstoßende Kraft zwischen ihnen hat den Betrag {=460.8*Zt/(r*r):1} N. Welche Ordnungszahl hat das Zielatom? (k = 9·10⁹ N·m²/C², 1 fm = 10⁻¹⁵ m)")),
+          steps: X((w) => [
+            w("F = k·(2e)·(Z·e) / r² ⇒ Z = F·r² / (2·k·e²).", "F = k·(2e)·(Z·e) / r² ⇒ Z = F·r² / (2·k·e²).", "F = k·(2e)·(Z·e) / r² ⇒ Z = F·r² / (2·k·e²)."),
+            w("Z = {=460.8*Zt/(r*r):1} · ({r}·10⁻¹⁵)² / (2 · 9·10⁹ · (1,6·10⁻¹⁹)²) = {Zt}.", "Z = {=460.8*Zt/(r*r):1} · ({r}·10⁻¹⁵)² / (2 · 9·10⁹ · (1.6·10⁻¹⁹)²) = {Zt}.", "Z = {=460.8*Zt/(r*r):1} · ({r}·10⁻¹⁵)² / (2 · 9·10⁹ · (1,6·10⁻¹⁹)²) = {Zt}.")]),
+        },
+        { // k5 Bohr yörüngesi: kuvvet oranından n
+          vars: { n: { values: [2, 3] }, F1: { values: [80, 160, 240, 81, 162, 243] } },
+          where: "abs(F1 / n^4 - round(F1 / n^4)) < 0.000001",
+          answer: "n", decimals: 0, unit: "",
+          distractors: ["n * n", "n^4", "n + 1", "n - 1"],
+          figure: (v, f) => {
+            const s = f.svg(340, 200), cx = 105, cy = 100, r1 = 10, rn = r1 * v.n * v.n;
+            s.add(f.yuk(cx, cy, "+", { r: 7, size: 9 }), f.circle(cx, cy, r1, "thin"), f.circle(cx, cy, rn, "thin"), f.circle(cx + r1, cy, 3, "dot"), f.circle(cx, cy - rn, 3.5, "dot"),
+              f.text(cx, cy + r1 + 11, "n = 1", { size: 11, halo: true }), f.text(cx + rn + 8, cy + 4, "n = ?", { a: "start", size: 11, halo: true }),
+              f.text(290, 36, "F₁ = " + f.n(v.F1) + " nN", { halo: true }), f.text(290, 66, "Fₙ = " + f.n(v.F1 / Math.pow(v.n, 4)) + " nN", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Hidrojen atomunda elektron, n. yörüngede çekirdekten rₙ = n²·r₁ uzaklıkta dolanır. Elektron n = 1 yörüngesindeyken çekirdek ile elektron arasındaki elektriksel çekim kuvveti {F1} nN'dur. Elektron daha üst bir yörüngeye geçtiğinde bu kuvvet {=F1/n^4:0} nN'a düştüğüne göre elektron kaçıncı yörüngededir?",
+            "In a hydrogen atom the electron orbits at a distance rₙ = n²·r₁ from the nucleus in the nth orbit. In the n = 1 orbit the electric attraction between nucleus and electron is {F1} nN. After the electron moves to a higher orbit, this force has dropped to {=F1/n^4:0} nN. Which orbit is the electron in?",
+            "Im Wasserstoffatom umläuft das Elektron in der n-ten Bahn den Kern im Abstand rₙ = n²·r₁. In der Bahn n = 1 beträgt die elektrische Anziehungskraft zwischen Kern und Elektron {F1} nN. Nachdem das Elektron in eine höhere Bahn gewechselt ist, ist diese Kraft auf {=F1/n^4:0} nN gesunken. In welcher Bahn befindet sich das Elektron?")),
+          steps: X((w) => [
+            w("F ∝ 1/r² ve r ∝ n² olduğundan F ∝ 1/n⁴: F₁ / Fₙ = n⁴.", "F ∝ 1/r² and r ∝ n², so F ∝ 1/n⁴: F₁ / Fₙ = n⁴.", "F ∝ 1/r² und r ∝ n², also F ∝ 1/n⁴: F₁ / Fₙ = n⁴."),
+            w("n⁴ = {F1} / {=F1/n^4:0} = {=n^4:0} ⇒ n = {n}.", "n⁴ = {F1} / {=F1/n^4:0} = {=n^4:0} ⇒ n = {n}.", "n⁴ = {F1} / {=F1/n^4:0} = {=n^4:0} ⇒ n = {n}.")]),
         },
       ],
     });
