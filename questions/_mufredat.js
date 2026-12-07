@@ -631,4 +631,6 @@ QB.curriculum({
   "fiz9-kuvvet-vagon-zinciri-yazili": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-iki-evre-zor": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-iki-evre-yazili": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  // --- questions/fizik-elektrostatik-aile11.js (iskelet) ---
+  "fiz11-coulomb-atomik-kolay": 11,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
 });
