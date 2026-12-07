@@ -53,6 +53,26 @@
     s.add(ik(f, o.ikon, 300, 52), f.text(300, 78, o.ad, { cls: "mut", size: 10 }));
     return s;
   };
+  // eğik düzlem üstünde blok + düşey ağırlık vektörü. o: {ang, et (G etiketi), ikon, ad}
+  const vecEgik = (f, o) => {
+    const s = f.svg(340, 160), d = { x: 24, L: Math.min(200, Math.round(112 / Math.tan((o.ang * Math.PI) / 180))), yb: 144, aci: o.ang, aciEt: o.ang + "°", zemin: true, blok: { s: 0.6, w: 34, h: 20 } };
+    const a = (o.ang * Math.PI) / 180, [px, py] = f.egikNokta(d, 0.6), cx = px - Math.sin(a) * 10, cy = py - Math.cos(a) * 10;
+    s.add(f.egikDuzlem(d), f.vektorOk(cx, cy, cx, cy + 44, "", {}), f.text(d.x + d.L + 10, cy + 30, o.et, { a: "start", cls: "b", halo: true }));
+    s.add(ik(f, o.ikon, 300, 40), f.text(300, 66, o.ad, { cls: "mut", size: 10 }));
+    return s;
+  };
+  // tavandan ipte asılı top: gerilme vektörü düşeyle açı yapar. o: {ang, et, ikon, ad}
+  const vecDusey = (f, o) => {
+    const s = f.svg(340, 160), r = (o.ang * Math.PI) / 180, hx = 150, hy = 14, L = 118, bx = hx - L * Math.sin(r), by = hy + L * Math.cos(r), R = 34;
+    const ex = bx + 84 * Math.sin(r), ey = by - 84 * Math.cos(r);
+    s.add(f.line(hx - 60, hy, hx + 60, hy, "ln thick"), f.line(bx, by, hx, hy, "thin"), f.dashed(bx, by, bx, by - 96),
+      f.vektorOk(bx, by, ex, ey, "", {}), f.circle(bx, by, 9),
+      f.text(ex + 10, ey + 6, o.et, { a: "start", cls: "b", halo: true }),
+      f.path(`M ${bx} ${by - R} A ${R} ${R} 0 0 1 ${(bx + R * Math.sin(r)).toFixed(1)} ${(by - R * Math.cos(r)).toFixed(1)}`, "thin"),
+      f.text(bx + (R + 14) * Math.sin(r / 2), by - (R + 14) * Math.cos(r / 2), o.ang + "°", { cls: "mut", halo: true }));
+    s.add(ik(f, o.ikon, 300, 52), f.text(300, 78, o.ad, { cls: "mut", size: 10 }));
+    return s;
+  };
   // iki vektör ve bileşkesi (kollar orantılı çizilir). o: {A, B (büyüklükler), ang (A ile B arası °), eA, eB, eR (etiketler), aci (yay yazısı)}
   const ikiVek = (f, o) => {
     const s = f.svg(340, 160), r = (o.ang * Math.PI) / 180, k = 105 / Math.max(o.A, o.B, 1);
@@ -92,17 +112,17 @@
             w("Fₓ = {F} · cos{ang}° = {F} · {c} = {=F*c:0} N.", "Fₓ = {F} · cos{ang}° = {F} · {c} = {=F*c:0} N.", "Fₓ = {F} · cos{ang}° = {F} · {c} = {=F*c:0} N."),
           ]),
         },
-        { // k2 uçurtma ipi: düşey bileşen
-          vars: { p: { values: [1, 2] }, T: { values: [10, 20, 30, 40, 50] }, ang: "pick(p, 53, 37)", c: "pick(p, 0.6, 0.8)", s: "pick(p, 0.8, 0.6)" },
-          answer: "T * s", decimals: 0, unit: "N",
-          distractors: ["T * c", "T", "T / s", "T * s * s"],
-          figure: (v, f) => vecFig(f, { ang: v.ang, et: "T = " + v.T + " N", ikon: "person", ad: FC(f, "uçurtma ipi", "kite string", "Drachenschnur") }),
-          text: X((w) => w("Bir çocuğun tuttuğu uçurtmanın ipi, yatayla {ang}° açı yapıyor ve ipteki gerilme kuvveti {T} N. Gerilme kuvvetinin düşey bileşeni kaç N'dur? (sin37° = cos53° = 0,6; cos37° = sin53° = 0,8)",
-            "The string of a kite held by a child makes an angle of {ang}° with the horizontal, and the tension in the string is {T} N. What is the vertical component of the tension, in N? (sin37° = cos53° = 0.6; cos37° = sin53° = 0.8)",
-            "Die Schnur eines von einem Kind gehaltenen Drachens bildet den Winkel {ang}° mit der Waagerechten, die Zugkraft in der Schnur beträgt {T} N. Wie groß ist die senkrechte Komponente der Zugkraft in N? (sin37° = cos53° = 0,6; cos37° = sin53° = 0,8)")),
+        { // k2 eğik düzlemde kızak: ağırlığın yamaca paralel bileşeni
+          vars: { p: { values: [1, 2] }, G: { values: [10, 20, 30, 40, 50] }, ang: "pick(p, 37, 53)", c: "pick(p, 0.8, 0.6)", s: "pick(p, 0.6, 0.8)" },
+          answer: "G * s", decimals: 0, unit: "N",
+          distractors: ["G * c", "G", "G / s", "G * s * s"],
+          figure: (v, f) => vecEgik(f, { ang: v.ang, et: "G = " + v.G + " N", ikon: "sled", ad: FC(f, "kızak", "sled", "Schlitten") }),
+          text: X((w) => w("Yatayla {ang}° açı yapan sürtünmesiz bir kar yamacında duran kızağın ağırlığı {G} N'dur. Ağırlığın yamaca paralel bileşeni kaç N'dur? (sin37° = cos53° = 0,6; cos37° = sin53° = 0,8)",
+            "A sled rests on a frictionless snow slope that makes an angle of {ang}° with the horizontal; its weight is {G} N. What is the component of the weight parallel to the slope, in N? (sin37° = cos53° = 0.6; cos37° = sin53° = 0.8)",
+            "Ein Schlitten steht auf einem reibungsfreien Schneehang, der den Winkel {ang}° mit der Waagerechten bildet; seine Gewichtskraft beträgt {G} N. Wie groß ist die Komponente der Gewichtskraft parallel zum Hang in N? (sin37° = cos53° = 0,6; cos37° = sin53° = 0,8)")),
           steps: X((w) => [
-            w("Düşey bileşen, açının karşısındaki bileşendir: T_y = T·sinθ.", "The vertical component is opposite the angle: T_y = T·sinθ.", "Die senkrechte Komponente liegt dem Winkel gegenüber: T_y = T·sinθ."),
-            w("T_y = {T} · sin{ang}° = {T} · {s} = {=T*s:0} N.", "T_y = {T} · sin{ang}° = {T} · {s} = {=T*s:0} N.", "T_y = {T} · sin{ang}° = {T} · {s} = {=T*s:0} N."),
+            w("Ağırlık düşeydir; yamacın yatayla yaptığı açı kadar, ağırlık ile yamaca dik doğrultu arasındaki açı da {ang}°'dir. Yamaca paralel bileşen açının karşısındadır: G_∥ = G·sin{ang}°.", "The weight is vertical; the angle between the weight and the normal to the slope equals the slope angle, {ang}°. The component parallel to the slope is opposite this angle: G_∥ = G·sin{ang}°.", "Die Gewichtskraft ist senkrecht; der Winkel zwischen ihr und der Hangnormalen ist gleich dem Hangwinkel {ang}°. Die Komponente parallel zum Hang liegt gegenüber: G_∥ = G·sin{ang}°."),
+            w("G_∥ = {G} · {s} = {=G*s:0} N.", "G_∥ = {G} · {s} = {=G*s:0} N.", "G_∥ = {G} · {s} = {=G*s:0} N."),
           ]),
         },
         { // k3 çim biçme makinesi: aşağı doğru itme, 30°, düşey bileşen
@@ -118,17 +138,17 @@
             w("F_y = {F} · 0,5 = {=F/2:0} N.", "F_y = {F} · 0.5 = {=F/2:0} N.", "F_y = {F} · 0,5 = {=F/2:0} N."),
           ]),
         },
-        { // k4 topun hız vektörü: 60°, yatay bileşen
-          vars: { v: { values: [10, 20, 30, 40] } },
-          answer: "v / 2", decimals: 0, unit: "m/s",
-          distractors: ["v", "v * 0.87", "2 * v", "v / 4"],
-          figure: (v, f) => vecFig(f, { ang: 60, et: "v = " + v.v + " m/s", ikon: "ball", ad: FC(f, "top", "ball", "Ball") }),
-          text: X((w) => w("Yerden eğik atılan bir top, atıldığı anda yatayla 60° açı yapan {v} m/s büyüklüğünde bir hıza sahiptir. Bu hızın yatay bileşeni kaç m/s'dir? (cos60° = 0,5)",
-            "A ball is thrown obliquely from the ground; at the moment of launch its velocity of {v} m/s makes an angle of 60° with the horizontal. What is the horizontal component of this velocity, in m/s? (cos60° = 0.5)",
-            "Ein Ball wird vom Boden schräg abgeworfen; im Moment des Abwurfs bildet seine Geschwindigkeit von {v} m/s den Winkel 60° mit der Waagerechten. Wie groß ist die waagerechte Komponente dieser Geschwindigkeit in m/s? (cos60° = 0,5)")),
+        { // k4 tavandan ipte asılı top: açı düşeyle ölçülür, yatay bileşen
+          vars: { p: { values: [1, 2] }, T: { values: [10, 20, 30, 40, 50] }, ang: "pick(p, 37, 53)", c: "pick(p, 0.8, 0.6)", s: "pick(p, 0.6, 0.8)" },
+          answer: "T * s", decimals: 0, unit: "N",
+          distractors: ["T * c", "T", "T / s", "T * s * s"],
+          figure: (v, f) => vecDusey(f, { ang: v.ang, et: "T = " + v.T + " N", ikon: "ball", ad: FC(f, "top", "ball", "Ball") }),
+          text: X((w) => w("Tavana bağlı bir ipin ucundaki top, yana çekilerek ip düşeyle {ang}° açı yapacak biçimde tutuluyor; ipteki gerilme kuvveti {T} N'dur. Gerilme kuvvetinin yatay bileşeni kaç N'dur? (sin37° = cos53° = 0,6; cos37° = sin53° = 0,8)",
+            "A ball hanging from a string tied to the ceiling is pulled aside and held so that the string makes an angle of {ang}° with the vertical; the tension in the string is {T} N. What is the horizontal component of the tension, in N? (sin37° = cos53° = 0.6; cos37° = sin53° = 0.8)",
+            "Ein an einer Schnur an der Decke hängender Ball wird zur Seite gezogen und so gehalten, dass die Schnur den Winkel {ang}° mit der Senkrechten bildet; die Zugkraft in der Schnur beträgt {T} N. Wie groß ist die waagerechte Komponente der Zugkraft in N? (sin37° = cos53° = 0,6; cos37° = sin53° = 0,8)")),
           steps: X((w) => [
-            w("Yatay bileşen: vₓ = v·cosθ.", "Horizontal component: vₓ = v·cosθ.", "Waagerechte Komponente: vₓ = v·cosθ."),
-            w("vₓ = {v} · cos60° = {v} · 0,5 = {=v/2:0} m/s.", "vₓ = {v} · cos60° = {v} · 0.5 = {=v/2:0} m/s.", "vₓ = {v} · cos60° = {v} · 0,5 = {=v/2:0} m/s."),
+            w("Açı bu kez düşeyle ölçülür; yatay bileşen açının karşısındadır: T_x = T·sin{ang}°.", "This time the angle is measured from the vertical; the horizontal component is opposite the angle: T_x = T·sin{ang}°.", "Der Winkel wird diesmal zur Senkrechten gemessen; die waagerechte Komponente liegt dem Winkel gegenüber: T_x = T·sin{ang}°."),
+            w("T_x = {T} · {s} = {=T*s:0} N.", "T_x = {T} · {s} = {=T*s:0} N.", "T_x = {T} · {s} = {=T*s:0} N."),
           ]),
         },
         { // k5 kareli zeminde bileşenlerden büyüklük

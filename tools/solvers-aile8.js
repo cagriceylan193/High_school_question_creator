@@ -123,9 +123,10 @@ S["fiz11-vektor-bilesenlere-ayirma"] = (s) => {
   // 37° ve 53° için üçgen oranları 3-4-5 üçgeninden (atan2) alınır; 30° ve 60° tam açı
   const a37 = Math.atan2(3, 4), a53 = Math.atan2(4, 3);
   if (k === 1) { const ac = s.ang === 37 ? a37 : a53; return s.F * Math.cos(ac); }
-  if (k === 2) { const ac = s.ang === 37 ? a37 : a53; return s.T * Math.sin(ac); }
+  if (k === 2) { const ac = s.ang === 37 ? a37 : a53, W = [0, -s.G], u = [-Math.cos(ac), -Math.sin(ac)]; return W[0] * u[0] + W[1] * u[1]; } // ağırlığın yamaçtan aşağı birim vektöre izdüşümü
+
   if (k === 3) return s.F * Math.sin(d(30));
-  if (k === 4) return s.v * Math.cos(d(60));
+  if (k === 4) { const ac = s.ang === 37 ? a37 : a53; return Math.abs(s.T * Math.sin(ac)); } // T = T·(-sinθ, cosθ): yatay bileşen
   return s.u * kv(s.dx, s.dy).r;
 };
 S["fiz11-vektor-bileske-ters"] = (s) => {
