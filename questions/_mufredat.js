@@ -716,4 +716,17 @@ QB.curriculum({
   "fiz11-momentum-sistem-kolay": 12,  // FİZ.12.1.4 momentumun korunumu (Maarif 12): sistemin toplam momentumu ve kütle merkezi hızı
   "fiz11-momentum-sistem-orta": 12,  // FİZ.12.1.4 momentumun korunumu (Maarif 12): toplam momentum / kütle merkezi, ters sorular
   "fiz11-momentum-kinetik-kolay": 12,  // FİZ.12.1.3 momentum ile kinetik enerji ilişkisi (Maarif 12)
+  // --- questions/fizik-aile12.js (K14 parti 9, aile-12) ---
+  "fiz11-kuvvet-surtunme-kinetik-kolay": 11,  // FİZ.11.1.6–7 kinetik sürtünme kuvveti f = μN (aile-12)
+  "yazili-kuvvet-surtunme-ivme": 11,  // FİZ.11.1.6–7 kinetik sürtünme, net kuvvet ve ivme (açık uçlu)
+  "fiz11-kuvvet-etki-tepki-ivme-kolay": 11,  // FİZ.11.1.4 Newton'un 3. yasası, etki-tepki çifti
+  "fiz11-kuvvet-hiz-zaman-kolay": 11,  // FİZ.11.1.4–5 Newton'un ikinci yasası: net kuvvet, ivme, hız ve yol
+  "fiz11-kuvvet-egik-denge-kolay": 11,  // FİZ.11.1.4–5 eğik düzlemde denge, ağırlığın bileşenleri
+  "yazili-kuvvet-egik-denge-tutma": 11,  // FİZ.11.1.4–5 eğik düzlemde denge ve ivme (açık uçlu)
+  "fiz9-madde-kutle-geometri-kolay": 0,  // Özkütle ve hacimden kütle: Maarif fizik programında yok (TYT)
+  "yazili-madde-kutle-geometri-bilesik": 0,  // Özkütle, hacim ve kütle (açık uçlu): Maarif fizik programında yok (TYT)
+  "fiz9-madde-silindir-cisim-kolay": 0,  // Özkütle, hacim ölçme: Maarif fizik programında yok (TYT)
+  "fiz9-madde-buz-su-hacim-kolay": 0,  // Hal değişiminde özkütle ve hacim: Maarif fizik programında yok (TYT)
+  "fiz9-madde-kap-sivi-kutle-kolay": 0,  // Özkütle ve kütle (terazi): Maarif fizik programında yok (TYT)
+  "yazili-madde-silindir-cisim-ozkutle": 0,  // Özkütle, hacim ölçme (açık uçlu): Maarif fizik programında yok (TYT)
 });
