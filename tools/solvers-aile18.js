@@ -1,0 +1,88 @@
+// questions/fizik-aile18-sarkac.js için bağımsız çözümler (tools/iskelet.js, 2026-12-07): şablonun formüllerini kullanmaz; durumu benzetir.
+// dogruluk.js tools/solvers-*.js dosyalarını otomatik yükler.
+"use strict";
+const S = {};
+
+S["fiz11-enerji-sarkac-orta"] = (s) => {
+  // sarkaç denklemi θ'' = −(g/L)·sinθ sayısal (RK4) çözülür; bırakma açısı, alt noktadaki hız hedef değere eşitlenene dek ikiye bölmeyle aranır.
+  const g = 10, L = s.L;
+  const vAlt = (th0) => { let th = th0, w = 0; const dt = 1e-4;
+    const f = (t, o) => [o, -(g / L) * Math.sin(t)];
+    for (let i = 0; i < 2e6 && th > 0; i++) {
+      const k1 = f(th, w), k2 = f(th + dt / 2 * k1[0], w + dt / 2 * k1[1]), k3 = f(th + dt / 2 * k2[0], w + dt / 2 * k2[1]), k4 = f(th + dt * k3[0], w + dt * k3[1]);
+      const thn = th + dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), wn = w + dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+      if (thn <= 0) { const fr = th / (th - thn); return -(w + fr * (wn - w)) * L; }
+      th = thn; w = wn;
+    }
+    return NaN; };
+  let lo = 0.01, hi = Math.PI / 2;
+  for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (vAlt(mid) < s.vb) lo = mid; else hi = mid; }
+  const th0 = (lo + hi) / 2;
+  return L * (1 - Math.cos(th0));
+};
+
+S["fiz11-enerji-sarkac-zor"] = (s) => {
+  // sarkaç hareketi sayısal (RK4) integre edilir; alt noktadaki ip gerilmesi T = m(g cosθ + L ω²) alt noktada.
+  const g = 10, L = s.L, th0 = Math.acos(1 - s.h / L);
+  let th = th0, w = 0, last = null; const dt = 1e-4;
+  const f = (t, o) => [o, -(g / L) * Math.sin(t)];
+  for (let i = 0; i < 4e6; i++) {
+    const k1 = f(th, w), k2 = f(th + dt / 2 * k1[0], w + dt / 2 * k1[1]), k3 = f(th + dt / 2 * k2[0], w + dt / 2 * k2[1]), k4 = f(th + dt * k3[0], w + dt * k3[1]);
+    const thn = th + dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), wn = w + dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    if (thn <= 0) { const fr = th / (th - thn); const wb = w + fr * (wn - w); return s.m * (g + L * wb * wb); }
+    th = thn; w = wn;
+  }
+  return NaN;
+};
+
+S["fiz11-enerji-dusey-yay-orta"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz11-enerji-dusey-yay-zor"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz11-enerji-batma-orta"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz11-enerji-batma-zor"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz11-tork-iki-destek-orta"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz11-tork-iki-destek-zor"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz11-tork-agir-cubuk-orta"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz11-tork-agir-cubuk-zor"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz11-tork-merdiven-orta"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz11-tork-merdiven-zor"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+module.exports = S;
