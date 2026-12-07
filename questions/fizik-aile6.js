@@ -583,7 +583,7 @@
           figure: (v, f) => {
             const s = f.svg(340, 196);
             s.add(f.dinamometre(70, 8, f.$("G") + " N"), f.cisimSekli(70, 100, 30, 36, "silindir"), f.text(70, 184, FC(f, "havada", "in air", "in Luft"), { cls: "mut" }),
-              f.kapSivi(160, 72, 120, 100, 70, { kind: "beher" }), f.dinamometre(220, 8, f.$("G2") + " N", { uz: 34 }), f.line(220, 102, 220, 106), f.cisimSekli(220, 124, 30, 36, "silindir"), f.text(220, 184, FC(f, "yarısı suda", "half in water", "halb im Wasser"), { cls: "mut" }));
+              f.kapSivi(160, 72, 120, 100, 48, { kind: "beher" }), f.dinamometre(220, 8, f.$("G2") + " N", { uz: 34 }), f.line(220, 102, 220, 106), f.cisimSekli(220, 124, 30, 36, "silindir"), f.text(220, 184, FC(f, "yarısı suda", "half in water", "halb im Wasser"), { cls: "mut" }));
             return s;
           },
           text: X((w) => w("Silindir biçimli türdeş bir cisim dinamometreye asıldığında dinamometre havada {G} N gösteriyor. Cismin tam yarısı suya batırıldığında (cisim dik, ekseni düşey) dinamometre {G2} N gösteriyor. Cismin özkütlesi kaç g/cm³'tür? (d<sub>su</sub> = 1 g/cm³, g = 10 N/kg)",
