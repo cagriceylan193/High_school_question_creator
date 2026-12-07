@@ -94,11 +94,18 @@ const yakala = (a, v, d) => { // {t, x (kalkan aracın yolu), vK}
 S["fiz11-hareket-kalkis-yetisme"] = (s) => {
   const k = s.kurgu;
   if (k === 1) return bisAz((a) => yakala(a, s.v, 0).t, s.t, 0.01, 20);
-  if (k === 2) return bis((v) => yakala(s.a, v, 0).t, s.t, 0.1, 60);
+  if (k === 2) { // önde duran araç adım adım hızlanır; otomobil T anında onu yakalıyorsa başlangıç açıklığı = otomobil yolu − otobüs yolu
+    const dt = 1e-4; let xb = 0, u = 0; for (let t = 0; t < s.T - dt / 2; t += dt) { xb += (u + s.a * dt / 2) * dt; u += s.a * dt; }
+    return s.v * s.T - xb;
+  }
   if (k === 3) return yakala(s.a, s.v, 0).x;
-  if (k === 4) return bisAz((a) => yakala(a, s.v, 0).x, s.x, 0.01, 20);
-  return bis((v) => yakala(s.a, v, 0).x, s.x, 0.1, 60);
+  if (k === 4) { // aralarındaki uzaklığın benzetimdeki en büyük değeri
+    const dt = 1e-3; let xk = 0, u = 0, mx = 0; for (let t = 0; t < 3 * s.v / s.a; t += dt) { xk += (u + s.a * dt / 2) * dt; u += s.a * dt; mx = Math.max(mx, s.v * (t + dt) - xk); }
+    return mx;
+  }
+  return yakala(s.vE / s.Te, s.v, 0).t; // eğim grafikten, süre benzetimle
 };
+
 S["fiz11-hareket-kalkis-onde-arac"] = (s) => {
   const k = s.kurgu;
   if (k === 1) return yakala(s.a, s.v, s.d).t;

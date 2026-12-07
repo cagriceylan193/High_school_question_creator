@@ -447,6 +447,11 @@
   {
     // sahne: iki şeritli yol; üst şerit sabit hızlı araç, alt şerit durgun kalkan araç, aynı çizgiden. o: {e1, e2 (araç adları), v (etiket), a (etiket), x (ölçü etiketi), tur2}
     const yetis = (f, o) => f.svg(340, 190).add(f.bagil({ x1: 10, x2: 330, y0: 70, araclar: [{ x: 22, serit: 0, et: "", v: o.e1 + " · " + o.v, yon: 1, tur: o.tur1 }, { x: 22, serit: 1, et: o.e2, v: o.a, yon: 1, tur: o.tur2 }], olcu: [{ xa: 45, xb: 290, serit: 1, et: o.x }] }));
+    // arkada sabit hızlı araç (üst şerit), önde durgun kalkan araç (alt şerit); aralarındaki d ölçekli. o: {eA, eB, v, a, d, dEt}
+    const arkaOnde = (f, o) => {
+      const lx = 20 + Math.round(40 + Math.min(o.d, 300) / 300 * 150);
+      return f.svg(340, 190).add(f.bagil({ x1: 10, x2: 330, y0: 70, araclar: [{ x: 20, serit: 0, et: "", v: o.eA + " · " + o.v, yon: 1 }, { x: lx, serit: 1, et: o.eB, v: o.a, yon: 1, tur: "bus" }], olcu: [{ xa: 43, xb: lx + 23, serit: 1, et: o.dEt }] }));
+    };
     const ortak = { t: "2 * v / a", x: "v * t" };
     const var1 = { v: { values: [10, 15, 20, 25] }, a: { values: [1, 2, 2.5, 4, 5] }, ...ortak };
     const wh = ["t == round(t)", "t <= 30"];
@@ -468,17 +473,18 @@
             w("a = 2 · {v} / {t} = {a} m/s².", "a = 2 · {v} / {t} = {a} m/s².", "a = 2 · {v} / {t} = {a} m/s²."),
           ]),
         },
-        { // k2 durgun bekleyen otomobil, yanından sabit hızlı minibüs geçiyor: minibüsün hızı sorulur
-          vars: { v: { values: [6, 8, 10, 12] }, a: { values: [1, 1.5, 2] }, ...ortak }, where: ["t == round(t)", "t <= 30"],
-          answer: "v", decimals: 0, unit: "m/s",
-          distractors: ["a * t", "a * t / 4", "2 * a * t", "x / (2 * t)"],
-          figure: (v, f) => yetis(f, { e1: FC(f, "minibüs", "minibus", "Kleinbus"), e2: FC(f, "otomobil", "car", "Auto"), v: "v = ?", a: "a = " + f.$("a") + " m/s²", x: "x", tur1: "bus" }),
-          text: X((w) => w("Bir park yerinden çıkan otomobil, paralel şeritte sabit hızla ilerleyen minibüse yetişmek istiyor; otomobil, minibüsle aynı çizgideyken durgun halden {a} m/s² sabit ivmeyle harekete geçiyor ve minibüse {t} s sonra yetişiyor. Minibüsün sabit hızı kaç m/s'dir?",
-            "A car pulling out of a parking space wants to catch a minibus travelling at a constant speed in the parallel lane; when level with the minibus, the car starts from rest with a constant {a} m/s² and catches the minibus {t} s later. What is the minibus's constant speed, in m/s?",
-            "Ein aus einer Parklücke ausfahrendes Auto will einen auf der Nebenspur mit konstanter Geschwindigkeit fahrenden Kleinbus einholen; auf Höhe des Kleinbusses fährt das Auto aus der Ruhe mit konstanten {a} m/s² an und holt ihn {t} s später ein. Wie groß ist die konstante Geschwindigkeit des Kleinbusses in m/s?")),
+        { // k2 arkadaki sabit hızlı otomobil, önde durgun halden kalkan otobüse yetişir: ilk açıklık sorulur
+          vars: { v: { values: [10, 12, 15, 20] }, a: { values: [1, 2, 2.5, 4] }, T: { values: [2, 3, 4, 5, 6] }, d: "v * T - a * T * T / 2" },
+          where: ["d == round(d)", "a * T < v", "d <= 120"],
+          answer: "d", decimals: 0, unit: "m",
+          distractors: ["v * T", "a * T * T / 2", "v * T + a * T * T / 2", "v * T - a * T * T"],
+          figure: (v, f) => arkaOnde(f, { eA: FC(f, "otomobil", "car", "Auto"), eB: FC(f, "otobüs", "bus", "Bus"), v: "v = " + f.$("v") + " m/s", a: "a = " + f.$("a") + " m/s²", d: v.d, dEt: "d = ?" }),
+          text: X((w) => w("Bir otomobil {v} m/s sabit hızla gidiyor. Otomobilin önünde durmakta olan bir otobüs, tam o anda durgun halden {a} m/s² sabit ivmeyle harekete geçiyor ve otomobil otobüse {T} s sonra yetişiyor. Otobüs harekete geçtiği anda otomobil ile otobüs arasındaki uzaklık kaç m'dir?",
+            "A car travels at a constant {v} m/s. A bus standing ahead of the car starts from rest at that very instant with a constant acceleration of {a} m/s², and the car catches up with the bus {T} s later. How far apart are the car and the bus at the moment the bus starts, in m?",
+            "Ein Auto fährt mit konstant {v} m/s. Ein vor dem Auto stehender Bus fährt genau in diesem Moment aus der Ruhe mit konstanter Beschleunigung {a} m/s² an, und das Auto holt den Bus {T} s später ein. Wie weit sind Auto und Bus voneinander entfernt, wenn der Bus losfährt, in m?")),
           steps: X((w) => [
-            w("Yetişme anında yollar eşit: v·t = ½·a·t² → v = a·t / 2.", "At the catch-up the distances are equal: v·t = ½·a·t² → v = a·t / 2.", "Beim Einholen sind die Wege gleich: v·t = ½·a·t² → v = a·t / 2."),
-            w("v = {a} · {t} / 2 = {v} m/s.", "v = {a} · {t} / 2 = {v} m/s.", "v = {a} · {t} / 2 = {v} m/s."),
+            w("Yetişme anında otomobil, otobüsten başlangıç uzaklığı kadar fazla yol almıştır: v·T = d + ½·a·T².", "At the catch-up the car has covered the initial gap more than the bus: v·T = d + ½·a·T².", "Beim Einholen hat das Auto die anfängliche Lücke mehr zurückgelegt als der Bus: v·T = d + ½·a·T²."),
+            w("d = {v} · {T} − ½ · {a} · {T}² = {=v*T:1} − {=a*T*T/2:1} = {d} m.", "d = {v} · {T} − ½ · {a} · {T}² = {=v*T:1} − {=a*T*T/2:1} = {d} m.", "d = {v} · {T} − ½ · {a} · {T}² = {=v*T:1} − {=a*T*T/2:1} = {d} m."),
           ]),
         },
         { // k3 ambulans sabit hızlı kamyona nerede yetişir
@@ -494,30 +500,33 @@
             w("Yol: x = v·t = {v} · {t} = {x} m.", "Distance: x = v·t = {v} · {t} = {x} m.", "Strecke: x = v·t = {v} · {t} = {x} m."),
           ]),
         },
-        { // k4 itfaiye aracı: yetişme noktası ve v verilmiş, ivme sorulur
-          vars: var1, where: wh,
-          answer: "a", decimals: 1, unit: "m/s²",
-          distractors: ["v * v / x", "v * v / (4 * x)", "2 * v / x", "x / (v * v)"],
-          figure: (v, f) => yetis(f, { e1: FC(f, "otobüs", "bus", "Bus"), e2: FC(f, "itfaiye", "fire engine", "Feuerwehr"), v: "v = " + f.$("v") + " m/s", a: "a = ?", x: "x = " + f.$("x") + " m" }),
-          text: X((w) => w("Bir kavşakta durgun halden sabit ivmeyle harekete geçen itfaiye aracı, aynı anda aynı çizgiden {v} m/s sabit hızla geçen otobüse çizgiden {x} m ileride yetişiyor. İtfaiye aracının ivmesi kaç m/s²'dir?",
-            "At a junction a fire engine starts from rest with a constant acceleration; at the same instant a bus passes the same line at a constant {v} m/s. The fire engine catches the bus {x} m beyond the line. What is the acceleration of the fire engine, in m/s²?",
-            "An einer Kreuzung fährt ein Feuerwehrauto aus der Ruhe mit konstanter Beschleunigung an; im selben Moment fährt ein Bus mit konstant {v} m/s an derselben Linie vorbei. Das Feuerwehrauto holt den Bus {x} m hinter der Linie ein. Wie groß ist die Beschleunigung des Feuerwehrautos in m/s²?")),
+        { // k4 hızlar eşitlenince açıklık en büyük: kalkan araç ile sabit hızlı araç arasındaki en büyük uzaklık
+          vars: { v: { values: [10, 15, 20, 25] }, a: { values: [1, 2, 2.5, 4, 5] }, tm: "v / a", dm: "v * v / (2 * a)" },
+          where: ["dm == round(dm)", "dm <= 200"],
+          answer: "dm", decimals: 0, unit: "m",
+          distractors: ["v * v / a", "v * v / (4 * a)", "a * v * v / 2", "v / a", "2 * v * v / a"],
+          figure: (v, f) => yetis(f, { e1: FC(f, "kamyon", "lorry", "Lkw"), e2: FC(f, "spor otomobil", "sports car", "Sportwagen"), v: "v = " + f.$("v") + " m/s", a: "a = " + f.$("a") + " m/s²", x: "d = ?", tur1: "bus" }),
+          text: X((w) => w("Bir kamyon, durmakta olan bir spor otomobilin yanından {v} m/s sabit hızla geçerken otomobil tam o anda durgun halden {a} m/s² sabit ivmeyle harekete geçiyor. Otomobil kamyona yetişene kadar ikisi arasındaki uzaklık en fazla kaç m olur?",
+            "A lorry passes a stationary sports car at a constant {v} m/s; at that very instant the car starts from rest with a constant acceleration of {a} m/s². What is the greatest distance between the two before the car catches up with the lorry, in m?",
+            "Ein Lkw fährt mit konstant {v} m/s an einem stehenden Sportwagen vorbei; genau in diesem Moment fährt der Sportwagen aus der Ruhe mit konstanter Beschleunigung {a} m/s² an. Wie groß ist der größte Abstand zwischen beiden, bevor der Sportwagen den Lkw einholt, in m?")),
           steps: X((w) => [
-            w("Önce süre: bus x = v·t → t = x / v = {x} / {v} = {t} s.", "First the time: for the bus x = v·t → t = x / v = {x} / {v} = {t} s.", "Zuerst die Zeit: für den Bus gilt x = v·t → t = x / v = {x} / {v} = {t} s."),
-            w("İtfaiye: x = ½·a·t² → a = 2x / t² = 2 · {x} / {t}² = {a} m/s².", "Fire engine: x = ½·a·t² → a = 2x / t² = 2 · {x} / {t}² = {a} m/s².", "Feuerwehr: x = ½·a·t² → a = 2x / t² = 2 · {x} / {t}² = {a} m/s²."),
+            w("Otomobil kamyondan yavaşken aradaki uzaklık artar; hızlar eşit olunca uzaklık en büyüktür: a·t = v → t = v / a = {v} / {a} = {tm} s.", "While the car is slower than the lorry the gap grows; it is greatest when the speeds are equal: a·t = v → t = v / a = {v} / {a} = {tm} s.", "Solange der Wagen langsamer ist als der Lkw, wächst der Abstand; er ist am größten, wenn die Geschwindigkeiten gleich sind: a·t = v → t = v / a = {v} / {a} = {tm} s."),
+            w("d_max = v·t − ½·a·t² = {v} · {tm} − ½ · {a} · {tm}² = {dm} m.", "d_max = v·t − ½·a·t² = {v} · {tm} − ½ · {a} · {tm}² = {dm} m.", "d_max = v·t − ½·a·t² = {v} · {tm} − ½ · {a} · {tm}² = {dm} m."),
           ]),
         },
-        { // k5 ivme ve yetişme yeri verilmiş, hız sorulur
-          vars: { v: { values: [10, 15, 20, 25] }, a: { values: [2, 2.5, 4, 5] }, ...ortak }, where: ["t == round(t)", "t <= 30", "x == round(x)"],
-          answer: "v", decimals: 0, unit: "m/s",
-          distractors: ["x / a", "a * x", "2 * x / a", "x / (2 * a)"],
-          figure: (v, f) => yetis(f, { e1: FC(f, "traktör", "tractor", "Traktor"), e2: FC(f, "yarış arabası", "race car", "Rennwagen"), v: "v = ?", a: "a = " + f.$("a") + " m/s²", x: "x = " + f.$("x") + " m" }),
-          text: X((w) => w("Start çizgisinden aynı anda geçen bir traktör sabit hızla gidiyor, durgun halden kalkan yarış arabası ise {a} m/s² sabit ivmeyle hızlanıyor. Yarış arabası traktöre çizgiden {x} m ileride yetiştiğine göre traktörün hızı kaç m/s'dir?",
-            "A tractor moves at a constant speed past the starting line; at the same instant a race car starts from rest there and accelerates at a constant {a} m/s². The race car catches the tractor {x} m beyond the line. What is the tractor's speed, in m/s?",
-            "Ein Traktor fährt mit konstanter Geschwindigkeit über die Startlinie; im selben Moment fährt dort ein Rennwagen aus der Ruhe mit konstanten {a} m/s² an. Der Rennwagen holt den Traktor {x} m hinter der Linie ein. Wie groß ist die Geschwindigkeit des Traktors in m/s?")),
+        { // k5 hız–zaman grafiğinden yetişme anı
+          vars: { v: { values: [10, 15, 20, 25] }, a: { values: [2, 2.5, 4, 5] }, t: "2 * v / a", Te: "t + 4", vE: "a * Te" },
+          where: ["t == round(t)", "t <= 30"],
+          answer: "2 * v * Te / vE", decimals: 0, unit: "s",
+          distractors: ["v * Te / vE", "vE / v", "Te", "4 * v * Te / vE", "vE * Te / v"],
+          figure: (v, f) => vtFig(f, { pts: [[0, v.v], [v.Te, v.v]], xmax: v.Te * 1.3, ymax: v.vE * 1.2, xt: [v.Te], yt: [v.v, v.vE], ikon: "car", ad: EN(f, "A ve B", "A and B", "A und B"),
+            ek: (X, Y) => f.polyline([[X(0), Y(0)], [X(v.Te), Y(v.vE)]], "plot") + f.text(X(v.Te) + 8, Y(v.v), "A", { cls: "b", a: "start", halo: true }) + f.text(X(v.Te) + 8, Y(v.vE), "B", { cls: "b", a: "start", halo: true }) }),
+          text: X((w) => w("A ve B araçları aynı çizgiden aynı anda (t = 0) geçiyor; A sabit hızla gidiyor, B ise durgun halden harekete geçiyor. İki aracın hız–zaman grafiği şekildeki gibi olduğuna göre B, A'ya kaç s sonra yetişir?",
+            "Vehicles A and B pass the same line at the same instant (t = 0); A moves at a constant speed while B starts from rest. If the velocity–time graphs of the two vehicles are as shown, after how many seconds does B catch up with A?",
+            "Die Fahrzeuge A und B passieren dieselbe Linie im selben Moment (t = 0); A fährt mit konstanter Geschwindigkeit, B startet aus der Ruhe. Wenn die Geschwindigkeit-Zeit-Diagramme beider Fahrzeuge wie abgebildet sind, nach wie vielen Sekunden holt B A ein?")),
           steps: X((w) => [
-            w("Yarış arabası için x = ½·a·t² → t = √(2x / a) = {t} s.", "For the race car x = ½·a·t² → t = √(2x / a) = {t} s.", "Für den Rennwagen gilt x = ½·a·t² → t = √(2x / a) = {t} s."),
-            w("Traktör: v = x / t = {x} / {t} = {v} m/s.", "Tractor: v = x / t = {x} / {t} = {v} m/s.", "Traktor: v = x / t = {x} / {t} = {v} m/s."),
+            w("B'nin ivmesi doğrunun eğimidir: a = {vE} / {Te} = {=vE/Te:2} m/s². A'nın hızı v = {v} m/s'dir.", "B's acceleration is the slope of its line: a = {vE} / {Te} = {=vE/Te:2} m/s². A's speed is v = {v} m/s.", "Die Beschleunigung von B ist die Steigung seiner Geraden: a = {vE} / {Te} = {=vE/Te:2} m/s². A hat die Geschwindigkeit v = {v} m/s."),
+            w("Yetişme anında yollar eşittir (grafik altı alanlar): v·t = ½·a·t² → t = 2v / a = 2 · {v} / {=vE/Te:2} = {t} s.", "At the catch-up the distances (areas under the graphs) are equal: v·t = ½·a·t² → t = 2v / a = 2 · {v} / {=vE/Te:2} = {t} s.", "Beim Einholen sind die Wege (Flächen unter den Graphen) gleich: v·t = ½·a·t² → t = 2v / a = 2 · {v} / {=vE/Te:2} = {t} s."),
           ]),
         },
       ],
