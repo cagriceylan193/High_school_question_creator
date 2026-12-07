@@ -641,7 +641,14 @@ const SOLVERS = {
     if (k === 5) return s.B * s.I * s.L * Math.sin((30 * Math.PI) / 180);    // alanla 30° açı
     return s.B * s.I * s.L;
   },
-  "fiz-elektrostatik-dokunma": (s) => ((s.qK + s.qL) / 2 + s.qM) / 2,
+  "fiz-elektrostatik-dokunma": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return 2 * s.q - s.qK;                                       // tel: (qK + qL)/2 = q → qL
+    if (k === 3) return (((s.qA + s.qB) / 2 + s.qC) / 2 + s.qD) / 2;          // dört küre zinciri
+    if (k === 4) return s.qK / 4;                                             // nötr kürelerle: K→L: /2, K→M: /4 (M'nin yükü)
+    if (k === 5) return (s.qK + s.qL + s.qM) / 3;                             // üçü aynı anda
+    return ((s.qK + s.qL) / 2 + s.qM) / 2;
+  },
   "fiz-elektrik-karisik": (s) => {
     // düğüm gerilimi yöntemi (KB_NODAL); kurguya göre istenen büyüklük
     const k = s.kurgu || 1;
@@ -1007,9 +1014,32 @@ const SOLVERS = {
     if (s.kurgu === 5) return A * w * Math.sin(w * t);
     return Math.sqrt((s.k * (A * A - X * X)) / s.m);
   },
-  "fiz10-elektrostatik-kure-yaricap": (s) => { const Q = s.qK + s.qL, qKn = (Q * s.rK) / (s.rK + s.rL); return Q - qKn; },
-  "fiz10-elektrostatik-ardisik-dokunma": (s) => { let q = s.q; for (let i = 0; i < s.n; i++) q = (q + 0) / 2; return q; },
+  "fiz10-elektrostatik-kure-yaricap": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return s.qK - s.qK * s.rK / (s.rK + s.rL);                                            // yüksüz L: Q'dan K'nin payı çıkarılır
+    if (k === 3) { // K'nin son yükü verilmiş: V eşitliğinden rL, ikiye bölmeyle (q_K' = Q·rK/(rK+rL) azalan)
+      const Q = s.qK + s.qL; let lo = 1e-6, hi = 1e6; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if ((Q * s.rK) / (s.rK + m) > s.qKs === Q > 0) lo = m; else hi = m; } return (lo + hi) / 2;
+    }
+    if (k === 4) { const S = s.rK + s.rL + s.rM, qs = [s.rK, s.rL, s.rM].map((r) => (s.qK * r) / S); return qs[2]; } // potansiyel eşitliği: q_i / r_i sabit
+    if (k === 5) { const q1 = s.rK, q2 = s.rL; return (q1 / (s.rK * s.rK)) / (q2 / (s.rL * s.rL)); }     // q ∝ r ⇒ σ ∝ 1/r
+    const Q = s.qK + s.qL, qKn = (Q * s.rK) / (s.rK + s.rL); return Q - qKn;
+  },
+  "fiz10-elektrostatik-ardisik-dokunma": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) { let q = s.qs; for (let i = 0; i < s.n; i++) q *= 2; return q; }                  // ters: her dokunmada yarı → geriye ikiyle çarp
+    if (k === 3) { let q = s.q, ver = 0; for (let i = 0; i < s.n; i++) { q /= 2; ver += q; } return ver; } // nötr kürelere geçen toplam
+    if (k === 4) { let q = s.q; for (let i = 0; i < s.n; i++) q /= 2; return q; }                  // zincir: son küre
+    if (k === 5) return s.q / (s.n + 1);                                                            // hepsi aynı anda
+    let q = s.q; for (let i = 0; i < s.n; i++) q = (q + 0) / 2; return q;
+  },
   "fiz11-coulomb-denge-noktasi": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) return s.q1 * ((s.d - s.x) / s.x) ** 2;                                                  // eşit kuvvet: q2 = q1·((d−x)/x)²
+    if (k === 3) { // zıt işaretli: L (küçük) tarafında dışarıda; büyük yükün kuvveti − küçük yükün kuvveti ikiye bölmeyle
+      let lo = 1e-9, hi = 1e6; const g = (x) => s.qb / ((x + s.d) * (x + s.d)) - s.qs / (x * x);
+      for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2; if (g(m) > 0) hi = m; else lo = m; } return (lo + hi) / 2;
+    }
+    if (k === 4) { const x = (s.d * Math.sqrt(s.q1)) / (Math.sqrt(s.q1) + Math.sqrt(s.q2)); return (s.q2 * x * x) / (s.d * s.d); } // K'nin dengesi: k q1 q2/d² = k q1 q3/x²
     let lo = 1e-9, hi = s.d - 1e-9; const f = (x) => s.q1 / (x * x) - s.q2 / ((s.d - x) * (s.d - x));
     for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (f(mid) > 0) lo = mid; else hi = mid; }
     return (lo + hi) / 2;
@@ -1730,7 +1760,11 @@ const SOLVERS = {
       4: [[s.v1, s.d / s.v1], [0, s.tw], [s.v2, s.d / s.v2]], 5: [[50 / s.t1, s.t1], [50 / s.t2, s.t2], [50 / s.t3, s.t3]] }[s.kurgu] || [[s.v1, 60], [s.v2, 60], [s.v3, 60]];
     return seg.reduce((a, [v, t]) => a + v * t, 0) / seg.reduce((a, [, t]) => a + t, 0);
   } } },
-  "maarif-bilim-sarkac": { parts: { 0: (s) => (s.s1 + s.s2 + s.s3) / 3 / 10 } },
+  "maarif-bilim-sarkac": { parts: { 0: (s) => {
+    // N salınımın üç ölçümünün ortalaması / N = periyot; kurgu 4'te frekans 1 / T (kurgu 1'de N = 10)
+    const T = (s.s1 + s.s2 + s.s3) / 3 / (s.N || 10);
+    return s.kurgu === 4 ? 1 / T : T;
+  } } },
   "maarif-elektrik-tasarruf": { parts: { 0: (s) => (s.P1 / 1000) * s.t1 * (s.D || 30) } },   // D: kurgudaki gün sayısı
   "maarif-kuvvet-surtunme-deneyi": { parts: { 0: (s) => s.F2 / (s.m * G) } },
   // --- optik (fizik-optik-abc.js) ---
@@ -1941,17 +1975,69 @@ const SOLVERS = {
   },
   // --- elektrostatik ABC (fizik-elektrostatik-abc.js): SI birimleriyle Coulomb, simülasyonla yük paylaşımı ---
   "fiz11-coulomb-dogrusal-bileske": (s) => {
+    const kk = s.kurgu || 1, K9 = 9e9;
+    // doğru üzerinde x (m) konumlu yükler (μC); hedef i yükü üzerindeki x bileşenli kuvvet (N)
+    const fx = (X, Q, t) => { let F = 0; for (let i = 0; i < X.length; i++) if (i !== t) { const dx = X[t] - X[i]; F += (K9 * Q[i] * 1e-6 * Q[t] * 1e-6 * Math.sign(dx)) / (dx * dx); } return F; };
+    if (kk === 2) { const X = [0, s.a / 100, (s.a + s.b) / 100], f0 = fx(X, [s.qK, s.qL, 0], 1), f1 = fx(X, [0, s.qL, 1], 1); return -f0 / f1; } // net = f0 + qM·f1 = 0
+    if (kk === 3) { const X = [0, s.a / 100, (s.a + s.b) / 100, (s.a + s.b + s.c) / 100]; return Math.abs(fx(X, [s.qK, s.qL, s.qM, s.qN], 1)); }
+    if (kk === 4) { const X = [0, (s.a + 5) / 100, (s.a + s.b) / 100]; return Math.abs(fx(X, [s.qK, s.qL, s.qM], 1)); }
+    if (kk === 5) { const X = [0, s.a / 100, (s.a + s.b) / 100], rest = fx(X, [0, s.qL, s.qM], 2), unit = fx(X, [1, 0, s.qM], 2), F = Math.abs(s.F); return (F - rest) / unit; } // F = rest + qK·unit (hepsi pozitif)
     const k = 9e9, X = [0, s.a / 100, (s.a + s.b) / 100], Q = [s.qK, s.qL, s.qM].map((q) => q * 1e-6), t = s.pos === 0 ? 1 : 2;
     let Fx = 0;
     for (let i = 0; i < 3; i++) if (i !== t) { const dx = X[t] - X[i]; Fx += (k * Q[i] * Q[t] * Math.sign(dx)) / (dx * dx); }
     return Math.abs(Fx);
   },
   "fiz11-coulomb-ip-denge": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 2) { // V: d = 2·L·sinθ; tanθ = F / (m·g)
+      const sn = s.th === 37 ? 0.6 : Math.SQRT1_2, tn = s.th === 37 ? 0.75 : 1, d = 2 * (s.Lc / 100) * sn, F = (9e9 * s.q1 * s.q2 * 1e-12) / d ** 2;
+      return (F / tn / G) * 1000;
+    }
+    if (k === 3) { // düşey: T = m·g ∓ F
+      const F = (9e9 * s.qK * s.qL * 1e-12) / (s.d / 100) ** 2, W = (s.m / 1000) * G;
+      return s.p === 0 ? W - F : W + F;
+    }
+    if (k === 4) { // eşit kuvvet: m_K·tanθ_K = m_L·tanθ_L
+      const tg = { 37: 0.75, 45: 1, 53: 4 / 3 }; // ders kitabı değerleri
+      return (s.mK * tg[s.tK]) / tg[s.tL];
+    }
+    if (k === 5) { // ters: q_L = m·g·tanθ·d² / (k·q_K)
+      const tn = s.ang === 37 ? 0.75 : 4 / 3;
+      return (((s.m / 1000) * G * tn * (s.d / 100) ** 2) / (9e9 * s.qK * 1e-6)) * 1e6;
+    }
     const F = (9e9 * s.qK * 1e-6 * s.qL * 1e-6) / (s.d / 100) ** 2;
     return ((F * COS[s.ang]) / SIN[s.ang] / G) * 1000; // T·sinθ = F, T·cosθ = m·g → g
   },
   "fiz10-elektroskop-topraklama-yargi": {
     statements: (s) => {
+      const k = s.kurgu || 1;
+      if (k === 2) { // yüklü elektroskop topraklanır: fazla yük gider → yüksüz; bağlantı sürerken çubuk yapraklarda etki yapmaz
+        const flowIn = s.r === 0;                      // (+) elektroskop elektron alır
+        const I = s.a1 === 0 ? flowIn : s.a1 === 1 ? !flowIn : false;
+        return [I, s.a2 === 2, s.o === 0 ? s.a3 === 0 : s.a3 === 1];
+      }
+      if (k === 3) { // yalıtkan ayaklı küre: çubuk etkisi + toprak
+        const rod = s.r === 0 ? +1 : -1, flowIn = rod > 0, q = s.o === 1 ? 0 : -rod;
+        const I = s.a1 === 0 ? flowIn : s.a1 === 1 ? !flowIn : false;
+        const II = s.a2 === 0 ? q > 0 : s.a2 === 1 ? q < 0 : q === 0;
+        const zr = s.z === 0 ? +1 : -1, attract = q === 0 || q * zr < 0;
+        return [I, II, (s.a3 === 1) === attract];
+      }
+      if (k === 4) { // paratoner: topraklıysa tamamı bulutun tersi yüklenir, değilse yalnız ayrışır
+        const cl = s.b === 0 ? +1 : -1, grounded = s.h === 0;
+        const flow = grounded ? (cl > 0 ? 0 : 1) : 2;  // 0 topraktan içeri, 1 dışarı, 2 yok
+        const tot = grounded ? -cl : 0;
+        const II = s.a2 === 0 ? tot > 0 : s.a2 === 1 ? tot < 0 : tot === 0;
+        const endSign = s.t3 === 0 ? -cl : grounded ? -cl : +cl; // uç: zıt; alt uç: topraklıysa zıt, değilse aynı
+        return [s.a1 === flow, II, (s.i3 === 0) === (endSign === -cl)];
+      }
+      if (k === 5) { // tanker: metal zincir boşaltır, plastik kemer boşaltmaz
+        const qs = s.q === 0 ? +1 : -1, metal = s.z === 0;
+        const flow = metal ? (qs > 0 ? 0 : 1) : 2;
+        const tot = metal ? 0 : qs;
+        const II = s.a2 === 0 ? tot > 0 : s.a2 === 1 ? tot < 0 : tot === 0;
+        return [s.a1 === flow, II, s.a3 === (metal ? 0 : 2)];
+      }
       const rod = s.r === 0 ? +1 : -1;                 // çubuğun işareti
       const flowIn = rod > 0;                          // (+) çubuk elektron çeker: topraktan içeri akar
       const final = s.o === 0 ? -rod : 0;              // önce parmak çekilirse çubuğa zıt yük kalır
@@ -1963,18 +2049,45 @@ const SOLVERS = {
   },
   "fiz10-kure-ardisik-yaricap-siralama": {
     order: (s) => {
-      const r = { K: s.rK, L: s.rL, M: s.rM }, q = { K: s.qK, L: s.qL, M: s.qM };
+      const k = s.kurgu || 1;
+      const r = { K: s.rK, L: s.rL, M: s.rM, N: s.rN }, q = { K: s.qK, L: s.qL, M: s.qM, N: s.qN };
       const touch = (x, y) => { const tot = q[x] + q[y]; q[x] = (tot * r[x]) / (r[x] + r[y]); q[y] = tot - q[x]; };
+      if (k === 2) { touch("K", "L"); const g = s.seq === 0 ? "L" : "K"; q[g] = 0; touch(g, "M"); delete q.N; return q; } // topraklanan küre boşalır
+      if (k === 4) { touch("K", "L"); if (s.seq === 0) { touch("L", "M"); touch("K", "M"); } else { touch("K", "M"); touch("L", "M"); } delete q.N; return q; }
+      if (k === 5) { touch("K", "L"); touch("L", "M"); touch("M", "N"); return q; }
+      delete q.N;
       touch("K", "L"); touch(s.seq === 0 ? "L" : "K", "M");
       return q;
     },
   },
   "yazili-coulomb-dokunma": {
-    parts: {
-      0: (s) => (9e9 * Math.abs(s.q1 * s.q2) * 1e-12) / (s.d / 100) ** 2,
-      2: (s) => (s.q1 + s.q2) / 2,
-      3: (s) => { const q = ((s.q1 + s.q2) / 2) * 1e-6; return (9e9 * q * q) / (s.d / 100) ** 2; },
-    },
+    parts: (() => {
+      const F = (a, b, d) => (9e9 * Math.abs(a * 1e-6 * b * 1e-6)) / (d / 100) ** 2;
+      return {
+        0: (s) => {
+          const k = s.kurgu || 1;
+          if (k === 3) return F(s.q0, s.Qs, s.d);                       // A (q0) ile sabit E
+          if (k === 5) return s.qs * 2 - s.q1;                          // bilinmeyen yük: toplam korunur
+          return F(s.q1, s.q2, s.d);
+        },
+        2: (s) => {
+          const k = s.kurgu || 1;
+          if (k === 2) return (s.q1 / 2 + s.q2) / 2;                    // M önce K, sonra L ile
+          if (k === 3) return s.q0 / 2 / 2 / 2;                         // üç ardışık dokunma
+          if (k === 4) return (s.q1 + s.q2) / (s.n + 1);                // yarıçapla orantılı paylaşım
+          if (k === 5) return F(s.q1, s.qs * 2 - s.q1, s.d);            // dokunmadan önce kuvvet
+          return (s.q1 + s.q2) / 2;
+        },
+        3: (s) => {
+          const k = s.kurgu || 1;
+          if (k === 2) return F(s.q1 / 2, (s.q1 / 2 + s.q2) / 2, s.d);
+          if (k === 3) return F(s.q0 / 8, s.Qs, s.d);
+          if (k === 4) { const t = (s.q1 + s.q2) / (s.n + 1); return F(t, s.n * t, s.d); }
+          if (k === 5) return F(s.qs, s.qs, s.d);
+          const q = (s.q1 + s.q2) / 2; return F(q, q, s.d);
+        },
+      };
+    })(),
   },
   // --- iş, güç, mekanik enerji çeşitlendirme (fizik-enerji-abc.js): kinematik, sayısal integral, √(2gh) ---
   "fiz10-enerji-rampa-itme-hiz": (s) => {
@@ -2774,12 +2887,25 @@ const SOLVERS = {
   } },
   // --- elektrostatik, 2. tur (fizik-elektrostatik-gel2.js): SI birimleri, kuvvet dengesi ikiye bölme ile ---
   "fiz11-coulomb-egik-ray-denge-uzaklik": (s) => {
-    const k = 9e9, W = (s.m / 1000) * G * SIN[s.th];
+    const k = 9e9, kg = s.kurgu || 1;
+    if (kg === 2) return (((s.m / 1000) * G * SIN[s.th] * (s.d / 100) ** 2) / (k * s.q1 * 1e-6)) * 1e6; // q2 = m·g·sinθ·d² / (k·q1)
+    const solveD = (q1, q2, W) => { let lo = 1e-4, hi = 10; for (let i = 0; i < 200; i++) { const d = (lo + hi) / 2; if ((k * q1 * q2 * 1e-12) / (d * d) > W) lo = d; else hi = d; } return ((lo + hi) / 2) * 100; };
+    if (kg === 3) { const kg_ = s.m / 1000; return solveD(s.q1, s.q2, kg_ * G * (SIN[s.th] + (s.p === 0 ? 1 : -1) * s.mu * COS[s.th])); } // sınır: sürtünme ±
+    if (kg === 4) { const kg_ = s.m / 1000; return solveD(s.p === 0 ? s.q1 * s.n : s.q1, s.q2, (s.p === 0 ? kg_ : kg_ / s.n) * G * SIN[s.th]); }
+    if (kg === 5) return solveD(s.q1, s.q2, (s.m / 1000) * G);
+    const W = (s.m / 1000) * G * SIN[s.th];
     let lo = 1e-4, hi = 10;                               // net kuvvet ray boyunca sıfır olana kadar ikiye böl
     for (let i = 0; i < 200; i++) { const d = (lo + hi) / 2; if ((k * s.q1 * s.q2 * 1e-12) / (d * d) > W) lo = d; else hi = d; }
     return ((lo + hi) / 2) * 100;
   },
   "fiz11-coulomb-dik-ucgen-bileske-kuvvet": (s) => {
+    const kk = s.kurgu || 1, K9 = 9e9;
+    // yük q (μC) kaynağı (x,y) m konumunda; hedef orijinde, q0 μC: kuvvet = k q0 q (hedef − kaynak) / r³
+    const vek = (q0, q, x, y) => { const r = Math.hypot(x, y); const F = (K9 * q0 * 1e-6 * q * 1e-6) / (r * r); return [(-F * x) / r, (-F * y) / r]; };
+    if (kk === 2) { const A = vek(1, s.q1, s.a / 100, 0), B = vek(1, s.q2, 0, s.b / 100); return s.F / Math.hypot(A[0] + B[0], A[1] + B[1]); } // birim q0 ile bileşke; q0 = F / F(1)
+    if (kk === 3) { const a = s.a / 100, P = [vek(s.q0, s.q1, a, 0), vek(s.q0, s.q2, 0, a), vek(s.q0, s.q3, a, a)]; return Math.hypot(P[0][0] + P[1][0] + P[2][0], P[0][1] + P[1][1] + P[2][1]); }
+    if (kk === 4) { const a = s.a / 100, h = s.h / 100, qL = s.p === 0 ? s.q : -s.q, A = vek(s.q0, s.q, -a, h), B = vek(s.q0, qL, a, h); return Math.hypot(A[0] + B[0], A[1] + B[1]); }
+    if (kk === 5) { const A = vek(s.q0, s.q1, s.a / 100, 0), B = vek(s.q0, s.q2, 0, s.b / 100); return Math.hypot(B[0], B[1]) / Math.hypot(A[0], A[1]); }
     const k = 9e9, q0 = s.q0 * 1e-6;
     // O (0,0), K (a,0), L (0,b); itme pozitif q·q0 → kuvvet K'den O'ya doğru
     const f = (x, y, q) => { const r = Math.hypot(x, y); const F = (k * q0 * q * 1e-6) / (r * r); return [(-F * x) / r, (-F * y) / r]; };
@@ -2788,6 +2914,28 @@ const SOLVERS = {
   },
   "fiz10-elektrostatik-etki-iki-kure-yargi": {
     statements: (s) => {
+      const k = s.kurgu || 1, rodS = s.r ? 1 : -1;
+      if (k === 2) { // K–L–M dizisi: yakın uç −çubuk, uzak uç +çubuk, orta nötr
+        const qK = s.yk === 0 ? -rodS : rodS, qM = -qK;
+        const kSgn = s.a1 === 0 ? qK > 0 : s.a1 === 1 ? qK < 0 : qK === 0;
+        return [kSgn, s.s2 === 1, s.s3 === 1];             // L yüksüz; K = −M; toplam 0; yarıya inme / aynı işaretli yüklenme doğru
+      }
+      if (k === 3) { // topraklama: net yük −çubuk; küreler aynı işaretli, toplam ≠ 0, yeniden dokununca yük korunur
+        const net = -rodS;
+        return [(s.p1 === 1) === (net < 0), s.s2 === 1, s.s3 === 1];
+      }
+      if (k === 4) { // iletim: küreler çubukla aynı işaretli, eşit
+        const II = s.s2 === 1;
+        const III = s.v3 === 0 ? s.s3 === 1 : (s.a3 === 0) === (rodS < 0); // elektron yönü: (−) çubuk → küre
+        return [(s.p1 === 1) === (rodS > 0), II, III];
+      }
+      if (k === 5) { // sıra: cisim önce çekilirse sistem yüksüz
+        const qK = s.o === 0 ? -rodS : 0;
+        const I = (s.p1 === 1) === (rodS < 0);           // yakın küre −çubuk işaretli yük toplar
+        const II = s.a2 === 0 ? qK > 0 : s.a2 === 1 ? qK < 0 : qK === 0;
+        const III = s.a3 === (s.o === 0 ? 0 : 2);        // zıt yüklü → çekim; yüksüz → kuvvet yok
+        return [I, II, III];
+      }
       const rod = s.r ? 1 : -1, near = s.yk ? "L" : "K";
       const qK = near === "K" ? -rod : rod, qL = -qK;    // eşit büyüklükte zıt yükler
       // II: v2 = 0 büyüklükler eşit, 1 toplam sıfır, 2 elektron fazlası/eksiği eşit ; III: her biçimde yeniden dokununca yük (qK + qL)/2
@@ -2797,13 +2945,37 @@ const SOLVERS = {
   },
   "fiz11-coulomb-yuk-ciftleri-kuvvet-siralama": {
     order: (s) => {
-      const F = (a, b, r) => Math.abs((9e9 * a * b) / (r * r));
+      const F = (a, b, r) => Math.abs((9e9 * a * b) / (r * r)), k = s.kurgu || 1;
+      if (k === 2) { const c = (a, b, r) => F((a + b) / 2, (a + b) / 2, r); return { K: c(s.aK, s.bK, s.rK), L: c(s.aL, s.bL, s.rL), M: c(s.aM, s.bM, s.rM) }; } // dokununca eşit paylaşım
+      if (k === 3) { // birimler SI'ye çevrilir (nC/μC, mm/cm)
+        const u = (a, ua, b, ub, r, ur) => (9e9 * (a * 10 ** (-9 + 3 * ua)) * (b * 10 ** (-9 + 3 * ub))) / (r * 10 ** (-3 + ur)) ** 2;
+        return { K: u(s.aK, s.uaK, s.bK, s.ubK, s.rK, s.urK), L: u(s.aL, s.uaL, s.bL, s.ubL, s.rL, s.urL), M: u(s.aM, s.uaM, s.bM, s.ubM, s.rM, s.urM) };
+      }
+      if (k === 4) { // başlangıçta eşit kuvvet; yeni kuvvet / eski = çarpanlar
+        const g = (ma, mb, rr, rd) => ma * mb * (rd === 0 ? 1 / (rr * rr) : rr * rr);
+        return { K: g(s.mAK, s.mBK, s.rrK, s.rdK), L: g(s.mAL, s.mBL, s.rrL, s.rdL), M: g(s.mAM, s.mBM, s.rrM, s.rdM) };
+      }
+      if (k === 5) return { KL: F(s.qa, s.qb, s.a), LM: F(s.qb, s.qc, s.b), KM: F(s.qa, s.qc, s.a + s.b) };
       return { K: F(s.aK, s.bK, s.rK), L: F(s.aL, s.bL, s.rL), M: F(s.aM, s.bM, s.rM) };
     },
   },
   "yazili-coulomb-burulma-terazisi-tablo": { parts: {
-    1: (s) => (9e9 * (s.q * 1e-9) ** 2) / ((s.kk * s.r0) / 100) ** 2 * 1000,
-    2: (s) => Math.sqrt(((s.F0 / 1000) * (s.r0 / 100) ** 2) / 9e9) * 1e9,
+    1: (s) => {
+      const k = s.kurgu || 1, Fm = (q1, q2, r) => (9e9 * q1 * 1e-9 * q2 * 1e-9) / (r / 100) ** 2 * 1000; // mN
+      if (k === 2) return Fm(s.q1, s.kk * s.qb, s.r);                                  // yükü kk katı → kuvvet kk katı
+      if (k === 3) return s.m0 - Fm(s.q, s.q, s.kk * s.r0) / 10;                         // terazi okuması (g): Δm = F / g
+      if (k === 4) return Fm(s.q, s.q, s.kk * s.r0) / s.c;                               // burulma açısı (°) = F / kalibrasyon
+      if (k === 5) return Fm(s.q, s.q, s.w * s.r0);                                      // doğru değer
+      return Fm(s.q, s.q, s.kk * s.r0);
+    },
+    2: (s) => {
+      const k = s.kurgu || 1, q = (F, r, qo) => (qo ? F / (9e9 * qo * 1e-9) * (r / 100) ** 2 * 1e9 : Math.sqrt((F * (r / 100) ** 2) / 9e9) * 1e9);
+      if (k === 2) return q((9e9 * s.q1 * 1e-9 * s.qb * 1e-9) / (s.r / 100) ** 2, s.r, s.qb);       // q1 = F·r² / (k·q2)
+      if (k === 3) return q((9e9 * (s.q * 1e-9) ** 2) / (s.r0 / 100) ** 2, s.r0);                      // F = Δm·g
+      if (k === 4) return q((s.t1 * s.c) / 1000, s.r0);               // F = θ·c (mN → N)
+      if (k === 5) return q((9e9 * (s.q * 1e-9) ** 2) / (s.r0 / 100) ** 2, s.r0);
+      return Math.sqrt(((s.F0 / 1000) * (s.r0 / 100) ** 2) / 9e9) * 1e9;
+    },
   } },
   // --- itme ve momentum, 2. tur (fizik-momentum-gel2.js): vektörel momentum, sayısal türev ---
   "fiz12-momentum-vagondan-atlama-kenetlenme": (s) => {
@@ -2859,12 +3031,13 @@ const SOLVERS = {
     return s.M + s.k - (s.k * (s.N - 1)) / s.N;
   },
   "fiz9-bilim-tel-kutle-grafik-egim": (s) => {
-    const k = s.kurgu || 1, e = (s.m1 - s.m0) / s.Lx;                               // grafikten iki noktayla eğim
-    if (k === 2) return e * 1000;                                                    // g/cm³ → kg/m³
-    if (k === 3) return e * 3.6;                                                     // m/s → km/sa
-    if (k === 4) return (0.01 /*N/g (g = 10)*/) / (e / 100);                         // F/x: N/g bölü m/g
-    if (k === 5) return (s.mw * 4.2 * (e / 60));                                     // P = m·c·(dT/dt), °C/s
-    return (s.m1 - s.m0) / (s.Lx / 100);                                             // g / m
+    // iki grafik noktasından eğim; kurguya göre: 1 g/m, 2 özkütle (g/cm³), 3 100 m kablo (kg), 4 kitap kütlesi (g), 5 3 m telle toplam kütle (g)
+    const k = s.kurgu || 1, eg = (s.m1 - s.m0) / s.Lx;
+    if (k === 2) return eg;
+    if (k === 3) return eg * 100;
+    if (k === 4) return ((s.m1 - s.m0) / s.nx) * 1000;
+    if (k === 5) return s.m0 + eg * 300;
+    return (s.m1 - s.m0) / (s.Lx / 100);  // g / m
   },
   "fiz9-bilim-boyut-analizi-yargi": {
     statements: (s) => {
@@ -2928,9 +3101,13 @@ const SOLVERS = {
     },
   },
   "yazili-bilim-akvaryum-boyut-analizi": { parts: {
-    0: (s) => (s.a / 10) * (s.b / 10) * (s.h / 10),                              // dm³ = L
-    1: (s) => (s.a / 100) * (s.b / 100) * (s.h / 100),                            // m³
-    2: (s) => ((s.a / 10) * (s.b / 10) * (s.h / 10)) / s.q,                       // dk
+    // kurgu 1/2 prizma (cm), 3 kenardan d cm aşağıya kadar, 4 ölçüler metre, 5 iki musluk (q1 + q2)
+    0: (s) => (s.kurgu === 4 ? s.a * s.b * s.h * 1000 : (s.a / 10) * (s.b / 10) * ((s.h - (s.d || 0)) / 10)),   // L
+    1: (s) => (s.kurgu === 4 ? s.a * s.b * s.h : (s.a / 100) * (s.b / 100) * ((s.h - (s.d || 0)) / 100)),      // m³
+    2: (s) => {
+      const L = s.kurgu === 4 ? s.a * s.b * s.h * 1000 : (s.a / 10) * (s.b / 10) * ((s.h - (s.d || 0)) / 10);
+      return L / (s.kurgu === 5 ? s.q1 + s.q2 : s.q);                                                         // dk
+    },
   } },
   // --- hareket kavramları (fizik-hareket-kavram.js): koordinatlarla yol/yer değiştirme, süre toplamıyla ortalama sürat ---
   "fiz9-hareket-robot-ray-yol-yerdegistirme": (s) => {
