@@ -145,5 +145,17 @@ S["yazili-isi-isitici-su-kaynama-buharlasma"] = (() => {
   } };
 })();
 
+S["yazili-isi-sicak-metal-soguk-su-denge"] = (() => {
+  // bağımsız: önce metalin öz ısısı Td denge koşulundan (enerji korunumu) çözülür; sonra denge sıcaklığı ileri yönde doğrulanır
+  const coz = (s) => {
+    const Qsu = s.ms * 4.2 * (s.Td - s.Ts);                 // kJ
+    const c = Qsu / (s.mm * (s.Tm - s.Td));                 // kJ/kg°C
+    const Tdn = (s.mm * c * s.Tm + s.ms * 4.2 * s.Ts) / (s.mm * c + s.ms * 4.2); // ileri hesap
+    if (Math.abs(Tdn - s.Td) > 1e-9) throw new Error("denge sıcaklığı tutmuyor");
+    return { Qsu, c, CJ: s.mm * c * 1000 };
+  };
+  return { parts: { 0: (s) => coz(s).Qsu, 1: (s) => coz(s).c, 2: (s) => coz(s).CJ } };
+})();
+
 // __SOLVERS__
 module.exports = S;

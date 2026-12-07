@@ -786,6 +786,76 @@
     });
   }
 
+
+  // ---------- I2) Sıcak metal parça + soğuk su: ısıl denge ve öz ısı ----------
+  {
+    const T = (tr, en, de) => L3(tr, en, de);
+    const D2 = X((w) => w("(c<sub>su</sub> = 4,2 kJ/kg·°C; ısı kaybı ve kabın ısı alışverişi önemsizdir.) Buna göre aşağıdaki soruları cevaplayınız.",
+      "(c<sub>water</sub> = 4.2 kJ/kg·°C; heat loss and heat exchange of the container are negligible.) Answer the following questions.",
+      "(c<sub>Wasser</sub> = 4,2 kJ/kg·°C; Wärmeverluste und der Wärmeaustausch des Gefäßes sind vernachlässigbar.) Beantworte die folgenden Fragen."));
+    const SAR = (a) => ({ values: a });
+    const ortak = { mm: SAR([0.1, 0.2, 0.25, 0.4, 0.5]), ms: SAR([0.1, 0.2, 0.25, 0.3, 0.4, 0.5]), Ts: SAR([15, 20, 25]), Td: SAR([22, 24, 26, 28, 30, 32, 35, 40]),
+      Qs: "ms * 4.2 * (Td - Ts)", c: "Qs / (mm * (Tm - Td))", CJ: "Qs * 1000 / (Tm - Td)" };
+    const NEREDE = ["abs(c * 100 - round(c * 100)) < 0.000001", "c >= 0.12", "c <= 0.95", "Td - Ts >= 2", "Td < Tm - 20"];
+    QB.add({
+      id: "yazili-isi-sicak-metal-soguk-su-denge", subject: "fizik", topic: "isi", grade: 9, level: 2,
+      outcome: "FİZ.9.4.4", type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "kJ", answer: "Qs", decimals: 2,
+          text: T("Su, ilk sıcaklığından denge sıcaklığına çıkarken kaç kJ ısı alır?", "How much heat, in kJ, does the water absorb while its temperature rises from its initial value to the equilibrium temperature?", "Wie viel Wärme in kJ nimmt das Wasser auf, während seine Temperatur vom Anfangswert auf die Gleichgewichtstemperatur steigt?"),
+          partial: [{ points: 1, text: T("Q = m·c·ΔT bağıntısını suya doğru uygular.", "Applies Q = m·c·ΔT to the water correctly.", "Wendet Q = m·c·ΔT richtig auf das Wasser an.") }],
+          solution: T("Q<sub>su</sub> = m·c·ΔT = {ms} · 4,2 · ({Td} − {Ts}) = {Qs:2} kJ.", "Q<sub>water</sub> = m·c·ΔT = {ms} · 4.2 · ({Td} − {Ts}) = {Qs:2} kJ.", "Q<sub>Wasser</sub> = m·c·ΔT = {ms} · 4,2 · ({Td} − {Ts}) = {Qs:2} kJ.") },
+        { kind: "number", points: 3, unit: "kJ/kg·°C", answer: "c", decimals: 2,
+          text: T("Metal parçanın öz ısısı kaç kJ/kg·°C'dir?", "What is the specific heat of the metal piece, in kJ/kg·°C?", "Wie groß ist die spezifische Wärmekapazität des Metallstücks in kJ/kg·°C?"),
+          partial: [{ points: 1, text: T("Metalin verdiği ısının suyun aldığı ısıya eşit olduğunu yazar.", "Writes that the heat given off by the metal equals the heat absorbed by the water.", "Schreibt, dass die vom Metall abgegebene Wärme gleich der vom Wasser aufgenommenen ist.") }],
+          solution: T("Isı kaybı yok: Q<sub>metal</sub> = Q<sub>su</sub> = {Qs:2} kJ. c = Q / (m·ΔT) = {Qs:2} / ({mm} · ({Tm} − {Td})) = {c:2} kJ/kg·°C.", "No heat loss: Q<sub>metal</sub> = Q<sub>water</sub> = {Qs:2} kJ. c = Q / (m·ΔT) = {Qs:2} / ({mm} · ({Tm} − {Td})) = {c:2} kJ/kg·°C.", "Keine Wärmeverluste: Q<sub>Metall</sub> = Q<sub>Wasser</sub> = {Qs:2} kJ. c = Q / (m·ΔT) = {Qs:2} / ({mm} · ({Tm} − {Td})) = {c:2} kJ/kg·°C.") },
+        { kind: "number", points: 2, unit: "J/°C", answer: "CJ", decimals: 1,
+          text: T("Metal parçanın ısı sığası kaç J/°C'dir?", "What is the heat capacity of the metal piece, in J/°C?", "Wie groß ist die Wärmekapazität des Metallstücks in J/°C?"),
+          solution: T("C = m·c = {mm} · {c:2} = {=mm*c:3} kJ/°C = {CJ:1} J/°C.", "C = m·c = {mm} · {c:2} = {=mm*c:3} kJ/°C = {CJ:1} J/°C.", "C = m·c = {mm} · {c:2} = {=mm*c:3} kJ/°C = {CJ:1} J/°C.") },
+        { kind: "select", points: 1,
+          text: T("Isıl denge kurulduğunda metal parçanın ve suyun sıcaklıkları için hangisi doğrudur?", "When thermal equilibrium has been reached, which statement about the temperatures of the metal piece and the water is correct?", "Welche Aussage über die Temperaturen von Metallstück und Wasser ist richtig, wenn das thermische Gleichgewicht erreicht ist?"),
+          options: [T("Metalin sıcaklığı suyunkinden yüksektir.", "The metal is hotter than the water.", "Das Metall ist wärmer als das Wasser."), T("İkisinin sıcaklığı eşittir.", "Both have the same temperature.", "Beide haben dieselbe Temperatur."), T("Suyun sıcaklığı metalinkinden yüksektir.", "The water is hotter than the metal.", "Das Wasser ist wärmer als das Metall.")],
+          answer: "2",
+          solution: T("Isı, sıcak cisimden soğuk cisme geçer ve sıcaklıklar eşitlenince akış durur: ısıl denge.", "Heat flows from the hot body to the cold body until the temperatures are equal, then the flow stops: thermal equilibrium.", "Wärme fließt vom heißen zum kalten Körper, bis die Temperaturen gleich sind; dann endet der Fluss: thermisches Gleichgewicht.") },
+        { kind: "text", points: 3,
+          text: T("Gerçek bir deneyde ölçülen öz ısı değeri, hesaplananın neden genellikle gerçek değerden farklı çıkar? İki nedeni, ısı alışverişi yönüyle ilişkilendirerek açıklayınız.", "Why does the specific heat measured in a real experiment usually differ from the true value? Explain two reasons, linking them to the direction of heat exchange.", "Warum weicht die in einem realen Versuch gemessene spezifische Wärmekapazität meist vom wahren Wert ab? Erkläre zwei Gründe und verbinde sie mit der Richtung des Wärmeaustauschs."),
+          model: T("Hesapta yalnızca metal ile su arasında ısı alışverişi olduğu varsayılır. Gerçekte metal parça suya aktarılırken ortama ısı kaybedilir (sıcak metal ve su çevreye ısı verir), kap ve termometre de bir miktar ısı alır. Bu yüzden suyun aldığı ısı, metalin verdiğinden küçük ölçülür ve bulunan öz ısı gerçek değerden farklı çıkar. Kayıpları azaltmak için yalıtımlı kalorimetre kabı kullanılır.", "The calculation assumes that heat is exchanged only between the metal and the water. In reality heat is lost to the surroundings while the metal is transferred (the hot metal and the water give heat to the environment), and the container and thermometer also absorb some heat. So the heat absorbed by the water is measured smaller than that given off by the metal and the specific heat found differs from the true value. An insulated calorimeter reduces the losses.", "Die Rechnung nimmt an, dass nur zwischen Metall und Wasser Wärme ausgetauscht wird. In Wirklichkeit geht beim Umsetzen des Metalls Wärme an die Umgebung verloren (das heiße Metall und das Wasser geben Wärme an die Umgebung ab), und Gefäß und Thermometer nehmen ebenfalls etwas Wärme auf. Die vom Wasser aufgenommene Wärme wird daher kleiner gemessen als die vom Metall abgegebene, und die ermittelte spezifische Wärmekapazität weicht vom wahren Wert ab. Ein isoliertes Kalorimeter verringert die Verluste."),
+          rubric: [
+            { points: 1, text: T("Ortama ısı kaybını bir neden olarak belirtir.", "Gives heat loss to the surroundings as one reason.", "Nennt den Wärmeverlust an die Umgebung als einen Grund.") },
+            { points: 1, text: T("Kabın/termometrenin ısı almasını ikinci neden olarak belirtir.", "Gives heat absorbed by the container/thermometer as a second reason.", "Nennt die Wärmeaufnahme von Gefäß/Thermometer als zweiten Grund.") },
+            { points: 1, text: T("Suyun aldığı ısının metalin verdiğinden küçük ölçüldüğünü (ısının sıcaktan soğuğa aktığını) ilişkilendirir.", "Links this to the water absorbing less heat than the metal gives off (heat flows from hot to cold).", "Verbindet dies damit, dass das Wasser weniger Wärme aufnimmt, als das Metall abgibt (Wärme fließt von warm nach kalt).") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 kalorimetre deneyi (kaynar suda ısıtılmış metal, 100 °C)
+          vars: { Tm: SAR([100]), ...ortak },
+          where: NEREDE,
+          text: X((w) => w("Bir öğrenci, kaynar suda ısıtılarak {Tm} °C'ye getirilmiş {mm} kg'lık bilinmeyen bir metal parçayı, {Ts} °C sıcaklıkta {ms} kg su dolu yalıtımlı bir kalorimetre kabına bırakıyor. Karıştırınca denge sıcaklığı {Td} °C ölçülüyor. ", "A student drops an unknown metal piece of {mm} kg, heated in boiling water to {Tm} °C, into an insulated calorimeter containing {ms} kg of water at {Ts} °C. After stirring, the equilibrium temperature is measured as {Td} °C. ", "Eine Schülerin gibt ein unbekanntes Metallstück von {mm} kg, das in kochendem Wasser auf {Tm} °C erhitzt wurde, in ein isoliertes Kalorimeter mit {ms} kg Wasser von {Ts} °C. Nach dem Rühren wird die Gleichgewichtstemperatur zu {Td} °C gemessen. ") + D2[w("tr", "en", "de")]),
+        },
+        { // k2 sahte mücevher denetimi (fırında ısıtılmış)
+          vars: { Tm: SAR([80, 90]), ...ortak },
+          where: NEREDE,
+          text: X((w) => w("Bir kuyumcu, değerini sınamak istediği {mm} kg'lık küçük bir metal heykeli sıcak hava kabininde {Tm} °C'ye kadar ısıtıp {Ts} °C sıcaklıkta {ms} kg su içeren bir kaba atıyor; birkaç dakika sonra su ve heykel {Td} °C'de dengeye geliyor. ", "A jeweller who wants to test the value of a small metal statuette of {mm} kg heats it in a hot-air cabinet to {Tm} °C and drops it into a vessel with {ms} kg of water at {Ts} °C; after a few minutes the water and the statuette reach equilibrium at {Td} °C. ", "Ein Juwelier, der den Wert einer kleinen Metallfigur von {mm} kg prüfen will, erhitzt sie im Heißluftschrank auf {Tm} °C und wirft sie in ein Gefäß mit {ms} kg Wasser von {Ts} °C; nach wenigen Minuten haben Wasser und Figur bei {Td} °C Gleichgewicht erreicht. ") + D2[w("tr", "en", "de")]),
+        },
+        { // k3 demirci kovası
+          vars: { Tm: SAR([90, 100]), ...ortak, mm: SAR([0.25, 0.4, 0.5]) },
+          where: NEREDE,
+          text: X((w) => w("Bir demirci çırağı, ocaktan çıkardığı ve {Tm} °C'ye kadar soğuduğunu ölçtüğü {mm} kg'lık bir metal parçayı, {Ts} °C sıcaklıkta {ms} kg su dolu bir kovaya daldırıyor. Su ve parça {Td} °C'de dengeye ulaşıyor. ", "A blacksmith's apprentice takes a metal piece of {mm} kg out of the forge, measures that it has cooled to {Tm} °C, and dips it into a bucket with {ms} kg of water at {Ts} °C. The water and the piece reach equilibrium at {Td} °C. ", "Ein Schmiedelehrling nimmt ein Metallstück von {mm} kg aus der Esse, misst, dass es auf {Tm} °C abgekühlt ist, und taucht es in einen Eimer mit {ms} kg Wasser von {Ts} °C. Wasser und Stück erreichen bei {Td} °C Gleichgewicht. ") + D2[w("tr", "en", "de")]),
+        },
+        { // k4 mutfak: sıcak metal kaşık/tencere kapağı
+          vars: { Tm: SAR([80, 90, 100]), ...ortak, mm: SAR([0.1, 0.2, 0.25]), ms: SAR([0.2, 0.25, 0.3, 0.4, 0.5]) },
+          where: NEREDE,
+          text: X((w) => w("Bir aşçı, kaynayan çorbadan çıkardığı {mm} kg'lık metal bir kepçenin sıcaklığını {Tm} °C olarak ölçüyor ve kepçeyi {Ts} °C sıcaklıkta {ms} kg su dolu bir kâseye bırakıyor. Su ve kepçe {Td} °C'de dengeye geliyor. ", "A cook measures the temperature of a {mm} kg metal ladle taken out of boiling soup as {Tm} °C and puts the ladle into a bowl with {ms} kg of water at {Ts} °C. The water and the ladle reach equilibrium at {Td} °C. ", "Ein Koch misst die Temperatur einer aus kochender Suppe genommenen Metallkelle von {mm} kg zu {Tm} °C und legt die Kelle in eine Schüssel mit {ms} kg Wasser von {Ts} °C. Wasser und Kelle erreichen bei {Td} °C Gleichgewicht. ") + D2[w("tr", "en", "de")]),
+        },
+        { // k5 soğuk su dolu akvaryum: sıcak metal çubuk
+          vars: { Tm: SAR([90, 100]), ...ortak, ms: SAR([0.3, 0.4, 0.5]), mm: SAR([0.2, 0.25, 0.4, 0.5]) },
+          where: NEREDE,
+          text: X((w) => w("Bir deney setinde, {Tm} °C'ye ısıtılmış {mm} kg'lık metal bir silindir, {Ts} °C sıcaklıkta {ms} kg su içeren küçük bir yalıtımlı kaba bırakılıyor ve sistem {Td} °C'de dengeye geliyor. ", "In an experiment kit, a {mm} kg metal cylinder heated to {Tm} °C is placed in a small insulated container holding {ms} kg of water at {Ts} °C, and the system reaches equilibrium at {Td} °C. ", "In einem Experimentierset wird ein auf {Tm} °C erhitzter Metallzylinder von {mm} kg in einen kleinen isolierten Behälter mit {ms} kg Wasser von {Ts} °C gegeben und das System erreicht bei {Td} °C Gleichgewicht. ") + D2[w("tr", "en", "de")]),
+        },
+      ],
+    });
+  }
+
   // __SON__
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
