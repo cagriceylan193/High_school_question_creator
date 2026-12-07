@@ -21,8 +21,8 @@
           answer: "sqrt(20 * h)", decimals: 0, unit: "m/s",
           distractors: ["sqrt(10 * h)", "10 * h", "20 * h", "sqrt(40 * h)"],
           figure: (v, f) => {
-            const s = f.svg(340, 170), hp = hpx(v.h, 22, 110), o = { x0: 20, x1: 320, yb: 150, h: hp, profil: "rampa", rw: 170, nesne: [{ x: 42, tur: "kaykay", et: "m" }], olcu: [{ x: 14, y1: 150 - hp, y2: 150, et: "h = " + f.n(v.h) + " m" }] };
-            s.add(f.kaykayYolu(o)); return s;
+            const s = f.svg(340, 170), hp = hpx(v.h, 22, 110), o = { x0: 20, x1: 320, yb: 150, h: hp, profil: "rampa", rw: 170, nesne: [{ x: 42, tur: "kaykay", et: "m" }], seviye: [{ y: 150 - hp, x1: 56, x2: 202 }], olcu: [{ x: 202, y1: 150 - hp, y2: 150, et: "" }] };
+            s.add(f.kaykayYolu(o), f.text(194, 150 - hp - 9, "h = " + f.n(v.h) + " m", { a: "end", cls: "mut", halo: true })); return s;
           },
           text: X((w) => w("Sürtünmesi önemsiz bir kaykay rampasının tepesinde, zeminden {h} m yükseklikte durgun hâlde bulunan çocuk kaykayıyla aşağı kayıyor. Rampanın dibinde (zeminde) çocuğun sürati kaç m/s olur? (g = 10 m/s²)",
             "A child standing at rest on a skateboard at the top of a frictionless ramp, {h} m above the ground, rolls down. What is the child's speed at the bottom of the ramp, in m/s? (g = 10 m/s²)",
@@ -78,8 +78,8 @@
           figure: (v, f) => {
             const s = f.svg(340, 170), hp = hpx(v.h, 5, 112), yb = 150;
             const o = { x0: 20, x1: 320, yb, h: hp, profil: "ozel", pts: [[20, yb - hp], [70, yb - hp * 0.82], [120, yb - hp * 0.4], [165, yb - 6], [200, yb], [320, yb]] };
-            o.nesne = [{ x: 30, tur: "kisi", et: "kayakçı" }]; o.olcu = [{ x: 14, y1: yb - hp, y2: yb, et: "h = " + f.n(v.h) + " m" }];
-            s.add(f.kaykayYolu(o)); return s;
+            o.nesne = [{ x: 30, tur: "kisi", et: "kayakçı" }]; o.seviye = [{ y: yb - hp, x1: 36, x2: 212 }]; o.olcu = [{ x: 212, y1: yb - hp, y2: yb, et: "" }];
+            s.add(f.kaykayYolu(o), f.text(204, yb - hp - 9, "h = " + f.n(v.h) + " m", { a: "end", cls: "mut", halo: true })); return s;
           },
           text: X((w) => w("Bir kayak pistinin başlangıç noktası, düz bölgeden {h} m yüksektedir. Kar ile kayak arasındaki sürtünmeyi ve hava direncini önemsemeyin. Başlangıçta durgun olan kayakçı pistten kayarak düz bölgeye indiğinde sürati kaç m/s olur? (g = 10 m/s²)",
             "The start of a ski run is {h} m above the flat section. Ignore friction between snow and skis and air resistance. A skier who starts at rest and slides down onto the flat section has what speed there, in m/s? (g = 10 m/s²)",
@@ -132,8 +132,8 @@
           answer: "sqrt(20 * (h - mu * d))", decimals: 0, unit: "m/s",
           distractors: ["sqrt(20 * h)", "sqrt(20 * h - mu * d)", "sqrt(20 * (h + mu * d))", "20 * (h - mu * d)"],
           figure: (v, f) => {
-            const s = f.svg(340, 200), hp = hpx(v.h, 14, 90), yb = 140, o = { x0: 20, x1: 320, yb, h: hp, profil: "rampa", rw: 110, nesne: [{ x: 34, tur: "kaykay", et: "m" }], olcu: [{ x: 14, y1: yb - hp, y2: yb, et: "h = " + f.n(v.h) + " m" }] };
-            s.add(f.kaykayYolu(o), purus(f, 160, 270, yb, "μ = " + f.n(v.mu), "d = " + f.n(v.d) + " m")); return s;
+            const s = f.svg(340, 200), hp = hpx(v.h, 14, 90), yb = 140, o = { x0: 20, x1: 320, yb, h: hp, profil: "rampa", rw: 110, nesne: [{ x: 34, tur: "kaykay", et: "m" }], seviye: [{ y: yb - hp, x1: 56, x2: 142 }], olcu: [{ x: 142, y1: yb - hp, y2: yb, et: "" }] };
+            s.add(f.kaykayYolu(o), f.text(134, yb - hp - 9, "h = " + f.n(v.h) + " m", { a: "end", cls: "mut", halo: true }), purus(f, 160, 270, yb, "μ = " + f.n(v.mu), "d = " + f.n(v.d) + " m")); return s;
           },
           text: X((w) => w("Şekildeki pistte rampa sürtünmesizdir; zemindeki {d} m uzunluğundaki bölgede kinetik sürtünme katsayısı {mu} olarak verilmiştir. Rampanın tepesinden (zeminden {h} m yüksekten) durgun hâlde bırakılan kaykaycı pürüzlü bölgeyi geçtikten sonra kaç m/s süratle ilerler? (g = 10 m/s²)",
             "In the track shown the ramp is frictionless; on the {d} m long section of the floor the coefficient of kinetic friction is {mu}. A skateboarder released from rest at the top of the ramp ({h} m above the floor) moves at what speed after crossing the rough section, in m/s? (g = 10 m/s²)",
@@ -187,8 +187,8 @@
           answer: "h / x", decimals: 2, unit: "",
           distractors: ["x / h", "2 * h / x", "h / (2 * x)", "h * x"],
           figure: (v, f) => {
-            const s = f.svg(340, 200), hp = hpx(v.h, 12, 100), yb = 140, o = { x0: 20, x1: 320, yb, h: hp, profil: "rampa", rw: 120, nesne: [{ x: 36, tur: "kisi" }], olcu: [{ x: 14, y1: yb - hp, y2: yb, et: "h = " + f.n(v.h) + " m" }] };
-            s.add(f.kaykayYolu(o), f.dimH(140, 310, yb + 24, "x = " + f.n(v.x) + " m", false, true)); return s;
+            const s = f.svg(340, 200), hp = hpx(v.h, 12, 100), yb = 140, o = { x0: 20, x1: 320, yb, h: hp, profil: "rampa", rw: 120, nesne: [{ x: 36, tur: "kisi" }], seviye: [{ y: yb - hp, x1: 44, x2: 152 }], olcu: [{ x: 152, y1: yb - hp, y2: yb, et: "" }] };
+            s.add(f.kaykayYolu(o), f.text(144, yb - hp - 9, "h = " + f.n(v.h) + " m", { a: "end", cls: "mut", halo: true }), f.dimH(140, 310, yb + 24, "x = " + f.n(v.x) + " m", false, true)); return s;
           },
           text: X((w) => w("Çocuk, zeminden {h} m yükseklikteki sürtünmesiz bir kızak yamacının tepesinden durgun hâlde kayıyor ve yamacın dibinden sonra düz zeminde {x} m kayıp duruyor. Düz zemin ile kızak arasındaki kinetik sürtünme katsayısı kaçtır? (g = 10 m/s²)",
             "A child slides from rest from the top of a frictionless sledding slope {h} m above the ground and, after the bottom of the slope, slides {x} m along level ground before stopping. What is the coefficient of kinetic friction between the sled and the level ground? (g = 10 m/s²)",
