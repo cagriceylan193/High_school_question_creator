@@ -736,6 +736,9 @@
     for (const ex of tpl.distractors || []) {
       if (opts.length >= n) break;
       const v = key(evaluate(ex, scope));
+      // celdiriciIsaret (yalnız yeni kalıplar): cevapla aynı işaretli olmayan (yuvarlama artığı 0, ters işaret) çeldirici
+      // alınmaz; bilinçli "0" çeldirici ifadesi korunur.
+      if ((tpl.celdiriciIsaret || (tpl.base && tpl.base.celdiriciIsaret)) && !keepSign(v) && String(ex).trim() !== "0") continue;
       if (Number.isFinite(v) && !seen.has(v)) { seen.add(v); opts.push(v); }
     }
     // Yeterli çeldirici yoksa doğru cevaba yakın değerler üret.

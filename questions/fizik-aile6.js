@@ -5,6 +5,7 @@
 // Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız çözümle (tools/solvers-aile6.js) yeniden hesaplar.
 (function () {
   "use strict";
+  const T0 = QB.templates.length;
   const { X, FC } = QB.ORTAK;
   const dist = (exprs, k) => {
     const f = Math.pow(10, k), out = [];
@@ -1368,4 +1369,6 @@
       ],
     });
   }
+  // çeldiricide cevapla aynı işaretli olmayan değer (0, ters işaret) çıkmasın (engine.js buildChoices)
+  QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

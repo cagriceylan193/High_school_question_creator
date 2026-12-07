@@ -3,6 +3,7 @@
 // tools/dogruluk.js bağımsız çözümle (tools/solvers-aile7.js) yeniden hesaplar. g = 10 m/s².
 (function () {
   "use strict";
+  const T0 = QB.templates.length;
   const { X, L3, FC } = QB.ORTAK;
   // yardımcı: vadi profilinde yüksekliği hp (px) olan noktanın x'i (side: -1 sol, +1 sağ)
   const vadiX = (o, hp, side) => (o.x0 + o.x1) / 2 + side * ((o.x1 - o.x0) / 2) * Math.sqrt(hp / o.h);
@@ -1123,4 +1124,6 @@
     });
   }
 
+  // çeldiricide cevapla aynı işaretli olmayan değer (0, ters işaret) çıkmasın (engine.js buildChoices)
+  QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

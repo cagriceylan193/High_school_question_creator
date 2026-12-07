@@ -3,6 +3,7 @@
 // tools/dogruluk.js bağımsız çözümle (tools/solvers-aile8.js) yeniden hesaplar.
 (function () {
   "use strict";
+  const T0 = QB.templates.length;
 
   const { X, FC, L3 } = QB.ORTAK;
   const pk = (rows, i) => "pick(p, " + rows.map((r) => r[i]).join(", ") + ")"; // p. satırın i. sütunu
@@ -378,4 +379,6 @@
       ],
     });
   }
+  // çeldiricide cevapla aynı işaretli olmayan değer (0, ters işaret) çıkmasın (engine.js buildChoices)
+  QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
