@@ -719,6 +719,73 @@
     });
   }
 
+
+  // ======================= ISI (9. sınıf, açık uçlu) =======================
+  // ---------- I1) Elektrikli ısıtıcı: kaynama süresi ve buharlaşan su ----------
+  {
+    const T = (tr, en, de) => L3(tr, en, de);
+    const D1 = X((w) => w("(c<sub>su</sub> = 4,2 kJ/kg·°C; suyun buharlaşma ısısı L<sub>b</sub> = 2250 kJ/kg; normal basınç, ısı kaybı yoktur.) Buna göre aşağıdaki soruları cevaplayınız.",
+      "(c<sub>water</sub> = 4.2 kJ/kg·°C; latent heat of vaporization of water L<sub>v</sub> = 2250 kJ/kg; normal pressure, no heat loss.) Answer the following questions.",
+      "(c<sub>Wasser</sub> = 4,2 kJ/kg·°C; Verdampfungswärme von Wasser L<sub>v</sub> = 2250 kJ/kg; Normaldruck, keine Wärmeverluste.) Beantworte die folgenden Fragen."));
+    QB.add({
+      id: "yazili-isi-isitici-su-kaynama-buharlasma", subject: "fizik", topic: "isi", grade: 9, level: 2,
+      outcome: "FİZ.9.4.3", type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "kJ", answer: "Q1", decimals: 1,
+          text: T("Su {T0} °C'den kaynama sıcaklığı olan 100 °C'ye çıkarken kaç kJ ısı alır?", "How much heat, in kJ, does the water absorb while warming from {T0} °C to its boiling point of 100 °C?", "Wie viel Wärme in kJ nimmt das Wasser beim Erwärmen von {T0} °C auf den Siedepunkt von 100 °C auf?"),
+          partial: [{ points: 1, text: T("Q = m·c·ΔT bağıntısını doğru yazar.", "Writes Q = m·c·ΔT correctly.", "Schreibt Q = m·c·ΔT richtig auf.") }],
+          solution: T("Q<sub>1</sub> = m·c·ΔT = {m} · 4,2 · (100 − {T0}) = {Q1:1} kJ.", "Q<sub>1</sub> = m·c·ΔT = {m} · 4.2 · (100 − {T0}) = {Q1:1} kJ.", "Q<sub>1</sub> = m·c·ΔT = {m} · 4,2 · (100 − {T0}) = {Q1:1} kJ.") },
+        { kind: "number", points: 2, unit: T("s", "s", "s"), answer: "ts", decimals: 0,
+          text: T("Isıtıcı {P} W gücünde çalıştığına göre su kaç saniyede kaynamaya başlar?", "The heater works at a power of {P} W. After how many seconds does the water start to boil?", "Die Heizung arbeitet mit einer Leistung von {P} W. Nach wie vielen Sekunden beginnt das Wasser zu sieden?"),
+          solution: T("t = Q / P = {Q1:1} · 1000 / {P} = {ts:0} s.", "t = Q / P = {Q1:1} · 1000 / {P} = {ts:0} s.", "t = Q / P = {Q1:1} · 1000 / {P} = {ts:0} s.") },
+        { kind: "number", points: 3, unit: "g", answer: "mb", decimals: 0,
+          text: T("Su kaynamaya başladıktan sonra ısıtıcı {t2} dakika daha aynı güçle çalışıyor. Bu sürede kaç gram su buharlaşır?", "After the water has started to boil the heater runs for another {t2} minutes at the same power. How many grams of water evaporate in this time?", "Nachdem das Wasser zu sieden begonnen hat, läuft die Heizung noch {t2} Minuten mit derselben Leistung. Wie viel Gramm Wasser verdampfen in dieser Zeit?"),
+          partial: [{ points: 1, text: T("Bu sürede verilen ısıyı P·t ile hesaplar.", "Calculates the heat supplied in this time as P·t.", "Berechnet die in dieser Zeit zugeführte Wärme als P·t.") }, { points: 1, text: T("Hâl değişiminde Q = m·L bağıntısını kullanır.", "Uses Q = m·L for the change of state.", "Verwendet Q = m·L für den Phasenübergang.") }],
+          solution: T("Q = P·t = {P} · {t2} · 60 = {=P*t2*60:0} J = {=P*t2*60/1000:1} kJ. m = Q / L<sub>b</sub> = {=P*t2*60/1000:1} / 2250 = {=P*t2*60/1000/2250:3} kg = {mb:0} g.", "Q = P·t = {P} · {t2} · 60 = {=P*t2*60:0} J = {=P*t2*60/1000:1} kJ. m = Q / L<sub>v</sub> = {=P*t2*60/1000:1} / 2250 = {=P*t2*60/1000/2250:3} kg = {mb:0} g.", "Q = P·t = {P} · {t2} · 60 = {=P*t2*60:0} J = {=P*t2*60/1000:1} kJ. m = Q / L<sub>v</sub> = {=P*t2*60/1000:1} / 2250 = {=P*t2*60/1000/2250:3} kg = {mb:0} g.") },
+        { kind: "select", points: 1,
+          text: T("Su kaynarken (buharlaşırken) ısıtıcı çalışmaya devam ediyorsa kalan suyun sıcaklığı nasıl değişir?", "While the water is boiling (evaporating) and the heater keeps running, how does the temperature of the remaining water change?", "Wie ändert sich die Temperatur des restlichen Wassers, während es siedet (verdampft) und die Heizung weiterläuft?"),
+          options: [T("100 °C'nin üzerine çıkar", "Rises above 100 °C", "Steigt über 100 °C"), T("100 °C'de sabit kalır", "Stays constant at 100 °C", "Bleibt konstant bei 100 °C"), T("100 °C'nin altına düşer", "Falls below 100 °C", "Fällt unter 100 °C")],
+          answer: "2",
+          solution: T("Saf madde hâl değiştirirken sıcaklığı sabit kalır; verilen ısı sıcaklığı değil, hâli (potansiyel enerjiyi) değiştirir.", "A pure substance keeps a constant temperature while it changes state; the supplied heat changes the state (potential energy), not the temperature.", "Ein reiner Stoff behält beim Phasenübergang seine Temperatur; die zugeführte Wärme ändert den Zustand (potentielle Energie), nicht die Temperatur.") },
+        { kind: "text", points: 3,
+          text: T("Kaynama sırasında ısıtıcı ısı vermeye devam ettiği hâlde suyun sıcaklığının neden artmadığını, bu ısının ne için kullanıldığını açıklayınız.", "Explain why the temperature of the water does not rise while boiling even though the heater keeps supplying heat, and what this heat is used for.", "Erkläre, warum die Temperatur des Wassers beim Sieden nicht steigt, obwohl die Heizung weiter Wärme liefert, und wofür diese Wärme verwendet wird."),
+          model: T("Kaynama sırasında verilen ısı, su taneciklerinin ortalama kinetik enerjisini (sıcaklığı) artırmaz; tanecikler arasındaki bağları koparıp sıvı tanecikleri gaz hâline geçirmek için kullanılır, yani taneciklerin potansiyel enerjisini artırır. Bu yüzden sıcaklık 100 °C'de sabit kalır, iç enerji ise artar.", "During boiling the heat supplied does not raise the average kinetic energy (temperature) of the water particles; it is used to break the bonds between the particles and turn the liquid into gas, i.e. it raises their potential energy. So the temperature stays at 100 °C while the internal energy increases.", "Beim Sieden erhöht die zugeführte Wärme nicht die mittlere kinetische Energie (Temperatur) der Wasserteilchen; sie wird verwendet, um die Bindungen zwischen den Teilchen zu lösen und die Flüssigkeit in Gas zu verwandeln, erhöht also ihre potentielle Energie. Die Temperatur bleibt deshalb bei 100 °C, die innere Energie nimmt zu."),
+          rubric: [
+            { points: 1, text: T("Sıcaklığın taneciklerin ortalama kinetik enerjisiyle ilgili olduğunu ve kaynamada değişmediğini belirtir.", "States that temperature relates to the average kinetic energy of the particles and does not change during boiling.", "Gibt an, dass die Temperatur mit der mittleren kinetischen Energie der Teilchen zusammenhängt und sich beim Sieden nicht ändert.") },
+            { points: 1, text: T("Isının tanecikler arası bağları koparmak (hâl değiştirmek) için harcandığını söyler.", "Says that the heat is used to break the bonds between particles (to change state).", "Sagt, dass die Wärme zum Lösen der Bindungen zwischen den Teilchen (zum Phasenübergang) verwendet wird.") },
+            { points: 1, text: T("İç enerjinin (potansiyel enerjinin) arttığını belirtir.", "States that the internal energy (potential energy) increases.", "Gibt an, dass die innere Energie (potentielle Energie) zunimmt.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 ev çaydanlığı
+          vars: { m: { values: [1, 1.5, 2] }, T0: { values: [15, 20, 25] }, P: { values: [1500, 1800, 2250] }, t2: { values: [2, 3, 4, 5] }, Q1: "m * 4.2 * (100 - T0)", ts: "Q1 * 1000 / P", mb: "P * t2 * 60 / 2250" },
+          where: ["abs(ts - round(ts)) < 0.000001", "mb < m * 1000 * 0.4"],
+          text: X((w) => w("Bir ev çaydanlığına {T0} °C sıcaklıkta {m} kg musluk suyu konuyor ve çaydanlık içindeki elektrikli ısıtıcı açılıyor; çaydanlığın kapağı açıktır. ", "{m} kg of tap water at {T0} °C is poured into a kettle and its built-in electric heater is switched on; the lid is open. ", "In einen Wasserkocher werden {m} kg Leitungswasser von {T0} °C gefüllt und die eingebaute elektrische Heizung eingeschaltet; der Deckel ist offen. ") + D1[w("tr", "en", "de")]),
+        },
+        { // k2 laboratuvar beheri
+          vars: { m: { values: [0.2, 0.3, 0.4, 0.5] }, T0: { values: [20, 25] }, P: { values: [300, 450, 600] }, t2: { values: [5, 10, 15] }, Q1: "m * 4.2 * (100 - T0)", ts: "Q1 * 1000 / P", mb: "P * t2 * 60 / 2250" },
+          where: ["abs(ts - round(ts)) < 0.000001", "mb < m * 1000 * 0.5"],
+          text: X((w) => w("Fizik laboratuvarında bir öğrenci, içinde {T0} °C sıcaklıkta {m} kg saf su bulunan açık bir beheri, daldırma tipi bir elektrikli ısıtıcıyla ısıtıyor. ", "In the physics lab a student heats an open beaker containing {m} kg of pure water at {T0} °C with an immersion electric heater. ", "Im Physiklabor erhitzt ein Schüler ein offenes Becherglas mit {m} kg reinem Wasser von {T0} °C mit einem elektrischen Tauchsieder. ") + D1[w("tr", "en", "de")]),
+        },
+        { // k3 hastane sterilizatör kazanı
+          vars: { m: { values: [3, 4, 5] }, T0: { values: [20, 25] }, P: { values: [2250, 3000] }, t2: { values: [4, 6, 8] }, Q1: "m * 4.2 * (100 - T0)", ts: "Q1 * 1000 / P", mb: "P * t2 * 60 / 2250" },
+          where: ["abs(ts - round(ts)) < 0.000001", "mb < m * 1000 * 0.4"],
+          text: X((w) => w("Bir sağlık merkezinde alet sterilizasyonu için kullanılan açık su kazanına {T0} °C sıcaklıkta {m} kg su doldurulup elektrikli ısıtıcı çalıştırılıyor. ", "At a health centre, {m} kg of water at {T0} °C is poured into an open water tank used for sterilising instruments and the electric heater is switched on. ", "In einem Gesundheitszentrum werden {m} kg Wasser von {T0} °C in einen offenen Wasserkessel zur Sterilisation von Instrumenten gefüllt und die elektrische Heizung eingeschaltet. ") + D1[w("tr", "en", "de")]),
+        },
+        { // k4 kamp: küçük seyyar su ısıtıcısı
+          vars: { m: { values: [0.5, 0.75, 1] }, T0: { values: [10, 15, 20] }, P: { values: [600, 900, 1200] }, t2: { values: [3, 5, 6] }, Q1: "m * 4.2 * (100 - T0)", ts: "Q1 * 1000 / P", mb: "P * t2 * 60 / 2250" },
+          where: ["abs(ts - round(ts)) < 0.000001", "mb < m * 1000 * 0.5"],
+          text: X((w) => w("Bir karavan seyahatinde, akarsudan alınan {T0} °C sıcaklıkta {m} kg su küçük bir seyyar elektrikli su ısıtıcısına konuyor; ısıtıcı açık kapla çalışıyor. ", "On a caravan trip, {m} kg of stream water at {T0} °C is put into a small portable electric water heater that works with an open lid. ", "Auf einer Wohnwagenreise werden {m} kg Bachwasser von {T0} °C in einen kleinen tragbaren elektrischen Wassererhitzer gefüllt, der mit offenem Deckel arbeitet. ") + D1[w("tr", "en", "de")]),
+        },
+        { // k5 kafe buhar makinesi kazanı
+          vars: { m: { values: [1, 2, 3] }, T0: { values: [10, 15, 20] }, P: { values: [1500, 2250, 3000] }, t2: { values: [2, 3, 4] }, Q1: "m * 4.2 * (100 - T0)", ts: "Q1 * 1000 / P", mb: "P * t2 * 60 / 2250" },
+          where: ["abs(ts - round(ts)) < 0.000001", "mb < m * 1000 * 0.4"],
+          text: X((w) => w("Bir kafenin köpük ve buhar makinesinin açık kazanına {T0} °C sıcaklıkta {m} kg su konuyor; kazandaki elektrikli ısıtıcı çalıştırılıyor. ", "{m} kg of water at {T0} °C is put into the open boiler of a café's steam-and-froth machine and the electric heater in the boiler is switched on. ", "In den offenen Kessel der Dampf- und Schaummaschine eines Cafés werden {m} kg Wasser von {T0} °C gefüllt und die elektrische Heizung im Kessel eingeschaltet. ") + D1[w("tr", "en", "de")]),
+        },
+      ],
+    });
+  }
+
   // __SON__
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

@@ -128,5 +128,22 @@ S["yazili-kure-elektron-sayisi-dokunma-topraklama"] = (() => {
   } };
 })();
 
+S["yazili-isi-isitici-su-kaynama-buharlasma"] = (() => {
+  // bağımsız: enerji dengesi saniye saniye benzetilir (her saniye P joule verilir); önce ısınma, sonra buharlaşma
+  const sim = (s) => {
+    let T = s.T0, E = 0, t = 0, kalan = s.m * 1000; // kalan: g su
+    const c = 4200, Lb = 2250000; // J/kg°C, J/kg
+    while (T < 100 - 1e-9) { const dT = (s.P) / (s.m * c); if (T + dT >= 100) { const f = (100 - T) / dT; t += f; T = 100; } else { T += dT; t += 1; } }
+    const ts = t;
+    const mbuhar = (s.P * s.t2 * 60) / Lb * 1000; // g
+    return { ts, mb: mbuhar, Q1: s.m * c * (100 - s.T0) / 1000 };
+  };
+  return { parts: {
+    0: (s) => sim(s).Q1,
+    1: (s) => Math.round(sim(s).ts),
+    2: (s) => sim(s).mb,
+  } };
+})();
+
 // __SOLVERS__
 module.exports = S;
