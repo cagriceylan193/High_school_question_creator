@@ -446,11 +446,11 @@
   // ---------- Aile "hareket-kalkis" (11 | hareket, orta): ters soru — durgun kalkan araç aynı noktadan sabit hızlı araca yetişir (t = 2v/a, x = 2v²/a) ----------
   {
     // sahne: iki şeritli yol; üst şerit sabit hızlı araç, alt şerit durgun kalkan araç, aynı çizgiden. o: {e1, e2 (araç adları), v (etiket), a (etiket), x (ölçü etiketi), tur2}
-    const yetis = (f, o) => f.svg(340, 190).add(f.bagil({ x1: 10, x2: 330, y0: 70, araclar: [{ x: 22, serit: 0, et: "", v: o.e1 + " · " + o.v, yon: 1, tur: o.tur1 }, { x: 22, serit: 1, et: o.e2, v: o.a, yon: 1, tur: o.tur2 }], olcu: [{ xa: 45, xb: 290, serit: 1, et: o.x }] }));
+    const yetis = (f, o) => f.svg(340, 190).add(f.bagil({ x1: 10, x2: 330, y0: 70, araclar: [{ x: 22, serit: 0, et: "", v: o.e1 + " · " + o.v, yon: 1, tur: o.tur1 }, { x: 22, serit: 1, et: o.e2, v: o.a, yon: 1, tur: o.tur2 }], olcu: o.x ? [{ xa: 45, xb: 290, serit: 1, et: o.x }] : [] }));
     // arkada sabit hızlı araç (üst şerit), önde durgun kalkan araç (alt şerit); aralarındaki d ölçekli. o: {eA, eB, v, a, d, dEt}
     const arkaOnde = (f, o) => {
       const lx = 20 + Math.round(40 + Math.min(o.d, 300) / 300 * 150);
-      return f.svg(340, 190).add(f.bagil({ x1: 10, x2: 330, y0: 70, araclar: [{ x: 20, serit: 0, et: "", v: o.eA + " · " + o.v, yon: 1 }, { x: lx, serit: 1, et: o.eB, v: o.a, yon: 1, tur: "bus" }], olcu: [{ xa: 43, xb: lx + 23, serit: 1, et: o.dEt }] }));
+      return f.svg(340, 190).add(f.bagil({ x1: 10, x2: 330, y0: 70, araclar: [{ x: 20, serit: 0, et: "", v: o.eA + " · " + o.v, yon: 1 }, { x: lx, serit: 1, et: o.eB, v: o.a, yon: 1, tur: "bus", vSag: true }], olcu: [{ xa: 43, xb: lx + 23, serit: 1, et: o.dEt }] }));
     };
     const ortak = { t: "2 * v / a", x: "v * t" };
     const var1 = { v: { values: [10, 15, 20, 25] }, a: { values: [1, 2, 2.5, 4, 5] }, ...ortak };
@@ -464,7 +464,7 @@
           vars: var1, where: wh,
           answer: "a", decimals: 1, unit: "m/s²",
           distractors: ["v / t", "2 * v * t", "v * v / t", "v / (2 * t)"],
-          figure: (v, f) => yetis(f, { e1: FC(f, "otomobil", "car", "Auto"), e2: FC(f, "polis", "police", "Polizei"), v: "v = " + f.$("v") + " m/s", a: "a = ?", x: "x = ?" }),
+          figure: (v, f) => yetis(f, { e1: FC(f, "otomobil", "car", "Auto"), e2: FC(f, "polis", "police", "Polizei"), v: "v = " + f.$("v") + " m/s", a: "a = ?" }),
           text: X((w) => w("Bir otomobil, durmakta olan bir polis aracının yanından {v} m/s sabit hızla geçiyor; aynı anda polis aracı da durgun halden sabit ivmeyle harekete geçiyor ve otomobile {t} s sonra yetişiyor. Polis aracının ivmesi kaç m/s²'dir?",
             "A car passes a stationary police car at a constant {v} m/s; at that instant the police car starts from rest with a constant acceleration and catches the car {t} s later. What is the acceleration of the police car, in m/s²?",
             "Ein Auto fährt mit konstant {v} m/s an einem stehenden Polizeiwagen vorbei; im selben Moment fährt der Polizeiwagen aus der Ruhe mit konstanter Beschleunigung an und holt das Auto {t} s später ein. Wie groß ist die Beschleunigung des Polizeiwagens in m/s²?")),

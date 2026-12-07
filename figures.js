@@ -1609,7 +1609,7 @@
       const yb = c.serit ? y1 : o.y0, w = c.w || 46, L = 34, ya = yb - (c.tur !== "bus" && c.et ? 50 : 38);
       g += c.tur === "bus" ? F.rect(c.x, yb - 26, w, 22, "obj", 3) + F.circle(c.x + w * 0.22, yb - 2, 5) + F.circle(c.x + w * 0.78, yb - 2, 5) + (c.et ? F.text(c.x + w / 2, yb - 15, c.et, { halo: true }) : "") : F.car(c.x, yb, w, c.et);
       if (c.yon) g += F.arrow(c.x + w / 2 - c.yon * L / 2, ya, c.x + w / 2 + c.yon * L / 2, ya, "acc", 8);
-      if (c.v) g += F.text(c.x + w / 2, ya - 10, c.v, { cls: "b", halo: true });
+      if (c.v) g += c.vSag ? F.text(c.x + w + 6, yb - 15, c.v, { cls: "b", a: "start", halo: true }) : F.text(c.x + w / 2, ya - 10, c.v, { cls: "b", halo: true }); // vSag: etiket aracın sağında (şerit ayırıcıya binmesin)
     }
     if (o.gozlemci) g += F.kisi(o.gozlemci.x, y1 + 8 + 38, 36, 1) + F.line(o.gozlemci.x - 14, y1 + 8 + 38, o.gozlemci.x + 14, y1 + 8 + 38, "thin") + (o.gozlemci.et ? F.text(o.gozlemci.x + 26, y1 + 8 + 24, o.gozlemci.et, { a: "start", halo: true }) : "");
     for (const m of o.olcu || []) g += F.dimH(m.xa, m.xb, (m.serit ? y1 : o.y0) + 14, m.et, true, true);
