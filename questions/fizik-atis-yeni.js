@@ -105,7 +105,7 @@
         where: DW("t1 + d / 2", ["d / 2", "t1 + d", "2 * t1 + d", "(t1 + d) / 2"]),
         answer: "t1 + d / 2",
         distractors: ["d / 2", "t1 + d", "2 * t1 + d", "(t1 + d) / 2"],
-        figure: (v, f) => dikey(f, { t1: v.t1, t2: v.t2, obj: "direk", g: "g = 1,6 m/s²" }),
+        figure: (v, f) => dikey(f, { t1: v.t1, t2: v.t2, obj: "direk", g: "g = " + f.n(1.6, 1) + " m/s²" }),
         text: X((w) => w("Ay yüzeyinde (g ≈ 1,6 m/s²) bir astronot golf topunu düşey yukarı vuruyor. Top, bayrak direğine konmuş bir işaretin hizasından vuruştan {t1} s sonra yükselirken, {t2} s sonra inerken geçiyor. Top, vuruştan kaç saniye sonra en yüksek noktasına ulaşır?",
           "On the Moon's surface (g ≈ 1.6 m/s²) an astronaut hits a golf ball vertically upwards. The ball passes a mark on a flagpole {t1} s after the stroke on the way up and {t2} s after the stroke on the way down. How many seconds after the stroke does the ball reach its highest point?",
           "Auf der Mondoberfläche (g ≈ 1,6 m/s²) schlägt ein Astronaut einen Golfball senkrecht nach oben. Der Ball passiert eine Markierung an einer Fahnenstange {t1} s nach dem Schlag beim Aufstieg und {t2} s nach dem Schlag beim Abstieg. Wie viele Sekunden nach dem Schlag erreicht der Ball seinen höchsten Punkt?")),
@@ -184,7 +184,7 @@
         where: DW("0.8 * (2 * t1 + d)", ["10 * (t1 + d / 2)", "1.6 * t1", "1.6 * t2", "0.8 * d"]),
         answer: "0.8 * (2 * t1 + d)", decimals: 1,
         distractors: ["10 * (t1 + d / 2)", "1.6 * t1", "1.6 * t2", "0.8 * d"],
-        figure: (v, f) => dikey(f, { t1: v.t1, t2: v.t2, obj: "direk", g: "g = 1,6 m/s²" }),
+        figure: (v, f) => dikey(f, { t1: v.t1, t2: v.t2, obj: "direk", g: "g = " + f.n(1.6, 1) + " m/s²" }),
         text: X((w) => w("Ay yüzeyinde bir astronot golf topunu düşey yukarı vuruyor. Top, bayrak direğindeki bir işaretin hizasından vuruştan {t1} s sonra yükselirken, {t2} s sonra inerken geçiyor. Ay'daki çekim ivmesi 1,6 m/s² olduğuna göre topun ilk hızı kaç m/s'dir?",
           "On the Moon an astronaut hits a golf ball vertically upwards. The ball passes a mark on a flagpole {t1} s after the stroke on the way up and {t2} s after the stroke on the way down. With a lunar gravitational acceleration of 1.6 m/s², what is the initial speed of the ball, in m/s?",
           "Auf dem Mond schlägt ein Astronaut einen Golfball senkrecht nach oben. Der Ball passiert eine Markierung an einer Fahnenstange {t1} s nach dem Schlag beim Aufstieg und {t2} s nach dem Schlag beim Abstieg. Wie groß ist die Anfangsgeschwindigkeit des Balls in m/s bei einer Fallbeschleunigung von 1,6 m/s² auf dem Mond?")),
@@ -228,7 +228,7 @@
     const vagon = (x, ghost) => [f.rect(x, gy - 8 - hv, W, hv, ghost ? "thin" : "ln", 2), f.circle(x + 18, gy - 4, 4), f.circle(x + W - 18, gy - 4, 4)].join("");
     s.add(f.line(10, gy, 330, gy, "ln"), vagon(x0, false), vagon(x0 + xm, true),
       f.path(`M ${x0 + W / 2} ${gy - 8 - 1.2 * k} Q ${x0 + W / 2 + xm / 2} ${gy - 8 - 1.2 * k - 2 * o.H * k} ${x0 + W / 2 + xm} ${gy - 8 - 1.2 * k}`, "plot"),
-      f.dimH(x0 + W / 2, x0 + W / 2 + xm, gy + 14, "x = ?", true, true), f.arrow(x0 + 8, gy - 8 - hv - 10, x0 + 8 + 36, gy - 8 - hv - 10, "acc", 8), f.text(x0 + 8 + 18, gy - 8 - hv - 22, "u = " + f.$("u") + " km/sa", { cls: "b", halo: true }));
+      f.dimH(x0 + W / 2, x0 + W / 2 + xm, gy + 14, "x = ?", true, true), f.arrow(x0 + 8, gy - 8 - hv - 10, x0 + 8 + 36, gy - 8 - hv - 10, "acc", 8), f.text(x0 + 8 + 18, gy - 8 - hv - 22, "u = " + f.$("u") + " " + f.t({ tr: "km/sa", en: "km/h", de: "km/h" }), { cls: "b", halo: true }));
     return s;
   }
   QB.add({
@@ -284,7 +284,7 @@
         where: DW("1.85 * d", ["3.7 * (t1 + d / 2)", "3.7 * d", "3.7 * t1", "5 * d"]),
         answer: "1.85 * d", unit: "m/s",
         distractors: ["3.7 * (t1 + d / 2)", "3.7 * d", "3.7 * t1", "5 * d"],
-        figure: (v, f) => dikey(f, { t1: v.t1, t2: v.t2, obj: "kapi", g: "g = 3,7 m/s²", ek: () => "" }),
+        figure: (v, f) => dikey(f, { t1: v.t1, t2: v.t2, obj: "kapi", g: "g = " + f.n(3.7, 1) + " m/s²", ek: () => "" }),
         text: X((w) => w("Mars yüzeyinde (g ≈ 3,7 m/s²) düşey yukarı fırlatılan küçük bir sonda, aracın ışık kapısından fırlatıldıktan {t1} s sonra yükselirken, {t2} s sonra inerken geçiyor. Sondanın ışık kapısından geçerken sürati kaç m/s'dir? (Atmosfer etkisi yoktur.)",
           "A small probe launched vertically upwards on the surface of Mars (g ≈ 3.7 m/s²) passes the vehicle's light gate {t1} s after launch on the way up and {t2} s after launch on the way down. What is the probe's speed as it passes the light gate, in m/s? (No atmospheric effects.)",
           "Eine kleine Sonde, die auf der Marsoberfläche (g ≈ 3,7 m/s²) senkrecht nach oben abgeschossen wird, passiert die Lichtschranke des Fahrzeugs {t1} s nach dem Abschuss beim Aufstieg und {t2} s nach dem Abschuss beim Abstieg. Wie groß ist die Geschwindigkeit der Sonde beim Passieren der Lichtschranke, in m/s? (Keine Atmosphäre.)")),
@@ -365,7 +365,7 @@
       },
       { // k4 Ay golf
         vars: yzVars([2, 3, 4], [2, 4, 6], 1.6),
-        figure: (v, f) => dikey(f, { t1: v.t1, t2: v.t2, obj: "direk", g: "g = 1,6 m/s²" }),
+        figure: (v, f) => dikey(f, { t1: v.t1, t2: v.t2, obj: "direk", g: "g = " + f.n(1.6, 1) + " m/s²" }),
         text: X((w) => w("Ay yüzeyinde bir astronot golf topunu düşey yukarı vuruyor. Top, bayrak direğindeki bir işaretin hizasından vuruştan {t1} s sonra yükselirken, {t2} s sonra inerken geçiyor. Ay'daki çekim ivmesini g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "On the Moon an astronaut hits a golf ball vertically upwards. The ball passes a mark on a flagpole {t1} s after the stroke on the way up and {t2} s after the stroke on the way down. Taking the lunar gravitational acceleration as g = {g} m/s², answer the following questions.", "Auf dem Mond schlägt ein Astronaut einen Golfball senkrecht nach oben. Der Ball passiert eine Markierung an einer Fahnenstange {t1} s nach dem Schlag beim Aufstieg und {t2} s nach dem Schlag beim Abstieg. Beantworte die folgenden Fragen mit der Mondfallbeschleunigung g = {g} m/s²."))
       },
       { // k5 tren vagonu
@@ -459,7 +459,7 @@
         where: DW("1.6 * t / v0", ["10 * t / v0", "v0 / (1.6 * t)", "1.6 * t * v0", "t / v0"]),
         answer: "1.6 * t / v0",
         distractors: ["10 * t / v0", "v0 / (1.6 * t)", "1.6 * t * v0", "t / v0"],
-        figure: (v, f) => hizFig(f, { vx: v.v0, vy0: 0, g: 1.6, T: 10, t: v.t, h0: v.hh, et: "t = " + f.$("t") + " s", g10: false, gEt: "1,6 m/s²" }),
+        figure: (v, f) => hizFig(f, { vx: v.v0, vy0: 0, g: 1.6, T: 10, t: v.t, h0: v.hh, et: "t = " + f.$("t") + " s", g10: false, gEt: f.n(1.6, 1) + " m/s²" }),
         text: X((w) => w("Ay yüzeyinde (g ≈ 1,6 m/s²), {hh} m yüksekliğindeki bir tepenin kenarından bir astronot, küçük bir taşı yatay doğrultuda {v0} m/s süratle fırlatıyor. Taşın atıldıktan {t} s sonraki hız vektörünün yatayla yaptığı açının tanjantı kaçtır? (Atmosfer yoktur; taş bu sürede henüz yere çarpmamıştır.)",
           "On the Moon's surface (g ≈ 1.6 m/s²) an astronaut throws a small stone horizontally at {v0} m/s from the edge of a {hh} m high hill. What is the tangent of the angle that the stone's velocity vector makes with the horizontal {t} s after the throw? (No atmosphere; the stone has not yet hit the ground.)",
           "Auf der Mondoberfläche (g ≈ 1,6 m/s²) wirft ein Astronaut von der Kante eines {hh} m hohen Hügels einen kleinen Stein mit {v0} m/s waagerecht. Wie groß ist der Tangens des Winkels, den der Geschwindigkeitsvektor des Steins {t} s nach dem Wurf mit der Waagerechten bildet? (Keine Atmosphäre; der Stein ist noch nicht am Boden.)")),
@@ -524,7 +524,7 @@
       },
       { // k4 Ay yatay atışı
         vars: { vx: { values: [8, 16] }, vy0: { values: [0] }, g: { values: [1.6] }, t: { values: [5, 7.5] } },
-        figure: (v, f) => hizFig(f, { vx: v.vx, vy0: 0, g: 1.6, T: 10, t: v.t, h0: 80, et: "t = " + f.$("t") + " s", g10: false, gEt: "1,6 m/s²" }),
+        figure: (v, f) => hizFig(f, { vx: v.vx, vy0: 0, g: 1.6, T: 10, t: v.t, h0: 80, et: "t = " + f.$("t") + " s", g10: false, gEt: f.n(1.6, 1) + " m/s²" }),
         text: X((w) => w("Ay yüzeyinde 80 m yüksekliğindeki bir tepenin kenarından bir astronot taşı yatay doğrultuda {vx} m/s süratle fırlatıyor. Atıldıktan t = {t} s sonraki hareketini (g = {g} m/s², atmosfer yok) inceleyerek aşağıdaki soruları cevaplayınız.", "On the Moon an astronaut throws a stone horizontally at {vx} m/s from the edge of an 80 m high hill. Examine its motion at t = {t} s after the throw (g = {g} m/s², no atmosphere) and answer the following questions.", "Auf dem Mond wirft ein Astronaut von der Kante eines 80 m hohen Hügels einen Stein mit {vx} m/s waagerecht. Untersuche seine Bewegung zur Zeit t = {t} s nach dem Wurf (g = {g} m/s², keine Atmosphäre) und beantworte die folgenden Fragen.")),
       },
       { // k5 masa kenarından yuvarlanan bilye

@@ -6,6 +6,7 @@
   const T0 = QB.templates.length;
 
   const { X, FC, L3 } = QB.ORTAK;
+  const AU = (f) => f.t({ tr: "AB", en: "AU", de: "AE" });
   // ---------- ortak yardımcılar (aile "kc-cekim-kuvveti": Newton'un kütle çekim yasası, F = G·m₁·m₂/r²) ----------
   // 2 ondalığa tam yuvarlanan / farklı değerler için where parçaları
   const E2 = (e) => `abs(100 * (${e}) - round(100 * (${e}))) < 0.000001`;
@@ -150,7 +151,7 @@
         vars: { k: { values: [4, 9, 16, 25, 100] } },
         answer: "sqrt(k)", unit: { tr: "AB", en: "AU", de: "AE" }, decimals: 0,
         distractors: ["k", "k - 1", "1 / sqrt(k)", "k * k"],
-        figure: (v, f) => ikiSatir(f, { n: Math.sqrt(v.k), r1: 9, r2: 3, ad1: "M", ad2: "m", dEt: "1 AB", dEs: "x = ?", tag1: "F", tag2: "F / " + f.$("k") }),
+        figure: (v, f) => ikiSatir(f, { n: Math.sqrt(v.k), r1: 9, r2: 3, ad1: "M", ad2: "m", dEt: f.n(1, 0) + " " + AU(f), dEs: "x = ?", tag1: "F", tag2: "F / " + f.$("k") }),
         text: X((w) => w("Güneş çevresinde Dünya'nın yörüngesinden (Güneş'e 1 AB uzaklıktan) uzaklaşan bir uzay sondasına Güneş'in uyguladığı çekim kuvveti, 1 AB uzaklıktaki değerinin 1/{k} oranına düşüyor. Sonda bu anda Güneş'ten kaç AB uzaktadır? (1 AB, Dünya–Güneş uzaklığıdır.)",
           "A space probe moves away from the Sun, starting at the Earth's distance (1 AU). The Sun's pull on it has dropped to 1/{k} of its value at 1 AU. How many AU from the Sun is the probe now? (1 AU is the Earth–Sun distance.)",
           "Eine Raumsonde entfernt sich von der Sonne, ausgehend vom Erdabstand (1 AE). Die Anziehungskraft der Sonne auf sie ist auf 1/{k} des Werts bei 1 AE gesunken. Wie viele AE ist die Sonde jetzt von der Sonne entfernt? (1 AE ist der Abstand Erde–Sonne.)")),
@@ -440,7 +441,7 @@
         where: DW("vp * 30 / 50", ["vp * 50 / 30", "vp", "vp * 900 / 2500", "vp * 20 / 50"]),
         answer: "vp * 30 / 50",
         distractors: ["vp * 50 / 30", "vp", "vp * 900 / 2500", "vp * 20 / 50"],
-        figure: (v, f) => elipsFig(f, { n: 5 / 3, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: "30 AB", dA: "50 AB" }),
+        figure: (v, f) => elipsFig(f, { n: 5 / 3, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: f.n(30, 0) + " " + AU(f), dA: f.n(50, 0) + " " + AU(f) }),
         text: X((w) => w("Cüce gezegen Plüton'un Güneş çevresindeki yörüngesinde günberideki uzaklığı yaklaşık 30 AB, günötedeki uzaklığı yaklaşık 50 AB'dir (1 AB = Dünya–Güneş uzaklığı). Plüton günberide yaklaşık {vp} km/s süratle hareket ettiğine göre günötedeki sürati kaç km/s'dir?",
           "In its orbit around the Sun the dwarf planet Pluto is about 30 AU from the Sun at perihelion and about 50 AU at aphelion (1 AU = Earth–Sun distance). If Pluto moves at about {vp} km/s at perihelion, what is its speed at aphelion, in km/s?",
           "Auf seiner Bahn um die Sonne ist der Zwergplanet Pluto im Perihel etwa 30 AE und im Aphel etwa 50 AE von der Sonne entfernt (1 AE = Abstand Erde–Sonne). Bewegt sich Pluto im Perihel mit etwa {vp} km/s, wie groß ist seine Geschwindigkeit im Aphel, in km/s?")),
@@ -454,7 +455,7 @@
         where: DW("vp / 4", ["vp * 4", "vp", "vp / 16", "vp / 5"]),
         answer: "vp / 4",
         distractors: ["vp * 4", "vp", "vp / 16", "vp / 5"],
-        figure: (v, f) => elipsFig(f, { n: 4, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: "0,5 AB", dA: "2 AB" }),
+        figure: (v, f) => elipsFig(f, { n: 4, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: f.n(0.5, 1) + " " + AU(f), dA: f.n(2, 0) + " " + AU(f) }),
         text: X((w) => w("Güneş çevresinde dolanan bir asteroitin yörüngesinde Güneş'e en yakın noktası 0,5 AB, en uzak noktası 2 AB uzaklıktadır. Asteroit en yakın noktadan {vp} km/s süratle geçtiğine göre en uzak noktadaki sürati kaç km/s'dir?",
           "An asteroid orbiting the Sun has a nearest point of 0.5 AU and a farthest point of 2 AU from the Sun. If it passes the nearest point at {vp} km/s, what is its speed at the farthest point, in km/s?",
           "Ein Asteroid, der die Sonne umkreist, hat seinen sonnennächsten Punkt bei 0,5 AE und seinen sonnenfernsten Punkt bei 2 AE. Passiert er den sonnennächsten Punkt mit {vp} km/s, wie groß ist seine Geschwindigkeit im sonnenfernsten Punkt, in km/s?")),
@@ -514,12 +515,12 @@
       },
       { // k4 Plüton
         vars: { n: "5 / 3", vp: { values: [5, 6.5, 7.5] } },
-        figure: (v, f) => elipsFig(f, { n: 5 / 3, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: "30 AB", dA: "50 AB" }),
+        figure: (v, f) => elipsFig(f, { n: 5 / 3, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: f.n(30, 0) + " " + AU(f), dA: f.n(50, 0) + " " + AU(f) }),
         text: X((w) => w("Cüce gezegen Plüton'un Güneş çevresindeki yörüngesinde günberideki uzaklığı yaklaşık 30 AB, günötedeki uzaklığı yaklaşık 50 AB'dir (1 AB = Dünya–Güneş uzaklığı). Plüton günberide yaklaşık {vp} km/s süratle hareket etmektedir. Aşağıdaki soruları cevaplayınız.", "In its orbit around the Sun the dwarf planet Pluto is about 30 AU from the Sun at perihelion and about 50 AU at aphelion (1 AU = Earth–Sun distance). At perihelion Pluto moves at about {vp} km/s. Answer the following questions.", "Auf seiner Bahn um die Sonne ist der Zwergplanet Pluto im Perihel etwa 30 AE und im Aphel etwa 50 AE von der Sonne entfernt (1 AE = Abstand Erde–Sonne). Im Perihel bewegt sich Pluto mit etwa {vp} km/s. Beantworte die folgenden Fragen.")),
       },
       { // k5 asteroit
         vars: { n: { values: [4] }, vp: { values: [48, 52, 56] } },
-        figure: (v, f) => elipsFig(f, { n: 4, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: "0,5 AB", dA: "2 AB" }),
+        figure: (v, f) => elipsFig(f, { n: 4, yildiz: true, R: 5, vP: "= " + f.$("vp") + " km/s", dP: f.n(0.5, 1) + " " + AU(f), dA: f.n(2, 0) + " " + AU(f) }),
         text: X((w) => w("Güneş çevresinde dolanan bir asteroitin yörüngesinde Güneş'e en yakın noktası 0,5 AB, en uzak noktası 2 AB uzaklıktadır. Asteroit en yakın noktadan {vp} km/s süratle geçmektedir. Aşağıdaki soruları cevaplayınız.", "An asteroid orbiting the Sun has a nearest point of 0.5 AU and a farthest point of 2 AU from the Sun. It passes the nearest point at {vp} km/s. Answer the following questions.", "Ein Asteroid, der die Sonne umkreist, hat seinen sonnennächsten Punkt bei 0,5 AE und seinen sonnenfernsten Punkt bei 2 AE. Er passiert den sonnennächsten Punkt mit {vp} km/s. Beantworte die folgenden Fragen.")),
       },
     ],
