@@ -106,9 +106,9 @@ S["fiz9-kaldirma-tasan-seviye-degisim"] = (s) => {
 // ---- açık uçlu (yazılı) kalıplar: maddeler SI birimlerine çevrilerek, şablondan farklı yoldan hesaplanır ----
 S["fiz9-basinc-yaz-prizma-yuzey"] = {
   parts: {
-    0: (s) => { const A = (s.a / 100) * (s.b / 100); return (s.m * g) / A; },                       // en geniş yüzey, m²
-    1: (s) => { const A = (s.b / 100) * (s.c / 100); return (s.m * g) / A; },                       // en küçük yüzey
-    2: (s) => { const p1 = (s.m * g) / ((s.a / 100) * (s.b / 100)), p2 = (s.m * g) / ((s.b / 100) * (s.c / 100)); return p2 / p1; },
+    0: (s) => { const Fx = ({ 2: s.m2 * g, 4: s.Fe, 5: s.m2 * g })[s.kurgu] || 0; return (s.m * g + Fx) / ((s.a / 100) * (s.b / 100)); },   // en geniş yüzey
+    1: (s) => { const Fx = ({ 2: s.m2 * g, 4: s.Fe, 5: s.m2 * g })[s.kurgu] || 0; return (s.m * g + Fx) / ((s.b / 100) * (s.c / 100)); },   // en küçük yüzey
+    2: (s) => { const Fx = ({ 2: s.m2 * g, 4: s.Fe, 5: s.m2 * g })[s.kurgu] || 0, F = s.m * g + Fx; return (F / ((s.b / 100) * (s.c / 100))) / (F / ((s.a / 100) * (s.b / 100))); },
   },
 };
 

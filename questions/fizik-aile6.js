@@ -921,11 +921,28 @@
   // ======================================================================================
   // ---------- 9 | basınç, açık uçlu, kolay — aile "kati-basinci": dikdörtgenler prizması, üç yüzey ----------
   {
-    const { X, L3 } = QB.ORTAK;
-    const blokFig = (kind, ek) => (v, f) => {
-      const s = f.svg(320, 160), h = Math.max(16, 150 * v.c / v.a);
-      s.add(f.zemin("plain", 20, 300, 110), f.cisimSekli(160, 110 - h / 2, 150, h, kind), f.dimH(85, 235, 124, "a = " + f.$("a") + " cm", true), f.dimV(248, 110 - h, 110, "c = " + f.$("c") + " cm", false),
-        f.text(160, 110 - h - 22, "m = " + f.$("m") + " kg", { halo: true }), f.text(160, 110 - h - 8, "b = " + f.$("b") + " cm", { cls: "mut", halo: true }), ek ? ek(f, h) : "");
+    const { X, L3, FC } = QB.ORTAK;
+    // ölçekli eğik görünüş: en uzun kenar (a) sabit genişliğe sığar; derinlik b 0,4 ölçekle (kabine perspektifi) çizilir
+    // mod: "tek" | "yuk" (üstte ikinci cisim) | "kuvvet" (elle bastırma) | "iki" (iki yönelim yan yana)
+    const blokFig = (mod) => (v, f) => {
+      const s = f.svg(320, 184), iki = mod === "iki" || mod === "ikiyuk", k = (iki ? 72 : 130) / v.a, w = v.a * k, h = Math.max(3, v.c * k), dz = v.b * k * 0.4, x0 = iki ? 24 : 48, yG = 128;
+      s.add(f.zemin("plain", 14, 306, yG), f.prizma(x0, yG, w, h, { dz }));
+      if (iki) s.add(f.text(160, 180, "a = " + f.$("a") + ", b = " + f.$("b") + ", c = " + f.$("c") + " cm;  m = " + f.$("m") + " kg", { cls: "mut" }));
+      else s.add(f.text(x0 + w + dz + 6, yG - 8, "c = " + f.$("c") + " cm", { a: "start", cls: "mut" }), f.text(x0 + w + dz + 6, yG - h - dz - 6, "b = " + f.$("b") + " cm", { a: "start", cls: "mut" }),
+        f.dimH(x0, x0 + w, yG + 12, "a = " + f.$("a") + " cm", true), f.text(160, 180, "m = " + f.$("m") + " kg", { cls: "mut" }));
+      if (mod === "yuk" || mod === "ikiyuk") {
+        const wt = w * 0.42, ht = Math.max(16, wt * 0.45), dt = dz * 0.42;
+        const xt = x0 + dz * 0.45 + 14, yt = yG - h - dz * 0.35;
+        s.add(f.prizma(xt, yt, wt, ht, { dz: dt }), f.text(xt + (wt + dt) / 2, yt - ht - dt - 6, "m₂ = " + f.$("m2") + " kg", { halo: true }));
+      } else if (mod === "kuvvet") {
+        const cx = x0 + w / 2 + dz / 2, cy = yG - h - dz / 2;
+        s.add(f.arrow(cx, cy - 40, cx, cy, "acc"), f.text(cx + 8, cy - 44, "F = " + f.$("Fe") + " N", { a: "start", halo: true }));
+      }
+      if (iki) {
+        const x1 = 184;
+        if (mod === "ikiyuk") { const wt2 = Math.min(w * 0.42, v.c * k * 2.2 + 8), ht2 = Math.max(16, wt2 * 0.45); s.add(f.prizma(x1 + (v.c * k) / 2 - wt2 / 2, yG - v.a * k - dz * 0.35, wt2, ht2, { dz: dz * 0.42 })); }
+        s.add(f.prizma(x1, yG, v.c * k, v.a * k, { dz }), f.text(x0 + (w + dz) / 2, 152, FC(f, "en geniş yüzeyde", "on largest face", "auf größter Fläche"), { cls: "mut", size: 11 }), f.text(x1 + (v.c * k + dz) / 2, 152, FC(f, "en küçük yüzeyde", "on smallest face", "auf kleinster Fläche"), { cls: "mut", size: 11 }));
+      }
       return s;
     };
     QB.add({
@@ -934,55 +951,55 @@
       type: "yazili",
       parts: [
         { kind: "number", points: 2, unit: "Pa", answer: "P1", decimals: 0,
-          text: L3("Cisim, en geniş yüzeyi (a × b) üzerinde durduğunda zemine uyguladığı basınç kaç Pa'dır? (g = 10 N/kg)", "What pressure does the object exert on the ground when it rests on its largest face (a × b)? Give the answer in Pa. (g = 10 N/kg)", "Welchen Druck übt der Körper auf den Boden aus, wenn er auf seiner größten Fläche (a × b) liegt? Angabe in Pa. (g = 10 N/kg)"),
-          solution: L3("A₁ = {a} · {b} = {=a*b:0} cm² = {=a*b/10000:4} m². F = m·g = {m} · 10 = {=m*10:1} N. P₁ = F / A₁ = {=m*10:1} / {=a*b/10000:4} = {P1:0} Pa.", "A₁ = {a} · {b} = {=a*b:0} cm² = {=a*b/10000:4} m². F = m·g = {m} · 10 = {=m*10:1} N. P₁ = F / A₁ = {=m*10:1} / {=a*b/10000:4} = {P1:0} Pa.", "A₁ = {a} · {b} = {=a*b:0} cm² = {=a*b/10000:4} m². F = m·g = {m} · 10 = {=m*10:1} N. p₁ = F / A₁ = {=m*10:1} / {=a*b/10000:4} = {P1:0} Pa.") },
+          text: L3("Cisim, en geniş yüzeyi (a × b) üzerinde durduğunda (varsa üstündeki yük ya da ek kuvvet dahil) zemine uyguladığı basınç kaç Pa'dır? (g = 10 N/kg)", "What pressure does the object exert on the ground when it rests on its largest face (a × b), including any load or extra force on top? Give the answer in Pa. (g = 10 N/kg)", "Welchen Druck übt der Körper auf den Boden aus, wenn er auf seiner größten Fläche (a × b) liegt (eine Auflast oder Zusatzkraft eingeschlossen)? Angabe in Pa. (g = 10 N/kg)"),
+          solution: L3("A₁ = {a} · {b} = {=a*b:0} cm² = {=a*b/10000:4} m². Zemine etkiyen kuvvet: F = m·g + F<sub>ek</sub> = {=m*10:1} + {Fx:1} = {Ft:1} N (ek yük ya da kuvvet yoksa F<sub>ek</sub> = 0). P₁ = F / A₁ = {Ft:1} / {=a*b/10000:4} = {P1:0} Pa.", "A₁ = {a} · {b} = {=a*b:0} cm² = {=a*b/10000:4} m². Force on the ground: F = m·g + F<sub>extra</sub> = {=m*10:1} + {Fx:1} = {Ft:1} N (F<sub>extra</sub> = 0 if there is no extra load or force). P₁ = F / A₁ = {Ft:1} / {=a*b/10000:4} = {P1:0} Pa.", "A₁ = {a} · {b} = {=a*b:0} cm² = {=a*b/10000:4} m². Kraft auf den Boden: F = m·g + F<sub>zus</sub> = {=m*10:1} + {Fx:1} = {Ft:1} N (F<sub>zus</sub> = 0, wenn keine Auflast oder Zusatzkraft vorhanden ist). p₁ = F / A₁ = {Ft:1} / {=a*b/10000:4} = {P1:0} Pa.") },
         { kind: "number", points: 2, unit: "Pa", answer: "P2", decimals: 0,
-          text: L3("Cisim, en küçük yüzeyi (b × c) üzerine dikildiğinde zemine uyguladığı basınç kaç Pa'dır?", "What pressure does the object exert on the ground when it stands on its smallest face (b × c)? Give the answer in Pa.", "Welchen Druck übt der Körper aus, wenn er auf seiner kleinsten Fläche (b × c) steht? Angabe in Pa."),
-          solution: L3("A₂ = {b} · {c} = {=b*c:0} cm² = {=b*c/10000:4} m². Ağırlık değişmez: P₂ = F / A₂ = {=m*10:1} / {=b*c/10000:4} = {P2:0} Pa.", "A₂ = {b} · {c} = {=b*c:0} cm² = {=b*c/10000:4} m². The weight is unchanged: P₂ = F / A₂ = {=m*10:1} / {=b*c/10000:4} = {P2:0} Pa.", "A₂ = {b} · {c} = {=b*c:0} cm² = {=b*c/10000:4} m². Die Gewichtskraft bleibt gleich: p₂ = F / A₂ = {=m*10:1} / {=b*c/10000:4} = {P2:0} Pa.") },
+          text: L3("Cisim en küçük yüzeyi (b × c) üzerine dikildiğinde (yük ya da ek kuvvet aynı kalıyor) zemine uyguladığı basınç kaç Pa'dır?", "What pressure does the object exert on the ground when it stands on its smallest face (b × c), with the load or extra force unchanged? Give the answer in Pa.", "Welchen Druck übt der Körper aus, wenn er auf seiner kleinsten Fläche (b × c) steht (Auflast bzw. Zusatzkraft unverändert)? Angabe in Pa."),
+          solution: L3("A₂ = {b} · {c} = {=b*c:0} cm² = {=b*c/10000:4} m². Kuvvet değişmez: P₂ = F / A₂ = {Ft:1} / {=b*c/10000:4} = {P2:0} Pa.", "A₂ = {b} · {c} = {=b*c:0} cm² = {=b*c/10000:4} m². The force is unchanged: P₂ = F / A₂ = {Ft:1} / {=b*c/10000:4} = {P2:0} Pa.", "A₂ = {b} · {c} = {=b*c:0} cm² = {=b*c/10000:4} m². Die Kraft bleibt gleich: p₂ = F / A₂ = {Ft:1} / {=b*c/10000:4} = {P2:0} Pa.") },
         { kind: "number", points: 1, unit: "×", answer: "r", decimals: 1,
           text: L3("Cismi en geniş yüzeyinden en küçük yüzeyine çevirince basınç kaç katına çıkar?", "By what factor does the pressure increase when the object is turned from its largest face onto its smallest face?", "Um welchen Faktor steigt der Druck, wenn der Körper von der größten auf die kleinste Fläche gedreht wird?"),
           solution: L3("Kuvvet aynı kaldığı için P ∝ 1 / A: P₂ / P₁ = A₁ / A₂ = ({a} · {b}) / ({b} · {c}) = {r:1}.", "The force stays the same, so P ∝ 1 / A: P₂ / P₁ = A₁ / A₂ = ({a} · {b}) / ({b} · {c}) = {r:1}.", "Die Kraft bleibt gleich, also p ∝ 1 / A: p₂ / p₁ = A₁ / A₂ = ({a} · {b}) / ({b} · {c}) = {r:1}.") },
       ],
       scenarios: [
-        { // k1 tuğla
-          vars: { a: { values: [20, 24, 25] }, b: { values: [10, 12] }, c: { values: [5, 6] }, m: { values: [2, 2.4, 3, 3.6, 4.8] }, P1: "100000 * m / (a * b)", P2: "100000 * m / (b * c)", r: "a / c" },
+        { // k1 tuğla, tek başına
+          vars: { a: { values: [20, 24, 25] }, b: { values: [10, 12] }, c: { values: [5, 6] }, m: { values: [2, 2.4, 3, 3.6, 4.8] }, Fx: { values: [0] }, Ft: "10 * m + Fx", P1: "10000 * Ft / (a * b)", P2: "10000 * Ft / (b * c)", r: "a / c" },
           where: [isInt("P1"), isInt("P2"), isInt("r", 1)],
-          figure: blokFig("blok", (f, h) => f.line(160, 110 - h, 160, 110, "thin")),
-          text: X((w) => w("Boyutları a = {a} cm, b = {b} cm, c = {c} cm olan dikdörtgenler prizması biçimli, kütlesi {m} kg olan bir tuğla yatay zemine bırakılıyor (şekil).",
-            "A brick shaped like a rectangular box with dimensions a = {a} cm, b = {b} cm, c = {c} cm and mass {m} kg is placed on level ground (figure).",
-            "Ein quaderförmiger Ziegel mit den Maßen a = {a} cm, b = {b} cm, c = {c} cm und einer Masse von {m} kg wird auf waagerechten Boden gelegt (Abbildung).")),
+          figure: blokFig("tek"),
+          text: X((w) => w("Boyutları a = {a} cm, b = {b} cm, c = {c} cm olan dikdörtgenler prizması biçimli, kütlesi {m} kg olan bir tuğla yatay zemine bırakılıyor (şekil, ölçeklidir; b derinliktir).",
+            "A brick shaped like a rectangular box with dimensions a = {a} cm, b = {b} cm, c = {c} cm and mass {m} kg is placed on level ground (figure, to scale; b is the depth).",
+            "Ein quaderförmiger Ziegel mit den Maßen a = {a} cm, b = {b} cm, c = {c} cm und einer Masse von {m} kg wird auf waagerechten Boden gelegt (Abbildung maßstäblich; b ist die Tiefe).")),
         },
-        { // k2 buz blok
-          vars: { a: { values: [50, 60, 80] }, b: { values: [25, 30, 40] }, c: { values: [10, 20] }, m: { values: [20, 24, 30, 36, 48, 60] }, P1: "100000 * m / (a * b)", P2: "100000 * m / (b * c)", r: "a / c" },
+        { // k2 buz kalıbı, üstünde çuval
+          vars: { a: { values: [50, 60, 80] }, b: { values: [25, 30, 40] }, c: { values: [10, 20] }, m: { values: [20, 24, 30, 36, 48] }, m2: { values: [5, 10, 12, 15, 20] }, Fx: "10 * m2", Ft: "10 * m + Fx", P1: "10000 * Ft / (a * b)", P2: "10000 * Ft / (b * c)", r: "a / c" },
           where: [isInt("P1"), isInt("P2"), isInt("r", 1)],
-          figure: blokFig("buz"),
-          text: X((w) => w("Bir lokantanın soğuk deposunda a = {a} cm, b = {b} cm, c = {c} cm boyutlarında dikdörtgenler prizması biçimli, kütlesi {m} kg olan bir buz kalıbı zeminde duruyor (şekil).",
-            "In a restaurant's cold store a block of ice shaped like a rectangular box, a = {a} cm, b = {b} cm, c = {c} cm and of mass {m} kg, rests on the floor (figure).",
-            "In einem Kühlraum liegt ein quaderförmiger Eisblock mit a = {a} cm, b = {b} cm, c = {c} cm und {m} kg Masse auf dem Boden (Abbildung).")),
+          figure: blokFig("yuk"),
+          text: X((w) => w("Bir lokantanın soğuk deposunda a = {a} cm, b = {b} cm, c = {c} cm boyutlarında, kütlesi {m} kg olan dikdörtgenler prizması biçimli bir buz kalıbının üzerine kütlesi {m2} kg olan bir balık kasası konmuştur (şekil, ölçeklidir). Kasa buzun en geniş yüzeyine oturur.",
+            "In a restaurant's cold store a fish crate of mass {m2} kg is placed on a block of ice shaped like a rectangular box, a = {a} cm, b = {b} cm, c = {c} cm and of mass {m} kg (figure, to scale). The crate rests on the largest face of the ice.",
+            "In einem Kühlraum steht eine Fischkiste mit {m2} kg Masse auf einem quaderförmigen Eisblock mit a = {a} cm, b = {b} cm, c = {c} cm und {m} kg Masse (Abbildung maßstäblich). Die Kiste liegt auf der größten Fläche des Eises.")),
         },
-        { // k3 beton blok
-          vars: { a: { values: [40, 50, 60] }, b: { values: [20, 25, 30] }, c: { values: [10, 15] }, m: { values: [24, 30, 36, 45, 60] }, P1: "100000 * m / (a * b)", P2: "100000 * m / (b * c)", r: "a / c" },
+        { // k3 beton blok: iki yönelim yan yana çizilir
+          vars: { a: { values: [40, 50, 60] }, b: { values: [20, 25, 30] }, c: { values: [10, 15] }, m: { values: [24, 30, 36, 45, 60] }, Fx: { values: [0] }, Ft: "10 * m + Fx", P1: "10000 * Ft / (a * b)", P2: "10000 * Ft / (b * c)", r: "a / c" },
           where: [isInt("P1"), isInt("P2"), isInt("r", 1)],
-          figure: blokFig("blok", (f, h) => f.rect(100, 110 - h + 4, 120, Math.max(2, h - 8), "ghost")),
-          text: X((w) => w("Bir inşaat sahasında a = {a} cm, b = {b} cm, c = {c} cm boyutlarında, kütlesi {m} kg olan dikdörtgenler prizması biçimli bir beton blok sert zeminde duruyor (şekil).",
-            "On a building site a concrete block shaped like a rectangular box, a = {a} cm, b = {b} cm, c = {c} cm and of mass {m} kg, rests on hard ground (figure).",
-            "Auf einer Baustelle liegt ein quaderförmiger Betonblock mit a = {a} cm, b = {b} cm, c = {c} cm und {m} kg Masse auf festem Boden (Abbildung).")),
+          figure: blokFig("iki"),
+          text: X((w) => w("Bir inşaat sahasında a = {a} cm, b = {b} cm, c = {c} cm boyutlarında, kütlesi {m} kg olan dikdörtgenler prizması biçimli bir beton blok önce en geniş yüzeyi üzerinde duruyor, sonra bir vinçle kaldırılıp en küçük yüzeyi üzerine dikiliyor (şekil, ölçeklidir).",
+            "On a building site a concrete block shaped like a rectangular box, a = {a} cm, b = {b} cm, c = {c} cm and of mass {m} kg, first rests on its largest face and is then lifted by a crane and stood on its smallest face (figure, to scale).",
+            "Auf einer Baustelle liegt ein quaderförmiger Betonblock mit a = {a} cm, b = {b} cm, c = {c} cm und {m} kg Masse zunächst auf seiner größten Fläche und wird dann mit einem Kran auf seine kleinste Fläche gestellt (Abbildung maßstäblich).")),
         },
-        { // k4 kitap
-          vars: { a: { values: [30, 25] }, b: { values: [20, 15] }, c: { values: [4, 5, 3, 2] }, m: { values: [0.6, 0.9, 1.2, 1.5, 1.8] }, P1: "100000 * m / (a * b)", P2: "100000 * m / (b * c)", r: "a / c" },
+        { // k4 kitap, elle bastırma
+          vars: { a: { values: [30, 25] }, b: { values: [20, 15] }, c: { values: [4, 5, 3, 2] }, m: { values: [0.6, 0.9, 1.2, 1.5, 1.8] }, Fe: { values: [6, 9, 12, 15, 18, 24] }, Fx: "Fe", Ft: "10 * m + Fx", P1: "10000 * Ft / (a * b)", P2: "10000 * Ft / (b * c)", r: "a / c" },
           where: [isInt("P1"), isInt("P2"), isInt("r", 1), "c < b"],
-          figure: blokFig("blok", (f, h) => f.line(90, 110 - h + 4, 230, 110 - h + 4, "thin") + f.line(90, 110 - h + 8, 230, 110 - h + 8, "thin")),
-          text: X((w) => w("Kütlesi {m} kg olan kalın bir ansiklopedi, a = {a} cm, b = {b} cm, c = {c} cm boyutlarındaki dikdörtgenler prizması biçiminde kabul ediliyor ve masanın üzerine konuyor (şekil).",
-            "A thick encyclopedia of mass {m} kg is treated as a rectangular box of a = {a} cm, b = {b} cm, c = {c} cm and is put on a table (figure).",
-            "Ein dickes Lexikon mit {m} kg Masse wird als Quader mit a = {a} cm, b = {b} cm, c = {c} cm betrachtet und auf einen Tisch gelegt (Abbildung).")),
+          figure: blokFig("kuvvet"),
+          text: X((w) => w("Kütlesi {m} kg olan kalın bir ansiklopedi, a = {a} cm, b = {b} cm, c = {c} cm boyutlarındaki dikdörtgenler prizması biçiminde kabul ediliyor. Masanın üzerindeki bu kitaba bir öğrenci eliyle düşey olarak aşağı doğru F = {Fe} N'luk kuvvet uyguluyor (şekil, ölçeklidir).",
+            "A thick encyclopedia of mass {m} kg is treated as a rectangular box of a = {a} cm, b = {b} cm, c = {c} cm. A student presses vertically down on this book on a table with a hand force F = {Fe} N (figure, to scale).",
+            "Ein dickes Lexikon mit {m} kg Masse wird als Quader mit a = {a} cm, b = {b} cm, c = {c} cm betrachtet. Ein Schüler drückt mit der Hand mit F = {Fe} N senkrecht nach unten auf dieses auf einem Tisch liegende Buch (Abbildung maßstäblich).")),
         },
-        { // k5 çelik levha
-          vars: { a: { values: [100, 120, 150] }, b: { values: [50, 60, 75] }, c: { values: [2, 3, 5] }, m: { values: [60, 75, 90, 120, 150] }, P1: "100000 * m / (a * b)", P2: "100000 * m / (b * c)", r: "a / c" },
+        { // k5 çelik levha, üstünde kasa
+          vars: { a: { values: [100, 120, 150] }, b: { values: [20, 25, 30] }, c: { values: [10, 12, 15] }, m: { values: [60, 75, 90, 120, 150] }, m2: { values: [30, 40, 60, 80] }, Fx: "10 * m2", Ft: "10 * m + Fx", P1: "10000 * Ft / (a * b)", P2: "10000 * Ft / (b * c)", r: "a / c" },
           where: [isInt("P1"), isInt("P2"), isInt("r", 1)],
-          figure: blokFig("blok", (f, h) => f.dot(92, 110 - h + 4, 2) + f.dot(228, 110 - h + 4, 2)),
-          text: X((w) => w("Bir atölyede a = {a} cm, b = {b} cm, c = {c} cm boyutlarında, kütlesi {m} kg olan dikdörtgenler prizması biçimli bir çelik levha betonarme zeminde duruyor (şekil).",
-            "In a workshop a steel plate shaped like a rectangular box, a = {a} cm, b = {b} cm, c = {c} cm and of mass {m} kg, rests on a concrete floor (figure).",
-            "In einer Werkstatt liegt eine quaderförmige Stahlplatte mit a = {a} cm, b = {b} cm, c = {c} cm und {m} kg Masse auf einem Betonboden (Abbildung).")),
+          figure: blokFig("ikiyuk"),
+          text: X((w) => w("Bir atölyede a = {a} cm, b = {b} cm, c = {c} cm boyutlarında, kütlesi {m} kg olan dikdörtgenler prizması biçimli bir çelik kutu profil betonarme zeminde duruyor; profilin üzerinde kütlesi {m2} kg olan bir alet kasası durmaktadır. Profil önce yatık biçimde (en geniş yüzeyi altta), sonra kasayla birlikte dikilerek (en küçük yüzeyi üstünde, kasa üstte) zemine oturtuluyor (şekil, ölçeklidir).",
+            "In a workshop a steel box section shaped like a rectangular box, a = {a} cm, b = {b} cm, c = {c} cm and of mass {m} kg, rests on a concrete floor; a tool chest of mass {m2} kg stands on top of it. The section is first placed lying flat (largest face down) and then stood on its smallest face with the chest on top (figure, to scale).",
+            "In einer Werkstatt liegt ein quaderförmiges Stahlkastenprofil mit a = {a} cm, b = {b} cm, c = {c} cm und {m} kg Masse auf einem Betonboden; darauf steht eine Werkzeugkiste mit {m2} kg Masse. Das Profil wird zuerst flach (größte Fläche unten) und dann mit der Kiste obenauf auf die kleinste Fläche gestellt (Abbildung maßstäblich).")),
         },
       ],
     });
