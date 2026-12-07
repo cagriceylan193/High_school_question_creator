@@ -103,4 +103,53 @@ S["fiz9-kaldirma-tasan-seviye-degisim"] = (s) => {
   { const V1 = (s.mb + s.m) / 1, V2 = s.mb / 1 + s.m / s.rs; return (V1 - V2) / s.A; }
 };
 
+// ---- açık uçlu (yazılı) kalıplar: maddeler SI birimlerine çevrilerek, şablondan farklı yoldan hesaplanır ----
+S["fiz9-basinc-yaz-prizma-yuzey"] = {
+  parts: {
+    0: (s) => { const A = (s.a / 100) * (s.b / 100); return (s.m * g) / A; },                       // en geniş yüzey, m²
+    1: (s) => { const A = (s.b / 100) * (s.c / 100); return (s.m * g) / A; },                       // en küçük yüzey
+    2: (s) => { const p1 = (s.m * g) / ((s.a / 100) * (s.b / 100)), p2 = (s.m * g) / ((s.b / 100) * (s.c / 100)); return p2 / p1; },
+  },
+};
+
+S["fiz9-basinc-yaz-sivi-derinlik"] = {
+  parts: {
+    0: (s) => (s.d * 1000 * g * s.h) / 1000,                                                        // kPa
+    1: (s) => 100 + (s.d * 1000 * g * s.h) / 1000,                                                  // açık hava 100 kPa
+    2: (s) => s.d * 1000 * g * s.h * (s.A * 1e-4),                                                  // N
+  },
+};
+
+S["fiz9-basinc-yaz-hidrolik-is"] = {
+  parts: {
+    0: (s) => s.F1 / (s.A1 * 1e-4) * (s.A1 * s.r * 1e-4),                                           // basınç × büyük alan
+    1: (s) => { const V = (s.A1 * 1e-4) * (s.s1 / 100); return V / (s.A1 * s.r * 1e-4) * 100; },   // hacim korunumu, cm
+    2: (s) => { const P = s.F1 / (s.A1 * 1e-4), V = (s.A1 * 1e-4) * (s.s1 / 100); const x = V / (s.A1 * s.r * 1e-4); return P * (s.A1 * s.r * 1e-4) * x; }, // W₂ = F₂·x (= W₁)
+  },
+};
+
+S["fiz9-kaldirma-yaz-yuzen-blok"] = {
+  parts: {
+    0: (s) => (s.dc * 1000 * (s.V * 1e-6)) * g,                                                     // ağırlık, N
+    1: (s) => (s.dc * 1000 * (s.V * 1e-6)) / (s.ds * 1000) * 1e6,                                   // batan hacim, cm³
+    2: (s) => { const Vm = s.V * 1e-6, mk = s.dc * 1000 * Vm; return 100 * (mk / (s.ds * 1000)) / Vm; }, // yüzde
+  },
+};
+
+S["fiz9-kaldirma-yaz-terazi-okuma"] = {
+  parts: {
+    0: (s) => s.ds * 1000 * g * (s.V * 1e-6),                                                       // N
+    1: (s) => (s.dc * 1000 * (s.V * 1e-6)) * g - s.ds * 1000 * g * (s.V * 1e-6),                    // T = G − F
+    2: (s) => { const Fn = s.ds * 1000 * g * (s.V * 1e-6); return s.M0 + (Fn / g) * 1000; },       // terazi g: M₀ + F/g
+  },
+};
+
+S["fiz9-kaldirma-yaz-batirma-kuvveti"] = {
+  parts: {
+    0: (s) => (s.dc / s.ds) * s.V,                                                                  // oran × hacim
+    1: (s) => s.ds * 1000 * g * (s.V * 1e-6) - s.dc * 1000 * g * (s.V * 1e-6),                      // Fk − G
+    2: (s) => (s.V - (s.dc / s.ds) * s.V) / s.A,                                                    // cm
+  },
+};
+
 module.exports = S;

@@ -915,4 +915,417 @@
       ],
     });
   }
+
+  // ======================================================================================
+  // AÇIK UÇLU (yazılı) kalıplar — 9 | basınç (3) ve 9 | kaldırma (3); aynı ailelerin kolay/orta/zor yazılı karşılıkları (Muzaffer-A6c, 2026-12-07)
+  // ======================================================================================
+  // ---------- 9 | basınç, açık uçlu, kolay — aile "kati-basinci": dikdörtgenler prizması, üç yüzey ----------
+  {
+    const { X, L3 } = QB.ORTAK;
+    const blokFig = (kind, ek) => (v, f) => {
+      const s = f.svg(320, 160), h = Math.max(16, 150 * v.c / v.a);
+      s.add(f.zemin("plain", 20, 300, 110), f.cisimSekli(160, 110 - h / 2, 150, h, kind), f.dimH(85, 235, 124, "a = " + f.$("a") + " cm", true), f.dimV(248, 110 - h, 110, "c = " + f.$("c") + " cm", false),
+        f.text(160, 110 - h - 22, "m = " + f.$("m") + " kg", { halo: true }), f.text(160, 110 - h - 8, "b = " + f.$("b") + " cm", { cls: "mut", halo: true }), ek ? ek(f, h) : "");
+      return s;
+    };
+    QB.add({
+      id: "fiz9-basinc-yaz-prizma-yuzey", subject: "fizik", topic: "basinc", grade: 9, level: 1,
+      aile: "kati-basinci",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "Pa", answer: "P1", decimals: 0,
+          text: L3("Cisim, en geniş yüzeyi (a × b) üzerinde durduğunda zemine uyguladığı basınç kaç Pa'dır? (g = 10 N/kg)", "What pressure does the object exert on the ground when it rests on its largest face (a × b)? Give the answer in Pa. (g = 10 N/kg)", "Welchen Druck übt der Körper auf den Boden aus, wenn er auf seiner größten Fläche (a × b) liegt? Angabe in Pa. (g = 10 N/kg)"),
+          solution: L3("A₁ = {a} · {b} = {=a*b:0} cm² = {=a*b/10000:4} m². F = m·g = {m} · 10 = {=m*10:1} N. P₁ = F / A₁ = {=m*10:1} / {=a*b/10000:4} = {P1:0} Pa.", "A₁ = {a} · {b} = {=a*b:0} cm² = {=a*b/10000:4} m². F = m·g = {m} · 10 = {=m*10:1} N. P₁ = F / A₁ = {=m*10:1} / {=a*b/10000:4} = {P1:0} Pa.", "A₁ = {a} · {b} = {=a*b:0} cm² = {=a*b/10000:4} m². F = m·g = {m} · 10 = {=m*10:1} N. p₁ = F / A₁ = {=m*10:1} / {=a*b/10000:4} = {P1:0} Pa.") },
+        { kind: "number", points: 2, unit: "Pa", answer: "P2", decimals: 0,
+          text: L3("Cisim, en küçük yüzeyi (b × c) üzerine dikildiğinde zemine uyguladığı basınç kaç Pa'dır?", "What pressure does the object exert on the ground when it stands on its smallest face (b × c)? Give the answer in Pa.", "Welchen Druck übt der Körper aus, wenn er auf seiner kleinsten Fläche (b × c) steht? Angabe in Pa."),
+          solution: L3("A₂ = {b} · {c} = {=b*c:0} cm² = {=b*c/10000:4} m². Ağırlık değişmez: P₂ = F / A₂ = {=m*10:1} / {=b*c/10000:4} = {P2:0} Pa.", "A₂ = {b} · {c} = {=b*c:0} cm² = {=b*c/10000:4} m². The weight is unchanged: P₂ = F / A₂ = {=m*10:1} / {=b*c/10000:4} = {P2:0} Pa.", "A₂ = {b} · {c} = {=b*c:0} cm² = {=b*c/10000:4} m². Die Gewichtskraft bleibt gleich: p₂ = F / A₂ = {=m*10:1} / {=b*c/10000:4} = {P2:0} Pa.") },
+        { kind: "number", points: 1, unit: "×", answer: "r", decimals: 1,
+          text: L3("Cismi en geniş yüzeyinden en küçük yüzeyine çevirince basınç kaç katına çıkar?", "By what factor does the pressure increase when the object is turned from its largest face onto its smallest face?", "Um welchen Faktor steigt der Druck, wenn der Körper von der größten auf die kleinste Fläche gedreht wird?"),
+          solution: L3("Kuvvet aynı kaldığı için P ∝ 1 / A: P₂ / P₁ = A₁ / A₂ = ({a} · {b}) / ({b} · {c}) = {r:1}.", "The force stays the same, so P ∝ 1 / A: P₂ / P₁ = A₁ / A₂ = ({a} · {b}) / ({b} · {c}) = {r:1}.", "Die Kraft bleibt gleich, also p ∝ 1 / A: p₂ / p₁ = A₁ / A₂ = ({a} · {b}) / ({b} · {c}) = {r:1}.") },
+      ],
+      scenarios: [
+        { // k1 tuğla
+          vars: { a: { values: [20, 24, 25] }, b: { values: [10, 12] }, c: { values: [5, 6] }, m: { values: [2, 2.4, 3, 3.6, 4.8] }, P1: "100000 * m / (a * b)", P2: "100000 * m / (b * c)", r: "a / c" },
+          where: [isInt("P1"), isInt("P2"), isInt("r", 1)],
+          figure: blokFig("blok", (f, h) => f.line(160, 110 - h, 160, 110, "thin")),
+          text: X((w) => w("Boyutları a = {a} cm, b = {b} cm, c = {c} cm olan dikdörtgenler prizması biçimli, kütlesi {m} kg olan bir tuğla yatay zemine bırakılıyor (şekil).",
+            "A brick shaped like a rectangular box with dimensions a = {a} cm, b = {b} cm, c = {c} cm and mass {m} kg is placed on level ground (figure).",
+            "Ein quaderförmiger Ziegel mit den Maßen a = {a} cm, b = {b} cm, c = {c} cm und einer Masse von {m} kg wird auf waagerechten Boden gelegt (Abbildung).")),
+        },
+        { // k2 buz blok
+          vars: { a: { values: [50, 60, 80] }, b: { values: [25, 30, 40] }, c: { values: [10, 20] }, m: { values: [20, 24, 30, 36, 48, 60] }, P1: "100000 * m / (a * b)", P2: "100000 * m / (b * c)", r: "a / c" },
+          where: [isInt("P1"), isInt("P2"), isInt("r", 1)],
+          figure: blokFig("buz"),
+          text: X((w) => w("Bir lokantanın soğuk deposunda a = {a} cm, b = {b} cm, c = {c} cm boyutlarında dikdörtgenler prizması biçimli, kütlesi {m} kg olan bir buz kalıbı zeminde duruyor (şekil).",
+            "In a restaurant's cold store a block of ice shaped like a rectangular box, a = {a} cm, b = {b} cm, c = {c} cm and of mass {m} kg, rests on the floor (figure).",
+            "In einem Kühlraum liegt ein quaderförmiger Eisblock mit a = {a} cm, b = {b} cm, c = {c} cm und {m} kg Masse auf dem Boden (Abbildung).")),
+        },
+        { // k3 beton blok
+          vars: { a: { values: [40, 50, 60] }, b: { values: [20, 25, 30] }, c: { values: [10, 15] }, m: { values: [24, 30, 36, 45, 60] }, P1: "100000 * m / (a * b)", P2: "100000 * m / (b * c)", r: "a / c" },
+          where: [isInt("P1"), isInt("P2"), isInt("r", 1)],
+          figure: blokFig("blok", (f, h) => f.rect(100, 110 - h + 4, 120, Math.max(2, h - 8), "ghost")),
+          text: X((w) => w("Bir inşaat sahasında a = {a} cm, b = {b} cm, c = {c} cm boyutlarında, kütlesi {m} kg olan dikdörtgenler prizması biçimli bir beton blok sert zeminde duruyor (şekil).",
+            "On a building site a concrete block shaped like a rectangular box, a = {a} cm, b = {b} cm, c = {c} cm and of mass {m} kg, rests on hard ground (figure).",
+            "Auf einer Baustelle liegt ein quaderförmiger Betonblock mit a = {a} cm, b = {b} cm, c = {c} cm und {m} kg Masse auf festem Boden (Abbildung).")),
+        },
+        { // k4 kitap
+          vars: { a: { values: [30, 25] }, b: { values: [20, 15] }, c: { values: [4, 5, 3, 2] }, m: { values: [0.6, 0.9, 1.2, 1.5, 1.8] }, P1: "100000 * m / (a * b)", P2: "100000 * m / (b * c)", r: "a / c" },
+          where: [isInt("P1"), isInt("P2"), isInt("r", 1), "c < b"],
+          figure: blokFig("blok", (f, h) => f.line(90, 110 - h + 4, 230, 110 - h + 4, "thin") + f.line(90, 110 - h + 8, 230, 110 - h + 8, "thin")),
+          text: X((w) => w("Kütlesi {m} kg olan kalın bir ansiklopedi, a = {a} cm, b = {b} cm, c = {c} cm boyutlarındaki dikdörtgenler prizması biçiminde kabul ediliyor ve masanın üzerine konuyor (şekil).",
+            "A thick encyclopedia of mass {m} kg is treated as a rectangular box of a = {a} cm, b = {b} cm, c = {c} cm and is put on a table (figure).",
+            "Ein dickes Lexikon mit {m} kg Masse wird als Quader mit a = {a} cm, b = {b} cm, c = {c} cm betrachtet und auf einen Tisch gelegt (Abbildung).")),
+        },
+        { // k5 çelik levha
+          vars: { a: { values: [100, 120, 150] }, b: { values: [50, 60, 75] }, c: { values: [2, 3, 5] }, m: { values: [60, 75, 90, 120, 150] }, P1: "100000 * m / (a * b)", P2: "100000 * m / (b * c)", r: "a / c" },
+          where: [isInt("P1"), isInt("P2"), isInt("r", 1)],
+          figure: blokFig("blok", (f, h) => f.dot(92, 110 - h + 4, 2) + f.dot(228, 110 - h + 4, 2)),
+          text: X((w) => w("Bir atölyede a = {a} cm, b = {b} cm, c = {c} cm boyutlarında, kütlesi {m} kg olan dikdörtgenler prizması biçimli bir çelik levha betonarme zeminde duruyor (şekil).",
+            "In a workshop a steel plate shaped like a rectangular box, a = {a} cm, b = {b} cm, c = {c} cm and of mass {m} kg, rests on a concrete floor (figure).",
+            "In einer Werkstatt liegt eine quaderförmige Stahlplatte mit a = {a} cm, b = {b} cm, c = {c} cm und {m} kg Masse auf einem Betonboden (Abbildung).")),
+        },
+      ],
+    });
+  }
+
+  // ---------- 9 | basınç, açık uçlu, orta — aile "sivi-derinlik": sıvı basıncı, toplam basınç, kapağa etkiyen kuvvet ----------
+  {
+    const { X, L3, FC } = QB.ORTAK;
+    const derinFig = (kind, cls, ad) => (v, f) => {
+      const s = f.svg(320, 178);
+      s.add(f.kapSivi(70, 22, 180, 130, 100, { kind, cls }), f.dimV(100, 52, 112, "h = " + f.$("h") + " m", false, true), f.rect(246, 102, 8, 20, "obj"), f.text(160, 12, FC(f, ad[0], ad[1], ad[2]) + " (d = " + f.$("d") + " g/cm³)", { cls: "mut" }), f.text(160, 170, FC(f, "kapak: A = " + f.$("A") + " cm²", "hatch: A = " + f.$("A") + " cm²", "Klappe: A = " + f.$("A") + " cm²"), { cls: "mut" }));
+      return s;
+    };
+    QB.add({
+      id: "fiz9-basinc-yaz-sivi-derinlik", subject: "fizik", topic: "basinc", grade: 9, level: 2,
+      aile: "sivi-derinlik",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "kPa", answer: "P", decimals: 1,
+          text: L3("Sıvı yüzeyinden h derinlikteki kapağın bulunduğu noktada yalnız sıvının oluşturduğu basınç kaç kPa'dır? (g = 10 N/kg)", "What pressure, in kPa, does the liquid alone produce at the depth h of the hatch? (g = 10 N/kg)", "Welchen Druck in kPa erzeugt allein die Flüssigkeit in der Tiefe h der Klappe? (g = 10 N/kg)"),
+          solution: L3("d = {d} g/cm³ = {=d*1000:0} kg/m³. P = d · g · h = {=d*1000:0} · 10 · {h} = {=d*10000*h:0} Pa = {P:1} kPa.", "ρ = {d} g/cm³ = {=d*1000:0} kg/m³. P = ρ · g · h = {=d*1000:0} · 10 · {h} = {=d*10000*h:0} Pa = {P:1} kPa.", "ρ = {d} g/cm³ = {=d*1000:0} kg/m³. p = ρ · g · h = {=d*1000:0} · 10 · {h} = {=d*10000*h:0} Pa = {P:1} kPa.") },
+        { kind: "number", points: 2, unit: "kPa", answer: "Pt", decimals: 1,
+          text: L3("Sıvının yüzeyi açık hava ile temas ediyor ve açık hava basıncı {P0} kPa'dır. Aynı noktadaki toplam basınç kaç kPa'dır?", "The surface of the liquid is open to the air, whose pressure is {P0} kPa. What is the total pressure at the same point, in kPa?", "Die Flüssigkeitsoberfläche ist zur Luft hin offen, deren Druck {P0} kPa beträgt. Wie groß ist der Gesamtdruck am selben Punkt in kPa?"),
+          solution: L3("Toplam basınç = açık hava basıncı + sıvı basıncı = {P0} + {P:1} = {Pt:1} kPa.", "Total pressure = atmospheric pressure + liquid pressure = {P0} + {P:1} = {Pt:1} kPa.", "Gesamtdruck = Luftdruck + Flüssigkeitsdruck = {P0} + {P:1} = {Pt:1} kPa.") },
+        { kind: "number", points: 2, unit: "N", answer: "F", decimals: 1,
+          text: L3("Kapağın alanı {A} cm² ise sıvının kapağa uyguladığı kuvvet kaç N'dur? (Yalnız sıvı basıncını alın; kapak küçük olduğundan basınç kapak boyunca sabit kabul edilir.)", "The hatch has an area of {A} cm². What force does the liquid exert on it, in N? (Use the liquid pressure only; the hatch is small, so take the pressure as constant over it.)", "Die Klappe hat eine Fläche von {A} cm². Welche Kraft übt die Flüssigkeit auf sie aus, in N? (Nur den Flüssigkeitsdruck verwenden; die Klappe ist klein, der Druck gilt als konstant.)"),
+          solution: L3("F = P · A = {=P*1000:0} Pa · {=A/10000:4} m² = {F:1} N.", "F = P · A = {=P*1000:0} Pa · {=A/10000:4} m² = {F:1} N.", "F = p · A = {=P*1000:0} Pa · {=A/10000:4} m² = {F:1} N.") },
+      ],
+      scenarios: [
+        { // k1 akvaryum
+          vars: { d: { values: [1] }, h: { values: [0.3, 0.4, 0.5, 0.6] }, A: { values: [100, 200, 250, 400] }, P0: { values: [100] }, P: "10 * d * h", Pt: "P0 + P", F: "P * A / 10" },
+          where: [isInt("P", 1), isInt("F", 1)],
+          figure: derinFig("akvaryum", "liq", ["su", "water", "Wasser"]),
+          text: X((w) => w("Büyük bir akvaryumun yan camında, su yüzeyinden h = {h} m aşağıda, alanı {A} cm² olan küçük bir bakım kapağı bulunuyor (şekil). Akvaryum suyla doludur.",
+            "In the side glass of a large aquarium, h = {h} m below the water surface, there is a small service hatch of area {A} cm² (figure). The aquarium is full of water.",
+            "In der Seitenscheibe eines großen Aquariums befindet sich h = {h} m unter der Wasseroberfläche eine kleine Wartungsklappe mit {A} cm² Fläche (Abbildung). Das Aquarium ist mit Wasser gefüllt.")),
+        },
+        { // k2 yağ tankı
+          vars: { d: { values: [0.8] }, h: { values: [2, 3, 4, 5] }, A: { values: [50, 100, 200, 250] }, P0: { values: [100] }, P: "10 * d * h", Pt: "P0 + P", F: "P * A / 10" },
+          where: [isInt("P", 1), isInt("F", 1)],
+          figure: derinFig("beher", "liq2", ["yağ", "oil", "Öl"]),
+          text: X((w) => w("Bir deponun silindirik tankında özkütlesi {d} g/cm³ olan yağ vardır. Tankın yan duvarında, yağ yüzeyinden h = {h} m aşağıda, alanı {A} cm² olan bir boşaltma kapağı bulunuyor (şekil).",
+            "A cylindrical storage tank holds oil of density {d} g/cm³. In its side wall, h = {h} m below the oil surface, there is a discharge hatch of area {A} cm² (figure).",
+            "Ein zylindrischer Lagertank enthält Öl der Dichte {d} g/cm³. In seiner Seitenwand befindet sich h = {h} m unter der Ölfläche eine Ablassklappe mit {A} cm² Fläche (Abbildung).")),
+        },
+        { // k3 baraj
+          vars: { d: { values: [1] }, h: { values: [10, 15, 20, 30, 40] }, A: { values: [100, 200, 250, 500] }, P0: { values: [100] }, P: "10 * d * h", Pt: "P0 + P", F: "P * A / 10" },
+          where: [isInt("P", 1), isInt("F", 1)],
+          figure: derinFig("havuz", "liq", ["baraj gölü", "reservoir", "Stausee"]),
+          text: X((w) => w("Bir baraj gölünün duvarında, göl yüzeyinden h = {h} m derinde, alanı {A} cm² olan küçük bir denetim kapağı bulunuyor (şekil). Gölün suyu tatlıdır.",
+            "In the wall of a dam, h = {h} m below the surface of the reservoir, there is a small inspection hatch of area {A} cm² (figure). The reservoir holds fresh water.",
+            "In der Mauer einer Talsperre befindet sich h = {h} m unter dem Wasserspiegel eine kleine Kontrollklappe mit {A} cm² Fläche (Abbildung). Der Stausee enthält Süßwasser.")),
+        },
+        { // k4 Ölü Deniz
+          vars: { d: { values: [1.2] }, h: { values: [5, 10, 15, 20] }, A: { values: [20, 50, 100, 250] }, P0: { values: [100] }, P: "10 * d * h", Pt: "P0 + P", F: "P * A / 10" },
+          where: [isInt("P", 1), isInt("F", 1)],
+          figure: derinFig("havuz", "liq3", ["çok tuzlu su", "very salty water", "stark salziges Wasser"]),
+          text: X((w) => w("Bir araştırma kabininin camında, özkütlesi {d} g/cm³ olan çok tuzlu su yüzeyinden h = {h} m aşağıda, alanı {A} cm² olan küçük bir gözlem kapağı bulunuyor (şekil).",
+            "A research cabin has a small observation hatch of area {A} cm² h = {h} m below the surface of very salty water of density {d} g/cm³ (figure).",
+            "Eine Forschungskabine hat h = {h} m unter der Oberfläche von stark salzhaltigem Wasser der Dichte {d} g/cm³ eine kleine Beobachtungsklappe mit {A} cm² Fläche (Abbildung).")),
+        },
+        { // k5 cıva
+          vars: { d: { values: [13.6] }, h: { values: [0.1, 0.2, 0.25, 0.5] }, A: { values: [5, 10, 20] }, P0: { values: [100] }, P: "10 * d * h", Pt: "P0 + P", F: "P * A / 10" },
+          where: [isInt("P", 1), isInt("F", 1)],
+          figure: derinFig("beher", "liq3", ["cıva", "mercury", "Quecksilber"]),
+          text: X((w) => w("Bir laboratuvarda özkütlesi {d} g/cm³ olan cıva dolu geniş bir tüpün yan yüzünde, cıva yüzeyinden h = {h} m aşağıda, alanı {A} cm² olan küçük bir cam pencere bulunuyor (şekil).",
+            "In a laboratory a wide tube is filled with mercury of density {d} g/cm³. In its side, h = {h} m below the mercury surface, there is a small glass window of area {A} cm² (figure).",
+            "In einem Labor ist ein weites Rohr mit Quecksilber der Dichte {d} g/cm³ gefüllt. In seiner Seite befindet sich h = {h} m unter der Quecksilberoberfläche ein kleines Glasfenster mit {A} cm² Fläche (Abbildung).")),
+        },
+      ],
+    });
+  }
+
+  // ---------- 9 | basınç, açık uçlu, zor — aile "hidrolik-sistem": Pascal ilkesi, hacim korunumu, iş ----------
+  {
+    const { X, L3 } = QB.ORTAK;
+    QB.add({
+      id: "fiz9-basinc-yaz-hidrolik-is", subject: "fizik", topic: "basinc", grade: 9, level: 3,
+      aile: "hidrolik-sistem",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "N", answer: "F2", decimals: 0,
+          text: L3("Büyük pistonun uyguladığı kuvvet F₂ kaç N'dur?", "What force F₂ does the large piston exert, in N?", "Welche Kraft F₂ übt der große Kolben aus, in N?"),
+          solution: L3("A₂ / A₁ = {=A1*r:0} / {A1} = {r:0}. Pascal ilkesi: F₁ / A₁ = F₂ / A₂ ⇒ F₂ = F₁ · A₂ / A₁ = {F1} · {r:0} = {F2:0} N.", "A₂ / A₁ = {=A1*r:0} / {A1} = {r:0}. Pascal's principle: F₁ / A₁ = F₂ / A₂ ⇒ F₂ = F₁ · A₂ / A₁ = {F1} · {r:0} = {F2:0} N.", "A₂ / A₁ = {=A1*r:0} / {A1} = {r:0}. Pascal-Prinzip: F₁ / A₁ = F₂ / A₂ ⇒ F₂ = F₁ · A₂ / A₁ = {F1} · {r:0} = {F2:0} N.") },
+        { kind: "number", points: 2, unit: "cm", answer: "x", decimals: 1,
+          text: L3("Küçük piston s₁ = {s1} cm aşağı itilirse büyük piston kaç cm yükselir? (Sıvı sıkıştırılamaz, sızıntı yoktur.)", "If the small piston is pushed down s₁ = {s1} cm, by how many cm does the large piston rise? (The liquid is incompressible and there are no leaks.)", "Wird der kleine Kolben um s₁ = {s1} cm nach unten gedrückt, um wie viele cm steigt der große Kolben? (Die Flüssigkeit ist inkompressibel, es gibt keine Lecks.)"),
+          solution: L3("Hacim korunur: A₁ · s₁ = A₂ · x ⇒ x = s₁ · A₁ / A₂ = {s1} / {r:0} = {x:1} cm.", "Volume is conserved: A₁ · s₁ = A₂ · x ⇒ x = s₁ · A₁ / A₂ = {s1} / {r:0} = {x:1} cm.", "Das Volumen bleibt erhalten: A₁ · s₁ = A₂ · x ⇒ x = s₁ · A₁ / A₂ = {s1} / {r:0} = {x:1} cm.") },
+        { kind: "number", points: 3, unit: "J", answer: "W", decimals: 1,
+          text: L3("Küçük pistona uygulanan kuvvetin yaptığı iş kaç J'dür? Büyük pistonun yaptığı iş ile karşılaştırıp yorumlayın.", "How much work, in J, does the force on the small piston do? Compare it with the work done on the large piston and comment.", "Welche Arbeit in J verrichtet die Kraft am kleinen Kolben? Vergleichen Sie sie mit der Arbeit am großen Kolben und kommentieren Sie."),
+          partial: [{ points: 1, text: L3("s₁ = {s1} cm = {=s1/100:2} m dönüşümünü yapar.", "Converts s₁ = {s1} cm = {=s1/100:2} m.", "Rechnet s₁ = {s1} cm = {=s1/100:2} m um.") }],
+          solution: L3("W₁ = F₁ · s₁ = {F1} · {=s1/100:2} = {W:1} J. Büyük pistonun işi: W₂ = F₂ · x = {F2:0} · {=x/100:3} = {=F2*x/100:1} J. İki iş eşittir: hidrolik düzenek kuvveti kazandırır, ama iş kazancı sağlamaz (enerji korunur).", "W₁ = F₁ · s₁ = {F1} · {=s1/100:2} = {W:1} J. Work on the large piston: W₂ = F₂ · x = {F2:0} · {=x/100:3} = {=F2*x/100:1} J. The two are equal: a hydraulic system multiplies force but gives no gain in work (energy is conserved).", "W₁ = F₁ · s₁ = {F1} · {=s1/100:2} = {W:1} J. Arbeit am großen Kolben: W₂ = F₂ · x = {F2:0} · {=x/100:3} = {=F2*x/100:1} J. Beide sind gleich: Die Anlage vervielfacht die Kraft, aber nicht die Arbeit (Energieerhaltung).") },
+      ],
+      scenarios: [
+        { // k1 araç krikosu
+          vars: { F1: { values: [100, 150, 200, 250] }, A1: { values: [2, 4, 5] }, r: { values: [20, 25, 40] }, s1: { values: [20, 25, 40, 50] }, F2: "F1 * r", x: "s1 / r", W: "F1 * s1 / 100" },
+          where: [isInt("x", 1), isInt("W", 1), "x >= 0.5"],
+          figure: (v, f) => f.hidrolikSekli({ mod: "yuk", a1: "A₁ = " + v.A1 + " cm²", a2: "A₂ = " + v.A1 * v.r + " cm²", f1: "F₁ = " + v.F1 + " N", d1: "s₁ = " + v.s1 + " cm" }),
+          text: X((w) => w("Bir oto lastikçisindeki hidrolik krikonun küçük pistonunun alanı {A1} cm², büyük pistonunun alanı {=A1*r:0} cm²'dir. Usta küçük pistona F₁ = {F1} N'luk kuvvet uyguluyor (şekil).",
+            "In a tyre shop's hydraulic jack the small piston has an area of {A1} cm² and the large piston {=A1*r:0} cm². The mechanic applies a force F₁ = {F1} N to the small piston (figure).",
+            "Beim hydraulischen Wagenheber einer Reifenwerkstatt hat der kleine Kolben {A1} cm² und der große Kolben {=A1*r:0} cm² Fläche. Der Mechaniker übt auf den kleinen Kolben eine Kraft F₁ = {F1} N aus (Abbildung).")),
+        },
+        { // k2 pres
+          vars: { F1: { values: [200, 300, 400, 500] }, A1: { values: [4, 5, 10] }, r: { values: [10, 20, 25, 50] }, s1: { values: [10, 20, 25, 50] }, F2: "F1 * r", x: "s1 / r", W: "F1 * s1 / 100" },
+          where: [isInt("x", 1), isInt("W", 1), "x >= 0.4"],
+          figure: (v, f) => f.hidrolikSekli({ mod: "pres", a1: "A₁ = " + v.A1 + " cm²", a2: "A₂ = " + v.A1 * v.r + " cm²", f1: "F₁ = " + v.F1 + " N" }),
+          text: X((w) => w("Bir geri dönüşüm tesisindeki hidrolik balya presinin küçük pistonunun alanı {A1} cm², büyük pistonunun alanı {=A1*r:0} cm²'dir. Küçük pistona F₁ = {F1} N'luk kuvvet uygulanıyor ve balya büyük pistonla sıkıştırılıyor (şekil).",
+            "In a recycling plant's hydraulic baler the small piston has an area of {A1} cm² and the large piston {=A1*r:0} cm². A force F₁ = {F1} N acts on the small piston and the bale is compressed by the large piston (figure).",
+            "Bei der hydraulischen Ballenpresse einer Recyclinganlage hat der kleine Kolben {A1} cm² und der große Kolben {=A1*r:0} cm² Fläche. Auf den kleinen Kolben wirkt F₁ = {F1} N, der Ballen wird vom großen Kolben gepresst (Abbildung).")),
+        },
+        { // k3 fren
+          vars: { F1: { values: [200, 300, 400, 500] }, A1: { values: [2, 4, 5] }, r: { values: [4, 5, 10] }, s1: { values: [10, 15, 20, 30] }, F2: "F1 * r", x: "s1 / r", W: "F1 * s1 / 100" },
+          where: [isInt("x", 1), isInt("W", 1), "x >= 1"],
+          figure: (v, f) => f.hidrolikSekli({ mod: "fren", a1: "A₁ = " + v.A1 + " cm²", a2: "A₂ = " + v.A1 * v.r + " cm²", f1: "F₁ = " + v.F1 + " N" }),
+          text: X((w) => w("Bir kamyonun hidrolik fren sisteminde ana silindirin pistonunun alanı {A1} cm², tekerlek silindirinin pistonunun alanı {=A1*r:0} cm²'dir. Ana silindir pistonuna F₁ = {F1} N'luk kuvvet iletiliyor ve tekerlek pistonu balatayı diske bastırıyor (şekil).",
+            "In a lorry's hydraulic brake the master-cylinder piston has an area of {A1} cm² and the wheel-cylinder piston {=A1*r:0} cm². A force F₁ = {F1} N is transmitted to the master piston and the wheel piston presses the pad onto the disc (figure).",
+            "In der Hydraulikbremse eines Lkw hat der Geberkolben {A1} cm² und der Radkolben {=A1*r:0} cm² Fläche. Auf den Geberkolben wirkt F₁ = {F1} N, der Radkolben drückt den Belag auf die Scheibe (Abbildung).")),
+        },
+        { // k4 araç kaldırma platformu
+          vars: { F1: { values: [200, 300, 400] }, A1: { values: [4, 5, 10] }, r: { values: [25, 40, 50] }, s1: { values: [40, 50, 80, 100] }, F2: "F1 * r", x: "s1 / r", W: "F1 * s1 / 100" },
+          where: [isInt("x", 1), isInt("W", 1), "x >= 0.8"],
+          figure: (v, f) => (() => { const s = f.hidrolikSekli({ mod: "yuk", a1: "A₁ = " + v.A1 + " cm²", a2: "A₂ = " + v.A1 * v.r + " cm²", f1: "F₁ = " + v.F1 + " N", d1: "s₁ = " + v.s1 + " cm" }); s.add(f.circle(196, 80, 5, "obj"), f.circle(248, 80, 5, "obj")); return s; })(),
+          text: X((w) => w("Bir tamirhanede otomobili kaldıran hidrolik platformun küçük pistonunun alanı {A1} cm², büyük pistonunun alanı {=A1*r:0} cm²'dir. Pedala bağlı küçük pistona F₁ = {F1} N'luk kuvvet uygulanıyor (şekil).",
+            "A garage's hydraulic car platform has a small piston of area {A1} cm² and a large piston of area {=A1*r:0} cm². A force F₁ = {F1} N is applied to the small piston through a pedal (figure).",
+            "Die hydraulische Hebebühne einer Autowerkstatt hat einen kleinen Kolben mit {A1} cm² und einen großen Kolben mit {=A1*r:0} cm² Fläche. Über ein Pedal wirkt auf den kleinen Kolben F₁ = {F1} N (Abbildung).")),
+        },
+        { // k5 berber/diş hekimi koltuğu
+          vars: { F1: { values: [50, 75, 100, 150] }, A1: { values: [2, 4, 5] }, r: { values: [10, 20, 25] }, s1: { values: [20, 30, 40, 50] }, F2: "F1 * r", x: "s1 / r", W: "F1 * s1 / 100" },
+          where: [isInt("x", 1), isInt("W", 1), "x >= 0.8"],
+          figure: (v, f) => (() => { const s = f.hidrolikSekli({ mod: "yuk", a1: "A₁ = " + v.A1 + " cm²", a2: "A₂ = " + v.A1 * v.r + " cm²", f1: "F₁ = " + v.F1 + " N", d1: "s₁ = " + v.s1 + " cm" }); s.add(f.rect(200, 22, 44, 18, "obj", 5), f.line(222, 40, 222, 44, "ln")); return s; })(),
+          text: X((w) => w("Bir berber koltuğunu yükselten hidrolik düzeneğin küçük pistonunun alanı {A1} cm², büyük pistonunun alanı {=A1*r:0} cm²'dir. Berber ayak pompasıyla küçük pistona F₁ = {F1} N'luk kuvvet uyguluyor (şekil).",
+            "A barber's chair is raised by a hydraulic system whose small piston has an area of {A1} cm² and whose large piston has {=A1*r:0} cm². The barber applies a force F₁ = {F1} N to the small piston with a foot pump (figure).",
+            "Ein Friseurstuhl wird von einer Hydraulik angehoben, deren kleiner Kolben {A1} cm² und deren großer Kolben {=A1*r:0} cm² Fläche hat. Der Friseur übt mit der Fußpumpe auf den kleinen Kolben F₁ = {F1} N aus (Abbildung).")),
+        },
+      ],
+    });
+  }
+
+  // ---------- 9 | kaldırma, açık uçlu, kolay — aile "kaldirma-yuzen": yüzen blokta kaldırma kuvveti, batan hacim ----------
+  {
+    const { X, L3, FC } = QB.ORTAK;
+    const yuzenFig = (kind, cls, ad) => (v, f) => {
+      const s = f.svg(320, 178), p = v.dc / v.ds;
+      s.add(f.kapSivi(70, 30, 180, 120, 70, { kind: "beher", cls }), f.cisimSekli(160, 62 + 36 * p, 56, 36, kind),
+        f.text(160, 14, "V = " + f.$("V") + " cm³", { halo: true }), f.text(160, 170, FC(f, ad[0], ad[1], ad[2]) + " (d = " + f.$("ds") + " g/cm³)", { cls: "mut" }));
+      return s;
+    };
+    QB.add({
+      id: "fiz9-kaldirma-yaz-yuzen-blok", subject: "fizik", topic: "kaldirma", grade: 9, level: 1,
+      aile: "kaldirma-yuzen",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "N", answer: "F", decimals: 2,
+          text: L3("Cisim yüzerken sıvının ona uyguladığı kaldırma kuvveti kaç N'dur? (g = 10 N/kg)", "What buoyant force does the liquid exert on the floating object, in N? (g = 10 N/kg)", "Welche Auftriebskraft übt die Flüssigkeit auf den schwimmenden Körper aus, in N? (g = 10 N/kg)"),
+          solution: L3("Cismin kütlesi m = d<sub>c</sub> · V = {dc} · {V} = {m:0} g = {=m/1000:3} kg. Yüzen cisimde kaldırma kuvveti ağırlığa eşittir: F = m·g = {=m/1000:3} · 10 = {F:2} N.", "Mass of the object m = ρ<sub>o</sub> · V = {dc} · {V} = {m:0} g = {=m/1000:3} kg. For a floating object the buoyant force equals the weight: F = m·g = {=m/1000:3} · 10 = {F:2} N.", "Masse des Körpers m = ρ<sub>K</sub> · V = {dc} · {V} = {m:0} g = {=m/1000:3} kg. Beim Schwimmen ist die Auftriebskraft gleich der Gewichtskraft: F = m·g = {=m/1000:3} · 10 = {F:2} N.") },
+        { kind: "number", points: 2, unit: "cm³", answer: "Vb", decimals: 1,
+          text: L3("Cismin sıvı içinde kalan (batan) kısmının hacmi kaç cm³'tür?", "What is the volume of the part of the object that is below the liquid surface, in cm³?", "Wie groß ist das Volumen des Körperteils unter der Flüssigkeitsoberfläche, in cm³?"),
+          solution: L3("F = d<sub>s</sub> · g · V<sub>b</sub> ⇒ V<sub>b</sub> = m / d<sub>s</sub> = {m:0} g / {ds} g/cm³ = {Vb:1} cm³.", "F = ρ<sub>l</sub> · g · V<sub>b</sub> ⇒ V<sub>b</sub> = m / ρ<sub>l</sub> = {m:0} g / {ds} g/cm³ = {Vb:1} cm³.", "F = ρ<sub>Fl</sub> · g · V<sub>b</sub> ⇒ V<sub>b</sub> = m / ρ<sub>Fl</sub> = {m:0} g / {ds} g/cm³ = {Vb:1} cm³.") },
+        { kind: "number", points: 1, unit: "%", answer: "p", decimals: 1,
+          text: L3("Cismin hacminin yüzde kaçı sıvının içindedir?", "What percentage of the object's volume is below the liquid surface?", "Wie viel Prozent des Körpervolumens befinden sich unter der Flüssigkeitsoberfläche?"),
+          solution: L3("V<sub>b</sub> / V = {Vb:1} / {V} = {=Vb/V:3} ⇒ %{p:1}. (Aynı sonuç d<sub>c</sub> / d<sub>s</sub> = {dc} / {ds} ile de bulunur.)", "V<sub>b</sub> / V = {Vb:1} / {V} = {=Vb/V:3} ⇒ {p:1} %. (The same result follows from ρ<sub>o</sub> / ρ<sub>l</sub> = {dc} / {ds}.)", "V<sub>b</sub> / V = {Vb:1} / {V} = {=Vb/V:3} ⇒ {p:1} %. (Dasselbe ergibt sich aus ρ<sub>K</sub> / ρ<sub>Fl</sub> = {dc} / {ds}.)") },
+      ],
+      scenarios: [
+        { // k1 tahta blok, su
+          vars: { V: { values: [200, 400, 500, 1000] }, dc: { values: [0.5, 0.6, 0.75] }, ds: { values: [1] }, m: "dc * V", F: "m / 100", Vb: "m / ds", p: "100 * dc / ds" },
+          where: [isInt("m"), isInt("F", 2), isInt("Vb", 1), isInt("p", 1)],
+          figure: yuzenFig("tahta", "liq", ["su", "water", "Wasser"]),
+          text: X((w) => w("Hacmi {V} cm³ olan türdeş bir tahta blok, özkütlesi {ds} g/cm³ olan suyun yüzeyinde yatay durumda yüzüyor. Tahtanın özkütlesi {dc} g/cm³'tür (şekil).",
+            "A uniform wooden block of volume {V} cm³ floats in water of density {ds} g/cm³. The wood has a density of {dc} g/cm³ (figure).",
+            "Ein homogener Holzblock mit {V} cm³ Volumen schwimmt in Wasser der Dichte {ds} g/cm³. Das Holz hat eine Dichte von {dc} g/cm³ (Abbildung).")),
+        },
+        { // k2 buz parçası
+          vars: { V: { values: [100, 200, 500, 1000] }, dc: { values: [0.9] }, ds: { values: [1, 1.2] }, m: "dc * V", F: "m / 100", Vb: "m / ds", p: "100 * dc / ds" },
+          where: [isInt("m"), isInt("F", 2), isInt("Vb", 1), isInt("p", 1)],
+          figure: yuzenFig("buz", "liq", ["sıvı", "liquid", "Flüssigkeit"]),
+          text: X((w) => w("Bir bardağa özkütlesi {ds} g/cm³ olan bir sıvı konulmuş; hacmi {V} cm³ olan bir buz parçası bu sıvının yüzeyinde yüzüyor. Buzun özkütlesi {dc} g/cm³'tür (şekil).",
+            "A glass holds a liquid of density {ds} g/cm³; a piece of ice of volume {V} cm³ floats on it. The ice has a density of {dc} g/cm³ (figure).",
+            "In einem Glas befindet sich eine Flüssigkeit der Dichte {ds} g/cm³; ein Eisstück mit {V} cm³ Volumen schwimmt darauf. Eis hat eine Dichte von {dc} g/cm³ (Abbildung).")),
+        },
+        { // k3 mantar
+          vars: { V: { values: [50, 100, 200, 400] }, dc: { values: [0.2, 0.25, 0.4] }, ds: { values: [1] }, m: "dc * V", F: "m / 100", Vb: "m / ds", p: "100 * dc / ds" },
+          where: [isInt("m"), isInt("F", 2), isInt("Vb", 1), isInt("p", 1)],
+          figure: yuzenFig("mantar", "liq", ["su", "water", "Wasser"]),
+          text: X((w) => w("Hacmi {V} cm³ olan türdeş bir mantar tıpa, özkütlesi {ds} g/cm³ olan suda yüzüyor. Mantarın özkütlesi {dc} g/cm³'tür (şekil).",
+            "A uniform cork of volume {V} cm³ floats in water of density {ds} g/cm³. The cork has a density of {dc} g/cm³ (figure).",
+            "Ein homogener Korken mit {V} cm³ Volumen schwimmt in Wasser der Dichte {ds} g/cm³. Kork hat eine Dichte von {dc} g/cm³ (Abbildung).")),
+        },
+        { // k4 plastik blok yağda
+          vars: { V: { values: [200, 400, 500, 1000] }, dc: { values: [0.4, 0.6, 0.72] }, ds: { values: [0.8] }, m: "dc * V", F: "m / 100", Vb: "m / ds", p: "100 * dc / ds" },
+          where: [isInt("m"), isInt("F", 2), isInt("Vb", 1), isInt("p", 1)],
+          figure: yuzenFig("blok", "liq2", ["yağ", "oil", "Öl"]),
+          text: X((w) => w("Hacmi {V} cm³ olan türdeş bir köpük plastik blok, özkütlesi {ds} g/cm³ olan makine yağının yüzeyinde yüzüyor. Plastiğin özkütlesi {dc} g/cm³'tür (şekil).",
+            "A uniform foam-plastic block of volume {V} cm³ floats on machine oil of density {ds} g/cm³. The plastic has a density of {dc} g/cm³ (figure).",
+            "Ein homogener Schaumstoffblock mit {V} cm³ Volumen schwimmt auf Maschinenöl der Dichte {ds} g/cm³. Der Kunststoff hat eine Dichte von {dc} g/cm³ (Abbildung).")),
+        },
+        { // k5 kütük, tuzlu su
+          vars: { V: { values: [500, 1000, 2000] }, dc: { values: [0.6, 0.72, 0.9] }, ds: { values: [1.2] }, m: "dc * V", F: "m / 100", Vb: "m / ds", p: "100 * dc / ds" },
+          where: [isInt("m"), isInt("F", 2), isInt("Vb", 1), isInt("p", 1)],
+          figure: yuzenFig("kutuk", "liq3", ["tuzlu su", "salt water", "Salzwasser"]),
+          text: X((w) => w("Hacmi {V} cm³ olan türdeş bir ahşap kütük, özkütlesi {ds} g/cm³ olan çok tuzlu bir gölün yüzeyinde yüzüyor. Ahşabın özkütlesi {dc} g/cm³'tür (şekil).",
+            "A uniform wooden log of volume {V} cm³ floats on a very salty lake of density {ds} g/cm³. The wood has a density of {dc} g/cm³ (figure).",
+            "Ein homogener Holzstamm mit {V} cm³ Volumen schwimmt auf einem stark salzhaltigen See der Dichte {ds} g/cm³. Das Holz hat eine Dichte von {dc} g/cm³ (Abbildung).")),
+        },
+      ],
+    });
+  }
+
+  // ---------- 9 | kaldırma, açık uçlu, orta — aile "kaldirma-terazi": dinamometreyle batırılan cisim, terazi okuması ----------
+  {
+    const { X, L3, FC } = QB.ORTAK;
+    const teraziFig = (kind, cls) => (v, f) => {
+      const s = f.svg(340, 224);
+      s.add(f.kapSivi(60, 80, 140, 100, 70, { kind: "beher", cls }), f.dinamometre(130, 6, "T = ?", { uz: 50 }), f.line(130, 116, 130, 122), f.cisimSekli(130, 140, 36, 36, kind),
+        f.terazi(60, 180, 140, "M₀ = " + f.$("M0") + " g"), f.text(255, 140, "d = " + f.$("ds") + " g/cm³", { a: "start", cls: "mut", size: 11 }), f.text(255, 156, "V = " + f.$("V") + " cm³", { a: "start", cls: "mut", size: 11 }));
+      return s;
+    };
+    QB.add({
+      id: "fiz9-kaldirma-yaz-terazi-okuma", subject: "fizik", topic: "kaldirma", grade: 9, level: 2,
+      aile: "kaldirma-terazi",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "N", answer: "Fk", decimals: 2,
+          text: L3("Cisim sıvıya tamamen batırıldığında (kabın dibine ve duvarlarına değmiyor, sıvı taşmıyor) sıvının cisme uyguladığı kaldırma kuvveti kaç N'dur? (g = 10 N/kg)", "When the object is fully immersed (not touching the bottom or walls, no overflow) what buoyant force does the liquid exert on it, in N? (g = 10 N/kg)", "Wie groß ist die Auftriebskraft in N, wenn der Körper vollständig eingetaucht ist (berührt weder Boden noch Wand, kein Überlaufen)? (g = 10 N/kg)"),
+          solution: L3("Cismin hacmi kadar sıvı yer değiştirir: F = d<sub>s</sub> · g · V = {=ds*1000:0} · 10 · {=V/1000000:6} = {Fk:2} N.", "The object displaces its own volume of liquid: F = ρ · g · V = {=ds*1000:0} · 10 · {=V/1000000:6} = {Fk:2} N.", "Der Körper verdrängt sein eigenes Volumen an Flüssigkeit: F = ρ · g · V = {=ds*1000:0} · 10 · {=V/1000000:6} = {Fk:2} N.") },
+        { kind: "number", points: 2, unit: "N", answer: "T", decimals: 2,
+          text: L3("Cismin kütlesi m = {m:0} g'dır. Cisim batırıldığında dinamometre kaç N gösterir?", "The object has a mass of m = {m:0} g. How many N does the spring balance read once the object is immersed?", "Der Körper hat eine Masse von m = {m:0} g. Wie viele N zeigt die Federwaage an, wenn der Körper eingetaucht ist?"),
+          solution: L3("Ağırlık G = m·g = {=m/1000:3} · 10 = {=m/100:2} N. Dinamometre: T = G − F = {=m/100:2} − {Fk:2} = {T:2} N.", "Weight G = m·g = {=m/1000:3} · 10 = {=m/100:2} N. Spring balance: T = G − F = {=m/100:2} − {Fk:2} = {T:2} N.", "Gewichtskraft G = m·g = {=m/1000:3} · 10 = {=m/100:2} N. Federwaage: T = G − F = {=m/100:2} − {Fk:2} = {T:2} N.") },
+        { kind: "number", points: 3, unit: "g", answer: "Mt", decimals: 1,
+          text: L3("Kap, sıvı ve kabın tabanının altındaki hassas terazi, cisim batırılmadan önce M₀ = {M0} g gösteriyor. Cisim dinamometreyle tamamen batırıldığında terazi kaç g gösterir?", "Before the object is immersed, the sensitive balance under the container reads M₀ = {M0} g. How many g does the balance read when the object is held fully immersed by the spring balance?", "Bevor der Körper eingetaucht wird, zeigt die empfindliche Waage unter dem Gefäß M₀ = {M0} g. Wie viele g zeigt die Waage, wenn der Körper an der Federwaage vollständig eingetaucht gehalten wird?"),
+          partial: [{ points: 1, text: L3("Cismin sıvıya kaldırma kuvvetiyle aynı büyüklükte tepki kuvveti uyguladığını belirtir.", "States that the object pushes on the liquid with a force equal to the buoyant force.", "Nennt, dass der Körper mit einer der Auftriebskraft gleich großen Kraft auf die Flüssigkeit drückt.") }],
+          solution: L3("Etki-tepki: cisim, sıvıya kaldırma kuvvetine eşit F = {Fk:2} N'luk kuvveti aşağı doğru uygular; terazi bu kuvveti ek kütle olarak okur: ΔM = F / g = {=Fk/10*1000:1} g = d<sub>s</sub> · V. Terazi: M = M₀ + ΔM = {M0} + {=ds*V:1} = {Mt:1} g.", "Action–reaction: the object pushes down on the liquid with a force equal to the buoyant force, F = {Fk:2} N; the balance reads this as extra mass: ΔM = F / g = {=Fk/10*1000:1} g = ρ · V. Balance: M = M₀ + ΔM = {M0} + {=ds*V:1} = {Mt:1} g.", "Actio–Reactio: Der Körper drückt mit einer der Auftriebskraft gleichen Kraft F = {Fk:2} N auf die Flüssigkeit; die Waage zeigt dies als Zusatzmasse: ΔM = F / g = {=Fk/10*1000:1} g = ρ · V. Waage: M = M₀ + ΔM = {M0} + {=ds*V:1} = {Mt:1} g.") },
+      ],
+      scenarios: [
+        { // k1 su, çelik küre
+          vars: { M0: { values: [500, 600, 800, 1000] }, V: { values: [20, 30, 50, 60] }, dc: { values: [7.8] }, ds: { values: [1] }, m: "dc * V", Fk: "ds * V / 100", T: "(m - ds * V) / 100", Mt: "M0 + ds * V" },
+          where: [isInt("m"), isInt("Fk", 2), isInt("T", 2), isInt("Mt", 1)],
+          figure: teraziFig("kure", "liq"),
+          text: X((w) => w("Bir terazinin üzerindeki su dolu kaba, dinamometreye asılı hacmi {V} cm³ olan bir çelik küre (özkütlesi {dc} g/cm³) tamamen batırılıyor; küre kaba değmiyor (şekil). Suyun özkütlesi {ds} g/cm³'tür.",
+            "A steel ball (density {dc} g/cm³, volume {V} cm³) hanging from a spring balance is lowered fully into a container of water standing on a balance, without touching the container (figure). The water has a density of {ds} g/cm³.",
+            "Eine an einer Federwaage hängende Stahlkugel (Dichte {dc} g/cm³, Volumen {V} cm³) wird vollständig in ein auf einer Waage stehendes Wassergefäß getaucht, ohne es zu berühren (Abbildung). Wasser hat eine Dichte von {ds} g/cm³.")),
+        },
+        { // k2 su, alüminyum blok
+          vars: { M0: { values: [400, 500, 750, 900] }, V: { values: [20, 40, 50, 100] }, dc: { values: [2.7] }, ds: { values: [1] }, m: "dc * V", Fk: "ds * V / 100", T: "(m - ds * V) / 100", Mt: "M0 + ds * V" },
+          where: [isInt("m"), isInt("Fk", 2), isInt("T", 2), isInt("Mt", 1)],
+          figure: teraziFig("blok", "liq"),
+          text: X((w) => w("Bir kimya laboratuvarında, terazinin üzerindeki su dolu behere dinamometreyle asılı hacmi {V} cm³ olan bir alüminyum blok (özkütlesi {dc} g/cm³) tamamen daldırılıyor; blok behere değmiyor (şekil). Suyun özkütlesi {ds} g/cm³'tür.",
+            "In a chemistry lab an aluminium block (density {dc} g/cm³, volume {V} cm³) on a spring balance is lowered fully into a beaker of water on a balance, without touching the beaker (figure). The water has a density of {ds} g/cm³.",
+            "In einem Chemielabor wird ein an einer Federwaage hängender Aluminiumblock (Dichte {dc} g/cm³, Volumen {V} cm³) vollständig in ein auf einer Waage stehendes Becherglas mit Wasser getaucht, ohne es zu berühren (Abbildung). Wasser hat eine Dichte von {ds} g/cm³.")),
+        },
+        { // k3 tuzlu su, bakır
+          vars: { M0: { values: [500, 600, 800, 1000] }, V: { values: [10, 20, 50] }, dc: { values: [8.9] }, ds: { values: [1.2] }, m: "dc * V", Fk: "ds * V / 100", T: "(m - ds * V) / 100", Mt: "M0 + ds * V" },
+          where: [isInt("m"), isInt("Fk", 2), isInt("T", 2), isInt("Mt", 1)],
+          figure: teraziFig("silindir", "liq3"),
+          text: X((w) => w("Bir kuyumcu tuzlu su dolu kabı teraziye koyuyor ve dinamometreye asılı, hacmi {V} cm³ olan bir bakır silindiri (özkütlesi {dc} g/cm³) tamamen batırıyor; silindir kaba değmiyor (şekil). Tuzlu suyun özkütlesi {ds} g/cm³'tür.",
+            "A jeweller puts a container of salt water on a balance and lowers a copper cylinder (density {dc} g/cm³, volume {V} cm³) hanging from a spring balance fully into it, without touching the container (figure). The salt water has a density of {ds} g/cm³.",
+            "Ein Juwelier stellt ein Gefäß mit Salzwasser auf eine Waage und taucht einen an einer Federwaage hängenden Kupferzylinder (Dichte {dc} g/cm³, Volumen {V} cm³) vollständig ein, ohne das Gefäß zu berühren (Abbildung). Salzwasser hat eine Dichte von {ds} g/cm³.")),
+        },
+        { // k4 yağ, cam
+          vars: { M0: { values: [400, 500, 600, 800] }, V: { values: [50, 100, 200] }, dc: { values: [2.5] }, ds: { values: [0.8] }, m: "dc * V", Fk: "ds * V / 100", T: "(m - ds * V) / 100", Mt: "M0 + ds * V" },
+          where: [isInt("m"), isInt("Fk", 2), isInt("T", 2), isInt("Mt", 1)],
+          figure: teraziFig("blok", "liq2"),
+          text: X((w) => w("Bir atölyede terazinin üzerindeki yağ dolu kaba, dinamometreye asılı hacmi {V} cm³ olan bir cam blok (özkütlesi {dc} g/cm³) tamamen batırılıyor; blok kaba değmiyor (şekil). Yağın özkütlesi {ds} g/cm³'tür.",
+            "In a workshop a glass block (density {dc} g/cm³, volume {V} cm³) hanging from a spring balance is lowered fully into a container of oil standing on a balance, without touching the container (figure). The oil has a density of {ds} g/cm³.",
+            "In einer Werkstatt wird ein an einer Federwaage hängender Glasblock (Dichte {dc} g/cm³, Volumen {V} cm³) vollständig in ein auf einer Waage stehendes Gefäß mit Öl getaucht, ohne es zu berühren (Abbildung). Öl hat eine Dichte von {ds} g/cm³.")),
+        },
+        { // k5 gliserin, plastik küre
+          vars: { M0: { values: [500, 600, 700, 900] }, V: { values: [40, 80, 200] }, dc: { values: [1.5] }, ds: { values: [1.25] }, m: "dc * V", Fk: "ds * V / 100", T: "(m - ds * V) / 100", Mt: "M0 + ds * V" },
+          where: [isInt("m"), isInt("Fk", 2), isInt("T", 2), isInt("Mt", 1)],
+          figure: teraziFig("kure", "liq3"),
+          text: X((w) => w("Özkütlesi {ds} g/cm³ olan gliserin dolu bir kap teraziye konuyor; dinamometreye asılı, hacmi {V} cm³ olan bir plastik küre (özkütlesi {dc} g/cm³) gliserine tamamen batırılıyor ve kaba değmiyor (şekil).",
+            "A container of glycerine of density {ds} g/cm³ stands on a balance; a plastic ball (density {dc} g/cm³, volume {V} cm³) hanging from a spring balance is lowered fully into the glycerine without touching the container (figure).",
+            "Ein Gefäß mit Glycerin der Dichte {ds} g/cm³ steht auf einer Waage; eine an einer Federwaage hängende Plastikkugel (Dichte {dc} g/cm³, Volumen {V} cm³) wird vollständig in das Glycerin getaucht, ohne das Gefäß zu berühren (Abbildung).")),
+        },
+      ],
+    });
+  }
+
+  // ---------- 9 | kaldırma, açık uçlu, zor — aile "kaldirma-batirma": yüzen cismi batırmak için gereken kuvvet, seviye yükselmesi ----------
+  {
+    const { X, L3, FC } = QB.ORTAK;
+    const batirFig = (kind, cls) => (v, f) => {
+      const s = f.svg(320, 178), p = v.dc / v.ds, cy = 62 + 36 * p;
+      s.add(f.kapSivi(70, 30, 180, 120, 70, { kind: "beher", cls }), f.cisimSekli(160, cy, 56, 36, kind), f.kuvvetOku(160, cy - 18 - 40, cy - 18, "F = ?"),
+        f.text(160, 134, "d = " + f.$("ds") + " g/cm³", { cls: "mut", size: 11, halo: true }), f.text(160, 170, FC(f, "kabın taban alanı A = " + f.$("A") + " cm², V = " + f.$("V") + " cm³", "container base area A = " + f.$("A") + " cm², V = " + f.$("V") + " cm³", "Gefäßboden A = " + f.$("A") + " cm², V = " + f.$("V") + " cm³"), { cls: "mut" }));
+      return s;
+    };
+    QB.add({
+      id: "fiz9-kaldirma-yaz-batirma-kuvveti", subject: "fizik", topic: "kaldirma", grade: 9, level: 3,
+      aile: "kaldirma-batirma",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "cm³", answer: "Vb", decimals: 1,
+          text: L3("Cisim kendi hâlinde serbestçe yüzerken hacminin kaç cm³'ü sıvının içindedir?", "While the object floats freely, how many cm³ of its volume are below the liquid surface?", "Wie viele cm³ seines Volumens liegen unter der Flüssigkeitsoberfläche, solange der Körper frei schwimmt?"),
+          solution: L3("Yüzme: kaldırma kuvveti = ağırlık ⇒ d<sub>s</sub> · V<sub>b</sub> = d<sub>c</sub> · V ⇒ V<sub>b</sub> = {dc} · {V} / {ds} = {Vb:1} cm³.", "Floating: buoyant force = weight ⇒ ρ<sub>l</sub> · V<sub>b</sub> = ρ<sub>o</sub> · V ⇒ V<sub>b</sub> = {dc} · {V} / {ds} = {Vb:1} cm³.", "Schwimmen: Auftriebskraft = Gewichtskraft ⇒ ρ<sub>Fl</sub> · V<sub>b</sub> = ρ<sub>K</sub> · V ⇒ V<sub>b</sub> = {dc} · {V} / {ds} = {Vb:1} cm³.") },
+        { kind: "number", points: 3, unit: "N", answer: "F", decimals: 2,
+          text: L3("Cismi, tamamen sıvının içine girecek ve dengede kalacak biçimde yavaşça aşağı doğru bastırmak için gereken en küçük kuvvet kaç N'dur? (g = 10 N/kg)", "What is the smallest downward force needed to push the object slowly down until it is completely submerged and held in equilibrium, in N? (g = 10 N/kg)", "Welche kleinste Kraft nach unten ist nötig, um den Körper langsam so weit herunterzudrücken, dass er vollständig eingetaucht im Gleichgewicht bleibt, in N? (g = 10 N/kg)"),
+          partial: [{ points: 1, text: L3("Tam batık durumda kaldırma kuvvetini d<sub>s</sub> · g · V olarak yazar.", "Writes the buoyant force when fully submerged as ρ<sub>l</sub> · g · V.", "Schreibt die Auftriebskraft bei vollständigem Eintauchen als ρ<sub>Fl</sub> · g · V.") }],
+          solution: L3("Tam batık: kaldırma kuvveti F<sub>k</sub> = d<sub>s</sub> · g · V = {=ds*1000:0} · 10 · {=V/1000000:6} = {=ds*V/100:2} N. Ağırlık G = {=dc*V/100:2} N. Denge: F + G = F<sub>k</sub> ⇒ F = {=ds*V/100:2} − {=dc*V/100:2} = {F:2} N.", "Fully submerged: F<sub>b</sub> = ρ<sub>l</sub> · g · V = {=ds*1000:0} · 10 · {=V/1000000:6} = {=ds*V/100:2} N. Weight G = {=dc*V/100:2} N. Equilibrium: F + G = F<sub>b</sub> ⇒ F = {=ds*V/100:2} − {=dc*V/100:2} = {F:2} N.", "Vollständig eingetaucht: F<sub>A</sub> = ρ<sub>Fl</sub> · g · V = {=ds*1000:0} · 10 · {=V/1000000:6} = {=ds*V/100:2} N. Gewichtskraft G = {=dc*V/100:2} N. Gleichgewicht: F + G = F<sub>A</sub> ⇒ F = {=ds*V/100:2} − {=dc*V/100:2} = {F:2} N.") },
+        { kind: "number", points: 2, unit: "cm", answer: "dh", decimals: 1,
+          text: L3("Kabın taban alanı A kadardır ve sıvı taşmaz. Cisim bastırılarak tamamen batırıldığında kaptaki sıvı seviyesi kaç cm yükselir?", "The container has a base area A and the liquid does not overflow. By how many cm does the liquid level rise when the object is pushed fully under?", "Das Gefäß hat die Bodenfläche A und die Flüssigkeit läuft nicht über. Um wie viele cm steigt der Flüssigkeitsspiegel, wenn der Körper vollständig untergetaucht wird?"),
+          solution: L3("Ek olarak yer değiştiren hacim: ΔV = V − V<sub>b</sub> = {V} − {Vb:1} = {=V-Vb:1} cm³. Seviye: Δh = ΔV / A = {=V-Vb:1} / {A} = {dh:1} cm.", "Extra displaced volume: ΔV = V − V<sub>b</sub> = {V} − {Vb:1} = {=V-Vb:1} cm³. Level: Δh = ΔV / A = {=V-Vb:1} / {A} = {dh:1} cm.", "Zusätzlich verdrängtes Volumen: ΔV = V − V<sub>b</sub> = {V} − {Vb:1} = {=V-Vb:1} cm³. Spiegel: Δh = ΔV / A = {=V-Vb:1} / {A} = {dh:1} cm.") },
+      ],
+      scenarios: [
+        { // k1 tahta blok, su
+          vars: { V: { values: [500, 1000, 2000] }, dc: { values: [0.5, 0.6, 0.75] }, ds: { values: [1] }, A: { values: [100, 200, 250, 400] }, Vb: "dc * V / ds", F: "(ds - dc) * V / 100", dh: "(V - Vb) / A" },
+          where: [isInt("Vb", 1), isInt("F", 2), isInt("dh", 1)],
+          figure: batirFig("tahta", "liq"),
+          text: X((w) => w("Hacmi {V} cm³ olan türdeş bir tahta blok (özkütlesi {dc} g/cm³), özkütlesi {ds} g/cm³ olan suyun yüzeyinde yüzüyor. Bir kişi blokta parmağıyla düşey olarak aşağı doğru bastırıyor (şekil).",
+            "A uniform wooden block (density {dc} g/cm³, volume {V} cm³) floats on water of density {ds} g/cm³. A person pushes vertically down on it with a finger (figure).",
+            "Ein homogener Holzblock (Dichte {dc} g/cm³, Volumen {V} cm³) schwimmt auf Wasser der Dichte {ds} g/cm³. Eine Person drückt mit dem Finger senkrecht nach unten darauf (Abbildung).")),
+        },
+        { // k2 şamandıra
+          vars: { V: { values: [200, 400, 500] }, dc: { values: [0.2, 0.25, 0.4] }, ds: { values: [1] }, A: { values: [100, 200, 250, 400] }, Vb: "dc * V / ds", F: "(ds - dc) * V / 100", dh: "(V - Vb) / A" },
+          where: [isInt("Vb", 1), isInt("F", 2), isInt("dh", 1)],
+          figure: batirFig("kutuk", "liq"),
+          text: X((w) => w("Hacmi {V} cm³ olan türdeş bir köpük şamandıra (özkütlesi {dc} g/cm³), özkütlesi {ds} g/cm³ olan suyun yüzeyinde duruyor. Bir balıkçı onu sırığıyla düşey olarak aşağı doğru bastırıyor (şekil).",
+            "A uniform foam float (density {dc} g/cm³, volume {V} cm³) floats on water of density {ds} g/cm³. An angler pushes it vertically down with a pole (figure).",
+            "Eine homogene Schaumstoffboje (Dichte {dc} g/cm³, Volumen {V} cm³) schwimmt auf Wasser der Dichte {ds} g/cm³. Ein Angler drückt sie mit einer Stange senkrecht nach unten (Abbildung).")),
+        },
+        { // k3 buz tuzlu suda
+          vars: { V: { values: [100, 200, 400, 500] }, dc: { values: [0.9] }, ds: { values: [1.2] }, A: { values: [100, 150, 200, 250] }, Vb: "dc * V / ds", F: "(ds - dc) * V / 100", dh: "(V - Vb) / A" },
+          where: [isInt("Vb", 1), isInt("F", 2), isInt("dh", 1)],
+          figure: batirFig("buz", "liq3"),
+          text: X((w) => w("Özkütlesi {ds} g/cm³ olan tuzlu su dolu bir kapta, hacmi {V} cm³ olan bir buz kalıbı (özkütlesi {dc} g/cm³) yüzüyor. Kalıp, bir kaşıkla düşey olarak aşağı doğru bastırılıyor (şekil).",
+            "An ice cube (density {dc} g/cm³, volume {V} cm³) floats in a container of salt water of density {ds} g/cm³. It is pushed vertically down with a spoon (figure).",
+            "Ein Eiswürfel (Dichte {dc} g/cm³, Volumen {V} cm³) schwimmt in einem Gefäß mit Salzwasser der Dichte {ds} g/cm³. Er wird mit einem Löffel senkrecht nach unten gedrückt (Abbildung).")),
+        },
+        { // k4 mantar, yağ
+          vars: { V: { values: [100, 200, 400] }, dc: { values: [0.2, 0.4] }, ds: { values: [0.8] }, A: { values: [100, 150, 200, 250] }, Vb: "dc * V / ds", F: "(ds - dc) * V / 100", dh: "(V - Vb) / A" },
+          where: [isInt("Vb", 1), isInt("F", 2), isInt("dh", 1)],
+          figure: batirFig("mantar", "liq2"),
+          text: X((w) => w("Özkütlesi {ds} g/cm³ olan zeytinyağı dolu bir kapta, hacmi {V} cm³ olan bir mantar parçası (özkütlesi {dc} g/cm³) yüzüyor. Mantar, bir çubukla düşey olarak aşağı doğru bastırılıyor (şekil).",
+            "A piece of cork (density {dc} g/cm³, volume {V} cm³) floats in a container of olive oil of density {ds} g/cm³. It is pushed vertically down with a rod (figure).",
+            "Ein Stück Kork (Dichte {dc} g/cm³, Volumen {V} cm³) schwimmt in einem Gefäß mit Olivenöl der Dichte {ds} g/cm³. Es wird mit einem Stab senkrecht nach unten gedrückt (Abbildung).")),
+        },
+        { // k5 plastik kasa, çok tuzlu su
+          vars: { V: { values: [500, 1000, 2000] }, dc: { values: [0.6, 0.72, 0.9] }, ds: { values: [1.2] }, A: { values: [250, 400, 500] }, Vb: "dc * V / ds", F: "(ds - dc) * V / 100", dh: "(V - Vb) / A" },
+          where: [isInt("Vb", 1), isInt("F", 2), isInt("dh", 1)],
+          figure: batirFig("blok", "liq3"),
+          text: X((w) => w("Özkütlesi {ds} g/cm³ olan çok tuzlu su dolu bir havuzcukta, hacmi {V} cm³ olan türdeş bir plastik blok (özkütlesi {dc} g/cm³) yüzüyor. Bir yüzücü, bloğu eliyle düşey olarak aşağı doğru bastırıyor (şekil).",
+            "A uniform plastic block (density {dc} g/cm³, volume {V} cm³) floats in a small pool of very salty water of density {ds} g/cm³. A swimmer pushes it vertically down with a hand (figure).",
+            "Ein homogener Kunststoffblock (Dichte {dc} g/cm³, Volumen {V} cm³) schwimmt in einem kleinen Becken mit stark salzhaltigem Wasser der Dichte {ds} g/cm³. Ein Schwimmer drückt ihn mit der Hand senkrecht nach unten (Abbildung).")),
+        },
+      ],
+    });
+  }
 })();

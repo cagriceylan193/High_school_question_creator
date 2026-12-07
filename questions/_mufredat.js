@@ -642,4 +642,11 @@ QB.curriculum({
   "fiz9-kuvvet-vagon-zinciri-yazili": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-iki-evre-zor": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-iki-evre-yazili": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  // --- questions/fizik-aile6.js (iskelet) ---
+  "fiz9-basinc-yaz-prizma-yuzey": 9,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz9-basinc-yaz-sivi-derinlik": 9,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz9-basinc-yaz-hidrolik-is": 9,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz9-kaldirma-yaz-yuzen-blok": 9,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz9-kaldirma-yaz-terazi-okuma": 9,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz9-kaldirma-yaz-batirma-kuvveti": 9,  // iskelet 2026-12-07: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
 });
