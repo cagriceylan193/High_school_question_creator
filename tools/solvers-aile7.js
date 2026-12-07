@@ -33,14 +33,18 @@ S["fiz11-enerji-kaykay-purus-iki-evre"] = (s) => {
   return purusSon(dusHiz(s.h, s.v0), s.mu, s.d);
 };
 
-S["fiz11-enerji-kaykay-yazili"] = {
-  parts: {
-    0: (s) => dusHiz(s.h, 0),                                   // kinematikle iniş sürati
-    1: (s) => 0.5 * s.m * dusHiz(s.h, 0) ** 2,                  // ½mv²
-    2: (s) => { const N = s.m * 10; return (s.mu * N) * s.d; },  // μN·d
-    3: (s) => purusSon(dusHiz(s.h, 0), s.mu, s.d),              // zaman adımsız kinematik
-  },
-};
+S["fiz11-enerji-kaykay-yazili"] = (() => {
+  // k3'te yükseklik verilmez: yamaç boyu L ve 30° → h = L·sin 30° (üçgen geometrisi; formül dışı hesap)
+  const H = (s) => (s.kurgu === 3 ? s.L * Math.sin(Math.PI / 6) : s.h);
+  return {
+    parts: {
+      0: (s) => dusHiz(H(s), 0),                                   // kinematikle iniş sürati
+      1: (s) => 0.5 * s.m * dusHiz(H(s), 0) ** 2,                  // ½mv²
+      2: (s) => { const N = s.m * 10; return (s.mu * N) * s.d; },  // μN·d
+      3: (s) => purusSon(dusHiz(H(s), 0), s.mu, s.d),              // zaman adımsız kinematik
+    },
+  };
+})();
 
 // yay-kütle sistemi: serbest bırakılana dek hız Verlet ile (yay sabiti k, ilk sıkışma x0, kütle m)
 const yayHiz = (k, x0, m) => { const dt = 1e-6; let x = x0, v = 0, a = -k * x / m; while (x > 0) { x += v * dt + 0.5 * a * dt * dt; const an = -k * x / m; v += 0.5 * (a + an) * dt; a = an; } return Math.abs(v); };

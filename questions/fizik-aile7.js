@@ -168,8 +168,10 @@
           figure: (v, f) => {
             const s = f.svg(340, 200), hp = hpx(v.hA, 17, 90), yb = 140;
             const o = { x0: 20, x1: 320, yb, h: hp, profil: "ozel", pts: [[20, yb - hp], [55, yb - hp * 0.55], [90, yb - 6], [115, yb], [225, yb], [250, yb - 6], [285, yb - hp * 0.55], [320, yb - hp]] };
-            o.nesne = [{ x: 28, tur: "kaykay", et: "m" }]; o.olcu = [{ x: 12, y1: yb - hp, y2: yb, et: "h = " + f.n(v.hA) + " m" }];
-            s.add(f.kaykayYolu(o), purus(f, 115, 225, yb, "μ = " + f.n(v.mu), "d = " + f.n(v.d) + " m")); return s;
+            o.nesne = [{ x: 28, tur: "kaykay", et: "m" }];
+            // yükseklik ölçüsü yamacın dışında, boş havada: kesikli seviye + ölçü çizgisi, etiket çizginin üstünde
+            o.seviye = [{ y: yb - hp, x1: 44, x2: 102 }]; o.olcu = [{ x: 102, y1: yb - hp, y2: yb, et: "" }];
+            s.add(f.kaykayYolu(o), f.text(94, yb - hp - 9, "h = " + f.n(v.hA) + " m", { a: "end", cls: "mut", halo: true }), purus(f, 115, 225, yb, "μ = " + f.n(v.mu), "d = " + f.n(v.d) + " m")); return s;
           },
           text: X((w) => w("Şekildeki pistte yalnızca tabandaki {d} m'lik yatay bölge pürüzlüdür (kinetik sürtünme katsayısı {mu}); yamaçlar sürtünmesizdir. Soldaki yamaçta tabandan {hA} m yükseklikten durgun bırakılan kaykaycı sağdaki yamaçta tabandan en çok kaç m yüksekliğe çıkar? (g = 10 m/s²)",
             "In the track shown only the {d} m horizontal section at the bottom is rough (coefficient of kinetic friction {mu}); the slopes are frictionless. A skateboarder released from rest {hA} m above the bottom on the left slope climbs at most how high above the bottom on the right slope, in m? (g = 10 m/s²)",
@@ -233,13 +235,21 @@
     const sahne = (v, f, tur, nes, adNes) => {
       const s = f.svg(340, 200), hp = tur === "cember" ? 100 : tur === "ozel2" ? Math.max(75, hpx(v.h, 17, 100)) : hpx(v.h, 17, 100), yb = 140, o = { x0: 20, x1: 320, yb, h: hp, profil: tur };
       if (tur === "rampa") o.rw = 120;
+      if (tur === "rampa30") { o.profil = "rampa"; o.rw = Math.round(hp * Math.sqrt(3)); } // gerçek 30°: taban = h/tan 30°
       if (tur === "ozel") o.pts = [[20, yb - hp], [60, yb - hp * 0.8], [105, yb - hp * 0.3], [140, yb], [320, yb]];
       if (tur === "ozel2") { o.profil = "ozel"; o.pts = [[20, yb - hp], [38, yb - hp * 0.5], [70, yb - hp * 0.14], [115, yb - 2], [140, yb], [320, yb]]; }
       o.nesne = [{ x: tur === "cember" ? 40 : 30, tur: nes, et: adNes }];
       o.olcu = [{ x: tur === "cember" ? 20 + hp + 14 : tur === "ozel2" ? 150 : 12, y1: yb - hp, y2: yb, et: "h = " + f.n(v.h) + " m" }];
       if (tur === "cember") o.seviye = [{ y: yb - hp, x1: 20, x2: 20 + hp }];
       if (tur === "ozel2") o.seviye = [{ y: yb - hp, x1: 20, x2: 150 }];
-      s.add(f.kaykayYolu(o), purus(f, 170, 290, yb, "μ = " + f.n(v.mu), "d = " + f.n(v.d) + " m")); return s;
+      if (tur === "rampa30") { // yükseklik verilmez: yamaç boyu L ve 30° yazılır (yamaç boyunca)
+        o.olcu = []; const xf = 20 + o.rw, xm = 20 + o.rw / 2, ym = yb - hp / 2;
+        o.nesne[0].x = 34;
+        s.add(f.kaykayYolu(o), f.text(xm + 10, ym - 12, "L = " + f.n(v.L) + " m", { a: "start", cls: "mut", halo: true }), f.text(xf - 24, yb - 5, "30°", { a: "end", cls: "mut", halo: true }), purus(f, 170, 290, yb, "μ = " + f.n(v.mu), "d = " + f.n(v.d) + " m"));
+        return s;
+      }
+      if (tur === "ozel" || tur === "rampa") { o.olcu = [{ x: 152, y1: yb - hp, y2: yb, et: "" }]; o.seviye = [{ y: yb - hp, x1: 36, x2: 152 }]; } // etiket yamaca taşmasın: boş havada, ölçü çizgisinin üstünde
+      s.add(f.kaykayYolu(o), purus(f, 170, 290, yb, "μ = " + f.n(v.mu), "d = " + f.n(v.d) + " m")); if (tur === "ozel" || tur === "rampa") s.add(f.text(144, yb - hp - 9, "h = " + f.n(v.h) + " m", { a: "end", cls: "mut", halo: true })); return s;
     };
     QB.add({
       id: "fiz11-enerji-kaykay-yazili", subject: "fizik", topic: "enerji", grade: 11, level: 2,
@@ -248,7 +258,7 @@
       parts: [
         { kind: "number", points: 2, unit: "m/s", answer: "sqrt(20 * h)", decimals: 1,
           text: L3("Cismin sürtünmesiz bölümün sonunda (pürüzlü bölgeye girerken) sürati kaç m/s'dir?", "What is the speed of the object at the end of the frictionless part (as it enters the rough section), in m/s?", "Wie groß ist die Geschwindigkeit des Körpers am Ende des reibungsfreien Teils (beim Eintritt in den rauen Abschnitt) in m/s?"),
-          solution: L3("Enerji korunur: m·g·h = ½·m·v² → v = √(2·g·h) = √(2 · 10 · {h}) = {=sqrt(20*h):1} m/s.", "Energy is conserved: m·g·h = ½·m·v² → v = √(2·g·h) = √(2 · 10 · {h}) = {=sqrt(20*h):1} m/s.", "Die Energie bleibt erhalten: m·g·h = ½·m·v² → v = √(2·g·h) = √(2 · 10 · {h}) = {=sqrt(20*h):1} m/s.") },
+          solution: L3("{if:kurgu==3|Önce yükseklik: h = L·sin 30° = {L} · 0,5 = {h} m. |}Enerji korunur: m·g·h = ½·m·v² → v = √(2·g·h) = √(2 · 10 · {h}) = {=sqrt(20*h):1} m/s.", "{if:kurgu==3|First the height: h = L·sin 30° = {L} · 0.5 = {h} m. |}Energy is conserved: m·g·h = ½·m·v² → v = √(2·g·h) = √(2 · 10 · {h}) = {=sqrt(20*h):1} m/s.", "{if:kurgu==3|Zuerst die Höhe: h = L·sin 30° = {L} · 0,5 = {h} m. |}Die Energie bleibt erhalten: m·g·h = ½·m·v² → v = √(2·g·h) = √(2 · 10 · {h}) = {=sqrt(20*h):1} m/s.") },
         { kind: "number", points: 2, unit: "J", answer: "m * 10 * h", decimals: 1,
           text: L3("Cismin pürüzlü bölgeye girerken kinetik enerjisi kaç J'dür?", "What is the kinetic energy of the object as it enters the rough section, in J?", "Wie groß ist die Bewegungsenergie des Körpers beim Eintritt in den rauen Abschnitt in J?"),
           solution: L3("E<sub>k</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h:1} J (ya da ½·m·v²).", "E<sub>k</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h:1} J (or ½·m·v²).", "E<sub>k</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h:1} J (oder ½·m·v²).") },
@@ -282,12 +292,12 @@
             "On a playground a child of mass {m} kg starts from rest at the top of a frictionless quarter-circle slide of radius {h} m. At the foot of the slide there is a {d} m long rubber floor with a coefficient of kinetic friction of {mu}. (g = 10 m/s²) Answer the following questions.",
             "Auf einem Spielplatz startet ein Kind der Masse {m} kg oben auf einer reibungsfreien Viertelkreisrutsche mit Radius {h} m aus der Ruhe. Am Fuß der Rutsche liegt ein {d} m langer Gummiboden mit der Gleitreibungszahl {mu}. (g = 10 m/s²) Beantworte die folgenden Fragen.")),
         },
-        { // k3 kar kızağı, özel profil
-          vars: Object.assign({ m: { values: [30, 36, 42, 48] } }, W), where: WH,
-          figure: (v, f) => sahne(v, f, "ozel", "kisi", ""),
-          text: X((w) => w("Kütlesi {m} kg olan bir çocuk, kızağıyla yamacın {h} m yüksekteki başlangıç noktasından durgun hâlde kaymaya başlıyor. Yamaç sürtünmesizdir; yamacın dibindeki {d} m'lik kumlu bölgede kinetik sürtünme katsayısı {mu} olarak alınır. (g = 10 m/s²) Buna göre aşağıdaki soruları cevaplayınız.",
-            "A child of mass {m} kg on a sled starts from rest at the starting point of a slope {h} m high. The slope is frictionless; on the {d} m sandy section at the foot the coefficient of kinetic friction is taken as {mu}. (g = 10 m/s²) Answer the following questions.",
-            "Ein Kind der Masse {m} kg startet mit dem Schlitten am {h} m hohen Startpunkt eines Hangs aus der Ruhe. Der Hang ist reibungsfrei; auf dem {d} m langen Sandabschnitt am Hangfuß wird die Gleitreibungszahl mit {mu} angenommen. (g = 10 m/s²) Beantworte die folgenden Fragen.")),
+        { // k3 kar kızağı: yükseklik verilmez, yamaç boyu L ve 30° verilir (h = L·sin 30°)
+          vars: { m: { values: [30, 36, 42, 48] }, L: { values: [3.6, 4, 5, 6.4, 8, 10] }, h: "L * 0.5", mu: W.mu, d: W.d, e: "h - mu * d" }, where: WH,
+          figure: (v, f) => sahne(v, f, "rampa30", "kisi", ""),
+          text: X((w) => w("Kütlesi {m} kg olan bir çocuk, kızağıyla yatayla 30° açı yapan, {L} m uzunluğundaki sürtünmesiz bir yamacın tepesinden durgun hâlde kaymaya başlıyor. Yamacın dibindeki {d} m'lik kumlu bölgede kinetik sürtünme katsayısı {mu} olarak alınır. (g = 10 m/s², sin 30° = 0,5) Buna göre aşağıdaki soruları cevaplayınız. (Yamacın tepesinin zeminden yüksekliğini önce siz bulun.)",
+            "A child of mass {m} kg on a sled starts from rest at the top of a frictionless slope {L} m long that makes an angle of 30° with the horizontal. On the {d} m sandy section at the foot the coefficient of kinetic friction is taken as {mu}. (g = 10 m/s², sin 30° = 0.5) Answer the following questions. (First find the height of the top of the slope above the ground.)",
+            "Ein Kind der Masse {m} kg startet mit dem Schlitten oben auf einem reibungsfreien, {L} m langen Hang, der 30° zur Waagerechten geneigt ist, aus der Ruhe. Auf dem {d} m langen Sandabschnitt am Hangfuß wird die Gleitreibungszahl mit {mu} angenommen. (g = 10 m/s², sin 30° = 0,5) Beantworte die folgenden Fragen. (Bestimme zuerst die Höhe des Hangs über dem Boden.)")),
         },
         { // k4 çeyrek boru (skatepark), kaykay
           vars: Object.assign({ m: { values: [55, 60, 65, 70] } }, W, { h: { values: [1.8, 2, 2.5, 3.2] } }), where: WH,
