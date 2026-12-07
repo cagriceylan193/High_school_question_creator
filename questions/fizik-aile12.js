@@ -716,4 +716,93 @@
     });
   }
 
+  // ---------- Aile "madde-geometri-kutle" (9 | madde, açık uçlu): bileşik/boşluklu/eğri cisimlerde hacim ve kütle ----------
+  { // blok kapsamı
+    const { X, L3, FC } = QB.ORTAK;
+    const dd = (f, s, v) => s.add(f.text(26, 142, "d = " + f.$("d") + " g/cm³", { a: "start", cls: "mut", halo: true }));
+    QB.add({
+      id: "yazili-madde-kutle-geometri-bilesik", subject: "fizik", topic: "madde", grade: 9, level: 2,
+      aile: "madde-geometri-kutle",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 3, unit: "cm³", answer: "V", decimals: 0,
+          text: L3("Cismin malzeme hacmi kaç cm³'tür?", "What is the volume of material of the object, in cm³?", "Wie groß ist das Materialvolumen des Körpers in cm³?"),
+          solution: L3("Şekle uygun hacim formülleriyle V = {V} cm³ bulunur.", "Using the volume formulas that fit the shape gives V = {V} cm³.", "Mit den zur Form passenden Volumenformeln ergibt sich V = {V} cm³.") },
+        { kind: "number", points: 3, unit: "g", answer: "d * V", decimals: 1,
+          text: L3("Cismin kütlesi kaç g'dır?", "What is the mass of the object, in g?", "Wie groß ist die Masse des Körpers in g?"),
+          solution: L3("m = d·V = {d} · {V} = {=d*V:1} g.", "m = d·V = {d} · {V} = {=d*V:1} g.", "m = d·V = {d} · {V} = {=d*V:1} g.") },
+        { kind: "number", points: 2, unit: "g", answer: "d * V / 2", decimals: 1,
+          text: L3("Cisim hacmi ikiye eşit olacak biçimde iki parçaya bölünürse bir parçanın kütlesi kaç g olur?", "If the object is cut into two parts of equal volume, what is the mass of one part, in g?", "Wird der Körper in zwei Teile gleichen Volumens zerschnitten, wie groß ist die Masse eines Teils in g?"),
+          solution: L3("Her parçanın hacmi {=V/2:1} cm³'tür: m = {d} · {=V/2:1} = {=d*V/2:1} g (kütlenin yarısı).", "Each part has a volume of {=V/2:1} cm³: m = {d} · {=V/2:1} = {=d*V/2:1} g (half of the mass).", "Jedes Teil hat ein Volumen von {=V/2:1} cm³: m = {d} · {=V/2:1} = {=d*V/2:1} g (die Hälfte der Masse).") },
+        { kind: "select", points: 2, change: { before: "d", after: "d" },
+          text: L3("Cisim iki eşit parçaya bölündüğünde bir parçanın özkütlesi, bütün cismin özkütlesine göre nasıl değişir?", "When the object is cut into two equal parts, how does the density of one part change compared with the density of the whole object?", "Wie ändert sich die Dichte eines Teils im Vergleich zur Dichte des ganzen Körpers, wenn man ihn in zwei gleiche Teile schneidet?"),
+          solution: L3("Özkütle maddenin ayırt edici bir özelliğidir; kütle ve hacim birlikte yarıya iner, oranları (özkütle) değişmez.", "Density is a characteristic property of the material; mass and volume are both halved, so their ratio (the density) does not change.", "Die Dichte ist eine Stoffeigenschaft; Masse und Volumen halbieren sich, ihr Verhältnis (die Dichte) bleibt gleich.") },
+      ],
+      scenarios: [
+        { // k1 iki küp birleşik
+          vars: { a: { values: [4, 5, 6] }, b: { values: [2, 3] }, d: { values: [2.7, 7.8] }, V: "a * a * a + b * b * b" },
+          figure: (v, f) => {
+            const s = f.svg(320, 150), yb = 100, pa = 9 * v.a, pb = 9 * v.b, x1 = 60, x2 = x1 + pa + 44;
+            s.add(f.prizma(x1, yb, pa, pa, { dz: pa * 0.3 }), f.prizma(x2 + pa * 0.3 - 4, yb, pb, pb, { dz: pb * 0.3 }), f.dimH(x1, x1 + pa, yb + 12, "a = " + f.$("a") + " cm", true, true), f.dimH(x2 + pa * 0.3 - 4, x2 + pa * 0.3 - 4 + pb, yb + 12, "b = " + f.$("b") + " cm", true, true));
+            dd(f, s, v);
+            return s;
+          },
+          text: X((w) => w("Aynı homojen metalden yapılmış, kenar uzunlukları {a} cm ve {b} cm olan iki dolu küp yan yana yapıştırılarak bir heykel kaidesi oluşturuluyor. Metalin özkütlesi {d} g/cm³'tür.",
+            "A statue base is made by gluing together two solid cubes of the same homogeneous metal with edge lengths {a} cm and {b} cm. The density of the metal is {d} g/cm³.",
+            "Ein Statuensockel entsteht, indem zwei massive Würfel aus demselben homogenen Metall mit den Kantenlängen {a} cm und {b} cm zusammengeklebt werden. Die Dichte des Metalls beträgt {d} g/cm³.")),
+        },
+        { // k2 yatan silindirik kütük, π = 3
+          vars: { r: { values: [10, 15] }, h: { values: [100, 120, 150] }, d: { values: [0.6, 0.7, 0.8] }, V: "3 * r * r * h" },
+          figure: (v, f) => {
+            const s = f.svg(320, 150), pw = v.h, ph = 2 * v.r, cy = 60;
+            s.add(f.cisimSekli(160, cy, pw, ph, "kutuk", {}), f.dimH(160 - pw / 2, 160 + pw / 2, cy + ph / 2 + 12, "h = " + f.$("h") + " cm", true, true), f.text(160 + pw / 2 + 8, cy, "r = " + f.$("r") + " cm", { a: "start", halo: true }));
+            dd(f, s, v);
+            return s;
+          },
+          text: X((w) => w("Silindir biçimli, yarıçapı {r} cm ve boyu {h} cm olan dolu bir ağaç kütüğünün özkütlesi {d} g/cm³'tür (π = 3).",
+            "A solid cylindrical tree log of radius {r} cm and length {h} cm has a density of {d} g/cm³ (π = 3).",
+            "Ein massiver zylindrischer Baumstamm mit dem Radius {r} cm und der Länge {h} cm hat eine Dichte von {d} g/cm³ (π = 3).")),
+        },
+        { // k3 küre, π = 3: V = 4r³
+          vars: { r: { values: [1, 2, 3] }, d: { values: [7.8, 8.9, 11.3] }, V: "4 * r * r * r" },
+          figure: (v, f) => {
+            const s = f.svg(320, 150), R = 14 * v.r + 6, cx = 150, cy = 100 - R;
+            s.add(f.cisimSekli(cx, cy, 2 * R, 2 * R, "kure", {}), f.line(cx, cy, cx + R, cy, "thin"), f.dot(cx, cy, 2.5), f.text(cx + R + 8, cy, "r = " + f.$("r") + " cm", { a: "start", halo: true }));
+            dd(f, s, v);
+            return s;
+          },
+          text: X((w) => w("Yarıçapı {r} cm olan dolu küre biçimli bir metal bilyenin özkütlesi {d} g/cm³'tür. Kürenin hacmi için V = (4/3)·π·r³ bağıntısı kullanılacaktır (π = 3).",
+            "A solid spherical metal ball of radius {r} cm has a density of {d} g/cm³. Use V = (4/3)·π·r³ for the volume of the sphere (π = 3).",
+            "Eine massive Metallkugel mit dem Radius {r} cm hat eine Dichte von {d} g/cm³. Für das Kugelvolumen ist V = (4/3)·π·r³ zu verwenden (π = 3).")),
+        },
+        { // k4 içi boş küp (kalın kutu)
+          vars: { a: { values: [6, 8, 10] }, b: { values: [2, 4] }, d: { values: [2.7, 7.8] }, V: "a * a * a - b * b * b" },
+          where: "b < a",
+          figure: (v, f) => {
+            const s = f.svg(320, 150), yb = 100, p = 7 * v.a, x = 90;
+            s.add(f.prizma(x, yb, p, p, { dz: p * 0.3, bos: 7 * v.b }), f.dimH(x, x + p, yb + 12, "a = " + f.$("a") + " cm", true, true), f.text(x + p + p * 0.3 + 8, yb - p / 2, FC(f, "boşluk", "cavity", "Hohlraum") + " b = " + f.$("b") + " cm", { a: "start", halo: true }));
+            dd(f, s, v);
+            return s;
+          },
+          text: X((w) => w("Dış kenarı {a} cm olan küp biçimli bir metal blokta, merkezinde kenarı {b} cm olan küp biçimli bir boşluk bulunmaktadır. Metalin özkütlesi {d} g/cm³'tür; boşluğun kütlesi ihmal edilir. Hacim olarak yalnızca metalin hacmi sorulmaktadır.",
+            "A cube-shaped metal block with an outer edge of {a} cm has a cube-shaped cavity of edge {b} cm at its centre. The density of the metal is {d} g/cm³; the mass of the cavity is negligible. Only the volume of the metal itself is asked for.",
+            "Ein würfelförmiger Metallblock mit der Außenkante {a} cm hat in der Mitte einen würfelförmigen Hohlraum mit der Kante {b} cm. Die Dichte des Metalls beträgt {d} g/cm³; die Masse des Hohlraums wird vernachlässigt. Gefragt ist nur das Volumen des Metalls selbst.")),
+        },
+        { // k5 kare tabanlı piramit
+          vars: { a: { values: [6, 9, 12] }, h: { values: [3, 6, 9] }, d: { values: [2.5, 2.7] }, V: "a * a * h / 3" },
+          figure: (v, f) => {
+            const s = f.svg(320, 150), yb = 104, w = 8 * v.a, H = 8 * v.h + 8, dz = w * 0.3, x = 80;
+            s.add(f.poly([[x, yb], [x + w, yb], [x + w / 2 + dz / 2, yb - H]], "obj"), f.poly([[x + w, yb], [x + w + dz, yb - dz], [x + w / 2 + dz / 2, yb - H]], "obj"), f.line(x + w / 2 + dz / 2, yb - H, x + w / 2 + dz / 2, yb, "dash"),
+              f.dimH(x, x + w, yb + 12, "a = " + f.$("a") + " cm", true, true), f.dimV(x + w + dz + 12, yb - H, yb, "", false, true), f.text(x + w + dz + 20, yb - H / 2, "h = " + f.$("h") + " cm", { a: "start", halo: true }));
+            dd(f, s, v);
+            return s;
+          },
+          text: X((w) => w("Taban kenarı {a} cm ve yüksekliği {h} cm olan kare tabanlı dolu bir taş piramit maketinin özkütlesi {d} g/cm³'tür. Piramidin hacmi V = (1/3)·(taban alanı)·(yükseklik) bağıntısıyla bulunur.",
+            "A solid stone model pyramid with a square base of side {a} cm and a height of {h} cm has a density of {d} g/cm³. The volume of a pyramid is V = (1/3)·(base area)·(height).",
+            "Ein massives Steinmodell einer Pyramide mit quadratischer Grundfläche der Seitenlänge {a} cm und der Höhe {h} cm hat eine Dichte von {d} g/cm³. Das Pyramidenvolumen ist V = (1/3)·(Grundfläche)·(Höhe).")),
+        },
+      ],
+    });
+  }
+
 })();

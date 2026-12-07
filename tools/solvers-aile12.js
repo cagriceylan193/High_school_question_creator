@@ -85,5 +85,17 @@ S["fiz9-madde-kutle-geometri-kolay"] = (s) => {
   if (k === 4) return (s.d * say(s.a, s.b, s.t)) / 1000;
   let m = 0; for (let i = 0; i < s.c; i++) m += s.d * say(s.a, s.b, 1); return m; // her 1 m'lik katman
 };
+S["yazili-madde-kutle-geometri-bilesik"] = (() => {
+  // bağımsız: hacimler birim hücre sayımı ya da ince dilimlerin toplamıyla (sayısal integral) bulunur
+  const hacim = (s) => {
+    const k = s.kurgu;
+    if (k === 1) { let n = 0; for (let i = 0; i < s.a; i++) for (let j = 0; j < s.a; j++) for (let l = 0; l < s.a; l++) n++; for (let i = 0; i < s.b; i++) for (let j = 0; j < s.b; j++) for (let l = 0; l < s.b; l++) n++; return n; }
+    if (k === 2) { let V = 0; for (let i = 0; i < s.h; i++) V += 3 * s.r * s.r; return V; }
+    if (k === 3) { const N = 400000; let V = 0; for (let i = 0; i < N; i++) { const x = -s.r + (i + 0.5) * 2 * s.r / N; V += 3 * (s.r * s.r - x * x) * (2 * s.r / N); } return V; } // dilim alanı π(r²−x²), π = 3
+    if (k === 4) { let n = 0; const lo = (s.a - s.b) / 2, hi = lo + s.b; for (let i = 0; i < s.a; i++) for (let j = 0; j < s.a; j++) for (let l = 0; l < s.a; l++) { const ic = i >= lo && i < hi && j >= lo && j < hi && l >= lo && l < hi; if (!ic) n++; } return n; }
+    const N = 400000; let V = 0; for (let i = 0; i < N; i++) { const z = (i + 0.5) * s.h / N, kenar = s.a * (1 - z / s.h); V += kenar * kenar * (s.h / N); } return V; // her yükseklikte kesit alanı (a·(1 − z/h))²
+  };
+  return { parts: { 0: (s) => hacim(s), 1: (s) => s.d * hacim(s), 2: (s) => (s.d * hacim(s)) / 2 } };
+})();
 
 module.exports = S;
