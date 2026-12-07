@@ -388,7 +388,7 @@
     const sg = (-Rs * ta + 2 * c * u) / Rs, tipX = 56 + Rs * u + K, tipY = yp + K * sg;
     fig.add(f.atisYorungesi({ x0: 56, yb, R: Rs, aci: ang, h0: h0s, K, masa: o.masa, vek: [{ t: u, tur: "bilesen", etx: "vₓ", ety: "vᵧ" }] }),
       ((tipY > yb + 10 || (sg >= 0 && sg < 0.9)) ? f.text(tipX + 9, tipY > yb + 10 ? tipY + 3 : Math.min(tipY + 3, yb - 9), "v", { a: "start", cls: "b", halo: true }) : f.text(tipX - K / 2 + 15 * (K * sg) / Math.hypot(K, K * sg), yp + K * sg / 2 - 15 * K / Math.hypot(K, K * sg) + 5, "v", { a: "middle", cls: "b", halo: true })),
-      f.text(330, 14, o.et, { a: "end", cls: "b", halo: true }));
+      o.etNokta ? f.text(56 + Rs * u + 12, yp - 16, o.et, { a: "start", cls: "b", halo: true }) : f.text(330, 14, o.et, { a: "end", cls: "b", halo: true }));
     if (o.g10 === false) fig.add(f.text(330, 32, "g = " + o.gEt, { a: "end", cls: "mut", halo: true }));
     return fig;
   }
@@ -445,7 +445,7 @@
         where: DW("sqrt(20 * h) / v0", ["v0 / sqrt(20 * h)", "sqrt(10 * h) / v0", "h / v0", "2 * sqrt(20 * h) / v0"]),
         answer: "sqrt(20 * h) / v0",
         distractors: ["v0 / sqrt(20 * h)", "sqrt(10 * h) / v0", "h / v0", "2 * sqrt(20 * h) / v0"],
-        figure: (v, f) => hizFig(f, { vx: v.v0, vy0: 0, g: 10, T: Math.sqrt(v.h / 5), t: Math.sqrt(v.h / 5) * 0.93, h0: v.h, et: FC(f, "yere çarpma anı", "moment of impact", "Aufprallmoment") }),
+        figure: (v, f) => hizFig(f, { vx: v.v0, vy0: 0, g: 10, T: Math.sqrt(v.h / 5), t: Math.sqrt(v.h / 5) * 0.93, h0: v.h, et: FC(f, "yere çarpma anı", "moment of impact", "Aufprallmoment"), etNokta: true }),
         text: X((w) => w("Bir barajın savağından {v0} m/s süratle yatay olarak fışkıran su, savağın {h} m altındaki yatay zemine çarpıyor. Suyun zemine çarptığı andaki hız vektörünün yatayla yaptığı açının tanjantı kaçtır? (g = 10 m/s²; hava direnci önemsizdir.)",
           "Water shoots horizontally at {v0} m/s from a dam's spillway and hits level ground {h} m below the spillway. What is the tangent of the angle that the water's velocity vector makes with the horizontal at the moment it hits the ground? (g = 10 m/s²; ignore air resistance.)",
           "Wasser schießt mit {v0} m/s waagerecht aus dem Überlauf einer Staumauer und trifft auf ebenen Boden {h} m unterhalb des Überlaufs. Wie groß ist der Tangens des Winkels, den der Geschwindigkeitsvektor des Wassers im Moment des Aufpralls mit der Waagerechten bildet? (g = 10 m/s²; Luftwiderstand vernachlässigen.)")),
