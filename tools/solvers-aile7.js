@@ -75,10 +75,10 @@ S["fiz11-enerji-egik-yukselme-is"] = (s) => {
   // bağımsız: eğik düzlem üçgeninin kenar oranlarından (30-60-90: 1/√3/2, 37-53-90: 3/4/5) yükseklik; sonra m·g·h
   const k = s.kurgu;
   if (k === 3) { const h = s.x * 3 / 4; return s.m * 10 * h; }            // taban x, yükseklik 3x/4 (3-4 kenarı)
-  if (k === 2) { const hip = s.L; const h = hip * 3 / 5; return s.m * 10 * h; }   // hipotenüs 5, karşı 3
+  if (k === 2) { const m = s.F / (10 * 3 / 5); return m * 10 * (s.L * 3 / 5); } // sabit hız: F = m·g·(3/5) ile kütle bulunur; yükselme 3L/5
+  if (k === 5) return s.m * 10 * s.h / 1000;                                // kasa yüksekliği h doğrudan
   const h = s.L / 2;                                                         // 30°: hipotenüs 2, karşı 1
-  const E = s.m * 10 * h;
-  return k === 5 ? E / 1000 : E;
+  return s.m * 10 * h;
 };
 
 // ipte atma: zaman adımlı konum benzetimi; uçta yansıma (ip uzunluğu L, ucun konumu L)
