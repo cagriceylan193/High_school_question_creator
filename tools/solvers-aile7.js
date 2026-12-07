@@ -149,7 +149,7 @@ S["fiz12-dalga-legen-kirilma-hiz"] = (s) => {
   if (k === 3) { const u = (s.f * s.l1) / sn(s.th1); return (s.f * s.l2) / u; }   // sin θ₂ = v₂ / u
   if (k === 4) { const u = s.v2 / sn(s.th2); return (u * sn(s.th1)) / s.l1; }     // v₁ = u sin θ₁, f = v₁/λ₁
   const r = sn(s.th2) / sn(s.th1);                                                 // v₂/v₁; v = √(g h) → h ∝ v²
-  const g = 981; const v1 = Math.sqrt(g * s.h1), v2 = v1 * r; return (v2 * v2) / g;
+  const g = 9810; const v1 = Math.sqrt(g * s.h1), v2 = v1 * r; return (v2 * v2) / g; // h mm, g mm/s²
 };
 
 S["fiz12-dalga-legen-yazili"] = {

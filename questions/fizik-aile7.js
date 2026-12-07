@@ -188,7 +188,7 @@
           distractors: ["x / h", "2 * h / x", "h / (2 * x)", "h * x"],
           figure: (v, f) => {
             const s = f.svg(340, 200), hp = hpx(v.h, 12, 100), yb = 140, o = { x0: 20, x1: 320, yb, h: hp, profil: "rampa", rw: 120, nesne: [{ x: 36, tur: "kisi" }], seviye: [{ y: yb - hp, x1: 44, x2: 152 }], olcu: [{ x: 152, y1: yb - hp, y2: yb, et: "" }] };
-            s.add(f.kaykayYolu(o), f.text(144, yb - hp - 9, "h = " + f.n(v.h) + " m", { a: "end", cls: "mut", halo: true }), f.dimH(140, 310, yb + 24, "x = " + f.n(v.x) + " m", false, true)); return s;
+            s.add(f.kaykayYolu(o), f.text(144, yb - hp - 9, "h = " + f.n(v.h) + " m", { a: "end", cls: "mut", halo: true }), f.dimH(140, 310, yb + 38, "x = " + f.n(v.x) + " m", false, true)); return s;
           },
           text: X((w) => w("Çocuk, zeminden {h} m yükseklikteki sürtünmesiz bir kızak yamacının tepesinden durgun hâlde kayıyor ve yamacın dibinden sonra düz zeminde {x} m kayıp duruyor. Düz zemin ile kızak arasındaki kinetik sürtünme katsayısı kaçtır? (g = 10 m/s²)",
             "A child slides from rest from the top of a frictionless sledding slope {h} m above the ground and, after the bottom of the slope, slides {x} m along level ground before stopping. What is the coefficient of kinetic friction between the sled and the level ground? (g = 10 m/s²)",
@@ -206,8 +206,8 @@
           figure: (v, f) => {
             const s = f.svg(340, 200), hp = hpx(v.h, 12, 100), yb = 140;
             const o = { x0: 20, x1: 320, yb, h: hp, profil: "ozel", pts: [[20, yb - hp], [60, yb - hp * 0.8], [105, yb - hp * 0.3], [140, yb], [320, yb]] };
-            o.nesne = [{ x: 28, tur: "kisi", et: "v₀ = " + f.n(v.v0) + " m/s" }]; o.olcu = [{ x: 12, y1: yb - hp, y2: yb, et: "h = " + f.n(v.h) + " m" }];
-            s.add(f.kaykayYolu(o), purus(f, 170, 290, yb, FC(f, "kum", "sand", "Sand") + ": μ = " + f.n(v.mu), "d = " + f.n(v.d) + " m")); return s;
+            o.nesne = [{ x: 28, tur: "kisi", et: "v₀ = " + f.n(v.v0) + " m/s" }]; o.seviye = [{ y: yb - hp, x1: 36, x2: 150 }]; o.olcu = [{ x: 150, y1: yb - hp, y2: yb, et: "" }];
+            s.add(f.kaykayYolu(o), f.text(144, yb - hp - 9, "h = " + f.n(v.h) + " m", { a: "end", cls: "mut", halo: true }), purus(f, 170, 290, yb, FC(f, "kum", "sand", "Sand") + ": μ = " + f.n(v.mu), "d = " + f.n(v.d) + " m")); return s;
           },
           text: X((w) => w("Bir yamacın tepesinden {v0} m/s süratle aşağı doğru fırlatılan kızaktaki çocuk, yamaç boyunca sürtünmesiz iner (yükseklik farkı {h} m) ve yamacın dibindeki {d} m'lik kum şeridine girer; kum ile kızak arasındaki kinetik sürtünme katsayısı {mu} olarak verilmiştir. Çocuğun kum şeridinden çıkış sürati kaç m/s olur? (g = 10 m/s²)",
             "A child on a sled is pushed off the top of a slope at {v0} m/s downhill and glides down the frictionless slope (height difference {h} m) onto a {d} m wide strip of sand at the foot; the coefficient of kinetic friction between sand and sled is {mu}. What is the child's speed on leaving the sand strip, in m/s? (g = 10 m/s²)",
@@ -1053,16 +1053,16 @@
           ]),
         },
         { // k5 sığ su: v = √(g h) → h₂
-          vars: Object.assign({ h1: { values: [16, 20, 24, 40, 64] } }, AC), where: [AW, "abs(h1 * (s2 / s1) * (s2 / s1) * 10 - round(h1 * (s2 / s1) * (s2 / s1) * 10)) < 0.000001"],
-          answer: "h1 * (s2 / s1) * (s2 / s1)", decimals: 1, unit: "cm",
+          vars: Object.assign({ h1: { values: [16, 32, 36, 64, 72] } }, AC), where: [AW, "abs(h1 * (s2 / s1) * (s2 / s1) * 10 - round(h1 * (s2 / s1) * (s2 / s1) * 10)) < 0.000001"],
+          answer: "h1 * (s2 / s1) * (s2 / s1)", decimals: 1, unit: "mm",
           distractors: ["h1 * s2 / s1", "h1 * (s1 / s2) * (s1 / s2)", "h1 * s1 * s1 / (s2 * s2) / 2", "h1 * (s2 / s1) / 2"],
-          figure: (v, f) => kirilma(f, v.th1, v.th2, v.s1, v.s2, { tr: "h₁ derinlik", en: "depth h₁", de: "Tiefe h₁" }, { tr: "h₂ derinlik", en: "depth h₂", de: "Tiefe h₂" }, "h₁ = " + f.n(v.h1) + " cm, θ₁ = " + f.n(v.th1) + "°, θ₂ = " + f.n(v.th2) + "°", "θ₁", "θ₂"),
-          text: X((w) => w("Bir leğende su derinliği, soldaki bölgede h₁ = {h1} cm iken sağdaki bölgede h₂'dir. Sığ suda dalga sürati v = √(g·h) ile verildiğine göre, dalgalar bölgeler arasındaki sınıra normalle {th1}° açı yaparak geliyor ve normalle {th2}° açı yapacak biçimde kırılıyorsa sağdaki bölgede su derinliği h₂ kaç cm'dir? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
-            "In a tank the water depth is h₁ = {h1} cm in the left region and h₂ in the right region. In shallow water the wave speed is v = √(g·h). If the waves strike the boundary between the regions at {th1}° to the normal and are refracted so that they make an angle of {th2}° with the normal, what is the water depth h₂ in the right region, in cm? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)",
-            "In einer Wanne beträgt die Wassertiefe im linken Bereich h₁ = {h1} cm und im rechten Bereich h₂. In flachem Wasser ist die Wellengeschwindigkeit v = √(g·h). Treffen die Wellen unter {th1}° zur Normalen auf die Grenze zwischen den Bereichen und werden so gebrochen, dass sie einen Winkel von {th2}° mit der Normalen bilden, wie groß ist die Wassertiefe h₂ im rechten Bereich, in cm? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)")),
+          figure: (v, f) => kirilma(f, v.th1, v.th2, v.s1, v.s2, { tr: "h₁ derinlik", en: "depth h₁", de: "Tiefe h₁" }, { tr: "h₂ derinlik", en: "depth h₂", de: "Tiefe h₂" }, "h₁ = " + f.n(v.h1) + " mm, θ₁ = " + f.n(v.th1) + "°, θ₂ = " + f.n(v.th2) + "°", "θ₁", "θ₂"),
+          text: X((w) => w("Bir leğende su derinliği, soldaki bölgede h₁ = {h1} mm iken sağdaki bölgede h₂'dir. Sığ suda dalga sürati v = √(g·h) ile verildiğine göre, dalgalar bölgeler arasındaki sınıra normalle {th1}° açı yaparak geliyor ve normalle {th2}° açı yapacak biçimde kırılıyorsa sağdaki bölgede su derinliği h₂ kaç mm'dir? ({if:th2 == 30|sin 30° = 0,5; |}{if:th1 + th2 != 83|sin 37° = 0,6{if:th1 == 53|; |}|}{if:th1 == 53|sin 53° = 0,8|})",
+            "In a tank the water depth is h₁ = {h1} mm in the left region and h₂ in the right region. In shallow water the wave speed is v = √(g·h). If the waves strike the boundary between the regions at {th1}° to the normal and are refracted so that they make an angle of {th2}° with the normal, what is the water depth h₂ in the right region, in mm? ({if:th2 == 30|sin 30° = 0.5; |}{if:th1 + th2 != 83|sin 37° = 0.6{if:th1 == 53|; |}|}{if:th1 == 53|sin 53° = 0.8|})",
+            "In einer Wanne beträgt die Wassertiefe im linken Bereich h₁ = {h1} mm und im rechten Bereich h₂. In flachem Wasser ist die Wellengeschwindigkeit v = √(g·h). Treffen die Wellen unter {th1}° zur Normalen auf die Grenze zwischen den Bereichen und werden so gebrochen, dass sie einen Winkel von {th2}° mit der Normalen bilden, wie groß ist die Wassertiefe h₂ im rechten Bereich, in mm? ({if:th2 == 30|sin 30° = 0,5; |}{if:th1 + th2 != 83|sin 37° = 0,6{if:th1 == 53|; |}|}{if:th1 == 53|sin 53° = 0,8|})")),
           steps: X((w) => [
             w("1. adım: Kırılma yasası: v₂ / v₁ = sin θ₂ / sin θ₁ = {s2} / {s1} = {=s2/s1:3}.", "Step 1: law of refraction: v₂ / v₁ = sin θ₂ / sin θ₁ = {s2} / {s1} = {=s2/s1:3}.", "Schritt 1: Brechungsgesetz: v₂ / v₁ = sin θ₂ / sin θ₁ = {s2} / {s1} = {=s2/s1:3}."),
-            w("2. adım: v = √(g·h) olduğundan v₂ / v₁ = √(h₂ / h₁) → h₂ = h₁·(v₂/v₁)² = {h1} · {=(s2/s1)*(s2/s1):4} = {=h1*(s2/s1)*(s2/s1):1} cm.", "Step 2: since v = √(g·h), v₂ / v₁ = √(h₂ / h₁) → h₂ = h₁·(v₂/v₁)² = {h1} · {=(s2/s1)*(s2/s1):4} = {=h1*(s2/s1)*(s2/s1):1} cm.", "Schritt 2: Da v = √(g·h) ist, gilt v₂ / v₁ = √(h₂ / h₁) → h₂ = h₁·(v₂/v₁)² = {h1} · {=(s2/s1)*(s2/s1):4} = {=h1*(s2/s1)*(s2/s1):1} cm."),
+            w("2. adım: v = √(g·h) olduğundan v₂ / v₁ = √(h₂ / h₁) → h₂ = h₁·(v₂/v₁)² = {h1} · {=(s2/s1)*(s2/s1):4} = {=h1*(s2/s1)*(s2/s1):1} mm.", "Step 2: since v = √(g·h), v₂ / v₁ = √(h₂ / h₁) → h₂ = h₁·(v₂/v₁)² = {h1} · {=(s2/s1)*(s2/s1):4} = {=h1*(s2/s1)*(s2/s1):1} mm.", "Schritt 2: Da v = √(g·h) ist, gilt v₂ / v₁ = √(h₂ / h₁) → h₂ = h₁·(v₂/v₁)² = {h1} · {=(s2/s1)*(s2/s1):4} = {=h1*(s2/s1)*(s2/s1):1} mm."),
           ]),
         },
       ],
