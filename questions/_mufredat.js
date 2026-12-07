@@ -629,6 +629,20 @@ QB.curriculum({
   "fiz12-dalga-legen-hiz-dalgaboyu": 10,  // FİZ.10.4.5 su dalgalarında kırılma (derinlik); diğer leğen kalıplarıyla tutarlı
   "fiz12-dalga-legen-kirilma-hiz": 10,  // FİZ.10.4.5
   "fiz12-dalga-legen-yazili": 10,  // FİZ.10.4.5
+  // --- questions/fizik-hareket-aile8.js (iskelet) ---
+  "fiz11-hareket-vt-egim": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-hareket-vt-alan": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-hareket-vt-uc-evre": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "yazili-hareket-vt-yon-degistirme": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-hareket-kalkis-konum": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-hareket-kalkis-yetisme": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-hareket-kalkis-onde-arac": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "yazili-hareket-kalkis-polis": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  // --- questions/fizik-vektor-aile8.js (iskelet) ---
+  "fiz11-vektor-bilesenlere-ayirma": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-vektor-bileske-ters": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-vektor-fark-birim": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "yazili-vektor-uc-kuvvet-bileske": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   // --- questions/fizik-tork-aile5.js (iskelet) ---
   "fiz11-tork-el-arabasi-kolay": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz11-tork-el-arabasi-zor": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
