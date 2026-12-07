@@ -58,5 +58,14 @@ S["fiz10-etki-ayrilan-kure-dokunma"] = (s) => {
   const y = { ...etki("L", s.c), M: s.m }; return mak(y).T("K", "M").y.K;
 };
 
+S["fiz10-etki-ayirma-iki-asamali"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return mak({ ...etki("K", -s.c), M: s.m }).T("K", "M").T("K", "L").y.L;
+  if (k === 2) return mak({ ...etki("K", s.c), M: 0 }).T("L", "M").T("M", "K").y.M;
+  if (k === 3) return mak({ ...etki("L", -s.c), M: -s.m }).T("K", "M").T("L", "M").y.L;
+  if (k === 4) return mak({ ...etki("K", s.c), M: s.m }).G("K").T("K", "L").T("L", "M").y.M;
+  return mak({ ...etki("K", -s.c), M: s.m, N: 0 }).T("K", "M").T("L", "N").T("M", "N").y.M;
+};
+
 // __SOLVERS__
 module.exports = S;

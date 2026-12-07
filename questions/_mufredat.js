@@ -734,4 +734,5 @@ QB.curriculum({
   "fiz10-kure-topraklama-uc-adim": 0,  // elektriklenme Maarif programında yok (TYT)
   "yazili-kure-topraklama-dokunma-dizisi": 0,  // elektriklenme Maarif programında yok (TYT)
   "fiz10-etki-ayrilan-kure-dokunma": 0,  // etki ile elektriklenme Maarif programında yok (TYT)
+  "fiz10-etki-ayirma-iki-asamali": 0,  // etki ile elektriklenme Maarif programında yok (TYT)
 });
