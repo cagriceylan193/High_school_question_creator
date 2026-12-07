@@ -598,6 +598,7 @@
         },
         { // k2 K (+a), L (−b): dokunma, sonra K topraklanır; topraktan K'ye geçen elektron
           vars: { a: { values: [8, 12, 16, 20, 24] }, b: { values: [2, 4, 6, 8] }, qa: "round(16 * a) / 10", qb: "round(16 * b) / 10" },
+          where: "a > b",
           answer: "(a - b) / 2",
           distractors: ["(a + b) / 2", "a - b", "(a - b) / 4", "a / 2", "b / 2"],
           figure: (v, f) => kureFig(f, [{ x: 90, q: "+", et: "K", lab: labn(f, "qa", 1) }, { x: 250, q: "−", et: "L", lab: labn(f, "qb", -1) }], { zemin: 0 }),
@@ -726,6 +727,8 @@
     const D1 = X((w) => w("(c<sub>su</sub> = 4,2 kJ/kg·°C; suyun buharlaşma ısısı L<sub>b</sub> = 2250 kJ/kg; normal basınç, ısı kaybı yoktur.) Buna göre aşağıdaki soruları cevaplayınız.",
       "(c<sub>water</sub> = 4.2 kJ/kg·°C; latent heat of vaporization of water L<sub>v</sub> = 2250 kJ/kg; normal pressure, no heat loss.) Answer the following questions.",
       "(c<sub>Wasser</sub> = 4,2 kJ/kg·°C; Verdampfungswärme von Wasser L<sub>v</sub> = 2250 kJ/kg; Normaldruck, keine Wärmeverluste.) Beantworte die folgenden Fragen."));
+    // Seçenek sırası kurguya göre döner (rot): doğru seçeneğin yeri kurgudan kurguya değişir.
+    const ROT = (a, b, c) => [0, 1, 2].map((j) => { const o = {}; for (const l of ["tr", "en", "de"]) { const x = [a[l], b[l], c[l]]; o[l] = `{if:rot == 0|${x[j]}|{if:rot == 1|${x[(j + 1) % 3]}|${x[(j + 2) % 3]}}}`; } return o; });
     QB.add({
       id: "yazili-isi-isitici-su-kaynama-buharlasma", subject: "fizik", topic: "isi", grade: 9, level: 2,
       outcome: "FİZ.9.4.3", type: "yazili",
@@ -743,8 +746,8 @@
           solution: T("Q = P·t = {P} · {t2} · 60 = {=P*t2*60:0} J = {=P*t2*60/1000:1} kJ. m = Q / L<sub>b</sub> = {=P*t2*60/1000:1} / 2250 = {=P*t2*60/1000/2250:3} kg = {mb:0} g.", "Q = P·t = {P} · {t2} · 60 = {=P*t2*60:0} J = {=P*t2*60/1000:1} kJ. m = Q / L<sub>v</sub> = {=P*t2*60/1000:1} / 2250 = {=P*t2*60/1000/2250:3} kg = {mb:0} g.", "Q = P·t = {P} · {t2} · 60 = {=P*t2*60:0} J = {=P*t2*60/1000:1} kJ. m = Q / L<sub>v</sub> = {=P*t2*60/1000:1} / 2250 = {=P*t2*60/1000/2250:3} kg = {mb:0} g.") },
         { kind: "select", points: 1,
           text: T("Su kaynarken (buharlaşırken) ısıtıcı çalışmaya devam ediyorsa kalan suyun sıcaklığı nasıl değişir?", "While the water is boiling (evaporating) and the heater keeps running, how does the temperature of the remaining water change?", "Wie ändert sich die Temperatur des restlichen Wassers, während es siedet (verdampft) und die Heizung weiterläuft?"),
-          options: [T("100 °C'nin üzerine çıkar", "Rises above 100 °C", "Steigt über 100 °C"), T("100 °C'de sabit kalır", "Stays constant at 100 °C", "Bleibt konstant bei 100 °C"), T("100 °C'nin altına düşer", "Falls below 100 °C", "Fällt unter 100 °C")],
-          answer: "2",
+          options: ROT(T("100 °C'nin üzerine çıkar", "Rises above 100 °C", "Steigt über 100 °C"), T("100 °C'de sabit kalır", "Stays constant at 100 °C", "Bleibt konstant bei 100 °C"), T("100 °C'nin altına düşer", "Falls below 100 °C", "Fällt unter 100 °C")),
+          answer: "ans",
           solution: T("Saf madde hâl değiştirirken sıcaklığı sabit kalır; verilen ısı sıcaklığı değil, hâli (potansiyel enerjiyi) değiştirir.", "A pure substance keeps a constant temperature while it changes state; the supplied heat changes the state (potential energy), not the temperature.", "Ein reiner Stoff behält beim Phasenübergang seine Temperatur; die zugeführte Wärme ändert den Zustand (potentielle Energie), nicht die Temperatur.") },
         { kind: "text", points: 3,
           text: T("Kaynama sırasında ısıtıcı ısı vermeye devam ettiği hâlde suyun sıcaklığının neden artmadığını, bu ısının ne için kullanıldığını açıklayınız.", "Explain why the temperature of the water does not rise while boiling even though the heater keeps supplying heat, and what this heat is used for.", "Erkläre, warum die Temperatur des Wassers beim Sieden nicht steigt, obwohl die Heizung weiter Wärme liefert, und wofür diese Wärme verwendet wird."),
@@ -757,27 +760,27 @@
       ],
       scenarios: [
         { // k1 ev çaydanlığı
-          vars: { m: { values: [1, 1.5, 2] }, T0: { values: [15, 20, 25] }, P: { values: [1500, 1800, 2250] }, t2: { values: [2, 3, 4, 5] }, Q1: "m * 4.2 * (100 - T0)", ts: "Q1 * 1000 / P", mb: "P * t2 * 60 / 2250" },
+          vars: { rot: "0", ans: "2", m: { values: [1, 1.5, 2] }, T0: { values: [15, 20, 25] }, P: { values: [1500, 1800, 2250] }, t2: { values: [2, 3, 4, 5] }, Q1: "m * 4.2 * (100 - T0)", ts: "Q1 * 1000 / P", mb: "P * t2 * 60 / 2250" },
           where: ["abs(ts - round(ts)) < 0.000001", "mb < m * 1000 * 0.4"],
           text: X((w) => w("Bir ev çaydanlığına {T0} °C sıcaklıkta {m} kg musluk suyu konuyor ve çaydanlık içindeki elektrikli ısıtıcı açılıyor; çaydanlığın kapağı açıktır. ", "{m} kg of tap water at {T0} °C is poured into a kettle and its built-in electric heater is switched on; the lid is open. ", "In einen Wasserkocher werden {m} kg Leitungswasser von {T0} °C gefüllt und die eingebaute elektrische Heizung eingeschaltet; der Deckel ist offen. ") + D1[w("tr", "en", "de")]),
         },
         { // k2 laboratuvar beheri
-          vars: { m: { values: [0.2, 0.3, 0.4, 0.5] }, T0: { values: [20, 25] }, P: { values: [300, 450, 600] }, t2: { values: [5, 10, 15] }, Q1: "m * 4.2 * (100 - T0)", ts: "Q1 * 1000 / P", mb: "P * t2 * 60 / 2250" },
+          vars: { rot: "1", ans: "1", m: { values: [0.2, 0.3, 0.4, 0.5] }, T0: { values: [20, 25] }, P: { values: [300, 450, 600] }, t2: { values: [5, 10, 15] }, Q1: "m * 4.2 * (100 - T0)", ts: "Q1 * 1000 / P", mb: "P * t2 * 60 / 2250" },
           where: ["abs(ts - round(ts)) < 0.000001", "mb < m * 1000 * 0.5"],
           text: X((w) => w("Fizik laboratuvarında bir öğrenci, içinde {T0} °C sıcaklıkta {m} kg saf su bulunan açık bir beheri, daldırma tipi bir elektrikli ısıtıcıyla ısıtıyor. ", "In the physics lab a student heats an open beaker containing {m} kg of pure water at {T0} °C with an immersion electric heater. ", "Im Physiklabor erhitzt ein Schüler ein offenes Becherglas mit {m} kg reinem Wasser von {T0} °C mit einem elektrischen Tauchsieder. ") + D1[w("tr", "en", "de")]),
         },
         { // k3 hastane sterilizatör kazanı
-          vars: { m: { values: [3, 4, 5] }, T0: { values: [20, 25] }, P: { values: [2250, 3000] }, t2: { values: [4, 6, 8] }, Q1: "m * 4.2 * (100 - T0)", ts: "Q1 * 1000 / P", mb: "P * t2 * 60 / 2250" },
+          vars: { rot: "2", ans: "3", m: { values: [3, 4, 5] }, T0: { values: [20, 25] }, P: { values: [2250, 3000] }, t2: { values: [4, 6, 8] }, Q1: "m * 4.2 * (100 - T0)", ts: "Q1 * 1000 / P", mb: "P * t2 * 60 / 2250" },
           where: ["abs(ts - round(ts)) < 0.000001", "mb < m * 1000 * 0.4"],
           text: X((w) => w("Bir sağlık merkezinde alet sterilizasyonu için kullanılan açık su kazanına {T0} °C sıcaklıkta {m} kg su doldurulup elektrikli ısıtıcı çalıştırılıyor. ", "At a health centre, {m} kg of water at {T0} °C is poured into an open water tank used for sterilising instruments and the electric heater is switched on. ", "In einem Gesundheitszentrum werden {m} kg Wasser von {T0} °C in einen offenen Wasserkessel zur Sterilisation von Instrumenten gefüllt und die elektrische Heizung eingeschaltet. ") + D1[w("tr", "en", "de")]),
         },
         { // k4 kamp: küçük seyyar su ısıtıcısı
-          vars: { m: { values: [0.5, 0.75, 1] }, T0: { values: [10, 15, 20] }, P: { values: [600, 900, 1200] }, t2: { values: [3, 5, 6] }, Q1: "m * 4.2 * (100 - T0)", ts: "Q1 * 1000 / P", mb: "P * t2 * 60 / 2250" },
+          vars: { rot: "0", ans: "2", m: { values: [0.5, 0.75, 1] }, T0: { values: [10, 15, 20] }, P: { values: [600, 900, 1200] }, t2: { values: [3, 5, 6] }, Q1: "m * 4.2 * (100 - T0)", ts: "Q1 * 1000 / P", mb: "P * t2 * 60 / 2250" },
           where: ["abs(ts - round(ts)) < 0.000001", "mb < m * 1000 * 0.5"],
           text: X((w) => w("Bir karavan seyahatinde, akarsudan alınan {T0} °C sıcaklıkta {m} kg su küçük bir seyyar elektrikli su ısıtıcısına konuyor; ısıtıcı açık kapla çalışıyor. ", "On a caravan trip, {m} kg of stream water at {T0} °C is put into a small portable electric water heater that works with an open lid. ", "Auf einer Wohnwagenreise werden {m} kg Bachwasser von {T0} °C in einen kleinen tragbaren elektrischen Wassererhitzer gefüllt, der mit offenem Deckel arbeitet. ") + D1[w("tr", "en", "de")]),
         },
         { // k5 kafe buhar makinesi kazanı
-          vars: { m: { values: [1, 2, 3] }, T0: { values: [10, 15, 20] }, P: { values: [1500, 2250, 3000] }, t2: { values: [2, 3, 4] }, Q1: "m * 4.2 * (100 - T0)", ts: "Q1 * 1000 / P", mb: "P * t2 * 60 / 2250" },
+          vars: { rot: "1", ans: "1", m: { values: [1, 2, 3] }, T0: { values: [10, 15, 20] }, P: { values: [1500, 2250, 3000] }, t2: { values: [2, 3, 4] }, Q1: "m * 4.2 * (100 - T0)", ts: "Q1 * 1000 / P", mb: "P * t2 * 60 / 2250" },
           where: ["abs(ts - round(ts)) < 0.000001", "mb < m * 1000 * 0.4"],
           text: X((w) => w("Bir kafenin köpük ve buhar makinesinin açık kazanına {T0} °C sıcaklıkta {m} kg su konuyor; kazandaki elektrikli ısıtıcı çalıştırılıyor. ", "{m} kg of water at {T0} °C is put into the open boiler of a café's steam-and-froth machine and the electric heater in the boiler is switched on. ", "In den offenen Kessel der Dampf- und Schaummaschine eines Cafés werden {m} kg Wasser von {T0} °C gefüllt und die elektrische Heizung im Kessel eingeschaltet. ") + D1[w("tr", "en", "de")]),
         },
@@ -796,6 +799,8 @@
     const ortak = { mm: SAR([0.1, 0.2, 0.25, 0.4, 0.5]), ms: SAR([0.1, 0.2, 0.25, 0.3, 0.4, 0.5]), Ts: SAR([15, 20, 25]), Td: SAR([22, 24, 26, 28, 30, 32, 35, 40]),
       Qs: "ms * 4.2 * (Td - Ts)", c: "Qs / (mm * (Tm - Td))", CJ: "Qs * 1000 / (Tm - Td)" };
     const NEREDE = ["abs(c * 100 - round(c * 100)) < 0.000001", "c >= 0.12", "c <= 0.95", "Td - Ts >= 2", "Td < Tm - 20"];
+    // Seçenek sırası kurguya göre döner (rot): doğru seçeneğin yeri kurgudan kurguya değişir.
+    const ROT = (a, b, c) => [0, 1, 2].map((j) => { const o = {}; for (const l of ["tr", "en", "de"]) { const x = [a[l], b[l], c[l]]; o[l] = `{if:rot == 0|${x[j]}|{if:rot == 1|${x[(j + 1) % 3]}|${x[(j + 2) % 3]}}}`; } return o; });
     QB.add({
       id: "yazili-isi-sicak-metal-soguk-su-denge", subject: "fizik", topic: "isi", grade: 9, level: 2,
       outcome: "FİZ.9.4.4", type: "yazili",
@@ -813,8 +818,8 @@
           solution: T("C = m·c = {mm} · {c:2} = {=mm*c:3} kJ/°C = {CJ:1} J/°C.", "C = m·c = {mm} · {c:2} = {=mm*c:3} kJ/°C = {CJ:1} J/°C.", "C = m·c = {mm} · {c:2} = {=mm*c:3} kJ/°C = {CJ:1} J/°C.") },
         { kind: "select", points: 1,
           text: T("Isıl denge kurulduğunda metal parçanın ve suyun sıcaklıkları için hangisi doğrudur?", "When thermal equilibrium has been reached, which statement about the temperatures of the metal piece and the water is correct?", "Welche Aussage über die Temperaturen von Metallstück und Wasser ist richtig, wenn das thermische Gleichgewicht erreicht ist?"),
-          options: [T("Metalin sıcaklığı suyunkinden yüksektir.", "The metal is hotter than the water.", "Das Metall ist wärmer als das Wasser."), T("İkisinin sıcaklığı eşittir.", "Both have the same temperature.", "Beide haben dieselbe Temperatur."), T("Suyun sıcaklığı metalinkinden yüksektir.", "The water is hotter than the metal.", "Das Wasser ist wärmer als das Metall.")],
-          answer: "2",
+          options: ROT(T("Metalin sıcaklığı suyunkinden yüksektir.", "The metal is hotter than the water.", "Das Metall ist wärmer als das Wasser."), T("İkisinin sıcaklığı eşittir.", "Both have the same temperature.", "Beide haben dieselbe Temperatur."), T("Suyun sıcaklığı metalinkinden yüksektir.", "The water is hotter than the metal.", "Das Wasser ist wärmer als das Metall.")),
+          answer: "ans",
           solution: T("Isı, sıcak cisimden soğuk cisme geçer ve sıcaklıklar eşitlenince akış durur: ısıl denge.", "Heat flows from the hot body to the cold body until the temperatures are equal, then the flow stops: thermal equilibrium.", "Wärme fließt vom heißen zum kalten Körper, bis die Temperaturen gleich sind; dann endet der Fluss: thermisches Gleichgewicht.") },
         { kind: "text", points: 3,
           text: T("Gerçek bir deneyde ölçülen öz ısı değeri, hesaplananın neden genellikle gerçek değerden farklı çıkar? İki nedeni, ısı alışverişi yönüyle ilişkilendirerek açıklayınız.", "Why does the specific heat measured in a real experiment usually differ from the true value? Explain two reasons, linking them to the direction of heat exchange.", "Warum weicht die in einem realen Versuch gemessene spezifische Wärmekapazität meist vom wahren Wert ab? Erkläre zwei Gründe und verbinde sie mit der Richtung des Wärmeaustauschs."),
@@ -827,27 +832,27 @@
       ],
       scenarios: [
         { // k1 kalorimetre deneyi (kaynar suda ısıtılmış metal, 100 °C)
-          vars: { Tm: SAR([100]), ...ortak },
+          vars: { rot: "0", ans: "2", Tm: SAR([100]), ...ortak },
           where: NEREDE,
           text: X((w) => w("Bir öğrenci, kaynar suda ısıtılarak {Tm} °C'ye getirilmiş {mm} kg'lık bilinmeyen bir metal parçayı, {Ts} °C sıcaklıkta {ms} kg su dolu yalıtımlı bir kalorimetre kabına bırakıyor. Karıştırınca denge sıcaklığı {Td} °C ölçülüyor. ", "A student drops an unknown metal piece of {mm} kg, heated in boiling water to {Tm} °C, into an insulated calorimeter containing {ms} kg of water at {Ts} °C. After stirring, the equilibrium temperature is measured as {Td} °C. ", "Eine Schülerin gibt ein unbekanntes Metallstück von {mm} kg, das in kochendem Wasser auf {Tm} °C erhitzt wurde, in ein isoliertes Kalorimeter mit {ms} kg Wasser von {Ts} °C. Nach dem Rühren wird die Gleichgewichtstemperatur zu {Td} °C gemessen. ") + D2[w("tr", "en", "de")]),
         },
         { // k2 sahte mücevher denetimi (fırında ısıtılmış)
-          vars: { Tm: SAR([80, 90]), ...ortak },
+          vars: { rot: "1", ans: "1", Tm: SAR([80, 90]), ...ortak },
           where: NEREDE,
           text: X((w) => w("Bir kuyumcu, değerini sınamak istediği {mm} kg'lık küçük bir metal heykeli sıcak hava kabininde {Tm} °C'ye kadar ısıtıp {Ts} °C sıcaklıkta {ms} kg su içeren bir kaba atıyor; birkaç dakika sonra su ve heykel {Td} °C'de dengeye geliyor. ", "A jeweller who wants to test the value of a small metal statuette of {mm} kg heats it in a hot-air cabinet to {Tm} °C and drops it into a vessel with {ms} kg of water at {Ts} °C; after a few minutes the water and the statuette reach equilibrium at {Td} °C. ", "Ein Juwelier, der den Wert einer kleinen Metallfigur von {mm} kg prüfen will, erhitzt sie im Heißluftschrank auf {Tm} °C und wirft sie in ein Gefäß mit {ms} kg Wasser von {Ts} °C; nach wenigen Minuten haben Wasser und Figur bei {Td} °C Gleichgewicht erreicht. ") + D2[w("tr", "en", "de")]),
         },
         { // k3 demirci kovası
-          vars: { Tm: SAR([90, 100]), ...ortak, mm: SAR([0.25, 0.4, 0.5]) },
+          vars: { rot: "2", ans: "3", Tm: SAR([90, 100]), ...ortak, mm: SAR([0.25, 0.4, 0.5]) },
           where: NEREDE,
           text: X((w) => w("Bir demirci çırağı, ocaktan çıkardığı ve {Tm} °C'ye kadar soğuduğunu ölçtüğü {mm} kg'lık bir metal parçayı, {Ts} °C sıcaklıkta {ms} kg su dolu bir kovaya daldırıyor. Su ve parça {Td} °C'de dengeye ulaşıyor. ", "A blacksmith's apprentice takes a metal piece of {mm} kg out of the forge, measures that it has cooled to {Tm} °C, and dips it into a bucket with {ms} kg of water at {Ts} °C. The water and the piece reach equilibrium at {Td} °C. ", "Ein Schmiedelehrling nimmt ein Metallstück von {mm} kg aus der Esse, misst, dass es auf {Tm} °C abgekühlt ist, und taucht es in einen Eimer mit {ms} kg Wasser von {Ts} °C. Wasser und Stück erreichen bei {Td} °C Gleichgewicht. ") + D2[w("tr", "en", "de")]),
         },
         { // k4 mutfak: sıcak metal kaşık/tencere kapağı
-          vars: { Tm: SAR([80, 90, 100]), ...ortak, mm: SAR([0.1, 0.2, 0.25]), ms: SAR([0.2, 0.25, 0.3, 0.4, 0.5]) },
+          vars: { rot: "0", ans: "2", Tm: SAR([80, 90, 100]), ...ortak, mm: SAR([0.1, 0.2, 0.25]), ms: SAR([0.2, 0.25, 0.3, 0.4, 0.5]) },
           where: NEREDE,
           text: X((w) => w("Bir aşçı, kaynayan çorbadan çıkardığı {mm} kg'lık metal bir kepçenin sıcaklığını {Tm} °C olarak ölçüyor ve kepçeyi {Ts} °C sıcaklıkta {ms} kg su dolu bir kâseye bırakıyor. Su ve kepçe {Td} °C'de dengeye geliyor. ", "A cook measures the temperature of a {mm} kg metal ladle taken out of boiling soup as {Tm} °C and puts the ladle into a bowl with {ms} kg of water at {Ts} °C. The water and the ladle reach equilibrium at {Td} °C. ", "Ein Koch misst die Temperatur einer aus kochender Suppe genommenen Metallkelle von {mm} kg zu {Tm} °C und legt die Kelle in eine Schüssel mit {ms} kg Wasser von {Ts} °C. Wasser und Kelle erreichen bei {Td} °C Gleichgewicht. ") + D2[w("tr", "en", "de")]),
         },
         { // k5 soğuk su dolu akvaryum: sıcak metal çubuk
-          vars: { Tm: SAR([90, 100]), ...ortak, ms: SAR([0.3, 0.4, 0.5]), mm: SAR([0.2, 0.25, 0.4, 0.5]) },
+          vars: { rot: "1", ans: "1", Tm: SAR([90, 100]), ...ortak, ms: SAR([0.3, 0.4, 0.5]), mm: SAR([0.2, 0.25, 0.4, 0.5]) },
           where: NEREDE,
           text: X((w) => w("Bir deney setinde, {Tm} °C'ye ısıtılmış {mm} kg'lık metal bir silindir, {Ts} °C sıcaklıkta {ms} kg su içeren küçük bir yalıtımlı kaba bırakılıyor ve sistem {Td} °C'de dengeye geliyor. ", "In an experiment kit, a {mm} kg metal cylinder heated to {Tm} °C is placed in a small insulated container holding {ms} kg of water at {Ts} °C, and the system reaches equilibrium at {Td} °C. ", "In einem Experimentierset wird ein auf {Tm} °C erhitzter Metallzylinder von {mm} kg in einen kleinen isolierten Behälter mit {ms} kg Wasser von {Ts} °C gegeben und das System erreicht bei {Td} °C Gleichgewicht. ") + D2[w("tr", "en", "de")]),
         },

@@ -3,6 +3,7 @@
 // tools/dogruluk.js bağımsız çözümle (tools/solvers-aile12.js) yeniden hesaplar.
 (function () {
   "use strict";
+  const T0 = QB.templates.length;
 
   // ---------- Aile "kuvvet-surtunme-temel" (11 | kuvvet, kolay): kinetik sürtünme f = μ·N, N'nin farklı kaynakları ----------
   { // blok kapsamı
@@ -67,6 +68,7 @@
         },
         { // k4 masada blok + elle aşağı bastırma: N = m·g + F
           vars: { m: { values: [4, 5, 8] }, F: { values: [20, 30, 40] }, mu: { values: [0.2, 0.25, 0.5] } },
+          where: "m * 10 > F",
           answer: "mu * (m * 10 + F)", decimals: 1, unit: "N",
           distractors: ["mu * m * 10", "mu * F", "mu * (m * 10 - F)", "m * 10 + F"],
           figure: (v, f) => {
@@ -279,7 +281,7 @@
         { // k5 Dünya–elma çifti
           vars: { m: { values: [0.2, 0.3, 0.4, 0.5] } },
           answer: "m * 10", decimals: 1, unit: "N",
-          distractors: ["m", "m / 10", "m * 10 + 10", "m * 100"],
+          distractors: ["m", "m * 20", "m * 10 + 10", "m * 100"],
           figure: (v, f) => {
             const s = f.svg(320, 130), r = 6 + v.m * 16;
             s.add(f.circle(160, 250, 160), f.top(160, 36, r, ""), f.arrow(160, 36 + r + 4, 160, 76, "ln", 8), f.text(184, 36, "m = " + f.$("m") + " kg", { a: "start", halo: true }));
@@ -363,7 +365,7 @@
           vars: { m: { values: [800, 1000, 1200, 1500] }, v0: { values: [10, 15, 20] }, F: { values: [4000, 5000, 6000, 8000] } },
           where: "abs(m * v0 * v0 / (2 * F) * 10 - round(m * v0 * v0 / (2 * F) * 10)) < 0.000001",
           answer: "m * v0 * v0 / (2 * F)", decimals: 1, unit: "m",
-          distractors: ["m * v0 / F", "m * v0 * v0 / F", "v0 * v0 / (2 * F)", "m * v0 * v0 / (4 * F)"],
+          distractors: ["m * v0 / F", "m * v0 * v0 / F", "m * v0 / (2 * F)", "m * v0 * v0 / (4 * F)"],
           figure: (v, f) => {
             const s = f.svg(320, 130), w = 36 + v.m * 0.03, x = 130;
             s.add(f.zemin("plain", 20, 300, 100), f.car(x, 100, w, ""), f.arrow(x - 4, 82, x - 50, 82, "acc", 9), f.text(x - 4, 66, "F = " + f.$("F") + " N", { a: "end", halo: true }), f.arrow(x + w + 4, 82, x + w + 38, 82, "ln", 9), f.text(x + w + 4, 66, "υ₀ = " + f.$("v0") + " m/s", { a: "start", halo: true }));
@@ -699,7 +701,7 @@
         { // k5 sıvı tankı, SI (kg/m³, m³)
           vars: { a: { values: [2, 3, 4] }, b: { values: [1, 2, 3] }, c: { values: [1, 2] }, d: { values: [800, 900, 1000] } },
           answer: "d * a * b * c", decimals: 0, unit: "kg",
-          distractors: ["d * a * b", "d * a * b * c / 1000", "d * (a + b + c)", "a * b * c / d"],
+          distractors: ["d * a * b", "d * a * b * c / 1000", "d * (a + b + c)", "d * (a * b + b * c + a * c)"],
           figure: (v, f) => {
             const s = f.svg(320, 142), yb = 104, w = v.a * 26, h = v.c * 24, dz = v.b * 9, x = 70;
             s.add(f.prizma(x, yb, w, h, { dz, cls: "liq" }), f.dimH(x, x + w, yb + 12, "a = " + f.$("a") + " m", true, true), f.dimV(x - 8, yb - h, yb, "", true, true), f.text(x - 16, yb - h / 2, "c = " + f.$("c") + " m", { a: "end", halo: true }), f.text(x + w + dz + 6, yb - h - dz / 2, "b = " + f.$("b") + " m", { a: "start", halo: true }), f.text(26, 18, "d = " + f.$("d") + " kg/m³", { a: "start", cls: "mut", halo: true }));
@@ -720,6 +722,8 @@
   { // blok kapsamı
     const { X, L3, FC } = QB.ORTAK;
     const dd = (f, s, v) => s.add(f.text(26, 142, "d = " + f.$("d") + " g/cm³", { a: "start", cls: "mut", halo: true }));
+    // Seçenek sırası kurguya göre döner (rot): doğru seçeneğin yeri kurgudan kurguya değişir.
+    const ROT = (a, b, c) => [0, 1, 2].map((j) => { const o = {}; for (const l of ["tr", "en", "de"]) { const x = [a[l], b[l], c[l]]; o[l] = `{if:rot == 0|${x[j]}|{if:rot == 1|${x[(j + 1) % 3]}|${x[(j + 2) % 3]}}}`; } return o; });
     QB.add({
       id: "yazili-madde-kutle-geometri-bilesik", subject: "fizik", topic: "madde", grade: 9, level: 2,
       aile: "madde-geometri-kutle",
@@ -734,13 +738,13 @@
         { kind: "number", points: 2, unit: "g", answer: "d * V / 2", decimals: 1,
           text: L3("Cisim hacmi ikiye eşit olacak biçimde iki parçaya bölünürse bir parçanın kütlesi kaç g olur?", "If the object is cut into two parts of equal volume, what is the mass of one part, in g?", "Wird der Körper in zwei Teile gleichen Volumens zerschnitten, wie groß ist die Masse eines Teils in g?"),
           solution: L3("Her parçanın hacmi {=V/2:1} cm³'tür: m = {d} · {=V/2:1} = {=d*V/2:1} g (kütlenin yarısı).", "Each part has a volume of {=V/2:1} cm³: m = {d} · {=V/2:1} = {=d*V/2:1} g (half of the mass).", "Jedes Teil hat ein Volumen von {=V/2:1} cm³: m = {d} · {=V/2:1} = {=d*V/2:1} g (die Hälfte der Masse).") },
-        { kind: "select", points: 2, change: { before: "d", after: "d" },
+        { kind: "select", points: 2, options: ROT(L3("Artar", "Increases", "Nimmt zu"), L3("Azalır", "Decreases", "Nimmt ab"), L3("Değişmez", "Does not change", "Bleibt gleich")), answer: "ans",
           text: L3("Cisim iki eşit parçaya bölündüğünde bir parçanın özkütlesi, bütün cismin özkütlesine göre nasıl değişir?", "When the object is cut into two equal parts, how does the density of one part change compared with the density of the whole object?", "Wie ändert sich die Dichte eines Teils im Vergleich zur Dichte des ganzen Körpers, wenn man ihn in zwei gleiche Teile schneidet?"),
           solution: L3("Özkütle maddenin ayırt edici bir özelliğidir; kütle ve hacim birlikte yarıya iner, oranları (özkütle) değişmez.", "Density is a characteristic property of the material; mass and volume are both halved, so their ratio (the density) does not change.", "Die Dichte ist eine Stoffeigenschaft; Masse und Volumen halbieren sich, ihr Verhältnis (die Dichte) bleibt gleich.") },
       ],
       scenarios: [
         { // k1 iki küp birleşik
-          vars: { a: { values: [4, 5, 6] }, b: { values: [2, 3] }, d: { values: [2.7, 7.8] }, V: "a * a * a + b * b * b" },
+          vars: { rot: "0", ans: "3", a: { values: [4, 5, 6] }, b: { values: [2, 3] }, d: { values: [2.7, 7.8] }, V: "a * a * a + b * b * b" },
           figure: (v, f) => {
             const s = f.svg(320, 150), yb = 100, pa = 9 * v.a, pb = 9 * v.b, x1 = 60, x2 = x1 + pa + 44;
             s.add(f.prizma(x1, yb, pa, pa, { dz: pa * 0.3 }), f.prizma(x2 + pa * 0.3 - 4, yb, pb, pb, { dz: pb * 0.3 }), f.dimH(x1, x1 + pa, yb + 12, "a = " + f.$("a") + " cm", true, true), f.dimH(x2 + pa * 0.3 - 4, x2 + pa * 0.3 - 4 + pb, yb + 12, "b = " + f.$("b") + " cm", true, true));
@@ -752,7 +756,7 @@
             "Ein Statuensockel entsteht, indem zwei massive Würfel aus demselben homogenen Metall mit den Kantenlängen {a} cm und {b} cm zusammengeklebt werden. Die Dichte des Metalls beträgt {d} g/cm³.")),
         },
         { // k2 yatan silindirik kütük, π = 3
-          vars: { r: { values: [10, 15] }, h: { values: [100, 120, 150] }, d: { values: [0.6, 0.7, 0.8] }, V: "3 * r * r * h" },
+          vars: { rot: "1", ans: "2", r: { values: [10, 15] }, h: { values: [100, 120, 150] }, d: { values: [0.6, 0.7, 0.8] }, V: "3 * r * r * h" },
           figure: (v, f) => {
             const s = f.svg(320, 150), pw = v.h, ph = 2 * v.r, cy = 60;
             s.add(f.cisimSekli(160, cy, pw, ph, "kutuk", {}), f.dimH(160 - pw / 2, 160 + pw / 2, cy + ph / 2 + 12, "h = " + f.$("h") + " cm", true, true), f.text(160 + pw / 2 + 8, cy, "r = " + f.$("r") + " cm", { a: "start", halo: true }));
@@ -764,7 +768,7 @@
             "Ein massiver zylindrischer Baumstamm mit dem Radius {r} cm und der Länge {h} cm hat eine Dichte von {d} g/cm³ (π = 3).")),
         },
         { // k3 küre, π = 3: V = 4r³
-          vars: { r: { values: [1, 2, 3] }, d: { values: [7.8, 8.9, 11.3] }, V: "4 * r * r * r" },
+          vars: { rot: "2", ans: "1", r: { values: [1, 2, 3] }, d: { values: [7.8, 8.9, 11.3] }, V: "4 * r * r * r" },
           figure: (v, f) => {
             const s = f.svg(320, 150), R = 14 * v.r + 6, cx = 150, cy = 100 - R;
             s.add(f.cisimSekli(cx, cy, 2 * R, 2 * R, "kure", {}), f.line(cx, cy, cx + R, cy, "thin"), f.dot(cx, cy, 2.5), f.text(cx + R + 8, cy, "r = " + f.$("r") + " cm", { a: "start", halo: true }));
@@ -776,7 +780,7 @@
             "Eine massive Metallkugel mit dem Radius {r} cm hat eine Dichte von {d} g/cm³. Für das Kugelvolumen ist V = (4/3)·π·r³ zu verwenden (π = 3).")),
         },
         { // k4 içi boş küp (kalın kutu)
-          vars: { a: { values: [6, 8, 10] }, b: { values: [2, 4] }, d: { values: [2.7, 7.8] }, V: "a * a * a - b * b * b" },
+          vars: { rot: "0", ans: "3", a: { values: [6, 8, 10] }, b: { values: [2, 4] }, d: { values: [2.7, 7.8] }, V: "a * a * a - b * b * b" },
           where: "b < a",
           figure: (v, f) => {
             const s = f.svg(320, 150), yb = 100, p = 7 * v.a, x = 90;
@@ -789,7 +793,7 @@
             "Ein würfelförmiger Metallblock mit der Außenkante {a} cm hat in der Mitte einen würfelförmigen Hohlraum mit der Kante {b} cm. Die Dichte des Metalls beträgt {d} g/cm³; die Masse des Hohlraums wird vernachlässigt. Gefragt ist nur das Volumen des Metalls selbst.")),
         },
         { // k5 kare tabanlı piramit
-          vars: { a: { values: [6, 9, 12] }, h: { values: [3, 6, 9] }, d: { values: [2.5, 2.7] }, V: "a * a * h / 3" },
+          vars: { rot: "1", ans: "2", a: { values: [6, 9, 12] }, h: { values: [3, 6, 9] }, d: { values: [2.5, 2.7] }, V: "a * a * h / 3" },
           figure: (v, f) => {
             const s = f.svg(320, 150), yb = 104, w = 8 * v.a, H = 8 * v.h + 8, dz = w * 0.3, x = 80;
             s.add(f.poly([[x, yb], [x + w, yb], [x + w / 2 + dz / 2, yb - H]], "obj"), f.poly([[x + w, yb], [x + w + dz, yb - dz], [x + w / 2 + dz / 2, yb - H]], "obj"), f.line(x + w / 2 + dz / 2, yb - H, x + w / 2 + dz / 2, yb, "dash"),
@@ -812,7 +816,7 @@
     // önce / sonra dereceli silindir çifti: o.cisim {kind, et}, o.V1, o.dV
     const ciftSilindir = (f, v, o) => {
       const s = f.svg(320, 150), h = 100, w = 44, yb = 128;
-      s.add(f.olcuSilindiri(40, yb, w, h, { max: 100, kat: [{ v: v.V1, cls: o.cls || "liq" }] }), f.olcuSilindiri(190, yb, w, h, { max: 100, kat: [{ v: v.V1, cls: o.cls || "liq" }], cisim: { v: v.dV, kind: o.kind, et: o.et } }),
+      s.add(f.olcuSilindiri(40, yb, w, h, { max: 100, kat: [{ v: v.V1, cls: o.cls || "liq" }] }), f.olcuSilindiri(190, yb, w, h, { max: 100, kat: [{ v: v.V1, cls: o.cls || "liq" }], cisim: { v: v.dV, kind: o.kind, et: o.et, parca: o.parca } }),
         f.text(62, 142, "V₁ = " + f.$("V1") + " mL", { halo: true }), f.text(212, 142, "V₂ = " + f.$("V2") + " mL", { halo: true }), f.arrow(110, 70, 170, 70, "ln", 9));
       return s;
     };
@@ -839,7 +843,7 @@
           where: [NICE("N * m / dV"), "V1 + dV <= 100"],
           answer: "N * m / dV", decimals: 1, unit: "g/cm³",
           distractors: ["m / dV", "N * m / V2", "N * m * dV", "dV / (N * m)"],
-          figure: (v, f) => { const s = ciftSilindir(f, v, { kind: "kure", cls: "liq" }); s.add(f.text(212, 14, f.$("N") + " × " + f.$("m") + " g", { halo: true })); return s; },
+          figure: (v, f) => { const s = ciftSilindir(f, v, { kind: "kure", cls: "liq", parca: [{ n: v.N, kind: "kure" }] }); s.add(f.text(212, 14, f.$("N") + " × " + f.$("m") + " g", { halo: true })); return s; },
           text: X((w) => w("Bir dereceli silindirde {V1} mL su vardır. Kütlesi {m} g olan {N} özdeş cam bilye silindire atılıp tamamen suya batırılınca su seviyesi {V2} mL oluyor. Camın özkütlesi kaç g/cm³'tür? (1 mL = 1 cm³)",
             "A graduated cylinder contains {V1} mL of water. {N} identical glass marbles of mass {m} g each are dropped in and completely submerged, and the water level becomes {V2} mL. What is the density of the glass, in g/cm³? (1 mL = 1 cm³)",
             "Ein Messzylinder enthält {V1} mL Wasser. {N} gleiche Glasmurmeln von je {m} g werden hineingeworfen und vollständig untergetaucht; der Wasserspiegel steigt auf {V2} mL. Wie groß ist die Dichte des Glases in g/cm³? (1 mL = 1 cm³)")),
@@ -871,8 +875,8 @@
           distractors: ["m2 / dV1", "m2 / V3", "m2 / (dV1 + dV2)", "dV2 / m2"],
           figure: (v, f) => {
             const s = f.svg(320, 156), h = 100, w = 40, yb = 126, xs = [30, 118, 206];
-            s.add(f.olcuSilindiri(xs[0], yb, w, h, { max: 100, kat: [{ v: v.V1, cls: "liq" }] }), f.olcuSilindiri(xs[1], yb, w, h, { max: 100, kat: [{ v: v.V1, cls: "liq" }], cisim: { v: v.dV1, kind: "tas", et: "K" } }),
-              f.olcuSilindiri(xs[2], yb, w, h, { max: 100, kat: [{ v: v.V1, cls: "liq" }], cisim: { v: v.dV1 + v.dV2, kind: "tas", et: "K+L" } }),
+            s.add(f.olcuSilindiri(xs[0], yb, w, h, { max: 100, kat: [{ v: v.V1, cls: "liq" }] }), f.olcuSilindiri(xs[1], yb, w, h, { max: 100, kat: [{ v: v.V1, cls: "liq" }], cisim: { v: v.dV1, parca: [{ v: v.dV1, kind: "tas", et: "K" }] } }),
+              f.olcuSilindiri(xs[2], yb, w, h, { max: 100, kat: [{ v: v.V1, cls: "liq" }], cisim: { v: v.dV1 + v.dV2, parca: [{ v: v.dV1, kind: "tas", et: "K" }, { v: v.dV2, kind: "tas", et: "L" }] } }),
               f.text(xs[0] + 20, 142, "V₁ = " + f.$("V1") + " mL", { halo: true }), f.text(xs[1] + 20, 142, "V₂ = " + f.$("V2") + " mL", { halo: true }), f.text(xs[2] + 20, 142, "V₃ = " + f.$("V3") + " mL", { halo: true }));
             return s;
           },
@@ -1168,4 +1172,5 @@
     });
   }
 
+  QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

@@ -70,13 +70,13 @@
       ],
       scenarios: [
         { // k1: tek fotosel; katot sırayla A ve B
-          vars: { ...baseW, ...base, l0: "1240 / WA" }, where: whereW, figure: figs[1],
+          vars: { ...baseW, ...base, lam: { values: [200, 248, 250] }, l0: "1240 / WA" }, where: [...whereW, "E > WB"], figure: figs[1], // yüksek enerjili foton: B'den de elektron söker
           text: X((w) => w("Bir fotoselin katodu önce A metalinden, sonra B metalinden yapılıyor; her iki durumda da katoda dalga boyu {lam} nm olan tek renkli ışık düşürülüyor. Aşağıdaki soruları cevaplayınız (A ve B'nin iş fonksiyonları soruların içinde verilmiştir).",
             "The cathode of a photocell is made first of metal A, then of metal B; in both cases monochromatic light of wavelength {lam} nm falls on it. Answer the questions below (the work functions of A and B are given in the questions).",
             "Die Katode einer Fotozelle wird zuerst aus Metall A, dann aus Metall B gefertigt; in beiden Fällen fällt einfarbiges Licht der Wellenlänge {lam} nm darauf. Beantworte die folgenden Fragen (die Austrittsarbeiten von A und B stehen in den Fragen).")),
         },
         { // k2: iki fotosel yan yana, aynı lamba
-          vars: { ...baseW, ...base, l0: "1240 / WA" }, where: whereW, figure: figs[2],
+          vars: { ...baseW, ...base, lam: { values: [310, 400, 500] }, l0: "1240 / WA" }, where: [...whereW, "E < WB"], figure: figs[2], // düşük enerjili foton: B'den elektron sökmez
           text: X((w) => w("Yan yana duran iki özdeş fotoselden birinin katodu A, ötekininki B metalinden yapılmıştır. İkisine de aynı kaynaktan gelen, dalga boyu {lam} nm olan tek renkli ışık düşürülüyor. Aşağıdaki soruları cevaplayınız (A ve B'nin iş fonksiyonları soruların içinde verilmiştir).",
             "Of two identical photocells standing side by side, one has a cathode of metal A, the other of metal B. Monochromatic light of wavelength {lam} nm from the same source falls on both. Answer the questions below (the work functions of A and B are given in the questions).",
             "Von zwei nebeneinanderstehenden, gleichen Fotozellen hat die eine eine Katode aus Metall A, die andere aus Metall B. Auf beide fällt einfarbiges Licht der Wellenlänge {lam} nm aus derselben Quelle. Beantworte die folgenden Fragen (die Austrittsarbeiten von A und B stehen in den Fragen).")),
@@ -248,9 +248,9 @@
           f.rect(220, 52, 70, 38, "obj", 5), f.circle(220, 71, 12), f.text(255, 112, FC(f, "ısıl kamera", "thermal camera", "Wärmebildkamera"), { halo: true }), f.arrow(134, 72, 206, 72, "acc", 8));
         return s;
       },
-      4: (v, f) => { // kızdırılmış demir
+      4: (v, f) => { // ksenon ark lambası (görünür bölgede tepe)
         const s = f.svg(340, 150);
-        s.add(f.rect(60, 60, 120, 18, "obj", 3), f.alev(120, 100, 4), f.line(90, 100, 150, 100, "ln thick"), f.text(120, 126, FC(f, "demir çubuk: T = " + f.n(v.T) + " K", "iron bar: T = " + f.n(v.T) + " K", "Eisenstab: T = " + f.n(v.T) + " K"), { halo: true }), f.arrow(200, 70, 280, 70, "acc", 8));
+        s.add(f.rect(60, 56, 46, 16, "obj", 3), f.rect(134, 56, 46, 16, "obj", 3), f.circle(120, 64, 7, "lamp"), f.text(120, 100, FC(f, "ark lambası: T = " + f.n(v.T) + " K", "arc lamp: T = " + f.n(v.T) + " K", "Bogenlampe: T = " + f.n(v.T) + " K"), { halo: true }), f.arrow(200, 64, 280, 64, "acc", 8));
         return s;
       },
       5: (v, f) => { // ters: tepe dalga boyu verilmiş, yıldızın T'si sorulur
@@ -283,7 +283,7 @@
       ],
       scenarios: [
         { // k1: yıldız yüzey sıcaklığı
-          vars: { T: { values: [3625, 5800, 7250, 14500] }, ...base }, where: [ex("lam", 0), ex("Ep", 2)], figure: figs[1],
+          vars: { T: { values: [11600, 14500] }, ...base }, where: [ex("lam", 0), ex("Ep", 2)], figure: figs[1],
           text: X((w) => w("Bir yıldızın yüzeyi, yaklaşık olarak bir kara cisim gibi ışıma yapmaktadır ve yüzey sıcaklığı T = {T} K'dir. Aşağıdaki soruları cevaplayınız.",
             "The surface of a star radiates approximately like a black body, and its surface temperature is T = {T} K. Answer the questions below.",
             "Die Oberfläche eines Sterns strahlt näherungsweise wie ein schwarzer Körper, und ihre Temperatur beträgt T = {T} K. Beantworte die folgenden Fragen.")),
@@ -300,14 +300,14 @@
             "An electric hotplate with surface temperature T = {T} K stands in front of a thermal (infrared) camera; the hotplate radiates approximately like a black body. Answer the questions below.",
             "Vor einer Wärmebildkamera (Infrarotkamera) steht eine Kochplatte mit der Oberflächentemperatur T = {T} K; sie strahlt näherungsweise wie ein schwarzer Körper. Beantworte die folgenden Fragen.")),
         },
-        { // k4: kızdırılmış demir (sıcaklığa göre renk)
-          vars: { T: { values: [1000, 1160, 1450] }, ...base }, where: [ex("lam", 0)], figure: figs[4],
-          text: X((w) => w("Bir demirci, bir demir çubuğu ateşte T = {T} K sıcaklığa kadar ısıtıyor; çubuk yaklaşık olarak kara cisim gibi ışıma yapar. Aşağıdaki soruları cevaplayınız.",
-            "A blacksmith heats an iron bar in the fire to T = {T} K; the bar radiates approximately like a black body. Answer the questions below.",
-            "Ein Schmied erhitzt einen Eisenstab im Feuer auf T = {T} K; der Stab strahlt näherungsweise wie ein schwarzer Körper. Beantworte die folgenden Fragen.")),
+        { // k4: ksenon ark lambası (sıcaklığa göre renk; görünür bölge)
+          vars: { T: { values: [5000, 5800] }, ...base }, where: [ex("lam", 0)], figure: figs[4],
+          text: X((w) => w("Bir film projektöründe kullanılan ksenon ark lambasının ark bölgesi, T = {T} K sıcaklığa ulaşır ve yaklaşık olarak kara cisim gibi ışıma yapar. Aşağıdaki soruları cevaplayınız.",
+            "The arc region of a xenon arc lamp used in a film projector reaches T = {T} K and radiates approximately like a black body. Answer the questions below.",
+            "Der Lichtbogen einer Xenon-Bogenlampe in einem Filmprojektor erreicht T = {T} K und strahlt näherungsweise wie ein schwarzer Körper. Beantworte die folgenden Fragen.")),
         },
         { // k5: ters soru: tepe dalga boyu verilmiş, sıcaklık sorulur
-          vars: { lam: { values: [290, 400, 500, 580, 725, 1000] }, T: "2900000 / lam", Ep: "1240 / lam", bol: "if(lam > 700, 1, if(lam >= 400, 2, 3))" }, where: [ex("T", 0)], figure: figs[5],
+          vars: { lam: { values: [290, 400, 500, 580] }, T: "2900000 / lam", Ep: "1240 / lam", bol: "if(lam > 700, 1, if(lam >= 400, 2, 3))" }, where: [ex("T", 0)], figure: figs[5],
           text: X((w) => w("Astronomlar, uzak bir yıldızın tayfında ışımanın en şiddetli olduğu dalga boyunu λ<sub>maks</sub> = {lam} nm olarak ölçüyor; yıldız yaklaşık olarak kara cisim gibi ışıma yapmaktadır. Aşağıdaki soruları cevaplayınız.",
             "Astronomers measure the wavelength of greatest intensity in the spectrum of a distant star as λ<sub>max</sub> = {lam} nm; the star radiates approximately like a black body. Answer the questions below.",
             "Astronomen messen im Spektrum eines fernen Sterns die Wellenlänge größter Intensität zu λ<sub>max</sub> = {lam} nm; der Stern strahlt näherungsweise wie ein schwarzer Körper. Beantworte die folgenden Fragen.")),

@@ -1183,7 +1183,7 @@
   }
   // olcuSilindiri(x, yTaban, w, h, o): dereceli silindir; ölçek 0..o.max cm³ (h piksel yüksek), alttan üste katmanlar.
   //   o.kat: [{v (cm³), cls ("liq" su, "liq2" yağ, "liq3" koyu sıvı), et (katman adı)}]; o.cisim: {v (cm³), kind ("kure"|"blok"|…), et} tabana oturan batık cisim
-  //   (hacmi ilk katmanın üstüne eklenir); o.adim: sayı etiketi aralığı (50); o.ince: ince çizgi aralığı (10); o.okuma: [{v, et, dy}] sağda seviye çizgisi + etiket (dy: etiketi dikey kaydır).
+  //   (hacmi ilk katmanın üstüne eklenir; cisim.parca: [{n, kind, et, v}] ile cisim yan yana parçalar/çok bilye olarak çizilir); o.adim: sayı etiketi aralığı (50); o.ince: ince çizgi aralığı (10); o.okuma: [{v, et, dy}] sağda seviye çizgisi + etiket (dy: etiketi dikey kaydır).
   function olcuSilindiri(x, yTaban, w, h, o = {}) {
     const F = root.QB_FIG, max = o.max || 100, k = h / max, adim = o.adim || 50, ince = o.ince || 10, cv = o.cisim ? o.cisim.v : 0;
     let g = "", y = yTaban;
@@ -1193,7 +1193,17 @@
       g += F.rect(x, y, w, hh, c.cls || "liq");
       if (c.et && hh >= 15) g += F.text(x + w / 2, y + hh / 2 - (i === 0 && o.cisim ? hh / 4 : 0), c.et, { size: 11, halo: true });
     });
-    if (o.cisim) {
+    if (o.cisim && o.cisim.parca) { // parça parça batık cisimler: [{n (adet), kind, et, v (cm³; yarıçap için)}], yan yana yuvalarda; tek parçanın etiketi üstünde
+      const P = o.cisim.parca, sw = (w - 12) / P.length, x0 = x + 6;
+      P.forEach((p, i) => {
+        const n = p.n || 1, cols = Math.min(n, 4), rows = Math.ceil(n / cols), r = n > 1 ? sw / (2 * cols) * 0.92 : Math.max(6, Math.min(sw * 0.4, (p.v || 0) * k / 2));
+        for (let q = 0; q < n; q++) {
+          const cr = Math.floor(q / cols), inRow = Math.min(cols, n - cr * cols), cc = q - cr * cols;
+          g += F.cisimSekli(x0 + sw * i + sw / 2 + (cc - (inRow - 1) / 2) * 2 * r, yTaban - r - cr * 2 * r * 0.9, 2 * r, 2 * r, p.kind || "kure", {});
+        }
+        if (p.et) g += F.text(x0 + sw * i + sw / 2, yTaban - (n > 1 ? rows * 2 * r * 0.9 : 2 * r) - 6, p.et, { size: 11, halo: true });
+      });
+    } else if (o.cisim) {
       const r = Math.max(6, Math.min(w * 0.3, cv * k / 2));
       g += F.cisimSekli(x + w / 2, yTaban - r, 2 * r, 2 * r, o.cisim.kind || "kure", { et: o.cisim.et });
     }
