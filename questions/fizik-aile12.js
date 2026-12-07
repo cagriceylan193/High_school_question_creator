@@ -513,4 +513,118 @@
     });
   }
 
+  // ---------- Aile "kuvvet-egik-denge" (11 | kuvvet, açık uçlu): tutma kuvveti, normal kuvvet, serbest kalınca ivme ----------
+  { // blok kapsamı
+    const { X, L3, FC } = QB.ORTAK;
+    const rad = (x) => x * 180 / Math.PI;
+    const etk = (f, s, o, satirlar) => satirlar.forEach((t, i) => s.add(f.text(o.x - 14 + 100 * i, 171, t, { a: "start", cls: "mut", halo: true })));
+    const HL = "abs(sqrt(L * L - h * h) - round(sqrt(L * L - h * h))) < 0.000001 and h < L";
+    // rampa geometrisi: px/birim ölçeği L'ye göre; o: {x, yb, L(px, taban), aci}
+    const rampa = (v, px, x0, yb, blok) => { const a = Math.asin(v.h / v.L); return { a, o: { x: x0, yb, L: px * v.L * Math.cos(a), aci: rad(a), blok, zemin: false } }; };
+    QB.add({
+      id: "yazili-kuvvet-egik-denge-tutma", subject: "fizik", topic: "kuvvet", grade: 11, level: 2,
+      aile: "kuvvet-egik-denge",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 3, unit: "N", answer: "10 * m * h / L", decimals: 1,
+          text: L3("Cismi rampa üzerinde dengede tutan, rampaya paralel kuvvetin büyüklüğü kaç N'dur?", "What is the magnitude of the force, parallel to the ramp, that holds the object in equilibrium on the ramp, in N?", "Wie groß ist die zur Rampe parallele Kraft, die den Körper im Gleichgewicht hält, in N?"),
+          solution: L3("sin α = h / L = {h} / {L}; F = m·g·sin α = {m} · 10 · {h} / {L} = {=10*m*h/L:1} N.", "sin α = h / L = {h} / {L}; F = m·g·sin α = {m} · 10 · {h} / {L} = {=10*m*h/L:1} N.", "sin α = h / L = {h} / {L}; F = m·g·sin α = {m} · 10 · {h} / {L} = {=10*m*h/L:1} N.") },
+        { kind: "number", points: 3, unit: "N", answer: "10 * m * sqrt(L * L - h * h) / L", decimals: 1,
+          text: L3("Rampanın cisme uyguladığı dik (normal) kuvvet kaç N'dur?", "What is the normal force the ramp exerts on the object, in N?", "Wie groß ist die Normalkraft, die die Rampe auf den Körper ausübt, in N?"),
+          solution: L3("cos α = √(L² − h²) / L = {=sqrt(L*L-h*h)/L:2}; N = m·g·cos α = {m} · 10 · {=sqrt(L*L-h*h)/L:2} = {=10*m*sqrt(L*L-h*h)/L:1} N.", "cos α = √(L² − h²) / L = {=sqrt(L*L-h*h)/L:2}; N = m·g·cos α = {m} · 10 · {=sqrt(L*L-h*h)/L:2} = {=10*m*sqrt(L*L-h*h)/L:1} N.", "cos α = √(L² − h²) / L = {=sqrt(L*L-h*h)/L:2}; N = m·g·cos α = {m} · 10 · {=sqrt(L*L-h*h)/L:2} = {=10*m*sqrt(L*L-h*h)/L:1} N.") },
+        { kind: "number", points: 3, unit: "m/s²", answer: "10 * h / L", decimals: 1,
+          text: L3("Tutan kuvvet bir an için kalkarsa cisim rampa boyunca kaç m/s² ivmeyle kaymaya başlar?", "If the holding force is suddenly removed, with what acceleration does the object start to slide along the ramp, in m/s²?", "Fällt die Haltekraft plötzlich weg, mit welcher Beschleunigung beginnt der Körper entlang der Rampe zu rutschen, in m/s²?"),
+          solution: L3("Net kuvvet m·g·sin α olur: a = g·sin α = 10 · {h} / {L} = {=10*h/L:1} m/s².", "The net force becomes m·g·sin α: a = g·sin α = 10 · {h} / {L} = {=10*h/L:1} m/s².", "Die Nettokraft wird m·g·sin α: a = g·sin α = 10 · {h} / {L} = {=10*h/L:1} m/s².") },
+        { kind: "text",
+          text: L3("Cismin kütlesi iki katına çıkarılırsa, tutan kuvvet kalktıktan sonraki ivme nasıl değişir? Nedenini açıklayınız.", "If the mass of the object is doubled, how does the acceleration after the holding force is removed change? Explain why.", "Wie ändert sich die Beschleunigung nach dem Wegfall der Haltekraft, wenn die Masse des Körpers verdoppelt wird? Begründe."),
+          model: L3("İvme değişmez ({=10*h/L:1} m/s² kalır). Düzlem boyunca net kuvvet m·g·sin α'dır; Newton'un ikinci yasasında kütle her iki yanda da bulunur: a = m·g·sin α / m = g·sin α. Kütle sadeleştiği için ivme yalnızca eğim açısına bağlıdır.", "The acceleration does not change (it stays {=10*h/L:1} m/s²). The net force along the plane is m·g·sin α; in Newton's second law the mass appears on both sides: a = m·g·sin α / m = g·sin α. The mass cancels, so the acceleration depends only on the angle of the ramp.", "Die Beschleunigung ändert sich nicht (sie bleibt {=10*h/L:1} m/s²). Die Nettokraft entlang der Ebene ist m·g·sin α; im zweiten Newtonschen Gesetz steht die Masse auf beiden Seiten: a = m·g·sin α / m = g·sin α. Die Masse kürzt sich, die Beschleunigung hängt nur vom Neigungswinkel ab."),
+          rubric: [
+            { points: 1, text: L3("İvmenin değişmediğini belirtir.", "States that the acceleration does not change.", "Gibt an, dass sich die Beschleunigung nicht ändert.") },
+            { points: 1, text: L3("Net kuvveti m·g·sin α olarak yazar.", "Writes the net force as m·g·sin α.", "Schreibt die Nettokraft als m·g·sin α.") },
+            { points: 1, text: L3("Kütlenin sadeleştiğini (a = g·sin α) söyler.", "Says that the mass cancels (a = g·sin α).", "Sagt, dass sich die Masse kürzt (a = g·sin α).") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 yükleme rampasında kasayı iten işçi
+          vars: { m: { values: [20, 30, 40, 50] }, L: { values: [5, 10] }, h: { values: [3, 4, 6, 8] } },
+          where: HL,
+          figure: (v, f) => {
+            const { a, o } = rampa(v, 15, 40, 156, { s: 0.45, et: "m", w: 28 + v.m * 0.3, h: 22 }), s = f.svg(320, 182), [p0x, p0y] = f.egikNokta(o, 0.12), [p1x, p1y] = f.egikNokta(o, 0.3), ca = Math.cos(a), sa = Math.sin(a);
+            s.add(f.egikDuzlem(o), f.arrow(p0x - 16 * sa, p0y - 16 * ca, p1x - 16 * sa, p1y - 16 * ca, "acc", 9), f.text(p0x - 16 * sa - 12, p0y - 16 * ca + 8, "F", { halo: true }), f.dimV(o.x + o.L + 14, 156, 156 - 15 * v.h, "h = " + f.$("h") + " m", false, true));
+            const [lx, ly] = f.egikNokta(o, 0.78), d = 14 + 32 * sa;
+            s.add(f.text(lx - d * sa, ly - d * ca, "L = " + f.$("L") + " m", { halo: true }));
+            etk(f, s, o, ["m = " + f.$("m") + " kg"]);
+            return s;
+          },
+          text: X((w) => w("Sürtünmesiz, {L} m uzunluğunda ve {h} m yüksekliğinde bir yükleme rampasının üzerinde duran {m} kg kütleli bir kasa, bir işçinin rampaya paralel doğrultuda uyguladığı kuvvetle kaymadan tutuluyor (g = 10 m/s²).",
+            "A crate of mass {m} kg rests on a frictionless loading ramp {L} m long and {h} m high; a worker holds it in place with a force parallel to the ramp (g = 10 m/s²).",
+            "Eine Kiste der Masse {m} kg liegt auf einer reibungsfreien Verladerampe von {L} m Länge und {h} m Höhe; ein Arbeiter hält sie mit einer zur Rampe parallelen Kraft fest (g = 10 m/s²).")),
+        },
+        { // k2 füniküler vagonu halat
+          vars: { m: { values: [2000, 2500, 3000] }, L: { values: [50, 100] }, h: { values: [30, 40, 60, 80] } },
+          where: HL,
+          figure: (v, f) => {
+            const { a, o } = rampa(v, 1.5, 30, 156, { s: 0.42, et: "m", w: 44, h: 26 }), s = f.svg(320, 182), [tx, ty] = f.egikNokta(o, 1), [bx, by] = f.egikNokta(o, 0.42), ca = Math.cos(a), sa = Math.sin(a);
+            s.add(f.egikDuzlem(o), f.line(bx + 22 * ca - 13 * sa, by - 22 * sa - 13 * ca, tx - 13 * sa, ty - 13 * ca, "thin"), f.circle(tx - 13 * sa, ty - 13 * ca, 4), f.dimV(tx + 14, 156, ty, "h = " + f.$("h") + " m", false, true));
+            const [lx, ly] = f.egikNokta(o, 0.8), d = 22 + 32 * sa;
+            s.add(f.text(lx - d * sa, ly - d * ca, "L = " + f.$("L") + " m", { halo: true }));
+            etk(f, s, o, ["m = " + f.$("m") + " kg"]);
+            return s;
+          },
+          text: X((w) => w("Sürtünmesiz kabul edilen, {L} m uzunluğunda ve {h} m yüksekliğinde bir füniküler hattında duran {m} kg kütleli vagon, hatta paralel bir çelik halatla durağan tutuluyor (g = 10 m/s²).",
+            "A funicular car of mass {m} kg on a track assumed frictionless, {L} m long and {h} m high, is held at rest by a steel cable parallel to the track (g = 10 m/s²).",
+            "Ein Standseilbahnwagen der Masse {m} kg auf einer als reibungsfrei angenommenen Strecke von {L} m Länge und {h} m Höhe wird von einem zur Strecke parallelen Stahlseil in Ruhe gehalten (g = 10 m/s²).")),
+        },
+        { // k3 buz yamaçta kızak, tepede tutan çocuk
+          vars: { m: { values: [15, 20, 25, 30] }, L: { values: [5, 10] }, h: { values: [3, 4, 6, 8] } },
+          where: HL,
+          figure: (v, f) => {
+            const { a, o } = rampa(v, Math.min(15, 90 / v.h), 40, 156, { s: 0.3, et: "m", w: 28 + v.m * 0.3, h: 20 }), s = f.svg(320, 182), [tx, ty] = f.egikNokta(o, 1), [bx, by] = f.egikNokta(o, 0.3), ca = Math.cos(a), sa = Math.sin(a), hh = 44, hx = tx - 0.35 * hh, hy = ty - 0.68 * hh;
+            const wb = 28 + v.m * 0.3;
+            s.add(f.zemin("buz", tx, tx + 70, ty), f.egikDuzlem(o), f.kisi(tx + 18, ty, hh, -1), f.line(bx + wb / 2 * ca - 10 * sa, by - wb / 2 * sa - 10 * ca, hx + 18, hy, "thin"), f.dimV(tx + 84, 156, ty, "h = " + f.$("h") + " m", false, true));
+            const [lx, ly] = f.egikNokta(o, 0.72), d = 14 + 32 * sa;
+            s.add(f.text(lx - d * sa, ly - d * ca, "L = " + f.$("L") + " m", { halo: true }));
+            etk(f, s, o, ["m = " + f.$("m") + " kg"]);
+            return s;
+          },
+          text: X((w) => w("Buzla kaplı sürtünmesiz bir yamaç {L} m uzunluğunda ve {h} m yüksekliğindedir. Yamaçta duran, {m} kg toplam kütleli kızak ve çocuk, tepedeki bir kişinin yamaca paralel tuttuğu iple kaymadan durduruluyor (g = 10 m/s²).",
+            "A frictionless ice-covered slope is {L} m long and {h} m high. A sled with a child, of total mass {m} kg, rests on the slope and is held by a rope, parallel to the slope, in the hands of a person at the top (g = 10 m/s²).",
+            "Ein reibungsfreier, vereister Hang ist {L} m lang und {h} m hoch. Ein Schlitten mit Kind, zusammen {m} kg schwer, liegt am Hang und wird von einem Seil gehalten, das eine Person oben parallel zum Hang festhält (g = 10 m/s²).")),
+        },
+        { // k4 varil + takoz
+          vars: { m: { values: [40, 60, 80, 100] }, L: { values: [5, 10] }, h: { values: [3, 4, 6, 8] } },
+          where: HL,
+          figure: (v, f) => {
+            const { a, o } = rampa(v, 15, 40, 156, { s: 0.45, et: "m", w: 36, h: 30 }), s = f.svg(320, 182), [cx, cy] = f.egikNokta(o, 0.45), ca = Math.cos(a), sa = Math.sin(a);
+            s.add(f.egikDuzlem(o), f.poly([[-32, 0], [-18, 0], [-18, 12], [-32, 12]].map(([u, w]) => [cx + u * ca - w * sa, cy - u * sa - w * ca]), "obj"), f.dimV(o.x + o.L + 14, 156, 156 - 15 * v.h, "h = " + f.$("h") + " m", false, true));
+            const [lx, ly] = f.egikNokta(o, 0.8), d = 14 + 32 * sa;
+            s.add(f.text(lx - d * sa, ly - d * ca, "L = " + f.$("L") + " m", { halo: true }));
+            etk(f, s, o, ["m = " + f.$("m") + " kg"]);
+            return s;
+          },
+          text: X((w) => w("Sürtünmesiz, {L} m uzunluğunda ve {h} m yüksekliğinde bir rampada duran {m} kg kütleli bir varil, rampa boyunca kaymasın diye alt tarafından bir takozla (rampaya paralel bir kuvvet uygulayarak) tutuluyor (g = 10 m/s²).",
+            "A barrel of mass {m} kg rests on a frictionless ramp {L} m long and {h} m high; a chock at its lower side holds it from sliding by exerting a force parallel to the ramp (g = 10 m/s²).",
+            "Ein Fass der Masse {m} kg liegt auf einer reibungsfreien Rampe von {L} m Länge und {h} m Höhe; ein Bremsklotz an der Unterseite hält es fest, indem er eine zur Rampe parallele Kraft ausübt (g = 10 m/s²).")),
+        },
+        { // k5 laboratuvarda dinamometreyle tutulan araba
+          vars: { m: { values: [0.5, 1, 2] }, L: { values: [50, 100] }, h: { values: [30, 40, 60, 80] } },
+          where: HL,
+          figure: (v, f) => {
+            const { a, o } = rampa(v, 1.5, 40, 156, { s: 0.3, et: "m", w: 40, h: 20 }), s = f.svg(320, 182), [tx, ty] = f.egikNokta(o, 1), [bx, by] = f.egikNokta(o, 0.3), ca = Math.cos(a), sa = Math.sin(a);
+            const ex = bx + 20 * ca - 10 * sa, ey = by - 20 * sa - 10 * ca, gx = tx - 10 * sa, gy = ty - 10 * ca, mx = (ex + gx) / 2, my = (ey + gy) / 2, ux = ca, uy = -sa, nx = -sa, ny = -ca;
+            const P = (u, w) => [mx + u * ux + w * nx, my + u * uy + w * ny];
+            s.add(f.egikDuzlem(o), f.line(ex, ey, P(-16, 0)[0], P(-16, 0)[1], "thin"), f.poly([P(-16, -5), P(16, -5), P(16, 5), P(-16, 5)], "obj"), f.line(P(16, 0)[0], P(16, 0)[1], gx, gy, "thin"), f.circle(gx, gy, 3), f.dimV(tx + 14, 156, ty, "h = " + f.$("h") + " cm", false, true));
+            const [lx, ly] = f.egikNokta(o, 0.78), d = 24 + 32 * sa;
+            s.add(f.text(lx - d * sa, ly - d * ca, "L = " + f.$("L") + " cm", { halo: true }));
+            etk(f, s, o, ["m = " + f.$("m") + " kg"]);
+            return s;
+          },
+          text: X((w) => w("Laboratuvarda sürtünmesiz, {L} cm uzunluğunda ve {h} cm yüksekliğinde bir rampada duran {m} kg kütleli bir deney arabası, rampaya paralel bir dinamometreyle tepedeki bir çiviye bağlanarak kaymadan tutuluyor (g = 10 m/s²).",
+            "In a laboratory a {m} kg experiment cart rests on a frictionless ramp {L} cm long and {h} cm high; it is held in place by a spring scale parallel to the ramp tied to a peg at the top (g = 10 m/s²).",
+            "Im Labor liegt ein Experimentierwagen der Masse {m} kg auf einer reibungsfreien Rampe von {L} cm Länge und {h} cm Höhe; er wird durch eine zur Rampe parallele Federwaage, die an einem Pflock an der Spitze befestigt ist, festgehalten (g = 10 m/s²).")),
+        },
+      ],
+    });
+  }
+
 })();

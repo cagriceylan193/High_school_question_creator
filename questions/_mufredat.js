@@ -637,4 +637,5 @@ QB.curriculum({
   "fiz11-kuvvet-etki-tepki-ivme-kolay": 11,  // FİZ.11.1.4 Newton'un 3. yasası, etki-tepki çifti
   "fiz11-kuvvet-hiz-zaman-kolay": 11,  // FİZ.11.1.4–5 Newton'un ikinci yasası: net kuvvet, ivme, hız ve yol
   "fiz11-kuvvet-egik-denge-kolay": 11,  // FİZ.11.1.4–5 eğik düzlemde denge, ağırlığın bileşenleri
+  "yazili-kuvvet-egik-denge-tutma": 11,  // FİZ.11.1.4–5 eğik düzlemde denge ve ivme (açık uçlu)
 });

@@ -65,5 +65,15 @@ S["fiz11-kuvvet-egik-denge-kolay"] = (s) => {
   }
   const T = kuvvet(s.m1, Math.asin(4 / s.L1)) , sin2 = 4 / s.L2; return T / (g * sin2); // h = 4 m varsayımı (sonuçtan bağımsız)
 };
+S["yazili-kuvvet-egik-denge-tutma"] = (() => {
+  // bağımsız: ağırlık vektörü eğik yüzeyin birim vektörleri (boyuna, dik) üzerine izdüşürülür; ivme Δv/Δt ile
+  const g = 10;
+  const aci = (s) => Math.asin(s.h / s.L);
+  return { parts: {
+    0: (s) => { const a = aci(s), u = [Math.cos(a), Math.sin(a)]; return -(0 * u[0] + (-s.m * g) * u[1]); },
+    1: (s) => { const a = aci(s), n = [-Math.sin(a), Math.cos(a)]; return -(0 * n[0] + (-s.m * g) * n[1]); },
+    2: (s) => { const a = aci(s); let v = 0; const dt = 1e-3, F = s.m * g * Math.sin(a); for (let i = 0; i < 1000; i++) v += (F / s.m) * dt; return v / (1000 * dt); },
+  } };
+})();
 
 module.exports = S;
