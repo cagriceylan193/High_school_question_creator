@@ -616,4 +616,30 @@ QB.curriculum({
   "fiz9-kaldirma-karismayan-askida": 9,   // FİZ.9.3.5 yüzme-batma koşulları
   "fiz9-kaldirma-gemi-yuk-seviye": 9,     // FİZ.9.3.5 yüzme koşulu, gemiler
   "fiz9-kaldirma-tasan-seviye-degisim": 9, // FİZ.9.3.5 yüzme koşulu, seviye değişimi
+  // --- questions/fizik-tork-aile5.js (iskelet) ---
+  "fiz11-tork-el-arabasi-kolay": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-tork-el-arabasi-zor": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-tork-el-arabasi-acik": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-tork-cubuk-ip-kolay": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-tork-cubuk-ip-zor": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-tork-cubuk-ip-acik": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  // --- questions/fizik-momentum-aile5.js (iskelet) ---
+  "fiz12-momentum-yapisma-hareketli-kolay": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz12-momentum-yapisma-hareketli-acik": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz12-momentum-itisme-kolay": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz12-momentum-itisme-acik": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz12-momentum-esnek-bilye-kolay": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz12-momentum-esnek-bilye-acik": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  // --- questions/fizik-aile4.js (iskelet) ---
+  "fiz10-manyetizma-duz-tel-alan-kolay": 11,  // FİZ.11.2.5/11.2.6 (sınıf alanı 10 = TYT bankası)
+  "fiz10-manyetizma-duz-tel-dunya-alani-zor": 11,  // FİZ.11.2.5/11.2.6 (sınıf alanı 10 = TYT bankası)
+  "fiz10-manyetizma-bobin-alan-kolay": 11,  // FİZ.11.2.5/11.2.6 (sınıf alanı 10 = TYT bankası)
+  "fiz10-manyetizma-bobin-alan-zor": 11,  // FİZ.11.2.5/11.2.6 (sınıf alanı 10 = TYT bankası)
+  "fiz10-manyetizma-tel-kuvvet-kolay": 11,  // FİZ.11.2.5/11.2.6 (sınıf alanı 10 = TYT bankası)
+  "fiz10-manyetizma-duz-tel-yazili": 11,  // FİZ.11.2.5/11.2.6 (sınıf alanı 10 = TYT bankası)
+  "fiz10-manyetizma-bobin-yazili": 11,  // FİZ.11.2.5/11.2.6 (sınıf alanı 10 = TYT bankası)
+  "fiz9-kuvvet-vagon-zinciri-zor": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-vagon-zinciri-yazili": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-iki-evre-zor": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-iki-evre-yazili": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
 });
