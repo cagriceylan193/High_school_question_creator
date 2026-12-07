@@ -40,5 +40,16 @@ S["fiz11-kuvvet-etki-tepki-ivme-kolay"] = (s) => {
   const hiz = Math.sqrt(2 * 10 * 5); // 5 m düşen elma: momentum kazancı m·v, düşme süresi v/g → ortalama kuvvet
   return (s.m * hiz) / (hiz / 10);
 };
+S["fiz11-kuvvet-hiz-zaman-kolay"] = (s) => {
+  // bağımsız: k1-k3, k5 küçük zaman adımlarıyla Euler integrali; k4 iş–enerji (F·x = ½mv²)
+  const k = s.kurgu, g = 10, dt = 1e-3;
+  const entegre = (a, T) => { let v = 0; for (let i = 0; i < Math.round(T / dt); i++) v += a * dt; return v; };
+  if (k === 1) return entegre(s.F / s.m, s.t);
+  if (k === 2) return entegre((s.F - s.f) / s.m, s.t);
+  if (k === 3) return entegre((s.T - s.m * g) / s.m, s.t);
+  if (k === 4) return (0.5 * s.m * s.v0 * s.v0) / s.F;
+  const ang = s.al === 30 ? Math.PI / 6 : Math.atan2(s.al === 37 ? 3 : 4, s.al === 37 ? 4 : 3);
+  return entegre(g * Math.sin(ang), s.t);
+};
 
 module.exports = S;

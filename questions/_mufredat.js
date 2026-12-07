@@ -635,4 +635,5 @@ QB.curriculum({
   "fiz11-kuvvet-surtunme-kinetik-kolay": 11,  // FİZ.11.1.6–7 kinetik sürtünme kuvveti f = μN (aile-12)
   "yazili-kuvvet-surtunme-ivme": 11,  // FİZ.11.1.6–7 kinetik sürtünme, net kuvvet ve ivme (açık uçlu)
   "fiz11-kuvvet-etki-tepki-ivme-kolay": 11,  // FİZ.11.1.4 Newton'un 3. yasası, etki-tepki çifti
+  "fiz11-kuvvet-hiz-zaman-kolay": 11,  // FİZ.11.1.4–5 Newton'un ikinci yasası: net kuvvet, ivme, hız ve yol
 });

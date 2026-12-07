@@ -296,4 +296,105 @@
     });
   }
 
+  // ---------- Aile "kuvvet-hiz-zaman" (11 | kuvvet, kolay): durgun/hareketli cisme sabit net kuvvet, hız ve yol ----------
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    const etk = (f, s, satirlar) => satirlar.forEach((t, i) => s.add(f.text(26, 20 + 18 * i, t, { a: "start", cls: "mut", halo: true })));
+    QB.add({
+      id: "fiz11-kuvvet-hiz-zaman-kolay", subject: "fizik", topic: "kuvvet", grade: 11, level: 1,
+      aile: "kuvvet-hiz-zaman",
+      unit: "m/s", decimals: 1,
+      scenarios: [
+        { // k1 buzda kızak: v = F·t/m
+          vars: { m: { values: [20, 40, 50] }, F: { values: [60, 80, 100, 120] }, t: { values: [2, 3, 4, 5] } },
+          where: "abs(F * t / m * 10 - round(F * t / m * 10)) < 0.000001",
+          answer: "F * t / m", decimals: 1, unit: "m/s",
+          distractors: ["F * t", "F / m", "F * t * m", "F * t / (2 * m)"],
+          figure: (v, f) => {
+            const s = f.svg(320, 130), w = 44 + v.m * 0.8;
+            s.add(f.zemin("buz", 20, 300, 100), f.nesne("sled", 110, 66, w, 34, "m"), f.arrow(110 + w + 6, 82, 110 + w + 56, 82, "acc", 9), f.text(110 + w + 6, 68, "F = " + f.$("F") + " N", { a: "start", halo: true }));
+            etk(f, s, ["m = " + f.$("m") + " kg", "t = " + f.$("t") + " s"]);
+            return s;
+          },
+          text: X((w) => w("Sürtünmesiz buz pistinde durgun halden harekete başlayan {m} kg kütleli bir kızağa yatay doğrultuda sabit {F} N'luk kuvvet {t} s boyunca uygulanıyor. Kuvvet kalktığı anda kızağın hızı kaç m/s'dir?",
+            "A constant horizontal force of {F} N acts for {t} s on a sled of mass {m} kg that starts from rest on a frictionless ice rink. What is the speed of the sled at the moment the force stops, in m/s?",
+            "Auf einen aus der Ruhe startenden Schlitten der Masse {m} kg auf reibungsfreier Eisbahn wirkt {t} s lang eine konstante waagerechte Kraft von {F} N. Wie groß ist die Geschwindigkeit des Schlittens in m/s, wenn die Kraft aufhört?")),
+          steps: X((w) => [
+            w("Net kuvvet F olduğundan ivme a = F / m = {F} / {m} = {=F/m:1} m/s².", "The net force is F, so a = F / m = {F} / {m} = {=F/m:1} m/s².", "Die Nettokraft ist F, also a = F / m = {F} / {m} = {=F/m:1} m/s²."),
+            w("Durgun halden: υ = a·t = {=F/m:1} · {t} = {=F*t/m:1} m/s.", "From rest: υ = a·t = {=F/m:1} · {t} = {=F*t/m:1} m/s.", "Aus der Ruhe: υ = a·t = {=F/m:1} · {t} = {=F*t/m:1} m/s.")]),
+        },
+        { // k2 raylı vagon, sürtünmeli: v = (F − f)·t/m
+          vars: { m: { values: [50, 100, 200] }, F: { values: [300, 400, 500] }, f: { values: [100, 150, 200] }, t: { values: [2, 3, 4] } },
+          where: ["(F - f) * t / m <= 12", "abs((F - f) * t / m * 10 - round((F - f) * t / m * 10)) < 0.000001"],
+          answer: "(F - f) * t / m", decimals: 1, unit: "m/s",
+          distractors: ["F * t / m", "(F + f) * t / m", "(F - f) / m", "(F - f) * t"],
+          figure: (v, f) => {
+            const s = f.svg(320, 130), w = 50 + v.m * 0.3;
+            s.add(f.zemin("plain", 20, 300, 100), f.nesne("wagon", 120, 62, w, 38, "m"), f.arrow(120 + w + 6, 80, 120 + w + 52, 80, "acc", 9), f.text(120 + w + 6, 66, "F = " + f.$("F") + " N", { a: "start", halo: true }), f.arrow(114, 94, 70, 94, "acc", 8), f.text(92, 82, "f = " + f.$("f") + " N", { halo: true }));
+            etk(f, s, ["m = " + f.$("m") + " kg", "t = " + f.$("t") + " s"]);
+            return s;
+          },
+          text: X((w) => w("Düz raylarda durgun halden harekete başlayan {m} kg kütleli bir vagon, raylar boyunca {F} N'luk sabit kuvvetle çekiliyor; raylar vagona hareketine zıt yönde {f} N'luk sürtünme kuvveti uyguluyor. {t} s sonra vagonun hızı kaç m/s olur?",
+            "A wagon of mass {m} kg starting from rest on straight rails is pulled along the rails by a constant force of {F} N while the rails exert a friction force of {f} N opposite to its motion. What is the speed of the wagon after {t} s, in m/s?",
+            "Ein Wagen der Masse {m} kg, der auf geraden Schienen aus der Ruhe startet, wird mit einer konstanten Kraft von {F} N gezogen, während die Schienen eine Reibungskraft von {f} N entgegen der Bewegung ausüben. Wie groß ist die Geschwindigkeit des Wagens nach {t} s in m/s?")),
+          steps: X((w) => [
+            w("Net kuvvet: F_net = F − f = {F} − {f} = {=F-f:0} N; ivme a = {=F-f:0} / {m} = {=(F-f)/m:2} m/s².", "Net force: F_net = F − f = {F} − {f} = {=F-f:0} N; acceleration a = {=F-f:0} / {m} = {=(F-f)/m:2} m/s².", "Nettokraft: F_net = F − f = {F} − {f} = {=F-f:0} N; Beschleunigung a = {=F-f:0} / {m} = {=(F-f)/m:2} m/s²."),
+            w("υ = a·t = {=(F-f)/m:2} · {t} = {=(F-f)*t/m:1} m/s.", "υ = a·t = {=(F-f)/m:2} · {t} = {=(F-f)*t/m:1} m/s.", "υ = a·t = {=(F-f)/m:2} · {t} = {=(F-f)*t/m:1} m/s.")]),
+        },
+        { // k3 vinçle yukarı çekilen yük: v = (T − m·g)·t/m
+          vars: { m: { values: [200, 250, 400, 500] }, T: { values: [2400, 2500, 3000, 4800, 5500, 6000] }, t: { values: [2, 3, 4] } },
+          where: ["(T - m * 10) / m >= 0.5", "(T - m * 10) / m <= 3", "abs((T - m * 10) * t / m * 10 - round((T - m * 10) * t / m * 10)) < 0.000001"],
+          answer: "(T - m * 10) * t / m", decimals: 1, unit: "m/s",
+          distractors: ["T * t / m", "(T + m * 10) * t / m", "(T - m * 10) / m", "10 * t"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150), w = 34 + v.m * 0.05;
+            s.add(f.askiIpi(130, 14, 70, 30), f.nesne("weight", 130 - w / 2, 70, w, 36, "m"), f.arrow(176, 100, 176, 46, "acc", 9), f.text(184, 70, "T = " + f.$("T") + " N", { a: "start", halo: true }));
+            etk(f, s, ["m = " + f.$("m") + " kg", "t = " + f.$("t") + " s"]);
+            return s;
+          },
+          text: X((w) => w("Bir vinç, {m} kg kütleli bir yükü durgun halden başlayarak halatla yukarı çekiyor; halattaki gerilme kuvveti sabit ve {T} N'dur. Yük {t} s boyunca yükseldikten sonra hızı kaç m/s olur? (g = 10 m/s²)",
+            "A crane lifts a load of mass {m} kg upward from rest with a cable whose tension is constant at {T} N. What is the speed of the load after it has been rising for {t} s, in m/s? (g = 10 m/s²)",
+            "Ein Kran hebt eine Last der Masse {m} kg aus der Ruhe mit einem Seil nach oben, dessen Zugkraft konstant {T} N beträgt. Wie groß ist die Geschwindigkeit der Last nach {t} s Steigen in m/s? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Yukarıyı pozitif alırsak: F_net = T − m·g = {T} − {=m*10:0} = {=T-m*10:0} N.", "Taking upward as positive: F_net = T − m·g = {T} − {=m*10:0} = {=T-m*10:0} N.", "Mit „oben“ als positiv: F_net = T − m·g = {T} − {=m*10:0} = {=T-m*10:0} N."),
+            w("a = {=T-m*10:0} / {m} = {=(T-m*10)/m:2} m/s²; υ = a·t = {=(T-m*10)/m:2} · {t} = {=(T-m*10)*t/m:1} m/s.", "a = {=T-m*10:0} / {m} = {=(T-m*10)/m:2} m/s²; υ = a·t = {=(T-m*10)/m:2} · {t} = {=(T-m*10)*t/m:1} m/s.", "a = {=T-m*10:0} / {m} = {=(T-m*10)/m:2} m/s²; υ = a·t = {=(T-m*10)/m:2} · {t} = {=(T-m*10)*t/m:1} m/s.")]),
+        },
+        { // k4 fren: durma yolu x = m·v₀²/(2F)
+          vars: { m: { values: [800, 1000, 1200, 1500] }, v0: { values: [10, 15, 20] }, F: { values: [4000, 5000, 6000, 8000] } },
+          where: "abs(m * v0 * v0 / (2 * F) * 10 - round(m * v0 * v0 / (2 * F) * 10)) < 0.000001",
+          answer: "m * v0 * v0 / (2 * F)", decimals: 1, unit: "m",
+          distractors: ["m * v0 / F", "m * v0 * v0 / F", "v0 * v0 / (2 * F)", "m * v0 * v0 / (4 * F)"],
+          figure: (v, f) => {
+            const s = f.svg(320, 130), w = 36 + v.m * 0.03, x = 130;
+            s.add(f.zemin("plain", 20, 300, 100), f.car(x, 100, w, ""), f.arrow(x - 4, 82, x - 50, 82, "acc", 9), f.text(x - 4, 66, "F = " + f.$("F") + " N", { a: "end", halo: true }), f.arrow(x + w + 4, 82, x + w + 38, 82, "ln", 9), f.text(x + w + 4, 66, "υ₀ = " + f.$("v0") + " m/s", { a: "start", halo: true }));
+            etk(f, s, ["m = " + f.$("m") + " kg"]);
+            return s;
+          },
+          text: X((w) => w("Düz bir yolda {v0} m/s hızla giden {m} kg kütleli bir otomobil, sürücünün frene basmasıyla durana kadar hareketine zıt yönde sabit {F} N'luk bir fren kuvvetinin etkisinde kalıyor. Otomobil frene bastığı noktadan itibaren kaç m yol alarak durur?",
+            "A car of mass {m} kg travelling at {v0} m/s on a straight road is acted on by a constant braking force of {F} N opposite to its motion until it stops. How far does the car travel from the point where the brakes are applied until it stops, in m?",
+            "Ein Auto der Masse {m} kg fährt mit {v0} m/s auf gerader Straße; bis zum Stillstand wirkt eine konstante Bremskraft von {F} N entgegen der Bewegung. Welche Strecke legt das Auto ab dem Beginn des Bremsens bis zum Stillstand zurück, in m?")),
+          steps: X((w) => [
+            w("Yavaşlama: a = F / m = {F} / {m} = {=F/m:2} m/s².", "Deceleration: a = F / m = {F} / {m} = {=F/m:2} m/s².", "Verzögerung: a = F / m = {F} / {m} = {=F/m:2} m/s²."),
+            w("υ² = υ₀² − 2·a·x ve υ = 0: x = υ₀² / (2a) = {v0}² / (2 · {=F/m:2}) = {=m*v0*v0/(2*F):1} m.", "υ² = υ₀² − 2·a·x with υ = 0: x = υ₀² / (2a) = {v0}² / (2 · {=F/m:2}) = {=m*v0*v0/(2*F):1} m.", "υ² = υ₀² − 2·a·x mit υ = 0: x = υ₀² / (2a) = {v0}² / (2 · {=F/m:2}) = {=m*v0*v0/(2*F):1} m.")]),
+        },
+        { // k5 sürtünmesiz eğik düzlemde kayma: v = g·sinα·t
+          vars: { al: { values: [30, 37, 53] }, t: { values: [2, 3, 4] }, sn: "if(al == 30, 0.5, if(al == 37, 0.6, 0.8))" },
+          answer: "10 * sn * t", decimals: 1, unit: "m/s",
+          distractors: ["10 * t", "sn * t", "10 * sqrt(1 - sn * sn) * t", "10 * (1 - sn) * t"],
+          figure: (v, f) => {
+            const s = f.svg(320, 172), o = { x: 50, yb: 162, L: v.al === 53 ? 118 : v.al === 37 ? 190 : 230, aci: v.al, aciEt: f.$("al") + "°", blok: { s: 0.5, et: "", w: 28, h: 20 }, zemin: false };
+            s.add(f.egikDuzlem(o), f.text(30, 24, "t = " + f.$("t") + " s", { a: "start", cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Eğim açısı {al}° olan sürtünmesiz bir eğik düzlemde durgun halden bırakılan bir blok, düzlem boyunca aşağı kayıyor. Blok bırakıldıktan {t} s sonra hızı kaç m/s olur? (g = 10 m/s²; sin30° = 0,5; sin37° = 0,6; sin53° = 0,8)",
+            "A block released from rest on a frictionless inclined plane of angle {al}° slides down along the plane. What is its speed {t} s after release, in m/s? (g = 10 m/s²; sin30° = 0.5; sin37° = 0.6; sin53° = 0.8)",
+            "Ein Block, der aus der Ruhe auf einer reibungsfreien schiefen Ebene mit dem Neigungswinkel {al}° losgelassen wird, gleitet die Ebene hinab. Wie groß ist seine Geschwindigkeit {t} s nach dem Loslassen in m/s? (g = 10 m/s²; sin30° = 0,5; sin37° = 0,6; sin53° = 0,8)")),
+          steps: X((w) => [
+            w("Düzlem boyunca net kuvvet m·g·sin α: a = g·sin α = 10 · {sn} = {=10*sn:1} m/s².", "The net force along the plane is m·g·sin α: a = g·sin α = 10 · {sn} = {=10*sn:1} m/s².", "Die Nettokraft entlang der Ebene ist m·g·sin α: a = g·sin α = 10 · {sn} = {=10*sn:1} m/s²."),
+            w("υ = a·t = {=10*sn:1} · {t} = {=10*sn*t:1} m/s.", "υ = a·t = {=10*sn:1} · {t} = {=10*sn*t:1} m/s.", "υ = a·t = {=10*sn:1} · {t} = {=10*sn*t:1} m/s.")]),
+        },
+      ],
+    });
+  }
+
 })();
