@@ -87,7 +87,7 @@
           answer: "mu * m * 10 * c", decimals: 1, unit: "N",
           distractors: ["mu * m * 10", "mu * m * 10 * sn", "m * 10 * c", "m * 10 * sn"],
           figure: (v, f) => {
-            const s = f.svg(320, 172), o = { x: 50, yb: 160, L: 190, aci: v.al, aciEt: f.$("al") + "°", blok: { s: 0.55, et: "m", w: 30 + v.m, h: 22 }, zemin: false };
+            const s = f.svg(320, 172), o = { x: 50, yb: 162, L: v.al === 37 ? 190 : 118, aci: v.al, aciEt: f.$("al") + "°", blok: { s: 0.55, et: "m", w: 30 + v.m, h: 22 }, zemin: false };
             s.add(f.egikDuzlem(o), f.text(30, 24, "m = " + f.$("m") + " kg", { a: "start", cls: "mut", halo: true }), f.text(30, 42, "μₖ = " + f.$("mu"), { a: "start", cls: "mut", halo: true }));
             return s;
           },
@@ -97,6 +97,102 @@
           steps: X((w) => [
             w("Düzleme dik doğrultuda ivme yok: N = m·g·cos α = {m} · 10 · {c} = {=m*10*c:1} N.", "No acceleration perpendicular to the plane: N = m·g·cos α = {m} · 10 · {c} = {=m*10*c:1} N.", "Senkrecht zur Ebene keine Beschleunigung: N = m·g·cos α = {m} · 10 · {c} = {=m*10*c:1} N."),
             w("fₖ = μₖ·N = {mu} · {=m*10*c:1} = {=mu*m*10*c:1} N.", "fₖ = μₖ·N = {mu} · {=m*10*c:1} = {=mu*m*10*c:1} N.", "fₖ = μₖ·N = {mu} · {=m*10*c:1} = {=mu*m*10*c:1} N.")]),
+        },
+      ],
+    });
+  }
+
+  // ---------- Aile "kuvvet-surtunme-temel" (11 | kuvvet, açık uçlu): N, kinetik sürtünme, ivme ----------
+  { // blok kapsamı
+    const { X, L3, FC } = QB.ORTAK;
+    const etiket = (f, s, satirlar) => satirlar.forEach((t, i) => s.add(f.text(26, 22 + 18 * i, t, { a: "start", cls: "mut", halo: true })));
+    QB.add({
+      id: "yazili-kuvvet-surtunme-ivme", subject: "fizik", topic: "kuvvet", grade: 11, level: 2,
+      aile: "kuvvet-surtunme-temel",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "N", answer: "N", decimals: 0,
+          text: L3("Cisimle yüzey arasındaki normal kuvvet kaç N'dur?", "What is the normal force between the object and the surface, in N?", "Wie groß ist die Normalkraft zwischen Körper und Fläche in N?"),
+          solution: L3("Yüzeye dik doğrultuda ivme yok: kuvvetler dengelenir ve N = {N} N bulunur.", "There is no acceleration perpendicular to the surface: the forces balance and N = {N} N.", "Senkrecht zur Fläche gibt es keine Beschleunigung: die Kräfte heben sich auf und N = {N} N.") },
+        { kind: "number", points: 2, unit: "N", answer: "mu * N", decimals: 1,
+          text: L3("Cisme etkiyen kinetik sürtünme kuvveti kaç N'dur?", "What is the kinetic friction force on the object, in N?", "Wie groß ist die Gleitreibungskraft auf den Körper in N?"),
+          solution: L3("fₖ = μₖ·N = {mu} · {N} = {=mu*N:1} N.", "fₖ = μₖ·N = {mu} · {N} = {=mu*N:1} N.", "fₖ = μₖ·N = {mu} · {N} = {=mu*N:1} N.") },
+        { kind: "number", points: 3, unit: "m/s²", answer: "(Fs - mu * N) / mt", decimals: 2,
+          text: L3("Cismin yüzey doğrultusundaki ivmesi kaç m/s²'dir?", "What is the acceleration of the object along the surface, in m/s²?", "Wie groß ist die Beschleunigung des Körpers entlang der Fläche in m/s²?"),
+          solution: L3("Yüzey doğrultusundaki net kuvvet {Fs} − {=mu*N:1} = {=Fs-mu*N:1} N; a = F_net / m = {=Fs-mu*N:1} / {mt} = {=(Fs-mu*N)/mt:2} m/s².", "The net force along the surface is {Fs} − {=mu*N:1} = {=Fs-mu*N:1} N; a = F_net / m = {=Fs-mu*N:1} / {mt} = {=(Fs-mu*N)/mt:2} m/s².", "Die Nettokraft entlang der Fläche ist {Fs} − {=mu*N:1} = {=Fs-mu*N:1} N; a = F_net / m = {=Fs-mu*N:1} / {mt} = {=(Fs-mu*N)/mt:2} m/s².") },
+        { kind: "text",
+          text: L3("Cismi yan yatırıp temas yüzeyinin alanını iki katına çıkarırsanız kinetik sürtünme kuvveti nasıl değişir? Nedenini açıklayınız.", "If you turn the object on its side so that the contact area doubles, how does the kinetic friction force change? Explain why.", "Wie ändert sich die Gleitreibungskraft, wenn man den Körper auf die Seite legt und die Auflagefläche sich verdoppelt? Begründe."),
+          model: L3("Kinetik sürtünme kuvveti fₖ = μₖ·N bağıntısıyla bulunur; temas alanı bu bağıntıda yer almaz. Normal kuvvet ve yüzeylerin cinsi değişmediği için sürtünme kuvveti değişmez ({=mu*N:1} N olarak kalır).", "Kinetic friction is given by fₖ = μₖ·N; the contact area does not appear in it. Since the normal force and the surfaces stay the same, the friction force does not change (it remains {=mu*N:1} N).", "Die Gleitreibungskraft ergibt sich aus fₖ = μₖ·N; die Auflagefläche kommt darin nicht vor. Da Normalkraft und Oberflächen gleich bleiben, ändert sich die Reibungskraft nicht (sie bleibt {=mu*N:1} N)."),
+          rubric: [
+            { points: 1, text: L3("Sürtünme kuvvetinin değişmediğini belirtir.", "States that the friction force does not change.", "Gibt an, dass sich die Reibungskraft nicht ändert.") },
+            { points: 1, text: L3("fₖ = μₖ·N bağıntısını gerekçe olarak kullanır.", "Uses fₖ = μₖ·N as the reason.", "Verwendet fₖ = μₖ·N als Begründung.") },
+            { points: 1, text: L3("N ve μₖ'nin alanla değişmediğini söyler.", "Says that N and μₖ do not depend on the area.", "Sagt, dass N und μₖ nicht von der Fläche abhängen.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 buzdolabı yatay itme
+          vars: { m: { values: [50, 60, 80] }, F: { values: [250, 300, 350, 400] }, mu: { values: [0.3, 0.4] }, N: "m * 10", Fs: "F", mt: "m" },
+          where: ["(F - mu * N) / m >= 0.5", "(F - mu * N) / m <= 4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 130), w = 36 + v.m * 0.3, h = 36 + v.m * 0.5;
+            s.add(f.zemin("parke", 20, 300, 100), f.box(150, 100 - h, w, h, "m"), f.arrow(96, 100 - h / 2, 146, 100 - h / 2, "acc", 9), f.text(140, 100 - h / 2 - 12, "F = " + f.$("F") + " N", { a: "end", halo: true }));
+            etiket(f, s, ["m = " + f.$("m") + " kg", "μₖ = " + f.$("mu")]);
+            return s;
+          },
+          text: X((w) => w("Düz parke zeminde duran {m} kg kütleli bir buzdolabı, yatay doğrultuda {F} N'luk sabit kuvvetle itilerek kaydırılıyor. Dolap ile zemin arasındaki kinetik sürtünme katsayısı {mu} olarak veriliyor (g = 10 m/s²).",
+            "A refrigerator of mass {m} kg on a flat parquet floor is slid by a constant horizontal push of {F} N. The coefficient of kinetic friction between refrigerator and floor is {mu} (g = 10 m/s²).",
+            "Ein Kühlschrank der Masse {m} kg auf ebenem Parkett wird mit einer konstanten waagerechten Kraft von {F} N geschoben. Die Gleitreibungszahl zwischen Kühlschrank und Boden beträgt {mu} (g = 10 m/s²).")),
+        },
+        { // k2 yukarı ivmeli asansörde yatay itilen kasa
+          vars: { m: { values: [20, 30, 40] }, aa: { values: [2, 4] }, F: { values: [100, 120, 150] }, mu: { values: [0.2, 0.25] }, N: "m * (10 + aa)", Fs: "F", mt: "m" },
+          where: ["(F - mu * N) / m >= 0.5", "(F - mu * N) / m <= 5"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150), w = 34 + v.m, h = 24 + v.m * 0.6;
+            s.add(f.rect(30, 14, 190, 126, "ln", 1), f.zemin("plain", 30, 220, 128), f.box(140, 128 - h, w, h, "m"), f.arrow(50, 128 - h / 2, 136, 128 - h / 2, "acc", 9), f.text(54, 128 - h / 2 - 12, "F = " + f.$("F") + " N", { a: "start", halo: true }),
+              f.arrow(236, 100, 236, 44, "ln", 9), f.text(244, 72, "a = " + f.$("aa") + " m/s²", { a: "start", halo: true }));
+            s.add(f.text(42, 30, "m = " + f.$("m") + " kg", { a: "start", cls: "mut", halo: true }), f.text(42, 48, "μₖ = " + f.$("mu"), { a: "start", cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Düşey doğrultuda yukarı yönlü {aa} m/s² ivmeyle hızlanan bir asansörün yatay zemininde, {m} kg kütleli bir kasa yatay {F} N'luk kuvvetle itilerek kaydırılıyor. Kasa ile asansör zemini arasındaki kinetik sürtünme katsayısı {mu} olarak veriliyor (g = 10 m/s²). Kasanın yatay ivmesi, asansöre göre ölçülür.",
+            "In an elevator accelerating upward at {aa} m/s², a crate of mass {m} kg on the horizontal floor is slid by a horizontal push of {F} N. The coefficient of kinetic friction between crate and floor is {mu} (g = 10 m/s²). The horizontal acceleration of the crate is measured relative to the elevator.",
+            "In einem Aufzug, der mit {aa} m/s² nach oben beschleunigt, wird eine Kiste der Masse {m} kg auf dem waagerechten Boden mit einer waagerechten Kraft von {F} N geschoben. Die Gleitreibungszahl zwischen Kiste und Boden beträgt {mu} (g = 10 m/s²). Die waagerechte Beschleunigung der Kiste wird relativ zum Aufzug gemessen.")),
+        },
+        { // k3 eğik düzlemde kayan blok
+          vars: { m: { values: [10, 20, 30] }, al: { values: [37, 53] }, mu: { values: [0.25, 0.5] }, c: "if(al == 37, 0.8, 0.6)", sn: "if(al == 37, 0.6, 0.8)", N: "m * 10 * c", Fs: "m * 10 * sn", mt: "m" },
+          figure: (v, f) => {
+            const s = f.svg(320, 172), o = { x: 50, yb: 162, L: v.al === 37 ? 190 : 118, aci: v.al, aciEt: f.$("al") + "°", blok: { s: 0.5, et: "m", w: 24 + v.m * 0.6, h: 22 }, zemin: false };
+            s.add(f.egikDuzlem(o), f.text(30, 24, "m = " + f.$("m") + " kg", { a: "start", cls: "mut", halo: true }), f.text(30, 42, "μₖ = " + f.$("mu"), { a: "start", cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Eğim açısı {al}° olan sabit bir rampada durgun halden bırakılan {m} kg kütleli bir tahta blok rampa boyunca aşağı kayıyor. Blok ile rampa arasındaki kinetik sürtünme katsayısı {mu} olarak veriliyor (g = 10 m/s²; sin37° = cos53° = 0,6; cos37° = sin53° = 0,8).",
+            "A wooden block of mass {m} kg released from rest on a fixed ramp of angle {al}° slides down the ramp. The coefficient of kinetic friction between block and ramp is {mu} (g = 10 m/s²; sin37° = cos53° = 0.6; cos37° = sin53° = 0.8).",
+            "Ein Holzblock der Masse {m} kg, der aus der Ruhe auf einer festen Rampe mit dem Neigungswinkel {al}° losgelassen wird, rutscht die Rampe hinab. Die Gleitreibungszahl zwischen Block und Rampe beträgt {mu} (g = 10 m/s²; sin37° = cos53° = 0,6; cos37° = sin53° = 0,8).")),
+        },
+        { // k4 tahtaya bastırılan silgi: N = F, hareket düşey
+          vars: { m: { values: [1, 2, 3] }, Fb: { values: [10, 15, 20, 30] }, mu: { values: [0.1, 0.2, 0.25] }, N: "Fb", Fs: "m * 10", mt: "m" },
+          where: ["(m * 10 - mu * Fb) / m >= 3"],
+          figure: (v, f) => {
+            const s = f.svg(320, 130);
+            s.add(f.duvar(210, 12, 120, 1), f.box(168, 36, 42, 34, "m"), f.arrow(110, 53, 164, 53, "acc", 9), f.text(136, 41, "F = " + f.$("Fb") + " N", { halo: true }), f.arrow(190, 76, 190, 116, "ln", 9));
+            s.add(f.text(240, 30, "m = " + f.$("m") + " kg", { a: "start", cls: "mut", halo: true }), f.text(240, 48, "μₖ = " + f.$("mu"), { a: "start", cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Düşey bir yüzeye yatay {Fb} N'luk kuvvetle bastırılan {m} kg kütleli bir cisim, yüzey boyunca aşağı doğru kayıyor. Cisim ile yüzey arasındaki kinetik sürtünme katsayısı {mu} olarak veriliyor (g = 10 m/s²).",
+            "An object of mass {m} kg pressed against a vertical surface by a horizontal force of {Fb} N slides downward along the surface. The coefficient of kinetic friction between object and surface is {mu} (g = 10 m/s²).",
+            "Ein Körper der Masse {m} kg, der mit einer waagerechten Kraft von {Fb} N gegen eine senkrechte Fläche gedrückt wird, rutscht an der Fläche nach unten. Die Gleitreibungszahl zwischen Körper und Fläche beträgt {mu} (g = 10 m/s²).")),
+        },
+        { // k5 yüklü palet çekiliyor
+          vars: { M: { values: [20, 30] }, y: { values: [40, 50, 70] }, F: { values: [250, 300, 350, 400] }, mu: { values: [0.2, 0.25, 0.3] }, N: "(M + y) * 10", Fs: "F", mt: "M + y" },
+          where: ["(F - mu * N) / (M + y) >= 0.5", "(F - mu * N) / (M + y) <= 4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 130), w = 70 + v.M * 0.6;
+            s.add(f.zemin("plain", 20, 300, 100), f.rect(120, 90, w, 10, "obj", 2), f.box(130, 62, w - 20, 28, ""), f.arrow(120 + w, 95, 120 + w + 50, 95, "acc", 9), f.text(120 + w + 25, 80, "F = " + f.$("F") + " N", { halo: true }));
+            etiket(f, s, [FC(f, "palet", "pallet", "Palette") + " = " + f.$("M") + " kg", FC(f, "yük", "cargo", "Ladung") + " = " + f.$("y") + " kg", "μₖ = " + f.$("mu")]);
+            return s;
+          },
+          text: X((w) => w("Kütlesi {M} kg olan boş bir tahta palet, üzerine konan {y} kg'lık yükle birlikte yatay zeminde yatay doğrultuda {F} N'luk kuvvetle çekilerek kaydırılıyor. Palet ile zemin arasındaki kinetik sürtünme katsayısı {mu} olarak veriliyor; yük palet üzerinde kaymıyor (g = 10 m/s²).",
+            "An empty wooden pallet of mass {M} kg, loaded with a {y} kg cargo, is dragged along a horizontal floor by a horizontal force of {F} N. The coefficient of kinetic friction between pallet and floor is {mu}; the cargo does not slip on the pallet (g = 10 m/s²).",
+            "Eine leere Holzpalette der Masse {M} kg wird mit einer Ladung von {y} kg von einer waagerechten Kraft von {F} N über den waagerechten Boden gezogen. Die Gleitreibungszahl zwischen Palette und Boden beträgt {mu}; die Ladung rutscht nicht auf der Palette (g = 10 m/s²).")),
         },
       ],
     });
