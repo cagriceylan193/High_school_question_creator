@@ -94,13 +94,19 @@ S["fiz11-tork-iki-destek-zor"] = (s) => {
 };
 
 S["fiz11-tork-agir-cubuk-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // Sol uca göre tork (dayanağa göre yazılan şablondan farklı eksen): N·p = m1·g·(p−aL) + M·g·L/2; N = (m1+M)·g. M, kalan tork sıfırlanana dek ikiye bölmeyle aranır.
+  const g = 10, res = (M) => (s.m1 + M) * g * s.p - s.m1 * g * (s.p - s.aL) - M * g * s.L / 2;
+  let lo = 0, hi = 1e7;   // res(M) azalan: M büyüdükçe kütle merkezi dayanağın sağında kalır
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (res(mid) > 0) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
 };
 
 S["fiz11-tork-agir-cubuk-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // Sol uca göre tork: N·p = m1·g·(p−aL) + M·g·L/2 + m2·g·(p+aR); N = (m1+M+m2)·g. m1 ikiye bölmeyle aranır.
+  const g = 10, res = (m1) => (m1 + s.M + s.m2) * g * s.p - m1 * g * (s.p - s.aL) - s.M * g * s.L / 2 - s.m2 * g * (s.p + s.aR);
+  let lo = 0, hi = 1e7;   // res(m1) artan (kol aL > 0)
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (res(mid) < 0) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
 };
 
 S["fiz11-tork-merdiven-orta"] = (s) => {
