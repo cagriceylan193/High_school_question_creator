@@ -290,7 +290,7 @@
         f.circle(cx - r * pm, yb - 44, 5 + v.m * 0.6, "obj") + f.circle(cx + r * pm, yb - 44, 5 + v.m * 0.6, "obj") +
         don(f, cx, yb - 80, 26, 6, false) + f.text(cx, 14, et, { halo: true });
       s.add(one(85, v.r1, "ω₁ = " + f.n(v.w1) + " rad/s"), one(255, v.r2, "ω₂ = ?"), f.arrow(150, 92, 190, 92, "ln", 8),
-        f.dimH(85, 85 + v.r1 * pm, 150, "r₁ = " + f.n(v.r1) + " m", false, true), f.dimH(255, 255 + v.r2 * pm, 150, "r₂ = " + f.n(v.r2) + " m", false, true),
+        f.dimH(85, 85 + v.r1 * pm, 150, "r₁ = " + f.n(v.r1) + " m", false, true), f.dimH(255, 255 + v.r2 * pm, 150, "", false, true), f.text(255 + v.r2 * pm / 2, 135, "r₂ = " + f.n(v.r2) + " m", { cls: "mut", halo: true }),
         f.text(170, 172, FC(f, "her halter: " + f.n(v.m) + " kg; kişi + tabure: I₀ = " + f.n(v.I0) + " kg·m²", "each dumbbell: " + f.n(v.m) + " kg; person + stool: I₀ = " + f.n(v.I0) + " kg·m²", "jede Hantel: " + f.n(v.m) + " kg; Person + Hocker: I₀ = " + f.n(v.I0) + " kg·m²"), { halo: true, cls: "mut" }));
       return s;
     };

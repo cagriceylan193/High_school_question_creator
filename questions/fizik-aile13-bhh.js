@@ -16,30 +16,35 @@
     const bob = (px, py, Lp, r) => [px + Lp * Math.sin(Math.PI / 18), py + Lp * Math.cos(Math.PI / 18) + r + 13];
     const figs = {
       1: (v, f) => { // sarkaçlı duvar saati (42 px/m)
-        const s = f.svg(340, 190), Lp = v.L * 42, [bx, by] = bob(170, 38, Lp, 9);
+        const s = f.svg(340, Math.round(v.L * 90 + 108)), Lp = v.L * 90, [bx, by] = bob(170, 38, Lp, 9);
         s.add(f.rect(70, 10, 200, Lp + 72, "obj", 6), f.rect(90, 14, 160, 16, "thin", 3), sark(f, v, 170, 38, Lp, 9, "L = " + f.n(v.L) + " m"), f.text(bx, by + 4, "A = " + f.n(v.A) + " cm", { halo: true }));
+        s.add(f.text(170, Math.round(v.L * 90 + 100), FC(f, "(genlik ölçekli değil)", "(amplitude not to scale)", "(Amplitude nicht maßstäblich)"), { halo: true, cls: "mut", size: 11 }));
         return s;
       },
       2: (v, f) => { // gök cismi yüzeyinde sarkaç (32 px/m), sehpa
-        const s = f.svg(340, 200), Lp = v.L * 32, yz = 176, [bx, by] = bob(190, 30, Lp, 9);
+        const s = f.svg(340, 210), Lp = v.L * 28, yz = 176, [bx, by] = bob(190, 30, Lp, 9);
         s.add(f.ground(10, 330, yz), f.line(80, yz, 80, 30), f.line(80, 30, 224, 30), sark(f, v, 190, 30, Lp, 9, "L = " + f.n(v.L) + " m"),
           f.text(bx, by + 4, "A = " + f.n(v.A) + " cm", { halo: true }), f.text(14, 14, FC(f, v.sw === 0 ? "Ay" : "Mars", v.sw === 0 ? "Moon" : "Mars", v.sw === 0 ? "Mond" : "Mars") + ": g = " + f.n(v.gE) + " m/s²", { halo: true, a: "start" }));
+        s.add(f.text(170, 202, FC(f, "(genlik ölçekli değil)", "(amplitude not to scale)", "(Amplitude nicht maßstäblich)"), { halo: true, cls: "mut", size: 11 }));
         return s;
       },
       3: (v, f) => { // ivmeli asansör kabini (40 px/m)
         const s = f.svg(340, 230), Lp = v.L * 40, [bx, by] = bob(100, 34, Lp, 9), top = 10, bot = Math.max(by + 22, 150), up = v.sg > 0;
         s.add(f.rect(20, top, 180, bot - top, "obj", 4), sark(f, v, 100, 34, Lp, 9, "L = " + f.n(v.L) + " m"), f.text(bx, by + 4, "A = " + f.n(v.A) + " cm", { halo: true }),
           f.arrow(270, up ? 130 : 70, 270, up ? 70 : 130, "acc", 9), f.text(270, 148, "a = " + f.n(v.a) + " m/s²", { halo: true }), f.text(270, 54, FC(f, up ? "yukarı ivmeli" : "aşağı ivmeli", up ? "accelerating up" : "accelerating down", up ? "beschleunigt nach oben" : "beschleunigt nach unten"), { halo: true, cls: "mut" }));
+        s.add(f.text(170, 222, FC(f, "(genlik ölçekli değil)", "(amplitude not to scale)", "(Amplitude nicht maßstäblich)"), { halo: true, cls: "mut", size: 11 }));
         return s;
       },
       4: (v, f) => { // Foucault sarkacı (2 px/m), tavan–zemin
         const s = f.svg(340, 190), Lp = v.L * 2, [bx, by] = bob(170, 12, Lp, 12);
         s.add(sark(f, v, 170, 12, Lp, 12, "L = " + f.n(v.L) + " m", 60), f.ground(40, 300, by + 20), f.text(bx, by + 4, "A = " + f.n(v.A) + " cm", { halo: true }));
+        s.add(f.text(170, 176, FC(f, "(genlik ölçekli değil)", "(amplitude not to scale)", "(Amplitude nicht maßstäblich)"), { halo: true, cls: "mut", size: 11 }));
         return s;
       },
       5: (v, f) => { // salıncak (30 px/m)
-        const s = f.svg(340, 200), Lp = v.L * 30;
+        const s = f.svg(340, 216), Lp = v.L * 30;
         s.add(f.salincak({ cx: 170, yT: 12, L: Lp, w: 34, aci: 12, tavanW: 56 }), f.ground(30, 310, 12 + Lp + 36), f.dimV(244, 12, 12 + Lp, "L = " + f.n(v.L) + " m", false, true), f.text(250, 12 + Lp + 20, "A = " + f.n(v.A) + " cm", { halo: true, a: "start" }));
+        s.add(f.text(170, 208, FC(f, "(genlik ölçekli değil)", "(amplitude not to scale)", "(Amplitude nicht maßstäblich)"), { halo: true, cls: "mut", size: 11 }));
         return s;
       },
     };
@@ -67,7 +72,7 @@
       ],
       scenarios: [
         { // k1: sarkaçlı duvar saati, g = 10
-          vars: { L: { values: [0.4, 0.9, 1.6, 2.5] }, gE: "10", t: { values: [30, 36, 48, 54, 60, 72, 90, 120] }, A: { values: [2, 3, 4, 5, 6] }, ...base },
+          vars: { L: { values: [0.4, 0.9] }, gE: "10", t: { values: [30, 36, 48, 54, 60, 72, 90, 120] }, A: { values: [2, 3, 4, 5, 6] }, ...base },
           where: [ex("T", 2), ex("N", 0), ex("vm", 1)], figure: figs[1],
           text: X((w) => w("Bir duvar saatinin sarkacı, {L} m boyunda hafif bir çubuğun ucundaki küçük bir bobinden oluşmaktadır. Sarkaç denge konumundan A = {A} cm yana çekilip bırakılıyor ve küçük açılarla salınıyor. Yerçekimi ivmesi g = 10 m/s² alınacaktır. Aşağıdaki soruları cevaplayınız.",
             "The pendulum of a wall clock is a small bob at the end of a light rod {L} m long. It is pulled A = {A} cm aside from its equilibrium position and released, swinging through small angles. Take g = 10 m/s². Answer the questions below.",
