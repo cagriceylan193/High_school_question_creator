@@ -88,4 +88,40 @@ S["fiz11-elektrostatik-alan-ivme-siddet"] = (s) => {
   return (lo + hi) / 2;
 };
 
+// ---- hareket-galilei: durgun hâlden sabit ivme; konumu 1 ms'lik adımlarla integre et (kapalı formül kullanma) ----
+function konumlar(a, tmax, dt = 1e-3) { // [t → x] ikilisi için yardımcı: ivme a ile tmax'a dek konum
+  let x = 0, v = 0; const n = Math.round(tmax / dt);
+  for (let i = 0; i < n; i++) { x += (v + 0.5 * a * dt) * dt; v += a * dt; }
+  return x;
+}
+// bir yol-süre ölçümünden ivmeyi bul: x(t) = x1 olacak şekilde ikili arama
+function ivmeBul(t, x1) { let lo = 0, hi = 100; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (konumlar(m, t, 2e-3) < x1) lo = m; else hi = m; } return (lo + hi) / 2; }
+S["fiz10-hareket-galilei-yol"] = (s) => {
+  const k = s.kurgu;
+  if (k === 4) { // x1 verilen T için a; hedef x = n²x1'e ulaşma süresi
+    const a = ivmeBul(s.T, s.x1), hedef = s.n * s.n * s.x1; let x = 0, v = 0, t = 0; const dt = 1e-3;
+    while (x < hedef) { x += (v + 0.5 * a * dt) * dt; v += a * dt; t += dt; }
+    return t;
+  }
+  if (k === 5) { // A bayrağına tA'da ulaşan koşucu; B'ye ulaşma süresi
+    const a = ivmeBul(s.tA, s.xA), hedef = s.k * s.k * s.xA; let x = 0, v = 0, t = 0; const dt = 1e-3;
+    while (x < hedef) { x += (v + 0.5 * a * dt) * dt; v += a * dt; t += dt; }
+    return t;
+  }
+  const a = ivmeBul(s.T, s.x1);
+  return konumlar(a, s.n * s.T);
+};
+S["fiz10-hareket-galilei-saniye-yolu"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1 || k === 4) return konumlar(s.a, s.n) - konumlar(s.a, s.n - 1);
+  if (k === 2) { const a = ivmeBul2(s.n, s.D); return konumlar(a, s.M); }
+  if (k === 3) { const a = ivmeBul2(s.n, s.D); return konumlar(a, s.M) - konumlar(a, s.M - 1); }
+  // k5: A'ya tA'da ulaşan koşucunun B'ye ulaşma süresiyle fark
+  const a = ivmeBul(s.tA, s.xA); let x = 0, v = 0, t = 0; const dt = 1e-3;
+  while (x < s.xB) { x += (v + 0.5 * a * dt) * dt; v += a * dt; t += dt; }
+  return t - s.tA;
+};
+// n. saniyedeki yol D olacak şekilde ivmeyi bul
+function ivmeBul2(n, D) { let lo = 0, hi = 100; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (konumlar(m, n, 2e-3) - konumlar(m, n - 1, 2e-3) < D) lo = m; else hi = m; } return (lo + hi) / 2; }
+
 module.exports = S;

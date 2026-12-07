@@ -586,4 +586,178 @@
       ],
     });
   }
+  // ===== Aile: hareket-galilei (durgun hâlden sabit ivmeli hareket: yol t² ile, ardışık aralıklar 1:3:5) — kolay + zor =====
+  {
+    const { X } = QB.ORTAK;
+    const ab = (a) => a.map((e) => "abs(" + e + ")");
+    // Ölçekli şerit çizimleri: pts [{x (m), et}], dims [[xa, xb, etiket]]
+    const hatay = (f, o) => {
+      const xmax = Math.max(...o.pts.map((p) => p.x)), x0 = 72, W = 232, yg = 74, s = f.svg(320, 138), P = (x) => x0 + (x / xmax) * W;
+      s.add(o.duz ? f.line(8, yg, 312, yg) : f.ground(8, 312, yg));
+      if (o.nesne === "car") s.add(f.car(16, yg - 4, 42)); else if (o.nesne === "kosucu") s.add(f.kosucu(40, yg));
+      let prev = -99, hi = false;
+      o.pts.forEach((p) => {
+        const px = P(p.x); hi = px - prev < 40 ? !hi : false; prev = px;
+        s.add(o.bayrak && p.bay ? f.bayrak(px, yg) : f.dot(px, yg, 3), p.et ? f.text(px, p.bay ? yg - 44 : yg - (hi ? 50 : 34), p.et, { halo: true }) : "");
+        if (!hi && p.et && !p.bay) s.add(f.line(px, yg - 28, px, yg - 8, "thin"));
+      });
+      (o.dims || []).forEach(([a, b, l, lv]) => s.add(f.dimH(P(a), P(b), 104 + (lv || 0) * 22, l, false, true)));
+      return s;
+    };
+    const hegik = (f, o) => {
+      const a = (o.aci * Math.PI) / 180, Lp = 200, L = Lp * Math.cos(a), x0 = 50, yb = 112, xmax = Math.max(...o.pts.map((p) => p.x)), s = f.svg(320, 126);
+      const g = { x: x0, yb, L, aci: o.aci, yon: -1, aciEt: "" };
+      s.add(f.line(x0 - 10, yb, x0 + L + 20, yb, "thin"), f.egikDuzlem(g));
+      o.pts.forEach((p) => {
+        const [px, py] = f.egikNokta(g, 1 - p.x / xmax);
+        s.add(f.dot(px, py, 3.5), p.et ? f.text(px + 10 * Math.sin(a) + 4, py - 12 * Math.cos(a) - 6, p.et, { a: "start", halo: true }) : "");
+      });
+      const [bx, by] = f.egikNokta(g, 1);
+      return s;
+    };
+    const hdusey = (f, o) => {
+      const xmax = Math.max(...o.pts.map((p) => p.x)), Hh = 106, yb = 130, Y = (x) => yb - (x / xmax) * Hh, s = f.svg(320, 142);
+      s.add(f.line(110, 14, 110, yb), f.line(172, 14, 172, yb), f.line(90, yb, 202, yb, "ln thick"), f.rect(112, yb - 22, 58, 22, "obj"), f.text(141, yb - 11, o.kabin, { size: 11 }));
+      o.pts.forEach((p) => s.add(f.line(104, Y(p.x), 110, Y(p.x), "thin"), p.et ? f.text(98, Y(p.x), p.et, { a: "end", halo: true }) : ""));
+      (o.dims || []).forEach(([a, b, l, lv]) => s.add(f.dimV(196 + (lv || 0) * 50, Y(a), Y(b), l, false, true)));
+      return s;
+    };
+    const tablo = (f, o) => { const s = f.svg(320, 92); s.add(f.table(10, 8, o.w, 36, o.rows)); return s; };
+
+    // ---------- KOLAY: yol ∝ t² ----------
+    QB.add({
+      id: "fiz10-hareket-galilei-yol", subject: "fizik", topic: "hareket", grade: 10, level: 1,
+      aile: "hareket-galilei", decimals: 1, unit: "m",
+      scenarios: [
+        { // k1 otomobil: ilk T s'de x1 → ilk nT s'de
+          vars: { T: { values: [1, 2] }, x1: { values: [2, 3, 4, 5] }, n: { values: [2, 3] } },
+          answer: "n * n * x1", unit: "m",
+          distractors: ab(["n * x1", "(2 * n - 1) * x1", "n * n * n * x1", "n * n * x1 + x1"]),
+          figure: (v, f) => hatay(f, { nesne: "car", pts: [{ x: 0, et: "0" }, { x: v.x1, et: f.$("T") + " s" }, { x: v.n * v.n * v.x1, et: f.n(v.n * v.T, 0) + " s" }], dims: [[0, v.x1, f.$("x1") + " m"], [0, v.n * v.n * v.x1, "x = ?", 1]] }),
+          text: X((w) => w("Durgun hâlden sabit ivmeyle harekete geçen bir otomobil, ilk {T} s içinde {x1} m yol alıyor. Otomobilin harekete başladığı andan itibaren ilk {=n*T:0} s içinde aldığı yol kaç m'dir?",
+            "A car starting from rest with constant acceleration covers {x1} m in the first {T} s. How far, in m, does it travel in the first {=n*T:0} s from the start?",
+            "Ein aus der Ruhe mit konstanter Beschleunigung anfahrendes Auto legt in den ersten {T} s {x1} m zurück. Welche Strecke legt es in den ersten {=n*T:0} s nach dem Start zurück (in m)?")),
+          steps: X((w) => [
+            w("Durgun hâlden sabit ivmeyle harekette yol zamanın karesiyle orantılıdır: x = ½·a·t². Süre {n} katına çıkınca yol {=n*n:0} katına çıkar.", "From rest with constant acceleration the distance is proportional to t²: x = ½·a·t². When the time becomes {n} times larger, the distance becomes {=n*n:0} times larger.", "Aus der Ruhe mit konstanter Beschleunigung ist die Strecke proportional zu t²: x = ½·a·t². Wird die Zeit {n}-mal so groß, wird die Strecke {=n*n:0}-mal so groß."),
+            w("x = {=n*n:0}·{x1} = {=n*n*x1:1} m.", "x = {=n*n:0}·{x1} = {=n*n*x1:1} m.", "x = {=n*n:0}·{x1} = {=n*n*x1:1} m.")]),
+        },
+        { // k2 eğimli oluktaki bilye
+          vars: { T: { values: [1, 2] }, x1: { values: [0.5, 0.8, 1.2, 2, 2.4] }, n: { values: [2, 3] } },
+          answer: "n * n * x1", unit: "m",
+          distractors: ab(["n * x1", "(2 * n - 1) * x1", "n * n * n * x1", "n * n * x1 + x1"]),
+          figure: (v, f) => hegik(f, { aci: 12, pts: [{ x: 0, et: "0" }, { x: v.x1, et: f.$("T") + " s: " + f.$("x1") + " m" }, { x: v.n * v.n * v.x1, et: f.n(v.n * v.T, 0) + " s: x = ?" }] }),
+          text: X((w) => w("Eğimli bir oluğun üst ucundan durgun hâlden bırakılan bir bilye sabit ivmeyle yuvarlanıyor ve ilk {T} s içinde {x1} m yol alıyor. Bilyenin ilk {=n*T:0} s içinde oluk boyunca aldığı yol kaç m'dir?",
+            "A marble released from rest at the top of an inclined groove rolls with constant acceleration and covers {x1} m in the first {T} s. How far along the groove, in m, does it travel in the first {=n*T:0} s?",
+            "Eine aus der Ruhe am oberen Ende einer geneigten Rinne losgelassene Kugel rollt mit konstanter Beschleunigung und legt in den ersten {T} s {x1} m zurück. Welche Strecke legt sie in den ersten {=n*T:0} s längs der Rinne zurück (in m)?")),
+          steps: X((w) => [
+            w("Durgun hâlden başlayan sabit ivmeli harekette x ∝ t². Süre {n} katına çıkınca yol {=n*n:0} katına çıkar.", "For constant acceleration from rest x ∝ t². When the time becomes {n} times larger, the distance becomes {=n*n:0} times larger.", "Bei konstanter Beschleunigung aus der Ruhe gilt x ∝ t². Wird die Zeit {n}-mal so groß, wird die Strecke {=n*n:0}-mal so groß."),
+            w("x = {=n*n:0}·{x1} = {=n*n*x1:1} m.", "x = {=n*n:0}·{x1} = {=n*n*x1:1} m.", "x = {=n*n:0}·{x1} = {=n*n*x1:1} m.")]),
+        },
+        { // k3 asansör kabini
+          vars: { T: { values: [2] }, x1: { values: [1, 1.5, 2, 3] }, n: { values: [2, 3] } },
+          answer: "n * n * x1", unit: "m",
+          distractors: ab(["n * x1", "(2 * n - 1) * x1", "n * n * n * x1", "n * n * x1 + x1"]),
+          figure: (v, f) => hdusey(f, { kabin: "kabin", pts: [{ x: 0 }, { x: v.x1, et: f.$("T") + " s" }, { x: v.n * v.n * v.x1, et: f.n(v.n * v.T, 0) + " s" }], dims: [[0, v.x1, f.$("x1") + " m"], [0, v.n * v.n * v.x1, "h = ?", 1]] }),
+          text: X((w) => w("Yüksek bir binanın asansör kabini zemin katta durgun hâldeyken yukarı doğru sabit ivmeyle hareket ediyor ve ilk {T} s içinde {x1} m yükseliyor. Kabin, hareketin başlamasından {=n*T:0} s sonra zemin kattan kaç m yüksekte olur?",
+            "The cabin of a lift in a tall building starts from rest at the ground floor and moves upward with constant acceleration, rising {x1} m in the first {T} s. How high above the ground floor, in m, is the cabin {=n*T:0} s after it starts?",
+            "Die Kabine eines Aufzugs in einem Hochhaus fährt aus der Ruhe im Erdgeschoss mit konstanter Beschleunigung nach oben und steigt in den ersten {T} s um {x1} m. Wie hoch über dem Erdgeschoss (in m) ist die Kabine {=n*T:0} s nach dem Start?")),
+          steps: X((w) => [
+            w("Durgun hâlden sabit ivmeyle yükselmede h ∝ t². Süre {n} katına çıktığında yükseklik {=n*n:0} katına çıkar.", "For constant acceleration from rest h ∝ t². When the time is {n} times larger, the height is {=n*n:0} times larger.", "Bei konstanter Beschleunigung aus der Ruhe gilt h ∝ t². Bei {n}-facher Zeit ist die Höhe {=n*n:0}-mal so groß."),
+            w("h = {=n*n:0}·{x1} = {=n*n*x1:1} m.", "h = {=n*n:0}·{x1} = {=n*n*x1:1} m.", "h = {=n*n:0}·{x1} = {=n*n*x1:1} m.")]),
+        },
+        { // k4 tablo: ters, zaman sorulur
+          vars: { T: { values: [1, 2, 3] }, x1: { values: [2, 3, 4, 6] }, n: { values: [2, 3, 4] } },
+          answer: "n * T", unit: "s", decimals: 0,
+          distractors: ["n * n * T", "T + n", "n * T + T", "n * T / 2"],
+          figure: (v, f) => tablo(f, { w: [110, 60, 60, 60], rows: [["t (s)", "0", f.$("T"), "?"], ["x (m)", "0", f.$("x1"), f.n(v.n * v.n * v.x1, 0)]] }),
+          text: X((w) => w("Durgun hâlden sabit ivmeyle harekete başlayan bir deney arabasının konumu, başlangıç noktasından ölçülerek tabloya işleniyor: t = {T} s'de x = {x1} m, bilinmeyen bir t anında ise x = {=n*n*x1:0} m olarak okunuyor. Bu bilinmeyen t anı kaç s'dir?",
+            "The position of a lab cart that starts from rest with constant acceleration is measured from its starting point and tabulated: at t = {T} s it is x = {x1} m, and at an unknown time t it reads x = {=n*n*x1:0} m. What is this unknown time, in s?",
+            "Die Position eines Laborwagens, der aus der Ruhe mit konstanter Beschleunigung startet, wird vom Startpunkt aus gemessen und tabelliert: bei t = {T} s ist x = {x1} m, zu einem unbekannten Zeitpunkt t wird x = {=n*n*x1:0} m abgelesen. Wie groß ist dieser unbekannte Zeitpunkt in s?")),
+          steps: X((w) => [
+            w("x ∝ t² olduğundan x/x₁ = (t/t₁)². Yol oranı {=n*n*x1:0}/{x1} = {=n*n:0}.", "Since x ∝ t², x/x₁ = (t/t₁)². The distance ratio is {=n*n*x1:0}/{x1} = {=n*n:0}.", "Wegen x ∝ t² gilt x/x₁ = (t/t₁)². Das Streckenverhältnis ist {=n*n*x1:0}/{x1} = {=n*n:0}."),
+            w("t/t₁ = √{=n*n:0} = {n} ⇒ t = {n}·{T} = {=n*T:0} s.", "t/t₁ = √{=n*n:0} = {n} ⇒ t = {n}·{T} = {=n*T:0} s.", "t/t₁ = √{=n*n:0} = {n} ⇒ t = {n}·{T} = {=n*T:0} s.")]),
+        },
+        { // k5 bayraklar: koşucu, süre sorulur
+          vars: { tA: { values: [2, 3, 4] }, xA: { values: [4, 6, 9, 12] }, k: { values: [2, 3] } },
+          answer: "k * tA", unit: "s", decimals: 0,
+          distractors: ["k * k * tA", "tA + k", "tA * (k - 1)", "k * tA / 2"],
+          figure: (v, f) => hatay(f, { nesne: "kosucu", duz: true, bayrak: true, pts: [{ x: 0, et: f.t({ tr: "çizgi", en: "line", de: "Linie" }) }, { x: v.xA, et: "A", bay: true }, { x: v.k * v.k * v.xA, et: "B", bay: true }], dims: [[0, v.xA, f.$("xA") + " m"], [0, v.k * v.k * v.xA, f.n(v.k * v.k * v.xA, 0) + " m", 1]] }),
+          text: X((w) => w("Bir koşucu, başlangıç çizgisinden durgun hâlde sabit ivmeyle hızlanarak koşmaya başlıyor. Çizgiden {xA} m uzaktaki A bayrağına {tA} s'de ulaşıyor. Aynı doğrultuda, çizgiden {=k*k*xA:0} m uzaktaki B bayrağına koşucu çizgiden ayrıldığı andan itibaren kaç s'de ulaşır?",
+            "A runner starts from rest at the starting line and accelerates uniformly. The runner reaches flag A, {xA} m from the line, after {tA} s. After how many seconds from leaving the line does the runner reach flag B, {=k*k*xA:0} m from the line in the same direction?",
+            "Eine Läuferin startet aus der Ruhe an der Startlinie und beschleunigt gleichmäßig. Sie erreicht die Fahne A, {xA} m von der Linie entfernt, nach {tA} s. Nach wie vielen Sekunden ab dem Start erreicht sie die Fahne B, die in gleicher Richtung {=k*k*xA:0} m von der Linie entfernt ist?")),
+          steps: X((w) => [
+            w("x = ½·a·t² ⇒ t = √(2x/a), yani t ∝ √x. B'nin uzaklığı A'nın {=k*k:0} katıdır.", "x = ½·a·t² ⇒ t = √(2x/a), so t ∝ √x. The distance of B is {=k*k:0} times that of A.", "x = ½·a·t² ⇒ t = √(2x/a), also t ∝ √x. Die Entfernung von B ist das {=k*k:0}-Fache der von A."),
+            w("t_B = √{=k*k:0}·t_A = {k}·{tA} = {=k*tA:0} s.", "t_B = √{=k*k:0}·t_A = {k}·{tA} = {=k*tA:0} s.", "t_B = √{=k*k:0}·t_A = {k}·{tA} = {=k*tA:0} s.")]),
+        },
+      ],
+    });
+
+    // ---------- ZOR: n. saniyede alınan yol (iki adım: konumlar, sonra fark / oran) ----------
+    QB.add({
+      id: "fiz10-hareket-galilei-saniye-yolu", subject: "fizik", topic: "hareket", grade: 10, level: 3,
+      aile: "hareket-galilei", decimals: 1, unit: "m",
+      scenarios: [
+        { // z1 otomobil: a verilmiş, n. saniyedeki yol
+          vars: { a: { values: [2, 3, 4, 5] }, n: { values: [3, 4, 5] } },
+          answer: "a * (2 * n - 1) / 2", unit: "m",
+          distractors: ab(["a * n * n / 2", "a * n", "a * (n - 1) * (n - 1) / 2", "a * (2 * n + 1) / 2"]),
+          figure: (v, f) => hatay(f, { nesne: "car", pts: [{ x: 0, et: "0" }, { x: v.a * (v.n - 1) * (v.n - 1) / 2, et: f.n(v.n - 1, 0) + " s" }, { x: v.a * v.n * v.n / 2, et: f.n(v.n, 0) + " s" }], dims: [[v.a * (v.n - 1) * (v.n - 1) / 2, v.a * v.n * v.n / 2, "d = ?"]] }),
+          text: X((w) => w("Durgun hâlden {a} m/s² sabit ivmeyle hızlanan bir otomobilin hareketin {n}. saniyesinde, yani t = {=n-1:0} s ile t = {n} s arasında aldığı yol kaç m'dir?",
+            "A car accelerates from rest at a constant {a} m/s². How far, in m, does it travel during the {n}th second of motion, i.e. between t = {=n-1:0} s and t = {n} s?",
+            "Ein Auto beschleunigt aus der Ruhe mit konstant {a} m/s². Welche Strecke (in m) legt es in der {n}. Sekunde der Bewegung zurück, also zwischen t = {=n-1:0} s und t = {n} s?")),
+          steps: X((w) => [
+            w("{n} s sonundaki yol x({n}) = ½·{a}·{n}² = {=a*n*n/2:1} m; {=n-1:0} s sonundaki yol x({=n-1:0}) = ½·{a}·{=n-1:0}² = {=a*(n-1)*(n-1)/2:1} m.", "Distance after {n} s: x({n}) = ½·{a}·{n}² = {=a*n*n/2:1} m; after {=n-1:0} s: x({=n-1:0}) = ½·{a}·{=n-1:0}² = {=a*(n-1)*(n-1)/2:1} m.", "Strecke nach {n} s: x({n}) = ½·{a}·{n}² = {=a*n*n/2:1} m; nach {=n-1:0} s: x({=n-1:0}) = ½·{a}·{=n-1:0}² = {=a*(n-1)*(n-1)/2:1} m."),
+            w("{n}. saniyedeki yol: {=a*n*n/2:1} − {=a*(n-1)*(n-1)/2:1} = {=a*(2*n-1)/2:1} m.", "Distance in the {n}th second: {=a*n*n/2:1} − {=a*(n-1)*(n-1)/2:1} = {=a*(2*n-1)/2:1} m.", "Strecke in der {n}. Sekunde: {=a*n*n/2:1} − {=a*(n-1)*(n-1)/2:1} = {=a*(2*n-1)/2:1} m.")]),
+        },
+        { // z2 eğik düzlemde bilye: n. saniye yolu verilmiş, ilk M saniyedeki yol sorulur
+          vars: { a: { values: [0.4, 0.8, 1.2, 2] }, n: { values: [3, 4] }, M: { values: [5, 6] }, D: "a * (2 * n - 1) / 2" },
+          answer: "a * M * M / 2", unit: "m",
+          distractors: ab(["D * M", "D * M * M / n", "D * (2 * M - 1) / (2 * n - 1)", "a * M * M"]),
+          figure: (v, f) => hegik(f, { aci: 12, pts: [{ x: 0, et: "0" }, { x: v.a * (v.n - 1) * (v.n - 1) / 2, et: f.n(v.n - 1, 0) + " s" }, { x: v.a * v.n * v.n / 2, et: f.n(v.n, 0) + " s: " + f.n(v.D, 1) + " m" }, { x: v.a * v.M * v.M / 2, et: f.n(v.M, 0) + " s: x = ?" }] }),
+          text: X((w) => w("Eğimli bir oluğun üst ucundan durgun hâlden bırakılan bir bilye sabit ivmeyle yuvarlanıyor. Bilye hareketin {n}. saniyesinde {=D:1} m yol aldığına göre ilk {M} saniyede oluk boyunca toplam kaç m yol alır?",
+            "A marble released from rest at the top of an inclined groove rolls with constant acceleration. If it covers {=D:1} m during the {n}th second of its motion, what total distance, in m, does it cover along the groove in the first {M} seconds?",
+            "Eine aus der Ruhe am oberen Ende einer geneigten Rinne losgelassene Kugel rollt mit konstanter Beschleunigung. Legt sie in der {n}. Sekunde ihrer Bewegung {=D:1} m zurück, welche Gesamtstrecke (in m) legt sie in den ersten {M} Sekunden längs der Rinne zurück?")),
+          steps: X((w) => [
+            w("{n}. saniyedeki yol a·(2n − 1)/2'dir: {=D:1} = a·{=2*n-1:0}/2 ⇒ a = {a} m/s².", "The distance in the {n}th second is a·(2n − 1)/2: {=D:1} = a·{=2*n-1:0}/2 ⇒ a = {a} m/s².", "Die Strecke in der {n}. Sekunde ist a·(2n − 1)/2: {=D:1} = a·{=2*n-1:0}/2 ⇒ a = {a} m/s²."),
+            w("İlk {M} saniye: x = ½·a·t² = ½·{a}·{M}² = {=a*M*M/2:1} m.", "First {M} seconds: x = ½·a·t² = ½·{a}·{M}² = {=a*M*M/2:1} m.", "Erste {M} Sekunden: x = ½·a·t² = ½·{a}·{M}² = {=a*M*M/2:1} m.")]),
+        },
+        { // z3 asansör: 2./3. saniye yolu verilmiş, m. saniyedeki yol
+          vars: { a: { values: [0.8, 1, 1.2, 1.6] }, n: { values: [2, 3] }, M: { values: [5, 6] }, D: "a * (2 * n - 1) / 2" },
+          answer: "a * (2 * M - 1) / 2", unit: "m",
+          distractors: ab(["D * M / n", "a * M * M / 2", "D * M", "D * (M - n) + D"]),
+          figure: (v, f) => hdusey(f, { kabin: "kabin", pts: [{ x: v.a * (v.n - 1) * (v.n - 1) / 2 }, { x: v.a * v.n * v.n / 2 }, { x: v.a * (v.M - 1) * (v.M - 1) / 2, et: f.n(v.M - 1, 0) + " s" }, { x: v.a * v.M * v.M / 2, et: f.n(v.M, 0) + " s" }], dims: [[v.a * (v.n - 1) * (v.n - 1) / 2, v.a * v.n * v.n / 2, f.n(v.D, 1) + " m (" + f.n(v.n, 0) + ". s)"], [v.a * (v.M - 1) * (v.M - 1) / 2, v.a * v.M * v.M / 2, "d = ?"]] }),
+          text: X((w) => w("Bir asansör kabini durgun hâlden yukarı doğru sabit ivmeyle harekete başlıyor. Kabin hareketin {n}. saniyesinde {=D:1} m yükseldiğine göre {M}. saniyesinde kaç m yükselir?",
+            "A lift cabin starts from rest and moves upward with constant acceleration. If it rises {=D:1} m during the {n}th second of its motion, how many metres does it rise during the {M}th second?",
+            "Eine Aufzugkabine fährt aus der Ruhe mit konstanter Beschleunigung nach oben. Steigt sie in der {n}. Sekunde der Bewegung um {=D:1} m, um wie viele Meter steigt sie in der {M}. Sekunde?")),
+          steps: X((w) => [
+            w("{n}. saniyede yol a·{=2*n-1:0}/2 = {=D:1} m ⇒ a = {a} m/s².", "In the {n}th second the rise is a·{=2*n-1:0}/2 = {=D:1} m ⇒ a = {a} m/s².", "In der {n}. Sekunde beträgt der Anstieg a·{=2*n-1:0}/2 = {=D:1} m ⇒ a = {a} m/s²."),
+            w("{M}. saniyede yol a·{=2*M-1:0}/2 = {a}·{=2*M-1:0}/2 = {=a*(2*M-1)/2:1} m.", "In the {M}th second the rise is a·{=2*M-1:0}/2 = {a}·{=2*M-1:0}/2 = {=a*(2*M-1)/2:1} m.", "In der {M}. Sekunde beträgt der Anstieg a·{=2*M-1:0}/2 = {a}·{=2*M-1:0}/2 = {=a*(2*M-1)/2:1} m.")]),
+        },
+        { // z4 hız-zaman tablosu: ivme tablodan, n. saniye yolu sorulur
+          vars: { a: { values: [2, 3, 4] }, n: { values: [4, 5, 6] } },
+          answer: "a * (2 * n - 1) / 2", unit: "m",
+          distractors: ab(["a * n * n / 2", "a * n", "a * (n - 1)", "a * (2 * n + 1) / 2"]),
+          figure: (v, f) => tablo(f, { w: [96, 50, 50, 50, 50], rows: [["t (s)", "0", "2", "4", "6"], ["v (m/s)", "0", f.n(2 * v.a, 0), f.n(4 * v.a, 0), f.n(6 * v.a, 0)]] }),
+          text: X((w) => w("Durgun hâlden doğrusal bir yolda sabit ivmeyle harekete başlayan bir elektrikli scooter'ın hız göstergesi okumaları tabloda verilmiştir. Scooter'ın hareketin {n}. saniyesinde aldığı yol kaç m'dir?",
+            "The speedometer readings of an electric scooter that starts from rest on a straight road with constant acceleration are given in the table. How far, in m, does the scooter travel during the {n}th second of its motion?",
+            "Die Tachometerwerte eines E-Scooters, der aus der Ruhe auf gerader Strecke mit konstanter Beschleunigung startet, stehen in der Tabelle. Welche Strecke (in m) legt der Scooter in der {n}. Sekunde der Bewegung zurück?")),
+          steps: X((w) => [
+            w("Tablodan ivme: a = Δv/Δt = {=2*a:0}/2 = {a} m/s².", "Acceleration from the table: a = Δv/Δt = {=2*a:0}/2 = {a} m/s².", "Beschleunigung aus der Tabelle: a = Δv/Δt = {=2*a:0}/2 = {a} m/s²."),
+            w("{n}. saniyedeki yol: ½·{a}·{n}² − ½·{a}·{=n-1:0}² = {=a*(2*n-1)/2:1} m.", "Distance in the {n}th second: ½·{a}·{n}² − ½·{a}·{=n-1:0}² = {=a*(2*n-1)/2:1} m.", "Strecke in der {n}. Sekunde: ½·{a}·{n}² − ½·{a}·{=n-1:0}² = {=a*(2*n-1)/2:1} m.")]),
+        },
+        { // z5 bayraklar: A ve B arasını geçme süresi
+          vars: { tA: { values: [2, 3, 4] }, a: { values: [1, 2, 3] }, k: { values: [2, 3] }, xA: "a * tA * tA / 2", xB: "k * k * a * tA * tA / 2" },
+          answer: "(k - 1) * tA", unit: "s", decimals: 0,
+          distractors: ["k * tA", "(k * k - 1) * tA", "tA", "(k - 1) * tA * 2"],
+          figure: (v, f) => hatay(f, { nesne: "kosucu", duz: true, bayrak: true, pts: [{ x: 0, et: f.t({ tr: "çizgi", en: "line", de: "Linie" }) }, { x: v.xA, et: "A", bay: true }, { x: v.xB, et: "B", bay: true }], dims: [[0, v.xA, f.n(v.xA, 1) + " m"], [0, v.xB, f.n(v.xB, 1) + " m", 1]] }),
+          text: X((w) => w("Bir koşucu, başlangıç çizgisinden durgun hâlde sabit ivmeyle koşmaya başlıyor. Çizgiden {=xA:1} m uzaktaki A bayrağına {tA} s'de ulaşıyor. Aynı doğrultuda, çizgiden {=xB:1} m uzaklıkta bir de B bayrağı vardır. Koşucunun A ile B bayrakları arasındaki yolu alması kaç s sürer?",
+            "A runner starts from rest at the starting line and accelerates uniformly. The runner reaches flag A, {=xA:1} m from the line, after {tA} s. Flag B is {=xB:1} m from the line in the same direction. How long does the runner take to cover the stretch between flags A and B?",
+            "Eine Läuferin startet aus der Ruhe an der Startlinie und beschleunigt gleichmäßig. Sie erreicht die Fahne A, {=xA:1} m von der Linie entfernt, nach {tA} s. Die Fahne B steht in gleicher Richtung {=xB:1} m von der Linie entfernt. Wie lange braucht sie für die Strecke zwischen den Fahnen A und B?")),
+          steps: X((w) => [
+            w("x ∝ t²: B'nin uzaklığı A'nın {=k*k:0} katı olduğundan t_B = {k}·t_A = {k}·{tA} = {=k*tA:0} s.", "x ∝ t²: B is {=k*k:0} times as far as A, so t_B = {k}·t_A = {k}·{tA} = {=k*tA:0} s.", "x ∝ t²: B ist {=k*k:0}-mal so weit wie A, also t_B = {k}·t_A = {k}·{tA} = {=k*tA:0} s."),
+            w("A ile B arası süre: {=k*tA:0} − {tA} = {=(k-1)*tA:0} s.", "Time between A and B: {=k*tA:0} − {tA} = {=(k-1)*tA:0} s.", "Zeit zwischen A und B: {=k*tA:0} − {tA} = {=(k-1)*tA:0} s.")]),
+        },
+      ],
+    });
+  }
 })();

@@ -638,4 +638,6 @@ QB.curriculum({
   "fiz11-elektrostatik-alan-denge-siddet": 11,  // FİZ.11.2.2 elektrik alan
   "fiz11-elektrostatik-alan-ivme-kuvvet": 11,  // FİZ.11.2.2 elektrik alan
   "fiz11-elektrostatik-alan-ivme-siddet": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz10-hareket-galilei-yol": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  "fiz10-hareket-galilei-saniye-yolu": 10,  // FİZ.10.1.2 sabit ivmeli hareket
 });
