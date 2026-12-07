@@ -336,6 +336,19 @@
   // ---------- 5) Kap + tel kütlesi–uzunluk grafiği: telin 1 m'sinin kütlesi (grafikli, zor) ----------
   // Eğim = Δm / ΔL (g/cm); 1 g/cm = 100 g/m. Yanılgılar: dönüşümü unutmak, 10 ya da 1000 ile çevirmek,
   // kabın kütlesini (grafiğin başlangıç değerini) çıkarmadan m/L oranını almak.
+  // Tel/kütle grafiği kurguları (kurgu 2-5): aynı çizgisel grafik biçimi, kendi eksen adları ve birimleriyle (y = y0 + eğim · x)
+  const tkSekil = (xl, yl) => (v, f) => {
+    const s = f.svg(330, 210);
+    const xmax = v.Lx * 1.3, ytop = v.m0 + v.lam * xmax;
+    s.add(f.graph({
+      x: 50, y: 30, w: 200, h: 140, xmax, ymin: 0, ymax: ytop * 1.12,
+      xticks: [v.Lx], yticks: [v.m0, v.m1],
+      fx: (t) => f.n(t), fy: (y) => f.n(y),
+      xLabel: xl, yLabel: yl,
+      pts: [[0, v.m0], [xmax, ytop]],
+    }));
+    return s;
+  };
   add({
     id: "fiz9-bilim-tel-kutle-grafik-egim", level: 3,
     vars: {
@@ -369,6 +382,58 @@
       }));
       return s;
     },
+    // Kurgular: tel kütlesi (özgün), sıvının özkütlesi (m–V), bisikletçinin hızı (x–t), yay sabiti (ℓ–m), ısıtıcının gücü (T–t)
+    scenarios: [
+      {},
+      { figure: tkSekil("V (mL)", "m (g)"),
+        vars: { m0: { values: [20, 24, 25, 30, 36, 40, 45, 50] }, lam: { values: [0.8, 0.9, 1, 1.2, 1.25, 1.4] }, Lx: { values: [50, 80, 100, 120, 150, 200] },
+          m1: "m0 + lam * Lx", A: "lam * 1000", d1: "lam", d2: "m1 / Lx * 1000", d3: "lam * 100", d4: "lam * 10" },
+        where: ["abs(lam * Lx - round(lam * Lx)) < 0.000001", ...distinct(["A", "d1", "d2", "d3", "d4"], 2)],
+        answer: "A", decimals: 0, unit: "kg/m³", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir öğrenci, aynı sıvıdan farklı hacimlerde alıp her seferinde aynı boş ölçü kabına koyarak tartıyor. Kap + sıvı toplam kütlesinin (m) sıvı hacmine (V) bağlı grafiği şekildeki gibidir. Buna göre bu sıvının özkütlesi kaç kg/m³'tür? (1 mL = 1 cm³)",
+          "A student takes different volumes of the same liquid and weighs each one inside the same empty measuring container. The graph shows the total mass of container + liquid (m) against the volume of liquid (V). What is the density of this liquid in kg/m³? (1 mL = 1 cm³)",
+          "Eine Schülerin nimmt verschiedene Volumen derselben Flüssigkeit und wiegt jedes im selben leeren Messbecher. Das Diagramm zeigt die Gesamtmasse von Becher + Flüssigkeit (m) in Abhängigkeit vom Flüssigkeitsvolumen (V). Wie groß ist die Dichte dieser Flüssigkeit in kg/m³? (1 mL = 1 cm³)"),
+        steps: { tr: ["Grafiğin V = 0'daki değeri kabın kütlesidir: {m0} g; bu değer sıvıya dahil edilmez.", "Eğim = Δm / ΔV = ({m1} − {m0}) g / ({Lx} − 0) mL = {lam} g/mL = {lam} g/cm³; bu, sıvının özkütlesidir.", "1 g/cm³ = 1000 kg/m³ olduğundan özkütle {lam} · 1000 = {A} kg/m³. (Sık hatalar: dönüşümü yapmamak; kabı çıkarmadan m / V almak: {=m1/Lx*1000:0} kg/m³.)"],
+          en: ["The value of the graph at V = 0 is the mass of the container: {m0} g; it does not belong to the liquid.", "Slope = Δm / ΔV = ({m1} − {m0}) g / ({Lx} − 0) mL = {lam} g/mL = {lam} g/cm³; this is the density of the liquid.", "Since 1 g/cm³ = 1000 kg/m³, the density is {lam} · 1000 = {A} kg/m³. (Common mistakes: not converting; taking m / V without removing the container: {=m1/Lx*1000:0} kg/m³.)"],
+          de: ["Der Wert bei V = 0 ist die Masse des Bechers: {m0} g; er gehört nicht zur Flüssigkeit.", "Steigung = Δm / ΔV = ({m1} − {m0}) g / ({Lx} − 0) mL = {lam} g/mL = {lam} g/cm³; das ist die Dichte der Flüssigkeit.", "Wegen 1 g/cm³ = 1000 kg/m³ ist die Dichte {lam} · 1000 = {A} kg/m³. (Häufige Fehler: nicht umrechnen; m / V ohne Abzug des Bechers bilden: {=m1/Lx*1000:0} kg/m³.)"] } },
+      { figure: tkSekil("t (s)", "x (m)"),
+        vars: { m0: { values: [20, 30, 40, 50, 100] }, lam: { values: [2, 3, 4, 5, 6, 8] }, Lx: { values: [10, 20, 30, 40] },
+          m1: "m0 + lam * Lx", A: "lam * 3.6", d1: "lam", d2: "m1 / Lx * 3.6", d3: "lam / 3.6", d4: "lam * 60" },
+        where: [...distinct(["A", "d1", "d2", "d3", "d4"], 2)],
+        answer: "A", decimals: 1, unit: { tr: "km/sa", en: "km/h", de: "km/h" }, distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir bisikletçi, düz bir yolda sabit hızla gidiyor. Başlangıç noktasından değil, yol üzerindeki bir işaretten itibaren ölçülen konumunun (x) zamana (t) bağlı grafiği şekildeki gibidir. Buna göre bisikletçinin hızı kaç km/sa'tir?",
+          "A cyclist rides at constant speed along a straight road. The graph shows the cyclist's position (x), measured not from the starting point but from a marker on the road, against time (t). What is the cyclist's speed in km/h?",
+          "Ein Radfahrer fährt mit konstanter Geschwindigkeit auf einer geraden Straße. Das Diagramm zeigt seine Position (x), nicht vom Startpunkt, sondern von einer Markierung an der Straße aus gemessen, in Abhängigkeit von der Zeit (t). Wie groß ist die Geschwindigkeit des Radfahrers in km/h?"),
+        steps: { tr: ["Grafiğin t = 0'daki değeri başlangıçtaki konumdur: {m0} m; hızı bu değer değil, eğim verir.", "Eğim = Δx / Δt = ({m1} − {m0}) m / ({Lx} − 0) s = {lam} m/s.", "1 m/s = 3,6 km/sa olduğundan hız {lam} · 3,6 = {A:1} km/sa. (Sık hatalar: dönüşümü yapmamak; konumu zamana bölmek: {=m1/Lx*3.6:1} km/sa.)"],
+          en: ["The value of the graph at t = 0 is the initial position: {m0} m; the speed comes from the slope, not from this value.", "Slope = Δx / Δt = ({m1} − {m0}) m / ({Lx} − 0) s = {lam} m/s.", "Since 1 m/s = 3.6 km/h, the speed is {lam} · 3.6 = {A:1} km/h. (Common mistakes: not converting; dividing position by time: {=m1/Lx*3.6:1} km/h.)"],
+          de: ["Der Wert bei t = 0 ist die Anfangsposition: {m0} m; das Tempo ergibt sich aus der Steigung, nicht aus diesem Wert.", "Steigung = Δx / Δt = ({m1} − {m0}) m / ({Lx} − 0) s = {lam} m/s.", "Wegen 1 m/s = 3,6 km/h ist das Tempo {lam} · 3,6 = {A:1} km/h. (Häufige Fehler: nicht umrechnen; Position durch Zeit teilen: {=m1/Lx*3.6:1} km/h.)"] } },
+      { figure: tkSekil("m (g)", "ℓ (cm)"),
+        vars: { m0: { values: [8, 10, 12, 15, 20] }, lam: { values: [0.05, 0.08, 0.1, 0.125, 0.2, 0.25] }, Lx: { values: [100, 150, 200, 250, 300, 400] },
+          m1: "m0 + lam * Lx", A: "1 / lam", d1: "lam", d2: "100 / lam", d3: "10 / lam", d4: "m1 / Lx" },
+        where: ["abs(lam * Lx - round(lam * Lx)) < 0.000001", "lam * Lx <= 1.2 * m0", ...distinct(["A", "d1", "d2", "d3", "d4"], 2)],
+        answer: "A", decimals: 1, unit: "N/m", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir öğrenci, düşey asılı bir yaya farklı kütleli cisimler asarak yayın boyunu (ℓ) ölçüyor. Yay boyunun asılan kütleye (m) bağlı grafiği şekildeki gibidir. Yay esneklik sınırı içinde kaldığına göre yayın yay sabiti kaç N/m'dir? (g = 10 m/s²)",
+          "A student hangs bodies of different masses on a vertical spring and measures the spring's length (ℓ). The graph shows the spring length against the hanging mass (m). The spring stays within its elastic limit. What is the spring constant in N/m? (g = 10 m/s²)",
+          "Ein Schüler hängt Körper verschiedener Masse an eine senkrechte Feder und misst ihre Länge (ℓ). Das Diagramm zeigt die Federlänge in Abhängigkeit von der angehängten Masse (m). Die Feder bleibt im elastischen Bereich. Wie groß ist die Federkonstante in N/m? (g = 10 m/s²)"),
+        steps: { tr: ["Grafiğin m = 0'daki değeri yayın doğal boyudur: {m0} cm; uzama bundan itibaren ölçülür.", "Eğim = Δℓ / Δm = ({m1} − {m0}) cm / ({Lx} − 0) g = {lam} cm/g. Her gram için ağırlık 0,01 N, uzama {lam} cm = {=lam/100} m.", "Yay sabiti k = F / x = 0,01 / {=lam/100} = {A:1} N/m. (Sık hatalar: eğimi k sanmak ({lam}); g–cm dönüşümünü yanlış yapmak.)"],
+          en: ["The value of the graph at m = 0 is the natural length of the spring: {m0} cm; the extension is measured from it.", "Slope = Δℓ / Δm = ({m1} − {m0}) cm / ({Lx} − 0) g = {lam} cm/g. Each gram weighs 0.01 N and stretches the spring {lam} cm = {=lam/100} m.", "Spring constant k = F / x = 0.01 / {=lam/100} = {A:1} N/m. (Common mistakes: taking the slope as k ({lam}); getting the g–cm conversion wrong.)"],
+          de: ["Der Wert bei m = 0 ist die Ruhelänge der Feder: {m0} cm; die Dehnung wird von dort aus gemessen.", "Steigung = Δℓ / Δm = ({m1} − {m0}) cm / ({Lx} − 0) g = {lam} cm/g. Jedes Gramm wiegt 0,01 N und dehnt die Feder um {lam} cm = {=lam/100} m.", "Federkonstante k = F / x = 0,01 / {=lam/100} = {A:1} N/m. (Häufige Fehler: die Steigung als k nehmen ({lam}); die g–cm-Umrechnung falsch machen.)"] } },
+      { figure: tkSekil("t (dk)", "T (°C)"),
+        vars: { m0: { values: [15, 18, 20, 22, 25] }, lam: { values: [2, 3, 4, 5, 6] }, Lx: { values: [5, 10, 15, 20] }, mw: { values: [200, 250, 500] },
+          m1: "m0 + lam * Lx", A: "mw * 4.2 * lam / 60", d1: "lam", d2: "mw * 4.2 * lam", d3: "mw * 4.2 * lam / 6", d4: "mw * lam / 60" },
+        where: ["m1 <= 95", "abs(10 * A - round(10 * A)) < 0.000001", ...distinct(["A", "d1", "d2", "d3", "d4"], 1)],
+        answer: "A", decimals: 1, unit: "W", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir öğrenci, {mw} g suyu elektrikli bir ısıtıcıyla ısıtırken sıcaklığını (T) zamana (t) göre kaydediyor. Su sürekli karıştırılıyor ve ısı kayıpları önemsizdir. Sıcaklığın zamana bağlı grafiği şekildeki gibidir. Suyun özısısı 4,2 J/(g·°C) olduğuna göre ısıtıcının gücü kaç W'tır?",
+          "A student heats {mw} g of water with an electric heater and records its temperature (T) against time (t). The water is stirred continuously and heat losses are negligible. The graph of temperature against time is shown in the figure. The specific heat capacity of water is 4.2 J/(g·°C). What is the power of the heater in W?",
+          "Ein Schüler erhitzt {mw} g Wasser mit einem Heizstab und protokolliert die Temperatur (T) in Abhängigkeit von der Zeit (t). Das Wasser wird ständig gerührt, Wärmeverluste sind vernachlässigbar. Das Diagramm zeigt die Temperatur über der Zeit. Die spezifische Wärmekapazität von Wasser beträgt 4,2 J/(g·°C). Wie groß ist die Leistung des Heizstabs in W?"),
+        steps: { tr: ["Grafiğin t = 0'daki değeri başlangıç sıcaklığıdır: {m0} °C; ısıtıcının gücü eğimden bulunur.", "Eğim = ΔT / Δt = ({m1} − {m0}) °C / {Lx} dk = {lam} °C/dk = {=lam/60} °C/s.", "P = Q / t = m · c · ΔT / t = {mw} · 4,2 · {=lam/60} = {A:1} W. (Sık hatalar: dakikayı saniyeye çevirmemek: {=mw*4.2*lam:1}; eğimi güç sanmak.)"],
+          en: ["The value of the graph at t = 0 is the initial temperature: {m0} °C; the heater's power comes from the slope.", "Slope = ΔT / Δt = ({m1} − {m0}) °C / {Lx} min = {lam} °C/min = {=lam/60} °C/s.", "P = Q / t = m · c · ΔT / t = {mw} · 4.2 · {=lam/60} = {A:1} W. (Common mistakes: not converting minutes to seconds: {=mw*4.2*lam:1}; taking the slope as the power.)"],
+          de: ["Der Wert bei t = 0 ist die Anfangstemperatur: {m0} °C; die Heizleistung ergibt sich aus der Steigung.", "Steigung = ΔT / Δt = ({m1} − {m0}) °C / {Lx} min = {lam} °C/min = {=lam/60} °C/s.", "P = Q / t = m · c · ΔT / t = {mw} · 4,2 · {=lam/60} = {A:1} W. (Häufige Fehler: Minuten nicht in Sekunden umrechnen: {=mw*4.2*lam:1}; die Steigung als Leistung nehmen.)"] } },
+    ],
   });
 
   // ---------- 6) Boyut analizi ve SI temel birimleri (yargı, zor, FİZ.9.2.1) ----------

@@ -2858,7 +2858,14 @@ const SOLVERS = {
     // verniyer sıfırı R'de; j. çizgi R + j·(N−1)/N mm'de. k. çizgi bir mm çizgisiyle çakışıyor → R = (M + k) − k·(N−1)/N
     return s.M + s.k - (s.k * (s.N - 1)) / s.N;
   },
-  "fiz9-bilim-tel-kutle-grafik-egim": (s) => ((s.m1 - s.m0) / (s.Lx / 100)),  // g / m
+  "fiz9-bilim-tel-kutle-grafik-egim": (s) => {
+    const k = s.kurgu || 1, e = (s.m1 - s.m0) / s.Lx;                               // grafikten iki noktayla eğim
+    if (k === 2) return e * 1000;                                                    // g/cm³ → kg/m³
+    if (k === 3) return e * 3.6;                                                     // m/s → km/sa
+    if (k === 4) return (0.01 /*N/g (g = 10)*/) / (e / 100);                         // F/x: N/g bölü m/g
+    if (k === 5) return (s.mw * 4.2 * (e / 60));                                     // P = m·c·(dT/dt), °C/s
+    return (s.m1 - s.m0) / (s.Lx / 100);                                             // g / m
+  },
   "fiz9-bilim-boyut-analizi-yargi": {
     statements: (s) => {
       // boyut vektörü [m, kg, s, A]
