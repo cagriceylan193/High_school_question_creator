@@ -3815,6 +3815,8 @@ const SOLVERS = {
 Object.assign(SOLVERS, require("./solvers-aile1.js"));
 // Soru aileleri 2 (K7 parti 1)
 Object.assign(SOLVERS, require("./solvers-aile2.js"));
+// Soru aileleri 3 (K7 parti 2)
+Object.assign(SOLVERS, require("./solvers-aile3.js"));
 
 function run(QB, opts = {}) {
   const N = opts.samples || 200;

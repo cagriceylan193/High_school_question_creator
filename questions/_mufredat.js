@@ -590,4 +590,14 @@ QB.curriculum({
   "fiz10-kaldirma-yuzen-batan-hacim": 10,
   "fiz10-hareket-iki-arac-yakalama": 10,
   "fiz10-hareket-vt-grafik-iki-evre": 10,
+  // --- Soru aileleri 3 (questions/fizik-aile3*.js) ---
+  "fiz11-serbest-dusme-yukseklikten-sure-hiz": 11,
+  "fiz11-serbest-dusme-ters-yukseklik": 11,
+  "fiz11-serbest-dusme-iki-durum": 11,
+  "fiz11-bagil-hareket-hiz-toplama": 11,
+  "fiz11-bagil-hareket-ters-hiz": 11,
+  "fiz11-bagil-hareket-gidis-donus-gecis": 11,
+  "fiz11-dusme-gezegen-sure-hiz": 11,
+  "fiz11-dusme-gezegen-g-bulma": 11,
+  "fiz11-dusme-gezegen-iki-ortam": 11,
 });
