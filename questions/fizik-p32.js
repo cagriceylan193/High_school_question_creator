@@ -34,7 +34,7 @@
     const s = f.svg(340, 192), sc = 200 / Math.max(o.r1, o.r2);
     [[64, o.r1, o.d1, o.a1, FC(f, "önce", "before", "vorher")], [150, o.r2, o.d2, o.a2, FC(f, "sonra", "after", "nachher")]].forEach(([y, r, d, a, ad]) => {
       const px = r * sc;
-      s.add(yukCift(f, o.tur, y, px, ...(y < 100 ? o.q : o.qs || o.q), a[0], a[1]), f.dimH(200 - px / 2, 200 + px / 2, y - 46, d, false, true), f.text(8, y, ad, { a: "start", cls: "mut" }));
+      s.add(yukCift(f, o.tur, y, px, ...(y < 100 ? o.q : o.qs || o.q), a[0], a[1]), f.dimH(200 - px / 2, 200 + px / 2, y - 46, d, false, true), f.text(8, y, ad, { a: "start", cls: "mut" }), (y < 100 ? o.k1 : o.k2) ? f.text(332, y + (y < 100 ? 22 : 26), y < 100 ? o.k1 : o.k2, { a: "end", halo: true, size: 12 }) : "");
     });
     return s;
   }
@@ -189,7 +189,7 @@
           where: "a < b and " + tamD("F1 * (a + b) * (a + b) / (4 * a * b)", 1),
           answer: "F1 * (a + b) * (a + b) / (4 * a * b)", decimals: 1, unit: "N",
           distractors: ["F1", "F1 * (a + b) * (a + b) / (a * b)", "F1 * b / a", "F1 * 4 * a * b / ((a + b) * (a + b))"],
-          figure: (v, f) => onceSonra(f, { tur: "boncuk", r1: 20, r2: 20, d1: "r  ·  F₁ = " + f.n(v.F1) + " N", d2: "r  ·  F₂ = ?", a1: ["+" + f.n(v.a) + "q", "+" + f.n(v.b) + "q"], a2: ["q₁′", "q₂′"], q: ["+", "+"] }),
+          figure: (v, f) => onceSonra(f, { tur: "boncuk", r1: 20, r2: 20, d1: "r", d2: "r", k1: "F₁ = " + f.n(v.F1) + " N", k2: "F₂ = ?", a1: ["+" + f.n(v.a) + "q", "+" + f.n(v.b) + "q"], a2: ["q₁′", "q₂′"], q: ["+", "+"] }),
           text: X((w) => w("Yalıtkan bir çubuk üzerinde sürtünmesiz kayabilen, özdeş iki metal boncuğun yükleri +{a}q ve +{b}q'dur. Boncuklar r kadar aralıklı tutulduğunda birbirini F₁ = {F1} N'luk kuvvetle itiyor. Boncuklar birbirine dokundurulup ayrıldıktan sonra yine aynı r uzaklığında tutulursa aralarındaki kuvvet F₂ kaç N olur?",
             "Two identical metal beads that slide without friction on an insulating rod carry +{a}q and +{b}q. Held a distance r apart they repel each other with a force F₁ = {F1} N. If the beads are touched together, separated and again held at the same distance r, what is the force F₂ between them, in N?",
             "Zwei identische Metallperlen, die reibungsfrei auf einem isolierenden Stab gleiten, tragen +{a}q und +{b}q. Im Abstand r stoßen sie sich mit F₁ = {F1} N ab. Werden die Perlen zur Berührung gebracht, getrennt und wieder im gleichen Abstand r gehalten, wie groß ist dann die Kraft F₂ zwischen ihnen in N?")),
