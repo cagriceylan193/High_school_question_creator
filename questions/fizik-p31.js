@@ -670,6 +670,72 @@
     ],
   });
 
+  // ---------- Aile "hareket-konum-zaman" (kolay): konum–zaman grafiğinin eğimi = sürat ----------
+  { // blok kapsamı
+    const gr = (f, o) => { const s = f.svg(320, 190); s.add(f.graph({ x: 52, y: 26, w: 190, h: 124, xmax: o.xmax, ymax: o.ymax, xticks: o.xt, yticks: o.yt, xLabel: "t (s)", xLabelDx: 34, yLabel: "x (m)", pts: o.pts, fx: f.n, fy: f.n })); if (o.alt) s.add(f.text(160, 178, o.alt, { cls: "mut", halo: true })); return s; };
+    QB.add({
+      id: "fiz9-hareket-konum-zaman-grafik-kolay", subject: "fizik", topic: "hareket", grade: 9, level: 1,
+      aile: "hareket-konum-zaman",
+      unit: "m/s", decimals: 0,
+      steps: X((w) => [
+        w("Konum–zaman grafiğinde doğrunun eğimi hareketin süratini verir: v = Δx / Δt. Bekleme anlarında grafik yataydır (sürat 0); sürat her zaman pozitif büyüklüktür, yön eğimin işaretinden anlaşılır.",
+          "On a position–time graph the slope of the line gives the speed: v = Δx / Δt. A horizontal segment means waiting (speed 0); speed is always a positive magnitude, the direction shows in the sign of the slope.",
+          "Im Ort-Zeit-Diagramm gibt die Steigung der Geraden die Geschwindigkeit an: v = Δx / Δt. Ein waagerechter Abschnitt bedeutet Stillstand (Geschwindigkeit 0); der Betrag ist immer positiv, die Richtung zeigt das Vorzeichen der Steigung."),
+        w("{if:kurgu == 1|v = Δx / Δt = {x1} / {t1} = {v} m/s.|{if:kurgu == 2|v = (x₁ − x₀) / t₁ = ({x1} − {x0}) / {t1} = {=x1-x0} / {t1} = {v} m/s.|{if:kurgu == 3|Konum {x0} m azalıyor: yer değiştirmenin büyüklüğü {x0} m, Δt = {t1} s; sürat = {x0} / {t1} = {v} m/s (konum azaldığı için hız yönü ters, büyüklüğü {v} m/s).|{if:kurgu == 4|İlk {t1} s'de grafik yatay (bekleme). Hareketli bölüm: Δt = {t2} − {t1} = {dt} s, Δx = {x2} − {x0} = {=x2-x0} m; v = {=x2-x0} / {dt} = {v} m/s.|Önce hız: v = ({x1} − {x0}) / {t1} = {v} m/s. Sonra x(T) = x₀ + v·T = {x0} + {v}·{T} = {xT} m.}}}}",
+          "{if:kurgu == 1|v = Δx / Δt = {x1} / {t1} = {v} m/s.|{if:kurgu == 2|v = (x₁ − x₀) / t₁ = ({x1} − {x0}) / {t1} = {=x1-x0} / {t1} = {v} m/s.|{if:kurgu == 3|Δx = {x0} m in magnitude, Δt = {t1} s; speed = {x0} / {t1} = {v} m/s (the position decreases, so the velocity points the other way, its magnitude is {v} m/s).|{if:kurgu == 4|For the first {t1} s the graph is horizontal (waiting). Moving part: Δt = {t2} − {t1} = {dt} s, Δx = {x2} − {x0} = {=x2-x0} m; v = {=x2-x0} / {dt} = {v} m/s.|First the speed: v = ({x1} − {x0}) / {t1} = {v} m/s. Then x(T) = x₀ + v·T = {x0} + {v}·{T} = {xT} m.}}}}",
+          "{if:kurgu == 1|v = Δx / Δt = {x1} / {t1} = {v} m/s.|{if:kurgu == 2|v = (x₁ − x₀) / t₁ = ({x1} − {x0}) / {t1} = {=x1-x0} / {t1} = {v} m/s.|{if:kurgu == 3|Δx hat den Betrag {x0} m, Δt = {t1} s; Geschwindigkeitsbetrag = {x0} / {t1} = {v} m/s (der Ort nimmt ab, die Geschwindigkeit zeigt also in die Gegenrichtung, ihr Betrag ist {v} m/s).|{if:kurgu == 4|In den ersten {t1} s ist der Graph waagerecht (Stillstand). Bewegter Teil: Δt = {t2} − {t1} = {dt} s, Δx = {x2} − {x0} = {=x2-x0} m; v = {=x2-x0} / {dt} = {v} m/s.|Zuerst die Geschwindigkeit: v = ({x1} − {x0}) / {t1} = {v} m/s. Dann x(T) = x₀ + v·T = {x0} + {v}·{T} = {xT} m.}}}}"),
+        w("(Sık hatalar: eğim yerine x/t oranını başlangıç konumu sıfır değilken kullanmak; bekleme süresini hareket süresine katmak; eksenlerin birimini karıştırmak.)", "(Common mistakes: using x/t when the start position is not zero; including waiting time in the moving time; mixing up the axis units.)", "(Häufige Fehler: x/t verwenden, wenn der Startort nicht null ist; Wartezeit in die Bewegungszeit einrechnen; Achseneinheiten verwechseln.)"),
+      ]),
+      scenarios: [
+        { // k1 orijinden başlayan doğru
+          vars: { v: { values: [2, 3, 4, 5, 6, 8] }, t1: { values: [4, 5, 8, 10] }, x1: "v * t1" },
+          where: DW("v", ["x1 * t1", "t1 / x1 * 10", "x1 + t1", "x1 - t1"], []),
+          unit: "m/s", decimals: 0, answer: "v", distractors: ["x1 * t1", "t1 / x1 * 10", "x1 + t1", "x1 - t1"],
+          figure: (v, f) => gr(f, { xmax: v.t1 * 1.4, ymax: v.x1 * 1.4, xt: [v.t1], yt: [v.x1], pts: [[0, 0], [v.t1, v.x1]], alt: FC(f, "bisikletli, düz yol", "cyclist, straight road", "Radfahrer, gerade Straße") }),
+          text: X((w) => w("Düz bir yolda giden bir bisikletlinin konum–zaman grafiği şekilde verilmiştir. Bisikletli başlangıç noktasından hareket ettiğine göre sürati kaç m/s'dir?",
+            "The position–time graph of a cyclist on a straight road is shown. The cyclist starts from the origin. What is the cyclist's speed, in m/s?",
+            "Das Ort-Zeit-Diagramm eines Radfahrers auf einer geraden Straße ist abgebildet. Der Radfahrer startet im Ursprung. Wie groß ist seine Geschwindigkeit in m/s?")),
+        },
+        { // k2 başlangıç konumu sıfırdan farklı
+          vars: { x0: { values: [10, 20, 30] }, v: { values: [1, 2, 3, 4, 5, 6] }, t1: { values: [4, 5, 6, 8, 10] }, x1: "x0 + v * t1" },
+          where: DW("v", ["x1 / t1", "x1 - x0", "(x1 + x0) / t1", "x0 / t1"], []),
+          unit: "m/s", decimals: 0, answer: "v", distractors: ["x1 / t1", "x1 - x0", "(x1 + x0) / t1", "x0 / t1"],
+          figure: (v, f) => gr(f, { xmax: v.t1 * 1.4, ymax: v.x1 * 1.3, xt: [v.t1], yt: [v.x0, v.x1], pts: [[0, v.x0], [v.t1, v.x1]], alt: FC(f, "koşucu, park yolu", "runner, park path", "Läufer, Parkweg") }),
+          text: X((w) => w("Bir park yolunda koşan kişinin konum–zaman grafiği şekilde verilmiştir. Kişi, ölçüm başladığında referans noktasından uzakta bulunuyordu. Kişinin sürati kaç m/s'dir?",
+            "The position–time graph of a person jogging along a park path is shown. When the measurement started the person was already away from the reference point. What is the person's speed, in m/s?",
+            "Das Ort-Zeit-Diagramm einer Person, die auf einem Parkweg joggt, ist abgebildet. Beim Start der Messung war die Person bereits vom Bezugspunkt entfernt. Wie groß ist ihre Geschwindigkeit in m/s?")),
+        },
+        { // k3 azalan konum: eve doğru yürüyüş, sürat büyüklüğü
+          vars: { v: { values: [1, 2, 3, 4, 5, 6] }, t1: { values: [6, 8, 10, 12, 15] }, x0: "v * t1" },
+          where: DW("v", ["x0 * t1", "t1 / x0 * 10", "x0 + t1", "x0 / 2"], ["x0 <= 75"]),
+          unit: "m/s", decimals: 0, answer: "v", distractors: ["x0 * t1", "t1 / x0 * 10", "x0 + t1", "x0 / 2"],
+          figure: (v, f) => gr(f, { xmax: v.t1 * 1.3, ymax: v.x0 * 1.3, xt: [v.t1], yt: [v.x0], pts: [[0, v.x0], [v.t1, 0]], alt: FC(f, "eve doğru koşuş", "running towards home", "Lauf nach Hause") }),
+          text: X((w) => w("Bir öğrenci, okul çıkışında evine doğru düz bir yolda sabit süratle koşuyor. Konumun evden uzaklık olarak ölçüldüğü konum–zaman grafiği şekildeki gibidir. Öğrencinin sürati kaç m/s'dir?",
+            "A student runs straight home at constant speed after school. The position–time graph, with position measured as distance from home, is shown. What is the student's speed, in m/s?",
+            "Ein Schüler rennt nach der Schule mit konstanter Geschwindigkeit geradeaus nach Hause. Das Ort-Zeit-Diagramm, bei dem der Ort als Entfernung von zu Hause gemessen wird, ist abgebildet. Wie groß ist die Geschwindigkeit des Schülers in m/s?")),
+        },
+        { // k4 önce bekleme, sonra hareket
+          vars: { x0: { values: [10, 20, 30] }, t1: { values: [2, 4, 5] }, dt: { values: [4, 5, 6, 8] }, v: { values: [1, 2, 3, 4, 5, 6] }, t2: "t1 + dt", x2: "x0 + v * dt" },
+          where: DW("v", ["(x2 - x0) / t2", "x2 / t2", "(x2 - x0) / t1", "x2 / dt"], []),
+          unit: "m/s", decimals: 0, answer: "v", distractors: ["(x2 - x0) / t2", "x2 / t2", "(x2 - x0) / t1", "x2 / dt"],
+          figure: (v, f) => gr(f, { xmax: v.t2 * 1.3, ymax: v.x2 * 1.25, xt: [v.t1, v.t2], yt: [v.x0, v.x2], pts: [[0, v.x0], [v.t1, v.x0], [v.t2, v.x2]], alt: FC(f, "kurye: durak, sonra yola devam", "courier: stop, then moving on", "Kurier: Halt, dann Weiterfahrt") }),
+          text: X((w) => w("Bir kuryenin düz bir caddedeki konum–zaman grafiği şekilde verilmiştir: kurye önce bir süre durmuş, sonra sabit süratle yoluna devam etmiştir. Hareket ettiği bölümdeki sürati kaç m/s'dir?",
+            "The position–time graph of a courier on a straight avenue is shown: the courier first stopped for a while and then carried on at constant speed. What is the speed in the moving part, in m/s?",
+            "Das Ort-Zeit-Diagramm eines Kuriers auf einer geraden Allee ist abgebildet: Der Kurier hielt zuerst eine Weile an und fuhr dann mit konstanter Geschwindigkeit weiter. Wie groß ist die Geschwindigkeit im bewegten Abschnitt in m/s?")),
+        },
+        { // k5 grafikten sürat, sonra ileri konum
+          vars: { x0: { values: [10, 20, 30] }, v: { values: [2, 3, 4, 5, 6] }, t1: { values: [4, 5, 10] }, T: { values: [12, 15, 20, 25] }, x1: "x0 + v * t1", xT: "x0 + v * T" },
+          where: DW("xT", ["v * T", "x1 + T", "x0 + T", "x1 * T / t1"], ["T > t1 + 2", "abs(x1 * T / t1 - round(x1 * T / t1)) < 0.000001"]),
+          unit: "m", decimals: 0, answer: "xT", distractors: ["v * T", "x1 + T", "x0 + T", "x1 * T / t1"],
+          figure: (v, f) => gr(f, { xmax: v.t1 * 1.5, ymax: v.x1 * 1.3, xt: [v.t1], yt: [v.x0, v.x1], pts: [[0, v.x0], [v.t1, v.x1]], alt: FC(f, "ölçüm yalnızca ilk saniyelerde yapılmış", "measured only during the first seconds", "nur in den ersten Sekunden gemessen") }),
+          text: X((w) => w("Düz bir yolda sabit süratle giden bir aracın konumu yalnızca ilk {t1} s boyunca ölçülmüş ve konum–zaman grafiği şekildeki gibi çizilmiştir. Araç aynı süratle gitmeye devam ederse t = {T} s anında konumu kaç m olur?",
+            "The position of a vehicle moving at constant speed on a straight road was measured only during the first {t1} s and the position–time graph is shown. If the vehicle keeps the same speed, what is its position, in m, at t = {T} s?",
+            "Der Ort eines Fahrzeugs, das auf einer geraden Straße mit konstanter Geschwindigkeit fährt, wurde nur in den ersten {t1} s gemessen; das Ort-Zeit-Diagramm ist abgebildet. Behält das Fahrzeug die Geschwindigkeit bei, wie groß ist sein Ort in m zur Zeit t = {T} s?")),
+        },
+      ],
+    });
+  }
+
 
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

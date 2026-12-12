@@ -124,4 +124,16 @@ S["fiz9-hareket-sabit-surat-kolay"] = (s) => {
   return ilerle(s.v * 1000 / 3600, s.t * 60) / 1000;                                // km
 };
 
+// ---- 9 hareket: konum–zaman grafiği — grafiğin köşe noktalarından (t, x) parçalı doğrusal fonksiyon kurar, eğimi sayısal türevle okur ----
+const parcali = (pts) => (t) => { for (let i = 0; i + 1 < pts.length; i++) { const [t0, x0] = pts[i], [t1, x1] = pts[i + 1]; if (t >= t0 && t <= t1) return x0 + (x1 - x0) * (t - t0) / (t1 - t0); } return NaN; };
+const turev = (f, t, h = 1e-3) => (f(t + h) - f(t - h)) / (2 * h);
+S["fiz9-hareket-konum-zaman-grafik-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.abs(turev(parcali([[0, 0], [s.t1, s.x1]]), s.t1 / 2));
+  if (k === 2) return Math.abs(turev(parcali([[0, s.x0], [s.t1, s.x1]]), s.t1 / 2));
+  if (k === 3) return Math.abs(turev(parcali([[0, s.x0], [s.t1, 0]]), s.t1 / 2));
+  if (k === 4) return Math.abs(turev(parcali([[0, s.x0], [s.t1, s.x0], [s.t2, s.x2]]), (s.t1 + s.t2) / 2));
+  const f = parcali([[0, s.x0], [s.t1, s.x1], [s.T, s.x0 + (s.x1 - s.x0) / s.t1 * s.T]]); return f(s.T); // doğrusal uzatma
+};
+
 module.exports = S;
