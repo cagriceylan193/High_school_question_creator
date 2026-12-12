@@ -669,5 +669,100 @@
     });
   }
 
+  // ---------- fiz11-tork-net-kolay: bir eksene göre net tork (zıt/aynı yönlü kuvvetler) ----------
+  {
+    const O = { subject: "fizik", topic: "tork", grade: 11, level: 1 };
+    QB.add({
+      id: "fiz11-tork-net-kolay", ...O, aile: "tork-net", unit: "N·m",
+      scenarios: [
+        { // k1 hafif çubuk, dayanak ortada, iki yanda aşağı kuvvet → zıt yönlü torklar
+          vars: { F1: { values: [10, 20, 30, 40, 50] }, F2: { values: [10, 20, 30, 40, 50] }, d1: { values: [0.4, 0.5, 0.6, 0.8, 1] }, d2: { values: [0.4, 0.5, 0.6, 0.8, 1] } },
+          where: "abs(F1 * d1 - F2 * d2) > 1 and " + tamD("abs(F1 * d1 - F2 * d2)", 2),
+          answer: "abs(F1 * d1 - F2 * d2)", decimals: 2, unit: "N·m",
+          distractors: ["F1 * d1 + F2 * d2", "abs(F1 - F2) * (d1 + d2)", "F1 * d1", "F2 * d2"],
+          figure: (v, f) => { const s = f.svg(340, 190); s.add(f.kaldirac({ cx: 170, y: 70, sol: v.d1 * 100 + 20, sag: v.d2 * 100 + 20, ad: "O", oklar: [{ a: -v.d1 * 100, yon: 1, boy: 34, et: "F₁ = " + f.n(v.F1) + " N" }, { a: v.d2 * 100, yon: 1, boy: 34, et: "F₂ = " + f.n(v.F2) + " N" }], kol: [{ a: -v.d1 * 100, et: "d₁ = " + f.n(v.d1) + " m" }, { a: v.d2 * 100, et: "d₂ = " + f.n(v.d2) + " m" }] })); return s; },
+          text: X((w) => w("Kütlesi önemsiz, yatay bir çubuk O noktasından geçen eksen etrafında dönebilmektedir. O'nun solunda d₁ = {d1} m uzaklıktaki noktaya {F1} N, sağında d₂ = {d2} m uzaklıktaki noktaya {F2} N büyüklüğünde düşey ve aşağı yönlü kuvvetler uygulanmaktadır. Çubuğa etki eden net torkun büyüklüğü kaç N·m'dir?",
+            "A horizontal rod of negligible mass can rotate about an axis through O. Vertical downward forces of {F1} N and {F2} N act at distances d₁ = {d1} m to the left of O and d₂ = {d2} m to the right of O. What is the magnitude of the net torque on the rod, in N·m?",
+            "Ein waagerechter Stab vernachlässigbarer Masse kann sich um eine Achse durch O drehen. Senkrecht nach unten gerichtete Kräfte von {F1} N und {F2} N greifen im Abstand d₁ = {d1} m links von O und d₂ = {d2} m rechts von O an. Wie groß ist der Betrag des resultierenden Drehmoments auf den Stab in N·m?")),
+          steps: X((w) => [
+            w("Soldaki kuvvet çubuğu saat yönünün tersine, sağdaki saat yönünde döndürür: τ₁ = {F1} · {d1} = {=F1*d1:2} N·m, τ₂ = {F2} · {d2} = {=F2*d2:2} N·m.", "The left force turns the rod anticlockwise, the right force clockwise: τ₁ = {F1} · {d1} = {=F1*d1:2} N·m, τ₂ = {F2} · {d2} = {=F2*d2:2} N·m.", "Die linke Kraft dreht den Stab gegen den Uhrzeigersinn, die rechte im Uhrzeigersinn: τ₁ = {F1} · {d1} = {=F1*d1:2} N·m, τ₂ = {F2} · {d2} = {=F2*d2:2} N·m."),
+            w("Torklar zıt yönlü olduğundan net tork farktır: τ = |{=F1*d1:2} − {=F2*d2:2}| = {=abs(F1*d1-F2*d2):2} N·m.", "The torques are opposite, so the net torque is their difference: τ = |{=F1*d1:2} − {=F2*d2:2}| = {=abs(F1*d1-F2*d2):2} N·m.", "Die Drehmomente sind entgegengerichtet, das Nettodrehmoment ist ihre Differenz: τ = |{=F1*d1:2} − {=F2*d2:2}| = {=abs(F1*d1-F2*d2):2} N·m.")]),
+        },
+        { // k2 çift yarıçaplı makara: iç ve dış iplerde asılı yükler
+          vars: { F1: { values: [10, 20, 30, 40, 50, 60] }, F2: { values: [20, 30, 40, 50, 60, 80] }, R1: { values: [10, 15, 20, 25] }, R2: { values: [5, 8, 10, 12] } },
+          where: "R2 < R1 and abs(F1 * R1 - F2 * R2) > 100 and " + tamD("abs(F1 * R1 - F2 * R2) / 100", 2),
+          answer: "abs(F1 * R1 - F2 * R2) / 100", decimals: 2, unit: "N·m",
+          distractors: ["(F1 * R1 + F2 * R2) / 100", "abs(F1 * R1 - F2 * R2)", "abs(F1 - F2) * (R1 + R2) / 100", "abs(F1 * R1 - F2 * R2) / 200"],
+          figure: (v, f) => {
+            const s = f.svg(340, 270), cx = 170, cy = 112, r1 = v.R1 * 2.4, r2 = v.R2 * 2.4, yE = cy + r1 + 24;
+            s.add(f.circle(cx, cy, r1), f.circle(cx, cy, r2), f.dot(cx, cy, 3), f.text(cx - 12, cy - 12, "O", { cls: "b", halo: true, size: 12 }),
+              f.line(cx + r1, cy, cx + r1, yE + 30, "ln thick"), f.arrow(cx + r1, yE + 30, cx + r1, yE + 64, "acc", 8), f.text(cx + r1 + 8, yE + 50, "F₁ = " + f.n(v.F1) + " N", { a: "start", halo: true, size: 12 }),
+              f.line(cx - r2, cy, cx - r2, yE, "ln thick"), f.arrow(cx - r2, yE, cx - r2, yE + 34, "acc", 8), f.text(cx - r2 - 8, yE + 20, "F₂ = " + f.n(v.F2) + " N", { a: "end", halo: true, size: 12 }),
+              f.dimH(cx, cx + r1, cy - r1 - 14, "R₁ = " + f.n(v.R1) + " cm", false, true), f.dimH(cx - r2, cx, cy - r1 - 40, "R₂ = " + f.n(v.R2) + " cm", false, true));
+            return s;
+          },
+          text: X((w) => w("Yarıçapları R₁ = {R1} cm ve R₂ = {R2} cm olan iki silindir birbirine yapışık olup ortak yatay bir O ekseni etrafında dönebilmektedir. Büyük silindire sarılı ipin sağ ucuna {F1} N, küçük silindire sarılı ipin sol ucuna {F2} N'luk düşey kuvvetler şekildeki gibi uygulanıyor. Sistemin O eksenine göre net torkunun büyüklüğü kaç N·m'dir?",
+            "Two cylinders of radii R₁ = {R1} cm and R₂ = {R2} cm are fixed together and can rotate about a common horizontal axis O. Vertical forces of {F1} N on the right-hand end of the rope wound on the large cylinder and {F2} N on the left-hand end of the rope wound on the small cylinder act as in the figure. What is the magnitude of the net torque about O, in N·m?",
+            "Zwei miteinander verbundene Zylinder mit den Radien R₁ = {R1} cm und R₂ = {R2} cm können sich um eine gemeinsame waagerechte Achse O drehen. Wie in der Abbildung wirken senkrechte Kräfte von {F1} N am rechten Ende des auf den großen Zylinder gewickelten Seils und {F2} N am linken Ende des auf den kleinen Zylinder gewickelten Seils. Wie groß ist der Betrag des resultierenden Drehmoments bezüglich O in N·m?")),
+          steps: X((w) => [
+            w("İplerdeki kuvvetler silindirlere teğettir; kollar yarıçaplardır. Sağdaki ip saat yönünde, soldaki ip saat yönünün tersine döndürür: τ₁ = {F1} · {=R1/100:2} = {=F1*R1/100:2} N·m, τ₂ = {F2} · {=R2/100:2} = {=F2*R2/100:2} N·m.", "The rope forces are tangent to the cylinders, so the arms are the radii. The right rope turns clockwise, the left rope anticlockwise: τ₁ = {F1} · {=R1/100:2} = {=F1*R1/100:2} N·m, τ₂ = {F2} · {=R2/100:2} = {=F2*R2/100:2} N·m.", "Die Seilkräfte liegen tangential an, die Hebelarme sind die Radien. Das rechte Seil dreht im Uhrzeigersinn, das linke dagegen: τ₁ = {F1} · {=R1/100:2} = {=F1*R1/100:2} N·m, τ₂ = {F2} · {=R2/100:2} = {=F2*R2/100:2} N·m."),
+            w("Net tork: τ = |{=F1*R1/100:2} − {=F2*R2/100:2}| = {=abs(F1*R1-F2*R2)/100:2} N·m.", "Net torque: τ = |{=F1*R1/100:2} − {=F2*R2/100:2}| = {=abs(F1*R1-F2*R2)/100:2} N·m.", "Nettodrehmoment: τ = |{=F1*R1/100:2} − {=F2*R2/100:2}| = {=abs(F1*R1-F2*R2)/100:2} N·m.")]),
+        },
+        { // k3 tahterevalli: iki çocuk, kütlelerden ağırlık torku
+          vars: { m1: { values: [20, 25, 30, 35, 40] }, m2: { values: [30, 40, 45, 50, 60] }, d1: { values: [1, 1.5, 2] }, d2: { values: [1, 1.5, 2] } },
+          where: "abs(m1 * d1 - m2 * d2) > 5 and " + tamD("abs(m1 * d1 - m2 * d2) * 10", 1),
+          answer: "abs(m1 * d1 - m2 * d2) * 10", decimals: 1, unit: "N·m",
+          distractors: ["abs(m1 * d1 - m2 * d2)", "(m1 * d1 + m2 * d2) * 10", "abs(m1 - m2) * (d1 + d2) * 10", "abs(m1 * d1 - m2 * d2)  * 100"],
+          figure: (v, f) => { const s = f.svg(340, 190); s.add(f.kaldirac({ cx: 170, y: 90, sol: v.d1 * 60 + 14, sag: v.d2 * 60 + 14, ad: "O", yukler: [{ a: -v.d1 * 60, tur: "kisi", et: f.n(v.m1) + " kg" }, { a: v.d2 * 60, tur: "kisi", et: f.n(v.m2) + " kg" }], kol: [{ a: -v.d1 * 60, et: "d₁ = " + f.n(v.d1) + " m" }, { a: v.d2 * 60, et: "d₂ = " + f.n(v.d2) + " m" }] })); return s; },
+          text: X((w) => w("Kütlesi önemsiz, yatay bir tahterevallinin dayanağı O'dadır. Kütlesi {m1} kg olan çocuk O'nun solunda {d1} m, kütlesi {m2} kg olan çocuk O'nun sağında {d2} m uzaklıkta oturmaktadır. Tahterevalliyi serbest bırakmadan önce O'ya göre net torkun büyüklüğü kaç N·m'dir? (g = 10 m/s²)",
+            "A horizontal seesaw of negligible mass is pivoted at O. A child of mass {m1} kg sits {d1} m to the left of O and a child of mass {m2} kg sits {d2} m to the right of O. Before the seesaw is released, what is the magnitude of the net torque about O, in N·m? (g = 10 m/s²)",
+            "Eine waagerechte Wippe vernachlässigbarer Masse ist in O gelagert. Ein Kind der Masse {m1} kg sitzt {d1} m links von O, ein Kind der Masse {m2} kg {d2} m rechts von O. Wie groß ist der Betrag des resultierenden Drehmoments bezüglich O in N·m, bevor die Wippe losgelassen wird? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Ağırlıklar mg'dir: sol çocuk {=m1*10:0} N · {d1} m = {=m1*d1*10:1} N·m (saat yönünün tersi), sağ çocuk {=m2*10:0} N · {d2} m = {=m2*d2*10:1} N·m (saat yönü).", "The weights are mg: left child {=m1*10:0} N · {d1} m = {=m1*d1*10:1} N·m (anticlockwise), right child {=m2*10:0} N · {d2} m = {=m2*d2*10:1} N·m (clockwise).", "Die Gewichtskräfte sind mg: linkes Kind {=m1*10:0} N · {d1} m = {=m1*d1*10:1} N·m (gegen den Uhrzeigersinn), rechtes Kind {=m2*10:0} N · {d2} m = {=m2*d2*10:1} N·m (im Uhrzeigersinn)."),
+            w("Net tork: τ = |{=m1*d1*10:1} − {=m2*d2*10:1}| = {=abs(m1*d1-m2*d2)*10:1} N·m.", "Net torque: τ = |{=m1*d1*10:1} − {=m2*d2*10:1}| = {=abs(m1*d1-m2*d2)*10:1} N·m.", "Nettodrehmoment: τ = |{=m1*d1*10:1} − {=m2*d2*10:1}| = {=abs(m1*d1-m2*d2)*10:1} N·m.")]),
+        },
+        { // k4 sol ucu menteşeli çubuk, üç kuvvet (aşağı, yukarı, aşağı)
+          vars: { F1: { values: [10, 20, 30] }, F2: { values: [30, 40, 50, 60] }, F3: { values: [10, 20, 30] }, d1: { values: [0.2, 0.3] }, d2: { values: [0.5, 0.6] }, d3: { values: [0.8, 0.9, 1] } },
+          where: "F2 * d2 - F1 * d1 - F3 * d3 > 1 and " + tamD("F2 * d2 - F1 * d1 - F3 * d3", 2),
+          answer: "F2 * d2 - F1 * d1 - F3 * d3", decimals: 2, unit: "N·m",
+          distractors: ["F2 * d2 + F1 * d1 + F3 * d3", "F2 * d2 - F1 * d1", "(F2 - F1 - F3) * d3", "F1 * d1 + F3 * d3"],
+          figure: (v, f) => {
+            const s = f.svg(340, 226), y = 70, x0 = 40, sc = 250, X1 = x0 + v.d1 * sc, X2 = x0 + v.d2 * sc, X3 = x0 + v.d3 * sc;
+            s.add(f.line(x0, y, x0 + 1.1 * sc, y, "ln thick"), f.circle(x0, y, 5), f.text(x0 - 4, y - 16, "O", { cls: "b", halo: true }),
+              f.arrow(X1, y - 54, X1, y - 4, "acc", 9), f.text(X1 - 6, y - 40, "F₁ = " + f.n(v.F1) + " N", { a: "end", halo: true, size: 12 }),
+              f.arrow(X3, y - 54, X3, y - 4, "acc", 9), f.text(X3 + 8, y - 40, "F₃ = " + f.n(v.F3) + " N", { a: "start", halo: true, size: 12 }),
+              f.arrow(X2, y + 50, X2, y + 4, "acc", 9), f.text(X2 + 8, y + 40, "F₂ = " + f.n(v.F2) + " N", { a: "start", halo: true, size: 12 }),
+              f.dimH(x0, X1, y + 84, "d₁ = " + f.n(v.d1) + " m", false, true), f.dimH(x0, X2, y + 108, "d₂ = " + f.n(v.d2) + " m", false, true), f.dimH(x0, X3, y + 132, "d₃ = " + f.n(v.d3) + " m", false, true));
+            return s;
+          },
+          text: X((w) => w("Kütlesi önemsiz, yatay bir çubuğun sol ucu O noktasındaki menteşeye bağlıdır. O'dan {d1} m uzaklıktaki noktaya {F1} N aşağı, {d2} m uzaklıktaki noktaya {F2} N yukarı, {d3} m uzaklıktaki noktaya {F3} N aşağı yönlü düşey kuvvetler uygulanmaktadır. Çubuğa O'ya göre etki eden net torkun büyüklüğü kaç N·m'dir?",
+            "The left end of a horizontal rod of negligible mass is hinged at O. Vertical forces act on it: {F1} N downward at {d1} m from O, {F2} N upward at {d2} m from O and {F3} N downward at {d3} m from O. What is the magnitude of the net torque on the rod about O, in N·m?",
+            "Das linke Ende eines waagerechten Stabes vernachlässigbarer Masse ist bei O gelenkig befestigt. Senkrechte Kräfte greifen an: {F1} N nach unten im Abstand {d1} m von O, {F2} N nach oben im Abstand {d2} m von O und {F3} N nach unten im Abstand {d3} m von O. Wie groß ist der Betrag des resultierenden Drehmoments auf den Stab bezüglich O in N·m?")),
+          steps: X((w) => [
+            w("Aşağı yönlü kuvvetler çubuğu saat yönünde, yukarı yönlü kuvvet saat yönünün tersine döndürür: τ₁ = {F1} · {d1} = {=F1*d1:2}, τ₂ = {F2} · {d2} = {=F2*d2:2}, τ₃ = {F3} · {d3} = {=F3*d3:2} N·m.", "The downward forces turn the rod clockwise and the upward force turns it anticlockwise: τ₁ = {F1} · {d1} = {=F1*d1:2}, τ₂ = {F2} · {d2} = {=F2*d2:2}, τ₃ = {F3} · {d3} = {=F3*d3:2} N·m.", "Die nach unten gerichteten Kräfte drehen den Stab im Uhrzeigersinn, die nach oben gerichtete dagegen: τ₁ = {F1} · {d1} = {=F1*d1:2}, τ₂ = {F2} · {d2} = {=F2*d2:2}, τ₃ = {F3} · {d3} = {=F3*d3:2} N·m."),
+            w("Net tork: τ = {=F2*d2:2} − {=F1*d1:2} − {=F3*d3:2} = {=F2*d2-F1*d1-F3*d3:2} N·m.", "Net torque: τ = {=F2*d2:2} − {=F1*d1:2} − {=F3*d3:2} = {=F2*d2-F1*d1-F3*d3:2} N·m.", "Nettodrehmoment: τ = {=F2*d2:2} − {=F1*d1:2} − {=F3*d3:2} = {=F2*d2-F1*d1-F3*d3:2} N·m.")]),
+        },
+        { // k5 kapı: iki kişi aynı yönde iter → torklar toplanır
+          vars: { F1: { values: [10, 20, 30, 40] }, F2: { values: [20, 30, 40, 50] }, d1: { values: [0.8, 0.9, 1] }, d2: { values: [0.3, 0.4, 0.5] } },
+          where: tamD("F1 * d1 + F2 * d2", 2),
+          answer: "F1 * d1 + F2 * d2", decimals: 2, unit: "N·m",
+          distractors: ["abs(F1 * d1 - F2 * d2)", "(F1 + F2) * (d1 + d2)", "(F1 + F2) * d1", "F1 * d1"],
+          figure: (v, f) => {
+            const s = f.svg(340, 170), y = 90, x0 = 40, sc = 220, p1 = x0 + v.d1 * sc, p2 = x0 + v.d2 * sc;
+            s.add(f.line(x0, y, x0 + 1.1 * sc, y, "ln thick"), f.circle(x0, y, 5), f.text(x0, y + 18, "O", { cls: "b", halo: true }), f.arrow(p1, y - 52, p1, y - 4, "acc", 9), f.text(p1 + 8, y - 34, "F₁ = " + f.n(v.F1) + " N", { a: "start", halo: true, size: 12 }),
+              f.arrow(p2, y - 52, p2, y - 4, "acc", 9), f.text(p2 - 8, y - 34, "F₂ = " + f.n(v.F2) + " N", { a: "end", halo: true, size: 12 }), f.dimH(x0, p2, y + 30, "d₂ = " + f.n(v.d2) + " m", false, true), f.dimH(x0, p1, y + 54, "d₁ = " + f.n(v.d1) + " m", false, true));
+            return s;
+          },
+          text: X((w) => w("Şekilde üstten görünen kapı, O noktasındaki menteşe etrafında dönebilmektedir. İki kişi kapıya aynı yönde, kapı yüzeyine dik olarak itiyor: biri menteşeden {d1} m uzaklıkta {F1} N, diğeri {d2} m uzaklıkta {F2} N'luk kuvvet uyguluyor. Kapıya O'ya göre etki eden net torkun büyüklüğü kaç N·m'dir?",
+            "The door seen from above in the figure can rotate about the hinge at O. Two people push on the door in the same direction, perpendicular to its surface: one pushes with {F1} N at {d1} m from the hinge, the other with {F2} N at {d2} m from the hinge. What is the magnitude of the net torque on the door about O, in N·m?",
+            "Die in der Abbildung von oben gezeigte Tür kann sich um das Scharnier bei O drehen. Zwei Personen drücken in gleicher Richtung senkrecht gegen die Tür: Eine mit {F1} N im Abstand {d1} m vom Scharnier, die andere mit {F2} N im Abstand {d2} m. Wie groß ist der Betrag des resultierenden Drehmoments auf die Tür bezüglich O in N·m?")),
+          steps: X((w) => [
+            w("Kuvvetler aynı yönde olduğundan torklar da aynı yöndedir: τ₁ = {F1} · {d1} = {=F1*d1:2} N·m, τ₂ = {F2} · {d2} = {=F2*d2:2} N·m.", "The forces point the same way, so the torques act in the same sense: τ₁ = {F1} · {d1} = {=F1*d1:2} N·m, τ₂ = {F2} · {d2} = {=F2*d2:2} N·m.", "Die Kräfte zeigen in dieselbe Richtung, also wirken die Drehmomente im gleichen Drehsinn: τ₁ = {F1} · {d1} = {=F1*d1:2} N·m, τ₂ = {F2} · {d2} = {=F2*d2:2} N·m."),
+            w("Net tork toplamdır: τ = {=F1*d1:2} + {=F2*d2:2} = {=F1*d1+F2*d2:2} N·m.", "The net torque is the sum: τ = {=F1*d1:2} + {=F2*d2:2} = {=F1*d1+F2*d2:2} N·m.", "Das Nettodrehmoment ist die Summe: τ = {=F1*d1:2} + {=F2*d2:2} = {=F1*d1+F2*d2:2} N·m.")]),
+        },
+      ],
+    });
+  }
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

@@ -91,4 +91,15 @@ S["fiz11-tork-acili-kuvvet-kolay"] = (s) => {
   return s.F * (s.D / 2 / 100); // çıkrık: teğet → r × F, r ⟂ F
 };
 
+// Net tork: her kuvvet için z-bileşeni r×F işaretli (saat yönünün tersi +) toplanır; konum x [m] eksen O'da
+const zt = (x, Fy) => x * Fy;                 // yatay çubukta düşey kuvvet: τ = x · Fy
+S["fiz11-tork-net-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.abs(zt(-s.d1, -s.F1) + zt(s.d2, -s.F2));                      // sol: x<0, aşağı
+  if (k === 2) return Math.abs(cross(s.R1 / 100, 0, 0, -s.F1) + cross(-s.R2 / 100, 0, 0, -s.F2));
+  if (k === 3) return Math.abs(zt(-s.d1, -s.m1 * G) + zt(s.d2, -s.m2 * G));
+  if (k === 4) return Math.abs(zt(s.d1, -s.F1) + zt(s.d2, s.F2) + zt(s.d3, -s.F3));
+  return Math.abs(zt(s.d1, -s.F1) + zt(s.d2, -s.F2));                                    // aynı yön
+};
+
 module.exports = S;
