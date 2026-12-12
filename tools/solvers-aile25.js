@@ -70,4 +70,66 @@ S["fiz9-vektor-hiz-degisim-zor"] = (s) => {
   return boy(fark(kutup(s.v, 60), kutup(s.v, 0))) / s.t;
 };
 
+// sayısal hareket: ivme fonksiyonu a(t), adım dt; durma ya da süre sonuna kadar
+const kos = (v0, aF, tSon, dur) => {
+  let v = v0, x = 0, t = 0; const dt = 1e-4;
+  while (t < tSon - 1e-12) { const a = aF(t + dt / 2), vn = v + a * dt; if (dur && vn <= 0) { const k = v / (v - vn); x += v * dt * k / 2; t += dt * k; v = 0; break; } x += (v + vn) / 2 * dt; v = vn; t += dt; }
+  return { v, x, t };
+};
+S["fiz11-hareket-yavaslama-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const a = s.v1 * s.v1 / (2 * s.x1); return kos(s.v2, () => -a, 1e4, true).x; }
+  if (k === 2) return kos(s.v0, () => -s.a, 1e4, true).t;
+  if (k === 3) { const a = s.v0 / s.t; return kos(s.v0, () => -a, 1e4, true).x; }
+  if (k === 4) { let lo = 0, hi = 100; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (s.v0 * s.v0 / 2 / m > s.x) lo = m; else hi = m; } return (lo + hi) / 2; }
+  // d metre gidince hız: yolu ikiye bölerek zaman bul
+  let lo = 0, hi = s.v0 / s.a; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (s.v0 * m - s.a * m * m / 2 < s.d) lo = m; else hi = m; }
+  return s.v0 - s.a * lo;
+};
+S["fiz11-hareket-serbest-dusme-sure-kolay"] = (s) => {
+  const k = s.kurgu;
+  const sure = (h, gg) => { let lo = 0, hi = 100; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (gg * m * m / 2 < h) lo = m; else hi = m; } return (lo + hi) / 2; };
+  if (k === 1) { let lo = 0, hi = 1000; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (g * sure(m, g) < s.v) lo = m; else hi = m; } return (lo + hi) / 2; }
+  if (k === 2) return kos(0, () => g, s.t).x;
+  if (k === 3) return g * sure(s.h, g);
+  if (k === 4) return s.h / sure(s.h, g);
+  return sure(s.h, 1.6);
+};
+S["fiz11-hareket-at-grafik-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kos(0, () => s.a, s.t).v;
+  if (k === 2) return kos(0, (t) => (t < s.t1 ? s.a1 : s.a2), s.t1 + s.t2).v;
+  if (k === 3) return kos(s.v0, () => -s.a, s.t).v;
+  if (k === 4) return kos(0, () => s.a, s.t).x;
+  let t = 0, v = 0; while (v < s.V - 1e-9) { v += s.a * 0.001; t += 0.001; } return t;
+};
+
+// basınç: SI birimleriyle; cm² → m² ve cm → m dönüşümleri açıkça
+const SU = 1000, CIVA = 13600, YAG = 800, cm2 = 1e-4;
+const sivi = (d, h) => d * g * h; // Pa
+S["fiz10-basinc-hidrolik-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const P = s.F1 / (s.A1 * cm2); return P * s.A2 * cm2; }
+  if (k === 2) { const P = s.G / (s.A2 * cm2); return P * s.A1 * cm2; }
+  if (k === 3) { const A = (r) => Math.PI * (r / 100) ** 2, P = s.F1 / A(s.r1); return Math.round(P * A(s.r2) * 1e6) / 1e6; }
+  if (k === 4) { const P = s.F1 / (s.A1 * cm2); return s.F2 / P / cm2; }
+  const V = s.A1 * cm2 * (s.d1 / 100); return V / (s.A2 * cm2) * 100;
+};
+S["fiz10-basinc-sivi-kuvvet-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return sivi(SU, s.h / 100) * s.A;
+  if (k === 2) return sivi(SU, s.h) * s.A * cm2 / 1000;
+  if (k === 3) return sivi(SU, s.h / 100) * s.A * cm2;
+  if (k === 4) { const P = s.F / (s.A * cm2); return P / (SU * g); }
+  return sivi(YAG, s.h) * s.A / 1000;
+};
+S["fiz10-basinc-birim-sutun-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return sivi(CIVA, s.P / 100) / (SU * g);
+  if (k === 2) return sivi(CIVA, s.P / 1000) / 1000;
+  if (k === 3) return sivi(CIVA, s.P / 100) / (YAG * g);
+  if (k === 4) return s.P * 1000 / (SU * g);
+  return s.P * 1000 / (CIVA * g) * 100;
+};
+
 module.exports = S;

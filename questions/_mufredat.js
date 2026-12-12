@@ -876,4 +876,10 @@ QB.curriculum({
   "fiz9-vektor-cokgen-toplam-zor": 9,  // FİZ.9.2.4 çokgen üzerinde vektör toplamı
   "fiz9-vektor-dogrultu-sart-zor": 9,  // FİZ.9.2.4 bileşenlere ayırma, bileşkenin doğrultusu
   "fiz9-vektor-hiz-degisim-zor": 9,  // FİZ.9.2.5 vektörlerin farkı (hız değişimi)
+  "fiz11-hareket-yavaslama-kolay": 10,  // FİZ.10.1.3 düzgün yavaşlayan hareket
+  "fiz11-hareket-serbest-dusme-sure-kolay": 11,  // serbest düşme (11. sınıf atışlar ünitesi)
+  "fiz11-hareket-at-grafik-kolay": 10,  // FİZ.10.1.3 ivme–zaman grafiği
+  "fiz10-basinc-hidrolik-kolay": 9,  // FİZ.9.3.3 Pascal ilkesi, hidrolik sistemler
+  "fiz10-basinc-sivi-kuvvet-kolay": 9,  // FİZ.9.3.2 sıvı basıncı ve yüzeye etki eden kuvvet
+  "fiz10-basinc-birim-sutun-kolay": 9,  // FİZ.9.3.4 basınç birimleri, barometre sütunları
 });
