@@ -704,6 +704,15 @@ QB.curriculum({
   "fiz11-atis-egik-ucus-suresi": 11,  // FİZ.11.1.3 atışlar (aile-22)
   "fiz11-atis-strobo-aralik": 11,  // FİZ.11.1.3 atışlar (aile-22)
   "fiz11-atis-es-zamanli-uzaklik": 11,  // FİZ.11.1.3 atışlar (aile-22)
+  "fiz11-momentum-geri-tepme-kolay": 12,  // FİZ.12.1.4 momentumun korunumu: durgun sistemin ayrılması (aile-22)
+  "fiz11-momentum-pt-egim-kolay": 12,  // FİZ.12.1.3 itme–momentum: p–t grafiğinin eğimi net kuvvet (aile-22)
+  "fiz11-momentum-oran-kolay": 12,  // FİZ.12.1.3 momentum p = m·v, iki cismin oranı (aile-22)
+  "fiz11-momentum-uc-parca-zor": 12,  // FİZ.12.1.4 momentumun korunumu, iki boyutta parçalanma (aile-22)
+  "fiz11-momentum-carpisma-kayma-zor": 12,  // FİZ.12.1.4 çarpışmada korunum + sürtünmeli kayma (aile-22)
+  "fiz11-momentum-ardisik-zor": 12,  // FİZ.12.1.4 ardışık etkileşimlerde korunum (aile-22)
+  "fiz11-vektor-kosinus-orta": 9,  // FİZ.9.2.4 bileşke vektör, aralarında açı olan iki vektör (aile-22)
+  "fiz11-vektor-izgara-bileske-orta": 9,  // FİZ.9.2.4 bileşke vektör, bileşenlerle (aile-22)
+  "fiz11-vektor-hiz-degisim-orta": 9,  // FİZ.9.2.4 vektör farkı: hız değişimi (aile-22)
   "fiz11-atis-hiz-yonu-tan": 11,  // FİZ.11.1.3 atışlar
   "yazili-atis-hiz-yonu": 11,  // FİZ.11.1.3 atışlar
   // --- questions/fizik-elektrostatik-aile11.js (iskelet) ---
