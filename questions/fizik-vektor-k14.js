@@ -307,13 +307,13 @@
     if (o.ikon) s.add(f.simgeBuyuk(o.ikon, 300, 40, 0.9));
     return s;
   };
-  const SK = [[1, 2, 3, 1], [2, 1, 1, 3], [3, 1, 1, 3], [2, 5, 6, 1], [5, 2, 1, 6], [1, 2, 2, 1]]; // K, L (toplam: 4-3, 3-4, 4-4, 8-6, 6-8, 3-3)
-  const SM = [[6, 1, 1, 5, -3, -3], [1, 6, 5, 1, -3, -3], [5, 2, 2, 5, -3, -3], [7, 2, 2, 6, -1, -2], [2, 7, 6, 2, -2, -1], [4, 1, 1, 4, -2, -2]]; // K, L, M
-  const SD = [[5, -2, -1, 5], [4, -1, -1, 5], [6, -2, -2, 6], [9, -2, -1, 8], [7, -1, -1, 9], [4, -1, -1, 4]]; // K sağ-aşağı, L sol-yukarı (toplam: 4-3, 3-4, 4-4, 8-6, 6-8, 3-3)
-  const SE = [[-1, 4, 5, -1], [-1, 5, 4, -1], [-2, 5, 6, -1], [-2, 7, 10, -1], [-1, 8, 7, 0], [-1, 4, 4, -1]]; // K sol-yukarı, L sağ-aşağı (aynı toplamlar)
-  const SF = [[5, 6, 2, 2], [6, 5, 2, 2], [8, 10, 2, 2], [10, 8, 2, 2], [7, 14, 2, 2], [14, 7, 2, 2]]; // K − L (3-4, 4-3, 6-8, 8-6, 5-12, 12-5): büyüklük 5, 5, 10, 10, 13, 13
+  const SK = [[1, 2, 3, 1], [2, 1, 1, 3], [3, 1, 1, 3], [2, 5, 6, 1], [5, 2, 1, 6], [1, 2, 2, 1], [7, 2, 5, 3], [2, 7, 3, 5], [9, 3, 6, 5], [3, 9, 5, 6]]; // K, L (toplam: 4-3, 3-4, 4-4, 8-6, 6-8, 3-3)
+  const SM = [[6, 1, 1, 5, -3, -3], [1, 6, 5, 1, -3, -3], [5, 2, 2, 5, -3, -3], [7, 2, 2, 6, -1, -2], [2, 7, 6, 2, -2, -1], [4, 1, 1, 4, -2, -2], [8, 2, 3, 6, 1, -3], [2, 8, 6, 3, -3, 1], [9, 3, 5, 6, 1, -1], [3, 9, 6, 5, -1, 1]]; // K, L, M
+  const SD = [[5, -2, -1, 5], [4, -1, -1, 5], [6, -2, -2, 6], [9, -2, -1, 8], [7, -1, -1, 9], [4, -1, -1, 4], [9, -3, 3, 8], [7, -1, -2, 13], [10, -2, 5, 10], [5, -2, 3, 17]]; // K sağ-aşağı, L sol-yukarı (toplam: 4-3, 3-4, 4-4, 8-6, 6-8, 3-3)
+  const SE = [[-1, 4, 5, -1], [-1, 5, 4, -1], [-2, 5, 6, -1], [-2, 7, 10, -1], [-1, 8, 7, 0], [-1, 4, 4, -1], [-2, 10, 7, 2], [-2, 7, 14, -2], [-1, 12, 9, 3], [-1, 6, 16, 2]]; // K sol-yukarı, L sağ-aşağı (aynı toplamlar)
+  const SF = [[5, 6, 2, 2], [6, 5, 2, 2], [8, 10, 2, 2], [10, 8, 2, 2], [7, 14, 2, 2], [14, 7, 2, 2], [7, 6, -2, -6], [4, 8, -4, -7], [7, 9, -5, -7]]; // K − L (3-4, 4-3, 6-8, 8-6, 5-12, 12-5): büyüklük 5, 5, 10, 10, 13, 13
   const dCelAci = ["if(th == 45, 37, 90 - th)", "if(th == 45, 53, 45)", "30", "60"];
-  const tn = "(tan37° = 3/4, tan53° = 4/3)";
+  const tn = "(tan37° = 3/4, tan53° = 4/3, tan23° ≈ 5/12, tan67° ≈ 12/5, tan28° ≈ 8/15, tan62° ≈ 15/8)";
   QB.add({
     id: "fiz9-vektor-bileske-yon-aci", subject: "fizik", topic: "vektor", grade: 9, level: 3,
     aile: "vektor-izgara-aci", outcome: "FİZ.9.2.4", beceri: ["FBAB10"],
@@ -328,31 +328,31 @@
     ]),
     scenarios: [
       { // k1 bilye üzerinde iki kuvvet (ortak başlangıç)
-        vars: { p: { min: 1, max: 6 }, kx: tab(SK)(0), ky: tab(SK)(1), lx: tab(SK)(2), ly: tab(SK)(3), sx: "kx + lx", sy: "ky + ly", th: "round(atan(sy / sx))" },
+        vars: { p: { min: 1, max: 10 }, kx: tab(SK)(0), ky: tab(SK)(1), lx: tab(SK)(2), ly: tab(SK)(3), sx: "kx + lx", sy: "ky + ly", th: "round(atan(sy / sx))" },
         figure: (v, f) => kareFig(f, { vek: [{ ad: "K", p: [0, 0], q: [v.kx, v.ky] }, { ad: "L", p: [0, 0], q: [v.lx, v.ly] }], olcek: FC(f, "1 kare = 2 N", "1 square = 2 N", "1 Kästchen = 2 N"), ikon: "ball" }),
         text: X((w) => w("Düz bir masada duran küçük bir bilyeye aynı anda K ve L kuvvetleri etki ediyor; kuvvetler kareli zeminde, ortak başlangıç noktası bilye olacak biçimde gösterilmiştir (1 kare = 2 N). K ve L kuvvetlerinin bileşkesi +x ekseniyle kaç derecelik açı yapar? " + tn,
           "Forces K and L act at the same time on a small marble on a flat table; they are drawn on the square grid with the marble as their common starting point (1 square = 2 N). What angle does the resultant of K and L make with the +x axis? (tan37° = 3/4, tan53° = 4/3)",
           "Auf eine kleine Kugel auf einem ebenen Tisch wirken gleichzeitig die Kräfte K und L; sie sind im Karogitter mit der Kugel als gemeinsamem Anfangspunkt gezeichnet (1 Kästchen = 2 N). Welchen Winkel bildet die Resultierende von K und L mit der +x-Achse? (tan37° = 3/4, tan53° = 4/3)")) },
       { // k2 dron: ardışık iki yer değiştirme (uç uca)
-        vars: { p: { min: 1, max: 6 }, kx: tab(SD)(0), ky: tab(SD)(1), lx: tab(SD)(2), ly: tab(SD)(3), sx: "kx + lx", sy: "ky + ly", th: "round(atan(sy / sx))" },
+        vars: { p: { min: 1, max: 10 }, kx: tab(SD)(0), ky: tab(SD)(1), lx: tab(SD)(2), ly: tab(SD)(3), sx: "kx + lx", sy: "ky + ly", th: "round(atan(sy / sx))" },
         figure: (v, f) => kareFig(f, { vek: [{ ad: "K", p: [0, 0], q: [v.kx, v.ky] }, { ad: "L", p: [v.kx, v.ky], q: [v.kx + v.lx, v.ky + v.ly] }], olcek: FC(f, "1 kare = 10 m", "1 square = 10 m", "1 Kästchen = 10 m"), ikon: "robot" }),
         text: X((w) => w("Bir dron A noktasından kalkıp şekildeki K yer değiştirmesini, ardından L yer değiştirmesini yapıyor (kareli zeminde, 1 kare = 10 m). Dronun A noktasına göre toplam yer değiştirmesinin doğrultusu +x ekseniyle kaç derecelik açı yapar? " + tn,
           "A drone takes off from point A and makes displacement K and then displacement L as in the figure (square grid, 1 square = 10 m). What angle does the direction of the drone's total displacement from A make with the +x axis? (tan37° = 3/4, tan53° = 4/3)",
           "Eine Drohne startet im Punkt A und führt wie abgebildet erst die Verschiebung K und dann die Verschiebung L aus (Karogitter, 1 Kästchen = 10 m). Welchen Winkel bildet die Richtung der Gesamtverschiebung der Drohne gegenüber A mit der +x-Achse? (tan37° = 3/4, tan53° = 4/3)")) },
       { // k3 halka: üç kuvvet (ortak başlangıç)
-        vars: { p: { min: 1, max: 6 }, kx: tab(SM)(0), ky: tab(SM)(1), lx: tab(SM)(2), ly: tab(SM)(3), mx: tab(SM)(4), my: tab(SM)(5), sx: "kx + lx + mx", sy: "ky + ly + my", th: "round(atan(sy / sx))" },
+        vars: { p: { min: 1, max: 10 }, kx: tab(SM)(0), ky: tab(SM)(1), lx: tab(SM)(2), ly: tab(SM)(3), mx: tab(SM)(4), my: tab(SM)(5), sx: "kx + lx + mx", sy: "ky + ly + my", th: "round(atan(sy / sx))" },
         figure: (v, f) => kareFig(f, { vek: [{ ad: "K", p: [0, 0], q: [v.kx, v.ky] }, { ad: "L", p: [0, 0], q: [v.lx, v.ly] }, { ad: "M", p: [0, 0], q: [v.mx, v.my] }], olcek: FC(f, "1 kare = 5 N", "1 square = 5 N", "1 Kästchen = 5 N"), ikon: "puck" }),
         text: X((w) => w("Sürtünmesiz yatay bir plakanın üzerindeki küçük bir halkaya K, L ve M kuvvetleri aynı anda etki ediyor; kuvvetler kareli zeminde, ortak başlangıç noktası halka olacak biçimde gösterilmiştir (1 kare = 5 N). Üç kuvvetin bileşkesi +x ekseniyle kaç derecelik açı yapar? " + tn,
           "Forces K, L and M act at the same time on a small ring on a frictionless horizontal plate; they are drawn on the square grid with the ring as their common starting point (1 square = 5 N). What angle does the resultant of the three forces make with the +x axis? (tan37° = 3/4, tan53° = 4/3)",
           "Auf einen kleinen Ring auf einer reibungsfreien waagerechten Platte wirken gleichzeitig die Kräfte K, L und M; sie sind im Karogitter mit dem Ring als gemeinsamem Anfangspunkt gezeichnet (1 Kästchen = 5 N). Welchen Winkel bildet die Resultierende der drei Kräfte mit der +x-Achse? (tan37° = 3/4, tan53° = 4/3)")) },
       { // k4 harita: yürüyüşçü, açı kuzeyden (+y)
-        vars: { p: { min: 1, max: 6 }, kx: tab(SE)(0), ky: tab(SE)(1), lx: tab(SE)(2), ly: tab(SE)(3), sx: "kx + lx", sy: "ky + ly", th: "round(atan(sx / sy))" },
+        vars: { p: { min: 1, max: 10 }, kx: tab(SE)(0), ky: tab(SE)(1), lx: tab(SE)(2), ly: tab(SE)(3), sx: "kx + lx", sy: "ky + ly", th: "round(atan(sx / sy))" },
         figure: (v, f) => kareFig(f, { vek: [{ ad: "K", p: [0, 0], q: [v.kx, v.ky] }, { ad: "L", p: [v.kx, v.ky], q: [v.kx + v.lx, v.ky + v.ly] }], olcek: FC(f, "1 kare = 100 m", "1 square = 100 m", "1 Kästchen = 100 m"), ikon: "person" }),
         text: X((w) => w("Bir yürüyüşçü, haritada kareli zeminde gösterilen yolu izleyerek başlangıç noktasından önce K, sonra L yer değiştirmesini yapıyor (+x doğu, +y kuzey; 1 kare = 100 m). Yürüyüşçünün toplam yer değiştirmesi kuzey yönüyle (+y ekseniyle) kaç derecelik açı yapar? " + tn,
           "A hiker follows the route drawn on a square-grid map, making displacement K and then L from the starting point (+x is east, +y is north; 1 square = 100 m). What angle does the hiker's total displacement make with north (the +y axis)? (tan37° = 3/4, tan53° = 4/3)",
           "Ein Wanderer folgt dem im Karogitter der Karte gezeichneten Weg und macht vom Startpunkt aus erst die Verschiebung K, dann L (+x ist Ost, +y ist Nord; 1 Kästchen = 100 m). Welchen Winkel bildet die Gesamtverschiebung des Wanderers mit Norden (der +y-Achse)? (tan37° = 3/4, tan53° = 4/3)")) },
       { // k5 bisikletçi: hız değişimi Δv = v2 − v1
-        vars: { p: { min: 1, max: 6 }, kx: tab(SF)(0), ky: tab(SF)(1), lx: tab(SF)(2), ly: tab(SF)(3), sx: "kx - lx", sy: "ky - ly", th: "round(sqrt(sx * sx + sy * sy))" },
+        vars: { p: { min: 1, max: 9 }, kx: tab(SF)(0), ky: tab(SF)(1), lx: tab(SF)(2), ly: tab(SF)(3), sx: "kx - lx", sy: "ky - ly", th: "round(sqrt(sx * sx + sy * sy))" },
         unit: "m/s", distractors: ["sx + sy", "sx", "sy", "sx * sy / 2"],
         figure: (v, f) => kareFig(f, { vek: [{ ad: "v_2", p: [0, 0], q: [v.kx, v.ky] }, { ad: "v_1", p: [0, 0], q: [v.lx, v.ly], lo: [-14, -6] }], olcek: FC(f, "1 kare = 1 m/s", "1 square = 1 m/s", "1 Kästchen = 1 m/s"), ikon: "bike" }),
         text: X((w) => w("Bir bisikletçinin hız vektörü bir virajda v₁'den v₂'ye değişiyor; iki hız vektörü kareli zeminde ortak başlangıç noktasından çizilmiştir (1 kare = 1 m/s). Hız değişimi Δv = v₂ − v₁ vektörünün büyüklüğü kaç m/s'dir?",
@@ -549,7 +549,7 @@
             "Bei konstanter Geschwindigkeit sind die waagerechten Kräfte im Gleichgewicht: Luftwiderstand = F·cos{ang}° = {=W/s} · {c} = {=W*c/s} N.")]) },
       { // k5 buzda kızak: sürtünmesiz, ip eğik → ivme a = F·cosθ / m
         vars: { ...aci37, F: { values: [20, 30, 40, 50] }, m: { values: [4, 5, 6, 8, 10] } },
-        where: ["abs(round(10 * F * c / m) - 10 * F * c / m) < 0.000001", "F * c / m != F / m"], unit: "m/s²", decimals: 1,
+        where: ["abs(round(10 * F * c / m) - 10 * F * c / m) < 0.000001", "F * c / m != F / m", "10 * m > F * s"], unit: "m/s²", decimals: 1,
         answer: "F * c / m", distractors: ["F / m", "F * s / m", "F * c", "F * c / (m + 1)"],
         figure: (v, f) => egikFig(f, { mod: "kisi", ang: v.ang, et: "F = " + f.n(v.F) + " N", cizim: cz.kizak, zemin: zz.kar }),
         text: X((w) => w("Sürtünmesiz buz yüzeyinde duran {m} kg kütleli bir kızak, yatayla {ang}° açı yapan bir iple yukarı eğik olarak {F} N'luk kuvvetle çekiliyor ve buzdan ayrılmıyor. Kızağın ivmesi kaç m/s²'dir? " + scs,

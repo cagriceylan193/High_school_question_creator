@@ -19,7 +19,7 @@
     else if (k === 2) { g += f.line(xb, base - 3, XW, base - 3, "thin") + f.dot(XW, base - 3, 2.6) + f.dot(xb, base - 3, 2.6); ok = f.arrow(xb + 6, base - 12, xb + 46, base - 12, "acc", 9); et = f.text(xb + 28, base - 22, "T", { halo: true }); }
     else if (k === 3) { g += f.rect(xb - 26, base - 18, 22, 18, "obj", 1); ok = f.arrow(xb - 2, base - 26, xb + 34, base - 26, "acc", 9); et = f.text(xb + 16, base - 36, "N", { halo: true }); }
     else if (k === 4) { g += f.kisi(xb - 34, base, 56, 1); ok = f.arrow(xb - 2, base - 26, xb + 34, base - 26, "acc", 9); et = f.text(xb + 16, base - 36, "F", { halo: true }); }
-    else { const px = xb + 78; g += f.rect(px, base - 22, 6, 22, "obj") + f.line(xb, base - 8, xb + 20, base - 8) + f.rect(xb + 20, base - 14, 34, 12, "obj", 2) + f.line(xb + 54, base - 8, px, base - 8) + f.text(xb + 37, base + 24, zor ? "?" : f.n(v.F) + " N", { halo: true }) + f.dot(xb, base - 8, 2.6); }
+    else { const px = xb + 78; g += f.rect(px, base - 22, 6, 22, "obj") + f.line(xb, base - 8, xb + 20, base - 8) + f.rect(xb + 20, base - 14, 34, 12, "obj", 2) + f.line(xb + 54, base - 8, px, base - 8) + f.text(xb + 37, base + 22, zor ? "F = ?" : "F = " + f.n(v.F) + " N", { halo: true, cls: zor ? "b" : "" }) + f.dot(xb, base - 8, 2.6); }
     s.add(g, f.line(xb, base, XW, yt, "ln thick"));
     // ağırlık merkezi işareti ve kişi
     const mx = (xb + XW) / 2, my = (base + yt) / 2;

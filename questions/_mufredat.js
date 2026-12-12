@@ -806,18 +806,18 @@ QB.curriculum({
   "fiz11-enerji-sarkac-orta": 10,  // FİZ.10.2.4 mekanik enerjinin korunumu
   "fiz11-enerji-sarkac-zor": 11,  // FİZ.10.2.4 + FİZ.11.1.10 enerji korunumu ve çembersel hareket
   // --- questions/fizik-aile18-dusey-yay.js (iskelet) ---
-  "fiz11-enerji-dusey-yay-orta": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz11-enerji-dusey-yay-zor": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-enerji-dusey-yay-orta": 12,  // --maarif elle verildi (2026-12-07)
+  "fiz11-enerji-dusey-yay-zor": 12,  // --maarif elle verildi (2026-12-07)
   // --- questions/fizik-aile18-batma.js (iskelet) ---
-  "fiz11-enerji-batma-orta": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz11-enerji-batma-zor": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-enerji-batma-orta": 12,  // --maarif elle verildi (2026-12-07)
+  "fiz11-enerji-batma-zor": 12,  // --maarif elle verildi (2026-12-07)
   // --- questions/fizik-aile18-tork-destek.js (iskelet) ---
-  "fiz11-tork-iki-destek-orta": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz11-tork-iki-destek-zor": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-tork-iki-destek-orta": 12,  // --maarif elle verildi (2026-12-07)
+  "fiz11-tork-iki-destek-zor": 12,  // --maarif elle verildi (2026-12-07)
   // --- questions/fizik-aile18-tork-cubuk.js (iskelet) ---
-  "fiz11-tork-agir-cubuk-orta": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz11-tork-agir-cubuk-zor": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-tork-agir-cubuk-orta": 12,  // --maarif elle verildi (2026-12-07)
+  "fiz11-tork-agir-cubuk-zor": 12,  // --maarif elle verildi (2026-12-07)
   // --- questions/fizik-aile18-tork-merdiven.js (iskelet) ---
-  "fiz11-tork-merdiven-orta": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz11-tork-merdiven-zor": 12,  // --maarif elle verildi (2026-12-07); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-tork-merdiven-orta": 12,  // --maarif elle verildi (2026-12-07)
+  "fiz11-tork-merdiven-zor": 12,  // --maarif elle verildi (2026-12-07)
 });

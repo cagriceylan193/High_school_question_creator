@@ -75,7 +75,7 @@
           vars: { F: { values: [100, 150, 200, 300, 400] } },
           unit: U("cm²"),
           answer: "F / 10",
-          distractors: ["10 * F", "F", "F / 100", "F / 20", "F / 5"],
+          distractors: ["F / 100", "F / 20", "F / 5", "F / 8", "F / 12"],
           figure: (v, f) => vanFig(f, { A: v.F / 10, F: f.$("F") + " N", not: [["A = ?", 200, 40], [FC(f, "içi vakum", "vacuum inside", "innen Vakuum"), 200, 112]] }),
           text: X((w) => w("İçindeki havası tamamen boşaltılmış bir vantuzu duvardan koparmak için duvara dik doğrultuda en az {F} N'luk kuvvet gerekiyor. Vantuzun duvara yapıştığı yüzeyin alanı kaç cm²'dir? (Açık hava basıncı 100 kPa.)",
             "At least {F} N, perpendicular to the wall, is needed to tear off a suction cup from which all the air has been removed. What is the area of the surface with which the cup sticks to the wall, in cm²? (Atmospheric pressure 100 kPa.)",
