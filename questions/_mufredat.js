@@ -820,4 +820,11 @@ QB.curriculum({
   // --- questions/fizik-aile18-tork-merdiven.js (iskelet) ---
   "fiz11-tork-merdiven-orta": 12,  // --maarif elle verildi (2026-12-07)
   "fiz11-tork-merdiven-zor": 12,  // --maarif elle verildi (2026-12-07)
+  // --- aile-21 (K14 p18, #27): 10. sınıf hareket ---
+  "fiz10-hareket-ortalama-surat-kolay": 10,  // FİZ.10.1.1 sabit hızlı hareket
+  "fiz10-hareket-ortalama-ters-orta": 10,  // FİZ.10.1.1 sabit hızlı hareket
+  "fiz10-hareket-vt-egim-kolay": 10,  // FİZ.10.1.3 hız–zaman grafiğinin eğimi
+  "fiz10-hareket-vt-egim-ters-orta": 10,  // FİZ.10.1.3 hız–zaman grafiğinin eğimi
+  "fiz10-hareket-isaretli-hiz-kolay": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  "fiz10-hareket-donus-ani-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
 });
