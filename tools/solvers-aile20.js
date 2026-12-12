@@ -35,4 +35,12 @@ S["fiz11-bagil-hiz-dik-yonler"] = (s) => {
   return boy(topla ? [v[0][0] + v[1][0], v[0][1] + v[1][1]] : [v[0][0] - v[1][0], v[0][1] - v[1][1]]);
 };
 
+// dik kuvvetler: kuvvetler açılı vektör olarak toplanır, a = |ΣF| / m (k2: sürtünme batıya)
+S["fiz11-vektor-dik-kuvvet-ivme"] = (s) => {
+  const ac = { 1: [0, 90], 2: [0, 90, 180], 3: [30, 120], 4: [90, 0], 5: [150, 240] }[s.kurgu];
+  const F = s.kurgu === 2 ? [s.fa, s.fb, s.f] : s.kurgu === 4 ? [s.fa, s.fb] : [s.fa, s.fb];
+  const top = topla(F.map((q, i) => [q * Math.cos(ac[i] * D), q * Math.sin(ac[i] * D)]));
+  return boy(top) / s.m;
+};
+
 module.exports = S;

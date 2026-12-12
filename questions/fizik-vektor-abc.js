@@ -917,5 +917,89 @@
     QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
   }
 
+  // ---------- 3) fiz11-vektor-dik-kuvvet-ivme (kolay): birbirine dik kuvvetlerin bileşkesi ve ivme ----------
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const D2R = Math.PI / 180;
+    // merkezde cisim; kuvvetler: [{ac (°, 0 = sağ, 90 = yukarı), F, ad}] uzunluk ölçekli
+    const kuvvetFig = (f, o) => {
+      const s = f.svg(340, 190), cx = 170, cy = 100, mx = Math.max(...o.F.map((q) => q.F)), k = 48 / mx;
+      if (o.ikon === "kure") s.add(f.cisimSekli(cx, cy, 30, 30, "kure"));
+      else s.add(f.simgeBuyuk(o.ikon, cx, cy, 0.8));
+      o.F.forEach((q) => {
+        const c = Math.cos(q.ac * D2R), sn = -Math.sin(q.ac * D2R), L = q.F * k, x2 = cx + (20 + L) * c, y2 = cy + (20 + L) * sn;
+        s.add(f.arrow(cx + 20 * c, cy + 20 * sn, x2, y2, "acc"), f.text(x2 + 12 * c + (c > 0.3 ? 14 : c < -0.3 ? -14 : 0), y2 + 12 * sn, q.ad + " = " + f.n(q.F) + " N", { halo: true, a: c > 0.3 ? "start" : c < -0.3 ? "end" : "middle" }));
+      });
+      s.add(f.text(295, 172, "m = " + f.n(o.m) + " " + o.mu, { halo: true }));
+      return s;
+    };
+    const tb = (i) => "pick(p, " + [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10]].map((r) => r[i]).join(", ") + ")";
+    const st = (net) => X((w) => [
+      w("Kuvvetler birbirine dik olduğundan " + net[0] + " Pisagor ile bulunur: F = √({fa}² + {fb}²) = {R} N.",
+        "The forces are perpendicular, so " + net[1] + " follows from Pythagoras: F = √({fa}² + {fb}²) = {R} N.",
+        "Die Kräfte stehen senkrecht aufeinander, daher folgt " + net[2] + " mit Pythagoras: F = √({fa}² + {fb}²) = {R} N."),
+      w("Newton'ın ikinci yasasından a = F / m = {R} / {m} = {=R/m} m/s² (ivme, net kuvvetle aynı yönlüdür).",
+        "From Newton's second law, a = F / m = {R} / {m} = {=R/m} m/s² (the acceleration points along the net force).",
+        "Nach dem zweiten Newtonschen Gesetz ist a = F / m = {R} / {m} = {=R/m} m/s² (die Beschleunigung zeigt in Richtung der Nettokraft)."),
+    ]);
+    const dis = ["(fa + fb) / m", "abs(fa - fb) / m", "R", "max(fa, fb) / m"];
+    const vv = (m, s) => ({ p: { values: [1, 2, 3, 4] }, s: { values: s }, m: { values: m }, fa: "s * " + tb(0), fb: "s * " + tb(1), R: "s * " + tb(2) });
+    QB.add({
+      id: "fiz11-vektor-dik-kuvvet-ivme", subject: "fizik", topic: "vektor", grade: 11, level: 1,
+      aile: "vektor-dik-kuvvet", outcome: "FİZ.11.1.4", beceri: ["FBAB10"], // Newton + vektör toplama
+      unit: "m/s²", decimals: 0,
+      scenarios: [
+        { // k1 buzda sandık, iki halat (yatay/düşey)
+          vars: vv([5, 10], [2, 4, 6]), where: ["R % m == 0"], answer: "R / m", distractors: dis, unit: "m/s²",
+          figure: (v, f) => kuvvetFig(f, { ikon: "crate", m: v.m, mu: "kg", F: [{ ac: 0, F: v.fa, ad: "F_1" }, { ac: 90, F: v.fb, ad: "F_2" }] }),
+          text: X((w) => w("Sürtünmesiz buz pistinde duran {m} kg kütleli bir sandığa, birbirine dik iki halatla F₁ = {fa} N ve F₂ = {fb} N büyüklüğünde yatay kuvvetler uygulanıyor (üstten görünüş). Sandığın ivmesi kaç m/s²'dir?",
+            "Two ropes at right angles apply horizontal forces F₁ = {fa} N and F₂ = {fb} N to a {m} kg crate standing on a frictionless ice rink (top view). What is the crate's acceleration, in m/s²?",
+            "Zwei zueinander senkrechte Seile üben waagerechte Kräfte F₁ = {fa} N und F₂ = {fb} N auf eine {m} kg schwere Kiste auf einer reibungsfreien Eisfläche aus (Draufsicht). Wie groß ist die Beschleunigung der Kiste, in m/s²?")),
+          steps: st(["net kuvvet", "the net force", "die Nettokraft"]),
+        },
+        { // k2 kızak: F1 doğuya, F2 kuzeye, sürtünme F1'e ters
+          vars: Object.assign(vv([5, 10], [2, 4]), { fa: "s * " + tb(0) + " + 2", f: "2", fb: "s * " + tb(1) }), where: ["R % m == 0"], answer: "R / m", distractors: ["(fa + fb - f) / m", "(fa + fb) / m", "fa / m", "R"], unit: "m/s²",
+          figure: (v, f) => kuvvetFig(f, { ikon: "sled", m: v.m, mu: "kg", F: [{ ac: 0, F: v.fa, ad: "F" }, { ac: 90, F: v.fb, ad: "T" }, { ac: 180, F: v.f, ad: "f" }] }),
+          text: X((w) => w("Yatay bir kar zemininde duran {m} kg kütleli bir kızağa doğuya F = {fa} N, kuzeye T = {fb} N büyüklüğünde yatay kuvvetler uygulanıyor; zemin batıya doğru f = {f} N sürtünme kuvveti uyguluyor (üstten görünüş). Kızağın ivmesi kaç m/s²'dir?",
+            "Horizontal forces F = {fa} N east and T = {fb} N north act on a {m} kg sled on level snow; the ground exerts a friction force f = {f} N towards the west (top view). What is the sled's acceleration, in m/s²?",
+            "Auf einen {m} kg schweren Schlitten auf ebenem Schnee wirken waagerechte Kräfte F = {fa} N nach Osten und T = {fb} N nach Norden; der Boden übt eine Reibungskraft f = {f} N nach Westen aus (Draufsicht). Wie groß ist die Beschleunigung des Schlittens, in m/s²?")),
+          steps: X((w) => [
+            w("Doğu–batı yönünde net kuvvet {fa} − {f} = {=fa-f} N, kuzey yönünde {fb} N'dur; bunlar birbirine diktir: F = √({=fa-f}² + {fb}²) = {R} N.",
+              "Net force east–west is {fa} − {f} = {=fa-f} N and north it is {fb} N; these are perpendicular: F = √({=fa-f}² + {fb}²) = {R} N.",
+              "Die Nettokraft in Ost–West-Richtung ist {fa} − {f} = {=fa-f} N, nach Norden {fb} N; beide stehen senkrecht: F = √({=fa-f}² + {fb}²) = {R} N."),
+            w("a = F / m = {R} / {m} = {=R/m} m/s².", "a = F / m = {R} / {m} = {=R/m} m/s².", "a = F / m = {R} / {m} = {=R/m} m/s²."),
+          ]),
+        },
+        { // k3 uydu, eğik eksenli iki itici
+          vars: vv([5, 10, 25], [5, 10]), where: ["R % m == 0"], answer: "R / m", distractors: dis, unit: "m/s²",
+          figure: (v, f) => kuvvetFig(f, { ikon: "kure", m: v.m, mu: "kg", F: [{ ac: 30, F: v.fa, ad: "F_1" }, { ac: 120, F: v.fb, ad: "F_2" }] }),
+          text: X((w) => w("Uzayda serbest bir mikro uydunun ({m} kg) iki itici motoru birbirine dik doğrultuda F₁ = {fa} N ve F₂ = {fb} N itki uyguluyor; başka kuvvet yoktur (şekil). Uydunun ivmesinin büyüklüğü kaç m/s²'dir?",
+            "Two thrusters of a free micro-satellite ({m} kg) in space push at right angles with F₁ = {fa} N and F₂ = {fb} N; no other force acts (figure). What is the magnitude of the satellite's acceleration, in m/s²?",
+            "Zwei Triebwerke eines freien Mikrosatelliten ({m} kg) im Weltraum schieben senkrecht zueinander mit F₁ = {fa} N und F₂ = {fb} N; weitere Kräfte wirken nicht (Abbildung). Wie groß ist der Betrag der Beschleunigung des Satelliten, in m/s²?")),
+          steps: st(["bileşke kuvvet", "the resultant force", "die resultierende Kraft"]),
+        },
+        { // k4 tekne: motor itkisi kuzeye, akıntı kuvveti doğuya
+          vars: vv([20, 50, 100], [20, 40]), where: ["R % m == 0"], answer: "R / m", distractors: dis, unit: "m/s²",
+          figure: (v, f) => kuvvetFig(f, { ikon: "boat", m: v.m, mu: "kg", F: [{ ac: 90, F: v.fa, ad: "F_m" }, { ac: 0, F: v.fb, ad: "F_a" }] }),
+          text: X((w) => w("Kütlesi {m} kg olan bir sandal, motorunun kuzeye doğru uyguladığı F_m = {fa} N itki ile akıntının doğuya doğru uyguladığı F_a = {fb} N kuvvetin etkisindedir; başka yatay kuvvet yoktur (üstten görünüş). Sandalın ivmesi kaç m/s²'dir?",
+            "A {m} kg dinghy is acted on by its motor's thrust F_m = {fa} N towards the north and by the current's force F_a = {fb} N towards the east; there is no other horizontal force (top view). What is the dinghy's acceleration, in m/s²?",
+            "Ein {m} kg schweres Schlauchboot erfährt den Schub seines Motors F_m = {fa} N nach Norden und die Kraft der Strömung F_a = {fb} N nach Osten; weitere waagerechte Kräfte gibt es nicht (Draufsicht). Wie groß ist die Beschleunigung des Bootes, in m/s²?")),
+          steps: st(["bileşke kuvvet", "the resultant force", "die resultierende Kraft"]),
+        },
+        { // k5 hava hokeyi: iki oyuncu, 60° değil dik, eksenler eğik
+          vars: vv([2, 5], [1, 2]), where: ["R % m == 0"], answer: "R / m", distractors: dis, unit: "m/s²",
+          figure: (v, f) => kuvvetFig(f, { ikon: "puck", m: v.m, mu: "kg", F: [{ ac: 150, F: v.fa, ad: "F_1" }, { ac: 240, F: v.fb, ad: "F_2" }] }),
+          text: X((w) => w("Hava hokeyi masasında sürtünmesiz kayan {m} kg kütleli bir diske, iki oyuncu aynı anda dik doğrultularda F₁ = {fa} N ve F₂ = {fb} N büyüklüğünde yatay vuruşlar yapıyor ve vuruşlar sürerken başka kuvvet yoktur (üstten görünüş). Diskin ivmesi kaç m/s²'dir?",
+            "On a frictionless air-hockey table two players hit a {m} kg puck at the same time along perpendicular lines with horizontal forces F₁ = {fa} N and F₂ = {fb} N; no other force acts while they push (top view). What is the puck's acceleration, in m/s²?",
+            "Auf einem reibungsfreien Airhockey-Tisch schlagen zwei Spieler gleichzeitig senkrecht zueinander mit waagerechten Kräften F₁ = {fa} N und F₂ = {fb} N auf einen {m} kg schweren Puck; solange sie schieben, wirkt keine weitere Kraft (Draufsicht). Wie groß ist die Beschleunigung des Pucks, in m/s²?")),
+          steps: st(["bileşke kuvvet", "the resultant force", "die resultierende Kraft"]),
+        },
+      ],
+    });
+
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
+
   // <<< aile20-vektor SON
 })();
