@@ -537,6 +537,76 @@
     ],
   });
 
+  // ---------- Aile "isi-sicaklik-olcegi" (kolay): sıcaklık ölçekleri — buz noktası / kaynama noktası ile doğrusal dönüşüm, °C ↔ K ----------
+  { // blok kapsamı
+    // termometre: tüp x'te, üst işaret (kaynayan su) y = 30, alt işaret (erimekte buz) y = 110; okuma oku y = ro. sol/sağ etiketler.
+    const yr = (fr) => 110 - 80 * Math.max(-0.1, Math.min(1.05, fr));
+    const tube = (f, s, x, fr) => s.add(f.termometre(x, 22, 96, (118 - yr(fr)) / 96, ""), f.line(x - 12, 30, x + 12, 30, "ln"), f.line(x - 12, 110, x + 12, 110, "ln"));
+    const okuma = (f, s, x, y, sol, sag) => { s.add(f.arrow(x - 18, y, x - 6, y, "acc", 6), f.dashed(x + 6, y, x + 16, y)); if (sol) s.add(f.text(x - 22, y, sol, { a: "end", halo: true })); if (sag) s.add(f.text(x + 20, y, sag, { a: "start", halo: true })); };
+    const AB = (t) => ({ a: `pick(${t}, -20, 10, -10, 0)`, b: `pick(${t}, 180, 60, 140, 250)` });
+    QB.add({
+      id: "fiz9-isi-sicaklik-olcegi-kolay", subject: "fizik", topic: "isi", grade: 9, level: 1,
+      aile: "isi-sicaklik-olcegi",
+      unit: "°C", decimals: 0,
+      steps: X((w) => [
+        w("Her sıcaklık ölçeği iki sabit noktaya (erimekte olan buz, kaynayan su) göre bölmelenir; ölçekler arasında doğrusal dönüşüm vardır: (okunan − buz noktası) / (kaynama − buz noktası) her ölçekte aynıdır. Celsius'ta bu aralık 100 °C, Kelvin'de T(K) = t(°C) + 273'tür.",
+          "Every temperature scale is divided using two fixed points (melting ice, boiling water); the scales are linearly related: (reading − ice point) / (boiling point − ice point) is the same in every scale. In Celsius this interval is 100 °C; in Kelvin T(K) = t(°C) + 273.",
+          "Jede Temperaturskala wird anhand zweier Fixpunkte (schmelzendes Eis, siedendes Wasser) eingeteilt; die Skalen hängen linear zusammen: (Ablesung − Eispunkt) / (Siedepunkt − Eispunkt) ist in jeder Skala gleich. In Celsius beträgt dieses Intervall 100 °C; in Kelvin gilt T(K) = t(°C) + 273."),
+        w("{if:kurgu == 1|(x − a)/(b − a) = ({x} − ({a}))/({b} − ({a})) = {=(x-a)/(b-a):2} → t = 100 · {=(x-a)/(b-a):2} = {C} °C.|{if:kurgu == 2|Oran = t/100 = {C}/100 = {=C/100:2}; X = a + oran·(b − a) = ({a}) + {=C/100:2} · {=b-a} = {x} °X.|{if:kurgu == 3|T = t + 273 = {C} + 273 = {K} K.|{if:kurgu == 4|Celsius'ta {dC} °C'lik fark, tüm aralığın {dC}/100'üdür; X'te tüm aralık {=b-a} bölme: ΔX = {dC}/100 · {=b-a} = {dX} °X.|Oran = (x − a₁)/(b₁ − a₁) = ({x} − ({a1}))/({=b1-a1}) = {=(x-a1)/(b1-a1):2}; y = a₂ + oran·(b₂ − a₂) = ({a2}) + {=(x-a1)/(b1-a1):2} · {=b2-a2} = {y} °Y.}}}}",
+          "{if:kurgu == 1|(x − a)/(b − a) = ({x} − ({a}))/({b} − ({a})) = {=(x-a)/(b-a):2} → t = 100 · {=(x-a)/(b-a):2} = {C} °C.|{if:kurgu == 2|Ratio = t/100 = {C}/100 = {=C/100:2}; X = a + ratio·(b − a) = ({a}) + {=C/100:2} · {=b-a} = {x} °X.|{if:kurgu == 3|T = t + 273 = {C} + 273 = {K} K.|{if:kurgu == 4|A difference of {dC} °C is {dC}/100 of the whole interval; on X the whole interval is {=b-a} divisions: ΔX = {dC}/100 · {=b-a} = {dX} °X.|Ratio = (x − a₁)/(b₁ − a₁) = ({x} − ({a1}))/({=b1-a1}) = {=(x-a1)/(b1-a1):2}; y = a₂ + ratio·(b₂ − a₂) = ({a2}) + {=(x-a1)/(b1-a1):2} · {=b2-a2} = {y} °Y.}}}}",
+          "{if:kurgu == 1|(x − a)/(b − a) = ({x} − ({a}))/({b} − ({a})) = {=(x-a)/(b-a):2} → t = 100 · {=(x-a)/(b-a):2} = {C} °C.|{if:kurgu == 2|Verhältnis = t/100 = {C}/100 = {=C/100:2}; X = a + Verhältnis·(b − a) = ({a}) + {=C/100:2} · {=b-a} = {x} °X.|{if:kurgu == 3|T = t + 273 = {C} + 273 = {K} K.|{if:kurgu == 4|Ein Unterschied von {dC} °C ist {dC}/100 des gesamten Intervalls; auf X hat das ganze Intervall {=b-a} Teilstriche: ΔX = {dC}/100 · {=b-a} = {dX} °X.|Verhältnis = (x − a₁)/(b₁ − a₁) = ({x} − ({a1}))/({=b1-a1}) = {=(x-a1)/(b1-a1):2}; y = a₂ + Verhältnis·(b₂ − a₂) = ({a2}) + {=(x-a1)/(b1-a1):2} · {=b2-a2} = {y} °Y.}}}}"),
+        w("(Sık hatalar: buz noktasını çıkarmadan oranlamak; farkı 100 yerine kaynama noktasına bölmek; Kelvin'e çevirirken 273 yerine 373 eklemek.)", "(Common mistakes: forming the ratio without subtracting the ice point; dividing by the boiling point instead of the interval; adding 373 instead of 273 for Kelvin.)", "(Häufige Fehler: das Verhältnis ohne Abzug des Eispunktes bilden; durch den Siedepunkt statt durch das Intervall teilen; für Kelvin 373 statt 273 addieren.)"),
+      ]),
+      scenarios: [
+        { // k1 X termometresi: okunan değer → °C
+          vars: { t: { values: [1, 2, 3, 4] }, a: AB("t").a, b: AB("t").b, C: { values: [10, 20, 30, 40, 50, 60, 70, 80, 90] }, x: "a + (b - a) * C / 100" },
+          where: DW("C", ["x - a", "100 * x / (b - a)", "100 * (x - a) / b", "x"], ["x >= 1"]),
+          unit: "°C", decimals: 0, answer: "C", distractors: ["x - a", "100 * x / (b - a)", "100 * (x - a) / b", "x"],
+          figure: (v, f) => { const s = f.svg(300, 150); tube(f, s, 150, v.C / 100); s.add(f.text(130, 30, v.b + " °X", { a: "end", halo: true }), f.text(130, 110, v.a + " °X", { a: "end", halo: true }), f.text(172, 30, FC(f, "kaynayan su", "boiling water", "siedendes Wasser"), { a: "start", size: 11, cls: "mut", halo: true }), f.text(172, 110, FC(f, "erimekte buz", "melting ice", "schmelzendes Eis"), { a: "start", size: 11, cls: "mut", halo: true })); okuma(f, s, 150, yr(v.C / 100), "", ""); s.add(f.text(28, yr(v.C / 100), "x = " + v.x + " °X", { a: "start", halo: true }), f.text(172, yr(v.C / 100), "t = ?", { a: "start", halo: true })); return s; },
+          text: X((w) => w("Bir öğrenci kendi yaptığı X termometresini, erimekte olan buzda {a} °X, kaynayan suda {b} °X gösterecek biçimde ayarlıyor. Termometre bir bardak çayda {x} °X gösterdiğine göre çayın sıcaklığı kaç °C'dir?",
+            "A student calibrates a home-made X thermometer so that it reads {a} °X in melting ice and {b} °X in boiling water. If the thermometer reads {x} °X in a cup of tea, what is the temperature of the tea in °C?",
+            "Ein Schüler eicht sein selbst gebautes X-Thermometer so, dass es in schmelzendem Eis {a} °X und in siedendem Wasser {b} °X anzeigt. Zeigt das Thermometer in einer Tasse Tee {x} °X an, wie hoch ist die Temperatur des Tees in °C?")),
+        },
+        { // k2 °C → X okuması
+          vars: { t: { values: [1, 2, 3, 4] }, a: AB("t").a, b: AB("t").b, C: { values: [10, 20, 30, 40, 50, 60, 70, 80, 90] }, x: "a + (b - a) * C / 100" },
+          where: DW("x", ["C", "a + C", "b * C / 100", "(b - a) * C / 100"], ["x >= 1", "a + C >= 1", "(b - a) * C / 100 >= 1"]),
+          unit: "°X", decimals: 0, answer: "x", distractors: ["C", "a + C", "b * C / 100", "(b - a) * C / 100"],
+          figure: (v, f) => { const s = f.svg(300, 150); tube(f, s, 150, v.C / 100); s.add(f.text(130, 30, v.b + " °X", { a: "end", halo: true }), f.text(130, 110, v.a + " °X", { a: "end", halo: true }), f.text(172, 30, "100 °C", { a: "start", halo: true }), f.text(172, 110, "0 °C", { a: "start", halo: true })); okuma(f, s, 150, yr(v.C / 100), "", ""); s.add(f.text(28, yr(v.C / 100), "x = ?", { a: "start", halo: true }), f.text(172, yr(v.C / 100), "t = " + v.C + " °C", { a: "start", halo: true })); return s; },
+          text: X((w) => w("Erimekte olan buzda {a} °X, kaynayan suda {b} °X gösteren bir X termometresi, sıcaklığı {C} °C olan bir su ölçüyor. Termometrenin okuması kaç °X'tir?",
+            "An X thermometer that reads {a} °X in melting ice and {b} °X in boiling water is used to measure water at {C} °C. What does the thermometer read, in °X?",
+            "Ein X-Thermometer, das in schmelzendem Eis {a} °X und in siedendem Wasser {b} °X anzeigt, misst Wasser von {C} °C. Was zeigt das Thermometer in °X an?")),
+        },
+        { // k3 °C → K
+          vars: { C: { values: [20, 27, 37, 47, 57, 67, 77] }, K: "C + 273" },
+          where: DW("K", ["C + 373", "C + 27.3", "C + 100", "C * 1.8 + 32"], ["K >= 1"]),
+          unit: "K", decimals: 0, answer: "K", distractors: ["C + 373", "C + 27.3", "C + 100", "C * 1.8 + 32"],
+          figure: (v, f) => { const s = f.svg(300, 150); tube(f, s, 150, v.C / 100); s.add(f.text(130, 30, "100 °C", { a: "end", halo: true }), f.text(130, 110, "0 °C", { a: "end", halo: true }), f.text(172, 30, "373 K", { a: "start", halo: true }), f.text(172, 110, "273 K", { a: "start", halo: true })); okuma(f, s, 150, yr(v.C / 100), "", ""); s.add(f.text(28, yr(v.C / 100), "t = " + v.C + " °C", { a: "start", halo: true }), f.text(172, yr(v.C / 100), "T = ? K", { a: "start", halo: true })); return s; },
+          text: X((w) => w("Bir termometre, bir deney ortamının sıcaklığını {C} °C olarak gösteriyor. Aynı ortamın Kelvin cinsinden mutlak sıcaklığı kaç K'dir? (T = t + 273)",
+            "A thermometer shows the temperature of an experimental setting as {C} °C. What is the absolute temperature of the same setting in kelvin? (T = t + 273)",
+            "Ein Thermometer zeigt die Temperatur einer Versuchsumgebung mit {C} °C an. Wie groß ist die absolute Temperatur derselben Umgebung in Kelvin? (T = t + 273)")),
+        },
+        { // k4 sıcaklık farkı: °C farkı → X farkı
+          vars: { t: { values: [1, 2, 3, 4] }, a: AB("t").a, b: AB("t").b, dC: { values: [10, 20, 30, 40, 50] }, dX: "(b - a) * dC / 100" },
+          where: DW("dX", ["dC", "dC * b / 100", "dC * 100 / (b - a)", "dC * (b + a) / 100"], ["dX >= 1", "dC * (b + a) / 100 >= 1"]),
+          unit: "°X", decimals: 0, answer: "dX", distractors: ["dC", "dC * b / 100", "dC * 100 / (b - a)", "dC * (b + a) / 100"],
+          figure: (v, f) => { const s = f.svg(300, 150), fa = 0.2, ya = yr(fa), yb = yr(fa + v.dC / 100); tube(f, s, 150, fa + v.dC / 100); s.add(f.text(130, 30, v.b + " °X", { a: "end", halo: true }), f.text(130, 110, v.a + " °X", { a: "end", halo: true }), f.dashed(150, ya, 190, ya), f.dashed(150, yb, 190, yb), f.dimV(204, yb, ya, "Δt = " + v.dC + " °C", false), f.text(20, 70, "ΔX = ?", { a: "start", halo: true })); return s; },
+          text: X((w) => w("Erimekte olan buzda {a} °X, kaynayan suda {b} °X gösteren bir X termometresiyle bir sıvının ısıtılması izleniyor. Sıvının sıcaklığı {dC} °C arttığına göre X termometresinin okuması kaç °X artar?",
+            "The heating of a liquid is followed with an X thermometer that reads {a} °X in melting ice and {b} °X in boiling water. If the temperature of the liquid rises by {dC} °C, by how many °X does the X thermometer reading rise?",
+            "Die Erwärmung einer Flüssigkeit wird mit einem X-Thermometer verfolgt, das in schmelzendem Eis {a} °X und in siedendem Wasser {b} °X anzeigt. Steigt die Temperatur der Flüssigkeit um {dC} °C, um wie viele °X steigt die Anzeige des X-Thermometers?")),
+        },
+        { // k5 iki ölçek: X okuması → Y okuması
+          vars: { u: { values: [1, 2, 3, 4] }, a1: "pick(u, -20, 0, 10, -10)", b1: "pick(u, 180, 250, 60, 140)", a2: "pick(u, 10, -10, -20, 0)", b2: "pick(u, 60, 140, 180, 250)", C: { values: [10, 20, 30, 40, 50, 60, 70, 80, 90] }, x: "a1 + (b1 - a1) * C / 100", y: "a2 + (b2 - a2) * C / 100" },
+          where: DW("y", ["C", "x * (b2 - a2) / (b1 - a1)", "(x - a1) + a2", "x"], ["x >= 1", "y >= 1", "(x - a1) + a2 >= 1", "x * (b2 - a2) / (b1 - a1) >= 1"]),
+          unit: "°Y", decimals: 0, answer: "y", distractors: ["C", "x * (b2 - a2) / (b1 - a1)", "(x - a1) + a2", "x"],
+          figure: (v, f) => { const s = f.svg(300, 150); tube(f, s, 90, v.C / 100); tube(f, s, 210, v.C / 100); const yy = yr(v.C / 100); s.add(f.text(70, 30, v.b1 + " °X", { a: "end", halo: true }), f.text(70, 110, v.a1 + " °X", { a: "end", halo: true }), f.text(230, 30, v.b2 + " °Y", { a: "start", halo: true }), f.text(230, 110, v.a2 + " °Y", { a: "start", halo: true }), f.dashed(98, yy, 202, yy), f.text(108, yy - 12, "x = " + v.x + " °X", { a: "start", size: 12, halo: true }), f.text(192, yy + 14, "y = ?", { a: "end", size: 12, halo: true })); return s; },
+          text: X((w) => w("X termometresi erimekte olan buzda {a1} °X, kaynayan suda {b1} °X; Y termometresi ise aynı noktalarda sırasıyla {a2} °Y ve {b2} °Y gösteriyor. İkisi aynı suya batırıldığında X termometresi {x} °X gösterdiğine göre Y termometresi kaç °Y gösterir?",
+            "Thermometer X reads {a1} °X in melting ice and {b1} °X in boiling water, while thermometer Y reads {a2} °Y and {b2} °Y at the same points. When both are dipped into the same water, X reads {x} °X. What does Y read, in °Y?",
+            "Thermometer X zeigt in schmelzendem Eis {a1} °X und in siedendem Wasser {b1} °X, Thermometer Y an denselben Punkten {a2} °Y und {b2} °Y. Tauchen beide in dasselbe Wasser und X zeigt {x} °X, was zeigt Y in °Y an?")),
+        },
+      ],
+    });
+  }
+
 
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

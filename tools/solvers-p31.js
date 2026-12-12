@@ -101,4 +101,16 @@ S["fiz9-isi-hal-degisimi-q-kolay"] = (s) => {
   let kalan = s.Q * 1000, g = 0; while (kalan > 1e-6) { kalan -= 334; g += 1; } return g; // kaç gram erir
 };
 
+// ---- 9 ısı: sıcaklık ölçekleri — her ölçeği iki sabit noktadan doğrusal fonksiyon olarak kurup (eğim, kesişim) tersleyerek ----
+const olcek = (a, b) => ({ egim: (b - a) / 100, kes: a }); // °C → ölçek:  deger = kes + egim·t
+const ters = (o, deger) => (deger - o.kes) / o.egim;
+S["fiz9-isi-sicaklik-olcegi-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ters(olcek(s.a, s.b), s.x);                                  // °C
+  if (k === 2) { const o = olcek(s.a, s.b); return o.kes + o.egim * s.C; }           // °X
+  if (k === 3) return s.C + 273.15 - 0.15;                                           // K (273 alınır)
+  if (k === 4) { const o = olcek(s.a, s.b); return (o.kes + o.egim * s.dC) - (o.kes + o.egim * 0); } // fark
+  const t = ters(olcek(s.a1, s.b1), s.x), o2 = olcek(s.a2, s.b2); return o2.kes + o2.egim * t; // °Y
+};
+
 module.exports = S;
