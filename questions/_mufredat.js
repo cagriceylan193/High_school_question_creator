@@ -846,4 +846,10 @@ QB.curriculum({
   "fiz10-manyetizma-iki-tel-net-kolay": 11,      // FİZ.11.2.5 iki düz telin bileşke manyetik alanı
   "fiz10-manyetizma-tel-oran-kolay": 11,         // FİZ.11.2.5 düz telde B ∝ I / r (oran)
   "fiz10-manyetizma-bobin-oran-kolay": 11,       // FİZ.11.2.6 bobin içinde B = μ₀·N·I / L (oran)
+  "fiz9-kuvvet-hiz-degisim-orta": 11,     // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-birlesik-kutle-orta": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-sabit-hiz-orta": 11,       // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-ust-uste-blok-zor": 11,    // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-iki-deney-zor": 11,        // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-ip-kopma-zor": 11,         // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
 });

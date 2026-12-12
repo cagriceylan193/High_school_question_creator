@@ -1,0 +1,65 @@
+// K14 parti 20 (aile-23) için bağımsız çözümler: şablon formüllerini kopyalamaz; Newton'un 2. yasasını
+// küçük zaman adımlarıyla benzetir ya da denge koşullarını ikili aramayla çözer.
+"use strict";
+const S = {};
+const G = 10;
+// tek cisim, sabit kuvvet F ve kinetik sürtünme f: t süre benzet, son hızı döndür
+function benzet(m, F, f, v0, t) { const n = 20000, dt = t / n; let v = v0; for (let i = 0; i < n; i++) { const net = F - (v > 0 || F > f ? f : 0); v += (net / m) * dt; } return v; }
+// hedef fonksiyon artan iken ikili arama
+function ara(fn, hedef, lo, hi) { for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (fn(m) < hedef) lo = m; else hi = m; } return (lo + hi) / 2; }
+
+S["fiz9-kuvvet-hiz-degisim-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 5) return benzet(s.m, s.F, s.mu * s.m * G, 0, s.t);
+  const f = k === 4 ? s.fr : s.mu * s.m * G;
+  return ara((F) => benzet(s.m, F, f, s.v0, s.t), s.v1, 0, 1e5);
+};
+S["fiz9-kuvvet-birlesik-kutle-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 5) { const F = 1, m = F / s.a0; return (s.k * F) / (s.n * m); }
+  // F = 12 N kabul et; kütleleri ivmelerden bul, sonra istenen nicelik
+  const F = k === 4 ? s.F : 12, mK = F / s.a1, mL = F / s.a2;
+  if (k === 3) { const mTop = F / s.a; return F / (mTop - mK); }
+  if (k === 4) { const mTop = F / s.a; return mTop - mK; }
+  return F / (mK + mL);
+};
+S["fiz9-kuvvet-sabit-hiz-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1 || k === 3) { const f = s.F0; return benzet(s.m, s.F0 + s.dF, f, 1, 1) - 1; }
+  if (k === 2) return ara((mu) => mu * s.m * G, s.F0, 0, 5);
+  if (k === 4) return ara((F) => benzet(s.m, F, s.F0, 1, 1) - 1, s.a, 0, 1e5);
+  // k5: sürtünme = FA + FB; K bırakınca yalnız FB kalır; 1 s içindeki hız kaybı
+  const f = s.FA + s.FB; return 1e3 - benzet(s.m, s.FB - f + f, f, 1e3, 1) ;
+};
+// üst üste bloklar: F verildiğinde üstteki bloğun alttakine göre kayıp kaymadığını denetle (ortak ivme ile gereken sürtünme)
+function kayarMi(m1, m2, mu, F, ust) { const a = F / (m1 + m2), gerek = ust ? Math.abs(F - m1 * a) : m1 * a; return gerek > mu * m1 * G + 1e-9; }
+S["fiz9-kuvvet-ust-uste-blok-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ara((F) => (kayarMi(s.m1, s.m2, s.mu, F, false) ? 1 : 0), 0.5, 0, 1e4);
+  if (k === 2) { const amax = ara((a) => (s.m * a > s.mu * s.m * G ? 1 : 0), 0.5, 0, 100); return s.v / amax; }
+  if (k === 3) return ara((F) => (kayarMi(s.m1, s.m2, s.mu, F, false) ? 1 : 0), 0.5, 0, 1e4);
+  if (k === 4) return ara((F) => (kayarMi(s.m1, s.m2, s.mu, F, true) ? 1 : 0), 0.5, 0, 1e4);
+  // k5: kayma var; alt bloğa F ileri, sürtünme geri. 1 s benzet
+  return benzet(s.m2, s.F, s.mu * s.m1 * G, 0, 1);
+};
+S["fiz9-kuvvet-iki-deney-zor"] = (s) => {
+  const k = s.kurgu;
+  // grafikteki iki nokta (F1,a1), (F2,a2) → doğru a = (F − f)/m; m ve f'yi doğrunun eğimi ve kesişiminden bul
+  const egim = (s.a2 - s.a1) / (s.F2 - s.F1), m = 1 / egim, kes = s.F1 - s.a1 / egim;
+  if (k === 1) return kes / (m * G);
+  if (k === 2) return m;
+  if (k === 3) return kes;
+  if (k === 4) return benzet(m, s.F3, kes, 1, 1) - 1;
+  const mu = kes / (m * G), mm = m + s.dm; return benzet(mm, s.F3, mu * mm * G, 1, 1) - 1;
+};
+// iple bağlı dizi: kütleler (öndeki ilk), F; sürtünme katsayısı mu; i. ipteki gerilme (i. ve i+1. cisim arası)
+function gerilme(ms, F, mu, i) { const M = ms.reduce((a, b) => a + b, 0), a = (F - mu * M * G) / M; let arka = 0; for (let j = i + 1; j < ms.length; j++) arka += ms[j]; return arka * a + mu * arka * G; }
+S["fiz9-kuvvet-ip-kopma-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ara((F) => gerilme([s.m1, s.m2], F, 0, 0), s.T, 0, 1e5);
+  if (k === 2) return ara((F) => gerilme([s.m1, s.m2], F, s.mu, 0), s.T, 0, 1e6);
+  if (k === 3) return ara((F) => gerilme([s.m1, s.m2, s.m3], F, 0, 0), s.T, 0, 1e5);
+  if (k === 4) return gerilme([s.m1, s.m2], s.F, 0, 0);
+  const T = s.F * s.m2 / (s.m1 + s.m2); return ara((mL) => gerilme([s.m1, mL], s.F, 0, 0), T, 0, 1e4);
+};
+module.exports = S;
