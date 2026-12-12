@@ -13,7 +13,7 @@
   const U = { 1: ["m", "kg"], 2: ["m", "kg"], 3: ["m", "kg"], 4: ["m", "kg"], 5: ["cm", "g"] };
   const cubuk = (k, mod) => (v, f) => {
     const [uL, uM] = U[k], L = v.L, pxm = 270 / L, xs = (u) => X0 + u * pxm, th = k === 2 ? 6 : 8, yb = YB, top = yb - th / 2, bot = yb + th / 2;
-    const xP = xs(v.p), xL = xP - v.aL * pxm, xR = xP + v.aR * pxm, s = f.svg(340, 214), zor = mod === "zor";
+    const xP = xs(v.p), xL = xP - v.aL * pxm, xR = xP + v.aR * pxm, s = f.svg(340, 224), zor = mod === "zor";
     let env = "", yukL = "", yukR = "", lbL, lbR, G = 150;
     const ip = (x, n) => f.line(x, bot, x, bot + n);
     if (k === 1) {
@@ -27,11 +27,11 @@
       for (let i = 1; i < 9; i++) env += f.line(xs(L * i / 9), bot, xs(L * i / 9), bot + 3, "thin");
     } else if (k === 3) {
       env = f.ground(10, 330, G) + f.rect(xP - 8, bot, 16, G - bot, "obj") + f.rect(xP - 11, top - 14, 22, 14, "obj", 2) + f.line(xP - 8, bot + 40, xP + 8, bot + 70, "thin") + f.line(xP + 8, bot + 40, xP - 8, bot + 70, "thin");
-      yukL = ip(xL, 8) + f.rect(xL - 14, bot + 8, 28, 22, "obj", 1) + f.line(xL - 14, bot + 19, xL + 14, bot + 19, "thin"); lbL = [xL + 14, bot + 42, "end"];
+      yukL = ip(xL, 8) + f.rect(xL - 14, bot + 8, 28, 22, "obj", 1) + f.line(xL - 14, bot + 19, xL + 14, bot + 19, "thin"); lbL = [8, 28, "start"];
       yukR = zor ? ip(xR, 18) + f.rect(xR - 2, bot + 18, 4, 6, "obj") + f.nesne("crate", xR - 12, bot + 24, 24, 22, "") : ""; lbR = [xR + 16, bot + 40, "start"];
     } else if (k === 4) {
       env = f.ground(10, 330, G) + f.rect(xP - 17, bot, 34, G - bot, "obj", 1) + f.line(xP - 17, bot + 24, xP + 17, bot + 24, "thin") + f.dot(xP, yb, 3);
-      yukL = ip(xL, 8) + f.nesne("crate", xL - 13, bot + 8, 26, 22, ""); lbL = [xL + 13, bot + 42, "end"];
+      yukL = ip(xL, 8) + f.nesne("crate", xL - 13, bot + 8, 26, 22, ""); lbL = [8, 28, "start"];
       yukR = zor ? ip(xR, 10) + f.rect(xR - 14, bot + 10, 28, 18, "obj", 1) + f.line(xR - 14, bot + 19, xR + 14, bot + 19, "thin") : ""; lbR = [xR, bot + 42];
     } else {
       env = f.ground(10, 330, G) + f.rect(xP - 30, G - 6, 60, 6, "obj") + f.line(xP, G - 6, xP, bot + 14, "ln thick") + f.poly([[xP, bot], [xP - 9, bot + 14], [xP + 9, bot + 14]]);
@@ -40,7 +40,7 @@
     }
     s.add(env, f.rect(X0, top, 270, th, "obj", 1), yukL, yukR);
     // ölçüler: sol ve sağ kol (dayanaktan), p (sol uçtan dayanağa)
-    s.add(f.dimH(xL, xP, 172, "a₁ = " + f.n(v.aL) + " " + uL, false, true), zor ? f.dimH(xP, xR, 172, "a₂ = " + f.n(v.aR) + " " + uL, false, true) : "", f.dimH(X0, xP, 196, "p = " + f.n(v.p) + " " + uL, false, true));
+    s.add(f.dimH(xL, xP, 180, "a₁ = " + f.n(v.aL) + " " + uL, false, true), zor ? f.dimH(xP, xR, 180, "a₂ = " + f.n(v.aR) + " " + uL, false, true) : "", f.dimH(X0, xP, 205, "p = " + f.n(v.p) + " " + uL, false, true));
     s.add(f.text(8, 10, "L = " + f.n(L) + " " + uL, { a: "start", halo: true }));
     s.add(f.text(lbL[0], lbL[1], zor ? "m₁ = ?" : "m₁ = " + f.n(v.m1) + " " + uM, { a: lbL[2] || "middle", halo: true, cls: zor ? "b" : "" }));
     if (zor) s.add(f.text(lbR[0], lbR[1], "m₂ = " + f.n(v.m2) + " " + uM, { a: lbR[2] || "middle", halo: true }), f.text(332, 10, "M = " + f.n(v.M) + " " + uM, { a: "end", halo: true }));
