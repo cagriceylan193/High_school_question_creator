@@ -867,4 +867,7 @@ QB.curriculum({
   "fiz9-madde-oyuk-cisim-kolay": 0,  // Oyuk cisimde özkütle ve hacim: Maarif fizik programında yok (TYT)
   "fiz9-madde-dayaniklilik-oran-kolay": 0,  // Dayanıklılık (kesit/hacim): Maarif fizik programında yok (TYT)
   "fiz9-madde-esit-kutle-hacim-kolay": 0,  // Aynı kütle/hacimde özkütle karşılaştırması: Maarif fizik programında yok (TYT)
+  "fiz10-kaldirma-net-kuvvet-kolay": 9,  // FİZ.9.3.6 kaldırma kuvveti: sıvıda bırakılan cismin net kuvveti
+  "fiz10-kaldirma-sivi-karsilastirma-kolay": 9,  // FİZ.9.3.6 yüzen cisimle sıvı özkütlesi karşılaştırma
+  "fiz10-kaldirma-ip-gerilme-kolay": 9,  // FİZ.9.3.6 kaldırma kuvveti ve ip gerilmesi
 });

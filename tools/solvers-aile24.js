@@ -85,4 +85,30 @@ S["fiz9-madde-esit-kutle-hacim-kolay"] = (s) => {
   if (k === 4) { const A = 10, m = s.dX * A * s.hX; return m / (s.dY * A); }
   const V = s.mX / s.dX; return s.dY * V;
 };
+// --- 10 kaldırma kolay (#33): kuvvetleri SI birimlerinde (kg, m³, N) ayrı ayrı kurup dengeden çözer
+const SU = 1000, HAVA = 1.3;
+const kaldirma = (rho, Vm3) => rho * Vm3 * g, agirlik = (kg) => kg * g;
+S["fiz10-kaldirma-net-kuvvet-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1 || k === 2) { const V = s.V * 1e-6, m = s.d * 1000 * V; return Math.abs(agirlik(m) - kaldirma(SU, V)); }
+  if (k === 3) { const V = s.V, mKg = s.m * 1000; let su = 0; while (agirlik(mKg + su) < kaldirma(SU, V) - 1e-6) su += 1000; return su / 1000; }
+  if (k === 4) { const V = 1e-3, m = s.d * 1000 * V; return (kaldirma(SU, V) - agirlik(m)) / m; }
+  { const V = s.V / 1000; return (kaldirma(SU, V) - agirlik(s.M)) / g; }
+};
+S["fiz10-kaldirma-sivi-karsilastirma-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const G = kaldirma(SU, s.V1 * 1e-6); return G / (g * s.V2 * 1e-6) / 1000; }
+  if (k === 2) { const A = 2e-4, G = kaldirma(SU, A * s.h1 / 100); return G / (s.d * 1000 * g * A) * 100; }
+  if (k === 3) { const G = kaldirma(SU, s.Vr); return G / (s.ds * 1000 * g); }
+  if (k === 4) { const V = 1e-3, G = kaldirma(s.dX * 1000, V * s.p1 / 100); return G / (g * V * s.p2 / 100) / 1000; }
+  return kaldirma(s.d * 1000, s.V) / g / 1000;
+};
+S["fiz10-kaldirma-ip-gerilme-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kaldirma(SU, s.V) - agirlik(s.m);
+  if (k === 2) { const m = s.d * 1000 * s.V; return (agirlik(m) - kaldirma(SU, s.V)) / 1000; }
+  if (k === 3) return kaldirma(HAVA, s.V) - agirlik(s.m);
+  if (k === 4) return (kaldirma(SU, s.V) - agirlik(s.m)) / 2;
+  { const V = s.V * 1e-6, m = (kaldirma(SU, V) - s.T) / g; return m / V / 1000; }
+};
 module.exports = S;
