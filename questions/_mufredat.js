@@ -822,4 +822,5 @@ QB.curriculum({
   "fiz11-tork-merdiven-zor": 12,  // --maarif elle verildi (2026-12-07)
   // --- aile-20 (#23) ---
   "fiz11-vektor-yol-yer-degistirme-2b": 9,  // FİZ.9.2.4 vektörlerin toplanması
+  "fiz11-bagil-hiz-dik-yonler": 0,  // bağıl hız: Maarif programında yok (fiz11-bagil-hiz gibi)
 });

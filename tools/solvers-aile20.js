@@ -21,4 +21,18 @@ S["fiz11-vektor-yol-yer-degistirme-2b"] = (s) => {
   return boy([x, y]);
 };
 
+// bağıl hız: v_gözlenen − v_gözlemci (ya da yere göre bileşke) vektörleri açıkça kurulup büyüklüğü alınır (+x doğu, +y kuzey)
+S["fiz11-bagil-hiz-dik-yonler"] = (s) => {
+  const k = s.kurgu, a = s.a, b = s.b;
+  const v = {
+    1: [[b, 0], [0, a]],       // L doğuya (b), K kuzeye (a): L − K
+    2: [[0, b], [-a, 0]],      // L kuzeye (b), K batıya (a)
+    3: [[a, 0], [0, b]],       // bant doğuya + yolcu bant-göre kuzeye
+    4: [[0, -b], [a, 0]],      // damla aşağı (b) − tren doğuya (a)
+    5: [[0, a], [b, 0]],       // tekne kuzeye (a, suya göre) + akıntı doğuya (b)
+  }[k];
+  const topla = k === 3 || k === 5;
+  return boy(topla ? [v[0][0] + v[1][0], v[0][1] + v[1][1]] : [v[0][0] - v[1][0], v[0][1] - v[1][1]]);
+};
+
 module.exports = S;

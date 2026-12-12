@@ -708,7 +708,7 @@
     const T0 = QB.templates.length;
     const D2R = Math.PI / 180;
     const TX = "pick(p, 3, 4, 6, 8, 5, 12, 9, 12)", TY = "pick(p, 4, 3, 8, 6, 12, 5, 12, 9)", TR = "pick(p, 5, 5, 10, 10, 13, 13, 15, 15)"; // x² + y² = R²
-    const pusulaOk = (f, s, x, y) => s.add(f.arrow(x, y + 12, x, y - 14, "acc"), f.text(x, y - 24, FC(f, "K", "N", "N"), { cls: "mut", size: 11 }));
+    const pusulaOk = (f, s, x, y) => s.add(f.arrow(x, y + 12, x, y - 14, "acc"), f.text(x, y - 24, FC(f, "kuzey", "north", "Nord"), { cls: "mut", size: 10 }));
 
     // ---------- 1) fiz11-vektor-yol-yer-degistirme-2b (kolay): üç-dört parçalı yolda yer değiştirme büyüklüğü ----------
     const yolFig = (f, legs, unit, ikon) => {
@@ -796,6 +796,120 @@
             "A cyclist courier leaves point A and rides {b1} m north, {a1} m east, {b2} m south and finally {a2} m east to reach address B (figure). What is the magnitude of the courier's displacement from A, in m?",
             "Ein Fahrradkurier startet in Punkt A und fährt {b1} m nach Norden, {a1} m nach Osten, {b2} m nach Süden und zuletzt {a2} m nach Osten bis zur Adresse B (Abbildung). Wie groß ist der Betrag der Verschiebung des Kuriers gegenüber A, in m?")),
           steps: ay("{a1} + {a2}", "{b1} − {b2}", "m", false),
+        },
+      ],
+    });
+
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
+
+  // ---------- 2) fiz11-bagil-hiz-dik-yonler (kolay): birbirine dik hareketlerde bağıl hız ----------
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const pu = (f, s, x, y) => s.add(f.arrow(x, y + 12, x, y - 14, "acc"), f.text(x, y - 24, FC(f, "kuzey", "north", "Nord"), { cls: "mut", size: 10 }));
+    const lab = (f, ad, v, u) => ad + " = " + f.n(v) + " " + u;
+    // k1: kavşakta K (kuzeye) ve L (doğuya) araçları
+    const kavsakFig = (f, vK, vL, u) => {
+      const s = f.svg(340, 190), m = Math.max(vK, vL), lK = 78 * vK / m, lL = 96 * vL / m;
+      for (const x of [150, 190]) s.add(f.line(x, 8, x, 75, "thin"), f.line(x, 115, x, 182, "thin"));
+      for (const y of [75, 115]) s.add(f.line(8, y, 150, y, "thin"), f.line(190, y, 332, y, "thin"));
+      s.add(f.rect(160, 142, 20, 32, "obj", 3), f.text(170, 158, "K", { cls: "b", size: 12 }), f.arrow(170, 140, 170, 140 - lK, "acc"), f.text(196, 150, lab(f, "v_K", vK, u), { a: "start", halo: true }));
+      s.add(f.rect(24, 85, 32, 20, "obj", 3), f.text(40, 95, "L", { cls: "b", size: 12 }), f.arrow(58, 95, 58 + lL, 95, "acc"), f.text(58 + lL * 0.5, 80, lab(f, "v_L", vL, u), { halo: true }));
+      pu(f, s, 306, 44);
+      return s;
+    };
+    // k2: açık denizde iki gemi
+    const gemiFig = (f, vK, vL, u) => {
+      const s = f.svg(340, 190), m = Math.max(vK, vL), lK = 100 * vK / m, lL = 100 * vL / m;
+      s.add(f.simgeBuyuk("boat", 268, 70, 0.9), f.dashed(285, 70, 325, 70), f.arrow(250, 70, 250 - lK, 70, "acc"), f.text(250 - lK / 2, 52, lab(f, "v_K", vK, u), { halo: true }), f.text(268, 94, "K", { cls: "b", halo: true }));
+      s.add(f.simgeBuyuk("boat", 90, 150, 0.9), f.dashed(90, 163, 90, 183), f.arrow(90, 134, 90, 134 - lL, "acc"), f.text(98, 134 - lL / 2, lab(f, "v_L", vL, u), { a: "start", halo: true }), f.text(70, 158, "L", { cls: "b", halo: true }));
+      pu(f, s, 312, 118);
+      return s;
+    };
+    // k3: yürüyen bant ve enine yürüyen yolcu
+    const bantFig = (f, vB, vP, u) => {
+      const s = f.svg(340, 190), m = Math.max(vB, vP), lB = 130 * vB / m, lP = 70 * vP / m;
+      s.add(f.rect(30, 84, 280, 52, "obj"));
+      for (let x = 50; x < 300; x += 40) s.add(f.polyline([[x, 100], [x + 8, 110], [x, 120]], "thin"));
+      s.add(f.arrow(40, 70, 40 + lB, 70, "acc"), f.text(40 + lB / 2, 56, lab(f, "v_b", vB, u), { halo: true }));
+      s.add(f.simgeBuyuk("person", 170, 118, 0.7), f.arrow(204, 108, 204, 108 - lP, "acc"), f.text(212, 70, lab(f, "v_y", vP, u), { a: "start", halo: true }));
+      pu(f, s, 316, 50);
+      return s;
+    };
+    // k4: tren ve düşey yağmur
+    const yagmurFig = (f, vT, vY, u) => {
+      const s = f.svg(340, 190), m = Math.max(vT, vY), lT = 90 * vT / m, lY = 90 * vY / m;
+      s.add(f.line(10, 164, 330, 164, "ln thick"), f.simgeBuyuk("train", 80, 140, 1.1), f.arrow(130, 130, 130 + lT * 0.9, 130, "acc"), f.text(130 + lT * 0.45, 114, lab(f, "v_t", vT, u), { halo: true }));
+      for (const x of [215, 255, 295]) s.add(f.arrow(x, 24, x, 24 + lY, "acc"));
+      s.add(f.text(255, 24 + lY + 12, lab(f, "v_d", vY, u), { halo: true }));
+      return s;
+    };
+    // k5: nehirde tekne (kıyıdan bakan gözlemci)
+    const nehirFig = (f, vB, vA, u) => {
+      const s = f.svg(340, 190), m = Math.max(vB, vA), lB = 70 * vB / m, lA = 120 * vA / m;
+      s.add(f.line(12, 40, 328, 40, "ln thick"), f.line(12, 160, 328, 160, "ln thick"));
+      for (let x = 230; x < 320; x += 50) s.add(f.path(`M ${x} 130 q 6 -5 12 0 q 6 5 12 0`, "thin"));
+      s.add(f.simgeBuyuk("boat", 110, 140, 0.8), f.arrow(110, 122, 110, 122 - lB, "acc"), f.text(118, 122 - lB / 2, lab(f, "v_b", vB, u), { a: "start", halo: true }));
+      s.add(f.arrow(180, 90, 180 + lA, 90, "acc"), f.text(180 + lA / 2, 106, lab(f, "v_a", vA, u), { halo: true }));
+      pu(f, s, 312, 112);
+      return s;
+    };
+    const ad = (kim, u) => X((w) => [
+      w("Hızlar birbirine dik olduğundan " + kim[0] + " bileşke (bağıl) hızın büyüklüğü Pisagor ile bulunur: v = √({a}² + {b}²) = {R} " + u + ".",
+        "The velocities are perpendicular, so the magnitude of " + kim[1] + " is found with Pythagoras: v = √({a}² + {b}²) = {R} " + u + ".",
+        "Die Geschwindigkeiten stehen senkrecht aufeinander, daher folgt der Betrag " + kim[2] + " mit Pythagoras: v = √({a}² + {b}²) = {R} " + u + "."),
+      w("Hızları ya da hız farkını doğrudan toplamak/çıkarmak yalnız aynı doğrultuda geçerlidir; burada vektörlerin dik olduğu unutulmamalıdır.",
+        "Adding or subtracting the speeds directly is valid only along the same line; here the vectors are perpendicular.",
+        "Das direkte Addieren oder Subtrahieren der Beträge gilt nur auf einer Geraden; hier stehen die Vektoren senkrecht."),
+    ]);
+    const dis = ["a + b", "abs(a - b)", "max(a, b)", "min(a, b)"];
+    const tab = (...r) => (i) => "pick(p, " + r.map((x) => x[i]).join(", ") + ")";
+    const P4 = tab([3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10]);
+    QB.add({
+      id: "fiz11-bagil-hiz-dik-yonler", subject: "fizik", topic: "vektor", grade: 11, level: 1,
+      aile: "vektor-bagil-dik", outcome: "FİZ.9.2.4", beceri: ["FBAB10"],
+      unit: "m/s", decimals: 0,
+      scenarios: [
+        { // k1 kavşak, iki otomobil
+          vars: { p: { values: [1, 2, 3, 4] }, s: { values: [2, 3] }, a: "s * " + P4(0), b: "s * " + P4(1), R: "s * " + P4(2) },
+          unit: "m/s", answer: "R", distractors: dis, figure: (v, f) => kavsakFig(f, v.a, v.b, "m/s"),
+          text: X((w) => w("Bir kavşakta K otomobili kuzeye doğru {a} m/s, L otomobili doğuya doğru {b} m/s sabit süratle gidiyor (şekil). K'nin içindeki sürücüye göre L otomobilinin hızının büyüklüğü kaç m/s'dir?",
+            "At an intersection car K drives north at a constant {a} m/s and car L drives east at a constant {b} m/s (figure). What is the magnitude of the velocity of car L relative to the driver in K, in m/s?",
+            "An einer Kreuzung fährt Auto K mit konstant {a} m/s nach Norden und Auto L mit konstant {b} m/s nach Osten (Abbildung). Wie groß ist der Betrag der Geschwindigkeit von Auto L relativ zum Fahrer in K, in m/s?")),
+          steps: ad(["L'nin K'ye göre", "the velocity of L relative to K", "von L relativ zu K"], "m/s"),
+        },
+        { // k2 açık denizde iki gemi
+          vars: { p: { values: [1, 2] }, s: { values: [3, 5] }, a: "s * " + P4(0), b: "s * " + P4(1), R: "s * " + P4(2) },
+          unit: "km/h", answer: "R", distractors: dis, figure: (v, f) => gemiFig(f, v.a, v.b, "km/h"),
+          text: X((w) => w("Açık denizde K gemisi batıya doğru {a} km/h, L gemisi kuzeye doğru {b} km/h sabit süratle ilerliyor (şekil). K gemisinin kaptanına göre L gemisinin sürati kaç km/h'dir?",
+            "At sea, ship K sails west at a constant {a} km/h and ship L sails north at a constant {b} km/h (figure). What is the speed of ship L relative to the captain of ship K, in km/h?",
+            "Auf See fährt Schiff K mit konstant {a} km/h nach Westen und Schiff L mit konstant {b} km/h nach Norden (Abbildung). Wie groß ist die Geschwindigkeit von Schiff L relativ zum Kapitän von Schiff K, in km/h?")),
+          steps: ad(["L'nin K'ye göre", "the speed of L relative to K", "von L relativ zu K"], "km/h"),
+        },
+        { // k3 yürüyen bant
+          vars: { p: { values: [1, 2, 3, 4] }, a: "pick(p, 0.9, 1.2, 0.5, 1.2)", b: "pick(p, 1.2, 0.9, 1.2, 0.5)", R: "pick(p, 1.5, 1.5, 1.3, 1.3)" },
+          unit: "m/s", decimals: 1, answer: "R", distractors: dis, figure: (v, f) => bantFig(f, v.a, v.b, "m/s"),
+          text: X((w) => w("Bir havalimanında yürüyen bant yere göre {a} m/s sürati ile ilerliyor; bandın üzerindeki bir yolcu bant boyuna dik doğrultuda, banda göre {b} m/s sürati ile yürüyor (şekil). Yolcunun yere göre sürati kaç m/s'dir?",
+            "At an airport a moving walkway moves at {a} m/s relative to the ground; a passenger on it walks perpendicular to its length at {b} m/s relative to the walkway (figure). What is the passenger's speed relative to the ground, in m/s?",
+            "In einem Flughafen bewegt sich ein Laufband mit {a} m/s gegenüber dem Boden; ein Fahrgast darauf geht senkrecht zur Bandrichtung mit {b} m/s gegenüber dem Band (Abbildung). Wie groß ist die Geschwindigkeit des Fahrgastes gegenüber dem Boden, in m/s?")),
+          steps: ad(["yolcunun yere göre", "the passenger's velocity relative to the ground", "des Fahrgastes gegenüber dem Boden"], "m/s"),
+        },
+        { // k4 tren ve yağmur
+          vars: { p: { values: [1, 2, 3, 4] }, a: "pick(p, 12, 8, 15, 6)", b: "pick(p, 5, 6, 8, 8)", R: "pick(p, 13, 10, 17, 10)" },
+          unit: "m/s", answer: "R", distractors: dis, figure: (v, f) => yagmurFig(f, v.a, v.b, "m/s"),
+          text: X((w) => w("Düşey doğrultuda {b} m/s sürati ile düşen yağmur damlaları yatay raylarda {a} m/s sürati ile giden bir trenin penceresinden bakan yolcu tarafından gözleniyor (şekil). Yolcuya göre damlaların sürati kaç m/s'dir?",
+            "Raindrops fall vertically at {b} m/s and are observed by a passenger looking out of the window of a train moving at {a} m/s on horizontal rails (figure). What is the speed of the drops relative to the passenger, in m/s?",
+            "Regentropfen fallen senkrecht mit {b} m/s und werden von einem Fahrgast am Fenster eines mit {a} m/s auf waagerechten Schienen fahrenden Zuges beobachtet (Abbildung). Wie groß ist die Geschwindigkeit der Tropfen relativ zum Fahrgast, in m/s?")),
+          steps: ad(["damlaların yolcuya göre", "the drops relative to the passenger", "der Tropfen relativ zum Fahrgast"], "m/s"),
+        },
+        { // k5 nehirde tekne
+          vars: { p: { values: [1, 2, 3] }, a: "pick(p, 4, 12, 15)", b: "pick(p, 3, 5, 8)", R: "pick(p, 5, 13, 17)" },
+          unit: "m/s", answer: "R", distractors: dis, figure: (v, f) => nehirFig(f, v.a, v.b, "m/s"),
+          text: X((w) => w("Kıyıları paralel bir nehirde akıntı {b} m/s süratle akıyor; bir tekne akıntıya dik doğrultuda, suya göre {a} m/s sürati ile gidiyor (şekil). Kıyıda duran bir gözlemciye göre teknenin sürati kaç m/s'dir?",
+            "In a river with parallel banks the current flows at {b} m/s; a boat heads perpendicular to the current at {a} m/s relative to the water (figure). What is the boat's speed relative to an observer standing on the bank, in m/s?",
+            "In einem Fluss mit parallelen Ufern fließt die Strömung mit {b} m/s; ein Boot fährt senkrecht zur Strömung mit {a} m/s gegenüber dem Wasser (Abbildung). Wie groß ist die Geschwindigkeit des Bootes gegenüber einem Beobachter am Ufer, in m/s?")),
+          steps: ad(["teknenin kıyıya göre", "the boat's velocity relative to the bank", "des Bootes gegenüber dem Ufer"], "m/s"),
         },
       ],
     });
