@@ -65,4 +65,18 @@ S["fiz10-elektrostatik-yuk-korunumu-kolay"] = (s) => {
   const kayip = (s.q0 - s.q1) * 1e-9; return Math.round(kayip / 1.6e-19 / 1e10);                    // ·10¹⁰ elektron
 };
 
+// ---- 10 elektrostatik: özdeş kürelerin ortak dokunması — küre küre ikili dokunma dizisiyle (denge tekrarı) benzetilir ----
+// Birlikte dokunma = bir tel ağıyla bağlama: her adımda rastgele iki küre ortalamasını alır; yakınsama = ortak yük (yük korunumu).
+const yakinsat = (qs) => { const a = qs.slice(); for (let it = 0; it < 4000; it++) for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) { const m = (a[i] + a[j]) / 2; a[i] = m; a[j] = m; } return a[0]; };
+S["fiz10-elektrostatik-ozdes-kure-ortak-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yakinsat([s.A, s.B, s.C]);
+  if (k === 2) return yakinsat([s.A, s.B, s.C, 0]);
+  if (k === 3) { // ters: C'yi, ortak değerin F olmasını sağlayacak biçimde bisection ile bul
+    return bis((c) => yakinsat([s.A, s.B, c]), s.F, -1e3, 1e3);
+  }
+  if (k === 4) return yakinsat([s.A, s.B, s.C, s.D, s.E]);
+  return yakinsat([s.Q].concat(Array(s.n - 1).fill(0)));
+};
+
 module.exports = S;

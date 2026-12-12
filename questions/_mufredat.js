@@ -826,4 +826,5 @@ QB.curriculum({
   "fiz10-manyetizma-tel-kuvvet-ters-orta": 11,  // FİZ.11.2.8 manyetik alanda tele etki eden kuvvet (ters soru)
   "fiz10-elektrostatik-yuk-kuantumu-kolay": 0,  // elektriklenme Maarif programında yok (TYT)
   "fiz10-elektrostatik-yuk-korunumu-kolay": 0,  // elektriklenme Maarif programında yok (TYT)
+  "fiz10-elektrostatik-ozdes-kure-ortak-kolay": 0,  // elektriklenme Maarif programında yok (TYT)
 });
