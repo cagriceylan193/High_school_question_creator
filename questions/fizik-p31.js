@@ -36,10 +36,10 @@
           "In einem Labor führt ein langer Leiter senkrecht zur Blattebene einen konstanten Strom. Ein Magnetfeldsensor im Punkt P, r = {r} cm von der Achse entfernt, zeigt B = {B} μT an. Wie groß ist der Strom im Leiter in A? (μ₀ = 4π·10⁻⁷ T·m/A; nur dieser Leiter wird berücksichtigt.)")),
       },
       { // k2 yer altı kablosu: yüzeyde B ölçüldü → derinlik (m)
-        vars: { I: { values: [100, 200, 300, 400, 500] }, r: { values: [0.25, 0.5, 1, 2, 2.5, 4] }, B: "0.2 * I / r" },
+        vars: { I: { values: [100, 200, 300, 400, 500] }, r: { values: [0.5, 1, 2, 2.5, 4, 5] }, B: "0.2 * I / r" },
         where: ex("B"), unit: "m", decimals: 1,
         answer: "r", distractors: ["2 * pi * r", "r / (2 * pi)", "2 * r", "r / 2"],
-        figure: (v, f) => { const s = f.svg(300, 160); const y0 = 50, yk = y0 + 16 + 20 * v.r; s.add(f.ground(30, 270, y0), f.dot(150, y0, 4), f.text(166, y0 - 12, "P", { halo: true }), f.dikTel(150, yk, true), f.text(176, yk, "I = " + v.I + " A", { a: "start", halo: true }), f.dashed(150, y0 + 4, 150, yk - 11), f.dimV(110, y0, yk, "r = ?", true), f.text(150, 24, "B = " + f.n(v.B) + " μT", { halo: true })); return s; },
+        figure: (v, f) => { const s = f.svg(300, 160); const y0 = 50, yk = y0 + 16 + 16 * v.r; s.add(f.ground(30, 270, y0), f.dot(150, y0, 4), f.text(166, y0 - 12, "P", { halo: true }), f.dikTel(150, yk, true), f.text(176, yk, "I = " + v.I + " A", { a: "start", halo: true }), f.dashed(150, y0 + 4, 150, yk - 11), f.dimV(110, y0, yk, "r = ?", true), f.text(150, 24, "B = " + f.n(v.B) + " μT", { halo: true })); return s; },
         text: X((w) => w("Bir kentte yer altından geçen uzun ve düz bir elektrik kablosundan I = {I} A akım geçmektedir. Kablonun hemen üstündeki yer yüzeyi noktasında akımın manyetik alanı B = {B} μT ölçülüyor. Kablo yüzeyin kaç m altından geçmektedir? (μ₀ = 4π·10⁻⁷ T·m/A; yalnız bu kablo dikkate alınacak.)",
           "A long straight underground power cable carries I = {I} A. At the ground-surface point right above it, the magnetic field of the current is measured as B = {B} μT. How many metres below the surface does the cable run? (μ₀ = 4π·10⁻⁷ T·m/A; only this cable is considered.)",
           "Ein langes gerades Erdkabel führt I = {I} A. Am Punkt der Erdoberfläche direkt darüber wird das Magnetfeld des Stroms zu B = {B} μT gemessen. Wie viele Meter unter der Oberfläche verläuft das Kabel? (μ₀ = 4π·10⁻⁷ T·m/A; nur dieses Kabel wird berücksichtigt.)")),
