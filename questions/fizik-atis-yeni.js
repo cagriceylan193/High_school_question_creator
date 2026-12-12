@@ -535,6 +535,341 @@
     ],
   });
 
+  // ===================== K14 parti 19 (aile-22): 11 | atış kolay +3 =====================
+  // Yardımcı: yanıt yuvarlama eşliğinde çeldirici denetimi (f = 1, 10, 100: gösterilen ondalık basamak çarpanı)
+  const DWf = (ans, ds, f) => {
+    const w = [`abs(${f} * (${ans}) - round(${f} * (${ans}))) < 0.000001`, ...ds.map((d) => `round(${f} * (${ans})) != round(${f} * (${d}))`)];
+    for (let i = 0; i < ds.length; i++) for (let j = i + 1; j < ds.length; j++) w.push(`round(${f} * (${ds[i]})) != round(${f} * (${ds[j]}))`);
+    return w;
+  };
+  const SINCOS = L3("sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8", "sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8", "sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8");
+
+  // ---------- Aile "atis-egik-sure" (11 | atis, kolay): eğik atışta havada kalma süresi — T = 2·v₀ᵧ/g ----------
+  {
+    const pxR = (Rm) => Math.max(80, Math.min(246, 60 + 0.8 * Rm));
+    // vᵧ–t grafiği: eksenler, doğru çizgi, t_tepe işareti
+    const vyGrafik = (f, tt) => {
+      const s = f.svg(340, 172), y0 = 90, sc = 40, x0 = 56, ex = x0 + sc * tt * 1.45;
+      s.add(f.arrow(x0, 150, x0, 16, "ln", 8), f.arrow(x0 - 8, y0, 322, y0, "ln", 8), f.text(x0 + 8, 14, "vᵧ", { a: "start", halo: true }), f.text(322, y0 - 12, "t (s)", { a: "end", halo: true }),
+        f.line(x0, y0 - 62, ex, y0 + 62 * 0.45, "plot"), f.dot(x0 + sc * tt, y0, 3.5), f.line(x0 + sc * tt, y0 - 5, x0 + sc * tt, y0 + 5, "ln"),
+        f.text(x0 + sc * tt + 8, y0 - 12, f.$("tt") + " s", { a: "start", halo: true }), f.text(x0 - 6, y0 + 12, "0", { a: "end", cls: "mut", halo: true }));
+      return s;
+    };
+    QB.add({
+      id: "fiz11-atis-egik-ucus-suresi", subject: "fizik", topic: "atis", grade: 11, level: 1,
+      aile: "atis-egik-sure", unit: "s", decimals: 1, celdiriciIsaret: true,
+      scenarios: [
+        { // k1 futbol topu: v₀ ve açı verilir
+          vars: { k: { values: [0, 1] }, ang: "37 + 16 * k", sn: "0.6 + 0.2 * k", v0: { values: [10, 15, 20, 25, 30, 50] } },
+          where: DWf("2 * v0 * sn / 10", ["v0 * sn / 10", "2 * v0 * (0.8 - 0.2 * k) / 10", "2 * v0 / 10", "4 * v0 * sn / 10"], 10),
+          answer: "2 * v0 * sn / 10",
+          distractors: ["v0 * sn / 10", "2 * v0 * (0.8 - 0.2 * k) / 10", "2 * v0 / 10", "4 * v0 * sn / 10"],
+          figure: (v, f) => {
+            const s = f.svg(340, 172);
+            s.add(f.atisYorungesi({ x0: 56, yb: 140, R: pxR(v.v0 * v.v0 * 2 * v.sn * (v.k ? 0.6 : 0.8) / 10), aci: v.ang, vek: [{ t: 0, tur: "v" }], adAci: v.ang + "°" }), f.kisi(30, 140, 34, 1), f.text(14, 84, "v₀ = " + f.$("v0") + " m/s", { a: "start", cls: "b", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir futbolcu, yerdeki topa vurarak topu yatayla {ang}° açı yapacak biçimde {v0} m/s hızla havaya gönderiyor. Top, vurulduktan kaç saniye sonra yere düşer? (Hava direnci önemsiz, g = 10 m/s²; {SC})",
+            "A footballer kicks a ball lying on the ground so that it leaves at {v0} m/s at {ang}° above the horizontal. How many seconds after the kick does the ball land? (Ignore air resistance; g = 10 m/s²; {SC})",
+            "Ein Fußballspieler schießt einen am Boden liegenden Ball mit {v0} m/s unter {ang}° zur Waagerechten ab. Wie viele Sekunden nach dem Schuss landet der Ball? (Luftwiderstand vernachlässigen; g = 10 m/s²; {SC})").replace("{SC}", w(SINCOS.tr, SINCOS.en, SINCOS.de))),
+          steps: X((w) => [
+            w("Düşey bileşen: v₀ᵧ = v₀·sin{ang}° = {v0}·{sn} = {=v0*sn:1} m/s.", "Vertical component: v₀ᵧ = v₀·sin{ang}° = {v0}·{sn} = {=v0*sn:1} m/s.", "Vertikale Komponente: v₀ᵧ = v₀·sin{ang}° = {v0}·{sn} = {=v0*sn:1} m/s."),
+            w("Aynı seviyeye dönüş süresi T = 2·v₀ᵧ/g = 2·{=v0*sn:1}/10 = {=2*v0*sn/10:1} s.", "Time to return to the same level: T = 2·v₀ᵧ/g = 2·{=v0*sn:1}/10 = {=2*v0*sn/10:1} s.", "Zeit bis zur Rückkehr auf dieselbe Höhe: T = 2·v₀ᵧ/g = 2·{=v0*sn:1}/10 = {=2*v0*sn/10:1} s."),
+          ]),
+        },
+        { // k2 golf topu: bileşenler verilir
+          vars: { vx: { values: [10, 15, 20, 25] }, vy: { values: [5, 10, 15, 20, 25, 30, 35] } },
+          where: DWf("2 * vy / 10", ["vy / 10", "2 * vx / 10", "(vx + vy) / 10", "2 * sqrt(vx * vx + vy * vy) / 10"], 10),
+          answer: "2 * vy / 10",
+          distractors: ["vy / 10", "2 * vx / 10", "(vx + vy) / 10", "2 * sqrt(vx * vx + vy * vy) / 10"],
+          figure: (v, f) => {
+            const s = f.svg(340, 172), ang = Math.atan2(v.vy, v.vx) * 180 / Math.PI, x0 = 100, yb = 140, K = 44, ky = K * v.vy / v.vx, kc = Math.min(1, 100 / ky);
+            s.add(f.atisYorungesi({ x0, yb, R: pxR(2 * v.vx * v.vy / 10) * 0.9, aci: ang }), f.arrow(x0, yb, x0 + K * kc, yb, "ln", 7), f.arrow(x0, yb, x0, yb - ky * kc, "ln", 7), f.arrow(x0, yb, x0 + K * kc, yb - ky * kc, "acc", 8),
+              f.text(x0 + K * kc + 8, yb - 9, "vₓ = " + f.$("vx") + " m/s", { a: "start", cls: "b", halo: true }), f.text(x0 - 6, yb - ky * kc / 2, "vᵧ = " + f.$("vy") + " m/s", { a: "end", cls: "b", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir golfçü, çimdeki topa vuruyor; topun ilk hızının yatay bileşeni {vx} m/s, düşey bileşeni {vy} m/s oluyor. Top, vuruştan kaç saniye sonra yere düşer? (Çimen düzdür; hava direnci önemsiz, g = 10 m/s²)",
+            "A golfer hits a ball on the grass; the horizontal component of its initial velocity is {vx} m/s and the vertical component is {vy} m/s. How many seconds after the stroke does the ball land? (The grass is level; ignore air resistance; g = 10 m/s²)",
+            "Ein Golfer schlägt einen Ball auf dem Rasen; die horizontale Komponente der Anfangsgeschwindigkeit beträgt {vx} m/s, die vertikale {vy} m/s. Wie viele Sekunden nach dem Schlag landet der Ball? (Der Rasen ist eben; Luftwiderstand vernachlässigen; g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Havada kalma süresini yalnızca düşey bileşen belirler; yatay bileşen süreyi etkilemez.", "Only the vertical component determines the time in the air; the horizontal component does not affect it.", "Die Flugdauer wird nur von der vertikalen Komponente bestimmt; die horizontale Komponente beeinflusst sie nicht."),
+            w("T = 2·v₀ᵧ/g = 2·{vy}/10 = {=2*vy/10:1} s.", "T = 2·v₀ᵧ/g = 2·{vy}/10 = {=2*vy/10:1} s.", "T = 2·v₀ᵧ/g = 2·{vy}/10 = {=2*vy/10:1} s."),
+          ]),
+        },
+        { // k3 fıskiye jeti: en yüksek nokta verilir
+          vars: { H: { values: [5, 20, 45, 80, 125, 180] } },
+          where: DWf("2 * sqrt(H / 5)", ["sqrt(H / 5)", "2 * H / 10", "2 * sqrt(H / 10)", "H / 2"], 10),
+          answer: "2 * sqrt(H / 5)",
+          distractors: ["sqrt(H / 5)", "2 * H / 10", "2 * sqrt(H / 10)", "H / 2"],
+          figure: (v, f) => {
+            const s = f.svg(340, 172);
+            s.add(f.atisYorungesi({ x0: 56, yb: 140, R: pxR(4 * v.H), aci: 45, olcuH: "H = " + f.$("H") + " m" }), f.rect(40, 134, 16, 6, "obj", 1), f.text(48, 152, FC(f, "fıskiye", "nozzle", "Düse"), { cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir süs havuzundaki fıskiyeden eğik olarak fırlayan su tanecikleri, ağız seviyesinden en fazla {H} m yükseğe çıkıp ağız ile aynı seviyedeki havuz yüzeyine düşüyor. Bir su taneciği, ağızdan çıktıktan kaç saniye sonra havuza düşer? (Hava direnci önemsiz, g = 10 m/s²)",
+            "Water drops leaving a decorative pool's nozzle at an angle rise at most {H} m above the nozzle and fall on the pool surface at the nozzle's level. How many seconds after leaving the nozzle does a drop land in the pool? (Ignore air resistance; g = 10 m/s²)",
+            "Wassertropfen, die schräg aus der Düse eines Zierbrunnens spritzen, steigen höchstens {H} m über die Düse und fallen auf die Beckenfläche in Höhe der Düse. Wie viele Sekunden nach dem Verlassen der Düse fällt ein Tropfen ins Becken? (Luftwiderstand vernachlässigen; g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Tepeye çıkış, serbest düşmenin tersidir: H = ½·g·t² → t = √(2H/g) = √(2·{H}/10) = {=sqrt(H/5):1} s.", "Rising to the top is free fall in reverse: H = ½·g·t² → t = √(2H/g) = √(2·{H}/10) = {=sqrt(H/5):1} s.", "Der Aufstieg zum Scheitel ist ein umgekehrter freier Fall: H = ½·g·t² → t = √(2H/g) = √(2·{H}/10) = {=sqrt(H/5):1} s."),
+            w("Çıkış ve iniş süreleri eşittir: T = 2t = {=2*sqrt(H/5):1} s.", "Rise and fall take equal times: T = 2t = {=2*sqrt(H/5):1} s.", "Aufstieg und Abstieg dauern gleich lang: T = 2t = {=2*sqrt(H/5):1} s."),
+          ]),
+        },
+        { // k4 Ay'da golf topu
+          vars: { v0: { values: [4, 8, 12, 16, 24, 32] } },
+          where: DWf("v0 / 1.6", ["v0 / 10", "v0 / 3.2", "v0 * 0.866 / 1.6", "v0 / 0.8"], 10),
+          answer: "v0 / 1.6",
+          distractors: ["v0 / 10", "v0 / 3.2", "v0 * 0.866 / 1.6", "v0 / 0.8"],
+          figure: (v, f) => {
+            const s = f.svg(340, 172);
+            s.add(f.atisYorungesi({ x0: 56, yb: 140, R: 230, aci: 30, vek: [{ t: 0, tur: "v" }], adAci: "30°" }), f.insan(30, 140, ""), f.text(70, 84, "v₀ = " + f.$("v0") + " m/s", { a: "start", cls: "b", halo: true }), f.text(326, 14, "g = " + f.n(1.6, 1) + " m/s²", { a: "end", cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Ay yüzeyinde (g = 1,6 m/s²) bir astronot golf topuna vuruyor; top yatayla 30° açı yapacak biçimde {v0} m/s hızla ayrılıyor. Top, vuruştan kaç saniye sonra yüzeye iner? (Yüzey düzdür; sin 30° = 0,5)",
+            "On the Moon's surface (g = 1.6 m/s²) an astronaut hits a golf ball; it leaves at {v0} m/s at 30° above the horizontal. How many seconds after the stroke does the ball come down to the surface? (The surface is level; sin 30° = 0.5)",
+            "Auf der Mondoberfläche (g = 1,6 m/s²) schlägt ein Astronaut einen Golfball; er verlässt den Schläger mit {v0} m/s unter 30° zur Waagerechten. Wie viele Sekunden nach dem Schlag landet der Ball auf der Oberfläche? (Die Oberfläche ist eben; sin 30° = 0,5)")),
+          steps: X((w) => [
+            w("v₀ᵧ = v₀·sin30° = {v0}·0,5 = {=v0/2:1} m/s.", "v₀ᵧ = v₀·sin30° = {v0}·0.5 = {=v0/2:1} m/s.", "v₀ᵧ = v₀·sin30° = {v0}·0,5 = {=v0/2:1} m/s."),
+            w("T = 2·v₀ᵧ/g_Ay = 2·{=v0/2:1}/1,6 = {=v0/1.6:1} s.", "T = 2·v₀ᵧ/g_Moon = 2·{=v0/2:1}/1.6 = {=v0/1.6:1} s.", "T = 2·v₀ᵧ/g_Mond = 2·{=v0/2:1}/1,6 = {=v0/1.6:1} s."),
+          ]),
+        },
+        { // k5 vᵧ–t grafiği
+          vars: { tt: { values: [0.5, 1, 1.5, 2, 2.5, 3] } },
+          where: DWf("2 * tt", ["tt", "tt / 2", "4 * tt", "2 * tt + 1"], 10),
+          answer: "2 * tt",
+          distractors: ["tt", "tt / 2", "4 * tt", "2 * tt + 1"],
+          figure: (v, f) => vyGrafik(f, v.tt),
+          text: X((w) => w("Yerden eğik atılan bir cismin düşey hız bileşeninin (vᵧ) zamanla değişimi grafikte verilmiştir; vᵧ, atıldıktan {tt} s sonra sıfır oluyor. Cisim, atıldığı seviyedeki yere kaç saniye sonra düşer? (Hava direnci önemsiz)",
+            "The graph shows how the vertical velocity component (vᵧ) of an object thrown obliquely from the ground changes with time; vᵧ becomes zero {tt} s after the throw. How many seconds after the throw does the object land on the level it was thrown from? (Ignore air resistance)",
+            "Das Diagramm zeigt die vertikale Geschwindigkeitskomponente (vᵧ) eines vom Boden schräg geworfenen Körpers über der Zeit; vᵧ wird {tt} s nach dem Wurf null. Wie viele Sekunden nach dem Wurf landet der Körper wieder auf der Abwurfhöhe? (Luftwiderstand vernachlässigen)")),
+          steps: X((w) => [
+            w("vᵧ = 0 olduğu an yörüngenin en yüksek noktasıdır: t_tepe = {tt} s.", "vᵧ = 0 marks the top of the path: t_top = {tt} s.", "vᵧ = 0 kennzeichnet den Scheitel der Bahn: t_Scheitel = {tt} s."),
+            w("Çıkış ve iniş süreleri eşit olduğundan T = 2·t_tepe = {=2*tt:1} s.", "Rise and fall take equal times, so T = 2·t_top = {=2*tt:1} s.", "Aufstieg und Abstieg dauern gleich lang, also T = 2·t_Scheitel = {=2*tt:1} s."),
+          ]),
+        },
+      ],
+    });
+  }
+
+  // ---------- Aile "atis-strobo" (11 | atis, kolay): eşit zaman aralıklı (stroboskop) düşey yer değiştirmeler 1 : 3 : 5 : 7 … ----------
+  // Model: sıfır ilk düşey hızla serbest düşen / yatay atılan cismin ardışık eşit aralıklarındaki düşey alçalma dₙ = (2n − 1)·d₁; ilk n aralıkta toplam n²·d₁.
+  {
+    // düşey ölçek c px/d₁; yatay atış karelerini çizer (i = 0..N): x sabit adım, y = y0 + c·i²
+    const stroboYatay = (f, o) => {
+      const s = f.svg(340, 172), c = 5.2, y0 = 30, X0 = 30, DX = 38, N = 5, yi = (i) => y0 + c * i * i, xi = (i) => X0 + DX * i, rx = 262;
+      s.add(f.line(rx, y0, rx, yi(N), "ln"));
+      if (!o.dron) s.add(f.line(4, y0 + 6, X0 - 2, y0 + 6, "ln thick"), f.line(10, y0 + 6, 10, y0 + 40, "ln"));
+      for (let i = 0; i <= N; i++) s.add(f.dashed(xi(i), yi(i), rx + 6, yi(i)), f.circle(xi(i), yi(i), 4.5));
+      s.add(f.polyline(Array.from({ length: 41 }, (_, j) => [xi(N * j / 40), yi(N * j / 40)]), "dash"));
+      if (o.ilk) s.add(f.text(rx + 10, (yi(0) + yi(1)) / 2, o.ilk, { a: "start", cls: "b", halo: true }));
+      if (o.son) s.add(f.text(rx + 10, (yi(o.n - 1) + yi(o.n)) / 2, o.son, { a: "start", cls: "b", halo: true }));
+      if (o.dx) s.add(f.dimH(xi(0), xi(1), 8, "", false, true), f.text(xi(1) + 8, 8, o.dx, { a: "start", cls: "b", halo: true }));
+      if (o.dron) s.add(...[0, 1, 2, 3, 4, 5].map((i) => f.dron(xi(i), y0 - 16, "")), ...[1, 2, 3, 4, 5].map((i) => f.dashed(xi(i), y0 - 12, xi(i), yi(i) - 5)));
+      if (o.vurgu) s.add(f.line(xi(o.n - 1), yi(o.n - 1), xi(o.n), yi(o.n), "acc"), f.text((xi(o.n - 1) + xi(o.n)) / 2 - 8, (yi(o.n - 1) + yi(o.n)) / 2 + 14, "?", { cls: "b", halo: true }));
+      return s;
+    };
+    // düşey düşüş: top sütunu + sağda cetvel
+    const stroboDusey = (f, o) => {
+      const s = f.svg(340, 172), c = 5.6, y0 = 14, N = 5, yi = (i) => y0 + c * i * i, cx = 120, rx = 190;
+      s.add(f.line(rx, y0, rx, yi(N), "ln thick"));
+      for (let i = 0; i <= N; i++) s.add(f.line(rx - 6, yi(i), rx + 6, yi(i), "ln"), f.dashed(cx, yi(i), rx - 6, yi(i)), f.circle(cx, yi(i), 3));
+      if (o.ilk) s.add(f.text(rx + 12, (yi(0) + yi(1)) / 2, o.ilk, { a: "start", cls: "b", halo: true }));
+      if (o.toplam) s.add(f.dimV(cx - 26, yi(0), yi(o.n), o.toplam, true, true));
+      if (o.T) s.add(f.text(rx + 12, 80, o.T, { a: "start", cls: "mut", halo: true }));
+      if (o.yuzey) s.add(f.zemin("plain", cx - 60, rx + 20, 160));
+      if (o.ek) s.add(o.ek);
+      return s;
+    };
+    QB.add({
+      id: "fiz11-atis-strobo-aralik", subject: "fizik", topic: "atis", grade: 11, level: 1,
+      aile: "atis-strobo", unit: "cm", decimals: 0, celdiriciIsaret: true,
+      scenarios: [
+        { // k1 masa kenarından yatay yuvarlanan bilye: n. aralıktaki alçalma
+          vars: { n: { values: [3, 4, 5] }, d1: { values: [5, 10, 15, 20] } },
+          where: DWf("(2 * n - 1) * d1", ["n * d1", "n * n * d1", "(2 * n + 1) * d1", "2 * n * d1"], 1),
+          answer: "(2 * n - 1) * d1",
+          distractors: ["n * d1", "n * n * d1", "(2 * n + 1) * d1", "2 * n * d1"],
+          figure: (v, f) => stroboYatay(f, { n: v.n, ilk: "d₁ = " + f.$("d1") + " cm", son: "?" }),
+          text: X((w) => w("Bir bilye masa kenarından yatay yuvarlanarak havaya çıkıyor; hareketi, eşit zaman aralıklarıyla flaş yapan bir stroboskopla fotoğraflanıyor. Bilye, ilk aralıkta düşey doğrultuda {d1} cm alçalıyor. Bilye {n}. aralıkta düşey doğrultuda kaç cm alçalır? (Bilye henüz yere çarpmamıştır; hava direnci önemsiz)",
+            "A marble rolls off the edge of a table horizontally; its motion is photographed with a stroboscope flashing at equal time intervals. In the first interval the marble drops {d1} cm vertically. How many cm does it drop vertically in interval number {n}? (The marble has not hit the floor yet; ignore air resistance)",
+            "Eine Murmel rollt waagerecht über die Tischkante; ihre Bewegung wird mit einem in gleichen Zeitabständen blitzenden Stroboskop fotografiert. Im ersten Intervall sinkt die Murmel senkrecht um {d1} cm. Um wie viele cm sinkt sie im {n}. Intervall senkrecht? (Die Murmel ist noch nicht am Boden; Luftwiderstand vernachlässigen)")),
+          steps: X((w) => [
+            w("Düşey hareket ilk hızsız serbest düşmedir: eşit aralıklarda alçalmalar 1 : 3 : 5 : 7 … oranındadır.", "The vertical motion is free fall from rest: drops in equal intervals are in the ratio 1 : 3 : 5 : 7 …", "Die vertikale Bewegung ist ein freier Fall aus der Ruhe: die Absenkungen in gleichen Intervallen verhalten sich wie 1 : 3 : 5 : 7 …"),
+            w("{n}. aralık: d = (2·{n} − 1)·d₁ = {=2*n-1}·{d1} = {=(2*n-1)*d1} cm.", "Interval {n}: d = (2·{n} − 1)·d₁ = {=2*n-1}·{d1} = {=(2*n-1)*d1} cm.", "{n}. Intervall: d = (2·{n} − 1)·d₁ = {=2*n-1}·{d1} = {=(2*n-1)*d1} cm."),
+          ]),
+        },
+        { // k2 serbest düşen top: ilk n aralıktaki toplam
+          vars: { n: { values: [4, 5] }, d1: { values: [5, 10, 15, 20] } },
+          where: DWf("n * n * d1", ["n * d1", "(2 * n - 1) * d1", "2 * n * d1", "n * (n + 1) * d1 / 2"], 1),
+          answer: "n * n * d1",
+          distractors: ["n * d1", "(2 * n - 1) * d1", "2 * n * d1", "n * (n + 1) * d1 / 2"],
+          figure: (v, f) => stroboDusey(f, { n: v.n, ilk: "d₁ = " + f.$("d1") + " cm", toplam: "?" }),
+          text: X((w) => w("Serbest bırakılan bir top, bir cetvelin yanında düşerken eşit zaman aralıklarıyla flaş yapan bir stroboskopla fotoğraflanıyor. Top, ilk aralıkta {d1} cm düşüyor. Top, bırakıldığı andan itibaren ilk {n} aralıkta toplam kaç cm düşer? (Hava direnci önemsiz)",
+            "A ball released from rest is photographed beside a ruler by a stroboscope flashing at equal time intervals as it falls. In the first interval it falls {d1} cm. How many cm does it fall in total during the first {n} intervals after release? (Ignore air resistance)",
+            "Ein aus der Ruhe losgelassener Ball wird beim Fallen neben einem Lineal von einem in gleichen Zeitabständen blitzenden Stroboskop fotografiert. Im ersten Intervall fällt er {d1} cm. Wie viele cm fällt er in den ersten {n} Intervallen nach dem Loslassen insgesamt? (Luftwiderstand vernachlässigen)")),
+          steps: X((w) => [
+            w("Serbest düşmede h = ½·g·t² olduğundan eşit aralıklarda toplam yol n² ile orantılıdır: 1 : 4 : 9 : 16 …", "In free fall h = ½·g·t², so the total distance after equal intervals is proportional to n²: 1 : 4 : 9 : 16 …", "Beim freien Fall gilt h = ½·g·t²; der Gesamtweg nach gleichen Intervallen ist proportional zu n²: 1 : 4 : 9 : 16 …"),
+            w("h = {n}²·d₁ = {=n*n}·{d1} = {=n*n*d1} cm.", "h = {n}²·d₁ = {=n*n}·{d1} = {=n*n*d1} cm.", "h = {n}²·d₁ = {=n*n}·{d1} = {=n*n*d1} cm."),
+          ]),
+        },
+        { // k3 ters: hareketli drondan bırakılan paket; n. aralıktaki alçalmadan ilk aralık
+          vars: { n: { values: [3, 4, 5] }, d1: { values: [4, 6, 8, 10] }, dn: "(2 * n - 1) * d1" },
+          where: DWf("d1", ["dn / n", "dn / (n * n)", "dn / (2 * n)", "dn / (n + 1)"], 10),
+          answer: "d1",
+          distractors: ["dn / n", "dn / (n * n)", "dn / (2 * n)", "dn / (n + 1)"],
+          figure: (v, f) => stroboYatay(f, { n: v.n, son: "d" + ["", "", "₂", "₃", "₄", "₅"][v.n] + " = " + f.$("dn") + " cm", ilk: "?", dron: true }),
+          text: X((w) => w("Yatayda sabit hızla uçan bir dron, hareketi sırasında bir paketi bırakıyor; paketin hareketi, eşit zaman aralıklı stroboskop fotoğrafıyla inceleniyor. Paketin {n}. aralıkta düşey doğrultudaki alçalması {dn} cm ölçülüyor. Paketin ilk aralıktaki düşey alçalması kaç cm'dir? (Hava direnci önemsiz)",
+            "A drone flying horizontally at constant speed releases a package; the package's motion is studied with a stroboscopic photo taken at equal time intervals. The vertical drop of the package in interval number {n} is measured as {dn} cm. How many cm is the package's vertical drop in the first interval? (Ignore air resistance)",
+            "Eine waagerecht mit konstanter Geschwindigkeit fliegende Drohne lässt ein Paket fallen; die Bewegung des Pakets wird mit einem Stroboskopfoto in gleichen Zeitabständen untersucht. Die senkrechte Absenkung des Pakets im {n}. Intervall beträgt {dn} cm. Wie viele cm beträgt die senkrechte Absenkung im ersten Intervall? (Luftwiderstand vernachlässigen)")),
+          steps: X((w) => [
+            w("Düşey alçalmalar 1 : 3 : 5 : 7 … oranındadır: dₙ = (2n − 1)·d₁.", "The vertical drops are in the ratio 1 : 3 : 5 : 7 …: dₙ = (2n − 1)·d₁.", "Die senkrechten Absenkungen verhalten sich wie 1 : 3 : 5 : 7 …: dₙ = (2n − 1)·d₁."),
+            w("d₁ = dₙ / (2n − 1) = {dn} / {=2*n-1} = {d1} cm.", "d₁ = dₙ / (2n − 1) = {dn} / {=2*n-1} = {d1} cm.", "d₁ = dₙ / (2n − 1) = {dn} / {=2*n-1} = {d1} cm."),
+          ]),
+        },
+        { // k4 yatay + düşey birlikte: n. aralıktaki yer değiştirmenin büyüklüğü
+          vars: { t: { values: [0, 1] }, k: { values: [2, 3, 4, 5] }, n: "3 + t", dx: "12 * (1 + t) * k" },
+          where: DWf("(13 + 12 * t) * k", ["dx", "dx + (2 * n - 1) * k", "sqrt(dx * dx + n * n * k * k)", "sqrt(dx * dx + k * k)"], 10),
+          answer: "(13 + 12 * t) * k",
+          distractors: ["dx", "dx + (2 * n - 1) * k", "sqrt(dx * dx + n * n * k * k)", "sqrt(dx * dx + k * k)"],
+          figure: (v, f) => stroboYatay(f, { n: v.n, dx: f.$("dx") + " cm", ilk: "d₁ = " + f.$("k") + " cm", vurgu: true }),
+          text: X((w) => w("Bir bilye masa kenarından yatay atılıyor ve eşit zaman aralıklı stroboskop fotoğrafı çekiliyor. Ardışık iki flaş arasında bilyenin yatay yer değiştirmesi her aralıkta {dx} cm, ilk aralıktaki düşey alçalması {k} cm'dir. Bilyenin {n}. aralıktaki yer değiştirmesinin büyüklüğü kaç cm'dir? (Hava direnci önemsiz)",
+            "A marble is launched horizontally from a table edge and photographed stroboscopically at equal time intervals. Between consecutive flashes its horizontal displacement is {dx} cm in every interval, and its vertical drop in the first interval is {k} cm. What is the magnitude of the marble's displacement in interval number {n}, in cm? (Ignore air resistance)",
+            "Eine Murmel wird waagerecht von einer Tischkante abgeworfen und stroboskopisch in gleichen Zeitabständen fotografiert. Zwischen aufeinanderfolgenden Blitzen beträgt ihre horizontale Verschiebung in jedem Intervall {dx} cm, ihre senkrechte Absenkung im ersten Intervall {k} cm. Wie groß ist der Betrag der Verschiebung der Murmel im {n}. Intervall in cm? (Luftwiderstand vernachlässigen)")),
+          steps: X((w) => [
+            w("{n}. aralıkta düşey alçalma: dy = (2·{n} − 1)·d₁ = {=2*n-1}·{k} = {=(2*n-1)*k} cm; yatay yer değiştirme dx = {dx} cm.", "Vertical drop in interval {n}: dy = (2·{n} − 1)·d₁ = {=2*n-1}·{k} = {=(2*n-1)*k} cm; horizontal displacement dx = {dx} cm.", "Senkrechte Absenkung im {n}. Intervall: dy = (2·{n} − 1)·d₁ = {=2*n-1}·{k} = {=(2*n-1)*k} cm; horizontale Verschiebung dx = {dx} cm."),
+            w("Yer değiştirmenin büyüklüğü: √(dx² + dy²) = √({dx}² + {=(2*n-1)*k}²) = {=(13+12*t)*k:1} cm.", "Magnitude of the displacement: √(dx² + dy²) = √({dx}² + {=(2*n-1)*k}²) = {=(13+12*t)*k:1} cm.", "Betrag der Verschiebung: √(dx² + dy²) = √({dx}² + {=(2*n-1)*k}²) = {=(13+12*t)*k:1} cm."),
+          ]),
+        },
+        { // k5 ters: yerçekimi ivmesini bulma
+          vars: { g: { values: [1.6, 1.8, 3.7, 8.9, 9.8, 24.8] }, T: { values: [0.1, 0.2] }, d1: "50 * g * T * T" },
+          unit: "m/s²", decimals: 1,
+          where: DWf("g", ["d1 / (T * T) / 100", "4 * d1 / (T * T) / 100", "2 * d1 / T / 100", "d1 / 100 / T / 2"], 10),
+          answer: "g",
+          distractors: ["d1 / (T * T) / 100", "4 * d1 / (T * T) / 100", "2 * d1 / T / 100", "d1 / 100 / T / 2"],
+          figure: (v, f) => stroboDusey(f, { n: 1, ilk: "d₁ = " + f.$("d1") + " cm", T: FC(f, "flaşlar arası", "between flashes", "zw. Blitzen") + ": " + f.$("T") + " s", yuzey: true }),
+          text: X((w) => w("Bir gezegen yüzeyinde serbest bırakılan bir cismin stroboskop fotoğrafında, ardışık flaşlar arasındaki süre {T} s ve cismin ilk aralıkta aldığı yol {d1} cm olarak ölçülüyor. Bu gezegenin yüzeyindeki yerçekimi ivmesi kaç m/s²'dir? (Gezegenin atmosferi yoktur; cisim ilk anda durgundur)",
+            "In a stroboscopic photo of an object released from rest on a planet's surface, the time between consecutive flashes is {T} s and the distance the object covers in the first interval is {d1} cm. What is the gravitational acceleration on this planet's surface, in m/s²? (The planet has no atmosphere; the object starts at rest)",
+            "Auf einem Stroboskopfoto eines auf einer Planetenoberfläche aus der Ruhe losgelassenen Körpers beträgt die Zeit zwischen aufeinanderfolgenden Blitzen {T} s, und der im ersten Intervall zurückgelegte Weg {d1} cm. Wie groß ist die Fallbeschleunigung auf der Oberfläche dieses Planeten in m/s²? (Der Planet hat keine Atmosphäre; der Körper startet aus der Ruhe)")),
+          steps: X((w) => [
+            w("Durgun başlayan cisim için d₁ = ½·g·T² → g = 2·d₁ / T².", "For a body starting at rest d₁ = ½·g·T² → g = 2·d₁ / T².", "Für einen Körper, der aus der Ruhe startet, gilt d₁ = ½·g·T² → g = 2·d₁ / T²."),
+            w("g = 2·({d1}/100) / {T}² = {=g:1} m/s².", "g = 2·({d1}/100) / {T}² = {=g:1} m/s².", "g = 2·({d1}/100) / {T}² = {=g:1} m/s²."),
+          ]),
+        },
+      ],
+    });
+  }
+
+  // ---------- Aile "atis-es-zamanli" (11 | atis, kolay): aynı anda atılan iki cisim — yatay ve düşey hareketin bağımsızlığı ----------
+  // Model: iki cisim de havadayken aynı g ile düşer; aralarındaki uzaklık yalnızca yatay hız farkından (ya da yükseklik farkından) gelir.
+  {
+    // yan görünüş: kayalık/balkon/köprü + iki yörünge (yatay uzaklık hızla orantılı); o: {tur: "kaya" | "balkon" | "kopru", v1, v2 (işaretli yatay hızlar; 0 = serbest bırakma), e1, e2}
+    const ikiYatay = (f, o) => {
+      const s = f.svg(340, 172), yz = 152, xs = o.tur === "kopru" ? 170 : 130, ys = yz - o.hp, K = 6;
+      s.add(f.zemin("plain", 10, 330, yz));
+      if (o.tur === "kaya") s.add(f.poly([[xs - 90, yz], [xs - 78, ys + 26], [xs - 40, ys + 8], [xs - 18, ys], [xs, ys], [xs, yz]], "obj"));
+      else if (o.tur === "balkon") s.add(f.rect(xs - 70, ys + 10, 70, yz - ys - 10, "obj", 0), f.rect(xs - 6, ys + 6, 6, 4, "obj", 0), f.line(xs - 30, ys + 10, xs + 22, ys + 10, "ln thick"), f.line(xs + 22, ys + 10, xs + 22, ys + 2, "ln"), f.line(xs - 30, ys + 2, xs + 22, ys + 2, "ln"));
+      else s.add(f.rect(xs - 54, ys, 108, 7, "obj", 0), f.line(xs - 40, ys + 7, xs - 40, yz, "ln thick"), f.line(xs + 40, ys + 7, xs + 40, yz, "ln thick"));
+      const yb = o.tur === "balkon" ? ys + 2 : ys;
+      for (const [vx, et, qi] of [[o.v1, o.e1, 0], [o.v2, o.e2, 1]]) {
+        if (vx === 0) { s.add(f.dashed(xs, yb - 5, xs, yz - 4), f.text(xs + 8, yb + 36, et, { a: "start", halo: true })); continue; }
+        const sg = vx > 0 ? 1 : -1, xe = xs + sg * Math.abs(vx) * K, pts = [];
+        for (let i = 0; i <= 30; i++) { const u = i / 30; pts.push([xs + (xe - xs) * u, yb - 5 + (yz - yb - 1) * u * u]); }
+        s.add(f.polyline(pts, "dash"), f.text(xe + sg * 4, yz - 14 - 16 * qi, et, { a: sg > 0 ? "start" : "end", halo: true }));
+      }
+      s.add(f.circle(xs, yb - 5, 4));
+      return s;
+    };
+    QB.add({
+      id: "fiz11-atis-es-zamanli-uzaklik", subject: "fizik", topic: "atis", grade: 11, level: 1,
+      aile: "atis-es-zamanli", unit: "m", decimals: 0, celdiriciIsaret: true,
+      scenarios: [
+        { // k1 kayalıktan aynı yönde iki taş
+          vars: { h: { values: [80, 125, 180] }, v1: { values: [10, 15, 20, 25] }, v2: { values: [5, 10, 15] }, t: { values: [1, 2, 3] } },
+          where: ["v1 > v2", ...DWf("(v1 - v2) * t", ["(v1 + v2) * t", "v1 * t", "v2 * t", "sqrt(v1 * v1 + v2 * v2) * t"], 1)],
+          answer: "(v1 - v2) * t",
+          distractors: ["(v1 + v2) * t", "v1 * t", "v2 * t", "sqrt(v1 * v1 + v2 * v2) * t"],
+          figure: (v, f) => ikiYatay(f, { tur: "kaya", hp: 100, v1: v.v1, v2: v.v2, e1: f.$("v1") + " m/s", e2: f.$("v2") + " m/s" }),
+          text: X((w) => w("{h} m yüksekliğindeki bir kayalığın ucundan iki taş, aynı anda ve aynı yönde yatay olarak sırasıyla {v1} m/s ve {v2} m/s hızlarla atılıyor. Taşlar atıldıktan {t} s sonra (ikisi de havadayken) aralarındaki uzaklık kaç m'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+            "Two stones are thrown at the same instant and in the same direction horizontally from the edge of a {h} m high cliff, at {v1} m/s and {v2} m/s respectively. How many metres apart are the stones {t} s after the throw (both still in the air)? (Ignore air resistance; g = 10 m/s²)",
+            "Von der Kante einer {h} m hohen Klippe werden zwei Steine gleichzeitig und in dieselbe Richtung waagerecht mit {v1} m/s bzw. {v2} m/s geworfen. Wie viele Meter sind die Steine {t} s nach dem Wurf voneinander entfernt (beide noch in der Luft)? (Luftwiderstand vernachlässigen; g = 10 m/s²)")),
+          steps: X((w) => [
+            w("İki taş da aynı g ile aynı anda düşer: düşey konumları hep eşittir. Aralarındaki uzaklık yalnızca yatay yol farkıdır.", "Both stones fall with the same g from the same instant, so they are always at the same height. Their separation is only the difference in horizontal distance.", "Beide Steine fallen gleichzeitig mit demselben g: Sie sind stets auf gleicher Höhe. Ihr Abstand ist nur der Unterschied der horizontalen Strecken."),
+            w("d = (v₁ − v₂)·t = ({v1} − {v2})·{t} = {=(v1-v2)*t} m.", "d = (v₁ − v₂)·t = ({v1} − {v2})·{t} = {=(v1-v2)*t} m.", "d = (v₁ − v₂)·t = ({v1} − {v2})·{t} = {=(v1-v2)*t} m."),
+          ]),
+        },
+        { // k2 köprüden zıt yönlerde
+          vars: { h: { values: [80, 125, 180] }, v1: { values: [4, 6, 8, 10] }, v2: { values: [5, 7, 9, 12] }, t: { values: [1, 2, 3] } },
+          where: DWf("(v1 + v2) * t", ["(v1 - v2) * t", "v1 * t", "v2 * t", "sqrt(v1 * v1 + v2 * v2) * t"], 1),
+          answer: "(v1 + v2) * t",
+          distractors: ["(v1 - v2) * t", "v1 * t", "v2 * t", "sqrt(v1 * v1 + v2 * v2) * t"],
+          figure: (v, f) => ikiYatay(f, { tur: "kopru", hp: 80, v1: v.v1, v2: -v.v2, e1: f.$("v1") + " m/s", e2: f.$("v2") + " m/s" }),
+          text: X((w) => w("Yerden {h} m yüksekteki bir köprünün tam ortasından iki çocuk, aynı anda ve zıt yönlerde yatay olarak sırasıyla {v1} m/s ve {v2} m/s hızlarla birer top atıyor. Toplar atıldıktan {t} s sonra (ikisi de havadayken) aralarındaki uzaklık kaç m'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+            "From the middle of a bridge {h} m above the ground two children throw a ball each at the same instant, horizontally in opposite directions, at {v1} m/s and {v2} m/s respectively. How many metres apart are the balls {t} s after the throw (both still in the air)? (Ignore air resistance; g = 10 m/s²)",
+            "Von der Mitte einer {h} m hohen Brücke werfen zwei Kinder gleichzeitig je einen Ball waagerecht in entgegengesetzte Richtungen, mit {v1} m/s bzw. {v2} m/s. Wie viele Meter sind die Bälle {t} s nach dem Wurf voneinander entfernt (beide noch in der Luft)? (Luftwiderstand vernachlässigen; g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Düşey konumları her an eşittir; yatayda zıt yönlere gittikleri için yollar toplanır.", "Their heights are equal at every instant; since they move in opposite horizontal directions the distances add.", "Ihre Höhen sind in jedem Augenblick gleich; da sie sich waagerecht in entgegengesetzte Richtungen bewegen, addieren sich die Strecken."),
+            w("d = (v₁ + v₂)·t = ({v1} + {v2})·{t} = {=(v1+v2)*t} m.", "d = (v₁ + v₂)·t = ({v1} + {v2})·{t} = {=(v1+v2)*t} m.", "d = (v₁ + v₂)·t = ({v1} + {v2})·{t} = {=(v1+v2)*t} m."),
+          ]),
+        },
+        { // k3 biri serbest bırakılır, biri yatay atılır
+          vars: { h: { values: [80, 125, 180] }, v: { values: [8, 10, 12, 15, 20] }, t: { values: [1, 2, 3] } },
+          where: DWf("v * t", ["v * t / 2", "5 * t * t", "v * t + 5 * t * t", "sqrt(v * v * t * t + 25 * t * t * t * t)"], 1),
+          answer: "v * t",
+          distractors: ["v * t / 2", "5 * t * t", "v * t + 5 * t * t", "sqrt(v * v * t * t + 25 * t * t * t * t)"],
+          figure: (v, f) => ikiYatay(f, { tur: "balkon", hp: 90, v1: v.v, v2: 0, e1: "B: " + f.$("v") + " m/s", e2: "A: v = 0" }),
+          text: X((w) => w("{h} m yüksekteki bir balkonun kenarından iki cisim aynı anda bırakılıyor: A cismi serbest bırakılıyor, B cismi ise {v} m/s hızla yatay olarak atılıyor. Başlangıçtan {t} s sonra (ikisi de havadayken) A ile B arasındaki uzaklık kaç m'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+            "Two objects are launched at the same instant from the edge of a balcony {h} m high: object A is simply released, object B is thrown horizontally at {v} m/s. How many metres apart are A and B {t} s later (both still in the air)? (Ignore air resistance; g = 10 m/s²)",
+            "Von der Kante eines {h} m hohen Balkons starten zwei Körper gleichzeitig: Körper A wird einfach losgelassen, Körper B wird mit {v} m/s waagerecht geworfen. Wie viele Meter sind A und B {t} s später voneinander entfernt (beide noch in der Luft)? (Luftwiderstand vernachlässigen; g = 10 m/s²)")),
+          steps: X((w) => [
+            w("İkisinin de düşey hareketi serbest düşmedir; aynı anda aynı miktar alçalırlar. Yalnızca B yatayda ilerler.", "Both fall freely vertically; they drop by the same amount at the same time. Only B moves horizontally.", "Beide fallen senkrecht frei; sie sinken gleichzeitig um denselben Betrag. Nur B bewegt sich waagerecht."),
+            w("d = v·t = {v}·{t} = {=v*t} m.", "d = v·t = {v}·{t} = {=v*t} m.", "d = v·t = {v}·{t} = {=v*t} m."),
+          ]),
+        },
+        { // k4 aynı hızla iki ayrı yükseklikten
+          vars: { h2: { values: [60, 80, 100] }, dh: { values: [20, 25, 30, 35, 40, 45, 50] }, v: { values: [6, 8, 10, 12] }, t: { values: [1, 2, 3] }, h1: "h2 + dh" },
+          where: DWf("dh", ["h1 - 5 * t * t", "h1 + h2", "dh * t", "dh + 5 * t * t"], 1),
+          answer: "dh",
+          distractors: ["h1 - 5 * t * t", "h1 + h2", "dh * t", "dh + 5 * t * t"],
+          figure: (v, f) => {
+            const s = f.svg(340, 172), yz = 150, xw = 150, y1 = yz - 120 * v.h1 / 140, y2 = yz - 120 * v.h2 / 140;
+            s.add(f.zemin("plain", 10, 330, yz), f.rect(xw - 36, y1 - 2, 36, yz - y1 + 2, "obj", 0), f.line(xw, y1, xw + 22, y1, "ln thick"), f.line(xw, y2, xw + 22, y2, "ln thick"),
+              f.arrow(xw + 22, y1 - 6, xw + 62, y1 - 6, "acc", 8), f.arrow(xw + 22, y2 - 6, xw + 62, y2 - 6, "acc", 8), f.circle(xw + 22, y1 - 6, 4), f.circle(xw + 22, y2 - 6, 4),
+              f.text(xw + 66, y1 - 6, "A: " + f.$("v") + " m/s", { a: "start", halo: true }), f.text(xw + 66, y2 + 8, "B: " + f.$("v") + " m/s", { a: "start", halo: true }),
+              f.dimV(xw - 54, y1, yz, "h₁ = " + f.$("h1") + " m", true, true), f.dimV(xw + 130, y2, yz, "h₂ = " + f.$("h2") + " m", false, true));
+            return s;
+          },
+          text: X((w) => w("Bir binanın aynı düşey hizasındaki iki penceresinden, yerden {h1} m ve {h2} m yükseklikten A ve B cisimleri aynı anda ve aynı yönde, ikisi de {v} m/s hızla yatay olarak atılıyor. Atıldıktan {t} s sonra (ikisi de havadayken) A ile B arasındaki uzaklık kaç m'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+            "Objects A and B are thrown at the same instant and in the same direction, both horizontally at {v} m/s, from two windows of a building on the same vertical line, {h1} m and {h2} m above the ground. How many metres apart are A and B {t} s after the throw (both still in the air)? (Ignore air resistance; g = 10 m/s²)",
+            "Aus zwei Fenstern eines Gebäudes auf derselben Senkrechten, {h1} m und {h2} m über dem Boden, werden die Körper A und B gleichzeitig und in dieselbe Richtung beide mit {v} m/s waagerecht geworfen. Wie viele Meter sind A und B {t} s nach dem Wurf voneinander entfernt (beide noch in der Luft)? (Luftwiderstand vernachlässigen; g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Yatay hızları eşit olduğundan her an aynı düşey doğru üzerindedirler. Düşey olarak aynı miktar alçalırlar.", "Their horizontal velocities are equal, so they stay on the same vertical line at every instant. They drop by the same amount.", "Ihre horizontalen Geschwindigkeiten sind gleich, daher bleiben sie stets auf derselben Senkrechten. Sie sinken um denselben Betrag."),
+            w("Aralarındaki uzaklık değişmez: d = h₁ − h₂ = {h1} − {h2} = {dh} m.", "Their separation does not change: d = h₁ − h₂ = {h1} − {h2} = {dh} m.", "Ihr Abstand ändert sich nicht: d = h₁ − h₂ = {h1} − {h2} = {dh} m."),
+          ]),
+        },
+        { // k5 kuşbakışı: dik yönlerde
+          vars: { k: { values: [2, 3, 4, 5] }, v1: "3 * k", v2: "4 * k", t: { values: [1, 2, 3] }, h: { values: [80, 125, 180] } },
+          where: DWf("5 * k * t", ["7 * k * t", "k * t", "v1 * t", "v2 * t"], 1),
+          answer: "5 * k * t",
+          distractors: ["7 * k * t", "k * t", "v1 * t", "v2 * t"],
+          figure: (v, f) => {
+            const s = f.svg(340, 172), cx = 120, cy = 128;
+            s.add(f.arrow(cx, cy, cx, cy - 96, "acc", 9), f.arrow(cx, cy, cx + 150, cy, "acc", 9), f.dot(cx, cy, 4.5),
+              f.text(cx - 8, cy - 100, FC(f, "kuzey", "north", "Nord"), { a: "end", cls: "mut", halo: true }), f.text(cx + 150, cy + 14, FC(f, "doğu", "east", "Ost"), { a: "end", cls: "mut", halo: true }),
+              f.text(cx + 8, cy - 56, "A: " + f.$("v1") + " m/s", { a: "start", halo: true }), f.text(cx + 76, cy - 12, "B: " + f.$("v2") + " m/s", { halo: true }),
+              f.text(cx - 10, cy + 14, FC(f, "kule (üstten görünüş)", "tower (top view)", "Turm (Draufsicht)"), { a: "end", cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("{h} m yüksekliğindeki bir gözlem kulesinin tepesinden A ve B cisimleri aynı anda yatay olarak atılıyor; A cismi kuzeye {v1} m/s, B cismi doğuya {v2} m/s hızla gidiyor. Atıldıktan {t} s sonra (ikisi de havadayken) A ile B arasındaki uzaklık kaç m'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+            "From the top of an observation tower {h} m high, objects A and B are thrown horizontally at the same instant; A goes north at {v1} m/s and B goes east at {v2} m/s. How many metres apart are A and B {t} s after the throw (both still in the air)? (Ignore air resistance; g = 10 m/s²)",
+            "Von der Spitze eines {h} m hohen Aussichtsturms werden die Körper A und B gleichzeitig waagerecht geworfen; A fliegt mit {v1} m/s nach Norden, B mit {v2} m/s nach Osten. Wie viele Meter sind A und B {t} s nach dem Wurf voneinander entfernt (beide noch in der Luft)? (Luftwiderstand vernachlässigen; g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Düşeyde aynı miktar alçalırlar; yatay düzlemde yollar birbirine diktir: x_A = {v1}·{t} = {=v1*t} m, x_B = {v2}·{t} = {=v2*t} m.", "They drop by the same amount vertically; in the horizontal plane the paths are perpendicular: x_A = {v1}·{t} = {=v1*t} m, x_B = {v2}·{t} = {=v2*t} m.", "Senkrecht sinken sie um denselben Betrag; in der Horizontalebene stehen die Wege senkrecht aufeinander: x_A = {v1}·{t} = {=v1*t} m, x_B = {v2}·{t} = {=v2*t} m."),
+            w("d = √(x_A² + x_B²) = √({=v1*t}² + {=v2*t}²) = {=5*k*t} m.", "d = √(x_A² + x_B²) = √({=v1*t}² + {=v2*t}²) = {=5*k*t} m.", "d = √(x_A² + x_B²) = √({=v1*t}² + {=v2*t}²) = {=5*k*t} m."),
+          ]),
+        },
+      ],
+    });
+  }
+
   // çeldiricide cevapla aynı işaretli olmayan değer (0, ters işaret) çıkmasın (engine.js buildChoices)
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

@@ -1,0 +1,42 @@
+// K14 parti 19 (aile-22) için bağımsız çözümler: şablonların kapalı formüllerini kullanmaz;
+// hareketi küçük zaman adımlarıyla benzetir (atış), momentum/vektör için ayrı yoldan hesaplar.
+"use strict";
+const S = {};
+const DT = 1e-4;
+// düşey hareket: ilk düşey hız vy0, ivme g; yere (y = 0) dönüş süresi ve en büyük yükseklik
+function dikey(vy0, g) { let y = 0, v = vy0, t = 0, ymax = 0; while (t < 500) { const yn = y + v * DT - 0.5 * g * DT * DT; if (yn > ymax) ymax = yn; if (yn <= 0 && t > 0) { const f = y / (y - yn); return { T: t + DT * f, ymax }; } v -= g * DT; y = yn; t += DT; } return { T: NaN, ymax }; }
+// en yüksek nokta H verildiğinde ilk düşey hızı ikili aramayla bul
+function vyDenH(H, g) { let lo = 0, hi = 1000; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (dikey(m, g).ymax < H) lo = m; else hi = m; } return (lo + hi) / 2; }
+const SN = { 37: 0.6, 53: 0.8 };
+S["fiz11-atis-egik-ucus-suresi"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return dikey(s.v0 * SN[s.ang], 10).T;
+  if (k === 2) return dikey(s.vy, 10).T;
+  if (k === 3) return dikey(vyDenH(s.H, 10), 10).T;
+  if (k === 4) return dikey(s.v0 * 0.5, 1.6).T;
+  // k5: grafik: vy(t) = vy0 − g·t doğrusu t = tt'de sıfır → vy0 = 10·tt; sonra benzetim
+  return dikey(10 * s.tt, 10).T;
+};
+// stroboskop: serbest düşmeyi küçük adımlarla ilerlet; her flaş aralığı için düşey alçalma
+function strobo(g, Tf, nAralik) { const out = [], dt = Tf / 1000; let y = 0, v = 0, onc = 0; for (let i = 1; i <= nAralik * 1000; i++) { y += v * dt + 0.5 * g * dt * dt; v += g * dt; if (i % 1000 === 0) { out.push(y - onc); onc = y; } } return out; }
+S["fiz11-atis-strobo-aralik"] = (s) => {
+  const k = s.kurgu, Tf = 0.1;
+  const g1 = (s.d1 / 100) * 2 / (Tf * Tf); // d1 cm → bu kareler için g (benzetimde oranlar önemli)
+  if (k === 1 || k === 3) { const a = strobo(g1 || 10, Tf, s.n); return (k === 1) ? a[s.n - 1] / a[0] * s.d1 : s.dn / (a[s.n - 1] / a[0]); }
+  if (k === 2) { const a = strobo(g1, Tf, s.n); return a.reduce((x, y) => x + y, 0) / a[0] * s.d1; }
+  if (k === 4) { const gg = (s.k / 100) * 2 / (Tf * Tf), a = strobo(gg, Tf, s.n), dy = a[s.n - 1] / a[0] * s.k; return Math.hypot(s.dx, dy); }
+  // k5: g, ölçülen d1'den; benzetimde g bulunur (ikili arama: ilk aralık = d1)
+  let lo = 0.01, hi = 100; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (strobo(m, s.T, 1)[0] * 100 < s.d1) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+};
+// iki cisim: konumları zaman adımlarıyla ilerlet, uzaklığı t anında ölç
+function ikiCisim(c1, c2, t) { const n = Math.round(t / 1e-3); const p = (c) => { let x = c.x, y = c.y, z = c.z, vz = 0; for (let i = 0; i < n; i++) { x += c.vx * 1e-3; y += c.vy * 1e-3; z += vz * 1e-3 - 0.5 * 10 * 1e-6; vz -= 10 * 1e-3; } return [x, y, z]; }; const a = p(c1), b = p(c2); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
+S["fiz11-atis-es-zamanli-uzaklik"] = (s) => {
+  const k = s.kurgu, O = { x: 0, y: 0, z: 0, vx: 0, vy: 0 };
+  if (k === 1) return ikiCisim({ ...O, z: s.h, vx: s.v1 }, { ...O, z: s.h, vx: s.v2 }, s.t);
+  if (k === 2) return ikiCisim({ ...O, z: s.h, vx: s.v1 }, { ...O, z: s.h, vx: -s.v2 }, s.t);
+  if (k === 3) return ikiCisim({ ...O, z: s.h }, { ...O, z: s.h, vx: s.v }, s.t);
+  if (k === 4) return ikiCisim({ ...O, z: s.h1, vx: s.v }, { ...O, z: s.h2, vx: s.v }, s.t);
+  return ikiCisim({ ...O, z: s.h, vy: s.v1 }, { ...O, z: s.h, vx: s.v2 }, s.t);
+};
+module.exports = S;
