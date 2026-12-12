@@ -63,4 +63,14 @@ S["fiz9-basinc-acik-hava-torricelli-kolay"] = (s) => {
   return (s.P * 1000) * (s.A * 1e-4); // N
 };
 
+// ---- 9 | basınç kolay: Pascal ilkesi, iki pistonlu düzenek (basınç eşitliği ve hacim korunumu; ikili arama) ----
+S["fiz9-basinc-pascal-hidrolik-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const P = s.F1 / s.A1; return P * s.A2; } // ortak basınç (N/cm²) × büyük alan
+  if (k === 2) return bisect((F1) => (F1 / s.A1) * s.A2, 0, 1e9, s.F2, true); // büyük pistondaki kuvvet F2 olacak F1
+  if (k === 3) return (s.F1 / (s.A1 * 1e-4)) / 1000; // Pa → kPa
+  if (k === 4) return bisect((A2) => (s.F1 / s.A1) * A2, 0, 1e9, s.m * g, true); // A2 büyüdükçe taşınan kuvvet artar
+  return bisect((x2) => s.A2 * x2, 0, 1e9, s.A1 * s.x1, true); // hacim eşitliği
+};
+
 module.exports = S;

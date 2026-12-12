@@ -1244,4 +1244,104 @@
     });
     QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
   }
+
+  // ---------- ISKELET fiz9-basinc-pascal-hidrolik-kolay (aile-19, Muzaffer-A19): Pascal ilkesi, iki pistonlu hidrolik düzenek, doğrudan ----------
+  { // blok kapsamı (aile-19, Muzaffer-A19)
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const dist = (exprs, k) => { const f = Math.pow(10, k), out = []; for (let i = 0; i < exprs.length; i++) for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`); return out; };
+    const isInt = (x, k = 0) => `abs((${x}) * ${Math.pow(10, k)} - round((${x}) * ${Math.pow(10, k)})) < 0.000001`;
+    const S = { min: 1, max: 5 };
+    // İki pistonlu bağlantılı düzenek: piston genişlikleri √alan ile orantılı (ölçekli). o: {a1, a2 (cm²), f1 (sol üst etiket), yuk: "araba"|"balya"|"araba2"|"gosterge"|"yok", yukEt, a1Et, a2Et, x1, x2 (kayma etiketleri)}
+    const hid = (f, o) => {
+      const s = f.svg(320, 186), c = 124 / Math.sqrt(o.a2), wl = Math.max(16, c * Math.sqrt(o.a1)), wr = c * Math.sqrt(o.a2);
+      const cl = 36 + wl / 2, xl1 = cl - wl / 2, xl2 = cl + wl / 2, xr2 = 304, xr1 = xr2 - wr, cr = (xr1 + xr2) / 2, yp = o.yp || 84;
+      s.add(f.rect(xl1, yp + 8, wl, 140 - yp - 8, "liq"), f.rect(xr1, yp + 8, wr, 140 - yp - 8, "liq"), f.rect(xl1, 118, xr2 - xl1, 22, "liq"),
+        f.polyline([[xl1, 44], [xl1, 140], [xr2, 140], [xr2, 44]]), f.polyline([[xl2, 44], [xl2, 118], [xr1, 118], [xr1, 44]]),
+        f.rect(xl1 + 1, yp, wl - 2, 8, "obj"), f.rect(xr1 + 1, o.ypR || yp, wr - 2, 8, "obj"));
+      s.add(f.text(cl, 158, o.a1Et, { size: 11, cls: "mut" }), f.text(cr, 158, o.a2Et, { size: 11, cls: "mut" }));
+      if (o.f1) s.add(f.arrow(cl, 14, cl, yp - 4, "acc"), f.text(cl + 8, 24, o.f1, { a: "start", size: 12 }));
+      const yr = o.ypR || yp;
+      if (o.yuk === "araba") s.add(f.car(cr - 28, yr - 3, 56), f.text(cr, yr - 46, o.yukEt, { halo: true }));
+      if (o.yuk === "balya") s.add(f.rect(cr - wr / 2 + 6, yr - 36, wr - 12, 36, "obj", 3), f.text(cr, yr - 18, FC(f, "balya", "bale", "Ballen"), { halo: true }), f.rect(cr - wr / 2 - 4, 18, wr + 8, 8, "obj"), f.line(cr - wr / 2 + 2, 26, cr - wr / 2 + 2, yr - 36, "ln thick"), f.line(cr + wr / 2 - 2, 26, cr + wr / 2 - 2, yr - 36, "ln thick"), f.text(cr, 8, o.yukEt, { halo: true }));
+      if (o.yuk === "gosterge") s.add(f.circle((xl2 + xr1) / 2, 92, 17, "obj"), f.line((xl2 + xr1) / 2, 109, (xl2 + xr1) / 2, 118, "ln thick"), f.text((xl2 + xr1) / 2, 62, o.yukEt, { size: 12, cls: "b" }));
+      if (o.yuk === "lift") s.add(f.rect(cr - 40, yr - 8, 80, 8, "obj"), f.car(cr - 28, yr - 11, 56), f.text(cr, yr - 54, o.yukEt, { halo: true }), f.rect(cr - 40, yr, 6, 0, "obj"));
+      if (o.x1) s.add(f.dimV(xl2 + 14, yp, yp + o.dx1, o.x1, false, true), f.dimV(xr1 - 14, yr - o.dx2, yr, o.x2, true, true));
+      return s;
+    };
+    QB.add({
+      id: "fiz9-basinc-pascal-hidrolik-kolay", subject: "fizik", topic: "basinc", grade: 9, level: 1,
+      aile: "hidrolik-sistem", unit: "N", decimals: 0,
+      scenarios: [
+        { // k1 hidrolik kriko: küçük piston kuvveti → büyük pistonda kuvvet
+          vars: { s: S, F1: "pick(s, 50, 100, 60, 80, 120)", A1: "pick(s, 5, 4, 5, 2, 6)", A2: "pick(s, 100, 200, 150, 100, 120)", F2: "F1 * A2 / A1", d1: "F1 * A1", d2: "F1 * (A2 - A1)", d3: "F1 * A2", d4: "F1 * A2 / A1 / 10" },
+          where: [isInt("F2"), ...dist(["F2", "d1", "d2", "d3", "d4"], 0)],
+          answer: "F2", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => hid(f, { a1: v.A1, a2: v.A2, f1: "F₁ = " + f.$("F1") + " N", yuk: "araba", yukEt: "F₂ = ?", a1Et: "A₁ = " + f.$("A1") + " cm²", a2Et: "A₂ = " + f.$("A2") + " cm²" }),
+          text: X((w) => w("Bir hidrolik krikoda küçük pistonun alanı {A1} cm², büyük pistonun alanı {A2} cm²'dir. Küçük piston {F1} N'luk kuvvetle itildiğinde büyük piston, üzerindeki araca kaç N'luk kuvvet uygular? (Pistonların ağırlığı ve sürtünme önemsizdir.)",
+            "In a hydraulic jack the small piston has an area of {A1} cm² and the large piston {A2} cm². When the small piston is pushed with a force of {F1} N, what force in N does the large piston exert on the car on top of it? (Ignore the weight of the pistons and friction.)",
+            "Bei einem hydraulischen Wagenheber hat der kleine Kolben eine Fläche von {A1} cm² und der große Kolben {A2} cm². Wird der kleine Kolben mit {F1} N gedrückt, welche Kraft in N übt der große Kolben auf das Auto darauf aus? (Gewicht der Kolben und Reibung vernachlässigen.)")),
+          steps: X((w) => [
+            w("Pascal ilkesi: sıvıya uygulanan basınç her yere aynen iletilir; P₁ = P₂ ⇒ F₁ / A₁ = F₂ / A₂.", "Pascal's principle: pressure applied to the liquid is transmitted unchanged everywhere; P₁ = P₂ ⇒ F₁ / A₁ = F₂ / A₂.", "Pascal-Prinzip: Der auf die Flüssigkeit ausgeübte Druck wird überall unverändert weitergegeben; P₁ = P₂ ⇒ F₁ / A₁ = F₂ / A₂."),
+            w("F₂ = F₁ · A₂ / A₁ = {F1} · {A2} / {A1} = {=F1*A2/A1:0} N.", "F₂ = F₁ · A₂ / A₁ = {F1} · {A2} / {A1} = {=F1*A2/A1:0} N.", "F₂ = F₁ · A₂ / A₁ = {F1} · {A2} / {A1} = {=F1*A2/A1:0} N."),
+          ]),
+        },
+        { // k2 hidrolik pres: ters, büyük piston kuvveti verilmiş → küçük pistona uygulanacak kuvvet
+          vars: { s: S, F2: "pick(s, 4000, 6000, 3000, 8000, 5000)", A1: "pick(s, 5, 4, 2, 5, 10)", A2: "pick(s, 100, 100, 100, 250, 250)", F1: "F2 * A1 / A2", d1: "F2 * A2 / A1", d2: "F2 * A1", d3: "F2 / (A2 - A1)", d4: "F2 - (A2 - A1)" },
+          where: [isInt("F1"), ...dist(["F1", "d1", "d2", "d3", "d4"], 0)],
+          answer: "F1", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => hid(f, { a1: v.A1, a2: v.A2, f1: "F₁ = ?", yuk: "balya", yukEt: "F₂ = " + f.$("F2") + " N", a1Et: "A₁ = " + f.$("A1") + " cm²", a2Et: "A₂ = " + f.$("A2") + " cm²", yp: 96, ypR: 96 }),
+          text: X((w) => w("Bir hidrolik presin büyük pistonu, üzerindeki balyayı {F2} N'luk kuvvetle sıkıştırmalıdır. Küçük pistonun alanı {A1} cm², büyük pistonun alanı {A2} cm² olduğuna göre küçük pistona kaç N'luk kuvvet uygulanmalıdır?",
+            "The large piston of a hydraulic press has to squeeze the bale above it with a force of {F2} N. The small piston has an area of {A1} cm² and the large piston {A2} cm². What force in N must be applied to the small piston?",
+            "Der große Kolben einer hydraulischen Presse soll den Ballen darüber mit einer Kraft von {F2} N pressen. Der kleine Kolben hat eine Fläche von {A1} cm², der große {A2} cm². Welche Kraft in N muss auf den kleinen Kolben ausgeübt werden?")),
+          steps: X((w) => [
+            w("Aynı sıvıda basınç her yerde eşittir: F₁ / A₁ = F₂ / A₂.", "In the same liquid the pressure is the same everywhere: F₁ / A₁ = F₂ / A₂.", "In derselben Flüssigkeit ist der Druck überall gleich: F₁ / A₁ = F₂ / A₂."),
+            w("F₁ = F₂ · A₁ / A₂ = {F2} · {A1} / {A2} = {=F2*A1/A2:0} N.", "F₁ = F₂ · A₁ / A₂ = {F2} · {A1} / {A2} = {=F2*A1/A2:0} N.", "F₁ = F₂ · A₁ / A₂ = {F2} · {A1} / {A2} = {=F2*A1/A2:0} N.")]),
+        },
+        { // k3 sıvıdaki basınç: küçük pistondan basınç hesabı (iletilen basınç)
+          vars: { s: S, F1: "pick(s, 50, 100, 80, 150, 60)", A1: "pick(s, 5, 4, 2, 5, 3)", A2: "pick(s, 100, 80, 50, 120, 60)", P: "F1 / A1 * 10", d1: "F1 / A1", d2: "F1 * A1", d3: "F1 / A1 * 100", d4: "F1 / A1 * 1000" },
+          unit: "kPa", decimals: 0,
+          where: [isInt("P"), ...dist(["P", "d1", "d2", "d3", "d4"], 0)],
+          answer: "P", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => hid(f, { a1: v.A1, a2: v.A2, f1: "F₁ = " + f.$("F1") + " N", yuk: "gosterge", yukEt: "P = ?", a1Et: "A₁ = " + f.$("A1") + " cm²", a2Et: "A₂ = " + f.$("A2") + " cm²", yp: 70, ypR: 70 }),
+          text: X((w) => w("Birbirine bağlı iki silindirli bir hidrolik düzenekte küçük pistonun alanı {A1} cm², büyük pistonun alanı {A2} cm²'dir. Küçük pistona {F1} N'luk kuvvet uygulanıyor. Pistonlar arasındaki sıvıya bağlı manometre kaç kPa gösterir? (Piston ağırlıkları ve sıvı yüksekliği farkı önemsizdir.)",
+            "In a hydraulic set-up of two connected cylinders the small piston has an area of {A1} cm² and the large piston {A2} cm². A force of {F1} N is applied to the small piston. What pressure, in kPa, does the gauge connected to the liquid between the pistons show? (Ignore the weights of the pistons and height differences of the liquid.)",
+            "Bei einer hydraulischen Anordnung aus zwei verbundenen Zylindern hat der kleine Kolben eine Fläche von {A1} cm² und der große {A2} cm². Auf den kleinen Kolben wirkt eine Kraft von {F1} N. Welchen Druck in kPa zeigt das an die Flüssigkeit angeschlossene Manometer an? (Gewicht der Kolben und Höhenunterschiede der Flüssigkeit vernachlässigen.)")),
+          steps: X((w) => [
+            w("Basınç küçük pistonun altında P = F₁ / A₁ ile bulunur: A₁ = {A1} cm² = {=A1/10000:4} m².", "The pressure under the small piston is P = F₁ / A₁: A₁ = {A1} cm² = {=A1/10000:4} m².", "Der Druck unter dem kleinen Kolben ist P = F₁ / A₁: A₁ = {A1} cm² = {=A1/10000:4} m²."),
+            w("P = {F1} / {=A1/10000:4} = {=F1/A1*10000:0} Pa = {=F1/A1*10:0} kPa. Pascal ilkesine göre bu basınç sıvının her noktasında aynıdır (büyük piston alanı bu soruda gerekmez).", "P = {F1} / {=A1/10000:4} = {=F1/A1*10000:0} Pa = {=F1/A1*10:0} kPa. By Pascal's principle this pressure is the same everywhere in the liquid (the area of the large piston is not needed here).", "P = {F1} / {=A1/10000:4} = {=F1/A1*10000:0} Pa = {=F1/A1*10:0} kPa. Nach Pascal ist dieser Druck in der ganzen Flüssigkeit gleich (die Fläche des großen Kolbens wird hier nicht gebraucht)."),
+          ]),
+        },
+        { // k4 araba lifti: denge için büyük piston alanı
+          vars: { s: S, m: "pick(s, 800, 1000, 1200, 1500, 1000)", F1: "pick(s, 100, 100, 200, 150, 125)", A1: "pick(s, 10, 5, 20, 10, 5)", A2: "A1 * m * 10 / F1", d1: "A1 * F1 / (m * 10)", d2: "A1 * m / F1", d3: "A2 + A1", d4: "A1 * (m * 10 - F1) / F1" },
+          unit: "cm²", decimals: 0,
+          where: [isInt("A2"), ...dist(["A2", "d1", "d2", "d3", "d4"], 0)],
+          answer: "A2", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => hid(f, { a1: v.A1, a2: 700, f1: "F₁ = " + f.$("F1") + " N", yuk: "lift", yukEt: "m = " + f.$("m") + " kg", a1Et: "A₁ = " + f.$("A1") + " cm²", a2Et: "A₂ = ?", yp: 96, ypR: 96 }),
+          text: X((w) => w("Bir oto servisindeki hidrolik liftte küçük pistonun alanı {A1} cm²'dir ve pompa pistonuna {F1} N'luk kuvvet uygulanıyor. Büyük piston, üzerindeki {m} kg kütleli aracı dengede tutabildiğine göre büyük pistonun alanı kaç cm² olmalıdır? (g = 10 m/s²; piston ve platform ağırlıkları önemsizdir.)",
+            "In the hydraulic lift of a car workshop the small piston has an area of {A1} cm² and a force of {F1} N acts on the pump piston. The large piston holds a car of mass {m} kg in equilibrium. What must the area of the large piston be, in cm²? (g = 10 m/s²; ignore the weights of the pistons and platform.)",
+            "Bei der Hebebühne einer Autowerkstatt hat der kleine Kolben eine Fläche von {A1} cm² und auf den Pumpenkolben wirkt eine Kraft von {F1} N. Der große Kolben hält ein Auto der Masse {m} kg im Gleichgewicht. Wie groß muss die Fläche des großen Kolbens sein, in cm²? (g = 10 m/s²; Gewicht der Kolben und der Plattform vernachlässigen.)")),
+          steps: X((w) => [
+            w("Aracın ağırlığı büyük pistonun taşıması gereken kuvvettir: F₂ = m·g = {m} · 10 = {=m*10:0} N.", "The weight of the car is the force the large piston has to carry: F₂ = m·g = {m} · 10 = {=m*10:0} N.", "Das Gewicht des Autos ist die Kraft, die der große Kolben tragen muss: F₂ = m·g = {m} · 10 = {=m*10:0} N."),
+            w("F₁ / A₁ = F₂ / A₂ ⇒ A₂ = A₁ · F₂ / F₁ = {A1} · {=m*10:0} / {F1} = {=A1*m*10/F1:0} cm².", "F₁ / A₁ = F₂ / A₂ ⇒ A₂ = A₁ · F₂ / F₁ = {A1} · {=m*10:0} / {F1} = {=A1*m*10/F1:0} cm².", "F₁ / A₁ = F₂ / A₂ ⇒ A₂ = A₁ · F₂ / F₁ = {A1} · {=m*10:0} / {F1} = {=A1*m*10/F1:0} cm²."),
+          ]),
+        },
+        { // k5 hacim korunumu: küçük piston x1 iner, büyük piston x2 yükselir
+          vars: { s: S, x1: "pick(s, 30, 40, 24, 50, 36)", A1: "pick(s, 5, 4, 2, 10, 3)", A2: "pick(s, 100, 80, 60, 200, 90)", x2: "x1 * A1 / A2", d1: "x1 * A2 / A1", d2: "x1 * A1", d3: "x1 * A1 / A2 * 10", d4: "x1 - x1 * A1 / A2" },
+          unit: "cm", decimals: 1,
+          where: [isInt("x2", 1), ...dist(["x2", "d1", "d2", "d3", "d4"], 1)],
+          answer: "x2", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => hid(f, { a1: v.A1, a2: v.A2, f1: null, yuk: "yok", a1Et: "A₁ = " + f.$("A1") + " cm²", a2Et: "A₂ = " + f.$("A2") + " cm²", x1: "x₁ = " + f.$("x1") + " cm", x2: "x₂ = ?", dx1: v.x1 * 0.85, dx2: Math.max(6, v.x1 * 0.85 * v.A1 / v.A2), yp: 70, ypR: 70 }),
+          text: X((w) => w("Bir hidrolik düzenekte küçük pistonun alanı {A1} cm², büyük pistonun alanı {A2} cm²'dir. Küçük piston {x1} cm aşağı itilirse büyük piston kaç cm yükselir? (Sıvı sıkıştırılamaz ve sızıntı yoktur.)",
+            "In a hydraulic set-up the small piston has an area of {A1} cm² and the large piston {A2} cm². If the small piston is pushed down by {x1} cm, by how many cm does the large piston rise? (The liquid is incompressible and nothing leaks.)",
+            "Bei einer hydraulischen Anordnung hat der kleine Kolben eine Fläche von {A1} cm² und der große {A2} cm². Wird der kleine Kolben um {x1} cm nach unten gedrückt, um wie viele cm steigt der große Kolben? (Die Flüssigkeit ist inkompressibel, nichts läuft aus.)")),
+          steps: X((w) => [
+            w("Sıkıştırılamayan sıvının hacmi korunur: küçük pistonun yerinden ettiği hacim A₁·x₁ = {A1} · {x1} = {=A1*x1:0} cm³.", "The incompressible liquid keeps its volume: the volume displaced by the small piston is A₁·x₁ = {A1} · {x1} = {=A1*x1:0} cm³.", "Die inkompressible Flüssigkeit behält ihr Volumen: Das vom kleinen Kolben verdrängte Volumen ist A₁·x₁ = {A1} · {x1} = {=A1*x1:0} cm³."),
+            w("Bu hacim büyük pistonu yükseltir: A₂·x₂ = A₁·x₁ ⇒ x₂ = {=A1*x1:0} / {A2} = {=A1*x1/A2:1} cm.", "This volume raises the large piston: A₂·x₂ = A₁·x₁ ⇒ x₂ = {=A1*x1:0} / {A2} = {=A1*x1/A2:1} cm.", "Dieses Volumen hebt den großen Kolben: A₂·x₂ = A₁·x₁ ⇒ x₂ = {=A1*x1:0} / {A2} = {=A1*x1/A2:1} cm."),
+          ]),
+        },
+      ],
+    });
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
 })();

@@ -829,4 +829,5 @@ QB.curriculum({
   // --- questions/fizik-basinc-gel.js (iskelet) ---
   "fiz9-basinc-sivi-dogrudan-kolay": 9,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz9-basinc-acik-hava-torricelli-kolay": 9,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz9-basinc-pascal-hidrolik-kolay": 9,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });
