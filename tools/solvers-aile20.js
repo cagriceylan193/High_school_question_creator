@@ -43,4 +43,43 @@ S["fiz11-vektor-dik-kuvvet-ivme"] = (s) => {
   return boy(top) / s.m;
 };
 
+// ---- 11 manyetizma ----
+const BIRIM = { 0: [1, 0], 30: [Math.sqrt(3) / 2, 0.5], 37: [0.8, 0.6], 53: [0.6, 0.8], 60: [0.5, Math.sqrt(3) / 2], 90: [0, 1] }; // (cos, sin); 37° ve 53° 3-4-5 üçgeninden
+
+// akı: yüzey integrali (hücre toplamı) ya da B · n iç çarpımı; cm² → m²
+S["fiz11-manyetizma-manyetik-aki"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { let t = 0; const n = 200, h = s.a / 100 / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) t += s.B * h * h; return t * 1000; } // mWb
+  if (k === 2) return (s.B * BIRIM[s.al][0]) * (s.a * s.b / 1e4) * 1000;
+  if (k === 3) { const ph = (al) => (s.B * BIRIM[al][0]) * (s.a * s.b / 1e4); return (ph(s.a1) - ph(s.a2)) * 1000; }
+  if (k === 4) return (s.B / 1000) * (s.A / 1e4) * 1e6; // µWb
+  // k5: çerçeve [−x, b−x] aralığında, alan bölgesi x ≤ 0; hücre merkezi alandaysa sayılır
+  const lo = -s.x, hi = s.b - s.x, ic = Math.max(0, Math.min(hi, 0) - lo);
+  return s.B * (s.a / 100) * (ic / 100) * 1000;
+};
+
+// hareketli iletken: ε = ∫ (v × B) · dl (vektör çarpımı açıkça alınır); +x doğu, +y yukarı, +z sayfadan dışarı
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+S["fiz11-manyetizma-hareketli-iletken-emk"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const e = cross([s.v, 0, 0], [0, 0, -s.B]); return Math.abs(e[1]) * (s.L / 100) * 1000; } // çubuk y boyunca
+  if (k === 2) { // çerçeve: akının zamana göre türevi (x_içi hızla küçülür)
+    const A0 = (t) => s.B * (s.a / 100) * Math.max(0, 0.45 * s.a / 100 - s.v * t); const h = 1e-4 * (0.45 * s.a / 100) / s.v;
+    return Math.abs((A0(h) - A0(0)) / h) * 1000;
+  }
+  if (k === 3) { const B = [s.B * BIRIM[s.al][0], s.B * BIRIM[s.al][1], 0]; return Math.abs(cross([s.v, 0, 0], B)[2]) * (s.L / 100) * 1000; } // çubuk z boyunca
+  if (k === 4) { let v = 0; const dt = 1e-4, n = Math.round(s.t / dt); for (let i = 0; i < n; i++) v += 10 * dt; return s.B * (s.L / 100) * v * 1000; }
+  return Math.abs(cross([s.v, 0, 0], [0, 0, s.B * 1e-6])[1]) * s.L * 1000; // kanat: y boyunca
+};
+
+// ortalama emk: Φ(t) zaman fonksiyonu kurulup başlangıç ve bitiş akısından |ε| = N·|ΔΦ|/Δt
+S["fiz11-manyetizma-faraday-ortalama-emk"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const Phi = (t) => s.N * (s.A / 1e4) * (s.B2 * t / s.dt); return Math.abs(Phi(s.dt) - Phi(0)) / s.dt; }
+  if (k === 2) { const Phi = (t) => s.N * s.B * (s.A / 1e4) * Math.cos((Math.PI / 2) * t / s.dt); return Math.abs(Phi(s.dt) - Phi(0)) / s.dt; }
+  if (k === 3) { const B = (t) => s.B1 + (-s.B2 - s.B1) * t / s.dt; return Math.abs(s.N * (s.A / 1e4) * (B(s.dt) - B(0))) / s.dt; }
+  if (k === 4) { let Phi = s.F1 / 1000; const n = 1000; for (let i = 0; i < n; i++) Phi += ((s.F2 - s.F1) / 1000) / n; return Math.abs(s.N * (Phi - s.F1 / 1000)) / s.dt; }
+  const slope = ((s.F1 + s.dF) / 1000 - s.F1 / 1000) / s.T; return Math.abs(s.N * slope);
+};
+
 module.exports = S;
