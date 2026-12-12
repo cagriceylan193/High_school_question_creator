@@ -329,7 +329,7 @@
       const s = f.svg(340, 130), X0 = 24, W = 292, Y = 52, H = 34, tot = parts.reduce((a, p) => a + p.t, 0);
       let x = X0;
       for (const p of parts) {
-        const w = W * p.t / tot;
+        const w = olcekSiz ? W / parts.length : W * p.t / tot;   // ölçeksiz şeritte eşit genişlik (etiketler sığsın)
         s.add(f.rect(x, Y, w, H, p.cls || "obj"), f.text(x + w / 2, Y - 11, p.et, { halo: true }), f.dimH(x, x + w, Y + H + 18, p.alt, true, true));
         x += w;
       }
@@ -388,7 +388,7 @@
         { // k3 kargo robotu: üç evre (v, t)
           unit: "m/s",
           vars: { v1: { values: [2, 4, 5, 6, 8] }, t1: { values: [10, 20, 30] }, v2: { values: [3, 5, 6, 8, 10] }, t2: { values: [10, 20, 30] }, v3: { values: [2, 4, 6, 7, 9] }, t3: { values: [10, 20, 30, 40] }, d: "v1 * t1 + v2 * t2 + v3 * t3", T: "t1 + t2 + t3" },
-          where: [ok("d / T"), "abs(d / T - (v1 + v2 + v3) / 3) > 0.5", "v1 != v2", "v2 != v3", "v1 != v3"],
+          where: [ok("d / T"), "abs(d / T - (v1 + v2 + v3) / 3) > 0.5", "v1 != v2", "v2 != v3", "v1 != v3", "v1 * t1 >= 0.2 * d", "v2 * t2 >= 0.2 * d", "v3 * t3 >= 0.2 * d"],
           answer: "d / T",
           distractors: ["(v1 + v2 + v3) / 3", "d / (t1 + t2)", "d / 3", "v1 + v2 + v3", "(v1 * t1 + v2 * t2) / (t1 + t2)"],
           figure: (v, f) => yolFig(f, { names: "ABCD", seg: [{ f: v.v1 * v.t1, ust: "v₁ = " + f.$("v1"), alt: f.$("t1") + " s" }, { f: v.v2 * v.t2, ust: "v₂ = " + f.$("v2"), alt: f.$("t2") + " s" }, { f: v.v3 * v.t3, ust: "v₃ = " + f.$("v3"), alt: f.$("t3") + " s" }], obj: (f, x, y) => f.nesne("robot", x + 2, y - 28, 30, 28) }),
@@ -403,7 +403,7 @@
         { // k4 kargo dronu: hareket + havada bekleme
           unit: "m/s",
           vars: { v1: { values: [4, 5, 6, 8, 10] }, t1: { values: [20, 30, 40, 50] }, tb: { values: [10, 20, 30] }, v2: { values: [3, 4, 5, 6, 8, 9] }, t3: { values: [10, 20, 30, 40] }, d: "v1 * t1 + v2 * t3", T: "t1 + tb + t3" },
-          where: [ok("d / T"), "abs(d / T - (v1 + v2) / 3) > 0.5", "abs(d / T - d / (t1 + t3)) > 0.5"],
+          where: [ok("d / T"), "abs(d / T - (v1 + v2) / 3) > 0.5", "abs(d / T - d / (t1 + t3)) > 0.5", "tb >= 0.18 * T", "t3 >= 0.18 * T"],
           answer: "d / T",
           distractors: ["d / (t1 + t3)", "(v1 + v2) / 2", "(v1 + v2) / 3", "d / (tb + t3)", "v1 + v2"],
           figure: (v, f) => zamanFig(f, [{ t: v.t1, et: "v₁ = " + f.$("v1"), alt: f.$("t1") + " s" }, { t: v.tb, et: FC(f, "bekleme", "hover", "Warten"), cls: "ghost", alt: f.$("tb") + " s" }, { t: v.t3, et: "v₂ = " + f.$("v2"), alt: f.$("t3") + " s" }], FC(f, "Zaman şeridi (m/s)", "Time strip (m/s)", "Zeitstreifen (m/s)")),
@@ -593,7 +593,7 @@
       scenarios: [
         { // k1 iki araç: hızların eşit olduğu an
           vars: { v0K: { values: [2, 4, 6] }, aK: { values: [3, 4, 5] }, aL: { values: [1, 2] }, tx: { values: [2, 3, 4, 5, 6, 7] }, tend: { values: [10, 12, 14] }, v0L: "v0K + (aK - aL) * tx", vK: "v0K + aK * tend", vL: "v0L + aL * tend" },
-          where: ["tend > tx + 2"],
+          where: ["tend > tx + 2", "v0L - v0K >= 0.14 * max(vK, vL)"],
           answer: "(v0L - v0K) / (aK - aL)",
           distractors: ["(v0L - v0K) / aK", "(v0L - v0K) / (aK + aL)", "tend / 2", "(vK - v0L) / aK", "(v0L + v0K) / (aK + aL)"],
           figure: (v, f) => vtG(f, { xmax: v.tend, ymax: Math.max(v.vK, v.vL) * 1.15, pts: [[0, v.v0K], [v.tend, v.vK]], lines: [{ pts: [[0, v.v0L], [v.tend, v.vL]], cls: "acc" }], xt: [v.tend], yt: [v.v0K, v.v0L], mark: [[v.tend, v.vK, "K  " + v.vK, 6, 0], [v.tend, v.vL, "L  " + v.vL, 6, 0], [0, v.v0K, null], [0, v.v0L, null]] }),
