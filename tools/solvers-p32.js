@@ -112,4 +112,16 @@ S["fiz11-tork-kuvvet-cifti-kolay"] = (s) => {
   return Math.abs(cross(ax, s.h / 100, s.F, 0) + cross(ax, 0, -s.F, 0));      // üst kenar y = h, alt kenar y = 0
 };
 
+// Elektrik alan oranı: önce kaynak yükü (q) alan bilgisinden bulunur (E = kq/r²), sonra yeni durumun alanı doğrudan hesaplanır (kN/C)
+const Ealan = (q, r) => (KC * q) / (r * r);
+const yukBul = (EkN, rcm) => (EkN * 1e3 * Math.pow(rcm / 100, 2)) / KC;
+S["fiz11-elektrikalan-oran-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const q = yukBul(s.E0, s.r); return Ealan(q, (s.n * s.r) / 100) / 1e3; }
+  if (k === 2) { const q = yukBul(s.E0, s.rA); return Ealan(q, s.rB / 100) / 1e3; }
+  if (k === 3) { const q = yukBul(s.E0, s.r); return Ealan(s.a * q, (s.b * s.r) / 100) / 1e3; }
+  if (k === 4) { const q = yukBul(s.E0, s.R + s.d1); return Ealan(q, (s.R + s.d2) / 100) / 1e3; }
+  const q = yukBul(s.E1, s.r1); return Ealan(s.n * q, s.r2 / 100) / 1e3;
+};
+
 module.exports = S;

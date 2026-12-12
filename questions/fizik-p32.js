@@ -50,6 +50,19 @@
     return s;
   }
 
+  // noktasal yük + noktalar (elektrik alan): satırlar = [{y, q (işaret), qe (yük etiketi), pts: [{d (uzaklık sayı), ad, et}], dim: [etiket...]}]; sc px/birim
+  function alanSat(f, satir, sc, x0 = 50) {
+    let g = "";
+    satir.forEach((r) => {
+      g += f.yuk(x0, r.y, r.q || "+", { r: 11 }) + (r.qe ? f.text(x0, r.y - 24, r.qe, { halo: true, size: 12 }) : "");
+      r.pts.forEach((p, i) => {
+        const x = x0 + p.d * sc;
+        g += f.dot(x, r.y, 4) + f.text(x, r.y - 30, p.ad, { cls: "b", halo: true, size: 13 }) + (p.et ? f.text(x, r.y - 15, p.et, { halo: true, size: 11 }) : "") + f.dimH(x0, x, r.y + 28 + i * 24, p.dl, false, true);
+      });
+    });
+    return g;
+  }
+
   // ---------- fiz11-coulomb-oran-kolay: uzaklık/yük değişince Coulomb kuvveti (orantı) ----------
   {
     const Fv = { values: [16, 18, 20, 24, 36, 40, 45, 48, 50, 72, 80, 90, 100, 120, 144, 180, 200, 225, 360, 400] };
@@ -862,6 +875,93 @@
           steps: X((w) => [
             w("Kuvvetler eşit büyüklükte ve zıt yönlüdür; etki çizgileri arasındaki dik uzaklık h = {h} cm = {=h/100:2} m'dir.", "The forces are equal and opposite, and the perpendicular distance between their lines of action is h = {h} cm = {=h/100:2} m.", "Die Kräfte sind gleich groß und entgegengerichtet; der senkrechte Abstand ihrer Wirkungslinien beträgt h = {h} cm = {=h/100:2} m."),
             w("τ = F · h = {F} · {=h/100:2} = {=F*h/100:2} N·m.", "τ = F · h = {F} · {=h/100:2} = {=F*h/100:2} N·m.", "τ = F · h = {F} · {=h/100:2} = {=F*h/100:2} N·m.")]),
+        },
+      ],
+    });
+  }
+
+  // ---------- fiz11-elektrikalan-oran-kolay: E ∝ q / r² ile alan oranı ----------
+  {
+    const O = { subject: "fizik", topic: "elektrikalan", grade: 11, level: 1 };
+    const Ev = { values: [18, 24, 27, 32, 36, 45, 48, 54, 72, 90, 108, 144, 180, 360] };
+    QB.add({
+      id: "fiz11-elektrikalan-oran-kolay", ...O, aile: "elektrikalan-oran", unit: "kN/C",
+      scenarios: [
+        { // k1 P noktası uzaklaştırılıyor
+          vars: { E0: Ev, r: { values: [10, 15, 20] }, n: { values: [2, 3, 4] } },
+          where: tamD("E0 / (n * n)", 2),
+          answer: "E0 / (n * n)", decimals: 2, unit: "kN/C",
+          distractors: ["E0 / n", "E0 * n * n", "E0 * n", "E0 / (n * n * n)"],
+          figure: (v, f) => { const s = f.svg(340, 190), sc = 220 / (v.n * v.r); s.add(alanSat(f, [{ y: 52, qe: "Q", pts: [{ d: v.r, ad: "P", et: "E = " + f.n(v.E0) + " kN/C", dl: "r = " + f.n(v.r) + " cm" }] }, { y: 136, qe: "Q", pts: [{ d: v.n * v.r, ad: "P′", et: "E′ = ?", dl: f.n(v.n * v.r) + " cm" }] }], sc, 40)); return s; },
+          text: X((w) => w("Noktasal bir +Q yükünün kendisinden r = {r} cm uzaklıktaki P noktasında oluşturduğu elektrik alanın büyüklüğü {E0} kN/C'dur. Aynı yükün, yük merkezinden {=n*r} cm uzaklıktaki P′ noktasında oluşturduğu elektrik alanın büyüklüğü kaç kN/C'dur?",
+            "The electric field that a point charge +Q produces at a point P, r = {r} cm from it, has a magnitude of {E0} kN/C. What is the magnitude of the field the same charge produces at a point P′ that is {=n*r} cm from the charge, in kN/C?",
+            "Das elektrische Feld einer Punktladung +Q hat in einem Punkt P im Abstand r = {r} cm einen Betrag von {E0} kN/C. Wie groß ist der Betrag des Feldes derselben Ladung in einem Punkt P′ im Abstand {=n*r} cm von der Ladung, in kN/C?")),
+          steps: X((w) => [
+            w("Noktasal yükün alanı E = kQ/r² ile uzaklığın karesiyle ters orantılıdır. Uzaklık {n} katına çıktığında alan {=n*n} kat azalır.", "The field of a point charge, E = kQ/r², is inversely proportional to the square of the distance. When the distance becomes {n} times larger, the field becomes {=n*n} times smaller.", "Das Feld einer Punktladung, E = kQ/r², ist umgekehrt proportional zum Quadrat des Abstands. Wird der Abstand {n}-mal so groß, sinkt das Feld auf den {=n*n}-ten Teil."),
+            w("E′ = {E0} / {=n*n} = {=E0/(n*n):2} kN/C.", "E′ = {E0} / {=n*n} = {=E0/(n*n):2} kN/C.", "E′ = {E0} / {=n*n} = {=E0/(n*n):2} kN/C.")]),
+        },
+        { // k2 A ve B noktaları aynı yükün iki yanında
+          vars: { E0: Ev, rA: { values: [10, 15, 20, 30] }, rB: { values: [5, 6, 10, 15, 20, 30, 40, 60] } },
+          where: "rA != rB and max(rA, rB) <= 4 * min(rA, rB) and " + tamD("E0 * rA * rA / (rB * rB)", 2) + " and E0 * rA * rA / (rB * rB) <= 2000",
+          answer: "E0 * rA * rA / (rB * rB)", decimals: 2, unit: "kN/C",
+          distractors: ["E0 * rA / rB", "E0 * rB * rB / (rA * rA)", "E0 * rB / rA", "E0 * (rA - rB)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 150), sc = 130 / Math.max(v.rA, v.rB), x0 = 170, y = 60;
+            s.add(f.yuk(x0, y, "+", { r: 11 }), f.text(x0, y - 24, "Q", { halo: true, size: 12 }), f.dot(x0 - v.rA * sc, y, 4), f.text(x0 - v.rA * sc, y - 30, "A", { cls: "b", halo: true, size: 13 }), f.text(x0 - v.rA * sc, y - 15, "E = " + f.n(v.E0) + " kN/C", { halo: true, size: 11 }),
+              f.dot(x0 + v.rB * sc, y, 4), f.text(x0 + v.rB * sc, y - 30, "B", { cls: "b", halo: true, size: 13 }), f.text(x0 + v.rB * sc, y - 15, "E_B = ?", { halo: true, size: 11 }), f.dimH(x0 - v.rA * sc, x0, y + 28, "r_A = " + f.n(v.rA) + " cm", false, true), f.dimH(x0, x0 + v.rB * sc, y + 52, "r_B = " + f.n(v.rB) + " cm", false, true));
+            return s;
+          },
+          text: X((w) => w("Noktasal bir +Q yükünün solunda r_A = {rA} cm uzaklıktaki A noktasında elektrik alanın büyüklüğü {E0} kN/C'dur. Yükün sağında r_B = {rB} cm uzaklıktaki B noktasında elektrik alanın büyüklüğü kaç kN/C'dur?",
+            "At a point A, r_A = {rA} cm to the left of a point charge +Q, the magnitude of the electric field is {E0} kN/C. What is the magnitude of the field at a point B, r_B = {rB} cm to the right of the charge, in kN/C?",
+            "In einem Punkt A, r_A = {rA} cm links von einer Punktladung +Q, beträgt der Betrag des elektrischen Feldes {E0} kN/C. Wie groß ist der Betrag des Feldes in einem Punkt B, r_B = {rB} cm rechts von der Ladung, in kN/C?")),
+          steps: X((w) => [
+            w("Alanın büyüklüğü yalnızca yüke olan uzaklığa bağlıdır (yön fark etmez): E ∝ 1/r². Dolayısıyla E_A · r_A² = E_B · r_B².", "The magnitude of the field depends only on the distance from the charge (direction is irrelevant): E ∝ 1/r². Hence E_A · r_A² = E_B · r_B².", "Der Betrag des Feldes hängt nur vom Abstand zur Ladung ab (die Richtung spielt keine Rolle): E ∝ 1/r². Also E_A · r_A² = E_B · r_B²."),
+            w("E_B = {E0} · ({rA} / {rB})² = {=E0*rA*rA/(rB*rB):2} kN/C.", "E_B = {E0} · ({rA} / {rB})² = {=E0*rA*rA/(rB*rB):2} kN/C.", "E_B = {E0} · ({rA} / {rB})² = {=E0*rA*rA/(rB*rB):2} kN/C.")]),
+        },
+        { // k3 yük a katına, uzaklık b katına
+          vars: { E0: Ev, r: { values: [10, 20, 30] }, a: { values: [2, 3, 4] }, b: { values: [2, 3] } },
+          where: tamD("E0 * a / (b * b)", 2),
+          answer: "E0 * a / (b * b)", decimals: 2, unit: "kN/C",
+          distractors: ["E0 * a / b", "E0 * a * b * b", "E0 / (a * b * b)", "E0 * a * b"],
+          figure: (v, f) => { const s = f.svg(340, 190), sc = 220 / (v.b * v.r); s.add(alanSat(f, [{ y: 52, qe: "+Q", pts: [{ d: v.r, ad: "P", et: "E = " + f.n(v.E0) + " kN/C", dl: "r = " + f.n(v.r) + " cm" }] }, { y: 136, qe: "+" + f.n(v.a) + "Q", pts: [{ d: v.b * v.r, ad: "P′", et: "E′ = ?", dl: f.n(v.b * v.r) + " cm" }] }], sc, 40)); return s; },
+          text: X((w) => w("Yalıtkan ayaklı iletken bir kürenin yükü +Q iken, merkezinden r = {r} cm uzaktaki P noktasında elektrik alan {E0} kN/C'dur. Küreye yük eklenerek yükü +{a}Q yapılıyor ve alan, merkezden {=b*r} cm uzaktaki bir P′ noktasında ölçülüyor. P′ noktasındaki elektrik alanın büyüklüğü kaç kN/C'dur? (küre noktasal yük gibi davranır)",
+            "When an insulated conducting sphere carries +Q, the electric field at a point P, r = {r} cm from its centre, is {E0} kN/C. Charge is added so that the sphere carries +{a}Q, and the field is measured at a point P′ {=b*r} cm from the centre. What is the magnitude of the electric field at P′, in kN/C? (the sphere behaves like a point charge)",
+            "Trägt eine isoliert aufgestellte leitende Kugel die Ladung +Q, beträgt das elektrische Feld in einem Punkt P im Abstand r = {r} cm vom Mittelpunkt {E0} kN/C. Es wird Ladung zugefügt, sodass die Kugel +{a}Q trägt, und das Feld in einem Punkt P′ im Abstand {=b*r} cm vom Mittelpunkt gemessen. Wie groß ist der Betrag des elektrischen Feldes in P′ in kN/C? (die Kugel verhält sich wie eine Punktladung)")),
+          steps: X((w) => [
+            w("E = kQ/r²: yük {a} katına çıktığı için alan {a} katına çıkar; uzaklık {b} katına çıktığı için alan {=b*b} katına azalır.", "E = kQ/r²: the charge becomes {a} times larger, so the field grows {a}-fold; the distance becomes {b} times larger, so the field shrinks {=b*b}-fold.", "E = kQ/r²: Die Ladung wird {a}-mal so groß, das Feld wächst auf das {a}-Fache; der Abstand wird {b}-mal so groß, das Feld sinkt auf den {=b*b}-ten Teil."),
+            w("E′ = {E0} · {a} / {=b*b} = {=E0*a/(b*b):2} kN/C.", "E′ = {E0} · {a} / {=b*b} = {=E0*a/(b*b):2} kN/C.", "E′ = {E0} · {a} / {=b*b} = {=E0*a/(b*b):2} kN/C.")]),
+        },
+        { // k4 küre yüzeyinden uzaklıklar: merkezden uzaklık = R + d
+          vars: { E0: Ev, R: { values: [10, 15, 20] }, d1: { values: [5, 10, 15, 20] }, d2: { values: [5, 10, 20, 30, 40] } },
+          where: "d1 != d2 and max(R + d1, R + d2) <= 3 * min(R + d1, R + d2) and " + tamD("E0 * (R + d1) * (R + d1) / ((R + d2) * (R + d2))", 2) + " and E0 * (R + d1) * (R + d1) / ((R + d2) * (R + d2)) <= 800",
+          answer: "E0 * (R + d1) * (R + d1) / ((R + d2) * (R + d2))", decimals: 2, unit: "kN/C",
+          distractors: ["E0 * d1 * d1 / (d2 * d2)", "E0 * (R + d1) / (R + d2)", "E0 * (R + d2) * (R + d2) / ((R + d1) * (R + d1))", "E0 * d1 / d2"],
+          figure: (v, f) => {
+            const sc = Math.min(2.6, 280 / (2 * v.R + Math.max(v.d1, v.d2))), cy = 40 + Math.max(v.R * sc, 20), cx = 30 + v.R * sc, xs = cx + v.R * sc, xa = xs + v.d1 * sc, xb = xs + v.d2 * sc, dy = cy + Math.max(v.R * sc, 20) + 56, s = f.svg(340, dy + 54);
+            s.add(f.yukluKure(cx, cy, v.R * sc, "+", { n: 6 }), f.dimH(cx, xs, cy - v.R * sc - 12, "R = " + f.n(v.R) + " cm", false, true), f.dot(xa, cy, 4), f.text(xa, cy + 16, "A", { cls: "b", halo: true, size: 13 }), f.text(xa - 6, cy + 32, "E = " + f.n(v.E0) + " kN/C", { halo: true, size: 11, a: "start" }),
+              f.dot(xb, cy, 4), f.text(xb, cy - 30, "B", { cls: "b", halo: true, size: 13 }), f.text(xb, cy - 15, "E_B = ?", { halo: true, size: 11, a: xb > 290 ? "end" : "middle" }),
+              f.dimH(xs, xa, dy, "d₁ = " + f.n(v.d1) + " cm", false, true), f.dimH(xs, xb, dy + 30, "d₂ = " + f.n(v.d2) + " cm", false, true));
+            return s;
+          },
+          text: X((w) => w("Yarıçapı R = {R} cm olan, yalıtkan ayaklı yüklü bir iletken kürenin yüzeyinden {d1} cm uzaktaki A noktasında elektrik alanın büyüklüğü {E0} kN/C'dur. Kürenin yüzeyinden {d2} cm uzaktaki B noktasında elektrik alanın büyüklüğü kaç kN/C'dur? (küre dışındaki alan, yükün merkezde toplandığı noktasal yükün alanı gibidir)",
+            "At a point A, {d1} cm from the surface of a charged, insulated conducting sphere of radius R = {R} cm, the electric field has a magnitude of {E0} kN/C. What is the magnitude of the field at a point B, {d2} cm from the sphere's surface, in kN/C? (outside the sphere the field is that of a point charge at its centre)",
+            "In einem Punkt A, {d1} cm von der Oberfläche einer geladenen, isoliert aufgestellten leitenden Kugel mit dem Radius R = {R} cm entfernt, beträgt das elektrische Feld {E0} kN/C. Wie groß ist der Betrag des Feldes in einem Punkt B, {d2} cm von der Kugeloberfläche entfernt, in kN/C? (außerhalb der Kugel entspricht das Feld dem einer Punktladung im Mittelpunkt)")),
+          steps: X((w) => [
+            w("Uzaklıklar kürenin merkezinden ölçülür: r_A = {R} + {d1} = {=R+d1} cm, r_B = {R} + {d2} = {=R+d2} cm.", "Distances are measured from the sphere's centre: r_A = {R} + {d1} = {=R+d1} cm, r_B = {R} + {d2} = {=R+d2} cm.", "Die Abstände werden vom Kugelmittelpunkt aus gemessen: r_A = {R} + {d1} = {=R+d1} cm, r_B = {R} + {d2} = {=R+d2} cm."),
+            w("E_B = {E0} · ({=R+d1} / {=R+d2})² = {=E0*(R+d1)*(R+d1)/((R+d2)*(R+d2)):2} kN/C.", "E_B = {E0} · ({=R+d1} / {=R+d2})² = {=E0*(R+d1)*(R+d1)/((R+d2)*(R+d2)):2} kN/C.", "E_B = {E0} · ({=R+d1} / {=R+d2})² = {=E0*(R+d1)*(R+d1)/((R+d2)*(R+d2)):2} kN/C.")]),
+        },
+        { // k5 iki ayrı yük, farklı uzaklıklar
+          vars: { E1: Ev, n: { values: [2, 3, 4] }, r1: { values: [10, 15, 20, 30] }, r2: { values: [10, 15, 20, 30, 40, 60] } },
+          where: "r1 != r2 and max(r1, r2) <= 4 * min(r1, r2) and " + tamD("E1 * n * r1 * r1 / (r2 * r2)", 2) + " and E1 * n * r1 * r1 / (r2 * r2) <= 1000",
+          answer: "E1 * n * r1 * r1 / (r2 * r2)", decimals: 2, unit: "kN/C",
+          distractors: ["E1 * n * r1 / r2", "E1 * r1 * r1 / (r2 * r2)", "E1 * n * r2 * r2 / (r1 * r1)", "E1 * n * n * r1 * r1 / (r2 * r2)"],
+          figure: (v, f) => { const s = f.svg(340, 190), sc = 220 / Math.max(v.r1, v.r2); s.add(alanSat(f, [{ y: 52, qe: "+q", pts: [{ d: v.r1, ad: "P₁", et: "E₁ = " + f.n(v.E1) + " kN/C", dl: "r₁ = " + f.n(v.r1) + " cm" }] }, { y: 136, qe: "+" + f.n(v.n) + "q", pts: [{ d: v.r2, ad: "P₂", et: "E₂ = ?", dl: "r₂ = " + f.n(v.r2) + " cm" }] }], sc, 40)); return s; },
+          text: X((w) => w("Birbirinden uzak iki yüklü cisimden birinin yükü +q, diğerinin yükü +{n}q'dur ve ikisi de noktasal kabul edilecektir. +q yüküne r₁ = {r1} cm uzaklıktaki P₁ noktasında alan {E1} kN/C'dur. +{n}q yüküne r₂ = {r2} cm uzaklıktaki P₂ noktasında elektrik alanın büyüklüğü kaç kN/C'dur?",
+            "Two widely separated charged bodies, treated as point charges, carry +q and +{n}q. At a point P₁, r₁ = {r1} cm from the +q charge, the field is {E1} kN/C. What is the magnitude of the electric field at a point P₂, r₂ = {r2} cm from the +{n}q charge, in kN/C?",
+            "Zwei weit voneinander entfernte, als Punktladungen behandelte geladene Körper tragen +q und +{n}q. In einem Punkt P₁ im Abstand r₁ = {r1} cm von der Ladung +q beträgt das Feld {E1} kN/C. Wie groß ist der Betrag des elektrischen Feldes in einem Punkt P₂ im Abstand r₂ = {r2} cm von der Ladung +{n}q, in kN/C?")),
+          steps: X((w) => [
+            w("E = kq/r²: ikinci yük {n} kat büyük olduğundan alan {n} kat artar; uzaklık oranı (r₁/r₂)² ile alanı çarpar.", "E = kq/r²: the second charge is {n} times larger, so the field is {n} times bigger; the distance ratio contributes a factor (r₁/r₂)².", "E = kq/r²: Die zweite Ladung ist {n}-mal so groß, das Feld also {n}-mal so groß; das Abstandsverhältnis liefert den Faktor (r₁/r₂)²."),
+            w("E₂ = {E1} · {n} · ({r1} / {r2})² = {=E1*n*r1*r1/(r2*r2):2} kN/C.", "E₂ = {E1} · {n} · ({r1} / {r2})² = {=E1*n*r1*r1/(r2*r2):2} kN/C.", "E₂ = {E1} · {n} · ({r1} / {r2})² = {=E1*n*r1*r1/(r2*r2):2} kN/C.")]),
         },
       ],
     });

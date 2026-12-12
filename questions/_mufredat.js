@@ -830,4 +830,5 @@ QB.curriculum({
   "fiz11-tork-acili-kuvvet-kolay": 12,  // FİZ.12.1.1 torkun matematiksel modeli
   "fiz11-tork-net-kolay": 12,  // FİZ.12.1.1 net tork
   "fiz11-tork-kuvvet-cifti-kolay": 12,  // FİZ.12.1.1 kuvvet çiftinin torku
+  "fiz11-elektrikalan-oran-kolay": 11,  // FİZ.11.2.2 elektrik alan
 });
