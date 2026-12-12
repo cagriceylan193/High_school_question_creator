@@ -30,7 +30,17 @@ S["fiz12-atom-yari-omur-zor"] = (s) => {
 
 // ---- Bohr ailesi: düzey merdiveni E_n = −13,6·Z²/n² ardışık farklardan kurulur ----
 function duzey(Z, n) { let E = -13.6 * Z * Z; for (let k = 1; k < n; k++) E += 13.6 * Z * Z * (1 / (k * k) - 1 / ((k + 1) * (k + 1))); return E; }
-S["fiz12-atom-hidrojen-bohr-kolay"] = (s) => -duzey(s.Z, s.n) + 0; // iyonlaşma: düzeyden 0'a çıkarma işi
+S["fiz12-atom-hidrojen-bohr-kolay"] = (s) => {
+  const fark = (Z, a, b) => Math.abs(duzey(Z, a) - duzey(Z, b));
+  switch (s.kurgu) {
+    case 1: return -duzey(1, s.n);                         // iyonlaşma: düzeyden 0'a
+    case 2: return fark(2, s.ni, s.nf);                    // He+ n → m foton
+    case 3: return fark(1, 1, s.n);                        // en az K: n = 1 → n
+    case 4: return fark(3, 1, s.nf);                       // Li2+ soğurma 1 → n
+    case 5: { let toplam = 0; for (let m = 3; m <= s.ni; m++) toplam += 1 / ((m - 1) * (m - 1)) - 1 / (m * m); return 1 / (0.01097 * (1 / 4 - 1 / (s.ni * s.ni))); }   // 1/λ = R·(1/4 − 1/n²)
+    default: return NaN;
+  }
+};
 S["fiz12-atom-hidrojen-bohr-zor"] = (s) => {
   const fark = (Z, a, b) => Math.abs(duzey(Z, a) - duzey(Z, b));
   switch (s.kurgu) {
@@ -45,7 +55,19 @@ S["fiz12-atom-hidrojen-bohr-zor"] = (s) => {
 
 // ---- nükleer enerji ailesi ----
 const MeVJ = 1.602e-13, NAv = 6.022e23, uKg = 1.66054e-27, cc = 2.99792458e8;
-S["fiz12-atom-nukleer-enerji-kolay"] = (s) => { let E = 0; for (let i = 0; i < Math.round(s.dm / 1e-4); i++) E += 0.09315; return E; };   // her 10⁻⁴ u için 0,09315 MeV toplanır
+S["fiz12-atom-nukleer-enerji-kolay"] = (s) => {
+  // X çekirdeğinin nötron sayısı: nükleon ve proton sayıları ayrı ayrı korunur
+  let nuk, pro;
+  switch (s.kurgu) {
+    case 1: nuk = 235 + 1 - s.ABa - s.nf; pro = 92 - 56; break;
+    case 2: nuk = 24 - (s.sw === 0 ? 4 : 1); pro = 12 - (s.sw === 0 ? 2 : 1); break;
+    case 3: { const A = [238, 226, 210][s.sw], Z = [92, 88, 84][s.sw]; nuk = A - 4; pro = Z - 2; break; }
+    case 4: { const A = [131, 137, 90][s.sw], Z = [53, 55, 38][s.sw]; nuk = A; pro = Z + 1; break; }
+    case 5: { const A = [59, 115, 197][s.sw], Z = [27, 49, 79][s.sw]; nuk = A + 1; pro = Z; break; }
+    default: return NaN;
+  }
+  return nuk - pro;
+};
 S["fiz12-atom-nukleer-enerji-zor"] = (s) => {
   switch (s.kurgu) {
     case 1: return 141 * s.b1 + 92 * s.b2 - 235 * s.bU;

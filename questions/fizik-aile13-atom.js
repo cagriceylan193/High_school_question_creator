@@ -454,7 +454,7 @@
       4: (v, f) => { // F-18 şişesi, taşıma süresi, hastanede kullanım sınırı
         const s = f.svg(340, 150);
         s.add(f.rect(24, 40, 56, 66, "obj", 8), f.rect(36, 28, 32, 14, "ghost", 3), f.text(52, 76, "F-18", { size: 11, cls: "b" }), f.text(52, 126, "A₀ = " + f.n(v.A0) + " MBq", { halo: true, size: 11 }),
-          f.text(52, 20, "T = " + f.n(v.T) + FC(f, " dak", " min", " Min."), { halo: true, size: 11 }), f.text(52, 143, FC(f, "üretim merkezi", "production site", "Herstellungsort"), { halo: true, cls: "mut", size: 10 }),
+          f.text(52, 12, "T = " + f.n(v.T) + FC(f, " dak", " min", " Min."), { halo: true, size: 11 }), f.text(52, 143, FC(f, "üretim merkezi", "production site", "Herstellungsort"), { halo: true, cls: "mut", size: 10 }),
           f.arrow(90, 79, 170, 79, "acc", 6), f.text(130, 64, f.n(v.n1 * v.T) + FC(f, " dak", " min", " Min."), { halo: true, size: 11 }), f.text(130, 98, FC(f, "taşıma", "transport", "Transport"), { halo: true, cls: "mut", size: 10 }),
           f.rect(180, 44, 56, 70, "obj", 8), f.rect(192, 32, 32, 14, "ghost", 3), f.text(208, 143, FC(f, "PET merkezi", "PET centre", "PET-Zentrum"), { halo: true, cls: "mut", size: 10 }),
           f.text(286, 70, "A ≤ " + f.n(v.As) + " MBq", { halo: true, size: 11 }), f.text(286, 90, FC(f, "atma sınırı", "disposal limit", "Entsorgungsgrenze"), { halo: true, cls: "mut", size: 10 }));
@@ -538,49 +538,59 @@
 
 
 
-  // ---------- fiz12-atom-hidrojen-bohr-kolay: tek elektronlu iyonun iyonlaşma enerjisi (beş düzenek) ----------
+  // ---------- fiz12-atom-hidrojen-bohr-kolay: doğrudan Bohr soruları (beş düzenek) ----------
   { // aile atom-hidrojen-bohr
     const { X, FC } = QB.ORTAK;
-    // şekil: Bohr modeli, elektron n. yörüngede; iyon adı ve çekirdek yükü
-    const orb = (f, v, ad, nTop) => { const s = f.svg(340, 190); s.add(f.atomModeli(170, 90, { n: nTop, r0: 16, dr: 14, cekirdek: "+", elektron: [[v.n, 40 + 30 * v.n]], et: "" }), f.text(170, 184, ad, { halo: true, cls: "b" })); return s; };
-    const figs = {
-      1: (v, f) => orb(f, v, FC(f, "H atomu (Z = 1)", "H atom (Z = 1)", "H-Atom (Z = 1)"), 4),
-      2: (v, f) => orb(f, v, "He⁺ (Z = 2)", 4),
-      3: (v, f) => orb(f, v, "Li²⁺ (Z = 3)", 3),
-      4: (v, f) => orb(f, v, "Be³⁺ (Z = 4)", 4),
-      5: (v, f) => orb(f, v, "C⁵⁺ (Z = 6)", 6),
+    const nm = (k) => "n = " + k;
+    const nota = (f, y) => f.text(170, y, FC(f, "(yörüngeler ve düzeyler ölçekli değil)", "(orbits and levels not to scale)", "(Bahnen und Niveaus nicht maßstäblich)"), { halo: true, cls: "mut", size: 10 });
+    // eşit aralıklı şematik düzey diyagramı: n = 1..nTop; geçiş [i, j]
+    const duz = (f, nTop, i, j, x0) => {
+      const d = []; for (let k = 1; k <= nTop; k++) d.push([-(nTop + 1 - k), nm(k)]);
+      return f.enerjiDuzeyleri({ x: x0, y: 14, w: 120, h: 140, duzeyler: d, Emin: -nTop - 0.4, Emax: -0.4, gecisler: [[i - 1, j - 1, ""]], etDik: false, birim: "", fmt: () => "" });
     };
-    const kz = (Z, n) => ({ Z: String(Z), n: { values: n }, ans: "13.6 * Z * Z / (n * n)", d1: "13.6 * Z * Z", d2: "13.6 * Z / (n * n)", d3: "13.6 * Z * Z / n", d4: "13.6 / (n * n)" });
-    const kh = (n) => ({ Z: "1", n: { values: n }, ans: "13.6 / (n * n)", d1: "13.6 * (n * n)", d2: "13.6 / n", d3: "13.6 * (1 - 1 / (n * n))", d4: "13.6 * n" });
-    const adim = X((w) => [
-      w("Bohr modelinde n. düzeyin enerjisi E<sub>n</sub> = −13,6·Z² / n² eV'tur; elektron n = {n} düzeyindedir, Z = {Z}.", "In the Bohr model the energy of level n is E<sub>n</sub> = −13.6·Z² / n² eV; the electron is in level n = {n}, Z = {Z}.", "Im Bohr-Modell ist die Energie des n-ten Niveaus E<sub>n</sub> = −13,6·Z² / n² eV; das Elektron ist im Niveau n = {n}, Z = {Z}."),
-      w("Elektronu koparmak için enerjisini 0'a (iyonlaşma) çıkarmak gerekir: E<sub>i</sub> = 0 − E<sub>n</sub> = 13,6·{Z}² / {n}² = {=13.6*Z*Z/(n*n):2} eV.", "To free the electron its energy must be raised to 0 (ionization): E<sub>i</sub> = 0 − E<sub>n</sub> = 13.6·{Z}² / {n}² = {=13.6*Z*Z/(n*n):2} eV.", "Um das Elektron zu lösen, muss seine Energie auf 0 angehoben werden (Ionisation): E<sub>i</sub> = 0 − E<sub>n</sub> = 13,6·{Z}² / {n}² = {=13.6*Z*Z/(n*n):2} eV."),
-    ]);
+    const figs = {
+      1: (v, f) => { const s = f.svg(340, 190); s.add(f.atomModeli(170, 84, { n: 4, r0: 16, dr: 14, cekirdek: "+", elektron: [[v.n, 40 + 30 * v.n]], et: "" }), f.text(170, 168, FC(f, "yıldız atmosferinde H atomu (Z = 1)", "H atom in a stellar atmosphere (Z = 1)", "H-Atom in einer Sternatmosphäre (Z = 1)"), { halo: true, cls: "b", size: 11 }), nota(f, 184)); return s; },
+      2: (v, f) => { const s = f.svg(340, 190); s.add(f.rect(18, 50, 56, 40, "obj", 20), f.text(46, 70, "He⁺", { cls: "b" }), f.text(46, 108, FC(f, "boşalma tüpü", "discharge tube", "Entladungsröhre"), { halo: true, cls: "mut", size: 10 }), duz(f, 5, v.ni, v.nf, 150), nota(f, 184)); return s; },
+      3: (v, f) => { const s = f.svg(340, 190); s.add(f.circle(28, 84, 8), f.text(28, 84, "−", { size: 11 }), f.text(28, 64, FC(f, "elektron demeti", "electron beam", "Elektronenstrahl"), { halo: true, cls: "mut", size: 10 }), f.arrow(40, 84, 130, 84, "acc", 8), f.atomModeli(240, 84, { n: 4, r0: 14, dr: 12, cekirdek: "+", elektron: [[1, 40]], et: "" }), f.text(240, 168, FC(f, "temel hâldeki H atomu", "H atom in the ground state", "H-Atom im Grundzustand"), { halo: true, cls: "b", size: 11 }), nota(f, 184)); return s; },
+      4: (v, f) => { const s = f.svg(340, 190); s.add(f.rect(14, 56, 50, 36, "obj", 6), f.text(39, 74, FC(f, "lazer", "laser", "Laser"), { cls: "b", size: 11 }), f.arrow(66, 74, 130, 74, "acc", 8), f.text(98, 58, "Li²⁺", { cls: "b", size: 11 }), duz(f, 5, 1, v.nf, 170), nota(f, 184)); return s; },
+      5: (v, f) => { const s = f.svg(340, 190); s.add(f.ampul(70, 84, 22), f.text(70, 126, FC(f, "H lambası", "H lamp", "H-Lampe"), { halo: true, cls: "mut", size: 11 }), f.arrow(104, 84, 190, 84, "acc", 8), f.text(150, 66, FC(f, "çizgi: n = " + f.n(v.ni) + " → 2", "line: n = " + f.n(v.ni) + " → 2", "Linie: n = " + f.n(v.ni) + " → 2"), { halo: true, size: 11 }), f.text(260, 84, "R = 0,01097 nm⁻¹", { halo: true, size: 11 })); return s; },
+    };
+    const st = (tr, en, de) => X((w) => [w(tr[0], en[0], de[0]), w(tr[1], en[1], de[1])]);
     QB.add({
       id: "fiz12-atom-hidrojen-bohr-kolay", subject: "fizik", topic: "atom", grade: 12, level: 1,
       aile: "atom-hidrojen-bohr", outcome: "FİZ.12.4.7",
-      unit: "eV", decimals: 2, answer: "ans", distractors: ["d1", "d2", "d3", "d4"], steps: adim,
+      unit: "eV", decimals: 2, answer: "ans", distractors: ["d1", "d2", "d3", "d4"],
       scenarios: [
-        { vars: kh([2, 3, 4]), figure: figs[1], // k1: yıldız atmosferinde H
-          text: X((w) => w("Bir yıldızın atmosferindeki hidrojen atomunun elektronu n = {n} düzeyindedir. Bu elektronu atomdan koparmak (atomu iyonlaştırmak) için gereken en az enerji kaç eV'tur? (E<sub>n</sub> = −13,6·Z² / n² eV)",
-            "The electron of a hydrogen atom in the atmosphere of a star is in level n = {n}. What is the least energy needed to remove this electron from the atom (to ionize it), in eV? (E<sub>n</sub> = −13.6·Z² / n² eV)",
-            "Das Elektron eines Wasserstoffatoms in der Atmosphäre eines Sterns befindet sich im Niveau n = {n}. Welche Mindestenergie in eV ist nötig, um dieses Elektron aus dem Atom zu lösen (Ionisation)? (E<sub>n</sub> = −13,6·Z² / n² eV)")) },
-        { vars: kz(2, [2, 3, 4]), figure: figs[2], // k2: He+ iyon tuzağı
-          text: X((w) => w("Bir iyon tuzağında tutulan He⁺ iyonunun tek elektronu n = {n} düzeyindedir (Z = 2). Bu elektronu koparmak için gereken en az enerji kaç eV'tur? (E<sub>n</sub> = −13,6·Z² / n² eV)",
-            "The single electron of a He⁺ ion held in an ion trap is in level n = {n} (Z = 2). What is the least energy needed to remove this electron, in eV? (E<sub>n</sub> = −13.6·Z² / n² eV)",
-            "Das einzige Elektron eines in einer Ionenfalle gehaltenen He⁺-Ions befindet sich im Niveau n = {n} (Z = 2). Welche Mindestenergie in eV ist nötig, um dieses Elektron zu lösen? (E<sub>n</sub> = −13,6·Z² / n² eV)")) },
-        { vars: kz(3, [2, 3]), figure: figs[3], // k3: Li2+ plazma
-          text: X((w) => w("Bir laboratuvar plazmasında lityumun iki elektronunu kaybetmiş Li²⁺ iyonu (Z = 3) vardır; geriye kalan tek elektron n = {n} düzeyindedir. İyonu tamamen iyonlaştırmak için ne kadar enerji gerekir (eV)? (E<sub>n</sub> = −13,6·Z² / n² eV)",
-            "A laboratory plasma contains Li²⁺ ions (Z = 3), lithium that has lost two electrons; the one remaining electron is in level n = {n}. How much energy is needed to ionize the ion completely, in eV? (E<sub>n</sub> = −13.6·Z² / n² eV)",
-            "Ein Laborplasma enthält Li²⁺-Ionen (Z = 3), also Lithium ohne zwei Elektronen; das verbliebene Elektron befindet sich im Niveau n = {n}. Wie viel Energie in eV ist nötig, um das Ion vollständig zu ionisieren? (E<sub>n</sub> = −13,6·Z² / n² eV)")) },
-        { vars: kz(4, [2, 3, 4]), figure: figs[4], // k4: Be3+ füzyon plazması
-          text: X((w) => w("Bir füzyon deneyindeki berilyum safsızlığından kalan Be³⁺ iyonunun (Z = 4) tek elektronu n = {n} düzeyindedir. Bu elektronu koparmak için gereken en az enerji kaç eV'tur? (E<sub>n</sub> = −13,6·Z² / n² eV)",
-            "The single electron of a Be³⁺ ion (Z = 4) left over from a beryllium impurity in a fusion experiment is in level n = {n}. What is the least energy needed to remove this electron, in eV? (E<sub>n</sub> = −13.6·Z² / n² eV)",
-            "Das einzige Elektron eines Be³⁺-Ions (Z = 4) aus einer Beryllium-Verunreinigung in einem Fusionsexperiment befindet sich im Niveau n = {n}. Welche Mindestenergie in eV ist nötig, um dieses Elektron zu lösen? (E<sub>n</sub> = −13,6·Z² / n² eV)")) },
-        { vars: kz(6, [3, 4, 6]), figure: figs[5], // k5: C5+ güneş koronası
-          text: X((w) => w("Güneş koronasında karbon atomları beş elektronunu kaybetmiştir; C⁵⁺ iyonundaki (Z = 6) son elektron n = {n} düzeyindedir. Bu elektronu koparmak için gereken en az enerji kaç eV'tur? (E<sub>n</sub> = −13,6·Z² / n² eV)",
-            "In the solar corona, carbon atoms have lost five electrons; the last electron of the C⁵⁺ ion (Z = 6) is in level n = {n}. What is the least energy needed to remove it, in eV? (E<sub>n</sub> = −13.6·Z² / n² eV)",
-            "In der Sonnenkorona haben Kohlenstoffatome fünf Elektronen verloren; das letzte Elektron des C⁵⁺-Ions (Z = 6) befindet sich im Niveau n = {n}. Welche Mindestenergie in eV ist nötig, um es zu lösen? (E<sub>n</sub> = −13,6·Z² / n² eV)")) },
+        { // k1: yıldız atmosferi, H iyonlaşması
+          vars: { Z: "1", n: { values: [2, 3, 4] }, ans: "13.6 / (n * n)", d1: "13.6 * (n * n)", d2: "13.6 / n", d3: "13.6 * (1 - 1 / (n * n))", d4: "13.6 * n" }, figure: figs[1],
+          text: X((w) => w("Bir yıldızın atmosferindeki hidrojen atomunun elektronu n = {n} düzeyindedir. Bu elektronu atomdan koparmak (atomu iyonlaştırmak) için gereken en az enerji kaç eV'tur? (E<sub>n</sub> = −13,6 / n² eV)",
+            "The electron of a hydrogen atom in the atmosphere of a star is in level n = {n}. What is the least energy needed to remove this electron from the atom (to ionize it), in eV? (E<sub>n</sub> = −13.6 / n² eV)",
+            "Das Elektron eines Wasserstoffatoms in der Atmosphäre eines Sterns befindet sich im Niveau n = {n}. Welche Mindestenergie in eV ist nötig, um dieses Elektron aus dem Atom zu lösen (Ionisation)? (E<sub>n</sub> = −13,6 / n² eV)")),
+          steps: st(["E<sub>n</sub> = −13,6 / n² = −13,6 / {=n*n:0} = {=-13.6/(n*n):2} eV; elektronu serbest bırakmak için enerjisi 0'a çıkarılmalıdır.", "İyonlaşma enerjisi = 0 − E<sub>n</sub> = {=13.6/(n*n):2} eV."], ["E<sub>n</sub> = −13.6 / n² = −13.6 / {=n*n:0} = {=-13.6/(n*n):2} eV; to free the electron its energy must be raised to 0.", "Ionization energy = 0 − E<sub>n</sub> = {=13.6/(n*n):2} eV."], ["E<sub>n</sub> = −13,6 / n² = −13,6 / {=n*n:0} = {=-13.6/(n*n):2} eV; um das Elektron zu befreien, muss seine Energie auf 0 angehoben werden.", "Ionisationsenergie = 0 − E<sub>n</sub> = {=13.6/(n*n):2} eV."]) },
+        { // k2: He+ boşalma tüpü, n → m foton enerjisi
+          vars: { Z: "2", ni: { values: [3, 4, 5] }, nf: { values: [1, 2] }, ans: "13.6 * Z * Z * (1 / (nf * nf) - 1 / (ni * ni))", d1: "13.6 * Z * (1 / (nf * nf) - 1 / (ni * ni))", d2: "13.6 * (1 / (nf * nf) - 1 / (ni * ni))", d3: "13.6 * Z * Z * (1 / nf - 1 / ni)", d4: "13.6 * Z * Z / (ni * ni)" }, figure: figs[2],
+          text: X((w) => w("Bir boşalma tüpündeki He⁺ iyonlarında (Z = 2) elektronlar n = {ni} düzeyinden n = {nf} düzeyine inerek foton yayıyor. Yayılan fotonun enerjisi kaç eV'tur? (E<sub>n</sub> = −13,6·Z² / n² eV)",
+            "In the He⁺ ions (Z = 2) of a discharge tube, electrons drop from level n = {ni} to level n = {nf} and emit photons. What is the energy of the emitted photon, in eV? (E<sub>n</sub> = −13.6·Z² / n² eV)",
+            "In den He⁺-Ionen (Z = 2) einer Entladungsröhre fallen Elektronen vom Niveau n = {ni} auf das Niveau n = {nf} und senden Photonen aus. Welche Energie in eV hat das ausgesandte Photon? (E<sub>n</sub> = −13,6·Z² / n² eV)")),
+          steps: st(["Foton enerjisi iki düzeyin farkıdır: E = 13,6·Z²·(1/{nf}² − 1/{ni}²).", "E = 13,6 · {=Z*Z:0} · (1/{=nf*nf:0} − 1/{=ni*ni:0}) = {=13.6*Z*Z*(1/(nf*nf)-1/(ni*ni)):2} eV."], ["The photon energy is the difference of the two levels: E = 13.6·Z²·(1/{nf}² − 1/{ni}²).", "E = 13.6 · {=Z*Z:0} · (1/{=nf*nf:0} − 1/{=ni*ni:0}) = {=13.6*Z*Z*(1/(nf*nf)-1/(ni*ni)):2} eV."], ["Die Photonenenergie ist die Differenz der beiden Niveaus: E = 13,6·Z²·(1/{nf}² − 1/{ni}²).", "E = 13,6 · {=Z*Z:0} · (1/{=nf*nf:0} − 1/{=ni*ni:0}) = {=13.6*Z*Z*(1/(nf*nf)-1/(ni*ni)):2} eV."]) },
+        { // k3: elektron çarpması, en az kinetik enerji
+          vars: { Z: "1", n: { values: [2, 3, 4] }, ans: "13.6 * (1 - 1 / (n * n))", d1: "13.6 / (n * n)", d2: "13.6 * (1 - 1 / n)", d3: "13.6 * (1 + 1 / (n * n))", d4: "13.6" }, figure: figs[3],
+          text: X((w) => w("Bir elektron demeti, temel hâldeki hidrojen atomlarını bombardıman ediyor. Bir atomu n = {n} düzeyine uyarabilmesi için elektronun sahip olması gereken en az kinetik enerji kaç eV'tur? (E<sub>n</sub> = −13,6 / n² eV; çarpışmada elektronun enerjisinin tamamı atoma aktarılabilir.)",
+            "An electron beam bombards hydrogen atoms in the ground state. What is the least kinetic energy an electron must have to excite an atom to level n = {n}, in eV? (E<sub>n</sub> = −13.6 / n² eV; the electron can transfer all of its energy to the atom in the collision.)",
+            "Ein Elektronenstrahl beschießt Wasserstoffatome im Grundzustand. Welche kinetische Mindestenergie in eV muss ein Elektron haben, um ein Atom in das Niveau n = {n} anzuregen? (E<sub>n</sub> = −13,6 / n² eV; das Elektron kann beim Stoß seine gesamte Energie an das Atom abgeben.)")),
+          steps: st(["Gereken enerji, n = 1 ile n = {n} düzeyleri arasındaki farktır: E<sub>1</sub> = −13,6 eV, E<sub>{n}</sub> = {=-13.6/(n*n):2} eV.", "K<sub>min</sub> = E<sub>{n}</sub> − E<sub>1</sub> = {=13.6*(1-1/(n*n)):2} eV."], ["The energy needed is the difference between levels n = 1 and n = {n}: E<sub>1</sub> = −13.6 eV, E<sub>{n}</sub> = {=-13.6/(n*n):2} eV.", "K<sub>min</sub> = E<sub>{n}</sub> − E<sub>1</sub> = {=13.6*(1-1/(n*n)):2} eV."], ["Benötigt wird die Differenz zwischen den Niveaus n = 1 und n = {n}: E<sub>1</sub> = −13,6 eV, E<sub>{n}</sub> = {=-13.6/(n*n):2} eV.", "K<sub>min</sub> = E<sub>{n}</sub> − E<sub>1</sub> = {=13.6*(1-1/(n*n)):2} eV."]) },
+        { // k4: lazerle Li2+ soğurma
+          vars: { Z: "3", nf: { values: [2, 3, 4] }, ans: "13.6 * Z * Z * (1 - 1 / (nf * nf))", d1: "13.6 * Z * (1 - 1 / (nf * nf))", d2: "13.6 * (1 - 1 / (nf * nf))", d3: "13.6 * Z * Z", d4: "13.6 * Z * Z * (1 - 1 / nf)" }, figure: figs[4],
+          text: X((w) => w("Temel hâldeki Li²⁺ iyonlarından (Z = 3) oluşan bir gaza lazer ışığı gönderiliyor. Bir iyonun elektronunu n = {nf} düzeyine uyarmak için lazer fotonunun enerjisi kaç eV olmalıdır? (E<sub>n</sub> = −13,6·Z² / n² eV)",
+            "Laser light is sent into a gas of Li²⁺ ions (Z = 3) in the ground state. What must the energy of a laser photon be to excite the electron of an ion to level n = {nf}, in eV? (E<sub>n</sub> = −13.6·Z² / n² eV)",
+            "Laserlicht wird auf ein Gas aus Li²⁺-Ionen (Z = 3) im Grundzustand gestrahlt. Welche Energie in eV muss ein Laserphoton haben, um das Elektron eines Ions in das Niveau n = {nf} anzuregen? (E<sub>n</sub> = −13,6·Z² / n² eV)")),
+          steps: st(["Foton enerjisi, n = 1 ile n = {nf} düzeyleri arasındaki farktır: E = 13,6·Z²·(1/1² − 1/{nf}²).", "E = 13,6 · {=Z*Z:0} · (1 − 1/{=nf*nf:0}) = {=13.6*Z*Z*(1-1/(nf*nf)):2} eV."], ["The photon energy is the difference between levels n = 1 and n = {nf}: E = 13.6·Z²·(1/1² − 1/{nf}²).", "E = 13.6 · {=Z*Z:0} · (1 − 1/{=nf*nf:0}) = {=13.6*Z*Z*(1-1/(nf*nf)):2} eV."], ["Die Photonenenergie ist die Differenz der Niveaus n = 1 und n = {nf}: E = 13,6·Z²·(1/1² − 1/{nf}²).", "E = 13,6 · {=Z*Z:0} · (1 − 1/{=nf*nf:0}) = {=13.6*Z*Z*(1-1/(nf*nf)):2} eV."]) },
+        { // k5: H lambası, çizgi dalga boyu (Rydberg)
+          vars: { Z: "1", ni: { values: [3, 4, 5, 6] }, ans: "1 / (0.01097 * (1 / 4 - 1 / (ni * ni)))", d1: "1 / (0.01097 * (1 - 1 / (ni * ni)))", d2: "1 / (0.01097 * (1 / 4 + 1 / (ni * ni)))", d3: "1 / (0.01097 * (1 / 4 - 1 / ((ni + 1) * (ni + 1))))", d4: "1 / (0.01097 * (1 / 2 - 1 / ni))" }, unit: "nm", decimals: 0, figure: figs[5],
+          text: X((w) => w("Bir hidrojen lambasının tayfında, elektronların n = {ni} düzeyinden n = 2 düzeyine inmesiyle oluşan çizgi gözleniyor. Bu çizginin dalga boyu kaç nm'dir? (1/λ = R·(1/2² − 1/n²), R = 0,01097 nm⁻¹)",
+            "In the spectrum of a hydrogen lamp the line formed by electrons dropping from level n = {ni} to level n = 2 is observed. What is the wavelength of this line, in nm? (1/λ = R·(1/2² − 1/n²), R = 0.01097 nm⁻¹)",
+            "Im Spektrum einer Wasserstofflampe wird die Linie beobachtet, die entsteht, wenn Elektronen vom Niveau n = {ni} auf das Niveau n = 2 fallen. Welche Wellenlänge in nm hat diese Linie? (1/λ = R·(1/2² − 1/n²), R = 0,01097 nm⁻¹)")),
+          steps: st(["1/λ = R·(1/2² − 1/{ni}²) = 0,01097 · {=1/4-1/(ni*ni):4} = {=0.01097*(1/4-1/(ni*ni)):5} nm⁻¹.", "λ = 1 / {=0.01097*(1/4-1/(ni*ni)):5} ≈ {=1/(0.01097*(1/4-1/(ni*ni))):0} nm."], ["1/λ = R·(1/2² − 1/{ni}²) = 0.01097 · {=1/4-1/(ni*ni):4} = {=0.01097*(1/4-1/(ni*ni)):5} nm⁻¹.", "λ = 1 / {=0.01097*(1/4-1/(ni*ni)):5} ≈ {=1/(0.01097*(1/4-1/(ni*ni))):0} nm."], ["1/λ = R·(1/2² − 1/{ni}²) = 0,01097 · {=1/4-1/(ni*ni):4} = {=0.01097*(1/4-1/(ni*ni)):5} nm⁻¹.", "λ = 1 / {=0.01097*(1/4-1/(ni*ni)):5} ≈ {=1/(0.01097*(1/4-1/(ni*ni))):0} nm."]) },
       ],
     });
   }
@@ -665,55 +675,63 @@
     });
   }
 
-  // ---------- fiz12-atom-nukleer-enerji-kolay: kütle kaybından tepkime enerjisi (beş düzenek) ----------
+  // ---------- fiz12-atom-nukleer-enerji-kolay: çekirdek tepkimesinde bilinmeyen ürün (beş düzenek) ----------
   { // aile atom-nukleer-enerji
-    const { X, FC } = QB.ORTAK;
-    // tepkime şeması: girenler [A, etiket] → ürünler; daire çapı A'ya bağlı, Δm okun üstünde
+    const { X, FC, L3 } = QB.ORTAK;
     const yar = (A) => (A === 1 ? 9.5 : Math.max(15, 5 + 2.4 * Math.cbrt(A)));
     const dizi = (f, liste, x0, x1, y) => {
       const w = liste.reduce((t, e) => t + 2 * yar(e[0]) + 4, 0); let x = (x0 + x1) / 2 - w / 2, out = [];
       liste.forEach((e, i) => { const r = yar(e[0]); out.push(f.circle(x + r, y, r), f.text(x + r, y, e[1], { size: 8, cls: "b" })); x += 2 * r + 4; });
       return out;
     };
-    const sema = (f, v, giren, urun, ad) => { const s = f.svg(340, 150); s.add(...dizi(f, giren, 10, 140, 70), f.arrow(146, 70, 194, 70, "acc", 8), ...dizi(f, urun, 200, 335, 70), f.text(170, 30, "Δm = " + f.n(v.dm) + " u", { halo: true, size: 11 }), f.text(170, 136, ad, { halo: true, cls: "mut" })); return s; };
+    const sema = (f, giren, urun, ad) => { const s = f.svg(340, 150); s.add(...dizi(f, giren, 8, 140, 70), f.arrow(146, 70, 190, 70, "acc", 8), ...dizi(f, urun, 196, 336, 70), f.text(170, 136, ad, { halo: true, cls: "mut" })); return s; };
+    const ss = (n) => ["⁰", "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹"].reduce((t, d, i) => t.split(String(i)).join(d), String(n));
+    const pick = (v, tr) => tr[v.sw];
     const figs = {
-      1: (v, f) => sema(f, v, [[2, "²H"], [3, "³H"]], [[4, "⁴He"], [1, "n"]], FC(f, "döteryum–trityum füzyonu", "deuterium–tritium fusion", "Deuterium-Tritium-Fusion")),
-      2: (v, f) => sema(f, v, [[1, "n"], [235, "²³⁵U"]], [[141, "¹⁴¹Ba"], [92, "⁹²Kr"], [1, "n"], [1, "n"], [1, "n"]], FC(f, "reaktörde uranyum-235 fisyonu", "uranium-235 fission in a reactor", "Spaltung von Uran-235 im Reaktor")),
-      3: (v, f) => sema(f, v, [[1, "¹H"], [1, "¹H"], [1, "¹H"], [1, "¹H"]], [[4, "⁴He"]], FC(f, "Güneş'te dört protondan helyum", "helium from four protons in the Sun", "Helium aus vier Protonen in der Sonne")),
-      4: (v, f) => sema(f, v, [[226, "²²⁶Ra"]], [[222, "²²²Rn"], [4, "α"]], FC(f, "radyum-226 alfa bozunumu", "radium-226 alpha decay", "Alphazerfall von Radium-226")),
-      5: (v, f) => sema(f, v, [[6, "⁶Li"], [2, "²H"]], [[4, "⁴He"], [4, "⁴He"]], FC(f, "lityum-6 + döteryum füzyonu", "lithium-6 + deuterium fusion", "Fusion von Lithium-6 + Deuterium")),
+      1: (v, f) => { const nn = []; for (let i = 0; i < v.nf; i++) nn.push([1, "n"]); return sema(f, [[1, "n"], [235, "²³⁵U"]], [[v.ABa, ss(v.ABa) + "Ba"], [92, "X"], ...nn], FC(f, "uranyum-235 fisyonu", "uranium-235 fission", "Spaltung von Uran-235")); },
+      2: (v, f) => sema(f, [[12, "¹²C"], [12, "¹²C"]], [[20, v.sw === 0 ? "X" : "X"], [v.sw === 0 ? 4 : 1, v.sw === 0 ? "⁴He" : "¹H"]], FC(f, "karbon-12 füzyonu", "carbon-12 fusion", "Fusion von Kohlenstoff-12")),
+      3: (v, f) => sema(f, [[v.A0, pick(v, ["²³⁸U", "²²⁶Ra", "²¹⁰Po"])]], [[v.A0 - 4, "X"], [4, "⁴He"]], FC(f, "alfa bozunumu", "alpha decay", "Alphazerfall")),
+      4: (v, f) => sema(f, [[v.A0, pick(v, ["¹³¹I", "¹³⁷Cs", "⁹⁰Sr"])]], [[v.A0, "X"], [1, "e⁻"], [1, "ν̄"]], FC(f, "beta-eksi bozunumu", "beta-minus decay", "Beta-minus-Zerfall")),
+      5: (v, f) => sema(f, [[1, "n"], [v.A0, pick(v, ["⁵⁹Co", "¹¹⁵In", "¹⁹⁷Au"])]], [[v.A0 + 1, "X"]], FC(f, "nötron yakalaması", "neutron capture", "Neutroneneinfang")),
     };
-    const mk = (dm) => ({ dm: { values: dm }, ans: "dm * 931.5", d1: "dm * 93.15", d2: "dm * 9315", d3: "dm * 931.5 / 2", d4: "dm * 931.5 * 1.6" });
-    const adim = X((w) => [
-      w("Kütle kaybı enerjiye karşılık gelir: E = Δm·c². Atomik kütle birimiyle 1 u ↔ 931,5 MeV.", "The mass loss corresponds to energy: E = Δm·c². With atomic mass units, 1 u ↔ 931.5 MeV.", "Der Massenverlust entspricht Energie: E = Δm·c². In atomaren Masseneinheiten gilt 1 u ↔ 931,5 MeV."),
-      w("E = {dm} · 931,5 = {=dm*931.5:1} MeV.", "E = {dm} · 931.5 = {=dm*931.5:1} MeV.", "E = {dm} · 931,5 = {=dm*931.5:1} MeV."),
-    ]);
-    const metin = (tr, en, de) => X((w) => w(tr, en, de));
+    const dis = { d1: "A", d2: "ans + 1", d3: "ans - 1", d4: "ans - 2" };
+    const st = (tr, en, de) => X((w) => [w(tr[0], en[0], de[0]), w(tr[1], en[1], de[1]), w(tr[2], en[2], de[2])]);
+    const ayni = (a, b) => b;
     QB.add({
       id: "fiz12-atom-nukleer-enerji-kolay", subject: "fizik", topic: "atom", grade: 12, level: 1,
       aile: "atom-nukleer-enerji", outcome: "FİZ.12.4.8",
-      unit: "MeV", decimals: 1, answer: "ans", distractors: ["d1", "d2", "d3", "d4"], steps: adim,
+      unit: "", decimals: 0, answer: "ans", distractors: ["d1", "d2", "d3", "d4"],
       scenarios: [
-        { vars: mk([0.0188, 0.0189, 0.0190]), figure: figs[1],
-          text: metin("Bir füzyon deneyinde döteryum (²H) ve trityum (³H) çekirdekleri kaynaşarak helyum-4 (⁴He) ve bir nötron oluşturuyor. Tepkimede toplam kütle Δm = {dm} u azalıyor. Bir tepkimede açığa çıkan enerji kaç MeV'tir? (1 u = 931,5 MeV)",
-            "In a fusion experiment, deuterium (²H) and tritium (³H) nuclei fuse to form helium-4 (⁴He) and a neutron. The total mass decreases by Δm = {dm} u in the reaction. How much energy is released in one reaction, in MeV? (1 u = 931.5 MeV)",
-            "In einem Fusionsexperiment verschmelzen Deuterium- (²H) und Tritiumkerne (³H) zu Helium-4 (⁴He) und einem Neutron. Die Gesamtmasse nimmt bei der Reaktion um Δm = {dm} u ab. Wie viel Energie in MeV wird bei einer Reaktion frei? (1 u = 931,5 MeV)") },
-        { vars: mk([0.19, 0.20, 0.21, 0.22]), figure: figs[2],
-          text: metin("Bir nükleer reaktörde bir nötron uranyum-235 çekirdeğini baryum-141, kripton-92 ve üç nötrona bölüyor. Bu fisyonda toplam kütle Δm = {dm} u azalıyor. Bir fisyonda açığa çıkan enerji kaç MeV'tir? (1 u = 931,5 MeV)",
-            "In a nuclear reactor, a neutron splits a uranium-235 nucleus into barium-141, krypton-92 and three neutrons. The total mass decreases by Δm = {dm} u in this fission. How much energy is released in one fission, in MeV? (1 u = 931.5 MeV)",
-            "In einem Kernreaktor spaltet ein Neutron einen Uran-235-Kern in Barium-141, Krypton-92 und drei Neutronen. Die Gesamtmasse nimmt bei dieser Spaltung um Δm = {dm} u ab. Wie viel Energie in MeV wird bei einer Spaltung frei? (1 u = 931,5 MeV)") },
-        { vars: mk([0.0265, 0.0287, 0.0300]), figure: figs[3],
-          text: metin("Güneş'in çekirdeğinde dört hidrojen çekirdeği (¹H), bir dizi tepkimeyle bir helyum-4 (⁴He) çekirdeğine dönüşüyor. Her dönüşümde toplam kütle Δm = {dm} u azalıyor. Bir dönüşümde açığa çıkan enerji kaç MeV'tir? (1 u = 931,5 MeV)",
-            "In the core of the Sun, four hydrogen nuclei (¹H) are converted into one helium-4 (⁴He) nucleus through a series of reactions. The total mass decreases by Δm = {dm} u in each conversion. How much energy is released in one conversion, in MeV? (1 u = 931.5 MeV)",
-            "Im Kern der Sonne werden vier Wasserstoffkerne (¹H) durch eine Reihe von Reaktionen in einen Helium-4-Kern (⁴He) umgewandelt. Die Gesamtmasse nimmt bei jeder Umwandlung um Δm = {dm} u ab. Wie viel Energie in MeV wird bei einer Umwandlung frei? (1 u = 931,5 MeV)") },
-        { vars: mk([0.0049, 0.0053, 0.0058]), figure: figs[4],
-          text: metin("Bir kayanın içindeki radyum-226 çekirdeği, alfa parçacığı yayarak radon-222'ye bozunuyor. Bozunumda toplam kütle Δm = {dm} u azalıyor. Bir bozunumda açığa çıkan enerji kaç MeV'tir? (1 u = 931,5 MeV)",
-            "A radium-226 nucleus in a rock decays to radon-222 by emitting an alpha particle. The total mass decreases by Δm = {dm} u in the decay. How much energy is released in one decay, in MeV? (1 u = 931.5 MeV)",
-            "Ein Radium-226-Kern in einem Gestein zerfällt unter Aussendung eines Alphateilchens zu Radon-222. Die Gesamtmasse nimmt beim Zerfall um Δm = {dm} u ab. Wie viel Energie in MeV wird bei einem Zerfall frei? (1 u = 931,5 MeV)") },
-        { vars: mk([0.0238, 0.0240, 0.0242]), figure: figs[5],
-          text: metin("Bir termonükleer silahın yakıtında lityum-6 (⁶Li) ve döteryum (²H) çekirdekleri kaynaşarak iki helyum-4 (⁴He) çekirdeği oluşturuyor. Tepkimede toplam kütle Δm = {dm} u azalıyor. Bir tepkimede açığa çıkan enerji kaç MeV'tir? (1 u = 931,5 MeV)",
-            "In the fuel of a thermonuclear device, lithium-6 (⁶Li) and deuterium (²H) nuclei fuse to form two helium-4 (⁴He) nuclei. The total mass decreases by Δm = {dm} u in the reaction. How much energy is released in one reaction, in MeV? (1 u = 931.5 MeV)",
-            "Im Brennstoff einer thermonuklearen Waffe verschmelzen Lithium-6- (⁶Li) und Deuteriumkerne (²H) zu zwei Helium-4-Kernen (⁴He). Die Gesamtmasse nimmt bei der Reaktion um Δm = {dm} u ab. Wie viel Energie in MeV wird bei einer Reaktion frei? (1 u = 931,5 MeV)") },
+        { // k1: fisyon, X çekirdeğinin nötron sayısı
+          vars: { ABa: { values: [140, 141, 142] }, nf: "if(ABa == 142, 2, 3)", A: "236 - ABa - nf", Z: "92 - 56", ans: "A - Z", ...dis }, figure: figs[1],
+          text: X((w) => w("Bir reaktörde bir nötron uranyum-235 (⁹²₂₃₅U) çekirdeğince yakalanıyor ve oluşan çekirdek baryum-{ABa} (₅₆Ba), X çekirdeği ve {nf} serbest nötrona bölünüyor. X çekirdeğinin nötron sayısı kaçtır? (Kütle numarası ve atom numarası korunur.)",
+            "In a reactor a neutron is captured by a uranium-235 (⁹²₂₃₅U) nucleus and the resulting nucleus splits into barium-{ABa} (₅₆Ba), a nucleus X and {nf} free neutrons. How many neutrons does nucleus X have? (Mass number and atomic number are conserved.)",
+            "In einem Reaktor fängt ein Uran-235-Kern (⁹²₂₃₅U) ein Neutron ein, und der entstehende Kern spaltet sich in Barium-{ABa} (₅₆Ba), einen Kern X und {nf} freie Neutronen. Wie viele Neutronen hat der Kern X? (Massenzahl und Ordnungszahl bleiben erhalten.)")),
+          steps: st(["Girenler: 235 + 1 = 236 nükleon, Z = 92. A korunur: A<sub>X</sub> = 236 − {ABa} − {nf} = {=236-ABa-nf:0}.", "Z korunur: Z<sub>X</sub> = 92 − 56 = 36 (nötronların Z'si 0).", "Nötron sayısı N = A − Z = {=236-ABa-nf:0} − 36 = {=236-ABa-nf-36:0}."], ["Reactants: 235 + 1 = 236 nucleons, Z = 92. A is conserved: A<sub>X</sub> = 236 − {ABa} − {nf} = {=236-ABa-nf:0}.", "Z is conserved: Z<sub>X</sub> = 92 − 56 = 36 (neutrons have Z = 0).", "Neutron number N = A − Z = {=236-ABa-nf:0} − 36 = {=236-ABa-nf-36:0}."], ["Edukte: 235 + 1 = 236 Nukleonen, Z = 92. A bleibt erhalten: A<sub>X</sub> = 236 − {ABa} − {nf} = {=236-ABa-nf:0}.", "Z bleibt erhalten: Z<sub>X</sub> = 92 − 56 = 36 (Neutronen haben Z = 0).", "Neutronenzahl N = A − Z = {=236-ABa-nf:0} − 36 = {=236-ABa-nf-36:0}."]) },
+        { // k2: karbon-12 füzyonu
+          vars: { sw: { values: [0, 1] }, A: "if(sw == 0, 20, 23)", Z: "if(sw == 0, 10, 11)", ans: "A - Z", ...dis }, figure: figs[2],
+          text: X((w) => w("Yıldızların evriminde iki karbon-12 (₆¹²C) çekirdeği kaynaşıyor: ¹²C + ¹²C → X + {if:sw == 0|⁴₂He (alfa parçacığı)|¹₁H (proton)}. Oluşan X çekirdeğinin nötron sayısı kaçtır? (Kütle numarası ve atom numarası korunur.)",
+            "In the evolution of stars two carbon-12 (₆¹²C) nuclei fuse: ¹²C + ¹²C → X + {if:sw == 0|⁴₂He (alpha particle)|¹₁H (proton)}. How many neutrons does the resulting nucleus X have? (Mass number and atomic number are conserved.)",
+            "In der Entwicklung von Sternen verschmelzen zwei Kohlenstoff-12-Kerne (₆¹²C): ¹²C + ¹²C → X + {if:sw == 0|⁴₂He (Alphateilchen)|¹₁H (Proton)}. Wie viele Neutronen hat der entstehende Kern X? (Massenzahl und Ordnungszahl bleiben erhalten.)")),
+          steps: st(["Girenler: A = 12 + 12 = 24, Z = 6 + 6 = 12. A korunur: A<sub>X</sub> = 24 − {if:sw == 0|4|1} = {A}.", "Z korunur: Z<sub>X</sub> = 12 − {if:sw == 0|2|1} = {Z}.", "Nötron sayısı N = A − Z = {A} − {Z} = {=A-Z:0}."], ["Reactants: A = 12 + 12 = 24, Z = 6 + 6 = 12. A is conserved: A<sub>X</sub> = 24 − {if:sw == 0|4|1} = {A}.", "Z is conserved: Z<sub>X</sub> = 12 − {if:sw == 0|2|1} = {Z}.", "Neutron number N = A − Z = {A} − {Z} = {=A-Z:0}."], ["Edukte: A = 12 + 12 = 24, Z = 6 + 6 = 12. A bleibt erhalten: A<sub>X</sub> = 24 − {if:sw == 0|4|1} = {A}.", "Z bleibt erhalten: Z<sub>X</sub> = 12 − {if:sw == 0|2|1} = {Z}.", "Neutronenzahl N = A − Z = {A} − {Z} = {=A-Z:0}."]) },
+        { // k3: alfa bozunumu
+          vars: { sw: { values: [0, 1, 2] }, A0: "if(sw == 0, 238, if(sw == 1, 226, 210))", Z0: "if(sw == 0, 92, if(sw == 1, 88, 84))", A: "A0 - 4", Z: "Z0 - 2", ans: "A - Z", ...dis }, figure: figs[3],
+          text: X((w) => w("Bir radyoaktif {if:sw == 0|uranyum-238 (⁹²₂₃₈U)|{if:sw == 1|radyum-226 (⁸⁸₂₂₆Ra)|polonyum-210 (⁸⁴₂₁₀Po)}} çekirdeği bir alfa parçacığı (⁴₂He) yayarak X çekirdeğine bozunuyor. X çekirdeğinin nötron sayısı kaçtır?",
+            "A radioactive {if:sw == 0|uranium-238 (⁹²₂₃₈U)|{if:sw == 1|radium-226 (⁸⁸₂₂₆Ra)|polonium-210 (⁸⁴₂₁₀Po)}} nucleus decays into a nucleus X by emitting an alpha particle (⁴₂He). How many neutrons does nucleus X have?",
+            "Ein radioaktiver {if:sw == 0|Uran-238-Kern (⁹²₂₃₈U)|{if:sw == 1|Radium-226-Kern (⁸⁸₂₂₆Ra)|Polonium-210-Kern (⁸⁴₂₁₀Po)}} zerfällt unter Aussendung eines Alphateilchens (⁴₂He) in einen Kern X. Wie viele Neutronen hat der Kern X?")),
+          steps: st(["Alfa parçacığı 4 nükleon ve 2 proton taşır. A<sub>X</sub> = {A0} − 4 = {A}.", "Z<sub>X</sub> = {Z0} − 2 = {Z}.", "Nötron sayısı N = A − Z = {A} − {Z} = {=A-Z:0}."], ["The alpha particle carries 4 nucleons and 2 protons. A<sub>X</sub> = {A0} − 4 = {A}.", "Z<sub>X</sub> = {Z0} − 2 = {Z}.", "Neutron number N = A − Z = {A} − {Z} = {=A-Z:0}."], ["Das Alphateilchen trägt 4 Nukleonen und 2 Protonen. A<sub>X</sub> = {A0} − 4 = {A}.", "Z<sub>X</sub> = {Z0} − 2 = {Z}.", "Neutronenzahl N = A − Z = {A} − {Z} = {=A-Z:0}."]) },
+        { // k4: beta-eksi bozunumu
+          vars: { sw: { values: [0, 1, 2] }, A0: "if(sw == 0, 131, if(sw == 1, 137, 90))", Z0: "if(sw == 0, 53, if(sw == 1, 55, 38))", A: "A0", Z: "Z0 + 1", ans: "A - Z", ...dis }, figure: figs[4],
+          text: X((w) => w("Bir hastanın tedavisinde ya da bir atık varilinde bulunan {if:sw == 0|iyot-131 (₅₃¹³¹I)|{if:sw == 1|sezyum-137 (₅₅¹³⁷Cs)|stronsiyum-90 (₃₈⁹⁰Sr)}} çekirdeği β⁻ bozunumu yaparak (bir elektron ve bir antinötrino yayarak) X çekirdeğine dönüşüyor. X çekirdeğinin nötron sayısı kaçtır?",
+            "A {if:sw == 0|iodine-131 (₅₃¹³¹I)|{if:sw == 1|caesium-137 (₅₅¹³⁷Cs)|strontium-90 (₃₈⁹⁰Sr)}} nucleus, found in a patient's treatment or in a waste drum, turns into a nucleus X by β⁻ decay (emitting an electron and an antineutrino). How many neutrons does nucleus X have?",
+            "Ein {if:sw == 0|Iod-131-Kern (₅₃¹³¹I)|{if:sw == 1|Caesium-137-Kern (₅₅¹³⁷Cs)|Strontium-90-Kern (₃₈⁹⁰Sr)}}, wie er bei einer Behandlung oder in einem Abfallfass vorkommt, wandelt sich durch β⁻-Zerfall (unter Aussendung eines Elektrons und eines Antineutrinos) in einen Kern X um. Wie viele Neutronen hat der Kern X?")),
+          steps: st(["β⁻ bozunumunda bir nötron protona dönüşür; kütle numarası değişmez: A<sub>X</sub> = {A0}.", "Atom numarası bir artar: Z<sub>X</sub> = {Z0} + 1 = {Z}.", "Nötron sayısı N = A − Z = {A} − {Z} = {=A-Z:0}."], ["In β⁻ decay a neutron turns into a proton; the mass number does not change: A<sub>X</sub> = {A0}.", "The atomic number rises by one: Z<sub>X</sub> = {Z0} + 1 = {Z}.", "Neutron number N = A − Z = {A} − {Z} = {=A-Z:0}."], ["Beim β⁻-Zerfall wandelt sich ein Neutron in ein Proton um; die Massenzahl ändert sich nicht: A<sub>X</sub> = {A0}.", "Die Ordnungszahl steigt um eins: Z<sub>X</sub> = {Z0} + 1 = {Z}.", "Neutronenzahl N = A − Z = {A} − {Z} = {=A-Z:0}."]) },
+        { // k5: nötron yakalama
+          vars: { sw: { values: [0, 1, 2] }, A0: "if(sw == 0, 59, if(sw == 1, 115, 197))", Z0: "if(sw == 0, 27, if(sw == 1, 49, 79))", A: "A0 + 1", Z: "Z0", ans: "A - Z", ...dis }, figure: figs[5],
+          text: X((w) => w("Bir reaktörde nötron akısına tutulan {if:sw == 0|kobalt-59 (₂₇⁵⁹Co)|{if:sw == 1|indiyum-115 (₄₉¹¹⁵In)|altın-197 (₇₉¹⁹⁷Au)}} çekirdeği bir nötron yakalıyor ve X çekirdeğine dönüşüyor (başka parçacık yayılmıyor). X çekirdeğinin nötron sayısı kaçtır?",
+            "A {if:sw == 0|cobalt-59 (₂₇⁵⁹Co)|{if:sw == 1|indium-115 (₄₉¹¹⁵In)|gold-197 (₇₉¹⁹⁷Au)}} nucleus placed in the neutron flux of a reactor captures a neutron and turns into a nucleus X (no other particle is emitted). How many neutrons does nucleus X have?",
+            "Ein {if:sw == 0|Cobalt-59-Kern (₂₇⁵⁹Co)|{if:sw == 1|Indium-115-Kern (₄₉¹¹⁵In)|Gold-197-Kern (₇₉¹⁹⁷Au)}} im Neutronenfluss eines Reaktors fängt ein Neutron ein und wird zu einem Kern X (es wird kein weiteres Teilchen ausgesandt). Wie viele Neutronen hat der Kern X?")),
+          steps: st(["Nötron yakalamada çekirdeğe bir nükleon eklenir: A<sub>X</sub> = {A0} + 1 = {A}.", "Nötronun yükü yoktur; atom numarası değişmez: Z<sub>X</sub> = {Z0}.", "Nötron sayısı N = A − Z = {A} − {Z} = {=A-Z:0}."], ["In neutron capture one nucleon is added to the nucleus: A<sub>X</sub> = {A0} + 1 = {A}.", "The neutron has no charge; the atomic number does not change: Z<sub>X</sub> = {Z0}.", "Neutron number N = A − Z = {A} − {Z} = {=A-Z:0}."], ["Beim Neutroneneinfang kommt ein Nukleon zum Kern hinzu: A<sub>X</sub> = {A0} + 1 = {A}.", "Das Neutron ist ungeladen; die Ordnungszahl ändert sich nicht: Z<sub>X</sub> = {Z0}.", "Neutronenzahl N = A − Z = {A} − {Z} = {=A-Z:0}."]) },
       ],
     });
   }
@@ -734,7 +752,7 @@
         f.text(170, 118, "B/A: H-2 " + f.n(v.bD) + ", H-3 " + f.n(v.bT) + ", He-4 " + f.n(v.bH) + " MeV", { halo: true, size: 11 }), f.text(170, 138, FC(f, "nükleon başına bağlanma enerjisi", "binding energy per nucleon", "Bindungsenergie pro Nukleon"), { halo: true, cls: "mut", size: 11 })); return s; },
       3: (v, f) => { const s = f.svg(340, 150); s.add(f.rect(24, 40, 80, 60, "obj", 6), f.text(64, 66, "²³⁵U", { cls: "b" }), f.text(64, 84, FC(f, "yakıt", "fuel", "Brennstoff"), { size: 10, cls: "mut" }), f.line(104, 70, 150, 70, "ln thick"), f.rect(150, 40, 90, 60, "ghost", 6), f.text(195, 66, "P = " + f.n(v.P) + " MW", { size: 12 }), f.text(195, 84, FC(f, "ısıl güç", "thermal power", "Wärmeleistung"), { size: 10, cls: "mut" }),
         f.text(170, 130, FC(f, "her fisyon 200 MeV verir", "each fission releases 200 MeV", "jede Spaltung setzt 200 MeV frei"), { halo: true, cls: "mut" })); return s; },
-      4: (v, f) => { const s = f.svg(340, 150); s.add(f.circle(50, 60, 34), f.text(50, 60, FC(f, "Güneş", "Sun", "Sonne"), { cls: "b" }), f.text(50, 112, "P = " + f.n(v.Pq) + "·10²⁶ W", { halo: true, size: 11 }), f.arrow(90, 60, 128, 60, "acc", 8), ...dizi(f, [[1, "¹H"], [1, "¹H"], [1, "¹H"], [1, "¹H"]], 132, 224, 60), f.arrow(228, 60, 258, 60, "acc", 8), ...dizi(f, [[4, "⁴He"]], 262, 332, 60),
+      4: (v, f) => { const s = f.svg(340, 150); s.add(f.circle(50, 60, 34), f.text(50, 60, FC(f, "yıldız", "star", "Stern"), { cls: "b" }), f.text(50, 112, "P = " + f.n(v.Pq) + "·10²⁶ W", { halo: true, size: 11 }), f.arrow(90, 60, 128, 60, "acc", 8), ...dizi(f, [[1, "¹H"], [1, "¹H"], [1, "¹H"], [1, "¹H"]], 132, 224, 60), f.arrow(228, 60, 258, 60, "acc", 8), ...dizi(f, [[4, "⁴He"]], 262, 332, 60),
         f.text(200, 112, FC(f, "her dönüşüm 26,7 MeV verir", "each conversion releases 26.7 MeV", "jede Umwandlung setzt 26,7 MeV frei"), { halo: true, cls: "mut", size: 11 })); return s; },
       5: (v, f) => { const s = f.svg(340, 150); s.add(...dizi(f, [[1, "n"], [6, "⁶Li"]], 10, 140, 66), f.arrow(146, 66, 190, 66, "acc", 8), ...dizi(f, [[4, "⁴He"], [3, "³H"]], 196, 336, 66),
         f.text(170, 118, "B/A: Li-6 " + f.n(v.bL) + ", He-4 " + f.n(v.bH) + ", H-3 " + f.n(v.bT) + " MeV", { halo: true, size: 11 }), f.text(170, 138, FC(f, "nükleon başına bağlanma enerjisi", "binding energy per nucleon", "Bindungsenergie pro Nukleon"), { halo: true, cls: "mut", size: 11 })); return s; },
