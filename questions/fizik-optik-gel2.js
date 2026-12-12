@@ -1122,4 +1122,124 @@
       ],
     },
   });
+
+  // ---------- ISKELET fiz10-optik-duzlem-ayna-uzaklik-kolay (aile-19, Muzaffer-A19): düzlem aynada görüntü konumu, hız, kayma ve dönme (kolay) ----------
+  { // blok kapsamı (aile-19, Muzaffer-A19)
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const dist = (exprs, k) => { const f = Math.pow(10, k), out = []; for (let i = 0; i < exprs.length; i++) for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`); return out; };
+    const isInt = (x, k = 0) => `abs((${x}) * ${Math.pow(10, k)} - round((${x}) * ${Math.pow(10, k)})) < 0.000001`;
+    const S = { min: 1, max: 5 };
+    // Düzlem ayna: (x1,y1)-(x2,y2) kalın çizgi; arka yüzde taramalar (nx, ny: arka yüze doğru birim dik)
+    const ayna = (f, x1, y1, x2, y2, nx, ny) => {
+      const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L; let g = f.line(x1, y1, x2, y2, "ln thick");
+      for (let t = 4; t < L - 4; t += 10) g += f.line(x1 + ux * t, y1 + uy * t, x1 + ux * t + nx * 7 + ux * 5, y1 + uy * t + ny * 7 + uy * 5, "thin");
+      return g;
+    };
+    QB.add({
+      id: "fiz10-optik-duzlem-ayna-uzaklik-kolay", subject: "fizik", topic: "optik", grade: 10, level: 1,
+      aile: "duzlem-ayna", unit: "cm", decimals: 0,
+      scenarios: [
+        { // k1 mum ile görüntüsü arası uzaklık
+          vars: { s: S, d: "pick(s, 20, 30, 40, 50, 60)", D: "2 * d", d1: "d", d2: "d / 2", d3: "3 * d", d4: "4 * d" },
+          where: [isInt("D"), ...dist(["D", "d1", "d2", "d3", "d4"], 0)],
+          answer: "D", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150), k = 2.2, xm = 160, Ay = 100, xo = xm - v.d * k, xi = xm + v.d * k;
+            s.add(ayna(f, xm, 30, xm, 130, 1, 0), f.line(xo, Ay, xi, Ay, "dash"), f.arrow(xo, Ay, xo, Ay - 38, "ln", 7), f.arrow(xi, Ay, xi, Ay - 38, "ghost", 7),
+              f.text(xo, Ay + 13, FC(f, "mum", "candle", "Kerze"), { cls: "mut", size: 11 }), f.text(xi, Ay + 13, FC(f, "görüntü", "image", "Bild"), { cls: "mut", size: 11 }), f.dimH(xo, xm, Ay + 34, "d = " + f.$("d") + " cm", true, true));
+            return s;
+          },
+          text: X((w) => w("Bir mum, düzlem aynanın önünde aynaya {d} cm uzaklıkta duruyor. Mum ile görüntüsü arasındaki uzaklık kaç cm'dir?",
+            "A candle stands {d} cm in front of a plane mirror. What is the distance between the candle and its image, in cm?",
+            "Eine Kerze steht {d} cm vor einem Planspiegel. Wie groß ist der Abstand zwischen der Kerze und ihrem Bild, in cm?")),
+          steps: X((w) => [
+            w("Düzlem aynada görüntü, ayna ardında cisimle aynı uzaklıktadır: görüntü aynanın {d} cm arkasındadır.", "In a plane mirror the image lies behind the mirror at the same distance as the object: the image is {d} cm behind the mirror.", "Beim Planspiegel liegt das Bild hinter dem Spiegel im gleichen Abstand wie der Gegenstand: Das Bild ist {d} cm hinter dem Spiegel."),
+            w("Mum ile görüntü arası = {d} + {d} = {=2*d:0} cm.", "Distance candle–image = {d} + {d} = {=2*d:0} cm.", "Abstand Kerze–Bild = {d} + {d} = {=2*d:0} cm."),
+          ]),
+        },
+        { // k2 aynaya yürüyen öğrenci: kendi görüntüsüne göre hız
+          vars: { s: S, v: "pick(s, 0.5, 1, 1.5, 2, 0.8)", V: "2 * v", d1: "v", d2: "v / 2", d3: "3 * v", d4: "4 * v" },
+          unit: "m/s", decimals: 1,
+          where: [isInt("V", 1), ...dist(["V", "d1", "d2", "d3", "d4"], 1)],
+          answer: "V", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 164), xm = 170, yb = 126;
+            s.add(ayna(f, xm, 24, xm, 136, 1, 0), f.ground(20, 320, yb + 4), f.kisi(80, yb, 70, 1), f.kisi(2 * xm - 80, yb, 70, -1), f.arrow(60, 22, 112, 22, "acc"), f.text(86, 10, "v = " + f.$("v") + " m/s", { cls: "b", size: 12 }),
+              f.text(80, yb + 18, FC(f, "öğrenci", "student", "Schüler"), { cls: "mut", size: 11 }), f.text(2 * xm - 80, yb + 18, FC(f, "görüntü", "image", "Bild"), { cls: "mut", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Bir öğrenci, duran bir düzlem aynaya dik doğrultuda sabit {v} m/s hızla yaklaşıyor. Öğrencinin kendi görüntüsüne göre hızının büyüklüğü kaç m/s'dir?",
+            "A student walks straight towards a fixed plane mirror at a constant {v} m/s. What is the magnitude of the student's velocity relative to their own image, in m/s?",
+            "Eine Schülerin geht mit konstant {v} m/s senkrecht auf einen ruhenden Planspiegel zu. Wie groß ist der Betrag ihrer Geschwindigkeit relativ zu ihrem eigenen Bild, in m/s?")),
+          steps: X((w) => [
+            w("Görüntü, ayna yüzeyine göre öğrenciyle simetrik hareket eder: öğrenci aynaya {v} m/s hızla yaklaşırken görüntü de aynaya {v} m/s hızla yaklaşır.", "The image moves symmetrically to the student about the mirror: while the student approaches the mirror at {v} m/s, the image approaches it at {v} m/s as well.", "Das Bild bewegt sich spiegelsymmetrisch zur Schülerin: Während sie sich dem Spiegel mit {v} m/s nähert, nähert sich das Bild ihm ebenfalls mit {v} m/s."),
+            w("Öğrenci ile görüntü birbirine doğru gittiği için bağıl hız {v} + {v} = {=2*v:1} m/s olur.", "Student and image move towards each other, so the relative speed is {v} + {v} = {=2*v:1} m/s.", "Schülerin und Bild bewegen sich aufeinander zu, die Relativgeschwindigkeit ist also {v} + {v} = {=2*v:1} m/s."),
+          ]),
+        },
+        { // k3 ayna uzaklaştırılıyor → görüntünün yer değiştirmesi
+          vars: { s: S, dl: "pick(s, 5, 10, 15, 20, 12)", Y: "2 * dl", d1: "dl", d2: "dl / 2", d3: "3 * dl", d4: "4 * dl" },
+          where: [isInt("Y"), ...dist(["Y", "d1", "d2", "d3", "d4"], 0)],
+          answer: "Y", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 168), k = 2, xo = 40, xm1 = 130, xm2 = xm1 + v.dl * k, xi2 = 2 * xm2 - xo, Ay = 100;
+            s.add(f.line(xm1, 30, xm1, 130, "dash"), ayna(f, xm2, 30, xm2, 130, 1, 0), f.arrow(xo, Ay, xo, Ay - 38, "ln", 7), f.arrow(xi2, Ay, xi2, Ay - 38, "ghost", 7),
+              f.text(xo, Ay + 13, FC(f, "mum", "candle", "Kerze"), { cls: "mut", size: 11 }), f.text(xi2, Ay + 13, FC(f, "yeni görüntü", "new image", "neues Bild"), { cls: "mut", size: 11 }), f.text(xm1, 20, FC(f, "eski", "old", "alt"), { cls: "mut", size: 11 }), f.text(xm2 + 4, 20, FC(f, "yeni", "new", "neu"), { cls: "mut", size: 11 }),
+              f.dimH(xm1, xm2, Ay + 34, "Δ = " + f.$("dl") + " cm", true, true));
+            return s;
+          },
+          text: X((w) => w("Bir mum düzlem aynanın önünde sabit duruyor. Ayna, mumdan uzaklaşacak biçimde yüzeyine dik doğrultuda {dl} cm kaydırılıyor. Mumun görüntüsü kaç cm yer değiştirir?",
+            "A candle stands fixed in front of a plane mirror. The mirror is moved {dl} cm away from the candle, perpendicular to its surface. By how many cm does the image of the candle shift?",
+            "Eine Kerze steht fest vor einem Planspiegel. Der Spiegel wird senkrecht zu seiner Fläche um {dl} cm von der Kerze wegbewegt. Um wie viele cm verschiebt sich das Bild der Kerze?")),
+          steps: X((w) => [
+            w("Görüntünün konumu ayna konumuna göre simetriktir: ayna x kadar kayarsa ayna–mum uzaklığı x kadar değişir.", "The position of the image is symmetric about the mirror: if the mirror moves by x, the mirror–candle distance changes by x.", "Die Lage des Bildes ist symmetrisch zum Spiegel: Verschiebt sich der Spiegel um x, ändert sich der Abstand Spiegel–Kerze um x."),
+            w("Görüntü, aynanın o kadar daha arkasında oluşur; ayna {dl} cm kaydığında görüntü 2 · {dl} = {=2*dl:0} cm yer değiştirir.", "The image forms that much farther behind the mirror; when the mirror moves {dl} cm, the image shifts 2 · {dl} = {=2*dl:0} cm.", "Das Bild entsteht entsprechend weiter hinter dem Spiegel; verschiebt sich der Spiegel um {dl} cm, verschiebt sich das Bild um 2 · {dl} = {=2*dl:0} cm."),
+          ]),
+        },
+        { // k4 aynada arkadaki sandalyenin görüntüsüne uzaklık
+          vars: { s: S, a: "pick(s, 1, 1.5, 2, 1, 1.5)", b: "pick(s, 2, 1, 1.5, 3, 2)", D: "2 * a + b", d1: "a + b", d2: "2 * (a + b)", d3: "a + 2 * b", d4: "2 * a" },
+          unit: "m", decimals: 1,
+          where: [isInt("D", 1), ...dist(["D", "d1", "d2", "d3", "d4"], 1)],
+          answer: "D", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 160), k = 34, xm = 160, yb = 112, xp = xm - v.a * k, xc = xm - (v.a + v.b) * k, xi = xm + (v.a + v.b) * k;
+            const sandalye = (x, cls) => f.rect(x - 10, yb - 14, 20, 14, cls || "obj") + f.line(x - 10, yb - 14, x - 10, yb - 30, "ln") + f.line(x - 10, yb - 30, x - 3, yb - 30, "ln");
+            s.add(ayna(f, xm, 30, xm, 124, 1, 0), f.ground(10, 310, yb + 2), f.kisi(xp, yb, 60, 1), sandalye(xc), f.rect(xi - 10, yb - 14, 20, 14, "ghost"), f.line(xi + 10, yb - 14, xi + 10, yb - 30, "dash"),
+              f.dimH(xp, xm, yb + 18, "a = " + f.$("a") + " m", true, true), f.dimH(xc, xp, yb + 36, "b = " + f.$("b") + " m", true, true), f.text(xc, 20, FC(f, "sandalye", "chair", "Stuhl"), { cls: "mut", size: 11 }), f.text(xp, 38, FC(f, "öğrenci", "student", "Schüler"), { cls: "mut", size: 11 }), f.text(xi, 20, FC(f, "görüntü", "image", "Bild"), { cls: "mut", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Bir öğrenci düzlem aynanın {a} m önünde duruyor; öğrencinin {b} m arkasında (aynadan uzakta) bir sandalye bulunuyor. Öğrenci ile sandalyenin aynadaki görüntüsü arasındaki uzaklık kaç m'dir?",
+            "A student stands {a} m in front of a plane mirror; a chair is {b} m behind the student (farther from the mirror). What is the distance between the student and the image of the chair in the mirror, in m?",
+            "Eine Schülerin steht {a} m vor einem Planspiegel; {b} m hinter ihr (weiter vom Spiegel entfernt) steht ein Stuhl. Wie groß ist der Abstand zwischen der Schülerin und dem Spiegelbild des Stuhls, in m?")),
+          steps: X((w) => [
+            w("Sandalye aynadan {a} + {b} = {=a+b:1} m uzaktadır; görüntüsü de aynanın {=a+b:1} m arkasındadır.", "The chair is {a} + {b} = {=a+b:1} m from the mirror; its image is {=a+b:1} m behind the mirror.", "Der Stuhl ist {a} + {b} = {=a+b:1} m vom Spiegel entfernt; sein Bild liegt {=a+b:1} m hinter dem Spiegel."),
+            w("Öğrenci aynanın {a} m önünde olduğundan uzaklık = {a} + {=a+b:1} = {=2*a+b:1} m.", "The student is {a} m in front of the mirror, so the distance = {a} + {=a+b:1} = {=2*a+b:1} m.", "Die Schülerin ist {a} m vor dem Spiegel, also Abstand = {a} + {=a+b:1} = {=2*a+b:1} m."),
+          ]),
+        },
+        { // k5 ayna θ döndürülünce yansıyan ışın 2θ döner
+          vars: { s: S, th: "pick(s, 10, 15, 20, 25, 12)", A: "2 * th", d1: "th", d2: "th / 2", d3: "3 * th", d4: "90 - 2 * th" },
+          unit: "°", decimals: 0,
+          where: [isInt("A"), ...dist(["A", "d1", "d2", "d3", "d4"], 0)],
+          answer: "A", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 160), O = [160, 118], th = v.th * Math.PI / 180, ph = Math.PI / 6;
+            const d = [Math.sin(ph), Math.cos(ph)], n = [-Math.sin(th), -Math.cos(th)], dn = d[0] * n[0] + d[1] * n[1], r = [d[0] - 2 * dn * n[0], d[1] - 2 * dn * n[1]], r0 = [d[0], -d[1]];
+            s.add(f.line(O[0] - 70, O[1], O[0] + 70, O[1], "dash"), ayna(f, O[0] - 70 * Math.cos(th), O[1] + 70 * Math.sin(th), O[0] + 70 * Math.cos(th), O[1] - 70 * Math.sin(th), -n[0], -n[1]),
+              f.arrow(O[0] - 100 * d[0], O[1] - 100 * d[1], O[0] - 2 * d[0], O[1] - 2 * d[1], "ln", 8), f.arrow(O[0], O[1], O[0] + 104 * r0[0], O[1] + 104 * r0[1], "ghost", 8), f.arrow(O[0], O[1], O[0] + 104 * r[0], O[1] + 104 * r[1], "acc", 8),
+              f.dot(O[0], O[1], 3), f.text(O[0] - 98, O[1] - 70, FC(f, "gelen ışın", "incident ray", "einfallender Strahl"), { cls: "mut", size: 11 }), f.text(O[0] + 70, O[1] + 20, "θ = " + f.$("th") + "°", { cls: "b", size: 12 }),
+              f.text(4, 8, FC(f, "yeni yansıyan", "new reflected", "neu reflektiert"), { cls: "mut", size: 11, a: "start" }), f.text(316, 14, FC(f, "eski yansıyan", "old reflected", "alt reflektiert"), { cls: "mut", size: 11, a: "end" }), f.text(8, 150, FC(f, "O: eksen", "O: axis", "O: Achse"), { cls: "mut", size: 11, a: "start" }));
+            return s;
+          },
+          text: X((w) => w("Bir ışık demeti düzlem aynaya O noktasında düşüyor. Ayna, O noktasından geçen ve kâğıt düzlemine dik bir eksen etrafında {th}° döndürülüyor. Gelen ışın sabit kaldığına göre yansıyan ışın kaç derece döner?",
+            "A light beam strikes a plane mirror at point O. The mirror is rotated by {th}° about an axis through O perpendicular to the plane of the paper. The incident ray stays fixed. Through how many degrees does the reflected ray turn?",
+            "Ein Lichtstrahl trifft im Punkt O auf einen Planspiegel. Der Spiegel wird um {th}° um eine Achse durch O senkrecht zur Zeichenebene gedreht. Der einfallende Strahl bleibt fest. Um wie viele Grad dreht sich der reflektierte Strahl?")),
+          steps: X((w) => [
+            w("Ayna θ = {th}° dönünce normal de {th}° döner; gelme açısı θ kadar değişir ve yansıma açısı da θ kadar değişir.", "When the mirror turns by θ = {th}°, the normal also turns by {th}°; the angle of incidence changes by θ and so does the angle of reflection.", "Dreht sich der Spiegel um θ = {th}°, dreht sich auch die Normale um {th}°; der Einfallswinkel ändert sich um θ und der Reflexionswinkel ebenfalls."),
+            w("Yansıyan ışın toplam 2θ = 2 · {th} = {=2*th:0}° döner.", "The reflected ray turns by a total of 2θ = 2 · {th} = {=2*th:0}°.", "Der reflektierte Strahl dreht sich insgesamt um 2θ = 2 · {th} = {=2*th:0}°."),
+          ]),
+        },
+      ],
+    });
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
 })();

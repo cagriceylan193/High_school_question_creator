@@ -73,4 +73,17 @@ S["fiz9-basinc-pascal-hidrolik-kolay"] = (s) => {
   return bisect((x2) => s.A2 * x2, 0, 1e9, s.A1 * s.x1, true); // hacim eşitliği
 };
 
+// ---- 10 | optik kolay: düzlem ayna (yansıma koordinatla hesaplanır: x' = 2·xm − x; hız farkı, kayma, dönme sayısal) ----
+S["fiz10-optik-duzlem-ayna-uzaklik-kolay"] = (s) => {
+  const k = s.kurgu, yans = (x, xm) => 2 * xm - x;
+  if (k === 1) { const xm = 0, xo = -s.d; return Math.abs(yans(xo, xm) - xo); }
+  if (k === 2) { const dt = 1e-3, xm = 5, p = (t) => 1 + s.v * t, im = (t) => yans(p(t), xm); return Math.abs(((im(dt) - p(dt)) - (im(0) - p(0))) / dt); }
+  if (k === 3) { const xo = 0, xm1 = 50, xm2 = xm1 + s.dl; return Math.abs(yans(xo, xm2) - yans(xo, xm1)); }
+  if (k === 4) { const xm = 0, xp = -s.a, xc = -(s.a + s.b); return Math.abs(yans(xc, xm) - xp); }
+  // k5: yansıma vektörünün döndürme açısı (gelen ışın sabit)
+  const yansit = (th) => { const d = [Math.sin(Math.PI / 6), Math.cos(Math.PI / 6)], n = [-Math.sin(th), -Math.cos(th)], dn = d[0] * n[0] + d[1] * n[1]; return [d[0] - 2 * dn * n[0], d[1] - 2 * dn * n[1]]; };
+  const r0 = yansit(0), r1 = yansit(s.th * Math.PI / 180);
+  return Math.abs(Math.atan2(r1[1], r1[0]) - Math.atan2(r0[1], r0[0])) * 180 / Math.PI;
+};
+
 module.exports = S;
