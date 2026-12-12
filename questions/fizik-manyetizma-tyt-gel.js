@@ -553,7 +553,7 @@
           where: [isInt("F2", 1), ...dist(["F2", "d1", "d2", "d3", "d4"], 1)],
           answer: "F2", distractors: ["d1", "d2", "d3", "d4"],
           figure: (v, f) => {
-            const s = f.svg(320, 150), d0 = 36, d1 = Math.max(9, d0 * v.b), xa = 80, xb = 242;
+            const s = f.svg(320, 150), d0 = 36, d1 = Math.max(28, d0 * v.b), xa = 80, xb = 242;
             s.add(f.dikTel(xa - d0 / 2, 66, true), f.dikTel(xa + d0 / 2, 66, true), f.dikTel(xb - d1 / 2, 66, true), f.dikTel(xb + d1 / 2, 66, true), f.line(160, 30, 160, 130, "dash"),
               f.text(xa, 24, FC(f, "önce", "before", "vorher"), { cls: "mut", size: 11 }), f.text(xb, 24, FC(f, "sonra", "after", "nachher"), { cls: "mut", size: 11 }), f.text(xa - d0 / 2, 96, "I", { size: 12 }), f.text(xa + d0 / 2, 96, "I", { size: 12 }), f.text(xb - d1 / 2, 46, "I", { size: 12 }), f.text(xb + d1 / 2, 96, f.$("a") + " · I", { size: 12 }),
               f.text(xa, 120, "F₁ = " + f.$("F1") + " mN", { size: 12 }), f.text(xb, 120, "F₂ = ?", { size: 12, cls: "b" }), f.text(160, 142, FC(f, "tel arası uzaklık: d → ", "distance between the wires: d → ", "Abstand der Drähte: d → ") + f.$("b") + " · d", { size: 10, cls: "mut" }));
