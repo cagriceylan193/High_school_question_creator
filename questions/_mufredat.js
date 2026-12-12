@@ -855,4 +855,7 @@ QB.curriculum({
   "fiz9-basinc-sivi-fark-orta": 9,       // FİZ.9.3.2 sıvı basıncı: iki nokta arasındaki fark
   "fiz9-basinc-seviye-artis-orta": 9,    // FİZ.9.3.2 sıvı basıncı: eklenen hacim ve seviye artışı
   "fiz9-basinc-mutlak-orta": 9,          // FİZ.9.3.2 / 9.3.3 açık hava basıncı ve sıvı basıncı
+  "fiz10-elektrik-yuk-akim-kolay": 10,     // FİZ.10.3.1 elektrik akımı, yük ve süre
+  "fiz10-elektrik-tel-direnc-kolay": 10,   // FİZ.10.3.2 iletkenin direnci (boy, kesit, özdirenç)
+  "fiz10-elektrik-esdeger-kolay": 10,      // FİZ.10.3.3 seri/paralel bağlamada eşdeğer direnç
 });

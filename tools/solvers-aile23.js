@@ -89,4 +89,29 @@ S["fiz9-basinc-mutlak-orta"] = (s) => {
   if (k === 4) return ara((h) => 100 + sutun(800, h, 200) / 1000, 100 + 8 * s.h, 0, 100);
   return ((100000 + sutun(1030, s.h)) - 100000) * s.A / 1000;
 };
+// ---------- elektrik (10, kolay) ----------
+S["fiz10-elektrik-yuk-akim-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return s.I * (s.t * 60);
+  if (k === 2) return (s.q / (s.t * 1e-3)) / 1000;
+  if (k === 3) return (s.q * 1000 / s.I) / 60;
+  if (k === 4) { let q = 0; const dt = 0.01, T = s.t1 + s.t2; for (let t = dt / 2; t < T; t += dt) q += (t < s.t1 ? s.I1 : s.I2) * dt; return q; }
+  return (s.I1 * s.t1 * 60) / s.I2 / 60;
+};
+S["fiz10-elektrik-tel-direnc-kolay"] = (s) => {
+  const k = s.kurgu, rho = 1, L = 1, A = 1, R0 = (r, l, a) => r * l / a;
+  if (k === 1) { const r = s.R * A / L; return R0(r, L / s.n, A); }
+  if (k === 2) { const r = s.R * A / L; return R0(r, s.a * L, s.b * A); }
+  if (k === 3) { const r = s.R * A / L; const tek = R0(r, L / s.n, A); return 1 / (s.n / tek); }
+  if (k === 4) { const V = L * A, L2 = s.n * L, A2 = V / L2; return R0(s.R * A / L, L2, A2); }
+  return R0(1.7e-8, s.L, s.A * 1e-6) * rho;
+};
+S["fiz10-elektrik-esdeger-kolay"] = (s) => {
+  const k = s.kurgu, par = (...r) => 1 / r.reduce((a, x) => a + 1 / x, 0);
+  if (k === 1) return s.R1 + s.R2 + s.R3;
+  if (k === 2) return par(...Array(s.n).fill(s.R));
+  if (k === 3) return par(s.R1, s.R2);
+  if (k === 4) return s.R1 + par(s.R2, s.R3);
+  return par(...Array(s.m).fill(s.k * s.R));
+};
 module.exports = S;
