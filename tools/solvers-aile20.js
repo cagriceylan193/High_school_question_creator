@@ -85,17 +85,25 @@ S["fiz11-manyetizma-faraday-ortalama-emk"] = (s) => {
 // açılı kuvvetler: iki kuvvet vektörünü açıkça topla, a = |ΣF|/m, konumu adım adım izle (durgun hâlden)
 S["fiz11-vektor-aci-kuvvet-yer-degistirme"] = (s) => {
   const ac = { 1: [30, -30], 2: [150, 30], 3: [150, 90], 4: [100, 220], 5: [60, 120] }[s.kurgu];
+  if (s.kurgu === 5) { // istenen bileşke m·a için F2: |F1 + F2| = m·a denklemini tarayarak çöz
+    const R = s.m * s.a; let best = 0, bd = 1e9; for (let F = 0.001; F < 2 * R; F += 0.001) { const d = Math.abs(boy(topla([[s.fa * Math.cos(ac[0] * D), s.fa * Math.sin(ac[0] * D)], [F * Math.cos(ac[1] * D), F * Math.sin(ac[1] * D)]])) - R); if (d < bd) { bd = d; best = F; } } return best;
+  }
   const top = topla([s.fa, s.fb].map((q, i) => [q * Math.cos(ac[i] * D), q * Math.sin(ac[i] * D)]));
-  const a = boy(top) / s.m; let v = 0, x = 0; const dt = 1e-4, n = Math.round(s.t / dt);
+  const a = boy(top) / s.m; let v = 0, x = 0; const dt = 1e-4;
+  if (s.kurgu === 3) { let t = 0; while (x < s.x - 1e-12) { x += (v + a * dt / 2) * dt; v += a * dt; t += dt; } return t; } // istenen yer değiştirmeye ulaşma anı
+  const n = Math.round(s.t / dt);
   for (let i = 0; i < n; i++) { x += (v + a * dt / 2) * dt; v += a * dt; }
   return x;
 };
 
 // ortalama hız: konum vektörü (yönlere göre) / toplam süre
 S["fiz11-vektor-ortalama-hiz-vektoru"] = (s) => {
-  const yon = { 1: [[1, 0], [0, 1]], 2: [[0, 1], [-1, 0]], 3: [[-1, 0], [0, -1]], 4: [[0, -1], [1, 0]], 5: [[1, 0], [0, -1]] }[s.kurgu];
-  const r = topla([[yon[0][0] * s.v1 * s.t1, yon[0][1] * s.v1 * s.t1], [yon[1][0] * s.v2 * s.t2, yon[1][1] * s.v2 * s.t2]]);
-  return boy(r) / (s.t1 + s.t2);
+  const k = s.kurgu, e = (d, L) => [Math.round(Math.cos(d * D)) * L, Math.round(Math.sin(d * D)) * L];
+  if (k === 2) { const R = s.vo * (s.t1 + s.t2), Ly = Math.sqrt(R * R - (s.v1 * s.t1) ** 2); return Ly / s.t2; } // ters: yer değiştirmeden ikinci etabın sürati
+  const dir = { 1: [0, 90], 3: [180, 270], 4: [0, 180], 5: [0, 90, 180] }[k];
+  const sp = [s.v1, s.v2, s.v3], ti = [s.t1, s.t2, s.t3];
+  const r = topla(dir.map((d, i) => e(d, sp[i] * ti[i]))), T = dir.reduce((t, _, i) => t + ti[i], 0), yol = dir.reduce((t, _, i) => t + sp[i] * ti[i], 0);
+  return k === 3 ? yol / T - boy(r) / T : boy(r) / T;
 };
 
 // dengeleyen dördüncü kuvvet: üç kuvvetin vektör toplamının büyüklüğü (açılar 3-4-5 birim vektörleriyle)
@@ -122,7 +130,7 @@ S["fiz10-dalga-legen-kirilma-sure"] = (s) => {
   if (k === 1) return s.d / (s.f * s.la2);
   if (k === 2) { const f = s.v1 / s.la1; return s.d / (f * s.la2); }
   if (k === 3) { const sn = { 53: 0.8, 37: 0.6 }; return s.f * s.la1 * sn[37] / sn[53]; }
-  if (k === 4) { const f = s.N / s.tau; return s.d / (f * s.la2); }
+  if (k === 4) return s.f * s.la2 * s.t; // ters: sığ bölgenin genişliği = v₂ · t
   return s.d1 / (s.f * s.lc) + s.d2 / (s.f * s.ld);
 };
 

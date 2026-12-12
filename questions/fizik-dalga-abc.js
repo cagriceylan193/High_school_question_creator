@@ -940,8 +940,8 @@
     const pk = (i) => "pick(p, " + PL.map((r) => r[i]).join(", ") + ")";
     const LV = (extra) => Object.assign({ p: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, la1: pk(0), la2: pk(1), d: { values: [30, 40, 50, 60, 70] } }, extra);
     const legFig = (f, v, o) => {
-      const s = f.svg(340, 190), x = 14, y = 10, h = 108, k = 2.8, xb = x + 100, w = 100 + v.d * 2.4, P = 3;
-      s.add(f.suDalgaLegeni(Object.assign({ x, y, w, h, xb, lam1: v.la1 * P, lam2: v.la2 * P, et1: f.t({ tr: "derin", en: "deep", de: "tief" }), et2: f.t({ tr: "sığ", en: "shallow", de: "flach" }), etKutu: true, ok: true }, o.legen || {})), f.dimH(xb, x + w, 152, "d = " + f.n(v.d) + " cm", true, true));
+      const s = f.svg(340, 190), x = 14, y = 10, h = 108, k = 2.8, xb = x + 100, w = 100 + (o.dw || v.d * 2.4), P = 3;
+      s.add(f.suDalgaLegeni(Object.assign({ x, y, w, h, xb, lam1: v.la1 * P, lam2: v.la2 * P, et1: f.t({ tr: "derin", en: "deep", de: "tief" }), et2: f.t({ tr: "sığ", en: "shallow", de: "flach" }), etKutu: true, ok: true }, o.legen || {})), o.dw ? f.dimH(xb, x + w, 152, "d = ?", true, true) : f.dimH(xb, x + w, 152, "d = " + f.n(v.d) + " cm", true, true));
       if (o.alt) s.add(f.text(170, 182, o.alt, { halo: true }));
       return s;
     };
@@ -964,7 +964,7 @@
           steps: tadim,
         },
         { // k2 derindeki sürat verilmiş
-          vars: LV({ f0: { values: [2, 4, 5, 10] }, v1: "f0 * la1", f: "f0", t: "d / (f0 * la2)" }), where: ["d * 10 % (f0 * la2) == 0"], answer: "t", distractors: ["d / v1", "d * la1 / (v1 * la2)", "d / (v1 * la1 / la2)", "d / la2"], unit: "s",
+          vars: LV({ p: { values: [5, 6, 7, 8, 1, 2, 3, 4] }, d: { values: [70, 60, 50, 40, 30] }, f0: { values: [10, 5, 4, 2] }, v1: "f0 * la1", f: "f0", t: "d / (f0 * la2)" }), where: ["d * 10 % (f0 * la2) == 0"], answer: "t", distractors: ["d / v1", "d * la1 / (v1 * la2)", "d / (v1 * la1 / la2)", "d / la2"], unit: "s",
           figure: (v, f) => legFig(f, v, { alt: "v₁ = " + f.n(v.v1) + " cm/s,  λ₁ = " + f.n(v.la1) + " cm,  λ₂ = " + f.n(v.la2) + " cm" }),
           text: X((w) => w("Bir dalga leğeninde düzlem su dalgaları derin bölgeden sığ bölgeye sınıra dik olarak ilerliyor (şekil). Derin bölgede dalganın sürati {v1} cm/s, dalga boyu {la1} cm'dir; sığ bölgede dalga boyu {la2} cm ve bölgenin genişliği {d} cm'dir. Dalga cephesi sığ bölgeyi kaç saniyede geçer?",
             "In a ripple tank plane water waves travel from the deep region to the shallow region perpendicular to the boundary (figure). In the deep region the wave speed is {v1} cm/s and the wavelength is {la1} cm; in the shallow region the wavelength is {la2} cm and the region is {d} cm wide. How many seconds does a wavefront need to cross the shallow region?",
@@ -986,16 +986,15 @@
             w("Kırılma bağıntısı: sinθ₁ / sinθ₂ = v₁ / v₂ → v₂ = v₁ · sinθ₂ / sinθ₁ = {v1} · 0,6 / 0,8 = {v2} cm/s.", "Refraction relation: sinθ₁ / sinθ₂ = v₁ / v₂ → v₂ = v₁ · sinθ₂ / sinθ₁ = {v1} · 0.6 / 0.8 = {v2} cm/s.", "Brechungsbeziehung: sinθ₁ / sinθ₂ = v₁ / v₂ → v₂ = v₁ · sinθ₂ / sinθ₁ = {v1} · 0,6 / 0,8 = {v2} cm/s."),
           ]),
         },
-        { // k4 frekans titreşim sayısından
-          vars: LV({ f0: { values: [2, 4, 5] }, tau: { values: [10, 20] }, N: "f0 * tau", f: "f0", t: "d / (f0 * la2)" }), where: ["d * 10 % (f0 * la2) == 0"], answer: "t", distractors: ["d / (f0 * la1)", "d * tau / (N * la1)", "d * la1 / (N * la2)", "d / la2"], unit: "s",
-          figure: (v, f) => legFig(f, v, { alt: "N = " + f.n(v.N) + ",  τ = " + f.n(v.tau) + " s,  λ₁ = " + f.n(v.la1) + " cm,  λ₂ = " + f.n(v.la2) + " cm" }),
-          text: X((w) => w("Bir dalga leğeninde dalga kaynağı {tau} s'de {N} tam titreşim yapıyor ve oluşan düzlem dalgalar derin bölgeden sığ bölgeye sınıra dik ilerliyor (şekil). Derin bölgede dalga boyu {la1} cm, sığ bölgede {la2} cm'dir ve sığ bölgenin genişliği {d} cm'dir. Dalga cephesi sığ bölgeyi kaç saniyede geçer?",
-            "In a ripple tank the wave source makes {N} complete oscillations in {tau} s and the plane waves travel from the deep to the shallow region perpendicular to the boundary (figure). The wavelength is {la1} cm in the deep region and {la2} cm in the shallow region, and the shallow region is {d} cm wide. How many seconds does a wavefront need to cross the shallow region?",
-            "In einer Wellenwanne führt die Wellenquelle in {tau} s {N} volle Schwingungen aus und die ebenen Wellen laufen senkrecht zur Grenze vom tiefen in den flachen Bereich (Abbildung). Die Wellenlänge beträgt im tiefen Bereich {la1} cm und im flachen Bereich {la2} cm; der flache Bereich ist {d} cm breit. Wie viele Sekunden braucht eine Wellenfront, um den flachen Bereich zu durchqueren?")),
+        { // k4 ters soru: sığ bölgedeki geçiş süresi verilmiş, bölge genişliği soruluyor
+          vars: (() => { const o = LV({ f: { values: [1, 2, 3, 4, 5] }, t: { values: [2, 3, 4, 5, 6, 8] } }); delete o.d; o.d = "f * la2 * t"; return o; })(), where: ["d >= 20", "d <= 90"], answer: "d", distractors: ["f * la1 * t", "f * t", "la2 * t", "f * la2 * t / 2"], unit: "cm", decimals: 0,
+          figure: (v, f) => legFig(f, v, { dw: 90, alt: "f = " + f.n(v.f) + " Hz,  λ₁ = " + f.n(v.la1) + " cm,  λ₂ = " + f.n(v.la2) + " cm,  t = " + f.n(v.t) + " s" }),
+          text: X((w) => w("Bir dalga leğeninde frekansı {f} Hz olan düzlem su dalgaları, derin bölgeden sığ bölgeye sınıra dik olarak ilerliyor (şekil). Derin bölgede dalga boyu {la1} cm, sığ bölgede {la2} cm'dir. Bir dalga cephesi sığ bölgeyi {t} s'de geçtiğine göre sığ bölgenin genişliği kaç cm'dir?",
+            "In a ripple tank, plane water waves of frequency {f} Hz travel from the deep region to the shallow region perpendicular to the boundary (figure). The wavelength is {la1} cm in the deep region and {la2} cm in the shallow region. If a wavefront crosses the shallow region in {t} s, how wide is the shallow region, in cm?",
+            "In einer Wellenwanne laufen ebene Wasserwellen der Frequenz {f} Hz senkrecht zur Grenze vom tiefen in den flachen Bereich (Abbildung). Die Wellenlänge beträgt im tiefen Bereich {la1} cm und im flachen Bereich {la2} cm. Wenn eine Wellenfront den flachen Bereich in {t} s durchquert, wie breit ist der flache Bereich, in cm?")),
           steps: X((w) => [
-            w("Kaynağın frekansı f = N / τ = {N} / {tau} = {f0} Hz; kırılmada frekans değişmez.", "The source frequency is f = N / τ = {N} / {tau} = {f0} Hz; it does not change on refraction.", "Die Frequenz der Quelle ist f = N / τ = {N} / {tau} = {f0} Hz; sie ändert sich bei der Brechung nicht."),
-            w("Sığ bölgede v₂ = f · λ₂ = {f0} · {la2} = {=f0*la2} cm/s.", "In the shallow region v₂ = f · λ₂ = {f0} · {la2} = {=f0*la2} cm/s.", "Im flachen Bereich gilt v₂ = f · λ₂ = {f0} · {la2} = {=f0*la2} cm/s."),
-            w("t = d / v₂ = {d} / {=f0*la2} = {t} s.", "t = d / v₂ = {d} / {=f0*la2} = {t} s.", "t = d / v₂ = {d} / {=f0*la2} = {t} s."),
+            w("Frekans kırılmada değişmez; sığ bölgede dalganın sürati v₂ = f · λ₂ = {f} · {la2} = {=f*la2} cm/s.", "The frequency does not change on refraction; in the shallow region the wave speed is v₂ = f · λ₂ = {f} · {la2} = {=f*la2} cm/s.", "Die Frequenz ändert sich bei der Brechung nicht; im flachen Bereich ist die Geschwindigkeit v₂ = f · λ₂ = {f} · {la2} = {=f*la2} cm/s."),
+            w("Bölgenin genişliği d = v₂ · t = {=f*la2} · {t} = {d} cm.", "The width of the region is d = v₂ · t = {=f*la2} · {t} = {d} cm.", "Die Breite des Bereichs ist d = v₂ · t = {=f*la2} · {t} = {d} cm."),
           ]),
         },
         { // k5 üç bölge: derin → orta → sığ
