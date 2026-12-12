@@ -1242,4 +1242,100 @@
     });
     QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
   }
+
+  // ---------- ISKELET fiz10-optik-mercek-formul-kolay (aile-19, Muzaffer-A19): ince kenarlı mercekte görüntü uzaklığı, odak, boy (kolay) ----------
+  { // blok kapsamı (aile-19, Muzaffer-A19)
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const dist = (exprs, k) => { const f = Math.pow(10, k), out = []; for (let i = 0; i < exprs.length; i++) for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`); return out; };
+    const isInt = (x, k = 0) => `abs((${x}) * ${Math.pow(10, k)} - round((${x}) * ${Math.pow(10, k)})) < 0.000001`;
+    const S = { min: 1, max: 5 };
+    // Yakınsak merceğin eksen şeması (ölçekli): o = {u, v (perde uzaklığı; 0: perde yok), F (odak işaretleri; 0: yok), ho (cm), hi (cm, perdedeki ters görüntü; 0: yok), uEt, vEt, hoEt, odakEt, tek (nesneden perdeye tek ölçü çizgisi etiketi)}
+    const mercek = (f, o) => {
+      const s = f.svg(320, 172), Ay = 80, H = 56, right = Math.max(o.v || 0, o.F || 0), k = Math.min(8, 276 / (o.u + right + 0.001)), Vx = 22 + o.u * k, xo = Vx - o.u * k, xs = Vx + (o.v || 0) * k;
+      const ph = (cm) => Math.max(14, Math.min(54, cm * (o.pxCm || k)));
+      s.add(f.line(8, Ay, 312, Ay, "thin"), f.line(Vx, Ay - H, Vx, Ay + H, "ln thick"));
+      for (const sy of [-1, 1]) s.add(f.polyline([[Vx - 6, Ay + sy * (H - 8)], [Vx, Ay + sy * H], [Vx + 6, Ay + sy * (H - 8)]]));
+      s.add(f.arrow(xo, Ay, xo, Ay - ph(o.ho), "ln", 7), f.text(xo, Ay - ph(o.ho) - 11, o.hoEt, { size: 11, halo: true }), f.text(xo, Ay + 13, FC(f, "mum", "candle", "Kerze"), { cls: "mut", size: 11 }));
+      if (o.v) s.add(f.line(xs, Ay - 62, xs, Ay + 62, "screen"), f.text(xs, Ay - 72, FC(f, "perde", "screen", "Schirm"), { cls: "mut", size: 11, halo: true }));
+      if (o.v && o.hi) s.add(f.arrow(xs, Ay, xs, Ay + ph(o.hi), "ln", 6));
+      if (o.F) for (const sx of [-1, 1]) s.add(f.circle(Vx + sx * o.F * k, Ay, 2.5, "dot"), f.text(Vx + sx * o.F * k, Ay + 14, sx < 0 ? "F" : "F′", { cls: "b", halo: true }));
+      if (o.tek) s.add(f.dimH(xo, xs, Ay + 72, o.tek, true, true));
+      else { if (o.uEt) s.add(f.dimH(xo, Vx, Ay + 72, o.uEt, true, true)); if (o.vEt) s.add(f.dimH(Vx, xs, Ay + 72, o.vEt, true, true)); }
+      if (o.odakEt) s.add(f.text(10, 10, o.odakEt, { a: "start", cls: "mut" }));
+      return s;
+    };
+    QB.add({
+      id: "fiz10-optik-mercek-formul-kolay", subject: "fizik", topic: "optik", grade: 10, level: 1,
+      aile: "mercek-gorunum", unit: "cm", decimals: 1,
+      scenarios: [
+        { // k1 yakınsak mercek: nesne uzaklığı ve odak biliniyor → perde konumu
+          vars: { s: S, f: "pick(s, 10, 12, 15, 20, 8)", u: "pick(s, 30, 20, 20, 60, 24)", v: "u * f / (u - f)", d1: "u - f", d2: "f * u / (u + f)", d3: "u + f", d4: "f * (u - f) / u" },
+          where: [isInt("v", 1), ...dist(["v", "d1", "d2", "d3", "d4"], 1)],
+          answer: "v", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => f.mercekSekli({ f: v.f, u: v.u, nesne: FC(f, "mum", "candle", "Kerze"), bos: true, fEt: "f = " + f.$("f") + " cm", du: "u = " + f.$("u") + " cm" }),
+          text: X((w) => w("Odak uzaklığı {f} cm olan ince kenarlı yakınsak bir merceğin asal ekseni üzerinde, mercekten {u} cm uzağa bir mum konuyor. Mumun perdede keskin görüntüsünü elde etmek için perde mercekten kaç cm uzağa yerleştirilmelidir?",
+            "A candle is placed {u} cm from a thin converging lens of focal length {f} cm, on its principal axis. How far from the lens, in cm, must the screen be placed to get a sharp image of the candle?",
+            "Auf der optischen Achse einer dünnen Sammellinse mit der Brennweite {f} cm steht {u} cm von der Linse entfernt eine Kerze. In welchem Abstand von der Linse, in cm, muss der Schirm stehen, um ein scharfes Bild der Kerze zu erhalten?")),
+          steps: X((w) => [
+            w("Mercek formülü: 1/f = 1/u + 1/v. Buradan 1/v = 1/{f} − 1/{u} = {=1/f-1/u:4}.", "Lens formula: 1/f = 1/u + 1/v, so 1/v = 1/{f} − 1/{u} = {=1/f-1/u:4}.", "Linsengleichung: 1/f = 1/u + 1/v, also 1/v = 1/{f} − 1/{u} = {=1/f-1/u:4}."),
+            w("v = {=u*f/(u-f):1} cm. (Gerçek görüntü, perde merceğin öbür tarafındadır.)", "v = {=u*f/(u-f):1} cm. (A real image; the screen is on the other side of the lens.)", "v = {=u*f/(u-f):1} cm. (Ein reelles Bild; der Schirm steht auf der anderen Seite der Linse.)"),
+          ]),
+        },
+        { // k2 ters: u ve v ölçülmüş → odak uzaklığı
+          vars: { s: S, u: "pick(s, 30, 60, 24, 40, 36)", v: "pick(s, 15, 20, 12, 24, 18)", f: "u * v / (u + v)", d1: "sqrt(u * v)", d2: "u - v", d3: "u * v / (u - v)", d4: "u + v" },
+          where: [isInt("f", 1), ...dist(["f", "d1", "d2", "d3", "d4"], 1)],
+          answer: "f", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => mercek(f, { u: v.u, v: v.v, ho: 6, hi: 6 * v.v / v.u, hoEt: "", uEt: "u = " + f.$("u") + " cm", vEt: "v = " + f.$("v") + " cm", pxCm: 4 }),
+          text: X((w) => w("Bir öğrenci, ince kenarlı yakınsak bir mercekle bir mumun perdede net görüntüsünü elde ediyor. Mum mercekten {u} cm, perde mercekten {v} cm uzaktadır. Merceğin odak uzaklığı kaç cm'dir?",
+            "A student obtains a sharp image of a candle on a screen with a thin converging lens. The candle is {u} cm from the lens and the screen is {v} cm from the lens. What is the focal length of the lens, in cm?",
+            "Eine Schülerin erzeugt mit einer dünnen Sammellinse ein scharfes Bild einer Kerze auf einem Schirm. Die Kerze ist {u} cm von der Linse entfernt, der Schirm {v} cm. Wie groß ist die Brennweite der Linse, in cm?")),
+          steps: X((w) => [
+            w("Net görüntü perdede olduğundan görüntü gerçektir: u = {u} cm, v = {v} cm (ikisi de pozitif).", "The sharp image is on the screen, so it is real: u = {u} cm, v = {v} cm (both positive).", "Das scharfe Bild liegt auf dem Schirm, ist also reell: u = {u} cm, v = {v} cm (beide positiv)."),
+            w("1/f = 1/u + 1/v = 1/{u} + 1/{v} = {=1/u+1/v:4} ⇒ f = {=u*v/(u+v):1} cm.", "1/f = 1/u + 1/v = 1/{u} + 1/{v} = {=1/u+1/v:4} ⇒ f = {=u*v/(u+v):1} cm.", "1/f = 1/u + 1/v = 1/{u} + 1/{v} = {=1/u+1/v:4} ⇒ f = {=u*v/(u+v):1} cm."),
+          ]),
+        },
+        { // k3 büyütme: görüntü boyu
+          vars: { s: S, f: "pick(s, 10, 12, 15, 20, 8)", u: "pick(s, 30, 20, 20, 60, 24)", ho: "pick(s, 4, 3, 2, 6, 5)", hi: "ho * f / (u - f)", d1: "ho * (u - f) / f", d2: "ho * f / (u + f)", d3: "ho * u * f / (u - f)", d4: "ho + hi" },
+          where: [isInt("hi", 1), ...dist(["hi", "d1", "d2", "d3", "d4"], 1)],
+          answer: "hi", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => mercek(f, { u: v.u, F: v.f, ho: v.ho, hoEt: "h₀ = " + f.$("ho") + " cm", uEt: "u = " + f.$("u") + " cm", odakEt: "f = " + f.$("f") + " cm" }),
+          text: X((w) => w("Odak uzaklığı {f} cm olan ince kenarlı yakınsak bir merceğin {u} cm önüne, boyu {ho} cm olan bir mum dik olarak konuyor. Mumun perdede oluşan net görüntüsünün boyu kaç cm'dir?",
+            "A candle {ho} cm tall is placed upright {u} cm in front of a thin converging lens of focal length {f} cm. How tall, in cm, is the sharp image of the candle formed on the screen?",
+            "Eine {ho} cm hohe Kerze steht aufrecht {u} cm vor einer dünnen Sammellinse der Brennweite {f} cm. Wie hoch, in cm, ist das scharfe Bild der Kerze auf dem Schirm?")),
+          steps: X((w) => [
+            w("Önce görüntü uzaklığı: 1/v = 1/{f} − 1/{u} ⇒ v = {=u*f/(u-f):1} cm.", "First the image distance: 1/v = 1/{f} − 1/{u} ⇒ v = {=u*f/(u-f):1} cm.", "Zuerst die Bildweite: 1/v = 1/{f} − 1/{u} ⇒ v = {=u*f/(u-f):1} cm."),
+            w("Büyütme m = v / u = {=f/(u-f):2}; görüntü boyu h = m · h₀ = {=f/(u-f):2} · {ho} = {=ho*f/(u-f):1} cm (ters görüntü).", "Magnification m = v / u = {=f/(u-f):2}; image height h = m · h₀ = {=f/(u-f):2} · {ho} = {=ho*f/(u-f):1} cm (inverted image).", "Vergrößerung m = v / u = {=f/(u-f):2}; Bildhöhe h = m · h₀ = {=f/(u-f):2} · {ho} = {=ho*f/(u-f):1} cm (umgekehrtes Bild)."),
+          ]),
+        },
+        { // k4 ıraksak mercek: sanal görüntü uzaklığı
+          vars: { s: S, fa: "pick(s, 10, 15, 12, 20, 30)", u: "pick(s, 15, 30, 24, 30, 60)", v: "u * fa / (u + fa)", d1: "u * fa / abs(u - fa)", d2: "u - fa", d3: "(u + fa) / 2", d4: "fa" },
+          where: [isInt("v", 1), ...dist(["v", "d1", "d2", "d3", "d4"], 1)],
+          answer: "v", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => f.mercekSekli({ f: -v.fa, u: v.u, nesne: FC(f, "mum", "candle", "Kerze"), bos: true, fEt: "f = −" + f.$("fa") + " cm", du: "u = " + f.$("u") + " cm" }),
+          text: X((w) => w("Odak uzaklığının büyüklüğü {fa} cm olan ince kenarlı ıraksak bir merceğin {u} cm önüne bir mum konuyor. Mumun görüntüsü merceğe kaç cm uzaklıkta oluşur? (Görüntü sanaldır; uzaklığı pozitif değer olarak veriniz.)",
+            "A candle is placed {u} cm in front of a thin diverging lens whose focal length has magnitude {fa} cm. At what distance from the lens, in cm, does the image form? (The image is virtual; give the distance as a positive value.)",
+            "Eine Kerze steht {u} cm vor einer dünnen Zerstreuungslinse, deren Brennweite den Betrag {fa} cm hat. In welchem Abstand von der Linse, in cm, entsteht das Bild? (Das Bild ist virtuell; geben Sie den Abstand als positiven Wert an.)")),
+          steps: X((w) => [
+            w("Iraksak mercekte f = −{fa} cm alınır: 1/v = 1/f − 1/u = −1/{fa} − 1/{u} = −{=1/fa+1/u:4}.", "For a diverging lens f = −{fa} cm: 1/v = 1/f − 1/u = −1/{fa} − 1/{u} = −{=1/fa+1/u:4}.", "Bei einer Zerstreuungslinse ist f = −{fa} cm: 1/v = 1/f − 1/u = −1/{fa} − 1/{u} = −{=1/fa+1/u:4}."),
+            w("v = −{=u*fa/(u+fa):1} cm: negatif işaret sanal görüntüyü gösterir; uzaklık {=u*fa/(u+fa):1} cm (cisimle aynı tarafta).", "v = −{=u*fa/(u+fa):1} cm: the minus sign means a virtual image; the distance is {=u*fa/(u+fa):1} cm (on the same side as the object).", "v = −{=u*fa/(u+fa):1} cm: das Minuszeichen bedeutet ein virtuelles Bild; der Abstand beträgt {=u*fa/(u+fa):1} cm (auf der Gegenstandsseite)."),
+          ]),
+        },
+        { // k5 cisim–perde uzaklığı L, görüntü cisimle aynı boy → f = L / 4
+          vars: { s: S, L: "pick(s, 40, 60, 80, 100, 48)", f: "L / 4", d1: "L / 2", d2: "L / 8", d3: "L / 3", d4: "L" },
+          where: [isInt("f", 1), ...dist(["f", "d1", "d2", "d3", "d4"], 1)],
+          answer: "f", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => mercek(f, { u: v.L / 2, v: v.L / 2, ho: 6, hi: 6, hoEt: "", tek: "L = " + f.$("L") + " cm", pxCm: 5 }),
+          text: X((w) => w("Bir mum ile perde arasındaki uzaklık {L} cm'dir. Aralarına yerleştirilen ince kenarlı yakınsak bir mercek, perdede mumun kendisiyle aynı boyda net bir görüntüsünü oluşturuyor. Merceğin odak uzaklığı kaç cm'dir?",
+            "The distance between a candle and a screen is {L} cm. A thin converging lens placed between them forms a sharp image of the candle on the screen, exactly as tall as the candle itself. What is the focal length of the lens, in cm?",
+            "Der Abstand zwischen einer Kerze und einem Schirm beträgt {L} cm. Eine dazwischen aufgestellte dünne Sammellinse erzeugt auf dem Schirm ein scharfes Bild der Kerze, das genauso hoch ist wie die Kerze. Wie groß ist die Brennweite der Linse, in cm?")),
+          steps: X((w) => [
+            w("Görüntü ile cisim aynı boyda ise m = v / u = 1, yani u = v. u + v = {L} cm olduğundan u = v = {=L/2:1} cm.", "If the image is as tall as the object, m = v / u = 1, so u = v. Since u + v = {L} cm, u = v = {=L/2:1} cm.", "Ist das Bild so hoch wie der Gegenstand, gilt m = v / u = 1, also u = v. Wegen u + v = {L} cm ist u = v = {=L/2:1} cm."),
+            w("1/f = 1/u + 1/v = 2/{=L/2:1} ⇒ f = {=L/4:1} cm (f = L/4).", "1/f = 1/u + 1/v = 2/{=L/2:1} ⇒ f = {=L/4:1} cm (f = L/4).", "1/f = 1/u + 1/v = 2/{=L/2:1} ⇒ f = {=L/4:1} cm (f = L/4)."),
+          ]),
+        },
+      ],
+    });
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
 })();

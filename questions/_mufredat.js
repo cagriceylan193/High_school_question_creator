@@ -832,4 +832,5 @@ QB.curriculum({
   "fiz9-basinc-pascal-hidrolik-kolay": 9,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   // --- questions/fizik-optik-gel2.js (iskelet) ---
   "fiz10-optik-duzlem-ayna-uzaklik-kolay": 11,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz10-optik-mercek-formul-kolay": 11,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });

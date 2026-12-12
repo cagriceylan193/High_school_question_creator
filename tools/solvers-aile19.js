@@ -86,4 +86,17 @@ S["fiz10-optik-duzlem-ayna-uzaklik-kolay"] = (s) => {
   return Math.abs(Math.atan2(r1[1], r1[0]) - Math.atan2(r0[1], r0[0])) * 180 / Math.PI;
 };
 
+// ---- 10 | optik kolay: ince mercek (denklem ikili aramayla çözülür; büyütme ve u = v koşulu ayrı yoldan) ----
+S["fiz10-optik-mercek-formul-kolay"] = (s) => {
+  const k = s.kurgu;
+  const gorV = (f, u) => bisect((v) => 1 / u + 1 / v, 1e-9, 1e7, 1 / f, false); // 1/u + 1/v = 1/f (gerçek görüntü, v > 0)
+  if (k === 1) return gorV(s.f, s.u);
+  if (k === 2) return bisect((F) => 1 / F, 1e-9, 1e7, 1 / s.u + 1 / s.v, false); // 1/f hedefi
+  if (k === 3) { const v = gorV(s.f, s.u); return s.ho * (v / s.u); }
+  if (k === 4) return Math.abs(bisect((v) => 1 / s.u + 1 / v, -1e7, -1e-9, -1 / s.fa, false)); // f = −fa
+  // k5: m = 1 ⇒ (L − u)/u = 1 olan u; sonra f
+  const u = bisect((u) => (s.L - u) / u, 1e-9, s.L, 1, false), v = s.L - u;
+  return bisect((F) => 1 / F, 1e-9, 1e7, 1 / u + 1 / v, false);
+};
+
 module.exports = S;
