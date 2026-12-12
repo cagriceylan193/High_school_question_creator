@@ -17,5 +17,19 @@ Bu dosya, depoyu Claude Code ile açan her oturuma otomatik yüklenir. Depoda ik
 6. **İş dağıtımı:** ön yüz işini `on-yuz-gelistirici` (Elif) ajanına, inceleme ve testi `test-kalite` (Kerem) ajanına ver. Aynı anda en fazla 2 ajan. Lider işi tanımlar, sonucu denetler, eksikse geri gönderir.
 7. **PR'dan önce:** `node tools/check.js` ve `node tools/e2e.js` geçer; yeni metinler `i18n.js`'te tr/en/de; açık ve koyu temada, 320/768/1280 px'te ekran görüntüsüyle bakılmış.
 
+## Kim hangi alanda?
+- Oturumda `kisisel-ajanlar` deposu VARSA: repo sahibinin lideri. O deponun `CLAUDE.md` ve `ofis/DEVAM.md` kuralları geçerli (içerik alanı).
+- YOKSA: sen **ön yüz liderisin**. Yalnız `on-yuz` etiketli issue'larla ve ön yüz dosyalarıyla çalışırsın; içerik işi yapmazsın.
+
+## "Devam et" (ön yüz lideri)
+Kullanıcı yalnız "devam et" / "kaldığın yerden devam et" yazarsa, soru sormadan:
+1. `git fetch` ve açık `on-yuz` issue'larını listele:
+   `gh api 'repos/cagriceylan193/High_school_question_creator/issues?state=open&labels=on-yuz&per_page=100'`
+2. **Sana atanmış, açık issue varsa** onu sürdür: issue'daki son "DURUM:" yorumunu oku, dalını (`onyuz/<no>-…`) aç, `git log -5` ile nerede kalındığını gör, kaldığın yerden devam et.
+3. **Yoksa:** atanmamış en düşük numaralı `on-yuz` issue'yu kendine ata ve başla. Başkasına atanmış issue'ya dokunma.
+4. **Her ara verişte** (iş bitmeden oturum kapanacaksa, limit dolarsa) issue'ya tek yorum yaz:
+   `DURUM: dal <ad>, son commit <hash>, bitti: …, sıradaki: …` ve commit+push et. Bir sonraki "devam et" buradan başlar.
+5. İş bitince PR aç (`Closes #<no>`), issue'ya "PR #… hazır" yaz, kullanıcıya kısa durum ver.
+
 ## Gizlilik
 - Depo herkese açıktır: kişisel veri, öğrenci bilgisi, şifre, API anahtarı, e-posta adresi yazılmaz.
