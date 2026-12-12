@@ -31,5 +31,17 @@ Kullanıcı yalnız "devam et" / "kaldığın yerden devam et" yazarsa, soru sor
    `DURUM: dal <ad>, son commit <hash>, bitti: …, sıradaki: …` ve commit+push et. Bir sonraki "devam et" buradan başlar.
 5. İş bitince PR aç (`Closes #<no>`), issue'ya "PR #… hazır" yaz, kullanıcıya kısa durum ver.
 
+## Token tasarrufu (otomatik uygula; kalite düşmez)
+Kota kısıtlıdır; aşağıdakiler her oturumda varsayılandır, kullanıcı ayrıca söylemez.
+1. **Model dağılımı:** Lider ana oturumdur. Alt ajanlar `model: sonnet` ile çalışır (ajan dosyalarında tanımlı). Sayım, test koşturma, ekran görüntüsü basma gibi mekanik işler için ajan başlatırken `model: haiku` ver. Opus'u alt ajanda kullanma.
+2. **Ajan sayısı:** Aynı anda en fazla 2 ajan. Tek cümlelik ya da 1–2 dosyalık küçük işi ajana vermeden lider yapar.
+3. **Bir oturum = bir issue.** İş bitince yeni işe aynı uzun konuşmada değil, yeni oturumda geç (uzun konuşmada her tur pahalılaşır). Kullanıcıya günde bir kez yeni oturum açıp "devam et" yazmasını öner.
+4. **Kısa okuma:** Dosyanın tamamı yerine ilgili kısmı oku (`grep -n`, `sed -n 'a,bp'`). Büyük dosyaları (`figures.js`, `questions/*.js`, `engine.js`) baştan sona okuma. Aynı dosyayı tekrar okuma.
+5. **Test çıktısı:** `node tools/check.js 2>&1 | tail -3` gibi yalnız son satırları oku. Tam test paketi (`check.js` + `e2e.js`) iş sırasında değil, PR'dan önce **bir kez**.
+6. **Ekran görüntüsü:** Kontrol için `deviceScaleFactor: 1`; aynı görüntüyü iki kez açma. 320/768/1280 px × açık/koyu kontrolü PR'dan önce bir kez.
+7. **Geri gönderme turunu azalt:** Ajan raporundan önce şu öz kontrolü yapar ve raporuna "öz kontrol: 6/6" yazar: (1) 320 px'te yatay taşma yok; (2) dokunma hedefi ≥44 px; (3) yeni metin tr/en/de `i18n.js`'te; (4) açık ve koyu temada okunur; (5) klavyeyle kullanılabilir, odak görünür; (6) `check.js` ve `e2e.js` geçti.
+8. **Kısa rapor:** Ajan raporu ≤6 satır; lider kullanıcıya ≤8 satır özet verir.
+9. **Sık commit:** Ajan her anlamlı adımdan sonra kendi dalına commit+push eder; limit dolarsa iş kaybolmaz ve "devam et" kaldığı yerden başlar.
+
 ## Gizlilik
 - Depo herkese açıktır: kişisel veri, öğrenci bilgisi, şifre, API anahtarı, e-posta adresi yazılmaz.
