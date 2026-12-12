@@ -23,13 +23,22 @@ const warnings = [];
 for (const m of S.unmatched(OPT, QB, fileOf)) errors.push(m);
 const PICK = QB.templates.filter((t) => SEL(t.id));
 
-// 1) Soru dosyaları her iki HTML sayfasında da yüklenmeli.
+// 1) Soru dosyaları tek listede (questions/_liste.js) olmalı; dört sayfa bu listeyi yükler.
+{
+  const LISTE = ctx.QB_LISTE || [];
+  const seen = new Set();
+  for (const f of LISTE) {
+    if (seen.has(f)) errors.push(`questions/_liste.js: '${f}' iki kez yazılmış`);
+    seen.add(f);
+    if (!qFiles.includes(f)) errors.push(`questions/_liste.js: '${f}' dosyası yok`);
+  }
+  for (const f of qFiles) if (f !== "_liste.js" && !seen.has(f)) errors.push(`questions/_liste.js: '${f}' listede yok (sayfalarda yüklenmez)`);
+}
 for (const page of ["index.html", "sorular.html", "ogretmen.html", "hesap.html"]) {
   const html = fs.readFileSync(path.join(ROOT, page), "utf8");
-  for (const f of qFiles) {
-    if (!html.includes(`src="questions/${f}"`)) errors.push(`${page}: <script src="questions/${f}"></script> satırı eksik`);
-  }
   if (!html.includes('src="figures.js"')) errors.push(`${page}: <script src="figures.js"></script> satırı eksik`);
+  if (!html.includes('src="questions/_liste.js"')) errors.push(`${page}: <script src="questions/_liste.js"></script> satırı eksik`);
+  for (const m of html.matchAll(/src="questions\/([^"]+)"/g)) if (m[1] !== "_liste.js") errors.push(`${page}: questions/${m[1]} doğrudan yükleniyor; yalnız questions/_liste.js'e yazılmalı`);
 }
 
 // 2) Yükleme sırasında reddedilen şablonlar.

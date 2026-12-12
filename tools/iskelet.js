@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Kalıp iskeleti üreteci: yeni bir fizik kalıbının yapısını (kalıp nesnesi, N boş kurgu, SOLVERS taslağı,
-// _mufredat.js satırı, gerekirse yeni soru dosyası + 4 HTML script satırı) tek komutla kurar.
+// _mufredat.js satırı, gerekirse yeni soru dosyası + questions/_liste.js satırı) tek komutla kurar.
 //   node tools/iskelet.js --id <id> --sinif <9-12> --konu <konu> --zorluk <kolay|orta|zor> --tip <mc|statements|order|changes|yazili> --maarif <0|9-12>
 //        [--aile <ad>] [--dosya questions/<dosya>.js] [--kurgu 5] [--solvers tools/solvers-<ad>.js] [--kuru]
 // --kuru: hiçbir dosyaya yazmaz; üretilecek kodu ve değişecek dosyaları yazdırır.
@@ -152,14 +152,15 @@ ${kalip}})();
 }
 yaz.push([dosya, soruDosya, dosyaVar ? "kalıp eklendi (mevcut dosya)" : "yeni soru dosyası"]);
 
-// 4 HTML: yeni dosya için script satırı (son questions/ script satırından sonra)
-if (!dosyaVar) for (const page of ["index.html", "sorular.html", "ogretmen.html", "hesap.html"]) {
-  const h = oku(page);
-  if (h.includes(`src="${dosya}"`)) continue;
-  const all = [...h.matchAll(/^([ \t]*)<script src="questions\/[^"]+"><\/script>[ \t]*\r?$/gm)];
-  if (!all.length) die(`${page}: questions/ script satırı bulunamadı`);
-  const son = all[all.length - 1], eol = h.indexOf("\n", son.index);
-  yaz.push([page, h.slice(0, eol + 1) + `${son[1]}<script src="${dosya}"></script>\n` + h.slice(eol + 1), "script satırı"]);
+// questions/_liste.js: yeni dosya listenin sonuna (sayfalar kalıp dosyalarını bu listeden yükler; HTML'e dokunulmaz)
+if (!dosyaVar) {
+  const h = oku("questions/_liste.js"), ad = dosya.replace(/^questions\//, "");
+  if (!h.includes(`"${ad}"`)) {
+    const all = [...h.matchAll(/^([ \t]*)"[^"]+\.js",[ \t]*\r?$/gm)];
+    if (!all.length) die("questions/_liste.js: dosya satırı bulunamadı");
+    const son = all[all.length - 1], eol = h.indexOf("\n", son.index);
+    yaz.push(["questions/_liste.js", h.slice(0, eol + 1) + `${son[1]}"${ad}",\n` + h.slice(eol + 1), "liste satırı"]);
+  }
 }
 
 // _mufredat.js
