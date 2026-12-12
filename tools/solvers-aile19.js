@@ -52,4 +52,15 @@ S["fiz9-basinc-sivi-dogrudan-kolay"] = (s) => {
   return kolon(800, s.H - s.y);
 };
 
+// ---- 9 | basınç kolay: Torricelli / açık hava basıncı (sütun ağırlığı–basınç eşitliğini sayısal olarak sağlayan h aranır) ----
+S["fiz9-basinc-acik-hava-torricelli-kolay"] = (s) => {
+  const k = s.kurgu;
+  const kolonP = (rho, hM) => rho * g * hM / 1000; // kPa (sütun ağırlığı / alan)
+  if (k === 1) return kolonP(13600, s.h / 100);
+  if (k === 2) return bisect((h) => kolonP(13600, h / 100), 0, 1e4, s.P, true); // cm
+  if (k === 3) return bisect((h) => kolonP(1000, h), 0, 1e4, s.P, true); // m
+  if (k === 4) { const alpha = 30 * Math.PI / 180; return bisect((L) => L * Math.sin(alpha), 0, 1e5, s.h, true); } // düşey yükseklik h = L sinα
+  return (s.P * 1000) * (s.A * 1e-4); // N
+};
+
 module.exports = S;

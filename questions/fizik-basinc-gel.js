@@ -1138,4 +1138,110 @@
     });
     QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
   }
+
+  // ---------- ISKELET fiz9-basinc-acik-hava-torricelli-kolay (aile-19, Muzaffer-A19): açık hava basıncı, Torricelli düzeneği, doğrudan ----------
+  { // blok kapsamı (aile-19, Muzaffer-A19)
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const dist = (exprs, k) => { const f = Math.pow(10, k), out = []; for (let i = 0; i < exprs.length; i++) for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`); return out; };
+    const isInt = (x, k = 0) => `abs((${x}) * ${Math.pow(10, k)} - round((${x}) * ${Math.pow(10, k)})) < 0.000001`;
+    const S = { min: 1, max: 5 };
+    // Dikey Torricelli tüpü + kap: hpx sütun yüksekliği (px), cls sıvı sınıfı, hEt sütun ölçü etiketi, p0 (kapın yüzeyine inen basınç okları için etiket, boş: yok)
+    const tor = (f, hpx, cls, hEt, p0, sivi) => {
+      const s = f.svg(320, 176), ys = 142, ytop = Math.max(40, ys - hpx);
+      s.add(f.rect(127, ytop, 44, ys - ytop, cls), f.vessel(90, 132, 140, 30, 20, cls), f.polyline([[126, 150], [126, 16], [172, 16], [172, 150]], "ln"),
+        f.text(149, (16 + ytop) / 2, FC(f, "boşluk", "vacuum", "Vakuum"), { size: 11, cls: "mut" }), f.dimV(110, ytop, ys, hEt, true, true), f.text(160, 170, sivi, { cls: "mut", size: 11 }));
+      if (p0) s.add(f.arrow(196, 110, 196, 136, "acc"), f.arrow(220, 110, 220, 136, "acc"), f.text(174, 98, p0, { cls: "mut", size: 12, a: "start" }));
+      return s;
+    };
+    QB.add({
+      id: "fiz9-basinc-acik-hava-torricelli-kolay", subject: "fizik", topic: "basinc", grade: 9, level: 1,
+      aile: "torricelli", unit: "kPa", decimals: 1,
+      scenarios: [
+        { // k1 cıva barometresi: sütun yüksekliği → açık hava basıncı
+          vars: { s: S, h: "pick(s, 75, 70, 60, 50, 80)", P: "1.36 * h", d1: "13.6 * h", d2: "0.136 * h", d3: "h", d4: "0.1 * h" },
+          where: [isInt("P", 1), ...dist(["P", "d1", "d2", "d3", "d4"], 1)],
+          answer: "P", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => tor(f, v.h * 1.2, "liq3", "h = " + f.$("h") + " cm", null, FC(f, "cıva", "mercury", "Quecksilber")),
+          text: X((w) => w("Torricelli düzeneğinde, bir yerde cıva sütununun kap yüzeyinden yüksekliği {h} cm ölçülüyor; tüpün üst kısmında boşluk vardır. Cıvanın yoğunluğu 13,6 g/cm³, g = 10 m/s² alınırsa bu yerdeki açık hava basıncı kaç kPa'dır?",
+            "In a Torricelli set-up the height of the mercury column above the surface in the dish is {h} cm at some place; there is a vacuum at the top of the tube. Taking the density of mercury as 13.6 g/cm³ and g = 10 m/s², what is the atmospheric pressure there, in kPa?",
+            "Bei einem Torricelli-Versuch beträgt die Höhe der Quecksilbersäule über dem Spiegel in der Schale an einem Ort {h} cm; im oberen Teil der Röhre ist ein Vakuum. Mit der Dichte von Quecksilber 13,6 g/cm³ und g = 10 m/s²: Wie groß ist der Luftdruck dort, in kPa?")),
+          steps: X((w) => [
+            w("Tüpün üstü boşluk olduğundan açık hava basıncı, sütunun kap seviyesinde yaptığı basınca eşittir: P₀ = ρ·g·h.", "The top of the tube is a vacuum, so the atmospheric pressure equals the pressure of the column at the level of the dish: P₀ = ρ·g·h.", "Oben in der Röhre ist Vakuum, also ist der Luftdruck gleich dem Druck der Säule auf Höhe des Schalenspiegels: P₀ = ρ·g·h."),
+            w("P₀ = 13600 · 10 · {=h/100:2} = {=1360*h:0} Pa = {=1.36*h:1} kPa.", "P₀ = 13600 · 10 · {=h/100:2} = {=1360*h:0} Pa = {=1.36*h:1} kPa.", "P₀ = 13600 · 10 · {=h/100:2} = {=1360*h:0} Pa = {=1.36*h:1} kPa."),
+          ]),
+        },
+        { // k2 ters: basınç verilmiş → cıva sütunu yüksekliği
+          vars: { s: S, h: "pick(s, 75, 70, 60, 50, 80)", P: "1.36 * h", d1: "P / 13.6", d2: "P * 1.36", d3: "P / 2.72", d4: "P" },
+          unit: "cm", decimals: 0,
+          where: [isInt("P", 1), ...dist(["h", "d1", "d2", "d3", "d4"], 0)],
+          answer: "h", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => tor(f, v.h * 1.2, "liq3", "h = ?", "P₀ = " + f.$("P") + " kPa", FC(f, "cıva", "mercury", "Quecksilber")),
+          text: X((w) => w("Bir hava durumu istasyonunda cıvalı barometrenin bulunduğu yerde açık hava basıncı {P} kPa'dır. Cıvanın yoğunluğu 13,6 g/cm³, g = 10 m/s² alınırsa tüpteki cıva sütununun kap yüzeyinden yüksekliği kaç cm olur?",
+            "At a weather station the atmospheric pressure at the mercury barometer is {P} kPa. Taking the density of mercury as 13.6 g/cm³ and g = 10 m/s², how high above the dish surface, in cm, is the mercury column in the tube?",
+            "An einer Wetterstation beträgt der Luftdruck am Quecksilberbarometer {P} kPa. Mit der Dichte von Quecksilber 13,6 g/cm³ und g = 10 m/s²: Wie hoch, in cm, steht die Quecksilbersäule in der Röhre über dem Schalenspiegel?")),
+          steps: X((w) => [
+            w("P₀ = ρ·g·h ise h = P₀ / (ρ·g). P₀ = {P} kPa = {=P*1000:0} Pa.", "From P₀ = ρ·g·h we get h = P₀ / (ρ·g). P₀ = {P} kPa = {=P*1000:0} Pa.", "Aus P₀ = ρ·g·h folgt h = P₀ / (ρ·g). P₀ = {P} kPa = {=P*1000:0} Pa."),
+            w("h = {=P*1000:0} / (13600 · 10) = {=P*1000/136000:3} m = {=h:0} cm.", "h = {=P*1000:0} / (13600 · 10) = {=P*1000/136000:3} m = {=h:0} cm.", "h = {=P*1000:0} / (13600 · 10) = {=P*1000/136000:3} m = {=h:0} m·10⁻² = {=h:0} cm."),
+          ]),
+        },
+        { // k3 su barometresi: sütun yüksekliği (m)
+          vars: { s: S, P: "pick(s, 100, 100, 95, 90, 102)", h: "P / 10", d1: "P * 10", d2: "P / 100", d3: "P / 13.6", d4: "P" },
+          unit: "m", decimals: 1,
+          where: [isInt("h", 1), ...dist(["h", "d1", "d2", "d3", "d4"], 1)],
+          answer: "h", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => tor(f, 124, "liq", "h = ?", "P₀ = " + f.$("P") + " kPa", FC(f, "su", "water", "Wasser")),
+          text: X((w) => w("Bir öğrenci, cıva yerine su kullanarak Torricelli düzeneğini kuruyor; bulunduğu yerde açık hava basıncı {P} kPa'dır. Suyun yoğunluğu 1000 kg/m³, g = 10 m/s² alınırsa tüpteki su sütununun kap yüzeyinden yüksekliği kaç m olur? (Tüp yeterince uzundur.)",
+            "A student builds the Torricelli experiment with water instead of mercury; the atmospheric pressure at that place is {P} kPa. Taking the density of water as 1000 kg/m³ and g = 10 m/s², how high above the dish surface, in m, does the water column stand? (The tube is long enough.)",
+            "Eine Schülerin baut den Torricelli-Versuch mit Wasser statt Quecksilber auf; der Luftdruck an diesem Ort beträgt {P} kPa. Mit der Dichte von Wasser 1000 kg/m³ und g = 10 m/s²: Wie hoch, in m, steht die Wassersäule über dem Schalenspiegel? (Die Röhre ist lang genug.)")),
+          steps: X((w) => [
+            w("Sütunun basıncı açık hava basıncına eşit olur: ρ·g·h = P₀, P₀ = {P} kPa = {=P*1000:0} Pa.", "The pressure of the column equals the atmospheric pressure: ρ·g·h = P₀, P₀ = {P} kPa = {=P*1000:0} Pa.", "Der Druck der Säule gleicht dem Luftdruck: ρ·g·h = P₀, P₀ = {P} kPa = {=P*1000:0} Pa."),
+            w("h = P₀ / (ρ·g) = {=P*1000:0} / (1000 · 10) = {=P/10:1} m.", "h = P₀ / (ρ·g) = {=P*1000:0} / (1000 · 10) = {=P/10:1} m.", "h = P₀ / (ρ·g) = {=P*1000:0} / (1000 · 10) = {=P/10:1} m."),
+          ]),
+        },
+        { // k4 dağ başında eğik tüp: düşey yükseklik sabit, tüp boyunca uzunluk L = h / sin30
+          vars: { s: S, h: "pick(s, 54, 50, 45, 40, 60)", L: "2 * h", d1: "h", d2: "h / 2", d3: "h / cos(30)", d4: "h * sqrt(3)" },
+          unit: "cm", decimals: 1,
+          where: [...dist(["L", "d1", "d2", "d3", "d4"], 1)],
+          answer: "L", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 176), k = 1.1, ys = 132, c = Math.cos(Math.PI / 6), sn = 0.5, x0 = 70, y0 = 150, tm = (y0 - ys) / sn, tt = tm + 2 * v.h * k, o = 7;
+            const P = (t, d) => [x0 + t * c + d * sn, y0 - t * sn + d * c];
+            const col = [P(0, -o + 1), P(tt, -o + 1), P(tt, o - 1), P(0, o - 1)], tube = (d) => [P(0, d), P(205, d)];
+            const xt = P(tt, 0)[0], yt = P(tt, 0)[1];
+            s.add(f.poly(col, "liq3"), f.vessel(20, 120, 120, 40, 28, "liq3"), f.line(...tube(-o).flat(), "ln"), f.line(...tube(o).flat(), "ln"), f.line(...P(205, -o), ...P(205, o)),
+              f.line(100, ys, 190, ys, "dash"), f.text(176, 124, "30°", { size: 12 }), f.line(xt, yt, xt + 38, yt, "dash"), f.line(xt + 38, ys, xt + 30, ys, "dash"), f.dimV(xt + 34, yt, ys, "h = " + f.$("h") + " cm", false, true),
+              f.text(P(tm + 50, -24)[0] - 8, P(tm + 50, -24)[1], "L = ?", { cls: "b", size: 12 }), f.text(40, 112, FC(f, "cıva", "mercury", "Quecksilber"), { cls: "mut", size: 11, a: "start" }));
+            return s;
+          },
+          text: X((w) => w("Bir dağ evinde, Torricelli düzeneğinde düşey tüpteki cıva sütununun kap yüzeyinden yüksekliği {h} cm ölçülüyor. Tüp, ağzı cıvanın içinde kalacak biçimde eğilerek yatayla 30° açı yapıyor. Tüpte cıva sütununun uzunluğu (tüp boyunca) kaç cm olur? (sin 30° = 0,5)",
+            "At a mountain hut the mercury column in a vertical Torricelli tube stands {h} cm above the surface in the dish. The tube is tilted, with its open end staying in the mercury, until it makes 30° with the horizontal. What is the length of the mercury column along the tube, in cm? (sin 30° = 0.5)",
+            "In einer Berghütte steht die Quecksilbersäule in der senkrechten Torricelli-Röhre {h} cm über dem Schalenspiegel. Die Röhre wird so gekippt, dass ihr offenes Ende im Quecksilber bleibt und sie 30° mit der Waagerechten bildet. Wie lang, in cm, ist die Quecksilbersäule entlang der Röhre? (sin 30° = 0,5)")),
+          steps: X((w) => [
+            w("Açık hava basıncı değişmediği için sütunun düşey yüksekliği değişmez: h = {h} cm.", "The atmospheric pressure does not change, so the vertical height of the column stays h = {h} cm.", "Der Luftdruck ändert sich nicht, also bleibt die senkrechte Höhe der Säule h = {h} cm."),
+            w("Tüp boyunca uzunluk L, h = L·sin 30° ile bağlıdır: L = {h} / 0,5 = {=2*h:0} cm.", "The length along the tube L is related by h = L·sin 30°: L = {h} / 0.5 = {=2*h:0} cm.", "Die Länge entlang der Röhre L folgt aus h = L·sin 30°: L = {h} / 0,5 = {=2*h:0} cm."),
+          ]),
+        },
+        { // k5 vantuz: kuvvet = P0 · A (içi vakum)
+          vars: { s: S, P: "pick(s, 100, 100, 90, 100, 80)", A: "pick(s, 10, 20, 25, 30, 40)", F: "P * A / 10", d1: "P * A", d2: "P * A / 100", d3: "P / (A * 10)", d4: "P * A / 20" },
+          unit: "N", decimals: 0,
+          where: [isInt("F"), ...dist(["F", "d1", "d2", "d3", "d4"], 0)],
+          answer: "F", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150);
+            s.add(f.vantuz(50, 66, 64, { kuvvet: { et: "F = ?", L: 70 } }), f.text(100, 116, FC(f, "içi: vakum", "inside: vacuum", "innen: Vakuum"), { cls: "mut", size: 12 }), f.text(100, 136, "A = " + f.$("A") + " cm²", { cls: "mut" }), f.text(160, 20, FC(f, "dış basınç P₀ = ", "outside pressure P₀ = ", "Außendruck P₀ = ") + f.$("P") + " kPa", { cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Bir mutfak duvarındaki düzgün fayansa, alanı {A} cm² olan bir vantuz yapıştırılıyor; vantuzun içi tam vakumdur. Dış (açık hava) basıncı {P} kPa'dır. Vantuzu duvardan koparmak için duvara dik doğrultuda en az kaç N'luk kuvvet uygulamak gerekir?",
+            "A suction cup of area {A} cm² is pressed onto a smooth tile on a kitchen wall; the inside of the cup is a perfect vacuum. The outside (atmospheric) pressure is {P} kPa. What is the minimum force, in N, perpendicular to the wall that is needed to pull the cup off?",
+            "Ein Saugnapf mit einer Fläche von {A} cm² wird auf eine glatte Fliese an einer Küchenwand gedrückt; das Innere des Saugnapfs ist ein ideales Vakuum. Der Außendruck (Luftdruck) beträgt {P} kPa. Welche Kraft, in N, senkrecht zur Wand ist mindestens nötig, um den Saugnapf abzuziehen?")),
+          steps: X((w) => [
+            w("Alanı m²'ye çevir: A = {A} cm² = {=A/10000:4} m²; P₀ = {P} kPa = {=P*1000:0} Pa.", "Convert the area: A = {A} cm² = {=A/10000:4} m²; P₀ = {P} kPa = {=P*1000:0} Pa.", "Fläche umrechnen: A = {A} cm² = {=A/10000:4} m²; P₀ = {P} kPa = {=P*1000:0} Pa."),
+            w("İçeride basınç yok, dışarıdaki hava vantuzu duvara F = P₀·A kuvvetiyle bastırır: F = {=P*1000:0} · {=A/10000:4} = {=P*A/10:0} N.", "There is no pressure inside, so the outside air presses the cup onto the wall with F = P₀·A: F = {=P*1000:0} · {=A/10000:4} = {=P*A/10:0} N.", "Innen herrscht kein Druck, die Außenluft presst den Saugnapf mit F = P₀·A an die Wand: F = {=P*1000:0} · {=A/10000:4} = {=P*A/10:0} N."),
+          ]),
+        },
+      ],
+    });
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
 })();
