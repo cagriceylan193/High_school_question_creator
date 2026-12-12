@@ -59,4 +59,30 @@ S["fiz11-kuvvet-masa-makara-kolay"] = (s) => {
   for (let i = 0; i < n; i++) { x += v * dt + 0.5 * a * dt * dt; v += a * dt; }
   return x;
 };
+// --- 9 madde kolay (#33): hacim, kesit alanı ve kütleyi ayrı ayrı hesaplayıp oranlar
+const dayan = (kesit, hacim) => kesit / hacim;
+S["fiz9-madde-oyuk-cisim-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return s.V - s.m / s.d;
+  if (k === 2) { const dis = Math.pow(s.a, 3); return dis - s.m / s.d; }
+  if (k === 3) { const dis = 3 * Math.pow(s.r, 2) * s.h; return dis - s.m / s.d; }
+  if (k === 4) { const suKutle = s.m2 - s.m1; return suKutle / 1; }
+  return s.d * s.V - s.d * s.Vb;
+};
+S["fiz9-madde-dayaniklilik-oran-kolay"] = (s) => {
+  const k = s.kurgu, kup = (a) => dayan(a * a, a * a * a);
+  if (k === 1) return kup(s.a1) / kup(s.a2);
+  if (k === 2) { const L = 1; return kup(s.k * L) / kup(L); }
+  if (k === 3) { const r = 1, A = Math.PI * r * r; return dayan(A, A * s.h1) / dayan(A, A * s.h2); }
+  if (k === 4) { const V = s.a * s.b * s.c; return dayan(s.b * s.c, V) / dayan(s.a * s.b, V); }
+  return kup(s.a / s.n) / kup(s.a);
+};
+S["fiz9-madde-esit-kutle-hacim-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const m = 120; return (m / s.dX) / (m / s.dY); }
+  if (k === 2) return (s.dB * s.V) / (s.dZ * s.V);
+  if (k === 3) { const V = 8, mY = s.dY * V, mX = s.n * mY; return mX / V; }
+  if (k === 4) { const A = 10, m = s.dX * A * s.hX; return m / (s.dY * A); }
+  const V = s.mX / s.dX; return s.dY * V;
+};
 module.exports = S;

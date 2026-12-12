@@ -864,4 +864,7 @@ QB.curriculum({
   "fiz11-kuvvet-bileske-ivme-kolay": 11,  // FİZ.11.1.4–5 bileşke kuvvet ve Newton'un ikinci yasası
   "fiz11-kuvvet-grafik-newton-kolay": 11,  // FİZ.11.1.4–5 F–a ve v–t grafiklerinden kütle, net kuvvet, μ
   "fiz11-kuvvet-masa-makara-kolay": 11,  // FİZ.11.1.4–7 masa üstünde blok ve makaradan sarkan cisim
+  "fiz9-madde-oyuk-cisim-kolay": 0,  // Oyuk cisimde özkütle ve hacim: Maarif fizik programında yok (TYT)
+  "fiz9-madde-dayaniklilik-oran-kolay": 0,  // Dayanıklılık (kesit/hacim): Maarif fizik programında yok (TYT)
+  "fiz9-madde-esit-kutle-hacim-kolay": 0,  // Aynı kütle/hacimde özkütle karşılaştırması: Maarif fizik programında yok (TYT)
 });
