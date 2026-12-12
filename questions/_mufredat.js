@@ -832,4 +832,5 @@ QB.curriculum({
   "fiz11-tork-kuvvet-cifti-kolay": 12,  // FİZ.12.1.1 kuvvet çiftinin torku
   "fiz11-elektrikalan-oran-kolay": 11,  // FİZ.11.2.2 elektrik alan
   "fiz11-elektrikalan-dik-bilesen-kolay": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-test-yuku-kolay": 11,  // FİZ.11.2.2 elektrik alan
 });

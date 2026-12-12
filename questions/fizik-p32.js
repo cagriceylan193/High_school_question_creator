@@ -1071,5 +1071,92 @@
     });
   }
 
+  // ---------- fiz11-elektrikalan-test-yuku-kolay: E = F / q (deneme yükü, kuvvet, alanın yükten bağımsızlığı, F–q grafiği) ----------
+  {
+    const O = { subject: "fizik", topic: "elektrikalan", grade: 11, level: 1 };
+    // düzgün alan çizgileri (sağa): o: {y0, n, x1, x2}
+    const cizgi = (f, y0, n, x1, x2) => Array.from({ length: n }, (_, i) => f.arrow(x1, y0 + i * 36, x2, y0 + i * 36, "thin", 7)).join("");
+    QB.add({
+      id: "fiz11-elektrikalan-test-yuku-kolay", ...O, aile: "elektrikalan-deneme-yuku", unit: "kN/C",
+      scenarios: [
+        { // k1 deneme yükü ve kuvvet ölçülür → E
+          vars: { q0: { values: [1, 2, 4, 5] }, F: { values: [10, 12, 15, 20, 24, 30, 36, 40, 50, 60, 80] } },
+          where: tamD("F / q0", 1) + " and F / q0 >= 3",
+          answer: "F / q0", decimals: 1, unit: "kN/C",
+          distractors: ["F * q0", "q0 / F", "F / (q0 * q0)", "F / (1000 * q0)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 150), y = 70;
+            s.add(f.yuk(50, y, "+", { r: 13 }), f.text(50, y - 26, "Q", { halo: true }), f.yuk(210, y, "+", { r: 8 }), f.text(210, y - 24, "q₀ = " + f.n(v.q0) + " nC", { halo: true, size: 12 }), f.arrow(222, y, 280, y, "acc", 9), f.text(251, y + 16, "F = " + f.n(v.F) + " μN", { halo: true, size: 12 }),
+              f.text(206, y + 34, "P", { cls: "b", halo: true }), f.text(210, y + 56, "E = ?", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir +Q yükünün elektrik alanında, P noktasına konulan q₀ = {q0} nC'luk pozitif deneme yüküne {F} μN büyüklüğünde bir kuvvet etki ediyor. P noktasındaki elektrik alanın büyüklüğü kaç kN/C'dur?",
+            "In the electric field of a charge +Q, a positive test charge q₀ = {q0} nC placed at point P experiences a force of {F} μN. What is the magnitude of the electric field at P, in kN/C?",
+            "Im elektrischen Feld einer Ladung +Q erfährt eine in den Punkt P gebrachte positive Probeladung q₀ = {q0} nC eine Kraft von {F} μN. Wie groß ist der Betrag des elektrischen Feldes in P in kN/C?")),
+          steps: X((w) => [
+            w("Elektrik alan, birim yüke etki eden kuvvettir: E = F / q₀.", "The electric field is the force per unit charge: E = F / q₀.", "Das elektrische Feld ist die Kraft pro Ladungseinheit: E = F / q₀."),
+            w("E = {F}·10⁻⁶ / ({q0}·10⁻⁹) = {=F/q0:1}·10³ N/C = {=F/q0:1} kN/C.", "E = {F}·10⁻⁶ / ({q0}·10⁻⁹) = {=F/q0:1}·10³ N/C = {=F/q0:1} kN/C.", "E = {F}·10⁻⁶ / ({q0}·10⁻⁹) = {=F/q0:1}·10³ N/C = {=F/q0:1} kN/C.")]),
+        },
+        { // k2 alanı bilinen noktada yük → kuvvet (μN cinsinden cevap)
+          vars: { E: { values: [5, 8, 10, 12, 15, 20, 25, 30, 40, 50] }, q: { values: [2, 3, 4, 5, 6, 8, 10] } },
+          answer: "E * q", decimals: 0, unit: "μN",
+          distractors: ["E / q", "E * q / 1000", "E * q * q", "E * q * 1000"],
+          figure: (v, f) => {
+            const s = f.svg(340, 170);
+            s.add(cizgi(f, 20, 4, 40, 300), f.yuk(120, 74, "+", { r: 10 }), f.text(120, 112, "q = " + f.n(v.q) + " nC", { halo: true, size: 12 }), f.arrow(134, 74, 186, 74, "acc", 9), f.text(190, 83, "F = ?", { a: "start", halo: true, size: 12 }), f.text(300, 152, "E = " + f.n(v.E) + " kN/C", { a: "end", halo: true, size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Büyüklüğü {E} kN/C olan düzgün bir elektrik alanın içine, {q} nC'luk pozitif noktasal bir yük konuluyor. Yüke etki eden elektriksel kuvvetin büyüklüğü kaç μN'dur?",
+            "A positive point charge of {q} nC is placed in a uniform electric field of magnitude {E} kN/C. What is the magnitude of the electric force on the charge, in μN?",
+            "Eine positive Punktladung von {q} nC wird in ein homogenes elektrisches Feld vom Betrag {E} kN/C gebracht. Wie groß ist der Betrag der elektrischen Kraft auf die Ladung in μN?")),
+          steps: X((w) => [
+            w("Alandaki yüke etki eden kuvvet F = qE'dir; E = {E} kN/C = {=E*1000} N/C ve q = {q} nC = {q}·10⁻⁹ C.", "The force on a charge in a field is F = qE; E = {E} kN/C = {=E*1000} N/C and q = {q} nC = {q}·10⁻⁹ C.", "Die Kraft auf eine Ladung im Feld ist F = qE; E = {E} kN/C = {=E*1000} N/C und q = {q} nC = {q}·10⁻⁹ C."),
+            w("F = {q}·10⁻⁹ · {=E*1000} = {=E*q:0}·10⁻⁶ N = {=E*q:0} μN.", "F = {q}·10⁻⁹ · {=E*1000} = {=E*q:0}·10⁻⁶ N = {=E*q:0} μN.", "F = {q}·10⁻⁹ · {=E*1000} = {=E*q:0}·10⁻⁶ N = {=E*q:0} μN.")]),
+        },
+        { // k3 elektron: F = eE (×10⁻¹⁶ N)
+          vars: { E: { values: [2, 4, 5, 8, 10, 12, 15, 20, 25, 50] } },
+          answer: "1.6 * E", decimals: 1, unit: "×10⁻¹⁶ N",
+          distractors: ["1.6 * E / 1000", "E / 1.6", "1.6 * E * 10", "1.6 * E / 10"],
+          figure: (v, f) => {
+            const s = f.svg(340, 170);
+            s.add(cizgi(f, 20, 4, 40, 300), f.yuk(220, 74, "−", { r: 10 }), f.text(220, 112, "e⁻", { halo: true, size: 13 }), f.arrow(206, 74, 154, 74, "acc", 9), f.text(150, 83, "F = ?", { a: "end", halo: true, size: 12 }), f.text(300, 152, "E = " + f.n(v.E) + " kN/C", { a: "end", halo: true, size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Büyüklüğü {E} kN/C olan düzgün bir elektrik alan içindeki bir elektrona etki eden elektriksel kuvvetin büyüklüğü kaç ×10⁻¹⁶ N'dur? (elektronun yükünün büyüklüğü e = 1,6·10⁻¹⁹ C)",
+            "What is the magnitude of the electric force on an electron in a uniform electric field of magnitude {E} kN/C, in units of 10⁻¹⁶ N? (magnitude of the electron's charge e = 1.6·10⁻¹⁹ C)",
+            "Wie groß ist der Betrag der elektrischen Kraft auf ein Elektron in einem homogenen elektrischen Feld vom Betrag {E} kN/C, in Einheiten von 10⁻¹⁶ N? (Betrag der Elektronenladung e = 1,6·10⁻¹⁹ C)")),
+          steps: X((w) => [
+            w("F = eE; E = {E} kN/C = {=E*1000} N/C, e = 1,6·10⁻¹⁹ C.", "F = eE; E = {E} kN/C = {=E*1000} N/C, e = 1.6·10⁻¹⁹ C.", "F = eE; E = {E} kN/C = {=E*1000} N/C, e = 1,6·10⁻¹⁹ C."),
+            w("F = 1,6·10⁻¹⁹ · {=E*1000} = {=1.6*E:1}·10⁻¹⁶ N.", "F = 1.6·10⁻¹⁹ · {=E*1000} = {=1.6*E:1}·10⁻¹⁶ N.", "F = 1,6·10⁻¹⁹ · {=E*1000} = {=1.6*E:1}·10⁻¹⁶ N.")]),
+        },
+        { // k4 alan, deneme yükünün büyüklüğüne bağlı değildir
+          vars: { E0: { values: [20, 24, 30, 36, 45, 60, 75, 90, 120] }, n: { values: [2, 3, 4, 5] } },
+          answer: "E0", decimals: 0, unit: "kN/C",
+          distractors: ["E0 * n", "E0 / n", "E0 * n * n", "E0 / (n * n)"],
+          figure: (v, f) => { const s = f.svg(340, 236), g = (y, qe, et) => f.yuk(50, y, "+", { r: 13 }) + f.text(50, y - 26, "Q", { halo: true }) + f.dot(220, y, 4) + f.text(220, y - 16, "P", { cls: "b", halo: true }) + f.text(220, y + 18, qe, { halo: true, size: 12 }) + f.text(330, y - 4, et, { a: "end", halo: true, size: 12 }) + f.dimH(50, 220, y + 42, "r", false, true); s.add(g(50, "q₀ = " + f.n(1) + " nC", "E = " + f.n(v.E0) + " kN/C"), g(160, "q = " + f.n(v.n) + " nC", "E′ = ?")); return s; },
+          text: X((w) => w("Sabit bir +Q yükünden r uzaklıktaki P noktasına 1 nC'luk pozitif bir deneme yükü konulduğunda ölçülen elektrik alan {E0} kN/C'dur. Deneme yükü çıkarılıp yerine aynı noktaya {n} nC'luk pozitif bir yük konulursa, P noktasındaki elektrik alanın büyüklüğü kaç kN/C olur?",
+            "When a positive test charge of 1 nC is placed at a point P a distance r from a fixed charge +Q, the electric field measured there is {E0} kN/C. If the test charge is removed and a positive charge of {n} nC is placed at the same point, what is the magnitude of the electric field at P, in kN/C?",
+            "Wird in einen Punkt P im Abstand r von einer festen Ladung +Q eine positive Probeladung von 1 nC gebracht, beträgt das dort gemessene elektrische Feld {E0} kN/C. Wird die Probeladung entfernt und stattdessen eine positive Ladung von {n} nC an dieselbe Stelle gebracht, wie groß ist dann der Betrag des elektrischen Feldes in P in kN/C?")),
+          steps: X((w) => [
+            w("Noktasal +Q yükünün P'deki alanı E = kQ/r² ile bulunur; bu değer yalnızca Q ve r'ye bağlıdır, P'ye konulan yükün büyüklüğüne bağlı değildir.", "The field of the point charge +Q at P is E = kQ/r²; it depends only on Q and r, not on the size of the charge placed at P.", "Das Feld der Punktladung +Q in P ist E = kQ/r²; es hängt nur von Q und r ab, nicht von der Größe der in P gebrachten Ladung."),
+            w("Yük değişse de kuvvet F = qE aynı oranda değişir; E değişmez: E′ = {E0} kN/C.", "Even if the charge changes, the force F = qE changes in proportion, and E stays the same: E′ = {E0} kN/C.", "Auch wenn sich die Ladung ändert, ändert sich die Kraft F = qE im gleichen Verhältnis, E bleibt gleich: E′ = {E0} kN/C.")]),
+        },
+        { // k5 F–q grafiği: eğim = E, başka yük için kuvvet
+          vars: { q1: { values: [2, 4, 5, 10] }, F1: { values: [10, 15, 20, 24, 30, 40, 50, 60] }, q2: { values: [3, 6, 8, 12, 15, 20] } },
+          where: "q1 != q2 and " + tamD("F1 * q2 / q1", 1) + " and F1 * q2 / q1 <= 200",
+          answer: "F1 * q2 / q1", decimals: 1, unit: "μN",
+          distractors: ["F1 * q1 / q2", "F1 + q2 - q1", "F1 * q2", "F1 / (q1 * q2)"],
+          figure: (v, f) => { const s = f.svg(340, 190); s.add(f.graph({ x: 56, y: 22, w: 220, h: 130, xmax: v.q1 * 1.8, ymax: v.F1 * 1.8, xticks: [v.q1], yticks: [v.F1], pts: [[0, 0], [v.q1 * 1.6, v.F1 * 1.6]], fx: (t) => String(t).replace(".", ","), fy: (t) => String(t).replace(".", ","), xLabel: "q (nC)", yLabel: "F (μN)" })); return s; },
+          text: X((w) => w("Bir elektrik alanın P noktasına konulan farklı pozitif deneme yüklerine etki eden kuvvet, yükle birlikte şekildeki grafikteki gibi değişiyor. Grafikten, {q1} nC'luk yüke {F1} μN'luk kuvvet etki ettiği okunmaktadır. Aynı noktaya {q2} nC'luk pozitif bir yük konulursa ona etki eden kuvvet kaç μN olur?",
+            "The force on different positive test charges placed at a point P in an electric field varies with the charge as in the graph. The graph shows that a charge of {q1} nC experiences a force of {F1} μN. If a positive charge of {q2} nC is placed at the same point, what force acts on it, in μN?",
+            "Die Kraft auf verschiedene in einen Punkt P eines elektrischen Feldes gebrachte positive Probeladungen ändert sich mit der Ladung wie im Diagramm. Aus dem Diagramm geht hervor, dass auf eine Ladung von {q1} nC eine Kraft von {F1} μN wirkt. Welche Kraft wirkt auf eine positive Ladung von {q2} nC am selben Punkt, in μN?")),
+          steps: X((w) => [
+            w("Grafiğin eğimi elektrik alandır: E = F₁ / q₁ = {F1} / {q1} = {=F1/q1:2} kN/C (μN/nC = kN/C).", "The slope of the graph is the electric field: E = F₁ / q₁ = {F1} / {q1} = {=F1/q1:2} kN/C (μN/nC = kN/C).", "Die Steigung des Graphen ist das elektrische Feld: E = F₁ / q₁ = {F1} / {q1} = {=F1/q1:2} kN/C (μN/nC = kN/C)."),
+            w("F₂ = q₂ · E = {q2} · {=F1/q1:2} = {=F1*q2/q1:1} μN.", "F₂ = q₂ · E = {q2} · {=F1/q1:2} = {=F1*q2/q1:1} μN.", "F₂ = q₂ · E = {q2} · {=F1/q1:2} = {=F1*q2/q1:1} μN.")]),
+        },
+      ],
+    });
+  }
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

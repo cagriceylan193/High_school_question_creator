@@ -137,4 +137,14 @@ S["fiz11-elektrikalan-dik-bilesen-kolay"] = (s) => {
   return Math.hypot(Ex, Ey) / 1e3;
 };
 
+// Deneme yükü: kaynak yük (Q) ve mesafe (r = 10 cm) kurulup alan/kuvvet Coulomb ile hesaplanır
+S["fiz11-elektrikalan-test-yuku-kolay"] = (s) => {
+  const k = s.kurgu, r = 0.1, nC = 1e-9, uN = 1e-6, kQ = (EkN) => (EkN * 1e3 * r * r);           // kQ = E r²
+  if (k === 1) { const Q = (s.F * uN * r * r) / (KC * s.q0 * nC); return (KC * Q) / (r * r) / 1e3; }  // kuvvetten kaynak yükü, sonra alan
+  if (k === 2) { const Q = kQ(s.E) / KC; return ((KC * Q * (s.q * nC)) / (r * r)) / uN; }
+  if (k === 3) { const Q = kQ(s.E) / KC; return ((KC * Q * 1.6e-19) / (r * r)) / 1e-16; }
+  if (k === 4) { const Q = (s.E0 * 1e3 * r * r) / KC; const q = s.n * nC; const F = (KC * Q * q) / (r * r); return F / q / 1e3; }
+  const E = (s.F1 * uN) / (s.q1 * nC); return (E * (s.q2 * nC)) / uN;                              // grafikten eğim
+};
+
 module.exports = S;
