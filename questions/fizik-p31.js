@@ -36,7 +36,7 @@
           "In einem Labor führt ein langer Leiter senkrecht zur Blattebene einen konstanten Strom. Ein Magnetfeldsensor im Punkt P, r = {r} cm von der Achse entfernt, zeigt B = {B} μT an. Wie groß ist der Strom im Leiter in A? (μ₀ = 4π·10⁻⁷ T·m/A; nur dieser Leiter wird berücksichtigt.)")),
       },
       { // k2 yer altı kablosu: yüzeyde B ölçüldü → derinlik (m)
-        vars: { I: { values: [100, 200, 300, 400, 500] }, r: { values: [0.5, 1, 2, 4] }, B: "0.2 * I / r" },
+        vars: { I: { values: [100, 200, 300, 400, 500] }, r: { values: [0.25, 0.5, 1, 2, 2.5, 4] }, B: "0.2 * I / r" },
         where: ex("B"), unit: "m", decimals: 1,
         answer: "r", distractors: ["2 * pi * r", "r / (2 * pi)", "2 * r", "r / 2"],
         figure: (v, f) => { const s = f.svg(300, 160); const y0 = 50, yk = y0 + 16 + 20 * v.r; s.add(f.ground(30, 270, y0), f.dot(150, y0, 4), f.text(166, y0 - 12, "P", { halo: true }), f.dikTel(150, yk, true), f.text(176, yk, "I = " + v.I + " A", { a: "start", halo: true }), f.dashed(150, y0 + 4, 150, yk - 11), f.dimV(110, y0, yk, "r = ?", true), f.text(150, 24, "B = " + f.n(v.B) + " μT", { halo: true })); return s; },
@@ -45,7 +45,7 @@
           "Ein langes gerades Erdkabel führt I = {I} A. Am Punkt der Erdoberfläche direkt darüber wird das Magnetfeld des Stroms zu B = {B} μT gemessen. Wie viele Meter unter der Oberfläche verläuft das Kabel? (μ₀ = 4π·10⁻⁷ T·m/A; nur dieses Kabel wird berücksichtigt.)")),
       },
       { // k3 duvardaki kablo + pusula: B ölçüldü → uzaklık (cm)
-        vars: { I: { values: [10, 16, 20, 25, 32] }, r: { values: [10, 20, 25, 40, 50] }, B: "20 * I / r" },
+        vars: { I: { values: [10, 16, 20, 25, 32] }, r: { values: [5, 10, 20, 25, 40, 50] }, B: "20 * I / r" },
         where: ex("B"), unit: "cm", decimals: 0,
         answer: "r", distractors: ["2 * pi * r", "r / (2 * pi)", "r / 100", "100 * r"],
         figure: (v, f) => { const s = f.svg(300, 160); s.add(f.duvar(70, 10, 120, -1), f.akimTeli(100, 15, 100, 120, { et: "", off: -14 }), f.text(110, 32, "I = " + v.I + " A", { a: "start", halo: true }), f.pusula(210, 68, 12), f.text(210, 46, "P", { halo: true }), f.dashed(100, 68, 198, 68), f.dimH(100, 210, 140, "r = ?", true), f.text(236, 92, "B = " + f.n(v.B) + " μT", { a: "start", halo: true })); return s; },
@@ -54,7 +54,7 @@
           "Ein langes Kabel verläuft senkrecht in einer Wand und führt I = {I} A. Ein Sensor in einem Punkt P, waagerecht in einigem Abstand vom Kabel, misst allein durch das Kabel B = {B} μT. Wie viele cm ist P vom Kabel entfernt? (μ₀ = 4π·10⁻⁷ T·m/A)")),
       },
       { // k4 akım sensörü, mm: B → I
-        vars: { I: { values: [5, 10, 15, 20, 25] }, r: { values: [2, 4, 5, 8, 10] }, B: "200 * I / r" },
+        vars: { I: { values: [5, 10, 15, 20, 25, 30] }, r: { values: [2, 4, 5, 8, 10] }, B: "200 * I / r" },
         where: ex("B"), unit: "A", decimals: 0,
         answer: "I", distractors: ["2 * pi * I", "I / (2 * pi)", "10 * I", "I / 10"],
         figure: (v, f) => { const s = f.svg(300, 130); s.add(f.akimTeli(30, 30, 270, 30, { et: "I = ?", off: -14 }), f.box(132, 80, 36, 20, "S"), f.dimV(190, 30, 80, "r = " + v.r + " mm", false), f.dashed(150, 30, 150, 80), f.text(60, 90, "B = " + f.n(v.B) + " μT", { a: "start", halo: true })); return s; },
@@ -169,7 +169,7 @@
             "Ein Kupferstab liegt quer über zwei parallelen waagerechten Schienen im Abstand d = {d} cm und führt I = {I} A. Schienen und Stab liegen in einem homogenen Magnetfeld senkrecht zu ihrer Ebene; die magnetische Kraft auf den Stab wird zu F = {F} mN gemessen (Abbildung). Wie groß ist das Magnetfeld in mT?")),
         },
         { // k2 mıknatıs kutupları arasında tel: akım bilinmiyor
-          vars: { B: { values: [0.1, 0.2, 0.4, 0.5] }, I: { values: [2, 4, 5, 8, 10] }, L: { values: [5, 8, 10, 20] }, F: "1000 * B * I * L / 100", Ia: "I" },
+          vars: { B: { values: [0.1, 0.2, 0.4, 0.5] }, I: { values: [1, 2, 4, 5, 8, 10] }, L: { values: [5, 8, 10, 20] }, F: "1000 * B * I * L / 100", Ia: "I" },
           where: [ex("F", 2)],
           unit: "A", decimals: 0, answer: "Ia", distractors: ["10 * Ia", "Ia / 10", "100 * Ia", "Ia / 100"],
           figure: (v, f) => { const s = f.svg(300, 170); s.add(f.rect(96, 34, 150, 100, "ghost"), f.alanDik(112, 246, 50, 128, 40), f.akimTeli(171, 34, 171, 134, { et: "", off: -14 }), f.text(183, 24, "I = ?", { a: "start", halo: true }), f.text(150, 10, "B = " + f.n(v.B) + " T (" + IC(f) + ")", { halo: true }), f.dimH(96, 246, 146, "L = " + v.L + " cm", true), f.text(6, 84, "F = " + f.n(v.F) + " mN", { a: "start", size: 11, halo: true })); return s; },
@@ -178,7 +178,7 @@
             "Das homogene Magnetfeld zwischen den Polen eines Magneten, B = {B} T, steht senkrecht zur Blattebene und besteht nur über einen Bereich der Breite L = {L} cm. Ein senkrecht zum Feld stehender senkrechter Draht erfährt auf seinem Teil in diesem Bereich die magnetische Kraft F = {F} mN (Abbildung). Wie groß ist der Strom im Draht in A?")),
         },
         { // k3 ray çubuğu: ray aralığı bilinmiyor
-          vars: { B: { values: [0.1, 0.2, 0.5] }, I: { values: [5, 10, 20] }, d: { values: [10, 20, 25, 30, 40] }, F: "B * I * d / 100", La: "d" },
+          vars: { B: { values: [0.1, 0.2, 0.5] }, I: { values: [5, 10, 20] }, d: { values: [10, 20, 25, 30, 40, 50] }, F: "B * I * d / 100", La: "d" },
           where: [ex("F", 2)],
           unit: "cm", decimals: 0, answer: "La", distractors: ["100 * La", "La / 100", "10 * La", "La / 10"],
           figure: (v, f) => { const s = f.svg(300, 192); s.add(f.rect(50, 92, 200, 50, "ghost"), f.alanDik(66, 250, 102, 136, 34), f.polyline([[110, 120], [110, 28], [210, 28], [210, 120]]), f.line(110, 120, 210, 120, "ln thick"), f.arrow(130, 112, 170, 112, "acc"), f.text(226, 60, "I = " + v.I + " A", { a: "start", halo: true }), f.text(150, 12, "F = " + f.n(v.F) + " N", { halo: true }), f.dimH(110, 210, 150, "L = ?", true), f.text(150, 184, "B = " + f.n(v.B) + " T (" + IC(f) + ")", { halo: true })); return s; },
@@ -187,7 +187,7 @@
             "Nur die untere Seite eines rechteckigen Leiterrahmens liegt in einem homogenen Magnetfeld B = {B} T senkrecht zur Blattebene; der Rahmen führt I = {I} A, und auf die untere Seite wirkt die magnetische Kraft F = {F} N (Abbildung). Wie lang ist die untere Seite im Feld in cm? (Kräfte auf die anderen Seiten werden vernachlässigt.)")),
         },
         { // k4 tel alanla θ açısı yapıyor: akım bilinmiyor
-          vars: { t: { values: [1, 2, 3] }, th: "pick(t, 30, 37, 53)", sn: "pick(t, 0.5, 0.6, 0.8)", B: { values: [0.2, 0.4, 0.5] }, L: { values: [10, 20, 25, 40] }, I: { values: [2, 4, 5, 10] }, F: "B * I * L / 100 * sn" },
+          vars: { t: { values: [1, 2, 3] }, th: "pick(t, 30, 37, 53)", sn: "pick(t, 0.5, 0.6, 0.8)", B: { values: [0.2, 0.4, 0.5] }, L: { values: [10, 20, 25, 40] }, I: { values: [1, 2, 4, 5, 8, 10] }, F: "B * I * L / 100 * sn" },
           where: [ex("F", 3)],
           unit: "A", decimals: 0, answer: "I", distractors: ["I * sn", "I * sn * sn", "I / (sn * sn)", "2 * I"],
           figure: (v, f) => { const s = f.svg(300, 160), a = v.th * Math.PI / 180, x0 = 80, y0 = 112, len = 120;
