@@ -23,8 +23,8 @@ S["fiz10-basinc-piston-gaz"] = (s) => {
   const k = s.kurgu, A = (s.A || 1) * 1e-4;
   // pistonun dengesi: gazın itmesi = dış hava + (ağırlık ya da yay) ± ...; sonuç kPa
   if (k === 1) return (P0 * A + s.m * g) / A / 1e3;
-  if (k === 2) return (P0 * A + (s.m1 + s.m2) * g) / A / 1e3;
-  if (k === 3) return (s.P * 1e3 - P0) * A / g;
+  if (k === 2) return (P0 * A + 1000 * g * s.h * A) / A / 1e3;      // su sütunu: ρ g h (alan sadeleşir)
+  if (k === 3) return (s.P * 1e3 - P0) * A;                           // el kuvveti = Δp · A (N)
   if (k === 4) return (P0 * A - s.m * g) / A / 1e3;
   return (P0 * A + s.F) / A / 1e3;
 };
@@ -45,7 +45,7 @@ S["fiz10-basinc-derinlik-grafik"] = (s) => {
   const k = s.kurgu;
   // grafik doğrusu iki noktadan eğimle çözülür (eğim = d g)
   if (k === 1) return (s.P1 * 1e3 - 0) / (s.h1 * g);
-  if (k === 2) { const egim = s.P1 / s.h1; return egim * s.h2; }
+  if (k === 2) return s.rho * g * s.h / 1e3;                       // P = d g h, kPa
   if (k === 3) { const egimK = s.PK / s.h, egimL = s.PL / s.h; return s.rhoK * egimL / egimK; }
   if (k === 4) return (s.P1 - 100) * 1e3 / (s.h1 * g);
   return s.Px * 1e3 / (s.rho * g);

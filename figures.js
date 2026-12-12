@@ -1254,7 +1254,7 @@
       }
       if (o.dis) g += F.text(x + w + 12, ly - 3 - o.dis.L / 2, o.dis.et, { a: "start", cls: "b", size: 12 });
       if (o.ic) g += F.text(x + w / 2, y + h - 12, o.ic.et, { cls: "b", size: 12 });
-      if (o.ad) g += F.text(x - 16, ly + 3, o.ad, { a: "end", halo: true });
+      if (o.ad) g += F.text(x + w + 12, ly + 12, o.ad, { a: "start", halo: true });
     } else {
       const y0 = o.pencere ? y + h * 0.25 : y, y1 = o.pencere ? y + h * 0.75 : y + h;
       g += F.polyline([[x + w, y], [x, y], [x, y + h], [x + w, y + h]], "ln thick");
@@ -1274,7 +1274,7 @@
 
   // pistonKap(x, y, w, h, o): silindir + hareketli piston + kapalı gaz. o.yon: "dik" (ağzı yukarı, gaz altta) | "ters" (ağzı aşağı, gaz üstte; piston gazın altında) | "yatay" (ağzı sağda, gaz solda).
   //   o: {gaz = 0.55 (gaz uzunluğunun silindir uzunluğuna oranı), yuk: {et, h = 26} (dik: pistonun üstünde; ters: pistonun altında asılı kutu), su: px (dik: pistonun üstündeki su sütunu),
-  //       yay: {et} (yatay: pistonla sağdaki duvar arasında yay), et (gazın içine yazı), kuvvet: {et, L} (yatay: pistonu iten ok yerine el kuvveti; sağdan sola ok)}
+  //       yay: {et} (yatay: pistonla sağdaki duvar arasında yay), et (gazın içine yazı), kuvvet: {et, L, sap} (yatay: pistonu iten ok yerine el kuvveti; sağdan sola ok; sap: true → pistondan dışarı uzanan sap ve ucunda ok)}
   function pistonKap(x, y, w, h, o = {}) {
     const F = root.QB_FIG, yon = o.yon || "dik", gz = o.gaz ?? 0.55;
     let g = "";
@@ -1303,7 +1303,10 @@
         for (let q = -8; q < h + 8; q += 10) g += F.line(xw, y + q, xw + 7, y + q + 7, "thin");
         if (o.yay.et) g += F.text((a + b) / 2, y + h + 18, o.yay.et, { cls: "b", size: 12 });
       }
-      if (o.kuvvet) g += F.arrow(px + 8 + (o.kuvvet.L ?? 40), ym, px + 8, ym, "acc") + F.text(px + 8 + (o.kuvvet.L ?? 40) / 2, ym - 14, o.kuvvet.et, { cls: "b", size: 12 });
+      if (o.kuvvet && o.kuvvet.sap) { // pistondan silindirin dışına uzanan sap; ucuna dıştan sola doğru el kuvveti
+        const rx = x + w + 24, L = o.kuvvet.L ?? 44;
+        g += F.line(px + 8, ym, rx, ym, "ln thick") + F.arrow(rx + L, ym, rx, ym, "acc") + F.text(rx + L / 2, ym - 14, o.kuvvet.et, { cls: "b", size: 12 });
+      } else if (o.kuvvet) g += F.arrow(px + 8 + (o.kuvvet.L ?? 40), ym, px + 8, ym, "acc") + F.text(px + 8 + (o.kuvvet.L ?? 40) / 2, ym - 14, o.kuvvet.et, { cls: "b", size: 12 });
       if (o.et) g += F.text(x + (px - x) / 2, ym, o.et, { cls: "b", size: 12 });
     }
     return g;

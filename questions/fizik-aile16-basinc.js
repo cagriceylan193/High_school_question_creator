@@ -194,8 +194,9 @@
   // pistonlu silindir şekli: o = {yon, A (alan; genişlik), yuk: {et, h}, su, yay, kuvvet, et, not: [[yazı, x, y]]}
   function pisFig(f, o) {
     const s = f.svg(340, 200), w = 36 + 1.0 * o.A;
-    if (o.yon === "yatay") s.add(f.pistonKap(30, 70, 150, 40 + 0.5 * o.A, { yon: "yatay", gaz: 0.42, yay: o.yay, et: o.et }));
+    if (o.yon === "yatay") s.add(f.pistonKap(30, 70, 150, 40 + 0.5 * o.A, { yon: "yatay", gaz: 0.42, yay: o.yay, kuvvet: o.kuvvet, et: o.et }));
     else s.add(f.pistonKap(70, o.yon === "ters" ? 24 : 54, w, 120, { yon: o.yon, gaz: o.gaz ?? 0.5, yuk: o.yuk, su: o.su, et: o.et }));
+    if (o.su && o.suEt) { const py = 54 + 120 - (o.gaz ?? 0.5) * 120 - 8; s.add(f.dimV(70 + w + 14, py - o.su, py, o.suEt, false, true)); }
     (o.not || []).forEach(([t, x, y]) => s.add(f.text(x, y, t, { a: "start", halo: true })));
     return s;
   }
@@ -219,31 +220,31 @@
             w("Gaz basıncı = dış basınç + ek basınç = 100 + {=100*m/A:1} = {=100+100*m/A:1} kPa.", "Gas pressure = outside pressure + extra pressure = 100 + {=100*m/A:1} = {=100+100*m/A:1} kPa.", "Gasdruck = Außendruck + Zusatzdruck = 100 + {=100*m/A:1} = {=100+100*m/A:1} kPa."),
           ]),
         },
-        { // k2 piston + ek yük
-          vars: { m1: { values: [1, 2] }, m2: { values: [2, 3, 4] }, A: { values: [20, 25, 40, 50] } },
-          answer: "100 + 100 * (m1 + m2) / A",
-          distractors: ["100 + 100 * m2 / A", "100 + 100 * m1 / A", "100 + 100 * (m1 + m2) / (2 * A)", "100 * (m1 + m2) / A", "100 + 10 * (m1 + m2) / A"],
-          figure: (v, f) => pisFig(f, { yon: "dik", A: v.A, gaz: 0.45, yuk: { et: f.$("m2") + " kg", h: 14 + 3 * v.m2 }, et: "P = ?", not: [["A = " + f.$("A") + " cm²", 230, 90], [FC(f, "piston: ", "piston: ", "Kolben: ") + f.$("m1") + " kg", 230, 112], [FC(f, "açık hava: 100 kPa", "open air: 100 kPa", "Luft: 100 kPa"), 230, 134]] }),
-          text: X((w) => w("Kesit alanı {A} cm² olan düşey bir silindirdeki gaz, kütlesi {m1} kg olan sürtünmesiz bir pistonla kapatılmıştır. Pistonun üzerine kütlesi {m2} kg olan bir ağırlık konunca sistem dengeye geliyor. Dış basınç 100 kPa olduğuna göre gazın basıncı kaç kPa'dır? (g = 10 m/s²)",
-            "The gas in a vertical cylinder of cross-section {A} cm² is closed by a frictionless piston of mass {m1} kg. When a weight of mass {m2} kg is placed on the piston, the system comes to rest. If the outside pressure is 100 kPa, what is the pressure of the gas, in kPa? (g = 10 m/s²)",
-            "Das Gas in einem senkrechten Zylinder mit {A} cm² Querschnitt ist durch einen reibungsfreien Kolben der Masse {m1} kg abgeschlossen. Wird ein Gewicht der Masse {m2} kg auf den Kolben gelegt, kommt das System zur Ruhe. Wenn der Außendruck 100 kPa beträgt, wie groß ist der Gasdruck, in kPa? (g = 10 m/s²)")),
+        { // k2 piston üstünde su sütunu (dış basınç + sıvı basıncı)
+          vars: { h: { values: [1, 1.5, 2, 2.5, 3] } },
+          answer: "100 + 10 * h",
+          distractors: ["10 * h", "100 + h", "100 + 100 * h", "100 - 10 * h", "100 + 1000 * h"],
+          figure: (v, f) => pisFig(f, { yon: "dik", A: 30, gaz: 0.4, su: 20 * v.h, suEt: "h = " + f.$("h") + " m", et: "P = ?", not: [[FC(f, "açık hava: 100 kPa", "open air: 100 kPa", "Luft: 100 kPa"), 200, 150]] }),
+          text: X((w) => w("Üstü açık, düşey bir silindirde hafif ve sürtünmesiz bir piston bir miktar gazı kapatıyor. Pistonun üstünde {h} m yüksekliğinde su (d = 1000 kg/m³) bulunuyor; pistonun ağırlığı önemsizdir. Dış hava basıncı 100 kPa ise kapalı gazın basıncı kaç kPa'dır? (g = 10 m/s²)",
+            "A light, frictionless piston in a vertical cylinder that is open at the top traps some gas. There is a column of water (d = 1000 kg/m³) {h} m high above the piston; the weight of the piston is negligible. If the outside air pressure is 100 kPa, what is the pressure of the trapped gas, in kPa? (g = 10 m/s²)",
+            "Ein leichter, reibungsfreier Kolben in einem oben offenen, senkrechten Zylinder schließt etwas Gas ein. Über dem Kolben steht eine {h} m hohe Wassersäule (d = 1000 kg/m³); das Gewicht des Kolbens ist vernachlässigbar. Wenn der Außenluftdruck 100 kPa beträgt, wie groß ist der Druck des eingeschlossenen Gases, in kPa? (g = 10 m/s²)")),
           steps: X((w) => [
-            w("Gazı aşağı iten toplam kütle: {m1} + {m2} = {=m1+m2:0} kg; ağırlığı {=(m1+m2)*10:0} N.", "Total mass pressing on the gas: {m1} + {m2} = {=m1+m2:0} kg; weight {=(m1+m2)*10:0} N.", "Gesamtmasse, die auf das Gas drückt: {m1} + {m2} = {=m1+m2:0} kg; Gewicht {=(m1+m2)*10:0} N."),
-            w("P = 100 + {=(m1+m2)*10:0} / {=A/10000:4} Pa = 100 + {=100*(m1+m2)/A:1} = {=100+100*(m1+m2)/A:1} kPa.", "P = 100 + {=(m1+m2)*10:0} / {=A/10000:4} Pa = 100 + {=100*(m1+m2)/A:1} = {=100+100*(m1+m2)/A:1} kPa.", "P = 100 + {=(m1+m2)*10:0} / {=A/10000:4} Pa = 100 + {=100*(m1+m2)/A:1} = {=100+100*(m1+m2)/A:1} kPa."),
+            w("Su sütununun piston üzerindeki basıncı d g h = 1000 · 10 · {h} = {=10000*h:0} Pa = {=10*h:1} kPa. (Kesit alanı sonucu etkilemez.)", "The pressure of the water column on the piston is d g h = 1000 · 10 · {h} = {=10000*h:0} Pa = {=10*h:1} kPa. (The cross-section does not affect the result.)", "Der Druck der Wassersäule auf den Kolben beträgt d g h = 1000 · 10 · {h} = {=10000*h:0} Pa = {=10*h:1} kPa. (Der Querschnitt beeinflusst das Ergebnis nicht.)"),
+            w("Gaz basıncı = dış basınç + su basıncı = 100 + {=10*h:1} = {=100+10*h:1} kPa.", "Gas pressure = outside pressure + water pressure = 100 + {=10*h:1} = {=100+10*h:1} kPa.", "Gasdruck = Außendruck + Wasserdruck = 100 + {=10*h:1} = {=100+10*h:1} kPa."),
           ]),
         },
-        { // k3 ters: gaz basıncından piston kütlesi
-          vars: { P: { values: [110, 120, 125, 130, 140] }, A: { values: [20, 25, 40, 50] } },
-          unit: U("kg"),
-          answer: "(P - 100) * A / 100",
-          distractors: ["(P - 100) * A / 10", "P * A / 100", "(P - 100) / A", "(P - 100) * A", "(P + 100) * A / 100"],
-          figure: (v, f) => pisFig(f, { yon: "dik", A: v.A, yuk: { et: "?", h: 26 }, et: f.$("P") + " kPa", not: [["A = " + f.$("A") + " cm²", 230, 90], [FC(f, "cismin kütlesi: m = ?", "mass of the body: m = ?", "Masse des Körpers: m = ?"), 230, 110], [FC(f, "açık hava: 100 kPa", "open air: 100 kPa", "Luft: 100 kPa"), 230, 130]] }),
-          text: X((w) => w("Düşey bir silindirde, kesit alanı {A} cm² olan hafif ve sürtünmesiz bir piston gazı kapatıyor; pistonun üstüne bir cisim konunca gazın basıncı {P} kPa oluyor. Dış hava basıncı 100 kPa olduğuna göre cismin kütlesi kaç kg'dır? (g = 10 m/s²)",
-            "In a vertical cylinder a light, frictionless piston of cross-section {A} cm² closes in a gas; after a body is placed on the piston the gas pressure is {P} kPa. If the outside air pressure is 100 kPa, what is the mass of the body, in kg? (g = 10 m/s²)",
-            "In einem senkrechten Zylinder schließt ein leichter, reibungsfreier Kolben mit {A} cm² Querschnitt ein Gas ein; nachdem ein Körper auf den Kolben gelegt wurde, beträgt der Gasdruck {P} kPa. Wenn der Außenluftdruck 100 kPa beträgt, wie groß ist die Masse des Körpers, in kg? (g = 10 m/s²)")),
+        { // k3 ters: yatay şırınga, gaz basıncından el kuvveti
+          vars: { P: { values: [110, 120, 130, 140] }, A: { values: [20, 25, 40, 50] } },
+          unit: U("N"), decimals: 0,
+          answer: "(P - 100) * A / 10",
+          distractors: ["(P - 100) * A", "(P - 100) * A / 100", "P * A / 10", "(P + 100) * A / 10", "(P - 100) / A"],
+          figure: (v, f) => pisFig(f, { yon: "yatay", A: v.A, kuvvet: { et: "F = ?", sap: true, L: 44 }, et: f.$("P") + " kPa", not: [["A = " + f.$("A") + " cm²", 40, 160], [FC(f, "açık hava: 100 kPa", "open air: 100 kPa", "Luft: 100 kPa"), 40, 180]] }),
+          text: X((w) => w("Yatay tutulan bir şırıngada sürtünmesiz piston gazı kapatıyor; kesit alanı {A} cm²'dir. Şırınganın sapı elle sağdan sola doğru itiliyor ve piston dengede kalırken gazın basıncı {P} kPa oluyor. Dış hava basıncı 100 kPa olduğuna göre el kuvveti kaç N'dur?",
+            "A frictionless piston in a horizontally held syringe traps a gas; its cross-section is {A} cm². The plunger rod is pushed by hand from right to left and, while the piston is at rest, the gas pressure becomes {P} kPa. If the outside air pressure is 100 kPa, how large is the force of the hand, in N?",
+            "Ein reibungsfreier Kolben in einer waagerecht gehaltenen Spritze schließt ein Gas ein; der Querschnitt beträgt {A} cm². Die Kolbenstange wird von Hand von rechts nach links gedrückt und bei ruhendem Kolben beträgt der Gasdruck {P} kPa. Wenn der Außenluftdruck 100 kPa beträgt, wie groß ist die Handkraft, in N?")),
           steps: X((w) => [
-            w("Cismin oluşturduğu ek basınç: {P} − 100 = {=P-100:0} kPa = {=(P-100)*1000:0} Pa.", "Extra pressure from the body: {P} − 100 = {=P-100:0} kPa = {=(P-100)*1000:0} Pa.", "Zusatzdruck des Körpers: {P} − 100 = {=P-100:0} kPa = {=(P-100)*1000:0} Pa."),
-            w("Ağırlık = ek basınç · alan = {=(P-100)*1000:0} · {=A/10000:4} = {=(P-100)*A/10:1} N; m = ağırlık / 10 = {=(P-100)*A/100:1} kg.", "Weight = extra pressure · area = {=(P-100)*1000:0} · {=A/10000:4} = {=(P-100)*A/10:1} N; m = weight / 10 = {=(P-100)*A/100:1} kg.", "Gewicht = Zusatzdruck · Fläche = {=(P-100)*1000:0} · {=A/10000:4} = {=(P-100)*A/10:1} N; m = Gewicht / 10 = {=(P-100)*A/100:1} kg."),
+            w("Piston dengede: gazın dışarı itmesi = dış hava + el kuvveti. Ek basınç = {P} − 100 = {=P-100:0} kPa = {=(P-100)*1000:0} Pa.", "The piston is in equilibrium: the push of the gas outward = outside air + hand force. Extra pressure = {P} − 100 = {=P-100:0} kPa = {=(P-100)*1000:0} Pa.", "Der Kolben ist im Gleichgewicht: Druck des Gases nach außen = Außenluft + Handkraft. Zusatzdruck = {P} − 100 = {=P-100:0} kPa = {=(P-100)*1000:0} Pa."),
+            w("F = ek basınç · alan = {=(P-100)*1000:0} · {=A/10000:4} = {=(P-100)*A/10:0} N.", "F = extra pressure · area = {=(P-100)*1000:0} · {=A/10000:4} = {=(P-100)*A/10:0} N.", "F = Zusatzdruck · Fläche = {=(P-100)*1000:0} · {=A/10000:4} = {=(P-100)*A/10:0} N."),
           ]),
         },
         { // k4 ters çevrilmiş silindir, asılı piston
@@ -334,7 +335,7 @@
         },
         { // k4 su sütunu + piston
           vars: { P0: 100, m: { values: [1, 2] }, A: { values: [20, 25, 40, 50] }, h: { values: [20, 30, 40, 50] }, Pe: "100 * m / A + 0.1 * h", P: "P0 + Pe", Fg: "P * A / 10", dd: 1 },
-          figure: (v, f) => pisFig(f, { yon: "dik", A: v.A, su: v.h * 0.6, et: "P", not: [["A = " + f.$("A") + " cm²", 230, 70], [FC(f, "piston: ", "piston: ", "Kolben: ") + f.$("m") + " kg", 230, 90], [FC(f, "su yüksekliği: ", "water height: ", "Wasserhöhe: ") + f.$("h") + " cm", 230, 110], ["P₀ = " + f.$("P0") + " kPa", 230, 130]] }),
+          figure: (v, f) => pisFig(f, { yon: "dik", A: v.A, su: v.h * 0.6, et: "P", not: [["A = " + f.$("A") + " cm²", 230, 70], [FC(f, "piston: ", "piston: ", "Kolben: ") + f.$("m") + " kg", 230, 90], ["h = " + f.$("h") + " cm", 230, 110], ["P₀ = " + f.$("P0") + " kPa", 230, 130]] }),
           text: X((w) => w("Düşey bir silindirde, kesit alanı {A} cm² olan ve kütlesi {m} kg olan sürtünmesiz bir piston gazı kapatıyor. Pistonun üstünde {h} cm yüksekliğinde su vardır (d = 1000 kg/m³; silindir üstten açıktır). Dış hava basıncı P₀ = {P0} kPa'dır; g = 10 m/s².",
             "In a vertical cylinder a frictionless piston of mass {m} kg and cross-section {A} cm² traps a gas. There is a layer of water {h} cm high above the piston (d = 1000 kg/m³; the cylinder is open at the top). The outside air pressure is P₀ = {P0} kPa; g = 10 m/s².",
             "In einem senkrechten Zylinder schließt ein reibungsfreier Kolben der Masse {m} kg und {A} cm² Querschnitt ein Gas ein. Über dem Kolben steht eine {h} cm hohe Wasserschicht (d = 1000 kg/m³; der Zylinder ist oben offen). Der Außenluftdruck ist P₀ = {P0} kPa; g = 10 m/s².")),
@@ -359,8 +360,51 @@
     if (o.L) s.add(f.ikiGrafik({ ...G, xticks: o.xt || [], yticks: o.yt || [], pts: [] }, line(o.K.pb, o.K.rho), line(o.L.pb, o.L.rho)));
     else s.add(f.graph({ ...G, xticks: o.xt || [], yticks: o.yt || [], pts: line(o.pb, o.rho) }));
     (o.dots || []).forEach(([h, P]) => s.add(f.dot(G.x + h / G.xmax * G.w, G.y + G.h - P / o.ymax * G.h, 3.5)));
-    (o.sag || []).forEach(([h, P, t]) => s.add(f.text(G.x + h / G.xmax * G.w + 8, G.y + G.h - P / o.ymax * G.h - 9, t, { a: "start", cls: "mut", halo: true })));
+    // sag: [h, P, yazı, üst]: nokta etiketi çizgiye binmesin diye üst doğru için sol-üste, alt doğru için sağ-alta konur
+    (o.sag || []).forEach(([h, P, t, ust]) => s.add(ust ? f.text(G.x + h / G.xmax * G.w - 8, G.y + G.h - P / o.ymax * G.h - 10, t, { a: "end", cls: "mut", halo: true }) : f.text(G.x + h / G.xmax * G.w + 8, G.y + G.h - P / o.ymax * G.h + 11, t, { a: "start", cls: "mut", halo: true })));
     (o.not || []).forEach(([t, x, y]) => s.add(f.text(x, y, t, { a: "start", halo: true })));
+    return s;
+  }
+
+
+  // göl/deniz kesiti: yüzeyden h derinlikte dalgıç; derinlik ölçekli (3 px/m)
+  function golFig(f, o) {
+    const s = f.svg(340, 190), X0 = 50, W = 230, BY = 22, BH = 140, lh = 126, yTop = BY + BH - lh, yd = yTop + 3 * o.h;
+    s.add(f.kapSivi(X0, BY, W, BH, lh, { kind: "akvaryum" }));
+    s.add(f.dimV(X0 + 150, yTop, yd, "h = " + o.hEt, false, true), f.circle(X0 + 100, yd, 6, "obj"), f.text(X0 + 100, yd + 15, FC(f, "dalgıç", "diver", "Taucher"), { halo: true }));
+    s.add(f.text(X0 + 10, yTop + 18, "d = " + o.dEt + " kg/m³", { a: "start", halo: true }));
+    return s;
+  }
+  // iki ayrı kapta K ve L sıvıları; aynı h derinliğinde manometre okumaları (ok. etiketleri kaptan taşmaz)
+  // o: {h (m), PK, PL (okuma), pb (yüzey basıncı; verilirse yüzey yazısı)}
+  function ikiKapFig(f, o) {
+    const s = f.svg(340, 190), W = 130, BY = 30, BH = 130, lh = 104, yTop = BY + BH - lh, yd = yTop + 16 * o.h;
+    [[15, "K", o.PK, 0], [195, "L", o.PL, 1]].forEach(([x, ad, P, i]) => {
+      s.add(f.kapSivi(x, BY, W, BH, lh, { kind: (o.kinds || ["beher", "beher"])[i] }), f.text(x + W / 2, 16, ad, { cls: "b", size: 14 }));
+      s.add(f.dimV(x + 14, yTop, yd, "h = " + f.$("h") + " m", false, true), f.circle(x + 90, yd, 5, "obj"), f.text(x + 90, yd + 15, f.n(P) + " kPa", { halo: true }));
+      if (o.pb) s.add(f.text(x + 6, yTop - 11, "P₀ = " + f.n(o.pb) + " kPa", { a: "start", cls: "mut", halo: true }));
+    });
+    return s;
+  }
+  // sütun grafiği: yüzeyde ve h1 derinliğinde toplam basınç; sütun boyu basınçla orantılı
+  function barFig(f, o) {
+    const s = f.svg(340, 190), x0 = 56, y0 = 156, hh = 124, bw = 52;
+    s.add(f.arrow(x0, y0 + 4, x0, y0 - hh - 14), f.arrow(x0 - 4, y0, x0 + 190, y0), f.text(x0 + 6, y0 - hh - 14, "P (kPa)", { a: "start" }));
+    [[0, o.P0, 20], [o.h1, o.P1, 100]].forEach(([h, P, dx]) => {
+      const bh = P / o.ymax * hh;
+      s.add(f.rect(x0 + dx, y0 - bh, bw, bh, "obj"), f.text(x0 + dx + bw / 2, y0 - bh - 10, f.n(P), { halo: true }), f.text(x0 + dx + bw / 2, y0 + 14, h === 0 ? FC(f, "yüzey", "surface", "Oberfläche") : "h = " + f.$("h1") + " m", { cls: "mut" }));
+    });
+    return s;
+  }
+  // derinliğin aşağı doğru arttığı grafik: yatay P, düşey h (aşağı); doğru orijinden
+  function ingFig(f, o) {
+    const s = f.svg(340, 190), x0 = 56, y0 = 22, w = 190, hh = 130, xe = o.rho * o.hmax / 100;  // h = hmax'ta P
+    const X = (P) => x0 + P / o.pmax * w, Y = (h) => y0 + h / o.hmax * hh;
+    s.add(f.arrow(x0 - 4, y0, x0 + w + 18, y0), f.arrow(x0, y0 - 4, x0, y0 + hh + 18), f.text(x0 + w + 22, y0, "P (kPa)", { a: "start" }), f.text(x0 + 8, y0 + hh + 18, "h (m)", { a: "start" }));
+    s.add(f.polyline([[X(0), Y(0)], [X(xe), Y(o.hmax)]], "plot"));
+    const hx = o.Px * 100 / o.rho;
+    s.add(f.dashed(X(o.Px), y0, X(o.Px), Y(hx)), f.dashed(x0, Y(hx), X(o.Px), Y(hx)), f.dot(X(o.Px), Y(hx), 3.5), f.text(X(o.Px), y0 - 10, f.$("Px"), { cls: "mut" }), f.text(x0 - 6, Y(hx), "?", { a: "end", cls: "b" }), f.text(x0 - 6, y0 + 10, "0", { a: "end", cls: "mut" }));
+    s.add(f.text(X(o.Px) + 10, y0 + 40, "d = " + f.$("rho") + " kg/m³", { a: "start", halo: true }));
     return s;
   }
 
@@ -383,26 +427,26 @@
             w("P = d g h → d = {=P1*1000:0} / (10 · {h1}) = {rho} kg/m³.", "P = d g h → d = {=P1*1000:0} / (10 · {h1}) = {rho} kg/m³.", "P = d g h → d = {=P1*1000:0} / (10 · {h1}) = {rho} kg/m³."),
           ]),
         },
-        { // k2 orantıyla başka derinlikte basınç
-          vars: { rho: { values: [800, 1000, 1200] }, h1: { values: [2, 4, 5] }, h2: { values: [8, 10, 12, 15] }, P1: "rho * h1 / 100" },
-          unit: U("kPa"),
-          answer: "P1 * h2 / h1",
-          distractors: ["P1 + h2", "P1 * h2", "P1 * h1 / h2", "P1 + (h2 - h1)", "10 * P1 * h2 / h1"],
-          figure: (v, f) => grafFig(f, { xmax: 16, ymax: 200, rho: v.rho, pb: 0, xt: [v.h1, v.h2], yt: [v.P1], dots: [[v.h1, v.P1]] }),
-          text: X((w) => w("Şekildeki grafik, bir sıvının içinde derinliğe göre ölçülen basıncı gösteriyor (orijinden geçen doğru). Aynı sıvıda {h2} m derinlikteki basınç kaç kPa'dır?",
-            "The graph shows the pressure measured in a liquid against depth (a straight line through the origin). What is the pressure at a depth of {h2} m in the same liquid, in kPa?",
-            "Das Diagramm zeigt den in einer Flüssigkeit gemessenen Druck in Abhängigkeit von der Tiefe (Gerade durch den Ursprung). Wie groß ist der Druck in derselben Flüssigkeit in {h2} m Tiefe, in kPa?")),
+        { // k2 göl/deniz kesiti: dalgıcın bulunduğu derinlikte sıvı basıncı
+          vars: { rho: { values: [1000, 1030, 1100] }, h: { values: [5, 8, 10, 15, 20, 25, 30] } },
+          unit: U("kPa"), decimals: 1,
+          answer: "rho * h / 100",
+          distractors: ["rho * h / 10", "rho * h / 1000", "rho * h / 100 + 100", "rho / h", "rho * h"],
+          figure: (v, f) => golFig(f, { h: v.h, hEt: f.$("h") + " m", dEt: f.$("rho") }),
+          text: X((w) => w("Bir dalgıç, özkütlesi {rho} kg/m³ olan bir deniz suyunda yüzeyden {h} m derinliğe iniyor (şekil). Dalgıcın bulunduğu noktada yalnız sıvının oluşturduğu basınç kaç kPa'dır? (g = 10 m/s²)",
+            "A diver descends to a depth of {h} m below the surface in sea water of density {rho} kg/m³ (figure). What is the pressure caused by the liquid alone at the diver's position, in kPa? (g = 10 m/s²)",
+            "Ein Taucher taucht in Meerwasser der Dichte {rho} kg/m³ bis in {h} m Tiefe unter der Oberfläche (Abbildung). Wie groß ist der allein durch die Flüssigkeit verursachte Druck an der Position des Tauchers, in kPa? (g = 10 m/s²)")),
           steps: X((w) => [
-            w("Doğru orijinden geçtiği için basınç derinlikle doğru orantılıdır: P / h sabittir. P / h = {P1} / {h1} = {=P1/h1:2} kPa/m.", "Since the line passes through the origin, pressure is proportional to depth: P / h is constant. P / h = {P1} / {h1} = {=P1/h1:2} kPa/m.", "Da die Gerade durch den Ursprung geht, ist der Druck proportional zur Tiefe: P / h ist konstant. P / h = {P1} / {h1} = {=P1/h1:2} kPa/m."),
-            w("P = {=P1/h1:2} · {h2} = {=P1*h2/h1:1} kPa.", "P = {=P1/h1:2} · {h2} = {=P1*h2/h1:1} kPa.", "P = {=P1/h1:2} · {h2} = {=P1*h2/h1:1} kPa."),
+            w("Sıvı basıncı P = d g h bağıntısıyla bulunur: d = {rho} kg/m³, g = 10 m/s², h = {h} m.", "Liquid pressure is found from P = d g h: d = {rho} kg/m³, g = 10 m/s², h = {h} m.", "Der Flüssigkeitsdruck ergibt sich aus P = d g h: d = {rho} kg/m³, g = 10 m/s², h = {h} m."),
+            w("P = {rho} · 10 · {h} = {=rho*10*h:0} Pa = {=rho*h/100:1} kPa.", "P = {rho} · 10 · {h} = {=rho*10*h:0} Pa = {=rho*h/100:1} kPa.", "P = {rho} · 10 · {h} = {=rho*10*h:0} Pa = {=rho*h/100:1} kPa."),
           ]),
         },
         { // k3 iki sıvı: ρL, ρK ve basınç oranı
           vars: { rhoK: { values: [800, 1000, 1200] }, rhoL: { values: [700, 900, 1100, 1300] }, h: { values: [4, 5] }, PK: "rhoK * h / 100", PL: "rhoL * h / 100" },
-          where: ["abs(rhoL - rhoK) >= 200"],
+          where: ["abs(rhoL - rhoK) >= 300"],
           answer: "rhoL",
           distractors: ["rhoK * PK / PL", "100 * PL * h", "PL / h", "rhoK + PL", "10 * PL / h"],
-          figure: (v, f) => grafFig(f, { xmax: 6, ymax: 80, K: { pb: 0, rho: v.rhoK }, L: { pb: 0, rho: v.rhoL }, xt: [v.h], yt: [v.PK], sag: [[v.h, v.PL, f.$("PL")]], dots: [[v.h, v.PK], [v.h, v.PL]] }),
+          figure: (v, f) => grafFig(f, { xmax: 6, ymax: 80, K: { pb: 0, rho: v.rhoK }, L: { pb: 0, rho: v.rhoL }, xt: [v.h], yt: [v.PK], sag: [[v.h, v.PL, f.$("PL"), v.PL > v.PK]], dots: [[v.h, v.PK], [v.h, v.PL]] }),
           text: X((w) => w("Şekildeki grafikte K ve L sıvılarının içinde derinliğe göre ölçülen basınçlar verilmiştir. K sıvısının özkütlesi {rhoK} kg/m³ olduğuna göre L sıvısının özkütlesi kaç kg/m³'tür? (g = 10 m/s²)",
             "The graph shows the pressures measured in liquids K and L against depth. If the density of liquid K is {rhoK} kg/m³, what is the density of liquid L, in kg/m³? (g = 10 m/s²)",
             "Das Diagramm zeigt die in den Flüssigkeiten K und L gemessenen Drücke in Abhängigkeit von der Tiefe. Wenn die Dichte der Flüssigkeit K {rhoK} kg/m³ beträgt, wie groß ist die Dichte der Flüssigkeit L, in kg/m³? (g = 10 m/s²)")),
@@ -411,14 +455,14 @@
             w("d_L = {rhoK} · {PL} / {PK} = {rhoL} kg/m³.", "d_L = {rhoK} · {PL} / {PK} = {rhoL} kg/m³.", "d_L = {rhoK} · {PL} / {PK} = {rhoL} kg/m³."),
           ]),
         },
-        { // k4 açık kap: toplam basınç grafiği
+        { // k4 açık havuz: toplam basınç, sütun grafiği
           vars: { rho: { values: [800, 1000, 1200] }, h1: { values: [5, 10, 15, 20] }, P1: "100 + rho * h1 / 100" },
           answer: "rho",
           distractors: ["100 * P1 / h1", "(P1 - 100) / h1", "10 * (P1 - 100) / h1", "1000 * (P1 - 100) / h1", "P1 - 100"],
-          figure: (v, f) => grafFig(f, { xmax: 25, ymax: 400, rho: v.rho, pb: 100, xt: [v.h1], yt: [100, v.P1], dots: [[0, 100], [v.h1, v.P1]] }),
-          text: X((w) => w("Şekildeki grafik, üstü açık bir havuzdaki sıvının içinde, yüzeyden itibaren derinliğe göre ölçülen toplam basıncı (sıvı basıncı + açık hava basıncı) gösteriyor. Yüzeydeki toplam basınç 100 kPa'dır. Sıvının özkütlesi kaç kg/m³'tür? (g = 10 m/s²)",
-            "The graph shows the total pressure (liquid pressure + atmospheric pressure) measured in an open pool against depth below the surface. At the surface the total pressure is 100 kPa. What is the density of the liquid, in kg/m³? (g = 10 m/s²)",
-            "Das Diagramm zeigt den in einem offenen Becken gemessenen Gesamtdruck (Flüssigkeitsdruck + Luftdruck) in Abhängigkeit von der Tiefe unter der Oberfläche. An der Oberfläche beträgt der Gesamtdruck 100 kPa. Wie groß ist die Dichte der Flüssigkeit, in kg/m³? (g = 10 m/s²)")),
+          figure: (v, f) => barFig(f, { P0: 100, P1: v.P1, h1: v.h1, ymax: 400 }),
+          text: X((w) => w("Şekildeki sütun grafiği, üstü açık bir havuzda sıvının yüzeyinde ve {h1} m derinlikte ölçülen toplam basıncı (sıvı basıncı + açık hava basıncı) gösteriyor. Sıvının özkütlesi kaç kg/m³'tür? (g = 10 m/s²)",
+            "The bar chart shows the total pressure (liquid pressure + atmospheric pressure) measured in an open pool at the liquid surface and at a depth of {h1} m. What is the density of the liquid, in kg/m³? (g = 10 m/s²)",
+            "Das Säulendiagramm zeigt den in einem offenen Becken an der Flüssigkeitsoberfläche und in {h1} m Tiefe gemessenen Gesamtdruck (Flüssigkeitsdruck + Luftdruck). Wie groß ist die Dichte der Flüssigkeit, in kg/m³? (g = 10 m/s²)")),
           steps: X((w) => [
             w("Toplam basınç P = P₀ + d g h; yalnız sıvının oluşturduğu basınç: {P1} − 100 = {=P1-100:0} kPa = {=(P1-100)*1000:0} Pa (h = {h1} m).", "Total pressure P = P₀ + d g h; the pressure due to the liquid alone: {P1} − 100 = {=P1-100:0} kPa = {=(P1-100)*1000:0} Pa (h = {h1} m).", "Gesamtdruck P = P₀ + d g h; der Druck allein durch die Flüssigkeit: {P1} − 100 = {=P1-100:0} kPa = {=(P1-100)*1000:0} Pa (h = {h1} m)."),
             w("d = {=(P1-100)*1000:0} / (10 · {h1}) = {rho} kg/m³.", "d = {=(P1-100)*1000:0} / (10 · {h1}) = {rho} kg/m³.", "d = {=(P1-100)*1000:0} / (10 · {h1}) = {rho} kg/m³."),
@@ -430,10 +474,10 @@
           unit: U("m"), decimals: 1,
           answer: "hx",
           distractors: ["Px / rho", "10 * Px / rho", "1000 * Px / rho", "Px * rho / 100", "Px / 10"],
-          figure: (v, f) => grafFig(f, { xmax: 12, ymax: 120, rho: v.rho, pb: 0, yt: [v.Px], not: [["d = " + f.$("rho") + " kg/m³", 190, 118]] }),
-          text: X((w) => w("Şekildeki grafik, özkütlesi {rho} kg/m³ olan bir sıvının içinde derinliğe göre sıvı basıncını gösteriyor (orijinden geçen doğru). Basıncın {Px} kPa olduğu noktanın sıvı yüzeyinden derinliği kaç m'dir? (g = 10 m/s²)",
-            "The graph shows the liquid pressure against depth in a liquid of density {rho} kg/m³ (a straight line through the origin). What is the depth below the surface of the point where the pressure is {Px} kPa, in m? (g = 10 m/s²)",
-            "Das Diagramm zeigt den Flüssigkeitsdruck in Abhängigkeit von der Tiefe in einer Flüssigkeit der Dichte {rho} kg/m³ (Gerade durch den Ursprung). In welcher Tiefe unter der Oberfläche herrscht ein Druck von {Px} kPa, in m? (g = 10 m/s²)")),
+          figure: (v, f) => ingFig(f, { rho: v.rho, Px: v.Px, pmax: 150, hmax: 12 }),
+          text: X((w) => w("Şekildeki grafikte derinlik düşey eksende aşağı doğru artıyor; grafik, özkütlesi {rho} kg/m³ olan bir sıvının içinde sıvı basıncının derinlikle değişimini gösteriyor (orijinden geçen doğru). Basıncın {Px} kPa olduğu noktanın sıvı yüzeyinden derinliği kaç m'dir? (g = 10 m/s²)",
+            "In the graph the depth increases downward on the vertical axis; it shows how the liquid pressure varies with depth in a liquid of density {rho} kg/m³ (a straight line through the origin). What is the depth below the surface of the point where the pressure is {Px} kPa, in m? (g = 10 m/s²)",
+            "Im Diagramm nimmt die Tiefe auf der senkrechten Achse nach unten zu; es zeigt, wie der Flüssigkeitsdruck in einer Flüssigkeit der Dichte {rho} kg/m³ mit der Tiefe zunimmt (Gerade durch den Ursprung). In welcher Tiefe unter der Oberfläche herrscht ein Druck von {Px} kPa, in m? (g = 10 m/s²)")),
           steps: X((w) => [
             w("P = d g h → h = P / (d g) = {=Px*1000:0} / ({rho} · 10).", "P = d g h → h = P / (d g) = {=Px*1000:0} / ({rho} · 10).", "P = d g h → h = P / (d g) = {=Px*1000:0} / ({rho} · 10)."),
             w("h = {hx} m.", "h = {hx} m.", "h = {hx} m."),
@@ -461,7 +505,7 @@
         { kind: "select", points: 1,
           text: L3("Hangi sıvının özkütlesi daha büyüktür?", "Which liquid has the greater density?", "Welche Flüssigkeit hat die größere Dichte?"),
           options: [L3("K sıvısınınki", "That of liquid K", "Die der Flüssigkeit K"), L3("L sıvısınınki", "That of liquid L", "Die der Flüssigkeit L"), L3("İkisinin özkütlesi eşittir", "Both densities are equal", "Beide Dichten sind gleich")], answer: "dd",
-          solution: L3("Doğrunun eğimi d g'ye eşittir: {if:dd == 1|K'nin grafiği daha dik, K'nin özkütlesi büyük.|{if:dd == 2|L'nin grafiği daha dik, L'nin özkütlesi büyük.|İki doğru paraleldir; eğimler, dolayısıyla özkütleler eşit (doğrular yalnız başlangıç basınçlarında farklıdır).}}", "The slope of a line equals d g: {if:dd == 1|the graph of K is steeper, so K is denser.|{if:dd == 2|the graph of L is steeper, so L is denser.|The two lines are parallel; the slopes and hence the densities are equal (the lines differ only in their starting pressure).}}", "Die Steigung der Geraden ist gleich d g: {if:dd == 1|Das Diagramm von K ist steiler, also ist K dichter.|{if:dd == 2|Das Diagramm von L ist steiler, also ist L dichter.|Die beiden Geraden sind parallel; Steigungen und damit Dichten sind gleich (die Geraden unterscheiden sich nur im Anfangsdruck).}}") },
+          solution: L3("Basıncın derinlikle artış hızı (eğim) d g'ye eşittir; aynı derinlikte yüzeyden fazla artan sıvı daha yoğundur: {if:dd == 1|K'de artış daha büyük, K'nin özkütlesi büyük.|{if:dd == 2|L'de artış daha büyük, L'nin özkütlesi büyük.|İki sıvıda artış eşit (paralel doğrular); özkütleler eşit, fark yalnız yüzey basıncındadır.}}", "The rate at which pressure increases with depth (the slope) equals d g; the liquid whose pressure rises more at the same depth is denser: {if:dd == 1|the rise in K is larger, so K is denser.|{if:dd == 2|the rise in L is larger, so L is denser.|The rise is the same in both (parallel lines); the densities are equal and only the surface pressure differs.}}", "Die Zunahme des Drucks mit der Tiefe (die Steigung) ist gleich d g; die Flüssigkeit, deren Druck in gleicher Tiefe stärker zunimmt, ist dichter: {if:dd == 1|In K ist die Zunahme größer, also ist K dichter.|{if:dd == 2|In L ist die Zunahme größer, also ist L dichter.|Die Zunahme ist in beiden gleich (parallele Geraden); die Dichten sind gleich, nur der Oberflächendruck unterscheidet sich.}}") },
         { kind: "text", points: 3,
           text: L3("Basınç–derinlik grafiğinde doğrunun eğimi neyi gösterir? Eğimi, sıvı basıncı bağıntısıyla ilişkilendirerek açıklayınız; doğrunun düşey eksenle kesiştiği değerin anlamını da yazınız.", "What does the slope of the line in a pressure–depth graph represent? Explain it using the liquid pressure formula, and state what the value where the line meets the vertical axis means.", "Was gibt die Steigung der Geraden im Druck-Tiefe-Diagramm an? Erklären Sie sie mit der Formel für den Flüssigkeitsdruck und geben Sie an, was der Wert beim Schnitt der Geraden mit der senkrechten Achse bedeutet."),
           model: L3("Sıvı basıncı P = P₀ + d g h bağıntısıyla verilir; h derinliğe göre grafik bir doğrudur. Doğrunun eğimi ΔP / Δh = d g'dir; yani eğim sıvının özkütlesiyle (g sabitken) doğru orantılıdır, eğimi büyük olan sıvı daha yoğundur. Doğrunun düşey eksenle kesiştiği değer h = 0 (sıvı yüzeyi) için basınçtır; açık bir kapta bu değer açık hava basıncı P₀'dır, yalnız sıvı basıncı çizilmişse sıfırdır.", "Liquid pressure is given by P = P₀ + d g h; against depth h the graph is a straight line. The slope of the line is ΔP / Δh = d g, so the slope is proportional to the liquid's density (with g constant); the liquid with the steeper line is denser. The value where the line meets the vertical axis is the pressure at h = 0 (the liquid surface); in an open container this is the atmospheric pressure P₀, and it is zero if only the liquid pressure is plotted.", "Der Flüssigkeitsdruck ist P = P₀ + d g h; über der Tiefe h ist das Diagramm eine Gerade. Die Steigung der Geraden ist ΔP / Δh = d g, also proportional zur Dichte der Flüssigkeit (bei konstantem g); die Flüssigkeit mit der steileren Geraden ist dichter. Der Wert beim Schnitt mit der senkrechten Achse ist der Druck bei h = 0 (Flüssigkeitsoberfläche); in einem offenen Gefäß ist das der Luftdruck P₀, null, wenn nur der Flüssigkeitsdruck aufgetragen ist."),
@@ -473,41 +517,41 @@
       ],
       scenarios: [
         { // k1 yalnız sıvı basıncı, L daha yoğun
-          vars: { h: { values: [3, 4] }, rhoK: { values: [700, 800, 900] }, rhoL: { values: [1000, 1100, 1200] }, PbK: 0, PbL: 0, PK: "PbK + rhoK * h / 100", PL: "PbL + rhoL * h / 100", h2: { values: [6, 8] }, PK2: "PbK + rhoK * h2 / 100", dd: 2 },
+          vars: { h: { values: [3, 4] }, rhoK: { values: [700, 800] }, rhoL: { values: [1100, 1200] }, PbK: 0, PbL: 0, PK: "PbK + rhoK * h / 100", PL: "PbL + rhoL * h / 100", h2: { values: [6, 8] }, PK2: "PbK + rhoK * h2 / 100", dd: 2 },
           where: ["h2 == 2 * h"],
-          figure: (v, f) => grafFig(f, { xmax: 8, ymax: 200, K: { pb: v.PbK, rho: v.rhoK }, L: { pb: v.PbL, rho: v.rhoL }, xt: [v.h], yt: [v.PK], sag: [[v.h, v.PL, f.$("PL")]], dots: [[v.h, v.PK], [v.h, v.PL]] }),
+          figure: (v, f) => grafFig(f, { xmax: 8, ymax: 100, K: { pb: v.PbK, rho: v.rhoK }, L: { pb: v.PbL, rho: v.rhoL }, xt: [v.h], yt: [v.PK], sag: [[v.h, v.PL, f.$("PL"), v.PL > v.PK]], dots: [[v.h, v.PK], [v.h, v.PL]] }),
           text: X((w) => w("Bir kimya deneyinde K ve L sıvıları ayrı ayrı yüksek kaplara doldurulup sıvı yüzeyinden itibaren derinliğe göre yalnız sıvının oluşturduğu basınç ölçülüyor; sonuçlar şekildeki grafikte verilmiştir (g = 10 m/s²).",
             "In a chemistry experiment liquids K and L are poured into separate tall containers and the pressure due to the liquid alone is measured against depth below its surface; the results are shown in the graph (g = 10 m/s²).",
             "Bei einem Chemieversuch werden die Flüssigkeiten K und L in getrennte hohe Gefäße gefüllt und der allein durch die Flüssigkeit verursachte Druck wird in Abhängigkeit von der Tiefe unter der Oberfläche gemessen; die Ergebnisse zeigt das Diagramm (g = 10 m/s²).")),
         },
         { // k2 yalnız sıvı basıncı, K daha yoğun
-          vars: { h: { values: [3, 4] }, rhoK: { values: [1000, 1100, 1200] }, rhoL: { values: [700, 800, 900] }, PbK: 0, PbL: 0, PK: "PbK + rhoK * h / 100", PL: "PbL + rhoL * h / 100", h2: { values: [6, 8] }, PK2: "PbK + rhoK * h2 / 100", dd: 1 },
+          vars: { h: { values: [3, 4] }, rhoK: { values: [1100, 1200] }, rhoL: { values: [700, 800] }, PbK: 0, PbL: 0, PK: "PbK + rhoK * h / 100", PL: "PbL + rhoL * h / 100", h2: { values: [6, 8] }, PK2: "PbK + rhoK * h2 / 100", dd: 1 },
           where: ["h2 == 2 * h"],
-          figure: (v, f) => grafFig(f, { xmax: 8, ymax: 200, K: { pb: v.PbK, rho: v.rhoK }, L: { pb: v.PbL, rho: v.rhoL }, xt: [v.h, v.h2], yt: [v.PK], sag: [[v.h, v.PL, f.$("PL")]], dots: [[v.h, v.PK], [v.h, v.PL]] }),
-          text: X((w) => w("Bir araştırma gemisinin laboratuvarında deniz suyu (K) ve bir yağ numunesi (L) ayrı ayrı derin tüplere konuyor; derinliğe göre yalnız sıvı basıncı ölçülüyor ve şekildeki grafik çiziliyor (g = 10 m/s²).",
-            "In the laboratory of a research ship sea water (K) and an oil sample (L) are put into separate deep tubes; only the liquid pressure is measured against depth and the graph in the figure is drawn (g = 10 m/s²).",
-            "Im Labor eines Forschungsschiffs werden Meerwasser (K) und eine Ölprobe (L) in getrennte tiefe Röhren gefüllt; nur der Flüssigkeitsdruck wird in Abhängigkeit von der Tiefe gemessen und das Diagramm in der Abbildung gezeichnet (g = 10 m/s²).")),
+          figure: (v, f) => ikiKapFig(f, { h: v.h, PK: v.PK, PL: v.PL }),
+          text: X((w) => w("Bir araştırma gemisinin laboratuvarında deniz suyu (K) ve bir yağ numunesi (L) ayrı ayrı derin kaplara konuyor; her kapta yüzeyden {h} m derinlikteki bir noktada bir manometre yalnız sıvının oluşturduğu basıncı ölçüyor. Okumalar şekilde verilmiştir (g = 10 m/s²).",
+            "In the laboratory of a research ship sea water (K) and an oil sample (L) are put into separate deep containers; in each container a pressure gauge at a depth of {h} m below the surface measures the pressure due to the liquid alone. The readings are shown in the figure (g = 10 m/s²).",
+            "Im Labor eines Forschungsschiffs werden Meerwasser (K) und eine Ölprobe (L) in getrennte tiefe Gefäße gefüllt; in jedem Gefäß misst ein Manometer in {h} m Tiefe unter der Oberfläche den allein durch die Flüssigkeit verursachten Druck. Die Messwerte zeigt die Abbildung (g = 10 m/s²).")),
         },
         { // k3 açık kap, toplam basınç; K daha yoğun
-          vars: { h: { values: [3, 4] }, rhoK: { values: [1100, 1200] }, rhoL: { values: [800, 900, 1000] }, PbK: 100, PbL: 100, PK: "PbK + rhoK * h / 100", PL: "PbL + rhoL * h / 100", h2: { values: [6, 8] }, PK2: "PbK + rhoK * h2 / 100", dd: 1 },
+          vars: { h: { values: [4, 5] }, rhoK: { values: [1200, 1300] }, rhoL: { values: [700, 800] }, PbK: 100, PbL: 100, PK: "PbK + rhoK * h / 100", PL: "PbL + rhoL * h / 100", h2: { values: [8, 10] }, PK2: "PbK + rhoK * h2 / 100", dd: 1 },
           where: ["h2 == 2 * h"],
-          figure: (v, f) => grafFig(f, { xmax: 8, ymax: 200, K: { pb: v.PbK, rho: v.rhoK }, L: { pb: v.PbL, rho: v.rhoL }, xt: [v.h], yt: [v.PbK, v.PK], sag: [[v.h, v.PL, f.$("PL")]], dots: [[v.h, v.PK], [v.h, v.PL]] }),
+          figure: (v, f) => grafFig(f, { xmax: 6, ymax: 190, K: { pb: v.PbK, rho: v.rhoK }, L: { pb: v.PbL, rho: v.rhoL }, xt: [v.h], yt: [v.PbK, v.PK], sag: [[v.h, v.PL, f.$("PL"), v.PL > v.PK]], dots: [[v.h, v.PK], [v.h, v.PL]] }),
           text: X((w) => w("Üstü açık iki havuzda K ve L sıvıları vardır. Her havuzda sıvı yüzeyinden itibaren derinliğe göre toplam basınç (sıvı basıncı + açık hava basıncı) ölçülüyor ve şekildeki grafik elde ediliyor. Yüzeydeki toplam basınç her ikisinde de {PbK} kPa'dır (g = 10 m/s²).",
             "Two open pools contain liquids K and L. In each pool the total pressure (liquid pressure + atmospheric pressure) is measured against depth below the surface and the graph in the figure is obtained. At the surface the total pressure is {PbK} kPa in both (g = 10 m/s²).",
             "Zwei offene Becken enthalten die Flüssigkeiten K und L. In jedem Becken wird der Gesamtdruck (Flüssigkeitsdruck + Luftdruck) in Abhängigkeit von der Tiefe unter der Oberfläche gemessen, und es entsteht das Diagramm in der Abbildung. An der Oberfläche beträgt der Gesamtdruck in beiden {PbK} kPa (g = 10 m/s²).")),
         },
         { // k4 açık kap, toplam basınç; L daha yoğun
-          vars: { h: { values: [3, 4] }, rhoK: { values: [800, 900, 1000] }, rhoL: { values: [1100, 1200, 1300] }, PbK: 100, PbL: 100, PK: "PbK + rhoK * h / 100", PL: "PbL + rhoL * h / 100", h2: { values: [6, 8] }, PK2: "PbK + rhoK * h2 / 100", dd: 2 },
+          vars: { h: { values: [3, 4] }, rhoK: { values: [800, 900] }, rhoL: { values: [1200, 1300] }, PbK: 100, PbL: 100, PK: "PbK + rhoK * h / 100", PL: "PbL + rhoL * h / 100", h2: { values: [6, 8] }, PK2: "PbK + rhoK * h2 / 100", dd: 2 },
           where: ["h2 == 2 * h"],
-          figure: (v, f) => grafFig(f, { xmax: 8, ymax: 200, K: { pb: v.PbK, rho: v.rhoK }, L: { pb: v.PbL, rho: v.rhoL }, xt: [v.h, v.h2], yt: [v.PbK, v.PK], sag: [[v.h, v.PL, f.$("PL")]], dots: [[v.h, v.PK], [v.h, v.PL]] }),
-          text: X((w) => w("Bir mühendis, bir depolama tankındaki K sıvısı ile bir atık havuzundaki L sıvısı için sıvı yüzeyinden aşağı doğru toplam basıncı (sıvı + açık hava) ölçüyor; iki yüzeyde de basınç {PbK} kPa'dır. Ölçümler şekildeki grafikte verilmiştir (g = 10 m/s²).",
-            "An engineer measures the total pressure (liquid + atmosphere) below the surface for liquid K in a storage tank and for liquid L in a waste pool; at both surfaces the pressure is {PbK} kPa. The measurements are shown in the graph (g = 10 m/s²).",
-            "Ein Ingenieur misst für die Flüssigkeit K in einem Lagertank und die Flüssigkeit L in einem Klärbecken den Gesamtdruck (Flüssigkeit + Atmosphäre) unterhalb der Oberfläche; an beiden Oberflächen beträgt der Druck {PbK} kPa. Die Messwerte zeigt das Diagramm (g = 10 m/s²).")),
+          figure: (v, f) => ikiKapFig(f, { h: v.h, PK: v.PK, PL: v.PL, pb: v.PbK, kinds: ["kova", "havuz"] }),
+          text: X((w) => w("Bir mühendis, üstü açık bir depolama tankındaki K sıvısı ile bir atık havuzundaki L sıvısı için yüzeyden {h} m derinlikte toplam basıncı (sıvı + açık hava) ölçüyor; iki yüzeyde de basınç {PbK} kPa'dır. Okumalar şekilde verilmiştir (g = 10 m/s²).",
+            "An engineer measures the total pressure (liquid + atmosphere) at a depth of {h} m below the surface for liquid K in an open storage tank and for liquid L in a waste pool; at both surfaces the pressure is {PbK} kPa. The readings are shown in the figure (g = 10 m/s²).",
+            "Ein Ingenieur misst für die Flüssigkeit K in einem offenen Lagertank und die Flüssigkeit L in einem Klärbecken den Gesamtdruck (Flüssigkeit + Atmosphäre) in {h} m Tiefe unter der Oberfläche; an beiden Oberflächen beträgt der Druck {PbK} kPa. Die Messwerte zeigt die Abbildung (g = 10 m/s²).")),
         },
         { // k5 aynı sıvı, farklı yüzey basıncı (deniz kenarı ve dağ gölü)
           vars: { h: { values: [2, 3] }, rhoK: 1000, rhoL: 1000, PbK: 100, PbL: { values: [75, 80, 85] }, PK: "PbK + rhoK * h / 100", PL: "PbL + rhoL * h / 100", h2: { values: [4, 6] }, PK2: "PbK + rhoK * h2 / 100", dd: 3 },
           where: ["h2 == 2 * h"],
-          figure: (v, f) => grafFig(f, { xmax: 6, ymax: 170, K: { pb: v.PbK, rho: v.rhoK }, L: { pb: v.PbL, rho: v.rhoL }, xt: [v.h], yt: [v.PbL, v.PbK, v.PK], sag: [[v.h, v.PL, f.$("PL")]], dots: [[v.h, v.PK], [v.h, v.PL]] }),
+          figure: (v, f) => grafFig(f, { xmax: 6, ymax: 170, K: { pb: v.PbK, rho: v.rhoK }, L: { pb: v.PbL, rho: v.rhoL }, xt: [v.h], yt: [v.PbL, v.PbK, v.PK], sag: [[v.h, v.PL, f.$("PL"), false]], dots: [[v.h, v.PK], [v.h, v.PL]] }),
           text: X((w) => w("Aynı cins tatlı su, deniz kıyısındaki bir göl (K) ve yüksek bir dağdaki bir göl (L) için ayrı ayrı ölçülüyor: her gölde yüzeyden itibaren derinliğe göre toplam basınç ölçülüyor ve şekildeki grafik çiziliyor. Dağ gölünün yüzeyindeki basınç deniz kıyısındakinden farklıdır (g = 10 m/s²).",
             "The same kind of fresh water is measured in a lake at the coast (K) and in a lake on a high mountain (L): in each lake the total pressure is measured against depth below the surface and the graph in the figure is drawn. The pressure at the surface of the mountain lake differs from that at the coast (g = 10 m/s²).",
             "Dieselbe Art Süßwasser wird in einem See an der Küste (K) und in einem See auf einem hohen Berg (L) gemessen: in jedem See wird der Gesamtdruck in Abhängigkeit von der Tiefe unter der Oberfläche gemessen, und das Diagramm in der Abbildung wird gezeichnet. Der Druck an der Oberfläche des Bergsees unterscheidet sich von dem an der Küste (g = 10 m/s²).")),
