@@ -822,4 +822,8 @@ QB.curriculum({
   "fiz11-tork-merdiven-zor": 12,  // --maarif elle verildi (2026-12-07)
   "fiz12-momentum-itisme-orta": 12,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz12-momentum-itisme-zor": 12,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-momentum-yapisma-hareketli-orta": 12,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-momentum-yapisma-hareketli-zor": 12,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-momentum-esnek-bilye-orta": 12,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-momentum-esnek-bilye-zor": 12,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });
