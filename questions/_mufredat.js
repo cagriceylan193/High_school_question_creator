@@ -788,4 +788,18 @@ QB.curriculum({
   "yazili-basinc-piston-gaz-denge": 9,  // FİZ.9.3.4 pistonlu kapta gaz basıncı ve denge
   "fiz10-basinc-derinlik-grafik": 9,  // FİZ.9.3.2 basınç–derinlik grafiği
   "yazili-basinc-derinlik-grafik-sivilar": 9,  // FİZ.9.3.2 iki sıvının basınç–derinlik grafiği
+  // --- questions/fizik-vektor-k14.js (iskelet) ---
+  "fiz9-vektor-gidis-donus-yer-degistirme": 9,  // FİZ.9.2.6 yer değiştirme
+  "fiz9-vektor-bileske-olabilecek-deger": 9,  // FİZ.9.2.4 bileşkenin aralığı
+  "fiz9-vektor-denge-bilinmeyen-kuvvet": 9,  // FİZ.9.2.3 aynı doğrultuda denge
+  "fiz9-vektor-bileske-yon-aci": 9,  // FİZ.9.2.4 bileşke yönü
+  "fiz9-vektor-denge-bozulma": 9,  // FİZ.9.2.4 dengede kuvvet değişimi
+  "fiz9-vektor-egik-kuvvet-denge": 9,  // FİZ.9.2.4 bileşenlere ayırma + denge
+  // --- questions/fizik-kaldirma-k14.js (iskelet) ---
+  "fiz9-kaldirma-tasan-sivi-kutlesi": 9,  // FİZ.9.3.6 taşan sıvı
+  "fiz9-kaldirma-dinamometre-hacim": 9,  // FİZ.9.3.5 dinamometreyle kaldırma
+  "fiz9-kaldirma-batik-hacim-degisim": 9,  // FİZ.9.3.5 kaldırmayı etkileyenler
+  "fiz9-kaldirma-ici-bos-cisim": 9,  // FİZ.9.3.5 yüzme/askıda
+  "fiz9-kaldirma-serbest-birakilan-ivme": 9,  // FİZ.9.3.6 kaldırma ve net kuvvet
+  "fiz9-kaldirma-dinamometre-derinlik-grafigi": 9,  // FİZ.9.3.5 derinlik grafiği
 });
