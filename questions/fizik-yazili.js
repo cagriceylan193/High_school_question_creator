@@ -302,7 +302,7 @@
       {
         kind: "number", points: 4, unit: "m/s²", answer: "a", decimals: 1,
         text: T("Aracın ivmesi kaç m/s²'dir?", "What is the car's acceleration in m/s²?", "Wie groß ist die Beschleunigung in m/s²?"),
-        partial: [{ points: 2, text: T("Her 2 s'deki hız değişimini ({=2*a} m/s) doğru bulur.", "Finds the change of speed in each 2 s ({=2*a} m/s).", "Bestimmt die Geschwindigkeitsänderung je 2 s ({=2*a} m/s).") }],
+        partial: [{ points: 2, text: T("Her 2 s'deki hız değişimini ({=2*a} m/s) doğru bulur.", "Finds the change of speed in each 2 s ({=2*a} m/s).", "Bestimmt die Geschwindigkeits­änderung je 2 s ({=2*a} m/s).") }],
         solution: T("a = Δv / Δt = {=2*a} / 2 = {a} m/s²", "a = Δv / Δt = {=2*a} / 2 = {a} m/s²", "a = Δv / Δt = {=2*a} / 2 = {a} m/s²"),
       },
       {
@@ -325,7 +325,7 @@
           "Acceleration is the change of velocity per unit time. Here the speed increases by {=2*a} m/s every 2 seconds, i.e. by {a} m/s every second, so the acceleration is {a} m/s². Because the speed grows by equal amounts in equal times, the acceleration is constant.",
           "Beschleunigung ist die Änderung der Geschwindigkeit pro Zeiteinheit. Hier steigt die Geschwindigkeit alle 2 Sekunden um {=2*a} m/s, also pro Sekunde um {a} m/s; die Beschleunigung beträgt {a} m/s². Da sie in gleichen Zeiten gleich stark zunimmt, ist die Beschleunigung konstant."),
         rubric: [
-          { points: 2, text: T("İvmeyi hızın birim zamandaki değişimi olarak tanımlar.", "Defines acceleration as the change of velocity per unit time.", "Definiert Beschleunigung als Geschwindigkeitsänderung pro Zeit.") },
+          { points: 2, text: T("İvmeyi hızın birim zamandaki değişimi olarak tanımlar.", "Defines acceleration as the change of velocity per unit time.", "Definiert Beschleunigung als Geschwindigkeits­änderung pro Zeit.") },
           { points: 2, text: T("Tablodan saniyedeki hız artışını ({a} m/s) gösterir.", "Shows from the table the increase of speed per second ({a} m/s).", "Zeigt mit der Tabelle die Zunahme pro Sekunde ({a} m/s).") },
           { points: 1, text: T("Eşit zamanda eşit hız değişimini sabit ivmeyle ilişkilendirir.", "Links equal changes in equal times to constant acceleration.", "Verknüpft gleiche Änderungen in gleichen Zeiten mit konstanter Beschleunigung.") },
         ],
@@ -376,11 +376,11 @@
             text: T("Bir arkadaşınız \"İvmesi olan bir cisim hızlanıyordur.\" diyor. Bu düşünceyi tablodaki verilerle değerlendiriniz.", "A friend says: \"An object that has an acceleration is speeding up.\" Evaluate this with the data in the table.", "Jemand sagt: \"Ein Körper mit Beschleunigung wird schneller.\" Beurteile das mit den Tabellenwerten."),
             model: T("Düşünce yanlıştır. İvme, hızın birim zamandaki değişimidir; hız artabilir de azalabilir de. Tabloda hız her saniye {a} m/s azalıyor, yani bisikletin ivmesi vardır (büyüklüğü {a} m/s²) ama bisiklet yavaşlıyor. İvme hareket yönüyle aynı yöndeyse cisim hızlanır, zıt yöndeyse yavaşlar.",
               "The idea is wrong. Acceleration is the change of velocity per unit time; the speed can increase or decrease. In the table the speed drops by {a} m/s each second, so the bike has an acceleration ({a} m/s²) but slows down. If the acceleration points along the motion the object speeds up; if opposite, it slows down.",
-              "Die Aussage ist falsch. Beschleunigung ist die Geschwindigkeitsänderung pro Zeit; die Geschwindigkeit kann zu- oder abnehmen. In der Tabelle sinkt sie jede Sekunde um {a} m/s: Das Rad hat eine Beschleunigung ({a} m/s²), wird aber langsamer. Zeigt die Beschleunigung in Bewegungsrichtung, wird der Körper schneller, sonst langsamer."),
+              "Die Aussage ist falsch. Beschleunigung ist die Geschwindigkeits­änderung pro Zeit; die Geschwindigkeit kann zu- oder abnehmen. In der Tabelle sinkt sie jede Sekunde um {a} m/s: Das Rad hat eine Beschleunigung ({a} m/s²), wird aber langsamer. Zeigt die Beschleunigung in Bewegungsrichtung, wird der Körper schneller, sonst langsamer."),
             rubric: [
               { points: 2, text: T("Düşüncenin yanlış olduğunu belirtir.", "States that the idea is wrong.", "Gibt an, dass die Aussage falsch ist.") },
               { points: 2, text: T("Tablodan hızın azaldığını ve ivmenin sıfır olmadığını gösterir.", "Shows from the table that the speed decreases while the acceleration is not zero.", "Zeigt mit der Tabelle, dass die Geschwindigkeit sinkt und die Beschleunigung nicht null ist.") },
-              { points: 1, text: T("Hızlanma/yavaşlamayı ivme ile hareket yönünün ilişkisine bağlar.", "Links speeding up/slowing down to the relative direction of acceleration and motion.", "Verknüpft Schneller-/Langsamerwerden mit der Richtung von Beschleunigung und Bewegung.") },
+              { points: 1, text: T("Hızlanma/yavaşlamayı ivme ile hareket yönünün ilişkisine bağlar.", "Links speeding up/slowing down to the relative direction of acceleration and motion.", "Verknüpft Schneller- oder Langsamerwerden mit der Richtung von Beschleunigung und Bewegung.") },
             ],
           },
         ],
@@ -425,7 +425,7 @@
             text: T("Hız–zaman grafiğinin eğiminin ve altındaki alanın bu hareket için neyi gösterdiğini açıklayınız.", "Explain what the slope of the velocity–time graph and the area under it represent for this motion.", "Erkläre, was Steigung und Fläche des Geschwindigkeit-Zeit-Diagramms für diese Bewegung bedeuten."),
             model: T("Eğim, hız değişiminin süreye oranıdır; yani ivmeyi verir: her saniye hız {a} m/s artar, a = {a} m/s². Grafiğin altındaki alan hız ile sürenin çarpımına karşılık gelir; yani alınan yolu verir: 0–6 s'de {=6*v0+18*a} m. Doğru eğimli olduğu için ivme sabit, alan bir yamuktur.",
               "The slope is the change of velocity divided by time, i.e. the acceleration: the speed rises by {a} m/s every second, a = {a} m/s². The area under the graph corresponds to velocity × time, i.e. the distance: {=6*v0+18*a} m in 0–6 s. The line is straight, so the acceleration is constant and the area is a trapezium.",
-              "Die Steigung ist Geschwindigkeitsänderung durch Zeit, also die Beschleunigung: pro Sekunde {a} m/s mehr, a = {a} m/s². Die Fläche entspricht Geschwindigkeit × Zeit, also dem Weg: {=6*v0+18*a} m in 0–6 s. Da der Graph gerade ist, ist die Beschleunigung konstant und die Fläche ein Trapez."),
+              "Die Steigung ist Geschwindigkeits­änderung durch Zeit, also die Beschleunigung: pro Sekunde {a} m/s mehr, a = {a} m/s². Die Fläche entspricht Geschwindigkeit × Zeit, also dem Weg: {=6*v0+18*a} m in 0–6 s. Da der Graph gerade ist, ist die Beschleunigung konstant und die Fläche ein Trapez."),
             rubric: [
               { points: 2, text: T("Eğimin ivmeyi verdiğini açıklar.", "Explains that the slope gives the acceleration.", "Erklärt, dass die Steigung die Beschleunigung ist.") },
               { points: 2, text: T("Alanın alınan yolu verdiğini açıklar.", "Explains that the area gives the distance.", "Erklärt, dass die Fläche der Weg ist.") },
@@ -456,7 +456,7 @@
           {
             answer: "2 * u",
             text: T("Koşucunun 0–3 s aralığındaki ortalama ivmesi kaç m/s²'dir?", "What is the sprinter's average acceleration between 0 and 3 s in m/s²?", "Wie groß ist die mittlere Beschleunigung zwischen 0 und 3 s in m/s²?"),
-            partial: [{ points: 2, text: T("Toplam hız değişimini ({=6*u} m/s) doğru bulur.", "Finds the total change of speed ({=6*u} m/s).", "Bestimmt die gesamte Geschwindigkeitsänderung ({=6*u} m/s).") }],
+            partial: [{ points: 2, text: T("Toplam hız değişimini ({=6*u} m/s) doğru bulur.", "Finds the total change of speed ({=6*u} m/s).", "Bestimmt die gesamte Geschwindigkeits­änderung ({=6*u} m/s).") }],
             solution: T("a_ort = ({=6*u} − 0) / 3 = {=2*u} m/s²", "a_avg = ({=6*u} − 0) / 3 = {=2*u} m/s²", "a_m = ({=6*u} − 0) / 3 = {=2*u} m/s²"),
           },
           {
@@ -528,7 +528,7 @@
               "Acceleration is the change of velocity, not its value. At the top the velocity is zero for an instant but keeps changing: just before it is +, just after it is −. The velocity drops by {g} m/s every second, so at the top the acceleration is still {g} m/s² downwards. With zero acceleration the ball would stay hanging at the top.",
               "Beschleunigung ist die Änderung der Geschwindigkeit, nicht ihr Wert. Oben ist die Geschwindigkeit kurz null, ändert sich aber weiter: kurz davor +, kurz danach −. Sie sinkt jede Sekunde um {g} m/s, daher ist die Beschleunigung auch oben {g} m/s² nach unten. Wäre sie null, bliebe der Ball oben stehen."),
             rubric: [
-              { points: 2, text: T("İvmenin hızın değişimi olduğunu belirtir.", "States that acceleration is the change of velocity.", "Gibt an, dass Beschleunigung die Geschwindigkeitsänderung ist.") },
+              { points: 2, text: T("İvmenin hızın değişimi olduğunu belirtir.", "States that acceleration is the change of velocity.", "Gibt an, dass Beschleunigung die Geschwindigkeits­änderung ist.") },
               { points: 2, text: T("Tepe noktasında hızın işaret değiştirdiğini/değişmeye devam ettiğini açıklar.", "Explains that the velocity keeps changing (changes sign) at the top.", "Erklärt, dass sich die Geschwindigkeit oben weiter ändert (Vorzeichenwechsel).") },
               { points: 1, text: T("İvmenin {g} m/s² ve aşağı yönlü kaldığını belirtir.", "States that the acceleration stays {g} m/s² downwards.", "Gibt an, dass die Beschleunigung {g} m/s² nach unten bleibt.") },
             ],
