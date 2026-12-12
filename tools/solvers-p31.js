@@ -71,11 +71,11 @@ const yakinsat = (qs) => { const a = qs.slice(); for (let it = 0; it < 4000; it+
 S["fiz10-elektrostatik-ozdes-kure-ortak-kolay"] = (s) => {
   const k = s.kurgu;
   if (k === 1) return yakinsat([s.A, s.B, s.C]);
-  if (k === 2) return yakinsat([s.A, s.B, s.C, 0]);
+  if (k === 2) { const ab = yakinsat([s.A, s.B]); return yakinsat([ab, s.C]); }
   if (k === 3) { // ters: C'yi, ortak değerin F olmasını sağlayacak biçimde bisection ile bul
     return bis((c) => yakinsat([s.A, s.B, c]), s.F, -1e3, 1e3);
   }
-  if (k === 4) return yakinsat([s.A, s.B, s.C, s.D, s.E]);
+  if (k === 4) return yakinsat([0, s.B]); // A topraklanınca 0
   return yakinsat([s.Q].concat(Array(s.n - 1).fill(0)));
 };
 

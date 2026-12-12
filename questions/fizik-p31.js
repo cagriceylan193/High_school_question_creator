@@ -343,7 +343,7 @@
   // ---------- Aile "elektrostatik-ozdes-kure" (kolay): özdeş iletken kürelerin aynı anda dokunup ayrılması — toplam yük eşit paylaşılır ----------
   { // blok kapsamı
     const { kureFig } = QB.ORTAK;
-    const XS = { 3: [70, 170, 270], 4: [50, 130, 210, 290], 5: [36, 104, 172, 240, 308] };
+    const XS = { 2: [90, 250], 3: [70, 170, 270], 4: [50, 130, 210, 290], 5: [36, 104, 172, 240, 308] };
     const sg = (q) => (q > 0 ? "+" : q < 0 ? "−" : "");
     const nc = (f, q) => (q > 0 ? "+" : q < 0 ? "−" : "") + f.n(Math.abs(q)) + " nC";
     const dizi = (f, qs, names, o) => kureFig(f, qs.map((q, i) => ({ x: XS[qs.length][i], q: q === "?" ? "?" : sg(q), et: names[i], lab: q === "?" ? "?" : nc(f, q) })), { birlikte: true, ...o });
@@ -356,9 +356,9 @@
         w("Özdeş iletken küreler birlikte dokundurulup ayrılınca toplam yük (işaretleriyle) korunur ve eşit paylaşılır: q_son = (toplam yük) / (küre sayısı).",
           "When identical conducting spheres touch together and are separated, the total charge (with signs) is conserved and shared equally: q_final = (total charge) / (number of spheres).",
           "Berühren sich identische Leiterkugeln gemeinsam und werden getrennt, bleibt die Gesamtladung (mit Vorzeichen) erhalten und wird gleichmäßig verteilt: q_end = (Gesamtladung) / (Anzahl der Kugeln)."),
-        w("{if:kurgu == 1|Toplam = ({A}) + ({B}) + ({C}) = {=A+B+C} nC; q_son = {=A+B+C} / 3 = {=(A+B+C)/3} nC.|{if:kurgu == 2|Toplam = ({A}) + ({B}) + ({C}) + 0 = {=A+B+C} nC (nötr küre de paylaşıma katılır); q_son = {=A+B+C} / 4 = {=(A+B+C)/4} nC.|{if:kurgu == 3|Toplam = 3·q_son = 3 · {F} = {=3*F} nC; q_C = {=3*F} − ({A}) − ({B}) = {=3*F-A-B} nC.|{if:kurgu == 4|Toplam = ({A}) + ({B}) + ({C}) + ({D}) + ({E}) = {=A+B+C+D+E} nC; q_son = {=A+B+C+D+E} / 5 = {=(A+B+C+D+E)/5} nC.|Toplam = {Q} nC (nötr küreler sıfır katar); q_son = {Q} / {n} = {=Q/n} nC.}}}}",
-          "{if:kurgu == 1|Total = ({A}) + ({B}) + ({C}) = {=A+B+C} nC; q_final = {=A+B+C} / 3 = {=(A+B+C)/3} nC.|{if:kurgu == 2|Total = ({A}) + ({B}) + ({C}) + 0 = {=A+B+C} nC (the neutral sphere shares too); q_final = {=A+B+C} / 4 = {=(A+B+C)/4} nC.|{if:kurgu == 3|Total = 3·q_final = 3 · {F} = {=3*F} nC; q_C = {=3*F} − ({A}) − ({B}) = {=3*F-A-B} nC.|{if:kurgu == 4|Total = ({A}) + ({B}) + ({C}) + ({D}) + ({E}) = {=A+B+C+D+E} nC; q_final = {=A+B+C+D+E} / 5 = {=(A+B+C+D+E)/5} nC.|Total = {Q} nC (neutral spheres add zero); q_final = {Q} / {n} = {=Q/n} nC.}}}}",
-          "{if:kurgu == 1|Summe = ({A}) + ({B}) + ({C}) = {=A+B+C} nC; q_end = {=A+B+C} / 3 = {=(A+B+C)/3} nC.|{if:kurgu == 2|Summe = ({A}) + ({B}) + ({C}) + 0 = {=A+B+C} nC (auch die neutrale Kugel nimmt teil); q_end = {=A+B+C} / 4 = {=(A+B+C)/4} nC.|{if:kurgu == 3|Summe = 3·q_end = 3 · {F} = {=3*F} nC; q_C = {=3*F} − ({A}) − ({B}) = {=3*F-A-B} nC.|{if:kurgu == 4|Summe = ({A}) + ({B}) + ({C}) + ({D}) + ({E}) = {=A+B+C+D+E} nC; q_end = {=A+B+C+D+E} / 5 = {=(A+B+C+D+E)/5} nC.|Summe = {Q} nC (neutrale Kugeln tragen nichts bei); q_end = {Q} / {n} = {=Q/n} nC.}}}}"),
+        w("{if:kurgu == 1|Toplam = ({A}) + ({B}) + ({C}) = {=A+B+C} nC; q_son = {=A+B+C} / 3 = {=(A+B+C)/3} nC.|{if:kurgu == 2|Önce A ve B dokunur: (({A}) + ({B})) / 2 = {=(A+B)/2} nC her biri; sonra B ve C dokunur: ({=(A+B)/2} + ({C})) / 2 = {=((A+B)/2+C)/2} nC.|{if:kurgu == 3|Toplam = 3·q_son = 3 · {F} = {=3*F} nC; q_C = {=3*F} − ({A}) − ({B}) = {=3*F-A-B} nC.|{if:kurgu == 4|A topraklanınca yükü 0 olur; sonra yüklü B ile dokunan A, toplamı eşit paylaşır: (0 + {B}) / 2 = {=B/2} nC.|Toplam = {Q} nC (nötr küreler sıfır katar); q_son = {Q} / {n} = {=Q/n} nC.}}}}",
+          "{if:kurgu == 1|Total = ({A}) + ({B}) + ({C}) = {=A+B+C} nC; q_final = {=A+B+C} / 3 = {=(A+B+C)/3} nC.|{if:kurgu == 2|First A and B touch: (({A}) + ({B})) / 2 = {=(A+B)/2} nC each; then B and C touch: ({=(A+B)/2} + ({C})) / 2 = {=((A+B)/2+C)/2} nC.|{if:kurgu == 3|Total = 3·q_final = 3 · {F} = {=3*F} nC; q_C = {=3*F} − ({A}) − ({B}) = {=3*F-A-B} nC.|{if:kurgu == 4|Once A is earthed its charge is 0; when it then touches charged B they share the total equally: (0 + {B}) / 2 = {=B/2} nC.|Total = {Q} nC (neutral spheres add zero); q_final = {Q} / {n} = {=Q/n} nC.}}}}",
+          "{if:kurgu == 1|Summe = ({A}) + ({B}) + ({C}) = {=A+B+C} nC; q_end = {=A+B+C} / 3 = {=(A+B+C)/3} nC.|{if:kurgu == 2|Zuerst berühren sich A und B: (({A}) + ({B})) / 2 = {=(A+B)/2} nC je Kugel; dann B und C: ({=(A+B)/2} + ({C})) / 2 = {=((A+B)/2+C)/2} nC.|{if:kurgu == 3|Summe = 3·q_end = 3 · {F} = {=3*F} nC; q_C = {=3*F} − ({A}) − ({B}) = {=3*F-A-B} nC.|{if:kurgu == 4|Nach dem Erden hat A die Ladung 0; berührt es dann die geladene Kugel B, teilen sie die Summe gleichmäßig: (0 + {B}) / 2 = {=B/2} nC.|Summe = {Q} nC (neutrale Kugeln tragen nichts bei); q_end = {Q} / {n} = {=Q/n} nC.}}}}"),
         w("(Sık hatalar: işaretleri yok saymak; nötr küreyi sayıya katmamak; toplamı küre sayısına bölmeyi unutmak.)", "(Common mistakes: ignoring signs; leaving the neutral sphere out of the count; forgetting to divide the total by the number of spheres.)", "(Häufige Fehler: Vorzeichen ignorieren; die neutrale Kugel nicht mitzählen; die Summe nicht durch die Kugelzahl teilen.)"),
       ]),
       scenarios: [
@@ -371,14 +371,14 @@
             "Three identical conducting spheres A, B and C on insulating stands carry {A} nC, {B} nC and {C} nC (figure). The spheres are touched together at the same time and separated again. What is the final charge of each sphere, in nC?",
             "Drei identische Leiterkugeln A, B und C auf Isolierfüßen tragen {A} nC, {B} nC und {C} nC (Abbildung). Die Kugeln werden gleichzeitig zusammengeführt und wieder getrennt. Wie groß ist die Endladung jeder Kugel in nC?")),
         },
-        { // k2 dört küre, biri nötr
-          vars: { A: { values: [12, 16, 20, 24] }, B: { values: [-8, -4, 4, 8] }, C: { values: [-4, 4, 8, 12] }, F: "(A + B + C) / 4" },
-          where: DW("F", ["(A + B + C) / 3", "(A + B + C) / 2", "A + B + C", "(abs(A) + abs(B) + abs(C)) / 4"], ["abs(F - round(F)) < 0.000001", "F >= 1"]),
-          unit: "nC", decimals: 0, answer: "F", distractors: ["(A + B + C) / 3", "(A + B + C) / 2", "A + B + C", "(abs(A) + abs(B) + abs(C)) / 4"],
-          figure: (v, f) => dizi(f, [v.A, v.B, v.C, 0], AD),
-          text: X((w) => w("Yalıtkan ayaklı dört özdeş iletken küreden A, B ve C sırasıyla {A} nC, {B} nC ve {C} nC yüklüdür; D küresi nötrdür (şekil). Dört küre aynı anda birbirine dokundurulup ayrılıyor. Her kürenin son yükü kaç nC'dir?",
-            "Of four identical conducting spheres on insulating stands, A, B and C carry {A} nC, {B} nC and {C} nC while D is neutral (figure). All four are touched together at the same time and separated. What is the final charge of each sphere, in nC?",
-            "Von vier identischen Leiterkugeln auf Isolierfüßen tragen A, B und C {A} nC, {B} nC und {C} nC, während D neutral ist (Abbildung). Alle vier werden gleichzeitig zusammengeführt und getrennt. Wie groß ist die Endladung jeder Kugel in nC?")),
+        { // k2 sırayla dokunma: A–B, sonra B–C
+          vars: { A: { values: [12, 16, 20, 24] }, B: { values: [-4, 4, 8, -8] }, C: { values: [4, 8, 12, -4] }, F: "((A + B) / 2 + C) / 2" },
+          where: DW("F", ["(A + B + C) / 3", "(A + B) / 2", "(B + C) / 2", "(A + B + C) / 2"], ["abs(F - round(F)) < 0.000001", "abs((A + B) / 2 - round((A + B) / 2)) < 0.000001", "F >= 1"]),
+          unit: "nC", decimals: 0, answer: "F", distractors: ["(A + B + C) / 3", "(A + B) / 2", "(B + C) / 2", "(A + B + C) / 2"],
+          figure: (v, f) => dizi(f, [v.A, v.B, v.C], AD, { birlikte: false }),
+          text: X((w) => w("Yalıtkan ayaklı üç özdeş iletken küre A, B ve C'nin yükleri sırasıyla {A} nC, {B} nC ve {C} nC'dir (şekil). Önce A ile B dokundurulup ayrılıyor; ardından B ile C dokundurulup ayrılıyor. C kürenin son yükü kaç nC olur?",
+            "Three identical conducting spheres A, B and C on insulating stands carry {A} nC, {B} nC and {C} nC (figure). First A and B are touched and separated; then B and C are touched and separated. What is the final charge of sphere C, in nC?",
+            "Drei identische Leiterkugeln A, B und C auf Isolierfüßen tragen {A} nC, {B} nC und {C} nC (Abbildung). Zuerst werden A und B berührt und getrennt, danach B und C. Wie groß ist die Endladung der Kugel C in nC?")),
         },
         { // k3 ters: C'nin ilk yükü
           vars: { A: { values: [6, 9, 12, 15] }, B: { values: [-6, -3, 3, 6] }, F: { values: [2, 3, 4, 5, 6, 8] }, C: "3 * F - A - B" },
@@ -389,14 +389,14 @@
             "Of three identical conducting spheres on insulating stands, A carries {A} nC and B carries {B} nC; the charge of C is unknown (figure). After the three are touched together and separated, each is measured at {F} nC. What was the initial charge of C, in nC?",
             "Von drei identischen Leiterkugeln auf Isolierfüßen trägt A {A} nC und B {B} nC; die Ladung von C ist unbekannt (Abbildung). Nachdem die drei gleichzeitig zusammengeführt und getrennt wurden, misst man bei jeder {F} nC. Wie groß war die Anfangsladung von C in nC?")),
         },
-        { // k4 beş küre
-          vars: { A: { values: [20, 25, 30] }, B: { values: [-10, -5, 5, 10] }, C: { values: [-5, 5, 10, 15] }, D: { values: [-10, -5, 0, 5] }, E: { values: [0, 5, 10] }, F: "(A + B + C + D + E) / 5" },
-          where: DW("F", ["(A + B + C + D + E) / 4", "(A + B + C + D + E) / 2", "A + B + C + D + E", "(abs(A) + abs(B) + abs(C) + abs(D) + abs(E)) / 5"], ["abs(F - round(F)) < 0.000001", "F >= 1"]),
-          unit: "nC", decimals: 0, answer: "F", distractors: ["(A + B + C + D + E) / 4", "(A + B + C + D + E) / 2", "A + B + C + D + E", "(abs(A) + abs(B) + abs(C) + abs(D) + abs(E)) / 5"],
-          figure: (v, f) => dizi(f, [v.A, v.B, v.C, v.D, v.E], AD),
-          text: X((w) => w("Yalıtkan ayaklı beş özdeş iletken küre A, B, C, D ve E'nin yükleri şekilde verilmiştir (0 nC nötr demektir). Küreler aynı anda birbirine dokundurulup ayrılırsa her birinin son yükü kaç nC olur?",
-            "The charges of five identical conducting spheres A, B, C, D and E on insulating stands are given in the figure (0 nC means neutral). If the spheres are touched together at the same time and separated, what is the final charge of each, in nC?",
-            "Die Ladungen von fünf identischen Leiterkugeln A, B, C, D und E auf Isolierfüßen sind in der Abbildung angegeben (0 nC bedeutet neutral). Werden die Kugeln gleichzeitig zusammengeführt und getrennt, wie groß ist dann die Endladung jeder Kugel in nC?")),
+        { // k4 topraklanan küre, sonra yüklü küreyle dokunma
+          vars: { A: { values: [6, 10, 14] }, B: { values: [8, 12, 16, 20, 24, 28] }, F: "B / 2" },
+          where: DW("F", ["B", "(A + B) / 2", "B / 4", "A / 2"], ["A != B / 2", "abs((A + B) / 2 - round((A + B) / 2)) < 0.000001"]),
+          unit: "nC", decimals: 0, answer: "F", distractors: ["B", "(A + B) / 2", "B / 4", "A / 2"],
+          figure: (v, f) => dizi(f, [v.A, v.B], ["A", "B"], { birlikte: false, zemin: 0 }),
+          text: X((w) => w("Yalıtkan ayaklı iki özdeş iletken küreden A, {A} nC; B ise {B} nC yüklüdür (şekil). Önce A küresi bir iletken telle topraklanıp tel kaldırılıyor; sonra A ile B dokundurulup ayrılıyor. A kürenin son yükü kaç nC olur?",
+            "Of two identical conducting spheres on insulating stands, A carries {A} nC and B carries {B} nC (figure). First sphere A is earthed with a conducting wire and the wire is removed; then A and B are touched and separated. What is the final charge of sphere A, in nC?",
+            "Von zwei identischen Leiterkugeln auf Isolierfüßen trägt A {A} nC und B {B} nC (Abbildung). Zuerst wird Kugel A mit einem Leiterdraht geerdet und der Draht entfernt; dann werden A und B berührt und getrennt. Wie groß ist die Endladung der Kugel A in nC?")),
         },
         { // k5 biri yüklü, geri kalanlar nötr
           vars: { n: { values: [3, 4, 5] }, F: { values: [2, 3, 4, 5, 6, 8] }, Q: "n * F" },
