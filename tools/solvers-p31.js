@@ -44,4 +44,15 @@ S["fiz10-manyetizma-tel-kuvvet-ters-orta"] = (s) => {
   return bis((I) => tel3(I, s.L / 100, s.B * 1e-3, 90), (s.m * 1e-3) * 10, 0, 1e3);            // A: F = m·g
 };
 
+// ---- 10 elektrostatik: yük nicemlenmesi — elektronları tek tek sayarak (tamsayı yük, coulomb): q = Σ(±e) ----
+const yuk = (nElektronFazla) => nElektronFazla * 1.6e-19; // C
+S["fiz10-elektrostatik-yuk-kuantumu-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yuk(s.a * 1e10) * 1e9;                            // nC
+  if (k === 2) { let n = 0; while (yuk(n) * 1e9 < s.q - 1e-9) n += 1e9; return Math.round(n / 1e10 * 1e3) / 1e3; } // ·10¹⁰ (adım adım sayarak)
+  if (k === 3) return yuk(s.b * 1e12) * 1e6;                            // μC
+  if (k === 4) return (s.q0 * 1e-9 - yuk(s.a * 1e10)) * 1e9;            // elektron eklemek yükü azaltır
+  return (yuk(s.b * 1e10) - yuk(-s.a * 1e10)) * 1e9;                    // q_B − q_A
+};
+
 module.exports = S;

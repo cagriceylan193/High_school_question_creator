@@ -211,6 +211,69 @@
     });
   }
 
+  // ---------- Aile "elektrostatik-yuk-kuantumu" (kolay): q = n·e, e = 1,6·10⁻¹⁹ C ----------
+  QB.add({
+    id: "fiz10-elektrostatik-yuk-kuantumu-kolay", subject: "fizik", topic: "elektrostatik", grade: 10, level: 1,
+    aile: "elektrostatik-yuk-kuantumu",
+    unit: "nC", decimals: 2,
+    steps: X((w) => [
+      w("Yük nicemlidir: q = n·e, e = 1,6·10⁻¹⁹ C. Elektron fazlası yükü negatif, eksiği pozitif yapar; sorulan nicelik büyüklüktür. 1 nC = 10⁻⁹ C, 1 μC = 10⁻⁶ C.",
+        "Charge is quantised: q = n·e, e = 1.6·10⁻¹⁹ C. Excess electrons make the charge negative, a deficit makes it positive; the question asks for the magnitude. 1 nC = 10⁻⁹ C, 1 μC = 10⁻⁶ C.",
+        "Die Ladung ist quantisiert: q = n·e, e = 1,6·10⁻¹⁹ C. Elektronenüberschuss macht die Ladung negativ, Mangel positiv; gefragt ist der Betrag. 1 nC = 10⁻⁹ C, 1 μC = 10⁻⁶ C."),
+      w("{if:kurgu == 1|q = {a}·10¹⁰ · 1,6·10⁻¹⁹ = {=1.6*a:2}·10⁻⁹ C = {=1.6*a:2} nC.|{if:kurgu == 2|n = q / e = {q:1}·10⁻⁹ / (1,6·10⁻¹⁹) = {a}·10¹⁰ elektron.|{if:kurgu == 3|q = {b}·10¹² · 1,6·10⁻¹⁹ = {=1.6*b:2}·10⁻⁷ C = {=0.16*b:2} μC.|{if:kurgu == 4|Alınan yük {=1.6*a:1} nC; son yük = {q0:1} − {=1.6*a:1} = {=1.6*(m-a):1} nC (elektron eklemek pozitif yükü azaltır).|Her iki cisimdeki yük: q_A = {a}·10¹⁰·e = {=1.6*a:1} nC (−), q_B = {b}·10¹⁰·e = {=1.6*b:1} nC (+); fark = {=1.6*a:1} + {=1.6*b:1} = {=1.6*(a+b):1} nC.}}}}",
+        "{if:kurgu == 1|q = {a}·10¹⁰ · 1.6·10⁻¹⁹ = {=1.6*a:2}·10⁻⁹ C = {=1.6*a:2} nC.|{if:kurgu == 2|n = q / e = {q:1}·10⁻⁹ / (1.6·10⁻¹⁹) = {a}·10¹⁰ electrons.|{if:kurgu == 3|q = {b}·10¹² · 1.6·10⁻¹⁹ = {=1.6*b:2}·10⁻⁷ C = {=0.16*b:2} μC.|{if:kurgu == 4|Charge added: {=1.6*a:1} nC; final charge = {q0:1} − {=1.6*a:1} = {=1.6*(m-a):1} nC (adding electrons reduces a positive charge).|Charge on each body: q_A = {a}·10¹⁰·e = {=1.6*a:1} nC (−), q_B = {b}·10¹⁰·e = {=1.6*b:1} nC (+); difference = {=1.6*a:1} + {=1.6*b:1} = {=1.6*(a+b):1} nC.}}}}",
+        "{if:kurgu == 1|q = {a}·10¹⁰ · 1,6·10⁻¹⁹ = {=1.6*a:2}·10⁻⁹ C = {=1.6*a:2} nC.|{if:kurgu == 2|n = q / e = {q:1}·10⁻⁹ / (1,6·10⁻¹⁹) = {a}·10¹⁰ Elektronen.|{if:kurgu == 3|q = {b}·10¹² · 1,6·10⁻¹⁹ = {=1.6*b:2}·10⁻⁷ C = {=0.16*b:2} μC.|{if:kurgu == 4|Aufgenommene Ladung: {=1.6*a:1} nC; Endladung = {q0:1} − {=1.6*a:1} = {=1.6*(m-a):1} nC (Elektronen aufnehmen verringert eine positive Ladung).|Ladung der Körper: q_A = {a}·10¹⁰·e = {=1.6*a:1} nC (−), q_B = {b}·10¹⁰·e = {=1.6*b:1} nC (+); Differenz = {=1.6*a:1} + {=1.6*b:1} = {=1.6*(a+b):1} nC.}}}}"),
+      w("(Sık hatalar: 10'un kuvvetini yanlış almak; nC ile μC'yi karıştırmak; elektron yükünü 1,6 yerine 16 almak.)", "(Common mistakes: mis-handling powers of ten; confusing nC and μC; taking the electron charge as 16 instead of 1.6.)", "(Häufige Fehler: Zehnerpotenzen falsch; nC und μC verwechseln; die Elektronenladung mit 16 statt 1,6 ansetzen.)"),
+    ]),
+    scenarios: [
+      { // k1 ebonit çubuk: elektron fazlası → yük (nC)
+        vars: { a: { values: [1, 2, 3, 4, 5, 6, 8, 10] }, q: "1.6 * a" },
+        where: ex("q", 1), unit: "nC", decimals: 2,
+        answer: "q", distractors: ["10 * q", "q / 10", "q / 1.6", "1.6 * q"],
+        figure: (v, f) => { const s = f.svg(300, 120); s.add(f.yukluCubuk(40, 50, 190, "−", { sap: 40 }), f.text(150, 16, v.a + "·10¹⁰ " + FC(f, "fazla elektron", "excess electrons", "überschüssige Elektronen"), { halo: true }), f.text(135, 88, FC(f, "yünlü kumaşla ovulmuş ebonit çubuk", "ebonite rod rubbed with wool", "mit Wolle geriebener Ebonitstab"), { cls: "mut", halo: true }), f.text(150, 108, "q = ?", { halo: true })); return s; },
+        text: X((w) => w("Yünlü kumaşla ovulan bir ebonit çubukta, ovmadan önceki duruma göre {a}·10¹⁰ elektron fazlalığı oluşuyor. Çubuğun yükünün büyüklüğü kaç nC'dir? (e = 1,6·10⁻¹⁹ C)",
+          "After being rubbed with wool, an ebonite rod has an excess of {a}·10¹⁰ electrons compared with before. What is the magnitude of the rod's charge, in nC? (e = 1.6·10⁻¹⁹ C)",
+          "Ein mit Wolle geriebener Ebonitstab hat gegenüber vorher einen Überschuss von {a}·10¹⁰ Elektronen. Wie groß ist der Betrag der Ladung des Stabes in nC? (e = 1,6·10⁻¹⁹ C)")),
+      },
+      { // k2 cam çubuk: yük verilmiş → kaç elektron kaybetti
+        vars: { a: { values: [2, 3, 4, 5, 6, 8, 10, 12] }, q: "1.6 * a" },
+        where: ex("q", 1), unit: "·10¹⁰ elektron", decimals: 0,
+        answer: "a", distractors: ["10 * a", "a / 10", "1.6 * a", "a / 1.6"],
+        figure: (v, f) => { const s = f.svg(300, 120); s.add(f.yukluCubuk(40, 46, 190, "+", { sap: 40 }), f.text(135, 78, FC(f, "ipekle ovulmuş cam çubuk", "glass rod rubbed with silk", "mit Seide geriebener Glasstab"), { cls: "mut", halo: true }), f.text(150, 16, "q = +" + f.n(v.q) + " nC", { halo: true }), f.text(150, 104, "n = ?", { halo: true })); return s; },
+        text: X((w) => w("İpek kumaşla ovulan bir cam çubuk, başlangıçta nötr iken +{q} nC yüklü hâle geliyor. Çubuk ovma sırasında kaç ·10¹⁰ adet elektron kaybetmiştir? (e = 1,6·10⁻¹⁹ C)",
+          "A glass rod that was neutral becomes charged to +{q} nC after being rubbed with silk. How many ·10¹⁰ electrons did the rod lose during rubbing? (e = 1.6·10⁻¹⁹ C)",
+          "Ein zunächst neutraler Glasstab ist nach dem Reiben mit Seide auf +{q} nC aufgeladen. Wie viele ·10¹⁰ Elektronen hat der Stab beim Reiben verloren? (e = 1,6·10⁻¹⁹ C)")),
+      },
+      { // k3 yüklü küre, 10¹² elektron → μC
+        vars: { b: { values: [1, 2, 3, 5, 6, 8, 10] }, q: "0.16 * b" },
+        where: ex("q", 2), unit: "μC", decimals: 2,
+        answer: "q", distractors: ["10 * q", "q / 10", "1.6 * q", "q / 1.6"],
+        figure: (v, f) => { const s = f.svg(300, 150); s.add(f.yukluKure(150, 66, 34, "−", { ayak: 26, et: FC(f, "iletken küre", "conducting sphere", "Leiterkugel") }), f.text(150, 134, v.b + "·10¹² " + FC(f, "elektron eklendi", "electrons added", "Elektronen zugefügt"), { halo: true }), f.text(240, 66, "q = ?", { a: "start", halo: true })); return s; },
+        text: X((w) => w("Yalıtkan ayaklı nötr bir iletken küreye {b}·10¹² elektron aktarılıyor. Kürenin son yükünün büyüklüğü kaç μC'dir? (e = 1,6·10⁻¹⁹ C)",
+          "{b}·10¹² electrons are transferred to a neutral conducting sphere on an insulating stand. What is the magnitude of the sphere's final charge, in μC? (e = 1.6·10⁻¹⁹ C)",
+          "Auf eine neutrale Leiterkugel auf einem Isolierfuß werden {b}·10¹² Elektronen übertragen. Wie groß ist der Betrag der Endladung der Kugel in μC? (e = 1,6·10⁻¹⁹ C)")),
+      },
+      { // k4 pozitif yüklü küreye elektron eklenir
+        vars: { m: { values: [4, 5, 6, 8, 10] }, a: { values: [1, 2, 3, 4, 5, 6] }, q0: "1.6 * m", Sy: "1.6 * (m - a)" },
+        where: ["m > a", "m != 2 * a", ex("q0", 1)], unit: "nC", decimals: 1,
+        answer: "Sy", distractors: ["1.6 * (m + a)", "1.6 * a", "1.6 * m", "16 * (m - a)"],
+        figure: (v, f) => { const s = f.svg(300, 150); s.add(f.yukluKure(110, 66, 34, "+", { ayak: 26, et: "+" + f.n(v.q0) + " nC" }), f.arrow(250, 66, 156, 66, "acc"), f.text(214, 50, "e⁻", { halo: true }), f.text(222, 84, v.a + "·10¹⁰", { halo: true }), f.text(110, 134, "q = ?", { halo: true })); return s; },
+        text: X((w) => w("Yalıtkan ayaklı bir iletken küre +{q0} nC yüklüdür. Küreye dışarıdan {a}·10¹⁰ elektron veriliyor. Kürenin son yükü kaç nC'dir? (e = 1,6·10⁻¹⁹ C)",
+          "A conducting sphere on an insulating stand carries +{q0} nC. {a}·10¹⁰ electrons are then given to it from outside. What is the sphere's final charge, in nC? (e = 1.6·10⁻¹⁹ C)",
+          "Eine Leiterkugel auf einem Isolierfuß trägt +{q0} nC. Ihr werden von außen {a}·10¹⁰ Elektronen zugeführt. Wie groß ist die Endladung der Kugel in nC? (e = 1,6·10⁻¹⁹ C)")),
+      },
+      { // k5 iki küre: biri fazla, öbürü eksik elektron → yük farkı
+        vars: { a: { values: [1, 2, 3, 4, 5, 6] }, b: { values: [1, 2, 3, 4, 5, 6] }, dq: "1.6 * (a + b)" },
+        where: ["a != b", "b != 2 * a", "a != 2 * b", ex("dq", 1)], unit: "nC", decimals: 1,
+        answer: "dq", distractors: ["1.6 * abs(a - b)", "1.6 * a", "1.6 * b", "16 * (a + b)"],
+        figure: (v, f) => { const s = f.svg(300, 150); s.add(f.yukluKure(80, 62, 32, "−", { ayak: 24, et: "A" }), f.yukluKure(220, 62, 32, "+", { ayak: 24, et: "B" }), f.text(80, 132, v.a + "·10¹⁰ " + FC(f, "fazla", "excess", "zu viel"), { halo: true }), f.text(220, 132, v.b + "·10¹⁰ " + FC(f, "eksik", "missing", "zu wenig"), { halo: true })); return s; },
+        text: X((w) => w("Başlangıçta nötr olan A küresinde {a}·10¹⁰ elektron fazlalığı, nötr olan B küresinde ise {b}·10¹⁰ elektron eksikliği oluşuyor (şekil). İki kürenin yükleri arasındaki farkın büyüklüğü, yani |q_A − q_B|, kaç nC'dir? (e = 1,6·10⁻¹⁹ C)",
+          "Initially neutral sphere A ends up with an excess of {a}·10¹⁰ electrons and initially neutral sphere B with a deficit of {b}·10¹⁰ electrons (figure). What is the magnitude of the difference between the charges of the two spheres, |q_A − q_B|, in nC? (e = 1.6·10⁻¹⁹ C)",
+          "Die zunächst neutrale Kugel A hat einen Überschuss von {a}·10¹⁰ Elektronen, die zunächst neutrale Kugel B einen Mangel von {b}·10¹⁰ Elektronen (Abbildung). Wie groß ist der Betrag des Ladungsunterschieds |q_A − q_B| der beiden Kugeln in nC? (e = 1,6·10⁻¹⁹ C)")),
+      },
+    ],
+  });
+
 
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
