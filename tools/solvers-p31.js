@@ -21,4 +21,15 @@ S["fiz10-manyetizma-duz-tel-ters-orta"] = (s) => {
   const I = s.q / s.t; return telB(I, s.r / 100) * 1e6;                          // μT
 };
 
+// ---- 10 manyetizma: bobin ters — Ampère çevrimi: B·L = μ₀·N·I (ideal uzun bobin); bilinmeyen bisection ile ----
+const bobB = (N, I, Lm) => MU0 * N * I / Lm; // T
+S["fiz10-manyetizma-bobin-ters-orta"] = (s) => {
+  const k = s.kurgu, B = s.k * Math.PI * 1e-4;
+  if (k === 1) return Math.round(bis((N) => bobB(N, s.I, s.L / 100), B, 0, 1e5));
+  if (k === 2) return bis((I) => bobB(s.N, I, s.L / 100), B, 0, 1e3);
+  if (k === 3) return bis((L) => -bobB(s.N, s.I, L), -B, 1e-4, 1e3) * 100;
+  if (k === 4) return bis((I) => bobB(1, I, 0.01 / s.nc), B, 0, 1e3);
+  const N = bis((n) => bobB(n, s.I, s.L / 100), B, 0, 1e5); return (s.L / N) * 10; // mm
+};
+
 module.exports = S;
