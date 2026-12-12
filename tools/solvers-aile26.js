@@ -68,4 +68,82 @@ S["fiz9-kuvvet-statik-surtunme-kolay"] = (s) => {
   const mu = s.F1 / (s.m1 * g); return mu * (s.m1 + s.m2) * g;
 };
 
+// ---- 11 enerji zor: Newton yasasıyla ivme bulunur, sonra kinematikle (enerji formülü kullanılmadan) ----
+S["fiz11-enerji-makara-iki-cisim-zor"] = (s) => {
+  const k = s.kurgu;
+  const ivme = (m1, m2, mu) => g * (m2 - mu * m1) / (m1 + m2); // m1 sürtünmeli yüzeyde/karşı tarafta (Atwood: mu = 1)
+  if (k === 1) return Math.sqrt(2 * ivme(s.m1, s.m2, 1) * s.h);
+  if (k === 2) return Math.sqrt(2 * ivme(s.m1, s.m2, s.mu) * s.h);
+  if (k === 3) { const v2 = 2 * ivme(s.m1, s.m2, s.mu) * s.h; return 0.5 * (s.m1 + s.m2) * v2; }
+  if (k === 4) return s.v * s.v / (2 * ivme(s.m1, s.m2, 1));
+  return kok((m) => 2 * ivme(s.m1, m, 0) * s.h - s.v * s.v, 0.01, 100);
+};
+
+S["fiz11-enerji-egik-cikis-donus-zor"] = (s) => {
+  const k = s.kurgu, sn = 0.6, cs = 0.8; // sin 37°, cos 37° (soruda verilen)
+  const yukari = (mu) => g * (sn + mu * cs), asagi = (mu) => g * (sn - mu * cs);
+  if (k === 1) return s.v0 * s.v0 / (2 * yukari(s.mu));
+  if (k === 2) { const d = s.v0 * s.v0 / (2 * yukari(s.mu)); return Math.sqrt(2 * asagi(s.mu) * d); }
+  if (k === 3) { const d = s.v0 * s.v0 / (2 * yukari(s.mu)); return 2 * s.mu * s.m * g * cs * d; }
+  if (k === 4) return Math.round(kok((mu) => s.v0 * s.v0 / (2 * yukari(mu)) - s.d, 0, 2) * 1e6) / 1e6;
+  return Math.sqrt(s.v0 * s.v0 - 2 * yukari(s.mu) * s.L);
+};
+
+// Zincir: N parçaya bölünmüş zincirin potansiyel enerjisi toplanır (ağırlık merkezi formülü kullanılmaz)
+const sarkanU = (lam, uzunluk, N) => { let U = 0; const dl = uzunluk / N; for (let i = 0; i < N; i++) U -= lam * dl * g * (i + 0.5) * dl; return U; };
+S["fiz11-enerji-zincir-masa-zor"] = (s) => {
+  const k = s.kurgu, N = 4000;
+  if (k === 1) { const dU = sarkanU(1 / s.L, s.a, N) - sarkanU(1 / s.L, s.L, N); return Math.sqrt(2 * dU); }
+  if (k === 2) return sarkanU(s.m / s.L, s.a, N) - sarkanU(s.m / s.L, s.L, N);
+  if (k === 3) { const dU = sarkanU(1 / s.L, s.L / 2, N) - sarkanU(1 / s.L, s.L, N); return Math.sqrt(2 * dU); }
+  if (k === 4) return -sarkanU(s.m / s.L, s.a, N);
+  const L = s.a + s.b, dU = sarkanU(1 / L, s.a, N) + sarkanU(1 / L, s.b, N) - sarkanU(1 / L, L, N);
+  return Math.sqrt(2 * dU);
+};
+
+// ---- 10 hareket zor ----
+// x = v0·t + a·t²/2 iki ölçümden (t1 sonunda d, t1+t2 sonunda 2d) doğrusal denklem çözümü
+const ikiOlcum = (d, t1, t2) => {
+  const T = t1 + t2; // d = v0 t1 + a t1²/2 ; 2d = v0 T + a T²/2
+  const det = t1 * T * T / 2 - T * t1 * t1 / 2;
+  const v0 = (d * T * T / 2 - 2 * d * t1 * t1 / 2) / det, a = (t1 * 2 * d - T * d) / det;
+  return { v0, a };
+};
+S["fiz10-hareket-ardisik-aralik-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 5) {
+    const { v0, a } = ikiOlcum(s.d, s.t1, s.t2), vC = v0 + a * (s.t1 + s.t2);
+    return vC * vC / (2 * -a);
+  }
+  const { v0, a } = ikiOlcum(s.d, s.t1, s.t2);
+  if (k === 1) return a;
+  if (k === 2) return v0;
+  if (k === 3) return v0 + a * (s.t1 + s.t2);
+  const vC = v0 + a * (s.t1 + s.t2);
+  return kok((t) => vC * t + a * t * t / 2 - s.d, 0, 100);
+};
+
+S["fiz10-hareket-durak-arasi-en-kisa-zor"] = (s) => {
+  const k = s.kurgu;
+  const vmax = (D, a1, a2) => kok((v) => v * v / (2 * a1) + v * v / (2 * a2) - D, 0, 1000);
+  if (k === 1) return vmax(s.D, s.a1, s.a2);
+  if (k === 2) { const v = vmax(s.D, s.a1, s.a2); return v / s.a1 + v / s.a2; }
+  if (k === 3) { const ta = s.vL / s.a, xa = s.vL * ta / 2; return 2 * ta + (s.H - 2 * xa) / s.vL; }
+  if (k === 4) { const v = vmax(s.D, s.a1, s.a2); return v * v / (2 * s.a1); }
+  return s.v * s.v / (2 * s.a1) + s.v * s.v / (2 * s.a2);
+};
+
+S["fiz10-hareket-orta-nokta-hiz-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 2) return s.vA + (s.vB - s.vA) * 0.5; // hız zamanla doğrusal
+  const L = k === 4 ? s.d : 1, a = (s.vB * s.vB - s.vA * s.vA) / (2 * L);
+  const vM = Math.sqrt(s.vA * s.vA + 2 * a * L / 2);
+  if (k === 1) return vM;
+  if (k === 3) return ((vM - s.vA) / a) / ((s.vB - s.vA) / a);
+  if (k === 4) return (s.vB - vM) / a;
+  // k5: verilen v_M ve v_B'den başlangıç hızı: eşit yollarda v² eşit artar; v0 aranır
+  const vm = Math.sqrt((s.vA * s.vA + s.vB * s.vB) / 2);
+  return kok((v0) => (vm * vm - v0 * v0) - (s.vB * s.vB - vm * vm), 0, vm);
+};
+
 module.exports = S;

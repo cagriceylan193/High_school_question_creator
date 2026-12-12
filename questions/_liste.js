@@ -137,6 +137,8 @@
     "fizik-basinc-aile25.js",
     "fizik-basinc-aile26.js",
     "fizik-kuvvet-aile26.js",
+    "fizik-enerji-aile26.js",
+    "fizik-hareket-aile26.js",
   ];
   g.QB_LISTE = LISTE;
   // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve

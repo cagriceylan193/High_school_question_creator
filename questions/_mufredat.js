@@ -888,4 +888,10 @@ QB.curriculum({
   "fiz9-kuvvet-denge-bilinmeyen-kolay": 11,   // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-tepki-yuzey-kolay": 11,        // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-statik-surtunme-kolay": 11,    // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz11-enerji-makara-iki-cisim-zor": 11,     // FİZ.11.1.10 enerji korunumu
+  "fiz11-enerji-egik-cikis-donus-zor": 11,     // FİZ.11.1.10 enerji korunumu ve sürtünme
+  "fiz11-enerji-zincir-masa-zor": 11,          // FİZ.11.1.10 enerji korunumu
+  "fiz10-hareket-ardisik-aralik-zor": 10,      // FİZ.10.1.3
+  "fiz10-hareket-durak-arasi-en-kisa-zor": 10, // FİZ.10.1.3
+  "fiz10-hareket-orta-nokta-hiz-zor": 10,      // FİZ.10.1.3
 });
