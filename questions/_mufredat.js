@@ -861,4 +861,7 @@ QB.curriculum({
   "fiz10-basinc-manometre-zor": 9,          // FİZ.9.3.4 açık hava basıncı, manometre (sınıf alanı 10 = TYT bankası)
   "fiz10-basinc-akis-debi-zor": 9,          // FİZ.9.3.7 akışkanlarda süreklilik
   "fiz10-basinc-sutun-barometre-zor": 9,    // FİZ.9.3.4 Torricelli deneyi ve sıvı sütunu
+  "fiz11-kuvvet-bileske-ivme-kolay": 11,  // FİZ.11.1.4–5 bileşke kuvvet ve Newton'un ikinci yasası
+  "fiz11-kuvvet-grafik-newton-kolay": 11,  // FİZ.11.1.4–5 F–a ve v–t grafiklerinden kütle, net kuvvet, μ
+  "fiz11-kuvvet-masa-makara-kolay": 11,  // FİZ.11.1.4–7 masa üstünde blok ve makaradan sarkan cisim
 });

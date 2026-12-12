@@ -29,4 +29,34 @@ S["fiz10-basinc-sutun-barometre-zor"] = (s) => {
   if (k === 4) return sutun(dHg, (76 - s.h) / 100) / 1000;
   return ((100 - s.P) * 1000) / (s.d * g) * 100;
 };
+// --- 11 kuvvet kolay (#33): kuvvetleri bileşenleriyle toplayıp ivmeyi bulur; yol için adım adım hareket benzetimi
+const bilesen = (list) => list.reduce((acc, [F, deg]) => [acc[0] + F * Math.cos(deg * Math.PI / 180), acc[1] + F * Math.sin(deg * Math.PI / 180)], [0, 0]);
+const buyukluk = (v) => Math.hypot(v[0], v[1]);
+S["fiz11-kuvvet-bileske-ivme-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return buyukluk(bilesen([[s.F1, 0], [s.F2, 180]])) / s.m;
+  if (k === 2) return buyukluk(bilesen([[s.F1 * 1000, 90], [s.F2 * 1000, 0]])) / (s.M * 1000);
+  if (k === 3) return buyukluk(bilesen([[s.F1, 0], [s.F2, 0], [s.fr, 180]])) / s.m;
+  if (k === 4) return buyukluk(bilesen([[s.F, 60], [s.F, -60]])) / s.m;
+  return buyukluk(bilesen([[s.Fi, 0], [s.fr, 180]])) / s.a;
+};
+S["fiz11-kuvvet-grafik-newton-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const xs = [0, s.a0], ys = [0, s.F0]; return (ys[1] - ys[0]) / (xs[1] - xs[0]); }
+  if (k === 2) { const mK = s.F0 / s.aK, mL = s.F0 / s.aL; return mK / mL; }
+  if (k === 3) { const ivme = (s.v1 - 0) / (s.t1 - 0); return s.m * ivme; }
+  if (k === 4) { const m = (2 * s.m - s.m) / (2 - 1); return s.Fx / m; }
+  const yav = s.v0 / s.t; return yav / g;
+};
+const sistemIvme = (m1, m2, mu) => (m2 * g - mu * m1 * g) / (m1 + m2);
+S["fiz11-kuvvet-masa-makara-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return sistemIvme(s.m1, s.m2, 0);
+  if (k === 2) { const a = sistemIvme(s.m1, s.m2, 0); return s.m2 * (g - a); }
+  if (k === 3) { let lo = 0, hi = 1000; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (sistemIvme(s.m1, m, 0) < s.a) lo = m; else hi = m; } return lo; }
+  if (k === 4) return sistemIvme(s.m1, s.m2, s.mu);
+  const a = sistemIvme(s.m1, s.m2, 0); let x = 0, v = 0; const n = 100000, dt = s.t / n;
+  for (let i = 0; i < n; i++) { x += v * dt + 0.5 * a * dt * dt; v += a * dt; }
+  return x;
+};
 module.exports = S;
