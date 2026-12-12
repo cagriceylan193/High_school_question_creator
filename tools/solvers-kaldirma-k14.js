@@ -21,6 +21,8 @@ S["fiz9-kaldirma-tasan-sivi-kutlesi"] = (s) => {
 S["fiz9-kaldirma-dinamometre-hacim"] = (s) => {
   const dG = s.G - s.G2; // N
   const V = dG / (s.rs * KG * g); // m³ (kaldırma kuvvetinden)
+  if (s.kurgu === 2) return s.G - s.rs * KG * (s.V * 1e-6) * g; // N: okuma = ağırlık − taşan sıvının ağırlığı
+  if (s.kurgu === 4) return ((s.M2 - s.M1) * 1e-3) / (s.rs * KG) * 1e6; // cm³: terazi artışı = yer değiştiren sıvı kütlesi
   if (s.kurgu === 3) return Math.round((s.G / g) / V / KG * 10) / 10; // özkütle: kütle/hacim, g/cm³ (kg/m³ → g/cm³)
   return V * 1e6; // cm³
 };
@@ -60,13 +62,35 @@ S["fiz9-kaldirma-serbest-birakilan-ivme"] = (s) => {
 
 // dinamometre–derinlik: gerçek fiziksel model (ρ, V, H, ρ_sıvı) kurulur, sorulan nicelik doğrudan oradan okunur
 S["fiz9-kaldirma-dinamometre-derinlik-grafigi"] = (s) => {
-  const k = s.kurgu, A = s.V / s.H; // cm²
-  if (k === 1) return s.rc;
-  if (k === 2) return s.V;
-  if (k === 3) return A;
-  if (k === 4) return s.rs;
-  const batanHacim = A * s.h; // cm³, h < H
-  return (s.rc * s.V * 1e-3 * g) - (s.rs * KG * batanHacim * 1e-6 * g);
+  const k = s.kurgu;
+  // kaldırma kuvveti: sıvı kolonları üzerinden sayısal integral ile (x cm daldırma; A cm²)
+  const Fk = (A, x, katman) => { // katman: [[kalınlık cm, ρ g/cm³], ...] üstten alta; daldırılan x cm alttan değil, cismin altından x cm yukarı
+    let kalan = x, F = 0;
+    for (const [kal, ro] of katman) { const d = Math.min(kalan, kal); F += ro * KG * (A * 1e-4) * (d * 1e-2) * g; kalan -= d; if (kalan <= 0) break; }
+    return F;
+  };
+  if (k === 1) { // kesit alanı eğimden; tam batmada okuma
+    const A = (s.G - s.Gd) / (1 * KG * g * (s.D * 1e-2)) * 1e4; // cm²
+    return s.G - Fk(A, s.H, [[s.H, 1]]);
+  }
+  if (k === 2) { // ikinci eğimden A, sonra ρ = m/V
+    const A = ((s.G1 - s.G2) / (1 * KG * g * 3e-2)) * 1e4; // cm²
+    const m = s.G / g, V = A * 6e-6; // kg, m³
+    return m / V / KG; // g/cm³
+  }
+  if (k === 3) { // yüzme: batan yükseklik d0, ρc = ρs d0/H (tek yerde karşılaştırma: G = ρc V g ile okuma sıfır)
+    const A = 20, G = s.G, V = A * s.H * 1e-6;
+    const rcTahmin = G / (V * g) / KG; // ağırlıktan özkütle
+    const bat = Fk(A, s.d0, [[s.d0, s.rs]]);
+    return Math.abs(bat - G) < 1e-9 ? rcTahmin : NaN; // d0'da kaldırma = ağırlık tutarlıysa
+  }
+  if (k === 4) { // Fk plato = ρs V g; ρc = G / (V g)
+    const V = s.Fm / (s.rs * KG * g); // m³
+    return s.G / (V * g) / KG;
+  }
+  const H = s.v * (s.t2 - s.t1); // cm
+  const dF = s.G - s.G2; // N
+  return (dF / (1 * KG * g * H * 1e-2)) * 1e4; // cm²
 };
 
 module.exports = S;

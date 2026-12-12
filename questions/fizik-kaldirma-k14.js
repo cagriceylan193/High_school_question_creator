@@ -82,6 +82,26 @@
   const dsteps = X((w) => [
     w("Kaldırma kuvveti dinamometre farkıdır: F_k = G − G′ = {=G} − {=G2} = {=G-G2} N.", "The buoyant force is the difference of the readings: F_b = G − G′ = {=G} − {=G2} = {=G-G2} N.", "Die Auftriebskraft ist die Differenz der Anzeigen: F_A = G − G′ = {=G} − {=G2} = {=G-G2} N."),
     w("F_k = ρ_sıvı · V · g → V = F_k / (ρ_sıvı · g) = {=G-G2} / ({rs} · 10 / 1000) = {=(G-G2)*100/rs} cm³ (ρ g/cm³ → kg/m³ ve V cm³ → m³ çevrilince).", "F_b = ρ_liquid · V · g → V = F_b / (ρ_liquid · g) = {=G-G2} / ({rs} · 10 / 1000) = {=(G-G2)*100/rs} cm³ (after converting g/cm³ and cm³).", "F_A = ρ_Fl · V · g → V = F_A / (ρ_Fl · g) = {=G-G2} / ({rs} · 10 / 1000) = {=(G-G2)*100/rs} cm³ (nach Umrechnung von g/cm³ und cm³).")]);
+  // taşırma kabı + taşan sıvı kabı: cisim dinamometrede tamamen batık (okuma bilinmiyor), taşan sıvı ölçü kabında
+  const dinTasFig = (f, o) => {
+    const s = f.svg(340, 214), x = 40, y = 80, w = 100, h = 110, sy = y + h * 0.22;
+    s.add(f.tasmaKabi(x, y, w, h, { damla: true, cls: o.cls }), f.dinamometre(90, 4, ""), f.line(90, 78, 90, 138), f.cisimSekli(90, 150, 32, 32, o.kind));
+    s.add(f.text(112, 40, "? N", { a: "start", cls: "b", halo: true }), f.kapSivi(190, 154, 44, 36, 14, { kind: "tup", cls: o.cls }), f.text(212, 197, FC(f, "taşan sıvı", "overflow", "Überlauf"), { cls: "mut", size: 10 }));
+    s.add(f.text(252, 150, o.et, { a: "start", halo: true }), f.text(84, 72, o.ad, { cls: "mut", a: "end" }));
+    return s;
+  };
+  // terazi üstünde beher: ipte asılı cisim sıvıya daldırılınca terazi okuması artar (önce / sonra)
+  const terFig = (f, o) => {
+    const s = f.svg(340, 190), yt = 140, w = 80;
+    const panel = (x, lh, ok, cisim) => {
+      s.add(f.kapSivi(x, 56, w, 84, lh, { kind: "beher", cls: o.cls }), f.terazi(x, yt, w, ok));
+      if (cisim) s.add(f.line(x + w / 2, 14, x + w / 2, 96), f.cisimSekli(x + w / 2, 108, 26, 26, o.kind), f.text(x + w / 2, 8, FC(f, "ip elde tutuluyor", "string held by hand", "Faden wird gehalten"), { cls: "mut", size: 10 }));
+    };
+    panel(30, 44, o.m1 + " g", false);
+    panel(200, 44 + o.rise, o.m2 + " g", true);
+    s.add(f.text(70, 180, FC(f, "önce", "before", "vorher"), { cls: "mut" }), f.text(240, 180, FC(f, "sonra", "after", "nachher"), { cls: "mut" }));
+    return s;
+  };
   QB.add({
     id: "fiz9-kaldirma-dinamometre-hacim", subject: "fizik", topic: "kaldirma", grade: 9, level: 1,
     aile: "kaldirma-dinamometre-hacim", outcome: "FİZ.9.3.5", beceri: ["FBAB7"],
@@ -92,11 +112,16 @@
         text: X((w) => w("Demir bir bilye, bir dinamometreye asılınca havada {G} N gösteriyor; bilye özkütlesi {rs} g/cm³ olan suya tamamen daldırılınca dinamometre {G2} N gösteriyor. Bilyenin hacmi kaç cm³'tür? (g = 10 N/kg)",
           "An iron ball hung from a dynamometer reads {G} N in air; when it is completely immersed in water of density {rs} g/cm³ the dynamometer reads {G2} N. What is the volume of the ball, in cm³? (g = 10 N/kg)",
           "Eine Eisenkugel an einem Kraftmesser zeigt in Luft {G} N; vollständig in Wasser der Dichte {rs} g/cm³ getaucht, zeigt er {G2} N. Wie groß ist das Volumen der Kugel in cm³? (g = 10 N/kg)")) },
-      { vars: dvars(2.7, 1.2, [50, 100, 200]),
-        figure: (v, f) => dinFig(f, { kind: "blok", kap: "akvaryum", cls: "liq", ad: FC(f, "tuzlu su", "salt water", "Salzwasser"), G: f.n(v.G), G2: f.n(v.G2) }),
-        text: X((w) => w("Alüminyum bir blok dinamometrede havada {G} N, özkütlesi {rs} g/cm³ olan tuzlu suya tamamen batırıldığında {G2} N gösteriyor. Alüminyum bloğun hacmi kaç cm³'tür? (g = 10 N/kg)",
-          "An aluminium block reads {G} N on a dynamometer in air and {G2} N when completely immersed in salt water of density {rs} g/cm³. What is the volume of the block, in cm³? (g = 10 N/kg)",
-          "Ein Aluminiumblock zeigt am Kraftmesser in Luft {G} N und, vollständig in Salzwasser der Dichte {rs} g/cm³ getaucht, {G2} N. Wie groß ist das Volumen des Blocks in cm³? (g = 10 N/kg)")) },
+      { vars: { ...dvars(2.7, 1.2, [50, 100, 200]), mt: "1.2 * V" }, unit: "N", decimals: 2,
+        answer: "G2", distractors: ["G", "G - mt / 10", "mt / 100", "G + mt / 100"],
+        steps: X((w) => [
+          w("Taşan sıvı, cismin hacmi kadardır ve ağırlığı kaldırma kuvvetine eşittir: F_k = m·g = {=mt} g · 10 N/kg = {=mt/100} N.", "The overflow has the volume of the body and its weight equals the buoyant force: F_b = m·g = {=mt} g · 10 N/kg = {=mt/100} N.", "Der Überlauf hat das Volumen des Körpers und seine Gewichtskraft entspricht dem Auftrieb: F_A = m·g = {=mt} g · 10 N/kg = {=mt/100} N."),
+          w("Dinamometre okuması = G − F_k = {=G} − {=mt/100} = {=G2} N.", "Dynamometer reading = G − F_b = {=G} − {=mt/100} = {=G2} N.", "Anzeige des Kraftmessers = G − F_A = {=G} − {=mt/100} = {=G2} N."),
+        ]),
+        figure: (v, f) => dinTasFig(f, { kind: "blok", cls: "liq", ad: FC(f, "tuzlu su", "salt water", "Salzwasser"), et: ["m = " + f.n(v.mt) + " g"] }),
+        text: X((w) => w("Ağzına kadar tuzlu suyla dolu bir taşırma kabının üstünde, havada {G} N gösteren alüminyum bir blok dinamometreyle tamamen kabın içine daldırılıyor; taşan tuzlu su bir ölçü kabında toplanıyor ve kütlesi {mt} g çıkıyor. Blok tamamen batıkken dinamometre kaç N gösterir? (g = 10 N/kg)",
+          "An aluminium block that reads {G} N in air on a dynamometer is lowered completely into an overflow can filled to the brim with salt water; the overflow is collected in a measuring cup and has a mass of {mt} g. What does the dynamometer read with the block fully immersed, in N? (g = 10 N/kg)",
+          "Ein Aluminiumblock, der in Luft {G} N am Kraftmesser anzeigt, wird vollständig in eine randvoll mit Salzwasser gefüllte Überlaufdose getaucht; der Überlauf wird in einem Messbecher aufgefangen und hat eine Masse von {mt} g. Was zeigt der Kraftmesser bei vollständig eingetauchtem Block an, in N? (g = 10 N/kg)")) },
       { vars: dvars(8.9, 0.9, [20, 50, 100]), unit: "g/cm³", decimals: 1,
         answer: "G * rs / (G - G2)", distractors: ["(G - G2) * rs / G", "G * rs / G2", "G2 * rs / (G - G2)", "G / (G - G2)"],
         steps: X((w) => [
@@ -108,11 +133,16 @@
         text: X((w) => w("Bir kuyumcu, saf olup olmadığını anlamak için bir metal silindiri dinamometreyle tartıyor: havada {G} N, özkütlesi {rs} g/cm³ olan zeytinyağında tamamen batıkken {G2} N okuyor. Silindirin özkütlesi kaç g/cm³'tür? (g = 10 N/kg)",
           "To check whether it is pure, a jeweller weighs a metal cylinder with a dynamometer: it reads {G} N in air and {G2} N when completely immersed in olive oil of density {rs} g/cm³. What is the density of the cylinder, in g/cm³? (g = 10 N/kg)",
           "Um zu prüfen, ob er rein ist, wiegt ein Juwelier einen Metallzylinder mit einem Kraftmesser: in Luft {G} N und, vollständig in Olivenöl der Dichte {rs} g/cm³ getaucht, {G2} N. Wie groß ist die Dichte des Zylinders in g/cm³? (g = 10 N/kg)")) },
-      { vars: dvars(2.5, 0.8, [50, 100, 200]),
-        figure: (v, f) => dinFig(f, { kind: "blok", kap: "beher", cls: "liq2", ad: FC(f, "alkol", "alcohol", "Alkohol"), G: f.n(v.G), G2: f.n(v.G2) }),
-        text: X((w) => w("Laboratuvarda cam bir blok dinamometreye asılıyor: havada {G} N, özkütlesi {rs} g/cm³ olan alkole tamamen daldırılınca {G2} N okunuyor. Cam bloğun hacmi kaç cm³'tür? (g = 10 N/kg)",
-          "In a laboratory a glass block is hung from a dynamometer: it reads {G} N in air and {G2} N when completely immersed in alcohol of density {rs} g/cm³. What is the volume of the glass block, in cm³? (g = 10 N/kg)",
-          "Im Labor wird ein Glasblock an einen Kraftmesser gehängt: In Luft zeigt er {G} N und, vollständig in Alkohol der Dichte {rs} g/cm³ getaucht, {G2} N. Wie groß ist das Volumen des Glasblocks in cm³? (g = 10 N/kg)")) },
+      { vars: { p: { min: 1, max: 3 }, rs: { values: [0.8, 1, 1.25] }, V: { values: [40, 80, 120, 200] }, M1: { values: [400, 500, 600] }, M2: "M1 + rs * V" }, unit: "cm³", decimals: 0,
+        answer: "(M2 - M1) / rs", distractors: ["(M2 - M1) * rs", "M2 - M1", "M2 / rs", "(M2 - M1) / (rs * 10)"], where: ["rs * V != V"],
+        steps: X((w) => [
+          w("Cisim ipte asılı olduğundan terazinin gösterdiği artış, cismin sıvıya uyguladığı tepki kuvvetinin (kaldırma kuvvetinin tepkisi) kütle karşılığıdır: {=M2} − {=M1} = {=M2-M1} g.", "Because the body hangs from a string, the increase in the balance reading is the mass equivalent of the reaction to the buoyant force: {=M2} − {=M1} = {=M2-M1} g.", "Da der Körper an einem Faden hängt, entspricht die Zunahme der Waagenanzeige der Masse des verdrängten Wassers (Reaktion auf den Auftrieb): {=M2} − {=M1} = {=M2-M1} g."),
+          w("Bu, cismin yer değiştirdiği sıvının kütlesidir: m = ρ·V → V = {=M2-M1} / {rs} = {=(M2-M1)/rs} cm³.", "This is the mass of the displaced liquid: m = ρ·V → V = {=M2-M1} / {rs} = {=(M2-M1)/rs} cm³.", "Das ist die Masse der verdrängten Flüssigkeit: m = ρ·V → V = {=M2-M1} / {rs} = {=(M2-M1)/rs} cm³."),
+        ]),
+        figure: (v, f) => terFig(f, { kind: "tas", cls: v.rs > 1 ? "liq3" : "liq2", m1: f.n(v.M1), m2: f.n(v.M2), rise: 8 }),
+        text: X((w) => w("Bir terazinin üstündeki, özkütlesi {rs} g/cm³ olan sıvı dolu bir beher {M1} g gösteriyor. Eliyle tuttuğu ipe bağlı bir taşı, beherin dibine ve kenarlarına değmeden tamamen sıvıya daldıran bir öğrenci, terazide {M2} g okuyor (sıvı taşmıyor). Taşın hacmi kaç cm³'tür?",
+          "A beaker of liquid of density {rs} g/cm³ on a balance reads {M1} g. A student holds a stone on a string and lowers it completely into the liquid without touching the bottom or the sides, and the balance now reads {M2} g (no liquid spills). What is the volume of the stone, in cm³?",
+          "Ein Becherglas mit Flüssigkeit der Dichte {rs} g/cm³ auf einer Waage zeigt {M1} g. Ein Schüler hält einen Stein an einem Faden und taucht ihn vollständig ein, ohne Boden oder Wand zu berühren; die Waage zeigt nun {M2} g (nichts läuft über). Wie groß ist das Volumen des Steins in cm³?")) },
       { vars: dvars(1.5, 1.25, [100, 200, 400]),
         figure: (v, f) => dinFig(f, { kind: "kure", kap: "kova", cls: "liq3", ad: FC(f, "gliserin", "glycerine", "Glyzerin"), G: f.n(v.G), G2: f.n(v.G2) }),
         text: X((w) => w("Plastik bir küre dinamometreyle tartılıyor: havada {G} N, özkütlesi {rs} g/cm³ olan gliserine tamamen batırıldığında {G2} N gösteriyor. Kürenin hacmi kaç cm³'tür? (g = 10 N/kg)",
@@ -328,70 +358,84 @@
     ],
   });
 
-  // ---------- 6) fiz9-kaldirma-dinamometre-derinlik-grafigi (zor): silindir yavaşça daldırılırken dinamometre okuması ----------
-  // Okuma: G (havada) → G′ (tamamen batık, derinlik H'de); arası doğrusal. ρ_cisim, hacim, kesit alanı, sıvı özkütlesi grafikten bulunur.
+  // ---------- 6) fiz9-kaldirma-dinamometre-derinlik-grafigi (zor): daldırılan silindirde okuma / kaldırma grafiği; her kurguda farklı düzenek ve grafik ----------
+  // o: kap, cls (+cls2, lh2: ikinci katman), lh (px), ad, cy: [silindir üst y, boy px], pts, xmax, ymax, xticks, yticks, yLab, xLab, vet (hız yazısı: cisim sıvının üstünde iner)
   const grFig = (f, o) => {
-    const s = f.svg(340, 202), xmax = o.H * 1.8;
-    s.add(f.kapSivi(14, 70, 88, 100, 64, { kind: o.kap, cls: o.cls }), f.dinamometre(58, 4, ""), f.line(58, 78, 58, 88), f.cisimSekli(58, 108, 30, 40, "silindir"), f.text(58, 190, o.ad, { cls: "mut", size: 10 }));
-    s.add(f.graph({ x: 164, y: 26, w: 150, h: 112, xmax, ymax: o.G * 1.15, xticks: [o.H], yticks: o.yt, fx: (t) => f.n(t), fy: (t) => f.n(t), pts: [[0, o.G], [o.H, o.G2], [xmax, o.G2]] }));
-    s.add(f.text(168, 12, FC(f, "dinamometre okuması (N)", "dynamometer reading (N)", "Kraftmesseranzeige (N)"), { a: "start", cls: "mut", size: 10 }), f.text(240, 186, FC(f, "daldırma derinliği (cm)", "immersion depth (cm)", "Eintauchtiefe (cm)"), { cls: "mut", size: 10 }));
-    if (o.h) s.add(f.dashed(164 + 150 * o.h / xmax, 26 + 112 * (1 - o.G / (o.G * 1.15)), 164 + 150 * o.h / xmax, 138), f.text(164 + 150 * o.h / xmax, 167, "h = " + f.n(o.h), { cls: "b", size: 10 }));
+    const s = f.svg(340, 202), gx = 164, gw = 150, gy = 26, gh = 112;
+    s.add(f.kapSivi(14, 70, 88, 100, o.lh, { kind: o.kap, cls: o.cls, cls2: o.cls2, lh2: o.lh2 }), f.dinamometre(58, 4, ""), f.text(58, 190, o.ad, { cls: "mut", size: 10 }));
+    s.add(f.line(58, 78, 58, o.cy[0]), f.cisimSekli(58, o.cy[0] + o.cy[1] / 2, 30, o.cy[1], "silindir"));
+    if (o.vet) s.add(f.arrow(80, o.cy[0] + 4, 80, o.cy[0] + 26, "ln", 7), f.text(86, o.cy[0] + 14, o.vet, { a: "start", size: 10, halo: true }));
+    s.add(f.graph({ x: gx, y: gy, w: gw, h: gh, xmax: o.xmax, ymax: o.ymax, xticks: o.xticks, yticks: o.yticks, fx: (t) => f.n(t), fy: (t) => f.n(t), pts: o.pts }));
+    s.add(f.text(168, 12, o.yLab, { a: "start", cls: "mut", size: 10 }), f.text(240, 186, o.xLab, { cls: "mut", size: 10 }));
     return s;
   };
-  const GR = [[7.8, 100, 5], [2.7, 100, 5], [8.9, 50, 5], [2.7, 200, 10], [7.8, 50, 5]]; // ρ_cisim, V, H (kesit A = V/H)
-  const gv = (rs) => ({ p: { min: 1, max: 5 }, rc: tab(GR)(0), V: tab(GR)(1), H: tab(GR)(2), rs: { values: [rs] }, G: "rc * V / 100", G2: "rc * V / 100 - rs * V / 100" });
   const gSteps = (a, b) => ({ tr: [a.tr, b.tr], en: [a.en, b.en], de: [a.de, b.de] });
+  const yOku = (f) => FC(f, "dinamometre okuması (N)", "dynamometer reading (N)", "Kraftmesseranzeige (N)");
+  const xDer = (f) => FC(f, "daldırma derinliği (cm)", "immersion depth (cm)", "Eintauchtiefe (cm)");
+  // k1: cisim kaptaki sıvıdan uzun (A cm², H cm, D cm sıvı derinliği, ρ_cisim); su
+  const GK1 = [[20, 8, 4, 2.7], [25, 8, 5, 2.5], [10, 10, 6, 2.7], [20, 10, 7, 2.5], [40, 6, 3, 2.7]];
+  // k2: iki katmanlı sıvı (A, ρ_cisim); H = 6 cm, yağ (0,8) 3 cm, altında su (1)
+  const GK2 = [[25, 2.7], [20, 1.5], [40, 2.5], [30, 2]];
+  // k3: yüzen cisim (ρ_sıvı, d0 = okumanın sıfırlandığı derinlik, H)
+  const GK3 = [[1.2, 5, 10], [1, 4, 10], [0.8, 5, 8], [1.25, 4, 10]];
+  // k4: kaldırma kuvveti grafiği (ρ_sıvı, A, H, ρ_cisim)
+  const GK4 = [[0.8, 25, 8, 2], [1, 20, 10, 2.7], [1.2, 25, 10, 2.5], [1.25, 20, 8, 2.5]];
+  // k5: zaman grafiği (v cm/s, t1, t2, A, ρ_cisim); su
+  const GK5 = [[2, 3, 6, 20, 2.7], [2, 2, 5, 25, 2.5], [1, 3, 8, 20, 7.8], [2, 4, 9, 40, 2.7]];
   QB.add({
     id: "fiz9-kaldirma-dinamometre-derinlik-grafigi", subject: "fizik", topic: "kaldirma", grade: 9, level: 3,
     aile: "kaldirma-derinlik-grafik", outcome: "FİZ.9.3.5", beceri: ["FBAB7"], unit: "N",
     scenarios: [
-      { // k1 ρ_cisim
-        vars: gv(1), unit: "g/cm³", decimals: 1, answer: "rs * G / (G - G2)", distractors: ["G / G2", "G2 / (G - G2)", "(G + G2) / (G - G2)", "G - G2"],
-        figure: (v, f) => grFig(f, { kap: "beher", cls: "liq", ad: FC(f, "su", "water", "Wasser"), G: v.G, G2: v.G2, H: v.H, yt: [v.G, v.G2] }),
-        text: X((w) => w("Düzgün silindir biçimli bir cisim bir dinamometreye asılıp özkütlesi {rs} g/cm³ olan suya taban yüzeyinden başlayarak yavaşça daldırılıyor. Dinamometre okumasının daldırma derinliğiyle değişimi grafikteki gibidir. Cismin özkütlesi kaç g/cm³'tür?",
-          "A uniform cylindrical body hung from a dynamometer is lowered slowly, base first, into water of density {rs} g/cm³. The dynamometer reading versus immersion depth is shown in the graph. What is the density of the body, in g/cm³?",
-          "Ein gleichmäßiger zylindrischer Körper an einem Kraftmesser wird mit der Grundfläche voran langsam in Wasser der Dichte {rs} g/cm³ gesenkt. Die Anzeige in Abhängigkeit von der Eintauchtiefe zeigt das Diagramm. Wie groß ist die Dichte des Körpers in g/cm³?")),
+      { // k1 cisim sıvıdan uzun: grafik tam batmadan biter
+        vars: { p: { min: 1, max: 5 }, A: tab(GK1)(0), H: tab(GK1)(1), D: tab(GK1)(2), rc: tab(GK1)(3), G: "rc * A * H / 100", Gd: "rc * A * H / 100 - A * D / 100" },
+        unit: "N", decimals: 2, answer: "G - (G - Gd) * H / D", distractors: ["Gd", "G - Gd", "G - (G - Gd) * D / H", "G - (G - Gd) * H"],
+        figure: (v, f) => grFig(f, { kap: "kova", cls: "liq", lh: 5 * v.D, ad: FC(f, "su", "water", "Wasser"), cy: [170 - 5 * v.H, 5 * v.H], pts: [[0, v.G], [v.D, v.Gd]], xmax: v.D * 1.4, ymax: v.G * 1.15, xticks: [v.D], yticks: [v.G, v.Gd], yLab: yOku(f), xLab: xDer(f) }),
+        text: X((w) => w("Yüksekliği {H} cm olan düzgün silindir biçimli bir cisim dinamometreye asılıp su dolu bir kaba taban yüzeyinden başlayarak yavaşça indiriliyor; kaptaki suyun derinliği silindirin yüksekliğinden küçüktür ve silindir kabın dibine değince daldırma durduruluyor. Dinamometre okumasının daldırma derinliğiyle değişimi grafikteki gibidir. Silindir, daha derin bir kapta tamamen suya batırılsaydı dinamometre kaç N gösterirdi?",
+          "A uniform cylindrical body of height {H} cm hung from a dynamometer is lowered slowly, base first, into a container of water; the water is shallower than the cylinder is tall and lowering stops when the cylinder touches the bottom. The reading versus immersion depth is shown in the graph. What would the dynamometer read if the cylinder were fully immersed in water in a deeper container, in N?",
+          "Ein gleichmäßiger zylindrischer Körper der Höhe {H} cm an einem Kraftmesser wird mit der Grundfläche voran langsam in ein Gefäß mit Wasser gesenkt; das Wasser ist niedriger als der Zylinder hoch ist, und beim Aufsetzen auf den Boden wird das Senken gestoppt. Die Anzeige in Abhängigkeit von der Eintauchtiefe zeigt das Diagramm. Was würde der Kraftmesser anzeigen, wenn der Zylinder in einem tieferen Gefäß vollständig in Wasser getaucht wäre, in N?")),
         steps: gSteps(
-          { tr: "Grafikten: havada G = {=G} N, tamamen batıkken G′ = {=G2} N → F_k = G − G′ = {=G-G2} N. Derinlik arttıkça okuma azalır; silindir tamamen batınca ({H} cm'den sonra) sabitlenir.", en: "From the graph: G = {=G} N in air, G′ = {=G2} N fully submerged → F_b = G − G′ = {=G-G2} N. The reading falls with depth and becomes constant once the cylinder is fully submerged (beyond {H} cm).", de: "Aus dem Diagramm: G = {=G} N in Luft, G′ = {=G2} N ganz eingetaucht → F_A = G − G′ = {=G-G2} N. Die Anzeige sinkt mit der Tiefe und bleibt konstant, sobald der Zylinder ganz eintaucht (ab {H} cm)." },
-          { tr: "G/F_k = ρ_cisim·V·g / (ρ_sıvı·V·g) → ρ_cisim = {rs} · {=G} / {=G-G2} = {=rs*G/(G-G2):1} g/cm³.", en: "G/F_b = ρ_body·V·g / (ρ_liquid·V·g) → ρ_body = {rs} · {=G} / {=G-G2} = {=rs*G/(G-G2):1} g/cm³.", de: "G/F_A = ρ_Körper·V·g / (ρ_Fl·V·g) → ρ_Körper = {rs} · {=G} / {=G-G2} = {=rs*G/(G-G2):1} g/cm³." }) },
-      { // k2 hacim, tuzlu su
-        vars: gv(1.2), unit: "cm³", decimals: 0, answer: "(G - G2) * 100 / rs", distractors: ["G * 100 / rs", "(G - G2) * 10 / rs", "G2 * 100 / rs", "(G - G2) * 100"],
-        figure: (v, f) => grFig(f, { kap: "akvaryum", cls: "liq", ad: FC(f, "tuzlu su", "salt water", "Salzwasser"), G: v.G, G2: v.G2, H: v.H, yt: [v.G, v.G2] }),
-        text: X((w) => w("Düzgün silindir biçimli bir cisim dinamometreyle özkütlesi {rs} g/cm³ olan tuzlu suya yavaşça daldırılıyor; okumanın daldırma derinliğiyle değişimi grafikte verilmiştir. Silindirin hacmi kaç cm³'tür? (g = 10 N/kg)",
-          "A uniform cylindrical body on a dynamometer is lowered slowly into salt water of density {rs} g/cm³; the reading against immersion depth is given in the graph. What is the volume of the cylinder, in cm³? (g = 10 N/kg)",
-          "Ein gleichmäßiger zylindrischer Körper an einem Kraftmesser wird langsam in Salzwasser der Dichte {rs} g/cm³ gesenkt; die Anzeige in Abhängigkeit von der Eintauchtiefe zeigt das Diagramm. Wie groß ist das Volumen des Zylinders in cm³? (g = 10 N/kg)")),
+          { tr: "Okuma {D} cm derinlikte {=G} N'dan {=Gd} N'a düşmüş: her cm daldırmada kaldırma kuvveti {=(G-Gd)/D} N artar (batan hacim derinlikle orantılıdır).", en: "Over {D} cm the reading falls from {=G} N to {=Gd} N: each cm of immersion adds {=(G-Gd)/D} N of buoyant force (submerged volume is proportional to depth).", de: "Auf {D} cm fällt die Anzeige von {=G} N auf {=Gd} N: jeder cm Eintauchtiefe bringt {=(G-Gd)/D} N Auftrieb (das eingetauchte Volumen ist proportional zur Tiefe)." },
+          { tr: "Tamamen batınca derinlik {H} cm: F_k = {=(G-Gd)/D} · {H} = {=(G-Gd)*H/D} N → okuma = {=G} − {=(G-Gd)*H/D} = {=G-(G-Gd)*H/D} N.", en: "Fully immersed the depth is {H} cm: F_b = {=(G-Gd)/D} · {H} = {=(G-Gd)*H/D} N → reading = {=G} − {=(G-Gd)*H/D} = {=G-(G-Gd)*H/D} N.", de: "Ganz eingetaucht beträgt die Tiefe {H} cm: F_A = {=(G-Gd)/D} · {H} = {=(G-Gd)*H/D} N → Anzeige = {=G} − {=(G-Gd)*H/D} = {=G-(G-Gd)*H/D} N." }) },
+      { // k2 iki katmanlı sıvı (yağ üstte, su altta): iki eğimli kırılma
+        vars: { p: { min: 1, max: 4 }, A: tab(GK2)(0), rc: tab(GK2)(1), G: "rc * A * 6 / 100", G1: "rc * A * 6 / 100 - 0.8 * A * 3 / 100", G2: "rc * A * 6 / 100 - 0.8 * A * 3 / 100 - A * 3 / 100" },
+        unit: "g/cm³", decimals: 1, answer: "3 * G / (6 * (G1 - G2))", distractors: ["G / (G1 - G2)", "G / G2", "3 * G2 / (6 * (G1 - G2))", "3 * G / (6 * (G - G2))"],
+        figure: (v, f) => grFig(f, { kap: "akvaryum", cls: "liq", lh: 40, cls2: "liq2", lh2: 24, ad: FC(f, "yağ (üstte) + su", "oil (on top) + water", "Öl (oben) + Wasser"), cy: [116, 48], pts: [[0, v.G], [3, v.G1], [6, v.G2], [9, v.G2]], xmax: 9, ymax: v.G * 1.15, xticks: [3, 6], yticks: [v.G, v.G1, v.G2], yLab: yOku(f), xLab: xDer(f) }),
+        text: X((w) => w("Yüksekliği 6 cm olan düzgün silindir biçimli bir cisim dinamometreye asılıp bir kaba taban yüzeyinden başlayarak yavaşça indiriliyor. Kapta üstte kalınlığı 3 cm olan, özkütlesi 0,8 g/cm³ olan bir yağ katmanı, altında ise özkütlesi 1 g/cm³ olan su vardır. Dinamometre okumasının daldırma derinliğiyle değişimi grafikteki gibidir. Cismin özkütlesi kaç g/cm³'tür? (g = 10 N/kg)",
+          "A uniform cylindrical body of height 6 cm hung from a dynamometer is lowered slowly, base first, into a container holding a 3 cm layer of oil (density 0.8 g/cm³) on top of water (density 1 g/cm³). The reading versus immersion depth is shown in the graph. What is the density of the body, in g/cm³? (g = 10 N/kg)",
+          "Ein gleichmäßiger zylindrischer Körper der Höhe 6 cm an einem Kraftmesser wird mit der Grundfläche voran langsam in ein Gefäß gesenkt, das oben eine 3 cm dicke Ölschicht (Dichte 0,8 g/cm³) über Wasser (Dichte 1 g/cm³) enthält. Die Anzeige in Abhängigkeit von der Eintauchtiefe zeigt das Diagramm. Wie groß ist die Dichte des Körpers in g/cm³? (g = 10 N/kg)")),
         steps: gSteps(
-          { tr: "Okuma {=G} N'dan {=G2} N'a düşüp sabitlendiğine göre tamamen batık cismin kaldırma kuvveti F_k = {=G} − {=G2} = {=G-G2} N'dur.", en: "The reading falls from {=G} N to {=G2} N and then stays constant, so the buoyant force on the fully submerged body is F_b = {=G} − {=G2} = {=G-G2} N.", de: "Die Anzeige fällt von {=G} N auf {=G2} N und bleibt dann konstant; die Auftriebskraft auf den ganz eingetauchten Körper ist F_A = {=G} − {=G2} = {=G-G2} N." },
-          { tr: "F_k = ρ_sıvı·V·g → V = {=G-G2} / ({rs} · 1000 · 10) m³ = {=(G-G2)*100/rs} cm³.", en: "F_b = ρ_liquid·V·g → V = {=G-G2} / ({rs} · 1000 · 10) m³ = {=(G-G2)*100/rs} cm³.", de: "F_A = ρ_Fl·V·g → V = {=G-G2} / ({rs} · 1000 · 10) m³ = {=(G-G2)*100/rs} cm³." }) },
-      { // k3 kesit alanı
-        vars: gv(1), unit: "cm²", decimals: 0, answer: "100 * (G - G2) / (rs * H)", distractors: ["100 * (G - G2)", "10 * (G - G2) / H", "100 * (G - G2) * H", "H * 10"],
-        figure: (v, f) => grFig(f, { kap: "kova", cls: "liq", ad: FC(f, "su", "water", "Wasser"), G: v.G, G2: v.G2, H: v.H, yt: [v.G, v.G2] }),
-        text: X((w) => w("Düzgün silindir biçimli bir cisim dinamometreye asılıp özkütlesi {rs} g/cm³ olan suya taban yüzeyinden başlayarak yavaşça daldırılıyor; dinamometre okumasının daldırma derinliğiyle değişimi grafikteki gibidir. Silindirin taban alanı kaç cm²'dir? (g = 10 N/kg)",
-          "A uniform cylindrical body hung from a dynamometer is lowered slowly, base first, into water of density {rs} g/cm³; the reading against immersion depth is shown in the graph. What is the base area of the cylinder, in cm²? (g = 10 N/kg)",
-          "Ein gleichmäßiger zylindrischer Körper an einem Kraftmesser wird mit der Grundfläche voran langsam in Wasser der Dichte {rs} g/cm³ gesenkt; die Anzeige in Abhängigkeit von der Eintauchtiefe zeigt das Diagramm. Wie groß ist die Grundfläche des Zylinders in cm²? (g = 10 N/kg)")),
+          { tr: "Okuma 3 cm'den 6 cm'e kadar (suda batan 3 cm'lik kısım) {=G1} N'dan {=G2} N'a düşüyor: bu 3 cm'de ek kaldırma kuvveti {=G1-G2} N. Su için 1 g/cm³ → kesit alanı A = {=(G1-G2)*100/3} cm² (F = ρ·A·x·g).", en: "From 3 cm to 6 cm (the extra 3 cm that enters water) the reading falls from {=G1} N to {=G2} N: extra buoyancy {=G1-G2} N. For water (1 g/cm³) the base area is A = {=(G1-G2)*100/3} cm² (F = ρ·A·x·g).", de: "Von 3 cm bis 6 cm (die zusätzlichen 3 cm im Wasser) fällt die Anzeige von {=G1} N auf {=G2} N: zusätzlicher Auftrieb {=G1-G2} N. Für Wasser (1 g/cm³) ist die Grundfläche A = {=(G1-G2)*100/3} cm² (F = ρ·A·x·g)." },
+          { tr: "V = A · 6 = {=(G1-G2)*100/3*6} cm³; G = {=G} N → m = {=G*100} g. ρ = m/V = {=3*G/(6*(G1-G2)):1} g/cm³.", en: "V = A · 6 = {=(G1-G2)*100/3*6} cm³; G = {=G} N → m = {=G*100} g. ρ = m/V = {=3*G/(6*(G1-G2)):1} g/cm³.", de: "V = A · 6 = {=(G1-G2)*100/3*6} cm³; G = {=G} N → m = {=G*100} g. ρ = m/V = {=3*G/(6*(G1-G2)):1} g/cm³." }) },
+      { // k3 yüzen cisim: okuma sıfırlanıp sıfırda kalır
+        vars: { p: { min: 1, max: 4 }, rs: tab(GK3)(0), d0: tab(GK3)(1), H: tab(GK3)(2), rc: "rs * d0 / H", G: "rs * d0 / H * 20 * H / 100" },
+        unit: "g/cm³", decimals: 2, answer: "rs * d0 / H", distractors: ["rs * H / d0", "d0 / H", "rs * (H - d0) / H", "rs + d0 / H"],
+        figure: (v, f) => grFig(f, { kap: "beher", cls: "liq", lh: 64, ad: FC(f, "sıvı", "liquid", "Flüssigkeit"), cy: [106 + 5 * v.d0 - 5 * v.H, 5 * v.H], pts: [[0, v.G], [v.d0, 0], [v.d0 * 2, 0]], xmax: v.d0 * 2, ymax: v.G * 1.15, xticks: [v.d0], yticks: [v.G], yLab: yOku(f), xLab: xDer(f) }),
+        text: X((w) => w("Yüksekliği {H} cm olan düzgün silindir biçimli bir cisim dinamometreye asılıp özkütlesi {rs} g/cm³ olan bir sıvıya taban yüzeyinden başlayarak yavaşça indiriliyor. Dinamometre okuması grafikteki gibi değişiyor: belli bir derinlikte okuma sıfıra iniyor (ip gevşiyor) ve cisim yüzmeye başlıyor. Cismin özkütlesi kaç g/cm³'tür?",
+          "A uniform cylindrical body of height {H} cm hung from a dynamometer is lowered slowly, base first, into a liquid of density {rs} g/cm³. The reading changes as in the graph: at a certain depth it reaches zero (the string goes slack) and the body starts to float. What is the density of the body, in g/cm³?",
+          "Ein gleichmäßiger zylindrischer Körper der Höhe {H} cm an einem Kraftmesser wird mit der Grundfläche voran langsam in eine Flüssigkeit der Dichte {rs} g/cm³ gesenkt. Die Anzeige ändert sich wie im Diagramm: Bei einer bestimmten Tiefe erreicht sie null (das Seil wird schlaff) und der Körper beginnt zu schwimmen. Wie groß ist die Dichte des Körpers in g/cm³?")),
         steps: gSteps(
-          { tr: "Okuma {H} cm derinlikte sabitlendiğine göre silindirin yüksekliği {H} cm'dir. F_k = {=G} − {=G2} = {=G-G2} N → V = F_k/(ρ_sıvı·g) = {=(G-G2)*100/rs} cm³.", en: "The reading becomes constant at {H} cm, so the cylinder's height is {H} cm. F_b = {=G} − {=G2} = {=G-G2} N → V = F_b/(ρ_liquid·g) = {=(G-G2)*100/rs} cm³.", de: "Die Anzeige wird bei {H} cm konstant, die Höhe des Zylinders beträgt also {H} cm. F_A = {=G} − {=G2} = {=G-G2} N → V = F_A/(ρ_Fl·g) = {=(G-G2)*100/rs} cm³." },
-          { tr: "Taban alanı A = V/h = {=(G-G2)*100/rs} / {H} = {=100*(G-G2)/(rs*H)} cm².", en: "Base area A = V/h = {=(G-G2)*100/rs} / {H} = {=100*(G-G2)/(rs*H)} cm².", de: "Grundfläche A = V/h = {=(G-G2)*100/rs} / {H} = {=100*(G-G2)/(rs*H)} cm²." }) },
-      { // k4 sıvının özkütlesi (ρ_cisim verilir)
-        vars: { p: { min: 1, max: 4 }, rc: tab([[2.5], [2.7], [5], [2.7]])(0), rs: tab([[0.8], [1.2], [1.25], [0.9]])(0), V: { values: [100] }, H: tab([[5], [5], [5], [10]])(0), G: "rc * V / 100", G2: "rc * V / 100 - rs * V / 100" },
-        unit: "g/cm³", decimals: 2, answer: "rc * (G - G2) / G", distractors: ["(G - G2) / G", "rc * G / (G - G2)", "rc * G2 / G", "G / G2"],
-        figure: (v, f) => grFig(f, { kap: "beher", cls: "liq3", ad: FC(f, "bilinmeyen sıvı", "unknown liquid", "unbekannte Flüssigkeit"), G: v.G, G2: v.G2, H: v.H, yt: [v.G, v.G2] }),
-        text: X((w) => w("Özkütlesi {rc} g/cm³ olan düzgün silindir biçimli bir cisim dinamometreye asılıp bilinmeyen bir sıvıya taban yüzeyinden başlayarak yavaşça daldırılıyor; dinamometre okumasının daldırma derinliğiyle değişimi grafikteki gibidir. Sıvının özkütlesi kaç g/cm³'tür?",
-          "A uniform cylindrical body of density {rc} g/cm³ hung from a dynamometer is lowered slowly, base first, into an unknown liquid; the reading against immersion depth is shown in the graph. What is the density of the liquid, in g/cm³?",
-          "Ein gleichmäßiger zylindrischer Körper der Dichte {rc} g/cm³ an einem Kraftmesser wird mit der Grundfläche voran langsam in eine unbekannte Flüssigkeit gesenkt; die Anzeige in Abhängigkeit von der Eintauchtiefe zeigt das Diagramm. Wie groß ist die Dichte der Flüssigkeit in g/cm³?")),
+          { tr: "Okuma {d0} cm derinlikte sıfır oluyor: cisim yüzüyor, kaldırma kuvveti ağırlığa eşit ve batan kısmın yüksekliği {d0} cm.", en: "The reading reaches zero at a depth of {d0} cm: the body floats, the buoyant force equals the weight, and the submerged height is {d0} cm.", de: "Die Anzeige erreicht bei {d0} cm Tiefe null: Der Körper schwimmt, der Auftrieb gleicht der Gewichtskraft und die eingetauchte Höhe beträgt {d0} cm." },
+          { tr: "ρ_cisim · A · {H} · g = ρ_sıvı · A · {d0} · g → ρ_cisim = {rs} · {d0} / {H} = {=rs*d0/H:2} g/cm³.", en: "ρ_body · A · {H} · g = ρ_liquid · A · {d0} · g → ρ_body = {rs} · {d0} / {H} = {=rs*d0/H:2} g/cm³.", de: "ρ_Körper · A · {H} · g = ρ_Fl · A · {d0} · g → ρ_Körper = {rs} · {d0} / {H} = {=rs*d0/H:2} g/cm³." }) },
+      { // k4 y ekseni kaldırma kuvveti (yükselen grafik)
+        vars: { p: { min: 1, max: 4 }, rs: tab(GK4)(0), A: tab(GK4)(1), H: tab(GK4)(2), rc: tab(GK4)(3), Fm: "rs * A * H / 100", G: "rc * A * H / 100" },
+        unit: "g/cm³", decimals: 2, answer: "rs * G / Fm", distractors: ["rs * Fm / G", "G / Fm", "rs * (G - Fm) / Fm", "rs * G / (G - Fm)"],
+        figure: (v, f) => grFig(f, { kap: "akvaryum", cls: "liq3", lh: 64, ad: FC(f, "sıvı", "liquid", "Flüssigkeit"), cy: [76, 5 * v.H], pts: [[0, 0], [v.H, v.Fm], [v.H * 1.6, v.Fm]], xmax: v.H * 1.6, ymax: v.Fm * 1.3, xticks: [v.H], yticks: [v.Fm], yLab: FC(f, "kaldırma kuvveti (N)", "buoyant force (N)", "Auftriebskraft (N)"), xLab: xDer(f) }),
+        text: X((w) => w("Ağırlığı {G} N olan düzgün silindir biçimli bir cisim dinamometreye asılıp özkütlesi {rs} g/cm³ olan bir sıvıya taban yüzeyinden başlayarak yavaşça daldırılıyor. Cisme etki eden kaldırma kuvvetinin daldırma derinliğiyle değişimi grafikteki gibidir. Cismin özkütlesi kaç g/cm³'tür?",
+          "A uniform cylindrical body of weight {G} N hung from a dynamometer is lowered slowly, base first, into a liquid of density {rs} g/cm³. The buoyant force on the body versus immersion depth is shown in the graph. What is the density of the body, in g/cm³?",
+          "Ein gleichmäßiger zylindrischer Körper der Gewichtskraft {G} N an einem Kraftmesser wird mit der Grundfläche voran langsam in eine Flüssigkeit der Dichte {rs} g/cm³ getaucht. Die Auftriebskraft in Abhängigkeit von der Eintauchtiefe zeigt das Diagramm. Wie groß ist die Dichte des Körpers in g/cm³?")),
         steps: gSteps(
-          { tr: "Grafikten G = {=G} N ve tamamen batıkken G′ = {=G2} N; F_k = G − G′ = {=G-G2} N.", en: "From the graph G = {=G} N and G′ = {=G2} N when fully submerged; F_b = G − G′ = {=G-G2} N.", de: "Aus dem Diagramm G = {=G} N und G′ = {=G2} N ganz eingetaucht; F_A = G − G′ = {=G-G2} N." },
-          { tr: "F_k/G = ρ_sıvı/ρ_cisim → ρ_sıvı = {rc} · {=G-G2} / {=G} = {=rc*(G-G2)/G:2} g/cm³.", en: "F_b/G = ρ_liquid/ρ_body → ρ_liquid = {rc} · {=G-G2} / {=G} = {=rc*(G-G2)/G:2} g/cm³.", de: "F_A/G = ρ_Fl/ρ_Körper → ρ_Fl = {rc} · {=G-G2} / {=G} = {=rc*(G-G2)/G:2} g/cm³." }) },
-      { // k5 ara değer: h derinliğinde okuma
-        vars: { p: { min: 1, max: 4 }, rc: tab([[7.8], [2.7], [2.7], [7.8]])(0), V: tab([[100], [100], [200], [50]])(0), H: tab([[5], [5], [10], [5]])(0), h: tab([[2], [4], [3], [2]])(0), rs: { values: [1] }, G: "rc * V / 100", G2: "rc * V / 100 - rs * V / 100" },
-        unit: "N", decimals: 2, answer: "G - (G - G2) * h / H", distractors: ["G2", "G - G2", "G - h", "G2 + (G - G2) * h / H"],
-        figure: (v, f) => grFig(f, { kap: "havuz", cls: "liq", ad: FC(f, "su", "water", "Wasser"), G: v.G, G2: v.G2, H: v.H, h: v.h, yt: [v.G, v.G2] }),
-        text: X((w) => w("Düzgün silindir biçimli bir cisim dinamometreye asılıp suya taban yüzeyinden başlayarak yavaşça daldırılıyor; dinamometre okumasının daldırma derinliğiyle değişimi grafikteki gibidir. Daldırma derinliği h = {h} cm olduğu anda dinamometre kaç N gösterir?",
-          "A uniform cylindrical body hung from a dynamometer is lowered slowly, base first, into water; the reading against immersion depth is shown in the graph. What does the dynamometer read at the moment the immersion depth is h = {h} cm, in N?",
-          "Ein gleichmäßiger zylindrischer Körper an einem Kraftmesser wird mit der Grundfläche voran langsam in Wasser gesenkt; die Anzeige in Abhängigkeit von der Eintauchtiefe zeigt das Diagramm. Was zeigt der Kraftmesser in dem Moment, in dem die Eintauchtiefe h = {h} cm beträgt, in N?")),
+          { tr: "Kaldırma kuvveti derinlikle artıp cisim tamamen batınca ({H} cm'den sonra) sabitleniyor: F_k = {=Fm} N.", en: "The buoyant force increases with depth and becomes constant once the body is fully submerged (after {H} cm): F_b = {=Fm} N.", de: "Die Auftriebskraft nimmt mit der Tiefe zu und bleibt konstant, sobald der Körper ganz eingetaucht ist (ab {H} cm): F_A = {=Fm} N." },
+          { tr: "G/F_k = ρ_cisim/ρ_sıvı → ρ_cisim = {rs} · {=G} / {=Fm} = {=rs*G/Fm:2} g/cm³.", en: "G/F_b = ρ_body/ρ_liquid → ρ_body = {rs} · {=G} / {=Fm} = {=rs*G/Fm:2} g/cm³.", de: "G/F_A = ρ_Körper/ρ_Fl → ρ_Körper = {rs} · {=G} / {=Fm} = {=rs*G/Fm:2} g/cm³." }) },
+      { // k5 x ekseni zaman: cisim sabit hızla iniyor
+        vars: { p: { min: 1, max: 4 }, v: tab(GK5)(0), t1: tab(GK5)(1), t2: tab(GK5)(2), A: tab(GK5)(3), rc: tab(GK5)(4), G: "rc * A * v * (t2 - t1) / 100", G2: "rc * A * v * (t2 - t1) / 100 - A * v * (t2 - t1) / 100" },
+        unit: "cm²", decimals: 0, answer: "(G - G2) * 100 / (v * (t2 - t1))", distractors: ["(G - G2) * 100 / (t2 - t1)", "(G - G2) * 100 / v", "(G - G2) * 10 / (v * (t2 - t1))", "G * 100 / (v * (t2 - t1))"],
+        figure: (v, f) => grFig(f, { kap: "havuz", cls: "liq", lh: 64, ad: FC(f, "su", "water", "Wasser"), cy: [60, 5 * v.v * (v.t2 - v.t1)], vet: f.n(v.v) + " cm/s", pts: [[0, v.G], [v.t1, v.G], [v.t2, v.G2], [v.t2 * 1.4, v.G2]], xmax: v.t2 * 1.4, ymax: v.G * 1.15, xticks: [v.t1, v.t2], yticks: [v.G, v.G2], yLab: yOku(f), xLab: FC(f, "zaman (s)", "time (s)", "Zeit (s)") }),
+        text: X((w) => w("Düzgün silindir biçimli bir cisim dinamometreye asılıp su dolu bir kabın üstünden sabit {v} cm/s hızla aşağı indiriliyor (taban yüzeyi önde). Dinamometre okumasının zamanla değişimi grafikteki gibidir. Silindirin taban alanı kaç cm²'dir? (suyun özkütlesi 1 g/cm³, g = 10 N/kg)",
+          "A uniform cylindrical body hung from a dynamometer is lowered at a constant {v} cm/s into a container of water from above (base first). The reading versus time is shown in the graph. What is the base area of the cylinder, in cm²? (density of water 1 g/cm³, g = 10 N/kg)",
+          "Ein gleichmäßiger zylindrischer Körper an einem Kraftmesser wird mit konstant {v} cm/s von oben in ein Gefäß mit Wasser gesenkt (Grundfläche voran). Die Anzeige in Abhängigkeit von der Zeit zeigt das Diagramm. Wie groß ist die Grundfläche des Zylinders in cm²? (Dichte von Wasser 1 g/cm³, g = 10 N/kg)")),
         steps: gSteps(
-          { tr: "Silindir yalnız {H} cm'e kadar kısmen batıktır; bu aralıkta batan hacim, dolayısıyla kaldırma kuvveti derinlikle doğru orantılıdır. Tamamen batıkken F_k = {=G} − {=G2} = {=G-G2} N.", en: "The cylinder is partly submerged only up to {H} cm; there the submerged volume, and so the buoyant force, is proportional to the depth. Fully submerged, F_b = {=G} − {=G2} = {=G-G2} N.", de: "Der Zylinder ist nur bis {H} cm teilweise eingetaucht; dort sind das eingetauchte Volumen und damit der Auftrieb proportional zur Tiefe. Ganz eingetaucht ist F_A = {=G} − {=G2} = {=G-G2} N." },
-          { tr: "h = {h} cm'de F_k = {=G-G2} · {h}/{H} = {=(G-G2)*h/H} N → okuma = {=G} − {=(G-G2)*h/H} = {=G-(G-G2)*h/H} N.", en: "At h = {h} cm, F_b = {=G-G2} · {h}/{H} = {=(G-G2)*h/H} N → reading = {=G} − {=(G-G2)*h/H} = {=G-(G-G2)*h/H} N.", de: "Bei h = {h} cm ist F_A = {=G-G2} · {h}/{H} = {=(G-G2)*h/H} N → Anzeige = {=G} − {=(G-G2)*h/H} = {=G-(G-G2)*h/H} N." }) },
+          { tr: "Okuma {t1} s'de düşmeye başlıyor (cisim suya değiyor), {t2} s'de sabitleniyor (tamamen batık): daldırma süresi {=t2-t1} s → yükseklik H = {v} · {=t2-t1} = {=v*(t2-t1)} cm.", en: "The reading starts to fall at {t1} s (the body touches the water) and becomes constant at {t2} s (fully submerged): immersion time {=t2-t1} s → height H = {v} · {=t2-t1} = {=v*(t2-t1)} cm.", de: "Die Anzeige beginnt bei {t1} s zu fallen (Körper berührt das Wasser) und wird bei {t2} s konstant (ganz eingetaucht): Eintauchzeit {=t2-t1} s → Höhe H = {v} · {=t2-t1} = {=v*(t2-t1)} cm." },
+          { tr: "F_k = {=G} − {=G2} = {=G-G2} N = ρ·A·H·g → A = {=G-G2} / (1000 · {=v*(t2-t1)/100} · 10) m² → A = {=(G-G2)*100/(v*(t2-t1))} cm².", en: "F_b = {=G} − {=G2} = {=G-G2} N = ρ·A·H·g → A = {=(G-G2)*100/(v*(t2-t1))} cm².", de: "F_A = {=G} − {=G2} = {=G-G2} N = ρ·A·H·g → A = {=(G-G2)*100/(v*(t2-t1))} cm²." }) },
     ],
   });
 
