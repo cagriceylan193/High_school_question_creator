@@ -33,12 +33,12 @@
   }
 
   // ---- şekil: taşırma kabı + ölçü silindiri (taşan sıvı) ----
-  // o: {cls, obj: {kind, cx, cy, w, h, et} | [..], cyl: {max, adim, ince, v (okuma; yoksa bilinmiyor), cls}, not: [[yazı, x, y]]}
+  // o: {cls, obj: {kind, cx, cy, w, h, et} | [..], cyl: {max, adim, ince, v (okuma; yoksa bilinmiyor), dolu (okumasız sıvı düzeyi), cls}, not: [[yazı, x, y]]}
   function tasFig(f, o) {
     const s = f.svg(340, 200), cls = o.cls || "liq", cy = o.cyl || {};
     s.add(f.tasmaKabi(30, 22, 100, 74, { cls, damla: true }), f.ground(18, 142, 96));
     for (const b of [].concat(o.obj || [])) s.add(f.cisimSekli(b.cx, b.cy, b.w, b.h, b.kind, { et: b.et }));
-    s.add(f.olcuSilindiri(128, 186, 44, 76, { max: cy.max || 120, adim: cy.adim || 50, ince: cy.ince || 10, kat: cy.v ? [{ v: cy.v, cls: cy.cls || cls }] : [], okuma: cy.v ? [{ v: cy.v, et: f.$(cy.var) + " cm³" }] : [] }), f.ground(110, 192, 186));
+    s.add(f.olcuSilindiri(128, 186, 44, 76, { max: cy.max || 120, adim: cy.adim || 50, ince: cy.ince || 10, kat: cy.v || cy.dolu ? [{ v: cy.v || cy.dolu, cls: cy.cls || cls }] : [], okuma: cy.v ? [{ v: cy.v, et: f.$(cy.var) + " cm³" }] : [] }), f.ground(110, 192, 186));
     (o.not || []).forEach(([t, x, y]) => s.add(f.text(x, y, t, { a: "start", halo: true })));
     return s;
   }
@@ -641,7 +641,7 @@
           vars: { a: { values: [3, 4, 5] }, d: { values: [0.8, 0.9, 1.2, 1.5] }, mt: "d * a * a * a" },
           answer: "d",
           distractors: ["(a * a * a) / mt", "mt / (a * a)", "mt / (6 * a * a)", "mt / (3 * a * a)"],
-          figure: (v, f) => tasFig(f, { cls: "liq2", obj: { cx: 80, cy: 94 - (6 * v.a + 4) / 2, w: 6 * v.a + 4, h: 6 * v.a + 4, kind: "blok" }, not: [["a = " + f.$("a") + " cm", 188, 60], [FC(f, "taşan sıvı:", "overflow:", "Überlauf:"), 188, 120], [f.$("mt") + " g", 188, 138]] }),
+          figure: (v, f) => tasFig(f, { cls: "liq2", obj: { cx: 80, cy: 94 - (6 * v.a + 4) / 2, w: 6 * v.a + 4, h: 6 * v.a + 4, kind: "blok" }, cyl: { max: 150, dolu: v.a * v.a * v.a }, not: [["a = " + f.$("a") + " cm", 188, 60], [FC(f, "taşan sıvı:", "overflow:", "Überlauf:"), 188, 120], [f.$("mt") + " g", 188, 138]] }),
           text: X((w) => w("Ağzına kadar özkütlesi bilinmeyen bir sıvıyla dolu bir taşırma kabına, kenar uzunluğu a = {a} cm olan küp biçimli bir demir parça bırakılıyor; parça dibe batıyor. Taşan sıvı toplanıp tartılıyor ve kütlesi {mt} g bulunuyor. Sıvının özkütlesi kaç g/cm³'tür?",
             "An overflow can is filled to the spout with a liquid of unknown density. An iron cube of edge a = {a} cm is placed in it and sinks to the bottom. The liquid that overflows is collected and weighed; its mass is {mt} g. What is the density of the liquid, in g/cm³?",
             "Ein Überlaufgefäß ist bis zur Tülle mit einer Flüssigkeit unbekannter Dichte gefüllt. Ein Eisenwürfel mit der Kantenlänge a = {a} cm wird hineingelegt und sinkt auf den Boden. Die übergelaufene Flüssigkeit wird aufgefangen und gewogen; ihre Masse ist {mt} g. Wie groß ist die Dichte der Flüssigkeit, in g/cm³?")),
