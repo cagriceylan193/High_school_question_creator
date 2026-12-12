@@ -474,6 +474,69 @@
     ],
   });
 
+  // ---------- Aile "isi-hal-degisimi" (kolay): hâl değiştirme sıcaklığında Q = m·L (sıcaklık sabit kalır) ----------
+  QB.add({
+    id: "fiz9-isi-hal-degisimi-q-kolay", subject: "fizik", topic: "isi", grade: 9, level: 1,
+    aile: "isi-hal-degisimi",
+    unit: "kJ", decimals: 1,
+    steps: X((w) => [
+      w("Hâl değiştirme sıcaklığındaki saf bir madde hâl değiştirirken sıcaklığı sabit kalır; alınan ya da verilen ısı Q = m·L'dir (L: hâl değiştirme ısısı, J/g). m g, L J/g ise Q J çıkar; 1 kJ = 1000 J.",
+        "While a pure substance at its transition temperature changes state, its temperature stays constant; the heat absorbed or released is Q = m·L (L: latent heat, J/g). With m in g and L in J/g, Q is in J; 1 kJ = 1000 J.",
+        "Ändert ein reiner Stoff bei seiner Umwandlungstemperatur den Aggregatzustand, bleibt seine Temperatur konstant; die aufgenommene oder abgegebene Wärme ist Q = m·L (L: Umwandlungswärme, J/g). Mit m in g und L in J/g erhält man Q in J; 1 kJ = 1000 J."),
+      w("{if:kurgu == 1|Q = m·L_e = {m} · 334 = {=m*334} J = {Q:1} kJ.|{if:kurgu == 2|Q = m·L_b = {m} · 2260 = {=m*2260} J = {Q:2} kJ.|{if:kurgu == 3|Q = m·L_e = {m} · 25 = {=m*25} J = {Q:2} kJ.|{if:kurgu == 4|L = Q / m = {=Q*1000:0} J / {m} g = {L} J/g.|m = Q / L_e = {=Q*1000:0} J / 334 J/g = {m} g.}}}}",
+        "{if:kurgu == 1|Q = m·L_f = {m} · 334 = {=m*334} J = {Q:1} kJ.|{if:kurgu == 2|Q = m·L_v = {m} · 2260 = {=m*2260} J = {Q:2} kJ.|{if:kurgu == 3|Q = m·L_f = {m} · 25 = {=m*25} J = {Q:2} kJ.|{if:kurgu == 4|L = Q / m = {=Q*1000:0} J / {m} g = {L} J/g.|m = Q / L_f = {=Q*1000:0} J / 334 J/g = {m} g.}}}}",
+        "{if:kurgu == 1|Q = m·L_s = {m} · 334 = {=m*334} J = {Q:1} kJ.|{if:kurgu == 2|Q = m·L_v = {m} · 2260 = {=m*2260} J = {Q:2} kJ.|{if:kurgu == 3|Q = m·L_s = {m} · 25 = {=m*25} J = {Q:2} kJ.|{if:kurgu == 4|L = Q / m = {=Q*1000:0} J / {m} g = {L} J/g.|m = Q / L_s = {=Q*1000:0} J / 334 J/g = {m} g.}}}}"),
+      w("(Sık hatalar: hâl değişirken de m·c·ΔT hesaplamak; erime ile buharlaşma ısısını karıştırmak; J ile kJ'yi karıştırmak.)", "(Common mistakes: also computing m·c·ΔT during the change of state; mixing up melting and vaporisation heats; confusing J and kJ.)", "(Häufige Fehler: beim Zustandswechsel zusätzlich m·c·ΔT rechnen; Schmelz- und Verdampfungswärme verwechseln; J und kJ verwechseln.)"),
+    ]),
+    scenarios: [
+      { // k1 buz erir (0 °C)
+        vars: { m: { values: [100, 150, 200, 300, 400, 500, 600] }, Q: "0.334 * m" },
+        where: DW("Q", ["2.26 * m", "Q * 1000", "Q / 1000", "Q / 10"], [ex("Q", 1)]),
+        unit: "kJ", decimals: 1, answer: "Q", distractors: ["2.26 * m", "Q * 1000", "Q / 1000", "Q / 10"],
+        figure: (v, f) => { const s = f.svg(300, 170); s.add(f.isiKap(60, 46, 100, 70, "kalorimetre", { sivi: 0.45, buz: 4, kapak: false }), f.isitici(70, 130, 80, "plaka"), f.text(110, 30, v.m + " g " + FC(f, "buz, 0 °C", "ice, 0 °C", "Eis, 0 °C"), { halo: true }), f.text(232, 70, FC(f, "tamamı erir", "melts completely", "schmilzt vollständig"), { size: 11, halo: true }), f.text(232, 96, "0 °C → 0 °C", { halo: true })); return s; },
+        text: X((w) => w("0 °C'deki {m} g buzun tamamı, sıcaklığı değişmeden 0 °C'deki suya dönüşecek biçimde eritiliyor. Buzun erime ısısı 334 J/g olduğuna göre buza verilmesi gereken ısı kaç kJ'dür?",
+          "All of {m} g of ice at 0 °C is melted into water at 0 °C without any change in temperature. If the latent heat of fusion of ice is 334 J/g, how much heat, in kJ, must be given to the ice?",
+          "{m} g Eis von 0 °C werden vollständig zu Wasser von 0 °C geschmolzen, ohne dass sich die Temperatur ändert. Die Schmelzwärme von Eis beträgt 334 J/g. Wie viel Wärme in kJ muss dem Eis zugeführt werden?")),
+      },
+      { // k2 kaynayan su buharlaşır (100 °C)
+        vars: { m: { values: [50, 100, 150, 200, 250, 300] }, Q: "2.26 * m" },
+        where: DW("Q", ["0.334 * m", "Q * 1000", "Q / 1000", "Q / 10"], [ex("Q", 2)]),
+        unit: "kJ", decimals: 2, answer: "Q", distractors: ["0.334 * m", "Q * 1000", "Q / 1000", "Q / 10"],
+        figure: (v, f) => { const s = f.svg(300, 170); s.add(f.isiKap(50, 62, 100, 50, "tencere", { sivi: 0.6, kapak: false }), f.buhar(100, 52, 3, 30), f.isitici(54, 124, 92, "ocak"), f.text(100, 82, v.m + " g", { halo: true }), f.text(232, 70, "100 °C", { halo: true }), f.text(232, 96, FC(f, "tamamı buharlaşır", "evaporates completely", "verdampft vollständig"), { size: 11, halo: true })); return s; },
+        text: X((w) => w("Ocak üzerindeki tencerede kaynama sıcaklığında (100 °C) bulunan {m} g suyun tamamı buharlaştırılıyor. Suyun buharlaşma ısısı 2260 J/g olduğuna göre suya verilen ısı kaç kJ'dür?",
+          "All of {m} g of water at its boiling point (100 °C) in a pan on a stove is evaporated. If the latent heat of vaporisation of water is 2260 J/g, how much heat, in kJ, is given to the water?",
+          "{m} g Wasser am Siedepunkt (100 °C) in einem Topf auf dem Herd werden vollständig verdampft. Die Verdampfungswärme von Wasser beträgt 2260 J/g. Wie viel Wärme in kJ wird dem Wasser zugeführt?")),
+      },
+      { // k3 kurşun erime noktasında (327 °C), L = 25 J/g
+        vars: { m: { values: [200, 400, 500, 600, 800, 1000] }, Q: "0.025 * m" },
+        where: DW("Q", ["Q * 10", "Q / 10", "Q * 1000", "Q / 1000"], [ex("Q", 2)]),
+        unit: "kJ", decimals: 2, answer: "Q", distractors: ["Q * 10", "Q / 10", "Q * 1000", "Q / 1000"],
+        figure: (v, f) => { const s = f.svg(300, 170); s.add(f.isiKap(70, 56, 80, 56, "fincan", { sivi: 0.55, cls: "liq2" }), f.isitici(70, 124, 80, "ocak"), f.text(110, 36, FC(f, "kurşun", "lead", "Blei") + " " + v.m + " g", { halo: true }), f.text(232, 70, "327 °C", { halo: true }), f.text(232, 96, FC(f, "erime sıcaklığı", "melting point", "Schmelzpunkt"), { size: 11, halo: true })); return s; },
+        text: X((w) => w("Bir döküm atölyesinde erime sıcaklığına (327 °C) kadar ısıtılmış {m} g katı kurşun, aynı sıcaklıkta sıvı kurşuna dönüştürülüyor. Kurşunun erime ısısı 25 J/g olduğuna göre bu hâl değişimi için gereken ısı kaç kJ'dür?",
+          "In a foundry, {m} g of solid lead already heated to its melting point (327 °C) is turned into liquid lead at the same temperature. If the latent heat of fusion of lead is 25 J/g, how much heat, in kJ, does this change of state need?",
+          "In einer Gießerei werden {m} g festes Blei, bereits auf den Schmelzpunkt (327 °C) erhitzt, bei gleicher Temperatur zu flüssigem Blei. Die Schmelzwärme von Blei beträgt 25 J/g. Wie viel Wärme in kJ braucht dieser Zustandswechsel?")),
+      },
+      { // k4 bilinmeyen madde: hâl değişimi ısısı L
+        vars: { m: { values: [100, 200, 250, 400, 500] }, L: { values: [25, 50, 100, 150, 200, 250] }, Q: "L * m / 1000" },
+        where: DW("L", ["Q / m", "Q * m", "1000 * Q * m", "m / Q"], [ex("Q", 2)]),
+        unit: "J/g", decimals: 0, answer: "L", distractors: ["Q / m", "Q * m", "1000 * Q * m", "m / Q"],
+        figure: (v, f) => { const s = f.svg(300, 160); s.add(f.isiKap(60, 56, 100, 56, "blok", { etiket: "" }), f.isitici(100, 124, 40, "lamba"), f.text(110, 99, "X, " + v.m + " g", { halo: true }), f.text(110, 36, FC(f, "erime sıcaklığında", "at its melting point", "am Schmelzpunkt"), { size: 11, halo: true }), f.text(232, 70, "Q = " + f.n(v.Q) + " kJ", { halo: true }), f.text(232, 96, "L = ?", { halo: true })); return s; },
+        text: X((w) => w("Erime sıcaklığında bulunan {m} g'lık katı bir X maddesinin tamamını aynı sıcaklıkta sıvıya dönüştürmek için {Q} kJ ısı veriliyor. X maddesinin erime ısısı kaç J/g'dır?",
+          "{Q} kJ of heat is supplied to turn all of a {m} g solid sample of substance X, at its melting point, into liquid at the same temperature. What is the latent heat of fusion of X, in J/g?",
+          "Um eine feste Probe des Stoffes X von {m} g am Schmelzpunkt vollständig bei gleicher Temperatur zu verflüssigen, werden {Q} kJ Wärme zugeführt. Wie groß ist die Schmelzwärme von X in J/g?")),
+      },
+      { // k5 ters: erimiş buz kütlesi
+        vars: { m: { values: [100, 150, 200, 300, 400, 500, 600] }, Q: "0.334 * m" },
+        where: DW("m", ["Q * 1000 / 2260", "Q * 334", "Q / 334", "Q"], [ex("Q", 1)]),
+        unit: "g", decimals: 0, answer: "m", distractors: ["Q * 1000 / 2260", "Q * 334", "Q / 334", "Q"],
+        figure: (v, f) => { const s = f.svg(300, 160); s.add(f.isiKap(60, 40, 90, 74, "beher", { sivi: 0.5, buz: 3 }), f.isitici(78, 50, 54, "daldirma"), f.text(105, 134, "0 °C", { halo: true }), f.text(232, 62, "Q = " + f.n(v.Q) + " kJ", { halo: true }), f.text(232, 90, "m = ?", { halo: true })); return s; },
+        text: X((w) => w("0 °C'deki buz–su karışımına daldırma ısıtıcı ile {Q} kJ ısı veriliyor ve karışımın sıcaklığı değişmiyor. Buzun erime ısısı 334 J/g olduğuna göre kaç g buz erimiştir? (Çevreyle ısı alışverişi ihmal edilecek.)",
+          "{Q} kJ of heat is supplied by an immersion heater to an ice–water mixture at 0 °C and the temperature of the mixture does not change. If the latent heat of fusion of ice is 334 J/g, how many g of ice have melted? (Heat exchange with the surroundings is neglected.)",
+          "Einem Eis-Wasser-Gemisch von 0 °C werden mit einem Tauchsieder {Q} kJ Wärme zugeführt, und die Temperatur des Gemischs ändert sich nicht. Die Schmelzwärme von Eis beträgt 334 J/g. Wie viel g Eis sind geschmolzen? (Wärmeaustausch mit der Umgebung wird vernachlässigt.)")),
+      },
+    ],
+  });
+
 
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

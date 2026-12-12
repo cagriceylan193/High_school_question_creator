@@ -828,4 +828,5 @@ QB.curriculum({
   "fiz10-elektrostatik-yuk-korunumu-kolay": 0,  // elektriklenme Maarif programında yok (TYT)
   "fiz10-elektrostatik-ozdes-kure-ortak-kolay": 0,  // elektriklenme Maarif programında yok (TYT)
   "fiz9-isi-ozisi-q-kolay": 9,  // FİZ.9.4.2 ısı, öz ısı, ısı sığası ve sıcaklık farkı
+  "fiz9-isi-hal-degisimi-q-kolay": 9,  // FİZ.9.4.3 hâl değiştirme ısısı
 });

@@ -90,4 +90,15 @@ S["fiz9-isi-ozisi-q-kolay"] = (s) => {
   return s.C * (s.T2 - s.T1) / 1000;                                                // C·ΔT, kJ
 };
 
+// ---- 9 ısı: hâl değişimi — gram gram ilerleyerek (her gram için L joule); bilinmeyen için ısıyı gram gram harcar ----
+const gramGram = (m, L) => { let q = 0; for (let g = 0; g < m; g++) q += L; return q; }; // J
+S["fiz9-isi-hal-degisimi-q-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return gramGram(s.m, 334) / 1000;
+  if (k === 2) return gramGram(s.m, 2260) / 1000;
+  if (k === 3) return gramGram(s.m, 25) / 1000;
+  if (k === 4) { let L = 0; while (gramGram(s.m, L) < s.Q * 1000 - 1e-6) L += 1; return L; } // L'yi 1 J/g adımlarla artırarak bul
+  let kalan = s.Q * 1000, g = 0; while (kalan > 1e-6) { kalan -= 334; g += 1; } return g; // kaç gram erir
+};
+
 module.exports = S;
