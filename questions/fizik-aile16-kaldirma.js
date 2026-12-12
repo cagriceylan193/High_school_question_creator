@@ -544,5 +544,256 @@
     });
   }
 
+
+  // ==================== aile-21 (K14 parti 18, #27): kaldırma ORTA (ters sorular) ====================
+  const isDec = (x, d = 2) => `abs(${Math.pow(10, d)} * (${x}) - round(${Math.pow(10, d)} * (${x}))) < 0.000001`;
+
+  // ---------- A3) ORTA (kap-terazi): terazi okumalarından sıvı/cisim özkütlesi ya da dinamometre okuması ----------
+  {
+    QB.add({
+      id: "fiz10-kaldirma-terazi-ters-orta", subject: "fizik", topic: "kaldirma", grade: 10, level: 2,
+      aile: AILE_A, unit: U("g/cm³"), decimals: 2,
+      scenarios: [
+        { // k1 bilinmeyen sıvı; ipe asılı küp tamamen batık, terazi artışı
+          vars: { M0: { values: [600, 750, 900] }, a: { values: [2, 4, 5] }, d: { values: [0.8, 1.2, 1.5] }, M1: "M0 + d * a * a * a" },
+          answer: "d",
+          distractors: ["M1 / (a * a * a)", "(M1 - M0) / (a * a)", "(a * a * a) / (M1 - M0)", "(M1 - M0) / (6 * a * a)"],
+          figure: (v, f) => terFig(f, { lh: 62, cls: "liq2", asili: [{ x: 105, cy: 126, w: 8 * v.a + 6, h: 8 * v.a + 6, kind: "blok" }], ter: f.$("M1") + " g", not: [[FC(f, "önce:", "before:", "vorher:"), 118], [f.$("M0") + " g", 136], ["a = " + f.$("a") + " cm", 160]] }),
+          text: X((w) => w("Terazinin üzerindeki bir kapta özkütlesi bilinmeyen bir sıvı var; kap ve sıvı birlikte {M0} g geliyor. Kenar uzunluğu a = {a} cm olan küp biçimli bir metal parça bir iple sarkıtılıp sıvıya tamamen daldırılıyor (parça kaba değmiyor, sıvı taşmıyor) ve terazi {M1} g gösteriyor. Sıvının özkütlesi kaç g/cm³'tür?",
+            "A container on a balance holds a liquid of unknown density; container and liquid together read {M0} g. A metal cube of edge a = {a} cm is lowered on a string until it is completely immersed in the liquid (it does not touch the container, no liquid spills), and the balance reads {M1} g. What is the density of the liquid, in g/cm³?",
+            "In einem Gefäß auf einer Waage befindet sich eine Flüssigkeit unbekannter Dichte; Gefäß und Flüssigkeit zeigen zusammen {M0} g. Ein Metallwürfel mit der Kantenlänge a = {a} cm wird an einem Faden vollständig in die Flüssigkeit getaucht (er berührt das Gefäß nicht, es läuft nichts über), und die Waage zeigt {M1} g. Wie groß ist die Dichte der Flüssigkeit, in g/cm³?")),
+          steps: X((w) => [
+            w("Terazideki artış, sıvının küpe uyguladığı kaldırma kuvvetinin kütle karşılığıdır: {M1} − {M0} = {=M1-M0:1} g = d · V.", "The increase on the balance is the mass equivalent of the buoyant force on the cube: {M1} − {M0} = {=M1-M0:1} g = d · V.", "Die Zunahme der Anzeige ist das Massenäquivalent des Auftriebs auf den Würfel: {M1} − {M0} = {=M1-M0:1} g = d · V."),
+            w("Küpün hacmi V = a³ = {=a*a*a:0} cm³; d = {=M1-M0:1} / {=a*a*a:0} = {d:2} g/cm³.", "The cube's volume is V = a³ = {=a*a*a:0} cm³; d = {=M1-M0:1} / {=a*a*a:0} = {d:2} g/cm³.", "Das Würfelvolumen ist V = a³ = {=a*a*a:0} cm³; d = {=M1-M0:1} / {=a*a*a:0} = {d:2} g/cm³."),
+          ]),
+        },
+        { // k2 asılıyken ve ip kesilip dibe oturunca iki okuma → cismin özkütlesi
+          vars: { M0: { values: [500, 600, 800] }, V: { values: [20, 30, 40, 50] }, dc: { values: [2.5, 2.7, 4, 8] }, M1: "M0 + V", M2: "M0 + dc * V" },
+          answer: "dc",
+          distractors: ["(M2 - M1) / (M1 - M0)", "(M1 - M0) / (M2 - M0)", "(M2 - M0) / (M1 - M0) + 1", "M2 / M1"],
+          figure: (v, f) => terFig(f, { lh: 60, kind: "beher", obj: [{ cx: 105, cy: 158 - (14 + 0.3 * v.V) / 2, w: 14 + 0.3 * v.V, h: 14 + 0.3 * v.V, kind: "kure" }], ter: f.$("M2") + " g", not: [[FC(f, "önce:", "before:", "vorher:"), 108], [f.$("M0") + " g", 124], [FC(f, "asılıyken:", "hanging:", "hängend:"), 146], [f.$("M1") + " g", 162]] }),
+          text: X((w) => w("Su dolu bir kap terazinin üzerinde duruyor ve terazi {M0} g gösteriyor. Bir ipe bağlı küçük bir metal cisim suya tamamen daldırılıyor (kaba değmiyor); terazi {M1} g gösteriyor. Sonra ip kesiliyor, cisim kabın dibine oturuyor ve terazi {M2} g gösteriyor. Su hiç taşmıyor. Cismin özkütlesi kaç g/cm³'tür? (d_su = 1 g/cm³)",
+            "A container of water stands on a balance, which reads {M0} g. A small metal object on a string is completely immersed in the water (it does not touch the container); the balance reads {M1} g. Then the string is cut, the object settles on the bottom and the balance reads {M2} g. No water spills at any time. What is the density of the object, in g/cm³? (d_water = 1 g/cm³)",
+            "Ein mit Wasser gefülltes Gefäß steht auf einer Waage, die {M0} g anzeigt. Ein kleiner Metallkörper an einem Faden wird vollständig ins Wasser getaucht (er berührt das Gefäß nicht); die Waage zeigt {M1} g. Dann wird der Faden durchgeschnitten, der Körper liegt auf dem Boden und die Waage zeigt {M2} g. Es läuft nie Wasser über. Wie groß ist die Dichte des Körpers, in g/cm³? (d_Wasser = 1 g/cm³)")),
+          steps: X((w) => [
+            w("Asılıyken terazi yalnız kaldırma kuvvetinin karşılığı kadar artar: {M1} − {M0} = {=M1-M0:0} g = 1 · V, yani V = {=M1-M0:0} cm³.", "While hanging, the balance rises only by the buoyant force: {M1} − {M0} = {=M1-M0:0} g = 1 · V, so V = {=M1-M0:0} cm³.", "Hängend steigt die Anzeige nur um den Auftrieb: {M1} − {M0} = {=M1-M0:0} g = 1 · V, also V = {=M1-M0:0} cm³."),
+            w("Dipteyken cismin bütün ağırlığı teraziye biner: m = {M2} − {M0} = {=M2-M0:1} g. d = m / V = {=M2-M0:1} / {=M1-M0:0} = {dc:2} g/cm³.", "On the bottom, its whole weight rests on the balance: m = {M2} − {M0} = {=M2-M0:1} g. d = m / V = {=M2-M0:1} / {=M1-M0:0} = {dc:2} g/cm³.", "Am Boden lastet sein ganzes Gewicht auf der Waage: m = {M2} − {M0} = {=M2-M0:1} g. d = m / V = {=M2-M0:1} / {=M1-M0:0} = {dc:2} g/cm³."),
+          ]),
+        },
+        { // k3 yüzen blok bilinmeyen sıvıda; batma derinliği ve terazi artışı → sıvı özkütlesi
+          vars: { M0: { values: [700, 800, 1000] }, S: { values: [20, 25, 40, 50] }, x: { values: [2, 3, 4, 5] }, d: { values: [0.8, 0.9, 1.2, 1.25] }, m: "d * S * x", M1: "M0 + m" },
+          where: [isInt("m")],
+          answer: "d",
+          distractors: ["S * x / (M1 - M0)", "(M1 - M0) / (2 * S * x)", "2 * (M1 - M0) / (S * x)", "(M1 - M0) / (S * (x + 1))"],
+          figure: (v, f) => {
+            const yTop = 160 - 58, h = 34, xp = 5 * v.x, cy = yTop + xp - h / 2, w = 24 + 0.6 * v.S;
+            return terFig(f, { lh: 58, cls: "liq2", obj: [{ cx: 100, cy, w, h, kind: "tahta" }], ter: f.$("M1") + " g", not: [[FC(f, "önce:", "before:", "vorher:"), 104], [f.$("M0") + " g", 120], ["S = " + f.$("S") + " cm²", 142], ["x = " + f.$("x") + " cm", 158]] })
+              .add(f.dimV(100 - w / 2 - 6, yTop, yTop + xp, "x", true, true));
+          },
+          text: X((w) => w("Terazinin üzerindeki kapta özkütlesi bilinmeyen bir sıvı var ve terazi {M0} g gösteriyor. Taban alanı S = {S} cm² olan dikdörtgenler prizması biçimli tahta bir blok sıvıya bırakılıyor; blok, alt yüzü sıvı yüzeyinin x = {x} cm altında kalacak biçimde dik yüzüyor ve sıvı taşmıyor. Terazi {M1} g gösteriyor. Sıvının özkütlesi kaç g/cm³'tür?",
+            "A container on a balance holds a liquid of unknown density; the balance reads {M0} g. A wooden block shaped like a rectangular prism with base area S = {S} cm² is placed in the liquid; it floats upright with its bottom face x = {x} cm below the surface, and no liquid spills. The balance reads {M1} g. What is the density of the liquid, in g/cm³?",
+            "In einem Gefäß auf einer Waage befindet sich eine Flüssigkeit unbekannter Dichte; die Waage zeigt {M0} g. Ein quaderförmiger Holzklotz mit der Grundfläche S = {S} cm² wird in die Flüssigkeit gelegt; er schwimmt aufrecht, seine Unterseite liegt x = {x} cm unter der Oberfläche, und es läuft nichts über. Die Waage zeigt {M1} g. Wie groß ist die Dichte der Flüssigkeit, in g/cm³?")),
+          steps: X((w) => [
+            w("Yüzen blok teraziye kendi kütlesi kadar biner: m = {M1} − {M0} = {=M1-M0:0} g. Yüzdüğü için bu, kaldırma kuvvetinin karşılığıdır: m = d · V_batan.", "The floating block adds its own mass to the reading: m = {M1} − {M0} = {=M1-M0:0} g. Since it floats, this equals the buoyant force: m = d · V_sub.", "Der schwimmende Klotz erhöht die Anzeige um seine Masse: m = {M1} − {M0} = {=M1-M0:0} g. Da er schwimmt, entspricht das dem Auftrieb: m = d · V_eing."),
+            w("Batan hacim V = S · x = {S} · {x} = {=S*x:0} cm³; d = {=M1-M0:0} / {=S*x:0} = {d:2} g/cm³.", "Submerged volume V = S · x = {S} · {x} = {=S*x:0} cm³; d = {=M1-M0:0} / {=S*x:0} = {d:2} g/cm³.", "Eingetauchtes Volumen V = S · x = {S} · {x} = {=S*x:0} cm³; d = {=M1-M0:0} / {=S*x:0} = {d:2} g/cm³."),
+          ]),
+        },
+        { // k4 terazi artışından dinamometre okuması (ters yön: kolaydaki k4'ün tersi)
+          vars: { G: { values: [4, 5, 6, 8, 10] }, dM: { values: [100, 150, 200, 250, 300] } },
+          where: ["100 * G - dM >= 100"],
+          unit: U("N"), decimals: 1,
+          answer: "G - dM / 100",
+          distractors: ["G + dM / 100", "dM / 100", "G - dM / 1000", "G * dM / 1000"],
+          figure: (v, f) => terFig(f, { lh: 64, kind: "akvaryum", asili: [{ x: 105, cy: 124, w: 34, h: 38, kind: "silindir", din: "?" }], ter: "+" + f.$("dM") + " g", not: [[FC(f, "havada:", "in air:", "in Luft:"), 118], [f.$("G") + " N", 136]] }),
+          text: X((w) => w("Bir dinamometreye asılan metal silindir havada {G} N gösteriyor. Silindir, terazinin üzerinde duran su dolu bir akvaryuma, akvaryuma ve dibe değmeden tamamen daldırılıyor; su taşmıyor ve terazinin okuması {dM} g artıyor. Silindir bu konumdayken dinamometre kaç N gösterir? (g = 10 m/s²)",
+            "A metal cylinder hung on a spring scale reads {G} N in air. It is completely immersed in a water-filled aquarium standing on a balance, touching neither the aquarium nor its bottom; no water spills and the reading of the balance rises by {dM} g. What does the spring scale read in this position, in N? (g = 10 m/s²)",
+            "Ein Metallzylinder an einem Kraftmesser zeigt in Luft {G} N an. Er wird vollständig in ein mit Wasser gefülltes Aquarium auf einer Waage getaucht, ohne Aquarium oder Boden zu berühren; es läuft kein Wasser über und die Anzeige der Waage steigt um {dM} g. Was zeigt der Kraftmesser in dieser Lage an, in N? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Terazideki {dM} g'lık artış, suyun silindire uyguladığı kaldırma kuvvetinin karşılığıdır: F_k = {=dM/1000:2} kg · 10 = {=dM/100:1} N.", "The {dM} g rise on the balance corresponds to the buoyant force on the cylinder: F_b = {=dM/1000:2} kg · 10 = {=dM/100:1} N.", "Die Zunahme um {dM} g entspricht dem Auftrieb auf den Zylinder: F_A = {=dM/1000:2} kg · 10 = {=dM/100:1} N."),
+            w("Dinamometre: G − F_k = {G} − {=dM/100:1} = {=G-dM/100:1} N.", "Spring scale: G − F_b = {G} − {=dM/100:1} = {=G-dM/100:1} N.", "Kraftmesser: G − F_A = {G} − {=dM/100:1} = {=G-dM/100:1} N."),
+          ]),
+        },
+        { // k5 askıda kalan yumurta: terazi artışı yumurtanın kütlesi, askıda → d_sıvı = d_yumurta
+          vars: { M0: { values: [500, 600, 700] }, V: { values: [50, 55, 60, 65] }, d: { values: [1.04, 1.05, 1.08, 1.1] }, m: "d * V", M1: "M0 + m" },
+          where: [isDec("m", 1)],
+          answer: "d",
+          distractors: ["V / (M1 - M0)", "(M1 - M0) / V + 1", "(M1 - M0) / (2 * V)", "1"],
+          figure: (v, f) => terFig(f, { lh: 62, kind: "beher", obj: [{ cx: 105, cy: 128, w: 26, h: 34, kind: "kure" }], ter: f.$("M1") + " g", not: [[FC(f, "tuzlu su", "salt water", "Salzwasser"), 104], [FC(f, "önce:", "before:", "vorher:"), 126], [f.$("M0") + " g", 142], ["V = " + f.$("V") + " cm³", 164]] }),
+          text: X((w) => w("Terazinin üzerinde tuzlu su bulunan bir kap var; terazi {M0} g gösteriyor. Hacmi {V} cm³ olan bir yumurta kaba bırakılıyor; yumurta ne yüzeye çıkıyor ne dibe batıyor, sıvının içinde askıda kalıyor. Sıvı taşmıyor ve terazi {M1} g gösteriyor. Tuzlu suyun özkütlesi kaç g/cm³'tür?",
+            "A container of salt water stands on a balance, which reads {M0} g. An egg of volume {V} cm³ is placed in it; the egg neither rises to the surface nor sinks but stays suspended inside the liquid. No liquid spills and the balance reads {M1} g. What is the density of the salt water, in g/cm³?",
+            "Auf einer Waage steht ein Gefäß mit Salzwasser; die Waage zeigt {M0} g. Ein Ei mit {V} cm³ Volumen wird hineingelegt; es steigt weder an die Oberfläche noch sinkt es, sondern schwebt in der Flüssigkeit. Es läuft nichts über und die Waage zeigt {M1} g. Wie groß ist die Dichte des Salzwassers, in g/cm³?")),
+          steps: X((w) => [
+            w("Askıdaki yumurta teraziye kendi kütlesi kadar biner: m = {M1} − {M0} = {=M1-M0:1} g.", "The suspended egg adds its own mass to the reading: m = {M1} − {M0} = {=M1-M0:1} g.", "Das schwebende Ei erhöht die Anzeige um seine Masse: m = {M1} − {M0} = {=M1-M0:1} g."),
+            w("Askıda kalan cisimde kaldırma kuvveti ağırlığa eşit ve batan hacim cismin tüm hacmidir: d_sıvı · V = m ⇒ d = {=M1-M0:1} / {V} = {d:2} g/cm³.", "For a suspended body the buoyant force equals the weight and the whole volume is submerged: d_liquid · V = m ⇒ d = {=M1-M0:1} / {V} = {d:2} g/cm³.", "Bei einem schwebenden Körper ist der Auftrieb gleich dem Gewicht und das ganze Volumen eingetaucht: d_Fl · V = m ⇒ d = {=M1-M0:1} / {V} = {d:2} g/cm³."),
+          ]),
+        },
+      ],
+    });
+  }
+
+  // ---------- B3) ORTA (tasirma-arsimet): taşan sıvıdan sıvı/cisim özkütlesi, hacim ya da ip gerilmesi ----------
+  {
+    QB.add({
+      id: "fiz10-kaldirma-tasirma-ters-orta", subject: "fizik", topic: "kaldirma", grade: 10, level: 2,
+      aile: AILE_B, unit: U("g/cm³"), decimals: 2,
+      scenarios: [
+        { // k1 küp dibe batıyor, taşan sıvı tartılıyor → sıvının özkütlesi
+          vars: { a: { values: [3, 4, 5] }, d: { values: [0.8, 0.9, 1.2, 1.5] }, mt: "d * a * a * a" },
+          answer: "d",
+          distractors: ["(a * a * a) / mt", "mt / (a * a)", "mt / (6 * a * a)", "mt / (3 * a * a)"],
+          figure: (v, f) => tasFig(f, { cls: "liq2", obj: { cx: 80, cy: 94 - (6 * v.a + 4) / 2, w: 6 * v.a + 4, h: 6 * v.a + 4, kind: "blok" }, not: [["a = " + f.$("a") + " cm", 188, 60], [FC(f, "taşan sıvı:", "overflow:", "Überlauf:"), 188, 120], [f.$("mt") + " g", 188, 138]] }),
+          text: X((w) => w("Ağzına kadar özkütlesi bilinmeyen bir sıvıyla dolu bir taşırma kabına, kenar uzunluğu a = {a} cm olan küp biçimli bir demir parça bırakılıyor; parça dibe batıyor. Taşan sıvı toplanıp tartılıyor ve kütlesi {mt} g bulunuyor. Sıvının özkütlesi kaç g/cm³'tür?",
+            "An overflow can is filled to the spout with a liquid of unknown density. An iron cube of edge a = {a} cm is placed in it and sinks to the bottom. The liquid that overflows is collected and weighed; its mass is {mt} g. What is the density of the liquid, in g/cm³?",
+            "Ein Überlaufgefäß ist bis zur Tülle mit einer Flüssigkeit unbekannter Dichte gefüllt. Ein Eisenwürfel mit der Kantenlänge a = {a} cm wird hineingelegt und sinkt auf den Boden. Die übergelaufene Flüssigkeit wird aufgefangen und gewogen; ihre Masse ist {mt} g. Wie groß ist die Dichte der Flüssigkeit, in g/cm³?")),
+          steps: X((w) => [
+            w("Batan küp kendi hacmi kadar sıvıyı taşırır: V_taşan = a³ = {=a*a*a:0} cm³.", "The sunken cube pushes out its own volume of liquid: V_over = a³ = {=a*a*a:0} cm³.", "Der versunkene Würfel verdrängt sein eigenes Volumen: V_über = a³ = {=a*a*a:0} cm³."),
+            w("d = m_taşan / V_taşan = {mt} / {=a*a*a:0} = {d:2} g/cm³.", "d = m_over / V_over = {mt} / {=a*a*a:0} = {d:2} g/cm³.", "d = m_über / V_über = {mt} / {=a*a*a:0} = {d:2} g/cm³."),
+          ]),
+        },
+        { // k2 yüzen blok, sonra çubukla tamamen batırılıyor → tahtanın özkütlesi
+          vars: { V1: { values: [60, 80, 90, 120] }, dV: { values: [20, 30, 40, 60] }, dc: "V1 / (V1 + dV)" },
+          where: [isDec("dc"), "dc >= 0.5", "dc <= 0.85"],
+          answer: "dc",
+          distractors: ["dV / (V1 + dV)", "(V1 + dV) / V1", "dV / V1", "V1 / (V1 + 2 * dV)"],
+          figure: (v, f) => tasFig(f, { obj: { cx: 80, cy: 40, w: 54, h: 22, kind: "tahta" }, cyl: { v: v.V1, var: "V1", max: 150, adim: 50, ince: 10 }, not: [[FC(f, "bastırınca:", "pushed under:", "untergetaucht:"), 188, 50], ["+" + f.$("dV") + " cm³", 188, 68]] }),
+          text: X((w) => w("Ağzına kadar su dolu bir taşırma kabına tahta bir blok bırakılıyor; blok yüzüyor ve taşan su ölçü silindirinde {V1} cm³ okunuyor. Ardından blok ince bir çubukla bastırılarak tamamen suya batırılıyor; bu sırada kaptan {dV} cm³ su daha taşıyor. Tahtanın özkütlesi kaç g/cm³'tür? (d_su = 1 g/cm³)",
+            "An overflow can is filled to the spout with water. A wooden block is placed in it; it floats and the overflow reads {V1} cm³ in the measuring cylinder. The block is then pushed completely under water with a thin rod, and another {dV} cm³ of water overflows. What is the density of the wood, in g/cm³? (d_water = 1 g/cm³)",
+            "Ein Überlaufgefäß ist bis zur Tülle mit Wasser gefüllt. Ein Holzklotz wird hineingelegt; er schwimmt und im Messzylinder stehen {V1} cm³ übergelaufenes Wasser. Danach wird der Klotz mit einem dünnen Stab ganz untergetaucht; dabei laufen weitere {dV} cm³ Wasser über. Wie groß ist die Dichte des Holzes, in g/cm³? (d_Wasser = 1 g/cm³)")),
+          steps: X((w) => [
+            w("Yüzerken taşan suyun kütlesi bloğun kütlesine eşittir: m = 1 · {V1} = {V1} g. Tamamen batınca toplam taşan hacim bloğun hacmidir: V = {V1} + {dV} = {=V1+dV:0} cm³.", "While floating, the overflowed water has the block's mass: m = 1 · {V1} = {V1} g. Fully submerged, the total overflow is the block's volume: V = {V1} + {dV} = {=V1+dV:0} cm³.", "Beim Schwimmen hat das übergelaufene Wasser die Masse des Klotzes: m = 1 · {V1} = {V1} g. Ganz untergetaucht ist der gesamte Überlauf das Klotzvolumen: V = {V1} + {dV} = {=V1+dV:0} cm³."),
+            w("d = m / V = {V1} / {=V1+dV:0} = {dc:2} g/cm³.", "d = m / V = {V1} / {=V1+dV:0} = {dc:2} g/cm³.", "d = m / V = {V1} / {=V1+dV:0} = {dc:2} g/cm³."),
+          ]),
+        },
+        { // k3 yüzen buz: taşan su → buzun hacmi
+          vars: { Vs: { values: [45, 54, 72, 90] }, V: "Vs / 0.9" },
+          unit: U("cm³"), decimals: 0,
+          answer: "V",
+          distractors: ["Vs", "0.9 * Vs", "1.1 * Vs", "Vs / 0.8"],
+          figure: (v, f) => tasFig(f, { obj: { cx: 80, cy: 38, w: 26 + 0.1 * v.Vs, h: 26 + 0.1 * v.Vs, kind: "buz" }, cyl: { v: v.Vs, var: "Vs" }, not: [[FC(f, "buz", "ice", "Eis") + ": " + f.n(0.9) + " g/cm³", 188, 60]] }),
+          text: X((w) => w("Ağzına kadar su dolu bir taşırma kabına bir buz kalıbı bırakılıyor; buz yüzüyor ve taşan su ölçü silindirinde {Vs} cm³ okunuyor. Buzun özkütlesi 0,9 g/cm³ ise buz kalıbının hacmi kaç cm³'tür? (d_su = 1 g/cm³)",
+            "An overflow can is filled to the spout with water. An ice block is placed in it; the ice floats and the overflow reads {Vs} cm³ in the measuring cylinder. If the density of ice is 0.9 g/cm³, what is the volume of the ice block, in cm³? (d_water = 1 g/cm³)",
+            "Ein Überlaufgefäß ist bis zur Tülle mit Wasser gefüllt. Ein Eisblock wird hineingelegt; er schwimmt und im Messzylinder stehen {Vs} cm³ übergelaufenes Wasser. Wenn Eis die Dichte 0,9 g/cm³ hat, wie groß ist das Volumen des Eisblocks, in cm³? (d_Wasser = 1 g/cm³)")),
+          steps: X((w) => [
+            w("Yüzen buzun kütlesi taşan suyun kütlesine eşittir: m = 1 · {Vs} = {Vs} g. (Taşan hacim buzun yalnız batan kısmıdır.)", "The floating ice has the mass of the overflowed water: m = 1 · {Vs} = {Vs} g. (The overflow volume is only the submerged part.)", "Das schwimmende Eis hat die Masse des übergelaufenen Wassers: m = 1 · {Vs} = {Vs} g. (Der Überlauf ist nur der eingetauchte Teil.)"),
+            w("V = m / d_buz = {Vs} / 0,9 = {V:0} cm³.", "V = m / d_ice = {Vs} / 0.9 = {V:0} cm³.", "V = m / d_Eis = {Vs} / 0,9 = {V:0} cm³."),
+          ]),
+        },
+        { // k4 aynı top iki ayrı taşırma kabında yüzüyor (su ve X sıvısı) → X'in özkütlesi
+          vars: { V1: { values: [60, 72, 90, 120] }, d: { values: [0.8, 0.9, 1.2, 1.5] }, V2: "V1 / d" },
+          where: [isInt("V2")],
+          answer: "d",
+          distractors: ["V2 / V1", "V1 / (V1 + V2)", "(V1 + V2) / V1", "2 * V1 / V2"],
+          figure: (v, f) => tasFig(f, { cls: "liq3", obj: { cx: 80, cy: 34, w: 34, h: 34, kind: "top" }, cyl: { v: v.V2, var: "V2", cls: "liq3", max: 150, adim: 50, ince: 10 }, not: [[FC(f, "X sıvısı", "liquid X", "Flüssigkeit X"), 188, 40], [FC(f, "suda taşan:", "in water:", "in Wasser:"), 188, 62], [f.$("V1") + " cm³", 188, 80]] }),
+          text: X((w) => w("Aynı plastik top, biri su, öteki X sıvısıyla ağzına kadar doldurulmuş iki taşırma kabına ayrı ayrı bırakılıyor ve iki kapta da yüzüyor. Su dolu kaptan {V1} cm³ su, X sıvısı dolu kaptan {V2} cm³ X sıvısı taşıyor. X sıvısının özkütlesi kaç g/cm³'tür? (d_su = 1 g/cm³)",
+            "The same plastic ball is placed in turn in two overflow cans filled to the spout, one with water and one with liquid X, and it floats in both. {V1} cm³ of water overflows from the water can and {V2} cm³ of liquid X from the other. What is the density of liquid X, in g/cm³? (d_water = 1 g/cm³)",
+            "Derselbe Plastikball wird nacheinander in zwei bis zur Tülle gefüllte Überlaufgefäße gelegt, eines mit Wasser, eines mit Flüssigkeit X, und schwimmt in beiden. Aus dem Wassergefäß laufen {V1} cm³ Wasser über, aus dem anderen {V2} cm³ Flüssigkeit X. Wie groß ist die Dichte von X, in g/cm³? (d_Wasser = 1 g/cm³)")),
+          steps: X((w) => [
+            w("Top iki sıvıda da yüzdüğü için taşan sıvıların kütlesi topun kütlesine eşittir: 1 · {V1} = d_X · {V2}.", "Since the ball floats in both, each overflow has the ball's mass: 1 · {V1} = d_X · {V2}.", "Da der Ball in beiden schwimmt, hat jeder Überlauf die Masse des Balls: 1 · {V1} = d_X · {V2}."),
+            w("d_X = {V1} / {V2} = {d:2} g/cm³.", "d_X = {V1} / {V2} = {d:2} g/cm³.", "d_X = {V1} / {V2} = {d:2} g/cm³."),
+          ]),
+        },
+        { // k5 ipe bağlı taş tamamen batık: taşan sudan ip gerilmesi
+          vars: { G: { values: [2, 2.5, 3, 4, 5] }, Vs: { values: [80, 100, 120, 150, 200] } },
+          where: ["100 * G / Vs >= 2.2", "100 * G / Vs <= 3", "G - Vs / 100 >= 1"],
+          unit: U("N"), decimals: 1,
+          answer: "G - Vs / 100",
+          distractors: ["G + Vs / 100", "Vs / 100", "G - Vs / 1000", "G * Vs / 100"],
+          figure: (v, f) => tasFig(f, { obj: { cx: 80, cy: 70, w: 26 + 0.1 * v.Vs, h: 22 + 0.06 * v.Vs, kind: "tas" }, cyl: { v: v.Vs, var: "Vs", max: 250, adim: 100, ince: 50 }, not: [["G = " + f.$("G") + " N", 188, 60]] }).add(f.askiIpi(80, 4, 70 - (22 + 0.06 * v.Vs) / 2, 18)),
+          text: X((w) => w("Havadaki ağırlığı G = {G} N olan bir taş bir ipe bağlanıyor ve ağzına kadar su dolu bir taşırma kabına tamamen daldırılıyor; taş kabın dibine ve kenarlarına değmiyor. Taşan su ölçü silindirinde {Vs} cm³ okunuyor. Taş bu konumda dengedeyken ipteki gerilme kuvveti kaç N'dur? (g = 10 m/s², d_su = 1 g/cm³)",
+            "A stone that weighs G = {G} N in air is tied to a string and completely immersed in an overflow can filled to the spout with water; it touches neither the bottom nor the sides. The overflow reads {Vs} cm³ in the measuring cylinder. With the stone at rest in this position, what is the tension in the string, in N? (g = 10 m/s², d_water = 1 g/cm³)",
+            "Ein Stein, der in Luft G = {G} N wiegt, wird an einen Faden gebunden und vollständig in ein bis zur Tülle mit Wasser gefülltes Überlaufgefäß getaucht; er berührt weder Boden noch Wände. Im Messzylinder stehen {Vs} cm³ übergelaufenes Wasser. Wie groß ist die Fadenkraft, wenn der Stein in dieser Lage ruht, in N? (g = 10 m/s², d_Wasser = 1 g/cm³)")),
+          steps: X((w) => [
+            w("Kaldırma kuvveti taşan suyun ağırlığıdır: m = {Vs} g = {=Vs/1000:2} kg ⇒ F_k = {=Vs/100:1} N.", "The buoyant force is the weight of the overflowed water: m = {Vs} g = {=Vs/1000:2} kg ⇒ F_b = {=Vs/100:1} N.", "Der Auftrieb ist das Gewicht des übergelaufenen Wassers: m = {Vs} g = {=Vs/1000:2} kg ⇒ F_A = {=Vs/100:1} N."),
+            w("Denge: T + F_k = G ⇒ T = {G} − {=Vs/100:1} = {=G-Vs/100:1} N.", "Equilibrium: T + F_b = G ⇒ T = {G} − {=Vs/100:1} = {=G-Vs/100:1} N.", "Gleichgewicht: T + F_A = G ⇒ T = {G} − {=Vs/100:1} = {=G-Vs/100:1} N."),
+          ]),
+        },
+      ],
+    });
+  }
+
+  // ---------- C3) ORTA (kap-seviye): seviye değişiminden özkütle, hacim, kütle ya da kap kesiti ----------
+  {
+    QB.add({
+      id: "fiz10-kaldirma-seviye-ters-orta", subject: "fizik", topic: "kaldirma", grade: 10, level: 2,
+      aile: AILE_C, unit: U("g/cm³"), decimals: 2,
+      scenarios: [
+        { // k1 dibe batan taş: Δh ve kütleden taşın özkütlesi
+          vars: { A: { values: [100, 150, 200, 250] }, dh: { values: [0.2, 0.4, 0.5, 0.8] }, d: { values: [2.5, 2.7, 3] }, m: "d * A * dh" },
+          where: [isInt("m")],
+          decimals: 1,
+          answer: "d",
+          distractors: ["A * dh / m", "m / A", "m / (10 * A * dh)", "m / (A * dh) + 1"],
+          figure: (v, f) => sevFig(f, { obj: [{ cx: 130, dib: true, w: 22 + 0.1 * v.A * v.dh, h: 18 + 0.06 * v.A * v.dh, kind: "tas", et: f.$("m") + " g", yan: "ust" }], dhEt: "Δh = " + f.$("dh") + " cm", A: "A = " + f.$("A") + " cm²" }),
+          text: X((w) => w("Taban alanı A = {A} cm² olan silindirik bir kapta su var. Kütlesi {m} g olan bir taş suya bırakılınca dibe batıyor ve su seviyesi {dh} cm yükseliyor; su taşmıyor. Taşın özkütlesi kaç g/cm³'tür?",
+            "A cylindrical container with base area A = {A} cm² holds water. A stone of mass {m} g is dropped in; it sinks to the bottom and the water level rises by {dh} cm, with no water spilling. What is the density of the stone, in g/cm³?",
+            "Ein zylindrisches Gefäß mit der Grundfläche A = {A} cm² enthält Wasser. Ein Stein der Masse {m} g wird hineingelegt; er sinkt auf den Boden und der Wasserspiegel steigt um {dh} cm, ohne dass Wasser überläuft. Wie groß ist die Dichte des Steins, in g/cm³?")),
+          steps: X((w) => [
+            w("Batan taşın hacmi, yükselen su hacmidir: V = A · Δh = {A} · {dh} = {=A*dh:0} cm³.", "The sunken stone's volume equals the volume by which the water rises: V = A · Δh = {A} · {dh} = {=A*dh:0} cm³.", "Das Volumen des versunkenen Steins ist das Anstiegsvolumen: V = A · Δh = {A} · {dh} = {=A*dh:0} cm³."),
+            w("d = m / V = {m} / {=A*dh:0} = {d:1} g/cm³.", "d = m / V = {m} / {=A*dh:0} = {d:1} g/cm³.", "d = m / V = {m} / {=A*dh:0} = {d:1} g/cm³."),
+          ]),
+        },
+        { // k2 bardağa atılan yüzen buz küpü: seviye artışından buzun hacmi
+          vars: { A: { values: [40, 50, 60] }, Vb: { values: [20, 25, 30, 40] }, m: "0.9 * Vb", dhmm: "10 * m / A" },
+          where: [isDec("dhmm", 1)],
+          unit: U("cm³"), decimals: 0,
+          answer: "Vb",
+          distractors: ["A * dhmm / 10", "0.9 * A * dhmm / 10", "A * dhmm / 90", "A * dhmm / 8"],
+          figure: (v, f) => sevFig(f, { obj: [{ cx: 130, w: 30, h: 30, yuz: 0.9, kind: "buz" }], dhEt: "Δh = " + f.$("dhmm") + " mm", A: "A = " + f.$("A") + " cm²", not: [[FC(f, "buz", "ice", "Eis") + ": " + f.n(0.9) + " g/cm³", 4, 12]] }),
+          text: X((w) => w("Taban alanı A = {A} cm² olan silindirik bir su bardağına bir buz küpü atılıyor; buz yüzüyor ve su seviyesi {dhmm} mm yükseliyor (su taşmıyor). Buzun özkütlesi 0,9 g/cm³ ise buz küpünün hacmi kaç cm³'tür? (d_su = 1 g/cm³)",
+            "An ice cube is dropped into a cylindrical glass of water with base area A = {A} cm²; the ice floats and the water level rises by {dhmm} mm (no water spills). If the density of ice is 0.9 g/cm³, what is the volume of the ice cube, in cm³? (d_water = 1 g/cm³)",
+            "Ein Eiswürfel wird in ein zylindrisches Wasserglas mit der Grundfläche A = {A} cm² gegeben; er schwimmt und der Wasserspiegel steigt um {dhmm} mm (es läuft nichts über). Wenn Eis die Dichte 0,9 g/cm³ hat, wie groß ist das Volumen des Eiswürfels, in cm³? (d_Wasser = 1 g/cm³)")),
+          steps: X((w) => [
+            w("Δh = {dhmm} mm = {=dhmm/10:2} cm. Yer değiştiren su V_su = A · Δh = {=A*dhmm/10:1} cm³; yüzen buzun kütlesi bu suyun kütlesidir: m = {=m:1} g.", "Δh = {dhmm} mm = {=dhmm/10:2} cm. Displaced water V = A · Δh = {=A*dhmm/10:1} cm³; the floating ice has this water's mass: m = {=m:1} g.", "Δh = {dhmm} mm = {=dhmm/10:2} cm. Verdrängtes Wasser V = A · Δh = {=A*dhmm/10:1} cm³; das schwimmende Eis hat dessen Masse: m = {=m:1} g."),
+            w("V_buz = m / 0,9 = {=m:1} / 0,9 = {Vb:0} cm³.", "V_ice = m / 0.9 = {=m:1} / 0.9 = {Vb:0} cm³.", "V_Eis = m / 0,9 = {=m:1} / 0,9 = {Vb:0} cm³."),
+          ]),
+        },
+        { // k3 teknedeki taş suya atılınca seviye alçalıyor → taşın kütlesi
+          vars: { A: { values: [100, 200, 300, 400] }, m: { values: [60, 90, 120, 150, 180, 240] }, dhmm: "6 * m / A" },
+          where: [isDec("dhmm", 1)],
+          unit: U("g"), decimals: 0,
+          answer: "m",
+          distractors: ["A * dhmm / 10", "A * dhmm / 4", "2.5 * A * dhmm / 10", "A * dhmm / 60"],
+          figure: (v, f) => sevFig(f, { dhEt: "Δh = " + f.$("dhmm") + " mm ↓", tekne: { w: 82, h: 20, yuz: 0.65, sw: 22, sh: 18, et: "?" }, A: "A = " + f.$("A") + " cm²", not: [[FC(f, "taş", "stone", "Stein") + ": " + f.n(2.5) + " g/cm³", 4, 12]] }),
+          text: X((w) => w("Taban alanı A = {A} cm² olan silindirik bir kapta su var ve içinde oyuncak bir tekne yüzüyor. Teknenin içindeki, özkütlesi 2,5 g/cm³ olan bir taş alınıp suya bırakılıyor; taş dibe batıyor, tekne yüzmeye devam ediyor. Bu sırada kaptaki su seviyesi {dhmm} mm alçalıyor. Taşın kütlesi kaç g'dır? (d_su = 1 g/cm³)",
+            "A cylindrical container with base area A = {A} cm² holds water with a toy boat floating in it. A stone of density 2.5 g/cm³ is taken out of the boat and dropped into the water; the stone sinks and the boat keeps floating. Meanwhile the water level in the container falls by {dhmm} mm. What is the mass of the stone, in g? (d_water = 1 g/cm³)",
+            "Ein zylindrisches Gefäß mit der Grundfläche A = {A} cm² enthält Wasser, auf dem ein Spielzeugboot schwimmt. Ein Stein der Dichte 2,5 g/cm³ wird aus dem Boot genommen und ins Wasser gelegt; er sinkt, das Boot schwimmt weiter. Dabei sinkt der Wasserspiegel um {dhmm} mm. Wie groß ist die Masse des Steins, in g? (d_Wasser = 1 g/cm³)")),
+          steps: X((w) => [
+            w("Taş teknedeyken kütlesi kadar su yer değiştirir: m cm³. Dipteyken yalnız kendi hacmi kadar: m / 2,5 = 0,4·m cm³. Yer değiştiren su hacmi 0,6·m kadar azalır.", "In the boat the stone displaces its mass in water: m cm³. On the bottom it displaces only its own volume: m / 2.5 = 0.4·m cm³. The displaced volume drops by 0.6·m.", "Im Boot verdrängt der Stein seine Masse an Wasser: m cm³. Am Boden nur sein Volumen: m / 2,5 = 0,4·m cm³. Das verdrängte Volumen nimmt um 0,6·m ab."),
+            w("0,6·m = A · Δh = {A} · {=dhmm/10:2} = {=A*dhmm/10:0} cm³ ⇒ m = {=A*dhmm/10:0} / 0,6 = {m} g.", "0.6·m = A · Δh = {A} · {=dhmm/10:2} = {=A*dhmm/10:0} cm³ ⇒ m = {=A*dhmm/10:0} / 0.6 = {m} g.", "0,6·m = A · Δh = {A} · {=dhmm/10:2} = {=A*dhmm/10:0} cm³ ⇒ m = {=A*dhmm/10:0} / 0,6 = {m} g."),
+          ]),
+        },
+        { // k4 ipe bağlı silindir batırılıyor: ip gerilmesindeki azalma ve Δh → kabın taban alanı
+          vars: { dF: { values: [0.5, 0.8, 1, 1.2, 1.5, 2] }, dh: { values: [0.4, 0.5, 0.8, 1, 1.25] }, A: "100 * dF / dh" },
+          where: [isInt("A"), "A >= 80", "A <= 400"],
+          unit: U("cm²"), decimals: 0,
+          answer: "A",
+          distractors: ["10 * dF / dh", "1000 * dF / dh", "100 * dh / dF", "100 * dF * dh"],
+          figure: (v, f) => sevFig(f, { asili: { x: 130, cy: 108, w: 26, h: 32, kind: "silindir" }, dhEt: "Δh = " + f.$("dh") + " cm", A: "A = ?", not: [["ΔT = " + f.$("dF") + " N", 4, 12]] }),
+          text: X((w) => w("Silindirik bir kapta su var. Bir ipe bağlı metal silindir, kabın dibine değmeden suya tamamen daldırılıyor; su taşmıyor. Bu sırada ipteki gerilme kuvveti {dF} N azalıyor, su seviyesi ise {dh} cm yükseliyor. Kabın taban alanı kaç cm²'dir? (g = 10 m/s², d_su = 1 g/cm³)",
+            "A cylindrical container holds water. A metal cylinder on a string is lowered until it is completely under water without touching the bottom; no water spills. Meanwhile the tension in the string decreases by {dF} N and the water level rises by {dh} cm. What is the base area of the container, in cm²? (g = 10 m/s², d_water = 1 g/cm³)",
+            "Ein zylindrisches Gefäß enthält Wasser. Ein Metallzylinder an einem Faden wird vollständig untergetaucht, ohne den Boden zu berühren; es läuft nichts über. Dabei nimmt die Fadenkraft um {dF} N ab, und der Wasserspiegel steigt um {dh} cm. Wie groß ist die Grundfläche des Gefäßes, in cm²? (g = 10 m/s², d_Wasser = 1 g/cm³)")),
+          steps: X((w) => [
+            w("İpteki azalma kaldırma kuvvetidir: F_k = {dF} N ⇒ yer değiştiren su {=dF/10:2} kg = {=100*dF:0} g, yani V = {=100*dF:0} cm³.", "The drop in tension is the buoyant force: F_b = {dF} N ⇒ displaced water {=dF/10:2} kg = {=100*dF:0} g, so V = {=100*dF:0} cm³.", "Die Abnahme der Fadenkraft ist der Auftrieb: F_A = {dF} N ⇒ verdrängtes Wasser {=dF/10:2} kg = {=100*dF:0} g, also V = {=100*dF:0} cm³."),
+            w("V = A · Δh ⇒ A = {=100*dF:0} / {dh} = {A:0} cm².", "V = A · Δh ⇒ A = {=100*dF:0} / {dh} = {A:0} cm².", "V = A · Δh ⇒ A = {=100*dF:0} / {dh} = {A:0} cm²."),
+          ]),
+        },
+        { // k5 akvaryumda bilinmeyen sıvı, yüzen kutu: Δh ve kütleden sıvının özkütlesi
+          vars: { A: { values: [100, 200, 250, 400] }, m: { values: [80, 100, 120, 150, 200] }, d: { values: [0.8, 1.2, 1.25] }, dh: "m / (d * A)" },
+          where: [isDec("dh")],
+          answer: "d",
+          distractors: ["A * dh / m", "m / (10 * A * dh)", "2 * m / (A * dh)", "m / (2 * A * dh)"],
+          figure: (v, f) => sevFig(f, { kind: "akvaryum", cls: "liq2", obj: [{ cx: 130, w: 34 + 0.08 * v.m, h: 24, yuz: 0.55, kind: "blok", et: f.$("m") + " g", yan: "ust" }], dhEt: "Δh = " + f.$("dh") + " cm", A: "A = " + f.$("A") + " cm²" }),
+          text: X((w) => w("Taban alanı A = {A} cm² olan bir akvaryumda özkütlesi bilinmeyen bir sıvı var. Kütlesi {m} g olan kapalı plastik bir kutu sıvıya bırakılıyor; kutu yüzüyor ve sıvı seviyesi {dh} cm yükseliyor (sıvı taşmıyor). Sıvının özkütlesi kaç g/cm³'tür?",
+            "An aquarium with base area A = {A} cm² holds a liquid of unknown density. A closed plastic box of mass {m} g is placed in it; the box floats and the liquid level rises by {dh} cm (no liquid spills). What is the density of the liquid, in g/cm³?",
+            "Ein Aquarium mit der Grundfläche A = {A} cm² enthält eine Flüssigkeit unbekannter Dichte. Eine verschlossene Plastikdose der Masse {m} g wird hineingelegt; sie schwimmt und der Flüssigkeitsspiegel steigt um {dh} cm (es läuft nichts über). Wie groß ist die Dichte der Flüssigkeit, in g/cm³?")),
+          steps: X((w) => [
+            w("Kutunun batan hacmi, sıvının yükseldiği hacimdir: V = A · Δh = {A} · {dh} = {=A*dh:0} cm³.", "The box's submerged volume equals the rise volume: V = A · Δh = {A} · {dh} = {=A*dh:0} cm³.", "Das eingetauchte Volumen der Dose ist das Anstiegsvolumen: V = A · Δh = {A} · {dh} = {=A*dh:0} cm³."),
+            w("Yüzen kutu: d · V = m ⇒ d = {m} / {=A*dh:0} = {d:2} g/cm³.", "Floating box: d · V = m ⇒ d = {m} / {=A*dh:0} = {d:2} g/cm³.", "Schwimmende Dose: d · V = m ⇒ d = {m} / {=A*dh:0} = {d:2} g/cm³."),
+          ]),
+        },
+      ],
+    });
+  }
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

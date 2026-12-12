@@ -827,4 +827,8 @@ QB.curriculum({
   "fiz10-hareket-vt-egim-ters-orta": 10,  // FİZ.10.1.3 hız–zaman grafiğinin eğimi
   "fiz10-hareket-isaretli-hiz-kolay": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-donus-ani-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  // --- aile-21 (K14 p18, #27): 10. sınıf kaldırma orta ---
+  "fiz10-kaldirma-terazi-ters-orta": 9,  // FİZ.9.3.5 kaldırma kuvvetinin terazi okumasına yansıması (ters)
+  "fiz10-kaldirma-tasirma-ters-orta": 9,  // FİZ.9.3.5 taşan sıvı ve kaldırma kuvveti (ters)
+  "fiz10-kaldirma-seviye-ters-orta": 9,  // FİZ.9.3.5 yer değiştiren sıvı hacmi ve kaptaki seviye (ters)
 });

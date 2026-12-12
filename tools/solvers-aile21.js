@@ -66,4 +66,33 @@ S["fiz10-hareket-donus-ani-orta"] = (s) => {
   return bisect((u) => sim(0, u, -u / s.t0, s.t0).x, s.d, 0, 1e3, 40);
 };
 
+// ---------- kaldırma orta (fizik-aile16-kaldirma.js): kuvvet dengesiyle, ters problemlerde ikiye bölme ----------
+// Arşimet: batan hacim V (cm³), sıvı özkütlesi d (g/cm³) → kaldırma kuvveti N cinsinden d·V·g/1000.
+const Fk = (d, V) => d * V * g / 1000;
+S["fiz10-kaldirma-terazi-ters-orta"] = (s) => {
+  const k = s.kurgu;
+  // terazi artışı (g) = sıvıya etkiyen tepki kuvveti / g · 1000
+  if (k === 1) return bisect((d) => Fk(d, s.a ** 3) / g * 1000, s.M1 - s.M0, 0, 50);
+  if (k === 2) { const V = bisect((V) => Fk(1, V) / g * 1000, s.M1 - s.M0, 0, 1e4); const m = s.M2 - s.M0; return m / V; }
+  if (k === 3) return bisect((d) => Fk(d, s.S * s.x) / g * 1000, s.M1 - s.M0, 0, 50);   // yüzen: F_k = ağırlık = terazi artışı
+  if (k === 4) { const V = bisect((V) => Fk(1, V) / g * 1000, s.dM, 0, 1e5); return s.G - Fk(1, V); }
+  return bisect((d) => Fk(d, s.V) / g * 1000, s.M1 - s.M0, 0, 50);                       // askıda: tamamı batık
+};
+S["fiz10-kaldirma-tasirma-ters-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return s.mt / (s.a * s.a * s.a);
+  if (k === 2) { const m = s.V1 * 1, V = s.V1 + s.dV; return m / V; }
+  if (k === 3) return bisect((V) => 0.9 * V, s.Vs * 1, 0, 1e4);                         // buzun kütlesi = taşan suyun kütlesi
+  if (k === 4) return bisect((d) => -(s.V1 / d), -s.V2, 0.01, 50);                       // aynı kütle: 1·V1 = d·V2
+  return s.G - Fk(1, s.Vs);
+};
+S["fiz10-kaldirma-seviye-ters-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return s.m / (s.A * s.dh);
+  if (k === 2) { const msu = s.A * (s.dhmm / 10) * 1; return msu / 0.9; }
+  if (k === 3) return bisect((m) => (m / 1 - m / 2.5) / s.A * 10, s.dhmm, 0, 1e5);     // seviye düşüşü (mm) m ile artar
+  if (k === 4) { const V = s.dF / g * 1000; return V / s.dh; }
+  return s.m / (s.A * s.dh);
+};
+
 module.exports = S;
