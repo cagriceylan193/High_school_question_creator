@@ -807,4 +807,314 @@
       ],
     },
   });
+  // ---------- aile-20 (#23): 11. sınıf manyetizma — 3 kolay kalıp (akı, hareketli iletken emk, ortalama emk) ----------
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const D2R = Math.PI / 180;
+    const cerceve = (f, x0, y0, x1, y1, cls) => f.polyline([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]], cls || "ln");
+    // (x, y) noktasından, yatayla ang° (0 = sağ, 90 = yukarı) doğrultusunda L px'lik alan okları
+    const bOk = (f, pts, ang, L) => pts.map(([x, y]) => f.arrow(x, y, x + L * Math.cos(ang * D2R), y - L * Math.sin(ang * D2R))).join("");
+    // alanDik'in süzgeçli sürümü: bad(x, y) doğruysa simge konmaz (çizgi ve etiketlere binmesin)
+    const alanS = (f, x1, x2, y1, y2, adim, sym, bad) => { let g = ""; for (let x = x1; x < x2; x += adim) for (let y = y1; y < y2; y += adim) if (!(bad && bad(x, y))) g += f.text(x, y, sym || "×", { cls: "mut" }); return g; };
+    const kenar = (x0, y0, x1, y1, m = 10) => (x, y) => ((Math.abs(x - x0) < m || Math.abs(x - x1) < m) && y > y0 - m && y < y1 + m) || ((Math.abs(y - y0) < m || Math.abs(y - y1) < m) && x > x0 - m && x < x1 + m);
+    const kutu = (cx, cy, w, h) => (x, y) => Math.abs(x - cx) < w / 2 + 6 && Math.abs(y - cy) < h / 2 + 6;
+    const veya = (...fs) => (x, y) => fs.some((g) => g(x, y));
+    const pol = (f, cx, cy, h, ang) => f.line(cx - h * Math.sin(ang * D2R), cy - h * Math.cos(ang * D2R), cx + h * Math.sin(ang * D2R), cy + h * Math.cos(ang * D2R), "ln"); // normali ang° olan düzlem (yandan görünüş)
+
+    // ---------- 1) fiz11-manyetizma-manyetik-aki (kolay): Φ = B·A·cosα ----------
+    QB.add({
+      id: "fiz11-manyetizma-manyetik-aki", subject: "fizik", topic: "manyetizma", grade: 11, level: 1,
+      aile: "manyetizma-aki", outcome: "FİZ.11.2.10", beceri: ["KB2.4"], // manyetik akıya etki eden etmenler
+      unit: "mWb", decimals: 1,
+      scenarios: [
+        { // k1 kare çerçeve alana dik
+          vars: { a: { values: [10, 20, 30, 40] }, B: { values: [0.2, 0.4, 0.5, 0.8] } },
+          answer: "B * a * a / 10", distractors: ["B * a / 10", "B * a * a", "B * a * a / 100", "2 * B * a * a / 10"], unit: "mWb",
+          figure: (v, f) => {
+            const s = f.svg(340, 190), L = v.a * 2.6, x0 = 170 - L / 2, y0 = 92 - L / 2;
+            s.add(f.rect(15, 12, 310, 166, "ghost"), alanS(f, 35, 315, 34, 176, 28, "×", veya(kenar(x0, y0, x0 + L, y0 + L), kutu(68, 24, 90, 14), kutu(170, y0 + L + 18, 80, 14))), cerceve(f, x0, y0, x0 + L, y0 + L), f.dimH(x0, x0 + L, y0 + L + 6, "a = " + f.n(v.a) + " cm", true, true), f.text(68, 24, "B = " + f.n(v.B) + " T", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Kenar uzunluğu {a} cm olan kare biçimli bir tel çerçeve, düzlemi alan çizgilerine dik olacak biçimde büyüklüğü {B} T olan düzgün bir manyetik alanın içine yerleştiriliyor (şekil). Çerçeveden geçen manyetik akı kaç mWb'dir?",
+            "A square wire frame of side {a} cm is placed in a uniform magnetic field of magnitude {B} T with its plane perpendicular to the field lines (figure). What is the magnetic flux through the frame, in mWb?",
+            "Ein quadratischer Drahtrahmen mit der Seitenlänge {a} cm liegt in einem homogenen Magnetfeld der Stärke {B} T, wobei seine Ebene senkrecht zu den Feldlinien steht (Abbildung). Wie groß ist der magnetische Fluss durch den Rahmen, in mWb?")),
+          steps: X((w) => [
+            w("Alan çizgileri düzleme dik olduğundan akı Φ = B · A olur. Çerçevenin alanı A = a² = {a}² = {=a*a} cm² = {=a*a/10000:4} m².",
+              "The field lines are perpendicular to the plane, so Φ = B · A. The frame's area is A = a² = {a}² = {=a*a} cm² = {=a*a/10000:4} m².",
+              "Die Feldlinien stehen senkrecht zur Ebene, also Φ = B · A. Die Fläche des Rahmens ist A = a² = {a}² = {=a*a} cm² = {=a*a/10000:4} m²."),
+            w("Φ = {B} · {=a*a/10000:4} = {=B*a*a/10000:5} Wb = {=B*a*a/10:2} mWb.", "Φ = {B} · {=a*a/10000:4} = {=B*a*a/10000:5} Wb = {=B*a*a/10:2} mWb.", "Φ = {B} · {=a*a/10000:4} = {=B*a*a/10000:5} Wb = {=B*a*a/10:2} mWb."),
+          ]),
+        },
+        { // k2 dikdörtgen çerçeve, normal α kadar eğik
+          vars: { p: { values: [1, 2] }, a: { values: [20, 30, 40] }, b: { values: [10, 20, 30] }, B: { values: [0.2, 0.4, 0.5, 0.8] }, al: "pick(p, 37, 53)", c: "pick(p, 0.8, 0.6)" },
+          answer: "B * a * b * c / 10", distractors: ["B * a * b / 10", "B * a * b * pick(p, 0.6, 0.8) / 10", "B * a * b * c", "B * a * b * c / 100"], unit: "mWb",
+          figure: (v, f) => {
+            const s = f.svg(340, 190), cx = 190, cy = 95, h = 52;
+            s.add(bOk(f, [[18, 30], [18, 66], [18, 124], [18, 160]], 0, 70), bOk(f, [[262, 30], [262, 66], [262, 124], [262, 160]], 0, 60), pol(f, cx, cy, h, v.al),
+              f.dashed(cx, cy, cx + 62, cy), f.arrow(cx, cy, cx + 52 * Math.cos(v.al * D2R), cy - 52 * Math.sin(v.al * D2R), "acc"), f.text(cx + 66 * Math.cos(v.al * D2R) + 6, cy - 66 * Math.sin(v.al * D2R), "n", { cls: "b", halo: true }),
+              f.text(cx + 70, cy - 14, "α = " + f.n(v.al) + "°", { halo: true, a: "start" }), f.text(60, 12, "B = " + f.n(v.B) + " T", { halo: true }), f.text(170, 180, "a = " + f.n(v.a) + " cm,  b = " + f.n(v.b) + " cm", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Kenarları {a} cm ve {b} cm olan dikdörtgen biçimli bir tel çerçeve, büyüklüğü {B} T olan düzgün bir manyetik alana yerleştiriliyor. Çerçeve düzleminin normali (n), alan çizgileriyle {al}° açı yapıyor (cos {al}° = {c}; yandan görünüş). Çerçeveden geçen manyetik akı kaç mWb'dir?",
+            "A rectangular wire frame with sides {a} cm and {b} cm is placed in a uniform magnetic field of magnitude {B} T. The normal (n) of the frame's plane makes an angle of {al}° with the field lines (cos {al}° = {c}; side view). What is the magnetic flux through the frame, in mWb?",
+            "Ein rechteckiger Drahtrahmen mit den Seiten {a} cm und {b} cm liegt in einem homogenen Magnetfeld der Stärke {B} T. Die Normale (n) der Rahmenebene schließt mit den Feldlinien einen Winkel von {al}° ein (cos {al}° = {c}; Seitenansicht). Wie groß ist der magnetische Fluss durch den Rahmen, in mWb?")),
+          steps: X((w) => [
+            w("Akı, alana dik bileşenle bulunur: Φ = B · A · cosα. A = {a} · {b} = {=a*b} cm² = {=a*b/10000:4} m².",
+              "Flux uses the component of the field along the normal: Φ = B · A · cosα. A = {a} · {b} = {=a*b} cm² = {=a*b/10000:4} m².",
+              "Der Fluss ergibt sich aus der Feldkomponente entlang der Normalen: Φ = B · A · cosα. A = {a} · {b} = {=a*b} cm² = {=a*b/10000:4} m²."),
+            w("Φ = {B} · {=a*b/10000:4} · {c} = {=B*a*b*c/10000:5} Wb = {=B*a*b*c/10:2} mWb.", "Φ = {B} · {=a*b/10000:4} · {c} = {=B*a*b*c/10000:5} Wb = {=B*a*b*c/10:2} mWb.", "Φ = {B} · {=a*b/10000:4} · {c} = {=B*a*b*c/10000:5} Wb = {=B*a*b*c/10:2} mWb."),
+          ]),
+        },
+        { // k3 çerçeve döndürülüyor: akı değişimi
+          vars: { p: { values: [1, 2, 3, 4, 5] }, a: { values: [20, 30, 40] }, b: { values: [10, 20, 30] }, B: { values: [0.2, 0.4, 0.5, 0.8] },
+            a1: "pick(p, 0, 0, 37, 53, 60)", a2: "pick(p, 60, 53, 90, 90, 90)", c1: "pick(p, 1, 1, 0.8, 0.6, 0.5)", c2: "pick(p, 0.5, 0.6, 0, 0, 0)" },
+          answer: "B * a * b * (c1 - c2) / 10", distractors: ["B * a * b / 10", "B * a * b * (c1 - c2) / 20", "2 * B * a * b * (c1 - c2) / 10", "B * a * b * (c1 - c2)"], unit: "mWb",
+          figure: (v, f) => {
+            const s = f.svg(340, 190), cx = 190, cy = 100, h = 50;
+            s.add(bOk(f, [[18, 34], [18, 70], [18, 130], [18, 166]], 0, 70), bOk(f, [[270, 34], [270, 70], [270, 130], [270, 166]], 0, 56), f.dashed(cx - h * Math.sin(v.a1 * D2R), cy - h * Math.cos(v.a1 * D2R), cx + h * Math.sin(v.a1 * D2R), cy + h * Math.cos(v.a1 * D2R)),
+              pol(f, cx, cy, h, v.a2),
+              f.arrow(cx, cy, cx + 44 * Math.cos(v.a1 * D2R), cy - 44 * Math.sin(v.a1 * D2R), "acc"), f.text(cx + 56 * Math.cos(v.a1 * D2R) + 8, cy - 56 * Math.sin(v.a1 * D2R) - (v.a1 === 0 ? 10 : 0), "α₁ = " + f.n(v.a1) + "°", { halo: true, a: "start" }),
+              f.text(cx + 48 * Math.cos(v.a2 * D2R) - 4, cy - 66 * Math.sin(v.a2 * D2R) - 6, "α₂ = " + f.n(v.a2) + "°", { halo: true, a: v.a2 === 90 ? "middle" : "start" }), f.text(60, 18, "B = " + f.n(v.B) + " T", { halo: true }), f.text(170, 182, "a = " + f.n(v.a) + " cm,  b = " + f.n(v.b) + " cm", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Kenarları {a} cm ve {b} cm olan dikdörtgen bir tel çerçeve, büyüklüğü {B} T olan düzgün bir manyetik alanda bulunuyor. Çerçeve düzleminin normali başlangıçta alan çizgileriyle α₁ = {a1}° açı yapıyor (kesikli çizgi); çerçeve döndürülünce bu açı α₂ = {a2}° oluyor (düz çizgi; cos {a1}° = {c1}, cos {a2}° = {c2}; yandan görünüş). Çerçeveden geçen akı kaç mWb değişmiştir?",
+            "A rectangular wire frame with sides {a} cm and {b} cm lies in a uniform magnetic field of magnitude {B} T. At first the normal of its plane makes an angle α₁ = {a1}° with the field lines (dashed line); after rotating the frame the angle is α₂ = {a2}° (solid line; cos {a1}° = {c1}, cos {a2}° = {c2}; side view). By how many mWb does the flux through the frame change?",
+            "Ein rechteckiger Drahtrahmen mit den Seiten {a} cm und {b} cm befindet sich in einem homogenen Magnetfeld der Stärke {B} T. Zunächst schließt die Normale seiner Ebene mit den Feldlinien den Winkel α₁ = {a1}° ein (gestrichelt); nach dem Drehen beträgt der Winkel α₂ = {a2}° (durchgezogen; cos {a1}° = {c1}, cos {a2}° = {c2}; Seitenansicht). Um wie viel mWb ändert sich der Fluss durch den Rahmen?")),
+          steps: X((w) => [
+            w("A = {a} · {b} = {=a*b} cm² = {=a*b/10000:4} m². İlk akı Φ₁ = B·A·cosα₁ = {B} · {=a*b/10000:4} · {c1} = {=B*a*b*c1/10:2} mWb.",
+              "A = {a} · {b} = {=a*b} cm² = {=a*b/10000:4} m². Initial flux Φ₁ = B·A·cosα₁ = {B} · {=a*b/10000:4} · {c1} = {=B*a*b*c1/10:2} mWb.",
+              "A = {a} · {b} = {=a*b} cm² = {=a*b/10000:4} m². Anfangsfluss Φ₁ = B·A·cosα₁ = {B} · {=a*b/10000:4} · {c1} = {=B*a*b*c1/10:2} mWb."),
+            w("Son akı Φ₂ = B·A·cosα₂ = {B} · {=a*b/10000:4} · {c2} = {=B*a*b*c2/10:2} mWb. Değişim ΔΦ = Φ₁ − Φ₂ = {=B*a*b*c1/10:2} − {=B*a*b*c2/10:2} = {=B*a*b*(c1-c2)/10:2} mWb (azalma).",
+              "Final flux Φ₂ = B·A·cosα₂ = {B} · {=a*b/10000:4} · {c2} = {=B*a*b*c2/10:2} mWb. Change ΔΦ = Φ₁ − Φ₂ = {=B*a*b*c1/10:2} − {=B*a*b*c2/10:2} = {=B*a*b*(c1-c2)/10:2} mWb (a decrease).",
+              "Endfluss Φ₂ = B·A·cosα₂ = {B} · {=a*b/10000:4} · {c2} = {=B*a*b*c2/10:2} mWb. Änderung ΔΦ = Φ₁ − Φ₂ = {=B*a*b*c1/10:2} − {=B*a*b*c2/10:2} = {=B*a*b*(c1-c2)/10:2} mWb (Abnahme)."),
+          ]),
+        },
+        { // k4 uzun makarın içindeki halka
+          vars: { B: { values: [20, 40, 50, 80] }, A: { values: [10, 20, 40, 50] } },
+          answer: "B * A / 10", distractors: ["B * A", "B * A / 100", "B * A * 10", "B * A / 1000"], unit: "µWb", decimals: 1,
+          figure: (v, f) => {
+            const s = f.svg(340, 190);
+            s.add(f.bobin(30, 55, 270, 90, 9, { akim: 1 }), f.line(165, 62, 165, 138, "ln"), f.text(165, 16, "A = " + f.n(v.A) + " cm²", { halo: true }), f.arrow(60, 172, 140, 172, "acc"), f.text(150, 172, "B = " + f.n(v.B) + " mT", { halo: true, a: "start" }));
+            return s;
+          },
+          text: X((w) => w("Uzun bir akım makarasının içinde, ekseni boyunca düzgün ve büyüklüğü {B} mT olan bir manyetik alan oluşuyor. Alanı {A} cm² olan küçük bir halka, düzlemi makaranın eksenine dik olacak biçimde makaranın ortasına yerleştiriliyor (şekil). Halkadan geçen manyetik akı kaç µWb'dir?",
+            "A uniform magnetic field of magnitude {B} mT forms along the axis inside a long current-carrying coil. A small ring of area {A} cm² is placed at the middle of the coil with its plane perpendicular to the coil's axis (figure). What is the magnetic flux through the ring, in µWb?",
+            "Im Inneren einer langen stromdurchflossenen Spule entsteht entlang der Achse ein homogenes Magnetfeld der Stärke {B} mT. Ein kleiner Ring mit der Fläche {A} cm² wird so in die Mitte der Spule gelegt, dass seine Ebene senkrecht zur Spulenachse steht (Abbildung). Wie groß ist der magnetische Fluss durch den Ring, in µWb?")),
+          steps: X((w) => [
+            w("Halkanın düzlemi alana dik olduğundan Φ = B · A. Birimleri SI'ya çevirelim: B = {B} mT = {=B/1000:3} T, A = {A} cm² = {=A/10000:4} m².",
+              "The ring's plane is perpendicular to the field, so Φ = B · A. Convert to SI: B = {B} mT = {=B/1000:3} T, A = {A} cm² = {=A/10000:4} m².",
+              "Die Ringebene steht senkrecht zum Feld, also Φ = B · A. Umrechnung in SI: B = {B} mT = {=B/1000:3} T, A = {A} cm² = {=A/10000:4} m²."),
+            w("Φ = {=B/1000:3} · {=A/10000:4} = {=B*A/10000000:7} Wb = {=B*A/10:2} µWb.", "Φ = {=B/1000:3} · {=A/10000:4} = {=B*A/10000000:7} Wb = {=B*A/10:2} µWb.", "Φ = {=B/1000:3} · {=A/10000:4} = {=B*A/10000000:7} Wb = {=B*A/10:2} µWb."),
+          ]),
+        },
+        { // k5 çerçeve alanın yalnız bir kısmında
+          vars: { B: { values: [0.2, 0.4, 0.5, 0.8] }, a: { values: [20, 30, 40] }, b: { values: [40, 50, 60] }, x: { values: [10, 20, 30] } },
+          where: ["b != 2 * x"], answer: "B * a * x / 10", distractors: ["B * a * b / 10", "B * a * (b - x) / 10", "B * a * x / 100", "B * a * x"], unit: "mWb",
+          figure: (v, f) => {
+            const s = f.svg(340, 190), k = 2.2, xr = 150, W = v.b * k, H = v.a * k, x0 = xr - v.x * k, y0 = 95 - H / 2;
+            s.add(f.rect(15, 22, xr - 15, 156, "ghost"), alanS(f, 32, xr - 4, 40, 176, 28, "×", veya(kenar(x0, y0, x0 + W, y0 + H), kutu(64, 12, 90, 14), kutu(x0 + W / 2, y0 + H + 20, 80, 14), kutu(xr - v.x * k / 2, y0 - 18, 70, 14), kenar(x0 + W + 8, y0, x0 + W + 8, y0 + H), kenar(xr - v.x * k, y0 - 8, xr, y0 - 8))), cerceve(f, x0, y0, x0 + W, y0 + H), f.dimH(x0, x0 + W, y0 + H + 8, "b = " + f.n(v.b) + " cm", true, true), f.dimV(x0 + W + 8, y0, y0 + H, "a = " + f.n(v.a) + " cm", false, true), f.dimH(xr - v.x * k, xr, y0 - 8, "x = " + f.n(v.x) + " cm", false, true), f.text(64, 12, "B = " + f.n(v.B) + " T", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Şekildeki dikdörtgen tel çerçevenin boyutları a = {a} cm ve b = {b} cm'dir. Çerçevenin yalnızca x = {x} cm'lik kısmı, düzlemine dik ve büyüklüğü {B} T olan düzgün manyetik alan bölgesinin (kesikli çizgiyle sınırlı) içindedir; geri kalan kısım alanın dışındadır. Çerçeveden geçen manyetik akı kaç mWb'dir?",
+            "The rectangular wire frame in the figure has dimensions a = {a} cm and b = {b} cm. Only a part of it, x = {x} cm wide, lies inside the uniform magnetic-field region (bounded by the dashed line) of magnitude {B} T perpendicular to its plane; the rest is outside the field. What is the magnetic flux through the frame, in mWb?",
+            "Der rechteckige Drahtrahmen in der Abbildung hat die Maße a = {a} cm und b = {b} cm. Nur ein x = {x} cm breiter Teil liegt im homogenen Magnetfeldbereich (gestrichelt begrenzt) der Stärke {B} T senkrecht zur Rahmenebene; der Rest liegt außerhalb des Feldes. Wie groß ist der magnetische Fluss durch den Rahmen, in mWb?")),
+          steps: X((w) => [
+            w("Akıya yalnızca alan içindeki yüzey katkı yapar: A_içi = a · x = {a} · {x} = {=a*x} cm² = {=a*x/10000:4} m².",
+              "Only the part of the surface inside the field contributes to the flux: A_in = a · x = {a} · {x} = {=a*x} cm² = {=a*x/10000:4} m².",
+              "Nur der Flächenteil im Feld trägt zum Fluss bei: A_innen = a · x = {a} · {x} = {=a*x} cm² = {=a*x/10000:4} m²."),
+            w("Φ = B · A_içi = {B} · {=a*x/10000:4} = {=B*a*x/10000:5} Wb = {=B*a*x/10:2} mWb.", "Φ = B · A_in = {B} · {=a*x/10000:4} = {=B*a*x/10000:5} Wb = {=B*a*x/10:2} mWb.", "Φ = B · A_innen = {B} · {=a*x/10000:4} = {=B*a*x/10000:5} Wb = {=B*a*x/10:2} mWb."),
+          ]),
+        },
+      ],
+    });
+
+    // ---------- 2) fiz11-manyetizma-hareketli-iletken-emk (kolay): ε = B·L·v ----------
+    const aciYaz = (f, x, y, s2) => f.text(x, y, s2, { halo: true });
+    QB.add({
+      id: "fiz11-manyetizma-hareketli-iletken-emk", subject: "fizik", topic: "manyetizma", grade: 11, level: 1,
+      aile: "manyetizma-emk", outcome: "FİZ.11.2.11", beceri: ["FBAB10"], // indüksiyon gerilimi
+      unit: "mV", decimals: 0,
+      scenarios: [
+        { // k1 raylar üzerinde çubuk, alan içeri
+          vars: { B: { values: [0.2, 0.4, 0.5] }, L: { values: [20, 40, 50, 60] }, v: { values: [2, 4, 5, 10] } },
+          answer: "B * L * v * 10", distractors: ["B * L * v", "B * L * v * 100", "B * L * v / 10", "B * L * v * 1000"], unit: "mV",
+          figure: (v, f) => {
+            const s = f.svg(340, 190), h = v.L * 1.8, y1 = 95 - h / 2, y2 = 95 + h / 2;
+            s.add(f.rect(15, 12, 310, 166, "ghost"), alanS(f, 40, 315, 34, 176, 30, "×", veya(kenar(40, y1, 300, y2), kenar(150, y1, 150, y2), kenar(120, y1, 120, y2), kutu(205, 90, 110, 34), kutu(80, 95, 70, 14), kutu(68, 24, 90, 14))), f.line(40, y1, 300, y1, "ln"), f.line(40, y2, 300, y2, "ln"), f.line(150, y1 - 4, 150, y2 + 4, "obj"), f.arrow(158, 95, 218, 95, "acc"), aciYaz(f, 200, 82, "v = " + f.n(v.v) + " m/s"), f.dimV(120, y1, y2, "L = " + f.n(v.L) + " cm", true, true), f.text(64, 24, "B = " + f.n(v.B) + " T", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Sürtünmesiz iki iletken ray üzerinde, raylara dik duran ve ray aralığı kadar uzunluğu {L} cm olan bir metal çubuk, düzlemlerine dik ve içe doğru olan {B} T büyüklüğündeki düzgün bir manyetik alan içinde {v} m/s sabit süratle çekiliyor (üstten görünüş). Çubuğun uçları arasında indüklenen emk kaç mV'tur?",
+            "A metal rod of length {L} cm, equal to the spacing of two frictionless conducting rails and standing perpendicular to them, is pulled at a constant speed of {v} m/s through a uniform magnetic field of {B} T directed into the plane (top view). What emf is induced between the ends of the rod, in mV?",
+            "Ein Metallstab der Länge {L} cm, der dem Abstand zweier reibungsfreier Leiterschienen entspricht und senkrecht auf ihnen steht, wird mit konstanter Geschwindigkeit {v} m/s durch ein homogenes Magnetfeld von {B} T gezogen, das in die Ebene hineinzeigt (Draufsicht). Welche EMK wird zwischen den Stabenden induziert, in mV?")),
+          steps: X((w) => [
+            w("Çubuk, alana ve hıza dik olduğundan ε = B · L · v. Uzunluk SI'da L = {L} cm = {=L/100:2} m.", "The rod is perpendicular to both field and velocity, so ε = B · L · v. In SI, L = {L} cm = {=L/100:2} m.", "Der Stab steht senkrecht zu Feld und Geschwindigkeit, also ε = B · L · v. In SI: L = {L} cm = {=L/100:2} m."),
+            w("ε = {B} · {=L/100:2} · {v} = {=B*L/100*v:3} V = {=B*L*v*10:1} mV.", "ε = {B} · {=L/100:2} · {v} = {=B*L/100*v:3} V = {=B*L*v*10:1} mV.", "ε = {B} · {=L/100:2} · {v} = {=B*L/100*v:3} V = {=B*L*v*10:1} mV."),
+          ]),
+        },
+        { // k2 çerçeve alandan dışarı çekiliyor
+          vars: { B: { values: [0.2, 0.4, 0.5, 0.8] }, a: { values: [10, 20, 30, 40] }, v: { values: [2, 4, 5, 10] } },
+          answer: "B * a * v * 10", distractors: ["B * a * v", "B * a * a * v * 10", "B * a * v * 100", "B * a * v / 10"], unit: "mV",
+          figure: (v, f) => {
+            const s = f.svg(340, 190), k = 2.4, W = v.a * k, xr = 190, x0 = xr - W * 0.45;
+            s.add(f.rect(15, 12, xr - 15, 166, "ghost"), alanS(f, 32, xr - 4, 34, 176, 28, "×", veya(kenar(x0, 95 - W / 2, x0 + W, 95 + W / 2), kenar(x0 - 12, 95 - W / 2, x0 - 12, 95 + W / 2), kutu(x0 - 50, 95, 70, 14), kutu(64, 24, 90, 14))), cerceve(f, x0, 95 - W / 2, x0 + W, 95 + W / 2), f.arrow(x0 + W + 8, 95, x0 + W + 62, 95, "acc"), f.text(x0 + W + 36, 80, "v = " + f.n(v.v) + " m/s", { halo: true }), f.dimV(x0 - 12, 95 - W / 2, 95 + W / 2, "a = " + f.n(v.a) + " cm", true, true), f.text(64, 24, "B = " + f.n(v.B) + " T", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Kenarı {a} cm olan kare bir tel çerçeve, düzlemine dik ve içe doğru {B} T büyüklüğündeki düzgün bir manyetik alan bölgesinden (kesikli çizgiyle sınırlı) {v} m/s sabit süratle sağa doğru çekilerek çıkarılıyor (şekil). Çerçevenin bir kenarı alanın sınırını geçtiği ve diğeri hâlâ alanda kaldığı sürece çerçevede indüklenen emk kaç mV'tur?",
+            "A square wire frame of side {a} cm is pulled to the right at a constant speed of {v} m/s out of a uniform magnetic-field region (bounded by the dashed line) of {B} T directed into the plane of the frame (figure). While one side has crossed the boundary and the other is still in the field, what emf is induced in the frame, in mV?",
+            "Ein quadratischer Drahtrahmen der Seitenlänge {a} cm wird mit konstanter Geschwindigkeit {v} m/s nach rechts aus einem homogenen Magnetfeldbereich (gestrichelt begrenzt) von {B} T herausgezogen, das senkrecht in die Rahmenebene zeigt (Abbildung). Solange eine Seite die Grenze überschritten hat und die andere noch im Feld ist: Welche EMK wird im Rahmen induziert, in mV?")),
+          steps: X((w) => [
+            w("Yalnızca alanda kalan, harekete dik kenar kesilen alan çizgilerini değiştirir; ε = B · a · v. a = {a} cm = {=a/100:2} m.", "Only the remaining side inside the field, perpendicular to the motion, cuts field lines: ε = B · a · v. a = {a} cm = {=a/100:2} m.", "Nur die im Feld verbleibende, zur Bewegung senkrechte Seite schneidet Feldlinien: ε = B · a · v. a = {a} cm = {=a/100:2} m."),
+            w("ε = {B} · {=a/100:2} · {v} = {=B*a/100*v:3} V = {=B*a*v*10:1} mV.", "ε = {B} · {=a/100:2} · {v} = {=B*a/100*v:3} V = {=B*a*v*10:1} mV.", "ε = {B} · {=a/100:2} · {v} = {=B*a/100*v:3} V = {=B*a*v*10:1} mV."),
+          ]),
+        },
+        { // k3 alan, hızla açı yapıyor (yandan görünüş): ε = B L v sinθ
+          vars: { p: { values: [1, 2, 3] }, B: { values: [0.2, 0.4, 0.5, 0.8] }, L: { values: [20, 40, 50] }, v: { values: [2, 4, 5, 10] }, al: "pick(p, 30, 37, 53)", sn: "pick(p, 0.5, 0.6, 0.8)" },
+          answer: "B * L * v * sn * 10", distractors: ["B * L * v * 10", "B * L * v * sn", "B * L * v * sn * 100", "B * L * v * sn * 1000"], unit: "mV",
+          figure: (v, f) => {
+            const s = f.svg(340, 190), ox = 52, oy = 95;
+            s.add(f.circle(ox, oy, 14, "obj"), f.dot(ox, oy, 2.2), f.text(ox, oy + 30, "L = " + f.n(v.L) + " cm", { halo: true }), f.arrow(ox + 18, oy, ox + 100, oy, "acc"), f.text(ox + 62, oy - 12, "v = " + f.n(v.v) + " m/s", { halo: true }),
+              bOk(f, [[180, 40], [180, 95], [180, 150]], v.al, 64), f.dashed(180, 95, 262, 95), f.text(268, 95, "θ = " + f.n(v.al) + "°", { halo: true, a: "start" }), f.text(326, 176, "B = " + f.n(v.B) + " T", { halo: true, a: "end" }));
+            return s;
+          },
+          text: X((w) => w("Uzunluğu {L} cm olan bir metal çubuk, sayfa düzlemine dik duracak biçimde (şekilde noktayla gösterilmiştir) {v} m/s sabit süratle sağa doğru hareket ettiriliyor. Çubuğun bulunduğu bölgede {B} T büyüklüğündeki düzgün manyetik alan, hız doğrultusuyla θ = {al}° açı yapıyor ve sayfa düzlemindedir (sin {al}° = {sn}). Çubuğun uçları arasındaki emk kaç mV'tur?",
+            "A metal rod of length {L} cm, standing perpendicular to the page (shown as a dot), is moved to the right at a constant speed of {v} m/s. In the region of the rod a uniform magnetic field of {B} T lies in the plane of the page and makes an angle θ = {al}° with the direction of the velocity (sin {al}° = {sn}). What emf appears between the ends of the rod, in mV?",
+            "Ein Metallstab der Länge {L} cm, der senkrecht zur Zeichenebene steht (als Punkt dargestellt), wird mit konstanter Geschwindigkeit {v} m/s nach rechts bewegt. Im Bereich des Stabes liegt ein homogenes Magnetfeld von {B} T in der Zeichenebene und schließt mit der Geschwindigkeitsrichtung den Winkel θ = {al}° ein (sin {al}° = {sn}). Welche EMK liegt zwischen den Stabenden an, in mV?")),
+          steps: X((w) => [
+            w("Emk'ye yalnızca alanın hıza ve çubuğa dik bileşeni katkı yapar: ε = B · L · v · sinθ. L = {L} cm = {=L/100:2} m.", "Only the component of the field perpendicular to both velocity and rod contributes: ε = B · L · v · sinθ. L = {L} cm = {=L/100:2} m.", "Nur die zu Geschwindigkeit und Stab senkrechte Feldkomponente trägt bei: ε = B · L · v · sinθ. L = {L} cm = {=L/100:2} m."),
+            w("ε = {B} · {=L/100:2} · {v} · {sn} = {=B*L/100*v*sn:4} V = {=B*L*v*sn*10:1} mV.", "ε = {B} · {=L/100:2} · {v} · {sn} = {=B*L/100*v*sn:4} V = {=B*L*v*sn*10:1} mV.", "ε = {B} · {=L/100:2} · {v} · {sn} = {=B*L/100*v*sn:4} V = {=B*L*v*sn*10:1} mV."),
+          ]),
+        },
+        { // k4 düşey raylarda serbest düşen çubuk
+          vars: { B: { values: [0.2, 0.4, 0.5] }, L: { values: [20, 40, 50] }, t: { values: [0.5, 1, 2] }, vv: "10 * t" },
+          answer: "B * L * vv * 10", distractors: ["B * L * 10 * 10", "B * L * vv", "B * L * vv * 100", "B * L * vv * 1000"], unit: "mV",
+          figure: (v, f) => {
+            const s = f.svg(340, 190), h = v.L * 1.8;
+            s.add(f.rect(15, 12, 310, 166, "ghost"), alanS(f, 40, 315, 34, 176, 30, "×", veya(kenar(110, 14, 250, 176), kenar(110, 60, 250, 60), kenar(110, 52, 250, 52), kutu(180, 98, 20, 64), kutu(235, 98, 100, 14), kutu(180, 42, 80, 14), kutu(68, 24, 90, 14))), f.line(110, 14, 110, 176, "ln"), f.line(250, 14, 250, 176, "ln"), f.line(110, 60, 250, 60, "obj"), f.arrow(180, 70, 180, 125, "acc"), f.text(192, 98, "g = 10 m/s²", { halo: true, a: "start" }), f.dimH(110, 250, 52, "L = " + f.n(v.L) + " cm", false, true), f.text(64, 24, "B = " + f.n(v.B) + " T", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Düşey ve sürtünmesiz iki iletken ray arasına, raylara dik ve yatay olarak {L} cm uzunluğunda bir metal çubuk yerleştirilmiştir. Rayların bulunduğu bölgede düzlemine dik ve içe doğru {B} T büyüklüğünde düzgün bir manyetik alan vardır. Çubuk serbest bırakıldığında rayları terk etmeden aşağı kayıyor; hava direnci ve sürtünme ihmal edilirse t = {t} s sonra çubuğun uçları arasındaki emk kaç mV olur? (g = 10 m/s², raylar yeterince uzundur; çubuğun uçları rayla temas hâlindedir.)",
+            "A metal rod {L} cm long is placed horizontally between two vertical frictionless conducting rails, perpendicular to them. In the region of the rails there is a uniform magnetic field of {B} T pointing into the plane. When released the rod slides down without leaving the rails; neglecting air resistance and friction, what is the emf between the ends of the rod after t = {t} s, in mV? (g = 10 m/s², the rails are long enough; the rod stays in contact with them.)",
+            "Zwischen zwei senkrechten, reibungsfreien Leiterschienen liegt waagerecht und senkrecht zu ihnen ein {L} cm langer Metallstab. Im Bereich der Schienen herrscht ein homogenes Magnetfeld von {B} T, das in die Ebene hineinzeigt. Wird der Stab losgelassen, rutscht er nach unten, ohne die Schienen zu verlassen; bei Vernachlässigung von Luftwiderstand und Reibung: Wie groß ist die EMK zwischen den Stabenden nach t = {t} s, in mV? (g = 10 m/s², die Schienen sind lang genug; der Stab bleibt in Kontakt.)")),
+          steps: X((w) => [
+            w("Çubuk serbest düşme yapar: v = g · t = 10 · {t} = {vv} m/s.", "The rod falls freely: v = g · t = 10 · {t} = {vv} m/s.", "Der Stab fällt frei: v = g · t = 10 · {t} = {vv} m/s."),
+            w("ε = B · L · v = {B} · {=L/100:2} · {vv} = {=B*L/100*vv:3} V = {=B*L*vv*10:1} mV.", "ε = B · L · v = {B} · {=L/100:2} · {vv} = {=B*L/100*vv:3} V = {=B*L*vv*10:1} mV.", "ε = B · L · v = {B} · {=L/100:2} · {vv} = {=B*L/100*vv:3} V = {=B*L*vv*10:1} mV."),
+          ]),
+        },
+        { // k5 uçak kanat uçları
+          vars: { B: { values: [40, 50, 60] }, L: { values: [30, 40, 50] }, v: { values: [200, 250] } },
+          answer: "B * L * v / 1000", distractors: ["B * L * v", "B * L * v / 100", "B * L * v / 10", "B * L * v / 1000000"], unit: "mV",
+          figure: (v, f) => {
+            const s = f.svg(340, 190), sp = v.L * 2.6, cx = 150, cy = 95;
+            s.add(alanS(f, 30, 315, 24, 172, 34, "•", veya(kutu(cx + 6, cy, 110, sp + 14), kutu(cx + 88, cy - 4, 90, 30), kutu(cx - 92, cy, 80, 14), kenar(cx - 52, cy - sp / 2, cx - 52, cy + sp / 2), kutu(70, 14, 80, 14))), f.poly([[cx - 40, cy - 7], [cx + 30, cy - 7], [cx + 52, cy], [cx + 30, cy + 7], [cx - 40, cy + 7]]), f.poly([[cx - 12, cy - 7], [cx - 28, cy - sp / 2], [cx - 18, cy - sp / 2], [cx + 8, cy - 7]], "obj"), f.poly([[cx - 12, cy + 7], [cx - 28, cy + sp / 2], [cx - 18, cy + sp / 2], [cx + 8, cy + 7]], "obj"),
+              f.arrow(cx + 58, cy, cx + 118, cy, "acc"), f.text(cx + 88, cy - 12, "v = " + f.n(v.v) + " m/s", { halo: true }), f.dimV(cx - 52, cy - sp / 2, cy + sp / 2, "L = " + f.n(v.L) + " m", true, true), f.text(36, 14, "B = " + f.n(v.B) + " µT", { halo: true, a: "start" }));
+            return s;
+          },
+          text: X((w) => w("Kanat uçları arası uzaklığı {L} m olan bir yolcu uçağı, yere göre yatay doğrultuda {v} m/s sabit süratle uçuyor. Bulunduğu yerde Dünya'nın manyetik alanının düşey bileşeni {B} µT'dır (şekilde noktalarla gösterilmiştir). Kanat uçları arasında indüklenen gerilim kaç mV'tur?",
+            "A passenger aircraft whose wing tips are {L} m apart flies horizontally at a constant speed of {v} m/s relative to the ground. At its location the vertical component of Earth's magnetic field is {B} µT (shown by dots). What voltage is induced between the wing tips, in mV?",
+            "Ein Passagierflugzeug, dessen Flügelspitzen {L} m voneinander entfernt sind, fliegt mit konstanter Geschwindigkeit {v} m/s waagerecht über dem Boden. An seinem Ort beträgt die vertikale Komponente des Erdmagnetfeldes {B} µT (durch Punkte dargestellt). Welche Spannung wird zwischen den Flügelspitzen induziert, in mV?")),
+          steps: X((w) => [
+            w("Kanatlar hıza ve alanın düşey bileşenine dik: ε = B · L · v. B = {B} µT = {=B/1000000:6} T.", "The wings are perpendicular to both the velocity and the vertical field component: ε = B · L · v. B = {B} µT = {=B/1000000:6} T.", "Die Flügel stehen senkrecht zu Geschwindigkeit und vertikaler Feldkomponente: ε = B · L · v. B = {B} µT = {=B/1000000:6} T."),
+            w("ε = {=B/1000000:6} · {L} · {v} = {=B*L*v/1000000:4} V = {=B*L*v/1000:1} mV.", "ε = {=B/1000000:6} · {L} · {v} = {=B*L*v/1000000:4} V = {=B*L*v/1000:1} mV.", "ε = {=B/1000000:6} · {L} · {v} = {=B*L*v/1000000:4} V = {=B*L*v/1000:1} mV."),
+          ]),
+        },
+      ],
+    });
+
+    // ---------- 3) fiz11-manyetizma-faraday-ortalama-emk (kolay): ε = −N·ΔΦ/Δt ----------
+    QB.add({
+      id: "fiz11-manyetizma-faraday-ortalama-emk", subject: "fizik", topic: "manyetizma", grade: 11, level: 1,
+      aile: "manyetizma-emk", outcome: "FİZ.11.2.11", beceri: ["FBAB10"], // indüksiyon gerilimi
+      unit: "V", decimals: 3,
+      scenarios: [
+        { // k1 bobinde alan artıyor
+          vars: { N: { values: [50, 100, 200] }, A: { values: [20, 50, 100] }, B2: { values: [0.2, 0.4, 0.5] }, dt: { values: [0.1, 0.2, 0.5] } },
+          answer: "N * A * B2 / (10000 * dt)", distractors: ["N * A * B2 / (100 * dt)", "A * B2 / (10000 * dt)", "N * A * B2 * dt / 10000", "N * A * B2 / dt"], unit: "V",
+          figure: (v, f) => {
+            const s = f.svg(340, 190);
+            s.add(f.rect(40, 30, 120, 110, "ghost"), f.text(100, 22, "B = 0", { halo: true }), f.arrow(172, 85, 196, 85, "acc"), f.rect(210, 30, 120, 110, "ghost"), alanS(f, 228, 328, 50, 138, 30, "×", kenar(258, 62, 282, 108)), f.text(270, 22, "B = " + f.n(v.B2) + " T", { halo: true }),
+              cerceve(f, 88, 62, 112, 108), cerceve(f, 258, 62, 282, 108), f.text(100, 160, "N = " + f.n(v.N), { halo: true }), f.text(270, 160, "A = " + f.n(v.A) + " cm²", { halo: true }), f.text(170, 182, "Δt = " + f.n(v.dt) + " s", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Alanı {A} cm² olan {N} sarımlı bir bobinin düzlemi, düzgün bir manyetik alana diktir. Alanın büyüklüğü {dt} s içinde düzgün olarak 0'dan {B2} T'ya çıkıyor (şekil). Bobinde indüklenen ortalama emk'nın büyüklüğü kaç V'tur?",
+            "The plane of a {N}-turn coil of area {A} cm² is perpendicular to a uniform magnetic field. The field increases uniformly from 0 to {B2} T in {dt} s (figure). What is the magnitude of the average emf induced in the coil, in V?",
+            "Die Ebene einer Spule mit {N} Windungen und der Fläche {A} cm² steht senkrecht zu einem homogenen Magnetfeld. Das Feld steigt innerhalb von {dt} s gleichmäßig von 0 auf {B2} T (Abbildung). Wie groß ist der Betrag der mittleren induzierten EMK in der Spule, in V?")),
+          steps: X((w) => [
+            w("Akı değişimi: ΔΦ = A · ΔB = {=A/10000:4} · {B2} = {=A*B2/10000:5} Wb (A = {A} cm² = {=A/10000:4} m²).", "Flux change: ΔΦ = A · ΔB = {=A/10000:4} · {B2} = {=A*B2/10000:5} Wb (A = {A} cm² = {=A/10000:4} m²).", "Flussänderung: ΔΦ = A · ΔB = {=A/10000:4} · {B2} = {=A*B2/10000:5} Wb (A = {A} cm² = {=A/10000:4} m²)."),
+            w("Faraday yasası: |ε| = N · ΔΦ / Δt = {N} · {=A*B2/10000:5} / {dt} = {=N*A*B2/(10000*dt):3} V.", "Faraday's law: |ε| = N · ΔΦ / Δt = {N} · {=A*B2/10000:5} / {dt} = {=N*A*B2/(10000*dt):3} V.", "Faradaysches Gesetz: |ε| = N · ΔΦ / Δt = {N} · {=A*B2/10000:5} / {dt} = {=N*A*B2/(10000*dt):3} V."),
+          ]),
+        },
+        { // k2 çerçeve 90° döndürülüyor
+          vars: { N: { values: [10, 20, 50] }, A: { values: [100, 200, 400] }, B: { values: [0.2, 0.5] }, dt: { values: [0.1, 0.2, 0.5] } },
+          answer: "N * B * A / (10000 * dt)", distractors: ["N * B * A / (100 * dt)", "B * A / (10000 * dt)", "N * B * A * dt / 10000", "2 * N * B * A / (10000 * dt)"], unit: "V",
+          figure: (v, f) => {
+            const s = f.svg(340, 190), cx = 120, cy = 90;
+            s.add(bOk(f, [[18, 40], [18, 90], [18, 140]], 0, 60), f.line(cx, cy - 46, cx, cy + 46, "ln"), f.text(cx, cy - 58, "t = 0", { halo: true }), f.arrow(cx, cy, cx + 40, cy, "acc"), f.text(cx + 50, cy - 10, "n", { cls: "b", halo: true }),
+              f.line(250 - 46, cy, 250 + 46, cy, "ln"), f.arrow(250, cy, 250, cy - 38, "acc"), f.text(250, cy - 58, "t = " + f.n(v.dt) + " s", { halo: true }), f.text(266, cy - 38, "n", { cls: "b", halo: true }),
+              f.text(60, 18, "B = " + f.n(v.B) + " T", { halo: true }), f.text(170, 176, "N = " + f.n(v.N) + ",  A = " + f.n(v.A) + " cm²", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Alanı {A} cm² olan {N} sarımlı bir bobin, büyüklüğü {B} T olan düzgün bir manyetik alanda ilk anda normali alana paralel olacak biçimde duruyor. Bobin {dt} s içinde düzgün biçimde döndürülerek düzlemi alana paralel hâle getiriliyor (yandan görünüş). Bu sürede bobinde indüklenen ortalama emk kaç V'tur?",
+            "A {N}-turn coil of area {A} cm² initially has its normal parallel to a uniform magnetic field of {B} T. In {dt} s it is turned steadily until its plane is parallel to the field (side view). What is the average emf induced in the coil during this time, in V?",
+            "Eine Spule mit {N} Windungen und der Fläche {A} cm² steht zunächst so in einem homogenen Magnetfeld von {B} T, dass ihre Normale parallel zum Feld ist. Innerhalb von {dt} s wird sie gleichmäßig gedreht, bis ihre Ebene parallel zum Feld liegt (Seitenansicht). Wie groß ist die mittlere induzierte EMK in dieser Zeit, in V?")),
+          steps: X((w) => [
+            w("Başta akı Φ₁ = B · A · cos0° = {B} · {=A/10000:4} = {=B*A/10000:5} Wb; sonda düzlem alana paralel olduğundan Φ₂ = 0. ΔΦ = {=B*A/10000:5} Wb.", "At first Φ₁ = B · A · cos0° = {B} · {=A/10000:4} = {=B*A/10000:5} Wb; at the end the plane is parallel to the field, so Φ₂ = 0. ΔΦ = {=B*A/10000:5} Wb.", "Zu Beginn ist Φ₁ = B · A · cos0° = {B} · {=A/10000:4} = {=B*A/10000:5} Wb; am Ende liegt die Ebene parallel zum Feld, also Φ₂ = 0. ΔΦ = {=B*A/10000:5} Wb."),
+            w("|ε| = N · ΔΦ / Δt = {N} · {=B*A/10000:5} / {dt} = {=N*B*A/(10000*dt):3} V.", "|ε| = N · ΔΦ / Δt = {N} · {=B*A/10000:5} / {dt} = {=N*B*A/(10000*dt):3} V.", "|ε| = N · ΔΦ / Δt = {N} · {=B*A/10000:5} / {dt} = {=N*B*A/(10000*dt):3} V."),
+          ]),
+        },
+        { // k3 alan yön değiştiriyor
+          vars: { N: { values: [50, 100, 200] }, A: { values: [20, 50, 100] }, B1: { values: [0.1, 0.2, 0.3] }, B2: { values: [0.1, 0.2, 0.3] }, dt: { values: [0.1, 0.2, 0.5] } },
+          answer: "N * A * (B1 + B2) / (10000 * dt)", distractors: ["N * A * abs(B1 - B2) / (10000 * dt)", "N * A * B1 / (10000 * dt)", "N * A * (B1 + B2) / (100 * dt)", "A * (B1 + B2) / (10000 * dt)"], unit: "V", where: ["B1 != B2"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190);
+            s.add(f.rect(40, 30, 120, 110, "ghost"), alanS(f, 58, 158, 50, 138, 30, "×", kenar(88, 62, 112, 108)), f.text(100, 22, "B₁ = " + f.n(v.B1) + " T", { halo: true }), f.arrow(172, 85, 196, 85, "acc"), f.rect(210, 30, 120, 110, "ghost"), alanS(f, 228, 328, 50, 138, 30, "•", kenar(258, 62, 282, 108)), f.text(270, 22, "B₂ = " + f.n(v.B2) + " T", { halo: true }),
+              cerceve(f, 88, 62, 112, 108), cerceve(f, 258, 62, 282, 108), f.text(100, 160, "N = " + f.n(v.N), { halo: true }), f.text(270, 160, "A = " + f.n(v.A) + " cm²", { halo: true }), f.text(170, 182, "Δt = " + f.n(v.dt) + " s", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Alanı {A} cm² olan {N} sarımlı bir bobin, düzlemi alana dik biçimde durmaktadır. Başlangıçta alan sayfa düzlemine içe doğrudur ve büyüklüğü {B1} T'dır. {dt} s içinde alanın yönü tersine dönüyor ve alan sayfadan dışa doğru {B2} T oluyor (şekil). Bobinde indüklenen ortalama emk'nın büyüklüğü kaç V'tur?",
+            "A {N}-turn coil of area {A} cm² has its plane perpendicular to the field. At first the field points into the page and has magnitude {B1} T. Within {dt} s the field reverses and becomes {B2} T pointing out of the page (figure). What is the magnitude of the average emf induced in the coil, in V?",
+            "Eine Spule mit {N} Windungen und der Fläche {A} cm² steht mit ihrer Ebene senkrecht zum Feld. Anfangs zeigt das Feld in die Zeichenebene hinein und hat den Betrag {B1} T. Innerhalb von {dt} s kehrt sich das Feld um und beträgt {B2} T aus der Zeichenebene heraus (Abbildung). Wie groß ist der Betrag der mittleren induzierten EMK in der Spule, in V?")),
+          steps: X((w) => [
+            w("İçe doğru alanı +, dışa doğru alanı − alırsak B₁ = +{B1} T, B₂ = −{B2} T; ΔB = B₂ − B₁ = −{=B1+B2:2} T. Değişim, iki büyüklüğün toplamıdır: |ΔΦ| = A · {=B1+B2:2} = {=A*(B1+B2)/10000:5} Wb.", "Taking into-the-page as + and out-of-the-page as −, B₁ = +{B1} T, B₂ = −{B2} T; ΔB = B₂ − B₁ = −{=B1+B2:2} T. The change is the sum of the two magnitudes: |ΔΦ| = A · {=B1+B2:2} = {=A*(B1+B2)/10000:5} Wb.", "Mit „hinein“ als + und „heraus“ als −: B₁ = +{B1} T, B₂ = −{B2} T; ΔB = B₂ − B₁ = −{=B1+B2:2} T. Die Änderung ist die Summe der Beträge: |ΔΦ| = A · {=B1+B2:2} = {=A*(B1+B2)/10000:5} Wb."),
+            w("|ε| = N · |ΔΦ| / Δt = {N} · {=A*(B1+B2)/10000:5} / {dt} = {=N*A*(B1+B2)/(10000*dt):3} V.", "|ε| = N · |ΔΦ| / Δt = {N} · {=A*(B1+B2)/10000:5} / {dt} = {=N*A*(B1+B2)/(10000*dt):3} V.", "|ε| = N · |ΔΦ| / Δt = {N} · {=A*(B1+B2)/10000:5} / {dt} = {=N*A*(B1+B2)/(10000*dt):3} V."),
+          ]),
+        },
+        { // k4 mıknatıs bobine sokuluyor, akı değerleri veriliyor
+          vars: { N: { values: [100, 200, 500] }, F1: { values: [2, 4] }, F2: { values: [10, 14] }, dt: { values: [0.2, 0.5, 1] } },
+          answer: "N * (F2 - F1) / (1000 * dt)", distractors: ["N * (F2 - F1) / dt", "(F2 - F1) / (1000 * dt)", "N * (F2 + F1) / (1000 * dt)", "N * (F2 - F1) * dt / 1000"], unit: "V",
+          figure: (v, f) => {
+            const s = f.svg(340, 190);
+            s.add(f.bobin(150, 60, 150, 70, 7, { akim: 0 }), f.miknatis(30, 82, 90, 26, { et: "" }), f.arrow(124, 95, 148, 95, "acc"), f.text(170, 38, "N = " + f.n(v.N), { halo: true }), f.text(90, 150, "Φ₁ = " + f.n(v.F1) + " mWb", { halo: true }), f.text(240, 150, "Φ₂ = " + f.n(v.F2) + " mWb", { halo: true }), f.text(170, 176, "Δt = " + f.n(v.dt) + " s", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("{N} sarımlı bir bobine bir çubuk mıknatıs yaklaştırılıyor. Mıknatıs bobine girerken bobinin bir sarımından geçen manyetik akı {dt} s içinde düzgün olarak {F1} mWb'den {F2} mWb'ye çıkıyor (şekil). Bobinde indüklenen ortalama emk kaç V'tur?",
+            "A bar magnet is pushed towards a coil of {N} turns. As the magnet enters, the magnetic flux through one turn of the coil rises uniformly from {F1} mWb to {F2} mWb in {dt} s (figure). What is the average emf induced in the coil, in V?",
+            "Ein Stabmagnet wird auf eine Spule mit {N} Windungen zubewegt. Beim Eintauchen steigt der magnetische Fluss durch eine Windung innerhalb von {dt} s gleichmäßig von {F1} mWb auf {F2} mWb (Abbildung). Wie groß ist die mittlere induzierte EMK in der Spule, in V?")),
+          steps: X((w) => [
+            w("Bir sarımdaki akı değişimi ΔΦ = {F2} − {F1} = {=F2-F1} mWb = {=(F2-F1)/1000:4} Wb.", "Flux change through one turn: ΔΦ = {F2} − {F1} = {=F2-F1} mWb = {=(F2-F1)/1000:4} Wb.", "Flussänderung durch eine Windung: ΔΦ = {F2} − {F1} = {=F2-F1} mWb = {=(F2-F1)/1000:4} Wb."),
+            w("|ε| = N · ΔΦ / Δt = {N} · {=(F2-F1)/1000:4} / {dt} = {=N*(F2-F1)/(1000*dt):3} V.", "|ε| = N · ΔΦ / Δt = {N} · {=(F2-F1)/1000:4} / {dt} = {=N*(F2-F1)/(1000*dt):3} V.", "|ε| = N · ΔΦ / Δt = {N} · {=(F2-F1)/1000:4} / {dt} = {=N*(F2-F1)/(1000*dt):3} V."),
+          ]),
+        },
+        { // k5 akı–zaman grafiği
+          vars: { N: { values: [50, 100, 200] }, F1: { values: [1, 2, 4] }, dF: { values: [4, 6, 8] }, T: { values: [2, 4, 5] }, F2: "F1 + dF" },
+          answer: "N * dF / (1000 * T)", distractors: ["N * dF / T", "N * F2 / (1000 * T)", "dF / (1000 * T)", "N * dF * T / 1000"], unit: "V",
+          figure: (v, f) => {
+            const s = f.svg(340, 190), ym = 12;
+            s.add(f.graph({ x: 70, y: 32, w: 200, h: 120, xmax: v.T, ymax: ym, xticks: [v.T], yticks: [v.F1, v.F2], pts: [[0, v.F1], [v.T, v.F2]], fx: f.n, fy: f.n, xLabel: "t (s)", yLabel: "Φ (mWb)" }), f.text(300, 40, "N = " + f.n(v.N), { halo: true }));
+            return s;
+          },
+          text: X((w) => w("{N} sarımlı bir bobinden geçen manyetik akının zamanla değişimi şekildeki grafikte verilmiştir. Bobinde 0–{T} s aralığında indüklenen ortalama emk kaç V'tur?",
+            "The graph shows how the magnetic flux through a coil of {N} turns changes with time. What is the average emf induced in the coil in the interval 0–{T} s, in V?",
+            "Der Graph zeigt, wie sich der magnetische Fluss durch eine Spule mit {N} Windungen mit der Zeit ändert. Wie groß ist die mittlere induzierte EMK in der Spule im Intervall 0–{T} s, in V?")),
+          steps: X((w) => [
+            w("Grafikten Φ, {T} s'de {F1} mWb'den {F2} mWb'ye çıkıyor: ΔΦ = {=F2-F1} mWb = {=(F2-F1)/1000:4} Wb.", "From the graph, Φ rises from {F1} mWb to {F2} mWb in {T} s: ΔΦ = {=F2-F1} mWb = {=(F2-F1)/1000:4} Wb.", "Aus dem Graphen: Φ steigt in {T} s von {F1} mWb auf {F2} mWb: ΔΦ = {=F2-F1} mWb = {=(F2-F1)/1000:4} Wb."),
+            w("|ε| = N · ΔΦ / Δt = {N} · {=(F2-F1)/1000:4} / {T} = {=N*(F2-F1)/(1000*T):3} V.", "|ε| = N · ΔΦ / Δt = {N} · {=(F2-F1)/1000:4} / {T} = {=N*(F2-F1)/(1000*T):3} V.", "|ε| = N · ΔΦ / Δt = {N} · {=(F2-F1)/1000:4} / {T} = {=N*(F2-F1)/(1000*T):3} V."),
+          ]),
+        },
+      ],
+    });
+
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
+
 })();
