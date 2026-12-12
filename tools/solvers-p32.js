@@ -41,4 +41,15 @@ S["fiz11-coulomb-uc-yuk-kolay"] = (s) => {
   return Math.abs(xKuv([0, s.d1 / 1000, (s.d1 + s.d2) / 1000], [s.qa * 1e-9, -s.qb * 1e-9, s.qc * 1e-9], 1)) * 1e3;
 };
 
+// Güç: potansiyel enerji kazancı adım adım toplanır (g = 10); sabit hızlı çekmede sürtünme dengesinden F bulunur
+const G = 10;
+S["fiz11-enerji-guc-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { let E = 0; const N = 2000, dh = s.h / N; for (let i = 0; i < N; i++) E += s.m * G * dh; return E / s.t / 1000; } // kW
+  if (k === 2) { const dh = s.v * 1; return (s.m * G * dh) / 1 / 1000; }                                                            // 1 s'de yükselme → kW
+  if (k === 3) { let E = 0; for (let i = 0; i < s.n; i++) E += s.m * G * (s.hb / 100); return E / s.t; }                         // basamak basamak
+  if (k === 4) { const V = s.V / 1000, rho = 1000; return (rho * V * G * s.h) / s.t; }                                            // m³ ve yoğunluk
+  const N = s.m * G, fs = s.mu * N; return (fs * s.x) / s.t;
+};
+
 module.exports = S;

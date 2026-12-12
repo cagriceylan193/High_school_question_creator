@@ -283,5 +283,109 @@
     });
   }
 
+  // ---------- fiz11-enerji-guc-kolay: güç = iş / süre (yükseltme, sürtünmeli çekme) ----------
+  {
+    const O = { subject: "fizik", topic: "enerji", grade: 11, level: 1 };
+    const kg = (f, n) => f.n(n) + " kg";
+    QB.add({
+      id: "fiz11-enerji-guc-kolay", ...O, aile: "enerji-guc", unit: "kW",
+      scenarios: [
+        { // k1 vinç
+          vars: { m: { values: [200, 300, 400, 500, 600, 800] }, h: { values: [5, 6, 8, 10, 12, 15, 20] }, t: { values: [4, 5, 8, 10, 20] } },
+          where: tamD("m * h / (100 * t)", 2),
+          answer: "m * h / (100 * t)", decimals: 2, unit: "kW",
+          distractors: ["m * h / t", "m * h / (1000 * t)", "m * h * t / 100", "m * h / (10 * t)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190), yb = 170, yy = yb - v.h * 6, yj = yy - 50;
+            s.add(f.ground(20, 320, yb), f.rect(40, yj - 4, 20, yb - yj + 4), f.line(50, yj, 250, yj, "ln thick"), f.line(200, yj, 200, yy - 26), f.nesne("weight", 176, yy - 26, 48, 26, kg(f, v.m)),
+              f.line(200, yy, 200, yb, "thin"), f.dimV(250, yy, yb, "h = " + f.n(v.h) + " m", false, true), f.arrow(150, yy + 6, 150, yy - 22, "acc", 8), f.text(144, yy - 6, "t = " + f.n(v.t) + " s", { a: "end", halo: true, size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Bir vinç, kütlesi {m} kg olan yükü yerden {h} m yüksekliğe sabit hızla {t} s'de çıkarıyor. Vincin yüke uyguladığı kuvvetin ortalama gücü kaç kW'tır? (g = 10 m/s²; sürtünmeler ve yükün kinetik enerjisi ihmal edilecek)",
+            "A crane lifts a load of mass {m} kg from the ground to a height of {h} m at constant speed in {t} s. What is the average power the crane delivers to the load, in kW? (g = 10 m/s²; ignore friction and the load's kinetic energy)",
+            "Ein Kran hebt eine Last der Masse {m} kg mit konstanter Geschwindigkeit in {t} s vom Boden auf {h} m Höhe. Wie groß ist die mittlere Leistung, die der Kran an die Last abgibt, in kW? (g = 10 m/s²; Reibung und kinetische Energie der Last vernachlässigen)")),
+          steps: X((w) => [
+            w("Sabit hızda kuvvet ağırlığa eşittir; yapılan iş yükün potansiyel enerji artışıdır: W = mgh = {m} · 10 · {h} = {=m*10*h} J.", "At constant speed the force equals the weight; the work done equals the gain in potential energy: W = mgh = {m} · 10 · {h} = {=m*10*h} J.", "Bei konstanter Geschwindigkeit ist die Kraft gleich der Gewichtskraft; die Arbeit entspricht der Zunahme der potenziellen Energie: W = mgh = {m} · 10 · {h} = {=m*10*h} J."),
+            w("P = W / t = {=m*10*h} / {t} = {=m*10*h/t} W = {=m*h/(100*t):2} kW.", "P = W / t = {=m*10*h} / {t} = {=m*10*h/t} W = {=m*h/(100*t):2} kW.", "P = W / t = {=m*10*h} / {t} = {=m*10*h/t} W = {=m*h/(100*t):2} kW.")]),
+        },
+        { // k2 asansör, sabit hız
+          vars: { m: { values: [300, 400, 500, 600, 800, 1000] }, v: { values: [1, 1.5, 2, 2.5, 3, 4] } },
+          where: tamD("m * v / 100", 2),
+          answer: "m * v / 100", decimals: 2, unit: "kW",
+          distractors: ["m * v / 1000", "m * v / 10", "m * v", "m * v * v / 100"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190);
+            s.add(f.line(120, 10, 120, 176), f.line(220, 10, 220, 176), f.ground(100, 240, 176), f.line(170, 10, 170, 40, "thin"), f.nesne("weight", 140, 40, 60, 54, ""), f.text(170, 78, kg(f, v.m), { halo: true, size: 13 }),
+              f.arrow(244, 110, 244, 46, "acc", 9), f.text(254, 78, "v = " + f.n(v.v) + " m/s", { a: "start", halo: true, size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Bir asansörün kabini ve içindeki yolcular toplam {m} kg kütlelidir. Kabin yukarı doğru sabit {v} m/s hızla çıkarken motorun kabine uyguladığı kuvvetin gücü kaç kW'tır? (g = 10 m/s²; sürtünmeler ihmal edilecek)",
+            "An elevator cabin and its passengers have a total mass of {m} kg. While the cabin rises at a constant {v} m/s, what is the power of the force the motor exerts on the cabin, in kW? (g = 10 m/s²; ignore friction)",
+            "Eine Aufzugskabine mit Fahrgästen hat eine Gesamtmasse von {m} kg. Wie groß ist die Leistung der Kraft, die der Motor auf die Kabine ausübt, in kW, während die Kabine mit konstant {v} m/s aufwärts fährt? (g = 10 m/s²; Reibung vernachlässigen)")),
+          steps: X((w) => [
+            w("Sabit hızda ivme sıfırdır: motorun kuvveti ağırlığa eşittir, F = mg = {m} · 10 = {=m*10} N.", "At constant speed the acceleration is zero, so the motor's force equals the weight: F = mg = {m} · 10 = {=m*10} N.", "Bei konstanter Geschwindigkeit ist die Beschleunigung null, die Motorkraft ist also gleich der Gewichtskraft: F = mg = {m} · 10 = {=m*10} N."),
+            w("P = F · v = {=m*10} · {v} = {=m*10*v} W = {=m*v/100:2} kW.", "P = F · v = {=m*10} · {v} = {=m*10*v} W = {=m*v/100:2} kW.", "P = F · v = {=m*10} · {v} = {=m*10*v} W = {=m*v/100:2} kW.")]),
+        },
+        { // k3 merdiven çıkan kişi
+          vars: { m: { values: [50, 60, 70, 80] }, n: { values: [10, 12, 15, 20] }, hb: { values: [15, 16, 18, 20] }, t: { values: [6, 8, 10, 12, 15, 20] } },
+          where: tamD("m * n * hb / (10 * t)", 1),
+          answer: "m * n * hb / (10 * t)", decimals: 1, unit: "W",
+          distractors: ["m * n * hb / t", "m * n * hb / (100 * t)", "m * n * hb * t / 10", "m * n * hb / (1000 * t)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190), sh = 0.4 * v.hb, sw = 10, x0 = 72, yb = 176, pts = [[x0, yb]];
+            for (let i = 1; i <= v.n; i++) pts.push([x0 + (i - 1) * sw, yb - i * sh], [x0 + i * sw, yb - i * sh]);
+            pts.push([x0 + v.n * sw, yb]);
+            const xt = x0 + v.n * sw;
+            s.add(f.polyline(pts), f.ground(x0 - 10, xt + 60, yb), f.insan(xt - 6 - sw / 2, yb - v.n * sh, kg(f, v.m)),
+              f.dimV(x0 - 14, yb - sh, yb, f.n(v.hb) + " cm", true, true), f.text(xt + 16, yb - v.n * sh / 2, "n = " + f.n(v.n), { a: "start", halo: true, size: 12 }), f.text(xt + 16, yb - v.n * sh / 2 + 18, "t = " + f.n(v.t) + " s", { a: "start", halo: true, size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Kütlesi {m} kg olan bir kişi, her basamağı {hb} cm yüksekliğinde olan {n} basamaklı bir merdiveni {t} s'de sabit hızla çıkıyor. Kişinin merdiven çıkarken harcadığı ortalama güç kaç W'tır? (g = 10 m/s²; yalnız yükselme için gereken iş hesaplanacak)",
+            "A person of mass {m} kg climbs a flight of {n} steps, each {hb} cm high, in {t} s at constant speed. What is the average power the person spends on the climb, in W? (g = 10 m/s²; count only the work needed for the rise)",
+            "Eine Person der Masse {m} kg steigt in {t} s mit konstanter Geschwindigkeit eine Treppe mit {n} Stufen von je {hb} cm Höhe hinauf. Wie groß ist die mittlere Leistung der Person beim Steigen in W? (g = 10 m/s²; nur die für den Höhengewinn nötige Arbeit zählt)")),
+          steps: X((w) => [
+            w("Toplam yükseklik: h = {n} · {hb} cm = {=n*hb/100:2} m. Yapılan iş: W = mgh = {m} · 10 · {=n*hb/100:2} = {=m*10*n*hb/100:1} J.", "Total height: h = {n} · {hb} cm = {=n*hb/100:2} m. Work done: W = mgh = {m} · 10 · {=n*hb/100:2} = {=m*10*n*hb/100:1} J.", "Gesamthöhe: h = {n} · {hb} cm = {=n*hb/100:2} m. Verrichtete Arbeit: W = mgh = {m} · 10 · {=n*hb/100:2} = {=m*10*n*hb/100:1} J."),
+            w("P = W / t = {=m*10*n*hb/100:1} / {t} = {=m*n*hb/(10*t):1} W.", "P = W / t = {=m*10*n*hb/100:1} / {t} = {=m*n*hb/(10*t):1} W.", "P = W / t = {=m*10*n*hb/100:1} / {t} = {=m*n*hb/(10*t):1} W.")]),
+        },
+        { // k4 su pompası
+          vars: { V: { values: [200, 300, 500, 600, 800, 1000, 1200] }, h: { values: [5, 8, 10, 12, 15, 20] }, t: { values: [20, 30, 50, 60, 100] } },
+          where: tamD("V * h * 10 / t", 1),
+          answer: "V * h * 10 / t", decimals: 1, unit: "W",
+          distractors: ["V * h / t", "V * h * t / 10", "V * h / (10 * t)", "V * h * 100 / t"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190), yb = 170, yt = yb - v.h * 6;
+            s.add(f.ground(20, 320, yb), f.rect(40, yb - 28, 110, 28, "liq"), f.su(40, 150, yb - 28), f.text(95, yb - 12, f.n(v.V) + " L", { halo: true, size: 12 }),
+              f.polyline([[110, yb - 20], [110, yt + 14], [240, yt + 14]]), f.box(240, yt - 24, 70, 40, FC(f, "depo", "tank", "Tank")), f.dimV(210, yt + 14, yb - 28, "h = " + f.n(v.h) + " m", true, true), f.text(325, yt + 36, "t = " + f.n(v.t) + " s", { a: "end", halo: true, size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Bir su pompası, yer seviyesindeki bir havuzdan {V} litre suyu {t} s'de, havuzun su seviyesinden {h} m yükseklikteki bir depoya çıkarıyor. Pompanın suya aktardığı ortalama güç kaç W'tır? (suyun yoğunluğu 1 kg/L; g = 10 m/s²; su depoya sakin biçimde giriyor, sürtünmeler ihmal edilecek)",
+            "A water pump raises {V} litres of water from a pool in {t} s into a tank {h} m above the water level of the pool. What is the average power the pump delivers to the water, in W? (water density 1 kg/L; g = 10 m/s²; the water enters the tank gently, ignore friction)",
+            "Eine Wasserpumpe befördert {V} Liter Wasser in {t} s aus einem Becken in einen Tank, der {h} m über dem Wasserspiegel des Beckens liegt. Wie groß ist die mittlere Leistung, die die Pumpe an das Wasser abgibt, in W? (Dichte des Wassers 1 kg/L; g = 10 m/s²; das Wasser fließt ruhig in den Tank, Reibung vernachlässigen)")),
+          steps: X((w) => [
+            w("Suyun kütlesi m = {V} kg. Su {h} m yükseltildiği için yapılan iş W = mgh = {V} · 10 · {h} = {=V*10*h} J.", "The water's mass is m = {V} kg. It is raised {h} m, so the work done is W = mgh = {V} · 10 · {h} = {=V*10*h} J.", "Die Wassermasse beträgt m = {V} kg. Es wird um {h} m gehoben, also W = mgh = {V} · 10 · {h} = {=V*10*h} J."),
+            w("P = W / t = {=V*10*h} / {t} = {=V*h*10/t:1} W.", "P = W / t = {=V*10*h} / {t} = {=V*h*10/t:1} W.", "P = W / t = {=V*10*h} / {t} = {=V*h*10/t:1} W.")]),
+        },
+        { // k5 sürtünmeli yatay çekme, sabit hız
+          vars: { m: { values: [40, 50, 60, 80, 100] }, mu: { values: [0.2, 0.25, 0.3, 0.4, 0.5] }, x: { values: [10, 12, 15, 20, 25] }, t: { values: [5, 8, 10, 20] } },
+          where: tamD("mu * m * 10 * x / t", 1),
+          answer: "mu * m * 10 * x / t", decimals: 1, unit: "W",
+          distractors: ["mu * m * x / t", "m * 10 * x / t", "mu * m * 10 * t / x", "mu * m * 10 * x"],
+          figure: (v, f) => {
+            const s = f.svg(340, 150), yb = 100;
+            s.add(f.zemin("plain", 20, 320, yb), f.nesne("wood", 40, yb - 36, 56, 36, kg(f, v.m)), f.arrow(102, yb - 18, 156, yb - 18, "acc", 8), f.text(104, yb - 34, FC(f, "v (sabit)", "v (constant)", "v (konstant)"), { a: "start", halo: true, size: 12 }),
+              f.dimH(68, 68 + 240, yb + 22, "x = " + f.n(v.x) + " m", true, true), f.text(310, yb - 46, "μ = " + f.n(v.mu), { a: "end", halo: true }), f.text(310, yb - 24, "t = " + f.n(v.t) + " s", { a: "end", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Kinetik sürtünme katsayısı μ = {mu} olan yatay bir zeminde, kütlesi {m} kg olan bir sandık, yatay bir kuvvetle {x} m'lik yolu {t} s'de sabit hızla çekiliyor. Çeken kuvvetin ortalama gücü kaç W'tır? (g = 10 m/s²)",
+            "On a horizontal floor with a coefficient of kinetic friction μ = {mu}, a crate of mass {m} kg is pulled by a horizontal force at constant speed over {x} m in {t} s. What is the average power of the pulling force, in W? (g = 10 m/s²)",
+            "Auf einem waagerechten Boden mit der Gleitreibungszahl μ = {mu} wird eine Kiste der Masse {m} kg mit einer waagerechten Kraft in {t} s mit konstanter Geschwindigkeit über {x} m gezogen. Wie groß ist die mittlere Leistung der Zugkraft in W? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Sabit hızda çeken kuvvet sürtünme kuvvetine eşittir: F = μmg = {mu} · {m} · 10 = {=mu*m*10:1} N.", "At constant speed the pulling force equals the friction force: F = μmg = {mu} · {m} · 10 = {=mu*m*10:1} N.", "Bei konstanter Geschwindigkeit ist die Zugkraft gleich der Reibungskraft: F = μmg = {mu} · {m} · 10 = {=mu*m*10:1} N."),
+            w("W = F · x = {=mu*m*10:1} · {x} = {=mu*m*10*x:1} J; P = W / t = {=mu*m*10*x:1} / {t} = {=mu*m*10*x/t:1} W.", "W = F · x = {=mu*m*10:1} · {x} = {=mu*m*10*x:1} J; P = W / t = {=mu*m*10*x:1} / {t} = {=mu*m*10*x/t:1} W.", "W = F · x = {=mu*m*10:1} · {x} = {=mu*m*10*x:1} J; P = W / t = {=mu*m*10*x:1} / {t} = {=mu*m*10*x/t:1} W.")]),
+        },
+      ],
+    });
+  }
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
