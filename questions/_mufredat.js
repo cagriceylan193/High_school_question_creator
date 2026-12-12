@@ -820,4 +820,6 @@ QB.curriculum({
   // --- questions/fizik-aile18-tork-merdiven.js (iskelet) ---
   "fiz11-tork-merdiven-orta": 12,  // --maarif elle verildi (2026-12-07)
   "fiz11-tork-merdiven-zor": 12,  // --maarif elle verildi (2026-12-07)
+  "fiz12-atom-yari-omur-kolay": 0,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz12-atom-yari-omur-zor": 0,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });

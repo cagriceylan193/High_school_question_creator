@@ -334,4 +334,202 @@
       ],
     });
   }
+
+  // ---------- fiz12-atom-yari-omur-kolay: yarı ömür, doğrudan (kalan miktar; beş düzenek) ----------
+  { // aile atom-yari-omur
+    const { X, FC } = QB.ORTAK;
+    const ex = (e, k) => `abs(round(${10 ** k} * (${e})) - ${10 ** k} * (${e})) < 0.000001`;
+    // ortak değişkenler: t, T'nin tam katı (n yarı ömür); çeldiriciler: bozunanı vermek, n'e bölmek, n ± 1 yarı ömür
+    const mk = (N0, T) => ({ N0: { values: N0 }, T: String(T), nn: { values: [3, 4, 5] }, t: "nn * T", rem: "N0 / pow(2, nn)", dec: "N0 - rem", a1: "N0 / nn", a2: "N0 / pow(2, nn - 1)", a3: "N0 / pow(2, nn + 1)" });
+    const figs = {
+      1: (v, f) => { // kapalı cam şişe: radon örneği
+        const s = f.svg(340, 150);
+        s.add(f.rect(135, 38, 70, 86, "obj", 10), f.rect(150, 24, 40, 16, "ghost", 3));
+        [[150, 100], [168, 112], [186, 98], [160, 80], [182, 72], [170, 56]].forEach((p) => s.add(f.circle(p[0], p[1], 2.5)));
+        s.add(f.text(170, 142, FC(f, "kapalı şişe", "sealed bottle", "geschlossene Flasche"), { halo: true, cls: "mut" }),
+          f.text(100, 78, "Rn-222", { size: 12, cls: "b", a: "end" }), f.text(220, 70, "A₀ = " + f.n(v.N0) + " Bq", { a: "start", halo: true }),
+          f.text(220, 92, "T = " + f.n(v.T) + FC(f, " gün", " days", " Tage"), { a: "start", halo: true }));
+        return s;
+      },
+      2: (v, f) => { // kurşun kap içinde Co-60 kaynağı, ışınlama
+        const s = f.svg(340, 150);
+        s.add(f.poly([[120, 40], [220, 40], [210, 110], [130, 110]], "obj"), f.circle(170, 76, 18), f.text(236, 92, "Co-60", { size: 12, cls: "b", a: "start", halo: true }),
+          f.line(170, 40, 170, 22, "thin"), f.line(182, 63, 200, 48, "thin"), f.line(158, 63, 140, 48, "thin"),
+          f.text(170, 132, FC(f, "kurşun zırhlı kap", "lead-shielded container", "bleiabgeschirmter Behälter"), { halo: true, cls: "mut" }),
+          f.text(80, 70, "A₀ = " + f.n(v.N0) + " TBq", { a: "end", halo: true }), f.text(236, 70, "T = " + f.n(v.T) + FC(f, " yıl", " years", " Jahre"), { a: "start", halo: true }));
+        return s;
+      },
+      3: (v, f) => { // saksıdaki bitki, P-32 izleyici
+        const s = f.svg(340, 150);
+        s.add(f.poly([[140, 92], [200, 92], [192, 130], [148, 130]], "obj"), f.line(170, 92, 170, 40, "ln thick"), f.line(170, 70, 150, 52, "ln"), f.line(170, 58, 192, 40, "ln"), f.circle(148, 48, 6), f.circle(196, 36, 6),
+          f.text(100, 112, "P-32", { size: 12, cls: "b", a: "end" }), f.text(224, 100, "A₀ = " + f.n(v.N0) + " kBq", { a: "start", halo: true }), f.text(224, 120, "T = " + f.n(v.T) + FC(f, " gün", " days", " Tage"), { a: "start", halo: true }),
+          f.text(170, 146, FC(f, "izleyici verilmiş bitki", "plant given a tracer", "Pflanze mit Tracer"), { halo: true, cls: "mut", size: 11 }));
+        return s;
+      },
+      4: (v, f) => { // atık varil, Sr-90
+        const s = f.svg(340, 150);
+        s.add(f.rect(135, 36, 70, 88, "obj", 8), f.line(135, 62, 205, 62, "thin"), f.line(135, 98, 205, 98, "thin"), f.circle(170, 80, 17), f.text(120, 100, "Sr-90", { size: 12, cls: "b", a: "end", halo: true }),
+          f.text(170, 142, FC(f, "atık varili", "waste drum", "Abfallfass"), { halo: true, cls: "mut" }),
+          f.text(120, 80, "m₀ = " + f.n(v.N0) + " g", { a: "end", halo: true }), f.text(220, 80, "T = " + f.n(v.T) + FC(f, " yıl", " years", " Jahre"), { a: "start", halo: true }));
+        return s;
+      },
+      5: (v, f) => { // şırınga, Na-24
+        const s = f.svg(340, 150);
+        s.add(f.rect(90, 62, 130, 28, "obj", 4), f.rect(220, 71, 40, 10, "ln thick"), f.line(90, 76, 66, 76, "ln thick"), f.line(66, 62, 66, 90, "ln thick"), f.rect(100, 68, 70, 16, "ghost"),
+          f.text(135, 76, "Na-24", { size: 10, cls: "b" }), f.text(170, 118, "A₀ = " + f.n(v.N0) + " MBq", { halo: true }), f.text(170, 138, "T = " + f.n(v.T) + FC(f, " saat", " hours", " Std."), { halo: true }),
+          f.text(170, 40, FC(f, "kan dolaşımını izleyen şırınga", "syringe for a blood-flow study", "Spritze für eine Durchblutungsstudie"), { halo: true, cls: "mut" }));
+        return s;
+      },
+    };
+    const adim = (u) => X((w) => [
+      w("Her yarı ömürde bozunmamış miktar yarıya iner. Geçen yarı ömür sayısı: n = t / T = {t} / {T} = {nn}.", "Every half-life the undecayed amount halves. Number of half-lives: n = t / T = {t} / {T} = {nn}.", "Nach jeder Halbwertszeit halbiert sich die unzerfallene Menge. Anzahl der Halbwertszeiten: n = t / T = {t} / {T} = {nn}."),
+      w("Kalan miktar: N = N₀ / 2ⁿ = {N0} / {=pow(2,nn):0} = {=N0/pow(2,nn):2} " + u + ".", "Remaining amount: N = N₀ / 2ⁿ = {N0} / {=pow(2,nn):0} = {=N0/pow(2,nn):2} " + u + ".", "Verbleibende Menge: N = N₀ / 2ⁿ = {N0} / {=pow(2,nn):0} = {=N0/pow(2,nn):2} " + u + "."),
+      w("Dikkat: bozunan miktar {N0} − {=N0/pow(2,nn):2} = {=N0-N0/pow(2,nn):2} " + u + "'dır; soruda kalan sorulmuştur.", "Note: the decayed amount is {N0} − {=N0/pow(2,nn):2} = {=N0-N0/pow(2,nn):2} " + u + "; the question asks for the remaining amount.", "Achtung: Zerfallen sind {N0} − {=N0/pow(2,nn):2} = {=N0-N0/pow(2,nn):2} " + u + "; gefragt ist die verbleibende Menge."),
+    ]);
+    QB.add({
+      id: "fiz12-atom-yari-omur-kolay", subject: "fizik", topic: "atom", grade: 12, level: 1,
+      aile: "atom-yari-omur",
+      unit: "", answer: "rem", decimals: 2, distractors: ["dec", "a1", "a2", "a3"],
+      scenarios: [
+        { // k1: radon-222, kapalı şişe (Bq)
+          vars: mk([960, 1440, 1920, 2400], 4), where: [ex("rem", 2), ex("a1", 2)], unit: "Bq", figure: figs[1], steps: adim("Bq"),
+          text: X((w) => w("Bir bodrumdan alınan hava, kapalı bir cam şişede saklanıyor. İçindeki radon-222'nin (yarı ömrü yaklaşık T = {T} gün) aktivitesi ilk ölçümde {N0} Bq'dir; şişeye dışarıdan radon girmiyor. {t} gün sonra şişedeki aktivite kaç Bq'dir?",
+            "Air taken from a basement is kept in a sealed glass bottle. The activity of the radon-222 in it (half-life about T = {T} days) is {N0} Bq at the first measurement; no radon enters the bottle from outside. What is the activity in the bottle after {t} days, in Bq?",
+            "Luft aus einem Keller wird in einer geschlossenen Glasflasche aufbewahrt. Die Aktivität des darin enthaltenen Radon-222 (Halbwertszeit etwa T = {T} Tage) beträgt bei der ersten Messung {N0} Bq; von außen gelangt kein Radon in die Flasche. Wie groß ist die Aktivität in der Flasche nach {t} Tagen, in Bq?")) },
+        { // k2: Co-60 ışınlama tesisi (TBq)
+          vars: mk([960, 1440, 1920, 2400], 5), where: [ex("rem", 2), ex("a1", 2)], unit: "TBq", figure: figs[2], steps: adim("TBq"),
+          text: X((w) => w("Bir gıda ışınlama tesisinde kurşun zırhlı kapta duran kobalt-60 kaynağının (yarı ömrü yaklaşık T = {T} yıl) aktivitesi kuruluşta {N0} TBq'dir. Kaynak hiç değiştirilmezse {t} yıl sonra aktivitesi kaç TBq olur?",
+            "The cobalt-60 source (half-life about T = {T} years) kept in a lead-shielded container at a food-irradiation plant has an activity of {N0} TBq when installed. If the source is never replaced, what is its activity after {t} years, in TBq?",
+            "Die Kobalt-60-Quelle (Halbwertszeit etwa T = {T} Jahre) in einem bleiabgeschirmten Behälter einer Lebensmittelbestrahlungsanlage hat bei der Inbetriebnahme eine Aktivität von {N0} TBq. Wird die Quelle nie ersetzt, wie groß ist ihre Aktivität nach {t} Jahren, in TBq?")) },
+        { // k3: fosfor-32 izleyici, bitki (kBq)
+          vars: mk([480, 960, 1440, 1920], 14), where: [ex("rem", 2), ex("a1", 2)], unit: "kBq", figure: figs[3], steps: adim("kBq"),
+          text: X((w) => w("Bir bitkinin kök bölgesine, fosfor-32 (yarı ömrü yaklaşık T = {T} gün) içeren bir izleyici veriliyor; bitkideki toplam aktivite başlangıçta {N0} kBq'dir. Bitki bu fosforu atmıyor. {t} gün sonra bitkideki fosfor-32 aktivitesi kaç kBq'dir?",
+            "A tracer containing phosphorus-32 (half-life about T = {T} days) is given to the root zone of a plant; the total activity in the plant is {N0} kBq at the start. The plant does not lose this phosphorus. What is the phosphorus-32 activity in the plant after {t} days, in kBq?",
+            "Dem Wurzelbereich einer Pflanze wird ein Tracer mit Phosphor-32 (Halbwertszeit etwa T = {T} Tage) zugeführt; die Gesamtaktivität in der Pflanze beträgt anfangs {N0} kBq. Die Pflanze gibt diesen Phosphor nicht ab. Wie groß ist die Phosphor-32-Aktivität in der Pflanze nach {t} Tagen, in kBq?")) },
+        { // k4: stronsiyum-90 atık varili (g)
+          vars: mk([960, 1920, 2880], 30), where: [ex("rem", 2), ex("a1", 2)], unit: "g", figure: figs[4], steps: adim("g"),
+          text: X((w) => w("Bir atık varilinde {N0} g stronsiyum-90 vardır (yarı ömrü yaklaşık T = {T} yıl). Varilden hiçbir şey çıkmıyor. {t} yıl sonra varilde bozunmamış kalan stronsiyum-90 kütlesi kaç g olur?",
+            "A waste drum contains {N0} g of strontium-90 (half-life about T = {T} years). Nothing leaves the drum. After {t} years, what mass of strontium-90 remains undecayed in the drum, in g?",
+            "Ein Abfallfass enthält {N0} g Strontium-90 (Halbwertszeit etwa T = {T} Jahre). Aus dem Fass geht nichts verloren. Welche Masse an Strontium-90 ist nach {t} Jahren im Fass noch unzerfallen, in g?")) },
+        { // k5: sodyum-24, şırınga (MBq)
+          vars: mk([480, 960, 1440, 1920], 15), where: [ex("rem", 2), ex("a1", 2)], unit: "MBq", figure: figs[5], steps: adim("MBq"),
+          text: X((w) => w("Kan dolaşımını incelemek için hazırlanan şırıngadaki sodyum-24 çözeltisinin (yarı ömrü yaklaşık T = {T} saat) aktivitesi hazırlandığında {N0} MBq'dir. Şırınga bekletilirse {t} saat sonra aktivitesi kaç MBq olur?",
+            "A sodium-24 solution in a syringe prepared for a blood-flow study (half-life about T = {T} hours) has an activity of {N0} MBq when prepared. If the syringe is left standing, what is its activity after {t} hours, in MBq?",
+            "Eine Natrium-24-Lösung in einer Spritze für eine Durchblutungsstudie (Halbwertszeit etwa T = {T} Stunden) hat bei der Herstellung eine Aktivität von {N0} MBq. Wie groß ist ihre Aktivität, wenn die Spritze {t} Stunden stehen bleibt, in MBq?")) },
+      ],
+    });
+  }
+
+  // ---------- fiz12-atom-yari-omur-zor: yarı ömür, iki adım (karışım, bölünme, ürün, eşik süresi, arka plan) ----------
+  { // aile atom-yari-omur
+    const { X, FC, L3 } = QB.ORTAK;
+    const ex = (e, k) => `abs(round(${10 ** k} * (${e})) - ${10 ** k} * (${e})) < 0.000001`;
+    const figs = {
+      1: (v, f) => { // iki şişedeki izotop karışımı
+        const s = f.svg(340, 150);
+        s.add(f.rect(40, 44, 50, 70, "obj", 8), f.rect(130, 44, 50, 70, "obj", 8), f.rect(240, 56, 60, 58, "ghost", 8), f.text(110, 79, "+", { size: 18, cls: "b" }), f.arrow(184, 79, 236, 79, "acc", 6),
+          f.text(65, 34, "A", { cls: "b" }), f.text(155, 34, "B", { cls: "b" }), f.text(270, 44, FC(f, "karışım", "mixture", "Gemisch"), { cls: "b" }),
+          f.text(65, 98, f.n(v.TA) + FC(f, " sa", " h", " Std."), { size: 11 }), f.text(155, 98, f.n(v.TB) + FC(f, " sa", " h", " Std."), { size: 11 }),
+          f.text(65, 124, f.n(v.a0) + " MBq", { halo: true, size: 11 }), f.text(155, 124, f.n(v.b0) + " MBq", { halo: true, size: 11 }),
+          f.text(170, 144, FC(f, "çözeltilerin ilk aktiviteleri; sa: saat cinsinden yarı ömür", "initial activities; h: half-life in hours", "Anfangsaktivitäten; Std.: Halbwertszeit in Stunden"), { halo: true, cls: "mut", size: 10 }));
+        return s;
+      },
+      2: (v, f) => { // Ir-192 kaynağı bölünüp yarısı gönderiliyor
+        const s = f.svg(340, 150);
+        s.add(f.rect(14, 52, 64, 50, "obj", 6), f.circle(46, 77, 9), f.text(46, 77, "Ir", { size: 9, cls: "b" }), f.text(46, 120, "A₀ = " + f.n(v.A0) + " GBq", { halo: true, size: 11 }), f.text(46, 42, "T = " + f.n(v.T) + FC(f, " gün", " d", " Tage"), { halo: true, size: 11 }),
+          f.arrow(84, 77, 134, 77, "acc", 6), f.text(109, 66, f.n(v.n1 * v.T) + FC(f, " gün", " d", " Tage"), { size: 10, halo: true }),
+          f.rect(150, 30, 56, 38, "obj", 6), f.rect(150, 88, 56, 38, "obj", 6), f.line(138, 77, 150, 49, "thin"), f.line(138, 77, 150, 107, "thin"),
+          f.text(178, 22, FC(f, "gönderilen yarı", "half sent away", "Hälfte versandt"), { size: 10, cls: "mut", halo: true }), f.text(178, 138, FC(f, "kalan yarı", "half kept", "behaltene Hälfte"), { size: 10, cls: "b", halo: true }),
+          f.arrow(210, 107, 250, 107, "acc", 6), f.text(254, 107, "+ " + f.n(v.n2 * v.T) + FC(f, " gün", " d", " Tage"), { size: 11, halo: true, a: "start" }));
+        return s;
+      },
+      3: (v, f) => { // trityum-helyum-3 tüpü
+        const s = f.svg(340, 150);
+        s.add(f.rect(150, 50, 120, 36, "obj", 18), f.text(210, 106, FC(f, "kapalı cam tüp", "sealed glass tube", "geschlossene Glasröhre"), { halo: true, cls: "mut" }), f.text(210, 38, "t = " + f.n(v.t) + FC(f, " yıl", " years", " Jahre"), { halo: true }));
+        [[168, 68], [180, 62], [190, 74], [202, 64], [214, 72], [226, 62]].forEach((p, i) => s.add(f.circle(p[0], p[1], i < 2 ? 3.5 : 2.5, i < 2 ? "" : "thin")));
+        s.add(f.text(136, 62, "H-3 (T = " + f.n(v.T) + FC(f, " yıl", " y", " J") + ")", { size: 11, a: "end", halo: true }), f.text(136, 80, "m₀ = " + f.n(v.N0) + " µg", { size: 11, a: "end", halo: true }),
+          f.text(210, 128, "H-3 → He-3", { size: 11, cls: "b", halo: true }));
+        return s;
+      },
+      4: (v, f) => { // F-18 şişesi ve güvenli sınır
+        const s = f.svg(340, 150);
+        s.add(f.rect(40, 44, 56, 70, "obj", 8), f.rect(52, 32, 32, 14, "ghost", 3), f.text(68, 84, "F-18", { size: 11, cls: "b" }), f.text(68, 132, "A₀ = " + f.n(v.A0) + " MBq", { halo: true, size: 11 }),
+          f.text(68, 18, "T = " + f.n(v.T) + FC(f, " dak", " min", " Min."), { halo: true, size: 11 }),
+          f.rect(170, 40, 120, 22, "ghost"), f.rect(170, 40, 120 / pow2(v.m), 22, "obj"), f.text(230, 80, "A ≤ " + f.n(v.As) + " MBq", { halo: true }), f.text(230, 30, FC(f, "çubuk: A₀, koyu pay: sınır", "bar: A₀, dark part: limit", "Balken: A₀, dunkel: Grenze"), { halo: true, cls: "mut", size: 10 }),
+          f.text(230, 112, FC(f, "kullanım sınırı", "usage limit", "Verwendungsgrenze"), { halo: true, cls: "mut" }));
+        return s;
+      },
+      5: (v, f) => { // Geiger sayacı, Ba-137m kaynağı, arka plan
+        const s = f.svg(340, 150);
+        s.add(f.rect(150, 30, 110, 72, "obj", 8), f.rect(162, 40, 86, 24, "ghost"), f.text(205, 52, "R₀ = " + f.n(v.R0), { size: 11, cls: "b" }), f.circle(215, 84, 8, "thin"), f.text(205, 118, FC(f, "sayaç (sayım/dak)", "counter (counts/min)", "Zähler (Impulse/min)"), { halo: true, cls: "mut", size: 11 }),
+          f.circle(60, 76, 12), f.text(60, 76, "Ba", { size: 9, cls: "b" }), f.line(74, 76, 148, 76, "thin"), f.text(60, 104, "T = " + f.n(v.T) + FC(f, " dak", " min", " Min."), { halo: true, size: 11 }),
+          f.text(60, 128, FC(f, "arka plan b = " + f.n(v.b), "background b = " + f.n(v.b), "Nulleffekt b = " + f.n(v.b)), { halo: true, size: 11 }),
+          f.text(205, 140, FC(f, "ilk okuma, t = 0", "first reading, t = 0", "erste Ablesung, t = 0"), { halo: true, cls: "mut", size: 11 }));
+        return s;
+      },
+    };
+    function pow2(m) { return Math.pow(2, m); }
+    QB.add({
+      id: "fiz12-atom-yari-omur-zor", subject: "fizik", topic: "atom", grade: 12, level: 3,
+      aile: "atom-yari-omur",
+      unit: "", decimals: 2,
+      scenarios: [
+        { // k1: iki izotopun karışımı, toplam aktivite
+          vars: { TA: { values: [4, 6] }, TB: "2 * TA", nB: { values: [1, 2, 3] }, nA: "2 * nB", t: "nB * TB", a0: { values: [640, 960, 1280, 1920] }, b0: { values: [320, 480, 640, 800] },
+            ra: "a0 / pow(2, nA)", rb: "b0 / pow(2, nB)", ans: "ra + rb", d1: "(a0 + b0) / pow(2, nB)", d2: "(a0 + b0) / pow(2, nA)", d3: "a0 / pow(2, nB) + b0 / pow(2, nA)", d4: "ra" },
+          where: [ex("ans", 2), ex("d1", 2), ex("d3", 2)], unit: "MBq", answer: "ans", distractors: ["d1", "d2", "d3", "d4"], figure: figs[1],
+          text: X((w) => w("Bir nükleer tıp laboratuvarında A ve B radyoizotoplarının çözeltileri aynı kapta karıştırılıyor. A'nın yarı ömrü {TA} saat, aktivitesi {a0} MBq; B'nin yarı ömrü {TB} saat, aktivitesi {b0} MBq'dir (karıştırma anındaki değerler; iki izotop birbirine dönüşmüyor). Karışım {t} saat bekletilirse toplam aktivitesi kaç MBq olur?",
+            "In a nuclear-medicine laboratory, solutions of radioisotopes A and B are mixed in one container. A has a half-life of {TA} hours and an activity of {a0} MBq; B has a half-life of {TB} hours and an activity of {b0} MBq (values at the moment of mixing; the two isotopes do not turn into each other). If the mixture is left for {t} hours, what is its total activity, in MBq?",
+            "In einem nuklearmedizinischen Labor werden Lösungen der Radioisotope A und B in einem Behälter gemischt. A hat eine Halbwertszeit von {TA} Stunden und eine Aktivität von {a0} MBq; B hat eine Halbwertszeit von {TB} Stunden und eine Aktivität von {b0} MBq (Werte beim Mischen; die Isotope wandeln sich nicht ineinander um). Wie groß ist die Gesamtaktivität des Gemischs nach {t} Stunden, in MBq?")),
+          steps: X((w) => [
+            w("Önce her izotopun kendi yarı ömrüyle bozunduğuna dikkat et: A için n<sub>A</sub> = {t} / {TA} = {nA}, B için n<sub>B</sub> = {t} / {TB} = {nB}.", "First note that each isotope decays with its own half-life: for A, n<sub>A</sub> = {t} / {TA} = {nA}; for B, n<sub>B</sub> = {t} / {TB} = {nB}.", "Beachte zuerst, dass jedes Isotop mit seiner eigenen Halbwertszeit zerfällt: für A n<sub>A</sub> = {t} / {TA} = {nA}, für B n<sub>B</sub> = {t} / {TB} = {nB}."),
+            w("A: {a0} / 2<sup>{nA}</sup> = {=a0/pow(2,nA):2} MBq; B: {b0} / 2<sup>{nB}</sup> = {=b0/pow(2,nB):2} MBq.", "A: {a0} / 2<sup>{nA}</sup> = {=a0/pow(2,nA):2} MBq; B: {b0} / 2<sup>{nB}</sup> = {=b0/pow(2,nB):2} MBq.", "A: {a0} / 2<sup>{nA}</sup> = {=a0/pow(2,nA):2} MBq; B: {b0} / 2<sup>{nB}</sup> = {=b0/pow(2,nB):2} MBq."),
+            w("Aktiviteler toplanır: {=a0/pow(2,nA):2} + {=b0/pow(2,nB):2} = {=a0/pow(2,nA)+b0/pow(2,nB):2} MBq.", "The activities add up: {=a0/pow(2,nA):2} + {=b0/pow(2,nB):2} = {=a0/pow(2,nA)+b0/pow(2,nB):2} MBq.", "Die Aktivitäten addieren sich: {=a0/pow(2,nA):2} + {=b0/pow(2,nB):2} = {=a0/pow(2,nA)+b0/pow(2,nB):2} MBq."),
+          ]) },
+        { // k2: Ir-192 kaynağı: bekle, ikiye böl, kalan yarı bir süre daha bekler
+          vars: { T: "75", n1: { values: [1, 2, 3] }, n2: { values: [1, 2, 3] }, A0: { values: [960, 1280, 1920, 2560] }, c1: "A0 / pow(2, n1)", c2: "c1 / 2", ans: "c2 / pow(2, n2)",
+            d1: "A0 / pow(2, n1 + n2)", d2: "c2", d3: "ans / 2", d4: "A0 / pow(2, n2 + 1)" },
+          where: ["n1 != n2", ex("ans", 2), ex("d3", 2), ex("d4", 2)], unit: "GBq", answer: "ans", distractors: ["d1", "d2", "d3", "d4"], figure: figs[2],
+          text: X((w) => w("Bir endüstriyel radyografi kuruluşunda iridyum-192 kaynağının (yarı ömrü yaklaşık T = {T} gün) aktivitesi {A0} GBq'dir. Kaynak {=n1*T:0} gün bekletildikten sonra iki eşit parçaya bölünüyor; parçalardan biri başka bir tesise gönderiliyor. Kuruluşta kalan parça {=n2*T:0} gün daha bekletiliyor. Bu sürenin sonunda kalan parçanın aktivitesi kaç GBq'dir?",
+            "At an industrial radiography company, an iridium-192 source (half-life about T = {T} days) has an activity of {A0} GBq. After {=n1*T:0} days the source is split into two equal pieces; one piece is sent to another facility. The piece that stays is kept for another {=n2*T:0} days. What is the activity of the remaining piece at the end of this time, in GBq?",
+            "Bei einem Unternehmen für industrielle Radiografie hat eine Iridium-192-Quelle (Halbwertszeit etwa T = {T} Tage) eine Aktivität von {A0} GBq. Nach {=n1*T:0} Tagen wird die Quelle in zwei gleiche Stücke geteilt; ein Stück wird an eine andere Anlage geschickt. Das verbleibende Stück wird weitere {=n2*T:0} Tage aufbewahrt. Wie groß ist die Aktivität des verbleibenden Stücks am Ende, in GBq?")),
+          steps: X((w) => [
+            w("İlk bekleme: {=n1*T:0} / {T} = {n1} yarı ömür; aktivite {A0} / 2<sup>{n1}</sup> = {=A0/pow(2,n1):2} GBq olur.", "First waiting period: {=n1*T:0} / {T} = {n1} half-lives; the activity becomes {A0} / 2<sup>{n1}</sup> = {=A0/pow(2,n1):2} GBq.", "Erste Wartezeit: {=n1*T:0} / {T} = {n1} Halbwertszeiten; die Aktivität wird {A0} / 2<sup>{n1}</sup> = {=A0/pow(2,n1):2} GBq."),
+            w("Bölme: iki eşit parçadan her birinin aktivitesi yarısıdır: {=A0/pow(2,n1):2} / 2 = {=A0/pow(2,n1)/2:2} GBq (bölme çekirdekleri bozundurmaz).", "Splitting: each of the two equal pieces has half the activity: {=A0/pow(2,n1):2} / 2 = {=A0/pow(2,n1)/2:2} GBq (splitting does not make nuclei decay).", "Teilen: Jedes der beiden gleichen Stücke hat die halbe Aktivität: {=A0/pow(2,n1):2} / 2 = {=A0/pow(2,n1)/2:2} GBq (das Teilen lässt keine Kerne zerfallen)."),
+            w("İkinci bekleme: {=n2*T:0} / {T} = {n2} yarı ömür; {=A0/pow(2,n1)/2:2} / 2<sup>{n2}</sup> = {=A0/pow(2,n1)/2/pow(2,n2):2} GBq.", "Second waiting period: {=n2*T:0} / {T} = {n2} half-lives; {=A0/pow(2,n1)/2:2} / 2<sup>{n2}</sup> = {=A0/pow(2,n1)/2/pow(2,n2):2} GBq.", "Zweite Wartezeit: {=n2*T:0} / {T} = {n2} Halbwertszeiten; {=A0/pow(2,n1)/2:2} / 2<sup>{n2}</sup> = {=A0/pow(2,n1)/2/pow(2,n2):2} GBq."),
+          ]) },
+        { // k3: trityum tüpü: bozunan çekirdekler kararlı helyum-3'e dönüşür; oluşan He-3 kütlesi
+          vars: { T: "12", nn: { values: [3, 4, 5] }, t: "nn * T", N0: { values: [960, 1920, 2880] }, rem: "N0 / pow(2, nn)", ans: "N0 - rem", d1: "rem", d2: "N0 - N0 / pow(2, nn - 1)", d3: "N0 - N0 / pow(2, nn + 1)", d4: "N0 / 2" },
+          where: [ex("ans", 2), ex("d2", 2), ex("d3", 2)], unit: "µg", answer: "ans", distractors: ["d1", "d2", "d3", "d4"], figure: figs[3],
+          text: X((w) => w("Kapalı bir cam tüpte, ışıklı işaretlerde kullanılan {N0} µg trityum (hidrojen-3; yarı ömrü yaklaşık T = {T} yıl) vardır. Trityum β bozunumuyla kararlı helyum-3'e dönüşür (iki çekirdeğin kütlesi aynı kabul edilsin) ve gaz tüpten kaçmaz. {t} yıl sonra tüpte biriken helyum-3'ün kütlesi kaç µg'dir?",
+            "A sealed glass tube contains {N0} µg of tritium (hydrogen-3; half-life about T = {T} years), as used in luminous signs. Tritium turns into stable helium-3 by β decay (take the two nuclei to have the same mass), and no gas escapes from the tube. After {t} years, what mass of helium-3 has accumulated in the tube, in µg?",
+            "In einer geschlossenen Glasröhre befinden sich {N0} µg Tritium (Wasserstoff-3; Halbwertszeit etwa T = {T} Jahre), wie es in Leuchtschildern verwendet wird. Tritium wandelt sich durch β-Zerfall in stabiles Helium-3 um (beide Kerne seien gleich schwer), und aus der Röhre entweicht kein Gas. Welche Masse an Helium-3 hat sich nach {t} Jahren in der Röhre angesammelt, in µg?")),
+          steps: X((w) => [
+            w("Önce kalan trityumu bul: n = {t} / {T} = {nn} yarı ömür; kalan = {N0} / 2<sup>{nn}</sup> = {=N0/pow(2,nn):2} µg.", "First find the remaining tritium: n = {t} / {T} = {nn} half-lives; remaining = {N0} / 2<sup>{nn}</sup> = {=N0/pow(2,nn):2} µg.", "Bestimme zuerst das verbleibende Tritium: n = {t} / {T} = {nn} Halbwertszeiten; Rest = {N0} / 2<sup>{nn}</sup> = {=N0/pow(2,nn):2} µg."),
+            w("Bozunan her trityum çekirdeği bir helyum-3 çekirdeği olur; kütle korunur: He-3 = {N0} − {=N0/pow(2,nn):2} = {=N0-N0/pow(2,nn):2} µg.", "Every decayed tritium nucleus becomes one helium-3 nucleus; mass is conserved: He-3 = {N0} − {=N0/pow(2,nn):2} = {=N0-N0/pow(2,nn):2} µg.", "Jeder zerfallene Tritiumkern wird zu einem Helium-3-Kern; die Masse bleibt erhalten: He-3 = {N0} − {=N0/pow(2,nn):2} = {=N0-N0/pow(2,nn):2} µg."),
+          ]) },
+        { // k4: F-18, kullanım sınırına inmek için bekleme süresi
+          vars: { T: "110", m: { values: [3, 4, 5] }, A0: { values: [640, 960, 1280] }, As: "A0 / pow(2, m)", ans: "m * T", d1: "pow(2, m) * T", d2: "(m + 1) * T", d3: "(m - 1) * T", d4: "m * T / 2" },
+          where: [ex("As", 2)], unit: L3("dk", "min", "Min."), answer: "ans", distractors: ["d1", "d2", "d3", "d4"], figure: figs[4],
+          text: X((w) => w("Bir PET merkezinde flor-18 (yarı ömrü T = {T} dakika) içeren bir şişenin aktivitesi hazırlandığında {A0} MBq'dir. Şişedeki madde, aktivitesi {As} MBq'ye ya da altına inince kullanım dışı bırakılıyor. Şişe hazırlandıktan en az kaç dakika sonra kullanım dışı bırakılabilir?",
+            "At a PET centre, a vial containing fluorine-18 (half-life T = {T} minutes) has an activity of {A0} MBq when prepared. The contents are taken out of use once the activity has fallen to {As} MBq or below. What is the least time after preparation, in minutes, at which the vial can be taken out of use?",
+            "In einem PET-Zentrum hat eine Ampulle mit Fluor-18 (Halbwertszeit T = {T} Minuten) bei der Herstellung eine Aktivität von {A0} MBq. Der Inhalt wird außer Gebrauch genommen, sobald die Aktivität auf {As} MBq oder darunter gefallen ist. Nach mindestens wie vielen Minuten nach der Herstellung kann die Ampulle außer Gebrauch genommen werden?")),
+          steps: X((w) => [
+            w("Önce gereken yarı ömür sayısı: {A0} / {As} = {=A0/As:0} = 2<sup>m</sup> → m = {m} yarı ömür.", "First the number of half-lives needed: {A0} / {As} = {=A0/As:0} = 2<sup>m</sup> → m = {m} half-lives.", "Zuerst die benötigte Zahl der Halbwertszeiten: {A0} / {As} = {=A0/As:0} = 2<sup>m</sup> → m = {m} Halbwertszeiten."),
+            w("Sonra süre: t = m · T = {m} · {T} = {=m*T:0} dakika.", "Then the time: t = m · T = {m} · {T} = {=m*T:0} minutes.", "Dann die Zeit: t = m · T = {m} · {T} = {=m*T:0} Minuten."),
+          ]) },
+        { // k5: Geiger sayacı, arka plan düzeltmesi
+          vars: { T: "2.5", nn: { values: [2, 4, 6] }, t: "nn * T", net: { values: [640, 960, 1280] }, b: { values: [20, 30, 40, 50] }, R0: "net + b", ans: "net / pow(2, nn) + b", d1: "R0 / pow(2, nn)", d2: "net / pow(2, nn)", d3: "R0 / pow(2, nn) + b", d4: "R0 / pow(2, nn) - b" },
+          where: [ex("ans", 2), ex("d1", 2), ex("d3", 2), ex("d4", 2)], unit: L3("sayım/dk", "counts/min", "Impulse/min"), answer: "ans", distractors: ["d1", "d2", "d3", "d4"], figure: figs[5],
+          text: X((w) => w("Bir Geiger sayacı, baryum-137m kaynağından (yarı ömrü T = {T} dakika) gelen ışımayı sayıyor. Kaynak yokken sayaç ortam (arka plan) kaynaklı dakikada {b} sayım okuyor. Kaynak yerleştirildiğinde ilk okuma dakikada {R0} sayımdır. {t} dakika sonra sayaç dakikada kaç sayım okur? (Sayım hızı kaynağın aktivitesiyle orantılıdır.)",
+            "A Geiger counter counts the radiation from a barium-137m source (half-life T = {T} minutes). Without the source the counter reads {b} counts per minute from the surroundings (background). With the source in place the first reading is {R0} counts per minute. How many counts per minute does the counter read after {t} minutes? (The count rate is proportional to the activity of the source.)",
+            "Ein Geigerzähler zählt die Strahlung einer Barium-137m-Quelle (Halbwertszeit T = {T} Minuten). Ohne Quelle zeigt der Zähler durch die Umgebung (Nulleffekt) {b} Impulse pro Minute. Mit der Quelle beträgt die erste Ablesung {R0} Impulse pro Minute. Wie viele Impulse pro Minute zeigt der Zähler nach {t} Minuten? (Die Zählrate ist proportional zur Aktivität der Quelle.)")),
+          steps: X((w) => [
+            w("Önce arka planı çıkar: yalnız kaynağın payı {R0} − {b} = {=R0-b:0} sayım/dk.", "First remove the background: the source alone gives {R0} − {b} = {=R0-b:0} counts/min.", "Ziehe zuerst den Nulleffekt ab: Die Quelle allein liefert {R0} − {b} = {=R0-b:0} Impulse/min."),
+            w("Kaynağın payı bozunur: n = {t} / {T} = {nn} yarı ömür; {=R0-b:0} / 2<sup>{nn}</sup> = {=(R0-b)/pow(2,nn):2} sayım/dk.", "The source's share decays: n = {t} / {T} = {nn} half-lives; {=R0-b:0} / 2<sup>{nn}</sup> = {=(R0-b)/pow(2,nn):2} counts/min.", "Der Anteil der Quelle zerfällt: n = {t} / {T} = {nn} Halbwertszeiten; {=R0-b:0} / 2<sup>{nn}</sup> = {=(R0-b)/pow(2,nn):2} Impulse/min."),
+            w("Arka plan değişmez, sonuca geri eklenir: {=(R0-b)/pow(2,nn):2} + {b} = {=(R0-b)/pow(2,nn)+b:2} sayım/dk.", "The background does not change; add it back: {=(R0-b)/pow(2,nn):2} + {b} = {=(R0-b)/pow(2,nn)+b:2} counts/min.", "Der Nulleffekt bleibt gleich und wird wieder addiert: {=(R0-b)/pow(2,nn):2} + {b} = {=(R0-b)/pow(2,nn)+b:2} Impulse/min."),
+          ]) },
+      ],
+    });
+  }
 })();
