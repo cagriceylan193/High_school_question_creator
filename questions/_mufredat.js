@@ -870,4 +870,10 @@ QB.curriculum({
   "fiz10-kaldirma-net-kuvvet-kolay": 9,  // FİZ.9.3.6 kaldırma kuvveti: sıvıda bırakılan cismin net kuvveti
   "fiz10-kaldirma-sivi-karsilastirma-kolay": 9,  // FİZ.9.3.6 yüzen cisimle sıvı özkütlesi karşılaştırma
   "fiz10-kaldirma-ip-gerilme-kolay": 9,  // FİZ.9.3.6 kaldırma kuvveti ve ip gerilmesi
+  "fiz9-vektor-yol-yer-degistirme-kolay": 9,  // FİZ.9.2.6 alınan yol ve yer değiştirme
+  "fiz9-vektor-bilesen-toplam-kolay": 9,  // FİZ.9.2.4 bileşenleri verilen vektörlerin toplamı
+  "fiz9-vektor-bileske-sinir-kolay": 9,  // FİZ.9.2.4 bileşkenin en büyük ve en küçük değeri
+  "fiz9-vektor-cokgen-toplam-zor": 9,  // FİZ.9.2.4 çokgen üzerinde vektör toplamı
+  "fiz9-vektor-dogrultu-sart-zor": 9,  // FİZ.9.2.4 bileşenlere ayırma, bileşkenin doğrultusu
+  "fiz9-vektor-hiz-degisim-zor": 9,  // FİZ.9.2.5 vektörlerin farkı (hız değişimi)
 });
