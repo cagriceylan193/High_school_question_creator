@@ -852,4 +852,7 @@ QB.curriculum({
   "fiz9-kuvvet-ust-uste-blok-zor": 11,    // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-iki-deney-zor": 11,        // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-ip-kopma-zor": 11,         // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-basinc-sivi-fark-orta": 9,       // FİZ.9.3.2 sıvı basıncı: iki nokta arasındaki fark
+  "fiz9-basinc-seviye-artis-orta": 9,    // FİZ.9.3.2 sıvı basıncı: eklenen hacim ve seviye artışı
+  "fiz9-basinc-mutlak-orta": 9,          // FİZ.9.3.2 / 9.3.3 açık hava basıncı ve sıvı basıncı
 });

@@ -62,4 +62,31 @@ S["fiz9-kuvvet-ip-kopma-zor"] = (s) => {
   if (k === 4) return gerilme([s.m1, s.m2], s.F, 0, 0);
   const T = s.F * s.m2 / (s.m1 + s.m2); return ara((mL) => gerilme([s.m1, mL], s.F, 0, 0), T, 0, 1e4);
 };
+// Sıvı basıncı: sıvı sütununu ince dilimlere bölüp her dilimin ağırlığını alana bölerek basıncı toplar.
+function sutun(rho, h, n = 1000) { let P = 0; const dh = h / n; for (let i = 0; i < n; i++) P += (rho * dh * 1) * G / 1; return P; } // 1 m² kesitli sütun: ağırlık / alan
+S["fiz9-basinc-sivi-fark-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return s.P1 - sutun(1000, 3 * s.n) / 1000;
+  if (k === 2) return (sutun(1030, s.h2) - sutun(1030, s.h1)) / 1000;
+  if (k === 3) return sutun(1050, s.h) / 1000;
+  if (k === 4) return ara((h) => sutun(1000, h, 200), s.P, 0, 10) * 100;
+  return ara((r) => sutun(r, s.dh, 200), s.rho * 10 * s.dh, 0, 5000);
+};
+S["fiz9-basinc-seviye-artis-orta"] = (s) => {
+  const k = s.kurgu;
+  // taban basıncı = eklenen sıvının ağırlığı / taban alanı (dik duvarlı kap)
+  if (k === 1) return (1000 * s.V / 1000) * G / s.A;
+  if (k === 2) return (1000 * s.Q * s.t / 1000) * G / s.A;
+  if (k === 3) return (1000 * s.V * 1e-6) * G / (s.A * 1e-4);
+  if (k === 4) return ara((L) => (1000 * L / 1000) * G / s.A, 10000 * s.dh, 0, 1e5);
+  return (800 * s.V / 1000) * G / s.A;
+};
+S["fiz9-basinc-mutlak-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return 100 + sutun(1000, s.h) / 1000;
+  if (k === 2) return ara((h) => 100 + sutun(1000, h, 200) / 1000, 100 * s.n, 0, 1000);
+  if (k === 3) return (80 + sutun(1000, s.h) / 1000) / 80;
+  if (k === 4) return ara((h) => 100 + sutun(800, h, 200) / 1000, 100 + 8 * s.h, 0, 100);
+  return ((100000 + sutun(1030, s.h)) - 100000) * s.A / 1000;
+};
 module.exports = S;
