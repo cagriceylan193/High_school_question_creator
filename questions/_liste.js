@@ -123,6 +123,7 @@
     "fizik-aile18-tork-destek.js",
     "fizik-aile18-tork-cubuk.js",
     "fizik-aile18-tork-merdiven.js",
+    "fizik-p32.js",
   ];
   g.QB_LISTE = LISTE;
   // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve

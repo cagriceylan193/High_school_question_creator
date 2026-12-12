@@ -820,4 +820,6 @@ QB.curriculum({
   // --- questions/fizik-aile18-tork-merdiven.js (iskelet) ---
   "fiz11-tork-merdiven-orta": 12,  // --maarif elle verildi (2026-12-07)
   "fiz11-tork-merdiven-zor": 12,  // --maarif elle verildi (2026-12-07)
+  // --- questions/fizik-p32.js (K14 parti 22, #32) ---
+  "fiz11-coulomb-oran-kolay": 11,  // FİZ.11.2.1 Coulomb yasası
 });
