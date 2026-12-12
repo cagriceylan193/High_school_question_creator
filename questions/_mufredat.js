@@ -823,4 +823,5 @@ QB.curriculum({
   // --- questions/fizik-p32.js (K14 parti 22, #32) ---
   "fiz11-coulomb-oran-kolay": 11,  // FİZ.11.2.1 Coulomb yasası
   "fiz11-coulomb-temas-kolay": 11,  // FİZ.11.2.1 Coulomb yasası
+  "fiz11-coulomb-uc-yuk-kolay": 11,  // FİZ.11.2.1 Coulomb yasası
 });

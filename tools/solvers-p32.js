@@ -29,4 +29,16 @@ S["fiz11-coulomb-temas-kolay"] = (s) => {
   const [a, b] = temas(s.q1 * uc, s.q2 * uc); return coul(a, b, (s.n * s.r) / 100);
 };
 
+// Üç yük: kuvvet vektörleri işaretli (x ekseni) toplanır; yükler nC/μC ve uzunluklar metre cinsinden SI'ye çevrilir
+// konum x [m], yük q [C]: hedef yüke diğerlerinin etkisi (işaretli, + = sağa)
+const xKuv = (xs, qs, hedef) => { let t = 0; for (let j = 0; j < xs.length; j++) { if (j === hedef) continue; const dx = xs[hedef] - xs[j]; t += (KC * qs[hedef] * qs[j] * Math.sign(dx)) / (dx * dx); } return t; };
+S["fiz11-coulomb-uc-yuk-kolay"] = (s) => {
+  const k = s.kurgu, uc = 1e-6;
+  if (k === 1) return Math.abs(xKuv([0, s.d1 / 100, (s.d1 + s.d2) / 100], [s.qa * uc, s.qb * uc, s.qc * uc], 1));
+  if (k === 2) return Math.abs(xKuv([0, s.d1 / 100, (s.d1 + s.d2) / 100], [s.qa * uc, s.qb * uc, -s.qc * uc], 1));
+  if (k === 3) return Math.abs(xKuv([0, s.d / 100, (2 * s.d) / 100], [s.q1 * uc, s.qb * uc, s.q2 * uc], 1));
+  if (k === 4) return Math.abs(xKuv([0, s.d1 / 100, (s.d1 + s.d2) / 100], [s.qa * uc, -s.qb * uc, s.qc * uc], 0));
+  return Math.abs(xKuv([0, s.d1 / 1000, (s.d1 + s.d2) / 1000], [s.qa * 1e-9, -s.qb * 1e-9, s.qc * 1e-9], 1)) * 1e3;
+};
+
 module.exports = S;

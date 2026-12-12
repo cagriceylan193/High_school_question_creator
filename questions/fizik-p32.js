@@ -38,6 +38,17 @@
     return s;
   }
 
+  // doğrusal üç yük (yatay): o = {tur, d: [d1, d2] (sayı, ölçekli), q: [3 işaret], v: [3 değer etiketi], ad: [3 ad], dl: [2 ölçü etiketi]}
+  function ucYuk(f, o) {
+    const s = f.svg(340, 150), y = 70, sc = 240 / (o.d[0] + o.d[1]), xs = [50, 50 + o.d[0] * sc, 50 + (o.d[0] + o.d[1]) * sc];
+    if (o.tur === "boncuk") s.add(f.line(20, y + 10, 320, y + 10, "ln thick"));
+    else if (o.tur === "bilye") s.add(f.zemin("plain", 20, 320, y + 11));
+    else if (o.tur === "araba") s.add(f.zemin("plain", 20, 320, y + 14));
+    xs.forEach((x, i) => s.add(yukSat(f, o.tur, x, y, o.q[i], ""), f.text(x, y - 48, o.ad[i], { cls: "b", size: 13, halo: true }), f.text(x, y - 32, o.v[i], { halo: true, size: 12 })));
+    s.add(f.dimH(xs[0], xs[1], y + 44, o.dl[0], false, true), f.dimH(xs[1], xs[2], y + 44, o.dl[1], false, true));
+    return s;
+  }
+
   // ---------- fiz11-coulomb-oran-kolay: uzaklık/yük değişince Coulomb kuvveti (orantı) ----------
   {
     const Fv = { values: [16, 18, 20, 24, 36, 40, 45, 48, 50, 72, 80, 90, 100, 120, 144, 180, 200, 225, 360, 400] };
@@ -184,6 +195,89 @@
           steps: X((w) => [
             w("Telle birleştirilen özdeş küreler yükü eşit paylaşır: q′ = ({q1} + {q2}) / 2 = {=(q1+q2)/2:1} μC.", "Identical spheres joined by a wire share the charge equally: q′ = ({q1} + {q2}) / 2 = {=(q1+q2)/2:1} μC.", "Durch den Draht verbundene identische Kugeln teilen die Ladung gleichmäßig: q′ = ({q1} + {q2}) / 2 = {=(q1+q2)/2:1} μC."),
             w("F = 9·10⁹ · ({=(q1+q2)/2:1}·10⁻⁶)² / ({=n*r}·10⁻²)² = {=22.5*(q1+q2)*(q1+q2)/(n*n*r*r):2} N.", "F = 9·10⁹ · ({=(q1+q2)/2:1}·10⁻⁶)² / ({=n*r}·10⁻²)² = {=22.5*(q1+q2)*(q1+q2)/(n*n*r*r):2} N.", "F = 9·10⁹ · ({=(q1+q2)/2:1}·10⁻⁶)² / ({=n*r}·10⁻²)² = {=22.5*(q1+q2)*(q1+q2)/(n*n*r*r):2} N.")]),
+        },
+      ],
+    });
+  }
+
+  // ---------- fiz11-coulomb-uc-yuk-kolay: doğrusal üç yük, bir yüke etki eden net kuvvet ----------
+  {
+    const O = { subject: "fizik", topic: "elektrostatik", grade: 11, level: 1 };
+    const e = (f, n, s) => s + f.n(n) + " μC";
+    const Fa = "90 * qb * qa / (d1 * d1)", Fc = "90 * qb * qc / (d2 * d2)";
+    QB.add({
+      id: "fiz11-coulomb-uc-yuk-kolay", ...O, aile: "coulomb-uc-yuk", unit: "N",
+      scenarios: [
+        { // k1 üç aynı işaretli yük, orta yüke net kuvvet (zıt yönler)
+          vars: { qa: { values: [2, 4, 6, 8] }, qb: { values: [1, 2, 3] }, qc: { values: [2, 4, 6, 9] }, d1: { values: [10, 20, 30] }, d2: { values: [10, 20, 30] } },
+          where: "abs(" + Fa + " - " + Fc + ") > 0.05 and " + tamD("abs(" + Fa + " - " + Fc + ")", 2),
+          answer: "abs(" + Fa + " - " + Fc + ")", decimals: 2, unit: "N",
+          distractors: [Fa + " + " + Fc, Fa, Fc, "abs(90 * qb * qa / d1 - 90 * qb * qc / d2)"],
+          figure: (v, f) => ucYuk(f, { tur: "kure", d: [v.d1, v.d2], q: ["+", "+", "+"], v: [e(f, v.qa, "+"), e(f, v.qb, "+"), e(f, v.qc, "+")], ad: ["A", "B", "C"], dl: ["d₁ = " + f.n(v.d1) + " cm", "d₂ = " + f.n(v.d2) + " cm"] }),
+          text: X((w) => w("Yalıtkan ayaklar üzerindeki üç küçük iletken küre aynı doğru üzerinde sabitlenmiştir. Sırasıyla A, B ve C kürelerinin yükleri +{qa} μC, +{qb} μC ve +{qc} μC'dur; A ile B arası {d1} cm, B ile C arası {d2} cm'dir. B küresine etki eden net elektriksel kuvvetin büyüklüğü kaç N'dur? (k = 9·10⁹ N·m²/C²; küreler noktasal kabul edilecek)",
+            "Three small conducting spheres on insulating stands are fixed on a straight line. Spheres A, B and C carry +{qa} μC, +{qb} μC and +{qc} μC; A and B are {d1} cm apart and B and C are {d2} cm apart. What is the magnitude of the net electric force on sphere B, in N? (k = 9·10⁹ N·m²/C²; treat the spheres as point charges)",
+            "Drei kleine leitende Kugeln auf isolierenden Füßen sind auf einer Geraden befestigt. Die Kugeln A, B und C tragen +{qa} μC, +{qb} μC und +{qc} μC; A und B sind {d1} cm, B und C {d2} cm voneinander entfernt. Wie groß ist der Betrag der resultierenden elektrischen Kraft auf Kugel B in N? (k = 9·10⁹ N·m²/C²; Kugeln als Punktladungen behandeln)")),
+          steps: X((w) => [
+            w("A ve C, B'yi zıt yönlere iter: F_AB = 9·10⁹ · {qa}·10⁻⁶ · {qb}·10⁻⁶ / ({d1}·10⁻²)² = {=90*qb*qa/(d1*d1):2} N, F_CB = {=90*qb*qc/(d2*d2):2} N.", "A and C push B in opposite directions: F_AB = 9·10⁹ · {qa}·10⁻⁶ · {qb}·10⁻⁶ / ({d1}·10⁻²)² = {=90*qb*qa/(d1*d1):2} N, F_CB = {=90*qb*qc/(d2*d2):2} N.", "A und C stoßen B in entgegengesetzte Richtungen ab: F_AB = 9·10⁹ · {qa}·10⁻⁶ · {qb}·10⁻⁶ / ({d1}·10⁻²)² = {=90*qb*qa/(d1*d1):2} N, F_CB = {=90*qb*qc/(d2*d2):2} N."),
+            w("Net kuvvet farktır: F = |{=90*qb*qa/(d1*d1):2} − {=90*qb*qc/(d2*d2):2}| = {=abs(90*qb*qa/(d1*d1)-90*qb*qc/(d2*d2)):2} N.", "The net force is the difference: F = |{=90*qb*qa/(d1*d1):2} − {=90*qb*qc/(d2*d2):2}| = {=abs(90*qb*qa/(d1*d1)-90*qb*qc/(d2*d2)):2} N.", "Die Nettokraft ist die Differenz: F = |{=90*qb*qa/(d1*d1):2} − {=90*qb*qc/(d2*d2):2}| = {=abs(90*qb*qa/(d1*d1)-90*qb*qc/(d2*d2)):2} N.")]),
+        },
+        { // k2 +, +, −: orta yüke iki kuvvet aynı yönde
+          vars: { qa: { values: [2, 4, 6, 8] }, qb: { values: [1, 2, 3] }, qc: { values: [2, 4, 6, 9] }, d1: { values: [10, 20, 30] }, d2: { values: [10, 20, 30] } },
+          where: tamD(Fa + " + " + Fc, 2),
+          answer: Fa + " + " + Fc, decimals: 2, unit: "N",
+          distractors: ["abs(" + Fa + " - " + Fc + ")", Fa, Fc, "90 * qb * (qa + qc) / ((d1 + d2) * (d1 + d2))"],
+          figure: (v, f) => ucYuk(f, { tur: "bilye", d: [v.d1, v.d2], q: ["+", "+", "−"], v: [e(f, v.qa, "+"), e(f, v.qb, "+"), e(f, v.qc, "−")], ad: ["A", "B", "C"], dl: ["d₁ = " + f.n(v.d1) + " cm", "d₂ = " + f.n(v.d2) + " cm"] }),
+          text: X((w) => w("Yalıtkan bir masa üzerinde aynı doğru boyunca sabitlenen üç küçük bilyenin yükleri A için +{qa} μC, B için +{qb} μC ve C için −{qc} μC'dur. A–B uzaklığı {d1} cm, B–C uzaklığı {d2} cm'dir. B bilyesine etki eden net elektriksel kuvvetin büyüklüğü kaç N'dur? (k = 9·10⁹ N·m²/C²)",
+            "Three small balls are fixed along a line on an insulating table: A carries +{qa} μC, B carries +{qb} μC and C carries −{qc} μC. The A–B distance is {d1} cm and the B–C distance is {d2} cm. What is the magnitude of the net electric force on ball B, in N? (k = 9·10⁹ N·m²/C²)",
+            "Drei kleine Kugeln sind auf einem isolierenden Tisch entlang einer Geraden befestigt: A trägt +{qa} μC, B trägt +{qb} μC und C trägt −{qc} μC. Der Abstand A–B beträgt {d1} cm, der Abstand B–C {d2} cm. Wie groß ist der Betrag der resultierenden elektrischen Kraft auf Kugel B in N? (k = 9·10⁹ N·m²/C²)")),
+          steps: X((w) => [
+            w("A (+) B'yi iter, C (−) B'yi çeker; ikisi de B'yi C'ye doğru, yani aynı yönde etkiler: F_AB = {=90*qb*qa/(d1*d1):2} N, F_CB = {=90*qb*qc/(d2*d2):2} N.", "A (+) repels B and C (−) attracts B; both act on B in the same direction, towards C: F_AB = {=90*qb*qa/(d1*d1):2} N, F_CB = {=90*qb*qc/(d2*d2):2} N.", "A (+) stößt B ab und C (−) zieht B an; beide wirken auf B in dieselbe Richtung, zu C hin: F_AB = {=90*qb*qa/(d1*d1):2} N, F_CB = {=90*qb*qc/(d2*d2):2} N."),
+            w("Net kuvvet toplamdır: F = {=90*qb*qa/(d1*d1):2} + {=90*qb*qc/(d2*d2):2} = {=90*qb*qa/(d1*d1)+90*qb*qc/(d2*d2):2} N.", "The net force is the sum: F = {=90*qb*qa/(d1*d1):2} + {=90*qb*qc/(d2*d2):2} = {=90*qb*qa/(d1*d1)+90*qb*qc/(d2*d2):2} N.", "Die Nettokraft ist die Summe: F = {=90*qb*qa/(d1*d1):2} + {=90*qb*qc/(d2*d2):2} = {=90*qb*qa/(d1*d1)+90*qb*qc/(d2*d2):2} N.")]),
+        },
+        { // k3 B tam ortada, uçlardaki yükler farklı
+          vars: { q1: { values: [3, 4, 5, 6, 8, 9, 10, 12] }, q2: { values: [1, 2, 3, 4, 5, 6, 7] }, qb: { values: [1, 2, 3, 4] }, d: { values: [10, 20, 30] } },
+          where: "q1 > q2 and " + tamD("90 * qb * (q1 - q2) / (d * d)", 2),
+          answer: "90 * qb * (q1 - q2) / (d * d)", decimals: 2, unit: "N",
+          distractors: ["90 * qb * (q1 + q2) / (d * d)", "90 * qb * q1 / (d * d)", "90 * qb * (q1 - q2) / d", "90 * qb * (q1 - q2) / (2 * d * d)"],
+          figure: (v, f) => ucYuk(f, { tur: "boncuk", d: [v.d, v.d], q: ["+", "+", "+"], v: [e(f, v.q1, "+"), e(f, v.qb, "+"), e(f, v.q2, "+")], ad: ["A", "B", "C"], dl: ["d = " + f.n(v.d) + " cm", "d = " + f.n(v.d) + " cm"] }),
+          text: X((w) => w("Yalıtkan, yatay bir çubuk üzerinde kayabilen A, B ve C boncuklarının yükleri sırasıyla +{q1} μC, +{qb} μC ve +{q2} μC'dur. B boncuğu, A ile C'nin tam ortasındadır ve her birine {d} cm uzaklıktadır. B'ye etki eden net elektriksel kuvvetin büyüklüğü kaç N'dur? (k = 9·10⁹ N·m²/C²; boncuklar noktasal kabul edilecek)",
+            "Beads A, B and C, which can slide on a horizontal insulating rod, carry +{q1} μC, +{qb} μC and +{q2} μC respectively. Bead B is exactly midway between A and C, {d} cm from each. What is the magnitude of the net electric force on B, in N? (k = 9·10⁹ N·m²/C²; treat the beads as point charges)",
+            "Die Perlen A, B und C, die auf einem waagerechten isolierenden Stab gleiten können, tragen +{q1} μC, +{qb} μC bzw. +{q2} μC. Perle B liegt genau in der Mitte zwischen A und C, je {d} cm von beiden entfernt. Wie groß ist der Betrag der resultierenden elektrischen Kraft auf B in N? (k = 9·10⁹ N·m²/C²; Perlen als Punktladungen behandeln)")),
+          steps: X((w) => [
+            w("B her iki yükten aynı uzaklıktadır; A ve C onu zıt yönlere iter: F_AB = {=90*qb*q1/(d*d):2} N, F_CB = {=90*qb*q2/(d*d):2} N.", "B is the same distance from both charges; A and C push it in opposite directions: F_AB = {=90*qb*q1/(d*d):2} N, F_CB = {=90*qb*q2/(d*d):2} N.", "B ist von beiden Ladungen gleich weit entfernt; A und C stoßen es in entgegengesetzte Richtungen ab: F_AB = {=90*qb*q1/(d*d):2} N, F_CB = {=90*qb*q2/(d*d):2} N."),
+            w("F = F_AB − F_CB = {=90*qb*(q1-q2)/(d*d):2} N (A yönünden C yönüne).", "F = F_AB − F_CB = {=90*qb*(q1-q2)/(d*d):2} N (directed from A towards C).", "F = F_AB − F_CB = {=90*qb*(q1-q2)/(d*d):2} N (von A in Richtung C).")]),
+        },
+        { // k4 uçtaki yüke etki: B yakın (−), C uzak (+)
+          vars: { qa: { values: [1, 2, 3, 4] }, qb: { values: [2, 4, 6, 8] }, qc: { values: [3, 6, 9, 12] }, d1: { values: [10, 20] }, d2: { values: [10, 20] } },
+          where: "abs(qb / (d1 * d1) - qc / ((d1 + d2) * (d1 + d2))) > 0.0004 and " + tamD("90 * qa * abs(qb / (d1 * d1) - qc / ((d1 + d2) * (d1 + d2)))", 2),
+          answer: "90 * qa * abs(qb / (d1 * d1) - qc / ((d1 + d2) * (d1 + d2)))", decimals: 2, unit: "N",
+          distractors: ["90 * qa * (qb / (d1 * d1) + qc / ((d1 + d2) * (d1 + d2)))", "90 * qa * qb / (d1 * d1)", "90 * qa * abs(qb / (d1 * d1) - qc / (d2 * d2))", "90 * qa * qc / ((d1 + d2) * (d1 + d2))"],
+          figure: (v, f) => ucYuk(f, { tur: "araba", d: [v.d1, v.d2], q: ["+", "−", "+"], v: [e(f, v.qa, "+"), e(f, v.qb, "−"), e(f, v.qc, "+")], ad: ["A", "B", "C"], dl: ["d₁ = " + f.n(v.d1) + " cm", "d₂ = " + f.n(v.d2) + " cm"] }),
+          text: X((w) => w("Sürtünmesi önemsiz bir rayda duran üç küçük araba aynı doğru üzerinde sabit tutulmaktadır. A, B ve C arabalarının yükleri sırasıyla +{qa} μC, −{qb} μC ve +{qc} μC; A–B uzaklığı {d1} cm, B–C uzaklığı {d2} cm'dir. En soldaki A arabasına etki eden net elektriksel kuvvetin büyüklüğü kaç N'dur? (k = 9·10⁹ N·m²/C²; arabalar noktasal kabul edilecek)",
+            "Three small carts on a nearly frictionless track are held fixed on a straight line. Carts A, B and C carry +{qa} μC, −{qb} μC and +{qc} μC; the A–B distance is {d1} cm and the B–C distance is {d2} cm. What is the magnitude of the net electric force on cart A, at the left end, in N? (k = 9·10⁹ N·m²/C²; treat the carts as point charges)",
+            "Drei kleine Wagen auf einer nahezu reibungsfreien Bahn werden auf einer Geraden festgehalten. Die Wagen A, B und C tragen +{qa} μC, −{qb} μC und +{qc} μC; der Abstand A–B beträgt {d1} cm, der Abstand B–C {d2} cm. Wie groß ist der Betrag der resultierenden elektrischen Kraft auf den linken Wagen A in N? (k = 9·10⁹ N·m²/C²; Wagen als Punktladungen behandeln)")),
+          steps: X((w) => [
+            w("B (−) A'yı çeker (B yönüne): F_BA = 9·10⁹ · {qa}·10⁻⁶ · {qb}·10⁻⁶ / ({d1}·10⁻²)² = {=90*qa*qb/(d1*d1):2} N. C (+) A'yı iter (B'den ve C'den uzağa); A–C uzaklığı {=d1+d2} cm olduğundan F_CA = {=90*qa*qc/((d1+d2)*(d1+d2)):2} N.", "B (−) attracts A (towards B): F_BA = 9·10⁹ · {qa}·10⁻⁶ · {qb}·10⁻⁶ / ({d1}·10⁻²)² = {=90*qa*qb/(d1*d1):2} N. C (+) repels A (away from B and C); the A–C distance is {=d1+d2} cm, so F_CA = {=90*qa*qc/((d1+d2)*(d1+d2)):2} N.", "B (−) zieht A an (zu B hin): F_BA = 9·10⁹ · {qa}·10⁻⁶ · {qb}·10⁻⁶ / ({d1}·10⁻²)² = {=90*qa*qb/(d1*d1):2} N. C (+) stößt A ab (weg von B und C); der Abstand A–C beträgt {=d1+d2} cm, also F_CA = {=90*qa*qc/((d1+d2)*(d1+d2)):2} N."),
+            w("İki kuvvet zıt yönlüdür: F = |{=90*qa*qb/(d1*d1):2} − {=90*qa*qc/((d1+d2)*(d1+d2)):2}| = {=90*qa*abs(qb/(d1*d1)-qc/((d1+d2)*(d1+d2))):2} N.", "The two forces are opposite: F = |{=90*qa*qb/(d1*d1):2} − {=90*qa*qc/((d1+d2)*(d1+d2)):2}| = {=90*qa*abs(qb/(d1*d1)-qc/((d1+d2)*(d1+d2))):2} N.", "Die beiden Kräfte sind entgegengerichtet: F = |{=90*qa*qb/(d1*d1):2} − {=90*qa*qc/((d1+d2)*(d1+d2)):2}| = {=90*qa*abs(qb/(d1*d1)-qc/((d1+d2)*(d1+d2))):2} N.")]),
+        },
+        { // k5 düşey cam tüp, nC ve mm, orta yüke net kuvvet
+          vars: { qa: { values: [2, 3, 4, 6] }, qb: { values: [1, 2, 3] }, qc: { values: [2, 3, 4, 6, 8] }, d1: { values: [10, 20, 30] }, d2: { values: [10, 20, 30] } },
+          where: "abs(" + Fa.replace("90", "9") + " - " + Fc.replace("90", "9") + ") > 0.001 and " + tamD("abs(" + Fa.replace("90", "9") + " - " + Fc.replace("90", "9") + ")", 2),
+          answer: "abs(" + Fa.replace("90", "9") + " - " + Fc.replace("90", "9") + ")", decimals: 2, unit: "mN",
+          distractors: [Fa.replace("90", "9") + " + " + Fc.replace("90", "9"), Fa.replace("90", "9"), Fc.replace("90", "9"), "abs(" + Fa.replace("90", "0.9") + " - " + Fc.replace("90", "0.9") + ")"],
+          figure: (v, f) => {
+            const s = f.svg(340, 210), sc = 150 / (v.d1 + v.d2), ys = [26, 26 + v.d1 * sc, 26 + (v.d1 + v.d2) * sc], x = 140;
+            s.add(f.line(x - 20, 8, x - 20, 196), f.line(x + 20, 8, x + 20, 196), f.ground(x - 30, x + 30, 196));
+            ["+", "−", "+"].forEach((sg, i) => s.add(f.yuk(x, ys[i], sg, { r: 11 }), f.text(x + 30, ys[i], ["A  +" + f.n(v.qa), "B  −" + f.n(v.qb), "C  +" + f.n(v.qc)][i] + " nC", { a: "start", halo: true, size: 12 })));
+            s.add(f.dimV(x - 36, ys[0], ys[1], "d₁ = " + f.n(v.d1) + " mm", true, true), f.dimV(x - 36, ys[1], ys[2], "d₂ = " + f.n(v.d2) + " mm", true, true));
+            return s;
+          },
+          text: X((w) => w("Düşey duran, yalıtkan ve sürtünmesiz bir cam tüpün içinde üç küçük yüklü boncuk aynı doğru boyunca sabit tutuluyor. Yukarıdan aşağıya A, B ve C boncuklarının yükleri +{qa} nC, −{qb} nC ve +{qc} nC; A–B arası {d1} mm, B–C arası {d2} mm'dir. Ağırlıklar ihmal edildiğine göre B boncuğuna etki eden net elektriksel kuvvetin büyüklüğü kaç mN'dur? (k = 9·10⁹ N·m²/C²)",
+            "Inside a vertical, insulating, frictionless glass tube three small charged beads are held fixed on a line. From top to bottom, beads A, B and C carry +{qa} nC, −{qb} nC and +{qc} nC; A–B is {d1} mm and B–C is {d2} mm. Neglecting weights, what is the magnitude of the net electric force on bead B, in mN? (k = 9·10⁹ N·m²/C²)",
+            "In einem senkrechten, isolierenden, reibungsfreien Glasrohr werden drei kleine geladene Perlen auf einer Linie festgehalten. Von oben nach unten tragen die Perlen A, B und C +{qa} nC, −{qb} nC und +{qc} nC; A–B beträgt {d1} mm und B–C {d2} mm. Wie groß ist der Betrag der resultierenden elektrischen Kraft auf Perle B in mN, wenn die Gewichtskräfte vernachlässigt werden? (k = 9·10⁹ N·m²/C²)")),
+          steps: X((w) => [
+            w("B negatif, A ve C pozitiftir; ikisi de B'yi kendine çeker (A yukarı, C aşağı): F_AB = 9·10⁹ · {qa}·10⁻⁹ · {qb}·10⁻⁹ / ({d1}·10⁻³)² = {=9*qb*qa/(d1*d1):2} mN, F_CB = {=9*qb*qc/(d2*d2):2} mN.", "B is negative while A and C are positive; both attract B (A upward, C downward): F_AB = 9·10⁹ · {qa}·10⁻⁹ · {qb}·10⁻⁹ / ({d1}·10⁻³)² = {=9*qb*qa/(d1*d1):2} mN, F_CB = {=9*qb*qc/(d2*d2):2} mN.", "B ist negativ, A und C sind positiv; beide ziehen B an (A nach oben, C nach unten): F_AB = 9·10⁹ · {qa}·10⁻⁹ · {qb}·10⁻⁹ / ({d1}·10⁻³)² = {=9*qb*qa/(d1*d1):2} mN, F_CB = {=9*qb*qc/(d2*d2):2} mN."),
+            w("Kuvvetler zıt yönlüdür: F = |{=9*qb*qa/(d1*d1):2} − {=9*qb*qc/(d2*d2):2}| = {=abs(9*qb*qa/(d1*d1)-9*qb*qc/(d2*d2)):2} mN.", "The forces are opposite: F = |{=9*qb*qa/(d1*d1):2} − {=9*qb*qc/(d2*d2):2}| = {=abs(9*qb*qa/(d1*d1)-9*qb*qc/(d2*d2)):2} mN.", "Die Kräfte sind entgegengerichtet: F = |{=9*qb*qa/(d1*d1):2} − {=9*qb*qc/(d2*d2):2}| = {=abs(9*qb*qa/(d1*d1)-9*qb*qc/(d2*d2)):2} mN.")]),
         },
       ],
     });
