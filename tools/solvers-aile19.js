@@ -29,4 +29,15 @@ S["fiz9-hareket-dik-rota-ortalama-hiz-zor"] = (s) => {
   return yd(s.a - s.c, s.b) / s.t; // doğu − batı bileşeni
 };
 
+// ---- 9 | hareket zor: etaplı yolculuk, ortalama sürat (dilim dilim toplama) ----
+S["fiz9-hareket-etap-ortalama-surat-zor"] = (s) => {
+  const k = s.kurgu;
+  const ort = (parcalar) => { let yol = 0, sure = 0; for (const [v, t] of parcalar) { yol += v * t; sure += t; } return yol / sure; }; // [sürat, süre] dilimleri
+  if (k === 1) return ort([[s.v1, s.t1], [s.v2, s.t2], [0, s.m / 60]]); // mola: sürat 0, süre m/60 sa
+  if (k === 2) return ort([[s.v1, s.T / 2], [s.v2, s.T / 2]]) * s.T; // ortalama sürat × süre = yol
+  if (k === 3) return bisect((v) => ort([[s.v1, s.t1], [v, s.T - s.t1]]) * s.T, 0, 1e4, s.L, true); // yol = L olacak v
+  if (k === 4) { const tHareket = s.L / s.v, tToplam = s.L / s.V; return (tToplam - tHareket) * 60; }
+  return ort([[s.v1, s.t1], [s.v2, s.t2], [s.v3, s.t3]]);
+};
+
 module.exports = S;

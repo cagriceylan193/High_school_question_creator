@@ -647,4 +647,121 @@
     });
     QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
   }
+
+  // ---------- Aile "hareket-etap-ortalama" (9 | hareket, zor): etaplı yolculuk (mola, süreye göre dilimler, eksik etap) → ortalama sürat ----------
+  { // blok kapsamı (aile-19, Muzaffer-A19)
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const dist = (exprs, k) => { const f = Math.pow(10, k), out = []; for (let i = 0; i < exprs.length; i++) for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`); return out; };
+    const isInt = (x, k = 0) => `abs((${x}) * ${Math.pow(10, k)} - round((${x}) * ${Math.pow(10, k)})) < 0.000001`;
+    const S = { min: 1, max: 5 };
+    // zaman şeridi: etaplar süreyle orantılı genişlikte; segs: [{d (süre), ust (üst yazı), alt (alt yazı), cls}]
+    const serit = (f, segs, x0, x1, y, h) => {
+      const tot = segs.reduce((a, g) => a + g.d, 0); let x = x0, out = "";
+      segs.forEach((g) => { const w = (x1 - x0) * g.d / tot; out += f.rect(x, y, w, h, g.cls || "obj") + (g.ust ? f.text(x + w / 2, y - 10, g.ust, { size: 12, halo: true }) : "") + (g.alt ? f.text(x + w / 2, y + h + 12, g.alt, { size: 12, cls: "mut" }) : ""); x += w; });
+      return out;
+    };
+    QB.add({
+      id: "fiz9-hareket-etap-ortalama-surat-zor", subject: "fizik", topic: "hareket", grade: 9, level: 3,
+      aile: "hareket-etap-ortalama", unit: "km/sa", decimals: 1,
+      scenarios: [
+        { // k1 şehirlerarası otobüs: iki etap + mola → ortalama sürat
+          vars: { s: S, v1: "pick(s, 60, 60, 50, 80, 72)", t1: "pick(s, 1, 2.5, 2, 1, 2.5)", m: "pick(s, 20, 30, 30, 45, 30)", v2: "pick(s, 90, 90, 72, 80, 100)", t2: "pick(s, 2, 1, 1.5, 2, 2)", P: "(v1 * t1 + v2 * t2) / (t1 + t2 + m / 60)", d1: "(v1 + v2) / 2", d2: "(v1 * t1 + v2 * t2) / (t1 + t2)", d3: "(v1 * t1 + v2 * t2) / (t1 + t2 + m)", d4: "(v1 + v2) / 2 * (t1 + t2) / (t1 + t2 + m / 60)" },
+          where: [isInt("P", 1), ...dist(["P", "d1", "d2", "d3", "d4"], 1)],
+          answer: "P", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150);
+            s.add(f.zemin("plain", 20, 300, 56), f.car(26, 55, 40), f.text(20, 72, "A"), f.text(300, 72, "B"),
+              serit(f, [{ d: v.t1, ust: v.v1 + " km/sa", alt: v.t1 + " " + FC(f, "sa", "h", "h") }, { d: v.m / 60, ust: FC(f, "mola", "stop", "Pause"), alt: v.m + " " + FC(f, "dk", "min", "min"), cls: "ghost" }, { d: v.t2, ust: v.v2 + " km/sa", alt: v.t2 + " " + FC(f, "sa", "h", "h") }], 20, 300, 106, 18));
+            return s;
+          },
+          text: X((w) => w("Bir şehirlerarası otobüs, A kentinden B kentine giderken ilk {t1} saat boyunca {v1} km/sa, ardından {m} dakika mola verip son {t2} saat boyunca {v2} km/sa sabit süratle gidiyor. Otobüsün A'dan B'ye yolculuk boyunca (mola dahil) ortalama sürati kaç km/sa'dır?",
+            "An intercity bus travels from city A to city B: for the first {t1} h at a constant {v1} km/h, then it stops for {m} minutes, then for the last {t2} h at a constant {v2} km/h. What is the bus's average speed for the whole journey from A to B (stop included), in km/h?",
+            "Ein Fernbus fährt von Stadt A nach Stadt B: die ersten {t1} Stunden mit konstant {v1} km/h, dann {m} Minuten Pause, dann die letzten {t2} Stunden mit konstant {v2} km/h. Wie groß ist die mittlere Bahngeschwindigkeit auf der ganzen Fahrt von A nach B (einschließlich Pause), in km/h?")),
+          steps: X((w) => [
+            w("Alınan yol: x = {v1}·{t1} + {v2}·{t2} = {=v1*t1+v2*t2:1} km.", "Distance covered: x = {v1}·{t1} + {v2}·{t2} = {=v1*t1+v2*t2:1} km.", "Zurückgelegter Weg: x = {v1}·{t1} + {v2}·{t2} = {=v1*t1+v2*t2:1} km."),
+            w("Toplam süre mola dahil: t = {t1} + {m}/60 + {t2} = {=t1+t2+m/60:3} sa. Ortalama sürat = {=v1*t1+v2*t2:1} / {=t1+t2+m/60:3} = {=(v1*t1+v2*t2)/(t1+t2+m/60):1} km/sa.", "Total time including the stop: t = {t1} + {m}/60 + {t2} = {=t1+t2+m/60:3} h. Average speed = {=v1*t1+v2*t2:1} / {=t1+t2+m/60:3} = {=(v1*t1+v2*t2)/(t1+t2+m/60):1} km/h.", "Gesamtzeit mit Pause: t = {t1} + {m}/60 + {t2} = {=t1+t2+m/60:3} h. Mittlere Bahngeschwindigkeit = {=v1*t1+v2*t2:1} / {=t1+t2+m/60:3} = {=(v1*t1+v2*t2)/(t1+t2+m/60):1} km/h."),
+          ]),
+        },
+        { // k2 yolculuğun yarı süresi v1, öbür yarı süresi v2 → toplam yol
+          vars: { s: S, T: "pick(s, 2, 3, 4, 2.5, 1.5)", v1: "pick(s, 60, 80, 45, 60, 40)", v2: "pick(s, 90, 100, 75, 80, 60)", x: "v1 * T / 2 + v2 * T / 2", d1: "(v1 + v2) * T", d2: "(v1 + v2) * T / 4", d3: "v1 * T / 2", d4: "2 * v1 * v2 / (v1 + v2) * T" },
+          unit: "km", decimals: 1,
+          where: [isInt("x", 1), ...dist(["x", "d1", "d2", "d3", "d4"], 1)],
+          answer: "x", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 122);
+            s.add(f.simge("train", 52, 26), serit(f, [{ d: 1, ust: v.v1 + " km/sa", alt: FC(f, "yarı süre", "first half-time", "1. Zeithälfte") }, { d: 1, ust: v.v2 + " km/sa", alt: FC(f, "yarı süre", "second half-time", "2. Zeithälfte") }], 20, 300, 56, 18), f.dimH(20, 300, 96, "T = " + f.$("T") + " " + FC(f, "sa", "h", "h"), true, true));
+            return s;
+          },
+          text: X((w) => w("Bir yolcu treni, A'dan B'ye toplam {T} saat süren yolculuğunun ilk yarı süresinde {v1} km/sa, ikinci yarı süresinde {v2} km/sa sabit süratle gidiyor. A ile B arasındaki yol kaç km'dir?",
+            "A passenger train takes {T} hours to go from A to B: during the first half of the travel time it moves at a constant {v1} km/h and during the second half at a constant {v2} km/h. What is the distance between A and B, in km?",
+            "Ein Personenzug braucht von A nach B insgesamt {T} Stunden: in der ersten Hälfte der Fahrzeit fährt er mit konstant {v1} km/h, in der zweiten Hälfte mit konstant {v2} km/h. Wie groß ist die Strecke zwischen A und B, in km?")),
+          steps: X((w) => [
+            w("Her yarı süre {=T/2:2} sa. İlk yarıda yol x₁ = {v1} · {=T/2:2} = {=v1*T/2:1} km.", "Each half lasts {=T/2:2} h. In the first half the distance is x₁ = {v1} · {=T/2:2} = {=v1*T/2:1} km.", "Jede Hälfte dauert {=T/2:2} h. In der ersten Hälfte ist der Weg x₁ = {v1} · {=T/2:2} = {=v1*T/2:1} km."),
+            w("İkinci yarıda x₂ = {v2} · {=T/2:2} = {=v2*T/2:1} km. Toplam yol x = {=v1*T/2:1} + {=v2*T/2:1} = {=v1*T/2+v2*T/2:1} km.", "In the second half x₂ = {v2} · {=T/2:2} = {=v2*T/2:1} km. Total distance x = {=v1*T/2:1} + {=v2*T/2:1} = {=v1*T/2+v2*T/2:1} km.", "In der zweiten Hälfte x₂ = {v2} · {=T/2:2} = {=v2*T/2:1} km. Gesamtweg x = {=v1*T/2:1} + {=v2*T/2:1} = {=v1*T/2+v2*T/2:1} km."),
+          ]),
+        },
+        { // k3 yetişme hedefi: ilk etap yapıldı, kalan yolda gereken sürat
+          vars: { s: S, L: "pick(s, 120, 150, 180, 240, 300)", v1: "pick(s, 60, 80, 100, 90, 100)", t1: "pick(s, 0.5, 1.5, 1, 1, 2)", T: "pick(s, 2.5, 2, 2, 2.5, 4)", v: "(L - v1 * t1) / (T - t1)", d1: "L / T", d2: "(L - v1 * t1) / T", d3: "2 * L / T - v1", d4: "L / (T - t1) - v1" },
+          where: [isInt("v", 1), ...dist(["v", "d1", "d2", "d3", "d4"], 1)],
+          answer: "v", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const x1 = 20 + 280 * v.v1 * v.t1 / v.L, s = f.svg(320, 126);
+            s.add(f.rect(20, 50, x1 - 20, 20, "obj"), f.rect(x1, 50, 300 - x1, 20, "ghost"), f.car(x1 - 44, 50, 40), f.text(20, 86, "A"), f.text(300, 86, "B"),
+              f.dimH(20, 300, 24, "L = " + f.$("L") + " km", false, true), f.text((20 + x1) / 2, 62, v.v1 + " km/sa", { size: 11, halo: true }), f.text((x1 + 300) / 2, 62, "v = ?", { halo: true }),
+              f.text(160, 110, FC(f, "toplam süre: ", "total time: ", "Gesamtzeit: ") + f.$("T") + " " + FC(f, "sa", "h", "h") + FC(f, " (ilk ", " (first ", " (erste ") + f.$("t1") + FC(f, " sa: ", " h: ", " h: ") + f.$("v1") + " km/sa)", { cls: "mut", size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Bir otomobil, uzunluğu {L} km olan bir yolu toplam {T} saatte almak istiyor. Yolculuğun ilk {t1} saatinde {v1} km/sa sabit süratle gidiyor. Hedefe tam {T} saatte varabilmesi için kalan yolu sabit kaç km/sa süratle gitmelidir?",
+            "A car wants to cover a {L} km road in a total of {T} hours. During the first {t1} h it drives at a constant {v1} km/h. At what constant speed, in km/h, must it cover the rest of the road to arrive after exactly {T} hours?",
+            "Ein Auto will eine {L} km lange Strecke in insgesamt {T} Stunden zurücklegen. In den ersten {t1} h fährt es mit konstant {v1} km/h. Mit welcher konstanten Geschwindigkeit in km/h muss es den Rest fahren, um nach genau {T} Stunden anzukommen?")),
+          steps: X((w) => [
+            w("İlk etapta alınan yol {v1}·{t1} = {=v1*t1:1} km; kalan yol {L} − {=v1*t1:1} = {=L-v1*t1:1} km.", "Distance covered in the first stage {v1}·{t1} = {=v1*t1:1} km; remaining distance {L} − {=v1*t1:1} = {=L-v1*t1:1} km.", "Weg im ersten Abschnitt {v1}·{t1} = {=v1*t1:1} km; Restweg {L} − {=v1*t1:1} = {=L-v1*t1:1} km."),
+            w("Kalan süre {T} − {t1} = {=T-t1:2} sa. Gerekli sürat v = {=L-v1*t1:1} / {=T-t1:2} = {=(L-v1*t1)/(T-t1):1} km/sa.", "Remaining time {T} − {t1} = {=T-t1:2} h. Required speed v = {=L-v1*t1:1} / {=T-t1:2} = {=(L-v1*t1)/(T-t1):1} km/h.", "Restzeit {T} − {t1} = {=T-t1:2} h. Erforderliche Geschwindigkeit v = {=L-v1*t1:1} / {=T-t1:2} = {=(L-v1*t1)/(T-t1):1} km/h."),
+          ]),
+        },
+        { // k4 metro hattı: hareket halinde ortalama sürat v, duraklar dahil V → toplam durma süresi (ters)
+          vars: { s: S, L: "pick(s, 8, 9, 12, 15, 18)", v: "pick(s, 40, 60, 60, 60, 45)", V: "pick(s, 20, 30, 40, 50, 36)", w: "(L / V - L / v) * 60", d1: "L / V * 60", d2: "L / v * 60", d3: "(L / V - L / v) * 30", d4: "L / (v - V) * 60" },
+          unit: "dk", decimals: 0,
+          where: [isInt("w"), ...dist(["w", "d1", "d2", "d3", "d4"], 0)],
+          answer: "w", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 132);
+            s.add(f.line(30, 50, 290, 50, "ln thick"), f.circle(30, 50, 7), f.circle(290, 50, 7), f.simge("train", 110, 36), f.dimH(30, 290, 22, "L = " + f.$("L") + " km", false, true),
+              f.text(30, 70, FC(f, "ilk durak", "first stop", "erste Haltestelle")), f.text(290, 70, FC(f, "son durak", "last stop", "letzte Haltestelle")),
+              f.text(160, 96, FC(f, "hareket hâlinde ort. sürat: ", "average speed while moving: ", "Ø-Geschw. in Fahrt: ") + f.$("v") + " km/sa", { cls: "mut", size: 12 }), f.text(160, 114, FC(f, "duraklar dahil ort. sürat: ", "average speed incl. stops: ", "Ø-Geschw. inkl. Halte: ") + f.$("V") + " km/sa", { cls: "mut", size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Bir metro hattı {L} km uzunluğundadır. Tren, ara duraklarda beklemediği anlarda ortalama {v} km/sa süratle gidiyor; ara duraklardaki beklemeler dahil tüm hat boyunca ortalama sürati {V} km/sa oluyor. Tren ara duraklarda toplam kaç dakika beklemiştir?",
+            "A metro line is {L} km long. While moving the train averages {v} km/h; including the waits at intermediate stops its average speed over the whole line is {V} km/h. How many minutes in total does the train wait at the intermediate stops?",
+            "Eine U-Bahn-Linie ist {L} km lang. In Fahrt erreicht der Zug im Mittel {v} km/h; einschließlich der Wartezeiten an den Zwischenhalten beträgt die mittlere Geschwindigkeit über die ganze Linie {V} km/h. Wie viele Minuten wartet der Zug insgesamt an den Zwischenhalten?")),
+          steps: X((w) => [
+            w("Toplam süre t = {L} / {V} = {=L/V:3} sa = {=L/V*60:0} dk; hareket süresi t₀ = {L} / {v} = {=L/v:3} sa = {=L/v*60:0} dk.", "Total time t = {L} / {V} = {=L/V:3} h = {=L/V*60:0} min; moving time t₀ = {L} / {v} = {=L/v:3} h = {=L/v*60:0} min.", "Gesamtzeit t = {L} / {V} = {=L/V:3} h = {=L/V*60:0} min; Fahrzeit t₀ = {L} / {v} = {=L/v:3} h = {=L/v*60:0} min."),
+            w("Bekleme süresi = t − t₀ = {=L/V*60:0} − {=L/v*60:0} = {=(L/V-L/v)*60:0} dk.", "Waiting time = t − t₀ = {=L/V*60:0} − {=L/v*60:0} = {=(L/V-L/v)*60:0} min.", "Wartezeit = t − t₀ = {=L/V*60:0} − {=L/v*60:0} = {=(L/V-L/v)*60:0} min."),
+          ]),
+        },
+        { // k5 üç süre diliminde farklı sürat (hız–zaman çubukları) → ortalama sürat
+          vars: { s: S, v1: "pick(s, 3, 4, 2, 3, 5)", t1: "pick(s, 20, 30, 60, 30, 40)", v2: "pick(s, 6, 5, 5, 8, 8)", t2: "pick(s, 20, 30, 40, 10, 40)", v3: "pick(s, 2, 3, 1, 6, 2)", t3: "pick(s, 10, 30, 10, 30, 10)", P: "(v1 * t1 + v2 * t2 + v3 * t3) / (t1 + t2 + t3)", d1: "(v1 + v2 + v3) / 3", d2: "(v1 * t1 + v2 * t2 + v3 * t3) / 3", d3: "3 / (1 / v1 + 1 / v2 + 1 / v3)", d4: "v1 + v2 + v3" },
+          unit: "m/s", decimals: 1,
+          where: [isInt("P", 1), ...dist(["P", "d1", "d2", "d3", "d4"], 1)],
+          answer: "P", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const T = v.t1 + v.t2 + v.t3, W = 250, x0 = 46, yb = 100, k = 70 / 8, ts = [v.t1, v.t2, v.t3], vs = [v.v1, v.v2, v.v3], s = f.svg(320, 142);
+            let x = x0;
+            s.add(f.arrow(x0, yb, 304, yb, "ln"), f.arrow(x0, yb, x0, 14, "ln"), f.text(304, yb + 28, "t (s)", { a: "end", cls: "mut" }), f.text(x0 + 6, 10, "v (m/s)", { a: "start", cls: "mut" }));
+            ts.forEach((t, i) => { const w = W * t / T, h = vs[i] * k; s.add(f.rect(x, yb - h, w, h, "obj"), f.text(x + w / 2, yb - h - 9, f.$("v" + (i + 1)), { size: 12, halo: true }), f.text(x + w / 2, yb + 12, f.$("t" + (i + 1)), { size: 12, cls: "mut" })); x += w; });
+            return s;
+          },
+          text: X((w) => w("Bir skuterci düz bir yolda ardışık üç süre diliminde hareket ediyor: ilk {t1} s boyunca {v1} m/s, sonraki {t2} s boyunca {v2} m/s, son {t3} s boyunca {v3} m/s sabit süratle gidiyor (şekildeki çubukların yüksekliği süratleri, genişliği süreleri gösterir). Tüm hareket boyunca ortalama sürati kaç m/s'dir?",
+            "A scooter rider moves along a straight road in three consecutive time intervals: a constant {v1} m/s for the first {t1} s, {v2} m/s for the next {t2} s and {v3} m/s for the last {t3} s (in the figure the bar heights show the speeds and the widths the durations). What is the average speed over the whole motion, in m/s?",
+            "Ein Rollerfahrer bewegt sich auf gerader Strecke in drei aufeinanderfolgenden Zeitabschnitten: die ersten {t1} s mit konstant {v1} m/s, die nächsten {t2} s mit {v2} m/s und die letzten {t3} s mit {v3} m/s (in der Abbildung zeigen die Balkenhöhen die Geschwindigkeiten, die Breiten die Dauern). Wie groß ist die mittlere Bahngeschwindigkeit über die gesamte Bewegung, in m/s?")),
+          steps: X((w) => [
+            w("Alınan yol: x = {v1}·{t1} + {v2}·{t2} + {v3}·{t3} = {=v1*t1+v2*t2+v3*t3:0} m.", "Distance covered: x = {v1}·{t1} + {v2}·{t2} + {v3}·{t3} = {=v1*t1+v2*t2+v3*t3:0} m.", "Zurückgelegter Weg: x = {v1}·{t1} + {v2}·{t2} + {v3}·{t3} = {=v1*t1+v2*t2+v3*t3:0} m."),
+            w("Toplam süre t = {t1} + {t2} + {t3} = {=t1+t2+t3:0} s. Ortalama sürat = {=v1*t1+v2*t2+v3*t3:0} / {=t1+t2+t3:0} = {=(v1*t1+v2*t2+v3*t3)/(t1+t2+t3):1} m/s (süratlerin düz ortalaması değil, sürelerle ağırlıklı).", "Total time t = {t1} + {t2} + {t3} = {=t1+t2+t3:0} s. Average speed = {=v1*t1+v2*t2+v3*t3:0} / {=t1+t2+t3:0} = {=(v1*t1+v2*t2+v3*t3)/(t1+t2+t3):1} m/s (weighted by durations, not the plain mean of the speeds).", "Gesamtzeit t = {t1} + {t2} + {t3} = {=t1+t2+t3:0} s. Mittlere Bahngeschwindigkeit = {=v1*t1+v2*t2+v3*t3:0} / {=t1+t2+t3:0} = {=(v1*t1+v2*t2+v3*t3)/(t1+t2+t3):1} m/s (nach Dauern gewichtet, nicht das einfache Mittel)."),
+          ]),
+        },
+      ],
+    });
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
 })();

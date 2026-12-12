@@ -824,4 +824,6 @@ QB.curriculum({
   "fiz9-hareket-esit-yol-ortalama-surat-zor": 9,  // FİZ.9.2.6 ortalama sürat
   // --- questions/fizik-hareket-kavram.js (aile-19) ---
   "fiz9-hareket-dik-rota-ortalama-hiz-zor": 9,  // FİZ.9.2.6 yer değiştirme, ortalama hız
+  // --- questions/fizik-hareket-kavram.js (aile-19) ---
+  "fiz9-hareket-etap-ortalama-surat-zor": 9,  // FİZ.9.2.6 ortalama sürat (etaplı)
 });
