@@ -102,4 +102,14 @@ S["fiz11-tork-net-kolay"] = (s) => {
   return Math.abs(zt(s.d1, -s.F1) + zt(s.d2, -s.F2));                                    // aynı yön
 };
 
+// Kuvvet çifti: iki kuvvetin torku ayrı ayrı ve farklı bir eksene göre toplanır (çiftin torku eksenden bağımsızdır)
+S["fiz11-tork-kuvvet-cifti-kolay"] = (s) => {
+  const k = s.kurgu, ax = 0.37;                    // keyfi eksen konumu: sonuç eksene bağlı olmamalı
+  if (k === 1) { const r = s.D / 200; return Math.abs(cross(-r, 0, 0, s.F) + cross(r, 0, 0, -s.F)); }          // çap uçlarında teğet, zıt
+  if (k === 2) { const h = s.L / 200; return Math.abs(cross(-h - ax, 0, 0, s.F) + cross(h - ax, 0, 0, -s.F)); }
+  if (k === 3) return Math.abs(cross(0 - s.L / 4, 0, 0, s.F) + cross(s.L - s.L / 4, 0, 0, -s.F));
+  if (k === 4) { const u = yonv(s.th); return Math.abs(cross(-ax, 0, s.F * u[0], s.F * u[1]) + cross(s.L - ax, 0, -s.F * u[0], -s.F * u[1])); }
+  return Math.abs(cross(ax, s.h / 100, s.F, 0) + cross(ax, 0, -s.F, 0));      // üst kenar y = h, alt kenar y = 0
+};
+
 module.exports = S;

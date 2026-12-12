@@ -829,4 +829,5 @@ QB.curriculum({
   "fiz11-enerji-yay-grafik-kolay": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.10.2.1 kuvvet–yer değiştirme grafiği
   "fiz11-tork-acili-kuvvet-kolay": 12,  // FİZ.12.1.1 torkun matematiksel modeli
   "fiz11-tork-net-kolay": 12,  // FİZ.12.1.1 net tork
+  "fiz11-tork-kuvvet-cifti-kolay": 12,  // FİZ.12.1.1 kuvvet çiftinin torku
 });

@@ -764,5 +764,108 @@
     });
   }
 
+  // ---------- fiz11-tork-kuvvet-cifti-kolay: kuvvet çiftinin torku = F × kuvvetler arası dik uzaklık ----------
+  {
+    const O = { subject: "fizik", topic: "tork", grade: 11, level: 1 };
+    const SIN2 = "if(th == 30, 0.5, if(th == 37, 0.6, 0.8))";
+    const rad2 = (d) => (d * Math.PI) / 180;
+    QB.add({
+      id: "fiz11-tork-kuvvet-cifti-kolay", ...O, aile: "tork-cift", unit: "N·m",
+      scenarios: [
+        { // k1 direksiyon: iki el çapın uçlarında zıt teğet kuvvet
+          vars: { F: { values: [5, 8, 10, 12, 15, 20, 25] }, D: { values: [30, 36, 40, 50, 60] } },
+          where: tamD("F * D / 100", 2),
+          answer: "F * D / 100", decimals: 2, unit: "N·m",
+          distractors: ["F * D / 200", "F * D", "2 * F * D / 100", "F * D / 10000"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190), cx = 170, cy = 90, r = v.D * 1.6;
+            s.add(f.circle(cx, cy, r), f.circle(cx, cy, 9), f.line(cx - r, cy, cx + r, cy, "thin"), f.line(cx, cy, cx, cy + r, "thin"), f.arrow(cx - r, cy + 44, cx - r, cy - 2, "acc", 9), f.text(cx - r - 8, cy + 34, "F = " + f.n(v.F) + " N", { a: "end", halo: true, size: 12 }),
+              f.arrow(cx + r, cy - 44, cx + r, cy + 2, "acc", 9), f.text(cx + r + 8, cy - 34, "F = " + f.n(v.F) + " N", { a: "start", halo: true, size: 12 }), f.dimH(cx - r, cx + r, cy + r + 22, "D = " + f.n(v.D) + " cm", false, true));
+            return s;
+          },
+          text: X((w) => w("Çapı D = {D} cm olan bir direksiyon simidini sürücü iki eliyle tutuyor; ellerin her biri simidin çevresine teğet, büyüklüğü {F} N olan zıt yönlü kuvvetler uyguluyor ve eller çapın iki ucundadır. Bu kuvvet çiftinin simidi döndüren torku kaç N·m'dir?",
+            "A driver holds a steering wheel of diameter D = {D} cm with both hands; each hand applies a force of {F} N tangent to the rim, the forces point in opposite directions, and the hands are at the two ends of a diameter. What is the torque this force couple exerts on the wheel, in N·m?",
+            "Ein Fahrer hält ein Lenkrad mit dem Durchmesser D = {D} cm mit beiden Händen; jede Hand übt eine Kraft von {F} N tangential zum Kranz aus, die Kräfte sind entgegengerichtet, und die Hände liegen an den beiden Enden eines Durchmessers. Wie groß ist das Drehmoment dieses Kräftepaars auf das Lenkrad in N·m?")),
+          steps: X((w) => [
+            w("İki kuvvet eşit büyüklükte, zıt yönlü ve aralarında çap kadar dik uzaklık vardır; bu bir kuvvet çiftidir. Kolu D = {D} cm = {=D/100:2} m'dir.", "The two forces are equal, opposite and a perpendicular distance of one diameter apart: this is a force couple. Its arm is D = {D} cm = {=D/100:2} m.", "Die beiden Kräfte sind gleich groß, entgegengerichtet und einen Durchmesser weit voneinander entfernt: ein Kräftepaar. Sein Hebelarm ist D = {D} cm = {=D/100:2} m."),
+            w("τ = F · D = {F} · {=D/100:2} = {=F*D/100:2} N·m. (İki kuvvet de aynı yönde döndürdüğü için τ = 2 · F · D/2 = F · D.)", "τ = F · D = {F} · {=D/100:2} = {=F*D/100:2} N·m. (Both forces turn the wheel the same way, so τ = 2 · F · D/2 = F · D.)", "τ = F · D = {F} · {=D/100:2} = {=F*D/100:2} N·m. (Beide Kräfte drehen in denselben Drehsinn, also τ = 2 · F · D/2 = F · D.)")]),
+        },
+        { // k2 T-lokma anahtarı (üstten): çubuğun iki ucunda zıt kuvvet
+          vars: { F: { values: [20, 30, 40, 50, 60, 80] }, L: { values: [20, 25, 30, 40, 50] } },
+          where: tamD("F * L / 100", 2),
+          answer: "F * L / 100", decimals: 2, unit: "N·m",
+          distractors: ["F * L / 200", "F * L", "2 * F * L / 100", "F * L / 10000"],
+          figure: (v, f) => {
+            const s = f.svg(340, 170), y = 90, xa = 170 - v.L * 3, xb = 170 + v.L * 3;
+            s.add(f.line(xa, y, xb, y, "ln thick"), f.circle(170, y, 7), f.line(170, y, 170, y + 36, "thin"), f.arrow(xa, y + 46, xa, y + 4, "acc", 9), f.text(xa + 8, y + 34, "F = " + f.n(v.F) + " N", { a: "start", halo: true, size: 12 }),
+              f.arrow(xb, y - 46, xb, y - 4, "acc", 9), f.text(xb - 8, y - 34, "F = " + f.n(v.F) + " N", { a: "end", halo: true, size: 12 }), f.dimH(xa, xb, y + 70, "L = " + f.n(v.L) + " cm", false, true));
+            return s;
+          },
+          text: X((w) => w("Bir cıvatayı sıkmak için kullanılan T biçimli lokma anahtarın çubuğunun uzunluğu L = {L} cm'dir. Üstten bakıldığında, kişi çubuğun iki ucuna da çubuğa dik, birbirine zıt yönde {F} N'luk kuvvetler uyguluyor. Bu kuvvet çiftinin torku kaç N·m'dir?",
+            "The bar of a T-shaped socket wrench used to tighten a bolt is L = {L} cm long. Seen from above, a person applies forces of {F} N to both ends of the bar, perpendicular to it and in opposite directions. What is the torque of this force couple, in N·m?",
+            "Der Quergriff eines T-förmigen Steckschlüssels zum Anziehen einer Schraube ist L = {L} cm lang. Von oben gesehen übt eine Person auf beide Enden des Griffs Kräfte von je {F} N senkrecht zum Griff und in entgegengesetzter Richtung aus. Wie groß ist das Drehmoment dieses Kräftepaars in N·m?")),
+          steps: X((w) => [
+            w("Kuvvetler eşit, zıt yönlü ve birbirinden L = {=L/100:2} m dik uzaklıktadır; kuvvet çiftinin kolu çubuğun boyudur.", "The forces are equal, opposite and L = {=L/100:2} m apart perpendicularly; the arm of the couple is the length of the bar.", "Die Kräfte sind gleich groß, entgegengerichtet und stehen L = {=L/100:2} m senkrecht auseinander; der Hebelarm des Kräftepaars ist die Länge des Griffs."),
+            w("τ = F · L = {F} · {=L/100:2} = {=F*L/100:2} N·m.", "τ = F · L = {F} · {=L/100:2} = {=F*L/100:2} N·m.", "τ = F · L = {F} · {=L/100:2} = {=F*L/100:2} N·m.")]),
+        },
+        { // k3 dayanak çubuğun 1/4'ünde: tork dayanağa bağlı değil
+          vars: { F: { values: [10, 20, 30, 40, 50, 60] }, L: { values: [1, 1.2, 1.6, 2, 2.4] } },
+          where: tamD("F * L", 2),
+          answer: "F * L", decimals: 2, unit: "N·m",
+          distractors: ["F * L / 4", "F * L * 3 / 4", "F * L / 2", "2 * F * L"],
+          figure: (v, f) => {
+            const s = f.svg(340, 170), y = 80, xa = 90, xb = 90 + v.L * 90, xp = xa + (xb - xa) / 4;
+            s.add(f.line(xa, y, xb, y, "ln thick"), f.poly([[xp, y + 4], [xp - 10, y + 24], [xp + 10, y + 24]]), f.text(xp, y + 38, "O", { cls: "b", halo: true }), f.arrow(xa, y + 50, xa, y + 4, "acc", 9), f.text(xa - 8, y + 34, "F = " + f.n(v.F) + " N", { a: "end", halo: true, size: 12 }),
+              f.arrow(xb, y - 50, xb, y - 4, "acc", 9), f.text(xb - 8, y - 38, "F = " + f.n(v.F) + " N", { a: "end", halo: true, size: 12 }), f.dimH(xa, xb, y + 70, "L = " + f.n(v.L) + " m", false, true));
+            return s;
+          },
+          text: X((w) => w("Kütlesi önemsiz, L = {L} m uzunluğundaki bir çubuk, sol ucundan çubuk boyunun dörtte biri kadar uzaktaki O noktasından geçen eksen etrafında dönebilmektedir. Çubuğun iki ucuna, çubuğa dik ve zıt yönlü, büyüklükleri {F} N olan kuvvetler uygulanıyor. Çubuğa etki eden net torkun büyüklüğü kaç N·m'dir?",
+            "A rod of negligible mass and length L = {L} m can rotate about an axis through the point O, a quarter of the rod's length from its left end. Forces of {F} N, perpendicular to the rod and opposite in direction, act at its two ends. What is the magnitude of the net torque on the rod, in N·m?",
+            "Ein Stab vernachlässigbarer Masse und der Länge L = {L} m kann sich um eine Achse durch den Punkt O drehen, der ein Viertel der Stablänge vom linken Ende entfernt liegt. An beiden Enden greifen senkrecht zum Stab und entgegengerichtet Kräfte von je {F} N an. Wie groß ist der Betrag des resultierenden Drehmoments auf den Stab in N·m?")),
+          steps: X((w) => [
+            w("Sol uç dayanağa L/4 = {=L/4:2} m, sağ uç 3L/4 = {=3*L/4:2} m uzaktadır; iki kuvvet aynı yönde döndürür: τ₁ = {F} · {=L/4:2} = {=F*L/4:2} N·m, τ₂ = {F} · {=3*L/4:2} = {=3*F*L/4:2} N·m.", "The left end is L/4 = {=L/4:2} m from the pivot and the right end 3L/4 = {=3*L/4:2} m; both forces turn the rod the same way: τ₁ = {F} · {=L/4:2} = {=F*L/4:2} N·m, τ₂ = {F} · {=3*L/4:2} = {=3*F*L/4:2} N·m.", "Das linke Ende liegt L/4 = {=L/4:2} m, das rechte 3L/4 = {=3*L/4:2} m vom Drehpunkt entfernt; beide Kräfte drehen im gleichen Drehsinn: τ₁ = {F} · {=L/4:2} = {=F*L/4:2} N·m, τ₂ = {F} · {=3*L/4:2} = {=3*F*L/4:2} N·m."),
+            w("Net tork: τ = {=F*L/4:2} + {=3*F*L/4:2} = {=F*L:2} N·m; bu F · L'dir, yani kuvvet çiftinin torku dayanağın yerine bağlı değildir.", "Net torque: τ = {=F*L/4:2} + {=3*F*L/4:2} = {=F*L:2} N·m, which is F · L: the torque of a couple does not depend on where the pivot is.", "Nettodrehmoment: τ = {=F*L/4:2} + {=3*F*L/4:2} = {=F*L:2} N·m, also F · L: das Drehmoment eines Kräftepaars hängt nicht von der Lage des Drehpunkts ab.")]),
+        },
+        { // k4 çubuğa eğik zıt kuvvetler: kol = L sinθ
+          vars: { F: { values: [20, 30, 40, 50, 60, 80] }, L: { values: [1, 1.2, 1.5, 2] }, th: { values: [30, 37, 53] } },
+          where: tamD("F * L * " + SIN2, 2),
+          answer: "F * L * " + SIN2, decimals: 2, unit: "N·m",
+          distractors: ["F * L", "F * L * if(th == 30, 0.87, if(th == 37, 0.8, 0.6))", "F * " + SIN2, "F * L / " + SIN2],
+          figure: (v, f) => {
+            const s = f.svg(340, 170), y = 70, xa = 50, xb = 50 + v.L * 110, ux = Math.cos(rad2(v.th)), uy = Math.sin(rad2(v.th));
+            s.add(f.line(xa, y, xb, y, "ln thick"), f.arrow(xa, y, xa + 62 * ux, y - 62 * uy, "acc", 9), f.text(xa + 62 * ux + 8, y - 62 * uy - 4, "F = " + f.n(v.F) + " N", { a: "start", halo: true, size: 12 }),
+              f.arrow(xb, y, xb - 62 * ux, y + 62 * uy, "acc", 9), f.text(xb - 62 * ux - 8, y + 62 * uy + 6, "F = " + f.n(v.F) + " N", { a: "end", halo: true, size: 12 }),
+              f.path(`M ${xa + 36} ${y} A 36 36 0 0 0 ${xa + 36 * ux} ${y - 36 * uy}`, "thin"), f.text(xa + 46 * Math.cos(rad2(v.th / 2)) + 2, y - 46 * Math.sin(rad2(v.th / 2)) + 14, f.n(v.th) + "°", { a: "start", halo: true, size: 11 }), f.dimH(xa, xb, y + 88, "L = " + f.n(v.L) + " m", false, true));
+            return s;
+          },
+          text: X((w) => w("Kütlesi önemsiz, L = {L} m uzunluğundaki bir çubuğun iki ucuna, büyüklükleri {F} N olan zıt yönlü iki kuvvet şekildeki gibi çubukla {th}° açı yapacak biçimde uygulanıyor. Bu kuvvet çiftinin torku kaç N·m'dir? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
+            "Two opposite forces of {F} N act at the two ends of a rod of negligible mass and length L = {L} m, each at an angle of {th}° to the rod as in the figure. What is the torque of this force couple, in N·m? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)",
+            "An den beiden Enden eines Stabes vernachlässigbarer Masse und der Länge L = {L} m greifen wie in der Abbildung zwei entgegengerichtete Kräfte von je {F} N unter einem Winkel von {th}° zum Stab an. Wie groß ist das Drehmoment dieses Kräftepaars in N·m? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)")),
+          steps: X((w) => [
+            w("Kuvvetlerin etki çizgileri arasındaki dik uzaklık d = L · sin{th}° = {L} · {=if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):1} = {=L*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):2} m.", "The perpendicular distance between the lines of action is d = L · sin{th}° = {L} · {=if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):1} = {=L*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):2} m.", "Der senkrechte Abstand der Wirkungslinien beträgt d = L · sin{th}° = {L} · {=if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):1} = {=L*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):2} m."),
+            w("τ = F · d = {F} · {=L*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):2} = {=F*L*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):2} N·m.", "τ = F · d = {F} · {=L*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):2} = {=F*L*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):2} N·m.", "τ = F · d = {F} · {=L*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):2} = {=F*L*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):2} N·m.")]),
+        },
+        { // k5 levha: yatay zıt kuvvetler üst ve alt kenarda, aralarında dik uzaklık h
+          vars: { F: { values: [20, 30, 40, 50, 60, 80, 100] }, h: { values: [10, 15, 20, 25, 30, 40] } },
+          where: tamD("F * h / 100", 2),
+          answer: "F * h / 100", decimals: 2, unit: "N·m",
+          distractors: ["F * h / 200", "F * h", "F * h / 10", "2 * F * h / 100"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190), top = 50, hp = v.h * 3, x0 = 110;
+            s.add(f.rect(x0, top, 120, hp, "obj", 3), f.arrow(x0 - 56, top, x0 - 4, top, "acc", 9), f.text(x0 - 60, top - 12, "F = " + f.n(v.F) + " N", { a: "start", halo: true, size: 12 }),
+              f.arrow(x0 + 176, top + hp, x0 + 124, top + hp, "acc", 9), f.text(x0 + 180, top + hp + 14, "F = " + f.n(v.F) + " N", { a: "end", halo: true, size: 12 }), f.dimV(x0 + 140, top, top + hp, "h = " + f.n(v.h) + " cm", false, true));
+            return s;
+          },
+          text: X((w) => w("Düz bir masa üzerindeki dikdörtgen bir levhaya üstten bakılmaktadır. Levhanın üst kenarına sağa doğru, alt kenarına sola doğru, büyüklükleri {F} N olan iki yatay kuvvet uygulanıyor; kuvvetlerin etki çizgileri arasındaki dik uzaklık h = {h} cm'dir. Bu kuvvet çiftinin levhaya uyguladığı tork kaç N·m'dir?",
+            "A rectangular plate lying on a flat table is seen from above. Two horizontal forces of {F} N act on it, one to the right along its upper edge and one to the left along its lower edge; the perpendicular distance between their lines of action is h = {h} cm. What torque does this force couple exert on the plate, in N·m?",
+            "Eine auf einem ebenen Tisch liegende rechteckige Platte wird von oben betrachtet. Zwei waagerechte Kräfte von je {F} N greifen an: eine nach rechts am oberen Rand, eine nach links am unteren Rand; der senkrechte Abstand ihrer Wirkungslinien beträgt h = {h} cm. Welches Drehmoment übt dieses Kräftepaar auf die Platte aus, in N·m?")),
+          steps: X((w) => [
+            w("Kuvvetler eşit büyüklükte ve zıt yönlüdür; etki çizgileri arasındaki dik uzaklık h = {h} cm = {=h/100:2} m'dir.", "The forces are equal and opposite, and the perpendicular distance between their lines of action is h = {h} cm = {=h/100:2} m.", "Die Kräfte sind gleich groß und entgegengerichtet; der senkrechte Abstand ihrer Wirkungslinien beträgt h = {h} cm = {=h/100:2} m."),
+            w("τ = F · h = {F} · {=h/100:2} = {=F*h/100:2} N·m.", "τ = F · h = {F} · {=h/100:2} = {=F*h/100:2} N·m.", "τ = F · h = {F} · {=h/100:2} = {=F*h/100:2} N·m.")]),
+        },
+      ],
+    });
+  }
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
